@@ -31,9 +31,44 @@ export function corpStrategy(facts: Facts, damage: FlatlinePaths) {
     .map((c) => ({
       ...ref(c),
       rez: c.mechanics.rez,
+      printedSubtypes: c.mechanics.printedSubtypes,
       stopsRun: c.mechanics.stopsRun,
     }));
   const stops = ice.filter((c) => c.stopsRun);
+  // Eligible printed targets are possibilities, never a live rez quote
+  // or a change to the ICE's printed cost or subroutines.
+  const iceSupport = cards.flatMap((c) =>
+    (c.mechanics.iceSupport ?? []).map((modifier) => {
+      const tax = modifier.kind === "break_subroutine_cost";
+      const subtype = tax ? undefined : modifier.appliesTo.subtype;
+      const sameServer = tax
+        ? modifier.sameServerAsSource
+        : modifier.appliesTo.sameServerAsSource;
+      const targetIds = ice
+        .filter(
+          (target) =>
+            !subtype ||
+            target.printedSubtypes?.some(
+              (t) => t.replaceAll(" ", "_") === subtype,
+            ),
+        )
+        .map((target) => target.cardId);
+      if (targetIds.length)
+        role(
+          [c],
+          tax
+            ? "tax_each_subroutine_break"
+            : modifier.kind === "rez_cost"
+              ? "reduce_ice_rez_cost"
+              : "append_subroutine",
+          "install",
+          "source_rezzed",
+          "eligible_ice",
+          ...(sameServer ? ["same_server"] : []),
+        );
+      return { ...ref(c), rez: c.mechanics.rez, modifier, targetIds };
+    }),
+  );
   const financing = sources(
     cards,
     "free_rez_installed_ice_with_counters",
@@ -263,6 +298,7 @@ export function corpStrategy(facts: Facts, damage: FlatlinePaths) {
       printedPoints: facts.agendaPoints,
       agendas,
       ice: financed,
+      iceSupport,
       financing,
       markers,
       transfer,

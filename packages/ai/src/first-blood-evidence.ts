@@ -7,7 +7,7 @@ import type {
 
 // Review 1, sections 2–3. The same fixture and decisions were verified on
 // the second revision. No automatic transfer to another software baseline.
-export const FIRST_BLOOD_EVIDENCE_REVISION = "fb04-evidence-v1";
+export const FIRST_BLOOD_EVIDENCE_REVISION = "fb04-evidence-v2";
 const verified = [
   "e3f043fc5a831b1d7a09cf6a764ee9021add7e2b",
   "e78fdd3f6a876d83c00ea143f56a5d9943bcc0d3",
@@ -15,9 +15,9 @@ const verified = [
 // SHA-256 of the full FB-02 binding, including normalized quantities, rules,
 // card and hint revisions. It excludes titles, guide IDs and list order.
 const fixer =
-  "054165443768638968c8ab04a7f9c5cc2b1e916b8e56afea623f6d5157433225";
+  "67835279ba2381fbe7ed25bd1d8f295310caf7857db6856292a1c619ac628ef6";
 const express =
-  "595cfab0e7f3fc79c26264de7d06671afa5e13c857dfd160d84597a2e1fd02c5";
+  "dc8f83e2c78f441bdbceadf91d6d7171da95cdfa769aa6d1d9ef48dfa6905a6b";
 
 const runner: Execution[] = [1, 3].map((grip) => ({
   id: "fixer-" + grip,
@@ -114,8 +114,8 @@ function finish(
     binding: {
       ...controller,
       factsKey,
-      analysisRevision: "fb03-paths-v5",
-      evidenceRevision: "fb04-evidence-v1",
+      analysisRevision: "fb03-paths-v6",
+      evidenceRevision: "fb04-evidence-v2",
       preferenceKey: null,
     },
     path,

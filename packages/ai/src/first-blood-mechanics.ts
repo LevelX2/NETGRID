@@ -126,11 +126,45 @@ export function runnerMechanics({ engine }: PlanningCardView) {
   };
 }
 
+// Preserve the full modifier. Variable subtype choices, repeat effects and
+// conditional breaker surcharges cannot be assigned from a list alone.
+function iceSupport({ engine }: PlanningCardView) {
+  const support = [];
+  for (const m of engine.modifiers ?? []) {
+    if (m.activeWhile !== "rezzed" || m.sourceZone !== "corp_root") continue;
+    if (
+      m.kind === "rez_cost" &&
+      m.appliesTo.cardType === "ice" &&
+      !m.appliesTo.selectedSubtypeAsSource
+    )
+      support.push(m);
+    if (
+      m.kind === "additional_subroutine" &&
+      !m.repeat &&
+      !m.appliesTo.sourceCardOnly &&
+      !m.appliesTo.subtypeAnyOf
+    )
+      support.push(m);
+    if (
+      m.kind === "break_subroutine_cost" &&
+      !m.appliesToRunner &&
+      !m.onlySubroutineType
+    )
+      support.push(m);
+  }
+  return support;
+}
+
 export function corpMechanics(card: PlanningCardView) {
   const { engine } = card;
   const debt = engine.remainingReplacementLongtail;
   const extra = engine.uniqueDirectLongtail;
+  const support = iceSupport(card);
   return {
+    ...(support.length ? { iceSupport: support } : {}),
+    ...(card.cardType === "ice"
+      ? { printedSubtypes: engine.characteristics.subtypes }
+      : {}),
     advancement: engine.characteristics.numeric.advancementRequirement,
     scored: engine.scoredAgenda ?? null,
     rez: engine.characteristics.numeric.rezCost,

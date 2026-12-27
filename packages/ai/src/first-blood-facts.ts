@@ -30,7 +30,7 @@ import {
 } from "./runtime/corp-fixed-tag-damage-operation-facts";
 
 /** Private list analysis. Never an input to a match or to plan selection. */
-export const FIRST_BLOOD_REVISION = "fb02-facts-v4";
+export const FIRST_BLOOD_REVISION = "fb02-facts-v5";
 
 export type FirstBloodRules = {
   format: RulesFormatId;

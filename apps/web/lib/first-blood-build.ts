@@ -18,6 +18,8 @@ const scope = [
   "pnpm-lock.yaml",
   ":(exclude)**/*.test.*",
   ":(exclude)packages/ai/src/first-blood*.ts",
+  // Generated editor facts have their own binding and never enter a match.
+  ":(exclude)data/decks/first-blood-v1.json",
 ];
 
 export function reviewedPlayingSoftware(root: string) {

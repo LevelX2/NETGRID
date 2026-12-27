@@ -93,6 +93,160 @@ function corp(id: string) {
   return r;
 }
 
+describe("FB-06 disclosed lists", () => {
+  function reading(side: "runner" | "corp", counts: Record<number, number>) {
+    const def = refs.defaults;
+    const r = analyzeFirstBlood(
+      {
+        deckId: "free",
+        name: "free",
+        side,
+        deckVersion: "1.0.0",
+        cardPoolSnapshotId: def.cardPoolSnapshotId,
+        identityCardId: def.identityCardId[side],
+        formatProfileId: "revised_constructed",
+        createdAt: catalog.curatedAt,
+        updatedAt: catalog.curatedAt,
+        cards: Object.entries(counts)
+          .filter(([, n]) => n)
+          .map(([id, quantity]) => ({ cardId: Number(id), quantity })),
+      },
+      {
+        format: "revised_constructed",
+        pool: "originalset_proteus",
+        traceRules: null,
+        agendaPointsToWin: 7,
+      },
+    );
+    if (r.status !== "ready") throw Error(JSON.stringify(r.issues));
+    return deriveFirstBloodPaths(r.profile);
+  }
+  it.each([6, 0])(
+    "keeps inspection separate from actual access with %i Moles",
+    (n) => {
+      const r = reading("runner", {
+        205: n,
+        262: 4,
+        306: 6,
+        307: 6,
+        309: 13 - n,
+        311: 4,
+        320: 6,
+        351: 6,
+      });
+      if (r.side !== "runner") throw Error(r.side);
+      expect(r.strategy.mainGoal).toBe("agenda_points");
+      const uses = (id: number) =>
+        r.strategy.cards.find((c) => c.cardId === id)?.uses;
+      expect(uses(262)).toMatchObject([
+        {
+          purpose: "inspect_rd_instead_of_access",
+          use: "activate",
+          needs: expect.arrayContaining([
+            "no_access_bonuses_on_this_run",
+            "not_forced_draw",
+          ]),
+        },
+      ]);
+      expect(r.access.privateLooks).toMatchObject([
+        { cardId: 262, effect: { successfulRunPrivateLookCount: 5 } },
+      ]);
+      expect(uses(351)).toMatchObject([
+        {
+          purpose: "increase_access",
+          use: "trigger",
+          needs: expect.arrayContaining(["actual_access"]),
+        },
+      ]);
+      expect(r.access.multiAccess.map((c) => c.cardId).sort()).toEqual(
+        n ? [205, 351] : [351],
+      );
+      if (n) {
+        expect(uses(205)).toMatchObject([
+          {
+            purpose: "increase_access",
+            use: "activate",
+            needs: expect.arrayContaining(["actual_access"]),
+          },
+        ]);
+        expect(
+          r.access.multiAccess.find((c) => c.cardId === 205),
+        ).toMatchObject({
+          window: {
+            timing: "access_start",
+            costs: [{ kind: "credit", amount: 4 }, { kind: "trash_source" }],
+          },
+          effect: { server: "rd", amount: 2 },
+        });
+      }
+    },
+  );
+  it.each([5, 0])(
+    "keeps printed ICE separate from %i rezzable support cards",
+    (n) => {
+      const r = reading("corp", {
+        424: 6,
+        449: 4,
+        473: 9,
+        493: 5,
+        494: 5,
+        502: 11 - n,
+        532: n,
+        567: 5,
+      });
+      if (r.side !== "corp") throw Error(r.side);
+      expect(r.strategy.mainGoal).toBe("agenda_points");
+      expect(
+        r.scoring.ice.filter((c) => c.stopsRun).map((c) => c.cardId),
+      ).toEqual([449, 473]);
+      expect(r.scoring.afterScore.map((c) => c.cardId)).toEqual([424]);
+      expect(
+        r.scoring.iceSupport.filter((c) => c.cardId === 532),
+      ).toMatchObject(
+        n
+          ? [
+              {
+                targetIds: [473],
+                modifier: {
+                  kind: "rez_cost",
+                  operation: "reduce",
+                  amount: 1,
+                  activeWhile: "rezzed",
+                },
+              },
+              {
+                targetIds: [473],
+                modifier: {
+                  kind: "additional_subroutine",
+                  append: "after_existing",
+                  subroutine: { kind: "end_the_run" },
+                  activeWhile: "rezzed",
+                },
+              },
+            ]
+          : [],
+      );
+      expect(r.scoring.iceSupport.find((c) => c.cardId === 567)).toMatchObject({
+        targetIds: [449, 473],
+        modifier: {
+          kind: "break_subroutine_cost",
+          sameServerAsSource: true,
+          amount: 1,
+          activeWhile: "rezzed",
+        },
+      });
+      expect(
+        r.strategy.cards.find((c) => c.cardId === 567)?.uses,
+      ).toMatchObject([
+        {
+          purpose: "tax_each_subroutine_break",
+          needs: expect.arrayContaining(["source_rezzed", "same_server"]),
+        },
+      ]);
+    },
+  );
+});
+
 describe("FB-03 open controls", () => {
   it("binds transfer use, donor, destination and payout to the actual source, including copies", () => {
     const groups = { operation: 0, bank: 0, both: 0 };

@@ -35,7 +35,7 @@ type Facts = Omit<FirstBloodProfile, "binding">;
 
 /** Partial explanations, never a promise of victory or a play recommendation. */
 export function deriveFirstBloodPaths(facts: Facts) {
-  const revision = "fb03-paths-v5";
+  const revision = "fb03-paths-v6";
   if (facts.side === "runner") {
     const directPublicity = publicity(facts);
     const conditional = opponentPublicity(facts);
