@@ -84,3 +84,38 @@ Alle neun beendeten Spiele stimmen mit den bisherigen H-Kontrollen
 Teilverläufe mit je einer eigenen Kontrolle ohne Detaildiagnose.
 Befehle, Planbindungen, Auflösungen und Endhash stimmen jeweils überein.
 Alle elf Diagnoseverläufe bestätigten ihr Replay.
+
+## 8.2 · Wer darf einen Weg ausschließen?
+
+Die [Wertung](../../../packages/ai/src/corp/score/score-project-signals.ts)
+verknüpft die Engine-Auskunft mit ihrer eigenen Schutzanforderung.
+Erst danach folgen die [Auswahl je Vorhaben](../../../packages/ai/src/corp/score/score-project-reduction.ts),
+Restzugsuche und [Strategiewahl](../../../packages/ai/src/plans/corp-strategy-choice.ts).
+Diese Stellen beantworten verschiedene Fragen.
+
+| Prüfung | Beispiel und Urteil |
+| --- | --- |
+| Liegt die benötigte Auskunft vor? | In 1/3 ist beim Abwarten eine Auflösung offen. In 7/4 fehlt bei zwei Agenden die gebundene Fortsetzung. Der [Fenstervergleich](../../../packages/ai/src/corp/score/score-agenda-window-comparison.ts) darf diese Lücken weder als sicher noch als sichere Niederlage lesen. Diese Wege bleiben für den Versuch offen und werden nicht aufgewertet. |
+| Ist dieselbe Verwendung finanzierbar? | Zwei Credits reichen in der nativen Sicherungsstellung zur Aktivierung des ICE, einer reicht nur für den kostenlosen Einbau. Selbst bei zwei Credits ist die spätere Wertung noch ungedeckt. Sicherung und Wertung brauchen eigene Reserven und einen eigenen Zweck. |
+| Ist der Erstbefehl austauschbar? | In 2/132 ermöglicht Overtime Incentives die gebundene Umwandlung in diesem Zug. Ein direkter Einbau hat diesen Nachweis nicht. Der Vorrang der Umwandlung ist plausibel. Gegen die unmittelbare HQ-Gefahr wählt die Corp dennoch P2 und zieht. In 2/133 wird die Agenda nach neuer Prüfung eingebaut. Ein P2-Grund belegt noch keine erfolgreiche Rettung. |
+| Ist ein Vergleich sinnvoll? | In 7/4 erfüllen beide Wege nur das allgemeine P3-Band. Der Einbau senkt den bedingten Punktzugriff von 5,6 auf 5, die Obergrenze bleibt 10. Beide Wege weisen möglichen siegbringenden Zugriff aus. Das vergleicht **Abwarten** mit dem Einbau. Der Schutz durch das tatsächlich gewählte HQ-ICE muss gesondert berechnet werden. |
+| Wird eine Strategie vorweggenommen? | In 38/120 steigt die Obergrenze an beiden Orten von 0 auf 1. Keine Seite des Vergleichs zeigt eine unmittelbare Sieggefahr. Der Schutzvorbehalt ist eine strategische Entscheidung. In 38/121 ist die Agenda nach einem ICE-Einbau in r1 als mehrstufige Wertung verfügbar. [9.1](meister-gegenwege.md) bestätigt, dass die sofortige Installation in diesem neuen Zustand ausführbar ist. Für 38/120 braucht es einen eigenen Versuch. |
+
+**Gegenproben.** In den [Zugriffsstellungen](../../../packages/ai/src/corp/score/agenda-risk-turn-lines.native.test.ts)
+senkt ein geschütztes Fort die Obergrenze von zwei auf null.
+Bei sicherem HQ und öffentlich passendem Brecher erhöht der Einbau sie
+von null auf zwei. In den [Sicherungsstellungen](../../../packages/ai/src/corp/score/agenda-safekeeping.native.test.ts)
+ändert sich die Priorität von P4 bei gewöhnlicher Sicherung zu P2 bei
+drohendem Sieg des Runners. Nach einem neu installierten Brecher
+wird die Sicherung erneut geprüft. Alle 25 gezielten Prüfungen der beiden
+Dateien bestanden. Die Fälle stützen die Trennung der Zuständigkeiten.
+Sie liefern keinen gemeinsamen Regelfehler und keinen Grund, P2 zu lockern.
+
+**Folge für den Versuch.** H öffnet bereits am letzten Klick ein
+[zusätzliches Angebot](../../../packages/ai/src/corp/score/score-discovery.ts)
+bei bekanntem Mehrzugriff unter engen Bedingungen. Früher im Zug bleibt
+diese Möglichkeit geschlossen. Für D1a ist ihre Reichweite zu prüfen.
+Die [Risikovetos](../../../packages/ai/src/simulation/corp-plan-ranking.ts)
+bleiben bestehen. Ein sichtbarer Brecher, die verbleibenden Klicks und
+freie Credits sind Stellungsdaten. Eine weitere Listenbewertung durch
+First Blood wäre dafür ungeeignet.
