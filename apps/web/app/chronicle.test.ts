@@ -2586,28 +2586,18 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(pending.title).toBe(
-      "Die Runner-KI hat Loony Goon zur Installation ausgewählt; dafür muss zuerst MU freigemacht werden.",
+      "Die Runner-KI: Loony Goon zur Installation gewählt; zuerst muss MU freigemacht werden.",
     );
     expect(pending.title).not.toContain("im Rig installiert");
     expect(item.title).toBe(
-      "Die Runner-KI hat Loony Goon im Rig installiert und dafür Invisibility getrasht, um MU freizumachen.",
+      "Die Runner-KI: Loony Goon im Rig installiert und dafür Invisibility getrasht, um genügend MU freizumachen.",
     );
-    expect(item.description).toBe("MU nach Installation: 4/4.");
+    expect(item.description).toBe("MU danach: 4/4.");
     expect(item.category).toBe("card");
     expect(item.importance).toBe("important");
     expect(item.cardDefinitionId).toBe(252);
     expect(item.cardTitle).toBe("Loony Goon");
-    expect(item.chips).toEqual(
-      expect.arrayContaining([
-        "Runner",
-        "KI",
-        "Loony Goon",
-        "Programmtrash",
-        "Installiert",
-        "MU freigemacht",
-        "Invisibility",
-      ]),
-    );
+    expect(item.chips).toEqual(expect.arrayContaining(["Loony Goon", "Invisibility"]));
     expect(item.title).not.toContain("Entscheidung beantwortet");
   });
 
@@ -2618,13 +2608,13 @@ describe("formatChronicleEvent", () => {
     const resolved = formatChronicleEvent(resolvedEvent, "corp");
 
     expect(pending.title).toBe(
-      "Der Runner hat Loony Goon zur Installation ausgewählt; dafür muss zuerst MU freigemacht werden.",
+      "Der Runner: Loony Goon zur Installation gewählt; zuerst muss MU freigemacht werden.",
     );
     expect(pending.title).not.toContain("im Rig installiert");
     expect(resolved.title).toBe(
-      "Der Runner hat Loony Goon im Rig installiert und dafür Invisibility getrasht, um MU freizumachen.",
+      "Der Runner: Loony Goon im Rig installiert und dafür Invisibility getrasht, um genügend MU freizumachen. Installationskosten: 4 Credits.",
     );
-    expect(resolved.description).toBe("MU nach Installation: 4/4.");
+    expect(resolved.description).toBe("MU danach: 4/4.");
     expect(resolved.title).not.toContain("Entscheidung beantwortet");
   });
 
@@ -2642,24 +2632,19 @@ describe("formatChronicleEvent", () => {
         runnerMemoryLimitAfter: 4,
       }),
       "corp",
+      { runGroupServerId: "r1" },
     );
 
     expect(item.title).toBe(
-      "Die Runner-KI hat Simple Decoder für das MU-Limit getrasht.",
+      "Die Runner-KI: für das MU-Limit 1 Programm getrasht: Simple Decoder.",
     );
-    expect(item.description).toBe("MU danach: 4/4; 1 MU freigemacht.");
+    expect(item.description).toBe("MU danach: 4/4. 1 MU freigemacht.");
     expect(item.category).toBe("run");
     expect(item.importance).toBe("important");
     expect(item.visibility).toBe("public");
-    expect(item.chips).toEqual(
-      expect.arrayContaining([
-        "Runner",
-        "KI",
-        "Simple Decoder",
-        "Programm getrasht",
-        "MU 4/4",
-      ]),
-    );
+    expect(item.cardDefinitionId).toBe(591);
+    expect(item.cardTitle).toBe("Simple Decoder");
+    expect(item.chips).toContain("Simple Decoder");
     expect(item.title).not.toContain("Entscheidung beantwortet");
   });
 

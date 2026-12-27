@@ -1,10 +1,11 @@
-import { markupText } from "../test-utils/markup";
+import { accessibleCreditText, markupText } from "../test-utils/markup";
 import { createTranslator } from "use-intl/core";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { expect, it } from "vitest";
+import { install, swap } from "../../../tests/maintenance-window/kestrel-m-2/fixture";
 import {
   apply,
   applyChoice,
@@ -43,11 +44,12 @@ it.each(["de", "en", "fr"] as const)(
         { title: c.localizations?.[locale]?.title ?? c.title },
       ]),
     );
-    for (const mode of ["decline", "install", "free", "return"] as const) {
+    for (const mode of ["decline", "install", "free", "return", "replace"] as const) {
+      const replace = mode === "return" || mode === "replace";
       const definition = mode === "free" ? 226 : 227;
       const f = programReserveFixture(
         definition,
-        mode === "return" ? [{ id: 220, quantity: 3 }] : [],
+        replace ? [{ id: 220, quantity: 3 }] : [],
       );
       let state = installReserveSource(f.state, f.source);
       state = runToReserveChoice(state);
@@ -131,7 +133,7 @@ it.each(["de", "en", "fr"] as const)(
             );
           }
         }
-        if (mode === "return") {
+        if (replace) {
           for (const [id, card] of Object.entries(state.cardInstances).filter(
             ([, c]) => c.definitionId === 220,
           )) {
@@ -144,7 +146,7 @@ it.each(["de", "en", "fr"] as const)(
             });
           }
           state.runner.memoryUsed = 4;
-          const other = moveRunnerCardToGrip(state, 264);
+          const other = mode === "return" ? moveRunnerCardToGrip(state, 264) : f.target;
           state = apply(
             state,
             "runner",
@@ -154,7 +156,9 @@ it.each(["de", "en", "fr"] as const)(
               a.payload?.runnerProgramTrashBeforeInstall === true,
           );
           state = applyChoice(state, "runner", `card_${f.source}`);
-          expect(state.runner.heap).toContain(f.target);
+          expect(state.runner.rig.programs).toContain(other);
+          expect(state.runner.heap).toContain(f.source);
+          expect(state.runner.heap.includes(f.target)).toBe(mode === "return");
           expect(state.cardInstances[f.target]!.programReserve).toBeUndefined();
         } else {
           const credits = state.runner.credits;
@@ -210,6 +214,24 @@ it.each(["de", "en", "fr"] as const)(
             </IntlProvider>,
           );
           const text = markupText(html);
+          if (snapshot === snapshots.at(-1) && mode !== "decline") {
+            const visible = accessibleCreditText(html);
+            const cost = mode === "free" ? 0 : mode === "return" ? 7 : 5;
+            const price = t("details.installCost", { total: cost }).replace(/\.$/u, "");
+            expect(visible.split(price)).toHaveLength(mode === "return" ? 2 : 1);
+            if (replace) {
+              const cards = titles[1221]!.title;
+              const trash = mode === "return"
+                ? t("details.programInstalledAfterTrash", {
+                    subject: "",
+                    program: titles[264]!.title, cards,
+                  })
+                : t("details.muTrashed", { count: 1, cards });
+              const phrase = trash.replace(/^\s*:\s*/u, "").replace(/\.$/u, "");
+              expect(visible.toLocaleLowerCase(locale).split(phrase.toLocaleLowerCase(locale)),
+                mode).toHaveLength(2);
+            }
+          }
           expect(text).toContain(titles[1221]!.title);
           expect(text).not.toMatch(
             /Aktion ausgeführt|Auswahl aufgelöst|Action executed|Choice resolved|missing|undefined/,
@@ -246,3 +268,38 @@ it.each(["de", "en", "fr"] as const)(
     }
   },
 );
+
+it("keeps a reserve returned at the opening of a swap before and after the MU choice", () => {
+  const f = programReserveFixture(227, [716, 226, 266].map(id => ({ id, quantity: 1 })));
+  let state = installReserveSource(f.state, f.source);
+  state = applyChoice(runToReserveChoice(state), "runner", f.target);
+  state = nextRunnerTurn(finishReserveRun(state));
+  const source = moveRunnerCardToGrip(state, 716);
+  state = install(state, source);
+  const old = moveRunnerCardToGrip(state, 226);
+  state = install(state, old);
+  const target = moveRunnerCardToGrip(state, 266);
+  const pending = swap(state, source, f.source, target, a =>
+    a.payload?.runnerProgramTrashBeforeInstall === true);
+  expect(pending.runner.heap).toContain(f.target);
+  const result = applyChoice(pending, "runner", `card_${old}`);
+  expect(result.runner.rig.programs).toContain(target);
+  for (const locale of ["de", "en", "fr"] as const) {
+    const titles = Object.fromEntries(listPublicCardViews().map(c =>
+      [c.cardDefinitionId, { title: c.localizations?.[locale]?.title ?? c.title }]));
+    for (const side of ["runner", "corp"] as const)
+      for (const snapshot of [pending, result]) {
+        const events = getPlayerView(snapshot, side).publicEvents.slice(state.eventLog.length);
+        const text = accessibleCreditText(renderToStaticMarkup(
+          <IntlProvider locale={locale} messages={messages[locale]} timeZone="UTC">
+            <ChroniclePanel events={events} side={side} cardDetailsById={{}}
+              cardPresentationsById={titles} displayMode="text-card" detailMode="simple"
+              cardLanguage={locale} onFocusCard={() => {}} />
+          </IntlProvider>,
+        ));
+        for (const id of [716, 227]) expect(text.split(titles[id]!.title)).toHaveLength(2);
+        for (const id of [226, 266])
+          expect(text.split(titles[id]!.title)).toHaveLength(snapshot === pending ? 1 : 2);
+      }
+  }
+});

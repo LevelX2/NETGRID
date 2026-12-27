@@ -1,7 +1,5 @@
 import type { EventFacts, EventDraft } from "./event-facts";
 import {
-  payloadBooleanValue,
-  definitionIdFromRecord,
   numberValue,
   numberArrayValue,
   stringValue,
@@ -47,11 +45,7 @@ import {
 
 export function describeInstallCard(facts: EventFacts, item: EventDraft): void {
   const {
-    abilityId,
     payload,
-    sourceDefinitionId,
-    titleForDefinitionId,
-    sourceTitle,
     subject,
     mergedCardResolverEffect,
     context,
@@ -63,33 +57,6 @@ export function describeInstallCard(facts: EventFacts, item: EventDraft): void {
     label,
   } = facts;
   {
-    if (
-      abilityId === "runner_program_trash_before_install" &&
-      payloadBooleanValue(payload, "installDeferredForMemory") === true
-    ) {
-      const pendingDefinitionId =
-        definitionIdFromRecord(
-          payload.targets,
-          "installedProgramDefinitionId",
-        ) ?? sourceDefinitionId;
-      const pendingTitle =
-        titleForDefinitionId(pendingDefinitionId) ??
-        sourceTitle ??
-        item.cardTitle ??
-        "das Programm";
-      item.category = "card";
-      item.visibility = "public";
-      item.cardDefinitionId = pendingDefinitionId ?? item.cardDefinitionId;
-      item.cardTitle = pendingTitle;
-      item.title = phrase(
-        subject,
-        `${pendingTitle} zur Installation ausgewählt; dafür muss zuerst MU freigemacht werden`,
-      );
-      item.description =
-        "Die Installation wird erst nach der Programmtrash-Auswahl abgeschlossen.";
-      item.chips.push(pendingTitle, "Install ausstehend", "MU freimachen");
-      return;
-    }
     const installEffect = mergedCardResolverEffect;
     const installSuffix = installEffect?.suffix
       ? ` und ${installEffect.suffix}`

@@ -4,9 +4,9 @@ import {
   type PublicEventPayload,
   type PublicGameEvent,
 } from "@netgrid/shared";
-import { payloadAbilityId } from "../../actions/action-payload";
 import {
   hasIndependentDecision,
+  programMemoryStep,
   projectResolvedChoice,
   type ChoiceEvent,
 } from "./resolved-choices";
@@ -157,16 +157,23 @@ export function chronicleChoiceProgressProjection(
       progress.actor === "runner" &&
       (progress.actionType ?? previous.type) === "install_card" &&
       (outcome.actionType ?? result.type) === "resolve_choice" &&
-      payloadAbilityId(progress) === "runner_program_trash_before_install" &&
-      payloadAbilityId(outcome) === "runner_program_trash_before_install" &&
+      programMemoryStep(progress) === "install" &&
+      programMemoryStep(outcome) === "install" &&
       (progress.installDeferredForMemory ??
         progress.targets?.installDeferredForMemory) === true &&
       isCardDefinitionId(pendingProgramId) &&
       pendingProgramId === installedProgramId &&
-      typeof (outcome.installed ?? outcome.targets?.installed) === "boolean" &&
       !hasSeparateOutcome(progress)
-    )
-      supersededByEventId[previous.eventId] = result.eventId;
+    ) {
+      const installed = outcome.installed ?? outcome.targets?.installed;
+      const host = progress.hostDefinitionId ?? progress.targets?.hostDefinitionId;
+      const target = outcome.hostDefinitionId ?? outcome.targets?.hostDefinitionId;
+      if (typeof installed === "boolean" &&
+          (host === target || (installed && host === undefined && isCardDefinitionId(target))))
+        supersededByEventId[previous.eventId] = result.eventId;
+      else if (installed === false && target === undefined && isCardDefinitionId(host))
+        combine({ ...outcome, hostDefinitionId: host });
+    }
 
     if (
       sameActor &&
@@ -197,10 +204,20 @@ export function chronicleChoiceProgressProjection(
       sameSource("programSwapSourceDefinitionId") &&
       sameSource("returnedProgramDefinitionId") &&
       !hasSeparateOutcome(progress) &&
+      !progress.programReserveChanges?.some(change => change.status !== "returned") &&
       (progress.normalCreditsSpent === undefined ||
         progress.normalCreditsSpent === 0)
-    )
-      supersededByEventId[previous.eventId] = result.eventId;
+    ) {
+      // The public return to Grip can release a spare before the install is settled.
+      const releases = progress.programReserveChanges;
+      combine({
+        ...outcome,
+        programSwapStatus: "exchanged",
+        ...(releases?.length && {
+          programReserveChanges: [...releases, ...(outcome.programReserveChanges ?? [])],
+        }),
+      });
+    }
 
     if ((outcome.actionType ?? result.type) !== "resolve_choice") continue;
 

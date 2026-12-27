@@ -667,7 +667,7 @@ it.each(["de", "en", "fr"] as const)("keeps the same visible choice results in %
   expect(hidden).toEqual([55, 137, 159, 182]);
 });
 
-it.each([134, 135, 192])("uses the same German choice receipt directly and in the panel for %i", id => {
+it.each([129, 130, 131, 132, 133, 134, 135, 192])("uses the same German choice receipt directly and in the panel for %i", id => {
   const { event, row } = example(id);
   const cardPresentationsById = { ...chronicleCorpusTitles("de"), ...catalogs[row.catalog] };
   for (const side of ["corp", "runner", "observer"] as const) {

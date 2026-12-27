@@ -1044,7 +1044,34 @@ die Wahl die handelnde Seite. Mit Zugkopf entfällt das eigene Präfix.
   gespeicherten Zugriff und den Hinweis samt Schaltfläche im Runfenster.
   `access-review-derivation.test.ts` trennt gleichnamige Kopien und Undo.
   Ein Highlighter-Zusatzzugriff behält den Zahlungsbeleg neben dem Hinweis.
-- **12.9c.5b.2 offen** · Die übrigen direkten Wahlpfade verwenden in
+- **12.9c.5b.2** · Vor und nach der Speicherwahl bestimmen dieselben
+  öffentlichen Angaben die Anzeige, die gebuchte Zahlung und die Zuordnung
+  zur Eröffnung. Der Speicherstand erscheint einmal. Ein abgebrochener
+  Austausch behält den öffentlich genannten Host nur bei passender Folge.
+  Bei einem nachträglichen MU-Limit nennt der Eintrag alle getrashten
+  Programme einschließlich Kopien und verlinkt nur ein Einzelziel.
+  `program-install-memory-chronicle.test.tsx` prüft die tatsächliche Wahl
+  mit und ohne Host, Abbruch, Nullkosten und synthetische Mehrfachziele.
+  Die Gegenprobe mit 527 und 357 nach einem Zugriff gehört zu
+  `per-card-followups.test.ts`. Die Rungruppe liefert den Fortkontext.
+  Beim Tausch über 716 und bei der Reserve 1221 tragen die benannten
+  Installationen ihren Preis selbst. Auch dann bleiben die zur Freigabe
+  getrashten Programme sichtbar. Die Rückkehr eines anderen Ersatzteils
+  folgt der Installation. Der Host kann sich durch die Wahl des Gasts
+  ergeben. Gegenproben mit 245, zwei Kopien von 226 und der Installation
+  von 227 beziehungsweise 264 stehen in der Speicherprobe und in
+  `program-reserve-presentation.test.tsx`.
+  Bei der Rückkehr eines Ersatzteils nach einem nachträglichen MU-Verlust
+  bleiben Rungruppe und Einzelziel erhalten. Tausch und Reserve nennen
+  auch bei vollem Host das tatsächliche Installationsziel.
+  Wird die Reserve schon bei der Rückgabe auf die Hand freigesetzt,
+  ist sie sowohl im offenen Tausch als auch im zusammengefassten Ergebnis
+  sichtbar. Die Anzeige übernimmt diese öffentliche Folge in Ereignisreihenfolge.
+- **07b offen** · Ziehen mit Installation bei 719 auf einem vollen
+  Host mit `drawAndInstallDetail` gegenprüfen. Bei Erfolg den öffentlich
+  gebundenen Host, bei Abbruch den Schutz des privaten Ziels belegen.
+  Native Ausgangsfälle in `tests/maintenance-window/look-what-turned-up/`.
+- **12.9c.5b.3 offen** · Die übrigen direkten Wahlpfade verwenden in
   `projection.ts` noch `prepareEvent` und `describeChoice`. Die Erkennung
   der öffentlichen Ergebnisse schrittweise bei der jeweiligen Familie
   bündeln. Auch den Effektfilter und den Tonpfad in `useActionCueEvents.ts`

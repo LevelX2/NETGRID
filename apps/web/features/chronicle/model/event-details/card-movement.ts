@@ -1,4 +1,5 @@
 import type { EventDetailContext } from "../event-detail-context";
+import { programMemoryStep } from "../resolved-choices";
 import { type ChronicleDetail } from "../detail-types";
 import {
   cardDefinitionIdValue,
@@ -127,6 +128,18 @@ export function revealedStackInstallationDetail(
   }
 }
 
+function programHost({ p, name }: EventDetailContext) {
+  const id = cardDefinitionIdValue(p.hostDefinitionId ?? p.targets?.hostDefinitionId);
+  const host = name(id);
+  if (id && !host) throw Error("chronicle_program_install_host_missing");
+  return host;
+}
+
+export function installedProgramLabel(facts: EventDetailContext, card: string) {
+  const host = programHost(facts);
+  return host ? facts.detail("accessRigHosted", { card, host }) : card;
+}
+
 export function heapInstallationAndProgramSwapDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {
@@ -136,52 +149,33 @@ export function heapInstallationAndProgramSwapDetail(
       cost = n("installCostPaid");
     if (!sourceId || !program || cost === undefined)
       throw Error("heap_install_chronicle_incomplete");
-    return say("heapProgramInstalled", { program, cost });
+    return paidProgramInstall(facts,
+      say("heapProgramInstalled", { program: installedProgramLabel(facts, program), cost }), cost);
   }
-  if (s("programSwapStatus")) {
-    const status = s("programSwapStatus");
-    const returned = name(d("returnedProgramDefinitionId"));
-    const installed = name(d("installedProgramDefinitionId"));
-    if (
-      !sourceId ||
-      !returned ||
-      !["exchanged", "installed", "installation_pending"].includes(status!) ||
-      (status !== "installation_pending" &&
-        (!installed || n("programSwapInstallCredits") === undefined))
-    )
-      throw Error("chronicle_program_swap_binding_missing");
-    if (b("programSwapSameProgram")) {
-      const tagsAdded = n("tagsAdded");
-      const tagsPrevented = n("programSwapPreventedTags");
-      const tagText = tagsAdded
-        ? detail("programReinstallTagApplied", { tags: tagsAdded })
-        : tagsPrevented
-          ? detail("programReinstallTagPrevented", { tags: tagsPrevented })
-          : undefined;
-      return status === "installation_pending"
-        ? say("programReinstallPending", { program: returned })
-        : say(
-            "programReinstallCompleted",
-            {
-              program: installed!,
-              cost: n("programSwapInstallCredits")!,
-            },
-            tagText,
-          );
-    }
-    return status === "installation_pending"
-      ? say("programSwapPending", { returned })
-      : say(
-          status === "exchanged"
-            ? "programSwapCompleted"
-            : "programSwapInstalled",
-          {
-            returned,
-            program: installed!,
-            cost: n("programSwapInstallCredits")!,
-          },
-        );
-  }
+  const status = s("programSwapStatus");
+  if (!status) return;
+  const returned = name(d("returnedProgramDefinitionId"));
+  const same = b("programSwapSameProgram");
+  if (!sourceId || !returned) throw Error("chronicle_program_swap_binding_missing");
+  if (status === "installation_pending")
+    return same
+      ? say("programReinstallPending", { program: returned })
+      : say("programSwapPending", { returned });
+
+  const installed = name(d("installedProgramDefinitionId"));
+  const cost = n("programSwapInstallCredits");
+  if (!installed || cost === undefined || (status !== "installed" && status !== "exchanged"))
+    throw Error("chronicle_program_swap_binding_missing");
+  const program = installedProgramLabel(facts, installed);
+  const tags = n("tagsAdded"), prevented = n("programSwapPreventedTags");
+  const result = same
+    ? say("programReinstallCompleted", { program, cost },
+        tags ? detail("programReinstallTagApplied", { tags })
+          : prevented ? detail("programReinstallTagPrevented", { tags: prevented })
+          : undefined)
+    : say(status === "exchanged" ? "programSwapCompleted" : "programSwapInstalled",
+        { returned, program, cost });
+  return paidProgramInstall(facts, result, cost);
 }
 
 export function upgradeAndScoreBuildDetail(
@@ -399,6 +393,37 @@ export function gripShuffleDetail(
   }
 }
 
+function trashedPrograms(facts: EventDetailContext, count: number | undefined, error: string) {
+  const csv = facts.s("trashedCardDefinitionIds");
+  const ids = cardDefinitionIdsFromCsv(csv);
+  if (count !== ids.length || (!count && csv)) throw Error(error);
+  const cards = ids.map((id) => {
+    const title = facts.name(id);
+    if (!title) throw Error(error);
+    return title;
+  });
+  return { ids, cards };
+}
+
+// An installation named by its own receipt can also have required a MU choice.
+export function paidProgramInstall(
+  facts: EventDetailContext,
+  result: ChronicleDetail & { title: string },
+  reportedInstallCost: number,
+): ChronicleDetail {
+  if (programMemoryStep(facts.p, facts.ability) !== "install" || !facts.b("installed"))
+    return { ...result, reportedInstallCost };
+  const { cards } = trashedPrograms(facts, facts.n("trashedCount"),
+    "chronicle_runner_program_install_result_unbound");
+  const trash = cards.length && facts.detail("muTrashed", {
+    count: cards.length, cards: cards.join(", "),
+  });
+  return {
+    ...result, reportedInstallCost, importance: "important",
+    ...(trash && { title: `${result.title} ${trash}` }),
+  };
+}
+
 export function programInstallationMemoryDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {
@@ -483,51 +508,62 @@ export function programInstallationMemoryDetail(
       count: known(n("returnedCount")),
       cards: titles("returnedCardDefinitionIds").join(", "),
     });
-  if (ability === "runner_program_trash_before_install") {
+  const step = programMemoryStep(p, ability);
+  if (step) {
+    if (step === "checkpoint") {
+      const count = n("trashedProgramCount");
+      const error = "chronicle_runner_memory_checkpoint_unbound";
+      if (!count) throw Error(error);
+      const { ids, cards } = trashedPrograms(facts, count, error);
+      const { cardDefinitionId, cardTitle, ...receipt } = say(
+        "memoryCheckpoint", { cards: cards.join(", "), count }, undefined,
+        context.runGroupServerId ? "run" : "card",
+      );
+      return {
+        ...receipt,
+        importance: "important",
+        replaceCardContext: true,
+        ...(count === 1 && { cardDefinitionId: ids[0]!, cardTitle: cards[0]! }),
+        chips: cards,
+      };
+    }
     const programId = cardDefinitionIdValue(
       p.installedProgramDefinitionId ?? p.targets?.installedProgramDefinitionId,
     );
     const program = name(programId);
     if (!programId || !program)
       throw Error("chronicle_runner_program_install_target_unbound");
-    const hostId = d("hostDefinitionId");
-    const host = name(hostId);
-    if (hostId && !host) throw Error("chronicle_program_install_host_missing");
+    const host = programHost(facts);
+    const card = {
+      cardDefinitionId: programId, cardTitle: program,
+      replaceCardContext: true as const, chips: [program],
+    };
     if (b("installDeferredForMemory") === true)
-      return host
-        ? say("programPendingHost", { program, host })
-        : say("programPendingMu", { program });
+      return {
+        ...(host
+          ? say("programPendingHost", { program, host })
+          : say("programPendingMu", { program })),
+        ...card,
+      };
     if (b("installed") === false)
-      return say("programInstallCancelled", { program });
+      return {
+        ...(host ? say("programHostCancelled", { program, host })
+          : say("programInstallCancelled", { program })),
+        ...card,
+      };
     const count = n("trashedCount");
-    const trashedIds = cardDefinitionIdsFromCsv(s("trashedCardDefinitionIds"));
-    const cards = trashedIds.map(name);
-    if (
-      b("installed") !== true ||
-      count === undefined ||
-      !Number.isSafeInteger(count) ||
-      count < 0 ||
-      count !== trashedIds.length ||
-      cards.some((title) => title === undefined)
-    )
-      throw Error("chronicle_runner_program_install_result_unbound");
-    const used = n("memoryUsedAfter"),
-      limit = n("memoryLimitAfter");
-    if (host) {
-      if (!count) throw Error("chronicle_program_install_host_trash_missing");
-      return say("programHostedAfterTrash", {
-        program,
-        host,
-        cards: cards.join(", "),
-      });
-    }
-    return say(
-      count > 0 ? "programInstalledAfterTrash" : "programInstalledDirect",
-      { program, cards: cards.join(", ") },
-      used !== undefined && limit !== undefined
-        ? detail("programInstallMemoryUsage", { used, limit })
-        : undefined,
-    );
+    const error = "chronicle_runner_program_install_result_unbound";
+    if (b("installed") !== true) throw Error(error);
+    const { cards } = trashedPrograms(facts, count, error);
+    if (host && !count) throw Error("chronicle_program_install_host_trash_missing");
+    const key = host ? "programHostedAfterTrash"
+      : count ? "programInstalledAfterTrash" : "programInstalledDirect";
+    return {
+      ...say(key, { program, ...(host && { host }), cards: cards.join(", ") }),
+      ...card,
+      importance: "important",
+      chips: [program, ...cards],
+    };
   }
   if (hidden === "self_modifying_code_free_mu") {
     const deferred = b("installDeferredForMemory") === true;
@@ -552,11 +588,6 @@ export function programInstallationMemoryDetail(
     return say("uniqueCleanup", {
       card: name(d("uniqueDefinitionId")) ?? target,
       count: known(n("uniqueCleanupCount")),
-    });
-  if (b("runnerMemoryCheckpointResolved") === true)
-    return say("memoryCheckpoint", {
-      cards: titles("trashedCardDefinitionIds").join(", "),
-      count: known(n("trashedCount", "trashedProgramCount")),
     });
 }
 

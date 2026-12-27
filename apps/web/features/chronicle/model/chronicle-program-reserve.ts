@@ -1,28 +1,17 @@
-import type { PublicGameEvent } from "@netgrid/shared";
-import { publicCardTitle } from "../../cards/public-card-presentation";
-import type { ChronicleContext } from "./types";
+import type { EventDetailContext } from "./event-detail-context";
+import { installedProgramLabel, paidProgramInstall } from "./event-details/card-movement";
 import type { ChronicleDetail } from "./detail-types";
 
 export function programReserveDetail(
-  event: PublicGameEvent,
-  context: Omit<ChronicleContext, "side">,
-): ChronicleDetail | undefined {
-  const changes = event.publicPayload.programReserveChanges;
-  if (!changes?.length) return undefined;
-  const t = context.translate!;
+  facts: EventDetailContext,
+): ChronicleDetail | { afterAction: ChronicleDetail } | undefined {
+  const { p, name, t } = facts;
+  const changes = p.programReserveChanges;
+  if (!changes?.length) return;
   const parts = changes.map((change) => {
-    const source = publicCardTitle(
-      change.sourceDefinitionId,
-      context.cardPresentationsById,
-    );
+    const source = name(change.sourceDefinitionId);
     if (!source) throw Error("program_reserve_source_title_missing");
-    const target =
-      change.targetDefinitionId === undefined
-        ? undefined
-        : publicCardTitle(
-            change.targetDefinitionId,
-            context.cardPresentationsById,
-          );
+    const target = name(change.targetDefinitionId);
     if (change.status !== "opened" && change.status !== "declined" && !target)
       throw Error("program_reserve_target_title_missing");
     if (
@@ -52,10 +41,7 @@ export function programReserveDetail(
       change.status === "prepared" &&
       change.materialDefinitionId !== undefined
     ) {
-      const material = publicCardTitle(
-        change.materialDefinitionId,
-        context.cardPresentationsById,
-      );
+      const material = name(change.materialDefinitionId);
       if (!material || change.actions === undefined)
         throw Error("reserve_trade_public_material_missing");
       return t("details.programReserve_material_prepared", {
@@ -73,9 +59,20 @@ export function programReserveDetail(
       });
     return t(`details.programReserve_${change.status}`, {
       source,
-      ...(target ? { target } : {}),
+      ...(target ? { target: change.status === "installed"
+        ? installedProgramLabel(facts, target) : target } : {}),
       ...(change.credits === undefined ? {} : { credits: change.credits }),
     });
   });
-  return { title: parts.join(" · "), category: "card", visibility: "public" };
+  const result = {
+    title: parts.join(" · "), category: "card", visibility: "public",
+  } satisfies ChronicleDetail;
+  // A spare can return when its source leaves play at any stage of an action.
+  if (changes.every(change => change.status === "returned")) return { afterAction: result };
+  const installed = changes.find(change => change.status === "installed");
+  if (!installed) return result;
+  const id = installed.targetDefinitionId!;
+  return paidProgramInstall(facts, {
+    ...result, cardDefinitionId: id, cardTitle: name(id)!, replaceCardContext: true,
+  }, installed.credits!);
 }

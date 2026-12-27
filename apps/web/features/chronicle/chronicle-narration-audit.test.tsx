@@ -257,9 +257,8 @@ describe.each(["de", "en", "fr"] as const)(
       });
       expect(item.title.split("Loony Goon")).toHaveLength(2);
       expect(item.title.split("Invisibility")).toHaveLength(2);
-      expect(item.description).toContain(
-        t("details.programInstallMemoryUsage", { used: 4, limit: 4 }),
-      );
+      expect(item.description).toBe(t("details.memoryAfter", { used: 4, limit: 4 }));
+      expect(item.title.split(t("details.installCost", { total: 4 }))).toHaveLength(2);
     });
 
     it("keeps lowercase card names intact and uses the singular draw form", () => {

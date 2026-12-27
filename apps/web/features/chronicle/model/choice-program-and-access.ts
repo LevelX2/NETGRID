@@ -1,21 +1,7 @@
 import type { EventFacts, EventDraft } from "./event-facts";
-import {
-  definitionIdFromRecord,
-  stringValueFromRecord,
-  payloadNumberValue,
-  payloadBooleanValue,
-  stringValue,
-  numberValue,
-} from "./payload";
-import {
-  joinChronicleParts,
-  phrase,
-  cardCountText,
-} from "./wording";
-import {
-  cardDefinitionIdsFromCsv,
-  cardDefinitionIdValue,
-} from "../../cards/card-definition-id";
+import { stringValue, numberValue } from "./payload";
+import { phrase, cardCountText } from "./wording";
+import { cardDefinitionIdValue } from "../../cards/card-definition-id";
 import { VIRAL_15_ID } from "./card-ids";
 
 export function describeProgramAndAccessChoice(
@@ -23,115 +9,12 @@ export function describeProgramAndAccessChoice(
   item: EventDraft,
 ): boolean {
   const {
-    abilityId,
     payload,
     sourceDefinitionId,
     titleForDefinitionId,
     sourceTitle,
-    titlesForDefinitionIds,
     subject,
   } = facts;
-  if (abilityId === "runner_program_trash_before_install") {
-    const installedDefinitionId =
-      definitionIdFromRecord(payload.targets, "installedProgramDefinitionId") ??
-      sourceDefinitionId;
-    const installedTitle =
-      titleForDefinitionId(installedDefinitionId) ??
-      sourceTitle ??
-      item.cardTitle ??
-      "das Programm";
-    const trashedTitles = titlesForDefinitionIds(
-      stringValueFromRecord(payload.targets, "trashedCardDefinitionIds"),
-    );
-    const trashedCount =
-      payloadNumberValue(payload, "trashedCount") ?? trashedTitles.length;
-    const trashedText =
-      trashedTitles.length > 0
-        ? joinChronicleParts(trashedTitles)
-        : trashedCount > 0
-          ? `${trashedCount} Programm${trashedCount === 1 ? "" : "e"}`
-          : undefined;
-    const installed = payloadBooleanValue(payload, "installed") === true;
-    const memoryUsedAfter = payloadNumberValue(payload, "memoryUsedAfter");
-    const memoryLimitAfter = payloadNumberValue(payload, "memoryLimitAfter");
-    item.category = "card";
-    item.importance = installed ? "important" : "normal";
-    item.visibility = "public";
-    item.cardDefinitionId = installedDefinitionId ?? item.cardDefinitionId;
-    item.cardTitle = installedTitle;
-    item.title = installed
-      ? phrase(
-          subject,
-          `${installedTitle} im Rig installiert${
-            trashedText
-              ? ` und dafür ${trashedText} getrasht, um MU freizumachen`
-              : ""
-          }`,
-        )
-      : phrase(
-          subject,
-          `${installedTitle} nicht installiert; MU wurde nicht freigemacht`,
-        );
-    item.description =
-      memoryUsedAfter !== undefined && memoryLimitAfter !== undefined
-        ? `MU nach Installation: ${memoryUsedAfter}/${memoryLimitAfter}.`
-        : installed
-          ? undefined
-          : "Die Installation wurde abgebrochen, weil nicht genug MU freigemacht wurde.";
-    item.chips.push(
-      installedTitle,
-      "Programmtrash",
-      installed ? "Installiert" : "Nicht installiert",
-      installed ? "MU freigemacht" : "MU blockiert",
-      ...(trashedCount > 0 ? [`${trashedCount} Trash`] : []),
-      ...trashedTitles,
-    );
-    return true;
-  }
-  if (payload.runnerMemoryCheckpointResolved === true) {
-    const trashedDefinitionIds = cardDefinitionIdsFromCsv(
-      stringValue(payload.trashedCardDefinitionIds),
-    );
-    const trashedTitles = titlesForDefinitionIds(
-      stringValue(payload.trashedCardDefinitionIds),
-    );
-    const trashedCount =
-      numberValue(payload.trashedProgramCount) ?? trashedTitles.length;
-    const trashedText =
-      trashedTitles.length > 0
-        ? joinChronicleParts(trashedTitles)
-        : `${trashedCount} Programm${trashedCount === 1 ? "" : "e"}`;
-    const memoryFreed = numberValue(payload.memoryFreed);
-    const memoryUsedAfter = numberValue(payload.runnerMemoryUsedAfter);
-    const memoryLimitAfter = numberValue(payload.runnerMemoryLimitAfter);
-    const descriptionParts = [
-      memoryUsedAfter !== undefined && memoryLimitAfter !== undefined
-        ? `MU danach: ${memoryUsedAfter}/${memoryLimitAfter}`
-        : undefined,
-      memoryFreed !== undefined ? `${memoryFreed} MU freigemacht` : undefined,
-    ].filter((part): part is string => part !== undefined);
-    item.category = "run";
-    item.importance = "important";
-    item.visibility = "public";
-    item.cardDefinitionId = trashedDefinitionIds[0] ?? item.cardDefinitionId;
-    item.cardTitle =
-      trashedTitles.length === 1 ? trashedTitles[0] : item.cardTitle;
-    item.title = phrase(subject, `${trashedText} für das MU-Limit getrasht`);
-    item.description =
-      descriptionParts.length > 0
-        ? `${descriptionParts.join("; ")}.`
-        : undefined;
-    item.chips.push(
-      "MU-Checkpoint",
-      "Programm getrasht",
-      `${trashedCount} Trash`,
-      ...trashedTitles,
-      ...(memoryUsedAfter !== undefined && memoryLimitAfter !== undefined
-        ? [`MU ${memoryUsedAfter}/${memoryLimitAfter}`]
-        : []),
-    );
-    return true;
-  }
   {
     const hiddenZoneAction = stringValue(payload.hiddenZoneAction);
     const programTrashCount = numberValue(payload.programTrashCount);

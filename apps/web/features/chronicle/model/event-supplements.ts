@@ -29,7 +29,7 @@ import { resourceControlChronicleText } from "./resource-control-receipt";
 import { murphyChronicleText } from "./murphy-receipt";
 import { softwareMarkerChronicleText } from "./software-marker-receipt";
 import { ripCounterSinkChronicleText } from "./rip-counter-sink-receipt";
-import { choiceTagGain, hasCreditDecision, type ChoiceEvent } from "./resolved-choices";
+import { choiceTagGain, hasCreditDecision, programMemoryStep, type ChoiceEvent } from "./resolved-choices";
 import { trashProtectionOutcomes } from "./chronicle-trash-protection";
 import { orderedTagOffer } from "./chronicle-tag-shield";
 import {
@@ -1412,7 +1412,10 @@ export function chronicleEventSupplement(
     s("accessReplacement") === "reveal_rd_until_agenda_store_in_hq"
   )
     add("revealedCount", { count: n("revealedCount")! });
-  if (action === "install_card" || s("drawInstallStatus") === "installed") {
+  if (
+    action === "install_card" || s("drawInstallStatus") === "installed" ||
+    (boolean(p, "installed") === true && programMemoryStep(p) === "install")
+  ) {
     const payment = runnerInstallPayment(event);
     if (payment) {
       outcomes.push(

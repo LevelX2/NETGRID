@@ -134,7 +134,7 @@ import {
 // Each family owns its interpretation; none computes legality or game effects.
 const BASE_DETAIL_PRESENTERS: readonly ((
   facts: EventDetailContext,
-) => ChronicleDetail | undefined)[] = [
+) => ChronicleDetail | { afterAction: ChronicleDetail } | undefined)[] = [
   runStartRedirectDetail,
   temporaryNamedIceRezDetail,
   deckHostDetail,
@@ -146,7 +146,7 @@ const BASE_DETAIL_PRESENTERS: readonly ((
   installedIcePositionDetail,
   printedSubroutineDrawDeclinedDetail,
   ({ event, context }) => iceReserveDetail(event, context),
-  ({ event, context }) => programReserveDetail(event, context),
+  programReserveDetail,
   ({ event, context }) => strengthCounterTransferDetail(event, context),
   facts => {
     const trash = accessInstalledTrashDetail(facts.event, facts.context, facts.server);
@@ -248,11 +248,14 @@ function baseEventDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {
   if (facts.action === "jack_out") return passAndRunContinuationDetail(facts);
+  let after: ChronicleDetail | undefined;
   for (const present of BASE_DETAIL_PRESENTERS) {
     const detail = present(facts);
-    if (detail !== undefined) return detail;
+    if (!detail) continue;
+    if ("afterAction" in detail) after = appendEventDetail(after, detail.afterAction);
+    else return after?.title ? appendEventDetail(detail, { title: after.title }) : detail;
   }
-  return undefined;
+  return after;
 }
 
 /** Ordered additions preserve the base metadata except where the addition owns it. */
