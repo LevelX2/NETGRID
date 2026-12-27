@@ -1,3 +1,4 @@
+import { corpGeneralCredits } from "../../plans/corp-credit-obligation";
 import { visibleRunnerNextTurnPreparationCreditGain } from "@netgrid/engine";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
@@ -33,8 +34,7 @@ export function corpAcuteDefenseHandOptions(
   );
   if (uncovered.length === 0) return retained;
   const credits =
-    own.credits -
-    (own.installRezOnlyCredits ?? 0) -
+    corpGeneralCredits(own) -
     (own.corpEndTurnCreditObligation?.creditsDue ?? 0);
   const runnerRig = opponent.rig;
   const preparedBreakers = visibleRunnerHeapBreakerPreparations(input);

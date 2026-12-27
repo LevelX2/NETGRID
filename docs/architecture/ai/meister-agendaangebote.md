@@ -119,3 +119,41 @@ Die [Risikovetos](../../../packages/ai/src/simulation/corp-plan-ranking.ts)
 bleiben bestehen. Ein sichtbarer Brecher, die verbleibenden Klicks und
 freie Credits sind Stellungsdaten. Eine weitere Listenbewertung durch
 First Blood wäre dafür ungeeignet.
+
+## 8.3 · Welches Guthaben ist frei verfügbar?
+
+Die [gemeinsame Rechnung](../../../packages/ai/src/plans/corp-credit-obligation.ts)
+benötigt nur den Gesamtbetrag und den darin enthaltenen, für Einbau und
+Rez reservierten Betrag. 19 bisher getrennte Rechnungen in
+17 Dateien verwenden nun dieselbe Funktion. Den Abzug führen wir für
+jede betrachtete Sicht separat aus. In der [Stellungsbewertung](../../../packages/ai/src/plans/corp-position-value.ts)
+können die heutige Lage und der projizierte Beginn des Runner-Zugs
+verschiedene Guthaben haben. Die gemeinsame Funktion vereinheitlicht
+die Berechnung, die Zahl der Aufrufe pro Zug kann gleich bleiben.
+
+Die Wertung entscheidet weiter über Fortschritt, die Verteidigung über
+die notwendige Rez-Reserve. Die wirtschaftliche Planung berücksichtigt
+Fälligkeiten. Auch die Handbewertung verwendet den Betrag der eigenen
+Sicht. Zweckmittel können einen konkreten Einbau bezahlen.
+Die [Restzugsuche](../../../packages/ai/src/plans/turn-remainder-search.ts)
+verfolgt deren Verbrauch im jeweiligen Schritt. Guthaben auf einer
+noch zu aktivierenden Karte, offene Pflichten und gegnerische Mittel
+müssen getrennt bleiben. First Blood kennt keinen aktuellen Kontostand.
+
+**Beleg.** [Fünf native Gegenproben](../../../packages/ai/src/runtime/corp-restricted-credit-real-engine.test.ts)
+prüfen den letzten freien Credit beim Fortschritt und beim Einbau
+mit Zweckmitteln. Im [Vorher-Nachher-Vergleich](../../../scripts/meister-angebot/neutral.mts)
+mit Ausgangsstand `3e8d48c5ab` liefen Oldboy und H je auf Fast,
+C3 7 und C3 38. Alle sechs Vergleiche stimmen über zusammen 850 Befehle
+je Stand überein, einschließlich Eingaben, Planbindungen, Auflösungen
+und Endhash. Alle zwölf Replays bestätigten den Verlauf.
+Die privaten Belege `liquid-1-*-before.json` und `liquid-2-*-after.json`
+liegen neben den Aufzeichnungen aus 8.1. Die zweite Reihe enthält auch
+die letzte Fundstelle in der [Reserveprüfung](../../../packages/ai/src/corp/score/score-reserve-restoration.ts).
+Die Prüfsumme `9fb837d66959a9ae…` bindet die nachträglich getesteten
+Änderungen an den Ausgangsstand. Sie umfasst den Diff von Corp,
+Laufzeit, Planung und C3-Auswertung, unabhängig vom parallelen Simulatorversuch.
+Für eine Wiederholung das Werkzeug auf beiden Ständen mit demselben
+freien Namen und zuerst `before`, danach `after` ausführen.
+Die Ausgangsfassung des Werkzeugs muss hierfür auch vor dem Umbau
+verfügbar sein.

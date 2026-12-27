@@ -1,3 +1,4 @@
+import { corpGeneralCredits } from "../plans/corp-credit-obligation";
 import {
   hasFreePublicBreak,
   noIndependentPassDefense,
@@ -339,9 +340,7 @@ function projectExactCorpIceRezRouteFacts(params: {
       denominator: 2,
     },
   };
-  const generalEncounterCredits =
-    input.playerView.own.credits -
-    (input.playerView.own.installRezOnlyCredits ?? 0);
+  const generalEncounterCredits = corpGeneralCredits(input.playerView.own);
   const before = assessCorpScoreProtection({
     ...assessmentInput,
     corpEncounterCredits: generalEncounterCredits,

@@ -1,3 +1,4 @@
+import { corpGeneralCredits } from "./corp-credit-obligation";
 import type { AiDecisionInput, PlayerView } from "@netgrid/shared";
 import type { CorpRunnerWindowRiskProjection } from "@netgrid/shared";
 import { visibleInstalledRoot } from "../runtime/visible-server-cards";
@@ -64,9 +65,9 @@ export function positionBoard(
   if (observe && next && risk)
     observe(observeAgendaWindow(input.playerView, next, risk));
   const own = v.own;
-  const cash = own.credits - (own.installRezOnlyCredits ?? 0);
+  const cash = corpGeneralCredits(own);
   const spendable = next
-    ? next.own.credits - (next.own.installRezOnlyCredits ?? 0)
+    ? corpGeneralCredits(next.own)
     : cash;
   const free = spendable - (attack?.rez ?? 0);
   const budget = own.corpFutureFlexibleClicks;

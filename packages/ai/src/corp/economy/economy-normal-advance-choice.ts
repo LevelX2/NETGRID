@@ -8,7 +8,7 @@ import {
   bindNormalAdvanceChoice,
 } from "../normal-advance-choice";
 import { corpFundedCentralProtectionReserve } from "../defense/corp-server-protection-reserve";
-import { currentCorpCreditObligation } from "../../plans/corp-credit-obligation";
+import { corpGeneralCredits, currentCorpCreditObligation } from "../../plans/corp-credit-obligation";
 import { corpCardRoutePreservesScoreReserve } from "../defense/defense-discovery-support";
 import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
 import type { CorpEconomyNormalAdvanceSignal } from "./economy-types";
@@ -69,8 +69,7 @@ export function economyNormalAdvanceChoiceSignals(
   }
   const rez = f.target.rezzed ? 0 : f.pay.metadata?.targetRezCredits;
   const after =
-    input.playerView.own.credits -
-    (input.playerView.own.installRezOnlyCredits ?? 0) -
+    corpGeneralCredits(input.playerView.own) -
     f.reward.creditCost;
   const reserve = Math.max(
     currentCorpCreditObligation(input) ?? 0,

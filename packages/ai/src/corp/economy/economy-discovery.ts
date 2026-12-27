@@ -176,7 +176,7 @@ export function buildCorpEconomySignals({
       ...((): CorpCorePlanDomain["economyNeeds"] => {
         const due = currentCorpCreditObligation(input);
         if (due === undefined) return [];
-        const free = corpGeneralCredits(input);
+        const free = corpGeneralCredits(input.playerView.own);
         if (observeFunding) payment = {
           version: input.playerView.stateVersion, due, free,
           restricted: input.playerView.own.installRezOnlyCredits ?? 0,

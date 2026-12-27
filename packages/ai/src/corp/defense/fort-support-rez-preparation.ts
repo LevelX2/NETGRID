@@ -1,3 +1,4 @@
+import { corpGeneralCredits } from "../../plans/corp-credit-obligation";
 import { deckTactic } from "../../deck-tactics";
 import { projectKnownCorpCardAccessEffect } from "../../runtime/known-corp-card-access-effect-projection";
 import { assessCorpBoardProtectionDelta } from "./board-protection-delta";
@@ -253,8 +254,7 @@ export function assessCorpFortSupportPreparation(
       return [];
     if (
       Math.min(
-        input.playerView.own.credits -
-          (input.playerView.own.installRezOnlyCredits ?? 0),
+        corpGeneralCredits(input.playerView.own),
         input.playerView.own.credits - setupCredits,
       ) < q.activationCredits
     )

@@ -413,7 +413,7 @@ export function assessCorpEconomyFundingRoute(
   });
   const currentCredits =
     signal.kind === "reserve" && signal.mandatoryCreditObligation
-      ? corpGeneralCredits(context.input)
+      ? corpGeneralCredits(context.input.playerView.own)
       : context.input.playerView.own.credits;
   const demandForTarget = (
     targetCredits: number,

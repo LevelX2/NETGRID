@@ -1,3 +1,4 @@
+import { corpGeneralCredits } from "../plans/corp-credit-obligation";
 import {
   addCorpCardToHqForTest,
   addRezzedCorpIceForTest,
@@ -154,6 +155,7 @@ describe("Corp restricted install/rez credit real-Engine capability", () => {
       )!);
       const input = decisionInput(paid, ORIGINAL_DECK);
       expect(input.playerView.own.installRezOnlyCredits).toBe(3);
+      expect(corpGeneralCredits(input.playerView.own)).toBe(free);
       expect(input.legalActions.some((a) => a.type === "advance_card")).toBe(true);
       let current = paid;
       for (const type of free === 1
@@ -210,6 +212,8 @@ describe("Corp restricted install/rez credit real-Engine capability", () => {
     expect(projected.ownCredits.minimum).toBe(installed.corp.credits);
     expect(projected.installRezOnlyCredits).toBe(installed.corpTemporaryInstallRezCredits?.remaining);
     expect(projected.installRezOnlyCredits).toBe(2);
+    expect(corpGeneralCredits(input.playerView.own)).toBe(1);
+    expect(corpGeneralCredits(getPlayerView(installed, "corp").own)).toBe(1);
     expect(() => applyCertifiedTurnProjectionDelta(frame, {
       ...delta, installRezCreditsSpent: 4,
     })).toThrow(/invalid_install_rez_credit_payment/);

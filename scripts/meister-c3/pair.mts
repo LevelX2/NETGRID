@@ -117,7 +117,7 @@ function follow(base: Evidence, change: Change, skip: boolean) {
         closures.push({
           i,
           due: currentCorpCreditObligation(d.input),
-          general: corpGeneralCredits(d.input),
+          general: corpGeneralCredits(d.input.playerView.own),
           risk: assessCorpAgendaWindowRisk(d.input),
         });
       }
@@ -148,7 +148,7 @@ function follow(base: Evidence, change: Change, skip: boolean) {
         assert(assertAiInputIsSideSafe(input));
         assert.equal(input.playerView.stateVersion, a.stateVersion);
         const risk = assessCorpAgendaWindowRisk(input);
-        const general = corpGeneralCredits(input);
+        const general = corpGeneralCredits(input.playerView.own);
         firstRunner = {
           command: hash(r),
           restricted: input.playerView.own.installRezOnlyCredits ?? 0,
