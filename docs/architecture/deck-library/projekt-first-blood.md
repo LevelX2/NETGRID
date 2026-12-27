@@ -4,11 +4,11 @@ Stand 27.12.2026 · Bestandsaufnahme auf `9dc53233f5` · Runner und Korp
 
 ## Agenda und langfristiges Ziel
 
-Heute werten Deckeditor, Standardanleitungen und KI-Planung dieselben
-Karten für unterschiedliche Fragen aus. Dabei können sich die Aussagen
-widersprechen. Bei TRQ 14 erklärt der Leitfaden den Sieg über Faked Hit,
-während die Strategieanzeige „Unbekannt“ meldet. Für Spielende bleibt
-offen, ob die Runner-KI diesen Plan verfolgen kann.
+Zu Projektbeginn werteten Deckeditor, Standardanleitungen und KI-Planung
+dieselben Karten für unterschiedliche Fragen aus. Bei TRQ 14 erklärte
+der Leitfaden den Sieg über Faked Hit, während die Strategieanzeige
+„Unbekannt“ meldete. Ob die Runner-KI diesen Plan verfolgen kann,
+blieb für Spielende offen.
 
 Langfristig sollen die Benutzeroberfläche und die spielenden KIs auf
 eine gemeinsame, erweiterbare Analyse der Deckstrategie zugreifen.
@@ -129,8 +129,18 @@ für eigene Decks sind eine mögliche spätere Erweiterung.
 Deckauswahl und Editor verwenden dieselbe Kurzfassung. Nur die Auswahl
 kennt die Spielregeln und die vorgesehene Steuerung für die KI-Hinweise. Die
 [Verwendungsart beim Markertransfer](#korrektur-vor-fb-04) ist korrigiert.
-Als Nächstes Phase 1 mit dem bisherigen Musterumfang in FB-06 unabhängig
-abnehmen und die [Neutralität](#nachweis-für-unverändertes-ki-verhalten) prüfen.
+
+**[FB-06 und Phase 1 sind abgeschlossen](first-blood-fb-06.md).**
+Die Analyse unterscheidet Aktivierung, regulären Zugriff und dessen
+Ersatz. Sie ordnet ICE-Rabatte, zusätzliche Subroutinen und Kosten
+pro gebrochener Subroutine den passenden Zielen zu. Die neuen freien
+Listen erfüllen mit ihren Gegenproben alle 18 Pflichtgruppen.
+278 Profilvergleiche und 25 Entscheidungspaare einschließlich
+Wiederaufnahme und Replay zeigen keine Verhaltensänderung.
+Der [Abgleich der Anleitungen](first-blood-fb-06.md#abgleich-mit-den-139-anleitungen)
+grenzt offene Muster wie Schlaghund ein. Die spielende KI verwendet
+weiterhin ihre bisherige Planung. Phase 2 beginnt mit einem eigenen Auftrag.
+
 Der [Runner-Versuch zu Schlechter Publicity](#erster-runner-versuch)
 ist die erste Empfehlung für einen eigenen Folgeauftrag. Weder er noch
 die [Stellungsbewertung von Meister](../ai/projekt-meister.md#phase-e--lernen)
@@ -524,11 +534,11 @@ belegt keine KI-Fähigkeit.
 ### Erste Muster in FB-03
 
 [Die Ableitung](../../../packages/ai/src/first-blood.ts)
-mit Revision `fb03-paths-v5` liest die Fakten aus FB-02. Sie ist separat
+mit Revision `fb03-paths-v6` liest die Fakten aus FB-02. Sie ist separat
 aufrufbar und bekommt weder Decknamen noch Anleitung oder KI-Profil.
 Die [Gegenproben](../../../packages/ai/src/first-blood.test.ts) prüfen
-auch umbenannte und importierte Listen. Der Editor und die spielende KI
-verwenden die abgeleiteten Wege bisher nicht.
+auch umbenannte und importierte Listen. Editor, Deckauswahl und
+Standardanleitung verwenden die Kurzfassung. Die spielende KI bleibt getrennt.
 
 | Muster | Aussage am Referenzfall | Grenze |
 | --- | --- | --- |
@@ -581,7 +591,7 @@ Finanzierung, konkurrierende Ziele und die Grenzen der Zuordnung.
 
 Die [39 offenen Fassungen](first-blood-fb-01.md#offene-referenzfälle)
 haben vorab festgelegte Erwartungen. Für die [unabhängige Abnahme](first-blood-fb-01.md#unabhängige-abnahme-in-fb-06)
-bleibt je Seite ein weiterer Fall mit Gegenprobe bis FB-06 zurückgehalten.
+blieb je Seite ein weiterer Fall mit Gegenprobe bis FB-06 zurückgehalten.
 
 Für jede Liste vor Sichtung der Analyseausgaben das Ziel, die Mittel,
 den Engpass und den KI-Hinweis jeweils mit **Pflichtaussage, unzulässiger
@@ -774,7 +784,7 @@ Daraus entsteht keine ausgelieferte Warnung.
 | FB-03 · Strategie und Kartenrollen | FB-02 | [Abgeschlossen](first-blood-fb-03.md). Die ersten sechs Bereiche des Befunds für beide Seiten erklären. Hauptweg, Nebenweg, fehlende Voraussetzungen, Mehrfachrollen, gewünschte Zustände und Zielkonflikte mit Gegenproben abdecken. Austausch, Verbrauch und Rückholung prüfen. |
 | FB-04 · KI-Nachweise zuordnen | FB-03 | [Abgeschlossen](first-blood-fb-04.md). Der siebte Bereich ordnet die Unterstützung je Weg, Fähigkeit und KI-Variante zu. Einzelbelege, offene Fragen und fassungsgebundene Präferenzen sind getrennt geprüft. |
 | FB-05 · KI-Hinweis und Standardanleitung | FB-03 und FB-04 | [Abgeschlossen](first-blood-fb-05.md). Beide Seiten und Listenarten, verdeckte Zufallswahl, Seiten- und Steuerungswechsel, Stufen und Mischdecks geprüft. Gleiche Siegwege in Standarddialog, Auswahl und Editor. Eigene Decks erhalten keine Anleitung. |
-| FB-06 · Unabhängige Abnahme | FB-01 bis FB-05 | Zurückgehaltene Listen aufdecken, Abweichungen erklären und gegen die Ausgangslage berichten. Alle festgelegten Gegenproben bestehen. Unveränderte KI-Entscheidungen nachweisen und bekannte Grenzen dokumentieren. |
+| FB-06 · Unabhängige Abnahme | FB-01 bis FB-05 | [Abgeschlossen](first-blood-fb-06.md). Korrekturen und neue Gegenproben, Vergleich aller 139 Anleitungen und unveränderte Entscheidungen für Runner, OldBoy und Maestro einschließlich Vorschau und Wiederaufnahme geprüft. |
 
 ### Korrektur vor FB-04
 
@@ -877,7 +887,7 @@ Eine richtige Zuordnung mit falschem Grund bleibt ein Begründungsfehler.
 zulässig, wo sie vorab vorgesehen war. Ein als sicher ausgegebener
 unmöglicher Abschluss und jede unbelegte Warnung verhindern die Abnahme.
 
-Die beiden zurückgehaltenen Fälle bleiben bis FB-06 den Entwicklern
+Die beiden zurückgehaltenen Fälle blieben bis zur ersten Prüfung in FB-06
 unbekannt. Nach einer Korrektur anhand eines aufgedeckten Falls dient
 dieser der Regression. Für eine erneute unabhängige Aussage einen
 frischen Fall verwenden.

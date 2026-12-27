@@ -1,6 +1,6 @@
 # First Blood · FB-04 · Nachweise zur KI-Unterstützung
 
-Stand 27.12.2026 · Fakten `fb02-facts-v4` · Analyse `fb03-paths-v5` · Nachweise `fb04-evidence-v1`
+Stand 27.12.2026 · Fakten `fb02-facts-v5` · Analyse `fb03-paths-v6` · Nachweise `fb04-evidence-v4`
 
 **Ergebnis.** Für Fixer ist eine konkrete Schwäche beim sofortigen Sieg
 belegt. Für Express Shutdown ist die Ausführung einer vorbereiteten
@@ -8,7 +8,8 @@ Schadensfolge belegt. Bei beiden bleibt offen, ob die jeweilige KI den
 gesamten Weg selbst aufbauen und gegen Störungen verfolgen kann.
 [FB-04](projekt-first-blood.md#was-fb-04-bis-fb-06-liefern-müssen)
 schließt die Zuordnung der vorhandenen Belege ab. [FB-05](first-blood-fb-05.md)
-nutzt diese Belege in der Deckauswahl. Die unabhängige Abnahme folgt in FB-06.
+nutzt diese Belege in der Deckauswahl. [FB-06](first-blood-fb-06.md)
+hat die Nachweise erneut geprüft und an die aktuellen Revisionen gebunden.
 
 ## Reichweite der Entscheidungen
 
@@ -55,7 +56,8 @@ wird nie übernommen.
    identische Kopie denselben eng begrenzten Nachweis verwenden.
 3. Der [Belegbestand](../../../packages/ai/src/first-blood-evidence.ts)
    bindet Variante, Profilkennung, Stufe, geprüften Softwarestand sowie
-   Analyse- und Belegrevision. Geprüft sind `e3f043fc5a` und `e78fdd3f6a`.
+   Analyse- und Belegrevision. Geprüft sind `e3f043fc5a`, `e78fdd3f6a`
+   und bei der Integration von FB-06 auch `18bf364bb5` und `40c863633e`.
    Die vollständigen Kennungen stehen im Belegbestand. Für eine andere
    Softwarefassung gilt der Nachweis erst nach einer erneuten Prüfung.
    Die Kennung darf nie aus einer Benutzereingabe stammen. Die Liste
@@ -121,4 +123,4 @@ Anfrage keine konkrete Liste offenlegen. Bei Wechsel von Liste, Seite,
 Steuerung, Regelkontext oder Fassung sind alte Ergebnisse zu verwerfen.
 FB-04 verändert weder Anzeige noch Spielstart, KI-Eingaben, Planspeicher,
 Zugwahl oder Engine. Die umfassende [Neutralitätsprüfung](projekt-first-blood.md#nachweis-für-unverändertes-ki-verhalten)
-bleibt in FB-06.
+ist in [FB-06](first-blood-fb-06.md#neutralität-und-reichweite-der-nachweise) dokumentiert.

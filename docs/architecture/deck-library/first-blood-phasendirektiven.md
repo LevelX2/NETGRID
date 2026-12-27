@@ -34,7 +34,7 @@ einen Run. Auf sechs eigene Aufbauzüge folgten drei Faked Hits im siebten
 und vier im achten Zug. Der letzte Treffer ließ eine Handkarte übrig.
 Die Partie belegt diesen Ablauf. Sie belegt weder eine optimale Aufteilung
 noch einen Sieg bei gleichzeitiger Flatline. Zur Gutschrift gilt die
-[offene Regelfrage](projekt-first-blood.md#beispiel-runner--trq-14--fixer).
+[Reihenfolge der Prävention vor dem Hirnschaden](../card-rules/runner-bad-publicity.md).
 
 **Karten auswählen.** Vor dem ersten Angriff nahm der Runner über acht
 N.E.T.O.-Aktivierungen 16 Karten auf, darunter keinen Faked Hit. Dadurch

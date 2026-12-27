@@ -130,6 +130,9 @@ function access(cards: Runner[]) {
     bypass,
     removal,
     multiAccess,
+    privateLooks: runs.filter(
+      (s) => s.effect.successfulRunAccessReplacement === "private_look_top_rd",
+    ),
     license,
     attrition,
     forcedDraw,
@@ -321,13 +324,24 @@ export function runnerStrategy(
     "successful_run_condition",
     "eligible_target",
   );
-  role(
-    a.multiAccess,
-    "increase_access",
-    "trigger",
-    "eligible_server",
-    "not_forced_draw",
-  );
+  for (const bonus of a.multiAccess)
+    role(
+      [bonus],
+      "increase_access",
+      "window" in bonus ? bonus.window.use : "trigger",
+      "eligible_server",
+      "actual_access",
+      "not_forced_draw",
+    );
+  for (const look of a.privateLooks)
+    role(
+      [look],
+      "inspect_rd_instead_of_access",
+      look.window.use,
+      "successful_run",
+      "no_access_bonuses_on_this_run",
+      "not_forced_draw",
+    );
   role(
     a.agendaAccessReplacement,
     "gain_point_instead_of_access",

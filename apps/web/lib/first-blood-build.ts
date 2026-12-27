@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 
 // Compare the playing software with the reviewed tree, not the web UI's
 // short display SHA. First Blood has separate facts, paths and evidence keys.
-const reviewed = "e78fdd3f6a876d83c00ea143f56a5d9943bcc0d3";
+const reviewed = "40c863633e4ce74a9a78fd4f5aa15d3835b5cf97";
 const scope = [
   "packages/ai",
   "packages/cards",
@@ -18,6 +18,8 @@ const scope = [
   "pnpm-lock.yaml",
   ":(exclude)**/*.test.*",
   ":(exclude)packages/ai/src/first-blood*.ts",
+  // Generated editor facts have their own binding and never enter a match.
+  ":(exclude)data/decks/first-blood-v1.json",
 ];
 
 export function reviewedPlayingSoftware(root: string) {

@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import type { EditableDeck } from "@netgrid/decks";
+import {
+  classicFormatProfile,
+  computeStandardDeckGuideAnalysisHash,
+  createDeckSnapshot,
+  type EditableDeck,
+} from "@netgrid/decks";
 import { isRulesFormatId } from "@netgrid/shared";
 import catalog from "../../../data/decks/standard-deck-catalog-1.0.0.json";
 import {
@@ -8,6 +13,10 @@ import {
   type FirstBloodController,
 } from "./first-blood";
 import { assessPath } from "./first-blood-assessment";
+import { RUNTIME_CARDS } from "./ai-hints";
+import { buildCorpDeckPlaybook } from "./corp-deck-playbook";
+import { buildDeckStrategyProfile } from "./deck-doctrine-strategy";
+import { buildDeckTactics } from "./deck-tactics";
 import {
   capabilities,
   type EvidenceScope,
@@ -15,7 +24,7 @@ import {
   type Step,
 } from "./first-blood-capabilities";
 
-const softwareRevision = "e78fdd3f6a876d83c00ea143f56a5d9943bcc0d3";
+const softwareRevision = "40c863633e4ce74a9a78fd4f5aa15d3835b5cf97";
 const rules: FirstBloodRules = {
   format: "unlimited",
   pool: "originalset_proteus",
@@ -74,6 +83,45 @@ function copy(d: EditableDeck) {
     cards: [...d.cards].reverse(),
   };
 }
+
+// A copy can legitimately lose curated preferences. Compare each input
+// against itself, rebuilding its snapshot on either side of the reading.
+function playingProfile(list: EditableDeck, standard: boolean) {
+  const format = list.formatProfileId;
+  if (!isRulesFormatId(format)) throw Error(format);
+  const snapshot = createDeckSnapshot(
+    list,
+    { profile: classicFormatProfile(format), cardsById: RUNTIME_CARDS },
+    standard ? { snapshotId: `standard_${list.deckId}_${list.deckVersion}` } : {},
+  );
+  const profile = buildDeckStrategyProfile(snapshot);
+  return {
+    hash: computeStandardDeckGuideAnalysisHash(profile),
+    profile,
+    tactics: buildDeckTactics(snapshot),
+    playbook:
+      list.side === "corp" ? buildCorpDeckPlaybook(snapshot, profile) : null,
+  };
+}
+
+it("FB-06 preserves playing profiles and preferences on each standard and its private copy", () => {
+  for (const source of catalog.decks.filter((d) => d.status === "active")) {
+    const format = source.formatProfileId;
+    if (!isRulesFormatId(format)) throw Error(format);
+    const context = { ...rules, format, pool: null, traceRules: null };
+    const original = deck(source.standardDeckId);
+    const controllers = original.side === "runner" ? [runner] : [oldboy, maestro];
+    for (const standard of [true, false]) {
+      const input = structuredClone(standard ? original : copy(original));
+      const before = structuredClone(playingProfile(input, standard));
+      ready(input, controllers, context);
+      expect(
+        playingProfile(input, standard),
+        source.standardDeckId + (standard ? " standard" : " copy"),
+      ).toStrictEqual(before);
+    }
+  }
+});
 
 describe("FB-04 – actual evidence is bounded by the recorded decision", () => {
   it("limits both missed wins to the immediate action on normal and hard", () => {

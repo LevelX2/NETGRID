@@ -8,7 +8,7 @@ import { matchAdvice, warningDetails } from "./first-blood-advice";
 import { POST } from "./advice/route";
 import type { AdviceRequest } from "../../../../features/match-start/first-blood-selection";
 
-const verified = "e78fdd3f6a876d83c00ea143f56a5d9943bcc0d3";
+const verified = "40c863633e4ce74a9a78fd4f5aa15d3835b5cf97";
 const fixer = "standard_runner_trq14_a5_2",
   express = "standard_corp_express_shutdown";
 function input(id = fixer): AdviceRequest {
