@@ -30,7 +30,6 @@ import {
   ensurePeriod,
   uniqueChips,
   baseChips,
-  damageTypeLabel,
 } from "./wording";
 import { groupLabelFor } from "./grouping";
 import { choiceReportsTags } from "./resolved-choices";
@@ -56,7 +55,6 @@ import {
   shouldMergeCardResolverEffect,
 } from "./card-summary";
 import { titleForDefinitionId } from "./card-titles";
-import { semanticDamageTypeLabel } from "./localized-effect";
 
 export function endTurnTrashChronicleItems(
   event: PublicGameEvent,
@@ -553,95 +551,5 @@ export function tagGainChronicleItem(
     groupLabel: translate
       ? translate("group.danger")
       : groupLabelFor("danger", actor, undefined, undefined),
-  };
-}
-
-export function traceHardwareWreckerChronicleItem(
-  event: PublicGameEvent,
-  side: ChronicleViewer,
-  cardPresentationsById?: PublicCardPresentationsById,
-  translate?: ChronicleTranslate,
-): ChronicleItem | undefined {
-  const payload = event.publicPayload ?? {};
-  if (
-    payload.traceSuccessful !== true ||
-    payload.traceSuccessEffect !== "hardware_trash_meat_damage_end_run"
-  )
-    return undefined;
-  const actor = sideValue(payload.actor);
-  const sourceDefinitionId = cardDefinitionIdValue(payload.sourceDefinitionId);
-  const sourceTitle =
-    titleForDefinitionId(sourceDefinitionId, cardPresentationsById) ??
-    stringValue(payload.title) ??
-    "Karteneffekt";
-  const trashedCount = numberValue(payload.trashedCount) ?? 0;
-  const trashedTitle = titleForDefinitionId(
-    cardDefinitionIdValue(payload.trashedCardDefinitionId),
-    cardPresentationsById,
-  );
-  const damageAmount = numberValue(payload.damageAmount) ?? 0;
-  const damageType = damageTypeLabel(stringValue(payload.damageType) ?? "meat");
-  const trashText = trashedTitle
-    ? `${trashedTitle} getrasht`
-    : trashedCount > 0
-      ? `${trashedCount} Hardware getrasht`
-      : "keine Hardware getrasht";
-  const damageText =
-    damageAmount > 0
-      ? `${damageAmount} ${damageType} verursacht`
-      : `kein ${damageType} verursacht`;
-  return {
-    id: `${event.eventId}:trace-hardware-wrecker`,
-    category: "danger",
-    importance: "critical",
-    visibility: "public",
-    ...(actor ? { actor } : {}),
-    title: translate
-      ? translate("details.traceHardware", {
-          source: sourceTitle,
-          card: trashedTitle ?? translate("card.unknown"),
-          count: trashedCount,
-          amount: damageAmount,
-          damage: semanticDamageTypeLabel(
-            stringValue(payload.damageType),
-            translate,
-          ),
-        })
-      : ensurePeriod(`${sourceTitle}: ${trashText} und ${damageText}`),
-    description: translate
-      ? translate(
-          payload.damageCannotBePrevented === true
-            ? "details.traceHardwareUnpreventable"
-            : "details.runEnded",
-        )
-      : ensurePeriod(
-          `Der erfolgreiche Trace beendet den Run${payload.damageCannotBePrevented === true ? "; der Schaden kann nicht verhindert werden" : ""}`,
-        ),
-    chips: translate
-      ? [sourceTitle, translate("details.runEnded")]
-      : uniqueChips([
-          ...baseChips(actor, false),
-          sourceTitle,
-          "Trace-Erfolg",
-          trashedTitle ??
-            (trashedCount > 0 ? `${trashedCount} Hardware` : "Keine Hardware"),
-          `${damageAmount} ${damageType}`,
-          ...(payload.damageCannotBePrevented === true
-            ? ["Nicht verhinderbar"]
-            : []),
-          "Run endet",
-        ]),
-    ...(sourceDefinitionId ? { cardDefinitionId: sourceDefinitionId } : {}),
-    cardTitle: sourceTitle,
-    cardDetailLines: [],
-    groupLabel: translate
-      ? translate("group.danger", { server: translate("server.newRemote") })
-      : groupLabelFor(
-          "run",
-          actor,
-          undefined,
-          displayServerLabel(stringValue(payload.serverLabel)),
-          undefined,
-        ),
   };
 }

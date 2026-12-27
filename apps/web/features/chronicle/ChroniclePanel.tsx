@@ -652,7 +652,7 @@ function chronicleEntriesWithRunGroups(
   let lastVisibleRun: ReturnType<typeof chronicleRunGroupFromEvent> = null;
   let runEndPending = false;
 
-  for (const event of events) {
+  for (const [index, event] of events.entries()) {
     const actionType =
       payloadString(event.publicPayload, "actionType") ?? event.type;
     const actor = payloadSide(event.publicPayload, "actor");
@@ -682,7 +682,7 @@ function chronicleEntriesWithRunGroups(
     // Each call covers a single continuous turn window. Only navigation
     // inherits its visible opening. Reactions still name their own actor.
     const turnSide = contextByEventId[event.eventId]?.turnSide ??
-      (hasRunnerStart ? "runner" : run ? undefined : actor);
+      (hasRunnerStart ? "runner" : run || event.publicPayload.traceHardware ? undefined : actor);
     const runFundingSettled =
       !!start && runStartFunding(actionType, event.publicPayload);
     const eventItem = formatChronicleEvent(event, side, {
@@ -711,6 +711,7 @@ function chronicleEntriesWithRunGroups(
         omitTurnActorPrefix: true,
         runGroupServerId: run?.serverId ?? null,
         encounterFundingSettled: settledEntries.has(event),
+        nextEvent: events[index + 1],
         eventItemSuppressed,
       },
     );
@@ -923,7 +924,7 @@ function chronicleActionCompletesRun(
   event: PublicGameEvent,
   actionType: string,
 ): boolean {
-  if (event.publicPayload.runEndCoreDamage || event.publicPayload.runSpendLimitSettlement ||
+  if (event.publicPayload.traceHardware || event.publicPayload.runEndCoreDamage || event.publicPayload.runSpendLimitSettlement ||
       event.publicPayload.runCreditRepayment) return true;
   const outcome = event.publicPayload.fortSequenceResult;
   if (outcome && outcome.stage !== "unavailable") return true;

@@ -1,3 +1,4 @@
+import { traceHardwareSelection } from "./trace-hardware";
 import { cardRunOpening } from "./card-run-opening";
 import { isNegativeBreakerTrash } from "./accessed-ice-installation";
 import { hasRunPaymentContext } from "./run-credit-payment";
@@ -22,6 +23,8 @@ export function formatChronicleEvent(
   side: ChronicleViewer,
   context: Omit<ChronicleContext, "side"> = {},
 ): ChronicleItem {
+  const hardware = traceHardwareSelection(event, context);
+  if (hardware) return hardware;
   const opening = context.translate ? undefined : cardRunOpening(event);
   if (
     context.translate ||
@@ -56,6 +59,7 @@ export function formatChronicleEvent(
     hasPumpDebt(event) ||
     event.publicPayload.runnerRunEnded === true ||
     event.publicPayload.fangRunEnded === true ||
+    event.publicPayload.traceHardware?.step === "stopped" ||
     event.publicPayload.traceStep === "program_trash" ||
     event.publicPayload.abilityId === "pay_to_remove_run_lock" ||
     event.publicPayload.hiddenZoneAction === "breaker_reaction_declined" ||

@@ -8376,8 +8376,17 @@
         "runnerStrength": 0,
         "traceSuccessful": true,
         "traceSuccessEffect": "hardware_trash_meat_damage_end_run",
-        "trashedCount": 1,
-        "trashedCardDefinitionId": 240,
+        "traceHardware": {
+          "traceId": 1,
+          "runId": 1,
+          "serverId": "rd",
+          "subroutineIndex": 0,
+          "sourceDefinitionId": 440,
+          "printedDamageAmount": 2,
+          "step": "noTarget",
+          "damagePending": false
+        },
+        "damageResolved": true,
         "damageAmount": 2,
         "damageType": "meat",
         "damageCannotBePrevented": true
@@ -8401,8 +8410,17 @@
         "runnerStrength": 0,
         "traceSuccessful": true,
         "traceSuccessEffect": "hardware_trash_meat_damage_end_run",
-        "trashedCount": 1,
-        "trashedCardDefinitionId": 240,
+        "traceHardware": {
+          "traceId": 1,
+          "runId": 1,
+          "serverId": "rd",
+          "subroutineIndex": 0,
+          "sourceDefinitionId": 440,
+          "printedDamageAmount": 2,
+          "step": "noTarget",
+          "damagePending": false
+        },
+        "damageResolved": true,
         "damageAmount": 2,
         "damageType": "meat",
         "damageCannotBePrevented": true

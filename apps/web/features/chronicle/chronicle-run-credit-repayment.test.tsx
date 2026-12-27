@@ -56,7 +56,7 @@ function* repaymentViews(initial: GameState, result: GameState) {
       const cues = live?.cues;
       const visible = cues && filterActionCues(coalesceActionCues(null, [], cues),
         cue => !accessPresentationOwnsActionCue(cue.actionType)).queue.filter(cue => !cueOwnsAction(cue));
-      yield { ...ui, side, locale, events, end, titles, t, effects, visible, impacts: live?.damageImpacts };
+      yield { ...ui, side, locale, events, end, titles, t, effects, visible, cues, impacts: live?.damageImpacts };
     }
   }
 }
@@ -320,12 +320,43 @@ for (const source of [1296, 1298, 398] as const)
     }
   });
 
+it.each(["noDebt", "noTarget"] as const)("retains the public trace source after Olivia derezzes ICE (%s)", mode => {
+  const { initial, result } = hardwareTrace(440, mode, false, { olivia: true });
+  const ice = getPlayerView(result, "runner").servers.find(s => s.id === "rd")!.ice[0]!;
+  expect(ice.known).toBe(false);
+  expect(ice.definitionId).toBeUndefined();
+  for (const { impacts, titles, end } of repaymentViews(initial, result)) {
+    expect(end.publicPayload.traceHardware?.sourceDefinitionId).toBe(440);
+    if (impacts) expect(impacts.at(-1)).toMatchObject({
+      sourceDefinitionId: 440, sourceLabel: titles[440]!.title, amount: 2,
+    });
+  }
+});
+
 for (const id of [440, 460] as const)
   it.each(["mixed", "noDebt", "noTarget"] as const)("separates " + id + " damage and repayment (%s)", mode => {
     const { initial, hit, result } = hardwareTrace(id, mode);
     const debt = { sourceDefinitionId: 1197, damageType: "meat", amount: 1, cardsTrashed: 1 };
     const ice = { sourceDefinitionId: id, damageType: "meat", amount: 2, cardsTrashed: 2 };
-    for (const { impacts, end } of repaymentViews(initial, hit)) {
+    for (const { impacts, end, side, t, titles, render, events, visible } of repaymentViews(initial, hit)) {
+      const source = titles[id]!.title;
+      const fort = chronicleServerLabel("rd", t);
+      const consequence = mode === "noTarget"
+        ? t("details.traceHardwareNone") + " " + t("details.runCreditRepaymentDamage", { amount: 2 })
+        : t("details.traceHardwareChoose");
+      const single = t("details.traceHardwareEndAt", { source, fort }) + " " + consequence;
+      const grouped = t("details.traceHardwareEnd", { source }) + " " + consequence;
+      const all = formatChronicleEffectItems(end, side, titles, t);
+      expect(all.at(-1)).toMatchObject({ title: single, cardDefinitionId: id });
+      if (visible) expect(visible.at(-1)).toMatchObject({
+        actionType: "trace_hardware", title: single, cardDefinitionId: id,
+      });
+      for (const detail of modes) {
+        const panel = render(events, detail);
+        expect(panel.split(grouped), panel).toHaveLength(2);
+        expect(panel.split(fort), panel).toHaveLength(2);
+        expect(render([end], detail)).toContain(single);
+      }
       expect(end.publicPayload.traceHardware).toMatchObject({
         sourceDefinitionId: id, serverId: "rd", printedDamageAmount: 2,
         ...(mode === "noTarget" ? { step: "noTarget", damagePending: false } : { step: "choose" }),
@@ -335,7 +366,55 @@ for (const id of [440, 460] as const)
       if (impacts) expect(impacts).toMatchObject(mode === "mixed" ? [debt] : mode === "noDebt" ? [] : [debt, ice]);
     }
     if (mode !== "noTarget") {
-      for (const { impacts, end } of repaymentViews(initial, result)) {
+      for (const { impacts, end, t, locale, titles, show, side, cues, render, events } of repaymentViews(initial, result)) {
+        const fort = chronicleServerLabel("rd", t);
+        const source = titles[id]!.title;
+        const target = titles[mode === "mixed" ? 1277 : 344]!.title;
+        const damage = t("details.runCreditRepaymentDamage", { amount: 2 });
+        const line = t("details.traceHardwareTrashed", { source, target }) + " " + damage;
+        const single = t("details.traceHardwareTrashedAt", { source, target, fort }) + " " + damage;
+        expect(show(end)).toMatchObject({ title: single, cardDefinitionId: id, actor: "corp" });
+        expect(show(end, "rd").title).toBe(line);
+        expect(show(end, "hq").title).toBe(single);
+        const bid = events.at(-2)!;
+        const standalone = (nextEvent: typeof end) => formatChronicleEffectItems(
+          bid, side, titles, t, { nextEvent },
+        ).at(-1)!.title;
+        expect(standalone(end)).toBe(t("details.traceHardwareEndAt", { source, fort }));
+        expect(standalone({ ...end, stateVersionBefore: end.stateVersionBefore + 1 }))
+          .toContain(t("details.traceHardwareChoose"));
+        const outcome = end.publicPayload.traceHardware!;
+        expect(standalone({ ...end, publicPayload: { ...end.publicPayload,
+          traceHardware: { ...outcome, traceId: outcome.traceId + 1 },
+        } })).toContain(t("details.traceHardwareChoose"));
+        if (side === "runner") expect(cues).toContainEqual(expect.objectContaining({
+          title: single, actor: "corp", cardDefinitionId: id,
+        }));
+        for (const detail of modes) {
+          const panel = render(events, detail);
+          expect(panel.split(line), panel).toHaveLength(2);
+          expect(panel).not.toContain(t("details.traceHardwareChoose"));
+          expect(panel).toContain(t("details.traceHardwareEnd", { source }));
+          expect(panel.split(fort), panel).toHaveLength(2);
+          const corpChoice = { de: "Die Korp wählt", en: "The Corp chooses", fr: "La Corpo choisit" }[locale];
+          expect(panel).toContain(corpChoice + " " + target);
+          const partial = render([bid, end], detail);
+          const isolated = render([end], detail);
+          expect(isolated).toContain(single);
+          expect(partial).toContain(single);
+          for (const owner of ["runner", "corp"] as const) {
+            const side = t("side." + owner);
+            const switchLabel = t("group.partialTurn", { side, number: "" });
+            expect(partial).not.toContain(switchLabel);
+            expect(isolated).not.toContain(switchLabel);
+            const stored = { ...end, publicPayload: {
+              ...end.publicPayload, chronicleTurnSide: owner, chronicleTurnNumber: 4,
+            } };
+            const restored = render([bid, stored], detail);
+            expect(restored.split(t("group.turn", { side, number: 4 }))).toHaveLength(2);
+            expect(restored).toContain(single);
+          }
+        }
         expect(end.publicPayload.traceHardware).toMatchObject({
           step: "trashed", sourceDefinitionId: id, targetDefinitionId: mode === "mixed" ? 1277 : 344,
           damagePending: false,
@@ -385,7 +464,18 @@ for (const id of [440, 460] as const)
     const { initial, hit } = hardwareTrace(id, mode, true);
     expect(hit.winner).toBe("corp");
     expect(hit.pendingChoice).toBeUndefined();
-    for (const { impacts, end, t, effects } of repaymentViews(initial, hit)) {
+    for (const { impacts, end, t, titles, side, show, effects, events, render } of repaymentViews(initial, hit)) {
+      const source = titles[id]!.title;
+      const grouped = t("details.traceHardwareEnd", { source });
+      const fort = chronicleServerLabel("rd", t);
+      expect(show(end).title).toContain(t("details.traceHardwareEndAt", { source, fort }));
+      expect(formatChronicleEffectItems(end, side, titles, t).some(i => i.cardDefinitionId === id)).toBe(false);
+      for (const detail of modes) {
+        const panel = render(events, detail);
+        expect(panel.split(grouped), panel).toHaveLength(2);
+        expect(panel).not.toContain(t("details.traceHardwareChoose"));
+        expect(panel).not.toContain(t("details.traceHardwareNone"));
+      }
       expect(end.publicPayload).toMatchObject({
         traceHardware: { step: "stopped", sourceDefinitionId: id },
         damageAmount: 1, cardsTrashed: 0, flatline: true, runEndDamagePosition: "only",

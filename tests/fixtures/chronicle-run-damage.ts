@@ -2,6 +2,7 @@ import {
   MECHANIC_SMOKE_GAMES, toRunnerTurn, installRunnerHardwareForTest, installRunnerResourceForTest,
   putCorpIceOnServer, setCardCounterForTest, applyChoice, apply,
 } from "../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { addRezzedCorpRootForTest } from "../../packages/engine/src/test-fixtures/index-test-helpers";
 import { removeFromAllZones } from "../../packages/engine/src/game/state/zone-mutation";
 import { addRunnerHandCard } from "../cards/electronic-interference/fixture";
 import { boostRun } from "../cards/celeritine-booster/fixture";
@@ -19,7 +20,7 @@ export function hardwareTrace(
   id: 440 | 460,
   mode: "mixed" | "noTarget" | "noDebt" | "core",
   emptyGripAfterPlay = false,
-  protection?: { source: 1296 | 1298 | 398; hiddenTarget?: boolean },
+  options?: { source?: 1296 | 1298 | 398; hiddenTarget?: boolean; olivia?: boolean },
 ) {
   const initial = toRunnerTurn(MECHANIC_SMOKE_GAMES.traceTags("spotcheck-" + id));
   initial.runner.credits = 20;
@@ -31,10 +32,10 @@ export function hardwareTrace(
   }
   if (mode === "noDebt") {
     const target = installRunnerHardwareForTest(initial, 344);
-    if (protection) {
-      addRunnerHandCard(initial, "protection", protection.source);
-      installRunnerResourceForTest(initial, protection.source);
-      if (protection.hiddenTarget) initial.cardInstances[target]!.faceup = false;
+    if (options?.source) {
+      addRunnerHandCard(initial, "protection", options.source);
+      installRunnerResourceForTest(initial, options.source);
+      if (options.hiddenTarget) initial.cardInstances[target]!.faceup = false;
     }
   }
   if (emptyGripAfterPlay) {
@@ -45,8 +46,10 @@ export function hardwareTrace(
     }
   }
   const ice = putCorpIceOnServer(initial, "rd", id);
+  const olivia = options?.olivia ? addRezzedCorpRootForTest(initial, 575, "rd", "olivia") : undefined;
   const start = mode === "noDebt" ? basicInjectionRun(initial) : boostRun(initial, "boost");
-  const rez = apply(start, "corp", a => a.type === "rez_ice" && a.source === ice);
+  const rez = apply(start, "corp", a => a.type === "rez_ice" && a.source === ice &&
+    a.payload?.discountedRezSourceCardId === olivia);
   const trace = apply(rez, "runner", a => a.type === "continue_run");
   const corpBid = applyChoice(trace, "corp", id === 440 ? "bid_6" : "bid_5");
   const hit = applyChoice(corpBid, "runner", "bid_0");

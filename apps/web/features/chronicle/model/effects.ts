@@ -23,7 +23,6 @@ import {
   successfulRunCreditGainChronicleItem,
   aiBoonRunStrengthChronicleItem,
   encounterTaxChronicleItem,
-  traceHardwareWreckerChronicleItem,
   runnerForgoneActionChronicleItem,
   insideJobAutoPassChronicleItem,
   tagGainChronicleItem,
@@ -48,7 +47,10 @@ export function formatChronicleEffectItems(
   side: ChronicleViewer,
   cardPresentationsById?: PublicCardPresentationsById,
   translate?: ChronicleTranslate,
-  context: Omit<ChronicleContext, "side"> & { eventItemSuppressed?: boolean } = {},
+  context: Omit<ChronicleContext, "side"> & {
+    eventItemSuppressed?: boolean;
+    nextEvent?: PublicGameEvent | undefined;
+  } = {},
 ): ChronicleItem[] {
   const effects = resolvedEffectsFromPayload(
     event.publicPayload.resolvedEffects,
@@ -56,8 +58,9 @@ export function formatChronicleEffectItems(
   const payload = event.publicPayload;
   const actionType = stringValue(payload.actionType) ?? event.type;
   const opening = cardRunOpening(event);
-  const followups: ChronicleItem[] = runEndFollowups(event, cardPresentationsById, translate, context.runGroupServerId)
-    .map(({ item }) => item);
+  const followups: ChronicleItem[] = runEndFollowups(
+    event, cardPresentationsById, translate, context.runGroupServerId, context.nextEvent,
+  ).map(({ item }) => item);
   // A run can close the Runner's turn and start the Corp's in one event.
   // Keep the order within each turn, including simultaneous income and choices.
   function inTurnOrder(items: ChronicleItem[]): ChronicleItem[] {
@@ -154,12 +157,6 @@ export function formatChronicleEffectItems(
   const encounterTaxItem = encounterTaxChronicleItem(
     event, side, cardPresentationsById, translate, context,
   );
-  const traceHardwareWreckerItem = traceHardwareWreckerChronicleItem(
-    event, side, cardPresentationsById, translate,
-  );
-  // This trace ends the run before it deals its own damage.
-  const afterRun = payload.runEndDamagePosition === "beforeActionDamage";
-  if (afterRun && traceHardwareWreckerItem) followups.push(traceHardwareWreckerItem);
   if (translate) {
     const turnStartOrderItem = turnStartOrderChronicleItem(
       event,
@@ -176,7 +173,6 @@ export function formatChronicleEffectItems(
         cardPresentationsById,
         translate,
       ),
-      afterRun ? undefined : traceHardwareWreckerItem,
       runnerForgoneActionChronicleItem(event, effects, translate),
     ].filter((item): item is ChronicleItem => item !== undefined);
     const insideJobAutoPassItem = insideJobAutoPassChronicleItem(
@@ -281,7 +277,6 @@ export function formatChronicleEffectItems(
     ...(encounterTaxItem ? [encounterTaxItem] : []),
     ...(successfulRunCreditItem ? [successfulRunCreditItem] : []),
     ...(payloadItem ? [payloadItem] : []),
-    ...(!afterRun && traceHardwareWreckerItem ? [traceHardwareWreckerItem] : []),
     ...(tagGainItem ? [tagGainItem] : []),
     ...effectItems,
     ...turnEndTrashItems,

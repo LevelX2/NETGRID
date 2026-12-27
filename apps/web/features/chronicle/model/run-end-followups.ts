@@ -2,6 +2,7 @@ import type { PublicGameEvent } from "@netgrid/shared";
 import { fortSequenceOutcome } from "./fort-sequence";
 import { runEndBonusOffer } from "./reserved-run-start";
 import { lossAfterRepayment, repaymentItems } from "./run-credit-repayment";
+import { traceHardwareOpening } from "./trace-hardware";
 import { runEndCoreDamageItem } from "./run-temporary-credits";
 import { runSpendLimitSettlement } from "./run-spend-limit";
 import type { ChronicleContext, ChronicleTranslate } from "./types";
@@ -15,6 +16,7 @@ const followups = [
   ["run_credit_repayment", repaymentItems],
   ["run_start_loss_after_repayment", lossAfterRepayment],
   ["bonus_run_offer", runEndBonusOffer],
+  ["trace_hardware", traceHardwareOpening],
 ] as const;
 
 export function isRunEndFollowup(actionType: string) {
@@ -26,9 +28,10 @@ export function runEndFollowups(
   cards: ChronicleContext["cardPresentationsById"],
   translate?: ChronicleTranslate,
   groupServerId?: string | null,
+  next?: PublicGameEvent,
 ) {
   return followups.flatMap(([actionType, present]) => {
-    const result = present(event, cards, translate, groupServerId);
+    const result = present(event, cards, translate, groupServerId, next);
     const items = !result ? [] : Array.isArray(result) ? result : [result];
     return items.map(item => ({ actionType, item }));
   });

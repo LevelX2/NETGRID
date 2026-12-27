@@ -27,6 +27,7 @@ import {
 
 const TEST_CARD_PRESENTATIONS = {
   434: { title: "Ball and Chain", type: "ice" },
+  440: { title: "Aschenputtel", type: "ice" },
   561: { title: "Erdferkel", type: "upgrade" },
   710: { title: "Brechstange", type: "program" },
   588: { title: "Simple Agenda", type: "agenda" },
@@ -7248,8 +7249,11 @@ describe("formatChronicleEvent", () => {
       runnerStrength: 0,
       traceSuccessful: true,
       traceSuccessEffect: "hardware_trash_meat_damage_end_run",
-      trashedCount: 1,
-      trashedCardDefinitionId: 240,
+      traceHardware: {
+        step: "noTarget", traceId: 1, runId: 1, serverId: "rd", subroutineIndex: 0,
+        sourceDefinitionId: 440, printedDamageAmount: 2, damagePending: false,
+      },
+      damageResolved: true,
       damageAmount: 2,
       damageType: "meat",
       damageCannotBePrevented: true,
@@ -7270,33 +7274,13 @@ describe("formatChronicleEvent", () => {
     expect(trace.title).toBe(
       "Trace entschieden: Korp 1 Credit, Du 0 Credits; Trace erfolgreich.",
     );
-    expect(trace.description).toBe(
-      "Endstand: Trace 7 gegen Runner-Stärke 0; Karteneffekt: 1 Hardware getrasht, 2 Meat-Schaden nicht verhinderbar, Run endet.",
-    );
-    expect(trace.chips).toEqual(
-      expect.arrayContaining([
-        "Trace",
-        "Erfolg",
-        "Hardware -1",
-        "2 Schaden",
-        "Run endet",
-      ]),
-    );
+    expect(trace.description).toBe("Endstand: Trace 7 gegen Runner-Stärke 0.");
+    expect(trace.chips).toEqual(expect.arrayContaining(["Trace", "Erfolg"]));
     expect(traceEffects).toHaveLength(1);
-    expect(traceEffects[0]?.title).toBe(
-      "Karteneffekt: 1 Hardware getrasht und 2 Meat Damage verursacht.",
-    );
-    expect(traceEffects[0]?.description).toBe(
-      "Der erfolgreiche Trace beendet den Run; der Schaden kann nicht verhindert werden.",
-    );
-    expect(traceEffects[0]?.chips).toEqual(
-      expect.arrayContaining([
-        "Trace-Erfolg",
-        "2 Meat Damage",
-        "Nicht verhinderbar",
-        "Run endet",
-      ]),
-    );
+    expect(traceEffects[0]).toMatchObject({
+      cardDefinitionId: 440, cardTitle: "Aschenputtel",
+      title: "Aschenputtel beendet den Run auf F&E. Es ist keine Hardware installiert. 2 nicht verhinderbarer Fleischschaden.",
+    });
     expect(breakAction.title).toBe(
       "Du hast mit Replicator Subroutine 1 auf Cinderella gebrochen.",
     );

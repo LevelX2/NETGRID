@@ -163,6 +163,7 @@ export function chronicleResolveChoiceBelongsToRunPayload(
     payload.scoredRunStartTollStatus === "ended" ||
     payload.socialEngineeringRun === true ||
     chroniclePayloadTargetBoolean(payload, "autoPassChosenIce") === true ||
+    payload.traceHardware !== undefined ||
     typeof payload.traceStep === "string" ||
     (typeof payload.eventModificationKind === "string" &&
       typeof payload.eventModificationDecision === "string") ||

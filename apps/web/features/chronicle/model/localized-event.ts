@@ -60,6 +60,7 @@ import { chronicleEventDetail } from "./event-detail";
 import { hostedCreditActionTitle } from "./credit-payment";
 import { chronicleEventSupplement } from "./event-supplements";
 import { corpTracePaymentChronicle } from "./corp-trace-payment";
+import { hardwareRunEnd } from "./trace-hardware";
 import { traceLinkPaymentChronicle } from "./trace-link-payment-chronicle";
 import { chronicleTurnNarration } from "./chronicle-narration";
 
@@ -1249,6 +1250,10 @@ export function formatSemanticChronicleEvent(
         !detail?.title,
     },
   );
+  if (payload.traceHardware?.step === "stopped")
+    supplemented.title += " " + hardwareRunEnd(
+      payload.traceHardware, context.cardPresentationsById, translate, context.runGroupServerId,
+    );
   if (runStartEncounter) supplemented.title += " " + runStartEncounter;
   if (payload.runBecameSuccessful && !pair && !payload.fortSequenceResult && runStartDecision(payload))
     supplemented.title += " " + translate("details.fortSequenceSuccess");

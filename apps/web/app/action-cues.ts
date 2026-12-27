@@ -326,7 +326,7 @@ export function deriveOpponentActionCues(
     const visibility = item.visibility;
     // A redirect or another run-start decision can also enter a new ICE.
     // Highlight the public fort, never a current copy of either card.
-    const decision = runStartDecision(payload);
+    const decision = payload.traceHardware ?? runStartDecision(payload);
     const runServer = decision ? decision.serverId :
       payload.deflectedRun === true ? payload.selectedServerId : payload.serverId;
     const highlight = deflection || decision
@@ -479,14 +479,16 @@ export function deriveOpponentActionCues(
     return omitActionCue ? effectCues : [cue, ...effectCues];
   };
 
-  return presentationEvents.flatMap((event) => {
+  return presentationEvents.flatMap((event, index) => {
     // A trace absorbs the tag decision, but any follow-up still belongs to
     // the event that actually resolved it. Do not replay older follow-ups.
     const cues = owners.has(event.eventId) ? [] : actionCues(event);
     if (input.lastPresentedEventId != null && event.eventId <= input.lastPresentedEventId)
       return cues;
     const cards = input.contextByEventId?.[event.eventId]?.cardPresentationsById;
-    for (const { item, actionType } of runEndFollowups(event, cards, input.translate)) {
+    for (const { item, actionType } of runEndFollowups(
+      event, cards, input.translate, undefined, presentationEvents[index + 1],
+    )) {
       cues.push({
         cueId: cueKey(input.viewerSide, event, item.id),
         eventId: event.eventId, viewerSide: input.viewerSide, source: "system",
@@ -690,7 +692,10 @@ function damageHits(payload: PublicEventPayload): DamageHit[] {
     const amount = nonNegativeIntegerValue(payload.damageAmount) ?? positiveIntegerValue(payload.cardsTrashed) ?? 0;
     if (damageType && (amount > 0 || payload.flatline === true || positiveIntegerValue(payload.preventedAmount))) {
       const hit: DamageHit = { key: "damage-impact", damageType, amount, flatline: payload.flatline === true };
-      if (packets.length) {
+      const trace = payload.traceHardware;
+      if (trace && "damagePending" in trace && !trace.damagePending) {
+        hit.sourceDefinitionId = trace.sourceDefinitionId;
+      } else if (packets.length) {
         const source = packets[0]!.sourceDefinitionId;
         if (!source) throw Error("public_damage_packet_source_missing");
         hit.sourceDefinitionId = source;

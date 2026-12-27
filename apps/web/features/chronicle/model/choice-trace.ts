@@ -133,18 +133,13 @@ export function describeTraceChoice(
     const hackerTrackerCountersAdded =
       numberValue(payload.hackerTrackerCountersAdded) ?? 0;
     const successful = payload.traceSuccessful === true;
-    const hardwareWreckerEffect =
-      successful &&
-      payload.traceSuccessEffect === "hardware_trash_meat_damage_end_run";
-    const trashedCount = numberValue(payload.trashedCount) ?? 0;
-    const damageAmount = numberValue(payload.damageAmount) ?? 0;
     item.category = "danger";
     item.importance = "important";
     item.visibility = "public";
     item.title = `Trace entschieden: ${traceParticipantLabel("corp", side)} ${creditText(corpBid)}, ${traceParticipantLabel("runner", side)} ${creditText(runnerBid)}; ${successful ? "Trace erfolgreich" : "Trace abgewehrt"}${tagsAdded > 0 ? `; ${runnerTagGainOutcomeText(side, tagsAdded)}` : ""}`;
     item.description =
       traceValue !== undefined && runnerStrength !== undefined
-        ? `Endstand: Trace ${traceValue} gegen Runner-Stärke ${runnerStrength}${addedCounterAmount > 0 && addedCounterLabel ? `; Runner erhält ${addedCounterAmount} ${addedCounterLabel}` : ""}${hardwareWreckerEffect ? `; Karteneffekt: ${trashedCount} Hardware getrasht, ${damageAmount} Meat-Schaden${payload.damageCannotBePrevented === true ? " nicht verhinderbar" : ""}, Run endet` : ""}${hackerTrackerCountersAdded > 0 ? `; Hacker Tracker Central erhält ${hackerTrackerCountersAdded} Counter` : ""}.`
+        ? `Endstand: Trace ${traceValue} gegen Runner-Stärke ${runnerStrength}${addedCounterAmount > 0 && addedCounterLabel ? `; Runner erhält ${addedCounterAmount} ${addedCounterLabel}` : ""}${hackerTrackerCountersAdded > 0 ? `; Hacker Tracker Central erhält ${hackerTrackerCountersAdded} Counter` : ""}.`
         : undefined;
     item.cardDefinitionId = item.cardDefinitionId ?? sourceDefinitionId;
     item.chips.push(
@@ -160,9 +155,6 @@ export function describeTraceChoice(
         : []),
       ...(addedCounterAmount > 0 && addedCounterLabel
         ? [`+${addedCounterAmount} ${addedCounterLabel}`]
-        : []),
-      ...(hardwareWreckerEffect
-        ? [`Hardware -${trashedCount}`, `${damageAmount} Schaden`, "Run endet"]
         : []),
       ...(hackerTrackerCountersAdded > 0
         ? [`HTC +${hackerTrackerCountersAdded}`]
