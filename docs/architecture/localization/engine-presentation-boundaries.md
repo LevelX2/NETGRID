@@ -942,6 +942,21 @@ weder Zahlungen und andere Wirkungen noch Zug- oder Ereignislücken. Zwischen
 zwei Ereignissen ist zusätzlich die aktuelle gebundene Reihenfolgeauflösung
 erforderlich. Die normale Pflichtziehung bleibt ein eigener Eintrag.
 
+`scoredAgendaStartDrawOpened` bindet die Frage einer gewerteten Agenda
+an die öffentliche Quelle. Sie betrifft entweder zusätzliche Karten
+oder den Einsatz eines Franchisemarkers für das Auslassen der Pflichtkarte.
+Die unmittelbar folgende passende Entscheidung ersetzt nur diese Frage.
+Weitere Angebote und Auszahlungen im selben Ereignis bleiben sichtbar.
+Eine gewählte Zusatzkarte gilt erst bei der tatsächlichen Ziehung als gezogen.
+
+Bei `mandatory_draw` bezeichnet `corpMandatoryCardCount` den Grundanteil
+der Ziehung. Ohne Pflichtkarte tragen die Zusatzwirkungen das Ergebnis.
+Wenn F&E nicht ausreicht, belegt nur `corpRdDrawnToHqCount` die tatsächlich
+angekommene Menge. Der Gesamtauftrag hat dann keine auf einzelne Quellen
+verteilbaren Ziehergebnisse. Eine noch offene Rücklage unter F&E veröffentlicht
+die Ersatzquelle und die Auswahlgröße. Die gezogenen Karten und die Auswahl
+bleiben privat.
+
 ## Semantische Chronikdetails und Regressionen
 
 Der öffentliche Modelleinstieg liegt in `apps/web/features/chronicle/chronicle.ts`.
@@ -1301,6 +1316,14 @@ Kartentitel auf. Ein englischer Quelltitel ist kein Ersatz für diese Bindung.
 Die native Regression für Das lag hier noch prüft die Darstellung in
 DE/EN/FR aus beiden Sichten auch nach der Ersatzwahl.
 
+Beim Zurücklegen einer gezogenen Karte unter F&E enthält das Ergebnis
+die Grundmenge, Zusatzmenge, Gesamtmenge und den Zugang im HQ.
+`corpDrawResultEffectId` bindet eine bereits enthaltene öffentliche
+Ziehwirkung an ihre lokale Nummer vor dem Sichtfilter. Die Quelle und
+Menge stammen aus diesem Beleg. Weitere gleich große Ziehungen derselben
+Quelle bleiben eigenständig. Das gilt auch für die Neuordnung vor dem
+Ziehen, die anschließende Auswahl und unabhängige Wirkungen.
+
 Zugriffsfallen mit installiertem Runner-Trash veröffentlichen tatsächliche
 Zieldefinitionen, Anzahl und Kartentyp sowohl bei automatischer Auflösung
 als auch nach einer Korp-Auswahl. `chronicle-access-trash.ts` zeigt Quelle,
@@ -1333,12 +1356,16 @@ Grenze sowie die sichtbaren DE-/EN-/FR-Ergebnisse.
 Variable Ziehoptionen verwenden im selben `extra_draw`-Pfad ihren numerischen
 Wert, `metadata.amount` und den gemeinsamen lokalisierten Kartenzähler.
 Das funktioniert auch mit nummerierten Options-IDs. Öffentliche Ziehergebnisse
-verwenden den allgemeinen `draw_cards`-Record, einschließlich Null. Ein noch
-offener Ersatz veröffentlicht nur Quelle, beobachtete Menge und den Status
-`corpDrawResultStatus: awaiting_choice`; das Endergebnis folgt nach dem
-Transaktionsreceipt genau einmal. `corpDrawPublicProgress` wird von Anzeige
-und Sichtbarkeitsprüfung gemeinsam gelesen. Ein öffentlich belegter
-Zwischenschritt darf nicht wegen eines allgemeinen Choice-Textes verschwinden.
+verwenden den allgemeinen `draw_cards`-Record, einschließlich Null.
+Öffnet der Ziehersatz eine Auswahl, enthält `corpDrawChoiceOpened` die
+öffentliche Ersatzquelle, die Grundmenge und die Zahl der angebotenen
+Karten. Bei `public_draw_result` ist auch die ursprüngliche Quelle
+gebunden. Kartenidentitäten und Reihenfolge bleiben privat.
+Ein mit `awaitingCorpDrawChoice` markierter Zieheffekt der auslösenden
+Aktion ist noch kein Endergebnis. Weitere Folgen wie ein Creditgewinn
+bleiben sichtbar. Die gebundene Antwort löst die Frage im direkten
+Verlauf ab. Erst dann zeigt die Chronik die tatsächliche Ziehung mit
+Rücklage. Bei unterbrochenem Verlauf bleibt der Zwischenstand erhalten.
 `optional-score-draw-presentation.test.tsx` prüft alle Mengen 0 bis 3 mit und
 ohne Ziehersatz, beide Sichten, DE/EN/FR, native und nummerierte Menüs sowie
 die tatsächlich gerenderte Chronik in beiden Detailmodi.

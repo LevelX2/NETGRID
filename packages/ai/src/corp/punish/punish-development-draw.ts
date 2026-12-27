@@ -69,10 +69,11 @@ export function corpPunishDevelopmentDrawNeed(
     missingRoles: [
       ...new Set(options.map((option) => option.missingRole)),
     ].sort(),
-    leastLineCredits: Math.min(...options.map((option) => option.line.credits)),
-    leastLineClicks: Math.min(
-      ...options.map((option) => option.line.cardInstanceIds.length + 1),
-    ),
+    lineCosts: options.map(({ definitionId, line }) => ({
+      definitionId,
+      credits: line.credits,
+      clicks: line.cardInstanceIds.length + 1,
+    })),
     nextMandatoryDrawCount: visibleCorpMandatoryDrawCount(view),
   };
 }

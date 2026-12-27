@@ -856,7 +856,7 @@ describe("Classic Corp Asset and Upgrade Implementation Smokes", () => {
     expect(bottomBase.corp.rd.length).toBe(rdBefore - 1);
     expect(bottomBase.eventLog.at(-1)?.publicPayload).toMatchObject({
       actionType: "resolve_choice",
-      drawReplacementSourceTitle: "Strategic Planning Group",
+      drawReplacementSourceDefinitionId: STRATEGIC_PLANNING_GROUP,
       strategicPlanningGroupChoiceResolved: true,
       strategicPlanningGroupBaseDrawCount: 1,
       strategicPlanningGroupAdditionalDrawCount: 1,

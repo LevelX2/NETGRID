@@ -32,7 +32,8 @@ import {
   completionDrawDetail,
   corpDrawAndRecoveryDetail,
   groupDrawReplacementDetail,
-  optionalAndReplacementDrawDetail,
+  scoredAgendaDrawDecisionDetail,
+  replacementDrawDetail,
 } from "./event-details/draws";
 import {
   installedIcePositionDetail,
@@ -160,7 +161,6 @@ const BASE_DETAIL_PRESENTERS: readonly ((
   corpDrawProgressDetail,
   revealedStackInstallationDetail,
   creditAccessReplacementDetail,
-  corpRdReorderDrawDetail,
   agendaPointRezDetail,
   postPassDerezDetail,
   traceBoostDetail,
@@ -193,7 +193,6 @@ const BASE_DETAIL_PRESENTERS: readonly ((
   diceChoiceDetail,
   agendaSearchAccessReplacementDetail,
   secretSpendDetail,
-  groupDrawReplacementDetail,
   cardSaleDetail,
   archivesAccessReturnDetail,
   tagThresholdDamageDetail,
@@ -222,7 +221,7 @@ const BASE_DETAIL_PRESENTERS: readonly ((
   storedAndVirusCountersDetail,
   accessReplacementDecisionDetail,
   privateAccessLookDetail,
-  optionalAndReplacementDrawDetail,
+  replacementDrawDetail,
   drawTaxDetail,
   securityPurgeDetail,
   accessPaymentDetail,
@@ -448,21 +447,25 @@ export function chronicleEventDetail(
 ): ChronicleDetail | undefined {
   const p = event.publicPayload;
   if (breakerPause(p.actionType ?? event.type, p)) return;
-  // A completion change already carries the complete public outcome.
+  const facts = createEventDetailContext(event, side, context, subject, server);
+  const draw = groupDrawReplacementDetail(facts);
+  // A draw decision may itself open the next maintenance offer.
   const completion = maintenanceCompletionDetail(event, context);
-  if (completion) return completion;
+  if (completion) return appendEventDetail(draw, completion);
   // Validate additions before rendering the base, without copying or deleting
   // payload fields. Display order is base, measurement, then next-rez discount.
   const discount = nextApproachRezDiscountDetail(event, context);
   const measurement = iceMeasurementDetail(event, context);
-  const facts = createEventDetailContext(event, side, context, subject, server);
   const outcome = ldlRunStartRezDetail(facts) ??
     qualityCounterCashoutDetail(facts) ??
     runnerRunQuotaDetail(facts) ??
     corpHardwareThenDamageDetail(facts) ??
     baseEventDetail(facts);
-  const pass = passIceProgramTrashDetail(facts);
-  const action = pass ? appendEventDetail(pass, outcome) : outcome;
+  const decision = passIceProgramTrashDetail(facts) ?? scoredAgendaDrawDecisionDetail(facts) ??
+    appendEventDetail(corpRdReorderDrawDetail(facts), draw);
+  const action = p.upgradeBuildStatus === "complete"
+    ? appendEventDetail(outcome, decision)
+    : appendEventDetail(decision, outcome);
   const primary = appendEventDetail(
     appendEventDetail(action, creditDecisionDetail(facts)),
     automaticDamagePreventionDetail(facts),

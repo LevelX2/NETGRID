@@ -41,7 +41,7 @@ import { payloadAbilityId } from "../../actions/action-payload";
 import { cardDefinitionIdValue } from "../../cards/card-definition-id";
 import { accessPositionFromPayload } from "../../actions/access-progress";
 import { SOCIAL_ENGINEERING_ID } from "./card-ids";
-import { computerSourceForActor, semanticChroniclePossessive, semanticChronicleSubject } from "./wording";
+import { computerSourceForActor, semanticChronicleSubject } from "./wording";
 import { shouldMergeCardResolverEffect } from "./card-summary";
 import { publicCardTitle, requirePublicCardTitle } from "../../cards/public-card-presentation";
 import { accessLocation, chronicleServerLabel as semanticServerLabel, runTargetInHeading } from "./chronicle-public-location";
@@ -117,7 +117,8 @@ function semanticChronicleCategory(actionType: string): ChronicleCategory {
 function semanticChronicleTitleKey(actionType: string): string {
   if (actionType === "game_created") return "event.gameCreated";
   if (actionType === "time_expired") return "event.timeExpired";
-  if (["mandatory_draw", "draw_card", "draw_cards"].includes(actionType))
+  if (actionType === "mandatory_draw") return "event.mandatoryDrawStarted";
+  if (actionType === "draw_card" || actionType === "draw_cards")
     return "event.cardsDrawn";
   if (["gain_credit", "gain_credits", "corp_gain_credit"].includes(actionType))
     return "event.creditsGained";
@@ -275,6 +276,7 @@ export function formatSemanticChronicleEvent(
   );
   const support = paymentSupport(event, side);
   const pause = breakerPause(actionType, payload);
+  const hiddenRepair = actionType === "repair_card" && (cardDefinitionId === undefined || !!payload.redactedKind);
   let titleKey = semanticChronicleTitleKey(actionType);
   if (payload.requiredInstallRun === "start" && actionType === "start_run")
     titleKey = "event.requiredInstallRunStarted";
@@ -629,7 +631,7 @@ export function formatSemanticChronicleEvent(
       : "event.hostedCreditsReleased";
     titleCount = remaining;
   } else if (actionType === "repair_card") {
-    if (cardDefinitionId === undefined || payload.redactedKind) {
+    if (hiddenRepair) {
       const placement = stringValue(payload.installPlacement);
       titleKey =
         placement === "ice"
@@ -637,7 +639,7 @@ export function formatSemanticChronicleEvent(
           : placement === "root"
             ? "event.hiddenRootMaintained"
             : "event.hiddenCardMaintained";
-    }
+    } else if (!boundCardTitle) throw Error("chronicle_maintenance_source_missing");
   } else if (
     actionType === "install_card" &&
     actor === "runner" &&
@@ -981,7 +983,7 @@ export function formatSemanticChronicleEvent(
           temporaryEncounterChosen ||
           temporaryEncounterDeclined
         ? "public"
-        : stringValue(payload.redactedKind) ||
+        : hiddenRepair || stringValue(payload.redactedKind) ||
             payload.hiddenZoneBarrier === true
           ? "redacted"
           : "public";
@@ -1025,11 +1027,6 @@ export function formatSemanticChronicleEvent(
       subject, server, card: cardTitle,
     });
   }
-  if (!explicitTitle && actionType === "mandatory_draw" && titleKey === "event.cardsDrawn" && titleCount === 1 && actor)
-    explicitTitle = translate("event.mandatoryDraw", {
-      subject: titleSubject,
-      possessive: semanticChroniclePossessive(actor, side, isAi, translate),
-    });
   const title =
     explicitTitle ??
     translate(titleKey, {
@@ -1080,6 +1077,7 @@ export function formatSemanticChronicleEvent(
     chips: [
       ...(actor ? [translate(`side.${actor}`)] : []),
       translate(`category.${category}`),
+      ...(actionType === "mandatory_draw" && turnNumber ? [groupLabel] : []),
       ...detailChips,
     ],
     ...visibleCardFields(visibility, {
@@ -1297,6 +1295,18 @@ export function formatSemanticChronicleEvent(
       payload.runBecameSuccessful ? "details.activatedRunCompleted" : "details.runEnded",
     ));
   if (operationAllocation) appendOutcome(operationAllocation);
+  const choice = payload.corpDrawChoiceOpened;
+  if (choice) {
+    const titleFor = (id: number) => requirePublicCardTitle(id, context.cardPresentationsById);
+    const title = titleFor(choice.sourceDefinitionId);
+    const source = choice.drawSourceDefinitionId ? titleFor(choice.drawSourceDefinitionId) + " · " + title : title;
+    const prompt = translate("details.corpDrawPending", { source, count: choice.count });
+    if (actionType === "mandatory_draw" || actionType === "draw_card") {
+      replaceTitle(prompt);
+      result.cardDefinitionId = choice.sourceDefinitionId;
+      result.cardTitle = title;
+    } else appendOutcome(prompt);
+  }
   const storedAccessTrash = storedAccessTrashChronicle(event,context);
   if (storedAccessTrash) appendOutcome(storedAccessTrash);
   const programmeDetails = runnerConnectionProgrammeChronicle(event, context);

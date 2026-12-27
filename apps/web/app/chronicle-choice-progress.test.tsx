@@ -390,6 +390,15 @@ it.each(scenarios)(
           -eventCount,
         );
         const original = structuredClone(events);
+        if (locale === "de") for (const event of events) {
+          const p = event.publicPayload;
+          if (p.upgradeBuildStatus === undefined && p.scoreBuildStatus === undefined &&
+              scenario.parentAction !== "repair_card") continue;
+          const context = { cardPresentationsById: titles };
+          expect(formatChronicleEvent(event, side, context)).toEqual(
+            formatChronicleEvent(event, side, { ...context, translate }),
+          );
+        }
         const plan = chronicleEventProjectionPlan(events, translate);
         const contexts = chronicleContextByEventId(
           events.map(

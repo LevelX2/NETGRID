@@ -3,6 +3,7 @@ import type {
   CorpDrawCompletionReceipt,
   GameState,
   LegalAction,
+  PublicEventPayload,
 } from "@netgrid/shared";
 import { resolvedDrawCardsEffect } from "../../ability-engine/effect-families/draw-effects";
 import { drawCorpCards } from "../state/draw-random";
@@ -19,6 +20,8 @@ export function appendCorpDrawResult(
   const definition = definitionFor(state, result.sourceCardId);
   if (definition.id !== result.sourceDefinitionId)
     throw Error("corp_draw_result_source_unbound");
+  if (action.payload?.strategicPlanningGroupChoiceResolved || state.corpHandArchiveSequence?.kind === "draw_discard")
+    action.payload = { ...action.payload, corpDrawResultEffectId: action.resolvedEffects?.length ?? 0 };
   action.resolvedEffects = [
     ...(action.resolvedEffects ?? []),
     resolvedDrawCardsEffect({
@@ -81,19 +84,19 @@ export function completeCorpDrawPublicResult(
 /** Public progress comes from the actual transaction, without its drawn identities. */
 export function pendingCorpDrawPublicResultContext(
   state: GameState,
-): Record<string, string | number> {
-  const transaction = state.pendingCorpDraw,
-    result = transaction?.continuation;
-  if (!transaction || result?.kind !== "public_draw_result") return {};
-  if (
-    result.transactionId !== transaction.transactionId ||
-    result.drawnCount !== transaction.drawnCardIds.length ||
-    definitionFor(state, result.sourceCardId).id !== result.sourceDefinitionId
-  )
+): Pick<PublicEventPayload, "corpDrawChoiceOpened"> {
+  const draw = state.pendingCorpDraw;
+  if (!draw) return {};
+  const sourceDefinitionId = draw.replacementSourceDefinitionId;
+  const count = draw.drawnCardIds.length, base = draw.baseDrawCount;
+  if (!sourceDefinitionId || !draw.replacementSourceCardInstanceId ||
+      definitionFor(state, draw.replacementSourceCardInstanceId).id !== sourceDefinitionId)
+    throw Error("corp_draw_replacement_source_missing");
+  const result = draw.continuation;
+  const opened = { sourceDefinitionId, base, count };
+  if (result?.kind !== "public_draw_result") return { corpDrawChoiceOpened: opened };
+  if (result.transactionId !== draw.transactionId || result.drawnCount !== count ||
+      definitionFor(state, result.sourceCardId).id !== result.sourceDefinitionId)
     throw Error("corp_draw_pending_result_unbound");
-  return {
-    corpDrawResultStatus: "awaiting_choice",
-    corpDrawResultSourceDefinitionId: result.sourceDefinitionId,
-    corpDrawResultCount: transaction.drawnCardIds.length,
-  };
+  return { corpDrawChoiceOpened: { ...opened, drawSourceDefinitionId: result.sourceDefinitionId } };
 }

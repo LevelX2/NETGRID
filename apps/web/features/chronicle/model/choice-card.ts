@@ -78,51 +78,6 @@ export function describeCardChoice(
       return true;
     }
   }
-  if (payload.strategicPlanningGroupChoiceResolved === true) {
-    const source =
-      stringValue(payload.drawReplacementSourceTitle) ??
-      titleForDefinitionId(sourceDefinitionId) ??
-      "die Draw-Fähigkeit";
-    const drawnCount = Math.max(
-      2,
-      numberValue(payload.strategicPlanningGroupDrawnCardCount) ?? 2,
-    );
-    const baseDrawCount = Math.max(
-      1,
-      numberValue(payload.strategicPlanningGroupBaseDrawCount) ??
-        drawnCount - 1,
-    );
-    const additionalDrawCount = Math.max(
-      1,
-      numberValue(payload.strategicPlanningGroupAdditionalDrawCount) ?? 1,
-    );
-    const netDrawCount = Math.max(
-      1,
-      numberValue(payload.strategicPlanningGroupNetDrawCount) ?? drawnCount - 1,
-    );
-    const drawnSelectionText =
-      drawnCount === 2
-        ? "beiden gezogenen Karten"
-        : `${drawnCount} gezogenen Karten`;
-    item.category = "card";
-    item.importance = "important";
-    item.visibility = "public";
-    item.title = phrase(
-      subject,
-      `mit ${source} eine zusätzliche Karte gezogen und eine der ${drawnSelectionText} unter F&E gelegt`,
-    );
-    item.cardDefinitionId = item.cardDefinitionId ?? sourceDefinitionId;
-    item.cardTitle = source;
-    item.chips.push(
-      source,
-      `${baseDrawCount} ${baseDrawCount === 1 ? "Basiskarte" : "Basiskarten"}`,
-      `+${additionalDrawCount} durch ${source}`,
-      `${drawnCount} gezogen`,
-      `${netDrawCount} nach HQ`,
-      "1 unter F&E",
-    );
-    return true;
-  }
   if (
     (hiddenZoneAction === "expose_installed_cards_single_fort" ||
       hiddenZoneAction === "multi_expose_installed_corp_cards") &&

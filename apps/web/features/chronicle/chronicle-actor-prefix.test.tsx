@@ -148,8 +148,13 @@ describe.each(["de", "en", "fr"] as const)(
           "Vous : votre carte obligatoire piochée.",
         ],
       }[locale];
-      const human = event("mandatory_draw", "corp");
+      const completed = {
+        corpMandatoryDraw: true, corpMandatoryDrawCompleted: true, corpMandatoryCardCount: 1,
+        corpMandatoryTotalBaseDrawCount: 1, corpRdDrawnToHqCount: 1,
+      };
+      const human = event("mandatory_draw", "corp", completed);
       const bot = event("mandatory_draw", "corp", {
+        ...completed,
         aiReasonCode: "corp.mandatory_draw",
       });
       expect(
@@ -161,9 +166,15 @@ describe.each(["de", "en", "fr"] as const)(
       expect(formatChronicleEvent(bot, "corp", { translate: t }).title).toBe(
         expected[2],
       );
-      // Keep the existing quantified wording when the actual draw count differs.
+      // The action alone announces the phase. Only a receipt can claim a draw.
+      expect(formatChronicleEvent(event("mandatory_draw", "corp"), "runner", { translate: t }).title)
+        .toBe(t("event.mandatoryDrawStarted", { subject: t("actor.corp") }));
+      // Without a base card the title counts the additional cards actually drawn.
       const multi = formatChronicleEvent(
-        event("mandatory_draw", "corp", { count: 2 }),
+        event("mandatory_draw", "corp", {
+          ...completed, corpMandatoryCardCount: 0,
+          corpMandatoryTotalBaseDrawCount: 2, corpRdDrawnToHqCount: 2,
+        }),
         "runner",
         { translate: t },
       );

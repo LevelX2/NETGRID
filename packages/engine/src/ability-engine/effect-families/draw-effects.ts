@@ -82,17 +82,15 @@ export function executeDrawEffect(input: CardEffectFamilyInput): boolean {
   runtime.mergePublicPayload(publicPayload, drawResult.publicPayload);
   if (effect.deckEnd === "bottom" && drawResult.drawnCount > 0)
     publicPayload.corpDrawFromBottom = true;
-  resolvedEffects.push(
-    resolvedDrawCardsEffect({
-      effectId: runtime.publicEffectId(context, index, "draw_cards"),
-      side,
-      amount: drawResult.drawnCount,
-      reason: runtime.effectReason(context),
-      ...(context.sourceDefinitionId
-        ? { sourceDefinitionId: context.sourceDefinitionId }
-        : {}),
-      ...(context.sourceTitle ? { sourceTitle: context.sourceTitle } : {}),
-    }),
-  );
+  const receipt = resolvedDrawCardsEffect({
+    effectId: runtime.publicEffectId(context, index, "draw_cards"),
+    side,
+    amount: drawResult.drawnCount,
+    reason: runtime.effectReason(context),
+    ...(context.sourceDefinitionId ? { sourceDefinitionId: context.sourceDefinitionId } : {}),
+    ...(context.sourceTitle ? { sourceTitle: context.sourceTitle } : {}),
+  });
+  if (side === "corp" && state.pendingCorpDraw) receipt.awaitingCorpDrawChoice = true;
+  resolvedEffects.push(receipt);
   return true;
 }

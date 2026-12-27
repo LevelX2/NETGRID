@@ -95,28 +95,19 @@ export function maintenancePaymentParts(payload: PublicEventPayload) {
 export function maintenancePaymentChronicle(
   payload: PublicEventPayload,
   cards: PublicCardPresentationsById | undefined,
-  translate?: ChronicleTranslate,
+  translate: ChronicleTranslate,
 ): string | undefined {
   const payment = maintenancePaymentParts(payload);
   if (!payment) return;
   const { poolCredits, hostedCredits, total } = payment;
-  const credits = total === 1 ? "Credit" : "Credits";
   if (!hostedCredits) {
-    const pool =
-      translate?.("event.maintenancePaymentPool", { amount: poolCredits }) ??
-      `${poolCredits} ${credits} aus dem Creditpool bezahlt.`;
+    const pool = translate("event.maintenancePaymentPool", { amount: poolCredits });
     if (!payment.reserve) return pool;
     const { sourceDefinitionId, scope, remaining } = payment.reserve;
     const source = publicCardTitle(sourceDefinitionId, cards);
     if (!source) throw Error("chronicle_maintenance_payment_title_missing");
     const location = installedCounterLocation(scope, translate);
-    const spent =
-      translate?.("details.completion_reserve", {
-        source,
-        location,
-        remaining,
-      }) ??
-      `${source} (${location}) setzt 1 Entwicklungsmarker ein (${remaining} übrig).`;
+    const spent = translate("details.completion_reserve", { source, location, remaining });
     return `${spent} ${pool}`;
   }
   const parts: string[] = [];
@@ -130,28 +121,11 @@ export function maintenancePaymentChronicle(
     const card = publicCardTitle(source.definitionId, cards);
     if (!card) throw Error("chronicle_maintenance_payment_title_missing");
     const { amount, remaining } = source;
-    parts.push(
-      translate?.("event.maintenancePaymentSource", {
-        card,
-        copy,
-        amount,
-        remaining,
-      }) ?? `${amount} von ${card} #${copy} (${remaining} übrig)`,
-    );
+    parts.push(translate("event.maintenancePaymentSource", { card, copy, amount, remaining }));
     if (source.trashed)
-      consequences.push(
-        translate?.("event.maintenancePaymentEmpty", { card, copy }) ??
-          `${card} #${copy} ist leer und wurde getrasht.`,
-      );
+      consequences.push(translate("event.maintenancePaymentEmpty", { card, copy }));
   }
-  if (poolCredits)
-    parts.push(
-      translate?.("event.breakerPaymentPool", { amount: poolCredits }) ??
-        `${poolCredits} aus dem Creditpool`,
-    );
-  const sources = parts.join(", ");
-  const paid =
-    translate?.("event.breakerPayment", { amount: total, sources }) ??
-    `${total} ${credits} bezahlt: ${sources}.`;
+  if (poolCredits) parts.push(translate("event.breakerPaymentPool", { amount: poolCredits }));
+  const paid = translate("event.breakerPayment", { amount: total, sources: parts.join(", ") });
   return [paid, ...consequences].join(" ");
 }

@@ -199,6 +199,10 @@ describe("canonical Corp card facts", () => {
     expect(
       corpTraceTagSourceProfile(496),
     ).toMatchObject({ capabilityKey: "abilities_on_play_trace" });
+    for (const id of [425, 522])
+      expect(corpTraceTagSourceProfile(id)).toMatchObject({
+        capabilityKey: "abilities_activated_corp_main_trace",
+      });
     expect(corpDefinitionHasTraceTagSource(433)).toBe(false);
     expect(corpDefinitionHasTagSource(496)).toBe(
       true,

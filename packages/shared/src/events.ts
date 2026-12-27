@@ -76,6 +76,8 @@ export type ResolvedGameEffect<Id extends string | number = string> = {
   effectId: Id;
   /** Produced during the next turn's opening within the same action. */
   atTurnStart?: true;
+  /** A replacement still holds these cards for a private selection. */
+  awaitingCorpDrawChoice?: true;
   kind: ResolvedGameEffectKind;
   visibility: EventVisibilityClass;
   side?: Side;
@@ -632,6 +634,13 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   /** Public progress of a turn-start ordering; contains no private source identities. */
   turnStartOrderOpened?: { side: Side; stateVersion: number };
   turnStartOrderResolved?: { side: Side; stateVersion: number };
+  /** A scored agenda offers a change to the upcoming mandatory draw. No cards moved yet. */
+  scoredAgendaStartDrawOpened?:
+    | { sourceDefinitionId: CardDefinitionId; amount: number }
+    | { sourceDefinitionId: CardDefinitionId; franchiseCounters: number };
+  scoredAgendaStartDrawDecision?: "draw" | "skip";
+  selectedAdditionalDrawCount?: number;
+  turnStartTagRollOpenedSourceDefinitionId?: CardDefinitionId;
   /** Actual HQ discards made publicly face up by a shared Corp virus pool.
    * Never populated for undisclosed selections or other moves to Archives. */
   faceupCorpHqDiscards?: Array<{
@@ -776,6 +785,21 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   /** Public HQ sizes at the boundaries of this event, with no hand identities. */
   corpHqCountBefore?: number;
   corpHqCountAfter?: number;
+  /** Base entitlement is separate from effects and from observed HQ arrivals. */
+  corpMandatoryDraw?: boolean;
+  corpMandatoryDrawCompleted?: boolean;
+  corpMandatoryCardCount?: number;
+  corpMandatoryTotalBaseDrawCount?: number;
+  corpDrawChoiceOpened?: {
+    sourceDefinitionId: CardDefinitionId;
+    count: number;
+    base: number;
+    drawSourceDefinitionId?: CardDefinitionId;
+  };
+  drawReplacementSourceDefinitionId?: CardDefinitionId;
+  strategicPlanningGroupDrawnCardCount?: number;
+  /** Event-local public draw receipt already accounted for by a replacement or discard choice. */
+  corpDrawResultEffectId?: number;
   /** Proven movement of a top R&D prefix into HQ by this completed draw. */
   corpRdDrawnToHqCount?: number;
   /** A draw opened a choice or did not certify movement of a contiguous prefix. */

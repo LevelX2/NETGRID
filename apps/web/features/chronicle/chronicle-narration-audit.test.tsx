@@ -280,19 +280,18 @@ describe.each(["de", "en", "fr"] as const)(
     });
 
     it("distinguishes a single regular draw from the mandatory draw without the turn prefix", () => {
-      const title = (actionType: "draw_card" | "mandatory_draw") =>
-        formatChronicleEvent(
-          event({ actor: "corp", actionType, count: 1 }),
-          "runner",
-          context,
-        ).title;
+      const regular = event({ actor: "corp", actionType: "draw_card", count: 1 });
+      const mandatory = event({
+        actor: "corp", actionType: "mandatory_draw", corpMandatoryDraw: true, corpMandatoryDrawCompleted: true,
+        corpMandatoryCardCount: 1, corpMandatoryTotalBaseDrawCount: 1, corpRdDrawnToHqCount: 1,
+      });
       const expected = {
         de: { regular: "1 Karte gezogen.", mandatory: "Ihre Pflichtkarte gezogen." },
         en: { regular: "Drew 1 card.", mandatory: "Drew its mandatory card." },
         fr: { regular: "1 carte piochée.", mandatory: "Sa carte obligatoire piochée." },
       }[locale];
-      expect(title("draw_card")).toBe(expected.regular);
-      expect(title("mandatory_draw")).toBe(expected.mandatory);
+      expect(formatChronicleEvent(regular, "runner", context).title).toBe(expected.regular);
+      expect(formatChronicleEvent(mandatory, "runner", context).title).toBe(expected.mandatory);
     });
 
     it("keeps the public location of a real hidden advancement in the main title", () => {

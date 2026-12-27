@@ -32,7 +32,7 @@ import { hasAccessInstalledTrashResult } from "./chronicle-access-trash";
 import { accessDamageItem } from "./effect-outcomes";
 import { reportedAdvancementEffect } from "./chronicle-advancement-placement";
 import { shouldMergeCardResolverEffect } from "./card-summary";
-import { turnStartOrderChronicleItem, turnStartWithdrawal } from "./chronicle-turn-start-order";
+import { turnStartOrderChronicleItem, corpTurnStartQuestion } from "./chronicle-turn-start-order";
 import { chronicleTurnNarration } from "./chronicle-narration";
 import { formatChronicleEffect } from "./effect";
 import { maintenancePaymentParts } from "./maintenance-payment-chronicle";
@@ -148,7 +148,7 @@ export function formatChronicleEffectItems(
     effectItems.splice(afterRunStart, 0, ...[tax, pass, tags, accessDamage].filter((i): i is ChronicleItem => !!i));
   const terminal = terminalFlatlineChronicleItem(event, side, t);
   const order = turnStartOrderChronicleItem(event, side, t, cards);
-  const withdrawal = payload.nextTurnSide === "corp" ? turnStartWithdrawal(event, t, cards) : undefined;
+  const question = corpTurnStartQuestion(event, t, cards);
   const followups = eventFollowups(event, cards, t, context.runGroupServerId, context.nextEvent);
 
   // The same run can close the Runner's turn and start the Corp's.
@@ -157,7 +157,7 @@ export function formatChronicleEffectItems(
   const next: ChronicleItem[] = [];
   const narration = { ...context, ...(cards ? { cardPresentationsById: cards } : {}) };
   for (const item of [
-    ...effectItems, trade, ...turnEndTrashItems, order, withdrawal,
+    ...effectItems, trade, ...turnEndTrashItems, order, question,
     ...followups.map(f => f.item), terminal,
   ]) {
     if (!item) continue;

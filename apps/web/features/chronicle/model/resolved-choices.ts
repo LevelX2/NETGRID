@@ -1,4 +1,6 @@
-import { payloadAbilityId } from "../../actions/action-payload";
+import { corpDrawResultEffect } from "./chronicle-corp-draw";
+import { hasProgramOrAccessChoice } from "./choice-program-and-access";
+export { brokenIceVirusStep, programMemoryStep } from "./choice-program-and-access";
 import { accessPaymentDecision } from "./access-payment";
 import { quantity } from "./detail-payload";
 import {
@@ -50,23 +52,19 @@ export function hasCreditDecision({ publicPayload: p, receiptOrder, creditGainSt
   return !!(receiptOrder || creditGainState || p.hostedCreditWithdrawal || p.creditGainReplacement);
 }
 
-export function brokenIceVirusStep(ability: string | null) {
-  if (ability === "broken_ice_virus_counter_choice") return "choice";
-  if (ability === "broken_ice_virus_counter") return "result";
-}
-
-export function programMemoryStep(p: PublicEventPayload, ability = payloadAbilityId(p)) {
-  if (p.runnerMemoryCheckpointResolved === true) return "checkpoint";
-  if (ability === "runner_program_trash_before_install") return "install";
-}
-
 // The action presents the decision together with its bound result.
-export function hasChoiceSummary({ publicPayload: p, type }: PublicGameEvent) {
-  const ability = payloadAbilityId(p);
-  if (p.passIceProgramTrash?.length || programMemoryStep(p, ability) || p.programSwapStatus !== undefined ||
-      p.programReserveChanges?.length || p.accessAdvancementCost !== undefined || brokenIceVirusStep(ability) ||
-      ((p.actionType ?? type) === "resolve_choice" && accessPaymentDecision(p) !== undefined))
-    return true;
+export function hasChoiceSummary(event: PublicGameEvent) {
+  const p = event.publicPayload;
+  if (hasProgramOrAccessChoice(event) || p.scoredAgendaStartDrawDecision !== undefined ||
+      p.corpDrawChoiceOpened || p.strategicPlanningGroupChoiceResolved === true) return true;
+  if (p.repairedCardCount !== undefined || p.maintenancePairStrainRepairResult !== undefined ||
+      p.maintenanceCompletionChanges !== undefined || p.normalMaintenanceDrawOpenedSourceDefinitionId !== undefined ||
+      p.normalMaintenanceDrawStatus !== undefined || p.normalMaintenanceRunSourceDefinitionId !== undefined ||
+      p.normalMaintenanceWearAccepted !== undefined || p.corpHqBottomSelectionStarted === true ||
+      p.hiddenZoneAction === "hq_before_access" || typeof p.upgradeBuildStatus === "string" ||
+      typeof p.scoreBuildStatus === "string" || p.corpRdReorderDrawResolved === true ||
+      p.corpRdReorderDrawPending === true ||
+      (p.hiddenZoneAction === "rd_reorder_draw" && (p.actionType ?? event.type) === "activated_card_ability")) return true;
   return p.handDiscardStatus !== undefined || p.tagRemovalStatus !== undefined ||
     p.upgradeExchangeStatus !== undefined || p.advancementCounterChoiceOpened === true ||
     p.advancementCounterChoiceResolved === true || p.corpStartOverloadAdvancePaid === true ||
@@ -96,6 +94,9 @@ export function reportedChoiceEffect(
   const p = event.publicPayload;
   if (e.visibility !== "public" || !isCardDefinitionId(e.sourceDefinitionId))
     return false;
+  if (e.kind === "draw_cards" && e.awaitingCorpDrawChoice) return true;
+  if (e.kind === "draw_cards" && p.corpDrawResultEffectId !== undefined)
+    return corpDrawResultEffect(p)?.effectId === e.effectId;
   if (e.reason === "access_effect" && p.accessAdvancementCost !== undefined) {
     const payment = accessPaymentDecision(p);
     if (payment?.kind === "accessAdvancementPaid")

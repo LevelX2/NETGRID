@@ -29,7 +29,7 @@ import { resourceControlChronicleText } from "./resource-control-receipt";
 import { murphyChronicleText } from "./murphy-receipt";
 import { softwareMarkerChronicleText } from "./software-marker-receipt";
 import { ripCounterSinkChronicleText } from "./rip-counter-sink-receipt";
-import { choiceTagGain, hasCreditDecision, programMemoryStep, type ChoiceEvent } from "./resolved-choices";
+import { choiceTagGain, reportedChoiceEffect, hasCreditDecision, programMemoryStep, type ChoiceEvent } from "./resolved-choices";
 import { trashProtectionOutcomes } from "./chronicle-trash-protection";
 import { orderedTagOffer } from "./chronicle-tag-shield";
 import {
@@ -1180,17 +1180,7 @@ export function chronicleEventSupplement(
       ? [...event.choiceSummary.gains, ...mergedEffects]
       : mergedEffects;
   for (const effect of results) {
-    if (
-      (p.corpDiscardSelectionStarted === true ||
-        p.strategicPlanningGroupChoiceResolved === true) &&
-      effect.kind === "draw_cards" &&
-      effect.sourceDefinitionId === p.sourceDefinitionId &&
-      effect.amount ===
-        (p.strategicPlanningGroupChoiceResolved
-          ? p.strategicPlanningGroupDrawnCardCount
-          : p.corpDiscardDrawnCount)
-    )
-      continue;
+    if (effect.kind === "draw_cards" && reportedChoiceEffect(event, effect)) continue;
     if (
       p.printedSubroutineDrawDeclined === true &&
       effect.kind === "draw_cards" &&

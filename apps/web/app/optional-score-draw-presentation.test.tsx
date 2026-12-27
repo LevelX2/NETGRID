@@ -14,7 +14,7 @@ import {
   offered,
   choice,
 } from "../../../tests/maintenance-window/basic-native-batch/fixture";
-import { formatChronicleEvent, type ChronicleTranslate } from "./chronicle";
+import { formatChronicleEffectItems, formatChronicleEvent, type ChronicleTranslate } from "./chronicle";
 import { choiceOptionPresentationLabel } from "./action-board-ui";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import { addRezzedCorpRootForTest } from "../../../packages/engine/src/test-fixtures/index-test-helpers";
@@ -78,11 +78,7 @@ it.each(
         `\\b${amount}\\s+${locale === "de" ? "Karten?" : locale === "fr" ? "cartes?" : "cards?"}\\b`,
         "i",
       );
-    const pendingText = {
-      de: /Auswahl.*noch offen/i,
-      en: /choice.*still pending/i,
-      fr: /choix.*en attente/i,
-    }[locale];
+    const pendingText = { de: /zur Auswahl/, en: /to choose from/, fr: /au choix/ }[locale];
     for (const view of [
       getPlayerView(scored, "corp"),
       buildMatchPlayerOffer(getPlayerView(scored, "corp")),
@@ -133,9 +129,7 @@ it.each(
             );
           } else {
             expect(event.publicPayload).toMatchObject({
-              corpDrawResultStatus: "awaiting_choice",
-              corpDrawResultSourceDefinitionId: 648,
-              corpDrawResultCount: actual,
+              corpDrawChoiceOpened: { sourceDefinitionId: 29, base: amount, count: actual, drawSourceDefinitionId: 648 },
             });
             expect(
               event.publicPayload.resolvedEffects ?? [],
@@ -149,8 +143,34 @@ it.each(
           });
           expect(item.title).toContain(name);
           expect(item.title).toMatch(drawCountText(actual));
+          if (replacement && phase.completed && amount > 0) {
+            expect(item.title).toContain(presentations[29]!.title);
+            expect(item.title.split(drawCountText(actual)), item.title).toHaveLength(2);
+            const [draw] = event.publicPayload.resolvedEffects!;
+            expect(event.publicPayload.corpDrawResultEffectId).toBe(draw!.effectId);
+            // Distinct receipts can have the same source and amount. Their order can differ after filtering.
+            const extra = { ...draw!, effectId: 99 };
+            const separate = (other: typeof extra) => ({ ...event, publicPayload: {
+              ...event.publicPayload, resolvedEffects: [other, draw!],
+            } });
+            const show = (other: typeof extra) => formatChronicleEvent(separate(other), side, {
+              translate, cardPresentationsById: presentations,
+            }).title;
+            expect(show({ ...extra, sourceDefinitionId: 411, sourceTitle: presentations[411]!.title })).toContain(presentations[411]!.title);
+            expect(show(extra).split(drawCountText(actual))).toHaveLength(3);
+            const gain = separate({ ...extra, kind: "gain_credits", amount: 1 });
+            const items = formatChronicleEffectItems(gain, side, presentations, translate);
+            expect(items).toHaveLength(1);
+            expect(items[0]!.title).not.toMatch(drawCountText(actual));
+            expect(() => formatChronicleEvent({ ...gain, publicPayload: {
+              ...gain.publicPayload, corpDrawResultEffectId: 99,
+            } }, side, { translate, cardPresentationsById: presentations })).toThrow("chronicle_corp_draw_effect_unbound");
+          }
           if (phase.completed) expect(item.title).not.toMatch(pendingText);
-          else expect(item.title).toMatch(pendingText);
+          else {
+            expect(item.title).toMatch(pendingText);
+            expect(item.title).toContain(presentations[29]!.title);
+          }
           for (const detailMode of ["simple", "full"] as const) {
             const html = renderToStaticMarkup(
               <IntlProvider
@@ -159,7 +179,7 @@ it.each(
                 timeZone="UTC"
               >
                 <ChroniclePanel
-                  events={[event]}
+                  events={getPlayerView(phase.state, side).publicEvents.slice(scored.eventLog.length)}
                   side={side}
                   cardDetailsById={{}}
                   cardPresentationsById={presentations}

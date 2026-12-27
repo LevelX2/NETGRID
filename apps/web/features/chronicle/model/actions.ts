@@ -1,7 +1,6 @@
 import type { EventFacts, EventDraft } from "./event-facts";
 import { describeCardChoice } from "./choice-card";
 import { describeSetupAndBidChoice } from "./choice-setup-and-bid";
-import { describeProgramAndAccessChoice } from "./choice-program-and-access";
 import { describeTraceChoice } from "./choice-trace";
 import { describePreventionAndRezChoice } from "./choice-prevention-and-rez";
 import { describeSearchChoice } from "./choice-search";
@@ -10,7 +9,6 @@ import { describeRemainingChoice } from "./choice-remaining";
 import {
   describeTimeExpired,
   describeGameCreated,
-  describeMandatoryDraw,
   describeTrashResource,
   describeDeclineTrash,
   describeRemoveTag,
@@ -32,7 +30,6 @@ import { describeGainCredit, describeDrawCard } from "./action-economy";
 import {
   describeInstallCard,
   describePlayOperation,
-  describeRepairCard,
   describeAdvanceCard,
   describeScoreAgenda,
 } from "./action-cards";
@@ -57,7 +54,6 @@ import {
 export function describeChoice(facts: EventFacts, item: EventDraft): boolean {
   if (describeCardChoice(facts, item)) return true;
   if (describeSetupAndBidChoice(facts, item)) return true;
-  if (describeProgramAndAccessChoice(facts, item)) return true;
   if (describeTraceChoice(facts, item)) return true;
   if (describePreventionAndRezChoice(facts, item)) return true;
   if (describeSearchChoice(facts, item)) return true;
@@ -75,9 +71,6 @@ export function describeAction(facts: EventFacts, item: EventDraft): boolean | v
       break;
     case "resolve_choice":
       return describeChoice(facts, item);
-    case "mandatory_draw":
-      describeMandatoryDraw(facts, item);
-      break;
     case "activated_card_ability":
       describeActivatedCardAbility(facts, item);
       break;
@@ -93,9 +86,6 @@ export function describeAction(facts: EventFacts, item: EventDraft): boolean | v
     case "play_event":
     case "play_operation":
       describePlayOperation(facts, item);
-      break;
-    case "repair_card":
-      describeRepairCard(facts, item);
       break;
     case "advance_card":
       describeAdvanceCard(facts, item);

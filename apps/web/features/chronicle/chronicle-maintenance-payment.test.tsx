@@ -82,6 +82,8 @@ it.each([
             translate,
             cardPresentationsById: cards,
           });
+          if (locale === "de")
+            expect(formatChronicleEvent(event, side, { cardPresentationsById: cards })).toEqual(item);
           const effects = formatChronicleEffectItems(
             event,
             side,

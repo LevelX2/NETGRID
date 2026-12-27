@@ -1,9 +1,11 @@
 import type { EventDetailContext } from "../event-detail-context";
 import { drawTaxReceipt } from "./damage-tags";
 import { type ChronicleDetail } from "../detail-types";
-import { publicCardTitle } from "../../../cards/public-card-presentation";
-import { corpDrawPublicProgress } from "../chronicle-corp-draw";
+import { publicCardTitle, requirePublicCardTitle } from "../../../cards/public-card-presentation";
+import { cardDefinitionIdsFromCsv } from "../../../cards/card-definition-id";
+import { corpDrawReplacement, corpDrawResultEffect } from "../chronicle-corp-draw";
 import { firstDamageDrawPresentation } from "../chronicle-first-damage-draw";
+import { computerSourceForActor, semanticChroniclePossessive } from "../wording";
 import { firstDefinitionId, firstNumber } from "../detail-payload";
 
 export function printedSubroutineDrawOpenedDetail(
@@ -66,23 +68,29 @@ export function firstDamageDrawDecisionDetail(
   }
 }
 
-export function corpDrawProgressDetail(
-  facts: EventDetailContext,
-): ChronicleDetail | undefined {
-  const { subject, t, p, name } = facts;
-  const drawProgress = corpDrawPublicProgress(p);
-  if (drawProgress) {
-    const drawSource = name(drawProgress.sourceDefinitionId);
-    if (!drawSource) throw Error("chronicle_corp_draw_source_missing");
+export function corpDrawProgressDetail({ action, p, context, side, subject, t }: EventDetailContext): ChronicleDetail | undefined {
+  if (action !== "mandatory_draw" || !p.corpMandatoryDraw || p.corpDrawChoiceOpened) return;
+  const count = p.corpRdDrawnToHqCount;
+  const title = (id: number) => requirePublicCardTitle(id, context.cardPresentationsById);
+  if (p.gameEndReason === "corp_deck_empty" && count !== undefined) {
+    const ids = cardDefinitionIdsFromCsv(p.corpMandatoryAdditionalSourceDefinitionIds);
+    if (p.drawReplacementSourceDefinitionId) ids.push(p.drawReplacementSourceDefinitionId);
+    const sources = ids.map(title);
+    const result = t("details.mandatoryDeckEmpty", { subject, count });
     return {
-      title: t("details.drawAwaitingChoice", {
-        subject,
-        source: drawSource,
-        amount: drawProgress.drawnCount,
-      }),
-      category: "card",
+      title: sources.length ? result + " " + t("details.mandatoryDrawSources", { sources: sources.join(", ") }) : result,
+      importance: "critical",
     };
   }
+  if (p.corpMandatoryDrawCompleted && p.actor === "corp" && (p.corpMandatoryCardCount === 0 || p.corpMandatoryCardCount === 1) &&
+      count !== undefined && count === p.corpMandatoryTotalBaseDrawCount && count >= p.corpMandatoryCardCount)
+    return { title: p.corpMandatoryCardCount === 1
+      ? t("event.mandatoryDraw", {
+          subject,
+          possessive: semanticChroniclePossessive(p.actor, side, computerSourceForActor(p, p.actor), t),
+        })
+      : t("event.cardsDrawn", { subject, count }) };
+  throw Error("chronicle_mandatory_draw_unbound");
 }
 
 export function corpRdReorderDrawDetail(
@@ -108,17 +116,17 @@ export function corpRdReorderDrawDetail(
       ![count, drawn].every((v) => Number.isSafeInteger(v) && v >= 0)
     )
       throw Error("chronicle_rd_reorder_draw_result_unbound");
+    const key = pending ? "rdReorderDrawPending"
+      : facts.p.strategicPlanningGroupChoiceResolved ? "rdReorderCompleted" : "rdReorderDrawResolved";
     return {
-      ...say(pending ? "rdReorderDrawPending" : "rdReorderDrawResolved", {
-        source: title,
-        count,
-        drawn,
-      }),
+      ...say(key, { source: title, count, drawn }),
       cardDefinitionId: id,
       cardTitle: title,
       chips: [title],
     };
   }
+  if (facts.hidden === "rd_reorder_draw" && facts.action === "activated_card_ability")
+    return say("rdReorderStarted");
 }
 
 export function handDiscardDetail(
@@ -144,6 +152,13 @@ export function handDiscardDetail(
         " " + detail("compactGain", { amount: n("gainedCredits")! }) + ".";
     return discard;
   }
+}
+
+function drawBeforeChoice(facts: EventDetailContext, amount: number | undefined) {
+  if (amount === undefined || !Number.isSafeInteger(amount) || amount < 0)
+    throw Error("chronicle_corp_draw_progress_unbound");
+  return amount && !facts.p.strategicPlanningGroupChoiceResolved
+    ? facts.detail("compactDraw", { amount }) + ". " : "";
 }
 
 export function drawAndInstallDetail(
@@ -298,7 +313,7 @@ export function drawAndInstallDetail(
       return say("orderedHqOnRdDrawing", { drawn: drawn! });
     if (status === "game_over")
       return say("orderedHqOnRdExhausted", { drawn: drawn! });
-    return say("orderedHqOnRdOffered", { count, drawn: drawn! });
+    return say("orderedHqOnRdOffered", { count, draw: drawBeforeChoice(facts, drawn) });
   }
   const departures = (facts.event.publicPayload.resolvedEffects ?? []).filter(
     (effect) =>
@@ -629,8 +644,6 @@ export function corpDrawAndRecoveryDetail(
     known,
     say,
   } = facts;
-  if (hidden === "rd_reorder_draw" && action === "activated_card_ability")
-    return say("rdReorderStarted");
   if (b("corpHqBottomSelectionStarted") === true) {
     if (!sourceId) throw new Error("chronicle_hq_bottom_source_missing");
     return say(
@@ -642,7 +655,7 @@ export function corpDrawAndRecoveryDetail(
   }
   if (b("corpDiscardSelectionStarted") === true)
     return say("corpDiscardStarted", {
-      drawn: known(n("corpDiscardDrawnCount")),
+      draw: drawBeforeChoice(facts, n("corpDiscardDrawnCount")),
       count: known(n("corpDiscardSelectionCount")),
     });
   if (
@@ -749,7 +762,7 @@ export function corpDrawAndRecoveryDetail(
         : count === 0
           ? "hqBottomZero"
           : pending
-            ? "hqBottomDrawPending"
+            ? "hqBottomMoved"
             : "hqBottomUsed",
       { count },
       undefined,
@@ -761,27 +774,41 @@ export function corpDrawAndRecoveryDetail(
 export function groupDrawReplacementDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {
-  const { n, s, b, source, known, say } = facts;
-  if (b("strategicPlanningGroupChoiceResolved") === true) {
-    return say("strategicPlanning", {
-      source: s("drawReplacementSourceTitle") ?? source,
-      count: known(n("strategicPlanningGroupDrawnCardCount")),
-      net: known(n("strategicPlanningGroupNetDrawCount")),
-    });
+  const { action, context, p, say } = facts;
+  if (p.strategicPlanningGroupChoiceResolved !== true) return;
+  const result = corpDrawReplacement(p);
+  if (!result || action !== "resolve_choice")
+    throw Error(p.corpMandatoryDraw ? "chronicle_mandatory_draw_result_unbound" : "chronicle_draw_replacement_result_missing");
+  const { id, base, extra, count, net } = result;
+  const source = requirePublicCardTitle(id, context.cardPresentationsById);
+  const from = (amount: number, title: string) => facts.detail("drawFromSource", { amount, source: title });
+  const origin = corpDrawResultEffect(p)?.sourceDefinitionId;
+  return {
+    ...say("strategicPlanning", {
+      count, net, extra: from(extra, source),
+      base: origin ? from(base, requirePublicCardTitle(origin, context.cardPresentationsById)) : base,
+    }),
+    cardTitle: source, cardDefinitionId: id, replaceCardContext: true,
+    importance: "important", chips: [source],
+  };
+}
+
+export function scoredAgendaDrawDecisionDetail(facts: EventDetailContext): ChronicleDetail | undefined {
+  const { action, d, p, name, say } = facts;
+  const decision = p.scoredAgendaStartDrawDecision;
+  if (decision !== undefined) {
+    const amount = p.selectedAdditionalDrawCount;
+    if (action === "resolve_choice" && p.actor === "corp" && name(d("sourceDefinitionId"))) {
+      if (decision === "skip" && amount === 0) return say("extraDrawDeclined");
+      if (decision === "draw" && amount !== undefined && Number.isSafeInteger(amount) && amount > 0)
+        return say("extraDrawSelected", { amount });
+    }
+    throw Error("chronicle_scored_agenda_draw_decision_invalid");
   }
 }
 
-export function optionalAndReplacementDrawDetail(
-  facts: EventDetailContext,
-): ChronicleDetail | undefined {
-  const { action, n, s, d, name, known, say } = facts;
-  if (s("employeeEmpowermentStartDrawDecision"))
-    return say(
-      s("employeeEmpowermentStartDrawDecision") === "draw"
-        ? "employeeDraw"
-        : "employeeSkip",
-      { amount: known(n("drawnCards")) },
-    );
+export function replacementDrawDetail(facts: EventDetailContext): ChronicleDetail | undefined {
+  const { action, s, d, name, say } = facts;
   if (action === "resolve_choice" && s("crashEverettDisposition")) {
     const replacement =
       name(d("drawReplacementSourceDefinitionId", "sourceDefinitionId")) ??

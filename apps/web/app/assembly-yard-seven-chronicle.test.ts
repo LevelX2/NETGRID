@@ -1,4 +1,5 @@
 import { testCardTitle } from "../../../tests/fixtures/card-title";
+import { presentation } from "../test-utils/chronicle-run-start";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView } from "@netgrid/engine";
 import { createTranslator } from "use-intl/core";
@@ -128,23 +129,17 @@ it.each(["de", "en", "fr"] as const)(
   },
 );
 
-it.each(["de", "en", "fr"] as const)(
-  "reports pending and completed draw replacement in %s from both sides",
-  (locale) => {
-    const translate = createTranslator({
-      locale,
-      messages: messages[locale],
-      namespace: "Chronicle",
-      onError: (e) => {
-        throw e;
-      },
-    }) as unknown as ChronicleTranslate;
-    const f = fixture([672], true);
-    let state = chooseInstall(
-      apply(f.state, activation(f.state, f.source)),
-      f.targets[0],
-    );
+it.each((["de", "en", "fr"] as const).flatMap(locale =>
+  [[672], [652], [652, 652]].map(upgrades => ({ locale, upgrades }))))(
+  "reports pending and completed draw replacement in $locale for $upgrades from both sides",
+  ({ locale, upgrades }) => {
+    const cards = listPublicCardViews();
+    const f = fixture(upgrades, true);
+    let state = apply(f.state, activation(f.state, f.source));
+    for (const id of f.targets) state = chooseInstall(state, id);
     const pending = state;
+    const count = upgrades.length, credits = f.state.corp.credits - pending.corp.credits;
+    expect(credits).toBe(upgrades.filter(id => id === 652).length);
     state = apply(
       state,
       offered(state, "corp", (a) => a.type === "resolve_choice"),
@@ -153,32 +148,43 @@ it.each(["de", "en", "fr"] as const)(
         selectedOptionIds: [state.pendingChoice!.options[0]!.id],
       },
     );
-    const presentations = {
-      707: { title: testCardTitle(707, locale) },
-    };
     for (const side of ["corp", "runner"] as const) {
-      for (const [s, status] of [
-        [pending, "upgradeBuildDrawing"],
-        [state, "upgradeBuildComplete"],
-      ] as const) {
-        const event = getPlayerView(s, side).publicEvents.at(-1)!;
-        expect(shouldSuppressChronicleEventItem(event)).toBe(false);
-        expect(
-          formatChronicleEvent(event, side, {
-            translate,
-            cardPresentationsById: presentations,
-          }).title,
-        ).toBe(
-          translate("details." + status, {
-            subject: translate(side === "corp" ? "actor.you" : "actor.corp"),
-            source: presentations[707].title,
-            server: locale === "fr" ? "QG" : "HQ",
-            count: 1,
-            credits: 0,
-            amount: status === "upgradeBuildComplete" ? 1 : 0,
-          }),
-        );
+      const view = presentation(cards, locale, side), t = view.translate;
+      const opened = getPlayerView(pending, side).publicEvents.at(-1)!;
+      const completed = getPlayerView(state, side).publicEvents.at(-1)!;
+      for (const event of [opened, completed]) expect(shouldSuppressChronicleEventItem(event)).toBe(false);
+      const subject = t(side === "corp" ? "actor.you" : "actor.corp");
+      const source = testCardTitle(29, locale);
+      const server = locale === "fr" ? "QG" : "HQ";
+      const installation = t("details.upgradeBuildPlacement", {
+        subject, source: testCardTitle(707, locale), server, count, credits,
+      });
+      const question = t("details.corpDrawPending", { source, count: 2 });
+      const draw = t("details.strategicPlanning", {
+        subject, count: 2, base: 1, net: 1, extra: t("details.drawFromSource", { amount: 1, source }),
+      });
+      expect(view.show(opened).title).toBe(installation + " " + question);
+      expect(view.show(completed).title).toBe(installation + " · " + draw);
+      const events = getPlayerView(state, side).publicEvents.slice(f.state.eventLog.length);
+      const region = testCardTitle(652, locale);
+      for (const mode of ["simple", "medium", "full"] as const) {
+        const panel = view.render(events, mode);
+        expect(panel).not.toContain(question);
+        expect(panel.split(installation)).toHaveLength(2);
+        expect(panel.split(draw)).toHaveLength(2);
+        expect(panel).not.toContain(view.show(events[0]!).title);
+        if (count === 2) expect(panel).not.toContain(view.show(events[1]!).title);
+        const rez = t("details.automaticRezPaid", { source: region, server, amount: 1 });
+        const archived = t("details.regionArchived", { card: region, source: region });
+        expect(panel.split(rez)).toHaveLength(credits + 1);
+        expect(panel.split(archived)).toHaveLength(count);
       }
+      for (const mismatch of [{ upgradeBuildInstalledCount: count + 1 }, { upgradeBuildCreditsPaid: credits + 1 }]) {
+        const other = { ...completed, publicPayload: { ...completed.publicPayload, ...mismatch } };
+        expect(view.render([opened, other], "full")).toContain(question);
+      }
+      expect(() => view.show({ ...completed, publicPayload: { ...completed.publicPayload, upgradeBuildDrawCount: 2 } }))
+        .toThrow("chronicle_draw_replacement_result_missing");
     }
   },
 );
