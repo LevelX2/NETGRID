@@ -10,14 +10,17 @@ export const cardSpec = {
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
+    flavorText: "In the fall, the jobs go first.",
     rulesText: "Gain an action during each of your turns.",
     localizations: {
       fr: {
         title: "Succursale",
+        flavorText: "En automne, les postes tombent\navant les feuilles.",
         rulesText: "Gagnez une action pendant chacun de vos tours.",
       },
       de: {
         title: "Zweigniederlassung",
+        flavorText: "Im Herbst fallen zuerst die Stellen.",
         rulesText: "Du erhältst in jedem deiner Züge 1 zusätzliche Aktion.",
       },
     },

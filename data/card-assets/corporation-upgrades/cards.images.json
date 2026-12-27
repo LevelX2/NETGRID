@@ -6,8 +6,8 @@
   "languages": ["en", "fr"],
   "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
-  "frameSHA256": "6a892ea4fc13d8d644195b423d82aacea1f45be0b4662157984a6f629d3d40fb",
-  "rendererSHA256": "19f5f61f9fdb498d028a65c60fef41d352f8df0472d5a58d0f97272097ee919e",
+  "frameSHA256": "3628e66049a18aab0d87e1769708f911047f5839d8b98a1ea8358d5ee11a89d1",
+  "rendererSHA256": "aeafb8d35daa5c587a7633298299e85c52c2176b58fe17acfb1827a2ce838924",
   "cards": [
     {
       "cardId": 561,
@@ -68,7 +68,7 @@
         "de": "Veraltete Schnittstellenroutinen",
         "fr": "Routines d’interface vétustes"
       },
-      "printedSpecSHA256": "d467abd1daa80c17d299bfaa75c4e59ee4aa19fd768f83abd3431dd59f476ff4",
+      "printedSpecSHA256": "5c6fb7ef7796a0b7b86eef8415372e9173714529ae0bcd870314dce61377c03f",
       "rulesTextSHA256": "f8e63bf0121a227ad24395fbd64e36e794425c867ec7b02a4518ce333e2a8735",
       "subtypes": [],
       "frame": {
@@ -82,15 +82,15 @@
       },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_350_antiquated-interface-routines.png",
-        "sha256": "76363a8f92e2ee226c92548b440565e7c1e1804106eef28b5561741857ae7900"
+        "sha256": "5bdac18560d2416bc0b3fbd873c44852131e1fd616ef51ef821afff987c75505"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_350_antiquated-interface-routines.webp",
-        "sha256": "36d94aea12b35030ac99c682ee8e9b9ee6878dc6584860bf91ead9b6feb1fdd4"
+        "sha256": "c678a0b22f5bc61dc6a3befa50401c92d86ffa7575b127b90ce4cfd90662a59a"
       },
       "en": {
-        "file": "generated-corporation-upgrades/onr_v1_350_antiquated-interface-routines-en-bf042c49bd5f4c0a.webp",
-        "sha256": "bf042c49bd5f4c0a083e1c661bdfcb7f4a9aa8d4225814af5998e9adcc4f7684",
+        "file": "generated-corporation-upgrades/onr_v1_350_antiquated-interface-routines-en-8da8cb3db806a6c1.webp",
+        "sha256": "8da8cb3db806a6c1be8658e62730cd4b37b468a2acf2aa9b099c893141653533",
         "layout": {
           "ruleFont": 36,
           "titleFont": 41.5,
@@ -99,13 +99,15 @@
           "limit": 977,
           "lineCount": 2
         },
-        "byteSize": 604560
+        "byteSize": 650622
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_v1_350_antiquated-interface-routines-fr-3d8a1c09e03df5bb.webp",
-        "sha256": "3d8a1c09e03df5bbd4f3c1fcd2d0dd13fa70773cf5a1b0417334a47a640b50a1",
-        "byteSize": 596552
-      }
+        "file": "generated-corporation-upgrades/onr_v1_350_antiquated-interface-routines-fr-b0d0bc8c13a23938.webp",
+        "sha256": "b0d0bc8c13a23938bc74b49c4ef997096a2b2047bf3d0e8e944574bfc80940c6",
+        "byteSize": 653022
+      },
+      "flavorText": "“The doorman has the key.”\n“Where’s he?”\n“Retired in ’87.”",
+      "flavorTextSHA256": "f4813f6270b809ea197fceac07669d62cbed215f21363914ccf470f5aae08e73"
     },
     {
       "cardId": 563,

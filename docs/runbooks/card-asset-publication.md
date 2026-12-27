@@ -8,6 +8,23 @@ bindet einen geprüften Stand an eine Softwareversion.
 
 ## Veröffentlichter und anonym geprüfter Bestand
 
+### Fünfte Auswahl vom 27.12.2026
+
+[Spielbilder v5](https://github.com/LevelX2/NETGRID-Assets/releases/tag/assets-game-v5) und [Produktionsbilder v5](https://github.com/LevelX2/NETGRID-Assets/releases/tag/assets-production-v5) ersetzen 20 Illustrationen und 60 Spielbilder in DE, EN und FR. 14 Karten enthalten neue Stimmungstexte in allen drei Sprachen. Beide Bestände benötigen zusätzlich die neun unveränderten Archive aus v1 bis v4.
+
+| Datei | Byte | SHA-256 |
+| --- | ---: | --- |
+| `assets-game-v5.index.json` | 2.363.443 | `cf795a3ebb08abf75e3c263907b0568571fcf531ae7c52eb388b2efc51a2f784` |
+| `assets-game-v5-part-0001.zip` | 31.224.302 | `7c3c36c29acca269913f0f6b49b0bfc8cd5fbe1d9242946a1fc69a6d3652f3a7` |
+| `assets-production-v5.index.json` | 1.104.334 | `5dbab198450b8f3aaf6d85b3b964ee61323ac1f4a0fcbeb1d4eb7c242d8ad4d8` |
+| `assets-production-v5-part-0001.zip` | 56.023.783 | `b7943a13614dd61c76a3767355298e5bae352013b0e676aac15a1caa01d9ea4d` |
+
+Der Bildstand ist `e2eddbcdca0a72e2b98c97f8fdce0ce7d0be5ef0`. Der Plan hat SHA-256 `dfcd8ef92748df79ffa69b1ee77c703bb0a640f8065068ee5a925acb127919df`. Beide unveränderlichen Tags zeigen auf den Asset-Commit `5f71e274a58f2b06aa16bd21da0c0001bfad4ff1`. GitHub veröffentlichte die Releases 499975553 am 2026-12-27T20:31:07Z und 499975845 am 2026-12-27T20:31:11Z. Der Rückdownload aller vier Entwurfsdateien, die Prüfung der elf Archive und beide GitHub-Attestierungen waren erfolgreich.
+
+Die anonyme Erstinstallation übertrug 1.743.548.775 Byte für das Spiel und 2.979.756.101 Byte für die Produktion. Die Offline-Prüfung bestätigte 2.930 Spielbilder und 983 Produktionsquellen. Die Aktualisierung aus v4 benötigte einschließlich beider Indizes 90.715.862 Byte. Beim erneuten Bezug wurden 0 Byte übertragen.
+
+Nach automatischer Prüfung des freien Cloudspeichers kamen in OneDrive sechs Dateien mit 91.089.569 Byte hinzu. Die Synchronisierung aller 15 Dateien wurde vor und nach der Rücksicherung bestätigt. Die Rücksicherung aus dem synchronisierten OneDrive-Ordner in leere lokale Speicher gelang ohne erzwungenen Cloud-Download. Für `assets:backup --verify-only` gelten der oben genannte Planhash und die SHA-256 der Sicherungsliste `a0d32723aa7d7a956219034e31d5d63cbd38cf927bf6b2cf8e09441bbc5d69f9`.
+
 ### Vierte Auswahl vom 27.12.2026
 
 [Spielbilder v4](https://github.com/LevelX2/NETGRID-Assets/releases/tag/assets-game-v4) und [Produktionsbilder v4](https://github.com/LevelX2/NETGRID-Assets/releases/tag/assets-production-v4) ersetzen 22 Illustrationen und die zugehörigen 66 Ansichten in DE, EN und FR. Elf Karten enthalten neue Stimmungstexte. Die beiden ZIPs ergänzen die sieben weiterhin benötigten Archive der Versionen v1 bis v3.

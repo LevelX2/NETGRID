@@ -436,7 +436,7 @@
       "printingId": "onr_v1_085_executive-wiretaps",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "085",
-      "printedSpecSHA256": "8f0bcb1223325e53875610b92a9415944d7176cab35f93b7f3a7142edf4a37fa",
+      "printedSpecSHA256": "6225b689299d6ff89123354ad949aa325ff57423484584b1fb39c595e384aa84",
       "title": {
         "de": "Wanzen in der Chefetage",
         "en": "Executive Wiretaps",
@@ -444,11 +444,11 @@
       },
       "artwork": {
         "file": "art/onr_v1_085_executive-wiretaps.png",
-        "sha256": "88f6de22fc8b8fa47c391cce2f97b71d77575dea74b7462def8132ab4643c4e4"
+        "sha256": "77db08d4c36ab08f6e112a58f1fe290346d976c468b5f5c6c0dc27d0dd367ec8"
       },
       "de": {
-        "file": "generated-runner-preps/onr_v1_085_executive-wiretaps-de-a45d47a77e4f1186.webp",
-        "sha256": "a45d47a77e4f1186c386124efb11f22b73c875c182ec5915cb94be79eb9379a4",
+        "file": "generated-runner-preps/onr_v1_085_executive-wiretaps-de-18ba5e4415f30c7d.webp",
+        "sha256": "18ba5e4415f30c7d966bca172507f2c5a1de7cbb00f85a89e422f884463e67bc",
         "layout": {
           "ruleFont": 36,
           "titleFont": 50.5,
@@ -457,11 +457,11 @@
           "limit": 977,
           "lineCount": 3
         },
-        "byteSize": 547016
+        "byteSize": 424370
       },
       "en": {
-        "file": "generated-runner-preps/onr_v1_085_executive-wiretaps-en-9d322795fc6c0b3f.webp",
-        "sha256": "9d322795fc6c0b3f5f5d4b8e0339e9395cea4c94ffb44d04b17e6ff34c9be593",
+        "file": "generated-runner-preps/onr_v1_085_executive-wiretaps-en-d719d4b53fcf170d.webp",
+        "sha256": "d719d4b53fcf170d1bcd4fbc597a40d30db1638cece030cedc49e8eed12530a9",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -470,12 +470,12 @@
           "limit": 977,
           "lineCount": 3
         },
-        "byteSize": 544576
+        "byteSize": 423760
       },
       "fr": {
-        "file": "generated-runner-preps/onr_v1_085_executive-wiretaps-fr-f26217be01a76d5b.webp",
-        "sha256": "f26217be01a76d5bebc45807fa70f1bd38f70e8dcd02086aa27791a0350e448a",
-        "byteSize": 537300
+        "file": "generated-runner-preps/onr_v1_085_executive-wiretaps-fr-1f7bfb91052cc4fe.webp",
+        "sha256": "1f7bfb91052cc4fec682a6849f0f082ac218e112e80c13db4f5c01f871004b33",
+        "byteSize": 423874
       }
     },
     {

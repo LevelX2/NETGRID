@@ -195,16 +195,16 @@
         "en": "Executive Wiretaps"
       },
       "file": "onr_v1_085_executive-wiretaps.png",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Delicate graphite and technical pen cross-section on faded tracing paper. Double-exposure, exact engraved shadows and thin leaking watercolour. Dreamlike. A delicate listening beetle clings under the rim of a conference table. Above, an executive's mouth projected inside its wing. Walnut, green pencil. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Use case: illustration-story. Produce ONE standalone original full-bleed illustration. The eclectic printed art of 1996 Netrunner Limited and Proteus is the era reference only, imagine a new cyberpunk future as seen in 1995. All original compositions, no copied imagery. Make this legible at thumbnail size. Absolutely no letters, text, glyphs, numbers, logos, interface overlays, signature, watermark, border or card frame. Wide landscape 16:9. Final window is a center crop 676 by 528 with top fifth behind a title, so keep essential faces, gestures and details within x=24–76%, y=27–83%. Continue the setting naturally to every edge including the top quarter. Realistic 1990s espionage photomontage, true macro photograph. An ordinary heavy black vintage office telephone handset lying on glossy mahogany, near the bottom center the round mouthpiece with tiny holes looks at us. One impossibly delicate bright metallic BLUE JEWEL BEETLE crouches directly on that mouthpiece, with a matching tiny silver telescoping radio aerial instead of one of its antennae, tiny rivets and amber camera lens in the bright wing cases. In the background very blurry, two blurred suited executives talking, pale bone window shades. Muted sepia/olive, brilliantly saturated beetle picked out in hard flash. Tight, unsettling and very tactile.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2026-12-27"
       },
-      "scene": "A delicate listening beetle clings under the rim of a conference table. Above, an executive's mouth projected inside its wing. Walnut, green pencil.",
-      "sha256": "88f6de22fc8b8fa47c391cce2f97b71d77575dea74b7462def8132ab4643c4e4",
-      "width": 1672,
-      "height": 941
+      "scene": "Ein blauer Käfer hört direkt am Telefon mit. Die eigentliche Besprechung findet unscharf hinter ihm statt.",
+      "sha256": "77db08d4c36ab08f6e112a58f1fe290346d976c468b5f5c6c0dc27d0dd367ec8",
+      "width": 1419,
+      "height": 1109
     },
     {
       "cardId": 298,

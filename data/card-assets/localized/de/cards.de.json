@@ -1274,12 +1274,12 @@
       "trashCost": null,
       "sourceText": "Gain an action during each of your turns.",
       "localizedRulesText": "Du erhältst in jedem deiner Züge 1 zusätzliche Aktion.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Delicate graphite and technical pen cross-section on faded tracing paper. Double-exposure, exact engraved shadows and thin leaking watercolour. Dreamlike. A tiny white skyscraper grafted onto the cut end of a much larger dark tree, its roots are phone lines. Patina and ochre. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Use case: illustration-story. Produce ONE standalone original full-bleed illustration. The eclectic printed art of 1996 Netrunner Limited and Proteus is the era reference only, imagine a new cyberpunk future as seen in 1995. All original compositions, no copied imagery. Make this legible at thumbnail size. Absolutely no letters, text, glyphs, numbers, logos, interface overlays, signature, watermark, border or card frame. Wide landscape 16:9. Final window is a center crop 676 by 528 with top fifth behind a title, so keep essential faces, gestures and details within x=24–76%, y=27–83%. Continue the setting naturally to every edge including the top quarter. A biting analogue photographic cut-and-paste montage, real photocopier textures. A massive gnarled living tree photographed from far below. A single horizontal branch grows straight through the concrete floor of a tiny brutally mundane, boxy 1970s office addition built around that very branch in midair, orange Venetian blinds, lit fluorescent window with a tiny bored white-shirt clerk at a fat CRT. One or two leaves. Photographic bark, stark black and white cutouts against flat saturated persimmon sky, rough white cut edges, optical printer shadows. Like an absurd European magazine editorial photo collage. Main box dead center, unmistakable silhouette, architectural scale joke.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-12",
-        "sha256": "892d5b56149be7003e9aae194a960de2ffcac55a8809b42ea9bd8de82929789f",
+        "generatedOn": "2026-12-27",
+        "sha256": "adac146e734c90087105da5e7bfa800a39df8e659c27c118c141b101e5864915",
         "constraints": [
           "no official artwork",
           "no official frame",
@@ -1292,9 +1292,10 @@
       "art": "art/onr_v1_218_subsidiary-branch.png",
       "rendered": {
         "full": "rendered/full/onr_v1_218_subsidiary-branch.webp",
-        "fullSha256": "67d69b4722b8d852d153397cfcd12f7067cca4549115ec9f0a37419a338f4e37",
-        "fullByteSize": 515914
-      }
+        "fullSha256": "aa49b976626722a20e816352db1b80ed30acd6132426e82017f53312a568c49a",
+        "fullByteSize": 533472
+      },
+      "localizedFlavorText": "Im Herbst fallen zuerst die Stellen."
     },
     {
       "cardId": 431,
@@ -1768,12 +1769,12 @@
       "trashCost": null,
       "sourceText": "[Subroutine] Do 1 brain damage.\n[Subroutine] Do 1 brain damage.\n[Subroutine] End the run.",
       "localizedRulesText": "[Subroutine] Verursache 1 Hirnschaden.\n[Subroutine] Verursache 1 Hirnschaden.\n[Subroutine] Beende den Run.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Delicate graphite and technical pen cross-section on faded tracing paper. Double-exposure, exact engraved shadows and thin leaking watercolour. Dreamlike. A dead computer wrapped in translucent shrouds is sprouting tiny jointed fingers from obsolete sockets. Horizontal dissecting slab, dried sepia. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Use case: illustration-story. Produce ONE standalone original full-bleed illustration. The eclectic printed art of 1996 Netrunner Limited and Proteus is the era reference only, imagine a new cyberpunk future as seen in 1995. All original compositions, no copied imagery. Make this legible at thumbnail size. Absolutely no letters, text, glyphs, numbers, logos, interface overlays, signature, watermark, border or card frame. Wide landscape 16:9. Final window is a center crop 676 by 528 with top fifth behind a title, so keep essential faces, gestures and details within x=24–76%, y=27–83%. Continue the setting naturally to every edge including the top quarter. A genuinely eerie experimental analogue PHOTOMONTAGE, double exposure printed onto coarse black paper. Steep diagonal. A single chalk-white, empty human death mask in three-quarter profile floats eyes CLOSED and tilted sideways in a black void, a flat metal jack in its temple. Its lower jaw and neck unravel into long tangles of loose brown magnetic tape from a broken black cassette below. A fat housefly on the cheek in extraordinary focus. High contrast solarized forensic macro photography, hard side flash, faint green cast and one red specular dot. Face center. No gore, no skeleton.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-12",
-        "sha256": "7063a4d116cfef4b4e6961bc698cf4332b2080503bbf2f1b358384461409f60e",
+        "generatedOn": "2026-12-27",
+        "sha256": "450932a761e4c1add0ec79a1771911378dc9137534babe1258765c2613e79af5",
         "constraints": [
           "no official artwork",
           "no official frame",
@@ -1786,9 +1787,10 @@
       "art": "art/onr_v1_229_code-corpse.png",
       "rendered": {
         "full": "rendered/full/onr_v1_229_code-corpse.webp",
-        "fullSha256": "b0109f8e3825663241bebd4b723b7e7f53ed72abaa579a1675a7fc93442029ec",
-        "fullByteSize": 506570
-      }
+        "fullSha256": "f7107aadd3836a84bc8fd9adcd45b82cf0805f1546c0c058c04da65d77544012",
+        "fullByteSize": 582540
+      },
+      "localizedFlavorText": "„Wir haben ihn gestern beerdigt.“\n„Dann sag ihm das.“"
     },
     {
       "cardId": 442,
@@ -2044,12 +2046,12 @@
       "trashCost": null,
       "sourceText": "[Subroutine] Trash a program.\n[Subroutine] End the run.",
       "localizedRulesText": "[Subroutine] Trashe ein Programm.\n[Subroutine] Beende den Run.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Delicate graphite and technical pen cross-section on faded tracing paper. Double-exposure, exact engraved shadows and thin leaking watercolour. Dreamlike. Many hooded cobra heads unfold from a single braided cable between amber circuit petals, delicate turquoise human eyes on each hood. Close oblique. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Use case: illustration-story. Produce ONE standalone original full-bleed illustration. The eclectic printed art of 1996 Netrunner Limited and Proteus is the era reference only, imagine a new cyberpunk future as seen in 1995. All original compositions, no copied imagery. Make this legible at thumbnail size. Absolutely no letters, text, glyphs, numbers, logos, interface overlays, signature, watermark, border or card frame. Wide landscape 16:9. Final window is a center crop 676 by 528 with top fifth behind a title, so keep essential faces, gestures and details within x=24–76%, y=27–83%. Continue the setting naturally to every edge including the top quarter. A completely authentic 1970s computer graphics laboratory photograph of a vector oscilloscope plot, stark minimalist black negative space. One coiled cobra with erect flared hood facing us, alive but built ENTIRELY of luminous electric emerald green longitude and latitude wire curves, perspective and hidden-line elimination, continuous 3D plotted surface, no solid shading. Its jaws bite down on a single bright vermilion wireframe cube that is coming apart into little red line segments. Cube and head at center; a large elegant coil below, no horizon, slight soft phosphor halation. Primitive mathematically exact lines with a few retrace artifacts, no illustration or painted scene.\nOnly change the framing of this artwork. Same wide landscape aspect ratio. Reproduce the gorgeous existing vector forms, proportions, line thickness and luminous palette faithfully, but zoom out 20 percent and move the complete green cobra and red cube DOWN so the entire top quarter (25%) is absolutely empty pitch black background. ALL the objects in the image are now fully contained in the lower 75 percent. Keep the artwork centered horizontally. Do not cut off the top of the subject. It is crucial to leave a large area of utterly empty plain pitch black at the top. Do NOT draw any frame, text, letters, labels, extra objects, gradients, or texture.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-12",
-        "sha256": "424bea22925f3ba76da94a0e6197822a3f1b0a5c11836f4e67e7669c3af01c34",
+        "generatedOn": "2026-12-27",
+        "sha256": "4f8ba00f26c1010cf5b228792a31a2aa9da406cd5fb295b9cd83b4e58646982b",
         "constraints": [
           "no official artwork",
           "no official frame",
@@ -2062,9 +2064,10 @@
       "art": "art/onr_v1_235_data-naga.png",
       "rendered": {
         "full": "rendered/full/onr_v1_235_data-naga.webp",
-        "fullSha256": "0e0d1900cb65122f0e1d49ef4bb021fcfec9ae8338556a638b2a7575f215c9cd",
-        "fullByteSize": 570040
-      }
+        "fullSha256": "7cc4274114f231966c2c0ca04c04882eab82b5edfda6d15b887efa5ad549936c",
+        "fullByteSize": 335264
+      },
+      "localizedFlavorText": "Vor dem Biss hatte dieser Würfel\nnoch sieben Seiten."
     },
     {
       "cardId": 448,
@@ -5662,12 +5665,12 @@
       "trashCost": 1,
       "sourceText": "A: Put [3] from the bank on Department of Truth Enhancement.\nA: Take all the bits from Department of Truth Enhancement.",
       "localizedRulesText": "A: Lege [3] von der Bank auf Department of Truth Enhancement.\n\nA: Nimm alle Credits von Department of Truth Enhancement.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Absurd social satire, faded European comic watercolours, scratchy fine nib, quaint everyday clutter, sardonic and distinctly human, odd proportions. Mild-mannered bureaucrat with eraser painstakingly changing a weather photograph while a real storm batters the window. Peach office, green eyeshade. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Use case: illustration-story. Produce ONE standalone original full-bleed illustration. The eclectic printed art of 1996 Netrunner Limited and Proteus is the era reference only, imagine a new cyberpunk future as seen in 1995. All original compositions, no copied imagery. Make this legible at thumbnail size. Absolutely no letters, text, glyphs, numbers, logos, interface overlays, signature, watermark, border or card frame. Wide landscape 16:9. Final window is a center crop 676 by 528 with top fifth behind a title, so keep essential faces, gestures and details within x=24–76%, y=27–83%. Continue the setting naturally to every edge including the top quarter. Optical photographic collage in the spirit of mid-century political satire. Center on the halftone black-and-white newspaper portrait of a miserable clean-shaven middle-aged company spokesman in suit with tired wet eyes, staring straight at the camera. Someone has sliced out a horizontal strip across his mouth, replacing it with a slightly crooked photostat strip of an entirely different grinning mouth with perfect oversized white teeth. A short piece of yellowed adhesive tape on both ends. Two black microphones below. Black crumpled newspaper edges and flat cobalt blue backdrop. Realistic pasted paper shadows, coarse dots. Chin and eyes in safe area. No lettering anywhere.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-12",
-        "sha256": "4581f8b7fd59f82191327d8f8f1f2b7ccae5d1056e8500e4552c413f612ed783",
+        "generatedOn": "2026-12-27",
+        "sha256": "bbc45fdd8ca5a088e6f83fd8ea762d00cd94773c8d5402f9ea4362a9c2711fee",
         "constraints": [
           "no official artwork",
           "no official frame",
@@ -5680,9 +5683,10 @@
       "art": "art/onr_v1_318_department-of-truth-enhancement.png",
       "rendered": {
         "full": "rendered/full/onr_v1_318_department-of-truth-enhancement.webp",
-        "fullSha256": "f812378852a1b64dcf3535e6b811d48ce0cc6861adff0b8f4243b492f4885223",
-        "fullByteSize": 543412
-      }
+        "fullSha256": "8f1670c43f1b30df1c38a8a293cdc53c89281536c294e2615458bccf6f0d7c40",
+        "fullByteSize": 591228
+      },
+      "localizedFlavorText": "„Hat er das wirklich gesagt?“\n„Ab morgen schon.“"
     },
     {
       "cardId": 531,
@@ -6022,12 +6026,12 @@
       "trashCost": 2,
       "sourceText": "A, 3 agenda points: Do 15 meat damage to Runner. Use this ability only if Runner has two or more tags.",
       "localizedRulesText": "A, 3 Agendapunkte: Verursache beim Runner 15 Fleischschaden. Verwende diese Fähigkeit nur, falls der Runner zwei oder mehr Tags hat.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Absurd social satire, faded European comic watercolours, scratchy fine nib, quaint everyday clutter, sardonic and distinctly human, odd proportions. Stricken suited courier opens a jewel case that contains just one grey pebble. Everyone around him applauds, gold foyer. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Use case: illustration-story. Produce ONE standalone original full-bleed illustration. The eclectic printed art of 1996 Netrunner Limited and Proteus is the era reference only, imagine a new cyberpunk future as seen in 1995. All original compositions, no copied imagery. Make this legible at thumbnail size. Absolutely no letters, text, glyphs, numbers, logos, interface overlays, signature, watermark, border or card frame. Wide landscape 16:9. Final window is a center crop 676 by 528 with top fifth behind a title, so keep essential faces, gestures and details within x=24–76%, y=27–83%. Continue the setting naturally to every edge including the top quarter. A deadpan visual pun with a dreadful sense of scale. Tiny grey city of futuristic high-rises under a pale cream sky. Looming impossibly low directly above it, one absurdly huge ordinary rounded granite pebble suspended from the little claw of an arcade crane, seconds before the drop. The huge boulder casts a perfectly black round shadow on the towers. Side-on view. Thick rough black brush contours with flat safety-yellow and construction-orange screen print fills, expressive hand carved linocut, severe graphic shapes, almost a silent newspaper cartoon. The claw teeth must be visible in center just above the pebble. No explosion.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-12",
-        "sha256": "ab52e8a6c97d7fcebbe6bd8b6e64f522949bfee762e65bf499fa908728d983d5",
+        "generatedOn": "2026-12-27",
+        "sha256": "e10ee1beae341e174bd9f2ad27fd5b615277cc72fddd1b334cbdfc73698588be",
         "constraints": [
           "no official artwork",
           "no official frame",
@@ -6040,9 +6044,10 @@
       "art": "art/onr_v1_327_i-got-a-rock.png",
       "rendered": {
         "full": "rendered/full/onr_v1_327_i-got-a-rock.webp",
-        "fullSha256": "c44edb3e26e52537487e8c08ad69a7839d0f4bbba21ceaa0afb512cab0363432",
-        "fullByteSize": 564744
-      }
+        "fullSha256": "8f7fa300c924ec2b88a30e10d5b89ff743085156a7f39986749591cd7bc6e7ec",
+        "fullByteSize": 435294
+      },
+      "localizedFlavorText": "„Ich hab auch deine Adresse.“"
     },
     {
       "cardId": 540,
@@ -6702,12 +6707,12 @@
       "trashCost": 4,
       "sourceText": "Take [1] from Spinn(R) Public Relations, if it has any bits, at the start of each of your turns.\nA: Put [3] from the bank on Spinn(R) Public Relations.",
       "localizedRulesText": "Nimm zu Beginn jedes deiner Züge [1] von Spinn(R) Public Relations, falls Credits darauf liegen.\n\nA: Lege [3] von der Bank auf Spinn(R) Public Relations.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Absurd social satire, faded European comic watercolours, scratchy fine nib, quaint everyday clutter, sardonic and distinctly human, odd proportions. A suave PR man in a pink tie spins a small model city like a top while a throng of cameras clicks. Sleepless green shadows. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Use case: illustration-story. Produce ONE standalone original full-bleed illustration. The eclectic printed art of 1996 Netrunner Limited and Proteus is the era reference only, imagine a new cyberpunk future as seen in 1995. All original compositions, no copied imagery. Make this legible at thumbnail size. Absolutely no letters, text, glyphs, numbers, logos, interface overlays, signature, watermark, border or card frame. Wide landscape 16:9. Final window is a center crop 676 by 528 with top fifth behind a title, so keep essential faces, gestures and details within x=24–76%, y=27–83%. Continue the setting naturally to every edge including the top quarter. Wild dynamic early 1990s sci-fi comic. Wall of hot pink with violent black speed lines. The close up of an overconfident dark-skinned woman publicist with a perfect sculptural 60s beehive hairdo, cat eye spectacles, pearl necklace and yellow suit, face just right of center. She leans in smiling, blowing a perfectly round shiny translucent bubblegum bubble. INSIDE the enormous pink bubble left of center, a tiny ominous factory spewing black smoke is trapped. This is the only bubble. Tight crop, no hands. Sharp satirical brushwork, vivid halftone flats like old underground comix.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-12",
-        "sha256": "e975ba2e00f786eaee950ad233b62ebca0a85386583d2f36e1b878a88b578b49",
+        "generatedOn": "2026-12-27",
+        "sha256": "cf04440b915e3ecd7b5a0d0d864d569d9f5a39ab7740b0e052ce2ee84b6c4757",
         "constraints": [
           "no official artwork",
           "no official frame",
@@ -6720,9 +6725,10 @@
       "art": "art/onr_v1_344_spinn-public-relations.png",
       "rendered": {
         "full": "rendered/full/onr_v1_344_spinn-public-relations.webp",
-        "fullSha256": "94d5313711661acc6a2819e19df5a9f84c2950360c89eaca3533b033d9c5ed36",
-        "fullByteSize": 539646
-      }
+        "fullSha256": "dbcc101c9f4f5e0d384aeaa2c28af43fed17590588ac6df002800f9abd9c9496",
+        "fullByteSize": 569626
+      },
+      "localizedFlavorText": "„Sehen Sie? Die Luft ist jetzt rosa.“"
     },
     {
       "cardId": 557,
@@ -6942,12 +6948,12 @@
       "trashCost": 1,
       "sourceText": "All ice on this fort has +1 strength.",
       "localizedRulesText": "Alle ICE auf diesem Datenfort haben +1 Stärke.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Absurd social satire, faded European comic watercolours, scratchy fine nib, quaint everyday clutter, sardonic and distinctly human, odd proportions. Ancient mechanical adding machine with a profusion of ivory keys set into an impossibly modern blue glass wall, sleek young administrator baffled. Low profile. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Use case: illustration-story. Produce ONE standalone original full-bleed illustration. The eclectic printed art of 1996 Netrunner Limited and Proteus is the era reference only, imagine a new cyberpunk future as seen in 1995. All original compositions, no copied imagery. Make this legible at thumbnail size. Absolutely no letters, text, glyphs, numbers, logos, interface overlays, signature, watermark, border or card frame. Wide landscape 16:9. Final window is a center crop 676 by 528 with top fifth behind a title, so keep essential faces, gestures and details within x=24–76%, y=27–83%. Continue the setting naturally to every edge including the top quarter. A warmly comic meticulous traditional colored ink illustration in sepia, turquoise and rusty red. Macro view into the open side of a 1990s beige computer. In the center is a tiny genuinely old-fashioned cast iron padlock with a keyhole, snapped through both halves of a chunky D-sub plug to secure it into an impossibly ancient tarnished brass serial socket. Several bright braided wires curl like vines, hand-soldered joints, a small cobweb between pins. One tiny brown spider keeps watch atop the lock. A narrow shaft of warm light. Tactile, strongly foreshortened, clear uncluttered silhouette, whimsical technical drawing done on a drafting table.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-12",
-        "sha256": "76363a8f92e2ee226c92548b440565e7c1e1804106eef28b5561741857ae7900",
+        "generatedOn": "2026-12-27",
+        "sha256": "5bdac18560d2416bc0b3fbd873c44852131e1fd616ef51ef821afff987c75505",
         "constraints": [
           "no official artwork",
           "no official frame",
@@ -6960,9 +6966,10 @@
       "art": "art/onr_v1_350_antiquated-interface-routines.png",
       "rendered": {
         "full": "rendered/full/onr_v1_350_antiquated-interface-routines.webp",
-        "fullSha256": "36d94aea12b35030ac99c682ee8e9b9ee6878dc6584860bf91ead9b6feb1fdd4",
-        "fullByteSize": 605674
-      }
+        "fullSha256": "c678a0b22f5bc61dc6a3befa50401c92d86ffa7575b127b90ce4cfd90662a59a",
+        "fullByteSize": 653024
+      },
+      "localizedFlavorText": "„Den Schlüssel hat der Pförtner.“\n„Und wo ist der?“\n„Seit ’87 in Rente.“"
     },
     {
       "cardId": 563,
@@ -9916,12 +9923,12 @@
       "trashCost": null,
       "sourceText": "*Trash a program unless Runner pays [1].\n\nGain [3] when you rez Washed-Up Solo Construct.",
       "localizedRulesText": "*Trashe ein Programm, außer der Runner zahlt [1].\n\nBeim Rezzen von Washed-Up Solo Construct erhältst du [3].",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Hand-painted narrative realism on board. Small observed human details, strange light on skin, rubbed oil paint, crisp foreground, muted distance. No modern concept art. A washed-out older hired hand in a rumpled leather coat sitting in a bus terminal. One shoulder has fallen apart into virtual pixels. Fluorescent evening. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Use case: illustration-story. Produce ONE standalone original full-bleed illustration. The eclectic printed art of 1996 Netrunner Limited and Proteus is the era reference only, imagine a new cyberpunk future as seen in 1995. All original compositions, no copied imagery. Make this legible at thumbnail size. Absolutely no letters, text, glyphs, numbers, logos, interface overlays, signature, watermark, border or card frame. Wide landscape 16:9. Final window is a center crop 676 by 528 with top fifth behind a title, so keep essential faces, gestures and details within x=24–76%, y=27–83%. Continue the setting naturally to every edge including the top quarter. Acrylic caricature, expressionist gouache and indigo brush outlines, greasy raspberry shadows under ochre light. Face-to-face with an aging tough bald cybernetic mercenary with a broken nose, deep wrinkles and a grey walrus mustache. His grumpy face is filling the convex little screen of an abandoned dented coin-operated arcade cabinet. He is confined inside that glass, a tarnished army medal actually pinned to the wood outside, a heavy round brass coin slot under the screen. Morning sun stripes in a shabby empty bar. Close, comic pathos, sharp eyes in center, angular paint, bold light.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-12",
-        "sha256": "3d128f2fcf3e22b7896ccee19beb669ab569f355a46613f514d2dafa27209db3",
+        "generatedOn": "2026-12-27",
+        "sha256": "52670f5442c45fe7d5416a23c771c09b1939ca3f888f0131759c7be401d5b0b0",
         "constraints": [
           "no official artwork",
           "no official frame",
@@ -9934,9 +9941,10 @@
       "art": "art/onr_proteus_045_washed-up-solo-construct.png",
       "rendered": {
         "full": "rendered/full/onr_proteus_045_washed-up-solo-construct.webp",
-        "fullSha256": "bc4dacdd323eaa0bace5a920f6c5708069323d82afec511a5c7e3acf4bd77bfc",
-        "fullByteSize": 526494
-      }
+        "fullSha256": "609b98ab7f2dad6c73dd477a66cb0d0965450dbaa8a4fd7ad15f983879ce2704",
+        "fullByteSize": 633008
+      },
+      "localizedFlavorText": "„Früher musste man mich überreden.\nHeute reicht Kleingeld.“"
     },
     {
       "cardId": 104,

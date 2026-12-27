@@ -10,15 +10,19 @@ export const cardSpec = {
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
-    rulesText: "Replenish all credits on stealth cards as if it were the start of your turn.",
+    flavorText: "“Don’t wake her. She’s at 98 percent.”",
+    rulesText:
+      "Replenish all credits on stealth cards as if it were the start of your turn.",
     localizations: {
       de: {
         title: "Sanfter Neustart",
+        flavorText: "„Nicht wecken. Sie ist bei 98 Prozent.“",
         rulesText:
           "Fülle alle Credits auf Karten mit Tarnung wieder auf, als wäre es der Beginn deines Zuges.",
       },
       fr: {
         title: "Redémarrage à chaud",
+        flavorText: "« Ne la réveille pas. Elle en est à 98 %. »",
         rulesText:
           "Remplacez tous les crédits Furtivité comme si c’était le début de votre tour.",
       },

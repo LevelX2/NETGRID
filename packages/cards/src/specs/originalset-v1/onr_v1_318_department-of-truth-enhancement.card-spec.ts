@@ -10,6 +10,7 @@ export const cardSpec = {
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
+    flavorText: "“Did he really say that?”\n“As of tomorrow, yes.”",
     rulesText:
       "A: Put [3] from the bank on Department of Truth Enhancement.\nA: Take all the bits from Department of Truth Enhancement.",
     capabilityText: [
@@ -29,6 +30,7 @@ export const cardSpec = {
     localizations: {
       fr: {
         title: "Service d’amélioration de la vérité",
+        flavorText: "« Il a vraiment dit ça ? »\n« Dès demain, oui. »",
         rulesText:
           "A: Placez [3] de la banque sur Service d’amélioration de la vérité.\n\nA: Prenez tous les crédits sur Service d’amélioration de la vérité.",
         capabilityText: [
@@ -48,6 +50,7 @@ export const cardSpec = {
       },
       de: {
         title: "Wahrheitsoptimierung",
+        flavorText: "„Hat er das wirklich gesagt?“\n„Ab morgen schon.“",
         rulesText:
           "A: Lege [3] von der Bank auf Department of Truth Enhancement.\n\nA: Nimm alle Credits von Department of Truth Enhancement.",
         capabilityText: [

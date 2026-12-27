@@ -10,15 +10,18 @@ export const cardSpec = {
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
+    flavorText: "“Read it out loud!”\n“Even the zeroes?”",
     rulesText: "[0]: Break code gate subroutine.\n\n[2]: +1 strength.",
     localizations: {
       fr: {
         title: "Grimoire du sorcier",
+        flavorText: "« Lis à voix haute ! »\n« Même les zéros ? »",
         rulesText:
           "[0]: Neutralisez une routine d’une Porte de code.\n\n[2]: +1 en force.",
       },
       de: {
         title: "Zauberbuch",
+        flavorText: "„Laut vorlesen!“\n„Auch die Nullen?“",
         rulesText: "[0]: Breche eine Code-Gate-Subroutine.\n\n[2]: +1 Stärke.",
       },
     },

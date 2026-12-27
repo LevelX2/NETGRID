@@ -339,8 +339,8 @@
         "localizedTitle": "Zweigniederlassung",
         "rendered": {
           "full": "rendered/full/onr_v1_218_subsidiary-branch.webp",
-          "fullByteSize": 515914,
-          "fullSha256": "67d69b4722b8d852d153397cfcd12f7067cca4549115ec9f0a37419a338f4e37"
+          "fullByteSize": 533472,
+          "fullSha256": "aa49b976626722a20e816352db1b80ed30acd6132426e82017f53312a568c49a"
         }
       },
       {
@@ -460,8 +460,8 @@
         "localizedTitle": "Codeleiche",
         "rendered": {
           "full": "rendered/full/onr_v1_229_code-corpse.webp",
-          "fullByteSize": 506570,
-          "fullSha256": "b0109f8e3825663241bebd4b723b7e7f53ed72abaa579a1675a7fc93442029ec"
+          "fullByteSize": 582540,
+          "fullSha256": "f7107aadd3836a84bc8fd9adcd45b82cf0805f1546c0c058c04da65d77544012"
         }
       },
       {
@@ -526,8 +526,8 @@
         "localizedTitle": "Daten-Naga",
         "rendered": {
           "full": "rendered/full/onr_v1_235_data-naga.webp",
-          "fullByteSize": 570040,
-          "fullSha256": "0e0d1900cb65122f0e1d49ef4bb021fcfec9ae8338556a638b2a7575f215c9cd"
+          "fullByteSize": 335264,
+          "fullSha256": "7cc4274114f231966c2c0ca04c04882eab82b5edfda6d15b887efa5ad549936c"
         }
       },
       {
@@ -1439,8 +1439,8 @@
         "localizedTitle": "Wahrheitsoptimierung",
         "rendered": {
           "full": "rendered/full/onr_v1_318_department-of-truth-enhancement.webp",
-          "fullByteSize": 543412,
-          "fullSha256": "f812378852a1b64dcf3535e6b811d48ce0cc6861adff0b8f4243b492f4885223"
+          "fullByteSize": 591228,
+          "fullSha256": "8f1670c43f1b30df1c38a8a293cdc53c89281536c294e2615458bccf6f0d7c40"
         }
       },
       {
@@ -1538,8 +1538,8 @@
         "localizedTitle": "Ich hab einen Stein",
         "rendered": {
           "full": "rendered/full/onr_v1_327_i-got-a-rock.webp",
-          "fullByteSize": 564744,
-          "fullSha256": "c44edb3e26e52537487e8c08ad69a7839d0f4bbba21ceaa0afb512cab0363432"
+          "fullByteSize": 435294,
+          "fullSha256": "8f7fa300c924ec2b88a30e10d5b89ff743085156a7f39986749591cd7bc6e7ec"
         }
       },
       {
@@ -1725,8 +1725,8 @@
         "localizedTitle": "Spinn®-PR-Agentur",
         "rendered": {
           "full": "rendered/full/onr_v1_344_spinn-public-relations.webp",
-          "fullByteSize": 539646,
-          "fullSha256": "94d5313711661acc6a2819e19df5a9f84c2950360c89eaca3533b033d9c5ed36"
+          "fullByteSize": 569626,
+          "fullSha256": "dbcc101c9f4f5e0d384aeaa2c28af43fed17590588ac6df002800f9abd9c9496"
         }
       },
       {
@@ -1791,8 +1791,8 @@
         "localizedTitle": "Veraltete Schnittstellenroutinen",
         "rendered": {
           "full": "rendered/full/onr_v1_350_antiquated-interface-routines.webp",
-          "fullByteSize": 605674,
-          "fullSha256": "36d94aea12b35030ac99c682ee8e9b9ee6878dc6584860bf91ead9b6feb1fdd4"
+          "fullByteSize": 653024,
+          "fullSha256": "c678a0b22f5bc61dc6a3befa50401c92d86ffa7575b127b90ce4cfd90662a59a"
         }
       },
       {
@@ -2550,8 +2550,8 @@
         "localizedTitle": "Ausgedientes Solo-Konstrukt",
         "rendered": {
           "full": "rendered/full/onr_proteus_045_washed-up-solo-construct.webp",
-          "fullByteSize": 526494,
-          "fullSha256": "bc4dacdd323eaa0bace5a920f6c5708069323d82afec511a5c7e3acf4bd77bfc"
+          "fullByteSize": 633008,
+          "fullSha256": "609b98ab7f2dad6c73dd477a66cb0d0965450dbaa8a4fd7ad15f983879ce2704"
         }
       },
       {
@@ -4990,19 +4990,19 @@
               "fr": "Tant qu’on y est"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c37-en-0f977141f481a47f.webp",
-              "sha256": "0f977141f481a47fc9277ecafb57ca1d8da0996b8e2e1d308be47aa3d38911d5",
-              "byteSize": 657348
+              "file": "generated-maintenance-window/maintenance_window_mw-c37-en-5dbbec3342adcc5a.webp",
+              "sha256": "5dbbec3342adcc5adbef5cf9f2289e98d72dd018adb1bb4c751a466a983f8682",
+              "byteSize": 622130
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c37-de-ca4ceaa228934d3f.webp",
-              "sha256": "ca4ceaa228934d3fac00a0219fddc79c9306b5994d62e90ebb5c3db7c8ecc8bd",
-              "byteSize": 660246
+              "file": "generated-maintenance-window/maintenance_window_mw-c37-de-e7ba367ffe6cfff3.webp",
+              "sha256": "e7ba367ffe6cfff31fa6bc7d476ab0aa0372f7526f9dff35b5b7cf7de064afa1",
+              "byteSize": 625054
             },
             "fr": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c37-fr-a494e028c5b47ad6.webp",
-              "sha256": "a494e028c5b47ad6a3dffba257002b350ba84c2dc21808ce2b1d5ee5c97829c2",
-              "byteSize": 681308
+              "file": "generated-maintenance-window/maintenance_window_mw-c37-fr-ac3c724e24626334.webp",
+              "sha256": "ac3c724e246263345c08a5f076557751769d1d9c78c5a3b3b246a180a18f0559",
+              "byteSize": 639038
             }
           },
           {
@@ -6694,19 +6694,19 @@
               "fr": "Où est la livraison ?"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r74-en-8c9ff5dfb5d6ef23.webp",
-              "sha256": "8c9ff5dfb5d6ef23d81c2aa0bfad87f6a702e132f0f4f9e93f234aaa4eda5785",
-              "byteSize": 543986
+              "file": "generated-maintenance-window/maintenance_window_mw-r74-en-69204d7482185593.webp",
+              "sha256": "69204d74821855934bc90c609c3376322349ad3af4bf7dbe116042689b11e0e6",
+              "byteSize": 623214
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r74-de-5289388746e29f2d.webp",
-              "sha256": "5289388746e29f2d328bd1439026dcb5fc25c4dafffb00c1ac44eceb7034fa23",
-              "byteSize": 551680
+              "file": "generated-maintenance-window/maintenance_window_mw-r74-de-1b8a499d1e3e5f46.webp",
+              "sha256": "1b8a499d1e3e5f46b7726e00388c80bcaec2babc34b69129c0c917b89b6c7e30",
+              "byteSize": 636654
             },
             "fr": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r74-fr-f3759470bf53c979.webp",
-              "sha256": "f3759470bf53c9795a734291f22d2bf3efa98f9114f4ae2a1de99713794f48ec",
-              "byteSize": 551970
+              "file": "generated-maintenance-window/maintenance_window_mw-r74-fr-947a32eb62bf6001.webp",
+              "sha256": "947a32eb62bf600138e6f3dcb80e639027e30f5a63db6adae4472f5b96b56323",
+              "byteSize": 633160
             }
           },
           {
@@ -7976,19 +7976,19 @@
               "fr": "Palissade"
             },
             "en": {
-              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c034-en-6f7def0b1cb6a035.webp",
-              "sha256": "6f7def0b1cb6a0358569d5217635f527236993b38dc80ea224290a1a17314e19",
-              "byteSize": 664930
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c034-en-f2cbfadd38d33bb7.webp",
+              "sha256": "f2cbfadd38d33bb794ebab482a10db3fce0085dd982621a508d008734d5f7cb7",
+              "byteSize": 301998
             },
             "de": {
-              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c034-de-b2a1d16fade9d5cd.webp",
-              "sha256": "b2a1d16fade9d5cd8bc4850272f5773d2e86ca7999335ece35ad61a6a2708b61",
-              "byteSize": 665452
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c034-de-e03326376cdfc127.webp",
+              "sha256": "e03326376cdfc127c5712fef5af164cd9e97f3d5be112dec442545dd34c366d9",
+              "byteSize": 301586
             },
             "fr": {
-              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c034-fr-9f3720e9f282a7c1.webp",
-              "sha256": "9f3720e9f282a7c16bb951c4d404ab5737026d23196f652f8f7b83540f446ed6",
-              "byteSize": 661918
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c034-fr-0acbb50a0e3f83f4.webp",
+              "sha256": "0acbb50a0e3f83f48324edaf29a41af8d3af9b96f45b4310eacbca7294e8e4a5",
+              "byteSize": 302438
             }
           },
           {
@@ -9248,19 +9248,19 @@
               "fr": "Enregistrement électronique"
             },
             "en": {
-              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r024-en-1ac8592e61c8bc6d.webp",
-              "sha256": "1ac8592e61c8bc6d485d8b2b42da9f4352ff584bb1e991c1aafda661621ec049",
-              "byteSize": 579012
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r024-en-fb7c3a0e8b478196.webp",
+              "sha256": "fb7c3a0e8b478196771e2dc24a797b58abaa5de37d840499edc6bc1c8b9195a8",
+              "byteSize": 485358
             },
             "de": {
-              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r024-de-7424da3a64fe2baa.webp",
-              "sha256": "7424da3a64fe2baad5cbee38cef235197e1e166d66e29dacdcb29fbcc4ba9652",
-              "byteSize": 579742
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r024-de-af87acc35e689570.webp",
+              "sha256": "af87acc35e6895708146b0cde0fc528c58565dfe35a82141a0bb7c9460e64ac8",
+              "byteSize": 485628
             },
             "fr": {
-              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r024-fr-ee1f7686a007a56c.webp",
-              "sha256": "ee1f7686a007a56cfc8bbb85ca5606cff77bae7b8a14f8cd744dd40da0f565a3",
-              "byteSize": 578112
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r024-fr-af94388aa3b3cabd.webp",
+              "sha256": "af94388aa3b3cabdf9f2920ffc2c8ba515656d46c81d4c102a08f5451239539f",
+              "byteSize": 483872
             }
           },
           {
@@ -9368,19 +9368,19 @@
               "fr": "Redémarrage à chaud"
             },
             "en": {
-              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r032-en-417267d3bed50ad2.webp",
-              "sha256": "417267d3bed50ad284a0fd1eb1804b18850fd9fee42b6136f3c12b27d85cb883",
-              "byteSize": 570584
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r032-en-2f664fb9372f9432.webp",
+              "sha256": "2f664fb9372f9432029a4f6df49f14d7b568850d15bef68c32f8854a8d80e0ec",
+              "byteSize": 485422
             },
             "de": {
-              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r032-de-4ff7fb93ea5fc1e2.webp",
-              "sha256": "4ff7fb93ea5fc1e2e441888fecf60e8db944901c91224532d67708e756d97fb8",
-              "byteSize": 574594
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r032-de-aa8b62ff0a75e0d9.webp",
+              "sha256": "aa8b62ff0a75e0d9366209ff677075ea67c11228f5e6758b82d620c0f034b858",
+              "byteSize": 489578
             },
             "fr": {
-              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r032-fr-66497096f1f06c29.webp",
-              "sha256": "66497096f1f06c29b3d1d292436080e3dc2c591ced500f6782a9d48b11f6625e",
-              "byteSize": 564984
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r032-fr-59f56563088ead4f.webp",
+              "sha256": "59f56563088ead4fa846e7d7ee7ba9e93bbc4fbc6043a77ec832eb0a0c7b3c77",
+              "byteSize": 488056
             }
           },
           {
@@ -11706,19 +11706,19 @@
               "fr": "Partitionnement isolé"
             },
             "en": {
-              "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c033-en-c2b61c50afe428a8.webp",
-              "sha256": "c2b61c50afe428a80b9f7fd58d815a465cbe2967d88dd56e59042feba9f2c852",
-              "byteSize": 490496
+              "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c033-en-4e88163193a5287c.webp",
+              "sha256": "4e88163193a5287cb6653f4c92ff9ffe5193d825b63ae1d74e0a97f8c0fff2fb",
+              "byteSize": 595044
             },
             "de": {
-              "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c033-de-804387a184bc4310.webp",
-              "sha256": "804387a184bc4310a9c5ac1a1419f2f60b484afdfa0d220423f2d3abaab4c077",
-              "byteSize": 498134
+              "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c033-de-922b3c6575069a74.webp",
+              "sha256": "922b3c6575069a74a08909bb71aefb791e38b4956cb2fbd9cb0597aa1034d43e",
+              "byteSize": 602300
             },
             "fr": {
-              "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c033-fr-3576ba2e28530e12.webp",
-              "sha256": "3576ba2e28530e12508fccdc3a01a9038cb321c6bf79a86b83fe5fd34733d054",
-              "byteSize": 495162
+              "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c033-fr-bf36f120b8935463.webp",
+              "sha256": "bf36f120b893546344b0c0cd8525305c0d99b6d0e37634c00066c8a4514b8e5a",
+              "byteSize": 593978
             }
           },
           {
@@ -12940,19 +12940,19 @@
               "fr": "Dirigeants sur écoute"
             },
             "en": {
-              "file": "generated-runner-preps/onr_v1_085_executive-wiretaps-en-9d322795fc6c0b3f.webp",
-              "sha256": "9d322795fc6c0b3f5f5d4b8e0339e9395cea4c94ffb44d04b17e6ff34c9be593",
-              "byteSize": 544576
+              "file": "generated-runner-preps/onr_v1_085_executive-wiretaps-en-d719d4b53fcf170d.webp",
+              "sha256": "d719d4b53fcf170d1bcd4fbc597a40d30db1638cece030cedc49e8eed12530a9",
+              "byteSize": 423760
             },
             "de": {
-              "file": "generated-runner-preps/onr_v1_085_executive-wiretaps-de-a45d47a77e4f1186.webp",
-              "sha256": "a45d47a77e4f1186c386124efb11f22b73c875c182ec5915cb94be79eb9379a4",
-              "byteSize": 547016
+              "file": "generated-runner-preps/onr_v1_085_executive-wiretaps-de-18ba5e4415f30c7d.webp",
+              "sha256": "18ba5e4415f30c7d966bca172507f2c5a1de7cbb00f85a89e422f884463e67bc",
+              "byteSize": 424370
             },
             "fr": {
-              "file": "generated-runner-preps/onr_v1_085_executive-wiretaps-fr-f26217be01a76d5b.webp",
-              "sha256": "f26217be01a76d5bebc45807fa70f1bd38f70e8dcd02086aa27791a0350e448a",
-              "byteSize": 537300
+              "file": "generated-runner-preps/onr_v1_085_executive-wiretaps-fr-1f7bfb91052cc4fe.webp",
+              "sha256": "1f7bfb91052cc4fec682a6849f0f082ac218e112e80c13db4f5c01f871004b33",
+              "byteSize": 423874
             }
           },
           {
@@ -14942,19 +14942,19 @@
               "fr": "Cafard"
             },
             "en": {
-              "file": "generated-runner-programs/onr_v1_013_cockroach-en-b48e1cfe145567fd.webp",
-              "sha256": "b48e1cfe145567fd2efdf3650275a026bde042c89d5de73dae5eb8c348fc223d",
-              "byteSize": 579538
+              "file": "generated-runner-programs/onr_v1_013_cockroach-en-da2aac19d07d1b57.webp",
+              "sha256": "da2aac19d07d1b5722eb3740e1f0c59d46ec3910b9dc29525d46edd9ec92b5df",
+              "byteSize": 375392
             },
             "de": {
-              "file": "generated-runner-programs/onr_v1_013_cockroach-de-0d8c30a5b06a3d97.webp",
-              "sha256": "0d8c30a5b06a3d9704f99145f469ccea4facaaf1e6d1c9433eed3749b10bafb3",
-              "byteSize": 582218
+              "file": "generated-runner-programs/onr_v1_013_cockroach-de-87a9b2d449900283.webp",
+              "sha256": "87a9b2d4499002839a811fa00b9552ccb42f5bea7fae7b65ec1ff4d8791a171a",
+              "byteSize": 376962
             },
             "fr": {
-              "file": "generated-runner-programs/onr_v1_013_cockroach-fr-2b3e61db36e96cb5.webp",
-              "sha256": "2b3e61db36e96cb575afb9d4e7c58928855011e30e6494df7e77ff2f2177dbff",
-              "byteSize": 581182
+              "file": "generated-runner-programs/onr_v1_013_cockroach-fr-70c6a1e0f9dd22e9.webp",
+              "sha256": "70c6a1e0f9dd22e9b8972d456cefe8face60e6c9dc7f98d7e14af0f2a3ccb0bb",
+              "byteSize": 369910
             }
           },
           {
@@ -15494,19 +15494,19 @@
               "fr": "Marteau-piqueur"
             },
             "en": {
-              "file": "generated-runner-programs/onr_v1_036_jackhammer-en-ccb38079a6e202df.webp",
-              "sha256": "ccb38079a6e202df48cc0ac772dbf86bef7ba17bebbe9de1cf50ca9c9696e6a1",
-              "byteSize": 616430
+              "file": "generated-runner-programs/onr_v1_036_jackhammer-en-1bebd676ef846bb9.webp",
+              "sha256": "1bebd676ef846bb9210754dbbf672bcdd97424a887b2641055d619f27fde2cf9",
+              "byteSize": 559614
             },
             "de": {
-              "file": "generated-runner-programs/onr_v1_036_jackhammer-de-6eef3cbe49bed2b5.webp",
-              "sha256": "6eef3cbe49bed2b55b90c3ead1591d3b6c2e7c4654c6ee8e00041970638a292b",
-              "byteSize": 619784
+              "file": "generated-runner-programs/onr_v1_036_jackhammer-de-ed22ff37fb65961a.webp",
+              "sha256": "ed22ff37fb65961aff7b75c47899da0dbc2339496ceba51c4e6a3540a615ca44",
+              "byteSize": 562658
             },
             "fr": {
-              "file": "generated-runner-programs/onr_v1_036_jackhammer-fr-b37f81911b8a33c6.webp",
-              "sha256": "b37f81911b8a33c6715c03aacb7783bef3e286928aa2b9dee74cc112f6933edb",
-              "byteSize": 610432
+              "file": "generated-runner-programs/onr_v1_036_jackhammer-fr-120192ac407e70e6.webp",
+              "sha256": "120192ac407e70e6c4d17362d89aa5e94c1e9afa5b795231eca495ee6fb473ef",
+              "byteSize": 558622
             }
           },
           {
@@ -16382,19 +16382,19 @@
               "fr": "Grimoire du sorcier"
             },
             "en": {
-              "file": "generated-runner-programs/onr_v1_073_wizards-book-en-3b8ba9517a7e356c.webp",
-              "sha256": "3b8ba9517a7e356c60a819228c5619912eeeda1606c7102ada171ce30b7e17a5",
-              "byteSize": 525250
+              "file": "generated-runner-programs/onr_v1_073_wizards-book-en-e560afffae43d5f4.webp",
+              "sha256": "e560afffae43d5f496026eecbec752156faaf93e6337afe19561d105b9a4ad0f",
+              "byteSize": 612358
             },
             "de": {
-              "file": "generated-runner-programs/onr_v1_073_wizards-book-de-898f3f66f8fed1e9.webp",
-              "sha256": "898f3f66f8fed1e98f0853aea791a1000d6db7416eac52eae419d9e69f8f046d",
-              "byteSize": 524502
+              "file": "generated-runner-programs/onr_v1_073_wizards-book-de-49debcf0adf2d1da.webp",
+              "sha256": "49debcf0adf2d1daae84898208ce70f626625169154050c05d6b26c64d395aab",
+              "byteSize": 611650
             },
             "fr": {
-              "file": "generated-runner-programs/onr_v1_073_wizards-book-fr-72ae18f6f993c9cd.webp",
-              "sha256": "72ae18f6f993c9cd0f4185373cb5fc121de088e65c7506b22a4488b81c9ecb10",
-              "byteSize": 520050
+              "file": "generated-runner-programs/onr_v1_073_wizards-book-fr-27ea6043d1f22d57.webp",
+              "sha256": "27ea6043d1f22d57e10e94e069c9728badaf80dd5d852705ba1452bdde98328d",
+              "byteSize": 611988
             }
           },
           {
@@ -17808,19 +17808,19 @@
               "fr": "Puce mémoire WuTech"
             },
             "en": {
-              "file": "generated-runner-hardware/onr_v1_145_wutech-mem-chip-en-f38b4d1c04a191d1.webp",
-              "sha256": "f38b4d1c04a191d19e473cf45c3f9226cbc98f6af64f997608aa12d1d15d5e17",
-              "byteSize": 527770
+              "file": "generated-runner-hardware/onr_v1_145_wutech-mem-chip-en-1b45ae550dafe6d3.webp",
+              "sha256": "1b45ae550dafe6d32226ed3d5e56190cd9f114899d352ab3a6a5ae06045f9a76",
+              "byteSize": 373656
             },
             "de": {
-              "file": "generated-runner-hardware/onr_v1_145_wutech-mem-chip-de-254f7abaccbcb35b.webp",
-              "sha256": "254f7abaccbcb35b066d9f46ba8c80352eaf21c046890389cfcb13145c118924",
-              "byteSize": 526766
+              "file": "generated-runner-hardware/onr_v1_145_wutech-mem-chip-de-e95570a0ccfd2cc7.webp",
+              "sha256": "e95570a0ccfd2cc7933670217f58792d6ad965742ce97f928e794607bf83852f",
+              "byteSize": 372704
             },
             "fr": {
-              "file": "generated-runner-hardware/onr_v1_145_wutech-mem-chip-fr-1265bf89998aa3e1.webp",
-              "sha256": "1265bf89998aa3e1fdc14c80a22e7e72abb47b459ea95febc24926c970a947fc",
-              "byteSize": 526108
+              "file": "generated-runner-hardware/onr_v1_145_wutech-mem-chip-fr-6f6a824c1d97377c.webp",
+              "sha256": "6f6a824c1d97377c576bf4ac28fb97951655ffcc80459ca4a245855ba3c42740",
+              "byteSize": 371006
             }
           },
           {
@@ -19018,19 +19018,19 @@
               "fr": "Conférence des meilleurs Runners"
             },
             "en": {
-              "file": "generated-runner-resources/onr_v1_184_top-runners-conference-en-0b32e30302dd28a1.webp",
-              "sha256": "0b32e30302dd28a16db47842399029781a9234c12eddd9053dc06045d54ad860",
-              "byteSize": 577440
+              "file": "generated-runner-resources/onr_v1_184_top-runners-conference-en-bf597352c25ae842.webp",
+              "sha256": "bf597352c25ae8428d52615677cf635eafa0848fd5d9ab08eed59d1c9e235ded",
+              "byteSize": 612912
             },
             "de": {
-              "file": "generated-runner-resources/onr_v1_184_top-runners-conference-de-c41dcdccf00883f5.webp",
-              "sha256": "c41dcdccf00883f531f0ad4bf4dcbfce4091ef21683c5970ffcdcee77bb165b3",
-              "byteSize": 574768
+              "file": "generated-runner-resources/onr_v1_184_top-runners-conference-de-b49079fa23b3834a.webp",
+              "sha256": "b49079fa23b3834a86c653c8475b11867267fe7a750833d3b380dd3804085ba5",
+              "byteSize": 613498
             },
             "fr": {
-              "file": "generated-runner-resources/onr_v1_184_top-runners-conference-fr-0a4938883cab4bc0.webp",
-              "sha256": "0a4938883cab4bc0814d4d1ec550770b813e08755d9107fb6e27465ca4e0fd4d",
-              "byteSize": 578938
+              "file": "generated-runner-resources/onr_v1_184_top-runners-conference-fr-bb58d56ae2b1c644.webp",
+              "sha256": "bb58d56ae2b1c64450ec262229f19f8b2cbdddc6d3fe3fde95db0f2acb7e63db",
+              "byteSize": 612902
             }
           },
           {
@@ -19900,14 +19900,14 @@
               "fr": "Cadavre de code"
             },
             "en": {
-              "file": "generated-corporation-ice/onr_v1_229_code-corpse-en-651d4196e8f177cd.webp",
-              "sha256": "651d4196e8f177cd37eaab05da662ae2ab873a0b69048a98f1ca37cf1b9bb728",
-              "byteSize": 504722
+              "file": "generated-corporation-ice/onr_v1_229_code-corpse-en-4adda88e81d21ee4.webp",
+              "sha256": "4adda88e81d21ee45c19a48c2a15d54ec96ee20e9e947768cc713d7c3278d39d",
+              "byteSize": 578616
             },
             "fr": {
-              "file": "generated-corporation-ice/onr_v1_229_code-corpse-fr-aa7ccb5fff8f47aa.webp",
-              "sha256": "aa7ccb5fff8f47aa6497049edddeec3ccf1e22ade5475378cef833b96460c24f",
-              "byteSize": 511602
+              "file": "generated-corporation-ice/onr_v1_229_code-corpse-fr-9a1680d6723709cc.webp",
+              "sha256": "9a1680d6723709ccd14ee5c83d01587bd3176ace820e669319de973aeee953b9",
+              "byteSize": 582842
             }
           },
           {
@@ -20014,14 +20014,14 @@
               "fr": "Naga de données"
             },
             "en": {
-              "file": "generated-corporation-ice/onr_v1_235_data-naga-en-eb5dccd9aea7f985.webp",
-              "sha256": "eb5dccd9aea7f985431c1c7573054e102c37b39fbba28c41add9fd1513c93dc0",
-              "byteSize": 567426
+              "file": "generated-corporation-ice/onr_v1_235_data-naga-en-aeb59e8fe6dce842.webp",
+              "sha256": "aeb59e8fe6dce8421c6e319d35479656c72628d5a860ea8af0d8e5dafae3203a",
+              "byteSize": 329300
             },
             "fr": {
-              "file": "generated-corporation-ice/onr_v1_235_data-naga-fr-8e3fc57cf2585ea6.webp",
-              "sha256": "8e3fc57cf2585ea6f14c6da2e49b852ea7b17d80e1080d3447e776b632ec58ec",
-              "byteSize": 573778
+              "file": "generated-corporation-ice/onr_v1_235_data-naga-fr-8ee83d849a2eb3f5.webp",
+              "sha256": "8ee83d849a2eb3f563ea4a3e2415d467574129cfde414c6d14b3b8b34fadfd34",
+              "byteSize": 334926
             }
           },
           {
@@ -21534,14 +21534,14 @@
               "fr": "Réplique d’un solo déchu"
             },
             "en": {
-              "file": "generated-corporation-ice/onr_proteus_045_washed-up-solo-construct-en-992c0b3759ada4c5.webp",
-              "sha256": "992c0b3759ada4c5e15d7a055965acdcd5aa47f8bbef6fa30e57baddf3bc3a87",
-              "byteSize": 523346
+              "file": "generated-corporation-ice/onr_proteus_045_washed-up-solo-construct-en-2568dd632a60677c.webp",
+              "sha256": "2568dd632a60677c17a7f152493767de31d7127387785297a353957a5d06ff7b",
+              "byteSize": 629490
             },
             "fr": {
-              "file": "generated-corporation-ice/onr_proteus_045_washed-up-solo-construct-fr-0421165daccc7ec7.webp",
-              "sha256": "0421165daccc7ec7d98612d830e772ae66906a2ac491de45a5ae84f78881b996",
-              "byteSize": 524752
+              "file": "generated-corporation-ice/onr_proteus_045_washed-up-solo-construct-fr-14a836fd9e67ac50.webp",
+              "sha256": "14a836fd9e67ac50ca8bd3eae92e12254d7afad46dcfef0032b64392eae84f31",
+              "byteSize": 630278
             }
           },
           {
@@ -21962,14 +21962,14 @@
               "fr": "Service d’amélioration de la vérité"
             },
             "en": {
-              "file": "generated-corporation-nodes/onr_v1_318_department-of-truth-enhancement-en-188e99f08abc1d7c.webp",
-              "sha256": "188e99f08abc1d7ccc34848a0481574bf510a86014a28f9c2cfa8e982f504ac0",
-              "byteSize": 539198
+              "file": "generated-corporation-nodes/onr_v1_318_department-of-truth-enhancement-en-92672cf9f3d43fda.webp",
+              "sha256": "92672cf9f3d43fda0cc51889010d1efcfbd08c711c48e384aa32795844849a2a",
+              "byteSize": 587696
             },
             "fr": {
-              "file": "generated-corporation-nodes/onr_v1_318_department-of-truth-enhancement-fr-2dab9d7f5f0390ab.webp",
-              "sha256": "2dab9d7f5f0390abd420648602630d6f57b706a4c636bcde8727971836c1fb18",
-              "byteSize": 534566
+              "file": "generated-corporation-nodes/onr_v1_318_department-of-truth-enhancement-fr-5edaaf211b8ac040.webp",
+              "sha256": "5edaaf211b8ac040694ab60e2e0aa62f5f6214deddca8bd52d6edccc4034b29d",
+              "byteSize": 588342
             }
           },
           {
@@ -22133,14 +22133,14 @@
               "fr": "J’ai eu un caillou"
             },
             "en": {
-              "file": "generated-corporation-nodes/onr_v1_327_i-got-a-rock-en-bede1f5948c3fef5.webp",
-              "sha256": "bede1f5948c3fef544ca2084f0c101d6802230eef0038bd6dbb108c374498fa2",
-              "byteSize": 558010
+              "file": "generated-corporation-nodes/onr_v1_327_i-got-a-rock-en-cc60d025f31531d3.webp",
+              "sha256": "cc60d025f31531d3e9ecab3b7185336a8a2706d4f4c4f8f676c018ef3ab1953b",
+              "byteSize": 428936
             },
             "fr": {
-              "file": "generated-corporation-nodes/onr_v1_327_i-got-a-rock-fr-5d36ad3092db6b3b.webp",
-              "sha256": "5d36ad3092db6b3b2bac468e9af88733d957b9acd654df914933536e02d49815",
-              "byteSize": 561450
+              "file": "generated-corporation-nodes/onr_v1_327_i-got-a-rock-fr-496007ae2dd05f95.webp",
+              "sha256": "496007ae2dd05f9578198f3712afc5843f470391d7186233d5bc9696561bd90a",
+              "byteSize": 430052
             }
           },
           {
@@ -22456,14 +22456,14 @@
               "fr": "Relations publiques Spinn®"
             },
             "en": {
-              "file": "generated-corporation-nodes/onr_v1_344_spinn-public-relations-en-f7738341b9f91eee.webp",
-              "sha256": "f7738341b9f91eee7f2685080e94ea222885920143bdf397619957af742f8819",
-              "byteSize": 537650
+              "file": "generated-corporation-nodes/onr_v1_344_spinn-public-relations-en-d9bc09ad26f52026.webp",
+              "sha256": "d9bc09ad26f52026e8e024b4377f62126e49e275c03995981dc10a9c8be90fe6",
+              "byteSize": 566276
             },
             "fr": {
-              "file": "generated-corporation-nodes/onr_v1_344_spinn-public-relations-fr-a87121c827d8b1b5.webp",
-              "sha256": "a87121c827d8b1b5a50713db55b4de3f42ffa97b5a3793d156dc3b54854dc37b",
-              "byteSize": 531356
+              "file": "generated-corporation-nodes/onr_v1_344_spinn-public-relations-fr-f8675232a9c684d5.webp",
+              "sha256": "f8675232a9c684d53aa77750935b200730597cfbd8c70b3d6c147d7d2d949e46",
+              "byteSize": 565394
             }
           },
           {
@@ -23416,14 +23416,14 @@
               "fr": "Succursale"
             },
             "en": {
-              "file": "generated-corporation-agendas/onr_v1_218_subsidiary-branch-en-11c6b20a6c608d65.webp",
-              "sha256": "11c6b20a6c608d6560f389bdc1222f6167b5679f171275616a9be19972e05e77",
-              "byteSize": 512634
+              "file": "generated-corporation-agendas/onr_v1_218_subsidiary-branch-en-25daaf5617832b82.webp",
+              "sha256": "25daaf5617832b82874767a6c5bfa634df1c5ae02b2cd1efd67f55c563a00e76",
+              "byteSize": 528280
             },
             "fr": {
-              "file": "generated-corporation-agendas/onr_v1_218_subsidiary-branch-fr-8f828225e70fefe1.webp",
-              "sha256": "8f828225e70fefe1a076c9a13c74d71730b1fe67eb3c4c618d9232632e3256e1",
-              "byteSize": 495426
+              "file": "generated-corporation-agendas/onr_v1_218_subsidiary-branch-fr-73b24127f1219272.webp",
+              "sha256": "73b24127f121927292751a4aeba97d27dc5f1dafb96fdc61c1e888daf867bacf",
+              "byteSize": 530728
             }
           },
           {
@@ -23768,14 +23768,14 @@
               "fr": "Routines d’interface vétustes"
             },
             "en": {
-              "file": "generated-corporation-upgrades/onr_v1_350_antiquated-interface-routines-en-bf042c49bd5f4c0a.webp",
-              "sha256": "bf042c49bd5f4c0a083e1c661bdfcb7f4a9aa8d4225814af5998e9adcc4f7684",
-              "byteSize": 604560
+              "file": "generated-corporation-upgrades/onr_v1_350_antiquated-interface-routines-en-8da8cb3db806a6c1.webp",
+              "sha256": "8da8cb3db806a6c1be8658e62730cd4b37b468a2acf2aa9b099c893141653533",
+              "byteSize": 650622
             },
             "fr": {
-              "file": "generated-corporation-upgrades/onr_v1_350_antiquated-interface-routines-fr-3d8a1c09e03df5bb.webp",
-              "sha256": "3d8a1c09e03df5bbd4f3c1fcd2d0dd13fa70773cf5a1b0417334a47a640b50a1",
-              "byteSize": 596552
+              "file": "generated-corporation-upgrades/onr_v1_350_antiquated-interface-routines-fr-b0d0bc8c13a23938.webp",
+              "sha256": "b0d0bc8c13a23938bc74b49c4ef997096a2b2047bf3d0e8e944574bfc80940c6",
+              "byteSize": 653022
             }
           },
           {

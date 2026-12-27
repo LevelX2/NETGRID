@@ -735,14 +735,14 @@
         "en": "Top Runners' Conference"
       },
       "file": "onr_v1_184_top-runners-conference.png",
-      "scene": "An informal rooftop conference of diverse adult freelance runners beneath a patchwork canopy, all small complete figures around a low communal data hub. They discuss blank crystal planning tiles while the city glows below. Varied ages, clothes and silhouettes; copper dusk and slate blue.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Staged 1990s documentary photograph cut into a graphic collage. Grainy flash, imperfect focus, tilted framing and sharp single-colour printed interruptions. An informal rooftop conference of diverse adult freelance runners beneath a patchwork canopy, all small complete figures around a low communal data hub. They discuss blank crystal planning tiles while the city glows below. Varied ages, clothes and silhouettes; copper dusk and slate blue. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "scene": "Fünf Bildschirme, fünf Becher und zusammen gerade ein Gesicht. Wer sitzt wirklich mit am Tisch?",
+      "artPrompt": "Use case: illustration-story. Produce ONE standalone original full-bleed illustration. The eclectic printed art of 1996 Netrunner Limited and Proteus is the era reference only, imagine a new cyberpunk future as seen in 1995. All original compositions, no copied imagery. Make this legible at thumbnail size. Absolutely no letters, text, glyphs, numbers, logos, interface overlays, signature, watermark, border or card frame. Wide landscape 16:9. Final window is a center crop 676 by 528 with top fifth behind a title, so keep essential faces, gestures and details within x=24–76%, y=27–83%. Continue the setting naturally to every edge including the top quarter. Absurd corporate 1990s PHOTOCOLLAGE. Dramatic high overhead view onto a brightly lit circular polished conference table surrounded by five EMPTY swiveling black office chairs in a business hotel. Each place has a matching white foam coffee cup. Instead of human attendees, FIVE CRT computer monitors standing round the table like guests, facing inward, each one shows a different part of a SINGLE enormous grainy black and white human face (a mouth on one monitor, an ear on the second, a nose on the third, eyes on the other two), all five screens tilted up to us. Magenta office carpet, fisheye, hard direct flash. Funny unease, unmistakable old TV heads. No bodies, no hands.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2026-12-27"
       },
-      "sha256": "851bc2a99a501d9097a03f8fef68711b27e8b7d94f3206d7d580e896f8bf9082",
+      "sha256": "449e954d1aa9aa8ed90307ce23e46b4096600b1d5f8cdb3bca06fbbc333b0e60",
       "width": 1672,
       "height": 941
     },

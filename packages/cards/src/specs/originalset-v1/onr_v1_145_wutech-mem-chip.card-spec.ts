@@ -10,14 +10,20 @@ export const cardSpec = {
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
+    flavorText:
+      "There was still a summer by the sea on the chip.\nI’ve never seen the sea.",
     rulesText: "Provides +1 MU.",
     localizations: {
       fr: {
         title: "Puce mémoire WuTech",
+        flavorText:
+          "Il restait un été à la mer sur la puce.\nJe n’ai jamais vu la mer.",
         rulesText: "+1 MU.",
       },
       de: {
         title: "WuTech-Speicherchip",
+        flavorText:
+          "Auf dem Chip war noch ein Sommer am Meer.\nIch war nie am Meer.",
         rulesText: "+1 MU.",
       },
     },

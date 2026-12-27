@@ -844,22 +844,22 @@
         "en": "Isolated Partition Scheme",
         "fr": "Partitionnement isolé"
       },
-      "artworkSHA256": "35fd4e106ddce686fddd3ba1331dbfa84f526851997507c718baee66979e7cd8",
+      "artworkSHA256": "006cf94fc1a754806fd0717c1634b742e9002305b0eb99df8a5b0020613fd746",
       "printedSpecSHA256": "9910249dea7249a12d7ac22a97ebe8fc197fbab7bdcaac1ad26c7301f86a35b8",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c033-de-804387a184bc4310.webp",
-        "sha256": "804387a184bc4310a9c5ac1a1419f2f60b484afdfa0d220423f2d3abaab4c077",
-        "byteSize": 498134
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c033-de-922b3c6575069a74.webp",
+        "sha256": "922b3c6575069a74a08909bb71aefb791e38b4956cb2fbd9cb0597aa1034d43e",
+        "byteSize": 602300
       },
       "en": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c033-en-c2b61c50afe428a8.webp",
-        "sha256": "c2b61c50afe428a80b9f7fd58d815a465cbe2967d88dd56e59042feba9f2c852",
-        "byteSize": 490496
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c033-en-4e88163193a5287c.webp",
+        "sha256": "4e88163193a5287cb6653f4c92ff9ffe5193d825b63ae1d74e0a97f8c0fff2fb",
+        "byteSize": 595044
       },
       "fr": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c033-fr-3576ba2e28530e12.webp",
-        "sha256": "3576ba2e28530e12508fccdc3a01a9038cb321c6bf79a86b83fe5fd34733d054",
-        "byteSize": 495162
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c033-fr-bf36f120b8935463.webp",
+        "sha256": "bf36f120b893546344b0c0cd8525305c0d99b6d0e37634c00066c8a4514b8e5a",
+        "byteSize": 593978
       }
     },
     {
