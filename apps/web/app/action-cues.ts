@@ -485,10 +485,10 @@ export function deriveOpponentActionCues(
     if (input.lastPresentedEventId != null && event.eventId <= input.lastPresentedEventId)
       return cues;
     const cards = input.contextByEventId?.[event.eventId]?.cardPresentationsById;
-    for (const { item, actionType } of eventFollowups(
+    for (const { item, actionType, primary } of eventFollowups(
       event, cards, input.translate, undefined, presentationEvents[index + 1], "live",
     )) {
-      cues.push({
+      const notice: OpponentActionCue = {
         cueId: cueKey(input.viewerSide, event, item.id),
         eventId: event.eventId, viewerSide: input.viewerSide, source: "system",
         actorLabel: actorLabel(undefined, "system", input.translate), opponent: false,
@@ -496,7 +496,9 @@ export function deriveOpponentActionCues(
         title: item.title,
         ...(item.cardDefinitionId !== undefined ? { cardDefinitionId: item.cardDefinitionId } : {}),
         ...(item.cardTitle !== undefined ? { cardTitle: item.cardTitle } : {}),
-      });
+      };
+      if (primary) cues.unshift(notice);
+      else cues.push(notice);
     }
     return cues;
   });

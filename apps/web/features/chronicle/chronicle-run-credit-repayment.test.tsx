@@ -344,12 +344,12 @@ it.each([false, true])("keeps the independent tag result when protection ends a 
     if (side === "observer") continue;
     const live = filterActionCues(coalesceActionCues(null, [], cues!),
       c => !accessPresentationOwnsActionCue(c.actionType)).queue;
-    expect(live.filter(c => c.actionType === "access_rig_trash").map(c => c.title)).toEqual([show(end).title]);
-    expect(live.filter(c => c.sound)).toMatchObject([{
-      actionType: "resolve_choice", presentationKind: "tag_gain", iconBadge: "+2", sound: "gain_tag",
-      cardDefinitionId: 171, title: tags[0]!.title,
-    }]);
-    expect(live).toHaveLength(2);
+    expect(live).toMatchObject([
+      { actionType: "access_rig_trash", cardDefinitionId: 27, title: show(end).title },
+      { actionType: "resolve_choice", presentationKind: "tag_gain", iconBadge: "+2", sound: "gain_tag",
+        cardDefinitionId: 171, title: tags[0]!.title },
+    ]);
+    expect(live[0]!.sound).toBeUndefined();
   }
 });
 

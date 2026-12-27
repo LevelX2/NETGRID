@@ -24,7 +24,7 @@ const followups = [
 
 // These primary results already occupy the timeline's action row. Live
 // notices also need them when the action itself belongs to the access modal.
-const liveNotices = [["access_rig_trash", accessRigItem], ...followups] as const;
+const liveNotices = [["access_rig_trash", accessRigItem, true], ...followups] as const;
 
 export function isEventFollowup(actionType: string) {
   return liveNotices.some(([type]) => type === actionType);
@@ -39,9 +39,9 @@ export function eventFollowups(
   surface: "timeline" | "live" = "timeline",
 ) {
   const presenters = surface === "live" ? liveNotices : followups;
-  return presenters.flatMap(([actionType, present]) => {
+  return presenters.flatMap(([actionType, present, primary = false]) => {
     const result = present(event, cards, translate, groupServerId, next);
     const items = !result ? [] : Array.isArray(result) ? result : [result];
-    return items.map(item => ({ actionType, item }));
+    return items.map(item => ({ actionType, item, primary }));
   });
 }
