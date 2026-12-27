@@ -126,26 +126,45 @@ describe("Corp strategic offer review after the choice", () => {
       );
     }
     const defense = explained.find((w) => w.index === 135)!.defense!;
-    const extra = defense.routes.find((r) =>
-      r.orders.some((o) => o.specialized),
-    )!;
-    const other = extra.command.action;
-    expect(extra.command.site).toBe("r1");
-    expect(extra.orders).toMatchObject([
-      {
-        eligible: false,
-        retained: false,
-        materialized: false,
-        specialized: true,
-        heads: [{ priority: "P4", searched: true, recommended: false }],
-      },
-    ]);
-    expect(defense.installation!.command.action).not.toBe(other);
-    expect(defense.installation!.command.site).toBe(extra.command.site);
-    const frame = batch.windows.find((w) => w.index === 135)!;
+    const layers = defense.routes.filter((r) => r.orders.length > 0);
+    expect(layers).toHaveLength(3);
+    const installedIce = defense.installation!.command;
+    expect(installedIce.site).toBe("r1");
+    for (const route of layers) {
+      expect(route.command.site).toBe(installedIce.site);
+      expect(route.orders).toMatchObject([
+        { eligible: true, retained: true, materialized: true },
+      ]);
+      const heads = route.orders[0]!.heads;
+      expect(heads).toHaveLength(2);
+      for (const head of heads)
+        expect(head).toMatchObject({ priority: "P4", searched: true });
+      expect(heads.filter((h) => h.recommended)).toHaveLength(
+        route.command.action === installedIce.action ? 1 : 0,
+      );
+    }
+
+    // All three layers now reach the ordinary offer. Model the narrower
+    // admission separately to check a head added only by the specialist.
+    const other = layers.find(
+      (r) => r.command.action !== installedIce.action,
+    )!.command.action;
+    const frame = structuredClone(batch.windows.find((w) => w.index === 135)!);
     const applied = batch.study.agendaWindows.find(
       (w) => w.actionIndex === 135,
     )!;
+    const domain = frame.domain!;
+    const proposal = domain.admission.plans.find(
+      (p) => p.specialized.includes(other),
+    )!;
+    proposal.enumerated = proposal.enumerated.filter((id) => id !== other);
+    domain.band.actions = domain.band.actions.filter((id) => id !== other);
+    const specialized = explainIceRoutes(frame, applied)!.routes.find(
+      (r) => r.command.action === other,
+    )!;
+    expect(specialized.orders).toMatchObject([
+      { materialized: false, specialized: true },
+    ]);
     for (const corrupt of ["route", "base", "parent", "submitted"]) {
       const copy = structuredClone(frame);
       const plan = copy.domain!.admission.plans.find((p) =>
@@ -155,8 +174,9 @@ describe("Corp strategic offer review after the choice", () => {
       if (corrupt === "base") plan.enumerated.push(other);
       if (corrupt === "parent") plan.parent = "other";
       if (corrupt === "submitted")
-        copy.observation!.heads.find((h) => h.action === other)!.stage =
-          "duplicate";
+        copy.observation!.heads.find(
+          (h) => h.action === other && h.stage === "submitted",
+        )!.stage = "duplicate";
       expect(() => explainIceRoutes(copy, applied)).toThrow("ice_admission");
     }
     const window = explained.find((w) => w.index === 136)!;

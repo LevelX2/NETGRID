@@ -468,8 +468,10 @@ festen Einstellungen der Variante H. OldBoy bleibt die Vorauswahl.
    tragen Einbau, Geld und ICE dieselbe Entwicklungsreserve. Ein Wechsel zum
    Einbau verlangt den bestätigten Schutz des konkreten Forts. Bei mehreren
    verschiedenen Einbauprojekten bleibt dieser Vergleich offen.
-5. Nur ein eindeutiger Vorsprung darf den ersten Schritt ändern. Im Grundversuch
-   gilt eine Risikogrenze. Die maximale
+5. Der erste Schritt darf sich nur bei einem Vorsprung gegenüber der
+   bisherigen Wahl und einer eindeutigen Bindung ändern. Beim
+   [Zentralenschutz](#verteidigung-der-zentralen-und-früher-fortbau)
+   können mehrere ICE denselben Zielvorsprung belegen. Die maximale
    und die erwartete Punktexposition dürfen dabei nicht steigen. Ein neu
    möglicher Sieg des Runners durch Zugriff sperrt den Wechsel ebenfalls.
    Der Planer übernimmt die ausführbare Linie. Nach dem Engine-Befehl prüft
@@ -573,22 +575,42 @@ geschützten Zentralen darf eine höhere theoretische Obergrenze bestehen
 bleiben, wenn beide Grenzen bereits zum Sieg reichen und die bedingte
 Punktexposition strikt sinkt. Die [Rangfolge](../../../packages/ai/src/simulation/corp-plan-ranking.ts)
 weist diesen Fall unter `beyondVictory` aus. Die ursprünglichen
-Obergrenzen, die Abzüge für mögliche Niederlagen und die Pflicht zum
-eindeutigen linearen Vorsprung bleiben erhalten. Die Ausnahme gilt für
+Obergrenzen, die Abzüge für mögliche Niederlagen und der erforderliche
+lineare Vorsprung gegenüber der bisherigen Wahl bleiben erhalten. Die Ausnahme gilt für
 keinen Agendaeinbau und keinen Fortbau.
 
-**Gleichstand beim Schutz einer Zentrale.** Teilen mehrere ICE die
-Spitze, bleibt die bisherige Wahl erhalten, wenn sie selbst dazugehört.
-Liegen alle Spitzenwege strikt darüber und schützen sie dieselbe andere
-Zentrale, vergleicht die Meta-Ebene ihre vollständigen Zugenden mit
+**Fortsetzung nach einem Zentraleneinbau.** Die [Vorschau](../../../packages/ai/src/plans/corp-position-search.ts)
+nutzt das Runner-Fenster nach dem ersten Schritt. Bei gleichem Suchrang
+prüft sie den angebotenen Schutz einer noch zugänglichen Zentrale vor
+einer weiteren Lage an der bereits geschützten Zentrale. Maßgeblich ist
+die gemessene Zugriffschance. Eine vorhandene ICE-Schicht allein belegt
+keinen Schutz. Erst ein vom Verteidigungsmodul im projizierten Zustand
+zugelassener Einbau belegt den Platz. Eine Ablehnung lässt ihn frei.
+Am Zugende zählen erneut der wirksame Schutz und die gemeinsamen
+Aktivierungskosten. Die Grenze von 24 Übergängen bleibt bestehen.
+
+**Gleichstand beim Schutz einer Zentrale.** Gehört die bisherige Wahl
+zur Spitze, bleibt sie erhalten. Liegen alle Spitzenwege strikt darüber
+und schützen sie dieselbe andere Zentrale, vergleicht die Meta-Ebene
+ihre vollständigen Zugenden mit
 [`compareTurnEnds`](../../../packages/ai/src/plans/corp-position-tie.ts).
-Entscheidend sind der Punktabstand, ein möglicher Verlust durch Zugriff,
+Entscheidend sind Punktabstand, ein möglicher Verlust durch Zugriff,
 maximale und erwartete Punktausbeute, Wertbarkeit im nächsten Zug,
 Reservelücke und Handüberfüllung. Bei weiterhin gleichem Ergebnis zählt
-der niedrigere Preis des wirksamen Schutzes an dieser Zentrale. Genau
-eine Variante muss jede andere schlagen. Die Risikoprüfung gegen die
-bisherige Wahl folgt auch dann. Der Bericht hält die ursprüngliche
-Spitzengruppe und den Ausschlag unter `tieBreak` fest.
+der niedrigere Preis des wirksamen Schutzes an dieser Zentrale.
+
+Gewinnt ein ICE diesen Vergleich, erhält es den Vorrang. Bleiben mehrere
+gleichauf, darf der Maestro Bot das Ziel wechseln und dabei das von der
+Verteidigung bevorzugte ICE behalten. Dafür muss genau eine der verbliebenen
+aktuellen Aktionen dieselbe eigene Karteninstanz binden. Alle verbliebenen
+Wege müssen finanziert sein und bei gemeinsamen Aktivierungskosten,
+Zugriff auf HQ, F&E und das gefährdetste Fort sowie Wertungsaussicht
+im übernächsten Zug übereinstimmen. Fehlen Bindungen oder bleibt
+die Zuordnung mehrdeutig, bleibt die bisherige Wahl erhalten. Weder
+Kennungen noch die Reihenfolge der Angebote geben den Ausschlag.
+Jede so bestimmte Variante durchläuft die Risikoprüfung gegen die
+bisherige Wahl. Der [private Bericht](corp-decision-diagnostics.md#gleichstand-und-wiederverwendung)
+weist Ziel, ursprüngliche Spitzengruppe und Auswahlgrund aus.
 
 **Die einzige Agenda aus HQ verlagern.** Mit `earlyFort` darf die
 [Meta-Ebene](../../../packages/ai/src/plans/corp-strategy-choice.ts)

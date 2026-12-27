@@ -160,10 +160,9 @@ verfügbar sein.
 
 ## 8.4 · Früherer Einbau in der privaten H-Variante D1a
 
-**Entscheidung.** Der frühe Einbau erreicht erstmals den Vergleich in
-zwei Fenstern derselben Partie. Das genügt zum Nachweis des Angebots.
-Für eine andere Spielweise fehlen ein geänderter Befehl und ein
-beobachtbarer Vorteil auf weiteren Listen. D1b bleibt aus.
+**Entscheidung.** Der frühe Einbau erreicht den Vergleich in zwei Fenstern
+derselben Partie. Die zusätzliche Vorschau kann bereits die Wahl zwischen
+zwei ICE verändern. Ein Vorteil auf weiteren Listen ist offen. D1b bleibt aus.
 
 Der private Schalter `earlierAgenda` verlangt das vollständige H und
 schließt den früheren Versuch `plannedHqDraw` aus. Bei zwei oder drei
@@ -185,15 +184,18 @@ Die Schutzprüfung nutzt den Wertungszeitplan desselben Endes.
 Eine Verfügbarkeit im Deck nach First Blood würde die Bindung an
 den tatsächlichen Einbau und die verfügbare Finanzierung nicht belegen.
 
-| C3-Entscheidung | Bisherige Angebote | Zusätzliches Angebot | Ausgeführt |
+| C3-Entscheidung | Andere Angebote in D1a | Zusätzliches Angebot | Ausgeführt |
 | --- | --- | --- | --- |
-| 38/120 | Grundgeld und ICE in r1 jeweils −9 | Einbau in r1 mit −17,5 | ICE in r1 |
+| 38/120 | Grundgeld +4, zwei ICE für r1 mit −9 und +4 | Einbau in r1 mit −17,5 | Ursprünglicher ICE-Vorschlag in r1 |
 | 38/131 | Grundgeld und Einbau in r2 jeweils +4 | Einbau in r1 mit −17,5 | Einbau in r2 |
 
-In 38/120 enthalten die bisherigen Angebote jetzt auch die Möglichkeit,
-die Agenda in HQ zu behalten. Die vier Einheiten dafür stehen sowohl am
-Anfang als auch am Ende. Die Differenz bleibt gleich. In 38/131 ändert
-sich der Listenindex des bisherigen Einbaus. Seine Bindung bleibt gleich.
+In der aktuellen Gegenprobe bleiben bis einschließlich 38/119 alle Befehle
+gleich. Bei 38/120 behält D1a die bisherigen Bindungen und die Preise der
+bereits untersuchten Zugenden. Nach dem Geldklick kommt ein weiterer Weg
+über ICE und Agenda hinzu. Er erhöht den besten Wert des Geldklicks von
+−9 auf +4. Der Gleichstand mit dem zweiten ICE erhält den ursprünglichen
+Vorschlag. H allein wechselt zum zweiten ICE. Ab hier unterscheiden sich
+die Stellungen. 38/131 beschreibt ausschließlich den D1a-Verlauf.
 Für die neue Route in r1 lässt sich jeweils die Wertung im nächsten
 Zug finanzieren. Die Vorschau weist in beiden Endstellungen für r1 eine
 Zugriffswahrscheinlichkeit von 1 aus.
@@ -203,12 +205,10 @@ das beste Angebot ist in diesen beiden Fällen nicht zu beobachten.
 Die [Auswertung](../../../scripts/meister-angebot/d1a.mts) vergleicht
 die elf Verläufe aus 8.1 bis zur ersten Abweichung. Sie prüft die
 Schalter, die gemeinsamen Eingaben, die bisherigen Angebotsbindungen
-und ihre Preise. Alle 1.881 Befehle mit Bindungen und Auflösungen
-sowie die Endhashes stimmen überein. Kein bisheriges Angebot oder
-Wechsel entfiel. Die beiden Kontrollverläufe am Aktionslimit bleiben
-Teilverläufe. In [9.2](meister-gegenwege.md) variiert die Wahl erst
-bei 38/121, also nach dem in beiden Fassungen ausgeführten ICE-Einbau.
-Diese Gegenwege messen keine Wirkung der neuen Option bei 38/120.
+und ihre Preise. Die Übereinstimmung aller 1.881 Befehle und Endhashes
+bezog sich auf die damalige Messreihe. Auch die [Gegenwege aus 9.2](meister-gegenwege.md)
+setzen den gemeinsamen ICE-Einbau voraus. Für einen erneuten Vergleich
+die Verläufe bis zur jeweils ersten Abweichung verwenden.
 
 ```powershell
 node --import tsx scripts/meister-angebot/d1a.mts check early-2

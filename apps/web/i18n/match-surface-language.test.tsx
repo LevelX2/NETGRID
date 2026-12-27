@@ -18,7 +18,7 @@ import { AiPacingControls } from "../features/debug/AiPacingControls";
 import { AccessRevealModal } from "../features/actions/AccessReviewModals";
 import { accessRevealFromCurrentRun, accessRevealFromLatestEvent } from "../features/actions/access-review-derivation";
 import { choiceOptionPresentationLabel } from "../app/action-board-ui";
-import { markerAccess } from "../test-utils/access-payment";
+import { markerAccess } from "../../../tests/fixtures/access-payment";
 import { SparePartBoard } from "../features/game-board/spare-part-board.fixture";
 import { CatalogCardPresentationsProvider } from "../features/catalog/catalog-card-presentations";
 

@@ -155,9 +155,10 @@ it.each([false, true])(
     checkAgendaWindows(batch);
     const windows = explainCorpDecisions(batch);
     const install = windows.find((w) => w.index === 28)!;
-    expect(install.priorities).toMatchObject([
+    expect(install.priorities.filter((p) => p.executed)).toMatchObject([
       {
         priority: "P3",
+        action: install.execution.action,
         executed: true,
         cause: { category: "urgency", reason: "closeout", fort: "r1" },
       },
@@ -167,7 +168,13 @@ it.each([false, true])(
         p.binding.actionId === install.execution.action &&
         p.stage === "score_discovery",
     );
-    expect(rows.map((p) => p.scoreOrigin)).toEqual([1, 3]);
+    expect(rows).toHaveLength(2);
+    const direct = rows[0]!.scoreOrigin!;
+    const winning = rows[1]!.scoreOrigin!;
+    expect(direct).not.toBe(winning);
+    expect(install.observation.windowChecks.find(
+      (c) => c.action === install.execution.action,
+    )?.origins).toEqual([direct]);
     const [regular, closeout] = rows.map((p) => install.score[p.scoreOrigin!]!);
     expect(regular).toMatchObject({
       project: closeout!.project,
@@ -177,29 +184,45 @@ it.each([false, true])(
       disposition: "corp_score_protection_required",
       scoreCredits: 3,
       advanceClicks: 3,
-      selection: { cut: "same_project", via: [3] },
+      selection: { cut: "same_project", via: [winning] },
     });
     expect(closeout).toMatchObject({
       feasible: true,
       closeout: true,
       sameTurn: { clicks: 2, credits: 10 },
-      selection: { cut: null, via: [3] },
+      selection: { cut: null, via: [winning] },
     });
-    expect(install.score.map((p) => p.selection.via)).toEqual([
-      [],
-      [3],
-      [],
-      [3],
-    ]);
+    // Both HQ agendas may now have an immediate scoring line. A second
+    // project at this fort must never supply the selected card's origin.
+    expect(install.priorities).toHaveLength(maestro ? 2 : 1);
+    for (const project of install.score) {
+      if (project.fort === "new_remote") {
+        expect(project.selection.via).toEqual([]);
+        continue;
+      }
+      const owner = install.score.findIndex(
+        (p) => p.project === project.project && p.closeout,
+      );
+      expect(owner).toBeGreaterThanOrEqual(0);
+      expect(project.selection.via).toEqual([owner]);
+      expect(owner === winning).toBe(project.agenda === closeout!.agenda);
+    }
     const domain = batch.windows.find((w) => w.index === 28)!.domain!;
     expect(domain.reconciled[regular!.selection.reconciled!]).toMatchObject({
       project: closeout!.project,
       actions: [install.execution.action],
       sameTurn: closeout!.sameTurn,
     });
+    const followUp = windows.find((w) => w.index === 29)!.score;
+    const operation = followUp.findIndex(
+      (p) => p.agenda === closeout!.agenda && p.closeout,
+    );
+    expect(operation).toBeGreaterThanOrEqual(0);
     expect(
-      windows.find((w) => w.index === 29)!.score.map((p) => p.selection.via),
-    ).toEqual([[2], [2], [2]]);
+      followUp
+        .filter((p) => p.agenda === closeout!.agenda)
+        .map((p) => p.selection.via),
+    ).toEqual([[operation], [operation], [operation]]);
     expect(
       windows.find((w) => w.index === 31)!.score.map((p) => p.selection.via),
     ).toEqual([[0], [0], [0]]);
@@ -266,9 +289,11 @@ it.each([false, true])(
     });
     expect(card(5, setup[0]!.action)).toBe("Vapor Ops");
     const extra = waiting.candidates.filter((h) => h.score?.additional);
-    expect(extra).toHaveLength(maestro ? 1 : 0);
+    expect(extra).toHaveLength(maestro ? 2 : 0);
     if (maestro) {
-      expect(extra[0]).toMatchObject({
+      expect(extra.map((h) => h.score!.origins).sort()).toEqual([[0], [1]]);
+      const supported = extra.find((h) => h.root === setup[0]!.root)!;
+      expect(supported).toMatchObject({
         root: setup[0]!.root,
         beforeScoreTrial: {
           feasible: false,
@@ -276,7 +301,7 @@ it.each([false, true])(
         },
         score: { origins: [1], support: false, executed: false },
       });
-      expect(card(5, extra[0]!.action)).toBe("Corporate Downsizing");
+      expect(card(5, supported.action)).toBe("Corporate Downsizing");
       expect(waiting.decision).toMatchObject({
         evaluated: false,
         competition: { reason: "other_effect" },
@@ -284,8 +309,8 @@ it.each([false, true])(
     }
     const root = played(28)[0]!.root;
     for (const [index, origin, command, name] of [
-      [28, 3, "install_card", "Corporate Downsizing"],
-      [29, 2, "play_operation", "Management Shake-Up"],
+      [28, winning, "install_card", "Corporate Downsizing"],
+      [29, operation, "play_operation", "Management Shake-Up"],
       [31, 0, "score_agenda", null],
     ] as const) {
       const evidence = played(index);
@@ -319,10 +344,12 @@ it.each([false, true])(
       });
     }
 
-    const fork = byIndex(59);
+    // Maestro switches away from Accounts Receivable in the opening.
+    // The standard game reaches the later income choice at 59.
+    const fork = byIndex(maestro ? 4 : 59);
     const decision = fork.decision!;
     const reference = decision.options[decision.reference]!;
-    expect(card(59, reference.binding.action)).toBe("Accounts Receivable");
+    expect(card(fork.index, reference.binding.action)).toBe("Accounts Receivable");
     if (maestro) {
       expect(decision).toMatchObject({
         evaluated: true,
@@ -330,14 +357,14 @@ it.each([false, true])(
           reason: "change",
           execution: {
             expectedSteps: 2,
-            confirmedSteps: 2,
-            status: "confirmed",
+            confirmedSteps: 1,
+            status: "replanned",
           },
         },
       });
-      expect([fork, byIndex(60)].map((w) => w.execution.command)).toEqual([
+      expect([fork, waiting].map((w) => w.execution.command)).toEqual([
         "gain_credit",
-        "gain_credit",
+        "install_card",
       ]);
     } else {
       expect(fork.execution.action).toBe(reference.binding.action);
@@ -356,10 +383,10 @@ it.each([false, true])(
 
     const corrupt = structuredClone(batch);
     const frame = corrupt.windows.find((w) => w.index === 28)!;
-    const source = frame.domain!.discovered[1]!.selection;
-    source.via = [1];
+    const source = frame.domain!.discovered[direct]!.selection;
+    source.via = [direct];
     expect(() => explainCorpDecisions(corrupt)).toThrow("score_selection");
-    source.via = [3];
+    source.via = [winning];
     if (maestro) {
       const offer = corrupt.windows
         .find((w) => w.index === 5)!

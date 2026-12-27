@@ -289,7 +289,7 @@ it(
   "distinguishes a truncated Maestro forecast from a fresh choice on the next click",
   { timeout: 60000 },
   () => {
-    const start = iceOpening(4, true);
+    const start = iceOpening(3, true);
     const { batch } = maestro(start);
     const stop = maestro({ ...start, maxActions: 4 });
     const first = (b: CorpStrategyBatch) =>

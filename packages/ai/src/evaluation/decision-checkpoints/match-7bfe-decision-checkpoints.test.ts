@@ -140,9 +140,33 @@ describe("match 7BFE exact decision checkpoints", () => {
     expectCheckpointToPass(checkpoint);
   });
 
-  it("stages ICE for the scoring remote when Closed Accounts would remove zero credits", () => {
+  it("funds development with a reusable fort when Closed Accounts would remove zero credits", () => {
     const checkpoint = fixture(cp04Json);
     expect(checkpoint.engine.testOnlyGameState.runner.credits).toBe(0);
+    const result = expectCheckpointToPass(checkpoint);
+    const { action } = expectCurrentPlanBinding(result.input, result.decision!, {
+      root: "corp.economy",
+      executor: "corp.economy",
+    });
+    expect(action.type).toBe("gain_credit");
+  });
+
+  it("stages ICE for the scoring remote when no fort can be reused", () => {
+    const checkpoint = mutateFixture(cp04Json, (current) => {
+      const state = current.engine.testOnlyGameState;
+      const fort = state.corp.servers.find((s) => s.id === "r1")!;
+      const archives = state.corp.servers.find((s) => s.id === "archives")!;
+      expect(fort.root).toHaveLength(0);
+      for (const id of fort.ice) {
+        state.cardInstances[id]!.zone = {
+          side: "corp",
+          zone: "serverIce",
+          serverId: "archives",
+        };
+        archives.ice.push(id);
+      }
+      state.corp.servers = state.corp.servers.filter((s) => s !== fort);
+    });
     checkpoint.expectation = {
       ...checkpoint.expectation,
       acceptableActions: [

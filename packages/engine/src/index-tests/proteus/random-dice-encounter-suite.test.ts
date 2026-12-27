@@ -288,12 +288,21 @@ describe("Proteus PRO016 random dice encounter suite", () => {
     expect(draw!.counter).toBe(before.randomCounter);
     expect(draw!.purpose).toEqual([29, FORWARDS_LEGACY]);
     expect(runStrength).toBe(Math.floor(draw!.value * 6) + 1);
-    expect(state.eventLog.at(-1)?.publicPayload.sourceDefinitionId).toBe(
-      FORWARDS_LEGACY,
-    );
-    expect(
-      payloadNumber(state.eventLog.at(-1)?.publicPayload, "randomCounterAfter"),
-    ).toBe(draw!.counter + 1);
+    expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
+      actionType: "start_run",
+      resolvedEffects: [{
+        kind: "icebreaker_strength_change",
+        reason: "run_start_random_strength_bonus",
+        visibility: "public",
+        sourceDefinitionId: FORWARDS_LEGACY,
+        runId: state.run!.runId,
+        serverId: "hq",
+        dieRoll: runStrength,
+        amount: runStrength,
+        randomPurpose: 29,
+        randomCounterAfter: draw!.counter + 1,
+      }],
+    });
     expectReplayStable(before, state);
   });
 
