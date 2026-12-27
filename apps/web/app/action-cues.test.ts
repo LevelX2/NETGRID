@@ -185,7 +185,7 @@ describe("deriveOpponentActionCues", () => {
       source: "ai",
       creditChanges: [{ side: "runner", before: 7, after: 1 }],
       title:
-        "Die Runner-KI hat Krash von Stärke 0 auf 3 gepumpt (3× gepumpt, +3 Stärke, 6 Credits insgesamt).",
+        "Der Runner-Bot hat Krash von Stärke 0 auf 3 gepumpt (3× gepumpt, +3 Stärke, 6 Credits insgesamt).",
       description:
         "3× gepumpt: +3 Stärke für diese Begegnung.",
     });
@@ -313,7 +313,7 @@ describe("deriveOpponentActionCues", () => {
     expect(cues).toHaveLength(1);
     expect(cues[0]?.cueId).toBe("runner:0:2");
     expect(cues[0]?.source).toBe("ai");
-    expect(cues[0]?.title).toBe("Die Korp-KI hat ihre Pflichtkarte gezogen.");
+    expect(cues[0]?.title).toBe("Der Korp-Bot hat seine Pflichtkarte gezogen.");
     expect(cues[0]?.description).toBeUndefined();
     expect(cues[0]?.aiExplanation).toBe("Die Korp braucht ihre Pflichtkarte.");
     expect(cues[0]).not.toHaveProperty("aiReasonCode");
@@ -369,8 +369,8 @@ describe("deriveOpponentActionCues", () => {
     });
 
     expect(cues.map((cue) => cue.title)).toEqual([
-      "Die Runner-KI hat 1 Credit für City Surveillance bezahlt.",
-      "Die Runner-KI hat durch City Surveillance 1 Tag erhalten.",
+      "Der Runner-Bot hat 1 Credit für City Surveillance bezahlt.",
+      "Der Runner-Bot hat durch City Surveillance 1 Tag erhalten.",
     ]);
     expect(cues[0]?.presentationKind).toBeUndefined();
     expect(cues[1]).toMatchObject({
@@ -1509,7 +1509,7 @@ describe("deriveOpponentActionCues", () => {
     expect(cues).toHaveLength(1);
     expect(cues[0]?.eventId).toBe(136);
     expect(cues[0]?.title).toBe(
-      "Die Runner-KI hat Technician Lover genutzt und die oberste F&E-Karte angesehen.",
+      "Der Runner-Bot hat Technician Lover genutzt und die oberste F&E-Karte angesehen.",
     );
     expect(cueHasHiddenLeak(cues[0]!)).toBe(false);
   });
@@ -1651,7 +1651,7 @@ describe("deriveOpponentActionCues", () => {
 
     expect(cues).toHaveLength(1);
     expect(cues[0]?.title).toBe(
-      "Die Korp-KI hat mit Corporate Downsizing keine Agenda aus HQ vorgezeigt, keine Karte in F&E gemischt und 0 Credits erhalten.",
+      "Der Korp-Bot hat mit Corporate Downsizing keine Agenda aus HQ vorgezeigt, keine Karte in F&E gemischt und 0 Credits erhalten.",
     );
     expect(cues[0]?.description).toBe(
       "Kombinierte Agendapunkte: 0 Agendapunkte.",

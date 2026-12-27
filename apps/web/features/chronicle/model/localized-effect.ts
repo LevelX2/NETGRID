@@ -20,7 +20,7 @@ import {
 } from "./payload";
 import { cardDefinitionIdValue } from "../../cards/card-definition-id";
 import { counterTitle } from "./counter-detail";
-import { semanticChronicleSubject } from "./wording";
+import { computerSourceForActor, semanticChronicleSubject } from "./wording";
 import {
   chronicleEffectVisibility,
   scorePayoutText,
@@ -38,10 +38,7 @@ export function formatSemanticChronicleEffect(
   runGroupServerId?: string | null,
 ): ChronicleItem {
   const actor = sideValue(effect.side);
-  const isAi = Boolean(
-    stringValue(event.publicPayload.aiExplanation) ||
-    stringValue(event.publicPayload.aiReasonCode),
-  );
+  const isAi = computerSourceForActor(event.publicPayload, actor);
   const subject = semanticChronicleSubject(actor, side, isAi, translate);
   const kind = stringValue(effect.kind) ?? "effect";
   const publiclyRevealedDamage =

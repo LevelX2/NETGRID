@@ -17,6 +17,7 @@ import {
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
+import { standardDeckName } from "../../i18n/standard-deck-names";
 
 const messages = { de, en, fr };
 const fixer = "standard_runner_trq14_a5_2",
@@ -80,6 +81,13 @@ describe("visible First Blood selections", () => {
     expect(
       adviceSelections({ ...setup(), playMode: "human_vs_human" }),
     ).toEqual([]);
+  });
+  it("keeps technical playability separate from strategic advice", () => {
+    const input = setup();
+    input.snapshots.runner[0]!.formatReports = [
+      { ...formatReports[0]!, aiPlayable: false },
+    ];
+    expect(adviceSelections(input)).toEqual([]);
   });
   it("tracks human seat, fixed repeat, swapped pairs and variant without borrowing a slot", () => {
     const input = setup();
@@ -175,7 +183,7 @@ describe("visible First Blood selections", () => {
     "explains the four support levels without blocking play and keeps mixed routes in %s",
     (locale) => {
       const context = setup();
-      const render = (result: AdviceResult) =>
+      const render = (result: AdviceResult, selected = context) =>
         renderToStaticMarkup(
           <IntlProvider
             locale={locale}
@@ -183,7 +191,7 @@ describe("visible First Blood selections", () => {
             timeZone="Europe/Berlin"
           >
             <AdviceText
-              selection={adviceSelections(context)[0]!}
+              selection={adviceSelections(selected)[0]!}
               result={result}
             />
           </IntlProvider>,
@@ -201,26 +209,45 @@ describe("visible First Blood selections", () => {
         ],
         warnings: [],
       } satisfies AdviceResult;
-      const direct = render({
-        ...runner,
-        support: [
-          { ...runner.support[0]!, level: "partial", scope: "immediateHit" },
-        ],
-      });
-      expect(direct).toContain(text.advice.partial);
+      const alpha = "standard_runner_trq14_a5_1";
+      const reference = setup();
+      reference.primary.runner = slot(alpha);
+      reference.snapshots.runner = [
+        { ...snapshot(alpha), name: standardDeckName(alpha, locale) },
+      ];
+      const direct = render(
+        {
+          ...runner,
+          plan: standardDeckPlans[alpha]!,
+          support: [
+            {
+              ...runner.support[0]!,
+              level: "unverified",
+              scope: "immediateHit",
+            },
+          ],
+        },
+        reference,
+      );
+      expect(direct).toContain(text.advice.unverified);
+      expect(direct).toContain(text.advice.technical);
+      expect(direct).toContain(text.advice.immediateHitUnknown);
       expect(direct).toContain(text.advice.immediateHit);
-      expect(direct).toContain(text.advice.experimental);
-      expect(direct).toContain(fixer);
+      expect(direct).toContain(text.advice.immediateHitScope);
+      expect(direct).toContain(`<summary>${text.advice.evidence}</summary>`);
+      expect(direct).not.toContain(text.advice.partial);
+      expect(direct).toContain(standardDeckName(alpha, locale));
       expect(direct).not.toContain(text.advice.missedHit);
       expect(direct).not.toContain("disabled");
       const unknown = render(runner);
       expect(unknown).toContain(text.advice.unverified);
       expect(unknown).toContain(text.advice.publicityUnknown);
-      expect(unknown).toContain(text.advice.experimental);
+      expect(unknown).not.toContain(text.advice.immediateHit);
       expect(unknown).not.toContain("Faked Hit");
-      expect(render({ status: "unavailable" })).toContain(
-        text.advice.unavailable,
-      );
+      const unavailable = render({ status: "unavailable" });
+      expect(unavailable).toContain(text.advice.unavailable);
+      expect(unavailable).not.toContain(text.advice.technical);
+      expect(unavailable).not.toContain("data-support");
       expect(render({ ...runner, support: [] })).toContain(
         text.purpose.plan.open,
       );
@@ -260,10 +287,24 @@ describe("visible First Blood selections", () => {
         warnings: [warning],
       } satisfies AdviceResult;
       const markup = render(result);
+      expect(markup).toContain(standardDeckName(express, locale));
+      expect(markup).not.toContain(express);
+      expect(render({ status: "unavailable" })).toContain(
+        standardDeckName(express, locale),
+      );
       expect(markup).toContain(text.advice.supported);
+      expect(markup).toContain(text.advice.supportedExplanation);
       expect(markup).toContain(text.advice.unsupported);
       expect(markup).toContain(text.advice.blocked);
       expect(markup).toContain(text.advice.finish);
+      const limited = render({
+        ...result,
+        support: [{ ...result.support[1]!, level: "partial" }],
+      });
+      expect(limited).toContain(text.advice.partial);
+      expect(limited).toContain(text.advice.limited);
+      expect(limited).toContain(text.advice.finish);
+      expect(limited).not.toContain("disabled");
       expect(markup).not.toContain("disabled");
       expect(markup).toContain(text.purpose.plan.goals.agenda_points);
       expect(markup).toContain(text.purpose.plan.goals.flatline);

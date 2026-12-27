@@ -555,11 +555,11 @@ describe("formatChronicleEvent", () => {
       { cardPresentationsById: { 399: { title: "Wilson, Runner-Lehrling" } } },
     );
 
-    expect(item.title).toContain("Runner-KI");
+    expect(item.title).toContain("Runner-Bot");
     expect(item.title).toContain("Run auf HQ");
     expect(item.title).toContain("Zusatzaktion von Wilson, Runner-Lehrling");
     expect(item.title).toContain("3 Credits");
-    expect(item.chips).toEqual(expect.arrayContaining(["Runner", "KI", "Run", "HQ"]));
+    expect(item.chips).toEqual(expect.arrayContaining(["Runner", "Computer", "Run", "HQ"]));
     expect(item.chips).not.toContain("Wilson");
     expect(item.chips).not.toContain("Limit 3 Credits");
   });
@@ -580,7 +580,7 @@ describe("formatChronicleEvent", () => {
     });
 
     expect(item.title).toBe(
-      "Die Runner-KI hat Disgruntled Ice Technician gespielt und einen Run auf Remote 1 gestartet.",
+      "Der Runner-Bot hat Disgruntled Ice Technician gespielt und einen Run auf Remote 1 gestartet.",
     );
     expect(item.category).toBe("run");
     expect(item.importance).toBe("important");
@@ -676,7 +676,7 @@ describe("formatChronicleEvent", () => {
 
     expect(played.title).toBe("Du hast Social Engineering gespielt.");
     expect(hiddenChoice.title).toBe(
-      "Die Runner-KI hat für Social Engineering verdeckt Credits gewählt.",
+      "Der Runner-Bot hat für Social Engineering verdeckt Credits gewählt.",
     );
     expect(hiddenChoice.description).toBe(
       "Der Betrag bleibt bis zum Korp-Guess verdeckt.",
@@ -732,7 +732,7 @@ describe("formatChronicleEvent", () => {
       ]),
     );
     expect(targetChoice.title).toBe(
-      "Die Runner-KI hat durch Social Engineering HQ und ICE 1 gewählt; Run auf HQ gestartet und Auto-Pass für dieses ICE vorgemerkt.",
+      "Der Runner-Bot hat durch Social Engineering HQ und ICE 1 gewählt; Run auf HQ gestartet und Auto-Pass für dieses ICE vorgemerkt.",
     );
     expect(targetChoice.description).toBe(
       "Die Korp bekommt vor dem Auto-Pass die normale Rez-Gelegenheit.",
@@ -1314,7 +1314,7 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(item.title).toBe(
-      "Die Runner-KI hat mit I Spy einen Spy-Counter in HQ platziert.",
+      "Der Runner-Bot hat mit I Spy einen Spy-Counter in HQ platziert.",
     );
     expect(item.description).toBe(
       "Solange der Spy-Counter dort liegt, bleiben installierte Korp-Karten in oder auf HQ für den Runner sichtbar.",
@@ -1325,7 +1325,7 @@ describe("formatChronicleEvent", () => {
     expect(item.cardTitle).toBe("I Spy");
     expect(item.groupLabel).toBe("Run auf HQ");
     expect(item.chips).toEqual(
-      expect.arrayContaining(["Runner", "KI", "I Spy", "+1 Spy", "HQ"]),
+      expect.arrayContaining(["Runner", "Computer", "I Spy", "+1 Spy", "HQ"]),
     );
     expect(item.chips).not.toContain("Kartenaktion");
   });
@@ -1655,13 +1655,13 @@ describe("formatChronicleEvent", () => {
     const iceItem = formatChronicleEvent(iceInRemoteOne, "corp");
 
     expect(firstItem.title).toBe(
-      "Die Runner-KI hat mit SeeYa Simple Upgrade in Remote 1 · Root 1 vorübergehend offengelegt.",
+      "Der Runner-Bot hat mit SeeYa Simple Upgrade in Remote 1 · Root 1 vorübergehend offengelegt.",
     );
     expect(secondItem.title).toBe(
-      "Die Runner-KI hat mit SeeYa Simple Upgrade in Remote 2 · Root 2 vorübergehend offengelegt.",
+      "Der Runner-Bot hat mit SeeYa Simple Upgrade in Remote 2 · Root 2 vorübergehend offengelegt.",
     );
     expect(iceItem.title).toBe(
-      "Die Runner-KI hat mit SeeYa Simple Barrier ICE als ICE 2 vor Remote 1 vorübergehend offengelegt.",
+      "Der Runner-Bot hat mit SeeYa Simple Barrier ICE als ICE 2 vor Remote 1 vorübergehend offengelegt.",
     );
     expect(firstItem.chips).toEqual(
       expect.arrayContaining(["SeeYa", "Expose", "Remote 1 · Root 1"]),
@@ -1687,10 +1687,10 @@ describe("formatChronicleEvent", () => {
       expectedSubject: "Der Runner hat",
     },
     {
-      label: "Runner-KI aus Korp-Sicht",
+      label: "Runner-Bot aus Korp-Sicht",
       viewer: "corp" as const,
       aiExplanation: "Expose the selected installed Corp card.",
-      expectedSubject: "Die Runner-KI hat",
+      expectedSubject: "Der Runner-Bot hat",
     },
   ])(
     "summarizes Mouse activation and resolved expose once for $label",
@@ -2058,7 +2058,7 @@ describe("formatChronicleEvent", () => {
     const corpItem = formatChronicleEvent(event, "corp");
 
     expect(runnerItem.title).toBe(
-      "Die Korp-KI hat 2 Agenden aus HQ mit Corporate Downsizing vorgezeigt, 2 Karten in F&E gemischt und 10 Credits erhalten.",
+      "Der Korp-Bot hat 2 Agenden aus HQ mit Corporate Downsizing vorgezeigt, 2 Karten in F&E gemischt und 10 Credits erhalten.",
     );
     expect(runnerItem.description).toBe(
       "Gezeigt: Simple Agenda und Hostile Takeover. Kombinierte Agendapunkte: 5 Agendapunkte.",
@@ -2316,7 +2316,7 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(activated.title).toBe(
-      "Die Runner-KI hat eine Kartenfähigkeit genutzt, um den Stack nach einem Programm zu durchsuchen.",
+      "Der Runner-Bot hat eine Kartenfähigkeit genutzt, um den Stack nach einem Programm zu durchsuchen.",
     );
     expect(activated.chips).toEqual(
       expect.arrayContaining(["Stack-Suche", "Programm"]),
@@ -2345,7 +2345,7 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(item.title).toBe(
-      "Die Runner-KI hat Simple Decoder mit Mystery Box gewählt und im Rig installiert.",
+      "Der Runner-Bot hat Simple Decoder mit Mystery Box gewählt und im Rig installiert.",
     );
     expect(item.description).toBe(
       "Die obersten 5 Stack-Karten wurden der Korp gezeigt; Mystery Box wurde getrasht; der Stack wurde danach gemischt.",
@@ -2356,7 +2356,7 @@ describe("formatChronicleEvent", () => {
     expect(item.chips).toEqual(
       expect.arrayContaining([
         "Runner",
-        "KI",
+        "Computer",
         "Mystery Box",
         "Top 5",
         "Korp-Reveal",
@@ -2577,11 +2577,11 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(pending.title).toBe(
-      "Die Runner-KI: Loony Goon zur Installation gewählt; zuerst muss MU freigemacht werden.",
+      "Der Runner-Bot: Loony Goon zur Installation gewählt; zuerst muss MU freigemacht werden.",
     );
     expect(pending.title).not.toContain("im Rig installiert");
     expect(item.title).toBe(
-      "Die Runner-KI: Loony Goon im Rig installiert und dafür Invisibility getrasht, um genügend MU freizumachen.",
+      "Der Runner-Bot: Loony Goon im Rig installiert und dafür Invisibility getrasht, um genügend MU freizumachen.",
     );
     expect(item.description).toBe("MU danach: 4/4.");
     expect(item.category).toBe("card");
@@ -2627,7 +2627,7 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(item.title).toBe(
-      "Die Runner-KI: für das MU-Limit 1 Programm getrasht: Simple Decoder.",
+      "Der Runner-Bot: für das MU-Limit 1 Programm getrasht: Simple Decoder.",
     );
     expect(item.description).toBe("MU danach: 4/4. 1 MU freigemacht.");
     expect(item.category).toBe("run");
@@ -3321,7 +3321,7 @@ describe("formatChronicleEvent", () => {
     const resolvedItem = formatChronicleEvent(resolved, "corp");
 
     expect(activatedItem.title).toBe(
-      "Die Runner-KI hat Technician Lover genutzt und die oberste F&E-Karte angesehen.",
+      "Der Runner-Bot hat Technician Lover genutzt und die oberste F&E-Karte angesehen.",
     );
     expect(activatedItem.category).toBe("hidden");
     expect(activatedItem.visibility).toBe("public");
@@ -3911,7 +3911,7 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(aiChoice.title).toBe(
-      "Synchronized Attack on HQ: Die Korp-KI behält 2 HQ-Karten, wirft 3 HQ-Karten verdeckt ab und bezahlt dafür 4 Credits.",
+      "Synchronized Attack on HQ: Der Korp-Bot behält 2 HQ-Karten, wirft 3 HQ-Karten verdeckt ab und bezahlt dafür 4 Credits.",
     );
     expect(aiChoice.category).toBe("hidden");
     expect(aiChoice.visibility).toBe("public");
@@ -3920,7 +3920,7 @@ describe("formatChronicleEvent", () => {
     );
     expect(aiChoice.chips).toEqual(expect.arrayContaining([
       "Korp",
-      "KI",
+      "Computer",
       "Synchronized Attack",
       "2 behalten",
       "3 verdeckt abgeworfen",
@@ -3932,7 +3932,7 @@ describe("formatChronicleEvent", () => {
       "Synchronized Attack on HQ: Die Korp behält 1 HQ-Karte, wirft 1 HQ-Karte verdeckt ab und bezahlt dafür 2 Credits.",
     );
     expect(noDiscardChoice.title).toBe(
-      "Synchronized Attack on HQ: Die Korp-KI behält 3 HQ-Karten, wirft keine HQ-Karten verdeckt ab und bezahlt dafür 6 Credits.",
+      "Synchronized Attack on HQ: Der Korp-Bot behält 3 HQ-Karten, wirft keine HQ-Karten verdeckt ab und bezahlt dafür 6 Credits.",
     );
   });
 
@@ -3948,7 +3948,7 @@ describe("formatChronicleEvent", () => {
     const item = formatChronicleEvent(event, "runner");
 
     expect(item.title).toBe(
-      "Die Korp-KI hat mit Corporate Shuffle eine verdeckte HQ-Karte in F&E gemischt.",
+      "Der Korp-Bot hat mit Corporate Shuffle eine verdeckte HQ-Karte in F&E gemischt.",
     );
     expect(item.description).toBe(
       "Die Identität der gewählten HQ-Karte bleibt für den Runner verborgen.",
@@ -3984,14 +3984,14 @@ describe("formatChronicleEvent", () => {
 
     expect(formatChronicleEvent(revealed, "runner")).toMatchObject({
       title:
-        "Die Korp-KI hat mit Reclamation Project 2 ICE aus Archiv gezeigt und nach HQ genommen.",
+        "Der Korp-Bot hat mit Reclamation Project 2 ICE aus Archiv gezeigt und nach HQ genommen.",
       description: "Gezeigt: Fire Wall und Wall of Static.",
       visibility: "public",
       cardDefinitionId: 22,
     });
     expect(formatChronicleEvent(empty, "runner")).toMatchObject({
       title:
-        "Die Korp-KI hat mit Reclamation Project kein ICE aus Archiv gewählt.",
+        "Der Korp-Bot hat mit Reclamation Project kein ICE aus Archiv gewählt.",
       description: "Es wurde keine Karte gezeigt oder nach HQ genommen.",
     });
   });
@@ -4006,7 +4006,7 @@ describe("formatChronicleEvent", () => {
     });
 
     expect(formatChronicleEvent(event, "runner").title).toBe(
-      "Die Korp-KI hat eine Entscheidung beantwortet.",
+      "Der Korp-Bot hat eine Entscheidung beantwortet.",
     );
     expect(shouldSuppressChronicleEventItem(event)).toBe(true);
   });
@@ -4050,7 +4050,7 @@ describe("formatChronicleEvent", () => {
 
     expect(chosen).toMatchObject({
       title:
-        "Die Korp-KI hat Dr. Dreff genutzt und ein ICE aus HQ für eine zusätzliche Begegnung gewählt.",
+        "Der Korp-Bot hat Dr. Dreff genutzt und ein ICE aus HQ für eine zusätzliche Begegnung gewählt.",
       category: "run",
       visibility: "public",
     });
@@ -4061,7 +4061,7 @@ describe("formatChronicleEvent", () => {
       category: "run",
     });
     expect(declined).toMatchObject({
-      title: "Die Korp-KI hat auf Dr. Dreff verzichtet.",
+      title: "Der Korp-Bot hat auf Dr. Dreff verzichtet.",
       category: "run",
     });
   });
@@ -4148,24 +4148,24 @@ describe("formatChronicleEvent", () => {
       "ICE 2 in HQ",
     ]));
     expect(corpRez.title).toBe(
-      "Die Korp-KI hat entschieden, Simple Barrier ICE als ICE 2 in HQ zu rezzen.",
+      "Der Korp-Bot hat entschieden, Simple Barrier ICE als ICE 2 in HQ zu rezzen.",
     );
     expect(corpRez.description).toBe("Rez-Kosten: 3 Credits.");
     expect(corpRez.chips).toEqual(expect.arrayContaining([
       "Korp",
-      "KI",
+      "Computer",
       "Forged Activation Orders",
       "Rez",
       "3 Credits",
       "ICE 2 in HQ",
     ]));
     expect(corpTrash.title).toBe(
-      "Die Korp-KI hat entschieden, ICE 2 in HQ zu trashen.",
+      "Der Korp-Bot hat entschieden, ICE 2 in HQ zu trashen.",
     );
     expect(corpTrash.title).not.toContain("Simple Barrier ICE");
     expect(corpTrash.chips).toEqual(expect.arrayContaining([
       "Korp",
-      "KI",
+      "Computer",
       "Forged Activation Orders",
       "Trashen",
       "ICE 2 in HQ",
@@ -4668,7 +4668,7 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(pump.title).toBe(
-      "Die Runner-KI hat Krash gepumpt (+1 Stärke, Stärke 1). 2 Credits bezahlt.",
+      "Der Runner-Bot hat Krash gepumpt (+1 Stärke, Stärke 1). 2 Credits bezahlt.",
     );
     expect(pump.description).toBe(
       "+1 Stärke für diese Begegnung; Stärke danach 1.",
@@ -4677,7 +4677,7 @@ describe("formatChronicleEvent", () => {
       expect.arrayContaining(["Breaker", "+1 Stärke", "Stärke 1"]),
     );
     expect(breakAction.title).toBe(
-      "Die Runner-KI hat mit Krash Subroutine 1 auf Filter gebrochen.",
+      "Der Runner-Bot hat mit Krash Subroutine 1 auf Filter gebrochen.",
     );
     expect(breakAction.description).toBe(
       "2 Credits: Subroutine 1 auf Filter gebrochen.",
@@ -4712,7 +4712,7 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(item.title).toBe(
-      "Die Runner-KI hat Krash von Stärke 0 auf 3 gepumpt (3× gepumpt, +3 Stärke, 6 Credits insgesamt).",
+      "Der Runner-Bot hat Krash von Stärke 0 auf 3 gepumpt (3× gepumpt, +3 Stärke, 6 Credits insgesamt).",
     );
     expect(item.description).toBe(
       "3× gepumpt: +3 Stärke für diese Begegnung.",
@@ -4745,7 +4745,7 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(item.title).toBe(
-      "Die Runner-KI hat mit Blink Subroutine 1 auf Crystal Wall nach Wurf 5 gebrochen.",
+      "Der Runner-Bot hat mit Blink Subroutine 1 auf Crystal Wall nach Wurf 5 gebrochen.",
     );
     expect(item.description).toBe(
       "Blink würfelt eine 5: Subroutine 1 auf Crystal Wall wurde gebrochen.",
@@ -4815,7 +4815,7 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(item.title).toBe(
-      "Die Runner-KI hat mit Dropp™ alle Subroutinen auf Banpei gebrochen und den Run beendet.",
+      "Der Runner-Bot hat mit Dropp™ alle Subroutinen auf Banpei gebrochen und den Run beendet.",
     );
     expect(item.description).toBe(
       "0 Credits: alle Subroutinen auf Banpei gebrochen; der Run endet durch diesen Break-Effekt, ohne dass das ICE als passiert gilt.",
@@ -4864,10 +4864,10 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(item.title).toBe(
-      "Die Korp-KI hat Simple Economy Operation gespielt und Credits erhalten.",
+      "Der Korp-Bot hat Simple Economy Operation gespielt und Credits erhalten.",
     );
     expect(item.description).toBeUndefined();
-    expect(item.chips).toContain("KI");
+    expect(item.chips).toContain("Computer");
     expect(JSON.stringify(item)).not.toContain(
       "Credits verbessern Rez- und Score-Fenster.",
     );
@@ -4900,7 +4900,7 @@ describe("formatChronicleEvent", () => {
     const effects = formatChronicleEffectItems(event, "runner");
 
     expect(item.title).toBe(
-      "Die Korp-KI hat Annual Reviews gespielt und 3 Karten gezogen.",
+      "Der Korp-Bot hat Annual Reviews gespielt und 3 Karten gezogen.",
     );
     expect(item.chips).toContain("Operation");
     expect(item.chips).toContain("3 Karten");
@@ -5310,11 +5310,11 @@ describe("formatChronicleEvent", () => {
     const effects = formatChronicleEffectItems(event, "runner");
 
     expect(item.title).toBe(
-      "Die Korp-KI hat Overtime Incentives gespielt und 2 zusätzliche Aktionen erhalten.",
+      "Der Korp-Bot hat Overtime Incentives gespielt und 2 zusätzliche Aktionen erhalten.",
     );
     expect(item.category).toBe("turn");
     expect(item.chips).toEqual(
-      expect.arrayContaining(["KI", "Operation", "+2 Aktionen"]),
+      expect.arrayContaining(["Computer", "Operation", "+2 Aktionen"]),
     );
     expect(effects).toEqual([]);
   });
@@ -5565,19 +5565,19 @@ describe("formatChronicleEvent", () => {
     );
     expect(formatChronicleEffectItems(bodyweight, "corp")).toEqual([]);
     expect(formatChronicleEvent(paid, "corp")).toMatchObject({
-      title: "Die Runner-KI hat 1 Credit für City Surveillance bezahlt.",
+      title: "Der Runner-Bot hat 1 Credit für City Surveillance bezahlt.",
       cardDefinitionId: 525,
       cardTitle: "City Surveillance",
     });
     expect(formatChronicleEffectItems(paid, "corp")).toEqual([]);
     expect(shouldSuppressChronicleEventItem(preventionOpened)).toBe(true);
     expect(formatChronicleEvent(prevented, "corp")).toMatchObject({
-      title: "Die Runner-KI hat Fall Guy getrasht und 1 Tag durch City Surveillance verhindert.",
+      title: "Der Runner-Bot hat Fall Guy getrasht und 1 Tag durch City Surveillance verhindert.",
       cardTitle: "Fall Guy",
       cardDefinitionId: 373,
     });
     expect(formatChronicleEvent(tagged, "corp")).toMatchObject({
-      title: "Die Runner-KI hat durch City Surveillance 1 Tag erhalten.",
+      title: "Der Runner-Bot hat durch City Surveillance 1 Tag erhalten.",
       cardDefinitionId: 525,
       cardTitle: "City Surveillance",
     });
@@ -6672,14 +6672,14 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(item.title).toBe(
-      "Die Runner-KI hat Temple Microcode Outlet genutzt, Krash aus dem Stack vorgezeigt und auf die Hand genommen.",
+      "Der Runner-Bot hat Temple Microcode Outlet genutzt, Krash aus dem Stack vorgezeigt und auf die Hand genommen.",
     );
     expect(item.category).toBe("card");
     expect(item.visibility).toBe("public");
     expect(item.cardDefinitionId).toBe(251);
     expect(item.chips).toEqual(expect.arrayContaining([
       "Runner",
-      "KI",
+      "Computer",
       "Temple Microcode Outlet",
       "Stack",
       "Vorgezeigt",
@@ -6706,7 +6706,7 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(item.title).toBe(
-      "Die Runner-KI hat eine Karte verdeckt aus dem Stack auf die Hand genommen.",
+      "Der Runner-Bot hat eine Karte verdeckt aus dem Stack auf die Hand genommen.",
     );
     expect(item.category).toBe("hidden");
     expect(item.visibility).toBe("redacted");
@@ -6714,7 +6714,7 @@ describe("formatChronicleEvent", () => {
     expect(JSON.stringify(item)).not.toContain("Mantis");
     expect(item.chips).toEqual(expect.arrayContaining([
       "Runner",
-      "KI",
+      "Computer",
       "Stack",
       "Verdeckt",
       "Hand",
@@ -6741,7 +6741,7 @@ describe("formatChronicleEvent", () => {
     const item = formatChronicleEvent(event, "corp");
 
     expect(item.title).toBe(
-      "Die Runner-KI hat Gideon’s Pawnshop genutzt und Simple Decoder aus der Ablage auf die Hand genommen.",
+      "Der Runner-Bot hat Gideon’s Pawnshop genutzt und Simple Decoder aus der Ablage auf die Hand genommen.",
     );
     expect(item.category).toBe("card");
     expect(item.importance).toBe("important");
@@ -6750,7 +6750,7 @@ describe("formatChronicleEvent", () => {
     expect(item.cardTitle).toBe("Simple Decoder");
     expect(item.chips).toEqual(expect.arrayContaining([
       "Runner",
-      "KI",
+      "Computer",
       "Gideon’s Pawnshop",
       "Ablage",
       "Hand",
@@ -6929,7 +6929,7 @@ describe("formatChronicleEvent", () => {
     );
     expect(started.category).toBe("danger");
     expect(started.cardDefinitionId).toBe(461);
-    expect(corpBid.title).toBe("Die Korp-KI hat im Trace 2 Credits geboten.");
+    expect(corpBid.title).toBe("Der Korp-Bot hat im Trace 2 Credits geboten.");
     expect(corpBid.description).toBe("Trace-Wert: 6, Runner-Link: 0.");
     expect(corpBid.chips).toContain("Korp-Gebot 2");
     expect(runnerBid.title).toBe(

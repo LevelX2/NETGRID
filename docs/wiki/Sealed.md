@@ -8,7 +8,7 @@ and no-pack recipes are available; a recipe warning indicates a genuine risk
 of not being able to build a legal deck. Pools are never rerolled to improve
 their quality.
 
-Choose Solo or Human versus Human. For two players, share the proposed
+Choose Solo (Human vs Computer) or Human vs Human. In Solo, the Sealed deck-building bot builds a legal deck from its own separately assigned pool. Oldboy or Maestro plays the Corp side; the Runner-Bot plays the Runner side. The selected playing bot does not build the human player’s deck, and the human never receives the opposing pool. For two players, share the proposed
 invitation code with the other account and confirm exactly the same setup.
 Both players can find their preparation again in My Games. For synchronous
 building, both players agree to start together, before either can view

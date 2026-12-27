@@ -1,6 +1,6 @@
 # Technical Overview – Inside NETGRID
 
-The Runner is about to attack HQ, the Corp’s hand. One piece of ICE stands in the way. The Corp knows it is *Wall of Static*. The Runner has never seen it. If you put an AI in the Runner’s seat, should it know how many credits to save for that wall?
+The Runner is about to attack HQ, the Corp’s hand. One piece of ICE stands in the way. The Corp knows it is *Wall of Static*. The Runner has never seen it. If you put the Runner-Bot in the Runner’s seat, should it know how many credits to save for that wall?
 
 It can make a guess. It can count the Corp’s credits and remember other ICE it has seen. **It cannot look up which card is face down at HQ.** Yet the same program must know exactly which card is there to charge the Corp the right price and resolve the encounter.
 
@@ -14,17 +14,17 @@ That tension shapes NETGRID. Follow this run from the card definition to the gam
 4. [A run on HQ](#a-run-on-hq)
 5. [Who knows what](#who-knows-what)
 6. [Two runs and a turn that waits](#two-runs-and-a-turn-that-waits)
-7. [How the AI chooses](#how-the-ai-chooses)
+7. [How the bots choose](#how-the-ai-chooses)
 8. [Replay and verification](#replay-and-verification)
 9. [Where the game runs](#where-the-game-runs)
 
 ## The modules behind the board
 
-A player sees a board, a hand of cards and a few possible moves. Three questions determine what happens next. The rules engine asks **what is legal**. A human or an AI decides **what is worth doing**. The match server checks **who is entitled to act in this game** and keeps a record of what happened.
+A player sees a board, a hand of cards and a few possible moves. Three questions determine what happens next. The rules engine asks **what is legal**. A human or a computer player decides **what is worth doing**. The match server checks **who is entitled to act in this game** and keeps a record of what happened.
 
-![The web client and AI exchange choices and views with the match server. The server calls the rules engine and saves match data to SQLite.](diagrams/01-architecture.svg)
+![The web client and playing bots exchange choices and views with the match server. The server calls the rules engine and saves match data to SQLite.](diagrams/01-architecture.svg)
 
-The arrows show how a live match works. The AI runs on the host. A browser on another computer can play against it without installing the AI or downloading the host’s match database.
+The arrows show how a live match works. The playing bots run on the host. A browser on another computer can play against them without installing a bot or downloading the host’s match database.
 
 | Module | Responsibility during play |
 | --- | --- |
@@ -33,16 +33,16 @@ The arrows show how a live match works. The AI runs on the host. A browser on an
 | [Rules engine](https://github.com/LevelX2/NETGRID/tree/main/packages/engine) | TypeScript code computes legal actions, resolves choices and produces a new position and events. |
 | [Card definitions](https://github.com/LevelX2/NETGRID/tree/main/packages/cards) | The registry supplies each consumer with the card facts it needs. |
 | [Catalog](https://github.com/LevelX2/NETGRID/tree/main/packages/catalog) and [decks](https://github.com/LevelX2/NETGRID/tree/main/packages/decks) | Public card information supports browsing, building lists and checking a deck against a format. |
-| [AI](https://github.com/LevelX2/NETGRID/tree/main/packages/ai) | A planner weighs possible moves using its side’s knowledge and the actions on offer. |
+| [Bot planners (`ai` package)](https://github.com/LevelX2/NETGRID/tree/main/packages/ai) | A planner weighs possible moves using its side’s knowledge and the actions on offer. |
 | [Shared types](https://github.com/LevelX2/NETGRID/tree/main/packages/shared) | Common definitions give actions, choices and views the same meaning across modules. |
 
-The engine has no need for a browser window, a network connection or a database. That makes it possible to put the same difficult position in front of a human player, an AI planner or an automated test. The rules for resolving it stay the same.
+The engine has no need for a browser window, a network connection or a database. That makes it possible to put the same difficult position in front of a human player, a bot planner or an automated test. The rules for resolving it stay the same.
 
 ## Nine design principles
 
 | Principle | What you can observe |
 | --- | --- |
-| **One rules authority** | Changing the opponent from a human to an AI leaves the cost of rezzing ICE unchanged. |
+| **One rules authority** | Changing the opponent from a human to a computer player leaves the cost of rezzing ICE unchanged. |
 | **One definition per rule card** | Every copy of *Wall of Static* starts with the same printed strength. |
 | **Choose from legal actions** | An old menu cannot give you an extra action after the position changes. |
 | **Protect hidden information** | A facedown card must stay anonymous even in the identifiers behind a button. |
@@ -105,7 +105,7 @@ Suppose the Corp installs a second copy at R&D. The Corp can rez one while leavi
 
 A [generated import index](https://github.com/LevelX2/NETGRID/blob/main/packages/cards/src/generated/card-spec-import-index.ts) brings the card and set definitions together. When the [registry](https://github.com/LevelX2/NETGRID/blob/main/packages/cards/src/registry.ts) is built, it checks the definitions and their identities and prepares read-only views. A missing ability or conflicting identity is an error that needs fixing at the source.
 
-![The registry derives separate views for the rules engine, AI planner, public catalog and decks, and card editor.](diagrams/03-registry.svg)
+![The registry derives separate views for the rules engine, bot planner, public catalog and decks, and card editor.](diagrams/03-registry.svg)
 
 The engine reads costs and effects from `EngineCardView`. The planner gets `PlanningCardView`, which can describe this wall’s usefulness in protecting HQ. The catalog and deck builder use `PublicCardView` to show translated cards. The card editor gets `EditorCardView` with the specification and its validation status.
 
@@ -144,7 +144,7 @@ This gives developers a practical way to check privacy. Change just the secret i
 A few distinctions matter when watching a match.
 
 - **Live play.** Each player receives a view for their own side. Previously revealed cards can inform later decisions. A Runner may have good reasons to suspect a particular piece of ICE.
-- **Live spectators.** In a public match involving a human, the audience sees what both players can see. An AI-versus-AI simulation can show both hands to the viewer. Each planner still works from its own knowledge.
+- **Live spectators.** In a public match involving a human, the audience sees what both players can see. A Computer vs Computer simulation can show both hands to the viewer. Each planner still works from its own knowledge.
 - **After the game.** Participants can review a completed game from either side and inspect both hands. Other viewers need [replay permission](AI-and-replays.md#review-a-finished-game) and see only public information from either perspective. The replay gives you no right to act in the finished game.
 
 The same boundaries apply when a player reconnects during a match. The server sends the current view and the choices that player can make. Private details about how the engine will resume an interrupted effect stay on the host.
@@ -194,21 +194,24 @@ The [execution stack](https://github.com/LevelX2/NETGRID/blob/main/docs/architec
 
 The stack holds data describing the pending work. It forms part of the saved position and its fingerprint. Each player sees only the question they are entitled to answer. The [executable example](https://github.com/LevelX2/NETGRID/blob/main/packages/engine/src/index-tests/mechanics/paid-stress-test-return.test.ts) saves and reloads the position while decisions are pending, checks what each side can see and verifies the final result by replaying the events.
 
-## How the AI chooses
+<a id="how-the-ai-chooses"></a>
+<a id="how-does-the-ai-decide"></a>
+
+## How the bots choose
 
 A rules engine can say that the Runner may start a run. Should the Runner go now? That depends on what the Runner hopes to find, how much the Corp can spend and whether the Runner can afford to deal with the ICE.
 
-The AI compares plans using observations, its own deck, what it remembers and the legal options for its side. A simple plan might involve taking a credit, installing a breaker and running HQ. The first step looks modest in isolation. It might be what makes the third step affordable.
+The bot compares plans using observations, its own deck, what it remembers and the legal options for its side. A simple plan might involve taking a credit, installing a breaker and running HQ. The first step looks modest in isolation. It might be what makes the third step affordable.
 
-![The AI considers taking a credit, installing a breaker and running. It submits only the next action, then reviews the resulting position before continuing.](diagrams/08-planning.svg)
+![The bot considers taking a credit, installing a breaker and running. It submits only the next action, then reviews the resulting position before continuing.](diagrams/08-planning.svg)
 
 The planner commits to the next legal step. It checks the resulting position before continuing. If the Corp reveals a wall, the Runner can use that new fact when deciding whether to pay for a break. Looking back at a failed run, ask what the Runner knew **before** the rez.
 
-On the Corp side, **OldBoy** is the standard opponent. **Maestro** is an experimental planner that compares competing plans, such as protecting HQ or using the same ICE to start a new fort. When you change which Corp planner plays in an AI-versus-AI match, the Runner AI stays the same. Switching planners changes how a move is chosen. It gives neither planner an extra action or access to the opposing hand.
+On the Corp side, **Oldboy 0.9** is the default Corp bot. **Maestro 0.1** is an experimental planner that compares competing plans, such as protecting HQ or using the same ICE to start a new fort. When you change which Corp planner plays in a Computer vs Computer match, the Runner-Bot stays the same. Switching planners changes how a move is chosen. It gives neither planner an extra action or access to the opposing hand.
 
-A legal move can still be a poor move. This is why a useful AI investigation compares alternatives at the original decision point. A replay can expose a missed opportunity even when the rules engine executed every step correctly.
+A legal move can still be a poor move. This is why a useful bot-decision investigation compares alternatives at the original decision point. A replay can expose a missed opportunity even when the rules engine executed every step correctly.
 
-[How the AI makes decisions](How-the-AI-makes-decisions.md) · [AI controller contract in German](https://github.com/LevelX2/NETGRID/blob/main/docs/architecture/ai/controller-contract.md)
+[How the bots make decisions](How-the-AI-makes-decisions.md) · [AI controller contract in German](https://github.com/LevelX2/NETGRID/blob/main/docs/architecture/ai/controller-contract.md)
 
 ## Replay and verification
 
@@ -234,7 +237,7 @@ A matching fingerprint alone cannot establish that the rule was implemented corr
 
 On a Windows PC, the browser and game host can run on the same machine. On a home network, other players connect to that host from their own browsers. On a Linux server, players reach the host over the web. All three arrangements use the same rules engine.
 
-![The browser holds personal artwork and presents the board. The Windows or Linux host runs the game and AI and stores match data in SQLite.](diagrams/10-hosting.svg)
+![The browser holds personal artwork and presents the board. The Windows or Linux host runs the game and bots and stores match data in SQLite.](diagrams/10-hosting.svg)
 
 The host keeps match records, accounts and account decks in SQLite. For an ordinary move, the server can save the changed match data and its associated records together in one database transaction. A reconnect can load the current position and recent history without sending the entire private journal to the browser.
 

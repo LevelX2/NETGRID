@@ -40,6 +40,7 @@ import { GameScreen } from "../features/game-board/GameScreen";
 import { useBoardCardStyles } from "../features/game-board/useBoardCardStyles";
 import { useBoardChoices } from "../features/game-board/useBoardChoices";
 import { useMatchLists } from "../features/games/useMatchLists";
+import { computerParticipantName } from "../features/games/public-games-model";
 import { matchEntry } from "../features/match-session/match-entry";
 import {
   bindHumanAction,
@@ -1764,7 +1765,11 @@ function GamePage({
   const canStartNextSeriesGame = Boolean(resultSummary?.series?.nextAvailable);
   const opponentDisplayName =
     payload && (isAiVsAiMatch || humanOpponentIsAi)
-      ? gameT(payload.opponentStatus.side === "corp" ? "corpAi" : "runnerAi")
+      ? computerParticipantName(
+          payload.opponentStatus.side,
+          gameT(payload.opponentStatus.side === "corp" ? "corpAi" : "runnerAi"),
+          payload.opponentStatus.displayName,
+        )
       : (payload?.opponentStatus.displayName ??
         lobby?.opponentStatus.displayName ??
         null);
@@ -2015,13 +2020,13 @@ function GamePage({
         setAiDecisionDebugError(
           error instanceof Error
             ? error.message
-            : "Die nÃ¤chste KI-Entscheidung konnte nicht vorbereitet werden.",
+            : noticeT("aiPreparationFailed"),
         );
       });
     return () => {
       current = false;
     };
-  }, [aiDecisionDebugPreparationKey, payload, session]);
+  }, [aiDecisionDebugPreparationKey, payload, session, noticeT]);
 
   useEffect(() => {
     if (!selectedActionContext) return;
@@ -4062,9 +4067,14 @@ function GamePage({
       deckIconId={payload.deckIcons?.[activeView.side]}
       {...payload.ownPortrait}
       windowControls={!playerBars && !phoneBoard && windowControls}
-      title={gameT(isAiVsAiMatch ? "aiPlayerTitle" : "youTitle", {
-        side: gameT(`side.${activeView.side}`),
-      })}
+      title={
+        isAiVsAiMatch
+          ? gameT("aiPlayerTitle", {
+              bot: gameT(activeView.side === "corp" ? "corpAi" : "runnerAi"),
+              side: gameT(`side.${activeView.side}`),
+            })
+          : gameT("youTitle", { side: gameT(`side.${activeView.side}`) })
+      }
     >
       {!playerBars && scoredActions}
     </PlayerPanel>
@@ -4874,7 +4884,9 @@ function GamePage({
               side={session.side}
               {...(matchEnded ? { deckPerformanceSession: session } : {})}
               playerName={
-                isAiVsAiMatch ? gameT("runnerAi") : session.displayName
+                isAiVsAiMatch
+                  ? gameT(session.side === "corp" ? "corpAi" : "runnerAi")
+                  : session.displayName
               }
               observerMode={isAiVsAiMatch}
               onDismiss={() => {
@@ -4887,7 +4899,7 @@ function GamePage({
               retentionProtected={payload?.retentionProtected === true}
               onRetentionProtection={setRetentionProtection}
               {...(isAiVsAiMatch
-                ? { opponentName: gameT("corpAi") }
+                ? { opponentName: opponentDisplayName ?? gameT(session.side === "corp" ? "runnerAi" : "corpAi") }
                 : opponentDisplayName
                   ? { opponentName: opponentDisplayName }
                   : {})}

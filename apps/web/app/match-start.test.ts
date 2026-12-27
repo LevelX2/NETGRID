@@ -109,16 +109,16 @@ describe("V1.0.4 match start derivation", () => {
 
   it("labels V1.1.2 play mode and format cards without changing technical modes", () => {
     expect(playModeCardLabel("human_vs_human")).toMatchObject({
-      title: "Privates Duell",
+      title: "Mensch gegen Mensch",
       description: expect.stringMatching(/\bLink\b/u),
     });
     expect(playModeCardLabel("human_vs_ai")).toMatchObject({
-      title: "Gegen KI",
-      description: expect.stringMatching(/\bKI\b/u),
+      title: "Mensch gegen Computer",
+      description: expect.stringMatching(/Computergegner/u),
     });
     expect(playModeCardLabel("ai_vs_ai")).toMatchObject({
-      title: "Simulation",
-      description: expect.stringMatching(/KI gegen KI/u),
+      title: "Computer gegen Computer",
+      description: expect.stringMatching(/Computer gegen Computer/u),
     });
     expect(matchFormatCardLabel("rules_match")).toMatchObject({
       title: "Einzelspiel",
@@ -231,7 +231,7 @@ describe("V1.0.4 match start derivation", () => {
       humanAiSideSelection: "random",
     });
 
-    expect(summary).toContain("Privates Duell");
+    expect(summary).toContain("Mensch gegen Mensch");
     expect(summary).toContain("Seite wird ausgelost");
     expect(summary).toContain("Einzelspiel bis 7 Agendapunkte");
     expect(summary).toContain("Kartenpool: Originalset & Classic & Proteus");
@@ -248,7 +248,7 @@ describe("V1.0.4 match start derivation", () => {
       aiDeckPolicy: "same_as_participant_a",
     });
 
-    expect(summary).toContain("Die KI nutzt dieselben Decks wie du.");
+    expect(summary).toContain("Der Computer nutzt dieselben Decks wie du.");
     expect(summary.join(" ")).not.toMatch(/token|hash|deck_/i);
   });
 

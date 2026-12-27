@@ -25,6 +25,12 @@ import { formatAppDateTime } from "../../i18n/format";
 import type { AppLocale } from "../../i18n/locale";
 import { singleRecentMatchPoints } from "../../app/recent-results-ui";
 import { gamebookDownloadTarget } from "../match-start/public-match-navigation";
+import {
+  recentSideIdentity,
+  recentSideName,
+  recentSeriesIdentity,
+  recentSeriesName,
+} from "./recent-player-labels";
 
 export function RecentGamesPanel({
   activeGames,
@@ -128,9 +134,23 @@ function RecentUnratedResultCard({
       <div className="recentGamePrimary">
         <div>
           <p className="recentGameMatchup">
-            <strong>{result.participantNames.runner ?? t("runner")}</strong>
+            <strong>
+              {recentSideName(
+                result.participantNames.runner,
+                recentSideIdentity(result.matchMode, "runner"),
+                "runner",
+                t,
+              )}
+            </strong>
             <em>{t("versus")}</em>
-            <strong>{result.participantNames.corp ?? t("corp")}</strong>
+            <strong>
+              {recentSideName(
+                result.participantNames.corp,
+                recentSideIdentity(result.matchMode, "corp"),
+                "corp",
+                t,
+              )}
+            </strong>
           </p>
           <p className="recentGameMeta">
             {formatRecentGameDate(result.finishedAt, locale)} ·{" "}
@@ -155,12 +175,34 @@ function RecentGameResultCard({
   locale: AppLocale;
 }) {
   const t = useTranslations("Games.recent");
+  const runnerIdentity = recentSideIdentity(
+    result.matchMode,
+    "runner",
+    result.runner.identityKind,
+  );
+  const corpIdentity = recentSideIdentity(
+    result.matchMode,
+    "corp",
+    result.corp.identityKind,
+  );
+  const runnerName = recentSideName(
+    result.runner.displayName,
+    runnerIdentity,
+    "runner",
+    t,
+  );
+  const corpName = recentSideName(
+    result.corp.displayName,
+    corpIdentity,
+    "corp",
+    t,
+  );
   const winnerName =
     result.winner === "draw"
       ? t("draw")
       : result.winner === "runner"
-        ? result.runner.displayName
-        : result.corp.displayName;
+        ? runnerName
+        : corpName;
   const scoreText = `${result.runner.agendaPoints} : ${result.corp.agendaPoints}`;
   const runnerMatchPoints =
     result.runner.matchPoints ??
@@ -179,20 +221,20 @@ function RecentGameResultCard({
           <p className="recentGameMatchup">
             <strong>
               <PlayerIdentity
-                name={result.runner.displayName}
+                name={runnerName}
                 portraitId={result.runner.portraitId}
               />
             </strong>
-            <PlayerIdentityBadge kind={result.runner.identityKind} />
+            <PlayerIdentityBadge kind={runnerIdentity} />
             <span>{t("runner")}</span>
             <em>{t("versus")}</em>
             <strong>
               <PlayerIdentity
-                name={result.corp.displayName}
+                name={corpName}
                 portraitId={result.corp.portraitId}
               />
             </strong>
-            <PlayerIdentityBadge kind={result.corp.identityKind} />
+            <PlayerIdentityBadge kind={corpIdentity} />
             <span>{t("corp")}</span>
           </p>
           <p className="recentGameMeta">
@@ -312,7 +354,7 @@ function RecentSeriesResultCard({
       : result.outcome === "draw"
         ? t(result.status === "finished" ? "seriesDraw" : "seriesTied")
         : t(result.status === "finished" ? "seriesWinner" : "seriesLeader", {
-            name: result.players[result.outcome].displayName,
+            name: recentSeriesName(result, result.outcome, t),
           });
   return (
     <article className="recentGameCard recentSeriesCard">
@@ -321,20 +363,24 @@ function RecentSeriesResultCard({
           <p className="recentGameMatchup">
             <strong>
               <PlayerIdentity
-                name={result.players.player_a.displayName}
+                name={recentSeriesName(result, "player_a", t)}
                 portraitId={result.players.player_a.portraitId}
               />
             </strong>
-            <PlayerIdentityBadge kind={result.players.player_a.identityKind} />
+            <PlayerIdentityBadge
+              kind={recentSeriesIdentity(result, "player_a")}
+            />
             <span>{t("playerA")}</span>
             <em>{t("versus")}</em>
             <strong>
               <PlayerIdentity
-                name={result.players.player_b.displayName}
+                name={recentSeriesName(result, "player_b", t)}
                 portraitId={result.players.player_b.portraitId}
               />
             </strong>
-            <PlayerIdentityBadge kind={result.players.player_b.identityKind} />
+            <PlayerIdentityBadge
+              kind={recentSeriesIdentity(result, "player_b")}
+            />
             <span>{t("playerB")}</span>
           </p>
           <p className="recentGameMeta">
@@ -400,14 +446,20 @@ function RecentSeriesResultCard({
             <span>{t("game", { number: game.gameNumber })}</span>
             <span>
               {t("seriesRunnerLine", {
-                name: game.runnerDisplayName,
+                name:
+                  recentSeriesIdentity(result, game.runnerPlayer) === "ai"
+                    ? recentSeriesName(result, game.runnerPlayer, t)
+                    : game.runnerDisplayName,
                 agenda: game.runnerAgendaPoints,
                 match: game.runnerMatchPoints,
               })}
             </span>
             <span>
               {t("seriesCorpLine", {
-                name: game.corpDisplayName,
+                name:
+                  recentSeriesIdentity(result, game.corpPlayer) === "ai"
+                    ? recentSeriesName(result, game.corpPlayer, t)
+                    : game.corpDisplayName,
                 agenda: game.corpAgendaPoints,
                 match: game.corpMatchPoints,
               })}

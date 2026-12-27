@@ -72,6 +72,12 @@ export const CORP_AI_VARIANTS = {
   maestro: { name: "Maestro", version: "0.1" },
 } as const;
 export type CorpAiVariant = keyof typeof CORP_AI_VARIANTS;
+/** Product wording only; persisted controller metadata and profile IDs stay unchanged. */
+export function corpBotDisplayName(variant: CorpAiVariant): string {
+  const { name, version } = CORP_AI_VARIANTS[variant];
+  return `${variant === "oldboy" ? "Oldboy" : name} ${version}`;
+}
+
 export function isCorpAiVariant(value: unknown): value is CorpAiVariant {
   return typeof value === "string" && Object.hasOwn(CORP_AI_VARIANTS, value);
 }

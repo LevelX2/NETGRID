@@ -365,7 +365,7 @@ export function deriveOpponentActionCues(
       ...(cueActor ? { actor: cueActor } : {}),
       actorLabel: automaticDeflection && cueActor === "corp"
         ? input.translate?.("actor.corp") ?? "Korp"
-        : actorLabel(cueActor, source, input.translate),
+        : actorLabel(cueActor, source, input.translate, input.viewerSide),
       ...(creditChanges?.length ? { creditChanges } : {}),
       ...(actionUsesByEventId[event.eventId]
         ? { actionUse: actionUsesByEventId[event.eventId] }
@@ -1309,17 +1309,19 @@ function actorLabel(
   actor: Side | undefined,
   source: OpponentActionCue["source"],
   translate?: ChronicleTranslate,
+  viewerSide?: Side,
 ): string {
   if (source === "system" || !actor)
     return translate?.("actor.game") ?? "Spiel";
+  if (actor === viewerSide) return translate?.("actor.you") ?? "Du";
   if (actor === "corp")
     return (
       translate?.(source === "ai" ? "actor.corpAi" : "actor.corp") ??
-      (source === "ai" ? "Korp-KI" : "Korp")
+      (source === "ai" ? "Korp-Bot" : "Korp")
     );
   return (
     translate?.(source === "ai" ? "actor.runnerAi" : "actor.runner") ??
-    (source === "ai" ? "Runner-KI" : "Runner")
+    (source === "ai" ? "Runner-Bot" : "Runner")
   );
 }
 

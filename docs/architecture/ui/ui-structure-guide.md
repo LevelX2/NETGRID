@@ -519,10 +519,22 @@ zum Bildschirm ausgerichtet.
 
 ## Spielerleisten
 
+Die sichtbare Spielerart folgt der konkreten Sitz-/Steuerungszuordnung,
+nicht dem Anzeigenamen. Menschliche Konten werden niemals wegen ihres
+Namens als Bot bezeichnet. Die eigene Perspektive behält „Du“. Bei einer
+programmgesteuerten Seite wird der bekannte konkrete Bot bzw. die Rolle
+verwendet, ohne fest eingebauten Runner für eine Korp-Seite. Artikel und
+Possessivformen folgen Sprache und Rolle statt Namensendungen. Der
+[Sprachvertrag](../localization/translatable-ui.md#computer-player-terminology)
+führt die DE/EN/FR-Namen. Computer A/B bleiben bei Serien identisch, wenn
+die Teilnehmer die Seiten tauschen. Ein sichtbarer Strategiehinweis bewertet
+keine Spielstärke und bleibt von Startfreigabe und Diagnose getrennt
+([FB-05](../deck-library/first-blood-fb-05.md)).
+
 Das Decksymbol neben dem Porträt zeigt bei Maus- oder Tastaturfokus den
 zugewiesenen Namen aus `PlayerView.deckMetadata.own.deckName`. Das gilt
 auch nach einer Zufallsauswahl. Bei menschlichen Gegnern und bei
-[ausgeblendetem KI-Deck](options-defaults.md#ki-bei-spielstart) zeigt
+[ausgeblendetem gegnerischem Deck](options-defaults.md#ki-bei-spielstart) zeigt
 `OpponentPanel` das allgemeine Seitensymbol. Decksymbol und Namenshinweis
 entfallen. Auch die Startmeldung und die Partiedetails nennen dann nur
 das eigene Deck. Die [Deckprojektion](../deck-library/local-file-deck-library-2026-05-07.md#decksymbole)

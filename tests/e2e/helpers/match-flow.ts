@@ -67,7 +67,7 @@ export async function createHumanVsAiGame(
   if (replaySharing)
     await advancedOptions.getByLabel("Replay für andere").selectOption(replaySharing);
   await page.getByLabel("Seed").fill(seed);
-  await page.getByLabel("KI-Decks", { exact: true }).selectOption("fixed");
+  await page.getByLabel("Computer-Decks", { exact: true }).selectOption("fixed");
   await page.getByTestId("create-match").click();
   await expect(page.getByTestId("active-game")).toBeVisible({
     timeout: 20_000,
@@ -672,7 +672,7 @@ async function advanceAiUntilHumanTurn(page: Page): Promise<void> {
       .first();
     if (await humanCreditAction.isVisible().catch(() => false)) return;
     const aiStep = page.getByRole("button", {
-      name: /KI-Schritt|Jetzt ausführen/,
+      name: /Nächste Aktion|Jetzt ausführen/,
     });
     if (await aiStep.isEnabled({ timeout: 1_000 }).catch(() => false)) {
       await aiStep.click();

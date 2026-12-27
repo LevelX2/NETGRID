@@ -3,6 +3,7 @@ import { type ReplayChoice } from "./ReplaySharingChoice";
 import { LobbyControls, type LobbySetup } from "./LobbyControls";
 import {
   CORP_AI_VARIANTS,
+  corpBotDisplayName,
   isCorpAiVariant,
   isLobbyPin,
   type CorpAiVariant,
@@ -707,9 +708,9 @@ export function CorpAiChoice({
           if (isCorpAiVariant(variant)) onChange(variant);
         }}
       >
-        {Object.entries(CORP_AI_VARIANTS).map(([id, { name, version }]) => (
+        {(Object.keys(CORP_AI_VARIANTS) as CorpAiVariant[]).map((id) => (
           <option key={id} value={id}>
-            {name} {version}
+            {corpBotDisplayName(id)}
             {id === "maestro" ? ` · ${t("experimental")}` : ""}
           </option>
         ))}

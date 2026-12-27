@@ -970,7 +970,7 @@ describe("recent match results", () => {
         identityKind: "account",
         matchPoints: 10,
       },
-      corp: { displayName: "Korp-KI", identityKind: "ai", matchPoints: 0 },
+      corp: { displayName: "Oldboy 0.9", identityKind: "ai", matchPoints: 0 },
     });
     const serialized = JSON.stringify(results[0]);
     expect(serialized).not.toContain("sessionToken");
@@ -1172,7 +1172,7 @@ describe("recent match results", () => {
           wins: 2,
         },
         player_b: {
-          displayName: "Runner-KI",
+          displayName: "Runner-Bot",
           matchPoints: 5,
           agendaPoints: 5,
           wins: 0,

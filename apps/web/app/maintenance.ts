@@ -454,7 +454,7 @@ export function aiTraceTitle(
           : "Korp";
   const action =
     trace.selectedActionType ??
-    localeText(locale, "KI-Entscheidung", "AI decision", "Décision de l’IA");
+    localeText(locale, "Entscheidung", "Decision", "Décision");
   const plan =
     trace.planKind && trace.planKind !== action
       ? ` · ${aiTracePlanLabel(trace.planKind, locale)}`
@@ -978,23 +978,25 @@ export function modeLabel(mode: string, locale: AppLocale = "de"): string {
     return localeText(
       locale,
       "Mensch gegen Mensch",
-      "Human vs human",
+      "Human vs Human",
       "Humain contre humain",
     );
   if (mode === "human_runner_vs_corp_ai")
     return localeText(
       locale,
-      "Runner gegen Korp-KI",
-      "Runner vs Corp AI",
-      "Runner contre IA Corpo",
+      "Runner gegen Korp-Bot",
+      "Runner vs Corp bot",
+      "Runner contre bot de la Corpo",
     );
   if (mode === "human_corp_vs_runner_ai")
     return localeText(
       locale,
-      "Korp gegen Runner-KI",
-      "Corp vs Runner AI",
-      "Corpo contre IA Runner",
+      "Korp gegen Runner-Bot",
+      "Corp vs Runner bot",
+      "Corpo contre bot du Runner",
     );
+  if (mode === "ai_vs_ai")
+    return localeText(locale, "Computer gegen Computer", "Computer vs Computer", "Ordinateur contre ordinateur");
   return mode || "-";
 }
 

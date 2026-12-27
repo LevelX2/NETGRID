@@ -25,6 +25,7 @@ import { useProfileIssues } from "../settings/ProfilePreferences";
 import { useGameplayPreferences } from "../settings/useGameplayPreferences";
 import { useShellPreferences } from "../settings/useShellPreferences";
 import { SpectatorTable } from "./SpectatorTable";
+import { computerParticipantName } from "../games/public-games-model";
 import { useSpectatorMatch } from "./useSpectatorMatch";
 
 const SIDES = ["runner", "corp"] as const satisfies readonly Side[];
@@ -38,6 +39,7 @@ export function SpectatorMatch({
 }) {
   const t = useTranslations("Spectate");
   const replayT = useTranslations("Replay");
+  const boardT = useTranslations("Board.page");
   const catalogT = useTranslations("Catalog");
   const profileIssues = useProfileIssues();
   const phone = usePhoneBoard();
@@ -141,8 +143,12 @@ export function SpectatorMatch({
         </button>
         {match ? (
           <strong>
-            {match.participantNames.runner ?? replayT("side.runner")} vs{" "}
-            {match.participantNames.corp ?? replayT("side.corp")}
+            {match.aiSides.includes("runner")
+              ? computerParticipantName("runner", boardT("runnerAi"), match.participantNames.runner)
+              : match.participantNames.runner ?? replayT("side.runner")} vs{" "}
+            {match.aiSides.includes("corp")
+              ? computerParticipantName("corp", boardT("corpAi"), match.participantNames.corp)
+              : match.participantNames.corp ?? replayT("side.corp")}
           </strong>
         ) : null}
         <span className="replayLearningHint" data-testid="spectator-status">

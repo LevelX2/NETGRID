@@ -667,7 +667,7 @@ unten anwenden. Die erste zutreffende Zeile entscheidet.
 | Anzeige | Entscheidung im benannten Umfang |
 | --- | --- |
 | Nicht unterstützt | Ein unverzichtbarer Schritt fehlt nachweislich und hat keinen Ersatz. Das hat Vorrang vor Erfolgen bei anderen Schritten derselben Folge. Für den gesamten Siegweg müssen alle tragenden Alternativen nachweislich scheitern. |
-| Teilweise unterstützt | Mindestens eine vollständige Ausführung ist belegt und bei einer anderen Ausführung besteht eine belegte Einschränkung. Beide benennen. |
+| Eingeschränkt | Mindestens eine zusammenhängende Ausführung ist belegt und es besteht eine konkrete belegte Einschränkung. Beide benennen. |
 | Unterstützt | Für den gesamten benannten Umfang wählt die KI die wesentlichen Schritte bei echten Alternativen selbst, erreicht die beabsichtigte Wirkung und reagiert angemessen auf einen unterscheidenden Gegenfall. |
 | Ungeprüft | Die Aussage ist mit den gültigen Belegen nicht entscheidbar. Fehlende, veraltete oder widersprüchliche Nachweise offenlegen. Belegte Teilschritte bleiben sichtbar, etwa „Aufbau belegt, Abschluss ungeprüft“. |
 
@@ -750,13 +750,19 @@ Die beiden TRQ-17-Varianten erlauben eine Gegenprobe mit anderem Aufbau.
 
 ### Hinweis vor dem KI-Spiel
 
+Die sichtbare Überschrift heißt „Unterstützung der Deckstrategie“. Die
+aktuelle Zuordnung und Wortlaute führt [FB-05](first-blood-fb-05.md).
+Ein Einzelbeleg für einen Sofortsieg (`scope: immediateHit`) macht weder
+Aufbau noch gesamten Siegweg belegt. Jeder führende Weg erhält seine
+eigene textliche Stufe.
+
 Bei einer belegten Lücke in einem Hauptweg die betroffene Folge benennen.
 Bei gleichrangigen Wegen die andere Möglichkeit sichtbar lassen. Eine
 Nebenstrategie erhält den Hinweis nur in ihren Details. Ein unbekannter
 Plan oder fehlende Prüfdaten lösen keine Negativwarnung aus. Ein Hinweis
 ändert keine Startregel.
 
-**Beispiel für die Deckwahl bei passender Version und Stufe**
+**Historisches Beispiel einer fassungsgebundenen Fixer-Warnung** (kein heutiges Urteil über Alpha; Bindung siehe FB-05)
 
 > **Runner-KI · Faked Hit** · Die KI kann einen sofortigen Sieg mit
 > Faked Hit übersehen. Der Aufbau über mehrere Züge ist noch ungeprüft.

@@ -21,6 +21,35 @@ root layout uses the same choice for `html lang` and the selected message
 catalogue passed to the `use-intl` provider. No locale prefix is required in
 URLs. German supplies the types and reference keys for ICU messages.
 
+## Computer player terminology
+
+The participant kind, controlled side and known bot determine display text.
+Do not infer a bot from an account name, a suffix such as `-KI`, or a fixed
+Runner label. The own perspective remains the localized “you”. Pronouns
+and possessives follow the language and role, including Corp simulations.
+
+| Concept | DE | EN | FR |
+| --- | --- | --- | --- |
+| Human/Human | Mensch gegen Mensch | Human vs Human | Humain contre humain |
+| Human/Computer | Mensch gegen Computer | Human vs Computer | Humain contre ordinateur |
+| Computer/Computer | Computer gegen Computer | Computer vs Computer | Ordinateur contre ordinateur |
+| Controlled player | Computerspieler | Computer player | Joueur contrôlé par ordinateur |
+| Opponent | Computergegner | Computer opponent | Adversaire contrôlé par ordinateur |
+| Corp bot | Korp-Bot | Corp bot | Bot de la Corpo |
+| Runner bot | Runner-Bot | Runner bot | Bot du Runner |
+| Deck-building bot | Deckbau-Bot | Deck-building bot | Bot de construction de deck |
+
+Oldboy and Maestro are existing playing programs. The Runner-Bot plays the
+Runner; the Sealed deck-building bot builds from its own pool and is not the
+playing controller. Use the existing version source. Computer A and Computer
+B identify the same series participants after side swaps. Reserve AI/KI/IA
+for actual AI systems or appropriate technical explanations. Technical keys,
+API/database values (including `human_vs_ai`, `ai_vs_ai` and `hideAiDeck`),
+profile IDs, card titles, subtypes (including AI) and historical evidence
+must stay unchanged. Displaying an older replay in a new language changes no
+stored event, match state or hash. See [FB-05](../deck-library/first-blood-fb-05.md)
+for the four strategy support levels and the evidence boundary.
+
 ## Card and tooltip languages
 
 `resolveCardDisplayText` resolves a visible definition through the public
