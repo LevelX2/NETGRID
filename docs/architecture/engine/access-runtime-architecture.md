@@ -75,7 +75,7 @@ azyklischer interner Implementierungsschnitt.
   dem Trashing der Quelle für denselben Run bestehen; ein neuer Run übernimmt
   ihn nicht. Die verzögerte Wertung am nächsten Runner-Zugbeginn bleibt an die
   im selben Remote verbliebene Agenda gebunden.
-- [Zugriffsschaden](execution-stack.md#bindungen-der-beiden-piloten)
+- [Zugriffsschaden](execution-stack.md#welche-arbeit-auf-dem-stapel-wartet)
   unterbricht ausschließlich die Folge der aktuellen Karte. Der Eintrag
   `access_damage` bindet Run, Zone, Karte, Definition, Aktivierung, Preis und
   nächsten Schritt. Die Warteschlange des Zugriffs bleibt unverändert. Bei

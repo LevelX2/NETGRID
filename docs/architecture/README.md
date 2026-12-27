@@ -1,19 +1,15 @@
 # Architektur-Dokumentation
 
-Stand: 2026-12-26
+Stand 27.12.2026
 
 `docs/architecture/` enthält releaseübergreifendes Architekturwissen, das den aktuellen Systemzustand, Zielzustand, Schichtgrenzen oder verbindliche technische Verträge beschreibt.
 
 ## Project Lion
 
-[Project Lion 2](engine/project-lion-2.md) führt die Schadenspakete beim
-Run-Beginn erst nach Abschluss ihrer Reaktionen fort. Die
-[Teilabnahme LION-18a](engine/project-lion-2.md#teilabnahme-18a) dokumentiert
-die geprüften Abläufe und die offenen Regelfragen.
-
-Die [Abnahme von Project Lion](engine/project-lion.md#lion-11--gesamtprojekt-abnehmen)
-verbindet den [Spielervertrag](engine/player-contract.md) für Mensch und KI
-mit der Prüfung des [Ausführungsstapels](engine/execution-stack.md) in der Engine.
+Die [Spielerisolation](engine/player-contract.md) regelt die Schnittstelle
+zwischen Engine, Mensch und KI. Die [Stapelverarbeitung](engine/execution-stack.md)
+regelt die Reihenfolge innerhalb der Engine, wenn eine Entscheidung eine
+laufende Aktion unterbricht.
 
 ## Spielchronik
 

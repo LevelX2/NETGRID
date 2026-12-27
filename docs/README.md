@@ -1,15 +1,20 @@
 # NETGRID-Dokumentation
 
-Stand: 2026-12-26
+Stand 27.12.2026
 
-`docs/` enthält ausschließlich den aktuell relevanten Dokumentationsstand des Projekts. Historische Arbeitsstände, abgeschlossene Releasepakete und Reviews werden nicht zusätzlich im Arbeitsbaum archiviert; dafür reicht die Git-Historie.
+`docs/` enthält ausschließlich die aktuell relevante Projektdokumentation.
+Historische Arbeitsstände, abgeschlossene Releasepakete und Reviews bleiben
+über die Git-Historie zugänglich, soweit sie versioniert waren.
+
+## Engine und Spieler
+
+Die technischen Grundlagen von Project Lion sind in zwei Dokumenten beschrieben.
+
+- [Spielerisolation – was Mensch und KI sehen und entscheiden dürfen](architecture/engine/player-contract.md)
+- [Stapelverarbeitung – wie die Engine unterbrochene Aktionen fortsetzt](architecture/engine/execution-stack.md)
 
 ## Aktive Projekte
 
-- [Project Lion 2 – Unterbrochene Spielaktionen zuverlässig fortsetzen](architecture/engine/project-lion-2.md)
-  dokumentiert die lokal integrierte Markerfolge beim Run-Beginn und die Teilabnahme LION-18a.
-- [Project Lion – Kapselung und Ausführungsstapel der Engine](architecture/engine/project-lion.md)
-  dokumentiert die abgeschlossenen Schritte bis LION-11 und ihre Abnahme.
 - [Projekt Meister – Bessere Entscheidungen für die Corp-KI](architecture/ai/projekt-meister.md)
   legt die Schritte und Abnahmekriterien für Diagnose, Planwahl und Spielstärkenvergleich fest.
 

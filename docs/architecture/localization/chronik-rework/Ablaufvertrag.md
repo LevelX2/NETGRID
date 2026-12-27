@@ -224,9 +224,7 @@ Quittungen des Empfängers. Ablaufbezüge liefern keine zusätzlichen Namen.
    `packages/ai/src/input-dto/public-event.ts` hat keinen Bedarf an neuen
    Darstellungsdaten. Keine Erweiterung ihrer Entscheidungen.
 
-Beim Entwurf hat `main` den Stand `1549e2a508`. Projekt Lion
-`1838b2be75` ergänzt an `game/events/build-event.ts` private
-`actorReferences` und ändert unter anderem `shared/src/index.ts` und
-`game-state.ts`. Diese internen Ausführungsdaten bleiben außerhalb der
-öffentlichen Bindung. Vor gemeinsamen Schnittstellen und Etappen den
-Abstand neu prüfen. Keine Integration an dieser Stelle.
+Die privaten `actorReferences` im [Engine-Ereignis](../../../../packages/engine/src/game/events/build-event.ts)
+und die [internen Fortsetzungen](../../engine/execution-stack.md) bleiben
+außerhalb der öffentlichen Chronik. Für jeden Empfänger gelten die
+[Sichtregeln der Engine](../../engine/player-contract.md).

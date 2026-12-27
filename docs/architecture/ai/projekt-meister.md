@@ -197,6 +197,19 @@ Fassung prüfen. Ändert eine Engine-Korrektur eine Folge, betroffene
 Messungen erneuern. Der [Ausführungsstapel](../engine/execution-stack.md)
 bleibt Sache der Engine.
 
+**Sichtgrenze beim Spielstärkenachweis.** Die
+[Korp-Vorschau](../engine/hidden-information-architecture.md#korp-vorschau-vor-einer-verdeckten-reaktion)
+endet vor einer möglichen privaten Reaktion. Bei gleicher Korp-Sicht
+dürfen weder die Vorschau zu Trojan Horse noch der Ablehnungsgrund bei
+Scorched Earth verraten, ob beim Runner 190 oder 198 verdeckt liegt.
+Die [Engine-Prüfung](../../../packages/engine/src/game/view/corp-forecast-twins.test.ts)
+vergleicht auch Zugende, Maestro und die echte Runner-Wahl. Der
+[KI-Test](../../../packages/ai/src/runtime/ai-decision-input-hidden-state.native.test.ts)
+vergleicht die vollständigen Eingaben samt Planungsfingerabdruck.
+Für Lern- und Bestätigungsnachweise nur Daten verwenden, die diese Grenze
+einhalten. Keine B2-Runnerliste enthielt eine der beiden Karten. Der
+Befund erklärt die fünf Siegerwechsel daher nicht.
+
 ## Paket 1 · Entscheidungen sichtbar machen
 
 ### A0 · Handplanung und Beobachtung beider Varianten

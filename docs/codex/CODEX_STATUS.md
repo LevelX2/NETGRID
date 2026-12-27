@@ -2,58 +2,13 @@
 
 Stand: 2026-12-27
 
-## Project Lion 3
+## Project Lion
 
-Das Lion-Programm ist abgeschlossen. Die [Publicity-Prävention](../architecture/card-rules/runner-bad-publicity.md)
-und der verstärkte Korp-Halt sind mit `40c863633e` lokal integriert.
-Die [Stapelanalyse](../architecture/engine/execution-stack.md#grenzen-der-verschachtelung)
-unterscheidet die zwei zulässigen Einträge im gemeinsamen Schadensstapel
-von der Tiefe der gesamten Spielabfolge. Ein weiterer Umbau ist derzeit
-nicht vorgesehen.
+Project Lion (Engine Lion, Lion 2 und Lion 3) ist abgeschlossen. Die beiden
+technischen Dokumente beschreiben den aktuellen Stand.
 
-Die [Nacharbeiten LION-29 bis LION-33](../architecture/engine/project-lion-3-korrekturen.md#lion-33--gesamtabnahme-der-nacharbeiten)
-sind unabhängig abgenommen und mit `d4526d4e2b` lokal integriert.
-Die Korp-Vorschau
-beachtet die Wissensgrenze vor möglichen verdeckten Reaktionen.
-Publicity und Zugfortsetzungen nach Erstschaden sind an das private
-Journal gebunden.
-
-LION-19 bis LION-22 sind unabhängig abgenommen und mit `b4f616feb7`
-[lokal integriert](../architecture/engine/project-lion-3.md#lokale-übernahme).
-Der gemeinsame Stapel bleibt unverändert. LION-23 bis LION-28 sind
-unabhängig abgenommen und mit `8f360c422e`
-[lokal integriert](../architecture/engine/project-lion-3-korrekturen.md#lokale-übernahme).
-Die
-[Nachweismatrix](../architecture/engine/project-lion-3-korrekturen.md#nachweismatrix-zur-gesamtabnahme)
-enthält die korrigierten Abgänge, Schadensbelege und unterbrochenen
-Aktionen.
-
-## Project Lion 2
-
-Für **Lion 2**, **Projekt Lion 2** oder **Engine Lion 2** den
-[Projektplan mit Arbeitsstand](../architecture/engine/project-lion-2.md#arbeitsstand)
-öffnen. Planfassung 2 enthält die [Entscheidungen zu beiden Reviews](../architecture/engine/project-lion-2.md#entscheidungen-zu-allen-17-befunden).
-LION-12a bis 12c sind mit der Teilabnahme LION-18a
-[lokal in `main` integriert](../architecture/engine/project-lion-2.md#lokale-übernahme).
-[LION-13](../architecture/engine/project-lion-2.md#nachweis-lion-13)
-klärt die Priorität ohne Run-Marker. Der Runner darf nach dem ersten
-Treffer die Nachtapotheke nutzen, bevor die nächste Notfallvollmacht
-Schaden verursacht. [LION-13b](../architecture/engine/project-lion-2.md#lion-13b--tag-schaden-korrekt-fortsetzen)
-setzt dies um. Die [Gesamtabnahme](../architecture/engine/project-lion-2.md#lion-18--gesamtabnahme)
-und die [zweite lokale Übernahme](../architecture/engine/project-lion-2.md#übernahme-des-restprogramms)
-belegen den Abschluss bis LION-18 einschließlich A-05 und A-06 in
-`main` mit `4dc5251dae`.
-
-## Project Lion – Engine Lion
-
-Bei **Project Lion** oder **Projekt Lion** zuerst den
-[Arbeitsstand im Projektplan](../architecture/engine/project-lion.md#arbeitsstand)
-lesen. Die [Gesamtabnahme](../architecture/engine/project-lion.md#lion-11--gesamtprojekt-abnehmen)
-führt zu den gültigen Verträgen für Mensch und KI, zum internen Stapel und
-zu den geprüften Abläufen. Die [lokale Übernahme nach `main`](../architecture/engine/project-lion.md#lokale-übernahme)
-umfasst die
-[fünf Korrekturen aus der Nachprüfung](../architecture/engine/project-lion.md#nachprüfung-vor-der-übernahme)
-und die gezielten Prüfungen am zusammengeführten Stand. Nachweise im Plan pflegen.
+- [Spielerisolation](../architecture/engine/player-contract.md) beschreibt, was Mensch und KI erfahren, wählen und bei der Engine einreichen dürfen.
+- [Stapelverarbeitung](../architecture/engine/execution-stack.md) erklärt, wie eine unterbrochene Aktion genau einmal weiterläuft und welche Abläufe eine eigene Reihenfolge behalten.
 
 ## Projekt First Blood
 

@@ -352,29 +352,37 @@ verdeckten Vermeidungsträger vorwegzunehmen.
 
 ## Abgänge und Verkauf
 
-Die [Regelentscheidung](project-lion-3-korrekturen.md#regelentscheidungen-vor-der-umsetzung)
-trennt die Reihenfolge im Heap und die anschließenden Effekte. Bei
-mehreren gleichwertigen Mateo-Kopien gilt die ausdrückliche
-`simultaneousResolution` der Abgangsfähigkeit. Das Rig vor dem Abgang
-bestimmt die Zuordnung zur Zufallsquelle. Nur die neu gebildete Folge
-wird geordnet. Die Engine setzt unterschiedliche Schadensquellen
-nicht automatisch gleich.
+Die [Errata](../../source/Netrunner%20Errata%201.70.md#L164-L208) unterscheiden
+die Reihenfolge der Ablage von der Reihenfolge ihrer Folgen. Wer den Abgang
+verursacht, bestimmt im Regelfall die Ziele und ihre Ablage im Heap. Nach
+Schutz und Ersatz verlassen alle betroffenen Karten das Spiel, bevor der
+erste ausgelöste Effekt beginnt. Über die Reihenfolge seiner gleichzeitig
+ausgelösten Effekte entscheidet der betroffene Spieler.
 
-Gehen Kredit aus Chiba und Mateo gemeinsam ab, bestimmt der Runner
-[die Reihenfolge](project-lion-3-korrekturen.md#ergänzende-regelentscheidung-bei-der-gesamtabnahme)
-über `runner.departure_order`. Die Wahl gilt auch nach einer Ablage
-durch die Korp. Die beiden Pakete einer gewählten Mateo-Quelle bleiben
-zusammen. Ein Gewinn aus einer abgeschlossenen Ersatzwahl steht für
-die spätere Rückzahlung zur Verfügung. Erst wenn wieder beide Arten
-von Folgen anstehen, fragt die Engine erneut nach der Reihenfolge.
-Die [KI](../../../packages/ai/src/runtime/selected-choices-for-decision.ts)
-beantwortet dieselbe Pflichtwahl aus dem sichtbaren Guthaben und den
-angebotenen Karten. Sie zahlt bei Deckung zuerst. Andernfalls lässt sie
-zunächst die Schadensfolge mit ihren möglichen Ersatzentscheidungen zu.
+Gehen Kredit aus Chiba und Mateo gemeinsam ab, wählt der Runner mit
+`runner.departure_order` zwischen Rückzahlung und Schaden. Das gilt auch
+bei Ablage durch die Korp. Die beiden Pakete einer gewählten Mateo-Quelle
+bleiben zusammen, zuerst Hirn-, dann Fleischschaden. Erst wenn wieder
+beide Arten von Folgen anstehen, fragt die Engine erneut. Die
+[Chiba-Regel](../../source/Netrunner%20Errata%201.70.md#L2058-L2060)
+sperrt den Verkaufserlös für die Rückzahlung. Einen Gewinn aus einer
+bereits abgeschlossenen Ersatzwahl darf der Runner dagegen einsetzen.
 
-Schutz und Ersatz entscheiden, welche verkauften Ziele tatsächlich in
-den Heap gelangen. Rückzahlung oder Niederlage und die einzelnen
-Schadenspakete gehen dem Erlös vor. Eine letzte Ersatzwahl kann noch
+Nur ausdrücklich gleichwertige Mateo-Kopien (`simultaneousResolution`)
+laufen ohne weitere Wahl. Ihre Reihenfolge im Rig vor dem Abgang bestimmt
+die Zuordnung zur Zufallsquelle. So kann die Ablagereihenfolge im Heap
+den ersten Schadensabwurf nicht verändern. Das prüfen die Fälle für
+[gleiche](../../../tests/project-lion/departure-order.test.ts) und
+[unterschiedliche Folgen](../../../tests/project-lion/mixed-departure.test.ts).
+
+Für die Pflichtwahl bei gemischten Folgen nutzt die
+[KI](../../../packages/ai/src/runtime/selected-choices-for-decision.ts)
+das sichtbare Guthaben und die angebotenen Karten. Sie zahlt bei Deckung
+zuerst. Andernfalls lässt sie zunächst die Schadensfolge mit ihren
+möglichen Ersatzentscheidungen zu.
+
+Beim Verkauf gehen Rückzahlung oder Niederlage und die einzelnen
+Schadenspakete dem Erlös vor. Eine letzte Ersatzwahl kann noch
 offen sein, wenn bereits alle Pakete begonnen haben. Der Verkauf bleibt
 bis zum Abschluss dieser Wahl gebunden. Die [Persistenzprüfung](../maintenance/action-persistence-contract.md#unterbrochene-aktionen)
 schützt auch diesen Zwischenstand.
