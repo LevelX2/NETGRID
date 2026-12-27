@@ -77,8 +77,9 @@ it("samples once for six compatible damage cards with the exact Hand leaf and Pu
     hits: 6,
     population: 42,
     missingRoles: ["damage"],
-    leastLineCredits: 4,
-    leastLineClicks: 3,
+    lineCosts: expect.arrayContaining([
+      expect.objectContaining({ credits: 4, clicks: 3 }),
+    ]),
   });
   expect(plan.route).toMatchObject({
     actionId: drawId(input),
@@ -93,6 +94,23 @@ it("samples once for six compatible damage cards with the exact Hand leaf and Pu
   expect(plan.turnPlanning?.boundary).toMatchObject({
     kind: "private_observation",
   });
+});
+
+it("keeps the cheap three-click line separate from the expensive two-click hit", () => {
+  const { state, buildInput } = fixture({ hand: [CHANCE, AUDIT, PUNITIVE] });
+  state.runner.coreDamage = 1;
+  RealEngineFixtureBuilder.forState(state).withRunnerGripSize(4);
+  const input = buildInput(state);
+  expect(input.playerView.opponent.maxHandSize).toBe(4);
+  const { decision } = select(input);
+  const need = selectedDrawNeed(input, decision);
+  expect(need?.lineCosts).toHaveLength(2);
+  expect(need?.lineCosts).toEqual(
+    expect.arrayContaining([
+      { definitionId: SCORCHED, credits: 4, clicks: 3 },
+      { definitionId: URBAN, credits: 7, clicks: 2 },
+    ]),
+  );
 });
 
 it("can look for the tag when the held damage is already sufficient", () => {

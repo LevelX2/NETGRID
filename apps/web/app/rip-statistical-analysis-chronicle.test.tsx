@@ -91,12 +91,9 @@ it.each([
       const plain = spacedMarkupText(html);
       expect(plain).toContain(cards[statisticalAnalysis]!.title);
       expect(plain).toContain(order);
-      expect(plain).toContain(
-        translate("orderedHqOnRdOffered", { source: "", drawn: 3 }).replace(
-          /^\s*:\s*/u,
-          "",
-        ),
-      );
+      expect(plain).toContain(translate("orderedHqOnRdOffered", {
+        source: cards[statisticalAnalysis]!.title, draw: translate("compactDraw", { amount: 3 }) + ". ", count: 2,
+      }));
       expect(plain).toContain(
         translate("orderedHqOnRdPlaced", { source: "", count: 2 }).replace(
           /^\s*:\s*/u,

@@ -36,7 +36,6 @@ import {
   agendaPointSuffix,
   agendaPointChips,
 } from "./access";
-import { maintenancePaymentChronicle } from "./maintenance-payment-chronicle";
 import { securityPurgeChronicleSummary } from "./purge";
 import {
   projectZurichScoreSummary,
@@ -406,41 +405,6 @@ export function describePlayOperation(
   item.chips.push(
     actionType === "play_event" ? "Event" : "Operation",
     ...playEffect.chips,
-  );
-}
-
-export function describeRepairCard(facts: EventFacts, item: EventDraft): void {
-  const {
-    payload,
-    context,
-    redactedKind,
-    titleForDefinitionId,
-    serverLabel,
-    subject,
-  } = facts;
-  item.category = "card";
-  const payment = maintenancePaymentChronicle(
-    payload,
-    context.cardPresentationsById,
-  );
-  const hidden = Boolean(redactedKind) || item.cardDefinitionId === undefined;
-  item.visibility = hidden ? "redacted" : "public";
-  item.cardTitle = hidden
-    ? undefined
-    : (titleForDefinitionId(item.cardDefinitionId) ?? item.cardTitle);
-  if (!hidden && !item.cardTitle)
-    throw new Error("chronicle_maintenance_source_missing");
-  const placement = stringValue(payload.installPlacement);
-  const target = hidden
-    ? placement === "ice"
-      ? `einem verdeckten ICE vor ${serverLabel}`
-      : placement === "root"
-        ? `einer verdeckten Karte im Root von ${serverLabel}`
-        : "einer verdeckten Karte"
-    : item.cardTitle;
-  item.title = phrase(
-    subject,
-    `Wartung an ${target} durchgeführt · Überlastungsmarker entfernt${payment ? `. ${payment}` : ""}`,
   );
 }
 

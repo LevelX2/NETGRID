@@ -613,7 +613,7 @@
         "actionType": "resolve_choice",
         "choiceVisibility": "hidden_info_barrier",
         "sourceDefinitionId": 29,
-        "drawReplacementSourceTitle": "Strategic Planning Group",
+        "drawReplacementSourceDefinitionId": 29,
         "strategicPlanningGroupChoiceResolved": true,
         "strategicPlanningGroupBaseDrawCount": 1,
         "strategicPlanningGroupAdditionalDrawCount": 1,
@@ -636,7 +636,7 @@
         "actionType": "resolve_choice",
         "choiceVisibility": "hidden_info_barrier",
         "sourceDefinitionId": 29,
-        "drawReplacementSourceTitle": "Strategic Planning Group",
+        "drawReplacementSourceDefinitionId": 29,
         "strategicPlanningGroupChoiceResolved": true,
         "strategicPlanningGroupBaseDrawCount": 1,
         "strategicPlanningGroupAdditionalDrawCount": 1,
@@ -657,7 +657,8 @@
       "payload": {
         "actor": "corp",
         "actionType": "resolve_choice",
-        "drawReplacementSourceTitle": "Strategic Planning Group",
+        "sourceDefinitionId": 29,
+        "drawReplacementSourceDefinitionId": 29,
         "strategicPlanningGroupChoiceResolved": true,
         "strategicPlanningGroupBaseDrawCount": 3,
         "strategicPlanningGroupAdditionalDrawCount": 1,
@@ -683,7 +684,7 @@
         "hiddenZoneBarrier": true,
         "hiddenZoneAction": "classic_corporate_shuffle_hq_to_rd",
         "choiceVisibility": "hidden_info_barrier",
-        "drawReplacementSourceTitle": "Strategic Planning Group",
+        "drawReplacementSourceDefinitionId": 29,
         "strategicPlanningGroupChoiceResolved": true,
         "strategicPlanningGroupBaseDrawCount": 5,
         "strategicPlanningGroupAdditionalDrawCount": 1,
@@ -6057,20 +6058,8 @@
         "actionType": "resolve_choice",
         "sourceDefinitionId": 411,
         "cardDefinitionId": 411,
-        "employeeEmpowermentStartDrawDecision": "draw",
-        "drawnCards": 1,
-        "resolvedEffects": [
-          {
-            "effectId": 0,
-            "kind": "draw_cards",
-            "visibility": "public",
-            "side": "corp",
-            "amount": 1,
-            "sourceDefinitionId": 411,
-            "sourceTitle": "Employee Empowerment",
-            "reason": "start_of_turn"
-          }
-        ]
+        "scoredAgendaStartDrawDecision": "draw",
+        "selectedAdditionalDrawCount": 1
       },
       "context": {},
       "catalog": 0
@@ -6085,20 +6074,9 @@
         "actionType": "resolve_choice",
         "sourceDefinitionId": 411,
         "cardDefinitionId": 411,
-        "employeeEmpowermentStartDrawDecision": "draw",
-        "drawnCards": 1,
-        "resolvedEffects": [
-          {
-            "effectId": 0,
-            "kind": "draw_cards",
-            "visibility": "public",
-            "side": "corp",
-            "amount": 1,
-            "sourceDefinitionId": 411,
-            "sourceTitle": "Employee Empowerment",
-            "reason": "start_of_turn"
-          }
-        ]
+        "scoredAgendaStartDrawDecision": "draw",
+        "selectedAdditionalDrawCount": 1,
+        "scoredAgendaStartDrawOpened": { "sourceDefinitionId": 411, "amount": 1 }
       },
       "context": {},
       "catalog": 0
@@ -6113,7 +6091,8 @@
         "actionType": "resolve_choice",
         "sourceDefinitionId": 411,
         "cardDefinitionId": 411,
-        "employeeEmpowermentStartDrawDecision": "skip"
+        "scoredAgendaStartDrawDecision": "skip",
+        "selectedAdditionalDrawCount": 0
       },
       "context": {},
       "catalog": 0

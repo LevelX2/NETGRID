@@ -31,7 +31,7 @@ export function SealedBuildControls({
       className="matchStartSection sealedMatchSection"
       aria-label={t("buildPhase")}
     >
-      <h3 className={compact ? "sealedVisuallyHidden" : undefined}>
+      <h3>
         {t(build.phase === "between" ? "betweenPhase" : "buildPhase")}
       </h3>
       {!compact ? (

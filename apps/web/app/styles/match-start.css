@@ -713,6 +713,24 @@
   background: var(--start-control);
   border-inline-start: 3px solid var(--start-accent);
 }
+.sealedResult[data-status="agenda-secured"] {
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--muted);
+}
+.sealedResult summary {
+  width: fit-content;
+  cursor: pointer;
+  padding-block: 3px;
+  color: var(--start-accent);
+}
+.sealedResult summary span {
+  color: var(--text);
+}
+.sealedResult details[open] summary {
+  margin-bottom: 4px;
+}
 .sealedResult[data-status="with-risk"] {
   border-color: var(--credit);
 }
@@ -741,15 +759,24 @@
   gap: 8px;
   align-items: center;
 }
-.sealedStartActions .button:enabled {
+.sealedStartActions .button.primary:enabled {
   background: var(--start-action);
   color: var(--start-action-text);
   border-color: transparent;
 }
-.sealedStartActions:has(.primary:enabled) .button:not(.primary) {
-  background: var(--start-control);
+.sealedStartActions .button:not(.primary) {
+  background: transparent;
   color: var(--text);
-  border-color: var(--line);
+  border-color: transparent;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: none;
+}
+.sealedStartActions .button:not(.primary) svg {
+  color: var(--start-accent);
+}
+.sealedStartActions .button:not(.primary):enabled:hover {
+  background: var(--start-highlight);
 }
 .sealedStartActions .button:enabled:hover {
   filter: brightness(1.1);

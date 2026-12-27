@@ -17,6 +17,7 @@ export function testCardTitle(
 // recorded catalogs, including implicit sources of choice events.
 export function chronicleCorpusTitles(language: "de" | "en" | "fr") {
   return {
+    29: { title: testCardTitle(29, language) },
     210: { title: testCardTitle(210, language) },
     214: { title: testCardTitle(214, language) },
     287: { title: testCardTitle(287, language) },
@@ -25,6 +26,7 @@ export function chronicleCorpusTitles(language: "de" | "en" | "fr") {
     373: { title: testCardTitle(373, language) },
     374: { title: testCardTitle(374, language) },
     398: { title: testCardTitle(398, language) },
+    411: { title: testCardTitle(411, language) },
     440: { title: testCardTitle(440, language) },
     453: { title: testCardTitle(453, language) },
     488: { title: testCardTitle(488, language) },

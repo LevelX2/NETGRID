@@ -51,6 +51,7 @@ function projectCurrentCorpDraw(
 ):
   | {
       cardsDrawn: number;
+      quotedOperationDrawCount?: number;
       netDeckConsumption: number;
       netHandDelta: number;
       selfContainedDispositionCount: number;
@@ -123,6 +124,12 @@ function projectCurrentCorpDraw(
         : 0,
     ...(zoneTransition.status === "guaranteed"
       ? {
+          ...(zoneTransition.projection.kind === "draw_cards"
+            ? {
+                quotedOperationDrawCount:
+                  zoneTransition.projection.grossDrawCount,
+              }
+            : {}),
           mandatoryBaseDrawCount:
             zoneTransition.projection.mandatoryBaseDrawCountAfter,
           mandatoryGrossDrawCount:
@@ -160,12 +167,14 @@ export function currentCorpSearchDrawIncome(
     ability.condition !== undefined
   )
     return;
-  let cards = 0,
+  let fixedCards = 0,
+    conditionalDraw = false,
     credits = 0;
   for (const effect of ability.effects) {
-    if (effect.kind === "draw_cards" && effect.recipient === "controller")
-      cards += effect.amount;
-    else if (
+    if (effect.kind === "draw_cards" && effect.recipient === "controller") {
+      if (effect.condition) conditionalDraw = true;
+      else fixedCards += effect.amount;
+    } else if (
       effect.kind === "gain_credits" &&
       !effect.condition &&
       (effect.recipient === "controller" || effect.recipient === "corp")
@@ -173,6 +182,8 @@ export function currentCorpSearchDrawIncome(
       credits += effect.amount;
     else return;
   }
+  // Only the bound Engine projection resolves which draw effects apply.
+  const cards = conditionalDraw ? draw.quotedOperationDrawCount : fixedCards;
   if (
     cards !== draw.cardsDrawn ||
     credits !== (candidate.economyProjection?.grossLiquidCreditGain ?? 0)

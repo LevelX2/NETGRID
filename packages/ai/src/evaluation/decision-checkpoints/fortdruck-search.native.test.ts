@@ -8,6 +8,7 @@ import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-bindi
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 
 import { addInstalledRunnerProgramForTest } from "../../../../engine/src/test-fixtures/index-test-helpers";
+import { trimRd } from "../../../../../tests/maintenance-window/shift-planner/fixture";
 function markOverloadForSearch(s: import("@netgrid/shared").GameState) {
   const id = s.corp.servers.find((s) => s.id === "r2")!.root[0]!;
   expect(s.cardInstances[id]!.definitionId).toBe(671);
@@ -44,7 +45,10 @@ it.each(["breaker", "last_click", "low_credits"])(
     ).toBe(false);
   },
 );
-it("uses the last click to install a newly drawn four-advance agenda in the funded remote", () => {
+
+// Keep the target and both legal draws the same. The native operation
+// draws two cards here because no installed Corp card is overloaded.
+function searchAtFundedRemote(shortRd: boolean) {
   const capture = position(19).input;
   resetResidentPlanPortfolioMemory();
   const { state, input } = corpVisibleBoardCompanion(capture, {
@@ -53,13 +57,19 @@ it("uses the last click to install a newly drawn four-advance agenda in the fund
         (i) => s.cardInstances[i]!.definitionId === 697,
       )!;
       s.corp.rd = [id, ...s.corp.rd.filter((i) => i !== id)];
+      if (shortRd) trimRd(s, 4);
     },
   });
   const first = chooseAiAction(input);
   const { action } = expectCurrentPlanBinding(input, first, {
     root: "corp.hand_and_agenda_management",
+    executor: "corp.hand_and_agenda_management",
   });
-  expect(action.type).toBe("draw_card");
+  const operation = input.legalActions.find(
+    (a) => a.type === "play_operation" && a.payload?.drawCardsAmount === 2,
+  )!;
+  expect(operation).toBeDefined();
+  expect(input.legalActions.some((a) => a.type === "draw_card")).toBe(true);
   const result = applyAction(state, {
     matchId: state.matchId,
     side: "corp",
@@ -68,6 +78,29 @@ it("uses the last click to install a newly drawn four-advance agenda in the fund
   });
   if (!result.ok) throw Error(result.error.message);
   const after = result.state;
+  expect(after.corp.clicks).toBe(1);
+  expect(after.corp.credits).toBe(state.corp.credits);
+  expect(after.corp.hq).toHaveLength(state.corp.hq.length + 1);
+  expect(after.corp.hq).toContain(state.corp.rd[0]);
+  return { state, input, action, operation, after };
+}
+
+it("keeps three cards in R&D by taking the single draw when only four remain", () => {
+  const { state, action, operation, after } = searchAtFundedRemote(true);
+  expect(action.type).toBe("draw_card");
+  expect(after.corp.rd).toHaveLength(3);
+  expect(after.corp.hq).toContain(operation.source);
+  expect(
+    replayEvents(state, after.eventLog.slice(state.eventLog.length)),
+  ).toMatchObject({ ok: true, actualFinalStateHash: hashState(after) });
+});
+
+it("uses the last click to install a newly drawn four-advance agenda in the funded remote", () => {
+  const { state, input, action, operation, after } = searchAtFundedRemote(false);
+  expect(action.actionId).toBe(operation.actionId);
+  expect(after.corp.rd).toHaveLength(state.corp.rd.length - 2);
+  expect(after.corp.hq).not.toContain(operation.source);
+  expect(after.corp.hq).toContain(state.corp.rd[1]);
   const next = buildAiDecisionInput(after, "corp", {
     difficulty: input.difficulty,
     ownDeckSnapshot: input.ownDeckSnapshot!,

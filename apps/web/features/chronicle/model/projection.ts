@@ -27,7 +27,6 @@ import {
 } from "./chronicle-access-trash";
 import { accessPositionFromPayload } from "../../actions/access-progress";
 import { cardDefinitionIdValue } from "../../cards/card-definition-id";
-import { corpDrawPublicProgress } from "./chronicle-corp-draw";
 import { hasChoiceSummary, ownOutcomes } from "./resolved-choices";
 import { prepareEvent } from "./event-facts";
 import { describeChoice } from "./actions";
@@ -182,6 +181,11 @@ export function shouldSuppressChronicleEventItem(
   )
     return true;
   const actionType = stringValue(payload.actionType) ?? event.type;
+  // With the base card waived, each actual draw already has its own public source.
+  if (actionType === "mandatory_draw" && payload.corpMandatoryDrawCompleted && payload.corpMandatoryCardCount === 0 &&
+      payload.resolvedEffects?.some(e => e.kind === "draw_cards" && e.side === "corp" &&
+        e.visibility === "public" && e.reason === "start_of_turn"))
+    return true;
   if (
     payload.subroutineModeChoiceOpened === true ||
     payload.hiddenZoneAction === "expose_installed_card_finish" ||
@@ -190,13 +194,10 @@ export function shouldSuppressChronicleEventItem(
     payload.nextApproachRezDiscountChanges !== undefined ||
     payload.iceMeasurementChanges !== undefined ||
     payload.programReserveChanges !== undefined ||
-    payload.maintenanceCompletionChanges !== undefined ||
     payload.iceReserveChanges !== undefined ||
     payload.strengthCounterTransferStage !== undefined ||
     payload.strengthCounterSelfTrashed === true ||
     isAccessInstalledTrashPayload(payload) ||
-    payload.corpRdReorderDrawResolved === true ||
-    payload.corpRdReorderDrawPending === true ||
     payload.creditAccessReplacementChoiceOpened === true ||
     payload.creditAccessReplacementDeclined === true ||
     (payload.accessReplacement === "optional_runner_gain_credits" &&
@@ -215,13 +216,7 @@ export function shouldSuppressChronicleEventItem(
     payload.traceLinkCreditPayments !== undefined ||
     ((payload.traceStep === "runner_bid" || payload.traceStep === "post_bid_link") &&
       typeof payload.runnerCreditsSpent === "number") ||
-    typeof payload.upgradeBuildStatus === "string" ||
-    typeof payload.scoreBuildStatus === "string" ||
     hasChoiceSummary(event) ||
-    payload.normalMaintenanceDrawOpenedSourceDefinitionId !== undefined ||
-    payload.normalMaintenanceDrawStatus !== undefined ||
-    payload.normalMaintenanceRunSourceDefinitionId !== undefined ||
-    payload.normalMaintenanceWearAccepted !== undefined ||
     payload.runTagReceiptRemovalAccepted !== undefined ||
     payload.runnerInstallationDrawOpenedSourceDefinitionId !== undefined ||
     payload.runnerInstallationDrawStatus !== undefined ||
@@ -385,7 +380,6 @@ export function shouldSuppressChronicleEventItem(
     )
       return false;
     if (typeof payload.runnerRdInspectionDecision === "string") return false;
-    if (corpDrawPublicProgress(payload)) return false;
     if (
       payload.orderedHqOnRdStatus === "placed" ||
       payload.runnerPublicZoneResult

@@ -1,3 +1,5 @@
+import { corpDrawReplacement, corpDrawResultEffect } from "./chronicle-corp-draw";
+import { quantity } from "./detail-payload";
 import {
   isCardDefinitionId,
   type MatchEventId,
@@ -65,6 +67,28 @@ export function chronicleChoiceProgressProjection(
       for (const key of keys) delete publicPayload[key];
       eventOverridesById[previous.eventId] = { ...current, publicPayload };
     };
+
+    const draw = progress.scoredAgendaStartDrawOpened;
+    if (draw && answersScoredAgendaDraw(draw, result)) removePrompt("scoredAgendaStartDrawOpened");
+    const drawChoice = progress.corpDrawChoiceOpened;
+    const completed = drawChoice && (outcome.actionType ?? result.type) === "resolve_choice" && sameActor
+      ? corpDrawReplacement(outcome) : undefined;
+    const answeredDraw = drawChoice && completed && completed.id === drawChoice.sourceDefinitionId &&
+      completed.count === drawChoice.count && completed.base === drawChoice.base &&
+      outcome.corpMandatoryDraw === progress.corpMandatoryDraw &&
+      outcome.corpMandatoryCardCount === progress.corpMandatoryCardCount &&
+      outcome.corpMandatoryTotalBaseDrawCount === progress.corpMandatoryTotalBaseDrawCount &&
+      (!progress.corpRdReorderDrawPending || (outcome.corpRdReorderDrawResolved &&
+        sameSource("corpRdReorderSourceDefinitionId") && typeof progress.arrangedCount === "number" &&
+        outcome.corpRdReorderArrangedCount === progress.arrangedCount)) &&
+      (!drawChoice.drawSourceDefinitionId || corpDrawResultEffect(outcome)?.sourceDefinitionId === drawChoice.drawSourceDefinitionId);
+    if (answeredDraw) {
+      const action = progress.actionType ?? previous.type;
+      if (progress.corpRdDrawOrderUnresolved && (action === "mandatory_draw" || action === "draw_card"))
+        supersededByEventId[previous.eventId] = result.eventId;
+      else if (progress.upgradeBuildStatus !== "drawing")
+        removePrompt("corpDrawChoiceOpened", "corpRdReorderDrawPending");
+    }
 
     // Borrow display context from the question, never its independent outcomes.
     const combine = (publicPayload: PublicEventPayload) => {
@@ -180,6 +204,7 @@ export function chronicleChoiceProgressProjection(
       progress.actor === "corp" &&
       progress.hiddenZoneAction === "hq_upgrade_install" &&
       outcome.hiddenZoneAction === "hq_upgrade_install" &&
+      (!drawChoice || answeredDraw) &&
       sameSource("upgradeBuildSourceDefinitionId") &&
       ["choice", "installed", "drawing"].includes(
         String(progress.upgradeBuildStatus),
@@ -187,13 +212,12 @@ export function chronicleChoiceProgressProjection(
       ["choice", "installed", "drawing", "complete"].includes(
         String(outcome.upgradeBuildStatus),
       ) &&
-      cumulativeAmount(progress, outcome, "upgradeBuildInstalledCount") &&
-      cumulativeAmount(progress, outcome, "upgradeBuildCreditsPaid") &&
-      cumulativeAmount(progress, outcome, "upgradeBuildDrawCount") &&
+      continuesUpgradeBuild(progress, outcome) &&
       (progress.upgradeBuildInstalledCount === 0 ||
         (typeof progress.upgradeBuildServerId === "string" &&
           progress.upgradeBuildServerId === outcome.upgradeBuildServerId)) &&
-      !hasSeparateOutcome(progress)
+      // Only the cumulative entry is replaced. Rez and Region effects have their own entries.
+      !hasIndependentDecision(progress)
     )
       supersededByEventId[previous.eventId] = result.eventId;
 
@@ -544,21 +568,34 @@ export function chronicleChoiceProgressProjection(
   return { eventOverridesById, supersededByEventId };
 }
 
-function cumulativeAmount(
-  progress: PublicEventPayload,
-  outcome: PublicEventPayload,
-  key: string,
-): boolean {
-  const before = progress[key],
-    after = outcome[key];
-  return (
-    typeof before === "number" &&
-    Number.isSafeInteger(before) &&
-    before >= 0 &&
-    typeof after === "number" &&
-    Number.isSafeInteger(after) &&
-    after >= before
-  );
+function answersScoredAgendaDraw(
+  opened: NonNullable<PublicEventPayload["scoredAgendaStartDrawOpened"]>,
+  { publicPayload: p, type }: PublicGameEvent,
+) {
+  if ((p.actionType ?? type) !== "resolve_choice" || p.actor !== "corp" || p.sourceDefinitionId !== opened.sourceDefinitionId)
+    return false;
+  if ("amount" in opened)
+    return (p.scoredAgendaStartDrawDecision === "skip" && p.selectedAdditionalDrawCount === 0) ||
+      (p.scoredAgendaStartDrawDecision === "draw" && p.selectedAdditionalDrawCount === opened.amount);
+  return p.resolvedEffects?.some(e => {
+    if (e.kind !== "counter_change" || e.visibility !== "public" || e.side !== "corp" ||
+        e.sourceDefinitionId !== opened.sourceDefinitionId || e.counterType !== "franchise") return false;
+    const spent = e.reason === "mandatory_draw_skipped" ? 1 : e.reason === "mandatory_draw_skip_declined" ? 0 : undefined;
+    return spent !== undefined && e.amount === spent && e.removedCounterAmount === spent &&
+      e.remainingCounters === opened.franchiseCounters - spent;
+  });
+}
+
+function continuesUpgradeBuild(before: PublicEventPayload, after: PublicEventPayload): boolean {
+  const drawing = before.upgradeBuildStatus === "drawing";
+  const advances = (key: string, fixed = false) => {
+    const a = before[key], b = after[key];
+    return quantity(a) && quantity(b) && (fixed ? b === a : b >= a);
+  };
+  return (!drawing || after.upgradeBuildStatus === "complete") &&
+    advances("upgradeBuildInstalledCount", drawing) &&
+    advances("upgradeBuildCreditsPaid", drawing) &&
+    advances("upgradeBuildDrawCount");
 }
 
 function hasSeparateOutcome(payload: PublicEventPayload): boolean {

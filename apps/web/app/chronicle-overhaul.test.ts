@@ -72,13 +72,10 @@ describe("native zero-credit Overhaul chronicle", () => {
               throw error;
             },
           }) as unknown as ChronicleTranslate;
-          const item = formatChronicleEvent(event, viewer, {
-            translate,
-            cardPresentationsById: {
-              669: { title: source },
-              674: { title: target },
-            },
-          });
+          const cardPresentationsById = { 669: { title: source }, 674: { title: target } };
+          const item = formatChronicleEvent(event, viewer, { translate, cardPresentationsById });
+          if (locale === "de")
+            expect(formatChronicleEvent(event, viewer, { cardPresentationsById })).toEqual(item);
           expect(item.title).toContain(source);
           expect(item.title).toMatch(/0 (?:Credits|credits|crédits?)/u);
           expect(item.title).toMatch(

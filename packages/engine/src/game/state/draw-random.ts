@@ -9,6 +9,7 @@ import {
   type RandomDomain,
 } from "@netgrid/shared";
 import {
+  type CardDefinitionId,
   type CardInstanceId,
   type CorpDrawContinuation,
   type GameState,
@@ -61,12 +62,13 @@ export function drawCorpCard(state: GameState): void {
   drawCorpCards(state, 1);
 }
 
+/** Returns the replacement source, including a replacement that exhausted R&D. */
 export function drawCorpCards(
   state: GameState,
   amount: number,
   continuation?: CorpDrawContinuation,
   deckEnd: "top" | "bottom" = "top",
-): void {
+): CardDefinitionId | undefined {
   if (!Number.isInteger(amount) || amount < 0)
     throw new Error(
       "Die Corp-Draw-Menge muss eine nichtnegative Ganzzahl sein.",
@@ -94,7 +96,9 @@ export function drawCorpCards(
     state,
     setAsideCorpCardFromRd,
   );
+  const source = state.pendingCorpDraw.replacementSourceDefinitionId;
   if (!choiceOpened) completeCorpDrawWithoutReplacementChoice(state);
+  return source;
 }
 
 export function completeCorpDrawWithoutReplacementChoice(

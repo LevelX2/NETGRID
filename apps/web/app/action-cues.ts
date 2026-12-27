@@ -41,7 +41,6 @@ import {
   type ChronicleActionUse,
   type ChronicleContext,
   type ChronicleImportance,
-  type ChronicleItem,
   type ChronicleTranslate,
   type ChronicleVisibility,
 } from "../features/chronicle/chronicle";
@@ -223,8 +222,32 @@ export type CueDerivationInput = {
   contextByEventId?: Record<MatchEventId, Omit<ChronicleContext, "side">>;
 };
 
-export function deriveOpponentActionCues(
+function cueAction(input: CueDerivationInput, event: PublicGameEvent, item = formatChronicleEvent(
+  event, input.viewerSide, {
+    ...input.contextByEventId?.[event.eventId],
+    ...(input.translate ? { translate: input.translate } : {}),
+  },
+)) {
+  const p = event.publicPayload;
+  const type = stringValue(p.actionType) ?? event.type;
+  const sound = actionSoundForActionType(type, item.visibility, p, event.stateVersionAfter);
+  const emptyChoice = item.hasProjectedOutcome === false &&
+    shouldSuppressChronicleEventItem(event, undefined, item.hasProjectedOutcome);
+  const audible = sound && !(emptyChoice && sound === "choice") &&
+    !(input.locallySoundedEventIds?.has(event.eventId) && sound === actionSoundForActionType(type, item.visibility));
+  return {
+    item, emptyChoice, sound: audible ? sound : undefined,
+    soundCount: audible ? actionSoundCountForAction(type, p) : 1,
+  };
+}
+
+export function deriveOpponentActionCues(input: CueDerivationInput): OpponentActionCue[] {
+  return collectActionCues(input);
+}
+
+function collectActionCues(
   input: CueDerivationInput,
+  prepared?: Map<PublicGameEvent, ReturnType<typeof cueAction>>,
 ): OpponentActionCue[] {
   const actionUsesByEventId = chronicleActionUseByEventId(
     input.events,
@@ -312,13 +335,11 @@ export function deriveOpponentActionCues(
     )
       return [];
 
-    const context = input.contextByEventId?.[event.eventId];
-    const item = deflection
-      ? deflectionItem(event, deflection, input.viewerSide, context?.cardPresentationsById, input.translate)
-      : formatChronicleEvent(event, input.viewerSide, {
-          ...(context ?? {}),
-          ...(input.translate ? { translate: input.translate } : {}),
-        });
+    const action = cueAction(input, event, deflection
+      ? deflectionItem(event, deflection, input.viewerSide, input.contextByEventId?.[event.eventId]?.cardPresentationsById, input.translate)
+      : undefined);
+    prepared?.set(event, action);
+    const { item, emptyChoice, soundCount } = action;
     // The trigger can be an AI Runner. It does not identify who will
     // answer the Corp's choice, or who controls that side.
     const cueActor = deflection ? item.actor : actor;
@@ -346,17 +367,8 @@ export function deriveOpponentActionCues(
       ? relatedIcePositionBadge(input.playerView, relatedCard)
       : undefined;
     const hasDedicatedImpactEffect = forcedEffectCueItems.some(item => item.impact);
-    const { sound: eventSound, emptyChoice } = confirmedActionFeedback(event, item);
-    const sound =
-      (hasDedicatedImpactEffect && !actionTags) ||
-      traceTagOutcome?.pending === false ||
-      (input.locallySoundedEventIds?.has(event.eventId) &&
-        eventSound === actionSoundForActionType(actionType, visibility))
-        ? undefined
-        : eventSound;
-    const soundCount = sound
-      ? actionSoundCountForAction(actionType, payload)
-      : 1;
+    const sound = (hasDedicatedImpactEffect && !actionTags) || traceTagOutcome?.pending === false
+      ? undefined : action.sound;
 
     const cue: OpponentActionCue = {
       cueId: cueKey(input.viewerSide, event),
@@ -1025,19 +1037,6 @@ function serverHighlight(payload: Record<string, unknown>): BoardHighlight {
   };
 }
 
-export function confirmedActionFeedback(
-  event: PublicGameEvent,
-  item: Pick<ChronicleItem, "visibility" | "hasProjectedOutcome">,
-) {
-  const p = event.publicPayload;
-  const sound = actionSoundForActionType(
-    stringValue(p.actionType) ?? event.type, item.visibility, p, event.stateVersionAfter,
-  );
-  const emptyChoice = item.hasProjectedOutcome === false &&
-    shouldSuppressChronicleEventItem(event, undefined, item.hasProjectedOutcome);
-  return { emptyChoice, sound: emptyChoice && sound === "choice" ? undefined : sound };
-}
-
 export function actionSoundForActionType(
   actionType: string,
   visibility: ChronicleVisibility,
@@ -1378,12 +1377,19 @@ export function deriveEventPresentation(
   input: CueDerivationInput,
   options: { matchEnded: boolean; actionCuesEnabled: boolean },
 ) {
+  // A suppressed cue can still own a confirmed sound. Reuse its exact event,
+  // never a projection from an earlier delivery or a coalesced action.
+  const prepared = new Map<PublicGameEvent, ReturnType<typeof cueAction>>();
+  const cues = !options.matchEnded && options.actionCuesEnabled
+    ? collectActionCues(input, prepared) : [];
+  const overlays = new Set(cues.filter(cueOwnsAction).map(cue => cue.eventId));
   return {
-    cues:
-      !options.matchEnded && options.actionCuesEnabled
-        ? deriveOpponentActionCues(input)
-        : [],
-    damageImpacts: deriveDamageImpactCues(input),
+    cues, damageImpacts: deriveDamageImpactCues(input),
+    actionSound(event: PublicGameEvent) {
+      if (overlays.has(event.eventId)) return;
+      const { sound, soundCount } = prepared.get(event) ?? cueAction(input, event);
+      if (sound) return { sound, soundCount };
+    },
   };
 }
 

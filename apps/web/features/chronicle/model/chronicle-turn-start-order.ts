@@ -28,16 +28,34 @@ export function withdrawalQuestion(
   };
 }
 
-export function turnStartWithdrawal(
+function scoredAgendaDrawQuestion(
+  event: PublicGameEvent,
+  translate: ChronicleTranslate,
+  cards?: PublicCardPresentationsById,
+) {
+  const opened = event.publicPayload.scoredAgendaStartDrawOpened;
+  if (!opened) return;
+  const source = publicCardTitle(opened.sourceDefinitionId, cards);
+  if (!source) throw Error("chronicle_scored_agenda_draw_source_missing");
+  return {
+    cardDefinitionId: opened.sourceDefinitionId, cardTitle: source,
+    title: "amount" in opened
+      ? translate("details.extraDrawOpened", { source, amount: opened.amount })
+      : translate("details.baseDrawSkipOpened", { source, count: opened.franchiseCounters }),
+  };
+}
+
+export function corpTurnStartQuestion(
   event: PublicGameEvent,
   translate: ChronicleTranslate,
   cards?: PublicCardPresentationsById,
 ): ChronicleItem | undefined {
-  const question = withdrawalQuestion(event, translate, cards);
+  const draw = scoredAgendaDrawQuestion(event, translate, cards);
+  const question = draw ?? (event.publicPayload.nextTurnSide === "corp" ? withdrawalQuestion(event, translate, cards) : undefined);
   if (!question) return;
   return {
     ...question,
-    id: `${event.eventId}:withdrawal-opened`,
+    id: `${event.eventId}:${draw ? "start-draw" : "withdrawal"}-opened`,
     actor: "corp", turnStartSide: "corp",
     category: "card", importance: "normal", visibility: "public",
     chips: [question.cardTitle], cardDetailLines: [], groupLabel: translate("group.card"),

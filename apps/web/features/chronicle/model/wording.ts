@@ -85,18 +85,6 @@ export function subjectFor(
   return isAi ? "Der Runner-Bot" : "Der Runner";
 }
 
-/** German fallback grammar follows the actual role, never a translated label
- * or a person's name. Bots are masculine; the human Corp role is feminine. */
-export function possessiveFor(
-  actor: Side | undefined,
-  viewer: ChronicleViewer,
-  isAi: boolean,
-): string {
-  if (!actor) return "die";
-  if (actor === viewer) return "deine";
-  return actor === "corp" && !isAi ? "ihre" : "seine";
-}
-
 export function phrase(subject: string, action: string): string {
   return `${subject} ${subject === "Du" ? "hast" : "hat"} ${action}`;
 }

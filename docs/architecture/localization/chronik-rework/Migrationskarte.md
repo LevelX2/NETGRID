@@ -1093,11 +1093,98 @@ die Wahl die handelnde Seite. Mit Zugkopf entfällt das eigene Präfix.
   Entscheidung das angegriffene Fort, sofern die Runüberschrift es
   nicht bereits nennt. Beim Abbruch gilt weiter die getrennte Angabe
   `jackOutAvoidedProgramTrashDefinitionIds`.
-- **12.9c.5b.4 offen** · Die übrigen direkten Wahlpfade verwenden in
-  `projection.ts` noch `prepareEvent` und `describeChoice`. Die Erkennung
-  der öffentlichen Ergebnisse schrittweise bei der jeweiligen Familie
-  bündeln. Auch den Effektfilter und den Tonpfad in `useActionCueEvents.ts`
-  vom zweiten Ereignisformatter lösen.
+- **12.9c.5b.4** · Bei gewerteten Agenden bindet
+  `public-choice-context.ts` das öffentliche Angebot an die offene
+  Karte im Punktebereich und die Zugvorschau. Die Antwort über
+  `scoredAgendaStartDrawDecision` und `selectedAdditionalDrawCount`
+  steht für die Wahl einer zusätzlichen Ziehung oder den Verzicht.
+  Beim Auslassen der Pflichtkarte trägt die öffentliche Markeränderung
+  die Entscheidung. Der private Wahlschlüssel entfällt. Der sichtbare
+  Eintrag nutzt in allen Sprachen den Kartentitel aus dem Katalog.
+  `chronicle-detail-localization.test.ts` prüft die tatsächlichen
+  Spielabläufe von 411, auch mit einer zweiten Kopie, der Auszahlung
+  von 410 und dem getrennten Markereinsatz von 1104, in Liveansicht
+  und Replay. Auch vor dem Reserveangebot von 1243 bleibt die
+  Entscheidung sichtbar. Das Würfelangebot von 25 hat eine eigene
+  Quelle und überschreibt die laufende Antwort nicht. Bei abweichendem
+  Zug, Markerbestand oder abweichender Menge bleibt die Frage erhalten.
+  Die spätere Kartenaktion von 411 bleibt eigenständig.
+- **11c · Würfelangebot offen** · Die Anzeige von 25 aus
+  `turnStartTagRollOpenedSourceDefinitionId`, Verzicht, Würfelserie
+  und Schutz samt möglicher Folgequelle getrennt prüfen.
+- **09a.1** · `resolveCorpMandatoryDraw` führt zuerst die Ziehung aus.
+  Die Pflichtkarte und vollständig gezogene Zusatzkarten haben jeweils
+  eigene Belege. Beim Einsatz des Franchisemarkers von 1104 und Zustimmung
+  bei 411 gelangt eine Karte ins HQ. Im Panel steht nur die Wirkung von
+  411. Eine Auswahl von 29 hält Karten zunächst zurück. Die passende
+  Antwort entfernt die offene Frage. Basis, Zusatzmenge, Rücklage und
+  tatsächlicher HQ-Zugang müssen dabei zusammenpassen. Beim Scheitern
+  nennt `mandatoryDrawDetail` in allen Detailstufen die erreichte Menge,
+  den Ausgang und die Zusatzquellen. Native Proben mit 0 bis 3 Restkarten,
+  allen drei Sichten, Sprachen und Replay in
+  `chronicle-detail-localization.test.ts`. Direkter und lokalisierter
+  Aufruf verwenden denselben Pfad.
+- **09a.2** · `corpDrawReplacement` und `groupDrawReplacementDetail`
+  verbinden Entnahme, Rücklage und HQ-Zugang der Strategieplanungsgruppe
+  für alle drei Sprachen und den deutschen Direktaufruf. Die bisherige
+  Schätzung in `choice-card.ts` ist entfallen. `chronicle-detail-localization.test.ts`
+  prüft Pflichtziehung, Basisaktion, 411, 500 und 1154 mit Liveansicht,
+  Beobachtersicht und Replay. Bei 21 bleibt die spätere HQ-Bewegung
+  getrennt. Bei 648 und dem Abwurfprotokoll nennt ein gemeinsamer Eintrag
+  beide Quellen. Über `corpDrawResultEffectId` bleibt eine weitere
+  gleich große Ziehung derselben Quelle erhalten. Auch beim gleichzeitigen
+  Creditgewinn erscheint die Ziehung einmal. Bei 683 steht die Neuordnung
+  vor der Ziehung.
+  Belege in `chronicle.test.ts`, `optional-score-draw-presentation.test.tsx`,
+  `corp-hand-discard-presentation.test.tsx` und `draw-run-alternatives-chronicle.test.ts`.
+- **09a.3** · `corpDrawChoiceOpened` beschreibt die Ersatzauswahl für
+Pflichtziehung, Basisaktion und Karteneffekte gemeinsam. Die Frage nennt
+die öffentliche Quelle und die Anzahl zur Wahl stehender Karten. Der
+vorläufige Zieheffekt zählt erst mit der Auflösung. Der Verlauf entfernt
+nur die zugehörige Frage und bewahrt eigenständige Folgen wie die zwei
+Credits von 507. Bei einer Versionslücke bleibt die Frage bestehen.
+Eine Bindung an Quelle und Umfang der Neuordnung bewahrt den Ablauf von
+683. Bereits ausgeführte HQ-Bewegung (674), Wahl der Ziehung (697)
+und Installation mit Preis (707) bleiben von der Frage getrennt. Sobald
+die Ziehung begonnen hat, sind Installationsmenge und Preis fest. Rez und
+Abgang der alten Region bleiben bei 652 eigenständig sichtbar. Bei
+1252 folgt das neue Reparaturangebot auf die Ziehung. Zwei gleich große
+Ziehungen von 628 behalten jeweils ihre eigene Auswahl und Rücklage.
+Belege in `chronicle-detail-localization.test.ts`,
+`optional-score-draw-presentation.test.tsx`,
+`draw-run-alternatives-chronicle.test.ts`, `assembly-yard-seven-chronicle.test.ts`,
+`maintenance-window-chronicle.test.ts` und dem Engine-Test zu 1223.
+- **09a.4 offen** · Unterbrochene Ziehungen und die Töne für tatsächlich
+gezogene Karten prüfen. Eine offene Ersatzwahl ist noch kein Kartenzug.
+Bei Abschluss die gewählte Menge und Ziehungen ohne Karte abgleichen.
+- **12.9c.5b.5** · `hasChoiceSummary` verbindet Wartungsfolgen,
+HQ-Auswahl, Neuordnung, Wertung mit Kartenwahl und Upgrade-Einbau mit der
+gemeinsamen Anzeige und Sichtbarkeitsprüfung. Der deutsche Direktaufruf
+enthält bei 1252 das Ziehangebot, bei 674 die HQ-Auswahl und bei 697 und
+707 den lokalisierten Kartennamen mit Wahl. Die Wartung einschließlich
+Zahlung und Leertrash nutzt durchgehend die Sprachkataloge. Verdeckte
+Ziele bleiben in beiden Aufrufen anonym. Bei 683 entscheidet derselbe
+Präsentationspfad über Beginn oder Abschluss der Neuordnung. Die Aktivierung
+mit null oder einer verbliebenen Karte zeigt unmittelbar die tatsächliche
+Ziehzahl. Belege in `draw-run-alternatives-chronicle.test.ts`,
+`chronicle-maintenance-payment.test.tsx`, `chronicle-choice-progress.test.tsx`,
+`maintenance-window-state-chronicle.test.ts` und `maintenance-window-chronicle.test.ts`.
+- **12.9c.5b.6** · `deriveEventPresentation` entscheidet für jede
+bestätigte Aktion über Hinweis und primären Ton. `useActionCueEvents`
+verwendet die Auswertung desselben Ereignisses auch bei ausgeblendetem
+Hinweis. Bereits lokal vertonte Aktionen erzeugen kein zweites Echo.
+Schaden und eigenständige Ressourceneffekte behalten ihren Tonpfad.
+Belege in `action-cues.test.ts` und `action-cue-history.test.ts`.
+- **12.9c.5b.6a** · Bei öffentlicher Reparaturanzahl oder der Antwort auf
+das zusätzliche Angebot nutzen auch deutsche Direktaufrufe den gemeinsamen
+Wartungstext. Die Antwort fasst nur die durch `effectId` gebundene Reparatur
+zusammen. Ein weiterer Effekt derselben Quelle bleibt sichtbar.
+Belege in `while-were-at-it-chronicle.test.tsx`, `chronicle-overhaul.test.ts`
+und `maintenance-window-chronicle.test.ts`.
+- **12.9c.5b.7 offen** · Die übrigen direkten Wahlpfade verwenden in
+`projection.ts` noch `prepareEvent` und `describeChoice`. Die Erkennung
+der öffentlichen Ergebnisse schrittweise bei der jeweiligen Familie
+bündeln und auch den Effektfilter prüfen.
 
 ## Zuordnung der aufgelösten Effekte
 

@@ -228,9 +228,11 @@ it.each(["de", "en", "fr"] as const)(
             expect(damageImpacts).toMatchObject([{ sourceDefinitionId: 724, amount: 2 }]);
           if (state.replacementWindow) expect(damageImpacts).toEqual([]);
         }
-        expect(deriveEventPresentation(
+        const repeated = deriveEventPresentation(
           { ...input, lastPresentedEventId: event.eventId }, options,
-        )).toEqual({ cues: [], damageImpacts: [] });
+        );
+        expect(repeated.cues).toEqual([]);
+        expect(repeated.damageImpacts).toEqual([]);
         const html = renderToStaticMarkup(
           <IntlProvider
             locale={locale}

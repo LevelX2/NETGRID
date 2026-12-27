@@ -26,12 +26,14 @@ import {
 } from "./chronicle";
 
 const TEST_CARD_PRESENTATIONS = {
+  29: { title: "Strategieplanungsgruppe", type: "asset" },
   214: { title: "AI Boon", type: "program" },
   219: { title: "Blink", type: "program" },
   535: { title: "Experimental AI", type: "asset" },
   306: { title: "Inside Job", type: "event" },
   373: { title: "Fall Guy", type: "resource" },
   374: { title: "Field Reporter for Ice and Data", type: "resource" },
+  411: { title: "Stärkung der Belegschaft", type: "agenda" },
   525: { title: "City Surveillance", type: "asset" },
   434: { title: "Ball and Chain", type: "ice" },
   440: { title: "Aschenputtel", type: "ice" },
@@ -289,14 +291,17 @@ describe("formatChronicleEvent", () => {
 
   it("shows Strategic Planning Group as a separate public draw-resolution entry", () => {
     const mandatoryDraw = formatChronicleEvent(
-      makeEvent("mandatory_draw", { actor: "corp" }),
+      makeEvent("mandatory_draw", {
+        actor: "corp", corpMandatoryDraw: true, corpMandatoryDrawCompleted: true,
+        corpMandatoryCardCount: 1, corpMandatoryTotalBaseDrawCount: 1, corpRdDrawnToHqCount: 1,
+      }),
       "corp",
     );
     const event = makeEvent("resolve_choice", {
       actor: "corp",
       choiceVisibility: "hidden_info_barrier",
       sourceDefinitionId: 29,
-      drawReplacementSourceTitle: "Strategic Planning Group",
+      drawReplacementSourceDefinitionId: 29,
       strategicPlanningGroupChoiceResolved: true,
       strategicPlanningGroupBaseDrawCount: 1,
       strategicPlanningGroupAdditionalDrawCount: 1,
@@ -310,7 +315,7 @@ describe("formatChronicleEvent", () => {
     const runnerItem = formatChronicleEvent(event, "runner");
 
     expect(mandatoryDraw.title).toContain("Pflichtkarte gezogen");
-    expect(mandatoryDraw.title).not.toContain("Strategic Planning Group");
+    expect(mandatoryDraw.title).not.toContain("Strategieplanungsgruppe");
     for (const [item, subject] of [
       [corpItem, "Du"],
       [runnerItem, "Die Korp"],
@@ -319,19 +324,10 @@ describe("formatChronicleEvent", () => {
         visibility: "public",
         cardDefinitionId: 29,
       });
-      expect(item.title).toContain(subject);
-      expect(item.title).toContain("Strategic Planning Group");
-      expect(item.title).toContain("eine zusätzliche Karte gezogen");
-      expect(item.title).toContain("eine der beiden gezogenen Karten unter F&E");
-      expect(item.chips).toEqual(
-        expect.arrayContaining([
-          "1 Basiskarte",
-          "+1 durch Strategic Planning Group",
-          "2 gezogen",
-          "1 nach HQ",
-          "1 unter F&E",
-        ]),
+      expect(item.title).toBe(
+        `${subject} – 2 Karten gezogen (1 + 1 durch Strategieplanungsgruppe). Eine unter F&E gelegt und 1 Karte ins HQ genommen.`,
       );
+      expect(item.chips).toEqual(["Strategieplanungsgruppe"]);
       expect(JSON.stringify(item)).not.toContain("must-not-appear");
     }
     expect(shouldSuppressChronicleEventItem(event)).toBe(false);
@@ -341,7 +337,8 @@ describe("formatChronicleEvent", () => {
     const item = formatChronicleEvent(
       makeEvent("resolve_choice", {
         actor: "corp",
-        drawReplacementSourceTitle: "Strategic Planning Group",
+        sourceDefinitionId: 29,
+        drawReplacementSourceDefinitionId: 29,
         strategicPlanningGroupChoiceResolved: true,
         strategicPlanningGroupBaseDrawCount: 3,
         strategicPlanningGroupAdditionalDrawCount: 1,
@@ -354,17 +351,9 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(item.title).toBe(
-      "Die Korp hat mit Strategic Planning Group eine zusätzliche Karte gezogen und eine der 4 gezogenen Karten unter F&E gelegt.",
+      "Die Korp – 4 Karten gezogen (3 + 1 durch Strategieplanungsgruppe). Eine unter F&E gelegt und 3 Karten ins HQ genommen.",
     );
-    expect(item.chips).toEqual(
-      expect.arrayContaining([
-        "3 Basiskarten",
-        "+1 durch Strategic Planning Group",
-        "4 gezogen",
-        "3 nach HQ",
-        "1 unter F&E",
-      ]),
-    );
+    expect(item.cardTitle).toBe("Strategieplanungsgruppe");
   });
 
   it("formats the real Corporate Shuffle sequence as separate SPG and HQ-shuffle entries", () => {
@@ -373,17 +362,9 @@ describe("formatChronicleEvent", () => {
     const hqShuffleItem = formatChronicleEvent(hqShuffleEvent, "runner");
 
     expect(spgItem.title).toBe(
-      "Die Korp hat mit Strategic Planning Group eine zusätzliche Karte gezogen und eine der 6 gezogenen Karten unter F&E gelegt.",
+      "Die Korp – 6 Karten gezogen (5 + 1 durch Strategieplanungsgruppe). Eine unter F&E gelegt und 5 Karten ins HQ genommen.",
     );
-    expect(spgItem.chips).toEqual(
-      expect.arrayContaining([
-        "5 Basiskarten",
-        "+1 durch Strategic Planning Group",
-        "6 gezogen",
-        "5 nach HQ",
-        "1 unter F&E",
-      ]),
-    );
+    expect(spgItem.cardTitle).toBe("Strategieplanungsgruppe");
     expect(hqShuffleItem.title).toBe(
       "Die Korp hat mit Corporate Shuffle eine verdeckte HQ-Karte in F&E gemischt.",
     );
@@ -5704,26 +5685,15 @@ describe("formatChronicleEvent", () => {
       actor: "corp",
       sourceDefinitionId: 411,
       cardDefinitionId: 411,
-      employeeEmpowermentStartDrawDecision: "draw",
-      drawnCards: 1,
-      resolvedEffects: [
-        {
-          effectId: 0,
-          kind: "draw_cards",
-          visibility: "public",
-          side: "corp",
-          amount: 1,
-          sourceDefinitionId: 411,
-          sourceTitle: "Employee Empowerment",
-          reason: "start_of_turn",
-        },
-      ],
+      scoredAgendaStartDrawDecision: "draw",
+      selectedAdditionalDrawCount: 1,
     });
     const skip = makeEvent("resolve_choice", {
       actor: "corp",
       sourceDefinitionId: 411,
       cardDefinitionId: 411,
-      employeeEmpowermentStartDrawDecision: "skip",
+      scoredAgendaStartDrawDecision: "skip",
+      selectedAdditionalDrawCount: 0,
     });
     const action = makeEvent("activated_card_ability", {
       actor: "corp",
@@ -5746,13 +5716,10 @@ describe("formatChronicleEvent", () => {
     });
 
     expect(formatChronicleEvent(optionalDraw, "runner").title).toBe(
-      "Die Korp hat Employee Empowerment genutzt und eine Karte zusätzlich gezogen.",
-    );
-    expect(formatChronicleEvent(optionalDraw, "runner").chips).toEqual(
-      expect.arrayContaining(["Start-of-turn", "Zusatzkarte"]),
+      "Die Korp: für das Pflichtziehen mit Stärkung der Belegschaft 1 zusätzliche Karte gewählt.",
     );
     expect(formatChronicleEvent(skip, "runner").title).toBe(
-      "Die Korp hat Employee Empowerment übersprungen.",
+      "Die Korp: auf das zusätzliche Ziehen durch Stärkung der Belegschaft verzichtet.",
     );
     expect(formatChronicleEvent(action, "runner").title).toBe(
       "Die Korp hat Employee Empowerment genutzt und 2 Karten gezogen.",

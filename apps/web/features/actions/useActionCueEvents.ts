@@ -4,16 +4,9 @@ import { useCardPreferences } from "../settings/useCardPreferences";
 import { useActionCuePreferences } from "../settings/useActionCuePreferences";
 import { useEffect, useRef } from "react";
 import type { ApiSidePayload, PublicEventIdentity } from "@netgrid/shared";
+import type { ChronicleTranslate } from "../../app/chronicle";
 import {
-  formatChronicleEvent,
-  type ChronicleTranslate,
-} from "../../app/chronicle";
-import {
-  actionSoundCountForAction,
-  actionSoundForActionType,
   coalesceActionCues,
-  confirmedActionFeedback,
-  cueOwnsAction,
   damageAudioCuesForEvent,
   deriveEventPresentation,
   turnStartAudioCue,
@@ -171,7 +164,7 @@ export function useActionCueEvents({
         cardPresentationsById: catalogCardPresentationsById,
       },
     );
-    const { cues, damageImpacts } = deriveEventPresentation(
+    const { cues, damageImpacts, actionSound } = deriveEventPresentation(
       {
         viewerSide: payload.side,
         playerView: payload.playerView,
@@ -193,7 +186,6 @@ export function useActionCueEvents({
     if (damageImpacts.length > 0)
       setDamageImpactQueue((current) => [...current, ...damageImpacts]);
     if (!audioEnabled) return;
-    const overlayEventIds = new Set(cues.filter(cueOwnsAction).map((cue) => cue.eventId));
     for (const event of newEvents) {
       let delay = ["play_event", "play_operation"].includes(
         eventActionType(event),
@@ -213,26 +205,8 @@ export function useActionCueEvents({
         }
         continue;
       }
-      if (overlayEventIds.has(event.eventId)) continue;
-      const item = formatChronicleEvent(
-        event,
-        payload.side,
-        { ...contextByEventId[event.eventId], translate: chronicleTranslate },
-      );
-      const actionType = eventActionType(event);
-      const { sound } = confirmedActionFeedback(event, item);
-      if (
-        sound &&
-        !(
-          locallySoundedEventIds.has(event.eventId) &&
-          sound === actionSoundForActionType(actionType, item.visibility)
-        )
-      )
-        playActionCueSound(
-          sound,
-          audioVolume,
-          actionSoundCountForAction(actionType, event.publicPayload),
-        );
+      const primary = actionSound(event);
+      if (primary) playActionCueSound(primary.sound, audioVolume, primary.soundCount);
     }
   }, [
     actionCuesEnabled,
