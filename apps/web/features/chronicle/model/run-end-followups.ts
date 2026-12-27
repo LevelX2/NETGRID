@@ -2,6 +2,7 @@ import type { PublicGameEvent } from "@netgrid/shared";
 import { fortSequenceOutcome } from "./fort-sequence";
 import { runEndBonusOffer } from "./reserved-run-start";
 import { lossAfterRepayment, repaymentItems } from "./run-credit-repayment";
+import { runEndCoreDamageItem } from "./run-temporary-credits";
 import { runSpendLimitSettlement } from "./run-spend-limit";
 import type { ChronicleContext, ChronicleTranslate } from "./types";
 
@@ -9,6 +10,7 @@ import type { ChronicleContext, ChronicleTranslate } from "./types";
 // the underlying action, its sound or the decision shown in the access modal.
 const followups = [
   ["fort_sequence_result", fortSequenceOutcome],
+  ["run_end_core_damage", runEndCoreDamageItem],
   ["run_spend_limit_settlement", runSpendLimitSettlement],
   ["run_credit_repayment", repaymentItems],
   ["run_start_loss_after_repayment", lossAfterRepayment],

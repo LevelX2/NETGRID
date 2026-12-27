@@ -29,14 +29,17 @@ export function presentation(
       ...context, ...(runGroupServerId ? { runGroupServerId } : {}),
     });
   }
-  function render(events: PublicGameEvent[], mode: "simple" | "medium" | "full") {
-    return accessibleCreditText(renderToStaticMarkup(
+  function renderMarkup(events: PublicGameEvent[], mode: "simple" | "medium" | "full") {
+    return renderToStaticMarkup(
       <IntlProvider locale={locale} messages={messages[locale]} timeZone="UTC" onError={e => { throw e; }}>
         <ChroniclePanel events={events} side={side} displayMode="text-card" detailMode={mode}
           cardLanguage={locale} cardDetailsById={{}} cardPresentationsById={cardPresentationsById}
           onFocusCard={() => {}} />
       </IntlProvider>,
-    ));
+    );
   }
-  return { ...context, render, show };
+  function render(events: PublicGameEvent[], mode: "simple" | "medium" | "full") {
+    return accessibleCreditText(renderMarkup(events, mode));
+  }
+  return { ...context, render, renderMarkup, show };
 }

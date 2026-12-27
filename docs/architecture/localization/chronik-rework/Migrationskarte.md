@@ -421,9 +421,23 @@ durch 1277. Zuerst wird jeder Treffer bestätigt, dann die Agenda.
 Erst danach erscheint das Ergebnis. Bei erfolgreichem Trace ohne
 Hardwareziel folgt der ICE-Schaden erst nach 310.
 
-**Anschlussfälle.** Für 310 den Chroniktext mit temporären Credits
-und der tatsächlichen Rückgabe prüfen.
-Bei 440 und 460 die offene Hardwarewahl im Chroniktext vom
+**Temporäre Run-Credits (04a.12.4g.4e.1c).** Der Runstart mit 310
+belegt das reine Run-Guthaben einschließlich der zusätzlichen Credits
+von 49. Nur bei offenem Run kündigt der Eintrag den noch ausstehenden
+Hirnschaden an. Sein Ergebnis erscheint am Runende vor der Abrechnung
+von 124 und vor den Einzügen. Die Rückgabe ist auch bei 0 Credits
+sichtbar. Geprüft mit 9, 6, 1 und 0 Restguthaben, sofortigem Runende,
+Zugriff, Flatline und Trace. Das Fort entfällt nur im passenden Runblock.
+Der öffentliche Beleg bestimmt auch bei abgekürzten Ereignisfolgen und
+bei einem anschließenden ICE-Treffer die Reihenfolge.
+
+**Sprachprüfung für die Überarbeitung der französischen Texte.** Beim
+Rez von 520 stimmen Kosten und Folgen. Die unveränderten Texte
+`actor.corp` und `details.sourceTrashed` ergeben noch „Le Corp“ und
+„Caisse … a été effacé“. Für die Korp und Kartennamen eine grammatisch
+passende Form prüfen.
+
+**Anschlussfälle.** Bei 440 und 460 die offene Hardwarewahl im Chroniktext vom
 bereits eingetretenen Rückzahlungsschaden unterscheiden und das Ergebnis
 einer späteren Wahl zeigen. Gegenprobe aus `per-card-followups.test.ts`.
 

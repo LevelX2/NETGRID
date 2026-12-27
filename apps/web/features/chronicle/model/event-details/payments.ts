@@ -1,3 +1,4 @@
+import { actionWithOutcomes } from "../wording";
 import type { PublicCreditGainWindow } from "@netgrid/shared";
 import { INVESTMENT_FIRM_ID } from "../card-ids";
 import type { EventDetailContext } from "../event-detail-context";
@@ -74,12 +75,7 @@ export function agendaPointRezDetail(
     return consequences.length
       ? {
           ...rez,
-          title: detail("actionWithOutcomes", {
-            action: rez.title!.replace(/\.$/u, ""),
-            outcomes: consequences
-              .map((result) => result.replace(/\.$/u, ""))
-              .join(" · "),
-          }),
+          title: actionWithOutcomes(facts.t, rez.title!, consequences),
         }
       : rez;
   }

@@ -1,3 +1,4 @@
+import { actionWithOutcomes } from "./wording";
 import { accessPositionFromPayload } from "../../actions/access-progress";
 import { endTurnSourceTrash } from "./leave-play-payment";
 import { rezPayment, rezPaymentText } from "./rez-payment";
@@ -69,6 +70,7 @@ export function chronicleEventSupplement(
     rezPaymentPresentedInTitle?: boolean;
     reportedInstallCost?: number;
     runActionReceipt?: { text: string; replacesTitle?: boolean };
+    temporaryGrant?: string[];
     runStartServerId?: string;
     runStartRoll?: PublicResolvedGameEffect;
     runStartTollOffer?: string;
@@ -108,6 +110,7 @@ export function chronicleEventSupplement(
     runStartOutcomes.push(...payments);
     if (grant) runStartOutcomes.push(grant.text);
   }
+  if (presentation.temporaryGrant) runStartOutcomes.push(...presentation.temporaryGrant);
   const installation = chronicleAccessedIceInstallation(p, context, presentation.runStartRoll);
   runStartOutcomes.push(...installation.beforeRun);
   const activation = activatedRun(event);
@@ -205,7 +208,7 @@ export function chronicleEventSupplement(
   const sacrificeRunOutcomes = p.resourceSacrificeRemoteRun?.stage === "banked"
     ? chronicleResourceSacrificeRemoteRun(p, context) : [];
   outcomes.push(...discardOutcomes, ...installation.lines, ...sacrificeRunOutcomes);
-  let hasCompactOutcomes = (!!activation && activation.kind !== "prepaid") ||
+  let hasCompactOutcomes = !!presentation.temporaryGrant || (!!activation && activation.kind !== "prepaid") ||
     discardOutcomes.length > 0 || installation.lines.length > 0 || sacrificeRunOutcomes.length > 0;
   if (typeof p.runnerTemporaryConnectionReturnsJson === "string") {
     const rows = JSON.parse(p.runnerTemporaryConnectionReturnsJson) as {
@@ -1703,12 +1706,7 @@ export function chronicleEventSupplement(
         : presentation.replaceGenericTitle && outcomes.length
           ? outcomes.join(" ")
           : hasCompactOutcomes
-            ? t("details.actionWithOutcomes", {
-                action: item.title.replace(/\.$/u, ""),
-                outcomes: outcomes
-                  .map((outcome) => outcome.replace(/\.$/u, ""))
-                  .join(" · "),
-              })
+            ? actionWithOutcomes(t, item.title, outcomes)
             : [item.title, ...outcomes].join(" "),
     description: [item.description, ...lines].filter(Boolean).join(" "),
   };

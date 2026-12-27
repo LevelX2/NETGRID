@@ -1,5 +1,6 @@
 import { runStartDecision } from "./run-start-movement";
 import { cardRunOpening } from "./card-run-opening";
+import { temporaryRunGrant } from "./run-temporary-credits";
 import { reservedRunActionReceipt, additionalRunActionReceipt } from "./reserved-run-start";
 import { runStartFunding } from "./run-credit-payment";
 import { paymentSupport } from "./payment-support";
@@ -304,6 +305,7 @@ export function formatSemanticChronicleEvent(
       })}: `
     : "";
   const opening = cardRunOpening(event);
+  const temporaryGrant = temporaryRunGrant(event, opening, context.cardPresentationsById, translate);
   const declared = opening?.redirectedFrom;
   const groupedTarget = runTargetInHeading(context.runGroupServerId, payload);
   const socialEngineeringPresentation = socialEngineeringChoice
@@ -1225,6 +1227,7 @@ export function formatSemanticChronicleEvent(
       rezPaymentPresentedInTitle: reportedRezPayment || runRezSurcharge !== undefined,
       ...(reportedInstallCost !== undefined ? { reportedInstallCost } : {}),
       ...(runAction ? { runActionReceipt: runAction } : {}),
+      ...(temporaryGrant ? { temporaryGrant } : {}),
       ...(opening && payload.serverId ? { runStartServerId: payload.serverId } : {}),
       ...(opening?.roll ? { runStartRoll: opening.roll } : {}),
       ...(runStartTollOffer ? { runStartTollOffer } : {}),

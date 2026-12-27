@@ -56,7 +56,7 @@ export function formatChronicleEffectItems(
   const payload = event.publicPayload;
   const actionType = stringValue(payload.actionType) ?? event.type;
   const opening = cardRunOpening(event);
-  const followups = runEndFollowups(event, cardPresentationsById, translate, context.runGroupServerId)
+  const followups: ChronicleItem[] = runEndFollowups(event, cardPresentationsById, translate, context.runGroupServerId)
     .map(({ item }) => item);
   // A run can close the Runner's turn and start the Corp's in one event.
   // Keep the order within each turn, including simultaneous income and choices.
@@ -154,6 +154,12 @@ export function formatChronicleEffectItems(
   const encounterTaxItem = encounterTaxChronicleItem(
     event, side, cardPresentationsById, translate, context,
   );
+  const traceHardwareWreckerItem = traceHardwareWreckerChronicleItem(
+    event, side, cardPresentationsById, translate,
+  );
+  // This trace ends the run before it deals its own damage.
+  const afterRun = payload.runEndDamagePosition === "beforeActionDamage";
+  if (afterRun && traceHardwareWreckerItem) followups.push(traceHardwareWreckerItem);
   if (translate) {
     const turnStartOrderItem = turnStartOrderChronicleItem(
       event,
@@ -170,12 +176,7 @@ export function formatChronicleEffectItems(
         cardPresentationsById,
         translate,
       ),
-      traceHardwareWreckerChronicleItem(
-        event,
-        side,
-        cardPresentationsById,
-        translate,
-      ),
+      afterRun ? undefined : traceHardwareWreckerItem,
       runnerForgoneActionChronicleItem(event, effects, translate),
     ].filter((item): item is ChronicleItem => item !== undefined);
     const insideJobAutoPassItem = insideJobAutoPassChronicleItem(
@@ -257,11 +258,6 @@ export function formatChronicleEffectItems(
     side,
     cardPresentationsById,
   );
-  const traceHardwareWreckerItem = traceHardwareWreckerChronicleItem(
-    event,
-    side,
-    cardPresentationsById,
-  );
   const tagGainItem = tagGainChronicleItem(
     event,
     side,
@@ -285,7 +281,7 @@ export function formatChronicleEffectItems(
     ...(encounterTaxItem ? [encounterTaxItem] : []),
     ...(successfulRunCreditItem ? [successfulRunCreditItem] : []),
     ...(payloadItem ? [payloadItem] : []),
-    ...(traceHardwareWreckerItem ? [traceHardwareWreckerItem] : []),
+    ...(!afterRun && traceHardwareWreckerItem ? [traceHardwareWreckerItem] : []),
     ...(tagGainItem ? [tagGainItem] : []),
     ...effectItems,
     ...turnEndTrashItems,

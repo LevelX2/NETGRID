@@ -187,6 +187,15 @@ export function ensurePeriod(value: string): string {
   return /[.!?]$/.test(value) ? value : `${value}.`;
 }
 
+export function actionWithOutcomes(
+  t: ChronicleTranslate, action: string, outcomes: readonly string[],
+): string {
+  return ensurePeriod(t("details.actionWithOutcomes", {
+    action: action.replace(/\.$/u, ""),
+    outcomes: outcomes.map(part => part.replace(/\.$/u, "")).join(" · "),
+  }));
+}
+
 export function uniqueChips(chips: string[]): string[] {
   return Array.from(new Set(chips));
 }

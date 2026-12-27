@@ -2,6 +2,8 @@ import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView, hashState, replayEvents } from "@netgrid/engine";
 import type { GameState } from "@netgrid/shared";
 import { expect, it } from "vitest";
+import { spendLimitSetup } from "../../../../tests/fixtures/chronicle-run-spend-limit";
+import { chronicleServerLabel } from "./model/chronicle-public-location";
 import { coreRunEnd, hardwareTrace, mixedRepaymentDamage } from "../../../../tests/fixtures/chronicle-run-damage";
 import { basicInjectionRun, celeritineAutoInjectFixture } from "../../../../tests/cards/celeritine-auto-inject/fixture";
 import { boostRun, celeritineBoosterFixture } from "../../../../tests/cards/celeritine-booster/fixture";
@@ -18,6 +20,7 @@ import { accessRevealFromLatestEvent } from "../actions/access-review-derivation
 import { accessPresentationOwnsActionCue } from "../actions/access-presentation";
 import { publicChronicleCardDefinitionIds } from "./chronicle-public-card-ids";
 import { coalesceActionCues, cueOwnsAction, damageAudioCuesForEvent, deriveEventPresentation, dismissDamageImpact, filterActionCues } from "../../app/action-cues";
+import { accessibleCreditText, markupAttributes, markupElementTexts, markupText } from "../../test-utils/markup";
 import { presentation } from "../../test-utils/chronicle-run-start";
 import { projectEngineEventToPublicEvent } from "../../../server/src/event-projection";
 import { spectatorEvent } from "../../../server/src/spectator-view";
@@ -49,7 +52,7 @@ function* repaymentViews(initial: GameState, result: GameState) {
         viewerSide: side, events: [end], playerView: getPlayerView(result, side),
         includeOwnCreditChanges: false, includeAutomaticEffectCues: true,
         translate: t, contextByEventId: { [end.eventId]: { cardPresentationsById: titles, translate: t } },
-      }, { matchEnded: false, actionCuesEnabled: true });
+      }, { matchEnded: !!result.winner, actionCuesEnabled: true });
       const cues = live?.cues;
       const visible = cues && filterActionCues(coalesceActionCues(null, [], cues),
         cue => !accessPresentationOwnsActionCue(cue.actionType)).queue.filter(cue => !cueOwnsAction(cue));
@@ -447,6 +450,99 @@ it.each(["access", "accessFlatline", "marker", "markerFlatline", "trace"] as con
         { sound: "damage_core", soundCount: marker ? 2 : 1 },
         { sound: "damage_meat", soundCount: kind === "trace" ? 2 : 1 },
       ]);
+    }
+  },
+);
+
+it.each(["access", "marker", "accessFlatline", "trace", "partial", "spent", "bonus"] as const)(
+  "reports the temporary run credits and the actual core hit (%s)", kind => {
+    const granted = kind === "bonus" ? 10 : 9;
+    function spend(all: boolean) {
+      const { initial } = spendLimitSetup({ ice: 473, breaker: true, credits: 0 });
+      if (kind === "bonus") {
+        addRunnerHandCard(initial, "modifier", 49);
+        installRunnerResourceForTest(initial, 49);
+      }
+      addRunnerHandCard(initial, "temporary", 310);
+      const start = apply(initial, offer(initial, "runner", a => a.type === "play_event" &&
+        a.source === "temporary" && a.payload?.serverId === "r1"));
+      expect(start.runner.credits).toBe(0);
+      expect(start.run?.runnerRunTemporaryCredits?.remaining).toBe(granted);
+      let result = choose(start, all ? "spend_9" : "spend_3");
+      for (let i = 0; i < (all ? 4 : 1); i++)
+        result = apply(result, offer(result, "runner", a => a.type === "pump_breaker"));
+      for (const type of ["break_subroutine", "continue_run", "jack_out"] as const)
+        result = apply(result, offer(result, "runner", a => a.type === type));
+      expect(result.runner.credits).toBe(0);
+      return { initial, result };
+    }
+    const limited = kind === "bonus" || kind === "partial" || kind === "spent";
+    const { initial, result } = limited ? spend(kind !== "partial") : coreRunEnd(kind);
+    const server = limited ? "r1" : kind === "marker" ? "archives" : "rd";
+    const returned = kind === "bonus" ? 1 : kind === "spent" ? 0 : kind === "partial" ? 6 : 9;
+    for (const { effects, events, end, titles, show, renderMarkup, visible, t, side, locale } of repaymentViews(initial, result)) {
+      const start = events[0]!;
+      const card = titles[310]!.title;
+      const fort = chronicleServerLabel(server, t);
+      const opening = show(start).title;
+      expect(opening).toContain(card);
+      expect(opening).toContain(fort);
+      expect(opening).toContain(t("details.runTemporaryGrant", { amount: granted }));
+      if (limited) expect(opening).toMatch(/\?$/u);
+      if (kind === "bonus")
+        expect(opening).toContain(t("details.runTemporaryBonus", { amount: 1, source: titles[49]!.title }));
+      const due = t("details.runEndCoreDue", { amount: 1 });
+      expect(opening.includes(due)).toBe(kind !== "marker");
+      if (kind !== "marker") expect(start.publicPayload.damageResolved).not.toBe(true);
+      expect(end.publicPayload.runEndCoreDamage?.returnedCredits).toBe(returned);
+      const grouped = effects(server);
+      const standalone = effects();
+      const item = grouped.find(i => i.cardDefinitionId === 310)!;
+      const single = standalone.find(i => i.cardDefinitionId === 310)!;
+      expect(item.title).toContain(t("details.runEndCoreHit", { source: card, amount: 1 }));
+      expect(item.title).toContain(t("details.runTemporaryReturn", { amount: returned }));
+      expect(item.title.includes(t("effect.flatline"))).toBe(kind === "accessFlatline");
+      expect(item.title).not.toContain(fort);
+      expect(single.title).toContain(fort);
+      expect(effects("hq")).toEqual(standalone);
+      expect(standalone.filter(i => i.cardDefinitionId === 310)).toHaveLength(1);
+      if (limited) expect(grouped.map(i => i.cardDefinitionId)).toEqual([310, 124]);
+      if (kind === "marker" || kind === "access") expect(grouped.map(i => i.cardDefinitionId)).toEqual([310, 1277]);
+      if (kind === "trace") {
+        const all = formatChronicleEffectItems(end, side, titles, t);
+        expect(all.map(i => i.cardDefinitionId)).toEqual([310, 440]);
+      }
+      if (visible && result.winner) expect(visible).toEqual([]);
+      else if (visible) expect(visible.filter(c => c.actionType === "run_end_core_damage").map(c => c.title))
+        .toEqual([single.title]);
+      if (locale === "de") expect(formatChronicleEffectItems(end, side, titles).find(i => i.id === single.id))
+        .toEqual(single);
+      const assertCoin = (html: string, value: number) => {
+        const filter = { name: "data-credit-amount", value: String(value) };
+        const unit = { de: "Credit", en: "credit", fr: "crédit" }[locale];
+        const label = `${value} ${unit}${value === 1 ? "" : "s"}`;
+        expect(markupElementTexts(html, "span", filter)).toContain(String(value));
+        expect(markupAttributes(html, "span", "aria-label")).toContain(label);
+        expect(markupText(html)).not.toContain(label);
+      };
+      for (const mode of modes) {
+        const html = renderMarkup(events, mode);
+        const text = accessibleCreditText(html);
+        assertCoin(html, granted);
+        if (kind === "bonus") assertCoin(html, 1);
+        expect(text.split(item.title), text).toHaveLength(2);
+        expect(text.split(t("details.runTemporaryGrant", { amount: granted })), text).toHaveLength(2);
+        if (kind === "bonus") expect(text.split(titles[49]!.title), text).toHaveLength(2);
+        expect(text.includes(due)).toBe(kind !== "marker");
+        expect(text.split(fort), text).toHaveLength(2);
+        if (kind !== "marker") {
+          const lastHtml = renderMarkup([end], mode);
+          if (returned) assertCoin(lastHtml, returned);
+          const last = accessibleCreditText(lastHtml);
+          expect(last, last).toContain(single.title);
+          expect(last).not.toContain(due);
+        }
+      }
     }
   },
 );

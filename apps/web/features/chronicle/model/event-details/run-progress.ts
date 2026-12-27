@@ -1,3 +1,4 @@
+import { actionWithOutcomes } from "../wording";
 import { runTargetInHeading } from "../chronicle-public-location";
 import { jackOutProgramOutcome, runCreditPaymentText } from "../run-credit-payment";
 import { rezPayment } from "../rez-payment";
@@ -381,10 +382,7 @@ export function passAndRunContinuationDetail(
     return {
       ...avoided?.card,
       title: payments.length
-        ? t("details.actionWithOutcomes", {
-            action: title.replace(/\.$/u, ""),
-            outcomes: payments.map((payment) => payment.replace(/\.$/u, "")).join(" · "),
-          })
+        ? actionWithOutcomes(t, title, payments)
         : title,
       description: detail(grouped ? "groupedJackOutNoAccess" : "jackOutNoAccess", { server }),
     };

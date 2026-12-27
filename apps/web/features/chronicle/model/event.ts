@@ -27,6 +27,7 @@ export function formatChronicleEvent(
     context.translate ||
     hasRunPaymentContext(event) ||
     opening?.reserved || opening?.runOnly || opening?.bonus || opening?.roll || opening?.ended ||
+    (opening && event.publicPayload.amounts?.temporaryRunCredits !== undefined) ||
     event.publicPayload.resolvedEffects?.some(isNegativeBreakerTrash) ||
     event.publicPayload.fortSequenceStart !== undefined ||
     event.publicPayload.fortSequenceResult?.stage === "unavailable" ||
