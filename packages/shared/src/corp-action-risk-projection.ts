@@ -13,6 +13,8 @@ export type CorpActionRiskProjection = Readonly<{
         complete: true;
         projectedView: Omit<PlayerView, "legalActions" | "publicEvents">;
         runnerWindow: CorpRunnerWindowRiskProjection;
+        /** Paid advancement still leaves both the shared purge and this free score legal. */
+        purgeAndScoreAvailable?: true;
         agendaInstallContinuations?: readonly CorpAgendaRiskContinuation[];
         /** Exact general credits after a newly offered, free score in projectedView. */
         freeScoreOutcomes?: readonly Readonly<{

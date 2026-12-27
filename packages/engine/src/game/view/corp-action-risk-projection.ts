@@ -401,6 +401,18 @@ function projectCorpActionRisk(
     projectedView,
     runnerWindow,
     ...(includeAgendaContinuations ? { agendaInstallContinuations } : {}),
+    ...(action.type === "advance_card" &&
+    _actions.some((a) => a.type === "purge_runner_virus_counters") &&
+    _actions.some(
+      (a) =>
+        a.type === "score_agenda" &&
+        a.source === action.source &&
+        !a.costs.length &&
+        !a.choiceRequirements?.length &&
+        !a.payload?.corpScoreLosesOnBadPublicity,
+    )
+      ? { purgeAndScoreAvailable: true as const }
+      : {}),
     ...(freeScoreOutcomes ? { freeScoreOutcomes } : {}),
   };
 }

@@ -1801,6 +1801,7 @@ export function corpRequiredEconomyNeeds(
   terminalFundingActionIds: string[],
   candidates: readonly ActionSemanticCandidate[],
   comparedScoreProtectionDrawIds: ReadonlySet<string> = new Set(),
+  virusPressure: CorpPlanDomain["virusPressure"] = [],
 ): CorpCorePlanDomain["economyNeeds"] {
   const projectsWithCurrentProtectionSupport = new Set(
     defenseNeeds.flatMap((need) =>
@@ -1945,6 +1946,32 @@ export function corpRequiredEconomyNeeds(
       },
     ];
   });
+  const virusFunding = virusPressure.flatMap((signal) => {
+    const needId = signal.fundingNeedId;
+    if (
+      !needId ||
+      !signal.drawRoute?.fundingClicks ||
+      !immediateFundingActionIds.includes(signal.actionId)
+    )
+      return [];
+    return [
+      {
+        kind: "parent_funding" as const,
+        needId,
+        gap: signal.drawRoute.fundingClicks,
+        actionIds: [signal.actionId],
+        parentPlanModuleId: "corp.respond_to_virus_pressure" as const,
+        parentPlanInstanceId: planInstanceIdForProposal({
+          moduleId: "corp.respond_to_virus_pressure",
+          dedupeKey: signal.pressureId,
+        }),
+        parentNeedId: needId,
+        parentPriorityClass: "P2" as const,
+        urgentForScore: false,
+        evidenceCode: signal.evidenceCode,
+      },
+    ];
+  });
   const punishFunding = punishCampaigns.flatMap((campaign) => {
     const route = campaign.routeContract;
     if (
@@ -1981,6 +2008,7 @@ export function corpRequiredEconomyNeeds(
       ...remoteFunding,
       ...ambushFunding,
       ...punishFunding,
+      ...virusFunding,
     ],
     (signal) => signal.needId,
   );

@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../visible-installed-root";
 import { visibleBugPreventsRez } from "../../runtime/visible-bug-rez-lock";
 import {
   type AiPlayerView,
@@ -108,7 +109,7 @@ export function buildCorpPurgeBoardFacts(view: AiPlayerView) {
       if (full) return full;
       const groups = [...ordinaryFort, ...runner, ...iceCounters().values()];
       for (const server of view.servers) {
-        for (const card of server.root) {
+        for (const card of visibleInstalledRoot(server)) {
           const group = visibleCardCounters(view.stateVersion, card, server.id);
           if (group) groups.push(group);
         }

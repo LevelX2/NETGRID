@@ -38,6 +38,7 @@ function scoreCause(d: Domain, h: Head, version: number) {
   switch (u.basis) {
     case "win":
       return { ...source, category: "win", reason: u.basis } as const;
+    case "advance_before_draw_rescue":
     case "last_draw_survival":
     case "terminal_protection":
     case "prevent_steal":

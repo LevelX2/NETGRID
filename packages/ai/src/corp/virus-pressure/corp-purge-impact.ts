@@ -129,6 +129,11 @@ function evaluatePurge(
       ? debt
       : actionClickCost(action);
   if (!Number.isSafeInteger(clickCost) || clickCost <= 0) return undefined;
+  // Removing the shared counters takes effect before the entire debt is paid.
+  const minimumClicks =
+    action.type === "purge_runner_virus_counters"
+      ? action.payload?.actionCapacityMinimumAvailableActions
+      : clickCost;
   const remainingDeckCards =
     input.playerView.own.stackOrRdCount -
     (localProjection?.netRdConsumption ?? 0);
@@ -196,7 +201,8 @@ function evaluatePurge(
         isFiniteNonNegativeInteger(debt))) &&
     view.activeSide === "corp" &&
     view.timingPoint === "corp_action.main" &&
-    clickCost <= view.own.clicks &&
+    isFiniteNonNegativeInteger(minimumClicks) &&
+    minimumClicks <= view.own.clicks &&
     activeCounterTotal > 0 &&
     hasVirusDraws &&
     hasMandatoryDrawShortfall &&
@@ -256,6 +262,10 @@ function evaluatePurge(
     criticalIceCount,
     recurringActionLoss,
     clickCost,
+    ...(action.type === "purge_runner_virus_counters" &&
+    isFiniteNonNegativeInteger(minimumClicks)
+      ? { minimumClicks }
+      : {}),
     removesMandatoryDrawShortfall,
   };
 }

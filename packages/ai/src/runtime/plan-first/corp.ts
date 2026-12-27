@@ -145,7 +145,11 @@ import { corpClassicDeflectorDefenseChoiceSignal } from "../../corp/defense/defe
 import { buildCorpScoringRemoteDiscovery } from "../../corp/scoring-remote/scoring-remote-discovery";
 import { corpAvailableRemoteRezCredits } from "../../corp/defense/corp-defense-remote-rez-budget";
 import { uniqueBy } from "../collection";
-import { buildCorpVirusPressureSignals } from "../../corp/virus-pressure/virus-pressure-signals";
+import { bindAdvanceBeforePurge } from "../../corp/score/score-after-removal";
+import {
+  buildCorpVirusPressureSignals,
+  virusPressureReason,
+} from "../../corp/virus-pressure/virus-pressure-signals";
 import { maintenanceReceiverSupports } from "../../corp/defense/maintenance-current-head";
 import { maintenancePreparationSignal } from "../../corp/defense/maintenance-preparation";
 import { scoreNormalAdvanceChoiceSignals } from "../../corp/score/score-normal-advance-choice";
@@ -559,6 +563,7 @@ function corpExactExecutableNonEconomyPlanOwnsAction(
   return (
     domain.virusPressure.some(
       (signal) =>
+        !signal.fundingNeedId &&
         signal.purgeUseful &&
         signal.stateVersion === candidate.stateVersion &&
         signal.actionId === candidate.actionId,
@@ -919,7 +924,9 @@ function buildCorpDomain(
       (project) => `score-support:${project.projectId}`,
     ),
   );
+  const virusPressure = buildCorpVirusPressureSignals(input);
   const economyNeeds = buildCorpEconomySignals({
+    virusPressure,
     input,
     ...(resources
       ? { observeFunding: resources.funding, campaignChecks: resources.campaigns,
@@ -944,22 +951,13 @@ function buildCorpDomain(
       need.parentPlanModuleId !== "corp.score_agenda" ||
       !replacedScoreFundingIds.has(need.needId),
   );
-  const virusPressure = buildCorpVirusPressureSignals(input);
   if (strategy?.ownerDecisions)
     for (const signal of virusPressure)
       strategy.ownerDecisions.push({
         module: "corp.respond_to_virus_pressure",
         action: signal.actionId,
         subject: signal.pressureId,
-        reason: !signal.virusCounters
-          ? "no_counters"
-          : !signal.purgeUseful
-            ? "no_purge_benefit"
-            : signal.removesMandatoryDrawShortfall
-              ? "mandatory_draw_rescue"
-              : signal.critical
-                ? "critical_pressure"
-                : "useful_purge",
+        reason: virusPressureReason(signal),
         retained: signal.purgeUseful && signal.virusCounters > 0,
       });
   // Recipient support must be an existing current route from the complete
@@ -1053,7 +1051,7 @@ function buildCorpDomain(
           ![...paidAdvancement, ...advanceRewards.score].some(
             (reward) => reward.projectId === project.projectId,
           ),
-      ),
+      ).map((project) => bindAdvanceBeforePurge(input, project, virusPressure)),
       ...advanceRewards.score,
     ],
     remoteProjects,
