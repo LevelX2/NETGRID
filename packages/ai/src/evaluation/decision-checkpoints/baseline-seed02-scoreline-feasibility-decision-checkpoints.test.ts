@@ -84,7 +84,10 @@ describe("baseline Seed 02 shared scoreline feasibility checkpoints", () => {
       currentClicks: 3,
       currentTurnClosableActionIds: [],
     });
-    expect(result.selectedAction?.source).toBe("c386");
+    const tagEngine = result.input.playerView.own.gripOrHq.find(
+      (card) => card.definitionId === 522,
+    )!;
+    expect(result.selectedAction?.source).toBe(tagEngine.instanceId);
 
     const lastDrawInput = structuredClone(result.input);
     lastDrawInput.playerView.opponent.agendaPoints = 0;
@@ -105,7 +108,7 @@ describe("baseline Seed 02 shared scoreline feasibility checkpoints", () => {
     input.playerView.opponent.agendaPoints = 0;
     input.playerView.opponent.scoreArea = [];
     const agenda = syntheticAgenda();
-    const install = syntheticAgendaInstall(agenda);
+    const install = syntheticAgendaInstall(agenda, input.playerView.stateVersion);
     input.playerView.own.gripOrHq.push(agenda);
     input.legalActions.push(install);
     input.playerView.legalActions.push(install);
@@ -138,7 +141,7 @@ function syntheticAgenda(): VisibleCard {
   } as VisibleCard;
 }
 
-function syntheticAgendaInstall(agenda: VisibleCard): LegalAction {
+function syntheticAgendaInstall(agenda: VisibleCard, stateVersion: number): LegalAction {
   return {
     actionId: "corp.install.synthetic-one-advance-agenda.r1",
     side: "corp",
@@ -149,7 +152,7 @@ function syntheticAgendaInstall(agenda: VisibleCard): LegalAction {
     costs: [{ clicks: 1 }],
     targetRequirements: [],
     visibility: "private_to_actor",
-    expiresAtStateVersion: 413,
+    expiresAtStateVersion: stateVersion,
     payload: {
       cardId: agenda.instanceId,
       serverId: "r1",

@@ -163,6 +163,14 @@ for (const role of ["user", "admin"] as const) {
       "https://github.com/LevelX2/NETGRID",
     );
     await expect(project).toHaveAttribute("target", "_blank");
+    const updates = page.getByRole("link", { name: de.Settings.whatsNew });
+    await expect(updates).toBeVisible();
+    await expect(updates).toHaveAttribute(
+      "href",
+      "https://github.com/LevelX2/NETGRID/wiki/Update-History",
+    );
+    await expect(updates).toHaveAttribute("target", "_blank");
+    await expect(updates).toHaveAttribute("rel", "noopener noreferrer");
     const info = page.getByRole("dialog");
     await page.getByRole("button", { name: de.About.link }).click();
     await expect(info).toContainText("Richard Garfield");
@@ -197,6 +205,7 @@ for (const role of ["user", "admin"] as const) {
       .getByRole("button", { name: de.ServerOverview.collapseNotice })
       .click();
     await page.setViewportSize({ width: 390, height: 844 });
+    await expect(updates).toBeVisible();
     await expect(page.getByText("Heute Freibier!")).toHaveCount(0);
     await page.screenshot({
       path: testInfo.outputPath("mobile.png"),

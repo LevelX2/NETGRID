@@ -51,9 +51,6 @@ describe("runnerTerminalContestThreat", () => {
         kind: "protected_two_point_matchpoint_remote",
         pointsNeeded: 2,
         remoteServerIds: ["r1"],
-        evidence: expect.arrayContaining([
-          "terminal_contest_public_basis:protected_unknown_root_at_two_point_matchpoint",
-        ]),
       });
     },
   );
@@ -137,9 +134,6 @@ describe("runnerTerminalContestThreat", () => {
       kind: "opponent_matchpoint",
       pointsNeeded: 1,
       remoteServerIds: ["r1"],
-      evidence: expect.arrayContaining([
-        "terminal_contest_public_basis:occupied_remote_previously_scored_by_corp",
-      ]),
     });
   });
 

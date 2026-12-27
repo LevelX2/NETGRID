@@ -1,3 +1,4 @@
+import { assertReplayFacts } from "./test-fixtures/compact-input.test-support";
 import { currentOffer } from "./test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
@@ -102,16 +103,21 @@ it("retains a capped known path when the unknown ICE risk is absent", () => {
 it("rejects the native unsafe optional head through the existing plan owner", () => {
   const cp = checkpoint(),
     value = input();
-  expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
+  assertReplayFacts(cp.validation);
   restoreAiRuntimeCheckpoint(
     value,
     value.ownDeckSnapshot!.deckSnapshotId,
     cp.runtime,
   );
   const decision = chooseAiAction(value);
-  expect(decision.actionId).not.toContain(
-    "wilson-weeflerunner-apprentice_1.rd.",
+  const cappedOffers = value.legalActions.filter(
+    (action) =>
+      action.type === "start_run" &&
+      action.payload?.serverId === "rd" &&
+      action.payload?.runSpendingCap !== undefined,
   );
+  expect(cappedOffers).toHaveLength(1);
+  expect(decision.actionId).not.toBe(cappedOffers[0]!.actionId);
   expect(value.legalActions.some((x) => x.actionId === decision.actionId)).toBe(
     true,
   );

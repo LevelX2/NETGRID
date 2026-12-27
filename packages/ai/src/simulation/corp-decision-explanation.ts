@@ -2,8 +2,18 @@ import {
   explainPlanCompetition,
   matchesPlanPreview,
 } from "./corp-plan-comparison-explanation";
-import { explainAgendaExposure } from "./corp-agenda-exposure";
+import { explainAgendaGaps, explainScoreRoutes } from "./corp-score-routes";
+import {
+  explainAgendaExposure,
+  verifyAgendaOrigins,
+} from "./corp-agenda-exposure";
 import { matchesExecutedHead } from "./corp-ice-competition";
+import {
+  explainIncome,
+  explainIncomeChecks,
+  explainInvestments,
+} from "./corp-economy-routes";
+import { explainIceRoutes } from "./corp-ice-routes";
 import { explainIceDestination } from "./corp-ice-destination-explanation";
 import { compareCorpFirstClick } from "./corp-first-click-comparison";
 import type { CorpStrategyBatch } from "./corp-strategy-recorder";
@@ -14,6 +24,7 @@ import {
   measuredTrial,
 } from "../plans/corp-measured-choice";
 import { explainCorpCredits } from "./corp-credit-follow-up";
+import { explainPriorities } from "./corp-priority-explanation";
 import { explainProtectionDraws } from "./corp-protection-draw";
 import { explainSearchCoverage } from "./corp-search-coverage";
 import {
@@ -559,6 +570,7 @@ export function explainCorpDecisions(batch: CorpStrategyBatch) {
       observation.index !== w.index ||
       applied.actionIndex !== w.index ||
       observation.version !== applied.stateVersion ||
+      (observation.hand && observation.hand.version !== observation.version) ||
       w.before.stateVersion !== applied.stateVersion ||
       !observation.legal.some(
         (a) => a.action === applied.actionId && a.type === applied.actionType,
@@ -566,6 +578,11 @@ export function explainCorpDecisions(batch: CorpStrategyBatch) {
     )
       throw Error("corp_explanation:missing_or_stale_observation");
     const agendaExposure = explainAgendaExposure(observation);
+    verifyAgendaOrigins(
+      observation,
+      w.domain?.discovered ?? [],
+      w.domain?.reconciled ?? [],
+    );
     const c = w.domain?.search.strategicChoice;
     const validateSites = (
       scope: typeof observation.waitWindow,
@@ -637,31 +654,14 @@ export function explainCorpDecisions(batch: CorpStrategyBatch) {
     )
       throw Error("corp_explanation:requested_ice_binding");
     const iceDestination = explainIceDestination(batch, k);
-    if (w.domain && ((!c && !iceDestination) || !observation.admission))
+    const iceTrial =
+      !!iceDestination || observation.procedure === "ice_priority";
+    if (w.domain && ((!c && !iceTrial) || !observation.admission))
       throw Error("corp_explanation:missing_search");
     const decision = c ? explainOptions(batch, w, c) : null;
-    const candidates = observation.heads.map((h) => {
-      const option = decision?.options.find(
-        (o) => o.binding.candidate === h.candidate,
-      );
-      const merged = observation.merged.find(
-        (m) => m.candidate === h.candidate,
-      );
-      const rejected = c?.rejected.find((e) => e.candidate === h.candidate);
-      return {
-        ...h,
-        option: option?.index ?? null,
-        into: merged?.into ?? null,
-        outcome:
-          h.stage === "duplicate" || h.stage === "other_executor"
-            ? h.stage
-            : (merged?.reason ??
-              rejected?.reason ??
-              (option ? "presented" : "not_observed")),
-      };
-    });
+    // Confirm the chosen step before attributing it to a scoring project.
     if (
-      !iceDestination &&
+      !iceTrial &&
       (w.kind === "plan" || decision?.competition) &&
       (applied.resolution.kind !== "plan" ||
         (decision?.competition &&
@@ -677,6 +677,34 @@ export function explainCorpDecisions(batch: CorpStrategyBatch) {
           applied.resolution.candidateId)
     )
       throw Error("corp_explanation:execution_binding");
+    const score = explainScoreRoutes(w, applied);
+    const candidates = observation.heads.map((h) => {
+      const option = decision?.options.find(
+        (o) => o.binding.candidate === h.candidate,
+      );
+      const merged = observation.merged.find(
+        (m) => m.candidate === h.candidate,
+      );
+      const rejected = c?.rejected.find((e) => e.candidate === h.candidate);
+      return {
+        ...h,
+        score: score.link(h, option?.binding),
+        option: option?.index ?? null,
+        into: merged?.into ?? null,
+        outcome:
+          h.stage === "duplicate" || h.stage === "other_executor"
+            ? h.stage
+            : (merged?.reason ??
+              rejected?.reason ??
+              (option ? "presented" : "not_observed")),
+      };
+    });
+    if (
+      applied.selection === "direct" &&
+      w.comparison?.winner.root === "corp.score_agenda" &&
+      candidates.filter((h) => h.score?.executed).length !== 1
+    )
+      throw Error("corp_explanation:score_execution");
     const offers = w.planOffers;
     if (
       offers &&
@@ -733,10 +761,15 @@ export function explainCorpDecisions(batch: CorpStrategyBatch) {
       version: applied.stateVersion,
       kind: w.kind,
       credits: w.features.corpCredits,
+      priorities: explainPriorities(w, applied),
       protectionDraws: explainProtectionDraws(w),
+      investments: explainInvestments(w, applied),
+      income: explainIncome(w, applied),
+      incomeChecks: explainIncomeChecks(w, applied),
       creditUse: credits.get(w.index) ?? null,
       clicks: w.features.clicks,
       agendaExposure,
+      agendaGaps: explainAgendaGaps(w, observation),
       observation,
       proposals,
       candidates,
@@ -744,12 +777,14 @@ export function explainCorpDecisions(batch: CorpStrategyBatch) {
       ...(iceDestination ? { iceDestination } : {}),
       defense: w.domain
         ? {
+            ...explainIceRoutes(w, applied),
             band: w.domain.band,
             excluded: w.domain.exclusions,
             sites: w.domain.sites,
           }
         : null,
       score: w.domain?.discovered ?? [],
+      scoreRoutes: score.routes,
       binding: w.domain?.binding ?? null,
       reviews:
         batch.positionReviews?.filter(

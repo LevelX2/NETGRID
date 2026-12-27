@@ -40,6 +40,18 @@ const PRECISION_BRIBERY = 204;
 const CORPORATE_GUARD_R_TEMPS = 104;
 const VIRAL_BREEDING_GROUND = 67;
 
+function expectSelectedScoreStep(
+  portfolio: ReturnType<typeof residentPlanPortfolioSnapshot>,
+  actionId: string,
+) {
+  expect(portfolio?.instances.find(
+    (instance) => instance.instanceId === portfolio.executorInstanceId,
+  )).toMatchObject({
+    moduleId: "corp.score_agenda",
+    moduleState: { kind: "score", signal: { actionIds: [actionId] } },
+  });
+}
+
 describe("plan-first Corp card variant contracts", () => {
   beforeEach(() => {
     resetResidentPlanPortfolioMemory();
@@ -55,9 +67,7 @@ describe("plan-first Corp card variant contracts", () => {
     });
 
     const decision = chooseCorpAction(fixture.input);
-    const portfolio = JSON.stringify(
-      residentPlanPortfolioSnapshot(fixture.input),
-    );
+    const portfolio = residentPlanPortfolioSnapshot(fixture.input);
 
     expect(decision.actionId).toBe(fixture.overtime?.actionId);
     expect(decision.decisionDebug?.planKind).toBe("corp.score_agenda");
@@ -67,8 +77,8 @@ describe("plan-first Corp card variant contracts", () => {
         "plan_assessment_evidence:corp_same_turn_score_conversion:gain_action_capacity",
       ]),
     );
-    expect(portfolio).toContain('"actionIds":["play-overtime"]');
-    expect(portfolio).not.toContain(fixture.installPrepared.actionId);
+    expectSelectedScoreStep(portfolio, fixture.overtime!.actionId);
+    expect(JSON.stringify(portfolio)).not.toContain(fixture.installPrepared.actionId);
   });
 
   it("keeps Hostile Takeover protection unknown without native after-install facts or Overtime", () => {
@@ -91,9 +101,7 @@ describe("plan-first Corp card variant contracts", () => {
     });
 
     const decision = chooseCorpAction(fixture.input);
-    const portfolio = JSON.stringify(
-      residentPlanPortfolioSnapshot(fixture.input),
-    );
+    const portfolio = residentPlanPortfolioSnapshot(fixture.input);
 
     expect(decision.actionId).toBe(fixture.overtime?.actionId);
     expect(decision.decisionDebug?.planKind).toBe("corp.score_agenda");
@@ -103,8 +111,8 @@ describe("plan-first Corp card variant contracts", () => {
         "plan_assessment_evidence:corp_same_turn_score_conversion:gain_action_capacity",
       ]),
     );
-    expect(portfolio).toContain('"actionIds":["play-overtime"]');
-    expect(portfolio).not.toContain(fixture.installPrepared.actionId);
+    expectSelectedScoreStep(portfolio, fixture.overtime!.actionId);
+    expect(JSON.stringify(portfolio)).not.toContain(fixture.installPrepared.actionId);
   });
 
   it("keeps Corporate Downsizing protection unknown without native after-install facts or Overtime", () => {
@@ -126,9 +134,7 @@ describe("plan-first Corp card variant contracts", () => {
 
     const decision = chooseCorpAction(fixture.input);
     const debug = JSON.stringify(decision.decisionDebug);
-    const portfolio = JSON.stringify(
-      residentPlanPortfolioSnapshot(fixture.input),
-    );
+    const portfolio = residentPlanPortfolioSnapshot(fixture.input);
 
     expect(decision.actionId).toBe(fixture.annualReviews.actionId);
     expect(decision.decisionDebug?.planKind).toBe("corp.defend_servers");
@@ -143,9 +149,23 @@ describe("plan-first Corp card variant contracts", () => {
     expect(decision.consideredActionIds).toContain(
       fixture.annualReviews.actionId,
     );
-    expect(portfolio).toContain(
-      `"actionId":"${fixture.annualReviews.actionId}"`,
-    );
+    const expectSelectedProtectionDraw = (
+      snapshot: ReturnType<typeof residentPlanPortfolioSnapshot>,
+    ) => expect(snapshot?.instances.find(
+      (instance) => instance.instanceId === snapshot.executorInstanceId,
+    )).toMatchObject({
+      moduleId: "corp.defend_servers",
+      moduleState: {
+        kind: "defense",
+        signals: expect.arrayContaining([
+          expect.objectContaining({
+            kind: "score_protection_draw",
+            actionId: fixture.annualReviews.actionId,
+          }),
+        ]),
+      },
+    });
+    expectSelectedProtectionDraw(portfolio);
     expect(debug).not.toContain("develop%3Aannual-reviews");
     expect(debug).not.toContain("corp_card_development");
   });
@@ -191,7 +211,7 @@ describe("plan-first Corp card variant contracts", () => {
     bindCurrentStateVersion(input);
 
     const decision = chooseCorpAction(input);
-    const portfolio = JSON.stringify(residentPlanPortfolioSnapshot(input));
+    const portfolio = residentPlanPortfolioSnapshot(input);
 
     expect(decision.actionId).toBe(unlock.actionId);
     expect(decision.decisionDebug?.planKind).toBe("corp.score_agenda");
@@ -202,7 +222,7 @@ describe("plan-first Corp card variant contracts", () => {
         "plan_assessment_evidence:corp_score_remote_creation_lock_removal:agenda-lock:new_remote",
       ]),
     );
-    expect(portfolio).toContain(`"actionIds":["${unlock.actionId}"]`);
+    expectSelectedScoreStep(portfolio, unlock.actionId);
   });
 
   it("keeps Viral Breeding Ground program-bounce targeting inside the ambush plan", () => {

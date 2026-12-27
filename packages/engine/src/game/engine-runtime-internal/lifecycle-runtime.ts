@@ -1,3 +1,5 @@
+import { orderBatchDepartureDamage } from "../install/runner-departure-journal";
+import { noteTrashedProgramForReserve } from "../install/trashed-program-reserve";
 import { currentExecution } from "../../mechanics/execution-stack";
 import {
   bindChoiceSource,
@@ -208,10 +210,12 @@ export function createLifecycleRuntime(
     });
     const snapshots = allowed.map((cardId) => {
       const definition = deps.definitionFor(state, cardId);
+      const instance = deps.mustInstance(state.cardInstances, cardId);
+      const program = definition.type === "program" || !!instance.installedAsRunnerProgram;
       if (
         definition.type !== "hardware" &&
         definition.type !== "resource" &&
-        definition.type !== "program"
+        !program
       )
         throw new Error(
           "Der geordnete Batch-Trash unterstützt nur Hardware, Ressourcen und Programme.",
@@ -227,12 +231,12 @@ export function createLifecycleRuntime(
       return {
         cardId,
         definition,
-        instance: deps.mustInstance(state.cardInstances, cardId),
+        instance,
         replacement: runnerHardwareTrashReplacement(state, cardId),
         hostedIds: deps.hostedCardsOn(state, cardId),
         microtechBackedIds: microtechHostedProgramIds(state, cardId),
         programMemoryCost:
-          definition.type === "program" &&
+          program &&
           runnerProgramUsesMemory(state, cardId)
             ? runnerInstalledProgramMemoryCost(state, cardId)
             : 0,
@@ -243,6 +247,8 @@ export function createLifecycleRuntime(
     // hosted-card, memory, or other consequential processing begins.
     // Clear ordered hosts in the simultaneous zone-move stage first. A
     // separately targeted active child is then already removed as collateral.
+    const resources = state.runner.rig.resources.slice();
+    const previousCount = state.pendingRunnerOwnDepartureDamage?.length ?? 0;
     const hostFirst = snapshots
       .slice()
       .sort(
@@ -263,13 +269,15 @@ export function createLifecycleRuntime(
       const trashed = moveCard(
         state,
         snapshot.cardId,
-        { side: "runner", zone: snapshot.replacement ? "grip" : "heap" },
+        snapshot.instance.installedAsRunnerProgram?.removeFromGameOnLeavePlay
+          ? { side: "special", zone: "removed_from_game", visibility: "public" }
+          : { side: "runner", zone: snapshot.replacement ? "grip" : "heap" },
         { faceup: true, rezzed: true },
       );
       for (const id of siblingPrograms ?? [])
         if (id !== snapshot.cardId && state.runner.heap.includes(id))
           orderedHostCollateral.add(id);
-      if (!snapshot.replacement)
+      if (trashed.zone.zone === "heap")
         settleArchiveServiceForTrash(state, trashed, actor);
       if (directReturn)
         recordRunnerHardwareTrashReplacement(
@@ -281,15 +289,33 @@ export function createLifecycleRuntime(
         );
     }
 
+    orderBatchDepartureDamage(state, previousCount, resources);
     for (const snapshot of snapshots) {
-      deps.executeCardImplementationLifecycleEffects(
-        deps.cardImplementationRuntimeDeps,
-        state,
-        legalAction,
-        snapshot.definition,
-        snapshot.cardId,
-        "on_leave_play",
-      );
+      if (snapshot.definition.type === "program" && !orderedHostCollateral.has(snapshot.cardId))
+        noteTrashedProgramForReserve(state, snapshot.cardId);
+      // A simultaneous payment is the Runner's own consequence, just like
+      // the damage. Neither player's heap order decides which happens first.
+      const simultaneousPayment =
+        (state.pendingRunnerOwnDepartureDamage?.length ?? 0) > previousCount &&
+        !snapshot.instance.maintenance &&
+        cardImplementationForDefinitionId(snapshot.definition.id)?.lifecycle
+          ?.on_leave_play?.some(effect => effect.kind === "pay_credits_or_lose_game");
+      if (simultaneousPayment) {
+        const payments = (state.pendingRunnerDeparturePayments ??= { sources: [] });
+        payments.sources.push({
+          sourceCardId: snapshot.cardId,
+          sourceDefinitionId: snapshot.definition.id,
+        });
+      } else {
+        deps.executeCardImplementationLifecycleEffects(
+          deps.cardImplementationRuntimeDeps,
+          state,
+          legalAction,
+          snapshot.definition,
+          snapshot.cardId,
+          "on_leave_play",
+        );
+      }
       for (const hostedId of snapshot.hostedIds) {
         const hostedDefinition = deps.definitionFor(state, hostedId);
         if (snapshot.microtechBackedIds.includes(hostedId))

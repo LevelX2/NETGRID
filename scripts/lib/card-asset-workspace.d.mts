@@ -32,6 +32,9 @@ export type AssetWorkspace = {
   }> | null;
   productionVersion: string | null;
   draftRoot: string | null;
+  resolveTestImage(
+    request: Required<Omit<GameImageRequest, "language">>,
+  ): ImageResolution;
   resolveGameImage(request: GameImageRequest): ImageResolution;
   resolveProductionImage(request: ProductionImageRequest): ImageResolution;
   hasProductionBinding(request: ProductionImageRequest): boolean;

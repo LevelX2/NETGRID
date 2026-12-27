@@ -92,11 +92,14 @@ describe("public origin of a pending credit gain", () => {
       },
     });
   });
-  it("resolves with the same origin when the journal has been truncated", () => {
+  it("requires the private journal anchor but keeps the origin in a truncated public view", () => {
     const f = fixture(1, true, true);
     const pending = run(f.state);
-    const next = choose({ ...pending, eventLog: [] }, "redirect_0");
-    const shown = receipts(next, "runner");
+    expect(() => choose({ ...pending, eventLog: [] }, "redirect_0")).toThrow(
+      "run_end_credit_progress_invalid",
+    );
+    const next = choose(pending, "redirect_0");
+    const shown = receipts(next, "runner").slice(-1);
     expect(shown.map((e) => e.publicPayload.chronicleParts)).toEqual([
       [gain(pending.stateVersion, 1)],
     ]);

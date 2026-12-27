@@ -1,3 +1,4 @@
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { expectedPlanId, expectedRunExecutor } from "../../test-fixtures/expected-plan-id.test-support";
 import { readFileSync } from "node:fs";
@@ -36,7 +37,7 @@ function checkpoint(index: number): CapturedCheckpoint {
       "utf8",
     ),
   ) as CapturedCheckpoint;
-  expect(Object.values(captured.validation)).toEqual(Array(9).fill(true));
+  assertReplayFacts(captured.validation);
   return captured;
 }
 

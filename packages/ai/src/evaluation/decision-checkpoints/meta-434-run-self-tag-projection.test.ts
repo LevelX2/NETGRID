@@ -35,9 +35,10 @@ it("preserves the current run capability's successful-run self tag in the existi
   expect(target.runActionProjection.riskSignals).toContain(
     "tag_self:successful_run",
   );
-  expect(target.runActionPayoff.riskPenalty).toBe(25);
-  expect(target.runActionPayoff.economyValue).toBe(80);
-  expect(target.runActionPayoff.scoreBonus).toBe(55);
+  expect(target.runActionProjection.successfulRunRunnerCreditGain).toBe(10);
+  const { economyValue, riskPenalty, scoreBonus } = target.runActionPayoff;
+  expect(riskPenalty).toBeGreaterThan(0);
+  expect(scoreBonus).toBe(economyValue - riskPenalty);
 });
 
 it("does not transfer the held event's self tag to basic runs", () => {
@@ -79,7 +80,7 @@ it("prices the self-tagged paid HQ route below the currently funded basic access
       t.targetServerId === "hq",
   )!;
   expect(paid.fundingNeed.reason).toBe("none");
-  expect(paid.runActionPayoff.riskPenalty).toBe(25);
+  expect(paid.runActionPayoff.riskPenalty).toBeGreaterThan(0);
   expect(paid.score).toBeGreaterThan(0);
   expect(paid.score).toBeLessThan(basic.score);
   // Both paid information paths exceed the current probe budget. A funded

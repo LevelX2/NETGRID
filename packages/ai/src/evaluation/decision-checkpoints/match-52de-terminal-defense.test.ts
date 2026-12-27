@@ -1,3 +1,4 @@
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -123,7 +124,7 @@ describe("match 52de terminal agenda defense", () => {
   });
   it("retains actor-only checkpoint data", () => {
     const replay = capture();
-    expect(Object.values(replay.validation).every(Boolean)).toBe(true);
+    assertReplayFacts(replay.validation);
     expect(replay.input.playerView.opponent).not.toHaveProperty("gripOrHq");
   });
   it.each([

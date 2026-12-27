@@ -1,0 +1,49 @@
+import { spawnSync } from "node:child_process";
+
+// Compare the playing software with the reviewed tree, not the web UI's
+// short display SHA. First Blood has separate facts, paths and evidence keys.
+const reviewed = "40c863633e4ce74a9a78fd4f5aa15d3835b5cf97";
+const scope = [
+  "packages/ai",
+  "packages/cards",
+  "packages/engine",
+  "packages/decks",
+  "packages/shared",
+  "packages/runtime-data",
+  "apps/server/src",
+  "data/ai",
+  "data/decks",
+  "data/scenarios",
+  "package.json",
+  "pnpm-lock.yaml",
+  ":(exclude)**/*.test.*",
+  ":(exclude)packages/ai/src/first-blood*.ts",
+  // Generated editor facts have their own binding and never enter a match.
+  ":(exclude)data/decks/first-blood-v1.json",
+];
+
+export function reviewedPlayingSoftware(root: string) {
+  const git = (...args: string[]) =>
+    spawnSync("git", args, {
+      cwd: root,
+      encoding: "utf8",
+      windowsHide: true,
+    });
+  const diff = git(
+    "diff",
+    "--quiet",
+    "--no-ext-diff",
+    reviewed,
+    "--",
+    ...scope,
+  );
+  if (diff.status !== 0) return "";
+  const extra = git(
+    "ls-files",
+    "--others",
+    "--exclude-standard",
+    "--",
+    ...scope,
+  );
+  return extra.status === 0 && !extra.stdout ? reviewed : "";
+}

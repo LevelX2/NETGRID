@@ -36,8 +36,10 @@ export function executeBadPublicityEffect(
       const before = state.corp.badPublicity;
       const source = sourceVisibility === "public" ? context.sourceDefinitionId : undefined;
       if (context.controller === "runner") {
-        if (addRunnerCausedBadPublicity(state, effect.amount, source) === 0)
+        if (addRunnerCausedBadPublicity(state, effect.amount, source) === 0) {
+          context.suspendForBadPublicity?.();
           return true;
+        }
       } else state.corp.badPublicity += effect.amount;
       publicPayload.badPublicityAdded =
         Number(publicPayload.badPublicityAdded ?? 0) + effect.amount;
@@ -89,6 +91,7 @@ export function executeBadPublicityEffect(
       const before = state.corp.badPublicity;
       if (context.controller === "runner") {
         if (addRunnerCausedBadPublicity(state, amount, context.sourceDefinitionId) === 0) {
+          context.suspendForBadPublicity?.();
           publicPayload.frameUpBaseBadPublicity = effect.baseAmount;
           publicPayload.frameUpAdditionalBadPublicity = additional;
           return true;

@@ -1,10 +1,22 @@
 # Engine-Architektur
 
-Stand: 2026-12-26
+Stand: 2026-12-27
 
 Dieser Ordner enthält nur die aktuell relevanten Architektur- und Strukturverträge der NETGRID Rules Engine. Abgeschlossene Extraktions-, Migrations-, Audit- und Remediation-Prozesse werden nicht als zweite Architekturhistorie konserviert; ihre Historie liegt in Git.
 
 ## Project Lion
+
+[Project Lion 3](project-lion-3.md#abschlussbericht-lion-22) ist unabhängig
+abgenommen und [lokal integriert](project-lion-3.md#lokale-übernahme).
+Im Fall M7 warten vier Aufrufer bei zwei Stapeleinträgen. Die
+[Grenzen der Verschachtelung](execution-stack.md#grenzen-der-verschachtelung)
+zeigen, wie zusätzliche Ziehungen über den separaten Tag-Stapel zurückkehren.
+Der bestehende Stapel bleibt erhalten. Die [Korrekturen ab LION-23](project-lion-3-korrekturen.md)
+regeln Abgänge, Erlös und Schadensbelege. Der [Persistenzvertrag](../maintenance/action-persistence-contract.md#unterbrochene-aktionen)
+beschreibt die Bindung der unterbrochenen Aktionen an das Journal.
+Die [Nacharbeiten bis LION-33](project-lion-3-korrekturen.md#lion-33--gesamtabnahme-der-nacharbeiten)
+präzisieren die Korp-Vorschau, die Publicity-Prävention, den Rückweg
+nach dem Erstschaden und die [Nachspielansicht](player-contract.md#wiedergabe-und-nachspielansicht).
 
 Project Lion 2 ist [vollständig lokal integriert](project-lion-2.md#übernahme-des-restprogramms).
 Die Engine wartet beim Run-Beginn auf die
@@ -240,12 +252,48 @@ die für die Quote relevanten Felder. So kopiert die ICE-Installationsvorschau
 die betroffene Hand, Fortposition und Karte. Das Journal und der Zufallsverlauf
 werden dabei nur gelesen.
 
+Für die [Aktionskopie](../../../packages/engine/src/game/apply-action-state.ts)
+besteht der Kernzustand aus einfachen Objekten, Arrays und Einzelwerten.
+Eine Zuordnung von Original zu Kopie gilt jeweils nur für eine Aktion.
+Mehrere Verweise auf dasselbe Objekt bleiben innerhalb einer Kopie verbunden.
+Geschwisterzweige erhalten voneinander unabhängige Daten. Der
+[Hashpfad](../../../packages/engine/src/state-hash.ts) sortiert weiterhin
+alle Objektschlüssel und behält die Reihenfolge der Arrays bei. Zeichenketten
+mit Steuerzeichen, Anführungszeichen, Backslashes oder UTF-16-Surrogaten
+durchlaufen den JSON-Encoder. Den kanonischen Text einschließlich optionaler
+Felder prüft der [Vergleichstest](../../../packages/engine/src/state-hash.test.ts).
+
+Bei einer [ICE-Installation](../../../packages/engine/src/game/view/corp-ice-placement-run-projection.ts)
+verwenden die Vorschau des Forts und die Rez-Varianten der neuen ICE
+dieselbe geprüfte Position und dieselbe Installationszahlung. Jede Variante
+berechnet ihre eigenen Folgen. Nur für die soeben gerezzte ICE liegt die
+Run-Vorschau im Ergebnis des jeweiligen Zweigs bereits vor. Andere Schichten
+können von dieser ICE abhängen und werden nach dem Rez neu berechnet.
+Eine andere Aktion, Position oder Auswahl erzeugt eine neue Vorschau.
+Die Abwehrmöglichkeiten einer Begegnung werden ausschließlich für die
+gerade angetroffene ICE ermittelt, auch bei einer noch offenen Auswahl.
+
 Die Hauptphasen binden den jeweiligen Spielzustand an typisierte Dienste aus
 der Runtime-Komposition. Die LegalAction-Generatoren verwenden dieselbe
 Dienstkonfiguration für aufeinanderfolgende Abfragen. Innerhalb einer
 Runner-Abfrage werden die verfügbaren Credits für Installieren, Runstart,
 Events und Kostensupport jeweils höchstens einmal berechnet. Diese Werte
 gelten nur für die einzelne Abfrage.
+
+Für [Aktionsangebote](../../../packages/engine/src/game/turn/action-builders.ts)
+leitet `publicAbilityMetadata` die drei stabilen Felder `abilityFamily`,
+`abilityId` und `effectKind` aus dem ursprünglichen Payload ab.
+Die Ereignisprojektion ermittelt zusätzlich öffentliche Beträge, Ziele
+und Sichtbarkeit. Die Aktions-ID verwendet weiterhin den ursprünglichen
+Payload. Die erneute Prüfung durch `applyAction` bleibt vollständig erhalten.
+
+Die [Kartensicht](../../../packages/engine/src/game/view/card-view.ts) teilt
+nur feste Zählerbeschriftungen und deren Reihenfolge. Beträge, Sichtrechte,
+Markierungen und Kreditquellen werden für die aktuelle Karte im jeweiligen
+Zustand ermittelt. Ein leerer erneuerbarer Pool im Rig kann weiterhin
+Kapazität und Auffrischung anzeigen. Jede Sicht erhält eigene Anzeigeobjekte.
+Die [Vergleichsmessung](../test-tiers-and-package-boundaries-2026-07-10.md#laufzeitgewichtete-ci-shards)
+erfasst auch die KI-Eingaben und Replays.
 
 Zustandsinvarianten für Board, Run, Trace, Zug und Fenster gehören in ihre
 jeweiligen Prüfmodule unter `game/state-validation`. Die zentrale Prüfung
@@ -277,6 +325,27 @@ native Defense-Auswahl und die anschließende private Ziehersetzung.
 Neue Dokumente gehören nur dauerhaft in diesen Ordner, wenn sie einen aktuellen Engine-Architektur- oder Strukturvertrag beschreiben, der nicht sinnvoll in eines der bestehenden Dokumente integriert werden kann.
 
 Abgeschlossene Prozesspläne, Paketfortschritte, Statusaudits, Kartenfixes und Implementierungsreviews werden nach Abschluss und Referenzprüfung gelöscht. Git-Historie ersetzt diese Ausführungschronik.
+
+### Freiwillige Aktionen am Runner-Zugende
+
+`appendRunnerTurnEnd` in `runner-main-actions.ts` sammelt die aktuell
+ausführbaren Zugende-Fähigkeiten, einschließlich der beiden Runs von Aubrey
+und des freiwilligen Trashens von Kredit aus Chiba. Sind noch Aktionen übrig
+und ist eine solche Fähigkeit verfügbar, bietet die Engine zunächst nur den
+Übergang zum Zugende neben den normalen Aktionen an. Bei verstärktem
+[Fensterhalt](hidden-information-architecture.md#persönlicher-fensterhalt)
+gilt dieser Zwischenschritt auch ohne Fähigkeit und bei null Restaktionen.
+Sonst stehen die Fähigkeiten nach der letzten Aktion direkt zur Verfügung.
+
+Der Übergang lässt die restlichen Aktionen verfallen. Der öffentliche
+Beleg `runnerEndTurnActionsForgone` nennt ihre Zahl. Der Übergang und
+das erste freiwillige Trashen binden den Runner mit `runnerEndTurnCommitted`
+an die verbleibenden Zugende-Entscheidungen. Nach jeder Zahlung wird das
+Angebot neu berechnet. Aubreys Runfolge hat eine eigene Fortsetzung.
+Danach bleiben ausstehende optionale Abgänge und ein verstärkter Halt
+erhalten. Erst der Abschluss löst die automatischen Zugende-Effekte aus.
+Der gewöhnliche Wechsel zur Korp bleibt bei Verzicht ohne offene Entscheidung
+unverändert.
 
 ### Asset-/Upgrade-Rez nach der letzten Corp-Aktion
 

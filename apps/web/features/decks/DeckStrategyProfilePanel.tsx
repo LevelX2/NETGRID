@@ -8,10 +8,16 @@ import {
   Download,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { useTranslations } from "use-intl/react";
+import { DeckPlanRows } from "./DeckPlanRows";
 
 import { copyTextToClipboard } from "../../lib/clipboard";
 import { downloadTextFile } from "../../lib/download";
 import { useAiDetailInformationSetting } from "../settings/ai-detail-information-setting";
+import {
+  requestDeckProfile,
+  type EditorReading,
+} from "./deck-strategy-profile-request";
 import {
   readDeckStrategyProfileOpen,
   writeDeckStrategyProfileOpen,
@@ -61,8 +67,10 @@ export function DeckStrategyProfilePanel({
   const [result, setResult] = useState<{
     key: string;
     response: DeckStrategyProfileViewerResponse;
+    firstBlood?: EditorReading;
   } | null>(null);
   const response = result?.key === profileKey ? result.response : null;
+  const reading = result?.key === profileKey ? result.firstBlood : undefined;
   const shouldLoad = aiDetailInformationEnabled && isOpen && !response;
   const viewer = response?.status === "available" ? response.viewer : null;
   const unavailableReason =
@@ -78,19 +86,9 @@ export function DeckStrategyProfilePanel({
   useEffect(() => {
     if (!shouldLoad) return;
     const request = new AbortController();
-    void fetch("/api/decks/strategy-profile", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ deck }),
-      signal: request.signal,
-    })
-      .then(
-        (response) =>
-          response.json() as Promise<DeckStrategyProfileViewerResponse>,
-      )
+    void requestDeckProfile(deck, request.signal, result?.firstBlood)
       .then((data) => {
-        if (!request.signal.aborted)
-          setResult({ key: profileKey, response: data });
+        if (!request.signal.aborted) setResult({ key: profileKey, ...data });
       })
       .catch(() => {
         if (request.signal.aborted) return;
@@ -159,6 +157,14 @@ export function DeckStrategyProfilePanel({
           {isOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
         </button>
       </div>
+      {isOpen && reading && reading.status !== "unavailable" && (
+        <div>
+          <PlanHeading draft={reading.status === "draft"} />
+          <dl className="standardDeckGuidePurpose">
+            <DeckPlanRows plan={reading.facts.plan} />
+          </dl>
+        </div>
+      )}
       {isOpen ? (
         viewer ? (
           <DeckStrategyProfileViewerPanel viewer={viewer} />
@@ -179,6 +185,11 @@ export function DeckStrategyProfilePanel({
       ) : null}
     </section>
   );
+}
+
+function PlanHeading({ draft }: { draft: boolean }) {
+  const t = useTranslations("Decks.advice");
+  return <strong>{t(draft ? "draft" : "analysis")}</strong>;
 }
 
 type DeckStrategyProfileExportStatus =

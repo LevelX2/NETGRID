@@ -114,9 +114,7 @@ describe("pairing557 mixed pay and hard-ETR scope (SP-664)", () => {
         [1],
       );
       expect(breaks.map((a) => a.payload?.subroutineIndex)).toEqual([1]);
-      expect(pumps.map((a) => a.payload?.pumpStrengthAmount)).toEqual([
-        1, 1, 1,
-      ]);
+      expect(pumps.reduce((sum, a) => sum + Number(a.payload?.pumpStrengthAmount), 0)).toBe(3);
       expect(initial.runner.credits - state.runner.credits).toBe(6);
       expect(state.randomCounter).toBe(initial.randomCounter);
       expect(state.runner.grip).toEqual(initial.runner.grip);

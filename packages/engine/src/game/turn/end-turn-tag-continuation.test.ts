@@ -54,6 +54,9 @@ describe("end-turn tag continuation", () => {
     expect(finishEndTurn).not.toHaveBeenCalled();
 
     state.runner.tags += 1;
+    if (state.pendingAddTagContinuation?.kind !== "end_turn_tag")
+      throw Error("expected end-turn tag continuation");
+    state.pendingAddTagContinuation.receivedTags = 1;
     const firstResumeAction = {
       side: "runner",
       payload: {},
@@ -69,6 +72,9 @@ describe("end-turn tag continuation", () => {
     expect(finishEndTurn).not.toHaveBeenCalled();
 
     state.runner.tags += 1;
+    if (state.pendingAddTagContinuation?.kind !== "end_turn_tag")
+      throw Error("expected end-turn tag continuation");
+    state.pendingAddTagContinuation.receivedTags = 1;
     const secondResumeAction = {
       side: "runner",
       payload: {},
@@ -102,6 +108,7 @@ describe("end-turn tag continuation", () => {
       sourceCardIds: ["omniscience_1" as CardInstanceId],
       nextSourceIndex: 1,
       runnerTagsBefore: state.runner.tags,
+      receivedTags: 0,
       accumulatedTagsAddedBeforeCurrentSource: NaN,
     };
     const host: EndTurnTagContinuationHost = {

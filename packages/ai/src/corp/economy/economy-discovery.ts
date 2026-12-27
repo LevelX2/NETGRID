@@ -2,7 +2,7 @@ import { automaticRunIncomeSignals } from "./automatic-run-income-choice";
 import { type AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import { type CorpCorePlanDomain } from "../../plans/corp-core-plan-contracts";
-import { currentCorpCreditObligation } from "../../plans/corp-credit-obligation";
+import { corpGeneralCredits, currentCorpCreditObligation } from "../../plans/corp-credit-obligation";
 import { corpTurnLiquidityDevelopmentNeed } from "./economy-domain-signals";
 import { type CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
 import { type CorpPlanDomain } from "../../plans/corp-tactical-plan-contracts";
@@ -62,6 +62,9 @@ export function corpEconomyFundingActionIds(
 export function buildCorpEconomySignals({
   input,
   observeFunding,
+  campaignChecks,
+  compareReserves,
+  refusals,
   candidates,
   scoreProjects,
   defenseNeeds,
@@ -89,6 +92,9 @@ export function buildCorpEconomySignals({
   currentTurnKey: string;
   deferredLastClickScoreProject: CorpScoreProjectSignal | undefined;
   observeFunding?: import("../../plans/corp-resource-probe").CorpResourceObserver["funding"];
+  campaignChecks?: import("./campaign-review").CampaignCheck[];
+  compareReserves?: boolean;
+  refusals?: import("./campaign-review").IncomeRefusal[];
 }): CorpCorePlanDomain["economyNeeds"] {
   const basicDraw = candidates.find((candidate) =>
     exactCurrentBasicCorpDrawCandidate(input, candidate),
@@ -160,6 +166,7 @@ export function buildCorpEconomySignals({
           evidenceCode: deferredLastClickScoreProject.evidenceCode,
         }
       : genericTurnLiquidityDevelopment;
+  let payment: import("../../plans/corp-resource-probe").CorpResourceTrace["payment"] = null;
   const unboundEconomyNeeds: CorpCorePlanDomain["economyNeeds"] = uniqueBy(
     [
       ...requiredEconomyNeeds,
@@ -168,13 +175,19 @@ export function buildCorpEconomySignals({
       ...corpMaintenanceIncomeRepairs(input, candidates, scoreProjects),
       ...((): CorpCorePlanDomain["economyNeeds"] => {
         const due = currentCorpCreditObligation(input);
-        if (due === undefined || input.playerView.own.credits >= due) return [];
+        if (due === undefined) return [];
+        const free = corpGeneralCredits(input);
+        if (observeFunding) payment = {
+          version: input.playerView.stateVersion, due, free,
+          restricted: input.playerView.own.installRezOnlyCredits ?? 0,
+        };
+        if (free >= due) return [];
         return [
           {
             kind: "reserve",
             needId: `mandatory-credit-obligation:${currentTurnKey}`,
             targetCredits: due,
-            gap: due - input.playerView.own.credits,
+            gap: due - free,
             actionIds: terminalFundingActionIds.filter((id) =>
               candidates.some(
                 (candidate) =>
@@ -194,8 +207,9 @@ export function buildCorpEconomySignals({
       })(),
       ...(turnLiquidityDevelopment ? [turnLiquidityDevelopment] : []),
       ...operationThresholdPreparations,
-      ...corpImmediateOperationEconomyConversions(input, candidates),
+      ...corpImmediateOperationEconomyConversions(input, candidates, refusals),
       ...corpVisibleCardEconomyWithdrawals(input, candidates, {
+        ...(refusals && { checks: refusals }),
         slotReleaseActionIds: new Set(
           scoreProjects.flatMap((project) =>
             project.campaignSlotRelease?.stateVersion ===
@@ -206,17 +220,16 @@ export function buildCorpEconomySignals({
         ),
         reservedNextTurnClicks:
           corpReservedCampaignNextTurnClicks(scoreProjects),
-      }).filter(
-        (signal) =>
-          bankInvestments.get(signal.sourceInstanceId)?.shouldCashout !==
-            false ||
-          corpHostedBankRestTurnPayoutContinuation({
-            input,
-            candidates,
-            previous,
-            signal,
-          }),
-      ),
+      }).filter((signal) => {
+        if (bankInvestments.get(signal.sourceInstanceId)?.shouldCashout !== false ||
+            corpHostedBankRestTurnPayoutContinuation({ input, candidates, previous, signal }))
+          return true;
+        refusals?.push({
+          action: signal.actionIds[0]!, source: signal.sourceInstanceId,
+          version: input.playerView.stateVersion, kind: "activated_card_ability", reason: "bank_retained",
+        });
+        return false;
+      }),
       ...corpOptionalActionCapacityConversions(input, candidates),
       ...corpEconomyDevelopmentCampaigns(
         input,
@@ -224,6 +237,8 @@ export function buildCorpEconomySignals({
         scoreProjects,
         remoteProjects,
         centralDefenseAllocation,
+        campaignChecks,
+        compareReserves,
       ),
       ...corpHostedBankCycleDevelopment(input, candidates).filter(
         (signal) => !bankInvestments.has(signal.sourceInstanceId),
@@ -334,7 +349,7 @@ export function buildCorpEconomySignals({
     defenseNeeds,
     remoteProjects,
     drawExclusions,
-  });
+  }, payment);
   const previousExecutor = previous?.instances.find(
     (instance) => instance.instanceId === previous.executorInstanceId,
   );

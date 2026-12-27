@@ -27,6 +27,11 @@ export function visibleCorpEncounterDefenseQuotes(
   ice: VisibleCard,
   actions: readonly LegalAction[],
 ): VisibleCorpEncounterDefenseQuote[] {
+  // A pending augmentation can precede normal encounter timing, but both
+  // paths require the same current encounter and ICE.
+  const run = state.run;
+  if (run?.phase !== "encounter_ice" || run.encounteredIceId !== ice.instanceId)
+    return [];
   const augmentation = actions.flatMap((action) => {
     const choice = state.pendingChoice;
     if (choice?.source === ENCOUNTER_STRENGTH_COPY_SOURCE)
@@ -40,11 +45,8 @@ export function visibleCorpEncounterDefenseQuotes(
     return quote ? [quote] : [];
   });
   if (augmentation.length) return augmentation;
-  const run = state.run;
   if (
     state.timingPoint !== "run.encounter_ice" ||
-    run?.phase !== "encounter_ice" ||
-    run.encounteredIceId !== ice.instanceId ||
     !ice.known ||
     !ice.rezzed ||
     !ice.definitionId

@@ -53,6 +53,9 @@ const changedWebp = await encodeFullCardImage(
 for (const mode of ["grow", "replace", "missing-image", "wrong-count"] as const)
   test(`Kartenbildveröffentlichung verwendet die gemeinsame Aktivierung und erhält andere Familien: ${mode}`, async (t) => {
     const root = mkdtempSync(path.join(tmpdir(), "netgrid-production-images-"));
+    const { writeCardAssetWorkspaceConfig } =
+      await import("../../../scripts/lib/card-asset-workspace.mjs");
+    writeCardAssetWorkspaceConfig({ root, mode: "git", profile: "full" });
     t.after(() => rmSync(root, { recursive: true, force: true }));
     const put = (file: string, body: string | Buffer) => {
       mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
@@ -67,6 +70,7 @@ for (const mode of ["grow", "replace", "missing-image", "wrong-count"] as const)
       "lib/browser-display-assets.mjs",
       "lib/card-asset-render-paths.mjs",
       "lib/card-asset-workspace.mjs",
+      "lib/card-asset-publication-contract.mjs",
       "check-release-product-boundary.mjs",
     ])
       put(
@@ -302,6 +306,7 @@ test("selected draft activation changes only its own manifest and rendered image
       "lib/browser-display-assets.mjs",
       "lib/card-asset-render-paths.mjs",
       "lib/card-asset-workspace.mjs",
+      "lib/card-asset-publication-contract.mjs",
       "check-release-product-boundary.mjs",
     ])
       put(

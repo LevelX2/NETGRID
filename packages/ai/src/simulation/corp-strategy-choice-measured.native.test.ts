@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { explainIceRoutes } from "./corp-ice-routes";
 import { raceValue } from "../plans/corp-position-value";
 import {
   simulateAiGame,
@@ -93,6 +94,41 @@ describe("Corp measured strategic comparison", () => {
           (x) => x.index === endingsAt,
         )!;
         expect(next.observation.previews).toEqual(w.observation.previews);
+        if (bonus > 0) {
+          // A reviewed layer has to carry its own order, including when
+          // ordinary discovery only offered protection at a different site.
+          const layer = result.batch.windows.find((window) => {
+            const domain = window.domain;
+            if (domain?.band.placement?.basis !== "support") return false;
+            const action = domain.band.placement.selected[0]!;
+            return domain.resources.services.some(
+              (s) => s.phase === "install_defense_support" &&
+                domain.band.eligible.includes(s.id) && s.actions.includes(action),
+            );
+          });
+          expect(layer).toBeDefined();
+          const broken = structuredClone(layer!);
+          const applied = result.batch.study.agendaWindows.find(
+            (a) => a.actionIndex === broken.index,
+          )!;
+          const { band, resources } = broken.domain!;
+          const action = band.placement!.selected[0]!;
+          const service = resources.services.find(
+            (s) => band.eligible.includes(s.id) && s.actions.includes(action),
+          )!;
+          expect(explainIceRoutes(broken, applied).routes.find(
+            (row) => row.command.action === action,
+          )).toMatchObject({
+            command: { site: service.fort },
+            orders: expect.arrayContaining([
+              expect.objectContaining({ id: service.id, eligible: true, retained: true }),
+            ]),
+          });
+          service.id = "unrelated_defense_order";
+          expect(() => explainIceRoutes(broken, applied)).toThrow(
+            "corp_explanation:ice_ranking",
+          );
+        }
         const selected = next.decision!.paths!.find((p) => p.selected)!;
         expect(selected.option).toBe(extra.option);
         expect(selected.additional).toBe(bonus > 0);

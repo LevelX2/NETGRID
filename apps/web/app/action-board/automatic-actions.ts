@@ -27,10 +27,13 @@ export function automaticEndTurnAction(
   if (view.winner || view.pendingChoice || view.activeSide !== side)
     return undefined;
   const ownActions = actions.filter((action) => action.side === side);
-  const endTurn = ownActions.find((action) => action.type === "end_turn");
-  if (!endTurn) return undefined;
-  return ownActions.every((action) => action.type === "end_turn")
-    ? endTurn
+  // Optional card abilities also use end_turn and require a player's decision.
+  if (ownActions.length !== 1) return undefined;
+  const [action] = ownActions;
+  return action?.type === "end_turn" &&
+    action.source === "game_rule" &&
+    action.payload?.runnerEndTurnActionsForgone === undefined
+    ? action
     : undefined;
 }
 

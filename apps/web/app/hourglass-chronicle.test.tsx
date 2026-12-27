@@ -128,7 +128,11 @@ it.each(["de", "en", "fr"] as const)(
             turnSide: "corp" as const,
           };
           const begun = formatChronicleEvent(openedEvent, side, context).title;
-          const chosen = formatChronicleEvent(chosenEvent, side, context).title;
+          // The Corp chooses during the Runner's run. Maintenance is in its own turn.
+          const chosen = formatChronicleEvent(chosenEvent, side, {
+            ...context,
+            turnSide: "runner",
+          }).title;
           expect(begun).toContain(source);
           expect(chosen).toContain(source);
           expect(chosen).toContain(outcome);

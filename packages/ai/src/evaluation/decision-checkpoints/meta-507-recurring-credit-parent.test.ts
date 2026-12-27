@@ -1,3 +1,4 @@
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import {
   bindCurrentRunnerPreparationQuotes,
   bindCurrentRunnerMainComponentQuotes,
@@ -20,7 +21,7 @@ it("removes the native G4D13 parentless ready Spinal economy producer while reta
       "utf8",
     ),
   );
-  expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
+  assertReplayFacts(cp.validation);
   const current = bindCurrentRunnerPreparationQuotes(cp.input);
   const input = {
     ...current,

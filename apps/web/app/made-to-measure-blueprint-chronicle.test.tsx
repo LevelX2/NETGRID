@@ -109,9 +109,7 @@ it.each(["draw", "install"] as const)(
             </IntlProvider>,
           );
           const rendered = accessibleCreditText(html);
-          const displayTitle = formatChronicleEvent(event, side, {
-            translate: t, cardPresentationsById: presentations, omitTurnActorPrefix: true, turnSide: "corp",
-          }).title;
+          const displayTitle = item.title;
           expect(rendered.split(displayTitle).length - 1, `${rendered} | ${displayTitle}`).toBe(1);
           expect(rendered).not.toContain(presentations[671].title);
         }

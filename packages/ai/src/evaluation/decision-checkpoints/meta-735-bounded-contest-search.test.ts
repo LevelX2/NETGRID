@@ -1,3 +1,4 @@
+import type { RunnerCoverageGapSignal } from "../../plans/runner-coverage-contracts";
 import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { afterEach, expect, it } from "vitest";
 import { planInstanceIdForProposal } from "../../plans/plan-instance";
@@ -136,7 +137,7 @@ it("keeps the legal bounded lookup with the terminal Wall contest while its resu
       answerInHand: false,
       directSearchActionIds: [search.actionId],
       recoveryEvidenceCodes: expect.arrayContaining([
-        expect.stringContaining("bounded_search_conditional_reveal"),
+        `bounded_search_conditional_reveal:${search.actionId}:5`,
       ]),
     },
   });
@@ -165,9 +166,11 @@ it("leaves the normal nonterminal search outside the bounded terminal quote", ()
   });
   expect(
     portfolio?.instances.some((instance) =>
-      JSON.stringify(instance.moduleState).includes(
-        "bounded_search_conditional_reveal",
-      ),
+      instance.moduleId === "runner.rig_and_coverage" &&
+      (instance.moduleState as { gap?: RunnerCoverageGapSignal }).gap
+        ?.recoveryEvidenceCodes?.some(code =>
+          code.startsWith("bounded_search_conditional_reveal:"),
+        ),
     ),
   ).toBe(false);
 });

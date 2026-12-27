@@ -181,7 +181,7 @@ function shorten(state: ReturnType<typeof openHq>, count: number) {
 function searchAndFunding(state: ReturnType<typeof openHq>) {
   const { action, plan, search, strategy, input, after } = observe(state);
   expect(input.playerView.own.clicks).toBe(3);
-  const routes = strategy.resources!.central.filter((r) => r.fort === "hq");
+  const routes = strategy.resources!.installations.filter((r) => r.fort === "hq");
   expect(routes).toHaveLength(2);
   const ids = routes.map((r) => r.actionId).sort();
   expect(new Set(ids).size).toBe(2);

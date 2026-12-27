@@ -1,3 +1,4 @@
+import type { CampaignCheck } from "./campaign-review";
 import {
   applyAction,
   createGameAfterSetup,
@@ -365,15 +366,23 @@ describe("finite campaign fort reuse", () => {
         entry.payload?.serverId === "r1",
     );
     expect(action).toBeDefined();
-    const campaignOffered = (score: CorpScoreProjectSignal) =>
-      corpEconomyDevelopmentCampaigns(input, candidates, [score]).some(
-        (signal) =>
-          signal.kind === "develop_campaign" &&
-          signal.actionIds.includes(action!.actionId),
+    const campaignOffered = (score: CorpScoreProjectSignal, result: CampaignCheck["result"]) => {
+      const checks: CampaignCheck[] = [];
+      const campaigns = corpEconomyDevelopmentCampaigns(input, candidates, [score], [], undefined, checks);
+      const review = checks.find((row) => row.action === action!.actionId)!;
+      expect(review).toMatchObject({ result, source: campaignId, site: "r1" });
+      expect(review.payback?.projectedNetCredits).toBeGreaterThan(0);
+      if (result === "campaign_reserved_site") expect(review.siteGaps).toBeUndefined();
+      else expect(review.siteGaps).toEqual([
+        { project: score.projectId, required: score.fundingGap, available: 11 },
+      ]);
+      return campaigns.some(
+        (signal) => signal.kind === "develop_campaign" && signal.actionIds.includes(action!.actionId),
       );
-    expect(campaignOffered(project)).toBe(true);
-    expect(campaignOffered({ ...project, feasible: true })).toBe(false);
-    expect(campaignOffered({ ...project, deadlinePressure: true })).toBe(false);
-    expect(campaignOffered({ ...project, fundingGap: 12 })).toBe(false);
+    };
+    expect(campaignOffered(project, "campaign_admitted")).toBe(true);
+    expect(campaignOffered({ ...project, feasible: true }, "campaign_reserved_site")).toBe(false);
+    expect(campaignOffered({ ...project, deadlinePressure: true }, "campaign_reserved_site")).toBe(false);
+    expect(campaignOffered({ ...project, fundingGap: 12 }, "campaign_site_funding_unproven")).toBe(false);
   });
 });

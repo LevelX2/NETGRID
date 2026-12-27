@@ -87,7 +87,7 @@ describe("match 757024a15fb8ef47 Runner remediation", () => {
       .filter((card) => card.definitionId === 320)
       .map((card) => `card_${card.instanceId}`);
     expect(payoutIds).toHaveLength(3);
-    expect(bypass.title).toBe("Inside Job");
+    expect(bypass.known).toBe(true);
     const before = JSON.stringify({
       view: input.playerView,
       legal: input.legalActions,

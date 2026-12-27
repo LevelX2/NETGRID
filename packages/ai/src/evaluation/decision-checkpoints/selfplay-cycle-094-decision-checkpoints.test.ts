@@ -11,7 +11,18 @@ describe("selfplay cycle 094 decision checkpoints", () => {
     );
 
     expect(result.ok, result.message).toBe(true);
-    expect(result.selectedAction?.type).toBe("pump_breaker");
+    const krash = result.input.playerView.own.rig?.find(
+      (card) => card.definitionId === 251,
+    );
+    const encounter = result.input.playerView.run?.encounteredIce;
+    if (!krash?.instanceId || !encounter?.instanceId)
+      throw new Error("Missing visible Krash or score-threat ICE");
+    expect(result.selectedAction).toMatchObject({
+      type: "pump_breaker",
+      source: krash.instanceId,
+      payload: { breakerId: krash.instanceId, iceId: encounter.instanceId },
+      expiresAtStateVersion: result.input.playerView.stateVersion,
+    });
     expect(result.decision?.decisionDebug?.planKind).toBe(
       "runner.convert_run_window",
     );

@@ -997,6 +997,39 @@ export function selectedChoicesForDecision(
       selectedOptionIds,
       resolverId,
     );
+  if (input.side === "runner" && choice.source === "runner.departure_order") {
+    const payment = selectableOptions.find((o) => o.id === "payment");
+    const damage = selectableOptions.find((o) => o.id === "damage");
+    const debt = isCardDefinitionId(payment?.value)
+      ? territoryPlanningCard(
+          payment.value,
+        )?.engine.lifecycle?.on_leave_play?.find(
+          (e) => e.kind === "pay_credits_or_lose_game",
+        )
+      : undefined;
+    const packets = isCardDefinitionId(damage?.value)
+      ? territoryPlanningCard(damage.value)?.engine.lifecycle
+          ?.on_own_runner_installation_departure_damage
+      : undefined;
+    if (
+      choice.kind !== "select_option" ||
+      choice.minSelections !== 1 ||
+      choice.maxSelections !== 1 ||
+      selectableOptions.length !== 2 ||
+      !payment ||
+      !damage ||
+      debt?.kind !== "pay_credits_or_lose_game" ||
+      !packets
+    )
+      throw unresolvedChoiceFailure(
+        input,
+        action,
+        "Missing bound departure payment or damage.",
+      );
+    // Do not elect immediate defeat while a preventable packet is still open.
+    const next = input.playerView.own.credits >= debt.amount ? payment : damage;
+    return resolved([next.id], "runner_departure_order");
+  }
   if (input.side === "corp" && choice.source === "corp.run_start_counter_rez") {
     const rez = selectableOptions.find((o) => o.id === "rez");
     const pass = selectableOptions.find((o) => o.id === "pass");

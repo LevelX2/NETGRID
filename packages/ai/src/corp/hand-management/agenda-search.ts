@@ -50,6 +50,32 @@ export function agendaSearchSignals(
   agendaCount: number,
   note?: ReturnType<typeof observeAgendaSearch>,
 ) {
+  return evaluateSearch(
+    agendaCount > 0,
+    input,
+    candidates,
+    allocation,
+    agendaCount,
+    note,
+  );
+}
+
+// Private counterfactual. Change only the veto at Score. The actual count
+// remains on the offer and the input, including the draw history, is unchanged.
+export function searchWithoutHqVeto(
+  ...args: Parameters<typeof agendaSearchSignals>
+) {
+  return evaluateSearch(false, ...args);
+}
+
+function evaluateSearch(
+  inHq: boolean,
+  input: AiDecisionInput,
+  candidates: readonly ActionSemanticCandidate[],
+  allocation: CorpCentralDefenseAllocation | undefined,
+  agendaCount: number,
+  note?: ReturnType<typeof observeAgendaSearch>,
+) {
   const { own, timingPoint, corpMandatoryGrossDrawCount } = input.playerView;
   if (timingPoint !== "corp_action.main") return;
   if (own.clicks < 2)
@@ -59,12 +85,7 @@ export function agendaSearchSignals(
   if (!corpMandatoryGrossDrawCount)
     return note?.("capacity", "missing_mandatory_draw", "unknown");
   const central = corpFundedCentralProtectionReserve(input);
-  const need = scoreAgendaSearchNeed(
-    input,
-    central,
-    allocation,
-    agendaCount > 0,
-  );
+  const need = scoreAgendaSearchNeed(input, central, allocation, inHq);
   const window = need.kind === "funded_fort" ? need.window : undefined;
   const reuse = need.kind === "funded_fort" && need.reuse;
   const opening = need.kind === "opening";

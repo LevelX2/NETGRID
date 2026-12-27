@@ -1,3 +1,4 @@
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import {
@@ -32,7 +33,7 @@ function native(key: string) {
       "utf8",
     ),
   ) as GameState;
-  expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
+  assertReplayFacts(cp.validation);
   expect(hashGameState(state)).toBe(cp.stateHash);
   const input = buildAiDecisionInput(state, cp.input.side, {
     difficulty: cp.input.difficulty,
@@ -103,9 +104,13 @@ it("keeps the exact native Jack continuation and the genuine run-duration lock",
     d = chooseAiAction(input);
   expect(d.fallbackUsed).toBe(false);
   expect(d.timeoutUsed).not.toBe(true);
-  expect(d.actionId).toBe(
-    "r5.0,1",
-  );
+  const encountered = input.playerView.run!.encounteredIce!;
+  const expected = input.legalActions.find(action =>
+    action.type === "continue_run" && action.payload?.encounterContinue === true &&
+    action.payload?.sourceDefinitionId === encountered.definitionId,
+  )!;
+  expect(expected.encounterSubroutineIds).toEqual(encountered.effectiveRunQuote!.subroutines.map(routine => routine.id));
+  expect(d.actionId).toBe(expected.actionId);
   const owner = d.decisionDebug!.planFirstDecision!;
   expect(owner.selectedStep?.planInstanceId).toBe(owner.leafExecutorInstanceId);
   expect(owner.route).toMatchObject({ actionId: d.actionId, stateVersion: state.stateVersion });

@@ -326,13 +326,26 @@ export async function syncCardAssets({
   const missing = new Map(),
     reads = [],
     decoded = new Set();
-  for (const [hash, b] of selection.hashes) {
-    const file = storeFile(store, hash);
-    try {
-      await checkContent(file, b, selection, decoded);
-    } catch (error) {
-      if (error.code !== "ENOENT") throw error; // corrupted existing content is not a cache miss
-      missing.set(hash, b);
+  // Only game faces have a small, bounded decode size. Keep production art
+  // serial. Check each unique digest before exposing any consumer files.
+  const entries = [...selection.hashes];
+  for (let i = 0; i < entries.length; ) {
+    const batch = entries.slice(i, i + (selection.kind === "game" ? 4 : 1));
+    const identity = batch.findIndex(([, b]) => b.language === "identity");
+    if (identity >= 0) batch.length = Math.max(1, identity);
+    i += batch.length;
+    const results = await Promise.allSettled(
+      batch.map(async ([hash, b]) => {
+        await checkContent(storeFile(store, hash), b, selection, decoded);
+      }),
+    );
+    // Wait for all in-flight reads. Preserve manifest order for errors and
+    // archive requests, including when several entries are missing.
+    for (const [index, result] of results.entries()) {
+      if (result.status === "fulfilled") continue;
+      if (result.reason?.code !== "ENOENT") throw result.reason;
+      const [hash, binding] = batch[index];
+      missing.set(hash, binding);
     }
   }
   const requested = new Map();

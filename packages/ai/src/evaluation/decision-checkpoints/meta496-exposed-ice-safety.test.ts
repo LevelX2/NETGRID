@@ -82,7 +82,7 @@ describe("exposed ICE safety in the selected Run window (SP-520)", () => {
       runtime,
     );
     const selected = chooseAiAction(projected);
-    expect(selected.actionId).toBe(input.legalActions[1]!.actionId);
+    expect(selected.actionId).toBe(input.legalActions.find(a => a.type === "jack_out" && a.payload?.approachIceExposeJackOut === true)!.actionId);
     expect(selected.decisionDebug?.planFirstDecision).toMatchObject({
       rootPlanInstanceId: expectedPlanId("runner.contest_remote", "remote:r1"),
       leafExecutorInstanceId: expectedRunExecutor(projected),
@@ -113,7 +113,7 @@ describe("exposed ICE safety in the selected Run window (SP-520)", () => {
         runtime,
       );
       expect(chooseAiAction(projected).actionId).toBe(
-        input.legalActions[0]!.actionId,
+        input.legalActions.find(a => a.type === "trigger_ability" && a.payload?.approachIceExposeViewDecision === "finish")!.actionId,
       );
     },
   );
@@ -173,7 +173,7 @@ describe("exposed ICE safety in the selected Run window (SP-520)", () => {
       runtime,
     );
     expect(chooseAiAction(projected).actionId).toBe(
-      input.legalActions[0]!.actionId,
+      input.legalActions.find(a => a.type === "trigger_ability" && a.payload?.approachIceExposeViewDecision === "finish")!.actionId,
     );
   });
 });

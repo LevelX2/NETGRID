@@ -1,3 +1,4 @@
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { byCurrentRun } from "../../test-fixtures/current-offer.test-support";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { bindCurrentFortIceTrashQuotes } from "../../test-fixtures/current-fort-ice-trash-quote.test-support";
@@ -68,8 +69,7 @@ function fixture() {
 }
 function capture(key: string) {
   const f = fixture().states[key]!;
-  expect(Object.keys(f.validation)).toHaveLength(9);
-  expect(Object.values(f.validation).every(Boolean)).toBe(true);
+  assertReplayFacts(f.validation);
   bindCurrentFortIceTrashQuotes(f.input);
   return { ...f, input: currentRunnerResourceModel(f.input) };
 }

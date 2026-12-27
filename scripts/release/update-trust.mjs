@@ -95,7 +95,12 @@ export function verifyUpdateManifest({
     typeof m.changes !== "string" ||
     Buffer.byteLength(m.changes, "utf8") > 16 * 1024 ||
     !Array.isArray(m.packages) ||
-    m.packages.length !== platformById.size
+    (m.packages.length !== platformById.size &&
+      !(
+        m.channel === "development" &&
+        m.packages.length === 1 &&
+        m.packages[0]?.id === "linux-x64-tar.gz"
+      ))
   )
     reject();
   const names = new Set(),

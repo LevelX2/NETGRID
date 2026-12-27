@@ -9,6 +9,7 @@ import {
 
 import { chooseAiAction } from "../index";
 import { createAiGameSimulator } from "./ai-game-simulator";
+import type { AiSimulationAppliedActionCapture } from "./ai-simulation-config";
 
 describe("AI game simulator Engine-randomized decisions", () => {
   it("applies and replays the actual head from a randomized TurnPlan", () => {
@@ -79,10 +80,15 @@ describe("AI game simulator Engine-randomized decisions", () => {
       qualityTagsForAction: () => [],
     });
     const capturedIndices: number[] = [];
+    const appliedHeads: AiSimulationAppliedActionCapture[] = [];
     const result = simulator.simulateAiGame({
       replayPolicy: "always",
       seed: "turn-plan-simulation",
       maxActions: 12,
+      diagnosticAppliedActionCapture(step) {
+        if (step.application.kind === "engine_randomized_turn_plan_selection")
+          appliedHeads.push(step);
+      },
       corpPositionCapture(batch) {
         capturedIndices.push(...batch.positions.map((row) => row.actionIndex));
       },
@@ -90,14 +96,28 @@ describe("AI game simulator Engine-randomized decisions", () => {
     expect(selections).toBe(1);
     expect(result.errors).toEqual([]);
     expect(result.replayOk).toBe(true);
-    const randomizedEntry = result.actionSequence.find(
-      (entry) => entry.reasonCode === "test.simulation_randomized_turn_plan",
-    );
-    expect(["gain_credit", "draw_card"]).toContain(randomizedEntry?.actionType);
-    expect(randomizedEntry?.side).toBe("corp");
-    expect(capturedIndices).toContain(
-      result.actionSequence.indexOf(randomizedEntry!),
-    );
+    expect(appliedHeads).toHaveLength(1);
+    const head = appliedHeads[0]!;
+    if (head.application.kind !== "engine_randomized_turn_plan_selection")
+      throw Error("missing randomized TurnPlan receipt");
+    expect(head.decision.consideredActionIds).toContain(head.legalAction.actionId);
+    expect(head.application.receipt).toMatchObject({
+      selectedCandidate: { actionId: head.legalAction.actionId },
+      selectedLegalAction: {
+        actionId: head.legalAction.actionId,
+        source: head.legalAction.source,
+        type: head.legalAction.type,
+      },
+      stateVersionBefore: head.stateBefore.stateVersion,
+      timingPoint: head.legalAction.timingPoint,
+    });
+    expect(result.actionSequence[head.actionIndex]).toMatchObject({
+      side: "corp",
+      actionType: head.legalAction.type,
+      stateVersionBefore: head.stateBefore.stateVersion,
+      timingPoint: head.legalAction.timingPoint,
+    });
+    expect(capturedIndices).toContain(head.actionIndex);
   });
 
   it("binds Punish route quotes to the current simulation state and overrides foreign callbacks", () => {
@@ -253,22 +273,43 @@ describe("AI game simulator Engine-randomized decisions", () => {
       qualityTagsForAction: () => [],
     });
 
+    const appliedHeads: AiSimulationAppliedActionCapture[] = [];
     const summary = simulator.simulateAiGame({
       replayPolicy: "always",
       seed: "near-0",
       maxActions: 12,
+      diagnosticAppliedActionCapture(step) {
+        if (step.application.kind === "engine_randomized_ice_install_selection")
+          appliedHeads.push(step);
+      },
     });
 
     expect(randomizedSelections).toBe(1);
     expect(summary.errors).toEqual([]);
     expect(summary.runtimeFailures).toEqual([]);
     expect(summary.replayOk).toBe(true);
-    expect(
-      summary.actionSequence.some(
-        (entry) =>
-          entry.actionType === "install_card" &&
-          (entry.targetServerId === "hq" || entry.targetServerId === "rd"),
-      ),
-    ).toBe(true);
+    expect(appliedHeads).toHaveLength(1);
+    const head = appliedHeads[0]!;
+    if (head.application.kind !== "engine_randomized_ice_install_selection")
+      throw Error("missing randomized ICE receipt");
+    const targetServerId = head.legalAction.payload?.serverId;
+    expect(head.decision.consideredActionIds).toContain(head.legalAction.actionId);
+    expect(head.application.receipt).toMatchObject({
+      selectedCandidate: { actionId: head.legalAction.actionId, targetServerId },
+      selectedLegalAction: {
+        actionId: head.legalAction.actionId,
+        source: head.legalAction.source,
+        type: "install_card",
+      },
+      stateVersionBefore: head.stateBefore.stateVersion,
+      timingPoint: head.legalAction.timingPoint,
+    });
+    expect(summary.actionSequence[head.actionIndex]).toMatchObject({
+      side: "corp",
+      actionType: "install_card",
+      targetServerId,
+      stateVersionBefore: head.stateBefore.stateVersion,
+      timingPoint: head.legalAction.timingPoint,
+    });
   });
 });

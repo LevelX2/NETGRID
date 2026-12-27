@@ -122,3 +122,80 @@ it("B-08 pays for the pharmacy before PDCA replaces part of the second agenda hi
   expect(end.cardInstances[id]!.counters?.pdca).toBe(1);
   checkReturn(initial, end);
 });
+
+it("LION-26 keeps the run phase through the tag PDCA nested in a marker", () => {
+  const initial = markerFixture({ hand: 5, agendas: [64, 724], tax: true });
+  initial.agendaPointsToWin = 7;
+  setCardCounterForTest(initial, initial.runner.identity, "mastiff", 1);
+  const id = initial.corp.scoreArea[0]!;
+  const marker = resume(start(initial), "marker_cerberus");
+  expect(marker.stateVersion).toBe(6);
+  const held = resume(marker, `replace_${id}_0`, "draw", "take_tag");
+  expect(held.stateVersion).toBe(9);
+  for (const state of [marker, held]) {
+    const bad = structuredClone(state);
+    bad.imminentEvent!.payload.pdcaReturnPhase = "runner_action_phase";
+    const before = structuredClone(bad);
+    const reason =
+      state === marker
+        ? "run_start_damage_event_invalid"
+        : "tag_damage_pdca_return_invalid";
+    expect(validateGameState(bad).errors).toContain(reason);
+    expect(() => answer(bad, `replace_${id}_1`)).toThrow(reason);
+    expect(bad).toEqual(before);
+  }
+  for (const amount of [1, 2]) {
+    const again = resume(held, `replace_${id}_${amount}`);
+    expect(again.phase).toBe("run");
+    expect(again.pendingChoice?.presentationKey).toBe(
+      "corp_run_start_marker_order",
+    );
+    expect(again.randomCounter - held.randomCounter).toBe(2 - amount);
+    const end = resume(
+      again,
+      "marker_mastiff",
+      `replace_${id}_1`,
+      `replace_${id}_0`,
+    );
+    expect(end.run?.approachedIceId).toBeTruthy();
+    expect(
+      replayEvents(initial, end.eventLog.slice(initial.eventLog.length))
+        .actualFinalStateHash,
+    ).toBe(hashState(end));
+  }
+});
+
+it.each([false, true])(
+  "LION-26 resolves the lethal Agenda PDCA with Ripcord pass %s",
+  (ripcord) => {
+    const initial = markerFixture({
+      hand: 2,
+      agendas: [64, 724],
+      tax: true,
+      ...(ripcord ? { install: [1226] } : {}),
+    });
+    initial.agendaPointsToWin = 7;
+    setCardCounterForTest(initial, initial.runner.identity, "mastiff", 1);
+    const id = initial.corp.scoreArea[0]!;
+    const tagged = resume(
+      start(initial),
+      "marker_cerberus",
+      `replace_${id}_0`,
+      "draw",
+      "take_tag",
+    );
+    const held = ripcord ? resume(tagged, "pass") : tagged;
+    expect(held.pendingChoice?.presentationKey).toBe("pdca_damage_replacement");
+    expect(held.runner.grip).toHaveLength(1);
+    const end = resume(held, `replace_${id}_0`);
+    expect(end.winner).toBe("corp");
+    expect(end.pendingChoice).toBeUndefined();
+    expect(end.executionStack).toBeUndefined();
+    expect(end.pendingTagDamageReactions).toBeUndefined();
+    expect(validateGameState(end).errors).toEqual([]);
+    expect(
+      replayEvents(initial, end.eventLog.slice(initial.eventLog.length))
+        .actualFinalStateHash,
+    ).toBe(hashState(end));
+  },
+);

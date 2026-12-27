@@ -56,10 +56,17 @@ it("publishes every agenda bound to the same actual action-capacity action", () 
     cardSemanticProfilesByDefinitionId:
       buildActionCardSemanticProfilesByDefinitionId(),
   });
+  const overtime = input.playerView.own.gripOrHq.find(
+    (card) => card.definitionId === 509,
+  )!;
+  const capacityOffer = input.legalActions.find(
+    (action) =>
+      action.type === "play_operation" &&
+      action.source === overtime.instanceId &&
+      action.payload?.scoreConversionCapability === "gain_action_capacity",
+  )!;
   const first = candidates.find(
-    (c) =>
-      c.actionId ===
-      "ci.c359.c359",
+    (candidate) => candidate.actionId === capacityOffer.actionId,
   )!;
   const expected = [
     ...new Set(
@@ -69,7 +76,10 @@ it("publishes every agenda bound to the same actual action-capacity action", () 
     ),
   ].sort();
   expect(expected.length).toBeGreaterThan(1);
-  expect(expected).toContain("cet");
+  const zurich = input.playerView.servers.find(
+    (server) => server.id === "r3",
+  )!.root.find((card) => card.definitionId === 66)!;
+  expect(expected).toContain(zurich.instanceId);
   const projects = sameTurnScoreConversionProjects(input, candidates, [])
     .filter((project) => project.actionIds?.includes(first.actionId));
   expect([...new Set(projects.map((p) => p.agendaInstanceId))].sort()).toEqual(

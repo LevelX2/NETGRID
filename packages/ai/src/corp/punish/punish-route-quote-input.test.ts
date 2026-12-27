@@ -18,6 +18,10 @@ import {
   quoteCorpPunishRoute,
 } from "@netgrid/engine";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
+import { beginCorpObservation, observedCorpProbe } from "../../plans/corp-decision-observation";
+import { requireCorpDomain } from "../../simulation/corp-ice-competition";
+import { priorityCause } from "../../simulation/corp-priority-explanation";
 import { chooseCorpAction } from "../../index";
 import { RealEngineFixtureBuilder } from "../../evaluation/real-engine-fixture-builder";
 import {
@@ -142,7 +146,8 @@ describe("decision-local Corp punish route quote input", () => {
       const quoted = withDecisionLocalCorpPunishRouteQuotes(input, quote);
       const routes = quoted.playerView.corpPunishRouteQuoteSet?.routes ?? [];
       expect(routes.length).toBeLessThanOrEqual(8);
-      const decision = chooseCorpAction(quoted);
+      const strategy = observedCorpProbe(beginCorpObservation(quoted));
+      const decision = chooseAiAction(quoted, { corpAgendaProbe: { strategy } });
       expect(decision.evidence?.includes("plan_priority_class:P1")).toBe(
         terminal,
       );
@@ -156,6 +161,16 @@ describe("decision-local Corp punish route quote input", () => {
         expect(
           sixDamage?.responsePaymentEnvelope.totalCorpCredits.maximum,
         ).toBe(3);
+        const d = requireCorpDomain(strategy);
+        const h = d.search.heads.find(h => h.candidate === d.search.selected)!;
+        const read = () => priorityCause(d, h, state.stateVersion);
+        expect(read()).toMatchObject({ category: "win", reason: "flatline", route: sixDamage?.routeId });
+        const parent = h.parent;
+        h.parent = "other";
+        expect(read).toThrow("tactical_binding");
+        h.parent = parent;
+        h.need = "other";
+        expect(read).toThrow("tactical_binding");
         const portfolio = residentPlanPortfolioSnapshot(input);
         const executor = portfolio?.instances.find(
           (instance) => instance.instanceId === portfolio.executorInstanceId,

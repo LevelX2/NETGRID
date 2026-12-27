@@ -179,9 +179,12 @@ describe("native in-run program search (SP-333)", () => {
         input.legalActions.find((a) => a.actionId === decision.actionId)
           ?.source,
       ).not.toBe(sourceId);
+      const offered = input.legalActions.find(
+        (a) => a.source === sourceId && a.type === "activated_card_ability",
+      )!;
       expect(
         decision.decisionDebug?.actionAlternatives
-          ?.find((a) => a.actionId.includes(sourceId))
+          ?.find((a) => a.actionId === offered.actionId)
           ?.whyNot?.join("|"),
       ).toContain("runner_run_program_search");
     },

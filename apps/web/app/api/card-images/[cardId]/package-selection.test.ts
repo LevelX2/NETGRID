@@ -22,6 +22,7 @@ import {
   systemIdentities,
 } from "@netgrid/runtime-data/browser-display-assets";
 import { GET } from "./route";
+import * as manifest from "../../../../features/cards/card-image-manifest";
 import {
   localCardImageUrl,
   withCardImageVariant,
@@ -134,6 +135,62 @@ afterEach(async () => {
 });
 
 describe("explicit workspace selection with synthetic WebP files", () => {
+  it.each(["packages", "draft"] as const)(
+    "serves only the bound local test face in %s, even when a package offers that path",
+    async (mode) => {
+      const binding = manifest.testCardImageAsset(588)!;
+      const bytes = await color("blue");
+      const other = await color("red");
+      const spy = vi.spyOn(manifest, "testCardImageAsset").mockReturnValue({
+        ...binding,
+        sha256: sha(bytes),
+        byteSize: bytes.length,
+      });
+      undo.push(() => spy.mockRestore());
+      await select(
+        [
+          {
+            printingId: binding.printingId,
+            logicalPath: binding.file,
+            language: "en",
+            bytes: other,
+          },
+        ],
+        mode,
+      );
+      const file = source(binding.file);
+      expect((await request(588, "en", "full")).status).toBe(404);
+      await write(file, bytes);
+      const full = await request(588, "en", "full");
+      expect(full.status).toBe(200);
+      expect(Buffer.from(await full.arrayBuffer())).toEqual(bytes);
+      expect((await request(588, "de", "thumb")).status).toBe(200);
+      const corrupt = Buffer.from(bytes);
+      corrupt[0] = corrupt[0]! ^ 1;
+      await write(file, corrupt);
+      const failure = await request(588, "en", "full", {
+        "If-None-Match": full.headers.get("etag")!,
+      });
+      expect(failure.status).toBe(404);
+      expect(await failure.json()).toMatchObject({
+        error: { code: "card_image_selection_invalid" },
+      });
+    },
+  );
+
+  it("does not deliver development cards in a release", async () => {
+    vi.stubEnv("NETGRID_RUNTIME_PROFILE", "release");
+    try {
+      const response = await request(588, "en", "full");
+      expect(response.status).toBe(404);
+      expect(await response.json()).toMatchObject({
+        error: { code: "card_image_not_found" },
+      });
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("serves full, preview and thumb from the actual checked package for every language", async () => {
     const card = fullCardImageCollections
       .flatMap(({ data }) => data.cards)

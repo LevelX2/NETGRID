@@ -10,6 +10,7 @@ export type Move = {
   source?: string;
   option?: string | number;
   optionIndex?: number;
+  optionIndices?: number[];
 };
 
 /** A player that knows only its own view and an instruction for this one move. */
@@ -33,7 +34,19 @@ export function scriptedPlayer(
     clientKnownStateVersion: view.stateVersion,
     actionId: action.actionId,
   };
-  if (move.option !== undefined || move.optionIndex !== undefined) {
+  if (move.optionIndices) {
+    const choice = view.pendingChoice;
+    if (!choice) throw Error("script_requires_choice");
+    answer.selectedChoices = {
+      choiceId: choice.choiceId,
+      selectedOptionIds: move.optionIndices.map((i) => {
+        const option = choice.options[i];
+        if (!option || option.selectable === false)
+          throw Error("script_requires_option");
+        return option.id;
+      }),
+    };
+  } else if (move.option !== undefined || move.optionIndex !== undefined) {
     const choice = view.pendingChoice;
     const option =
       move.optionIndex !== undefined

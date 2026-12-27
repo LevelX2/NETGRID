@@ -73,7 +73,8 @@ export function submitAutomaticAction(
     (input.autoCorpMandatoryDrawEnabled
       ? automaticCorpMandatoryDrawAction(view, legalActions, session.side)
       : undefined) ??
-    (input.autoEndTurnEnabled
+    (input.autoEndTurnEnabled &&
+      !(session.side === "runner" && input.reinforcedWindowHoldEnabled)
       ? automaticEndTurnAction(view, legalActions, session.side, input.overlays)
       : undefined);
   const key = [session.matchId, session.side, payload.matchVersion, view.stateVersion];

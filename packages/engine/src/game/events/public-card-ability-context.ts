@@ -165,6 +165,8 @@ export function applyPublicCardAbilityContext(
   ] as const)
     if (isCardDefinitionId(legalAction.payload?.[key]))
       context[key] = legalAction.payload![key];
+  if (typeof legalAction.payload?.runnerEndTurnActionsForgone === "number")
+    context.runnerEndTurnActionsForgone = legalAction.payload.runnerEndTurnActionsForgone;
   if (typeof legalAction.payload?.runnerEndProgramRollReceiptsJson === "string")
     context.runnerEndProgramRollReceiptsJson =
       legalAction.payload.runnerEndProgramRollReceiptsJson;

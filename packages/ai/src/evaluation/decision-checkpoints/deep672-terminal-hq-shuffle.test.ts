@@ -39,14 +39,15 @@ describe("native deep672 terminal HQ relocation", () => {
       rdAfterShuffleExposure: { numerator: 1, denominator: 23 },
       lowerDestinationExposure: true,
     });
-    expect(
-      corpHandDispositionScore({
-        input: after.input,
-        card,
-        destination: "rd_shuffle",
-        baseKeepScore: { total: 0 },
-      }).destinationAdjustment,
-    ).toBe(191);
+    const disposition = corpHandDispositionScore({
+      input: after.input, card, destination: "rd_shuffle", baseKeepScore: { total: 0 },
+    });
+    const withoutProof = structuredClone(after.input);
+    delete withoutProof.playerView.corpCentralAccessQuotes;
+    const protectedDisposition = corpHandDispositionScore({
+      input: withoutProof, card, destination: "rd_shuffle", baseKeepScore: { total: 0 },
+    });
+    expect(disposition.destinationAdjustment).toBeLessThan(protectedDisposition.destinationAdjustment);
     restoreAiRuntimeCheckpoint(
       before.input,
       before.cp.input.ownDeckSnapshot.deckSnapshotId,

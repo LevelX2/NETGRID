@@ -40,9 +40,11 @@ describe("meta 403 deckout flood score continuation", () => {
       if (remainingCards === 0) {
         expect(action.type).not.toBe("advance_card");
       } else {
-        expect(
-          result.decisionDebug?.planFirstDecision?.priority?.effectiveClass,
-        ).toBe("P3");
+        expect(action.type).toBe("advance_card");
+        const target = input.playerView.servers.flatMap(s => s.root)
+          .find(c => c.instanceId === action.source);
+        expect((target?.agendaPoints ?? 0) + input.playerView.own.agendaPoints)
+          .toBeGreaterThanOrEqual(input.playerView.agendaPointsToWin);
       }
       expect(result.fallbackUsed).toBe(false);
     },

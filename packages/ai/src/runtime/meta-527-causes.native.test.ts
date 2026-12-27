@@ -6,6 +6,7 @@ import { chooseAiAction } from "../ai-runtime-public-entrypoints";
 import { buildAiDecisionInputDto } from "../input-dto";
 import { restoreAiRuntimeCheckpoint } from "../evaluation/decision-checkpoints/runtime-checkpoint";
 import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfolio-memory";
+import { assertReplayFacts } from "../test-fixtures/compact-input.test-support";
 const captures = () => JSON.parse(readFileSync(new URL("./test-fixtures/meta-527-causes.json", import.meta.url), "utf8"));
 afterEach(resetResidentPlanPortfolioMemory);
 describe("meta 527 original Engine checkpoints", () => {
@@ -13,7 +14,7 @@ describe("meta 527 original Engine checkpoints", () => {
     const { checkpoint: cp, state, provenance } = captures().find((f: { key: string }) => f.key === key);
     expect(provenance.eachPrefixHashMatches).toBe(true);
     expect(provenance.checkpointHashMatches).toBe(true);
-    expect(Object.values(cp.validation).every(v => v === true)).toBe(true);
+    assertReplayFacts(cp.validation);
     expect(hashGameState(state)).toBe(cp.stateHash);
     const input = key === "region"
       ? { ...cp.input, ...buildAiDecisionInputDto(cp.input) }

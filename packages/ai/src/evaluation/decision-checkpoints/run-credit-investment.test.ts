@@ -1,7 +1,6 @@
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { currentRunnerResourceModel } from "../../test-fixtures/current-runner-resource-model.test-support";
 import { afterEach, expect, it } from "vitest";
-import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
 import fixture from "../../../../../data/scenarios/ai-decision-checkpoints/cp-run-credit-investment.json";
 import deferredFixture from "../../../../../data/scenarios/ai-decision-checkpoints/cp-run-credit-deferred.json";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
@@ -74,7 +73,10 @@ it("does not re-admit a deferred late investment through generic hand developmen
   ) as unknown as AiDecisionInputWithDeckCapabilities;
   const install = input.legalActions.find(
     (a) =>
-      a.type === "install_card" && referencesDefaultDeckCard(a.source, 378),
+      a.type === "install_card" &&
+      input.playerView.own.gripOrHq.some(
+        (c) => c.definitionId === 378 && c.instanceId === a.source,
+      ),
   )!;
   expect(install).toBeDefined();
   const decision = chooseAiAction(input);

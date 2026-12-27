@@ -29,15 +29,18 @@ it.each([false, true])(
       capture.runtime,
     );
     const decision = chooseAiAction(capture.input);
-    const advance =
-      "c2.c2l1.c2l1";
-    const counter = capture.input.legalActions.find(
-      (action) => action.source === "c36u",
+    const agenda = capture.input.playerView.servers.find(s => s.id === "r1")!.root
+      .find(c => c.definitionId === 418)!.instanceId;
+    const advance = capture.input.legalActions.find(
+      a => a.type === "advance_card" && a.source === agenda,
     )!.actionId;
-    expect(decision).toMatchObject({
-      actionId: counterConversion ? counter : advance,
-      fallbackUsed: false,
-    });
+    const operationIds = capture.input.playerView.own.gripOrHq
+      .filter(c => c.definitionId === 516).map(c => c.instanceId);
+    const counter = capture.input.legalActions.filter(
+      a => a.type === "play_operation" && operationIds.includes(a.source),
+    ).map(a => a.actionId);
+    expect(counterConversion ? counter : [advance]).toContain(decision.actionId);
+    expect(decision.fallbackUsed).toBe(false);
     expect(
       capture.input.legalActions.some(
         (action) => action.actionId === decision.actionId,
@@ -46,9 +49,9 @@ it.each([false, true])(
     const plan = decision.decisionDebug?.planFirstDecision;
     expect(plan).toMatchObject({
       rootPlanInstanceId:
-        expectedPlanId("corp.score_agenda", "agenda:c2l1:r1"),
+        expectedPlanId("corp.score_agenda", `agenda:${agenda}:r1`),
       leafExecutorInstanceId:
-        expectedPlanId("corp.score_agenda", "agenda:c2l1:r1"),
+        expectedPlanId("corp.score_agenda", `agenda:${agenda}:r1`),
       turnPlanning: {
         coverage: {
           status: "pass",
@@ -61,8 +64,7 @@ it.each([false, true])(
     if (counterConversion)
       expect(plan?.dispositions).toContainEqual(
         expect.objectContaining({
-          actionId:
-            "c2.c2l1.c2l1",
+          actionId: advance,
           ownerModuleId: "corp.score_agenda",
           disposition: "explicitly_nonproductive",
           evidenceCode:

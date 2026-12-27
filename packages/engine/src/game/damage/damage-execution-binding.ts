@@ -135,6 +135,16 @@ function tagRewardError(
       event.payload.damageId.endsWith(".first_runner_tag"))
     return "tag_damage_return_unbound";
   if (!parent && !active) return;
+  // A parked tag reaction resumes its own draw/continuation. It never
+  // authorizes a second return through a turn boundary.
+  if (parent && rewards.resumeTurn !== undefined)
+    return "tag_damage_turn_return_invalid";
+  // PDCA borrows priority, leaving the caller's phase and timing intact.
+  // A tag hit can interrupt a marker without being the marker hit itself.
+  if (active && isChoiceSourceOf(state.pendingChoice?.source, "damage_replacement") &&
+      (event?.payload.pdcaReturnPhase !== state.phase ||
+       event.payload.pdcaReturnTimingPoint !== state.timingPoint))
+    return "tag_damage_pdca_return_invalid";
   const resolving = active?.resolving;
   const sourceCardId = parent?.sourceCardId ?? resolving?.sourceCardId;
   const remaining = parent ? parent.remaining : active?.remaining;
@@ -333,6 +343,19 @@ export function damageExecutionBindingError(
       String(state.imminentEvent.payload?.source).startsWith("counter:"))
   )
     return "run_start_damage_caller_missing";
+  // A turn boundary is a real caller. Neither the current phase nor a
+  // standalone draw proves that the interrupted work includes a turn change.
+  const last = state.eventLog.at(-1);
+  const turn = last?.firstDamageTurnReturn;
+  if (
+    rewards?.resumeTurn !== turn?.resumeTurn ||
+    (turn && (!rewards ||
+      last?.stateVersionAfter !== state.stateVersion ||
+      turn.damageId !== rewards.damageId ||
+      turn.turnSerial !== rewards.turnSerial ||
+      rewards.returnTo !== "standalone"))
+  )
+    return "first_damage_turn_return_invalid";
   if (rewards) {
     if (
       !Array.isArray(rewards.remaining) ||

@@ -11,6 +11,7 @@ import { simulateAiGame, type CorpStrategyBatch } from "../simulation";
 import { developmentStart, iceOpening } from "./corp-competition.test-support";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
 import { RealEngineFixtureBuilder } from "../evaluation/real-engine-fixture-builder";
+import { beginCorpObservation } from "../plans/corp-decision-observation";
 import type { CorpAgendaProbe } from "../plans/corp-agenda-probe";
 import { releaseAiMatchRuntime } from "../runtime/match-runtime-memory";
 import { prepareIceDestinationTrial } from "./corp-ice-destination";
@@ -97,6 +98,14 @@ function play(
     );
     state = apply(state, action);
     const band = domain.band.decision;
+    if (trial && band?.iceDestination) {
+      // A comparison with an open outcome also has a receipt.
+      for (const observation of [undefined, beginCorpObservation(input)]) {
+        expect(() =>
+          createIceDestinationTrace().applied(input, action, true, trial, undefined, observation),
+        ).toThrow("corp_ice_destination:missing_result");
+      }
+    }
     trace.applied(input, action, true, trial, band?.iceDestination);
     return { action, head, band };
   }

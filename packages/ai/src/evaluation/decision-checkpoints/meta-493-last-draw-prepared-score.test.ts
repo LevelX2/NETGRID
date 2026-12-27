@@ -1,10 +1,10 @@
 import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { readFileSync } from "node:fs";
-import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
+import type { ScoreState } from "../../plans/corp-core-plan-contracts";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
-import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
+import { resetResidentPlanPortfolioMemory, residentPlanPortfolioSnapshot } from "../../plans/resident-plan-portfolio-memory";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import {
   restoreAiRuntimeCheckpoint,
@@ -12,9 +12,6 @@ import {
 } from "./runtime-checkpoint";
 
 afterEach(resetResidentPlanPortfolioMemory);
-const installed = "c2nh";
-const newInstall =
-  "cc.c2md.new_remote.c2md";
 function checkpoint() {
   return JSON.parse(
     readFileSync(
@@ -28,6 +25,17 @@ function checkpoint() {
     input: AiDecisionInputWithDeckCapabilities;
     runtime: AiRuntimeCheckpointV1;
   };
+}
+function installedAgenda(cp: ReturnType<typeof checkpoint>) {
+  return cp.input.playerView.servers.find(s => s.id === "r1")!.root
+    .find(c => c.definitionId === 429)!;
+}
+function emergencyInstall(cp: ReturnType<typeof checkpoint>) {
+  const agenda = cp.input.playerView.own.gripOrHq.find(c => c.definitionId === 424)!;
+  return cp.input.legalActions.find(a =>
+    a.type === "install_card" && a.source === agenda.instanceId &&
+    a.payload?.serverId === "new_remote",
+  )!;
 }
 function decide(cp: ReturnType<typeof checkpoint>) {
   resetResidentPlanPortfolioMemory();
@@ -52,41 +60,36 @@ function decide(cp: ReturnType<typeof checkpoint>) {
 }
 it("funds the already certified terminal continuation instead of opening an unprotected last-draw agenda", () => {
   const cp = checkpoint();
-  const agenda = cp.input.playerView.servers
-    .flatMap((s) => s.root)
-    .find((c) => c.instanceId === installed)!;
+  const agenda = installedAgenda(cp);
   expect(agenda.scoreContinuationQuote).toMatchObject({
     complete: true,
     terminalScore: true,
     remainingAdvancementCounters: 2,
-    expiresAtStateVersion: 373,
+    expiresAtStateVersion: cp.input.playerView.stateVersion,
   });
   const result = decide(cp),
     plan = result.decisionDebug!.planFirstDecision!;
   expect(result.actionId).toBe(currentOffer(cp.input, "gain_credit").actionId);
   expect(plan.selectedPlan?.moduleId).toBe("corp.economy");
   expect(plan.rootPlanInstanceId).toBe(
-    expectedPlanId("corp.score_agenda", "agenda:c2nh:r1"),
+    expectedPlanId("corp.score_agenda", `agenda:${agenda.instanceId}:r1`),
   );
   expect(plan.priority?.effectiveClass).toBe("P2");
   expect(plan.leafExecutorInstanceId).toBe(plan.selectedPlan?.instanceId);
   expect(plan.selectedStep?.planInstanceId).toBe(plan.leafExecutorInstanceId);
-  expect(plan.portfolio).toBeDefined();
-  expect(
-    plan.portfolio?.some((p) =>
-      referencesDefaultDeckCard(p.dedupeKey, 424, 1) &&
-      p.dedupeKey.endsWith(":new_remote") &&
-      p.evidenceCodes.includes("corp_last_viable_deckout_matchpoint_install:new_remote"),
-    ),
-  ).toBe(false);
+  const emergency = emergencyInstall(cp);
+  const projects = residentPlanPortfolioSnapshot(cp.input)!.instances
+    .filter(p => p.moduleId === "corp.score_agenda")
+    .map(p => (p.moduleState as ScoreState).signal);
+  expect(projects.some(p => p.agendaInstanceId === emergency.source &&
+    p.serverId === "new_remote" &&
+    p.routeAssessment === "corp_last_viable_deckout_matchpoint_install")).toBe(false);
 });
 it.each(["stale", "incomplete", "nonterminal", "unfundable"] as const)(
   "does not replace a %s installed continuation with an unfunded emergency install",
   (variant) => {
     const cp = checkpoint(),
-      agenda = cp.input.playerView.servers
-        .flatMap((s) => s.root)
-        .find((c) => c.instanceId === installed)!;
+      agenda = installedAgenda(cp);
     const quote = agenda.scoreContinuationQuote!;
     if (quote.complete !== true)
       throw Error("complete_native_continuation_required");
@@ -115,9 +118,7 @@ it.each(["stale", "incomplete"] as const)(
   (variant) => {
     const cp = checkpoint();
     cp.input.playerView.own.credits = 4;
-    const agenda = cp.input.playerView.servers
-      .flatMap((s) => s.root)
-      .find((c) => c.instanceId === installed)!;
+    const agenda = installedAgenda(cp);
     const quote = agenda.scoreContinuationQuote!;
     if (!quote.complete) throw Error("complete_native_continuation_required");
     if (variant === "stale") quote.expiresAtStateVersion--;
@@ -132,7 +133,7 @@ it.each(["stale", "incomplete"] as const)(
       };
     const result = decide(cp),
       plan = result.decisionDebug!.planFirstDecision!;
-    expect(result.actionId).toBe(newInstall);
+    expect(result.actionId).toBe(emergencyInstall(cp).actionId);
     expect(plan.selectedPlan?.moduleId).toBe("corp.score_agenda");
     expect(plan.selectedPlan?.evidenceCodes).toContain(
       "corp_last_viable_deckout_matchpoint_install:new_remote",

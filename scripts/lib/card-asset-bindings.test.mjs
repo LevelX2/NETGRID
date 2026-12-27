@@ -1,3 +1,4 @@
+import { writeCardAssetWorkspaceConfig } from "./card-asset-workspace.mjs";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import {
@@ -53,6 +54,7 @@ const bytes = await encodeFullCardImage(png),
   byteSize = bytes.length;
 function fixture(t) {
   const root = mkdtempSync(path.join(os.tmpdir(), "netgrid-card-binding-"));
+  writeCardAssetWorkspaceConfig({ root, mode: "git", profile: "full" });
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const put = (file, data) => {
     const dest = path.join(root, file);
@@ -345,8 +347,6 @@ test("Windows package delivery copies only pinned game bindings without source i
     await import("../prepare-card-asset-publication.mjs");
   const { resolveSelection, syncCardAssets } =
     await import("../sync-card-assets.mjs");
-  const { writeCardAssetWorkspaceConfig } =
-    await import("./card-asset-workspace.mjs");
   const { assertWindowsReleaseAssetSize } =
     await import("../check-windows-release-asset-size.mjs");
   const basis = "a".repeat(40),

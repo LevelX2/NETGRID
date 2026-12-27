@@ -1059,7 +1059,8 @@ export function corpResourceTrashOperationProfile(
     !Number.isSafeInteger(utility.max) ||
     utility.max < 1 ||
     utility.max < utility.min ||
-    utility.selectionOrdering !== "unordered" ||
+    utility.selectionOrdering !==
+      (utility.kind === "trash_runner_resources_if_tagged" ? "ordered" : "unordered") ||
     utility.visibility !== "public" ||
     !Number.isSafeInteger(minimumRunsLastTurn) ||
     minimumRunsLastTurn < 0
@@ -1072,6 +1073,7 @@ export function corpResourceTrashOperationProfile(
       utility.capabilityKey,
     ),
     minimumRunsLastTurn,
+    selectionOrdering: utility.selectionOrdering,
     ...(utility.kind === "trash_runner_resources_if_tagged"
       ? { runnerTagRequired: true }
       : {}),

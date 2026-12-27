@@ -636,6 +636,7 @@ export function createCorpRuntimeResolvers(
       selectedIds,
       continuation.effectKind,
       legalAction,
+      continuation.selectionOrdering,
     );
   }
 
@@ -646,6 +647,7 @@ export function createCorpRuntimeResolvers(
       GameState["pendingRunnerInstalledMultiTrash"]
     >["effectKind"],
     legalAction: LegalAction,
+    selectionOrdering: "ordered" | "unordered",
   ): void {
     const definitionIds = targetIds.map(
       (cardId) => definitionFor(state, cardId).id,
@@ -656,6 +658,7 @@ export function createCorpRuntimeResolvers(
       legalAction.payload = {
         ...(legalAction.payload ?? {}),
         runnerInstalledMultiTrashTargetCount: 0,
+        runnerInstalledMultiTrashOrdering: selectionOrdering,
         ...(effectKind === "installed_hardware_trash_by_counter" ||
         effectKind === CORP_HARDWARE_THEN_DAMAGE
           ? { trashedHardwareCount: 0 }
@@ -683,7 +686,7 @@ export function createCorpRuntimeResolvers(
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       runnerInstalledMultiTrashTargetCount: targetIds.length,
-      runnerInstalledMultiTrashOrdering: "ordered",
+      runnerInstalledMultiTrashOrdering: selectionOrdering,
       ...(effectKind === "installed_hardware_trash_by_counter"
         ? {
             hardwareTrashByCounterTrashCount: targetIds.length,

@@ -1,4 +1,3 @@
-import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
 import { describe, expect, it } from "vitest";
 
 import redundantPsychicFriendJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-fd22-01-redundant-psychic-friend-d64.json";
@@ -53,8 +52,18 @@ describe("match fd22 runner action valuation regression evidence", () => {
     const result = runAiDecisionCheckpoint(fixture(redundantPsychicFriendJson));
 
     expect(result.ok, result.message).toBe(true);
-    expect(result.selectedAction?.type).not.toBe("install_card");
-    expect(result.selectedAction?.actionId).not.toSatisfy((reference: string | undefined) => referencesDefaultDeckCard(reference, 34));
+    const duplicateOffers = result.input.legalActions.filter(
+      (action) =>
+        action.type === "install_card" &&
+        result.input.playerView.own.gripOrHq.some(
+          (card) => card.instanceId === action.source && card.definitionId === 34,
+        ),
+    );
+    expect(duplicateOffers.length).toBeGreaterThan(0);
+    const selected = result.input.legalActions.find(
+      (action) => action.actionId === result.decision?.actionId,
+    );
+    expect(["gain_credit", "draw_card"]).toContain(selected?.type);
   });
 
   it.each([

@@ -125,7 +125,7 @@ export function corpHostedBankInvestments(
             action.expiresAtStateVersion === input.playerView.stateVersion,
         ),
     );
-    const liquidPayout = settleCorpCreditGainDebt(stored, debt).poolGain;
+    const { poolGain: liquidPayout, remainingDebt } = settleCorpCreditGainDebt(stored, debt);
     const payoutOpensDefenseWindow =
       liquidPayout > 0 &&
       payout !== undefined &&
@@ -135,6 +135,7 @@ export function corpHostedBankInvestments(
         ...plans,
         available: {
           credits: liquid + liquidPayout,
+          corpCreditGainDebt: remainingDebt,
           clicks: input.playerView.own.clicks - 1,
         },
       }).actionIds.length > 0;

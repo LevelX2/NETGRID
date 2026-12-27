@@ -1,5 +1,4 @@
 import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
-import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
 import type { CorpCorePlanDomain } from "../../plans/corp-core-plan-contracts";
 import { describe, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -33,7 +32,7 @@ describe("meta 403 reachable central rez reserve", () => {
       const install = input.legalActions.find(
         (a) =>
           a.type === "install_card" &&
-          referencesDefaultDeckCard(a.actionId, 436) &&
+          input.playerView.own.gripOrHq.some((card) => card.instanceId === a.source && card.definitionId === 436) &&
           a.payload?.serverId === "hq",
       )!;
       const source = input.playerView.own.gripOrHq.find(
@@ -123,7 +122,7 @@ describe("meta 403 reachable central rez reserve", () => {
     const reserveDestroyingInstalls = input.legalActions.filter(
       (action) =>
         action.type === "install_card" &&
-        referencesDefaultDeckCard(action.actionId, 436) &&
+        input.playerView.own.gripOrHq.some((card) => card.instanceId === action.source && card.definitionId === 436) &&
         action.payload?.serverId === "hq",
     );
     expect(reserveDestroyingInstalls.length).toBeGreaterThan(0);

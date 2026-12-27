@@ -1,6 +1,6 @@
 # Verdeckte Spielinformationen
 
-Stand: 2026-12-26
+Stand: 2026-12-27
 
 NETGRID ist ein Spiel mit verdeckten Informationen. Dieses Dokument legt fest,
 welche Angaben die Engine veröffentlicht, wie öffentliche Bezeichner entstehen
@@ -219,6 +219,23 @@ nicht bei jedem simulierten Schritt erneut projiziert und geprüft.
 Das vollständige Ereignisprotokoll im Zustand bleibt für Replay und
 Folgeentscheidungen erhalten.
 
+## Korp-Vorschau vor einer verdeckten Reaktion
+
+Die [Risikoprojektion](../../../packages/engine/src/game/view/corp-action-risk-projection.ts)
+bestimmt schon vor der Simulation, ob eine verdeckte Runner-Ressource
+bei einem Tag, einem Schadensauftrag oder einer Aufdeckung relevant
+werden kann. Ausschlaggebend sind der öffentliche Anlass und der gewählte
+Modus. Auch der Grund einer unvollständigen Vorschau darf die verdeckte
+Reaktion weder bestätigen noch ausschließen. Das gilt für die direkte
+Aktion, den späteren Zugwechsel und die Anfragen von Maestro. Ein
+Einkommensmodus bleibt unabhängig vom Schadensmodus derselben Karte.
+Der persönliche Fensterhalt bestimmt nur die tatsächliche Durchführung.
+
+Die [Engine-Proben](../../../packages/engine/src/game/view/corp-forecast-twins.test.ts)
+vergleichen diese Auskünfte und die reale Runner-Wahl. Der
+[KI-Vergleich](../../../packages/ai/src/runtime/ai-decision-input-hidden-state.native.test.ts)
+umfasst die vollständige Eingabe einschließlich Planungsfingerabdruck.
+
 ## Audit der Spielersichten
 
 Bei regelmäßigen Audits die Erzeuger und die tatsächlich übertragenen Daten
@@ -303,6 +320,8 @@ Auswahl für dieselbe Stufe in den Optionen.
 | Optionale Runner-Reaktionen vor dem Zugriff                              | Erfolgs-/Vorzugriffsgrenze; das vorhandene `access_start`-Fenster entsteht unabhängig von verdeckten Runner-Ressourcen.                                                                                                                         |
 | HQ, F&E, Nebenforts und Archiv                                           | Tatsächlicher Zugriff; `access-breach-lifecycle.ts` überspringt keine entscheidungslosen Kartentypen und keine Archivkarten. Der Runner bestätigt deren Abschluss.                                                                              |
 | Schaden, Tagaufnahme und Trash installierter Runner-Karten               | Öffentlich anstehendes Ereignis; `prevention-window.ts` erhält bei fehlenden Präventionsmöglichkeiten ein reines Passangebot. Pflichtwirkungen werden dadurch nicht freiwillig.                                                                 |
+| Schlechte Publicity durch den Runner | Die Korp erhält für den [drohenden Punkt](../card-rules/runner-bad-publicity.md) auch ohne passende Installation oder bezahlbare Abwehr eine Wahl mit Verzicht. Bis zum tatsächlichen Einsatz einer Karte bleiben Optionen und Ziele privat. |
+| Runner-Zugende | Der Runner bestätigt den [Übergang zum Zugende](README.md#freiwillige-aktionen-am-runner-zugende) und den Abschluss auch ohne verfügbare Kartenfähigkeit. Die Korp behält ihren gewohnten Ablauf. |
 
 Bei verhinderbarem Schaden kann der Runner bereits vor der Prävention
 eine Handkarte zum Ersatz einsetzen. Der verstärkte Halt bietet bei
@@ -371,6 +390,16 @@ materialisierte Choices bleiben bestehen. Die strategischen Eingaben und
 Bewertungen ändern sich dadurch nicht. Neue Simulationen starten mit der
 Automatik. Direkte Engine-Gegenprojektionen verwenden ebenfalls keine
 menschliche Taktung.
+
+Am [Runner-Zugende](README.md#freiwillige-aktionen-am-runner-zugende)
+vergleicht der [Spielertest](../../../tests/project-lion/marker-players.test.ts)
+das KI-Angebot mit der Engine-Sicht ohne persönlichen Halt. Nur der zusätzliche
+Bestätigungsschritt kann dadurch entfallen. Ist bei verbleibenden Aktionen
+eine Zugende-Fähigkeit wie das Trashen von Kredit aus Chiba verfügbar,
+erhalten alle Spielerwege zuerst den Übergang mit `runnerEndTurnActionsForgone`.
+Die KI-Eingabe übernimmt diesen Wert und beim späteren Abschluss
+`runnerEndTurnFinal` aus der jeweiligen legalen Aktion. Das persönliche
+Profil bleibt privat.
 
 Bei verstärktem Halt ist „Restlichen Run automatisch passen“ gesperrt.
 Das Einschalten verwirft auch einen zuvor aktivierten Run-Autopass. Ein späteres

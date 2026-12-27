@@ -114,7 +114,7 @@ describe("match FD7671 runner decision checkpoints", () => {
       recommendation: "run_if_free",
     });
     if (result.selectedAction!.type === "start_run")
-      expect(result.selectedAction).toBe(hq[0]);
+      expect(result.selectedAction!.actionId).toBe(hq[0]!.actionId);
   });
 
   it("denies the prospective HQ campaign pool while distinguishing it from current cash", () => {

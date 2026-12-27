@@ -143,3 +143,28 @@ WebP-Bild. Sie setzt Rahmen und Regeln nicht erneut zusammen.
 Vorhandene passende eigene Illustrationen werden weiterverwendet. Eine neue
 Illustration, ein typgerechter Rahmen oder ein erfolgreicher Satz belegen
 jeweils ihren eigenen Gegenstand und keine abschließende Spielbalance.
+
+## Archivierte Rahmenstudie 0.2
+
+Die zwölf Pilotkarten, ihre Manifeste und die PDF-Anleitung beschreiben
+einen früheren Entwurf. Die Galerie und die beiden fertigen PDFs bleiben
+direkt lesbar. Das Vorlagen-ZIP enthält die damaligen Illustrationen.
+Der heutige Rahmen und der aktuelle Pilottext gehören zu anderen Fassungen.
+
+Für die ursprünglichen PNG-Vorschauen und die passende PDF-Erzeugung
+den damaligen Stand aus einem vollständigen lokalen Git-Checkout in einen
+freien Ordner unter `output/` holen. Im Projektstamm ausführen.
+
+```powershell
+$ziel = 'output/rahmenstudie-36065fe3'
+New-Item -ItemType Directory -Path $ziel -ErrorAction Stop
+git archive --format=zip --output="$ziel/studie.zip" 36065fe313a6df293b3ddd37f924eb9c8ffaad83 docs/ui-designsets/maintenance-window docs/architecture/card-rules/wartungsfenster-pilot-card-designs.md scripts/lib
+Expand-Archive -LiteralPath "$ziel/studie.zip" -DestinationPath $ziel
+```
+
+Im exportierten Ordner `docs/ui-designsets/maintenance-window/` liegen die
+Eingaben für `python make-pdfs.py` (ReportLab und Windows-Schriften).
+Für eine neue Vorschau dort `node build-study.mjs` verwenden. Je nach
+Renderumgebung können die Pixel abweichen. Für einen exakten Vergleich
+die exportierten Vorschauen unverändert verwenden. Die Skripte und
+Manifeste der Studie im aktuellen Checkout sind historische Unterlagen.

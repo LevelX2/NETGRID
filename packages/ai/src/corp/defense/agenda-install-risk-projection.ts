@@ -24,26 +24,41 @@ import { decisionDerivedValue } from "../../decision-derived-cache";
 
 const installRiskProjectionKey = Symbol("corp-agenda-install-risk-projections");
 
+// Only the identity is shared. The immediate install and the Runner window
+// are distinct Engine views, with their own card state and resources.
+function agendaAtTarget(
+  view: Pick<PlayerView, "servers">,
+  quote: Extract<CorpAgendaInstallRiskProjection, { complete: true }>,
+) {
+  return view.servers
+    .find((server) => server.id === quote.projectedServerId)
+    ?.root.find((card) => card.instanceId === quote.agendaCardId);
+}
+
 export function readCorpAgendaInstallRiskProjection(
   input: AiDecisionInput,
   action: LegalAction,
 ): CorpAgendaInstallRiskProjection {
+  return readCorpAgendaInstallFacts(input, action).projection;
+}
+
+export function readCorpAgendaInstallFacts(
+  input: AiDecisionInput,
+  action: LegalAction,
+) {
   const projections = decisionDerivedValue(
     input,
     installRiskProjectionKey,
-    () => new WeakMap<LegalAction, CorpAgendaInstallRiskProjection>(),
+    () => new WeakMap<LegalAction, ReturnType<typeof parseAgendaInstall>>(),
   );
   const cached = projections.get(action);
   if (cached) return cached;
-  const projection = parseCorpAgendaInstallRiskProjection(input, action);
-  projections.set(action, projection);
-  return projection;
+  const facts = parseAgendaInstall(input, action);
+  projections.set(action, facts);
+  return facts;
 }
 
-function parseCorpAgendaInstallRiskProjection(
-  input: AiDecisionInput,
-  action: LegalAction,
-): CorpAgendaInstallRiskProjection {
+function parseAgendaInstall(input: AiDecisionInput, action: LegalAction) {
   const raw = action.payload?.corpAgendaInstallRiskProjectionJson;
   const fail = (): never => {
     throw new PlanResolutionFailure("engine_quote_contract_failed", {
@@ -81,26 +96,23 @@ function parseCorpAgendaInstallRiskProjection(
     typeof value.complete !== "boolean"
   )
     return fail();
+  if (!value.complete) return { projection: value, installed: undefined };
   if (
-    value.complete &&
-    (value.projectedView?.side !== "corp" ||
-      value.projectedView.stateVersion !== value.stateVersion + 1 ||
-      !corpRunnerWindowProjectionIsBound(
-        value.runnerWindow,
-        value.stateVersion + 1,
-        value.projectedView,
-      ) ||
-      value.projectedView.own.gripOrHq.some(
-        (card) => card.instanceId === action.source,
-      ) ||
-      !value.projectedView.servers.some(
-        (server) =>
-          server.id === value.projectedServerId &&
-          server.root.some((card) => card.instanceId === action.source),
-      ))
+    value.projectedView?.side !== "corp" ||
+    value.projectedView.stateVersion !== value.stateVersion + 1 ||
+    !corpRunnerWindowProjectionIsBound(
+      value.runnerWindow,
+      value.stateVersion + 1,
+      value.projectedView,
+    ) ||
+    value.projectedView.own.gripOrHq.some(
+      (card) => card.instanceId === action.source,
+    )
   )
     return fail();
-  return value;
+  const installed = agendaAtTarget(value.projectedView, value);
+  if (!installed) return fail();
+  return { projection: value, installed };
 }
 
 /** Conditional interpretation for Score. Defense's executable support quotes
@@ -180,11 +192,9 @@ export function assessCorpAgendaInstallProtection(
       },
     };
   const view = projection.runnerWindow.projectedView;
-  const server = view.servers.find(
-    (item) => item.id === projection.projectedServerId,
-  )!;
-  const agenda = server.root.find((card) => card.instanceId === action.source)!;
+  const agenda = agendaAtTarget(view, projection);
   if (
+    !agenda ||
     !Number.isSafeInteger(agenda.advancementRequirement) ||
     agenda.advancementRequirement! < 0
   )

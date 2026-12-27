@@ -16,6 +16,7 @@ export type CorpRemoteSiteObservation =
       target: string;
       lease: string | null;
       need: string | null;
+      capability: CorpRemoteProjectNeed["capability"] | null;
       cadenceOpen: boolean;
       band: RemoteProtectionTarget;
       sites: {

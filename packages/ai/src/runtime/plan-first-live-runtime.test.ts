@@ -1071,7 +1071,15 @@ describe("authoritative plan-first live runtime", () => {
         },
       },
     });
-    expect(decision.evidence).toContain("plan_within_class_value:2160");
+    const pressure = residentPlanPortfolioSnapshot(input)?.instances.find(
+      (instance) => instance.instanceId === hqPressurePlanId,
+    )?.moduleState as
+      | { signal?: { runActionValues?: Record<string, number> } }
+      | undefined;
+    const runValues = pressure?.signal?.runActionValues;
+    expect(runValues?.[allNighter.actionId]).toBeGreaterThan(
+      runValues?.[basicRun.actionId] ?? Number.NaN,
+    );
     resetResidentPlanPortfolioMemory();
   });
 
@@ -1785,13 +1793,10 @@ describe("authoritative plan-first live runtime", () => {
     }).chooseSemanticRuntimeAction(input, {});
 
     expect(decision.actionId).toBe("credit");
-    expect(
-      residentPlanPortfolioSnapshot(input)?.instances.some(
-        (instance) =>
-          instance.moduleId === "runner.develop_board_and_hand" &&
-          JSON.stringify(instance.moduleState).includes("social-card"),
-      ),
-    ).toBe(false);
+    const portfolio = residentPlanPortfolioSnapshot(input);
+    expect(portfolio?.instances.some((instance) =>
+      developmentClaimsExactCardAction(instance, "social-card", social.actionId),
+    )).toBe(false);
   });
 
   it("routes visible trace-defense setup exclusively through runner.defense_and_recovery", () => {
@@ -1876,13 +1881,10 @@ describe("authoritative plan-first live runtime", () => {
       fallbackUsed: false,
       decisionDebug: { planKind: "runner.defense_and_recovery" },
     });
-    expect(
-      residentPlanPortfolioSnapshot(input)?.instances.some(
-        (instance) =>
-          instance.moduleId === "runner.develop_board_and_hand" &&
-          JSON.stringify(instance.moduleState).includes("access-card"),
-      ),
-    ).toBe(false);
+    const portfolio = residentPlanPortfolioSnapshot(input);
+    expect(portfolio?.instances.some((instance) =>
+      developmentClaimsExactCardAction(instance, "access-card", install.actionId),
+    )).toBe(false);
   });
 
   it("keeps a defense-support event on the exact clear-tags route instead of treating it as an install", () => {
@@ -2004,8 +2006,11 @@ describe("authoritative plan-first live runtime", () => {
     }).chooseSemanticRuntimeAction(input, {});
 
     expect(decision.actionId).toBe(credit.actionId);
-    expect(JSON.stringify(decision.decisionDebug)).toContain(
-      "explicitly_nonproductive:runner.defense_and_recovery:runner_defense_support_install_deferred_no_current_need_or_constraint",
+    expectExactRejectedOffer(
+      decision.decisionDebug?.planFirstDecision?.dispositions,
+      install.actionId,
+      "runner.defense_and_recovery",
+      "runner_defense_support_install_deferred_no_current_need_or_constraint",
     );
   });
 
@@ -2083,16 +2088,16 @@ describe("authoritative plan-first live runtime", () => {
       reasonCode: "plan_first.runner.economy",
       fallbackUsed: false,
     });
-    expect(JSON.stringify(decision.decisionDebug)).toContain(
+    expectExactRejectedOffer(
+      decision.decisionDebug?.planFirstDecision?.dispositions,
+      install.actionId,
+      "runner.develop_board_and_hand",
       "runner_matchpoint_remote_reserve_blocks_overlapping_breaker_install",
     );
-    expect(
-      residentPlanPortfolioSnapshot(input)?.instances.some(
-        (instance) =>
-          instance.moduleId === "runner.develop_board_and_hand" &&
-          JSON.stringify(instance.moduleState).includes("ms-todon-card"),
-      ),
-    ).toBe(false);
+    const portfolio = residentPlanPortfolioSnapshot(input);
+    expect(portfolio?.instances.some((instance) =>
+      developmentClaimsExactCardAction(instance, "ms-todon-card", install.actionId),
+    )).toBe(false);
   });
 
   it("keeps Social Engineering exclusively targeted-bypass-owned even if future semantics resemble central payoff development", () => {
@@ -2161,14 +2166,10 @@ describe("authoritative plan-first live runtime", () => {
     }).chooseSemanticRuntimeAction(input, {});
 
     expect(decision.actionId).toBe("credit");
-    expect(
-      residentPlanPortfolioSnapshot(input)?.instances.some(
-        (instance) =>
-          instance.moduleId === "runner.pressure_central" &&
-          JSON.stringify(instance.moduleState).includes("develop_payoff") &&
-          JSON.stringify(instance.moduleState).includes("social-card"),
-      ),
-    ).toBe(false);
+    const portfolio = residentPlanPortfolioSnapshot(input);
+    expect(portfolio?.instances.some((instance) =>
+      pressureClaimsExactPayoff(instance, "social-card", social.actionId),
+    )).toBe(false);
   });
 
   it("defers every payment and program-trash variant of a central payoff install until a bound access route exists", () => {
@@ -2317,13 +2318,12 @@ describe("authoritative plan-first live runtime", () => {
       actionId: "credit",
       reasonCode: "plan_first.runner.economy",
     });
-    expect(
-      residentPlanPortfolioSnapshot(input)?.instances.some(
-        (instance) =>
-          instance.moduleId === "runner.develop_board_and_hand" &&
-          JSON.stringify(instance.moduleState).includes("rd-interface-card"),
+    const portfolio = residentPlanPortfolioSnapshot(input);
+    expect(portfolio?.instances.some((instance) =>
+      [rdInterface, ...installVariants].some((action) =>
+        developmentClaimsExactCardAction(instance, "rd-interface-card", action.actionId),
       ),
-    ).toBe(false);
+    )).toBe(false);
   });
 
   it("classifies a central-payoff install from definition hints when action semantics omit the server target", () => {
@@ -2401,7 +2401,10 @@ describe("authoritative plan-first live runtime", () => {
       reasonCode: "plan_first.runner.economy",
       fallbackUsed: false,
     });
-    expect(JSON.stringify(decision.decisionDebug)).toContain(
+    expectExactRejectedOffer(
+      decision.decisionDebug?.planFirstDecision?.dispositions,
+      installMole.actionId,
+      "runner.pressure_central",
       "runner_access_payoff_install_waits_for_bound_access_route:rd",
     );
   });
@@ -2493,12 +2496,12 @@ describe("authoritative plan-first live runtime", () => {
       moduleId: "runner.pressure_central",
       phase: "develop_payoff",
     });
-    expect(JSON.stringify(campaign?.moduleState)).toContain(
-      '"horizon":"same_turn"',
-    );
-    expect(JSON.stringify(campaign?.moduleState)).toContain(
-      '"runFundingTargetCredits":9',
-    );
+    const expectCampaignFunding = (moduleState: unknown) =>
+      expect(moduleState).toMatchObject({
+        kind: "central_pressure",
+        signal: { accessPayoffCampaign: { horizon: "same_turn", runFundingTargetCredits: 9 } },
+      });
+    expectCampaignFunding(campaign?.moduleState);
   });
 
   it("selects exactly one of three equal access-payoff copies and records diminishing copy ownership", () => {
@@ -2567,15 +2570,18 @@ describe("authoritative plan-first live runtime", () => {
       actionId: "install-payoff-1",
       reasonCode: "plan_first.runner.pressure_central",
     });
-    const campaignState = JSON.stringify(
-      residentPlanPortfolioSnapshot(input)?.instances.find(
-        (instance) => instance.moduleId === "runner.pressure_central",
-      )?.moduleState,
-    );
-    expect(campaignState).toContain('"desiredCopyCount":1');
-    expect(campaignState).toContain(
-      '"rejectedPreparationActionIds":["install-payoff-2","install-payoff-3"]',
-    );
+    const campaignState = residentPlanPortfolioSnapshot(input)?.instances.find(
+      (instance) => instance.instanceId === rdPressurePlanId,
+    )?.moduleState as
+      | { signal?: { accessPayoffCampaign?: { desiredCopyCount: number }; rejectedPreparationActionIds?: string[] } }
+      | undefined;
+    const expectPayoffCopies = (state: typeof campaignState) => {
+      expect(state?.signal?.accessPayoffCampaign?.desiredCopyCount).toBe(1);
+      expect([...(state?.signal?.rejectedPreparationActionIds ?? [])].sort()).toEqual(
+        installs.slice(1).map((action) => action.actionId).sort(),
+      );
+    };
+    expectPayoffCopies(campaignState);
   });
 
   it("keeps multi-turn install funding bound to the central parent and economy leaf", () => {
@@ -2776,13 +2782,10 @@ describe("authoritative plan-first live runtime", () => {
       reasonCode: "plan_first.runner.rig_and_coverage",
       fallbackUsed: false,
     });
-    expect(
-      residentPlanPortfolioSnapshot(input)?.instances.some(
-        (instance) =>
-          instance.moduleId === "runner.develop_board_and_hand" &&
-          JSON.stringify(instance.moduleState).includes("blackmail-card"),
-      ),
-    ).toBe(false);
+    const portfolio = residentPlanPortfolioSnapshot(input);
+    expect(portfolio?.instances.some((instance) =>
+      developmentClaimsExactCardAction(instance, "blackmail-card"),
+    )).toBe(false);
     expect(
       residentPlanPortfolioSnapshot(input)?.instances.some(
         (instance) =>
@@ -2978,13 +2981,10 @@ describe("authoritative plan-first live runtime", () => {
       actionId: credit.actionId,
       reasonCode: "plan_first.runner.economy",
     });
-    expect(
-      residentPlanPortfolioSnapshot(input)?.instances.some(
-        (instance) =>
-          instance.moduleId === "runner.pressure_central" &&
-          JSON.stringify(instance.moduleState).includes("payoff-card"),
-      ),
-    ).toBe(false);
+    const portfolio = residentPlanPortfolioSnapshot(input);
+    expect(portfolio?.instances.some((instance) =>
+      pressureClaimsExactPayoff(instance, "payoff-card", install.actionId, false),
+    )).toBe(false);
   });
 
   it("runs the bound central normally after the access payoff is installed", () => {
@@ -3107,20 +3107,12 @@ describe("authoritative plan-first live runtime", () => {
       }).chooseSemanticRuntimeAction(input, {});
 
       const portfolio = residentPlanPortfolioSnapshot(input);
-      expect(
-        portfolio?.instances.some(
-          (instance) =>
-            instance.moduleId === "runner.develop_board_and_hand" &&
-            JSON.stringify(instance.moduleState).includes("social-card"),
-        ),
-      ).toBe(false);
-      expect(
-        portfolio?.instances.some(
-          (instance) =>
-            instance.moduleId === "runner.economy" &&
-            JSON.stringify(instance.moduleState).includes("social-card"),
-        ),
-      ).toBe(false);
+      expect(portfolio?.instances.some((instance) =>
+        developmentClaimsExactCardAction(instance, "social-card", social.actionId),
+      )).toBe(false);
+      expect(portfolio?.instances.some((instance) =>
+        economyFundsExactDevelopment(instance, "social-card"),
+      )).toBe(false);
     },
   );
 
@@ -5394,9 +5386,18 @@ describe("authoritative plan-first live runtime", () => {
       reasonCode: "plan_first.runner.convert_run_window",
       fallbackUsed: false,
     });
-    expect(
-      JSON.stringify(decision.decisionDebug?.actionAlternatives ?? []),
-    ).toContain("random_break_damage_self_damage_risk");
+    const expectBlinkRisk = (alternatives: unknown) =>
+      expect(alternatives).toEqual(expect.arrayContaining([
+        expect.objectContaining({
+          actionId: blinkBreak.actionId,
+          selected: false,
+          excluded: true,
+          whyNot: expect.arrayContaining([
+            "encounter_action_excluded:random_break_damage_self_damage_risk",
+          ]),
+        }),
+      ]));
+    expectBlinkRisk(decision.decisionDebug?.actionAlternatives);
   });
 
   it("keeps Strategic Planning Group selection inside the exact Corp hand-plan route", () => {
@@ -8733,9 +8734,7 @@ describe("authoritative plan-first live runtime", () => {
       fallbackUsed: false,
       decisionDebug: { planKind: "corp.economy" },
     });
-    expect(
-      JSON.stringify(residentPlanPortfolioSnapshot(input) ?? {}),
-    ).toContain('"kind":"develop_liquidity"');
+    expectSelectedCorpDevelopLiquidity(residentPlanPortfolioSnapshot(input));
   });
 
   it("keeps an exact Corp start rez pass choice owned by corp.economy", () => {
@@ -8881,9 +8880,9 @@ describe("authoritative plan-first live runtime", () => {
         }),
       }),
     );
-    expect(
-      JSON.stringify(residentPlanPortfolioSnapshot(input) ?? {}),
-    ).not.toContain('"kind":"develop_liquidity"');
+    expect(residentPlanPortfolioSnapshot(input)?.instances.some(
+      (instance) => corpDevelopLiquiditySignal(instance) !== undefined,
+    ) ?? false).toBe(false);
   });
 
   it("keeps nonstrategic residual liquidity finite without reopening its reached target", () => {
@@ -8920,9 +8919,7 @@ describe("authoritative plan-first live runtime", () => {
       actionId: credit.actionId,
       reasonCode: "plan_first.corp.economy",
     });
-    expect(
-      JSON.stringify(residentPlanPortfolioSnapshot(input) ?? {}),
-    ).toContain('"targetCredits":7');
+    expectSelectedCorpDevelopLiquidity(residentPlanPortfolioSnapshot(input), 7);
 
     const afterExternalProgress = structuredClone(input);
     afterExternalProgress.playerView.stateVersion += 1;
@@ -8944,11 +8941,9 @@ describe("authoritative plan-first live runtime", () => {
       actionId: credit.actionId,
       reasonCode: "plan_first.corp.economy",
     });
-    expect(
-      JSON.stringify(
-        residentPlanPortfolioSnapshot(afterExternalProgress) ?? {},
-      ),
-    ).toContain('"targetCredits":7');
+    expectSelectedCorpDevelopLiquidity(
+      residentPlanPortfolioSnapshot(afterExternalProgress), 7,
+    );
 
     const exhausted = structuredClone(afterExternalProgress);
     exhausted.playerView.stateVersion += 1;
@@ -9478,8 +9473,15 @@ describe("authoritative plan-first live runtime", () => {
         instance.moduleId === "corp.hand_and_agenda_management" &&
         instance.dedupeKey === "resolve-hq-overflow:corp:0",
     );
-    expect(JSON.stringify(overflow)).toContain(installAlternative.actionId);
-    expect(JSON.stringify(overflow)).not.toContain(installReserved.actionId);
+    const expectOverflowOffers = (moduleState: unknown) => {
+      const actionIds = (moduleState as
+        | { signal?: { actionIds?: string[] } }
+        | undefined
+      )?.signal?.actionIds;
+      expect(actionIds).toContain(installAlternative.actionId);
+      expect(actionIds).not.toContain(installReserved.actionId);
+    };
+    expectOverflowOffers(overflow?.moduleState);
   });
 
   it("routes an economy campaign to a new remote instead of a reserved score server", () => {
@@ -9972,8 +9974,19 @@ describe("authoritative plan-first live runtime", () => {
     const defense = residentPlanPortfolioSnapshot(input)?.instances.find(
       (instance) => instance.moduleId === "corp.defend_servers",
     );
-    expect(JSON.stringify(defense)).toContain(installIceRemote.actionId);
-    expect(JSON.stringify(defense)).not.toContain(installIceArchives.actionId);
+    const expectDefenseOffers = (moduleState: unknown) => {
+      const signals = (moduleState as
+        | { signals?: Array<{ actionId?: string; actionIds?: string[] }> }
+        | undefined
+      )?.signals;
+      const actionIds = signals?.flatMap((signal) => [
+        ...(signal.actionIds ?? []),
+        ...(signal.actionId === undefined ? [] : [signal.actionId]),
+      ]);
+      expect(actionIds).toContain(installIceRemote.actionId);
+      expect(actionIds).not.toContain(installIceArchives.actionId);
+    };
+    expectDefenseOffers(defense?.moduleState);
   });
 
   it("delegates an HQ-overflow ICE to global defense for server allocation", () => {
@@ -11314,12 +11327,8 @@ describe("authoritative plan-first live runtime", () => {
       actionId: "credit",
       reasonCode: "plan_first.corp.economy",
     });
-    expect(JSON.stringify(residentPlanPortfolioSnapshot(input))).not.toContain(
-      "score-material:general",
-    );
-    expect(JSON.stringify(residentPlanPortfolioSnapshot(input))).not.toContain(
-      generalScorePlanId,
-    );
+    const portfolio = residentPlanPortfolioSnapshot(input);
+    expect(portfolioContainsGeneralScoreMaterial(portfolio)).toBe(false);
 
     const afterDraw = structuredClone(input);
     afterDraw.playerView.stateVersion = 2;
@@ -11386,9 +11395,7 @@ describe("authoritative plan-first live runtime", () => {
       reasonCode: "plan_first.corp.economy",
       fallbackUsed: false,
     });
-    expect(
-      JSON.stringify(residentPlanPortfolioSnapshot(belowCap) ?? {}),
-    ).toContain('"kind":"develop_liquidity"');
+    expectSelectedCorpDevelopLiquidity(residentPlanPortfolioSnapshot(belowCap));
 
     const laterTurn = structuredClone(belowCap);
     laterTurn.playerView.stateVersion = 2;
@@ -11405,9 +11412,7 @@ describe("authoritative plan-first live runtime", () => {
       reasonCode: "plan_first.corp.economy",
       fallbackUsed: false,
     });
-    expect(
-      JSON.stringify(residentPlanPortfolioSnapshot(laterTurn) ?? {}),
-    ).toContain('"kind":"develop_liquidity"');
+    expectSelectedCorpDevelopLiquidity(residentPlanPortfolioSnapshot(laterTurn));
   });
 
   it("does not synthesize a defense-funding child for legacy central rez reserve", () => {
@@ -11478,9 +11483,7 @@ describe("authoritative plan-first live runtime", () => {
     expect(
       JSON.stringify(residentPlanPortfolioSnapshot(input) ?? {}),
     ).not.toContain("corp_defense_reserve_funding_required:hq");
-    expect(
-      JSON.stringify(residentPlanPortfolioSnapshot(input) ?? {}),
-    ).not.toContain('"kind":"parent_funding"');
+    expect(corpHasParentFunding(residentPlanPortfolioSnapshot(input))).toBe(false);
 
     resetResidentPlanPortfolioMemory();
     const reachableFunding = structuredClone(input);
@@ -11495,9 +11498,7 @@ describe("authoritative plan-first live runtime", () => {
     expect(
       JSON.stringify(residentPlanPortfolioSnapshot(reachableFunding) ?? {}),
     ).not.toContain("corp_defense_reserve_funding_required:hq");
-    expect(
-      JSON.stringify(residentPlanPortfolioSnapshot(reachableFunding) ?? {}),
-    ).not.toContain('"kind":"parent_funding"');
+    expect(corpHasParentFunding(residentPlanPortfolioSnapshot(reachableFunding))).toBe(false);
   });
 
   it("persists one effect-targeted score-protection draw attempt while keeping same-state retries deterministic", () => {
@@ -11658,12 +11659,24 @@ describe("authoritative plan-first live runtime", () => {
 
     const firstDecision = context.chooseSemanticRuntimeAction(input, {});
     const firstPortfolio = residentPlanPortfolioSnapshot(input);
-    expect(JSON.stringify(firstPortfolio)).toContain("draw_for_ice");
+    const expectDrawReceipt = (portfolio: typeof firstPortfolio) =>
+      expect(portfolio?.instances.find(
+        (instance) => instance.instanceId === portfolio.executorInstanceId,
+      )).toMatchObject({
+        moduleId: "corp.defend_servers",
+        moduleState: {
+          kind: "defense",
+          signals: expect.arrayContaining([expect.objectContaining({
+            kind: "score_protection_draw",
+            phase: "draw_for_ice",
+            actionId: draw.actionId,
+            drawAttemptState: expect.objectContaining({ remainingAttempts: 0, selectedAtStateVersion: 10 }),
+          })]),
+        },
+      });
+    expectDrawReceipt(firstPortfolio);
     expect(JSON.stringify(firstPortfolio)).toContain(
       '"runnerAccessSuccessProbability":{"numerator":1,"denominator":2}',
-    );
-    expect(JSON.stringify(firstPortfolio)).toContain(
-      '"kind":"score_protection_draw"',
     );
     expect(JSON.stringify(firstPortfolio)).not.toContain("sourceDefinitionIds");
     expect(JSON.stringify(firstPortfolio)).not.toContain(
@@ -11674,10 +11687,6 @@ describe("authoritative plan-first live runtime", () => {
       reasonCode: "plan_first.corp.defend_servers",
     });
     const selectedSnapshot = firstPortfolio;
-    expect(JSON.stringify(selectedSnapshot)).toContain('"remainingAttempts":0');
-    expect(JSON.stringify(selectedSnapshot)).toContain(
-      '"selectedAtStateVersion":10',
-    );
 
     expect(context.chooseSemanticRuntimeAction(input, {})).toMatchObject({
       actionId: "draw",
@@ -12003,9 +12012,7 @@ describe("authoritative plan-first live runtime", () => {
     resetResidentPlanPortfolioMemory();
     bindAuthoredFixedInstallRunQuotes(input);
     const decision = liveContext().chooseSemanticRuntimeAction(input, {});
-    const portfolio = JSON.stringify(residentPlanPortfolioSnapshot(input));
 
-    expect(portfolio).toContain('"disposition":"funding_only"');
     expect(decision).toMatchObject({
       actionId: "credit",
       reasonCode: "plan_first.corp.economy",
@@ -12022,8 +12029,25 @@ describe("authoritative plan-first live runtime", () => {
       parentInstanceId: root.instanceId,
       parentNeedId: "install:r1:install-data-wall-remote-1",
     });
-    expect(portfolio).toContain('"parentPriorityClass":"P6"');
-    expect(portfolio).not.toContain('"kind":"score_protection_draw"');
+    const expectFundingRoot = (state: unknown) => {
+      expect(state).toMatchObject({
+        kind: "defense",
+        signals: expect.arrayContaining([expect.objectContaining({
+          actionIds: expect.arrayContaining([installDataWall.actionId]),
+          installRoute: expect.objectContaining({ disposition: "funding_only" }),
+        })]),
+      });
+      expect(state).not.toMatchObject({
+        signals: expect.arrayContaining([expect.objectContaining({ kind: "score_protection_draw" })]),
+      });
+    };
+    const expectFundingChild = (state: unknown) =>
+      expect(state).toMatchObject({
+        kind: "economy",
+        signal: { kind: "parent_funding", parentPriorityClass: "P6" },
+      });
+    expectFundingRoot(root.moduleState);
+    expectFundingChild(executor.moduleState);
   });
 
   it("routes exact BBS hosted-credit withdrawals through economy and rejects unquoted payouts", () => {
@@ -13495,12 +13519,16 @@ describe("authoritative plan-first live runtime", () => {
       reasonCode: "plan_first.corp.economy",
       fallbackUsed: false,
     });
-    const scorePortfolio = JSON.stringify(residentPlanPortfolioSnapshot(input));
-    expect(scorePortfolio).toContain('"protectionNeed"');
-    expect(scorePortfolio).toContain('"fundedProtection":false');
-    expect(scorePortfolio).toContain(
-      '"evidenceCode":"corp_score_protection_required:r1"',
-    );
+    const scorePortfolio = residentPlanPortfolioSnapshot(input);
+    const expectCoupProtection = (portfolio: typeof scorePortfolio) =>
+      expect(corpScoreProjectState(portfolio, "coup-card", "r1")).toMatchObject({
+        kind: "score",
+        signal: {
+          protectionNeed: { baseline: { fundedProtection: false } },
+          evidenceCode: "corp_score_protection_required:r1",
+        },
+      });
+    expectCoupProtection(scorePortfolio);
 
     const conversionClockInput = structuredClone(input);
     conversionClockInput.decisionId = "exposed-agenda-conversion-clock:1:corp";
@@ -13862,10 +13890,22 @@ describe("authoritative plan-first live runtime", () => {
       "plan_assessment_evidence:score_protection_progress:agenda:agenda-1:new_remote:new_remote",
     );
     const portfolio = residentPlanPortfolioSnapshot(input);
-    expect(JSON.stringify(portfolio)).toContain('"effect":"progress"');
-    expect(JSON.stringify(portfolio)).toContain(
-      '"runnerAccessSuccessProbability":{"numerator":1,"denominator":2}',
-    );
+    const expectInstallProgress = (snapshot: typeof portfolio) =>
+      expect(snapshot?.instances.find(
+        (instance) => instance.instanceId === snapshot.executorInstanceId,
+      )).toMatchObject({
+        moduleId: "corp.defend_servers",
+        moduleState: {
+          kind: "defense",
+          signals: expect.arrayContaining([expect.objectContaining({
+            kind: "score_protection_install",
+            actionId: installIce.actionId,
+            effect: "progress",
+            runnerAccessSuccessProbability: expect.objectContaining({ numerator: 1, denominator: 2 }),
+          })]),
+        },
+      });
+    expectInstallProgress(portfolio);
   });
 
   it("routes a material HQ threat through global defense before staging an uninstalled score project", () => {
@@ -14429,12 +14469,16 @@ describe("authoritative plan-first live runtime", () => {
         liveActionId: "accounts",
       },
     });
-    const firstPortfolio = JSON.stringify(residentPlanPortfolioSnapshot(first));
-    expect(firstPortfolio).toContain('"admission":"engine_randomized"');
-    expect(firstPortfolio).toContain(
-      '"opportunityKey":"opening-rush:2:agenda-1:r1"',
-    );
-    expect(firstPortfolio).not.toContain("hashBucket");
+    const firstPortfolio = residentPlanPortfolioSnapshot(first);
+    const expectOpeningRush = (portfolio: typeof firstPortfolio, openingRush: unknown) =>
+      expect(corpScoreProjectState(portfolio, "agenda-1", "r1")).toMatchObject({
+        kind: "score", signal: { openingRush },
+      });
+    expectOpeningRush(firstPortfolio, {
+      admission: "engine_randomized",
+      quote: { opportunityKey: "opening-rush:2:agenda-1:r1" },
+    });
+    expect(JSON.stringify(firstPortfolio)).not.toContain("hashBucket");
 
     resetResidentPlanPortfolioMemory();
     const second = openingInput("opening-seed-1");
@@ -14459,9 +14503,9 @@ describe("authoritative plan-first live runtime", () => {
         liveActionId: "accounts",
       },
     });
-    expect(JSON.stringify(residentPlanPortfolioSnapshot(second))).toContain(
-      '"admission":"engine_randomized"',
-    );
+    expectOpeningRush(residentPlanPortfolioSnapshot(second), {
+      admission: "engine_randomized",
+    });
 
     const revalidated = structuredClone(first);
     revalidated.playerView.stateVersion = 2;
@@ -14479,13 +14523,11 @@ describe("authoritative plan-first live runtime", () => {
       actionId: "accounts",
       reasonCode: "plan_first.corp.economy",
     });
-    const revalidatedPortfolio = JSON.stringify(
-      residentPlanPortfolioSnapshot(revalidated),
-    );
-    expect(revalidatedPortfolio).toContain(
-      '"opportunityKey":"opening-rush:2:agenda-1:r1"',
-    );
-    expect(revalidatedPortfolio).not.toContain("hashBucket");
+    const revalidatedPortfolio = residentPlanPortfolioSnapshot(revalidated);
+    expectOpeningRush(revalidatedPortfolio, {
+      quote: { opportunityKey: "opening-rush:2:agenda-1:r1" },
+    });
+    expect(JSON.stringify(revalidatedPortfolio)).not.toContain("hashBucket");
   });
 
   it("keeps a public Shell-Traders breaker outside opening-rush admission", () => {
@@ -14579,9 +14621,13 @@ describe("authoritative plan-first live runtime", () => {
       reasonCode: "plan_first.corp.economy",
       fallbackUsed: false,
     });
-    expect(JSON.stringify(residentPlanPortfolioSnapshot(input))).toContain(
-      '"reason":"public_staged_breaker"',
-    );
+    const portfolio = residentPlanPortfolioSnapshot(input);
+    const expectBlockedOpeningRush = (snapshot: typeof portfolio) =>
+      expect(corpScoreProjectState(snapshot, "agenda-1", "r1")).toMatchObject({
+        kind: "score",
+        signal: { openingRush: { reason: "public_staged_breaker" } },
+      });
+    expectBlockedOpeningRush(portfolio);
   });
 
   it("funds an exact four-credit R&D rez reserve at runner matchpoint before remote development", () => {
@@ -14946,9 +14992,8 @@ describe("authoritative plan-first live runtime", () => {
       reasonCode: "plan_first.corp.economy",
       fallbackUsed: false,
     });
-    expect(JSON.stringify(residentPlanPortfolioSnapshot(input))).not.toContain(
-      generalScorePlanId,
-    );
+    const portfolio = residentPlanPortfolioSnapshot(input);
+    expect(portfolioContainsGeneralScoreParent(portfolio)).toBe(false);
   });
 
   it("converts known HQ economy without creating a subsequent speculative agenda search", () => {
@@ -15039,9 +15084,8 @@ describe("authoritative plan-first live runtime", () => {
       reasonCode: "plan_first.corp.economy",
       fallbackUsed: false,
     });
-    expect(
-      JSON.stringify(residentPlanPortfolioSnapshot(afterConversion)),
-    ).not.toContain("score-material:general");
+    const portfolio = residentPlanPortfolioSnapshot(afterConversion);
+    expect(portfolioContainsGeneralScoreNeed(portfolio)).toBe(false);
   });
 
   it("does not invent a generic card-development root without an exact parent need", () => {
@@ -16034,9 +16078,7 @@ describe("authoritative plan-first live runtime", () => {
     expect(remainingCapacity.evidence ?? []).toContain(
       "plan_assessment_evidence:runner_engine_certified_remaining_capacity_liquidity",
     );
-    expect(
-      JSON.stringify(residentPlanPortfolioSnapshot(reserveSatisfied)),
-    ).toContain('"kind":"develop_liquidity"');
+    expectSelectedRunnerLiquidity(residentPlanPortfolioSnapshot(reserveSatisfied));
   });
 
   it("keeps a stronger cost-free installed credit action after the reserve is satisfied", () => {
@@ -16151,9 +16193,21 @@ describe("authoritative plan-first live runtime", () => {
       },
     });
     expect(developmentDecision.evidence).toContain("plan_priority_class:P5");
-    expect(JSON.stringify(residentPlanPortfolioSnapshot(input))).toContain(
-      "runner_repeated_liquidity_saturation_opens_option_development",
-    );
+    const optionPortfolio = residentPlanPortfolioSnapshot(input);
+    const expectSaturationDraw = (portfolio: typeof optionPortfolio) =>
+      expect(portfolio?.instances.find(
+        (instance) => instance.instanceId === portfolio.executorInstanceId,
+      )).toMatchObject({
+        moduleId: "runner.develop_board_and_hand",
+        moduleState: {
+          kind: "development",
+          signal: {
+            evidenceCode: "runner_repeated_liquidity_saturation_opens_option_development",
+            actionIds: expect.arrayContaining([draw.actionId]),
+          },
+        },
+      });
+    expectSaturationDraw(optionPortfolio);
 
     input.playerView.stateVersion += 1;
     input.playerView.own.clicks = 3;
@@ -16335,9 +16389,7 @@ describe("authoritative plan-first live runtime", () => {
         reasonCode: "plan_first.runner.economy",
         fallbackUsed: false,
       });
-      expect(JSON.stringify(residentPlanPortfolioSnapshot(input))).toContain(
-        '"targetCredits":17',
-      );
+      expectSelectedRunnerLiquidity(residentPlanPortfolioSnapshot(input), 17);
     }
   });
 
@@ -16371,9 +16423,7 @@ describe("authoritative plan-first live runtime", () => {
       reasonCode: "plan_first.runner.economy",
       fallbackUsed: false,
     });
-    expect(JSON.stringify(residentPlanPortfolioSnapshot(input))).toContain(
-      '"targetCredits":17',
-    );
+    expectSelectedRunnerLiquidity(residentPlanPortfolioSnapshot(input), 17);
 
     input.playerView.stateVersion += 1;
     input.playerView.own.clicks = 2;
@@ -16390,9 +16440,7 @@ describe("authoritative plan-first live runtime", () => {
         planKind: "runner.economy",
       },
     });
-    expect(JSON.stringify(residentPlanPortfolioSnapshot(input))).toContain(
-      '"targetCredits":22',
-    );
+    expectSelectedRunnerLiquidity(residentPlanPortfolioSnapshot(input), 22);
   });
 
   it("ends the turn when every remaining install route is explicitly rejected", () => {
@@ -17924,8 +17972,9 @@ describe("authoritative plan-first live runtime", () => {
       reasonCode: "plan_first.runner.economy",
       fallbackUsed: false,
     });
-    expect(JSON.stringify(decision.decisionDebug)).toContain(
-      "strategic_exchange_requires_bound_parent",
+    expectExactRejectedOffer(
+      decision.decisionDebug?.planFirstDecision?.dispositions,
+      loan.actionId, "runner.economy", "strategic_exchange_requires_bound_parent",
     );
   });
 
@@ -18024,8 +18073,9 @@ describe("authoritative plan-first live runtime", () => {
       }).chooseSemanticRuntimeAction(input, {});
 
       expect(decision.actionId).not.toBe(loan.actionId);
-      expect(JSON.stringify(decision.decisionDebug)).toContain(
-        "strategic_exchange_requires_bound_parent",
+      expectExactRejectedOffer(
+        decision.decisionDebug?.planFirstDecision?.dispositions,
+        loan.actionId, "runner.economy", "strategic_exchange_requires_bound_parent",
       );
     },
   );
@@ -18193,9 +18243,12 @@ describe("authoritative plan-first live runtime", () => {
       reasonCode: "plan_first.runner.economy",
       fallbackUsed: false,
     });
-    expect(JSON.stringify(decision.decisionDebug)).toContain(
-      "runner_self_damage_economy_requires_bound_parent_funding",
-    );
+    for (const action of [drineOne, drineTwo]) {
+      expectExactRejectedOffer(
+        decision.decisionDebug?.planFirstDecision?.dispositions,
+        action.actionId, "runner.economy", "runner_self_damage_economy_requires_bound_parent_funding",
+      );
+    }
   });
 
   it("binds the smallest sufficient Do the 'Drine choice to an exact remote funding need", () => {
@@ -27559,7 +27612,10 @@ describe("authoritative plan-first live runtime", () => {
       reasonCode: "plan_first.runner.economy",
       fallbackUsed: false,
     });
-    expect(JSON.stringify(decision.decisionDebug)).toContain(
+    expectExactRejectedOffer(
+      decision.decisionDebug?.planFirstDecision?.dispositions,
+      change.actionId,
+      "runner.rig_and_coverage",
       "runner_breaker_subtype_change_requires_bound_run_coverage_need",
     );
   });
@@ -31136,4 +31192,164 @@ function choicePlanFixture(
     },
     stateVersion,
   );
+}
+function developmentClaimsExactCardAction(
+  instance: PlanInstance,
+  cardId: string,
+  actionId?: string,
+): boolean {
+  if (instance.moduleId !== "runner.develop_board_and_hand") return false;
+  const signal = (instance.moduleState as
+    | { signal?: { developmentId?: string; actionIds?: string[] } }
+    | undefined
+  )?.signal;
+  const cardKey = `card:${cardId}`;
+  return instance.dedupeKey === cardKey ||
+    signal?.developmentId === cardKey ||
+    (actionId !== undefined && signal?.actionIds?.includes(actionId) === true);
+}
+
+function expectExactRejectedOffer(
+  dispositions: unknown,
+  actionId: string,
+  ownerModuleId: string,
+  evidenceCode: string,
+) {
+  expect(dispositions).toContainEqual({
+    actionId,
+    disposition: "explicitly_nonproductive",
+    ownerModuleId,
+    evidenceCode,
+  });
+}
+
+function pressureClaimsExactPayoff(
+  instance: PlanInstance,
+  cardId: string,
+  actionId: string,
+  requireDevelopmentRoute = true,
+): boolean {
+  if (instance.moduleId !== "runner.pressure_central") return false;
+  const signal = (instance.moduleState as
+    | { signal?: { routePreparation?: string; accessPayoffCampaign?: { payoffCardInstanceId?: string }; preparationActionIds?: string[] } }
+    | undefined
+  )?.signal;
+  return (!requireDevelopmentRoute || signal?.routePreparation === "develop_payoff") &&
+    (signal?.accessPayoffCampaign?.payoffCardInstanceId === cardId ||
+      signal?.preparationActionIds?.includes(actionId) === true);
+}
+
+function economyFundsExactDevelopment(instance: PlanInstance, cardId: string): boolean {
+  if (instance.moduleId !== "runner.economy") return false;
+  const cardKey = `card:${cardId}`;
+  const needId = `development-support:${cardId}`;
+  const parentId = expectedPlanId("runner.develop_board_and_hand", cardKey);
+  const state = instance.moduleState as
+    | { kind?: string; need?: { needId?: string; parentPlanInstanceId?: string; driver?: { kind?: string; targetId?: string } } }
+    | undefined;
+  return instance.dedupeKey === needId ||
+    instance.parentNeedId === needId ||
+    instance.parentInstanceId === parentId ||
+    (state?.kind === "economy" && (
+      state.need?.needId === needId ||
+      state.need?.parentPlanInstanceId === parentId ||
+      (state.need?.driver?.kind === "development" && state.need.driver.targetId === cardKey)
+    ));
+}
+
+function corpDevelopLiquiditySignal(instance: PlanInstance | undefined) {
+  const state = instance?.moduleState as EconomyState | undefined;
+  return instance?.moduleId === "corp.economy" &&
+    state?.kind === "economy" &&
+    state.signal.kind === "develop_liquidity"
+    ? state.signal
+    : undefined;
+}
+
+function expectSelectedCorpDevelopLiquidity(
+  portfolio: ReturnType<typeof residentPlanPortfolioSnapshot>,
+  targetCredits?: number,
+) {
+  const signal = corpDevelopLiquiditySignal(portfolio?.instances.find(
+    (instance) => instance.instanceId === portfolio.executorInstanceId,
+  ));
+  expect(signal).toMatchObject({
+    kind: "develop_liquidity",
+    ...(targetCredits !== undefined ? { targetCredits } : {}),
+  });
+}
+
+function portfolioContainsGeneralScoreParent(
+  portfolio: ReturnType<typeof residentPlanPortfolioSnapshot>,
+): boolean {
+  return portfolio?.rootForegroundInstanceId === generalScorePlanId ||
+    portfolio?.executorInstanceId === generalScorePlanId ||
+    (portfolio?.instances.some((instance) =>
+      instance.instanceId === generalScorePlanId ||
+      instance.parentInstanceId === generalScorePlanId,
+    ) ?? false) ||
+    (portfolio?.completionHistory.some((record) => record.instanceId === generalScorePlanId) ?? false) ||
+    (portfolio?.transitions.some((record) => record.instanceId === generalScorePlanId) ?? false);
+}
+
+function portfolioContainsGeneralScoreNeed(
+  portfolio: ReturnType<typeof residentPlanPortfolioSnapshot>,
+): boolean {
+  const needId = "score-material:general";
+  return portfolio?.instances.some((instance) =>
+    instance.parentNeedId === needId ||
+    instance.target?.id === needId ||
+    instance.openNeedIds.includes(needId),
+  ) ?? false;
+}
+
+function portfolioContainsGeneralScoreMaterial(
+  portfolio: ReturnType<typeof residentPlanPortfolioSnapshot>,
+): boolean {
+  return portfolioContainsGeneralScoreParent(portfolio) ||
+    portfolioContainsGeneralScoreNeed(portfolio);
+}
+
+function corpHasParentFunding(
+  portfolio: ReturnType<typeof residentPlanPortfolioSnapshot>,
+): boolean {
+  return portfolio?.instances.some((instance) => {
+    const state = instance.moduleState as EconomyState | undefined;
+    return instance.moduleId === "corp.economy" &&
+      state?.kind === "economy" && state.signal.kind === "parent_funding";
+  }) ?? false;
+}
+
+function corpScoreProjectState(
+  portfolio: ReturnType<typeof residentPlanPortfolioSnapshot>,
+  agendaId: string,
+  serverId: string,
+) {
+  return portfolio?.instances.find((instance) => {
+    const state = instance.moduleState as
+      | { kind?: string; signal?: { agendaInstanceId?: string; serverId?: string } }
+      | undefined;
+    return instance.moduleId === "corp.score_agenda" &&
+      state?.kind === "score" &&
+      state.signal?.agendaInstanceId === agendaId &&
+      state.signal?.serverId === serverId;
+  })?.moduleState;
+}
+
+function expectSelectedRunnerLiquidity(
+  portfolio: ReturnType<typeof residentPlanPortfolioSnapshot>,
+  targetCredits?: number,
+) {
+  expect(portfolio?.instances.find(
+    (instance) => instance.instanceId === portfolio.executorInstanceId,
+  )).toMatchObject({
+    moduleId: "runner.economy",
+    moduleState: {
+      kind: "economy",
+      need: {
+        kind: "develop_liquidity",
+        ...(targetCredits !== undefined ? { targetCredits } : {}),
+      },
+    },
+  });
 }

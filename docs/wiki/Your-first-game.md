@@ -63,6 +63,14 @@ second copy of this control in Options.
 | Normal        | Automatic AI advancement pauses. This is the previous window-hold behaviour; it does not conceal whether a response is available.                                 |
 | Reinforced    | You also explicitly pass or continue at protected reaction windows when there is no other legal action. This helps conceal which hidden responses you could make. |
 
+As the Runner, choose **Go to end of turn** to give up your remaining actions
+and decide which end-of-turn abilities to use. For example, you can trash one
+copy of Loan from Chiba, pay 10 credits and keep the other copy. Choose
+**End turn** to finish. With Off or Normal, the choices appear directly after
+your last action. If there are no choices, you can finish in one step.
+With Reinforced, you confirm both steps even when no card offers an ability.
+The Corp's turn ends as usual.
+
 Reinforced hold applies to your side independently. Your opponent is not sent
 your setting. They see the same waiting step whether you can act or only pass;
 only legal actions appear on your screen. Runs, rez opportunities, reactions
@@ -72,6 +80,12 @@ also see a chance to decline a damage replacement before ordinary prevention.
 This happens when preventable damage exceeds your grip size or you face
 meat damage during the Corp's turn. Passing keeps the contents of your grip
 private until the rules reveal cards.
+
+As the Corp, you also get a chance to pass when the Runner would give you
+bad publicity, even if you have no way to prevent it. Rezzing Department of
+Plausible Deniability alone does not prevent a point. Before Faked Hit deals
+damage, you must pay for prevention and trash a rezzed Sysop to stop the
+point. If the Corp reaches seven, the Runner wins even if the damage is lethal.
 
 When you have a face-down resource, damage prevention and tag avoidance can
 give you more than one chance to pass. For example, an early Runner response

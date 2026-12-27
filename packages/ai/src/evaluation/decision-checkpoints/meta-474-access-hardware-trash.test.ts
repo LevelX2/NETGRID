@@ -46,9 +46,12 @@ it("owns the original public hardware-trash access choice at the Ambush executor
     executor = p.instances.find((x) => x.instanceId === p.executorInstanceId)!;
   expect(decision.actionId).toBe(input.legalActions[0]!.actionId);
   expect(decision.fallbackUsed).toBe(false);
-  expect(decision.selectedChoices).toEqual({
-    choiceId: input.playerView.pendingChoice!.choiceId,
-    selectedOptionIds: ["target_c23u"],
+  const choice = input.playerView.pendingChoice!;
+  const target = input.playerView.opponent.rig!.find(card => card.definitionId === 341)!;
+  const option = choice.options.find(option => option.value === target.instanceId)!;
+  expect(decision.selectedChoices).toMatchObject({
+    choiceId: choice.choiceId,
+    selectedOptionIds: [option.id],
   });
   expect(executor.moduleId).toBe("corp.ambush_and_bluff");
   expect(executor.moduleState).toMatchObject({
@@ -57,14 +60,14 @@ it("owns the original public hardware-trash access choice at the Ambush executor
       accessInstalledTrashChoiceBinding: {
         actionId: decision.actionId,
         targetCardType: "hardware",
-        observedAtStateVersion: 166,
-        targetCardInstanceIds: ["c23u"],
+        observedAtStateVersion: input.playerView.stateVersion,
+        targetCardInstanceIds: [target.instanceId],
       },
     },
   });
   expect(decision.decisionDebug!.planFirstDecision!.route).toMatchObject({
     actionId: decision.actionId,
-    stateVersion: 166,
+    stateVersion: input.playerView.stateVersion,
     planInstanceId: p.executorInstanceId,
   });
 });

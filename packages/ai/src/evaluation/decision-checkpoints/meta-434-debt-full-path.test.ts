@@ -1,5 +1,4 @@
 import { currentStoredAiInputs } from "./stored-ai-input.test-support";
-import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
 import { readFileSync } from "node:fs";
 import { withCurrentPrintedLockCompanion } from "./current-printed-lock.test-support";
 import { expect, it } from "vitest";
@@ -11,6 +10,20 @@ import {
   restoreAiRuntimeCheckpoint,
   type AiRuntimeCheckpointV1,
 } from "./runtime-checkpoint";
+
+function expectNotLoanInstall(
+  input: AiDecisionInputWithDeckCapabilities,
+  actionId: string | undefined,
+) {
+  const sources = input.playerView.own.gripOrHq
+    .filter((card) => card.definitionId === 380)
+    .map((card) => card.instanceId);
+  const loans = input.legalActions.filter(
+    (action) => action.type === "install_card" && sources.includes(action.source),
+  );
+  expect(loans.length).toBeGreaterThan(0);
+  expect(loans.map((action) => action.actionId)).not.toContain(actionId);
+}
 
 function checkpoint(name = "debt-full-path") {
   const historical = currentStoredAiInputs(
@@ -65,9 +78,7 @@ it("does not certify a debt exit from the first unaffordable ICE instead of the 
     (a) => a.actionId === result.actionId,
   )!;
   expect(selected).toBeDefined();
-  expect(selected.source).not.toSatisfy((reference: string | undefined) =>
-    referencesDefaultDeckCard(reference, 380),
-  );
+  expectNotLoanInstall(input, selected.actionId);
   expect(result.fallbackUsed).toBe(false);
   expect(result.decisionDebug?.planFirstDecision?.route).toMatchObject({
     actionId: result.actionId,
@@ -100,10 +111,6 @@ it("includes the remaining subroutines even when the unfunded path already reach
     runtime,
   );
   const result = chooseAiAction(input);
-  expect(
-    input.legalActions.find((a) => a.actionId === result.actionId)?.source,
-  ).not.toSatisfy((reference: string | undefined) =>
-    referencesDefaultDeckCard(reference, 380),
-  );
+  expectNotLoanInstall(input, result.actionId);
   expect(result.fallbackUsed).toBe(false);
 });

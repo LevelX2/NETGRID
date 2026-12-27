@@ -132,9 +132,15 @@ describe("admitted recurring support milestone", () => {
     );
     const result = runtime.chooseAiAction(f.input);
     expectBoundRoute(f.input, result);
-    expect(result.actionId).not.toContain(
-      "install_card.runner_onr_v1_071_vewy",
-    );
+    const boundInput: AiDecisionInput = f.input;
+    const recurringSources = boundInput.playerView.own.gripOrHq
+      .filter((card) => card.definitionId === 283)
+      .map((card) => card.instanceId);
+    const recurringOffers = boundInput.legalActions
+      .filter((action) => action.type === "install_card" && recurringSources.includes(action.source))
+      .map((action) => action.actionId);
+    expect(recurringOffers.length).toBeGreaterThan(0);
+    expect(recurringOffers).not.toContain(result.actionId);
     const observed = records
       .filter((r) => r.params.rigDemandProjection)
       .at(-1)!

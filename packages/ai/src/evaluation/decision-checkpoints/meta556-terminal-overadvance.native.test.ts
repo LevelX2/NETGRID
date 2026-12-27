@@ -1,3 +1,4 @@
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { buildAiDecisionInputDto } from "../../input-dto";
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -25,12 +26,12 @@ const recorded = JSON.parse(
   runtime: AiRuntimeCheckpointV1;
   validation: Record<string, boolean>;
 };
-const agendaId = "c2mu";
+const agendaId = recorded.input.playerView.servers.find(s => s.id === "r1")!.root
+  .find(c => c.definitionId === 426)!.instanceId;
 beforeEach(resetResidentPlanPortfolioMemory);
 function native() {
   const cp = structuredClone(recorded);
-  expect(Object.keys(cp.validation)).toHaveLength(9);
-  expect(Object.values(cp.validation).every(Boolean)).toBe(true);
+  assertReplayFacts(cp.validation);
   return cp;
 }
 describe("pairing 556 terminal overadvance", () => {

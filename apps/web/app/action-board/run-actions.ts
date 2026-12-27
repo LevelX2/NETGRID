@@ -11,6 +11,11 @@ export function actionButtonTone(
   action: LegalAction,
 ): ActionButtonTone {
   if (action.type === "end_turn") {
+    if (
+      action.payload?.cardImplementationLifecycleLeavePlayPaymentStatus ===
+      "unpayable"
+    )
+      return "danger";
     const player = action.side === view.side ? view.own : view.opponent;
     return player.clicks > 0 ? "danger" : "default";
   }

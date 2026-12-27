@@ -28,18 +28,38 @@ test("isolated NETGRID checkout profiles and owner-bound expansion", () => {
     run(cwd, "pwsh", ["-NoProfile", "-File", cli, ...args]);
   const dir = (name) => path.join(home, ".codex", "worktrees", name, "NETGRID");
   const checkpoint = "data/scenarios/ai-decision-checkpoints/capture.json";
-  const picture = "data/local-assets/card-images/set/card.webp";
+  const testFaces = [
+    "data/local-assets/card-images/generated-agendas/simple_agenda.webp",
+    "data/local-assets/card-images/generated-ice/v08_gate_ice.webp",
+    "data/local-assets/card-images/generated-icebreakers/efficient_fracter.webp",
+  ];
+  const picture = "data/local-assets/card-images/generated-set/card.webp";
   const localized = "data/card-assets/localized/de/rendered/full/card.webp";
   const art = "data/card-assets/set/art/card.png";
   const design = "docs/ui-designsets/card.jpg";
   const manifest = "data/card-assets/set/cards.images.json";
   const present = (cwd, file) => fs.existsSync(path.join(cwd, file));
   function check(cwd, ai, web, full) {
+    const managed = cwd !== main && cwd !== dir("old");
+    if (managed) {
+      const config = JSON.parse(
+        fs.readFileSync(
+          path.join(cwd, "output/card-asset-workspace.json"),
+          "utf8",
+        ),
+      );
+      assert.equal(config.mode, "packages");
+      assert.equal(
+        config.profile,
+        full ? "full" : web ? "web" : ai ? "ai" : "standard",
+      );
+    }
     for (const [file, expected] of [
       [manifest, true],
-      [picture, web],
-      [localized, web],
-      [art, full],
+      ...testFaces.map((file) => [file, web]),
+      [picture, web && !managed],
+      [localized, web && !managed],
+      [art, full && !managed],
       [design, full],
       [checkpoint, ai],
     ])
@@ -47,7 +67,8 @@ test("isolated NETGRID checkout profiles and owner-bound expansion", () => {
     assert.equal(run(cwd, "git", ["status", "--porcelain"]), "");
   }
 
-  fs.mkdirSync(path.join(main, "scripts"), { recursive: true });
+  fs.mkdirSync(path.join(main, "scripts", "lib"), { recursive: true });
+  fs.writeFileSync(path.join(main, ".gitignore"), "output/\n");
   assert.equal(
     run(main, process.execPath, ["-p", "require('os').homedir()"]),
     home,
@@ -56,6 +77,8 @@ test("isolated NETGRID checkout profiles and owner-bound expansion", () => {
     "new-netgrid-worktree.ps1",
     "netgrid-worktree.mjs",
     "register-netgrid-worktree.mjs",
+    "lib/card-asset-workspace.mjs",
+    "lib/card-asset-publication-contract.mjs",
   ])
     fs.copyFileSync(
       fileURLToPath(new URL(file, import.meta.url)),
@@ -63,7 +86,15 @@ test("isolated NETGRID checkout profiles and owner-bound expansion", () => {
     );
   git("init", "-b", "main");
   git("config", "extensions.worktreeConfig", "true");
-  for (const file of [manifest, checkpoint, picture, localized, art, design]) {
+  for (const file of [
+    manifest,
+    checkpoint,
+    ...testFaces,
+    picture,
+    localized,
+    art,
+    design,
+  ]) {
     fs.mkdirSync(path.dirname(path.join(main, file)), { recursive: true });
     fs.writeFileSync(path.join(main, file), "fixture");
   }
@@ -100,6 +131,17 @@ test("isolated NETGRID checkout profiles and owner-bound expansion", () => {
       profile === "Full",
     );
   }
+  // An existing managed Web checkout may still omit all generated images.
+  const web = dir("Web");
+  const previous = run(web, "git", ["sparse-checkout", "list"])
+    .split(/\r?\n/)
+    .filter(
+      (rule) => rule && !rule.startsWith("/data/local-assets/card-images/"),
+    );
+  run(web, "git", ["sparse-checkout", "set", "--no-cone", ...previous]);
+  assert.equal(present(web, testFaces[0]), false);
+  invoke(web, "-Expand", "-Profile", "Web");
+  check(web, false, true, false);
   const small = dir("small");
   run(small, "pwsh", [
     "-NoProfile",

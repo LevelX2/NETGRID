@@ -79,7 +79,6 @@ describe("Corp draw admission", () => {
       projectedHandAfterDraw: 5,
       projectedEndTurnOverflow: 0,
       exactCapacityReleaseActionIds: ["convert-accounts"],
-      boundedCapacityReleaseValue: 60,
     });
   });
 

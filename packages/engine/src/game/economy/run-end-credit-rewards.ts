@@ -33,6 +33,7 @@ export function resolveRunEndCreditRewards(
     const replacement =
       state.pendingCorpCreditGainReplacement as GameState["pendingCorpCreditGainReplacement"];
     if (replacement) {
+      replacement.runId = reward.runId;
       replacement.serverId = reward.serverId;
       if (reward.serverLabel) replacement.serverLabel = reward.serverLabel;
       state.activeSide = "corp";
@@ -67,4 +68,68 @@ export function resolveRunEndCreditRewards(
   if (pending.suspendedChoice) restoreRewardChoice(state, pending.suspendedChoice);
   returnActingSide(state, pending.returnActiveSide);
   delete state.pendingRunEndCreditRewards;
+}
+
+// The run has already ended. Eligibility (including first-per-fort) was
+// decided by captureUnsuccessfulRunCreditRewards, not by the current board.
+// Record the issued allocation and the exact still-unpaid suffix together.
+export function runEndCreditProgress(state: GameState) {
+  const pending = state.pendingRunEndCreditRewards;
+  if (!pending) return;
+  const current = state.pendingCorpCreditGainReplacement;
+  return JSON.stringify([
+    pending.suspendedChoice?.choiceId,
+    state.pendingChoice?.choiceId,
+    state.pendingChoice?.stateVersion,
+    current && [
+      current.runId,
+      current.serverId,
+      current.serverLabel,
+      current.sourceKind,
+      current.sourceReason,
+      current.sourceCardId,
+      current.sourceDefinitionId,
+      current.baseAmount,
+      current.bonusAmount,
+      current.requestedAmount,
+      current.modifierSourceDefinitionIds,
+      current.investmentFirmSourceIds,
+    ],
+    pending.remaining.map((r) => [
+      r.runId,
+      r.serverId,
+      r.serverLabel,
+      r.sourceCardId,
+      r.sourceDefinitionId,
+      r.sourceTitle,
+      r.amount,
+    ]),
+  ]);
+}
+
+export function runEndCreditBindingError(state: GameState) {
+  const last = state.eventLog.at(-1);
+  const pending = state.pendingRunEndCreditRewards;
+  if (!pending && last?.runEndCreditProgress === undefined) return;
+  const current = state.pendingCorpCreditGainReplacement;
+  if (
+    !pending ||
+    !last ||
+    last.stateVersionAfter !== state.stateVersion ||
+    !current ||
+    !Array.isArray(pending.remaining) ||
+    (current.sourceReason === "unsuccessful_run" &&
+      (!current.sourceCardId ||
+        current.runId === undefined ||
+        state.cardInstances[current.sourceCardId]?.definitionId !==
+          current.sourceDefinitionId)) ||
+    pending.remaining.some(
+      (r) =>
+        !r ||
+        state.cardInstances[r.sourceCardId]?.definitionId !==
+          r.sourceDefinitionId,
+    ) ||
+    last.runEndCreditProgress !== runEndCreditProgress(state)
+  )
+    return "run_end_credit_progress_invalid";
 }

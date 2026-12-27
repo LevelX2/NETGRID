@@ -148,7 +148,7 @@ export function selectedCorpResourceTrashOptionIdsFromResidentPunishPlan(
     binding.targetSlotIds.length < choice.minSelections ||
     binding.targetSlotIds.length > choice.maxSelections ||
     new Set(binding.targetSlotIds).size !== binding.targetSlotIds.length ||
-    choice.selectionOrdering !== "unordered" ||
+    choice.selectionOrdering !== profile.selectionOrdering ||
     binding.sourceCardInstanceId !== choice.sourceCardInstanceId ||
     binding.sourceDefinitionId !== choice.sourceCardDefinitionId ||
     exactCurrentChoiceAction(input, choice) !== action ||

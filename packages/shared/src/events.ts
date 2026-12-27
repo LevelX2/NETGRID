@@ -264,7 +264,9 @@ export type PublicResolvedGameEffect = ResolvedGameEffect<number>;
 /** Individually resolved public hits which also feed the event damage summary. */
 export function isPublicDamagePacket(effect: Pick<ResolvedGameEffect, "kind" | "visibility" | "reason">) {
   return effect.kind === "damage" && effect.visibility === "public" &&
-    (effect.reason === "runner_counter_run_start_damage" || effect.reason === "first_runner_tag_damage");
+    (effect.reason === "runner_counter_run_start_damage" ||
+      effect.reason === "first_runner_tag_damage" ||
+      effect.reason === "runner_own_departure_damage");
 }
 
 export function isPublicResolvedGameEffectId(value: unknown): value is number {
@@ -805,6 +807,18 @@ export type AiPublicEvent = Omit<PublicGameEvent, "historyRevision">;
 /** Journal entry of the Engine. The state hash covers the seed and every
  * hidden card, so it stays with the Engine, storage and replay checks. */
 export type GameEvent = PublicGameEvent & {
+  /** Engine journal only. Ordered pending sources, cursor and sale at this stop. */
+  departureProgress?: string;
+  /** Engine journal only. Current allocation and ordered unpaid run rewards. */
+  runEndCreditProgress?: string;
+  /** Engine journal only. Bound publicity gains and outstanding response. */
+  publicityProgress?: string;
+  /** Engine journal only. Turn work waiting on this first damage event. */
+  firstDamageTurnReturn?: {
+    damageId: string;
+    turnSerial: number;
+    resumeTurn: "runner_start" | "runner_end";
+  };
   stateHashAfter: StateHash;
   /** Engine/storage only. Neither player receives the other controller's policy. */
   reinforcedWindowHold?: Partial<Record<Side, boolean>>;

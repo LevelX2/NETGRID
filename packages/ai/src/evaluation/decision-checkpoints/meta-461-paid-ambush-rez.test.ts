@@ -34,7 +34,7 @@ function fixture(name = "g31-d69") {
   return { cp, input, source, rez };
 }
 function signals(f: ReturnType<typeof fixture>, reservedScoreCredits = 0) {
-  return buildCorpAmbushPlanSignals({
+  const result = buildCorpAmbushPlanSignals({
     input: f.input,
     previous: f.cp.runtime.residentPlanPortfolio,
     candidates: buildActionSemanticCandidates({
@@ -47,6 +47,7 @@ function signals(f: ReturnType<typeof fixture>, reservedScoreCredits = 0) {
     }),
     reservedScoreCredits,
   });
+  return result.find((signal) => signal.sourceInstanceId === f.source.instanceId);
 }
 afterEach(resetResidentPlanPortfolioMemory);
 describe("meta461 paid access ambush rez", () => {
@@ -83,23 +84,23 @@ describe("meta461 paid access ambush rez", () => {
   it("admits exactly affordable rez and rejects an unfunded quoted cost", () => {
     const f = fixture();
     f.input.playerView.own.credits = 2;
-    expect(signals(f)[0]?.actionIds).toEqual([f.rez.actionId]);
+    expect(signals(f)?.actionIds).toEqual([f.rez.actionId]);
     f.input.playerView.own.credits = 1;
-    expect(signals(f)[0]?.actionIds).toEqual([]);
+    expect(signals(f)?.actionIds).toEqual([]);
   });
   it("does not pay for zero counters or no visible program payoff", () => {
     const f = fixture();
     f.source.advancementCounters = 0;
-    expect(signals(f)[0]?.actionIds).toEqual([]);
+    expect(signals(f)?.actionIds).toEqual([]);
     f.source.advancementCounters = 1;
     f.input.playerView.opponent.rig = [];
-    expect(signals(f)[0]?.actionIds).toEqual([]);
+    expect(signals(f)?.actionIds).toEqual([]);
   });
   it("preserves reserved score funding when adding a paid trigger", () => {
     const f = fixture();
     f.input.playerView.own.credits = 3;
-    expect(signals(f, 2)[0]?.actionIds).toEqual([]);
-    expect(signals(f, 1)[0]?.actionIds).toEqual([f.rez.actionId]);
+    expect(signals(f, 2)?.actionIds).toEqual([]);
+    expect(signals(f, 1)?.actionIds).toEqual([f.rez.actionId]);
   });
   it("requires the exact final server access window", () => {
     const f = fixture();
@@ -108,10 +109,10 @@ describe("meta461 paid access ambush rez", () => {
       serverId: "r1",
       iceIndex: 0,
     };
-    expect(signals(f)[0]?.actionIds).toEqual([]);
+    expect(signals(f)?.actionIds).toEqual([]);
     f.input.playerView.run!.position = { kind: "server", serverId: "r1" };
     f.input.playerView.run!.attackedServerId = "rd";
-    expect(signals(f)[0]?.actionIds).toEqual([]);
+    expect(signals(f)?.actionIds).toEqual([]);
   });
   it("rejects unknown quoted credit cost", () => {
     const f = fixture();

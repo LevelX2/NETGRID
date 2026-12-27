@@ -72,9 +72,13 @@ describe("selectedCorpDiscardChoiceOptionIds", () => {
       { discardRewardValues },
     )!;
     expect(
-      rewarded.selectedOptionIds.filter((id) => id.startsWith("option-ice")),
-    ).toHaveLength(1);
-    expect(rewarded.evidenceCodes).toContain("corp_discard_reward_value:10");
+      rewarded.selectedOptionIds.map((id) => {
+        const option = choice.options.find((entry) => entry.id === id);
+        return input.playerView.own.gripOrHq.find(
+          (card) => card.instanceId === option?.value,
+        )?.type;
+      }).sort(),
+    ).toEqual(["ice", "operation"]);
     const protectedRoute = selectedCorpDiscardChoiceOptionIds(
       input,
       choice,
@@ -309,43 +313,43 @@ describe("selectedCorpDiscardChoiceOptionIds", () => {
 
 describe("funded Archives exposure (SP-798)", () => {
   it.each([
-    { name: "payable Mastermind", reachable: true, selected: "Minotaur" },
+    { name: "payable Mastermind", reachable: true, selectedDefinitionId: 89 },
     {
       name: "missing breaker",
       rig: false,
       reachable: false,
-      selected: "Corporate War",
+      selectedDefinitionId: 408,
     },
     {
       name: "break paid after preparation",
       runnerCredits: 1,
       reachable: true,
-      selected: "Minotaur",
+      selectedDefinitionId: 89,
     },
     {
       name: "unpayable break after all available preparation",
       runnerCredits: 0,
       runnerActions: 2,
       reachable: false,
-      selected: "Corporate War",
+      selectedDefinitionId: 408,
     },
     {
       name: "unfunded rez",
       corpCredits: 6,
       reachable: false,
-      selected: "Corporate War",
+      selectedDefinitionId: 408,
     },
     {
       name: "missing post-rez quote",
       missingQuote: true,
       reachable: false,
-      selected: "Corporate War",
+      selectedDefinitionId: 408,
     },
     {
       name: "nonterminal points",
       runnerMatchpoint: false,
       reachable: true,
-      selected: "Corporate War",
+      selectedDefinitionId: 408,
     },
   ])("binds the legal discard with $name", (testCase) => {
     const input = engineArchivesDiscardInput(testCase);
@@ -358,7 +362,12 @@ describe("funded Archives exposure (SP-798)", () => {
       (_input, card) => ({ total: card.type === "agenda" ? 0 : 500 }),
     );
     const expected = choice.options
-      .filter((option) => option.label === testCase.selected)
+      .filter((option) =>
+        input.playerView.own.gripOrHq.some(
+          (card) => card.instanceId === option.value &&
+            card.definitionId === testCase.selectedDefinitionId,
+        ),
+      )
       .sort((a, b) => a.id.localeCompare(b.id, "de"))[0];
     expect(selection).toMatchObject({
       selectedOptionIds: [expected?.id],

@@ -86,9 +86,10 @@ afterEach(resetResidentPlanPortfolioMemory);
 
 it("SP-565 admits the original free ETR when every paid continuation is inadmissible", () => {
   const r = decisionAt("g15d170");
-  expect(r.decision.actionId).toBe(
-    "r5.0",
-  );
+  expect(r.input.legalActions.find(a => a.actionId === r.decision.actionId)).toMatchObject({
+    type: "continue_run", source: "game_rule", timingPoint: "run.encounter_ice",
+    costs: [], payload: { encounterContinue: true, encounterWillEndRun: true },
+  });
   expect(r.pf.selectedPlan?.moduleId).toBe("runner.convert_run_window");
   expect(r.pf.rootPlanInstanceId).toBe(
     expectedPlanId("runner.pressure_central", "central:hq"),
@@ -106,9 +107,11 @@ it("SP-565 retains access when its paid continuation is actually funded and admi
   const r = decisionAt("g15d170", (state) => {
     state.runner.credits = 100;
   });
-  expect(r.decision.actionId).toBe(
-    "r5.0.0.1",
-  );
+  expect(r.input.legalActions.find(a => a.actionId === r.decision.actionId)).toMatchObject({
+    type: "continue_run", source: "game_rule", timingPoint: "run.encounter_ice",
+    costs: [{ credits: 1 }],
+    payload: { encounterContinue: true, encounterWillEndRun: false, payOrEndRunSubroutinePayment: 1 },
+  });
   expect(r.pf.selectedPlan?.moduleId).toBe("runner.convert_run_window");
   const state = applySelected(r);
   expect(state.run).toBeDefined();

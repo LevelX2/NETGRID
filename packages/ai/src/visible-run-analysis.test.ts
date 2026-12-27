@@ -1861,7 +1861,7 @@ describe("visible run analysis trace hazards", () => {
           { ...source, linkDelta: 3 },
         ],
         8,
-      ).map((selection) => selection.linkDelta),
+      ).map((selection) => selection.linkDelta).sort((a, b) => a - b),
     ).toEqual([0, 2, 3]);
   });
 

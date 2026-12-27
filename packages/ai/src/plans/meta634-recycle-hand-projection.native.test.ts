@@ -1,3 +1,4 @@
+import { assertReplayFacts } from "../test-fixtures/compact-input.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import type { LegalAction } from "@netgrid/shared";
@@ -68,7 +69,7 @@ it("keeps the complete Engine quote through the strict DTO and projects net hand
 });
 it("projects the native completed recycle to actual hand5 without changing actor information", () => {
   const { input, action } = source();
-  expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
+  assertReplayFacts(cp.validation);
   restoreAiRuntimeCheckpoint(
     input,
     input.ownDeckSnapshot.deckSnapshotId,

@@ -2,6 +2,10 @@ name: NETGRID update packages
 
 on:
   workflow_call:
+    inputs:
+      package_mode:
+        type: string
+        required: true
     secrets:
       NETGRID_UPDATE_SIGNING_KEY_PEM:
         required: true
@@ -10,94 +14,9 @@ permissions:
   contents: read
 
 jobs:
-  # The Linux software archive binds only the public text index. Image bytes
-  # are prepared and verified separately before activation.
-  linux:
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /*
-            !/data/local-assets/
-            !/data/card-assets/**/*.png
-            !/data/card-assets/**/*.webp
-            !/docs/ui-designsets/
-      - uses: ./.github/actions/setup
-      - name: Validate release inputs and exporter
-        shell: bash
-        run: |
-          set -euo pipefail
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse --is-shallow-repository)" = false
-          test -z "$(git status --porcelain)"
-          test ! -e data/local/deck-lab/index.sqlite
-          pnpm check:release-boundary
-          pnpm check:release-card-index
-          node --test scripts/linux/{runtime,update-access,update-plan,update-stage,update-archive,prepare-game-index,update-game-assets}.test.mjs scripts/release/update-manifest.test.mjs
-      - name: Read image-cache identity for Linux HTTP smoke
-        id: linux-game-binding
-        shell: bash
-        run: |
-          set -euo pipefail
-          node --input-type=module -e '
-            import {readDeliverySelection} from "./scripts/lib/card-asset-delivery-selection.mjs";
-            console.log("index_sha256=" + readDeliverySelection(process.cwd()).game.indexSha256);
-          ' >> "$GITHUB_OUTPUT"
-      - name: Restore public game image content for Linux smoke
-        uses: actions/cache@v4
-        with:
-          path: |
-            ${{ runner.temp }}/netgrid-card-assets-game/store/sha256
-            ${{ runner.temp }}/netgrid-card-assets-game/packages/*.index.json
-          key: netgrid-game-assets-v1-${{ runner.os }}-${{ steps.linux-game-binding.outputs.index_sha256 }}
-          restore-keys: |
-            netgrid-game-assets-v1-${{ runner.os }}-
-      - name: Build, unpack and start Linux x64 package
-        shell: bash
-        env:
-          NEXT_TELEMETRY_DISABLED: "1"
-          NODE_OPTIONS: --max-old-space-size=6200
-        run: |
-          set -euo pipefail
-          work="$RUNNER_TEMP/netgrid-linux-update"
-          mkdir -p "$work/src" "$work/probe"
-          node scripts/linux/export.mjs > "$work/source.tar.gz"
-          tar -xzf "$work/source.tar.gz" -C "$work/src"
-          cd "$work/src"
-          pnpm install --frozen-lockfile
-          node scripts/linux/prepare-game-index.mjs --root "$PWD" --out "$work/game-index"
-          export NETGRID_BUILD_GAME_INDEX="$(find "$work/game-index" -maxdepth 1 -type f -name '*.index.json' -print)"
-          test -f "$NETGRID_BUILD_GAME_INDEX"
-          pnpm build:linux-release-output
-          shopt -s nullglob
-          packages=(output/netgrid-linux-x64-*.tar.gz)
-          test "${#packages[@]}" -eq 1
-          tar -xzf "${packages[0]}" -C "$work/probe" --no-same-owner
-          directs=("$work"/probe/netgrid-linux-x64-*)
-          test "${#directs[@]}" -eq 1
-          test -z "$(find "${directs[0]}" -type l -lname '/*' -print -quit)"
-          node "${directs[0]}/runtime.mjs" check
-          node "${directs[0]}/runtime.mjs" prepare-images "$RUNNER_TEMP/netgrid-card-assets-game"
-          pnpm smoke:linux-release-output "${directs[0]}"
-          cd "$GITHUB_WORKSPACE"
-          node scripts/release/update-build-identity.mjs linux "${directs[0]}" "$GITHUB_SHA"
-          mkdir -p "$RUNNER_TEMP/netgrid-linux-signed-input"
-          cp "$work/src/${packages[0]}" "$RUNNER_TEMP/netgrid-linux-signed-input/"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: netgrid-update-linux-x64-tar.gz
-          path: ${{ runner.temp }}/netgrid-linux-signed-input/*.tar.gz
-          if-no-files-found: error
-          compression-level: 0
-          retention-days: 14
-
   # Windows packages use the common verified game selection, without Git WebPs.
   windows:
+    if: inputs.package_mode == 'full'
     runs-on: windows-2025
     timeout-minutes: 60
     steps:
@@ -160,7 +79,10 @@ jobs:
           retention-days: 14
 
   signed-manifest:
-    needs: [linux, windows]
+    needs: windows
+    if: >-
+      ${{ !cancelled() && ((inputs.package_mode == 'linux' && needs.windows.result == 'skipped') ||
+          (inputs.package_mode == 'full' && needs.windows.result == 'success')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -181,7 +103,8 @@ jobs:
       - name: Sign development manifest for the verified package bytes
         env:
           NETGRID_UPDATE_SIGNING_KEY_PEM: ${{ secrets.NETGRID_UPDATE_SIGNING_KEY_PEM }}
-        run: node scripts/release/update-manifest.mjs build "$GITHUB_SHA" "$RUNNER_TEMP/netgrid-update-packages" "$RUNNER_TEMP/netgrid-update-signed"
+          PACKAGE_MODE: ${{ inputs.package_mode }}
+        run: node scripts/release/update-manifest.mjs build "$PACKAGE_MODE" "$GITHUB_SHA" "$RUNNER_TEMP/netgrid-update-packages" "$RUNNER_TEMP/netgrid-update-signed"
       - uses: actions/upload-artifact@v4
         with:
           name: netgrid-update-development

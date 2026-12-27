@@ -27,7 +27,10 @@ function original() {
     ),
   );
 }
-function staging(input: any) {
+function staging(
+  input: any,
+  reviews: import("../plans/corp-defense-contracts").CorpIceStagingReview[],
+) {
   const candidate = buildActionSemanticCandidates({
     legalActions: input.legalActions,
     visibleSourceDefinitionsByInstanceId: Object.fromEntries(
@@ -39,10 +42,15 @@ function staging(input: any) {
     (c) => referencesDefaultDeckCard(c.actionId, 449) && c.actionId.includes(".hq."),
   )!;
   expect(candidate).toBeDefined();
-  return corpQualitativeIceStagingSignal(input, candidate, "hq", undefined, {
-    hasExactNonNegativeCostProfile: () => true,
-    archivesHasVisibleKnownAgenda: () => false,
-  });
+  return corpQualitativeIceStagingSignal(
+    input, candidate, "hq", undefined,
+    {
+      hasExactNonNegativeCostProfile: () => true,
+      archivesHasVisibleKnownAgenda: () => false,
+    },
+    undefined,
+    { observe: (review) => reviews.push(review) },
+  );
 }
 it("preserves the last funding click instead of claiming unfunded additional ICE as a terminal response", () => {
   const saved = original();
@@ -51,7 +59,12 @@ it("preserves the last funding click instead of claiming unfunded additional ICE
     Object.values(saved.checkpoint.validation).every((v) => v === true),
   ).toBe(true);
   expect(hashState(saved.state)).toBe(saved.checkpoint.stateHash);
-  expect(staging(saved.checkpoint.input)).toBeUndefined();
+  const reviews: import("../plans/corp-defense-contracts").CorpIceStagingReview[] = [];
+  expect(staging(saved.checkpoint.input, reviews)).toBeUndefined();
+  expect(reviews).toMatchObject([{
+    status: "declined", reason: "terminal_rez_gap",
+    budget: { install: 1, remaining: 0, clicksLeft: 0, rez: 1, gap: 1 },
+  }]);
   let state = saved.state;
   const initial = state;
   const turn = saved.checkpoint.input.playerView.turnSerial;
@@ -126,9 +139,18 @@ it.each(["funded", "earlier_click"])(
       eventTail: saved.state.eventLog,
       ownDeckSnapshot: saved.deckSnapshots.corp,
     });
-    expect(staging(input)).toMatchObject({
+    const reviews: import("../plans/corp-defense-contracts").CorpIceStagingReview[] = [];
+    const signal = staging(input, reviews);
+    expect(signal).toMatchObject({
       phase: "install_defense_support",
       urgent: true,
     });
+    expect(reviews).toMatchObject([{
+      status: "offered", service: signal!.defenseId,
+      pressure: "terminal", stop: true,
+      budget: { install: 1, remaining: variant === "funded" ? 1 : 0,
+        clicksLeft: variant === "funded" ? 0 : 1,
+        rez: 1, gap: variant === "funded" ? 0 : 1 },
+    }]);
   },
 );

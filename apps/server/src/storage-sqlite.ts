@@ -1,5 +1,6 @@
 import {
   ACCOUNT_MATCH_STATUSES,
+  RUNNER_BAD_PUBLICITY_RESPONSE,
   isApiMatchCardPool,
   isRunId,
 } from "@netgrid/shared";
@@ -3016,6 +3017,8 @@ export class SqliteMatchStorage implements MultiplayerStorage {
   ): StoredMatch {
     const record: StoredMatchWithStorageFlags = matchCandidateFromRow(row);
     this.hydrateRecordFromTables(row, record, options);
+    if (record.gameState)
+      checkSuspendedState(record.gameState, record.eventLog.at(-1));
     validateStoredMatch(record);
     return record;
   }
@@ -3232,16 +3235,18 @@ export class SqliteMatchStorage implements MultiplayerStorage {
             createdAt: string;
             hiddenInfoBarrier: number;
           };
+          const gameState = hydrateSnapshotGameState(
+            decodeStoredGameState(row.gameStateJson),
+            engineEventLog,
+          );
+          checkSuspendedState(gameState, gameState.eventLog.at(-1), row);
           return {
             snapshotId: row.snapshotId,
             matchId,
             stateVersion: Number(row.stateVersion),
             matchVersion: Number(row.matchVersion),
             stateHash: row.stateHash,
-            gameState: hydrateSnapshotGameState(
-              decodeStoredGameState(row.gameStateJson),
-              engineEventLog,
-            ),
+            gameState,
             createdAt: row.createdAt,
             hiddenInfoBarrier: row.hiddenInfoBarrier === 1,
           };
@@ -6196,6 +6201,32 @@ export function decodeStoredGameState(json: string): GameState {
         }
       : {}),
   };
+}
+
+// The connection projection omits private events. Its public journal row
+// still carries the same authoritative post-action hash in storage.
+function checkSuspendedState(
+  state: GameState,
+  last: { stateVersionAfter: number; stateHashAfter: string } | undefined,
+  snapshot?: { stateHash: string; stateVersion: number },
+) {
+  if (!state.runnerBadPublicityAttempts &&
+      state.pendingChoice?.source !== RUNNER_BAD_PUBLICITY_RESPONSE &&
+      !state.pendingRunnerOwnDepartureDamage && !state.pendingRunnerSale &&
+      !state.pendingRunnerDeparturePayments &&
+      state.pendingChoice?.source !== "runner.departure_order" &&
+      !state.imminentEvent?.runnerDepartureDamage &&
+      !state.pendingFirstDamageRewards && !state.pendingRunEndCreditRewards &&
+      !(state.imminentEvent?.eventType === "runner_installed_trash" &&
+        state.imminentEvent.controller === "runner") &&
+      state.imminentEvent?.payload.source !== "runner_installation_sale" &&
+      state.pendingChoice?.presentationKey !== "pdca_damage_replacement" &&
+      state.imminentEvent?.payload.pdcaReturnPhase === undefined) return;
+  if (!last || last.stateVersionAfter !== state.stateVersion ||
+      (snapshot && (snapshot.stateVersion !== state.stateVersion ||
+                    snapshot.stateHash !== last.stateHashAfter)) ||
+      hashState(state) !== last.stateHashAfter)
+    throw invalidStoredGameState("Die unterbrochene Aktion widerspricht dem gespeicherten Journal.");
 }
 
 function currentGameStateFromRow(row: CurrentStateRow): GameState | undefined {

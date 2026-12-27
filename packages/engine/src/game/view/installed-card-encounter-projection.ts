@@ -84,10 +84,11 @@ export function preparedIceEncounterQuote(
   state: GameState,
   iceId: CardInstanceId,
 ) {
+  if (!state.preparedIceEncounters?.length) return undefined;
   const server = state.corp.servers.find((s) => s.ice.includes(iceId));
   if (!server || (state.run && state.run.attackedServerId !== server.id))
     return undefined;
-  const records = (state.preparedIceEncounters ?? []).filter(
+  const records = state.preparedIceEncounters.filter(
     (r) => r.targetIceId === iceId && r.runId === (state.run?.runId ?? null),
   );
   if (!records.length) return undefined;

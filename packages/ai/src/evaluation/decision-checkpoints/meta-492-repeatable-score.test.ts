@@ -1,5 +1,4 @@
 import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
-import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
 import { expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
@@ -22,8 +21,11 @@ it("admits the original side-safe G26 D299 Main Office conversion with two Chica
     input.ownDeckSnapshot!.deckSnapshotId,
     checkpoint.runtime,
   );
+  const agenda = input.playerView.own.gripOrHq.find(
+    (card) => card.definitionId === 417,
+  )!;
   const path = corpSameTurnScoreConversionPaths(input).find(
-    (p) => p.targetServerId === "new_remote",
+    (p) => p.agendaCardId === agenda.instanceId && p.targetServerId === "new_remote",
   )!;
   expect(path).toMatchObject({ clicksRequired: 3, creditsRequired: 8 });
   expect(path.steps.filter((s) => s.kind === "place_advancement")).toHaveLength(
@@ -38,7 +40,7 @@ it("admits the original side-safe G26 D299 Main Office conversion with two Chica
     (a) => a.actionId === decision.actionId,
   )!;
   expect(action.type).toBe("install_card");
-  expect(action.source).toSatisfy((reference: string | undefined) => referencesDefaultDeckCard(reference, 417));
+  expect(action.source).toBe(agenda.instanceId);
   expect(action.payload?.serverId).not.toBe("r1");
   expect(decision.reasonCode).toBe("plan_first.corp.score_agenda");
   expect(JSON.stringify(input)).toBe(before);

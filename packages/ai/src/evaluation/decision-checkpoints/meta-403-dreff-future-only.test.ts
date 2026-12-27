@@ -117,11 +117,17 @@ it("binds a differently named and numbered source with the same fort-run capabil
   const visibleSource = input.playerView.servers.flatMap((server) => server.root).find(
     (card) => card.instanceId === choice.sourceCardInstanceId,
   )!;
-  expect(currentDelayedSuccessChoice(input, action, choice)?.sourceCard).toBe(visibleSource);
+  expect(currentDelayedSuccessChoice(input, action, choice)?.sourceCard).toMatchObject({
+    instanceId: visibleSource.instanceId,
+    definitionId: visibleSource.definitionId,
+  });
   visibleSource.definitionId = secondCapabilitySource;
   visibleSource.title = "Renamed fort technician";
   choice.sourceCardDefinitionId = secondCapabilitySource;
-  expect(currentDelayedSuccessChoice(input, action, choice)?.sourceCard).toBe(visibleSource);
+  expect(currentDelayedSuccessChoice(input, action, choice)?.sourceCard).toMatchObject({
+    instanceId: visibleSource.instanceId,
+    definitionId: secondCapabilitySource,
+  });
   expect(corpResidentDelayedSuccessDefenseSignals(input)).toContainEqual(
     expect.objectContaining({ sourceDefinitionIds: [secondCapabilitySource] }),
   );

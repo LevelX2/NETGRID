@@ -12,7 +12,7 @@ einen ausdrücklichen Nutzerauftrag.
 
 | Stufe     | Befehl                                                                 | Zweck                                                    |
 | --------- | ---------------------------------------------------------------------- | -------------------------------------------------------- |
-| Paketnah  | `corepack pnpm --filter <paket> exec vitest run <Testdatei>`            | Direkt betroffene Unit- und Regressionstests             |
+| Paketnah  | `corepack pnpm --filter <paket> exec vitest run <Testdatei>`           | Direkt betroffene Unit- und Regressionstests             |
 | Verträge  | `corepack pnpm test:contracts`                                         | Shared-Verträge sowie Phase-1- und Sichtbarkeitsverträge |
 | AI-Shards | `corepack pnpm test:ai:shards`                                         | Vollständige AI-Suite in drei stabilen Vitest-Shards     |
 | Full Gate | `corepack pnpm typecheck`, `corepack pnpm test`, `corepack pnpm build` | Ausdrücklich beauftragte Gesamtprüfung                   |
@@ -33,7 +33,7 @@ in einem eigenen Prozess. Die paketnahen `test:shard:1`, `:2` und `:3` sowie
 der serielle Diagnosebefehl verwenden weiterhin die Originalquellen.
 
 Der gebündelte Runner akzeptiert optional genau einen Shard aus der lokalen
-Dreiergruppe oder der CI-Fünfergruppe. Der Index beginnt bei eins und darf
+Dreiergruppe oder der CI-Sechsergruppe. Der Index beginnt bei eins und darf
 die Gruppengröße nicht überschreiten. Beispielsweise startet
 `corepack pnpm test:ai:shards --shard=3/3` ausschließlich den dritten Shard
 mit derselben Bündelung, Dateiauswahl, Vitest-Konfiguration und einem Worker.
@@ -45,24 +45,45 @@ auch wenn sie wegen Speicherdruck getrennt ausgeführt werden.
 
 ### Laufzeitgewichtete CI-Shards
 
-Die fünf CI-Shards des gebündelten Runners verwenden
+Die sechs CI-Shards des gebündelten Runners verwenden
 `scripts/ai-test-sequencer.mjs`. Statt gleich vieler Dateien erhalten die
 Gruppen möglichst gleich viel gemessene Arbeit: Die längsten Dateien werden
 zuerst der aktuell am wenigsten belasteten Gruppe zugeordnet; Dateipfad,
 Dateianzahl und Gruppenindex lösen Gleichstände deterministisch auf.
-Workerzahl, Isolation, Testzeitlimits und Testinhalte bleiben erhalten.
 Die lokale Dreiergruppe und die paketnahen Originalquellen-Shards verwenden
 weiterhin die bisherige Vitest-Auswahl.
 
-`scripts/ai-test-timings.json` bindet die Messwerte an sieben grüne CI-Läufe
-vom 23. Dezember 2026, zuletzt Lauf 51350911665 auf Commit
-`a01ccdd8ab66e5608cb7f3bca8d9a6c293dea908`. Erfasst sind 1.766 Dateien.
-Die Kosten einer Datei sind das Intervall zwischen den Zeitstempeln
-aufeinanderfolgender Dateiabschlüsse bei einem Worker, mindestens ihre
-gemeldete Ausführungszeit und eine Millisekunde. Dadurch fließen auch Laden
-und Importieren ein. Für die erste Datei beginnt das Intervall mit der
-Vitest-Startzeile. GitHub-Runner sind unterschiedlich schnell. Deshalb wird
-jeder Job auf ein gemeinsames Tempo normiert und je Datei der Median verwendet.
+`scripts/ai-test-timings.json` verwendet die erfolgreichen KI-Jobs der Läufe
+[432](https://github.com/LevelX2/NETGRID/actions/runs/51875778536),
+[434](https://github.com/LevelX2/NETGRID/actions/runs/52005143783) und
+[435](https://github.com/LevelX2/NETGRID/actions/runs/52006367764)
+auf zuletzt `a370ae4adf97d4477bf8f7e3765959f89eaa6c33`. Für Gruppe 4 in
+Lauf 435 zählt der zweite Versuch. Die 1.796 Dateien dieses Laufs ergeben
+durch die Aufteilung von Manhunt 1.797 Gewichte. Drei weitere Teilungen
+ergeben 1.800 Gewichte. Für die Dateien zu Korp-Strategie, Nachprüfung und
+Benchmark-Berichten wurden die bisherigen Fallzeiten ungefähr im Verhältnis
+52:48, 47:53 und 41:59 aufgeteilt. Die Anteile folgen den Einzelzeiten aus
+[Lauf 437](https://github.com/LevelX2/NETGRID/actions/runs/52019391383).
+Jede Teildatei behält den Aufschlag für den isolierten Prozess. Alle
+Spielverläufe, Vergleiche und Replay-Prüfungen bleiben vollständig erhalten.
+
+Bei parallelen Workern überlappen sich die Abschlussintervalle. Deshalb
+führt die Vitest-Zeit je Datei. Die Normalisierung startet mit Faktor 1
+je Job. In 20 Schritten abwechselnd den Median der durch den Jobfaktor
+geteilten Dateizeiten und je Job den Median der Verhältnisse von Messung
+zu Dateimedian berechnen. Für die Faktoren nur Dateien mit Messungen in
+allen drei Läufen und mindestens 500 ms Median nutzen. Die Faktoren nach
+jedem Schritt auf Median 1 normieren. Dateizeiten auf ganze Millisekunden
+runden, mindestens 1 ms. Den normalisierten Median des einzelnen
+Vacuum-Link-Falls (94.214 ms) vom bisherigen Manhunt-Gewicht abziehen
+und der neuen Datei zuweisen.
+
+Für Quelltests, schon isolierte Dateien und Dateien ab zehn Sekunden
+kommen je 6.059 ms für Start und Importe hinzu. Das ist der Median über
+die 15 Jobs aus der Summe von Vitest-Setup und Importzeit geteilt durch
+die Anzahl isolierter Dateien plus vier gemeinsam genutzte Worker.
+Die Gewichtung erhält alle bisherigen Prozessgrenzen. 38 zuvor gemeinsam
+ausgeführte Dateien überschreiten jetzt die Isolationsgrenze.
 
 Neue Dateien werden vollständig ausgeführt und mit dem ausdrücklich
 hinterlegten Median der Messbasis geschätzt; jeder Shard meldet die Anzahl
@@ -76,17 +97,20 @@ keine Spiel-, Konto- oder Geheimdaten.
 
 `node --test scripts/ai-shard-partition.test.mjs` prüft die Gewichtung,
 Wachstum und Entfernung, Eingabefehler, Reproduzierbarkeit und die echte
-Vitest-Discovery. Für die CI-Fünfergruppe muss die disjunkte Vereinigung
+Vitest-Discovery. Für die CI-Sechsergruppe muss die disjunkte Vereinigung
 exakt der regulären KI-Auswahl entsprechen; die lokale Dreiergruppe muss
 der unveränderten Vitest-Auswahl entsprechen. Es werden dabei keine
 KI-Testkörper ausgeführt. Diese Prüfung gehört zu `test:ci-tools`.
 
-Mit dieser Messbasis sinkt die geschätzte längste Dateiarbeit von
-17,9 auf 16,1 Minuten pro CI-Shard. Das ist eine rechnerische
-Planung; Checkout, Installation, Bündelung und die Geschwindigkeit des
-zugeteilten Runners kommen hinzu.
+Für die bisherige Verteilung von Lauf 435 ergeben sich mit den
+normalisierten Zeiten und den bisherigen Prozessgrenzen 886 bis 1.364
+addierte Arbeitssekunden je Gruppe. Die fünf Gruppen ergaben mit den
+zusätzlichen Prozessstarts je rund 1.148 Sekunden. Bei sechs Gruppen
+und 1.801 entdeckten Dateien entfallen je rund 960 Sekunden auf eine Gruppe. Das sind Schätzungen
+über alle Worker. Erst ein neuer CI-Lauf zeigt die tatsächliche Dauer
+einschließlich Einrichtung und Bündelung.
 
-Seit dem 25.12.2026 nutzen die fünf CI-Shards bis zu vier Worker, je
+Die sechs CI-Shards nutzen bis zu vier Worker, je
 nach Kernen und 3,5 GiB Arbeitsspeicher pro Worker, und
 verwenden sie für kurze gebündelte Dateien weiter (Projekt `shared`,
 `isolate: false`). Dateien mit Modul-Mocks, Spies oder Quellimporten und Dateien ab
@@ -118,15 +142,176 @@ Singleton-Replay von Last Call at R&D nutzen dieselben Spielaufbauten wie
 die übrigen Fälle der jeweiligen Familie. Seeds, Zuggrenzen und die beiden
 Durchläufe für den Determinismusvergleich bleiben erhalten.
 
+[R&D Express](../../packages/ai/src/simulation/rd-express.test-support.ts)
+wählt Diagnosezeitpunkte vor dem Kopieren von Zustand, Eingabe und Deck
+aus. Erfasst werden die Zustandsversionen ab `maxActions - 2` und jede
+abgewiesene Entscheidung genau einmal. Last Call at R&D prüft die historische
+Version 153 sowie im Singleton-Fall die Startauswahl und die jeweils folgende
+Entscheidung. Die beiden vollständigen Singleton-Partien bleiben unabhängig.
+Die Fast-Advance-Fälle mit identischem Seed, Decks und Controllern
+teilen sich die ersten 50 Aktionen. Das Replay dieser 50 Aktionen muss
+sowohl zum eingefrorenen Zustand als auch zum aufgezeichneten Hash passen.
+Die Simulation mit 240 Aktionen behält ihr eigenes vollständiges Replay.
+
+Der lange Vacuum-Link-Fall läuft separat mit unverändertem Seed, bis zu
+286 Aktionen und vollständigem Replay. Er nutzt keine Diagnosekopien.
+Die bisherige Grenze von 120 Sekunden wurde im ersten Versuch von Lauf 435
+mit 128,7 Sekunden überschritten. Der Funktionstest hat jetzt 240 Sekunden
+Zeit. Die Dateizeit für die Verteilung stammt aus den erfolgreichen Versuchen.
+
+**Langsame KI-Gruppen untersuchen**
+
+Bei einem langsamen Shard zuerst dieselben Dateien bei gleicher Isolation
+über mehrere Läufe vergleichen. In [Lauf 436](https://github.com/LevelX2/NETGRID/actions/runs/52012026328)
+waren in Gruppe 2 auch außerhalb der Simulationen 95 von 123 vergleichbaren
+Dateien langsamer als in Lauf 435 (Messbasis ab 500 ms, gleiches Vitest-Projekt).
+Der Median der Zeitverhältnisse lag bei 1,27. Alle fünf Gruppen hatten vier Worker.
+Die Dateiverteilung und das Ausführungstempo getrennt bewerten.
+
+**Weitere Messung zur Korp-Vorschau und zum Szenarienkorpus**
+
+Zwei lokale Simulationen mit Zeitmessung auf Basis von `51e5d93614`
+ergaben für `opening_scope` (138 Aktionen) und den späten CODE-ROT-Zug
+(169 Aktionen) vollständige, erfolgreiche Replays. Die Risikoberechnung
+beanspruchte 6,68 von 16,72 bzw. 6,30 von 19,10 Sekunden. In den
+738 bzw. 1.085 projizierten Folgezuständen wurden die legalen Aktionen
+1.180 bzw. 1.763 Mal gelesen und je Zustand nur einmal neu erzeugt.
+Die vorhandene Wiederverwendung ist damit für diese beiden Fälle wirksam.
+Gleiche Zustandsversionen verschiedener Vorschauen erlauben keine gemeinsame
+Zwischenspeicherung.
+
+Für den Vergleich mit `f6156c92ad` liefen beide Fälle je dreimal pro Fassung
+unter Windows mit Node 24.22.3. Ein erster Vergleich in getrennten Prozessen
+war langsamer (25,50 gegenüber 41,84 Sekunden für beide Fälle zusammen).
+Wegen der schwankenden Laufzeiten wurden die geänderten Engine-Funktionen
+danach innerhalb eines Workers pro Fall in der Reihenfolge alt, neu, alt,
+neu, neu, alt aufgerufen. Die folgenden Werte sind die Mittelwerte für beide
+Partien zusammen, ohne Importe. Die Messung der Kartensichten innerhalb
+der Risikoberechnung umfasst auch die Erzeugung der legalen Aktionen.
+
+| Messung | Vorher | Nachher |
+| --- | ---: | ---: |
+| Simulationen mit Replays | 26,72 s | 25,03 s |
+| CPU-Zeit des ausführenden Threads | 26,10 s | 24,42 s |
+| Korp-Risikoberechnung | 9,44 s | 8,60 s |
+| Darin enthaltene Spielersichten der Folgezustände | 5,38 s | 4,63 s |
+
+Bei jedem Durchlauf stimmten die Prüfsummen aller 307 KI-Eingaben und
+der zugehörigen Entscheidungen einschließlich Aktions-ID und Zustandshash
+nach jeder Aktion mit der Ausgangsfassung überein. Alle Replays gelangen.
+Auf einer festen Stellung (Seed `known-rezzed-ice-run-quote`, Demo-Decks
+001 nach Pflichtziehen, ICE 589 verdeckt vor F&E) sank der Median für
+250 Abfragen der 17 Korp-Aktionen von 520 auf 408 ms. Für 7.500 Abfragen
+der elf bekannten Karten aus beiden Händen und der ICE waren es 366
+gegenüber 197 ms. Pro Fassung wurden nach zwei Aufwärmblöcken acht Blöcke
+mit wechselnder Reihenfolge gemessen. Diese lokalen Stichproben erlauben
+keine Hochrechnung auf einen ganzen CI-Shard.
+
+[Die drei Live-Korpustests](../../packages/ai/src/evaluation/real-engine-live-runtime.test.ts)
+bauen ihre 53 Szenarien einmal vor dem ersten Fall auf. Nur die Live-Auswahl
+erhält den Engine-Zustand mit den zugehörigen Rückruffunktionen. Die beiden
+anderen Tests bekommen jeweils eine eigene Kopie von Szenarienkennung,
+Eingabe und Erwartung aus dem Zustand vor der ersten Entscheidung.
+Die Testzeit einschließlich Aufbau lag lokal bei 6,14 gegenüber zuvor
+16,14 Sekunden. Auch in gemischter Reihenfolge (Seed 8321) stimmten die
+83 Aktionsauswahlen mit dem vorherigen Stand überein. Dazu gehören die
+jeweils zwei Auswahlen beider Verfahren für 20 Szenarien und die drei
+zusätzlichen Zielentscheidungen.
+
+Für Superserum (`rd-express-corp-panel-10`) und die Dr.-Dreff-Entscheidung
+bei R&D Express auch die Eingabeaufbereitung profilieren.
+`diagnosticDecisionTime` beginnt erst nach `buildAiDecisionInput`.
+In den beiden lokalen CPU-Profilen entfielen rund 56 bzw. 59 Prozent der
+Stichproben auf die Eingabeaufbereitung, davon bezogen auf die gesamte
+Simulation rund 36 bzw. 42 Prozent auf `collectCorpAgendaInstallRiskQuotes`.
+Bei einem Optimierungsversuch müssen die separaten Folgen jeder Aktion,
+die Informationsgrenzen und das vollständige Replay erhalten bleiben.
+
+Eine zweite, lokale Zeitmessung innerhalb der beiden Simulationen am
+26.12.2026 ergab für die Korp-Risikoberechnung 38,3 bzw. 44,4 Prozent der
+Spielzeit. Die folgenden Anteile beziehen sich auf die Risikoberechnung.
+Die Messung erfasste verschachtelte Aufrufe zur Laufzeit, ohne die Fälle zu
+verkürzen. Aktionszahlen (367 und 213), Endzustandshashes und erfolgreiche
+Replays stimmten in beiden Messdurchgängen überein.
+
+| Anteil an der Risikoberechnung        | Superserum | Dr. Dreff |
+| ------------------------------------- | ---------: | --------: |
+| Spielersichten insgesamt              |     51,5 % |    57,1 % |
+| davon Ermittlung der legalen Aktionen |     22,0 % |    30,9 % |
+| davon sichtbare Server                |     15,2 % |    13,8 % |
+| Native Aktionen mit `applyAction`      |     28,4 % |    31,4 % |
+
+Bei 3.290 bzw. 2.462 [Vorschauen](../../packages/engine/src/game/view/corp-action-risk-projection.ts)
+wiederholte sich keine Kombination aus Zustandsobjekt, Aktions-ID und
+Fortsetzungsoption. Erneutes Lesen der bereits bekannten Karten im
+Ausgangszustand kostete jeweils nur 0,7 Prozent der Risikozeit.
+Rund 90 Prozent der Zeit für `legalActionsFor` in den Spielersichten
+entfielen auf Aufrufe außerhalb der rekursiven Zugabschlüsse. Die Angebote
+bestimmen auch Rez-Kosten, Zugabschlüsse und Agenda-Folgeaktionen.
+
+**Lokaler Vergleich der Korp-Vorschauen**
+
+Für den Vergleich mit `16871dbd7f` liefen beide Referenzpartien je Fassung
+nacheinander mit einem Vitest-Worker unter Windows und Node 24.22.3.
+Die Messung umfasst die Simulation mit Replay und Prüfsummen, ohne Importe.
+Die Zeiten innerhalb der Risikoermittlung zeigen Teilmessungen. Die
+[Engine-Dokumentation](engine/README.md#aufwand-je-aktion) beschreibt die
+gemeinsame ICE-Vorschau, die Aktionskopien und das Hashverfahren.
+
+| Gemessene Zeit für beide Partien       | Vorher   | Nachher  |
+| -------------------------------------- | -------: | -------: |
+| Simulationen insgesamt                  | 114,94 s | 106,42 s |
+| Korp-Risikoberechnung                   |  45,64 s |  38,46 s |
+| Legale Aktionen in den Spielersichten   |  11,84 s |   9,22 s |
+| Sichtbare Server in den Spielersichten  |   6,90 s |   6,67 s |
+| Kopieren der Aktionszustände            |   3,73 s |   1,40 s |
+| Berechnen der Zustandshashes            |   4,18 s |   3,35 s |
+
+Die CPU-Zeit des ausführenden Threads sank von 112,31 auf 103,94 Sekunden.
+Je Fassung liegt eine serielle Messung vor. Besonders bei den sichtbaren
+Servern ist der Zeitunterschied klein. Die Werte hängen von der Rechnerlast
+ab und erlauben keine direkte Hochrechnung auf eine CI-Gruppe.
+
+Bei Änderungen erneut die vollständigen serialisierten KI-Eingaben und
+Entscheidungen sowie Rückgaben der Risikoermittlung vergleichen. Im Vergleich
+waren alle 580 je Kategorie identisch, einschließlich unvollständiger
+Vorschauen und ihrer Gründe. Die 5.752 Vorschauen umfassten 2.069 erste
+Aktionen, 2.713 Zugabschlüsse und 970 Folgeaktionen. Auch die Prüfsummen
+der 6.955 erfassten `applyAction`-Ergebnisse (Zustandshash und Ereignis
+bei Erfolg oder Fehler bei Ablehnung) und beide Replays stimmten überein.
+
+**Gemeinsame Szenarien in den KI-Gruppen 2 und 5**
+
+[Shadow League](../../packages/ai/src/evaluation/semantic-shadow-league.test.ts)
+und [Kalibrierung](../../packages/ai/src/decision/semantic-shadow-calibration.test.ts)
+nutzen dieselben 53 Engine-Situationen sechsmal bzw. dreimal. Bei
+[Entscheidungskorpus](../../packages/ai/src/evaluation/real-engine-decision-corpus.test.ts)
+und [League Delta](../../packages/ai/src/evaluation/semantic-shadow-league-delta.test.ts)
+sind es acht bzw. drei Zugriffe. Der
+[Testhelfer](../../packages/ai/src/evaluation/real-engine-decision-corpus.test-support.ts)
+erstellt die Vorlage einmal je Datei und kopiert bei jedem Zugriff nur Daten.
+Live-Tests mit Engine-Zustand und Rückruffunktionen bauen ihre Szenarien
+weiterhin selbst auf. Bewertungen, Kalibrierung und Berichte laufen für
+jeden Test neu.
+
+Beim lokalen Vergleich mit einem Vitest-Worker am 26.12.2026 sank die reine
+Testzeit der vier Dateien von 206,38 auf 67,49 Sekunden. Bei gemischter
+Reihenfolge (Seed 436) waren es 35,50 Sekunden. Die Rechnerlast schwankte.
+Belastbar sind die vier statt 20 vollständigen Aufbauten und der Abgleich
+der Prüfsummen aller 20 bisherigen Datenabrufe und 20 Auswertungen mit dem
+Ausgangsstand. Zu den 25 bisherigen Tests kommt ein Isolationstest hinzu.
+Die CI verteilt die Dateien auf mehrere Worker. Laufzeitgewichte erst mit
+neuen CI-Messwerten anpassen.
+
 Lokaler Vergleich vom 12.12.2026 unter Windows mit Node 24.22.3 und Vitest
 4.1.5. Die Werte stammen aus je einem vollständigen Lauf einschließlich
 Vorbereitung. Die Laufzeit hängt auch von der Rechnerlast ab.
 
-| Importumfang | Dateien | Tests | Dauer | Höchste Speicherstichprobe |
-| --- | ---: | ---: | ---: | ---: |
-| Originalquellen | 1.395 | 11.930 | 2.022,5 s | nicht gemessen |
-| Öffentliche Pakete gebündelt | 1.395 | 11.930 | 1.679,9 s | 8.449 MiB |
-| KI-Module und Paketimporte gebündelt | 1.397 | 11.932 | 1.147,2 s | 6.040 MiB |
+| Importumfang                         | Dateien |  Tests |     Dauer | Höchste Speicherstichprobe |
+| ------------------------------------ | ------: | -----: | --------: | -------------------------: |
+| Originalquellen                      |   1.395 | 11.930 | 2.022,5 s |             nicht gemessen |
+| Öffentliche Pakete gebündelt         |   1.395 | 11.930 | 1.679,9 s |                  8.449 MiB |
+| KI-Module und Paketimporte gebündelt |   1.397 | 11.932 | 1.147,2 s |                  6.040 MiB |
 
 Der letzte Lauf enthält zwei zusätzliche Tests aus dem integrierten Stand.
 1.333 Dateien nutzten das Bündel, 64 den Quellpfad. Die drei Shards brauchten
@@ -213,35 +398,122 @@ CI-Setup deklariert werden; ein lokal vorhandener Browser ist keine CI-Garantie.
 Ein bereits als erwarteter Fehler markierter Test ist separat auszuweisen und
 kein Nachweis funktionierender Produktfunktion, auch wenn der Sammelbefehl grün ist.
 
-Der Abstraktionsguard einschließlich seiner Selbsttests läuft bereits in der
-normalen Push-/PR-CI. In CI und Nachtlauf werden unabhängige Prüfungen nach erfolgreicher
-Installation auch bei einem vorherigen Prüffehler ausgeführt, außer der Lauf wurde
-abgebrochen. Fehler werden nicht mit `continue-on-error` umgewertet: Jeder rote
-Schritt hält den Job rot. So bleiben nachgelagerte Befunde im selben Lauf sichtbar.
+### Parallele CI-Prüfungen und Pakettests
 
-Der Nachtlauf ruft die Push-CI als wiederverwendbaren Workflow auf.
-Der Vergleich mit früheren Pushes läuft nur in der direkten CI. Die
-Paketmatrix deckt auch nachts den Gesamtbestand ab. Ein zusätzlicher
-serieller Workspace-Lauf entfällt. Build, Zusatzprüfungen und Browser
-laufen unabhängig davon. Bei manueller Auslösung mit `additional_only`
-werden nur diese drei Ergänzungen ausgeführt, etwa parallel zur Push-CI
-desselben Commits. Den Erfolg beider Läufe getrennt prüfen.
+Die manuelle CI und die PR-Prüfung führen zwei Typechecks, die beiden
+[Bildprüfungen](../runbooks/github-ci.md#bildprüfungen) und Architektur samt
+Verträgen parallel aus. `Static checks and contracts` verlangt den Erfolg
+aller fünf Jobs. Der Regressionsvergleich erwartet beide Bildjobs und
+akzeptiert `Asset checks` als gemeinsamen Bildjob nur in älteren Vergleichsläufen.
+`Typecheck (AI)` prüft ausschließlich `@netgrid/ai` mit dem Heaplimit des
+Pakets. `Typecheck (workspace and E2E)` prüft die übrigen Pakete einschließlich
+`next typegen` im Webpaket und anschließend separat `typecheck:e2e`. Der
+Filter schließt auch `netgrid-app` aus, damit der Root-Befehl die Workspace-Prüfung
+nicht nochmals startet. Der lokale Aufruf `corepack pnpm typecheck` bleibt
+unverändert.
 
-GitHub-CI und Nightly führen die AI-Shards mit
-`pnpm test:ai:shards --shard=1/5` bis `--shard=5/5` auf fünf getrennten
-Runnern aus. Der KI-Checkout spart Bilddateien und UI-Entwürfe aus. Bündelung, Testbestand und ein Vitest-Worker je Shard entsprechen
-dem lokalen Gesamtgate. Jeder Shard muss erfolgreich einschließlich
-Cleanup enden; die Job-Zeitlimits und Testbudgets bleiben unverändert.
-`fail-fast: false` und `pnpm -r --no-bail` lassen
-andere Testgruppen beziehungsweise Pakete auch nach einem Fehler auswerten;
-kein Fehler wird dabei ignoriert. Die Push-/PR-CI prüft Server, Web,
-übrige Pakete sowie Discovery mit Root-Suite in vier weiteren Jobs.
-Der Gesamtcheck `Test suite` verlangt den Erfolg aller neun Matrix-Jobs.
-So verdeckt ein früher AI- oder Webfehler nicht mehr die nachgelagerte
-Serverdiagnose. Der lokale Gesamtlauf verwendet dieselbe Fehlerbehandlung.
-Der gefilterte Workspace-Job schließt auch das Root-Paket `netgrid-app`
-explizit aus: Ein negativer pnpm-Filter würde dessen rekursives `test`-Script
-sonst mit auswählen und die AI-Suite unbeabsichtigt nochmals starten.
+Unabhängige Schritte laufen nach erfolgreicher
+Installation auch bei vorherigen Fehlern weiter, sofern der Lauf nicht abgebrochen
+wurde. Der Nachtlauf verwendet dieselben Prüfgruppen ohne Regressionsvergleich
+und Paketbau. Mit `additional_only` laufen nur seine Zusatzprüfungen, Build und
+Browser. Den Erfolg beider Läufe getrennt prüfen.
+
+`Test suite` verlangt alle 15 Matrixjobs. Sechs KI-, drei Engine-, zwei Server-
+und zwei Web-Shards laufen neben Root samt Discovery und den übrigen
+Workspace-Paketen. Der gefilterte Workspace-Job schließt alle verteilten
+Pakete sowie `netgrid-app` aus, damit der rekursive Root-Befehl keine
+Gruppen erneut startet. `fail-fast: false` und `--no-bail` bewahren die
+Diagnose aller Gruppen. Nur die Web-Shards beziehen Spielbilder.
+
+[Die CI-Konfiguration](../../scripts/vitest.ci.mjs) übernimmt die jeweilige
+Vitest-Paketkonfiguration. Lokal bleibt der normale Paketaufruf unverändert.
+Zur gezielten Diagnose im Paket etwa
+`corepack pnpm --filter @netgrid/engine exec vitest run --config ../../scripts/vitest.ci.mjs <Datei>`
+verwenden. Vitest trennt drei Gruppen.
+
+- `shared` teilt geladene Module zwischen kurzen Dateien.
+- `isolated` startet für jede Datei einen eigenen Worker. Dazu gehören native
+  Tests, Bildtests, Web-API-Tests unter `app/api/`, bekannte Dateien ab zehn
+  Sekunden und Tests mit Änderungen an Prozesszustand, Uhr oder Instanzen.
+  Wer Engine-Hosts oder die Runtime neu konfiguriert, braucht ebenfalls einen
+  eigenen Worker. Eine Host-Komposition kann mehrere Funktionen ersetzen,
+  etwa für legale Aktionen und die Zufallsauswahl von Geboten.
+- `source` verwendet je Datei einen eigenen Worker mit Originalquellen.
+  Das gilt für erkannte Modul-Mocks und Spies auf Paketmodule, auch in
+  importierten Testhilfen, und für die Prüfung des Engine-Einstiegspunkts.
+  Hier müssen die ursprünglichen Modulgrenzen und die Reihenfolge der
+  Initialisierung erhalten bleiben. Der statische Import des Engine-Einstiegs
+  läuft beim Laden der Testdatei. Ein Initialisierungsfehler lässt bereits
+  diese Phase scheitern.
+
+Für `isolated` und `shared` [bündelt esbuild](../../scripts/lib/ci-package-bundle.mjs)
+die Paketabhängigkeiten beim ersten Bedarf einmal pro Vitest-Aufruf im Speicher.
+Die beiden Projekte teilen das Übersetzungsergebnis mit Source Maps.
+Die ESM-Teilstücke verbinden Paketexporte, direkte Quellimporte und den
+Server-Reset mit denselben Modulinstanzen innerhalb eines Workers. Die
+Anwendungsquellen von Web und Server sowie die Testdateien lädt Vitest selbst.
+Webtests mit einem statischen `vi.mock("react-dom", …)` für Portale können
+die Paketabhängigkeiten vorbündeln. React DOM und die App-Komponenten
+bleiben außerhalb des Bündels. Jede solche Datei läuft weiterhin in einem
+eigenen Worker. Weitere Modul-Mocks oder Paket-Spies, auch in importierten
+Testhilfen, erfordern weiterhin `source`. Bei neuen Modul-Mocks die Zuordnung
+prüfen.
+Beim Server bleibt es bei einem Worker je Shard. Vor jeder geteilten
+Serverdatei wird wie bei der KI das Plan-Gedächtnis zurückgesetzt.
+Engine und Web verwenden dieselbe CPU- und RAM-Grenze wie die CI-KI-Shards.
+Bei Reihenfolgefehlern die betroffenen Dateien einzeln und zusammen prüfen
+und den gemeinsam genutzten Zustand beim Verursacher bereinigen.
+
+Die [Zeitgewichte](../../scripts/ci-test-timings.json) stammen aus
+[Lauf 432](https://github.com/LevelX2/NETGRID/actions/runs/51875778536).
+Erfasst wurden 579 Engine-, 101 Server- und 603 Web-Dateien. Die Datei enthält
+die Vitest-Testdauer ab einer Sekunde. Kürzere und neue Dateien erhalten
+den Paketmittelwert der Dateien unter einer Sekunde. `importMs` schätzt
+für `source` die Importzeit aus dem CI-Protokoll, beim Server über den
+Abstand der Dateiendezeiten abzüglich Testdauer. Für `isolated` dient die
+lokale Importersparnis nach dem ersten Bündelbau als Näherung. Bei `shared`
+entfällt der Aufschlag pro Datei. Die längsten Dateien werden zuerst
+der Gruppe mit der geringsten geschätzten Last zugeteilt. Die Zeiten steuern
+nur die Planung. `node --test scripts/ci-package-shards.test.mjs` vergleicht
+die disjunkte Vereinigung der echten Shards mit der regulären Vitest-Discovery,
+ohne Testfälle auszuführen.
+
+#### Importkosten und Vorbündelung messen
+
+Mit einem Worker dieselben Dateien vor und nach der Änderung messen.
+Die Zeit ab `startVitest` einschließlich Bündelung, die vollständigen Testnamen
+und ihre Ergebnisse vergleichen. Die Transformationszeit steckt bereits in
+Setup und Import. Bei `shared` trägt die erste Datei die Kosten des ersten
+Imports, beim Server auch die des KI-Resets. Für den Vergleich mit Stand
+`2136216a12` unter Windows wurden folgende Gruppen verwendet.
+
+| Paket  | Dateien | Fälle |      Vorher | Mit Vorbündelung |
+| ------ | ------: | ----: | ----------: | ---------------: |
+| Server |       5 |   153 | 55,6–59,9 s |           20,4 s |
+| Web    |       7 |    44 |      54,9 s |           19,8 s |
+| Engine |       8 |    84 |      40,0 s |           15,2 s |
+
+- Beim Server liefen `account-decks` und `web-update` isoliert, dazu
+  `account-match-start-preferences-http`, `account-statistics-http` und
+  `account-ui-preferences-http` gemeinsam. Vor der Bündelung verarbeiteten
+  beide Vite-Projekte 3.506 übereinstimmende Module separat.
+- Bei Web liefen `strategy-profile-data` und `next-big-contract.native`
+  isoliert, dazu die fünf Chronikdateien `chrysalid-matrix-` mit den Endungen
+  `gargoyle`, `forced-recall`, `dumpster-cam`, `deus-ex-machina` und
+  `figure-in-the-shadows`.
+- Bei der Engine liefen `rip-invalidator.native` und `rip-wasteland.native`
+  isoliert, dazu `chrysalid-matrix-jukebox`, `chrysalid-matrix-surge-suppressor`,
+  `classic-psychic-friend-turn-duration`, `trace-payment`, `rez-card` und
+  `scored-agenda-flow`.
+
+Für die 14 Webdateien, die ausschließlich `react-dom` als Modul ersetzen
+und jetzt isoliert mit vorgebündelten Paketen laufen, benötigte ein einzelner lokaler Worker
+ab `startVitest` 117,93 Sekunden mit Originalimporten und 55,99 Sekunden
+mit Vorbündelung. Alle 106 vollständigen Testnamen und Ergebnisse stimmten
+überein. Während des Vergleichs liefen weitere lokale Prüfungen.
+
+Die Dateien verteilen sich in der CI auf mehrere Shards. Die Stichproben
+erlauben keine Hochrechnung auf deren Gesamtlaufzeit.
 
 Ein grüner Testzähler reicht nicht: Auch der Sammelbefehl einschließlich
 Prozessende und Cleanup muss erfolgreich abschließen. Temporäre Dateisperren
@@ -266,8 +538,12 @@ Vorhandene Push-Läufe bleiben als Vergleichsbasis gültig. Er liest die
 abschließenden Vitest-Fehlerlisten, kontrolliert ihre Anzahl und ordnet sie
 nach Paket beziehungsweise Prüfgruppe, Dateipfad und vollständigem Testnamen
 zu. Erst danach bündelt die Anzeige Sprachvarianten derselben Kategorie
-und nennt die tatsächlich betroffenen Sprachkombinationen. Die Nummer des
-KI-Shards gehört nicht zur Identität. Derselbe Vertrag
+und nennt die tatsächlich betroffenen Sprachkombinationen. Die Nummer eines
+Shards gehört nicht zur Identität. Der erste aufgeteilte Lauf kann gegen
+die vorherigen vollständigen Gruppen verglichen werden. Ein einzelner
+`Typecheck` ist nur in einem früheren Lauf als Vergleichsbasis zulässig.
+Bei der neuen Matrix müssen beide Ergebnisse vorliegen. Engine-Fehler
+behalten dabei die Paketkennung `packages/engine`. Derselbe Vertrag
 kann in der Root- und der Vertragsprüfung separat auftreten. Die Meldung
 „nicht mehr als Fehler gemeldet“ kann auch eine Umbenennung oder Entfernung
 bedeuten. Abbrüche oder fehlende Ergebnisse sind kein grüner Nachweis.

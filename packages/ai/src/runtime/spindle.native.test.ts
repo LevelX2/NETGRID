@@ -164,15 +164,13 @@ it.each(["breaker", "hardware"] as const)(
     expect(() => buildAiDecisionInputDto(projected.input)).not.toThrow();
     const after = apply(state, action);
     expect(
-      getPlayerView(after, "runner").own.rig?.map((c) => [
-        c.instanceId,
-        c.strength,
-      ]),
+      getPlayerView(after, "runner").own.rig
+        ?.map((c) => [c.instanceId, c.strength] as const)
+        .sort(([a], [b]) => a.localeCompare(b)),
     ).toEqual(
-      projected.input.playerView.own.rig?.map((c) => [
-        c.instanceId,
-        c.strength,
-      ]),
+      projected.input.playerView.own.rig
+        ?.map((c) => [c.instanceId, c.strength] as const)
+        .sort(([a], [b]) => a.localeCompare(b)),
     );
     const stale = structuredClone(input);
     stale.legalActions.find((a) => a.actionId === action.actionId)!

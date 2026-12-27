@@ -137,6 +137,18 @@ gebundenen Commit mit der gemeinsamen `rules`-Schnittstelle setzen, falls der
 Vergleichscommit diese noch nicht kennt. Keine historische oder fremde
 Arbeitskopie umstellen.
 
+### Bildspeicher und Offline-Arbeit
+
+Die aktiven Kartenbilder und Produktionsquellen kommen aus den fest
+gebundenen Releases. Auch ein vollständiger Clone enthält sie im aktuellen
+Arbeitsbaum nicht. Nach der Installation der Abhängigkeiten im Ziel
+`corepack pnpm assets:prepare web` für das Spiel oder
+`corepack pnpm assets:prepare full` für beide Bestände ausführen.
+Für die Produktion vor Änderungen `corepack pnpm assets:prepare draft` wählen.
+Vor einem Offline-Umzug die benötigten ZIPs und Indizes aus dem
+[gemeinsamen Cache](card-asset-workspaces.md) mitnehmen und den erneuten
+Bezug ohne Netz prüfen. Rechnergebundene Konfigurationen nicht kopieren.
+
 ### Profile ergänzen
 
 `Standard` enthält Code, die Manifeste und Dokumentation; Bilder und
@@ -162,7 +174,8 @@ verwenden. Für Bildproduktion, Studio, Prüfungen aller Originaldateien oder
 kombinierten AI-/Web-Bedarf aus der sauberen Arbeitskopie auf Full ergänzen:
 
 ```powershell
-git sparse-checkout disable
+$Regeln = Get-ProfileRules full
+$Regeln | git sparse-checkout set --no-cone --no-sparse-index --stdin
 if ($LASTEXITCODE -ne 0) { throw 'Full-Profil fehlgeschlagen' }
 git rev-parse --is-shallow-repository
 git rev-list --count HEAD
@@ -194,8 +207,8 @@ gelöschter Arbeitsdateipfad nicht fälschlich mitgezählt wird. Die Differenz d
 Packgrößen ist weder die exakte Netzwerkübertragung noch die gesamte
 Datenträgerbelegung (Indexdateien, Arbeitsdateien und ältere Pakete zählen
 separat). Bei einem stabilen Profil nicht unterstellen, dass alle Git-Blobs
-vor Ort vorhanden sind. `Full` materialisiert alle _aktuellen_ Git-Dateien;
-ältere Dateiobjekte, andere Referenzen, private Quellen, pnpm-Pakete und
+vor Ort vorhanden sind. `Full` lässt historische Bildverzeichnisse teilweise aus.
+Ältere Dateiobjekte, andere Referenzen, private Quellen, pnpm-Pakete und
 externe Werkzeuge werden dadurch nicht vollständig offline verfügbar.
 Der Promisor-Remote (`git config --get remote.origin.promisor`) lädt
 fehlende Objekte bei Bedarf; für Offline-Arbeit die konkret benötigten

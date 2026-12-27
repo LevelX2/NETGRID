@@ -56,12 +56,13 @@ describe("meta461 round6 causal resource ownership", () => {
       missingCoverage: ["ap", "sentry"],
       unbreakableIceTitle: "Neural Blade",
     });
+    const matador = v.own.gripOrHq.find((card) => card.definitionId === 32)!;
     const decision = chooseAiAction(input);
     expect(
       input.legalActions.find((a) => a.actionId === decision.actionId),
     ).toMatchObject({
       type: "install_card",
-      source: "c75",
+      source: matador.instanceId,
     });
     expect(decision.fallbackUsed).toBe(false);
   });
@@ -71,7 +72,6 @@ describe("meta461 round6 causal resource ownership", () => {
     const bank = server.root.find((card) => card.definitionId === 559)!;
     expect(input.playerView.own).toMatchObject({ credits: 3, clicks: 3 });
     expect(bank).toMatchObject({
-      instanceId: "c3gd",
       rezzed: true,
       advancementCounters: 1,
       counterBankPreparationQuote: {
@@ -169,11 +169,14 @@ describe("meta461 round6 causal resource ownership", () => {
   });
   it("does not rebuild a publicly exposed non-threatening bluff after liquidation", () => {
     const input = fixture("g25-d251"),
+      exposedBank = input.playerView.servers
+        .find((server) => server.id === "r1")!.root
+        .find((card) => card.definitionId === 559)!,
       decision = chooseAiAction(input),
       a = input.legalActions.find((a) => a.actionId === decision.actionId)!;
     expect(a).not.toMatchObject({
       type: "advance_card",
-      source: "c3gd",
+      source: exposedBank.instanceId,
     });
     expect(decision.fallbackUsed).toBe(false);
     expect(decision.decisionDebug?.planFirstDecision?.route).toMatchObject({

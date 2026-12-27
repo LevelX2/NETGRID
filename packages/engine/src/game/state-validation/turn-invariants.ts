@@ -1,3 +1,6 @@
+import { publicityBindingError } from "../../mechanics/runner-bad-publicity";
+import { runEndCreditBindingError } from "../economy/run-end-credit-rewards";
+import { departureBindingError } from "../install/runner-sale";
 import { canonicalCapabilityId, engineCardByDefinitionId } from "@netgrid/cards/engine";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import type { GameState, RestrictedActionGrantBucket } from "@netgrid/shared";
@@ -74,8 +77,13 @@ export function validateTurnState(errors: string[], state: GameState): void {
         canonicalCapabilityId(sourceDefinitionId, rule.capabilityKey) !== sourceAbilityId)
       errors.push("nontrace_damage_break_restriction_unbound");
   }
+  const publicityError = publicityBindingError(state);
+  if (publicityError) errors.push(publicityError);
+  const departureError = departureBindingError(state);
+  if (departureError) errors.push(departureError);
   const departureDamage = state.pendingRunnerOwnDepartureDamage;
   if (departureDamage && (
+    !Array.isArray(departureDamage) || departureDamage.some(row => !row) ||
     state.winner || departureDamage.length === 0 ||
     new Set(departureDamage.map(({ sourceCardId }) => sourceCardId)).size !== departureDamage.length ||
     departureDamage.some((row) => {
@@ -376,13 +384,15 @@ export function validateTurnState(errors: string[], state: GameState): void {
     errors.push(
       "pendingRunnerHackCounterDecay must count strictly positive completed-run obligations.",
     );
+  const creditError = runEndCreditBindingError(state);
+  if (creditError) errors.push(creditError);
   const runRewards = state.pendingRunEndCreditRewards;
   if (
     runRewards &&
     (!Array.isArray(runRewards.remaining) ||
       runRewards.remaining.some(
         (r) =>
-          state.cardInstances[r.sourceCardId]?.definitionId !==
+          !r || state.cardInstances[r.sourceCardId]?.definitionId !==
             r.sourceDefinitionId ||
           !Number.isSafeInteger(r.amount) ||
           r.amount <= 0 ||

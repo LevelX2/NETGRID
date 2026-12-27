@@ -92,7 +92,7 @@ it.each(["g13d70", "g22d65", "g29d120", "g38d80"])(
       executor: "corp.defend_servers",
     });
     expect(action.type).toBe("resolve_choice");
-    expect(decision.selectedChoices).toEqual({
+    expect(decision.selectedChoices).toMatchObject({
       choiceId: input.playerView.pendingChoice!.choiceId,
       selectedOptionIds: input.playerView.pendingChoice!.options.map(
         (o: { id: string }) => o.id,
@@ -230,11 +230,13 @@ it("removes imaginary protection and selects the existing funded advance at g7d3
     "corp.score_agenda",
   );
   expect(decision.actionId).not.toBe(before.actionId);
-  expect(
-    input.legalActions.find(
-      (action: LegalAction) => action.actionId === decision.actionId,
-    )?.type,
-  ).toBe("advance_card");
+  const targetServer = input.playerView.servers.find(s => s.id === "r1")!;
+  const agenda = targetServer.root.find(c => c.definitionId === 403)!;
+  const action = input.legalActions.find(a => a.actionId === decision.actionId);
+  expect(action).toMatchObject({
+    type: "advance_card",
+    source: agenda.instanceId,
+  });
   const state = loadRecord(key + "-engine") as GameState;
   expect(hashGameState(state)).toBe(cp.stateHash);
   expect(

@@ -1,3 +1,4 @@
+import type { CampaignCheck } from "./campaign-review";
 import { corpEconomyDevelopmentCampaigns } from "./economy-signals";
 import { addCorpCardToHqForTest } from "../../../../engine/src/test-fixtures/index-test-helpers";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
@@ -153,9 +154,17 @@ it.each([0, 1, 2])(
   },
 );
 
-it.each([2, 3, 6])(
-  "preserves reachable R&D rez funding through local income setup at %i credits",
-  (credits) => {
+it.each([
+  // Current credits, clicks, debt, pool with only basic funding, campaign offered.
+  [2, 2, 0, 4, false],
+  [3, 2, 0, 5, false],
+  [6, 2, 0, 8, true],
+  [2, 2, 1, 3, true],
+  [3, 3, 0, 6, true],
+  [3, 3, 2, 4, false],
+] as const)(
+  "preserves reachable R&D rez funding through local income setup at %i credits, %i clicks and %i debt",
+  (credits, clicks, debt, available, offered) => {
     let state = base();
     const fort = createRemote(state).id;
     const protection = install(state, 449, fort, false);
@@ -172,7 +181,12 @@ it.each([2, 3, 6])(
     )!;
     exactHq(state, [source]);
     state.corp.credits = credits;
-    state.corp.clicks = 2;
+    state.corp.clicks = clicks;
+    if (debt)
+      state.actionEconomy = {
+        ...state.actionEconomy,
+        corpCreditForfeitDebt: { remaining: debt },
+      };
     state.runner.credits = 0;
     const initial = structuredClone(state);
     const snapshot = {
@@ -187,8 +201,15 @@ it.each([2, 3, 6])(
         difficulty: "hard",
         ownDeckSnapshot: snapshot,
       });
-    // At two credits even the installation click costs the reachable stop.
-    // At three the installation alone fits, but activating the source does not.
+    const fund = (start: GameState) => {
+      let s = structuredClone(start);
+      while (s.corp.clicks > 0)
+        s = apply(s, offer(s, "corp", (a) => a.type === "gain_credit"));
+      assertReplay(initial, s);
+      return s.corp.credits;
+    };
+    expect(fund(state)).toBe(available);
+    // Compare the same legal setup against using all remaining basic gains.
     const action = offer(
       state,
       "corp",
@@ -204,22 +225,53 @@ it.each([2, 3, 6])(
       (a) => a.type === "rez_card" && a.source === source,
     );
     expect(rez.costs).toEqual([{ credits: sourceRezCost }]);
-    expect(apply(installed, rez).corp.credits).toBe(credits - sourceRezCost);
+    const active = apply(installed, rez);
+    expect(active.corp.credits).toBe(credits - sourceRezCost);
+    const after = fund(active);
     const context = contextFor(state);
+    const quote = context.playerView.servers.find((s) => s.id === "rd")!
+      .ice[0]!.effectiveRezCostQuote!;
+    expect(quote).toMatchObject({ complete: true, finalCredits: 4 });
+    if (!quote.complete) throw Error("Missing central rez price");
+    expect(available < quote.finalCredits || after >= quote.finalCredits).toBe(offered);
+    const checks: CampaignCheck[] = [];
     const campaigns = corpEconomyDevelopmentCampaigns(
-      context,
-      candidates(context),
-      [],
+      context, candidates(context), [], [], undefined, checks,
     );
+    const check = checks.find((row) => row.action === action.actionId);
+    expect(check).toMatchObject({
+      site: fort, source, phase: "install", version: state.stateVersion,
+      income: { cadence: "unsuccessful_run" },
+      setup: { credits: sourceRezCost, clicks: 1, remainingGeneral: active.corp.credits },
+      result: offered ? "campaign_admitted" : "campaign_loses_central_protection",
+    });
+    if (offered) {
+      expect(check?.shortfall).toBeUndefined();
+      expect(check?.score?.preservesMilestone).toBe(true);
+      expect(check?.payback?.projectedNetCredits).toBeGreaterThan(0);
+    } else {
+      expect(check?.shortfall).toEqual({
+        server: "rd", window: "reachable", claimCredits: 4, gap: 4 - after,
+      });
+      expect(check?.payback).toBeUndefined();
+      expect(check?.score).toBeUndefined();
+    }
     expect(
       campaigns.some(
         (campaign) =>
           campaign.kind === "develop_campaign" &&
           campaign.actionIds.includes(action.actionId),
       ),
-    ).toBe(credits >= 6);
+    ).toBe(offered);
     const first = decide(state, context);
-    if (credits < 6) {
+    const plan = first.d.decisionDebug!.planFirstDecision!;
+    expect(plan.route).toMatchObject({
+      actionId: first.a.actionId,
+      stateVersion: state.stateVersion,
+      planInstanceId: plan.selectedStep!.planInstanceId,
+      stepId: plan.selectedStep!.stepId,
+    });
+    if (!offered) {
       expect(first.a.source).not.toBe(source);
       expect(first.after.corp.hq).toContain(source);
       assertReplay(initial, first.after);

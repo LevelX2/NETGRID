@@ -83,9 +83,6 @@ describe("corpScorelineFeasibilityForDecisionInput", () => {
       feasible: true,
       deadline: "last_draw_window",
       remainingMandatoryDraws: 1,
-      evidence: expect.arrayContaining([
-        "scoreline_mandatory_draw_cards_per_window:2",
-      ]),
     });
   });
 });

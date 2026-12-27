@@ -10,7 +10,7 @@ import type { CorpStrategyProbe } from "../plans/corp-strategy-probe";
 import {
   beginCorpObservation,
   type CorpDecisionObservation,
-  type ObservedCorpProbe,
+  observedCorpProbe,
 } from "../plans/corp-decision-observation";
 import type { CorpDeckPreparation } from "./corp-deck-preparation";
 import type { CorpAgendaProbe } from "../plans/corp-agenda-probe";
@@ -47,6 +47,20 @@ type Frame = {
   hand: ReturnType<typeof handSupply>;
   probe: CorpStrategyProbe;
   observation?: CorpDecisionObservation;
+  // A privileged post-action observation only. Never feed into the probe.
+  iceInstall?: {
+    source: string;
+    action: string;
+    version: number;
+    installed: string | null;
+    created?: string;
+    draw: {
+      version: number;
+      step: string;
+      action: string;
+      target: string;
+    } | null;
+  };
 };
 
 // Freeze only current Corp information before discovery, independently of
@@ -183,6 +197,7 @@ function completeFrame(
     hand,
     changes: causes,
     ...(frame.observation ? { observation: frame.observation } : {}),
+    ...(frame.iceInstall ? { iceInstall: frame.iceInstall } : {}),
   };
   if (window.resolution.kind === "engine_window")
     return {
@@ -378,6 +393,12 @@ export function createCorpStrategyRecorder(
     transitions: Transition[] = [];
   let closed = false;
   return {
+    recordIce(index: number, receipt: NonNullable<Frame["iceInstall"]>) {
+      const frame = frames.at(-1);
+      if (frame?.index !== index || !frame.observation || frame.iceInstall)
+        throw Error("corp_strategy:ice_observation");
+      frame.iceInstall = receipt;
+    },
     recordDrawComparison: drawComparisons
       ? (row: DrawComparison) => {
           drawComparisons.push(row);
@@ -431,13 +452,7 @@ export function createCorpStrategyRecorder(
           observation.procedure = details;
         }
       }
-      const probe: ObservedCorpProbe = observation
-        ? {
-            ownerDecisions: observation.ownerDecisions,
-            windowPairs: observation.windowPairs,
-            draws: observation.draws,
-          }
-        : {};
+      const probe = observation ? observedCorpProbe(observation) : {};
       measurement.probe.strategy = probe;
       const hand = handSupply(input, preparation);
       frames.push({
@@ -551,14 +566,23 @@ export function createCorpStrategyRecorder(
       if (details) {
         for (const w of windows) {
           if (!w.domain) continue;
-          const ice = w.observation?.procedure === "ice_destination";
-          if (ice) {
+          const procedure = w.observation?.procedure;
+          if (procedure === "ice_priority") {
+            if (
+              !w.observation?.icePriority ||
+              w.domain.search.strategicChoice ||
+              w.domain.band.decision?.iceDestination ||
+              w.features.clicks !== 2
+            )
+              throw Error("corp_strategy:ice_priority");
+          } else if (procedure === "ice_destination") {
             if (
               w.domain.search.strategicChoice ||
               w.features.clicks !== 2 ||
               !w.domain.band.decision?.iceDestination ||
               !iceDestinations?.some(
-                (d) => d.index === w.index && d.version === w.before.stateVersion,
+                (d) =>
+                  d.index === w.index && d.version === w.before.stateVersion,
               )
             )
               throw Error("corp_strategy:missing_ice_destination");

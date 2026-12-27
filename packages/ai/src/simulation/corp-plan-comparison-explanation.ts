@@ -1,3 +1,4 @@
+import { planInstanceIdForProposal } from "../plans/plan-instance";
 import type { CorpStrategyBatch } from "./corp-strategy-recorder";
 import { planPriceSlots, type PlanExecution } from "./corp-plan-competition";
 import { leadingPlanPrices } from "./corp-plan-ranking";
@@ -132,6 +133,55 @@ function checkPaths(c: Receipt, observation: Observation) {
   }
 }
 
+// A card supporting a score can occupy a different site. Match its own
+// installation to the command and its purpose to the final score project.
+function matchesInstallation(
+  w: Frame,
+  binding: Receipt["bindings"][number],
+  option: Receipt["options"][number],
+  action: Observation["legal"][number],
+) {
+  if (
+    option.role !== "score" ||
+    (option.provider !== "hand" && option.provider !== "economy")
+  )
+    return action.site === binding.site;
+  const parent = w.domain?.final.find(
+    (p) =>
+      planInstanceIdForProposal({
+        moduleId: "corp.score_agenda",
+        dedupeKey: p.project,
+      }) === binding.root,
+  );
+  if (!parent || parent.fort !== binding.site) return false;
+  const support =
+    option.provider === "hand"
+      ? parent.setup?.need === binding.need &&
+        parent.setup.action === binding.action &&
+        parent.setup.source === action.source
+      : w.domain?.resources.admittedIncome.some(
+          (n) =>
+            n.parent?.module === "corp.score_agenda" &&
+            n.parent.plan === binding.root &&
+            n.parent.need === binding.need &&
+            n.actions.includes(binding.action) &&
+            planInstanceIdForProposal({
+              moduleId: "corp.economy",
+              dedupeKey: n.id,
+            }) === binding.plan,
+        );
+  const step = w.domain?.resources.steps.find(
+    (s) => s.actionId === binding.action,
+  );
+  return (
+    support &&
+    step?.version === w.before.stateVersion &&
+    step.type === action.type &&
+    step.source === action.source &&
+    step.fort === action.site
+  );
+}
+
 // A plan competition has its own receipt. A missing full vector can mean
 // a partial decision, a tie, a veto, or a wholly open comparison.
 export function explainPlanCompetition(
@@ -166,7 +216,8 @@ export function explainPlanCompetition(
           (a) =>
             a.action === binding.action &&
             a.type === c.options[i]!.forecast.steps[0]?.use &&
-            (a.type !== "install_card" || a.site === binding.site),
+            (a.type !== "install_card" ||
+              matchesInstallation(w, binding, c.options[i]!, a)),
         ),
     )
   )

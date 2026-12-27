@@ -1,3 +1,4 @@
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it, vi } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -111,7 +112,7 @@ it.each([
       runtime: AiRuntimeCheckpointV1;
       validation: Record<string, boolean>;
     };
-    expect(Object.values(f.validation).every(Boolean)).toBe(true);
+    assertReplayFacts(f.validation);
     const original = discovery.buildCorpEconomySignals;
     const window = defense.corpFundedDefenseContinuationWindow;
     const windows: ReturnType<typeof window>[] = [];
@@ -243,6 +244,7 @@ it.each([
           remoteProjects: p.remoteProjects,
           available: {
             credits: p.input.playerView.own.credits + 1,
+            corpCreditGainDebt: 0,
             clicks: p.input.playerView.own.clicks - 1,
           },
         }),

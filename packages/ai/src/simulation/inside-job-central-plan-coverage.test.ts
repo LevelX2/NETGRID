@@ -208,9 +208,13 @@ describe("Inside Job central plan-first coverage", () => {
         },
       },
     });
-    expect(JSON.stringify(executor?.moduleState)).not.toContain(
-      SOCIAL_ENGINEERING_ACTION_ID,
-    );
+    const { signal } = executor!.moduleState as {
+      signal: { runActionIds: string[]; preparationActionIds?: string[] };
+    };
+    expect([
+      ...signal.runActionIds,
+      ...(signal.preparationActionIds ?? []),
+    ]).not.toContain(SOCIAL_ENGINEERING_ACTION_ID);
   });
 
   it("preserves a lone bypass event when a blind basic R&D route is already competitive", () => {

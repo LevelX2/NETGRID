@@ -1,6 +1,5 @@
 import { currentStoredAiInputs } from "./stored-ai-input.test-support";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
-import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
@@ -30,6 +29,12 @@ function checkpoint() {
   return capture;
 }
 
+function loanSources(input: AiDecisionInputWithDeckCapabilities) {
+  return input.playerView.own.gripOrHq
+    .filter((card) => card.definitionId === 380)
+    .map((card) => card.instanceId);
+}
+
 it("funds the exact last-chance contest while preserving all ten exit credits", () => {
   const { input, runtime } = checkpoint();
   const target = evaluateRunnerRunTargets({ input }).find(
@@ -53,9 +58,7 @@ it("funds the exact last-chance contest while preserving all ten exit credits", 
     (a) => a.actionId === result.actionId,
   );
   expect(selected?.type).toBe("install_card");
-  expect(selected?.source).toSatisfy((reference: string | undefined) =>
-    referencesDefaultDeckCard(reference, 380),
-  );
+  expect(loanSources(input)).toContain(selected?.source);
   const { root, executor, action } = expectCurrentPlanBinding(input, result, {
     root: "runner.contest_remote",
     target: { kind: "server", id: "r1" },
@@ -87,10 +90,8 @@ it.each([
       runtime,
     );
     const result = chooseAiAction(input);
-    expect(
+    expect(loanSources(input)).not.toContain(
       input.legalActions.find((a) => a.actionId === result.actionId)?.source,
-    ).not.toSatisfy((reference: string | undefined) =>
-      referencesDefaultDeckCard(reference, 380),
     );
   },
 );

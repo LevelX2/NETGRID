@@ -147,13 +147,10 @@ export async function cardAssetInventory({
       prunePreview = { status: "unavailable", error: errorRecord(error) };
     }
     try {
-      const legacy = await windowsSourceInventory(policy, {
-        root,
-        bindingMode: "legacy",
-      });
+      const selected = await windowsSourceInventory(policy, { root });
       const differences = [];
       for (const binding of inventory.bindings) {
-        const result = legacy.get(imagePrefix + binding.logicalPath);
+        const result = selected.get(imagePrefix + binding.logicalPath);
         const expected = binding.sha256 ?? binding.observed?.sha256;
         if (
           !result ||
@@ -166,9 +163,9 @@ export async function cardAssetInventory({
       }
       windowsComparison = {
         status: "checked",
-        count: legacy.size,
+        count: selected.size,
         differences,
-        exact: legacy.size === active.size && !differences.length,
+        exact: selected.size === active.size && !differences.length,
       };
     } catch (error) {
       windowsComparison = { status: "unavailable", error: errorRecord(error) };

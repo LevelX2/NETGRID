@@ -1,6 +1,9 @@
 import { afterEach, expect, it } from "vitest";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
+import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
 import { agendaRiskFixture } from "./agenda-risk.native.test-support";
+import { scoreProjectForCandidate } from "./score-project-signals";
+import { readCorpScoreSites } from "./score-site-facts";
 
 afterEach(resetResidentPlanPortfolioMemory);
 
@@ -63,7 +66,7 @@ it("stages one affordable layer for a blocked score without claiming protection"
   expect(game.state.corp.hq).toHaveLength(5);
   expect(game.decide().action.payload?.serverId).not.toBe("new_remote");
 });
-it("keeps a certified two-layer fort when the existing site is executable", () => {
+function preparedFort() {
   const game = agendaRiskFixture({
     name: "score-sites",
     credits: 30,
@@ -80,6 +83,50 @@ it("keeps a certified two-layer fort when the existing site is executable", () =
   game.installIce("r1");
   game.perform("gain_credit");
   game.nextCorpTurn();
+  return game;
+}
+
+it("binds a fresh requote to the exact install even at the same prepared fort", () => {
+  const input = preparedFort().input();
+  const projects = buildActionSemanticCandidates({
+    legalActions: input.legalActions,
+    stateVersion: input.playerView.stateVersion,
+    observerSide: "corp",
+  }).flatMap((candidate) =>
+    scoreProjectForCandidate(input, candidate, undefined, undefined, false, false),
+  );
+  const current = projects.find(
+    (p) => p.phase === "install_agenda" && p.serverId === "r1",
+  )!;
+  const fresh = current.protectionNeed!;
+  const stale = {
+    ...current,
+    protectionNeed: {
+      ...fresh,
+      observedAtStateVersion: fresh.observedAtStateVersion - 1,
+    },
+  };
+  const alternative = projects.find(
+    (p) =>
+      p.agendaInstanceId === current.agendaInstanceId &&
+      p.serverId === "new_remote",
+  )!;
+  expect(alternative).toBeDefined();
+  const agenda = current.agendaInstanceId!;
+  const facts = readCorpScoreSites(
+    input,
+    [stale, alternative, current],
+    new Set(["r1"]),
+    new Set([agenda]),
+  );
+  expect([...facts.needsRequote]).toEqual([stale]);
+  expect(facts.preparedInstalls).toEqual([current]);
+  expect([...facts.preparedAgendas]).toEqual([agenda]);
+  expect([...facts.agendasWithReusableIce]).toEqual([agenda]);
+});
+
+it("keeps a certified two-layer fort when the existing site is executable", () => {
+  const game = preparedFort();
   const step = game.decide();
   expect({
     placement: step.action.payload?.placement,

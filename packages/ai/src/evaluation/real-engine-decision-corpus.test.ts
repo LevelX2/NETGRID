@@ -20,15 +20,17 @@ import {
   REAL_ENGINE_DECISION_CORPUS_SCENARIO_IDS,
   REAL_ENGINE_TARGET_CHOICE_FOLLOWUP_CANDIDATE_KINDS,
   SELFPLAY_PROMOTED_REAL_ENGINE_CORPUS_SCENARIO_IDS,
-  buildRealEngineDecisionCorpusScenarios,
   buildSelfplayPromotedRealEngineCorpusScenarios,
 } from "./real-engine-decision-corpus-fixtures";
+import { createCorpusScenarioReader } from "./real-engine-decision-corpus.test-support";
 import {
   buildRealEngineDecisionCorpus,
   type RealEngineDecisionCorpusSample,
   type RealEngineDecisionCorpusScenario,
 } from "./real-engine-decision-corpus";
 import { buildTargetChoiceSelectedChoicesReadinessReport } from "./target-choice-shadow-readiness";
+
+const corpusScenarios = createCorpusScenarioReader();
 
 describe("RealEngineDecisionCorpus", () => {
   const originalPilot = process.env[AI_PLAY_STRENGTH_PILOT_ENV];
@@ -42,7 +44,7 @@ describe("RealEngineDecisionCorpus", () => {
   });
 
   it("builds the activation-track corpus from real Engine LegalActions", () => {
-    const scenarios = buildRealEngineDecisionCorpusScenarios();
+    const scenarios = corpusScenarios();
     const samples = buildRealEngineDecisionCorpus(scenarios);
 
     expect(scenarios.map((scenario) => scenario.scenarioId)).toEqual(
@@ -152,8 +154,21 @@ describe("RealEngineDecisionCorpus", () => {
     );
   });
 
+  it("isolates nested scenario inputs and keeps live Engine callbacks out of data fixtures", () => {
+    const first = corpusScenarios()[0]!;
+    const ids = first.input.legalActions.map((action) => action.actionId);
+    expect(ids.length).toBeGreaterThan(0);
+    expect(first).not.toHaveProperty("applyEngineSelection");
+    expect(first).not.toHaveProperty("engineOptions");
+    first.input.legalActions.length = 0;
+    const second = corpusScenarios()[0]!;
+    expect(second.input.legalActions.map((action) => action.actionId)).toEqual(
+      ids,
+    );
+  });
+
   it("keeps every annotated decision scenario open to a real competing action", () => {
-    const scenarios = buildRealEngineDecisionCorpusScenarios().filter(
+    const scenarios = corpusScenarios().filter(
       (scenario) => scenario.leagueExpectation,
     );
 
@@ -204,9 +219,7 @@ describe("RealEngineDecisionCorpus", () => {
   });
 
   it("keeps real run target payloads side-safe and target-alignable", () => {
-    const samples = buildRealEngineDecisionCorpus(
-      buildRealEngineDecisionCorpusScenarios(),
-    );
+    const samples = buildRealEngineDecisionCorpus(corpusScenarios());
 
     expect(
       hasServerTargetContext(
@@ -229,7 +242,7 @@ describe("RealEngineDecisionCorpus", () => {
   });
 
   it("builds target choice reports from real Engine payload targets", () => {
-    const scenarios = buildRealEngineDecisionCorpusScenarios();
+    const scenarios = corpusScenarios();
     const samples = buildRealEngineDecisionCorpus(scenarios);
 
     for (const [scenarioId, serverId] of [
@@ -280,7 +293,7 @@ describe("RealEngineDecisionCorpus", () => {
   });
 
   it("covers expanded target-choice corpus scenarios with real Engine reports", () => {
-    const scenarios = buildRealEngineDecisionCorpusScenarios();
+    const scenarios = corpusScenarios();
     const samples = buildRealEngineDecisionCorpus(scenarios);
     const discardScenario = scenarioFor(
       scenarios,
@@ -338,7 +351,7 @@ describe("RealEngineDecisionCorpus", () => {
   });
 
   it("covers target choice wouldSelect dry-runs with real Engine target and choice actions", () => {
-    const scenarios = buildRealEngineDecisionCorpusScenarios();
+    const scenarios = corpusScenarios();
     const samples = buildRealEngineDecisionCorpus(scenarios);
     const serverScenario = scenarioFor(
       scenarios,
@@ -429,7 +442,7 @@ describe("RealEngineDecisionCorpus", () => {
   });
 
   it("promotes real Engine target-choice followups into readiness candidates", () => {
-    const scenarios = buildRealEngineDecisionCorpusScenarios();
+    const scenarios = corpusScenarios();
     const samples = buildRealEngineDecisionCorpus(scenarios);
     const serverScenario = scenarioFor(
       scenarios,
@@ -565,7 +578,7 @@ describe("RealEngineDecisionCorpus", () => {
   });
 
   it("validates play-strength pilot scopes against real Engine corpus samples", () => {
-    const scenarios = buildRealEngineDecisionCorpusScenarios();
+    const scenarios = corpusScenarios();
     const samples = buildRealEngineDecisionCorpus(scenarios);
 
     const basicPositive = sampleFor(samples, "corp_real_basic_economy_draw");

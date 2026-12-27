@@ -76,7 +76,7 @@ describe("King of the Road remote run regressions", () => {
     );
 
     expect(bypass).toBeDefined();
-    expect(selectedAction).toBe(bypass);
+    expect(selectedAction?.actionId).toBe(bypass!.actionId);
     expectRemoteBypass(input, decision);
   });
 

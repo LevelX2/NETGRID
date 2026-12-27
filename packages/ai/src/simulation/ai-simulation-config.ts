@@ -49,6 +49,9 @@ export type AiSimulationAppliedActionCapture = {
 };
 
 export type AiSimulationConfig = {
+  /** Private wall time after building the input, including previews and plan
+   * selection. Never attached to an action, strategy, summary or replay. */
+  diagnosticDecisionTime?: (index: number, side: Side, ms: number) => void;
   /** Default: deterministic 1% sample. Use always for explicit replay evidence. */
   replayPolicy?: "sample" | "always";
   /** Private post-HQ decision trial, scoped to this match. */
@@ -141,9 +144,20 @@ export type AiSimulationConfig = {
    * Kopien und fließen nie in das redigierte Simulationsergebnis ein.
    */
   testOnlyDecisionCheckpointCapture?: {
-    actionIndices: number[];
     capture: (snapshot: AiSimulationDecisionCheckpointCapture) => void;
-  };
+  } & (
+    | { actionIndices: number[] }
+    | {
+        /** Filter on scalars before cloning the private state, input and deck. */
+        select: (window: {
+          actionIndex: number;
+          stateVersion: number;
+          choiceSource: string | undefined;
+        }) => boolean;
+        /** Include the rejected decision once, even outside the selected window. */
+        captureOnFailure?: true;
+      }
+  );
   /**
    * Optional local post-apply evidence sink. Receives defensive copies after a
    * successful Engine action; throwing aborts capture visibly. Does not alter

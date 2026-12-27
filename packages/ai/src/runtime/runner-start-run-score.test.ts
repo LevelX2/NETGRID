@@ -43,13 +43,12 @@ describe("HQ prerequisite preparation shares the removal consumer's path facts",
 
   it("does not reward a prerequisite already fulfilled this turn", () => {
     const input = fixture();
-    const successful = fixture(
-      "cp-5c95-hq-repeated-preparation",
-    ).eventTail.find(
+    const repeated = fixture("cp-5c95-hq-repeated-preparation");
+    const successful = repeated.eventTail.find(
       (e) =>
         e.type === "access_card" &&
         e.publicPayload.serverId === "hq" &&
-        e.turnSerial === 27,
+        e.turnSerial === repeated.playerView.turnSerial,
     )!;
     expect(successful).toBeDefined();
     const turnSerial = input.playerView.turnSerial;

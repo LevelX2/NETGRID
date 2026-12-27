@@ -1,36 +1,17 @@
-# Künftige Verwaltung der NETGRID-Spielbilder
+# Verwaltung der NETGRID-Spielbilder
 
-Stand 26.12.2026 · Paketbau für Windows und Linux geprüft · Installationspilot offen
+Stand 27.12.2026 · Paketbetrieb für Entwicklung, Produktion und Auslieferung
 
-Die [heutige Bildproduktion](../card-asset-retention-2026-07-10.md) bleibt
-bis zur Abnahme im [Umstellungsplan](../../runbooks/netgrid-asset-migration.md)
-maßgeblich. Die private Bildsicherung ist eingerichtet. Der lokale
-[Paketgenerator für Spielbilder](../../runbooks/card-asset-packages.md)
-ist in `main` integriert. Die [lokale Synchronisierung](../../runbooks/card-asset-sync-local.md)
-und die Offline-Prüfung beider Bestände sind separat abgenommen.
-Die lokale, ausdrücklich selektierte Einbindung der Entwicklungsverbraucher
-beschreibt das [Worktree-Runbook](../../runbooks/card-asset-workspaces.md).
-Die native Windows-Abnahme der Verbraucher ist am 25.12.2026 erfolgt
-und mit `9e36c702f8` lokal in `main` integriert. Dazu gehören zwei reale
-Next-Anwendungen in Firefox und automatische lokale Illustrationsentwürfe.
-Schritt 7 ist mit `c32a7470e8` integriert. Beide Bildbestände sind als
-unveränderliche Releases im öffentlichen Repository
-[LevelX2/NETGRID-Assets](https://github.com/LevelX2/NETGRID-Assets)
-veröffentlicht. Der getrennte anonyme Abruf mit leeren Speichern und die
-anschließende Offline-Prüfung aller 3.913 Bindungen sind bestanden.
-Die Anbindung von CI, Windows und Linux ist in `main` integriert.
-Windows liefert die Spielbilder im Installer mit. Unter Linux wird die
-zum Paket gehörende Bildauswahl vor der Aktivierung separat vorbereitet.
-Der [Umstellungsplan](../../runbooks/netgrid-asset-migration.md#8-auslieferungswege-umstellen)
-trennt den geprüften Paketbau von der noch offenen Installationsprobe.
-Bis zum Abschluss der Umstellung bleiben beide Bildbestände zusätzlich
-in Git. Neue Worktrees verwenden standardmäßig `-AssetSource Git`.
-
-Der [Schritt-8a-Vertrag](../../runbooks/card-asset-delivery.md) bindet
-die Softwaretextstände unabhängig an je einen festen Spiel-/Produktionsindex.
-Ältere unveränderliche Quellen bleiben für neue Deltas erhalten; der
-Normalbezug liest nur Archive fehlender aktueller Inhalts-Hashes. Die
-lokale Abnahme und Plattformumschaltung bleiben getrennt.
+Die [Bezugsdatei](../../../data/card-assets/delivery-selection.json) bindet
+den Softwarestand an zwei unveränderliche Releases in
+[LevelX2/NETGRID-Assets](https://github.com/LevelX2/NETGRID-Assets).
+Spielbilder und Produktionsquellen haben eigene Indizes und dürfen
+unterschiedliche Bildbasen verwenden. Ihre SHA-256 und Größen führen
+die [Bereitstellung](../../runbooks/card-asset-delivery.md).
+Die [Arbeitsprofile](../../runbooks/card-asset-workspaces.md) verwenden
+standardmäßig Pakete. Für eine Bildänderung benötigt der Full-Worktree
+einen eigenen Entwurf. Die [Produktionsregeln](../card-asset-retention-2026-07-10.md)
+und die [Sicherung](../../runbooks/netgrid-asset-migration.md) gelten weiter.
 
 Der [Veröffentlichungsnachweis](../../runbooks/card-asset-publication.md#veröffentlichter-und-anonym-geprüfter-bestand)
 bindet beide Bestände an feste Repo-/Release-Tags, unabhängig bestätigte
@@ -45,7 +26,7 @@ Systemidentitäten von den Basisillustrationen. Die Produktionspakete
 enthalten die Originalbytes der aktuell benötigten Motive und ihre
 belegten Bildabhängigkeiten. Nur die Bildproduktion braucht sie. Im Hauptrepository
 bleiben der Katalog, die CardSpecs, Übersetzungen, Renderer, Bildbindungen,
-Prüfsummen und zunächst die Produktionsquellen. Kleine UI-Bilder,
+Prüfsummen und die Bezugsdatei. Kleine UI-Bilder,
 Boosterhüllen und Testdaten folgen weiter ihren eigenen Verträgen.
 Private Scans, persönliche [IMG07-Pakete](personal-card-image-import.md),
 Maintenance-Importe und Kontodaten gehören in keinen dieser Exporte.
@@ -71,10 +52,11 @@ festen Archivgrenzen.
 1. **Fachliche Zuordnung.** Die bestehenden Bildmanifeste bleiben führend
    für Druckkennung, Sprache bzw. sprachneutrale Identität, Bildfamilie und
    logischen Dateipfad. Jede Bindung erhält den vollständigen SHA-256 des
-   erwarteten WebP und seine Bytezahl. Auch gleichbleibende Dateinamen können
+   erwarteten Bildinhalts und seine Bytezahl. Auch gleichbleibende Dateinamen können
    eine neue Fassung bezeichnen. Ein Hashpräfix im Namen reicht nicht aus.
-2. **Bezug.** Ein versionierter Paketindex in Git ordnet jedem benötigten
-   Inhalt genau eine Bezugsquelle für diesen Stand zu. Er enthält
+2. **Bezug.** Die versionierte Bezugsdatei in Git nennt je Bestand den
+   veröffentlichten Index mit Release-Tag, Größe und SHA-256. Der Index
+   ordnet jedem benötigten Inhalt genau eine Bezugsquelle zu. Er enthält
    Schemaversion, Basisstand und je benötigtem Archiv Repository, festen
    Release-Tag, Dateinamen, Bytezahl, SHA-256 und die Zuordnung der enthaltenen
    Bildhashes. Kein Bezug über `latest`. Der Index entsteht aus den
@@ -89,7 +71,7 @@ festen Archivgrenzen.
 
 Ein **Basispaket** enthält einmal alle aktuell benötigten Bildinhalte.
 Besteht es aus mehreren Archiven, gehören diese zusammen. Ein **Delta**
-enthält vollständige WebP-Dateien für die im aktuellen Paketbestand noch
+enthält vollständige Bilddateien für die im aktuellen Paketbestand noch
 fehlenden Hashes. Beim Zusammenstellen zählt die Verfügbarkeit des Inhalts
 im gebundenen Bestand, nicht nur der Unterschied zum vorigen Commit.
 Für die Wiederherstellung ist keine Folge von Dateipatches abzuspielen.
@@ -177,14 +159,13 @@ Löschung. Ein ganzes Release kann dennoch verloren gehen. Vor einer
 gesondert freigegebenen Bereinigung alle Abhängigkeiten des gesamten
 Releases prüfen. Die [Bildsicherung im privaten OneDrive](../../runbooks/netgrid-asset-migration.md#bildsicherung-im-privaten-onedrive)
 bewahrt Quellen, Bildstände und Prüfnachweise in getrennten Versionsordnern.
-Sobald die Auslieferung auf Pakete umgestellt ist, gehören auch der Index
-und die zugehörigen Archive dazu. Die Sicherung bleibt vom laufenden
+Beide Indizes und alle benötigten Archive gehören zur Sicherung. Die Sicherung bleibt vom laufenden
 Bildbezug und den GitHub Releases unabhängig.
 
 ## Gemeinsamer Speicher und Betrieb
 
-Vorgesehen ist unter Windows ein konfigurierbares Verzeichnis außerhalb
-aller Worktrees, beispielsweise `C:\Projekte\NETGRID-Assets`. Die Inhalte
+Der lokale Bildspeicher liegt standardmäßig unter `~/.netgrid/card-assets`
+außerhalb der Worktrees. `NETGRID_ASSET_CACHE` erlaubt einen anderen absoluten Pfad. Die Inhalte
 liegen unveränderlich unter ihrem vollständigen Hash. Jeder Worktree und
 jeder Build wählt seinen Stand über den eigenen Index. Es gibt keinen
 globalen Umschalter für alle Worktrees. Die Lesepfade unterstützen auch

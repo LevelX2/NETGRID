@@ -79,6 +79,7 @@ import {
   requireVisibleAgendaAdvancementRequirement,
   requireVisibleAgendaPoints,
   requireVisibleCardDefinition,
+  visibleHqAgendas,
 } from "../../runtime/visible-agenda-facts";
 import { corpCandidateIsAmbushInstall } from "../ambush/corp-ambush-plan-signals";
 import {
@@ -430,7 +431,7 @@ export function scoreProjectForCandidate(
   residentScoreDefenseBinding?: CorpResidentScoreDefenseBinding,
   recentlyCompromisedRemoteIds: ReadonlySet<string> = new Set(),
   residentProjectIdentities?: ReadonlyMap<string, string>,
-  observation?: CorpAgendaWindowObserver,
+  observation?: CorpAgendaWindowObserver & { origins: readonly number[] },
   contestedAction?: string,
 ): CorpScoreProjectSignal[] {
   const obligationRemovalAction = input.legalActions.find(
@@ -639,20 +640,39 @@ export function scoreProjectForCandidate(
         protectionNeed,
         certifiedNearTermScoreHorizon,
       );
-    const deadlinePressure =
+    // Preserve the first satisfied condition, including the original short circuit.
+    const pressure =
       scorelineFeasibility?.deadline === "last_draw_window" ||
-      scorelineFeasibility?.deadline === "current_turn_only" ||
-      corpDeckoutAgendaFloodRequiresScoreDevelopment(input) ||
-      corpCentralDefenseHqAgendaExposureIsDeadline(centralDefenseAllocation) ||
-      (corpHqAgendaCapacityPressure(input) &&
-        (hqCapacityScoreAttempt ||
-          corpScoreProtectionNeedIsSatisfied(
-            input,
-            protectionNeed,
-            projectId,
-            serverId,
-          ))) ||
-      forcedAgendaDiscardRelief;
+      scorelineFeasibility?.deadline === "current_turn_only"
+        ? scorelineFeasibility.deadline
+        : corpDeckoutAgendaFloodRequiresScoreDevelopment(input)
+          ? "agenda_flood"
+          : corpCentralDefenseHqAgendaExposureIsDeadline(
+                centralDefenseAllocation,
+              )
+            ? "hq_exposure"
+            : corpHqAgendaCapacityPressure(input) &&
+                (hqCapacityScoreAttempt ||
+                  corpScoreProtectionNeedIsSatisfied(
+                    input,
+                    protectionNeed,
+                    projectId,
+                    serverId,
+                  ))
+              ? "hq_capacity"
+              : forcedAgendaDiscardRelief
+                ? "forced_discard"
+                : undefined;
+    const deadlinePressure = pressure !== undefined;
+    if (pressure)
+      observation?.pressure?.set(candidate.actionId, {
+        project: projectId,
+        version: input.playerView.stateVersion,
+        // Discard relief was already checked. Retain the actual deadline
+        // even when an earlier HQ risk was sufficient for the same priority.
+        reason: forcedAgendaDiscardRelief && pressure!=="current_turn_only" &&
+          pressure!=="last_draw_window" ? "forced_discard" : pressure,
+      });
     const residentBoundedStagedScoreWindow =
       serverId !== undefined &&
       serverId !== "new_remote" &&
@@ -701,9 +721,7 @@ export function scoreProjectForCandidate(
       scorelineFeasibility?.deadline === "last_draw_window" &&
       certifiedNearTermScoreHorizon &&
       corpAgendaRecyclesHqAgendasIntoRd(agendaDefinitionId) &&
-      input.playerView.own.gripOrHq.filter((card) =>
-        visibleCardIsAgenda(input, card),
-      ).length >= 2;
+      visibleHqAgendas(input).length >= 2;
     const deckoutAgendaFloodScoreWindow =
       !sameTurnCloseout &&
       !preparedScoreContinuationAvailable &&
@@ -1159,10 +1177,14 @@ export function scoreProjectForCandidate(
         input.playerView.agendaPointsToWin;
     const deckoutAgendaFloodScoreWindow =
       corpDeckoutAgendaFloodRequiresScoreDevelopment(input);
-    const scorelineDeadlinePressure =
+    const scorelinePressure =
       scorelineFeasibility?.deadline === "last_draw_window" ||
-      scorelineFeasibility?.deadline === "current_turn_only" ||
-      deckoutAgendaFloodScoreWindow;
+      scorelineFeasibility?.deadline === "current_turn_only"
+        ? scorelineFeasibility.deadline
+        : deckoutAgendaFloodScoreWindow
+          ? "agenda_flood"
+          : undefined;
+    const scorelineDeadlinePressure = scorelinePressure !== undefined;
     const scoreActionSemanticsKnown =
       candidate.semanticActionType !== "score.advance_card" ||
       hasExactNonNegativeCostProfile(candidate);
@@ -1210,6 +1232,12 @@ export function scoreProjectForCandidate(
       !certifiedMatureRemoteScoreHorizon;
     const deadlinePressure =
       scorelineDeadlinePressure || exposedInstalledAgenda;
+    if (deadlinePressure)
+      observation?.pressure?.set(candidate.actionId, {
+        project: projectId,
+        version: input.playerView.stateVersion,
+        reason: scorelinePressure ?? "exposed_agenda",
+      });
     const fundingGap =
       lastViableDeckoutMatchpointWindow ||
       deckoutAgendaFloodScoreWindow ||
@@ -1367,9 +1395,7 @@ function corpDeckoutAgendaFloodRequiresScoreDevelopment(
   ) {
     return false;
   }
-  const agendas = input.playerView.own.gripOrHq.filter((card) =>
-    visibleCardIsAgenda(input, card),
-  );
+  const agendas = visibleHqAgendas(input);
   const visibleAgendaPoints = agendas.reduce(
     (sum, agenda) => sum + requireVisibleAgendaPoints(input, agenda),
     0,
@@ -1659,15 +1685,12 @@ function scoreConversionProjectsForCandidate(
     ) {
       continue;
     }
-    const visibleHqAgendas = input.playerView.own.gripOrHq.filter((card) =>
-      visibleCardIsAgenda(input, card),
-    );
     const preventsTerminalSteal = sameTurnScoreConversionPreventsTerminalSteal({
       targetServerId: path.targetServerId,
       opponentAgendaPoints: input.playerView.opponent.agendaPoints,
       agendaPoints: path.agendaPoints,
       agendaPointsToWin: input.playerView.agendaPointsToWin,
-      visibleHqAgendaIds: visibleHqAgendas.map((card) => card.instanceId),
+      visibleHqAgendaIds: visibleHqAgendas(input).map((card) => card.instanceId),
       agendaCardId: path.agendaCardId,
       installedAgendaId: input.playerView.servers
         .find((server) => server.id === path.targetServerId)

@@ -52,7 +52,7 @@ describe("meta 403 run-only credits survive the pump viability quote", () => {
         costs: [{ credits: 2 }],
         payload: { breakerId: breaker.instanceId, iceId: ice.instanceId, pumpStrengthAmount: 1 },
       });
-      if (runCredits === 1) expect(action).toBe(pump);
+      if (runCredits === 1) expect(action.actionId).toBe(pump.actionId);
       else expect(action).toMatchObject({ type: "continue_run", costs: [] });
     },
   );

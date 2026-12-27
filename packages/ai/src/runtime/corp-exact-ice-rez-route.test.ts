@@ -245,7 +245,15 @@ describe("exact Corp ICE rez route", () => {
       includeAllRezVariants: true,
     });
     const quotes = fixture.sourceCard.effectivePostRezActionRunQuotes!;
-    expect(quotes.length).toBe(7);
+    const offeredX = fixture.input.legalActions.filter(
+      (action) =>
+        action.type === "rez_ice" &&
+        action.source === fixture.sourceCard.instanceId &&
+        typeof action.payload?.variableRezValue === "number",
+    );
+    expect(quotes.map((quote) => quote.actionId).sort()).toEqual(
+      offeredX.map((action) => action.actionId).sort(),
+    );
     for (const quote of quotes) {
       const action = fixture.input.legalActions.find(
         (a) => a.actionId === quote.actionId,
@@ -487,18 +495,19 @@ describe("exact Corp ICE rez route", () => {
     if (sourceQuote?.context !== "installed" || sourceQuote.complete !== true) {
       throw new Error("Engine-backed ICE rez fixture has no complete quote");
     }
-    expect(input.legalActions[0]).toMatchObject({
+    const offer = input.legalActions.find(
+      (action) => action.actionId === engineAction.actionId,
+    )!;
+    expect(offer).toMatchObject({
       type: "rez_ice",
+      source: engineAction.source,
       payload: {
         cardId: sourceCard.instanceId,
       },
     });
-    expect(engineAction.payload).toMatchObject(
-      input.legalActions[0]?.payload ?? {},
-    );
-    expect(input.legalActions[0]?.payload?.serverId).toBeUndefined();
+    expect(offer.payload?.serverId).toBeUndefined();
     expect(projection).toMatchObject({
-      actionId: input.legalActions[0]?.actionId,
+      actionId: offer.actionId,
       sourceCardInstanceId: sourceCard.instanceId,
       sourceDefinitionId: 589,
       targetServerId: "rd",
@@ -2055,23 +2064,22 @@ describe("exact Corp ICE rez route", () => {
       fixture.sourceCard.instanceId,
       450,
     );
-    expect(
-      assessCorpExactIceRezAgainstScoreReserves({
-        input,
-        route,
-        scoreProjects: [
-          testScoreContinuationProject("r1"),
-          testScoreContinuationProject("r2"),
-        ],
-      }),
-    ).toMatchObject({
-      preservesReserve: false,
-      requiredCreditsAfterRez: 6,
-      immediateRezIceIds: [
-        "score_reserve_remote_ice_r1",
-        "score_reserve_remote_ice_r2",
+    const reserve = assessCorpExactIceRezAgainstScoreReserves({
+      input,
+      route,
+      scoreProjects: [
+        testScoreContinuationProject("r1"),
+        testScoreContinuationProject("r2"),
       ],
     });
+    expect(reserve).toMatchObject({
+      preservesReserve: false,
+      requiredCreditsAfterRez: 6,
+    });
+    expect([...reserve.immediateRezIceIds].sort()).toEqual([
+      "score_reserve_remote_ice_r1",
+      "score_reserve_remote_ice_r2",
+    ]);
 
     // One remote would leave enough cash (7 - 2 >= 3); two still-attackable
     // remotes require both certified three-credit rez quotes.

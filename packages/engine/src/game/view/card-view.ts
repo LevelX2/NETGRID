@@ -654,21 +654,40 @@ function counterDisplaysForKnownCard(
 ): VisibleCard["counterDisplays"] {
   return [
     ...(advancementCounterDisplays(instance.advancementCounters) ?? []),
-    ...(storedCreditCounterDisplays(definition, instance) ?? []),
-    ...(restrictedPoolCounterDisplays(state, id, definition, instance) ?? []),
+    ...(hostedCreditCounterDisplays(state, id, definition, instance) ?? []),
     ...(recurringCreditCounterDisplays(definition, instance) ?? []),
     ...(specialCounterDisplays(definition, instance) ?? []),
     ...bugCounterDisplays(instance),
-    ...(["hq", "rd", "archives"] as const).flatMap((serverId) => {
-      const amount = instance.runnerCentralRunCreditBanks?.[serverId];
-      const label = { hq: "HQ", rd: "R&D", archives: "Archives" }[serverId];
-      return instance.faceup && instance.zone.side === "runner" && instance.zone.zone === "rig" && amount
-        ? [{ id: "run-success-bank-" + serverId, amount, displayKind: "stored_credits" as const,
-             label, ariaLabel: label + ": " + amount, usageHint: "status_marker" as const }]
-        : [];
-    }),
+    ...centralBankDisplays(instance),
     ...(variablePaidEndTheRunSubroutineDisplays(definition, instance) ?? []),
   ];
+}
+
+function centralBankDisplays(instance: CardInstance) {
+  const banks = instance.runnerCentralRunCreditBanks;
+  if (
+    !banks ||
+    !instance.faceup ||
+    instance.zone.side !== "runner" ||
+    instance.zone.zone !== "rig"
+  )
+    return [];
+  return (["hq", "rd", "archives"] as const).flatMap((serverId) => {
+    const amount = banks[serverId];
+    const label = { hq: "HQ", rd: "R&D", archives: "Archives" }[serverId];
+    return amount
+      ? [
+          {
+            id: "run-success-bank-" + serverId,
+            amount,
+            displayKind: "stored_credits" as const,
+            label,
+            ariaLabel: label + ": " + amount,
+            usageHint: "status_marker" as const,
+          },
+        ]
+      : [];
+  });
 }
 
 function bugCounterDisplays(instance: CardInstance) {
@@ -706,12 +725,8 @@ function advancementCounterDisplays(
 }
 
 function storedCreditCounterDisplays(
-  definition: CardDefinition,
-  instance: CardInstance,
+  amount: number,
 ): VisibleCard["counterDisplays"] {
-  const implementation = cardImplementationForDefinitionId(definition.id);
-  if (!hasStoredCreditCounterDisplay(implementation)) return undefined;
-  const amount = Math.max(0, Math.floor(instance.counters?.bit ?? 0));
   if (amount <= 0) return undefined;
   return [
     {
@@ -763,15 +778,17 @@ function recurringCreditCounterDisplays(
   ];
 }
 
-function restrictedPoolCounterDisplays(
+function hostedCreditCounterDisplays(
   state: GameState,
   id: CardInstanceId,
   definition: CardDefinition,
   instance: CardInstance,
 ): VisibleCard["counterDisplays"] {
   const amount = Math.max(0, Math.floor(instance.counters?.bit ?? 0));
+  if (amount <= 0 && instance.zone.zone !== "rig") return undefined;
   const implementation = cardImplementationForDefinitionId(definition.id);
-  if (hasStoredCreditCounterDisplay(implementation)) return undefined;
+  if (hasStoredCreditCounterDisplay(implementation))
+    return storedCreditCounterDisplays(amount);
   const restrictedSource = implementation?.restrictedHostedCreditSource;
   // An exhausted installed renewable pool still has public capacity and usage
   // restrictions. Losing that metadata would make next-turn quotes treat the
@@ -951,11 +968,173 @@ function creditLabel(amount: number): string {
   return amount === 1 ? "Credit" : "Credits";
 }
 
+type CounterPresentation = Parameters<typeof singleCounterDisplay>[1];
+
+function specialCounter(
+  counterType: CounterType,
+  label: string,
+  displayKind: CounterPresentation["displayKind"],
+  usageHint: CounterPresentation["usageHint"],
+  ariaLabelName = label,
+): CounterPresentation {
+  return {
+    id: counterType,
+    counterType,
+    label,
+    displayKind,
+    usageHint,
+    ariaLabelName,
+  };
+}
+
+// Only presentation constants are shared. Preserve the display order even
+// when counters were added to individual cards in a different order.
+const specialCounters: readonly CounterPresentation[] = [
+  specialCounter("shell", "Shell-Counter", "shell", "status_marker"),
+  specialCounter("remap", "Remap-Counter", "generic_counter", "status_marker"),
+  specialCounter(
+    "ablative",
+    "Ablative-Counter",
+    "damage_prevention",
+    "status_marker",
+  ),
+  specialCounter(
+    "trauma",
+    "Trauma-Counter",
+    "damage_prevention",
+    "status_marker",
+  ),
+  specialCounter("virus", "Virus-Counter", "virus", "status_marker"),
+  specialCounter(
+    "trace_tag_counter",
+    "Data-Raven-Counter",
+    "trace",
+    "status_marker",
+  ),
+  specialCounter(
+    "baskerville",
+    "Baskerville-Counter",
+    "trace",
+    "status_marker",
+  ),
+  specialCounter("cerberus", "Cerberus-Counter", "trace", "status_marker"),
+  specialCounter("mastiff", "Mastiff-Counter", "trace", "status_marker"),
+  specialCounter("crying", "Crying-Counter", "trace", "status_marker"),
+  specialCounter(
+    "militech",
+    "Militech-Counter",
+    "generic_counter",
+    "status_marker",
+  ),
+  specialCounter("power", "Power-Counter", "generic_counter", "status_marker"),
+  specialCounter(
+    "partition",
+    "Partition counter",
+    "generic_counter",
+    "status_marker",
+  ),
+  specialCounter(
+    "obsolescence",
+    "Obsolescence counter",
+    "generic_counter",
+    "status_marker",
+  ),
+  specialCounter(
+    "tangle",
+    "Tangle counter",
+    "generic_counter",
+    "status_marker",
+  ),
+  specialCounter("yank", "Yank counter", "generic_counter", "status_marker"),
+  specialCounter(
+    "doppelganger",
+    "Doppelganger-Counter",
+    "generic_counter",
+    "status_marker",
+  ),
+  specialCounter("pattel", "Pattel-Counter", "virus", "status_marker"),
+  specialCounter("puzzle", "Puzzle-Marker", "generic_counter", "status_marker"),
+  specialCounter("acid", "Acid-Marker", "generic_counter", "status_marker"),
+  specialCounter("leech", "Leech-Marker", "generic_counter", "status_marker"),
+  specialCounter("term", "Term-Marker", "generic_counter", "status_marker"),
+  specialCounter("kludge", "Kludge-Marker", "generic_counter", "status_marker"),
+  specialCounter("deus", "Deus-Marker", "generic_counter", "status_marker"),
+  specialCounter("drip", "Drip-Counter", "generic_counter", "status_marker"),
+  specialCounter("quality", "Qualitätsmarker", "generic_counter", "spendable"),
+  specialCounter(
+    "emergency_power",
+    "Notstrommarker",
+    "generic_counter",
+    "spendable",
+  ),
+  specialCounter("ldl", "LDL-Marker", "generic_counter", "spendable"),
+  specialCounter("boon", "Bonusmarker", "generic_counter", "spendable"),
+  specialCounter("pdca", "PDCA-Counter", "generic_counter", "spendable"),
+  specialCounter(
+    "franchise",
+    "Franchisemarker",
+    "generic_counter",
+    "spendable",
+  ),
+  specialCounter(
+    "rebuild",
+    "Wiederaufbaumarker",
+    "generic_counter",
+    "spendable",
+  ),
+  specialCounter("murphy", "Murphy-Marker", "generic_counter", "status_marker"),
+  specialCounter(
+    "software",
+    "Softwaremarker",
+    "generic_counter",
+    "status_marker",
+  ),
+  specialCounter(
+    "rip",
+    "RIP",
+    "generic_counter",
+    "status_marker",
+    "RIP-Marker",
+  ),
+  specialCounter(
+    "strain",
+    "Verschleißmarker",
+    "generic_counter",
+    "status_marker",
+  ),
+  specialCounter("hack", "Hackmarker", "generic_counter", "status_marker"),
+  specialCounter(
+    "breaker_strength_bonus",
+    "+1-Stärkemarker",
+    "generic_counter",
+    "status_marker",
+  ),
+  specialCounter(
+    "breaker_strength_penalty",
+    "−1-Stärkemarker",
+    "generic_counter",
+    "status_marker",
+  ),
+];
+
 function specialCounterDisplays(
   definition: CardDefinition,
   instance: CardInstance,
 ): VisibleCard["counterDisplays"] {
-  const counters = instance.counters ?? {};
+  const counters = instance.counters;
+  if (!counters || !Object.keys(counters).length) return undefined;
+  const displays: NonNullable<VisibleCard["counterDisplays"]> = [];
+  for (const display of specialCounters) {
+    const amount = counters[display.counterType];
+    if (amount === undefined) continue;
+    if (
+      display.counterType === "virus" &&
+      corpProjectedVirusCounterKind(definition)
+    )
+      continue;
+    displays.push(...singleCounterDisplay(amount, display));
+  }
+  if (counters.mark === undefined) return displays;
   const markCounterDisplay = definition.markCounterDisplay
     ? {
         id: definition.markCounterDisplay.id,
@@ -974,245 +1153,8 @@ function specialCounterDisplays(
         counterType: "mark" as const,
         usageHint: "status_marker" as const,
       };
-  return [
-    ...singleCounterDisplay(counters.shell, {
-      id: "shell",
-      displayKind: "shell",
-      label: "Shell-Counter",
-      ariaLabelName: "Shell-Counter",
-      counterType: "shell",
-      usageHint: "status_marker",
-    }),
-    ...singleCounterDisplay(counters.remap, {
-      id: "remap",
-      displayKind: "generic_counter",
-      label: "Remap-Counter",
-      ariaLabelName: "Remap-Counter",
-      counterType: "remap",
-      usageHint: "status_marker",
-    }),
-    ...singleCounterDisplay(counters.ablative, {
-      id: "ablative",
-      displayKind: "damage_prevention",
-      label: "Ablative-Counter",
-      ariaLabelName: "Ablative-Counter",
-      counterType: "ablative",
-      usageHint: "status_marker",
-    }),
-    ...singleCounterDisplay(counters.trauma, {
-      id: "trauma",
-      displayKind: "damage_prevention",
-      label: "Trauma-Counter",
-      ariaLabelName: "Trauma-Counter",
-      counterType: "trauma",
-      usageHint: "status_marker",
-    }),
-    ...(corpProjectedVirusCounterKind(definition)
-      ? []
-      : singleCounterDisplay(counters.virus, {
-          id: "virus",
-          displayKind: "virus",
-          label: "Virus-Counter",
-          ariaLabelName: "Virus-Counter",
-          counterType: "virus",
-          usageHint: "status_marker",
-        })),
-    ...singleCounterDisplay(counters.trace_tag_counter, {
-      id: "trace_tag_counter",
-      displayKind: "trace",
-      label: "Data-Raven-Counter",
-      ariaLabelName: "Data-Raven-Counter",
-      counterType: "trace_tag_counter",
-      usageHint: "status_marker",
-    }),
-    ...singleCounterDisplay(counters.baskerville, {
-      id: "baskerville",
-      displayKind: "trace",
-      label: "Baskerville-Counter",
-      ariaLabelName: "Baskerville-Counter",
-      counterType: "baskerville",
-      usageHint: "status_marker",
-    }),
-    ...singleCounterDisplay(counters.cerberus, {
-      id: "cerberus",
-      displayKind: "trace",
-      label: "Cerberus-Counter",
-      ariaLabelName: "Cerberus-Counter",
-      counterType: "cerberus",
-      usageHint: "status_marker",
-    }),
-    ...singleCounterDisplay(counters.mastiff, {
-      id: "mastiff",
-      displayKind: "trace",
-      label: "Mastiff-Counter",
-      ariaLabelName: "Mastiff-Counter",
-      counterType: "mastiff",
-      usageHint: "status_marker",
-    }),
-    ...singleCounterDisplay(counters.crying, {
-      id: "crying",
-      displayKind: "trace",
-      label: "Crying-Counter",
-      ariaLabelName: "Crying-Counter",
-      counterType: "crying",
-      usageHint: "status_marker",
-    }),
-    ...singleCounterDisplay(counters.militech, {
-      id: "militech",
-      displayKind: "generic_counter",
-      label: "Militech-Counter",
-      ariaLabelName: "Militech-Counter",
-      counterType: "militech",
-      usageHint: "status_marker",
-    }),
-    ...singleCounterDisplay(counters.power, {
-      id: "power",
-      displayKind: "generic_counter",
-      label: "Power-Counter",
-      ariaLabelName: "Power-Counter",
-      counterType: "power",
-      usageHint: "status_marker",
-    }),
-    ...singleCounterDisplay(counters.partition, {
-      id: "partition",
-      displayKind: "generic_counter",
-      label: "Partition counter",
-      ariaLabelName: "Partition counter",
-      counterType: "partition",
-      usageHint: "status_marker",
-    }),
-    ...singleCounterDisplay(counters.obsolescence, {
-      id: "obsolescence",
-      displayKind: "generic_counter",
-      label: "Obsolescence counter",
-      ariaLabelName: "Obsolescence counter",
-      counterType: "obsolescence",
-      usageHint: "status_marker",
-    }),
-    ...singleCounterDisplay(counters.tangle, {
-      id: "tangle",
-      displayKind: "generic_counter",
-      label: "Tangle counter",
-      ariaLabelName: "Tangle counter",
-      counterType: "tangle",
-      usageHint: "status_marker",
-    }),
-    ...singleCounterDisplay(counters.yank, {
-      id: "yank",
-      displayKind: "generic_counter",
-      label: "Yank counter",
-      ariaLabelName: "Yank counter",
-      counterType: "yank",
-      usageHint: "status_marker",
-    }),
-    ...singleCounterDisplay(counters.doppelganger, {
-      id: "doppelganger",
-      displayKind: "generic_counter",
-      label: "Doppelganger-Counter",
-      ariaLabelName: "Doppelganger-Counter",
-      counterType: "doppelganger",
-      usageHint: "status_marker",
-    }),
-    ...singleCounterDisplay(counters.pattel, {
-      id: "pattel",
-      displayKind: "virus",
-      label: "Pattel-Counter",
-      ariaLabelName: "Pattel-Counter",
-      counterType: "pattel",
-      usageHint: "status_marker",
-    }),
-    ...(["puzzle", "acid", "leech"] as const).flatMap((counterType) =>
-      singleCounterDisplay(counters[counterType], {
-        id: counterType,
-        displayKind: "generic_counter",
-        label: `${counterType[0]!.toUpperCase()}${counterType.slice(1)}-Marker`,
-        ariaLabelName: `${counterType[0]!.toUpperCase()}${counterType.slice(1)}-Marker`,
-        counterType,
-        usageHint: "status_marker",
-      }),
-    ),
-    ...(
-      [
-        ["term", "Term-Marker", "status_marker"],
-        ["kludge", "Kludge-Marker", "status_marker"],
-        ["deus", "Deus-Marker", "status_marker"],
-        ["drip", "Drip-Counter", "status_marker"],
-        ["quality", "Qualitätsmarker", "spendable"],
-        ["emergency_power", "Notstrommarker", "spendable"],
-        ["ldl", "LDL-Marker", "spendable"],
-        ["boon", "Bonusmarker", "spendable"],
-        ["pdca", "PDCA-Counter", "spendable"],
-        ["franchise", "Franchisemarker", "spendable"],
-        ["rebuild", "Wiederaufbaumarker", "spendable"],
-      ] as const
-    ).flatMap(([counterType, label, usageHint]) =>
-      singleCounterDisplay(counters[counterType], {
-        id: counterType,
-        displayKind: "generic_counter",
-        label,
-        ariaLabelName: label,
-        counterType,
-        usageHint,
-      }),
-    ),
-    ...singleCounterDisplay(counters.murphy, {
-      id: "murphy",
-      displayKind: "generic_counter",
-      label: "Murphy-Marker",
-      ariaLabelName: "Murphy-Marker",
-      counterType: "murphy",
-      usageHint: "status_marker",
-    }),
-    ...singleCounterDisplay(counters.software, {
-      id: "software",
-      displayKind: "generic_counter",
-      label: "Softwaremarker",
-      ariaLabelName: "Softwaremarker",
-      counterType: "software",
-      usageHint: "status_marker",
-    }),
-    ...singleCounterDisplay(counters.rip, {
-      id: "rip",
-      displayKind: "generic_counter",
-      label: "RIP",
-      ariaLabelName: "RIP-Marker",
-      counterType: "rip",
-      usageHint: "status_marker",
-    }),
-    ...singleCounterDisplay(counters.strain, {
-      id: "strain",
-      displayKind: "generic_counter",
-      label: "Verschleißmarker",
-      ariaLabelName: "Verschleißmarker",
-      counterType: "strain",
-      usageHint: "status_marker",
-    }),
-    ...singleCounterDisplay(counters.hack, {
-      id: "hack",
-      displayKind: "generic_counter",
-      label: "Hackmarker",
-      ariaLabelName: "Hackmarker",
-      counterType: "hack",
-      usageHint: "status_marker",
-    }),
-    ...singleCounterDisplay(counters.breaker_strength_bonus, {
-      id: "breaker_strength_bonus",
-      displayKind: "generic_counter",
-      label: "+1-Stärkemarker",
-      ariaLabelName: "+1-Stärkemarker",
-      counterType: "breaker_strength_bonus",
-      usageHint: "status_marker",
-    }),
-    ...singleCounterDisplay(counters.breaker_strength_penalty, {
-      id: "breaker_strength_penalty",
-      displayKind: "generic_counter",
-      label: "−1-Stärkemarker",
-      ariaLabelName: "−1-Stärkemarker",
-      counterType: "breaker_strength_penalty",
-      usageHint: "status_marker",
-    }),
-    ...singleCounterDisplay(instance.counters?.mark, markCounterDisplay),
-  ];
+  displays.push(...singleCounterDisplay(counters.mark, markCounterDisplay));
+  return displays;
 }
 
 function corpProjectedVirusCounterKind(

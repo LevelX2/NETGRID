@@ -1,3 +1,4 @@
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { byCurrentRun, currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { readFileSync } from "node:fs";
@@ -29,10 +30,7 @@ it.each([
         "utf8",
       ),
     );
-    expect(Object.keys(fixture.validation)).toHaveLength(9);
-    expect(
-      Object.values(fixture.validation).every((value) => value === true),
-    ).toBe(true);
+    assertReplayFacts(fixture.validation);
     const input = {
       ...fixture.input,
       ...buildAiDecisionInputDto(fixture.input),

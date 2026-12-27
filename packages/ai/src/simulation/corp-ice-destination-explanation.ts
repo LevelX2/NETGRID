@@ -1,6 +1,34 @@
 import { matchesExecutedHead } from "./corp-ice-competition";
 import type { CorpStrategyBatch } from "./corp-strategy-recorder";
 
+type Frame = CorpStrategyBatch["windows"][number];
+type Domain = NonNullable<Frame["domain"]>;
+
+export function matchesIcePriority(
+  o: NonNullable<Frame["observation"]>,
+  band: Domain["band"]["decision"],
+  binding: Domain["binding"] | null | undefined,
+  clicks: number,
+) {
+  const ref = o.icePriority;
+  return (
+    !!ref &&
+    clicks === 2 &&
+    band?.reason === "priority" &&
+    !band.iceDestination &&
+    band.version === o.version &&
+    band.actions.length === 1 &&
+    band.actions[0] === ref.action &&
+    band.scoreAction === ref.scoreAction &&
+    band.project === ref.project &&
+    band.need === ref.need &&
+    binding?.previous === ref.previous &&
+    !o.scoring &&
+    !o.plannedFollowUps &&
+    o.iceFollowUpAction === undefined
+  );
+}
+
 // The two-click allocation compares the same physical ICE before either
 // destination is dropped. It has no strategic options or evaluator vector.
 export function explainIceDestination(batch: CorpStrategyBatch, k: number) {
@@ -12,8 +40,21 @@ export function explainIceDestination(batch: CorpStrategyBatch, k: number) {
   const rows = batch.iceDestinations?.filter((x) => x.index === w.index) ?? [];
   if (o.procedure !== "ice_destination") {
     if (price || rows.length) throw Error("corp_explanation:ice_procedure");
+    const ref = o.icePriority;
+    if (o.procedure === "ice_priority") {
+      const winner = w.comparison?.winner;
+      if (
+        !winner ||
+        !matchesExecutedHead(winner, applied) ||
+        !matchesIcePriority(o, band, w.domain?.binding, w.features.clicks) ||
+        w.domain?.search.strategicChoice ||
+        batch.planExecutions?.some((p) => p.index === w.index)
+      )
+        throw Error("corp_explanation:ice_priority");
+    } else if (ref) throw Error("corp_explanation:ice_procedure");
     return null;
   }
+  if (o.icePriority) throw Error("corp_explanation:ice_procedure");
   const row = rows[0];
   const install = band?.scoreInstall;
   const winner = w.comparison?.winner;

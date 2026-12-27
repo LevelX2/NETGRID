@@ -44,7 +44,7 @@ it("SP-288 installs the visible Code Gate answer that funds the whole mixed ICE 
     executor: "runner.rig_and_coverage",
     target: { kind: "server", id: "r1" },
   });
-  expect(action).toBe(install);
+  expect(action.actionId).toBe(install.actionId);
   expect(executor.target).toEqual({ kind: "capability", id: "breaker_code_gate" });
 });
 

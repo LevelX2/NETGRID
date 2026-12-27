@@ -80,8 +80,8 @@ it("does not sacrifice breaker strength for a run that cannot steal and has no k
   expect(action.source).not.toBe(f.markus);
   const after = apply(f.state, action, selected.selectedChoices);
   expect(
-    after.cardInstances[f.breaker]?.counters?.breaker_strength_penalty,
-  ).toBeUndefined();
+    after.cardInstances[f.breaker]?.counters?.breaker_strength_penalty ?? 0,
+  ).toBe(0);
   assertReplay(f.state, after);
 });
 
@@ -112,6 +112,6 @@ it("spends an already-paid action without charging a second marker when no other
   expect(
     after.cardInstances[f.breaker]?.counters?.breaker_strength_penalty,
   ).toBe(1);
-  expect(after.runnerTurnFlags?.restrictedRunGrants).toBeUndefined();
+  expect(after.runnerTurnFlags?.restrictedRunGrants ?? []).toHaveLength(0);
   assertReplay(f.state, after);
 });

@@ -62,6 +62,10 @@ function windowParams(
     scoreProjects: [],
   };
 }
+function wallInstall(input: AiDecisionInputWithDeckCapabilities, serverId: string) {
+  const wall = input.playerView.own.gripOrHq.find(c => c.definitionId === 490)!;
+  return input.legalActions.find(a => a.type === "install_card" && a.source === wall.instanceId && a.payload?.serverId === serverId)!;
+}
 beforeEach(resetResidentPlanPortfolioMemory);
 it("keeps a profitable quoted bank cycle while the old composed Defense route is uncertified", () => {
   const f = native(),
@@ -84,13 +88,13 @@ it("keeps a profitable quoted bank cycle while the old composed Defense route is
   expect(d.timeoutUsed).toBe(false);
   const action = input.legalActions.find((a) => a.actionId === d.actionId)!;
   expect(action.payload?.hostedCreditAddAmount).toBe(3);
-  expect(action.expiresAtStateVersion).toBe(237);
+  expect(action.expiresAtStateVersion).toBe(input.playerView.stateVersion);
   const p = d.decisionDebug!.planFirstDecision!;
   expect(p.selectedPlan?.moduleId).toBe("corp.economy");
   expect(p.rootPlanInstanceId).toBe(p.leafExecutorInstanceId);
   expect(p.route).toMatchObject({
     actionId: action.actionId,
-    stateVersion: 237,
+    stateVersion: input.playerView.stateVersion,
   });
   expect(p.selectedPlan?.dedupeKey).toContain("economy-hosted-bank-investment");
   expect(p.selectedPlan?.parentNeedId).toBeUndefined();
@@ -107,36 +111,36 @@ it("does not turn an uncertified composed installation into a window by adding c
       }).input,
       f.runtime.residentPlanPortfolio,
     );
+  const lowParams = params(8);
   const low = corpFundedDefenseContinuationWindow({
-    ...params(8),
-    available: { credits: 8, clicks: 1 },
+    ...lowParams,
+    available: { credits: 8, clicks: 1, corpCreditGainDebt: 0 },
   });
   expect(low.actionIds).toEqual([]);
   expect(low.unknown).toContain(
-    "cc.c311.hq.c311.5:corp_ice_install_assessment_unknown:post_install_rez_composition_not_certified",
+    `${wallInstall(lowParams.input, "hq").actionId}:corp_ice_install_assessment_unknown:post_install_rez_composition_not_certified`,
   );
+  const fundedParams = params(32);
   const funded = corpFundedDefenseContinuationWindow({
-    ...params(32),
-    available: { credits: 32, clicks: 1 },
+    ...fundedParams,
+    available: { credits: 32, clicks: 1, corpCreditGainDebt: 0 },
   });
-  expect(funded.actionIds).not.toContain("cc.c311.hq.c311.5");
-  expect(funded.actionIds).toContain("cc.c311.rd.c311.2");
+  expect(funded.actionIds).not.toContain(wallInstall(fundedParams.input, "hq").actionId);
+  expect(funded.actionIds).toContain(wallInstall(fundedParams.input, "rd").actionId);
   expect(funded.unknown).toContain(
-    "cc.c311.hq.c311.5:corp_ice_install_assessment_unknown:post_install_rez_composition_not_certified",
+    `${wallInstall(fundedParams.input, "hq").actionId}:corp_ice_install_assessment_unknown:post_install_rez_composition_not_certified`,
   );
 });
 it("retains a veto when the current Engine post-install quote is missing", () => {
   const f = native(),
     input = structuredClone(f.input),
-    action = input.legalActions.find(
-      (a) => a.actionId === "cc.c311.hq.c311.5",
-    )!;
+    action = wallInstall(input, "hq");
   delete action.payload!.postInstallRezQuoteComplete;
   const params = windowParams(input, f.runtime.residentPlanPortfolio);
   expect(
     corpFundedDefenseContinuationWindow({
       ...params,
-      available: { credits: 8, clicks: 1 },
+      available: { credits: 8, clicks: 1, corpCreditGainDebt: 0 },
     }).unknown,
   ).toContain(action.actionId + ":current_post_install_rez_quote_unknown");
 });

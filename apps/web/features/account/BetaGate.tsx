@@ -12,6 +12,7 @@ import { useTranslations } from "use-intl/react";
 import shellImages from "../../lib/shell-images.json";
 import { AboutLinks } from "../app-shell/AboutLinks";
 import { ServerNotice } from "../app-shell/ServerNotice";
+import { UpdateHistoryLink } from "../app-shell/UpdateHistoryLink";
 import { AccountPanel } from "./AccountPanel";
 import { PlayerIdentity } from "./PlayerPortrait";
 import { useProfilePortrait } from "../settings/ProfilePreferences";
@@ -165,6 +166,7 @@ function WaitingRoom({
           <ExternalLink size={14} aria-hidden="true" />
           <span className="srOnly"> {settings("wikiNewTab")}</span>
         </a>
+        <UpdateHistoryLink className="betaGateProject" />
         <AboutLinks legalPages={accountSession.accessPolicy?.legalPages} />
       </footer>
     </main>

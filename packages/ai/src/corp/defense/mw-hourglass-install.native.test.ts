@@ -11,7 +11,7 @@ import {
   moveCorpCardCopyToHq,
   toRunnerTurnFromCorpMain,
 } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
-import { corpIceInstallDefenseProfile } from "./corp-defense-domain-signals";
+import { readCorpIceInstallFacts } from "./ice-install-facts";
 import {
   projectVisibleModalSubroutines,
   readVisiblePrintedModeFamily,
@@ -48,7 +48,7 @@ it("recognizes Hourglass's actual install quote as credit pressure or a conditio
   const source = playerView.own.gripOrHq.find(
     (card) => card.instanceId === sourceId,
   );
-  const profile = corpIceInstallDefenseProfile(
+  const profile = readCorpIceInstallFacts(
     {
       decisionId: "native-hourglass-modal-install",
       matchId: state.matchId,
@@ -61,7 +61,7 @@ it("recognizes Hourglass's actual install quote as credit pressure or a conditio
     action,
     source,
     "hq",
-  );
+  ).profile;
   expect(profile).toMatchObject({
     isVisibleIce: true,
     hasImmediateStop: true,

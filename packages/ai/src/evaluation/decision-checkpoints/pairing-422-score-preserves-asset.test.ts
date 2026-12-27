@@ -1,5 +1,4 @@
 import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
-import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
 import { expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
@@ -97,7 +96,9 @@ it.each([
       const install = input.legalActions.find(
         (action) =>
           action.type === "install_card" &&
-          referencesDefaultDeckCard(action.source, 406) &&
+          input.playerView.own.gripOrHq.some(
+            (card) => card.instanceId === action.source && card.definitionId === 406,
+          ) &&
           action.payload?.serverId === "new_remote",
       )!;
       install.costs = [{ clicks: 1, credits: 1 }];

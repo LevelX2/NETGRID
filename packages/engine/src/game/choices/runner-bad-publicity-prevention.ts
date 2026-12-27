@@ -1,3 +1,4 @@
+import { holdsEmptyWindows } from "../window-hold";
 import { returnActingSide } from "../../mechanics/acting-side";
 import {
   BAD_PUBLICITY_LOSS_THRESHOLD,
@@ -22,10 +23,14 @@ function applyAttempt(state: GameState, action: LegalAction, attempt: Attempt) {
   state.corp.badPublicity += attempt.remaining;
   action.payload = {
     ...action.payload,
-    runnerBadPublicityAttempted: attempt.amount,
-    runnerBadPublicityPreventedTotal: attempt.amount - attempt.remaining,
-    runnerBadPublicityApplied: attempt.remaining,
-    corpBadPublicityBefore: before,
+    runnerBadPublicityAttempted:
+      Number(action.payload?.runnerBadPublicityAttempted ?? 0) + attempt.amount,
+    runnerBadPublicityPreventedTotal:
+      Number(action.payload?.runnerBadPublicityPreventedTotal ?? 0) +
+      (attempt.amount - attempt.remaining),
+    runnerBadPublicityApplied:
+      Number(action.payload?.runnerBadPublicityApplied ?? 0) + attempt.remaining,
+    corpBadPublicityBefore: action.payload?.corpBadPublicityBefore ?? before,
     corpBadPublicityAfter: state.corp.badPublicity,
   };
   if (attempt.remaining <= 0) return;
@@ -49,7 +54,7 @@ function applyAttempt(state: GameState, action: LegalAction, attempt: Attempt) {
   ];
 }
 
-/** Runs after ordered effects and before the seven-publicity victory check. */
+/** Finish prevention before later instructions of the same paid Prep. */
 export function advanceRunnerBadPublicityResponse(
   state: GameState,
   action: LegalAction,
@@ -58,11 +63,17 @@ export function advanceRunnerBadPublicityResponse(
   if (!queue || queue.response || state.pendingChoice || state.winner) return;
   while (queue.attempts.length > 0) {
     const item = queue.attempts[0]!;
-    const responses = runnerBadPublicityResponseCandidates(state);
-    if (item.remaining <= 0 || !responses.length) {
+    // All simultaneous awards (e.g. Scaldan dice) have already triggered.
+    // Once the loss is certain, finish their receipts without a phantom choice.
+    const decided = state.corp.badPublicity >= BAD_PUBLICITY_LOSS_THRESHOLD;
+    const responses = decided ? [] : runnerBadPublicityResponseCandidates(state);
+    if (
+      decided ||
+      item.remaining <= 0 ||
+      (!responses.length && !holdsEmptyWindows(state, "corp"))
+    ) {
       applyAttempt(state, action, item);
       queue.attempts.shift();
-      if (state.corp.badPublicity >= BAD_PUBLICITY_LOSS_THRESHOLD) break;
       continue;
     }
     const choiceId =

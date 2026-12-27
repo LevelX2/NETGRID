@@ -7,11 +7,52 @@ import {
   hashStateSnapshotWithRulesContext,
   matchCardSpecDefinitionIdsForState,
   StateHashCardPoolError,
+  stableStringifyForHash,
 } from "./state-hash";
 import { createCurrentCardRegistryRulesContext } from "./card-registry-rules-context";
 import { createGame } from "./game/create-game";
 
 describe("mechanical StateHash baseline", () => {
+  it("retains the original canonical bytes for state records and escaped values", () => {
+    function reference(value: unknown): string {
+      if (value === null || typeof value !== "object")
+        return JSON.stringify(value);
+      if (Array.isArray(value))
+        return "[" + value.map(reference).join(",") + "]";
+      const record = value as Record<string, unknown>;
+      return (
+        "{" +
+        Object.keys(record)
+          .sort()
+          .map((key) => JSON.stringify(key) + ":" + reference(record[key]))
+          .join(",") +
+        "}"
+      );
+    }
+    const state = createGame({
+      seed: "hash-canonical",
+      setupMode: "completed",
+    });
+    const edgeCases = {
+      'quote"\\\n': [
+        "",
+        "c123_4",
+        "\u0000\u001f",
+        "\ud800",
+        "\udfff",
+        "\ud83c\udfb2",
+      ],
+      numbers: [-0, 0.125, 1e30, NaN, Infinity, -Infinity],
+      nested: {
+        missing: undefined,
+        empty: null,
+        flags: [true, undefined, false],
+      },
+    };
+    for (const value of [state, edgeCases])
+      expect(stableStringifyForHash(value)).toBe(reference(value));
+  });
+
   it("ignores journal storage and object insertion order but keeps the actual R&D order", () => {
     const initial = createGame({
       seed: "state-hash-order-contract",

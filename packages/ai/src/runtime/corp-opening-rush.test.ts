@@ -30,7 +30,9 @@ describe("Corp opening rush admission", () => {
       actionNumber: 99,
       stateVersion: 9,
     });
-    expect(repeated).toEqual(first);
+    const { evidence: _firstEvidence, ...firstAdmission } = first!;
+    const { evidence: _repeatedEvidence, ...repeatedAdmission } = repeated!;
+    expect(repeatedAdmission).toEqual(firstAdmission);
     expect(first).toMatchObject({
       status: "qualified",
       admission: "engine_randomized",
@@ -62,7 +64,7 @@ describe("Corp opening rush admission", () => {
         reason: "public_staged_breaker",
       }),
     );
-    expect(JSON.stringify(decision)).toContain("rent-i-con");
+    expect(decision?.evidence).toContain("public_staged_breakers:rent-i-con");
   });
 
   it("blocks late, excessive-risk, unknown, reserve-breaking, and acute-central lines", () => {

@@ -21,7 +21,7 @@ import {
   importCardImagesFromCsv,
   type CardImageImportReport,
 } from "./importer";
-import { normalizeCardImage } from "./normalizer";
+import { encodePackImage } from "./normalizer";
 import {
   CardImagePackArchiveError,
   createCardImagePackArchive,
@@ -442,35 +442,39 @@ async function buildCardImagePack(
         path.dirname(mappingFile),
         options.localSourceResolver,
       );
-      const normalized = await normalizeCardImage(
-        source,
-        card.printingId,
-        row.cropPixels ? { cropPixels: row.cropPixels } : {},
-      );
-      if (row.expectedSha256 && row.expectedSha256 !== normalized.sourceHash)
+      if (row.expectedSha256 && row.expectedSha256 !== sha256(source))
         throw new CardImagePackError(
           "pack_source_hash_mismatch",
           `Quellhash für ${card.printingId} stimmt nicht.`,
           card.printingId,
         );
-      const relativePath = packImageRelativePath(
+      const image = await encodePackImage(
+        source,
         card.printingId,
-        normalized.sourceMediaType,
+        row.cropPixels,
       );
-      await writeFile(safePackFile(staging, relativePath), source, {
+      if (image.byteLength > MAX_PACK_SOURCE_BYTES)
+        throw new CardImagePackError(
+          "pack_source_too_large",
+          `WebP-Paketbild für ${card.printingId} überschreitet 50 MiB.`,
+          card.printingId,
+        );
+      const sourceSha256 = sha256(image);
+      const relativePath = packImageRelativePath(card.printingId, "image/webp");
+      await writeFile(safePackFile(staging, relativePath), image, {
         flag: "wx",
       });
       entries.push({
         printingId: card.printingId,
         relativePath,
-        sourceSha256: normalized.sourceHash,
-        mediaType: normalized.sourceMediaType,
-        bytes: normalized.sourceBytes,
+        sourceSha256,
+        mediaType: "image/webp",
+        bytes: image.byteLength,
         ...(row.cropPixels ? { cropPixels: row.cropPixels } : {}),
       });
       assignments.set(card.printingId, {
         source: relativePath,
-        expectedSha256: normalized.sourceHash,
+        expectedSha256: sourceSha256,
         ...(row.cropPixels ? { cropPixels: row.cropPixels } : {}),
       });
       options.onProgress?.({

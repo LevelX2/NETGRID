@@ -34,7 +34,7 @@ describe("match 9b60842f Corp turn-coherence checkpoints", () => {
 
     expect(first.ok, `${first.code}: ${first.message}`).toBe(true);
     expect(repeated.ok, `${repeated.code}: ${repeated.message}`).toBe(true);
-    expect(repeated.selectedAction).toEqual(first.selectedAction);
+    expect(repeated.selectedAction?.actionId).toBe(first.selectedAction?.actionId);
     expect(repeated.decision?.selectedChoices).toEqual(
       first.decision?.selectedChoices,
     );

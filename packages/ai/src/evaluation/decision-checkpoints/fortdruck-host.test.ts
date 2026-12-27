@@ -26,7 +26,10 @@ it("removes the host of the only breaker and the installer together at equal ICE
   const lost = rig.filter(
     (c) => !quote.runnerRig.some((r) => r.instanceId === c.instanceId),
   );
-  expect(lost.map((c) => c.definitionId).sort()).toEqual([158, 281, 287]);
+  const installer = rig.find(c => c.definitionId === 287 && c.hostedOn === host.value)!;
+  expect(lost.map((c) => c.instanceId).sort()).toEqual([
+    host.value, breaker.instanceId, installer.instanceId,
+  ].sort());
   expect(choice.options.some((o) => o.value === breaker.instanceId)).toBe(true);
   const { decision, action } = choose("corp.defend_servers");
   expect(action.choiceRequirements![0]!.optionIds).toContain(host.id);

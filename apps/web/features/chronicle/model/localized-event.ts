@@ -495,6 +495,12 @@ export function formatSemanticChronicleEvent(
       { subject, card, price: support.price, gain: support.gain },
     );
     category = "economy";
+  } else if (typeof payload.runnerEndTurnActionsForgone === "number") {
+    explicitTitle = translate("event.runnerTurnEndStarted", {
+      subject,
+      count: payload.runnerEndTurnActionsForgone,
+    });
+    category = "turn";
   } else if (endTurnSourceTrash(payload)) {
     const card = publicCardTitle(sourceDefinitionId, context.cardPresentationsById);
     if (!card) throw Error("chronicle_end_turn_trash_source_missing");
@@ -1157,7 +1163,10 @@ export function formatSemanticChronicleEvent(
   const trashReward = runnerTrashRewardChronicle(event, context);
   if (trashReward) result.title = `${result.title} ${trashReward}`;
   const publicityTitle = runnerBadPublicityChronicle(event, context);
-  if (publicityTitle) result.title = publicityTitle;
+  if (publicityTitle)
+    result.title = actionType === "play_event"
+      ? `${result.title} ${publicityTitle}`
+      : publicityTitle;
   const installedIceProtection = installedIceProtectionChronicle(
     event,
     context,

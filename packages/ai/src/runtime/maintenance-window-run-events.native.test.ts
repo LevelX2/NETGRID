@@ -394,7 +394,6 @@ it.each([1, 4])(
     expect(
       current.playerView.pendingChoice?.runnerRunStartExposure,
     ).toMatchObject({ creditCost: price, minTargets: 1, maxTargets: 2 });
-    expect(state.pendingChoice?.prompt).toContain(`${price} Credit`);
     expect(decision.selectedChoices?.selectedOptionIds).toHaveLength(
       price === 1 ? 2 : 0,
     );

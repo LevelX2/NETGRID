@@ -8,6 +8,10 @@ import {
   replayEvents,
   validateGameState,
 } from "@netgrid/engine";
+import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
+import { beginCorpObservation, observedCorpProbe } from "../../plans/corp-decision-observation";
+import { requireCorpDomain } from "../../simulation/corp-ice-competition";
+import { priorityCause } from "../../simulation/corp-priority-explanation";
 import { chooseCorpAction } from "../../index";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import { buildCorpVirusPressureSignals } from "./virus-pressure-signals";
@@ -99,7 +103,13 @@ it.each([
       purgeUseful: true,
       removesMandatoryDrawShortfall: true,
     });
-    const decision = chooseCorpAction(input);
+    const strategy=observedCorpProbe(beginCorpObservation(input));
+    const decision = chooseAiAction(input, {corpAgendaProbe:{strategy}});
+    const d=requireCorpDomain(strategy);
+    const h=d.search.heads.find(h=>h.candidate===d.search.selected)!;
+    expect(priorityCause(d,h,f.state.stateVersion)).toEqual({category:"loss",reason:"virus_draw"});
+    const {tactical,...without}=h;
+    expect(priorityCause(d,without,f.state.stateVersion)).toMatchObject({category:"unproven"});
     expect(hashState(f.state)).toBe(before);
     expect(decision).toMatchObject({
       actionId: local.actionId,

@@ -23,9 +23,10 @@ describe("runner run plan memory", () => {
   it("clears the stored plan when the runner is no longer in a run", () => {
     const activeInput = runnerInput(true);
     const inactiveInput = runnerInput(false);
-    restoreRunnerRunPlanMemorySnapshot(activeInput, activePlan());
+    const plan = activePlan();
+    restoreRunnerRunPlanMemorySnapshot(activeInput, plan);
 
-    expect(getRunnerRunPlanMemorySnapshot(activeInput)?.id).toBe("runplan-1");
+    expect(getRunnerRunPlanMemorySnapshot(activeInput)?.id).toBe(plan.id);
     expect(getRunnerRunPlanMemorySnapshot(inactiveInput)).toBeUndefined();
     expect(getRunnerRunPlanMemorySnapshot(activeInput)).toBeUndefined();
   });

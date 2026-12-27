@@ -1,3 +1,4 @@
+import { assertReplayFacts } from "../test-fixtures/compact-input.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { applyAction, getLegalActions, hashGameState, validateGameState } from "@netgrid/engine";
@@ -16,9 +17,7 @@ function fixture() {
       "utf8",
     ),
   );
-  expect(Object.values(f.checkpoint.validation).every((v) => v === true)).toBe(
-    true,
-  );
+  assertReplayFacts(f.checkpoint.validation);
   expect(validateGameState(f.state)).toEqual({ ok: true, errors: [] });
   expect(hashGameState(f.state)).toBe(f.provenance.currentStateHash);
   expect(hashGameState(f.state)).toBe(f.checkpoint.stateHash);

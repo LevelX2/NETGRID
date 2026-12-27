@@ -1,10 +1,10 @@
-import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
 import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { restoreAiRuntimeCheckpoint } from "./runtime-checkpoint";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import { buildPlanningStateIdentity } from "../../plans/turn-planning-contracts";
+import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
 function fixture(game: number, decision: number) {
   return readCompactReplay(
@@ -16,6 +16,19 @@ function fixture(game: number, decision: number) {
         ".json",
       import.meta.url,
     ),
+  );
+}
+function offeredDenialSource(
+  input: AiDecisionInputWithDeckCapabilities,
+  actionId: string,
+  definition: number,
+) {
+  const action = input.legalActions.find((offer) => offer.actionId === actionId);
+  return (
+    action !== undefined &&
+    input.playerView.own.gripOrHq.some(
+      (card) => card.instanceId === action.source && card.definitionId === definition,
+    )
   );
 }
 afterEach(resetResidentPlanPortfolioMemory);
@@ -38,7 +51,7 @@ it.each([
         deckCapabilities: input.ownDeckCapabilities!,
       }),
       route = targets.find((t) =>
-        referencesDefaultDeckCard(t.actionId, definition),
+        offeredDenialSource(input, t.actionId, definition),
       )!;
     expect(route.pathCost).toBe(pathCost);
     expect(route.unknownUnrezzedIceCount).toBe(0);
@@ -68,7 +81,7 @@ it("preserves the genuinely useful zero-path-cost denial at G11 D311 under the s
     route = evaluateRunnerRunTargets({
       input,
       deckCapabilities: input.ownDeckCapabilities!,
-    }).find((t) => referencesDefaultDeckCard(t.actionId, 317))!;
+    }).find((t) => offeredDenialSource(input, t.actionId, 317))!;
   expect(route.pathCost).toBe(0);
   expect(route.score).toBeGreaterThan(0);
   const result = chooseAiAction(input);

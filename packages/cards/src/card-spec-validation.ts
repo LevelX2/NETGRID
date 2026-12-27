@@ -2195,9 +2195,16 @@ export function assertCardSpecContract(spec: CardSpec): void {
       "$cardSpec.engine.lifecycle.on_own_runner_installation_departure_damage";
     const rule = closedObject(
       installedDepartureDamage,
-      new Set(["packets", "visibility"]),
+      new Set(["packets", "visibility", "simultaneousResolution"]),
       path,
     );
+    const order = closedObject(
+      rule.simultaneousResolution,
+      new Set(["kind"]),
+      `${path}.simultaneousResolution`,
+    );
+    if (order.kind !== "order_independent_between_copies")
+      invalid(path, "requires equivalent departure packets between copies");
     if (identity.side !== "runner" || rule.visibility !== "public")
       invalid(path, "requires a public Runner installation departure");
     const packets = denseArray(rule.packets, `${path}.packets`);

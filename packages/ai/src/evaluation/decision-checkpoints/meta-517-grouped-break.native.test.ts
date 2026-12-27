@@ -1,3 +1,4 @@
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import {
@@ -33,7 +34,7 @@ function fixture(name: string) {
 const cp = fixture("g7d247-native");
 function native() {
   const state = fixture("g7d247-engine-state") as GameState;
-  expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
+  assertReplayFacts(cp.validation);
   expect(hashGameState(state)).toBe(cp.stateHash);
   const input = buildAiDecisionInput(state, "runner", {
     difficulty: cp.input.difficulty,

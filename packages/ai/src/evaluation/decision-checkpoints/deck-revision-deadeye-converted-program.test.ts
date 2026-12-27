@@ -39,26 +39,36 @@ it("resolves the real Deadeye window with the converted agenda in the complete l
   };
   const decision = chooseAiAction(enriched);
   expect(decision.actionId).toBe(currentOffer(enriched, "resolve_choice").actionId);
-  const targetId = "c1e9";
-  expect(state.cardInstances[targetId]!.definitionId).toBe(226);
+  const rig = enriched.playerView.opponent.rig!;
+  const codecracker = rig.find(c => c.definitionId === 226)!;
+  const converted = rig.find(c => c.installedAsRunnerProgram)!;
+  const targetId = state.runner.rig.programs.find(id => state.cardInstances[id]?.definitionId === 226)!;
+  expect(targetId).toBeDefined();
   const targetRef = publicInstallationOf(state, targetId);
+  expect(codecracker.instanceId).toBe(targetRef);
+  // Corp-owned cards retain their known identity even in the Runner's rig.
+  expect(converted).toMatchObject({ owner: "corp", controller: "runner" });
+  const convertedId = converted.instanceId;
+  expect(state.cardInstances[convertedId]).toMatchObject({
+    owner: "corp", controller: "runner", installedAsRunnerProgram: expect.any(Object),
+  });
   const choice = enriched.playerView.pendingChoice!;
-  expect(choice.options.find((option) => option.value === targetRef)?.id)
-    .toBe(`card_${targetRef}`);
-  expect(decision.selectedChoices).toEqual({
+  const target = choice.options.find(o => o.value === targetRef)!;
+  expect(target).toBeDefined();
+  expect(decision.selectedChoices).toMatchObject({
     choiceId: choice.choiceId,
-    selectedOptionIds: [`card_${targetRef}`],
+    selectedOptionIds: [target.id],
   });
   expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-    stateVersion: 42,
+    stateVersion: enriched.playerView.stateVersion,
     lane: "plan",
     rootPlanInstanceId: expectedPlanId("corp.defend_servers", "server-defense-portfolio"),
     leafExecutorInstanceId: expectedPlanId("corp.defend_servers", "server-defense-portfolio"),
   });
   const after = apply((decision.selectedChoices!.selectedOptionIds as string[])[0]!);
-  expect(after.runner.heap).toContain("c1e9");
-  expect(after.runner.rig.programs).toContain("c1y");
-  expect(state.runner.rig.programs).toContain("c1e9");
+  expect(after.runner.heap).toContain(targetId);
+  expect(after.runner.rig.programs).toContain(convertedId);
+  expect(state.runner.rig.programs).toContain(targetId);
 });
 
 it.each(["missing_role", "wrong_controller", "stale_choice", "missing_option"])(

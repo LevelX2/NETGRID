@@ -108,7 +108,10 @@ describe("runner install main actions", () => {
     expect(installed.runner.clicks).toBe(game.runner.clicks - 1);
     expect(installed.runner.credits).toBe(game.runner.credits + 12);
     expect(installed.runner.rig.resources).toContain(cardId);
-    const ended = apply(installed, "runner", (action) =>
+    const closing = apply(installed, "runner", (action) =>
+      action.payload?.runnerEndTurnActionsForgone === installed.runner.clicks,
+    );
+    const ended = apply(closing, "runner", (action) =>
       action.type === "end_turn" && action.payload?.cardImplementationLifecycleAction !== "end_of_runner_turn",
     );
     const corpTurn = apply(ended, "corp", (action) => action.type === "mandatory_draw");

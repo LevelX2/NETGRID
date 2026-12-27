@@ -240,15 +240,14 @@ it.each(["de", "en", "fr"] as const)(
         const text = accessibleCreditText(html);
         expect(text).toContain(presentations[CARD]!.title);
         expect(text).toContain(presentations[1304]!.title);
-        if (option === "redirect_1")
-          expect(text).toContain(presentations[541]!.title);
+        expect(text).toContain(presentations[541]!.title);
         expect(
           amounts(html).filter((n) => n === "5"),
           text,
         ).toHaveLength(1);
         expect(text).toMatch(
           option === "redirect_0"
-            ? /keine Credits umgeleitet|no credits redirected|aucun crédit redirigé/i
+            ? /keine Credits auf Investmentgesellschaft umgeleitet|no credits redirected|aucun crédit redirigé/i
             : /umgeleitet und dafür|redirected|redirige/i,
         );
         const subject =

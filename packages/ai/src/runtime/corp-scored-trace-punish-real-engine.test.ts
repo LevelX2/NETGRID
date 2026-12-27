@@ -101,8 +101,18 @@ it("does not claim a forced trace through a richer Runner's full response", () =
   const state = fixture();
   state.runner.credits = 10;
   const { input, decision } = decide(state);
+  const trace = input.legalActions.find(
+    (a) => a.type === "activated_card_ability" &&
+      a.source === state.corp.scoreArea[0] &&
+      a.payload?.cardImplementationAbilityId === canonicalCapabilityId(
+        NETWATCH, capabilityKey("abilities_activated_corp_main_trace"),
+      ),
+  )!;
+  expect(trace).toBeDefined();
   expect(
-    input.legalActions.find((a) => a.actionId === decision.actionId)?.type,
-  ).not.toBe("activated_card_ability");
+    input.legalActions.filter((a) =>
+      a.actionId === decision.actionId && a.actionId !== trace.actionId,
+    ),
+  ).toHaveLength(1);
   expect(decision.fallbackUsed).toBe(false);
 });

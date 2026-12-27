@@ -8,6 +8,8 @@ import {
   compareExactProbabilities,
   type CorpAccessPathLedger,
   type ExactProbability,
+  type CorpScoreProtectionAssessmentInput,
+  visiblePreparedRunnerBreakerCandidates,
 } from "./corp-score-protection-assessment";
 
 const QUARTER: ExactProbability = { numerator: 1, denominator: 4 };
@@ -1178,7 +1180,7 @@ describe("assessCorpScoreProtection", () => {
   });
 
   it("counts a public Shell-counter breaker after its mandatory next-turn removal", () => {
-    const assessment = assessCorpScoreProtection({
+    const input: CorpScoreProtectionAssessmentInput = {
       serverIce: [ice("filter", 456)],
       runnerRig: [shellTraders()],
       runnerSetAside: [preparedRentICon()],
@@ -1186,7 +1188,8 @@ describe("assessCorpScoreProtection", () => {
       runnerMemoryLimit: 4,
       runnerCredits: 3,
       maximumRunnerAccessSuccessProbability: { numerator: 0, denominator: 1 },
-    });
+    };
+    const assessment = assessCorpScoreProtection(input);
 
     expect(assessment).toMatchObject({
       knowledge: "known",
@@ -1194,16 +1197,10 @@ describe("assessCorpScoreProtection", () => {
       protectsScore: false,
       runnerCreditsRemainingOnBestAccessPath: 0,
     });
-    expect(assessment.evidence).toEqual(
-      expect.arrayContaining([
-        "publicStagedBreaker:true",
-        "publicStagedBreakerShellCounters:3",
-        "publicStagedBreakerStartTurnRemovals:1",
-        "publicStagedBreakerPaidCounterRemovals:2",
-        "publicStagedBreakerInstallCreditCost:2",
-        "publicStagedBreakerMemoryFits:true",
-      ]),
-    );
+    expect(visiblePreparedRunnerBreakerCandidates(input)).toMatchObject({
+      status: "known",
+      candidates: [{ card: { instanceId: "prepared-rent-i-con" }, installCreditCost: 2 }],
+    });
   });
 
   it.each([0, 3])(
@@ -1214,7 +1211,7 @@ describe("assessCorpScoreProtection", () => {
         memoryCost: 1,
         counters: { shell: 1 },
       } as VisibleCard;
-      const assessment = assessCorpScoreProtection({
+      const input: CorpScoreProtectionAssessmentInput = {
         serverIce: [ice("puzzle", 17)],
         runnerRig: [
           shellTraders(),
@@ -1226,7 +1223,8 @@ describe("assessCorpScoreProtection", () => {
         runnerCredits: 4,
         runnerPreparationCreditClicks: preparation,
         maximumRunnerAccessSuccessProbability: { numerator: 0, denominator: 1 },
-      });
+      };
+      const assessment = assessCorpScoreProtection(input);
       expect(assessment).toMatchObject({
         knowledge: "known",
         protectsScore: preparation === 0,
@@ -1236,7 +1234,10 @@ describe("assessCorpScoreProtection", () => {
         },
       });
       if (preparation === 3)
-        expect(assessment.evidence).toContain("publicStagedBreakerHost:afreet");
+        expect(visiblePreparedRunnerBreakerCandidates(input)).toMatchObject({
+          status: "known",
+          candidates: [{ card: { instanceId: "cyfer", hostedOn: "afreet" } }],
+        });
     },
   );
 

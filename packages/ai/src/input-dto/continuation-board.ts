@@ -103,7 +103,24 @@ export function sanitizeCorpTurnCompletionQuote(action: LegalAction) {
   ) {
     throw new Error("Invalid Corp turn completion quote binding.");
   }
+  const payout = quote.payoutOnly;
+  if (payout !== undefined && (
+    quote.transition !== "runner_turn_start" ||
+    !payout || typeof payout.actionId !== "string" || !payout.actionId ||
+    payout.actionId === action.actionId ||
+    typeof payout.source !== "string" || !payout.source ||
+    !Number.isSafeInteger(payout.ability) ||
+    !Number.isSafeInteger(payout.counters) || payout.counters <= 0 ||
+    !Number.isSafeInteger(payout.creditsPerCounter) || payout.creditsPerCounter <= 0
+  )) throw Error("Invalid Corp payout-only exit quote.");
   const binding = {
+    ...(payout ? { payoutOnly: {
+      actionId: payout.actionId,
+      source: payout.source,
+      ability: payout.ability,
+      counters: payout.counters,
+      creditsPerCounter: payout.creditsPerCounter,
+    } } : {}),
     actionId: quote.actionId,
     stateVersion: quote.stateVersion,
   };

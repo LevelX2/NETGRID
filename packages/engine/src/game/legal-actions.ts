@@ -501,7 +501,7 @@ function buildLegalActionsUnchecked(
       return buildRunnerMainActions(
         host.hosts.runnerMainActionGenerationHost(),
       );
-    return side === "corp"
+    return side === "corp" && !state.runnerTurnFlags?.runnerEndTurnCommitted
       ? host.actions.corpRunnerActionPaidWindowActions()
       : [];
   }
@@ -612,6 +612,7 @@ export function buildLegalActions(
     side === "runner" &&
     actions.length > 0 &&
     !host.state.pendingChoice &&
+    !host.state.runnerTurnFlags?.runnerEndTurnCommitted &&
     !host.state.runnerCostPenaltySupportWindow &&
     [
       "runner_action.main",

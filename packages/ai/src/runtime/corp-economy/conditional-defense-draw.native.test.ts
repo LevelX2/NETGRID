@@ -1,3 +1,16 @@
+import { withDecisionDerivedCache } from "../../decision-derived-cache";
+import {
+  corpBasicCreditOffers,
+  exactCorpBasicFunding,
+  basicCorpPoolGain,
+} from "../corp-basic-credit-facts";
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
+import {
+  apply,
+  assertReplay,
+  offer,
+} from "../../../../../tests/maintenance-window/repair-reactive-group/fixture";
+import { chooseCorpAction } from "../../ai-runtime-public-entrypoints";
 import { afterEach, expect, it } from "vitest";
 import {
   applyAction,
@@ -13,7 +26,7 @@ import { corpMissingConcreteDefenseDrawNeed } from "./corp-defensive-draw";
 
 afterEach(resetResidentPlanPortfolioMemory);
 
-function fixture(runnerCredits = 0) {
+function fixture(runnerCredits = 0, credits = 3, debt = 0) {
   const runnerDeck = {
     ...DEMO_DECKS.demo_runner_001,
     cards: [
@@ -53,7 +66,12 @@ function fixture(runnerCredits = 0) {
     .withCorpIceOnServer("rd", 589)
     .withCorpHqSize(0)
     .withCorpCardInHq(588)
-    .withCorpCredits(3);
+    .withCorpCredits(credits);
+  if (debt)
+    state.actionEconomy = {
+      ...state.actionEconomy,
+      corpCreditForfeitDebt: { remaining: debt },
+    };
   const input = buildAiDecisionInput(state, "corp", {
     difficulty: "hard",
     ownDeckSnapshot: {
@@ -74,7 +92,7 @@ function fixture(runnerCredits = 0) {
   const ice = input.playerView.servers.find((s) => s.id === "hq")!.ice[0]!;
   expect(ice.effectiveRunQuote).toBeUndefined();
   expect(ice.effectivePostRezRunQuote).toMatchObject({ complete: true });
-  return { input, draw, allocation, ice };
+  return { state, input, draw, allocation, ice };
 }
 
 it("uses the complete native post-rez package before suppressing a defensive draw", () => {
@@ -110,4 +128,87 @@ it("keeps drawing useful when the Runner can pay the quoted post-rez break", () 
       disposition: "effect_missing",
     }),
   ).toMatchObject({ serverId: "hq" });
+});
+
+it.each([
+  [1, 0, 4],
+  [1, 1, 3],
+  [2, 1, 4],
+  [2, 2, 3],
+])(
+  "uses only available basic gains before dropping the draw at %i credits and %i debt",
+  (credits, debt, pool) => {
+    const { state, input, draw, allocation, ice } = fixture(0, credits, debt);
+    expect(ice.effectiveRezCostQuote).toMatchObject({
+      complete: true,
+      finalCredits: 4,
+    });
+    let funded = structuredClone(state);
+    for (let click = 0; click < state.corp.clicks; click++)
+      funded = apply(
+        funded,
+        offer(funded, "corp", (a) => a.type === "gain_credit"),
+      );
+    expect(funded.corp.credits).toBe(pool);
+    assertReplay(state, funded);
+    const need = corpMissingConcreteDefenseDrawNeed(
+      input,
+      draw,
+      undefined,
+      allocation,
+      {
+        knowledge: "known",
+        disposition: "effect_missing",
+      },
+    );
+    expect(need?.serverId).toBe(pool < 4 ? "hq" : undefined);
+    const decision = chooseCorpAction(input);
+    const { action } = expectCurrentPlanBinding(input, decision, {
+      root: expect.any(String),
+    });
+    assertReplay(
+      state,
+      apply(structuredClone(state), action, decision.selectedChoices),
+    );
+  },
+);
+
+it("shares the current basic funding facts only within one decision and one input", () => {
+  const { input } = fixture(0, 1, 1);
+  const action = input.legalActions.find((a) => a.type === "gain_credit")!;
+  const prior = exactCorpBasicFunding(input);
+  const projected = structuredClone(input);
+  projected.legalActions = [
+    {
+      ...action,
+      actionId: "stale",
+      expiresAtStateVersion: action.expiresAtStateVersion - 1,
+    },
+    { ...action, actionId: "paid", costs: [{ clicks: 1, credits: 1 }] },
+    {
+      ...action,
+      actionId: "slow",
+      costs: [{ clicks: 2 }],
+      payload: { ...action.payload, gainCreditsAmount: 3 },
+    },
+    action,
+  ];
+  withDecisionDerivedCache(() => {
+    const current = exactCorpBasicFunding(input);
+    expect(current).not.toBe(prior);
+    expect(current).toEqual([{ gain: 1, clicks: 1 }]);
+    expect(exactCorpBasicFunding(input)).toBe(current);
+    expect(
+      corpBasicCreditOffers(projected).map((x) => x.action.actionId),
+    ).toEqual(["paid", "slow", action.actionId]);
+    const offers = exactCorpBasicFunding(projected);
+    expect(offers).toEqual([
+      { gain: 3, clicks: 2 },
+      { gain: 1, clicks: 1 },
+    ]);
+    expect(basicCorpPoolGain(offers[0]!, 5, 1)).toBe(5);
+    expect(basicCorpPoolGain(offers[0]!, 1, 0)).toBe(0);
+    expect(basicCorpPoolGain(offers[1]!, 3, 1)).toBe(2);
+    expect(basicCorpPoolGain(offers[1]!, 3, 0)).toBe(3);
+  });
 });

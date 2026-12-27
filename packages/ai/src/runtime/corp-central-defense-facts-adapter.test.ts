@@ -570,14 +570,16 @@ describe("allocateCorpCentralDefenseFromAiFacts", () => {
     });
     expect(corpDto).toMatchObject({
       matchId: "match-central",
-      playerView: {
-        turnSerial: 3,
-        corpCentralAccessQuotes: [
-          { serverId: "hq", stateVersion: 8, complete: true },
-          { serverId: "rd", stateVersion: 8, complete: true },
-        ],
-      },
+      playerView: { turnSerial: 3 },
     });
+    expect(
+      corpDto.playerView.corpCentralAccessQuotes
+        ?.slice()
+        .sort((a, b) => a.serverId.localeCompare(b.serverId)),
+    ).toMatchObject([
+      { serverId: "hq", stateVersion: 8, complete: true },
+      { serverId: "rd", stateVersion: 8, complete: true },
+    ]);
 
     const runnerDto = buildAiDecisionInputDto({
       side: "runner",

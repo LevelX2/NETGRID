@@ -19,6 +19,7 @@ und ersten Befehl zusammen lesen.
 | Was haben die Fachmodule verworfen oder aufgeschoben? | `proposals` verbindet die fachlichen Angebote mit Bedarf, Agenda, Fort, Kosten, Bedingung, Risiko und Ausschlussgrund. `observation.ownerDecisions` ergänzt z. B. Ortswahl für Fallen, Kampagnen, Ziehen, Virusdruck und den Vergleich eines Einbaus mit Warten in HQ. `observation.admission.excluded` enthält die Ablehnungen der zuständigen Module. |
 | Was hat die Suche erreicht? | `decision.origins` zählt für die zehn Rollen Pläne, verfügbare Pläne, Wege, erste Schritte, die Bündelung und die Abgabe als Ausführer oder Begünstigter. `observation.admission.plans` ordnet Blockaden, Elternbedarf und Aktions-IDs zu. Zusätzliche Verteidigungsvarianten erscheinen getrennt in `candidates` oder `observation.missedDefense`. |
 | Was wurde zusammengelegt? | `candidates` zeigt den Auftrag samt Zweck, Ausführer und Ergebnis. `into` verweist auf den beibehaltenen Kandidaten. Ein gleicher erster Befehl kann zwei unterschiedliche Absichten bündeln. `equivalent_facts` bedeutet Gleichheit der verwendeten Vergleichsmerkmale. |
+| Warum hat der Weg P1, P2 oder P3? | `priorities` bindet den [Fachgrund](../../../packages/ai/src/simulation/corp-priority-explanation.ts) an Kandidat, Auftrag, Bedarf und Aktion. `executed` bestätigt die direkte Ausführung dieses Angebots. |
 | Wer gab die erste Präferenz vor? | Die reguläre Restzugsuche liefert `decision.reference`. `observation.lines` enthält für den ersten berücksichtigten Weg je Kandidat Priorität, Pflichten, Präferenz, Beiträge und Suchwert. Dieser Suchwert und die spätere Stellungsbewertung haben unterschiedliche Skalen. |
 | Wurde bewertet? | `decision.block` nennt z. B. einen Vorrang, einen laufenden Auftrag oder ein einziges verbleibendes Angebot. `evaluated` zeigt, ob tatsächlich Werte vorliegen. Beim Planvergleich kann ein Aufruf ohne Werte enden. Dann nennt `competition.reason` die Ursache. Ein reines Engine-Fenster kann ohne Planvergleich bleiben. |
 | Wo endet die Vorschau? | `observation.previews` verknüpft Wegnummer, Folge, Quellen und Orte der Anschlüsse mit ihrem Prüfgrund. Bei `value: null` trennt `visit` unbekannte Ergebnisse von unbesuchten Wegen. [Suchbudget je Einstieg](#wie-die-24-schritte-verteilt-sind) in `decision.coverage`. `preferred` gilt zum Zeitpunkt des Besuchs. Die übernommene Folge steht in `decision.options[].projected`. |
@@ -48,6 +49,14 @@ keinen solchen Folgeauftrag. Die ausgeführte Aktion steht immer unter
 `execution` am Fenster. Die [nativen Beispiele](../../../packages/ai/src/simulation/corp-maestro-explanation.native.test.ts)
 prüfen unter anderem den Wechsel von Platz 1 auf 3 bei offenem Platz 0.
 
+Die Vorschau bei zwei Klicks kann eine ICE-Zielwahl vorbereiten, ohne
+dass die Verteidigung den engeren Vergleich erreicht. Dann belegt
+`observation.icePriority` die ursprünglichen Aktionen, das Projekt und
+den Bedarf. `procedure` lautet `ice_priority`. Der reguläre Vorrang
+bleibt bestehen. Sobald der Vergleich einen Preis oder ein offenes
+Ergebnis liefert, verlangt die Diagnose den tatsächlichen Nachweis.
+Geht er verloren, scheitert auch der Kontrolllauf.
+
 Bei zwei Klicks kann die Verteidigung dasselbe ICE für die Zentrale
 und für einen Wertungsplan am Außenfort prüfen. Dann beschreibt
 `iceDestination` die Zielwahl, `decision` bleibt leer.
@@ -64,6 +73,14 @@ Corp-Schritt im selben Zug, sofern die Folge so weit gespielt wurde.
 | `replanned` | Die Partie ging weiter und der anschließende Befehl bestätigte die vorgesehene Folge nicht. |
 | `confirmed` | Beide Befehle wurden mit der richtigen Quelle am vorgesehenen Ort ausgeführt. |
 
+Beim Vergleich einer Hilfskarte für die Wertung zeigt das Angebot das
+Ziel der Agenda. Der Befehl nennt den tatsächlichen Einbauort der
+Hilfskarte. Das können verschiedene Forts sein. Der Bericht ordnet
+die Vorbereitung durch die Handplanung dem endgültigen Wertungsprojekt
+zu. Bei einer Einnahmequelle belegt der zugelassene Finanzierungsauftrag,
+welcher Plan und welcher Bedarf den Einbau veranlassen. Für beide Wege
+prüft der Bericht Version, Quelle und Einbauort am erfassten Aktionsangebot.
+
 Eine neue Regelentscheidung zwischen den Klicks unterbricht die Bestätigung.
 Für die Prüfung zählt der nächste echte Befehl mit passender Version und
 frischer legaler Aktion. Interne Schritte der Engine bleiben unsichtbar.
@@ -74,15 +91,153 @@ Die Beobachtung erfasst angebotene und geprüfte Varianten an diesen
 Überlegungen rekonstruieren, für die ein Modul kein Signal erzeugt hat.
 Ausschlusszeilen sind keine Zahl einmaliger, spielbarer Alternativen.
 
+**Wertungsfort** trennt die Ortswahl von der Auswahl unter mehreren
+Wertungsprojekten am selben Ort. Der Projektname kann das ursprüngliche
+Einbauziel enthalten. Der Ort in der ersten Spalte gilt für die aktuelle
+Entscheidung. Die Auswahl des Forts belegt weder einen Einbau noch einen
+erfolgreichen Schutz. Der Bericht ordnet ein Angebot nur über Fort,
+Elternplan, Projekt und Bedarf zu. Bei einem ICE zeigt die Nummer des
+Vorschlags auf denselben Auftrag unter **Schutz durch ICE**. Eine fehlende
+Zuordnung allein lässt die Verfügbarkeit einer passenden Aktion offen.
+Bei angefordertem Schutz zeigen die legalen ICE-Befehle, ob überhaupt
+ein Einbau am Ziel angeboten war. Die Tabelle zum ICE-Schutz trennt
+das allgemeine Urteil von der Bindung der Vorbereitung. Ein Geldangebot
+kann diese Bindung verhindern. Die Vorbereitung für eine Wertung und
+ein eigener Auftrag des Fortplans bleiben auch am selben Ort getrennt.
+Ein Finanzierungsbedarf ist keine Aufforderung zum ICE-Einbau.
+
+**Sofortige Einnahmen** verbindet eigenständige Geldangebote mit ihrem
+Wirtschaftsplan. Das Netto des Angebots und der gebundene Geldeingang
+können sich etwa durch Pfändung unterscheiden. Eine fehlende Prognose
+erhält keinen errechneten Ersatz. Bei Grundgeld für verbleibende Klicks
+gibt es keine Zusage, eine bestimmte Zielsumme zu erreichen. Ein unter
+anderem Auftrag ausgeführter Befehl bleibt diesem Auftrag zugeordnet.
+Die Ausführung, eine unterlegene Alternative im Vergleich und ein
+Ausschluss wegen anderer Priorität werden separat gezeigt.
+
+`incomeChecks` hält den ersten Ausschluss vor einem eigenständigen
+Angebot für eine Geldoperation oder eine Entnahme fest. Ein solcher
+Befehl kann weiterhin einem anderen Auftrag dienen. Der ausgewiesene
+Ertrag ist an die ursprüngliche Auskunft gebunden. Bei bedingten
+Einnahmen nennt der Bericht die früheste auslösende Gelegenheit.
+Für eine Pflichtzahlung am Zugende zählt nur freies Guthaben.
+Die daneben ausgewiesene freiwillige Schutzreserve ist kein fälliger
+Betrag. Ohne belegte Pflicht bleibt `payment` leer.
+
+Der Abschnitt **Investitionen in Geldquellen** beschreibt die im
+Hauptaktionsfenster geprüften direkten Einbauten und Aktivierungen der
+Wirtschaft. Jede Zeile in `investments` verbindet die Prüfung über Aktion,
+Karte, Ziel, Kosten und Zustandsversion mit dem legalen Angebot. Der
+Fehlbetrag bei unbezahlbarem Rez ist die Differenz zwischen Einbau samt
+Aktivierung und dem aktuellen Kassenstand. Bei fehlender oder
+unvollständiger Preisangabe bleibt die Lücke offen. Die zentrale Reserve
+bezieht sich auf den frei verfügbaren Rest nach dem Aufbau.
+
+Der nominelle Betrag je Auszahlung ist eine Bedingung der Karte. Die
+Ertragsprognose berücksichtigt den Stand des Schutzes und den betrachteten
+Zeitraum. Der Nettoertrag enthält bereits den Aufbau und den Wert der
+aufgewendeten Klicks. Die Wirtschaft kann ein Projekt zulassen, das nur
+als Folgeschritt vorkommt. Die Ausführung eines eigenständigen Auftrags
+verlangt denselben Plan, Kandidaten, Schritt und tatsächlich bestätigten
+Befehl. Einbau und Aktivierung haben jeweils einen eigenen Beleg.
+Auszahlungen zur Finanzierung eines späteren Befehls sowie Entscheidungen
+in eigenen Auswahlfenstern gehören nicht zu dieser Liste.
+
+Der Abschnitt **Schutz durch ICE** zeigt pro legalem Einbaubefehl eine
+Zeile. Über `defense.routes[].command` gehören Karte, Ziel und Kosten
+zum selben Stand. Die frühe Zentrumsprüfung (`initial`) und die allgemeine
+Einbauprüfung (`assessment`) können getrennt stattfinden. Eine fehlende
+Bestätigung mit konkreter Ursache bleibt als `quoteFailure` am jeweiligen
+Prüfschritt erhalten. Im frühen Vorschlag bedeutet `uncertified`, dass
+die Quelle den Grund geliefert hat. Ohne diesen Beleg bleibt der Befund
+`unresolved`. Fehlt bei einer bekannten Zugriffschance von null die
+zusätzliche Schutzwirkung, bleibt eine Vorbereitung möglich.
+Prüft die Verteidigung eine weitere ICE-Schicht, übernimmt nur diese
+Variante den neu geprüften Auftrag und dessen Kosten. Die Rangfolge,
+der Einbauort und die zugehörigen Angebote beziehen sich auf dieselbe
+Variante. Andere Varianten behalten ihre eigenen Aufträge.
+
+Die allgemeine Prüfung und ein konkreter Wertungsschutz können auch
+verschiedene Ziele für denselben Ort haben.
+
+`defense.excluded` enthält den Einwand gegen den jeweiligen Weg. Bei
+`no_install_projection` zeigt `staging`, ob die Verteidigung die Vorbereitung
+übersprungen, abgelehnt oder angeboten hat. Der dort vermerkte
+Rez-Preis ist ein Angebot für die betrachtete Lage. Die Lücke bezieht
+sich auf die Mittel nach dem Einbau. Der Hinweis auf einen möglichen
+Runner-Sieg bezeichnet den Anlass der Vorbereitung. Die Wahrscheinlichkeit
+eines erfolgreichen Zugriffs ist eine eigene Größe.
+
+`orders[].proposal` verweist auf den nullbasierten Vorschlag in dieser
+Entscheidung. Dessen `defenseService` bezeichnet den Auftrag im privaten
+Mitschnitt. Je Auftrag zeigen `eligible`, `retained` und `materialized`
+die Zugehörigkeit zur engeren Wahl, die Übergabe an die Planung und den
+bereitgestellten Einbaubefehl im regulären Angebot. Eine Finanzierung
+kann ohne diesen Befehl erhalten bleiben. Ein spezialisierter Planer kann
+demselben ausführenden Plan einen weiteren Befehl hinzufügen. Dann belegt
+`specialized` den zusätzlichen Weg über die ursprüngliche Route, die
+Ergänzung und den tatsächlich eingereichten Kandidaten. Die Merkmale
+der regulären Auswahl bleiben dabei unverändert. Ein erhaltener
+Schutzauftrag kann etwa zunächst nur das Ziehen bereitstellen. Ergänzt
+derselbe Plan anschließend einen belegten ICE-Einbau, gelten für diesen
+Weg `retained` und `specialized` zugleich. Zu einem Auftrag können
+mehrere Kandidaten gehören.
+`heads[].searched` verlangt eine verbliebene Suchfolge ab diesem Kandidaten.
+`recommended` kennzeichnet die Auswahl vor einer möglichen Auslosung.
+
+`defense.band.placement` hält die Reihenfolge der Verteidigung vor
+zusätzlichen Angeboten und vor der Zugplanung fest. Bei vorbereitenden
+Wegen entscheidet der Schrittwert, bei Gleichstand die Aktionskennung.
+Die Reihenfolge der exakt geprüften Wege stammt aus dem Fachmodul.
+Die Tabelle nennt die Vergleichskriterien in der dort verwendeten
+Reihenfolge. Die Restmittel des Runners gelten für den untersuchten
+Zugriffsweg. Ein Zentralenpaar kann beide Angebote erhalten. Eine
+Reparatur oder der Schutz eines anderen Eingangs kann der ersten
+Platzierung vorgehen.
+
+`defense.installation` gibt es nur für einen bestätigten Einbaubefehl.
+`recommendation` enthält den gebundenen Vorschlag für die direkte
+Aktion oder die ICE-Auslosung. `draw` nennt die Auswahl der Engine.
+`command.site` ist das angeforderte Ziel. `installed` gibt an, wo die
+Karte nach Anwendung als ICE liegt. Bei einem neuen Fort muss dieser
+Ort mit der bestätigten Fortgründung übereinstimmen. Fehlt ein Ort,
+bleibt der Einbau am Brett unbestätigt. Den gezahlten Betrag belegt das
+Journal. Ein späterer Rez und der Erfolg eines Angriffs brauchen eigene
+Ereignisse. Die [nativen Gegenproben](../../../packages/ai/src/simulation/corp-ice-installation.native.test.ts)
+prüfen unter anderem vertauschte Standorte, Aufträge und Kandidaten.
+
 Bei der ersten Prüfung eines Wertungswegs verweist
 `proposals[].scoreOrigin` auf den nullbasierten Eintrag in `score` derselben
 Entscheidung. Projekt, Agenda, Fort und erster Befehl können für einen
 normalen Ausbau und einen sofortigen Abschluss identisch sein. Der Bericht
 prüft deshalb auch Phase, Machbarkeit, Abschluss, Punkte und Kosten gegen
-den Ursprung. Bei zurückgestellten Einbauten nennt er die erste Einschätzung
-und anschließend das Ergebnis des Abgleichs. `feasible` gilt für die
-ursprüngliche Prüfung. Eine Zusammenführung (`consolidation`), ein anderer
-Standort oder ein Vorrang kann den Weg danach noch aus dem Vergleich nehmen.
+den Ursprung. Die erste Einschätzung bezieht sich auf den jeweiligen Vorschlag.
+`score[].selection.reconciled` verweist auf den Eintrag in
+`scoreRoutes` nach dem Abgleich. Der Wert `null` bedeutet, dass es
+für diese Agenda an diesem Ort keinen solchen Nachfolger gibt.
+`selection.via` nennt die Ursprünge, die der Abgleich tatsächlich
+übernommen hat. Beim Zusammenführen zweier gleichwertiger Aktionen
+oder beim Ergänzen einer Reserve können mehrere Vorschläge beitragen.
+`same_project` allein belegt das Fortbestehen des ersten Weges
+nicht. Auch ein identischer Einbau kann über eine andere Fortsetzung
+zustande kommen.
+
+`candidates[].score` bindet einen Wertungsauftrag an den Plan und
+den Bedarf des Ausführers. Für einen direkten Einbau müssen zudem
+die Karte und das angebotene Fort passen. Die Vorbereitung
+(`support`) kann einen anderen Befehl für dasselbe Projekt erfordern.
+Bei einem Zusatzangebot (`additional`) bewahrt `beforeScoreTrial`
+die vorherige Einschätzung auch dann, wenn der neue Weg gewinnt.
+`origins` bezieht sich auf die Vorschlagsnummern dieser Entscheidung.
+Erst `executed` verbindet den Kandidaten mit dem tatsächlichen Befehl
+unter `execution` und mit dessen Plan, Schritt und Weg. Die
+Vorschlagsnummern gelten nur innerhalb einer Entscheidung. Für das
+Weiterverfolgen eines Projekts über mehrere Aktionen den gebundenen
+Plan und die jeweils bestätigten Befehle verwenden.
+
+Die erste Prüfung in der Tabelle zu den Wertungswegen zeigt die
+ursprüngliche Machbarkeit. Eine Zusammenführung, ein anderer Standort
+oder ein Vorrang kann den Weg danach noch aus dem Vergleich nehmen.
 Erst im Abgleich entstandene Wege haben keinen solchen Ursprung.
 Der Preis unter `sameTurn` gilt für den gesamten Abschlussweg. Ohne
 diesen Beleg bezeichnet `advanceClicks` die verbleibenden einfachen
@@ -90,6 +245,30 @@ Entwicklungen. Null lässt einen Einbau und Operationen zu. Bei einer
 vorgeschalteten Finanzierung gibt `fundingGap` den Fehlbetrag vor
 dieser Finanzierung an. Daher kann das Modul einen Weg schon für
 machbar halten, der zunächst eine Geldaktion voraussetzt.
+
+### Welcher Grund den Vorrang erklärt
+
+Die Übersicht zählt eingereichte und zusätzlich angebotene Wege der
+Klassen P1 bis P3. Dubletten und Wege eines anderen Ausführers entfallen.
+Zwei Finanzierungen mit demselben Geldbefehl und unterschiedlichen
+Bedarfen sind zwei Angebote. Bei direkter Ausführung zählt nur der
+bestätigte Kandidat. Zur Zahl betroffener Entscheidungen die Einträge
+nach Partie und Aktionsindex zusammenfassen.
+
+Jeder Weg hat einen Hauptgrund. Ein möglicher Sieg (`win`) und die Abwehr
+einer drohenden Niederlage (`loss`) haben Vorrang bei der Einordnung.
+Beispielsweise belegt eine fällige Zahlung mit zu wenig freiem Guthaben
+auch bei P1 eine Verlustgefahr. Ein möglicher Sieg durch Schaden bleibt
+an die aktuelle Route und deren Annahmen gebunden.
+
+Eine belegte Frist (`deadline`) kann auch bei sofort möglicher Wertung
+vorliegen. Beispiele sind das letzte Ziehfenster und die nachgewiesene
+Unterbrechung einer laufenden Geldaktion für die zweite Zentrale.
+Handdruck, Angriffe auf HQ oder die Möglichkeit einer Wertung in diesem
+Zug allein zählen als sonstige Dringlichkeit (`urgency`). Fehlt ein
+eindeutiger Beleg, bleibt der Grund offen (`unproven`). Die P-Klasse
+ersetzt ihn nicht. Widersprüche bei Version oder Auftragsbindung stoppen
+die betroffene private Auswertung.
 
 ### Warum eine Agendasuche beginnt oder ausbleibt
 
@@ -255,6 +434,69 @@ neuen lokalen Verzeichnis in `docs/Berichte/`. Die Daten enthalten
 private Corp-Informationen. Sie bleiben außerhalb von Spieleransichten,
 öffentlichen Replays, normalen Logs, Trainingsmerkmalen und Git.
 
+### Mehrere Partien auswerten
+
+Für [Meister B1](projekt-meister.md#b1--entscheidungsbericht-über-mehrere-partien)
+die Verzeichnisse vollständiger Berichte aus `--standard` und `--maestro`
+übergeben. Das Beispiel verwendet die Pfade zweier Paare.
+
+```powershell
+node --import tsx scripts/corp-decision-series.mts $oldboy1 $maestro1 $oldboy2 $maestro2
+```
+
+Der [Serienbericht](../../../scripts/corp-decision-series.mts) schreibt
+`Bericht.md` und `Serie.json` in ein neues lokales Verzeichnis unter
+`docs/Berichte/Projekt-Meister/Phase-2/`. Die [Eingangsprüfung](../../../scripts/lib/corp-decision-series.mts)
+verlangt je Start ein vollständiges Paar mit gleicher Spielkennung,
+Deckständen und Prüfsumme über Seeds und Decks. Beide Replays, dieselbe
+Codefassung und die Bindung an das Aktionsjournal sind Voraussetzung.
+Bei Maestro prüft der Serienleser für jede tatsächliche ICE-Zielwahl
+auch den Preis, das gewählte Ziel, den ausgeführten Einbau und die
+Folge anhand des Kontrolllaufs. Vorbereitungen ohne Vergleich verbrauchen
+keinen Eintrag der Zielwahl.
+Der Digest erkennt versehentliche Änderungen der lokalen Daten. Er
+ist kein Herkunftsnachweis. Identische Aktionsnummern aus verschiedenen
+Verläufen sind keine gemeinsamen Stellungen.
+
+Die [Auswertung](../../../scripts/lib/corp-decision-questions.mts)
+zählt pro Verfahren, Start, Aktionsindex und Frage einmal. Die
+Punktespalten beziehen sich auf alle in dieser Stellung identifizierten
+gefährdeten Exemplare. Maximaler Gewinn, bedingte Punkterwartung und
+Siegmöglichkeit bleiben je Einbau und Warten separat. Ein bekannter Weg
+und ein ungeklärter anderer Weg können in derselben Entscheidung liegen.
+
+- Bei der Wertung bindet die [ursprüngliche Prüfung](../../../scripts/lib/corp-score-review.mts)
+  den Risikovergleich an Zweck, Ursprung und Befehl. Ein späterer
+  Sicherungsvergleich kann fehlende Angaben des ersten Weges nicht ersetzen.
+- `observation.withoutHqVeto` enthält den getrennten Versuch vom
+  unveränderten Eingang bis zur Ziehzulassung. Nur die Wertung sieht
+  bei der Bedarfsfrage das HQ-Veto als aufgehoben. Anzahl und Identität
+  der eigenen Agenden, Ziehhistorie, installierte Karten und Budgets
+  bleiben am Eingang gleich. Abgeleitete Finanzierungsaufträge können
+  sich im Versuch ändern. Es gibt keine zweite Zugwahl oder Kartenziehung.
+- `reserveComparison` enthält bei einem frühen Stopp an der zentralen
+  Reserve die gesonderte Ertragsauskunft. Beide Nettozahlen berücksichtigen
+  die zum jeweiligen Zeitraum gehörenden Auszahlungsklicks. Ein aktueller
+  Fehlbetrag bei der Pflichtzahlung bleibt separat.
+- Die Fragen 2, 3 und 6 liefern Kandidaten für eine Ursachenprüfung.
+  Ein gleichzeitiges Angebot, ein positiver Überschuss oder ein späterer
+  Schutzbedarf allein beweisen keine Verdrängung. Den Einzelfall anhand
+  derselben Bindungen nachprüfen und bis dahin als offen führen.
+
+Bei [B2](projekt-meister.md#b2--oldboy-und-maestro-h-vergleichen)
+bindet `mainDecisionMs` jede Zeit an den Aktionsindex des bestätigten
+Corp-Hauptfensters. Gemessen wird im Kontrolllauf ab bereitgestellter
+Eingabe bis zur Auswahl einschließlich Grundbeobachtung und Vorschau.
+Engine-Ausführung, Journalerfassung und Replay liegen außerhalb. Die
+Messwerte fließen weder in die Entscheidung noch in den Vergleich der
+beiden Befehlsfolgen ein. Parallel laufende Prozesse können sie beeinflussen.
+
+`result.stolenPoints` summiert den Engine-Punktwert neu in die
+Runner-Wertung aufgenommener Agenden unmittelbar nach der Aktion.
+Spätere Boni, Punkteausgaben und andersartige gewertete Karten können
+den Runner-Endstand davon unterscheiden. Beide Läufe müssen dieselbe
+Summe bestätigen.
+
 ### Was eine Handkarte in einem Schritt bewirkt
 
 `--hand-at <Index>` ergänzt an einer ausgewählten Corp-Hauptentscheidung
@@ -305,15 +547,59 @@ prüft auch fehlende oder veraltete Beobachtungen.
 
 ## Bei einer Agenda beide Schutzprüfungen lesen
 
-`observation.windowPairs` enthält für direkt geprüfte Agendaeinbauten
-die beiden bereits berechneten Runner-Fenster. Jede Zeile bindet die
+Bei einer Agenda in HQ belegt die eigene Sicht die Karteninstanz.
+`agendaGaps` nennt fehlende direkte Wertungsvorschläge. Bei einer
+legalen Installation ohne Vorschlag bleibt die Ursache offen.
+Wenn zum Zugende kein Klick und kein Einbaubefehl für die Karte
+übrig ist, scheidet der gewöhnliche [Einbau aus HQ](../../../packages/engine/src/game/turn/corp-main-actions.ts)
+jetzt aus. Bezahlte Fähigkeiten und Rez können weiterhin möglich sein.
+Die Aussage gilt nur für die aktuelle Entscheidung.
+
+`observation.windowChecks` ordnet den Beginn jeder Risikoprüfung
+dem Vorschlag, Zweck, legalen Befehl, der Quelle, dem angebotenen
+Ziel und der aktuellen Version zu. Die Engine liefert das konkrete
+Fort für ein neues Ziel. Der ursprüngliche Vorschlag kann beim
+Abgleich einem anderen Weg zum selben Projekt weichen. Ohne Prüfung
+gibt es keine Aussage über das Risiko. Bei einem Abbruch vor der
+Rechnung sind `stoppedAt` und `reason` gesetzt und `pair` ist leer.
+Eine offene Wertungsfortsetzung ist kein Nachweis eines unmöglichen
+Einbaus. Eine offene Wartebewertung kann mit einem Pflichtabwurf
+zusammentreffen. Die Handplanung liefert die Zahl der nötigen
+Abwürfe bei sofortigem Zugende. Die auszuwählende Karte bleibt offen.
+
+Bei erreichter Rechnung verweist `pair` auf beide vorhandenen
+Ergebnisse in `observation.windowPairs`. Der private Bericht prüft
+die Zuordnung zu den direkten Urteilen der Wertungsplanung in beiden
+Richtungen. Er verwirft widersprüchliche Belege. Jede Zeile bindet die
 Ausgangsversion, den legalen Einbaubefehl, das Projekt und die dafür
-vorgesehene Reserve. `wait` zeigt Warten mit der Agenda in HQ,
+vorgesehene Wertungsreserve. `wait` zeigt Warten mit der Agenda in HQ,
 `install` den Zustand nach Einbau. Jedes Ergebnis trägt seine eigene
 Version. Bei bekannter Lage nennt es die maximal erreichbaren Punkte,
 die bedingte Punktexposition, den möglichen Runner-Sieg und die
 gemeinsamen Rez-Kosten. Diese Größen beantworten verschiedene Fragen.
 Die Zahlen sind keine Vorhersage des nachfolgenden Diebstahls.
+
+Die [vorsorgliche Sicherung](../../../packages/ai/src/corp/score/agenda-safekeeping.ts)
+kann für dasselbe Projekt später eine eigene Rechnung auslösen.
+`observation.safekeeping` hält je Sicherungsprüfung das Risikourteil
+und den erreichten Schritt fest. `risk` endet vor der Prüfung des
+Schutzes am Ziel. Dabei unterscheidet der Bericht einen Abbruch
+vor dem Vergleich (`pair` ist null), ein offenes Ergebnis für
+Warten oder Einbau und einen vollständigen Risikovergleich.
+`protection` endet bei der Schutzprüfung und
+`offered` lässt den Einbau als Sicherung zu. Erst der ausgeführte
+Befehl belegt den Vollzug. Jede Sicherungsprüfung gehört genau zu
+dem beim Abgleich verbliebenen Projekt und seinen Ursprüngen.
+Die offene reguläre Wertungsfortsetzung bleibt am ersten Vorschlag
+sichtbar.
+
+Die Sicherung reserviert für die spätere Wertung null Credits.
+Das gemeinsame Rez-Budget im Risikovergleich gilt für die geprüften
+Zugriffswege. Die eigene Schutzprüfung am Ziel nennt die kalkulierten
+Rez-Kosten, den Bestand nach Rez und die darin einzuhaltende Reserve
+für Zentralen. Der Einbau ist in der Projektion bereits bezahlt.
+Eine offene Schutzprüfung behält den vorhandenen Grund. Eine
+Zulassung garantiert weder einen Rez noch einen gestoppten Run.
 
 Das private Feld `access` bindet bei bekanntem Ergebnis zwei Beispiele
 aus der bereits ausgeführten [Zugriffsrechnung](../../../packages/ai/src/corp/defense/agenda-access-budget.ts).
@@ -330,7 +616,9 @@ die vorhandenen Karten. Das Beispiel zeigt einen Weg im Modell.
 Nur ein gesondertes Replay belegt einen tatsächlich gespielten Angriff.
 
 `agendas` umfasst die der Corp bekannten Agenden mit positivem Punktwert
-in allen erreichbaren Beständen. Eine Kopie in HQ ist damit unter den
+in allen erreichbaren Beständen. Eine vollständig geschützte Agenda
+kann darin fehlen. Ihren Standort belegt die Einbauprojektion.
+Eine erreichbare Kopie in HQ ist unter den
 möglichen Treffern. Ob der Runner sie zieht, bleibt offen. `rd` zeigt
 einen erreichbaren Bestand mit Punkten in F&E ohne Kartenidentitäten
 oder Reihenfolge. Eine ungeklärte Bewertung liefert keinen Beleg für

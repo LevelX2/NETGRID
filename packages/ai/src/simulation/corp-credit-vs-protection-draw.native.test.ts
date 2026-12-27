@@ -15,7 +15,7 @@ import {
   type GameState,
   type LegalAction,
 } from "@netgrid/shared";
-import { corpIceInstallHasCurrentCompleteRezQuote } from "../corp/defense/corp-defense-domain-signals";
+import { corpIceInstallHasCurrentCompleteRezQuote } from "../corp/defense/ice-install-facts";
 import type { CorpPositionOutlook } from "../plans/corp-position-search";
 import {
   explainCreditVsProtectionDraw,

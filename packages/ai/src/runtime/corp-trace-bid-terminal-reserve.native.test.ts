@@ -140,7 +140,13 @@ describe("current terminal Corp trace reserve", () => {
     expect(input.playerView.opponent.agendaPoints).toBe(3);
     expect(quote).toMatchObject({
       stateVersion: state.stateVersion,
-      actionId: "cn",
+      actionId: input.legalActions.find(
+        (action) =>
+          action.type === "resolve_choice" &&
+          action.choiceRequirements?.some(
+            (requirement) => requirement.choiceId === state.pendingChoice!.choiceId,
+          ),
+      )!.actionId,
       choiceId: state.pendingChoice!.choiceId,
       optionId: "bid_2",
       amount: 2,

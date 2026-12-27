@@ -19,6 +19,9 @@ import { buildAiDecisionInputDto } from "../../input-dto";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import type { AiDeckStrategyDeckSnapshot } from "../../deck-strategy-snapshot";
 import { releaseAiMatchRuntime } from "../../runtime/match-runtime-memory";
+import type { CampaignCheck } from "./campaign-review";
+import { corpEconomyDevelopmentCampaigns } from "./economy-signals";
+import { candidates } from "../../../../../tests/maintenance-window/repair-reactive-group/ai-fixture";
 import { assessCorpEconomyAssetPayback } from "./economy-asset-payback";
 import fixture from "../../runner/hand-development/fixtures/wartungsfenster-test-decks.json";
 
@@ -236,6 +239,13 @@ it("retains the actual automatic income fact while declining an unprofitable sho
   );
   const s = choose(initial(637, true, 12));
   expect(s.action.type).not.toBe("rez_card");
+  const checks: CampaignCheck[] = [];
+  corpEconomyDevelopmentCampaigns(s.input, candidates(s.input), [], [], undefined, checks);
+  expect(checks.find((row) => row.definition === 637)).toMatchObject({
+    phase: "rez", result: "campaign_net_loss",
+    income: { cadence: "automatic_start_of_turn", payoutCreditsPerExecution: 1 },
+    payback: { projectedCredits: 3, setupCreditCost: 4, projectedNetCredits: -1 },
+  });
   const payback = assessCorpEconomyAssetPayback({
     input: s.input,
     serverId: "r1",

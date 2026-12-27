@@ -184,7 +184,7 @@ function hasProtectedHqExit(
 export function buildCorpDefenseNeeds({
   input,
   comparisonSite,
-  observeCentral,
+  observeInstallation,
   exclusions,
   financedSearch,
   terminalRezReserveSignals,
@@ -208,7 +208,7 @@ export function buildCorpDefenseNeeds({
   input: AiDecisionInput;
   comparisonSite?: string;
   exclusions?: import("../../plans/corp-strategy-probe").CorpStrategyProbe["exclusions"];
-  observeCentral?: import("../../plans/corp-resource-probe").CorpResourceObserver["central"];
+  observeInstallation?: import("../../plans/corp-resource-probe").CorpResourceObserver["installation"];
   financedSearch: boolean;
   terminalRezReserveSignals: CorpGenericDefenseSignal[];
   candidates: readonly ActionSemanticCandidate[];
@@ -246,7 +246,7 @@ export function buildCorpDefenseNeeds({
           serverId,
           centralDefenseAllocation,
           CORP_DEFENSE_DOMAIN_SIGNAL_FACTS,
-          observeCentral,
+          observeInstallation,
         ),
       );
     }
@@ -530,6 +530,10 @@ export function buildCorpDefenseNeeds({
             residentRemoteProtectionProject !== undefined &&
             residentRemoteProtectionProject.serverId !== serverId
           ) {
+            exclusions?.push({
+              actionId: candidate.actionId,
+              reason: "other_remote_target",
+            });
             return [];
           }
           const route = installRouteFor(candidate, serverId);
@@ -562,6 +566,10 @@ export function buildCorpDefenseNeeds({
             (serverId === "hq" || serverId === "rd") &&
             scorePlanPrecedesRedundantCapacityDefense(serverId)
           ) {
+            exclusions?.push({
+              actionId: candidate.actionId,
+              reason: "last_click_income",
+            });
             return [];
           }
           const selectedScoreProtectionPrecedesAdditionalCentralLayer =
@@ -605,14 +613,11 @@ export function buildCorpDefenseNeeds({
             return [];
           }
           if (!route) {
-            exclusions?.push({
-              actionId: candidate.actionId,
-              reason: "no_install_projection",
-            });
             // In an isolated site comparison, income and other discretionary
             // projects are competing proposals, not reasons to hide this one.
             const compareSite =
               comparisonSite === serverId && !!boundRemoteProtectionParent;
+            let skippedParent: "liquidity" | "executable_score" | undefined;
             const layeredRemoteParent = corpLayeredIceStagingParent(
               scoreProtectionProjects,
               remoteProjects,
@@ -623,6 +628,7 @@ export function buildCorpDefenseNeeds({
                   candidates,
                 ),
               !compareSite && exactExecutableScoreProjectAvailable,
+              exclusions && ((reason) => { skippedParent = reason; }),
             );
             const coherentScorePlanPrecedesQualitativeStaging =
               (serverId === "hq" || serverId === "rd") &&
@@ -694,25 +700,56 @@ export function buildCorpDefenseNeeds({
                     undefined
                 );
               });
-            const qualitativeStaging =
-              (stagedAfterDraw &&
-                serverId === "new_remote" &&
-                layeredRemoteParent?.kind === "remote") ||
-              exactAlternativeExists ||
-              (exactBoundDefenseAlternativeExists &&
-                layeredRemoteParent === undefined) ||
-              coherentScorePlanPrecedesQualitativeStaging ||
-              boundScoreProtectionPrecedesQualitativeStaging ||
-              protectedScoreProjectPrecedesQualitativeStaging
-                ? undefined
-                : corpQualitativeIceStagingSignal(
-                    input,
-                    candidate,
-                    serverId,
-                    centralDefenseAllocation,
-                    CORP_DEFENSE_DOMAIN_SIGNAL_FACTS,
-                    layeredRemoteParent,
-                  );
+            const blocked =
+              stagedAfterDraw &&
+              serverId === "new_remote" &&
+              layeredRemoteParent?.kind === "remote"
+                ? "after_draw"
+                : exactAlternativeExists
+                  ? "same_site_alternative"
+                  : exactBoundDefenseAlternativeExists &&
+                      layeredRemoteParent === undefined
+                    ? "other_site_alternative"
+                    : coherentScorePlanPrecedesQualitativeStaging
+                      ? "score_plan"
+                      : boundScoreProtectionPrecedesQualitativeStaging
+                        ? "bound_protection"
+                        : protectedScoreProjectPrecedesQualitativeStaging
+                          ? "secured_project"
+                          : undefined;
+            const observe =
+              exclusions &&
+              ((
+                staging: import("../../plans/corp-defense-contracts").CorpIceStagingReview,
+              ) => {
+                exclusions.push({
+                  actionId: candidate.actionId,
+                  reason: "no_install_projection",
+                  staging,
+                  ...(boundRemoteProtectionParent?.need && candidate.sourceCardInstanceId
+                    ? {
+                        remote: {
+                          source: candidate.sourceCardInstanceId,
+                          need: boundRemoteProtectionParent.need,
+                          parent: skippedParent ?? layeredRemoteParent?.kind ?? "none",
+                        },
+                      }
+                    : {}),
+                });
+              });
+            if (blocked) {
+              observe?.({ status: "skipped", reason: blocked });
+              return [];
+            }
+            const qualitativeStaging = corpQualitativeIceStagingSignal(
+              input,
+              candidate,
+              serverId,
+              centralDefenseAllocation,
+              CORP_DEFENSE_DOMAIN_SIGNAL_FACTS,
+              layeredRemoteParent,
+              observe && { observe },
+            );
             return qualitativeStaging ? [qualitativeStaging] : [];
           }
           const targetCentralThreat =

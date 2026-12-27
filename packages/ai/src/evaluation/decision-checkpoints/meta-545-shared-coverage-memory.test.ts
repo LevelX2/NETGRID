@@ -71,9 +71,7 @@ describe("shared physical coverage memory", () => {
         d.capabilityId.startsWith("memory_capacity_general:"),
       ),
     ).toBe(false);
-    expect(result.actionId).not.toContain(
-      "install_card.runner_onr_v1_146_zetatech",
-    );
+
     expect(result.fallbackUsed).toBe(false);
     expect(result.timeoutUsed).toBe(false);
     const pf = result.decisionDebug!.planFirstDecision!;

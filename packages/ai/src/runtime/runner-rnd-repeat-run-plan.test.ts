@@ -29,17 +29,18 @@ describe("R&D repeat-run planning", () => {
       (alternative) => alternative.actionId === runRd.actionId,
     );
 
-    expect(decision.actionId).toBe("gain");
+    expect(decision.actionId).toBe(gain.actionId);
     expect(decision.fallbackUsed).toBe(false);
     expect(decision.reasonCode).toBe("plan_first.runner.economy");
     expect(decision.decisionDebug?.planKind).toBe("runner.economy");
-    expect(decision.evidence).toEqual(
-      expect.arrayContaining([
-        "plan_priority_class:P6",
-        "plan_module:runner.economy",
-        "plan_step_capability:gain_general_liquid_credits",
-        "plan_assessment_evidence:runner_engine_certified_immediate_liquidity_development",
-      ]),
+    const plan = decision.decisionDebug?.planFirstDecision;
+    expect(plan?.priority?.effectiveClass).toBe("P6");
+    expect(plan?.route).toMatchObject({
+      capabilityId: "gain_general_liquid_credits",
+      actionId: gain.actionId,
+    });
+    expect(plan?.assessmentEvidenceCodes).toContain(
+      "runner_engine_certified_immediate_liquidity_development",
     );
     expect(runAlternative?.whyNot).toEqual(
       expect.arrayContaining([

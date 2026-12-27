@@ -126,7 +126,7 @@ describe("meta 420 known ambush run admission", () => {
       runtime,
     );
     const result = chooseAiAction(input);
-    expect(result.actionId).toBe("rd");
+    expect(result.actionId).toBe(currentOffer(input, "jack_out").actionId);
     expect(result.decisionDebug?.planFirstDecision?.selectedPlan).toMatchObject(
       {
         moduleId: "runner.convert_run_window",

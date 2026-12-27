@@ -166,6 +166,21 @@ Erlaubnis für eine zweite Verhaltensheuristik.
 
 ## Corporation-KI
 
+Bei null Klicks kann der private Beleg für das reguläre Zugende zusätzlich
+`payoutOnly` enthalten. Dafür prüft die Engine die angebotene Auszahlung
+zweckgebundener Credits bis zur letzten Marke derselben Quelle. Nach jedem
+Schritt müssen nur die nächste gleiche Auszahlung und das reguläre Zugende
+oder zuletzt allein das Zugende möglich sein. Alle geprüften Zugenden müssen
+mit derselben Pflichtzahlung bis zum Verfall der Zweckmittel beim Wechsel
+zum Runner führen. Eine spätere Wahl beim Runnerstart liegt außerhalb der
+Aussage. Öffentlich fälliger aufgeschobener Schaden setzt vor der Auflösung
+eine Beobachtungsgrenze. Der Beleg bindet die aktuelle Auszahlung, Quelle,
+Fähigkeit, Markenzahl und Betrag.
+Er enthält keine künftigen Aktionskennungen und fehlt im nummerierten Angebot.
+Erst damit darf `corp.economy` eine ungenutzte, verfallende Auszahlung
+ausdrücklich verwerfen. Ein fehlender Finanzierungsweg allein reicht dafür
+nicht aus.
+
 `POST /api/matches` nimmt optional `corpAiVariant` an. Ohne Angabe gilt
 `oldboy` mit dem bisherigen Profil `corp-ai-v0.9-…`. Nur `maestro` aktiviert
 den [gemeinsamen Planvergleich](corp-plan-contracts.md#freie-pläne-gemeinsam-bewerten).

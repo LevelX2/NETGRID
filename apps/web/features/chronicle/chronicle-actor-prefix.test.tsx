@@ -184,6 +184,33 @@ describe.each(["de", "en", "fr"] as const)(
       }
     });
 
+    it("shortens detail titles without changing embedded card names", () => {
+      const entry = event("activated_card_ability", "runner", {
+        title: "Du: Signal",
+        cardDefinitionId: 421,
+        cardImplementationAbility: "activated",
+        resolvedEffects: [{
+          effectId: 0,
+          kind: "take_hosted_credits",
+          visibility: "public",
+          side: "runner",
+          amount: 2,
+          remainingCounters: 3,
+          sourceDefinitionId: 421,
+          sourceTitle: "Du: Signal",
+          reason: "card_resolver",
+        }],
+      });
+      const compact = formatChronicleEvent(entry, "runner", {
+        translate: t,
+        turnSide: "runner",
+        omitTurnActorPrefix: true,
+      });
+      expect(compact.title).toContain("Du: Signal");
+      expect(compact.title).not.toMatch(/^(?:Du|You|Vous)[\s:]/u);
+      expect(compact.title).toContain("2");
+    });
+
     it.each(sides)(
       "renders an archived Runner turn and its Corp response for viewer %s",
       (viewer) => {

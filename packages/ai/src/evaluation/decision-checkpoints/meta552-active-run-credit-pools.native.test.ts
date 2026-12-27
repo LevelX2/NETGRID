@@ -1,3 +1,4 @@
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { planInstanceIdForProposal } from "../../plans/plan-instance";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -42,8 +43,7 @@ describe("native active run-only credit pools", () => {
     (key) => {
       const f = capture(key),
         input = f.input;
-      expect(Object.keys(f.validation)).toHaveLength(9);
-      expect(Object.values(f.validation).every(Boolean)).toBe(true);
+      assertReplayFacts(f.validation);
       expect(input.playerView.run?.runnerRunTemporaryCredits?.remaining).toBe(
         9,
       );

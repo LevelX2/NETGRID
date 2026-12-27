@@ -1,3 +1,4 @@
+import { assertReplayFacts } from "../test-fixtures/compact-input.test-support";
 import { currentOffer } from "../test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
@@ -28,7 +29,7 @@ function capture(name: string) {
     runtime: Parameters<typeof restoreAiRuntimeCheckpoint>[2];
     validation: Record<string, boolean>;
   };
-  expect(Object.values(saved.validation).every(Boolean)).toBe(true);
+  assertReplayFacts(saved.validation);
   const input = {
     ...structuredClone(saved.input),
     ...buildAiDecisionInputDto(structuredClone(saved.input)),

@@ -1,5 +1,6 @@
 // Arrange published complete faces; the normal renderer owns the actual cards.
 import assert from "node:assert/strict";
+import { galleryImageReader, gallerySheetDirectory } from "./lib/card-gallery-images.mjs";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
@@ -8,7 +9,9 @@ import { chromium } from "@playwright/test";
 import { format } from "prettier";
 import { validateFullCardImage } from "../packages/card-images/src/full-card-encoding.ts";
 const root = fileURLToPath(new URL("../", import.meta.url));
+const readImage = await galleryImageReader(root);
 const directory = path.join(root, "docs/ui-designsets/runner-programs");
+const sheets = gallerySheetDirectory(root, directory);
 const manifest = JSON.parse(
   await readFile(
     path.join(root, "data/card-assets/runner-programs/cards.images.json"),
@@ -28,7 +31,7 @@ const relative = (file) =>
 for (const card of manifest.cards)
   for (const locale of ["de", "en"]) {
     const face = card[locale],
-      bytes = await readFile(path.join(imageRoot, face.file));
+      bytes = readImage(path.join(imageRoot, face.file));
     assert.equal(createHash("sha256").update(bytes).digest("hex"), face.sha256);
     await validateFullCardImage(bytes, face.file);
   }
@@ -68,7 +71,7 @@ try {
     for (let start = 0; start < manifest.cards.length; start += 10) {
       const rows = [];
       for (const card of manifest.cards.slice(start, start + 10)) {
-        const bytes = await readFile(path.join(imageRoot, card[locale].file));
+        const bytes = readImage(path.join(imageRoot, card[locale].file));
         rows.push(
           `<figure><figcaption>${esc(card.title[locale])}</figcaption><img src="data:image/webp;base64,${bytes.toString("base64")}"></figure>`,
         );
@@ -81,11 +84,11 @@ try {
         await Promise.all([...document.images].map((i) => i.decode()));
       });
       await page.screenshot({
-        path: path.join(directory, `review-${locale}-${start / 10 + 1}.png`),
+        path: path.join(sheets, `review-${locale}-${start / 10 + 1}.png`),
         fullPage: true,
       });
     }
 } finally {
   await browser.close();
 }
-console.log(`Created gallery and 22 review sheets: ${directory}`);
+console.log(`Created gallery and 22 review sheets: ${sheets}`);

@@ -1,5 +1,6 @@
 // Display published card faces; card rendering remains in the shared normal renderer.
 import assert from "node:assert/strict";
+import { galleryImageReader, gallerySheetDirectory } from "./lib/card-gallery-images.mjs";
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -10,7 +11,9 @@ import { validateFullCardImage } from "../packages/card-images/src/full-card-enc
 import { maintenanceWindowGermanCardTerms } from "../packages/shared/src/maintenance-window-german-terms.ts";
 
 const repository = fileURLToPath(new URL("../", import.meta.url));
+const readImage = await galleryImageReader(repository);
 const directory = path.join(repository, "docs/ui-designsets/runner-frames");
+const sheets = gallerySheetDirectory(repository, directory);
 const assetRoot = path.join(repository, "data/local-assets/card-images");
 const manifest = JSON.parse(await readFile(path.join(repository, "data/card-assets/maintenance-window/cards.images.json"), "utf8"));
 const catalog = createRuntimeCardsById();
@@ -41,7 +44,7 @@ const dataUrls = new Map();
 for (const card of cards) for (const locale of ["de", "en"]) {
   const face = card[locale];
   assert.ok(face, `Missing ${locale} face: ${card.printingId}`);
-  const bytes = await readFile(path.join(assetRoot, face.file));
+  const bytes = readImage(path.join(assetRoot, face.file));
   assert.equal(createHash("sha256").update(bytes).digest("hex"), face.sha256);
   await validateFullCardImage(bytes, face.file);
   dataUrls.set(`${card.cardId}-${locale}`, `data:image/webp;base64,${bytes.toString("base64")}`);
@@ -62,8 +65,8 @@ try {
     });
     await page.setContent(`<!doctype html><html><meta charset="utf-8"><style>*{box-sizing:border-box}body{margin:0;background:#111719;color:#e3e7df;font-family:Arial,sans-serif}main{padding:27px 36px;width:1800px;height:670px}h1{font-size:30px;margin:0 0 8px}p{font-size:17px;color:#b6c1b6;margin:0 0 24px}.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:24px}figure{margin:0}figcaption{font-size:22px;font-weight:bold;color:#bdd1bd;margin-bottom:12px}img{display:block;width:100%;height:auto}</style><main><h1>${locale==="de"?"Runner – die gewählten Kartenrahmen":"Runner – the selected card frames"}</h1><p>${cards.length} ${locale==="de"?"eigene Karten · "+cards.length*2+" vollständige deutsche und englische Bilder":"original cards · "+cards.length*2+" complete German and English faces"}</p><section class="cards">${sampleCards.join("")}</section></main></html>`);
     await page.evaluate(async () => {await document.fonts.ready; await Promise.all([...document.images].map(image=>image.decode()));});
-    await page.screenshot({path:path.join(directory,`runner-cards-${locale}.png`)});
+    await page.screenshot({path:path.join(sheets,`runner-cards-${locale}.png`)});
     await page.close();
   }
 } finally {await browser.close();}
-console.log(JSON.stringify({cards:cards.length,faces:cards.length*2,gallery:path.join(directory,"gallery.html")}));
+console.log(JSON.stringify({cards:cards.length,faces:cards.length*2,gallery:path.join(directory,"gallery.html"),sheets}));

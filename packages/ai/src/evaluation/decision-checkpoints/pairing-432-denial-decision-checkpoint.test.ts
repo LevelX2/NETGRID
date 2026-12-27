@@ -1,6 +1,5 @@
 import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
-import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
 import { expect, it } from "vitest";
 import captureJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-pairing-432-priority-wreck-d306.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -42,9 +41,12 @@ it.each([0, 1, 8])(
     ) as AiDecisionInputWithDeckCapabilities;
     input.playerView.opponent.credits = credits;
     const evaluations = evaluateRunnerRunTargets({ input });
-    const denial = evaluations.find((x) =>
-      referencesDefaultDeckCard(x.actionId, 317),
+    const source = input.playerView.own.gripOrHq.find((card) => card.definitionId === 317)!;
+    const denialOffer = input.legalActions.find((action) =>
+      action.type === "play_event" && action.source === source.instanceId &&
+      action.payload?.serverId === "hq",
     )!;
+    const denial = evaluations.find((x) => x.actionId === denialOffer.actionId)!;
     const basic = evaluations.find(
       (x) => x.actionId === currentOffer(input, "start_run", "hq").actionId,
     )!;

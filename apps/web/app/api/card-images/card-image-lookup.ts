@@ -17,16 +17,17 @@ import {
   GENERATED_CARD_IMAGES,
   localizedDeCardImageAsset,
   systemIdentityAsset,
+  testCardImageAsset,
   fullCardImageBinding,
   isFullCardImageId,
   hasFullCardImageEdition,
   cardImageLanguage,
 } from "../../card-image-manifest";
 
-const PRINTING_IDS_BY_CARD_ID = new Map(
+const PRINTINGS_BY_CARD_ID = new Map(
   Object.values(createRuntimeCardsById()).map((card) => [
     card.catalogCardId,
-    card.printingId,
+    { printingId: card.printingId, setId: card.setId },
   ]),
 );
 
@@ -63,7 +64,7 @@ export async function lookupCardImage(
   const cardId = Number(cardIdParam);
   if (!isCardDefinitionId(cardId) || String(cardId) !== cardIdParam)
     return null;
-  const printingId = PRINTING_IDS_BY_CARD_ID.get(cardId);
+  const printingId = PRINTINGS_BY_CARD_ID.get(cardId)?.printingId;
   if (printingId === undefined) return null;
   const request = safeRequestUrl(requestUrl);
   const variant = parseCardImageVariant(request?.searchParams.get("variant"));
@@ -174,24 +175,24 @@ function lookupEnglishNetgridImage(
       "en",
     );
   }
-  const generatedPath = GENERATED_CARD_IMAGES[printingId];
-  if (!generatedPath) return null;
-  const identity = systemIdentityAsset(cardId);
-  const isIdentity = generatedPath.startsWith("generated-identities/");
-  if (identity && identity.printingId !== printingId) return null;
+  const testCard = PRINTINGS_BY_CARD_ID.get(cardId)?.setId === "testset";
+  if (testCard && process.env.NETGRID_RUNTIME_PROFILE === "release")
+    return null;
+  const asset = testCard
+    ? testCardImageAsset(cardId)
+    : systemIdentityAsset(cardId);
+  if (!asset || asset.printingId !== printingId) return null;
   return imageResult(
     cardId,
     printingId,
     "generated",
-    generatedPath,
-    isIdentity
-      ? identity?.sha256 !== undefined &&
-          request?.searchParams.get("v") === identity.sha256
-      : (request?.searchParams.has("v") ?? false),
+    asset.file,
+    asset.sha256 !== undefined &&
+      request?.searchParams.get("v") === asset.sha256,
     variant,
-    identity?.sha256,
-    identity?.byteSize,
-    isIdentity ? "identity" : "en",
+    asset.sha256,
+    asset.byteSize,
+    testCard ? "test" : "identity",
   );
 }
 
@@ -208,7 +209,7 @@ function imageResult(
   variant: CardImageVariantKind,
   contentHash?: string,
   byteSize?: number,
-  language: "de" | "en" | "fr" | "identity" = "en",
+  edition: "de" | "en" | "fr" | "identity" | "test" = "en",
 ): CardImageLookupResult | null {
   if (!isSafeLocalImagePath(relativePath, kind)) return null;
   const baseDir = kind === "localized_de" ? LOCALIZED_DE_IMAGE_DIR : IMAGE_DIR;
@@ -217,7 +218,7 @@ function imageResult(
   const selected = resolveSelectedCardImage({
     logicalPath: kind === "localized_de" ? `de/${relativePath}` : relativePath,
     printingId,
-    language,
+    edition,
     sha256: contentHash,
     byteSize,
   });

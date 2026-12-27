@@ -1,3 +1,4 @@
+import { apply, assertReplay, offer } from "../../../../../tests/maintenance-window/repair-reactive-group/fixture";
 import { printedRez } from "../../test-fixtures/printed-card.test-support";
 import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
@@ -16,7 +17,10 @@ import { buildActionCardSemanticProfilesByDefinitionId } from "../../actions/act
 import { visibleSourceDefinitionsByInstanceId } from "../../runtime/visible-source-definitions";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
-import { corpSpendConsumesKnownCentralRezReserve } from "./corp-defense-domain-signals";
+import {
+  corpCentralRezShortfall,
+  corpSpendConsumesKnownCentralRezReserve,
+} from "./corp-defense-domain-signals";
 import { readCorpCentralAgendaExposure } from "./corp-central-defense-facts-adapter";
 import { assessMaintenancePreparation } from "./maintenance-preparation";
 import { quoteAccessTrashCost } from "../../../../engine/src/ability-engine/trash-cost-modifiers";
@@ -173,6 +177,21 @@ it.each([
         paidScope,
       ),
     ).toBe(credits + clicks >= printedRez(441));
+    const required = printedRez(441);
+    expect(
+      corpCentralRezShortfall(input, allocation, {
+        credits: 0, clicks, corpCreditGainDebt: 0,
+      }, paidScope),
+    ).toEqual(
+      credits + clicks < required
+        ? undefined
+        : {
+            server: "rd",
+            window: credits >= required ? "current" : "reachable",
+            claimCredits: required,
+            gap: required - (credits >= required ? 0 : clicks),
+          },
+    );
     expect(
       corpSpendConsumesKnownCentralRezReserve(
         input,
@@ -275,3 +294,41 @@ it("retains an ordinary owner route and deterministic replay with the current st
   expect(replay.ok).toBe(true);
   expect(replay.actualFinalStateHash).toBe(hashState(after.state));
 });
+
+it.each([
+  // Initial pool, clicks, debt, actual pool after basic gains, lost reserve gap.
+  [8, 2, 0, 10, 8],
+  [8, 2, 1, 9, null],
+  [8, 2, 2, 8, null],
+  [8, 3, 1, 10, 8],
+  [10, 2, 2, 10, 10],
+] as const)(
+  "settles the remaining debt once before claiming reachability at %i credits, %i clicks and %i debt",
+  (credits, clicks, debt, available, gap) => {
+    const state = stateWith(credits, clicks);
+    if (debt)
+      state.actionEconomy = {
+        ...state.actionEconomy,
+        corpCreditForfeitDebt: { remaining: debt },
+      };
+    const { input } = inspect(state);
+    expect(input.playerView.own.corpCreditGainDebt ?? 0).toBe(debt);
+    let funded = structuredClone(state);
+    for (let step = 0; step < clicks; step++)
+      funded = apply(funded, offer(funded, "corp", (a) => a.type === "gain_credit"));
+    expect(funded.corp.credits).toBe(available);
+    assertReplay(state, funded);
+    const required = printedRez(441);
+    expect(corpSpendConsumesKnownCentralRezReserve(input, allocation, 0, clicks, paidScope))
+      .toBe(available >= required);
+    expect(corpCentralRezShortfall(input, allocation, {
+      credits: 0, clicks, corpCreditGainDebt: debt,
+    }, paidScope))
+      .toEqual(gap === null ? undefined : {
+        server: "rd",
+        claimCredits: required,
+        window: credits >= required ? "current" : "reachable",
+        gap,
+      });
+  },
+);

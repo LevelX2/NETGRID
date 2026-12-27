@@ -23,6 +23,10 @@ export function recordRunnerOwnDepartureDamageReceipt(
     amount: summary.amount,
     cardsTrashed: summary.cardsTrashed,
     flatline: summary.flatline,
+    ...(summary.coreDamageAfter !== undefined ? { coreDamageAfter: summary.coreDamageAfter } : {}),
+    ...(summary.runnerMaxHandSizeAfter !== undefined ? { runnerMaxHandSizeAfter: summary.runnerMaxHandSizeAfter } : {}),
+    ...(summary.runnerGripBefore !== undefined ? { runnerGripBefore: summary.runnerGripBefore } : {}),
+    ...(summary.runnerGripAfter !== undefined ? { runnerGripAfter: summary.runnerGripAfter } : {}),
     preventable: true,
   });
   receipts.set(state, effects);
@@ -33,4 +37,20 @@ export function appendRunnerOwnDepartureDamageReceipts(state: GameState, action:
   if (!effects) return;
   receipts.delete(state);
   action.resolvedEffects = [...(action.resolvedEffects ?? []), ...effects];
+}
+
+export function recordRunnerSaleReceipt(state: GameState, sourceCardId: string, amount: number) {
+  const effects = receipts.get(state) ?? [];
+  const source = definitionFor(state, sourceCardId);
+  effects.push({
+    effectId: `runner_sale_${state.stateVersion + 1}`,
+    kind: "gain_credits",
+    reason: "runner_installation_sale",
+    visibility: "public",
+    side: "runner",
+    sourceDefinitionId: source.id,
+    sourceTitle: source.title,
+    amount,
+  });
+  receipts.set(state, effects);
 }

@@ -146,9 +146,14 @@ test("6a: separate worktrees bind exact game versions; package path works withou
   const f = fixture(t),
     a = f.workspace("a"),
     b = f.workspace("b");
-  assert.equal(readCardAssetWorkspace({ root: a }).mode, "git");
+  assert.equal(readCardAssetWorkspace({ root: a }).mode, "packages");
   const x = await gameBindings(a, "red"),
     y = await gameBindings(b, "blue");
+  // A stale local WebP cannot satisfy an unconfigured checkout.
+  assert.throws(
+    () => readCardAssetWorkspace({ root: a }).resolveGameImage(x.rows[0]),
+    /SELECTION_MISSING/,
+  );
   const ax = await f.pack(a, "game", "a", x.rows),
     by = await f.pack(b, "game", "b", y.rows);
   writeCardAssetWorkspaceConfig({
@@ -416,6 +421,7 @@ test("6c: checked original to local synthetic preview and game face, activation/
       path.join(root, "packages/runtime-data/src/display-assets.ts"),
       "// old\n",
     );
+    writeCardAssetWorkspaceConfig({ root, mode: "git", profile: "full" });
     await activateCardImageManifests({ root });
     const g = await f.pack(root, "game", tag + "-game", rows),
       p = await f.pack(root, "production", tag + "-art", [art.row]);

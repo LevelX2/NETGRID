@@ -231,11 +231,7 @@ describe("corp special damage abilities", () => {
         host,
         source as CardInstanceId,
       ).actions[0]!;
-      const payload = stableLegalActionPayload(
-        action.type,
-        action.payload!,
-        action.visibility,
-      );
+      const payload = stableLegalActionPayload(action.type, action.payload!);
       expect(payload).toMatchObject({
         gainCreditsAmount: 0,
         damageType: "meat",

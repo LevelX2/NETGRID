@@ -337,6 +337,10 @@ function Stop-NetgridWebProcessTrees {
 function Invoke-NetgridStartup {
   Set-Location $projectRoot
 
+  Write-NetgridStatus "Bereite die NETGRID-Spielbilder vor …"
+  & node (Join-Path $projectRoot "scripts/prepare-card-asset-workspace.mjs") startup | Out-Null
+  if ($LASTEXITCODE -ne 0) { throw "NETGRID-Spielbilder nicht verfügbar. Bitte corepack pnpm assets:prepare web prüfen." }
+
   Write-NetgridStatus "Ermittle die Netzwerkadresse …"
   $lanIp = Get-LanIpv4
   $webUrl = "http://${lanIp}:3100"

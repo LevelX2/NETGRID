@@ -1413,8 +1413,13 @@ node --test scripts/linux/deb/setup.test.mjs
 node scripts/linux/deb/smoke.mjs ./deb-output/netgrid-server_<Version>_amd64.deb /pfad/zum/isolierten/nginx
 ```
 
-Der Smoke entpackt das wirkliche `.deb`, verwendet Node aus dessen
-Payload und startet eigene Prozesse mit synthetischen Testdaten auf
+Der Smoke entpackt das wirkliche `.deb` und verwendet das darin enthaltene
+Node. Vor Kontoanlage und Dienststart bereitet er die gebundene Bildauswahl
+mit `runtime.mjs prepare-images` in einem neuen temporären Speicher vor.
+Dafür benötigt er anonymen Zugriff auf das Spielbildarchiv und Platz für
+Archiv, Speicher, Verbraucherauswahl und geprüfte Laufzeitkopie. Der
+Webtest vergleicht eine deutsche Vollkarte per HTTP mit dem gebundenen
+SHA-256 und der Bytezahl. Er startet eigene Prozesse mit Testdaten auf
 freien Loopback-Ports. Mit separatem nginx prüft er zusätzlich TLS,
 Zugriffsschutz und WebSocket; sonst meldet er die fehlende Proxyprüfung.
 Er installiert keine Hostpakete, verändert keine Hostdienste und
@@ -1483,12 +1488,30 @@ der Zukunft liegen. Die Versionsanzeige nennt die Buildnummer nur einmal.
 
 Ein Push nach `main` überträgt den Code und startet keinen CI- oder Paketlauf.
 In GitHub unter **Actions → NETGRID CI → Run workflow** den Branch **main**
-wählen. Alternativ startet `gh workflow run ci.yml --ref main` denselben Ablauf.
-Der Lauf bindet Checkout, Prüfungen, beide Plattformpakete und Signatur an
-seinen Startcommit. Spätere Pushes verändern oder unterbrechen diesen Lauf nicht.
-Nur erfolgreiche statische Prüfungen und alle Testgruppen erlauben den Paketbau.
-Das Entwicklungsmanifest entsteht erst nach erfolgreichen Linux- und Windows-Jobs.
-Ein fehlgeschlagener oder abgebrochener Lauf liefert kein auswählbares Update.
+wählen. Das Feld `package_mode` steuert den Umfang. Auf der Kommandozeile
+etwa `gh workflow run ci.yml --ref main -f package_mode=linux` verwenden.
+
+| Auswahl | Ergebnis auf geschütztem `main` |
+| --- | --- |
+| `checks` | Alle Prüfungen, kein Updatepaket |
+| `linux` (Standard) | Signiertes Entwicklungsmanifest mit genau einem Linux-Archiv |
+| `full` | Signiertes Entwicklungsmanifest mit Linux-Archiv, Windows-Setup und MSI sowie separate Launcher-Metadaten |
+
+Der Lauf bindet Checkout, Prüfungen, Pakete und Signatur an seinen Startcommit.
+Spätere Pushes verändern oder unterbrechen diesen Lauf nicht. Der Linux-Bau
+einschließlich Startprüfung läuft parallel zur Testmatrix und den statischen
+Prüfungen. Das vorläufige Archiv allein erlaubt kein Update. Erst nach Erfolg
+aller Prüfgruppen, des Regressionsvergleichs und des Linux-Baus folgt bei
+`full` der Windows-Bau. Die Signierung verlangt den Erfolg aller gewählten
+Paketbauten. Ein fehlgeschlagener oder abgebrochener Lauf liefert kein
+auswählbares Update.
+
+Server mit dem bisherigen Prüfer erwarten immer drei Pakete. Für die
+erstmalige Umstellung über die Serververwaltung einmal einen erfolgreichen
+`full`-Stand mit dem neuen Prüfer installieren. Danach genügt `linux` für
+den Kanal **Entwicklung**. Beta und Stable erfordern weiterhin einen
+vollständigen Paketsatz desselben Laufs. Ein späterer Windows-Bau aus
+einem anderen Lauf kann ein Linux-Paket nicht zum Releasekandidaten ergänzen.
 
 Nächtliche Prüfungen laufen weiterhin um 01:37 UTC. Sie erstellen keine
 signierten Updatepakete. Pull Requests nach `main` behalten ihre automatischen

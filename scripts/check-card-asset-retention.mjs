@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { readCardAssetWorkspace } from "./lib/card-asset-workspace.mjs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { validateFullCardImage } from "../packages/card-images/src/full-card-encoding.ts";
@@ -17,6 +18,8 @@ const skinRoot = path.join(root, "data", "card-assets", "localized", "de");
 const manifestPath = path.join(skinRoot, "cards.de.json");
 const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
 const findings = [];
+const workspace = readCardAssetWorkspace({ root });
+let fullBytes = 0;
 const printingIds = new Set();
 const cardIds = new Set();
 
@@ -127,9 +130,12 @@ for (const card of manifest.cards ?? []) {
     printingIds.add(card.printingId);
   }
   const renderedKeys = Object.keys(card.rendered ?? {});
-  if (renderedKeys.length !== 1 || renderedKeys[0] !== "full") {
+  if (
+    renderedKeys.sort().join(",") !== "full,fullByteSize,fullSha256" ||
+    typeof card.rendered.full !== "string"
+  ) {
     findings.push(
-      `${card.cardId}: rendered darf nur den Current-State-Key full enthalten`,
+      `${card.cardId}: rendered muss genau full, fullByteSize und fullSha256 enthalten`,
     );
     continue;
   }
@@ -142,24 +148,33 @@ for (const card of manifest.cards ?? []) {
     );
     continue;
   }
-  if (!existsSync(path.join(skinRoot, card.rendered.full))) {
-    findings.push(`${card.cardId}: WebP-Vollkarte fehlt`);
-  } else {
-    try {
-      await validateFullCardImage(
-        readFileSync(path.join(skinRoot, card.rendered.full)),
-        card.rendered.full,
-      );
-    } catch (error) {
-      findings.push(`${card.cardId}: ${error.code}: ${error.message}`);
-    }
+  try {
+    const { bytes } = workspace.resolveGameImage({
+      printingId: card.printingId,
+      language: "de",
+      logicalPath: "de/" + card.rendered.full,
+      sha256: card.rendered.fullSha256,
+      byteSize: card.rendered.fullByteSize,
+    });
+    await validateFullCardImage(bytes, card.rendered.full);
+    fullBytes += bytes.length;
+  } catch (error) {
+    findings.push(card.cardId + ": " + error.message);
   }
   if (card.art !== `art/${card.printingId}.png`)
     findings.push(
       `${card.cardId}: Art-Pfad ist nicht aus printingId abgeleitet`,
     );
-  if (!existsSync(path.join(skinRoot, card.art)))
-    findings.push(`${card.cardId}: Art-Quelle fehlt`);
+  try {
+    workspace.resolveProductionImage({
+      printingId: card.printingId,
+      role: "art",
+      sourcePath: "data/card-assets/localized/de/" + card.art,
+      sha256: card.artGeneration?.sha256,
+    });
+  } catch (error) {
+    findings.push(card.cardId + ": " + error.message);
+  }
 }
 
 const trackedRenderedFiles = execFileSync(
@@ -170,9 +185,7 @@ const trackedRenderedFiles = execFileSync(
   .split(/\r?\n/)
   .filter(Boolean);
 for (const file of trackedRenderedFiles) {
-  if (!file.startsWith("data/card-assets/localized/de/rendered/full/")) {
-    findings.push(`${file}: versioniertes Review-Derivat`);
-  }
+  findings.push(`${file}: versionierte Kartenausgabe`);
 }
 
 if (findings.length > 0) {
@@ -180,11 +193,6 @@ if (findings.length > 0) {
   for (const finding of findings) console.error(`- ${finding}`);
   process.exitCode = 1;
 } else {
-  const fullBytes = manifest.cards.reduce(
-    (total, card) =>
-      total + statSync(path.join(skinRoot, card.rendered.full)).size,
-    0,
-  );
   console.log(
     `CARD_ASSET_RETENTION OK cards=${manifest.cards.length} fullMb=${(fullBytes / 1024 / 1024).toFixed(1)}`,
   );

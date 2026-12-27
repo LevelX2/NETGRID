@@ -18,15 +18,14 @@ describe("rankCorpProgramTrashChoiceOptionIds", () => {
       memoryCost: 2,
       scoreAsAgendaAction: true,
     };
-    expect(
-      rankCorpProgramTrashChoiceOptionIds(
+    const selection = rankCorpProgramTrashChoiceOptionIds(
         input,
         action,
         choice,
         choice.options,
         () => [],
-      ),
-    ).toEqual({
+      );
+    expect(selection).toMatchObject({
       optionIds: [
         choice.options.find((o) => o.value === converted.instanceId)!.id,
       ],
@@ -50,8 +49,7 @@ describe("rankCorpProgramTrashChoiceOptionIds", () => {
         card.definitionId === syntheticCardDefinitionId("breaker_program"),
     )!;
 
-    expect(
-      rankCorpProgramTrashChoiceOptionIds(
+    const selection = rankCorpProgramTrashChoiceOptionIds(
         input,
         action,
         choice,
@@ -60,8 +58,8 @@ describe("rankCorpProgramTrashChoiceOptionIds", () => {
           definitionId === syntheticCardDefinitionId("breaker_program")
             ? ["icebreaker", "universal_breaker"]
             : ["icebreaker_support"],
-      ),
-    ).toEqual({
+      );
+    expect(selection).toMatchObject({
       optionIds: [
         choice.options.find((o) => o.value === breaker.instanceId)!.id,
       ],

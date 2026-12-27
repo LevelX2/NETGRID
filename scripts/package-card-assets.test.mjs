@@ -505,6 +505,9 @@ test("package CLI collects authoritative synthetic files, never accepts an exter
   const { browserDisplayAssetsSource } =
     await import("./lib/browser-display-assets.mjs");
   const f = fixture(t);
+  const { writeCardAssetWorkspaceConfig } =
+    await import("./lib/card-asset-workspace.mjs");
+  writeCardAssetWorkspaceConfig({ root: f.root, mode: "git", profile: "full" });
   const writeJson = (relative, data) => {
     const dest = path.join(f.root, relative);
     mkdirSync(path.dirname(dest), { recursive: true });

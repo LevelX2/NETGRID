@@ -46,23 +46,18 @@ describe("Proteus Fetal AI install plan coverage", () => {
       expect(summary.errors).toEqual([]);
       expect(summary.runtimeFailures).toEqual([]);
       expect(summary.replayOk).toBe(true);
-      expect(summary.actionSequence[3], fetalDiagnostic(summary)).toMatchObject(
-        {
+      const openingDefenses = summary.actionSequence.slice(3, 5);
+      for (const entry of openingDefenses) {
+        expect(entry, fetalDiagnostic(summary)).toMatchObject({
           side: "corp",
-          selectedActionId: "corp.install_card.hq",
           actionType: "install_card",
+          installPlacement: "ice",
           reasonCode: "plan_first.corp.defend_servers",
           fallbackUsed: false,
-        },
-      );
-      expect(summary.actionSequence[4], fetalDiagnostic(summary)).toMatchObject(
-        {
-          side: "corp",
-          selectedActionId: "corp.install_card.rd",
-          actionType: "install_card",
-          reasonCode: "plan_first.corp.defend_servers",
-          fallbackUsed: false,
-        },
+        });
+      }
+      expect(openingDefenses.map((entry) => entry.targetServerId).sort()).toEqual(
+        ["hq", "rd"],
       );
       const firstAmbushIndex = summary.actionSequence.findIndex(
         (entry) => entry.reasonCode === "plan_first.corp.ambush_and_bluff",

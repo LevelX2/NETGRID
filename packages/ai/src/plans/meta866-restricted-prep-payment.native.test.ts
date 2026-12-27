@@ -1,4 +1,5 @@
 import { currentStoredAiInputs } from "../evaluation/decision-checkpoints/stored-ai-input.test-support";
+import { assertReplayFacts } from "../test-fixtures/compact-input.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
@@ -31,7 +32,7 @@ function historicalPayment() {
     runtime: AiRuntimeCheckpointV1;
     validation: Record<string, boolean>;
   };
-  expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
+  assertReplayFacts(cp.validation);
   const { input } = cp;
   const offers = input.legalActions.filter(
     (a) => a.type === "play_event" && input.playerView.own.gripOrHq.some(

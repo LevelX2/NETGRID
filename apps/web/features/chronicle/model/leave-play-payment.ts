@@ -3,7 +3,7 @@ import type {
   PublicResolvedGameEffect,
 } from "@netgrid/shared";
 
-/** The optional action uses end_turn but returns to the Runner action phase. */
+/** The optional action uses end_turn but leaves the closing decisions open. */
 export function endTurnSourceTrash(p: PublicEventPayload) {
   if (
     p.actionType !== "end_turn" ||

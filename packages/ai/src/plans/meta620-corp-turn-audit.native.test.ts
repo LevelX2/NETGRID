@@ -43,7 +43,7 @@ it("records the real Corp candidate and end-state audit without changing its sel
     dto.playerView.own.gripOrHq.find(
       (card) => card.instanceId === cp.expectedSelection.sourceCardInstanceId,
     ),
-  ).toMatchObject({ definitionId: 15, title: "Glacier" });
+  ).toMatchObject({ definitionId: 15 });
   expect(result.fallbackUsed).toBe(false);
   expect(result.timeoutUsed).toBe(false);
   const plan = result.decisionDebug!.planFirstDecision!;
@@ -54,7 +54,7 @@ it("records the real Corp candidate and end-state audit without changing its sel
     stateVersion: 3,
   });
   const audit = plan.turnPlanning!;
-  expect(audit.candidateAudit).toEqual({
+  expect(audit.candidateAudit).toMatchObject({
     schemaVersion: "ai-turn-planning-candidate-audit-v1",
     provenance: "persisted_at_decision",
   });

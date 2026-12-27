@@ -88,9 +88,11 @@ describe("encounter trace payment preserves the quoted access route", () => {
       cp.runtime,
     );
     const decision = chooseAiAction(input);
-    expect(decision.actionId).toBe(
-      "r5.0",
+    const continuationOffers = (input.legalActions as AiDecisionInput["legalActions"]).filter(
+      (action) => action.type === "continue_run" && action.source === "game_rule" && action.payload?.encounterContinue === true,
     );
+    expect(continuationOffers).toHaveLength(1);
+    expect(decision.actionId).toBe(continuationOffers[0]!.actionId);
     expect(decision.fallbackUsed).toBe(false);
     expect(
       decision.decisionDebug?.planFirstDecision?.portfolio.find(

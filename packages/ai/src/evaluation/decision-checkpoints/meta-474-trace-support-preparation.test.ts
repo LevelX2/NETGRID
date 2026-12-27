@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildAiDecisionInputDto } from "../../input-dto";
@@ -34,7 +34,7 @@ function fixture() {
     runtime: AiRuntimeCheckpointV1;
     validation: Record<string, boolean>;
   };
-  expect(Object.values(cp.validation).every((v) => v === true)).toBe(true);
+  assertReplayFacts(cp.validation);
   const input = { ...cp.input, ...buildAiDecisionInputDto(cp.input) };
   restoreAiRuntimeCheckpoint(
     input,
@@ -44,6 +44,15 @@ function fixture() {
   return input;
 }
 afterEach(resetResidentPlanPortfolioMemory);
+
+function isGlobalTraceSupport(
+  input: AiDecisionInputWithDeckCapabilities,
+  source: string | undefined,
+) {
+  return input.playerView.own.gripOrHq.some(
+    (card) => card.instanceId === source && card.definitionId === 537,
+  );
+}
 
 it("consumes actual trace-credit effects and installs global support under the existing Punish executor", () => {
   const input = fixture();
@@ -61,8 +70,9 @@ it("consumes actual trace-credit effects and installs global support under the e
     (a) => a.actionId === decision.actionId,
   )!;
   expect(action.type).toBe("install_card");
+  expect(isGlobalTraceSupport(input, action.source)).toBe(true);
   expect(action.payload).toMatchObject({
-    cardId: "c3bh",
+    cardId: action.source,
     serverId: "new_remote",
   });
   expect(decision.fallbackUsed).toBe(false);
@@ -101,14 +111,20 @@ it("holds global support when no visible trace source remains", () => {
       (c) => !corpDefinitionIsTraceSource(c.definitionId),
     );
   const decision = chooseAiAction(input);
-  expect(referencesDefaultDeckCard(decision.actionId, 537)).toBe(false);
+  const selected = input.legalActions.find(
+    (a) => a.actionId === decision.actionId,
+  );
+  expect(selected).toBeDefined();
+  expect(isGlobalTraceSupport(input, selected!.source)).toBe(false);
   expect(decision.fallbackUsed).toBe(false);
 });
 
 it("keeps canonical fort support bound to the fort containing the trace source", () => {
   const input = fixture();
   const sourceAction = input.legalActions.find((a) =>
-    referencesDefaultDeckCard(a.actionId, 537),
+    a.type === "install_card" &&
+    a.payload?.serverId === "new_remote" &&
+    isGlobalTraceSupport(input, a.source),
   )!;
   const forServer = (serverId: string) =>
     buildActionSemanticCandidates({

@@ -34,6 +34,12 @@ function checkpoint() {
   return { input, runtime: cp.runtime };
 }
 
+function currentInstallCandidate(input: AiDecisionInputWithDeckCapabilities, candidates: ReturnType<typeof buildActionSemanticCandidates>, definitionId: number, serverId: string) {
+  const card = input.playerView.own.gripOrHq.find(c => c.definitionId === definitionId)!;
+  const offer = input.legalActions.find(a => a.type === "install_card" && a.source === card.instanceId && a.payload?.serverId === serverId)!;
+  return candidates.find(c => c.actionId === offer.actionId)!;
+}
+
 function discovery(
   input: AiDecisionInputWithDeckCapabilities,
   runtime: AiRuntimeCheckpointV1,
@@ -53,7 +59,7 @@ function discovery(
     previous: runtime.residentPlanPortfolio,
     candidates,
   });
-  const candidate = candidates.find((c) => c.actionId === "cc.c25.hq.c25.2")!;
+  const candidate = currentInstallCandidate(input, candidates, 9, "hq");
   expect(candidate).toBeDefined();
   return { domain, candidate, candidates };
 }
@@ -129,7 +135,7 @@ describe("pairing 475: local central rez reserve respects current exact allocati
       const { input, runtime } = checkpoint();
       input.playerView.own.credits = credits;
       const { domain, candidates } = discovery(input, runtime);
-      const upgrade = candidates.find((c) => c.actionId === "cc.c5i.rd.c5i")!;
+      const upgrade = currentInstallCandidate(input, candidates, 24, "rd");
       expect(upgrade.costProfile.creditCost).toBe(3);
       const placement = corpDefensiveUpgradePlacement(
         input,

@@ -1,4 +1,5 @@
 import { currentStoredAiInputs } from "./stored-ai-input.test-support";
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { readFileSync } from "node:fs";
@@ -19,7 +20,7 @@ function fixture(name: string) {
       ),
     ),
   );
-  expect(Object.values(f.validation)).toEqual(Array(9).fill(true));
+  assertReplayFacts(f.validation);
   return f;
 }
 describe("material funding competitor admission", () => {

@@ -42,6 +42,13 @@ function failed() {
   expect(cp.provenance).toBe("current_persisted_state");
   return cp;
 }
+function offeredCardOption(input: AiDecisionInputWithDeckCapabilities, instanceId: string) {
+  const options = input.playerView.pendingChoice!.options.filter(
+    (option) => option.value === instanceId && option.selectable !== false,
+  );
+  expect(options).toHaveLength(1);
+  return options[0]!.id;
+}
 afterEach(resetResidentPlanPortfolioMemory);
 it("binds the exact hidden Stack target and sufficient MU sacrifice before the real consecutive memory input", () => {
   const before = target(),
@@ -65,7 +72,7 @@ it("binds the exact hidden Stack target and sufficient MU sacrifice before the r
   const choice = chooseAiAction(before.input);
   expect(choice.selectedChoices).toMatchObject({
     choiceId: before.input.playerView.pendingChoice!.choiceId,
-    selectedOptionIds: ["card_c7v"],
+    selectedOptionIds: [offeredCardOption(before.input, "c7v")],
   });
   const continued = residentPlanPortfolioSnapshot(before.input)!;
   expect(continued.rootForegroundInstanceId).toBe(root);
@@ -104,9 +111,9 @@ it("binds the exact hidden Stack target and sufficient MU sacrifice before the r
   );
   const decision = chooseAiAction(next.input);
   expect(decision.actionId).toBe(currentOffer(next.input, "resolve_choice").actionId);
-  expect(decision.selectedChoices).toEqual({
+  expect(decision.selectedChoices).toMatchObject({
     choiceId: next.input.playerView.pendingChoice!.choiceId,
-    selectedOptionIds: sacrifices.map((c) => "card_" + c.cardInstanceId),
+    selectedOptionIds: sacrifices.map((c) => offeredCardOption(next.input, c.cardInstanceId)),
   });
   expect(decision.fallbackUsed).toBe(false);
   expect(decision.timeoutUsed).toBe(false);

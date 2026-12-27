@@ -1,5 +1,4 @@
 import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
-import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import {
@@ -21,6 +20,10 @@ function checkpoint() {
       import.meta.url,
     ),
   );
+}
+function choseAcceleration(cp: ReturnType<typeof checkpoint>, actionId: string | undefined) {
+  const offer = cp.input.legalActions.find(a => a.actionId === actionId);
+  return offer?.type === "play_operation" && cp.input.playerView.own.gripOrHq.some(c => c.definitionId === 509 && c.instanceId === offer.source);
 }
 function decide(cp: ReturnType<typeof checkpoint>) {
   resetResidentPlanPortfolioMemory();
@@ -54,7 +57,7 @@ it.each([12, 16])("preserves the funded terminal R&D route against acceleration 
   expect(corpServerProtectionClaims(cp.input, undefined, { includeMaterialTax: true }).claims)
     .toContainEqual(expect.objectContaining({ serverId: "rd", credits: 6, terminal: true }));
   const result = decide(cp);
-  expect(result.actionId).not.toSatisfy((reference: string | undefined) => referencesDefaultDeckCard(reference, 509));
+  expect(choseAcceleration(cp, result.actionId)).toBe(false);
   const scores = residentPlanPortfolioSnapshot(cp.input)!
     .instances.filter((p) => p.moduleId === "corp.score_agenda")
     .map(
@@ -84,7 +87,7 @@ it("retains the exact acceleration action when the complete score leaves six cre
   cp.input.playerView.own.credits = 17;
   const result = decide(cp),
     plan = result.decisionDebug!.planFirstDecision!;
-  expect(result.actionId).toSatisfy((reference: string | undefined) => referencesDefaultDeckCard(reference, 509));
+  expect(choseAcceleration(cp, result.actionId)).toBe(true);
   expect(plan.selectedPlan?.moduleId).toBe("corp.score_agenda");
   expect(plan.selectedStep?.planInstanceId).toBe(plan.leafExecutorInstanceId);
 });
@@ -92,7 +95,7 @@ it("preserves terminal own-score precedence", () => {
   const cp = checkpoint();
   cp.input.playerView.own.agendaPoints = 6;
   const result = decide(cp);
-  expect(result.actionId).toSatisfy((reference: string | undefined) => referencesDefaultDeckCard(reference, 509));
+  expect(choseAcceleration(cp, result.actionId)).toBe(true);
   expect(
     result.decisionDebug!.planFirstDecision!.priority?.effectiveClass,
   ).toBe("P1");
@@ -100,7 +103,7 @@ it("preserves terminal own-score precedence", () => {
 it("does not reserve breakable tax under ordinary nonterminal central pressure", () => {
   const cp = checkpoint();
   cp.input.playerView.opponent.agendaPoints = 0;
-  expect(decide(cp).actionId).toSatisfy((reference: string | undefined) => referencesDefaultDeckCard(reference, 509));
+  expect(choseAcceleration(cp, decide(cp).actionId)).toBe(true);
 });
 it("does not reserve the already paid ICE again", () => {
   const cp = checkpoint();
@@ -108,7 +111,7 @@ it("does not reserve the already paid ICE again", () => {
     .find((s) => s.id === "rd")!
     .ice.find((c) => c.definitionId === 471)!.rezzed =
     true;
-  expect(decide(cp).actionId).toSatisfy((reference: string | undefined) => referencesDefaultDeckCard(reference, 509));
+  expect(choseAcceleration(cp, decide(cp).actionId)).toBe(true);
 });
 it("fails closed when the funded claim loses its complete current score horizon", () => {
   const cp = checkpoint();

@@ -1,6 +1,6 @@
 # Standarddeck-Guide-Validierung
 
-Stand: 2026-11-21
+Stand: 2026-12-27
 
 ## Sprachvertrag
 
@@ -31,12 +31,47 @@ Der Eingabehash bindet den normierten Deckquellhash an
 der Guide sichtbar, aber mit dem Status `stale`. Das ist absichtlich
 fail-closed; ein alter Guide wird nicht stillschweigend als aktuell ausgegeben.
 
+## Siegwege im Standarddeck-Dialog
+
+`corepack pnpm generate:first-blood` erzeugt neben den vorberechneten
+Kartenfakten eine [öffentliche Kurzfassung](../../../apps/web/features/decks/standard-deck-plans.generated.ts)
+für jede aktive Standardliste. `corepack pnpm check:first-blood` vergleicht
+beide Ausgaben mit der Berechnung aus dem aktuellen Katalog. Im Browser
+genügen Deck-ID, Listenfassung und Seite für die Zuordnung zur geöffneten
+Anleitung. Das Öffnen löst keine Anfrage und keine neue Analyse aus.
+Die bestehenden Prüfungen der Anleitung bleiben erhalten.
+
+Die [Auswertung aus FB-03](first-blood-fb-03.md) liefert die Hauptwege
+und gleichrangigen Kandidaten. Der Dialog bündelt Spielweisen mit demselben
+Ziel. Er kennzeichnet auch dann die Unsicherheit, wenn mehrere Ziele nur
+bedingt erkennbar sind. Einzelbeiträge und Nebenwege zählen hier nicht als
+weitere Hauptziele. Die bisherigen Strategieangaben erscheinen, soweit
+vorhanden, getrennt als Schwerpunkte. Deckzweck und redaktionelle Texte
+bleiben erhalten.
+
+Bei einer einzigen direkten Quelle für Schlechte Publicity nennt der Dialog
+deren Anzahl und Kartennamen, sofern die Anleitung sie als Schlüsselkarte
+führt. Bei TRQ 14 sind das zwölf Faked Hit. Die Möglichkeit, Punkte ohne
+Run zu erzielen, gilt für diesen Weg. Sie sagt nichts darüber aus, ob der
+Runner die Kosten und den Schaden der ganzen Folge tragen kann. Die
+[KI-Hinweise für die konkrete Partie](first-blood-fb-05.md)
+stehen in der Deckauswahl vor dem Startknopf.
+
 ## Pflege-Gate
 
 `corepack pnpm check:standard-deck-guides` berechnet die vollständigen
 Strategieprofile und vergleicht weiterhin deren Ausgaben mit
 `sourceAnalysisHash` sowie den hinterlegten Strategiezuordnungen. Dadurch
 bleibt auch eine vergessene Revisionserhöhung im Gate sichtbar.
+
+Der Befehl prüft vorab mit `corepack pnpm check:first-blood` die
+[getrennten Kartenbefunde](projekt-first-blood.md#erster-auswertungsschritt)
+aller aktiven Listen. Bei Änderungen der Faktenlogik
+`FIRST_BLOOD_REVISION` erhöhen. Nach Änderungen an Listen, Regeln,
+Karten oder Hints die betroffenen Befunde prüfen und bei Abweichungen
+mit `corepack pnpm generate:first-blood` neu erzeugen. Das Skript schreibt
+ausschließlich `data/decks/first-blood-v1.json`. Die Guide-Hashes und
+die redaktionelle Freigabe bleiben davon unabhängig.
 
 Bei einer semantischen Änderung von `buildDeckStrategyProfile` oder einer
 verwendeten Strategiequelle wird

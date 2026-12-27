@@ -8,7 +8,8 @@ import {
   type OfferTrace,
 } from "./corp-plan-offer-contract";
 
-type Claim = CorpOfferDomain["discovered"][number];
+type Claim = CorpOfferDomain["reconciled"][number];
+type Selection = CorpOfferDomain["discovered"][number]["selection"];
 
 function installAt(d: CorpOfferDomain, p: Claim, id: string | null) {
   if (!id || !p.agenda || !p.fort) return null;
@@ -25,7 +26,7 @@ function installAt(d: CorpOfferDomain, p: Claim, id: string | null) {
 
 function scoreOutcome(
   retained: Claim | undefined,
-  cut: CorpOfferDomain["scoreCuts"][number],
+  cut: Selection["cut"],
 ): OfferTrace["outcome"] {
   if (!retained || (cut && cut !== "same_project")) return "removed";
   if (retained.feasible) return "retained";
@@ -58,23 +59,28 @@ export function scoreReserve(p: Claim) {
 }
 
 export function scoreOffers(d: CorpOfferDomain) {
-  if (d.discovered.length !== d.scoreCuts.length)
-    throw Error("corp_offers:score_observation");
   const rows: OfferRow[] = [];
   function add(
     p: Claim,
     actionId: string | null,
-    cut: CorpOfferDomain["scoreCuts"][number],
     origin: number | null,
   ) {
     const { project, agenda, fort, protection } = p;
-    const retained = d.reconciled.find(
-      (q) =>
-        q.project === project &&
-        q.fort === fort &&
-        q.agenda === agenda &&
-        (actionId === null || q.actions.includes(actionId)),
-    );
+    const selection = origin === null ? null : d.discovered[origin]!.selection;
+    const cut = selection?.cut ?? null;
+    const target = !selection
+      ? p
+      : selection.reconciled === null
+        ? undefined
+        : d.reconciled[selection.reconciled];
+    const retained =
+      target &&
+      target.project === project &&
+      target.fort === fort &&
+      target.agenda === agenda &&
+      (actionId === null || target.actions.includes(actionId))
+        ? target
+        : undefined;
     const unknown =
       p.installStatus === "unknown" || protection?.knowledge === "unknown";
     const gap = p.milestone?.remaining ?? p.fundingGap;
@@ -155,7 +161,7 @@ export function scoreOffers(d: CorpOfferDomain) {
   }
   d.discovered.forEach((p, i) => {
     for (const id of p.actions.length ? p.actions : [null])
-      add(p, id, d.scoreCuts[i]!, i);
+      add(p, id, i);
   });
   // Reconciliation can also introduce a distinct continuation or custody.
   for (const p of d.reconciled)
@@ -170,7 +176,7 @@ export function scoreOffers(d: CorpOfferDomain) {
             r.facts.purpose.milestone === p.phase,
         )
       )
-        add(p, id, null, null);
+        add(p, id, null);
     }
   return rows;
 }

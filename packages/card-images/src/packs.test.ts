@@ -65,6 +65,43 @@ describe("private card image packs", () => {
     }
   });
 
+  it("packs lossless, oriented WebP sources and defers the crop to import", async () => {
+    const fixture = await packFixture();
+    const originals = await Promise.all(
+      fixture.imageFiles.map((file) => readFile(file)),
+    );
+    const built = await buildFixturePack(fixture);
+    for (const [i, entry] of built.manifest.entries.entries()) {
+      expect(entry.relativePath).toBe(`images/${entry.printingId}.webp`);
+      const image = await readFile(
+        path.join(built.outputDirectory, entry.relativePath),
+      );
+      expect(entry).toMatchObject({
+        mediaType: "image/webp",
+        bytes: image.length,
+        sourceSha256: createHash("sha256").update(image).digest("hex"),
+      });
+      expect(image.toString("ascii", 12, 16)).toBe("VP8L");
+      const expected = await sharp(originals[i]!).rotate().raw().toBuffer();
+      expect((await sharp(image).raw().toBuffer()).equals(expected)).toBe(true);
+      expect(await sharp(image).metadata()).toMatchObject({
+        width: 300,
+        height: 420,
+      });
+      expect(
+        (await readFile(fixture.imageFiles[i]!)).equals(originals[i]!),
+      ).toBe(true);
+    }
+  });
+
+  it("checks input hashes against the original bytes before encoding", async () => {
+    const fixture = await packFixture();
+    await writeFile(fixture.imageFiles[0]!, "changed");
+    await expect(buildFixturePack(fixture)).rejects.toMatchObject({
+      code: "pack_source_hash_mismatch",
+    });
+  });
+
   it("builds a self-contained local pack and imports it through the atomic core", async () => {
     const fixture = await packFixture();
     const buildProgress: CardImagePackProgress[] = [];
@@ -86,15 +123,18 @@ describe("private card image packs", () => {
       const entry = built.manifest.entries.find(
         (row) => row.printingId === card.printingId,
       )!;
-      const source = await readFile(fixture.imageFiles[index]!);
-      expect(entry.bytes).toBe(source.length);
-      expect(entry.sourceSha256).toBe(
-        createHash("sha256").update(source).digest("hex"),
-      );
-      const actual = await readFile(
+      const packed = await readFile(
         path.join(built.outputDirectory, entry.relativePath),
       );
-      expect(actual.equals(source)).toBe(true);
+      expect(entry.bytes).toBe(packed.length);
+      expect(entry.sourceSha256).toBe(
+        createHash("sha256").update(packed).digest("hex"),
+      );
+      const expected = await sharp(fixture.imageFiles[index]!)
+        .rotate()
+        .raw()
+        .toBuffer();
+      expect((await sharp(packed).raw().toBuffer()).equals(expected)).toBe(true);
     }
     expect(built.manifest.entries[0]?.cropPixels).toEqual({
       left: 10,
@@ -431,10 +471,18 @@ async function packFixture() {
     .png()
     .toFile(imageFiles[0]!);
   await sharp({
-    create: { width: 300, height: 420, channels: 3, background: "#654321" },
+    create: { width: 420, height: 300, channels: 3, background: "#654321" },
   })
+    .withMetadata({ orientation: 6 })
     .jpeg()
     .toFile(imageFiles[1]!);
+  const hashes = await Promise.all(
+    imageFiles.map(async (file) =>
+      createHash("sha256")
+        .update(await readFile(file))
+        .digest("hex"),
+    ),
+  );
   const mappingFile = path.join(root, "mapping.csv");
   await writeFile(
     mappingFile,
@@ -445,6 +493,7 @@ async function packFixture() {
           card.printingId,
           {
             source: imageFiles[index]!,
+            expectedSha256: hashes[index]!,
             ...(index === 0
               ? {
                   cropPixels: { left: 10, top: 10, right: 10, bottom: 10 },
@@ -468,7 +517,7 @@ async function expectExactImportedImages(
     fixture.cards.map((card) => card.printingId).sort(),
   );
   for (const [index, card] of fixture.cards.entries()) {
-    const source = sharp(await readFile(fixture.imageFiles[index]!));
+    const source = sharp(fixture.imageFiles[index]!).rotate();
     // The fixture requests a 10-pixel crop on all four sides only for card one.
     if (index === 0)
       source.extract({ left: 10, top: 10, width: 280, height: 400 });

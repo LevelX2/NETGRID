@@ -44,8 +44,6 @@ describe("corp Highlighter purge pressure checkpoint", () => {
       source: "basic_action",
       costs: [{ clicks: 1 }],
     });
-    expect(result.decision?.decisionDebug?.visibleReasons).toContain(
-      "plan_priority_class:P4",
-    );
+    expect(plan.priority?.effectiveClass).toBe("P4");
   });
 });

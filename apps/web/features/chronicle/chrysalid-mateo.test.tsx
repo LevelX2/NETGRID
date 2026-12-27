@@ -1,3 +1,10 @@
+import { deriveDamageImpactCues } from "../../app/action-cues";
+import { detectiveBatch } from "../../../../tests/project-lion/batch-fixture";
+import { applyChoices } from "../../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { createTranslator } from "use-intl/core";
+import { departure } from "../../../../tests/project-lion/departure-fixture";
+import { sellCards } from "../../../../tests/project-lion/loan-fixture";
+import { apply as play, applyChoice } from "../../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { markupText } from "../../test-utils/markup";
 import { getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -61,6 +68,19 @@ it.each(
   );
   expect(departure.map(({ damageType, amount }) => [damageType, amount])).toEqual([["core", 1], ["meat", 1]]);
   for (const effect of departure ?? []) expect(effect).not.toHaveProperty("sourceCardInstanceId");
+  const hits = deriveDamageImpactCues({
+    viewerSide: side, events, playerView: getPlayerView(ended, side),
+    contextByEventId: Object.fromEntries(events.map(event =>
+      [event.eventId, { cardPresentationsById: presentations }])),
+  });
+  const grip = before.runner.grip.length;
+  expect(hits).toMatchObject([
+    { sourceDefinitionId: 1064, damageType: "core", amount: 1, cardsTrashed: 1,
+      runnerGripBefore: grip, runnerGripAfter: grip - 1, coreDamageAfter: ended.runner.coreDamage },
+    { sourceDefinitionId: 1064, damageType: "meat", amount: 1, cardsTrashed: 1,
+      runnerGripBefore: grip - 1, runnerGripAfter: grip - 2 },
+  ]);
+  expect(new Set(hits.map(hit => hit.cueId)).size).toBe(2);
   for (const detailMode of ["simple", "full"] as const) {
     const html = renderToStaticMarkup(
       <IntlProvider locale={locale} messages={messages[locale]} timeZone="UTC">
@@ -76,3 +96,82 @@ it.each(
     expect(html).not.toContain(f.hardware);
   }
 });
+
+it.each(["sale", "detective"])(
+  "LION-24 renders each departure packet once following the pharmacy (%s)",
+  (modeOfTrash) => {
+    const { paused, ids } = (() => {
+      if (modeOfTrash === "detective") {
+        const { selection, ids } = detectiveBatch();
+        return {
+          paused: applyChoices(
+            selection,
+            "corp",
+            ids.map(
+              (id) =>
+                selection.pendingChoice!.options.find((o) => o.value === id)!
+                  .id,
+            ),
+          ),
+          ids,
+        };
+      }
+      const { s, event, ids } = departure(2, 3);
+      const opening = play(
+        s,
+        "runner",
+        (a) => a.type === "play_event" && a.source === event,
+      );
+      return { paused: sellCards(opening, ids), ids };
+    })();
+    const end = applyChoice(paused, "runner", "draw");
+    for (const side of ["corp", "runner"] as const) {
+      const events = getPlayerView(end, side).publicEvents.slice(-2);
+      for (const locale of ["de", "en", "fr"] as const)
+        for (const mode of ["simple", "full"] as const) {
+          const html = renderToStaticMarkup(
+            <IntlProvider
+              locale={locale}
+              messages={messages[locale]}
+              timeZone="UTC"
+            >
+              <ChroniclePanel
+                events={events}
+                side={side}
+                cardDetailsById={{}}
+                cardPresentationsById={{
+                  1064: { title: "Mateo, Apprentice Incompetent" },
+                  732: { title: "All-night Pharmacy" },
+                  312: { title: "misc.for-sale" },
+                  498: { title: "Corporate Detective Agency" },
+                }}
+                displayMode="text-card"
+                detailMode={mode}
+                cardLanguage="en"
+                onFocusCard={() => {}}
+              />
+            </IntlProvider>,
+          );
+          const text = markupText(html);
+          expect(text.split("misc.for-sale"), text).toHaveLength(
+            modeOfTrash === "sale" ? 2 : 1,
+          );
+          expect(text.split(words[locale][2]), text).toHaveLength(5);
+          const t = createTranslator({
+            locale,
+            messages: messages[locale],
+            namespace: "Chronicle",
+          });
+          for (const kind of ["core", "meat"] as const) {
+            const title = t("details.runnerDepartureDamageResolved", {
+              source: "Mateo, Apprentice Incompetent",
+              damage: t(`damageType.${kind}`),
+              amount: 1,
+            });
+            expect(text.split(title), text).toHaveLength(3);
+          }
+          for (const id of ids) expect(html).not.toContain(id);
+        }
+    }
+  },
+);

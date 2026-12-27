@@ -3,11 +3,15 @@ import {
   currentCorpRenewableCounterPayout,
   currentCorpRenewableCounterRez,
 } from "./renewable-source-counter-payout";
-import { corpSpendConsumesKnownCentralRezReserve } from "../defense/corp-defense-domain-signals";
+import { corpCentralRezShortfall } from "../defense/corp-defense-domain-signals";
 import { settleCorpCreditGainDebt } from "@netgrid/engine";
-import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
+import {
+  economyCampaignTarget,
+  readEconomyInstallationPrice,
+} from "./economy-installation-facts";
 import { preferConcealedAccessEffect } from "./concealed-access-effect";
-import { corpStartIncomeProfile } from "./start-income-profile";
+import type { CampaignCheck, IncomeRefusal } from "./campaign-review";
+import { readCampaignIncome } from "./campaign-income-facts";
 import { corpUnsuccessfulRunIncomeProfile } from "./unsuccessful-run-income";
 import { isRemoteServerId, isChoiceSourceOf } from "@netgrid/shared";
 import { exactBasicLiquidCreditCandidate } from "../../actions/action-candidate-facts";
@@ -243,9 +247,11 @@ export function corpEconomyDevelopmentCampaigns(
   scoreProjects: readonly CorpScoreProjectSignal[],
   remoteProjects: CorpCorePlanDomain["remoteProjects"] = [],
   centralDefenseAllocation?: CorpCorePlanDomain["centralDefenseAllocation"],
-  review?: { action: string; reason: string },
+  campaignChecks?: CampaignCheck[],
+  compareReserves = false,
 ): CorpCorePlanDomain["economyNeeds"] {
   const signals: CorpCorePlanDomain["economyNeeds"] = [];
+  const observed = campaignChecks && new Map<(typeof signals)[number], CampaignCheck>();
   const actionsById = new Map(
     input.legalActions.map((action) => [action.actionId, action]),
   );
@@ -274,14 +280,15 @@ export function corpEconomyDevelopmentCampaigns(
     phase: "install" | "rez",
     currentServerId?: string,
   ): void => {
+    if (!card.known || !card.definitionId) return;
+    const runIncome = corpUnsuccessfulRunIncomeProfile(card.definitionId);
     if (
-      !card.known ||
-      !card.definitionId ||
-      (visibleKnownCardType(input, card) !== "asset" &&
-        !corpUnsuccessfulRunIncomeProfile(card.definitionId))
-    ) {
+      currentServerId !== undefined &&
+      !isRemoteServerId(currentServerId) &&
+      !runIncome
+    )
       return;
-    }
+    if (visibleKnownCardType(input, card) !== "asset" && !runIncome) return;
     const definition = planningCardFactsByDefinitionId(card.definitionId);
     const sourceCandidates = candidatesBySource.get(card.instanceId) ?? [];
     const hint = AI_HINTS_BY_CARD.get(card.definitionId);
@@ -605,8 +612,7 @@ export function corpEconomyDevelopmentCampaigns(
     }
     if (
       definition?.side !== "corp" ||
-      (definition.type !== "asset" &&
-        !corpUnsuccessfulRunIncomeProfile(card.definitionId)) ||
+      (definition.type !== "asset" && !runIncome) ||
       hint?.planRoles?.includes("remote_asset_economy") !== true ||
       hint.quality?.hintReviewed !== true ||
       hint.quality.strategyCovered !== true ||
@@ -614,50 +620,15 @@ export function corpEconomyDevelopmentCampaigns(
     ) {
       return;
     }
-    const hostedCreditProfile = corpHostedCreditBankProfile(card.definitionId);
-    const repeatableIncome = corpRepeatableActionIncomeProfile(
-      card.definitionId,
-    );
-    const finitePoolCredits = hostedCreditProfile?.poolCredits ?? 0;
-    const runIncome = corpUnsuccessfulRunIncomeProfile(card.definitionId);
-    const conditionalIncome = corpStartIncomeProfile(
+    const income = readCampaignIncome(
       input,
       card,
+      hint,
+      runIncome,
       !!startRezChoiceBinding,
     );
-    const automaticStartOfTurnCredits = Math.max(
-      conditionalIncome?.credits ?? 0,
-      hostedCreditProfile?.payoutTiming === "start_of_corp_turn"
-        ? hostedCreditProfile.payoutCredits
-        : 0,
-      ...(hint.effects ?? [])
-        .filter(
-          (effect) =>
-            (effect.kind === "start_of_turn_economy" ||
-              effect.kind === "recurring_economy") &&
-            effect.timing === "start_of_turn" &&
-            typeof effect.amount === "number" &&
-            effect.amount > 0,
-        )
-        .map((effect) => effect.amount!),
-    );
-    if (
-      finitePoolCredits <= 0 &&
-      automaticStartOfTurnCredits <= 0 &&
-      !repeatableIncome &&
-      !runIncome
-    )
-      return;
-
-    const cadence = runIncome
-      ? ("unsuccessful_run" as const)
-      : hostedCreditProfile?.payoutTiming === "start_of_corp_turn"
-        ? ("automatic_start_of_turn" as const)
-        : finitePoolCredits > 0
-          ? ("finite_pool" as const)
-          : repeatableIncome
-            ? ("repeatable_action_income" as const)
-            : ("automatic_start_of_turn" as const);
+    if (!income) return;
+    const { cadence } = income;
     if (
       phase === "rez" &&
       cadence !== "automatic_start_of_turn" &&
@@ -718,35 +689,35 @@ export function corpEconomyDevelopmentCampaigns(
       ...restrictedQuotes.map((quote) => ({ candidate: undefined, quote })),
     ];
     for (const { candidate, quote } of routes) {
+      const action = candidate && actionsById.get(candidate.actionId);
       const targetServerId =
         currentServerId ??
-        (candidate
-          ? corpEconomyCampaignTargetServerId(input, candidate)
-          : undefined);
+        (candidate ? economyCampaignTarget(action, candidate) : undefined);
       if (!targetServerId) continue;
-      const installation =
+      const price =
         phase === "install" && candidate
-          ? readEconomyInstallationPrice(
-              input,
-              actionsById.get(candidate.actionId),
-              candidate,
-              card,
-              targetServerId,
-            )
+          ? readEconomyInstallationPrice(input, action, candidate, card, targetServerId)
           : undefined;
-      const requested =
-        review && candidate?.actionId === review.action ? review : undefined;
-      if (phase === "install" && !installation) {
-        if (requested) requested.reason = "campaign_price_unavailable";
-        continue;
-      }
-      const setupCreditCost =
-        (startRezChoiceBinding
-          ? (startRezOption!.metadata!.creditCost as number)
-          : quote
-            ? quote.consumer.creditCost + quote.payoutGeneralCreditCost
-            : (candidate!.costProfile.creditCost as number)) +
-        (installation?.rezCredits ?? 0);
+      const installation = price?.status === "payable" ? price : undefined;
+      const actionCost = startRezChoiceBinding
+        ? (startRezOption!.metadata!.creditCost as number)
+        : quote
+          ? quote.consumer.creditCost + quote.payoutGeneralCreditCost
+          : (candidate!.costProfile.creditCost as number);
+      const check: CampaignCheck | undefined = campaignChecks && candidate
+        ? {
+            version: input.playerView.stateVersion, action: candidate.actionId,
+            source: card.instanceId, definition: card.definitionId, site: targetServerId, phase,
+            ...(startRezChoiceBinding ? { option: startRezChoiceBinding.selectedOptionId } : {}),
+            income, credits: input.playerView.own.credits,
+            actionCost,
+            ...(price ? { installation: price } : {}),
+            result: "campaign_price_unavailable",
+          }
+        : undefined;
+      if (check) campaignChecks!.push(check);
+      if (phase === "install" && !installation) continue;
+      const setupCreditCost = actionCost + (installation?.rezCredits ?? 0);
       // Installation alone is not a funded economy route. Future payouts cannot
       // pay the rez that makes them available.
       // Delayed income cannot pay for protection needed before that payout.
@@ -760,66 +731,58 @@ export function corpEconomyDevelopmentCampaigns(
                 (input.playerView.own.installRezOnlyCredits ?? 0),
               input.playerView.own.credits - setupCreditCost,
             );
-      if (
-        creditsAfterSetup <
-        (centralReserve ??= corpFundedCentralProtectionReserve(input))
-      ) {
-        if (requested) requested.reason = "campaign_consumes_rez_reserve";
-        continue;
-      }
+      centralReserve ??= corpFundedCentralProtectionReserve(input);
+      const setupActionCost = quote
+        ? quote.consumer.clickCost + quote.payoutClickCost
+        : (candidate!.costProfile.clickCost as number);
+      if (check) check.setup = {
+        credits: setupCreditCost, clicks: setupActionCost,
+        remainingGeneral: creditsAfterSetup, centralReserve,
+      };
       const paybackInput = {
-        ...(conditionalIncome?.currentStartPayoutCredits !== undefined
-          ? {
-              currentStartPayoutCredits:
-                conditionalIncome.currentStartPayoutCredits,
-            }
-          : {}),
+        ...income,
         input,
         serverId: targetServerId,
-        cadence,
         baselineHorizonTurns,
-        finitePoolCredits,
         reservedNextTurnClicks,
-        payoutCreditsPerExecution:
-          cadence === "finite_pool"
-            ? (hostedCreditProfile?.payoutCredits ?? 0)
-            : cadence === "repeatable_action_income"
-              ? repeatableIncome!.credits
-              : (runIncome?.credits ?? automaticStartOfTurnCredits),
-        payoutActionCost:
-          cadence === "finite_pool"
-            ? (hostedCreditProfile?.payoutActionCost ?? 0)
-            : cadence === "repeatable_action_income"
-              ? repeatableIncome!.actions
-              : 0,
         setupCreditCost,
-        setupActionCost: quote
-          ? quote.consumer.clickCost + quote.payoutClickCost
-          : (candidate!.costProfile.clickCost as number),
+        setupActionCost,
       };
+      if (creditsAfterSetup < centralReserve) {
+        if (check) {
+          check.result = "campaign_consumes_rez_reserve";
+          // Isolate this gate for the private report, without admitting the route.
+          if (compareReserves)
+            check.reserveComparison = assessCorpEconomyAssetPayback(paybackInput) ?? null;
+        }
+        continue;
+      }
       // Conditional run income cannot fund a central stop. The full setup,
       // including its click, must preserve the same reachable reserve as Defense.
-      if (
-        runIncome &&
-        corpSpendConsumesKnownCentralRezReserve(
-          input,
-          centralDefenseAllocation,
-          creditsAfterSetup,
-          input.playerView.own.clicks - paybackInput.setupActionCost,
-        )
-      )
+      const shortfall = runIncome && corpCentralRezShortfall(input, centralDefenseAllocation, {
+        credits: creditsAfterSetup,
+        clicks: input.playerView.own.clicks - paybackInput.setupActionCost,
+        corpCreditGainDebt: input.playerView.own.corpCreditGainDebt ?? 0,
+      });
+      if (shortfall) {
+        if (check) {
+          check.shortfall = shortfall;
+          check.result = "campaign_loses_central_protection";
+          if (compareReserves)
+            check.reserveComparison = assessCorpEconomyAssetPayback(paybackInput) ?? null;
+        }
         continue;
-      let payback = assessCorpEconomyAssetPayback(paybackInput);
-      if (requested && phase === "install") {
-        requested.reason = !payback
-          ? "campaign_horizon_unknown"
-          : payback.projectedNetCredits === 0
-            ? "campaign_break_even"
-            : payback.projectedNetCredits < 0
-              ? "campaign_net_loss"
-              : "campaign_reserve_or_site";
       }
-      if (!payback || payback.projectedNetCredits < 0) continue;
+      let payback = assessCorpEconomyAssetPayback(paybackInput);
+      if (!payback) {
+        if (check) check.result = "campaign_horizon_unknown";
+        continue;
+      }
+      if (check) check.payback = payback;
+      if (payback.projectedNetCredits < 0) {
+        if (check) check.result = "campaign_net_loss";
+        continue;
+      }
       // Break-even is useful only for an already installed, reusable source
       // that can repay the entire rez before the next opposing action.
       if (
@@ -835,8 +798,10 @@ export function corpEconomyDevelopmentCampaigns(
           !reservedScoreServerIds.has(targetServerId) &&
           payback.unadjustedProjectedCredits > payback.projectedCredits
         )
-      )
+      ) {
+        if (check) check.result = "campaign_break_even";
         continue;
+      }
       // The fort's funded path already accounts for the Central rez reserve.
       // A paid setup would change that quote before the Runner gets a turn.
       const maturity =
@@ -883,8 +848,10 @@ export function corpEconomyDevelopmentCampaigns(
               project.deadlinePressure ||
               project.sameTurnCloseout,
           )
-        )
+        ) {
+          if (check) check.result = "campaign_reserved_site";
           continue;
+        }
         const emptiesBeforeScore =
           exhaustion !== undefined &&
           exhaustion.remainingFlexibleClicks >= 1 &&
@@ -892,6 +859,9 @@ export function corpEconomyDevelopmentCampaigns(
           sameFortScores.some((project) => {
             const gap =
               project.fundingMilestone?.remainingGap ?? project.fundingGap;
+            if (check) (check.siteGaps ??= []).push({
+              project: project.projectId, required: gap ?? null, available: netCash,
+            });
             return typeof gap === "number" && gap > 0 && gap <= netCash;
           });
         if (!emptiesBeforeScore) {
@@ -899,17 +869,24 @@ export function corpEconomyDevelopmentCampaigns(
             !fundedLightProtection ||
             input.playerView.own.stackOrRdCount <= 1 ||
             sameFortScores.length === 0
-          )
+          ) {
+            if (check) check.result = "campaign_site_funding_unproven";
             continue;
+          }
           // A later agenda can replace the asset in its ordinary install action.
           // Credit only the income earned before the next Runner gets priority.
           const current = assessCorpEconomyAssetPayback({
             ...paybackInput,
             baselineHorizonTurns: 1,
           });
+          if (check) check.beforeReplacement = current ?? null;
+          if (!current || current.projectedNetCredits <= 0) {
+            if (check) check.result = current
+              ? "campaign_replacement_no_profit"
+              : "campaign_replacement_horizon_unknown";
+            continue;
+          }
           if (
-            !current ||
-            current.projectedNetCredits <= 0 ||
             !sameFortScores.every((project) =>
               scoreInstallWaitsBeyondCampaignPayouts(
                 project,
@@ -923,12 +900,14 @@ export function corpEconomyDevelopmentCampaigns(
                     maturity.minimumRezFundingGap > current.projectedCredits),
               ),
             )
-          )
+          ) {
+            if (check) check.result = "campaign_score_wait_unproven";
             continue;
+          }
           payback = current;
         }
       }
-      signals.push({
+      const campaign: (typeof signals)[number] = {
         kind: "develop_campaign",
         needId: `economy-campaign:${card.instanceId}:${phase}:${targetServerId}`,
         sourceInstanceId: card.instanceId,
@@ -978,7 +957,13 @@ export function corpEconomyDevelopmentCampaigns(
         evidenceCode: reservedFortFunding
           ? `corp_finite_campaign_funds_reserved_fort:${targetServerId}`
           : `corp_visible_economy_campaign:${phase}:${targetServerId}:${payback.protectionState}`,
-      });
+      };
+      signals.push(campaign);
+      if (check) {
+        check.need = campaign.needId;
+        check.result = "campaign_grouped";
+        observed!.set(campaign, check);
+      }
     }
   };
 
@@ -987,11 +972,6 @@ export function corpEconomyDevelopmentCampaigns(
   }
   for (const server of input.playerView.servers) {
     for (const card of server.root) {
-      if (
-        !isRemoteServerId(server.id) &&
-        !corpUnsuccessfulRunIncomeProfile(card.definitionId)
-      )
-        continue;
       if (card.rezzed !== true) addCampaign(card, "rez", server.id);
     }
   }
@@ -1106,94 +1086,26 @@ export function corpEconomyDevelopmentCampaigns(
     const actionIds = signal.actionIds.filter((actionId) => {
       const candidate = candidatesById.get(actionId);
       if (!candidate) return false;
-      return assessCorpSpendAgainstScoreFundingMilestones({
+      const actionCreditCost =
+        signal.phase === "install" || signal.startRezChoiceBinding !== undefined
+          ? signal.payback.setupCreditCost
+          : candidate.costProfile.creditCost;
+      const assessment = assessCorpSpendAgainstScoreFundingMilestones({
         currentCredits: input.playerView.own.credits,
-        actionCreditCost:
-          signal.phase === "install" ||
-          signal.startRezChoiceBinding !== undefined
-            ? signal.payback.setupCreditCost
-            : candidate.costProfile.creditCost,
+        actionCreditCost,
         actionPriorityClass,
         scoreProjects,
-      }).preservesMilestone;
+      });
+      const check = observed?.get(signal);
+      if (check) {
+        check.score = { ...assessment, spend: actionCreditCost! };
+        check.result = assessment.preservesMilestone ? "campaign_admitted" : "campaign_score_reserve";
+      }
+      return assessment.preservesMilestone;
     });
     if (actionIds.length > 0) admitted.push({ ...signal, actionIds });
   }
   return admitted;
-}
-
-export function readEconomyInstallationPrice(
-  input: AiDecisionInput,
-  action: import("@netgrid/shared").LegalAction | undefined,
-  candidate: ActionSemanticCandidate,
-  card: VisibleCard,
-  targetServerId: string,
-): { rezCredits: number; generalCreditsAfterSetup: number } | undefined {
-  const raw = action?.payload?.corpEconomyRootInstallationPriceJson;
-  if (!action || typeof raw !== "string") return;
-  const invalid = () =>
-    new PlanResolutionFailure("engine_quote_contract_failed", {
-      side: input.side,
-      stateVersion: input.playerView.stateVersion,
-      timingPoint: input.playerView.timingPoint,
-      legalActionTypes: input.legalActions.map((a) => a.type),
-      unresolvedActionIds: [action.actionId],
-      owner: "rules_contract",
-      removalCondition:
-        "Bind the Economy installation price to the current source, offered fort and paid setup.",
-    });
-  let quote: Record<string, unknown>;
-  try {
-    quote = JSON.parse(raw);
-  } catch {
-    throw invalid();
-  }
-  if (
-    !quote ||
-    quote.schemaVersion !== "corp-economy-root-installation-price-v1" ||
-    !actionMatchesCurrentDecision(input, action) ||
-    action.type !== "install_card" ||
-    action.payload?.placement !== "root" ||
-    action.payload.serverId !== targetServerId ||
-    action.source !== card.instanceId ||
-    quote.sourceCardId !== card.instanceId ||
-    quote.sourceDefinitionId !== card.definitionId ||
-    quote.targetServerId !== targetServerId ||
-    quote.actionId !== action.actionId ||
-    quote.stateVersion !== input.playerView.stateVersion ||
-    typeof quote.complete !== "boolean"
-  )
-    throw invalid();
-  if (!quote.complete) return;
-  if (
-    typeof quote.payable !== "boolean" ||
-    quote.installCredits !== candidate.costProfile.creditCost ||
-    typeof quote.rezCredits !== "number" ||
-    !Number.isSafeInteger(quote.rezCredits) ||
-    quote.rezCredits < 0
-  )
-    throw invalid();
-  if (!quote.payable) return;
-  const after = quote.generalCreditsAfterSetup;
-  if (typeof after !== "number" || !Number.isSafeInteger(after) || after < 0)
-    throw invalid();
-  return { rezCredits: quote.rezCredits, generalCreditsAfterSetup: after };
-}
-
-function corpEconomyCampaignTargetServerId(
-  input: AiDecisionInput,
-  candidate: ActionSemanticCandidate,
-): string | undefined {
-  const action = input.legalActions.find(
-    (entry) => entry.actionId === candidate.actionId,
-  );
-  const payloadServerId = action?.payload?.serverId;
-  if (typeof payloadServerId === "string" && payloadServerId.length > 0) {
-    return payloadServerId;
-  }
-  return candidate.targetContext?.selectedTargets.find(
-    (target) => target.targetKind === "server" && target.targetId.length > 0,
-  )?.targetId;
 }
 
 function corpCounterCashoutProfile(
@@ -1235,9 +1147,30 @@ function corpCounterCashoutProfile(
   return { creditsPerCounter: creditEffects[0]!.amount as number };
 }
 
+function refusedConversion(
+  checks: IncomeRefusal[] | undefined,
+  candidate: ActionSemanticCandidate,
+  kind: IncomeRefusal["kind"],
+  reason: IncomeRefusal["reason"],
+): never[] {
+  if (checks && candidate.actionType === kind && candidate.sourceCardInstanceId &&
+      candidate.semanticActionType === "economy.gain_credit") {
+    if (candidate.stateVersion === undefined) throw Error("corp_offers:missing_conversion_version");
+    checks.push({
+      action: candidate.actionId,
+      source: candidate.sourceCardInstanceId,
+      version: candidate.stateVersion,
+      kind,
+      reason,
+    });
+  }
+  return [];
+}
+
 export function corpImmediateOperationEconomyConversions(
   input: AiDecisionInput,
   candidates: readonly ActionSemanticCandidate[],
+  checks?: IncomeRefusal[],
 ): CorpEconomyImmediateOperationSignal[] {
   const legalActionsById = new Map(
     input.legalActions.map((action) => [action.actionId, action]),
@@ -1259,20 +1192,28 @@ export function corpImmediateOperationEconomyConversions(
       visibleKnownCardType(input, sourceCard) !== "operation" ||
       action?.type !== "play_operation" ||
       candidate.sourceKind !== "card" ||
-      candidate.semanticActionType !== "economy.gain_credit" ||
+      candidate.semanticActionType !== "economy.gain_credit"
+    ) return refusedConversion(checks, candidate, "play_operation", "source");
+    if (
       candidate.costProfile.costKnownStatus !== "known" ||
       candidate.costProfile.additionalCosts.length > 0 ||
       candidate.targetContext?.selectedTargets.length ||
       candidate.projectionIssues.length > 0 ||
-      candidate.hardGates.some((gate) => gate.status === "block") ||
+      candidate.hardGates.some((gate) => gate.status === "block")
+    ) return refusedConversion(checks, candidate, "play_operation", "action");
+    if (
       projection?.kind !== "immediate_liquid" ||
       projection.timing !== "immediate" ||
       projection.creditRestriction !== "general" ||
       projection.payoutMode !== "fixed" ||
       projection.reliability !== "guaranteed" ||
       projection.source !== "legal_action_payload" ||
-      projection.confidence !== "high" ||
-      !corpCandidatePreservesVoluntaryDrawHorizon(input, candidate) ||
+      projection.confidence !== "high"
+    ) return refusedConversion(checks, candidate, "play_operation", "payout");
+    if (
+      !corpCandidatePreservesVoluntaryDrawHorizon(input, candidate)
+    ) return refusedConversion(checks, candidate, "play_operation", "draw_horizon");
+    if (
       projection.cardsConsumed !== origin?.handConsumption ||
       !Number.isSafeInteger(projection.clickCost) ||
       projection.clickCost !== candidate.costProfile.clickCost ||
@@ -1283,27 +1224,31 @@ export function corpImmediateOperationEconomyConversions(
       typeof grossLiquidCreditGain !== "number" ||
       !Number.isSafeInteger(grossLiquidCreditGain) ||
       typeof netLiquidCreditGain !== "number" ||
-      !Number.isSafeInteger(netLiquidCreditGain) ||
-      netLiquidCreditGain < 2 ||
+      !Number.isSafeInteger(netLiquidCreditGain)
+    ) return refusedConversion(checks, candidate, "play_operation", "terms");
+    if (
+      netLiquidCreditGain < 2
+    ) return refusedConversion(checks, candidate, "play_operation", "low_yield");
+    if (
       grossLiquidCreditGain - projection.creditCost !== netLiquidCreditGain ||
       !Number.isSafeInteger(projection.cardsDrawn) ||
       projection.cardsDrawn < 0 ||
       projection.cardsDrawn > input.playerView.own.stackOrRdCount ||
       !Number.isSafeInteger(projection.netHandDelta) ||
       projection.netHandDelta !==
-        projection.cardsDrawn - projection.cardsConsumed ||
+        projection.cardsDrawn - projection.cardsConsumed
+    ) return refusedConversion(checks, candidate, "play_operation", "terms");
+    if (
       input.playerView.own.credits < projection.creditCost ||
       input.playerView.own.clicks < projection.clickCost
-    ) {
-      return [];
-    }
+    ) return refusedConversion(checks, candidate, "play_operation", "capacity");
     if (
       projection.cardsDrawn === 0 &&
       projection.netHandDelta >= 0 &&
       corpVisibleLiquidityDemandTarget(input) > 0 &&
       input.playerView.own.credits >= corpVisibleLiquidityDemandTarget(input)
     ) {
-      return [];
+      return refusedConversion(checks, candidate, "play_operation", "demand_met");
     }
     return [
       {
@@ -1336,13 +1281,33 @@ export function corpImmediateOperationEconomyConversions(
       } satisfies CorpEconomyImmediateOperationSignal,
     ];
   });
-  return uniqueBy(signals, (signal) => signal.needId);
+  return groupedConversions(input, signals, checks, "play_operation");
+}
+
+function groupedConversions<T extends CorpEconomyImmediateOperationSignal | CorpEconomyVisibleCardWithdrawalSignal>(
+  input: AiDecisionInput,
+  signals: T[],
+  checks: IncomeRefusal[] | undefined,
+  kind: IncomeRefusal["kind"],
+) {
+  const kept = uniqueBy(signals, (signal) => signal.needId);
+  if (checks && kept.length !== signals.length) {
+    for (const signal of signals) {
+      if (kept.includes(signal)) continue;
+      checks.push({
+        action: signal.actionIds[0]!, source: signal.sourceInstanceId,
+        version: input.playerView.stateVersion, kind, reason: "grouped",
+      });
+    }
+  }
+  return kept;
 }
 
 export function corpVisibleCardEconomyWithdrawals(
   input: AiDecisionInput,
   candidates: readonly ActionSemanticCandidate[],
   options?: {
+    checks?: IncomeRefusal[];
     slotReleaseActionIds?: ReadonlySet<string>;
     reservedNextTurnClicks?: number;
   },
@@ -1542,21 +1507,27 @@ export function corpVisibleCardEconomyWithdrawals(
       !admittedPayout ||
       (hostedCreditTakeMode === "all" && !exactCurrentAllHostedCreditPayout) ||
       candidate.sourceKind !== "card" ||
-      candidate.semanticActionType !== "economy.gain_credit" ||
+      candidate.semanticActionType !== "economy.gain_credit"
+    ) return refusedConversion(options?.checks, candidate, "activated_card_ability", "source");
+    if (
       candidate.costProfile.costKnownStatus !== "known" ||
       (candidate.costProfile.additionalCosts.length > 0 && !renewablePayout) ||
       candidate.targetContext?.selectedTargets.length ||
       candidate.projectionIssues.some(
         (issue) => issue !== "ability_unresolved",
       ) ||
-      candidate.hardGates.some((gate) => gate.status === "block") ||
+      candidate.hardGates.some((gate) => gate.status === "block")
+    ) return refusedConversion(options?.checks, candidate, "activated_card_ability", "action");
+    if (
       projection?.kind !== "immediate_liquid" ||
       projection.timing !== "immediate" ||
       projection.creditRestriction !== "general" ||
       projection.payoutMode !== expectedPayoutMode ||
       projection.reliability !== "guaranteed" ||
       projection.source !== "legal_action_payload" ||
-      projection.confidence !== "high" ||
+      projection.confidence !== "high"
+    ) return refusedConversion(options?.checks, candidate, "activated_card_ability", "payout");
+    if (
       projection.cardsConsumed !== 0 ||
       projection.cardsDrawn !== 0 ||
       projection.netHandDelta !== 0 ||
@@ -1570,15 +1541,19 @@ export function corpVisibleCardEconomyWithdrawals(
       !Number.isSafeInteger(grossLiquidCreditGain) ||
       grossLiquidCreditGain !== admittedPayout.expectedGrossCreditGain ||
       typeof netLiquidCreditGain !== "number" ||
-      !Number.isSafeInteger(netLiquidCreditGain) ||
+      !Number.isSafeInteger(netLiquidCreditGain)
+    ) return refusedConversion(options?.checks, candidate, "activated_card_ability", "terms");
+    if (
       (netLiquidCreditGain <= projection.clickCost &&
-        !options?.slotReleaseActionIds?.has(candidate.actionId)) ||
-      grossLiquidCreditGain - projection.creditCost !== netLiquidCreditGain ||
+        !options?.slotReleaseActionIds?.has(candidate.actionId))
+    ) return refusedConversion(options?.checks, candidate, "activated_card_ability", "low_yield");
+    if (
+      grossLiquidCreditGain - projection.creditCost !== netLiquidCreditGain
+    ) return refusedConversion(options?.checks, candidate, "activated_card_ability", "terms");
+    if (
       input.playerView.own.credits < projection.creditCost ||
       input.playerView.own.clicks < projection.clickCost
-    ) {
-      return [];
-    }
+    ) return refusedConversion(options?.checks, candidate, "activated_card_ability", "capacity");
     const payoutServer = input.playerView.servers.find((server) =>
       server.root.some((card) => card.instanceId === sourceInstanceId),
     );
@@ -1656,7 +1631,7 @@ export function corpVisibleCardEconomyWithdrawals(
       } satisfies CorpEconomyVisibleCardWithdrawalSignal,
     ];
   });
-  return uniqueBy(signals, (signal) => signal.needId);
+  return groupedConversions(input, signals, options?.checks, "activated_card_ability");
 }
 
 export function corpImmediateOperationThresholdPreparations(

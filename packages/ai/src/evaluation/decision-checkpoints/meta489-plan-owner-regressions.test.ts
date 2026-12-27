@@ -1,4 +1,5 @@
 import { withApproachedInstallations } from "../../test-fixtures/recorded-approach-window.test-support";
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { planInstanceIdForProposal } from "../../plans/plan-instance";
 import { readFileSync } from "node:fs";
@@ -19,7 +20,7 @@ function checkpoint(name: "g10-d129" | "g27-d112") {
       "utf8",
     ),
   ));
-  expect(Object.values(fixture.validation)).toEqual(Array(9).fill(true));
+  assertReplayFacts(fixture.validation);
   const input = {
     ...fixture.input,
     ...buildAiDecisionInputDto(fixture.input),
@@ -38,7 +39,8 @@ describe("meta489 native plan-owner regressions", () => {
 
   it("keeps the exact scoring agenda and executes its cheaper current-turn route", () => {
     const input = checkpoint("g10-d129");
-    const agenda = "c2it";
+    const agenda = input.playerView.servers.find(s => s.id === "r1")!.root
+      .find(c => c.definitionId === 408)!.instanceId;
     const parent = planInstanceIdForProposal({ moduleId: "corp.score_agenda", dedupeKey: `agenda:${agenda}:r1` });
     expect(
       corpSameTurnScoreConversionPaths(input).find(
@@ -50,7 +52,7 @@ describe("meta489 native plan-owner regressions", () => {
       sameTurnGuaranteed: true,
     });
     const selected = chooseAiAction(input);
-    expect(selected.actionId).toBe(`c2.${agenda}.${agenda}`);
+    expect(selected.actionId).toBe(input.legalActions.find(a => a.type === "advance_card" && a.source === agenda)!.actionId);
     expect(
       input.legalActions.find(
         (action) => action.actionId === selected.actionId,
@@ -58,7 +60,7 @@ describe("meta489 native plan-owner regressions", () => {
     ).toMatchObject({
       side: "corp",
       type: "advance_card",
-      expiresAtStateVersion: 128,
+      expiresAtStateVersion: input.playerView.stateVersion,
       costs: [{ clicks: 1, credits: 1 }],
     });
     expect(selected.decisionDebug?.planFirstDecision).toMatchObject({
@@ -67,7 +69,7 @@ describe("meta489 native plan-owner regressions", () => {
       executionOrigin: {
         rootPlanInstanceId: parent,
         leafPlanInstanceId: parent,
-        stateVersion: 128,
+        stateVersion: input.playerView.stateVersion,
       },
     });
   });
@@ -75,6 +77,9 @@ describe("meta489 native plan-owner regressions", () => {
   it("retains the exact run parent through two root rezzes before exposing ICE", () => {
     const input = checkpoint("g27-d112");
     const selected = chooseAiAction(input);
+    // The approach position is deliberately redacted (hhq.i0); retain the
+    // exact historical actor-visible offer target, not a reconstructed hidden ID.
+    const smarteye = input.playerView.own.rig!.find(c => c.definitionId === 277)!;
     const expose = input.legalActions.find(
       (action) => action.payload?.approachIceExposeDecision === "expose",
     );
@@ -85,14 +90,14 @@ describe("meta489 native plan-owner regressions", () => {
         expectedPlanId("runner.expose_information", "ice:cgv"),
       executionOrigin: {
         rootPlanInstanceId: expectedPlanId("runner.pressure_central", "central:hq"),
-        stateVersion: 111,
+        stateVersion: input.playerView.stateVersion,
       },
     });
     expect(expose).toMatchObject({
       side: "runner",
-      expiresAtStateVersion: 111,
+      expiresAtStateVersion: input.playerView.stateVersion,
       payload: {
-        cardId: "c1pl",
+        cardId: smarteye.instanceId,
         iceId: "cgv",
       },
     });
@@ -103,9 +108,9 @@ describe("meta489 native plan-owner regressions", () => {
     (defect) => {
       const input = checkpoint("g27-d112");
       const event = input.eventTail.find(
-        (item) => item.stateVersionBefore === 109,
+        (item) => item.stateVersionBefore === input.playerView.stateVersion - 2,
       )!;
-      if (defect === "gap") event.stateVersionBefore = 108;
+      if (defect === "gap") event.stateVersionBefore = input.playerView.stateVersion - 3;
       if (defect === "actor") event.publicPayload.actor = "runner";
       if (defect === "server") event.publicPayload.serverId = "rd";
       expect(() => chooseAiAction(input)).toThrow(/window_origin_missing/);

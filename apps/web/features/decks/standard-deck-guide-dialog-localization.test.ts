@@ -17,6 +17,7 @@ import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
 import { StandardDeckGuideDialog } from "./StandardDeckGuideDialog";
+import { standardDeckPlan } from "./standard-deck-guide-ui";
 
 const messages = { de, en, fr };
 const guides = standardDeckGuidesData.guides as StandardDeckGuideEntry[];
@@ -59,6 +60,58 @@ const lang = (node: DefaultTreeAdapterTypes.Element) =>
   node.attrs.find((attribute) => attribute.name === "lang")?.value;
 
 describe("standard deck guide dialog localization", () => {
+  function planText(id: string, locale: AppLocale) {
+    const guide = guides.find((g) => g.standardDeckId === id)!;
+    const document = parseFragment(renderGuide(guide, locale));
+    const list = elements(document, (node) => node.tagName === "dl")[0]!;
+    expect(lang(list)).toBe(locale);
+    return elements(list, (node) => ["dt", "dd"].includes(node.tagName)).map(
+      nodeText,
+    );
+  }
+
+  it.each(APP_LOCALES)(
+    "explains the Fixer finish in %s without guessing AI support",
+    (locale) => {
+      const lines = planText("standard_runner_trq14_a5_2", locale);
+      const t = messages[locale].Decks.purpose;
+      expect(lines).toContain(t.plan.distinct);
+      expect(lines).toContain(
+        `${t.plan.goals.bad_publicity.replace("{points}", "7")} · ${t.plan.methods.runner_direct_publicity} (12 × Faked Hit)`,
+      );
+      expect(lines).not.toContain(t.unknown);
+      expect(lines).not.toContain(t.plan.goals.agenda_points);
+      expect(lines).toContain(t.difficulties.hard);
+    },
+  );
+
+  it("preserves competing goals and distinguishes conditional alternatives", () => {
+    const t = en.Decks.purpose.plan;
+    const express = planText("standard_corp_express_shutdown", "en");
+    expect(express).toContain(t.competing);
+    expect(express.join(" ")).toContain(t.methods.corp_agenda_scoring);
+    expect(express.join(" ")).toContain(t.methods.corp_tag_and_bag);
+    const mixed = planText("standard_corp_zoll_oder_zunder", "en");
+    expect(mixed).toContain(t.conditionalChoices);
+    expect(mixed.join(" ")).toContain(t.goals.agenda_points);
+    expect(mixed.join(" ")).toContain(t.goals.flatline);
+    expect(planText("standard_runner_blink_pressure_rig", "en")).toContain(
+      t.conditional,
+    );
+  });
+
+  it("binds the plan to side and published list version", () => {
+    const guide = guides.find(
+      (g) => g.standardDeckId === "standard_runner_trq14_a5_2",
+    )!;
+    expect(standardDeckPlan(guide, "corp")).toBeUndefined();
+    const stale = { ...guide, sourceDeckVersion: "changed" };
+    expect(renderGuide(stale, "en")).not.toContain("standardDeckGuidePurpose");
+    expect(
+      standardDeckPlan({ ...guide, standardDeckId: "local" }, "runner"),
+    ).toBeUndefined();
+  });
+
   it.each(APP_LOCALES)(
     "renders all guide references with the %s title, including cross-references",
     (locale) => {
@@ -69,9 +122,23 @@ describe("standard deck guide dialog localization", () => {
           locale,
         );
         const html = renderGuide(guide, locale);
+        const labels = messages[locale].Decks.purpose.plan;
+        const headings = [
+          labels.distinct,
+          labels.conditional,
+          labels.conditionalChoices,
+          labels.competing,
+        ];
+        expect(
+          headings.filter((label) => html.includes(`<dt>${label}</dt>`)),
+          id,
+        ).toHaveLength(1);
+        expect(html, id).not.toContain("Decks.purpose.plan.");
         const document = parseFragment(html);
-        expect(elements(document, (node) => node.tagName === "section").map(lang), id)
-          .toContain(prose);
+        expect(
+          elements(document, (node) => node.tagName === "section").map(lang),
+          id,
+        ).toContain(prose);
         expect(html, id).not.toContain("{deckName");
         const refs = [
           ...JSON.stringify(content).matchAll(/\{deckName(?::([^}]+))?\}/g),
@@ -79,8 +146,10 @@ describe("standard deck guide dialog localization", () => {
         const expected = refs.map(([, target]) =>
           [locale, standardDeckName(target ?? id, locale)].join("\u0000"),
         );
-        const rendered = elements(document, (node) => node.tagName === "bdi")
-          .map((node) => [lang(node), nodeText(node)].join("\u0000"));
+        const rendered = elements(
+          document,
+          (node) => node.tagName === "bdi",
+        ).map((node) => [lang(node), nodeText(node)].join("\u0000"));
         expect(rendered.sort(), id).toEqual(expected.sort());
       }
     },

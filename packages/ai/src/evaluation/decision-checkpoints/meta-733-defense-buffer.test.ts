@@ -1,4 +1,4 @@
-import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { afterEach, expect, it } from "vitest";
 import storedGame12 from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-733-g12-defense-buffer.json";
 import storedGame13 from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-733-g13-defense-buffer.json";
@@ -19,14 +19,16 @@ afterEach(resetResidentPlanPortfolioMemory);
 it.each([game12, game13])(
   "keeps the survival draw bound before installing deferred support in game $provenance.game",
   (fixture) => {
-    expect(Object.values(fixture.validation)).toEqual(Array(9).fill(true));
+    assertReplayFacts(fixture.validation);
     const input = structuredClone(fixture.input) as unknown as AiDecisionInputWithDeckCapabilities;
     const deckSnapshotId = input.ownDeckSnapshot?.deckSnapshotId;
     if (!deckSnapshotId) throw Error("Missing immutable deck snapshot");
     restoreAiRuntimeCheckpoint(input, deckSnapshotId, fixture.runtime as unknown as AiRuntimeCheckpointV1);
 
     const install = input.legalActions.find(
-      (action) => action.type === "install_card" && referencesDefaultDeckCard(action.actionId, 58),
+      (action) => action.type === "install_card" && input.playerView.own.gripOrHq.some(
+        card => card.instanceId === action.source && card.definitionId === 58,
+      ),
     );
     expect(install).toBeDefined();
     const decision = chooseAiAction(input);

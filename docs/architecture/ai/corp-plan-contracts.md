@@ -511,6 +511,17 @@ auf genau diese Karte mindert nur ihren Entwicklungswert. Die bisherige
 Gesamtexposition, die Wertungsreserve am letzten Klick und die Bedingungen
 für einen Wechsel bleiben bestehen.
 
+#### Vergleich der Punktexposition
+
+Für wiederholte Zugriffe addieren Bewertung und Diagnose die einzelnen
+Punktbeiträge mit kompensierter Summation nach Neumaier. So bleibt der
+Vergleich zwischen HQ und einem ungeschützten Fort bei gleicher Exposition
+stabil. Im [Aktentresor-Fall](../../../packages/ai/src/corp/hand-management/records-vault-repair.native.test.ts)
+ergeben zwei Punkte und drei F&E-Zugriffe zu je 0,1 Punkten in beiden
+Reihenfolgen 2,3 Punkte. Die ICE-Suche erbt daraus keinen Vorrang vor
+der sofort verfügbaren Reparatur. Eine tatsächliche Senkung der
+Punktexposition bleibt entscheidungswirksam.
+
 #### Einbau am letzten Klick
 
 Nur mit dem zusätzlichen Schalter `contestedInstall: true` darf der
@@ -2967,6 +2978,12 @@ Projektionsdienst. Das Remote-Modul besitzt weiterhin keine eigene ICE-,
 Agenda- oder Assetaktion. Sein Step fordert den gebundenen Provider an.
 
 ## 4. `corp.defend_servers`
+
+Bei [schlechter Publicity durch den Runner](../card-rules/runner-bad-publicity.md)
+bindet [Defense](../../../packages/ai/src/corp/defense/runner-bad-publicity-response.ts)
+auch einen allein angebotenen Verzicht an die aktuelle Wahl. Dieser
+Schritt hat weder Zielkarte noch Zielfort. Ein unvollständig beschriebenes
+Zahlungsangebot gilt nicht als reiner Verzicht.
 
 ### Explizit unbekannte Wirkung einer Rez-Sortenwahl
 
@@ -8281,6 +8298,11 @@ Executor und StateVersion. Er wählt keine Ersatzmenge. Parameterregressionen
 prüfen optionale leere Mengen, mehrere Ziele und ungültige Grenzen; native
 Tests von Wir kennen deine Freunde 663 sichern weiterhin den unveränderten
 Punish-Owner, öffentliche und verdeckte Slots, Zahlung und Replay.
+
+Bei 498 bestimmt die Korp die Ablagereihenfolge. Der Resolver übernimmt
+die vorab gebundenen Slots in dieser Reihenfolge und prüft die Ordnung
+gegen den Kartenvertrag. Die Schadensfolgen ordnet die Engine getrennt
+von den Zielen. Die ungeordnete Auswahl von 663 bleibt unverändert.
 
 ## Installierte HQ-/Archivfunktionen und ihre Reparatur
 

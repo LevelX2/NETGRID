@@ -71,6 +71,7 @@ import {
 } from "./SecurityPurgeChoicePanel";
 import { type DisplayVisibleCard } from "../cards/card-view-model";
 import { useCardDisplayPresentations } from "../cards/card-display-settings";
+import { useWindowHoldControls } from "../settings/WindowHoldControls";
 import { actionPresentationText } from "../../i18n/action-presentation";
 import { publicCardTitle } from "../../app/public-card-presentation";
 import {
@@ -151,6 +152,7 @@ export function LegalActionsPanel({
   const locale = useLocale();
   const cardChoiceT = useTranslations("Actions.cardChoice");
   const cardPresentationsById = useCardDisplayPresentations();
+  const windowHold = useWindowHoldControls();
   const iceRepairSelection = useContext(IceCounterRepairSelectionContext);
   if (iceRepairSelection?.active)
     return (
@@ -163,6 +165,15 @@ export function LegalActionsPanel({
   const menuActions = (actions: LegalAction[]) =>
     iceRepairSelection ? iceCounterRepairMenuActions(actions) : actions;
   const actionLabels = (action: LegalAction) => {
+    // A preference change is confirmed without replacing the current offer.
+    if (
+      windowHold?.mode === "reinforced" &&
+      action.side === "runner" &&
+      action.type === "end_turn" &&
+      action.source === "game_rule" &&
+      action.payload?.runnerEndTurnFinal !== true
+    )
+      return { label: actionPresentationText(locale, "actionBeginTurnEnd") };
     const advance = normalAdvanceActionPresentation(
       action,
       cardPresentationsById,

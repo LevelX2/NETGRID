@@ -104,7 +104,9 @@ describe("match e653f50a Corp remediation decision checkpoints", () => {
       expect(paid.state.cardInstances[encoder.instanceId]!.rezzed).toBe(true);
       expect(paid.state.corp.credits).toBe(before.corp.credits);
       expect(paid.state.corp.clicks).toBe(before.corp.clicks);
-      expect(paid.state.corp.servers).toEqual(before.corp.servers);
+      const archivesIce = (state: typeof before) =>
+        state.corp.servers.find(s => s.id === "archives")!.ice;
+      expect(archivesIce(paid.state)).toEqual(archivesIce(before));
     }
   });
 });

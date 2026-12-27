@@ -21,7 +21,7 @@ import { type CorpCentralDefenseAllocation } from "./corp-central-defense-alloca
 import { type CorpCentralDefenseDirectInstallRouteState } from "../../runtime/corp-economy/corp-defensive-draw";
 import {
   corpRestrictedRezPreparationCandidates,
-  currentCorpRestrictedCreditBanks,
+  storedCorpRestrictedRezCredits,
 } from "../../runtime/corp-restricted-credit-reserve";
 import { hasExactNonNegativeCostProfile } from "../../runtime/exact-action-cost-facts";
 import { technicalIdCompare } from "../../runtime/runtime-identifiers";
@@ -105,12 +105,11 @@ export function corpLayeredIceStagingParent(
   serverId: string,
   materialImmediateLiquidityAlternativeExists: boolean,
   exactExecutableScoreProjectAvailable: boolean,
+  onSkip?: (reason: "liquidity" | "executable_score") => void,
 ): CorpLayeredIceStagingParent | undefined {
-  if (
-    (serverId !== "new_remote" && !isRemoteServerId(serverId)) ||
-    materialImmediateLiquidityAlternativeExists ||
-    exactExecutableScoreProjectAvailable
-  ) {
+  if (serverId !== "new_remote" && !isRemoteServerId(serverId)) return undefined;
+  if (materialImmediateLiquidityAlternativeExists || exactExecutableScoreProjectAvailable) {
+    onSkip?.(materialImmediateLiquidityAlternativeExists ? "liquidity" : "executable_score");
     return undefined;
   }
   const scoreParent = scoreProjects.find(
@@ -199,16 +198,7 @@ function corpTerminalServerRezReserveSignals(
       hasActiveCentralStop(input, serverId))
   )
     return [];
-  const storedRestrictedCredits = Math.max(
-    0,
-    ...currentCorpRestrictedCreditBanks(input)
-      .filter(
-        (bank) =>
-          bank.advancementCounters > 0 &&
-          bank.generalCreditsAvailable === input.playerView.own.credits,
-      )
-      .map((bank) => bank.creditsPerCounter * bank.advancementCounters),
-  );
+  const storedRestrictedCredits = storedCorpRestrictedRezCredits(input);
   const reserveCandidate = server.ice
     .flatMap((ice) => {
       const quote = ice.effectiveRezCostQuote;

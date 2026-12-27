@@ -1,3 +1,4 @@
+import { assertReplayFacts } from "../test-fixtures/compact-input.test-support";
 import { currentOffer } from "../test-fixtures/current-offer.test-support";
 import { expectedRunnerDefenseId } from "../test-fixtures/current-plan-binding.test-support";
 import { syntheticCardDefinitionId } from "@netgrid/engine/test-fixtures/synthetic-card-definition-id";
@@ -48,7 +49,7 @@ it("quotes zero liquid payment for the Engine-legal restricted tag removal", () 
   });
 });
 it("materializes the original defense step rather than failing current route admission", () => {
-  expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
+  assertReplayFacts(cp.validation);
   const { input, action } = source();
   restoreAiRuntimeCheckpoint(
     input,

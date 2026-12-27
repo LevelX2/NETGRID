@@ -58,16 +58,19 @@ describe("turn-planner shadow behavior-baseline regressions", () => {
     );
     const agendaServerId =
       summary.actionSequence[agendaInstallIndex]?.targetServerId;
+    const isProtectedRemoteIceInstall = (
+      entry: (typeof summary.actionSequence)[number],
+      index: number,
+    ) =>
+      (agendaInstallIndex < 0 || index < agendaInstallIndex) &&
+      entry.side === "corp" &&
+      entry.actionType === "install_card" &&
+      entry.targetCardType === "ice" &&
+      isRemoteServerId(entry.targetServerId) === true &&
+      (agendaInstallIndex < 0 || entry.targetServerId === agendaServerId) &&
+      entry.planKind === "corp.defend_servers";
     const protectedRemoteIceInstallIndex = summary.actionSequence.findIndex(
-      (entry, index) =>
-        (agendaInstallIndex < 0 || index < agendaInstallIndex) &&
-        entry.side === "corp" &&
-        entry.actionType === "install_card" &&
-        entry.targetCardType === "ice" &&
-        (agendaInstallIndex < 0 ||
-          entry.targetServerId === agendaServerId ||
-          entry.targetServerId === "new_remote") &&
-        entry.planKind === "corp.defend_servers",
+      isProtectedRemoteIceInstall,
     );
     const corpActionDiagnostic = JSON.stringify(
       summary.actionSequence

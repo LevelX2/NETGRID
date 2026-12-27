@@ -1,6 +1,5 @@
 import { currentRunnerResourceModel } from "../../test-fixtures/current-runner-resource-model.test-support";
 import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
-import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
 import { beforeEach, describe, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildAiDecisionInputDto } from "../../input-dto";
@@ -42,7 +41,11 @@ describe("pairing 560: current Defense draw-plus-credit head", () => {
         );
         if (!action?.runnerDrawTaxQuote?.complete || !action.payload)
           throw Error("Expected a complete draw quote on the selected action");
-        expect(referencesDefaultDeckCard(action.source, 391)).toBe(true);
+        expect(
+          input.playerView.own.rig?.find(
+            (card) => card.instanceId === action.source,
+          )?.definitionId,
+        ).toBe(391);
         expect(action.payload).toMatchObject({
           gainCreditsAmount: 1,
           drawCardsAmount: action.runnerDrawTaxQuote.drawCount,

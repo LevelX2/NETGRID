@@ -1,5 +1,6 @@
 // Review the actual published English faces beside their existing German editions.
 import assert from "node:assert/strict";
+import { galleryImageReader, gallerySheetDirectory } from "./lib/card-gallery-images.mjs";
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -9,7 +10,9 @@ import { format } from "prettier";
 import { validateFullCardImage } from "../packages/card-images/src/full-card-encoding.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
+const readImage = await galleryImageReader(root);
 const directory = path.join(root, "docs/ui-designsets/corporation-agendas");
+const sheets = gallerySheetDirectory(root, directory);
 const manifest = JSON.parse(
   await readFile(
     path.join(root, "data/card-assets/corporation-agendas/cards.images.json"),
@@ -33,7 +36,7 @@ const esc = (s) =>
     .replaceAll('"', "&quot;");
 for (const card of manifest.cards)
   for (const locale of ["en", "de"]) {
-    const bytes = await readFile(fullFile(card, locale));
+    const bytes = readImage(fullFile(card, locale));
     assert.equal(
       createHash("sha256").update(bytes).digest("hex"),
       (locale === "en" ? card.en : card.existingGermanFace).sha256,
@@ -82,7 +85,7 @@ try {
   for (let start = 0; start < manifest.cards.length; start += 10) {
     const rows = [];
     for (const card of manifest.cards.slice(start, start + 10)) {
-      const png = await readFile(fullFile(card, "en"));
+      const png = readImage(fullFile(card, "en"));
       rows.push(
         `<figure><figcaption>${esc(card.title.en)}</figcaption><img src="data:image/webp;base64,${png.toString("base64")}"></figure>`,
       );
@@ -95,7 +98,7 @@ try {
       for (const image of document.images) await image.decode();
     });
     await page.screenshot({
-      path: path.join(directory, `review-en-${start / 10 + 1}.png`),
+      path: path.join(sheets, `review-en-${start / 10 + 1}.png`),
       fullPage: true,
     });
   }
@@ -103,5 +106,5 @@ try {
   await browser.close();
 }
 console.log(
-  `Created bilingual comparison gallery and 5 English review sheets: ${directory}`,
+  `Created bilingual comparison gallery and 5 English review sheets: ${sheets}`,
 );

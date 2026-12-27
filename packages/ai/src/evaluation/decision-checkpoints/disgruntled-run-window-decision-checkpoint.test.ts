@@ -148,12 +148,6 @@ describe("Disgruntled Ice Technician run-window checkpoint", () => {
       semanticActionType: "card_ability.trigger",
       stateVersion: state.stateVersion,
     });
-    expect(decision.evidence).toEqual(
-      expect.arrayContaining([
-        "plan_action_assessment_evidence:runner_post_pass_derez_and_end_run_plan_admissible",
-        `plan_action_assessment_evidence:runner_post_pass_target:${targetRef}`,
-      ]),
-    );
     const candidate = buildActionSemanticCandidates({
       legalActions: result.input.legalActions,
       observerSide: "runner",

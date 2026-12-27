@@ -55,7 +55,7 @@ describe("PlayStrengthCalibrationBenchmark", () => {
     expect(benchmark.averageTopScore).toBeGreaterThan(0);
     expect(benchmark.blockedActionCount).toBe(0);
     expect(benchmark.mistakeCountByClass.illegal_action).toBe(1);
-    expect(benchmark.agreementWithRuntime).toEqual({
+    expect(benchmark.agreementWithRuntime).toMatchObject({
       agreed: 1,
       total: 3,
       rate: 0.333,

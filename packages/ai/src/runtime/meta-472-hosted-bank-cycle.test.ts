@@ -1,6 +1,6 @@
 import { expectCurrentPlanBinding } from "../test-fixtures/current-plan-binding.test-support";
 import type { ScoreState } from "../plans/corp-core-plan-contracts";
-import { restoreFixtureInput } from "../test-fixtures/compact-input.test-support";
+import { assertReplayFacts, restoreFixtureInput } from "../test-fixtures/compact-input.test-support";
 import { planInstanceIdForProposal } from "../plans/plan-instance";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
@@ -18,6 +18,7 @@ import {
   corpHostedBankCycleForParentFunding,
 } from "../corp/economy/hosted-credit-bank-cycle";
 import { buildActionSemanticCandidates } from "../action-semantic-candidate";
+import type { IncomeRefusal } from "../corp/economy/campaign-review";
 import { corpVisibleCardEconomyWithdrawals } from "../corp/economy/economy-signals";
 import { restoreResidentPlanPortfolioMemorySnapshot } from "../plans/resident-plan-portfolio-memory";
 import { restoreStrategicIntentMemorySnapshot } from "../strategic-intent-memory";
@@ -128,7 +129,7 @@ function currentCashoutCheckpoint() {
   };
 }
 
-function currentWithdrawalSignals(input: AiDecisionInputWithDeckCapabilities) {
+function currentWithdrawalSignals(input: AiDecisionInputWithDeckCapabilities, checks: IncomeRefusal[] = []) {
   return corpVisibleCardEconomyWithdrawals(
     input,
     buildActionSemanticCandidates({
@@ -136,13 +137,14 @@ function currentWithdrawalSignals(input: AiDecisionInputWithDeckCapabilities) {
       observerSide: "corp",
       stateVersion: input.playerView.stateVersion,
     }),
+    { checks },
   );
 }
 
 describe("SP-456 exact current all-pool withdrawal at R6 G1/D200", () => {
   it("selects the native fifteen-credit cashout through the existing Economy plan, step and route", () => {
     const cp = currentCashoutCheckpoint();
-    expect(Object.values(cp.validation).every(Boolean)).toBe(true);
+    assertReplayFacts(cp.validation);
     restoreStrategicIntentMemorySnapshot(
       cp.input,
       cp.runtime.strategicIntent,
@@ -196,8 +198,15 @@ describe("SP-456 exact current all-pool withdrawal at R6 G1/D200", () => {
     const source = input.playerView.servers
       .flatMap((server) => server.root)
       .find((card) => card.instanceId === cashout.source)!;
+    const checks: IncomeRefusal[] = [];
+    expect(currentWithdrawalSignals(input, checks)).toHaveLength(1);
+    expect(checks).toEqual([]);
     source.counters!.bit = 14;
-    expect(currentWithdrawalSignals(input)).toEqual([]);
+    expect(currentWithdrawalSignals(input, checks)).toEqual([]);
+    expect(checks).toEqual([{
+      action: cashout.actionId, version: input.playerView.stateVersion,
+      source: cashout.source, kind: "activated_card_ability", reason: "source",
+    }]);
   });
 });
 

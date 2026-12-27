@@ -164,7 +164,7 @@ export function deckFormatComparison(
   );
 }
 
-function availableCardsById(): DeckValidationContext["cardsById"] {
+export function availableCardsById(): DeckValidationContext["cardsById"] {
   return testCardsEnabledFromEnvironment(process.env)
     ? allCardsById
     : releaseCardsById;

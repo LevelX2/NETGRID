@@ -1,4 +1,9 @@
 import {
+  loanSetup,
+  sellCards,
+  mixedDeparture,
+} from "../../../../tests/project-lion/loan-fixture";
+import {
   createGameAfterSetup,
   getPlayerView,
   hashState,
@@ -10,6 +15,7 @@ import { IntlProvider } from "use-intl/react";
 import { expect, it } from "vitest";
 import {
   apply,
+  applyChoice,
   MECHANIC_SMOKE_DECKS,
   moveRunnerCardToGrip,
   toRunnerTurn,
@@ -39,14 +45,55 @@ function installedLoan(credits: number) {
     }),
   );
   const id = moveRunnerCardToGrip(initial, 380);
-  const before = apply(
+  const installed = apply(
     initial,
     "runner",
     (a) => a.type === "install_card" && a.source === id,
   );
-  before.runner.credits = credits;
+  installed.runner.credits = credits;
+  const before = apply(
+    installed,
+    "runner",
+    (a) => a.payload?.runnerEndTurnActionsForgone === installed.runner.clicks,
+  );
   return { before, id };
 }
+it("reports an early move to turn end separately from the final pass", () => {
+  const { before } = installedLoan(10);
+  for (const side of ["runner", "corp"] as const) {
+    const event = getPlayerView(before, side).publicEvents.at(-1)!;
+    expect(event.publicPayload.runnerEndTurnActionsForgone).toBe(3);
+    expect(event.publicPayload.nextTurnSide).toBeUndefined();
+    for (const locale of ["de", "en", "fr"] as const) {
+      const html = renderToStaticMarkup(
+        <IntlProvider
+          locale={locale}
+          messages={messages[locale]}
+          timeZone="UTC"
+        >
+          <ChroniclePanel
+            events={[event]}
+            side={side}
+            cardDetailsById={{}}
+            cardPresentationsById={{ 380: { title: source } }}
+            displayMode="text-card"
+            detailMode="simple"
+            cardLanguage="en"
+            onFocusCard={() => {}}
+          />
+        </IntlProvider>,
+      );
+      expect(accessibleCreditText(html)).toContain(
+        {
+          de: "auf 3 Aktionen verzichtet",
+          en: "gave up 3 actions",
+          fr: "renonce à 3 actions",
+        }[locale],
+      );
+    }
+  }
+});
+
 function leave(credits: number) {
   const { before, id } = installedLoan(credits);
   const final = apply(
@@ -417,3 +464,86 @@ it("rejects a partial payment falsely reporting a settled obligation (controlled
     formatChronicleEffectItems(event, "corp", { 380: { title: source } }),
   ).toThrow("chronicle_leave_play_payment_invalid");
 });
+
+it.each([278, 223])(
+  "LION-23 renders the sale and the payment outcome after %i",
+  (def) => {
+    const { s, loan, event } = loanSetup(def);
+    const open = apply(
+      s,
+      "runner",
+      (a) => a.type === "play_event" && a.source === event,
+    );
+    const end = sellCards(open, [loan]);
+    const lost = def === 278;
+    checkSaleChronicle(end, loan, lost, 2);
+  },
+);
+it.each([true, false])(
+  "LION-28 renders ordered payment and sale outcomes (immediate loss %s)",
+  (lost) => {
+    const { opening, ids } = mixedDeparture();
+    const held = sellCards(opening, ids);
+    let end = applyChoice(held, "runner", lost ? "payment" : "damage");
+    if (!lost)
+      end = applyChoice(
+        end,
+        "runner",
+        end.pendingChoice!.options.find((o) => o.id !== "pass")!.id,
+      );
+    checkSaleChronicle(end, ids[1]!, lost, lost ? 3 : 4);
+  },
+);
+function checkSaleChronicle(
+  end: ReturnType<typeof sellCards>,
+  loan: string,
+  lost: boolean,
+  count: number,
+) {
+  for (const side of ["runner", "corp"] as const) {
+    const events = getPlayerView(end, side).publicEvents;
+    for (const locale of ["de", "en", "fr"] as const) {
+      const t = createTranslator({
+        locale,
+        messages: messages[locale],
+        namespace: "Chronicle",
+        onError(e) {
+          throw e;
+        },
+      });
+      const html = renderToStaticMarkup(
+        <IntlProvider
+          locale={locale}
+          messages={messages[locale]}
+          timeZone="UTC"
+        >
+          <ChroniclePanel
+            events={events.slice(-count)}
+            turnContextEvents={events}
+            side={side}
+            cardDetailsById={{}}
+            cardPresentationsById={{
+              380: { title: source },
+              1064: { title: "Mateo, Apprentice Incompetent" },
+              290: { title: "Arasaka" },
+              402: { title: "Agenda" },
+              312: { title: "misc.for-sale" },
+            }}
+            displayMode="text-card"
+            detailMode="full"
+            cardLanguage="en"
+            onFocusCard={() => {}}
+          />
+        </IntlProvider>,
+      );
+      const text = accessibleCreditText(html);
+      const outcome = t(
+        lost ? "details.leavePlayLost" : "details.leavePlayPaid",
+        { subject: t("actor.you"), source, amount: 10, paid: lost ? 0 : 10 },
+      ).replace(/^.*?:\s*/u, "");
+      expect(text.split(outcome)).toHaveLength(2);
+      expect(text).toContain("misc.for-sale");
+      expect(text).not.toContain(loan);
+    }
+  }
+}

@@ -205,9 +205,10 @@ it("lets the Run parent release a native persistent lock after two actual payout
   expect(decision.actionId).toBe(release.actionId);
   expect(decision.reasonCode).toBe("plan_first.runner.pressure_central");
   expect(decision.fallbackUsed).toBe(false);
-  expect(decision.evidence).toContain(
-    "plan_step_capability:pressure_hq_access",
-  );
+  expect(decision.decisionDebug?.planFirstDecision?.route).toMatchObject({
+    capabilityId: "pressure_hq_access",
+    actionId: release.actionId,
+  });
   const portfolioBefore = residentPlanPortfolioSnapshot(input);
   expect(portfolioBefore?.instances.find(
     (instance) => instance.instanceId === portfolioBefore?.executorInstanceId,

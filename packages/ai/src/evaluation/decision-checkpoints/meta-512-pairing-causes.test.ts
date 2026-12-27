@@ -135,11 +135,11 @@ it.each([
     let state = r.state;
     for (let i = 0; i < steps; i++) {
       const input = i === 0 ? r.input : liveInput(state, r.cp);
-      const { decision, pf } = decide(input, state);
+      const { decision, pf, action } = decide(input, state);
       if (i < steps - 1 || input.legalActions.length > 1)
         expect(pf.selectedPlan?.moduleId).toBe("runner.convert_run_window");
       else expect(pf.leafExecutorInstanceId).toBe("rules.window_resolution");
-      if (i < steps - 1) expect(decision.actionId).toContain("c1rl");
+      if (i < steps - 1) expect(action.source).toBe("c1rl");
       else
         expect(
           input.legalActions.find((a) => a.actionId === decision.actionId)

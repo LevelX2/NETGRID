@@ -24,10 +24,15 @@ import {
 import { productionBindingsSchema } from "./lib/card-production-bindings.mjs";
 import { prepareCardAssetPublication } from "./prepare-card-asset-publication.mjs";
 import { deliverCardAssets } from "./card-asset-delivery.mjs";
-import { fetchCardAssets } from "./fetch-card-assets.mjs";
+import {
+  createPublicAssetReader,
+  fetchCardAssets,
+} from "./fetch-card-assets.mjs";
+import { actionsMetadataFetch } from "./ci-asset-metadata.mjs";
 import { resolveSelection, verifyCardAssets } from "./sync-card-assets.mjs";
 import {
   readCardAssetWorkspace,
+  writeCardAssetWorkspaceConfig,
   workspaceConfigPath,
 } from "./lib/card-asset-workspace.mjs";
 import {
@@ -307,6 +312,75 @@ async function initial(f) {
   return { game, production, g, p };
 }
 
+test("CI metadata is pinned and a denial, redirect or transport failure never retries anonymously", async () => {
+  const token = "synthetic-test-value";
+  let attempts = 0;
+  const anonymous = async () => {
+    attempts++;
+    throw Error("unexpected anonymous request");
+  };
+  assert.throws(() => actionsMetadataFetch(""), /metadata_token_required/);
+  const guarded = actionsMetadataFetch(token, anonymous);
+  const options = {
+    credentials: "omit",
+    redirect: "manual",
+    method: "GET",
+    headers: { Accept: "application/vnd.github+json" },
+  };
+  for (const url of [
+    binary + "tag/game.zip",
+    api + "-other/releases",
+    api + "/../else",
+    api.replace("api.github.com", "example.org"),
+  ])
+    await assert.rejects(guarded(url, options), /metadata_request_invalid/);
+  await assert.rejects(
+    guarded(api, { ...options, redirect: "follow" }),
+    /metadata_request_invalid/,
+  );
+  await assert.rejects(
+    guarded(api, { ...options, method: "POST" }),
+    /metadata_request_invalid/,
+  );
+  assert.equal(attempts, 0);
+  for (const status of [302, 401, 403, 429, 0]) {
+    attempts = 0;
+    const metadata = actionsMetadataFetch(token, async (url, request) => {
+      attempts++;
+      assert.equal(url, api);
+      assert.equal(request.headers.Authorization, "Bearer " + token);
+      if (!status) throw Error(token);
+      return new Response(token, {
+        status,
+        headers: {
+          location: "https://example.org/",
+          "x-ratelimit-remaining": "0",
+          "x-untrusted": token,
+        },
+      });
+    });
+    const reader = createPublicAssetReader(anonymous, metadata);
+    await assert.rejects(
+      reader.getRelease("assets-game-v1", "game"),
+      (error) => {
+        assert.match(
+          error.message,
+          status
+            ? new RegExp(
+                "actions_http:repository:" +
+                  status +
+                  " metadata_requests=1 x-ratelimit-remaining=0$",
+              )
+            : /actions_request:repository metadata_requests=1$/,
+        );
+        assert.ok(!error.message.includes(token));
+        return true;
+      },
+    );
+    assert.equal(attempts, 1);
+  }
+});
+
 test("8a: cold game, warm software-only, one new hash retains older immutable ZIP; mixed cold/fresh read exactly required sources", async (t) => {
   const f = fixture(t),
     first = await initial(f);
@@ -433,6 +507,116 @@ test("8a: cold game, warm software-only, one new hash retains older immutable ZI
   assert.ok(proof.offlineVerified);
 });
 
+test("CI revalidates the public production ZIP and fully checks a 304 cache hit", async (t) => {
+  const f = fixture(t);
+  const { production, p } = await initial(f);
+  const archive = p.index.archives[0];
+  const validator = '"production-1"';
+  const packages = f.paths("ci-cache").packages;
+  const zip = path.join(packages, archive.name);
+  const target = "https://release-assets.githubusercontent.com/probe";
+  let scenario = "cold";
+  const apiCalls = [],
+    downloads = [];
+  const remote = transport(f.remote);
+  async function fetcher(url, options) {
+    const headers = new Headers(options.headers);
+    assert.equal(headers.has("authorization"), false);
+    assert.equal(options.redirect, "manual");
+    const conditional = headers.get("if-none-match");
+    if (url.endsWith(".zip") || url === target) {
+      assert.equal(conditional, scenario === "cold" ? null : validator);
+      if (url !== target)
+        return new Response(null, {
+          status: 302,
+          headers: { location: target },
+        });
+      downloads.push(scenario);
+      if (scenario === "denied") return new Response(null, { status: 403 });
+      if (
+        scenario === "cold" ||
+        scenario === "fresh" ||
+        scenario === "changed"
+      ) {
+        const bytes = Buffer.from(
+          f.remote.get(p.choice.releaseTag).files.get(archive.name),
+        );
+        if (scenario === "changed") bytes[0] ^= 1;
+        return new Response(bytes, { headers: { etag: validator } });
+      }
+      return new Response(null, {
+        status: 304,
+        headers: { etag: scenario === "mismatch" ? '"other"' : validator },
+      });
+    }
+    assert.equal(conditional, null);
+    apiCalls.push(url);
+    const response = await remote.fetcher(url, options);
+    if (scenario === "mutated" && url.includes("/releases/tags/"))
+      return Response.json({ ...(await response.json()), immutable: false });
+    return response;
+  }
+  async function run(name) {
+    scenario = name;
+    // Each runner starts with a fresh store and consumer. Only ZIPs and
+    // validators are restored. Force a fresh index even when present.
+    return deliverCardAssets({
+      ...f.opts("production", production, { fetcher }, name),
+      packages,
+      revalidateProduction: true,
+    });
+  }
+  const cold = await run("cold");
+  assert.equal(cold.downloadedImageBytes, archive.byteSize);
+  assert.equal(readFileSync(zip + ".etag", "utf8"), validator);
+  apiCalls.length = 0;
+  const warm = await run("warm");
+  assert.equal(warm.downloadedImageBytes, 0);
+  assert.equal(warm.downloadedIndexBytes, p.choice.indexByteSize);
+  assert.deepEqual(warm.cachedArchives, [archive.name]);
+  assert.deepEqual(warm.archiveReads, cold.archiveReads);
+  assert.equal(warm.archiveBytes, archive.byteSize);
+  assert.equal(warm.bindings, cold.bindings);
+  assert.equal(
+    hash(readFileSync(path.join(warm.consumer, production[0].logicalPath))),
+    production[0].sha256,
+  );
+  assert.ok(apiCalls.includes(api));
+  assert.ok(apiCalls.some((url) => url.includes("/git/ref/tags/")));
+  assert.ok(apiCalls.some((url) => url.includes("/assets?")));
+  assert.ok(apiCalls.some((url) => url.endsWith(".index.json")));
+  assert.deepEqual(downloads, ["cold", "warm"]);
+  const refreshed = await run("fresh");
+  assert.equal(refreshed.downloadedImageBytes, archive.byteSize);
+  assert.deepEqual(refreshed.cachedArchives, []);
+  for (const [name, reason] of [
+    ["changed", /asset_digest/],
+    ["denied", /anonymous_download_http/],
+    ["mismatch", /archive_validator_mismatch/],
+    ["mutated", /published_immutable_release_required/],
+  ])
+    await assert.rejects(run(name), reason);
+  for (const bad of [
+    "*",
+    'W/"weak"',
+    '"a", "b"',
+    validator + "\r\nAuthorization: test",
+  ]) {
+    writeFileSync(zip + ".etag", bad);
+    await assert.rejects(run("invalid-validator"), /archive_validator_invalid/);
+  }
+  writeFileSync(zip + ".etag", validator);
+  const corrupt = readFileSync(zip);
+  corrupt[0] ^= 1;
+  writeFileSync(zip, corrupt);
+  await assert.rejects(run("corrupt"), /card_asset_archive/);
+  assert.deepEqual(readFileSync(zip), corrupt);
+  assert.equal(
+    hash(readFileSync(path.join(warm.consumer, production[0].logicalPath))),
+    production[0].sha256,
+  );
+});
+
 test("8a: production independent incremental source and removed whole archive remains reusable without normal download", async (t) => {
   const f = fixture(t),
     first = await initial(f);
@@ -495,6 +679,40 @@ test("8a: production independent incremental source and removed whole archive re
   );
   assert.equal(choiceFile(f.root).game.imageBasis, base);
   assert.equal(choiceFile(f.root).production.imageBasis, "c".repeat(40));
+  // Only ZIPs from the bound sources can be reused. A cache hit must
+  // still check the immutable historical release owning the whole part.
+  const packages = f.paths("p3-cold").packages;
+  const oldArchive = first.p.index.archives[0].name;
+  const etag = '"historical"';
+  const fromCache = (name, network) =>
+    deliverCardAssets({
+      ...f.opts("production", reintroduced, network, name),
+      packages,
+      revalidateProduction: true,
+    });
+  await assert.rejects(
+    fromCache("no-validator", transport(f.remote)),
+    /cache_archive_validator/,
+  );
+  writeFileSync(path.join(packages, oldArchive + ".etag"), etag);
+  const remote = transport(f.remote, (url, response) =>
+    url.endsWith("/" + oldArchive)
+      ? new Response(null, { status: 304, headers: { etag } })
+      : response,
+  );
+  const cached = await fromCache("historical", remote);
+  assert.deepEqual(cached.cachedArchives, [oldArchive]);
+  assert.equal(cached.downloadedImageBytes, 0);
+  assert.ok(remote.calls.includes(api + "/git/ref/tags/assets-production-v1"));
+  const denied = transport(f.remote, (url, response) =>
+    url.endsWith("/git/ref/tags/assets-production-v1")
+      ? new Response(null, { status: 403 })
+      : response,
+  );
+  await assert.rejects(
+    fromCache("denied-history", denied),
+    /anonymous_http:tag_ref:403/,
+  );
 });
 
 test("8a: mismatched index, old release, missing/corrupt delta and corrupt local content fail without changing existing selection", async (t) => {
@@ -520,6 +738,27 @@ test("8a: mismatched index, old release, missing/corrupt delta and corrupt local
   const g2 = f.publish("game", "assets-game-v2", delta, next);
   f.select(g2, first.p);
   const negative = [
+    [
+      "interrupted",
+      (url, response) => {
+        if (!url.endsWith("/" + g2.plan.assets[0].name)) return response;
+        const prefix = f.remote
+          .get("assets-game-v2")
+          .files.get(g2.plan.assets[0].name)
+          .subarray(0, 32);
+        return new Response(
+          new ReadableStream({
+            start(controller) {
+              controller.enqueue(prefix);
+            },
+            pull(controller) {
+              controller.error(new Error("connection reset"));
+            },
+          }),
+        );
+      },
+      /transfer_interrupted/,
+    ],
     [
       "missing",
       (url, r) =>
@@ -573,6 +812,15 @@ test("8a: mismatched index, old release, missing/corrupt delta and corrupt local
       configureWorkspace: "web",
     };
     await assert.rejects(deliverCardAssets(request), match, name);
+    assert.equal(
+      existsSync(path.join(request.target, "game", g2.choice.indexSha256)),
+      false,
+    );
+    assert.deepEqual(readdirSync(request.packages), []);
+    const active = readCardAssetWorkspace({ root: f.root });
+    for (const row of first.game) {
+      assert.equal(active.resolveGameImage(row).sha256, row.sha256);
+    }
     assert.deepEqual(
       readFileSync(path.join(f.root, workspaceConfigPath)),
       oldConfig,
@@ -749,6 +997,7 @@ test("8a: actual delivery CLI uses independent current text collectors and expli
     path.join(f.root, "packages/catalog/src/index.ts"),
     'export const createRuntimeCardsById=()=>({1:{catalogCardId:1,printingId:"alpha",setId:"classic",type:"program"}});\n',
   );
+  writeCardAssetWorkspaceConfig({ root: f.root, mode: "git", profile: "full" });
   const gCurrent = (
     await (
       await import("./lib/card-asset-bindings.mjs")
@@ -855,6 +1104,83 @@ globalThis.fetch=async (url,options)=>{
   const production = run("production");
   assert.equal(production.basis, next);
   assert.equal(production.bindings, 1);
+  // Run the two CI entry points against the same fixed responses. Neither
+  // the public URLs nor a redirected asset may receive an Actions token.
+  const ciPreload = path.join(f.parent, "actions-transport.mjs");
+  const ci = path.join(import.meta.dirname, "ci-asset-metadata.mjs");
+  const ciPaths = f.paths("ci");
+  put(
+    ciPreload,
+    `import assert from "node:assert/strict";
+const responses=${JSON.stringify(responses)};
+const cdn="https://release-assets.githubusercontent.com/synthetic/";
+globalThis.fetch=async (url,options)=>{
+  assert.equal(options.credentials,"omit");
+  assert.equal(options.redirect,"manual");
+  assert.equal(options.method,"GET");
+  const headers=new Headers(options.headers);
+  assert.equal(headers.has("Cookie"),false);
+  const apiRequest=url.startsWith("https://api.github.com/");
+  assert.equal(headers.get("Authorization"),apiRequest?"Bearer synthetic-test-value":null);
+  if(url.startsWith("${binary}"))
+    return new Response(null,{status:302,headers:{location:cdn+url.slice("${binary}".length)}});
+  const response=responses[url.replace(cdn,"${binary}")];
+  assert.ok(response);
+  if(apiRequest) return Response.json(response.json);
+  return new Response(Buffer.from(response.bytes,"base64"));
+};`,
+  );
+  const runCI = (operation, args) =>
+    JSON.parse(
+      execFileSync(
+        process.execPath,
+        [
+          "--import",
+          pathToFileURL(ciPreload).href,
+          ci,
+          operation,
+          "--root",
+          f.root,
+          ...args,
+        ],
+        {
+          cwd: path.resolve(import.meta.dirname, ".."),
+          env: {
+            ...process.env,
+            NETGRID_ASSET_METADATA_TOKEN: "synthetic-test-value",
+          },
+          encoding: "utf8",
+        },
+      ),
+    );
+  for (const kind of ["game", "production"]) {
+    const report = runCI("delivery", [
+      "--kind",
+      kind,
+      "--store",
+      ciPaths.store,
+      "--target",
+      ciPaths.target,
+      "--packages",
+      ciPaths.packages,
+    ]);
+    assert.ok(report.downloadedImageBytes > 0);
+    assert.equal(
+      report.indexSha,
+      kind === "game" ? first.indexSha : production.indexSha,
+    );
+  }
+  const indexOut = path.join(f.parent, "ci-public-index");
+  const publicIndex = runCI("index", ["--out", indexOut]);
+  assert.equal(publicIndex.gameAssets.indexSha256, first.indexSha);
+  const offlineIndex = runCI("index", [
+    "--out",
+    path.join(f.parent, "ci-local-index"),
+    "--index",
+    publicIndex.indexFile,
+  ]);
+  assert.deepEqual(offlineIndex.gameAssets, publicIndex.gameAssets);
+
   // No implicit switch when independently preparing production.
   assert.equal(readCardAssetWorkspace({ root: f.root }).profile, "web");
   const configure = path.join(import.meta.dirname, "card-asset-workspace.mjs"),
@@ -888,11 +1214,122 @@ globalThis.fetch=async (url,options)=>{
   );
   assert.equal(result.gameVersion, first.indexSha);
   assert.equal(result.productionVersion, production.indexSha);
+  const { prepareWorkspace } =
+    await import("./prepare-card-asset-workspace.mjs");
+  const remote = transport(f.remote);
+  const input = {
+    root: f.root,
+    cache: path.join(f.parent, "shared"),
+    fetcher: remote.fetcher,
+  };
+  const draft = await prepareWorkspace({ ...input, profile: "draft" });
+  assert.deepEqual(
+    draft.results.map((r) => r.bindings),
+    [3, 1],
+  );
+  assert.deepEqual(await prepareWorkspace({ ...input, profile: "startup" }), {
+    mode: "draft",
+    unchanged: true,
+  });
+  const offline = {
+    ...input,
+    fetcher: () => {
+      throw Error("unexpected network");
+    },
+  };
+  const full = await prepareWorkspace({ ...offline, profile: "full" });
+  assert.deepEqual(
+    full.results.map((r) => r.archiveBytes),
+    [0, 0],
+  );
+  assert.deepEqual(await prepareWorkspace({ ...offline, profile: "startup" }), {
+    mode: "packages",
+    unchanged: true,
+  });
+  const configFile = path.join(f.root, workspaceConfigPath);
+  const before = readFileSync(configFile);
+  let interrupted = false;
+  await assert.rejects(
+    prepareWorkspace({
+      ...input,
+      profile: "full",
+      cache: path.join(f.parent, "incomplete"),
+      fetcher: async (url, options) => {
+        if (String(url).includes("assets-production")) {
+          interrupted = true;
+          throw Error("production unavailable");
+        }
+        return remote.fetcher(url, options);
+      },
+    }),
+    /card_asset_public_fetch_invalid:anonymous_request:release/,
+  );
+  assert.ok(interrupted);
+  assert.deepEqual(readFileSync(configFile), before);
   assert.throws(
     () =>
       execFileSync(process.execPath, [configure, ...args, "--basis", base], {
         stdio: "pipe",
       }),
     /conflicting_shared_and_kind_basis/,
+  );
+});
+
+test("motif replacement packages only the new source and its three language editions", async (t) => {
+  const f = fixture(t);
+  const old = await initial(f);
+  const game = [
+    ...old.game,
+    gameRow(f.root, 900, "identity_corp", "identity", colors[4]),
+  ];
+  const baseGame = await f.pack("game", "base-with-other", game);
+  const unchanged = await f.pack(
+    "game",
+    "unchanged",
+    game,
+    next,
+    baseGame.indexFile,
+  );
+  assert.deepEqual(unchanged.newArchives, []);
+  assert.deepEqual(unchanged.newContentHashes, []);
+
+  const changedArt = artRow(f.root, arts[1]);
+  const production = await f.pack(
+    "production",
+    "changed-motif",
+    [changedArt],
+    next,
+    old.p.indexFile,
+    old.p.choice.indexSha256,
+  );
+  assert.deepEqual(production.newContentHashes, [hash(arts[1])]);
+  assert.equal(production.newArchives.length, 1);
+
+  const editions = await Promise.all(
+    ["#aabbcc", "#ccddee", "#eeeeff"].map((background) =>
+      sharp({ create: { width: 756, height: 1056, channels: 3, background } })
+        .composite([{ input: arts[1] }])
+        .webp({ lossless: true })
+        .toBuffer(),
+    ),
+  );
+  const rows = [...gameRows(f.root, editions), game[3]];
+  const changed = await f.pack(
+    "game",
+    "changed-editions",
+    rows,
+    next,
+    baseGame.indexFile,
+  );
+  const expected = editions.map(hash).sort();
+  assert.equal(changed.newArchives.length, 1);
+  assert.deepEqual([...changed.newContentHashes].sort(), expected);
+  assert.deepEqual(
+    [...changed.newArchives[0].containedHashes].sort(),
+    expected,
+  );
+  assert.deepEqual(
+    changed.index.sources[game[3].sha256],
+    baseGame.index.sources[game[3].sha256],
   );
 });

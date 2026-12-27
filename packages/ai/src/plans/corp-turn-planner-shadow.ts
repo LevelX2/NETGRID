@@ -22,7 +22,7 @@ import {
   compareCorpScoreSupport,
   selectedIceDestinationLine,
 } from "./corp-score-support-comparison";
-import { observeStrategySearch } from "./corp-strategy-probe";
+import { observeDefenseBand, observeStrategySearch } from "./corp-strategy-probe";
 import {
   compareScoreSites,
   observeScoreSiteCosts,
@@ -120,6 +120,7 @@ import {
 import {
   assessTurnObservationBoundary,
   boundCurrentStepProjection,
+  installRezPayment,
   buildProjectedDecisionFrame,
   type BoundaryActionAssessment,
   type ProjectedDecisionFrame,
@@ -354,17 +355,8 @@ export function prepareCorpTurnPlanner(params: {
         domain.centralDefenseAllocation,
       )
     : undefined;
-  if (strategyProbe && defense) {
-    const { band, actions } = defense;
-    strategyProbe.band = {
-      kind: band.kind,
-      priority: band.priorityClass,
-      ...(band.decision ? { decision: structuredClone(band.decision) } : {}),
-      actions: [...actions],
-      project: band.kind === "score" ? band.route.signal.parentProjectId : null,
-      need: band.kind === "score" ? band.route.signal.parentNeedId : null,
-    };
-  }
+  if (strategyProbe && defense)
+    strategyProbe.band = observeDefenseBand(defense);
   const defenseSlice =
     domain && defense
       ? buildCorpDefenseTurnPlanningSlice({
@@ -622,14 +614,22 @@ export function prepareCorpTurnPlanner(params: {
       candidate,
       domain?.scoreProjects ?? [],
     );
+    const projection = requiredCredits === undefined
+      ? undefined
+      : boundCurrentStepProjection(input, candidate, head.invocation);
     return candidatePreservesMandatoryCreditObligation(
       candidate,
       input.playerView.own.credits,
-      requiredCredits,
-      requiredCredits === undefined
-        ? undefined
-        : boundCurrentStepProjection(input, candidate, head.invocation),
+      requiredCredits?.minimum,
+      projection,
       input.playerView.own.corpCreditGainDebt,
+      requiredCredits?.general
+        ? {
+            due: requiredCredits.general,
+            restricted: entryFrame.installRezOnlyCredits ?? 0,
+            spent: installRezPayment(entryFrame, candidate, projection)?.installRezCreditsSpent ?? 0,
+          }
+        : undefined,
     );
   });
   const urgentPriorityClass = highestUrgentPriorityClass(
@@ -1148,7 +1148,8 @@ export function prepareCorpTurnPlanner(params: {
           params.agendaProbe.strategy.search = observeStrategySearch(
             headRecords,
             search,
-            input.playerView.stateVersion,
+            input,
+            domain,
             offers,
             scoreSites,
             centralOptions,
@@ -2608,7 +2609,7 @@ function creditObligationAfterHead(
   head: TurnPlanningHeadCandidate,
   candidate: ActionSemanticCandidate,
   scoreProjects: readonly CorpScoreProjectSignal[],
-): number | undefined {
+): { minimum: number; general?: number } | undefined {
   // The actual close settles the deadline itself. Preserve the reserve on the
   // actions leading up to it, then use the exact payment from the Engine quote.
   if (head.moduleId === "corp.complete_turn") return undefined;
@@ -2624,7 +2625,7 @@ function creditObligationAfterHead(
     scoreProjects,
     head.priorityClass,
   );
-  if (due === undefined) return protection;
+  if (due === undefined) return protection === undefined ? undefined : { minimum: protection };
   const action = input.legalActions.find(
     (a) => a.actionId === candidate.actionId,
   );
@@ -2633,7 +2634,10 @@ function creditObligationAfterHead(
     action.source === "game_rule" &&
     action.payload?.obligationDebtAbility === "remove_obligation" &&
     action.payload.obligationDebtCountBefore === due;
-  return Math.max(repays ? due - 1 : due, protection ?? 0);
+  const general = repays ? due - 1 : due;
+  // Protect the two independently. If the payment is only partly funded,
+  // spending an install-only credit cannot worsen that shortfall.
+  return { minimum: protection ?? 0, general };
 }
 
 function offersForHeads(params: {
@@ -2703,7 +2707,8 @@ function offersForHeads(params: {
       project: head.rootPlanDedupeKey
         ? scoreProjectsById.get(head.rootPlanDedupeKey)
         : undefined,
-      mandatoryCredits,
+      mandatoryCredits: mandatoryCredits &&
+        Math.max(mandatoryCredits.minimum, mandatoryCredits.general ?? 0),
     });
     const dependencyVariants =
       params.urgentPriorityClass &&
@@ -2767,7 +2772,10 @@ function offersForHeads(params: {
           priorityCoverage.requiredObligationIds.join(",") || "no_urgent",
         priorityCoverage,
         ...(mandatoryCredits !== undefined
-          ? { creditObligationAfterAction: mandatoryCredits }
+          ? {
+              creditObligationAfterAction: mandatoryCredits.minimum,
+              ...(mandatoryCredits.general ? { generalCreditPayment: mandatoryCredits.general } : {}),
+            }
           : {}),
         ...(params.pairedInstalls.has(head.candidateId)
           ? { reserveAfterAction: params.pairedInstalls.get(head.candidateId)! }

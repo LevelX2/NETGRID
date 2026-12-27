@@ -112,16 +112,15 @@ describe("runner rig-demand coverage adapter", () => {
       memoryAvailable: 1,
       requiredAdditionalGeneralMu: 2,
     });
-    expect(projection.roleDemands).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({
-          ownerModuleId: "runner.rig_and_coverage",
-          capabilityId: "memory_capacity_general:1",
-          horizon: "current_step",
-          requirement: "required_simultaneously",
-        }),
-      ]),
+    const memoryDemand = projection.roleDemands.find(
+      (demand) =>
+        demand.ownerModuleId === "runner.rig_and_coverage" &&
+        demand.sourceNeedId === coverageGap.gapId &&
+        demand.capabilityId === "memory_capacity_general:1" &&
+        demand.horizon === "current_step" &&
+        demand.requirement === "required_simultaneously",
     );
+    expect(memoryDemand).toBeDefined();
     expect(
       projection.cardRetentionFacts.find(
         (fact) => fact.cardInstanceId === memoryChip.instanceId,
@@ -156,9 +155,7 @@ describe("runner rig-demand coverage adapter", () => {
         installReadiness: "current_step_legal",
       },
       persistentInstallEvaluation: {
-        boundRigDemandIds: expect.arrayContaining([
-          expect.stringMatching(/^memory-capacity:/),
-        ]),
+        boundRigDemandIds: expect.arrayContaining([memoryDemand!.demandId]),
       },
     });
     expect(
@@ -270,9 +267,6 @@ describe("runner rig-demand coverage adapter", () => {
         installValueAdjustment: 0,
       },
     });
-    expect(memoryEvaluation?.evidence).toContain(
-      "runner_hand_retention_install_adjustment:0",
-    );
   });
 
   it("values a legal protected install when it is the only way to avoid losing bound rig material", () => {

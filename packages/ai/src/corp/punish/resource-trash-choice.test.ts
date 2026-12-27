@@ -146,6 +146,7 @@ function continuation(
   min: number,
   max: number,
   selected = ["slot-b", "slot-a"],
+  sourceDefinitionId = 663,
 ) {
   bounds.set(663, { min, max });
   const options = [
@@ -160,10 +161,10 @@ function continuation(
     stateVersion: 11,
     source: "card_implementation.runner_installed_multi_trash",
     sourceCardInstanceId: "source",
-    sourceCardDefinitionId: 663,
+    sourceCardDefinitionId: sourceDefinitionId,
     kind: "select_cards",
     visibility: "public",
-    selectionOrdering: "unordered",
+    selectionOrdering: sourceDefinitionId === 498 ? "ordered" : "unordered",
     minSelections: minimum,
     maxSelections: maximum,
     options,
@@ -214,7 +215,7 @@ function continuation(
             resourceTrashChoiceBinding: {
               sourceActionId: "play",
               sourceCardInstanceId: "source",
-              sourceDefinitionId: 663,
+              sourceDefinitionId,
               selectedAtStateVersion: 10,
               targetSlotIds: selected,
             },
@@ -312,4 +313,14 @@ it.each([
       fixture.portfolio,
     ),
   ).toThrow();
+});
+
+it("retains the declared Corp heap order for Detective Agency", () => {
+  const { input, action, portfolio } = continuation(0, 2, ["slot-b", "slot-a"], 498);
+  const resolve = () => selectedCorpResourceTrashOptionIdsFromResidentPunishPlan(
+    input, action, portfolio,
+  );
+  expect(resolve()).toEqual(["offered-b", "offered-a"]);
+  input.playerView.pendingChoice!.selectionOrdering = "unordered";
+  expect(resolve).toThrow();
 });

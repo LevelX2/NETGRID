@@ -640,10 +640,14 @@ function routeFromState(
   };
 }
 
+export function uncoveredFundingRouteId(demandId: string): string {
+  return `${demandId}:uncovered`;
+}
+
 function uncoveredRoute(demand: CreditDemand): FundingRoute {
   return {
     schemaVersion: FUNDING_ROUTE_SCHEMA_VERSION,
-    routeId: `${demand.demandId}:uncovered`,
+    routeId: uncoveredFundingRouteId(demand.demandId),
     demandId: demand.demandId,
     status: "uncovered",
     reliability: "contingent",

@@ -53,6 +53,7 @@ export function runAwareActionButtonLabel(
     action,
     cardPresentationsById,
     locale,
+    "list",
   );
   if (installed) return installed;
   const archivesTarget = archivesRootInstallActionTargetDetail(

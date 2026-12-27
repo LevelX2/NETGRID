@@ -479,9 +479,9 @@ it.each(scenarios)(
             const projected = plan.eventOverridesById[event.eventId] ?? event;
             const context = {
               ...contexts[event.eventId],
+              runGroupServerId: run?.serverId ?? null,
               translate,
               omitTurnActorPrefix: true,
-              ...(run ? { runGroupServerId: run.serverId } : {}),
             };
             if (
               event === events[0] &&

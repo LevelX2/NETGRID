@@ -47,7 +47,7 @@ describe("native trace eligibility of run-only money", () => {
     expect(Object.keys(f.validation)).toHaveLength(9);
     expect(Object.values(f.validation).every(Boolean)).toBe(true);
     expect(f.input.playerView.own.credits).toBe(4);
-    expect(f.input.playerView.pendingChoice?.options.map((o) => o.id)).toEqual([
+    expect(f.input.playerView.pendingChoice?.options.map((o) => o.id).sort()).toEqual([
       "bid_0",
       "bid_1",
       "bid_2",

@@ -17,7 +17,6 @@ import {
 } from "../corp/score/corp-score-priority";
 import { type CorpCorePlanDomain } from "./corp-core-plan-contracts";
 import { type CorpDefenseSignal } from "./corp-defense-contracts";
-import { readFileSync } from "node:fs";
 import type { AiDecisionInput, VisibleCorpRezCostQuote } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 import type {
@@ -3137,13 +3136,36 @@ describe("Corp core plan modules", () => {
     expect(complete).toBe(projectedValue("drift"));
   });
 
-  it("contains no zero-default expression for productive defense install or rez costs", () => {
-    const source = readFileSync(
-      new URL("./corp-core-plan-modules.ts", import.meta.url),
-      "utf8",
+  it("does not treat unknown productive defense install or rez costs as zero", () => {
+    const executable = (missing: "none" | "install" | "rez") => {
+      const install = {
+        ...cardAction("install-rd", "install.card", "rd-ice"),
+        targetContext: targetContext("rd", "server"),
+      };
+      const signal = productiveDefenseSignal(install);
+      const corpContext = context(
+        [install],
+        { defenseNeeds: [signal] },
+        { credits: 0, clicks: 3 },
+      );
+      if (missing === "install") {
+        if (signal.kind !== "generic" || !signal.installRoute)
+          throw new Error("expected exact install projection");
+        delete (signal.installRoute.projection as { installCredits?: number })
+          .installCredits;
+      }
+      if (missing === "rez") {
+        delete corpContext.input.legalActions[0]!.payload!
+          .postInstallRezQuoteFinalCredits;
+      }
+      return corpDefensePortfolioHasExecutableRoute(corpContext, [signal]);
+    };
+
+    expect(executable("none")).toBe(true);
+    expect(() => executable("install")).toThrowError(
+      /missing_plan_module_coverage/,
     );
-    expect(source).not.toMatch(/costProfile\.creditCost\s*\?\?\s*0/);
-    expect(source).not.toMatch(/rezCost\s*\?\?\s*0/);
+    expect(executable("rez")).toBe(false);
   });
 
   it("uses exact access progress instead of a legacy numeric defense value veto", () => {

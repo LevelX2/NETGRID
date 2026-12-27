@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { getPlayerView, hashGameState } from "@netgrid/engine";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildAiDecisionInputDto } from "../../input-dto";
-import { corpIceInstallDefenseProfile } from "../../corp/defense/corp-defense-domain-signals";
+import { readCorpIceInstallFacts } from "../../corp/defense/ice-install-facts";
 import { RealEngineFixtureBuilder } from "../real-engine-fixture-builder";
 import {
   applyMeta557Step,
@@ -113,7 +113,7 @@ describe("pairing 557 qualitative install uses actual current Engine effects", (
       const f = meta557Window("empty-install");
       const { source, action } = minotaurOffer(f.input);
       expect(
-        corpIceInstallDefenseProfile(f.input, action, source, "hq"),
+        readCorpIceInstallFacts(f.input, action, source, "hq").profile,
       ).toMatchObject({ isVisibleIce: true, hasImmediateStop: false });
       if (kind === "stale") action.expiresAtStateVersion--;
       if (kind === "wrong_source") action.source = "other";
@@ -122,7 +122,7 @@ describe("pairing 557 qualitative install uses actual current Engine effects", (
       if (kind === "malformed_quote")
         action.payload!.postInstallEffectiveRunQuoteJson = "{";
       expect(
-        corpIceInstallDefenseProfile(f.input, action, source, "hq"),
+        readCorpIceInstallFacts(f.input, action, source, "hq").profile,
       ).toBeUndefined();
     },
   );
@@ -131,7 +131,7 @@ describe("pairing 557 qualitative install uses actual current Engine effects", (
     const f = meta557Window("empty-install"),
       { source, action } = minotaurOffer(f.input);
     expect(
-      corpIceInstallDefenseProfile(f.input, action, source, "hq")
+      readCorpIceInstallFacts(f.input, action, source, "hq").profile
         ?.hasImmediateStop,
     ).toBe(false);
     const encoded = action.payload!.postInstallEffectiveRunQuoteJson;
@@ -142,7 +142,7 @@ describe("pairing 557 qualitative install uses actual current Engine effects", (
     ];
     action.payload!.postInstallEffectiveRunQuoteJson = JSON.stringify(quote);
     expect(
-      corpIceInstallDefenseProfile(f.input, action, source, "hq")
+      readCorpIceInstallFacts(f.input, action, source, "hq").profile
         ?.hasImmediateStop,
     ).toBe(true);
   });
@@ -159,7 +159,7 @@ describe("pairing 557 qualitative install uses actual current Engine effects", (
       }),
     );
     expect(
-      corpIceInstallDefenseProfile(f.input, action, source, "hq"),
+      readCorpIceInstallFacts(f.input, action, source, "hq").profile,
     ).toMatchObject({ isVisibleIce: true, hasMeaningfulTaxOrDamage: true });
     const next = applyMeta557Step(f.state, action);
     expect(next.corp.servers.find((s) => s.id === "hq")?.ice).toContain(
@@ -194,7 +194,7 @@ describe("pairing 557 qualitative install uses actual current Engine effects", (
     );
     assert.ok(action);
     expect(
-      corpIceInstallDefenseProfile(f.input, action, card, "hq"),
+      readCorpIceInstallFacts(f.input, action, card, "hq").profile,
     ).toMatchObject({ isVisibleIce: true, hasImmediateStop: true });
     const next = applyMeta557Step(f.state, action);
     const installed = getPlayerView(next, "corp")

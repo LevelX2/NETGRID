@@ -63,7 +63,7 @@ it.each(
       locale === "de" ? "Krumz’ Braut" : "Bride of Krumz",
     );
     expect(visible).toContain(
-      { de: "gerezzt", en: "Rezzed", fr: "Activation" }[locale],
+      { de: "gerezzt", en: "rezzed", fr: "activation" }[locale],
     );
   },
 );

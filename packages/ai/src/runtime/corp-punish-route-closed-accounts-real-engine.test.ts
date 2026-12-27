@@ -163,12 +163,13 @@ describe("Closed Accounts decision-local real-Engine punish quote", () => {
     });
     expect(decision.actionId).toBe(fundingAction.actionId);
     expect(decision.fallbackUsed).toBe(false);
+    const plan = decision.decisionDebug!.planFirstDecision!;
     expect(decision.evidence).toContain(
-      "plan_priority_delegated_from:pp3zys3mvrb02r0muk2126s52",
+      `plan_priority_delegated_from:${plan.rootPlanInstanceId}`,
     );
-    expect(JSON.stringify(decision.decisionDebug)).toContain(
-      "|module:corp.punish_campaign|phase:fund",
-    );
+    expect(
+      plan.portfolio.find((instance) => instance.instanceId === plan.rootPlanInstanceId),
+    ).toMatchObject({ moduleId: "corp.punish_campaign", phase: "fund" });
   });
 
   it("emits no Closed Accounts route when the visible tag prerequisite is absent", () => {

@@ -1859,6 +1859,11 @@ describe("deriveOpponentActionCues", () => {
       ...(lastPresentedEventId !== undefined ? { lastPresentedEventId } : {}),
     });
     const cues = present(events);
+    const numbered = events.map((e, i) => ({
+      ...e,
+      publicPayload: { ...e.publicPayload, turnActionOrdinalStart: i + 1, turnActionOrdinalEnd: i + 1 },
+    }));
+    expect(present(numbered, 4).map(c => c.actionUse?.label)).toEqual(["4", "5", "6", "7"]);
 
     expect(cues.map((cue) => cue.actionUse?.label)).toEqual([
       "1",

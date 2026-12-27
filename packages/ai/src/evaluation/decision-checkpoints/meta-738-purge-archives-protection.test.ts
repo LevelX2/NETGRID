@@ -20,14 +20,14 @@ const checkpoint = capture as unknown as {
 };
 const nativeQuote =
   quoteFixture as unknown as VisibleAgendaPurgeArchivesProtectionQuote;
-const split = [
-  "agenda_purge_c3x_rd_fixed",
-  "agenda_purge_c3z_archives_fixed",
-];
-const together = [
-  "agenda_purge_c3x_archives_fixed",
-  "agenda_purge_c3z_archives_fixed",
-];
+const options = checkpoint.input.playerView.pendingChoice!.options;
+const stops = options.filter((o) => o.selectable === false && o.card?.definitionId === 17)
+  .map(o => o.card!.instanceId);
+const placement = (cardId: string, serverId: string) =>
+  options.find(o => o.card?.instanceId === cardId &&
+    o.metadata?.targetServerId === serverId && o.metadata?.optionKind === "fixed")!.id;
+const split = [placement(stops[0]!, "rd"), placement(stops[1]!, "archives")];
+const together = stops.map(id => placement(id, "archives"));
 const owner = expectedPlanId("corp.defend_servers", "server-defense-portfolio");
 afterEach(resetResidentPlanPortfolioMemory);
 

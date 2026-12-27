@@ -1,4 +1,5 @@
 import { currentStoredAiInputs } from "./stored-ai-input.test-support";
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import type { LegalAction } from "@netgrid/shared";
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -29,7 +30,7 @@ function original(kind: string) {
       ),
     ),
   );
-  expect(Object.values(f.validation).every((v) => v === true)).toBe(true);
+  assertReplayFacts(f.validation);
   return f;
 }
 

@@ -263,7 +263,7 @@ export function readCardAssetWorkspace({ root }) {
     : {
         schemaVersion: schema,
         workspaceRoot: root,
-        mode: "git",
+        mode: "packages",
         profile: "full",
         game: null,
         production: null,
@@ -376,6 +376,25 @@ export function readCardAssetWorkspace({ root }) {
     gameSelection: config.game ? Object.freeze({ ...config.game }) : null,
     productionVersion: config.production?.indexSha ?? null,
     draftRoot,
+    // Test faces are development inputs. Never consult this tree for package images.
+    resolveTestImage: ({ logicalPath, printingId, sha256, byteSize }) => {
+      if (
+        !/^generated-[a-z0-9-]+\/(?:simple_[a-z0-9_]+|v08_[a-z0-9_]+|efficient_fracter)\.webp$/.test(
+          logicalPath,
+        ) ||
+        logicalPath.split("/")[1] !== printingId + ".webp" ||
+        !digest.test(sha256) ||
+        !Number.isSafeInteger(byteSize) ||
+        byteSize < 1
+      )
+        fail("TEST_BINDING", String(logicalPath));
+      const sourcePath = gameSource(logicalPath);
+      return verified(
+        pathIn(root, sourcePath),
+        { sourcePath, sha256, byteSize },
+        "test:" + sha256,
+      );
+    },
     resolveGameImage: (request) => resolve("game", request),
     resolveProductionImage: (request) => resolve("production", request),
     productionBindingsFor: (printingId, role) => {

@@ -1,6 +1,6 @@
 import { currentOffer } from "../test-fixtures/current-offer.test-support";
 import { expectedPlanId } from "../test-fixtures/expected-plan-id.test-support";
-import { referencesDefaultDeckCard } from "../evaluation/decision-checkpoints/compact-card-reference.test-support";
+import { assertReplayFacts } from "../test-fixtures/compact-input.test-support";
 import { readFileSync } from "node:fs";
 import { beforeEach, expect, it } from "vitest";
 import {
@@ -110,6 +110,14 @@ function input(state: GameState) {
     },
   });
 }
+function selectedSeeYaSource(current: AiDecisionInputWithDeckCapabilities, actionId: string | undefined) {
+  const offer = current.legalActions.find((action) => action.actionId === actionId);
+  expect(offer).toBeDefined();
+  return current.playerView.own.rig?.some(
+    (card) => card.instanceId === offer!.source && card.definitionId === 270,
+  ) ?? false;
+}
+
 it("replaces the original blind run with exact Remote information preparation", () => {
   const cp = JSON.parse(
     readFileSync(
@@ -130,7 +138,7 @@ it("replaces the original blind run with exact Remote information preparation", 
   );
   const before = JSON.stringify([cp.input.playerView, cp.input.legalActions]),
     decision = chooseAiAction(cp.input);
-  expect(referencesDefaultDeckCard(decision.actionId, 270)).toBe(true);
+  expect(selectedSeeYaSource(cp.input, decision.actionId)).toBe(true);
   expect(decision.reasonCode).toBe("plan_first.runner.contest_remote");
   expect(decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
     expectedPlanId("runner.contest_remote", "remote:r1"),
@@ -146,8 +154,9 @@ it.each([5, 9])(
     let state = fixture(credits);
     const initial = structuredClone(state),
       eventStart = state.eventLog.length;
-    const first = chooseAiAction(input(state));
-    expect(referencesDefaultDeckCard(first.actionId, 270)).toBe(true);
+    const current = input(state);
+    const first = chooseAiAction(current);
+    expect(selectedSeeYaSource(current, first.actionId)).toBe(true);
     state = apply(state, first.actionId!);
     const choice = input(state);
     expect(choice.playerView.pendingChoice?.kind).toBe("select_cards");
@@ -200,7 +209,7 @@ it("preserves the native hand reserve before an unknown-root information prepara
     handBufferGap: 1,
   });
   const decision = chooseAiAction(current);
-  expect(referencesDefaultDeckCard(decision.actionId, 270)).toBe(false);
+  expect(selectedSeeYaSource(current, decision.actionId)).toBe(false);
   expect(decision.fallbackUsed).toBe(false);
 });
 it.each([
@@ -217,8 +226,9 @@ it.each([
         clicks,
         credits === 9 && clicks === 4 ? 0 : 1,
       ),
-      decision = chooseAiAction(input(state));
-    expect(referencesDefaultDeckCard(decision.actionId, 270)).toBe(false);
+      current = input(state),
+      decision = chooseAiAction(current);
+    expect(selectedSeeYaSource(current, decision.actionId)).toBe(false);
     expect(decision.fallbackUsed).toBe(false);
   },
 );
@@ -226,15 +236,17 @@ it("does not expose a known root repeatedly", () => {
   const state = fixture();
   const root = state.corp.servers.find((s) => s.id === "r1")!.root[0]!;
   state.cardInstances[root]!.faceup = true;
-  expect(referencesDefaultDeckCard(chooseAiAction(input(state)).actionId, 270)).toBe(false);
+  const current = input(state);
+  expect(selectedSeeYaSource(current, chooseAiAction(current).actionId)).toBe(false);
 });
 it("keeps a financed root preparation when a more advanced remote lacks a funded path", () => {
   const state = fixture();
   RealEngineFixtureBuilder.forState(state)
     .withCorpRemoteRoot("r2", 429, 3)
     .withRezzedCorpIceOnServer("r2", 490);
-  const first = chooseAiAction(input(state));
-  expect(referencesDefaultDeckCard(first.actionId, 270)).toBe(true);
+  const current = input(state);
+  const first = chooseAiAction(current);
+  expect(selectedSeeYaSource(current, first.actionId)).toBe(true);
   expect(first.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
     expectedPlanId("runner.contest_remote", "remote:r1"),
   );
@@ -249,17 +261,20 @@ it.each(["source", "version", "target", "option", "origin"] as const)(
   "fails closed for a mismatched expose %s",
   (variant) => {
     const state = fixture(),
-      first = chooseAiAction(input(state)),
+      before = input(state),
+      first = chooseAiAction(before),
       after = apply(state, first.actionId!),
       current = input(after);
     const choice = current.playerView.pendingChoice!,
       action = current.legalActions.find((a) => a.type === "resolve_choice")!;
     let options = choice.options;
-    if (variant === "source")
-      choice.source = choice.source.replace(
-        "c1o1",
-        "wrong_source",
-      );
+    if (variant === "source") {
+      const sourceOffer = before.legalActions.find((candidate) => candidate.actionId === first.actionId)!;
+      const sourceParts = choice.source.split(":");
+      expect(sourceParts[1]).toBe(sourceOffer.source);
+      sourceParts[1] = "wrong_source";
+      choice.source = sourceParts.join(":");
+    }
     if (variant === "version") current.playerView.stateVersion += 1;
     if (variant === "target")
       current.playerView.servers.find((s) => s.id === "r1")!.root = [];
@@ -290,8 +305,7 @@ it("keeps the native G14/D49 financed information head despite the general econo
     runtime: AiRuntimeCheckpointV1;
     validation: Record<string, boolean>;
   };
-  expect(Object.keys(cp.validation)).toHaveLength(9);
-  expect(Object.values(cp.validation).every(Boolean)).toBe(true);
+  assertReplayFacts(cp.validation);
   restoreAiRuntimeCheckpoint(
     cp.input,
     cp.input.ownDeckSnapshot!.deckSnapshotId,
@@ -300,7 +314,7 @@ it("keeps the native G14/D49 financed information head despite the general econo
   const before = JSON.stringify([cp.input.playerView, cp.input.legalActions]);
   const decision = chooseAiAction(cp.input);
   expect(cp.input.playerView.own.credits).toBe(5);
-  expect(referencesDefaultDeckCard(decision.actionId, 270)).toBe(true);
+  expect(selectedSeeYaSource(cp.input, decision.actionId)).toBe(true);
   expect(decision.reasonCode).toBe("plan_first.runner.contest_remote");
   const plan = decision.decisionDebug!.planFirstDecision!;
   expect(plan.rootPlanInstanceId).toBe(

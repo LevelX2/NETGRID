@@ -184,11 +184,44 @@ dieser Aufrufer, ist der importierte Zustand ungültig. Eine Antwort kann
 die beschädigte Ziehung nicht abschließen. StateHash und Journal bleiben
 für die Prüfung des vollständigen Spielverlaufs erforderlich.
 
+Bei Verkaufsprävention, offenem Abgang, Erstschaden, PDCA-Ersatz oder Run-End-Ertrag
+vergleicht SQLite den dekodierten Stand mit Version und Hash des
+letzten Journaleintrags. Die Verbindung nutzt den Hash der gespeicherten
+öffentlichen Ereigniszeile intern. Beim vollständigen Laden gilt die
+Prüfung auch für die entsprechenden Undo-Stände mit ihrem damaligen
+Journal und Snapshot-Hash. Aktions- und Verbindungszugriffe lesen diese
+Snapshots nicht. Eine Abweichung führt zu `stored_match_invalid`.
+
+Für die erste Antwort und den Import enthält das private Engine-Ereignis
+bei unterbrochenen Abgängen zusätzlich `departureProgress`. Es hält
+Instanzen, Definitionen und nächste Paketindizes in Ausführungsreihenfolge
+sowie Verkaufsquelle und tatsächlich getrashte Ziele getrennt von den
+veränderlichen Listen fest. Während der Verkaufsprävention bindet es auch
+Ereignis, Wahl, Ziele, Quelle und Satz pro Karte. Bei gemischten Abgängen
+bindet es die ausstehenden Zahlungen und die angebotene Reihenfolge.
+Das letzte offene Schadensfenster löst die SQLite-Prüfung auch aus,
+wenn die Zahlungsliste in der gespeicherten Kopie fehlt.
+Die Prüfung kostet nur einen Vergleich mit
+dem letzten Eintrag und bei offenen Abgängen Arbeit für die betroffenen
+Karten. Kein Spieler erhält die Referenz. Die Nachweise setzen ein
+unverändertes Journal voraus. Ein gemeinsam umgeschriebener vollständiger
+Verlauf ist durch diesen Vergleich allein nicht nachweisbar.
+
 Der [SQLite-Vergleich](../../../tests/project-lion/stack-persistence.test.ts)
 öffnet laufende Partien nach Unterbrechungen erneut. Er vergleicht die
 Zustandshashes, Zufallsbelege, Ereignisse und Sichten beider Seiten
 innerhalb desselben Engine-Stands. Es gibt keine Konvertierung für ältere
 Fortsetzungsfelder.
+
+Bei ausstehender Prävention schlechter Publicity sichert `publicityProgress`
+im privaten Engine-Ereignis die geordneten Aufträge mit Ausgangsmenge,
+Restbetrag, öffentlicher Quelle und gebundener Antwort. Wartet eine
+bezahlte Vorbereitung auf die Gutschrift, umfasst der Beleg auch
+`pendingRunnerOnPlay` mit Quelle, Ausgangsaktion und nächstem Effekt. Nach jeder
+Teilprävention gilt der tatsächlich verminderte Rest. SQLite erkennt den
+Halt am Auftrag oder an der offenen Präventionswahl. Ein gleicher Endhash
+belegt die Quelle eines abgeschlossenen Effekts nicht. Bei der Abnahme
+werden Quelle und Betrag daher auch mit dem Replay verglichen.
 
 ## Nachweis
 

@@ -11,6 +11,9 @@ beschreiben Inhalt, Phasen und die Trennung von Quell- und Werkzeugcheckout.
 
 ## Gemeinsame Kartenmechaniken
 
+- [Schlechte Publicity durch den Runner](runner-bad-publicity.md) regelt
+  Sonderrez, Prävention, Gutschrift und gleichzeitige Flatline.
+
 Neue wiederverwendbare Kartenmechaniken erhalten hier einen aktuellen
 Fachvertrag, auf den ihre Karten und Setquellen verweisen. Er entsteht
 zusammen mit ihrer ersten Ausarbeitung und hält die gemeinsame Regel fest:

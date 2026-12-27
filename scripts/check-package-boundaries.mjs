@@ -218,6 +218,7 @@ function allowedWorkspaceSubpath(file, specifier) {
 }
 
 function forbiddenNormalBrowserImport(file, specifier) {
+  if (specifier === "@netgrid/runtime-data/first-blood") return true;
   if (specifier === "@netgrid/runtime-data/display-assets") return true;
   const legacyTutorialEngine =
     (file === "apps/web/app/tutorial.ts" ||
@@ -245,6 +246,21 @@ function forbiddenNormalBrowserImport(file, specifier) {
 
 function runSelfTest() {
   const cases = [
+    [
+      "apps/web/features/decks/invalid.ts",
+      'import { firstBloodCatalog } from "@netgrid/runtime-data/first-blood";',
+      1,
+    ],
+    [
+      "packages/ai/src/runtime/invalid.ts",
+      'import { firstBloodCatalog } from "@netgrid/runtime-data/first-blood";',
+      1,
+    ],
+    [
+      "apps/web/app/api/decks/strategy-profile/first-blood-data.ts",
+      'import { firstBloodCatalog } from "@netgrid/runtime-data/first-blood";',
+      0,
+    ],
     [
       "apps/web/features/cards/browser-images.ts",
       'import { fullCardImageCollections } from "@netgrid/runtime-data/browser-display-assets";',

@@ -1,4 +1,4 @@
-import { corpEconomyDevelopmentCampaigns } from "../corp/economy/economy-signals";
+import type { CampaignCheck } from "../corp/economy/campaign-review";
 import { exactInstallProjectionMatchesSignal } from "../corp/defense/defense-current-route-quotes";
 import type { LegalAction } from "@netgrid/shared";
 import type { PlanSchedulerContext } from "./plan-scheduler";
@@ -90,6 +90,7 @@ export function inspectInstallation(
   context: PlanSchedulerContext,
   action: LegalAction,
   provider: CorpStrategicRole,
+  campaigns: readonly CampaignCheck[] | undefined,
 ): InstallationReview {
   const d = context.domain as CorpPlanDomain;
   const id = action.actionId;
@@ -145,16 +146,20 @@ export function inspectInstallation(
   }
   if (provider === "economy") {
     if (d.economyNeeds.some((s) => s.actionIds.includes(id))) return route();
-    const review = result("no_current_campaign");
-    corpEconomyDevelopmentCampaigns(
-      context.input,
-      context.actionCandidates,
-      d.scoreProjects,
-      d.remoteProjects,
-      d.centralDefenseAllocation,
-      review,
-    );
-    return review;
+    if (!campaigns) throw Error("corp_position:missing_campaign_review");
+    const rows = campaigns.filter((check) => check.action === id);
+    if (!rows.length) return result("no_current_campaign");
+    const [check] = rows;
+    if (
+      rows.length !== 1 || !check || check.phase !== "install" ||
+      check.version !== context.input.playerView.stateVersion ||
+      check.site !== site || check.source !== action.source ||
+      check.definition !== current.sourceDefinitionId
+    )
+      throw Error("corp_position:campaign_binding");
+    return result(check.result === "campaign_admitted"
+      ? "campaign_filtered_after_admission"
+      : check.result);
   }
   if (provider === "hand") {
     const hand = d.handManagement.find((p) => p.actionIds.includes(id));

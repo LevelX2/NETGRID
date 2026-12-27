@@ -40,7 +40,7 @@ describe("Equal Corp positions", () => {
     expect(preferEqualTurn([costly, cheap], [3, 3], 0)).toBe(1);
     const ties: NonNullable<Parameters<typeof preferEqualTurn>[3]> = [];
     expect(preferEqualTurn([costly, cheap], [3, 3], 0, ties)).toBe(1);
-    expect(ties).toEqual([
+    expect(ties).toMatchObject([
       { incumbent: 0, challenger: 1, criterion: "cover_cost", delta: 2 },
     ]);
     expect(preferEqualTurn([cheap, row(6, true)], [3, 3], 1, ties)).toBe(0);

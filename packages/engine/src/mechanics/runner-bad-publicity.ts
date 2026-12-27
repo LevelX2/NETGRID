@@ -1,3 +1,4 @@
+import { RUNNER_BAD_PUBLICITY_RESPONSE } from "@netgrid/shared";
 import { engineCardByDefinitionId } from "@netgrid/cards/engine";
 import type {
   CardInstanceId,
@@ -105,6 +106,7 @@ export function addRunnerCausedBadPublicity(
     throw Error("runner_bad_publicity_amount_invalid");
   if (
     !state.runnerBadPublicityAttempts &&
+    !state.reinforcedWindowHold?.corp &&
     !runnerBadPublicityResponseCandidates(state).length
   ) {
     state.corp.badPublicity += amount;
@@ -118,4 +120,55 @@ export function addRunnerCausedBadPublicity(
       : {}),
   });
   return 0;
+}
+
+// Snapshot the ordered obligations after each transition, including partial
+// prevention. The previous event is independent of the mutable queue.
+export function publicityProgress(state: GameState) {
+  const queue = state.runnerBadPublicityAttempts;
+  if (!queue) return;
+  return JSON.stringify([
+    queue.attempts.map((a) => [a.amount, a.remaining, a.sourceDefinitionId]),
+    state.pendingRunnerOnPlay,
+    queue.response?.resumeSide,
+    queue.response?.choiceId,
+    state.pendingChoice?.source,
+    state.pendingChoice?.choiceId,
+    state.pendingChoice?.stateVersion,
+    state.pendingChoice?.side,
+  ]);
+}
+
+export function publicityBindingError(state: GameState) {
+  const q = state.runnerBadPublicityAttempts;
+  const last = state.eventLog.at(-1);
+  const choice = state.pendingChoice;
+  const responding = choice?.source === RUNNER_BAD_PUBLICITY_RESPONSE;
+  if (!q && !responding && last?.publicityProgress === undefined) return;
+  if (
+    !q ||
+    !last ||
+    last.stateVersionAfter !== state.stateVersion ||
+    state.winner ||
+    !Array.isArray(q.attempts) ||
+    !q.attempts.length ||
+    q.attempts.some(
+      (a) =>
+        !a ||
+        !Number.isSafeInteger(a.amount) ||
+        a.amount <= 0 ||
+        !Number.isSafeInteger(a.remaining) ||
+        a.remaining < 0 ||
+        a.remaining > a.amount ||
+        a.sourceDefinitionId === null,
+    ) ||
+    responding !== !!q.response ||
+    (responding &&
+      (q.response?.choiceId !== choice.choiceId ||
+        choice.side !== "corp" ||
+        state.activeSide !== "corp" ||
+        choice.stateVersion !== state.stateVersion)) ||
+    last.publicityProgress !== publicityProgress(state)
+  )
+    return "runner_bad_publicity_progress_invalid";
 }

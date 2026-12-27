@@ -236,6 +236,17 @@ export function describeEndTurn(facts: EventFacts, item: EventDraft): void {
     shellTradersTargetTitle,
     turnChip,
   } = facts;
+  const forgone = numberValue(payload.runnerEndTurnActionsForgone);
+  if (forgone !== undefined) {
+    item.category = "turn";
+    item.title = phrase(
+      subject,
+      forgone === 0
+        ? "das Zugende eingeleitet"
+        : `das Zugende eingeleitet und auf ${forgone} ${forgone === 1 ? "Aktion" : "Aktionen"} verzichtet`,
+    );
+    return;
+  }
   const trash = endTurnSourceTrash(payload);
   if (trash) {
     const source = facts.titleForDefinitionId(trash.sourceDefinitionId) ?? trash.sourceTitle;

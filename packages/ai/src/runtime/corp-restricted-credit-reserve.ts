@@ -1,8 +1,14 @@
+import { planningCardByDefinitionId } from "@netgrid/cards/planning";
+import { basicCorpPoolGain, corpBasicCreditOffers } from "./corp-basic-credit-facts";
+import { decisionDerivedValue } from "../decision-derived-cache";
 import { visibleInstalledRoot } from "./visible-server-cards";
 import type {
   AiDecisionInput,
+  LegalAction,
+  VisibleCorpRezCostQuote,
   CorpRestrictedCreditBankQuote,
 } from "@netgrid/shared";
+import { readCorpIceRezPools } from "../actions/corp-ice-rez-pools";
 import { actionMatchesCurrentDecision } from "../actions/current-legal-action";
 import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
 
@@ -23,23 +29,133 @@ export type CorpRestrictedRezPreparation = {
   >[number];
 };
 
-export function currentCorpRestrictedCreditBanks(
+function currentCorpRestrictedCreditBanks(input: AiDecisionInput) {
+  // Existing preparation and reserve calculations require a general-only balance.
+  return input.playerView.own.installRezOnlyCredits ? [] : activeRestrictedCreditBanks(input);
+}
+
+function activeRestrictedCreditBanks(
   input: AiDecisionInput,
-): CorpRestrictedCreditBankQuote[] {
-  if (input.side !== "corp") return [];
-  return input.playerView.servers.flatMap((server) =>
-    visibleInstalledRoot(server).flatMap((card) => {
-      const quote = card.restrictedCreditBankQuote;
-      return card.known &&
-        card.rezzed === true &&
-        quote &&
-        quote.sourceCardInstanceId === card.instanceId &&
-        quote.serverId === server.id &&
-        quote.expiresAtStateVersion === input.playerView.stateVersion &&
-        quote.advancementCounters === card.advancementCounters
-        ? [quote]
-        : [];
-    }),
+): readonly CorpRestrictedCreditBankQuote[] {
+  return decisionDerivedValue(input, activeRestrictedCreditBanks, () => {
+    if (input.side !== "corp") return [];
+    return input.playerView.servers.flatMap((server) =>
+      visibleInstalledRoot(server).flatMap((card) => {
+        const quote = card.restrictedCreditBankQuote;
+        return card.known &&
+          card.rezzed === true &&
+          quote &&
+          quote.sourceCardInstanceId === card.instanceId &&
+          quote.serverId === server.id &&
+          quote.expiresAtStateVersion === input.playerView.stateVersion &&
+          quote.advancementCounters === card.advancementCounters &&
+          quote.generalCreditsAvailable ===
+            input.playerView.own.credits - (input.playerView.own.installRezOnlyCredits ?? 0)
+          ? [quote]
+          : [];
+      }),
+    );
+  });
+}
+
+// Conditional capacity for one rez from one source, never liquid credits.
+// The source must still be installed and active at the paid window.
+export function storedCorpRestrictedRezCredits(input: AiDecisionInput): number {
+  return input.playerView.own.installRezOnlyCredits ? 0 : largestStoredRezSource(input);
+}
+
+function largestStoredRezSource(input: AiDecisionInput): number {
+  return decisionDerivedValue(input, largestStoredRezSource, () =>
+    Math.max(
+      0,
+      ...activeRestrictedCreditBanks(input)
+        .filter((bank) => bank.advancementCounters > 0)
+        .map((bank) => bank.creditsPerCounter * bank.advancementCounters),
+    ),
+  );
+}
+
+// A fixed price does not exclude other activation actions. Only flag
+// visible alternatives here. Their prices and legality belong to the Engine.
+function hasVisibleRezAlternative(
+  input: AiDecisionInput,
+  quote: Extract<VisibleCorpRezCostQuote, { complete: true }>,
+): boolean {
+  const servers = input.playerView.servers;
+  if (quote.costKind === "fixed" && servers.some((server) =>
+    server.id === quote.targetServerId &&
+    server.statuses?.some((status) => status.kind === "during_run_ice_rez_support"),
+  )) return true;
+
+  return servers.some((server) =>
+    visibleInstalledRoot(server).some((card) =>
+      card.known && card.definitionId !== undefined && card.rezzed && !card.maintenance &&
+      planningCardByDefinitionId(card.definitionId)?.engine.fortRunWindows?.some(
+        (window) => window.kind === "derez_other_fort_ice_for_rez_discount",
+      ),
+    ),
+  ) && servers.some((server) =>
+    server.id !== quote.targetServerId &&
+    server.ice.some((ice) =>
+      ice.known && ice.rezzed && !ice.maintenance && ice.rezCost !== undefined && ice.rezCost > 0,
+    ),
+  );
+}
+
+/** The current payout contract binds the first affordable prefix to one
+ * unambiguous rez. A second affordable mode needs a separate binding. */
+export function hasSingleStoredRezPayment(
+  input: AiDecisionInput,
+  credits: number,
+  quote: Extract<VisibleCorpRezCostQuote, { complete: true }>,
+): boolean {
+  const gap = quote.finalCredits - credits;
+  if (gap <= 0 || gap > largestStoredRezSource(input)) return false;
+  // A hosted contribution changes payment even when the price is fixed.
+  // The payout quote cannot certify a third source.
+  if (
+    credits < 0 ||
+    hasVisibleRezAlternative(input, quote) ||
+    readCorpIceRezPools(
+      input.playerView.own.scoreArea,
+      input.playerView.servers.flatMap(visibleInstalledRoot),
+    )?.size !== 0
+  ) return false;
+  if (quote.costKind === "fixed") return true;
+  const mode = quote.variableParameter;
+  if (mode.kind !== "alternate_subtype" || mode.baseSubtypesFinalCredits !== quote.finalCredits)
+    return false;
+  return activeRestrictedCreditBanks(input).some((bank) => {
+    const count = Math.ceil(gap / bank.creditsPerCounter);
+    return count <= bank.advancementCounters &&
+      credits + count * bank.creditsPerCounter < mode.alternateSubtypesFinalCredits;
+  });
+}
+
+/** A missing funding quote alone cannot rule out a consumer. */
+export function corpPayoutExpiresUnused(input: AiDecisionInput, action: LegalAction): boolean {
+  const end = input.legalActions.find((a) => a.type === "end_turn" && a.source === "game_rule");
+  const exit = end?.corpTurnCompletionQuote;
+  const payout = exit?.payoutOnly;
+  return !!(
+    input.legalActions.length === 2 &&
+    input.playerView.own.clicks === 0 &&
+    input.playerView.timingPoint === "corp_action.main" &&
+    actionMatchesCurrentDecision(input, end) &&
+    actionMatchesCurrentDecision(input, action) &&
+    exit?.transition === "runner_turn_start" &&
+    exit.actionId === end.actionId &&
+    exit.stateVersion === input.playerView.stateVersion &&
+    payout && payout.actionId === action.actionId &&
+    payout.source === action.source &&
+    payout.ability === action.abilityRef?.sourceAbilityId &&
+    payout.creditsPerCounter === action.payload?.restrictedCreditGainAmount &&
+    action.payload?.cardImplementationAdvancementCounterCost === 1 &&
+    activeRestrictedCreditBanks(input).some((bank) =>
+      bank.sourceCardInstanceId === payout.source &&
+      bank.advancementCounters === payout.counters &&
+      bank.creditsPerCounter === payout.creditsPerCounter,
+    )
   );
 }
 
@@ -60,15 +176,38 @@ export function corpRestrictedRezPreparationCandidates(
     input.playerView.run
   )
     return [];
+  const debt = input.playerView.own.corpCreditGainDebt ?? 0;
+  function basicGain(clicks: number): number | undefined {
+    for (const { action, gain } of corpBasicCreditOffers(input)) {
+      if (gain !== 1 || !actionMatchesCurrentDecision(input, action)) continue;
+      const entry = candidates.find((candidate) => candidate.actionId === action.actionId);
+      if (
+        entry?.economyProjection?.reliability === "guaranteed" &&
+        entry.economyProjection.netLiquidCreditGain === gain &&
+        entry.costProfile.costKnownStatus === "known" &&
+        entry.costProfile.additionalCosts.length === 0 &&
+        entry.costProfile.clickCost === 1 &&
+        entry.costProfile.creditCost === 0
+      )
+        return basicCorpPoolGain({ clicks: 1, gain }, clicks, debt);
+    }
+    return undefined;
+  }
+
+  function improvesOverBasic(capacityGain: number, clicks: number) {
+    // One credit per click is an upper bound. Only a current offer can
+    // show that debt lowers it enough to break a nominal tie.
+    if (capacityGain > clicks) return true;
+    if (capacityGain <= 0 || !debt) return false;
+    const gain = basicGain(clicks);
+    return gain !== undefined && capacityGain > gain;
+  }
+
   const existingBankPreparations = currentCorpRestrictedCreditBanks(
     input,
   ).flatMap((bank) => {
     // One prepared payout for this one consumer. Do not keep stockpiling counters.
-    if (
-      bank.advancementCounters !== 0 ||
-      bank.generalCreditsAvailable !== input.playerView.own.credits
-    )
-      return [];
+    if (bank.advancementCounters !== 0) return [];
     return candidates.flatMap((candidate) => {
       const action = input.legalActions.find(
         (action) => action.actionId === candidate.actionId,
@@ -105,30 +244,17 @@ export function corpRestrictedRezPreparationCandidates(
         0,
         target.requiredRezCredits - afterCapacity,
       );
-      const basicCreditAvailable = candidates.some((entry) => {
-        const head = input.legalActions.find(
-          (legal) => legal.actionId === entry.actionId,
-        );
-        return (
-          head?.type === "gain_credit" &&
-          actionMatchesCurrentDecision(input, head) &&
-          entry.economyProjection?.reliability === "guaranteed" &&
-          entry.economyProjection.netLiquidCreditGain === 1 &&
-          entry.costProfile.clickCost === 1 &&
-          entry.costProfile.creditCost === 0
-        );
-      });
+      if (remainingGeneralCreditGap > 0) {
+        const gain = basicGain(input.playerView.own.clicks - clickCost);
+        if (gain === undefined || gain < remainingGeneralCreditGap) return [];
+      }
       // Compare one preparation to the same clicks spent gaining general credits.
       // The remaining finite gap may use the remaining normal clicks. This is
       // conditional capacity, never a bound future invocation or liquid payout.
       if (
         !Number.isSafeInteger(afterCapacity) ||
         !Number.isSafeInteger(capacityGain) ||
-        (remainingGeneralCreditGap > 0 &&
-          (!basicCreditAvailable ||
-            remainingGeneralCreditGap >
-              input.playerView.own.clicks - clickCost)) ||
-        capacityGain <= clickCost
+        !improvesOverBasic(capacityGain, clickCost)
       )
         return [];
       return [
@@ -205,7 +331,7 @@ export function corpRestrictedRezPreparationCandidates(
           if (
             !Number.isSafeInteger(afterCapacity) ||
             afterCapacity < target.requiredRezCredits ||
-            capacityGain <= setupRoute.setupClicks
+            !improvesOverBasic(capacityGain, setupRoute.setupClicks)
           )
             return [];
           return [

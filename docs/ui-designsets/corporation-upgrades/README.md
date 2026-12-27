@@ -7,8 +7,11 @@ Alle 44 Upgrades besitzen vollständige englische Kartenbilder: 26 Originalset,
 den festgelegten silbernen Geräte-Rahmen.
 
 - [Vergleichsgalerie mit Sprachwahl, Setfilter und Namenssuche](gallery.html)
-- Englische Kontaktbögen: [1](review-en-1.png), [2](review-en-2.png),
-  [3](review-en-3.png), [4](review-en-4.png), [5](review-en-5.png)
+
+Die [lokale Paketvorschau](../../runbooks/card-asset-workspaces.md#statische-bildverweise-und-galerien)
+zeigt die aktuellen Karten. Die Kontaktbögen erzeugt
+`node --import tsx scripts/build-corporation-upgrade-gallery.mjs`
+unter `output/card-gallery-sheets/corporation-upgrades/`.
 
 ## Quellen und Satz
 

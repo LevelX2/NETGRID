@@ -51,8 +51,21 @@ export function observeOfferSteps(
       actionId: a.actionId,
       version: a.expiresAtStateVersion,
       installation: installationWindow(a),
+      ...(c.semanticActionType === "economy.gain_credit" &&
+      (a.type === "play_operation" || a.type === "activated_card_ability")
+        ? {
+            conversion: {
+              gross: c.economyProjection?.grossLiquidCreditGain ?? null,
+              net: c.economyProjection?.netLiquidCreditGain ?? null,
+              timing: c.economyProjection?.timing ?? null,
+              reliability: c.economyProjection?.reliability ?? null,
+              restriction: c.economyProjection?.creditRestriction ?? null,
+            },
+          }
+        : {}),
       type: a.type,
       source: a.source,
+      definition: c.sourceDefinitionId,
       fort: typeof a.payload?.serverId === "string" ? a.payload.serverId : null,
       placement: a.payload?.placement === "ice" ? ("ice" as const) : null,
       cost: hasExactNonNegativeCostProfile(c)
@@ -131,6 +144,9 @@ export function observeIncome(
     )
       throw Error("corp_offers:draw_comparison_binding");
     return {
+      ...(n.kind === "reserve" && n.mandatoryCreditObligation
+        ? { obligation: { ...n.mandatoryCreditObligation } }
+        : {}),
       competingDraw: draw ?? null,
       fort: score?.serverId ?? defense?.serverId ?? remote?.serverId ?? null,
       reserveIce: parent?.incrementalDefenseReserve?.iceInstanceId ?? null,
@@ -174,6 +190,23 @@ export function observeIncome(
               n.kind === "convert_visible_card_payout"
             ? n.conversion.netLiquidCreditGain
             : null,
+      ...(n.kind === "develop_campaign"
+        ? {
+            campaign: {
+              cadence: n.cadence.kind,
+              source: n.sourceInstanceId,
+              definition: n.sourceDefinitionId,
+              ...(n.liquidation && {
+                sale: {
+                  credits: n.liquidation.conditionalCredits,
+                  clicks: n.liquidation.saleClicks,
+                  available: n.liquidation.eligibleLayers,
+                },
+              }),
+              ...n.payback,
+            },
+          }
+        : {}),
       phase: n.kind === "develop_campaign" ? n.phase : null,
     };
   });

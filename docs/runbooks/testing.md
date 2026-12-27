@@ -39,8 +39,11 @@ nur für das betroffene Prüfthema gelesen; unveränderten Kontext wiederverwend
   Integrations- oder Release-Termin lösen solche Läufe aus.
 - Ein Push auf `main` startet keinen CI- oder Paketlauf. Die
   [GitHub-CI](../../.github/workflows/ci.yml) wird gezielt über **Run workflow**
-  gestartet. Auf dem geschützten `main` folgen auf erfolgreiche Prüfungen
-  Linux- und Windows-Pakete und das signierte Entwicklungsmanifest.
+  gestartet. Auf dem geschützten `main` wählt
+  [`package_mode`](linux-release-output.md#prüfungen-und-updatepakete-manuell-starten)
+  zwischen Prüfungen allein, Linux (Standard) und beiden Plattformen.
+  Der Linux-Bau darf parallel starten. Die Signierung setzt alle erfolgreichen
+  Prüfungen und die gewählten Pakete voraus.
   Pull Requests nach `main` führen weiterhin die Prüfungen aus.
   Der [Nachtlauf](../../.github/workflows/nightly.yml) behält seinen Zeitplan,
   dieselben Paket- und Root-Tests sowie Build, E2E und Zusatzprüfungen. Auch
@@ -168,7 +171,7 @@ Die Freigaberegeln für eine spätere Bereinigung bleiben bestehen.
 - Der ausdrücklich beauftragte vollständige lokale KI-Testlauf ist
   `corepack pnpm test:ai:shards`. Er startet drei feste Shards parallel und
   begrenzt jeden Shard auf einen Vitest-Worker.
-- Die fünf GitHub-KI-Shards werden nach gemessener Dateilaufzeit verteilt.
+- Die sechs GitHub-KI-Shards werden nach gemessener Dateilaufzeit verteilt.
   Die [Messbasis und Auswahlprüfung](../architecture/test-tiers-and-package-boundaries-2026-07-10.md#laufzeitgewichtete-ci-shards)
   binden die Schätzung an einen vollständig erfassten grünen KI-Lauf.
   `node --test scripts/ai-shard-partition.test.mjs` prüft die Partitionen

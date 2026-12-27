@@ -93,7 +93,17 @@ export function createIceDestinationTrace() {
             ? "confirmed"
             : "replanned";
       }
-      if (!result) return;
+      if (!result) {
+        if (trial) {
+          const reference = trial.uncompared();
+          if (!reference) throw Error("corp_ice_destination:missing_result");
+          if (observation) {
+            observation.procedure = "ice_priority";
+            observation.icePriority = reference;
+          }
+        }
+        return;
+      }
       if (!trial) throw Error("corp_ice_destination:missing_trial");
       const row: IceDestinationRecord = {
         index,

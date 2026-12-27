@@ -531,7 +531,7 @@ describe("shared plan scheduler", () => {
       ...materialize(...args),
       candidates: [],
     });
-    expect(enumerateCurrentPlanSchedulerRoutes(params).issues).toEqual([
+    expect(enumerateCurrentPlanSchedulerRoutes(params).issues).toMatchObject([
       {
         instanceId: blockedPlan.instanceId,
         moduleId: "corp.defend_servers",

@@ -1071,46 +1071,54 @@ function collectTextFiles(
 
 function importsFrom(file: string): ImportReference[] {
   const content = readFileSync(file, "utf8");
+  const source = ts.createSourceFile(
+    file,
+    content,
+    ts.ScriptTarget.Latest,
+    true,
+  );
   const references: ImportReference[] = [];
-  const fromImportPattern =
-    /\bimport\s+(type\s+)?[\s\S]*?\bfrom\s+["']([^"']+)["']/g;
-  const fromExportPattern =
-    /\bexport\s+(type\s+)?(?:\{[\s\S]*?\}|\*)\s+from\s+["']([^"']+)["']/g;
-  const sideEffectImportPattern = /\bimport\s+["']([^"']+)["']/g;
-  const dynamicImportPattern = /\bimport\s*\(\s*["']([^"']+)["']\s*\)/g;
-
-  for (const match of content.matchAll(fromImportPattern)) {
+  const addReference = (
+    node: ts.Node,
+    specifier: ts.StringLiteral,
+    isTypeOnly: boolean,
+  ) => {
     references.push({
-      importSource: match[2] ?? "",
-      isTypeOnly: Boolean(match[1]),
-      line: lineForIndex(content, match.index ?? 0),
+      importSource: specifier.text,
+      isTypeOnly,
+      line:
+        source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1,
     });
-  }
-
-  for (const match of content.matchAll(fromExportPattern)) {
-    references.push({
-      importSource: match[2] ?? "",
-      isTypeOnly: Boolean(match[1]),
-      line: lineForIndex(content, match.index ?? 0),
-    });
-  }
-
-  for (const match of content.matchAll(sideEffectImportPattern)) {
-    references.push({
-      importSource: match[1] ?? "",
-      isTypeOnly: false,
-      line: lineForIndex(content, match.index ?? 0),
-    });
-  }
-
-  for (const match of content.matchAll(dynamicImportPattern)) {
-    references.push({
-      importSource: match[1] ?? "",
-      isTypeOnly: false,
-      line: lineForIndex(content, match.index ?? 0),
-    });
-  }
-
+  };
+  const visit = (node: ts.Node): void => {
+    if (
+      ts.isImportDeclaration(node) &&
+      ts.isStringLiteral(node.moduleSpecifier)
+    ) {
+      addReference(
+        node,
+        node.moduleSpecifier,
+        node.importClause?.isTypeOnly ?? false,
+      );
+    } else if (
+      ts.isExportDeclaration(node) &&
+      node.moduleSpecifier &&
+      ts.isStringLiteral(node.moduleSpecifier)
+    ) {
+      addReference(node, node.moduleSpecifier, node.isTypeOnly);
+    } else if (
+      ts.isCallExpression(node) &&
+      node.expression.kind === ts.SyntaxKind.ImportKeyword &&
+      node.arguments.length === 1
+    ) {
+      const argument = node.arguments[0];
+      if (argument && ts.isStringLiteral(argument)) {
+        addReference(node, argument, false);
+      }
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
   return references;
 }
 

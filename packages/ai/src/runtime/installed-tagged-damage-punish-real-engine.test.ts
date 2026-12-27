@@ -1,3 +1,4 @@
+import { assertReplayFacts } from "../test-fixtures/compact-input.test-support";
 import { canonicalCapabilityId, capabilityKey } from "@netgrid/cards";
 import { readFileSync } from "node:fs";
 import {
@@ -115,7 +116,7 @@ it("discovers the exact installed payoff from native meta-494 G16 D72", () => {
       "utf8",
     ),
   );
-  expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
+  assertReplayFacts(cp.validation);
   expect(cp.input.playerView.opponent).toMatchObject({ tags: 1, handCount: 2 });
   expect(cp.input.playerView.own).toMatchObject({ credits: 1, clicks: 3 });
   const action = cp.input.legalActions.find(

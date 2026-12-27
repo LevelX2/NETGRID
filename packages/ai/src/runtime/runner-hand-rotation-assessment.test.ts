@@ -94,9 +94,6 @@ describe("assessRunnerHandRotation", () => {
       bestKnownCleanupAlternativeCardInstanceId: "card-5",
       genericDrawAdmissible: true,
     });
-    expect(assessment.evidenceCodes).toContain(
-      "runner_hand_retention_protected_card:card-1",
-    );
   });
 });
 

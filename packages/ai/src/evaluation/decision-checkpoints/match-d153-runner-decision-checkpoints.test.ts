@@ -435,10 +435,14 @@ describe("match D153 Runner decision checkpoints", () => {
         gap: { targetServerId: "rd", requiredRole: "breaker_sentry" },
       },
     });
+    const rd = result.input.legalActions.find(
+      (action) =>
+        action.type === "start_run" && action.payload?.serverId === "rd",
+    );
+    if (!rd) throw new Error("Missing current direct R&D run offer");
+    const targets = evaluateRunnerRunTargets({ input: result.input });
     expect(
-      evaluateRunnerRunTargets({ input: result.input }).find(
-        (target) => target.targetServerId === "rd",
-      ),
+      targets.find((target) => target.actionId === rd.actionId),
     ).toMatchObject({ pathPassability: "blocked_unbreakable" });
     expect(
       result.input.legalActions.some((action) => action.type === "draw_card"),

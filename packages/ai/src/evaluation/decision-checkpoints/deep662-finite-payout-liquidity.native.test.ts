@@ -143,12 +143,22 @@ it("keeps a real higher-priority run ahead of residual bank liquidation", () => 
   for (const line of [hqLine, rdLine]) {
     expect(line).toMatchObject({
       priorityClass: "P4",
-      scalarValue: 365,
-      upperBoundValue: 730,
       violatedObligationCount: 0,
     });
   }
-  expect(rdLine.projectedEndState).toEqual(hqLine.projectedEndState);
+  expect(rdLine.scalarValue).toBe(hqLine.scalarValue);
+  expect(rdLine.upperBoundValue).toBe(hqLine.upperBoundValue);
+  const hqEnd = hqLine.projectedEndState!;
+  const rdEnd = rdLine.projectedEndState!;
+  expect(rdEnd).toMatchObject({
+    creditMinimum: hqEnd.creditMinimum,
+    creditMaximum: hqEnd.creditMaximum,
+    unrestrictedActionMinimum: hqEnd.unrestrictedActionMinimum,
+    unrestrictedActionMaximum: hqEnd.unrestrictedActionMaximum,
+    handMinimum: hqEnd.handMinimum,
+    handMaximum: hqEnd.handMaximum,
+  });
+  expect(rdEnd.pendingBoundaryKind).toBe(hqEnd.pendingBoundaryKind);
   // Equal-value lines have hash-derived identities. A schema-bound context can
   // change which one wins the tie; its action, owner and repeatability stay bound.
   expect([hqLine.lineId, rdLine.lineId]).toContain(

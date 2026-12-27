@@ -1,7 +1,7 @@
 import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
-import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
@@ -80,11 +80,19 @@ function choose(f: ReturnType<typeof fixture>) {
   expect(selected).toBeDefined();
   return { selected, result };
 }
+function isLoanSource(
+  input: AiDecisionInputWithDeckCapabilities,
+  source: string | undefined,
+) {
+  return input.playerView.own.gripOrHq.some(
+    (card) => card.instanceId === source && card.definitionId === 380,
+  );
+}
 afterEach(resetResidentPlanPortfolioMemory);
 
 it("does not certify the first affordable prefix as the whole terminal funding route (SP442)", () => {
   const { input, validation } = fixture();
-  expect(Object.values(validation)).toEqual(Array(9).fill(true));
+  assertReplayFacts(validation);
   const before = JSON.stringify(input),
     { target, support } = facts(input);
   expect(target.routeQuote).toMatchObject({
@@ -100,13 +108,13 @@ it.each(["first-prefix", "last-actions"])(
   "funds the complete last-chance contest from the native %s state (SP704)",
   (name) => {
     const f = fixture(name);
-    expect(Object.values(f.validation)).toEqual(Array(9).fill(true));
+    assertReplayFacts(f.validation);
     const { selected, result } = choose(f);
     expect(selected).toMatchObject({
       type: "install_card",
-      source: "c2ch",
       payload: { gainCreditsAmount: 12 },
     });
+    expect(isLoanSource(f.input, selected.source)).toBe(true);
     expect(result.decisionDebug?.planFirstDecision).toMatchObject({
       rootPlanInstanceId: remote,
       selectedPlan: { moduleId: "runner.economy" },
@@ -136,17 +144,14 @@ it.each([
   }
   if (kind === "no_run_action_left") f.input.playerView.own.clicks = 1;
   if (kind === "nonterminal") f.input.playerView.opponent.agendaPoints = 0;
-  expect(choose(f).selected.source).not.toSatisfy(
-    (reference: string | undefined) =>
-      referencesDefaultDeckCard(reference, 380),
-  );
+  expect(isLoanSource(f.input, choose(f).selected.source)).toBe(false);
 });
 
 it("includes a basic credit after debt when only the complete route covers the known cost", () => {
   const f = fixture();
   f.input.playerView.own.credits = 13;
   f.input.playerView.own.clicks = 3;
-  expect(choose(f).selected.source).toBe("c2ch");
+  expect(isLoanSource(f.input, choose(f).selected.source)).toBe(true);
   expect(facts(f.input).support?.routeAssessment).toMatchObject({
     status: "covered_guaranteed",
     totalClickCost: 2,

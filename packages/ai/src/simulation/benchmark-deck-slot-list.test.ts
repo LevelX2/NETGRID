@@ -10,12 +10,20 @@ describe("listMatchProgressionBenchmarkDeckSlots", () => {
     const slot = first[0];
     if (!slot) throw new Error("Expected at least one benchmark slot.");
 
+    const before = structuredClone(slot.runner);
     slot.runner.kind = "pending_real_scene";
     Object.assign(slot.runner, { label: "mutated" });
 
-    expect(listMatchProgressionBenchmarkDeckSlots()[0]?.runner).not.toEqual(
-      slot.runner,
-    );
+    const returned = listMatchProgressionBenchmarkDeckSlots().find(
+      (candidate) => candidate.slotId === slot.slotId,
+    )?.runner;
+    expect({
+      kind: returned?.kind,
+      label: returned && "label" in returned ? returned.label : undefined,
+    }).toEqual({
+      kind: before.kind,
+      label: "label" in before ? before.label : undefined,
+    });
   });
 });
 

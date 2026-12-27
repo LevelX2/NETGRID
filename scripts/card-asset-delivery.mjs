@@ -8,6 +8,7 @@ import {
   readFileSync,
   realpathSync,
   rmSync,
+  writeFileSync,
 } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -71,6 +72,12 @@ function regular(file, expected) {
     fail("cache_file_size:" + path.basename(file));
   return true;
 }
+function readArchiveValidator(file) {
+  const stat = lstatSync(file, { throwIfNoEntry: false });
+  if (!stat || stat.size > 130 || !regular(file, { byteSize: stat.size }))
+    fail("cache_archive_validator:" + path.basename(file));
+  return readFileSync(file, "utf8");
+}
 function assertIndex(file, expected) {
   if (!regular(file, expected) || sha(readFileSync(file)) !== expected.sha256)
     fail("cache_index_digest:" + path.basename(file));
@@ -116,6 +123,8 @@ export async function deliverCardAssets({
   configureWorkspace,
   current,
   fetcher = globalThis.fetch,
+  fetchMetadata,
+  revalidateProduction = false,
 }) {
   if (!["game", "production"].includes(kind)) fail("kind");
   if (
@@ -154,11 +163,13 @@ export async function deliverCardAssets({
   };
   const cacheIndex = path.join(packages, chosen.indexName),
     stageIndex = path.join(stage, chosen.indexName);
-  const reader = createPublicAssetReader(fetcher);
+  const reader = createPublicAssetReader(fetcher, fetchMetadata);
   let indexDownloaded = false,
     selection;
   const downloaded = [];
   const cachedReads = [];
+  const archiveValidators = new Map();
+  const validateSource = revalidateProduction && kind === "production";
   async function currentRelease() {
     const info = await reader.getRelease(chosen.releaseTag, kind);
     if (selection) assertCurrentReleaseAssets(selection.index, info.assets);
@@ -166,9 +177,9 @@ export async function deliverCardAssets({
   }
   try {
     let sourceIndex = cacheIndex;
-    if (regular(cacheIndex, expectedIndex))
-      assertIndex(cacheIndex, expectedIndex);
-    else {
+    const hasIndex = regular(cacheIndex, expectedIndex);
+    if (hasIndex) assertIndex(cacheIndex, expectedIndex);
+    if (!hasIndex || validateSource) {
       await currentRelease();
       await reader.getAsset(chosen.releaseTag, kind, expectedIndex, stage);
       sourceIndex = stageIndex;
@@ -197,7 +208,8 @@ export async function deliverCardAssets({
       async provideArchive(archive) {
         const cacheFile = path.join(packages, archive.name),
           stageFile = path.join(stage, archive.name);
-        if (regular(cacheFile, archive)) {
+        const cached = regular(cacheFile, archive);
+        if (cached && !validateSource) {
           linkSync(cacheFile, stageFile);
           cachedReads.push(archive.name);
           return;
@@ -206,10 +218,30 @@ export async function deliverCardAssets({
         const info = await reader.getRelease(archive.releaseTag, kind);
         if (archive.releaseTag !== chosen.releaseTag)
           assertHistoricalReleaseAssets(archive.releaseTag, info.assets);
-        downloaded.push({
-          releaseTag: archive.releaseTag,
-          ...(await reader.getAsset(archive.releaseTag, kind, archive, stage)),
-        });
+        // A 304 saves only the transfer. syncCardAssets still reads the
+        // complete ZIP, checks the digest and validates every bound image.
+        const conditional = validateSource
+          ? {
+              ifNoneMatch: cached
+                ? readArchiveValidator(cacheFile + ".etag")
+                : undefined,
+            }
+          : undefined;
+        const result = await reader.getAsset(
+          archive.releaseTag,
+          kind,
+          archive,
+          stage,
+          conditional,
+        );
+        if (result.notModified) {
+          linkSync(cacheFile, stageFile);
+          cachedReads.push(archive.name);
+          return;
+        }
+        const { etag, ...entry } = result;
+        if (etag && !cached) archiveValidators.set(archive.name, etag);
+        downloaded.push({ releaseTag: archive.releaseTag, ...entry });
       },
     });
     // The local synchronizer verifies every required store and consumer byte
@@ -223,6 +255,8 @@ export async function deliverCardAssets({
         entry,
         false,
       );
+    for (const [name, etag] of archiveValidators)
+      writeFileSync(path.join(packages, name + ".etag"), etag, { flag: "wx" });
     const config = {
       indexFile: cacheIndex,
       indexSha: chosen.indexSha256,
@@ -280,7 +314,11 @@ function parseArgs(args) {
   if (required.some((name) => !opts[name])) fail("required_arguments");
   return opts;
 }
-export async function main(args) {
+export async function main(
+  args,
+  fetchMetadata,
+  { revalidateProduction = false } = {},
+) {
   const opts = parseArgs(args);
   if (!["game", "production"].includes(opts.kind)) fail("kind");
   const collector =
@@ -301,6 +339,8 @@ export async function main(args) {
     target: opts.target,
     packages: opts.packages,
     configureWorkspace: opts["configure-workspace"],
+    fetchMetadata,
+    revalidateProduction,
     current: current.bindings,
   });
   console.log(JSON.stringify(result));

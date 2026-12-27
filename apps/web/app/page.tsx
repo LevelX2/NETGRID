@@ -787,6 +787,7 @@ function GamePage({
     windowHoldMode,
     setWindowHoldMode,
     autoCorpMandatoryDrawEnabled,
+    gameplaySettingsInitialized,
     gameplaySettingsLoaded,
     autoEndTurnEnabled,
     autoDiscardEnabled,
@@ -994,6 +995,7 @@ function GamePage({
   } = useMatchTransport({
     session: betaAccess.seatBlocked ? null : session,
     windowHoldMode,
+    gameplaySettingsInitialized,
     gameplaySettingsLoaded,
     chatAvailable: payload?.matchChatAvailable === true,
     sessionState,
@@ -2571,7 +2573,11 @@ function GamePage({
       selectedChoices?: MatchChoiceSelection;
     } = {},
   ): boolean => {
-    if ((outermostIceReviewOpen && !options.selectedChoices) || actionPending)
+    if (
+      (outermostIceReviewOpen && !options.selectedChoices) ||
+      actionPending ||
+      !windowHoldReady
+    )
       return false;
     const submission = bindHumanAction(
       matchSnapshot,
@@ -2727,6 +2733,7 @@ function GamePage({
       payload.matchResumePending ||
       payload.matchInterruption ||
       !isCurrentPlay(session, payload) ||
+      !windowHoldReady ||
       !aiTurnPresentation?.canAdvanceAi
     )
       return false;
@@ -3462,6 +3469,8 @@ function GamePage({
                   aiDeckPolicyUsesPrimaryDeckSlots={
                     aiDeckPolicyUsesPrimaryDeckSlots
                   }
+                  agendaPointsToWin={effectiveAgendaTarget}
+                  savedFingerprints={savedDeckFingerprints}
                   standardDeckCatalogState={standardDeckCatalogState}
                   standardDeckCatalogBlocksStart={
                     standardDeckCatalogBlocksStart

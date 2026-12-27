@@ -118,7 +118,8 @@ function choose(
       if (source.playerView.stateVersion !== input.playerView.stateVersion)
         return originalNeed(source, central, allocation, inHq);
       expect(source.matchId).toBe(input.matchId);
-      expect(inHq).toBe(expected > 0);
+      // In the control the diagnostic also calls Score with just the veto lifted.
+      if (lift || inHq || expected === 0) expect(inHq).toBe(expected > 0);
       return originalNeed(source, central, allocation, lift ? false : inHq);
     });
   const offers = vi.spyOn(hand, "agendaSearchSignals");
@@ -140,6 +141,7 @@ function choose(
     if (player === "H") expect(mode?.corpStrategyRequest).toBeDefined();
     const strategy: ObservedCorpProbe = mode?.corpAgendaProbe?.strategy ?? {};
     strategy.ownerDecisions = [];
+    strategy.withoutHqVeto = [];
     strategy.exclusions = [];
     const decision = chooseAiAction(input, {
       ...options,
@@ -152,6 +154,12 @@ function choose(
           source.playerView.stateVersion === input.playerView.stateVersion,
       ),
     ).toBe(true);
+    expect(
+      gate.mock.calls.find(
+        ([source]) =>
+          source.playerView.stateVersion === input.playerView.stateVersion,
+      )?.[3],
+    ).toBe(expected > 0);
     const counts = offers.mock.calls.flatMap(([source, , , count], index) => {
       if (source.playerView.stateVersion !== input.playerView.stateVersion)
         return [];
@@ -204,6 +212,7 @@ function choose(
       owner: plan.selectedPlan!.moduleId,
       search,
       counts,
+      withoutHqVeto: strategy.withoutHqVeto,
       exclusions: strategy.exclusions,
       after,
     };
@@ -223,6 +232,15 @@ function compare(scene: Position, player: Player) {
   const trial = choose(scene, player, true);
   expect(hashState(scene.state)).toBe(before);
   expect(JSON.stringify(scene.input)).toBe(input);
+  // Compare the detached diagnostic to a full, independently chosen action.
+  expect(control.withoutHqVeto).toEqual(
+    control.search.some((row) =>
+      ["hq_agenda", "hq_and_remote"].includes(row.reason),
+    )
+      ? trial.search
+      : [],
+  );
+  expect(trial.withoutHqVeto).toEqual([]);
   expect(trial.exclusions).toEqual(control.exclusions);
   expect(
     trial.exclusions.some((row) => row.reason === "funded_search_first"),

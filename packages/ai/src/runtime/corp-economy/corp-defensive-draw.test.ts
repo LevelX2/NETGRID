@@ -18,6 +18,7 @@ import {
   corpMissingConcreteDefenseDrawNeed,
   corpMissingConcreteScoreDefenseDrawNeed,
   corpOptionalDrawCapacity,
+  type CorpScoreDrawObservation,
 } from "./corp-defensive-draw";
 import type {
   CorpFundedRemoteAccessRiskNeed,
@@ -92,42 +93,29 @@ describe("Corp defensive draw context", () => {
     const input = drawInput(5, 3);
     input.playerView.own.gripOrHq.push(corpCard("hq-agenda", "agenda"));
 
-    expect(
-      corpMissingConcreteDefenseDrawNeed(
+    const need = corpMissingConcreteDefenseDrawNeed(
         input,
         draw,
         undefined,
         knownCentralAllocation("hq"),
         { knowledge: "known", disposition: "effect_missing" },
-      ),
-    ).toMatchObject({
-      serverId: "hq",
-      evidence: expect.arrayContaining([
-        "central_defense_allocation_known:true",
-        "central_defense_selected_server:hq",
-      ]),
-    });
+      );
+    expect(need).toMatchObject({ serverId: "hq" });
   });
 
   it("permits one bounded overflow draw to search for the selected central defense", () => {
     const input = drawInput(5, 6);
     input.playerView.own.gripOrHq[0] = corpCard("hq-agenda", "agenda");
 
-    expect(
-      corpMissingConcreteDefenseDrawNeed(
+    expect(corpOptionalDrawCapacity(input, draw).eligible).toBe(false);
+    const need = corpMissingConcreteDefenseDrawNeed(
         input,
         draw,
         undefined,
         knownCentralAllocation("hq"),
         { knowledge: "known", disposition: "effect_missing" },
-      ),
-    ).toMatchObject({
-      serverId: "hq",
-      evidence: expect.arrayContaining([
-        "central_defense_bounded_overflow_search:true",
-        "central_defense_selected_server:hq",
-      ]),
-    });
+      );
+    expect(need).toMatchObject({ serverId: "hq" });
   });
 
   it("does not draw into agenda overflow when a meaningful central ICE conversion is already legal", () => {
@@ -161,44 +149,31 @@ describe("Corp defensive draw context", () => {
     const input = drawInput(5, 3);
     input.playerView.own.gripOrHq.push(corpCard("hq-agenda", "agenda"));
 
-    expect(
-      corpMissingConcreteDefenseDrawNeed(
+    const need = corpMissingConcreteDefenseDrawNeed(
         input,
         draw,
         undefined,
         knownCentralAllocation("rd"),
         { knowledge: "known", disposition: "effect_missing" },
-      ),
-    ).toMatchObject({
-      serverId: "rd",
-      evidence: expect.arrayContaining(["central_defense_selected_server:rd"]),
-    });
+      );
+    expect(need).toMatchObject({ serverId: "rd" });
   });
 
   it("treats an existing terminal central layer with unchanged access probability as an urgent effect gap", () => {
     const input = terminalRdEffectGapInput(3);
 
-    expect(
-      corpMissingConcreteDefenseDrawNeed(
+    const need = corpMissingConcreteDefenseDrawNeed(
         input,
         draw,
         undefined,
         knownCentralAllocation("rd", "terminal"),
         { knowledge: "known", disposition: "effect_missing" },
-      ),
-    ).toMatchObject({
+      );
+    expect(need).toMatchObject({
       serverId: "rd",
       urgent: true,
       centralPressure: "terminal",
-      evidence: expect.arrayContaining([
-        "target_ice_count:1",
-        "current_central_protection_effect:access_probability_unchanged",
-        "central_defense_current_access_probability:1/1",
-        "central_defense_direct_install_disposition:effect_missing",
-        "central_defense_draw_click_cost:1",
-        "central_defense_post_draw_action_capacity:2",
-        "central_defense_required_followup_action_capacity:1",
-      ]),
+      remainingActionCapacity: 2,
     });
   });
 
@@ -233,17 +208,15 @@ describe("Corp defensive draw context", () => {
   it("admits a targeted score-defense draw only from the exact unprotected effect need", () => {
     const setup = targetedScoreDefenseDrawSetup();
 
-    expect(corpMissingConcreteScoreDefenseDrawNeed(setup.args)).toMatchObject({
+    const observations: CorpScoreDrawObservation[] = [];
+    const need = corpMissingConcreteScoreDefenseDrawNeed(setup.args, observations);
+    expect(need).toMatchObject({
       needId: `score-defense-draw:${setup.need.needId}:${draw.actionId}`,
       parentProjectId: setup.need.parentProjectId,
       serverId: "r1",
       cleanupReplacementDraw: false,
-      evidence: expect.arrayContaining([
-        "funded_protection_baseline:known_unprotected",
-        "direct_install_route_disposition:effect_missing",
-        "remaining_score_defense_effect_suitable_ice_count:2",
-      ]),
     });
+    expect(observations).toMatchObject([{ suitable: 2 }]);
   });
 
   it("keeps an unknown install branch fail-closed instead of turning it into a draw effect gap", () => {
@@ -393,23 +366,21 @@ describe("Corp defensive draw context", () => {
     replacementDraw.expiresAtStateVersion = setup.input.playerView.stateVersion;
     setup.input.legalActions = [replacementDraw];
 
-    expect(
-      corpMissingConcreteScoreDefenseDrawNeed({
-        ...setup.args,
-        action: replacementDraw,
-        drawActionProjection: {
-          knowledge: "known",
-          actionId: replacementDraw.actionId,
-          observedAtStateVersion: setup.input.playerView.stateVersion,
-          clickCost: 1,
-          cardsDrawn: 1,
-          netHandDelta: 0,
-        },
-      }),
-    ).toMatchObject({
-      cleanupReplacementDraw: false,
-      evidence: expect.arrayContaining(["score_defense_draw_net_hand_delta:0"]),
-    });
+    const observations: CorpScoreDrawObservation[] = [];
+    const need = corpMissingConcreteScoreDefenseDrawNeed({
+      ...setup.args,
+      action: replacementDraw,
+      drawActionProjection: {
+        knowledge: "known",
+        actionId: replacementDraw.actionId,
+        observedAtStateVersion: setup.input.playerView.stateVersion,
+        clickCost: 1,
+        cardsDrawn: 1,
+        netHandDelta: 0,
+      },
+    }, observations);
+    expect(need).toMatchObject({ cleanupReplacementDraw: false });
+    expect(observations).toMatchObject([{ net: 0 }]);
   });
 
   it("rejects a last-click draw for an exposed agenda but keeps safe pre-install multi-turn discovery", () => {
@@ -439,18 +410,13 @@ describe("Corp defensive draw context", () => {
         availableCorpClicks: 1,
       },
     };
-    expect(
-      corpMissingConcreteScoreDefenseDrawNeed({
-        ...preInstallSetup.args,
-        protectionNeed: preInstallNeed,
-      }),
-    ).toMatchObject({
-      cleanupReplacementDraw: false,
-      evidence: expect.arrayContaining([
-        "score_defense_exposed_agenda_parent:false",
-        "score_defense_draw_followup_horizon:multi_turn_progress",
-      ]),
-    });
+    const observations: CorpScoreDrawObservation[] = [];
+    const need = corpMissingConcreteScoreDefenseDrawNeed({
+      ...preInstallSetup.args,
+      protectionNeed: preInstallNeed,
+    }, observations);
+    expect(need).toMatchObject({ cleanupReplacementDraw: false });
+    expect(observations).toMatchObject([{ exposed: false, sameTurn: false }]);
 
     const unfundedPreInstallNeed: CorpFundedRemoteAccessRiskNeed = {
       ...preInstallNeed,

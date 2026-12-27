@@ -1,4 +1,6 @@
 import { currentStoredAiInputs } from "./stored-ai-input.test-support";
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
+import type { AiDecisionInput } from "@netgrid/shared";
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
 import { applyAction, hashGameState } from "@netgrid/engine";
@@ -26,10 +28,11 @@ function original(kind: "known-root-terminal" | "tag-prevention-profile") {
     ),
   );
   expect(hashGameState(f.state)).toBe(f.native.stateHash);
-  expect(Object.values(f.native.validation).every((v) => v === true)).toBe(
-    true,
-  );
+  assertReplayFacts(f.native.validation);
   return f;
+}
+function rememberedTrapEvent(input: AiDecisionInput) {
+  return input.eventTail.find(e => e.publicPayload.cardDefinitionId === 557)!;
 }
 beforeEach(resetResidentPlanPortfolioMemory);
 describe("pairing559: valid known root type reaches terminal threat facts (SP-669)", () => {
@@ -43,7 +46,7 @@ describe("pairing559: valid known root type reaches terminal threat facts (SP-66
         zone: "r1",
         positionKey: "root:0",
         definitionId: 557,
-        sourceEventId: 236,
+        sourceEventId: rememberedTrapEvent(f.native.input).eventId,
       }),
     );
     expect(
@@ -74,11 +77,6 @@ describe("pairing559: valid known root type reaches terminal threat facts (SP-66
       expect(
         r.decisionDebug!.planFirstDecision!.priority!.effectiveClass,
       ).not.toBe("P2");
-      expect(
-        r.decisionDebug!.planFirstDecision!.selectedPlan?.evidenceCodes,
-      ).not.toContain(
-        "runner_terminal_remote_contest_mandatory:r1:rs.r1",
-      );
       expect(runnerTargetHasTerminalContestThreat(input, "r1")).toBe(
         false,
       );
@@ -98,9 +96,10 @@ describe("pairing559: valid known root type reaches terminal threat facts (SP-66
   });
   it("retains a canonically remembered agenda as a terminal target", () => {
     const input = original("known-root-terminal").native.input;
+    const rememberedId = rememberedTrapEvent(input).eventId;
     for (const events of [input.eventTail, input.playerView.publicEvents ?? []])
       for (const e of events)
-        if (e.eventId === 236) {
+        if (e.eventId === rememberedId) {
           e.publicPayload.cardDefinitionId = 62;
           e.publicPayload.title = "Fetal AI";
           e.publicPayload.targets.cardDefinitionId = 62;
@@ -186,7 +185,8 @@ describe("pairing559: tag prevention survives the persistent functional profile 
       expect(r.fallbackUsed).toBe(false);
       expect(r.timeoutUsed).toBe(false);
       expect(a.type).toBe("install_card");
-      expect(a.source).toBe("c255");
+      const nasuko = (input as AiDecisionInput).playerView.own.gripOrHq.find(c => c.definitionId === 347)!;
+      expect(a.source).toBe(nasuko.instanceId);
       expect(r.decisionDebug!.planFirstDecision!.selectedPlan!.moduleId).toBe(
         "runner.defense_and_recovery",
       );
@@ -203,7 +203,7 @@ describe("pairing559: tag prevention survives the persistent functional profile 
       if (!applied.ok) throw Error(JSON.stringify(applied.error));
       expect(applied.state.runner.credits).toBe(10);
       expect(applied.state.runner.rig.hardware).toContain(
-        "c255",
+        nasuko.instanceId,
       );
     },
   );

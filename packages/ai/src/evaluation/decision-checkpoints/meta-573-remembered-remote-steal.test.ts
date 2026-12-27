@@ -1,3 +1,4 @@
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
@@ -46,7 +47,7 @@ function fixture() {
     runtime: AiRuntimeCheckpointV1;
     validation: Record<string, boolean>;
   };
-  expect(Object.values(f.validation)).toEqual(Array(9).fill(true));
+  assertReplayFacts(f.validation);
   return f;
 }
 it("quotes the self-steal price of the still valid reconcealed agenda memory", () => {

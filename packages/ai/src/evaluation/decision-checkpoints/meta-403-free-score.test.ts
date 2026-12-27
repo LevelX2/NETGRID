@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { describe, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -60,7 +61,7 @@ describe("meta 403 free score retains exact Engine cost evidence", () => {
         ...corpBasicCreditsDominatedByCurrentScore(input, candidates, [
           project,
         ]),
-      ]).toEqual(variant === "current" ? ["cb"] : []);
+      ]).toEqual(variant === "current" ? [currentOffer(input, "gain_credit").actionId] : []);
     },
   );
   it("admits the real free score instead of stripping its completed advancement counters", () => {

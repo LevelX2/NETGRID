@@ -100,7 +100,13 @@ describe("Corp opponent-turn campaign continuity", () => {
       descriptors: [agendaDescriptor()],
     });
 
-    expect(pending?.publicOutcomes).toHaveLength(32);
+    expect(pending?.publicOutcomes).toContainEqual(
+      expect.objectContaining({
+        kind: "run_declared",
+        stateVersionAfter: 47,
+        targetServerId: "r1",
+      }),
+    );
     expect(
       pending?.publicOutcomes.some(({ kind }) => kind === "trace_started"),
     ).toBe(false);

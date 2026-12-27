@@ -1,3 +1,5 @@
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
+import type { LegalAction, VisibleCard } from "@netgrid/shared";
 import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -37,10 +39,9 @@ beforeEach(resetResidentPlanPortfolioMemory);
 describe("pairing 557 memory sacrifice values only the current deficit", () => {
   it("binds the lower-loss sufficient sacrifice before installation", () => {
     const cp = fixture("install");
+    const continuation = fixture("choice").input.playerView.pendingChoice.continuation;
     const action = cp.input.legalActions.find(
-      (a: any) =>
-        a.actionId ===
-        "rc.c1rm.c1rm.runner_program_trash_before_install.c1rt.2.2",
+      (a: LegalAction) => a.actionId === continuation.originActionId && a.source === continuation.sourceCardInstanceId,
     );
     expect(action).toBeDefined();
     const assessment = context.runnerProgramInstallTrashAssessmentForAction(
@@ -65,7 +66,7 @@ describe("pairing 557 memory sacrifice values only the current deficit", () => {
   ])("preserves exact Choice ownership DTO=%s resident=%s", (dto, resident) => {
     const install = fixture("install");
     const cp = fixture("choice");
-    expect(Object.values(cp.validation).every(Boolean)).toBe(true);
+    assertReplayFacts(cp.validation);
     if (dto) {
       install.input = {
         ...install.input,
@@ -98,11 +99,11 @@ describe("pairing 557 memory sacrifice values only the current deficit", () => {
     expect(result.fallbackUsed).toBe(false);
     expect(result.timeoutUsed).toBe(false);
     expect(result.actionId).toBe(currentOffer(cp.input, "resolve_choice").actionId);
+    const choice = cp.input.playerView.pendingChoice;
+    const target = cp.input.playerView.own.rig.find((card: VisibleCard) => card.definitionId === 287);
     expect(result.selectedChoices).toEqual({
-      choiceId: "runner_program_trash_before_install_172",
-      selectedOptionIds: [
-        "card_c1rt",
-      ],
+      choiceId: choice.choiceId,
+      selectedOptionIds: [choice.options.find((option: {value: string}) => option.value === target.instanceId).id],
     });
     expect(pf.executionOrigin).toMatchObject({
       rootPlanInstanceId: installPlan.rootPlanInstanceId,
@@ -124,9 +125,11 @@ describe("pairing 557 memory sacrifice values only the current deficit", () => {
       cp.input.ownDeckSnapshot.deckSnapshotId,
       cp.runtime,
     );
+    const choice = cp.input.playerView.pendingChoice;
+    const committed = cp.runtime.residentPlanPortfolio.selectedActionOrigin.selectedCards;
     expect(chooseAiAction(cp.input).selectedChoices).toEqual({
-      choiceId: "runner_program_trash_before_install_172",
-      selectedOptionIds: ["card_c1l5"],
+      choiceId: choice.choiceId,
+      selectedOptionIds: committed.map((card: {cardInstanceId: string}) => choice.options.find((option: {value: string}) => option.value === card.cardInstanceId).id),
     });
   });
 

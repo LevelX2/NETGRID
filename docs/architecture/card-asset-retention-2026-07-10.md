@@ -1,15 +1,17 @@
 # Card-Asset-Retention
 
-Stand: 2026-12-25
+Stand 27.12.2026
 
-## Geplante Umstellung der eigenen Vollkarten
+## Aktive Bildquellen
 
-Die [künftige Bildverwaltung](card-images/netgrid-asset-management.md)
-trennt die fertigen Spielbilder von den Produktionsquellen. Der
-[Umstellungsplan](../runbooks/netgrid-asset-migration.md) beschreibt die
-Reihenfolge, die Arbeitsteilung mit Dot und die Abnahme. Bis zur geprüften
-Umschaltung gelten die folgenden Git- und Renderpfade. Die Planung ändert
-weder die laufende Anwendung noch den privaten Bildimport.
+Die [Bildverwaltung](card-images/netgrid-asset-management.md) trennt
+Spielbilder und Produktionsquellen. Die unten aufgeführten Bildpfade sind
+Bindungen in den Manifesten. Die zugehörigen Bytes kommen aus der
+[Arbeitsauswahl](../runbooks/card-asset-workspaces.md). Für Renderaufträge
+zuerst `corepack pnpm assets:prepare draft` im Full-Worktree ausführen.
+Die Ausgaben liegen unter `output/card-asset-draft`. In Git gehören die
+geprüften Textbindungen und die Bezugsdatei. Vor jeder Freigabe den
+[Abgleich](../runbooks/card-asset-delivery.md) mit dem Paketstand durchführen.
 
 Für den eigenen NETGRID-Bildbestand gilt bereits die
 [Bildsicherung im privaten OneDrive](../runbooks/netgrid-asset-migration.md#bildsicherung-im-privaten-onedrive).
@@ -18,9 +20,10 @@ Stands nachweisen. Eine Löschung erfordert eine gesonderte Freigabe.
 
 ## Current-State-Vertrag
 
-Der bestehende deutsche Display-Skin nutzt weiterhin ausschließlich
-`data/card-assets/localized/de/rendered/full/*.webp` aus. Diese WebP-Vollkarten sind
-zusammen mit den Art-Rohbildern, Rahmenquellen und `cards.de.json` versioniert.
+Der deutsche Display-Skin bindet seine WebP-Vollkarten unter
+`data/card-assets/localized/de/rendered/full/*.webp`. Rahmenquellen und
+`cards.de.json` bleiben versioniert. Die Vollkarten und ihre Basisillustrationen
+liegen in den jeweiligen Bildpaketen.
 Sie sind keine Regelautorität und verändern weder LegalActions noch Replay,
 StateHash, KI oder Decklegalität.
 
@@ -61,16 +64,20 @@ Die französische Argus-Fassung bleibt erhalten.
 
 ### Französischer Titelsatz
 
-Die [Rohlinge](../ui-designsets/french-card-shells/) der sechs Sets
-enthalten alle Felder außer dem Titel. Ihre Manifeste beschreiben den
-Zwischenstand. Für die aktive Fassung führen die Bildmanifeste unter
+Die französischen Rohlinge enthalten alle Felder außer dem Titel. Die
+[sieben Manifeste](../ui-designsets/french-card-shells/) der sechs Sets
+binden die Originalmotive und beschreiben den damaligen Zwischenstand.
+Die WebP-Rohlinge entstehen im lokalen Entwurf unter
+`output/card-asset-draft/docs/ui-designsets/french-card-shells/`.
+Ein neuer Satz kann vom archivierten Bild abweichen. Für die aktive
+Fassung führen die Bildmanifeste unter
 `data/card-assets/`. Die fünf Ausschnitte im Wartungsfenster sind mit
 [Quellhash und Koordinaten](../ui-designsets/french-card-shells/maintenance-window/crop-provenance.json)
 belegt. Für alle 976 Karten führen die französischen Titel und Regeln in
 `text.localizations.fr` der jeweiligen CardSpec. Die 975 Rohlinge lassen
 die bereits gesetzte französische Argus-Karte (MW-C11) aus. Für deren separaten
-Neusatz führt `french-card-shells/maintenance-window-argus/` den zusätzlichen
-Rohling. Die Modi `--render-argus`, `--check-argus` und `--finish-argus`
+Neusatz führt `french-card-shells/maintenance-window-argus/` ein eigenes
+Manifest. Die Modi `--render-argus`, `--check-argus` und `--finish-argus`
 binden die Illustration und die französische Fassung ausschließlich von Argus.
 Die französischen Webkataloge für Originalset, Classic und Proteus spiegeln
 die 582 Regeltexte dieser Sets. `additional.fr.json` und die ergänzenden
@@ -97,10 +104,12 @@ Pixelzeilen der jeweiligen bisherigen Vollkarte mit Titel und Motiv unverändert
 übernehmen. Den unteren Teil ab Zeile 610 (nullbasiert) aus dem neuen Satz
 mit Untertyp, Regeltext und Punkten übernehmen und verlustfrei kodieren.
 
-1. Mit `node --import tsx scripts/render-french-card-shells.mjs <set> --check`
-   die Zuordnungen, Quellen, Bildmaße und Prüfsummen kontrollieren.
-   Der Setname entspricht dem Verzeichnisnamen.
-2. Mit `--finish` anstelle von `--check` jeweils ein Set lokal setzen.
+1. Im vorbereiteten Entwurf mit
+   `node --import tsx scripts/render-french-card-shells.mjs <set> --render`
+   die Rohlinge erzeugen. Der Setname entspricht dem Verzeichnisnamen.
+   Für Argus `maintenance-window --render-argus` verwenden.
+2. Mit `--check` die Zuordnungen, Quellen, Bildmaße und Prüfsummen
+   kontrollieren. Danach mit `--finish` jeweils ein Set lokal setzen.
    Die drei historischen Sets teilen sich Bildmanifeste und werden nacheinander
    verarbeitet. Der Renderer berücksichtigt beim Einpassen auch den rechten
    Überhang des letzten Zeichens und prüft die tatsächlichen Impact-Glyphen. Lange
@@ -241,6 +250,14 @@ und Classic: 47 Agenden, 44 Upgrades, 106 ICE, 56 Nodes und 38 Operations. Typ- 
 Bestand aus; der Status lautet `complete_localized_cards_display_only`.
 `scripts/generate-localized-card-skin-data.mjs` erhält die Illustrationsbindungen
 und aktualisiert die Anzeige aus den kanonischen Autorenquellen.
+
+Für die 38 Operations prüft
+`node --import tsx scripts/render-corporation-operation-card-assets.mjs --check`
+die gemeinsamen Renderquellen, den Renderer und die Bindung an die deutschen
+Vorlagen. Direkt nach der Produktion enthält das Manifest nur Englisch.
+Nach der Übernahme der französischen Fassungen prüft derselbe Aufruf auch
+deren Titel gegen den Katalog und für beide Sprachen den Dateipfad, die
+Bytezahl, die Prüfsumme und das vollständige WebP-Bild.
 
 Der private Importbestand enthält alle 26 englischen Originalkartenbilder.
 Die verwalteten Master der Sammlung `personal` sind nach dem Decodieren
@@ -445,5 +462,5 @@ Rahmen brechen den Pfad ab; es entstehen keine Ersatzbilder.
 
 `corepack pnpm check:card-asset-retention` prüft fail-closed, dass jede Karte
 genau eine vorhandene Art-Quelle und eine WebP-Vollkarte im passenden Typrahmen mit
-756 × 1056 px besitzt, alle 33 Agenden erhalten sind, der Upgrade-Umfang zum
+756 × 1056 px besitzt, alle 47 Agenden erhalten sind, der Upgrade-Umfang zum
 Manifest passt und Git keine weiteren Renderformate führt.

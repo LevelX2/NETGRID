@@ -167,7 +167,7 @@ it("uses the public actual HQ access destination on the physical Archives path a
 it("binds possible off-server paths to real current own agenda exposure, without predicting a next target", () => {
   const positive = load("g4d192").input,
     negative = load("g5d172").input;
-  expect(readCorpPublicOffServerAccessThreat(positive, "archives")).toEqual({
+  expect(readCorpPublicOffServerAccessThreat(positive, "archives")).toMatchObject({
     threat: "terminal",
     accessServerIds: ["hq"],
   });
@@ -216,11 +216,11 @@ it("binds possible off-server paths to real current own agenda exposure, without
     disposition: "effect_missing",
     evidenceCode: "corp_archives_ice_install_has_no_visible_agenda_pressure",
   });
-  expect(readCorpPublicOffServerAccessThreat(negative, "archives")).toEqual({
+  expect(readCorpPublicOffServerAccessThreat(negative, "archives")).toMatchObject({
     threat: "none",
     accessServerIds: ["hq"],
   });
-  expect(readCorpPublicOffServerAccessThreat(positive, "hq")).toEqual({
+  expect(readCorpPublicOffServerAccessThreat(positive, "hq")).toMatchObject({
     threat: "none",
     accessServerIds: [],
   });
@@ -241,7 +241,7 @@ it("binds possible off-server paths to real current own agenda exposure, without
   ).toBeUndefined();
   const absent = structuredClone(positive);
   absent.playerView.opponent.rig = [];
-  expect(readCorpPublicOffServerAccessThreat(absent, "archives")).toEqual({
+  expect(readCorpPublicOffServerAccessThreat(absent, "archives")).toMatchObject({
     threat: "none",
     accessServerIds: [],
   });
@@ -249,7 +249,7 @@ it("binds possible off-server paths to real current own agenda exposure, without
   hidden.playerView.opponent.rig!.forEach(
     (card: { known: boolean }) => (card.known = false),
   );
-  expect(readCorpPublicOffServerAccessThreat(hidden, "archives")).toEqual({
+  expect(readCorpPublicOffServerAccessThreat(hidden, "archives")).toMatchObject({
     threat: "none",
     accessServerIds: [],
   });

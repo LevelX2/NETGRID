@@ -58,6 +58,7 @@ import {
 import { maxHandSize } from "../../ability-engine/effective-values";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import {
+  credits,
   assertPositiveIntegerAmount,
   damageTypePayload,
   definitionFor,
@@ -871,6 +872,13 @@ export function resolveRunnerInstalledTrashImminentEvent(
 } {
   if (event.eventType !== "runner_installed_trash")
     throw new Error("Nur Runner-Trash-ImminentEvents koennen Trash aufloesen.");
+  const sale = event.payload.source === "runner_installation_sale";
+  if (sale && (event.controller !== "runner" ||
+    event.payload.resolutionMode !== "ordered_batch" ||
+    typeof event.payload.hiddenZoneAction !== "string" ||
+    !Number.isSafeInteger(event.payload.gainPerTrashed) ||
+    numberPayload(event, "gainPerTrashed") <= 0))
+    throw Error("runner_installation_sale_unbound");
   const targetIds = trashTargetIdsFromEvent(event);
   const prevented = new Set(preventedTargetIds);
   for (const id of targetIds) {
@@ -905,6 +913,34 @@ export function resolveRunnerInstalledTrashImminentEvent(
         event.controller,
       );
   recordLosses?.();
+  // Resolve the complete selection before paying. A protected or replaced
+  // card earns nothing. Proceeds cannot fund a leave-play obligation.
+  if (sale) {
+    const trashedCardIds = resolvedTargetIds.filter((id) => state.runner.heap.includes(id));
+    const trashedCount = trashedCardIds.length;
+    const returnedCount = resolvedTargetIds.filter((id) =>
+      state.runner.grip.includes(id),
+    ).length;
+    const proceeds = state.winner
+      ? 0
+      : trashedCount * numberPayload(event, "gainPerTrashed");
+    const defer = proceeds > 0 && !!state.pendingRunnerOwnDepartureDamage?.length;
+    if (defer) state.pendingRunnerSale = {
+      sourceCardId: stringPayload(event, "saleSourceCardId"),
+      trashedCardIds,
+    };
+    const gainedCredits = defer ? 0 : proceeds;
+    if (gainedCredits) credits(state, "runner", gainedCredits);
+    legalAction.payload = {
+      ...legalAction.payload,
+      hiddenZoneBarrier: true,
+      hiddenZoneAction: stringPayload(event, "hiddenZoneAction"),
+      trashedCount,
+      ...(defer ? {} : { gainedCredits }),
+      runnerCreditsAfter: state.runner.credits,
+    };
+    return { originalCount: targetIds.length, preventedCount: prevented.size, trashedCount, returnedCount };
+  }
   const returnedTargets = new Set(
     resolvedTargetIds.filter((id) => state.runner.grip.includes(id)),
   );
@@ -1017,7 +1053,7 @@ export function resolveRunnerInstalledTrashImminentEvent(
     ...(stringPayload(event, "resolutionMode") === "ordered_batch"
       ? {
           runnerInstalledMultiTrashTargetCount: targetIds.length,
-          runnerInstalledMultiTrashOrdering: "ordered",
+          runnerInstalledMultiTrashOrdering: effectKind === "trash_runner_resources" ? "unordered" : "ordered",
         }
       : {}),
     ...(effectKind === "installed_hardware_trash_by_counter" ||

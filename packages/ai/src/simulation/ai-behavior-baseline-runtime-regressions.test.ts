@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { hashState, replayEvents } from "@netgrid/engine";
 
 import { buildActionSemanticCandidates } from "../action-semantic-candidate";
 import {
@@ -11,18 +12,31 @@ import { visibleSourceDefinitionsByInstanceId } from "../runtime/visible-source-
 import { runnerStrategicExchangeKinds } from "../runtime/runner-strategic-exchange";
 
 describe("AI behavior baseline runtime regressions", () => {
-  it("keeps a card development route bound to the exact visible card action", () => {
-    const result = runCapturedSeed(
+  // These two checkpoints use the same deck pair, seed and controllers.
+  // Keep the 50-action replay as well as the complete 240-action run.
+  let shared: ReturnType<typeof captureSeed> | undefined;
+  function fastAdvance() {
+    return (shared ??= captureSeed(
       "strategy_panel_fast_advance_chrome_rush",
       "ai-behavior-baseline-v1-01",
-      49,
-    );
+      [0, 49, 50, 239],
+    ));
+  }
 
+  it("keeps a card development route bound to the exact visible card action", () => {
+    const { summary, at } = fastAdvance();
+    const prefix = at(50).state;
+    const replay = replayEvents(at(0).state, prefix.eventLog);
+    expect(replay.ok).toBe(true);
+    expect(replay.actualFinalStateHash).toBe(hashState(prefix));
+    expect(replay.actualFinalStateHash).toBe(
+      summary.actionSequence[49]!.stateHashAfter,
+    );
     expect(
-      result.summary.errors,
-      JSON.stringify(captureDiagnostic(result.capture), undefined, 2),
+      summary.errors,
+      JSON.stringify(captureDiagnostic(at(49)), undefined, 2),
     ).toEqual([]);
-  });
+  }, 90_000);
 
   it("does not spend usable recurring-economy hold capacity on EndTurn", () => {
     const result = runCapturedSeed(
@@ -64,15 +78,11 @@ describe("AI behavior baseline runtime regressions", () => {
   });
 
   it("keeps strategic-exchange funding out of generic liquidity routes", () => {
-    const result = runCapturedSeed(
-      "strategy_panel_fast_advance_chrome_rush",
-      "ai-behavior-baseline-v1-01",
-      239,
-    );
-
+    const { summary, at } = fastAdvance();
+    expect(summary.replayOk).toBe(true);
     expect(
-      result.summary.errors,
-      JSON.stringify(captureDiagnostic(result.capture), undefined, 2),
+      summary.errors,
+      JSON.stringify(captureDiagnostic(at(239)), undefined, 2),
     ).toEqual([]);
   }, 90_000);
 
@@ -131,33 +141,41 @@ describe("AI behavior baseline runtime regressions", () => {
 });
 
 function runCapturedSeed(slotId: string, seed: string, actionIndex: number) {
+  const { summary, at } = captureSeed(slotId, seed, [actionIndex]);
+  return { summary, capture: at(actionIndex) };
+}
+
+function captureSeed(slotId: string, seed: string, actionIndices: number[]) {
   const slot = listMatchProgressionBenchmarkDeckSlots().find(
     (candidate) => candidate.slotId === slotId,
   );
   if (!slot) throw new Error(`Missing benchmark slot ${slotId}.`);
   const resolved = resolveBenchmarkDeckSlot(slot);
   if (!resolved.ok) throw new Error(resolved.reason);
-  let capture: AiSimulationDecisionCheckpointCapture | undefined;
+  const captures = new Map<number, AiSimulationDecisionCheckpointCapture>();
   const summary = simulateAiGame({
     replayPolicy: "always",
     seed,
-    maxActions: actionIndex + 1,
+    maxActions: Math.max(...actionIndices) + 1,
     runnerControllerMode: "current_candidate",
     corpControllerMode: "current_candidate",
     ...resolved.config,
     testOnlyDecisionCheckpointCapture: {
-      actionIndices: [actionIndex],
+      actionIndices,
       capture: (snapshot) => {
-        capture = snapshot;
+        captures.set(snapshot.actionIndex, snapshot);
       },
     },
   });
-  if (!capture) {
-    throw new Error(
-      `Missing ${slotId}/${seed} checkpoint at action ${actionIndex}.`,
-    );
+  function at(actionIndex: number) {
+    const capture = captures.get(actionIndex);
+    if (!capture)
+      throw new Error(
+        `Missing ${slotId}/${seed} checkpoint at action ${actionIndex}.`,
+      );
+    return capture;
   }
-  return { summary, capture };
+  return { summary, at };
 }
 
 function captureDiagnostic(capture: AiSimulationDecisionCheckpointCapture) {

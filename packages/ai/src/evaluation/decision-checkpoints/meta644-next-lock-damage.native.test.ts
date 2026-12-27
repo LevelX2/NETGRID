@@ -110,8 +110,8 @@ it("prices the complete damage-free source and next-ICE breaks using fresh Engin
   expect(path.canReachAccess).toBe(true);
   expect(path.visibleBreakCost).toBe(18);
   expect(path.creditsAfterPath).toBe(0);
-  expect(path.paidSubroutineBreaks?.map((p) => p.iceInstanceId)).toHaveLength(
-    2,
+  expect(path.paidSubroutineBreaks?.map((p) => p.iceInstanceId).sort()).toEqual(
+    view.servers.find((s) => s.id === "hq")!.ice.map((ice) => ice.instanceId).sort(),
   );
 });
 

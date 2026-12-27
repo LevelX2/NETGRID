@@ -1,6 +1,5 @@
 import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { expect, it } from "vitest";
-import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
 import checkpoint from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-461-r9-g5-d207.json";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -25,18 +24,27 @@ function input() {
   restoreResidentPlanPortfolioMemorySnapshot(x, rt.residentPlanPortfolio!);
   return x;
 }
+function scoreSupport(x: AiDecisionInputWithDeckCapabilities) {
+  return x.playerView.servers.find(s => s.id === "r3")!.root.find(c => c.definitionId === 524)!;
+}
 it("rezzes installed advancement support as the exact first step of the winning score", () => {
   const x = input();
+  const support = scoreSupport(x);
+  const targetServer = x.playerView.servers.find(s => s.id === "r2")!;
+  const agenda = targetServer.root.find(c => c.definitionId === 406)!;
   const path = corpSameTurnScoreConversionPaths(x).find(
-    (p) => p.steps[0]?.kind === "rez_score_support",
+    (p) => p.steps[0]?.kind === "rez_score_support"
+      && p.steps[0].sourceCardId === support.instanceId
+      && p.steps[0].targetCardId === agenda.instanceId
+      && p.steps[0].targetServerId === targetServer.id,
   );
   expect(path).toMatchObject({ creditsRequired: 6, clicksRequired: 2 });
   const decision = chooseAiAction(x);
   const action = x.legalActions.find((a) => a.actionId === decision.actionId)!;
   expect(action.type).toBe("rez_card");
-  expect(action.source).toBe("c38m");
+  expect(action.source).toBe(support.instanceId);
   expect(decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
-    expectedPlanId("corp.score_agenda", "agenda:c2ie:r2"),
+    expectedPlanId("corp.score_agenda", `agenda:${agenda.instanceId}:${targetServer.id}`),
   );
   expect(decision.fallbackUsed).toBe(false);
 });
@@ -45,7 +53,7 @@ it.each(["credits", "stale", "source", "other_server"])(
   (kind) => {
     const x = input();
     const rez = x.legalActions.find(
-      (a) => a.type === "rez_card" && referencesDefaultDeckCard(a.source, 524),
+      (a) => a.type === "rez_card" && a.source === scoreSupport(x).instanceId,
     )!;
     if (kind === "credits") x.playerView.own.credits = 5;
     if (kind === "stale") rez.expiresAtStateVersion--;

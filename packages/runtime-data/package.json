@@ -11,6 +11,7 @@
     "./card-support": "./src/card-support.ts",
     "./deck-format-profiles": "./src/deck-format-profiles.ts",
     "./display-assets": "./src/display-assets.ts",
+    "./first-blood": "./src/first-blood.ts",
     "./legacy-demo-decks": "./src/legacy-demo-decks.ts",
     "./product-default-decks": "./src/product-default-decks.ts",
     "./release-deck-fixtures": "./src/release-deck-fixtures.ts",

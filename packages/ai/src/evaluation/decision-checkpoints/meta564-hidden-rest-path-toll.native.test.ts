@@ -1,3 +1,4 @@
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
@@ -32,8 +33,7 @@ it("continues the harmless remaining routine without spending the pass-fee reser
       "utf8",
     ),
   );
-  expect(Object.keys(f.validation)).toHaveLength(9);
-  expect(Object.values(f.validation).every(Boolean)).toBe(true);
+  assertReplayFacts(f.validation);
   const input = f.input;
   input.planningStateIdentity = buildPlanningStateIdentity(input);
   restoreAiRuntimeCheckpoint(
@@ -70,8 +70,7 @@ it("continues the harmless remaining routine without spending the pass-fee reser
 
 it("rejects the unaffordable Rasmin suffix and pumps the funded hosted breaker", () => {
   const f = capture();
-  expect(Object.keys(f.validation)).toHaveLength(9);
-  expect(Object.values(f.validation).every(Boolean)).toBe(true);
+  assertReplayFacts(f.validation);
   const input = f.input;
   input.planningStateIdentity = buildPlanningStateIdentity(input);
   restoreAiRuntimeCheckpoint(

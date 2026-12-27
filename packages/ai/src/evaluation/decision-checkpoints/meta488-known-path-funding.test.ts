@@ -1,3 +1,4 @@
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import {readFileSync} from "node:fs";
@@ -35,7 +36,7 @@ beforeEach(resetResidentPlanPortfolioMemory);
 
 it("rejects the native one-credit prefix as a complete terminal funding route",()=>{
   const {input,runtime,validation}=capture();
-  expect(Object.values(validation)).toEqual(Array(9).fill(true));
+  assertReplayFacts(validation);
   const before=hash(input),{target,support}=facts(input);
   expect(target.routeQuote).toMatchObject({knownCost:9,fundingGap:1,reachability:"no_access"});
   expect(support?.routeActionIds).toEqual([]);

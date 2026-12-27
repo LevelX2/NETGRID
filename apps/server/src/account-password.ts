@@ -1,6 +1,11 @@
 import { AccountEmail } from "./account-email";
 import type { AccountMailer, AccountMailConfig } from "./invitation-mail";
-import { randomBytes, scrypt, timingSafeEqual } from "node:crypto";
+import { randomBytes, timingSafeEqual } from "node:crypto";
+import {
+  DEFAULT_PASSWORD_KDF as DEFAULT_ACCOUNT_PASSWORD_KDF,
+  derivePassword,
+  type PasswordKdfParameters as AccountPasswordKdfParameters,
+} from "./password-kdf";
 import type {
   AccountInviteRecord,
   ManageInvitation,
@@ -24,21 +29,7 @@ export const ACCOUNT_PASSWORD_MIN_LENGTH = 15;
 export const ACCOUNT_PASSWORD_MAX_LENGTH = 256;
 export const ACCOUNT_PASSWORD_PARAMETERS_VERSION = 1;
 
-export type AccountPasswordKdfParameters = {
-  keyLength: number;
-  cost: number;
-  blockSize: number;
-  parallelization: number;
-  maxMemory: number;
-};
-
-export const DEFAULT_ACCOUNT_PASSWORD_KDF: AccountPasswordKdfParameters = {
-  keyLength: 64,
-  cost: 131_072,
-  blockSize: 8,
-  parallelization: 1,
-  maxMemory: 192 * 1024 * 1024,
-};
+export { DEFAULT_ACCOUNT_PASSWORD_KDF, type AccountPasswordKdfParameters };
 
 export const TEST_ACCOUNT_PASSWORD_KDF: AccountPasswordKdfParameters = {
   keyLength: 32,
@@ -911,30 +902,6 @@ export async function verifyPasswordCredential(
     needsRehash:
       credential.parametersVersion < ACCOUNT_PASSWORD_PARAMETERS_VERSION,
   };
-}
-
-function derivePassword(
-  password: string,
-  salt: string,
-  parameters: AccountPasswordKdfParameters,
-): Promise<Buffer> {
-  return new Promise((resolvePromise, reject) => {
-    scrypt(
-      password,
-      Buffer.from(salt, "base64url"),
-      parameters.keyLength,
-      {
-        N: parameters.cost,
-        r: parameters.blockSize,
-        p: parameters.parallelization,
-        maxmem: parameters.maxMemory,
-      },
-      (error, derivedKey) => {
-        if (error) reject(error);
-        else resolvePromise(derivedKey);
-      },
-    );
-  });
 }
 
 function dummyCredential(

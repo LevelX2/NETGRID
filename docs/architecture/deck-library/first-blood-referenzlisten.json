@@ -1,0 +1,361 @@
+{
+  "revision": "FB-01/1",
+  "basis": "5dad92e4a9917fcfbe214dad3b7c155f3a8616a9",
+  "defaults": {
+    "cardPoolSnapshotId": "card-snapshot-0.8",
+    "cardPoolVersion": "originalset_proteus",
+    "formatProfileId": "revised_constructed",
+    "formatProfileVersion": "classic-2026-12-06",
+    "identityCardId": {
+      "runner": 587,
+      "corp": 3
+    },
+    "agendaPointsToWin": 7
+  },
+  "cases": [
+    {
+      "id": "R1",
+      "side": "runner",
+      "own": {
+        "222": 6,
+        "276": 6,
+        "306": 8,
+        "307": 6,
+        "309": 7,
+        "311": 4,
+        "320": 5,
+        "395": 3
+      },
+      "listSHA256": "e171dd5b557de1a35b23c043bf8bff69076ae76495ce3ed0fe087ac42d875733"
+    },
+    {
+      "id": "R1a",
+      "base": "R1",
+      "swap": [
+        [222, 351, 6],
+        [276, 351, 6]
+      ],
+      "listSHA256": "d633a648681053b12b67b3d74cc4e20ca7ec4c501c4043537b4018c0b77a91ba"
+    },
+    {
+      "id": "R1b",
+      "base": "R1",
+      "swap": [
+        [309, 320, 7]
+      ],
+      "listSHA256": "b1e7ab174b7c800adcbbd2cb811108bb6b55223a0d84904dd61faca602f38fd1"
+    },
+    {
+      "id": "R1c",
+      "base": "R1",
+      "swap": [
+        [395, 1292, 3]
+      ],
+      "cardPoolVersion": "originalset_proteus_repeat-intrusion-patterns",
+      "listSHA256": "c9fec6c39e89772eb8dfb2bb51d16ec9e10a185630757fb9c2e1281bdcbb15ef"
+    },
+    {
+      "id": "R2",
+      "side": "runner",
+      "standardDeckId": "standard_runner_trq14_a5_2",
+      "version": "1.0.0",
+      "cardPoolVersion": "originalset_proteus",
+      "formatProfileId": "revised_constructed",
+      "listSHA256": "caebbdc3bffa6e9e8e5428b7c41796ad49f172432e12362a3ab2424d7bdda1f3"
+    },
+    {
+      "id": "R2k",
+      "base": "R2",
+      "swap": [],
+      "listSHA256": "caebbdc3bffa6e9e8e5428b7c41796ad49f172432e12362a3ab2424d7bdda1f3"
+    },
+    {
+      "id": "R2-7",
+      "base": "R2",
+      "swap": [
+        [166, 320, 5]
+      ],
+      "listSHA256": "fa7925c771ed7e627840d9462c38c0aad4b7713cdd3c4f15127df2695610de98"
+    },
+    {
+      "id": "R2-6",
+      "base": "R2",
+      "swap": [
+        [166, 320, 6]
+      ],
+      "listSHA256": "07c1765b31819b86f52a584a94da882dce915ee665bcb838bc81aed19246ddf2"
+    },
+    {
+      "id": "R2-1",
+      "base": "R2",
+      "swap": [
+        [166, 320, 11]
+      ],
+      "listSHA256": "bfd2ead86977b8aab3581d01aafd662d195cab544685b9dc0a636c111a5fc377"
+    },
+    {
+      "id": "R2-0",
+      "base": "R2",
+      "swap": [
+        [166, 320, 12]
+      ],
+      "listSHA256": "622c973bd68612a0e09bf76b2d5d672e23218554c9f90652c6b3d8fb408c342b"
+    },
+    {
+      "id": "R2r",
+      "base": "R2",
+      "swap": [
+        [166, 320, 5],
+        [166, 377, 1]
+      ],
+      "listSHA256": "e659d15b4e7869d04f18685d09c098a08a572f00d7b1d2773c2df5b9eb287185"
+    },
+    {
+      "id": "R3",
+      "side": "runner",
+      "standardDeckId": "standard_runner_trq17_a2_2",
+      "version": "1.0.0",
+      "cardPoolVersion": "originalset_proteus",
+      "formatProfileId": "revised_constructed",
+      "listSHA256": "0b9bdd9757abbd9c2cdeed537eafa7ef3fa30e0fbf61ded5bf1a723d021ccb9e"
+    },
+    {
+      "id": "R3a",
+      "base": "R3",
+      "swap": [
+        [166, 320, 1]
+      ],
+      "listSHA256": "8562f5b2ca3e7b73a0172e481afe2dab914273c63a0028735bcd123d404f6d89"
+    },
+    {
+      "id": "R3b",
+      "base": "R3",
+      "swap": [
+        [383, 320, 16]
+      ],
+      "listSHA256": "0127dff8aca3ac1a5c22c2a915e30f72ee9fb0190889110bb7a0c44c4f448a4f"
+    },
+    {
+      "id": "R4",
+      "side": "runner",
+      "standardDeckId": "standard_proteus_runner_hidden_sabotage_2026_05_25",
+      "version": "1.1.0",
+      "cardPoolVersion": "originalset_proteus",
+      "formatProfileId": "unlimited",
+      "listSHA256": "18b7eb4b2ed1499489726ecdff74b879df434d949d82525f76ed93a4be7b65d4"
+    },
+    {
+      "id": "R5",
+      "side": "runner",
+      "standardDeckId": "standard_runner_trq23_a2_2",
+      "version": "1.0.0",
+      "cardPoolVersion": "originalset_proteus",
+      "formatProfileId": "revised_constructed",
+      "listSHA256": "c78e6d584c3a3eaf69fa40595dd42c5eb31e474cc5ed42228c0170398a3cfafe"
+    },
+    {
+      "id": "R6",
+      "side": "runner",
+      "standardDeckId": "standard_runner_trq17_a2_1",
+      "version": "1.0.0",
+      "cardPoolVersion": "originalset_proteus",
+      "formatProfileId": "revised_constructed",
+      "listSHA256": "1bdbae7fbd5ee8f7fa77626690e16107fc18ab9d86b33ba16c5c3e002f79017e"
+    },
+    {
+      "id": "R7",
+      "side": "runner",
+      "standardDeckId": "standard_runner_connection_pressure_publicity_network",
+      "version": "0.1.0",
+      "cardPoolVersion": "originalset_classic_proteus",
+      "formatProfileId": "unlimited",
+      "listSHA256": "a6e88bfe410b10d01e6a9c84b427ff406a725e95bbe4f41d59b4d0b42af4f680"
+    },
+    {
+      "id": "K1",
+      "side": "corp",
+      "own": {
+        "424": 5,
+        "426": 3,
+        "449": 5,
+        "473": 5,
+        "493": 6,
+        "494": 4,
+        "502": 6,
+        "516": 5,
+        "559": 6
+      },
+      "listSHA256": "3058256cd9e6a63c9035fab9b81f8b32dbb8529646f97d0f98995022c1ac15a4"
+    },
+    {
+      "id": "K1a",
+      "base": "K1",
+      "swap": [
+        [559, 493, 6]
+      ],
+      "listSHA256": "1d48389436a19b5725ec76fb5f23f960bce4f3dc5b238371aef01a927e2782fa"
+    },
+    {
+      "id": "K1b",
+      "base": "K1",
+      "swap": [
+        [516, 493, 5]
+      ],
+      "listSHA256": "3a206220719cd6a78202f17ba0102c2bb6d8b8ee104b8a28c36554677ee3ae5a"
+    },
+    {
+      "id": "K1c",
+      "base": "K1",
+      "swap": [
+        [449, 491, 5]
+      ],
+      "listSHA256": "04cb755cb79755907b72f3df85b2bbd866abe104ac9d08911fabd70459403433"
+    },
+    {
+      "id": "K2",
+      "side": "corp",
+      "standardDeckId": "standard_corp_express_shutdown",
+      "version": "1.0.0",
+      "cardPoolVersion": "originalset_proteus",
+      "formatProfileId": "unlimited",
+      "listSHA256": "3ca6c8c65bb52ef00aa972aaf4876b4364b750ac4ada0709df4171f1c6e0dfce"
+    },
+    {
+      "id": "K2k",
+      "base": "K2",
+      "swap": [],
+      "listSHA256": "3ca6c8c65bb52ef00aa972aaf4876b4364b750ac4ada0709df4171f1c6e0dfce"
+    },
+    {
+      "id": "K2a",
+      "base": "K2",
+      "swap": [
+        [518, 502, 2],
+        [496, 502, 3],
+        [557, 502, 3]
+      ],
+      "listSHA256": "39689a6e1bce6cc85770edbb9abce2abff3fdaf5a2f0c82305d6faa483351653"
+    },
+    {
+      "id": "K2b",
+      "base": "K2",
+      "swap": [
+        [513, 502, 3],
+        [514, 502, 3]
+      ],
+      "listSHA256": "fe678d425bd71a90e01a159f452e621b87aeb3f40ce9b6034f6dff2e3ea26e41"
+    },
+    {
+      "id": "K3",
+      "side": "corp",
+      "standardDeckId": "standard_corp_trq16_a6_1",
+      "version": "1.0.0",
+      "cardPoolVersion": "originalset_classic_proteus",
+      "formatProfileId": "revised_constructed",
+      "listSHA256": "11967c7be0136c33553680f9f1d6a2a357139fef4802592e2a6fd811f7273fec"
+    },
+    {
+      "id": "K3-13",
+      "base": "K3",
+      "swap": [
+        [109, 493, 1]
+      ],
+      "listSHA256": "8e9d53dc06a3240aa951aa3b8b1457e2deec039e70c5ccf15d00a13d0ce830e9"
+    },
+    {
+      "id": "K3-1",
+      "base": "K3",
+      "swap": [
+        [109, 493, 13]
+      ],
+      "listSHA256": "d5619d2efb29fdb8a0bdad4e65172695fccefef50baad660535ac464e71958b7"
+    },
+    {
+      "id": "K3-0",
+      "base": "K3",
+      "swap": [
+        [109, 493, 14]
+      ],
+      "listSHA256": "02b21c1b7513068d2757ca4f48adc0e6a5c3475f111d812e1daba0c70373b3ba"
+    },
+    {
+      "id": "K4",
+      "side": "corp",
+      "standardDeckId": "standard_corp_trq06_a4_1",
+      "version": "1.0.0",
+      "cardPoolVersion": "originalset_proteus",
+      "formatProfileId": "revised_constructed",
+      "listSHA256": "d6d3bd2e782723527638ded3c4395dd8af5d58f7154de4884501ae65011ebe21"
+    },
+    {
+      "id": "K4a",
+      "base": "K4",
+      "swap": [],
+      "agendaPointsToWin": 6,
+      "listSHA256": "d6d3bd2e782723527638ded3c4395dd8af5d58f7154de4884501ae65011ebe21"
+    },
+    {
+      "id": "K5",
+      "side": "corp",
+      "standardDeckId": "standard_corp_universal_fast_advance",
+      "version": "1.1.0",
+      "cardPoolVersion": "originalset_classic_proteus",
+      "formatProfileId": "unlimited",
+      "listSHA256": "bf06fddf44e81e866b49d99978addcbbe112f6655d2c169666e1efc9d8db3a9e"
+    },
+    {
+      "id": "R8a",
+      "side": "runner",
+      "standardDeckId": "standard_runner_trq13_a4_1",
+      "version": "1.0.0",
+      "cardPoolVersion": "originalset_proteus",
+      "formatProfileId": "revised_constructed",
+      "listSHA256": "e11d3de757abe2069f5b19a376d7a8ef8a7c1db8ec28341dee4c74defad31f44"
+    },
+    {
+      "id": "R8b",
+      "side": "runner",
+      "standardDeckId": "standard_runner_trq13_a4_2",
+      "version": "1.0.0",
+      "cardPoolVersion": "originalset_proteus",
+      "formatProfileId": "revised_constructed",
+      "listSHA256": "1d4389ba61c65c1c145a008f9de3f3c0fb99393b24ef0b063b8eeef72cdaacd6"
+    },
+    {
+      "id": "R8c",
+      "side": "runner",
+      "standardDeckId": "standard_runner_trq14_a5_1",
+      "version": "1.0.0",
+      "cardPoolVersion": "originalset_proteus",
+      "formatProfileId": "revised_constructed",
+      "listSHA256": "a9330db49d576d3549f8d4bb104f6aed8142815e78bbef6eb89dd999631d7ce9"
+    },
+    {
+      "id": "R8d",
+      "side": "runner",
+      "standardDeckId": "standard_runner_trq14_a5_3",
+      "version": "1.0.0",
+      "cardPoolVersion": "originalset_proteus",
+      "formatProfileId": "revised_constructed",
+      "listSHA256": "51c09444dcb3a4317484ff528b36994060cea28d3eedd440f241d1788dd876a3"
+    },
+    {
+      "id": "R8e",
+      "side": "runner",
+      "standardDeckId": "standard_runner_trq14_a5_4",
+      "version": "1.0.0",
+      "cardPoolVersion": "originalset_proteus",
+      "formatProfileId": "revised_constructed",
+      "listSHA256": "fdac03f2d91aa6f1022115b2d29a87579a42d1436b1fa6f271ac01baf12bb4a7"
+    },
+    {
+      "id": "K1d",
+      "base": "K1",
+      "swap": [
+        [493, 520, 3],
+        [493, 543, 3]
+      ],
+      "listSHA256": "4116cfd737290e4e617d49e7582e76fd6f23c247e938661767bd9c34f2a4d0ba"
+    }
+  ]
+}

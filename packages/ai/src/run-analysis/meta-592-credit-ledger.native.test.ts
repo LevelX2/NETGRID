@@ -1,3 +1,5 @@
+import type { DevelopmentState } from "../runner/hand-development/development-types";
+import { assertReplayFacts } from "../test-fixtures/compact-input.test-support";
 import { currentOffer } from "../test-fixtures/current-offer.test-support";
 import { expectedPlanId } from "../test-fixtures/expected-plan-id.test-support";
 import { readFileSync } from "node:fs";
@@ -32,7 +34,7 @@ function fixture(name: string) {
 afterEach(resetResidentPlanPortfolioMemory);
 it("pumps the actual Hunter encounter with Cybermodem credits under the original run owner", () => {
   const { cp, input } = fixture("meta592-g11-d168-restricted-hazard");
-  expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
+  assertReplayFacts(cp.validation);
   restoreAiRuntimeCheckpoint(
     input,
     input.ownDeckSnapshot!.deckSnapshotId,
@@ -179,13 +181,14 @@ it("does not build a lasting recurring engine from the actual end-of-turn-bounce
   expect(input.legalActions.some((a) => a.actionId === d.actionId)).toBe(true);
   expect(d.actionId).toBe(currentOffer(input, "gain_credit").actionId);
   expect(
-    residentPlanPortfolioSnapshot(input)!.instances.some(
-      (x) =>
+    residentPlanPortfolioSnapshot(input)!.instances.some((x) => {
+      const development = x.moduleState as DevelopmentState | undefined;
+      return (
         x.moduleId === "runner.develop_board_and_hand" &&
-        JSON.stringify(x.moduleState).includes(
-          "search_recurring_breaker_economy",
-        ),
-    ),
+        development?.kind === "development" &&
+        development.signal.purposeCode === "search_recurring_breaker_economy"
+      );
+    }),
   ).toBe(false);
   expect(d.fallbackUsed || d.timeoutUsed).toBe(false);
   expect(JSON.stringify(input)).toBe(before);

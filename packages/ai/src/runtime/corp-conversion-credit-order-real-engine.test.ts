@@ -88,7 +88,6 @@ it.each([true, false])(
       state = apply(state, (a) => a.type === "resolve_choice", {
         choiceId: choice.choiceId,
         selectedOptionIds: [option.id],
-        selectedOptionValues: { [option.id]: 4 },
       });
       state = apply(
         state,

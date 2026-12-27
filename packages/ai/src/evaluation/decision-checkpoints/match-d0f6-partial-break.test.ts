@@ -1,4 +1,3 @@
-import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import {
@@ -23,7 +22,7 @@ import {
   type AiDecisionInputWithDeckCapabilities,
 } from "../../runtime/ai-decision-input";
 import { residentPlanPortfolioSnapshot } from "../../plans/resident-plan-portfolio-memory";
-import { currentEncounterMitigationForBreaker } from "../../runtime/runner-encounter-mitigation";
+import { currentEncounterMitigationForAction, currentEncounterMitigationForBreaker } from "../../runtime/runner-encounter-mitigation";
 import {
   runnerEncounterCreditBudgetForInput,
   spendRunnerEncounterBreakerCost,
@@ -52,10 +51,17 @@ describe("match d0f6 partial-break mitigation", () => {
         (action) => action.actionId === decision.actionId,
       );
       expect(selected?.type).toBe("pump_breaker");
-      expect(decision.reasonCode).toBe("plan_first.runner.convert_run_window");
-      expect(JSON.stringify(decision.decisionDebug)).toContain(
-        "encounter_partial_mitigation:true",
-      );
+      expect(decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId).toBe("runner.convert_run_window");
+      const mitigation = currentEncounterMitigationForAction(input, selected!)!;
+      expect(mitigation).toMatchObject({
+        actionId: selected!.actionId,
+        stateVersion: input.playerView.stateVersion,
+        iceInstanceId: currentEncounteredIceCard(input)!.instanceId,
+        breakerInstanceId: selected!.source,
+        supportsCurrentAction: true,
+      });
+      const loss = decisionIndex === 77 ? "coreDamage" : "programsTrashed";
+      expect(mitigation.after[loss]).toBeLessThan(mitigation.before[loss]);
     },
   );
   function loadCapture(decisionIndex: number) {
@@ -257,14 +263,14 @@ describe("match d0f6 partial-break mitigation", () => {
       for (let i = 0; i < pumps; i++)
         state = applyMatching(
           state,
-          (a) => a.type === "pump_breaker" && referencesDefaultDeckCard(a.source, 252),
+          (a) => a.type === "pump_breaker" && state.cardInstances[a.source]?.definitionId === 252,
         );
       for (let i = 0; i < breaks; i++)
         state = applyMatching(
           state,
           (a) =>
             a.type === "break_subroutine" &&
-            referencesDefaultDeckCard(a.source, 252) &&
+            state.cardInstances[a.source]?.definitionId === 252 &&
             a.payload?.subroutineIndex === i,
         );
       for (let step = 0; state.run && step < 15; step++) {

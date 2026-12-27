@@ -660,6 +660,9 @@ export function createAiGameSimulator(
             : (config.corpProfileId ??
               `corp-ai-v0.9-${config.corpDifficulty ?? "normal"}`),
       });
+      const decisionStart = config.diagnosticDecisionTime
+        ? globalThis.performance.now()
+        : undefined;
       if (positions && side === "corp") positions.beforeChoice(input);
       const measurement =
         side === "corp" ? agendaStudy?.before(input) : undefined;
@@ -773,10 +776,10 @@ export function createAiGameSimulator(
         (!measurement || side !== "corp" || !measurement.probe.strategy)
       )
         throw Error("corp_project:main_window");
-      if (
-        config.testOnlyDecisionCheckpointCapture?.actionIndices.includes(index)
-      ) {
-        config.testOnlyDecisionCheckpointCapture.capture({
+      const checkpoint = config.testOnlyDecisionCheckpointCapture;
+      let captureRejected: (() => void) | undefined;
+      if (checkpoint) {
+        const capture = () => checkpoint.capture({
           seed,
           actionIndex: index,
           side,
@@ -784,6 +787,17 @@ export function createAiGameSimulator(
           input: structuredClone(input),
           deckSnapshot: structuredClone(deckSnapshots[side]),
         });
+        if ("actionIndices" in checkpoint) {
+          if (checkpoint.actionIndices.includes(index)) capture();
+        } else if (checkpoint.select({
+          actionIndex: index,
+          stateVersion: input.playerView.stateVersion,
+          choiceSource: input.playerView.pendingChoice?.source,
+        })) {
+          capture();
+        } else if (checkpoint.captureOnFailure) {
+          captureRejected = capture;
+        }
       }
       const scoreReview = continuation?.prepare(input);
       const evaluation = strategyRequest && corpStrategyExperiment?.mode === "evaluate" &&
@@ -884,10 +898,17 @@ export function createAiGameSimulator(
           stateVersion: state.stateVersion,
           timingPoint: state.timingPoint,
         });
+        captureRejected?.();
         runtimeFailures.push(failure);
         errors.push(simulationRuntimeFailureToken(failure));
         break;
       }
+      if (decisionStart !== undefined)
+        config.diagnosticDecisionTime!(
+          index,
+          side,
+          globalThis.performance.now() - decisionStart,
+        );
       if (projectTrial) {
         const search = measurement?.probe.strategy?.search;
         const next = search?.sequence;
@@ -941,6 +962,7 @@ export function createAiGameSimulator(
           stateVersion: state.stateVersion,
           timingPoint: state.timingPoint,
         });
+        captureRejected?.();
         runtimeFailures.push(failure);
         errors.push(simulationRuntimeFailureToken(failure));
         break;
@@ -969,6 +991,7 @@ export function createAiGameSimulator(
           stateVersion: state.stateVersion,
           timingPoint: action.timingPoint,
         });
+        captureRejected?.();
         runtimeFailures.push(failure);
         errors.push(simulationRuntimeFailureToken(failure));
         break;
@@ -1058,6 +1081,27 @@ export function createAiGameSimulator(
           stateBeforeAction,
           result.state,
         );
+      if (
+        measurement && (corpDecisionDetails || strategyRequest?.observation) &&
+        action.type === "install_card" && action.payload?.placement === "ice"
+      ) {
+        const receipt = randomizedResult?.ok ? randomizedResult.receipt : undefined;
+        strategy?.recordIce(index, {
+          action: action.actionId,
+          version: result.event.stateVersionBefore,
+          ...(corpNewRemoteCreated && targetServerId ? { created: targetServerId } : {}),
+          source: action.source,
+          installed: result.state.corp.servers.find((s) => s.ice.includes(action.source))?.id ?? null,
+          draw: receipt && "planStepId" in receipt && !("choiceId" in receipt)
+            ? {
+                version: receipt.stateVersionBefore,
+                step: receipt.planStepId,
+                action: receipt.selectedCandidate.actionId,
+                target: receipt.selectedCandidate.targetServerId,
+              }
+            : null,
+        });
+      }
       const targetCardIds = targetCardIdsForSimulationAction(
         input,
         decision,

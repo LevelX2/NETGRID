@@ -17,10 +17,10 @@ Die [Galerie](gallery.html) bietet Sprachwahl, Setfilter, Namenssuche und eine
 vergrößerte Einzelansicht mit Pfeiltastennavigation. Deutsche und englische
 Namen sind beide durchsuchbar.
 
-| Sprache  | Kontaktbögen der vollständigen Karten                                                                                                                                                                                |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Deutsch  | [1–10](review-de-1.png) · [11–20](review-de-2.png) · [21–30](review-de-3.png) · [31–40](review-de-4.png) · [41–50](review-de-5.png) · [51–60](review-de-6.png) · [61–70](review-de-7.png) · [71–80](review-de-8.png) |
-| Englisch | [1–10](review-en-1.png) · [11–20](review-en-2.png) · [21–30](review-en-3.png) · [31–40](review-en-4.png) · [41–50](review-en-5.png) · [51–60](review-en-6.png) · [61–70](review-en-7.png) · [71–80](review-en-8.png) |
+Die [lokale Paketvorschau](../../runbooks/card-asset-workspaces.md#statische-bildverweise-und-galerien)
+zeigt die aktuellen Karten. Die Kontaktbögen erzeugt
+`node --import tsx scripts/build-runner-prep-gallery.mjs`
+unter `output/card-gallery-sheets/runner-preps/`.
 
 ## Quellen und Bildgestaltung
 

@@ -1,6 +1,32 @@
 # CODEX_STATUS
 
-Stand: 2026-12-26
+Stand: 2026-12-27
+
+## Project Lion 3
+
+Das Lion-Programm ist abgeschlossen. Die [Publicity-Prävention](../architecture/card-rules/runner-bad-publicity.md)
+und der verstärkte Korp-Halt sind mit `40c863633e` lokal integriert.
+Die [Stapelanalyse](../architecture/engine/execution-stack.md#grenzen-der-verschachtelung)
+unterscheidet die zwei zulässigen Einträge im gemeinsamen Schadensstapel
+von der Tiefe der gesamten Spielabfolge. Ein weiterer Umbau ist derzeit
+nicht vorgesehen.
+
+Die [Nacharbeiten LION-29 bis LION-33](../architecture/engine/project-lion-3-korrekturen.md#lion-33--gesamtabnahme-der-nacharbeiten)
+sind unabhängig abgenommen und mit `d4526d4e2b` lokal integriert.
+Die Korp-Vorschau
+beachtet die Wissensgrenze vor möglichen verdeckten Reaktionen.
+Publicity und Zugfortsetzungen nach Erstschaden sind an das private
+Journal gebunden.
+
+LION-19 bis LION-22 sind unabhängig abgenommen und mit `b4f616feb7`
+[lokal integriert](../architecture/engine/project-lion-3.md#lokale-übernahme).
+Der gemeinsame Stapel bleibt unverändert. LION-23 bis LION-28 sind
+unabhängig abgenommen und mit `8f360c422e`
+[lokal integriert](../architecture/engine/project-lion-3-korrekturen.md#lokale-übernahme).
+Die
+[Nachweismatrix](../architecture/engine/project-lion-3-korrekturen.md#nachweismatrix-zur-gesamtabnahme)
+enthält die korrigierten Abgänge, Schadensbelege und unterbrochenen
+Aktionen.
 
 ## Project Lion 2
 
@@ -28,6 +54,42 @@ zu den geprüften Abläufen. Die [lokale Übernahme nach `main`](../architecture
 umfasst die
 [fünf Korrekturen aus der Nachprüfung](../architecture/engine/project-lion.md#nachprüfung-vor-der-übernahme)
 und die gezielten Prüfungen am zusammengeführten Stand. Nachweise im Plan pflegen.
+
+## Projekt First Blood
+
+Der [Projektplan zur strategischen Deckanalyse](../architecture/deck-library/projekt-first-blood.md)
+enthält die Bestandsaufnahme für 65 Runner- und 74 Korp-Listen sowie die
+Ergebnisse beider Planreviews. [FB-01](../architecture/deck-library/first-blood-fb-01.md)
+ist abgeschlossen. Die 24 Ziele und bisherigen Berechnungen sind zugeordnet.
+Für 39 offene Listenfassungen und je einen unabhängigen Fall mit Gegenprobe
+liegen Sollwerte vor. [FB-02](../architecture/deck-library/projekt-first-blood.md#erster-auswertungsschritt)
+ist abgeschlossen. Für 139 Standarddecks sind die Kartenfakten vorberechnet.
+Der Editor nutzt dieselbe Auswertung für Konto-, Gast- und Importlisten.
+[FB-03](../architecture/deck-library/first-blood-fb-03.md) ist abgeschlossen.
+Die separate Analyse erklärt fünf Siegziele, konkurrierende Spielweisen,
+Kartenrollen und Grenzen anhand der 39 offenen Referenzlisten.
+Die [Direktiven](../architecture/deck-library/first-blood-phasendirektiven.md)
+berücksichtigen beide TRQ-14-Partien. Die spielende KI bleibt unverändert.
+Die [Verwendungsart beim Markertransfer](../architecture/deck-library/projekt-first-blood.md#korrektur-vor-fb-04)
+ist korrigiert. [FB-04](../architecture/deck-library/first-blood-fb-04.md)
+ist abgeschlossen. Die private Auswertung trennt Aufbau, Übergang,
+Abschluss und Ausweichen für Runner, Oldboy und Maestro. Für Fixer
+und Express Shutdown sind konkrete Abschlusssituationen belegt.
+[FB-05](../architecture/deck-library/first-blood-fb-05.md) ist abgeschlossen.
+Der [Standarddeck-Dialog](../architecture/deck-library/standard-deck-guide-validation.md#siegwege-im-standarddeck-dialog)
+zeigt Siegziele und Spielweisen aus FB-03 in DE, EN und FR. Bei 85 Listen
+steht ein Ziel im Vordergrund, bei 18 konkurrieren mehrere und bei 36 ist
+nur ein bedingter Weg erkennbar. Editor und Deckauswahl verwenden dieselbe
+Kurzfassung. Für sichtbare Standardlisten und gespeicherte eigene Listen
+steht der KI-Hinweis bei passendem Nachweis vor dem Startknopf. Die
+Zufallswahl bleibt verdeckt. [FB-06](../architecture/deck-library/first-blood-fb-06.md)
+schließt Phase 1 ab. Nach Korrekturen bei Zugriffsersatz, Aktivierung und
+ICE-Unterstützung bestanden alle 18 Pflichtgruppen der neuen freien Listen.
+Der Vergleich aller 139 Anleitungen grenzt verbleibende Lücken ein.
+278 Profilvergleiche und 25 Entscheidungspaare einschließlich Wiederaufnahme
+und Vorschau zeigen keine Verhaltensänderung. Der
+[Einstieg in Phase 2](../architecture/deck-library/projekt-first-blood.md#möglicher-einstieg-in-phase-2)
+ist geplant. Die spielende KI nutzt die neuen Befunde weiterhin nicht.
 
 ## Deckleistung
 
@@ -361,10 +423,23 @@ bei 203000. Der lokale Abnahmebericht liegt unter
 ## Projekt Meister
 
 Im [Projektplan für die Corp-KI](../architecture/ai/projekt-meister.md#arbeitsstand)
-ist A0 abgeschlossen. Nach der Zusammenführung mit Lion bestätigten acht
-Ausführungen auf zwei festen Starts die neutrale Aufzeichnung für Oldboy
-und Maestro H. A2 und A3 bei Wertung und Verteidigung fortsetzen. Zu B1
-liegen Einzelfälle für Frage 4 und 5 vor. Spielstärke und Training sind offen.
+sind A0, A2 bis A5 und die [B1-Auswertung](../architecture/ai/projekt-meister.md#befund-auf-den-entwicklungsstarts)
+auf zwei Entwicklungsstarts abgeschlossen. Mit Lion 3 blieben für Oldboy
+und Maestro H alle 830 Befehle und die Planbindungen der 196 Entscheidungen
+gegenüber `4d7e4d0c6f` unverändert. Alle acht Replays auf `da8498cd3e`
+bestätigten die Verläufe. Keine belegte P3-Verdrängung und kein
+zugelassener Suchweg nach Aufheben der HQ-Sperre in diesen Partien.
+Für eine Aussage zur Spielstärke reicht die Stichprobe nicht aus.
+
+[B2](../architecture/ai/projekt-meister.md#befund-der-80-starts) ist ausgewertet.
+Nach der Korrektur der drei Diagnosefehler sind 79 von 80 Paaren vollständig.
+Die Corp gewann 22-mal mit Oldboy und 21-mal mit Maestro H. Nur fünfmal
+wechselte der Sieger. Bei Start 63 erreichte Oldboy erneut die Grenze
+von 600 Befehlen. Beide Ergebnisse dieses Starts bleiben außerhalb des
+Vergleichs. Alle 158 gewerteten Partien bestätigten beide Replays.
+Die Ergebnisse belegen keinen Spielstärkeunterschied. Die Gegenprobe zur
+HQ-Sperre änderte bei Start 37 die Wahl. Beide Verfahren verloren weiterhin.
+Gemischte Zahlungswege bleiben bei A8.
 
 ## Lernende Corporation
 

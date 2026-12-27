@@ -182,28 +182,26 @@ describe("pilot-scope-registry", () => {
       scoreGap: 42,
     });
 
-    expect(matrix).toEqual({
-      topActionId: "run-hq",
-      scoreGap: 42,
-      scopes: [
-        expect.objectContaining({
-          scope: BASIC_SETUP_PILOT_MODE,
-          allowed: false,
-          reason: "basic_setup_action_type_blocked",
-        }),
-        expect.objectContaining({
-          scope: RUNNER_SAFE_ACCESS_PILOT_MODE,
-          allowed: true,
-          reason: "runner_safe_access_central_reachable_allowed",
-          evidence: expect.arrayContaining(["target_kind:hq"]),
-        }),
-        expect.objectContaining({
-          scope: CORP_SCORE_WINDOW_PILOT_MODE,
-          allowed: false,
-          reason: "corp_score_window_wrong_side",
-        }),
-      ],
-    });
+    expect(matrix.topActionId).toBe("run-hq");
+    expect(matrix.scoreGap).toBe(42);
+    expect(matrix.scopes).toEqual([
+      expect.objectContaining({
+        scope: BASIC_SETUP_PILOT_MODE,
+        allowed: false,
+        reason: "basic_setup_action_type_blocked",
+      }),
+      expect.objectContaining({
+        scope: RUNNER_SAFE_ACCESS_PILOT_MODE,
+        allowed: true,
+        reason: "runner_safe_access_central_reachable_allowed",
+        evidence: expect.arrayContaining(["target_kind:hq"]),
+      }),
+      expect.objectContaining({
+        scope: CORP_SCORE_WINDOW_PILOT_MODE,
+        allowed: false,
+        reason: "corp_score_window_wrong_side",
+      }),
+    ]);
   });
 
   it("blocks runner safe access on risk signals from the run target", () => {
@@ -580,7 +578,10 @@ function safeCentralRunTarget(
   };
   return {
     schemaVersion: "runner-run-target-evaluation-v1",
-    accessFacts: { knownTargetDefinitionIds: [], trashBudget: "unknown" as const },
+    accessFacts: {
+      knownTargetDefinitionIds: [],
+      trashBudget: "unknown" as const,
+    },
     targetServerId,
     targetKind,
     accessServerId: targetServerId,

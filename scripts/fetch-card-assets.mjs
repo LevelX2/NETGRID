@@ -113,7 +113,7 @@ function metadataHttpEvidence(response, requests) {
     fields.push("x-ratelimit-resource=core");
   return fields.join(" ");
 }
-async function json(fetcher, url, label, requests) {
+async function json(fetcher, url, label, requests, source) {
   let response;
   try {
     response = await fetcher(
@@ -121,12 +121,13 @@ async function json(fetcher, url, label, requests) {
       requestOptions("application/vnd.github+json", 60_000),
     );
   } catch {
-    fail("anonymous_request:" + label + " metadata_requests=" + requests);
+    fail(source + "_request:" + label + " metadata_requests=" + requests);
   }
   if (response.status !== 200 || !response.body) {
     await cancel(response);
     fail(
-      "anonymous_http:" +
+      source +
+        "_http:" +
         label +
         ":" +
         response.status +
@@ -148,23 +149,30 @@ async function json(fetcher, url, label, requests) {
   }
 }
 
-// Never follow an API redirect or send operator credentials from a browser,
-// environment or gh configuration. Binary redirects may go only to known
+// A single strong ETag only. Never accept weak validators, lists or '*'.
+const isArchiveETag = (value) => /^"[A-Za-z0-9._:-]{1,128}"$/.test(value);
+
+// No API redirect or credentials. Binary redirects may go only to known
 // GitHub HTTPS asset delivery hosts. Signed URLs are never reported or stored.
-async function assetResponse(fetcher, tag, name) {
+async function assetResponse(fetcher, tag, name, ifNoneMatch) {
   let url = publicUrl(tag, name);
   const signal = AbortSignal.timeout(4 * 60 * 60 * 1000);
   for (let hop = 0; hop <= 5; hop++) {
     let response;
     try {
-      response = await fetcher(url, {
-        ...requestOptions("application/octet-stream", 60_000),
-        signal,
-      });
+      const options = requestOptions("application/octet-stream", 60_000);
+      if (ifNoneMatch) options.headers["If-None-Match"] = ifNoneMatch;
+      response = await fetcher(url, { ...options, signal });
     } catch {
       fail("anonymous_download:" + name);
     }
     if (response.status === 200 && response.body) return response;
+    if (response.status === 304 && ifNoneMatch) {
+      await cancel(response);
+      if (response.headers.get("etag") !== ifNoneMatch)
+        fail("archive_validator_mismatch:" + name);
+      return response;
+    }
     if (![301, 302, 303, 307, 308].includes(response.status)) {
       await cancel(response);
       fail("anonymous_download_http:" + name + ":" + response.status);
@@ -191,7 +199,7 @@ async function assetResponse(fetcher, tag, name) {
   }
   fail("asset_redirect_limit:" + name);
 }
-async function download(fetcher, tag, asset, expected, directory) {
+async function download(fetcher, tag, asset, expected, directory, cache) {
   if (
     asset.state !== "uploaded" ||
     asset.size !== expected.byteSize ||
@@ -202,7 +210,16 @@ async function download(fetcher, tag, asset, expected, directory) {
     asset.browser_download_url !== publicUrl(tag, expected.name)
   )
     fail("asset_metadata:" + expected.name);
-  const response = await assetResponse(fetcher, tag, expected.name);
+  const ifNoneMatch = cache?.ifNoneMatch;
+  if (ifNoneMatch !== undefined && !isArchiveETag(ifNoneMatch))
+    fail("archive_validator_invalid:" + expected.name);
+  const response = await assetResponse(
+    fetcher,
+    tag,
+    expected.name,
+    ifNoneMatch,
+  );
+  if (response.status === 304) return { notModified: true };
   let file;
   let bytes = 0;
   const hash = createHash("sha256");
@@ -234,7 +251,13 @@ async function download(fetcher, tag, asset, expected, directory) {
     await file?.close();
     await cancel(response);
   }
-  return { name: expected.name, byteSize: bytes, sha256: expected.sha256 };
+  const etag = response.headers.get("etag");
+  return {
+    name: expected.name,
+    byteSize: bytes,
+    sha256: expected.sha256,
+    ...(cache && isArchiveETag(etag) ? { etag } : {}),
+  };
 }
 async function releaseAssets(readMetadata, id) {
   const result = new Map(),
@@ -263,13 +286,22 @@ async function releaseAssets(readMetadata, id) {
   }
   fail("asset_page_limit");
 }
-// Shared anonymous preparation reader: lazy repository proof and one immutable
-// metadata lookup per fixed source release, with no global/current tag lookup.
-export function createPublicAssetReader(fetcher = globalThis.fetch) {
+// The CI transport is scoped to the fixed API requests. Index, archive and
+// redirect requests always use the original anonymous fetcher.
+export function createPublicAssetReader(
+  fetcher = globalThis.fetch,
+  fetchMetadata,
+) {
   let repoChecked = false;
   let metadataRequests = 0;
   const readMetadata = (url, label) =>
-    json(fetcher, url, label, ++metadataRequests);
+    json(
+      fetchMetadata ?? fetcher,
+      url,
+      label,
+      ++metadataRequests,
+      fetchMetadata ? "actions" : "anonymous",
+    );
   const releases = new Map();
   async function getRelease(tag, kind) {
     validateTag(tag, kind);
@@ -313,7 +345,7 @@ export function createPublicAssetReader(fetcher = globalThis.fetch) {
     releases.set(tag, info);
     return info;
   }
-  async function getAsset(tag, kind, expected, directory) {
+  async function getAsset(tag, kind, expected, directory, cache) {
     const { assets } = await getRelease(tag, kind);
     if (!assets.has(expected.name))
       fail("missing_release_asset:" + expected.name);
@@ -323,6 +355,7 @@ export function createPublicAssetReader(fetcher = globalThis.fetch) {
       assets.get(expected.name),
       expected,
       directory,
+      cache,
     );
   }
   return { getRelease, getAsset };

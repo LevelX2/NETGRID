@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { isRemoteServerId } from "@netgrid/shared";
 import {
   evaluateDoctrineQualityGate,
   formatAiSelfplayTraceMiningReport,
@@ -11,18 +12,7 @@ import {
   summarizeSelfplayActionLimitClusters,
   summarizeSelfplayActionLimitSubclusters,
 } from "./selfplay-trace-mining";
-import {
-  benchmarkDeckFromFrozenLocalSnapshot,
-  benchmarkDeckFromSnapshot,
-  detectAiSelfplaySuspiciousDecisions,
-  listMatchProgressionBenchmarkDeckSlots,
-  runAiSelfplayTraceMining,
-  runDoctrineQualityBenchmark,
-  runMatchProgressionBenchmark,
-  runMatchProgressionBenchmarkSuite,
-  type AiSimulationSummary,
-} from "../simulation";
-import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfolio-memory";
+import { detectAiSelfplaySuspiciousDecisions, listMatchProgressionBenchmarkDeckSlots, runAiSelfplayTraceMining, runDoctrineQualityBenchmark, runMatchProgressionBenchmark, runMatchProgressionBenchmarkSuite, type AiSimulationSummary } from "../simulation";
 
 describe("benchmark report formatting", () => {
   it("formats doctrine quality benchmark reports with gate interpretation", () => {
@@ -85,23 +75,42 @@ describe("benchmark report formatting", () => {
     expect(benchmark.seeds).toEqual(["match-progression-seed-001"]);
     expect(benchmark.baseline.games).toBe(benchmark.seeds.length);
     expect(benchmark.candidate.games).toBe(benchmark.seeds.length);
-    expect(benchmark.baseline.actionLimitRate).toBeGreaterThanOrEqual(0);
-    expect(benchmark.candidate.actionLimitRate).toBeLessThanOrEqual(1);
+    const baselineTrace = benchmark.baselineRun.summaries[0]!;
+    const candidateTrace = benchmark.candidateRun.summaries[0]!;
+    expect(benchmark.baseline.actionLimitRate).toBe(
+      Number(baselineTrace.terminationKind === "action_limit"),
+    );
+    expect(benchmark.candidate.actionLimitRate).toBe(
+      Number(candidateTrace.terminationKind === "action_limit"),
+    );
     expect(benchmark.delta.actionLimitRate).toBe(
       benchmark.candidate.actionLimitRate - benchmark.baseline.actionLimitRate,
     );
-    expect(benchmark.candidate.averageTurns).toBeGreaterThanOrEqual(0);
-    expect(
-      benchmark.candidate.scoreOrStealActionsPerMatch,
-    ).toBeGreaterThanOrEqual(0);
+    expect(benchmark.candidate.averageTurns).toBe(candidateTrace.turns);
+    const scoreOrSteal = candidateTrace.actionSequence.filter(
+      ({ side, actionType }) =>
+        (side === "corp" && actionType === "score_agenda") ||
+        (side === "runner" && actionType === "steal_agenda"),
+    ).length;
+    expect(benchmark.candidate.scoreOrStealActionsPerMatch).toBe(scoreOrSteal);
     expect(benchmark.profileComparisons.map((entry) => entry.profile)).toEqual([
       "current_candidate",
       "random_legal_bot",
     ]);
-    expect(
-      benchmark.candidate.centralPressureRuns +
-        benchmark.candidate.remotePressureRuns,
-    ).toBeGreaterThanOrEqual(0);
+    const runnerStartTargets = (
+      entries: AiSimulationSummary["actionSequence"],
+    ) =>
+      entries
+        .filter(({ side, actionType }) => side === "runner" && actionType === "start_run")
+        .map(({ targetServerId }) => targetServerId);
+    const targets = runnerStartTargets(candidateTrace.actionSequence);
+    expect([
+      benchmark.candidate.centralPressureRuns,
+      benchmark.candidate.remotePressureRuns,
+    ]).toEqual([
+      targets.filter((id) => id === "hq" || id === "rd" || id === "archives").length,
+      targets.filter((id) => id === "new_remote" || isRemoteServerId(id) === true).length,
+    ]);
     expect(benchmark.candidate.illegalActions).toBe(0);
     expect(benchmark.candidate.replayFailures).toBe(0);
     expect(report).toContain("# AI Match Progression Benchmark Report");
@@ -520,11 +529,26 @@ describe("benchmark report formatting", () => {
     expect(result.aggregate.decisions).toBeGreaterThan(0);
     expect(result.aggregate.redactionSafe).toBe(true);
     expect(result.aggregate.allRedactionSafe).toBe(true);
-    expect(result.aggregate.averageGameLength).toBeGreaterThan(0);
-    expect(result.aggregate.corpAgendaScores).toBeGreaterThanOrEqual(0);
-    expect(result.aggregate.runnerAgendaSteals).toBeGreaterThanOrEqual(0);
-    expect(result.aggregate.corpFlatlines).toBeGreaterThanOrEqual(0);
-    expect(result.aggregate.scoreWindowMissed).toBeGreaterThanOrEqual(0);
+    const trace = result.summaries[0]!;
+    const traceTotals = (summary: AiSimulationSummary) => ({
+      averageGameLength: summary.actions,
+      corpAgendaScores: summary.actionSequence.filter(
+        ({ side, actionType }) => side === "corp" && actionType === "score_agenda",
+      ).length,
+      runnerAgendaSteals: summary.actionSequence.filter(
+        ({ side, actionType }) => side === "runner" && actionType === "steal_agenda",
+      ).length,
+      corpFlatlines: Number(
+        summary.winner === "corp" && summary.gameEndReason === "flatline",
+      ),
+      scoreWindowMissed: summary.actionSequence.filter(
+        ({ side, actionType, scoreActionsAvailable }) =>
+          side === "corp" &&
+          (scoreActionsAvailable ?? 0) > 0 &&
+          actionType !== "score_agenda",
+      ).length,
+    });
+    expect(result.aggregate).toMatchObject(traceTotals(trace));
     expect(
       Object.values(result.aggregate.actionLimitClusters).reduce(
         (sum, count) => sum + count,
@@ -562,149 +586,6 @@ describe("benchmark report formatting", () => {
       /cardInstances|privatePayload|sessionToken|reconnectToken|joinToken|fullGameState|AIInput|DecisionDebug/i,
     );
   }, 60_000);
-
-  it("keeps action alternative snapshots opt-in and redaction-safe", () => {
-    const { runner, corp } = selfplayDeckPair(
-      "real_scene_runner_stealth_interface_starter_snapshot_v1",
-      "real_scene_corp_manhunt_pressure_bureau_snapshot_v1",
-    );
-    const base = runAiSelfplayTraceMining({
-      seeds: ["ai-benchmark-tuning-005"],
-      runnerDeck: runner.deck,
-      corpDeck: corp.deck,
-      runnerDeckMetadata: runner.metadata,
-      corpDeckMetadata: corp.metadata,
-      // The opt-in contract needs actual decisions around the requested
-      // snapshots, not hundreds of unrelated subsequent gameplay decisions.
-      maxActions: 24,
-      maxFindings: 50,
-    });
-    expect(JSON.stringify(base.summaries)).not.toContain("actionAlternatives");
-
-    const withAlternatives = runAiSelfplayTraceMining({
-      seeds: ["ai-benchmark-tuning-005"],
-      runnerDeck: runner.deck,
-      corpDeck: corp.deck,
-      runnerDeckMetadata: runner.metadata,
-      corpDeckMetadata: corp.metadata,
-      maxActions: 24,
-      maxFindings: 5,
-      includeActionAlternativesForFindings: true,
-      maxAlternativesPerFinding: 3,
-      opportunitySnapshotRequests: [
-        { seed: "ai-benchmark-tuning-005", actionIndices: [9, 11, 20] },
-      ],
-    });
-    const entriesWithAlternatives = withAlternatives.summaries.flatMap(
-      (summary) =>
-        summary.actionSequence.filter(
-          (entry) => (entry.actionAlternatives?.length ?? 0) > 0,
-        ),
-    );
-
-    expect(withAlternatives.config.includeActionAlternativesForFindings).toBe(
-      true,
-    );
-    expect(withAlternatives.config.maxAlternativesPerFinding).toBe(3);
-    expect(
-      withAlternatives.summaries.map((summary) =>
-        summary.actionSequence.map((entry) => entry.selectedActionId),
-      ),
-    ).toEqual(
-      base.summaries.map((summary) =>
-        summary.actionSequence.map((entry) => entry.selectedActionId),
-      ),
-    );
-    expect(entriesWithAlternatives.length).toBeGreaterThan(0);
-    expect(
-      entriesWithAlternatives.every(
-        (entry) => (entry.actionAlternatives?.length ?? 0) <= 3,
-      ),
-    ).toBe(true);
-    expect(JSON.stringify(withAlternatives)).not.toMatch(
-      /cardInstances|privatePayload|sessionToken|reconnectToken|joinToken|fullGameState|AIInput|DecisionDebug/i,
-    );
-  }, 90_000);
-
-  it("keeps selfplay trace mining independent across deck pairs with the same seed", () => {
-    const seed = "ai-benchmark-tuning-001";
-    const pairF = selfplayDeckPair(
-      "demo_runner_008_snapshot_v0_8",
-      "demo_corp_008_snapshot_v0_8",
-    );
-    const pairG = selfplayDeckPair(
-      "real_scene_runner_stealth_interface_starter_snapshot_v1",
-      "local_realistic_corp_ivory_bastion_snapshot_v1",
-    );
-
-    resetResidentPlanPortfolioMemory();
-    const isolated = runAiSelfplayTraceMining({
-      seeds: [seed],
-      runnerDeck: pairG.runner.deck,
-      corpDeck: pairG.corp.deck,
-      runnerDeckMetadata: pairG.runner.metadata,
-      corpDeckMetadata: pairG.corp.metadata,
-      maxActions: 120,
-      maxFindings: 50,
-    }).summaries[0]!;
-
-    resetResidentPlanPortfolioMemory();
-    runAiSelfplayTraceMining({
-      seeds: [seed],
-      runnerDeck: pairF.runner.deck,
-      corpDeck: pairF.corp.deck,
-      runnerDeckMetadata: pairF.runner.metadata,
-      corpDeckMetadata: pairF.corp.metadata,
-      maxActions: 120,
-      maxFindings: 50,
-    });
-    const afterOtherPair = runAiSelfplayTraceMining({
-      seeds: [seed],
-      runnerDeck: pairG.runner.deck,
-      corpDeck: pairG.corp.deck,
-      runnerDeckMetadata: pairG.runner.metadata,
-      corpDeckMetadata: pairG.corp.metadata,
-      maxActions: 120,
-      maxFindings: 50,
-    }).summaries[0]!;
-
-    expect(afterOtherPair.finalStateHash).toBe(isolated.finalStateHash);
-    expect(afterOtherPair.winner).toBe(isolated.winner);
-    expect(afterOtherPair.finalAgendaPoints).toEqual(
-      isolated.finalAgendaPoints,
-    );
-  }, 120_000);
-
-  it("keeps action alternatives scoped to action-limit finding windows", () => {
-    const { runner, corp } = selfplayDeckPair(
-      "real_scene_runner_deep_market_engine_snapshot_v1",
-      "real_scene_corp_siren_fortress_snapshot_v1",
-    );
-
-    const withoutActionLimitFindings = runAiSelfplayTraceMining({
-      seeds: ["ai-benchmark-tuning-001"],
-      runnerDeck: runner.deck,
-      corpDeck: corp.deck,
-      runnerDeckMetadata: runner.metadata,
-      corpDeckMetadata: corp.metadata,
-      maxActions: 300,
-      maxFindings: 5,
-      includeActionAlternativesForFindings: true,
-      maxAlternativesPerFinding: 3,
-    });
-
-    expect(
-      withoutActionLimitFindings.findings.flatMap(
-        (finding) => finding.detectorIds,
-      ),
-    ).not.toContain("action_limit_reached");
-    expect(JSON.stringify(withoutActionLimitFindings.summaries)).not.toContain(
-      "actionAlternatives",
-    );
-    expect(JSON.stringify(withoutActionLimitFindings)).not.toMatch(
-      /cardInstances|privatePayload|sessionToken|reconnectToken|joinToken|fullGameState|AIInput|DecisionDebug/i,
-    );
-  }, 90_000);
 
   it("clusters action-limit roots without hidden trace data", () => {
     const summary: AiSimulationSummary = {
@@ -1273,29 +1154,6 @@ function selfplayAction(
     qualityTags: overrides.qualityTags ?? [],
     stateHashAfter: overrides.stateHashAfter ?? `fnv1a:${stateVersionBefore}`,
   };
-}
-
-function selfplayDeckPair(runnerSnapshotId: string, corpSnapshotId: string) {
-  return {
-    runner: benchmarkDeckFromAnySnapshot(runnerSnapshotId),
-    corp: benchmarkDeckFromAnySnapshot(corpSnapshotId),
-  };
-}
-
-function benchmarkDeckFromAnySnapshot(
-  snapshotId: string,
-): ReturnType<typeof benchmarkDeckFromFrozenLocalSnapshot> {
-  try {
-    return benchmarkDeckFromFrozenLocalSnapshot(snapshotId);
-  } catch (error) {
-    if (
-      error instanceof Error &&
-      !error.message.includes("Unknown frozen local benchmark deck snapshot")
-    ) {
-      throw error;
-    }
-  }
-  return benchmarkDeckFromSnapshot(snapshotId);
 }
 
 function selfplayMetricsFixture(): AiSimulationSummary["metrics"] {

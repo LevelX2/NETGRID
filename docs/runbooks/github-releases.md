@@ -9,7 +9,7 @@ und verlinkt auf die Releaseinfo und Downloads.
 
 | Kanal | Darstellung auf GitHub | Grundlage der Releaseinfo |
 | --- | --- | --- |
-| Entwicklung | Temporäre CI-Pakete | Git-Historie. Kein eigener Release- oder Wiki-Eintrag, auch beim Einsatz auf einem Server. |
+| Entwicklung | Temporäre CI-Pakete | Git-Historie und tägliche Update History. Kein Eintrag in der Release History. |
 | Beta | Pre-release | Änderungen seit der letzten veröffentlichten Beta. |
 | Stable | Reguläres Release | Änderungen seit der letzten veröffentlichten Stable einschließlich der zwischenzeitlichen Betas. Die erste Stable beschreibt den gesamten verfügbaren Funktionsumfang. |
 
@@ -18,10 +18,42 @@ Entwürfe und alleinstehende Tags zählen nicht. Änderungen zwischen dem
 Vergleichstag und dem ausgewählten CI-Commit anhand der tatsächlichen
 Produktänderungen prüfen. Spätere Änderungen auf `main` gehören nicht dazu.
 
+## Tägliche Update History
+
+Die [Update History](https://github.com/LevelX2/NETGRID/wiki/Update-History)
+fasst seit der ersten öffentlichen Beta am 24.12.2026 (Build 12913)
+Änderungen für Spielende auf Englisch zusammen. Der laufende Server kann
+einen älteren Stand haben. Die Seite wird direkt im separaten Wiki-Repository
+gepflegt. Bei einem Abgleich mit `docs/wiki/` die Tagesseite erhalten.
+
+Dot führt „NETGRID Update History veröffentlichen“ täglich um 03:00 Uhr
+(Europe/Berlin) in der Cloud aus. Maßgeblich ist der auf GitHub verfügbare
+Stand von `LevelX2/NETGRID` auf `main`. Fehlende abgeschlossene Tage und
+verspätete Pushes nachholen. Grundlage ist jeweils der letzte Commit vor
+Mitternacht entlang der ersten Eltern von `main`. Die neue Spanne reicht vom letzten Build des Vortags plus
+eins bis einschließlich `git rev-list --count <Tagesendstand>`. Für den Inhalt
+zählen alle neu erreichbaren Commits einschließlich der gemergten Zweige
+und die tatsächliche Änderung gegenüber dem Vortag.
+
+Pro Tag einen Abschnitt wie `## December 26, 2026 · Builds 13068–13326`
+voranstellen. Zusammengehöriges in möglichst drei bis zehn Punkten bündeln.
+Tage ohne Änderungen für Spielende auslassen. Nur `Update-History.md` im
+Wiki aktualisieren und die öffentliche Seite prüfen. Die Freigabe für diese
+Routine umfasst keine anderen Seiten, Releases oder Deployments.
+
+Bis zur ersten bestätigten Veröffentlichung durch Dot prüft die lokale
+Codex-Automatisierung um 04:00 Uhr die Rückgabe im Netgrid-Space, die
+Wiki-Revision und den öffentlichen Tagesabschnitt. Sie übernimmt nur
+fehlende Einträge, wenn Dot nicht mehr daran arbeitet. Nach dem ersten
+bestätigten Erfolg von Dot deaktiviert sie sich. Ein unveränderter Lauf
+oder eine lokale Veröffentlichung genügt dafür nicht.
+
 ## Tag und Entwurf vorbereiten
 
 1. Den gewählten erfolgreichen [CI-Lauf](../../.github/workflows/ci.yml)
-   auf dem geschützten `main` von `LevelX2/NETGRID` prüfen. Laufnummer,
+   auf dem geschützten `main` von `LevelX2/NETGRID` prüfen. Für neue
+   Releasekandidaten [`package_mode=full`](linux-release-output.md#prüfungen-und-updatepakete-manuell-starten)
+   wählen. Reine Linux-Entwicklungspakete sind für Entwürfe ungeeignet. Laufnummer,
    numerische ID aus der Lauf-URL und vollständigen Commit auseinanderhalten.
    Die Version ist `1.0.<Build>`. Die Buildnummer liefert
    `git rev-list --count <Commit>` bei vollständiger Historie.

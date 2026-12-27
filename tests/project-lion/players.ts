@@ -70,17 +70,27 @@ export function human(
     rendered,
     store.getSnapshot(),
     offers[0]!,
-    (move.option !== undefined || move.optionIndex !== undefined) &&
-      choice &&
-      option
-      ? { choiceId: choice.choiceId, selectedOptionIds: [option.id] }
-      : undefined,
+    move.optionIndices && choice
+      ? {
+          choiceId: choice.choiceId,
+          selectedOptionIds: move.optionIndices.map(
+            (i) => choice.options[i]!.id,
+          ),
+        }
+      : (move.option !== undefined || move.optionIndex !== undefined) &&
+          choice &&
+          option
+        ? { choiceId: choice.choiceId, selectedOptionIds: [option.id] }
+        : undefined,
   );
   if (!input) throw Error("missing_human_action");
   return { ...input, idempotencyKey: `human-${playerView.stateVersion}` };
 }
 
-function knowledge(view: OfferedPlayerView) {
+function knowledge(
+  view: OfferedPlayerView,
+  raw: ReturnType<typeof getPlayerView>,
+) {
   const own = view.own;
   function cardFacts(c: VisibleCard) {
     return [
@@ -150,7 +160,18 @@ function knowledge(view: OfferedPlayerView) {
     trace: view.trace,
     hand: own.gripOrHq.map((c) => [c.instanceId, c.definitionId]),
     deckSize: own.stackOrRdCount,
-    opponent: view.opponent,
+    opponent: {
+      ...view.opponent,
+      // Turn-start preference menus are a browser setting, not a current
+      // offer. Validate the annotation separately, retaining every other fact.
+      rig: view.opponent.rig?.map(({ turnStartOrderSide, ...card }) => {
+        if (turnStartOrderSide !== undefined) {
+          expect(card.known).toBe(true);
+          expect(turnStartOrderSide).toBe(card.controller);
+        }
+        return card;
+      }),
+    },
     servers: view.servers.map((server) => ({
       id: server.id,
       advance: server.corpAdvancePlanQuote,
@@ -181,7 +202,7 @@ function knowledge(view: OfferedPlayerView) {
       })),
     choice: view.pendingChoice && {
       ...question,
-      options: options?.map(({ card, metadata, ...option }) => {
+      options: options?.map(({ card, metadata, ...option }, index) => {
         const {
           sourceTitle: _title,
           cardTitle: _cardTitle,
@@ -190,6 +211,25 @@ function knowledge(view: OfferedPlayerView) {
         if (fields.optionKind === "do_not_prevent") {
           expect(option.presentation).toBe("pass");
           delete fields.optionKind;
+        }
+        // The AI uses a typed quote for the two Ripcord options. Numbered
+        // offers omit quotes, so check the corresponding input before mapping.
+        if (
+          view.pendingChoice?.source === "v120.event_modification.avoid" &&
+          options?.some((o) => o.card?.definitionId === 1226)
+        ) {
+          const native = raw.pendingChoice!.options[index]!;
+          const q = native.runnerPreventionQuote!;
+          expect(q.optionId).toBe(native.id);
+          expect(q.eventType).toBe("add_tag");
+          expect(q.packetAmount).toBe(1);
+          expect(q.preventedAmount).toBe(
+            option.presentation === "pass" ? 0 : 1,
+          );
+          const kind = q.preventedAmount ? "prevent_tag" : "receive_tag";
+          if (fields.optionKind !== undefined)
+            expect(fields.optionKind).toBe(kind);
+          fields.optionKind = kind;
         }
         // Placement value encodes target and amount. The AI reads the fort
         // and root position from the same visible board, not the web label.
@@ -228,9 +268,44 @@ export function offersFor(state: GameState, side: Side) {
   // The AI omits presentation details. Every retained event fact must also
   // belong to the controller's public chronicle.
   expect(web.publicEvents).toMatchObject(ai.playerView.publicEvents);
-  expect(knowledge(buildMatchPlayerOffer(ai.playerView))).toEqual(
-    knowledge(web),
-  );
+  // A personal hold can add a separate confirmation at Runner turn end.
+  // Compare the AI with the Engine offer for an automatic seat. Keep the
+  // original held offer for the human and the scripted player below.
+  let reference = knowledge(web, view);
+  if (
+    side === "runner" &&
+    state.reinforcedWindowHold?.runner &&
+    view.timingPoint === "runner_action.main"
+  ) {
+    const { reinforcedWindowHold: _hold, ...automatic } = state;
+    const automaticView = getPlayerView(automatic, side);
+    const automaticOffer = knowledge(
+      buildMatchPlayerOffer(automaticView),
+      automaticView,
+    );
+    // The extra stop may change only the rule action's transition payload.
+    // Keep card actions, action count, costs and all other facts in the comparison.
+    expect(reference).toEqual({
+      ...automaticOffer,
+      actions: automaticOffer.actions.map((action) =>
+        action.type === "end_turn" &&
+        action.source === "game_rule" &&
+        !state.runnerTurnFlags?.runnerEndTurnCommitted
+          ? {
+              ...action,
+              payload: {
+                ...action.payload,
+                runnerEndTurnActionsForgone: state.runner.clicks,
+              },
+            }
+          : action,
+      ),
+    });
+    reference = automaticOffer;
+  }
+  expect(
+    knowledge(buildMatchPlayerOffer(ai.playerView), ai.playerView),
+  ).toEqual(reference);
   expect(ai.legalActions).toEqual(ai.playerView.legalActions);
   return { view, web, ai };
 }
@@ -273,6 +348,12 @@ export function compareMove(state: GameState, side: Side, move: Move) {
         }
       : {}),
   };
+  if (move.optionIndices && choice) {
+    decision.selectedChoices = {
+      choiceId: choice.choiceId,
+      selectedOptionIds: move.optionIndices.map((i) => choice.options[i]!.id),
+    };
+  }
   expect(decision).toEqual(scripted);
   const actual = checked(state, applyMatchActionOffer(state, selection));
   for (const command of [scripted, decision]) {

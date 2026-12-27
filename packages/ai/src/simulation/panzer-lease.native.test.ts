@@ -33,7 +33,10 @@ it("does not rent a redundant second layer at a protected central with winning p
     secondIncome: 3,
     laterDue: 4,
   });
-  expect(alternatives).not.toContain(action);
+  expect(action).not.toMatchObject({
+    type: "play_operation",
+    payload: { targetCardId: target },
+  });
   expect(plan.selectedPlan?.moduleId).toBe("corp.defend_servers");
   expect(after.cardInstances[target]!.rezzed).toBe(false);
   expect(after.corp.clicks).toBe(0);

@@ -172,7 +172,7 @@ it("installs Service Retainer through its actual development owner within a fund
     aiSupportStatus: "ai_supported",
     costProfile: { clicks: 1, credits: 4 },
     effects: expect.arrayContaining([
-      {
+      expect.objectContaining({
         kind: "economy",
         scope: "runner",
         timing: "start_of_turn",
@@ -180,7 +180,7 @@ it("installs Service Retainer through its actual development owner within a fund
         target: "economy.turn_start_credit",
         amount: 1,
         repeatable: true,
-      },
+      }),
     ]),
   });
   const setup = fixture({
@@ -199,11 +199,7 @@ it("installs Service Retainer through its actual development owner within a fund
   const before = state.runner.credits;
   state = applySelected(state, chosen.selected);
   expect(state.runner.credits).toBe(before - 4);
-  expect(
-    state.runner.rig.resources.some(
-      (id) => state.cardInstances[id]?.definitionId === 625,
-    ),
-  ).toBe(true);
+  expect(state.runner.rig.resources).toContain(chosen.selected.source);
   expect(
     getLegalActions(state, "runner").some(
       (a) =>

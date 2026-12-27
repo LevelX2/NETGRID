@@ -1,5 +1,4 @@
 import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
-import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
 import { corpPunishPreparationConflictsScoreServer } from "../../corp/punish/punish-preparation";
 import { afterEach, expect, it } from "vitest";
@@ -40,7 +39,7 @@ it.each([cp184, cp185])(
     restoreResidentPlanPortfolioMemorySnapshot(x, rt.residentPlanPortfolio!);
     const blocked = x.legalActions.filter(
       (a) =>
-        referencesDefaultDeckCard(a.source, 525) &&
+        [...x.playerView.own.gripOrHq, ...x.playerView.servers.flatMap(server => server.root)].some(card => card.instanceId === a.source && card.definitionId === 525) &&
         a.payload?.serverId === "r1" &&
         ["install_card", "rez_card"].includes(a.type),
     );
@@ -80,7 +79,7 @@ it("limits the root-slot reservation to conflicting persistent asset placement",
   });
   const city = candidates.filter(
     (c) =>
-      referencesDefaultDeckCard(c.sourceCardInstanceId, 525) &&
+      x.playerView.own.gripOrHq.some(card => card.instanceId === c.sourceCardInstanceId && card.definitionId === 525) &&
       c.semanticActionType === "install.card",
   );
   expect(city.length).toBeGreaterThan(1);

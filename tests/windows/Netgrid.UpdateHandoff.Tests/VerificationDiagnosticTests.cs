@@ -7,7 +7,7 @@ internal static class VerificationDiagnosticTests
     {
         var checks = 0;
         void Assert(bool value, string name) { if (!value) throw new Exception("verification_diagnostic_test_failed:" + name); checks++; }
-        async Task<string?> Read(string text) => await UpdateVerification.ReadFailureAsync(new StringReader(text), CancellationToken.None);
+        async Task<string?> Read(string text) => (await UpdateVerification.ReadFailureAsync(new StringReader(text), CancellationToken.None))?.Diagnostic;
         Assert(await Read("") is null, "empty_failure_retains_generic_exit_classification");
         const string secret = "credentials-path-token-DO-NOT-RETURN";
         foreach (var stage in new[] { "permit", "load", "start", "stop", "recheck", "cleanup" })

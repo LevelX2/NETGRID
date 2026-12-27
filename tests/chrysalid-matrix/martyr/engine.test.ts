@@ -110,6 +110,8 @@ it("can prevent C004 Hirnschaden but not the C005 Netzschaden in the same run", 
       (a) => a.type === "start_run" && a.payload?.serverId === "archives",
     ),
   );
+  expect(s.pendingChoice?.side).toBe("corp");
+  s = choose(s, "marker_yank");
   s = prevent(s, f.martyr, 0, 1);
   expect(s.runner.coreDamage).toBe(0);
   expect(s.runner.grip.length).toBe(grip - 3);

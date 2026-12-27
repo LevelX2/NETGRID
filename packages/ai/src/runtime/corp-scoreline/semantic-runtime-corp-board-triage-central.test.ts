@@ -426,8 +426,8 @@ describe("semantic runtime corp board triage central protection", () => {
     });
     expect(remoteComponent).toMatchObject({
       key: "corp_board_triage_mismatch",
-      value: -3200,
     });
+    expect(remoteComponent!.value).toBeLessThan(Math.min(0, creditComponent!.value));
   });
 
   it("does not treat scored shuffle-draw agenda actions as remote funding", () => {

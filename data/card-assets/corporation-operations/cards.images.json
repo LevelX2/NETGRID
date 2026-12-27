@@ -6,8 +6,8 @@
   "languages": ["en", "fr"],
   "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
-  "frameSHA256": "6a892ea4fc13d8d644195b423d82aacea1f45be0b4662157984a6f629d3d40fb",
-  "rendererSHA256": "d2902720a8d610a482508d89b89cd2a35d21535824f7b7d4693b656e98528b62",
+  "frameSHA256": "896ecfa3cf8588270ccce59170e02bedb27ec46f1bafa64150884d1c1a0715b2",
+  "rendererSHA256": "f59214004e2278f6468bb83fd15db8cb116bd6d5efd1ae599477926f0cc416ad",
   "cards": [
     {
       "cardId": 493,
@@ -256,7 +256,7 @@
         "de": "Konzern-Detektei",
         "fr": "Agence de détectives de la Corpo"
       },
-      "printedSpecSHA256": "202fbd252bfc9e8979f1c19de68fadc105c15f7f2e0105712e78f2b25ecd3d7c",
+      "printedSpecSHA256": "0441ea210a267fc86a24ee4811f53c4e770b030c8fc25042558e0036818660a4",
       "rulesTextSHA256": "74a4ca9449a251d2a15a2c20c846315cbf0b6026a822d33753fe9e1aa46a157b",
       "subtypes": [],
       "frame": {

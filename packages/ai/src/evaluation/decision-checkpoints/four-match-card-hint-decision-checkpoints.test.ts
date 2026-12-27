@@ -58,13 +58,10 @@ describe("four-match card-hint decision checkpoints", () => {
       pathCost: 0,
       creditsAfterRun: 4,
     });
-    expect(evaluation?.evidence).toEqual(
-      expect.arrayContaining([
-        "run_action_projection_bypass_first_ice:true",
-        "run_action_projection_bypassed_first_ice:true",
-        "path_passability:reachable",
-      ]),
-    );
+    expect(evaluation).toMatchObject({
+      runActionProjection: { bypassFirstIce: true },
+      bypassedFirstIce: true,
+    });
     const hq = result.input.legalActions.find(
       (a) => a.type === "start_run" && a.payload?.serverId === "hq",
     )!;

@@ -37,6 +37,15 @@ import {
 
 afterEach(resetResidentPlanPortfolioMemory);
 
+function shortAgendaId(input: AiDecisionInputWithDeckCapabilities) {
+  return input.playerView.servers.find(s => s.id === "r1")!.root
+    .find(c => c.definitionId === 415)!.instanceId;
+}
+function longAgendaId(input: AiDecisionInputWithDeckCapabilities) {
+  return input.playerView.servers.find(s => s.id === "r2")!.root
+    .find(c => c.definitionId === 426)!.instanceId;
+}
+
 it("keeps the currently funded score instead of scattering the last two clicks across agendas", () => {
   const input = structuredClone(
     checkpoint.input,
@@ -61,9 +70,9 @@ it("keeps the currently funded score instead of scattering the last two clicks a
   const action = input.legalActions.find(
     (a) => a.actionId === decision.actionId,
   )!;
-  const parent = expectedPlanId("corp.score_agenda", "agenda:c2kf:r1");
+  const parent = expectedPlanId("corp.score_agenda", `agenda:${shortAgendaId(input)}:r1`);
   expect(action.type).toBe("advance_card");
-  expect(action.source).toBe("c2kf");
+  expect(action.source).toBe(shortAgendaId(input));
   expect(decision.fallbackUsed).toBe(false);
   expect(
     decision.decisionDebug?.planFirstDecision?.leafExecutorInstanceId,
@@ -83,7 +92,7 @@ it("keeps the currently funded score instead of scattering the last two clicks a
       sameTurnCloseout: true,
       sameTurnConversionProof: "engine_quoted_path",
       sameTurnConversionResourceCost: {
-        stateVersion: 441,
+        stateVersion: input.playerView.stateVersion,
         credits: 2,
         clicks: 2,
       },
@@ -163,7 +172,7 @@ function expectTerminalDefenseDrawNeed(
       runnerAccessSuccessProbability: { numerator: 1, denominator: 1 },
       runnerCreditsRemainingOnBestAccessPath: 0,
     },
-    selectedRezCosts: [{ iceInstanceId: "c2x9", iceDefinitionId: 473 }],
+    selectedRezCosts: [{ iceInstanceId: hq.ice.find(c => c.definitionId === 473)!.instanceId, iceDefinitionId: 473 }],
   });
   const allocation = allocateCorpCentralDefenseFromAiFacts({ input });
   expect(allocation).toMatchObject({ status: "known", selectedServerId: "hq" });
@@ -193,9 +202,9 @@ function expectCurrentScoreOptions(input: AiDecisionInputWithDeckCapabilities) {
   const paths = corpSameTurnScoreConversionPaths(input);
   const portfolio = residentPlanPortfolioSnapshot(input)!;
   const options = [
-    { agendaId: "c2kf", serverId: "r1", cost: 2 },
+    { agendaId: shortAgendaId(input), serverId: "r1", cost: 2 },
     ...(input.playerView.own.clicks >= 3
-      ? [{ agendaId: "c2mu", serverId: "r2", cost: 3 }]
+      ? [{ agendaId: longAgendaId(input), serverId: "r2", cost: 3 }]
       : []),
   ];
   for (const { agendaId, serverId, cost } of options) {
@@ -237,7 +246,7 @@ function expectCurrentScoreOptions(input: AiDecisionInputWithDeckCapabilities) {
   }
   if (input.playerView.own.clicks === 2)
     expect(
-      portfolio.instances.find((plan) => plan.dedupeKey === "agenda:c2mu:r2"),
+      portfolio.instances.find((plan) => plan.dedupeKey === `agenda:${longAgendaId(input)}:r2`),
     ).toMatchObject({ moduleState: { signal: { sameTurnCloseout: false } } });
 }
 
@@ -263,16 +272,16 @@ it.each([2, 3] as const)(
     const { action, root, plan } = expectCurrentPlanBinding(input, decision, {
       root: "corp.score_agenda",
     });
-    expect(action).toMatchObject({ type: "advance_card", source: "c2kf" });
+    expect(action).toMatchObject({ type: "advance_card", source: shortAgendaId(input) });
     expect(root.instanceId).toBe(
-      expectedPlanId("corp.score_agenda", "agenda:c2kf:r1"),
+      expectedPlanId("corp.score_agenda", `agenda:${shortAgendaId(input)}:r1`),
     );
     expect(plan.priority?.effectiveClass).toBe("P3");
     // At three clicks, Babylon also has a complete 3/3 route. Comparing only
     // the selected two-click Hostile Takeover would wrongly admit the draw.
     expectCurrentScoreOptions(input);
     let state = applyNativeDecision(initial, "corp", decision);
-    expect(state.cardInstances.c2kf).toMatchObject({ advancementCounters: 2 });
+    expect(state.cardInstances[shortAgendaId(input)]).toMatchObject({ advancementCounters: 2 });
     expect(state.corp).toMatchObject({ credits: 4, clicks: clicks - 1 });
     expect(validateGameState(state)).toMatchObject({ ok: true });
     if (clicks === 2) {
@@ -283,9 +292,9 @@ it.each([2, 3] as const)(
       expect(
         expectCurrentPlanBinding(next, advance, { root: "corp.score_agenda" })
           .action,
-      ).toMatchObject({ type: "advance_card", source: "c2kf" });
+      ).toMatchObject({ type: "advance_card", source: shortAgendaId(input) });
       state = applyNativeDecision(state, "corp", advance);
-      expect(state.cardInstances.c2kf).toMatchObject({
+      expect(state.cardInstances[shortAgendaId(input)]).toMatchObject({
         advancementCounters: 3,
       });
       expect(state.corp).toMatchObject({ credits: 3, clicks: 0 });
@@ -294,9 +303,9 @@ it.each([2, 3] as const)(
       expect(
         expectCurrentPlanBinding(ready, score, { root: "corp.score_agenda" })
           .action,
-      ).toMatchObject({ type: "score_agenda", source: "c2kf" });
+      ).toMatchObject({ type: "score_agenda", source: shortAgendaId(input) });
       state = applyNativeDecision(state, "corp", score);
-      expect(state.corp.scoreArea).toContain("c2kf");
+      expect(state.corp.scoreArea).toContain(shortAgendaId(input));
       expect(getPlayerView(state, "corp").own).toMatchObject({
         agendaPoints: 4,
         credits: 8,
@@ -325,13 +334,13 @@ it("preserves the terminal HQ-defense interrupt when extra capacity leaves both 
   expect(corpSameTurnScoreConversionPaths(after)).toEqual(
     expect.arrayContaining([
       expect.objectContaining({
-        agendaCardId: "c2kf",
+        agendaCardId: shortAgendaId(input),
         sameTurnGuaranteed: true,
         clicksRequired: 2,
         creditsRequired: 2,
       }),
       expect.objectContaining({
-        agendaCardId: "c2mu",
+        agendaCardId: longAgendaId(input),
         sameTurnGuaranteed: true,
         clicksRequired: 3,
         creditsRequired: 3,

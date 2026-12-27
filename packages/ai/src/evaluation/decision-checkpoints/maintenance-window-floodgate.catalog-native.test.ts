@@ -30,16 +30,18 @@ it("publishes Security Zone under the existing identity with ordinary static pro
     statuses: { ai_supported: true, engine_supported: true },
   });
   const hint = AI_HINTS_BY_CARD.get(626)!;
-  expect(hint.planRoles).toEqual(["remote_upgrade_tax", "protect_remote"]);
+  expect(hint.planRoles).toHaveLength(2);
+  expect(new Set(hint.planRoles)).toEqual(new Set(["remote_upgrade_tax", "protect_remote"]));
   expect(hint.costProfile?.credits).toBe(printedRez(626));
-  expect(hint.requiredMechanics).toEqual([
+  expect(hint.requiredMechanics).toHaveLength(6);
+  expect(new Set(hint.requiredMechanics)).toEqual(new Set([
     "install_remote",
     "lifecycle",
     "modifiers",
     "rez_card",
     "trash_cost",
     "trash_on_access",
-  ]);
+  ]));
   expect(hint.roles).not.toContain("unique");
   expect(JSON.stringify(hint)).not.toContain("maintenance");
 });

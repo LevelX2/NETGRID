@@ -702,8 +702,8 @@ describe("Runner tactical plan modules", () => {
     expect(
       module
         .materialize(instance, {} as never, runnerContext)
-        .candidates.map(({ candidate }) => candidate.actionId),
-    ).toEqual([traceRun.actionId, basic.actionId]);
+        .candidates.map(({ candidate }) => candidate.actionId).sort(),
+    ).toEqual([traceRun.actionId, basic.actionId].sort());
   });
 
   it("keeps source binding on the concrete central payoff-development phase", () => {
@@ -1076,20 +1076,30 @@ describe("Runner tactical plan modules", () => {
       runnerContext,
     );
 
+    expect(instance.moduleId).toBe("runner.develop_board_and_hand");
     expect(materialized.step).toMatchObject({
       capability: { capabilityId: `fund_${syntheticCardDefinitionId("breaker")}` },
-      purpose: `Fund the resident ${syntheticCardDefinitionId("breaker")} development plan.`,
     });
     expect(materialized.step.target).toBeUndefined();
     expect(
-      materialized.candidates.map((entry) => ({
-        actionId: entry.candidate.actionId,
-        stepValue: entry.stepValue,
-      })),
-    ).toEqual([
-      { actionId: "basic-credit", stepValue: 60 },
-      { actionId: "bank-cashout", stepValue: 80 },
-    ]);
+      materialized.candidates.map(({ candidate }) => candidate.actionId).sort(),
+    ).toEqual([bank.actionId, basic.actionId].sort());
+    const bankValue = materialized.candidates.find(
+      ({ candidate }) => candidate.actionId === bank.actionId,
+    )!.stepValue;
+    const basicValue = materialized.candidates.find(
+      ({ candidate }) => candidate.actionId === basic.actionId,
+    )!.stepValue;
+    expect(bankValue).toBeGreaterThan(basicValue);
+    expect(
+      bindBestCurrentPlanRoute({
+        side: "runner",
+        stateVersion: 10,
+        timingPoint: "runner.action",
+        planInstanceId: instance.instanceId,
+        ...materialized,
+      }).head.actionId,
+    ).toBe(bank.actionId);
   });
 
   it("owns matchpoint remote exposure as a remote-contest preparation step", () => {
@@ -1221,7 +1231,10 @@ describe("Runner tactical plan modules", () => {
       },
     );
     const proposals = module.discover(runnerContext);
-    expect(proposals).toHaveLength(2);
+    expect(proposals.map((proposal) => proposal.target?.id).sort()).toEqual([
+      "hq",
+      "rd",
+    ]);
     for (const proposal of proposals) {
       const instance = instantiatePlanProposal(proposal, 10);
       expect(
@@ -1456,14 +1469,15 @@ describe("Runner tactical plan modules", () => {
     expectWindowBinding(instance, origin);
     expect(materialized.step.target).toEqual({ kind: "server", id: "hq" });
     expect(
-      materialized.candidates.map((entry) => ({
-        actionId: entry.candidate.actionId,
-        stepValue: entry.stepValue,
-      })),
-    ).toEqual([
-      { actionId: "decline", stepValue: -200 },
-      { actionId: "trash-krumz", stepValue: 200 },
-    ]);
+      materialized.candidates.map(({ candidate }) => candidate.actionId).sort(),
+    ).toEqual([decline.actionId, trash.actionId].sort());
+    const trashValue = materialized.candidates.find(
+      ({ candidate }) => candidate.actionId === trash.actionId,
+    )!.stepValue;
+    const declineValue = materialized.candidates.find(
+      ({ candidate }) => candidate.actionId === decline.actionId,
+    )!.stepValue;
+    expect(trashValue).toBeGreaterThan(declineValue);
   });
 
   it("records Highlighter progress only after real access conversion and resets on purge", () => {

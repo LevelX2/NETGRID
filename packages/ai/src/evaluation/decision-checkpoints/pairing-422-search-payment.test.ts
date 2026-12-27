@@ -83,7 +83,7 @@ it("restores the preempted coverage search before resolving its source and progr
   const card = nextInputs[2]!.playerView.own.heapOrArchives.find(
     (c) => c.instanceId === selected.value,
   )!;
-  expect(card.title).toBe("Rent-I-Con");
+  expect(card.definitionId).toBe(35);
   const executor = residentPlanPortfolioSnapshot(
     nextInputs[2]!,
   )!.instances.find((x) => x.instanceId === pending.executorInstanceId)!;
@@ -109,15 +109,14 @@ it("restores the preempted coverage search before resolving its source and progr
   const rig = nextInputs[2]!.playerView.own.rig!;
   expect(
     sacrifices
-      .map((c) => rig.find((r) => r.instanceId === c.cardInstanceId)!.title)
+      .map((c) => rig.find((r) => r.instanceId === c.cardInstanceId)!.definitionId)
       .sort(),
-  ).toEqual(["Cloak", "Vewy Vewy Quiet"]);
+  ).toEqual([223, 283]);
   expect(sacrifices.reduce((sum, c) => sum + c.memoryCost, 0)).toBe(2);
   expect(
     sacrifices.some(
       (c) =>
-        rig.find((r) => r.instanceId === c.cardInstanceId)!.title ===
-        "Rent-I-Con",
+        rig.find((r) => r.instanceId === c.cardInstanceId)!.definitionId === 35,
     ),
   ).toBe(false);
 });

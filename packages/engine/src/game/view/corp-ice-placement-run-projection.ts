@@ -1,7 +1,6 @@
 import type { GameState, LegalAction } from "@netgrid/shared";
 import {
-  visibleCorpIcePostInstallFortRunQuote,
-  visibleCorpIcePostInstallSourceRezBranchesQuote,
+  projectIcePlacementRunQuotes,
   type CorpIceInstallChoicePlacement,
 } from "./visible-post-rez-run-quote";
 
@@ -11,17 +10,13 @@ export function corpIcePlacementRunProjectionPayload(
   action: LegalAction,
   choicePlacement?: CorpIceInstallChoicePlacement,
 ): LegalAction["payload"] | undefined {
-  const fort = visibleCorpIcePostInstallFortRunQuote(
+  const projection = projectIcePlacementRunQuotes(
     state,
     action,
     choicePlacement,
   );
-  if (!fort) return;
-  const branches = visibleCorpIcePostInstallSourceRezBranchesQuote(
-    state,
-    action,
-    choicePlacement,
-  );
+  if (!projection) return;
+  const { fort, branches } = projection;
   return {
     postInstallRezQuoteDomain: fort.iceOrder
       .filter((id) => id !== fort.cardId)
@@ -29,8 +24,6 @@ export function corpIcePlacementRunProjectionPayload(
       ? "single_source_rez"
       : "joint_rez_composition",
     postInstallFortRunQuoteJson: JSON.stringify(fort),
-    ...(branches
-      ? { postInstallSourceRezBranchesQuoteJson: JSON.stringify(branches) }
-      : {}),
+    postInstallSourceRezBranchesQuoteJson: JSON.stringify(branches),
   };
 }

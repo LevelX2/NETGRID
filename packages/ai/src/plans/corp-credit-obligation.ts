@@ -1,6 +1,12 @@
 import type { AiDecisionInput } from "@netgrid/shared";
 import { PlanResolutionFailure } from "./plan-resolution-failure";
 
+/** PlayerView includes the temporary install/rez pool in the displayed total. */
+export function corpGeneralCredits(input: AiDecisionInput): number {
+  const { credits, installRezOnlyCredits } = input.playerView.own;
+  return credits - (installRezOnlyCredits ?? 0);
+}
+
 /** A current Engine fact, shared by Economy funding and turn-plan safety. */
 export function currentCorpCreditObligation(
   input: AiDecisionInput,

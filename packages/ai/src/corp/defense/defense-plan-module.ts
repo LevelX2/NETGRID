@@ -1118,6 +1118,27 @@ function scoreProtectionInstallActionMatches(
   );
 }
 
+// Keep the owner's order before installation preparation, P3 expansion and
+// turn search. Retain the already sorted routes, without a second selection.
+type DefenseRoutes = PlanMaterialization["candidates"];
+type PlacementOrder = Readonly<{
+  basis: "support" | "exact" | "central_pair" | "stronger_entry" | "maintenance";
+  ranked: readonly (DefenseRoutes[number] | GenericIceInstallRoute)[];
+  selected: DefenseRoutes;
+}>;
+type DefensePick = Readonly<{
+  candidates: DefenseRoutes;
+  placement?: PlacementOrder;
+}>;
+
+function placementPick(
+  basis: PlacementOrder["basis"],
+  ranked: PlacementOrder["ranked"],
+  candidates: DefenseRoutes,
+): DefensePick {
+  return { candidates, placement: { basis, ranked, selected: candidates } };
+}
+
 type SelectedDefensePortfolioBand =
   | Readonly<{
       kind: "score";
@@ -1131,6 +1152,7 @@ type SelectedDefensePortfolioBand =
       decision?: CorpProtectionDecision;
       eligibleSignals: readonly CorpGenericDefenseSignal[];
       centralOptions?: readonly CentralInstallOption[];
+      placement?: PlacementOrder;
       priorityClass: "P2" | "P3" | "P5" | "P6";
       candidates: PlanMaterialization["candidates"];
     }>;
@@ -1217,10 +1239,11 @@ function evaluateDefensePortfolio(
   return evaluation;
 }
 
-type DefenseInvestment = {
+export type DefenseInvestment = {
   defenseId: string;
   actionId: string;
   layer?: CorpGenericDefenseSignal;
+  staging?: import("../../plans/corp-defense-contracts").CorpIceStagingReview;
 };
 
 // Enumerate executable investments before the single portfolio instance
@@ -1380,12 +1403,12 @@ export function strategicDefenseInvestments(
     !remoteOnly &&
     !offers.some((x) => x.actionId === review.action)
   ) {
-    const layer = reviewIceLayer(context, review);
-    if (layer)
+    const reviewed = reviewIceLayer(context, review);
+    if (reviewed)
       offers.push({
-        defenseId: layer.defenseId,
+        defenseId: reviewed.layer.defenseId,
         actionId: review.action,
-        layer,
+        ...reviewed,
       });
   }
   if (cover && !remoteOnly) {
@@ -1547,17 +1570,17 @@ function selectedDefensePortfolioBand(
           );
         }),
       ];
-      const candidates = genericDefensePortfolioCandidates(
+      const pick = genericDefensePortfolioCandidates(
         context,
         withSupport,
         centralAllocation,
       );
-      if (candidates.length > 0)
+      if (pick.candidates.length > 0)
         return {
           kind: "generic",
           eligibleSignals: withSupport,
           priorityClass: "P3",
-          candidates,
+          ...pick,
         };
     }
     // Do not spend a click searching for ICE when the exact, funded
@@ -1579,17 +1602,17 @@ function selectedDefensePortfolioBand(
           ),
       );
       if (reserves.length) {
-        const candidates = genericDefensePortfolioCandidates(
+        const pick = genericDefensePortfolioCandidates(
           context,
           reserves,
           centralAllocation,
         );
-        if (candidates.length)
+        if (pick.candidates.length)
           return {
             kind: "generic",
             eligibleSignals: reserves,
             priorityClass: corpGenericDefensePriorityClass(reserves),
-            candidates,
+            ...pick,
           };
       }
     }
@@ -1640,6 +1663,7 @@ function selectedDefensePortfolioBand(
     eligibleSignals: selectedGenericBand.eligibleSignals,
     priorityClass: genericPriority,
     candidates: genericCandidates,
+    ...(selectedGenericBand.placement ? { placement: selectedGenericBand.placement } : {}),
     ...alternatives,
   };
 }
@@ -1651,7 +1675,8 @@ function selectedGenericDefensePortfolioBand(
 ): Readonly<{
   eligibleSignals: readonly CorpGenericDefenseSignal[];
   priorityClass: "P2" | "P3" | "P5" | "P6";
-  candidates: PlanMaterialization["candidates"];
+  candidates: DefenseRoutes;
+  placement?: PlacementOrder;
   supportable: boolean;
   centralRoutes: readonly GenericIceInstallRoute[];
 }> {
@@ -1706,7 +1731,7 @@ function selectedGenericDefensePortfolioBand(
           ),
       ),
     ];
-    const candidates = genericDefensePortfolioCandidates(
+    const pick = genericDefensePortfolioCandidates(
       context,
       prioritySignalsWithSupport,
       centralAllocation,
@@ -1715,11 +1740,11 @@ function selectedGenericDefensePortfolioBand(
       context,
       eligiblePrioritySignals,
     );
-    if (candidates.length > 0 || supportable) {
+    if (pick.candidates.length > 0 || supportable) {
       return {
         eligibleSignals: prioritySignalsWithSupport,
         priorityClass,
-        candidates,
+        ...pick,
         supportable,
         centralRoutes,
       };
@@ -1784,8 +1809,8 @@ function genericDefensePortfolioCandidates(
   context: PlanSchedulerContext,
   eligibleSignals: readonly CorpGenericDefenseSignal[],
   centralAllocation?: CorpCentralDefenseAllocation,
-): PlanMaterialization["candidates"] {
-  const selected = genericDefensePortfolioWithoutInstallPreparation(
+): DefensePick {
+  const pick = genericDefensePortfolioWithoutInstallPreparation(
     context,
     eligibleSignals.filter(
       (signal) => signal.iceInstallCostSupportActionId === undefined,
@@ -1796,19 +1821,22 @@ function genericDefensePortfolioCandidates(
     !eligibleSignals.some((signal) => signal.iceInstallCostSupportActionId) ||
     engineRandomizedCentralIceInstallNearTie(
       context,
-      selected,
+      pick.candidates,
       centralAllocation,
     )
   )
-    return selected;
-  return prepareSelectedCorpIceInstallation(context, selected, eligibleSignals);
+    return pick;
+  return {
+    ...pick,
+    candidates: prepareSelectedCorpIceInstallation(context, pick.candidates, eligibleSignals),
+  };
 }
 
 function genericDefensePortfolioWithoutInstallPreparation(
   context: PlanSchedulerContext,
   eligibleSignals: readonly CorpGenericDefenseSignal[],
   centralAllocation?: CorpCentralDefenseAllocation,
-): PlanMaterialization["candidates"] {
+): DefensePick {
   const targetChoiceSignals = eligibleSignals.filter(
     (signal) =>
       signal.phase === "resolve_install_targets" ||
@@ -1816,7 +1844,7 @@ function genericDefensePortfolioWithoutInstallPreparation(
       signal.phase === "resolve_temporary_named_ice_rez",
   );
   if (targetChoiceSignals.length > 0) {
-    return selectedDirectDefenseRoute(context, targetChoiceSignals);
+    return { candidates: selectedDirectDefenseRoute(context, targetChoiceSignals) };
   }
   const urgentRezSignals = eligibleSignals.filter(
     (signal) => signal.urgent && !isDefensePlacementPhase(signal.phase),
@@ -1826,7 +1854,7 @@ function genericDefensePortfolioWithoutInstallPreparation(
       context,
       urgentRezSignals,
     );
-    if (urgentRezCandidates.length > 0) return urgentRezCandidates;
+    if (urgentRezCandidates.length > 0) return { candidates: urgentRezCandidates };
   }
   if (eligibleSignals.some((signal) => signal.urgent)) {
     return selectedExactGenericDefenseRoutes(
@@ -1843,7 +1871,7 @@ function genericDefensePortfolioWithoutInstallPreparation(
       (signal) => signal.phase === "rez_response",
     );
     if (rezHeads.length > 0) {
-      return selectedDirectDefenseRoute(context, rezHeads);
+      return { candidates: selectedDirectDefenseRoute(context, rezHeads) };
     }
     return selectedExactGenericDefenseRoutes(
       context,
@@ -1864,20 +1892,20 @@ function genericDefensePortfolioWithoutInstallPreparation(
   // A funded support action already in hand precedes a speculative ICE
   // draw in the same discretionary band. Retain all urgent routes above.
   if (
-    allocatedPlacements.length &&
+    allocatedPlacements.candidates.length &&
     eligibleSignals
       .filter((s) => !isDefensePlacementPhase(s.phase))
       .every((s) => s.phase === "draw_for_ice") &&
     eligibleSignals.some(
       (s) =>
         s.phase === "prepare_maintenance" &&
-        allocatedPlacements.some((p) =>
+        allocatedPlacements.candidates.some((p) =>
           s.actionIds?.includes(p.candidate.actionId),
         ),
     )
   )
     return allocatedPlacements;
-  return rezCandidates.length > 0 ? rezCandidates : allocatedPlacements;
+  return rezCandidates.length > 0 ? { candidates: rezCandidates } : allocatedPlacements;
 }
 
 function selectedDirectDefenseRoute(
@@ -2035,6 +2063,7 @@ function exactGenericIceRoutes(
         ...route,
         signal,
         projection: signal.installRoute.projection,
+        urgency: genericDefenseRouteUrgencyRank(signal),
       })),
     );
 }
@@ -2159,7 +2188,7 @@ function selectedExactGenericDefenseRoutes(
   context: PlanSchedulerContext,
   signals: readonly CorpGenericDefenseSignal[],
   allocation: CorpCentralDefenseAllocation | undefined,
-): PlanMaterialization["candidates"] {
+): DefensePick {
   const exactIceRoutes = exactGenericIceRoutes(context, signals);
   const supportRoutes = dedupeDefenseCandidates(
     context,
@@ -2176,13 +2205,14 @@ function selectedExactGenericDefenseRoutes(
     ),
   );
   if (exactIceRoutes.length === 0) {
-    return supportRoutes
-      .sort(
-        (left, right) =>
-          right.stepValue - left.stepValue ||
-          technicalCompare(left.candidate.actionId, right.candidate.actionId),
-      )
-      .slice(0, 1);
+    supportRoutes.sort(
+      (left, right) =>
+        right.stepValue - left.stepValue ||
+        technicalCompare(left.candidate.actionId, right.candidate.actionId),
+    );
+    return supportRoutes.length
+      ? placementPick("support", supportRoutes, supportRoutes.slice(0, 1))
+      : { candidates: supportRoutes };
   }
   const centralServerForRoute = (
     route: (typeof exactIceRoutes)[number],
@@ -2300,10 +2330,10 @@ function selectedExactGenericDefenseRoutes(
       hq.projection.after.totalSelectedAgendaPointCost ===
         rd.projection.after.totalSelectedAgendaPointCost
     )
-      return [hq, rd].map(({ candidate, stepValue }) => ({
+      return placementPick("central_pair", sorted, [hq, rd].map(({ candidate, stepValue }) => ({
         candidate,
         stepValue,
-      }));
+      })));
   }
   // Compare a funded restoration on the same fort before discarding every
   // support route. Preserve concrete denial, urgent routes and central ties.
@@ -2323,8 +2353,7 @@ function selectedExactGenericDefenseRoutes(
               (s) =>
                 s.phase === "repair_ice_maintenance" &&
                 s.serverId === selected.projection.targetServerId &&
-                genericDefenseRouteUrgencyRank(s) >=
-                  genericDefenseRouteUrgencyRank(selected.signal) &&
+                genericDefenseRouteUrgencyRank(s) >= selected.urgency &&
                 s.actionIds?.includes(route.candidate.actionId),
             ),
         )
@@ -2333,18 +2362,20 @@ function selectedExactGenericDefenseRoutes(
             b.stepValue - a.stepValue ||
             technicalCompare(a.candidate.actionId, b.candidate.actionId),
         )[0];
-      if (repair) return [repair];
+      if (repair) return placementPick("maintenance", sorted, [repair]);
     }
   }
   return selected
-    ? [{ candidate: selected.candidate, stepValue: selected.stepValue }]
-    : supportRoutes;
+    ? placementPick(selected === sorted[0] ? "exact" : "stronger_entry", sorted,
+        [{ candidate: selected.candidate, stepValue: selected.stepValue }])
+    : { candidates: supportRoutes };
 }
 
 type GenericIceInstallRoute = {
   candidate: ActionSemanticCandidate;
   signal: CorpGenericDefenseSignal;
   projection: KnownCorpFundedIceInstallRouteProjection;
+  urgency: number;
   stepValue: number;
 };
 
@@ -2454,8 +2485,7 @@ function compareGenericExactInstallRoutes(
   right: GenericIceInstallRoute,
 ): number {
   return (
-    genericDefenseRouteUrgencyRank(right.signal) -
-      genericDefenseRouteUrgencyRank(left.signal) ||
+    right.urgency - left.urgency ||
     compareGenericExactInstallOutcome(left, right) ||
     knownExactInstallRouteCreditCost(left.projection) -
       knownExactInstallRouteCreditCost(right.projection) ||

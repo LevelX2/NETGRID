@@ -262,7 +262,9 @@ describe("Rent-I-Con versus CODE ROT cycle-two remediation checkpoints", () => {
       credits: 2,
       clicks: 0,
     });
-    expect(after.corp.servers).toEqual(initial.corp.servers);
+    const board = (servers: typeof initial.corp.servers) =>
+      servers.map(({ id, kind, ice, root }) => ({ id, kind, ice, root }));
+    expect(board(after.corp.servers)).toEqual(board(initial.corp.servers));
     expect(validateGameState(after).errors).toEqual([]);
     expectNativeReplay(initial, after);
   });

@@ -1,4 +1,5 @@
 import { currentStoredAiInputs } from "./stored-ai-input.test-support";
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { readFileSync } from "node:fs";
 import { applyAction, hashState, replayEvents } from "@netgrid/engine";
@@ -365,9 +366,7 @@ describe("terminal Remote reserve belongs to the current contest", () => {
       runtime: AiRuntimeCheckpointV1;
       validation: Record<string, boolean>;
     };
-    expect(
-      Object.values(replay.validation).every((value) => value === true),
-    ).toBe(true);
+    assertReplayFacts(replay.validation);
     expect(replay.input.matchId).toBe("match_941dab6aa9a05dd1");
     expect(replay.input.playerView.opponent).not.toHaveProperty("gripOrHq");
     restoreAiRuntimeCheckpoint(

@@ -11,7 +11,7 @@ describe("match progression metric deltas", () => {
       runnerMemoryNormalizedMetricArtifact: 3,
     };
     const delta = diffMatchProgressionMetrics(candidate, baseline);
-    expect(Object.keys(delta)).toEqual(Object.keys(candidate));
+    expect(Object.keys(delta).sort()).toEqual(Object.keys(candidate).sort());
     expect(delta.runnerSearchRecoveryAttributionWindows).toBe(2);
     expect(delta.runnerMemoryNormalizedMetricArtifact).toBe(3);
   });

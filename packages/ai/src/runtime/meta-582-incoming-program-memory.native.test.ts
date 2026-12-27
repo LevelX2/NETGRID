@@ -1,3 +1,4 @@
+import { assertReplayFacts } from "../test-fixtures/compact-input.test-support";
 import { currentOffer } from "../test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -52,7 +53,7 @@ describe("pairing 582 incoming identical program preserves recurring economy", (
     (g, d) => {
       const f = fixture(g, d),
         cp = f.checkpoint;
-      expect(Object.values(cp.validation).every(Boolean)).toBe(true);
+      assertReplayFacts(cp.validation);
       expect(hashGameState(f.state)).toBe(cp.stateHash);
       cp.input.planningStateIdentity = buildPlanningStateIdentity(cp.input);
       restoreAiRuntimeCheckpoint(

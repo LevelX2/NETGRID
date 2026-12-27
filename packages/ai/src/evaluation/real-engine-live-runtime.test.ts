@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
 import { chooseAiAction } from "../index";
 import { resetRunnerRunPlanMemory } from "../runtime/runner-run-plan-memory";
@@ -7,14 +7,31 @@ import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfol
 import { buildRealEngineDecisionCorpusScenarios } from "./real-engine-decision-corpus-fixtures";
 
 describe("real Engine inputs through the live Semantic Runtime", () => {
+  let live: CorpusFixture[];
+  let template: ScenarioData[];
+
+  beforeAll(() => {
+    live = buildRealEngineDecisionCorpusScenarios();
+    // Only the live chooser needs the Engine callbacks. Capture the inputs
+    // before it runs so the two data-only tests are independent of test order.
+    template = structuredClone(
+      live.map(({ scenarioId, input, leagueExpectation }) => ({
+        scenarioId,
+        input,
+        ...(leagueExpectation ? { leagueExpectation } : {}),
+      })),
+    );
+  }, 60_000);
+
   it("selects the expected action family from every competitive annotated scenario", () => {
     expect(
-      evaluateAnnotatedScenarios(chooseWithoutPersistentMemory),
+      evaluateAnnotatedScenarios(live, chooseWithoutPersistentMemory),
     ).toEqual([]);
   }, 60_000);
 
   it("would fail for a deterministic chooser that ignores the scenario context", () => {
     const failures = evaluateAnnotatedScenarios(
+      structuredClone(template),
       ({ input }) => input.legalActions.at(-1)?.actionId ?? "missing-action",
     );
 
@@ -51,7 +68,7 @@ describe("real Engine inputs through the live Semantic Runtime", () => {
         },
       ],
     ]);
-    const scenarios = buildRealEngineDecisionCorpusScenarios().filter(
+    const scenarios = structuredClone(template).filter(
       (scenario) => expectedRouteByScenario.has(scenario.scenarioId),
     );
 
@@ -96,14 +113,19 @@ describe("real Engine inputs through the live Semantic Runtime", () => {
   });
 });
 
-type CorpusFixture = ReturnType<typeof buildRealEngineDecisionCorpusScenarios>[number];
+type CorpusFixture = ReturnType<
+  typeof buildRealEngineDecisionCorpusScenarios
+>[number];
+type ScenarioData = Pick<
+  CorpusFixture,
+  "scenarioId" | "input" | "leagueExpectation"
+>;
 
-function evaluateAnnotatedScenarios(
-  selectActionId: (scenario: CorpusFixture) => string,
+function evaluateAnnotatedScenarios<T extends ScenarioData>(
+  corpus: readonly T[],
+  selectActionId: (scenario: T) => string,
 ): string[] {
-  const scenarios = buildRealEngineDecisionCorpusScenarios().filter(
-    (scenario) => scenario.leagueExpectation,
-  );
+  const scenarios = corpus.filter((scenario) => scenario.leagueExpectation);
   const failures: string[] = [];
 
   expect(scenarios).toHaveLength(20);

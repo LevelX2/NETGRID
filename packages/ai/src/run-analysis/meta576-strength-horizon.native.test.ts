@@ -1,3 +1,4 @@
+import { assertReplayFacts } from "../test-fixtures/compact-input.test-support";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { AiDecisionInput } from "@netgrid/shared";
@@ -13,7 +14,7 @@ function original() {
       "utf8",
     ),
   );
-  expect(Object.values(checkpoint.validation)).toEqual(Array(9).fill(true));
+  assertReplayFacts(checkpoint.validation);
   const input = checkpoint.input as AiDecisionInput;
   expect(input.playerView.opponent).not.toHaveProperty("gripOrHq");
   const snowball = input.playerView.own.rig?.find((card) => card.definitionId === 278);

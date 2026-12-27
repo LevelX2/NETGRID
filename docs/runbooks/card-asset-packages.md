@@ -21,6 +21,15 @@ ausdrücklich aufgerufener Befehl.
 
 ## Voraussetzung
 
+Im [Paket- oder Entwurfsmodus](card-asset-workspaces.md) vor Änderungen
+die passenden Auswahlen bereitstellen. `assets:prepare draft` bindet beide
+Bestände für eine Kartenänderung. Paketbau und Veröffentlichungsvorbereitung
+prüfen die Bytes aus genau dieser Auswahl oder ihrem gebundenen Entwurf.
+Nach einer Änderung zuerst die Manifeste aktivieren. Vor dem Wechsel auf
+einen neuen Softwarestand müssen dessen Indizes veröffentlicht und geprüft
+sein. Einen lokalen Delta-Test in einem separaten Ausgabeverzeichnis mit
+Kopien der Vorgängerindizes und benötigten ZIPs durchführen.
+
 Im eigenen vollständigen, geprüften Web-/Bild-Checkout die Bindungen aus den
 führenden Manifesten, dem Runtime-Katalog und der bestehenden Aktivierung
 abgleichen. Alle erforderlichen Bytezahlen und SHA-256 müssen in den führenden

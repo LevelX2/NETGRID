@@ -1,7 +1,6 @@
 import { currentStoredAiInputs } from "./stored-ai-input.test-support";
 import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { readFileSync } from "node:fs";
-import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
 import { beforeEach, describe, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
@@ -49,16 +48,17 @@ describe("pairing 541 native credit-bank budgets", () => {
     expect(recorded.input.playerView.own.credits).toBe(7);
     expect(
       recorded.input.playerView.own.rig?.find((c) =>
-        referencesDefaultDeckCard(c.instanceId, 366, 2),
+        c.definitionId === 366,
       )?.counters?.bit,
     ).toBe(9);
+    const broker = recorded.input.playerView.own.gripOrHq.find(c => c.definitionId === 366)!;
     const decision = replay(recorded);
     expect(
       recorded.input.legalActions.find((a) => a.actionId === decision.actionId)
         ?.type,
     ).not.toBe("install_card");
     expect(decision.evidence).toContain(
-      `plan_portfolio_blocked_evidence:${expectedPlanId("runner.credit_bank", "c29d")}:runner_credit_bank_install_deferred_portfolio_budget_funded`,
+      `plan_portfolio_blocked_evidence:${expectedPlanId("runner.credit_bank", broker.instanceId)}:runner_credit_bank_install_deferred_portfolio_budget_funded`,
     );
   });
 

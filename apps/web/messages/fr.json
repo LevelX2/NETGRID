@@ -448,6 +448,7 @@
   },
   "Settings": {
     "wiki": "Wiki GitHub",
+    "whatsNew": "Quoi de neuf ?",
     "wikiNewTab": "(s’ouvre dans un nouvel onglet)",
     "matchRules": {
       "fixedForMatch": "Choisie au début de la partie. Reste inchangée pendant toute la partie.",
@@ -1797,6 +1798,22 @@
     }
   },
   "Decks": {
+    "advice": {
+      "analysis": "Plan identifié",
+      "draft": "Plan provisoire · Liste incomplète",
+      "runner": "IA Runner",
+      "oldboy": "OldBoy",
+      "maestro": "Maestro",
+      "ifAssigned": "Si {name} joue ce deck",
+      "pair": "IA {pair} · {name}",
+      "missedHit": "L’IA peut manquer une victoire immédiate avec Faked Hit. Lors du test, la Corpo avait six points de mauvaise publicité et aucune riposte. Le Runner avait cinq crédits et un clic. La préparation sur plusieurs tours reste à tester.",
+      "setup": "Dans une situation testée, l’IA a manqué une étape de préparation.",
+      "transition": "Dans une situation testée, l’IA a manqué le moment de conclure.",
+      "finish": "Dans une situation testée, l’IA a manqué la victoire.",
+      "pivot": "Dans une situation testée, l’IA a manqué une solution de repli.",
+      "secondary": "Stratégie secondaire",
+      "unavailable": "Impossible de vérifier la prise en charge par l’IA."
+    },
     "purpose": {
       "filter": "Filtrer par classe de deck",
       "all": "Toutes les classes",
@@ -1804,7 +1821,34 @@
       "proposal": "{name} (proposition)",
       "purpose": "Objectif du deck",
       "notStrength": "Ne mesure pas la force de jeu.",
-      "strategy": "Stratégie",
+      "strategy": "Priorités",
+      "plan": {
+        "distinct": "Victoire",
+        "competing": "Voies de victoire",
+        "conditional": "Voie possible",
+        "conditionalChoices": "Voies possibles",
+        "open": "Aucune voie de victoire clairement identifiée",
+        "goals": {
+          "agenda_points": "Points d’agenda",
+          "bad_publicity": "{points} points de mauvaise publicité",
+          "empty_rd_draw": "La Corpo doit piocher dans une R&D vide",
+          "flatline": "Flatline"
+        },
+        "methods": {
+          "runner_agenda_access": "Voler des agendas",
+          "runner_direct_publicity": "Obtenir des points sans lancer de run",
+          "runner_connection_publicity": "Utiliser les contacts installés par paires",
+          "runner_run_publicity": "Obtenir des points grâce aux runs",
+          "runner_rd_exhaustion": "Épuiser la R&D et forcer la Corpo à piocher",
+          "corp_agenda_scoring": "Avancer et valider des agendas",
+          "corp_protected_scoring": "Protéger le serveur avec des glaces",
+          "corp_advance_counters": "Placer des marqueurs d’avancement",
+          "corp_transfer": "Déplacer des marqueurs d’avancement",
+          "corp_extra_actions": "Utiliser des actions supplémentaires",
+          "corp_tag_and_bag": "Taguer le Runner et lui infliger des dégâts",
+          "corp_access_damage": "Infliger des dégâts lors de l’accès"
+        }
+      },
       "difficulty": "Difficulté",
       "tempo": "Rythme",
       "unknown": "Inconnu",
@@ -3894,6 +3938,7 @@
       "hiddenRootMaintained": "{subject} : maintenance d’une carte cachée dans la racine de {server} effectuée · pion Surcharge retiré.",
       "hiddenCardMaintained": "{subject} : maintenance d’une carte cachée effectuée · pion Surcharge retiré.",
       "endTurnSourceTrashed": "{subject} : a effacé {card} à la fin du tour.",
+      "runnerTurnEndStarted": "{subject} : {count, plural, =0 {passe à la fin du tour} one {passe à la fin du tour et renonce à # action} other {passe à la fin du tour et renonce à # actions}}.",
       "turnEnded": "{subject} : fin du tour.",
       "actionForgone": "{subject} : une action a été ignorée.",
       "actionResolved": "{subject} : effectué une action."

@@ -254,7 +254,7 @@ it("projects the scored domain damage as damage with its exact capability, witho
 
 it("discovers, quotes and executes the existing scored domain's immediate lethal route", () => {
   const state = fixture(0, true, 61);
-  const before = JSON.stringify(state);
+  const before = structuredClone(state);
   const requests = buildBoundedCorpPunishRouteRequests(input(state));
   expect(requests).not.toHaveLength(0);
   expect(
@@ -272,7 +272,7 @@ it("discovers, quotes and executes the existing scored domain's immediate lethal
       }),
     ]),
   );
-  expect(JSON.stringify(state)).toBe(before);
+  expect(state).toEqual(before);
   const { decision, action } = decide(state);
   expect(action.source).toBe(state.corp.scoreArea[0]);
   expect(

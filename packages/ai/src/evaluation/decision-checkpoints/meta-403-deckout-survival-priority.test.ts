@@ -43,7 +43,8 @@ describe("meta 403 last executable deckout score window", () => {
     (json) => {
       const { input, result, action, plan } = decide(undefined, json);
       expect(action.type).toBe("advance_card");
-      expect(action.payload?.cardId).toBe("c2jq");
+      const agenda = input.playerView.servers.find((server) => server.id === "r1")!.root.find((card) => card.definitionId === 412)!;
+      expect(action.payload?.cardId).toBe(agenda.instanceId);
       expect(action.expiresAtStateVersion).toBe(input.playerView.stateVersion);
       expect(plan?.selectedPlan?.moduleId).toBe("corp.score_agenda");
       expect(plan?.rootPlanInstanceId).toBe(plan?.leafExecutorInstanceId);

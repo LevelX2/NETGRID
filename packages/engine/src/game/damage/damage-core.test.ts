@@ -35,6 +35,9 @@ import {
 } from "./damage-event-resolution";
 import { nextRandom as deterministicNextRandom } from "../state/draw-random";
 
+// These unit tests supply the packet directly. Its controller comes from a registered Corp source.
+const damageSource = 446; // Data Darts
+
 describe("damage core", () => {
   afterEach(() => {
     resetDamageCoreHostForTests();
@@ -100,14 +103,14 @@ describe("damage core", () => {
       actionFor("corp", "play_operation"),
       "net",
       1,
-      syntheticCardDefinitionId("source_def"),
+      damageSource,
     );
     resolveDamageOperation(
       right,
       actionFor("corp", "play_operation"),
       "net",
       1,
-      syntheticCardDefinitionId("source_def"),
+      damageSource,
     );
 
     expect(left.runner.heap).toEqual(right.runner.heap);
@@ -115,7 +118,7 @@ describe("damage core", () => {
     expect(left.randomDrawRecords.at(-1)?.purpose).toEqual([
       11,
       0,
-      ["c", syntheticCardDefinitionId("source_def")],
+      ["c", damageSource],
       1,
       0,
     ]);
@@ -296,7 +299,7 @@ describe("damage core", () => {
         action,
         damageType,
         5,
-        syntheticCardDefinitionId("terminal_source"),
+        damageSource,
       );
 
       expect(state.winner).toBe("corp");
@@ -340,7 +343,7 @@ describe("damage core", () => {
       action,
       "net",
       1,
-      syntheticCardDefinitionId("damage_source"),
+      damageSource,
     );
 
     expect(state.pendingChoice).toMatchObject({
@@ -552,7 +555,7 @@ describe("damage core", () => {
       action,
       "net",
       3,
-      syntheticCardDefinitionId("weefle_damage"),
+      damageSource,
     );
 
     const preventionOptions = state.pendingChoice?.options.filter((option) =>
@@ -856,7 +859,7 @@ describe("damage core", () => {
       action,
       "net",
       1,
-      syntheticCardDefinitionId("damage_source"),
+      damageSource,
     );
 
     expect(state.pendingChoice).toMatchObject({

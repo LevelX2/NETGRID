@@ -1,3 +1,4 @@
+import { readCardAssetWorkspace } from "./card-asset-workspace.mjs";
 import { createHash } from "node:crypto";
 import { lstatSync, readFileSync, realpathSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -235,10 +236,13 @@ export function validateProductionPath(binding) {
   } else fail("ROLE_INVALID", binding);
   return true;
 }
-function readBound(root, binding, complete) {
+function readBound(root, binding, complete, workspace) {
   validateProductionPath(binding);
   if (complete) must(positive(binding.byteSize), "METADATA_MISSING", binding);
-  const bytes = readFileSync(regularFile(root, binding.sourcePath));
+  const bytes =
+    workspace.mode === "git"
+      ? readFileSync(regularFile(root, binding.sourcePath))
+      : workspace.resolveProductionImage(binding).bytes;
   must(
     bytes.length > 0 &&
       (binding.byteSize == null || bytes.length === binding.byteSize),
@@ -259,8 +263,12 @@ function readBound(root, binding, complete) {
   return bytes;
 }
 /** Read exact, previously verified original bytes; never follow a link or fallback. */
-export function readVerifiedProductionAsset(root, binding) {
-  return readBound(root, binding, true);
+export function readVerifiedProductionAsset(
+  root,
+  binding,
+  workspace = readCardAssetWorkspace({ root }),
+) {
+  return readBound(root, binding, true, workspace);
 }
 function binding(printingId, role, sourcePath, sha256, metadata, provenance) {
   const format = sourcePath.endsWith(".png") ? "png" : "webp";
@@ -613,6 +621,7 @@ export async function collectProductionBindings({
   requireComplete = true,
 } = {}) {
   root = path.resolve(root);
+  const workspace = verifyFiles ? readCardAssetWorkspace({ root }) : null;
   const config = json(root, configPath);
   must(
     Array.isArray(config.families) && config.families.length > 0,
@@ -762,7 +771,7 @@ export async function collectProductionBindings({
       try {
         let observed = measured.get(row.sourcePath);
         if (!observed) {
-          const bytes = readBound(root, row, false);
+          const bytes = readBound(root, row, false, workspace);
           observed = {
             byteSize: bytes.length,
             ...(await validateAssetImage(bytes, row)),
@@ -805,11 +814,11 @@ export async function collectProductionBindings({
       );
       if (failed.has(row.sourcePath) || failed.has(source.sourcePath)) continue;
       try {
-        const sourceRaw = await rgba(readBound(root, source, true))
+        const sourceRaw = await rgba(readBound(root, source, true, workspace))
           .extract(row.provenance.crop)
           .raw()
           .toBuffer();
-        const cropRaw = await rgba(readBound(root, row, true))
+        const cropRaw = await rgba(readBound(root, row, true, workspace))
           .raw()
           .toBuffer();
         // RGB values of fully transparent pixels do not change visible art.

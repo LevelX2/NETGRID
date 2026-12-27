@@ -1,3 +1,4 @@
+import { executeCardImplementationLifecycleEffects } from "../../ability-engine/card-implementation-runtime";
 import { bindChoiceSource } from "@netgrid/shared";
 import { resumeRunnerStartGripInstall } from "../install/runner-start-grip-install";
 import { advanceFortTrashDamage } from "../run/fort-trash-damage";
@@ -530,6 +531,10 @@ export function configureActionRuntimeBootstrap({
       applyAction: applyActionFromGame,
       quoteRunnerInstallPoolCost: (state, action) =>
         quoteRunnerInstallPoolCost(state, action, runtimePorts),
+      resolveDeparturePayment: (state, action, id) =>
+        executeCardImplementationLifecycleEffects(
+          cardImplementationRuntimeDeps, state, action, definitionFor(state, id), id, "on_leave_play",
+        ),
       afterRunnerDepartureReactions: (state, legalAction) => {
         resumeRunnerStartGripInstall(state, () => {
           const effects: import("@netgrid/shared").ResolvedGameEffect[] = [];

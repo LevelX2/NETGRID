@@ -11,7 +11,7 @@ import {
 } from "../../packages/engine/src/index";
 import type { GameState } from "../../packages/shared/src/index";
 import { markerFixture, start, answer, concealedPair } from "./marker-fixture";
-import { offersFor, compareMove, human } from "./players";
+import { checked, offersFor, compareMove, human } from "./players";
 import { scriptedPlayer } from "./scripted-player";
 import { chroniclePerspectives } from "./schlaghund-chronicle";
 import { nativeInput } from "../maintenance-window/final-support/fixture";
@@ -64,6 +64,82 @@ it.each([true, false])(
     inspect(state);
   },
 );
+it("keeps the extra Runner confirmation personal when no turn-end ability is available", () => {
+  const automatic = markerFixture();
+  const held = { ...automatic, reinforcedWindowHold: { runner: true } };
+  const end = { type: "end_turn", source: "game_rule" } as const;
+  const { view, web, ai } = offersFor(held, "runner");
+  expect(ai).toEqual(nativeInput(automatic, "runner"));
+  expect(held.runner.clicks).toBeGreaterThan(0);
+  expect(web.legalActions.filter((a) => a.type === "end_turn")).toMatchObject([
+    { ...end, payload: { runnerEndTurnActionsForgone: held.runner.clicks } },
+  ]);
+  const closing = checked(
+    held,
+    applyMatchActionOffer(held, human(held.matchId, web, end)),
+  );
+  const scripted = checked(
+    held,
+    applyAction(held, scriptedPlayer(held.matchId, view, end)),
+  );
+  expect(hashState(scripted)).toBe(hashState(closing));
+  expect(closing.activeSide).toBe("runner");
+  expect(closing.runner.clicks).toBe(0);
+  expect(getPlayerView(closing, "runner").legalActions).toMatchObject([
+    { ...end, payload: { runnerEndTurnFinal: true } },
+  ]);
+  expect(compareMove(closing, "runner", end).activeSide).toBe("corp");
+  expect(compareMove(automatic, "runner", end).activeSide).toBe("corp");
+});
+
+it.each([false, true])(
+  "offers Loan from Chiba trash only after entering turn end for every player (hold %s)",
+  (hold) => {
+    const initial = markerFixture({ hold, install: [380] });
+    const loan = initial.runner.rig.resources.find(
+      (id) => initial.cardInstances[id]!.definitionId === 380,
+    );
+    if (!loan) throw Error("missing_loan_from_chiba");
+    const end = { type: "end_turn", source: "game_rule" } as const;
+    expect(initial.runner.clicks).toBeGreaterThan(0);
+    const before = offersFor(initial, "runner");
+    for (const offer of [before.web, before.view, before.ai]) {
+      expect(
+        offer.legalActions.filter((a) => a.type === "end_turn"),
+      ).toMatchObject([
+        {
+          ...end,
+          payload: { runnerEndTurnActionsForgone: initial.runner.clicks },
+        },
+      ]);
+    }
+    const closing = compareMove(initial, "runner", end);
+    expect(closing.runner.clicks).toBe(0);
+    expect(closing.runner.credits).toBe(initial.runner.credits);
+    const after = offersFor(closing, "runner");
+    for (const offer of [after.web, after.view, after.ai]) {
+      expect(offer.legalActions.every((a) => a.type === "end_turn")).toBe(true);
+      expect(offer.legalActions.filter((a) => a.source === loan)).toMatchObject(
+        [
+          {
+            payload: {
+              cardId: loan,
+              cardImplementationLifecycleAction: "end_of_runner_turn",
+            },
+          },
+        ],
+      );
+    }
+    const trashed = compareMove(closing, "runner", {
+      type: "end_turn",
+      source: loan,
+    });
+    expect(trashed.runner.heap).toContain(loan);
+    expect(trashed.runner.credits).toBe(initial.runner.credits - 10);
+    expect(compareMove(trashed, "runner", end).activeSide).toBe("corp");
+  },
+);
+
 it("compares actual costs, nested draw tax, tag damage and the second copy", () => {
   let s = markerFixture({
     hardware: 340,

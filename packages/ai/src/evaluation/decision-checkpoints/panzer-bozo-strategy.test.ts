@@ -181,6 +181,19 @@ it.each([true, false])(
   },
 );
 
+function marineArcologyOffer(input: ReturnType<typeof position>) {
+  const offers = input.legalActions.filter(
+    (a) =>
+      a.type === "install_card" &&
+      a.payload?.serverId === "r1" &&
+      input.playerView.own.gripOrHq.some(
+        (card) => card.instanceId === a.source && card.definitionId === 418,
+      ),
+  );
+  expect(offers).toHaveLength(1);
+  return offers[0]!;
+}
+
 // Controlled public history. A facedown upgrade was left alone for two turns.
 // Four Runner actions would expose a combined terminal access and must veto it.
 it.each(["ignored", "checked", "lethal"] as const)(
@@ -239,9 +252,7 @@ it.each(["ignored", "checked", "lethal"] as const)(
         quoteRandomizedTurnPlanSelection(state, req),
     });
     const cmd = choice.engineCommand;
-    const alt = input.legalActions.find(
-      (a) => a.source === "c2l2" && a.payload?.serverId === "r1",
-    )!;
+    const alt = marineArcologyOffer(input);
     const risk = compareCorpAgendaInstallWindow(
       input,
       alt,
@@ -313,13 +324,7 @@ it("does not claim protected early scoring through a matching free breaker", () 
       addInstalledRunnerProgramForTest(s, 224, "clown-" + k);
     addInstalledRunnerProgramForTest(s, 145, "breaker");
   });
-  const agenda = input.legalActions.find(
-    (a) =>
-      a.type === "install_card" &&
-      a.payload?.serverId === "r1" &&
-      a.source === "c2l3",
-  )!;
-  expect(agenda).toBeDefined();
+  const agenda = marineArcologyOffer(input);
   const choice = chooseAiAction(input);
   expect(choice.actionId).not.toBe(agenda.actionId);
 });

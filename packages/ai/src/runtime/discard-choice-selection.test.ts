@@ -31,7 +31,13 @@ describe("selectedDiscardChoiceOptionIds", () => {
       }),
     );
 
-    expect(selected).toEqual(["option-duplicate-1", "option-neutral-1"]);
+    const selectedInstances = selected.map(
+      (id) => choice.options.find((option) => option.id === id)?.value,
+    );
+    expect([duplicateOne.instanceId, duplicateTwo.instanceId]).toContain(
+      selectedInstances[0],
+    );
+    expect(selectedInstances.slice(1)).toEqual([neutral.instanceId]);
   });
 
   it("discards an unbound card before a plan-bound support provider regardless of numeric keep score", () => {

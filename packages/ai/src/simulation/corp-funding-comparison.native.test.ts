@@ -108,7 +108,16 @@ it.each([
     const payout = options.filter((o) =>
       o.steps?.every((s) => s.kind === "payout"),
     );
-    expect(payout.map((o) => o.steps!.at(-1)!.cashAfter - 1)).toEqual(receipts);
+    expect(
+      payout
+        .map((o) => ({
+          steps: o.steps!.length,
+          credits: o.steps!.at(-1)!.cashAfter - 1,
+        }))
+        .sort((a, b) => a.steps - b.steps),
+    ).toEqual(
+      receipts.map((credits, index) => ({ steps: index + 1, credits })),
+    );
     expect(options.some((o) => sequence(o) === "521/521/493")).toBe(bits === 4);
     if (bits === 4) {
       expect(f.direct.leaders.map(sequence).sort()).toEqual([

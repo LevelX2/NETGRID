@@ -13,8 +13,15 @@ Scan verschoben haben. Den Status nach der Korrektur im neuen Scan für
 denselben Branch und dieselbe Sprache prüfen.
 
 Für `js/insufficient-password-hash` entscheidet der Wert am Aufruf.
-In `apps/server/src/account-password.ts` verarbeitet die Passwortableitung
-das Passwort mit scrypt. Die Anmeldung über eine bestehende Sitzung reicht
+Spielerkonten und Wartungszugang verwenden die scrypt-Ableitung in
+`apps/server/src/password-kdf.ts`. In `maintenance-auth.ts` erzeugt
+`MaintenanceAuthService.createSession` nach der Passwortprüfung zwei
+unabhängige Zufallstokens mit jeweils 32 Bytes. Nur die Sitzungs- und
+CSRF-Tokens gelangen an `hashSecret`. Bei einem entsprechenden Fund auch
+die Cookie- und Headerwerte in `http-server.ts` bis zum Aufruf verfolgen
+und die Trennung mit `maintenance-auth.test.ts` prüfen.
+
+Die Anmeldung über eine bestehende Sitzung reicht
 nur `session.sessionToken` an `authenticateSession` weiter.
 `AccountSessionService.hashSecret` bildet den HMAC für Sitzung oder
 CSRF. Bei Änderungen an diesen Pfaden die Trennung anhand von
@@ -49,15 +56,18 @@ dem Server ausgeführt wird. Testhilfen deshalb als `*.test-support.ts` oder
 
 ## Aufteilung der GitHub-Pakettests
 
-Die fünf KI-Shards, Server, Web und der restliche Workspace laufen in
-getrennten Matrix-Jobs. Ein neunter Job führt die Testfindung und die
-Root-Suite unabhängig von den Paketen aus. Alle neun Jobs müssen für
-`Test suite` bestehen. Auch Nightly verteilt die KI auf fünf Runner.
+Die Paketmatrix verteilt die KI auf sechs Shards, die Engine auf drei
+und Web und Server auf jeweils zwei. Root mit Testfindung und der übrige
+Workspace laufen getrennt. Alle 15 Jobs müssen für `Test suite` bestehen.
+Der vollständige Nachtlauf nutzt dieselbe Aufteilung.
+Der Regressionsvergleich akzeptiert als Vorgänger auch eine vollständige
+Matrix mit fünf KI-Shards. Ein fehlender Shard macht den Vergleich mit
+dem betreffenden Lauf unmöglich.
 Für die lokale Diagnose eines CI-Shards dessen Bruch übernehmen, etwa
-`corepack pnpm test:ai:shards --shard=4/5`. Der lokale Gesamtaufruf ohne
+`corepack pnpm test:ai:shards --shard=4/6`. Der lokale Gesamtaufruf ohne
 Argument behält drei parallele Shards.
 
-Der Server-Job nutzt einen Vitest-Worker. Damit konkurrieren die
+Jeder Server-Job nutzt einen Vitest-Worker. Damit konkurrieren die
 Server-Testdateien weder miteinander noch mit Web- oder Engine-Tests auf
 demselben Runner. Die Zeitlimits für einzelne Tests und für Matrix-Jobs
 bleiben unverändert. Bei einem neuen Timeout zuerst zwischen dem einzelnen
@@ -65,10 +75,55 @@ Vitest-Test und dem gesamten GitHub-Job unterscheiden. Bleibt ein Test auch
 isoliert langsam, seinen Aufbau und seine Laufzeit messen, bevor Zeitlimits
 geändert werden. Anweisungen zur gezielten Ausführung stehen weiter unten.
 
-Kartenbilder lädt der CI-Checkout nur dort, wo Prüfungen sie lesen: die
-Web-Tests und die Manifestprüfung im Job `Static checks and contracts`, die
-auch die Quellbilder der Kartensets prüft. Liest ein Test künftig weitere
-Bilder, die Ausschlüsse in `ci.yml` anpassen.
+Der Web-Checkout lässt wie das lokale Web-Profil
+`data/scenarios/ai-decision-checkpoints/` weg. Die KI-Jobs behalten die
+Checkpoints. Beide Web-Shards beziehen die vollständige Spielbildauswahl
+über die gemeinsame Aktion `.github/actions/game-assets`. Auch bei einem
+Cachetreffer prüft `sync-card-assets.mjs` die Bytes aller gebundenen
+Bilder. Bis zu vier Kartenbilder werden parallel dekodiert. Identitäten
+und Produktionsbilder werden einzeln geprüft. Die Reihenfolge der Fehler
+und Archivanforderungen folgt weiterhin dem Manifest.
+
+## Bildprüfungen
+
+`Game image checks` und `Production image checks` laufen unabhängig.
+Beide Checkouts lassen die KI-Checkpoints weg. Der erste Job prüft
+Bildmanifeste, Auslieferung, Spielbilder und Aktivierung. Die Aktivierung
+liest und hasht jede Edition. Für bis zu vier verschiedene Inhalte zugleich
+prüft sie die vollständige Dekodierung. Identitäten behalten ihre eigene
+Prüfung. Bei mehreren Dekodierfehlern führt die Manifestreihenfolge.
+Der zweite Job prüft die Produktionsbindungen und die Quellen. Für die
+[Prüfung der Produktionspakete](card-asset-delivery.md#ci-plattformgrenzen-und-nachweis)
+gelten weiter die PR-Pfadauswahl und `verify_production`. Erst nach
+dieser Auswahl wird der Cache der Produktionsarchive angefordert.
+`cachedArchives` zählt die vom Server als unverändert bestätigten ZIPs
+auf. `downloadedImageBytes` misst den Bezug vom Release, `archiveBytes`
+die tatsächlich geprüften Archivbytes. Für den Zeitvergleich den
+Cachetransfer und beim ersten Lauf auch das Speichern berücksichtigen.
+
+Beim Updatebau verwendet Linux ausschließlich die unter dem gebundenen
+Namen gefundene Indexdatei mit `--index`. Das Werkzeug prüft Pfad, Name,
+Größe, SHA-256, Bildbasis und aktuelle Bindungen. Ein defekter Eintrag
+oder ein fehlender Index bei einem exakten Cachetreffer stoppt den Bau.
+Bei einem Cache ohne passenden Eintrag lädt Linux den öffentlichen Index.
+Der HTTP-Smoke prüft weiter das entpackte Paket mit den Spielbildern.
+
+Für die REST-Metadaten von `LevelX2/NETGRID-Assets` übergibt die CI
+`github.token` ausschließlich an die Bildvorbereitung. Der CI-Einstieg
+`scripts/ci-asset-metadata.mjs` authentifiziert die GET-Abfragen zu
+Repository, Release, Tag und Dateiliste. Er folgt keinen API-Weiterleitungen.
+Die Prüfungen auf öffentliche Sichtbarkeit, unveränderlichen Release und
+feste Bindungen bleiben Pflicht. Index, Archive und alle Downloadweiterleitungen
+werden anonym abgerufen. Auch die [Veröffentlichungsprüfung](card-asset-publication.md#4-unabhängiger-anonymer-abruf-nach-veröffentlichung)
+und die installierte Linux-Laufzeit bleiben vollständig anonym.
+
+Bei fehlendem Index im Spielbildjob prüft die Auslieferung die Quelle.
+Bei vorhandenem Index läuft vor der Signatur nach der Aktivierung ein
+separater Online-Schritt. Den vom Server gemeldeten Grenzwert zeigt
+`NETGRID_ASSET_METADATA x-ratelimit-limit` bei erfolgreicher Repositoryabfrage.
+`actions_http` kennzeichnet abgelehnte CI-Metadatenanfragen,
+`anonymous_http` solche ohne Anmeldung. Ablehnungen sperren die Signatur.
+Es gibt keinen zweiten Versuch mit anderen Berechtigungen.
 
 ## Browser-Testaufbau
 

@@ -1,6 +1,5 @@
 import { expectedPlanId } from "../test-fixtures/expected-plan-id.test-support";
 import { beginCorpDevelopmentTurn } from "../../../engine/src/mechanics/corp-development";
-import { referencesDefaultDeckCard } from "../evaluation/decision-checkpoints/compact-card-reference.test-support";
 import { beforeEach, expect, it } from "vitest";
 import {
   applyAction,
@@ -162,9 +161,12 @@ it("funds the admitted defense installation before spending its operation thresh
   expect(state.corp.credits).toBe(2);
 });
 it("keeps an already funded installation immediate", () => {
-  const decision = chooseAiAction(input(fixture(8)));
-  expect(referencesDefaultDeckCard(decision.actionId, ICE)).toBe(true);
-  expect(decision.actionId).toContain(".hq.");
+  const state = fixture(8),
+    i = input(state),
+    decision = chooseAiAction(i);
+  const action = i.legalActions.find((offer) => offer.actionId === decision.actionId)!;
+  expect(action).toMatchObject({ type: "install_card", payload: { serverId: "hq" } });
+  expect(state.cardInstances[action.source]?.definitionId).toBe(ICE);
   expect(
     decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
   ).toBe("corp.defend_servers");
@@ -176,17 +178,21 @@ it("keeps HQ installation funding bound when the cheaper R&D protection survives
   const plan = decision.decisionDebug!.planFirstDecision!;
   const account = i.legalActions.find((a) => a.actionId === decision.actionId)!;
   expect(account.type).toBe("play_operation");
-  expect(referencesDefaultDeckCard(account.source, 493)).toBe(true);
+  expect(state.cardInstances[account.source]?.definitionId).toBe(ACCOUNT);
   expect(
     corpServerProtectionClaims(i, undefined, { includeMaterialTax: true }).claims,
   ).toContainEqual(expect.objectContaining({ serverId: "rd", credits: 1 }));
   expect(plan.rootPlanInstanceId).toBe(CORP_DEFENSE_PORTFOLIO_INSTANCE_ID);
   expect(plan.selectedStep?.needId).toMatch(/^install:hq:/);
   const funded = apply(state, account),
-    installDecision = chooseAiAction(input(funded));
+    fundedInput = input(funded),
+    installDecision = chooseAiAction(fundedInput);
   expect(funded.corp.credits).toBe(9);
-  expect(referencesDefaultDeckCard(installDecision.actionId, 445)).toBe(true);
-  expect(installDecision.actionId).toContain(".hq.");
+  const install = fundedInput.legalActions.find(
+    (offer) => offer.actionId === installDecision.actionId,
+  )!;
+  expect(install).toMatchObject({ type: "install_card", payload: { serverId: "hq" } });
+  expect(funded.cardInstances[install.source]?.definitionId).toBe(ICE);
   expect(installDecision.decisionDebug?.planFirstDecision?.rootPlanInstanceId)
     .toBe(plan.rootPlanInstanceId);
   expect(
@@ -198,17 +204,16 @@ it("uses a different canonical liquid-credit operation for the same admitted ins
     initial = fixture(5, 2, true, efficiency),
     i = input(initial),
     decision = chooseAiAction(i);
-  expect(referencesDefaultDeckCard(decision.actionId, efficiency)).toBe(true);
+  const operation = i.legalActions.find((offer) => offer.actionId === decision.actionId)!;
+  expect(operation.type).toBe("play_operation");
+  expect(initial.cardInstances[operation.source]?.definitionId).toBe(efficiency);
   expect(decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
     expectedPlanId("corp.defend_servers", "server-defense-portfolio"),
   );
   expect(
     decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
   ).toBe("corp.economy");
-  const state = apply(
-    initial,
-    i.legalActions.find((a) => a.actionId === decision.actionId)!,
-  );
+  const state = apply(initial, operation);
   expect(state.corp.credits).toBe(8);
   expect(state.corp.clicks).toBe(1);
 });

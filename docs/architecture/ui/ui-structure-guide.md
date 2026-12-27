@@ -27,6 +27,12 @@ veröffentlichte GitHub-Release zum laufenden Build. Administratoren können die
 Anzeige für diesen Build übersteuern. Solange der Stand nicht ermittelt ist,
 entfällt die Kennzeichnung.
 
+„Was ist neu?“ öffnet die englische
+[Update History](https://github.com/LevelX2/NETGRID/wiki/Update-History)
+in einem neuen Tab. Anmeldung und Warteraum zeigen den Link in der Fußzeile
+beim GitHub-Projekt. Startseite, Lobby und Partie verwenden dafür die
+gemeinsame Versionsanzeige. Pro Ansicht erscheint der Link einmal.
+
 Beim Kontowechsel wird die Spieloberfläche für das neue Konto aufgebaut.
 Eine gespeicherte Partie wird bei angemeldeten Konten erst gegen die
 serverseitige Liste eigener Partien geprüft und anschließend über den
@@ -1765,6 +1771,20 @@ Im Aktionspanel brechen die Symbole bei Platzmangel neben der Restzahl
 auf weitere Zeilen um. Überschrift und Bedienelemente bleiben im Panel.
 „Zug beenden“ ist rot hinterlegt, solange die Zugseite noch Aktionen hat.
 Nach der letzten Aktion wechselt die Schaltfläche zur Standardfarbe.
+Die Automatik darf nur das reguläre Zugende (`end_turn` mit Quelle
+`game_rule`) absenden, wenn es die einzige eigene Aktion ist.
+Auch Karten wie Kredit aus Chiba und Aubrey verwenden `end_turn`.
+Solange eine solche Wahl offen ist, entscheidet die spielende Person.
+„Zum Zugende gehen“ leitet das [Runner-Zugende](../engine/README.md#freiwillige-aktionen-am-runner-zugende)
+ein. Diese Aktion wird nie automatisch abgesendet. Bei verstärktem
+Fensterhalt bestätigt der Runner auch „Zug beenden“ immer selbst.
+Die Chronik zeigt den Verzicht auf Restaktionen getrennt vom Abschluss.
+Beim freiwilligen Trashen von Kredit aus Chiba nennt die Aktionsliste
+den Kartentitel in der gewählten Kartensprache und bei mehreren Exemplaren
+dieselbe Nummer wie im Rig. Der Button zeigt den fälligen Betrag und warnt
+bei fehlender Deckung vor dem Spielverlust. Beides folgt dem aktuellen
+Zahlungsangebot der Engine. `end-turn-trash.test.tsx` prüft die Anzeige
+vor und nach dem Trashen eines Exemplars in DE/EN/FR.
 Die Chronik unterscheidet den Gewinn der Valu-Pak-Aktionen, die einzelnen
 Installationen und den Verzicht auf verbleibende Aktionen.
 `valu-pak-install.test.tsx` prüft die Hostwahl und die sichtbaren Ergebnisse
@@ -2104,7 +2124,11 @@ Suchfeldbedienung im Firefox.
 schwebendes Aktionsfenster und mobile Leiste. Die Taste zeigt aktuelle Stufe,
 Stufenmarkierung und erklärenden NETGRID-Tooltip; Tastatur und Zeiger verwenden
 dieselbe Folge. Eine ausstehende Bestätigung sperrt weiteres Umschalten und
-Spielaktionen. Der Run-Autopass liest denselben Kontext und bleibt in
+Spielaktionen. Die Spielverbindung wartet beim ersten Beitritt auf die
+geladenen Einstellungen. Beim Speichern im Profil bleibt sie offen und
+übermittelt die gespeicherte Stufe mit `set_window_hold` über denselben
+WebSocket. Erst `window_hold_updated` bestätigt den Wechsel für die Partie.
+Der Run-Autopass liest denselben Kontext und bleibt in
 `reinforced` gesperrt. Die automatisierte Ausführung prüft dieselbe Einstellung.
 Der [Engine-Vertrag](../engine/hidden-information-architecture.md#persönlicher-fensterhalt)
 führt die geschützten Fenster und privaten Datenwege; die

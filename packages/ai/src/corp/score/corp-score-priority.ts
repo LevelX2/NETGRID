@@ -3,33 +3,47 @@ import {
   CorpScoreProjectSignal,
 } from "../../plans/corp-score-contracts";
 
+export const corpScorePriorityByBasis = {
+  win: "P1",
+  prevent_steal: "P2",
+  terminal_protection: "P2",
+  last_draw_survival: "P2",
+  closeout: "P3",
+  pressure: "P3",
+  safer_access: "P3",
+  matchpoint: "P3",
+  ordinary: "P4",
+} as const satisfies Record<string, CorpScorePriorityClass>;
+
+export function corpScorePriorityBasis(
+  signal: CorpScoreProjectSignal,
+): keyof typeof corpScorePriorityByBasis {
+  if (signal.terminalScore && signal.sameTurnCloseout) return "win";
+  if (signal.preventsTerminalSteal) return "prevent_steal";
+  // A zero-cost, already active protection quote creates no survival work.
+  if (
+    signal.terminalDefense !== undefined &&
+    (signal.terminalDefense.install !== undefined ||
+      signal.terminalDefense.best.totalSelectedRezCost > 0)
+  )
+    return "terminal_protection";
+  if (signal.lastDrawScoreSurvival && signal.terminalScore && signal.feasible)
+    return "last_draw_survival";
+  if (signal.safekeeping) return "ordinary";
+  if (signal.sameTurnCloseout) return "closeout";
+  if (signal.deadlinePressure) return "pressure";
+  if (
+    signal.agendaWindowComparison?.knowledge === "known" &&
+    signal.agendaWindowComparison.disposition === "improves_access_exposure"
+  )
+    return "safer_access";
+  return signal.terminalScore && signal.feasible ? "matchpoint" : "ordinary";
+}
+
 export function corpScorePriorityClass(
   signal: CorpScoreProjectSignal,
 ): CorpScorePriorityClass {
-  if (signal.terminalScore && signal.sameTurnCloseout) return "P1";
-  if (
-    signal.preventsTerminalSteal ||
-    // A zero-cost, already active protection quote creates no survival work.
-    // Keep P2 for an actual protection installation or rez reserve, rather
-    // than promoting ordinary progress on a costlessly protected agenda.
-    (signal.terminalDefense !== undefined &&
-      (signal.terminalDefense.install !== undefined ||
-        signal.terminalDefense.best.totalSelectedRezCost > 0)) ||
-    (signal.lastDrawScoreSurvival && signal.terminalScore && signal.feasible)
-  ) {
-    return "P2";
-  }
-  if (signal.safekeeping) return "P4";
-  if (
-    signal.sameTurnCloseout ||
-    signal.deadlinePressure ||
-    (signal.agendaWindowComparison?.knowledge === "known" &&
-      signal.agendaWindowComparison.disposition ===
-        "improves_access_exposure") ||
-    (signal.terminalScore && signal.feasible)
-  )
-    return "P3";
-  return "P4";
+  return corpScorePriorityByBasis[corpScorePriorityBasis(signal)];
 }
 
 /**

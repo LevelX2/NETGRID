@@ -21,9 +21,17 @@ it("preserves a Central-owner admitted optional Archives run with qualified hidd
     c.runtime.residentPlanPortfolio,
   );
   const d = chooseAiAction(c.input);
-  expect(d.actionId).toBe(
-    "rs.archives.bonus_run.335",
+  const archivesOffers = c.input.legalActions.filter(
+    (action) =>
+      action.type === "start_run" &&
+      action.side === c.input.side &&
+      action.expiresAtStateVersion === c.input.playerView.stateVersion &&
+      action.payload?.serverId === "archives" &&
+      action.payload.optionalBonusRun === true &&
+      action.payload.bonusRunNoClick === true,
   );
+  expect(archivesOffers).toHaveLength(1);
+  expect(d.actionId).toBe(archivesOffers[0]!.actionId);
   const p = residentPlanPortfolioSnapshot(c.input)!;
   expect(
     p.instances.find((i) => i.instanceId === p.executorInstanceId)?.moduleId,

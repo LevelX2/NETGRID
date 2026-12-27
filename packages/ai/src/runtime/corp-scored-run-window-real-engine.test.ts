@@ -162,15 +162,14 @@ it.each([false, true])(
     });
     state = apply(state, ability);
     expect(state.run).toBeUndefined();
+    const spentRemap = getPlayerView(state, "corp").own.scoreArea.find(
+      (c) => c.instanceId === ability.source,
+    )!;
     expect(
-      getPlayerView(state, "corp").own.scoreArea.find(
-        (c) => c.definitionId === REMAP,
-      )?.counterDisplays ?? [],
-    ).not.toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ counterType: "remap", amount: 1 }),
-      ]),
-    );
+      (spentRemap.counterDisplays ?? [])
+        .filter((counter) => counter.counterType === "remap")
+        .reduce((total, counter) => total + counter.amount, 0),
+    ).toBe(0);
     const replay = replayEvents(initial, state.eventLog.slice(eventStart));
     expect(replay.ok).toBe(true);
     expect(hashState(replay.state)).toBe(hashState(state));

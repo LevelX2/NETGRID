@@ -103,8 +103,14 @@ describe("meta 403 round 5 exact owner regressions", () => {
     expect(result.selectedChoices?.choiceId).toBe(
       input.playerView.pendingChoice?.choiceId,
     );
+    const search = input.playerView.own.gripOrHq.find(
+      (card) => card.definitionId === 186,
+    )!;
+    const searchOption = input.playerView.pendingChoice!.options.find(
+      (option) => option.value === search.instanceId,
+    )!;
     expect(result.selectedChoices?.selectedOptionIds).not.toContain(
-      "card_c15d",
+      searchOption.id,
     );
     expect(result.selectedChoices?.selectedOptionIds).toHaveLength(1);
     const selectedOptionIds = result.selectedChoices

@@ -3,6 +3,14 @@ import { appendFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { stripVTControlCharacters } from "node:util";
 
+function suiteName(name) {
+  const group = name.replace(/ \(shard \d+\/\d+\)$/, "");
+  if (group === "Engine tests") return "packages/engine";
+  if (group === "Architecture and contracts")
+    return "Static checks and contracts";
+  return group;
+}
+
 // Only use Vitest's final FAIL records, never the progress display, stack
 // traces, assertions or application output. Reconcile with each package total.
 // A failed job without a complete inventory cannot be used as a baseline.
@@ -14,7 +22,7 @@ export function failures(job, log) {
       .replace(/^\d{4}-\d\d-\d\dT[\d:.]+Z\s+/, "")
       .trim();
     const prefix = line.match(/^(packages\/[\w-]+) test:\s*/);
-    const suite = prefix?.[1] ?? job.replace(/ \(shard \d+\/\d+\)$/, "");
+    const suite = prefix?.[1] ?? suiteName(job);
     const text = line.slice(prefix?.[0].length ?? 0);
     // The Vitest project only names the worker, not the test.
     const failure = text.match(
@@ -39,12 +47,14 @@ export function failures(job, log) {
   return names;
 }
 
-// The reusable packaging workflow runs beside this report, outside the
-// Vitest matrix. GitHub prefixes its child jobs with the caller's name.
+// Linux runs beside the tests. The optional Windows and signing jobs use
+// the same prefix. None of these jobs has a Vitest failure inventory.
 const packageJob = "Verified update packages for protected main";
 function members(jobs) {
+  const split = jobs.some(({ name }) => name === "Architecture and contracts");
   return jobs.filter(
     ({ name }) =>
+      !(split && name === "Static checks and contracts") &&
       name !== "Test suite" &&
       name !== "CI regression comparison" &&
       name !== packageJob &&
@@ -174,6 +184,8 @@ const imagePreparationStep = new Map([
     "Static checks and contracts",
     "Prepare bound game images for activation check",
   ],
+  ["Asset checks", "Prepare bound game images for activation check"],
+  ["Game image checks", "Prepare bound game images for activation check"],
   ["Web tests", "Prepare bound game images for Web tests"],
 ]);
 function cleanLine(raw) {
@@ -183,7 +195,7 @@ function cleanLine(raw) {
 }
 function safeMetadataDenial(line) {
   const match = line.match(
-    /^card_asset_public_fetch_invalid:(anonymous_http:(?:repository|release|tag_ref|assets_page_[1-9]\d{0,2}):[1-5]\d{2})(?: (.*))?$/,
+    /^card_asset_public_fetch_invalid:((?:anonymous|actions)_http:(?:repository|release|tag_ref|assets_page_[1-9]\d{0,2}):[1-5]\d{2})(?: (.*))?$/,
   );
   if (!match) return null;
   const known = new Map();
@@ -234,7 +246,7 @@ function imageMetadataDenial(log) {
   return proofs.length === 1 ? proofs[0] : null;
 }
 function imageInfrastructureFailure(job, log) {
-  const step = imagePreparationStep.get(job.name);
+  const step = imagePreparationStep.get(suiteName(job.name));
   if (!step || !Array.isArray(job.steps)) return null;
   const matched = job.steps.filter(({ name }) => name === step);
   if (
@@ -269,10 +281,39 @@ class ComparisonUnavailable extends Error {
   }
 }
 
+// The last unsplit main run is still comparable: engine failures used the
+// pnpm package prefix, and the old static job contained all three checks.
+const typechecks = ["Typecheck (AI)", "Typecheck (workspace and E2E)"];
+const aiGroups = (count) =>
+  Array.from(
+    { length: count },
+    (_, i) => "AI tests (shard " + (i + 1) + "/" + count + ")",
+  );
+const imageChecks = ["Game image checks", "Production image checks"];
+const splitGroups = [
+  "Architecture and contracts",
+  ...typechecks,
+  ...imageChecks,
+  "Engine tests (shard 1/3)",
+  "Engine tests (shard 2/3)",
+  "Engine tests (shard 3/3)",
+  "Server tests (shard 1/2)",
+  "Server tests (shard 2/2)",
+  "Web tests (shard 1/2)",
+  "Web tests (shard 2/2)",
+];
+
 export function compareRuns(current, runs, jobsFor, logFor) {
   const jobs = members(jobsFor(current.id));
   const names = jobs.map((job) => job.name);
-  if (!names.includes("Web tests") || !complete(jobs, names))
+  const split = names.some((name) => splitGroups.includes(name));
+  if (
+    (split
+      ? ![...splitGroups, ...aiGroups(6)].every((name) => names.includes(name))
+      : !names.includes("Web tests")) ||
+    new Set(names).size !== names.length ||
+    !complete(jobs, names)
+  )
     throw Error("Der aktuelle Lauf ist unvollständig.");
   const collect = (jobs) => {
     const result = new Set(),
@@ -313,7 +354,42 @@ export function compareRuns(current, runs, jobsFor, logFor) {
     )
     .sort((a, b) => b.run_number - a.run_number)) {
     const baseline = jobsFor(run.id);
-    if (!complete(baseline, names)) continue;
+    let expected = names;
+    if (split && !baseline.some((job) => splitGroups.includes(job.name))) {
+      expected = [
+        ...names.filter((name) => !splitGroups.includes(name)),
+        "Web tests",
+        "Server tests",
+        "Static checks and contracts",
+      ];
+    } else if (split && baseline.some((job) => job.name === "Typecheck")) {
+      // Only a previous run can have the combined Typecheck job.
+      expected = [
+        ...names.filter((name) => !typechecks.includes(name)),
+        "Typecheck",
+      ];
+    }
+    // Only the old combined job can substitute for both previous image jobs.
+    if (
+      expected.includes(imageChecks[0]) &&
+      baseline.some((job) => job.name === "Asset checks")
+    ) {
+      expected = [
+        ...expected.filter((name) => !imageChecks.includes(name)),
+        "Asset checks",
+      ];
+    }
+    // The last five-way run is comparable only with its entire AI matrix.
+    if (
+      expected.includes("AI tests (shard 6/6)") &&
+      baseline.some(({ name }) => name === "AI tests (shard 1/5)")
+    ) {
+      expected = [
+        ...expected.filter((name) => !aiGroups(6).includes(name)),
+        ...aiGroups(5),
+      ];
+    }
+    if (!complete(baseline, expected)) continue;
     const previous = collect(baseline);
     if (previous.infrastructure.length || previous.incomplete.length) {
       for (const entry of previous.infrastructure)

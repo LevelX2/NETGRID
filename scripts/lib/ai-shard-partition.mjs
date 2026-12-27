@@ -1,3 +1,4 @@
+import { distributeTests } from "./test-shards.mjs";
 import path from "node:path";
 
 const compareKeys = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
@@ -63,25 +64,6 @@ export function partitionAiTests(entries, count, input) {
       };
     })
     .sort((a, b) => b.durationMs - a.durationMs || compareKeys(a.key, b.key));
-  const shards = Array.from({ length: count }, () => ({
-    entries: [],
-    durationMs: 0,
-  }));
-  for (const entry of weighted) {
-    let target = 0;
-    for (let i = 1; i < count; i++) {
-      const a = shards[i],
-        b = shards[target];
-      if (
-        a.durationMs < b.durationMs ||
-        (a.durationMs === b.durationMs && a.entries.length < b.entries.length)
-      )
-        target = i;
-    }
-    shards[target].entries.push(entry);
-    shards[target].durationMs += entry.durationMs;
-    if (!Number.isSafeInteger(shards[target].durationMs))
-      throw new Error("ai_shard_duration_overflow");
-  }
+  const shards = distributeTests(weighted, count);
   return { shards, estimatedFiles: estimatedFiles.sort(compareKeys) };
 }

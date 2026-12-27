@@ -1,3 +1,4 @@
+import { forecastTwins, traceTagAtTurnExit } from "../../../engine/src/test-fixtures/corp-forecast-twins";
 import {
   applyAction,
   applyRandomizedIceInstallSelection,
@@ -19,6 +20,8 @@ import {
   type Side,
 } from "@netgrid/shared";
 import { afterEach, describe, expect, it } from "vitest";
+import { loanSetup } from "../../../../tests/project-lion/loan-fixture";
+import { nativeInput } from "../../../../tests/maintenance-window/final-support/fixture";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
 import {
   exportAiRuntimeCheckpoint,
@@ -206,3 +209,75 @@ it("keeps personal human window holds out of AI facts and simulation quotes", ()
   expect(hashState(state)).toBe(originalHash);
   expect(hashState(held)).toBe(heldHash);
 });
+
+it("distinguishes entering Runner turn end from the final pass with an unpayable Loan from Chiba", () => {
+  const { s, loan } = loanSetup(278);
+  expect(s.runner.credits).toBeLessThan(10);
+  expect(s.runner.clicks).toBeGreaterThan(0);
+  const input = nativeInput(s, "runner");
+  const opening = input.legalActions.filter((a) => a.type === "end_turn");
+  expect(opening).toMatchObject([
+    {
+      source: "game_rule",
+      payload: { runnerEndTurnActionsForgone: s.runner.clicks },
+    },
+  ]);
+  // Controlled entry, then a free AI decision on the actual closing offer.
+  const result = applyAction(s, {
+    matchId: s.matchId,
+    side: "runner",
+    actionId: opening[0]!.actionId,
+    clientKnownStateVersion: s.stateVersion,
+  });
+  if (!result.ok) throw Error(result.error.message);
+  const closing = result.state;
+  const options = nativeInput(closing, "runner");
+  expect(
+    options.legalActions.find((a) => a.source === loan)?.payload,
+  ).toMatchObject({
+    cardImplementationLifecycleAction: "end_of_runner_turn",
+    cardImplementationLifecycleLeavePlayPaymentStatus: "unpayable",
+  });
+  const pass = options.legalActions.find(
+    (a) => a.type === "end_turn" && a.source === "game_rule",
+  );
+  expect(pass?.payload).toMatchObject({ runnerEndTurnFinal: true });
+  try {
+    const decision = decide(closing, options);
+    expect(decision).toMatchObject({
+      actionId: pass!.actionId,
+      reasonCode: "plan_first.runner.complete_turn",
+      fallbackUsed: false,
+    });
+    const final = advance(closing, "runner", decision);
+    expect(final.activeSide).toBe("corp");
+    expect(final.runner.rig.resources).toContain(loan);
+    expect(final.winner).toBeNull();
+  } finally {
+    releaseAiMatchRuntime(s.matchId);
+  }
+});
+
+it.each([545, 1007] as const)(
+  "LION-29 gives identical complete planning inputs before a hidden defense is used (%i)",
+  (asset) => {
+    const { left, right } = forecastTwins(asset);
+    for (const key of ["before", "passed", "final"] as const) {
+      function input(state: GameState) {
+        releaseAiMatchRuntime(state.matchId);
+        return structuredClone(nativeInput(state, "corp"));
+      }
+      const a = input(left[key]),
+        b = input(right[key]);
+      expect(
+        a.legalActions.some((x) => x.payload?.corpActionRiskProjectionJson),
+      ).toBe(true);
+      expect(a).toEqual(b);
+      if (key === "before")
+        expect(input(traceTagAtTurnExit(left.before))).toEqual(
+          input(traceTagAtTurnExit(right.before)),
+        );
+    }
+    releaseAiMatchRuntime(left.before.matchId);
+  },
+);

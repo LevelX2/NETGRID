@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { readFileSync } from "node:fs";
 import {
   compareRuns,
   difference,
@@ -301,6 +302,29 @@ test("reports the original failed image infrastructure step separately from abse
   );
   assert.deepEqual(logs, [20, 21]);
 });
+test("Actions metadata failures retain quota evidence without disclosing unrelated headers", () => {
+  assert.throws(
+    () =>
+      compareRuns(
+        run(2),
+        [],
+        () => [infraJob(20, job, webAssetStep)],
+        () =>
+          deniedLog(
+            " metadata_requests=1 x-ratelimit-limit=1000 x-ratelimit-remaining=0 x-private=synthetic-secret",
+          ).replace("anonymous_http:", "actions_http:"),
+      ),
+    (error) => {
+      assert.match(
+        error.message,
+        /actions_http:repository:403 metadata_requests=1 x-ratelimit-limit=1000 x-ratelimit-remaining=0/,
+      );
+      assert.doesNotMatch(error.report, /synthetic-secret/);
+      return true;
+    },
+  );
+});
+
 test("reports multiple infrastructure and incomplete-test failures separately, retaining only safe HTTP evidence", () => {
   const extra =
     " metadata_requests=1 x-ratelimit-remaining=0 x-ratelimit-reset=1798218013 retry-after=120 x-unrelated-secret=private-token";
@@ -401,4 +425,128 @@ test("excludes a prior infrastructure-failed baseline even with a complete Vites
     /Lauf #2.*Infrastrukturfehler.*Static checks and contracts/,
   );
   assert.match(report, /Web tests \| 1 \| 0 \| 1 \|/);
+});
+
+test("matches every new shard against a complete unsplit main run and rejects a missing shard", () => {
+  const ai = (count) =>
+    Array.from(
+      { length: count },
+      (_, i) => "AI tests (shard " + (i + 1) + "/" + count + ")",
+    );
+  const oldNames = [
+    ...ai(5),
+    "Web tests",
+    "Server tests",
+    "Static checks and contracts",
+    "Remaining workspace tests",
+  ];
+  const workflow = readFileSync(
+    new URL("../.github/workflows/ci.yml", import.meta.url),
+    "utf8",
+  );
+  const checks = Array.from(
+    workflow.matchAll(/^ +- name: (Typecheck \(.+\))\s*$/gm),
+    (m) => m[1],
+  );
+  assert.equal(checks.length, 2);
+  const images = ["Game image checks", "Production image checks"];
+  for (const name of images)
+    assert.ok(workflow.split(/\r?\n/).includes("    name: " + name));
+  const newNames = [
+    ...ai(6),
+    ...checks,
+    ...images,
+    "Architecture and contracts",
+    "Static checks and contracts",
+    "Remaining workspace tests",
+    ...["Engine", "Server", "Web"].flatMap((group) => {
+      const count = group === "Engine" ? 3 : 2;
+      return Array.from(
+        { length: count },
+        (_, i) => group + " tests (shard " + (i + 1) + "/" + count + ")",
+      );
+    }),
+  ];
+  const jobs = (id) =>
+    (id === 1 ? oldNames : newNames).map((name) => ({
+      ...failed(id),
+      name,
+      conclusion:
+        name ===
+        (id === 1 ? "Remaining workspace tests" : "Engine tests (shard 2/3)")
+          ? "failure"
+          : "success",
+    }));
+  const logs = (id) =>
+    id === 1
+      ? "packages/engine test: FAIL src/a.test.ts > case\npackages/engine test: Tests 1 failed"
+      : "FAIL |shared| src/a.test.ts > case\nTests 1 failed";
+  assert.match(
+    compareRuns(run(2), [run(1)], jobs, logs),
+    /packages\/engine \| 0 \| 1 \| 0/,
+  );
+  // Compare the matrix against the preceding workflow and its own layout.
+  const current = jobs(3);
+  const singleCheck = [
+    { ...failed(2), name: "Typecheck", conclusion: "success" },
+    ...current.filter(({ name }) => !checks.includes(name)),
+  ];
+  const compare = (...groups) =>
+    compareRuns(
+      run(groups.length),
+      groups.slice(1).map((_, index) => run(index + 1)),
+      (id) => groups[id - 1],
+      logs,
+    );
+  const combined = [
+    ...current.filter(({ name }) => !images.includes(name)),
+    { ...failed(1), name: "Asset checks", conclusion: "success" },
+  ];
+  assert.match(compare(combined, current), /Vergleich mit \[Lauf #1/);
+  assert.throws(() => compare(combined, combined), /unvollständig/);
+  for (const missing of images) {
+    const partial = current.filter(({ name }) => name !== missing);
+    assert.throws(() => compare(combined, partial), /unvollständig/);
+    assert.match(
+      compare(combined, partial, current),
+      /Vergleich mit \[Lauf #1/,
+    );
+  }
+  const previous = [
+    ...combined.filter(({ name }) => !name.startsWith("AI tests")),
+    ...ai(5).map((name) => ({ ...failed(1), name, conclusion: "success" })),
+  ];
+  assert.match(compare(previous, current), /Vergleich mit \[Lauf #1/);
+  assert.match(
+    compare(previous, previous.slice(0, -1), current),
+    /Vergleich mit \[Lauf #1/,
+  );
+  for (const missing of ai(6))
+    assert.throws(
+      () =>
+        compare(
+          previous,
+          current.filter(({ name }) => name !== missing),
+        ),
+      /unvollständig/,
+    );
+  assert.match(compare(singleCheck, current), /Vergleich mit \[Lauf #1/);
+  assert.match(
+    compare(singleCheck, current, current),
+    /Vergleich mit \[Lauf #2/,
+  );
+  assert.throws(() => compare(current, singleCheck), /unvollständig/);
+  for (const missing of checks) {
+    const partial = current.filter(({ name }) => name !== missing);
+    assert.throws(() => compare(singleCheck, partial), /unvollständig/);
+    assert.match(
+      compare(singleCheck, partial, current),
+      /Vergleich mit \[Lauf #1/,
+    );
+  }
+  newNames.pop();
+  assert.throws(
+    () => compareRuns(run(2), [run(1)], jobs, logs),
+    /unvollständig/,
+  );
 });

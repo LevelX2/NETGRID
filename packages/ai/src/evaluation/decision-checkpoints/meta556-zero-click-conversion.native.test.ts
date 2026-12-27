@@ -1,3 +1,4 @@
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -25,8 +26,7 @@ describe("pairing 556 zero-click accumulated-pressure conversion", () => {
     "binds the exact free conversion with DTO=%s and resident=%s",
     (dto, resident) => {
       const cp = structuredClone(recorded);
-      expect(Object.keys(cp.validation)).toHaveLength(9);
-      expect(Object.values(cp.validation).every(Boolean)).toBe(true);
+      assertReplayFacts(cp.validation);
       expect(cp.input.playerView.own.clicks).toBe(0);
       if (dto) cp.input = { ...cp.input, ...buildAiDecisionInputDto(cp.input) };
       if (resident)

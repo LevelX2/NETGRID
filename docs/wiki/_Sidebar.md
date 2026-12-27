@@ -21,5 +21,6 @@
 **About NETGRID**
 
 - [Technical overview](Technical-overview.md)
+- [Update History](https://github.com/LevelX2/NETGRID/wiki/Update-History)
 - [Release History](Release-History.md)
 - [Roadmap](Roadmap.md)

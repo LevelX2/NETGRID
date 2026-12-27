@@ -1,3 +1,4 @@
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -51,8 +52,7 @@ describe("pure opponent ICE-install tax at the native Development consumer", () 
   );
 
   it("does not materialize a false own-economy purpose in the original D19", () => {
-    expect(Object.keys(checkpoint.validation)).toHaveLength(9);
-    expect(Object.values(checkpoint.validation).every(Boolean)).toBe(true);
+    assertReplayFacts(checkpoint.validation);
     const { input, runtime } = structuredClone(checkpoint);
     const before = JSON.stringify(input.playerView);
     resetResidentPlanPortfolioMemory();

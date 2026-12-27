@@ -15,6 +15,7 @@ import { corpPlanOffers } from "./corp-plan-offers";
 import { traceCorpCreditUses } from "./corp-credit-uses";
 import { explainCorpCredits } from "./corp-credit-follow-up";
 import { imperialGuardStudy } from "./corp-imperial-guard.test-support";
+import { priorityCause } from "./corp-priority-explanation";
 import { openingLine } from "./corp-plan-binding.test-support";
 import { simulateCorpProbe } from "./corp-probe-opening.test-support";
 import { classicFormatProfile, createDeckSnapshot } from "@netgrid/decks";
@@ -294,7 +295,7 @@ describe("private strategic Corp observation", () => {
     const after = projectCorpPosition(copy);
     expect(after.corpCredits).toBe(before.corpCredits);
     expect(after.rdPressure).toBeGreaterThan(before.rdPressure);
-    expect(pressureChanges(before, after)).toEqual([
+    expect(pressureChanges(before, after).sort()).toEqual([
       "observed_pressure",
       "pressure_estimate",
     ]);
@@ -556,6 +557,15 @@ describe("private strategic Corp observation", () => {
         applied: { priority: "P3", module: "corp.defend_servers" },
         resolution: { continuation: false, replan: "urgent_interrupt" },
       });
+      const interruption = full.atFour.domain!.binding.interruption;
+      expect(interruption).toMatchObject({
+        candidate: full.atFour.applied!.candidate, fort: "hq", credits: 8,
+      });
+      const cause = () => priorityCause(full.atFour.domain!, full.atFour.applied!, full.atFour.view.stateVersion);
+      expect(cause()).toMatchObject({ category: "deadline", reason: "second_central" });
+      interruption!.service="other";
+      expect(cause).toThrow("interruption_binding");
+      expect(short.atFour.domain!.binding.interruption).toBeUndefined();
       expect(full.atFour.continuation?.evidenceCodes).toEqual(
         expect.arrayContaining([
           "funded_second_central_deadline",
@@ -586,6 +596,7 @@ describe("private strategic Corp observation", () => {
         1,
       );
       const waiting = play(8, 2);
+      expect(waiting.atFour.domain!.binding.interruption).toBeUndefined();
       expect(waiting.atFour.action).toBe("play_operation");
       expect(waiting.atFour.resolution).toMatchObject({ continuation: true });
       expect(
@@ -1029,6 +1040,40 @@ describe("private strategic Corp observation", () => {
       const windows = batches[0]!.windows;
       const rows = windows.flatMap((w) => w.planOffers?.trace ?? []);
       expect(rows.some((t) => t.outcome === "unresolved")).toBe(false);
+      const missing = rows.filter(
+        (t) => t.stage === "central_scan" && t.outcome === "uncertified",
+      );
+      expect(missing).toHaveLength(name === "C1" ? 28 : 1);
+      expect(missing.every((t) => t.quoteFailure?.source === "engine")).toBe(
+        true,
+      );
+      expect(missing[0]!.quoteFailure?.reason).toBe(
+        name === "C1"
+          ? "variable_rez_choice_required"
+          : "rez_lifecycle_dependency",
+      );
+      const frame = windows.find((w) =>
+        w.planOffers?.trace.includes(missing[0]!),
+      )!;
+      const domain = structuredClone(frame.domain!);
+      const index = frame.planOffers!.trace.indexOf(missing[0]!);
+      const action = frame.planOffers!.bindings[index]!.actionId;
+      const initial = domain.resources.initialCenters.find(
+        (c) => c.actionId === action,
+      )!;
+      if (initial.assessment.status !== "unknown")
+        throw Error("expected an open assessment");
+      delete initial.assessment.quoteFailure;
+      const result = corpPlanOffers(
+        domain,
+        frame.before.stateVersion,
+        frame.index,
+      );
+      expect(result.trace[index]).toMatchObject({
+        stage: "central_scan",
+        outcome: "unresolved",
+      });
+      expect(result.trace[index]!.quoteFailure).toBeUndefined();
       if (name === "C1") {
         const uses = batches[0]!.creditUses;
         const paid = explainCorpCredits(batches[0]!);
@@ -1369,6 +1414,34 @@ describe("private strategic Corp observation", () => {
     invalid.need = "different";
     expect(() => collect(trial)).toThrow("protection_binding");
   });
+  it("keeps a preparation separate from the direct route with the very same milestone", () => {
+    const trial = vary(0, 7, 3, "hq");
+    const resources = trial.domain.resources;
+    const service = resources.services.find((s) => s.kind === "score_protection_install")!;
+    expect(service).toBeDefined();
+    service.kind = "score_protection_staging_install";
+    const offers = collect(trial);
+    const matches = offers.trace.filter((_, i) =>
+      offers.bindings[i]?.actionId === service.actions[0] &&
+      offers.bindings[i]?.need === service.need &&
+      offers.offers[i]?.purpose.module === "corp.defend_servers",
+    );
+    expect(matches).toEqual([
+      expect.objectContaining({ stage: "protection_scan", outcome: "removed" }),
+      expect.objectContaining({
+        stage: "defense_service", outcome: "retained", reason: service.kind,
+        defenseService: resources.services.indexOf(service),
+      }),
+    ]);
+    expect(matches[0]).not.toHaveProperty("defenseService");
+    const first = resources.initialCenters[0]!;
+    first.version--;
+    expect(() => collect(trial)).toThrow("central_binding");
+    first.version++;
+    first.source = "different-copy";
+    expect(() => collect(trial)).toThrow("central_binding");
+  });
+
   it("does not turn a missing rez quote into a zero cost or a successful protection", () => {
     const trial = vary(0, 5, 3);
     const w = collect(trial);
@@ -1426,10 +1499,11 @@ describe("private strategic Corp observation", () => {
     expect(second?.blockers).toContain("corp_score_route_unavailable");
     expect(second?.enumerated).toEqual([]);
     expect(
-      domain.resources.central.some(
+      domain.resources.installations.some(
         (x) =>
+          x.assessment.status === "effect_missing" &&
           x.assessment.reason ===
-          "corp_ice_install_cannot_reduce_engine_certified_zero_access_probability",
+            "corp_ice_install_cannot_reduce_engine_certified_zero_access_probability",
       ),
     ).toBe(true);
   });
@@ -1760,24 +1834,29 @@ describe("same ICE for a central and a scoring remote", () => {
     const domain: Parameters<typeof inspectIceCompetition>[0] = {
       sites: { gate: "opening" },
       discovered: [],
-      scoreCuts: [],
       band: {
         kind: "generic",
         priority: "P4",
         actions: ["z"],
         project: null,
         need: null,
+        eligible: [],
+        services: [],
+        placement: null,
       },
       admission: { excluded: [], plans: [] },
       resources: {
         allocation: { version: 1, index: 0, centers: [], scores: [] },
         steps: [],
+        campaigns: [],
+        payment: null,
+        refusals: [],
         income: [],
         admittedIncome: [],
         initialCenters: [],
         scoreDefense: [],
         services: [],
-        central: [],
+        installations: [],
         scans: [],
         selected: [],
         finalSupport: [],

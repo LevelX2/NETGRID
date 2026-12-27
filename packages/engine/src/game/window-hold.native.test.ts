@@ -16,6 +16,7 @@ import {
   validateGameState,
 } from "../index";
 import { removeFromAllZones } from "./state/zone-mutation";
+import { toRunnerTurn } from "../test-fixtures/mechanic-smoke-fixtures";
 import {
   hiddenTwin,
   playerOutput,
@@ -113,6 +114,39 @@ function step(
   if (!result.ok) throw Error(result.error.message);
   return result.state;
 }
+it.each([0, 4])(
+  "holds the Runner turn end once with %i actions and no optional card",
+  (clicks) => {
+    const initial = toRunnerTurn(
+      createGameAfterSetup({ seed: "hold-real-runner-turn" }),
+    );
+    initial.runner.clicks = clicks;
+    const closing = step(initial, "runner", "end_turn", { runner: true });
+    expect(closing.activeSide).toBe("runner");
+    expect(closing.runner.clicks).toBe(0);
+    expect(
+      getPlayerView(closing, "corp").publicEvents.at(-1)?.publicPayload,
+    ).toMatchObject({ runnerEndTurnActionsForgone: clicks });
+    expect(getLegalActions(closing, "runner")).toMatchObject([
+      {
+        type: "end_turn",
+        source: "game_rule",
+        payload: { runnerEndTurnFinal: true },
+      },
+    ]);
+    expect(getLegalActions(closing, "corp")).toEqual([]);
+    const end = step(closing, "runner", "end_turn", { runner: true });
+    expect(end.activeSide).toBe("corp");
+    expect(end.runnerTurnFlags?.runnerEndTurnCommitted).toBeUndefined();
+    const replay = replayEvents(initial, [
+      closing.eventLog.at(-1)!,
+      end.eventLog.at(-1)!,
+    ]);
+    expect(replay.errors).toEqual([]);
+    expect(replay.actualFinalStateHash).toBe(hashState(end));
+  },
+);
+
 function until(
   state: GameState,
   done: (s: GameState) => boolean,

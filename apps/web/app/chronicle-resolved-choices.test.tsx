@@ -87,7 +87,11 @@ function singleResult(
     expect(final.actionUseByEventId[events.at(-1)!.eventId]).toEqual(action);
     for (const lang of languages)
       for (const mode of ["simple", "full"] as const) {
-        const { html, titles } = panel(events, side, lang, mode);
+        const { html, titles: entries } = panel(events, side, lang, mode);
+        // A withdrawal opens at the next turn's start. Preserve the previous turn's end.
+        const crossesTurn = events[0]!.type === "end_turn";
+        expect(entries).toHaveLength(crossesTurn ? 2 : 1);
+        const titles = entries.filter((title) => title.includes(lang.cards[source]!.title));
         expect(titles).toHaveLength(1);
         expect(titles[0]!.split(lang.cards[source]!.title)).toHaveLength(2);
         expect(titles[0]).not.toMatch(

@@ -220,8 +220,9 @@ describe("zone-specific access preparation", () => {
     const { input, candidates } = setup();
     input.playerView.own.stackOrRdCount = 0;
     expect(
-      corpRdRecyclingSignals(input, candidates)[0]?.emptyRdRecovery,
-    ).toEqual({ observedAtStateVersion: input.playerView.stateVersion });
+      corpRdRecyclingSignals(input, candidates)[0]?.emptyRdRecovery
+        ?.observedAtStateVersion,
+    ).toBe(input.playerView.stateVersion);
     input.playerView.own.stackOrRdCount = 1;
     expect(
       corpRdRecyclingSignals(input, candidates)[0]?.emptyRdRecovery,

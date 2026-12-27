@@ -156,21 +156,30 @@ it("keeps mandatory MU replacement executable across native recurring-credit pay
   expect(
     installs.every((a) => a.payload?.runnerProgramTrashBeforeInstall === true),
   ).toBe(true);
+  const installer = state.runner.rig.programs.find(
+    (id) => state.cardInstances[id]!.definitionId === INSTALLER,
+  );
   expect(
-    installs.some(
-      (a) =>
-        a.actionId.includes(".runner_program_trash_before_install.") &&
-        !a.actionId.endsWith(".runner_program_trash_before_install"),
-    ),
+    installs.some((a) => {
+      const paid = a.payload?.runnerInstallPaymentHostedCredits;
+      return (
+        typeof paid === "number" &&
+        paid > 0 &&
+        installer !== undefined &&
+        a.payload?.runnerInstallPaymentSourceIds === installer &&
+        a.payload?.runnerInstallPaymentSourceAmounts === String(paid)
+      );
+    }),
   ).toBe(true);
   const decision = chooseRunnerAction(current);
   const native = installs.find((a) => a.actionId === decision.actionId);
   expect(native).toBeDefined();
   expect(
-    decision.decisionDebug?.whyNot?.some((reason) =>
-      reason.includes(
-        "runner_program_trash_install_unneeded_direct_install_available",
-      ),
+    decision.decisionDebug?.planFirstDecision?.dispositions.some(
+      (disposition) =>
+        installs.some((a) => a.actionId === disposition.actionId) &&
+        disposition.evidenceCode ===
+          "runner_program_trash_install_unneeded_direct_install_available",
     ),
   ).toBe(false);
   const origin = decision.decisionDebug!.planFirstDecision!.selectedPlan!;
