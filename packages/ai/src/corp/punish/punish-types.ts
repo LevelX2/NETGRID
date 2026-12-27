@@ -19,8 +19,12 @@ export type CorpPunishDrawNeed = Readonly<{
   hits: number;
   population: number;
   missingRoles: readonly ("tag" | "damage")[];
-  leastLineCredits: number;
-  leastLineClicks: number;
+  /** Keep both costs with the same conditional hit. The sampling click is separate. */
+  lineCosts: readonly Readonly<{
+    definitionId: number;
+    credits: number;
+    clicks: number;
+  }>[];
   nextMandatoryDrawCount: number | undefined;
 }>;
 

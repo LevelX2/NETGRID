@@ -261,7 +261,10 @@ export function buildBoundedCorpPunishRouteRequests(
       routeId,
       steps: route.map((component, order) => {
         const currentLegalActionId =
-          order === 0 && component.adapter.kind === "hardware_trash"
+          order === 0 &&
+          (component.adapter.kind === "hardware_trash" ||
+            (component.adapter.kind === "trace_tag" &&
+              component.headAction?.type === "activated_card_ability"))
             ? component.headAction?.actionId
             : order === 0 && component.adapter.kind === "tag"
               ? currentDirectTagActionId(input, component.card.instanceId)

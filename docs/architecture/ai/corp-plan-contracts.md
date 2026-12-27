@@ -6847,6 +6847,16 @@ Schadensrolle aus einer Zugriffsreaktion allein liefert diese Vorbereitung
 nicht. Reine Zugriffsfallen bleiben bis zu ihrem Zugriffspfad beim Ambush-Owner.
 
 Der Normalzustand dieser Kampagne ist ein lauerndes `watch_window`.
+Bei einer vollständigen Route zieht die Kampagne zuerst alle nötigen
+Routenklicks von den noch verfügbaren Klicks ab. Die Wirtschaft ermittelt
+für jedes aktuelle Angebot den gesicherten freien Ertrag in der verbleibenden
+Zeit. Eine wiederholbare Grundgeldaktion darf die Lücke in mehreren Schritten
+schließen. Die Berechnung berücksichtigt den noch offenen Einbehalt auf
+Einnahmen über die gesamte Folge. Für Karten zählt in dieser Prüfung nur
+der erste belegte Ertrag. Der Geldbedarf bleibt an Kampagne, Route und
+wirksame Priorität gebunden. Nach jeder Aktion werden Restlücke und Frist
+mit der aktuellen Spielersicht erneut geprüft.
+
 Ein einzelner fehlender Tag- oder Schadensbaustein darf im selben Root als
 `assemble_components` genau einen P5-Draw-Bedarf öffnen. Voraussetzung sind
 bekannte HQ-Komponenten und genügend passende Karten im abgeglichenen R&D
@@ -6856,6 +6866,10 @@ mehr Schaden als den aktuellen Grip und das aktuelle Handlimit erlauben.
 Erfüllte künftige Auslöser, verdeckte Karten und garantierte Flatlines werden
 daraus nicht abgeleitet. Eine bereits vollständige Hand oder eine aktuelle
 ausführbare bzw. finanzierbare Punish-Route erzeugt keinen Suchbedarf.
+Die private Diagnose nennt für jede passende Kartendefinition die Credits
+und Klicks derselben bedingten Folge. Der aktuelle Suchklick kommt gesondert
+hinzu. Der günstigste und der kürzeste Weg können verschiedene Karten
+voraussetzen.
 
 Der bestehende Hand-Owner bindet den Bedarf an genau einen aktuellen
 Basisdraw. Die Draw-Arbitration sperrt ihn bei einer konkreten ausführbaren
@@ -6869,20 +6883,27 @@ Runnerzug kann ihn verändern. Die Spezialroute für Draw-Ersetzung bleibt
 getrennt. Nach dem Ziehen wird mit der beobachteten Karte neu geplant, auch
 bei einem Fehlschlag gibt es keinen zweiten Versuch im selben Corp-Zug.
 
-Trace-Tag-Routen entdecken neben Operationen in HQ auch kanonisch deklarierte
-Corp-Main-Aktivierungen gescorter Agendas. Die Engine zertifiziert dafür die
-Score-Zone, exakte Capability, aktuellen LegalAction-Head und Kosten; sie
-verwendet denselben side-sicheren Trace-/Präventionsvertrag wie für Operationen.
-Eine Agenda in HQ ist keine aktivierbare Quelle. Verdeckte Runnerreaktionen
-bleiben unbekannt und werden nicht durch den Quelltypwechsel aufgewertet.
+Trace-Tag-Routen nutzen Operationen in HQ, gewertete Agenden und bereits
+aktive Assets oder Upgrades mit passender Aktivierung im Corp-Hauptfenster.
+Die gemeinsame Erkennung prüft die Tagwirkung bei Erfolg. Die Engine
+bestätigt Kontrolle, Zone, Aufdeckung, Fähigkeit, aktuelle Aktion und Kosten.
+Für installierte Quellen unterstützt die Vorschau unbedingte Aktivierungen
+ohne Nutzungslimit mit Aktions- und Creditkosten. Die Gebotsgrenze folgt
+aus dem aktuellen Trace-Profil und den sichtbaren Antworten. Eine Agenda
+in HQ oder ein inaktives Asset liefert keine aktuelle Aktivierung.
+Verdeckte Runnerreaktionen bleiben unbekannt.
 
 Die Engine-Schadensquote erhält die öffentlichen Zustände nach dem
 Tagfenster eines einzelnen direkten Tag- oder Trace-Heads. In jedem Zweig
 kann eine sichtbare, durch Trash bezahlte Vollprävention einen passenden
 Schadenstreffer abfangen. Eine im Tagfenster geopferte Instanz entfällt,
 eine erhaltene darf bewusst für einen späteren, größeren Treffer warten.
-Die Vorschau verwendet die kanonischen Präventionskandidaten der Engine
-und veröffentlicht nur aggregierte Grenzen. Der bestehende Punish-Owner
+Bei sichtbarer, mit Credits bezahlter Prävention von Fleischschaden prüft
+die Engine in der Trefferfolge die tatsächlich bezahlbaren Antworten samt
+Verzicht und verbleibendem Guthaben. Ein ausgegebener Credit steht für
+den nächsten Treffer nicht mehr zur Verfügung. Die Vorschau verwendet
+die Präventionskandidaten und Zahlungen der Engine und veröffentlicht
+nur aggregierte Grenzen. Der bestehende Punish-Owner
 bewertet dieselbe Quote und bindet nach der tatsächlichen Antwort erneut.
 Kombinationen mit zusätzlichen Tagquellen, gekoppelten Präventions- oder
 Ersatzwirkungen behalten ihre ausdrückliche Quote-Grenze.

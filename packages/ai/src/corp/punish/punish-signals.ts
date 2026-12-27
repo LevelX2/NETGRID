@@ -28,7 +28,10 @@ import {
 import type { CorpDefenseSignal } from "../../plans/corp-defense-contracts";
 import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
 import { corpReservedScoreServerIds } from "../../runtime/corp-scoreline/score-hand-support";
-import { immediateCorpLiquidCreditGain } from "../economy/economy-routes";
+import {
+  guaranteedCorpIncomeWithinClicks,
+  immediateCorpLiquidCreditGain,
+} from "../economy/economy-routes";
 import {
   type AiDecisionInput,
   type CorpPunishRouteQuote,
@@ -39,12 +42,12 @@ import { AI_HINTS_BY_CARD } from "../../ai-hints";
 import { type ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
 import { corpCandidateIsAmbushInstall } from "../ambush/corp-ambush-plan-signals";
 import { buildBoundedCorpPunishRouteRequests } from "./punish-route-quote-input";
+import { decisionDerivedValue } from "../../decision-derived-cache";
 import { type CorpScorelineFeasibility } from "../../runtime/corp-scoreline-feasibility";
 import {
   actionIsCurrentlyAffordable,
   candidateIsVisibleCorpAgendaInstall,
   candidateIsVisibleCorpIceInstall,
-  currentLegalActionResourceCost,
   visibleOwnDefinitionIds,
 } from "../../runtime/visible-action-facts";
 import { getStructuredTagPunishProfileForCard } from "../../tag-punish-ontology-consumer";
@@ -149,8 +152,10 @@ export function punishSignals(
       "corp_punish_single_missing_component",
       `corp_punish_draw_hits:${need.hits}/${need.population}`,
       `corp_punish_draw_missing_roles:${need.missingRoles.join(",")}`,
-      `corp_punish_draw_line_min_credits:${need.leastLineCredits}`,
-      `corp_punish_draw_line_min_clicks:${need.leastLineClicks}`,
+      ...need.lineCosts.map(
+        ({ definitionId, credits, clicks }) =>
+          `corp_punish_draw_line:${definitionId}:credits:${credits}:clicks:${clicks}`,
+      ),
     ],
   };
   return [
@@ -672,21 +677,14 @@ function quotedPunishSignal(
     : 0;
   const fundingActions =
     actionable && fundingGap > 0
-      ? candidates.filter((candidate) => {
-          const gain = immediateCorpLiquidCreditGain(candidate);
-          if (gain < fundingGap) return false;
-          const action = input.legalActions.find(
-            (legalAction) => legalAction.actionId === candidate.actionId,
-          );
-          const clicks = action
-            ? currentLegalActionResourceCost(action, "clicks")
-            : undefined;
-          return (
-            clicks !== undefined &&
-            clicks > 0 &&
-            route.totalClicks + clicks <= input.playerView.own.clicks
-          );
-        })
+      ? candidates.filter(
+          (candidate) =>
+            guaranteedCorpIncomeWithinClicks(
+              input,
+              candidate,
+              input.playerView.own.clicks - route.totalClicks,
+            ) >= fundingGap,
+        )
       : [];
   const horizon: "execute" | "fund" | "wait" =
     actionable &&
@@ -1160,7 +1158,14 @@ export function corpConditionalPunishTagSourceHasNoVisiblePayoff(
 }
 
 export function corpPunishQuoteRequestExists(input: AiDecisionInput): boolean {
-  return buildBoundedCorpPunishRouteRequests(input).length > 0;
+  // A validated reply also proves discovery when the Engine could not
+  // certify the effect. Without a reply, share discovery for this input only.
+  const quotes = input.playerView.corpPunishRouteQuoteSet;
+  if (quotes && (quotes.routes.length > 0 || quotes.incompleteReasons.length > 0))
+    return true;
+  return decisionDerivedValue(input, corpPunishQuoteRequestExists, () =>
+    buildBoundedCorpPunishRouteRequests(input).length > 0,
+  );
 }
 
 function corpPunishCandidateHasVisibleEffect(

@@ -17,6 +17,8 @@ import { settleCorpCreditGainDebt } from "@netgrid/engine";
 import { reserveLoadFacts } from "./hosted-credit-reserve-facts";
 import { reserveWithdrawalFacts } from "../hosted-credit-withdrawal-choice";
 import { currentLegalActionsById } from "../../actions/current-legal-action";
+import { basicCorpPoolGain } from "../../runtime/corp-basic-credit-facts";
+import { currentLegalActionResourceCost } from "../../runtime/visible-action-facts";
 import { currentIncomeRepairQuote } from "../../actions/maintenance-income-repair-facts";
 import { isRemoteServerId } from "@netgrid/shared";
 import {
@@ -917,6 +919,35 @@ export function incomeBeforeFreeScore(
     for (const step of route.steps) if (step.actionId) ids.add(step.actionId);
   }
   return [...ids];
+}
+
+// Only the basic action can be repeated here without changing a card, its
+// counters or the available offers. Other sources prove their first payout only.
+export function guaranteedCorpIncomeWithinClicks(
+  input: AiDecisionInput,
+  candidate: ActionSemanticCandidate,
+  availableClicks: number,
+): number {
+  const projection = candidate.economyProjection;
+  const gain = immediateCorpLiquidCreditGain(candidate);
+  if (gain <= 0 || projection?.reliability !== "guaranteed") return 0;
+  const action = currentLegalActionsById(input).get(candidate.actionId);
+  if (!action) return 0;
+  const clicks = currentLegalActionResourceCost(action, "clicks");
+  if (clicks <= 0 || clicks > availableClicks) return 0;
+  const debt = input.playerView.own.corpCreditGainDebt ?? 0;
+  if (
+    projection.repeatable === true &&
+    corpExactCurrentBasicLiquidCreditCandidate(input, candidate)
+  ) {
+    const uses = projection.maxCurrentTurnUses;
+    return basicCorpPoolGain(
+      { clicks, gain },
+      uses === undefined ? availableClicks : Math.min(availableClicks, uses * clicks),
+      debt,
+    );
+  }
+  return debt > 0 ? immediateCorpLiquidCreditGain(candidate, debt) : gain;
 }
 
 export function immediateCorpLiquidCreditGain(
