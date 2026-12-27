@@ -443,7 +443,7 @@
         "de": "Codeleiche",
         "fr": "Cadavre de code"
       },
-      "printedSpecSHA256": "c8155c6c7a6544decb7b67e25e2154799845f876e33ebad4c9328c9fa0129068",
+      "printedSpecSHA256": "e1d49aef917f54d5300822f487d191e0cf7963ceaedc86c6ad0b0dfc95fca254",
       "rulesTextSHA256": "4a86ee969c043c517b885523f627ce7345cdef978ccf5450cd6f9bb2d2d87dca",
       "subtypes": ["ap", "ice", "sentry", "zombie"],
       "frame": {
@@ -461,15 +461,15 @@
       },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_229_code-corpse.png",
-        "sha256": "7063a4d116cfef4b4e6961bc698cf4332b2080503bbf2f1b358384461409f60e"
+        "sha256": "450932a761e4c1add0ec79a1771911378dc9137534babe1258765c2613e79af5"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_229_code-corpse.webp",
-        "sha256": "b0109f8e3825663241bebd4b723b7e7f53ed72abaa579a1675a7fc93442029ec"
+        "sha256": "f7107aadd3836a84bc8fd9adcd45b82cf0805f1546c0c058c04da65d77544012"
       },
       "en": {
-        "file": "generated-corporation-ice/onr_v1_229_code-corpse-en-651d4196e8f177cd.webp",
-        "sha256": "651d4196e8f177cd37eaab05da662ae2ab873a0b69048a98f1ca37cf1b9bb728",
+        "file": "generated-corporation-ice/onr_v1_229_code-corpse-en-4adda88e81d21ee4.webp",
+        "sha256": "4adda88e81d21ee45c19a48c2a15d54ec96ee20e9e947768cc713d7c3278d39d",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -478,13 +478,15 @@
           "limit": 982,
           "lineCount": 3
         },
-        "byteSize": 504722
+        "byteSize": 578616
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_v1_229_code-corpse-fr-aa7ccb5fff8f47aa.webp",
-        "sha256": "aa7ccb5fff8f47aa6497049edddeec3ccf1e22ade5475378cef833b96460c24f",
-        "byteSize": 511602
-      }
+        "file": "generated-corporation-ice/onr_v1_229_code-corpse-fr-9a1680d6723709cc.webp",
+        "sha256": "9a1680d6723709ccd14ee5c83d01587bd3176ace820e669319de973aeee953b9",
+        "byteSize": 582842
+      },
+      "flavorText": "“We buried him yesterday.”\n“Tell him that.”",
+      "flavorTextSHA256": "f9aabfb1d70d8b838552cf1e463edb4110ae52f475b0f973142f47f3e34288c4"
     },
     {
       "cardId": 442,
@@ -761,7 +763,7 @@
         "de": "Daten-Naga",
         "fr": "Naga de données"
       },
-      "printedSpecSHA256": "73962d4b3a671745817e74466e00e92bdc5eaf368818a5362dddbfb89528d634",
+      "printedSpecSHA256": "002f4140ed5ab2728e5f072cfa2090b9449d1dab5305324e4092339b57611cb1",
       "rulesTextSHA256": "73d5d3726cd32a9a0b1165c71364df90e4a7eb3ba5f67d0b1fbb5831b37a133f",
       "subtypes": ["killer", "sentry"],
       "frame": {
@@ -779,15 +781,15 @@
       },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_235_data-naga.png",
-        "sha256": "424bea22925f3ba76da94a0e6197822a3f1b0a5c11836f4e67e7669c3af01c34"
+        "sha256": "4f8ba00f26c1010cf5b228792a31a2aa9da406cd5fb295b9cd83b4e58646982b"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_235_data-naga.webp",
-        "sha256": "0e0d1900cb65122f0e1d49ef4bb021fcfec9ae8338556a638b2a7575f215c9cd"
+        "sha256": "7cc4274114f231966c2c0ca04c04882eab82b5edfda6d15b887efa5ad549936c"
       },
       "en": {
-        "file": "generated-corporation-ice/onr_v1_235_data-naga-en-eb5dccd9aea7f985.webp",
-        "sha256": "eb5dccd9aea7f985431c1c7573054e102c37b39fbba28c41add9fd1513c93dc0",
+        "file": "generated-corporation-ice/onr_v1_235_data-naga-en-aeb59e8fe6dce842.webp",
+        "sha256": "aeb59e8fe6dce8421c6e319d35479656c72628d5a860ea8af0d8e5dafae3203a",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -796,13 +798,15 @@
           "limit": 982,
           "lineCount": 2
         },
-        "byteSize": 567426
+        "byteSize": 329300
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_v1_235_data-naga-fr-8e3fc57cf2585ea6.webp",
-        "sha256": "8e3fc57cf2585ea6f14c6da2e49b852ea7b17d80e1080d3447e776b632ec58ec",
-        "byteSize": 573778
-      }
+        "file": "generated-corporation-ice/onr_v1_235_data-naga-fr-8ee83d849a2eb3f5.webp",
+        "sha256": "8ee83d849a2eb3f563ea4a3e2415d467574129cfde414c6d14b3b8b34fadfd34",
+        "byteSize": 334926
+      },
+      "flavorText": "Before the bite, the cube had seven sides.",
+      "flavorTextSHA256": "b341c478191507bf296b5b501d69097b6650b17734e35601891ad4547faf1603"
     },
     {
       "cardId": 448,
@@ -5005,7 +5009,7 @@
         "de": "Ausgedientes Solo-Konstrukt",
         "fr": "Réplique d’un solo déchu"
       },
-      "printedSpecSHA256": "aab51f29f418d544cda17800ee5cf50d50b99e90d37bfe8eac5fcfa272b9326a",
+      "printedSpecSHA256": "cadf3b0ef42447eb035f0a0d55e4eca33c69ba4c17668e002b6b1999c303b8da",
       "rulesTextSHA256": "3a2a5cb4beba88959eb15825cbc6e19e2217a11f1dc12b0b19399e97e2f86127",
       "subtypes": ["killer", "sentry"],
       "frame": {
@@ -5023,15 +5027,15 @@
       },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_proteus_045_washed-up-solo-construct.png",
-        "sha256": "3d128f2fcf3e22b7896ccee19beb669ab569f355a46613f514d2dafa27209db3"
+        "sha256": "52670f5442c45fe7d5416a23c771c09b1939ca3f888f0131759c7be401d5b0b0"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_045_washed-up-solo-construct.webp",
-        "sha256": "bc4dacdd323eaa0bace5a920f6c5708069323d82afec511a5c7e3acf4bd77bfc"
+        "sha256": "609b98ab7f2dad6c73dd477a66cb0d0965450dbaa8a4fd7ad15f983879ce2704"
       },
       "en": {
-        "file": "generated-corporation-ice/onr_proteus_045_washed-up-solo-construct-en-992c0b3759ada4c5.webp",
-        "sha256": "992c0b3759ada4c5e15d7a055965acdcd5aa47f8bbef6fa30e57baddf3bc3a87",
+        "file": "generated-corporation-ice/onr_proteus_045_washed-up-solo-construct-en-2568dd632a60677c.webp",
+        "sha256": "2568dd632a60677c17a7f152493767de31d7127387785297a353957a5d06ff7b",
         "layout": {
           "ruleFont": 36,
           "titleFont": 47,
@@ -5040,13 +5044,15 @@
           "limit": 982,
           "lineCount": 3
         },
-        "byteSize": 523346
+        "byteSize": 629490
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_proteus_045_washed-up-solo-construct-fr-0421165daccc7ec7.webp",
-        "sha256": "0421165daccc7ec7d98612d830e772ae66906a2ac491de45a5ae84f78881b996",
-        "byteSize": 524752
-      }
+        "file": "generated-corporation-ice/onr_proteus_045_washed-up-solo-construct-fr-14a836fd9e67ac50.webp",
+        "sha256": "14a836fd9e67ac50ca8bd3eae92e12254d7afad46dcfef0032b64392eae84f31",
+        "byteSize": 630278
+      },
+      "flavorText": "“Used to take some convincing.\nNow it just takes a little change.”",
+      "flavorTextSHA256": "0bad7b77f3a6efc1528ea882961e320f8fbb165cc94d7d233f52dfbe7cb13648"
     },
     {
       "cardId": 9,

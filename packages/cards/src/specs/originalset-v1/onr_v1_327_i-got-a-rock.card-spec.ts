@@ -10,16 +10,19 @@ export const cardSpec = {
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
+    flavorText: "“I’ve got your address, too.”",
     rulesText:
       "A, 3 agenda points: Do 15 meat damage to Runner. Use this ability only if Runner has two or more tags.",
     localizations: {
       fr: {
         title: "J’ai eu un caillou",
+        flavorText: "« J’ai aussi ton adresse. »",
         rulesText:
           "A, 3 points d’Agenda : Infligez 15 points de dégâts physiques au Runner. N’utilisez cette capacité que si le Runner a au moins deux tags.",
       },
       de: {
         title: "Ich hab einen Stein",
+        flavorText: "„Ich hab auch deine Adresse.“",
         rulesText:
           "A, 3 Agendapunkte: Verursache beim Runner 15 Fleischschaden. Verwende diese Fähigkeit nur, falls der Runner zwei oder mehr Tags hat.",
       },

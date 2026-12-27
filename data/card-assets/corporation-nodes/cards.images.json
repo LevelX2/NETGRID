@@ -7,7 +7,7 @@
   "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
   "frameSHA256": "3628e66049a18aab0d87e1769708f911047f5839d8b98a1ea8358d5ee11a89d1",
-  "rendererSHA256": "de3cf1ddcca63dccd5ea658da0a2b35e130fd6931bb0cdd44145376898629f11",
+  "rendererSHA256": "d2a4b3a416b71d1b85fa2b9507005df76849219c8f5121789d3b5d95511e7207",
   "cards": [
     {
       "cardId": 520,
@@ -509,7 +509,7 @@
         "de": "Wahrheitsoptimierung",
         "fr": "Service d’amélioration de la vérité"
       },
-      "printedSpecSHA256": "118193b264824304133b9cf1ac74dd7d0e77aa207fd622a41fc4625a4bfae048",
+      "printedSpecSHA256": "70ca9ffdaa9889249b10c3f3e501414657675e9858c03dda66240bb539e00df6",
       "rulesTextSHA256": "989a74878187d54280443d96182d1861fd8d7417929a2ddb40efc76c0034250c",
       "subtypes": ["gray ops"],
       "frame": {
@@ -523,15 +523,15 @@
       },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_318_department-of-truth-enhancement.png",
-        "sha256": "4581f8b7fd59f82191327d8f8f1f2b7ccae5d1056e8500e4552c413f612ed783"
+        "sha256": "bbc45fdd8ca5a088e6f83fd8ea762d00cd94773c8d5402f9ea4362a9c2711fee"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_318_department-of-truth-enhancement.webp",
-        "sha256": "f812378852a1b64dcf3535e6b811d48ce0cc6861adff0b8f4243b492f4885223"
+        "sha256": "8f1670c43f1b30df1c38a8a293cdc53c89281536c294e2615458bccf6f0d7c40"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_v1_318_department-of-truth-enhancement-en-188e99f08abc1d7c.webp",
-        "sha256": "188e99f08abc1d7ccc34848a0481574bf510a86014a28f9c2cfa8e982f504ac0",
+        "file": "generated-corporation-nodes/onr_v1_318_department-of-truth-enhancement-en-92672cf9f3d43fda.webp",
+        "sha256": "92672cf9f3d43fda0cc51889010d1efcfbd08c711c48e384aa32795844849a2a",
         "layout": {
           "ruleFont": 36,
           "titleFont": 38,
@@ -540,13 +540,15 @@
           "limit": 977,
           "lineCount": 4
         },
-        "byteSize": 539198
+        "byteSize": 587696
       },
       "fr": {
-        "file": "generated-corporation-nodes/onr_v1_318_department-of-truth-enhancement-fr-2dab9d7f5f0390ab.webp",
-        "sha256": "2dab9d7f5f0390abd420648602630d6f57b706a4c636bcde8727971836c1fb18",
-        "byteSize": 534566
-      }
+        "file": "generated-corporation-nodes/onr_v1_318_department-of-truth-enhancement-fr-5edaaf211b8ac040.webp",
+        "sha256": "5edaaf211b8ac040694ab60e2e0aa62f5f6214deddca8bd52d6edccc4034b29d",
+        "byteSize": 588342
+      },
+      "flavorText": "“Did he really say that?”\n“As of tomorrow, yes.”",
+      "flavorTextSHA256": "eee9e584e5205841e23ab61d09d70a1482aa245965373e0a8028ee644d795fdb"
     },
     {
       "cardId": 531,
@@ -950,7 +952,7 @@
         "de": "Ich hab einen Stein",
         "fr": "J’ai eu un caillou"
       },
-      "printedSpecSHA256": "4d3b1a277e22268f5b2b019f3fc25189fa41816b510108c1580528eac94f77ae",
+      "printedSpecSHA256": "30ae381236f033f2cdb0ab1829c2acf809f2503cc10f2e9f8fcda5552006baeb",
       "rulesTextSHA256": "f7b568873e01e857e2a2e032d95907c81584ba65e2d2d8270049972a74079c40",
       "subtypes": ["black ops"],
       "frame": {
@@ -964,15 +966,15 @@
       },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_327_i-got-a-rock.png",
-        "sha256": "ab52e8a6c97d7fcebbe6bd8b6e64f522949bfee762e65bf499fa908728d983d5"
+        "sha256": "e10ee1beae341e174bd9f2ad27fd5b615277cc72fddd1b334cbdfc73698588be"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_327_i-got-a-rock.webp",
-        "sha256": "c44edb3e26e52537487e8c08ad69a7839d0f4bbba21ceaa0afb512cab0363432"
+        "sha256": "8f7fa300c924ec2b88a30e10d5b89ff743085156a7f39986749591cd7bc6e7ec"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_v1_327_i-got-a-rock-en-bede1f5948c3fef5.webp",
-        "sha256": "bede1f5948c3fef544ca2084f0c101d6802230eef0038bd6dbb108c374498fa2",
+        "file": "generated-corporation-nodes/onr_v1_327_i-got-a-rock-en-cc60d025f31531d3.webp",
+        "sha256": "cc60d025f31531d3e9ecab3b7185336a8a2706d4f4c4f8f676c018ef3ab1953b",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -981,13 +983,15 @@
           "limit": 977,
           "lineCount": 3
         },
-        "byteSize": 558010
+        "byteSize": 428936
       },
       "fr": {
-        "file": "generated-corporation-nodes/onr_v1_327_i-got-a-rock-fr-5d36ad3092db6b3b.webp",
-        "sha256": "5d36ad3092db6b3b2bac468e9af88733d957b9acd654df914933536e02d49815",
-        "byteSize": 561450
-      }
+        "file": "generated-corporation-nodes/onr_v1_327_i-got-a-rock-fr-496007ae2dd05f95.webp",
+        "sha256": "496007ae2dd05f9578198f3712afc5843f470391d7186233d5bc9696561bd90a",
+        "byteSize": 430052
+      },
+      "flavorText": "“I’ve got your address, too.”",
+      "flavorTextSHA256": "39b79a7a3092da33fcaa1b56407a6575533bd8a60573fdd4c0504d64bdca8667"
     },
     {
       "cardId": 540,
@@ -1783,7 +1787,7 @@
         "de": "Spinn®-PR-Agentur",
         "fr": "Relations publiques Spinn®"
       },
-      "printedSpecSHA256": "62442484b03113d453ac26fde223788f0f121f67662180f5a5f5d89286f2f8ea",
+      "printedSpecSHA256": "08c831d22a6f1eff3c44f35bf035d41389eec42e7c555b7bf03b73e19e3836fd",
       "rulesTextSHA256": "c0057deeb73c612457a2ecf8ed64ce356f61ad37ea37b956d73b266bcb798acf",
       "subtypes": ["transactions"],
       "frame": {
@@ -1797,15 +1801,15 @@
       },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_344_spinn-public-relations.png",
-        "sha256": "e975ba2e00f786eaee950ad233b62ebca0a85386583d2f36e1b878a88b578b49"
+        "sha256": "cf04440b915e3ecd7b5a0d0d864d569d9f5a39ab7740b0e052ce2ee84b6c4757"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_344_spinn-public-relations.webp",
-        "sha256": "94d5313711661acc6a2819e19df5a9f84c2950360c89eaca3533b033d9c5ed36"
+        "sha256": "dbcc101c9f4f5e0d384aeaa2c28af43fed17590588ac6df002800f9abd9c9496"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_v1_344_spinn-public-relations-en-f7738341b9f91eee.webp",
-        "sha256": "f7738341b9f91eee7f2685080e94ea222885920143bdf397619957af742f8819",
+        "file": "generated-corporation-nodes/onr_v1_344_spinn-public-relations-en-d9bc09ad26f52026.webp",
+        "sha256": "d9bc09ad26f52026e8e024b4377f62126e49e275c03995981dc10a9c8be90fe6",
         "layout": {
           "ruleFont": 36,
           "titleFont": 51,
@@ -1814,13 +1818,15 @@
           "limit": 977,
           "lineCount": 5
         },
-        "byteSize": 537650
+        "byteSize": 566276
       },
       "fr": {
-        "file": "generated-corporation-nodes/onr_v1_344_spinn-public-relations-fr-a87121c827d8b1b5.webp",
-        "sha256": "a87121c827d8b1b5a50713db55b4de3f42ffa97b5a3793d156dc3b54854dc37b",
-        "byteSize": 531356
-      }
+        "file": "generated-corporation-nodes/onr_v1_344_spinn-public-relations-fr-f8675232a9c684d5.webp",
+        "sha256": "f8675232a9c684d53aa77750935b200730597cfbd8c70b3d6c147d7d2d949e46",
+        "byteSize": 565394
+      },
+      "flavorText": "“See? The air’s pink now.”",
+      "flavorTextSHA256": "d5fdfa1ed31c11abef828572a6694f0eb94a472201b3caf535519331b5f3cb28"
     },
     {
       "cardId": 557,

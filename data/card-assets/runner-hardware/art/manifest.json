@@ -535,14 +535,14 @@
         "en": "WuTech Mem Chip"
       },
       "file": "onr_v1_145_wutech-mem-chip.png",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Delicate graphite and technical pen cross-section on faded tracing paper. Double-exposure, exact engraved shadows and thin leaking watercolour. Dreamlike. Jade chip with one ivory wafer wedged neatly in the hollow of a dead cicada's pale empty shell, viewed through magnification. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
-      "scene": "Jade chip with one ivory wafer wedged neatly in the hollow of a dead cicada's pale empty shell, viewed through magnification.",
+      "artPrompt": "Use case: illustration-story. Produce ONE standalone original full-bleed illustration. The eclectic printed art of 1996 Netrunner Limited and Proteus is the era reference only, imagine a new cyberpunk future as seen in 1995. All original compositions, no copied imagery. Make this legible at thumbnail size. Absolutely no letters, text, glyphs, numbers, logos, interface overlays, signature, watermark, border or card frame. Wide landscape 16:9. Final window is a center crop 676 by 528 with top fifth behind a title, so keep essential faces, gestures and details within x=24–76%, y=27–83%. Continue the setting naturally to every edge including the top quarter. Late 1970s computer-art plotter graphic on deep navy paper. Isometric close-up of ONE big classic rectangular integrated circuit on two rows of stiff silver pins. Its top surface is a mathematically plotted relief landscape: many concentric fine luminous contour lines, from cyan up through yellow to vermilion, rise in the unmistakable shape of a single sleeping human face in profile, as if a memory were pushing up from inside the chip. Face with closed eye, lips and nose faces the sky, no hair. Precise thin pen lines, technical, impossible, pure limited inks, edges taper into the void. One floating object, not vaporwave, no paint.\nOnly change the framing of this artwork. Same wide landscape aspect ratio. Reproduce the gorgeous existing vector forms, proportions, line thickness and luminous palette faithfully, but zoom out 20 percent and move the chip and its beautiful relief sleeping face DOWN so the entire top quarter (25%) is absolutely empty deep flat midnight navy background. ALL the objects in the image are now fully contained in the lower 75 percent. Keep the artwork centered horizontally. Do not cut off the top of the subject. It is crucial to leave a large area of utterly empty plain deep flat midnight navy at the top. Do NOT draw any frame, text, letters, labels, extra objects, gradients, or texture.",
+      "scene": "Aus den Leiterbahnen wächst ein Gesicht. Erst der Text verrät, warum die Erinnerung darauf beunruhigend ist.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2026-12-27"
       },
-      "sha256": "57b83289dd87a9d19362cfae6f308b9ca663526deb76c04ba14c3c8d6cab4e77",
+      "sha256": "b77fd541da9f2caffa5e541b16e5e135e2323e53c7e66b4a2fba49d0e8bb97af",
       "width": 1672,
       "height": 941
     },

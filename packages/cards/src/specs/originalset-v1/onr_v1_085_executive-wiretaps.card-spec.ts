@@ -10,16 +10,19 @@ export const cardSpec = {
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
+    flavorText: "“Just between us…”\nSeven people turned up the volume.",
     rulesText:
       "Make a run on HQ.\nIf successful, access two additional cards from HQ.",
     localizations: {
       fr: {
         title: "Dirigeants sur écoute",
+        flavorText: "« Entre nous… »\nSept personnes ont monté le son.",
         rulesText:
           "Effectuez un piratage sur le HQ.\nS’il réussit, accédez à deux cartes supplémentaires du HQ.",
       },
       de: {
         title: "Wanzen in der Chefetage",
+        flavorText: "„Unter uns gesagt …“\nSieben Leute drehten lauter.",
         rulesText:
           "Führe einen Run auf HQ durch.\nGreife bei Erfolg auf zwei zusätzliche Karten von HQ zu.",
       },

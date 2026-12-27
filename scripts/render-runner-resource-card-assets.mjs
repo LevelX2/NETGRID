@@ -96,10 +96,7 @@ for (const source of catalog) {
     artwork: { file: `art/${art.file}`, sha256: art.sha256 },
   };
   for (const locale of ["de", "en"]) {
-    const text =
-      locale === "de"
-        ? pub.localizations?.de
-        : { title: source.title, rulesText: source.text };
+    const text = locale === "de" ? pub.localizations?.de : pub;
     assert.ok(
       text?.title?.trim() && text.rulesText?.trim(),
       `Missing ${locale} CardSpec text: ${source.printingId}`,
@@ -134,6 +131,7 @@ for (const source of catalog) {
       locale,
       unique: source.subtypes.includes("unique"),
       title: text.title,
+      flavorText: text.flavorText,
       rulesText: text.rulesText,
       family: "resource",
       side: "runner",

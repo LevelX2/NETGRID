@@ -470,13 +470,13 @@
       "printingId": "maintenance_window_mw-c37",
       "collectorNumber": "MW-C37",
       "title": "Tant qu’on y est",
-      "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c37-1996.png",
-      "artSHA256": "de2b53a6327a4ffca4eba35d715828ff5c33829fc82a209579d01d0f9bf3c743",
+      "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c37-b4f61359034f.png",
+      "artSHA256": "b4f61359034feefc82b52dbb80aa85165d301037d3d80d85d64b455e98d5970b",
       "frenchRulesSHA256": "75a7f43456146d6e3608d6d47da3551e6a177a4d9d9c711fa6d3cccd54ad59df",
       "printedSpecSHA256": "19b7e550a285f9ecd8ffcc35ed286caa867bbf3061d531643933283970e51c54",
       "file": "maintenance_window_mw-c37-fr-sans-titre.webp",
-      "sha256": "0ab761a7012b8df1d67dc2ca73d91c0e94c1371a03f16ff642eee260ac803de2",
-      "ruleFont": 29.5
+      "sha256": "48271f148ca1bd205231ed35ecb3ffe48a65cc68aba7bf928d6b3e7624e36132",
+      "ruleFont": 31
     },
     {
       "cardDefinitionId": 697,
@@ -2030,12 +2030,12 @@
       "printingId": "maintenance_window_mw-r74",
       "collectorNumber": "MW-R74",
       "title": "Où est la livraison ?",
-      "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r74-wheres-the-shipment-166.png",
-      "artSHA256": "70578b60e2c0b493e93a4326df10c542094c30b4c116e0f4361b2dbc6390d806",
+      "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r74-b99c707fde1f.png",
+      "artSHA256": "b99c707fde1f426ea0298e3aebe137acf027eff0e0854508f2099b324d707161",
       "frenchRulesSHA256": "b3a86bea7a497f581080bef6cc931b9b977dafc344d40f64ae407ed8ca6712b8",
       "printedSpecSHA256": "adf92029b49fd4fdfd5ee3eaa451bfd987fa4a38d04a384724ece3d13bd04df7",
       "file": "maintenance_window_mw-r74-fr-sans-titre.webp",
-      "sha256": "f0bc7014ceb26b2c250415e64485f2e346418b0cbb7bead1590febc4924a128c",
+      "sha256": "e4a1850aed3ebff705167ef14d66763c82058225da547f85ad89a2a5d36cebd6",
       "ruleFont": 36
     },
     {

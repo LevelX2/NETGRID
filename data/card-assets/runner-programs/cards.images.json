@@ -706,11 +706,11 @@
       },
       "artwork": {
         "file": "art/onr_v1_013_cockroach.png",
-        "sha256": "31eb10b86f08b5c60dfbf6ebc74ec04355d9721bbf84ffa84ac195f165e8ab12"
+        "sha256": "702deffa8b2f952d96241b856735b2bc4fbf733432c8f131179c57ac0bee4971"
       },
       "de": {
-        "file": "generated-runner-programs/onr_v1_013_cockroach-de-0d8c30a5b06a3d97.webp",
-        "sha256": "0d8c30a5b06a3d9704f99145f469ccea4facaaf1e6d1c9433eed3749b10bafb3",
+        "file": "generated-runner-programs/onr_v1_013_cockroach-de-87a9b2d449900283.webp",
+        "sha256": "87a9b2d4499002839a811fa00b9552ccb42f5bea7fae7b65ec1ff4d8791a171a",
         "layout": {
           "ruleFont": 33,
           "titleFont": 57,
@@ -719,11 +719,11 @@
           "limit": 977,
           "lineCount": 5
         },
-        "byteSize": 582218
+        "byteSize": 376962
       },
       "en": {
-        "file": "generated-runner-programs/onr_v1_013_cockroach-en-b48e1cfe145567fd.webp",
-        "sha256": "b48e1cfe145567fd2efdf3650275a026bde042c89d5de73dae5eb8c348fc223d",
+        "file": "generated-runner-programs/onr_v1_013_cockroach-en-da2aac19d07d1b57.webp",
+        "sha256": "da2aac19d07d1b5722eb3740e1f0c59d46ec3910b9dc29525d46edd9ec92b5df",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -732,12 +732,12 @@
           "limit": 977,
           "lineCount": 5
         },
-        "byteSize": 579538
+        "byteSize": 375392
       },
       "fr": {
-        "file": "generated-runner-programs/onr_v1_013_cockroach-fr-2b3e61db36e96cb5.webp",
-        "sha256": "2b3e61db36e96cb575afb9d4e7c58928855011e30e6494df7e77ff2f2177dbff",
-        "byteSize": 581182
+        "file": "generated-runner-programs/onr_v1_013_cockroach-fr-70c6a1e0f9dd22e9.webp",
+        "sha256": "70c6a1e0f9dd22e9b8972d456cefe8face60e6c9dc7f98d7e14af0f2a3ccb0bb",
+        "byteSize": 369910
       }
     },
     {
@@ -2006,11 +2006,11 @@
       },
       "artwork": {
         "file": "art/onr_v1_036_jackhammer.png",
-        "sha256": "d1133a9f9c0ff2a0541588302ebf5a6758a7c2865395d882ad9b2a60926ff1bc"
+        "sha256": "eadafea0c86bc169dcd8f86cb12ad717d2f1f4ae0e280edf649d70a796e29589"
       },
       "de": {
-        "file": "generated-runner-programs/onr_v1_036_jackhammer-de-6eef3cbe49bed2b5.webp",
-        "sha256": "6eef3cbe49bed2b55b90c3ead1591d3b6c2e7c4654c6ee8e00041970638a292b",
+        "file": "generated-runner-programs/onr_v1_036_jackhammer-de-ed22ff37fb65961a.webp",
+        "sha256": "ed22ff37fb65961aff7b75c47899da0dbc2339496ceba51c4e6a3540a615ca44",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2019,11 +2019,11 @@
           "limit": 977,
           "lineCount": 6
         },
-        "byteSize": 619784
+        "byteSize": 562658
       },
       "en": {
-        "file": "generated-runner-programs/onr_v1_036_jackhammer-en-ccb38079a6e202df.webp",
-        "sha256": "ccb38079a6e202df48cc0ac772dbf86bef7ba17bebbe9de1cf50ca9c9696e6a1",
+        "file": "generated-runner-programs/onr_v1_036_jackhammer-en-1bebd676ef846bb9.webp",
+        "sha256": "1bebd676ef846bb9210754dbbf672bcdd97424a887b2641055d619f27fde2cf9",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2032,12 +2032,12 @@
           "limit": 977,
           "lineCount": 5
         },
-        "byteSize": 616430
+        "byteSize": 559614
       },
       "fr": {
-        "file": "generated-runner-programs/onr_v1_036_jackhammer-fr-b37f81911b8a33c6.webp",
-        "sha256": "b37f81911b8a33c6715c03aacb7783bef3e286928aa2b9dee74cc112f6933edb",
-        "byteSize": 610432
+        "file": "generated-runner-programs/onr_v1_036_jackhammer-fr-120192ac407e70e6.webp",
+        "sha256": "120192ac407e70e6c4d17362d89aa5e94c1e9afa5b795231eca495ee6fb473ef",
+        "byteSize": 558622
       }
     },
     {
@@ -4074,7 +4074,7 @@
       "printingId": "onr_v1_073_wizards-book",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "073",
-      "printedSpecSHA256": "9ba9d7da0c3fa4645edeb9583c4cc3a012b73476e8323023597543863060ced2",
+      "printedSpecSHA256": "c5471a5fa387a0858cbd49271cab0745ea34f3e5410d0d337a6b3f4a28f51038",
       "title": {
         "de": "Zauberbuch",
         "en": "Wizard’s Book",
@@ -4092,11 +4092,11 @@
       },
       "artwork": {
         "file": "art/onr_v1_073_wizards-book.png",
-        "sha256": "917c732bdf75fb3a844c7b979469c37a2742ca495592069a023310d56233e128"
+        "sha256": "c20f9d005d02e49565bfb2f4d1454ab0bdaac7b6ca0e822b138925ca1024c8bd"
       },
       "de": {
-        "file": "generated-runner-programs/onr_v1_073_wizards-book-de-898f3f66f8fed1e9.webp",
-        "sha256": "898f3f66f8fed1e98f0853aea791a1000d6db7416eac52eae419d9e69f8f046d",
+        "file": "generated-runner-programs/onr_v1_073_wizards-book-de-49debcf0adf2d1da.webp",
+        "sha256": "49debcf0adf2d1daae84898208ce70f626625169154050c05d6b26c64d395aab",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -4105,11 +4105,11 @@
           "limit": 977,
           "lineCount": 3
         },
-        "byteSize": 524502
+        "byteSize": 611650
       },
       "en": {
-        "file": "generated-runner-programs/onr_v1_073_wizards-book-en-3b8ba9517a7e356c.webp",
-        "sha256": "3b8ba9517a7e356c60a819228c5619912eeeda1606c7102ada171ce30b7e17a5",
+        "file": "generated-runner-programs/onr_v1_073_wizards-book-en-e560afffae43d5f4.webp",
+        "sha256": "e560afffae43d5f496026eecbec752156faaf93e6337afe19561d105b9a4ad0f",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -4118,12 +4118,12 @@
           "limit": 977,
           "lineCount": 2
         },
-        "byteSize": 525250
+        "byteSize": 612358
       },
       "fr": {
-        "file": "generated-runner-programs/onr_v1_073_wizards-book-fr-72ae18f6f993c9cd.webp",
-        "sha256": "72ae18f6f993c9cd0f4185373cb5fc121de088e65c7506b22a4488b81c9ecb10",
-        "byteSize": 520050
+        "file": "generated-runner-programs/onr_v1_073_wizards-book-fr-27ea6043d1f22d57.webp",
+        "sha256": "27ea6043d1f22d57e10e94e069c9728badaf80dd5d852705ba1452bdde98328d",
+        "byteSize": 611988
       }
     },
     {

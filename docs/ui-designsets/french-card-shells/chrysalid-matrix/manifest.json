@@ -430,11 +430,11 @@
       "collectorNumber": "CM-C033",
       "title": "Partitionnement isolé",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c033.png",
-      "artSHA256": "35fd4e106ddce686fddd3ba1331dbfa84f526851997507c718baee66979e7cd8",
+      "artSHA256": "006cf94fc1a754806fd0717c1634b742e9002305b0eb99df8a5b0020613fd746",
       "frenchRulesSHA256": "ee5edd19f16f4ab29aa9c4765cffe7a784b65dc2d22831662eedb73e88ae0b5d",
       "printedSpecSHA256": "9910249dea7249a12d7ac22a97ebe8fc197fbab7bdcaac1ad26c7301f86a35b8",
       "file": "chrysalid_matrix_cm-c033-fr-sans-titre.webp",
-      "sha256": "80fa7a69fffb9ecdfef77e2e9b68b9a6b99c4914b6b9697b3d4f9380c217f257",
+      "sha256": "d3d75732c9ab74294096d5406b5f8b766161642dd8b1f52ef7c182ee901d186d",
       "ruleFont": 36
     },
     {

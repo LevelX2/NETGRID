@@ -10,15 +10,20 @@ export const cardSpec = {
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
+    flavorText: "“The doorman has the key.”\n“Where’s he?”\n“Retired in ’87.”",
     rulesText: "All ice on this fort has +1 strength.",
     localizations: {
       fr: {
         title: "Routines d’interface vétustes",
+        flavorText:
+          "« Le gardien a la clé. »\n« Et il est où ? »\n« À la retraite depuis 87. »",
         rulesText:
           "Toutes les glaces qui protègent ce fort gagnent +1 en force.",
       },
       de: {
         title: "Veraltete Schnittstellenroutinen",
+        flavorText:
+          "„Den Schlüssel hat der Pförtner.“\n„Und wo ist der?“\n„Seit ’87 in Rente.“",
         rulesText: "Alle ICE auf diesem Datenfort haben +1 Stärke.",
       },
     },

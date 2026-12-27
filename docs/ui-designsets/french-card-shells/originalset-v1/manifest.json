@@ -170,11 +170,11 @@
       "collectorNumber": "013",
       "title": "Cafard",
       "art": "data/card-assets/runner-programs/art/onr_v1_013_cockroach.png",
-      "artSHA256": "31eb10b86f08b5c60dfbf6ebc74ec04355d9721bbf84ffa84ac195f165e8ab12",
+      "artSHA256": "702deffa8b2f952d96241b856735b2bc4fbf733432c8f131179c57ac0bee4971",
       "frenchRulesSHA256": "53fc067c037736939481d3e50ee9de8b88ed5427b4578adb8c42254b5ca13246",
       "printedSpecSHA256": "d99b799b39eb52bad4f97a7c1c276156ac983001b6694565f60d9e4d76c15370",
       "file": "onr_v1_013_cockroach-fr-sans-titre.webp",
-      "sha256": "df5b8d00809aa979bb1226578bcc3bcc0db8fbb13bb681309e894a7368a75536",
+      "sha256": "3b9c56998bad02e3b6dfb8138cb4a2371b0cd7b728a232912a2838ecffb645c2",
       "ruleFont": 36
     },
     {
@@ -469,11 +469,11 @@
       "collectorNumber": "036",
       "title": "Marteau-piqueur",
       "art": "data/card-assets/runner-programs/art/onr_v1_036_jackhammer.png",
-      "artSHA256": "d1133a9f9c0ff2a0541588302ebf5a6758a7c2865395d882ad9b2a60926ff1bc",
+      "artSHA256": "eadafea0c86bc169dcd8f86cb12ad717d2f1f4ae0e280edf649d70a796e29589",
       "frenchRulesSHA256": "53403682b06ce46be568653d4e53f5fc83978b7fdd2079e43ce1a660a861f07a",
       "printedSpecSHA256": "9fcf5cbbe6c108f64aaa8e91816c86474aedaf178a7c78cbc7f3202da87cb54d",
       "file": "onr_v1_036_jackhammer-fr-sans-titre.webp",
-      "sha256": "73870d606f8608346462f6bf600e3d31883d2fd6b8734f31c6a90d1a198798b2",
+      "sha256": "181c7e5979d490dd2119ccef0e4c4532c37a8c2d39273d3424d35b72b8570463",
       "ruleFont": 36
     },
     {
@@ -950,11 +950,11 @@
       "collectorNumber": "073",
       "title": "Grimoire du sorcier",
       "art": "data/card-assets/runner-programs/art/onr_v1_073_wizards-book.png",
-      "artSHA256": "917c732bdf75fb3a844c7b979469c37a2742ca495592069a023310d56233e128",
+      "artSHA256": "c20f9d005d02e49565bfb2f4d1454ab0bdaac7b6ca0e822b138925ca1024c8bd",
       "frenchRulesSHA256": "43eb578ea2725331927875fe7ef3ab9f9d03fed680ad17b0105d42d6a0c37056",
-      "printedSpecSHA256": "9ba9d7da0c3fa4645edeb9583c4cc3a012b73476e8323023597543863060ced2",
+      "printedSpecSHA256": "c5471a5fa387a0858cbd49271cab0745ea34f3e5410d0d337a6b3f4a28f51038",
       "file": "onr_v1_073_wizards-book-fr-sans-titre.webp",
-      "sha256": "5feb33768f671b4c81cd171d3a46e642f6fa10106ae8caac2f9908d7be88f629",
+      "sha256": "449190f4ca57066c97c3439c96d224743843ebb1865745063ef8b1eacabbdaf5",
       "ruleFont": 36
     },
     {
@@ -1106,11 +1106,11 @@
       "collectorNumber": "085",
       "title": "Dirigeants sur écoute",
       "art": "data/card-assets/runner-preps/art/onr_v1_085_executive-wiretaps.png",
-      "artSHA256": "88f6de22fc8b8fa47c391cce2f97b71d77575dea74b7462def8132ab4643c4e4",
+      "artSHA256": "77db08d4c36ab08f6e112a58f1fe290346d976c468b5f5c6c0dc27d0dd367ec8",
       "frenchRulesSHA256": "0f6439fd20ae6dd1833f69f605b60c06b787fe17827a568c9c8f0fd80a347d90",
-      "printedSpecSHA256": "8f0bcb1223325e53875610b92a9415944d7176cab35f93b7f3a7142edf4a37fa",
+      "printedSpecSHA256": "6225b689299d6ff89123354ad949aa325ff57423484584b1fb39c595e384aa84",
       "file": "onr_v1_085_executive-wiretaps-fr-sans-titre.webp",
-      "sha256": "18dabecdf58fa5a114473388fbec5554625ec10d81be357be1905a22ae3f4440",
+      "sha256": "7343c57663f994233978a3382e609708e78bd367b99d44df0b97b6a355a8c2cf",
       "ruleFont": 36
     },
     {
@@ -1886,11 +1886,11 @@
       "collectorNumber": "145",
       "title": "Puce mémoire WuTech",
       "art": "data/card-assets/runner-hardware/art/onr_v1_145_wutech-mem-chip.png",
-      "artSHA256": "57b83289dd87a9d19362cfae6f308b9ca663526deb76c04ba14c3c8d6cab4e77",
+      "artSHA256": "b77fd541da9f2caffa5e541b16e5e135e2323e53c7e66b4a2fba49d0e8bb97af",
       "frenchRulesSHA256": "72aadb9ffc8d122b51d96a2c424dffde4a5208cfdb2afd6bf7eea0e28371ecc8",
-      "printedSpecSHA256": "41318411eca40edf3c928f15b495ff38c4bc54f00c2ef5a8c63aed4581c4ce2d",
+      "printedSpecSHA256": "ff4228786990d0ae707c398c249b6a94b2a2765cf7a1cc1a6f00e584a03fa4b4",
       "file": "onr_v1_145_wutech-mem-chip-fr-sans-titre.webp",
-      "sha256": "0df124aa90a516dd37119351f4f765d97c954d09b51a106fbbfb484065f302a4",
+      "sha256": "d148c3e7a7dfb97ea79d7d8bdfc9068989dc3ae800bce56b2f6285e820853a9b",
       "ruleFont": 36
     },
     {
@@ -2393,11 +2393,11 @@
       "collectorNumber": "184",
       "title": "Conférence des meilleurs Runners",
       "art": "data/card-assets/runner-resources/art/onr_v1_184_top-runners-conference.png",
-      "artSHA256": "851bc2a99a501d9097a03f8fef68711b27e8b7d94f3206d7d580e896f8bf9082",
+      "artSHA256": "449e954d1aa9aa8ed90307ce23e46b4096600b1d5f8cdb3bca06fbbc333b0e60",
       "frenchRulesSHA256": "ed7676b8cb0965dd5dade6400cb5a69a9546330392d1a1823f5531e80b2ad942",
-      "printedSpecSHA256": "cb1f1a6c6945ba9cfef3d999658f5ea465bdc9f143a7e0a8c324fa09043616a2",
+      "printedSpecSHA256": "aab2f7169847e42d0d5beae6969928e08442c257ed56022aaf33f47f4e00b8af",
       "file": "onr_v1_184_top-runners-conference-fr-sans-titre.webp",
-      "sha256": "acf6b5ebbd431f82a54b6de534d63c43af832cea78a9682e74bedb99477b50c3",
+      "sha256": "28f8b297d77faa67fa2ee6939b471aa8239e57743b71bc5b3663cc8b469849bf",
       "ruleFont": 36
     },
     {
@@ -2835,11 +2835,11 @@
       "collectorNumber": "218",
       "title": "Succursale",
       "art": "data/card-assets/localized/de/art/onr_v1_218_subsidiary-branch.png",
-      "artSHA256": "892d5b56149be7003e9aae194a960de2ffcac55a8809b42ea9bd8de82929789f",
+      "artSHA256": "adac146e734c90087105da5e7bfa800a39df8e659c27c118c141b101e5864915",
       "frenchRulesSHA256": "522998cc5219ab2f309636f11c1987038ad4dafb42aea8f8ca1486ee8d85625a",
-      "printedSpecSHA256": "d012111aa8665765934a9b27cb3290cabc95e0ea3693d1516ec9bab8a42f6158",
+      "printedSpecSHA256": "92d277d8984025c94ac1562c6206a8a0d63dbc00baa1d6a49d400a1a198df850",
       "file": "onr_v1_218_subsidiary-branch-fr-sans-titre.webp",
-      "sha256": "ed91c0bc9ea8f1a7f7a1908857b793d8a3f2a6daad07e726e7f2e1b716fc277e",
+      "sha256": "d27a4cec71ddbd78cdf77d1c6ff14600ac306f465812617293237ea61ea7dfe3",
       "ruleFont": 36
     },
     {
@@ -2978,11 +2978,11 @@
       "collectorNumber": "229",
       "title": "Cadavre de code",
       "art": "data/card-assets/localized/de/art/onr_v1_229_code-corpse.png",
-      "artSHA256": "7063a4d116cfef4b4e6961bc698cf4332b2080503bbf2f1b358384461409f60e",
+      "artSHA256": "450932a761e4c1add0ec79a1771911378dc9137534babe1258765c2613e79af5",
       "frenchRulesSHA256": "7cdc7a002bdd18a6e571854bd7b7efe03ee951374c066e6c1b36874692c486f7",
-      "printedSpecSHA256": "c8155c6c7a6544decb7b67e25e2154799845f876e33ebad4c9328c9fa0129068",
+      "printedSpecSHA256": "e1d49aef917f54d5300822f487d191e0cf7963ceaedc86c6ad0b0dfc95fca254",
       "file": "onr_v1_229_code-corpse-fr-sans-titre.webp",
-      "sha256": "e10b76d0453421d407ceb5452b40cb11972f772b72c178be258f4f0c9f85ea2e",
+      "sha256": "6215bd899c105a5f530ac189513e41cdad823f2c3d9cf9c186427e958a033d38",
       "ruleFont": 36
     },
     {
@@ -3056,11 +3056,11 @@
       "collectorNumber": "235",
       "title": "Naga de données",
       "art": "data/card-assets/localized/de/art/onr_v1_235_data-naga.png",
-      "artSHA256": "424bea22925f3ba76da94a0e6197822a3f1b0a5c11836f4e67e7669c3af01c34",
+      "artSHA256": "4f8ba00f26c1010cf5b228792a31a2aa9da406cd5fb295b9cd83b4e58646982b",
       "frenchRulesSHA256": "52c4589145ede52ce201081d3b607260e543cfb67d5c5ff683f564894bf33379",
-      "printedSpecSHA256": "73962d4b3a671745817e74466e00e92bdc5eaf368818a5362dddbfb89528d634",
+      "printedSpecSHA256": "002f4140ed5ab2728e5f072cfa2090b9449d1dab5305324e4092339b57611cb1",
       "file": "onr_v1_235_data-naga-fr-sans-titre.webp",
-      "sha256": "8067cf673c01be8ffcacdbd37ba1aec23a20a74e45cb9d0f4405e75d80c45518",
+      "sha256": "910c8b246272aefb37f87d2749da29ce9a6501be9822587007a0287d3ad637cf",
       "ruleFont": 36
     },
     {
@@ -4135,11 +4135,11 @@
       "collectorNumber": "318",
       "title": "Service d’amélioration de la vérité",
       "art": "data/card-assets/localized/de/art/onr_v1_318_department-of-truth-enhancement.png",
-      "artSHA256": "4581f8b7fd59f82191327d8f8f1f2b7ccae5d1056e8500e4552c413f612ed783",
+      "artSHA256": "bbc45fdd8ca5a088e6f83fd8ea762d00cd94773c8d5402f9ea4362a9c2711fee",
       "frenchRulesSHA256": "073d7212844d0fc8658d2adbce7c40dc9b9113ef310081498551131351a42179",
-      "printedSpecSHA256": "118193b264824304133b9cf1ac74dd7d0e77aa207fd622a41fc4625a4bfae048",
+      "printedSpecSHA256": "70ca9ffdaa9889249b10c3f3e501414657675e9858c03dda66240bb539e00df6",
       "file": "onr_v1_318_department-of-truth-enhancement-fr-sans-titre.webp",
-      "sha256": "0c7e165f71affd72d9ce87a81fcfd3c8af8acce432837e6e21e4a57ae2f135d0",
+      "sha256": "853ffdc63d9e032b937764323925077ef95f6bca0e9e465ae460c58607e25788",
       "ruleFont": 36
     },
     {
@@ -4252,11 +4252,11 @@
       "collectorNumber": "327",
       "title": "J’ai eu un caillou",
       "art": "data/card-assets/localized/de/art/onr_v1_327_i-got-a-rock.png",
-      "artSHA256": "ab52e8a6c97d7fcebbe6bd8b6e64f522949bfee762e65bf499fa908728d983d5",
+      "artSHA256": "e10ee1beae341e174bd9f2ad27fd5b615277cc72fddd1b334cbdfc73698588be",
       "frenchRulesSHA256": "36f5bef39c07fc0815cdb946932795d04feb3b4721fb2b7da249348f60b6e571",
-      "printedSpecSHA256": "4d3b1a277e22268f5b2b019f3fc25189fa41816b510108c1580528eac94f77ae",
+      "printedSpecSHA256": "30ae381236f033f2cdb0ab1829c2acf809f2503cc10f2e9f8fcda5552006baeb",
       "file": "onr_v1_327_i-got-a-rock-fr-sans-titre.webp",
-      "sha256": "9df1f8fe45b71ccfd1c0bd5596a0c77faa99ada21a0a317199ee8edd8b33b00d",
+      "sha256": "d3a46dee84c699906b48cb23d8bc807355ff59ae49b37316bb69cf4a466c73d6",
       "ruleFont": 36
     },
     {
@@ -4473,11 +4473,11 @@
       "collectorNumber": "344",
       "title": "Relations publiques Spinn®",
       "art": "data/card-assets/localized/de/art/onr_v1_344_spinn-public-relations.png",
-      "artSHA256": "e975ba2e00f786eaee950ad233b62ebca0a85386583d2f36e1b878a88b578b49",
+      "artSHA256": "cf04440b915e3ecd7b5a0d0d864d569d9f5a39ab7740b0e052ce2ee84b6c4757",
       "frenchRulesSHA256": "4d386b53172532640d047ae98fa4809438aa60e4fe25eabe57288fff0147a5fb",
-      "printedSpecSHA256": "62442484b03113d453ac26fde223788f0f121f67662180f5a5f5d89286f2f8ea",
+      "printedSpecSHA256": "08c831d22a6f1eff3c44f35bf035d41389eec42e7c555b7bf03b73e19e3836fd",
       "file": "onr_v1_344_spinn-public-relations-fr-sans-titre.webp",
-      "sha256": "e52d472ef73b2795b62a344a12ad263425f91ff0da4668737a3606221ac011d2",
+      "sha256": "4800db5691f346d7246dea37d3c7079c70b1f5019708d3432d4e489bebf3f468",
       "ruleFont": 36
     },
     {
@@ -4551,11 +4551,11 @@
       "collectorNumber": "350",
       "title": "Routines d’interface vétustes",
       "art": "data/card-assets/localized/de/art/onr_v1_350_antiquated-interface-routines.png",
-      "artSHA256": "76363a8f92e2ee226c92548b440565e7c1e1804106eef28b5561741857ae7900",
+      "artSHA256": "5bdac18560d2416bc0b3fbd873c44852131e1fd616ef51ef821afff987c75505",
       "frenchRulesSHA256": "cf82a3e5c8e19cb1c5b5729eb7008ea7456ece11f6f8b9b7b0fb00adc3e085fe",
-      "printedSpecSHA256": "d467abd1daa80c17d299bfaa75c4e59ee4aa19fd768f83abd3431dd59f476ff4",
+      "printedSpecSHA256": "5c6fb7ef7796a0b7b86eef8415372e9173714529ae0bcd870314dce61377c03f",
       "file": "onr_v1_350_antiquated-interface-routines-fr-sans-titre.webp",
-      "sha256": "4acdd2d5e2ba3d5065d09472f7b14b44b3d678d5fa52a738c5ed34839ad2b667",
+      "sha256": "fcea4d9af9fe709fc0595d7a2a5f22a43d707cd6a27d18242addf4784ab392f8",
       "ruleFont": 36
     },
     {

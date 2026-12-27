@@ -10,16 +10,19 @@ export const cardSpec = {
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
+    flavorText: "“We buried him yesterday.”\n“Tell him that.”",
     rulesText:
       "[Subroutine] Do 1 brain damage.\n[Subroutine] Do 1 brain damage.\n[Subroutine] End the run.",
     localizations: {
       fr: {
         title: "Cadavre de code",
+        flavorText: "« On l’a enterré hier. »\n« Va le lui dire. »",
         rulesText:
           "[Subroutine] Infligez 1 dégât cérébral.\n[Subroutine] Infligez 1 dégât cérébral.\n[Subroutine] Mettez fin au piratage.",
       },
       de: {
         title: "Codeleiche",
+        flavorText: "„Wir haben ihn gestern beerdigt.“\n„Dann sag ihm das.“",
         rulesText:
           "[Subroutine] Verursache 1 Hirnschaden.\n[Subroutine] Verursache 1 Hirnschaden.\n[Subroutine] Beende den Run.",
       },

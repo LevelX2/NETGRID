@@ -10,16 +10,20 @@ export const cardSpec = {
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
+    flavorText: "“Good. It’s just us, then.”\nA sixth monitor came on.",
     rulesText:
       "Gain [2] at the start of each of your turns.\n\nTrash Top Runners' Conference when you make a run.",
     localizations: {
       fr: {
         title: "Conférence des meilleurs Runners",
+        flavorText: "« Bien. On est entre nous. »\nUn sixième écran s’alluma.",
         rulesText:
           "Gagnez [2] au début de chacun de vos tours.\n\nEffacez Conférence des meilleurs Runners lorsque vous effectuez un piratage.",
       },
       de: {
         title: "Toprunner-Konferenz",
+        flavorText:
+          "„Gut, dann sind wir unter uns.“\nEin sechster Monitor ging an.",
         rulesText:
           "Erhalte zu Beginn jedes deiner Züge [2].\n\nWenn du einen Run durchführst, trashe diese Karte.",
       },

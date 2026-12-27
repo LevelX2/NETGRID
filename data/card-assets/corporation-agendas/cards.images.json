@@ -1459,7 +1459,7 @@
         "de": "Zweigniederlassung",
         "fr": "Succursale"
       },
-      "printedSpecSHA256": "d012111aa8665765934a9b27cb3290cabc95e0ea3693d1516ec9bab8a42f6158",
+      "printedSpecSHA256": "92d277d8984025c94ac1562c6206a8a0d63dbc00baa1d6a49d400a1a198df850",
       "rulesTextSHA256": "5c70137601a7e5a003b264e306ffbc11ff020977722b99b04f6cf94280e1949e",
       "subtypes": ["gray-ops"],
       "frame": {
@@ -1472,15 +1472,15 @@
       },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_218_subsidiary-branch.png",
-        "sha256": "892d5b56149be7003e9aae194a960de2ffcac55a8809b42ea9bd8de82929789f"
+        "sha256": "adac146e734c90087105da5e7bfa800a39df8e659c27c118c141b101e5864915"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_218_subsidiary-branch.webp",
-        "sha256": "67d69b4722b8d852d153397cfcd12f7067cca4549115ec9f0a37419a338f4e37"
+        "sha256": "aa49b976626722a20e816352db1b80ed30acd6132426e82017f53312a568c49a"
       },
       "en": {
-        "file": "generated-corporation-agendas/onr_v1_218_subsidiary-branch-en-11c6b20a6c608d65.webp",
-        "sha256": "11c6b20a6c608d6560f389bdc1222f6167b5679f171275616a9be19972e05e77",
+        "file": "generated-corporation-agendas/onr_v1_218_subsidiary-branch-en-25daaf5617832b82.webp",
+        "sha256": "25daaf5617832b82874767a6c5bfa634df1c5ae02b2cd1efd67f55c563a00e76",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1489,13 +1489,15 @@
           "limit": 977,
           "lineCount": 1
         },
-        "byteSize": 512634
+        "byteSize": 528280
       },
       "fr": {
-        "file": "generated-corporation-agendas/onr_v1_218_subsidiary-branch-fr-8f828225e70fefe1.webp",
-        "sha256": "8f828225e70fefe1a076c9a13c74d71730b1fe67eb3c4c618d9232632e3256e1",
-        "byteSize": 495426
-      }
+        "file": "generated-corporation-agendas/onr_v1_218_subsidiary-branch-fr-73b24127f1219272.webp",
+        "sha256": "73b24127f121927292751a4aeba97d27dc5f1dafb96fdc61c1e888daf867bacf",
+        "byteSize": 530728
+      },
+      "flavorText": "In the fall, the jobs go first.",
+      "flavorTextSHA256": "164d841e08af0b6df9e4a70d5ae98fe6b48f8e21085da26bf83334fa2917e940"
     },
     {
       "cardId": 431,

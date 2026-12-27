@@ -12,6 +12,7 @@ export const cardSpec = {
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
+    flavorText: "“You’re now registered as anonymous.”",
     rulesText:
       "Return an installed program to your hand and immediately reinstall it at no cost. The Corp gives you a tag.",
     capabilityText: [
@@ -23,6 +24,7 @@ export const cardSpec = {
     localizations: {
       de: {
         title: "Elektronische Registrierung",
+        flavorText: "„Sie sind jetzt als anonym registriert.“",
         rulesText:
           "Nimm ein installiertes Programm zurück auf die Hand und installiere es sofort kostenlos erneut. Die Korp gibt dir einen Tag.",
         capabilityText: [
@@ -35,6 +37,7 @@ export const cardSpec = {
       },
       fr: {
         title: "Enregistrement électronique",
+        flavorText: "« Vous voilà inscrit comme anonyme. »",
         rulesText:
           "Reprenez en main un programme installé et réinstallez-le immédiatement sans frais. La Corpo vous donne 1 tag.",
         capabilityText: [
