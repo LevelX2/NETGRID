@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { useTranslations } from "use-intl/react";
+import { useLocale, useTranslations } from "use-intl/react";
+import { displayDeckName } from "../../i18n/standard-deck-names";
 import { BAD_PUBLICITY_LOSS_THRESHOLD } from "@netgrid/shared";
 import {
   adviceSelections,
@@ -67,6 +68,11 @@ export function AdviceText({
   const goals = useTranslations("Decks.purpose.plan.goals");
   const methods = useTranslations("Decks.purpose.plan.methods");
   const { request, conditional, pair } = selection;
+  const deckName = displayDeckName(
+    selection.deckName,
+    request.list.source === "snapshot" ? request.list.id : undefined,
+    useLocale(),
+  );
   const name = t(request.variant);
   const title = conditional
     ? t("ifAssigned", { name })
@@ -75,7 +81,7 @@ export function AdviceText({
       : name;
   const heading = (
     <strong>
-      {title} · {selection.deckName}
+      {title} · {deckName}
     </strong>
   );
   if (result.status !== "ready")

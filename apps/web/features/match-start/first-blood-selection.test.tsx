@@ -287,6 +287,11 @@ describe("visible First Blood selections", () => {
         warnings: [warning],
       } satisfies AdviceResult;
       const markup = render(result);
+      expect(markup).toContain(standardDeckName(express, locale));
+      expect(markup).not.toContain(express);
+      expect(render({ status: "unavailable" })).toContain(
+        standardDeckName(express, locale),
+      );
       expect(markup).toContain(text.advice.supported);
       expect(markup).toContain(text.advice.supportedExplanation);
       expect(markup).toContain(text.advice.unsupported);

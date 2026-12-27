@@ -50,6 +50,9 @@ For **TRQ 14 – Faked Hit – Alpha / 14 Mantis**, the Faked Hit route is
 Faked Hits is unverified.” Under **What has been demonstrated so far?**:
 “In prepared positions, the bot was able to win immediately with a single
 Faked Hit. Building up to the strategy was not tested.”
+
+![The Runner bot’s Faked Hit route is Unverified. The expanded evidence describes the immediate win in a prepared position.](https://raw.githubusercontent.com/LevelX2/NETGRID/main/docs/screenshots/en-strategy.jpg)
+
 The six successful prepared decisions across two difficulty levels are
 profile observations, not proof of a complete run with Alpha. Acquiring,
 funding and transitioning to the required sequence of hits are still open.

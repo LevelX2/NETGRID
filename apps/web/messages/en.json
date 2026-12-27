@@ -1143,7 +1143,7 @@
       "ai": "Computer",
       "mode": "Mode",
       "allModes": "All modes",
-      "humanVsHuman": "Human vs human",
+      "humanVsHuman": "Human vs Human",
       "runnerVsCorpAi": "Runner vs Corp bot",
       "corpVsRunnerAi": "Corp vs Runner bot",
       "loading": "Loading match statistics …",
@@ -1182,7 +1182,7 @@
         "ai": "Computer"
       },
       "matchMode": {
-        "human_vs_human": "Human vs human",
+        "human_vs_human": "Human vs Human",
         "human_runner_vs_corp_ai": "Runner vs Corp bot",
         "human_corp_vs_runner_ai": "Corp vs Runner bot",
         "ai_vs_ai": "Computer vs Computer"
@@ -1235,7 +1235,7 @@
       "versus": "versus",
       "participantsPreparing": "Preparing participants",
       "matchMode": {
-        "human_vs_human": "Human vs human",
+        "human_vs_human": "Human vs Human",
         "human_runner_vs_corp_ai": "Human vs Computer",
         "human_corp_vs_runner_ai": "Human vs Computer",
         "ai_vs_ai": "Computer vs Computer"
@@ -1301,7 +1301,7 @@
       "corp": "Corp",
       "versus": "versus",
       "matchMode": {
-        "human_vs_human": "Human vs human",
+        "human_vs_human": "Human vs Human",
         "human_runner_vs_corp_ai": "Runner vs Corp bot",
         "human_corp_vs_runner_ai": "Corp vs Runner bot",
         "ai_vs_ai": "Computer vs Computer"

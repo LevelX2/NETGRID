@@ -40,9 +40,9 @@ describe("Sealed play controls", () => {
   });
 
   it.each([
-    ["de", de, "Corporation-Bot", "Gegner: Runner-Bot"],
-    ["en", en, "Corporation bot", "Opponent: Runner bot"],
-    ["fr", fr, "Bot Corpo", "Adversaire : bot Runner"],
+    ["de", de, "Korp-Bot", "Gegner: Runner-Bot"],
+    ["en", en, "Corp bot", "Opponent: Runner bot"],
+    ["fr", fr, "Bot de la Corpo", "Adversaire : bot du Runner"],
   ] as const)(
     "presents both opponent choices in %s without exposing a deck",
     (locale, messages, corpBot, runnerBot) => {

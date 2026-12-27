@@ -55,7 +55,7 @@ change bot decisions or block a legally playable start. The
 [UI terminology contract](../architecture/localization/translatable-ui.md#computer-player-terminology)
 separates humans, computer players and bots; the
 [local Firefox/screenshot matrix](../architecture/ui/bot-terminologie-abnahme.md)
-records the outstanding visual acceptance.
+describes the checks for translated labels, strategy details and reference images.
 
 The first section of [Phase 2](../architecture/deck-library/projekt-first-blood-phase-2.md)
 is integrated locally. [FB-07](../architecture/deck-library/first-blood-fb-07.md)

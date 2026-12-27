@@ -14,7 +14,7 @@ The Runner steals agendas from the Corp. The Corp installs agendas in remote for
 
 ![Local setup with Human vs Computer, Runner, Unlimited and the Original Set selected](https://raw.githubusercontent.com/LevelX2/NETGRID/main/docs/screenshots/en-setup.jpg)
 
-This example uses a local installation. The existing screenshot shows earlier AI labels; use the current labels in the steps above. The public beta requires an account and leaves **Computer vs Computer** off. You can still practise against the computer on either side.
+This example uses a local installation. The public beta requires an account and leaves **Computer vs Computer** off. You can still practise against the computer on either side.
 
 For a surprise opponent, open **Advanced options**, set **Computer decks** to **Deterministically random** and select **Hide the opposing deck’s name and icon**. You can still check your own deck in the player bar and match details. Oldboy 0.9 is the default Corp bot; Maestro 0.1 is experimental. The Runner-Bot plays the Runner side. For the selected deck, [Deck strategy support](Deck-building.md#deck-strategy-support) distinguishes verified strategy from card playability.
 

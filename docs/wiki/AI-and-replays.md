@@ -12,11 +12,11 @@ For other players’ games, open **Games → Completed**. Set **Game type** to *
 
 Use **Runner** or **Corp** to switch perspectives. Drag the slider to a turn or use **Play** and **Pause**. **Previous** and **Next step** move one step at a time. The circular arrow takes you back to the start.
 
-Here the Runner just stole *Priority Requisition* from R&D for three agenda points. The game log on the right shows what happened.
+In this replay, Nova is playing the Corp against the Runner bot. The game log shows that the Corp took a credit with each of its three actions.
 
-![Replay at step 20 with Runner selected, three agenda points and the stolen Priority Requisition in the preview](https://raw.githubusercontent.com/LevelX2/NETGRID/main/docs/screenshots/en-replay.jpg)
+![Runner bot vs Nova at step 7 of 8 with Runner selected and three credit gains in the game log](https://raw.githubusercontent.com/LevelX2/NETGRID/main/docs/screenshots/en-replay.jpg)
 
-Step back to the start of the run. Which fort was protected? In your own game, switch to **Corp** to see what the Corp had in hand. Then return to **Runner** and consider what you could have known before choosing R&D. Even a successful run can be a gamble.
+Step back to the mandatory draw. Switch to **Corp** to see which cards Nova could have installed. Return to **Runner** and check which forts are still unprotected. Where would you run first?
 
 ## Watch a game
 
@@ -24,9 +24,9 @@ Step back to the start of the run. Which fort was protected? In your own game, s
 
 Where the mode is available, open **Play → Computer vs Computer**, select the two decks and click **Watch simulation**. Use **Pause**, **Single step** and **Resume** to follow the action. For example, pause as the Runner approaches ICE. The turn still belongs to the Runner while the Corp decides whether to rez it.
 
-![Paused simulation on turn 20 with five forts and a preview of the Runner’s Snowball icebreaker](https://raw.githubusercontent.com/LevelX2/NETGRID/main/docs/screenshots/en-ai.jpg)
+![Paused simulation during a run on R&D with Oldboy, the Runner bot and the game log visible](https://raw.githubusercontent.com/LevelX2/NETGRID/main/docs/screenshots/en-ai.jpg)
 
-The existing screenshots show earlier interface labels. You can see both sides during the simulation. In a series, Computer A and Computer B identify participants independently of their current side. Each bot only has the information available to its own side. For an example of how that affects a plan, see [How the bots make decisions](How-the-AI-makes-decisions.md).
+You can see both sides during the simulation. In a series, Computer A and Computer B identify participants independently of their current side. Each bot only has the information available to its own side. For an example of how that affects a plan, see [How the bots make decisions](How-the-AI-makes-decisions.md).
 
 ## Keep a game for later
 

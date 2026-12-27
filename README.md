@@ -32,8 +32,6 @@ On Windows you can watch **Computer vs Computer** locally. Other servers can ena
 
 ![Local game setup with the Runner facing a Corp bot, the Original Set selected and one deck for each side](docs/screenshots/en-setup.jpg)
 
-*The existing illustrations show an earlier interface. Some labels still say AI; the instructions use the current names.*
-
 ## Play with friends or on your own
 
 - **Invite a friend.** Open **Play → Human vs Human**. For a link-only game, choose **Private** under **Access**. Click **Create lobby**, then **Copy link**. In a series you can swap sides after each game. **PIN required** restricts entry only. Spectating and replays remain public.
@@ -59,7 +57,7 @@ Play or watch live on a phone, tablet or computer. You can choose English, Germa
 
 ![Corp on turn 11 with five cards in HQ, four forts protected by ICE and Corporate Coup in the preview](docs/screenshots/en-corp.jpg)
 
-![Paused computer simulation with five data forts, a fully equipped rig and a preview of the Snowball icebreaker](docs/screenshots/en-ai.jpg)
+![Paused simulation with Oldboy and the Runner bot during a run on R&D](docs/screenshots/en-ai.jpg)
 
 ![The catalogue shows Arena Champion with its three subroutines, strength and rez cost](docs/screenshots/en-cards.jpg)
 
