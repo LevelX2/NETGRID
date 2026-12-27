@@ -85,6 +85,7 @@ export async function prepareLinuxGameIndex({
   out,
   indexFile,
   fetcher = globalThis.fetch,
+  fetchMetadata,
   current,
 }) {
   root = realpathSync(path.resolve(root));
@@ -109,7 +110,7 @@ export async function prepareLinuxGameIndex({
       validateLinuxGameIndex({ root, indexFile, current });
       copyFileSync(indexFile, target, constants.COPYFILE_EXCL);
     } else {
-      reader = createPublicAssetReader(fetcher);
+      reader = createPublicAssetReader(fetcher, fetchMetadata);
       await reader.getAsset(
         chosen.releaseTag,
         "game",
@@ -197,7 +198,7 @@ export function packageLinuxGameAssets({ root, out, selectedGame }) {
   return proof.gameAssets;
 }
 
-export async function main(args) {
+export async function main(args, fetchMetadata) {
   const options = {};
   for (let i = 0; i < args.length; i += 2) {
     const key = args[i],
@@ -209,6 +210,7 @@ export async function main(args) {
   if (!options["--root"] || !options["--out"]) fail("required_root_out");
   const result = await prepareLinuxGameIndex({
     root: options["--root"],
+    fetchMetadata,
     out: options["--out"],
     indexFile: options["--index"]
       ? path.resolve(options["--index"])

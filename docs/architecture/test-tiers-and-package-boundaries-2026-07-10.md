@@ -400,9 +400,11 @@ kein Nachweis funktionierender Produktfunktion, auch wenn der Sammelbefehl grün
 
 ### Parallele CI-Prüfungen und Pakettests
 
-Die manuelle CI und die PR-Prüfung führen zwei Typechecks, Bildprüfungen
-und Architektur samt Verträgen parallel aus. `Static checks and contracts`
-verlangt den Erfolg beider Typecheck-Jobs und der beiden weiteren Gruppen.
+Die manuelle CI und die PR-Prüfung führen zwei Typechecks, die beiden
+[Bildprüfungen](../runbooks/github-ci.md#bildprüfungen) und Architektur samt
+Verträgen parallel aus. `Static checks and contracts` verlangt den Erfolg
+aller fünf Jobs. Der Regressionsvergleich erwartet beide Bildjobs und
+akzeptiert `Asset checks` als gemeinsamen Bildjob nur in älteren Vergleichsläufen.
 `Typecheck (AI)` prüft ausschließlich `@netgrid/ai` mit dem Heaplimit des
 Pakets. `Typecheck (workspace and E2E)` prüft die übrigen Pakete einschließlich
 `next typegen` im Webpaket und anschließend separat `typecheck:e2e`. Der

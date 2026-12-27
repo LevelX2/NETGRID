@@ -302,6 +302,29 @@ test("reports the original failed image infrastructure step separately from abse
   );
   assert.deepEqual(logs, [20, 21]);
 });
+test("Actions metadata failures retain quota evidence without disclosing unrelated headers", () => {
+  assert.throws(
+    () =>
+      compareRuns(
+        run(2),
+        [],
+        () => [infraJob(20, job, webAssetStep)],
+        () =>
+          deniedLog(
+            " metadata_requests=1 x-ratelimit-limit=1000 x-ratelimit-remaining=0 x-private=synthetic-secret",
+          ).replace("anonymous_http:", "actions_http:"),
+      ),
+    (error) => {
+      assert.match(
+        error.message,
+        /actions_http:repository:403 metadata_requests=1 x-ratelimit-limit=1000 x-ratelimit-remaining=0/,
+      );
+      assert.doesNotMatch(error.report, /synthetic-secret/);
+      return true;
+    },
+  );
+});
+
 test("reports multiple infrastructure and incomplete-test failures separately, retaining only safe HTTP evidence", () => {
   const extra =
     " metadata_requests=1 x-ratelimit-remaining=0 x-ratelimit-reset=1798218013 retry-after=120 x-unrelated-secret=private-token";
@@ -426,10 +449,13 @@ test("matches every new shard against a complete unsplit main run and rejects a 
     (m) => m[1],
   );
   assert.equal(checks.length, 2);
+  const images = ["Game image checks", "Production image checks"];
+  for (const name of images)
+    assert.ok(workflow.split(/\r?\n/).includes("    name: " + name));
   const newNames = [
     ...ai(6),
     ...checks,
-    "Asset checks",
+    ...images,
     "Architecture and contracts",
     "Static checks and contracts",
     "Remaining workspace tests",
@@ -472,8 +498,22 @@ test("matches every new shard against a complete unsplit main run and rejects a 
       (id) => groups[id - 1],
       logs,
     );
+  const combined = [
+    ...current.filter(({ name }) => !images.includes(name)),
+    { ...failed(1), name: "Asset checks", conclusion: "success" },
+  ];
+  assert.match(compare(combined, current), /Vergleich mit \[Lauf #1/);
+  assert.throws(() => compare(combined, combined), /unvollständig/);
+  for (const missing of images) {
+    const partial = current.filter(({ name }) => name !== missing);
+    assert.throws(() => compare(combined, partial), /unvollständig/);
+    assert.match(
+      compare(combined, partial, current),
+      /Vergleich mit \[Lauf #1/,
+    );
+  }
   const previous = [
-    ...current.filter(({ name }) => !name.startsWith("AI tests")),
+    ...combined.filter(({ name }) => !name.startsWith("AI tests")),
     ...ai(5).map((name) => ({ ...failed(1), name, conclusion: "success" })),
   ];
   assert.match(compare(previous, current), /Vergleich mit \[Lauf #1/);

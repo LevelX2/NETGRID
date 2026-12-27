@@ -286,6 +286,48 @@ test("a verified decode is reused only after reading and hashing every edition a
   });
 });
 
+test("new identical editions share one successful decode in a parallel batch", async (t) => {
+  const f = await fixture(t);
+  const pixels = Buffer.alloc((756 * 4 + 1) * 1056);
+  pixels[4] = 255;
+  const bytes = await encodeFullCardImage(
+    Buffer.concat([
+      png.subarray(0, 33),
+      pngChunk("IDAT", deflateSync(pixels)),
+      pngChunk("IEND", Buffer.alloc(0)),
+    ]),
+  );
+  await f.manifest(f.pending, 2, bytes);
+  await activateCardImageManifests({
+    root: f.root,
+    onValidation: (report) =>
+      assert.deepEqual(report, { files: 4, decoded: 1 }),
+  });
+});
+
+test("parallel decodes report the first invalid edition and never cache a failed decode", async (t) => {
+  const f = await fixture(t);
+  const broken = Buffer.from(webp);
+  broken[20] ^= 0xff; // Corrupt the image payload while retaining the complete RIFF container.
+  const data = await f.manifest(f.pending, 2, broken);
+  const later = Buffer.from("truncated");
+  const sha256 = createHash("sha256").update(later).digest("hex");
+  const file = `generated-pending/pending-en-${sha256.slice(0, 16)}.webp`;
+  data.cards[0].en = { file, sha256 };
+  await f.put("data/local-assets/card-images/" + file, later);
+  await f.json("data/card-assets/pending/cards.images.json", data);
+  for (let attempt = 0; attempt < 2; attempt++)
+    await assert.rejects(activateCardImageManifests({ root: f.root }), {
+      code: "CARD_IMAGE_WEBP_INVALID",
+      file: "data/local-assets/card-images/" + data.cards[0].de.file,
+    });
+  assert.equal(await readFile(path.join(f.root, output), "utf8"), f.liveSource);
+  assert.equal(
+    await readFile(path.join(f.root, browserOutput), "utf8"),
+    f.liveBrowserSource,
+  );
+});
+
 test("a changed image cannot be activated under the old hash", async (t) => {
   const f = await fixture(t);
   const data = await f.manifest(f.pending, 2);

@@ -116,6 +116,7 @@ export async function deliverCardAssets({
   configureWorkspace,
   current,
   fetcher = globalThis.fetch,
+  fetchMetadata,
 }) {
   if (!["game", "production"].includes(kind)) fail("kind");
   if (
@@ -154,7 +155,7 @@ export async function deliverCardAssets({
   };
   const cacheIndex = path.join(packages, chosen.indexName),
     stageIndex = path.join(stage, chosen.indexName);
-  const reader = createPublicAssetReader(fetcher);
+  const reader = createPublicAssetReader(fetcher, fetchMetadata);
   let indexDownloaded = false,
     selection;
   const downloaded = [];
@@ -280,7 +281,7 @@ function parseArgs(args) {
   if (required.some((name) => !opts[name])) fail("required_arguments");
   return opts;
 }
-export async function main(args) {
+export async function main(args, fetchMetadata) {
   const opts = parseArgs(args);
   if (!["game", "production"].includes(opts.kind)) fail("kind");
   const collector =
@@ -301,6 +302,7 @@ export async function main(args) {
     target: opts.target,
     packages: opts.packages,
     configureWorkspace: opts["configure-workspace"],
+    fetchMetadata,
     current: current.bindings,
   });
   console.log(JSON.stringify(result));
