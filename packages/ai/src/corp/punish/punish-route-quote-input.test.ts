@@ -29,6 +29,9 @@ import {
   residentPlanPortfolioSnapshot,
 } from "../../plans/resident-plan-portfolio-memory";
 import type { PunishState } from "./punish-types";
+import { withDecisionDerivedCache } from "../../decision-derived-cache";
+import { corpPunishQuoteRequestExists } from "./punish-signals";
+import * as routeDiscovery from "./punish-route-quote-input";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
 import {
   buildBoundedCorpPunishRouteRequests,
@@ -520,6 +523,38 @@ describe("decision-local Corp punish route quote input", () => {
     ];
 
     expect(buildBoundedCorpPunishRouteRequests(input)).toEqual([]);
+  });
+
+  it("shares discovery only within one decision and never infers a complete route from a request", () => {
+    const input = punishInput({ runnerTags: 1, runnerHandCount: 3 });
+    const empty = structuredClone(input);
+    empty.playerView.own.gripOrHq = [];
+    const incomplete = withDecisionLocalCorpPunishRouteQuotes(
+      input,
+      (request) => incompleteQuote(request, "source_condition_unsatisfied"),
+    );
+    expect(incomplete.playerView.corpPunishRouteQuoteSet?.complete).toBe(false);
+    const search = vi.spyOn(
+      routeDiscovery,
+      "buildBoundedCorpPunishRouteRequests",
+    );
+    try {
+      withDecisionDerivedCache(() => {
+        expect(corpPunishQuoteRequestExists(incomplete)).toBe(true);
+        expect(search).not.toHaveBeenCalled();
+        expect(corpPunishQuoteRequestExists(input)).toBe(true);
+        expect(corpPunishQuoteRequestExists(input)).toBe(true);
+        expect(corpPunishQuoteRequestExists(empty)).toBe(false);
+        expect(corpPunishQuoteRequestExists(empty)).toBe(false);
+        expect(search).toHaveBeenCalledTimes(2);
+      });
+      withDecisionDerivedCache(() => {
+        expect(corpPunishQuoteRequestExists(input)).toBe(true);
+        expect(search).toHaveBeenCalledTimes(3);
+      });
+    } finally {
+      search.mockRestore();
+    }
   });
 
   it("keeps a complete sibling when another quoted route is canonically incomplete", () => {

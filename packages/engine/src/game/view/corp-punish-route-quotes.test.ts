@@ -375,6 +375,122 @@ describe("Corp punish-route quote request", () => {
       expect(state).toEqual(before);
     },
   );
+  it.each([0, 1])(
+    "counts only affordable public prevention through two hits with %i runner credits",
+    (credits) => {
+      const state = corpActionState("liquid-prevention");
+      state.runner.tags = 1;
+      state.runner.credits = credits;
+      const leland = addConcealedRunnerResource(state, 379, "leland");
+      state.cardInstances[leland]!.faceup = true;
+      state.cardInstances[leland]!.rezzed = true;
+      const small = addCorpCardToHqForTest(state, 513, "two");
+      const large = addCorpCardToHqForTest(state, SCORCHED, "four");
+      const request = routeRequest(state, [
+        step(state, "first", 0, "meat_damage", small),
+        step(state, "second", 1, "meat_damage", large),
+      ]);
+      const before = structuredClone(state);
+      const result = quoteCorpPunishRoute(state, request);
+      expect(result).toMatchObject({
+        ok: true,
+        quote: {
+          complete: true,
+          damageEnvelope: {
+            effectiveDamage: { minimum: 6 - credits, maximum: 6 },
+            visiblePrevention: { maximumPreventableDamage: credits },
+          },
+        },
+      });
+      expect(state).toEqual(before);
+      const hidden = addConcealedRunnerResource(state, 190, "hidden");
+      expect(state.cardInstances[hidden]!.faceup).toBe(false);
+      expect(quoteCorpPunishRoute(state, request)).toEqual(result);
+    },
+  );
+
+  it.each([
+    { profile: "classic_blind", bid: 1 },
+    { profile: "modern_open", bid: 0 },
+  ] as const)(
+    "binds the installed trace to source, ability, action and state under $profile",
+    ({ profile, bid }) => {
+      const state = corpActionState("installed-trace");
+      state.traceRulesProfile = profile;
+      state.corp.clicks = 2;
+      state.corp.credits = 4;
+      state.runner.credits = 1;
+      const id = activeRemoteSource(state, 522);
+      const damage = addCorpCardToHqForTest(state, SCORCHED, "scorched");
+      const action = getLegalActions(state, "corp").find(
+        (a) => a.source === id && a.type === "activated_card_ability",
+      )!;
+      const head = {
+        ...canonicalStep(
+          "trace",
+          0,
+          "trace_tag",
+          id,
+          522,
+          "abilities_activated_corp_main_trace",
+        ),
+        currentLegalActionId: action.actionId,
+      };
+      const request = routeRequest(state, [
+        head,
+        step(state, "damage", 1, "meat_damage", damage),
+      ]);
+      const before = structuredClone(state);
+      expect(quoteCorpPunishRoute(state, request)).toMatchObject({
+        ok: true,
+        quote: {
+          complete: true,
+          totalClicks: 2,
+          traceBid: { amount: bid },
+          responsePaymentEnvelope: { totalCorpCredits: { maximum: 3 + bid } },
+          tagOutcomeEnvelope: { addedTags: { minimum: 1, maximum: 1 } },
+          damageEnvelope: { effectiveDamage: { minimum: 4 } },
+          steps: [
+            { currentLegalAction: { actionId: action.actionId, source: id } },
+            {},
+          ],
+        },
+      });
+      expect(state).toEqual(before);
+      for (const change of [
+        "inactive",
+        "foreign",
+        "wrong_action",
+        "wrong_ability",
+        "no_slot",
+      ]) {
+        const copy = structuredClone(state);
+        const probe = structuredClone(request);
+        if (change === "inactive") copy.cardInstances[id]!.rezzed = false;
+        if (change === "foreign") copy.cardInstances[id]!.controller = "runner";
+        if (change === "no_slot") copy.corp.servers.at(-1)!.root = [];
+        if (change === "wrong_action")
+          probe.steps[0]!.currentLegalActionId = "wrong";
+        if (change === "wrong_ability")
+          probe.steps[0]!.sourceCapabilityId =
+            probe.steps[1]!.sourceCapabilityId;
+        expect(quoteCorpPunishRoute(copy, probe), change).toMatchObject({
+          ok: true,
+          quote: { complete: false },
+        });
+      }
+      expect(
+        quoteCorpPunishRoute(state, {
+          ...request,
+          stateVersion: state.stateVersion + 1,
+        }),
+      ).toMatchObject({
+        ok: false,
+        error: { code: "ERR_STALE_STATE" },
+      });
+    },
+  );
+
   it("certifies a scored activated trace head and the following damage", () => {
     const state = corpActionState("scored-trace-head");
     state.corp.clicks = 2;
@@ -1679,12 +1795,8 @@ describe("Corp punish-route quote request", () => {
   });
 });
 
-function agendaFundedDamageState() {
-  const state = corpActionState("sp-848-agenda-funded-damage");
-  state.runner.tags = 2;
-  state.corpBonusAgendaPoints = 3;
-  const definitionId = 539;
-  const id = addCorpCardToHqForTest(state, definitionId, "rock");
+function activeRemoteSource(state: GameState, definitionId: CardDefinitionId) {
+  const id = addCorpCardToHqForTest(state, definitionId, "remote-source");
   state.corp.hq = state.corp.hq.filter((cardId) => cardId !== id);
   state.corp.servers.push({
     id: "r1",
@@ -1700,6 +1812,15 @@ function agendaFundedDamageState() {
   };
   state.cardInstances[id]!.faceup = true;
   state.cardInstances[id]!.rezzed = true;
+  return id;
+}
+
+function agendaFundedDamageState() {
+  const state = corpActionState("sp-848-agenda-funded-damage");
+  state.runner.tags = 2;
+  state.corpBonusAgendaPoints = 3;
+  const definitionId = 539;
+  const id = activeRemoteSource(state, definitionId);
   const action = getLegalActions(state, "corp").find(
     (a) =>
       a.source === id && a.payload?.v1920AssetAbility === "tagged_meat_damage",

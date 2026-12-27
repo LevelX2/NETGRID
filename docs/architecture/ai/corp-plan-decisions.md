@@ -573,6 +573,10 @@ Zeithorizont und dem Vergleich von Wert, Klicks, Credits und Schaden.
 Ist bereits eine solche Folge finanzierbar oder ausführbar, entfällt die
 zusätzliche Suche nach einer fehlenden Komponente. Eigenständige
 Vorbereitungen und das Entfernen von Ressourcen können parallel bestehen.
+Für die Zuordnung weiterer Aktionen belegt bereits eine gültige Antwort,
+dass eine Anfrage vorlag. Eine unvollständige Auskunft bleibt als solche
+erkennbar. Ohne Antwort wird die Existenz einer Anfrage für dieselbe
+Eingabe innerhalb der Entscheidung nur einmal bestimmt.
 
 **Übergabe.** [`punishCampaignModule`](../../../packages/ai/src/corp/punish/punish-campaign-plan-module.ts)
 hält Ziel und Bedarf. Bei einer gebundenen Folge oder einem Ziehbedarf
