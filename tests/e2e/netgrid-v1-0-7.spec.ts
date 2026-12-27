@@ -7,17 +7,31 @@ import {
   PRODUCT_DEFAULT_CORP_SNAPSHOT_ID,
   PRODUCT_DEFAULT_RUNNER_SNAPSHOT_ID,
 } from "../../packages/runtime-data/src/product-default-decks";
-import { BASE_URL, createHumanVsAiGame, createHumanVsHumanLobby, expectActiveBoardBasics, expectNoCriticalLayoutOverflow, joinHumanVsHumanLobby, newContextPage, readyAndWaitForActive } from "./helpers/match-flow";
+import {
+  BASE_URL,
+  createHumanVsAiGame,
+  createHumanVsHumanLobby,
+  expectActiveBoardBasics,
+  expectNoCriticalLayoutOverflow,
+  joinHumanVsHumanLobby,
+  newContextPage,
+  readyAndWaitForActive,
+} from "./helpers/match-flow";
 import { VIEWPORTS } from "./helpers/viewports";
 import { mockDiagnosticAccount } from "./helpers/diagnostic-account";
+import type { requestDeckProfile } from "../../apps/web/features/decks/deck-strategy-profile-request";
 
 test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
-  test("Startseite und Deckeditor laden nur ihre Katalogdaten", async ({ page }) => {
+  test("Startseite und Deckeditor laden nur ihre Katalogdaten", async ({
+    page,
+  }) => {
     const switchRole = await mockDiagnosticAccount(page);
     await page.route("**/api/account/decks", (route) => {
       const request = route.request();
       if (request.method() === "GET")
-        return route.fulfill({ json: { decks: [], quota: { limit: 50, used: 0, remaining: 50 } } });
+        return route.fulfill({
+          json: { decks: [], quota: { limit: 50, used: 0, remaining: 50 } },
+        });
       if (request.method() !== "POST") return route.continue();
       const now = new Date().toISOString();
       const deck = {
@@ -30,7 +44,14 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
       };
       return route.fulfill({
         json: {
-          deck: { cloudDeckId: deck.deckId, deckVersion: 1, deck, validationStatus: deck.validationStatus, createdAt: now, updatedAt: now },
+          deck: {
+            cloudDeckId: deck.deckId,
+            deckVersion: 1,
+            deck,
+            validationStatus: deck.validationStatus,
+            createdAt: now,
+            updatedAt: now,
+          },
           quota: { limit: 50, used: 1, remaining: 49 },
         },
       });
@@ -42,31 +63,48 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
     await page.route("**/api/decks/strategy-profile", (route) => {
       profileRequests++;
       return route.fulfill({
-        json: { status: "unavailable", reason: "Diagnose-Testantwort" },
+        json: {
+          response: {
+            schemaVersion: "ai007-deck-strategy-viewer-response-v1",
+            taskId: "AI007",
+            status: "unavailable",
+            reason: "Diagnose-Testantwort",
+          },
+          firstBlood: {
+            status: "unavailable",
+            problems: ["diagnostic_fixture"],
+          },
+        } satisfies Awaited<ReturnType<typeof requestDeckProfile>>,
       });
     });
     const requests: string[] = [];
-    // Count completed transfers, excluding aborted Strict Mode requests.
-    page.on("requestfinished", (request) => {
+    // Check which resources are requested. Remounts and cache revalidation may
+    // request the same presentation index again.
+    page.on("request", (request) => {
       const { pathname, search } = new URL(request.url());
-      if (pathname.startsWith("/api/cards/catalog")) requests.push(pathname + search);
+      if (pathname.startsWith("/api/cards/catalog"))
+        requests.push(pathname + search);
     });
     const presentation = page.waitForResponse(
       (response) =>
-        new URL(response.url()).pathname === "/api/cards/catalog/presentation" &&
-        response.ok(),
+        new URL(response.url()).pathname ===
+          "/api/cards/catalog/presentation" && response.ok(),
     );
     await page.goto(BASE_URL);
     await presentation;
     await expect(page.getByTestId("setup-screen")).toBeVisible();
-    await expect.poll(() => requests).toEqual(["/api/cards/catalog/presentation"]);
+    await expect
+      .poll(() => [...new Set(requests)])
+      .toEqual(["/api/cards/catalog/presentation"]);
 
     const deckCatalog = page.waitForResponse(
       (response) =>
         new URL(response.url()).pathname === "/api/cards/catalog/decks" &&
         response.ok(),
     );
-    await page.getByRole("button", { name: "Deck-Editor", exact: true }).click();
+    await page
+      .getByRole("button", { name: "Deck-Editor", exact: true })
+      .click();
     await deckCatalog;
     await page
       .getByRole("button", { name: "Neues Runner-Deck", exact: true })
@@ -81,7 +119,7 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
       "hosting capacity",
     );
     await page.getByRole("button", { name: "Spiel", exact: true }).click();
-    expect(requests).toEqual([
+    expect([...new Set(requests)]).toEqual([
       "/api/cards/catalog/presentation",
       "/api/cards/catalog/decks",
     ]);
@@ -91,12 +129,21 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
     expect(requests).toContain("/api/cards/catalog/presentation?view=browse");
     expect(profileRequests).toBe(0);
 
-    await page.getByRole("button", { name: "Deck-Editor", exact: true }).click();
-    await page.getByRole("button", { name: "KI-Deckprofil ausklappen" }).click();
-    await expect(page.getByTestId("deck-strategy-profile")).toContainText("Diagnose-Testantwort");
+    await page
+      .getByRole("button", { name: "Deck-Editor", exact: true })
+      .click();
+    await page
+      .getByRole("button", { name: "KI-Deckprofil ausklappen" })
+      .click();
+    await expect(page.getByTestId("deck-strategy-profile")).toContainText(
+      "Diagnose-Testantwort",
+    );
     expect(profileRequests).toBe(1);
     await switchRole("user");
-    await expect(page.locator(".playerIdentity")).toHaveAttribute("title", "Test user");
+    await expect(page.locator(".playerIdentity")).toHaveAttribute(
+      "title",
+      "Test user",
+    );
     await expect(page.getByTestId("deck-strategy-profile")).toHaveCount(0);
   });
 

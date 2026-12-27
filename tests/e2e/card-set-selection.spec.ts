@@ -1,10 +1,19 @@
 import { expect, test, type Locator } from "@playwright/test";
-import { SELECTABLE_CARD_SETS } from "../../packages/shared/src/card-sets";
+import {
+  BASE_CARD_SET_ID,
+  SELECTABLE_CARD_SETS,
+} from "../../packages/shared/src/card-sets";
+import { DEFAULT_RULES_FORMAT } from "../../packages/shared/src/rules-format";
+import type { AccountMatchStartPreferences } from "../../apps/web/features/account/account-match-start-preferences-client";
 import de from "../../apps/web/messages/de.json" with { type: "json" };
 import en from "../../apps/web/messages/en.json" with { type: "json" };
 import fr from "../../apps/web/messages/fr.json" with { type: "json" };
 import { MATCH_START_SETTINGS_STORAGE_KEY } from "../../apps/web/lib/storage-keys";
-import { BASE_URL, selectMatchStartDeck, waitForMatchStartPreferences } from "./helpers/match-flow";
+import {
+  BASE_URL,
+  selectMatchStartDeck,
+  waitForMatchStartPreferences,
+} from "./helpers/match-flow";
 
 test("Eine ungültige Account-Setauswahl gelangt nicht in den Seitenzustand", async ({
   page,
@@ -26,39 +35,53 @@ test("Eine ungültige Account-Setauswahl gelangt nicht in den Seitenzustand", as
   expect(login.ok()).toBe(true);
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
+  const validPreferences = {
+    schemaVersion: "netgrid-account-match-start-preferences-v1",
+    playMode: "human_vs_ai",
+    humanSideSelection: "runner",
+    humanAiSideSelection: "runner",
+    matchFormat: "rules_match",
+    seriesGamesPlanned: 2,
+    matchCardPool: "originalset",
+    rulesFormatId: DEFAULT_RULES_FORMAT,
+    traceRulesProfile: "modern_open",
+    runnerDifficulty: "normal",
+    corpDifficulty: "normal",
+    aiDeckPolicy: "selected",
+    countdownSeconds: 3,
+    playerClockMode: "none",
+    playerClockMinutes: 15,
+    playerClockGraceSeconds: 5,
+  } satisfies AccountMatchStartPreferences;
   await page.route("**/api/account/match-start-preferences", (route) => {
     if (route.request().method() !== "GET") return route.continue();
     return route.fulfill({
       json: {
         preferences: {
-          schemaVersion: "netgrid-account-match-start-preferences-v1",
-          playMode: "human_vs_ai",
-          humanSideSelection: "runner",
-          humanAiSideSelection: "runner",
-          matchFormat: "rules_match",
-          seriesGamesPlanned: 2,
+          ...validPreferences,
           matchCardPool: "originalset_classic_proteus_maintenance_window",
-          traceRulesProfile: "modern_open",
-          runnerDifficulty: "normal",
-          corpDifficulty: "normal",
-          aiDeckPolicy: "selected",
-          countdownSeconds: 3,
-          playerClockMode: "none",
-          playerClockMinutes: 15,
-          playerClockGraceSeconds: 5,
         },
         invalidDeckSlots: [],
       },
     });
   });
   await page.goto(BASE_URL);
+  await expect(page.locator(".entryTabs .playerIdentity")).toBeVisible();
   await page.getByRole("button", { name: "Spiel", exact: true }).click();
   await expect(
-    page.getByRole("alert").filter({ hasText: de.Notices.preferencesLoadFailed }),
+    page
+      .getByRole("alert")
+      .filter({ hasText: de.Notices.preferencesLoadFailed }),
   ).toBeVisible({ timeout: 45_000 });
   await expect(page.getByTestId("setup-screen")).toBeVisible();
   const disclosure = page.locator(".cardSetPickerDisclosure");
   await disclosure.locator("summary").click();
+  await expect(
+    page.getByTestId("match-card-pool-" + BASE_CARD_SET_ID),
+  ).toBeChecked();
+  await expect(
+    page.getByTestId("match-card-pool-maintenance-window"),
+  ).not.toBeChecked();
   await page.getByTestId("match-card-pool-maintenance-window").check();
   await expect(
     page.getByTestId("match-card-pool-maintenance-window"),
@@ -66,6 +89,9 @@ test("Eine ungültige Account-Setauswahl gelangt nicht in den Seitenzustand", as
   expect(errors).toEqual([]);
   await page.unroute("**/api/account/match-start-preferences");
   await page.reload();
+  await expect(page.locator(".entryTabs .playerIdentity")).toBeVisible();
+  await page.getByRole("button", { name: "Spiel", exact: true }).click();
+  await waitForMatchStartPreferences(page);
   await expect(page.getByTestId("setup-screen")).toBeVisible();
   await expect(disclosure.locator("summary")).toHaveText(
     de.CardSets.selectedCount
@@ -73,7 +99,9 @@ test("Eine ungültige Account-Setauswahl gelangt nicht in den Seitenzustand", as
       .replace("{total}", String(SELECTABLE_CARD_SETS.length)),
   );
   await expect(
-    page.getByRole("alert").filter({ hasText: de.Notices.preferencesLoadFailed }),
+    page
+      .getByRole("alert")
+      .filter({ hasText: de.Notices.preferencesLoadFailed }),
   ).toHaveCount(0);
   expect(errors).toEqual([]);
 });

@@ -18946,6 +18946,69 @@ class ActionDeltaTrackingStorage implements MultiplayerStorage {
 }
 
 describe("private three-level window hold", () => {
+  it("saves window hold before a SQLite lobby has a state version and rejects a stale baseline", async () => {
+    const dir = await tempStorageDir();
+    const storage = new SqliteMatchStorage({
+      dbPath: join(dir, "pending-window-hold.sqlite"),
+      backupDir: join(dir, "backups"),
+    });
+    try {
+      const service = new MultiplayerService(storage, {
+        tokenSalt: "pending-window-hold-sqlite",
+      });
+      const created = await service.createMatch({
+        mode: "human_vs_human",
+        hostSide: "runner",
+        participantADecks: {},
+      });
+      expect(created.matchStatus).toBe("pending");
+      const db = new DatabaseSync(join(dir, "pending-window-hold.sqlite"), {
+        readOnly: true,
+      });
+      try {
+        expect(
+          db
+            .prepare(
+              "SELECT state_version AS version FROM matches WHERE match_id = ?",
+            )
+            .get(created.matchId)?.version,
+        ).toBeNull();
+      } finally {
+        db.close();
+      }
+      const before = await storage.load(created.matchId);
+      const stale = await storage.loadForConnection(created.matchId);
+      if (!before || !stale) throw new Error("Missing pending SQLite lobby");
+      expect(
+        await service.setWindowHoldMode(
+          {
+            matchId: created.matchId,
+            side: "runner",
+            sessionToken: created.hostSessionToken,
+          },
+          "reinforced",
+        ),
+      ).toEqual({
+        matchId: created.matchId,
+        side: "runner",
+        mode: "reinforced",
+      });
+      expect(await storage.load(created.matchId)).toEqual({
+        ...before,
+        windowHoldModes: { runner: "reinforced" },
+      });
+      stale.windowHoldModes = { runner: "off" };
+      await expect(storage.saveWindowHoldModes(stale)).rejects.toMatchObject({
+        code: "action_persistence_conflict",
+      });
+      expect((await storage.load(created.matchId))?.windowHoldModes).toEqual({
+        runner: "reinforced",
+      });
+    } finally {
+      storage.close();
+    }
+  });
+
   it("keeps independent preferences out of opponent payloads and preserves them over undo and reconnect", async () => {
     const { service, matchId, corp, runner } = await joinedMatch(
       "window-hold-private",
