@@ -42,9 +42,16 @@ schließt Phase 1 ab. Nach Korrekturen bei Zugriffsersatz, Aktivierung und
 ICE-Unterstützung bestanden alle 18 Pflichtgruppen der neuen freien Listen.
 Der Vergleich aller 139 Anleitungen grenzt verbleibende Lücken ein.
 278 Profilvergleiche und 25 Entscheidungspaare einschließlich Wiederaufnahme
-und Vorschau zeigen keine Verhaltensänderung. Der
-[Einstieg in Phase 2](../architecture/deck-library/projekt-first-blood.md#möglicher-einstieg-in-phase-2)
-ist geplant. Die spielende KI nutzt die neuen Befunde weiterhin nicht.
+und Vorschau zeigen keine Verhaltensänderung.
+
+Der [Arbeitsplan für Phase 2](../architecture/deck-library/projekt-first-blood-phase-2.md)
+ist nach dem [Review](../architecture/deck-library/first-blood-phase-2-review.md)
+festgelegt. Alle Pakete sind offen. Der [Startauftrag für FB-07](../architecture/deck-library/first-blood-phase-2-start.md)
+umfasst die Diagnose des verpassten Runner-Siegs und eine unabhängige
+Prüfung von Maestros Vorschau bei Vapor Ops. Nach FB-08 folgt die erste
+Einzelabnahme in FB-14. Erst dann über zusätzliches Deckwissen (FB-09
+bis FB-11) und mehrzügige Planung (FB-12 und FB-13) entscheiden.
+Die spielende KI bleibt unverändert.
 
 ## Deckleistung
 

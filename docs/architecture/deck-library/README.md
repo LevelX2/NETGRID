@@ -90,6 +90,13 @@ Die [Abnahme in FB-06](first-blood-fb-06.md) schließt Phase 1 ab.
 Zugriffsersatz und ICE-Unterstützung sind korrigiert. Die KI bleibt unverändert.
 Anleitungen bleiben Standarddecks vorbehalten.
 
+Der [Arbeitsplan für Phase 2](projekt-first-blood-phase-2.md) beginnt mit
+dem übersehenen Publicity-Sieg des Runners und einer getrennten Prüfung
+von Maestros Vorschau. Die [Reviewentscheidungen](first-blood-phase-2-review.md)
+begründen die erste Abnahme nach FB-08. Über zusätzliches Deckwissen und
+mehrzügige Planung entscheiden wir danach je Fähigkeit.
+Der [Startprompt](first-blood-phase-2-start.md) umfasst ausschließlich FB-07.
+
 Die [interne Übersicht](deck-purpose-classification.md) unterscheidet Turnier-,
 Allround-, Einsteiger-, Fun-, Experimental- und Kartentestdecks. Bei unklarer
 Absicht bleibt der Zweck offen. Deckauswahl und Editor zeigen die Hauptklasse,
