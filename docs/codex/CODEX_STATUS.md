@@ -27,6 +27,16 @@ Check the current contract and code before acting on a snapshot.
 
 ## Active projects
 
+### Enemy
+
+[Enemy](../architecture/ai/projekt-enemy.md) is a first proposal for both
+sides. It asks which opposing strategies, threats and responses a player
+can infer from observed cards and actions, including opportunities the
+opponent passed up. First Blood covers the player's own deck. Meister
+and the Corp planners own Corp decisions. Runner decisions stay with
+the Runner planners. EN-01 would check what each side already knows
+before a decision. No gameplay changes or new trials have started.
+
 ### First Blood
 
 [Phase 1](../architecture/deck-library/projekt-first-blood.md) is complete
