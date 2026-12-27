@@ -26,10 +26,11 @@ fasst seit der ersten öffentlichen Beta am 24.12.2026 (Build 12913)
 einen älteren Stand haben. Die Seite wird direkt im separaten Wiki-Repository
 gepflegt. Bei einem Abgleich mit `docs/wiki/` die Tagesseite erhalten.
 
-Die lokale Codex-Automatisierung „NETGRID · Tägliche Update History im Wiki“
-läuft um 03:00 Uhr (Europe/Berlin) und holt fehlende abgeschlossene Tage nach.
-Grundlage ist jeweils der letzte Commit vor Mitternacht entlang der ersten
-Eltern von `main`. Die neue Spanne reicht vom letzten Build des Vortags plus
+Dot führt „NETGRID Update History veröffentlichen“ täglich um 03:00 Uhr
+(Europe/Berlin) in der Cloud aus. Maßgeblich ist der auf GitHub verfügbare
+Stand von `LevelX2/NETGRID` auf `main`. Fehlende abgeschlossene Tage und
+verspätete Pushes nachholen. Grundlage ist jeweils der letzte Commit vor
+Mitternacht entlang der ersten Eltern von `main`. Die neue Spanne reicht vom letzten Build des Vortags plus
 eins bis einschließlich `git rev-list --count <Tagesendstand>`. Für den Inhalt
 zählen alle neu erreichbaren Commits einschließlich der gemergten Zweige
 und die tatsächliche Änderung gegenüber dem Vortag.
@@ -39,6 +40,13 @@ voranstellen. Zusammengehöriges in möglichst drei bis zehn Punkten bündeln.
 Tage ohne Änderungen für Spielende auslassen. Nur `Update-History.md` im
 Wiki aktualisieren und die öffentliche Seite prüfen. Die Freigabe für diese
 Routine umfasst keine anderen Seiten, Releases oder Deployments.
+
+Bis zur ersten bestätigten Veröffentlichung durch Dot prüft die lokale
+Codex-Automatisierung um 04:00 Uhr die Rückgabe im Netgrid-Space, die
+Wiki-Revision und den öffentlichen Tagesabschnitt. Sie übernimmt nur
+fehlende Einträge, wenn Dot nicht mehr daran arbeitet. Nach dem ersten
+bestätigten Erfolg von Dot deaktiviert sie sich. Ein unveränderter Lauf
+oder eine lokale Veröffentlichung genügt dafür nicht.
 
 ## Tag und Entwurf vorbereiten
 
