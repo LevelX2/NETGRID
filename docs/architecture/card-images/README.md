@@ -48,8 +48,8 @@ selected inventories illustrate the difference.
 
 | Index | Contents | Bindings |
 | --- | --- | ---: |
-| `assets-game-v4` | 976 printings × 3 languages and 2 language-neutral system identities | 2,930 |
-| `assets-production-v4` | 976 illustrations, 5 crop sources and 2 render sources | 983 |
+| `assets-game-v5` | 976 printings × 3 languages and 2 language-neutral system identities | 2,930 |
+| `assets-production-v5` | 976 illustrations, 5 crop sources and 2 render sources | 983 |
 
 Five paths occur in both inventories, giving 3,908 distinct source paths.
 For MW-C69 and MW-C72, the original inputs for cropping appear only in
