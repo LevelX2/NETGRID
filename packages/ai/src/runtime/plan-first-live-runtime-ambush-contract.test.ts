@@ -1,5 +1,5 @@
 import { expectCurrentPlanBinding } from "../test-fixtures/current-plan-binding.test-support";
-import { planInstanceIdForProposal } from "../plans/plan-instance";
+import { expectedPlanId } from "../test-fixtures/expected-plan-id.test-support";
 import type {
   AiDecision,
   AiDecisionInput,
@@ -24,18 +24,19 @@ import type { AiDecisionInputWithDeckCapabilities } from "./ai-decision-input";
 import { createSemanticRuntimeDecisionContext } from "./semantic-runtime-decision-context";
 import type { SemanticRuntimeDecisionContextDependencies } from "./semantic-runtime-decision-context";
 
-function ambushRootId(card: VisibleCard) {
-  return planInstanceIdForProposal({
-    moduleId: "corp.ambush_and_bluff",
-    dedupeKey: `ambush:${card.instanceId}`,
-  });
+function expectedAmbushKey(card: VisibleCard, serverId: string) {
+  // Only an existing fort has a concrete site before installation.
+  return serverId === "new_remote"
+    ? `ambush:${card.instanceId}`
+    : `ambush:${card.instanceId}:${serverId}`;
+}
+
+function ambushRootId(card: VisibleCard, serverId: string) {
+  return expectedPlanId("corp.ambush_and_bluff", expectedAmbushKey(card, serverId));
 }
 
 function scoreId(card: VisibleCard, serverId: "new_remote" | "r1") {
-  return planInstanceIdForProposal({
-    moduleId: "corp.score_agenda",
-    dedupeKey: `agenda:${card.instanceId}:${serverId}`,
-  });
+  return expectedPlanId("corp.score_agenda", `agenda:${card.instanceId}:${serverId}`);
 }
 
 function expectAmbushSetup(
@@ -45,14 +46,14 @@ function expectAmbushSetup(
   install: LegalAction,
 ) {
   const serverId = install.payload!.serverId;
-  expect(typeof serverId).toBe("string");
+  if (typeof serverId !== "string") throw Error("Missing Ambush install site");
   const { root, executor, action, portfolio } = expectCurrentPlanBinding(
     input,
     decision,
     { root: "corp.ambush_and_bluff", executor: "corp.ambush_and_bluff" },
   );
   expect(root).toMatchObject({
-    instanceId: ambushRootId(trap),
+    instanceId: ambushRootId(trap, serverId),
     target: { kind: "server", id: serverId },
     moduleState: {
       kind: "ambush",
@@ -61,10 +62,10 @@ function expectAmbushSetup(
   });
   expect(portfolio.rootForegroundInstanceId).toBe(root.instanceId);
   expect(executor).toMatchObject({
-    instanceId: planInstanceIdForProposal({
-      moduleId: "corp.ambush_and_bluff",
-      dedupeKey: `ambush:${trap.instanceId}:setup:${serverId}`,
-    }),
+    instanceId: expectedPlanId(
+      "corp.ambush_and_bluff",
+      `${expectedAmbushKey(trap, serverId)}:setup:${serverId}`,
+    ),
     parentInstanceId: root.instanceId,
     target: { kind: "server", id: serverId },
     moduleState: { kind: "ambush_setup" },
@@ -167,7 +168,9 @@ describe("plan-first Corp ambush preplanning contract", () => {
         (instance) => instance.moduleId === "corp.ambush_and_bluff",
       ),
     ).toBe(false);
-    expect(portfolio?.rootForegroundInstanceId).not.toBe(ambushRootId(trap));
+    expect(portfolio?.rootForegroundInstanceId).not.toBe(
+      ambushRootId(trap, "new_remote"),
+    );
     expect(
       portfolio?.instances.find(
         (instance) => instance.instanceId === scoreId(trap, "new_remote"),
