@@ -4894,12 +4894,12 @@
       "playCost": "X",
       "sourceText": "Play only if Runner is tagged. Trash X pieces of hardware, other than cybernetics.",
       "localizedRulesText": "Spiele diese Karte nur, falls der Runner getaggt ist. Trashe X Hardwarekarten außer Cybernetik.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Minimal optical video art circa 1994. A single vivid phosphor image, harsh line breakup and analogue feedback in great expanses of black. No room or TV casing. A schematic city at night made of yellow points suddenly goes dark in expanding concentric squares around an electric blue short. High aerial. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Use case: illustration-story. One finished full bleed ORIGINAL illustration only, for a 1996 cyberpunk strategy card. Draw the future as imagined in 1995, in the eclectic visual language of classic Netrunner Limited and Proteus, but wholly original imagery and composition. No lettering, numbers, UI, logos, icons, frames, titles, borders, signatures or card design. Strong and instantly legible at postage stamp size, analog color separations, no glossy modern concept art. Wide landscape aspect ratio 16:9. The sides will be cropped to a central 676 by 528 window and a title laid over the top, so keep ALL focal details inside x=23–77%, y=26–85%. Continue the environment naturally to every edge including the top quarter, no empty stripe. Power grid overload, black comedy. In a runner's overflowing 1990s attic den a violent white flash arcs out of a cheap overloaded multi socket strip and punches clean through a cluster of three chunky beige modems, blowing their lids up. The sockets and flying caps are the tight focal point below center; a shocked cat, hair standing on end on a CRT, recoils in silhouette just behind. Tilted tabletop view, cables looping across the scene, angry tangerine and soot-black contrasted with stark white negative-shape lightning. Satirical rough brush comic on cheap newsprint, no text.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-12",
-        "sha256": "d62e5b68bf705a31757dabe0d25cdb575ec5665998420f8ca4d99819ea0daeb4",
+        "generatedOn": "2026-12-27",
+        "sha256": "9e64564e15319804a5154520ac82a7c2510f3be5fb49df16cf7579f1e11ddc7e",
         "constraints": [
           "no official artwork",
           "no official frame",
@@ -4912,8 +4912,8 @@
       "art": "art/onr_v1_299_power-grid-overload.png",
       "rendered": {
         "full": "rendered/full/onr_v1_299_power-grid-overload.webp",
-        "fullSha256": "637bf005c349b1533044e597fc691807fb0345999b72e6d1a4c62edcc6203796",
-        "fullByteSize": 514814
+        "fullSha256": "bfc4afac51ef3e33e62f9e8a2b13de63376be2dd902f2923ba301d02a14e7124",
+        "fullByteSize": 708906
       }
     },
     {

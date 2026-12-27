@@ -261,11 +261,11 @@
       "collectorNumber": "CM-C020",
       "title": "Hécate",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c020.png",
-      "artSHA256": "5ddcac2d0307043da500a1f8f39d9ec8d00f084bf4e478895eb56afa9b213306",
+      "artSHA256": "a342fa40e71682e7774fa297b64faac59b4b0ce19452075e000f6fdda01b175a",
       "frenchRulesSHA256": "84114d294977ed526f92b57bb0af3312847fb704d12f93da141c6d628885a3ef",
       "printedSpecSHA256": "19c2ae74689f81f878c3022242ced76ce4560d546993d2c02e634ad2b09a7a71",
       "file": "chrysalid_matrix_cm-c020-fr-sans-titre.webp",
-      "sha256": "a24c5b81ed3df8477af1432977129be9c4436fdafc73f6243f7c297b9843db98",
+      "sha256": "b8eabd5fc65a8bf576e01873e75e0762cbf5413b5e9cbcde345aab8867297986",
       "ruleFont": 36
     },
     {
