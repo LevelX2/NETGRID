@@ -785,12 +785,17 @@ export async function main(args) {
           verifyFiles: true,
           requireComplete: true,
         });
+  const { readCardAssetWorkspace } =
+    await import("./lib/card-asset-workspace.mjs");
+  const workspace = readCardAssetWorkspace({ root });
+  const { readVerifiedProductionAsset } =
+    await import("./lib/card-production-bindings.mjs");
   const readAsset =
     kind === "production"
-      ? (await import("./lib/card-production-bindings.mjs"))
-          .readVerifiedProductionAsset
+      ? (sourceRoot, binding) =>
+          readVerifiedProductionAsset(sourceRoot, binding, workspace)
       : (sourceRoot, binding) =>
-          readVerifiedCardAsset(sourceRoot, binding, policy);
+          readVerifiedCardAsset(sourceRoot, binding, policy, workspace);
   const policy =
     kind === "game"
       ? JSON.parse(

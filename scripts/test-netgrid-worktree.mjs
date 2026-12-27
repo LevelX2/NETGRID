@@ -28,18 +28,32 @@ test("isolated NETGRID checkout profiles and owner-bound expansion", () => {
     run(cwd, "pwsh", ["-NoProfile", "-File", cli, ...args]);
   const dir = (name) => path.join(home, ".codex", "worktrees", name, "NETGRID");
   const checkpoint = "data/scenarios/ai-decision-checkpoints/capture.json";
-  const picture = "data/local-assets/card-images/set/card.webp";
+  const picture = "data/local-assets/card-images/generated-set/card.webp";
   const localized = "data/card-assets/localized/de/rendered/full/card.webp";
   const art = "data/card-assets/set/art/card.png";
   const design = "docs/ui-designsets/card.jpg";
   const manifest = "data/card-assets/set/cards.images.json";
   const present = (cwd, file) => fs.existsSync(path.join(cwd, file));
   function check(cwd, ai, web, full) {
+    const managed = cwd !== main && cwd !== dir("old");
+    if (managed) {
+      const config = JSON.parse(
+        fs.readFileSync(
+          path.join(cwd, "output/card-asset-workspace.json"),
+          "utf8",
+        ),
+      );
+      assert.equal(config.mode, "packages");
+      assert.equal(
+        config.profile,
+        full ? "full" : web ? "web" : ai ? "ai" : "standard",
+      );
+    }
     for (const [file, expected] of [
       [manifest, true],
-      [picture, web],
-      [localized, web],
-      [art, full],
+      [picture, web && !managed],
+      [localized, web && !managed],
+      [art, full && !managed],
       [design, full],
       [checkpoint, ai],
     ])
@@ -47,7 +61,8 @@ test("isolated NETGRID checkout profiles and owner-bound expansion", () => {
     assert.equal(run(cwd, "git", ["status", "--porcelain"]), "");
   }
 
-  fs.mkdirSync(path.join(main, "scripts"), { recursive: true });
+  fs.mkdirSync(path.join(main, "scripts", "lib"), { recursive: true });
+  fs.writeFileSync(path.join(main, ".gitignore"), "output/\n");
   assert.equal(
     run(main, process.execPath, ["-p", "require('os').homedir()"]),
     home,
@@ -56,6 +71,8 @@ test("isolated NETGRID checkout profiles and owner-bound expansion", () => {
     "new-netgrid-worktree.ps1",
     "netgrid-worktree.mjs",
     "register-netgrid-worktree.mjs",
+    "lib/card-asset-workspace.mjs",
+    "lib/card-asset-publication-contract.mjs",
   ])
     fs.copyFileSync(
       fileURLToPath(new URL(file, import.meta.url)),

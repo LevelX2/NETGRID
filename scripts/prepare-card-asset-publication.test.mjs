@@ -636,6 +636,7 @@ test("7a: actual publication CLI uses both real synthetic manifest collectors, n
     await import("./lib/card-asset-bindings.mjs");
   const { collectProductionBindings } =
     await import("./lib/card-production-bindings.mjs");
+  writeCardAssetWorkspaceConfig({ root: f.root, mode: "git", profile: "full" });
   const game = await collectCardAssetBindings({ root: f.root });
   const production = await collectProductionBindings({ root: f.root });
   assert.equal(game.bindings.length, 3);

@@ -1,3 +1,4 @@
+import { writeCardAssetWorkspaceConfig } from "./lib/card-asset-workspace.mjs";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import {
@@ -49,6 +50,7 @@ async function fixture(t) {
   const root = await mkdtemp(
     path.join(os.tmpdir(), "netgrid-manifest-activation-"),
   );
+  writeCardAssetWorkspaceConfig({ root, mode: "git", profile: "full" });
   t.after(() => rm(root, { recursive: true, force: true }));
   async function put(file, content) {
     await mkdir(path.dirname(path.join(root, file)), { recursive: true });

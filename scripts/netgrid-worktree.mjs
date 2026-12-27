@@ -72,7 +72,7 @@ function apply(dir, kind, assets = "git") {
 }
 
 async function create() {
-  const assets = requestedAssets ?? "git";
+  const assets = requestedAssets ?? "packages";
   if (!["git", "packages"].includes(assets))
     throw new Error("NETGRID_WORKTREE_ASSET_SOURCE_INVALID");
   if (
@@ -195,7 +195,7 @@ if (
 if (mode === "rules") {
   if (!["standard", "ai", "web", "full"].includes(profile))
     throw new Error("NETGRID_WORKTREE_PROFILE_INVALID");
-  const assets = name ?? "git";
+  const assets = name ?? "packages";
   if (
     (profile === "full" && assets === "git") ||
     !["git", "packages"].includes(assets) ||

@@ -1,3 +1,4 @@
+import { readCardAssetWorkspace } from "./card-asset-workspace.mjs";
 import { createHash } from "node:crypto";
 import { lstatSync, readFileSync, realpathSync } from "node:fs";
 import path from "node:path";
@@ -29,7 +30,7 @@ function bindingError(code, binding, detail) {
     { code, file: binding.sourcePath, binding },
   );
 }
-function checkedPath(root, binding, policy) {
+function checkedBytes(root, binding, policy, workspace) {
   const { sourcePath, logicalPath, printingId, language, family } = binding;
   if (
     !canonical(sourcePath) ||
@@ -52,6 +53,8 @@ function checkedPath(root, binding, policy) {
       logicalPath === `de/rendered/full/${printingId}.webp`);
   if (!valid || classifyPath(sourcePath, policy) !== "product_optional")
     throw bindingError("CARD_ASSET_BINDING_INVALID", binding);
+  if (workspace.mode !== "git")
+    return workspace.resolveGameImage(binding).bytes;
   const base = realpathSync(root);
   const file = path.resolve(base, sourcePath);
   if (!file.startsWith(base + path.sep))
@@ -64,17 +67,18 @@ function checkedPath(root, binding, policy) {
       throw bindingError("CARD_ASSET_FILE_MISSING", binding);
     throw error;
   }
-  return file;
+  return readFileSync(file);
 }
 /** Read the bound product file itself, never a Git object or alternative path. */
 export function readVerifiedCardAsset(
   root,
   binding,
   policy = json(root, "scripts/release-product-boundary.json"),
+  workspace = readCardAssetWorkspace({ root }),
 ) {
   if (!positiveBytes(binding.byteSize) || !digest(binding.sha256))
     throw bindingError("CARD_ASSET_METADATA_MISSING", binding);
-  const bytes = readFileSync(checkedPath(root, binding, policy));
+  const bytes = checkedBytes(root, binding, policy, workspace);
   if (bytes.length !== binding.byteSize)
     throw bindingError(
       "CARD_ASSET_SIZE_MISMATCH",
@@ -92,6 +96,7 @@ export async function collectCardAssetBindings({
   requireComplete = true,
 } = {}) {
   root = path.resolve(root);
+  const workspace = verifyFiles ? readCardAssetWorkspace({ root }) : null;
   const config = json(root, "scripts/card-image-manifests.json");
   const policy = json(root, "scripts/release-product-boundary.json");
   const localized = json(root, "data/card-assets/localized/de/cards.de.json");
@@ -211,9 +216,9 @@ export async function collectCardAssetBindings({
       );
     if (verifyFiles) {
       try {
-        if (complete) readVerifiedCardAsset(root, binding, policy);
+        if (complete) readVerifiedCardAsset(root, binding, policy, workspace);
         else {
-          const bytes = readFileSync(checkedPath(root, binding, policy));
+          const bytes = checkedBytes(root, binding, policy, workspace);
           const measured = { byteSize: bytes.length, sha256: sha(bytes) };
           if (digest(binding.sha256) && binding.sha256 !== measured.sha256)
             throw bindingError("CARD_ASSET_HASH_MISMATCH", binding);

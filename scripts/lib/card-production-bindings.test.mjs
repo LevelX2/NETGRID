@@ -1,3 +1,4 @@
+import { writeCardAssetWorkspaceConfig } from "./card-asset-workspace.mjs";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import {
@@ -75,6 +76,7 @@ function fixture(t, { withFiles = true } = {}) {
   const root = mkdtempSync(
     path.join(os.tmpdir(), "netgrid-production-bindings-"),
   );
+  writeCardAssetWorkspaceConfig({ root, mode: "git", profile: "full" });
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const put = (file, data) => {
     const f = path.join(root, file);
