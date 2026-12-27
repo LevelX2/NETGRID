@@ -37,6 +37,7 @@ export type CorpDrawAdmissionAssessment = {
   remainingDeckCardsBeforeDraw: number;
   mandatoryDrawHorizonAfterDraw: number;
   terminalNeedBeforeMandatoryDraw: boolean;
+  possibleMatchpointAfterMandatoryDraw?: true;
   exactCapacityReleaseActionIds: string[];
   boundedCapacityReleaseValue: number;
   disposition:
@@ -82,6 +83,7 @@ export function assessCorpDrawAdmission(params: {
     mandatoryGrossDrawCount?: number | undefined;
     terminalNeedBeforeMandatoryDraw: boolean;
   };
+  possibleMatchpointAfterMandatoryDraw?: boolean;
   currentFundingHeadActionId?: string;
   punishSearch?: {
     nextMandatoryDrawCount: number | undefined;
@@ -145,7 +147,11 @@ export function assessCorpDrawAdmission(params: {
     params.consequenceFacts.terminalNeedBeforeMandatoryDraw === true;
   const cleanupExposureUncovered =
     projectedEndTurnOverflow > safeDiscardCandidateCount;
+  const possibleMatchpointAfterMandatoryDraw =
+    params.purpose === "agenda_search" &&
+    params.possibleMatchpointAfterMandatoryDraw === true;
   const deckoutHorizonUnsafe = corpVoluntaryDrawLeavesUnsafeMandatoryHorizon({
+    possibleMatchpointAfterMandatoryDraw,
     remainingDeckCardsBeforeDraw,
     netDeckConsumption,
     mandatoryBaseDrawCount: params.consequenceFacts.mandatoryBaseDrawCount,
@@ -295,6 +301,9 @@ export function assessCorpDrawAdmission(params: {
     remainingDeckCardsBeforeDraw,
     mandatoryDrawHorizonAfterDraw,
     terminalNeedBeforeMandatoryDraw,
+    ...(possibleMatchpointAfterMandatoryDraw && {
+      possibleMatchpointAfterMandatoryDraw,
+    }),
     exactCapacityReleaseActionIds: exactCapacityReleaseRoutes.map(
       (route) => route.actionId,
     ),
@@ -318,6 +327,9 @@ export function assessCorpDrawAdmission(params: {
       `corp_draw_remaining_deck_before:${remainingDeckCardsBeforeDraw}`,
       `corp_draw_mandatory_horizon_after:${mandatoryDrawHorizonAfterDraw}`,
       `corp_draw_terminal_need_before_mandatory:${terminalNeedBeforeMandatoryDraw}`,
+      ...(possibleMatchpointAfterMandatoryDraw
+        ? ["corp_draw_possible_matchpoint_after_mandatory"]
+        : []),
       `corp_draw_capacity_release_actions:${
         exactCapacityReleaseRoutes.map((route) => route.actionId).join(",") ||
         "none"
@@ -347,13 +359,22 @@ export function corpVoluntaryDrawLeavesUnsafeMandatoryHorizon(params: {
   mandatoryBaseDrawCount?: number | undefined;
   mandatoryGrossDrawCount?: number | undefined;
   terminalNeedBeforeMandatoryDraw: boolean;
+  possibleMatchpointAfterMandatoryDraw?: boolean;
 }): boolean {
+  // A possible win on the next turn may spend the strategic buffer, never
+  // the actual gross mandatory draw. Missing obligations cannot open it.
+  const buffer =
+    params.possibleMatchpointAfterMandatoryDraw &&
+    positiveSafeInteger(params.mandatoryBaseDrawCount) &&
+    positiveSafeInteger(params.mandatoryGrossDrawCount)
+      ? 0
+      : 3;
   return (
     nonNegativeSafeInteger(params.remainingDeckCardsBeforeDraw) &&
     Number.isSafeInteger(params.netDeckConsumption) &&
     params.remainingDeckCardsBeforeDraw - params.netDeckConsumption <
       Math.max(
-        3,
+        buffer,
         params.mandatoryBaseDrawCount ?? 0,
         params.mandatoryGrossDrawCount ?? 0,
       ) &&

@@ -36,10 +36,11 @@ export function releasePlacementRetentionFixtures() {
 export function placementRetentionFixture(
   credits: number,
   hqAccess: "two_cards" | "blocked" = "two_cards",
+  secondAgenda: 418 | 1110 = 418,
 ) {
   // Use two-point agendas throughout. A cheaper single-point discard would
   // create a third retention option in the blocked-HQ comparison.
-  const handDefinitions = [406, 418, 65, 516, 79, 65, 428];
+  const handDefinitions = [406, secondAgenda, 65, 516, 79, 65, 428];
   const deck: DeckDefinition = {
     id: "current-placement-retention-corp",
     name: "Current matchpoint placement retention",
@@ -47,7 +48,7 @@ export function placementRetentionFixture(
     identity: 3,
     cards: [
       { id: 406, quantity: 1 },
-      { id: 418, quantity: 1 },
+      { id: secondAgenda, quantity: 1 },
       { id: 65, quantity: 2 },
       { id: 516, quantity: 1 },
       { id: 79, quantity: 1 },
@@ -134,9 +135,8 @@ export function placementRetentionFixture(
   }
   // Authored initial inventory; all later resource and phase transitions are
   // native. Archives are empty and the Runner is below terminal exposure.
-  // The positive retention comparison has reachable two-card HQ access:
-  // discarding a duplicate agenda does not create the larger first-attack
-  // exposure that the unchanged, blocked-HQ counterexample must avoid.
+  // Two-card HQ access and blocked HQ change the cost of discarding a
+  // duplicate agenda. Keep that exposure separate from the scoring deadline.
   beginCorpDevelopmentTurn(state);
   expect(validateGameState(state)).toEqual({ ok: true, errors: [] });
   expect(getPlayerView(state, "corp").own.agendaPoints).toBe(6);

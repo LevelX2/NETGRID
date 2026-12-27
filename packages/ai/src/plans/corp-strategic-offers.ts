@@ -321,6 +321,7 @@ function details(
       hand: hand
         ? {
             phase: hand.phase,
+            ...(hand.phase === "search_agenda" && { search: hand.searchDraw }),
             size: hand.handSize,
             agendas: hand.agendaCount,
             limit: hand.maximumHandSize,

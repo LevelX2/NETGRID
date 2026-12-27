@@ -47,6 +47,16 @@ export type CorpHandManagementSignal = CorpHandPlanSignal &
         fortCapacityCleanupChoice: CorpHandCardChoiceBinding;
       }
     | {
+        phase: "search_agenda";
+        searchDraw: {
+          cardsDrawn: number;
+          netHandDelta: number;
+          netDeckConsumption: number;
+          creditsGained: number;
+          possibleMatchpointAfterMandatoryDraw: boolean;
+        };
+      }
+    | {
         phase: "draw_for_plan";
         punishDrawNeed?: CorpPunishDrawNeed;
         uncertainty?: {
@@ -147,10 +157,6 @@ export type CorpHandManagementSignal = CorpHandPlanSignal &
         routeValues: Readonly<Record<string, number>>;
       }
     | {
-        phase:
-          | "develop_card"
-          | "preserve_draw_horizon"
-          | "search_agenda"
-          | "root_departure_draw";
+        phase: "develop_card" | "preserve_draw_horizon" | "root_departure_draw";
       }
   );

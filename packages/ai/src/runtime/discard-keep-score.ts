@@ -1,7 +1,8 @@
+import { corpHandDuplicateCount } from "./visible-hand-facts";
 import { runnerSourceSupportsBreaker } from "./runner-breaker-supply";
 import { runnerRestrictedRunCreditProfile } from "./runner-canonical-card-facts";
 import { keepWorkshopChip } from "../runner/hand-development/workshop-follow-up";
-import { visibleInstalledRoot, visibleInstalledServerCards } from "./visible-server-cards";
+import { visibleInstalledServerCards } from "./visible-server-cards";
 import type { CardDefinitionId } from "@netgrid/shared";
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
 import { type AiDecisionInput, type VisibleCard } from "@netgrid/shared";
@@ -25,11 +26,11 @@ import {
 } from "../runner-canonical-hint-semantics";
 import type { AiDecisionInputWithDeckCapabilities } from "./ai-decision-input";
 import {
-  corpHandDuplicateCount,
   corpHandPressureAssessment,
   type CorpHandPressureAssessment,
 } from "../corp/hand-management/hand-inventory-facts";
 import type { ProjectedHandDisposition } from "../plans/turn-projection";
+import { corpAffordableMatchpointAccelerationSupport } from "../corp/score/score-matchpoint-support";
 import { fixedCorpScoreActionBurst } from "../corp/score/score-hand-retention";
 import {
   fixedTagOperation,
@@ -38,7 +39,6 @@ import {
 import {
   corpDefinitionHasTagSource,
   corpScoreConversionProfile,
-  corpGuaranteedOnPlayAdvancementCountersPerTarget,
   corpTaggedDamagePayoffProfile,
   corpTaggedMeatDamageOperationProfile,
 } from "./corp-canonical-card-facts";
@@ -776,49 +776,6 @@ function cardSemanticSignals(
     ...(hint?.actionTacticSignals ?? []),
     ...(hint?.functionSignals ?? []),
   ]);
-}
-
-/** A retention value, not a certificate of future clicks or a score route. */
-function corpAffordableMatchpointAccelerationSupport(
-  input: AiDecisionInput,
-  operationDefinitionId: number,
-  operationCost: number,
-): boolean {
-  if (!Number.isSafeInteger(operationCost) || operationCost < 0) return false;
-  const placedCounters = corpGuaranteedOnPlayAdvancementCountersPerTarget(
-    operationDefinitionId,
-  );
-  const availableCredits = input.playerView.own.credits - operationCost;
-  if (availableCredits < 0) return false;
-  const agendas = [
-    ...input.playerView.own.gripOrHq,
-    ...input.playerView.servers
-      .flatMap(visibleInstalledRoot),
-  ];
-  return agendas.some((agenda) => {
-    if (!agenda.known || !agenda.definitionId) return false;
-    const definition = planningCardFactsByDefinitionId(agenda.definitionId);
-    const points = agenda.agendaPoints ?? definition?.agendaPoints;
-    const requirement = definition?.advancementRequirement;
-    if (
-      definition?.type !== "agenda" ||
-      typeof points !== "number" ||
-      !Number.isSafeInteger(points) ||
-      points <= 0 ||
-      typeof requirement !== "number" ||
-      !Number.isSafeInteger(requirement) ||
-      requirement < 0 ||
-      input.playerView.own.agendaPoints + points <
-        input.playerView.agendaPointsToWin
-    )
-      return false;
-    return (
-      Math.max(
-        0,
-        requirement - (agenda.advancementCounters ?? 0) - placedCounters,
-      ) <= availableCredits
-    );
-  });
 }
 
 function corpAdvancementBurstHasVisibleSupport(
