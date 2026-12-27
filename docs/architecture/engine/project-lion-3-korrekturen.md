@@ -488,6 +488,23 @@ die Ablehnung an der Apotheke und an der Steuer sowie den Endhash.
 Acht ausgewählte Root-Fälle einschließlich SQLite und vier Engine-Fälle
 bestanden. Die Typprüfung der fünf Dateien blieb ohne Diagnose.
 
+### LION-32 – Messprogramm und Replay
+
+Die Chiba-Kontrolle in [measure-depth.ts](../../../tests/project-lion/measure-depth.ts)
+brach nach sieben Reihen ab. Nach dem Verzicht auf Restaktionen kann
+der Runner die Karte am Zugende abgeben. Der Verkauf beginnt weiterhin
+mit der ursprünglichen Wahl. Bei sieben Credits gewinnt die Korp in
+beiden Fällen. Bei zehn Credits bleiben dem Runner drei nach Verkauf
+und null bei freiwilliger Abgabe. Alle neun Messreihen und die vier
+Detektei-Varianten bestätigen die Endhashes aus LION-28.
+
+Der [Spielervertrag](player-contract.md#wiedergabe-und-nachspielansicht)
+unterscheidet die gefilterten Ereignisse der laufenden Partie von der
+öffentlichen Wiedergabe einer beendeten öffentlichen Partie. Diese
+zeigt beide Hände ohne Eingaberecht. Der gezielte REST-Test zur
+Nachspielansicht bestand. Die lokale Betreibersicht bleibt gesondert
+berechtigt. Die unabhängige Review hat beide Nacharbeiten freigegeben.
+
 ## Startprompt für einen neuen Chat
 
 ```text
