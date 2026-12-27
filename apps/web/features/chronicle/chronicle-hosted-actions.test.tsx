@@ -113,6 +113,22 @@ for (const take of [false, true]) {
               cardPresentationsById: cards,
             }).title,
           ).toBe(expected);
+          if (take && amount === 2) {
+            // Only the catalogue title is synthetic. Use the actual withdrawal
+            // and its public source binding for the embedded-name regression.
+            const compact = formatChronicleEvent(event, side, {
+              translate: t,
+              cardPresentationsById: { 1222: { title: "Du: Signal" } },
+              turnSide: actor,
+              omitTurnActorPrefix: true,
+            });
+            expect(compact.title).toBe({
+              de: "2 Credits von Du: Signal erhalten.",
+              en: "Gained 2 credits from Du: Signal.",
+              fr: "A reçu 2 crédits de Du: Signal.",
+            }[locale]);
+            expect(compact.cardDefinitionId).toBe(1222);
+          }
           if (declined)
             expect(
               formatChronicleEvent(event, side, {

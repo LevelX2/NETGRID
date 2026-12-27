@@ -152,20 +152,28 @@ describe.each(["de", "en", "fr"] as const)(
       ).toEqual(full);
     });
 
-    it("shortens detail titles without changing embedded card names", () => {
-      const entry = event("trigger_ability", "runner", {
-        sourceTitle: "Du: Signal",
-        hostedCreditsTaken: 2,
-        hostedCreditsRemaining: 3,
-      });
-      const compact = formatChronicleEvent(entry, "runner", {
-        translate: t,
-        turnSide: "runner",
-        omitTurnActorPrefix: true,
-      });
-      expect(compact.title).toContain("Du: Signal");
-      expect(compact.title).not.toMatch(/^(?:Du|You|Vous)[\s:]/u);
-      expect(compact.title).toContain("2");
+    it("shortens an ability title exactly once when its card name starts like the actor", () => {
+      // Synthetic name. In German the first word of the shortened line is
+      // part of the name itself and must survive the removal of the subject.
+      const card = `${t("actor.you")}: Signal`;
+      const entry = event("trigger_ability", "runner", { sourceTitle: card });
+      const expected = {
+        de: `${card} genutzt.`,
+        en: `Used ${card}.`,
+        fr: `Capacité de ${card} utilisée.`,
+      }[locale];
+      for (const viewer of sides) {
+        const context = { translate: t, turnSide: "runner" as const };
+        const full = formatChronicleEvent(entry, viewer, context);
+        const compact = formatChronicleEvent(entry, viewer, {
+          ...context,
+          omitTurnActorPrefix: true,
+        });
+        expect(full.title).toBe(t("event.abilityUsed", {
+          subject: t(viewer === "runner" ? "actor.you" : "actor.runner"), card,
+        }));
+        expect(compact.title).toBe(expected);
+      }
     });
 
     it.each(sides)(
