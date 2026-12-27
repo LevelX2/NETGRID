@@ -481,7 +481,7 @@ export function SealedStartPanel({
               {vital === "extended-vital" ? (
                 <strong>{t("extendedVital")} · </strong>
               ) : null}
-              {t(vital === "none" ? "noVitalRisk" : "vitalRoles")}
+              {t(vital === "none" ? "boostersOnly" : "vitalRoles")}
             </p>
             <details className="sealedPoolHelp">
               <summary>{t("poolHelp")}</summary>

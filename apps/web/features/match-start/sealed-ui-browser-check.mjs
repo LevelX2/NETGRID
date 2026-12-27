@@ -243,6 +243,8 @@ try {
     .waitFor();
   assert.equal(await page.getByTestId("sealed-create").isDisabled(), true);
   const checkMix = page.getByRole("button", { name: "Check booster mix" });
+  const vital = page.getByTestId("sealed-vital-profile");
+  await vital.selectOption("none");
   for (const status of ["impossible", "with-risk"]) {
     previewStatus = status;
     await checkMix.click();
@@ -261,6 +263,15 @@ try {
   await page.getByText("Agenda points secured", { exact: true }).waitFor();
   const result = page.getByTestId("sealed-feasibility");
   assert(await result.locator("p").first().isHidden());
+  assert.equal(
+    await page.locator(".sealedVitalInfo > p").innerText(),
+    "All cards come from the selected boosters.",
+  );
+  await vital.selectOption("original-vital");
+  assert(await result.isHidden());
+  assert(await page.getByTestId("sealed-create").isDisabled());
+  await checkMix.click();
+  await result.waitFor();
   await result.locator("summary").click();
   assert(await result.locator("p").first().isVisible());
   await page.getByTestId("sealed-create").click();
