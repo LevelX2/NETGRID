@@ -242,15 +242,32 @@ describe("pairing 560: purpose-bound preparation and honest protection facts", (
       stateIdentity: buildPlanningStateIdentity(input),
     };
     const slice = buildCorpDefenseTurnPlanningSlice(params);
-    expect(slice.lines.length).toBeGreaterThan(0);
+    expect(slice.lines.map((l) => l.currentActionId).sort()).toEqual(
+      staging.map((s: { actionId: string }) => s.actionId).sort(),
+    );
     expect(
-      slice.lines.every(
-        (l) =>
-          !l.rezReadyAfterLine &&
-          l.campaignQuote.nextMilestoneId ===
-            "score_remote_ice_staged_for_later_rez",
-      ),
-    ).toBe(true);
+      slice.lines.find((l) => l.currentActionId === glacier.actionId),
+    ).toMatchObject({
+      rezReadyAfterLine: false,
+      campaignQuote: { nextMilestoneId: "score_remote_ice_staged_for_later_rez" },
+    });
+    // The point cost belongs to one source. Another affordable layer may
+    // be ready in this same window without spending any agenda points.
+    for (const line of slice.lines) {
+      const offer = input.legalActions.find(
+        (a: { actionId: string }) => a.actionId === line.currentActionId,
+      )!;
+      const ready =
+        offer.payload!.postInstallRezQuoteMandatoryAgendaPointCost === 0 &&
+        line.fundingGapAfter === 0;
+      expect(line.rezReadyAfterLine).toBe(ready);
+      expect(line.campaignQuote.nextMilestoneId).toBe(
+        ready
+          ? "score_remote_ice_staged_rez_ready"
+          : "score_remote_ice_staged_for_later_rez",
+      );
+    }
+    expect(slice.lines.some((l) => l.rezReadyAfterLine)).toBe(true);
     // Parallel one-point position: preserve the HQ agenda and regenerate all
     // dependent native facts before applying the same bound staging goals.
     const fundedState = structuredClone(state);
@@ -280,7 +297,9 @@ describe("pairing 560: purpose-bound preparation and honest protection facts", (
       stateIdentity: buildPlanningStateIdentity(fundedInput),
     };
     const fundedSlice = buildCorpDefenseTurnPlanningSlice(fundedParams);
-    expect(fundedSlice.lines.length).toBeGreaterThan(0);
+    expect(fundedSlice.lines.map((l) => l.currentActionId).sort()).toEqual(
+      slice.lines.map((l) => l.currentActionId).sort(),
+    );
     expect(fundedSlice.lines.every((line) => line.rezReadyAfterLine)).toBe(
       true,
     );

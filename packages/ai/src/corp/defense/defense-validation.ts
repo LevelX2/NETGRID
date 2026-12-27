@@ -1,3 +1,4 @@
+import { knownExactInstallRouteCreditCost } from "./ice-install-facts";
 import {
   isRemoteServerId,
   isRunId,
@@ -444,22 +445,6 @@ export function validPostInstallRezQuoteModifiers(
   );
 }
 
-export function validPostInstallProjectedServerBinding(
-  targetServerId: string,
-  projectedServerId: unknown,
-): boolean {
-  return targetServerId === "new_remote"
-    ? typeof projectedServerId === "string" &&
-        /^r[1-9]\d*$/.test(projectedServerId)
-    : projectedServerId === targetServerId;
-}
-
-export function knownExactInstallRouteCreditCost(
-  projection: KnownCorpFundedIceInstallRouteProjection,
-): number {
-  return exactInstallRouteCreditCost(projection) ?? Number.MAX_SAFE_INTEGER;
-}
-
 export function knownNonNegativeInteger(value: unknown): value is number {
   return (
     typeof value === "number" &&
@@ -817,9 +802,13 @@ export function validKnownInstallProjection(
     typeof projection.preservesHardClickReserve === "boolean" &&
     typeof projection.preservesReserves === "boolean" &&
     typeof projection.funded === "boolean" &&
+    knownNonNegativeInteger(after.totalSelectedRezCost) &&
     exactInstallRouteCreditCost(
       value as KnownCorpFundedIceInstallRouteProjection,
-    ) !== undefined
+    ) ===
+      knownExactInstallRouteCreditCost(
+        value as KnownCorpFundedIceInstallRouteProjection,
+      )
   );
 }
 
@@ -1218,7 +1207,7 @@ export function technicalCompare(left: string, right: string): number {
   return left < right ? -1 : left > right ? 1 : 0;
 }
 
-export function exactInstallRouteCreditCost(
+function exactInstallRouteCreditCost(
   projection: KnownCorpFundedIceInstallRouteProjection,
 ): number | undefined {
   let total = projection.installCredits;
@@ -1493,9 +1482,8 @@ export function isValidDefenseSignal(
       validExactProbability(value.runnerAccessSuccessProbability) &&
       knownNonNegativeInteger(value.totalInstallAndRezCredits) &&
       validKnownInstallProjection(value.projection) &&
-      exactInstallRouteCreditCost(
-        value.projection as KnownCorpFundedIceInstallRouteProjection,
-      ) === value.totalInstallAndRezCredits &&
+      knownExactInstallRouteCreditCost(value.projection) ===
+        value.totalInstallAndRezCredits &&
       (value.projection as KnownCorpFundedIceInstallRouteProjection)
         .actionId === value.actionId &&
       (value.projection as KnownCorpFundedIceInstallRouteProjection)

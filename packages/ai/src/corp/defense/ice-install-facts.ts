@@ -1,3 +1,4 @@
+import type { KnownCorpFundedIceInstallRouteProjection } from "../../runtime/corp-funded-score-protection";
 import { isRemoteServerId } from "@netgrid/shared";
 import type {
   AiDecisionInput,
@@ -6,12 +7,33 @@ import type {
   VisibleCorpRezCostQuote,
   VisibleEffectiveIceRunQuote,
 } from "@netgrid/shared";
-import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
+import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
+import { exactCostDimension } from "../../runtime/action-cost";
+import {
+  actionMatchesCurrentDecision,
+  currentLegalActionsById,
+} from "../../actions/current-legal-action";
 import { readPostInstallEffectiveRunQuote } from "../../runtime/post-install-ice-run-quote";
 import {
   corpIceEffectsOnlyReachFutureEncounters,
   visibleCorpIceDefenseProfile,
 } from "../../runtime/semantic-runtime-corp-effective-defense";
+
+/** The Engine projection has already summed exactly the selected layers. */
+export function knownExactInstallRouteCreditCost(
+  projection: KnownCorpFundedIceInstallRouteProjection,
+): number {
+  return projection.installCredits + projection.after.totalSelectedRezCost;
+}
+
+export function validPostInstallProjectedServerBinding(
+  targetServerId: string,
+  projectedServerId: unknown,
+): boolean {
+  return targetServerId === "new_remote"
+    ? isRemoteServerId(projectedServerId)
+    : projectedServerId === targetServerId;
+}
 
 export function corpIceInstallHasCurrentCompleteRezQuote(
   input: AiDecisionInput,
@@ -26,12 +48,66 @@ export function corpIceInstallHasCurrentCompleteRezQuote(
     payload?.postInstallRezQuoteComplete === true &&
     payload.postInstallRezQuoteCardId === sourceCardInstanceId &&
     payload.postInstallRezQuoteTargetServerId === targetServerId &&
+    validPostInstallProjectedServerBinding(
+      targetServerId,
+      payload.postInstallRezQuoteProjectedServerId,
+    ) &&
     payload.postInstallRezQuoteExpiresAtStateVersion ===
       input.playerView.stateVersion &&
     typeof payload.postInstallRezQuoteFinalCredits === "number" &&
     Number.isSafeInteger(payload.postInstallRezQuoteFinalCredits) &&
     payload.postInstallRezQuoteFinalCredits >= 0
   );
+}
+
+/** A payable install and its bound future rez cost are separate promises. */
+export function currentCorpIceStagingQuote(
+  input: AiDecisionInput,
+  candidate: ActionSemanticCandidate,
+  serverId: string,
+) {
+  const action = currentLegalActionsById(input).get(candidate.actionId);
+  const source = candidate.sourceCardInstanceId;
+  if (
+    !source ||
+    action?.type !== "install_card" ||
+    action.side !== "corp" ||
+    action.source !== source ||
+    action.payload?.placement !== "ice" ||
+    action.payload.serverId !== serverId ||
+    action.targetRequirements.length > 0 ||
+    (action.choiceRequirements?.length ?? 0) > 0 ||
+    !corpIceInstallHasCurrentCompleteRezQuote(input, action, source, serverId)
+  )
+    return undefined;
+  const clicks = exactCostDimension(action, "clicks");
+  const credits = exactCostDimension(action, "credits");
+  const points = action.payload.postInstallRezQuoteMandatoryAgendaPointCost;
+  const rezCredits = action.payload.postInstallRezQuoteFinalCredits;
+  if (
+    clicks.status !== "known" ||
+    clicks.value !== 1 ||
+    credits.status !== "known" ||
+    credits.value > input.playerView.own.credits ||
+    candidate.costProfile.clickCost !== clicks.value ||
+    candidate.costProfile.creditCost !== credits.value ||
+    candidate.costProfile.additionalCosts.length > 0 ||
+    !Number.isSafeInteger(credits.value + rezCredits) ||
+    typeof points !== "number" ||
+    !Number.isSafeInteger(points) ||
+    points < 0 ||
+    action.payload.postInstallRezQuoteMandatoryAdditionalCostKind !==
+      (points > 0 ? "agenda_point" : undefined)
+  )
+    return undefined;
+  return {
+    action,
+    installCredits: credits.value,
+    installClicks: clicks.value,
+    rezCredits,
+    mandatoryAgendaPoints: points,
+    totalCredits: credits.value + rezCredits,
+  };
 }
 
 type IceInstallFacts =
@@ -76,12 +152,7 @@ export function readCorpIceInstallFacts(
       action,
       sourceCard.instanceId,
       serverId,
-    ) ||
-    (serverId === "new_remote"
-      ? typeof action.payload.postInstallRezQuoteProjectedServerId !==
-          "string" ||
-        !isRemoteServerId(action.payload.postInstallRezQuoteProjectedServerId)
-      : action.payload.postInstallRezQuoteProjectedServerId !== serverId)
+    )
   )
     return { position: "unknown" };
   const result = readPostInstallEffectiveRunQuote(

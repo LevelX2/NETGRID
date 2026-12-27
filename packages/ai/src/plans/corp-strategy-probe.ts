@@ -27,8 +27,7 @@ export function observeDefenseBand({
   signals,
 }: DefensePortfolio) {
   const order = band.kind === "generic" ? band.placement : undefined;
-  const eligible =
-    band.kind === "generic" ? band.eligibleSignals : [band.route.signal];
+  const eligible = band.eligibleSignals;
   return {
     kind: band.kind,
     priority: band.priorityClass,

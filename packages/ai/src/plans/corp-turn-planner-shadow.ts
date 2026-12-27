@@ -943,6 +943,8 @@ export function prepareCorpTurnPlanner(params: {
               heads,
               fundingOrders,
               domain.defenseNeeds,
+              input,
+              domain.scoreProjects,
             )
           : undefined;
       const ordinary = scoreSupport

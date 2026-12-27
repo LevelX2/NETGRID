@@ -1,3 +1,8 @@
+import { legalActionResourceCost } from "../../runtime/action-cost";
+import {
+  currentCorpIceStagingQuote,
+  knownExactInstallRouteCreditCost,
+} from "./ice-install-facts";
 import { assessPaidFortIceStrength } from "./paid-fort-ice-strength-plan";
 import { selectiveVirusRemovalPlan } from "./selective-virus-removal";
 import { reviewIceLayer, centralCover } from "./ice-layer-review";
@@ -90,7 +95,11 @@ import {
   genericDefenseFundingRequirementIsCurrent,
 } from "../../plans/corp-defense-funding-contract";
 import { CorpScorePriorityClass } from "../../plans/corp-score-contracts";
-import type { PriorityClass, ResourceGap } from "../../plans/plan-assessment";
+import {
+  PLAN_PRIORITY_RANK,
+  type PriorityClass,
+  type ResourceGap,
+} from "../../plans/plan-assessment";
 import { planInstanceIdForProposal } from "../../plans/plan-instance";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import type {
@@ -132,7 +141,6 @@ import {
   exactIceRezRouteIsCurrent,
   exactInstallProjectionMatchesSignal,
   exactInstallProjectionIsCurrent,
-  legalActionResourceCost,
 } from "./defense-current-route-quotes";
 import { corpPostPassIceLifecycleComponent } from "./post-pass-ice-lifecycle";
 import {
@@ -142,7 +150,6 @@ import {
   isScoreProtectionStagingInstallSignal,
   isTerminalProtectionInstallSignal,
   isValidDefenseSignal,
-  knownExactInstallRouteCreditCost,
   knownNonNegativeInteger,
   technicalCompare,
   validDefenseSignals,
@@ -408,23 +415,6 @@ function defensePortfolioEvidenceCode(
   );
 }
 
-function defensePriorityRank(priorityClass: PriorityClass): number {
-  switch (priorityClass) {
-    case "P1":
-      return 1;
-    case "P2":
-      return 2;
-    case "P3":
-      return 3;
-    case "P4":
-      return 4;
-    case "P5":
-      return 5;
-    case "P6":
-      return 6;
-  }
-}
-
 function defenseCandidates(
   context: PlanSchedulerContext,
   signal: CorpDefenseSignal,
@@ -489,31 +479,12 @@ function bindDefenseCandidates(
         ) {
           return false;
         }
-        const action = context.input.legalActions.find(
-          (legalAction) => legalAction.actionId === candidate.actionId,
-        );
-        const totalClicks = action?.costs.reduce(
-          (sum, cost) => sum + (cost.clicks ?? 0),
-          0,
-        );
-        const totalCredits = action?.costs.reduce(
-          (sum, cost) => sum + (cost.credits ?? 0),
-          0,
-        );
         return (
-          action?.type === "install_card" &&
-          action.side === "corp" &&
-          action.expiresAtStateVersion ===
-            context.input.playerView.stateVersion &&
-          action.payload?.placement === "ice" &&
-          action.payload.serverId === signal.serverId &&
-          action.targetRequirements.length === 0 &&
-          (action.choiceRequirements?.length ?? 0) === 0 &&
-          totalClicks === 1 &&
-          typeof totalCredits === "number" &&
-          Number.isSafeInteger(totalCredits) &&
-          totalCredits >= 0 &&
-          totalCredits <= context.input.playerView.own.credits
+          currentCorpIceStagingQuote(
+            context.input,
+            candidate,
+            signal.serverId,
+          ) !== undefined
         );
       })
       .map((candidate) => ({ candidate, stepValue: 1 }));
@@ -1143,6 +1114,7 @@ type SelectedDefensePortfolioBand =
   | Readonly<{
       kind: "score";
       route: SelectedScoreProtectionRoute;
+      eligibleSignals: readonly SelectedScoreProtectionRoute["signal"][];
       decision?: CorpProtectionDecision;
       priorityClass: CorpScorePriorityClass;
       candidates: PlanMaterialization["candidates"];
@@ -1551,7 +1523,8 @@ function selectedDefensePortfolioBand(
     genericSignals,
     centralAllocation,
   );
-  const scoreProtectionRoute = selectedScoreProtectionRoute(context, signals);
+  const scoreRoutes = selectedScoreProtectionRoutes(context, signals);
+  const scoreProtectionRoute = scoreRoutes[0];
   if (scoreProtectionRoute?.signal.kind === "score_protection_draw") {
     const taxSignals = genericSignals.filter(
       (signal) =>
@@ -1635,22 +1608,21 @@ function selectedDefensePortfolioBand(
     scoreProtectionRoute &&
     (!genericBandAvailable || decision?.kind === "score")
   ) {
-    const { signal, candidate } = scoreProtectionRoute;
     return {
       kind: "score",
       route: scoreProtectionRoute,
+      eligibleSignals: scoreRoutes.map(({ signal }) => signal),
       ...(decision ? { decision } : {}),
-      priorityClass: signal.delegatedPriorityClass,
-      candidates: [
-        {
-          candidate,
-          stepValue:
-            signal.kind === "score_protection_install" &&
-            signal.effect === "satisfied"
-              ? 2
-              : 1,
-        },
-      ],
+      priorityClass: scoreProtectionRoute.signal.delegatedPriorityClass,
+      candidates: scoreRoutes.map(({ candidate, signal }, index) => ({
+        candidate,
+        bindingPreference: scoreRoutes.length - index,
+        stepValue:
+          signal.kind === "score_protection_install" &&
+          signal.effect === "satisfied"
+            ? 2
+            : 1,
+      })),
     };
   }
   const alternatives =
@@ -1782,7 +1754,7 @@ export function corpDefensePlanningPortfolio(
   );
   const planningSignals =
     selectedBand.kind === "score"
-      ? [selectedBand.route.signal]
+      ? selectedBand.eligibleSignals
       : selectedBand.eligibleSignals.filter(
           (signal) =>
             defenseCandidates(context, signal).some(({ candidate }) =>
@@ -2145,7 +2117,7 @@ function centralInstallAlternatives(
   if (
     !primary ||
     primary.signal.serverId !== allocation.selectedServerId ||
-    !routes.some((r) => r.signal.serverId !== primary.signal.serverId)
+    !routes.some((r) => r.candidate.actionId !== primary.candidate.actionId)
   )
     return undefined;
   const ordered = [primary, ...routes.filter((r) => r !== primary)];
@@ -2553,10 +2525,10 @@ export function corpDefensePortfolioHasExecutableRoute(
   );
 }
 
-function selectedScoreProtectionRoute(
+function selectedScoreProtectionRoutes(
   context: PlanSchedulerContext,
   signals: readonly CorpDefenseSignal[],
-): SelectedScoreProtectionRoute | undefined {
+): SelectedScoreProtectionRoute[] {
   const scoreSignals = signals.filter(
     (
       signal,
@@ -2570,74 +2542,66 @@ function selectedScoreProtectionRoute(
       isScoreProtectionStagingInstallSignal(signal) ||
       isScoreProtectionDrawSignal(signal),
   );
-  const parentIds = [
-    ...new Set(scoreSignals.map((signal) => signal.parentProjectId)),
-  ].sort(technicalCompare);
-  const parentRoutes: SelectedScoreProtectionRoute[] = [];
-  for (const parentProjectId of parentIds) {
-    const parentSignals = scoreSignals.filter(
-      (signal) => signal.parentProjectId === parentProjectId,
-    );
-    const terminalInstallRoute = parentSignals
-      .filter(isTerminalProtectionInstallSignal)
-      .flatMap((signal) =>
-        defenseCandidates(context, signal).map(({ candidate }) => ({
-          signal,
-          candidate,
-        })),
-      )[0];
-    if (terminalInstallRoute) {
-      parentRoutes.push(terminalInstallRoute);
-      continue;
-    }
-    const directInstallRoute = parentSignals
-      .filter(isScoreProtectionInstallSignal)
-      .flatMap((signal) =>
-        defenseCandidates(context, signal).map(({ candidate }) => ({
-          signal,
-          candidate,
-        })),
-      )
-      .sort(compareScoreProtectionInstallRoutes)[0];
-    if (directInstallRoute) {
-      parentRoutes.push(directInstallRoute);
-      continue;
-    }
-    const stagingInstallRoute = parentSignals
-      .filter(isScoreProtectionStagingInstallSignal)
-      .flatMap((signal) =>
-        defenseCandidates(context, signal).map(({ candidate }) => ({
-          signal,
-          candidate,
-        })),
-      )
-      .sort((left, right) =>
-        technicalCompare(left.candidate.actionId, right.candidate.actionId),
-      )[0];
-    if (stagingInstallRoute) {
-      parentRoutes.push(stagingInstallRoute);
-      continue;
-    }
-    const drawRoute = parentSignals
-      .filter(isScoreProtectionDrawSignal)
-      .flatMap((signal) =>
-        defenseCandidates(context, signal).map(({ candidate }) => ({
-          signal,
-          candidate,
-        })),
-      )
-      .sort(compareDefenseDrawRoutes)[0];
-    if (drawRoute) parentRoutes.push(drawRoute);
+  const byParent = new Map<string, typeof scoreSignals>();
+  for (const signal of scoreSignals) {
+    const group = byParent.get(signal.parentProjectId);
+    if (group) group.push(signal);
+    else byParent.set(signal.parentProjectId, [signal]);
   }
-  return parentRoutes.sort(
+  function bind<S extends SelectedScoreProtectionRoute["signal"]>(signal: S) {
+    return defenseCandidates(context, signal).map(({ candidate }) => ({
+      signal,
+      candidate,
+    }));
+  }
+  const parentRoutes: SelectedScoreProtectionRoute[][] = [];
+  for (const parentSignals of byParent.values()) {
+    const terminal = parentSignals
+      .filter(isTerminalProtectionInstallSignal)
+      .flatMap(bind)[0];
+    if (terminal) {
+      parentRoutes.push([terminal]);
+      continue;
+    }
+    const direct = parentSignals
+      .filter(isScoreProtectionInstallSignal)
+      .flatMap(bind)
+      .sort(compareScoreProtectionInstallRoutes);
+    if (direct.length) {
+      parentRoutes.push(direct);
+      continue;
+    }
+    // Discovery has already ordered staging by the complete install and rez price.
+    const staging = parentSignals
+      .filter(isScoreProtectionStagingInstallSignal)
+      .flatMap(bind);
+    if (staging.length) {
+      parentRoutes.push(staging);
+      continue;
+    }
+    const draw = parentSignals
+      .filter(isScoreProtectionDrawSignal)
+      .flatMap(bind)
+      .sort(compareDefenseDrawRoutes)[0];
+    if (draw) parentRoutes.push([draw]);
+  }
+  const routes = parentRoutes.sort(
     (left, right) =>
-      defensePriorityRank(left.signal.delegatedPriorityClass) -
-        defensePriorityRank(right.signal.delegatedPriorityClass) ||
+      PLAN_PRIORITY_RANK[left[0]!.signal.delegatedPriorityClass] -
+        PLAN_PRIORITY_RANK[right[0]!.signal.delegatedPriorityClass] ||
       technicalCompare(
-        left.signal.parentProjectId,
-        right.signal.parentProjectId,
+        left[0]!.signal.parentProjectId,
+        right[0]!.signal.parentProjectId,
       ),
   )[0];
+  const primary = routes?.[0]?.signal;
+  if (!routes || !primary) return [];
+  return routes.filter(
+    ({ signal }) =>
+      signal.parentNeedId === primary.parentNeedId &&
+      signal.serverId === primary.serverId &&
+      signal.delegatedPriorityClass === primary.delegatedPriorityClass,
+  );
 }
 
 function compareDefenseDrawRoutes(
@@ -2726,15 +2690,10 @@ function compareScoreProtectionInstallRoutes(
     leftProjection.after.protection.runnerCreditsRemainingOnBestAccessPath -
     rightProjection.after.protection.runnerCreditsRemainingOnBestAccessPath;
   if (runnerCreditTaxComparison !== 0) return runnerCreditTaxComparison;
-  if (
-    knownExactInstallRouteCreditCost(leftProjection) !==
-    knownExactInstallRouteCreditCost(rightProjection)
-  ) {
-    return (
-      knownExactInstallRouteCreditCost(leftProjection) -
-      knownExactInstallRouteCreditCost(rightProjection)
-    );
-  }
+  const costDifference =
+    left.signal.totalInstallAndRezCredits -
+    right.signal.totalInstallAndRezCredits;
+  if (costDifference !== 0) return costDifference;
   return technicalCompare(left.candidate.actionId, right.candidate.actionId);
 }
 
@@ -3013,12 +2972,10 @@ function defenseAlternativeSelectionReason(
   selected: CorpDefenseSignal,
 ): string {
   if (selected.kind !== "generic") return "bound_score_protection_priority";
-  const selectedPriority = defensePriorityRank(
-    corpGenericDefensePriorityClass([selected]),
-  );
-  const rejectedPriority = defensePriorityRank(
-    corpGenericDefensePriorityClass([rejected]),
-  );
+  const selectedPriority =
+    PLAN_PRIORITY_RANK[corpGenericDefensePriorityClass([selected])];
+  const rejectedPriority =
+    PLAN_PRIORITY_RANK[corpGenericDefensePriorityClass([rejected])];
   if (selectedPriority < rejectedPriority) return "higher_priority_band";
   const urgencyDifference =
     genericDefenseRouteUrgencyRank(selected) -

@@ -30,6 +30,23 @@ describe("plan route binding", () => {
     });
   });
 
+  it("uses the owner order only for equal compatible step values", () => {
+    const bind = (value: number, preferred: number) =>
+      bindBestCurrentPlanRoute({
+        ...baseParams(),
+        candidates: [
+          { ...routeCandidate(candidate("a"), 4), bindingPreference: 1 },
+          {
+            ...routeCandidate(candidate("b"), value),
+            bindingPreference: preferred,
+          },
+        ],
+      }).head.actionId;
+    expect(bind(4, 2)).toBe("b");
+    expect(bind(3, 2)).toBe("a");
+    expect(bind(4, 1)).toBe("a");
+  });
+
   it("rejects stale and future action ids rather than retaining a route", () => {
     const params = baseParams();
     const route = bindBestCurrentPlanRoute({

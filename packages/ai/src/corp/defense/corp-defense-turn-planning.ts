@@ -1,3 +1,4 @@
+import { currentCorpIceStagingQuote } from "./ice-install-facts";
 import { settleCorpCreditGainDebt } from "@netgrid/engine";
 import { assessCorpTerminalAgendaDefense } from "./corp-terminal-agenda-defense";
 import { exactBasicLiquidCreditCandidate } from "../../actions/action-candidate-facts";
@@ -192,9 +193,10 @@ export function buildCorpDefenseTurnPlanningSlice(params: {
     if (route.disposition === "productive") {
       return [
         createDefenseLine(params, signal, installCandidate, undefined, {
-          disposition: route.projection.funded
-            ? "install_rez_ready"
-            : "stage_for_later_rez",
+          disposition:
+            route.projection.funded && !signal.centralPair?.gap
+              ? "install_rez_ready"
+              : "stage_for_later_rez",
           bluffValue: 0,
         }),
       ];
@@ -878,43 +880,16 @@ function createScoreProtectionStagingLine(
     disposition: "stage_for_later_rez",
     nodes: [invocation.invocationKey],
   });
-  const legalAction = params.input.legalActions.find(
-    (action) => action.actionId === signal.actionId,
+  const quote = currentCorpIceStagingQuote(
+    params.input,
+    install,
+    signal.serverId,
   );
-  const installCredits =
-    legalAction?.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0) ??
-    install.costProfile.creditCost ??
-    0;
-  const creditsAfterInstall = Math.max(
-    0,
-    params.input.playerView.own.credits - installCredits,
-  );
-  const quotedRezCredits =
-    legalAction?.payload?.postInstallRezQuoteComplete === true &&
-    legalAction.payload.postInstallRezQuoteCardId ===
-      signal.sourceCardInstanceId &&
-    legalAction.payload.postInstallRezQuoteExpiresAtStateVersion ===
-      params.stateIdentity.stateVersion &&
-    typeof legalAction.payload.postInstallRezQuoteFinalCredits === "number"
-      ? legalAction.payload.postInstallRezQuoteFinalCredits
-      : undefined;
-  const fundingGapAfter =
-    quotedRezCredits === undefined
-      ? 0
-      : Math.max(0, quotedRezCredits - creditsAfterInstall);
-  const mandatoryAgendaPoints =
-    legalAction?.payload?.postInstallRezQuoteMandatoryAgendaPointCost;
   if (
-    !legalAction ||
-    legalAction.expiresAtStateVersion !== params.stateIdentity.stateVersion ||
-    legalAction.payload?.postInstallRezQuoteTargetServerId !==
-      signal.serverId ||
-    !Number.isSafeInteger(quotedRezCredits) ||
-    Number(quotedRezCredits) < 0 ||
-    !Number.isSafeInteger(mandatoryAgendaPoints) ||
-    Number(mandatoryAgendaPoints) < 0 ||
-    legalAction.payload.postInstallRezQuoteMandatoryAdditionalCostKind !==
-      (Number(mandatoryAgendaPoints) > 0 ? "agenda_point" : undefined)
+    !quote ||
+    quote.action.actionId !== signal.actionId ||
+    quote.action.source !== signal.sourceCardInstanceId ||
+    quote.action.expiresAtStateVersion !== params.stateIdentity.stateVersion
   ) {
     throw new PlanResolutionFailure("invalid_support_graph", {
       side: params.input.side,
@@ -926,10 +901,13 @@ function createScoreProtectionStagingLine(
         "A score-protection staging line requires its current source/target-bound complete Engine credit and mandatory agenda-point quote.",
     });
   }
+  const { installCredits, mandatoryAgendaPoints, rezCredits } = quote;
+  const creditsAfterInstall =
+    params.input.playerView.own.credits - installCredits;
+  const fundingGapAfter = Math.max(0, rezCredits - creditsAfterInstall);
   const rezReadyAfterLine =
-    quotedRezCredits !== undefined &&
     fundingGapAfter === 0 &&
-    Number(mandatoryAgendaPoints) <= params.input.playerView.own.agendaPoints;
+    mandatoryAgendaPoints <= params.input.playerView.own.agendaPoints;
   const defenseValue = rezReadyAfterLine ? 18 : 12;
   const totalValue = defenseValue - fundingGapAfter * 3;
   const campaignId = compactCampaignId(defenseCampaignIdentity());
@@ -986,7 +964,9 @@ function createScoreProtectionStagingLine(
       afterQuoteId,
       amount: defenseValue,
       dependencyKeys: [signal.parentNeedId],
-      conflictKeys: [`server:new_remote:ice:${signal.sourceCardInstanceId}`],
+      conflictKeys: [
+        `server:${signal.serverId}:ice:${signal.sourceCardInstanceId}`,
+      ],
       status: "quoted",
     },
   ];
@@ -1027,7 +1007,7 @@ function createScoreProtectionStagingLine(
     valueClaims,
     evidenceCodes: [
       "defense_disposition:stage_for_later_rez",
-      "defense_target:new_remote",
+      `defense_target:${signal.serverId}`,
       `rez_funding_gap_after:${fundingGapAfter}`,
       signal.evidenceCode,
       `score_protection_parent:${signal.parentProjectId}`,

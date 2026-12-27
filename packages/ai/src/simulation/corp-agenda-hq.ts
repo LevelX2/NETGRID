@@ -5,7 +5,6 @@ import {
   type CorpPositionOutlook,
 } from "../plans/corp-position-search";
 import { readCorpAgendaInstallTiming } from "../actions/corp-agenda-install-score-horizon";
-import { visibleInstalledRoot } from "../runtime/visible-server-cards";
 import { heldAgendaFacts } from "./corp-draw-runner-window";
 import { priceHeldAgenda } from "./corp-linear-comparison";
 import { scoringTurns } from "./corp-score-schedule";
@@ -50,7 +49,7 @@ export function compareHolding(
   )
     return done;
   const hand = input.playerView.own.gripOrHq;
-  let agenda: string | undefined;
+  const agendas = new Set<string>();
   for (const { head, outlook } of lines) {
     const path = positionContinuation(outlook);
     for (const [i, step] of outlook.steps.entries()) {
@@ -64,14 +63,10 @@ export function compareHolding(
         continue;
       if (step.clicks !== 1 || step.credits !== 0)
         return open("hq_install_cost");
-      if (agenda !== undefined && agenda !== source)
-        return open("different_projects");
-      agenda = source;
+      if (source) agendas.add(source);
     }
   }
-  if (agenda === undefined) return done;
-  const delay = scoreDelayOnInstall(input, agenda);
-  if (delay === undefined) return open("hq_install_timing");
+  if (!agendas.size) return done;
   const before = lines[0]!.outlook.before;
   const ends = lines.map((l) => l.outlook.after);
   if (
@@ -81,26 +76,24 @@ export function compareHolding(
     before.futureBudget
   )
     ends.push(before);
-  for (const end of ends) {
-    const window = windows.get(end);
-    if (!window?.complete || !end.attack) return open("hq_window");
-    const view = window.projectedView;
-    if (
-      view.servers.some((s) =>
-        visibleInstalledRoot(s).some((c) => c.instanceId === agenda),
-      )
-    )
-      continue;
-    const facts = heldAgendaFacts({ input, agenda }, window);
-    if (facts.status === "open") return open(facts.reason);
-    if (facts.hq.status === "open") return open(facts.hq.reason);
-    if (!facts.turns || !facts.info.points) return open("hq_terms");
-    const { points, advance, afterScore } = facts.info;
-    const draws = scoreHorizon ? scoringTurns(view) : facts.draws;
-    if (draws === undefined) return open("unknown_draw_cost");
-    values.set(
-      end,
-      priceHeldAgenda(
+  // Reprice each copy in its actual end position. A different project can
+  // be installed along the way. Only one score window can be credited.
+  for (const agenda of [...agendas].sort()) {
+    const delay = scoreDelayOnInstall(input, agenda);
+    if (delay === undefined) return open("hq_install_timing");
+    for (const end of ends) {
+      const window = windows.get(end);
+      if (!window?.complete || !end.attack) return open("hq_window");
+      const view = window.projectedView;
+      if (!view.own.gripOrHq.some((c) => c.instanceId === agenda)) continue;
+      const facts = heldAgendaFacts({ input, agenda }, window);
+      if (facts.status === "open") return open(facts.reason);
+      if (facts.hq.status === "open") return open(facts.hq.reason);
+      if (!facts.turns || !facts.info.points) return open("hq_terms");
+      const { points, advance, afterScore } = facts.info;
+      const draws = scoreHorizon ? scoringTurns(view) : facts.draws;
+      if (draws === undefined) return open("unknown_draw_cost");
+      const held = priceHeldAgenda(
         {
           cards: facts.hq.cards,
           accesses: facts.hq.accesses,
@@ -115,8 +108,11 @@ export function compareHolding(
         },
         discount,
         "future_clicks",
-      ),
-    );
+      );
+      const previous = values.get(end);
+      if (!previous || held.hold.credited > previous.hold.credited)
+        values.set(end, held);
+    }
   }
   return done;
 }

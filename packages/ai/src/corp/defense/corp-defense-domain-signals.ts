@@ -884,14 +884,19 @@ export function centralPairBudget(
 ) {
   const { own, servers, stateVersion } = input.playerView;
   const p = route.projection;
+  const fort = serverId === "hq" ? "rd" : "hq";
   if (
     (serverId !== "hq" && serverId !== "rd") ||
+    p.after.hardClickReserve > p.clicksAfterDefense ||
     allocation?.status !== "known" ||
-    allocation.selectedServerId === serverId ||
-    allocation.canonicalNearTieCandidateServerIds.length ||
-    allocation.hqHold.status !== "ineligible" ||
-    allocation.evidence[allocation.selectedServerId].threat !== "material" ||
-    allocation.evidence[serverId].threat !== "none" ||
+    allocation.evidence[fort].threat !== "material" ||
+    // An installed first layer still needs its own rez when the second
+    // exposed central becomes the preferred site.
+    (allocation.evidence[serverId].threat !== "material" &&
+      (allocation.selectedServerId !== fort ||
+        allocation.evidence[serverId].threat !== "none" ||
+        allocation.canonicalNearTieCandidateServerIds.length ||
+        allocation.hqHold.status !== "ineligible")) ||
     !servers.some((s) => s.id === serverId && s.ice.length === 0) ||
     own.installRezOnlyCredits ||
     route.disposition !== "productive" ||
@@ -910,7 +915,6 @@ export function centralPairBudget(
     p.clicksAfterDefense !== own.clicks - p.installClicks
   )
     return;
-  const fort = allocation.selectedServerId;
   const claim = corpServerProtectionClaims(input, undefined, {
     centralOnly: true,
     includeMaterialTax: true,
@@ -920,7 +924,8 @@ export function centralPairBudget(
     claim.observedAtStateVersion !== stateVersion ||
     claim.credits <= 0 ||
     claim.credits > own.credits ||
-    claim.iceIds.length !== 1
+    claim.iceIds.length !== 1 ||
+    claim.iceIds[0] === p.sourceCardInstanceId
   )
     return;
   const ice = servers
@@ -953,7 +958,7 @@ export function centralPairBudget(
     target,
     gap: Math.max(0, target - own.credits),
     stateVersion,
-  };
+  } as const;
 }
 
 export function corpGlobalDefenseInstallRouteAssessment(

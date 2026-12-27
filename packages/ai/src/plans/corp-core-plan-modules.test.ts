@@ -1,3 +1,9 @@
+import { exactInstallProjectionIsCurrent } from "../corp/defense/defense-current-route-quotes";
+import { withDecisionDerivedCache } from "../decision-derived-cache";
+import {
+  exactCostDimension,
+  legalActionResourceCost,
+} from "../runtime/action-cost";
 import { expectedPlanId } from "../test-fixtures/expected-plan-id.test-support";
 import { CORP_DEFENSE_PORTFOLIO } from "./compact-plan-identity";
 import { planInstanceIdForProposal } from "./plan-instance";
@@ -4182,7 +4188,91 @@ describe("Corp core plan modules", () => {
     ).toEqual(["rez-data-masons"]);
   });
 
-  it("selects one score-protection install lexicographically and suppresses targeted draw", () => {
+  it("checks score-protection quotes in the current decision and mode", () => {
+    const install = {
+      ...cardAction("bound-install", "install.card", "ice"),
+      targetContext: targetContext("r1", "server"),
+    };
+    const ctx = context([install], {});
+    const projection = knownInstallProjection({
+      actionId: install.actionId,
+      sourceCardInstanceId: install.sourceCardInstanceId!,
+      sourceDefinitionId: install.sourceDefinitionId!,
+      targetServerId: "r1",
+      effect: "satisfied",
+      probability: { numerator: 0, denominator: 1 },
+      totalCredits: 0,
+    });
+    const minimum = {
+      ...projection,
+      selectedRezCosts: [],
+      after: {
+        ...projection.after,
+        minimumSatisfyingRezCosts: projection.selectedRezCosts,
+      },
+    };
+    withDecisionDerivedCache(() => {
+      expect(exactInstallProjectionIsCurrent(ctx, projection)).toBe(true);
+      expect(exactInstallProjectionIsCurrent(ctx, minimum)).toBe(false);
+      expect(exactInstallProjectionIsCurrent(ctx, minimum, true)).toBe(true);
+      expect(exactInstallProjectionIsCurrent(ctx, minimum, false, true)).toBe(
+        true,
+      );
+      expect(exactInstallProjectionIsCurrent(ctx, minimum)).toBe(false);
+      for (const change of [
+        "actions",
+        "version",
+        "budget",
+        "source",
+      ] as const) {
+        const input = structuredClone(ctx.input);
+        if (change === "actions") input.legalActions = [];
+        if (change === "version") input.playerView.stateVersion++;
+        if (change === "budget") input.playerView.own.credits++;
+        if (change === "source")
+          input.legalActions[0]!.source = "different-copy";
+        expect(
+          exactInstallProjectionIsCurrent({ ...ctx, input }, projection),
+        ).toBe(false);
+      }
+      expect(exactInstallProjectionIsCurrent(ctx, projection)).toBe(true);
+    });
+    ctx.input.legalActions[0]!.payload!.postInstallRezQuoteTargetServerId =
+      "r2";
+    withDecisionDerivedCache(() => {
+      expect(exactInstallProjectionIsCurrent(ctx, projection)).toBe(false);
+    });
+  });
+
+  it("keeps zero, split and invalid ICE install costs distinct", () => {
+    const action = context([cardAction("install", "install.card", "ice")], {})
+      .input.legalActions[0]!;
+    expect(exactCostDimension({ ...action, costs: [] }, "credits")).toEqual({
+      status: "known",
+      value: 0,
+      explicit: false,
+    });
+    expect(
+      exactCostDimension({ ...action, costs: [{ credits: 0 }] }, "credits"),
+    ).toEqual({
+      status: "known",
+      value: 0,
+      explicit: true,
+    });
+    for (const resource of ["clicks", "credits"] as const) {
+      const cost = (...parts: number[]) =>
+        legalActionResourceCost(
+          { ...action, costs: parts.map((value) => ({ [resource]: value })) },
+          resource,
+        );
+      expect(cost(1, 2)).toBe(3);
+      expect(cost(2, -1)).toBeUndefined();
+      expect(cost(0.5)).toBeUndefined();
+      expect(cost(Number.MAX_SAFE_INTEGER, 1)).toBeUndefined();
+    }
+  });
+
+  it("ranks score-protection installs while preserving alternatives and suppressing targeted draw", () => {
     const installHq = {
       ...cardAction("install-hq", "install.card", "ice-hq"),
       targetContext: targetContext("hq", "server"),
@@ -4343,7 +4433,16 @@ describe("Corp core plan modules", () => {
         ...materialized,
       }).head.actionId,
     ).toBe("a-satisfying");
-    expect(materialized.candidates).toHaveLength(1);
+    expect(
+      materialized.candidates.map(({ candidate }) => candidate.actionId),
+    ).toEqual([
+      "a-satisfying",
+      "b-satisfying",
+      "y-cheaper",
+      "z-expensive",
+      "c-riskier",
+      "progress-only",
+    ]);
     expect(planAssessment.evidenceCodes).toEqual(["score_route:a-satisfying"]);
   });
 
