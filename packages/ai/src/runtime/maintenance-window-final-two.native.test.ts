@@ -152,7 +152,7 @@ it.each([5, 7])(
   "compares native program retention and the same winning access at %i credits",
   (credits) => {
     let state = fixture("fixed-mongoose-" + credits);
-    installRunnerProgramForTest(state, 224);
+    const program = installRunnerProgramForTest(state, 224);
     putCorpIceOnServer(state, "r1", 645);
     state.runner.credits = credits;
     // Controlled native Run invocation. All competing current encounter actions remain offered.
@@ -167,7 +167,7 @@ it.each([5, 7])(
       "runner.convert_run_window",
     );
     const final = finish(before, apply(state, r));
-    expect(final.runner.rig.programs).toHaveLength(credits === 7 ? 1 : 0);
+    expect(final.runner.rig.programs.includes(program)).toBe(credits === 7);
   },
 );
 it.each([
@@ -179,7 +179,7 @@ it.each([
   "reserves the inner ICE's two credits at $credits cash and $badPublicity Run credits",
   ({ credits, badPublicity, retains }) => {
     let state = fixture(`mongoose-inner-toll-${credits}-${badPublicity}`, 642);
-    installRunnerProgramForTest(state, 224);
+    const program = installRunnerProgramForTest(state, 224);
     const inner = putCorpIceOnServer(state, "r1", 642);
     Object.assign(state.cardInstances[inner]!, { rezzed: true, faceup: true });
     putCorpIceOnServer(state, "r1", 645);
@@ -205,7 +205,7 @@ it.each([
       "runner.convert_run_window",
     );
     const final = finish(before, apply(state, r));
-    expect(final.runner.rig.programs).toHaveLength(retains ? 1 : 0);
+    expect(final.runner.rig.programs.includes(program)).toBe(retains);
     expect(final.runner.credits).toBe(0);
   },
 );
@@ -214,7 +214,7 @@ it.each([7, 8])(
   "preserves the current Mongoose pass price before the winning access at %i credits",
   (credits) => {
     let state = fixture("mongoose-rasmin-" + credits, 128);
-    installRunnerProgramForTest(state, 224);
+    const program = installRunnerProgramForTest(state, 224);
     const rasmin = putCorpRootInRemote(state, 128);
     Object.assign(state.cardInstances[rasmin]!, { rezzed: true, faceup: true });
     putCorpIceOnServer(state, "r1", 645);
@@ -241,7 +241,7 @@ it.each([7, 8])(
       credits === 8 ? 2 : 0,
     );
     const final = finish(before, apply(state, r));
-    expect(final.runner.rig.programs).toHaveLength(credits === 8 ? 1 : 0);
+    expect(final.runner.rig.programs.includes(program)).toBe(credits === 8);
     expect(final.runner.credits).toBe(credits === 8 ? 0 : 1);
   },
 );

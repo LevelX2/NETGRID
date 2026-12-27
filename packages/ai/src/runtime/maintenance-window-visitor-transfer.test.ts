@@ -104,9 +104,10 @@ describe("native liquid-gain economy decision", () => {
     });
     if (!played.ok) throw new Error(played.error.message);
     const pending = played.state;
-    expect(pending.pendingChoice?.presentationKey).toBe(
-      "investment_firm_redirect",
-    );
+    expect(pending.pendingChoice).toMatchObject({
+      source: `investment_firm.credit_gain:${pending.stateVersion}`,
+      resolutionKind: "corp_credit_gain_allocation",
+    });
     expect([pending.corp.credits, pending.runner.credits]).toEqual([
       before.corp.credits - price,
       before.runner.credits,

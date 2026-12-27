@@ -133,7 +133,9 @@ describe("Corp functions from CardSpec through deck doctrine", () => {
       deck(509, 546, 404).corpProfile?.scoreProfile.scoreAcceleration,
     ).toBe(3);
     const stock = tools(509, 1153, 546, 404, 5);
-    expect(corpToolGroup(stock, "extraActions").sources).toEqual([509, 546]);
+    expect(
+      corpToolGroup(stock, "extraActions").sources.slice().sort((a, b) => a - b),
+    ).toEqual([509, 546]);
     expect(corpToolGroup(stock, "scoredActions").sources).toEqual([404]);
     expect(corpToolGroup(stock, "actionRefund").sources).toEqual([1153]);
     expect(

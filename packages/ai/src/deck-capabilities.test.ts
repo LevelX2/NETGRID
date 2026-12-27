@@ -329,7 +329,13 @@ describe("DeckCapabilityProfile", () => {
       deckSnapshot: runnerSnapshot([[366, 2]]),
     });
 
-    expect(profile.runner?.economyBankTools).toEqual([
+    expect(
+      profile.runner?.economyBankTools.slice().sort((left, right) =>
+        (left.sourceCardInstanceId ?? "").localeCompare(
+          right.sourceCardInstanceId ?? "",
+        ),
+      ),
+    ).toEqual([
       expect.objectContaining({
         sourceCardInstanceId: "broker-1",
         currentBankAmount: 12,

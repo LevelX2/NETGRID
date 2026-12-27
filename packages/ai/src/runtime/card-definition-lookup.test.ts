@@ -11,7 +11,7 @@ describe("visibleCardDefinition", () => {
       known: true,
     } as VisibleCard;
 
-    expect(visibleCardDefinition(card)?.type).toBe("ice");
+    expect(visibleCardDefinition(card)).toMatchObject({ id: card.definitionId, type: "ice" });
     expect(visibleCardDefinition({ ...card, known: false })).toBeUndefined();
   });
 });

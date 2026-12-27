@@ -98,13 +98,16 @@ it.each([
     const before = structuredClone(f.state);
     let s = continueRun(f.state);
     const view = getPlayerView(s, "corp");
-    expect(view.pendingChoice!.options[1]!.corpDrawChoiceQuote).toMatchObject({
+    const drawOptionIndex = view.pendingChoice!.options.findIndex(
+      (option) => option.id === "draw_1",
+    );
+    expect(view.pendingChoice!.options[drawOptionIndex]!.corpDrawChoiceQuote).toMatchObject({
       baseDrawCount: 1,
       nextMandatoryBaseDrawCount: 1,
       requiredRdCount: replacement ? 3 : 2,
     });
     expect(
-      buildMatchPlayerOffer(view).pendingChoice!.options[1]!,
+      buildMatchPlayerOffer(view).pendingChoice!.options[drawOptionIndex]!,
     ).not.toHaveProperty("corpDrawChoiceQuote");
     const d = decide(s, "corp", "corp.hand_and_agenda_management");
     expect(d.decision.selectedChoices?.selectedOptionIds).toEqual([

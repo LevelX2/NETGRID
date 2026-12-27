@@ -39,7 +39,13 @@ describe("CorpStrategicIntentProfile", () => {
         "corp.no_productive_anchor",
       ]),
     );
-    expect(profile.evidence).toContain("projection_input_side:not_corp");
+    expect(profile).toMatchObject({
+      scorePlan: [],
+      defensePlan: [],
+      economyPlan: [],
+      enginePlan: [],
+      punishPlan: [],
+    });
   });
 
   it("projects complete remote scoring into a productive Corp scoreline", () => {

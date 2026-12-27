@@ -262,7 +262,9 @@ describe("Runner StrategicIntentProjection", () => {
 
       expect(intent.primaryWinIntent).toBe(primaryWinIntent);
       expect(intent.executionStyle).toBe(executionStyle);
-      expect(intent.setupEngine).toEqual(expect.arrayContaining(setupEngine));
+      expect(intent.setupEngine).toEqual(
+        setupEngine.length === 0 ? [] : expect.arrayContaining(setupEngine),
+      );
       expect(intent.pressureVectors).toEqual(
         expect.arrayContaining(pressureVectors),
       );

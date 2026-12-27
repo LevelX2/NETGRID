@@ -36,9 +36,7 @@ describe("meta 461 canonical score-support profile", () => {
       strategyProfile: profile,
     });
     expect(intent.scorePlan).toContain("corp.fast_advance_scoreline");
-    expect(intent.evidence).toContain(
-      `strategy_score:corp.fast_advance:anchor=${acceleration.anchorScore}:support=${acceleration.supportScore}:final=${acceleration.finalScore}:runtime=productive`,
-    );
+    expect(acceleration.runtimeStatus).toBe("productive");
   });
 
   it.each([

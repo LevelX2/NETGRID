@@ -28,7 +28,7 @@ const setLabels = {
   "repeat-intrusion-patterns": "REPEAT INTRUSION PATTERNS",
   "maintenance-window": "FENÊTRE DE MAINTENANCE",
 };
-const [setId, requestedMode] = process.argv.slice(2);
+const [setId, requestedMode, option, list] = process.argv.slice(2);
 const argusOnly =
   setId === "maintenance-window" &&
   ["--render-argus", "--check-argus", "--finish-argus"].includes(requestedMode);
@@ -36,8 +36,9 @@ const mode = argusOnly ? requestedMode.replace("-argus", "") : requestedMode;
 assert.ok(
   Object.hasOwn(setLabels, setId) &&
     ["--render", "--check", "--finish"].includes(mode) &&
-    process.argv.length === 4,
-  "Usage: node --import tsx scripts/render-french-card-shells.mjs <set> --render|--check|--finish (maintenance-window only: --render-argus|--check-argus|--finish-argus)",
+    (process.argv.length === 4 ||
+      (!argusOnly && process.argv.length === 6 && option === "--printings")),
+  "Usage: node --import tsx scripts/render-french-card-shells.mjs <set> --render|--check|--finish [--printings id1,id2] (maintenance-window only: --render-argus|--check-argus|--finish-argus)",
 );
 const access = cardAssetRenderAccess(root, { write: true });
 const currentProduction =
@@ -51,8 +52,23 @@ const currentProduction =
 const shellRoot =
   "docs/ui-designsets/french-card-shells/" +
   (argusOnly ? "maintenance-window-argus" : setId);
-const out = access.output(shellRoot);
-const outputFile = (name) => access.output(shellRoot + "/" + name);
+const selected = list?.split(",").sort();
+if (selected) {
+  assert.equal(
+    access.workspace.mode,
+    "draft",
+    "Partial renders require a draft",
+  );
+  assert.ok(selected.every((id) => /^[a-z0-9_-]+$/u.test(id)));
+  assert.equal(new Set(selected).size, selected.length, "Duplicate printing");
+}
+const outputRoot = selected
+  ? shellRoot +
+    "/selection-" +
+    createHash("sha256").update(selected.join(",")).digest("hex").slice(0, 16)
+  : shellRoot;
+const out = access.output(outputRoot);
+const outputFile = (name) => access.output(outputRoot + "/" + name);
 const boundFrench =
   access.workspace.mode !== "git"
     ? JSON.parse(
@@ -197,10 +213,14 @@ for (const name of (await readdir(workingSpecDir))
           lineHeight >= 0.87 &&
           lineHeight <= 1.15),
     );
-    assert.ok(
-      art === undefined || artPaths.includes(art),
-      `Untracked original illustration: ${printingId}`,
-    );
+    if (art !== undefined) {
+      assert.ok(typeof art === "string" && art.length > 0);
+      if (access.workspace.mode === "git")
+        assert.ok(
+          artPaths.includes(art),
+          "Untracked original illustration: " + printingId,
+        );
+    }
     unusedProfiles.delete(printingId);
   }
   const french =
@@ -489,6 +509,7 @@ for (const name of (await readdir(workingSpecDir))
     printedSpecSHA256: hash(await readFile(specPath)),
     file: `${printingId}-fr-sans-titre.webp`,
   };
+  if (selected && !selected.includes(printingId)) continue;
   targets.push({
     record,
     card: {
@@ -533,6 +554,12 @@ for (const name of (await readdir(workingSpecDir))
 }
 assert.deepEqual([...unusedRules], [], "Unbound French translations");
 assert.deepEqual([...unusedProfiles], [], "Unbound layout profile");
+if (selected)
+  assert.deepEqual(
+    targets.map(({ record }) => record.printingId).sort(),
+    selected,
+    "Unknown or excluded printing",
+  );
 targets.sort((a, b) =>
   a.record.collectorNumber.localeCompare(b.record.collectorNumber, "en"),
 );

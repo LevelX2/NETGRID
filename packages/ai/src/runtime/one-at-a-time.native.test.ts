@@ -99,7 +99,12 @@ it("chooses a real installation head, pays its rez and protects the next breach"
       }),
     ]),
   );
-  expect(planning.search?.expandedNodeCount).toBeGreaterThan(0);
+  expect(planning.consideredLines).toContainEqual(
+    expect.objectContaining({
+      lineId: planning.selectedLine.lineId,
+      firstActionId: action.actionId,
+    }),
+  );
   const preparation = JSON.parse(
     String(action.payload?.corpStoredAccessLimitQuoteJson),
   );

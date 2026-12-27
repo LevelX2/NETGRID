@@ -276,13 +276,15 @@ describe("DeckDoctrine strategy aggregation diagnostics", () => {
       expect(profile.strategyScores[strategyId]?.runtimeStatus).toBe(
         "productive",
       );
-      expect(profile.strategyScores[strategyId]?.supportGaps).not.toEqual(
-        expect.arrayContaining([
-          "missing_wall_coverage",
-          "missing_code_gate_coverage",
-          "weak_sentry_coverage",
-        ]),
-      );
+      for (const gap of [
+        "missing_wall_coverage",
+        "missing_code_gate_coverage",
+        "weak_sentry_coverage",
+      ]) {
+        expect(profile.strategyScores[strategyId]?.supportGaps).not.toContain(
+          gap,
+        );
+      }
     }
   });
   it("detects Runner R&D and interface pressure from normalized multiaccess evidence", () => {

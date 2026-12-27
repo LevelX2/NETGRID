@@ -77,7 +77,8 @@ it("native Corp preserves the paid stop without a decoder and changes its respon
     expect(
       input.legalActions
         .filter((a) => a.type === "rez_ice")
-        .map((a) => a.payload?.variableRezValue),
+        .map((a) => a.payload?.variableRezValue)
+        .sort(),
     ).toEqual([2, 3]);
     const decision = chooseAiAction(input);
     expect(decision.fallbackUsed).toBe(false);

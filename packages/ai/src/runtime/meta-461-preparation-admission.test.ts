@@ -38,6 +38,23 @@ function preparationCandidates(input: AiDecisionInput) {
   });
 }
 
+// The current execution binding, rather than its diagnostic rendering,
+// proves the selected legal action is owned by a current plan step.
+function expectCurrentPreparationRoute(
+  input: AiDecisionInput,
+  decision: ReturnType<typeof chooseAiAction>,
+) {
+  const plan = decision.decisionDebug?.planFirstDecision;
+  expect(plan?.lane).toBe("plan");
+  expect(plan?.selectedStep.planInstanceId).toBe(plan?.leafExecutorInstanceId);
+  expect(plan?.route).toMatchObject({
+    actionId: decision.actionId,
+    stateVersion: input.playerView.stateVersion,
+    planInstanceId: plan?.leafExecutorInstanceId,
+    stepId: plan?.selectedStep.stepId,
+  });
+}
+
 afterEach(resetResidentPlanPortfolioMemory);
 
 describe("real preparation admission in meta 461", () => {
@@ -226,13 +243,7 @@ describe("real preparation admission in meta 461", () => {
       input.legalActions.some((a) => a.actionId === decision.actionId),
     ).toBe(true);
     expect(decision.fallbackUsed).toBe(false);
-    expect(decision.evidence).toContain("plan_first_runtime:true");
-    expect(decision.evidence!.some((e) => e.startsWith("plan_step_id:"))).toBe(
-      true,
-    );
-    expect(
-      decision.evidence!.some((e) => e.startsWith("plan_scheduler:route:")),
-    ).toBe(true);
+    expectCurrentPreparationRoute(input, decision);
   });
 });
 
@@ -308,13 +319,7 @@ describe("preparation uses the executing owner's actual reserve and hand floor",
         input.legalActions.some((a) => a.actionId === decision.actionId),
       ).toBe(true);
       expect(decision.fallbackUsed).toBe(false);
-      expect(decision.evidence).toContain("plan_first_runtime:true");
-      expect(
-        decision.evidence!.some((e) => e.startsWith("plan_step_id:")),
-      ).toBe(true);
-      expect(
-        decision.evidence!.some((e) => e.startsWith("plan_scheduler:route:")),
-      ).toBe(true);
+      expectCurrentPreparationRoute(input, decision);
     },
   );
 });
@@ -358,19 +363,13 @@ describe("preparation preserves an admitted parent after its own spend", () => {
     const decision = chooseAiAction(input);
     if (game === 13) {
       expect(decision.actionId).toBe(currentOffer(input, "start_run", "rd").actionId);
-      expect(decision.evidence).toContain("plan_priority_class:P3");
+      expect(decision.decisionDebug?.planFirstDecision?.priority?.effectiveClass).toBe("P3");
     } else expect(rejected).not.toContain(decision.actionId);
     expect(
       input.legalActions.some((a) => a.actionId === decision.actionId),
     ).toBe(true);
     expect(decision.fallbackUsed).toBe(false);
-    expect(decision.evidence).toContain("plan_first_runtime:true");
-    expect(decision.evidence!.some((e) => e.startsWith("plan_step_id:"))).toBe(
-      true,
-    );
-    expect(
-      decision.evidence!.some((e) => e.startsWith("plan_scheduler:route:")),
-    ).toBe(true);
+    expectCurrentPreparationRoute(input, decision);
   });
 });
 
@@ -450,6 +449,6 @@ it("keeps a genuinely convertible bonus and prioritizes its following access", (
   expect(input.playerView.own.gripOrHq).toContainEqual(
     expect.objectContaining({ instanceId: event!.source, definitionId: 177 }),
   );
-  expect(decision.evidence).toContain("plan_module:runner.pressure_central");
+  expect(decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId).toBe("runner.pressure_central");
   expect(decision.fallbackUsed).toBe(false);
 });

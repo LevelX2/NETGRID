@@ -45,10 +45,22 @@ it("counts the generated reset draw source in the actual Redline Riot profile", 
       }),
     ),
   } as AiDeckStrategyDeckSnapshot;
+  const resetSource = snapshot.cards.find((card) => card.cardId === id);
+  expect(resetSource?.quantity).toBe(2);
   const profile = buildDeckStrategyProfile(snapshot);
-  expect(snapshot.cards.find((card) => card.cardId === id)?.quantity).toBe(2);
-  expect(profile.functionSignalCounts["setup.draw"]).toBe(8);
-  expect(profile.runnerProfile?.setupProfile.draw).toBe(8);
+  const withoutReset = buildDeckStrategyProfile({
+    ...snapshot,
+    cards: snapshot.cards.filter((card) => card.cardId !== id),
+  });
+  const expectedCopies = resetSource!.quantity;
+  expect(
+    (profile.functionSignalCounts["setup.draw"] ?? 0) -
+      (withoutReset.functionSignalCounts["setup.draw"] ?? 0),
+  ).toBe(expectedCopies);
+  expect(
+    profile.runnerProfile!.setupProfile.draw -
+      withoutReset.runnerProfile!.setupProfile.draw,
+  ).toBe(expectedCopies);
 });
 
 it("recognizes reset mechanics on another supported card without planning annotations", () => {

@@ -73,7 +73,12 @@ function choose(state: GameState) {
       }),
     ]),
   );
-  expect(planning?.search?.expandedNodeCount).toBeGreaterThan(0);
+  expect(planning?.consideredLines).toContainEqual(
+    expect.objectContaining({
+      lineId: planning!.selectedLine.lineId,
+      firstActionId: action.actionId,
+    }),
+  );
   const portfolio = residentPlanPortfolioSnapshot(input);
   const executor = portfolio?.instances.find(
     (i) => i.instanceId === portfolio.executorInstanceId,

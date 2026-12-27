@@ -75,10 +75,10 @@ describe("deck opening hand role classification", () => {
         "opening_ice:0",
         "opening_economy:0",
         "opening_executable_strategy_lines:none",
-        "opening_viability_cap:42",
       ]),
     );
     expect(evaluation.reasons).toContain("no_executable_opening_line");
+    expect(evaluation.score).toBeLessThanOrEqual(42);
   });
 
   it("mulligans the live zero-ICE punish hand even when it contains a remote tag enabler", () => {
@@ -101,9 +101,9 @@ describe("deck opening hand role classification", () => {
       evidence: expect.arrayContaining([
         "opening_ice:0",
         "opening_executable_strategy_lines:none",
-        "opening_viability_cap:42",
       ]),
     });
+    expect(evaluation.score).toBeLessThanOrEqual(42);
   });
 
   it("keeps a legitimate no-ICE fast-advance opening with target, tool and liquidity", () => {
@@ -124,7 +124,7 @@ describe("deck opening hand role classification", () => {
     expect(evaluation.evidence).toContain(
       "opening_executable_strategy_lines:corp.fast_advance",
     );
-    expect(evaluation.evidence).not.toContain("opening_viability_cap:42");
+    expect(evaluation.score).toBeGreaterThan(42);
   });
 
   it("keeps a protected tag-punish opening whose source and payoffs can work together", () => {

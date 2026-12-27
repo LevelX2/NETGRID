@@ -1275,14 +1275,14 @@
         "en": "Skivviss"
       },
       "file": "onr_v1_064_skivviss.png",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Delicate graphite and technical pen cross-section on faded tracing paper. Double-exposure, exact engraved shadows and thin leaking watercolour. Dreamlike. Microscopic hook-footed mites on a film of pale lilac pixels digest the dark squares leaving yellow holes. Circular vignette filling paper. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
-      "scene": "Microscopic hook-footed mites on a film of pale lilac pixels digest the dark squares leaving yellow holes. Circular vignette filling paper.",
+      "artPrompt": "Use case: illustration-story. One finished full bleed ORIGINAL illustration only, for a 1996 cyberpunk strategy card. Draw the future as imagined in 1995, in the eclectic visual language of classic Netrunner Limited and Proteus, but wholly original imagery and composition. No lettering, numbers, UI, logos, icons, frames, titles, borders, signatures or card design. Strong and instantly legible at postage stamp size, analog color separations, no glossy modern concept art. Wide landscape aspect ratio 16:9. The sides will be cropped to a central 676 by 528 window and a title laid over the top, so keep ALL focal details inside x=23–77%, y=26–85%. Continue the environment naturally to every edge including the top quarter, no empty stripe. A malicious microscopic office virus makes a corporation draw more paperwork. One squat, grotesquely round magenta mechanical weevil with polished black compound eyes and two perforated paper rollers for jaws is rapidly pulling a fan of pale green punch cards out of a filing slot. One much smaller identical parasite clings to its shell. Side view at macro scale, oversized mouth and stack of cards centered in the lower middle, expressive hungry posture. Bright jewel beetle colors on deep black-teal, stippled insect field-guide gouache fused with a freakish underground comic. The cards have punch holes only, absolutely no writing.",
+      "scene": "Ein mechanischer Schädling zieht Lochkarten durch seine Mundwalzen. Die Vermehrung beschleunigt ausgerechnet den Aktennachschub der Korp.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2026-12-27"
       },
-      "sha256": "60bdf2919e657d95b271bab2fe933b9d728bc4cfb16cca2f348515f6ba909edc",
+      "sha256": "1250e0c769cf8f8e09f7c7518e5da29dcb293c6ecea45f4b0e3f3ef953e10bb3",
       "width": 1672,
       "height": 941
     },

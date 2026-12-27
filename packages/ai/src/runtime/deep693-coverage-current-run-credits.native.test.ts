@@ -1,4 +1,5 @@
 import { currentOffer } from "../test-fixtures/current-offer.test-support";
+import { assertReplayFacts } from "../test-fixtures/compact-input.test-support";
 import { expectedPlanId } from "../test-fixtures/expected-plan-id.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
@@ -33,8 +34,7 @@ const saved = JSON.parse(
 afterEach(() => releaseAiMatchRuntime(saved.checkpoints[0]!.input.matchId!));
 function original(index = 98) {
   const cp = structuredClone(saved.checkpoints.find((c) => c.index === index)!);
-  expect(Object.keys(cp.validation)).toHaveLength(9);
-  expect(Object.values(cp.validation).every(Boolean)).toBe(true);
+  assertReplayFacts(cp.validation);
   const input = { ...cp.input, ...buildAiDecisionInputDto(cp.input) };
   if (!input.ownDeckSnapshot) throw new Error("native_deck_missing");
   resetResidentPlanPortfolioMemory();

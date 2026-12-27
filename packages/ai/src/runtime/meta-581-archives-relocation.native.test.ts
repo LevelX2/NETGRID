@@ -1,3 +1,4 @@
+import { assertReplayFacts } from "../test-fixtures/compact-input.test-support";
 import { currentOffer } from "../test-fixtures/current-offer.test-support";
 import { expectedPlanId } from "../test-fixtures/expected-plan-id.test-support";
 import {readFileSync} from "node:fs";
@@ -27,19 +28,19 @@ function source(input:AiDecisionInputWithDeckCapabilities){
 }
 it("normal native Defense binds and executes the exact Archives agenda recovery and its unchanged choice",()=>{
   const f=fixture(),input=f.checkpoint.input as AiDecisionInputWithDeckCapabilities;
-  expect(Object.values(f.checkpoint.validation)).toEqual(Array(9).fill(true));
+  assertReplayFacts(f.checkpoint.validation);
   expect(f.provenance.checkedStates).toBe(342);
   expect(hashGameState(f.state)).toBe(f.checkpoint.stateHash);
   expect(getLegalActions(f.state,"corp").map(a=>a.actionId).sort()).toEqual(input.legalActions.map(a=>a.actionId).sort());
   restore(f,input);
-  const unchanged=JSON.stringify([input.playerView,input.legalActions]);
+  const unchanged: unknown=JSON.parse(JSON.stringify([input.playerView,input.legalActions]));
   const d=chooseAiAction(input);
   expect(d.actionId).toBe(source(input).actionId);
   expect(d.fallbackUsed||d.timeoutUsed).toBe(false);
   const plan=d.decisionDebug!.planFirstDecision!;
   expect(plan.rootPlanInstanceId).toBe(expectedPlanId("corp.defend_servers", "server-defense-portfolio"));
   expect(plan.selectedPlan?.moduleId).toBe("corp.defend_servers");
-  expect(JSON.stringify([input.playerView,input.legalActions])).toBe(unchanged);
+  expect(JSON.parse(JSON.stringify([input.playerView,input.legalActions]))).toEqual(unchanged);
   const p=residentPlanPortfolioSnapshot(input)!;
   const executor=p.instances.find(i=>i.instanceId===p.executorInstanceId)!;
   expect(isExactDefenseRecoveryChoiceOwner(executor,p.selectedActionOrigin,input.playerView.stateVersion)).toBe(true);
@@ -55,7 +56,10 @@ it("normal native Defense binds and executes the exact Archives agenda recovery 
   next.planningStateIdentity=buildPlanningStateIdentity(next);
   const choice=chooseAiAction(next);
   expect(choice.actionId).toBe(currentOffer(next, "resolve_choice").actionId);
-  expect(choice.selectedChoices).toEqual({choiceId:"v1922_corp_archives_to_hq_342",selectedOptionIds:["card_c2ke"]});
+  const recoveredAgenda = input.playerView.own.heapOrArchives.find(c=>c.type==="agenda")!;
+  const currentChoice = next.playerView.pendingChoice!;
+  const agendaOption = currentChoice.options.find(o=>o.value===recoveredAgenda.instanceId)!;
+  expect(choice.selectedChoices).toEqual({choiceId:currentChoice.choiceId,selectedOptionIds:[agendaOption.id]});
   expect(choice.fallbackUsed||choice.timeoutUsed).toBe(false);
   if(!choice.selectedChoices)throw Error("bound choices required");
   const resolved=applyAction(op.state,{matchId:op.state.matchId,side:"corp",actionId:choice.actionId!,clientKnownStateVersion:op.state.stateVersion,selectedChoices:choice.selectedChoices});

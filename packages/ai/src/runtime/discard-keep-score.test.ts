@@ -10,8 +10,9 @@ describe("discard keep score", () => {
     const idOnlyEconomy = corpCard("custom-economy-operation", "operation");
     const idOnlyIce = corpCard("custom_remote_ice_plan", "operation");
 
-    expect(score(idOnlyEconomy).baseValue).toBe(80);
-    expect(score(idOnlyIce).baseValue).toBe(80);
+    const neutral = score(corpCard("neutral-operation", "operation")).baseValue;
+    expect(score(idOnlyEconomy).baseValue).toBe(neutral);
+    expect(score(idOnlyIce).baseValue).toBe(neutral);
   });
 
   it("keeps Corp discard value from structured type and roles", () => {

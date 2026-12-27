@@ -484,11 +484,11 @@
       },
       "artwork": {
         "file": "art/onr_v1_128_green-knight-surge-buffers.png",
-        "sha256": "3809c6005385885f0c62a40fcb3a0922826580161095f962ffffaaf5640bec0f"
+        "sha256": "9c254ca5748a86ad84cafdd46d2c17028b4a282548f52c4dcea0edf2b402a38b"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_v1_128_green-knight-surge-buffers-de-9c8778a36f16d282.webp",
-        "sha256": "9c8778a36f16d2823704d111e30be9dbec77594a5fa108acf77776d25b36f89c",
+        "file": "generated-runner-hardware/onr_v1_128_green-knight-surge-buffers-de-29c14dbf76558917.webp",
+        "sha256": "29c14dbf76558917d38c2c1c7213821ead10d6160cac22ba2cc0224f38550222",
         "layout": {
           "ruleFont": 36,
           "titleFont": 45,
@@ -497,11 +497,11 @@
           "limit": 977,
           "lineCount": 2
         },
-        "byteSize": 164802
+        "byteSize": 634352
       },
       "en": {
-        "file": "generated-runner-hardware/onr_v1_128_green-knight-surge-buffers-en-0da5ade7c928026b.webp",
-        "sha256": "0da5ade7c928026bc69c099fd2cc0555294d0ddf6ba2d0b87f19c76fbd3a1fb3",
+        "file": "generated-runner-hardware/onr_v1_128_green-knight-surge-buffers-en-0a63e96842e2ed8a.webp",
+        "sha256": "0a63e96842e2ed8a1c2791cc6a7382d8fab0cb25b5cc755ab8afe839f4821d29",
         "layout": {
           "ruleFont": 36,
           "titleFont": 43.5,
@@ -510,12 +510,12 @@
           "limit": 977,
           "lineCount": 2
         },
-        "byteSize": 164466
+        "byteSize": 633874
       },
       "fr": {
-        "file": "generated-runner-hardware/onr_v1_128_green-knight-surge-buffers-fr-196105f695c029d9.webp",
-        "sha256": "196105f695c029d9280fa9f3b1dabbaa55f11aef7c99c6675f6b938a3c5742c6",
-        "byteSize": 167480
+        "file": "generated-runner-hardware/onr_v1_128_green-knight-surge-buffers-fr-62852dac3cc6a821.webp",
+        "sha256": "62852dac3cc6a8213d7920fece7abc62f037c82b9775b8461c024ea8acb0c7ba",
+        "byteSize": 636710
       }
     },
     {
@@ -1300,11 +1300,11 @@
       },
       "artwork": {
         "file": "art/onr_v1_144_tycho-mem-chip.png",
-        "sha256": "e11850688a486b7ce01d38d35944bf9ec1a88ec9f9593aac0cacb5d48ac3ba17"
+        "sha256": "a5c1a9d826a08f7a9f40be00442715da6c073d6ec3318bfe2d79f4e427db7585"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_v1_144_tycho-mem-chip-de-6a40ebb9d9a60c32.webp",
-        "sha256": "6a40ebb9d9a60c320cc4292bb4c0f2d2302e6a8ac5274fe99a5f4e16e7c63a97",
+        "file": "generated-runner-hardware/onr_v1_144_tycho-mem-chip-de-cdc8f15898e63824.webp",
+        "sha256": "cdc8f15898e63824bffe07922c6c289378857a32ca1096c7b0bd149cfb5dd017",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1313,11 +1313,11 @@
           "limit": 977,
           "lineCount": 1
         },
-        "byteSize": 258100
+        "byteSize": 550112
       },
       "en": {
-        "file": "generated-runner-hardware/onr_v1_144_tycho-mem-chip-en-0cacbb09a75057a3.webp",
-        "sha256": "0cacbb09a75057a35cf337fce274e698b0d988acbaf94ce3d7f5bc17c787e5a4",
+        "file": "generated-runner-hardware/onr_v1_144_tycho-mem-chip-en-d681466542a4cac9.webp",
+        "sha256": "d681466542a4cac9b7b731c8f82d46251fc50ed3af0bbb80e07d9467e4feb973",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1326,12 +1326,12 @@
           "limit": 977,
           "lineCount": 1
         },
-        "byteSize": 259564
+        "byteSize": 550648
       },
       "fr": {
-        "file": "generated-runner-hardware/onr_v1_144_tycho-mem-chip-fr-9ae0f84571f0ac1d.webp",
-        "sha256": "9ae0f84571f0ac1d529c63b4b10ea161683f3f60730e713657da9b7383d869fc",
-        "byteSize": 256540
+        "file": "generated-runner-hardware/onr_v1_144_tycho-mem-chip-fr-f3af8fde37f10ea2.webp",
+        "sha256": "f3af8fde37f10ea2117fd50fdef59d16a30a9491fd8072854475159fe03e06ac",
+        "byteSize": 549240
       }
     },
     {

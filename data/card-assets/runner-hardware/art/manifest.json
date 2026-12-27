@@ -195,14 +195,14 @@
         "en": "“Green Knight” Surge Buffers"
       },
       "file": "onr_v1_128_green-knight-surge-buffers.png",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Bold minimal screenprint. Large shapes, 3 inks, one diagonal cut, no modeling, high contrast, no fine detail, strong use of negative space. Two emerald surge buffers overlap into a knight's heraldic shield stopping a sawtooth white lightning trace. Side-on against solid black. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
-      "scene": "Two emerald surge buffers overlap into a knight's heraldic shield stopping a sawtooth white lightning trace. Side-on against solid black.",
+      "artPrompt": "Use case: illustration-story. One finished full bleed ORIGINAL illustration only, for a 1996 cyberpunk strategy card. Draw the future as imagined in 1995, in the eclectic visual language of classic Netrunner Limited and Proteus, but wholly original imagery and composition. No lettering, numbers, UI, logos, icons, frames, titles, borders, signatures or card design. Strong and instantly legible at postage stamp size, analog color separations, no glossy modern concept art. Wide landscape aspect ratio 16:9. The sides will be cropped to a central 676 by 528 window and a title laid over the top, so keep ALL focal details inside x=23–77%, y=26–85%. Continue the environment naturally to every edge including the top quarter, no empty stripe. The Green Knight surge protector as a physical hallucination. Extreme side view of an adult runner's dark shaved temple with a chunky cable jack behind her ear. A tiny green enamel jousting knight rises from the jack to meet a single jagged white bolt with a raised, dented shield. Keep the whole little knight prominent against the dark hair near center, sparks ricochet outward. Black currant shadows, opaque oxidized emerald armor, lightning-white cuts and warm salmon skin. Woodcut plus meticulous colored scratchboard, medieval humor crossed with obsolete neural technology; background coarse curling wires.",
+      "scene": "Ein winziger Ritter fängt am Anschluss hinter dem Ohr einen Blitz ab. Das Missverhältnis zwischen Mensch und Beschützer macht die Karte merkbar.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2026-12-27"
       },
-      "sha256": "3809c6005385885f0c62a40fcb3a0922826580161095f962ffffaaf5640bec0f",
+      "sha256": "9c254ca5748a86ad84cafdd46d2c17028b4a282548f52c4dcea0edf2b402a38b",
       "width": 1672,
       "height": 941
     },
@@ -515,14 +515,14 @@
         "en": "Tycho Mem Chip"
       },
       "file": "onr_v1_144_tycho-mem-chip.png",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Actual early 1990s workstation computer graphic. Flat untextured polygons, black mathematical void, ugly-beautiful hard shadows and a few mirror spheres, impossible scale, primitive Phong gradients. No brush marks. A thick three-tier amber memory chip drifting above the cratered surface of a violet miniature moon, long shadow and slow orbiting debris. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
-      "scene": "A thick three-tier amber memory chip drifting above the cratered surface of a violet miniature moon, long shadow and slow orbiting debris.",
+      "artPrompt": "Use case: illustration-story. One finished full bleed ORIGINAL illustration only, for a 1996 cyberpunk strategy card. Draw the future as imagined in 1995, in the eclectic visual language of classic Netrunner Limited and Proteus, but wholly original imagery and composition. No lettering, numbers, UI, logos, icons, frames, titles, borders, signatures or card design. Strong and instantly legible at postage stamp size, analog color separations, no glossy modern concept art. Wide landscape aspect ratio 16:9. The sides will be cropped to a central 676 by 528 window and a title laid over the top, so keep ALL focal details inside x=23–77%, y=26–85%. Continue the environment naturally to every edge including the top quarter, no empty stripe. Tycho memory, a play on lunar geography. Oblique view barely above a chalky white moon. A huge black square crater in the regolith exposes THREE staggered amber-lit strata of stacked memory circuitry cut into the moon, their tiny reflective rows extending like beehives; two minuscule survey astronauts stand at its rim. The entire dramatic chip-shaped hole and its three tiers are the central subject. Stars, thin antenna and tiny blue earth high in the indigo sky. Real hand-painted 1970s space science book illustration printed in the 90s, delicate dry brush and airbrushed shade. Majestic, tranquil, no floating microchip.",
+      "scene": "Tycho wird zur Mondlandschaft. Im eckigen Krater liegen drei Speicherlagen frei, winzige Menschen stehen am Rand.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2026-12-27"
       },
-      "sha256": "e11850688a486b7ce01d38d35944bf9ec1a88ec9f9593aac0cacb5d48ac3ba17",
+      "sha256": "a5c1a9d826a08f7a9f40be00442715da6c073d6ec3318bfe2d79f4e427db7585",
       "width": 1672,
       "height": 941
     },

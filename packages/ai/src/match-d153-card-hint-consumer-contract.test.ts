@@ -73,12 +73,7 @@ describe("match D153 card hint consumer contract", () => {
       deckSnapshot: checkpoint.deckSnapshot,
     });
     const brokers = (capabilityProfile.runner?.economyBankTools ?? [])
-      .filter((tool) => tool.cardId === BROKER)
-      .sort((left, right) =>
-        (left.sourceCardInstanceId ?? "").localeCompare(
-          right.sourceCardInstanceId ?? "",
-        ),
-      );
+      .filter((tool) => tool.cardId === BROKER);
     const expectedBuildIds = result.input.legalActions
       .filter(
         (action) =>
@@ -95,10 +90,12 @@ describe("match D153 card hint consumer contract", () => {
       .sort();
 
     const brokerCards = result.input.playerView.own
-      .rig!.filter((card) => card.definitionId === BROKER)
-      .sort((left, right) => left.instanceId.localeCompare(right.instanceId));
+      .rig!.filter((card) => card.definitionId === BROKER);
     expect(brokerCards).toHaveLength(2);
-    const [empty, funded] = brokerCards;
+    const empty = brokerCards.find((card) => (card.counters?.bit ?? 0) === 0);
+    const funded = brokerCards.find((card) => card.counters?.bit === 12);
+    expect(empty).toBeDefined();
+    expect(funded).toBeDefined();
     const offeredAbility = (instanceId: string, abilityId: number) => {
       const action = result.input.legalActions.find(
         (offer) =>
@@ -109,7 +106,8 @@ describe("match D153 card hint consumer contract", () => {
       return action!.actionId;
     };
     const cashOut = offeredAbility(funded!.instanceId, withdrawCredits);
-    expect(brokers).toEqual([
+    expect(brokers).toHaveLength(2);
+    expect(brokers).toEqual(expect.arrayContaining([
       expect.objectContaining({
         sourceCardInstanceId: empty!.instanceId,
         buildActionIds: [offeredAbility(empty!.instanceId, storeCredits)],
@@ -124,7 +122,7 @@ describe("match D153 card hint consumer contract", () => {
         buildActionIds: [offeredAbility(funded!.instanceId, storeCredits)],
         cashOutActionIds: [cashOut],
       }),
-    ]);
+    ]));
     expect(brokers.flatMap((tool) => tool.buildActionIds).sort()).toEqual(
       expectedBuildIds,
     );
@@ -170,7 +168,7 @@ describe("match D153 card hint consumer contract", () => {
         buildActionCardSemanticProfilesByDefinitionId(),
     });
     const cashOutCandidate = candidates.find(
-      (candidate) => candidate.actionId === expectedCashOutIds[0],
+      (candidate) => candidate.actionId === cashOut,
     );
     expect(cashOutCandidate).toMatchObject({
       sourceDefinitionId: BROKER,

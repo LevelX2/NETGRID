@@ -136,10 +136,10 @@ it("keeps additional tag pressure distinct from a terminal damage route", () => 
       quoteCorpPunishRoute(state, r);
   const i = withDecisionLocalCorpPunishRouteQuotes(input(state), provider),
     d = chooseAiAction(i, { quoteCorpPunishRoute: provider });
-  expect(
-    i.playerView.corpPunishRouteQuoteSet?.routes[0]?.damageEnvelope.rawDamage
-      .total,
-  ).toBe(0);
+  const directTag = i.playerView.corpPunishRouteQuoteSet?.routes.find(
+    (route) => route.steps[0]?.sourceCardInstanceId === tag && route.steps.length === 1,
+  );
+  expect(directTag?.damageEnvelope.rawDamage.total).toBe(0);
   const after = apply(
     state,
     getLegalActions(state, "corp").find((a) => a.source === tag)!,

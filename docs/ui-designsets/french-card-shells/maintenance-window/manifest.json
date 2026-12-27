@@ -340,12 +340,12 @@
       "printingId": "maintenance_window_628",
       "collectorNumber": "MW-C27",
       "title": "Envoyez des renforts",
-      "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c27-1996.png",
-      "artSHA256": "df41b55bc85fe32dd7195aff337303fecf96d72f9b10803441e46774421dfc2b",
+      "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c27-d1e69baf43fc.png",
+      "artSHA256": "d1e69baf43fcbbee63eac18ea75cff940883c76b851c5e3fb07fdb6295a5b87e",
       "frenchRulesSHA256": "e18ac6383cefa3496a737bd32b664b1472009f83dac359bdeee68c1031a6c544",
       "printedSpecSHA256": "6046edd0530efe93759fd879cc9da26076e6dcda0fc2392b647ebbb06941c183",
       "file": "maintenance_window_628-fr-sans-titre.webp",
-      "sha256": "ef97d3ceedfaf91597e49f08b4e3bd9fa380f76effa8ae16064757af9fd2393d",
+      "sha256": "83fe59dcb5fe1090393e66fbb0a162a0676306d46b02e5597d6503ad0311b673",
       "ruleFont": 36
     },
     {
@@ -847,12 +847,12 @@
       "printingId": "maintenance_window_mw-c66",
       "collectorNumber": "MW-C66",
       "title": "Dernier rempart",
-      "art": "docs/ui-designsets/maintenance-window-studio/art/gegenlager-85a596a3.png",
-      "artSHA256": "51a4d66651d4dadbd03b5521b00a54c1daf6b1e526149e982249c11bdfcb4630",
+      "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c66-975eefcd183c.png",
+      "artSHA256": "975eefcd183c0306ef831398e28ec7eb1b69b62cdd7b5c6ccdaefd9bda45e532",
       "frenchRulesSHA256": "16020e8c32b8718285e4ae28a7987fe5dc856f16b35a059571665302a6b09100",
       "printedSpecSHA256": "021c29a73493c28d3e3149aac489fde7d4f8f03d8ca322391709438cb36b8cad",
       "file": "maintenance_window_mw-c66-fr-sans-titre.webp",
-      "sha256": "2f07b333afd4c47eae29c181f4d16035f5c9192fd2df2afe16cb06b333b0fad5",
+      "sha256": "bd2371b6d36c9e17dda3f279a5d543470fd61abee7d1239a70bfa35b59c66897",
       "ruleFont": 36
     },
     {
@@ -1029,13 +1029,13 @@
       "printingId": "maintenance_window_mw-c80",
       "collectorNumber": "MW-C80",
       "title": "Möbius",
-      "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c80-166.png",
-      "artSHA256": "40bdb88f937fe6bd0aed84c1e5484a73926b205c379427510be21a14bed87bf1",
+      "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c80-c9ea323b7c0b.png",
+      "artSHA256": "c9ea323b7c0b6af7f46d69ef30b17a7eb5da75ac49b1dffa2def495d0b5e8a34",
       "frenchRulesSHA256": "82ad369170789445089197ab56eca548753acdf299752be0715f6a84974c96c5",
       "printedSpecSHA256": "2e14de049898f9e8d581d32f2f5b143af10997982031fce06fe7dd28252ba164",
       "file": "maintenance_window_mw-c80-fr-sans-titre.webp",
-      "sha256": "937050193dc565b8be884773132134e5f3d0cd3dcaeeb613bccb20afa3e39c75",
-      "ruleFont": 30
+      "sha256": "4638e6e6dafe3422d44b4374f10d4f3d114dc29ef433fa5e6bd91915900e8cca",
+      "ruleFont": 29.5
     },
     {
       "cardDefinitionId": 1319,
@@ -1913,12 +1913,12 @@
       "printingId": "maintenance_window_mw-r65",
       "collectorNumber": "MW-R65",
       "title": "Adaptateur de prise K-2",
-      "art": "docs/ui-designsets/maintenance-window-studio/art/sockeladapter-k-2.png",
-      "artSHA256": "abbc7095fb9554941a21e3aa695a2b1959d9f01ff9c8d201e519da839c541f7b",
+      "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r65-0e21859cda3a.png",
+      "artSHA256": "0e21859cda3aa55e46614d40fec2e6828edd50396fb9e4f7d94834daa62086f8",
       "frenchRulesSHA256": "a2f6fb9865b9b756d46af7cd42296d33531042f9f5e1009936c217975a711855",
       "printedSpecSHA256": "29531dc182c700d1ccb5e1bb421b1cae7e1aaaead75ac03410e708a754499a35",
       "file": "maintenance_window_mw-r65-fr-sans-titre.webp",
-      "sha256": "171a40a2424ec645df18291ca86fbdf95245dd65f13c69b98adc747bf774528e",
+      "sha256": "994716c9ac49f52024be4c13b02d30b5e0956b3157f05bac3eef87e0897b2de2",
       "ruleFont": 31
     },
     {
@@ -1926,13 +1926,13 @@
       "printingId": "maintenance_window_mw-r66",
       "collectorNumber": "MW-R66",
       "title": "Analyseur logique Pulse L-2",
-      "art": "docs/ui-designsets/maintenance-window-studio/art/puls-l-2-logikanalysator.png",
-      "artSHA256": "0ce74150fc3241d1fdd86b0f33902f09e1598efc885dcd7795258c37f564c8ce",
+      "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r66-6333aa2f17e5.png",
+      "artSHA256": "6333aa2f17e5a1f079cf2e5215d8314abf2febaff8b7d9e76ed41eea7df87d7b",
       "frenchRulesSHA256": "f866636bef4508c9546dcb3bb5a6303f1e6eb462d151c9432fdf9032aa25244b",
       "printedSpecSHA256": "cad5e872b5a03baebf7ed7efbdb70db6351a2745f1772289545211b30ff20288",
       "file": "maintenance_window_mw-r66-fr-sans-titre.webp",
-      "sha256": "6cca3f155622e25eac1f2c2a66f31c217807b39ea56997afbe4af8f8e4521ce5",
-      "ruleFont": 33
+      "sha256": "0c11d6a1adb88426f3ec8d95003fdc46db9cf7fc52ae655d1b08c6f708498f2d",
+      "ruleFont": 31
     },
     {
       "cardDefinitionId": 1236,

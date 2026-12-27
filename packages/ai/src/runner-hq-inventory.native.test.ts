@@ -212,7 +212,7 @@ describe("Runner HQ provenance through native Corp installations", () => {
       expect(
         hqKnowledge(state).ledger.possibleDefinitions?.map(
           ({ definitionId }) => definitionId,
-        ),
+        ).sort((left, right) => left - right),
       ).toEqual([442, 449, 450].filter((id) => id !== firstDefinition));
       state = finishProbe(state);
       state = startProbe(state, second);

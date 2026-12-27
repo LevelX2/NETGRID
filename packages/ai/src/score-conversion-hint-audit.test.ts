@@ -22,9 +22,9 @@ const TRANSFER_CARDS = [
 ] as const;
 
 const IMMEDIATE_ACTION_CAPACITY_CARDS = [
-  [509, "action.corp_extra_action_burst"],
-  [546, "action.corp_counter_to_action"],
-  [404, "action.corp_extra_action"],
+  [509, { class: "immediate_gain", timing: "immediate", amount: 2, sourceResource: "source_card", bankable: false }],
+  [546, { class: "finite_bank", timing: "immediate", amount: 1, sourceResource: "advancement_counter", bankable: true }],
+  [404, { class: "finite_bank", timing: "scored_activated", amount: 1, sourceResource: "counter", bankable: true }],
 ] as const;
 
 const FUTURE_ACTION_CAPACITY_CARDS = [
@@ -62,9 +62,11 @@ describe("Corp score-conversion hint audit", () => {
 
   it.each(IMMEDIATE_ACTION_CAPACITY_CARDS)(
     "%s exposes immediate action-capacity semantics",
-    (cardId) => {
+    (cardId, expected) => {
       const hint = requiredHint(cardId);
-      expect(hint.actionCapacityProfiles?.length).toBeGreaterThan(0);
+      expect(hint.actionCapacityProfiles).toContainEqual(
+        expect.objectContaining({ recipient: "corp", ...expected }),
+      );
       if (cardId === 509) {
         expect(hint.planRoles).not.toContain("recover_economy");
         expect(strategyIds(hint)).toContain("corp.fast_advance");

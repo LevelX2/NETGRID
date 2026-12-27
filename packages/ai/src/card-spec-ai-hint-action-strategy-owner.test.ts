@@ -33,37 +33,34 @@ function actionStrategyEntry(cardId: CardDefinitionId) {
 }
 
 describe("CardSpec action-strategy typed owners", () => {
-  it("compiles all 41 Originalset capability bindings from their exact owner nodes", () => {
+  it("compiles all Originalset capability bindings from their exact owner nodes", () => {
     const entries = listPlanningCardsWithFacts().filter((entry) =>
       ORIGINALSET_V1_CARD_IDS.includes(entry.facts.id),
     );
-    const bindingCount = entries.reduce(
-      (count, entry) =>
-        count +
-        (entry.planning.planningAnnotations?.capabilities ?? []).reduce(
-          (capabilityCount, capability) =>
-            capabilityCount +
-            capability.annotations.filter(
-              (annotation) => annotation.kind === "strategy_support",
-            ).length,
-          0,
-        ),
-      0,
+    expect(entries.map((entry) => entry.facts.id).sort((a, b) => a - b)).toEqual(
+      [...ORIGINALSET_V1_CARD_IDS].sort((a, b) => a - b),
     );
-    expect(bindingCount).toBe(41);
 
     for (const entry of entries) {
-      const capabilityBindings = (
-        entry.planning.planningAnnotations?.capabilities ?? []
-      ).some((capability) =>
-        capability.annotations.some(
-          (annotation) => annotation.kind === "strategy_support",
-        ),
-      );
-      if (!capabilityBindings) continue;
-      expect(() =>
-        deriveCardSpecAiHint(actionStrategyEntry(entry.facts.id)),
-      ).not.toThrow();
+      const expected = (entry.planning.planningAnnotations?.capabilities ?? [])
+        .flatMap((capability) =>
+          capability.annotations.flatMap((annotation) =>
+            annotation.kind !== "strategy_support"
+              ? []
+              : [JSON.stringify([
+                  annotation.strategyKey,
+                  annotation.role,
+                  annotation.roleDetail,
+                  [`tactic_signal_anchor:${annotation.evidenceAnchor}`],
+                ])],
+          ),
+        ).sort();
+      if (expected.length === 0) continue;
+      const actual = deriveCardSpecAiHint(actionStrategyEntry(entry.facts.id))
+        .actionStrategySupportPairs?.map((pair) => JSON.stringify([
+          pair.strategyId, pair.role, pair.roleDetail, pair.evidence,
+        ])).sort();
+      expect(actual, `card ${entry.facts.id}`).toEqual(expected);
     }
   });
 

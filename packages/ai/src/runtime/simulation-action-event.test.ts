@@ -19,9 +19,13 @@ it("reports applied advancement gains across exact cards without counting old or
     added: 0,
     advancedCardIds: [],
   });
-  expect(advancementChangesForSimulationAction(before, after)).toEqual({
+  const progress = advancementChangesForSimulationAction(before, after);
+  expect({
+    ...progress,
+    advancedCardIds: [...progress.advancedCardIds].sort(),
+  }).toEqual({
     added: 3,
-    advancedCardIds: ["asset", "agenda"],
+    advancedCardIds: ["agenda", "asset"],
   });
 });
 

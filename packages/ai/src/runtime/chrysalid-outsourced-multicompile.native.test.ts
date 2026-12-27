@@ -75,7 +75,9 @@ it("plays the actually affordable deployment for a pressured HQ, then plans and 
   expect(seen[0]).not.toBe(seen[1]);
   expect(seen[2]).toBe("commit");
   expect(next.corp.credits).toBe(3);
-  expect(next.corp.servers.find((s) => s.id === "hq")!.ice).toEqual(f.copies);
+  expect([...next.corp.servers.find((s) => s.id === "hq")!.ice].sort()).toEqual(
+    [...f.copies].sort(),
+  );
   expect(f.copies.every((id) => next.cardInstances[id]!.rezzed)).toBe(true);
 });
 

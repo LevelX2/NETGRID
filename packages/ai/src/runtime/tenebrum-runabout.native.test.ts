@@ -20,7 +20,7 @@ import {
   tenebrumRunnerDeck,
   tenebrumSetup,
 } from "../../../engine/src/test-fixtures/tenebrum-fixture";
-import type { GameState } from "@netgrid/shared";
+import type { GameState, VisibleCard } from "@netgrid/shared";
 import { RealEngineFixtureBuilder } from "../evaluation/real-engine-fixture-builder";
 import { addRezzedCorpIceForTest } from "../../../engine/src/test-fixtures/index-test-helpers";
 import {
@@ -31,6 +31,14 @@ import {
 import { removeFromAllZones } from "../../../engine/src/game/state/zone-mutation";
 
 afterEach(resetResidentPlanPortfolioMemory);
+function runaboutCreditPool(card: VisibleCard | undefined) {
+  return card?.counterDisplays?.find(
+    (display) =>
+      display.creditPool?.refresh?.timing === "run_start" &&
+      display.creditPool.uses?.includes("using_icebreaker_during_run_non_noisy"),
+  )?.creditPool;
+}
+
 function inputFor(s: GameState) {
   const input = buildAiDecisionInput(s, "runner", {
     difficulty: "hard",
@@ -94,9 +102,7 @@ it.each([true, false])(
     const runabout = prior.playerView.own.rig!.find(
       (c) => c.instanceId === f.runabout,
     )!;
-    const pool = runabout?.counterDisplays?.find(
-      (d) => d.creditPool,
-    )?.creditPool;
+    const pool = runaboutCreditPool(runabout);
     if (active)
       expect(pool?.runStartQuote).toMatchObject({
         sourceCardInstanceId: f.runabout,
@@ -127,8 +133,9 @@ it.each([true, false])(
       expect(outcome.state.run?.brokenSubroutineIndexes).toEqual([0]);
       const exhausted = inputFor(outcome.state);
       expect(
-        exhausted.playerView.own.rig!.find((c) => c.instanceId === f.runabout)
-          ?.counterDisplays?.[0]?.creditPool?.runStartQuote,
+        runaboutCreditPool(
+          exhausted.playerView.own.rig!.find((c) => c.instanceId === f.runabout),
+        )?.runStartQuote,
       ).toBeUndefined();
       expect(
         runnerRunPathCreditBudgetWithVisiblePools(
@@ -284,9 +291,11 @@ it("prepares the deck through a native memory plan without borrowing its future 
     ]),
   );
   expect(
-    inputFor(outcome.state).playerView.own.rig!.find(
-      (c) => c.instanceId === f.runabout,
-    )?.counterDisplays?.[0]?.creditPool?.runStartQuote,
+    runaboutCreditPool(
+      inputFor(outcome.state).playerView.own.rig!.find(
+        (c) => c.instanceId === f.runabout,
+      ),
+    )?.runStartQuote,
   ).toMatchObject({ stateVersion: outcome.state.stateVersion, amount: 1 });
   expect(validateGameState(outcome.state)).toMatchObject({ ok: true });
 });
@@ -296,9 +305,9 @@ it.each(["version", "source", "definition", "amount"] as const)(
   (drift) => {
     const f = tenebrumSetup();
     const input = inputFor(f.state);
-    const quote = input.playerView.own.rig!.find(
-      (c) => c.instanceId === f.runabout,
-    )!.counterDisplays![0]!.creditPool!.runStartQuote!;
+    const quote = runaboutCreditPool(
+      input.playerView.own.rig!.find((c) => c.instanceId === f.runabout),
+    )!.runStartQuote!;
     expect(quote).toBeDefined();
     if (drift === "version") quote.stateVersion--;
     if (drift === "source") quote.sourceCardInstanceId = f.breaker;

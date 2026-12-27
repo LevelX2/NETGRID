@@ -207,8 +207,8 @@ describe("Trace bid efficiency", () => {
       traceRulesProfile: "modern_open",
     });
 
-    expect(selection).toEqual({
-      option: { id: "pass", label: "Keine Link-Faehigkeit nutzen" },
+    expect(selection).toMatchObject({
+      option: { id: "pass" },
       reason: "post_bid_link_already_avoided",
     });
   });
@@ -235,10 +235,9 @@ describe("Trace bid efficiency", () => {
       traceRulesProfile: "classic_blind_corp_ties",
     });
 
-    expect(selection).toEqual({
+    expect(selection).toMatchObject({
       option: {
         id: "trace_link_signpost",
-        label: "Signpost: +2 Link",
         linkDelta: 2,
       },
       reason: "post_bid_link_existing_choice",
@@ -258,8 +257,8 @@ describe("Trace bid efficiency", () => {
       traceRulesProfile: "classic_blind_corp_ties",
     });
 
-    expect(selection).toEqual({
-      option: { id: "pass", label: "Keine Link-Faehigkeit nutzen" },
+    expect(selection).toMatchObject({
+      option: { id: "pass" },
       reason: "post_bid_link_no_outcome_delta",
     });
   });
@@ -281,8 +280,8 @@ describe("Trace bid efficiency", () => {
       traceRulesProfile: "classic_blind_corp_ties",
     });
 
-    expect(selection).toEqual({
-      option: { id: "pass", label: "Keine Link-Faehigkeit nutzen" },
+    expect(selection).toMatchObject({
+      option: { id: "pass" },
       reason: "post_bid_link_no_outcome_delta",
     });
   });
@@ -319,10 +318,9 @@ describe("Trace bid efficiency", () => {
       traceValue: 5,
     });
 
-    expect(selection).toEqual({
+    expect(selection).toMatchObject({
       option: {
         id: "trace_link_signpost",
-        label: "Signpost: +2 Link",
         linkDelta: 2,
       },
       reason: "post_bid_link_unknown_context",

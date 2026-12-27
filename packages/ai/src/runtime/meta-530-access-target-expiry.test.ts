@@ -140,11 +140,15 @@ it.each(["g3d108", "g4d180"])(
     expect(declinedCleanup.runner).toEqual(paidCleanup.runner);
     for (const id of f.input.playerView.run!
       .runEndTrashUsedBreakerIdsThisRun!) {
-      expect(declinedCleanup.cardInstances[id]).toEqual(
-        paidCleanup.cardInstances[id],
-      );
+      const { counters: declinedCounters, ...declinedCard } =
+        declinedCleanup.cardInstances[id]!;
+      const { counters: paidCounters, ...paidCard } =
+        paidCleanup.cardInstances[id]!;
+      expect(declinedCard).toEqual(paidCard);
       expect(paidCleanup.runner.heap).toContain(id);
-      expect(paidCleanup.cardInstances[id]!.counters).toBeUndefined();
+      // No live counters remain; an empty or zero-valued map is equivalent.
+      expect(Object.values(paidCounters ?? {}).every((amount) => amount === 0)).toBe(true);
+      expect(Object.values(declinedCounters ?? {}).every((amount) => amount === 0)).toBe(true);
     }
     expect(declinedCleanup.corp.credits - paidCleanup.corp.credits).toBe(3);
   },

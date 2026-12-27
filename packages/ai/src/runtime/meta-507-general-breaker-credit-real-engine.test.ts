@@ -3,7 +3,6 @@ import {
   createGameAfterSetup,
   applyAction,
   getLegalActions,
-  getPlayerView,
   validateGameState,
 } from "@netgrid/engine";
 import {
@@ -73,10 +72,13 @@ it("spends genuine general breaker bits on a noisy breaker through the current r
     expect(a).toBeDefined();
     apply(a);
   }
-  const bits = () =>
-    getPlayerView(s, "runner")
-      .own.rig!.find((c) => c.definitionId === spinal)!
-      .counterDisplays!.find((c) => c.id === "restricted_pool")!.amount;
+  const spinalSource = s.runner.rig.hardware.find(
+    (id) => s.cardInstances[id]!.definitionId === spinal,
+  )!;
+  const breakerSource = s.runner.rig.programs.find(
+    (id) => s.cardInstances[id]!.definitionId === ms,
+  )!;
+  const bits = () => s.cardInstances[spinalSource]!.counters?.bit ?? 0;
   expect(bits()).toBe(2);
   apply(
     getLegalActions(s, "runner").find(
@@ -114,7 +116,7 @@ it("spends genuine general breaker bits on a noisy breaker through the current r
     });
     const a = input.legalActions.find((a) => a.actionId === d.actionId)!;
     expect(a.type).toBe("break_subroutine");
-    expect(s.cardInstances[a.source]?.definitionId).toBe(ms);
+    expect(a.source).toBe(breakerSource);
     apply(a);
     expect(bits()).toBe(remaining);
     expect(s.runner.credits).toBe(liquid);

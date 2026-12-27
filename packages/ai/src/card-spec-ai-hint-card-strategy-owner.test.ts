@@ -27,31 +27,29 @@ function cardStrategyEntry(cardId: CardDefinitionId) {
 }
 
 describe("CardSpec card-level strategy typed evidence", () => {
-  it("compiles all 148 Originalset bindings from typed Engine evidence", () => {
+  it("compiles all Originalset bindings from typed Engine evidence", () => {
     const entries = listPlanningCardsWithFacts().filter((entry) =>
       ORIGINALSET_V1_CARD_IDS.includes(entry.facts.id),
     );
-    expect(
-      entries.reduce(
-        (count, entry) =>
-          count +
-          (entry.planning.planningAnnotations?.card?.filter(
-            (annotation) => annotation.kind === "strategy_support",
-          ).length ?? 0),
-        0,
-      ),
-    ).toBe(148);
+    expect(entries.map((entry) => entry.facts.id).sort((a, b) => a - b)).toEqual(
+      [...ORIGINALSET_V1_CARD_IDS].sort((a, b) => a - b),
+    );
 
     for (const entry of entries) {
-      if (
-        !entry.planning.planningAnnotations?.card?.some(
-          (annotation) => annotation.kind === "strategy_support",
-        )
-      )
-        continue;
-      expect(() =>
-        deriveCardSpecAiHint(cardStrategyEntry(entry.facts.id)),
-      ).not.toThrow();
+      const expected = (entry.planning.planningAnnotations?.card ?? [])
+        .flatMap((annotation) =>
+          annotation.kind !== "strategy_support"
+            ? []
+            : [JSON.stringify([
+                annotation.strategyKey, annotation.role, annotation.roleDetail,
+              ])],
+        ).sort();
+      if (expected.length === 0) continue;
+      const actual = deriveCardSpecAiHint(cardStrategyEntry(entry.facts.id))
+        .strategySupportPairs?.map((pair) => JSON.stringify([
+          pair.strategyId, pair.role, pair.roleDetail,
+        ])).sort();
+      expect(actual, `card ${entry.facts.id}`).toEqual(expected);
     }
   });
 

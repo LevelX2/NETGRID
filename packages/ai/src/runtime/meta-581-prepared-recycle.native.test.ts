@@ -56,11 +56,11 @@ function decide(f: ReturnType<typeof fixture>) {
   input.planningStateIdentity = buildPlanningStateIdentity(input);
   restoreAiRuntimeCheckpoint(input,input.ownDeckSnapshot!.deckSnapshotId,f.checkpoint.runtime);
   restoreResidentPlanPortfolioMemorySnapshot(input,f.checkpoint.runtime.residentPlanPortfolio);
-  const before = JSON.stringify([input.playerView,input.legalActions]);
+  const before: unknown = JSON.parse(JSON.stringify([input.playerView,input.legalActions]));
   const result = chooseAiAction(input);
   expect(result.fallbackUsed || result.timeoutUsed).toBe(false);
   expect(input.legalActions.some(a=>a.actionId===result.actionId)).toBe(true);
-  expect(JSON.stringify([input.playerView,input.legalActions])).toBe(before);
+  expect(JSON.parse(JSON.stringify([input.playerView,input.legalActions]))).toEqual(before);
   return { input, result, projects: residentPlanPortfolioSnapshot(input)!.instances.map(p=>(p.moduleState as {signal?:CorpScoreProjectSignal}).signal).filter((p):p is CorpScoreProjectSignal=>!!p?.projectId) };
 }
 it.each(cases)("G%i D%i progresses the native certified recycling agenda before a nonwinning sibling",(g,d)=>{
