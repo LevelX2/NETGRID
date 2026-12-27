@@ -1229,8 +1229,8 @@ describe("formatChronicleEvent", () => {
         actor: "runner",
         sourceDefinitionId: 488,
         hiddenZoneBarrier: true,
-        passIceTrashProgramPrompt: true,
-        passIceTrashProgramCandidateCount: 2,
+        serverId: "rd",
+        passIceProgramTrash: [{ sourceDefinitionId: 488, candidateCount: 2 }],
       }),
       "corp",
     );
@@ -1238,32 +1238,23 @@ describe("formatChronicleEvent", () => {
       makeEvent("resolve_choice", {
         actor: "runner",
         sourceDefinitionId: 488,
-        hiddenZoneAction: "v1922_viral_15_program_trash",
+        hiddenZoneBarrier: true,
+        serverId: "rd",
+        passIceProgramTrash: [{ sourceDefinitionId: 488, lost: [
+          { type: "program", cardDefinitionId: 251, destination: "heap" },
+        ] }],
         programTrashCount: 1,
         trashedCardDefinitionId: 251,
       }),
       "corp",
     );
 
-    expect(opened.title).toBe(
-      "Der Runner hat trotz Viral 15 weitergemacht; Programmtrash muss gewählt werden.",
-    );
-    expect(opened.description).toBe(
-      "2 installierte Programme stehen in der Runner-privaten Auswahl.",
-    );
-    expect(opened.chips).toEqual(
-      expect.arrayContaining([
-        "Viral 15",
-        "Programmtrash-Choice",
-        "2 Kandidaten",
-      ]),
-    );
-    expect(resolved.title).toBe(
-      "Der Runner hat Krash durch Viral 15 getrasht.",
-    );
-    expect(resolved.description).toBe(
-      "Der Programmtrash wurde über eine Runner-private Auswahl aufgelöst; verdeckte Hand- oder Stack-Daten bleiben verborgen.",
-    );
+    expect(opened.title).toContain("Viral 15");
+    expect(opened.title).toContain("2 installierte Programme");
+    expect(opened.importance).toBe("critical");
+    expect(opened.chips).toContain("Viral 15");
+    expect(resolved.title).toContain("1 Programm durch Viral 15 (F&E) verloren");
+    expect(resolved.title).toContain("Krash in die Ablage");
     expect(resolved.category).toBe("danger");
     expect(resolved.importance).toBe("critical");
     expect(JSON.stringify(resolved)).not.toMatch(

@@ -4,7 +4,7 @@ import { hasBeforeAccessDecision } from "../resolved-choices";
 import type { ChronicleDetail } from "../detail-types";
 import { cardDefinitionIdsFromCsv } from "../../../cards/card-definition-id";
 import { cardRunOpening } from "../card-run-opening";
-import { chronicleServerLabel } from "../chronicle-public-location";
+import { chronicleServerLabel, runTargetInHeading } from "../chronicle-public-location";
 import { isRunCreditLossReplacementPayload } from "../../../actions/action-payload";
 
 export function creditAccessReplacementDetail(
@@ -180,9 +180,10 @@ export function accessReplacementDecisionDetail(
       !["offered", "declined"].includes(s("accessReplacementDecision")!)
     )
       throw Error("chronicle_private_look_window_binding_missing");
+    const located = p.passIceProgramTrash?.length || runTargetInHeading(facts.context.runGroupServerId, p);
     return say(
       s("accessReplacementDecision") === "offered"
-        ? "privateLookReplacementOffered"
+        ? located ? "groupedPrivateLookReplacementOffered" : "privateLookReplacementOffered"
         : "privateLookReplacementDeclined",
       { source: sources.join(", ") },
       undefined,

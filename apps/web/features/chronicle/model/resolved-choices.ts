@@ -63,7 +63,7 @@ export function programMemoryStep(p: PublicEventPayload, ability = payloadAbilit
 // The action presents the decision together with its bound result.
 export function hasChoiceSummary({ publicPayload: p, type }: PublicGameEvent) {
   const ability = payloadAbilityId(p);
-  if (programMemoryStep(p, ability) || p.programSwapStatus !== undefined ||
+  if (p.passIceProgramTrash?.length || programMemoryStep(p, ability) || p.programSwapStatus !== undefined ||
       p.programReserveChanges?.length || p.accessAdvancementCost !== undefined || brokenIceVirusStep(ability) ||
       ((p.actionType ?? type) === "resolve_choice" && accessPaymentDecision(p) !== undefined))
     return true;
@@ -190,12 +190,15 @@ function choicePair(
         publicPayload: { ...q, ...fields },
       };
   };
-  const remove = (...keys: string[]) => {
+  const amend = (change: (payload: PublicEventPayload) => void) => {
     const current = plan.eventOverridesById[previous.eventId] ?? previous;
     const publicPayload = { ...current.publicPayload };
-    for (const key of keys) delete publicPayload[key];
+    change(publicPayload);
     plan.eventOverridesById[previous.eventId] = { ...current, publicPayload };
   };
+  const remove = (...keys: string[]) => amend(payload => {
+    for (const key of keys) delete payload[key];
+  });
   const runner = q.actor === "runner",
     corp = q.actor === "corp";
   const sameActor = p.actor !== undefined && q.actor === p.actor;
@@ -218,6 +221,7 @@ function choicePair(
     same,
     source,
     current,
+    amend,
     replace,
     remove,
     runner,
@@ -625,22 +629,29 @@ function projectRunDecisions({
   q,
   action,
   same,
+  amend,
   replace,
   remove,
 }: ChoicePair) {
   const reserve = p.programReserveChanges,
     decision = q.programReserveChanges?.[0];
-  const runAction = action === "start_run" || action === "continue_run";
+  // A subsequent choice only supersedes the question, never the loss or empty trigger.
+  const passed = p.passIceProgramTrash?.length;
+  const runAction = !passed && (action === "start_run" || action === "continue_run");
+  const offer = reserve?.at(-1);
   if (
-    runAction &&
-    reserve?.length === 1 &&
-    reserve[0]!.status === "opened" &&
-    decision &&
-    decision.sourceDefinitionId === reserve[0]!.sourceDefinitionId &&
-    (decision.status === "prepared" || decision.status === "declined") &&
-    p.serverId === q.serverId
-  )
-    return replace();
+    offer?.status === "opened" &&
+    decision?.sourceDefinitionId === offer.sourceDefinitionId &&
+    (decision.status === "prepared" || decision.status === "declined")
+  ) {
+    if (runAction && reserve?.length === 1 && p.serverId === q.serverId) return replace();
+    if (passed && (q.serverId === undefined || p.serverId === q.serverId))
+      return amend(payload => {
+        const remaining = payload.programReserveChanges?.slice(0, -1);
+        if (remaining?.length) payload.programReserveChanges = remaining;
+        else delete payload.programReserveChanges;
+      });
+  }
 
   if (
     same("tagTollOpenedDefinitionId", "tagTollSourceDefinitionId") &&

@@ -269,6 +269,7 @@ export {
   type PublicCounterThresholdVisibilityTransition,
   type PublicResolvedGameEffect,
   isPublicDamagePacket,
+  type PublicRigLoss,
   isPublicResolvedGameEffectId,
   type PublicCreditChange,
   type PublicRunCreditPayment,

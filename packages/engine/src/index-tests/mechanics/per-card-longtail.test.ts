@@ -7288,12 +7288,16 @@ describe("V1.9.22 Per-card Longtail WIP", () => {
       passedIceId: viralId,
       remainingModifierIds: [expect.any(String)],
     });
-    expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
+    const marker = state.eventLog.at(-1)!.publicPayload;
+    expect(marker).toMatchObject({
       actionType: "continue_run",
       jackOutAdditionalCost: 1,
       sourceDefinitionId: 488,
-      passIceTrashProgramPrompt: true,
+      resolvedEffects: expect.arrayContaining([expect.objectContaining({
+        sourceDefinitionId: 488, subroutineType: "set_run_pass_rezzed_ice_program_trash",
+      })]),
     });
+    expect(marker.passIceProgramTrash).toBeUndefined();
 
     const jackOut = mustAction(
       state,
@@ -7339,8 +7343,7 @@ describe("V1.9.22 Per-card Longtail WIP", () => {
     expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
       actionType: "continue_run",
       hiddenZoneBarrier: true,
-      passIceTrashProgramPrompt: true,
-      passIceTrashProgramCandidateCount: 1,
+      passIceProgramTrash: [{ sourceDefinitionId: 488, candidateCount: 1 }],
     });
 
     state = applyChoice(state, "runner", `card_${programId}`);
@@ -7350,7 +7353,10 @@ describe("V1.9.22 Per-card Longtail WIP", () => {
     expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
       actionType: "resolve_choice",
       hiddenZoneBarrier: true,
-      passIceTrashProgramPrompt: false,
+      passIceProgramTrash: [{ sourceDefinitionId: 488, lost: [
+        { type: "program", cardDefinitionId: 597, destination: "heap" },
+      ] }],
+      trashedCardDefinitionId: 597,
       programTrashCount: 1,
     });
     expect(JSON.stringify(state.eventLog.at(-1)?.publicPayload)).not.toMatch(

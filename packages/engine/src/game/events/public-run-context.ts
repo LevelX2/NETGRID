@@ -780,8 +780,6 @@ export function applyPublicRunContinuationContext(
       "corpCreditsGained",
       "corpCreditsAfter",
       "jackOutAdditionalCost",
-      "passIceTrashProgramPrompt",
-      "passIceTrashProgramCandidateCount",
       "temporaryTraceCredits",
       "temporaryTraceCreditsReturned",
       "temporaryTraceCreditsSourceDefinitionId",

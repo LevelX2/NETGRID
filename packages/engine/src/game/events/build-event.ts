@@ -344,6 +344,8 @@ export function buildEventWithHost(
       });
     }
   }
+  if (legalAction.type === "resolve_choice" && legalAction.passIceProgramTrash && previousState.run)
+    actionContext.serverId = previousState.run.attackedServerId;
   if (
     previousState.run &&
     ["access_card", "trash_accessed_card", "steal_agenda"].includes(
@@ -430,6 +432,7 @@ export function buildEventWithHost(
     ...actionUseContext,
     ...runnerCostPenaltySupportEventContext(previousState, state, legalAction),
     ...actionContext,
+    ...(legalAction.passIceProgramTrash && { passIceProgramTrash: legalAction.passIceProgramTrash }),
     ...runnerConnectionProgrammePublicContext(legalAction),
     ...archiveServicePublicEvent(previousState, state, legalAction),
     ...publicCorpHqDiscardReceipts(state),

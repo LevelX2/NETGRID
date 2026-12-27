@@ -138,12 +138,12 @@ export function chronicleChoiceProgressProjection(
           };
         }
       }
-      if (
-        (progress.accessReplacementDecision === "offered" &&
-          (declined || used)) ||
-        confirmed
-      )
-        supersededByEventId[previous.eventId] = result.eventId;
+      if (progress.accessReplacementDecision === "offered" && (declined || used)) {
+        if (progress.passIceProgramTrash?.length)
+          removePrompt("accessReplacementDecision", "accessReplacementSourceDefinitionIds");
+        else supersededByEventId[previous.eventId] = result.eventId;
+      }
+      if (confirmed) supersededByEventId[previous.eventId] = result.eventId;
     }
 
     const pendingProgramId =

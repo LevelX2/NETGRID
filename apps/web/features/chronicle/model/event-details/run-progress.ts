@@ -1,6 +1,6 @@
 import { actionWithOutcomes } from "../wording";
 import { runTargetInHeading } from "../chronicle-public-location";
-import { jackOutProgramOutcome, runCreditPaymentText } from "../run-credit-payment";
+import { jackOutProgramOutcome, runCauses, runCreditPaymentText } from "../run-credit-payment";
 import { rezPayment } from "../rez-payment";
 import { cardDefinitionIdsFromCsv } from "../../../cards/card-definition-id";
 import { FORGED_ACTIVATION_ORDERS_ID } from "../card-ids";
@@ -8,6 +8,7 @@ import type { EventDetailContext } from "../event-detail-context";
 import { type CardDefinitionId } from "@netgrid/shared";
 import { type ChronicleDetail } from "../detail-types";
 import { publicCardPresentation } from "../../../cards/public-card-presentation";
+import { rigCardNames, rigLossText } from "../access-rig-trash";
 
 export function postPassDerezDetail(
   facts: EventDetailContext,
@@ -265,6 +266,36 @@ export function rezAndTrashDetail(
     );
 }
 
+// Passing ICE can resolve a loss just before an unrelated choice opens.
+export function passIceProgramTrashDetail(facts: EventDetailContext): ChronicleDetail | undefined {
+  const { p, context, name, t, detail, action, say, server } = facts;
+  const steps = p.passIceProgramTrash;
+  if (!steps?.length) return;
+  const card = rigCardNames(context.cardPresentationsById, t);
+  const outcomes: string[] = [];
+  const empty: CardDefinitionId[] = [];
+  const loss = "lost" in steps[0]!;
+  for (const step of steps) {
+    const source = card(step.sourceDefinitionId);
+    if ("lost" in step) {
+      const cause = runTargetInHeading(context.runGroupServerId, p)
+        ? source : detail("cardAtFort", { card: source, server });
+      outcomes.push(rigLossText(step.lost, cause, card, t, "details.passProgramTrashed"));
+    } else if (step.candidateCount)
+      outcomes.push(detail("passProgramTrashChoice", { source, count: step.candidateCount }));
+    else empty.push(step.sourceDefinitionId);
+  }
+  // With no programs left, all remaining triggers end without a choice.
+  if (empty.length)
+    outcomes.push(detail("passProgramTrashEmpty", { source: runCauses(empty, name) }));
+  const result = outcomes.join(" ");
+  return {
+    ...say("compactForSide", { result }, undefined, loss ? "danger" : "run"),
+    ...(action === "continue_run" && { title: result, includeActionTitle: true as const }),
+    importance: loss || !empty.length ? "critical" : "normal",
+  };
+}
+
 export function passAndRunContinuationDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {
@@ -275,7 +306,6 @@ export function passAndRunContinuationDetail(
     t,
     action,
     ability,
-    hidden,
     n,
     s,
     d,
@@ -333,26 +363,6 @@ export function passAndRunContinuationDetail(
           n("chosenIcePosition") === undefined
             ? known(undefined)
             : n("chosenIcePosition")! + 1,
-      },
-      undefined,
-      "run",
-    );
-  if (b("passIceTrashProgramPrompt") === true)
-    return say(
-      "passProgramTrashChoice",
-      { count: known(n("passIceTrashProgramCandidateCount")) },
-      undefined,
-      "run",
-    );
-  if (
-    hidden === "v1922_viral_15_program_trash" ||
-    (sourceId === 488 && n("programTrashCount") !== undefined)
-  )
-    return say(
-      "viralProgramTrashed",
-      {
-        card: name(d("trashedCardDefinitionId")) ?? s("trashedTitle") ?? target,
-        count: known(n("programTrashCount")),
       },
       undefined,
       "run",

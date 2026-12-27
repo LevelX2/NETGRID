@@ -248,7 +248,7 @@ export function encounterTax(event: PublicGameEvent) {
   return { ...context, status: "unpaid" as const };
 }
 
-function runCauses(
+export function runCauses(
   ids: readonly CardDefinitionId[],
   name: (id: CardDefinitionId) => string | undefined,
 ) {

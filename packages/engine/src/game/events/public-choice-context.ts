@@ -293,7 +293,6 @@ export function applyPublicChoiceContext(
       "secretSpendEndRun",
       "corpCreditsAfter",
       "runnerCreditsAfter",
-      "passIceTrashProgramPrompt",
       "programTrashCount",
       "ambushDefinitionId",
       "accessEffectSourceDefinitionId",

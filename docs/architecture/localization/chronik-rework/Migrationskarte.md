@@ -1071,7 +1071,29 @@ die Wahl die handelnde Seite. Mit Zugkopf entfällt das eigene Präfix.
   Host mit `drawAndInstallDetail` gegenprüfen. Bei Erfolg den öffentlich
   gebundenen Host, bei Abbruch den Schutz des privaten Ziels belegen.
   Native Ausgangsfälle in `tests/maintenance-window/look-what-turned-up/`.
-- **12.9c.5b.3 offen** · Die übrigen direkten Wahlpfade verwenden in
+- **12.9c.5b.3** · Beim Passieren gerezzten ICE meldet die Subroutine
+  die Pflicht für den weiteren Run. Erst beim Weitermachen entstehen
+  in `passIceProgramTrash` pro Auslösung eine Auswahl mit öffentlicher
+  Anzahl, eine wirkungslose Auslösung bei null Programmen oder die
+  tatsächlichen Verluste. Ein Ergebnis und die nächste Auslösung können
+  dieselbe Handlung betreffen. Nur die erste Auflösung bestimmt deren
+  Verlustzahl. Für die spätere Auswahl wird kein weiteres Programm gezählt.
+  Die angebotenen Aktionen und die privaten Optionen bleiben unverändert.
+  `captureRigLosses` und `rigLossText` verwenden dieselben Sichtgrenzen
+  und Zielzonen wie beim Zugriff. Programme auf einem Host gehen einzeln
+  ein. Verdeckte Namen bleiben auch nach dem Wechsel in die Ablage
+  geschützt. Die Chronik übernimmt die Ursache aus dem öffentlichen
+  Schritt. Gegenproben mit 488, zwei aktiven Auslösungen, 245 und zwei
+  Kopien von 226 in beiden Spieleransichten und als Zuschauer, einschließlich
+  künstlich verdecktem Host. Die Verlustmeldung bleibt vor dem
+  Ersatzteilangebot von 1324 stehen, die wirkungslose Auslösung vor
+  dem Tag-Angebot von 734 oder dem privaten Blick von 698 beim Run
+  auf das Archiv. Mit der Antwort entfällt nur die zugehörige Frage.
+  Vor dem nächsten ICE und dem Root tragen Eröffnung und
+  Entscheidung das angegriffene Fort, sofern die Runüberschrift es
+  nicht bereits nennt. Beim Abbruch gilt weiter die getrennte Angabe
+  `jackOutAvoidedProgramTrashDefinitionIds`.
+- **12.9c.5b.4 offen** · Die übrigen direkten Wahlpfade verwenden in
   `projection.ts` noch `prepareEvent` und `describeChoice`. Die Erkennung
   der öffentlichen Ergebnisse schrittweise bei der jeweiligen Familie
   bündeln. Auch den Effektfilter und den Tonpfad in `useActionCueEvents.ts`

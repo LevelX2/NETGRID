@@ -5,6 +5,7 @@ import { createGameAfterSetup, getPlayerView, hashState, replayEvents } from "@n
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { DEMO_DECKS } from "@netgrid/shared";
 import {
+  MECHANIC_SMOKE_DECKS, putCorpIceCopyOnServer,
   apply, applyChoice, installRunnerProgramForTest, moveRunnerCardCopyToGrip, putCorpIceOnServer, putCorpRootInRemote,
   toRunnerTurn, toRunnerTurnFromCorpMain, v193CardReleaseGame,
 } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
@@ -301,6 +302,181 @@ function checkPublicSequence(
       check(events, presentation(cards, locale, side), locale, side);
   }
 }
+
+function firstProgramPass(n: number, hosted?: "host" | "guest" | "concealed", reaction?: 698 | 734 | 1324) {
+  const decks = MECHANIC_SMOKE_DECKS.globalModifiers;
+  let start = toRunnerTurn(createGameAfterSetup({
+    seed: "v1922-viral-15-program-trash",
+    runnerDeck: { ...decks.runner, cards: [
+      { id: 226, quantity: 3 }, { id: 245, quantity: 1 }, ...(reaction ? [{ id: reaction, quantity: 1 }] : []),
+      ...decks.runner.cards.filter(c => ![226, 245, reaction].includes(c.id)),
+    ] },
+    corpDeck: { ...decks.corp, cards: [{ id: 488, quantity: 2 }, ...decks.corp.cards] },
+  }));
+  start.runner.credits = 40;
+  start.runner.clicks = 10;
+  start.corp.credits = 60;
+  if (reaction) {
+    const source = moveRunnerCardCopyToGrip(start, reaction);
+    start = apply(start, "runner", a => a.type === "install_card" && a.source === source && !a.payload?.runnerProgramTrashBeforeInstall);
+  }
+  const host = hosted ? moveRunnerCardCopyToGrip(start, 245) : undefined;
+  if (host)
+    start = apply(start, "runner", a => a.type === "install_card" && a.source === host && !a.payload?.runnerProgramTrashBeforeInstall);
+  for (let i = 0; i < n; i++) {
+    const source = moveRunnerCardCopyToGrip(start, 226);
+    start = apply(start, "runner", a => a.type === "install_card" && a.source === source &&
+      a.payload?.hostOnCardId === host && !a.payload?.runnerProgramTrashBeforeInstall);
+  }
+  if (host && hosted === "concealed") start.cardInstances[host]!.faceup = false;
+  const server = reaction === 698 ? "archives" : "rd";
+  for (let i = 0; i < (reaction ? 1 : 2); i++) putCorpIceCopyOnServer(start, server, 488);
+  const run = apply(start, "runner", a => a.type === "start_run" && a.payload?.serverId === server);
+  const pass = (s: typeof run) => apply(apply(s, "corp", a => a.type === "rez_ice"), "runner", a => a.type === "continue_run");
+  const proceed = (s: typeof run) => apply(s, "runner", a => a.type === "continue_run");
+  return { start, first: proceed(pass(run)), pass, proceed, host };
+}
+
+it("keeps the empty post-pass program result when the Runner chooses normal access or a private look", () => {
+  const { start, first, proceed } = firstProgramPass(0, undefined, 698);
+  const normal = proceed(first);
+  const look = apply(first, "runner", a => a.type === "activated_card_ability" && first.cardInstances[String(a.source)]?.definitionId === 698);
+  const done = applyChoice(look, "runner", "done");
+  checkPublicSequence(start, [first, normal, look, done], ([offer, decline, reading, read], view, locale) => {
+    const source = testCardTitle(698, locale), server = view.translate("server.archives");
+    const empty = view.translate("details.passProgramTrashEmpty", { source: testCardTitle(488, locale) });
+    expect(view.show(offer!).title.split(server)).toHaveLength(2);
+    expect(view.show(offer!, "archives").title).not.toContain(server);
+    expect(view.show(offer!, "archives").title).toContain(source);
+    for (const events of [[offer!], [offer!, decline!], [offer!, reading!], [offer!, reading!, read!]]) {
+      const shown = view.render(events, "full");
+      expect(shown.split(empty)).toHaveLength(2);
+      if (events.length > 1)
+        expect(shown).not.toContain(view.translate("details.groupedPrivateLookReplacementOffered", { source }));
+    }
+    expect(view.render([offer!, decline!], "full")).toContain(view.translate("details.privateLookReplacementDeclined", { source }));
+    expect(view.render([offer!, reading!, read!], "full")).toContain(view.translate("details.privateLookReplacementCompleted", {
+      source, zone: "HQ", count: first.corp.hq.length,
+    }).replace(/\.$/u, ""));
+  });
+});
+
+it.each([1324, 734] as const)("preserves the post-pass program result before the next offer from %i", reaction => {
+  const reserve = reaction === 1324;
+  const { start, first } = firstProgramPass(reserve ? 1 : 0, undefined, reaction);
+  const open = reserve
+    ? applyChoice(first, "runner", first.pendingChoice!.options.find(o => first.cardInstances[String(o.value)]!.definitionId === 226)!.id)
+    : first;
+  const accept = open.pendingChoice!.options.find(o => reserve ? o.id.startsWith("store:") : o.id === "take_tags")!;
+  const yes = applyChoice(open, "runner", accept.id);
+  const no = applyChoice(open, "runner", "decline");
+  checkPublicSequence(start, [open, yes, no], ([offer, taken, declined], view, locale) => {
+    const source = testCardTitle(488, locale), next = testCardTitle(reaction, locale);
+    const question = view.translate(reserve ? "details.programReserve_opened" : "details.tagCredit_opened", {
+      source: next, credits: 4, tags: 1,
+    });
+    const target = testCardTitle(226, locale);
+    const occurrence = reserve ? view.translate("details.accessRigHeap", { cards: target })
+      : view.translate("details.passProgramTrashEmpty", { source });
+    const title = view.show(offer!).title;
+    expect(title).toContain(occurrence);
+    expect(title.indexOf(question)).toBeGreaterThan(title.indexOf(occurrence));
+    for (const [status, answer] of [["declined", declined], [reserve ? "prepared" : "received", taken]] as const) {
+      const expected = view.translate(`details.${reserve ? "programReserve" : "tagCredit"}_${status}`, {
+        source: next, target, credits: 4, tags: 1,
+      });
+      const text = view.render([offer!, answer!], "full");
+      expect(text).not.toContain(question);
+      expect(text).toContain(source);
+      expect(text).toContain(occurrence);
+      expect(text).toContain(expected);
+      // Separate rows show the newest event first, unlike steps inside one title.
+      expect(text.indexOf(expected)).toBeLessThan(text.indexOf(occurrence));
+    }
+  });
+});
+
+it.each([false, true])("locates a post-pass program result before the next ICE or root (at root %s)", root => {
+  const { start, first, pass, proceed } = firstProgramPass(2);
+  const resolved = applyChoice(first, "runner", first.pendingChoice!.options[0]!.id);
+  const open = root ? proceed(pass(proceed(resolved))) : first;
+  const answer = applyChoice(open, "runner", open.pendingChoice!.options[0]!.id);
+  checkPublicSequence(start, [open, answer], (events, view) => {
+    const server = view.translate("server.rd");
+    for (const event of events) {
+      expect(view.show(event).title.split(server)).toHaveLength(2);
+      expect(view.show(event, "hq").title.split(server)).toHaveLength(2);
+      expect(view.show(event, "rd").title).not.toContain(server);
+    }
+  });
+});
+
+it.each(["host", "guest", "concealed"] as const)("tracks post-pass program result on a daemon (%s)", mode => {
+  const { start, first, host } = firstProgramPass(2, mode);
+  const target = first.pendingChoice!.options.find(o => (o.value === host) === (mode !== "guest"))!;
+  const end = applyChoice(first, "runner", target.id);
+  const count = mode === "guest" ? 1 : 3;
+  expect(start.runner.rig.programs.length - end.runner.rig.programs.length).toBe(count);
+  checkPublicSequence(start, [end], ([event], view, locale) => {
+    const p = event!.publicPayload;
+    expect(p.programTrashCount).toBe(count);
+    const item = view.show(event!);
+    expect(item.title.split(testCardTitle(226, locale))).toHaveLength(mode === "guest" ? 2 : 3);
+    if (mode === "concealed") {
+      expect(JSON.stringify(p)).not.toContain("245");
+      expect(item.title).not.toContain(testCardTitle(245, locale));
+      expect(item.title).toContain(view.translate("details.accessRigHidden"));
+    } else {
+      expect(item.title).toContain(view.translate("details.accessRigHosted", {
+        card: testCardTitle(226, locale), host: testCardTitle(245, locale),
+      }));
+    }
+  });
+});
+
+it.each([0, 2, 3])("keeps every post-pass program result with %i installed programs", n => {
+  const { start, first, pass, proceed } = firstProgramPass(n);
+  const trash = (s: typeof first) => applyChoice(s, "runner", s.pendingChoice!.options[0]!.id);
+  const second = pass(n ? proceed(trash(first)) : first);
+  const opened = proceed(second);
+  const result = n ? trash(opened) : opened;
+  const followup = { sourceDefinitionId: 488, candidateCount: n === 3 ? 1 : 0 };
+  expect(result.eventLog.at(-1)!.publicPayload).toMatchObject({
+    programTrashCount: n ? 1 : 0,
+    passIceProgramTrash: [
+      n ? { sourceDefinitionId: 488, lost: [{ cardDefinitionId: 226, destination: "heap" }] } : followup, followup,
+    ],
+  });
+  expect(getPlayerView(result, "corp").pendingChoice).toBeUndefined();
+  expect(!!getPlayerView(result, "runner").pendingChoice).toBe(n === 3);
+  checkPublicSequence(start, [second, opened, result], ([marker, choice, event], view, locale, side) => {
+    expect(marker!.publicPayload.passIceProgramTrash).toBeUndefined();
+    expect(shouldSuppressChronicleEventItem(marker!)).toBe(true);
+    expect(JSON.stringify(event!.publicPayload)).not.toMatch(/program_\d|card_runner_|sourceCardInstanceId|optionIds|choiceId/);
+    const source = testCardTitle(488, locale);
+    const item = view.show(event!);
+    expect(item.title).not.toMatch(/unbekannt|unknown|inconnu|undefined/);
+    expect(item.cardDefinitionId).toBe(488);
+    expect(item.visibility).toBe("public");
+    expect(shouldSuppressChronicleEventItem(event!)).toBe(false);
+    if (n) {
+      expect(view.show(choice!).title).toContain(view.translate("details.passProgramTrashChoice", { source, count: n - 1 }));
+      expect(item.category).toBe("danger");
+      const card = testCardTitle(226, locale);
+      expect(item.title.split(card)).toHaveLength(2);
+      expect(view.render([event!], "full")).toContain(card);
+    } else {
+      expect(view.show(event!, "rd").title).toContain("2 × " + source);
+      expect(view.show(event!, "rd").title).not.toContain(view.translate("server.rd"));
+    }
+    const next = n === 3
+      ? view.translate("details.passProgramTrashChoice", { source, count: 1 })
+      : view.translate("details.passProgramTrashEmpty", { source: n ? source : "2 × " + source });
+    expect(item.title.endsWith(next)).toBe(true);
+    if (locale === "de")
+      expect(formatChronicleEvent(event!, side, { cardPresentationsById: view.cardPresentationsById })).toEqual(item);
+  });
+});
 
 it.each([0, 1, 3, 8])("reports an access paid in markers with %i runner credits", credits => {
   const { state, opened, declined, paid } = markerAccess(credits);
@@ -667,7 +843,7 @@ it.each(["de", "en", "fr"] as const)("keeps the same visible choice results in %
   expect(hidden).toEqual([55, 137, 159, 182]);
 });
 
-it.each([129, 130, 131, 132, 133, 134, 135, 192])("uses the same German choice receipt directly and in the panel for %i", id => {
+it.each([78, 79, 129, 130, 131, 132, 133, 134, 135, 192])("uses the same German choice receipt directly and in the panel for %i", id => {
   const { event, row } = example(id);
   const cardPresentationsById = { ...chronicleCorpusTitles("de"), ...catalogs[row.catalog] };
   for (const side of ["corp", "runner", "observer"] as const) {

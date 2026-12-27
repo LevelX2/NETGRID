@@ -181,9 +181,9 @@ describe("encounter resolution boundary", () => {
     ]);
     expect(legalAction.payload).toMatchObject({
       jackOutAdditionalCost: 1,
-      passIceTrashProgramPrompt: true,
       sourceDefinitionId: 488,
     });
+    expect(legalAction.passIceProgramTrash).toBeUndefined();
     expect(state.pendingChoice).toBeUndefined();
 
     const markers = passedIceFollowupMarkersForCurrentIce(
@@ -263,10 +263,10 @@ describe("encounter resolution boundary", () => {
       kind: "select_cards",
       visibility: "hidden_info_barrier",
     });
-    expect(legalAction.payload).toMatchObject({
-      passIceTrashProgramPrompt: true,
-      hiddenZoneBarrier: true,
-    });
+    expect(legalAction.payload).toMatchObject({ hiddenZoneBarrier: true });
+    expect(legalAction.passIceProgramTrash).toEqual([
+      { sourceDefinitionId: 488, candidateCount: 2 },
+    ]);
   });
 
   it("resolves one separate Runner program-trash choice per active Viral-15 modifier", () => {

@@ -16,6 +16,7 @@ import {
   readChoiceBindings,
 } from "@netgrid/shared";
 import { dynamicSubroutineAttributionFor } from "../../ability-engine/additional-subroutine-modifiers";
+import { captureRigLosses, isPublicTrashTarget } from "../state/hosted-programs";
 import { cleanupEncounterIceStrength } from "./encounter-ice-strength-cleanup";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import {
@@ -407,10 +408,7 @@ export function resolveRunDurationMarkerSubroutine(
         sourceDefinitionId: definition.id,
       },
     ];
-    legalActionPayload(legalAction, {
-      passIceTrashProgramPrompt: true,
-      sourceDefinitionId: definition.id,
-    });
+    legalActionPayload(legalAction, { sourceDefinitionId: definition.id });
     return {
       handled: true,
       sourceDefinitionId: definition.id,
@@ -821,12 +819,17 @@ export function startPassRezzedIceProgramTrashChoice(
       const definition = definitionFor(state, cardId);
       return { id: `card_${cardId}`, label: definition.title, value: cardId };
     });
+  if (legalAction) {
+    // A follow-up cannot replace the original program loss on this same action.
+    const steps = legalAction.passIceProgramTrash ??= [];
+    if (!steps.length)
+      legalActionPayload(legalAction, {
+        sourceDefinitionId: sourceDefinition.id,
+        ...(!programOptions.length && { programTrashCount: 0 }),
+      });
+    steps.push({ sourceDefinitionId: sourceDefinition.id, candidateCount: programOptions.length });
+  }
   if (programOptions.length === 0) {
-    legalActionPayload(legalAction, {
-      passIceTrashProgramPrompt: false,
-      sourceDefinitionId: sourceDefinition.id,
-      programTrashCount: 0,
-    });
     return {
       handled: true,
       choiceOpened: false,
@@ -851,12 +854,7 @@ export function startPassRezzedIceProgramTrashChoice(
     stateVersion: state.stateVersion + 1,
     visibility: "hidden_info_barrier",
   };
-  legalActionPayload(legalAction, {
-    passIceTrashProgramPrompt: true,
-    sourceDefinitionId: sourceDefinition.id,
-    passIceTrashProgramCandidateCount: programOptions.length,
-    hiddenZoneBarrier: true,
-  });
+  legalActionPayload(legalAction, { hiddenZoneBarrier: true });
   return {
     handled: true,
     choiceOpened: true,
@@ -950,24 +948,22 @@ export function resolvePassRezzedIceProgramTrashChoice(
     !state.runner.rig.programs.includes(selectedProgramId)
   )
     throw new Error("Das gewaehlte Programm ist nicht installiert.");
-  const selectedDefinitionId = definitionFor(state, selectedProgramId).id;
+  const sourceDefinitionId = definitionFor(state, sourceIceId).id;
+  const target = isPublicTrashTarget(state, selectedProgramId)
+    ? { trashedCardDefinitionId: definitionFor(state, selectedProgramId).id } : {};
+  const losses = captureRigLosses(state, [selectedProgramId]);
   if (!host.callbacks?.trashRunnerInstalledProgram)
     throw new Error("Programmtrash-Callback fehlt.");
   host.callbacks.trashRunnerInstalledProgram(selectedProgramId);
   delete state.pendingChoice;
-  legalAction.payload = {
-    ...(legalAction.payload ?? {}),
-    passIceTrashProgramPrompt: false,
-    sourceDefinitionId: definitionFor(state, sourceIceId).id,
-    hiddenZoneBarrier: true,
-    programTrashCount: 1,
-    trashedCardDefinitionId: selectedDefinitionId,
-  };
+  const lost = losses();
+  legalAction.passIceProgramTrash = [{ sourceDefinitionId, lost }];
+  legalActionPayload(legalAction, { sourceDefinitionId, ...target, hiddenZoneBarrier: true, programTrashCount: lost.length });
   const next = handlePostPassProgramTrashChoices(host, legalAction);
   return {
     handled: true,
     ...(next.choiceOpened ? { choiceOpened: true } : {}),
-    sourceDefinitionId: definitionFor(state, sourceIceId).id,
+    sourceDefinitionId,
     stateChanged: true,
   };
 }

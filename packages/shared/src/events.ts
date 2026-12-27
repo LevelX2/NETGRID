@@ -337,6 +337,20 @@ export type PublicCreditGainWindow = {
   sourceDefinitionId?: CardDefinitionId;
 };
 
+export type PublicRigLoss = {
+  type: "hardware" | "program";
+  cardDefinitionId: CardDefinitionId | null;
+  /** Public host at resolution, including storage during a replacement. */
+  hostDefinitionId?: CardDefinitionId | null;
+  destination: "heap" | "removed_from_game";
+};
+
+/** Rezzed ICE after a pass. A zero count means there was no installed program. */
+export type PassIceProgramTrashStep = { sourceDefinitionId: CardDefinitionId } & (
+  | { candidateCount: number }
+  | { lost: PublicRigLoss[] }
+);
+
 type PublicRunLocation = {
   runId: RunId;
   serverId: Exclude<ServerId, "new_remote">;
@@ -392,16 +406,7 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   accessRigTrash?: AccessRigTrashOrigin & (
     | { step: "choosePrograms"; count: number; hardwareCount: number }
     | { step: "protection" }
-    | {
-        step: "resolved";
-        lost: {
-          type: "hardware" | "program";
-          cardDefinitionId: CardDefinitionId | null;
-          /** Public host at resolution, including storage during a replacement. */
-          hostDefinitionId?: CardDefinitionId | null;
-          destination: "heap" | "removed_from_game";
-        }[];
-      }
+    | { step: "resolved"; lost: PublicRigLoss[] }
   );
   /** Destinations at host removal, before any subsequent damage discard. */
   deckHostDepartures?: {
@@ -595,6 +600,7 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   deflectorCost?: number;
   deflectorBlocked?: "noTarget" | "insufficientCredits";
   jackOutAvoidedProgramTrashDefinitionIds?: CardDefinitionId[];
+  passIceProgramTrash?: PassIceProgramTrashStep[];
   /** Execution order when a run start includes both a loss and an advance. */
   runStartLossAfterAdvance?: boolean;
   /** The paid attempt was stopped, independently of any later trash prevention. */

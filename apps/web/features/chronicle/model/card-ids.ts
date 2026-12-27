@@ -17,10 +17,6 @@ export const VACUUM_LINK_ID = 487;
 export const INSIDE_JOB_ID = 306;
 
 export const SOCIAL_ENGINEERING_ID = 323;
-
-
-export const VIRAL_15_ID = 488;
-
 export const PLAYFUL_AI_ID = 316;
 
 export const GYPSY_SCHEDULE_ANALYZER_ID = 42;

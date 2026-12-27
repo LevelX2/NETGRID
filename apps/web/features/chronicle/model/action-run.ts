@@ -23,7 +23,7 @@ import {
   cardDefinitionIdsFromCsv,
   cardDefinitionIdValue,
 } from "../../cards/card-definition-id";
-import { SOCIAL_ENGINEERING_ID, VIRAL_15_ID, VACUUM_LINK_ID } from "./card-ids";
+import { SOCIAL_ENGINEERING_ID, VACUUM_LINK_ID } from "./card-ids";
 import { gypsyScheduleAnalyzerChronicleSummary } from "./access";
 import { payloadRandomRoll } from "../../actions/action-payload";
 import {
@@ -418,38 +418,6 @@ export function describeContinueRun(facts: EventFacts, item: EventDraft): void {
       "Auto-Pass",
       ...(target ? [target] : []),
       chosenIceLabel,
-    );
-    return;
-  }
-  if (
-    payload.passIceTrashProgramPrompt === true &&
-    payload.hiddenZoneBarrier === true
-  ) {
-    const source =
-      titleForDefinitionId(sourceDefinitionId ?? VIRAL_15_ID) ??
-      sourceTitle ??
-      item.cardTitle ??
-      "Viral 15";
-    const candidateCount = numberValue(
-      payload.passIceTrashProgramCandidateCount,
-    );
-    item.category = "run";
-    item.importance = "critical";
-    item.visibility = "public";
-    item.cardDefinitionId = sourceDefinitionId ?? VIRAL_15_ID;
-    item.cardTitle = source;
-    item.title = phrase(
-      subject,
-      `trotz ${source} weitergemacht; Programmtrash muss gewählt werden`,
-    );
-    item.description =
-      candidateCount !== undefined
-        ? `${candidateCount} installierte Programme stehen in der Runner-privaten Auswahl.`
-        : "Der Runner muss ein installiertes Programm über eine private Auswahl trashen.";
-    item.chips.push(
-      source,
-      "Programmtrash-Choice",
-      ...(candidateCount !== undefined ? [`${candidateCount} Kandidaten`] : []),
     );
     return;
   }

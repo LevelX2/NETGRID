@@ -6,6 +6,7 @@ import type { RunnerPostPassDerezQuote } from "./runner-post-pass-derez-quote";
 import type { RunnerRunActionQuote } from "./runner-run-action-quote";
 import type { AbilityRef } from "./card-definitions";
 import type {
+  PassIceProgramTrashStep,
   ResolvedGameEffect,
   PublicCounterMutation,
   PublicCounterThresholdVisibilityTransition,
@@ -139,6 +140,7 @@ export type LegalAction = EncounterActionTargets & {
   corpRootInstallOptionQuotes?: import("./corp-root-rez-preparation").CorpRootRezPreparationQuote[];
   runnerDrawTaxQuote?: import("./runner-draw-tax-quote").RunnerDrawTaxQuote;
   runnerInstalledCardCostQuote?: import("./runner-installed-card-cost-quote").RunnerInstalledCardCostQuote;
+  passIceProgramTrash?: PassIceProgramTrashStep[];
   normalAdvanceOutcomes?: Array<{
     sourceDefinitionId: CardDefinitionId;
     status: "paid" | "declined";

@@ -1,4 +1,4 @@
-import type { PublicEventPayload, PublicGameEvent, PublicResolvedGameEffect } from "@netgrid/shared";
+import type { PublicEventPayload, PublicGameEvent, PublicResolvedGameEffect, PublicRigLoss } from "@netgrid/shared";
 import { cardDefinitionIdValue, cardDefinitionIdsFromCsv } from "../../cards/card-definition-id";
 import { requirePublicCardTitle } from "../../cards/public-card-presentation";
 import { chronicleServerLabel } from "./chronicle-public-location";
@@ -6,9 +6,12 @@ import { counterTitle } from "./counter-detail";
 import { germanChronicleTranslate } from "./german-chronicle";
 import type { ChronicleContext, ChronicleItem, ChronicleTranslate } from "./types";
 
-type Receipt = NonNullable<PublicEventPayload["accessRigTrash"]>;
 type Cards = ChronicleContext["cardPresentationsById"];
 type Name = (id: number | null) => string;
+
+export function rigCardNames(cards: Cards, t: ChronicleTranslate): Name {
+  return id => id === null ? t("details.accessRigHidden") : requirePublicCardTitle(id, cards);
+}
 
 // The same public replacement can occur outside an access.
 export function installedTrashProtection(effect: PublicResolvedGameEffect) {
@@ -31,10 +34,10 @@ export function reportedRigEffect(p: PublicEventPayload, effect: PublicResolvedG
       card.cardDefinitionId === effect.cardDefinitionId);
 }
 
-function lossText(
-  { lost }: Extract<Receipt, { step: "resolved" }>, source: string, name: Name, t: ChronicleTranslate,
+export function rigLossText(
+  lost: PublicRigLoss[], source: string, name: Name, t: ChronicleTranslate,
+  key: "details.accessRigLoss" | "details.passProgramTrashed",
 ) {
-  if (!lost.length) return t("details.accessRigNoLoss", { source });
   const hardware = lost.filter(card => card.type === "hardware").length;
   const programs = lost.length - hardware;
   const parts = {
@@ -42,7 +45,7 @@ function lossText(
     programs: t("details.accessTrashTargets_program", { count: programs }),
   };
   const targets = !hardware ? parts.programs : !programs ? parts.hardware : t("details.accessRigBoth", parts);
-  const lines = [t("details.accessRigLoss", { source, targets })];
+  const lines = [t(key, { source, targets })];
   const heap: string[] = [], removed: string[] = [];
   for (const card of lost) {
     // The host's own entry gives the destination of each Deck, including
@@ -122,7 +125,7 @@ export function accessRigItem(
   const p = event.publicPayload;
   const receipt = p.accessRigTrash;
   if (!receipt) return;
-  const name: Name = id => id === null ? t("details.accessRigHidden") : requirePublicCardTitle(id, cards);
+  const name = rigCardNames(cards, t);
   const cardTitle = name(receipt.sourceDefinitionId);
   const server = chronicleServerLabel(receipt.serverId, t);
   const source = group === receipt.serverId ? cardTitle : t("details.cardAtFort", { card: cardTitle, server });
@@ -140,7 +143,9 @@ export function accessRigItem(
         source: requirePublicCardTitle(effect.sourceDefinitionId, cards), ...(target ? { target } : {}),
       }));
     }
-    lines.push(lossText(receipt, source, name, t));
+    lines.push(receipt.lost.length
+      ? rigLossText(receipt.lost, source, name, t, "details.accessRigLoss")
+      : t("details.accessRigNoLoss", { source }));
     const end = cardDefinitionIdValue(p.preventionRunEndSourceDefinitionId);
     if (end !== undefined) lines.push(t("details.preventionRunEnd", { source: name(end) }));
   }

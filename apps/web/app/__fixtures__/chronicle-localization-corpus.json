@@ -1555,8 +1555,8 @@
         "actionType": "continue_run",
         "sourceDefinitionId": 488,
         "hiddenZoneBarrier": true,
-        "passIceTrashProgramPrompt": true,
-        "passIceTrashProgramCandidateCount": 2
+        "serverId": "rd",
+        "passIceProgramTrash": [{ "sourceDefinitionId": 488, "candidateCount": 2 }]
       },
       "context": {},
       "catalog": 0
@@ -1570,7 +1570,11 @@
         "actor": "runner",
         "actionType": "resolve_choice",
         "sourceDefinitionId": 488,
-        "hiddenZoneAction": "v1922_viral_15_program_trash",
+        "hiddenZoneBarrier": true,
+        "serverId": "rd",
+        "passIceProgramTrash": [{ "sourceDefinitionId": 488, "lost": [
+          { "type": "program", "cardDefinitionId": 251, "destination": "heap" }
+        ] }],
         "programTrashCount": 1,
         "trashedCardDefinitionId": 251
       },

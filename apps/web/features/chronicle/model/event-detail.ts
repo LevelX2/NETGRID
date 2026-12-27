@@ -73,6 +73,7 @@ import {
   postPassDerezDetail,
   rezSubtypeDetail,
   rezAndTrashDetail,
+  passIceProgramTrashDetail,
   passAndRunContinuationDetail,
 } from "./event-details/run-progress";
 import {
@@ -455,11 +456,13 @@ export function chronicleEventDetail(
   const discount = nextApproachRezDiscountDetail(event, context);
   const measurement = iceMeasurementDetail(event, context);
   const facts = createEventDetailContext(event, side, context, subject, server);
-  const action = ldlRunStartRezDetail(facts) ??
+  const outcome = ldlRunStartRezDetail(facts) ??
     qualityCounterCashoutDetail(facts) ??
     runnerRunQuotaDetail(facts) ??
     corpHardwareThenDamageDetail(facts) ??
     baseEventDetail(facts);
+  const pass = passIceProgramTrashDetail(facts);
+  const action = pass ? appendEventDetail(pass, outcome) : outcome;
   const primary = appendEventDetail(
     appendEventDetail(action, creditDecisionDetail(facts)),
     automaticDamagePreventionDetail(facts),
