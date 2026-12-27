@@ -95,8 +95,9 @@ dem übersehenen Publicity-Sieg des Runners und einer getrennten Prüfung
 von Maestros Vorschau. Die [Reviewentscheidungen](first-blood-phase-2-review.md)
 begründen die erste Abnahme nach FB-08. Über zusätzliches Deckwissen und
 mehrzügige Planung entscheiden wir danach je Fähigkeit.
-[FB-07](first-blood-fb-07.md) ist abgeschlossen. FB-08 ist fachlich
-bereit, der direkte Versuch FB-11 bleibt zurückgestellt.
+Nach [FB-07](first-blood-fb-07.md) sind [FB-08 und die erste Abnahme
+in FB-14](first-blood-fb-08-fb-14.md) im Worktree abgeschlossen.
+Der direkte Versuch FB-11 bleibt zurückgestellt.
 
 Die [interne Übersicht](deck-purpose-classification.md) unterscheidet Turnier-,
 Allround-, Einsteiger-, Fun-, Experimental- und Kartentestdecks. Bei unklarer

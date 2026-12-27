@@ -7975,9 +7975,9 @@ kompletten Abschluss und deterministisches Replay.
 ## 14. `runner.score_installed_agenda` und `runner.secure_terminal_win`
 
 Terminalsignale benennen die genaue aktuelle Actionmenge und die terminale
-Bedingung ausdrücklich. Die Materialisierung prüft das leere Corp-R&D
-beziehungsweise die aktuelle Engine-Punktequote erneut; fehlende IDs ergeben
-keinen EndTurn-Ersatzpfad. Normaler Zugabschluss bindet die eigene Seite und
+Bedingung ausdrücklich. Die Materialisierung prüft den jeweiligen Beleg
+für Pflichtzug, Lizenz, Agendapunkte oder Publicity erneut. Fehlende IDs
+ergeben keinen EndTurn-Ersatzpfad. Normaler Zugabschluss bindet die eigene Seite und
 die aktuellen nativen Angebote. Sein Framecache verfällt bei geänderter
 Angebotsliste oder Timingbindung.
 
@@ -8041,8 +8041,10 @@ der Hand spielbare Vorbereitung mit festen Kosten, direkter öffentlicher
 Publicity und anschließendem unverhinderbarem Hirnschaden. Die Engine
 belegt aus Runner-Sicht den siebten Punkt vor der gleichzeitigen Flatline.
 Nur bei ausgeschlossener Prävention erhält diese Aktion P1 mit
-`rules_proven`. Verdeckte Quellen gelten bei möglicher Abwehr auf beiden
-Seiten eines Sichtvergleichs gleich. Die Revalidierung bindet Aktion,
+`rules_proven`. Unbekannte Wurzelkarten und bereits die Möglichkeit,
+eine bekannte Abwehr zu rezzen, sperren den Beleg. Die
+[aktuelle Projektion](../deck-library/first-blood-fb-08-fb-14.md)
+verlangt ein nichtnegatives Handlimit nach dem Schaden. Die Revalidierung bindet Aktion,
 Zustandsversion, Quelle, Fähigkeit, Kosten und Wirkung erneut. Nur dieser
 Abschluss darf die sonst erforderliche Bindung des Selbstschadens ersetzen.
 Kampagnen, Folgezüge und die Agenda-Schwelle gehören nicht zu diesem Modus.

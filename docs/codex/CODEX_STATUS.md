@@ -48,8 +48,8 @@ Der [Arbeitsplan für Phase 2](../architecture/deck-library/projekt-first-blood-
 ist nach dem [Review](../architecture/deck-library/first-blood-phase-2-review.md)
 festgelegt. [FB-07](../architecture/deck-library/first-blood-fb-07.md)
 und [FB-08 mit der ersten Einzelabnahme in FB-14](../architecture/deck-library/first-blood-fb-08-fb-14.md)
-sind abgeschlossen. Im Worktree gewinnt der Runner vier von vier offenen
-Sofortsiegen und beide Gewinnfälle der getrennten Liste. R07-U1 ist
+sind abgeschlossen. Im Worktree gewinnt der Runner alle vier offenen
+Abschlussfälle und beide Gewinnfälle der getrennten Liste. R07-U1 ist
 nun ein Regressionsfall. Halt vor der Übernahme und vor FB-09 bis FB-13.
 FB-11 bleibt zurückgestellt, weil Maestro die Verwendungen der
 Vapor-Ops-Marker nicht vergleichen konnte.

@@ -136,7 +136,7 @@ geht durch zwei unverhinderbare Hirnschaden verloren. In A stimmen
 Instanz, Schritt und Route mit dem offenen Beispiel überein. Das freie
 Ergebnis einschließlich Ereignissen entspricht dem kontrollierten Treffer.
 B behält die ursprüngliche Entscheidung ohne garantierten Sieg.
-Die freien Entscheidungen dauerten gerundet 15–102 ms vorher und
+Die freien Entscheidungen dauerten gerundet 14–102 ms vorher und
 15–109 ms nachher. Die vorbereitete Protokollierung synchroner
 Regelabfragen erhielt auf beiden Ständen keinen Aufruf. Es gab keinen
 Modulbeobachter. Nach Offenlegung ergab die Wiederholung ganz ohne
@@ -163,7 +163,10 @@ die Bezugsmenge nicht.
 | OldBoy `corp-ai-v0.9-hard` · Vapor Ops | 2 | 0 | 2 | 0 | 0 |
 | Maestro `corp-maestro-v0.1-hard` · Vapor Ops | 2 | 0 | 2 | 0 | 0 |
 
-Unverändert bezeichnet dieselbe Wahl bei gleicher Eingabe. Die
+Von 26 freien Entscheidungen verbesserten sich sechs, 20 blieben
+gleich. Die sechs Verbesserungen betreffen drei unterschiedliche
+Gewinnstellungen auf je zwei Stufen. Unverändert bezeichnet dieselbe
+Wahl bei gleicher Eingabe. Die
 Korp-Zeilen prüfen ausschließlich den Erhalt der bisherigen Entscheidung
 im [ursprünglichen Regelkontext](first-blood-fb-07.md#korp).
 Der Nutzen von Deckwissen bleibt dort ungeklärt. Die fünf zusätzlichen
@@ -188,7 +191,11 @@ Die unabhängigen FB-07-Reviews führten zur Präzisierung der vier
 bisherigen Abschlussarten sowie zur Trennung von Projektschlüssel,
 Planinstanz, Risikoprojektion und Maestros Folgeabfrage. Das Code-Review
 von FB-08 begrenzte die Aussage zu Reaktionen und Handlimit wie oben
-beschrieben.
+beschrieben. Der vierte unabhängige Review bestätigte das Einzelurteil.
+Die Wiederholungsanleitung und die Auswertung verweisen nach der
+Korrektur ausdrücklich auf die neu erzeugten Dateien. Die Prüfsummen
+binden die Messdaten. Die zeitliche Reihenfolge der Einsicht ist ein
+Verfahrensnachweis und lässt sich aus den Prüfsummen allein nicht ableiten.
 
 Die [neuen Regressionen](../../../packages/ai/src/runner/terminal-win/terminal-win-publicity.native.test.ts)
 prüfen auch geänderte Bindungen und den Schutz vor Selbstschaden.
@@ -204,7 +211,7 @@ beschreibt die Ausgangsdaten. `FB-08/57a7639d4b/` enthält offene
 Messungen und Kontrollgruppe. `FB-14/README.md` nennt die Befehle,
 `FB-14/57a7639d4b/` beide Vergleichsstände und Prüfsummen.
 SHA-256 von `SHA256SUMS` für 30 Dateien ist
-`1af2bec74480dce77b02b80211da62c07297232cfbca4eebabb821a3eb0fe30a`.
+`28ddee08348bc06ad547a7e5b82563e4a27d012bbccdd78b45d53477df927793`.
 
 Alle 86 offenen Runner- und 24 Korp-Replayvergleiche der Prüffassung
 stimmen mit dem jeweiligen StateHash überein. Beim getrennten Paar
