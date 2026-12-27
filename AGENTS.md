@@ -38,6 +38,7 @@ Bei Konflikten führen aktuelle Verträge, Code und ausführbare Gates.
   `docs/architecture/card-rules/card-authoring-sources.json`. Die zur Phase
   passenden Originalquellen lesen; Regeln und Werte führen die aktuellen
   CardSpecs, Rahmen und Satz die dort benannten gemeinsamen Renderquellen.
+- Für Bildverwaltung und Paketgrenzen die [Übersicht der Kartenbilder](docs/architecture/card-images/README.md) verwenden.
 - Neue Bildfamilien in `scripts/card-image-manifests.json` deklarieren und
   gemäß [Bildvertrag](docs/architecture/card-asset-retention-2026-07-10.md)
   mit `corepack pnpm assets:render <Bildfamilie>` erzeugen, prüfen und einbinden.
