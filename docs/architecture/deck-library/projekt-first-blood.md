@@ -34,9 +34,10 @@ Entscheidungen.
 
 Der [Arbeitsplan für Phase 2](projekt-first-blood-phase-2.md) führt
 FB-07 bis FB-14 mit Voraussetzungen und Abnahmekriterien. Der erste
-Abschnitt behandelt den sofortigen Sieg des Runners. Für die Korp
-prüfen wir unabhängig, welche Markerentscheidungen Maestro vergleichen
-kann. Die Umsetzung ist offen.
+Abschnitt behandelt den sofortigen Sieg des Runners. Die getrennte
+[Diagnose in FB-07](first-blood-fb-07.md) ist abgeschlossen.
+[FB-08 und die erste Abnahme in FB-14](first-blood-fb-08-fb-14.md)
+sind lokal in `main` integriert. Hier halten wir an.
 
 Je Siegweg unterscheiden wir unmittelbare Wirkung, Aktionsfolge im
 laufenden Zug, fehlendes Wissen über die eigene Liste und Planung über
@@ -141,13 +142,13 @@ Listen erfüllen mit ihren Gegenproben alle 18 Pflichtgruppen.
 278 Profilvergleiche und 25 Entscheidungspaare einschließlich
 Wiederaufnahme und Replay zeigen keine Verhaltensänderung.
 Der [Abgleich der Anleitungen](first-blood-fb-06.md#abgleich-mit-den-139-anleitungen)
-grenzt offene Muster wie Schlaghund ein. Die spielende KI verwendet
-weiterhin ihre bisherige Planung. Der [Plan für Phase 2](projekt-first-blood-phase-2.md)
-liegt vor. Ein Umsetzungsauftrag steht aus.
+grenzt offene Muster wie Schlaghund ein. Der [Plan für Phase 2](projekt-first-blood-phase-2.md)
+trennt den geprüften Sofortsieg von der noch offenen Frage nach
+zusätzlichem Deckwissen.
 
-Der [Startauftrag für FB-07](first-blood-phase-2-start.md) umfasst die
-[Ursachenprüfung beim Runner und die technische Vorprüfung der Korp](projekt-first-blood-phase-2.md#fb-07--ursache-und-vergleichsfälle).
-Beide sind unabhängig von der
+[FB-07](first-blood-fb-07.md) belegt den fehlenden Gewinnvorschlag
+beim Runner und die technische Grenze von Maestros Vergleich bei der Korp.
+Beide Befunde sind unabhängig von der
 [Stellungsbewertung von Meister](../ai/projekt-meister.md#phase-e--lernen).
 
 Die Reviews zu Spielstärke sowie Architektur und Abschluss liegen mit den
@@ -922,12 +923,12 @@ spielenden KI, eine eigene Steuerung pro Deck, automatische Deckumbauten,
 Spielstärkenoten und neue Messreihen. Die Entscheidung über spätere
 Verhaltensänderungen folgt erst aus den Ergebnissen.
 
-### Möglicher Einstieg in Phase 2
+### Erster Abschnitt von Phase 2
 
 Die [Reviewentscheidungen](first-blood-phase-2-review.md) begründen
 den [ersten Abschnitt](projekt-first-blood-phase-2.md#reihenfolge-und-abhängigkeiten).
-FB-07 beginnt beim [Runner](#erster-runner-versuch) und klärt separat,
-ob Maestro konkurrierende Verwendungen derselben Marker bewerten kann.
+[FB-07](first-blood-fb-07.md) grenzt beim [Runner](#erster-runner-versuch)
+den verpassten Abschluss ein und stellt den direkten Versuch FB-11 zurück.
 Der gemeinsame Wertungsplan wählte bei Vapor Ops den Transfer. In den
 geprüften Lagen erhielt Maestros eigener Vergleich nur eine Option.
 Die direkte Vorschau deckte weder Auszahlung noch Transfer ab. Ohne

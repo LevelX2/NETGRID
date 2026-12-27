@@ -87,7 +87,7 @@ Kartenrollen ein. [FB-04](first-blood-fb-04.md) prüft, welche Teile
 eines Siegwegs für eine bestimmte KI belegt sind. [FB-05](first-blood-fb-05.md)
 beschreibt die Anzeige in Standardanleitung und Editor sowie den KI-Hinweis vor dem Start.
 Die [Abnahme in FB-06](first-blood-fb-06.md) schließt Phase 1 ab.
-Zugriffsersatz und ICE-Unterstützung sind korrigiert. Die KI bleibt unverändert.
+Zugriffsersatz und ICE-Unterstützung sind korrigiert. Phase 1 ließ die KI unverändert.
 Anleitungen bleiben Standarddecks vorbehalten.
 
 Der [Arbeitsplan für Phase 2](projekt-first-blood-phase-2.md) beginnt mit
@@ -95,7 +95,9 @@ dem übersehenen Publicity-Sieg des Runners und einer getrennten Prüfung
 von Maestros Vorschau. Die [Reviewentscheidungen](first-blood-phase-2-review.md)
 begründen die erste Abnahme nach FB-08. Über zusätzliches Deckwissen und
 mehrzügige Planung entscheiden wir danach je Fähigkeit.
-Der [Startprompt](first-blood-phase-2-start.md) umfasst ausschließlich FB-07.
+Nach [FB-07](first-blood-fb-07.md) sind [FB-08 und die erste Abnahme
+in FB-14](first-blood-fb-08-fb-14.md) lokal in `main` integriert.
+Der direkte Versuch FB-11 bleibt zurückgestellt.
 
 Die [interne Übersicht](deck-purpose-classification.md) unterscheidet Turnier-,
 Allround-, Einsteiger-, Fun-, Experimental- und Kartentestdecks. Bei unklarer

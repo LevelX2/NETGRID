@@ -1,3 +1,4 @@
+import { currentPublicityProof } from "../runner/terminal-win/terminal-win-publicity";
 import { territorySearchFacts } from "../actions/territory-search-facts";
 import { runnerHardwareSalvageFacts } from "../actions/runner-hardware-salvage-facts";
 import { coreDamageRepairFacts } from "../actions/runner-core-damage-repair-facts";
@@ -201,7 +202,7 @@ export function boundCurrentStepProjection(
   input: AiDecisionInput,
   candidate: ActionSemanticCandidate,
   invocation?: CanonicalLegalActionInvocation,
-  options: { requiresObservedState?: boolean } = {},
+  options: { requiresObservedState?: boolean; terminalWin?: boolean } = {},
 ): BoundCurrentStepProjection | undefined {
   const archiveChoice = invocation?.boundChoices.find(
     (b) => b.choiceId === input.playerView.pendingChoice?.choiceId,
@@ -1176,6 +1177,19 @@ export function boundCurrentStepProjection(
       ].includes(field),
     )
   ) {
+    if (options.terminalWin) {
+      const proof = currentPublicityProof(input, candidate);
+      if (!proof) return undefined;
+      return {
+        liquidCreditCost: proof.credits,
+        boundaryKind: "private_observation",
+        selfDamageOutcome: {
+          handCountDelta: proof.handCountDelta,
+          handCapacityDelta: proof.handCapacityDelta,
+          forgetHandIdentities: true,
+        },
+      };
+    }
     const selfDamageOutcome = currentSelfDamageOutcome(
       input,
       candidate,

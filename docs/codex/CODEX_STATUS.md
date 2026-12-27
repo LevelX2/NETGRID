@@ -36,16 +36,14 @@ uses the same card facts for account, guest and imported lists. It shows
 victory paths, competing approaches and constraints in German, English
 and French. The analysis did not change AI decisions.
 
-[Phase 2](../architecture/deck-library/projekt-first-blood-phase-2.md) is
-planned. **FB-07 is the next task.** Use the [start brief](../architecture/deck-library/first-blood-phase-2-start.md)
-and [review](../architecture/deck-library/first-blood-phase-2-review.md).
-Diagnose the missed seventh bad publicity point for the Runner, including
-the nearby losing position. Independently check Maestro's preview for
-Vapor Ops. Keep the playing AI, training, rules and display unchanged
-during diagnosis.
+The first section of [Phase 2](../architecture/deck-library/projekt-first-blood-phase-2.md)
+is integrated locally. [FB-07](../architecture/deck-library/first-blood-fb-07.md)
+identified the missing Runner signal and the limits of Maestro's Vapor Ops
+comparison. In [FB-08 and the first FB-14 assessment](../architecture/deck-library/first-blood-fb-08-fb-14.md)
+the Runner took the immediate victory in all six winning cases across
+two difficulty levels. R07-U1 is now a regression case. FB-09 to FB-13
+await a decision. FB-11 remains deferred.
 
-After FB-08, use the first individual acceptance step in FB-14 to decide
-whether to proceed with extra deck knowledge or multi-turn planning.
 The 39 reference lists in the analysis and the open cases in the
 [deck-purpose inventory](../architecture/deck-library/deck-purpose-classification.md)
 answer different questions.
