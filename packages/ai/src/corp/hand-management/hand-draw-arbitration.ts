@@ -210,6 +210,7 @@ export function arbitrateCorpHandConversionBeforeDraw(
     remainingAttempts: 0 | 1;
     parentProvidesExactSameTurnCapacityRelease?: boolean;
     terminalNeedBeforeMandatoryDraw?: boolean;
+    possibleMatchpointAfterMandatoryDraw?: boolean;
     currentFundingHeadActionId?: string;
     punishSearch?: NonNullable<
       Parameters<typeof assessCorpDrawAdmission>[0]["punishSearch"]
@@ -344,6 +345,8 @@ export function arbitrateCorpHandConversionBeforeDraw(
             ownerModuleId: "corp.hand_and_agenda_management",
             actionId,
             purpose: "agenda_search",
+            possibleMatchpointAfterMandatoryDraw:
+              signal.searchDraw.possibleMatchpointAfterMandatoryDraw,
             priorityClass: corpHandPriorityClass(signal),
             remainingAttempts: 1,
           }),

@@ -10,6 +10,7 @@ import {
 import { candidates } from "../../../../../tests/maintenance-window/repair-reactive-group/ai-fixture";
 import { assertReplay } from "../../../../../tests/maintenance-window/repair-reactive-group/fixture";
 import { RealEngineFixtureBuilder } from "../../evaluation/real-engine-fixture-builder";
+import { withDecisionDerivedCache } from "../../decision-derived-cache";
 import { corpHqOverflowCandidateIsExactCurrentConversion } from "./hand-overflow";
 
 it.each([134, 116])("does not claim the replacement of asset %i merely to shrink HQ", (id) => {
@@ -57,6 +58,16 @@ it.each([134, 116])("does not claim the replacement of asset %i merely to shrink
     expect(corpHqOverflowCandidateIsExactCurrentConversion(input, candidate)).toBe(
       server === "r2",
     );
+    if (server === "r2") {
+      // The exact same candidate may serve plans reserving different sites.
+      withDecisionDerivedCache(() => {
+        const available = (site: string) =>
+          corpHqOverflowCandidateIsExactCurrentConversion(input, candidate, new Set([site]));
+        expect(available("r1")).toBe(true);
+        expect(available("r2")).toBe(false);
+        expect(available("r1")).toBe(true);
+      });
+    }
     // Separate native counterfactual branches: every legal installation
     // removes a card from HQ; replacement also loses the existing asset.
     const installed = apply(state, legal);

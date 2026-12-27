@@ -8,14 +8,16 @@ import {
 import type { observeAgendaSearch } from "../../plans/corp-decision-observation";
 import {
   corpCandidateProjectsCardDraw,
+  currentCorpSearchDrawIncome,
   exactCurrentCorpDrawAdmissionProjection,
 } from "../../runtime/corp-draw-action-facts";
 import { corpVoluntaryDrawLeavesUnsafeMandatoryHorizon } from "../../runtime/corp-draw-admission";
 import { corpFundedCentralProtectionReserve } from "../defense/corp-server-protection-reserve";
 import { currentCorpPlaybook, termBudget } from "../../corp-deck-playbook";
-import { planningCardByDefinitionId } from "@netgrid/cards/planning";
+import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
 import {
   scoreAgendaSearchNeed,
+  possibleRdScoreAfterSearch,
   runnerHasNoVisibleBreakerPreparation,
 } from "../score/score-start-draw-need";
 import type { CorpCentralDefenseAllocation } from "../defense/corp-central-defense-allocation";
@@ -49,6 +51,7 @@ export function agendaSearchSignals(
   candidates: readonly ActionSemanticCandidate[],
   allocation: CorpCentralDefenseAllocation | undefined,
   agendaCount: number,
+  projects: readonly CorpScoreProjectSignal[],
   note?: ReturnType<typeof observeAgendaSearch>,
 ) {
   return evaluateSearch(
@@ -57,6 +60,7 @@ export function agendaSearchSignals(
     candidates,
     allocation,
     agendaCount,
+    projects,
     note,
   );
 }
@@ -75,6 +79,7 @@ function evaluateSearch(
   candidates: readonly ActionSemanticCandidate[],
   allocation: CorpCentralDefenseAllocation | undefined,
   agendaCount: number,
+  projects: readonly CorpScoreProjectSignal[],
   note?: ReturnType<typeof observeAgendaSearch>,
 ) {
   const { own, timingPoint, corpMandatoryGrossDrawCount } = input.playerView;
@@ -86,7 +91,13 @@ function evaluateSearch(
   if (!corpMandatoryGrossDrawCount)
     return note?.("capacity", "missing_mandatory_draw", "unknown");
   const central = corpFundedCentralProtectionReserve(input);
-  const need = scoreAgendaSearchNeed(input, central, allocation, inHq);
+  const need = scoreAgendaSearchNeed(
+    input,
+    central,
+    allocation,
+    inHq,
+    projects,
+  );
   const window = need.kind === "funded_fort" ? need.window : undefined;
   const reuse = need.kind === "funded_fort" && need.reuse;
   const opening = need.kind === "opening";
@@ -107,7 +118,9 @@ function evaluateSearch(
     return note?.(
       "need",
       need.kind,
-      need.kind === "unknown_rd" ? "unknown" : "not_recommended",
+      need.kind === "unknown_rd" || need.kind === "unknown_hq_timing"
+        ? "unknown"
+        : "not_recommended",
     );
   }
   const events = input.eventTail ?? [];
@@ -138,10 +151,7 @@ function evaluateSearch(
     (reuse &&
       (termBudget(input, own.credits).creditsAfter > central ||
         !drewThenSavedLastTurn(input, last)));
-  const spendable =
-    corpGeneralCredits(own) -
-    central -
-    (window?.rez ?? 0);
+  const spendable = corpGeneralCredits(own) - central - (window?.rez ?? 0);
   if (!race && !prepared && spendable < 1)
     return note?.("budget", "no_credit_after_reserves", "not_recommended");
   const singleDrawOnly =
@@ -193,7 +203,7 @@ function evaluateSearch(
         return reject(action, "unknown_draw_cost", "unknown");
       if (race || prepared || financedSearch ? cost !== 0 : cost >= spendable)
         return reject(action, "draw_cost_exceeds_budget");
-      if (q.clickCost !== 1 || (q.cardsDrawn > 1 && own.clicks < 3))
+      if (q.clickCost + 1 > own.clicks)
         return reject(action, "draw_click_budget");
       if (
         q.netDeckConsumption !== q.cardsDrawn ||
@@ -203,32 +213,29 @@ function evaluateSearch(
         return reject(action, "draw_changes_other_zones");
       if (q.cardsDrawn > own.maxHandSize)
         return reject(action, "draw_exceeds_capacity");
-      if (
-        own.stackOrRdCount - q.netDeckConsumption <
-        2 * (q.mandatoryGrossDrawCount ?? corpMandatoryGrossDrawCount)
-      )
+      const creditsGained = currentCorpSearchDrawIncome(input, candidate, q);
+      if (creditsGained === undefined)
+        return reject(action, "unsupported_draw_effect");
+      const gross = q.mandatoryGrossDrawCount ?? corpMandatoryGrossDrawCount;
+      const base =
+        q.mandatoryBaseDrawCount ??
+        input.playerView.corpMandatoryBaseDrawQuote?.baseCount;
+      const after = own.stackOrRdCount - q.netDeckConsumption;
+      const possibleMatchpointAfterMandatoryDraw =
+        !!window &&
+        !financedSearch &&
+        after < Math.max(3, 2 * gross) &&
+        base !== undefined &&
+        gross >= base &&
+        after >= gross &&
+        possibleRdScoreAfterSearch(
+          input,
+          own.clicks - q.clickCost,
+          spendable - cost + creditsGained,
+          true,
+        ) === true;
+      if (after < 2 * gross && !possibleMatchpointAfterMandatoryDraw)
         return reject(action, "draw_horizon");
-      if (candidate.actionType === "play_operation") {
-        if (!candidate.sourceDefinitionId)
-          return reject(action, "unknown_draw_source", "unknown");
-        const abilities = planningCardByDefinitionId(
-          candidate.sourceDefinitionId,
-        )?.engine.abilities;
-        const ability = abilities?.length === 1 ? abilities[0] : undefined;
-        if (
-          ability?.kind !== "on_play" ||
-          ability.costs !== "printed" ||
-          ability.condition !== undefined ||
-          !ability.effects.length ||
-          !ability.effects.every(
-            (effect) =>
-              effect.kind === "draw_cards" && effect.recipient === "controller",
-          ) ||
-          input.legalActions.find((a) => a.actionId === candidate.actionId)
-            ?.payload?.drawCardsAmount !== q.cardsDrawn
-        )
-          return reject(action, "not_pure_draw");
-      }
       // Defense sees the offer before draw admission. A funded search
       // already blocked by the deck horizon cannot displace HQ or R&D
       // funding. Keep the offer for the full hand arbitration and trace.
@@ -237,16 +244,20 @@ function evaluateSearch(
         !corpVoluntaryDrawLeavesUnsafeMandatoryHorizon({
           remainingDeckCardsBeforeDraw: own.stackOrRdCount,
           netDeckConsumption: q.netDeckConsumption,
-          mandatoryBaseDrawCount:
-            q.mandatoryBaseDrawCount ??
-            input.playerView.corpMandatoryBaseDrawQuote?.baseCount,
-          mandatoryGrossDrawCount:
-            q.mandatoryGrossDrawCount ?? corpMandatoryGrossDrawCount,
+          mandatoryBaseDrawCount: base,
+          mandatoryGrossDrawCount: gross,
           terminalNeedBeforeMandatoryDraw: false,
         });
       return [
         {
           phase: "search_agenda",
+          searchDraw: {
+            cardsDrawn: q.cardsDrawn,
+            netHandDelta: q.netHandDelta,
+            netDeckConsumption: q.netDeckConsumption,
+            creditsGained,
+            possibleMatchpointAfterMandatoryDraw,
+          },
           handPlanId: `search-agenda:${window?.serverId ?? staged ?? (opening ? "financed-opening" : transfer ? "funded-transfer" : prepared ? "prepared-transfer" : "fast-advance")}:${candidate.actionId}`,
           actionIds: [candidate.actionId],
           exactActionRoute: true,
@@ -257,7 +268,7 @@ function evaluateSearch(
           handSize: own.gripOrHq.length,
           maximumHandSize: own.maxHandSize,
           priorityClass: "P5",
-          value: q.cardsDrawn * 10 - cost + (tempo ? 10 : 0),
+          value: q.cardsDrawn * 10 - cost + creditsGained + (tempo ? 10 : 0),
           concretePurposeCode: staged
             ? `Search once for an agenda before financing ${staged} and recheck the contract after the draw.`
             : window

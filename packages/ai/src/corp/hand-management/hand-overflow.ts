@@ -1,7 +1,10 @@
 import {
   candidateTargetIds,
+  currentCandidateFact,
   exactImmediateHandDelta,
 } from "../../actions/action-candidate-facts";
+import { currentLegalActionsById } from "../../actions/current-legal-action";
+import { knownCorpHand } from "../../runtime/visible-hand-facts";
 import { type CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
 import { type AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -296,7 +299,20 @@ export function corpHqOverflowResolutionSignal(
 export function corpHqOverflowCandidateIsExactCurrentConversion(
   input: AiDecisionInput,
   candidate: ActionSemanticCandidate,
-  reservedScoreServerIds: ReadonlySet<string> = new Set(),
+  reservedScoreServerIds?: ReadonlySet<string>,
+): boolean {
+  if (reservedScoreServerIds?.size && candidate.actionType === "install_card") {
+    const site = currentLegalActionsById(input).get(candidate.actionId)?.payload
+      ?.serverId;
+    if (typeof site === "string" && reservedScoreServerIds.has(site))
+      return false;
+  }
+  return currentCandidateFact(input, candidate, isCurrentHqConversion);
+}
+
+function isCurrentHqConversion(
+  input: AiDecisionInput,
+  candidate: ActionSemanticCandidate,
 ): boolean {
   if (
     candidate.sourceKind !== "card" ||
@@ -309,25 +325,20 @@ export function corpHqOverflowCandidateIsExactCurrentConversion(
   ) {
     return false;
   }
-  const source = input.playerView.own.gripOrHq.find(
-    (card) => card.instanceId === candidate.sourceCardInstanceId,
+  const source = knownCorpHand(input).byInstance.get(
+    candidate.sourceCardInstanceId,
   );
   if (isQuotedCorpCounterBankInHq(input, source)) return false;
   const definition = planningCardFactsByDefinitionId(
     candidate.sourceDefinitionId,
   );
-  const action = input.legalActions.find(
-    (legalAction) => legalAction.actionId === candidate.actionId,
-  );
+  const action = currentLegalActionsById(input).get(candidate.actionId);
   if (
-    !source?.known ||
-    source.definitionId !== candidate.sourceDefinitionId ||
+    source?.definitionId !== candidate.sourceDefinitionId ||
     !definition ||
     definition.type === "agenda" ||
     action?.side !== "corp" ||
     action.source !== candidate.sourceCardInstanceId ||
-    action.expiresAtStateVersion !== input.playerView.stateVersion ||
-    action.timingPoint !== input.playerView.timingPoint ||
     action.targetRequirements.length > 0 ||
     (action.choiceRequirements?.length ?? 0) > 0
   ) {
@@ -394,7 +405,6 @@ export function corpHqOverflowCandidateIsExactCurrentConversion(
     action.payload?.cardId !== candidate.sourceCardInstanceId ||
     typeof action.payload.serverId !== "string" ||
     action.payload.serverId === "new_remote" ||
-    reservedScoreServerIds.has(action.payload.serverId) ||
     !input.playerView.servers.some(
       (server) => server.id === action.payload!.serverId,
     ) ||
