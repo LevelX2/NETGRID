@@ -1,4 +1,5 @@
 import type { PublicGameEvent } from "@netgrid/shared";
+import type { HostedOperationPlay } from "./chronicle-hosted-operations";
 import { publicCardTitle } from "../../cards/public-card-presentation";
 import { cardDefinitionIdValue } from "../../cards/card-definition-id";
 import type { ChronicleContext, ChronicleTranslate } from "./types";
@@ -6,6 +7,7 @@ import type { ChronicleContext, ChronicleTranslate } from "./types";
 export function runnerTitleRecallChronicle(
   event: PublicGameEvent,
   context: Omit<ChronicleContext, "side"> & { translate: ChronicleTranslate },
+  play?: HostedOperationPlay,
 ): string | undefined {
   const p = event.publicPayload;
   if (typeof p.runnerTitleRecallReturned !== "number") return;
@@ -21,7 +23,9 @@ export function runnerTitleRecallChronicle(
     !source ||
     !target ||
     typeof p.runnerTitleRecallPaidCredits !== "number" ||
-    typeof p.runnerTitleRecallCredits !== "number"
+    typeof p.runnerTitleRecallCredits !== "number" ||
+    (play && (p.cardDefinitionId !== p.runnerTitleRecallSourceDefinitionId ||
+      play.credits !== p.runnerTitleRecallPaidCredits))
   )
     throw Error("runner_title_recall_chronicle_receipt_missing");
   return context.translate(
@@ -29,7 +33,7 @@ export function runnerTitleRecallChronicle(
       ? "details.runnerTitleRecallNone"
       : "details.runnerTitleRecallResolved",
     {
-      source,
+      source: play ? context.translate("details.scoreHostOperationsSource", play) : source,
       target,
       total: p.runnerTitleRecallPaidCredits,
       additional: p.runnerTitleRecallCredits,

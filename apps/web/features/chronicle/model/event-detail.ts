@@ -242,6 +242,7 @@ function appendEventDetail(
   addition: ChronicleDetail | undefined,
 ): ChronicleDetail | undefined {
   if (!addition) return base;
+  if (!addition.title) return { ...base, ...addition };
   return {
     ...base,
     ...addition,

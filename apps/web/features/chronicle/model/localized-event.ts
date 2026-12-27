@@ -1098,6 +1098,7 @@ export function formatSemanticChronicleEvent(
     includeActionTitle,
     reportedInstallCost,
     runStartTollOffer,
+    operationAllocation,
     runStartEncounter,
     reportedRezPayment,
     reportedDrawTax,
@@ -1182,13 +1183,14 @@ export function formatSemanticChronicleEvent(
   if (pair?.title) result.title = pair.title;
   const sabotageTitle = counterSabotageChronicle(event, context);
   if (sabotageTitle) result.title = sabotageTitle;
-  const recallTitle = runnerTitleRecallChronicle(event, context);
-  if (recallTitle) result.title = recallTitle;
+  const hostedOperation = hostedOperationChronicle(event, context);
+  const recallTitle = runnerTitleRecallChronicle(event, context, hostedOperation.play);
   const countertrace = paidBreakCountertraceChronicle(event, context);
   if (countertrace.title) result.title = countertrace.title;
   if (countertrace.cleanup) result.title += " " + countertrace.cleanup;
-  const hostedOperation = hostedOperationChronicle(event, context);
-  if (hostedOperation.title) result.title = hostedOperation.title;
+  const operationTitle = recallTitle ?? hostedOperation.title ??
+    (hostedOperation.play && translate("details.scoreHostOperationsPlayed", hostedOperation.play));
+  if (operationTitle) result.title = operationTitle;
   if (hostedOperation.cleanup.length)
     result.title += " " + hostedOperation.cleanup.join(" ");
 
@@ -1313,6 +1315,7 @@ export function formatSemanticChronicleEvent(
     supplemented.title += " " + translate(
       payload.runBecameSuccessful ? "details.activatedRunCompleted" : "details.runEnded",
     );
+  if (operationAllocation) appendOutcome(operationAllocation);
   const storedAccessTrash = storedAccessTrashChronicle(event,context);
   if (storedAccessTrash) supplemented.title += ` ${storedAccessTrash}`;
   const programmeDetails = runnerConnectionProgrammeChronicle(event, context);

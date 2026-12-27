@@ -629,7 +629,14 @@ prüft `chronicleSequencePresentation` das sichtbare Fenster vor der
 Verdichtung. Nur eine durchgehend belegte Auflösung entfernt die zugehörige
 Frage. Die auslösende Handlung und die Abrechnung bleiben sichtbar, auch
 wenn dieselbe Aktion eine neue Frage eröffnet. Beim Verzicht bleibt das
-Anlageziel erkennbar. Für Gewinn und Entnahme gilt dieselbe
+Anlageziel erkennbar. Beim Ausspielen einer Operation erscheinen zuerst
+die Handlung und die abgeschlossenen Effekte, dann die Verteilungsfrage.
+Die Frage wiederholt die bereits genannte Quelle nicht. Der Tresor nennt
+Herkunft und Aktionskosten auch bei einer Operation mit eigener
+Kostenaufteilung. Die Zahlung erscheint einmal.
+`chrysalid-matrix-vault-operations.test.tsx` prüft Kartenzug, Verteilung,
+beide Auszahlungen und den Erzwungenen Rückruf.
+Für Gewinn und Entnahme gilt dieselbe
 [Reihenfolge der Belege](chronik-rework/Ablaufvertrag.md#umsetzung-im-sichtbaren-fenster).
 Die gemeinsame Verarbeitung umfasst diese beiden Entscheidungen. Für
 weitere Zahlungen und Folgeentscheidungen gelten die jeweiligen

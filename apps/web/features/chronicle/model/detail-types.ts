@@ -5,6 +5,8 @@ export type ChronicleDetail = Partial<ChronicleItem> & {
   reportedInstallCost?: number;
   /** Offer following the completed run-start transactions. */
   runStartTollOffer?: string;
+  /** A gain question opens after the operation's completed effects. */
+  operationAllocation?: string;
   /** Immediate entry follows all simultaneous start-of-run decisions. */
   runStartEncounter?: string;
   /** This result already states the actual rez payment. */

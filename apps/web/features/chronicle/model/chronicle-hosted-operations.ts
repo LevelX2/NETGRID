@@ -3,14 +3,17 @@ import { publicCardTitle } from "../../cards/public-card-presentation";
 import { cardDefinitionIdValue } from "../../cards/card-definition-id";
 import type { ChronicleContext, ChronicleTranslate } from "./types";
 
+export type HostedOperationPlay = { card: string; host: string; actions: number; credits: number };
+
 export function hostedOperationChronicle(
   event: PublicGameEvent,
   context: Omit<ChronicleContext,"side"> & { translate: ChronicleTranslate },
-): { title?: string; cleanup: string[] } {
+): { title?: string; play?: HostedOperationPlay; cleanup: string[] } {
   const p = event.publicPayload;
   const t = context.translate;
   const name = (id:unknown) => publicCardTitle(cardDefinitionIdValue(id),context.cardPresentationsById);
   let title: string | undefined;
+  let play: HostedOperationPlay | undefined;
   const cleanup: string[] = [];
   if (typeof p.scoredAgendaHostedOperationStage === "string") {
     const host = name(p.scoredAgendaHostedOperationHostDefinitionId);
@@ -32,9 +35,9 @@ export function hostedOperationChronicle(
     const credits = p.corpOperationHostPlayCredits, actions = p.corpOperationHostPlayActions;
     if (!host || !card || typeof credits!=="number" || typeof actions!=="number")
       throw Error("scored_agenda_host_operations_chronicle_play_unbound");
-    const played = t("details.scoreHostOperationsPlayed",{ host, card, credits, actions });
-    if (p.paidBreakerCountertracePlayed === true) cleanup.push(played);
-    else title = played;
+    const played = { host, card, credits, actions };
+    if (p.paidBreakerCountertracePlayed === true) cleanup.push(t("details.scoreHostOperationsPlayed", played));
+    else play = played;
   }
   if (Array.isArray(p.retiredAgendaHostedOperations)) {
     const byHost=new Map<string,string[]>();
@@ -46,5 +49,5 @@ export function hostedOperationChronicle(
     for (const [host,cards] of byHost)
       cleanup.push(t("details.scoreHostOperationsRetired",{host,cards:cards.join(", ")}));
   }
-  return { ...(title ? {title} : {}),cleanup };
+  return { ...(title && { title }), ...(play && { play }), cleanup };
 }

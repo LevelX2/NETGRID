@@ -150,24 +150,29 @@ export function creditDecisionDetail(facts: EventDetailContext): ChronicleDetail
       const target = name(INVESTMENT_FIRM_ID);
       if (!target?.trim()) throw Error("chronicle_credit_gain_target_unbound");
       const amount = opened.requestedCredits;
-      titles.set("creditGainOpened", event.choiceSummary?.kind === "discard"
+      const subjectName = p.actor === "corp" && opened.reason !== "unsuccessful_run" ? subject : t("side.corp");
+      const source = describeSource(opened);
+      const played = action === "play_operation" && opened.sourceDefinitionId !== undefined &&
+        opened.sourceDefinitionId === p.cardDefinitionId;
+      const question = event.choiceSummary?.kind === "discard"
         ? detail("discardAllocation", { target, amount })
-        : detail(action === "play_operation" && opened.sourceDefinitionId !== undefined
-          ? "creditGainChoicePlayed" : "creditGainChoiceOpened", {
-            subject: p.actor === "corp" && opened.reason !== "unsuccessful_run" ? subject : t("side.corp"),
-            ...describeSource(opened), target, amount,
-          }));
+        : detail("creditGainChoiceOpened", {
+            subject: subjectName, ...source, ...(played && { sourceKnown: "no" }), target, amount,
+          });
+      if (played) fields.operationAllocation = question;
+      else titles.set("creditGainOpened", question);
     }
     const id = (resolved ?? opened)!.sourceDefinitionId;
     const card = name(id);
     fields = {
+      ...fields,
       visibility: "public", category: "economy", groupLabel: t("group.economy"),
       replaceCardContext: true, chips: card ? [card] : [],
       ...(action === "score_agenda" ? { includeActionTitle: true as const } : {}),
       ...(id && card ? { cardDefinitionId: id, cardTitle: card } : {}),
     };
   }
-  if (!titles.size) return;
+  if (!titles.size) return fields.operationAllocation ? fields : undefined;
   const order = event.receiptOrder ?? (Array.isArray(p.chronicleParts)
     ? p.chronicleParts.map(part => part?.receipt?.kind) : []);
   const slots = new Set([...order, ...titles.keys()]);
