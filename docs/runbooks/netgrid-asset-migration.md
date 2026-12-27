@@ -34,7 +34,11 @@ MW-C72 stehen ausschließlich im Produktionsindex.
    offline prüfen. Keine alte Git-Datei als Ersatz verwenden. Bei einer
    Abweichung die Quelle, Bildzuordnung oder Paketerzeugung berichtigen.
 
-Alle 4.195 weiteren Rasterdateien des Ausgangsstands bleiben erhalten.
+Nach Schritt 10 blieben 4.195 weitere Rasterdateien in Git. Davon wurden
+anschließend 2.631 ersetzte Vollkarten ohne aktuelle Verweise aus dem
+aktuellen Bestand entfernt. Diese Fassungen sind im früheren Git-Stand
+und im geprüften Archiv `outputs.zip` der ersten OneDrive-Sicherung
+enthalten. Die übrigen 1.564 Rasterdateien blieben unverändert.
 Die lokale Pfadliste aus Schritt 9 gilt nur für die damalige Umstellung.
 Eine spätere Bereinigung erfordert ein neues Inventar, eine unabhängige
 Wiederherstellungsprobe, den Abgleich aller betroffenen Worktrees und
