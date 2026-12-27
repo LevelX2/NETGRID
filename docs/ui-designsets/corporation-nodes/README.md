@@ -7,9 +7,11 @@ elf Proteus und vier Classic. Die bestehenden Illustrationen, der gemeinsame
 grüne Platinenrahmen und sämtliche deutschen Vollbilder bleiben erhalten.
 
 - [Vergleichsgalerie mit Sprachwahl, Setfilter und Namenssuche](gallery.html)
-- Englische Kontaktbögen: [1](review-en-1.png), [2](review-en-2.png),
-  [3](review-en-3.png), [4](review-en-4.png), [5](review-en-5.png),
-  [6](review-en-6.png)
+
+Die [lokale Paketvorschau](../../runbooks/card-asset-workspaces.md#statische-bildverweise-und-galerien)
+zeigt die aktuellen Karten. Die Kontaktbögen erzeugt
+`node --import tsx scripts/build-corporation-node-gallery.mjs`
+unter `output/card-gallery-sheets/corporation-nodes/`.
 
 ## Quellen und Satz
 

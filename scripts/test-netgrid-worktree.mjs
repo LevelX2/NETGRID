@@ -28,6 +28,11 @@ test("isolated NETGRID checkout profiles and owner-bound expansion", () => {
     run(cwd, "pwsh", ["-NoProfile", "-File", cli, ...args]);
   const dir = (name) => path.join(home, ".codex", "worktrees", name, "NETGRID");
   const checkpoint = "data/scenarios/ai-decision-checkpoints/capture.json";
+  const testFaces = [
+    "data/local-assets/card-images/generated-agendas/simple_agenda.webp",
+    "data/local-assets/card-images/generated-ice/v08_gate_ice.webp",
+    "data/local-assets/card-images/generated-icebreakers/efficient_fracter.webp",
+  ];
   const picture = "data/local-assets/card-images/generated-set/card.webp";
   const localized = "data/card-assets/localized/de/rendered/full/card.webp";
   const art = "data/card-assets/set/art/card.png";
@@ -51,6 +56,7 @@ test("isolated NETGRID checkout profiles and owner-bound expansion", () => {
     }
     for (const [file, expected] of [
       [manifest, true],
+      ...testFaces.map((file) => [file, web]),
       [picture, web && !managed],
       [localized, web && !managed],
       [art, full && !managed],
@@ -80,7 +86,15 @@ test("isolated NETGRID checkout profiles and owner-bound expansion", () => {
     );
   git("init", "-b", "main");
   git("config", "extensions.worktreeConfig", "true");
-  for (const file of [manifest, checkpoint, picture, localized, art, design]) {
+  for (const file of [
+    manifest,
+    checkpoint,
+    ...testFaces,
+    picture,
+    localized,
+    art,
+    design,
+  ]) {
     fs.mkdirSync(path.dirname(path.join(main, file)), { recursive: true });
     fs.writeFileSync(path.join(main, file), "fixture");
   }
@@ -117,6 +131,17 @@ test("isolated NETGRID checkout profiles and owner-bound expansion", () => {
       profile === "Full",
     );
   }
+  // An existing managed Web checkout may still omit all generated images.
+  const web = dir("Web");
+  const previous = run(web, "git", ["sparse-checkout", "list"])
+    .split(/\r?\n/)
+    .filter(
+      (rule) => rule && !rule.startsWith("/data/local-assets/card-images/"),
+    );
+  run(web, "git", ["sparse-checkout", "set", "--no-cone", ...previous]);
+  assert.equal(present(web, testFaces[0]), false);
+  invoke(web, "-Expand", "-Profile", "Web");
+  check(web, false, true, false);
   const small = dir("small");
   run(small, "pwsh", [
     "-NoProfile",

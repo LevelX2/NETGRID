@@ -4,6 +4,7 @@ import {
   fullCardImageAsset,
   fullCardImageBinding,
   isGeneratedCardImageId,
+  testCardImageAsset,
 } from "./card-image-manifest";
 import {
   maintenanceWindowCardImageData,
@@ -81,8 +82,10 @@ describe("card image client service", () => {
     expect(fullCardImageAsset(602, "de")).toBeUndefined();
   });
   it("keeps generated and local O:NR image URLs versioned", () => {
+    const testFace = testCardImageAsset(588)!;
+    expect(testFace.sha256).toMatch(/^[a-f0-9]{64}$/);
     expect(localCardImageUrl(588)).toBe(
-      "/api/card-images/588?v=2026-12-06-lossless-webp-assets-4&source=netgrid",
+      `/api/card-images/588?v=${testFace.sha256}&source=netgrid`,
     );
     expect(localCardImageUrl(2)).toBe(
       "/api/card-images/2?v=2026-12-06-lossless-webp-assets-4&source=netgrid",

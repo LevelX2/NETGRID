@@ -130,10 +130,15 @@ function resolveLinuxReleaseImage(query: {
 export function resolveSelectedCardImage(query: {
   logicalPath: string;
   printingId: string;
-  language: "en" | "de" | "fr" | "identity";
+  edition: "en" | "de" | "fr" | "identity" | "test";
   sha256: string | undefined;
   byteSize: number | undefined;
 }) {
+  if (
+    query.edition === "test" &&
+    process.env.NETGRID_RUNTIME_PROFILE === "release"
+  )
+    throw new CardImageSelectionError();
   if (windowsRelease) return undefined;
   try {
     if (linuxRelease) return resolveLinuxReleaseImage(query);
@@ -143,8 +148,17 @@ export function resolveSelectedCardImage(query: {
     });
     if (selection.mode === "git") return undefined;
     if (!query.sha256 || !query.byteSize) throw new CardImageSelectionError();
+    if (query.edition === "test")
+      return selection.resolveTestImage({
+        logicalPath: query.logicalPath,
+        printingId: query.printingId,
+        sha256: query.sha256,
+        byteSize: query.byteSize,
+      });
     return selection.resolveGameImage({
-      ...query,
+      logicalPath: query.logicalPath,
+      printingId: query.printingId,
+      language: query.edition,
       sha256: query.sha256,
       byteSize: query.byteSize,
     });

@@ -2,6 +2,11 @@ import path from "node:path";
 import { collectCardAssetBindings } from "./card-asset-bindings.mjs";
 import { readCardAssetWorkspace } from "./card-asset-workspace.mjs";
 
+// Only the HTML source is tracked. Playwright creates the output directory.
+export function gallerySheetDirectory(root, directory) {
+  return path.join(root, "output/card-gallery-sheets", path.basename(directory));
+}
+
 // A gallery shows the current edition. Its source URL can predate a render.
 // Only generated game faces have this format. Keep family, printing and language.
 const generated =

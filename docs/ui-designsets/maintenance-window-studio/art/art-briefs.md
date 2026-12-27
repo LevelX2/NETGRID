@@ -2,7 +2,10 @@
 
 Die [Bildvorgaben](../../../set-design/knowledge/set-design-defaults.md#bildsprache-des-klassischen-netrunner) und der [Setbrief](../../../set-design/sets/maintenance-window/brief.md#namen-und-bildsprache) bestimmen die gemeinsame Richtung. Die [Typfenster](../type-card-previews.md#typen-und-bildfenster) zeigen den nutzbaren Ausschnitt. Die Bilder sind eigene Illustrationen. Rahmen, Symbole und Text setzt der Kartenrenderer separat.
 
-Der Kartenname öffnet die Illustration in Originalgröße. Der verlinkte Prompt dokumentiert den gewählten Entwurf. Die Zuordnung zu Kartenfassung und Bildhash führt das [Manifest](manifest.json).
+Verlinkte Kartennamen öffnen die Illustration in der
+[lokalen Paketvorschau](../../../runbooks/card-asset-workspaces.md#statische-bildverweise-und-galerien).
+Bei historischen Entwürfen bleiben Bildidee und Prompt dokumentiert.
+Die aktuellen Bildbindungen stehen im [Manifest](manifest.json).
 
 ## Konzern
 
@@ -23,7 +26,7 @@ Der Kartenname öffnet die Illustration in Originalgröße. Der verlinkte Prompt
 | MW-C13 | [Waran](mw-c13-1996.png) | Der Waran kriecht aus dem Drahtgitter. Die gespaltete Zunge ragt fast aus dem Bild. | [Prompt](mw-c13-1996.prompt.txt) |
 | MW-C14 | [Schichtwall](mw-c14-1996.png) | Mehrere versetzte Gittertore führen auf dieselbe geschlossene rote Sperre zu. | [Prompt](mw-c14-1996.prompt.txt) |
 | MW-C15 | [Tausendfüßler](mw-c15-1996.png) | Das orange Gliedertier läuft wie ein Reißverschluss über ein Kabelbündel. | [Prompt](mw-c15-1996.prompt.txt) |
-| MW-C16 | [Reservestation](mw-c16-1996.png) | Die Lücken im gebogenen Magazin zeigen den begrenzten Vorrat. | [Prompt](mw-c16-1996.prompt.txt) |
+| MW-C16 | Reservestation (historischer Entwurf) | Die Lücken im gebogenen Magazin zeigen den begrenzten Vorrat. | [Prompt](mw-c16-1996.prompt.txt) |
 | MW-C17 | [Börse am Südring](mw-c17-1996.png) | Leuchtende Verbindungen überspannen den Ring der Händler. | [Prompt](mw-c17-1996.prompt.txt) |
 | MW-C18 | [Helix R-4](mw-c18-1996.png) | Der gewundene Kupferbügel verbindet zwei Kontakte im hellen Relaisgehäuse. | [Prompt](mw-c18-1996.prompt.txt) |
 | MW-C19 | [Aktentresor](mw-c19-1996.png) | Ein schräger Sperrbalken hält die Kassetten im gepanzerten Aktenschrank fest. | [Prompt](mw-c19-1996.prompt.txt) |
@@ -43,7 +46,7 @@ Der Kartenname öffnet die Illustration in Originalgröße. Der verlinkte Prompt
 | MW-C33 | [Der nächste Großauftrag](mw-c33-1996.png) | Eine Auftragnehmerin nimmt eine überdimensionale Mappe entgegen. | [Prompt](mw-c33-1996.prompt.txt) |
 | MW-C34 | [Sicherheit zahlt sich aus](mw-c34-1996.png) | Im Brillenglas des Finanzchefs glänzt das Gold. Zwischen seinen Zähnen hängt ein Schloss. | [Prompt](mw-c34-1996.prompt.txt) |
 | MW-C35 | [Maultier](mw-c35-1996.png) | Das beladene Maultier stürmt auf den Betrachter zu. | [Prompt](mw-c35-1996.prompt.txt) |
-| MW-C36 | [Danke für Ihren Besuch](mw-c36-1996.png) | Die Empfangsdame lächelt, während sie den Riegel vorschiebt. | [Prompt](mw-c36-1996.prompt.txt) |
+| MW-C36 | Danke für Ihren Besuch (historischer Entwurf) | Die Empfangsdame lächelt, während sie den Riegel vorschiebt. | [Prompt](mw-c36-1996.prompt.txt) |
 | MW-C37 | [In einem Aufwasch](mw-c37-1996.png) | Mit einer Ratsche zieht ein Techniker die Kupplungen fest. | [Prompt](mw-c37-1996.prompt.txt) |
 | MW-C38 | [Bauplan nach Maß](mw-c38-1996.png) | Ein Maßband umschließt den zur Schneiderpuppe gefalteten Bauplan. | [Prompt](mw-c38-1996.prompt.txt) |
 | MW-C39 | [Atlas](mw-c39-1996.png) | Die Schultern des Atlas tragen eine ganze Festung aus grünen Gitterlinien. | [Prompt](mw-c39-1996.prompt.txt) |
@@ -98,7 +101,7 @@ Der Kartenname öffnet die Illustration in Originalgröße. Der verlinkte Prompt
 | MW-R23 | [Querverdrahtung](mw-r23-1996.png) | Zwei gekreuzte Leitungen verziehen den Raum zu einem farbigen Wirbel. | [Prompt](mw-r23-1996.prompt.txt) |
 | MW-R24 | [Auszahlung](mw-r24-1996.png) | Der Runner greift hinter der Ausgabeklappe nach seinem Gewinn. | [Prompt](mw-r24-1996.prompt.txt) |
 | MW-R25 | [Für geleistete Dienste](mw-r25-1996.png) | Zwei Hände teilen sich für einen Moment den Griff des Abrechnungskoffers. | [Prompt](mw-r25-1996.prompt.txt) |
-| MW-R26 | [Paket ohne Absender](mw-r26-1996.png) | Ein Fahrradkurier streckt vier unbeschriftete Umschläge in den Vordergrund. | [Prompt](mw-r26-1996.prompt.txt) |
+| MW-R26 | Paket ohne Absender (historischer Entwurf) | Ein Fahrradkurier streckt vier unbeschriftete Umschläge in den Vordergrund. | [Prompt](mw-r26-1996.prompt.txt) |
 | MW-R27 | [Spurenverwischung](mw-r27-1996.png) | Eine durchscheinende Hand wischt rote Spuren vom Raster. | [Prompt](mw-r27-1996.prompt.txt) |
 | MW-R28 | [Nur noch eine Datei](mw-r28-1996.png) | Eine Pinzette zieht unter dem vergrößerten Auge einen letzten Faden aus dem Speicher. | [Prompt](mw-r28-1996.prompt.txt) |
 | MW-R29 | [Modulwechsel](mw-r29-1996.png) | Die Runnerin vergleicht die beiden Module unmittelbar über dem offenen Deck. | [Prompt](mw-r29-1996.prompt.txt) |

@@ -7,8 +7,11 @@ acht Proteus und drei Classic. Sie übernehmen die vorhandenen Illustrationen
 und den festgelegten asymmetrischen Kupferrahmen.
 
 - [Vergleichsgalerie mit Sprachwahl, Setfilter und Namenssuche](gallery.html)
-- Englische Kontaktbögen: [1](review-en-1.png), [2](review-en-2.png),
-  [3](review-en-3.png), [4](review-en-4.png)
+
+Die [lokale Paketvorschau](../../runbooks/card-asset-workspaces.md#statische-bildverweise-und-galerien)
+zeigt die aktuellen Karten. Die Kontaktbögen erzeugt
+`node --import tsx scripts/build-corporation-operation-gallery.mjs`
+unter `output/card-gallery-sheets/corporation-operations/`.
 
 ## Quellen und Satz
 

@@ -36,6 +36,23 @@ Set-Hüllen sind separate UI-Ressourcen. Bestehende Arbeitskopien erst beim
 Wechsel auf den neuen Code vorbereiten. Vor dem Wechsel offene Bildarbeiten
 sichern. Für den Checkout eines historischen Stands dessen Vorgaben beachten.
 
+## Testkarten in der Entwicklung
+
+Die WebP-Bilder des `testset` liegen in Git unter
+`data/local-assets/card-images/generated-*/`. Web- und Full-Worktrees
+checken die betreffenden Dateien aus. In einem älteren sauberen Worktree
+mit unverändertem Standardumfang das eigene Profil erneut anfordern,
+etwa mit `./scripts/new-netgrid-worktree.ps1 -Expand -Profile Web` oder
+entsprechend mit `Full`.
+
+Die Bildroute prüft im Paket- und
+Entwurfsmodus Druckkennung, Dateigröße und SHA-256 anhand der festen
+Bindungen in `apps/web/features/cards/card-image-manifest.ts`. Bei einem
+Bildwechsel den Hash und die Größe dort gemeinsam aktualisieren.
+Fehlende oder beschädigte Bilder ergeben HTTP 404. Testbilder sind von
+den Spielpaketen und der Auslieferung im Release ausgeschlossen.
+Systemidentitäten beziehen ihre Bilder weiterhin aus dem Spielpaket.
+
 ## Statische Bildverweise und Galerien
 
 Für eine Offline-Vorschau im Hauptcheckout oder im Full-Worktree mit
@@ -57,7 +74,8 @@ Git-Stand oder die Sicherung verwenden.
 
 Die Skripte `scripts/build-*-gallery.mjs` lesen die zu ihren Manifesten
 gehörenden Vollkarten aus der geprüften Arbeitsauswahl. Sie erzeugen
-Galeriequellen und Kontaktbögen. Zum Ansehen genügt `assets:docs`.
+die HTML-Quellen und legen Kontaktbögen ausschließlich unter
+`output/card-gallery-sheets/<Galerie>/` ab. Zum Ansehen genügt `assets:docs`.
 
 ## Manuelle Auswahl eigener geprüfter Indizes
 

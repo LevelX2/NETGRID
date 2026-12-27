@@ -21,6 +21,13 @@ function git(cwd, ...args) {
   }).trimEnd();
 }
 
+// These development-only faces are intentionally absent from game packages.
+const testFaces = [
+  "/data/local-assets/card-images/generated-*/simple_*.webp",
+  "/data/local-assets/card-images/generated-*/v08_*.webp",
+  "/data/local-assets/card-images/generated-icebreakers/efficient_fracter.webp",
+];
+
 function rules(kind, assets = "git") {
   if (assets === "packages" && ["web", "full"].includes(kind)) {
     const result = ["/*"];
@@ -42,6 +49,7 @@ function rules(kind, assets = "git") {
       "!/docs/ui-designsets/maintenance-window-studio/art/**/*.png",
       "!/docs/ui-designsets/french-card-shells/**/*.webp",
       "/data/card-assets/set-covers/art/*.png",
+      ...testFaces,
     );
     return result;
   }
@@ -156,15 +164,23 @@ async function expand() {
     throw new Error("NETGRID_WORKTREE_ASSET_SOURCE_INVALID");
   if (!["standard", "ai", "web", "full"].includes(current))
     throw new Error("NETGRID_WORKTREE_UNMANAGED");
-  if (current === profile || current === "full" || profile === "standard")
-    return;
-  if (
-    git(dir, "sparse-checkout", "list").split(/\r?\n/).join("\n") !==
-    rules(current, assets).join("\n")
-  )
+  const unchanged =
+    current === profile || current === "full" || profile === "standard";
+  const packageImages =
+    assets === "packages" && ["web", "full"].includes(current);
+  if (unchanged && !packageImages) return;
+  const actual = git(dir, "sparse-checkout", "list").split(/\r?\n/).join("\n");
+  const expected = rules(current, assets);
+  // Only refresh the exact previous managed selection. Preserve custom rules.
+  const refresh =
+    packageImages &&
+    actual === expected.filter((rule) => !testFaces.includes(rule)).join("\n");
+  if (unchanged && !refresh) return;
+  if (!refresh && actual !== expected.join("\n"))
     throw new Error("NETGRID_WORKTREE_CUSTOM_RULES");
   if (git(dir, "status", "--porcelain", "--untracked-files=normal"))
     throw new Error("NETGRID_WORKTREE_DIRTY");
+  if (unchanged) return apply(dir, current, assets);
   // Combining AI and Web requires both sets. Never narrow a checkout.
   const next = current === "standard" ? profile : "full";
   apply(dir, next, assets);
