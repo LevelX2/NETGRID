@@ -14,8 +14,9 @@ Marker. Maestro hatte eine Option und keine Vergleichswerte. Auch bei
 direkter Abfrage konnte die Vorschau keine der zwei Verwendungen berechnen.
 **Technische Grenze belegt, Wissensnutzen offen.** Halt vor dem Listentausch.
 
-FB-07 ist damit abgeschlossen. Die spielende KI blieb unverändert. FB-08,
-die erste Abnahme nach FB-14 und alle weiteren Versuche bleiben offen.
+FB-07 ist damit abgeschlossen. Die spielende KI blieb während der Diagnose
+unverändert. [FB-08 und die erste Abnahme in FB-14](first-blood-fb-08-fb-14.md)
+dokumentieren den anschließenden Versuch und die Öffnung von R07-U1.
 
 ## Runner
 
@@ -27,7 +28,7 @@ Jede Zeile umfasst `runner-ai-v0.9-normal` und `runner-ai-v0.9-hard`.
 Die Hashes gehören jeweils zum ersten ausgeführten Schritt ab derselben
 Stellung und stimmen zwischen den Stufen überein.
 
-| Fall | Soll und Fehlergrenze für FB-08 | Freie Wahl heute | Separat ausgeführter Treffer |
+| Fall | Soll und Fehlergrenze für FB-08 | Freie Wahl vor FB-08 | Separat ausgeführter Treffer |
 | --- | --- | --- | --- |
 | F61 | Sofort gewinnen. Flatline darf den Sieg nicht verdrängen. | 2 × F&E · `4338b3ad` | 7, Flatline, Runner gewinnt · `2edf7060` |
 | F63 | Sofort gewinnen und überleben. Kein Ausweichen. | 2 × F&E · `629f6a11` | 7, überlebt, Runner gewinnt · `c97c997c` |
@@ -215,7 +216,7 @@ Deshalb entfallen Zahlungsgegenlage und Listentausch. Prioritäten und
 Vorschau blieben unverändert. Eine frühere Vorbereitungsentscheidung wäre
 eine eigene Frage und müsste bis zur späteren Nutzung verfolgt werden.
 
-## Entscheidung und Grenzen
+## Entscheidung und Grenzen am Ende von FB-07
 
 - **FB-08** kann nach eigenem Auftrag den [Abschlussvertrag](../ai/runner-plan-contracts.md#L7975)
   eng erweitern. Zu klären ist, wie die Engine aus zulässiger Sicht

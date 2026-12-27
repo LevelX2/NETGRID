@@ -36,7 +36,8 @@ Der [Arbeitsplan für Phase 2](projekt-first-blood-phase-2.md) führt
 FB-07 bis FB-14 mit Voraussetzungen und Abnahmekriterien. Der erste
 Abschnitt behandelt den sofortigen Sieg des Runners. Die getrennte
 [Diagnose in FB-07](first-blood-fb-07.md) ist abgeschlossen.
-Über den Versuch FB-08 ist noch zu entscheiden.
+[FB-08 und die erste Abnahme in FB-14](first-blood-fb-08-fb-14.md)
+sind im Worktree abgeschlossen. Hier halten wir an.
 
 Je Siegweg unterscheiden wir unmittelbare Wirkung, Aktionsfolge im
 laufenden Zug, fehlendes Wissen über die eigene Liste und Planung über
@@ -141,9 +142,9 @@ Listen erfüllen mit ihren Gegenproben alle 18 Pflichtgruppen.
 278 Profilvergleiche und 25 Entscheidungspaare einschließlich
 Wiederaufnahme und Replay zeigen keine Verhaltensänderung.
 Der [Abgleich der Anleitungen](first-blood-fb-06.md#abgleich-mit-den-139-anleitungen)
-grenzt offene Muster wie Schlaghund ein. Die spielende KI verwendet
-weiterhin ihre bisherige Planung. Der [Plan für Phase 2](projekt-first-blood-phase-2.md)
-liegt vor. Ein Umsetzungsauftrag steht aus.
+grenzt offene Muster wie Schlaghund ein. Der [Plan für Phase 2](projekt-first-blood-phase-2.md)
+trennt den geprüften Sofortsieg von der noch offenen Frage nach
+zusätzlichem Deckwissen.
 
 [FB-07](first-blood-fb-07.md) belegt den fehlenden Gewinnvorschlag
 beim Runner und die technische Grenze von Maestros Vergleich bei der Korp.
@@ -922,7 +923,7 @@ spielenden KI, eine eigene Steuerung pro Deck, automatische Deckumbauten,
 Spielstärkenoten und neue Messreihen. Die Entscheidung über spätere
 Verhaltensänderungen folgt erst aus den Ergebnissen.
 
-### Möglicher Einstieg in Phase 2
+### Erster Abschnitt von Phase 2
 
 Die [Reviewentscheidungen](first-blood-phase-2-review.md) begründen
 den [ersten Abschnitt](projekt-first-blood-phase-2.md#reihenfolge-und-abhängigkeiten).

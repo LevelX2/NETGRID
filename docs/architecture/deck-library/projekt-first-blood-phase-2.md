@@ -4,16 +4,17 @@ Arbeitsplan, Fassung 2 · [Gesamtplan](projekt-first-blood.md) · [Review und Be
 
 ## Ziel und Arbeitsstand
 
-**[FB-07 ist abgeschlossen](first-blood-fb-07.md).** Über den eng begrenzten
-Runner-Versuch FB-08 ist als Nächstes zu entscheiden. FB-08 bis FB-14
-bleiben offen. Die spielende KI, Regeln, Training und Deckanzeige blieben
-unverändert.
+**Erster Abschnitt abgeschlossen.** Auf [FB-07](first-blood-fb-07.md)
+folgten [FB-08 und die erste Einzelabnahme in FB-14](first-blood-fb-08-fb-14.md).
+Im Worktree gewinnt der Runner alle vier offenen Abschlussfälle sowie
+beide Gewinnfälle der getrennten eigenen Liste. Halt vor der Übernahme
+und vor FB-09 bis FB-13. Regeln, Training und Deckanzeige blieben unverändert.
 
-Für die unabhängige Übertragung ist `R07-U1` an `87ea5676ed` gebunden.
+Der an `87ea5676ed` gebundene Fall `R07-U1` dient nun der Regression.
 SHA-256 von `R07-U1/bindung.json` im [Prüfordner](first-blood-fb-07.md#nachweise-und-reproduktion)
 ist `b5b3c394bb670fea3921f4f1933aee160b62aab3da997f80a7cb2dbf73258ee7`.
 
-Der erste messbare Erfolg wäre, dass der Runner einen sicheren siebten
+Der erste messbare Erfolg ist, dass der Runner einen sicheren siebten
 Punkt Schlechte Publicity selbst wählt und in der fast gleichen
 Verluststellung überlebt. Dafür gibt es zwei bekannte Gewinnstellungen
 auf je zwei Stufen. Die [Gegenproben](first-blood-phase-2-review.md#runner)

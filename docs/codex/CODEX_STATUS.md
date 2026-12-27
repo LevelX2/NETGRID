@@ -47,13 +47,12 @@ und Vorschau zeigen keine Verhaltensänderung.
 Der [Arbeitsplan für Phase 2](../architecture/deck-library/projekt-first-blood-phase-2.md)
 ist nach dem [Review](../architecture/deck-library/first-blood-phase-2-review.md)
 festgelegt. [FB-07](../architecture/deck-library/first-blood-fb-07.md)
-ist abgeschlossen. Der Runner verpasste vier Sofortsiege ohne
-Abschlusssignal. Über FB-08 ist gesondert zu entscheiden. Der direkte
-Versuch FB-11 bleibt zurückgestellt, weil Maestro die Verwendungen
-der Vapor-Ops-Marker nicht vergleichen konnte. Nach FB-08 folgt die erste
-Einzelabnahme in FB-14. Erst dann über zusätzliches Deckwissen (FB-09
-bis FB-11) und mehrzügige Planung (FB-12 und FB-13) entscheiden.
-Die spielende KI bleibt unverändert.
+und [FB-08 mit der ersten Einzelabnahme in FB-14](../architecture/deck-library/first-blood-fb-08-fb-14.md)
+sind abgeschlossen. Im Worktree gewinnt der Runner vier von vier offenen
+Sofortsiegen und beide Gewinnfälle der getrennten Liste. R07-U1 ist
+nun ein Regressionsfall. Halt vor der Übernahme und vor FB-09 bis FB-13.
+FB-11 bleibt zurückgestellt, weil Maestro die Verwendungen der
+Vapor-Ops-Marker nicht vergleichen konnte.
 
 ## Deckleistung
 
