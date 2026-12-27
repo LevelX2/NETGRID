@@ -1,18 +1,23 @@
-# First Blood · FB-05 · Was die Deckauswahl zur KI sagen kann
+# First Blood · FB-05 · Unterstützung der Deckstrategie in der Deckauswahl
 
 Stand 27.12.2026 · [Projektplan](projekt-first-blood.md) · [KI-Nachweise](first-blood-fb-04.md)
 
 Vor dem Start zeigt die Deckauswahl für jede ausdrücklich gewählte
-KI-Liste den Bot, den Decknamen und die Unterstützung je führendem
+Bot-Liste den Bot, den Decknamen und die Unterstützung je führendem
 Siegweg. Die Hinweise lassen die Partie und die Entscheidungen der
-spielenden KI unverändert. Sie bewerten keine Spielstärke.
+spielenden Bots unverändert. Sie bewerten keine Spielstärke.
 
 ## Vier Stufen in der Deckauswahl
 
+Technische Spielbarkeit (`aiPlayable`), einzelne belegte Fähigkeiten und die
+Unterstützung eines ganzen führenden Siegwegs sind getrennte Aussagen.
+Die Spielbarkeit entscheidet weiterhin über die technische Verwendbarkeit.
+Eine Strategieeinstufung darf den Spielstart nicht sperren.
+
 | Anzeige | Was sie bedeutet |
 | --- | --- |
-| Grün · Unterstützt | Die wesentlichen Schritte des Siegwegs sind für die gewählte KI belegt. |
-| Gelb · Eingeschränkt | Die KI beherrscht einen Teil der Möglichkeiten. Der Text nennt den Umfang. |
+| Grün · Unterstützt | Wesentliche selbstständige Schritte und relevante Gegenfälle sind für den gewählten Bot belegt. |
+| Gelb · Eingeschränkt | Mindestens eine zusammenhängende Ausführung und eine konkrete Grenze sind belegt. Der Text nennt die Grenze. |
 | Rot · Nicht unterstützt | Ein notwendiger Schritt scheitert nachweislich auf allen tragenden Alternativen. Andere Siegwege bleiben separat ausgewiesen. |
 | Grau · Ungeprüft | Die Grundlage reicht für eine verlässliche Einschätzung nicht aus. Das gilt auch bei offenem Siegweg. |
 
@@ -21,31 +26,39 @@ Die [Web-API](../../../apps/web/app/api/decks/strategy-profile/first-blood-advic
 je Weg, auch wenn es ungeprüft lautet. Ein einzelner Fehlzug kann eine
 genaue Warnung begründen. Er färbt den gesamten Weg nicht rot.
 
-Für die heutige Runner-KI 0.9 auf normal und hard beschreibt die
-Deckauswahl außerdem die in [FB-08](first-blood-fb-08-fb-14.md)
-eingebaute Fähigkeit zum Sofortsieg. Ist Faked Hit die einzige Quelle
-des führenden direkten Publicity-Wegs, gilt „Eingeschränkt“ ausdrücklich
-für den Abschluss (`scope: immediateHit`). Die KI kann einen sicheren,
-sofort bezahlbaren Sieg erkennen. Ob sie diesen über mehrere Züge
-vorbereitet, ist offen. Der Hinweis beschreibt die Fähigkeit des
-Profils auch in einem Build ohne Git-Historie. Er ist kein neuer
-FB-04-Nachweis für die Liste. Bei Änderungen am Abschlussplan oder
-Runner-Profil die Zuordnung mitprüfen.
+Für das Runner-Profil 0.9 auf normal und hard ist aus
+[FB-08](first-blood-fb-08-fb-14.md) die Fähigkeit zum sofort bezahlbaren
+Sieg belegt. Ein alleiniger `scope: immediateHit` trägt weder das Urteil
+„Eingeschränkt“ noch „Unterstützt“ über den gesamten führenden Siegweg.
+Ohne vorrangiges gültiges gebundenes Urteil lautet er **Ungeprüft**.
+Der eng begrenzte Profilbeleg bleibt unter „Was wurde bisher
+nachgewiesen?“ sichtbar. Er gilt auch in einem Build ohne Git-Historie;
+er ist kein neuer FB-04-Nachweis für die Liste. Bei Änderungen am
+Abschlussplan oder Runner-Profil die Zuordnung mitprüfen.
 
-Für Publicity über Connections oder Runs bleibt die Unterstützung
-ungeprüft. Ein einzelnes Faked Hit als Nebenbeitrag ändert daran nichts.
-Die Auswahl kennzeichnet auch diese Publicity-Wege ausdrücklich als
-experimentell. Bei gemischten Decks bleibt die Einschätzung des
-Agendawegs davon unabhängig. Die Anzeige nennt alle Stufen im Text
-und verwendet zusätzlich farbige Markierungen.
+**Verbindlicher Referenzfall:** TRQ 14 – Faked Hit – Alpha / 14 Mantis.
+Anzeige: „Ob der Runner-Bot die erforderliche Folge von Faked Hits
+vorbereiten und ausführen kann, ist ungeprüft.“ Detail: „In vorbereiteten
+Stellungen konnte der Bot mit einem einzelnen Faked Hit unmittelbar
+gewinnen. Der Aufbau der Strategie wurde dabei nicht geprüft.“ Die sechs
+Erfolge sind vorbereitete Entscheidungen auf zwei Stufen; die Beobachtung
+gilt dem Profil, nicht einer vollständigen Partie mit Alpha. Trefferfolge,
+Beschaffung, Finanzierung und Übergang bleiben offen.
+
+Für Publicity über Connections oder Runs bleibt die Unterstützung ohne
+weitere gebundene Belege ungeprüft. Ein einzelnes Faked Hit als Nebenbeitrag
+ändert daran nichts. Bei gemischten Decks bleibt die Einschätzung des
+Agendawegs unabhängig. Keine pauschale Einstufung als „experimentell“ und
+keine Aussage über Spielstärke, Herausforderung oder Gewinnchance. Alle
+Stufen sind auch als Text sichtbar; Farbe ist nur ein zusätzliches Signal.
 
 ## Welche Anzeige wo erscheint
 
 | Ort | Grundlage und Anzeige |
 | --- | --- |
 | [Standardanleitung](standard-deck-guide-validation.md#siegwege-im-standarddeck-dialog) | Vorberechnete Siegziele und Spielweisen neben den bisherigen redaktionellen Angaben. Die Spielweise erklärt bei Fixer, wie sich ohne Run Punkte erzielen lassen. |
-| [Editor](../../../apps/web/features/decks/DeckStrategyProfilePanel.tsx) | Im aufgeklappten diagnostischen Deckprofil erscheint die Kurzfassung für die aktuelle Liste. Unvollständige Entwürfe sind gekennzeichnet. Ohne Spielkontext gibt es keine KI-Warnung. Eigene Decks erhalten keine ausführliche Anleitung. |
-| [Deckauswahl](../../../apps/web/features/match-start/DeckAdvice.tsx) | Vor dem Startknopf steht die konkrete Einschränkung auch bei abgeschalteten KI-Details. Bei gleichrangigen Wegen bleiben die Alternativen sichtbar. Hinweise zu Nebenwegen stehen in den aufklappbaren Details. Einzelbeiträge erzeugen keinen Hinweis. |
+| [Editor](../../../apps/web/features/decks/DeckStrategyProfilePanel.tsx) | Im aufgeklappten diagnostischen Deckprofil erscheint die Kurzfassung für die aktuelle Liste. Unvollständige Entwürfe sind gekennzeichnet. Ohne Spielkontext gibt es keine botbezogene Strategieeinstufung. Eigene Decks erhalten keine ausführliche Anleitung. |
+| [Deckauswahl](../../../apps/web/features/match-start/DeckAdvice.tsx) | Vor dem Startknopf steht die konkrete Strategieaussage auch bei abgeschalteter Diagnose. Bei gleichrangigen Wegen bleiben die Alternativen sichtbar. Hinweise zu Nebenwegen stehen in den aufklappbaren Details. Einzelbeiträge erzeugen keinen Hinweis. |
 
 Die drei Ansichten verwenden die [gemeinsame Ableitung](../../../apps/web/app/api/decks/strategy-profile/first-blood-plan.ts)
 aus FB-03. Bei einem technischen Abruffehler erscheint ein eigener neutraler
@@ -109,10 +122,15 @@ Shutdown eine ausgeführte Folge vor. Daraus entsteht keine Negativwarnung.
   Paare, menschlicher Steuerung, ausstehender Antworten und Mischdecks.
   Die Prüfung deckt alle vier Stufen in DE, EN und FR ab. Grün und
   Rot werden mit synthetischen Urteilen geprüft.
-- Isolierte Firefox-Prüfung mit der gerenderten Anzeige und der Web-API
-  im Arbeitsspeicher. Bei 360 und 1280 Pixeln in DE, EN und FR liefen
-  Fixer, TRQ 17, Publicity Network und Express Shutdown im hellen und
-  dunklen Farbschema ohne horizontalen Überlauf.
+- Historischer FB-05-Nachweis vor der Terminologieumstellung: isolierte
+  Firefox-Prüfung mit der gerenderten Anzeige und der Web-API im
+  Arbeitsspeicher. Bei 360 und 1280 Pixeln in DE, EN und FR liefen Fixer,
+  TRQ 17, Publicity Network und Express Shutdown im hellen und dunklen
+  Farbschema ohne horizontalen Überlauf. Dieser Nachweis bleibt gültig
+  für den damaligen Stand, nicht als Sichtnachweis der neuen Texte.
+- Lokale Abnahme der Terminologie und der neuen Strategieanzeige:
+  [Prüfmatrix für die Oberfläche](../ui/bot-terminologie-abnahme.md).
+  Browser- und Bildnachweise werden dort getrennt von Quellprüfungen geführt.
 
 [FB-06](first-blood-fb-06.md) dokumentiert die unabhängigen Referenzfälle,
 den Vergleich des Planspeichers und die Wiederaufnahme.

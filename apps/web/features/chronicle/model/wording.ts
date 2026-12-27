@@ -7,6 +7,38 @@ import type {
 } from "./types";
 import { stringValue } from "./payload";
 
+/** AI decision metadata belongs only to the public action's actual actor.
+ * The other side can receive an automatic effect without being computer-controlled. */
+export function computerSourceForActor(
+  payload: Record<string, unknown>,
+  actor: Side | undefined,
+): boolean {
+  return (
+    actor !== undefined &&
+    payload.actor === actor &&
+    Boolean(
+      stringValue(payload.aiExplanation) || stringValue(payload.aiReasonCode),
+    )
+  );
+}
+
+export function semanticChroniclePossessive(
+  actor: Side,
+  viewer: ChronicleViewer,
+  isAi: boolean,
+  translate: ChronicleTranslate,
+): string {
+  return translate(
+    actor === viewer
+      ? "actor.possessiveYou"
+      : isAi
+        ? "actor.possessiveBot"
+        : actor === "corp"
+          ? "actor.possessiveCorp"
+          : "actor.possessiveRunner",
+  );
+}
+
 export function semanticChronicleSubject(
   actor: Side | undefined,
   viewerSide: ChronicleViewer,
@@ -49,15 +81,20 @@ export function subjectFor(
 ): string {
   if (!actor) return "Das Spiel";
   if (actor === side) return "Du";
-  if (actor === "corp") return isAi ? "Die Korp-KI" : "Die Korp";
-  return isAi ? "Die Runner-KI" : "Der Runner";
+  if (actor === "corp") return isAi ? "Der Korp-Bot" : "Die Korp";
+  return isAi ? "Der Runner-Bot" : "Der Runner";
 }
 
-export function possessiveFor(subject: string): string {
-  if (subject === "Du") return "deine";
-  if (subject === "Die Korp" || subject.endsWith("-KI")) return "ihre";
-  if (subject === "Der Runner") return "seine";
-  return "die";
+/** German fallback grammar follows the actual role, never a translated label
+ * or a person's name. Bots are masculine; the human Corp role is feminine. */
+export function possessiveFor(
+  actor: Side | undefined,
+  viewer: ChronicleViewer,
+  isAi: boolean,
+): string {
+  if (!actor) return "die";
+  if (actor === viewer) return "deine";
+  return actor === "corp" && !isAi ? "ihre" : "seine";
 }
 
 export function phrase(subject: string, action: string): string {
@@ -67,7 +104,7 @@ export function phrase(subject: string, action: string): string {
 export function baseChips(actor: Side | undefined, isAi: boolean): string[] {
   const chips: string[] = [];
   if (actor) chips.push(actor === "corp" ? "Korp" : "Runner");
-  if (isAi) chips.push("KI");
+  if (isAi) chips.push("Computer");
   return chips;
 }
 

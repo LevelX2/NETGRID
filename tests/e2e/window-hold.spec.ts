@@ -32,7 +32,7 @@ test("Fensterhalt schaltet drei Stufen, erklärt sie und behält die Wahl nach N
   await expect(hold).toHaveAttribute("data-window-hold-mode", "normal");
   await hold.hover();
   await expect(page.getByRole("tooltip")).toContainText(
-    "Automatisches KI-Weiterschalten anhalten",
+    "Automatisches Weiterschalten des Bots anhalten",
   );
   await expect(page.getByRole("tooltip")).toBeInViewport({ ratio: 1 });
   await cycle();

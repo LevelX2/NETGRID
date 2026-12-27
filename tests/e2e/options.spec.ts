@@ -159,7 +159,7 @@ test("Die Optionen trennen Spielablauf, Spielfeld, Karten, Audio und Diagnose", 
     "140",
   );
   await tabs.first().press("ArrowLeft");
-  await expect(area.getByText("KI-Diagnose auf diesem Gerät")).toHaveCount(0);
+  await expect(area.getByText("Bot-Diagnose auf diesem Gerät")).toHaveCount(0);
 });
 
 test("Nur Admins sehen beide KI-Diagnoseoptionen auf demselben Gerät", async ({
@@ -180,7 +180,7 @@ test("Nur Admins sehen beide KI-Diagnoseoptionen auf demselben Gerät", async ({
   await page.getByRole("tab", { name: "System", exact: true }).click();
   await expect(details).toHaveCount(0);
   await expect(debug).toHaveCount(0);
-  await expect(page.getByText("KI-Diagnose auf diesem Gerät")).toHaveCount(0);
+  await expect(page.getByText("Bot-Diagnose auf diesem Gerät")).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "NETGRID-Version" })).toBeVisible();
   await switchRole("admin");
   await expect(page.locator(".playerIdentity")).toHaveAttribute("title", "Test admin");
@@ -328,7 +328,7 @@ test("System zeigt im Spiel die feste Trace-Regel ohne Spielzugang", async ({
   await page.getByRole("tab", { name: "System", exact: true }).click();
   const area = page.getByRole("tabpanel");
   await expect(area.getByText("Trace-Regel", { exact: true })).toBeVisible();
-  await expect(area.getByText("KI-Diagnose auf diesem Gerät")).toHaveCount(0);
+  await expect(area.getByText("Bot-Diagnose auf diesem Gerät")).toHaveCount(0);
   await expect(area.getByText("Spielzugang", { exact: true })).toHaveCount(0);
   await expect(
     area.getByRole("textbox", { name: "Wiederverbindungslink" }),

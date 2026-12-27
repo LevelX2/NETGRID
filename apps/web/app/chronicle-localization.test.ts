@@ -594,7 +594,7 @@ describe("semantic chronicle localization", () => {
       }
       if (locale === "de") {
         expect(formatChronicleEvent(chosen, "runner", context).title).toBe(
-          "Die Korp-KI: mit Dr. Dreff Coyote aus HQ für eine zusätzliche Begegnung gewählt.",
+          "Der Korp-Bot: mit Dr. Dreff Coyote aus HQ für eine zusätzliche Begegnung gewählt.",
         );
       }
       const declined = event("resolve_choice", {
@@ -807,7 +807,7 @@ describe("semantic chronicle localization", () => {
       expect(
         formatChronicleEvent(continued, "corp", { translate: translate("de") })
           .title,
-      ).toBe(`Die Runner-KI: Run auf Remote 1 ${destination} fortgesetzt.`);
+      ).toBe(`Der Runner-Bot: Run auf Remote 1 ${destination} fortgesetzt.`);
       for (const locale of ["en", "fr"] as const) {
         const title = formatChronicleEvent(continued, "corp", {
           translate: translate(locale),
@@ -944,12 +944,12 @@ describe("semantic chronicle localization", () => {
       formatChronicleEvent(coalesced!, "corp", {
         translate: translate("de"),
       }).title,
-    ).toBe("Die Runner-KI: Stärke von Loony Goon um 3 erhöht. 3 Credits bezahlt.");
+    ).toBe("Der Runner-Bot: Stärke von Loony Goon um 3 erhöht. 3 Credits bezahlt.");
     expect(
       formatChronicleEvent(coalesced!, "corp", {
         translate: translate("en"),
       }).title,
-    ).toBe("The Runner AI: increased Loony Goon's strength by 3. Paid 3 credits.");
+    ).toBe("The Runner bot: increased Loony Goon's strength by 3. Paid 3 credits.");
   });
 
   it("uses public card semantics without changing technical identity", () => {
@@ -1063,7 +1063,7 @@ describe("semantic chronicle localization", () => {
 
     expect(de).toMatchObject({
       title:
-        "Die Runner-KI: 1 Credit durch Karl de Veres, Corporate Stooge erhalten.",
+        "Der Runner-Bot: 1 Credit durch Karl de Veres, Corporate Stooge erhalten.",
       category: "economy",
       importance: "important",
       visibility: "public",
@@ -1073,7 +1073,7 @@ describe("semantic chronicle localization", () => {
     });
     expect(de?.chips).toContain("+1 Credit");
     expect(en?.title).toBe(
-      "The Runner AI: gained 1 credit from Karl de Veres, Corporate Stooge.",
+      "The Runner bot: gained 1 credit from Karl de Veres, Corporate Stooge.",
     );
   });
 
@@ -1116,14 +1116,14 @@ describe("semantic chronicle localization", () => {
         });
         const expected = {
           de: take
-            ? "Die Runner-KI: alle 6 Credits von Broker genommen."
-            : "Die Runner-KI: 3 Credits auf Broker gelegt.",
+            ? "Der Runner-Bot: alle 6 Credits von Broker genommen."
+            : "Der Runner-Bot: 3 Credits auf Broker gelegt.",
           en: take
-            ? "The Runner AI: took all 6 credits from Broker."
-            : "The Runner AI: placed 3 credits on Broker.",
+            ? "The Runner bot: took all 6 credits from Broker."
+            : "The Runner bot: placed 3 credits on Broker.",
           fr: take
-            ? "L'IA Runner : a pris les 6 crédits de Broker en totalité."
-            : "L'IA Runner : a placé 3 crédits sur Broker.",
+            ? "Le bot du Runner : a pris les 6 crédits de Broker en totalité."
+            : "Le bot du Runner : a placé 3 crédits sur Broker.",
         };
         expect(item).toMatchObject({
           title: expected[locale],
@@ -1191,7 +1191,7 @@ describe("semantic chronicle localization", () => {
     );
 
     expect(de).toMatchObject({
-      title: "Die Runner-KI: 2 Credits von Short-Term Contract erhalten.",
+      title: "Der Runner-Bot: 2 Credits von Short-Term Contract erhalten.",
       category: "economy",
       visibility: "public",
       cardDefinitionId: 390,
@@ -1200,7 +1200,7 @@ describe("semantic chronicle localization", () => {
     expect(de.chips).toContain("Short-Term Contract");
     expect(de.chips).toContain("+2");
     expect(en.title).toBe(
-      "The Runner AI: gained 2 credits from Short-Term Contract.",
+      "The Runner bot: gained 2 credits from Short-Term Contract.",
     );
     expect(effects).toEqual([]);
     expect(`${de.title} ${en.title}`).not.toMatch(
@@ -1355,7 +1355,7 @@ describe("semantic chronicle localization", () => {
       expect.arrayContaining(["Run endet", "Run-Sperre 1"]),
     );
     expect(lockClearedItem).toMatchObject({
-      title: "Die Runner-KI: 1 Credit bezahlt und die Run-Sperre entfernt.",
+      title: "Der Runner-Bot: 1 Credit bezahlt und die Run-Sperre entfernt.",
       category: "run",
     });
     expect(lockClearedItem.title).not.toContain("eine Karte");
@@ -1436,7 +1436,7 @@ describe("semantic chronicle localization", () => {
       groupLabel: "System",
     });
     expect(enMulligan).toMatchObject({
-      title: "The Corp AI: took a mulligan and drew a new opening hand.",
+      title: "The Corp bot: took a mulligan and drew a new opening hand.",
       category: "system",
       visibility: "system",
       groupLabel: "System",
@@ -1481,10 +1481,10 @@ describe("semantic chronicle localization", () => {
     });
 
     expect(enIce.title).toBe(
-      "The Corp AI: installed an ICE protecting Remote 2.",
+      "The Corp bot: installed an ICE protecting Remote 2.",
     );
     expect(deRoot.title).toBe(
-      "Die Korp-KI: eine verdeckte Karte im Root von HQ installiert.",
+      "Der Korp-Bot: eine verdeckte Karte im Root von HQ installiert.",
     );
     expect(enIce.visibility).toBe("redacted");
     expect(deRoot.visibility).toBe("redacted");
@@ -1517,13 +1517,13 @@ describe("semantic chronicle localization", () => {
 
     expect(en).toMatchObject({
       title:
-        "The Corp AI: discarded 1 card to Archives at the end of the turn.",
+        "The Corp bot: discarded 1 card to Archives at the end of the turn.",
       category: "hidden",
       visibility: "redacted",
       icon: "discard",
     });
     expect(de.title).toBe(
-      "Die Korp-KI: am Zugende 1 Karte ins Archiv abgeworfen.",
+      "Der Korp-Bot: am Zugende 1 Karte ins Archiv abgeworfen.",
     );
     expect(`${en.title} ${de.title}`).not.toMatch(
       /resolved a choice|Auswahl aufgelöst/,
@@ -1564,7 +1564,7 @@ describe("semantic chronicle localization", () => {
 
     expect(de).toMatchObject({
       title:
-        "Die Runner-KI: mit Temple Microcode Outlet Codecracker aus dem Stack vorgezeigt und auf die Hand genommen.",
+        "Der Runner-Bot: mit Temple Microcode Outlet Codecracker aus dem Stack vorgezeigt und auf die Hand genommen.",
       category: "card",
       importance: "important",
       visibility: "public",
@@ -1574,7 +1574,7 @@ describe("semantic chronicle localization", () => {
     expect(de.chips).toContain("Temple Microcode Outlet");
     expect(de.chips).toContain("Codecracker");
     expect(en.title).toBe(
-      "The Runner AI: used Temple Microcode Outlet to reveal Codecracker from the stack and add it to the grip.",
+      "The Runner bot: used Temple Microcode Outlet to reveal Codecracker from the stack and add it to the grip.",
     );
     expect(`${de.title} ${en.title}`).not.toMatch(
       /Auswahl aufgelöst|resolved a choice/,
@@ -1721,7 +1721,7 @@ describe("semantic chronicle localization", () => {
     );
 
     expect(de).toMatchObject({
-      title: "Die Runner-KI: 1 Credit bezahlt, um Snowbank (Subroutine 1) zu passieren.",
+      title: "Der Runner-Bot: 1 Credit bezahlt, um Snowbank (Subroutine 1) zu passieren.",
       category: "run",
       groupLabel: "Run auf einen Server",
       importance: "normal",
@@ -1729,7 +1729,7 @@ describe("semantic chronicle localization", () => {
       cardDefinitionId: 11021,
       cardTitle: "Snowbank",
     });
-    expect(en?.title).toBe("The Runner AI: paid 1 credit to pass Snowbank (Subroutine 1).");
+    expect(en?.title).toBe("The Runner bot: paid 1 credit to pass Snowbank (Subroutine 1).");
     expect(en?.groupLabel).toBe("Run on a server");
     expect(`${de?.title} ${en?.title}`).not.toMatch(
       /automatischer Effekt|automatic effect/,
@@ -1919,15 +1919,15 @@ describe("semantic chronicle localization", () => {
     });
 
     expect(firstAccessItem.title).toBe(
-      "Die Runner-KI: Karte 1 von 2: in F&E auf Project Babylon zugegriffen.",
+      "Der Runner-Bot: Karte 1 von 2: in F&E auf Project Babylon zugegriffen.",
     );
     expect(plan.suppressedAccessEventIds).toEqual(new Set([100, 102]));
     expect(stolenItem.title).toBe(
-      "Die Runner-KI: Karte 1 von 2: in F&E auf Project Babylon zugegriffen und die Agenda gestohlen.",
+      "Der Runner-Bot: Karte 1 von 2: in F&E auf Project Babylon zugegriffen und die Agenda gestohlen.",
     );
     expect(stolenItem.visibility).toBe("public");
     expect(trashedItem.title).toBe(
-      "Die Runner-KI: Karte 2 von 2: in F&E auf PAD Campaign zugegriffen und die Karte getrasht.",
+      "Der Runner-Bot: Karte 2 von 2: in F&E auf PAD Campaign zugegriffen und die Karte getrasht.",
     );
     expect(trashedItem.visibility).toBe("public");
     for (const locale of ["de", "en", "fr"] as const) {

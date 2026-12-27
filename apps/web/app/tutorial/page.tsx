@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useTranslations } from "use-intl/react";
 import type { CSSProperties } from "react";
 import {
   applyTutorialAction,
@@ -16,6 +17,7 @@ const SCENARIOS = listTutorialScenarios();
 const GLOSSARY = getTutorialGlossary();
 
 export default function TutorialPage() {
+  const t = useTranslations("Tutorial");
   const [scenarioId, setScenarioId] = useState<string>(
     SCENARIOS[0]?.scenarioId ?? "",
   );
@@ -133,7 +135,7 @@ export default function TutorialPage() {
 
           <div style={{ display: "grid", gap: "0.35rem" }}>
             <button type="button" onClick={showAiSparring}>
-              KI-Sparring-Vorschlag anzeigen
+              {t("botSuggestion")}
             </button>
             {aiSuggestion ? (
               <p style={{ margin: 0 }}>

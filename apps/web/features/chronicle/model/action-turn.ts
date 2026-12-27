@@ -35,11 +35,11 @@ export function describeMandatoryDraw(
   facts: EventFacts,
   item: EventDraft,
 ): void {
-  const { subject, turnChip } = facts;
+  const { subject, turnChip, actor, side, isAi } = facts;
   item.category = "turn";
   item.title = phrase(
     subject,
-    `${possessiveFor(subject)} Pflichtkarte gezogen`,
+    `${possessiveFor(actor, side, isAi)} Pflichtkarte gezogen`,
   );
   item.chips.push("Pflichtkarte", ...(turnChip ? [turnChip] : []));
 }

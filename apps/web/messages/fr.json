@@ -55,7 +55,7 @@
         "registrationOpen": "Autorise les nouvelles inscriptions sans modifier les comptes existants.",
         "admissionOpen": "Autorise l’attribution de nouvelles places si le mode de maintenance le permet.",
         "newMatchesOpen": "Autorise les nouveaux matchs si le mode de maintenance le permet.",
-        "aiVsAiOpen": "Autorise les parties IA contre IA dans le menu de lancement. Les parties en cours continuent."
+        "aiVsAiOpen": "Autorise les parties ordinateur contre ordinateur dans le menu de lancement. Les parties en cours continuent."
       },
       "emailFixed": {
         "off": "L’envoi d’e-mails pour les comptes n’est pas configuré sur ce serveur. Les inscriptions se font donc toujours sans adresse e-mail.",
@@ -69,7 +69,7 @@
       "timerGroups": {
         "connection": "Connexion et offre de place",
         "menu": "Inactivité dans le menu",
-        "ai": "Inactivité dans les matchs contre l’IA"
+        "ai": "Inactivité dans les parties avec ordinateur"
       },
       "seconds": "Secondes",
       "positiveDuration": "Saisissez une durée supérieure à zéro seconde.",
@@ -103,12 +103,12 @@
     "utilization": "Utilisation du serveur",
     "serverControls": "Gestion du serveur",
     "settingsHelp": "Réduire la capacité ne retire aucune place occupée. Les inscriptions sont indépendantes du nombre de places disponibles.",
-    "aiMatchLimitHelp": "Nombre maximal de parties avec une IA en cours, y compris IA contre IA. Vide signifie illimité, 0 n’en autorise aucune nouvelle. Les parties en cours, les séries commencées et le retour dans une partie restent toujours possibles.",
+    "aiMatchLimitHelp": "Nombre maximal de parties en cours avec ordinateur, y compris ordinateur contre ordinateur. Vide signifie illimité, 0 n’en autorise aucune nouvelle. Les parties en cours, les séries commencées et le retour dans une partie restent toujours possibles.",
     "aiMatchLimitUnlimited": "Illimité",
     "accessControls": "Accès et fonctionnement",
     "maintenance": "Mode maintenance",
     "timers": "Délais en secondes",
-    "invalidSettings": "Les places de jeu et les parties IA doivent être des nombres entiers à partir de 0. Les délais doivent être positifs et les avertissements doivent précéder l’échéance.",
+    "invalidSettings": "Les places de jeu et les parties avec ordinateur doivent être des nombres entiers à partir de 0. Les délais doivent être positifs et les avertissements doivent précéder l’échéance.",
     "saveSettings": "Enregistrer les paramètres",
     "players": "Comptes joueurs",
     "search": "Rechercher",
@@ -127,14 +127,14 @@
       "registrationOpen": "Autoriser les inscriptions",
       "admissionOpen": "Autoriser l’accès au jeu",
       "newMatchesOpen": "Autoriser les nouvelles parties",
-      "aiVsAiOpen": "Autoriser IA contre IA",
-      "aiMatchLimit": "Parties IA simultanées",
+      "aiVsAiOpen": "Autoriser ordinateur contre ordinateur",
+      "aiMatchLimit": "Parties simultanées avec ordinateur",
       "disconnectGraceMs": "Réservation après déconnexion",
       "offerMs": "Offre de place",
       "menuWarningMs": "Menu : avertir après",
       "menuIdleMs": "Menu : libérer après",
-      "aiWarningMs": "Partie IA : avertir après",
-      "aiIdleMs": "Partie IA : libérer après"
+      "aiWarningMs": "Partie avec ordinateur : avertir après",
+      "aiIdleMs": "Partie avec ordinateur : libérer après"
     },
     "modes": {
       "off": "Désactivé",
@@ -150,8 +150,8 @@
       "offeredSeats": "Offres de place en cours",
       "playing": "Comptes en jeu",
       "waiting": "Comptes en attente",
-      "aiMatches": "Parties IA en cours",
-      "aiMatchesInUse": "Dont comptées dans la limite IA",
+      "aiMatches": "Parties avec ordinateur en cours",
+      "aiMatchesInUse": "Dont comptées dans la limite de parties avec ordinateur",
       "humanMatches": "Parties entre joueurs en cours"
     },
     "metrics": {
@@ -195,7 +195,7 @@
       "collection": "Collection de cartes",
       "deck_editor": "Éditeur de decks",
       "lobby": "Salon",
-      "ai": "Partie IA",
+      "ai": "Partie avec ordinateur",
       "human": "Partie entre joueurs",
       "watching": "Regarde une partie"
     },
@@ -248,15 +248,15 @@
       "title": "Interruptions de partie",
       "help": "Les modifications concernent uniquement les nouvelles interruptions ou sauvegardes ; les échéances déjà convenues restent fixes. Durées techniques en secondes, conservation volontaire en jours.",
       "matchInterruptVisibilityMs": "Masquer la liste publique et les spectateurs après",
-      "humanAiPreparationTimeoutMs": "Humain/IA : délai avant la première action normale",
-      "humanAiRegularTimeoutMs": "Humain/IA : délai après la première action normale",
+      "humanAiPreparationTimeoutMs": "Humain/ordinateur : délai avant la première action normale",
+      "humanAiRegularTimeoutMs": "Humain/ordinateur : délai après la première action normale",
       "humanHumanAbortAfterMs": "Humain/humain : abandon sans classement après",
       "humanHumanPauseTimeoutMs": "Humain/humain : délai de reprise",
       "matchInactivityWarningMs": "Avertissement d’inactivité après",
       "matchInactivityTimeoutMs": "Interruption pour inactivité après",
       "maxActiveMatchesPerAccount": "Parties actives par compte",
       "maxStoredHumanMatchesPerHost": "Places de stockage partagées par compte",
-      "maxStoredAiMatchesPerAccount": "Parties contre l’IA enregistrées par compte",
+      "maxStoredAiMatchesPerAccount": "Parties contre l’ordinateur enregistrées par compte",
       "order": "Seuil de visibilité avant les délais d’abandon et de reprise ; avertissement avant interruption.",
       "fullStorageReconnectGraceMs": "Délai de reconnexion lorsque le quota est atteint",
       "consciousStorageDays": "Conservation des rencontres enregistrées volontairement (jours)",
@@ -298,7 +298,7 @@
     "retry": "Réessayer"
   },
   "AiFailure": {
-    "title": "L’IA a rencontré une erreur",
+    "title": "Le bot a rencontré une erreur",
     "message": "Malheureusement, la partie ne peut pas continuer. Si tu la termines, elle n’est pas comptabilisée et ne compte pas comme une défaite.",
     "seriesMessage": "Malheureusement, cette partie ne peut pas continuer et ne sera pas comptabilisée. Tu peux la recommencer avec les mêmes camps ou terminer la série sans vainqueur. Les parties déjà terminées gardent leur résultat.",
     "report": {
@@ -313,7 +313,7 @@
     "end": "Terminer la partie",
     "endSeries": "Terminer la série",
     "showBoard": "Voir le plateau",
-    "reopen": "Erreur de l’IA : afficher les options"
+    "reopen": "Erreur du bot : afficher les options"
   },
   "IssueReport": {
     "kind": "Type de signalement",
@@ -407,7 +407,7 @@
     "common": {
       "storageMaintenance": "Maintenance du stockage",
       "cardImages": "Gérer les images de cartes",
-      "aiTrace": "Maintenance des traces IA"
+      "aiTrace": "Gestion des journaux des décisions"
     },
     "auth": {
       "backToGame": "Retour au jeu",
@@ -579,8 +579,8 @@
         "help": "Épinglez la main sur grand écran. Sur téléphone en portrait, ouvrez-la depuis la barre du bas."
       },
       "floatingActions": "Fenêtre d’actions déplaçable",
-      "aiDebug": "Décisions de l’IA en jeu",
-      "aiDetails": "Analyse des cartes et des decks",
+      "aiDebug": "Décisions du bot en jeu",
+      "aiDetails": "Analyse des cartes et decks pour les bots",
       "highlightExposed": "Signaler les cartes exposées",
       "highlightPlayableHandCards": "Signaler les cartes jouables en main",
       "resourceStrip": "Bandeau de score",
@@ -593,34 +593,34 @@
         "corpDraw": "La Corp pioche au début du tour dès que c’est la seule action possible.",
         "autoEndTurn": "Votre tour se termine dès que c’est la seule action possible.",
         "autoDiscard": "Vous choisissez les cartes. Elles sont défaussées dès que le nombre requis est atteint.",
-        "aiDetails": "Affiche les caractéristiques des cartes dans le catalogue et le profil de l’IA dans l’éditeur de decks.",
+        "aiDetails": "Affiche les caractéristiques des cartes dans le catalogue et le profil du bot dans l’éditeur de decks.",
         "highlightExposed": "Les cartes exposées brièvement restent marquées après leur révélation.",
-        "aiDebug": "Ouvre un panneau qui montre comment l’IA prépare son tour."
+        "aiDebug": "Ouvre un panneau qui montre comment le bot prépare son tour."
       },
       "highlights": "Surbrillance",
       "stripHelp": "Sans les barres des joueurs, le mode auto affiche le bandeau quand les compteurs sortent de l’écran.",
-      "diagnostics": "Diagnostic de l’IA sur cet appareil"
+      "diagnostics": "Diagnostic du bot sur cet appareil"
     },
     "aiPacing": {
       "simulationControls": "Commandes de simulation",
-      "aiControls": "Commandes de l’IA",
+      "aiControls": "Commandes du bot",
       "simulationSpeed": "Vitesse de simulation",
       "pause": "Pause",
       "resume": "Reprendre",
-      "aiStep": "Action de l’IA",
-      "resumeAi": "Relancer l’IA",
+      "aiStep": "Action suivante",
+      "resumeAi": "Relancer le bot",
       "hint": {
         "manual": "En pause. Le dernier état de la partie reste visible.",
-        "paced": "La simulation marque une courte pause entre les actions de l’IA.",
-        "fast": "En mode rapide, les actions de l’IA restent affichées une par une."
+        "paced": "Le mode cadencé affiche chaque action du bot séparément.",
+        "fast": "En mode rapide, les actions du bot restent affichées une par une."
       },
-      "title": "Vitesse de l’IA",
+      "title": "Rythme du bot",
       "manual": "Pas à pas",
       "paced": "Avec pauses",
       "fast": "Rapide",
       "help": {
-        "manual": "Chaque clic fait avancer l’IA d’une action.",
-        "paced": "L’IA marque une courte pause entre ses actions pour vous laisser le temps de lire.",
+        "manual": "Cliquez sur « Action suivante » pour avancer d’une action à la fois.",
+        "paced": "Le bot marque une courte pause entre ses actions pour vous laisser le temps de lire.",
         "fast": "Les pauses entre les actions sont plus courtes. La durée des notifications reste la même."
       }
     },
@@ -680,7 +680,7 @@
         "profile": "Profil joueur",
         "gameplay": "Déroulement de la partie",
         "actionPanelPosition": "Position du panneau d’actions",
-        "debugPosition": "Position du diagnostic IA",
+        "debugPosition": "Position du diagnostic du bot",
         "cardImages": "Affichage des cartes",
         "cardTooltips": "Aperçu des cartes",
         "chronicle": "Chronique",
@@ -689,12 +689,12 @@
         "cuePosition": "Position des indications",
         "cardSize": "Taille des cartes",
         "appearance": "Palette de couleurs",
-        "pacing": "Rythme de l’IA",
+        "pacing": "Rythme du bot",
         "matchRail": "Barre latérale",
         "matchSetup": "Configuration de la partie",
         "displayName": "Nom affiché",
         "other": "Paramètres",
-        "debug": "Diagnostic de l’IA"
+        "debug": "Diagnostic du bot"
       },
       "reset": "Rétablir les valeurs par défaut",
       "resetHint": "Les paramètres non valides peuvent être remplacés explicitement par les valeurs par défaut."
@@ -818,7 +818,7 @@
       "startScreen": "Écran de démarrage",
       "forfeitTitle": "Jeu par forfait",
       "forfeit": "Forfait",
-      "cancelSimulationTitle": "Annuler la simulation IA contre IA",
+      "cancelSimulationTitle": "Annuler la simulation",
       "abortMatch": "Annuler la partie",
       "abortMatchTitle": "Annuler la partie sans classement",
       "cancelSimulation": "Annuler la simulation"
@@ -1140,12 +1140,12 @@
       "opponent": "Adversaire",
       "allOpponents": "Tous les adversaires",
       "guest": "Invité",
-      "ai": "IA",
+      "ai": "Ordinateur",
       "mode": "Mode",
       "allModes": "Tous les modes",
       "humanVsHuman": "Humain contre humain",
-      "runnerVsCorpAi": "Runner contre Corp IA",
-      "corpVsRunnerAi": "Corp contre Runner IA",
+      "runnerVsCorpAi": "Runner contre bot de la Corpo",
+      "corpVsRunnerAi": "Corpo contre bot du Runner",
       "loading": "Chargement des statistiques du match…",
       "games": "Jeux",
       "wins": "Victoires",
@@ -1162,7 +1162,7 @@
       "byOpponent": "Par type d'adversaire",
       "againstAccount": "Contre compte",
       "againstGuest": "Contre un invité",
-      "againstAi": "Contre l'IA",
+      "againstAi": "Contre ordinateur",
       "history": "Votre historique de matchs",
       "historyPrivacy": "Données de résultats expurgées uniquement ; pas d'identifiants de compte ou de listes de decks opposés.",
       "noResults": "Il n'y a pas encore de résultats pour cette sélection.",
@@ -1179,13 +1179,13 @@
       "opponentKind": {
         "account": "Compte",
         "guest": "Invité",
-        "ai": "IA"
+        "ai": "Ordinateur"
       },
       "matchMode": {
         "human_vs_human": "Humain contre humain",
-        "human_runner_vs_corp_ai": "Runner contre Corp IA",
-        "human_corp_vs_runner_ai": "Corp contre Runner IA",
-        "ai_vs_ai": "IA contre IA"
+        "human_runner_vs_corp_ai": "Runner contre bot de la Corpo",
+        "human_corp_vs_runner_ai": "Corpo contre bot du Runner",
+        "ai_vs_ai": "Ordinateur contre ordinateur"
       },
       "versus": "{side} contre {opponent}",
       "agenda": "Ordre du jour {for}:{against}",
@@ -1236,9 +1236,9 @@
       "participantsPreparing": "Préparation des participants",
       "matchMode": {
         "human_vs_human": "Humain contre humain",
-        "human_runner_vs_corp_ai": "Humain contre IA",
-        "human_corp_vs_runner_ai": "Humain contre IA",
-        "ai_vs_ai": "IA contre IA"
+        "human_runner_vs_corp_ai": "Humain contre ordinateur",
+        "human_corp_vs_runner_ai": "Humain contre ordinateur",
+        "ai_vs_ai": "Ordinateur contre ordinateur"
       },
       "matchFormat": {
         "single_game": "Partie unique",
@@ -1302,9 +1302,9 @@
       "versus": "contre",
       "matchMode": {
         "human_vs_human": "Humain contre humain",
-        "human_runner_vs_corp_ai": "Runner contre Corp IA",
-        "human_corp_vs_runner_ai": "Corp contre Runner IA",
-        "ai_vs_ai": "IA contre IA"
+        "human_runner_vs_corp_ai": "Runner contre bot de la Corpo",
+        "human_corp_vs_runner_ai": "Corpo contre bot du Runner",
+        "ai_vs_ai": "Ordinateur contre ordinateur"
       },
       "matchFormat": {
         "single_game": "Partie unique",
@@ -1357,13 +1357,13 @@
       "missingMatchId": "manquant – données de résultat incomplètes",
       "identity": {
         "account": "Compte",
-        "ai": "IA",
+        "ai": "Ordinateur",
         "guest": "Invité"
       },
       "identityAria": "Identité : {label}",
       "identityTitle": {
         "account": "Compte connecté",
-        "ai": "Joueur IA",
+        "ai": "Joueur contrôlé par ordinateur",
         "guest": "Invité sans compte"
       },
       "reason": {
@@ -1399,13 +1399,17 @@
       "waitingForPlayer": "En attente d’un adversaire",
       "openLobby": "Rejoindre le salon",
       "openingLobby": "Ouverture du salon…",
-      "allMine": "Toutes mes parties"
+      "allMine": "Toutes mes parties",
+      "corpBot": "Bot de la Corpo",
+      "runnerBot": "Bot du Runner",
+      "computerA": "Ordinateur A",
+      "computerB": "Ordinateur B"
     }
   },
   "MatchStart": {
     "practice": {
-      "open": "Jouer contre l’IA",
-      "help": "Ouvrir une partie privée contre l’IA dans un autre onglet en gardant le salon ouvert.",
+      "open": "Contre ordinateur",
+      "help": "Ouvrir une partie privée contre l’ordinateur dans un autre onglet en gardant le salon ouvert.",
       "blocked": "Autorisez NETGRID à ouvrir un deuxième onglet.",
       "waiting": "En attente d’un adversaire",
       "joined": "Un joueur a rejoint la partie",
@@ -1414,10 +1418,10 @@
       "tab": "NETGRID · Salon",
       "cancel": "Fermer le salon",
       "cancelling": "Fermeture du salon…",
-      "confirm": "Fermer le salon multijoueur ? Votre partie contre l’IA ne sera pas affectée.",
+      "confirm": "Fermer le salon multijoueur ? Votre partie contre l’ordinateur ne sera pas affectée.",
       "failed": "Fermeture non confirmée. Vérifiez le salon dans le premier onglet.",
-      "exit": "Quitter le mode IA",
-      "manual": "Fermez cet onglet depuis la barre d’onglets du navigateur.",
+      "exit": "Quitter la partie d’entraînement",
+      "manual": "Fermez cet onglet d’entraînement dans la barre d’onglets du navigateur.",
       "instructions": "Pour discuter et confirmer votre disponibilité, sélectionnez l’onglet « {tab} » dans votre navigateur."
     },
     "access": {
@@ -1510,11 +1514,11 @@
           "description": "Lobby pour deux joueurs"
         },
         "human_vs_ai": {
-          "title": "Humain contre IA",
-          "description": "Jouez d'un côté contre l'IA"
+          "title": "Humain contre ordinateur",
+          "description": "Jouez un camp contre un adversaire contrôlé par ordinateur"
         },
         "ai_vs_ai": {
-          "title": "IA contre IA",
+          "title": "Ordinateur contre ordinateur",
           "description": "Regardez une simulation complète"
         }
       },
@@ -1584,7 +1588,7 @@
       "joining": "Connexion à la partie…"
     },
     "host": {
-      "aiMatchesFull": "Toutes les places pour les parties IA sont occupées. Vous pourrez commencer ici dès qu’une place se libère.",
+      "aiMatchesFull": "Toutes les places pour les parties avec ordinateur sont occupées. Vous pourrez commencer ici dès qu’une place se libère.",
       "creating": "Préparation de la partie…",
       "observerProfile": "Profil d'observateur",
       "playerProfile": "Profil du joueur",
@@ -1595,13 +1599,13 @@
       "name": "Nom",
       "observerNameHelp": "Identifie votre session d'observateur local.",
       "guestNameHelp": "Votre nom d’invité apparaît dans le lobby, pendant la partie et dans les résultats.",
-      "corpAiPlanner": "IA de la Corporation",
+      "corpAiPlanner": "Bot de la Corpo",
       "experimental": "expérimental",
       "startingSide": "Votre côté de départ",
       "yourSide": "Votre côté",
-      "runnerAi": "Runner IA",
-      "corpAi": "Corp IA",
-      "aiA": "IA A",
+      "runnerAi": "Bot du Runner",
+      "corpAi": "Bot de la Corpo",
+      "aiA": "Ordinateur A",
       "aiRunnerDeck": "{ai} · Deck Runner",
       "aiCorpDeck": "{ai} · Deck Corp",
       "matchRunnerDeck": "Deck Runner pour cette partie",
@@ -1621,8 +1625,8 @@
       "summary": {
         "playMode": {
           "human_vs_human": "Humain contre humain",
-          "human_vs_ai": "Humain contre IA",
-          "ai_vs_ai": "IA contre IA"
+          "human_vs_ai": "Humain contre ordinateur",
+          "ai_vs_ai": "Ordinateur contre ordinateur"
         },
         "side": {
           "runner": "Runner",
@@ -1632,17 +1636,17 @@
         "startsAs": "Vous commencez sous le nom de {side}",
         "yourSideRandom": "Votre côté sera randomisé",
         "playsAs": "Vous jouez à {side}",
-        "aiVsAi": "IA contre IA",
+        "aiVsAi": "Ordinateur contre ordinateur",
         "series": "Jeux {count} avec échanges latéraux",
         "fixedPairingRepeat": "{count} parties avec les mêmes camps et decks",
         "rulesMatch": "Partie unique en 7 points d’agenda",
         "testSetup": "Partie test avec les deux paires de decks",
         "joinerDecks": "Le participant B choisit les decks lors de son adhésion",
         "aiPolicy": {
-          "fixed": "Decks IA : standard",
-          "selected": "Decks IA : sélectionnés",
-          "seeded_random": "Decks IA : aléatoirement déterministe",
-          "same_as_participant_a": "L’IA utilise les mêmes decks que vous."
+          "fixed": "Decks de l’ordinateur : standard",
+          "selected": "Decks de l’ordinateur : sélectionnés",
+          "seeded_random": "Decks de l’ordinateur : aléatoires avec graine",
+          "same_as_participant_a": "L’ordinateur utilise les mêmes decks que vous."
         },
         "simulationPolicy": {
           "fixed": "Decks de simulation : standard",
@@ -1653,7 +1657,7 @@
         "cardPoolLabel": "Pool de cartes : {sets}"
       },
       "deckSelectionInvalid": "Les decks choisis ne respectent pas encore le format ou les conditions de jeu.",
-      "aiSeriesSeats": "L’IA A commence côté Runner et l’IA B côté Corp."
+      "aiSeriesSeats": "L’ordinateur A commence côté Runner, l’ordinateur B côté Corpo."
     },
     "advanced": {
       "title": "Options avancées",
@@ -1675,30 +1679,30 @@
       "playerTime": "Temps du joueur",
       "noTimeLimit": "Aucune limite de temps",
       "timeLimitActive": "Limite de temps active",
-      "aiNoPlayerTime": "Les simulations d'IA observées s'exécutent sans temps de joueur jusqu'à la fin normale du jeu.",
+      "aiNoPlayerTime": "Les simulations observées se déroulent sans temps de joueur jusqu’à la fin normale de la partie.",
       "timePerSide": "Temps par côté",
       "testSetupHelp": "Vous choisissez un deck Runner et un deck Corp pour chaque joueur. Votre adversaire joue avec les decks que vous avez choisis.",
       "countdown": "Compte à rebours",
       "countdownHelp": "Le compte à rebours commence dès que les deux joueurs sont prêts. La partie débute à la fin du décompte.",
       "gracePerDecisionHelp": "À chaque nouvelle décision, vous disposez de ce nombre de secondes gratuites avant que votre temps de jeu ne commence à diminuer.",
       "gracePerDecision": "Grâce par décision",
-      "saveAiTrace": "Enregistrer la trace de l'IA",
-      "hideAiDeck": "Masquer le nom et l’icône du deck de l’IA",
+      "saveAiTrace": "Enregistrer le journal des décisions",
+      "hideAiDeck": "Masquer le nom et l’icône du deck adverse",
       "testSetup": "Configuration du test · configurer les deux participants",
-      "aiDecks": "Decks IA",
+      "aiDecks": "Decks de l’ordinateur",
       "aiPolicy": {
-        "selected": "Decks IA explicitement sélectionnés",
+        "selected": "Decks de l’ordinateur explicitement sélectionnés",
         "same": "Mêmes decks que toi",
         "fixed": "Decks standards fixes",
         "random": "Aléatoire déterministe"
       },
-      "aiDeckUnavailable": "Ce choix de decks IA est indisponible pour les cartes sélectionnées.",
-      "aiDeckPairHelp": "Choisissez les deux decks de l’IA plus haut, juste sous les vôtres.",
-      "aiBRunnerDeck": "IA B · Deck Runner",
-      "aiRunnerDeck": "IA · Deck Runner",
+      "aiDeckUnavailable": "Ce choix de decks de l’ordinateur est indisponible pour le lot de cartes sélectionné.",
+      "aiDeckPairHelp": "Choisissez les deux decks de l’ordinateur plus haut, juste sous les vôtres.",
+      "aiBRunnerDeck": "Ordinateur B · Deck Runner",
+      "aiRunnerDeck": "Ordinateur · Deck Runner",
       "participantBRunnerDeck": "Participant B · Deck Runner",
-      "aiBCorpDeck": "IA B · Deck Corp",
-      "aiCorpDeck": "IA · Deck Corp",
+      "aiBCorpDeck": "Ordinateur B · Deck Corpo",
+      "aiCorpDeck": "Ordinateur · Deck Corpo",
       "participantBCorpDeck": "Participant B · Deck Corp"
     },
     "lobby": {
@@ -1738,7 +1742,7 @@
         "abandonedMessage": "L'autre joueur a quitté le hall.",
         "forfeitMessage": "Le match s'est terminé par forfait.",
         "timeExpiredMessage": "Le match s'est terminé lorsque le temps de jeu a expiré.",
-        "aiFailureMessage": "La partie s’est terminée sans résultat à cause d’une erreur de l’IA.",
+        "aiFailureMessage": "La partie s’est terminée sans résultat à cause d’une erreur du bot.",
         "inactiveMessage": "Cet état de match ne peut pas être rétabli."
       },
       "reason": {
@@ -1802,31 +1806,35 @@
   },
   "Decks": {
     "advice": {
-      "support": "Prise en charge par l’IA",
+      "support": "Prise en charge de la stratégie du deck",
       "supported": "Prise en charge",
       "partial": "Prise en charge limitée",
       "unsupported": "Non prise en charge",
       "unverified": "Non vérifiée",
-      "immediateHit": "L’IA du Runner peut repérer une victoire immédiate certaine avec Faked Hit. Ne comptez pas sur elle pour la préparer sur plusieurs tours.",
-      "publicityUnknown": "On ignore si l’IA du Runner sait suivre cette voie pour gagner par mauvaise publicité.",
-      "blocked": "L’IA ne sait pas réaliser une étape indispensable à cette voie de victoire.",
-      "limited": "L’IA ne maîtrise qu’une partie des options offertes par cette voie.",
-      "experimental": "Vous pouvez quand même lancer la partie. Cette voie de victoire reste expérimentale pour l’IA.",
-      "unknown": "Les données disponibles ne suffisent pas pour une évaluation fiable.",
+      "immediateHit": "Dans des positions préparées, le bot a pu gagner immédiatement avec un seul Faked Hit. La mise en place de la stratégie n’a pas été testée.",
+      "publicityUnknown": "On n’a pas vérifié que le bot du Runner sait suivre cette voie pour gagner par mauvaise publicité.",
+      "blocked": "Le bot ne maîtrise pas encore les étapes essentielles de cette stratégie. Vous pouvez quand même lancer la partie.",
+      "limited": "Le bot ne sait mettre en œuvre cette stratégie que sous certaines conditions.",
+      "unknown": "On n’a pas encore suffisamment vérifié que le bot sait mettre en œuvre cette stratégie de façon ciblée.",
       "analysis": "Plan identifié",
       "draft": "Plan provisoire · Liste incomplète",
-      "runner": "IA Runner",
-      "oldboy": "OldBoy",
+      "runner": "Bot du Runner",
+      "oldboy": "Oldboy",
       "maestro": "Maestro",
       "ifAssigned": "Si {name} joue ce deck",
-      "pair": "IA {pair} · {name}",
-      "missedHit": "L’IA peut manquer une victoire immédiate avec Faked Hit. Lors du test, la Corpo avait six points de mauvaise publicité et aucune riposte. Le Runner avait cinq crédits et un clic. La préparation sur plusieurs tours reste à tester.",
-      "setup": "Dans une situation testée, l’IA a manqué une étape de préparation.",
-      "transition": "Dans une situation testée, l’IA a manqué le moment de conclure.",
-      "finish": "Dans une situation testée, l’IA a manqué la victoire.",
-      "pivot": "Dans une situation testée, l’IA a manqué une solution de repli.",
+      "pair": "Ordinateur {pair} · {name}",
+      "missedHit": "Dans la version antérieure testée, le bot a manqué une victoire immédiate avec Faked Hit : la Corpo avait six points de mauvaise publicité et aucune riposte, le Runner cinq crédits et un clic. La mise en place de la stratégie reste à vérifier.",
+      "setup": "Dans une situation testée, le bot a manqué une étape de préparation.",
+      "transition": "Dans une situation testée, le bot a manqué la transition vers la conclusion.",
+      "finish": "Dans une situation testée, le bot a manqué la conclusion.",
+      "pivot": "Dans une situation testée, le bot a manqué une solution de repli.",
       "secondary": "Stratégie secondaire",
-      "unavailable": "Impossible de vérifier la prise en charge par l’IA."
+      "unavailable": "Impossible de récupérer les indications sur la stratégie du deck.",
+      "supportedExplanation": "Le bot sait réaliser seul les étapes essentielles de cette stratégie.",
+      "immediateHitUnknown": "On n’a pas vérifié que le bot du Runner sait préparer et exécuter la séquence de Faked Hits nécessaire.",
+      "evidence": "Qu’a-t-on démontré jusqu’ici ?",
+      "technical": "Techniquement jouable",
+      "immediateHitScope": "Cette observation concerne le bot du Runner. On ignore encore s’il sait réunir les cartes et les crédits nécessaires à toute une série de coups."
     },
     "purpose": {
       "filter": "Filtrer par classe de deck",
@@ -1937,7 +1945,7 @@
       "error": "Impossible de charger les résultats.",
       "retry": "Réessayer",
       "human": "Humain",
-      "ai": "IA",
+      "ai": "Ordinateur",
       "games": "{count, plural, =0 {0 partie} one {# partie} other {# parties}}",
       "opponents": "{count, plural, one {# deck adverse} other {# decks adverses}}",
       "controller": "Qui a joué ce deck ?",
@@ -1946,7 +1954,7 @@
       "unavailable": "Non mesurable",
       "turn": "Tour {value}",
       "empty": "Aucun résultat",
-      "noAi": "Aucune partie exploitable avec cette liste jouée par une IA.",
+      "noAi": "Aucune partie exploitable avec cette liste jouée par un ordinateur.",
       "noHuman": "Aucune partie exploitable avec cette liste jouée par un humain.",
       "result": {
         "title": "Comparaison de fin de partie",
@@ -2180,7 +2188,7 @@
       "showNonMatching": "Afficher les decks non conformes",
       "showNonMatchingShort": "Non conformes",
       "checkingFormats": "Vérification en cours ou indisponible",
-      "notAiSupported": "Ce deck n’est pas entièrement pris en charge par l’IA."
+      "notAiSupported": "Ce deck n’est pas entièrement jouable par le bot."
     },
     "agendaStatus": {
       "loading": "chargement",
@@ -2418,7 +2426,7 @@
       "card_banned": "La carte {cardId} est interdite dans ce format.",
       "identity_in_deck": "L’ancrage technique {cardId} n’est pas une carte du deck.",
       "card_outside_pool": "La carte {cardId} ne fait pas partie de la sélection de cartes.",
-      "card_not_ai_supported": "La carte {cardId} n’est pas encore prise en charge par l’IA.",
+      "card_not_ai_supported": "La carte {cardId} n’est pas encore autorisée pour le bot.",
       "snapshot_metadata_mismatch": "Les métadonnées publiques ne correspondent pas à l’instantané du deck."
     },
     "formats": {
@@ -2485,7 +2493,7 @@
       "engine_supported": "Moteur",
       "playable": "Exécution jouable",
       "human_playable": "Jouable par l'homme",
-      "ai_supported": "Adapté à l'IA",
+      "ai_supported": "Jouable par les bots",
       "deck_legal": "Construction de deck autorisée",
       "format_legal": "Au format local",
       "blocked": "Bloqué"
@@ -2496,12 +2504,12 @@
       "not_blocked": "Non bloqué",
       "blocked": "Bloqué"
     },
-    "aiHints": "Conseils sur l'IA",
+    "aiHints": "Indications pour les bots",
     "aiFilter": {
-      "all": "Tous les conseils sur l'IA",
+      "all": "Toutes les indications pour les bots",
       "new_facts": "Nouveaux faits",
       "warnings": "Avertissements",
-      "missing": "Sans indices d'IA"
+      "missing": "Sans indication pour les bots"
     },
     "numeric": {
       "cost": "Coût",
@@ -2556,7 +2564,7 @@
       },
       "windowHoldHelp": {
         "off": "Arrêt désactivé : le jeu continue normalement. Les fenêtres sans action disponible sont ignorées automatiquement. Cliquez : Normal.",
-        "normal": "Normal : arrêter la progression automatique de l’IA. Seules les fenêtres existantes restent ouvertes ; cela ne masque pas les réactions cachées disponibles. Cliquez : Renforcé.",
+        "normal": "Normal : arrêter la progression automatique du bot. Seules les fenêtres existantes restent ouvertes ; cela ne masque pas les réactions cachées disponibles. Cliquez : Renforcé.",
         "reinforced": "Renforcé : confirmer aussi les fenêtres de réaction protégées sans autre action. Le passage automatique pour ce piratage est désactivé. Cliquez : Désactivé."
       },
       "holdHelp": "Trois niveaux : Désactivé, Normal et Renforcé.",
@@ -2577,8 +2585,8 @@
         "corp": "Corp"
       },
       "sideAi": {
-        "runner": "Runner IA",
-        "corp": "Corp IA"
+        "runner": "Bot du Runner",
+        "corp": "Bot de la Corpo"
       },
       "sideDecision": "Décision {side}",
       "newRemote": "Nouvelle télécommande",
@@ -2975,10 +2983,10 @@
       },
       "simulationDraw": "La simulation se termine par un match nul",
       "simulationWin": "{side} gagne",
-      "runnerAi": "Runner IA",
-      "corpAi": "Corp IA",
-      "aiA": "IA A",
-      "aiB": "IA B",
+      "runnerAi": "Bot du Runner",
+      "corpAi": "Bot de la Corpo",
+      "aiA": "Ordinateur A",
+      "aiB": "Ordinateur B",
       "lastGame": "Dernier match : {outcome} {reason}",
       "forfeitSeriesTitle": "Abandonner la série ?",
       "seriesInactiveBy": "Votre adversaire a quitté le salon d’attente. S’il reste vide jusqu’à {time}, la série se terminera sans vainqueur.",
@@ -3095,7 +3103,7 @@
         "runner": "Runner",
         "corp": "Corp"
       },
-      "ai": "{side} IA",
+      "ai": "{side} · Ordinateur",
       "opponent": "Adversaire",
       "you": "Vous",
       "actions": "Actions",
@@ -3257,17 +3265,17 @@
       "match": "Match",
       "opponent": "Adversaire",
       "ownDeck": "Votre terrasse",
-      "aiDeck": "Deck IA",
+      "aiDeck": "Deck adverse",
       "version": "Version",
       "state": "État",
-      "aiPlayerTitle": "Runner IA · {side}",
+      "aiPlayerTitle": "{bot} · {side}",
       "youTitle": "Vous · {side}",
       "clockArea": "Zone horloge",
       "matchClock": "Chronomètre pour ce match",
       "runnerArea": "Zone Runner",
       "winner": "{winner} gagne.",
-      "runnerAi": "Runner IA",
-      "corpAi": "Corp IA",
+      "runnerAi": "Bot du Runner",
+      "corpAi": "Bot de la Corpo",
       "viewCard": "Voir la carte",
       "markSelection": "Marquer pour la sélection",
       "markSelectionCount": "Marque pour la sélection ({selected}/{total})",
@@ -3280,17 +3288,17 @@
       "retryPreferences": "Réessayer",
       "preferencesLoading": "Chargement des préférences de partie…",
       "deckLabel": {
-        "aiARunner": "IA A · Runner",
-        "runnerAi": "Runner IA",
-        "aiACorp": "IA A · Corp",
-        "corpAi": "Corp IA",
-        "aiBRunner": "IA B · Runner",
-        "aiBCorp": "IA B · Corp",
+        "aiARunner": "Ordinateur A · Runner",
+        "runnerAi": "Bot du Runner",
+        "aiACorp": "Ordinateur A · Corpo",
+        "corpAi": "Bot de la Corpo",
+        "aiBRunner": "Ordinateur B · Runner",
+        "aiBCorp": "Ordinateur B · Corpo",
         "yourRunner": "Votre platine Runner",
         "yourCorp": "Votre platine Corp",
-        "aiRunner": "IA Runner",
+        "aiRunner": "Ordinateur · Runner",
         "bRunner": "B Runner",
-        "aiCorp": "IA Corp",
+        "aiCorp": "Ordinateur · Corpo",
         "bCorp": "B Corp"
       },
       "signedIn": "Compte connecté",
@@ -3478,11 +3486,11 @@
     "preferencesSaveBeforeStartFailed": "Les préréglages de votre compte n'ont pas pu être enregistrés avant le démarrage. Le match commencera de toute façon.",
     "deckNotReady": "Le deck choisi est indisponible ou invalide. Vérifiez le pool de cartes et le choix du deck.",
     "matchCreateFailed": "Le match n’a pas pu être créé.",
-    "simulationReady": "Prêt pour la simulation. Les deux côtés de l’IA sont visibles ; il démarre au rythme sélectionné et peut être mis en pause, avancé étape par étape ou annulé à tout moment.{deckInfo}{traceInfo}",
+    "simulationReady": "Simulation prête. Les deux camps contrôlés par ordinateur sont visibles ; elle démarre au rythme sélectionné et peut être mise en pause, avancée étape par étape ou annulée à tout moment.{deckInfo}{traceInfo}",
     "matchCreated": "Match créée. Vous commencez sous le nom {side}.{deckInfo}{traceInfo}",
     "deckInfo": " Decks : {own} contre {opponent}.",
     "ownDeckInfo": " Vous jouez avec « {own} ».",
-    "aiTraceActive": "La trace IA est active dès le départ.",
+    "aiTraceActive": " Le journal des décisions est actif dès le départ.",
     "nextSeriesCreatedShare": "Jeu de la prochaine série créé. Partagez le nouveau lien de participation.",
     "nextSeriesCreated": "Jeu de la prochaine série créé.",
     "nextSeriesFailed": "Le prochain jeu de la série n’a pas pu être créé.",
@@ -3518,7 +3526,7 @@
     "matchAbortUnavailable": "L’annulation sans classement n’est plus possible. L’état de la partie a changé.",
     "matchCancelFailed": "Le match n'a pas pu être annulé.",
     "simulationCancelled": "Simulation annulée. Le dernier état réel du jeu reste visible ; aucun gagnant n'a été créé.",
-    "aiFailureEnded": "La partie s’est terminée sans résultat à cause d’une erreur de l’IA.",
+    "aiFailureEnded": "La partie s’est terminée sans résultat à cause d’une erreur du bot.",
     "aiFailureReplayed": "La partie recommence avec les mêmes camps. La partie interrompue ne compte pas.",
     "aiFailureEndFailed": "La partie n’a pas pu être terminée. Réessaie.",
     "lobbyCancelled": "Salon annulé.",
@@ -3542,8 +3550,8 @@
     "recreateUnavailable": "Ce match ne peut pas être recréé pour le moment.",
     "recreatedShare": "Nouvelle match créée. Partagez le nouveau lien de participation.",
     "recreated": "Nouvelle match créée.",
-    "aiPreparing": "La prochaine décision de l'IA est toujours en préparation pour la vue de débogage.",
-    "aiStepFailed": "L'étape IA n'a pas pu être envoyée. Reconnectez-vous ou réessayez l’étape IA.",
+    "aiPreparing": "La prochaine décision du bot est en préparation pour la vue de débogage.",
+    "aiStepFailed": "L’action suivante n’a pas pu être envoyée. Reconnectez-vous ou réessayez.",
     "joinLinkCopied": "Lien d’invitation copié.",
     "renewJoinLinkFailed": "Impossible de récupérer le nouveau lien d’invitation. Veuillez réessayer.",
     "reconnectLinkCopied": "Lien de reconnexion copié.",
@@ -3600,17 +3608,18 @@
     "forfeitSeriesTitle": "Abandonner toute la série ?",
     "forfeitSeriesMessage": "Votre adversaire gagne cette partie et toute la série, même si vous menez aux points. Les parties non jouées ne comptent pas.",
     "cancelSimulationTitle": "Annuler la simulation ?",
-    "cancelSimulationMessage": "La simulation IA contre IA se termine sans gagnant. Le dernier état réel du moteur reste visible sur le tableau.",
+    "cancelSimulationMessage": "La simulation se termine sans gagnant. Le dernier état réel du moteur reste visible sur le tableau.",
     "cancelSimulationConfirm": "Annuler la simulation",
     "sessionStorageReadFailed": "Impossible de lire la session enregistrée. Vérifiez le stockage du navigateur et réessayez.",
     "sessionExpired": "La connexion enregistrée a expiré. Reprenez vos parties en cours dans « Mes parties ».",
-    "resumeAwaitingPeer": "Votre confirmation de reprise est enregistrée. L’autre participant doit également confirmer explicitement. La partie reste enregistrée entre-temps."
+    "resumeAwaitingPeer": "Votre confirmation de reprise est enregistrée. L’autre participant doit également confirmer explicitement. La partie reste enregistrée entre-temps.",
+    "aiPreparationFailed": "La prochaine décision du bot n’a pas pu être préparée."
   },
   "ReplaySharing": {
     "label": "Replay pour les autres",
     "private": "Aucun accès",
-    "view": "Autoriser le visionnage uniquement",
-    "download": "Autoriser le visionnage et le téléchargement",
+    "view": "Visionnage uniquement",
+    "download": "Visionnage et téléchargement",
     "agreement": "Le choix le plus restrictif des deux joueurs s’applique à toute la partie ou série.",
     "detail": "Les autres ne voient que les cartes publiques. Le téléchargement inclut aussi le journal de partie.",
     "result": {
@@ -3677,7 +3686,7 @@
     "handCount": "Main : {count} sur {limit}",
     "openReplay": "Voir le replay",
     "closedHands": "Vous voyez ce que voient les deux joueurs. Les mains et les cartes face cachée restent secrètes. Les joueurs voient que vous regardez.",
-    "openHands": "IA contre IA : vous voyez la main du camp sélectionné."
+    "openHands": "Ordinateur contre ordinateur : vous voyez la main du camp sélectionné."
   },
   "Chronicle": {
     "panel": {
@@ -3702,11 +3711,15 @@
     },
     "actor": {
       "you": "Vous",
-      "corp": "Le Corp",
+      "corp": "La Corpo",
       "runner": "Le Runner",
-      "corpAi": "L'IA Corp",
-      "runnerAi": "L'IA Runner",
-      "game": "Le jeu"
+      "corpAi": "Le bot de la Corpo",
+      "runnerAi": "Le bot du Runner",
+      "game": "Le jeu",
+      "possessiveYou": "votre",
+      "possessiveCorp": "sa",
+      "possessiveRunner": "sa",
+      "possessiveBot": "sa"
     },
     "category": {
       "turn": "Tourner",
@@ -3968,7 +3981,8 @@
       "runnerTurnEndStarted": "{subject} : {count, plural, =0 {passe à la fin du tour} one {passe à la fin du tour et renonce à # action} other {passe à la fin du tour et renonce à # actions}}.",
       "turnEnded": "{subject} : fin du tour.",
       "actionForgone": "{subject} : une action a été ignorée.",
-      "actionResolved": "{subject} : effectué une action."
+      "actionResolved": "{subject} : effectué une action.",
+      "mandatoryDraw": "{subject} : {possessive} carte obligatoire piochée."
     },
     "effect": {
       "fortRunDestinationLocked": "{source} : pion Bocal sur {server}. Seul ce fort peut être piraté jusqu’à un piratage réussi ici.",
@@ -4449,7 +4463,7 @@
       "fortSequenceDebt": "Le Runner perd sa prochaine action.",
       "bonusRunReceipt": "Piratage bonus grâce à {source} sans dépenser d’action.",
       "limitedRunOnlyReceipt": "Une action supplémentaire de {source} a été utilisée. Maximum de {limit, plural, one {# crédit} other {# crédits}} au total pour les brise-glaces et les augmentations de Link.",
-      "aiChip": "IA",
+      "aiChip": "Ordinateur",
       "mandatoryRunOnlyReceipt": "Action de piratage obligatoire de {source} utilisée.",
       "selectiveVirusRemovalStart": "{source} : {credits} crédits payés avant la pioche obligatoire, sans action. Choisissez jusqu’à deux pions Virus.",
       "selectiveVirusRemovalMain": "{source} : {credits} crédits et une action dépensés. Choisissez jusqu’à deux pions Virus.",
@@ -5423,16 +5437,16 @@
     "invalidTarget": "La cible sélectionnée n'est plus valide.",
     "cannotPay": "Le coût de cette action ne peut être payé.",
     "invalidChoice": "Ce choix n'est plus valable.",
-    "aiActionForbidden": "La session d'observateur ne peut pas soumettre d'action pour un camp IA.",
-    "aiFailed": "La décision de l’IA a échoué.",
-    "aiInvalidAction": "L'IA n'a pas pu exécuter l'action sélectionnée.",
-    "aiFailureNotCurrent": "Il n’y a plus d’erreur de l’IA pour cette position. La partie continue.",
-    "aiDeckInvalid": "Le deck IA n'est pas valable pour ce match.",
-    "aiForfeitForbidden": "Une équipe IA ne peut pas déclarer forfait lors de cette session.",
-    "aiMatchLimitReached": "Le serveur a atteint le nombre maximal de parties IA. Veuillez réessayer plus tard.",
-    "aiNoAction": "L'IA ne peut actuellement pas effectuer d'action.",
-    "aiNotActive": "Aucun côté IA n’est actuellement actif.",
-    "aiSessionForbidden": "Seule une session humaine peut faire progresser l'IA.",
+    "aiActionForbidden": "La session d’observateur ne peut pas soumettre d’action pour un joueur contrôlé par ordinateur.",
+    "aiFailed": "La décision du bot a échoué.",
+    "aiInvalidAction": "Le bot n’a pas pu exécuter l’action sélectionnée.",
+    "aiFailureNotCurrent": "Il n’y a plus d’erreur du bot pour cette position. La partie continue.",
+    "aiDeckInvalid": "Le deck de l’ordinateur n’est pas valable pour cette partie.",
+    "aiForfeitForbidden": "Un joueur contrôlé par ordinateur ne peut pas déclarer forfait via cette session.",
+    "aiMatchLimitReached": "Le serveur a atteint le nombre maximal de parties avec ordinateur. Veuillez réessayer plus tard.",
+    "aiNoAction": "Le bot n’a pas pu effectuer d’action.",
+    "aiNotActive": "Aucun joueur contrôlé par ordinateur n’est actuellement actif.",
+    "aiSessionForbidden": "Seule une session humaine peut faire progresser le bot.",
     "badMessage": "Le message du serveur n'a pas pu être traité.",
     "badRequest": "La demande n'est pas valide.",
     "chatEmpty": "Veuillez saisir un message.",
@@ -5558,7 +5572,7 @@
     "decline": "Refuser",
     "inactivityWarning": "Une décision t’attend. Interruption dans",
     "stillHere": "Je suis toujours là",
-    "capacity": "Actives {active}/{activeLimit} · Enregistrées comme hôte {human}/{humanLimit} · Contre IA {ai}/{aiLimit}",
+    "capacity": "Actives {active}/{activeLimit} · Enregistrées comme hôte {human}/{humanLimit} · Contre ordinateur {ai}/{aiLimit}",
     "resuming": "Reprise en cours…",
     "resume": "Reprendre",
     "resumedByOpponent": "{name} a repris la partie.",
@@ -5641,7 +5655,7 @@
     "validationDetails": "Détails de validation",
     "startAccessBlocked": "Le lancement est bloqué par une règle d’accès ou de capacité.",
     "startActiveMatch": "Terminer d’abord la partie en cours.",
-    "startAiFull": "Toutes les places de partie contre l’IA sont occupées.",
+    "startAiFull": "Toutes les places pour les parties avec des joueurs contrôlés par ordinateur sont occupées.",
     "draftUnsaved": "Enregistrez ou abandonnez d’abord vos modifications non enregistrées.",
     "draftSaved": "Brouillon enregistré.",
     "copied": "Copie personnelle enregistrée.",
@@ -5686,30 +5700,30 @@
     "versionConflictDirty": "Ce brouillon a été modifié ailleurs. Note tes modifications avant de les abandonner et d’actualiser le lot.",
     "versionConflict": "Ce brouillon a été modifié. Actualisez le lot avant de sauvegarder de nouveau.",
     "initialSideLabel": "Camp initial définitif : {side}",
-    "soloMode": "Humain contre bot",
+    "soloMode": "Humain contre ordinateur",
     "soloSingle": "Partie unique avec camp initial fixe · Unlimited",
     "playTitle": "Jouer en scellé",
     "soloSingleOnly": "Cette préparation avec changement de camp relève de la future fonction de série. Cette étape permet une partie unique à camp fixe.",
-    "corpBot": "Bot Corpo",
+    "corpBot": "Bot de la Corpo",
     "experimentalBot": "expérimental",
-    "runnerBot": "Adversaire : bot Runner",
-    "botBuildHelp": "Le bot de construction forme son deck exclusivement à partir de son lot. Le bot de jeu sélectionné prend ensuite en charge la partie.",
+    "runnerBot": "Adversaire : bot du Runner",
+    "botBuildHelp": "Le bot de construction de deck Sealed forme son deck exclusivement à partir de son propre lot. Le bot de jeu sélectionné prend ensuite en charge la partie.",
     "registerBeforeStart": "Enregistrez d’abord tous les decks requis.",
     "startUnavailable": "Le lancement est actuellement indisponible. Enregistrez ou abandonnez les modifications du brouillon et vérifiez la capacité de partie disponible.",
     "starting": "Construction du deck du bot …",
     "startMatch": "Lancer la partie scellée",
     "startRequestInvalid": "Cette préparation ou cette demande de lancement n’est pas autorisée.",
     "startRegistrationInvalid": "Il manque un deck valide enregistré pour chaque camp requis.",
-    "botDeckUnavailable": "Le bot de construction ne peut pas composer un deck légal jouable à partir de son propre lot. Aucun nouveau tirage.",
+    "botDeckUnavailable": "Le bot de construction de deck Sealed ne peut pas composer un deck légal jouable à partir de son propre lot. Aucun nouveau tirage.",
     "startAlreadyCreated": "Cette partie scellée existe déjà. Ouvrez-la dans vos parties ; aucune deuxième partie ne sera créée.",
     "startFailed": "Impossible de lancer la partie scellée. Vérifiez votre connexion et réessayez.",
     "soloSingleAvailable": "Parties uniques et séries · Unlimited",
     "preparationSides": "Decks requis",
     "fixedPreparation": "Camps fixes",
     "swapPreparation": "Alternance des camps (construire les deux camps)",
-    "preparationModeTitle": "Scellé : humain ou bot",
+    "preparationModeTitle": "Scellé : humain ou ordinateur",
     "opponentMode": "Adversaire",
-    "soloPreparation": "Humain contre bot",
+    "soloPreparation": "Humain contre ordinateur",
     "pvpPreparation": "Humain contre humain",
     "quotaFull": "Le stockage partagé ou la sous-limite solo est plein. Libérez d’abord une place.",
     "createInvitation": "Préparer une invitation",
@@ -5776,5 +5790,8 @@
     },
     "consentRecorded": "Accord enregistré. À deux personnes, l’accord de l’autre est également nécessaire.",
     "buildExpired": "Temps de construction écoulé. Actualisez la préparation et consultez les options disponibles."
+  },
+  "Tutorial": {
+    "botSuggestion": "Afficher la suggestion d’entraînement du bot"
   }
 }

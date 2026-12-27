@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useTranslations } from "use-intl/react";
 import {
   CORP_AI_VARIANTS,
+  corpBotDisplayName,
   isCorpAiVariant,
   type CorpAiVariant,
 } from "@netgrid/shared";
@@ -75,9 +76,9 @@ export function SealedPlayControls({
                   if (isCorpAiVariant(value)) setCorpBot(value);
                 }}
               >
-                {Object.entries(CORP_AI_VARIANTS).map(([id, bot]) => (
+                {(Object.keys(CORP_AI_VARIANTS) as CorpAiVariant[]).map((id) => (
                   <option key={id} value={id}>
-                    {bot.name} {bot.version}
+                    {corpBotDisplayName(id)}
                     {id === "maestro" ? ` · ${t("experimentalBot")}` : ""}
                   </option>
                 ))}

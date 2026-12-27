@@ -21,7 +21,7 @@ import {
   extractCardTitleFromLabel,
   shellTradersAbilityFromPayload,
 } from "./card-titles";
-import { subjectFor, baseChips, categoryFor } from "./wording";
+import { computerSourceForActor, subjectFor, baseChips, categoryFor } from "./wording";
 import {
   summarizeContextCardEffect,
   mergedCardResolverEventEffect,
@@ -88,9 +88,7 @@ export function prepareEvent(
   const sourceTitle = stringValue(payload.sourceTitle);
   const cardDefinitionId = cardDefinitionIdValue(payload.cardDefinitionId);
   const cardText = context.cardText ?? undefined;
-  const isAi = Boolean(
-    stringValue(payload.aiExplanation) || stringValue(payload.aiReasonCode),
-  );
+  const isAi = computerSourceForActor(payload, actor);
   const subject = subjectFor(actor, side, isAi);
   const effect = summarizeContextCardEffect(actionType, cardText);
   const mergedCardResolverEffect = mergedCardResolverEventEffect(event);

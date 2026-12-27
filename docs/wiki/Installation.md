@@ -6,9 +6,9 @@ Install NETGRID if you want to play offline, host friends on your home network o
 
 ## One Windows PC
 
-Download the Windows installer from [GitHub Releases](https://github.com/LevelX2/NETGRID/releases) for a Windows 11 x64 PC. Choose local access to play on that machine. The package includes the runtime and the game AI. Start NETGRID from the launcher and open the game in your browser.
+Download the Windows installer from [GitHub Releases](https://github.com/LevelX2/NETGRID/releases) for a Windows 11 x64 PC. Choose local access to play on that machine. The package includes the runtime and the built-in playing bots. Start NETGRID from the launcher and open the game in your browser.
 
-This is the simplest setup for playing against the AI. You can try both sides without running an internet server.
+This is the simplest setup for playing against the computer. You can try both sides without running an internet server.
 
 ## A home network
 

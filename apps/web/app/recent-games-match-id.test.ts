@@ -6,6 +6,8 @@ import { IntlProvider } from "use-intl/react";
 import { parseFragment, type DefaultTreeAdapterTypes } from "parse5";
 import type { ApiRecentGameResult, ApiRecentSeriesResult } from "@netgrid/shared";
 import de from "../messages/de.json";
+import en from "../messages/en.json";
+import fr from "../messages/fr.json";
 import { RecentGamesPanel } from "../features/recent/RecentGamesPanel";
 
 const standaloneId = "synthetic-standalone-match-0123456789";
@@ -34,9 +36,9 @@ const series: ApiRecentSeriesResult = {
     runnerMatchPoints: 2, corpMatchPoints: 0, finalStateHash: "synthetic-hash",
   }],
 };
-function render(results: (ApiRecentGameResult | ApiRecentSeriesResult)[]) {
+function render(results: (ApiRecentGameResult | ApiRecentSeriesResult)[], locale: "de" | "en" | "fr" = "de") {
   return parseFragment(renderToStaticMarkup(createElement(IntlProvider, {
-    messages: de, locale: "de", timeZone: "UTC", children: createElement(RecentGamesPanel, {
+    messages: {de, en, fr}[locale], locale, timeZone: "UTC", children: createElement(RecentGamesPanel, {
       results, loading: false, error: "", updatedAt: null, accountMode: true, onRefresh: () => {},
     }),
   })));
@@ -53,6 +55,46 @@ function statusText(node: DefaultTreeAdapterTypes.Node): string[] {
 const globalsCss = readStylesheet(new URL("./globals.css", import.meta.url));
 
 describe("recent game match IDs", () => {
+  it.each([
+    ["de", "Korp-Bot", "Runner-Bot", "Computer A", "Computer B"],
+    ["en", "Corp bot", "Runner bot", "Computer A", "Computer B"],
+    ["fr", "Bot de la Corpo", "Bot du Runner", "Ordinateur A", "Ordinateur B"],
+  ] as const)("uses actual computer roles and never reclassifies a human name in %s", (locale, corpBot, runnerBot, computerA, computerB) => {
+    const namedHuman: ApiRecentGameResult = {
+      ...standalone,
+      matchMode: "human_runner_vs_corp_ai",
+      runner: { ...standalone.runner, displayName: "Runner-KI", identityKind: "account" },
+      corp: { ...standalone.corp, displayName: "Korp-KI", identityKind: "ai" },
+    };
+    const text = visibleText(render([namedHuman], locale));
+    expect(text).toContain("Runner-KI");
+    expect(text).toContain(corpBot);
+    expect(text).not.toContain("Korp-KI");
+    expect(text).not.toContain(runnerBot);
+    const reverse = { ...namedHuman, matchMode: "human_corp_vs_runner_ai" as const,
+      runner: { ...namedHuman.runner, identityKind: "ai" as const },
+      corp: { ...namedHuman.corp, identityKind: "account" as const },
+    };
+    const reverseText = visibleText(render([reverse], locale));
+    expect(reverseText).toContain(runnerBot);
+    expect(reverseText).toContain("Korp-KI");
+    expect(reverseText).not.toContain("Runner-KI");
+    const computerSeries: ApiRecentSeriesResult = {
+      ...series, matchMode: "ai_vs_ai",
+      players: { player_a: { ...series.players.player_a, displayName: "KI A", identityKind: "ai" }, player_b: { ...series.players.player_b, displayName: "KI B", identityKind: "ai" } },
+      games: [
+        series.games[0]!,
+        { ...series.games[0]!, matchId: "swapped", gameNumber: 2, runnerPlayer: "player_b", corpPlayer: "player_a" },
+      ],
+    };
+    const seriesText = visibleText(render([computerSeries], locale));
+    expect(seriesText).toContain(computerA);
+    expect(seriesText).toContain(computerB);
+    expect(seriesText).not.toContain("KI A");
+    expect(seriesText).not.toContain("KI B");
+    expect(seriesText).toContain(computerA + (locale === "de" ? " als Runner" : locale === "en" ? " as Runner" : " comme Runner"));
+  });
+
   it("renders the complete standalone and series-game match IDs", () => {
     const text = visibleText(render([standalone, series]));
     expect(text).toContain(standaloneId);

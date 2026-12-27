@@ -80,7 +80,9 @@ export function routeSupport(
         (profileId === "runner-ai-v0.9-normal" ||
           profileId === "runner-ai-v0.9-hard")
       ) {
-        return { goal, method, level: "partial", scope: "immediateHit" };
+        // A single prepared finish is a profile capability, not a
+        // connected execution of the leading strategy.
+        return { goal, method, level: "unverified", scope: "immediateHit" };
       }
       return { goal, method, level: "unverified" };
     }),

@@ -3,7 +3,7 @@
 Current state · 27 December 2026
 
 NETGRID is a private web application for rules-driven play. It supports
-human and AI players, local and private network matches, a card catalogue,
+human and computer players, local and private network matches, a card catalogue,
 a deck library, SQLite storage, replay, undo and private game analysis.
 The visible product version is **V1.0**. A build uses `1.0.<count>` where
 `git rev-list --count HEAD` supplies the count. The
@@ -45,10 +45,17 @@ The analysis covers 139 standard decks, 65 Runner and 74 Corp. The editor
 uses the same card facts for account, guest and imported lists. It shows
 victory paths, competing approaches and constraints in German, English
 and French. [Match setup](../architecture/deck-library/first-blood-fb-05.md)
-shows four levels of AI support for each leading route of a selected AI
-deck. The limited Faked Hit hint covers only the immediate win. Publicity
-through runs or Connections remains unverified. These experimental routes
-stay playable. The display does not change AI decisions.
+shows four levels of deck strategy support for each leading route of a
+selected computer-controlled deck. A sole `immediateHit` profile observation
+leaves the overall Faked Hit route unverified, including Alpha / 14 Mantis;
+the prepared single-hit wins remain visible as evidence details. Publicity
+through runs or Connections remains unverified absent further bound evidence.
+The technical `aiPlayable` contract remains independent. The display does not
+change bot decisions or block a legally playable start. The
+[UI terminology contract](../architecture/localization/translatable-ui.md#computer-player-terminology)
+separates humans, computer players and bots; the
+[local Firefox/screenshot matrix](../architecture/ui/bot-terminologie-abnahme.md)
+records the outstanding visual acceptance.
 
 The first section of [Phase 2](../architecture/deck-library/projekt-first-blood-phase-2.md)
 is integrated locally. [FB-07](../architecture/deck-library/first-blood-fb-07.md)

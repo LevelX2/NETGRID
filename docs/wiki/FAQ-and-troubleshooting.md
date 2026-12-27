@@ -36,7 +36,7 @@ Keep the original tab open while the game reconnects. If you need to reopen it, 
 
 ### Is there an interactive tutorial?
 
-NETGRID doesn’t have an interactive tutorial yet. [Your first game](Your-first-game.md) shows you how to set up a practice game against the AI and walks you through a run. You can open it in a second tab while you wait for a player slot.
+NETGRID doesn’t have an interactive tutorial yet. [Your first game](Your-first-game.md) shows you how to set up a practice game against the computer and walks you through a run. You can open it in a second tab while you wait for a player slot.
 
 ### Why is the other side deciding on my turn?
 
@@ -50,7 +50,7 @@ Check which ICE you are encountering, which types the breaker can affect and whe
 
 ### Why is my saved deck missing?
 
-Check the selected side and card sets. Open the deck and choose **Validate** for the intended format. A saved deck can still fail the deck size, agenda or copy limits. An AI deck also needs AI support for its cards. [Check the numbers](Deck-building.md#check-the-numbers).
+Check the selected side and card sets. Open the deck and choose **Validate** for the intended format. A saved deck can still fail the deck size, agenda or copy limits. A computer-controlled deck also needs technical playability (`aiPlayable`). [Check the numbers](Deck-building.md#check-the-numbers). A separate [Deck strategy support](Deck-building.md#deck-strategy-support) notice describes the evidence for the selected bot’s strategy and does not prevent an otherwise legal start.
 
 ### Where did my scans go?
 

@@ -52,6 +52,8 @@ import type { ReplayBoardSettings } from "../replay/replay-board-settings";
 import type { useGameplayPreferences } from "../settings/useGameplayPreferences";
 
 const NO_ACTIONS: LegalAction[] = [];
+import { computerParticipantName } from "../games/public-games-model";
+
 const NO_IDS = new Set<string>();
 const SIDES = ["corp", "runner"] as const satisfies readonly Side[];
 const noAction = () => undefined;
@@ -108,6 +110,7 @@ export function SpectatorTable({
 }) {
   const t = useTranslations("Replay");
   const handT = useTranslations("Spectate");
+  const boardT = useTranslations("Board.page");
   const { publicEvents, openHands } = match;
   const view = match.playerViews[perspective];
   const otherSide = opponentSide(view.side);
@@ -162,8 +165,12 @@ export function SpectatorTable({
   const toggleScoreArea = (side: Side) =>
     setScoreAreaOpen((current) => ({ ...current, [side]: !current[side] }));
   const names: Record<Side, string> = {
-    runner: match.participantNames.runner ?? t("side.runner"),
-    corp: match.participantNames.corp ?? t("side.corp"),
+    runner: match.aiSides.includes("runner")
+      ? computerParticipantName("runner", boardT("runnerAi"), match.participantNames.runner)
+      : match.participantNames.runner ?? t("side.runner"),
+    corp: match.aiSides.includes("corp")
+      ? computerParticipantName("corp", boardT("corpAi"), match.participantNames.corp)
+      : match.participantNames.corp ?? t("side.corp"),
   };
 
   // A closed hand is a number, not a row of identical card backs.

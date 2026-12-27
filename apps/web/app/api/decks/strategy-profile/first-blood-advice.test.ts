@@ -69,25 +69,31 @@ describe("private match advice", () => {
       "standard_runner_trq14_a5_3",
       "standard_runner_trq14_a5_4",
     ]) {
-      const current = matchAdvice(input(id), "");
-      expect(current, id).toMatchObject({
-        status: "ready",
-        warnings: [],
-        support: [
-          {
-            method: "runner_direct_publicity",
-            goal: "bad_publicity",
-            level: "partial",
-            scope: "immediateHit",
-          },
-        ],
-      });
-      expect(
-        matchAdvice(
-          { ...input(id), list: { source: "local", deck: copy(id) } },
-          "",
-        ),
-      ).toEqual(current);
+      for (const difficulty of ["normal", "hard"] as const) {
+        const current = matchAdvice({ ...input(id), difficulty }, "");
+        expect(current, id).toMatchObject({
+          status: "ready",
+          warnings: [],
+          support: [
+            {
+              method: "runner_direct_publicity",
+              goal: "bad_publicity",
+              level: "unverified",
+              scope: "immediateHit",
+            },
+          ],
+        });
+        expect(
+          matchAdvice(
+            {
+              ...input(id),
+              difficulty,
+              list: { source: "local", deck: copy(id) },
+            },
+            "",
+          ),
+        ).toEqual(current);
+      }
     }
     for (const id of [
       "standard_runner_trq17_a2_1",
@@ -116,6 +122,9 @@ describe("private match advice", () => {
     expect(matchAdvice({ ...input(), difficulty: "easy" }, "")).toMatchObject({
       support: [{ level: "unverified" }],
     });
+    expect(
+      matchAdvice({ ...input(), difficulty: "easy" }, ""),
+    ).not.toHaveProperty("support.0.scope");
     expect(matchAdvice(input(), "another-build")).toMatchObject({
       support: [{ level: "unverified" }],
       warnings: [],
@@ -202,7 +211,7 @@ describe("private match advice", () => {
     vi.stubEnv("NETGRID_FIRST_BLOOD_SOFTWARE", "");
     expect(await (await submit()).json()).toMatchObject({
       warnings: [],
-      support: [{ level: "partial" }],
+      support: [{ level: "unverified", scope: "immediateHit" }],
     });
     vi.stubEnv("NETGRID_FIRST_BLOOD_SOFTWARE", verified);
     const response = await submit();

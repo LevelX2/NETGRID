@@ -317,6 +317,7 @@
 }
 .replaySharingChoice {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
   padding: 10px 14px;
   min-width: 0;

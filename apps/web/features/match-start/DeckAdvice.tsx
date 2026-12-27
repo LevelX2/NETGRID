@@ -87,10 +87,6 @@ export function AdviceText({
 
   const secondary = result.warnings.filter((w) => w.secondary);
   const route = ({ goal, method, level, scope }: RouteSupport) => {
-    const experimental =
-      level === "partial" ||
-      level === "unsupported" ||
-      (level === "unverified" && goal === "bad_publicity");
     return (
       <div key={method} className="deckAdviceRoute" data-support={level}>
         <strong className="deckAdviceLevel">{t(level)}</strong>
@@ -100,22 +96,30 @@ export function AdviceText({
           : goals(goal)}
         {" · "}
         {methods(method)}
-        {scope === "immediateHit" && <p>{t("immediateHit")}</p>}
-        {level === "unverified" && goal === "bad_publicity" && (
-          <p>{t("publicityUnknown")}</p>
-        )}
+        {level === "supported" && <p>{t("supportedExplanation")}</p>}
+        {level === "partial" && <p>{t("limited")}</p>}
         {level === "unsupported" && <p>{t("blocked")}</p>}
-        {level === "partial" && !scope && <p>{t("limited")}</p>}
+        {level === "unverified" && goal === "bad_publicity" && (
+          <p>
+            {t(
+              scope === "immediateHit"
+                ? "immediateHitUnknown"
+                : "publicityUnknown",
+            )}
+          </p>
+        )}
+        {scope === "immediateHit" && (
+          <details>
+            <summary>{t("evidence")}</summary>
+            <p>{t("immediateHit")}</p>
+            <p>{t("immediateHitScope")}</p>
+          </details>
+        )}
         {result.warnings
           .filter((w) => !w.secondary && w.method === method)
           .map((w) => (
             <p key={w.reason}>{t(w.reason)}</p>
           ))}
-        {experimental && (
-          <p>
-            <strong>{t("experimental")}</strong>
-          </p>
-        )}
       </div>
     );
   };
@@ -133,17 +137,16 @@ export function AdviceText({
           </>
         )}
       </div>
+      <p className="meta">{t("technical")}</p>
       {result.support.map(route)}
       {!result.support.length && (
         <div className="deckAdviceRoute" data-support="unverified">
           <strong className="deckAdviceLevel">{t("unverified")}</strong>
           {" · "}
           {plan("open")}
+          <p>{t("unknown")}</p>
         </div>
       )}
-      {result.support.some(
-        (r) => r.level === "unverified" && r.goal !== "bad_publicity",
-      ) && <p>{t("unknown")}</p>}
       {secondary.length > 0 && (
         <details>
           <summary>{t("secondary")}</summary>

@@ -8,7 +8,7 @@ Play on a **phone, tablet or desktop**. Use touch controls to arrange your cards
 
 **New to the beta?** Click **Play online** above and choose **Register**. If prompted, follow the link in your email. Then pick a username, display name and password. You’re signed in automatically. You don’t need an invitation code or a download. If all slots are taken, you can still register and [wait for a slot](FAQ-and-troubleshooting.md#what-if-the-beta-server-is-full).
 
-**Playing solo?** Open **Play → Human vs AI** as the Runner or the Corp. You can [review your game afterwards](AI-and-replays.md#review-a-finished-game). A [local Windows installation](Installation.md#one-windows-pc) also lets you [watch two AIs play](AI-and-replays.md#watch-a-game).
+**Playing solo?** Open **Play → Human vs Computer** as the Runner or the Corp. You can [review your game afterwards](AI-and-replays.md#review-a-finished-game). A [local Windows installation](Installation.md#one-windows-pc) also lets you [watch two computer players](AI-and-replays.md#watch-a-game).
 
 **Playing with a friend?** [Create a private lobby and share its link](Your-first-game.md#invite-a-friend). If you’ve received a link, open it in your browser and sign in on the same server.
 
@@ -26,9 +26,10 @@ Play on a **phone, tablet or desktop**. Use touch controls to arrange your cards
 | Guide | What you can do |
 | --- | --- |
 | [Card sets and formats](Card-sets-and-formats.md) | Choose your card pool and compare Unlimited, Revised Constructed and 1/15. |
-| [Deck building](Deck-building.md) | Adapt a standard deck and check why a saved deck may be unavailable. |
+| [Deck building](Deck-building.md) | Adapt a standard deck, understand strategy support and check eligibility. |
+| [Sealed](Sealed.md) | Build from a dealt pool and play a human or computer opponent. |
 | [Personal card images](Personal-card-images.md) | Use your own scans, switch artwork and keep a backup. |
-| [AI and replays](AI-and-replays.md) | Review a decision from either side and see where AI vs AI is available. |
+| [Computer play and replays](AI-and-replays.md) | Review a decision from either side and see where Computer vs Computer is available. |
 
 ### Hosting and help
 
@@ -41,10 +42,10 @@ Play on a **phone, tablet or desktop**. Use touch controls to arrange your cards
 
 | Guide | What you can do |
 | --- | --- |
-| [How the AI makes decisions](How-the-AI-makes-decisions.md) | Explore a run from each side's point of view and see why a plan can change. |
-| [Technical overview](Technical-overview.md) | Follow an action through the engine and see what each player and the AI can know. |
+| [How the bots make decisions](How-the-AI-makes-decisions.md) | Explore a run from each side's point of view and see why a plan can change. |
+| [Technical overview](Technical-overview.md) | Follow an action through the engine and see what each human or computer player can know. |
 | [Release History](Release-History.md) | Explore published releases, highlights and downloads. |
 | [Update History](https://github.com/LevelX2/NETGRID/wiki/Update-History) | Follow daily improvements, new features and bug fixes. |
-| [Roadmap](Roadmap.md) | Explore plans for the interface, AI, Sealed, Draft, tournaments, rankings and updates. |
+| [Roadmap](Roadmap.md) | Explore plans for the interface, bots, Sealed, Draft, tournaments, rankings and updates. |
 
 [Project overview](https://github.com/LevelX2/NETGRID#readme) · [Releases and downloads](https://github.com/LevelX2/NETGRID/releases)

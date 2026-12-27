@@ -213,7 +213,7 @@ function ReplayContent({
         ...aiParticipantNames(replay.metadata.matchMode, {
           runner: boardT("runnerAi"),
           corp: boardT("corpAi"),
-        }),
+        }, replay.metadata.participantNames),
       }
     : {};
   const frames = replay?.frames ?? [];

@@ -29,6 +29,16 @@ describe("AI names in public games and replays", () => {
   ] as const)("only labels AI seats in %s", (mode, expected) => {
     expect(aiParticipantNames(mode, labels)).toEqual(expected);
   });
+  it("preserves known program names only on actual computer seats and normalizes historical generic names", () => {
+    const labels = { runner: "Bot du Runner", corp: "Bot de la Corpo" };
+    const named = { runner: "Maestro 0.1", corp: "Oldboy 0.9" };
+    expect(aiParticipantNames("human_vs_human", labels, named)).toEqual({});
+    expect(aiParticipantNames("human_runner_vs_corp_ai", labels, named)).toEqual({ corp: "Oldboy 0.9" });
+    expect(aiParticipantNames("human_runner_vs_corp_ai", labels, { corp: "OldBoy 0.9" })).toEqual({ corp: "Oldboy 0.9" });
+    expect(aiParticipantNames("human_corp_vs_runner_ai", labels, named)).toEqual({ runner: "Bot du Runner" });
+    expect(aiParticipantNames("ai_vs_ai", labels, { runner: "Runner-KI", corp: "Maestro 0.1" })).toEqual({ runner: "Bot du Runner", corp: "Maestro 0.1" });
+    expect(aiParticipantNames("ai_vs_ai", labels, { runner: "Runner-KI", corp: "Corp-KI" })).toEqual(labels);
+  });
 });
 
 function entry(

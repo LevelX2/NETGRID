@@ -693,7 +693,11 @@
   margin: 3px 0 0;
 }
 .deckAdvice summary {
+  width: fit-content;
+  padding-block: 4px;
   cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
 }
 .standardDeckGuidePurpose {
   display: grid;

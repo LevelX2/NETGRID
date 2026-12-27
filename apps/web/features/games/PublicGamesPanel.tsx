@@ -254,6 +254,9 @@ function PublicGameCard({
   const aiNames = aiParticipantNames(entry.matchMode, {
     runner: boardT("runnerAi"),
     corp: boardT("corpAi"),
+  }, {
+    ...entry.participantNames,
+    ...(entry.result ? { corp: entry.result.corp.displayName, runner: entry.result.runner.displayName } : {}),
   });
   const participants = publicMatchParticipants(entry).map((player) => ({
     ...player,

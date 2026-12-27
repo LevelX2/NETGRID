@@ -51,7 +51,7 @@ test.describe("Spielablauf im Browser", () => {
     await openApp(page);
     const advanced = page.getByTestId("advanced-match-options");
     const hideDeck = advanced.getByRole("checkbox", {
-      name: "Name und Symbol des KI-Decks ausblenden",
+      name: "Name und Symbol des gegnerischen Decks ausblenden",
     });
     await advanced.locator("summary").click();
     await expect(hideDeck).toHaveCount(0);
@@ -62,7 +62,7 @@ test.describe("Spielablauf im Browser", () => {
     await page.getByLabel("Deine Seite").selectOption("runner");
     await advanced.getByLabel("Seed").fill("hidden-deck-e2e");
     await advanced
-      .getByLabel("KI-Decks", { exact: true })
+      .getByLabel("Computer-Decks", { exact: true })
       .selectOption("seeded_random");
     await hideDeck.check();
     const created = page.waitForResponse(
@@ -93,7 +93,7 @@ test.describe("Spielablauf im Browser", () => {
       `Du spielst mit „${runnerDeckName}“.`,
     );
     await expect(details.locator("dl")).toContainText(runnerDeckName);
-    await expect(details).not.toContainText("KI-Deck");
+    await expect(details).not.toContainText("Gegnerisches Deck");
   });
 
   test("Spieleruhr gegen die KI pausiert im Hintergrund und läuft sichtbar weiter", async ({
@@ -144,7 +144,7 @@ test.describe("Spielablauf im Browser", () => {
     await page.locator(".matchDetailsToggle").click();
     const details = page.locator("#match-details-strip");
     await expect(details).toContainText("Eigenes Deck");
-    await expect(details).toContainText("KI-Deck");
+    await expect(details).toContainText("Gegnerisches Deck");
     const fields = details.locator(":scope > :not(.matchStripNotice)");
     await expect(fields.filter({ hasText: runnerDeckName })).toBeVisible();
     await expect(fields.filter({ hasText: corpDeckName })).toBeVisible();
@@ -192,9 +192,9 @@ test.describe("Spielablauf im Browser", () => {
       .first()
       .click();
     await expect(
-      page.getByRole("button", { name: "KI-Schritt" }),
+      page.getByRole("button", { name: "Nächste Aktion" }),
     ).toBeEnabled();
-    await page.getByRole("button", { name: "KI-Schritt" }).click();
+    await page.getByRole("button", { name: "Nächste Aktion" }).click();
     await expect(
       page.locator('[data-testid="opponent-cue"].actor-corp'),
     ).toBeVisible();
@@ -327,7 +327,7 @@ test.describe("Spielablauf im Browser", () => {
       await host.page.locator(".matchDetailsToggle").click();
       const details = host.page.locator("#match-details-strip");
       await expect(details).toContainText("Eigenes Deck");
-      await expect(details).not.toContainText("KI-Deck");
+      await expect(details).not.toContainText("Gegnerisches Deck");
       const fields = details.locator(":scope > :not(.matchStripNotice)");
       await expect(fields.filter({ hasText: runnerDeckName })).toBeVisible();
       await expect(fields.filter({ hasText: corpDeckName })).toHaveCount(0);
