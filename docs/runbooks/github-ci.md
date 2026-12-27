@@ -84,6 +84,34 @@ Bilder. Bis zu vier Kartenbilder werden parallel dekodiert. Identitäten
 und Produktionsbilder werden einzeln geprüft. Die Reihenfolge der Fehler
 und Archivanforderungen folgt weiterhin dem Manifest.
 
+## Bildprüfungen
+
+`Game image checks` und `Production image checks` laufen unabhängig.
+Beide Checkouts lassen die KI-Checkpoints weg. Der erste Job prüft
+Bildmanifeste, Auslieferung, Spielbilder und Aktivierung. Die Aktivierung
+liest und hasht jede Edition. Für bis zu vier verschiedene Inhalte zugleich
+prüft sie die vollständige Dekodierung. Identitäten behalten ihre eigene
+Prüfung. Bei mehreren Dekodierfehlern führt die Manifestreihenfolge.
+Der zweite Job prüft die Produktionsbindungen und die Quellen. Für die
+[Prüfung der Produktionspakete](card-asset-delivery.md#ci-plattformgrenzen-und-nachweis)
+gelten weiter die PR-Pfadauswahl und `verify_production`.
+
+Beim Updatebau verwendet Linux ausschließlich die unter dem gebundenen
+Namen gefundene Indexdatei mit `--index`. Das Werkzeug prüft Pfad, Name,
+Größe, SHA-256, Bildbasis und aktuelle Bindungen. Ein defekter Eintrag
+oder ein fehlender Index bei einem exakten Cachetreffer stoppt den Bau.
+Bei einem Cache ohne passenden Eintrag lädt Linux den öffentlichen Index.
+Der HTTP-Smoke prüft weiter das entpackte Paket mit den Spielbildern.
+
+Vor der Signatur muss auch der anonyme Bezug aus dem öffentlichen,
+unveränderlichen Release samt Tag, Dateiliste und Indexbytes gelingen.
+Bei fehlendem Index im Spielbildjob übernimmt das bereits `assets:delivery`.
+Bei vorhandenem Index läuft dort nach der Aktivierung ein separater
+Online-Schritt. Ein abgelehnter Abruf sperrt die Signatur. Bei einem
+API-Limit zeigt der betreffende Job die Zahl der Metadatenanfragen und
+die verbleibende Quote. Der Linux-Cache erspart dem Paketbau diese
+Abfrage, die unabhängige Prüfung der Quelle bleibt bestehen.
+
 ## Browser-Testaufbau
 
 `corepack pnpm e2e` startet über `scripts/run-e2e.mjs` eigene Server- und

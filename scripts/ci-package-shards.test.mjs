@@ -10,7 +10,73 @@ const repo = path.resolve(import.meta.dirname, "..");
 const workflow = readFileSync(
   path.join(repo, ".github/workflows/ci.yml"),
   "utf8",
-);
+).replaceAll("\r\n", "\n");
+
+test("both image jobs run independently and gate comparison and signing", () => {
+  const job = (name) => {
+    const section = workflow.split("\n  " + name + ":\n")[1];
+    assert.ok(section, name);
+    return section.split(/\n  [\w-]+:\n/)[0];
+  };
+  const game = job("game-images");
+  const production = job("production-images");
+  const gate = job("static-and-contracts");
+  for (const name of ["game-images", "production-images"]) {
+    assert.doesNotMatch(job(name), /\n    needs:/);
+    assert.ok(job(name).includes("!/data/scenarios/ai-decision-checkpoints/"));
+    for (const dependent of [gate, job("regression-comparison")])
+      assert.ok(
+        dependent
+          .match(/needs: \[([^\]]+)\]/)[1]
+          .split(", ")
+          .includes(name),
+      );
+    assert.ok(
+      gate.includes('test "${{ needs.' + name + '.result }}" = success'),
+    );
+  }
+  assert.ok(
+    job("update-packages").includes(
+      "needs: [static-and-contracts, tests, regression-comparison, linux]",
+    ),
+  );
+  assert.ok(game.includes("/data/card-assets/set-covers/art/*.png"));
+  assert.ok(
+    game.includes("pnpm test:display-assets && pnpm test:asset-delivery"),
+  );
+  assert.ok(game.includes("pnpm check:display-assets"));
+  assert.ok(production.includes("fetch-depth: 2"));
+  assert.ok(
+    production.includes("scripts/lib/card-production-bindings.test.mjs"),
+  );
+  assert.ok(
+    production.includes(
+      "inputs.verify_production || github.event_name == 'pull_request'",
+    ),
+  );
+  assert.ok(production.includes("git diff --quiet --no-renames HEAD^1 HEAD"));
+  assert.ok(production.includes("--kind production"));
+  const linux = job("linux");
+  const releaseCondition = linux.match(/\n    if: (.+)/)[1];
+  assert.ok(game.includes(releaseCondition));
+  assert.ok(game.includes("steps.game-assets.outputs.cached-index != 'false'"));
+  assert.ok(
+    game.includes(
+      'node scripts/linux/prepare-game-index.mjs --root "$GITHUB_WORKSPACE"',
+    ),
+  );
+  assert.ok(
+    linux.includes(
+      'if [[ "$GAME_CACHE_HIT" == true || -e "$index" || -L "$index" ]]',
+    ),
+  );
+  assert.ok(linux.includes('args=(--index "$index")'));
+  assert.ok(
+    linux.includes(
+      'node scripts/linux/prepare-game-index.mjs --root "$PWD" --out "$work/game-index" "${args[@]}"',
+    ),
+  );
+});
 
 for (const [directory, count] of [
   ["packages/engine", 3],

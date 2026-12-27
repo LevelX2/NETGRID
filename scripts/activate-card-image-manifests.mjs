@@ -137,22 +137,36 @@ async function validateImages(root, images, report, access) {
           },
         ),
     );
-    for (const { file, digest, bytes, identity } of batch) {
-      const decodeKey = `${identity ? "identity" : "full"}:${digest}`;
-      if (decoded.has(decodeKey)) continue;
-      if (identity)
-        requireBinding(
-          bytes.length >= 20 &&
-            bytes.toString("ascii", 0, 4) === "RIFF" &&
-            bytes.toString("ascii", 8, 12) === "WEBP" &&
-            bytes.readUInt32LE(4) + 8 === bytes.length,
-          "CARD_IMAGE_IDENTITY_INVALID",
-          file,
-          "Ungültiges WebP-Identitätsbild.",
-        );
-      else await validateFullCardImage(bytes, file);
-      decoded.add(decodeKey);
-      report.decoded++;
+    // Every edition above was read and hashed. Decode identical content
+    // only once per validation mode, preserving the first file for diagnostics.
+    const pending = new Map();
+    for (const image of batch) {
+      const key = `${image.identity ? "identity" : "full"}:${image.digest}`;
+      if (!decoded.has(key) && !pending.has(key)) pending.set(key, image);
+    }
+    const unique = [...pending];
+    for (let i = 0; i < unique.length; i += 4) {
+      const group = unique.slice(i, i + 4);
+      const results = await Promise.allSettled(
+        group.map(async ([, { bytes, file, identity }]) => {
+          if (!identity) return validateFullCardImage(bytes, file);
+          requireBinding(
+            bytes.length >= 20 &&
+              bytes.toString("ascii", 0, 4) === "RIFF" &&
+              bytes.toString("ascii", 8, 12) === "WEBP" &&
+              bytes.readUInt32LE(4) + 8 === bytes.length,
+            "CARD_IMAGE_IDENTITY_INVALID",
+            file,
+            "Ungültiges WebP-Identitätsbild.",
+          );
+        }),
+      );
+      // Resolve errors in manifest order, regardless of decoder scheduling.
+      for (const [j, result] of results.entries()) {
+        if (result.status === "rejected") throw result.reason;
+        decoded.add(group[j][0]);
+        report.decoded++;
+      }
     }
   }
 }

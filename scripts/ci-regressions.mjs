@@ -185,6 +185,7 @@ const imagePreparationStep = new Map([
     "Prepare bound game images for activation check",
   ],
   ["Asset checks", "Prepare bound game images for activation check"],
+  ["Game image checks", "Prepare bound game images for activation check"],
   ["Web tests", "Prepare bound game images for Web tests"],
 ]);
 function cleanLine(raw) {
@@ -288,10 +289,11 @@ const aiGroups = (count) =>
     { length: count },
     (_, i) => "AI tests (shard " + (i + 1) + "/" + count + ")",
   );
+const imageChecks = ["Game image checks", "Production image checks"];
 const splitGroups = [
   "Architecture and contracts",
   ...typechecks,
-  "Asset checks",
+  ...imageChecks,
   "Engine tests (shard 1/3)",
   "Engine tests (shard 2/3)",
   "Engine tests (shard 3/3)",
@@ -365,6 +367,16 @@ export function compareRuns(current, runs, jobsFor, logFor) {
       expected = [
         ...names.filter((name) => !typechecks.includes(name)),
         "Typecheck",
+      ];
+    }
+    // Only the old combined job can substitute for both previous image jobs.
+    if (
+      expected.includes(imageChecks[0]) &&
+      baseline.some((job) => job.name === "Asset checks")
+    ) {
+      expected = [
+        ...expected.filter((name) => !imageChecks.includes(name)),
+        "Asset checks",
       ];
     }
     // The last five-way run is comparable only with its entire AI matrix.
