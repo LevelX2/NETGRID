@@ -5480,8 +5480,6 @@ describe("formatChronicleEvent", () => {
       drawCardsAmount: 5,
       drawnCount: 1,
       drawTaxSourceCount: 1,
-      drawTaxCreditsPaid: 0,
-      drawTaxTagsAdded: 0,
       resolvedEffects: [
         {
           effectId: 0,
@@ -5548,9 +5546,11 @@ describe("formatChronicleEvent", () => {
       drawTaxTags: 1,
     });
 
-    expect(formatChronicleEvent(bodyweight, "corp").title).toBe(
+    const initialDraw = formatChronicleEvent(bodyweight, "corp");
+    expect(initialDraw.title).toBe(
       "Der Runner hat Bodyweight™ Synthetic Blood gespielt und eine Karte gezogen.",
     );
+    expect(initialDraw.description ?? "").not.toContain("City Surveillance");
     expect(formatChronicleEffectItems(bodyweight, "corp")).toEqual([]);
     expect(formatChronicleEvent(paid, "corp")).toMatchObject({
       title: "Der Runner-Bot hat 1 Credit für City Surveillance bezahlt.",

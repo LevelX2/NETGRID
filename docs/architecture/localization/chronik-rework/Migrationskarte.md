@@ -1186,6 +1186,10 @@ ihren Nullbeleg. Bei jeder Fortsetzung nennt der gemeinsame Zieheffekt
 die ursprüngliche Quelle. Die Wahl der Korp verrät keine verdeckte Karte.
 Belege in `chronicle-detail-localization.test.ts` zu 291, 307, 369 und 525
 für beide Seiten, Zuschauer, Replay, alle drei Sprachen, Meldungen und Ton.
+- **09a.6a.1** · `agenda-global-random.test.ts` prüft die offene
+Gebühr sowohl bei freier Wahl als auch bei fehlendem Credit. Erst die Antwort
+liefert die tatsächlichen Beträge. `chronicle.test.ts` trennt die erste
+gezogene Karte von der späteren Zahlung.
 - **09a.6b offen** · Rezzen, Verzicht, Ziehgebühr, Prävention und die
 Ersatzwahl einschließlich ihrer tatsächlichen Zusatzmenge prüfen.
 - **09a.6c offen** · Getrennte Folgeaktionen bei Ressourcenkontrolle,
