@@ -86,6 +86,9 @@ export type SearchFundingRoutesParams = {
   maxRoutes?: number;
   /** Current Corp offers, with the Engine's outstanding standard-gain interception. */
   currentCorpCreditGainDebt?: number;
+  /** These heads compete for one resource. A fresh decision must revalidate
+   * the remaining offers after any one of them executes. */
+  mutuallyExclusiveActions?: ReadonlySet<string>;
   /** The owning consumer can reject a credit-covered route whose other
    * quoted resources cannot support its same-turn conversion. */
   acceptRoute?: (route: FundingRoute) => boolean;
@@ -217,7 +220,13 @@ export function searchFundingRoutes(
     }
     return freeGain + Math.ceil(bestGainPerClick * state.remainingClicks);
   };
-  const maxRoutes = Math.max(1, Math.min(32, params.maxRoutes ?? 8));
+  const defaultRoutes = currentCorpSearch
+    ? Math.max(8, currentOptions.length)
+    : 8;
+  const maxRoutes = Math.max(
+    1,
+    Math.min(32, params.maxRoutes ?? defaultRoutes),
+  );
   const queue: SearchState[] = [
     {
       steps: [],
@@ -251,6 +260,14 @@ export function searchFundingRoutes(
         params.demand.targetCredits
     )
       continue;
+    const exclusive = params.mutuallyExclusiveActions;
+    const committed =
+      exclusive?.size &&
+      state.steps.some(
+        (step) => step.actionId !== undefined && exclusive.has(step.actionId),
+      )
+        ? exclusive
+        : undefined;
     for (const option of options) {
       const optionUseCount = state.optionUseCounts.get(option.optionId) ?? 0;
       if (optionUseCount >= option.maximumUses) continue;
@@ -265,6 +282,7 @@ export function searchFundingRoutes(
       const actionId = option.steps.find(
         (step) => step.kind === "legal_action",
       )?.actionId;
+      if (actionId && committed?.has(actionId)) continue;
       if (actionId && state.steps.some((step) => step.actionId === actionId)) {
         const repeatableFromSameOption =
           option.optionId === "action:" + actionId && optionUseCount > 0;
@@ -316,14 +334,20 @@ export function searchFundingRoutes(
     }
   }
 
-  const routes = pruneDominatedRoutes(
-    covered,
-    params.compareEquivalentRoutes,
-  ).slice(0, maxRoutes);
+  // Current Corp offers may consume different cards, layers or pools. The
+  // financial ordering chooses a reference per first action, not the target.
+  const routes = currentCorpSearch
+    ? bestRoutesByHead(covered, params.compareEquivalentRoutes)
+    : pruneDominatedRoutes(covered, params.compareEquivalentRoutes);
   if (routes.length === 0) {
     routes.push(uncoveredRoute(params.demand));
   }
-  const outcome = result(params.demand, routes, params.compareEquivalentRoutes);
+  const outcome = result(
+    params.demand,
+    routes,
+    params.compareEquivalentRoutes,
+    maxRoutes,
+  );
   return currentCorpSearch && examined >= expansionBudget
     ? {
         ...outcome,
@@ -331,6 +355,20 @@ export function searchFundingRoutes(
         evidence: [...outcome.evidence, "corp_funding_search_budget_exhausted"],
       }
     : outcome;
+}
+
+function bestRoutesByHead(
+  covered: FundingRoute[],
+  compare?: SearchFundingRoutesParams["compareEquivalentRoutes"],
+): FundingRoute[] {
+  const best = new Map<string, FundingRoute>();
+  for (const route of covered) {
+    const key = route.steps[0]!.stepId;
+    const prior = best.get(key);
+    if (!prior || compareRoutes(route, prior, compare) < 0)
+      best.set(key, route);
+  }
+  return [...best.values()];
 }
 
 function paymentWindowFundingOption(
@@ -671,10 +709,11 @@ function result(
   demand: CreditDemand,
   routes: FundingRoute[],
   compareEquivalentRoutes?: SearchFundingRoutesParams["compareEquivalentRoutes"],
+  maxRoutes = routes.length,
 ): FundingRouteSearchResult {
-  const sorted = [...routes].sort((left, right) =>
-    compareRoutes(left, right, compareEquivalentRoutes),
-  );
+  const sorted = routes
+    .sort((left, right) => compareRoutes(left, right, compareEquivalentRoutes))
+    .slice(0, maxRoutes);
   return {
     demand,
     routes: sorted,

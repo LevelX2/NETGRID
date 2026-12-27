@@ -6033,10 +6033,15 @@ und Revalidierung beziehen sich auf diesen Beleg.
 `economy-discovery.ts` komponiert die aktuellen endlichen Needs und bindet
 ihre Funding-Routen; `economy-signals.ts` besitzt Investitionen, Auszahlungen,
 Operationen und die Übernahme konkreter Parent-Bedarfe.
-`economy-plan-module.ts` validiert diese Needs und führt Discovery,
-Assessment und Materialisierung aus. `economy-routes.ts` bindet aktuelle
-Actions, Kosten und Auszahlungen; Asset-Payback und installierte Erträge
-liegen ebenfalls im Owner. Typen stehen in `economy-types.ts`.
+`economy-plan-module.ts` steuert die Ermittlung, Bewertung und Ausführung.
+`funding-validation.ts` prüft die Bindung an den jeweiligen Bedarf.
+`economy-routes.ts` bindet aktuelle Aktionen, Kosten und Auszahlungen.
+Der [Aktionsindex](../../../packages/ai/src/actions/current-legal-action.ts)
+gilt für eine Entscheidung. Die [Wirtschaftsbewertung](../../../packages/ai/src/corp/economy/economy-evaluation.ts)
+liefert Prioritäten und Werte auch für die Handplanung.
+Die [Bestrafungskampagne](../../../packages/ai/src/corp/punish/punish-priority.ts)
+bestimmt ihre Priorität für den eigenen Plan und seine Finanzierung.
+Die gemeinsamen Typen stehen in `economy-types.ts`.
 Die Zulassung verlangt das aktuelle Corp-Angebot mit passendem Timingpunkt
 und passender StateVersion. Eine ICE-Liquidation verwendet den Schutzbeleg
 von Defense einmal pro Funding-Kandidat und verlangt nach der Ausführung
@@ -6056,13 +6061,13 @@ und `corp/defense/corp-defense-funding-facts.ts`. Economy erhält aktuelle
 Parent-/Need-/Provider-Bindungen und bestimmt daraus seine Finanzierungsroute;
 es bewertet weder eigene Agenda-Ziele noch globale ICE-Allokation.
 
-Mehrere aktuelle Score-Parents können denselben Funding-Kopf anbieten.
-Solange der bisherige Need weiter gültig und offen ist, verdrängt ein Alias
-mit gleichem Kopf und gleicher Dringlichkeit die laufende Finanzierung nicht.
-Andere Köpfe und dringendere Bedarfe bleiben im vorhandenen Scheduler
-verfügbar; ein erledigter oder ungültiger Need wird freigegeben. Der native
-BBS-Pfad bindet Installation, kostenlosen Rez und beide Abrufe an denselben
-jeweils neu geprüften Bedarf.
+Mehrere aktuelle Bedarfe können dieselbe Auszahlung nutzen. Die Zugplanung
+erhält jeden Zweck mit seiner tatsächlichen Priorität und dem gebundenen
+Empfänger. Bei gleichem Zugwert und gleicher Priorität entscheidet für
+dieselbe Zahlung der noch offene, erneut bestätigte Bedarf des bisherigen
+Plans. Ein erledigter oder ungültiger Bedarf verliert diesen Vorrang.
+Bei der BBS-Flüsterkampagne bleiben die Installation, der kostenlose Rez und
+beide Auszahlungen an denselben jeweils neu geprüften Bedarf gebunden.
 
 Die Wirtschaftlichkeitsprüfung einer Kampagne mit endlichem Pool bilanziert
 die tatsächlichen Restklicks und den privaten Engine-Ausblick für die zwei
@@ -6591,92 +6596,52 @@ keinen mehrzügigen Economy-Parent, setzt kein erreichtes Ziel zurück,
 behauptet keinen Fortschritt für Score, Remote oder Defense und darf keinen
 blockierten Vordergrundplan oder fehlenden Provider verdecken.
 
-### Bekannte Grenzen bei der Wahl der Geldquelle
+### Wahl der Geldquelle und des Finanzierungszwecks
 
-Die folgenden kontrollierten Stellungen auf `83934ebca4e` zeigen, welche
-Angebote `corp.economy` weitergibt und wie der Zugplaner sie vergleicht.
-Die Replays bestätigen die Engine-Ergebnisse. Die Häufigkeit im
-Selbstspiel ist offen. Ausgangsdecks sind *Cheap Bag of Tricks* und *R&D Express*
-im Format Unlimited mit dem Seed `review-corp-economy`. Für Helix und
-Syd Meyer ersetzen jeweils drei Kopien der geprüften Karte die drei
-BBS-Flüsterkampagnen.
+Für eine geprüfte, bedingungslose Geldoperation zählt, ob nach **einer**
+aktuellen Einkommensaktion der Preis und der nötige Klick verfügbar sind.
+Der Grundcredit und zugelassene Auszahlungen sichtbarer Karten können
+dieselbe Operation vorbereiten. Jede Alternative bindet ihre eigene Aktion,
+die konkrete Operationskarte und den verfügbaren Kontostand nach Pfändung.
+Der Betrag darf den Preis übersteigen. Nach der Auszahlung muss die Engine
+die Operation neu anbieten. Ein vollständig gepfändeter Grundcredit ist
+keine Vorbereitung. Für den Teilfortschritt einer Reserve zählt ebenfalls
+der tatsächlich verfügbare Zuwachs. Bei offener Schuld kann eine Folge
+mehrerer Schritte diesen Zuwachs belegen.
 
-**Operationsvorbereitung.** Vier Credits, zwei Klicks, nur Forderungseinzug
-in HQ und eine aktive Helix R-4. Beide Einstiege erreichen die Suche.
-Nur der [Grundcredit](../../../packages/ai/src/corp/economy/economy-signals.ts#L1637)
-erhält den Zweck „Operation vorbereiten“. Der
-[Geldauftrag](../../../packages/ai/src/plans/corp-funding-orders.ts#L68)
-verlangt, dass der Kontostand nach dem Geldklick dem Preis exakt
-entspricht. Oldboy und Maestro nehmen
-den Grundcredit und spielen die Operation (4 → 5 → 9). Helix erlaubt
-4 → 7 → 11 bei gleichem Klickverbrauch, gleicher Hand und unveränderter
-aktiver Quelle. Maestro sieht beide Endbeträge. Der
-[Liquiditätswert](../../../packages/ai/src/simulation/corp-linear-comparison.ts#L80)
-ist nach oben begrenzt und der [Gleichstand](../../../packages/ai/src/simulation/corp-plan-ranking.ts#L162)
-belässt die Vorauswahl. Ohne die Operation oder bei drei Startcredits
-wählten beide Helix.
+Bei wiederholbarem Einkommen für einen Klick ohne zusätzliche Kosten
+oder Verbrauch der Quelle erhöht der Überschuss den Wert der Vorbereitung.
+Entnahmen aus einem endlichen Vorrat, der Verbrauch einer Karte und
+ICE-Verkäufe haben eigene Folgen. Die [Finanzierungssuche](../../../packages/ai/src/plans/funding-route.ts)
+behält für die Corp je möglicher erster Aktion den besten belegten Weg im
+Suchbudget. Bei gleicher Klickzahl können mehrere garantierte Wege zum
+selben Bedarf in die Zugplanung gelangen. Spezielle Aufbau- und
+Auszahlungsfolgen behalten ihre eigenen Bindungen.
 
-**Pfändung.** Wird der nächste Credit gepfändet, setzt dieselbe
-Vorbereitung weiterhin fünf Credits an. Der Grundcredit tilgt nur die Schuld.
-Der [Geldauftrag](../../../packages/ai/src/plans/corp-funding-orders.ts#L32)
-erkennt den fehlenden Zufluss. Die Vorbereitung erhält trotzdem Punkte.
-Beide Bots spielen Grundcredit und Helix (4 → 4 → 7). Nach Helix wäre
-Forderungseinzug ausführbar (4 → 6 → 10). Die Hand unterscheidet sich hier.
-Auch beim [Teilziel der Reserve](../../../packages/ai/src/corp/economy/economy-routes.ts#L563)
-fehlt der Abzug. Mit null Credits, einem Klick und derselben Pfändung fehlen
-drei Credits für Rauschwall vor F&E. Nachtschicht liefert einen Credit
-und eine Karte. Die Suche prüft ein Teilziel von zwei Credits.
-Der Schutzbedarf bleibt `uncovered`, obwohl ein Credit sicher ist.
-Die Operation selbst bleibt separat wählbar.
+Jeder einzeln von Defense freigegebene ICE-Verkauf hat eine eigene
+Zielbindung. Der freie Strategievergleich erhält Position, Erlös und
+die verbleibenden Schichten mit sichtbarer Stärke und Zahl der
+Subroutinen. Kartenkennungen bleiben in der internen Bindung.
+Nach einem Verkauf braucht die Planung einen neuen Schutzbeleg.
+Die [Prioritätsregeln](corp-linear-evaluation.md#wann-darf-ein-weg-entfallen)
+gelten weiter. Bei einer akuten P2-Pflicht vergleicht die Zugplanung die
+zulässigen Wege. Maestro darf diese Pflicht nicht für einen freiwilligen
+Zug aufheben.
 
-**Verkauf von ICE.** Bei null Credits und einem Klick fehlen vier Credits
-für Hüter vor F&E. Vor dem Außenfort mit den aktiven Syd-Meyer-Megamärkten
-liegen Zwickmühle und Rauschwall. Die Verteidigung bestätigt für beide ICE
-jeweils einzeln `preserved`. Beide Verkäufe bringen vier Credits. Die
-[Zulassung](../../../packages/ai/src/corp/economy/economy-routes.ts#L388)
-behält das erste Ziel. Eine Umkehr der Kandidatenliste ändert, welches
-ICE der Planer verkaufen kann. Für diesen Fall und die Teilreserve stand
-der Runner bei vier von fünf Punkten.
+Die [Tests mit der Rules Engine](../../../packages/ai/src/corp/economy/funding-alternatives.native.test.ts)
+prüfen die Angebote bis zur Auswahl und den ausgeführten Zug per Replay.
+Mit vier Credits, zwei Klicks, aktiver Helix R-4 und Forderungseinzug
+sieht Maestro beide Folgen 4 → 5 → 9 und 4 → 7 → 11.
+Im linearen Vergleich erhalten beide Folgen denselben Wert. Die
+Vorauswahl entscheidet zugunsten von Helix. Oldboy und Maestro nehmen
+diesen Weg. Bei einem Credit Pfändung bleibt 4 → 6 → 10.
 
-**Gleicher Geldklick für verschiedene Zwecke.** Der Runner hat vier von
-sieben Punkten. Die Corp hat drei Klicks, null Credits, die Karte *Leerer
-Seelenkiller* in HQ und einen ungerezzten Rauschwall vor F&E. Beide Bots
-erhalten zunächst die Verteidigung (P2) und die Falle (P5). Nach dem
-ersten Grundcredit bleibt nur P2. Der [Filter](../../../packages/ai/src/corp/economy/economy-discovery.ts#L375)
-behandelt die beiden leeren Felder `delegatedPriorityClass` als
-Gleichstand und übersieht die
-[wirksame Priorität](../../../packages/ai/src/corp/economy/economy-plan-module.ts#L644)
-in `parentPriorityClass`. In einer Gegenprobe mit Zwickmühle vor F&E
-und einem gezielt über den Zugwechsel beibehaltenen P5-Auftrag entfiel
-umgekehrt P2. Beim regulären Zugwechsel ersetzte der Zugabschluss diesen
-Auftrag und beide Zwecke blieben verfügbar.
-
-**Prüfkriterien für Änderungen.** Für jeden Geldweg den
-[verfügbaren Betrag nach Tilgung](../../../packages/ai/src/plans/turn-projection.ts#L1646)
-und die verbleibenden Klicks bestimmen. Eine bezahlbare Folge darf auch
-mit Überschuss ihren Zweck behalten. Teilfortschritt und Restlücke getrennt
-ausweisen. Je Verkaufsvariante höchstens ein ICE binden und nach der
-Ausführung den Schutz neu prüfen. Unterschiedliche Zwecke, Ziele und
-Verbrauchsfolgen bis zum [gemeinsamen Vergleich](corp-linear-evaluation.md#wann-darf-ein-weg-entfallen)
-erhalten. Mehr freie Credits entscheiden nur dann allein, wenn alle
-übrigen relevanten Folgen nachweislich gleichwertig sind.
-
-**Gemeinsam genutzte Berechnungen.** Bei der Operationsvorbereitung bauten
-[Aufbau](../../../packages/ai/src/corp/economy/economy-signals.ts#L256),
-[Operation](../../../packages/ai/src/corp/economy/economy-signals.ts#L1175),
-[Auszahlung](../../../packages/ai/src/corp/economy/economy-signals.ts#L1336)
-und [Ausführungsprüfung](../../../packages/ai/src/corp/economy/economy-routes.ts#L774)
-jeweils denselben Index der legalen Aktionen auf. Der letzte Pfad nutzt
-bereits `decisionDerivedValue`. Ein gemeinsamer Zugriff pro Entscheidung
-würde alle vier abdecken. Den Wert der Vorbereitung berechnen
-[Planmodul](../../../packages/ai/src/corp/economy/economy-plan-module.ts#L712),
-[Route](../../../packages/ai/src/corp/economy/economy-routes.ts#L1047) und
-[Handplanung](../../../packages/ai/src/corp/hand-management/hand-draw-arbitration.ts#L467)
-mit derselben Formel. Diese Berechnung gehört zur Wirtschaft. Die
-[Priorität einer Bestrafung](../../../packages/ai/src/corp/punish/punish-campaign-plan-module.ts#L82)
-gehört zur Kampagne und wird bei der
-[Finanzierung](../../../packages/ai/src/corp/economy/economy-signals.ts#L1966)
-erneut berechnet.
+Die Tests unterscheiden zwischen einer vorgelegten und einer mit
+Punkten bewerteten Alternative. Bei der Finanzierung einer Agenda
+erhalten beide ICE-Verkäufe einen eigenen Wert. Bei der Falle gelangen
+beide Ziele in die Auswahl, die lineare Bewertung deckt diesen Zweck
+jedoch nicht ab. Weitere Fälle prüfen Nachtschicht für eine Teilreserve
+sowie Verteidigung und Falle beim selben Grundcredit.
 
 ## 7. `corp.punish_campaign`
 

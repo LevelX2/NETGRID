@@ -228,6 +228,7 @@ function strategicPurpose(x: ReturnType<typeof describeStrategyLine>) {
     o.remote?.phase,
     o.funding?.target,
     o.funding?.gain,
+    o.iceSale,
     o.immediate,
     o.protection,
     o.forecast.reserve,
@@ -546,6 +547,12 @@ export function compareCorpStrategies(
     // Equal visible features can precede different owner-checked paths.
     // Keep these siblings in insertion order without sorting by private IDs.
     const prior = distinct.get(key);
+    if (
+      prior &&
+      item.option.iceSale &&
+      item.binding.invocation !== prior.binding.invocation
+    )
+      key += "#sale" + distinct.size;
     if (
       prior &&
       purposes?.has(item) &&
