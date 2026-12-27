@@ -52,7 +52,9 @@ function options(input: AiDecisionInput, action?: LegalAction) {
   const decline = choice.options.find(
     (o) => o.id === "decline" && o.selectable !== false,
   );
-  return decline && alternatives.length
+  // A protected pass is a complete offer with no target. Never interpret
+  // a malformed paid alternative as a forced pass.
+  return decline && alternatives.length + 1 === choice.options.length
     ? { choice, action: bound, alternatives, decline }
     : undefined;
 }
@@ -98,14 +100,14 @@ export function runnerBadPublicityDefenseSignal(
         a.id.localeCompare(b.id),
     );
   const selected = ranked[0];
-  const anchor = selected ?? current.alternatives[0]!;
+  const anchor = selected ?? current.alternatives[0];
   return [
     {
       kind: "generic",
       defenseId: "runner-bad-publicity:" + current.choice.choiceId,
-      serverId: anchor.server,
+      serverId: anchor ? anchor.server : "unknown",
       phase: "resolve_runner_bad_publicity",
-      sourceDefinitionIds: [anchor.definition],
+      sourceDefinitionIds: anchor ? [anchor.definition] : [],
       actionIds: [current.action.actionId],
       urgent: true,
       value: 1000,

@@ -121,6 +121,7 @@ export function executeOnPlayCardImplementationAbility(
       stage,
     };
   };
+  let publicitySuspended = false;
   const result = executeCardImplementationEffects(
     state,
     {
@@ -158,7 +159,11 @@ export function executeOnPlayCardImplementationAbility(
         );
         return effectSuspended;
       },
+      suspendForBadPublicity: () => {
+        publicitySuspended = true;
+      },
       isEffectSuspended: () =>
+        publicitySuspended ||
         damageSuspended ||
         effectSuspended ||
         runnerDrawSuspended ||
@@ -588,6 +593,22 @@ export function executeOnPlayCardImplementationAbility(
         : "hardware_reveal_choice",
     );
   if (result.suspendedAtEffectIndex !== undefined) {
+    if (publicitySuspended) {
+      // The offer projects the whole Prep. Neither the uncredited point nor
+      // the pending damage is a result of this transition.
+      for (const payload of [legalAction.payload, originAction.payload]) {
+        if (!payload) continue;
+        delete payload.badPublicityAdded;
+        delete payload.damageType;
+        delete payload.damageAmount;
+        delete payload.preventableDamage;
+        delete payload.unpreventableDamage;
+      }
+      const next = result.suspendedAtEffectIndex + 1;
+      if (next < ability.effects.length)
+        suspendRunner(next, result.creditGainOrdinal, "effects");
+      return;
+    }
     if (damageSuspended) {
       const damageId = damageResolved
         ? state.pendingFirstDamageRewards?.damageId

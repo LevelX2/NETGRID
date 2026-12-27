@@ -81,6 +81,12 @@ This happens when preventable damage exceeds your grip size or you face
 meat damage during the Corp's turn. Passing keeps the contents of your grip
 private until the rules reveal cards.
 
+As the Corp, you also get a chance to pass when the Runner would give you
+bad publicity, even if you have no way to prevent it. Rezzing Department of
+Plausible Deniability alone does not prevent a point. Before Faked Hit deals
+damage, you must pay for prevention and trash a rezzed Sysop to stop the
+point. If the Corp reaches seven, the Runner wins even if the damage is lethal.
+
 When you have a face-down resource, damage prevention and tag avoidance can
 give you more than one chance to pass. For example, an early Runner response
 can come before a Corp payment. The Corp sees the same sequence even if

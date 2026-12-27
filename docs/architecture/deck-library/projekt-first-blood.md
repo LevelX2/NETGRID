@@ -397,19 +397,12 @@ führt ein negatives Limit selbst mit voller Hand zur Niederlage. N.E.T.O.
 kann vorher Karten nachliefern. Zufälliger Schaden kann den nächsten
 Treffer kosten.
 
-**Offene Regelfrage zur Gutschrift.** Die [Siegprüfung](../../../packages/engine/src/game/win-conditions.ts)
-gibt sieben gutgeschriebenen Punkten Vorrang. Auf `e3f043fc5a` kann schon
-ein mögliches Rezzen von Department of Plausible Deniability die
-[Gutschrift aufschieben](../../../packages/engine/src/mechanics/runner-bad-publicity.ts#L99).
-Bei sechs Punkten, nur Faked Hit auf der Hand und verdeckter Abteilung
-ohne Sysop gewinnt der Runner gegen null Korp-Credits. Bei einem Credit
-endet das Spiel durch Flatline, bevor die [Antwortwahl](../../../packages/engine/src/game/choices/runner-bad-publicity-prevention.ts#L53)
-zustande kommt. Ob diese Reihenfolge trotz unmöglicher Prävention gewollt
-ist, muss getrennt geklärt werden. Bis dahin den beobachteten Ablauf als
-offene Regelfrage führen. Er begründet weder eine verbindliche Regelvorgabe
-noch einen KI-Fehler. Bei gleicher Runnersicht und gleichem Guthaben darf
-der Austausch einer unbekannten verdeckten Karte die Einschätzung des
-Runners nicht verändern.
+**Gutschrift vor dem Hirnschaden.** Die [Regelauslegung](../card-rules/runner-bad-publicity.md)
+trennt die Aktivierung der Abteilung von der bezahlten Prävention. Bei
+sechs Punkten und nur Faked Hit auf der Hand gewinnt der Runner nach
+bloßem Rezzen oder Verzicht. Verhindert die Korp den Punkt, gewinnt sie
+durch Flatline. Vor der Aktion darf eine verdeckte Abwehr bei identischer
+Runner-Sicht die Einschätzung des Runners nicht verändern.
 
 ### Beispiel Korp · Welche Lage soll entstehen?
 
@@ -1004,8 +997,8 @@ Entwicklungsfälle. Sie ersetzen keine unabhängige Abnahme.
    auf beiden geprüften Stufen nachstellen. Erst das legale Angebot, dann
    die freie Wahl und die tatsächliche Gutschrift prüfen. Bei fünf Punkten
    und nur Faked Hit auf der Hand muss die KI die drohende Flatline
-   erkennen. Die offene Regelfrage zu [Department of Plausible
-   Deniability](#beispiel-runner--trq-14--fixer) separat klären. Identische
+   erkennen. Bei [Department of Plausible Deniability](../card-rules/runner-bad-publicity.md)
+   Rezzen und tatsächliche Prävention getrennt prüfen. Identische
    Runner-Sichten dürfen keine verdeckte Abwehr verraten.
 2. **Zusatzwissen prüfen.** Für den Aufbau ab null die Planung unverändert lassen
    und nur Wissen über Quellen, Kosten, Partner und Ersatz aus der eigenen
