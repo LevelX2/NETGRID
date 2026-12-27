@@ -7766,9 +7766,17 @@ nach dem Fehlschlag ohne Vertrag. Vor dem Ziehen ist der Treffer unbekannt.
 | Auswahl | Erst die zugelassenen Pläne konkurrieren im Zugplaner. Maestro kann nur die dort verbliebenen Alternativen abwägen. Nach dem Ziehen entscheidet der Planer mit dem neuen Wissen erneut. |
 
 Die [Gegenprobe beider Bots](../../../packages/ai/src/simulation/corp-hand-search.native.test.ts)
-verfolgt Grundziehen, *Annual Reviews*, *Day Shift* und eine Geldoperation
-bis zum jeweiligen Suchkopf und zur gebundenen Alternative. Die
-[Strategieauswahl](../../../packages/ai/src/plans/corp-strategy-choice.ts)
+verfolgt Grundziehen, *Annual Reviews*, *Day Shift*, *Wir brauchen Verstärkung*
+und eine Geldoperation bis zum jeweiligen Suchkopf und zur gebundenen Alternative.
+Bei bedingten Zieheffekten zählt die von der Engine für diese Aktion und
+Stellung bestätigte Menge. Mit *Wir brauchen Verstärkung* zieht die Corp
+zwei Karten. Ist mindestens eine ihrer installierten Karten überlastet,
+zieht sie insgesamt vier. Die
+[Probe am finanzierten Fort](../../../packages/ai/src/evaluation/decision-checkpoints/fortdruck-search.native.test.ts)
+prüft auch die Reserve. Liegen in dieser Stellung nur noch vier Karten
+in F&E, wählt die Corp die einfache Ziehaktion. So bleiben drei Karten in F&E.
+
+Die [Strategieauswahl](../../../packages/ai/src/plans/corp-strategy-choice.ts)
 unterscheidet Ziehmenge, Änderung der Handgröße, Verbrauch in F&E, sicheren
 Nettoertrag und die Frist bis zur möglichen Wertung. Eigenständiges Einkommen
 und Agendasuche können bei gleichen Verpflichtungen innerhalb der Klassen
