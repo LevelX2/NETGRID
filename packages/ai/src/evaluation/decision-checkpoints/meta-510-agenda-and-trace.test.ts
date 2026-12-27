@@ -118,6 +118,21 @@ it.each(["g13d70", "g22d65", "g29d120", "g38d80"])(
       });
       expect(result.ok).toBe(true);
       if (!result.ok) throw Error("Bound Engine choice rejected");
+      const trace = completion.publicPayload;
+      const encounter = before.eventLog.find(
+        (event) =>
+          event.type === "continue_run" &&
+          event.publicPayload.traceId === trace.traceId,
+      );
+      expect(result.event.publicPayload.traceHardware).toMatchObject({
+        step: "trashed",
+        traceId: trace.traceId,
+        runId: trace.traceSourceRunId,
+        serverId: encounter?.publicPayload.serverId,
+        subroutineIndex: trace.traceSourceSubroutineIndex,
+        sourceDefinitionId: trace.sourceDefinitionId,
+        printedDamageAmount: 2,
+      });
       expect(result.state.pendingChoice).toBeUndefined();
       expect(result.state.run).toBeUndefined();
       expect(result.state.runner.grip.length).toBe(

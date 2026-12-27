@@ -116,7 +116,7 @@
   },
   "engine": {
     "stateVersion": 332,
-    "stateHash": "fnv1a:72e7109a",
+    "stateHash": "fnv1a:cfda2cb7",
     "testOnlyGameState": {
       "matchId": "match_ecfe3ce373a56823",
       "baseline": {
@@ -3354,7 +3354,10 @@
         "successfulRdRunThisTurn": false,
         "blackOpsLiberatedOrTrashedDuringSuccessfulHqOrRdRunThisTurn": false,
         "nextAgendaAccessAgendaPointPending": false,
-        "incubatorPendingTransforms": 0
+        "incubatorPendingTransforms": 0,
+        "runEndBonusRun": {
+          "sourceDefinitionId": 288
+        }
       },
       "corpTurnFlags": {
         "scoredBlackOpsAgendaThisTurn": false,
