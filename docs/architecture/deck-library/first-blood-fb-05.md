@@ -50,7 +50,8 @@ Die [Prüfung beim Webstart oder Build](../../../apps/web/lib/first-blood-build.
 vergleicht die spielrelevanten Paketquellen, Serverquellen, Daten und
 Abhängigkeiten mit dem geprüften Git-Stand `e78fdd3f6a`. Sie berücksichtigt
 auch unversionierte Quellen in diesen Bereichen. Die reine Anzeige,
-Bilddateien außerhalb der geprüften Bereiche und Tests gehen nicht ein.
+der erzeugte Editor-Katalog, Bilddateien außerhalb der geprüften
+Bereiche und Tests gehen nicht ein.
 First Blood selbst bindet Kartenfakten, Analyse- und Belegrevision über FB-04.
 Ohne überprüfbaren Git-Vergleich, etwa im Quellarchiv ohne Historie, oder
 bei Abweichungen bleibt der KI-Hinweis aus. Nach Änderungen an der
@@ -85,6 +86,5 @@ Shutdown eine ausgeführte Folge vor. Daraus entsteht keine Negativwarnung.
   entfernten die Anzeige ohne weitere Profilanfrage. Kein Serverstart und
   keine neue Partie.
 
-Die unabhängigen Referenzfälle, der Vergleich des Planspeichers und die
-Wiederaufnahme bleiben der [Abnahme in FB-06](projekt-first-blood.md#nachweis-für-unverändertes-ki-verhalten)
-vorbehalten.
+[FB-06](first-blood-fb-06.md) dokumentiert die unabhängigen Referenzfälle,
+den Vergleich des Planspeichers und die Wiederaufnahme.
