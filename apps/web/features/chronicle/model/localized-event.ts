@@ -248,7 +248,7 @@ export function formatSemanticChronicleEvent(
     actionType === "trash_resource"
       ? basicResourceTrashPayment(event, context)
       : undefined;
-  const cardTitle =
+  const boundCardTitle =
     (bonusDecline ? requirePublicCardTitle(bonusDecline.sourceDefinitionId, context.cardPresentationsById) : undefined) ??
     paidTrash?.card ??
     (socialEngineeringChoice ? "Social Engineering" : undefined) ??
@@ -258,8 +258,9 @@ export function formatSemanticChronicleEvent(
     (cardDefinitionId === sourceDefinitionId
       ? stringValue(payload.sourceTitle)
       : undefined) ??
-    resolverTitle ??
-    translate("card.unknown");
+    resolverTitle;
+  // A noun needed in a sentence is not a card reference for the panel or cue.
+  const cardTitle = boundCardTitle ?? translate("card.unknown");
   const server = semanticServerLabel(
     stringValue(payload.serverLabel) ??
       context.accessContext?.serverLabel ??
@@ -1067,7 +1068,7 @@ export function formatSemanticChronicleEvent(
       ...detailChips,
     ],
     ...visibleCardFields(visibility, {
-      cardDefinitionId, cardTitle,
+      cardDefinitionId, cardTitle: boundCardTitle,
       cardText: context.cardText,
       cardDetailLines: context.cardDetailLines,
     }),

@@ -259,9 +259,8 @@ it.each([false, true])("shows the Herman Revista offer after a private window (m
         expect(closed).not.toContain(prompt);
         expect(closed.split(source), closed).toHaveLength(2);
         expect(closed.split(gargoyle), closed).toHaveLength(moved ? 2 : 1);
-        // The private answer must not add an unknown card to the run.
-        const unknown = translate("card.unknown");
-        expect(closed.split(unknown), closed).toHaveLength(render(events.slice(0, 1), mode).split(unknown).length);
+        expect(open).not.toContain(translate("card.unknown"));
+        expect(closed).not.toContain(translate("card.unknown"));
         expect(closed).not.toContain(translate("event.choiceResolved", {
           subject: translate(side === "corp" ? "actor.you" : "actor.corp"),
         }));

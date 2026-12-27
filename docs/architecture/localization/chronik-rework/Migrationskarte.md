@@ -368,11 +368,14 @@ Nach Wurf oder beantworteter Verstärkung ist auch die zusätzliche
 Subroutine der gewerteten Agenda 702 sichtbar. Die eigene Darstellung
 der Herkunft und beider Positionen von Wasserspeier folgt mit 1028.
 
-**Kartenbezug beim direkten Run (04a.12.4g.2d).** In der mittleren und
-ausführlichen Ansicht enthält bereits der Runstart ohne Kartenquelle
-eine Zusatzzeile „Karte: eine Karte“. Den Kartentitel des Starteintrags
-gegen einen gebundenen Kartenstart prüfen. Die private Auswahl bei 1028
-darf keine zusätzliche unbekannte Karte erzeugen.
+**Kartenbezug beim direkten Run (04a.12.4g.2d).** Der gemeinsame
+Ereignistext hält die Bezeichnung für eine unbekannte Karte im Satz
+getrennt vom Kartentitel für Chronik und Aktionshinweis. Ein direkter
+Run ohne Kartenquelle und der Bezug eines Credits haben keine zusätzliche
+Kartenzeile. Ein tatsächlich übergebener Titel bleibt auch dann erhalten,
+wenn seine Schreibweise der Bezeichnung für eine unbekannte Karte entspricht.
+`chronicle-reserved-run.test.tsx` prüft daneben die gebundenen Starts,
+`chronicle-herman-revista.test.tsx` die private Wahl vor dem Angebot.
 
 Weitere Prüfpfade sind Fortwechsel,
 Run-Sequenzen, Zugriffe und eigenständige Karteneffekte.

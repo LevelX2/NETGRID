@@ -80,6 +80,8 @@ describe.each(["de", "en", "fr"] as const)(
             });
 
             expect(compact.title).toBe(creditTitles[locale]);
+            expect(full.cardTitle).toBeUndefined();
+            expect(compact.cardTitle).toBeUndefined();
             expect(full.title).not.toBe(compact.title);
             expect(compact.actor).toBe(actor);
             expect(compact.visibility).toBe(full.visibility);
@@ -150,6 +152,12 @@ describe.each(["de", "en", "fr"] as const)(
           turnSide: "runner",
         }),
       ).toEqual(full);
+    });
+
+    it("keeps a supplied title even when it matches the wording for an unknown card", () => {
+      const title = t("card.unknown");
+      const entry = event("trigger_ability", "runner", { sourceTitle: title });
+      expect(formatChronicleEvent(entry, "runner", { translate: t }).cardTitle).toBe(title);
     });
 
     it("shortens an ability title exactly once when its card name starts like the actor", () => {

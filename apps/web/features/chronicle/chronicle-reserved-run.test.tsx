@@ -104,6 +104,7 @@ function check(
       const label = (id: string) => id.startsWith("r") && id !== "rd"
         ? t("server.remote") + " " + id.slice(1) : t("server." + id);
       function verify(text: string, grouped: boolean) {
+        expect(text).not.toContain(t("entry.card", { title: t("card.unknown") }));
         expect(text.split(label(target)), text).toHaveLength(2);
         if (grouped) expect(text).toContain(t("group.run", { server: label(target) }));
         if (target !== declared) expect(text.split(label(declared)), text).toHaveLength(2);
@@ -160,7 +161,17 @@ function check(
         if (p.runBecameSuccessful && !after.run)
           expect(text).toContain(t("details.activatedRunCompleted"));
       }
-      const title = formatChronicleEvent(event, side, ctx).title;
+      const item = formatChronicleEvent(event, side, ctx);
+      const { title } = item;
+      if (!sourceId && !die) {
+        expect(item.cardTitle).toBeUndefined();
+        expect(item.cardDefinitionId).toBeUndefined();
+        expect(formatChronicleEvent(event, side, { cardPresentationsById: cards }).cardTitle).toBeUndefined();
+      }
+      if ((sourceId === 399 || sourceId === 1050) && item.visibility === "public") {
+        expect(item.cardTitle).toBe(cards[sourceId]!.title);
+        expect(item.cardDefinitionId).toBe(sourceId);
+      }
       verify(title, false);
       expect(formatChronicleEvent(event, side, { ...ctx, runGroupServerId: "r7" }).title).toBe(title);
       if (target !== declared)
@@ -172,6 +183,7 @@ function check(
         contextByEventId: { [event.eventId]: ctx },
       })[0]!;
       expect(cue.title).toBe(title);
+      if (!sourceId && !die) expect(cue.cardTitle).toBeUndefined();
       if (p.optionalBonusRunSourceDefinitionId !== undefined && cue.visibility === "public") {
         expect(cue.cardDefinitionId).toBe(sourceId);
         expect(cue.cardTitle).toBe(cards[sourceId!]!.title);
