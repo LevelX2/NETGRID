@@ -441,6 +441,7 @@ export function shouldMergeCardResolverEffect(
   if (
     effect.kind !== "lose_credits" &&
     amount <= 0 &&
+    !(effect.kind === "gain_credits" && effect.lastCorpScoredPoints !== undefined) &&
     !(activatedCardAbility &&
       (effect.kind === "take_hosted_credits" || effect.kind === "add_hosted_credits")) &&
     !resolvedDrawChoice &&

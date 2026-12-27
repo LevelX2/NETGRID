@@ -247,7 +247,6 @@ export function shouldSuppressChronicleEventItem(
     payload.runnerTemporaryConnectionInstallResolved === true ||
     typeof payload.runnerTemporaryConnectionReturnsJson === "string" ||
     payload.runnerRecombinedInstallResolved === true ||
-    payload.runnerLastCorpScorePayout === true ||
     payload.badPublicityTradeResolved === true ||
     typeof payload.runnerEndProgramRollReceiptsJson === "string" ||
     payload.runnerEndProgramReturned === true ||

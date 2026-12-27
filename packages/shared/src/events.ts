@@ -81,6 +81,8 @@ export type ResolvedGameEffect<Id extends string | number = string> = {
   amount?: number;
   runnerRecallInstalledTrashed?: number;
   runnerRecallInstalledNotTrashed?: number;
+  /** Public points used to calculate this specific gain, before any subsequent point payment. */
+  lastCorpScoredPoints?: number;
   /** Number of runs that funded this public turn-end credit receipt. */
   runCount?: number;
   /** Current matching resources at an AP encounter or Ambush access. */

@@ -79,15 +79,15 @@ export function executeCreditEffect(input: CardEffectFamilyInput): boolean {
         score.points * effect.amountPerAgendaPoint,
       );
       runtime.mergePublicPayload(publicPayload, gain.publicPayload);
+      // The play counts toward the limit. The calculation belongs only to its own credit effect.
       publicPayload.runnerLastCorpScorePayout = true;
-      publicPayload.runnerLastCorpScoredPoints = score.points;
-      publicPayload.runnerLastCorpScorePayoutCredits = gain.creditedAmount;
       resolvedEffects.push({
         effectId: runtime.publicEffectId(context, index, effect.kind),
         kind: "gain_credits",
         visibility: "public",
         side: "runner",
         amount: gain.creditedAmount,
+        lastCorpScoredPoints: score.points,
         reason: runtime.effectReason(context),
         ...(context.sourceDefinitionId
           ? { sourceDefinitionId: context.sourceDefinitionId }

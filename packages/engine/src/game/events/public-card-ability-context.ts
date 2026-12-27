@@ -117,13 +117,8 @@ export function applyPublicCardAbilityContext(
     legalAction.type === "play_event" &&
     legalAction.side === "runner" &&
     legalAction.payload?.runnerLastCorpScorePayout === true
-  ) {
+  )
     context.runnerLastCorpScorePayout = true;
-    context.runnerLastCorpScoredPoints =
-      legalAction.payload.runnerLastCorpScoredPoints;
-    context.runnerLastCorpScorePayoutCredits =
-      legalAction.payload.runnerLastCorpScorePayoutCredits;
-  }
 
   if (
     isCardDefinitionId(legalAction.payload?.runnerRecombinedSourceDefinitionId)

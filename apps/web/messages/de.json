@@ -4366,7 +4366,7 @@
       "hiddenTemporaryConnectionReturned": "{source}: Ein verborgener Kontakt kehrt auf die Hand zurück.",
       "runnerRecombinedInstalled": "{source}: {card} installiert. Reservierte Credits genutzt: {used}. Zurück an die Bank: {returned}.",
       "runnerRecombinedNotInstalled": "{source}: Kein Programm installiert. Stack gemischt.",
-      "runnerLastCorpScorePayout": "{source}: Im letzten Korp-Zug erzielte Agendapunkte: {points}. Erhaltene Credits: {gained}.",
+      "runnerLastCorpScorePayout": "für {points, plural, one {# Agendapunkt} other {# Agendapunkte}} aus dem letzten Korp-Zug {gained}",
       "runnerBadPublicityCreditSwap": "{source}: Schlechte Publicity entfernt: {amount}. Erhaltene Credits: {gained}.",
       "endProgramRoll": "{source}: Zugendwurf {roll}.",
       "endProgramReturned": "{source}: {target} auf die Hand zurückgenommen.",

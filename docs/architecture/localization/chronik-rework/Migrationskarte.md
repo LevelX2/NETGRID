@@ -821,6 +821,19 @@ tatsächlichen Verlust trennen. Leere Auswahl und mehrere Programme prüfen.
 - Die Gegenprobe aus 04a.7 mit Return Channel und Cinderella (440) öffnet nur eine Hardware-Auswahl. In 12.6 die vorzeitige Zeile mit 0 Hardware und 0 Schaden in `effect-details.ts` ausschließen und die tatsächliche Wahl getrennt prüfen. Bei Fragmentation Storm (458) mit Rundumversicherung (398) in 12.6/12.7 die Zielwahl, die Auflösung ohne erneuten Trace-Start und die Quelle der Verhinderung prüfen. Bei Verhinderung schützt die Versicherung das Programm. Die Run-Sperre stammt vom ICE.
 - 04a.9 und 08 prüfen bei ausgesetzter Net-Schadensprävention (72) und Hardware-Auswahl (440) den tatsächlich gebuchten Zuwachs für Hacker Tracker Central. Der frühe Rückgabewert in `encounter-printed-effects.ts` belegt noch keine öffentliche Countermeldung.
 
+### Gewinne mit eigener Berechnungsgrundlage (04b.1)
+
+Bei einem Gewinn für die im letzten Korp-Zug erzielten Agendapunkte
+gehören die öffentlichen Punkte und die ausgezahlten Credits zum selben
+`gain_credits`-Effekt. `lastCorpScoredPoints` bleibt an dessen `effectId`
+gebunden. Ein späterer Punkteverbrauch ändert die Grundlage nicht.
+Die Engine zählt über `runnerLastCorpScorePayout` weiterhin die Einsätze
+im laufenden Runner-Zug. Die Anzeige liest jeden Gewinn in der Reihenfolge
+der Effekte. Ein zweiter Gewinn mit demselben Betrag und derselben Quelle
+bleibt eigenständig. Der Kontostand erzeugt keine weitere Auszahlung.
+Die Probe in `chrysalid-matrix-insider-trading.test.tsx` verwendet zwei
+reguläre Aktionen und zusätzlich zwei kontrolliert kombinierte Effekte.
+
 ## Vom Detail in den sichtbaren Eintrag
 
 Heute zeigt `ChronicleEntry` Titel und Aktionsmarke, ab medium auch Beschreibung, Kategorie, Chips und ergänzende Quelle, bei full zusätzlich Kartentext. Bei zusammengefassten Einkünften ist die vorhandene Beschreibung auch in simple außerhalb des Klappbereichs sichtbar. Nur die Einzelposten liegen darin. Für 14a ist je Zeile die Darstellung **ohne Öffnen** gegen die früheren Angaben zu prüfen. Beträge über die zugängliche Münzdarstellung vergleichen. Reine Kategorie, wiederholte Seite, Satzdaten und Regeltext dürfen als Metadaten oder Karteninformation erreichbar bleiben.

@@ -23,11 +23,16 @@ it("counts all actual scores of that turn despite C034 payment and limits the th
   const again = apply(f.after, offers(f.after, f.cards)[0]!);
   expect(again.runner.credits).toBe(24);
   expect(offers(again, f.cards)).toEqual([]);
-  expect(again.eventLog.at(-1)?.publicPayload).toMatchObject({
-    runnerLastCorpScorePayout: true,
-    runnerLastCorpScoredPoints: 4,
-    runnerLastCorpScorePayoutCredits: 12,
-  });
+  for (const [result, before] of [[f.after, 0], [again, 12]] as const) {
+    expect(result.eventLog.at(-1)?.publicPayload).toMatchObject({
+      runnerLastCorpScorePayout: true,
+      creditChanges: [{ side: "runner", before, after: before + 12 }],
+      resolvedEffects: [{
+        effectId: 0, kind: "gain_credits", side: "runner", visibility: "public",
+        sourceDefinitionId: 1067, lastCorpScoredPoints: 4, amount: 12,
+      }],
+    });
+  }
   expect(
     f.runner.eventLog
       .filter((e) => e.type === "score_agenda")

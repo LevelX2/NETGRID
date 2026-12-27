@@ -34,7 +34,8 @@ export function formatChronicleEvent(
     hasRunPaymentContext(event) ||
     opening?.reserved || opening?.runOnly || opening?.bonus || opening?.roll || opening?.ended ||
     (opening && event.publicPayload.amounts?.temporaryRunCredits !== undefined) ||
-    event.publicPayload.resolvedEffects?.some(isNegativeBreakerTrash) ||
+    event.publicPayload.resolvedEffects?.some(e =>
+      isNegativeBreakerTrash(e) || e.lastCorpScoredPoints !== undefined) ||
     event.publicPayload.fortSequenceStart !== undefined ||
     event.publicPayload.fortSequenceResult?.stage === "unavailable" ||
     event.publicPayload.bonusRunDecline !== undefined ||
