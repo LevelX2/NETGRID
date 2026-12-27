@@ -1,7 +1,6 @@
 import {
   type Side,
   isRemoteServerId,
-  type PublicResolvedGameEffect,
 } from "@netgrid/shared";
 import { stringValue, numberValue } from "./payload";
 
@@ -72,30 +71,6 @@ export function displayServerLabel(
   if (label === "new_remote") return "neuem Remote";
   if (isRemoteServerId(label)) return `Remote ${label.slice(1)}`;
   return label;
-}
-
-export function forcedRandomActionChronicleText(
-  effect: PublicResolvedGameEffect,
-): { title: string; chip: string } | undefined {
-  const restriction = effect.restrictedActionFamily;
-  if (restriction === "draw_card")
-    return { title: "eine Karte ziehen", chip: "Karte ziehen" };
-  if (restriction === "gain_credit")
-    return { title: "1 Credit nehmen", chip: "1 Credit" };
-  if (restriction === "start_run" || restriction === "start_run_remote") {
-    const server = displayServerLabel(effect.serverLabel ?? effect.serverId);
-    return {
-      title: `einen Run auf ${server ?? "eine Tochter-Datenfestung"} starten`,
-      chip: server ? `Run auf ${server}` : "Run auf Tochter-Datenfestung",
-    };
-  }
-  if (restriction === "play_or_install_card")
-    return {
-      title:
-        "eine zufällige Karte aus der Hand offenlegen und spielen oder installieren",
-      chip: "Zufällige Handkarte",
-    };
-  return undefined;
 }
 
 export function exposedInstalledCardLocation(

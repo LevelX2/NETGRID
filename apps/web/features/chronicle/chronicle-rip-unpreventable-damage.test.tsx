@@ -162,9 +162,10 @@ describe("RIP unpreventable damage chronicle", () => {
             expect(item?.title).toContain(
               translate(`damageType.${effect.damageType}`),
             );
-            expect(item?.description).toBe(
+            expect(item?.description).toBe([
               translate("details.damageUnpreventable", { source }),
-            );
+              translate("details.damageCardsTrashed", { count: 1 }),
+            ].join(" "));
           }
           const html = renderToStaticMarkup(
             <IntlProvider

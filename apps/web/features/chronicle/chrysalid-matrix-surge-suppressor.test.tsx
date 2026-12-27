@@ -103,29 +103,17 @@ it.each(
       </IntlProvider>,
     );
     const visible = spacedMarkupText(html).replace(/\s+([.,;:])/gu, "$1");
-    expect(visible).toContain(
-      {
-        de: "stundet ihn bis zum Zugende",
-        en: "defers it until the end of the turn",
-        fr: "les reporte à la fin du tour",
-      }[locale],
-    );
-    expect(visible).toContain(
-      {
-        de: "aus der Stundung 2 Netzwerkschaden",
-        en: "2 deferred Net damage is due",
-        fr: "2 dégât(s) Réseau sont dus",
-      }[locale],
-    );
-    expect(visible).toContain(
-      {
-        de: "Runner erleidet tatsächlich 0",
-        en: "Runner suffers 0 Net damage",
-        fr: "Runner subit 0 dégât(s) Réseau",
-      }[locale],
-    );
-    expect(visible).toContain(
-      locale === "de" ? "Überspannungsschutz" : "Surge Suppressor",
-    );
+    const source = locale === "de" ? "Überspannungsschutz" : "Surge Suppressor";
+    for (const part of [
+      { de: "stundet ihn bis zum Zugende", en: "defers it until the end of the turn",
+        fr: "les reporte à la fin du tour" },
+      { de: "aus der Stundung 2 Netzwerkschaden", en: "2 deferred Net damage is due",
+        fr: "2 dégât(s) Réseau sont dus" },
+      { de: "Runner erleidet tatsächlich 0", en: "Runner suffers 0 Net damage",
+        fr: "Runner subit 0 dégât(s) Réseau" },
+    ]) expect(visible.split(part[locale]), visible).toHaveLength(2);
+    expect(visible).toContain(source);
+    expect(visible).not.toContain(messages[locale].Chronicle.card.unknown);
+    expect(visible).not.toContain(messages[locale].Chronicle.effect.resolved.replace("{source}", source));
   },
 );

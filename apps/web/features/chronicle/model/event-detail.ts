@@ -146,8 +146,12 @@ const BASE_DETAIL_PRESENTERS: readonly ((
   ({ event, context }) => iceReserveDetail(event, context),
   ({ event, context }) => programReserveDetail(event, context),
   ({ event, context }) => strengthCounterTransferDetail(event, context),
-  ({ event, context, server }) =>
-    accessInstalledTrashDetail(event, context, server),
+  facts => {
+    const trash = accessInstalledTrashDetail(facts.event, facts.context, facts.server);
+    return trash && facts.b("eventModificationWindowOpened") && facts.s("imminentEventType") === "damage"
+      ? appendEventDetail(trash, preventionDetail(facts))
+      : trash;
+  },
   corpResourceTrashDetail,
   firstDamageDrawDecisionDetail,
   corpDrawProgressDetail,

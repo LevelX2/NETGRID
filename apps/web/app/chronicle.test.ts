@@ -26,6 +26,13 @@ import {
 } from "./chronicle";
 
 const TEST_CARD_PRESENTATIONS = {
+  214: { title: "AI Boon", type: "program" },
+  219: { title: "Blink", type: "program" },
+  535: { title: "Experimental AI", type: "asset" },
+  306: { title: "Inside Job", type: "event" },
+  373: { title: "Fall Guy", type: "resource" },
+  374: { title: "Field Reporter for Ice and Data", type: "resource" },
+  525: { title: "City Surveillance", type: "asset" },
   434: { title: "Ball and Chain", type: "ice" },
   440: { title: "Aschenputtel", type: "ice" },
   561: { title: "Erdferkel", type: "upgrade" },
@@ -500,10 +507,11 @@ describe("formatChronicleEvent", () => {
               runnerEventRun: true,
             }
           : {}),
-        sourceDefinitionId: 214,
-        v1921RunnerProgramAbility: "run_start_random_strength_bonus",
-        v1921DieRoll: 5,
-        runStartRandomStrength: 5,
+        resolvedEffects: [{
+          effectId: 0, kind: "icebreaker_strength_change", side: "runner", visibility: "public",
+          sourceDefinitionId: 214, serverId: "rd", dieRoll: 5, amount: 5,
+          reason: "run_start_random_strength_bonus",
+        }],
       });
       const [item] = formatChronicleEffectItems(event, side);
 
@@ -511,11 +519,12 @@ describe("formatChronicleEvent", () => {
       if (!item) throw new Error("Expected AI Boon chronicle item");
       expect(item.visibility).toBe("public");
       expect(item.title).toBe(
-        "AI Boon würfelt eine 5 und hat für diesen Run Grundstärke 5.",
+        "AI Boon würfelt 5. Die Grundstärke für diesen Run beträgt 5.",
       );
       expect(item.cardDefinitionId).toBe(214);
+      expect(item.groupLabel).toBe("Run auf F&E");
       expect(item.chips).toEqual(
-        expect.arrayContaining(["AI Boon", "Wurf 5", "Grundstärke 5"]),
+        expect.arrayContaining(["AI Boon", "Wurf 5"]),
       );
     },
   );
@@ -779,25 +788,14 @@ describe("formatChronicleEvent", () => {
     )[0]!;
     const corpItem = formatChronicleEffectItems(redirectedToIce, "corp")[0]!;
 
-    expect(runnerItem.title).toBe(
-      "Die Korp hat 2 Credits für Entrapment bezahlt und den Run auf Remote 1 umgeleitet.",
-    );
-    expect(corpItem.title).toBe(
-      "Du hast 2 Credits für Entrapment bezahlt und den Run auf Remote 1 umgeleitet.",
-    );
-    expect(runnerItem.description).toBe(
-      "Der Runner begegnet dort dem äußersten gerezzten ICE.",
-    );
-    expect(runnerItem.chips).toEqual(
-      expect.arrayContaining([
-        "Entrapment",
-        "Subroutine 1",
-        "Run umgeleitet",
-        "Remote 1",
-        "2 Credits bezahlt",
-        "Äußerstes gerezztes ICE",
-      ]),
-    );
+    for (const [item, subject] of [[runnerItem, "Die Korp"], [corpItem, "Du"]] as const) {
+      expect(item).toMatchObject({
+        actor: "corp", visibility: "public", cardDefinitionId: 14, cardTitle: "Entrapment",
+        title: `${subject}: Mit Entrapment (Subroutine 1) den Run auf Remote 1 umgeleitet und 2 Credits bezahlt.`,
+        description: "Der Runner begegnet dem äußersten gerezzten ICE des Zielservers.",
+      });
+      expect(item.chips).toContain("Korp");
+    }
     expect(runnerItem.groupLabel).toBe("Run auf Remote 1");
     expect(chronicleRunGroupLabelFromEvent(redirectedToIce)).toBe(
       "Run auf Remote 1",
@@ -834,13 +832,8 @@ describe("formatChronicleEvent", () => {
     );
     expect(choiceOpened.actor).toBe("corp");
     expect(choiceOpened.title).not.toContain("bezahlt");
-    expect(choiceOpened.chips).toEqual(
-      expect.arrayContaining([
-        "Vortex",
-        "Entscheidung offen",
-        "Redirect möglich",
-      ]),
-    );
+    expect(choiceOpened).toMatchObject({ cardDefinitionId: 19, cardTitle: "Vortex", visibility: "public" });
+    expect(choiceOpened.chips).toContain("Korp");
     expect(choiceOpened.title).not.toContain("leitet den Run nicht um");
   });
 
@@ -901,37 +894,19 @@ describe("formatChronicleEvent", () => {
 
     expect(trapdoorItem).toMatchObject({
       title: "Trapdoor: Subroutine 1 leitet den Run auf Remote 1 um.",
-      description: "Der Runner begegnet dort dem äußersten gerezzten ICE.",
-      groupLabel: "Run auf Remote 1",
-      category: "run",
-      importance: "important",
+      description: "Der Runner begegnet dem äußersten gerezzten ICE des Zielservers.",
+      groupLabel: "Run auf Remote 1", category: "run", importance: "important", cardDefinitionId: 18,
     });
-    expect(trapdoorItem.chips).toEqual(
-      expect.arrayContaining([
-        "Trapdoor",
-        "Subroutine 1",
-        "Run umgeleitet",
-        "Remote 1",
-        "Äußerstes gerezztes ICE",
-      ]),
-    );
     expect(dumpsterItem).toMatchObject({
       title: "Dumpster: Subroutine 1 leitet den Run auf Archiv um.",
-      description:
-        "Der Runner gilt dort als am letzten ICE des Data Forts vorbeigekommen.",
-      groupLabel: "Run auf Archiv",
-      category: "run",
-      importance: "important",
+      description: "Der Runner gilt als am letzten ICE des Zielservers vorbeigekommen.",
+      groupLabel: "Run auf Archiv", category: "run", importance: "important", cardDefinitionId: 13,
     });
-    expect(dumpsterItem.chips).toEqual(
-      expect.arrayContaining([
-        "Dumpster",
-        "Subroutine 1",
-        "Run umgeleitet",
-        "Archiv",
-        "Letztes ICE passiert",
-      ]),
-    );
+    for (const item of [trapdoorItem, dumpsterItem]) {
+      expect(item.chips).toContain("Automatisch");
+      expect(item.actor).toBeUndefined();
+      expect(item.title).not.toContain("bezahlt");
+    }
     expect(chronicleRunGroupLabelFromEvent(trapdoor)).toBe("Run auf Remote 1");
     expect(chronicleRunGroupLabelFromEvent(dumpster)).toBe("Run auf Archiv");
   });
@@ -978,18 +953,13 @@ describe("formatChronicleEvent", () => {
     )[0]!;
 
     expect(withoutRezzedIce.description).toBe(
-      "Der Runner gilt dort als am letzten ICE des Data Forts vorbeigekommen.",
+      "Der Runner gilt als am letzten ICE des Zielservers vorbeigekommen.",
     );
-    expect(withoutRezzedIce.chips).toContain("Letztes ICE passiert");
-    expect(declined.title).toBe(
-      "Die Korp hat nicht für Entrapment bezahlt; der Run wurde nicht umgeleitet.",
-    );
-    expect(declined.description).toBe(
-      "Die Begegnung mit Entrapment wird normal fortgesetzt.",
-    );
-    expect(declined.chips).toEqual(
-      expect.arrayContaining(["Entrapment", "Nicht bezahlt", "Kein Redirect"]),
-    );
+    expect(withoutRezzedIce.title).toContain("Remote 1 umgeleitet und 2 Credits bezahlt");
+    expect(declined).toMatchObject({
+      actor: "corp", cardDefinitionId: 14,
+      title: "Die Korp: Für Entrapment (Subroutine 1) keine Credits bezahlt. Der Run geht ohne Umleitung weiter.",
+    });
   });
 
   it("explains public post-pass ICE return decisions", () => {
@@ -1060,13 +1030,13 @@ describe("formatChronicleEvent", () => {
     const corpItem = formatChronicleEffectItems(event, "corp")[0]!;
 
     expect(runnerItem.title).toBe(
-      "Du hast ICE 2 (Simple Code Gate ICE) durch Inside Job automatisch passiert.",
+      "Du: Simple Code Gate ICE (F&E, ICE 2) durch Inside Job automatisch passiert.",
     );
     expect(corpItem.title).toBe(
-      "Der Runner hat ICE 2 (Simple Code Gate ICE) durch Inside Job automatisch passiert.",
+      "Der Runner: Simple Code Gate ICE (F&E, ICE 2) durch Inside Job automatisch passiert.",
     );
     expect(runnerItem.description).toBe(
-      "Das war das erste gerezzte ICE, dem der Runner in diesem Run begegnet ist; seine Subroutinen wurden nicht abgearbeitet.",
+      "Die Subroutinen des ersten gerezzten ICE in diesem Run wurden nicht abgearbeitet.",
     );
     expect(runnerItem).toMatchObject({
       category: "run",
@@ -1077,15 +1047,7 @@ describe("formatChronicleEvent", () => {
       cardTitle: "Inside Job",
       groupLabel: "Run auf F&E",
     });
-    expect(runnerItem.chips).toEqual(
-      expect.arrayContaining([
-        "Inside Job",
-        "Auto-Pass",
-        "Simple Code Gate ICE",
-        "ICE 2",
-        "F&E",
-      ]),
-    );
+    expect(runnerItem.chips).toEqual(["Inside Job", "Simple Code Gate ICE (F&E, ICE 2)"]);
   });
 
   it("describes Runner jack-out as a run abort without access", () => {
@@ -1595,6 +1557,11 @@ describe("formatChronicleEvent", () => {
       runnerCreditsAfter: 12,
       corpRezzedIceThisTurnCount: 2,
       sourceDefinitionId: 374,
+      resolvedEffects: [{
+        effectId: 0, kind: "gain_credits", side: "runner", visibility: "public",
+        sourceDefinitionId: 374, amount: 2, reason: "field_reporter_end_turn_payout",
+        rezzedIcePayout: { iceCount: 2, sourceCount: 1 },
+      }],
     });
     const item = formatChronicleEvent(event, "runner");
     const effects = formatChronicleEffectItems(event, "runner");
@@ -1603,7 +1570,7 @@ describe("formatChronicleEvent", () => {
     expect(item.category).toBe("turn");
     expect(effects).toHaveLength(1);
     expect(effects[0]?.title).toBe(
-      "Die Korp hat in diesem Zug 2 ICE gerezzt. Du erhältst 2 Credits.",
+      "Zugende: Field Reporter for Ice and Data gibt dem Runner 2 Credits; die Korp hat 2 ICE gerezzt.",
     );
     expect(effects[0]?.category).toBe("economy");
     expect(effects[0]?.importance).toBe("important");
@@ -1611,7 +1578,7 @@ describe("formatChronicleEvent", () => {
       374,
     );
     expect(effects[0]?.chips).toEqual(
-      expect.arrayContaining(["Zugende", "+2 Credits", "2 ICE gerezzt"]),
+      expect.arrayContaining(["Zugende", "+2 Credits", "Field Reporter for Ice and Data"]),
     );
   });
 
@@ -2832,16 +2799,11 @@ describe("formatChronicleEvent", () => {
 
     const effects = formatChronicleEffectItems(event, "runner");
 
-    expect(effects[0]?.title).toBe(
-      "Du hast 1 Doppelganger-Counter durch Doppelganger Antibody erhalten.",
-    );
-    expect(effects[0]?.chips).toEqual(
-      expect.arrayContaining([
-        "Access-Ambush",
-        "Doppelganger Antibody",
-        "+1 Doppelganger-Counter",
-      ]),
-    );
+    expect(effects).toMatchObject([{
+      title: "Du: durch Doppelganger Antibody 1 Doppelganger-Counter hinzugefügt; insgesamt 1.",
+      visibility: "public", category: "card", cardDefinitionId: 115,
+      chips: ["Runner", "Doppelganger Antibody", "+1 Doppelganger-Counter"],
+    }]);
     expect(effects[0]?.title).not.toContain("verdeckter Effekt");
   });
 
@@ -2849,6 +2811,7 @@ describe("formatChronicleEvent", () => {
     const event = makeEvent("access_card", {
       actor: "runner",
       hiddenZoneAction: "v1919_access_ambush_trash_installed",
+      trashedCardType: "program",
       ambushDefinitionId: 535,
       advancementCounterCount: 1,
       targetTrashCount: 1,
@@ -2871,6 +2834,7 @@ describe("formatChronicleEvent", () => {
     const unnamedTargetEvent = makeEvent("access_card", {
       actor: "runner",
       hiddenZoneAction: "v1919_access_ambush_trash_installed",
+      trashedCardType: "program",
       ambushDefinitionId: 535,
       advancementCounterCount: 1,
       targetTrashCount: 1,
@@ -2889,28 +2853,14 @@ describe("formatChronicleEvent", () => {
       ],
     });
 
-    const effects = formatChronicleEffectItems(event, "corp");
-    const unnamedEffects = formatChronicleEffectItems(
-      unnamedTargetEvent,
-      "corp",
+    const item = formatChronicleEvent(event, "corp");
+    expect(item).toMatchObject({ cardDefinitionId: 535, visibility: "public" });
+    expect(item.title).toBe(
+      "Experimental AI (1 Entwicklungsmarker) beim Zugriff ausgelöst: 1 Programm getrasht (Blink).",
     );
-
-    expect(effects[0]?.title).toBe(
-      "Experimental AI wurde beim Zugriff ausgelöst: 1 Advancement-Counter trashte 1 Programm.",
-    );
-    expect(effects[0]?.chips).toEqual(
-      expect.arrayContaining([
-        "Access-Ambush",
-        "Experimental AI",
-        "1 Advancement-Counter",
-      ]),
-    );
-    expect(effects[0]?.cardDefinitionId).toBe(535);
-    expect(effects[0]?.title).not.toContain("verdeckte Karte");
-    expect(unnamedEffects[0]?.title).toBe(
-      "Experimental AI wurde beim Zugriff ausgelöst: 1 Advancement-Counter trashte 1 Programm.",
-    );
-    expect(unnamedEffects[0]?.title).not.toContain("Blink");
+    expect(formatChronicleEffectItems(event, "corp")).toEqual([]);
+    expect(() => formatChronicleEvent(unnamedTargetEvent, "corp"))
+      .toThrow("chronicle_access_trash_targets_incomplete");
   });
 
   it("shows Playful AI die results and follow-up choices in the chronicle", () => {
@@ -3583,19 +3533,17 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(items.map((item) => item.title)).toEqual([
-      "Wall of Ice: Subroutine 1 macht 2 Net Damage.",
-      "Wall of Ice: Subroutine 2 macht 2 Net Damage.",
+      "Wall of Ice: Subroutine 1 verursacht 2 Netzwerkschaden.",
+      "Wall of Ice: Subroutine 2 verursacht 2 Netzwerkschaden.",
       "Wall of Ice: Subroutine 3 beendet den Run.",
     ]);
-    expect(items[0]?.description).toBe("2 Karten wurden in die Ablage bewegt.");
-    expect(items[0]?.chips).toEqual(
-      expect.arrayContaining([
-        "Subroutine 1",
-        "2 Net Damage",
-        "2 Ablage",
-        "Wall of Ice",
-      ]),
-    );
+    for (const item of items.slice(0, 2)) {
+      expect(item).toMatchObject({
+        category: "danger", importance: "critical", cardDefinitionId: 490,
+        description: "Durch Schaden in die Ablage bewegt: 2 Karten.",
+      });
+    }
+    expect(items[2]?.description).toBeUndefined();
     expect(JSON.stringify(items)).not.toContain("runner_card_");
   });
 
@@ -3649,29 +3597,15 @@ describe("formatChronicleEvent", () => {
       "runner",
     );
 
-    expect(miss[0]?.title).toBe(
-      "Brain Drain: Subroutine 1 würfelt eine 2; kein Core Damage.",
-    );
-    expect(miss[0]?.chips).toEqual(
-      expect.arrayContaining([
-        "Subroutine 1",
-        "Wurf 2",
-        "Kein Core Damage",
-        "Brain Drain",
-      ]),
-    );
-    expect(hit[0]?.title).toBe(
-      "Brain Drain: Subroutine 1 würfelt eine 1 und macht 3 Core Damage.",
-    );
-    expect(hit[0]?.description).toBe("3 Karten wurden in die Ablage bewegt.");
-    expect(hit[0]?.chips).toEqual(
-      expect.arrayContaining([
-        "Subroutine 1",
-        "Wurf 1",
-        "3 Core Damage",
-        "Brain Drain",
-      ]),
-    );
+    expect(miss[0]).toMatchObject({
+      cardDefinitionId: 11, title: "Brain Drain: Subroutine 1 würfelt 2; kein Hirnschaden.",
+    });
+    expect(miss[0]?.description).toBeUndefined();
+    expect(hit[0]).toMatchObject({
+      cardDefinitionId: 11, importance: "critical",
+      title: "Brain Drain: Subroutine 1 würfelt 1 und verursacht 3 Hirnschaden.",
+      description: "Durch Schaden in die Ablage bewegt: 3 Karten.",
+    });
   });
 
   it("explains prevented subroutine damage with original, prevented and final amounts", () => {
@@ -3720,22 +3654,11 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(preventedItems.map((item) => item.title)).toEqual([
-      "Bug Zapper: Subroutine 1 macht 2 Net Damage; 2 durch Shield verhindert, Ergebnis 0 Net Damage.",
+      "Bug Zapper: Subroutine 1 verursacht 2 Netzwerkschaden; 2 durch Shield verhindert, Ergebnis 0 Netzwerkschaden.",
       "Bug Zapper: Subroutine 2 beendet den Run.",
     ]);
-    expect(preventedItems[0]?.description).toBe(
-      "Kein Net Damage bleibt übrig.",
-    );
-    expect(preventedItems[0]?.chips).toEqual(
-      expect.arrayContaining([
-        "Subroutine 1",
-        "2 Net Damage",
-        "2 verhindert",
-        "0 Net Damage",
-        "Shield",
-        "Bug Zapper",
-      ]),
-    );
+    expect(preventedItems[0]).toMatchObject({ cardDefinitionId: 70, category: "danger" });
+    expect(preventedItems[0]?.description).toBeUndefined();
     expect(JSON.stringify(preventedItems)).not.toContain("runner_card_");
 
     const partialItem = formatChronicleEffectItems(
@@ -3771,12 +3694,10 @@ describe("formatChronicleEvent", () => {
       "runner",
     )[0];
 
-    expect(partialItem?.title).toBe(
-      "Bug Zapper: Subroutine 1 macht 3 Net Damage; 2 durch Shield verhindert, Ergebnis 1 Net Damage.",
-    );
-    expect(partialItem?.description).toBe(
-      "eine Karte wurde in die Ablage bewegt.",
-    );
+    expect(partialItem).toMatchObject({
+      title: "Bug Zapper: Subroutine 1 verursacht 3 Netzwerkschaden; 2 durch Shield verhindert, Ergebnis 1 Netzwerkschaden.",
+      description: "Durch Schaden in die Ablage bewegt: 1 Karte.",
+    });
   });
 
   it("names the program trashed by Banpei's trash-a-program subroutine", () => {
@@ -3819,17 +3740,9 @@ describe("formatChronicleEvent", () => {
       "Banpei: Subroutine 1 trasht Simple Decoder.",
       "Banpei: Subroutine 2 beendet den Run.",
     ]);
-    expect(items[0]?.description).toBe(
-      "Simple Decoder wurde in die Ablage bewegt.",
-    );
-    expect(items[0]?.chips).toEqual(
-      expect.arrayContaining([
-        "Subroutine 1",
-        "Simple Decoder",
-        "Programm getrasht",
-        "Banpei",
-      ]),
-    );
+    expect(items[0]).toMatchObject({ cardDefinitionId: 591, cardTitle: "Simple Decoder" });
+    expect(items[0]?.chips).toEqual(expect.arrayContaining(["Banpei", "Subroutine 1"]));
+    expect(items[1]?.cardDefinitionId).toBe(435);
   });
 
   it("shows a run-locking subroutine with its exact action duration", () => {
@@ -3856,23 +3769,14 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(items).toHaveLength(1);
-    expect(items[0]?.title).toBe(
-      "Haunting Inquisition: Subroutine 1 verhindert Runs für die nächsten 4 Aktionen.",
-    );
-    expect(items[0]?.description).toBe(
-      "Der Runner kann während der nächsten 4 Aktionen keinen Run starten.",
-    );
-    expect(items[0]?.chips).toEqual(
-      expect.arrayContaining([
-        "Haunting Inquisition",
-        "Subroutine 1",
-        "Run-Sperre",
-        "4 Aktionen",
-      ]),
-    );
+    expect(items[0]).toMatchObject({
+      title: "Haunting Inquisition: Subroutine 1 – der Runner kann während seiner nächsten 4 Aktionen keinen weiteren Run starten.",
+      cardDefinitionId: 459, category: "run", importance: "important",
+    });
+    expect(items[0]?.chips).toEqual(expect.arrayContaining(["Haunting Inquisition", "Subroutine 1"]));
   });
 
-  it("shows the Runner action skipped by TKO 2.0 as its own chronicle line", () => {
+  it("shows a skipped action for a separate subroutine and run end (controlled effects)", () => {
     const items = formatChronicleEffectItems(
       makeEvent("continue_run", {
         encounterContinue: true,
@@ -3915,9 +3819,9 @@ describe("formatChronicleEvent", () => {
     expect(skipped).toHaveLength(1);
     expect(skipped[0]?.title).toContain("Aktion 2");
     expect(skipped[0]?.title).toContain("TKO 2.0");
-    expect(skipped[0]?.chips).toEqual(
-      expect.arrayContaining(["Runner", "Aktion 2", "Übersprungen", "TKO 2.0"]),
-    );
+    expect(skipped[0]?.chips).toEqual(expect.arrayContaining(["Aktion 2", "TKO 2.0"]));
+    expect(items).toHaveLength(3);
+    expect(items[2]?.title).toContain("Subroutine 2 beendet den Run");
   });
 
   it("suppresses redundant Encounter summaries when concrete subroutine lines exist", () => {
@@ -3969,9 +3873,8 @@ describe("formatChronicleEvent", () => {
     expect(JSON.stringify(visibleItems)).not.toContain(
       "ungebrochene Subroutinen ausgelöst",
     );
-    expect(visibleItems[0]?.chips).toEqual(
-      expect.arrayContaining(["Banpei", "Self-Modifying Code", "Subroutine 1"]),
-    );
+    expect(visibleItems[0]?.cardTitle).toBe("Self-Modifying Code");
+    expect(visibleItems[0]?.chips).toEqual(expect.arrayContaining(["Banpei", "Subroutine 1"]));
   });
 
   it("suppresses declined rez windows as non-events in the visible chronicle", () => {
@@ -4323,7 +4226,7 @@ describe("formatChronicleEvent", () => {
             counterType: "cockroach",
             addedCounterAmount: 1,
             remainingCounters: 2,
-            reason: "cockroach_successful_hq_run",
+            reason: "runner_virus_successful_run",
             sourceDefinitionId: 225,
             sourceTitle: "Cockroach",
           },
@@ -4351,22 +4254,11 @@ describe("formatChronicleEvent", () => {
       "runner",
     );
 
-    expect(cockroach.title).toBe(
-      "Die Korp hat 1 Cockroach-Counter durch Cockroach erhalten.",
-    );
-    expect(cockroach.description).toBe(
-      "Diese Cockroach-Counter zählen als Virus-Counter, weil Cockroach ein Programm-Virus ist, und werden durch Virus-Purge entfernt.",
-    );
-    expect(cockroach.chips).toEqual(
-      expect.arrayContaining([
-        "Korp",
-        "Cockroach",
-        "+1 Cockroach-Counter",
-        "2 gesamt",
-        "Virus/Purge",
-        "Erfolgreicher HQ-Run",
-      ]),
-    );
+    expect(cockroach).toMatchObject({
+      title: "Die Korp: durch Cockroach 1 Cockroach-Counter hinzugefügt; insgesamt 2.",
+      cardDefinitionId: 225, category: "card", visibility: "public",
+      chips: ["Korp", "Cockroach", "+1 Cockroach-Counter"],
+    });
     expect(pattel.title).toBe(
       "Du hast 1 Virus-Counter mit Pattel's Virus auf Wall of Static gelegt.",
     );
@@ -4701,7 +4593,7 @@ describe("formatChronicleEvent", () => {
     expect(
       formatChronicleEffectItems(event, "runner").map((item) => item.title),
     ).toEqual([
-      "Tutor: Subroutine 1 gibt für den restlichen Run jedem später begegneten ICE eine zusätzliche „Run beenden“-Subroutine.",
+      "Tutor: Subroutine 1 – jedes weitere ICE in diesem Run erhält eine zusätzliche „Run beenden“-Subroutine.",
     ]);
   });
 
@@ -5078,22 +4970,14 @@ describe("formatChronicleEvent", () => {
     const effects = formatChronicleEffectItems(event, "runner");
 
     expect(effects[0]?.title).toBe(
-      "Skivviss: Die Korp zieht zu Beginn ihres Zugs 2 zusätzliche Karten.",
+      "Die Korp: durch Skivviss zu Zugbeginn 2 zusätzliche Karten gezogen.",
     );
     expect(effects[0]?.description).toBe(
       "Grund: 2 Skivviss-Counter auf der Korp.",
     );
-    expect(effects[0]?.chips).toEqual(
-      expect.arrayContaining([
-        "Skivviss",
-        "Automatisch",
-        "Korp-Zugstart",
-        "2 Skivviss-Counter",
-        "2 Zusatzkarten",
-      ]),
-    );
+    expect(effects[0]).toMatchObject({ cardDefinitionId: 276, chips: ["Korp", "Automatisch"] });
     expect(formatChronicleEffectItems(event, "corp")[0]?.title).toBe(
-      "Skivviss: Du ziehst zu Beginn deines Zugs 2 zusätzliche Karten.",
+      "Du: durch Skivviss zu Zugbeginn 2 zusätzliche Karten gezogen.",
     );
   });
 
@@ -5240,7 +5124,7 @@ describe("formatChronicleEvent", () => {
     );
     expect(effects).toHaveLength(1);
     expect(effects[0]).toMatchObject({
-      title: "Du hast 2 Tags erhalten.",
+      title: "Du: 2 Tags erhalten.",
       description: "Auslöser: Datapool® by Zetatech. Du hast jetzt 3 Tags.",
     });
   });
@@ -5296,7 +5180,7 @@ describe("formatChronicleEvent", () => {
     );
     expect(effects).toHaveLength(1);
     expect(effects[0]).toMatchObject({
-      title: "Du hast 1 Tag erhalten.",
+      title: "Du: 1 Tag erhalten.",
       description: "Auslöser: Netwatch Credit Voucher. Du hast jetzt 2 Tags.",
     });
   });
@@ -5597,11 +5481,11 @@ describe("formatChronicleEvent", () => {
     );
     expect(effects).toHaveLength(1);
     expect(effects[0]).toMatchObject({
-      title: "Der Runner hat 1 Tag erhalten.",
+      title: "Der Runner: 1 Tag erhalten.",
       description: "Auslöser: City Surveillance. Der Runner hat jetzt 1 Tag.",
       cardTitle: "City Surveillance",
     });
-    expect(effects[0]?.cardDefinitionId).toBeUndefined();
+    expect(effects[0]?.cardDefinitionId).toBe(525);
   });
 
   it("adds City Surveillance draw-tax details to other runner draw card events", () => {
@@ -5731,7 +5615,8 @@ describe("formatChronicleEvent", () => {
     expect(formatChronicleEffectItems(paid, "corp")).toEqual([]);
     expect(shouldSuppressChronicleEventItem(preventionOpened)).toBe(true);
     expect(formatChronicleEvent(prevented, "corp")).toMatchObject({
-      title: "Die Runner-KI hat 1 Tag verhindert.",
+      title: "Die Runner-KI hat Fall Guy getrasht und 1 Tag durch City Surveillance verhindert.",
+      cardTitle: "Fall Guy",
       cardDefinitionId: 373,
     });
     expect(formatChronicleEvent(tagged, "corp")).toMatchObject({
@@ -6576,7 +6461,7 @@ describe("formatChronicleEvent", () => {
 
     expect(items).toHaveLength(1);
     expect(items[0]?.title).toBe(
-      "Du hast 12 Credits durch Loan from Chiba erhalten.",
+      "Du: 12 Credits durch Loan from Chiba erhalten.",
     );
     expect(items[0]?.category).toBe("economy");
     expect(items[0]?.cardDefinitionId).toBe(380);
@@ -6606,12 +6491,10 @@ describe("formatChronicleEvent", () => {
       }),
       "runner",
     );
-    expect(paidItems[0]?.title).toBe(
-      "Loan from Chiba verlässt das Spiel. Runner zahlt 10 Credits.",
-    );
-    expect(paidItems[0]?.chips).toEqual(
-      expect.arrayContaining(["10 Credits gezahlt"]),
-    );
+    expect(paidItems[0]).toMatchObject({
+      title: "Du: Loan from Chiba verlässt das Spiel. 10 Credits bezahlt.",
+      importance: "important", category: "economy", cardDefinitionId: 380,
+    });
 
     const lostItems = formatChronicleEffectItems(
       makeEvent("end_turn", {
@@ -6636,13 +6519,10 @@ describe("formatChronicleEvent", () => {
       }),
       "runner",
     );
-    expect(lostItems[0]?.title).toBe(
-      "Loan from Chiba verlässt das Spiel. Runner kann 10 Credits nicht zahlen und verliert das Spiel.",
-    );
-    expect(lostItems[0]?.importance).toBe("critical");
-    expect(lostItems[0]?.chips).toEqual(
-      expect.arrayContaining(["Spielverlust"]),
-    );
+    expect(lostItems[0]).toMatchObject({
+      title: "Du: Loan from Chiba verlässt das Spiel. Zahlung von 10 Credits nicht möglich. Spiel verloren.",
+      importance: "critical", category: "danger", cardDefinitionId: 380,
+    });
   });
 
   it("highlights stolen agendas with visible agenda points", () => {
@@ -7136,7 +7016,7 @@ describe("formatChronicleEvent", () => {
     expect(runnerEffects).toHaveLength(1);
     expect(runnerEffects[0]).toMatchObject({
       id: `${event.eventId}:tag-gain`,
-      title: "Du hast 6 Tags erhalten.",
+      title: "Du: 6 Tags erhalten.",
       description: "Auslöser: Manhunt. Du hast jetzt 6 Tags.",
       cardDefinitionId: 108,
       cardTitle: "Manhunt",
@@ -7151,7 +7031,7 @@ describe("formatChronicleEvent", () => {
         "Manhunt",
       ]),
     );
-    expect(corpEffects[0]?.title).toBe("Der Runner hat 6 Tags erhalten.");
+    expect(corpEffects[0]?.title).toBe("Der Runner: 6 Tags erhalten.");
   });
 
   it("describes trace base-link and post-bid link choices", () => {
@@ -7377,10 +7257,10 @@ describe("formatChronicleEvent", () => {
     const corpItem = formatChronicleEvent(event, "corp");
 
     expect(runnerItem.title).toBe(
-      "Du hast 1 Tag durch Marked Accounts verhindert.",
+      "Du hast Fall Guy getrasht und 1 Tag durch Marked Accounts verhindert.",
     );
     expect(corpItem.title).toBe(
-      "Der Runner hat 1 Tag durch Marked Accounts verhindert.",
+      "Der Runner hat Fall Guy getrasht und 1 Tag durch Marked Accounts verhindert.",
     );
     expect(runnerItem.category).toBe("danger");
     expect(runnerItem.importance).toBe("important");
@@ -7619,7 +7499,7 @@ describe("formatChronicleEvent", () => {
         "+2 Credits/Zug",
       ]),
     );
-    expect(startItems[0]?.title).toBe("Project Zurich gibt Korp 2 Credits.");
+    expect(startItems[0]?.title).toBe("Die Korp: 2 Credits durch Project Zurich erhalten.");
     expect(startItems[0]?.chips).toEqual(
       expect.arrayContaining(["+2 Credits", "Automatisch"]),
     );
@@ -7985,7 +7865,7 @@ describe("formatChronicleEvent", () => {
     const skivvissItem = formatChronicleEffectItems(discardEvent, "runner")[0];
 
     expect(skivvissItem?.title).toBe(
-      "Skivviss: Die Korp zieht zu Beginn ihres Zugs 3 zusätzliche Karten.",
+      "Die Korp: durch Skivviss zu Zugbeginn 3 zusätzliche Karten gezogen.",
     );
     expect(
       skivvissItem
@@ -8018,7 +7898,7 @@ describe("formatChronicleEvent", () => {
 
     expect(items).toHaveLength(1);
     expect(items[0]?.title).toBe(
-      "Du hast 2 Credits durch Tokyo-Chiba Infighting erhalten.",
+      "Du: 2 Credits durch Tokyo-Chiba Infighting erhalten.",
     );
     expect(items[0]?.category).toBe("economy");
     expect(items[0]?.cardDefinitionId).toBe(
@@ -8042,7 +7922,7 @@ describe("formatChronicleEvent", () => {
             reason: "start_of_turn",
             sourceDefinitionId: 384,
             sourceTitle: "Quest for Cattekin",
-            v1921DieRoll: 4,
+            dieRoll: 4,
             randomEffectOutcome: "no_effect",
           },
           {
@@ -8054,7 +7934,7 @@ describe("formatChronicleEvent", () => {
             reason: "start_of_turn",
             sourceDefinitionId: 384,
             sourceTitle: "Quest for Cattekin",
-            v1921DieRoll: 1,
+            dieRoll: 1,
             randomEffectOutcome: "core_damage",
             damageCannotBePrevented: true,
             damageType: "core",
@@ -8068,7 +7948,7 @@ describe("formatChronicleEvent", () => {
             reason: "start_of_turn",
             sourceDefinitionId: 384,
             sourceTitle: "Quest for Cattekin",
-            v1921DieRoll: 2,
+            dieRoll: 2,
             randomEffectOutcome: "net_damage",
             damageCannotBePrevented: true,
             damageType: "net",
@@ -8082,7 +7962,7 @@ describe("formatChronicleEvent", () => {
             reason: "start_of_turn",
             sourceDefinitionId: 384,
             sourceTitle: "Quest for Cattekin",
-            v1921DieRoll: 6,
+            dieRoll: 6,
             randomEffectOutcome: "permanent_action",
             sourceTrashed: true,
             permanentActionGain: true,
@@ -8093,19 +7973,17 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(items.map((item) => item.title)).toEqual([
-      "Quest for Cattekin würfelt eine 4: kein weiterer Effekt.",
-      "Quest for Cattekin würfelt eine 1: Du erleidest 1 Core Damage.",
-      "Quest for Cattekin würfelt eine 2: Du erleidest 1 Net Damage.",
-      "Quest for Cattekin würfelt eine 6: Du erhältst dauerhaft 1 zusätzliche Aktion.",
+      "Quest for Cattekin: Wurf 4 – kein weiterer Effekt.",
+      "Du: Quest for Cattekin: Wurf 1 – 1 Hirnschaden erlitten.",
+      "Du: Quest for Cattekin: Wurf 2 – 1 Netzwerkschaden erlitten.",
+      "Du: Quest for Cattekin: Wurf 6 – dauerhaft 1 zusätzliche Aktion erhalten.",
     ]);
-    expect(items[0]?.chips).toEqual(
-      expect.arrayContaining(["Quest for Cattekin", "Wurf 4", "Kein Effekt"]),
-    );
+    expect(items.map(item => item.cardDefinitionId)).toEqual([384, 384, 384, 384]);
     expect(items[1]?.description).toBe(
       "Der Schaden von Quest for Cattekin kann nicht verhindert werden.",
     );
-    expect(items[3]?.chips).toEqual(
-      expect.arrayContaining(["Wurf 6", "Extra-Aktion", "Dauerhaft", "Trashen"]),
+    expect(items[3]?.description).toBe(
+      "Quest for Cattekin wurde getrasht. Die zusätzliche Aktion gilt ab diesem und in allen folgenden Runner-Zügen.",
     );
   });
 
@@ -8127,7 +8005,7 @@ describe("formatChronicleEvent", () => {
           reason: "start_of_turn",
           sourceDefinitionId,
           sourceTitle,
-          v1921DieRoll: 1,
+          dieRoll: 1,
           randomEffectOutcome: "core_damage",
           damageCannotBePrevented: true,
           damageType: "core",
@@ -8149,7 +8027,7 @@ describe("formatChronicleEvent", () => {
           reason: "start_of_turn",
           sourceDefinitionId,
           sourceTitle,
-          v1921DieRoll: 4,
+          dieRoll: 4,
           randomEffectOutcome: "no_effect",
         },
       ],
@@ -8159,25 +8037,22 @@ describe("formatChronicleEvent", () => {
     const noEffectItem = formatChronicleEffectItems(noEffectEvent, "runner")[0];
 
     expect(damageItem?.title).toBe(
-      'Omnitech "Spinal Tap" Cybermodem würfelt eine 1: Du erleidest 2 Core Damage.',
+      'Du: Omnitech "Spinal Tap" Cybermodem: Wurf 1 – 2 Hirnschaden erlitten.',
     );
     expect(damageItem?.description).toBe(
       'Der Schaden von Omnitech "Spinal Tap" Cybermodem kann nicht verhindert werden.',
     );
-    expect(damageItem?.chips).toEqual(
-      expect.arrayContaining(["Wurf 1", "Core Damage", "Nicht verhinderbar"]),
-    );
+    expect(damageItem).toMatchObject({ cardDefinitionId: 52, importance: "critical" });
+    expect(damageItem?.chips).toContain("2 Hirnschaden");
     expect(
       damageItem
         ? chronicleStartTurnEffectGroupFromEvent(damageEvent, 11, damageItem)
         : null,
     ).toEqual({ label: "Zug 12 - Runner", kind: "runner" });
-    expect(noEffectItem?.title).toBe(
-      'Omnitech "Spinal Tap" Cybermodem würfelt eine 4: kein weiterer Effekt.',
-    );
-    expect(noEffectItem?.chips).toEqual(
-      expect.arrayContaining(["Wurf 4", "Kein Effekt"]),
-    );
+    expect(noEffectItem).toMatchObject({
+      title: 'Omnitech "Spinal Tap" Cybermodem: Wurf 4 – kein weiterer Effekt.',
+      cardDefinitionId: 52, category: "card",
+    });
     expect(
       noEffectItem
         ? chronicleStartTurnEffectGroupFromEvent(
@@ -8211,7 +8086,7 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(items[0]?.title).toBe(
-      "Tokyo-Chiba Infighting wurde sofort gerezzt.",
+      "Tokyo-Chiba Infighting wurde automatisch gerezzt.",
     );
     expect(items[0]?.importance).toBe("important");
     expect(items[0]?.chips).toContain("Automatisch");
@@ -8227,9 +8102,9 @@ describe("formatChronicleEvent", () => {
             kind: "rez_card",
             visibility: "public",
             side: "corp",
-            cardDefinitionId: 11031,
+            cardDefinitionId: 573,
             cardTitle: "Namatoki Plaza",
-            sourceDefinitionId: 11031,
+            sourceDefinitionId: 573,
             sourceTitle: "Namatoki Plaza",
             reason: "install_rez",
           },
@@ -8238,12 +8113,11 @@ describe("formatChronicleEvent", () => {
       "runner",
     );
 
-    expect(items[0]?.title).toBe("Namatoki Plaza wurde sofort gerezzt.");
+    expect(items[0]?.title).toBe("Namatoki Plaza wurde automatisch gerezzt.");
     expect(items[0]?.importance).toBe("important");
     expect(items[0]?.visibility).toBe("public");
-    expect(items[0]?.chips).toEqual(
-      expect.arrayContaining(["Rez", "Automatisch"]),
-    );
+    expect(items[0]?.chips).toContain("Automatisch");
+    expect(items[0]?.cardDefinitionId).toBe(573);
   });
 
   it("formats region replacement trash effects without leaking hidden old names", () => {
@@ -8283,6 +8157,8 @@ describe("formatChronicleEvent", () => {
             side: "corp",
             reason: "region_limit",
             redactedKind: "installed_card",
+            cardDefinitionId: 567,
+            cardTitle: "Crystal Palace Station Grid",
             sourceDefinitionId: 577,
             sourceTitle: "Paris City Grid",
             serverLabel: "Remote 1",
@@ -8322,7 +8198,7 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(items[0]?.title).toBe(
-      "Top Runners' Conference wurde getrasht, weil Runner einen Run startet.",
+      "Top Runners' Conference wurde wegen des Runstarts getrasht.",
     );
     expect(items[0]?.chips).toContain("Automatisch");
   });
@@ -8367,7 +8243,7 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(hiddenBarrierItems[0]?.title).toBe(
-      "Ein verdecktes Region Upgrade wurde ersetzt.",
+      "Ein verdecktes Region-Upgrade wurde ersetzt.",
     );
     expect(hiddenBarrierItems[0]?.visibility).toBe("redacted");
     expect(hiddenBarrierItems[0]?.category).toBe("hidden");
@@ -8377,7 +8253,7 @@ describe("formatChronicleEvent", () => {
       /Simple Agenda|simple_agenda|Secret Region Upgrade|secret_region_upgrade/,
     );
     expect(privateSideItems[0]?.title).toBe(
-      "Eine verdeckte Karte wurde in die Ablage gelegt.",
+      "Eine verdeckte Karte wurde auf die Ablage gelegt.",
     );
     expect(privateSideItems[0]?.visibility).toBe("redacted");
     expect(JSON.stringify(privateSideItems[0])).not.toMatch(
@@ -8407,7 +8283,7 @@ describe("formatChronicleEvent", () => {
 
     expect(items).toHaveLength(1);
     expect(items[0]?.title).toBe(
-      "Top Runners' Conference gibt Runner 2 Credits.",
+      "Du: 2 Credits durch Top Runners' Conference erhalten.",
     );
     expect(items[0]?.category).toBe("economy");
     expect(items[0]?.cardDefinitionId).toBe(
@@ -8459,9 +8335,9 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(items).toHaveLength(3);
-    expect(items[0]?.title).toBe("Polymer Breakthrough gibt Korp 1 Credit.");
-    expect(items[1]?.title).toBe("Remote Facility gibt Korp 1 Aktion.");
-    expect(items[2]?.title).toBe("Subsidiary Branch gibt Korp 1 Aktion.");
+    expect(items[0]?.title).toBe("Die Korp: 1 Credit durch Polymer Breakthrough erhalten.");
+    expect(items[1]?.title).toBe("Die Korp: durch Remote Facility 1 zusätzliche Aktion erhalten.");
+    expect(items[2]?.title).toBe("Die Korp: durch Subsidiary Branch 1 zusätzliche Aktion erhalten.");
     expect(JSON.stringify(items)).not.toContain("genutzt");
   });
 
@@ -8499,18 +8375,12 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(items).toHaveLength(2);
-    expect(items[0]?.title).toBe("Floating Runner BBS gibt Runner 1 Credit.");
-    expect(items[1]?.title).toBe(
-      "Rigged Investments gibt Runner 1 Credit von der Karte.",
-    );
-    expect(items[1]?.chips).toEqual(
-      expect.arrayContaining([
-        "+1 Credit",
-        "1 Credit von Karte",
-        "11 Credits übrig",
-        "Automatisch",
-      ]),
-    );
+    expect(items[0]?.title).toBe("Du: 1 Credit durch Floating Runner BBS erhalten.");
+    expect(items[1]).toMatchObject({
+      title: "Du: 1 Credit von Rigged Investments erhalten.",
+      description: "Auf der Karte bleiben 11 Credits.",
+      category: "economy", cardDefinitionId: 386, chips: ["Runner", "Automatisch"],
+    });
   });
 
   it("shows Bargain with Viacox's die roll and forced action without revealing its hand target", () => {
@@ -8535,17 +8405,11 @@ describe("formatChronicleEvent", () => {
 
     for (const side of ["runner", "corp"] as const) {
       const [item] = formatChronicleEffectItems(event, side);
-      expect(item?.title).toBe(
-        "Bargain with Viacox würfelt eine 6: Runner muss eine zufällige Karte aus der Hand offenlegen und spielen oder installieren.",
-      );
-      expect(item?.chips).toEqual(
-        expect.arrayContaining([
-          "+1 Aktion",
-          "Wurf 6",
-          "Erzwungene Aktion",
-          "Zufällige Handkarte",
-        ]),
-      );
+      const subject = side === "runner" ? "Du" : "Der Runner";
+      expect(item).toMatchObject({
+        title: `Bargain with Viacox würfelt eine 6. ${subject}: 1 Zusatzaktion, vorgeschrieben ist „eine zufällige Handkarte offenlegen und spielen oder installieren“.`,
+        groupLabel: "Zug - Runner", cardDefinitionId: 189,
+      });
       expect(JSON.stringify(item)).not.toContain("runner_grip_secret");
     }
   });
@@ -8572,17 +8436,10 @@ describe("formatChronicleEvent", () => {
       "runner",
     );
 
-    expect(item?.title).toBe(
-      "Bargain with Viacox würfelt eine 5: Runner muss einen Run auf eine Tochter-Datenfestung starten.",
-    );
-    expect(item?.chips).toEqual(
-      expect.arrayContaining([
-        "+1 Aktion",
-        "Wurf 5",
-        "Erzwungene Aktion",
-        "Run auf Tochter-Datenfestung",
-      ]),
-    );
+    expect(item).toMatchObject({
+      title: "Bargain with Viacox würfelt eine 5. Du: 1 Zusatzaktion, vorgeschrieben ist „einen Run auf eine Tochter-Datenfestung starten“.",
+      groupLabel: "Zug - Runner", cardDefinitionId: 189,
+    });
   });
 
   it("shows recurring-credit refreshes from automatic start-of-turn effects", () => {
@@ -8608,18 +8465,10 @@ describe("formatChronicleEvent", () => {
       "runner",
     );
 
-    expect(items[0]?.title).toBe(
-      "Du hast Recurring Credits auf The Shell Traders aufgefrischt.",
-    );
-    expect(items[0]?.category).toBe("card");
-    expect(items[0]?.chips).toEqual(
-      expect.arrayContaining([
-        "Recurring Credits",
-        "1 bereit",
-        "+1",
-        "Automatisch",
-      ]),
-    );
+    expect(items[0]).toMatchObject({
+      title: "The Shell Traders erhält 1 Credit und hat jetzt 1 Credit.",
+      category: "economy", cardDefinitionId: 388, chips: ["Runner", "Automatisch"],
+    });
   });
 
   it("merges an installed economy recurring-credit payout into one chronicle item", () => {
@@ -8659,9 +8508,9 @@ describe("formatChronicleEvent", () => {
 
     expect(corpItems).toHaveLength(1);
     expect(runnerItems).toHaveLength(1);
-    expect(corpItems[0]?.title).toBe("Investment Firm gibt dir 1 Credit.");
+    expect(corpItems[0]?.title).toBe("Du: 1 Credit durch Investment Firm erhalten.");
     expect(runnerItems[0]?.title).toBe(
-      "Investment Firm gibt der Korp 1 Credit.",
+      "Die Korp: 1 Credit durch Investment Firm erhalten.",
     );
     expect(JSON.stringify([corpItems, runnerItems])).not.toContain(
       "1 Recurring Credits",
@@ -8693,20 +8542,11 @@ describe("formatChronicleEvent", () => {
       "runner",
     );
 
-    expect(items[0]?.title).toBe(
-      "Du hast 1 Shell-Counter von Simple Fracter entfernt.",
-    );
-    expect(items[0]?.groupLabel).toBe("Zug - Runner");
-    expect(items[0]?.cardDefinitionId).toBe(597);
-    expect(items[0]?.cardTitle).toBe("Simple Fracter");
-    expect(items[0]?.chips).toEqual(
-      expect.arrayContaining([
-        "The Shell Traders",
-        "Shell-Counter",
-        "1 entfernt",
-        "1 übrig",
-      ]),
-    );
+    expect(items[0]).toMatchObject({
+      title: "The Shell Traders: 1 Shell-Counter von Simple Fracter entfernt.",
+      groupLabel: "Karten", cardDefinitionId: 597, cardTitle: "Simple Fracter",
+      chips: ["The Shell Traders", "Noch 1 Shell-Counter"],
+    });
   });
 
   it("shows Braindance Campaign turn-start drain as one credit message", () => {
@@ -8733,18 +8573,11 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(items).toHaveLength(1);
-    expect(items[0]?.title).toBe(
-      "Braindance Campaign gibt Korp 2 Credits von der Karte.",
-    );
-    expect(items[0]?.category).toBe("economy");
-    expect(items[0]?.chips).toEqual(
-      expect.arrayContaining([
-        "+2 Credits",
-        "2 Credits von Karte",
-        "10 Credits übrig",
-        "Automatisch",
-      ]),
-    );
+    expect(items[0]).toMatchObject({
+      title: "Du: 2 Credits von Braindance Campaign erhalten.",
+      category: "economy", description: "Auf der Karte bleiben 10 Credits.",
+      cardDefinitionId: 523, chips: ["Korp", "Automatisch"],
+    });
     expect(JSON.stringify(items)).not.toContain("genutzt");
     expect(JSON.stringify(items)).not.toContain("gespielt");
   });
@@ -8784,8 +8617,9 @@ describe("formatChronicleEvent", () => {
 
     expect(items).toHaveLength(2);
     expect(items[0]?.title).toBe(
-      "Holovid Campaign gibt Korp 1 Credit von der Karte.",
+      "Die Korp: 1 Credit von Holovid Campaign erhalten.",
     );
+    expect(items[0]?.description).toBe("Auf der Karte bleiben 0 Credits.");
     expect(items[1]?.title).toBe("Holovid Campaign wurde getrasht.");
   });
 
@@ -8796,14 +8630,14 @@ describe("formatChronicleEvent", () => {
         410,
         2,
         10,
-        "Detroit Police Contract gibt Korp 2 Credits von der Karte.",
+        "Die Korp: 2 Credits von Detroit Police Contract erhalten.",
       ],
       [
         "Spinn Public Relations",
         556,
         1,
         2,
-        "Spinn Public Relations gibt Korp 1 Credit von der Karte.",
+        "Die Korp: 1 Credit von Spinn Public Relations erhalten.",
       ],
     ] as const) {
       const items = formatChronicleEffectItems(
@@ -8830,6 +8664,7 @@ describe("formatChronicleEvent", () => {
 
       expect(items).toHaveLength(1);
       expect(items[0]?.title).toBe(expectedTitle);
+      expect(items[0]?.description).toBe(`Auf der Karte bleiben ${remaining} Credits.`);
       expect(items[0]?.cardTitle).toBe(title);
       expect(JSON.stringify(items)).not.toContain("genutzt");
     }
@@ -8857,20 +8692,17 @@ describe("formatChronicleEvent", () => {
       "runner",
     );
 
-    expect(items[0]?.title).toBe(
-      "Du hast Hostile Takeover durch Bizarre Encryption Scheme gewertet.",
-    );
-    expect(items[0]?.category).toBe("agenda");
-    expect(items[0]?.chips).toEqual(
-      expect.arrayContaining(["Agenda", "+2 Agenda", "Automatisch"]),
-    );
+    expect(items[0]).toMatchObject({
+      title: "Du: Hostile Takeover durch Bizarre Encryption Scheme gewertet. 2 Agendapunkte.",
+      category: "agenda", groupLabel: "Agenden", cardDefinitionId: 415, importance: "critical",
+    });
   });
 
   it("names access-effect damage with source and discarded cards", () => {
     const items = formatChronicleEffectItems(
       makeEvent("resolve_choice", {
         actor: "corp",
-        ambushDefinitionId: 11034,
+        ambushDefinitionId: 112,
         resolvedEffects: [
           {
             effectId: 0,
@@ -8881,7 +8713,7 @@ describe("formatChronicleEvent", () => {
             damageType: "net",
             cardsTrashed: 1,
             reason: "access_effect",
-            sourceDefinitionId: 11034,
+            sourceDefinitionId: 112,
             sourceTitle: "Bel-Digmo Antibody",
           },
         ],
@@ -8889,16 +8721,12 @@ describe("formatChronicleEvent", () => {
       "runner",
     );
 
-    expect(items[0]?.title).toBe(
-      "Du hast 1 Net Damage durch Bel-Digmo Antibody erlitten.",
-    );
-    expect(items[0]?.description).toBe(
-      "eine Karte wurde dadurch in die Ablage bewegt.",
-    );
-    expect(items[0]?.chips).toEqual(
-      expect.arrayContaining(["Access-Effekt", "Bel-Digmo Antibody", "1 Ablage"]),
-    );
-    expect(items[0]?.groupLabel).toBe("Run");
+    expect(items).toMatchObject([{
+      title: "Du: durch Bel-Digmo Antibody beim Zugriff 1 Netzwerkschaden erlitten.",
+      description: "Durch Schaden in die Ablage bewegt: 1 Karte.",
+      cardDefinitionId: 112, visibility: "public", groupLabel: "Gefahr",
+      impact: { kind: "access_damage" },
+    }]);
   });
 
   it("explains additional R&D accesses from Highlighter counters", () => {
@@ -8985,7 +8813,7 @@ describe("formatChronicleEvent", () => {
             counterType: "highlighter",
             addedCounterAmount: 1,
             remainingCounters: 1,
-            reason: "proteus_runner_virus_successful_run",
+            reason: "runner_virus_successful_run",
             sourceDefinitionId: 148,
             sourceTitle: "Highlighter",
           },
@@ -8998,7 +8826,7 @@ describe("formatChronicleEvent", () => {
             counterType: "socket_rd",
             addedCounterAmount: 1,
             remainingCounters: 1,
-            reason: "proteus_runner_virus_successful_run",
+            reason: "runner_virus_successful_run",
             sourceDefinitionId: 157,
             sourceTitle: "Viral Pipeline",
             serverLabel: "R&D",
@@ -9012,7 +8840,7 @@ describe("formatChronicleEvent", () => {
             counterType: "cascade",
             addedCounterAmount: 1,
             remainingCounters: 1,
-            reason: "proteus_runner_virus_successful_run",
+            reason: "runner_virus_successful_run",
             sourceDefinitionId: 222,
             sourceTitle: "Cascade",
             serverLabel: "R&D",
@@ -9023,17 +8851,16 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(items.map((item) => item.title)).toEqual([
-      "Die Korp hat 1 Highlighter-Counter durch Highlighter erhalten.",
-      "F&E hat 1 Socket-Counter durch Viral Pipeline erhalten.",
-      "Die Korp hat 1 Cascade-Counter durch Cascade erhalten.",
+      "Die Korp: durch Highlighter 1 Highlighter-Counter hinzugefügt; insgesamt 1.",
+      "Die Korp: durch Viral Pipeline 1 Socket-Counter auf F&E gelegt; insgesamt 1.",
+      "Die Korp: durch Cascade 1 Cascade-Counter hinzugefügt; insgesamt 1.",
     ]);
-    expect(items.at(2)?.description).toBe(
-      "Nach einem erfolgreichen Run auf F&E hat die Korp 1 Cascade-Counter erhalten. Je 2 Cascade-Counter zwingen die Korp zu Beginn ihres Zugs, 1 offene Karte aus F&E ins Archiv zu legen.",
-    );
+    expect(items.map(item => item.cardDefinitionId)).toEqual([148, 157, 222]);
+    expect(items[2]?.chips).toEqual(["Korp", "Cascade", "+1 Cascade-Counter"]);
   });
 
   it("describes Pattel access counters by affected icebreakers or absence", () => {
-    const withTargets = formatChronicleEffectItems(
+    const withTargets = formatChronicleEffectItemsWithoutCatalog(
       makeEvent("resolve_choice", {
         actor: "corp",
         targetCount: 2,
@@ -9056,6 +8883,7 @@ describe("formatChronicleEvent", () => {
         ],
       }),
       "runner",
+      { 217: { title: "Bartmoss Memorial Icebreaker" }, 286: { title: "Worm" } },
     );
     const withoutTargets = formatChronicleEffectItems(
       makeEvent("resolve_choice", {
@@ -9101,18 +8929,16 @@ describe("formatChronicleEvent", () => {
       "runner",
     );
 
-    expect(withTargets[0]?.title).toBe(
-      "1 Pattel-Counter auf 2 Icebrecher gelegt.",
-    );
-    expect(withTargets[0]?.description).toBe(
-      "Jeder betroffene Icebrecher hat 1 Pattel-Counter erhalten.",
-    );
-    expect(withTargets[0]?.groupLabel).toBe("Run");
+    expect(withTargets[0]).toMatchObject({
+      title: "Pattel Antibody: 2 Icebrecher erhalten je 1 −1-Stärkemarker.",
+      description: "Bartmoss Memorial Icebreaker, Worm",
+      groupLabel: "Run",
+    });
     expect(withoutTargets[0]?.title).toBe(
-      "Es wurden keine Pattel-Counter auf Icebrecher gelegt, da keine im Spiel waren.",
+      "Pattel Antibody: Keine Icebrecher installiert. Es wurden keine Marker gelegt.",
     );
     expect(sourceNameOnly[0]?.title).toBe(
-      "Du hast Pattel-Counter auf Pattel Antibody aufgefrischt.",
+      "Du: durch Pattel Antibody 1 −1-Stärkemarker hinzugefügt; insgesamt 1.",
     );
   });
 

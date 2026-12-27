@@ -125,6 +125,14 @@ export function createTurnEndRuntimeResolvers(
       sourceDefinitionIds,
       reason: "field_reporter_end_turn_payout",
     });
+    (legalAction.resolvedEffects ??= []).push({
+      effectId: `runner.end.rezzed_ice_income.${state.stateVersion}`,
+      kind: "gain_credits", side: "runner", visibility: "public",
+      sourceDefinitionId: sourceDefinitionIds[0]!,
+      reason: "field_reporter_end_turn_payout",
+      amount: gain.creditedAmount,
+      rezzedIcePayout: { iceCount: rezzedIceCount, sourceCount: sourceIds.length },
+    });
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       runnerUtilityAbility: "field_reporter_end_turn_rezzed_ice_payout",

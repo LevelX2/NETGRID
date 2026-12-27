@@ -201,7 +201,7 @@ export function choosePlanFirstLiveAction(
       ? createSidePlanRegistry({
           side: "runner",
           priorityPolicy: RUNNER_PLAN_PRIORITY_POLICY,
-          modules: currentRunnerPlanModules(),
+          modules: currentRunnerPlanModules(options.runnerHandLimitProbe),
         })
       : createSidePlanRegistry({
           side: "corp",
@@ -977,10 +977,12 @@ function currentCorpPlanModules() {
   ];
 }
 
-function currentRunnerPlanModules() {
+function currentRunnerPlanModules(
+  probe: AiDecisionRuntimeOptions["runnerHandLimitProbe"],
+) {
   return [
     ...createRunnerCorePlanModules(),
-    ...createRunnerTacticalPlanModules(),
+    ...createRunnerTacticalPlanModules(probe),
     createTurnCompletionPlanModule("runner"),
   ];
 }

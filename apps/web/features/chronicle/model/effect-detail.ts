@@ -1,5 +1,7 @@
+import { SKIVVISS_ID } from "./card-ids";
 import { installedTrashProtection } from "./access-rig-trash";
-import { publicAccessConsequence } from "./effect-outcomes";
+import { semanticDamageTypeLabel } from "./localized-effect";
+import { accessDamageItem, chronicleEffectVisibility, publicAccessConsequence } from "./effect-outcomes";
 import { leavePlayPayment } from "./leave-play-payment";
 import { chronicleOrderedProgramHostOutcome } from "./ordered-program-host-outcome";
 import { encounterRdExchangeChronicleText } from "./encounter-rd-exchange-receipt";
@@ -44,6 +46,8 @@ export function chronicleEffectDetail(
   catalog?: PublicCardPresentationsById,
   runGroupServerId?: string | null,
 ): Partial<ChronicleItem> | undefined {
+  const publicAccess = publicAccessConsequence(event, effect);
+  if (base.visibility === "redacted" && !publicAccess) return;
   if (
     base.visibility === "public" &&
     ["restricted_run_hardware_cost", "restricted_run_nontrace_damage_started", "runner_own_departure_damage"].includes(effect.reason ?? "")
@@ -73,7 +77,7 @@ export function chronicleEffectDetail(
     };
   }
   const orderedProgram = chronicleOrderedProgramHostOutcome(effect, t, catalog);
-  if (orderedProgram) return { title: orderedProgram, category: "card" };
+  if (orderedProgram) return { title: orderedProgram, category: "card", groupLabel: t("group.card") };
   const software = softwareMarkerChronicleText(effect, catalog, t);
   if (software) return { title: software, category: "card" };
   const rdExchange = encounterRdExchangeChronicleText(effect, catalog, t);
@@ -196,6 +200,25 @@ export function chronicleEffectDetail(
       ),
     };
   }
+  if (effect.kind === "damage_pending" || effect.kind === "damage") {
+    const key = effect.reason === "damage_deferred_until_turn_end" ? "deferredRunnerDamage"
+      : effect.reason === "deferred_damage_due" ? "deferredRunnerDamageDue"
+      : effect.reason === "deferred_damage_settled" ? "deferredRunnerDamageSettled" : undefined;
+    if (key) {
+      const { amount, damageType, cardsTrashed, sourceDefinitionId } = effect;
+      const source = publicCardTitle(sourceDefinitionId, catalog) ?? effect.sourceTitle;
+      if (!source || !sourceDefinitionId || !damageType || amount === undefined ||
+          !Number.isSafeInteger(amount) || amount < 0)
+        throw Error("chronicle_deferred_damage_unbound");
+      return {
+        title: t(`details.${key}`, { source, amount, damageType }),
+        category: "danger", groupLabel: t("group.danger"), importance: "important",
+        ...(cardsTrashed !== undefined && {
+          description: t("details.damageCardsTrashed", { count: cardsTrashed }),
+        }),
+      };
+    }
+  }
   if (effect.kind === "damage_pending" && effect.reason === "run_start_marker_order")
     return { title: t("details.runStartMarkerOrder"), category: "run" };
   if (effect.kind === "damage_pending" && effect.reason === "pdca_marker_choice") {
@@ -251,36 +274,6 @@ export function chronicleEffectDetail(
     "ambushDefinitionId",
     "accessEffectSourceDefinitionId",
   ]);
-  const publicAccess = publicAccessConsequence(event, effect);
-  if (base.visibility === "redacted" && !publicAccess) {
-    const amount = firstNumber(effect as Record<string, unknown>, ["amount"]);
-    if (effect.kind === "draw_cards" && amount !== undefined)
-      return {
-        title: t("details.hiddenDraw", {
-          amount,
-          subject: effect.side ? t(`side.${effect.side}`) : t("actor.game"),
-        }),
-        category: "hidden",
-      };
-    if (effect.kind === "damage" && amount !== undefined)
-      return {
-        title: t("details.hiddenDamage", {
-          amount,
-          subject: effect.side ? t(`side.${effect.side}`) : t("actor.game"),
-        }),
-        category: "danger",
-      };
-    if (effect.kind === "trash_card")
-      return {
-        title: t(
-          effect.redactedKind === "region_replacement"
-            ? "details.hiddenRegionReplaced"
-            : "details.hiddenTrash",
-        ),
-        category: "hidden",
-      };
-    return undefined;
-  }
   const p = effect as Record<string, unknown>;
   const d = (...keys: string[]) => firstDefinitionId(p, keys);
   const n = (...keys: string[]) => firstNumber(p, keys);
@@ -297,6 +290,7 @@ export function chronicleEffectDetail(
         : "actor.runner",
   );
   const amount = known(n("amount"));
+  const groupServer = s("serverId", "serverLabel") ?? firstString(event.publicPayload, ["serverId", "serverLabel"]);
   const say = (
     key: string,
     values: Record<string, string | number> = {},
@@ -304,20 +298,13 @@ export function chronicleEffectDetail(
   ): Partial<ChronicleItem> => ({
     title: t(`details.${key}`, { source, subject, amount, ...values }),
     category,
-    groupLabel: t(
-      category === "run"
-        ? "group.run"
-        : category === "turn"
-          ? "group.turn"
-          : category === "economy"
-            ? "group.economy"
-            : "group.card",
-      {
-        server: s("serverLabel") ?? t("server.newRemote"),
-        number: "",
-        side: base.actor ? t(`side.${base.actor}`) : "",
-      },
-    ),
+    groupLabel: category === "run"
+      ? groupServer
+        ? t("group.run", { server: chronicleServerLabel(groupServer, t) })
+        : t("category.run")
+      : category === "turn"
+        ? t("group.partialTurn", { side: base.actor ? t(`side.${base.actor}`) : "" })
+        : t(`group.${category}`),
     ...(publicAccess
       ? {
           visibility: "public",
@@ -463,26 +450,8 @@ export function chronicleEffectDetail(
   if (effect.kind === "draw_cards" && ep.printedSubroutineDrawDeclined === true)
     return say("subroutineDrawDeclined", {}, "run");
   const en = (...keys: string[]) => firstNumber(ep, keys);
-  if (
-    publicAccess &&
-    base.visibility === "redacted" &&
-    effect.kind === "damage"
-  )
-    return {
-      ...say(
-        "accessDamage",
-        { damage: t(`damageType.${s("damageType") ?? "unknown"}`) },
-        "danger",
-      ),
-      importance: "critical",
-      ...(n("cardsTrashed") !== undefined
-        ? {
-            description: t("details.damageCardsTrashed", {
-              count: n("cardsTrashed")!,
-            }),
-          }
-        : {}),
-    };
+  if (publicAccess && base.visibility === "redacted" && effect.kind === "damage")
+    return accessDamageItem(base.id, side, t, catalog, effect);
   if (effect.kind === "trash_card" && n("paidCredits") !== undefined) {
     const price = n("paidCredits")!;
     const card =
@@ -503,22 +472,8 @@ export function chronicleEffectDetail(
       "card",
     );
   }
-  if (access && effect.kind === "trash_card")
-    return say(
-      "accessTrash",
-      {
-        count: known(en("trashedCount") ?? n("amount")),
-        counters: known(en("advancementCounterCount", "targetTrashCount")),
-        cards: (ep.trashedCardDefinitionIds
-          ? cardDefinitionIdsFromCsv(ep.trashedCardDefinitionIds)
-          : [d("cardDefinitionId")]
-        )
-          .map((id) => publicCardTitle(id, catalog))
-          .filter(Boolean)
-          .join(", "),
-      },
-      "run",
-    );
+  if (access && effect.kind === "trash_card" && publicAccess)
+    throw Error("chronicle_access_trash_result_unbound");
   if (effect.kind === "negotiated_exchange") {
     const source =
       publicCardTitle(effect.sourceDefinitionId, catalog) ?? effect.sourceTitle;
@@ -847,50 +802,38 @@ export function chronicleEffectDetail(
     return income;
   }
   const outcome = s("randomEffectOutcome");
-  if (effect.reason === "start_of_turn" && outcome) {
-    const damageType = outcome.endsWith("_damage")
-      ? outcome.slice(0, -7)
-      : undefined;
-    if (outcome === "no_effect")
-      return say("randomNoEffect", { roll: known(n("v1921DieRoll")) }, "card");
+  const forced = effect.kind === "gain_actions" && effect.restrictedActionFamily;
+  if ((effect.reason === "start_of_turn" && outcome) || forced) {
+    const roll = effect.dieRoll;
+    if (roll === undefined || !Number.isInteger(roll) || roll < 1 || roll > 6)
+      throw Error("chronicle_start_turn_roll_invalid");
+    if (forced) {
+      if (forced === "start_run" && !effect.serverId)
+        throw Error("chronicle_forced_run_target_missing");
+      return say("forcedAction", {
+        roll,
+        action: t(`details.forced_${forced}`, { server: chronicleServerLabel(effect.serverId, t) }),
+      }, "turn");
+    }
+    if (outcome === "no_effect") return say("randomNoEffect", { roll }, "card");
     if (outcome === "permanent_action")
       return {
-        ...say(
-          "randomPermanentAction",
-          { roll: known(n("v1921DieRoll")) },
-          "turn",
-        ),
+        ...say("randomPermanentAction", { roll }, "turn"),
         description: t("details.permanentActionDescription", { source }),
         importance: "important",
       };
-    if (damageType === "net" || damageType === "meat" || damageType === "core")
+    const damageType = effect.damageType;
+    if (effect.kind === "damage" && damageType && outcome === `${damageType}_damage`)
       return {
-        ...say(
-          "randomDamage",
-          {
-            roll: known(n("v1921DieRoll")),
-            damage: t(`damageType.${damageType}`),
-          },
-          "danger",
-        ),
+        ...say("randomDamage", { roll, damage: semanticDamageTypeLabel(damageType, t) }, "danger"),
         ...(p.damageCannotBePrevented === true
           ? { description: t("details.damageUnpreventable", { source }) }
           : {}),
         importance: "critical",
       };
+    throw Error("chronicle_start_turn_outcome_invalid");
   }
-  if (effect.kind === "gain_actions" && s("restrictedActionFamily"))
-    return say(
-      "forcedAction",
-      {
-        roll: known(n("dieRoll")),
-        action: t(`details.forced_${s("restrictedActionFamily")}`, {
-          server: s("serverLabel", "serverId") ?? t("server.newRemote"),
-        }),
-      },
-      "turn",
-    );
-  if (effect.kind === "draw_cards" && d("sourceDefinitionId") === 276)
+  if (effect.kind === "draw_cards" && d("sourceDefinitionId") === SKIVVISS_ID)
     return {
       ...say("skivviss"),
       description: t("details.skivvissCounters", { amount }),
@@ -913,7 +856,7 @@ export function chronicleEffectDetail(
           server: chronicleServerLabel(s("serverId")!, t),
         });
       }
-      return say("automaticRez", { source: card });
+      return { ...say("automaticRez", { source: card }), importance: "important" };
     }
     return {
       ...say(
@@ -944,7 +887,7 @@ export function chronicleEffectDetail(
   ) {
     const source = publicCardTitle(effect.sourceDefinitionId, catalog);
     if (!source) throw Error("chronicle_empty_credit_reserve_source_missing");
-    return { title: t("details.hostedWithdrawalEmpty", { source }) };
+    return say("hostedWithdrawalEmpty", { source }, "economy");
   }
   if (
     effect.kind === "trash_source_when_empty" ||
@@ -956,6 +899,8 @@ export function chronicleEffectDetail(
         : effect.reason === "tagged_end_turn_unpreventable_self_trash"
           ? "sourceTrashedTaggedTurnEndUnpreventably"
           : "sourceTrashed",
+      {},
+      effect.kind === "trash_source_when_empty" ? "economy" : "card",
     );
   if (effect.kind === "pay_credits_or_lose_game") {
     const payment = leavePlayPayment(effect);
@@ -1150,60 +1095,39 @@ export function chronicleEffectDetail(
     if (effect.counterMutation)
       return say("counterMutationResult", {
         result: chronicleCounterMutationResult(effect, catalog, t),
-      });
-    const counterType = s("counterType");
+      }, "card");
+    const { counterType, addedCounterAmount: added, removedCounterAmount: removed } = effect;
     const counter = counterTitle(counterType, t);
-    if (
-      ["breaker_strength_penalty", "pattel_antibody"].includes(
-        counterType ?? "",
-      ) &&
-      access
-    )
-      return say(
-        "pattelTargets",
-        {
-          count: known(en("targetCount")),
-          cards: cardDefinitionIdsFromCsv(ep.targetCardDefinitionIds)
-            .map((id) => publicCardTitle(id, catalog))
-            .filter(Boolean)
-            .join(", "),
-        },
-        "run",
-      );
-    const removed = n("removedCounterAmount");
-    const added = n("addedCounterAmount");
-    if (effect.counterType === "shell" && removed !== undefined && removed > 0)
-      return undefined;
-    const target =
-      publicCardTitle(d("cardDefinitionId"), catalog) ??
-      s("cardTitle") ??
-      (counterType?.startsWith("socket_") ? s("serverLabel") : undefined);
-    const values = {
-      counter,
-      changed: known(removed && removed > 0 ? removed : added),
-      remaining: known(n("remainingCounters", "amount")),
+    if (access && counterType === "breaker_strength_penalty") {
+      const count = en("targetCount");
+      const ids = cardDefinitionIdsFromCsv(ep.targetCardDefinitionIds);
+      if (count === undefined || count !== ids.length || added === undefined ||
+          !Number.isSafeInteger(added) || (count ? added <= 0 || added % count !== 0 : added !== 0))
+        throw Error("chronicle_breaker_counter_targets_incomplete");
+      const names = ids.map(id => publicCardTitle(id, catalog));
+      return {
+        ...say(count ? "breakerCounters" : "noBreakerCounters",
+          { counter, count, each: count ? added / count : 0 }, "run"),
+        ...(count && names.every(Boolean) ? { description: names.join(", ") } : {}),
+      };
+    }
+    if (counterType === "shell" && removed !== undefined && removed > 0) return;
+    const target = publicAccess ? undefined : counterType?.startsWith("socket_")
+      ? chronicleServerLabel(s("serverId", "serverLabel"), t)
+      : publicCardTitle(d("cardDefinitionId"), catalog) ?? s("cardTitle");
+    const removing = effect.kind === "purge_counters" || (removed !== undefined && removed > 0);
+    const verb = removing ? "countersRemoved" : added ? "countersAdded" : "countersRefreshed";
+    return {
+      ...say(target ? verb : `${verb}WithoutTarget`, {
+        counter, ...(target ? { target } : {}),
+        changed: known(removing ? removed : added),
+        remaining: known(n("remainingCounters", "amount")),
+      }, "card"),
+      ...(added ? {
+        chips: [...(base.actor ? [t(`side.${base.actor}`)] : []), source, `+${added} ${counter}`],
+        importance: "important",
+      } : {}),
     };
-    if (!target)
-      return say(
-        effect.kind === "purge_counters" ||
-          (removed !== undefined && removed > 0)
-          ? "countersRemovedWithoutTarget"
-          : added !== undefined && added > 0
-            ? "countersAddedWithoutTarget"
-            : "countersRefreshedWithoutTarget",
-        values,
-      );
-    return say(
-      effect.kind === "purge_counters" || (removed !== undefined && removed > 0)
-        ? "countersRemoved"
-        : added !== undefined && added > 0
-          ? "countersAdded"
-          : "countersRefreshed",
-      {
-        ...values,
-        target,
-      },
-    );
   }
   if (effect.kind === "damage" && n("cardsTrashed") !== undefined)
     return {
@@ -1233,7 +1157,6 @@ export function chronicleEffectDetail(
         ? t("details.unknown")
         : n("subroutineIndex")! + 1;
     const dieRoll = n("dieRoll");
-    const damageType = s("damageType");
     if (
       subtype === "corp_pay_to_end_run" ||
       subtype === "corp_pay_to_redirect_or_jack_out"
@@ -1270,28 +1193,6 @@ export function chronicleEffectDetail(
           : "rewindMiss",
         { roll: known(dieRoll) },
         "run",
-      );
-    if (
-      subtype === "do_damage" &&
-      en("preventedAmount") !== undefined &&
-      en("finalAmount", "damageAmount") === n("amount")
-    )
-      return say(
-        "subroutinePrevented",
-        {
-          number,
-          original: known(en("originalAmount")),
-          prevented: en("preventedAmount")!,
-          prevention:
-            publicCardTitle(
-              firstDefinitionId(ep, ["sourceDefinitionId", "cardDefinitionId"]),
-              catalog,
-            ) ??
-            firstString(ep, ["sourceTitle", "title"]) ??
-            t("card.unknown"),
-          damage: t(`damageType.${damageType ?? "unknown"}`),
-        },
-        "danger",
       );
     if (subtype === "gain_credits_and_bypass_inner_ice") {
       if (p.bypassScheduled === false)
@@ -1361,48 +1262,53 @@ export function chronicleEffectDetail(
         "run",
       );
     }
-    if (subtype === "random_damage")
-      return say(
-        p.randomDamageApplied === true
-          ? "subroutineRandomDamage"
-          : "subroutineRandomMiss",
-        {
-          number,
-          roll: known(dieRoll),
-          damage:
-            damageType === "net" ||
-            damageType === "core" ||
-            damageType === "meat"
-              ? t(`damageType.${damageType}`)
-              : t("damageType.unknown"),
-        },
-        "danger",
-      );
-    if (subtype === "do_damage")
+    if (subtype === "random_damage" || subtype === "do_damage") {
+      const damage = semanticDamageTypeLabel(s("damageType"), t);
+      const random = subtype === "random_damage";
+      const pending = ep.eventModificationWindowOpened === true &&
+        ep.imminentEventType === "damage" && ep.damageResolved !== true &&
+        effect.cardsTrashed === undefined && (!random || p.randomDamageApplied === undefined);
+      const miss = random && p.randomDamageApplied === false;
+      // The public modification receipt belongs to the event, not to each hit.
+      const original = en("originalAmount");
+      const prevented = en("preventedAmount");
+      const final = en("finalAmount", "damageAmount");
+      const preventionId = firstDefinitionId(ep, ["sourceDefinitionId", "cardDefinitionId"]);
+      const prevention = publicCardTitle(preventionId, catalog) ?? firstString(ep, ["sourceTitle", "title"]);
+      const cause = firstDefinitionId(ep, ["eventModificationCauseDefinitionId"]);
+      const applied = !random && ep.damageResolved === true && p.preventable !== false &&
+        (cause === undefined || cause === sourceId) &&
+        prevented !== undefined && prevented > 0 && final !== undefined &&
+        original === final + prevented && final === n("amount") && ep.damageType === effect.damageType &&
+        prevention && prevention !== source && (!preventionId || preventionId !== sourceId) &&
+        !ep.resolvedEffects?.some(other =>
+          other.effectId !== effect.effectId && other.kind === "resolve_subroutine" &&
+          other.subroutineType === "do_damage" && other.preventable !== false &&
+          other.damageType === effect.damageType && other.amount === final &&
+          (cause === undefined || cause === other.sourceDefinitionId) &&
+          chronicleEffectVisibility(other, side) !== "redacted"
+        );
+      const key = pending ? "subroutineDamageWindow"
+        : random ? miss ? "subroutineRandomMiss" : "subroutineRandomDamage"
+          : applied ? "subroutinePrevented"
+            : effect.endedRun === true ? "subroutineDamageEndsRun" : "subroutineDamage";
+      const count = n("cardsTrashed");
+      const details: string[] = [];
+      if (p.preventable === false && !miss)
+        details.push(t("details.damageUnpreventable", { source }));
+      if (!pending && !miss && count !== undefined && count > 0)
+        details.push(t("details.damageCardsTrashed", { count }));
       return {
-        ...say(
-          ep.eventModificationWindowOpened === true &&
-            ep.imminentEventType === "damage" &&
-            ep.damageResolved !== true
-            ? "subroutineDamageWindow"
-            : effect.endedRun === true
-              ? "subroutineDamageEndsRun"
-              : "subroutineDamage",
-          {
-            number,
-            damage:
-              damageType === "net" ||
-              damageType === "core" ||
-              damageType === "meat"
-                ? t(`damageType.${damageType}`)
-                : t("damageType.unknown"),
-          },
-          "danger",
-        ),
-        ...(p.preventable === false
-          ? { description: t("details.damageUnpreventable", { source }) }
-          : {}),
+        ...say(key, {
+          number, damage,
+          ...(random && { roll: known(dieRoll) }),
+          ...(applied && { original, prevented, prevention }),
+        }, "danger"),
+        importance: miss || pending ? "important" : "critical",
+        groupLabel: t("group.danger"),
+        ...(details.length ? { description: details.join(" ") } : {}),
       };
+    }
     if (subtype && SUBROUTINE_OUTCOMES.has(subtype))
       return say(
         "subroutineOutcome",
@@ -1410,7 +1316,7 @@ export function chronicleEffectDetail(
           number,
           outcome: t(`details.subroutine_${subtype}`, {
             amount,
-            trace: known(n("traceBase", "traceLimit")),
+            trace: known(n("traceLimit", "traceBase")),
           }),
         },
         "run",

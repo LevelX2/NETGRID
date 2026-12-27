@@ -2,8 +2,12 @@
 
 Stand 27.12.2026 · [Projektplan](projekt-first-blood.md) · [KI-Nachweise](first-blood-fb-04.md)
 
-**Abgeschlossen.** Bei TRQ 14 – Fixer warnt die Deckauswahl vor dem Start,
-dass die Runner-KI den Sofortsieg mit Faked Hit übersehen kann. Der Hinweis
+**Geltungsbereich.** Auf dem geprüften Stand `40c863633e` warnte die
+Deckauswahl bei TRQ 14 – Fixer davor, dass die Runner-KI den Sofortsieg
+mit Faked Hit übersehen kann. Seit [FB-08](first-blood-fb-08-fb-14.md)
+ist die Wahl in den geprüften Stellungen korrigiert. Für den
+[Abnahmestand in FB-14](first-blood-fb-14-deckwissen.md#was-offen-bleibt)
+gibt die Versionsprüfung den früheren Hinweis nicht frei. Der Hinweis
 bezieht sich auf sechs Punkte Schlechte Publicity, fünf Credits, einen
 verbleibenden Klick und keine Abwehr. Die Vorbereitung über mehrere Züge
 bleibt ungeprüft. Alle bisherigen Startregeln bleiben bestehen.

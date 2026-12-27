@@ -44,8 +44,20 @@ Die private lokale Sicherung enthält den Plan, beide Indizes und alle
 fünf benötigten Archive. Die Rücksicherung und die vollständige Prüfung
 beider Pakete waren erfolgreich. Die Sicherungsliste hat SHA-256
 `1a7a467c1cd8b6dfa77dcd464e6d0f06533daacbf9714a31b9f6bedc96453bc8`.
-Eine externe private Sicherung der neuen Dateien ist für eine spätere
-Softwareauslieferung noch separat nachzuweisen.
+Am 27.12.2026 um 16:11 Uhr MEZ bestätigte das persönliche OneDrive die
+Synchronisierung aller neun Dateien im Ordner
+`NETGRID/Sicherungen/Bildbestand/2026-12-27_ce00bf019b`
+(4.437.554.334 Byte). Vor dem erneuten Cloudabruf betrug die lokale
+Inhaltsbelegung aller neun Dateien gleichzeitig null Byte. Nach dem
+Download stimmten Größen und SHA-256 mit der separat geprüften Liste
+überein. Alle neun Dateien sind wieder wie zuvor lokal angeheftet.
+
+Aus den fünf frisch geladenen Archiven wurden in leeren, getrennten
+Speichern 2.930 Spielbilder und 983 Produktionsquellen mit insgesamt
+4.354.759.683 Byte rekonstruiert und offline fehlerfrei geprüft.
+Die 20 neuen Motive und 60 Sprachfassungen stimmen zusätzlich mit
+dem Freigabenachweis überein. Der lokale Prüfbericht liegt unter
+`output/bildreview-20261227/v2/OneDrive-Pruefnachweis.json`.
 
 ### Erstveröffentlichung vom 25.12.2026
 

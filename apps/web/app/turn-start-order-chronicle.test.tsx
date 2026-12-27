@@ -1,4 +1,7 @@
 import { accessibleCreditText } from "../test-utils/markup";
+import { presentation } from "../test-utils/chronicle-run-start";
+import { projectEngineEventToPublicEvent } from "../../server/src/event-projection";
+import { spectatorEvent } from "../../server/src/spectator-view";
 import { parseFragment, serializeOuter, type DefaultTreeAdapterTypes } from "parse5";
 import { createGameAfterSetup, getPlayerView } from "@netgrid/engine";
 import { DEMO_DECKS } from "@netgrid/shared";
@@ -243,20 +246,55 @@ it.each(["de", "en", "fr"] as const)(
   },
 );
 
-it("keeps a fatal opening roll together with its result, distinct from a flatline before the switch", () => {
+function beforeRunnerStart(seed: number) {
   const deck = DEMO_DECKS.demo_runner_001;
   const setup = createGameAfterSetup({
-    seed: "chronicle-turn-5",
-    runnerDeck: {
-      ...deck,
-      id: "cattekin",
-      cards: [...deck.cards, { id: 384, quantity: 1 }],
-    },
+    seed: `chronicle-turn-${seed}`,
+    runnerDeck: { ...deck, id: "cattekin", cards: [...deck.cards, { id: 384, quantity: 1 }] },
   });
-  const before = cycles.apply(
-    setup,
-    cycles.offer(setup, "corp", (a) => a.type === "mandatory_draw"),
-  );
+  return cycles.apply(setup, cycles.offer(setup, "corp", a => a.type === "mandatory_draw"));
+}
+
+it.each([
+  [5, 1, "core_damage"], [24, 2, "net_damage"], [0, 3, "no_effect"],
+  [3, 4, "no_effect"], [8, 5, "no_effect"], [1, 6, "permanent_action"],
+] as const)("shows the native Quest outcome for seed %i and roll %i", (seed, roll, outcome) => {
+  const before = beforeRunnerStart(seed);
+  installRunnerResourceForTest(before, 384);
+  const state = toRunnerTurnFromCorpMain(before);
+  assertReplay(before, state);
+  const cards = listPublicCardViews();
+  for (const side of ["corp", "runner", "observer"] as const) {
+    const event = side === "observer"
+      ? spectatorEvent(projectEngineEventToPublicEvent(state.eventLog.at(-1)!))
+      : getPlayerView(state, side).publicEvents.at(-1)!;
+    expect(event.publicPayload.resolvedEffects).toMatchObject([{
+      sourceDefinitionId: 384, dieRoll: roll, randomEffectOutcome: outcome, atTurnStart: true,
+    }]);
+    for (const locale of ["de", "en", "fr"] as const) {
+      const ui = presentation(cards, locale, side);
+      const t = ui.translate;
+      const source = ui.cardPresentationsById[384]!.title;
+      const subject = t(side === "runner" ? "actor.you" : "actor.runner");
+      const title = outcome === "no_effect" ? t("details.randomNoEffect", { source, roll })
+        : outcome === "permanent_action" ? t("details.randomPermanentAction", { source, roll, subject })
+        : t("details.randomDamage", {
+            source, roll, subject, amount: 1, damage: t(roll === 1 ? "damageType.core" : "damageType.net"),
+          });
+      const items = formatChronicleEffectItems(event, side, ui.cardPresentationsById, t);
+      expect(items).toMatchObject([{ title, cardDefinitionId: 384 }]);
+      for (const mode of ["simple", "medium", "full"] as const) {
+        const panel = ui.render([event], mode);
+        // The group heading already identifies the Runner.
+        const outcomeText = title.slice(title.indexOf(source));
+        expect(panel.split(outcomeText), panel).toHaveLength(2);
+      }
+    }
+  }
+});
+
+it("keeps a fatal opening roll together with its result, distinct from a flatline before the switch", () => {
+  const before = beforeRunnerStart(5);
   const ending = toRunnerTurnFromCorpMain(before);
   ending.runner.coreDamage = 6;
   const flatlineBefore = cycles.endRunnerTurn(ending);
@@ -324,7 +362,7 @@ it("keeps a fatal opening roll together with its result, distinct from a flatlin
       );
       expect(groups.filter((g) => g.includes(result))).toEqual([runner]);
       if (state === opening) {
-        expect(runner).toMatch(/Die Suche nach Cattekin.*1 Hirnschaden/u);
+        expect(runner).toMatch(/Die Suche nach Cattekin.*Wurf 1.*1 Hirnschaden/u);
       }
     }
   }

@@ -1,4 +1,6 @@
 import { actionWithOutcomes } from "./wording";
+import { scorePayoutText } from "./effect-outcomes";
+import { publicityTradeItem } from "./chronicle-runner-bad-publicity";
 import { accessPositionFromPayload } from "../../actions/access-progress";
 import { endTurnSourceTrash } from "./leave-play-payment";
 import { rezPayment, rezPaymentText } from "./rez-payment";
@@ -17,7 +19,6 @@ import { HACKER_TRACKER_CENTRAL_ID } from "./card-ids";
 import { chronicleResourceSacrificeRemoteRun } from "./resource-sacrifice-remote-run";
 import { chronicleAccessedIceInstallation } from "./accessed-ice-installation";
 import { chronicleFaceupCorpHqDiscards } from "./faceup-corp-hq-discards";
-import { chronicleOrderedProgramHostOutcome } from "./ordered-program-host-outcome";
 import { encounterRdExchangeChronicleText } from "./encounter-rd-exchange-receipt";
 import { fortTrashProtectionChronicleText } from "./fort-trash-protection-receipt";
 import { fortLastIceLoopChronicleText } from "./fort-last-ice-loop-receipt";
@@ -97,6 +98,13 @@ export function chronicleEventSupplement(
       ),
     );
   const outcomes: string[] = trashProtectionOutcomes(p, context);
+  const trade = publicityTradeItem(event, context.cardPresentationsById, t);
+  const keepOutcomes = !!trade || hasCreditDecision(event);
+  if (trade) {
+    outcomes.push(trade.title);
+    if (presentation.replaceGenericTitle)
+      item = { ...item, cardDefinitionId: trade.cardDefinitionId, cardTitle: trade.cardTitle };
+  }
   const beforeRun: string[] = [];
   const payments = (p.actionType ?? event.type) === "jack_out"
     ? []
@@ -176,35 +184,6 @@ export function chronicleEventSupplement(
       outcomes.push(t("details." + key, { source, fort: chronicleServerLabel(serverId, t), amount }));
     }
   }
-  for (const effect of p.resolvedEffects ?? []) {
-    const ordered = chronicleOrderedProgramHostOutcome(
-      effect,
-      t,
-      context.cardPresentationsById,
-    );
-    if (ordered) outcomes.push(ordered);
-  }
-  for (const effect of p.resolvedEffects ?? []) {
-    const key =
-      effect.reason === "damage_deferred_until_turn_end"
-        ? "deferredRunnerDamage"
-        : effect.reason === "deferred_damage_due"
-          ? "deferredRunnerDamageDue"
-          : effect.reason === "deferred_damage_settled"
-            ? "deferredRunnerDamageSettled"
-            : undefined;
-    if (!key || effect.amount === undefined || !effect.damageType) continue;
-    const source = name(effect.sourceDefinitionId) ?? effect.sourceTitle;
-    if (!source) throw Error("chronicle_deferred_damage_source_missing");
-    outcomes.push(
-      t(`details.${key}`, {
-        source,
-        amount: effect.amount,
-        damageType: effect.damageType,
-      }),
-    );
-  }
-
   const discardOutcomes = chronicleFaceupCorpHqDiscards(p, context);
   const sacrificeRunOutcomes = p.resourceSacrificeRemoteRun?.stage === "banked"
     ? chronicleResourceSacrificeRemoteRun(p, context) : [];
@@ -230,7 +209,7 @@ export function chronicleEventSupplement(
             : t("details.hiddenTemporaryConnectionReturned", { source }),
         );
     }
-    if (returned.length && !hasCreditDecision(event))
+    if (returned.length && !keepOutcomes)
       return { ...item, title: [item.title, ...returned].join(" ") };
     outcomes.push(...returned);
   }
@@ -268,27 +247,6 @@ export function chronicleEventSupplement(
         used,
         returned,
       }));
-  }
-  if (p.badPublicityTradeResolved === true) {
-    const source = name(
-      firstDefinitionId(p, ["badPublicityTradeSourceDefinitionId"]),
-    );
-    const amount = n("badPublicityTradeRemoved"),
-      paid = n("badPublicityTradeAgendaPaid"),
-      gained = n("badPublicityTradeCreditsGained");
-    if (
-      source &&
-      amount !== undefined &&
-      paid !== undefined &&
-      gained !== undefined
-    )
-      headlines.push(p.badPublicityTradeMode === "corp_agenda_points"
-          ? t("details.corpBadPublicityPointSwap", { source, amount, paid })
-          : t("details.runnerBadPublicityCreditSwap", {
-              source,
-              amount,
-              gained,
-            }));
   }
   if (typeof p.runnerEndProgramRollReceiptsJson === "string") {
     const rows = JSON.parse(p.runnerEndProgramRollReceiptsJson) as {
@@ -355,7 +313,7 @@ export function chronicleEventSupplement(
   }
   if (headlines.length) {
     // A standalone result already accounts for its own resolver effects.
-    if (!hasCreditDecision(event)) return { ...item, title: headlines.join(" ") };
+    if (!keepOutcomes) return { ...item, title: headlines.join(" ") };
     outcomes.push(...headlines);
   }
   if (p.scopedFortExposureResolved === true) {
@@ -1234,7 +1192,8 @@ export function chronicleEventSupplement(
     )
       continue;
     if (effect.visibility !== "public") continue;
-    const ripSink = softwareMarkerChronicleText(effect, context.cardPresentationsById, t) ??
+    const ripSink = scorePayoutText(effect, t) ??
+      softwareMarkerChronicleText(effect, context.cardPresentationsById, t) ??
       murphyChronicleText(effect, context.cardPresentationsById, t) ??
       resourceControlChronicleText(effect, context.cardPresentationsById, t) ??
       localInstallDieChronicleText(effect, context.cardPresentationsById, t) ??
@@ -1266,13 +1225,6 @@ export function chronicleEventSupplement(
       continue;
     }
     const amount = firstNumber(effect as Record<string, unknown>, ["amount"]);
-    if (effect.kind === "gain_credits" && effect.lastCorpScoredPoints !== undefined) {
-      outcomes.push(t("details.runnerLastCorpScorePayout", {
-        points: effect.lastCorpScoredPoints, gained: t("details.compactGain", { amount: amount! }),
-      }));
-      hasCompactOutcomes = true;
-      continue;
-    }
     if (action === "play_event" && effect.kind === "remove_tags") {
       const remaining = effect.runnerTagsAfter;
       if (

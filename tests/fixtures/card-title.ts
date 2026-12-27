@@ -18,12 +18,16 @@ export function testCardTitle(
 export function chronicleCorpusTitles(language: "de" | "en" | "fr") {
   return {
     210: { title: testCardTitle(210, language) },
+    214: { title: testCardTitle(214, language) },
     287: { title: testCardTitle(287, language) },
     298: { title: testCardTitle(298, language) },
+    306: { title: testCardTitle(306, language) },
+    374: { title: testCardTitle(374, language) },
     398: { title: testCardTitle(398, language) },
     440: { title: testCardTitle(440, language) },
     453: { title: testCardTitle(453, language) },
     488: { title: testCardTitle(488, language) },
+    525: { title: testCardTitle(525, language) },
     537: { title: testCardTitle(537, language) },
     561: { title: testCardTitle(561, language) },
     710: { title: testCardTitle(710, language) },

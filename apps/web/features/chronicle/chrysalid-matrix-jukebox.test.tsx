@@ -96,21 +96,13 @@ it.each(
     const source = locale === "de" ? "TENEBRUM™ Musikbox" : "TENEBRUM™ Jukebox";
     const shield = locale === "de" ? "Schutzschild" : "Shield";
     const filter = locale === "de" ? "Newsgroup-Filter" : "Newsgroup Filter";
-    expect(text).toContain(
-      normalize(
-        details("orderedProgramInstalled", { source, program: shield }),
-      ).replace(/\.$/u, ""),
-    );
-    expect(text).toContain(
-      normalize(
-        details("orderedProgramPaidRotation", {
-          source,
-          credits: 1,
-          prior: shield,
-          program: filter,
-        }),
-      ).replace(/\.$/u, ""),
-    );
+    for (const result of [
+      details("orderedProgramInstalled", { source, program: filter }),
+      details("orderedProgramInstalled", { source, program: shield }),
+      details("orderedProgramPaidRotation", { source, credits: 1, prior: shield, program: filter }),
+      details("orderedProgramUpkeepOpened", { source, credits: 1, prior: filter, program: shield }),
+      details("orderedProgramUpkeepRotated", { source, prior: filter, program: shield }),
+    ]) expect(text.split(normalize(result)), text).toHaveLength(2);
     const effects = getPlayerView(after, side).publicEvents.flatMap(
       (e) => e.publicPayload.resolvedEffects ?? [],
     );
@@ -128,15 +120,6 @@ it.each(
         cardDefinitionId: 273,
         targetCardDefinitionId: 257,
       }),
-    );
-    expect(text).toContain(
-      normalize(
-        details("orderedProgramUpkeepRotated", {
-          source,
-          prior: filter,
-          program: shield,
-        }),
-      ).replace(/\.$/u, ""),
     );
   },
 );

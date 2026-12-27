@@ -1,8 +1,35 @@
 import type { PublicGameEvent } from "@netgrid/shared";
 import { publicCardTitle } from "../../cards/public-card-presentation";
 import { cardDefinitionIdValue } from "../../cards/card-definition-id";
-import type { ChronicleContext } from "./types";
+import type { ChronicleContext, ChronicleItem, ChronicleTranslate } from "./types";
 import { numberValue } from "./payload";
+import { ownOutcomes } from "./resolved-choices";
+
+/** A settled exchange is an outcome of its own even if the opening question is folded away. */
+export function publicityTradeItem(
+  event: PublicGameEvent, cards: ChronicleContext["cardPresentationsById"], t: ChronicleTranslate,
+) {
+  const p = ownOutcomes(event);
+  if (p.badPublicityTradeResolved !== true) return;
+  const cardDefinitionId = cardDefinitionIdValue(p.badPublicityTradeSourceDefinitionId);
+  const source = publicCardTitle(cardDefinitionId, cards);
+  const amount = numberValue(p.badPublicityTradeRemoved);
+  const paid = numberValue(p.badPublicityTradeAgendaPaid);
+  const gained = numberValue(p.badPublicityTradeCreditsGained);
+  const corp = p.badPublicityTradeMode === "corp_agenda_points";
+  if (!cardDefinitionId || !source || amount === undefined || paid === undefined || gained === undefined ||
+      ![amount, paid, gained].every(n => Number.isSafeInteger(n) && n >= 0) ||
+      (!corp && p.badPublicityTradeMode !== "runner_gain_credits"))
+    throw Error("chronicle_publicity_trade_unbound");
+  const category = corp ? "agenda" : "economy";
+  return {
+    id: `${event.eventId}:publicity-trade`, category, visibility: "public", importance: "normal",
+    actor: corp ? "corp" : "runner", cardDefinitionId, cardTitle: source,
+    title: corp ? t("details.corpBadPublicityPointSwap", { source, amount, paid })
+      : t("details.runnerBadPublicityCreditSwap", { source, amount, gained }),
+    chips: [], cardDetailLines: [], groupLabel: t(`group.${category}`),
+  } satisfies ChronicleItem;
+}
 
 export function runnerBadPublicityChronicle(
   event: PublicGameEvent,

@@ -567,13 +567,25 @@ export function resolveAddTagImminentEvent(
     throw new Error("Nur Add-Tag-ImminentEvents koennen Tags geben.");
   const amount = numberPayload(event, "amount");
   const tagsAdded = Math.max(0, amount - preventedTags);
+  const pending = state.pendingAddTagContinuation;
+  const source = pending?.kind === "end_turn_tag" && pending.sourceCardIds[pending.nextSourceIndex - 1];
+  const endTurnSource = source && state.cardInstances[source]?.definitionId;
+  if (pending?.kind === "end_turn_tag" && (!endTurnSource || String(endTurnSource) !== event.payload.source))
+    throw Error("end_turn_tag_source_unbound");
   state.runner.tags += tagsAdded;
+  if (tagsAdded && endTurnSource && pending?.kind === "end_turn_tag") {
+    (legalAction.resolvedEffects ??= []).push({
+      effectId: `end_turn.tag.${state.stateVersion}.${pending.nextSourceIndex}`,
+      kind: "add_tags", side: "runner", visibility: "public", reason: "end_of_turn",
+      sourceDefinitionId: endTurnSource, amount: tagsAdded, runnerTagsAfter: state.runner.tags,
+    });
+  }
   recordPendingTagReceipt(state, String(event.payload.source), tagsAdded);
   recordRunnerReceivedTags(state, tagsAdded);
   // A scored reaction may suspend this draw through another taxed draw.
   // Book the actual receipt now, never from a later difference in tag totals.
-  const tax = state.pendingAddTagContinuation;
-  if (tagsAdded && state.pendingTagDamageReactions && tax?.kind === "runner_draw_tax") {
+  if (tagsAdded && state.pendingTagDamageReactions && pending?.kind === "runner_draw_tax") {
+    const tax = pending;
     const draw = state.runnerDrawSequence;
     if (!draw || draw.sequenceId !== tax.sequenceId || tax.receiptPublished ||
         String(state.cardInstances[tax.sourceCardId]?.definitionId) !== event.payload.source)

@@ -50,7 +50,7 @@ Paketnummern tragen das Präfix CHR-. In der Spalte Erzeuger steht der fachliche
 | 08b | card-ability und choice · Säuberung, Auswahl und Sabotage | purge, counters, chronicle-selective-virus-removal, chronicle-counter-sabotage. Mehrere Arten, Teilmenge, null und Kosten. |
 | 09a | hidden-zone, choice, card-ability · Ziehen, Ersatz, Steuer, zusätzliche offene Ziehentscheidung | draws, chronicle-corp-draw, chronicle-first-damage-draw. `chronicle-runner-draw.test.ts`, leere Zone, unterbrochene Teilmenge. |
 | 09b | Hand-/Archivprojektion und Zugende · Abwurf, offene Korp-Ablage und Rückholung | draws, faceup-corp-hq-discards, archive-service-chronicle. Später Abwurf, öffentlich bekannte gegen private Karten, weitere Wirkung. |
-| 10a | damage, run und choice · Schaden, Ersatz, Prävention, Rest und Verbrauch | damage-tags, prevention, damage-and-tags, cyber-psychosis-receipt, effect-detail. Fenster offen, ganz/teilweise verhindert, Quellentrash und Flatline. Offene Gegenprobe aus 02a für 10a und 12.5 bei Quest for Cattekin in `turn-start-order-chronicle.test.tsx` ergänzen. Der native Startwurf steht in `dieRoll`, die bisherigen Leser in `effect.ts` und `effect-detail.ts` erwarten `v1921DieRoll` und zeigen „unbekannt“. Tatsächlichen Wurf für alle Ergebnisse in DE/EN/FR prüfen. |
+| 10a | damage, run und choice · Schaden, Ersatz, Prävention, Rest und Verbrauch | damage-tags, prevention, damage-and-tags, cyber-psychosis-receipt, effect-detail. Fenster offen, ganz/teilweise verhindert, Quellentrash und Flatline. Quest for Cattekin mit allen sechs Würfen und Flatline im Zugwechsel siehe 12.9c.3. |
 | 10b | run, damage und card-ability · Schadensreaktionen, Zugriff, Hardware und Folgezahlung | effect-outcomes, corpHardwareThenDamageDetail, effect-details. Zugriffsschaden mit verdeckter Quelle und zusätzlicher Reaktion, unverhinderbarer Schaden. |
 | 11 | choice, run, card-ability · Tags, Schutz, Entfernung, Zahlung | damage-tags, chronicle-tag-shield, tagGainChronicleItem. Freiwilliger Tag gegen Credits, Verzicht, Tag-Maut und Bestand. |
 | 12 | `../public-context.ts`, card-ability, choice · Publicity, Verhinderung und Tausch | chronicle-runner-bad-publicity, event-supplements, effect-detail. Beide Richtungen, Null und Marker, Kontrolle aus 04b. |
@@ -834,6 +834,35 @@ bleibt eigenständig. Der Kontostand erzeugt keine weitere Auszahlung.
 Die Probe in `chrysalid-matrix-insider-trading.test.tsx` verwendet zwei
 reguläre Aktionen und zusätzlich zwei kontrolliert kombinierte Effekte.
 
+### Getrennte Gewinne und Tausch (04b.2)
+
+Ein abgeschlossener Tausch hat einen eigenen öffentlichen Beleg mit
+Quelle, Richtung, entfernter Publicity und tatsächlicher Gegenleistung.
+Bei Videorechte belegt der Saldo von 4 auf 10 denselben Gewinn von
+6 Credits. Der Saldo allein erzeugt keine Meldung. Zwei aufeinanderfolgende
+Tauschvorgänge oder ein zusätzlicher Effekt mit eigener `effectId`
+bleiben getrennt, auch bei gleichem Betrag und gleicher Quelle.
+
+Die Chronik zeigt den Tausch im sichtbaren Ergebnis. Ersetzt eine spätere
+Antwort die Frage, behält der Tausch seinen Platz am ursprünglichen
+Ereignis. Ein öffentlicher Gewinn, der als eigener Effekt erscheint,
+verhindert diese Verdichtung nicht. Hängt der Gewinn dagegen am Titel,
+bleibt dieser erhalten. Für die Agendapunkte gilt dieselbe Formulierung
+in beiden Fällen. Bei der Installation des WuTech-Prototyps über den
+Ersatzteilkatalog erscheint die Gutschrift von 1 Credit genau einmal.
+
+`chrysalid-matrix-vid-rights.test.tsx` prüft die echten Tauschvorgänge
+und die Installation mit Replay. Die zusätzliche Kombination eines Tauschs
+mit dem Anfang, dem Angebot oder dem Abschluss einer Suche ist synthetisch.
+Bei Pico und der ICE-Typwahl nach dem Rez übernimmt die Anzeige die
+Handlung des vorigen Schritts. Die eigenständige Gegenleistung liest
+sie aus dem ursprünglichen öffentlichen Ereignis (`ownOutcomes`).
+Die Tests zur Stack-Inspektion und zur Kalibrierstation ergänzen
+kontrollierte Tauschbelege. Der Beleg bleibt am Ursprung, auch wenn
+die abgeschlossene Handlung in eine spätere Zeile wandert.
+Die vollständige Übertragung der Suchfolge bleibt in 05c. Für 12 die
+weiteren Publicity-Änderungen und Reaktionen mit dem Tausch abgleichen.
+
 ## Vom Detail in den sichtbaren Eintrag
 
 Heute zeigt `ChronicleEntry` Titel und Aktionsmarke, ab medium auch Beschreibung, Kategorie, Chips und ergänzende Quelle, bei full zusätzlich Kartentext. Bei zusammengefassten Einkünften ist die vorhandene Beschreibung auch in simple außerhalb des Klappbereichs sichtbar. Nur die Einzelposten liegen darin. Für 14a ist je Zeile die Darstellung **ohne Öffnen** gegen die früheren Angaben zu prüfen. Beträge über die zugängliche Münzdarstellung vergleichen. Reine Kategorie, wiederholte Seite, Satzdaten und Regeltext dürfen als Metadaten oder Karteninformation erreichbar bleiben.
@@ -845,7 +874,97 @@ Heute zeigt `ChronicleEntry` Titel und Aktionsmarke, ab medium auch Beschreibung
 | derselbe Leser | 08/09/11/12.1/12.2/12.8 · fortIceMoveOffered, pumpTotal/Details, breakCost/Surcharge, passedIce, fangLock, hackerTracker, purgedType, citySurveillance, Tagbestand und debtPaid bei ihrer Handlung. |
 | `localized-event.ts`, `localized-choice.ts`, `event-details/run-progress.ts` | 12.1, 12.2, 12.5, 12.6, 12.7 · temporäre Begegnung, Stealth offen/verloren, Abbruchkosten und kein Zugriff, Wartungszahlung, Gebote, Trace-Ausgang und Social Engineering. Quelle und Ziel aus Chips erhalten. |
 | `effect-detail.ts`, `localized-effect.ts`, `effect-details.ts`, `effect-outcomes.ts` | 04/08/10/11/12.1–12.3, 12.6, 12.8 · Restguthaben, dauerhafte Aktion, Skivviss, Ziel und Marker, Schaden und Ablagezahl, unverhinderbarer Anteil, Tags und aktueller Bestand, Umleitung, Begegnungssteuer und Fortsetzung, automatisches Passieren, Zugriffszahl, Hardware und Runende. |
-| `event.ts`, `effect.ts`, action-* und choice-* ohne Übersetzer | 12.9 · Abweichende Zusatzangaben wie Verlust nach erfolgreichem Run, Ablaufdauer, Countergrund, Subroutinenfortsetzung und Restschaden mit obigen Fachzeilen abgleichen. Erklärung der Kartenregel und tatsächlich eingetretenes Ergebnis trennen. |
+| `event.ts`, action-* und choice-* ohne Übersetzer | 12.9 · Abweichende Zusatzangaben wie Verlust nach erfolgreichem Run, Ablaufdauer, Countergrund, Subroutinenfortsetzung und Restschaden mit obigen Fachzeilen abgleichen. Erklärung der Kartenregel und tatsächlich eingetretenes Ergebnis trennen. |
+
+**12.9c.1 · Subroutinen.** Sobald ein Ereignis `resolve_subroutine` enthält,
+verwendet `effects.ts` auch beim deutschen Direktaufruf die gemeinsame
+Übersetzung. `chronicle-detail-localization.test.ts` vergleicht die
+Effektgruppen und prüft TKO 2.0 von der nativen Fortsetzung in
+`run-continuation-execution.ts` bis zum Panel und Replay. Runende und
+Aktionsverlust stehen an derselben Subroutine. Die nächste Aktion ist bei
+vorhandener Ordnungszahl bestimmt, andernfalls bleibt sie vorgemerkt.
+Verdeckte Effekte liefern keinen Zusatz. Bei mehreren Schäden belegt die
+Ablagezahl des einzelnen Effekts die Folge. Die Prävention des Ereignisses
+darf nur einer eindeutig zugehörigen Subroutine zugeschrieben werden.
+Bei Spot Check mit Fragmentfänger zeigt bereits das offene Fenster die
+drohenden zwei Netzwerkschaden. Ein Fehlwurf erfordert ein entsprechendes
+Ergebnis. `chronicle-sibyl-payment.test.ts` prüft die Nummer der Subroutine
+und auch bei Verzicht die Forderung aus `amount` getrennt von `paidCredits`.
+Die spätere Einlösung der Aktionsschuld bleibt in 12.8.
+
+**12.9c.2 · Ergänzungen und Creditgewinne.** Beide Aufrufe verwenden
+dieselben Texte für automatische ICE-Passagen, Begegnungskosten,
+zusätzliche Tags, Zugendtrash, Flatline und einzelne Creditgewinne.
+Die passende Runüberschrift trägt das Fort. Für 11 und 12.9 die
+Tagmeldungen mit den Hinweisen in `action-cues.test.ts` vergleichen.
+
+- **04b** · `successful-run-followups.ts` schreibt für 378 den Ertrag
+  pro Quelle als `gain_credits`. Die Summen lösen keine weitere Gutschrift
+  aus. Bei 374 gehören Anzahl der Rezzes und auszahlenden Quellen als
+  `rezzedIcePayout` zum tatsächlichen Gewinn. Späterer Schaden durch 383
+  kann Quelle und Anzahl des Gewinns so nicht verändern.
+- **12.2** · `run-flow-runtime-hosts.ts` hält jeden Wurf als eigenen
+  `icebreaker_strength_change` mit Quelle, Run, Fort, Wurf, Stärke und
+  Zufallsnachweis fest. Das gilt auch bei freier Reihenfolge für 214/145
+  oder zwei gleiche Programme. Der auslösende Run von 1279 behält seine
+  Quelle. `chronicle-detail-localization.test.ts` prüft diese Fälle und
+  die Kombination mit 306 bis ins Panel und zum Replay. Passiert der
+  Runner bereits gerezztes ICE sofort, gehen alle Runbeginneffekte
+  der Passage voraus. Ihre gewählte Reihenfolge bleibt erhalten.
+- **11** · Bei 545 veröffentlicht `resolveAddTagImminentEvent` jeden
+  tatsächlich erhaltenen Tag mit Quelle und damaligem Bestand als
+  `add_tags`. Im selben Zugende folgen die Belege bei 374, 383 und 545
+  in der Reihenfolge Auszahlung, Schaden, Tag. Eine offene Reaktion
+  und ein verhinderter Tag erzeugen keinen Erhalt.
+- **12.9c** · Auswahlfilter und Reihenfolge zum Zugbeginn sind gesondert
+  abzugleichen. Bei 1244 trägt der Auswahltitel den Gewinn.
+  `hand-discard-presentation.test.tsx` und `turn-start-order-chronicle.test.tsx`
+  prüfen die Zuordnung.
+- **09b** · Nach dem Runende durch 17 wechselt das ICE am Zugende vom
+  Server ins Archiv. `turn-end-runtime-resolvers.ts` hält die Definitionen
+  fest, im öffentlichen `end_turn` fehlen sie. `chronicle-localization.test.ts`
+  prüft zwei gleiche Definitionen kontrolliert. Den tatsächlichen Wechsel
+  bis zu beiden Sichten und im Replay belegen.
+
+**12.9c.3 · Einzelne Effekte.** `effect.ts` bindet Direktaufrufe und
+Panel an denselben Leser. `localized-effect.ts` bildet den Eintrag,
+`effect-detail.ts` ergänzt belegte Folgen. Der Korpusvergleich in
+`chronicle-detail-localization.test.ts` umfasst sämtliche Effektgruppen.
+Auswahl, Zusammenführung und Reihenfolge in `effects.ts` bleiben der
+nächste Abgleich (12.9c.4).
+
+- **07c und 10b** · Beim Ersetzen einer Region bleibt das Archiv sichtbar.
+  `redactedKind` schützt das Ziel auch bei öffentlicher Quelle. Bei
+  Zugriffen trägt `chronicle-access-trash.ts` die veröffentlichten Ziele
+  genau einmal. Eine aufgedeckte Quelle gibt keine private Folge frei.
+  Bei 26 enthält `selfDestructTrashedCount` nur die weiteren Korp-Karten.
+  Die Quelle kommt zusätzlich ins Archiv. Bei `damageResolved` liefert
+  `damageAmount` gemeinsam mit Art und Ablagezahl den tatsächlichen
+  Schaden für alle Sichten. Der Beobachter erhält keinen Effekt hinter
+  der Sichtgrenze. Ein offenes Fenster belegt noch keinen Schaden.
+- **07b und 10a** · Programmwechsel, Schadensaufschub, Fälligkeit und
+  tatsächlicher Schaden stehen ausschließlich am sichtbaren Effekt.
+  Die nativen Abläufe bei 1052 und 1049 in den Paneltests
+  `chrysalid-matrix-jukebox.test.tsx` und
+  `chrysalid-matrix-surge-suppressor.test.tsx` prüfen das Vorkommen
+  je Folge. Beim offenen Fenster zählt die öffentliche Schadensursache.
+- **08a** · Bei Markern auf allen installierten Icebrechern liefern
+  `corp-zone-runtime-hosts.ts` und `access-effect-execution.ts` die Zielzahl,
+  die öffentlichen Definitionen und die Summe. Der Leser ermittelt daraus
+  die Menge je Ziel. Bei null Zielen meldet er die fehlenden Icebrecher.
+  Virusmarker aus `run-end-counter-triggers.ts` nennen Zugang und Bestand.
+  Spätere Kosten und Folgen gehören zur jeweiligen Auflösung.
+- **10a und 12.5** · `turn-runner-start-runtime-resolvers.ts` veröffentlicht
+  den Wurf in `dieRoll`. `turn-start-order-chronicle.test.tsx` prüft für
+  384 alle sechs Ergebnisse, beide Spielersichten, Beobachter, DE/EN/FR,
+  drei Detailstufen und Replay. Der tödliche Wurf liegt im neuen Zug.
+- **11 und 12.9 offen** · Mit 374, 545 und 373 nennt das Reaktionsfenster
+  derzeit 374. Nach Verzicht meldet die Aktion nur eine Karte, der
+  getrennte Tagbeleg nennt richtig 545. In `prevention-window.ts` die
+  öffentliche Ursache an die Tagfortsetzung binden und bis
+  `event-supplements.ts` und `event-details/prevention.ts` verfolgen.
+  Beim direkten Zugwechsel mit 374 und 545 fehlt in `action-cues.ts`
+  der Hinweis für die Korp. Vermeidung, Verzicht und Ton getrennt prüfen.
 
 ## Zuordnung der aufgelösten Effekte
 
@@ -854,7 +973,7 @@ Der Ereignisbau vergibt lokale Nummern vor dem Sichtfilter. `chronicleEffectVisi
 | Schritt | Effektarten | Beispiele für Erzeuger |
 |---|---|---|
 | 04a | `add_hosted_credits`, `take_hosted_credits`, `pay_credits_or_lose_game` | `ability-engine/hosted-credit-addition.ts`, `ability-engine/effect-families/hosted-credit-effects.ts`, `ability-engine/effect-families/credit-effects.ts` |
-| 04b | `gain_credits`, `lose_credits` | `ability-engine/effect-families/credit-effects.ts` |
+| 04b | `gain_credits`, `lose_credits` | `ability-engine/effect-families/credit-effects.ts`, `game/engine-runtime-internal/turn-end-runtime-resolvers.ts` |
 | 06a | `look_top_stack_take_matching`, `runner_stack_recall` | `ability-engine/card-implementation-runtime-lifecycle-immediate.ts`, `game/state/runner-stack-recall.ts` |
 | 07a | `corp_hq_install_sequence` | `game/install/corp-hq-install-sequence.ts` |
 | 07b | `ordered_runner_program_host` | `game/turn/runner-ordered-program-host.ts` |
@@ -868,14 +987,14 @@ Der Ereignisbau vergibt lokale Nummern vor dem Sichtfilter. `chronicleEffectVisi
 | 11 | `add_tags`, `remove_tags` | `ability-engine/effect-families/tag-effects.ts` |
 | 12 | `add_bad_publicity`, `remove_bad_publicity`, `bad_publicity` | `ability-engine/effect-families/bad-publicity-effects.ts`, `game/corp/damage-control-reactions.ts` |
 | 12.1 | `prohibit_server_run`, `required_install_run_pending`, `start_run` | `game/access/access-effect-execution.ts`, `ability-engine/card-implementation-runtime-lifecycle-immediate.ts`, `game/run/hardware-trash-restricted-run.ts` |
-| 12.2 | `rez_card`, `icebreaker_strength_change`, `ice_strength_copy`, `runner_strength_bound_bypass`, `runner_breaker_stealth_drain`, `runner_strength_bound_ice_trash`, `runner_run_ice_rez_lock`, `bypass_ice`, `prevent_ice_subroutine`, `resolve_subroutine` | `game/install/install-card.ts`, `game/events/public-icebreaker-strength-changes.ts`, `game/run/encounter-strength-copy.ts`, `game/run/strength-bound-bypass.ts`, `game/engine-runtime-internal/card-runtime-deps-hosts.ts`, `game/run/strength-bound-stealth-trash.ts`, `game/card-implementation/card-implementation-run-deps.ts`, `game/run/next-approach-bypass.ts`, `game/run/hidden-subroutine-prevention.ts`, `game/run/encounter-resolution.ts` |
+| 12.2 | `rez_card`, `icebreaker_strength_change`, `ice_strength_copy`, `runner_strength_bound_bypass`, `runner_breaker_stealth_drain`, `runner_strength_bound_ice_trash`, `runner_run_ice_rez_lock`, `bypass_ice`, `prevent_ice_subroutine`, `resolve_subroutine` | `game/install/install-card.ts`, `game/events/public-icebreaker-strength-changes.ts`, `game/engine-runtime-internal/run-flow-runtime-hosts.ts`, `game/run/encounter-strength-copy.ts`, `game/run/strength-bound-bypass.ts`, `game/engine-runtime-internal/card-runtime-deps-hosts.ts`, `game/run/strength-bound-stealth-trash.ts`, `game/card-implementation/card-implementation-run-deps.ts`, `game/run/next-approach-bypass.ts`, `game/run/hidden-subroutine-prevention.ts`, `game/run/encounter-resolution.ts` |
 | 12.4 | `score_agenda`, `prevent_scored_agenda_bonus`, `steal_agenda` | `game/engine-runtime-internal/turn-effect-runtime-resolvers.ts`, `game/corp/scored-agenda/runner-score-bonus-interrupt.ts` |
 | 12.7 | `negotiated_exchange` | `game/choices/negotiated-exchange.ts` |
 | 12.8 | `lose_actions`, `gain_actions` | `game/turn/corp-start-overload-advance.ts`, `ability-engine/effect-families/resource-cost-link-effects.ts` |
 
 Für `purge_counters`, `steal_agenda` und `bad_publicity` gibt es Leser in `effect-detail.ts`. Die Suche nach literalen kind-Zuweisungen in der Engine belegt für diese drei keinen eigenen Erzeuger. Die Fachprobe prüft die tatsächliche Mutation bzw. Aktion (Säuberung, `access/access-resolution-actions.ts`, Publicity-Zu-/Abgang) und trennt kontrollierte Effektproben davon. `negotiated_exchange` mit Punkten bzw. Publicity gehört zusätzlich in 12.4 bzw. 12, `resolve_subroutine` mit Trace in 12.6.
 
-Zusätzliche Zeilen aus `effects.ts` außerhalb der Abbildung einzelner Effekte mitprüfen. 12.2 übernimmt AI Boon, Begegnungssteuer und automatisches Passieren. 04b übernimmt Erfolgsgewinn und Zugendauszahlung, 12.6 den Hardwareverlust nach Trace, 11 den Tagbestand, 09b den Zugendtrash, 12.5 die Reihenfolgewahl, 12.8 das Aussetzen und 10a Flatline. Auch bei entfallender Hauptmeldung müssen eigenständige Folgen sichtbar bleiben.
+Zusätzliche Zeilen aus `effects.ts` außerhalb der Abbildung einzelner Effekte mitprüfen. 12.2 übernimmt Begegnungssteuer und automatisches Passieren. 12.6 den Hardwareverlust nach Trace, 11 den Tagbestand, 09b den Zugendtrash, 12.5 die Reihenfolgewahl, 12.8 das Aussetzen und 10a Flatline. Auch bei entfallender Hauptmeldung müssen eigenständige Folgen sichtbar bleiben.
 
 ## Drei durchgehende Proben
 

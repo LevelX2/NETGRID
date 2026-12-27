@@ -108,7 +108,7 @@ export function runnerDirectives(
   return [...direct, ...reactions];
 }
 
-function directivesForDirectHits(
+export function directivesForDirectHits(
   cards: FirstBloodProfile["cards"],
   path: PublicityPath,
 ) {

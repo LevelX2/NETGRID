@@ -271,17 +271,7 @@ function cardResolverPlayEffectPart(
   return undefined;
 }
 
-export function citySurveillanceChronicleDetails(
-  payload: Record<string, unknown>,
-  side: ChronicleViewer,
-):
-  | {
-      sentence: string;
-      chips: string[];
-      creditsPaid: number;
-      tagsAdded: number;
-    }
-  | undefined {
+export function citySurveillanceOutcome(payload: Record<string, unknown>) {
   const sourceCount =
     numberValue(payload.citySurveillanceSourceCount) ??
     numberValue(payload.drawTaxSourceCount) ??
@@ -298,6 +288,16 @@ export function citySurveillanceChronicleDetails(
     numberValue(payload.drawTaxTags) ??
     0;
   if (creditsPaid <= 0 && tagsAdded <= 0) return undefined;
+  return { creditsPaid, tagsAdded };
+}
+
+export function citySurveillanceChronicleDetails(
+  payload: Record<string, unknown>,
+  side: ChronicleViewer,
+) {
+  const receipt = citySurveillanceOutcome(payload);
+  if (!receipt) return;
+  const { creditsPaid, tagsAdded } = receipt;
 
   const runnerSubject = side === "runner" ? "Du" : "Der Runner";
   const runnerVerb = runnerSubject === "Du" ? "hast" : "hat";
