@@ -4,6 +4,14 @@ Stand 27.12.2026 · Führender Projektplan · Ausgangsstand `073a5fd7fd`
 
 ## Arbeitsstand
 
+**Vorrang für [Fehler in den gemeinsamen Planmodulen](#fehler-in-gemeinsamen-planmodulen).**
+Die Prüfung und Überarbeitung von `corp.economy` läuft in einem
+eigenen Auftrag. Weitere Module werden schrittweise geprüft.
+Für Meister haben belegte Fehler bei Angeboten, Kosten und Auftragsbindung
+Vorrang vor einer Verfeinerung der Wechselregel. Die bisherigen Fälle
+bleiben als Gegenproben erhalten. Betroffene Vergleiche nach einer
+Übernahme auf dem korrigierten Stand wiederholen.
+
 **Bezeichnungen.** Die beiden regelbasierten Spieler heißen **Oldboy Bot**
 und **Maestro Bot**. H bezeichnet die untersuchte Variante des Maestro
 Bots. In Messreihen stehen dafür auch die Kurzformen Oldboy und H. Im
@@ -388,6 +396,28 @@ Genügt die Neuberechnung, entfällt zusätzlicher Speicher. Andernfalls
 das Zwischenziel ausschließlich in der bestehenden Kampagnenplanung führen.
 
 ## Modulprüfung und Reviewauftrag
+
+**Abgleich mit dem Wirtschaftsmodul.** Der Prüfbericht im separaten
+Worktree `corp-economy-pruefung` (Dokumentationsstand `0404158d796`,
+Prüfbasis `83934ebca4e`) betrifft insbesondere A8 und die freie Wahl.
+Die Korrektur bleibt bei diesem Auftrag. Für die spätere Abnahme durch
+Meister sind drei Fragen entscheidend.
+
+- Erreichen Grundgeld und Helix R-4 mit dem richtigen Nettozufluss
+  und demselben Operationszweck die Auswahl? Ohne Pfändung ergeben sich
+  bei sonst gleicher Folge neun oder elf Credits. Mit Pfändung die
+  Ausführbarkeit der Operation und die verbleibende Hand getrennt prüfen.
+- Bleiben zwei einzeln zulässige ICE-Verkäufe auch bei vertauschter
+  Angebotsreihenfolge sichtbar? Nach einem Verkauf den Schutz neu prüfen.
+  Bei identischem Geldklick Empfänger, wirksame Priorität und tatsächlich
+  erreichten Teilbetrag bis zum Folgeauftrag verfolgen.
+- Welcher Unterschied bleibt beim Maestro Bot nach der gemeinsamen
+  Korrektur übrig? Die [Liquiditätsbewertung](../../../packages/ai/src/simulation/corp-linear-comparison.ts#L80)
+  und die [Wahl bei Gleichstand](../../../packages/ai/src/simulation/corp-plan-ranking.ts#L162)
+  getrennt vom Angebot prüfen. Den Helix-Fall und den
+  [Planwechsel bei Corporate War](meister-planwechsel.md) danach erneut
+  einordnen. Mehr frei verfügbare Credits belegen nur dann einen eindeutig
+  besseren Weg, wenn alle anderen relevanten Folgen gleich sind.
 
 **A0.0.** Zuerst die Handplanung, Wertung und Verteidigung entlang einer
 konkreten Agendaentscheidung verfolgen. Wer ermittelt den Schutz von HQ
