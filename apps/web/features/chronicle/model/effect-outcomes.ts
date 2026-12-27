@@ -35,6 +35,17 @@ import { displayServerLabel } from "./locations";
 import { cardDefinitionIdValue } from "../../cards/card-definition-id";
 import { isPattelAccessCounterType, counterLabel } from "./counters";
 
+export function scorePayoutText(effect: PublicResolvedGameEffect, t: ChronicleTranslate) {
+  if (effect.kind !== "gain_credits" || effect.lastCorpScoredPoints === undefined ||
+      effect.visibility !== "public") return;
+  if (effect.amount === undefined || !Number.isSafeInteger(effect.amount) || effect.amount < 0 ||
+      !Number.isSafeInteger(effect.lastCorpScoredPoints) || effect.lastCorpScoredPoints < 0)
+    throw Error("chronicle_score_payout_unbound");
+  return t("details.runnerLastCorpScorePayout", {
+    points: effect.lastCorpScoredPoints, gained: t("details.compactGain", { amount: effect.amount }),
+  });
+}
+
 export function isSelfStrengthChange(
   effect: PublicResolvedGameEffect,
 ): boolean {

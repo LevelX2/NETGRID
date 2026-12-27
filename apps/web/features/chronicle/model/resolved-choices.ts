@@ -8,10 +8,13 @@ import {
 import type { ChronicleChoiceProgressProjection } from "./chronicle-choice-progress";
 import { cardDefinitionIdsFromCsv } from "../../cards/card-definition-id";
 import { isAdvancementPlacementEffect } from "./chronicle-advancement-placement";
+import { shouldMergeCardResolverEffect } from "./card-summary";
 
 // Only the display copy carries facts from earlier steps. Keep the final event's
 // identity, grouping and effects, including reactions with a different source.
 export type ChoiceEvent = PublicGameEvent & {
+  /** Original public facts when the display payload also describes a previous step. */
+  ownPayload?: PublicEventPayload;
   receiptOrder?: readonly ChronicleReceipt["kind"][];
   creditGainState?: "settled" | "invalid";
   choiceSummary?:
@@ -35,6 +38,10 @@ export type ChoiceEvent = PublicGameEvent & {
     | { kind: "overload" }
     | { kind: "inspection" };
 };
+
+export function ownOutcomes(event: ChoiceEvent): PublicEventPayload {
+  return event.ownPayload ?? event.publicPayload;
+}
 
 function quantity(n: unknown): n is number {
   return typeof n === "number" && Number.isSafeInteger(n) && n >= 0;
@@ -165,7 +172,11 @@ function choicePair(
     corp = q.actor === "corp";
   const sameActor = p.actor !== undefined && q.actor === p.actor;
   const independent = hasIndependentDecision(p);
-  const clean = !p.resolvedEffects?.length && !independent;
+  // A separately displayed gain stays at the original event, even when
+  // its question is folded into the answer. A gain in the title needs that row.
+  const clean = !independent && !p.resolvedEffects?.some(e =>
+    e.kind !== "gain_credits" || e.visibility !== "public" ||
+    shouldMergeCardResolverEffect(previous, e) || reportedChoiceEffect(previous, e));
   const payment =
     action === "play_event" &&
     quantity(p.normalCreditsSpent) &&

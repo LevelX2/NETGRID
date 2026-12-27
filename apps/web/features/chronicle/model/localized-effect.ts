@@ -23,6 +23,7 @@ import { counterTitle } from "./counter-detail";
 import { semanticChronicleSubject } from "./wording";
 import {
   chronicleEffectVisibility,
+  scorePayoutText,
   revealedEffectSource,
   isSelfStrengthChange,
 } from "./effect-outcomes";
@@ -533,6 +534,9 @@ export function formatSemanticChronicleEffect(
                         : kind === "remove_tags"
                           ? "effect.tagsRemoved"
                           : "effect.resolved";
+  const payout = scorePayoutText(effect, translate);
+  if (payout && (!knownSourceTitle || !sourceDefinitionId || !actor))
+    throw Error("chronicle_score_payout_source_missing");
   if (kind === "trash_card" && targetTitle)
     key =
       knownSourceTitle && knownSourceTitle !== targetTitle
@@ -550,8 +554,9 @@ export function formatSemanticChronicleEffect(
           : "normal",
     visibility,
     ...(actor ? { actor } : {}),
-    title:
-      translate(key, {
+    title: payout
+      ? translate("details.abilityWithOutcomes", { subject, source: sourceTitle, outcomes: payout })
+      : translate(key, {
         subject,
         amount: payOrEndRun ? paidCredits : amount,
         count: amount,

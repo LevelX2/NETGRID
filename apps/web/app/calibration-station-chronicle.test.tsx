@@ -216,6 +216,21 @@ it.each(cases)(
         expect(text(tail)).toContain(expectedSubtype);
         expect(text(tail)).toMatch(/gerezzt|rezzed|activée/iu);
       }
+      // A separate outcome belongs to the rez, never to the subsequent choice.
+      if (subtype === "wall") {
+        const copy = structuredClone(events);
+        Object.assign(copy.at(-2)!.publicPayload, {
+          badPublicityTradeResolved: true, badPublicityTradeMode: "corp_agenda_points",
+          badPublicityTradeSourceDefinitionId: 1034, badPublicityTradeRemoved: 1,
+          badPublicityTradeAgendaPaid: 1, badPublicityTradeCreditsGained: 0,
+        });
+        const trade = translate("details.corpBadPublicityPointSwap", {
+          source: titles[1034]!.title, amount: 1, paid: 1,
+        });
+        const all = text(render(copy, "simple"));
+        expect(all.split(trade), all).toHaveLength(2);
+        expect(text(render([copy.at(-1)!], "simple", copy))).not.toContain(trade);
+      }
       const pendingEvents = getPlayerView(pending, side).publicEvents.slice(
         inRun ? -2 : -1,
       );

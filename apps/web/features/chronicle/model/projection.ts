@@ -28,7 +28,7 @@ import {
 import { accessPositionFromPayload } from "../../actions/access-progress";
 import { cardDefinitionIdValue } from "../../cards/card-definition-id";
 import { corpDrawPublicProgress } from "./chronicle-corp-draw";
-import { hasBeforeAccessDecision } from "./resolved-choices";
+import { hasBeforeAccessDecision, ownOutcomes } from "./resolved-choices";
 import { prepareEvent } from "./event-facts";
 import { describeChoice } from "./actions";
 import { successfulRunCreditLossChronicleSummary } from "./access";
@@ -247,7 +247,7 @@ export function shouldSuppressChronicleEventItem(
     payload.runnerTemporaryConnectionInstallResolved === true ||
     typeof payload.runnerTemporaryConnectionReturnsJson === "string" ||
     payload.runnerRecombinedInstallResolved === true ||
-    payload.badPublicityTradeResolved === true ||
+    ownOutcomes(event).badPublicityTradeResolved === true ||
     typeof payload.runnerEndProgramRollReceiptsJson === "string" ||
     payload.runnerEndProgramReturned === true ||
     typeof payload.runnerHardwareReserveRollSourceDefinitionId === "number" ||

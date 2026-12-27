@@ -66,6 +66,12 @@ export function chronicleChoiceProgressProjection(
       eventOverridesById[previous.eventId] = { ...current, publicPayload };
     };
 
+    // Borrow display context from the question, never its independent outcomes.
+    const combine = (publicPayload: PublicEventPayload) => {
+      eventOverridesById[result.eventId] = { ...result, publicPayload, ownPayload: outcome };
+      supersededByEventId[previous.eventId] = result.eventId;
+    };
+
     const step = progress.maintenanceCompletionChanges?.[0];
     const next = outcome.maintenanceCompletionChanges?.[0];
     if (
@@ -223,19 +229,12 @@ export function chronicleChoiceProgressProjection(
         taken + remaining === progress.privateLookCount &&
         typeof outcome.stackRemainderPending === "boolean"
       ) {
-        eventOverridesById[result.eventId] = {
-          ...result,
-          publicPayload: {
-            ...progress,
-            ...outcome,
-            actionType: "install_card",
-            creditChanges: [
-              ...(progress.creditChanges ?? []),
-              ...(outcome.creditChanges ?? []),
-            ],
-          },
-        };
-        supersededByEventId[previous.eventId] = result.eventId;
+        combine({
+          ...progress,
+          ...outcome,
+          actionType: "install_card",
+          creditChanges: [...(progress.creditChanges ?? []), ...(outcome.creditChanges ?? [])],
+        });
       } else if (
         (progress.actionType ?? previous.type) === "resolve_choice" &&
         progress.stackRemainderPending === true &&
@@ -247,14 +246,7 @@ export function chronicleChoiceProgressProjection(
       ) {
         // Carry the installation and the public reveal through the private ordering.
         const selection = eventOverridesById[previous.eventId] ?? previous;
-        eventOverridesById[result.eventId] = {
-          ...result,
-          publicPayload: {
-            ...selection.publicPayload,
-            stackRemainderPending: false,
-          },
-        };
-        supersededByEventId[previous.eventId] = result.eventId;
+        combine({ ...selection.publicPayload, stackRemainderPending: false });
       }
     }
 
@@ -343,15 +335,11 @@ export function chronicleChoiceProgressProjection(
       ) {
         // Keep the completed entry at the choice, with the original rez's
         // action, payment and run context. The engine events stay untouched.
-        eventOverridesById[result.eventId] = {
-          ...result,
-          publicPayload: {
-            ...eventOverridesById[previous.eventId]!.publicPayload,
-            ...outcome,
-            actionType: "rez_card",
-          },
-        };
-        supersededByEventId[previous.eventId] = result.eventId;
+        combine({
+          ...eventOverridesById[previous.eventId]!.publicPayload,
+          ...outcome,
+          actionType: "rez_card",
+        });
       }
     }
 

@@ -1,4 +1,5 @@
 import { accessibleCreditText } from "../test-utils/markup";
+import { presentation } from "../test-utils/chronicle-run-start";
 import {
   applyMatchActionOffer,
   buildMatchPlayerOffer,
@@ -260,6 +261,24 @@ it.each(
                 paid: costPerTaken * maxTaken,
               }),
             );
+          }
+        }
+        // Synthetic exchange at one step of the real three-event inspection.
+        if (mode === "take" && !costPerTaken) {
+          const ui = presentation(listPublicCardViews(), locale, side);
+          const trade = translate("details.runnerBadPublicityCreditSwap", {
+            source: presentations[1069]!.title, amount: 2, gained: 6,
+          });
+          for (const index of [0, 1, 2]) {
+            const copy = structuredClone(events);
+            Object.assign(copy[index]!.publicPayload, {
+              badPublicityTradeResolved: true, badPublicityTradeMode: "runner_gain_credits",
+              badPublicityTradeSourceDefinitionId: 1069, badPublicityTradeRemoved: 2,
+              badPublicityTradeAgendaPaid: 0, badPublicityTradeCreditsGained: 6,
+              creditChanges: [{ side: "runner", before: 4, after: 10 }],
+            });
+            const rendered = ui.render(copy, "simple");
+            expect(rendered.split(trade), rendered).toHaveLength(2);
           }
         }
         const originalEvents = structuredClone(events);

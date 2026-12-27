@@ -1,5 +1,6 @@
 import { reportedRigEffect } from "./access-rig-trash";
 import { eventFollowups } from "./event-followups";
+import { publicityTradeItem } from "./chronicle-runner-bad-publicity";
 import { activatedRun } from "./activated-run";
 import { isNegativeBreakerTrash, negativeBreakerTrashText } from "./accessed-ice-installation";
 import { shouldSuppressChronicleEventItem } from "./projection";
@@ -153,6 +154,8 @@ export function formatChronicleEffectItems(
   }
   function presentEffect(effect: PublicResolvedGameEffect): ChronicleItem {
     if (isNegativeBreakerTrash(effect)) return breakerTrashItem(effect);
+    if (!translate && effect.lastCorpScoredPoints !== undefined)
+      return formatSemanticChronicleEffect(event, effect, side, germanChronicleTranslate, cardPresentationsById);
     if (!translate)
       return formatChronicleEffect(event, effect, side, cardPresentationsById);
     if (effect.kind === "resolve_subroutine" && effect.subroutineType === "deflect_run" &&
@@ -179,6 +182,8 @@ export function formatChronicleEffectItems(
     return item;
   });
   const cards = cardPresentationsById;
+  const trade = context.eventItemSuppressed
+    ? publicityTradeItem(event, cards, translate ?? germanChronicleTranslate) : undefined;
   const gain = successfulRunCreditGainChronicleItem(event, side, cards, translate);
   const tax = encounterTaxChronicleItem(event, side, cards, translate, context);
   const strength = aiBoonRunStrengthChronicleItem(event, translate);
@@ -198,7 +203,7 @@ export function formatChronicleEffectItems(
   const withdrawal = translate && payload.nextTurnSide === "corp"
     ? turnStartWithdrawal(event, translate, cards) : undefined;
   const items = inTurnOrder([
-    ...before, ...effectItems, ...turnEndTrashItems, after, withdrawal, ...followups, terminal,
+    ...before, ...effectItems, trade, ...turnEndTrashItems, after, withdrawal, ...followups, terminal,
   ].filter((item): item is ChronicleItem => item !== undefined));
   if (!translate) return items;
   return items.map((item) => {

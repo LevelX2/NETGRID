@@ -834,6 +834,35 @@ bleibt eigenständig. Der Kontostand erzeugt keine weitere Auszahlung.
 Die Probe in `chrysalid-matrix-insider-trading.test.tsx` verwendet zwei
 reguläre Aktionen und zusätzlich zwei kontrolliert kombinierte Effekte.
 
+### Getrennte Gewinne und Tausch (04b.2)
+
+Ein abgeschlossener Tausch hat einen eigenen öffentlichen Beleg mit
+Quelle, Richtung, entfernter Publicity und tatsächlicher Gegenleistung.
+Bei Videorechte belegt der Saldo von 4 auf 10 denselben Gewinn von
+6 Credits. Der Saldo allein erzeugt keine Meldung. Zwei aufeinanderfolgende
+Tauschvorgänge oder ein zusätzlicher Effekt mit eigener `effectId`
+bleiben getrennt, auch bei gleichem Betrag und gleicher Quelle.
+
+Die Chronik zeigt den Tausch im sichtbaren Ergebnis. Ersetzt eine spätere
+Antwort die Frage, behält der Tausch seinen Platz am ursprünglichen
+Ereignis. Ein öffentlicher Gewinn, der als eigener Effekt erscheint,
+verhindert diese Verdichtung nicht. Hängt der Gewinn dagegen am Titel,
+bleibt dieser erhalten. Für die Agendapunkte gilt dieselbe Formulierung
+in beiden Fällen. Bei der Installation des WuTech-Prototyps über den
+Ersatzteilkatalog erscheint die Gutschrift von 1 Credit genau einmal.
+
+`chrysalid-matrix-vid-rights.test.tsx` prüft die echten Tauschvorgänge
+und die Installation mit Replay. Die zusätzliche Kombination eines Tauschs
+mit dem Anfang, dem Angebot oder dem Abschluss einer Suche ist synthetisch.
+Bei Pico und der ICE-Typwahl nach dem Rez übernimmt die Anzeige die
+Handlung des vorigen Schritts. Die eigenständige Gegenleistung liest
+sie aus dem ursprünglichen öffentlichen Ereignis (`ownOutcomes`).
+Die Tests zur Stack-Inspektion und zur Kalibrierstation ergänzen
+kontrollierte Tauschbelege. Der Beleg bleibt am Ursprung, auch wenn
+die abgeschlossene Handlung in eine spätere Zeile wandert.
+Die vollständige Übertragung der Suchfolge bleibt in 05c. Für 12 die
+weiteren Publicity-Änderungen und Reaktionen mit dem Tausch abgleichen.
+
 ## Vom Detail in den sichtbaren Eintrag
 
 Heute zeigt `ChronicleEntry` Titel und Aktionsmarke, ab medium auch Beschreibung, Kategorie, Chips und ergänzende Quelle, bei full zusätzlich Kartentext. Bei zusammengefassten Einkünften ist die vorhandene Beschreibung auch in simple außerhalb des Klappbereichs sichtbar. Nur die Einzelposten liegen darin. Für 14a ist je Zeile die Darstellung **ohne Öffnen** gegen die früheren Angaben zu prüfen. Beträge über die zugängliche Münzdarstellung vergleichen. Reine Kategorie, wiederholte Seite, Satzdaten und Regeltext dürfen als Metadaten oder Karteninformation erreichbar bleiben.

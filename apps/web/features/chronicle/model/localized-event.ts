@@ -29,7 +29,7 @@ import type {
   ChronicleVisibility,
   ChronicleViewer,
 } from "./types";
-import type { ChoiceEvent } from "./resolved-choices";
+import { ownOutcomes, type ChoiceEvent } from "./resolved-choices";
 import {
   stringValue,
   sideValue,
@@ -1248,6 +1248,7 @@ export function formatSemanticChronicleEvent(
         (titleKey === "event.abilityUsed" ||
           (titleKey === "event.choiceResolved" &&
             (event.receiptOrder !== undefined ||
+              ownOutcomes(event).badPublicityTradeResolved === true ||
               payload.runStartSelfIceMoved === true ||
               payload.runSpendLimitOffer !== undefined ||
               payload.runSpendLimitRequest?.kind === "automatic" ||
