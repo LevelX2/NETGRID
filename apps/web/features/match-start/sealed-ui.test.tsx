@@ -178,6 +178,7 @@ describe("Sealed preparation UI", () => {
       <IntlProvider locale="en" messages={en} timeZone="UTC">
         <SealedDeckEditor
           initial={pool}
+          onCopyToPersonal={vi.fn()}
           csrf="synthetic"
           playableCards={[ownCard, foreignCard]}
           cardDetailsById={{ 404: ownCard, 405: foreignCard }}
@@ -192,6 +193,7 @@ describe("Sealed preparation UI", () => {
     expect(html).toContain("2 / 2 in pool");
     expect(html).toContain("Booster 1, Vital 1");
     expect(html).toContain("Private deck");
+    expect(html).toContain("Walls 0, Code Gates 0, Sentries 0");
     expect(html).toContain('data-testid="sealed-register"');
   });
   it("keeps a pending allocation ID across reopening, scoped to one account and recipe", () => {

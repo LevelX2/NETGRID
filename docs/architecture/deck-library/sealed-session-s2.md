@@ -41,8 +41,12 @@ Deckgröße/Punktzahl sind als private Entwürfe speicherbar, aber nicht
 registrierbar. Fremde Titel, falsche Seite und Übermengen sind auch in
 Entwürfen nicht zulässig. Mehrere Varianten können dieselben eigenen Kopien
 jeweils vollständig enthalten. Ein explizites Kopieren in die persönliche
-Bibliothek nutzt die bestehende persönliche Deck-API und das dortige
-50er-Limit; Sealed-Entwürfe laufen nicht durch diese Quote.
+Bibliothek nutzt den Schreibpfad der geladenen Bibliothek mit ihrem
+50er-Limit. Sie zeigt die gespeicherte Kopie sofort an und bewahrt andere
+Entwürfe. Sealed-Entwürfe belegen keinen persönlichen Platz.
+Der eigene Pool zeigt die Anzahl der geprüften Icebreaker pro ICE-Typ.
+Die Zählung umfasst die Kandidaten beider Vital-Profile aus allen eigenen
+Packs. Andere Karten können ebenfalls ICE überwinden.
 Neue Sealed-Texte in DE/EN/FR. Registrierung ist bewusst ein eigener
 Serveraufruf. Ein später editiertes Deck bleibt ein Entwurf, ändert die
 bereits registrierte Deckversion nicht.

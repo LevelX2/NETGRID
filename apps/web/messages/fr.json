@@ -5586,6 +5586,7 @@
     "registered": "Enregistré",
     "privatePool": "Mon lot scellé privé",
     "poolTotals": "Corpo : {corp} cartes, {points} points de projet ; Runner : {runner} cartes.",
+    "reviewedBreakers": "Brise-glaces vérifiés dans votre lot pour les murs ({wall}), les portes codées ({gate}) et les sentinelles ({sentry}).",
     "registeredSides": "Camps enregistrés : {count} sur {total}",
     "missingDeck": "Votre lot ne permet pas de composer au moins un deck légal requis. Aucun nouveau tirage.",
     "privateDraftHelp": "Chaque brouillon utilise indépendamment le même lot fixe. Seule une copie personnelle explicite occupe une place dans la bibliothèque.",

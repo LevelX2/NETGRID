@@ -20,7 +20,6 @@ import type {
   CatalogLoadStatus,
 } from "../catalog/catalog-types";
 import { AccountClientError } from "../account/account-client";
-import { createAccountDeck } from "../account/account-deck-client";
 import {
   createSealedDraft,
   deleteSealedDraft,
@@ -43,6 +42,7 @@ export function SealedDeckEditor({
   catalogStatus,
   onRetryCatalog,
   onReturn,
+  onCopyToPersonal,
   onSessionChange,
   onDirtyChange,
 }: {
@@ -53,6 +53,7 @@ export function SealedDeckEditor({
   catalogStatus: CatalogLoadStatus;
   onRetryCatalog(): void;
   onReturn(): void;
+  onCopyToPersonal: ((deck: EditableDeck) => Promise<EditableDeck | null>) | undefined;
   onSessionChange?(session: SealedSessionView): void;
   onDirtyChange?(dirty: boolean): void;
 }) {
@@ -239,12 +240,14 @@ export function SealedDeckEditor({
     );
   }
   function copyToPersonal() {
-    if (!selected || busy || pending.current || dirty) return;
+    if (!onCopyToPersonal || !selected || busy || pending.current || dirty) return;
     pending.current = true;
     setBusy(true);
     setNotice(undefined);
-    void createAccountDeck(selected, csrf)
-      .then(() => setNotice("copied"))
+    void onCopyToPersonal(selected)
+      .then((saved) => {
+        if (saved) setNotice("copied");
+      })
       .catch(() => setNotice("requestFailed"))
       .finally(() => {
         pending.current = false;
@@ -268,6 +271,13 @@ export function SealedDeckEditor({
             runner: view.diagnostics.runnerCards,
             corp: view.diagnostics.corpCards,
             points: view.diagnostics.agendaPoints,
+          })}
+        </p>
+        <p>
+          {t("reviewedBreakers", {
+            wall: view.diagnostics.reviewedBreakerCopies.wall,
+            gate: view.diagnostics.reviewedBreakerCopies["code-gate"],
+            sentry: view.diagnostics.reviewedBreakerCopies.sentry,
           })}
         </p>
         <p>
@@ -325,7 +335,7 @@ export function SealedDeckEditor({
           <button
             type="button"
             className="button"
-            disabled={busy || !selected || dirty}
+            disabled={!onCopyToPersonal || busy || !selected || dirty}
             onClick={copyToPersonal}
           >
             {t("copyToPersonal")}

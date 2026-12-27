@@ -5586,6 +5586,7 @@
     "registered": "Registered",
     "privatePool": "My private Sealed pool",
     "poolTotals": "Corp: {corp} cards, {points} agenda points; Runner: {runner} cards.",
+    "reviewedBreakers": "Reviewed icebreakers in your pool for Walls {wall}, Code Gates {gate}, Sentries {sentry}.",
     "registeredSides": "Registered sides: {count} of {total}",
     "missingDeck": "Your pool cannot supply at least one required legal deck. No cards will be redrawn.",
     "privateDraftHelp": "Every draft independently uses the same fixed pool. Only an explicit personal copy uses a personal library slot.",

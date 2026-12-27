@@ -8,7 +8,18 @@ import { chromium } from "@playwright/test";
 
 const source = `import React,{useState} from 'react'; import {createRoot} from 'react-dom/client';import {IntlProvider} from 'use-intl/react';import messages from './messages/en.json';import {SealedStartPanel} from './features/match-start/SealedStartPanel';import {SealedDeckEditor} from './features/decks/SealedDeckEditor';
 const ownCard={catalogCardId:404,side:'corp',title:'OwnAgendaExample',type:'agenda',subtypes:[],unique:false,faction:'neutral',setId:'originalset-v1',setName:'Original',collectorNumber:'192',numeric:{agendaPoints:2},text:'',statuses:{catalog_ready:true,playable:true,deck_legal:true}};const foreignCard={...ownCard,catalogCardId:405,title:'ForeignAgendaShouldNotRender'};
-function App(){let [view,setView]=useState(null);return <IntlProvider locale='en' messages={messages} timeZone='UTC'>{view?<SealedDeckEditor initial={view} csrf='synthetic' playableCards={[ownCard,foreignCard]} cardDetailsById={{404:ownCard,405:foreignCard}} catalogStatus='ready' onRetryCatalog={()=>{}} onReturn={()=>setView(null)}/>:<SealedStartPanel csrf='synthetic' accountId='synthetic-account' allowed initialSide='random' swap={false} format='unlimited' onOpen={setView}/>}</IntlProvider>}createRoot(document.getElementById('root')).render(<App/>);`;
+import {createAccountDeckWrites} from './features/decks/account-deck-writes';
+const copies = [{name:'Unsaved local draft'}];
+const fingerprints = {};
+const writes = createAccountDeckWrites({
+  isCurrent:()=>true, csrfToken:()=>'synthetic',
+  updateDrafts:fn=>{ const next=fn(copies); copies.splice(0,copies.length,...next); },
+  updateFingerprints:fn=>Object.assign(fingerprints,fn(fingerprints)),
+  onBusy:()=>{},
+});
+writes.loadRecords([]);
+const copyToPersonal=writes.create;
+function App(){let [view,setView]=useState(null);return <IntlProvider locale='en' messages={messages} timeZone='UTC'>{view?<SealedDeckEditor initial={view} onCopyToPersonal={copyToPersonal} csrf='synthetic' playableCards={[ownCard,foreignCard]} cardDetailsById={{404:ownCard,405:foreignCard}} catalogStatus='ready' onRetryCatalog={()=>{}} onReturn={()=>setView(null)}/>:<SealedStartPanel csrf='synthetic' accountId='synthetic-account' allowed initialSide='random' swap={false} format='unlimited' onOpen={setView}/>}</IntlProvider>}createRoot(document.getElementById('root')).render(<App/>);window.testCopies=copies;window.fingerprints=fingerprints;`;
 const result = await build({
   stdin: {
     contents: source,
@@ -83,6 +94,19 @@ const server = createServer(async (req, res) => {
     res.setHeader("content-type", "application/javascript");
     res.end(result.outputFiles[0].contents);
     return;
+  }
+  if (url === "/api/account/decks" && req.method === "POST") {
+    let body = "";
+    for await (const chunk of req) body += chunk;
+    const { deck } = JSON.parse(body);
+    requests.push({ method: req.method, url, data: deck });
+    return json({
+      deck: {
+        cloudDeckId: "personal",
+        deckVersion: 1,
+        deck: { ...deck, deckId: "personal", deckVersion: "1" },
+      },
+    });
   }
   if (!url.startsWith("/api/account/sealed")) {
     res.writeHead(404);
@@ -234,9 +258,28 @@ try {
     requests.some((req) => req.url.includes("/api/account/decks")),
     false,
   );
+  assert.equal(await page.evaluate(() => window.testCopies.length), 1);
+  await page.getByRole("button", { name: "Create personal copy" }).click();
+  await page.getByText("Personal copy saved.", { exact: true }).waitFor();
+  assert.deepEqual(
+    await page.evaluate(() => window.testCopies.map((d) => d.cards)),
+    [undefined, session.drafts[0].deck.cards],
+  );
+  assert.equal(
+    await page.evaluate(() => window.testCopies[0].name),
+    "Unsaved local draft",
+  );
+  assert.deepEqual(
+    await page.evaluate(() => Object.keys(window.fingerprints)),
+    ["personal"],
+  );
+  assert.equal(
+    requests.filter((req) => req.url === "/api/account/decks").length,
+    1,
+  );
   assert.deepEqual(errors, []);
   console.log(
-    "SEALED_BROWSER_UI_OK: defaults, preview, allocation, required side, private filter, pool cap, save, independent duplicate, return, reopen; one allocation; zero personal writes; synthetic API.",
+    "SEALED_BROWSER_UI_OK: defaults, preview, allocation, required side, private filter, pool cap, save, independent duplicate, return, reopen; one allocation; personal copy only on explicit request; synthetic API.",
   );
 } finally {
   await browser?.close();

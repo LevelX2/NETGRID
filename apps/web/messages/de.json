@@ -5586,6 +5586,7 @@
     "registered": "Registriert",
     "privatePool": "Mein privater Sealed-Pool",
     "poolTotals": "Corp: {corp} Karten, {points} Agendapunkte; Runner: {runner} Karten.",
+    "reviewedBreakers": "Geprüfte Icebreaker im Pool für Wall {wall}, Code Gate {gate} und Sentry {sentry}.",
     "registeredSides": "Registrierte Seiten: {count} von {total}",
     "missingDeck": "Dein Pool kann mindestens ein benötigtes legales Deck nicht erfüllen. Es werden keine Karten nachgezogen.",
     "privateDraftHelp": "Alle Entwürfe nutzen denselben unveränderlichen Pool unabhängig voneinander. Nur eine ausdrücklich angelegte persönliche Kopie beansprucht einen Bibliotheksplatz.",

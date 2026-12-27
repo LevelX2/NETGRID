@@ -657,6 +657,7 @@ function GamePage({
     setDeckImportText,
     deckExportText,
     copyStandardToAccount,
+    copyToAccount,
     createEmptyDeck,
     updateSelectedDeck,
     saveSelectedDeck,
@@ -3680,6 +3681,7 @@ function GamePage({
             <SealedDeckEditor
               key={`${ownSealedEditor.accountId}/${ownSealedEditor.session.sessionId}`}
               initial={ownSealedEditor.session}
+              onCopyToPersonal={libraryReady ? copyToAccount : undefined}
               csrf={accountSession.csrfToken}
               playableCards={deckCatalogCards.filter((card) =>
                 catalogCardAllowedForDeckEditor(card, null),
