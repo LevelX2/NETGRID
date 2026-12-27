@@ -49,6 +49,14 @@ Nur der Betreiber benötigt Zugriff. Anwendung, Studio, CI, Dot und
 Installationsprogramme beziehen daraus keine Dateien. Es gibt keine
 öffentliche Freigabe und keinen automatischen Upload bei einem Renderlauf.
 
+Für freigegebene Paketstände übernimmt
+[`assets:stage-publication`](card-asset-publication.md#inkrementelle-paketsicherung)
+die inkrementelle Sicherung, die Prüfung des Windows-Cloudstatus und die
+Wiederherstellung im leeren Speicher. Der Aufruf setzt die Freigabe für
+die private Sicherung voraus. Für eine unabhängige Probe mit erzwungenem
+Cloudbezug gilt weiterhin der gesonderte Ablauf unten. Der folgende
+manuelle Ablauf beschreibt auch Sonderbestände außerhalb der Bildpakete.
+
 1. **Stand auswählen.** Vor einer Bereinigung oder einem umfangreichen
    Neusatz den zu erhaltenden Bildstand bestimmen. Bei einem neuen Set die
    benötigten Produktionsquellen und den freigegebenen Stand sichern.

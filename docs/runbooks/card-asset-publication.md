@@ -17,11 +17,11 @@ DE, EN und FR. Alle übrigen Bindungen stimmen mit v1 überein. Eine
 Neuinstallation bezieht die drei bisherigen Archive weiterhin über
 ihre festen v1-Tags. Jeder v2-Tag liefert einen Index und ein neues Archiv.
 
-| Datei | Byte | SHA-256 |
-| --- | ---: | --- |
-| `assets-game-v2.index.json` | 2.348.440 | `23bf5487b795753e08991a4ce4c0ccf6cf726884d3bf90b3feb3e35d5cb47a98` |
-| `assets-game-v2-part-0001.zip` | 37.930.070 | `1d58c5c6426f6489013c0a87dce6bd6e2aef94979d2a7505cfb2c27f85134bb6` |
-| `assets-production-v2.index.json` | 1.098.780 | `e5525ebc9fe27179d6e9c1700e7a9659e35ebf7125137d486d48068eed51746c` |
+| Datei                                |       Byte | SHA-256                                                            |
+| ------------------------------------ | ---------: | ------------------------------------------------------------------ |
+| `assets-game-v2.index.json`          |  2.348.440 | `23bf5487b795753e08991a4ce4c0ccf6cf726884d3bf90b3feb3e35d5cb47a98` |
+| `assets-game-v2-part-0001.zip`       | 37.930.070 | `1d58c5c6426f6489013c0a87dce6bd6e2aef94979d2a7505cfb2c27f85134bb6` |
+| `assets-production-v2.index.json`    |  1.098.780 | `e5525ebc9fe27179d6e9c1700e7a9659e35ebf7125137d486d48068eed51746c` |
 | `assets-production-v2-part-0001.zip` | 65.916.698 | `dd6d91e769a88ba519562958a43d843ac4f06062c2a6a50bb40b95f522d411e0` |
 
 Beide unveränderlichen Tags zeigen auf den Asset-Commit
@@ -113,7 +113,7 @@ Veröffentlichungsweg gehören zum folgenden Regelbetrieb. Die Befehle mit
 den bereits belegten v1-Tags unten dokumentieren den ersten Lauf und dürfen
 keine vorhandenen Veröffentlichungen ersetzen.
 
-## 1. Lokaler, vollständig gebundener Veröffentlichungsplan
+## 1. Veröffentlichungsplan und private Sicherung
 
 Am exakt abgenommenen Software-/Datenstand die vorhandenen Draft-Indizes und
 Originalarchive aus dem [Paketbau](card-asset-packages.md) sowie dem
@@ -124,8 +124,13 @@ machen. Private Originale und Rücksicherungsnachweis verbleiben ausschließlich
 bei Codex. Keine Scans, IMG07, Maintenance-Importe, Datenbanken, Kontodaten oder
 Schlüssel in Auswahlliste oder Veröffentlichung.
 
-Die konkrete Tag-Wahl ist Teil der späteren Freigabe. Beispiel für zwei
-getrennte erste Stände (Tags dürfen noch nicht belegt sein):
+Für einen rein lokalen Plan bleibt `assets:prepare-publication` ohne
+OneDrive-Zugriff verfügbar. Für die Veröffentlichung den folgenden
+kombinierten Ablauf nach Freigabe der privaten Sicherung verwenden.
+Die Beispielwerte des ersten Stands durch die geprüfte Basis und neue
+freie Tags ersetzen. Bei nur einem geänderten Bestand nur dessen
+Index-, SHA- und Tag-Argumente übergeben. Weder der lokale Plan noch die
+Sicherung führen GitHub-Schreibzugriffe aus.
 
 ```powershell
 $Repo = 'LevelX2/NETGRID-Assets'
@@ -135,11 +140,15 @@ $ProductionTag = 'assets-production-v1'
 # Vorher bestätigte Pfade und Hashes, nicht aus unkontrollierten Dateien ableiten:
 # $GameDraft, $GameDraftSha, $ProductionDraft, $ProductionDraftSha
 $PlanDir = Join-Path (Get-Location) 'output/publication-v1'
-corepack pnpm assets:prepare-publication --root (Get-Location).Path --basis $Basis --game-index $GameDraft --game-index-sha256 $GameDraftSha --game-tag $GameTag --production-index $ProductionDraft --production-index-sha256 $ProductionDraftSha --production-tag $ProductionTag --out $PlanDir
-if ($LASTEXITCODE -ne 0) { throw 'Veröffentlichungsplan nicht erstellt' }
+$Backup = $null
+$Result = corepack pnpm --silent assets:stage-publication --root (Get-Location).Path --basis $Basis --game-index $GameDraft --game-index-sha256 $GameDraftSha --game-tag $GameTag --production-index $ProductionDraft --production-index-sha256 $ProductionDraftSha --production-tag $ProductionTag --out $PlanDir
+if ($LASTEXITCODE -ne 0) { throw 'Plan, private Sicherung oder Wiederherstellung fehlgeschlagen' }
+$Backup = $Result | ConvertFrom-Json -ErrorAction Stop
 $PlanFile = Join-Path $PlanDir 'publication-plan.json'
 $Plan = Get-Content -Raw $PlanFile | ConvertFrom-Json
-Get-FileHash -LiteralPath $PlanFile -Algorithm SHA256
+$PlanSha = (Get-FileHash -LiteralPath $PlanFile -Algorithm SHA256).Hash.ToLowerInvariant()
+if ($Backup.planSha256 -cne $PlanSha) { throw 'Falscher Sicherungsnachweis' }
+$Backup | Select-Object report, planSha256, manifestSha256, copiedFiles, copiedBytes, results
 ```
 
 Der lokale Plan (`status: local-only`) bindet je Bestand den neuen festen
@@ -166,6 +175,58 @@ muss Codex auf dem angeforderten aktuellen Stand erzeugen und prüfen.
 [GitHub dokumentiert](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases#storage-and-bandwidth-quotas)
 je Release maximal 1.000 Assets und jede Datei strikt kleiner als 2 GiB;
 der Index zählt ebenfalls.
+
+### Inkrementelle Paketsicherung
+
+Voraussetzungen sind Windows, PowerShell 7 und der angemeldete persönliche
+OneDrive-Client. Der Befehl gleicht `OneDriveConsumer` mit dem registrierten
+persönlichen Ordner ab. Vorab freien lokalen und persönlichen Cloudspeicher
+für den neuen Inhalt prüfen. Die Probe benötigt lokal zusätzlich Platz für
+die vollständigen Archive, entpackte Inhalte und beide Ansichten.
+
+Unter `NETGRID/Sicherungen/Bildbestand` liegt je Plan ein eigener Ordner
+`paket-<Plan-SHA-256>` mit Plan, Indizes und `sicherungsumfang.json`.
+Die Liste bindet logische Namen an relative Speicherorte (`stored` ab
+Bildbestand), Größen und SHA-256. Neue ZIPs liegen einmal unter
+`archives/<SHA-256>.zip`. Bytegleiche ZIPs in den datierten Spiel- und
+Produktionssicherungen bleiben an ihrem bisherigen Ort. Auch diese Ordner
+aufbewahren. Ein neuer Paketstand kann ältere Archive benötigen.
+
+Der Befehl wartet pro Statusprüfung bis zu 30 Minuten auf alle Dateien.
+Er rekonstruiert aus dem synchronisierten Ordner in leere lokale Speicher,
+prüft offline und bestätigt die Synchronisierung erneut. Der lokale
+JSON-Nachweis unter `output/asset-backup/` enthält Plan- und Listenhash,
+Tags, Indexhashes, Bindungszahlen und Zeitpunkt. Mit der Freigabe getrennt
+vom privaten Cloudordner erhalten. `copiedBytes` zählt neu abgelegte
+Dateien einschließlich der Liste. Die Probe erzwingt keinen neuen
+Cloud-Download. Für den [unabhängigen Cloudbezug](netgrid-asset-migration.md#bildsicherung-im-privaten-onedrive)
+bleibt die ausdrückliche Freigabe der Änderung des Cachezustands nötig.
+
+Bei Fehlern keine Veröffentlichung. Vorhandene Dateien bleiben erhalten.
+Nach behobener Ursache den bestehenden Plan mit seinem separat bestätigten
+Hash erneut sichern. Bei einem Konflikt keine Datei überschreiben. Für
+eine reine Wiederholungsprüfung genügen der passende Textstand und die
+beiden gesicherten Hashes. Beide Beispiele sind Alternativen.
+
+```powershell
+# Wiederaufnahme nach abgebrochenem Sicherungslauf
+$Backup = $null
+$Result = corepack pnpm --silent assets:backup --plan $PlanFile --plan-sha256 $PlanSha --game-dir (Split-Path $GameDraft) --production-dir (Split-Path $ProductionDraft)
+if ($LASTEXITCODE -ne 0) { throw 'Sicherung fehlgeschlagen' }
+$Backup = $Result | ConvertFrom-Json -ErrorAction Stop
+```
+
+```powershell
+# Neue Prüfung aus der Sicherung, ohne Schreibzugriff auf OneDrive
+$Backup = $null
+$Result = corepack pnpm --silent assets:backup --verify-only --plan-sha256 $PlanSha --manifest-sha256 $ManifestSha
+if ($LASTEXITCODE -ne 0) { throw 'Wiederherstellung fehlgeschlagen' }
+$Backup = $Result | ConvertFrom-Json -ErrorAction Stop
+```
+
+Für die oben dokumentierte v2-Sicherung zusätzlich
+`--folder 2026-12-27_ce00bf019b` verwenden. Der Nachweis eines früheren
+Laufs ersetzt bei einer Wiederaufnahme die erneute Prüfung nicht.
 
 ## 2. Konto- und Dateifreigaben vor jeder externen Änderung
 
@@ -220,6 +281,15 @@ Default-Branch lesend bestimmen. Nicht den NETGRID-Basiscommit als Tagziel in
 einem anderen Repository verwenden. Die NETGRID-Basis steht im Index.
 
 ```powershell
+function Assert-NetgridAssetBackup {
+  if (!$Backup -or $Backup.planSha256 -cne (Get-FileHash -LiteralPath $PlanFile -Algorithm SHA256 -ErrorAction Stop).Hash.ToLowerInvariant() -or
+      $Backup.basisCommit -cne $Basis -or $Backup.manifestSha256 -cnotmatch '^[a-f0-9]{64}$' -or
+      $Backup.restoredFrom -cne 'synchronized-folder' -or $Backup.synchronizedFiles -lt 3 -or
+      $Release.releaseTag -cne $Tag -or
+      @($Backup.results | Where-Object { $_.tag -ceq $Tag -and $_.kind -ceq $Release.kind -and $_.indexSha256 -ceq $Release.index.sha256 }).Count -ne 1) {
+    throw 'Keine geprüfte private Sicherung für diesen Stand'
+  }
+}
 $RepoInfo = gh api "repos/$Repo" | ConvertFrom-Json
 if ($RepoInfo.full_name -ne $Repo -or $RepoInfo.private -or $RepoInfo.visibility -ne 'public') { throw 'Repository nicht bestätigt' }
 $AssetHead = gh api "repos/$Repo/commits/$($RepoInfo.default_branch)" --jq '.sha'
@@ -262,6 +332,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Release-Liste nicht bestätigt' }
 $ExistingReleases = @($ReleasePages | ForEach-Object { $_ })
 if (@($ExistingReleases | Where-Object tag_name -ceq $Tag).Count -ne 0) { throw 'Release oder Draft existiert bereits' }
 # Erst nach bestätigter Abwesenheit und der Freigabe einen neuen Draft anlegen:
+Assert-NetgridAssetBackup
 $Draft = gh api --method POST "repos/$Repo/releases" -f "tag_name=$Tag" -f "target_commitish=$AssetHead" -F draft=true -f "name=$Tag" -f "body=Geprüfte NETGRID-Kartenbilder, Basis $Basis" -f make_latest=false | ConvertFrom-Json
 if ($LASTEXITCODE -ne 0) { throw 'Draft nicht bestätigt' }
 $ReleaseId = $Draft.id
@@ -337,6 +408,7 @@ Immutability und Freigabe für genau diese Liste nochmals bestätigen.
 Erst danach, separat je Tag:
 
 ```powershell
+Assert-NetgridAssetBackup
 gh release edit $Tag --repo $Repo --draft=false --latest=false
 if ($LASTEXITCODE -ne 0) { throw 'Veröffentlichung nicht bestätigt' }
 gh release view $Tag --repo $Repo --json tagName,isDraft,isImmutable,targetCommitish,publishedAt,assets
@@ -467,7 +539,7 @@ Installer oder Linux-/VPS-Auslieferung.
 ## Synthetische Prüfung (ohne Live-Veröffentlichung)
 
 ```powershell
-node --test scripts/fetch-card-assets.test.mjs
+corepack pnpm test:asset-publication
 ```
 
 Begrenzte echte Test-PNG/WebP-Dateien, echte ZIP-/SHA-/Bindungs- und

@@ -300,7 +300,7 @@ function parseArgs(args) {
   if (!selected) fail("required_kind");
   return opts;
 }
-export async function main(args) {
+export async function prepareFromArgs(args) {
   const opts = parseArgs(args);
   if (!basisRef.test(opts.basis)) fail("basis_hash_or_tag");
   const root = path.resolve(
@@ -342,6 +342,10 @@ export async function main(args) {
     out: opts.out,
     ...selected,
   });
+  return { root, selected, plan, out: opts.out };
+}
+export async function main(args) {
+  const { plan } = await prepareFromArgs(args);
   console.log(JSON.stringify(plan));
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
