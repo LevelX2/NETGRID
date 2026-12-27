@@ -148,8 +148,16 @@ it.each([
     expect(getPlayerView(result.state, side).publicEvents.slice(-2)).toEqual(events);
     const payload = events[1]!.publicPayload;
     expect(payload.sourceDefinitionId).toBe(ice);
-    if (ice === 93) expect(payload.amounts).toMatchObject({ dieRoll: die });
-    else expect(payload.encounterAugmentationSourceDefinitionId).toBe(ice);
+    if (ice === 93) {
+      expect(payload.amounts).toMatchObject({ dieRoll: die });
+      expect(payload.encounterStrengthRoll).toEqual({
+        sourceDefinitionId: ice, roll: die, runId: state.run!.runId,
+        outcome: pass ? { kind: "derezzed_and_passed" } : { kind: "strength", amount: die },
+      });
+    } else {
+      expect(payload.encounterAugmentationSourceDefinitionId).toBe(ice);
+      expect(payload.encounterStrengthRoll).toBeUndefined();
+    }
     expect(payload.runStartIceMovement).toEqual({
       serverId: state.run!.attackedServerId,
       runId: state.run!.runId,

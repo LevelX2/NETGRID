@@ -1,6 +1,7 @@
 import type { EventDetailContext } from "../event-detail-context";
 import { type ChronicleDetail } from "../detail-types";
 import { cardDefinitionIdsFromCsv } from "../../../cards/card-definition-id";
+import { paidRunStartMove, runStartMoveWindow } from "../run-start-movement";
 import { activatedRun } from "../activated-run";
 import { chronicleServerLabel, runStartStrengthSources } from "../chronicle-public-location";
 
@@ -159,36 +160,8 @@ export function fortRunWindowDetail(
       groupLabel: t("group.run", { server: destination }),
     };
   }
-  if (
-    s("fortRunWindowAbility") ===
-      "move_rezzed_ice_from_other_fort_to_outermost_at_run_start" &&
-    n("movedIceCount") === 1
-  ) {
-    const ice = name(d("targetDefinitionId"));
-    const origin = s("sourceServerLabel");
-    const destination = s("targetServerLabel");
-    const amount = n("creditCost");
-    if (
-      !sourceId ||
-      !name(sourceId) ||
-      !ice ||
-      !origin ||
-      !destination ||
-      amount === undefined ||
-      !Number.isSafeInteger(amount) ||
-      amount < 0
-    )
-      throw new Error("chronicle_fort_ice_move_binding_missing");
-    return {
-      ...say(
-        "fortIceMoved",
-        { ice, origin, destination, amount },
-        undefined,
-        "run",
-      ),
-      groupLabel: t("group.run", { server: destination }),
-    };
-  }
+  if (p.fortRunWindowAbility === "move_rezzed_ice_from_other_fort_to_outermost_at_run_start")
+    return paidRunStartMove(facts);
   if (s("fortRunWindowAbility") === "boost_other_fort_ice_at_run_start") {
     const strength = p.runStartStrength;
     const slot = strength?.sourceIcePosition;
@@ -249,21 +222,17 @@ export function fortRunWindowDetail(
       chips: [],
     };
   }
-  if (s("runStartIceMoveDecision") === "declined") {
-    const ids = cardDefinitionIdsFromCsv(p.runStartIceMoveSourceDefinitionIds);
-    const sources = ids.map(name);
-    const destination = s("runStartIceMoveTargetServerLabel");
-    if (!ids.length || sources.some((source) => !source) || !destination)
-      throw new Error("chronicle_fort_ice_move_decline_binding_missing");
+  if (p.runStartIceMoveDecision === "declined") {
+    const { title, destination, sourceId: id } = runStartMoveWindow(
+      p, name, t, facts.subject, p.runStartIceMovement?.serverId === facts.context.runGroupServerId,
+    );
+    const cardTitle = id && name(id);
     return {
-      ...say(
-        "fortIceMoveDeclined",
-        { source: sources.join(", "), destination },
-        undefined,
-        "run",
-      ),
+      title, category: "run", visibility: "public",
       groupLabel: t("group.run", { server: destination }),
-      chips: sources as string[],
+      replaceCardContext: true,
+      ...(id && cardTitle ? { cardDefinitionId: id, cardTitle } : {}),
+      chips: [],
     };
   }
   if (s("runStartIceSwapDecision") === "declined") {

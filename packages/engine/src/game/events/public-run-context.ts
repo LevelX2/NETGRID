@@ -4,6 +4,7 @@ import {
   type CardInstanceId,
   type GameState,
   type LegalAction,
+  type PublicEventPayload,
 } from "@netgrid/shared";
 import { publicServerLabel } from "../view/server-view";
 import type { RunPaymentAction } from "../payment/run-credit-receipt";
@@ -424,9 +425,11 @@ export function applyPublicSubroutineBreakContext(
 
 export function applyPublicRunContinuationContext(
   state: GameState,
-  legalAction: LegalAction,
+  legalAction: LegalAction & Pick<PublicEventPayload, "encounterStrengthRoll">,
   context: Record<string, unknown>,
 ): void {
+  if (legalAction.encounterStrengthRoll)
+    context.encounterStrengthRoll = legalAction.encounterStrengthRoll;
   if (typeof legalAction.payload?.hackCounterDecayTargetCount === "number")
     context.hackCounterDecayTargetCount =
       legalAction.payload.hackCounterDecayTargetCount;

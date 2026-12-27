@@ -34,6 +34,7 @@ import {
   runnerInstallationDrawPresentation,
 } from "./chronicle-first-damage-draw";
 import { cardDefinitionIdsFromCsv } from "../../cards/card-definition-id";
+import { runStartMoveWindow } from "./run-start-movement";
 import { chronicleServerLabel, runStartStrengthSources } from "./chronicle-public-location";
 import {
   isCardDefinitionId,
@@ -1160,7 +1161,8 @@ export function chronicleEventSupplement(
   const paidStrengthFort = p.fortRunWindowAbility === "boost_other_fort_ice_at_run_start"
     ? p.runStartStrength?.serverId : undefined;
   const namedStartFort = (server: string) => context.runGroupServerId === server ||
-    presentation.runStartServerId === server || activation?.server === server || paidStrengthFort === server;
+    presentation.runStartServerId === server || activation?.server === server || paidStrengthFort === server ||
+    (p.runStartIceMovement?.payment !== undefined && p.runStartIceMovement.serverId === server);
   if (boolean(p, "startOfRunRedirectWindowOpened") === true) {
     const ids = cardDefinitionIdsFromCsv(p.redirectSourceDefinitionIds);
     const sources = ids.map(name);
@@ -1201,30 +1203,16 @@ export function chronicleEventSupplement(
       }),
     );
   }
-  if (
-    s("runStartStrengthDecision") === "declined" &&
-    s("runStartIceMoveDecision") === "declined"
-  ) {
-    const ids = cardDefinitionIdsFromCsv(p.runStartIceMoveSourceDefinitionIds);
-    const sources = ids.map(name);
-    const destination = s("runStartIceMoveTargetServerLabel");
-    if (!ids.length || sources.some((source) => !source) || !destination)
-      throw Error("chronicle_fort_ice_move_decline_binding_missing");
-    outcomes.push(
-      t("details.fortIceMoveDeclined", {
-        subject: presentation.actorSubject,
-        source: sources.join(", "),
-        destination,
-      }),
-    );
-  }
-  if (s("runStartIceMoveDecision") === "offered") {
-    const ids = cardDefinitionIdsFromCsv(p.runStartIceMoveSourceDefinitionIds);
-    const sources = ids.map(name);
-    const destination = s("runStartIceMoveTargetServerLabel");
-    if (!ids.length || sources.some((source) => !source) || !destination)
-      throw new Error("chronicle_fort_ice_move_offer_binding_missing");
-    add("fortIceMoveOffered", { source: sources.join(", "), destination });
+  if (p.runStartIceMoveDecision === "offered" ||
+      (p.runStartIceMoveDecision === "declined" &&
+        (p.startOfRunRedirectDecision === "pass" || p.runStartStrengthDecision === "declined"))) {
+    const server = p.runStartIceMovement?.serverId;
+    if (!server) throw Error("chronicle_fort_ice_move_window_missing");
+    const named = namedStartFort(server) ||
+      ((p.startOfRunRedirectWindowOpened === true || p.startOfRunRedirectDecision === "pass") &&
+        p.originalServerId === server) ||
+      (p.runStartStrengthDecision !== undefined && p.runStartStrength?.serverId === server);
+    outcomes.push(runStartMoveWindow(p, name, t, presentation.actorSubject, named).title);
   }
   if (
     s("runStartIceSwapDecision") === "offered" ||

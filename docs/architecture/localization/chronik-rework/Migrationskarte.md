@@ -326,15 +326,35 @@ gleichartigen Karten, mehreren Angeboten und schrumpfendem Guthaben.
 Beim sofortigen Eintritt in Roadblock oder Sheet Pile gehört die Quelle
 im Ereignis zum ICE. Für das bezahlte Upgrade gelten Quelle, Preis,
 Herkunft und Platz aus `runStartIceMovement.payment`. Der Replay-Nachweis
-vergleicht auch die Ereignisse. Beim Einbau der Leser die Wurffolge oder
-Folgefrage neben der Zahlung prüfen, anschließend auch bei Atlas vor
-diesen Begegnungen.
+vergleicht auch die Ereignisse.
 
-In 04a.12.4g.2b (Stellwerk) und 04a.12.4g.3 (Cross Coupling) die Leser
-für Angebot, Verzicht und Zahlung auf diese Orte und Positionen umstellen.
-Die danach ungenutzten Listen und Serverbeschriftungen entfernen. Gemeinsame
-Fenster mit Atlas und Siren sowie Fortwechsel einbeziehen.
-Weitere Prüfpfade sind Run-Sequenzen, Zugriffe und eigenständige Karteneffekte.
+**Stellwerk (04a.12.4g.2b).** Beim Bezahlen ersetzt der passende Run-Kopf
+nur das neue Fort. Herkunft, beide ICE-Plätze, das gerezzte ICE und der
+Preis bleiben sichtbar. Im Ausschnitt bleibt auch das Ziel erhalten.
+`chronicle-switchyard.test.tsx` prüft die beiden Reihenfolgen mit Atlas,
+gemeinsamen Verzicht und Siren. Bei zwei Credits entfällt die Umlenkung
+nach der Zahlung. Bei drei Credits bleibt genau das neue Siren-Angebot.
+Ein Angebot verschwindet nur bei gebundener
+Zahlung, Verzicht oder Umlenkung. Nach einer Zahlung gelten die Angebote
+des neuen Fensters. Bei sofortigem Eintritt in Roadblock belegt
+`encounterStrengthRoll` Wurf und tatsächliche Auswirkung. Bei Sheet Pile
+bleiben die Kosten neben der Frage und nach ihrer Beantwortung stehen.
+
+Die Leser für Cross Coupling folgen in 04a.12.4g.3 mit mehreren Kopien,
+frischer Auswahl und Eintritt. Danach die verbliebenen Listen und
+Serverbeschriftungen entfernen. Die unmittelbare Begegnung mit 93 und 703
+nach bezahltem Atlas und nach einer Siren-Umlenkung gesondert prüfen.
+In beiden Fällen kann die Begegnungsquelle die vorherige Quelle ersetzen.
+Bei 124 auch die Ansage vor einer möglichen Verschiebung prüfen.
+
+**Neuordnung vor oder nach Stellwerk (04a.12.4g.2c).** Vor der Verschiebung
+öffnet Herman Revista eine eigene Auswahl. Das bisherige Angebot bleibt
+trotz späterer Zahlung stehen. Auswahlbeginn und Ende der Neuordnung an
+den Run binden. Im zweiten Ablauf erst bezahlen, dann die ICE neu ordnen.
+Keine privaten Optionen oder Instanzkennungen ausgeben.
+
+Weitere Prüfpfade sind Fortwechsel,
+Run-Sequenzen, Zugriffe und eigenständige Karteneffekte.
 
 **Fort und Position bei Begegnungskosten (04a.12.4b → 12.2).** In
 `chronicle-encounter-tax.test.tsx` löst das Aktivieren von 535 im ersten

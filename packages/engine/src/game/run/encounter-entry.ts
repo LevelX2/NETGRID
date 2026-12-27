@@ -18,6 +18,7 @@ import type {
   CardInstanceId,
   GameState,
   LegalAction,
+  PublicEventPayload,
   PublicInstallationRef,
   ServerId,
 } from "@netgrid/shared";
@@ -310,7 +311,7 @@ function resolveRandomStrengthOrDerezAutoPassEncounter(
   run: ActiveRun,
   encounteredIceId: CardInstanceId,
   encounteredDefinition: CardDefinition,
-  legalAction?: LegalAction,
+  legalAction?: LegalAction & Pick<PublicEventPayload, "encounterStrengthRoll">,
 ): { autoPassed: boolean } {
   const iceEncounter = cardImplementationForDefinitionId(
     encounteredDefinition.id,
@@ -339,6 +340,7 @@ function resolveRandomStrengthOrDerezAutoPassEncounter(
       sourceDefinitionId: encounteredDefinition.id,
     };
   }
+  const receipt = { runId: run.runId, sourceDefinitionId: encounteredDefinition.id, roll: dieRoll };
   if (dieRoll === iceEncounter.successValue) {
     const instance = host.cards.cardInstanceFor(encounteredIceId);
     host.state.cardInstances[encounteredIceId] = {
@@ -362,6 +364,9 @@ function resolveRandomStrengthOrDerezAutoPassEncounter(
         autoPassedEncounteredIce: true,
         targetCardDefinitionId: encounteredDefinition.id,
       });
+    if (legalAction) legalAction.encounterStrengthRoll = {
+      ...receipt, outcome: { kind: "derezzed_and_passed" },
+    };
     host.callbacks.continueRun?.(legalAction);
     return { autoPassed: true };
   }
@@ -379,6 +384,9 @@ function resolveRandomStrengthOrDerezAutoPassEncounter(
       ...(legalAction.payload ?? {}),
       temporaryIceStrengthModifier: dieRoll,
       targetCardDefinitionId: encounteredDefinition.id,
+    };
+    legalAction.encounterStrengthRoll = {
+      ...receipt, outcome: { kind: "strength", amount: dieRoll },
     };
   }
   return { autoPassed: false };

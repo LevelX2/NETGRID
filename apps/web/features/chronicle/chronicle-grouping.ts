@@ -149,6 +149,7 @@ export function chronicleResolveChoiceBelongsToRunPayload(
   payload: Record<string, unknown>,
 ): boolean {
   if (
+    payload.runStartIceMovement !== undefined ||
     payload.runStartStrength !== undefined ||
     payload.startOfRunRedirectDecision === "apply" ||
     payload.startOfRunRedirectDecision === "pass" ||

@@ -34,10 +34,8 @@ export function applyPublicRunStartIceMoveContext(
       p.movedIceCount !== (swap ? 2 : 1) ||
       !isCardDefinitionId(p.sourceDefinitionId) ||
       !isCardDefinitionId(p.targetDefinitionId) ||
-      typeof p.sourceServerLabel !== "string" ||
-      !p.sourceServerLabel ||
-      typeof p.targetServerLabel !== "string" ||
-      !p.targetServerLabel ||
+      (swap && (typeof p.sourceServerLabel !== "string" || !p.sourceServerLabel ||
+        typeof p.targetServerLabel !== "string" || !p.targetServerLabel)) ||
       typeof p.creditCost !== "number" ||
       !Number.isSafeInteger(p.creditCost) ||
       p.creditCost < 0 ||
@@ -54,19 +52,27 @@ export function applyPublicRunStartIceMoveContext(
       "fortRunWindowAbility",
       "sourceDefinitionId",
       "targetDefinitionId",
-      "sourceServerLabel",
-      "targetServerLabel",
       "creditCost",
       "movedIceCount",
       "sourceIceIndex",
       "targetIceIndex",
     ] as const)
       context[key] = p[key];
-    if (swap) context.exchangedDefinitionId = p.exchangedDefinitionId;
+    if (swap) {
+      context.exchangedDefinitionId = p.exchangedDefinitionId;
+      context.sourceServerLabel = p.sourceServerLabel;
+      context.targetServerLabel = p.targetServerLabel;
+    }
   }
   for (const prefix of ["runStartIceMove", "runStartIceSwap"] as const) {
     const decision = p[`${prefix}Decision`];
     if (decision !== "offered" && decision !== "declined") continue;
+    if (prefix === "runStartIceMove") {
+      if (!movement?.sources?.some(s => s.kind === "move"))
+        throw Error("public_run_start_ice_move_window_binding_missing");
+      context.runStartIceMoveDecision = decision;
+      continue;
+    }
     const ids = p[`${prefix}SourceDefinitionIds`];
     const label = p[`${prefix}TargetServerLabel`];
     if (

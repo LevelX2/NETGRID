@@ -60,20 +60,16 @@ export function recordRunStartOtherFortIceMoveWindow(
   action.runStartIceMovement = {
     ...action.runStartIceMovement, serverId: server.id, runId: run.runId, sources,
   };
-  for (const [kind, prefix] of [
-    ["move", "runStartIceMove"],
-    ["swap", "runStartIceSwap"],
-  ] as const) {
-    const ids = sources.filter(s => s.kind === kind).map(s => s.sourceDefinitionId);
-    if (!ids.length) continue;
-    action.payload = {
-      ...action.payload,
-      [`${prefix}Decision`]: decision,
-      [`${prefix}SourceDefinitionIds`]: [...new Set(ids)].join(","),
-      [`${prefix}TargetServerId`]: server.id,
-      [`${prefix}TargetServerLabel`]: server.label,
-    };
-  }
+  const swaps = sources.filter(s => s.kind === "swap");
+  action.payload = {
+    ...action.payload,
+    ...(sources.some(s => s.kind === "move") ? { runStartIceMoveDecision: decision } : {}),
+    ...(swaps.length ? {
+      runStartIceSwapDecision: decision,
+      runStartIceSwapSourceDefinitionIds: [...new Set(swaps.map(s => s.sourceDefinitionId))].join(","),
+      runStartIceSwapTargetServerLabel: server.label,
+    } : {}),
+  };
 }
 
 /** Current controlled rezzed geometry shared by real choices and conditional
@@ -352,6 +348,8 @@ export function resolveRunStartOtherFortIceMove(
       ? {
           exchangedDefinitionId: exchanged.definitionId,
           exchangedCardId: exchangedId!,
+          sourceServerLabel: origin.label,
+          targetServerLabel: target.label,
         }
       : {}),
     cardId: sourceId,
@@ -365,9 +363,7 @@ export function resolveRunStartOtherFortIceMove(
     targetCardId: iceId,
     targetDefinitionId: ice.definitionId,
     sourceServerId: origin.id,
-    sourceServerLabel: origin.label,
     targetServerId: target.id,
-    targetServerLabel: target.label,
     sourceIceIndex,
     targetIceIndex,
     runId: run.runId,

@@ -386,6 +386,7 @@ export function chronicleChoiceProgressProjection(
         (outcome.startOfRunRedirectDecision === "pass" || outcome.startOfRunRedirectWindowOpened === true)))
       removePrompt("startOfRunRedirectWindowOpened");
 
+    let strengthPaid = false;
     const pending = progress.runStartStrength;
     const resolved = outcome.runStartStrength;
     if (progress.runStartStrengthDecision === "offered" && pending?.sources?.length && redirected &&
@@ -401,36 +402,49 @@ export function chronicleChoiceProgressProjection(
         pending.sources.every((source, i) =>
           source.sourceDefinitionId === resolved.sources?.[i]?.sourceDefinitionId &&
           source.icePosition === resolved.sources?.[i]?.icePosition);
+      strengthPaid = used;
       if (used || declined) removePrompt("runStartStrengthDecision");
     }
 
-    for (const [prefix, ability, serverKey, resultServerKey] of [
-      [
-        "runStartIceMove",
-        "move_rezzed_ice_from_other_fort_to_outermost_at_run_start",
-        "runStartIceMoveTargetServerLabel",
-        "targetServerLabel",
-      ],
-      [
-        "runStartIceSwap",
-        "swap_rezzed_ice_between_forts_at_run_start",
-        "runStartIceSwapTargetServerLabel",
-        "targetServerLabel",
-      ],
-    ] as const) {
-      const ids = progress[`${prefix}SourceDefinitionIds`];
-      const declined =
-        outcome[`${prefix}Decision`] === "declined" &&
-        ids === outcome[`${prefix}SourceDefinitionIds`] &&
-        progress[serverKey] === outcome[serverKey];
-      const used =
-        outcome.fortRunWindowAbility === ability &&
-        isCardDefinitionId(outcome.sourceDefinitionId) &&
-        typeof ids === "string" &&
-        ids.split(",").includes(String(outcome.sourceDefinitionId)) &&
-        progress[serverKey] === outcome[resultServerKey];
-      if (progress[`${prefix}Decision`] === "offered" && (declined || used))
-        removePrompt(`${prefix}Decision`);
+    // All offered upgrades compete in a single window. After a payment
+    // use only the renewed offers, even if a different upgrade was paid.
+    const window = progress.runStartIceMovement;
+    const moved = outcome.runStartIceMovement;
+    if (corpChoice && window?.sources?.length) {
+      const payment = moved?.payment;
+      const sameWindow = moved?.runId === window.runId && moved.serverId === window.serverId;
+      const paid = sameWindow && payment && window.sources.some(source =>
+        source.sourceDefinitionId === payment.sourceDefinitionId &&
+        source.sourceRootPosition === payment.sourceRootPosition &&
+        source.creditCost === payment.creditCost &&
+        (source.kind === "move"
+          ? outcome.fortRunWindowAbility === "move_rezzed_ice_from_other_fort_to_outermost_at_run_start"
+          : outcome.fortRunWindowAbility === "swap_rezzed_ice_between_forts_at_run_start"));
+      // Spending the last available credit can also close the redirect
+      // option. Any renewed offer belongs to the new event.
+      if (paid && progress.startOfRunRedirectWindowOpened === true &&
+          progress.runStartRedirectRunId === window.runId && progress.originalServerId === window.serverId)
+        removePrompt("startOfRunRedirectWindowOpened");
+      const sameStrength = pending?.serverId === window.serverId && pending.runId === window.runId;
+      if (paid && sameStrength && progress.runStartStrengthDecision === "offered")
+        removePrompt("runStartStrengthDecision");
+      const closed = paid || (strengthPaid && sameStrength) ||
+        (redirected && window.serverId === outcome.originalServerId &&
+          window.runId === outcome.runStartRedirectRunId);
+      for (const [kind, key] of [
+        ["move", "runStartIceMoveDecision"], ["swap", "runStartIceSwapDecision"],
+      ] as const) {
+        if (progress[key] !== "offered") continue;
+        const offered = window.sources.filter(s => s.kind === kind);
+        if (!offered.length) continue;
+        const declined = moved?.sources?.filter(s => s.kind === kind);
+        if (closed || (sameWindow && outcome[key] === "declined" &&
+            offered.length === declined?.length && offered.every((s, i) =>
+              s.sourceDefinitionId === declined[i]?.sourceDefinitionId &&
+              s.sourceRootPosition === declined[i]?.sourceRootPosition &&
+              s.creditCost === declined[i]?.creditCost)))
+          removePrompt(key);
+      }
     }
     if (
       progress.runStartExposeChoice === true &&

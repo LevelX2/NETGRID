@@ -401,6 +401,14 @@ export type PublicEventPayload = Partial<AccessProgress> & {
         | { stage: "failed"; actionDebtAdded: 1 }
       ))
   );
+  /** Roll and actual consequence at the moment of entry, even when the
+   * same action already passed this ICE by the time the event is built. */
+  encounterStrengthRoll?: {
+    sourceDefinitionId: CardDefinitionId;
+    runId: RunId;
+    roll: number;
+    outcome: { kind: "strength"; amount: number } | { kind: "derezzed_and_passed" };
+  };
   /** Movement between forts at run start. Only public, active upgrades
    * appear here, once per root slot, never their private target options.
    * Payment can coexist with a new offer. Positions count from zero. */
