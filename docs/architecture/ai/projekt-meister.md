@@ -6,7 +6,8 @@ Stand 27.12.2026 · Führender Projektplan · Ausgangsstand `073a5fd7fd`
 
 **Vorrang für [Fehler in den gemeinsamen Planmodulen](#fehler-in-gemeinsamen-planmodulen).**
 Die Prüfung und Überarbeitung von `corp.economy` läuft in einem
-eigenen Auftrag. Weitere Module werden schrittweise geprüft.
+eigenen Auftrag. Für die übrigen neun Module gibt es einen gemeinsamen
+[Prüfauftrag mit Reihenfolge und Gegenproben](meister-modulpruefung.md).
 Für Meister haben belegte Fehler bei Angeboten, Kosten und Auftragsbindung
 Vorrang vor einer Verfeinerung der Wechselregel. Die bisherigen Fälle
 bleiben als Gegenproben erhalten. Betroffene Vergleiche nach einer
@@ -396,6 +397,13 @@ Genügt die Neuberechnung, entfällt zusätzlicher Speicher. Andernfalls
 das Zwischenziel ausschließlich in der bestehenden Kampagnenplanung führen.
 
 ## Modulprüfung und Reviewauftrag
+
+Für die [Einzelprüfungen der neun weiteren Corp-Module](meister-modulpruefung.md)
+zuerst Wertung und Verteidigung an derselben Stellung untersuchen. Für
+jedes Modul getrennt festhalten, welche Wege die Bots erreichen, welche
+Aktion die Engine ausführt und welche Berechnungen mehrere Module teilen
+könnten. Die folgenden Fragen gelten auch für die spätere Prüfung der
+Korrekturen am Diff.
 
 **Abgleich mit dem Wirtschaftsmodul.** Der Prüfbericht im separaten
 Worktree `corp-economy-pruefung` (Dokumentationsstand `0404158d796`,
