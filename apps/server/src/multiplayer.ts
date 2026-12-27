@@ -1790,6 +1790,12 @@ export class MultiplayerService {
       replaySharing?: ReplaySharing;
     } & MatchDeckSelectionInput,
   ): Promise<CreateMatchResult> {
+    // Concurrent tabs share one reserved Sealed ID. Keep the existence check
+    // and the initial save under the same lock as later match transitions.
+    if (input.sealedSolo)
+      return this.withMatchLock(input.sealedSolo.matchId, () =>
+        this.createAdmittedMatch(input),
+      );
     return this.updateAdmission.run(() => this.createAdmittedMatch(input));
   }
 
@@ -1798,10 +1804,13 @@ export class MultiplayerService {
     inheritedPin?: LobbyPinVerifier,
     seriesAccess?: ReplaySharing,
   ): Promise<CreateMatchResult> {
+    if (
+      input.sealedSolo &&
+      await this.storage.load(input.sealedSolo.matchId, { includeStateSnapshots: false })
+    )
+      throw new SealedSessionError("sealed_start_already_created");
     const seed = newMatchSeed(input);
     const matchId = input.sealedSolo?.matchId ?? randomId("match");
-    if (input.sealedSolo && await this.storage.load(matchId, {includeStateSnapshots:false}))
-      throw new SealedSessionError("sealed_start_already_created");
     const corpAiVariant = input.corpAiVariant === undefined ? "oldboy" : input.corpAiVariant;
     if (!isCorpAiVariant(corpAiVariant)) throw Error("invalid_corp_ai_variant");
     const requestedHumanSide = input.humanSide ?? input.hostSide;

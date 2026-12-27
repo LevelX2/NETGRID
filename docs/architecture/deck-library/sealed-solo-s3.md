@@ -19,8 +19,9 @@ baut keine zweite Spiel- oder Bewertungsarchitektur.
    registrieren: mindestens 45 Karten; bei genau 45 Corp-Karten mindestens
    18 Agendapunkte. Keine Karten aus fremdem Pool oder dem persönlichen
    Constructed-Deck übernehmen, die nicht tatsächlich vorhanden sind.
-4. Zurück zur Vorbereitung, bei Runner OldBoy oder Maestro wählen und
-   Partie starten. Bei Corp spielt der vorhandene Runner-Bot. Der Bot baut
+4. Im Deckeditor als Runner OldBoy oder Maestro wählen und auf
+   „Sealed-Partie starten“ klicken. Als Corp spielt man gegen den
+   vorhandenen Runner-Bot. Der Deckbau-Bot baut
    sein Deck einmal aus seinem privaten Pool. Normale Mulligan-, Zug-,
    Sieg- und Replay-Regeln gelten. Eine abgebrochene Antwort beim Start
    führt bei erneutem Aufruf nicht zu einer zweiten Partie; die bereits
@@ -56,9 +57,10 @@ Format, Besitz, Printing und Snapshot erneut geprüft. Der normale
 und keine fremden Deck-/Seed-Eingaben. Seite, Format, Set-Union und Siegziel
 werden serverseitig gebunden; unvereinbare Angaben werden abgewiesen.
 Normale Account-/Beta-Zulassung und Accountbindung bleiben wirksam.
-Die reservierte Match-ID erlaubt keinen zweiten Start derselben Vorbereitung;
-bei verlorenem Startresultat wird die vorhandene Accountbindung bei Bedarf
-wieder vervollständigt. Das Spielbot-Profil ist von der Deckauswahl getrennt.
+Der Server sperrt die reservierte Match-ID während der Existenzprüfung
+und der ersten Speicherung. So kann selbst bei zwei gleichzeitig geöffneten
+Tabs nur ein Start gelingen. Bei verlorenem Startresultat wird die vorhandene
+Accountbindung bei Bedarf wieder vervollständigt. Das Spielbot-Profil ist von der Deckauswahl getrennt.
 
 Die herkömmliche Constructed-Paarauflösung verlangt pro Teilnehmer
 zwei Decks. S3 speichert dagegen nur die tatsächlich benötigten aktiven

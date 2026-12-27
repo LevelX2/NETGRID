@@ -207,6 +207,7 @@ async function fixture() {
   return {
     storage,
     service,
+    sealed,
     inputs,
     request,
     session,
@@ -402,6 +403,7 @@ async function playPassiveRunnerToConclusion(
         JSON.stringify({
           humanSimulation: "passive Runner (authenticated legal offers only)",
           bot: "OldBoy",
+          profile: record.match.aiControllers?.corp?.profileId,
           winner: record.gameState.winner,
           actions: record.gameState.stateVersion,
           turns: record.gameState.turnSerial,
@@ -471,11 +473,56 @@ async function playPassiveRunnerToConclusion(
 }
 
 describe("Sealed S3 authenticated solo start", () => {
+  it("serializes simultaneous starts for one reserved Sealed match before dealing", async () => {
+    const f = await fixture();
+    try {
+      const session = f.sealed.create(f.accountId, "parallel-start", recipe, "runner");
+      const draft = f.sealed.createDraft(f.accountId, session.sessionId, {
+        name: "Own deck",
+        side: "runner",
+        cards: humanDeck(session, "runner"),
+      }).drafts[0]!;
+      f.sealed.register(f.accountId, session.sessionId, draft.draftId, draft.version);
+      const solo = f.sealed.prepareSoloStart(f.accountId, session.sessionId, "oldboy");
+      const create = () => f.service.createMatch({
+        hostSide: "runner",
+        humanSide: "runner",
+        playMode: "human_vs_ai",
+        isPublic: false,
+        aiPacingMode: "manual",
+        settings: {
+          matchFormat: "rules_match",
+          cardPool: solo.matchCardPool,
+          rulesFormatId: "unlimited",
+          agendaPointsToWin: 7,
+        },
+        sealedSolo: {
+          sessionId: solo.sessionId,
+          matchId: solo.matchId,
+          initialSide: solo.initialSide,
+          runner: solo.runner,
+          corp: solo.corp,
+        },
+      });
+      const results = await Promise.allSettled([create(), create()]);
+      const success = results.filter((result) => result.status === "fulfilled");
+      expect(success.length).toBe(1);
+      expect(results.find((result) => result.status === "rejected")?.reason?.code)
+        .toBe("sealed_start_already_created");
+      expect(await f.storage.list()).toHaveLength(1);
+      const first = success[0]!.value;
+      const resumed = await f.service.bootstrap(first.matchId, first.hostSide, first.hostSessionToken);
+      expect("error" in resumed).toBe(false);
+    } finally {
+      await f.close();
+    }
+  });
   it.each([
     ["runner", "oldboy", "corp-ai-v0.9-normal", 16],
     ["runner", "maestro", "corp-maestro-v0.1-normal", 16],
     ["corp", "oldboy", "runner-ai-v0.9-normal", 16],
     ["runner", "oldboy", "corp-ai-v0.9-normal", 10],
+    ["runner", "oldboy", "corp-ai-v0.9-hard", 10],
   ] as const)(
     "starts human %s with Corp selection %s (%s, %s packs) and plays native Bot actions",
     async (side, variant, profile, packCount) => {
@@ -503,6 +550,10 @@ describe("Sealed S3 authenticated solo start", () => {
           hostSide: side,
           humanSide: side,
           corpAiVariant: variant satisfies CorpAiVariant,
+          // Also exercise the actual web difficulty with the default recipe.
+          ...(profile === "corp-ai-v0.9-hard"
+            ? { runnerDifficulty: "hard", corpDifficulty: "hard" }
+            : {}),
           aiPacingMode: "manual",
           isPublic: false,
           settings: { matchFormat: "rules_match" },
