@@ -785,6 +785,8 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   /** Public HQ sizes at the boundaries of this event, with no hand identities. */
   corpHqCountBefore?: number;
   corpHqCountAfter?: number;
+  /** A basic Runner draw is waiting before its first card reaches the grip. */
+  runnerDrawPending?: true;
   /** Base entitlement is separate from effects and from observed HQ arrivals. */
   corpMandatoryDraw?: boolean;
   corpMandatoryDrawCompleted?: boolean;
@@ -798,7 +800,7 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   };
   drawReplacementSourceDefinitionId?: CardDefinitionId;
   strategicPlanningGroupDrawnCardCount?: number;
-  /** Event-local public draw receipt already accounted for by a replacement or discard choice. */
+  /** Event-local public draw receipt already accounted for by a replacement or HQ move. */
   corpDrawResultEffectId?: number;
   /** Proven movement of a top R&D prefix into HQ by this completed draw. */
   corpRdDrawnToHqCount?: number;

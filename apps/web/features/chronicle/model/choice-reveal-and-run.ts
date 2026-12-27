@@ -118,27 +118,6 @@ export function describeRevealAndRunChoice(
     item.chips.push(...summary.chips);
     return true;
   }
-  if (hiddenZoneAction === "classic_corporate_shuffle_hq_to_rd") {
-    const source =
-      titleForDefinitionId(sourceDefinitionId) ??
-      sourceTitle ??
-      "Corporate Shuffle";
-    const movedCount = numberValue(payload.movedCount) ?? 0;
-    item.category = "hidden";
-    item.visibility = "public";
-    item.title = phrase(
-      subject,
-      movedCount > 0
-        ? `mit ${source} eine verdeckte HQ-Karte in F&E gemischt`
-        : `${source} ohne verschobene HQ-Karte abgeschlossen`,
-    );
-    item.description =
-      "Die Identität der gewählten HQ-Karte bleibt für den Runner verborgen.";
-    item.cardDefinitionId = item.cardDefinitionId ?? sourceDefinitionId;
-    item.cardTitle = source;
-    item.chips.push(source, "HQ → F&E", "Verdeckt");
-    return true;
-  }
   if (
     hiddenZoneAction === "v1922_corp_archives_to_hq" &&
     numberValue(payload.archivesRevealCount) !== undefined

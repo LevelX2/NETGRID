@@ -15,6 +15,7 @@ import {
   applyChoices,
   applyChoice,
 } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { presentation } from "../test-utils/chronicle-run-start";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import { formatChronicleEvent } from "./chronicle";
 import { choicePromptPresentationLabel } from "./action-board-ui";
@@ -47,6 +48,27 @@ vi.mock("@netgrid/cards/engine", async (original) => {
       legacyCorpDrawDiscardCard(actual.engineCardByDefinitionId(id), id),
   };
 });
+it("keeps the actual draw independent when R&D runs out before discarding", () => {
+  const { state, sourceId } = corpDrawDiscardFixture();
+  exactCorpHand(state, []);
+  for (const id of state.corp.rd.splice(1)) {
+    state.corp.archives.push(id);
+    state.cardInstances[id]!.zone = { side: "corp", zone: "archives" };
+  }
+  const end = activateCorpDrawDiscard(state, sourceId);
+  expect(end.winner).toBe("runner");
+  for (const side of ["corp", "runner"] as const) {
+    const event = getPlayerView(end, side).publicEvents.at(-1)!;
+    expect(event.publicPayload.corpDiscardSelectionStarted).toBeUndefined();
+    for (const locale of ["de", "en", "fr"] as const) {
+      const view = presentation(listPublicCardViews(), locale, side);
+      const text = view.render([event], "full");
+      expect(text.split(view.translate("details.compactDraw", { amount: 1 })), text).toHaveLength(2);
+    }
+    expect(event.publicPayload.corpDrawResultEffectId).toBeUndefined();
+  }
+});
+
 it.each(["de", "en", "fr"] as const)(
   "renders draw-then-discard opening and outcomes in %s, in both views and numbered offers",
   (locale) => {

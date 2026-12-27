@@ -5,12 +5,14 @@ import { fixture as blueprint } from "../../../tests/maintenance-window/made-to-
 import { fixture as supplies } from "../../../tests/maintenance-window/neutral-operations/fixture";
 import { scoredIceReserveFixture, scoreReserve, nextReserveTurn } from "../../../packages/engine/src/test-fixtures/scored-ice-reserve-fixture";
 import { markerAccess } from "../../../tests/fixtures/access-payment";
-import { deriveOpponentActionCues } from "./action-cues";
+import { deriveEventPresentation, deriveOpponentActionCues } from "./action-cues";
+import { resourceEffectSounds } from "../features/actions/local-action-sounds";
 import { createGameAfterSetup, getPlayerView, hashState, replayEvents } from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { DEMO_DECKS } from "@netgrid/shared";
 import {
   MECHANIC_SMOKE_DECKS, MECHANIC_SMOKE_GAMES, putCorpIceCopyOnServer,
+  ONR_V1_RUNNER_DECK, ONR_V1_9_20_GLOBAL_MODIFIER_CORP_DECK, moveRunnerCardToGrip,
   scoreCorpAgendaForTest, setCardCounterForTest, sourceDefinition,
   apply, applyChoice, applyChoices, installRunnerProgramForTest, moveRunnerCardCopyToGrip, putCorpIceOnServer, putCorpRootInRemote,
   toRunnerTurn, toRunnerTurnFromCorpMain, v193CardReleaseGame,
@@ -310,6 +312,22 @@ function checkPublicSequence(
   }
 }
 
+function drawSounds(state: ReturnType<typeof runWithRig>, side: Side, view: ReturnType<typeof presentation>) {
+  const playerView = getPlayerView(state, side);
+  const event = playerView.publicEvents.at(-1)!;
+  const { translate, cardPresentationsById } = view;
+  return [false, true].map(actionCuesEnabled => {
+    const shown = deriveEventPresentation({
+      viewerSide: side, playerView, events: [event], translate,
+      contextByEventId: { [event.eventId]: { cardPresentationsById } },
+    }, { actionCuesEnabled, matchEnded: !!state.winner });
+    const sounds = [...shown.cues, shown.actionSound(event), ...resourceEffectSounds(event)];
+    if (event.publicPayload.strategicPlanningGroupChoiceResolved)
+      expect(sounds.map(cue => cue?.sound)).not.toContain("choice");
+    return sounds.flatMap(cue => cue?.sound === "draw" ? [cue.soundCount ?? 1] : []);
+  });
+}
+
 it("keeps a base draw decision separate from the next extra draw offer", () => {
   const { beforeStart, offered, id } = franchisePosition({ optionalExtra: true });
   const base = applyChoice(offered, "corp", offered.pendingChoice!.options.find(o => o.value === id)!.id);
@@ -442,15 +460,123 @@ it.each([411, 1104])("preserves the scored agenda source %i before a tag roll of
   });
 });
 
+function runnerDrawPosition(city: "off" | "active" | "hidden", crash: boolean, source?: number, left?: number) {
+  let state = toRunnerTurn(createGameAfterSetup({
+    seed: "chronicle-09a6",
+    runnerDeck: { ...ONR_V1_RUNNER_DECK, cards: [...ONR_V1_RUNNER_DECK.cards, { id: 369, quantity: 1 }] },
+    corpDeck: ONR_V1_9_20_GLOBAL_MODIFIER_CORP_DECK,
+    agendaPointsToWin: 7,
+  }));
+  state.runner.credits = 12;
+  if (crash) {
+    const card = moveRunnerCardToGrip(state, 369);
+    state = apply(state, "runner", a => a.type === "install_card" && a.source === card);
+  }
+  if (city !== "off") {
+    const card = putCorpRootInRemote(state, 525);
+    state.corp.credits = 5;
+    if (city === "active") Object.assign(state.cardInstances[card]!, { faceup: true, rezzed: true });
+  }
+  const card = source && moveRunnerCardToGrip(state, source);
+  if (left !== undefined) for (const id of state.runner.stack.splice(left)) {
+    state.runner.heap.push(id);
+    Object.assign(state.cardInstances[id]!, { faceup: true, zone: { side: "runner", zone: "heap" } });
+  }
+  const draw = apply(state, "runner", a => card ? a.type === "play_event" && a.source === card : a.type === "draw_card");
+  return { state, draw };
+}
+
+it.each([
+  ["off", false, undefined], ["off", true, undefined], ["active", true, undefined], ["hidden", true, undefined],
+  ["active", false, 307], ["hidden", false, 307], ["active", true, 307], ["hidden", false, 291],
+] as const)("confirms only Runner cards that arrived in this step with %s tax, Crash %s and source %s", (city, crash, source) => {
+  const { state, draw } = runnerDrawPosition(city, crash, source);
+  const states = [draw];
+  let step = draw;
+  while (step.runnerDrawSequence) {
+    const side = step.pendingChoice!.side;
+    step = applyChoice(step, side, side === "corp" ? "pass" : "pay_credit");
+    states.push(step);
+  }
+  const total = (source === 307 ? 3 : source === 291 ? 5 : 1) + Number(crash);
+  expect(step.runner.stack).toEqual(state.runner.stack.slice(total));
+  checkPublicSequence(state, states, (events, view, locale, side) => {
+    const subject = view.translate(side === "runner" ? "actor.you" : "actor.runner");
+    const basic = (count: number) => view.translate("event.cardsDrawn", { subject, count });
+    const details = events.map((e, i) => {
+      const current = states[i]!, before = i ? states[i - 1]! : state;
+      const count = before.runner.stack.length - current.runner.stack.length;
+      const p = e.publicPayload;
+      for (const id of state.runner.stack.slice(0, total)) expect(JSON.stringify(e)).not.toContain(id);
+      if (city === "hidden") expect(publicChronicleCardDefinitionIds(e)).not.toContain(525);
+      if (!i && !source) {
+        expect(p.amount).toBe(count);
+        expect(view.show(e).title).toBe(count ? basic(count) : view.translate("event.drawStarted", { subject }));
+        if (locale === "de")
+          expect(formatChronicleEvent(e, side, { cardPresentationsById: view.cardPresentationsById })).toEqual(view.show(e));
+      } else {
+        const draws = p.resolvedEffects?.filter(r => r.kind === "draw_cards") ?? [];
+        expect(draws).toMatchObject(count ? [{ amount: count, side: "runner", ...(source && { sourceDefinitionId: source }) }] : []);
+      }
+      if (!i) expect(p.drawTaxCreditsPaid).toBeUndefined();
+      if (side !== "observer")
+        expect(drawSounds(current, side, view)).toEqual(count ? [[count], [count]] : [[], []]);
+      return count;
+    });
+    for (const mode of ["simple", "medium", "full"] as const) {
+      const panel = view.render(events, mode);
+      const resumed = details.slice(1).filter(n => n > 0).length;
+      const text = source ? view.translate("effect.cardsDrawn", { source: testCardTitle(source, locale), subject, count: 1 }) : basic(1);
+      expect(panel.split(text), panel).toHaveLength(1 + resumed + Number(!source && details[0] === 1));
+      expect(panel).not.toContain(view.translate("card.unknown"));
+    }
+  });
+});
+
+it.each([0, 2])("distinguishes a finished event draw with only %i cards left from an open draw", left => {
+  const { state, draw } = runnerDrawPosition("active", false, 291, left);
+  const steps = [draw];
+  while (steps.at(-1)!.runnerDrawSequence) steps.push(applyChoice(steps.at(-1)!, "runner", "pay_credit"));
+  expect(steps).toHaveLength(left + 1);
+  expect(steps.at(-1)!.runner.stack).toHaveLength(0);
+  checkPublicSequence(state, steps, (events, view, locale, side) => {
+    const draws = events.flatMap(e => e.publicPayload.resolvedEffects?.filter(r => r.kind === "draw_cards") ?? []);
+    expect(draws.map(r => [r.sourceDefinitionId, r.amount])).toEqual(left ? [[291, 1], [291, 1]] : [[291, 0]]);
+    if (!left) {
+      const subject = view.translate(side === "runner" ? "actor.you" : "actor.runner");
+      const zero = view.translate("effect.cardsDrawn", { source: testCardTitle(291, locale), subject, count: 0 });
+      expect(view.render(events, "full").split(zero)).toHaveLength(2);
+      if (side !== "observer") expect(drawSounds(draw, side, view)).toEqual([[], []]);
+    }
+  });
+});
+
+it("uses the actual HQ arrival for a basic Corp draw", () => {
+  const start = apply(MECHANIC_SMOKE_GAMES.counterRecurring("spotcheck-employee-empowerment"), "corp", a => a.type === "mandatory_draw");
+  const drawn = apply(start, "corp", a => a.type === "draw_card");
+  expect(drawn.corp.hq).toEqual([...start.corp.hq, start.corp.rd[0]]);
+  checkPublicSequence(start, [drawn], ([event], view, locale, side) => {
+    expect(event!.publicPayload).toMatchObject({ amount: 1, corpRdDrawnToHqCount: 1 });
+    const subject = view.translate(side === "corp" ? "actor.you" : "actor.corp");
+    expect(view.show(event!).title).toBe(view.translate("event.cardsDrawn", { subject, count: 1 }));
+    if (locale === "de") expect(formatChronicleEvent(event!, side)).toEqual(view.show(event!));
+    if (side !== "observer") expect(drawSounds(drawn, side, view)).toEqual([[1], [1]]);
+  });
+});
+
+function limitRd(state: ReturnType<typeof runWithRig>, n: number) {
+  for (const id of state.corp.rd.splice(n)) {
+    state.corp.archives.push(id);
+    state.cardInstances[id]!.zone = { side: "corp", zone: "archives" };
+  }
+}
+
 it.each([0, 1, 2, 3])("reports only actual mandatory cards with %i left in R&D", n => {
   const { start } = scoredAgendaStart();
   const offer = apply(start, "runner", a => a.type === "end_turn");
   const ready = applyChoice(offer, "corp", "draw");
   if (n === 2) addRezzedCorpRootForTest(ready, 29, "r1", "extra");
-  for (const id of ready.corp.rd.splice(n)) {
-    ready.corp.archives.push(id);
-    ready.cardInstances[id]!.zone = { side: "corp", zone: "archives" };
-  }
+  limitRd(ready, n);
   const end = apply(ready, "corp", a => a.type === "mandatory_draw");
   const count = end.corp.hq.length - ready.corp.hq.length;
   expect(count).toBe(Math.min(n, 2));
@@ -461,6 +587,7 @@ it.each([0, 1, 2, 3])("reports only actual mandatory cards with %i left in R&D",
     const possessive = t(side === "corp" ? "actor.possessiveYou" : "actor.possessiveCorp");
     const panel = view.render([event!], "full");
     expect(event!.publicPayload.corpRdDrawnToHqCount).toBe(count);
+    if (side !== "observer") expect(drawSounds(end, side, view)).toEqual(count ? [[count], [count]] : [[], []]);
     if (n < 3) {
       expect(event!.publicPayload.resolvedEffects?.some(e => e.kind === "draw_cards")).not.toBe(true);
       for (const mode of ["simple", "medium", "full"] as const) {
@@ -563,7 +690,11 @@ it("keeps the replacement draw and the next identical offer separate", () => {
   const second = applyChoice(first, "corp", first.pendingChoice!.options[0]!.id);
   const done = applyChoice(second, "corp", second.pendingChoice!.options[0]!.id);
   expect(done.corp.hq).toHaveLength(4);
-  checkPublicSequence(start, [first, second, done], ([a, b, c], view, locale) => {
+  checkPublicSequence(start, [first, second, done], ([a, b, c], view, locale, side) => {
+    if (side !== "observer") {
+      expect(drawSounds(first, side, view)).toEqual([[], []]);
+      for (const result of [second, done]) expect(drawSounds(result, side, view)).toEqual([[3], [3]]);
+    }
     const question = view.translate("details.corpDrawPending", { source: testCardTitle(29, locale), count: 3 });
     const completed = view.show(c!).title;
     expect(view.show(b!).title).toBe(completed + " " + question);
@@ -574,7 +705,100 @@ it("keeps the replacement draw and the next identical offer separate", () => {
   });
 });
 
-it.each(["mandatory_draw", "draw_card", "activated_card_ability", 500, 507, 1154] as const)(
+it.each([
+  [21, 5, false], [21, 2, false], [21, 0, false], [1154, 3, false], [1154, 1, false],
+  [21, 5, true], [21, 4, true], [1154, 3, true], [1154, 2, true],
+] as const)(
+  "reports the actual draw before the HQ move for %i with %i left, replacement %s", (id, amount, replacement) => {
+    const initial = apply(MECHANIC_SMOKE_GAMES.counterRecurring("spotcheck-employee-empowerment"), "corp", a => a.type === "mandatory_draw");
+    if (replacement) addRezzedCorpRootForTest(initial, 29, "r1", "extra");
+    limitRd(initial, amount);
+    const operation = addCorpCardToHqForTest(initial, id, "move");
+    const result = apply(initial, "corp", a => a.type === "play_operation" && a.source === operation);
+    const base = id === 21 ? 5 : 3;
+    const failedExtra = replacement && amount === base;
+    const exhausted = amount < base || failedExtra;
+    expect(result.corp.hq.length).toBe(initial.corp.hq.length - 1 + amount);
+    expect(!!result.pendingChoice).toBe(!exhausted);
+    expect(result.winner).toBe(exhausted ? "runner" : null);
+    checkPublicSequence(initial, [result], ([event], view, locale, side) => {
+      expect(event!.publicPayload.drawReplacementSourceDefinitionId).toBe(failedExtra ? 29 : undefined);
+      expect(event!.publicPayload.corpDrawChoiceOpened).toBeUndefined();
+      expect(event!.publicPayload.resolvedEffects).toMatchObject([{
+        kind: "draw_cards", amount, side: "corp", sourceDefinitionId: id, reason: "card_resolver",
+      }]);
+      for (const mismatch of [{ sourceDefinitionId: 29 }, { corpDrawResultEffectId: 99 }])
+        expect(() => view.show({ ...event!, publicPayload: { ...event!.publicPayload, ...mismatch } }))
+          .toThrow("chronicle_corp_draw_effect_unbound");
+      for (const card of initial.corp.rd) expect(JSON.stringify(event)).not.toContain(card);
+      if (side !== "observer")
+        expect(drawSounds(result, side, view)).toEqual(amount ? [[amount], [amount]] : [[], []]);
+      const draw = view.translate("details.compactDraw", { amount });
+      const source = testCardTitle(id, locale);
+      const text = exhausted ? view.translate("details.corpDrawExhausted", { source, draw })
+        : id === 21 ? view.translate("details.shuffleHqIntoRdOffered", { source, draw: draw + ". " })
+        : view.translate("details.orderedHqOnRdOffered", { source, draw: draw + ". ", count: 2 });
+      if (locale === "de")
+        expect(formatChronicleEvent(event!, side, { cardPresentationsById: view.cardPresentationsById })).toEqual(view.show(event!));
+      for (const mode of ["simple", "medium", "full"] as const) {
+        const panel = view.render([event!], mode);
+        expect(panel).toContain(text);
+        expect(panel.split(draw), panel).toHaveLength(2);
+        expect(panel.split(testCardTitle(29, locale)), panel).toHaveLength(failedExtra ? 2 : 1);
+      }
+    });
+  },
+);
+
+it.each([[21, false], [21, true], [1154, false], [1154, true]] as const)(
+  "retires only the answered HQ move after drawing for %i, replacement %s", (id, replacement) => {
+    const initial = apply(MECHANIC_SMOKE_GAMES.counterRecurring("spotcheck-employee-empowerment"), "corp", a => a.type === "mandatory_draw");
+    if (replacement) addRezzedCorpRootForTest(initial, 29, "r1", "extra");
+    const operation = addCorpCardToHqForTest(initial, id, "move");
+    const first = apply(initial, "corp", a => a.type === "play_operation" && a.source === operation);
+    const offer = replacement ? applyChoice(first, "corp", first.pendingChoice!.options[0]!.id) : first;
+    const selected = offer.pendingChoice!.options.slice(0, id === 21 ? 1 : 2);
+    const end = applyChoices(offer, "corp", selected.map(o => o.id));
+    const states = [...new Set([first, offer, end])];
+    checkPublicSequence(initial, states, (events, view, locale, side) => {
+      const t = view.translate, source = testCardTitle(id, locale), net = id === 21 ? 5 : 3;
+      const ask = events.at(-2)!, answer = events.at(-1)!;
+      const draw = t("details.compactDraw", { amount: net });
+      const result = replacement ? t("details.strategicPlanning", {
+        subject: t(side === "corp" ? "actor.you" : "actor.corp"), count: net + 1, net,
+        base: t("details.drawFromSource", { amount: net, source }),
+        extra: t("details.drawFromSource", { amount: 1, source: testCardTitle(29, locale) }),
+      }) : draw;
+      const question = t(id === 21 ? "details.shuffleHqIntoRdOffered" : "details.orderedHqOnRdOffered",
+        { source, count: 2, draw: replacement ? "" : draw + ". " });
+      for (const card of selected) expect(JSON.stringify(events)).not.toContain(String(card.value));
+      for (const mode of ["simple", "medium", "full"] as const) {
+        expect(view.render(events.slice(0, -1), mode)).toContain(question);
+        const panel = view.render(events, mode);
+        expect(panel).not.toContain(question);
+        expect(panel.split(result), panel).toHaveLength(2);
+        expect(panel).toContain(view.show(answer).title);
+      }
+      const receipt = ask.publicPayload.resolvedEffects![0]!;
+      const extra = { ...ask, publicPayload: { ...ask.publicPayload,
+        resolvedEffects: [{ ...receipt, amount: 1, effectId: 41 }, receipt],
+      } };
+      const separate = view.render([extra, answer], "full");
+      expect(separate).not.toContain(question);
+      expect(separate).toContain(result);
+      expect(separate).toContain(t("details.compactDraw", { amount: 1 }));
+      const changed = (fields: PublicGameEvent["publicPayload"]) => ({ ...answer, publicPayload: { ...answer.publicPayload, ...fields } });
+      for (const other of [
+        { ...answer, stateVersionBefore: answer.stateVersionBefore + 1 },
+        changed({ actor: "runner" }),
+        changed({ sourceDefinitionId: 411 }),
+        changed(id === 21 ? { movedCount: 2 } : { orderedHqOnRdCount: 1 }),
+      ]) expect(view.render([ask, other], "full")).toContain(question);
+    });
+  },
+);
+
+it.each(["mandatory_draw", "draw_card", "activated_card_ability", 500, 507, 21, 1154] as const)(
   "keeps the replacement draw alongside independent outcomes for %s", kind => {
     const { start } = scoredAgendaStart();
     const ready = applyChoice(apply(start, "runner", a => a.type === "end_turn"), "corp", "draw");
@@ -587,12 +811,27 @@ it.each(["mandatory_draw", "draw_card", "activated_card_ability", 500, 507, 1154
     const drawn = pending.pendingCorpDraw!.drawnCardIds;
     const end = applyChoice(pending, "corp", pending.pendingChoice!.options[0]!.id);
     const net = end.corp.hq.length - pending.corp.hq.length;
-    expect(net).toBe(kind === "draw_card" || kind === 507 ? 1 : kind === 1154 ? 3 : 2);
+    expect(net).toBe(kind === "draw_card" || kind === 507 ? 1 : kind === 21 ? 5 : kind === 1154 ? 3 : 2);
     expect(drawn).toHaveLength(net + 1);
     expect(end.corp.rd.at(-1)).toBe(drawn[0]);
     checkPublicSequence(initial, [pending, end], ([open, result], view, locale, side) => {
+      const origin = kind === 21 || kind === 1154 ? kind : undefined;
+      if (side !== "observer") {
+        expect(drawSounds(pending, side, view)).toEqual([[], []]);
+        const sounds = Math.min(drawn.length, 5);
+        expect(drawSounds(end, side, view)).toEqual([[sounds], [sounds]]);
+        if (kind === 507) expect(resourceEffectSounds(open!)).toEqual([{ sound: "credit", soundCount: 1 }]);
+      }
       const t = view.translate, source = testCardTitle(29, locale);
-      expect(open!.publicPayload.corpDrawChoiceOpened).toEqual({ sourceDefinitionId: 29, base: net, count: drawn.length });
+      expect(open!.publicPayload.corpDrawChoiceOpened).toEqual({ sourceDefinitionId: 29, base: net, count: drawn.length,
+        ...(origin && { drawSourceDefinitionId: origin }) });
+      if (origin) {
+        expect(view.show(open!).title.split(testCardTitle(origin, locale))).toHaveLength(2);
+        expect(open!.publicPayload.resolvedEffects).toBeUndefined();
+        expect(result!.publicPayload.resolvedEffects).toMatchObject([{
+          kind: "draw_cards", amount: drawn.length, sourceDefinitionId: origin, effectId: result!.publicPayload.corpDrawResultEffectId,
+        }]);
+      }
       const question = t("details.corpDrawPending", { source, count: drawn.length });
       expect(publicChronicleCardDefinitionIds(open!)).toContain(29);
       if (locale === "de")
@@ -602,7 +841,8 @@ it.each(["mandatory_draw", "draw_card", "activated_card_ability", 500, 507, 1154
       expect(result!.publicPayload.drawReplacementSourceDefinitionId).toBe(29);
       expect(publicChronicleCardDefinitionIds(result!)).toContain(29);
       const text = t("details.strategicPlanning", {
-        subject: t(side === "corp" ? "actor.you" : "actor.corp"), count: drawn.length, net, base: net,
+        subject: t(side === "corp" ? "actor.you" : "actor.corp"), count: drawn.length, net,
+        base: origin ? t("details.drawFromSource", { source: testCardTitle(origin, locale), amount: net }) : net,
         extra: t("details.drawFromSource", { source, amount: 1 }),
       });
       const receipt = view.show(result!);
@@ -622,6 +862,8 @@ it.each(["mandatory_draw", "draw_card", "activated_card_ability", 500, 507, 1154
           expect(asking).not.toContain(t("details.compactDraw", { amount: net }) + ".");
         }
         if (kind === 507) expect(view.renderMarkup([open!, result!], mode)).toContain('data-credit-amount="2"');
+        if (kind === 21)
+          expect(panel).toContain(t("details.shuffleHqIntoRdOffered", { source: testCardTitle(kind, locale), draw: "" }));
         if (kind === 1154) {
           expect(panel).toContain(t("details.orderedHqOnRdOffered", { source: testCardTitle(kind, locale), draw: "", count: 2 }));
           expect(() => view.show({ ...result!, publicPayload: {

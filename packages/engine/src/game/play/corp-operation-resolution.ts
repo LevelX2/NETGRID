@@ -44,6 +44,7 @@ import {
   runnerTitleRecallActions,
 } from "./corp-operation-runner-title-recall";
 import { startCorpOrderedHqOnRd } from "../hidden-zone/corp-ordered-hq-on-rd";
+import { drawCorpCardsForAction } from "../hidden-zone/corp-draw-public-result";
 import {
   innermostHqIcePlacementTargets,
   innermostHqIceOperationActions,
@@ -517,45 +518,39 @@ export function resolveCorpUtilityOperation(
     case "trash_up_to_from_rd_gain_credits":
       resolveTrashUpToFromRd(host.state, legalAction, definition, utility);
       return;
+    case "draw_corp_cards_then_shuffle_hq_card_into_rd":
     case "draw_corp_cards_then_order_hq_on_rd": {
       const sourceCardId = sourceCardIdFromAction(legalAction);
+      const ordered = utility.kind === "draw_corp_cards_then_order_hq_on_rd";
       if (
         !sourceCardId ||
         definitionFor(host.state, sourceCardId).id !== definition.id ||
-        !Number.isSafeInteger(utility.drawCount) ||
-        utility.drawCount < 1 ||
-        !Number.isSafeInteger(utility.putBackCount) ||
-        utility.putBackCount < 1
+        !Number.isSafeInteger(utility.drawCount) || utility.drawCount < 1 ||
+        (ordered && (!Number.isSafeInteger(utility.putBackCount) || utility.putBackCount < 1))
       )
-        throw Error("corp_ordered_hq_on_rd_operation_invalid");
-      const before = host.state.corp.hq.length;
-      host.corp.drawCorpCards(utility.drawCount, {
-        kind: "corp_draw_then_order_hq_on_rd",
+        throw Error("corp_draw_before_hq_move_invalid");
+      const drawn = drawCorpCardsForAction(host.state, legalAction, utility.drawCount, {
         sourceCardId,
         sourceDefinitionId: definition.id,
+        afterDraw: ordered ? "order_hq_on_rd" : "shuffle_hq_into_rd",
       });
-      legalAction.payload = {
-        ...legalAction.payload,
-        hiddenZoneBarrier: true,
-        hiddenZoneAction: "corp_draw_then_order_hq_on_rd",
-        sourceDefinitionId: definition.id,
-        orderedHqOnRdStatus: host.state.pendingCorpDraw
-          ? "drawing"
-          : host.state.winner
-            ? "game_over"
-            : "offered",
-        orderedHqOnRdDrawnCount:
-          host.state.pendingCorpDraw?.baseDrawCount ??
-          host.state.corp.hq.length - before,
-        orderedHqOnRdCount: utility.putBackCount,
-      };
-      if (!host.state.pendingCorpDraw && !host.state.winner)
-        startCorpOrderedHqOnRd(
-          host.state,
-          legalAction,
-          sourceCardId,
-          host.state.corp.hq.length - before,
-        );
+      if (host.state.winner) {
+        legalAction.payload = {
+          ...legalAction.payload, hiddenZoneBarrier: true,
+          hiddenZoneAction: "corp_draw_rd_exhausted",
+          sourceDefinitionId: definition.id, drawnCards: drawn,
+        };
+      } else if (host.state.pendingCorpDraw) {
+        legalAction.payload = {
+          ...legalAction.payload, hiddenZoneBarrier: true,
+          hiddenZoneAction: "corp_draw_before_hq_move", sourceDefinitionId: definition.id,
+        };
+      } else if (ordered) {
+        startCorpOrderedHqOnRd(host.state, legalAction, sourceCardId, drawn);
+      } else {
+        legalAction.payload = { ...legalAction.payload, drawnCards: drawn };
+        host.hiddenZone.startCorpHqCardToRdChoice(legalAction, sourceCardId);
+      }
       return;
     }
     case "install_hq_ice_innermost_without_install_costs": {
@@ -699,33 +694,6 @@ export function resolveCorpUtilityOperation(
       )
         throw new Error("Off-Site Backups fehlt als Quelle.");
       host.hiddenZone.startCorpArchivesToHqChoice(legalAction, sourceCardId);
-      return;
-    }
-    case "draw_corp_cards_then_shuffle_hq_card_into_rd": {
-      const sourceCardId = sourceCardIdFromAction(legalAction);
-      if (
-        !sourceCardId ||
-        definitionFor(host.state, sourceCardId).id !== definition.id
-      )
-        throw new Error("Corporate Shuffle fehlt als Quelle.");
-      const rdBefore = host.state.corp.rd.length;
-      host.corp.drawCorpCards(utility.drawCount, {
-        kind: "corporate_shuffle_hq_to_rd",
-        sourceCardId,
-        sourceDefinitionId: definition.id,
-      });
-      const drawnCards = Math.min(utility.drawCount, rdBefore);
-      legalAction.payload = {
-        ...(legalAction.payload ?? {}),
-        hiddenZoneBarrier: true,
-        hiddenZoneAction: "classic_corporate_shuffle_draw_then_hq_to_rd",
-        drawnCards,
-        corpHqAfterDraw:
-          host.state.corp.hq.length +
-          (host.state.pendingCorpDraw ? drawnCards : 0),
-      };
-      if (host.state.phase !== "game_over" && !host.state.pendingCorpDraw)
-        host.hiddenZone.startCorpHqCardToRdChoice(legalAction, sourceCardId);
       return;
     }
     case "purge_virus_location_or_draw_then_bottom_hq": {

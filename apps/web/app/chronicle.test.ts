@@ -26,6 +26,7 @@ import {
 } from "./chronicle";
 
 const TEST_CARD_PRESENTATIONS = {
+  21: { title: "Konzernrochade", type: "operation" },
   29: { title: "Strategieplanungsgruppe", type: "asset" },
   214: { title: "AI Boon", type: "program" },
   219: { title: "Blink", type: "program" },
@@ -180,10 +181,16 @@ const ACTION_TYPES = [
 ] as const;
 
 describe("formatChronicleEvent", () => {
+  it("rejects a basic draw without an observed amount", () => {
+    expect(() => formatChronicleEvent(makeEvent("draw_card", { actor: "runner" }), "runner"))
+      .toThrow("chronicle_draw_count_missing");
+  });
+
   it("formats all current action types without technical metadata", () => {
     for (const actionType of ACTION_TYPES) {
       const event = makeEvent(actionType, {
         ...(actionType === "pump_breaker" ? poolPump(2) : {}),
+        ...(actionType === "draw_card" && { amount: 1 }),
         ...(actionType === "trash_resource"
           ? { actor: "corp", cardDefinitionId: 377, trashCostPaid: 2 }
           : {}),
@@ -362,11 +369,11 @@ describe("formatChronicleEvent", () => {
     const hqShuffleItem = formatChronicleEvent(hqShuffleEvent, "runner");
 
     expect(spgItem.title).toBe(
-      "Die Korp – 6 Karten gezogen (5 + 1 durch Strategieplanungsgruppe). Eine unter F&E gelegt und 5 Karten ins HQ genommen.",
+      "Die Korp – 6 Karten gezogen (5 durch Konzernrochade + 1 durch Strategieplanungsgruppe). Eine unter F&E gelegt und 5 Karten ins HQ genommen. · Konzernrochade – Eine HQ-Karte verdeckt auswählen und in F&E mischen.",
     );
     expect(spgItem.cardTitle).toBe("Strategieplanungsgruppe");
     expect(hqShuffleItem.title).toBe(
-      "Die Korp hat mit Corporate Shuffle eine verdeckte HQ-Karte in F&E gemischt.",
+      "Die Korp – mit Konzernrochade eine verdeckte HQ-Karte in F&E gemischt.",
     );
     expect(JSON.stringify([spgEvent, hqShuffleEvent])).not.toContain(
       "selectedCardId",
@@ -3929,7 +3936,7 @@ describe("formatChronicleEvent", () => {
     const item = formatChronicleEvent(event, "runner");
 
     expect(item.title).toBe(
-      "Der Korp-Bot hat mit Corporate Shuffle eine verdeckte HQ-Karte in F&E gemischt.",
+      "Der Korp-Bot – mit Konzernrochade eine verdeckte HQ-Karte in F&E gemischt.",
     );
     expect(item.description).toBe(
       "Die Identität der gewählten HQ-Karte bleibt für den Runner verborgen.",
@@ -5473,8 +5480,6 @@ describe("formatChronicleEvent", () => {
       drawCardsAmount: 5,
       drawnCount: 1,
       drawTaxSourceCount: 1,
-      drawTaxCreditsPaid: 0,
-      drawTaxTagsAdded: 0,
       resolvedEffects: [
         {
           effectId: 0,
@@ -5541,9 +5546,11 @@ describe("formatChronicleEvent", () => {
       drawTaxTags: 1,
     });
 
-    expect(formatChronicleEvent(bodyweight, "corp").title).toBe(
+    const initialDraw = formatChronicleEvent(bodyweight, "corp");
+    expect(initialDraw.title).toBe(
       "Der Runner hat Bodyweight™ Synthetic Blood gespielt und eine Karte gezogen.",
     );
+    expect(initialDraw.description ?? "").not.toContain("City Surveillance");
     expect(formatChronicleEffectItems(bodyweight, "corp")).toEqual([]);
     expect(formatChronicleEvent(paid, "corp")).toMatchObject({
       title: "Der Runner-Bot hat 1 Credit für City Surveillance bezahlt.",
@@ -7719,7 +7726,7 @@ describe("formatChronicleEvent", () => {
         discardResolved: true,
         hiddenZoneAction: "discard_phase",
       }),
-      makeEvent("draw_card", { actor: "runner", eventId: 114 }),
+      makeEvent("draw_card", { actor: "runner", eventId: 114, amount: 1 }),
       makeEvent("play_event", {
         actor: "runner",
         eventId: 115,

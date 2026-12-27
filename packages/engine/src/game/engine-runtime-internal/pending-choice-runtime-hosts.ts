@@ -840,6 +840,13 @@ export function createPendingChoiceRuntimeHosts(
     switch (continuation.kind) {
       case "public_draw_result":
         completeCorpDrawPublicResult(state, legalAction, continuation, receipt);
+        if (continuation.afterDraw === "order_hq_on_rd")
+          startCorpOrderedHqOnRd(state, legalAction, continuation.sourceCardId, receipt.drawnCount);
+        if (continuation.afterDraw === "shuffle_hq_into_rd")
+          startCorpHqCardToRdChoice(
+            deps.hiddenZoneNonSearchChoiceHandlerHost(state, legalAction),
+            continuation.sourceCardId,
+          );
         return;
       case "corp_hand_archive":
         if (
@@ -872,29 +879,6 @@ export function createPendingChoiceRuntimeHosts(
           continuation,
         );
         return;
-      case "corp_draw_then_order_hq_on_rd":
-        if (
-          deps.definitionFor(state, continuation.sourceCardId).id !==
-          continuation.sourceDefinitionId
-        )
-          throw Error("corp_ordered_hq_draw_source_stale");
-        startCorpOrderedHqOnRd(
-          state,
-          legalAction,
-          continuation.sourceCardId,
-          receipt.drawnCount,
-        );
-        return;
-      case "corporate_shuffle_hq_to_rd": {
-        const definition = deps.definitionFor(state, continuation.sourceCardId);
-        if (definition.id !== continuation.sourceDefinitionId)
-          throw new Error("Die Corporate-Shuffle-Quelle ist veraltet.");
-        startCorpHqCardToRdChoice(
-          deps.hiddenZoneNonSearchChoiceHandlerHost(state, legalAction),
-          continuation.sourceCardId,
-        );
-        return;
-      }
       case "effect_commands":
         deps.executeEffectCommands(state, continuation.remainingCommands);
         return;

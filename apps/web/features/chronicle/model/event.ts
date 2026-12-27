@@ -33,7 +33,7 @@ export function formatChronicleEvent(
   const opening = context.translate ? undefined : cardRunOpening(event);
   if (
     context.translate || hasCreditDecision(event) || hasChoiceSummary(event) ||
-    action === "mandatory_draw" || action === "repair_card" ||
+    action === "draw_card" || action === "mandatory_draw" || action === "repair_card" ||
     (action === "break_subroutine" &&
       event.publicPayload.breakerCreditsPaid !== undefined) ||
     isAccessInstalledTrashPayload(event.publicPayload) ||

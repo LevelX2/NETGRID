@@ -3292,12 +3292,13 @@ describe("V1.9.20 Global Modifier/Special-State WIP", () => {
       "pay_credit",
       "take_tag",
     ]);
-    expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
-      drawnCount: 1,
-      drawTaxSourceCount: 1,
-      drawTaxCreditsPaid: 0,
-      drawTaxTagsAdded: 0,
-    });
+    const expectPendingTax = () => {
+      const receipt = state.eventLog.at(-1)!.publicPayload;
+      expect(receipt).toMatchObject({ amount: 1, drawnCount: 1, drawTaxSourceCount: 1 });
+      for (const key of ["drawTaxDecision", "drawTaxCreditsPaid", "drawTaxTagsAdded", "drawTaxTags"])
+        expect(receipt).not.toHaveProperty(key);
+    };
+    expectPendingTax();
     state = applyChoice(state, "runner", "pay_credit");
     expect(state.runner.grip).toEqual([...initial.runner.grip, initial.runner.stack[0]]);
     expect(state.runner.stack).toEqual(initial.runner.stack.slice(1));
@@ -3328,6 +3329,7 @@ describe("V1.9.20 Global Modifier/Special-State WIP", () => {
     expect(state.pendingChoice?.options.map((option) => option.id)).toEqual([
       "take_tag",
     ]);
+    expectPendingTax();
     state = applyChoice(state, "runner", "take_tag");
     expect(state.runner.grip).toEqual([...beforeTagDraw.runner.grip, beforeTagDraw.runner.stack[0]]);
     expect(state.runner.stack).toEqual(beforeTagDraw.runner.stack.slice(1));

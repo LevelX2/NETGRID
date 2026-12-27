@@ -26,7 +26,7 @@ import {
   describeActivatedCardAbility,
   describeTriggerAbility,
 } from "./action-abilities";
-import { describeGainCredit, describeDrawCard } from "./action-economy";
+import { describeGainCredit } from "./action-economy";
 import {
   describeInstallCard,
   describePlayOperation,
@@ -76,9 +76,6 @@ export function describeAction(facts: EventFacts, item: EventDraft): boolean | v
       break;
     case "gain_credit":
       describeGainCredit(facts, item);
-      break;
-    case "draw_card":
-      describeDrawCard(facts, item);
       break;
     case "install_card":
       describeInstallCard(facts, item);

@@ -9,7 +9,7 @@ import { resolvedDrawCardsEffect } from "../../ability-engine/effect-families/dr
 import { drawCorpCards } from "../state/draw-random";
 import { definitionFor } from "../state/card-server-lookup";
 type Result = Extract<CorpDrawContinuation, { kind: "public_draw_result" }>;
-type Source = Pick<Result, "sourceCardId" | "sourceDefinitionId">;
+type Source = Pick<Result, "sourceCardId" | "sourceDefinitionId" | "afterDraw">;
 type Report = Omit<Result, "kind" | "transactionId">;
 
 export function appendCorpDrawResult(
@@ -20,7 +20,8 @@ export function appendCorpDrawResult(
   const definition = definitionFor(state, result.sourceCardId);
   if (definition.id !== result.sourceDefinitionId)
     throw Error("corp_draw_result_source_unbound");
-  if (action.payload?.strategicPlanningGroupChoiceResolved || state.corpHandArchiveSequence?.kind === "draw_discard")
+  if (result.afterDraw || action.payload?.strategicPlanningGroupChoiceResolved ||
+      (!state.winner && state.corpHandArchiveSequence?.kind === "draw_discard"))
     action.payload = { ...action.payload, corpDrawResultEffectId: action.resolvedEffects?.length ?? 0 };
   action.resolvedEffects = [
     ...(action.resolvedEffects ?? []),
@@ -41,9 +42,11 @@ export function drawCorpCardsForAction(
   action: LegalAction,
   amount: number,
   source: Source,
-): void {
+): number {
   const before = state.corp.hq.length;
-  drawCorpCards(state, amount);
+  const replacement = drawCorpCards(state, amount);
+  if (state.winner && replacement !== undefined)
+    action.payload = { ...action.payload, drawReplacementSourceDefinitionId: replacement };
   const result: Report = {
     ...source,
     effectId: `corp_draw.${source.sourceCardId}.${state.stateVersion + 1}`,
@@ -60,6 +63,7 @@ export function drawCorpCardsForAction(
       transactionId: state.pendingCorpDraw.transactionId,
     };
   } else appendCorpDrawResult(state, action, result);
+  return result.drawnCount;
 }
 
 export function completeCorpDrawPublicResult(

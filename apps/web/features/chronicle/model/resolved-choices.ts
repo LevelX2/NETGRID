@@ -56,7 +56,9 @@ export function hasCreditDecision({ publicPayload: p, receiptOrder, creditGainSt
 export function hasChoiceSummary(event: PublicGameEvent) {
   const p = event.publicPayload;
   if (hasProgramOrAccessChoice(event) || p.scoredAgendaStartDrawDecision !== undefined ||
-      p.corpDrawChoiceOpened || p.strategicPlanningGroupChoiceResolved === true) return true;
+      p.corpDrawChoiceOpened || p.strategicPlanningGroupChoiceResolved === true ||
+      p.corpDrawResultEffectId !== undefined || p.orderedHqOnRdStatus !== undefined ||
+      p.hiddenZoneAction === "classic_corporate_shuffle_hq_to_rd" || p.hiddenZoneAction === "corp_draw_rd_exhausted") return true;
   if (p.repairedCardCount !== undefined || p.maintenancePairStrainRepairResult !== undefined ||
       p.maintenanceCompletionChanges !== undefined || p.normalMaintenanceDrawOpenedSourceDefinitionId !== undefined ||
       p.normalMaintenanceDrawStatus !== undefined || p.normalMaintenanceRunSourceDefinitionId !== undefined ||
@@ -427,6 +429,19 @@ function projectDrawDecisions({
       "tagRemovalMaximum",
       "tagRemovalSourceDefinitionId",
     );
+  }
+
+  if (corp && sameActor && source && p.hiddenZoneAction === q.hiddenZoneAction &&
+      ((action === "play_operation" && p.cardDefinitionId === p.sourceDefinitionId) ||
+       (action === "resolve_choice" && p.strategicPlanningGroupChoiceResolved === true))) {
+    const shuffled = p.hiddenZoneAction === "classic_corporate_shuffle_hq_to_rd" &&
+      p.movedCount === undefined && q.movedCount === 1 && q.movedCardCount === 1;
+    const ordered = p.hiddenZoneAction === "corp_draw_then_order_hq_on_rd" &&
+      p.orderedHqOnRdStatus === "offered" && q.orderedHqOnRdStatus === "placed" &&
+      quantity(p.orderedHqOnRdCount) && p.orderedHqOnRdCount > 0 && p.orderedHqOnRdCount === q.orderedHqOnRdCount;
+    // Without its question, an operation shows the ordinary draw. A replacement still owns its receipt.
+    if ((shuffled || ordered) && corpDrawResultEffect(p))
+      remove("hiddenZoneAction", ...(action === "play_operation" ? ["corpDrawResultEffectId"] : []));
   }
 
   if (sameActor && source && action === "resolve_choice") {
