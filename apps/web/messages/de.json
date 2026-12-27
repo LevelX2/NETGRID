@@ -1797,6 +1797,22 @@
     }
   },
   "Decks": {
+    "advice": {
+      "analysis": "Erkannter Spielplan",
+      "draft": "Spielplan im Entwurf · Liste unvollständig",
+      "runner": "Runner-KI",
+      "oldboy": "OldBoy",
+      "maestro": "Maestro",
+      "ifAssigned": "Falls {name} dieses Deck spielt",
+      "pair": "KI {pair} · {name}",
+      "missedHit": "Die KI kann den Sofortsieg mit Faked Hit übersehen. Im Test hatte die Korp sechs Punkte Schlechte Publicity und keine Abwehr. Der Runner hatte fünf Credits und einen Klick. Der Aufbau über mehrere Züge ist ungeprüft.",
+      "setup": "Die KI hat in einer geprüften Stellung den Aufbau verpasst.",
+      "transition": "Die KI hat in einer geprüften Stellung den Wechsel zum Abschluss verpasst.",
+      "finish": "Die KI hat in einer geprüften Stellung den Abschluss verpasst.",
+      "pivot": "Die KI hat in einer geprüften Stellung den Ausweichplan verpasst.",
+      "secondary": "Nebenstrategie",
+      "unavailable": "Die KI-Unterstützung konnte nicht geprüft werden."
+    },
     "purpose": {
       "filter": "Deckklasse filtern",
       "all": "Alle Klassen",
@@ -1804,7 +1820,34 @@
       "proposal": "{name} (Vorschlag)",
       "purpose": "Deckzweck",
       "notStrength": "Keine Bewertung der Spielstärke.",
-      "strategy": "Strategie",
+      "strategy": "Schwerpunkte",
+      "plan": {
+        "distinct": "Siegweg",
+        "competing": "Siegwege",
+        "conditional": "Möglicher Weg",
+        "conditionalChoices": "Mögliche Wege",
+        "open": "Kein klarer Siegweg erkennbar",
+        "goals": {
+          "agenda_points": "Agendapunkte",
+          "bad_publicity": "{points} Punkte Schlechte Publicity",
+          "empty_rd_draw": "Die Korp muss aus der leeren F&E ziehen",
+          "flatline": "Flatline"
+        },
+        "methods": {
+          "runner_agenda_access": "Agenden stehlen",
+          "runner_direct_publicity": "Punkte ohne Run erzielen",
+          "runner_connection_publicity": "Installierte Connections paarweise einsetzen",
+          "runner_run_publicity": "Punkte durch Runs erzielen",
+          "runner_rd_exhaustion": "F&E leeren und die Korp zum Ziehen zwingen",
+          "corp_agenda_scoring": "Agenden entwickeln und punkten",
+          "corp_protected_scoring": "Den Server mit ICE schützen",
+          "corp_advance_counters": "Entwicklungsmarker platzieren",
+          "corp_transfer": "Entwicklungsmarker verschieben",
+          "corp_extra_actions": "Zusatzaktionen nutzen",
+          "corp_tag_and_bag": "Den Runner markieren und ihm Schaden zufügen",
+          "corp_access_damage": "Beim Zugriff Schaden verursachen"
+        }
+      },
       "difficulty": "Schwierigkeit",
       "tempo": "Tempo",
       "unknown": "Unbekannt",

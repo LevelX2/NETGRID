@@ -120,17 +120,17 @@ konkrete Ausführungen und die Abdeckung eines ganzen Siegwegs.
 Ein Release ist nicht festgelegt.
 
 **Ausführliche Deckbeschreibungen bleiben Standarddecks vorbehalten.**
-Der bestehende Leitfaden kann den erkannten Plan und bekannte KI-Lücken
-anzeigen. Bei eigenen Decks bleiben die Profildetails im Editor verfügbar.
-Für beide Listenarten soll die Deckauswahl vor dem Einsatz durch eine KI
-auf belegte Einschränkungen hinweisen. Automatisch verfasste Spielanleitungen
+Der Leitfaden zeigt den erkannten Plan. Bei eigenen Decks bleiben die
+Profildetails im Editor verfügbar. Für beide Listenarten weist die Deckauswahl
+vor dem Einsatz durch eine KI auf belegte Einschränkungen hin. Automatisch verfasste Spielanleitungen
 für eigene Decks sind eine mögliche spätere Erweiterung.
 
-**Nächster Schritt nach den Fachreviews vom 27.12.2026.** Die
+**[FB-05 ist abgeschlossen](first-blood-fb-05.md).** Standarddialog,
+Deckauswahl und Editor verwenden dieselbe Kurzfassung. Nur die Auswahl
+kennt die Spielregeln und die vorgesehene Steuerung für die KI-Hinweise. Die
 [Verwendungsart beim Markertransfer](#korrektur-vor-fb-04) ist korrigiert.
-In FB-05 die [Hinweise](#hinweis-vor-dem-ki-spiel) an die aktuelle,
-sichtbare Deckwahl und den wirksamen Spielkontext binden. Danach Phase 1
-mit dem bisherigen Musterumfang in FB-06 unabhängig abnehmen.
+Als Nächstes Phase 1 mit dem bisherigen Musterumfang in FB-06 unabhängig
+abnehmen und die [Neutralität](#nachweis-für-unverändertes-ki-verhalten) prüfen.
 Der [Runner-Versuch zu Schlechter Publicity](#erster-runner-versuch)
 ist die erste Empfehlung für einen eigenen Folgeauftrag. Weder er noch
 die [Stellungsbewertung von Meister](../ai/projekt-meister.md#phase-e--lernen)
@@ -765,12 +765,12 @@ kann für `random_standard` bereits aus dem Seed eine konkrete ID liefern.
 Die Auswahl bleibt verdeckt. Für sie weder eine profilspezifische Anfrage
 auslösen noch über Text, Symbol oder Status die Strategie verraten.
 
-In FB-05 dieselbe Liste ausdrücklich und per Zufall auswählen. Nur bei
-ausdrücklicher Auswahl darf die Warnung erscheinen. Getrennte Deckpaare,
-Seitenwechsel, neue Liste, Wechsel von KI oder Stufe und Übergang zum
-Menschen prüfen. Alte Hinweise sofort entfernen und verspätete Antworten
-verwerfen. Fehlt auf einer Seite ein echter Negativbeleg, die Anzeige mit
-synthetischen Testdaten prüfen. Daraus entsteht keine ausgelieferte Warnung.
+Die [Prüfungen in FB-05](first-blood-fb-05.md#prüfungen) erfassen
+dieselbe Liste bei ausdrücklicher Wahl und bei Zufallswahl sowie getrennte
+Deckpaare. Bei Wechsel von Seite, Liste, KI, Stufe oder Steuerung entfernt
+die Oberfläche alte Hinweise sofort und verwirft verspätete Antworten.
+Für die Korp prüfen synthetische Testdaten die Darstellung einer Schwäche.
+Daraus entsteht keine ausgelieferte Warnung.
 
 ## Umsetzung und Abnahme
 
@@ -780,7 +780,7 @@ synthetischen Testdaten prüfen. Daraus entsteht keine ausgelieferte Warnung.
 | FB-02 · Gemeinsame Auswertung | FB-01 | [Abgeschlossen](#erster-auswertungsschritt). Kartenfakten und Rollensignale für beide Seiten getrennt von der spielenden KI ausgewertet. Vorberechnung, Gleichheit und Wiederverwendung über Konto, Gastliste und Import geprüft. |
 | FB-03 · Strategie und Kartenrollen | FB-02 | [Abgeschlossen](first-blood-fb-03.md). Die ersten sechs Bereiche des Befunds für beide Seiten erklären. Hauptweg, Nebenweg, fehlende Voraussetzungen, Mehrfachrollen, gewünschte Zustände und Zielkonflikte mit Gegenproben abdecken. Austausch, Verbrauch und Rückholung prüfen. |
 | FB-04 · KI-Nachweise zuordnen | FB-03 | [Abgeschlossen](first-blood-fb-04.md). Der siebte Bereich ordnet die Unterstützung je Weg, Fähigkeit und KI-Variante zu. Einzelbelege, offene Fragen und fassungsgebundene Präferenzen sind getrennt geprüft. |
-| FB-05 · KI-Hinweis und Standardanleitung | FB-03 und FB-04 | Warnung für beide Seiten mit Standardlisten und eigenen Listen prüfen. Verdeckte Zufallswahl, Seiten- und Steuerungswechsel, Stufen und Mischdecks abdecken. Standarddialog, Auswahl und Editor auf gleichen Befund prüfen. Keine Anleitung für eigene Decks erzeugen. |
+| FB-05 · KI-Hinweis und Standardanleitung | FB-03 und FB-04 | [Abgeschlossen](first-blood-fb-05.md). Beide Seiten und Listenarten, verdeckte Zufallswahl, Seiten- und Steuerungswechsel, Stufen und Mischdecks geprüft. Gleiche Siegwege in Standarddialog, Auswahl und Editor. Eigene Decks erhalten keine Anleitung. |
 | FB-06 · Unabhängige Abnahme | FB-01 bis FB-05 | Zurückgehaltene Listen aufdecken, Abweichungen erklären und gegen die Ausgangslage berichten. Alle festgelegten Gegenproben bestehen. Unveränderte KI-Entscheidungen nachweisen und bekannte Grenzen dokumentieren. |
 
 ### Korrektur vor FB-04

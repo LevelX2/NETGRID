@@ -3,6 +3,7 @@ import { firstBloodCatalog } from "@netgrid/runtime-data/first-blood";
 import type { EditorUpdate } from "../../../../features/decks/deck-strategy-profile-request";
 import { availableCardsById } from "../deck-data";
 import { bindEditorFacts, type EditorFacts } from "./first-blood-editor";
+import { guidePlan } from "./first-blood-plan";
 import type { EditableDeck } from "@netgrid/decks";
 
 // Generated and compared in full by check:first-blood. Only this build's
@@ -27,13 +28,14 @@ export function editorReading(
       prepared.revision !== FIRST_BLOOD_REVISION)
   )
     return { status: "unavailable", problems: ["first_blood_catalog_stale"] };
-  const { revision, side, totalCards, agendaPoints, directPublicity, cards } =
-    prepared ?? input.calculate();
+  const facts = prepared ?? input.calculate();
+  const { revision, side, totalCards, agendaPoints, directPublicity, cards } = facts;
   return {
     key,
     status,
     problems,
     facts: {
+      plan: guidePlan(facts),
       revision,
       side,
       totalCards,

@@ -216,6 +216,7 @@ export function deckFingerprint(deck: EditableDeck): string {
 export function deckStrategyProfileFingerprint(deck: EditableDeck): string {
   return JSON.stringify({
     deckId: deck.deckId,
+    deckVersion: deck.deckVersion,
     name: deck.name,
     side: deck.side,
     identityCardId: deck.identityCardId,
@@ -226,9 +227,8 @@ export function deckStrategyProfileFingerprint(deck: EditableDeck): string {
     cards: [...deck.cards]
       .map((entry) => ({
         cardId: entry.cardId,
-        quantity: Math.max(0, Math.floor(entry.quantity)),
+        quantity: entry.quantity,
       }))
-      .filter((entry) => entry.quantity > 0)
       .sort((left, right) => left.cardId - right.cardId),
   });
 }

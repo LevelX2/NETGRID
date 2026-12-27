@@ -84,7 +84,8 @@ Ziele ein und legt die Referenzfälle fest. [FB-02](projekt-first-blood.md#erste
 wertet Kartenfakten für Standarddecks und eigene Listen nach denselben
 Kriterien aus. [FB-03](first-blood-fb-03.md) ordnet Siegwege und
 Kartenrollen ein. [FB-04](first-blood-fb-04.md) prüft, welche Teile
-eines Siegwegs für eine bestimmte KI belegt sind. Die Anzeige folgt in FB-05.
+eines Siegwegs für eine bestimmte KI belegt sind. [FB-05](first-blood-fb-05.md)
+beschreibt die Anzeige in Standardanleitung und Editor sowie den KI-Hinweis vor dem Start.
 Die KI entscheidet unverändert. Anleitungen bleiben Standarddecks vorbehalten.
 
 Die [interne Übersicht](deck-purpose-classification.md) unterscheidet Turnier-,

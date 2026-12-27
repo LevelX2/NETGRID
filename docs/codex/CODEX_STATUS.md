@@ -61,8 +61,15 @@ ist korrigiert. [FB-04](../architecture/deck-library/first-blood-fb-04.md)
 ist abgeschlossen. Die private Auswertung trennt Aufbau, Übergang,
 Abschluss und Ausweichen für Runner, Oldboy und Maestro. Für Fixer
 und Express Shutdown sind konkrete Abschlusssituationen belegt.
-Die Anzeige im ausgewählten Spielkontext folgt in FB-05. Die unabhängigen
-Gegenproben bleiben bis FB-06 zurückgehalten.
+[FB-05](../architecture/deck-library/first-blood-fb-05.md) ist abgeschlossen.
+Der [Standarddeck-Dialog](../architecture/deck-library/standard-deck-guide-validation.md#siegwege-im-standarddeck-dialog)
+zeigt Siegziele und Spielweisen aus FB-03 in DE, EN und FR. Bei 85 Listen
+steht ein Ziel im Vordergrund, bei 18 konkurrieren mehrere und bei 36 ist
+nur ein bedingter Weg erkennbar. Editor und Deckauswahl verwenden dieselbe
+Kurzfassung. Für sichtbare Standardlisten und gespeicherte eigene Listen
+steht der KI-Hinweis bei passendem Nachweis vor dem Startknopf. Die
+Zufallswahl bleibt verdeckt. In FB-06 folgen die unabhängigen Gegenproben
+und der Vergleich der KI-Entscheidungen einschließlich Wiederaufnahme.
 
 ## Deckleistung
 

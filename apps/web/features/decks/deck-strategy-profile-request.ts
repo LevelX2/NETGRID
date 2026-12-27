@@ -2,6 +2,7 @@ import type { DeckStrategyProfileViewerResponse } from "../../app/deck-strategy-
 import type { EditableDeck } from "@netgrid/decks";
 
 type EditorSummary = {
+  plan: import("./DeckPlanRows").DeckPlan;
   revision: string;
   side: EditableDeck["side"];
   totalCards: number;
