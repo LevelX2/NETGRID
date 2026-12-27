@@ -507,6 +507,116 @@ test("8a: cold game, warm software-only, one new hash retains older immutable ZI
   assert.ok(proof.offlineVerified);
 });
 
+test("CI revalidates the public production ZIP and fully checks a 304 cache hit", async (t) => {
+  const f = fixture(t);
+  const { production, p } = await initial(f);
+  const archive = p.index.archives[0];
+  const validator = '"production-1"';
+  const packages = f.paths("ci-cache").packages;
+  const zip = path.join(packages, archive.name);
+  const target = "https://release-assets.githubusercontent.com/probe";
+  let scenario = "cold";
+  const apiCalls = [],
+    downloads = [];
+  const remote = transport(f.remote);
+  async function fetcher(url, options) {
+    const headers = new Headers(options.headers);
+    assert.equal(headers.has("authorization"), false);
+    assert.equal(options.redirect, "manual");
+    const conditional = headers.get("if-none-match");
+    if (url.endsWith(".zip") || url === target) {
+      assert.equal(conditional, scenario === "cold" ? null : validator);
+      if (url !== target)
+        return new Response(null, {
+          status: 302,
+          headers: { location: target },
+        });
+      downloads.push(scenario);
+      if (scenario === "denied") return new Response(null, { status: 403 });
+      if (
+        scenario === "cold" ||
+        scenario === "fresh" ||
+        scenario === "changed"
+      ) {
+        const bytes = Buffer.from(
+          f.remote.get(p.choice.releaseTag).files.get(archive.name),
+        );
+        if (scenario === "changed") bytes[0] ^= 1;
+        return new Response(bytes, { headers: { etag: validator } });
+      }
+      return new Response(null, {
+        status: 304,
+        headers: { etag: scenario === "mismatch" ? '"other"' : validator },
+      });
+    }
+    assert.equal(conditional, null);
+    apiCalls.push(url);
+    const response = await remote.fetcher(url, options);
+    if (scenario === "mutated" && url.includes("/releases/tags/"))
+      return Response.json({ ...(await response.json()), immutable: false });
+    return response;
+  }
+  async function run(name) {
+    scenario = name;
+    // Each runner starts with a fresh store and consumer. Only ZIPs and
+    // validators are restored. Force a fresh index even when present.
+    return deliverCardAssets({
+      ...f.opts("production", production, { fetcher }, name),
+      packages,
+      revalidateProduction: true,
+    });
+  }
+  const cold = await run("cold");
+  assert.equal(cold.downloadedImageBytes, archive.byteSize);
+  assert.equal(readFileSync(zip + ".etag", "utf8"), validator);
+  apiCalls.length = 0;
+  const warm = await run("warm");
+  assert.equal(warm.downloadedImageBytes, 0);
+  assert.equal(warm.downloadedIndexBytes, p.choice.indexByteSize);
+  assert.deepEqual(warm.cachedArchives, [archive.name]);
+  assert.deepEqual(warm.archiveReads, cold.archiveReads);
+  assert.equal(warm.archiveBytes, archive.byteSize);
+  assert.equal(warm.bindings, cold.bindings);
+  assert.equal(
+    hash(readFileSync(path.join(warm.consumer, production[0].logicalPath))),
+    production[0].sha256,
+  );
+  assert.ok(apiCalls.includes(api));
+  assert.ok(apiCalls.some((url) => url.includes("/git/ref/tags/")));
+  assert.ok(apiCalls.some((url) => url.includes("/assets?")));
+  assert.ok(apiCalls.some((url) => url.endsWith(".index.json")));
+  assert.deepEqual(downloads, ["cold", "warm"]);
+  const refreshed = await run("fresh");
+  assert.equal(refreshed.downloadedImageBytes, archive.byteSize);
+  assert.deepEqual(refreshed.cachedArchives, []);
+  for (const [name, reason] of [
+    ["changed", /asset_digest/],
+    ["denied", /anonymous_download_http/],
+    ["mismatch", /archive_validator_mismatch/],
+    ["mutated", /published_immutable_release_required/],
+  ])
+    await assert.rejects(run(name), reason);
+  for (const bad of [
+    "*",
+    'W/"weak"',
+    '"a", "b"',
+    validator + "\r\nAuthorization: test",
+  ]) {
+    writeFileSync(zip + ".etag", bad);
+    await assert.rejects(run("invalid-validator"), /archive_validator_invalid/);
+  }
+  writeFileSync(zip + ".etag", validator);
+  const corrupt = readFileSync(zip);
+  corrupt[0] ^= 1;
+  writeFileSync(zip, corrupt);
+  await assert.rejects(run("corrupt"), /card_asset_archive/);
+  assert.deepEqual(readFileSync(zip), corrupt);
+  assert.equal(
+    hash(readFileSync(path.join(warm.consumer, production[0].logicalPath))),
+    production[0].sha256,
+  );
+});
+
 test("8a: production independent incremental source and removed whole archive remains reusable without normal download", async (t) => {
   const f = fixture(t),
     first = await initial(f);
@@ -569,6 +679,40 @@ test("8a: production independent incremental source and removed whole archive re
   );
   assert.equal(choiceFile(f.root).game.imageBasis, base);
   assert.equal(choiceFile(f.root).production.imageBasis, "c".repeat(40));
+  // Only ZIPs from the bound sources can be reused. A cache hit must
+  // still check the immutable historical release owning the whole part.
+  const packages = f.paths("p3-cold").packages;
+  const oldArchive = first.p.index.archives[0].name;
+  const etag = '"historical"';
+  const fromCache = (name, network) =>
+    deliverCardAssets({
+      ...f.opts("production", reintroduced, network, name),
+      packages,
+      revalidateProduction: true,
+    });
+  await assert.rejects(
+    fromCache("no-validator", transport(f.remote)),
+    /cache_archive_validator/,
+  );
+  writeFileSync(path.join(packages, oldArchive + ".etag"), etag);
+  const remote = transport(f.remote, (url, response) =>
+    url.endsWith("/" + oldArchive)
+      ? new Response(null, { status: 304, headers: { etag } })
+      : response,
+  );
+  const cached = await fromCache("historical", remote);
+  assert.deepEqual(cached.cachedArchives, [oldArchive]);
+  assert.equal(cached.downloadedImageBytes, 0);
+  assert.ok(remote.calls.includes(api + "/git/ref/tags/assets-production-v1"));
+  const denied = transport(f.remote, (url, response) =>
+    url.endsWith("/git/ref/tags/assets-production-v1")
+      ? new Response(null, { status: 403 })
+      : response,
+  );
+  await assert.rejects(
+    fromCache("denied-history", denied),
+    /anonymous_http:tag_ref:403/,
+  );
 });
 
 test("8a: mismatched index, old release, missing/corrupt delta and corrupt local content fail without changing existing selection", async (t) => {

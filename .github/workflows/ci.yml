@@ -143,11 +143,10 @@ jobs:
         run: |
           node --test scripts/lib/card-production-bindings.test.mjs
           pnpm check:card-asset-git
-      - name: Verify production image bytes for changed sources or requested builds
+      - name: Select production verification and cache identity
+        id: production-plan
         if: ${{ !cancelled() && steps.install.outcome == 'success' && (inputs.verify_production || github.event_name == 'pull_request') }}
         shell: bash
-        env:
-          NETGRID_ASSET_METADATA_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           if [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
@@ -163,10 +162,56 @@ jobs:
               [[ "$status" == 1 ]] || exit "$status"
             fi
           fi
+          node --input-type=module -e '
+            import { readDeliverySelection } from "./scripts/lib/card-asset-delivery-selection.mjs";
+            const { production } = readDeliverySelection(process.cwd());
+            console.log("index_sha256=" + production.indexSha256);
+          ' >> "$GITHUB_OUTPUT"
+      # Rebuild the store and consumer from verified ZIPs on every run.
+      # Never restore the index, extracted images or a previous selection.
+      - name: Restore production archives
+        id: production-cache
+        if: ${{ !cancelled() && steps.production-plan.outputs.index_sha256 != '' }}
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ${{ runner.temp }}/netgrid-production/packages/*.zip
+            ${{ runner.temp }}/netgrid-production/packages/*.zip.etag
+          key: netgrid-production-zip-v1-${{ runner.os }}-${{ steps.production-plan.outputs.index_sha256 }}
+      - name: Verify production image bytes for changed sources or requested builds
+        id: production-verify
+        if: ${{ !cancelled() && steps.production-plan.outputs.index_sha256 != '' }}
+        shell: bash
+        env:
+          NETGRID_ASSET_METADATA_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
           node scripts/ci-asset-metadata.mjs delivery --root "$GITHUB_WORKSPACE" --kind production \
             --store "$RUNNER_TEMP/netgrid-production/store" \
             --packages "$RUNNER_TEMP/netgrid-production/packages" \
             --target "$GITHUB_WORKSPACE/output/production-asset-selection"
+          shopt -s nullglob
+          archives=("$RUNNER_TEMP"/netgrid-production/packages/*.zip)
+          for archive in "${archives[@]}"; do
+            if [[ ! -s "$archive.etag" ]]; then
+              echo "No strong validator for this selection. Skip cache save."
+              exit 0
+            fi
+          done
+          if (( ${#archives[@]} )); then echo "cacheable=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Cache verified production archives on protected main
+        if: >-
+          ${{ success() && github.event_name == 'workflow_dispatch' &&
+              github.ref == 'refs/heads/main' && github.ref_protected &&
+              steps.production-verify.outputs.cacheable == 'true' &&
+              steps.production-cache.outputs.cache-primary-key != '' &&
+              steps.production-cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ${{ runner.temp }}/netgrid-production/packages/*.zip
+            ${{ runner.temp }}/netgrid-production/packages/*.zip.etag
+          key: ${{ steps.production-cache.outputs.cache-primary-key }}
 
   contracts:
     name: Architecture and contracts

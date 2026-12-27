@@ -39,7 +39,7 @@ async function run([operation, ...args]) {
   );
   if (operation === "delivery") {
     const { main } = await import("./card-asset-delivery.mjs");
-    await main(args, fetchMetadata);
+    await main(args, fetchMetadata, { revalidateProduction: true });
   } else if (operation === "index") {
     // In the Linux build use the actual exported source, just like the offline CLI.
     const { main } = await import(

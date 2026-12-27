@@ -119,8 +119,8 @@ Browserprüfung erhalten die gebundene Spielauswahl nach dem Setup.
 Die gemeinsame CI-Aktion cached den Store und kleine Indexdateien unter
 dem exakten Spielindex-SHA; ältere Store-Caches sind nur ein Hinweis
 für vorhandene Hashes. Jede Wiederverwendung wird vollständig geprüft.
-ZIP-Caches und Verbraucherdateien werden nicht als zusätzliche große
-Cachekopien benötigt. Reine Logik-/Build-/Lint-Jobs ziehen keine verwalteten
+Für die Spielauswahl werden ZIPs und Verbraucherdateien nicht zusätzlich
+im Cache abgelegt. Reine Logik-/Build-/Lint-Jobs ziehen keine verwalteten
 Bildpakete. Unabhängige UI-Ressourcen wie Set-Hüllen bleiben erhalten.
 Produktionspakete nur für tatsächlich quellbildabhängige Aufgaben; kein
 pauschaler Produktionsbezug. Keine Änderung der Rechte, Trigger, Signierung
@@ -138,6 +138,24 @@ Bildquellen und Prüfwegen kann die Option entfallen. Die Web-Auswahl bleibt
 unverändert. Vor einer Bildveröffentlichung müssen auch die lokalen
 Quelldateien und die Bildausschnitte bei der Paketvorbereitung erfolgreich
 geprüft werden.
+
+Für Produktionsbilder speichert ausschließlich ein erfolgreicher
+Produktionsjob eines manuell gestarteten Laufs auf dem geschützten
+`main` die geprüften ZIPs und ihre starken HTTP-ETags. Pull Requests
+dürfen den passenden Cache lesen. Der Schlüssel enthält Betriebssystem
+und SHA-256 des Produktionsindex. Der Job holt den Index bei jeder
+angeforderten Prüfung neu und prüft die Release-Metadaten auch für ältere
+Archivquellen. Der Store und die Verbraucherauswahl entstehen jedes Mal neu.
+
+Bei einem Treffer fordert die CI das öffentliche Archiv anonym mit
+`If-None-Match` an. Nur HTTP 304 mit derselben starken Kennung erlaubt
+die lokale ZIP als Quelle. HTTP 200 führt zum vollständigen Download mit
+Größen- und Hashprüfung. In beiden Fällen prüft die Synchronisation das
+gesamte Archiv, die Eintragsliste und alle gebundenen Bilddateien samt
+Dekodierung. Ein beschädigter Eintrag, eine ungültige Kennung oder ein
+verweigerter Abruf sperrt die Prüfung. Für einen neuen Cache müssen alle
+Archive starke Kennungen liefern. Die unabhängige Frischprobe über
+`assets:fetch` und die lokale Offline-Nutzung bleiben unverändert.
 
 Windows benötigt seit 8b vor dem Release-Build (auch für Audit und Smoke
 eines vorhandenen Builds) eine geprüfte Spielauswahl im Modus `packages`.
