@@ -130,6 +130,19 @@ describe("Sealed preparation UI", () => {
       expect(html).toContain(total);
       expect(html).toContain(word);
       expect(html).toContain('data-testid="sealed-booster-classic"');
+      expect(html.match(/class="sealedPack"/g)).toHaveLength(6);
+      expect(html.match(/class="sealedStepper"/g)).toHaveLength(6);
+      expect(html).toContain('class="sealedInviteEntry"');
+      expect(html).toMatch(
+        /<button(?=[^>]*data-testid="sealed-opponent-solo")(?=[^>]*aria-pressed="true")/,
+      );
+      expect(html).toMatch(
+        /<button(?=[^>]*data-testid="sealed-fixed")(?=[^>]*aria-pressed="true")/,
+      );
+      expect(html).toContain('value="30" selected=""');
+      expect(html).not.toContain(
+        'class="matchStartSection sealedMatchSection"',
+      );
       expect(html).toMatch(
         /<button(?=[^>]*data-testid="sealed-create")(?=[^>]*disabled="")[^>]*>/,
       ); // no create until the server has previewed the recipe

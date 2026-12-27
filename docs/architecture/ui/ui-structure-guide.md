@@ -1975,6 +1975,18 @@ Die Gestaltung in `apps/web/app/styles/match-start.css` verwendet die Seitenfarb
 
 Unter **Erweiterte Optionen** stehen die Schalter zusammen. Zeit pro Seite und Kulanz erscheinen bei aktiver Spielerzeit. Beim Ausschalten der Uhr bleiben die Werte erhalten. Die Trace-Auswahl zeigt den Modus, der Begleittext erläutert Gebote und Gleichstand.
 
+Der Profilkopf der Matcherstellung bietet Constructed und Sealed zur direkten
+Auswahl an. Im Trainingsmodus entfällt die Wahl. In Sealed stehen Spielart
+und Format in denselben Auswahlleisten wie in Constructed. Die sechs
+Booster-Sets zeigen Hülle, Karten je Booster und die Menge. Die Summe pro
+Person aktualisiert sich beim Ändern der Mengen oder des Vital-Pakets.
+Die verbindliche Zuteilung bzw. Einladung setzt die Prüfung der aktuellen
+Zusammenstellung voraus. Gespeicherte Vorbereitungen und Einladungscodes
+bleiben separat zugänglich. Die Startmaske nutzt das zweispaltige Raster
+von `.matchStartSection` nur für Zeilen mit eigener Beschriftung.
+Bei der Sichtprüfung den Weg von „Spiel“ bis zur Zuteilung einschließlich
+Serienoptionen und Einladungsfeld auf Desktop und Mobilgeräten prüfen.
+
 Spielart und Matchformat bleiben als direkt sichtbare Auswahlleisten verfügbar.
 Die aktive Taste trägt eine leuchtende Unterkante. Ein Lichtreflex läuft beim
 Auswählen einmal über die Taste und entfällt bei reduzierter Bewegung.
