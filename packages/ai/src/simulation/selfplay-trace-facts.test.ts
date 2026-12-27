@@ -81,8 +81,8 @@ describe("selfplayTraceFactsForDecision", () => {
       whyChosen: [],
       whyNot: [],
     };
-    const actionSequence = Array.from({ length: 4 }, () => ({
-      actionAlternatives: [alternative],
+    const actionSequence = Array.from({ length: 4 }, (_, index) => ({
+      actionAlternatives: [{ ...alternative, actionId: `safe-${index}` }],
     }));
     retainActionAlternativesForFindingWindows(
       [{ seed: "seed", actionSequence }],
@@ -100,8 +100,10 @@ describe("selfplayTraceFactsForDecision", () => {
       ],
     );
     expect(
-      actionSequence.map((entry) => entry.actionAlternatives?.length),
-    ).toEqual([undefined, 1, undefined, 1]);
+      actionSequence.map((entry) =>
+        entry.actionAlternatives?.map((alternative) => alternative.actionId),
+      ),
+    ).toEqual([undefined, ["safe-1"], undefined, ["safe-3"]]);
   });
 
   it("does not attach unrelated alternatives when a finding window is invalid", () => {
