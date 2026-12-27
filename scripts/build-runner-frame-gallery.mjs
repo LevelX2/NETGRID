@@ -1,5 +1,6 @@
 // Display published card faces; card rendering remains in the shared normal renderer.
 import assert from "node:assert/strict";
+import { galleryImageReader } from "./lib/card-gallery-images.mjs";
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -10,6 +11,7 @@ import { validateFullCardImage } from "../packages/card-images/src/full-card-enc
 import { maintenanceWindowGermanCardTerms } from "../packages/shared/src/maintenance-window-german-terms.ts";
 
 const repository = fileURLToPath(new URL("../", import.meta.url));
+const readImage = await galleryImageReader(repository);
 const directory = path.join(repository, "docs/ui-designsets/runner-frames");
 const assetRoot = path.join(repository, "data/local-assets/card-images");
 const manifest = JSON.parse(await readFile(path.join(repository, "data/card-assets/maintenance-window/cards.images.json"), "utf8"));
@@ -41,7 +43,7 @@ const dataUrls = new Map();
 for (const card of cards) for (const locale of ["de", "en"]) {
   const face = card[locale];
   assert.ok(face, `Missing ${locale} face: ${card.printingId}`);
-  const bytes = await readFile(path.join(assetRoot, face.file));
+  const bytes = readImage(path.join(assetRoot, face.file));
   assert.equal(createHash("sha256").update(bytes).digest("hex"), face.sha256);
   await validateFullCardImage(bytes, face.file);
   dataUrls.set(`${card.cardId}-${locale}`, `data:image/webp;base64,${bytes.toString("base64")}`);

@@ -1,8 +1,8 @@
-// Static design documents keep their source paths. Rebase local links in
-// disposable text previews, without staging any image under a Git path.
+// Resolve the current card editions and rebase local links in offline text previews.
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { currentGalleryPaths } from "./lib/card-gallery-images.mjs";
 import { collectCardAssetBindings } from "./lib/card-asset-bindings.mjs";
 import { collectProductionBindings } from "./lib/card-production-bindings.mjs";
 import {
@@ -16,18 +16,14 @@ if (!active.gameVersion || !active.productionVersion)
   throw Error("CARD_ASSET_DOCS_FULL_REQUIRED");
 
 const assets = new Map();
-for (const [collect, resolve] of [
-  [collectProductionBindings, active.resolveProductionImage],
-  [collectCardAssetBindings, active.resolveGameImage],
-]) {
-  const { bindings } = await collect({
-    root,
-    verifyFiles: false,
-    requireComplete: true,
-  });
-  for (const binding of bindings)
-    assets.set(binding.sourcePath, () => resolve(binding).absolutePath);
-}
+const options = { root, verifyFiles: false, requireComplete: true };
+const { bindings: production } = await collectProductionBindings(options);
+const { bindings: game } = await collectCardAssetBindings(options);
+for (const b of production)
+  assets.set(b.sourcePath, () => active.resolveProductionImage(b).absolutePath);
+for (const b of game)
+  assets.set(b.sourcePath, () => active.resolveGameImage(b).absolutePath);
+const currentFace = currentGalleryPaths(game);
 const files = execFileSync(
   "git",
   ["ls-files", "-z", "--", "docs/*.md", "docs/*.html", "data/card-assets/*.md"],
@@ -41,29 +37,36 @@ let links = 0;
 for (const file of files) {
   const source = readFileSync(path.join(root, file), "utf8");
   const references = [];
+  const gallery =
+    file.endsWith("/gallery.html") || file.startsWith("docs/set-design/");
+  // Markdown galleries also embed original artwork with <a> and <img>.
   const pattern = file.endsWith(".html")
     ? /(?:src|href)="([^"]+)"/g
-    : /\]\(([^) \n]+)\)/g;
+    : /\]\(([^) \n]+)\)|<(?:a|img)\b[^>]*?\b(?:src|href)="([^"]+)"/gi;
   for (const match of source.matchAll(pattern)) {
-    const [url] = match[1].split(/[?#]/);
+    const ref = match[1] ?? match[2];
+    const [url] = ref.split(/[?#]/);
     if (!url || /^(?:[a-z]+:|\/)/i.test(url)) continue;
-    const target = path.posix.join(
+    const original = path.posix.join(
       path.posix.dirname(file),
       decodeURIComponent(url),
     );
+    const target = gallery ? currentFace(original) : original;
     if (assets.has(target)) {
       if (!images.has(target)) images.set(target, assets.get(target)());
       links++;
     }
-    const start = match.index + match[0].length - 1 - match[1].length;
+    const start = match.index + match[0].length - 1 - ref.length;
     references.push({ target, start, end: start + url.length });
   }
   if (!references.some(({ target }) => images.has(target))) continue;
-  // Galleries can also reference older faces still tracked in Git.
-  // A sparse profile can omit these even after a full package selection.
-  if (file.endsWith(".html"))
+  if (gallery)
     for (const { target } of references)
-      if (!images.has(target) && !existsSync(path.join(root, target)))
+      if (
+        !images.has(target) &&
+        (file.endsWith(".html") || /\.(?:webp|png)$/i.test(target)) &&
+        !existsSync(path.join(root, target))
+      )
         throw Error("CARD_ASSET_DOCS_CHECKOUT_INCOMPLETE:" + target);
   previews.set(file, {
     output: workspaceLocalTextPath(root, "output/card-asset-docs/" + file),

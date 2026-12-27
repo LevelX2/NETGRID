@@ -41,8 +41,13 @@ und im geprüften Archiv `outputs.zip` der ersten OneDrive-Sicherung
 enthalten. Anschließend wurden die 976 französischen Titelrohlinge aus
 dem aktuellen Git-Bestand entfernt. Das Archiv `design-lf.zip` derselben
 Sicherung enthält die damaligen WebP-Dateien. Die sieben französischen
-Manifeste bleiben für den Bezug der Originalmotive in Git. Unter den
-588 verbliebenen Rasterdateien sind alle 279 historischen Galeriebilder.
+Manifeste bleiben für den Bezug der Originalmotive in Git.
+
+Die [Galerievorschau](card-asset-workspaces.md#statische-bildverweise-und-galerien)
+zeigt aktuelle Paketbilder. Nach der Umstellung von 409 Verweisen in
+26 Dokumenten konnten die 279 historischen Galeriebilder entfallen.
+Ihre ursprünglichen Fassungen sind im Archiv `outputs.zip` der ersten
+Sicherung enthalten. Damit blieben 309 Rasterdateien in Git.
 
 Die lokale Pfadliste aus Schritt 9 gilt nur für die damalige Umstellung.
 Eine spätere Bereinigung erfordert ein neues Inventar, eine unabhängige

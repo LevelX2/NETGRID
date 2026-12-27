@@ -38,18 +38,26 @@ sichern. Für den Checkout eines historischen Stands dessen Vorgaben beachten.
 
 ## Statische Bildverweise und Galerien
 
-Die Quelldokumente behalten die ursprünglichen Bildpfade. Für eine
-Offline-Vorschau in einem vollständigen Checkout ohne Sparse-Ausschlüsse
+Für eine Offline-Vorschau im Hauptcheckout oder im Full-Worktree mit
+Paketbezug
 `corepack pnpm assets:prepare full` und dann `corepack pnpm assets:docs`
 ausführen. Die verknüpften Markdown-Dateien und Galerien unter
 `output/card-asset-docs/` am gleichen relativen Pfad öffnen, etwa
 `docs/ui-designsets/corporation-agendas/gallery.html`. Nach einem
 Bildwechsel die Vorschau neu erzeugen.
 
-Es entstehen nur lokale Textkopien. Verweise auf ausgelagerte Bilder
-führen direkt zur geprüften Auswahl. Historische Bilder aus Git, die
-einige Galerien zusätzlich verwenden, müssen im Checkout vorhanden sein.
-Das Worktree-Profil Full mit Paketbezug kann diese Dateien auslassen.
+Es entstehen nur lokale Textkopien. Die HTML-Galerien und die Verweise auf
+generierte Vollkarten in den Setdesign-Dokumenten zeigen die aktuelle
+Paketfassung für dieselbe Bildfamilie, Druckkennung und Sprache. Die
+Vorschau prüft die zugehörigen Bildbytes und bricht bei fehlender oder
+mehrdeutiger Zuordnung ab. Eingebettete Originalmotive in Markdown
+kommen aus der Produktionsauswahl. Frühere Gestaltungsnotizen beziehen
+sich auf die damalige Fassung. Für historische Vergleiche den zugehörigen
+Git-Stand oder die Sicherung verwenden.
+
+Die Skripte `scripts/build-*-gallery.mjs` lesen die zu ihren Manifesten
+gehörenden Vollkarten aus der geprüften Arbeitsauswahl. Sie erzeugen
+Galeriequellen und Kontaktbögen. Zum Ansehen genügt `assets:docs`.
 
 ## Manuelle Auswahl eigener geprüfter Indizes
 
