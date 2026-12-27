@@ -9,7 +9,10 @@ import type {
   LegalAction,
   PlayerAction,
 } from "@netgrid/shared";
-import { RUNNER_DRAW_PROJECTION_SCHEMA_VERSION } from "@netgrid/shared";
+import {
+  BAD_PUBLICITY_LOSS_THRESHOLD,
+  RUNNER_DRAW_PROJECTION_SCHEMA_VERSION,
+} from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { isInstalledRunnerCard } from "../../mechanics/maintenance-state";
 import { returnActingSide } from "../../mechanics/acting-side";
@@ -32,7 +35,10 @@ export function recordFirstRunnerDamage(
     throw Error("first_damage_event_binding_invalid");
   if (state.firstRunnerDamageThisTurn?.turnSerial === turnSerial) return;
   state.firstRunnerDamageThisTurn = { turnSerial: turnSerial!, damageId };
-  if (state.winner) return;
+  // A simultaneous publicity win still resolves the printed damage, but
+  // cannot leave an optional draw waiting past the victory checkpoint.
+  if (state.winner || state.corp.badPublicity >= BAD_PUBLICITY_LOSS_THRESHOLD)
+    return;
   const remaining = Object.values(state.cardInstances)
     .filter(
       (card) =>

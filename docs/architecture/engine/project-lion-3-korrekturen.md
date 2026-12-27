@@ -529,8 +529,9 @@ gelten für die dort geprüften Pfade weiter. Kein Gesamtlauf.
 Der [Spielervertrag](player-contract.md) und das [Stapelmodell](execution-stack.md)
 bleiben bestehen. Die Ergebnisse sind fallbezogen. Die Prüfung
 beschädigter Kopien setzt ein unverändertes Journal voraus. Die
-Reihenfolge von Publicity und Flatline bei Faked Hit und ein möglicher
-zusätzlicher Fensterhalt sind gesonderte Fragen. Die Abnahme gilt für
+Reihenfolge bei Faked Hit und der verstärkte Halt sind im
+[separaten Regelvertrag](../card-rules/runner-bad-publicity.md) geklärt.
+Die Abnahme gilt für
 `codex/lion-abschluss`.
 
 Der lokale `main` übernahm die fünf Commits von `a84b4b5358` bis

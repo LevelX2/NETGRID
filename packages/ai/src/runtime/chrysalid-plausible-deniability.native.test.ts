@@ -1,3 +1,4 @@
+import { fakedHit } from "../../../../tests/chrysalid-matrix/plausible-deniability/faked-hit";
 import { expect, it } from "vitest";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
 import { buildAiDecisionInput } from "./ai-decision-input";
@@ -9,6 +10,18 @@ import {
   offer,
 } from "../../../../tests/chrysalid-matrix/plausible-deniability/fixture";
 import type { GameState } from "@netgrid/shared";
+
+it("passes the exact reinforced publicity choice without a defense card", () => {
+  const { before, after } = fakedHit({
+    hold: true,
+    defense: false,
+    lethal: false,
+  });
+  const reply = respond(after, "cm-c014-reinforced-decline");
+  expect(reply.choice).toBe("decline");
+  expect(reply.next.winner).toBe("runner");
+  assertReplay(before, reply.next);
+});
 
 function respond(state: GameState, id: string) {
   const input = buildAiDecisionInput(state, "corp", {

@@ -106,6 +106,7 @@ export function addRunnerCausedBadPublicity(
     throw Error("runner_bad_publicity_amount_invalid");
   if (
     !state.runnerBadPublicityAttempts &&
+    !state.reinforcedWindowHold?.corp &&
     !runnerBadPublicityResponseCandidates(state).length
   ) {
     state.corp.badPublicity += amount;
@@ -128,6 +129,7 @@ export function publicityProgress(state: GameState) {
   if (!queue) return;
   return JSON.stringify([
     queue.attempts.map((a) => [a.amount, a.remaining, a.sourceDefinitionId]),
+    state.pendingRunnerOnPlay,
     queue.response?.resumeSide,
     queue.response?.choiceId,
     state.pendingChoice?.source,

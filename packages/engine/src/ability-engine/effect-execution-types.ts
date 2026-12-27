@@ -52,6 +52,7 @@ export type CardEffectExecutionContext = {
   grantSourceBoundActions?: (side: Side, amount: number) => number;
   forgoRunnerActions?: (amount: number) => ResolvedGameEffect[];
   addRunnerTagsWithPrevention?: (amount: number) => boolean;
+  suspendForBadPublicity?: () => void;
   isEffectSuspended?: () => boolean;
   drawCards?: (
     side: Side,
