@@ -101,6 +101,43 @@ export function SealedProposalCard({
         </p>
         <p>Unlimited · {proposal.recipe.rulesFormatRevision}</p>
         <p>{t("pvpCommonSettings")}</p>
+        {proposal.buildSettings ? (
+          <>
+            <p>
+              {t("seriesGames")}: {proposal.buildSettings.gamesPlanned ?? 1}
+            </p>
+            <p>
+              {t(proposal.buildSettings.timing)}
+              {proposal.buildSettings.timing === "sync"
+                ? ` · ${proposal.buildSettings.initialMinutes} min`
+                : ""}
+            </p>
+            {(proposal.buildSettings.gamesPlanned ?? 1) > 1 ? (
+              <p>
+                {t(
+                  proposal.buildSettings.deckChange
+                    ? "switchDecks"
+                    : "fixedDecks",
+                )}
+              </p>
+            ) : null}
+            {proposal.buildSettings.deckChange &&
+            proposal.buildSettings.timing === "sync" ? (
+              <p>
+                {t("betweenMinutes")}: {proposal.buildSettings.betweenMinutes}
+              </p>
+            ) : null}
+            {proposal.buildSettings.deckChange ? (
+              <p>
+                {t(
+                  proposal.buildSettings.allowFallback
+                    ? "fallbackAgreement"
+                    : "noFallback",
+                )}
+              </p>
+            ) : null}
+          </>
+        ) : null}
         <p>
           {t("inviterSide", {
             side: t(
@@ -223,7 +260,12 @@ export function SealedAccountPreparations({
       </button>
       {error ? <p role="alert">{t(error)}</p> : null}
       {sessions
-        .filter((session) => !session.matchId)
+        .filter(
+          (session) =>
+            (!session.matchId || session.build?.phase === "between") &&
+            session.build?.state !== "cancelled" &&
+            !session.build?.consumed,
+        )
         .map((session) => (
           <div key={session.sessionId} className="continueGame">
             <div>
@@ -237,6 +279,22 @@ export function SealedAccountPreparations({
                   ? ` · ${t(session.opponentReady ? "peerReady" : "peerBuilding")}`
                   : ""}
               </p>
+              {session.build ? (
+                <p>
+                  {t(`buildStatus.${session.build.state}`)}
+                  {session.build.settings.gamesPlanned
+                    ? ` · ${t("seriesGameSummary", { count: session.build.settings.gamesPlanned })}`
+                    : ""}
+                </p>
+              ) : null}
+              {session.build?.phase === "between" ? (
+                <p>
+                  {t("betweenPhase")}
+                  {session.build.nextSide
+                    ? ` · ${t(session.build.nextSide)}`
+                    : ""}
+                </p>
+              ) : null}
               {session.expiresAt ? (
                 <SavedEncounterDeadline
                   expiresAt={session.expiresAt}

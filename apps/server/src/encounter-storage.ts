@@ -733,6 +733,7 @@ export function bindNextMatchInTransaction(
   expectedPreviousMatchId: string,
   nextMatchId: string,
   nowMs: number,
+  options: { resumeSaved?: boolean; committedAtMs?: number } = {},
 ): EncounterStorageRecord {
   if (
     !expectedPreviousMatchId.trim() ||
@@ -743,15 +744,35 @@ export function bindNextMatchInTransaction(
   markDue(db, nowMs);
   const existing = rawLoad(db, encounterId);
   if (!existing) fail("encounter_not_found");
-  notTerminal(existing);
-  if (existing.state !== "active") fail("encounter_conflict");
-  if (existing.matchId === nextMatchId) return existing;
+  if (existing.state === "active" && existing.matchId === nextMatchId)
+    return existing;
+  const committedAt = options.committedAtMs;
+  const recoveredExpiredCommit =
+    options.resumeSaved === true &&
+    existing.state === "expired" &&
+    existing.finalizedAtMs === null &&
+    existing.retentionKind === "conscious" &&
+    existing.expiresAtMs !== null &&
+    existing.matchId === expectedPreviousMatchId &&
+    committedAt !== undefined &&
+    Number.isSafeInteger(committedAt) &&
+    committedAt >= existing.savedAtMs &&
+    committedAt < existing.expiresAtMs &&
+    committedAt <= nowMs;
+  if (!recoveredExpiredCommit) notTerminal(existing);
+  const resumeSaved =
+    options.resumeSaved === true &&
+    existing.state === "saved" &&
+    existing.retentionKind === "conscious";
+  if (existing.state !== "active" && !resumeSaved && !recoveredExpiredCommit)
+    fail("encounter_conflict");
   if (existing.matchId !== expectedPreviousMatchId) fail("encounter_conflict");
   const changed = db
     .prepare(
-      "UPDATE encounter_storage SET match_id=? WHERE encounter_id=? AND state='active' AND match_id=?",
+      `UPDATE encounter_storage SET match_id=?,state='active',expires_at_ms=NULL,
+        terminal_at_ms=NULL,finalized_at_ms=NULL WHERE encounter_id=? AND state=? AND match_id=?`,
     )
-    .run(nextMatchId, encounterId, expectedPreviousMatchId);
+    .run(nextMatchId, encounterId, existing.state, expectedPreviousMatchId);
   if (Number(changed.changes) !== 1) fail("encounter_conflict");
   return rawLoad(db, encounterId)!;
 }
@@ -991,6 +1012,7 @@ export class EncounterStorage {
     expectedPreviousMatchId: string,
     nextMatchId: string,
     nowMs: number,
+    options: { resumeSaved?: boolean; committedAtMs?: number } = {},
   ) {
     return runSqliteTransaction(this.db, () =>
       bindNextMatchInTransaction(
@@ -999,6 +1021,7 @@ export class EncounterStorage {
         expectedPreviousMatchId,
         nextMatchId,
         nowMs,
+        options,
       ),
     );
   }

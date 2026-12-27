@@ -297,3 +297,64 @@ it("does not offer deck editing again after a normal match has been created", ()
   expect(html).not.toContain('data-testid="sealed-register"');
   expect(html).not.toContain(en.Decks.editor.newCorpDeck);
 });
+
+it("does not render a pool or editor before the authoritative synchronous start, and locks fixed decks between games", () => {
+  const settings = {
+    timing: "sync",
+    initialMinutes: 30,
+    deckChange: false,
+    betweenMinutes: 10,
+    allowFallback: false,
+    matchFormat: "fixed_pairing_repeat",
+    gamesPlanned: 2,
+  } as const;
+  const waiting = {
+    ...pool,
+    build: {
+      settings,
+      phase: "initial",
+      state: "waiting",
+      poolVisible: false,
+      ownReady: false,
+      ownStarted: false,
+      selectedDrafts: [],
+    },
+  } as const;
+  const rendered = (initial: SealedSessionView) =>
+    renderToStaticMarkup(
+      <IntlProvider locale="en" messages={en} timeZone="UTC">
+        <SealedDeckEditor
+          initial={initial}
+          onCopyToPersonal={vi.fn()}
+          csrf="synthetic"
+          playableCards={[ownCard, foreignCard]}
+          cardDetailsById={{ 404: ownCard, 405: foreignCard }}
+          catalogStatus="ready"
+          onRetryCatalog={vi.fn()}
+          onReturn={vi.fn()}
+        />
+      </IntlProvider>,
+    );
+  const hidden = rendered(waiting);
+  expect(hidden).toContain('data-testid="sealed-build-begin"');
+  expect(hidden).not.toContain("OwnAgendaExample");
+  expect(hidden).not.toContain("Private deck");
+  expect(hidden).not.toContain('data-testid="sealed-register"');
+  const fixed = rendered({
+    ...pool,
+    matchId: "completed",
+    build: {
+      ...waiting.build,
+      phase: "between",
+      state: "frozen",
+      poolVisible: true,
+      ownReady: true,
+      previousMatchId: "completed",
+      nextSide: "corp",
+    },
+  });
+  expect(fixed).toContain(en.Sealed.fixedDecks);
+  expect(fixed).toContain(en.Sealed.postponeSeries);
+  expect(fixed).not.toContain(en.Decks.editor.newCorpDeck);
+  expect(fixed).not.toContain("OwnAgendaExample");
+});

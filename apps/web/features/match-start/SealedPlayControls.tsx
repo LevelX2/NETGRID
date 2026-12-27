@@ -9,6 +9,7 @@ import {
 import {
   sealedSoloReady,
   sealedPvpReady,
+  sealedNextReady,
   type SealedSoloPreparation,
 } from "./sealed-play-model";
 
@@ -27,20 +28,33 @@ export function SealedPlayControls({
 }) {
   const t = useTranslations("Sealed");
   const [corpBot, setCorpBot] = useState(initialCorpBot);
-  const ready = view.pvp ? sealedPvpReady(view) : sealedSoloReady(view);
+  const between = view.build?.phase === "between";
+  const ready = between
+    ? sealedNextReady(view)
+    : view.pvp
+      ? sealedPvpReady(view)
+      : sealedSoloReady(view);
   return (
     <section className="matchStartSection" aria-label={t("playTitle")}>
       <h3>{t("playTitle")}</h3>
-      {view.matchId ? (
+      {view.matchId && !between ? (
         <p role="status">{t("startAlreadyCreated")}</p>
-      ) : view.recipe.sides !== "fixed" ? (
+      ) : !view.build && view.recipe.sides !== "fixed" ? (
         <p role="status">{t("soloSingleOnly")}</p>
       ) : (
         <>
-          <p>{t("soloSingle")}</p>
+          <p>
+            {view.build?.settings.gamesPlanned
+              ? t("seriesGameSummary", {
+                  count: view.build.settings.gamesPlanned,
+                })
+              : t("soloSingle")}
+          </p>
           {view.pvp ? (
             <p>{t(view.opponentReady ? "peerReady" : "peerBuilding")}</p>
-          ) : view.initialSide === "runner" ? (
+          ) : !between &&
+            (view.initialSide === "runner" ||
+              view.recipe.sides === "side-swap") ? (
             <label>
               {t("corpBot")}
               <select
@@ -60,11 +74,17 @@ export function SealedPlayControls({
                 ))}
               </select>
             </label>
-          ) : (
+          ) : !between ? (
             <p>{t("runnerBot")}</p>
-          )}
+          ) : null}
           <p className="meta">
-            {t(view.pvp ? "pvpStartHelp" : "botBuildHelp")}
+            {t(
+              between
+                ? "nextStartHelp"
+                : view.pvp
+                  ? "pvpStartHelp"
+                  : "botBuildHelp",
+            )}
           </p>
           {view.pvp ? <p>{t("pvpCommonSettings")}</p> : null}
           {!ready ? (
@@ -83,7 +103,13 @@ export function SealedPlayControls({
           >
             {busy
               ? t(view.pvp ? "startingPvp" : "starting")
-              : t(view.pvp ? "confirmPvpStart" : "startMatch")}
+              : t(
+                  between
+                    ? "confirmNextGame"
+                    : view.pvp
+                      ? "confirmPvpStart"
+                      : "startMatch",
+                )}
           </button>
         </>
       )}

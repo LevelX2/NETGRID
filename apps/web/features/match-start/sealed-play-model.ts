@@ -12,6 +12,7 @@ export type SealedSoloPreparation = Pick<
   | "status"
   | "requiredSides"
   | "registrations"
+  | "build"
 > & { pvp?: true; opponentReady?: boolean; matchId?: string };
 export function sealedStartBlocked(
   view: Pick<SealedSoloPreparation, "pvp">,
@@ -20,16 +21,36 @@ export function sealedStartBlocked(
   return access.newMatchBlocked || (!view.pvp && access.aiMatchesFull);
 }
 
-export function sealedSoloReady(view: SealedSoloPreparation): boolean {
+function initialReady(view: SealedSoloPreparation): boolean {
+  const sides =
+    view.recipe.sides === "fixed" ? [view.initialSide] : ["corp", "runner"];
   return (
-    !view.pvp &&
     !view.matchId &&
     view.status === "registered" &&
-    view.recipe.sides === "fixed" &&
-    view.requiredSides.length === 1 &&
-    view.requiredSides[0] === view.initialSide &&
-    view.registrations.some((reg) => reg.side === view.initialSide)
+    (!view.build ||
+      (view.build.phase === "initial" && view.build.state === "frozen")) &&
+    (Boolean(view.build) || view.recipe.sides === "fixed") &&
+    view.requiredSides.length === sides.length &&
+    sides.every(
+      (side) =>
+        view.requiredSides.some((required) => required === side) &&
+        view.registrations.some((reg) => reg.side === side),
+    )
   );
+}
+export function sealedNextReady(view: SealedSoloPreparation): boolean {
+  return (
+    view.build?.phase === "between" &&
+    view.build.state === "frozen" &&
+    !view.build.consumed &&
+    Boolean(view.build.previousMatchId) &&
+    Boolean(view.build.nextSide) &&
+    view.build.ownReady &&
+    (!view.pvp || view.build.opponentReady === true)
+  );
+}
+export function sealedSoloReady(view: SealedSoloPreparation): boolean {
+  return !view.pvp && initialReady(view);
 }
 export function sealedSoloStartPayload(
   view: SealedSoloPreparation,
@@ -48,14 +69,19 @@ export function sealedSoloStartPayload(
     playMode: "human_vs_ai" as const,
     hostSide: view.initialSide,
     humanSide: view.initialSide,
-    ...(view.initialSide === "runner" ? { corpAiVariant } : {}),
+    ...(view.initialSide === "runner" || view.recipe.sides === "side-swap"
+      ? { corpAiVariant }
+      : {}),
     displayName,
     ...WEB_AI_LEVELS,
     aiPacingMode: "paced" as const,
     isPublic: false,
     spectatorsAllowed: false,
     settings: {
-      matchFormat: "rules_match" as const,
+      matchFormat: view.build?.settings.matchFormat ?? "rules_match",
+      ...(view.build?.settings.gamesPlanned
+        ? { seriesGamesPlanned: view.build.settings.gamesPlanned }
+        : {}),
       cardPool: view.matchCardPool,
       rulesFormatId: "unlimited" as const,
       traceRulesProfile,
@@ -73,16 +99,7 @@ export function sealedSoloStartPayload(
   };
 }
 export function sealedPvpReady(view: SealedSoloPreparation): boolean {
-  return (
-    !view.matchId &&
-    view.pvp === true &&
-    view.opponentReady === true &&
-    view.status === "registered" &&
-    view.recipe.sides === "fixed" &&
-    view.requiredSides.length === 1 &&
-    view.requiredSides[0] === view.initialSide &&
-    view.registrations.some((reg) => reg.side === view.initialSide)
-  );
+  return view.pvp === true && view.opponentReady === true && initialReady(view);
 }
 /** S4 PvP participants confirm one common visible setup, not their unrelated personal preferences. */
 export function sealedPvpStartPayload(
@@ -101,9 +118,11 @@ export function sealedPvpStartPayload(
     displayName,
     isPublic: false,
     spectatorsAllowed: false,
-    countdownSeconds: 5,
     settings: {
-      matchFormat: "rules_match" as const,
+      matchFormat: view.build?.settings.matchFormat ?? "rules_match",
+      ...(view.build?.settings.gamesPlanned
+        ? { seriesGamesPlanned: view.build.settings.gamesPlanned }
+        : {}),
       cardPool: view.matchCardPool,
       rulesFormatId: "unlimited" as const,
       traceRulesProfile: "modern_open" as const,
@@ -116,6 +135,7 @@ export function sealedStartErrorKey(code: string) {
   switch (code) {
     case "sealed_request_invalid":
       return "startRequestInvalid";
+    case "sealed_build_not_ready":
     case "sealed_registration_invalid":
       return "startRegistrationInvalid";
     case "sealed_bot_deck_unavailable":

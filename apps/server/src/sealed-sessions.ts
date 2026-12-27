@@ -32,6 +32,9 @@ import {
   type SealedSessionSummary,
   type SealedSessionView,
   type SealedRegistrationView,
+  type SealedBuildSettings,
+  type SealedBuildAction,
+  type SealedBuildView,
 } from "@netgrid/decks";
 import { isDeckIconId, type CorpAiVariant } from "@netgrid/shared";
 import {
@@ -42,6 +45,7 @@ import {
   adoptExistingEncounterInTransaction,
   loadEncounterInTransaction,
   expireEncounterStorageInTransaction,
+  releaseEncounterInTransaction,
   type EncounterStorageRecord,
 } from "./encounter-storage";
 import {
@@ -49,6 +53,19 @@ import {
   runSqliteStorageOperation,
   runSqliteTransaction,
 } from "./storage-sqlite";
+
+import {
+  SEALED_BUILD_SCHEMA,
+  LEGACY_SEALED_BUILD_SETTINGS,
+  normalizeSealedBuildSettings,
+  readBuildSettings,
+  storeBuildSettings,
+  newPhase,
+  loadPhase,
+  allPhases,
+  savePhase,
+  type BuildPhase,
+} from "./sealed-build-phases";
 
 export type SealedSessionErrorCode =
   | "sealed_session_not_found"
@@ -64,6 +81,8 @@ export type SealedSessionErrorCode =
   | "sealed_start_already_created"
   | "sealed_pvp_not_ready"
   | "sealed_proposal_expired"
+  | "sealed_build_not_started"
+  | "sealed_build_expired"
   | "encounter_expired";
 export class SealedSessionError extends Error {
   constructor(readonly code: SealedSessionErrorCode) {
@@ -117,6 +136,14 @@ CREATE TABLE IF NOT EXISTS sealed_bot_registrations (
  snapshot_json TEXT NOT NULL,
  match_id TEXT NOT NULL UNIQUE,
  corp_variant TEXT NOT NULL CHECK(corp_variant IN ('oldboy','maestro'))
+);
+CREATE TABLE IF NOT EXISTS sealed_bot_side_snapshots (
+ session_id TEXT NOT NULL REFERENCES sealed_sessions(session_id) ON DELETE CASCADE,
+ side TEXT NOT NULL CHECK(side IN ('corp','runner')),
+ pool_id TEXT NOT NULL,
+ builder_version TEXT NOT NULL,
+ snapshot_json TEXT NOT NULL,
+ PRIMARY KEY(session_id,side)
 );
 CREATE TABLE IF NOT EXISTS sealed_pvp_proposals (
  proposal_id TEXT PRIMARY KEY,
@@ -201,6 +228,7 @@ export type SealedPvpProposalView = Readonly<{
   expiresAt: string;
   serverTime: string;
   recipe: SealedRecipe;
+  buildSettings?: SealedBuildSettings;
   initialSide: RequestedSide;
   role: "owner" | "invitee";
   status: "proposed" | "accepted";
@@ -226,9 +254,15 @@ function normalizeRecipe(recipe: SealedRecipe): SealedRecipe {
     corpParticipant: 0, // actual seat assigned by server only after acceptance
   };
 }
-function requestFingerprint(recipe: SealedRecipe, side: RequestedSide): string {
+function requestFingerprint(
+  recipe: SealedRecipe,
+  side: RequestedSide,
+  settings?: SealedBuildSettings,
+): string {
   return createHash("sha256")
-    .update(JSON.stringify([recipe, side]))
+    .update(
+      JSON.stringify(settings ? [recipe, side, settings] : [recipe, side]),
+    )
     .digest("hex");
 }
 function validRequest(requestId: string, side: RequestedSide) {
@@ -239,6 +273,27 @@ function validRequest(requestId: string, side: RequestedSide) {
   )
     fail("sealed_request_invalid");
 }
+
+function buildSettingsFor(
+  recipe: SealedRecipe,
+  settings?: SealedBuildSettings,
+) {
+  if (settings === undefined) return undefined;
+  let normalized: SealedBuildSettings;
+  try {
+    normalized = normalizeSealedBuildSettings(settings);
+  } catch {
+    return fail("sealed_request_invalid");
+  }
+  if (
+    (recipe.sides === "side-swap") !==
+    (normalized.matchFormat === "two_game_side_swap")
+  )
+    fail("sealed_request_invalid");
+  return normalized;
+}
+const opposite = (side: DeckSide): DeckSide =>
+  side === "runner" ? "corp" : "runner";
 
 export class SealedSessionService {
   private readonly db: DatabaseSync;
@@ -271,6 +326,7 @@ export class SealedSessionService {
     try {
       runSqliteTransaction(this.db, () => {
         this.db.exec(SCHEMA);
+        this.db.exec(SEALED_BUILD_SCHEMA);
         ensureEncounterStorageSchema(this.db);
         this.adoptLegacySessions();
       });
@@ -378,10 +434,16 @@ export class SealedSessionService {
     requestId: string,
     recipe: SealedRecipe,
     requestedSide: RequestedSide,
+    settings?: SealedBuildSettings,
   ): SealedSessionView {
     validRequest(requestId, requestedSide);
     const normalized = normalizeRecipe(recipe),
-      fingerprint = requestFingerprint(normalized, requestedSide);
+      buildSettings = buildSettingsFor(normalized, settings),
+      fingerprint = requestFingerprint(
+        normalized,
+        requestedSide,
+        buildSettings,
+      );
     this.expire();
     return runSqliteTransaction(this.db, () => {
       this.requireActiveAccount(owner);
@@ -414,6 +476,7 @@ export class SealedSessionService {
         fingerprint,
         normalized,
         requestedSide,
+        buildSettings,
       );
       return this.view(this.owned(owner, sessionId));
     });
@@ -426,10 +489,16 @@ export class SealedSessionService {
     requestId: string,
     recipe: SealedRecipe,
     requestedSide: RequestedSide,
+    settings?: SealedBuildSettings,
   ): SealedPvpProposalView {
     validRequest(requestId, requestedSide);
     const normalized = normalizeRecipe(recipe),
-      fingerprint = requestFingerprint(normalized, requestedSide);
+      buildSettings = buildSettingsFor(normalized, settings),
+      fingerprint = requestFingerprint(
+        normalized,
+        requestedSide,
+        buildSettings,
+      );
     return runSqliteTransaction(this.db, () => {
       this.requireActiveAccount(owner);
       const old = this.db
@@ -469,6 +538,7 @@ export class SealedSessionService {
           new Date(now).toISOString(),
           now + PROPOSAL_TTL_MS,
         );
+      if (buildSettings) storeBuildSettings(this.db, id, buildSettings);
       return this.proposalView(this.proposal(id), owner);
     });
   }
@@ -508,9 +578,15 @@ export class SealedSessionService {
     invitationCode: string,
     expectedRecipe: SealedRecipe,
     expectedInitialSide: RequestedSide,
+    settings?: SealedBuildSettings,
   ): SealedSessionView {
     const normalized = normalizeRecipe(expectedRecipe),
-      fingerprint = requestFingerprint(normalized, expectedInitialSide);
+      buildSettings = buildSettingsFor(normalized, settings),
+      fingerprint = requestFingerprint(
+        normalized,
+        expectedInitialSide,
+        buildSettings,
+      );
     this.expire();
     return runSqliteTransaction(this.db, () => {
       this.requireActiveAccount(account);
@@ -538,6 +614,7 @@ export class SealedSessionService {
         row.request_fingerprint,
         normalized,
         row.requested_side,
+        buildSettings,
       );
       const update = this.db
         .prepare(
@@ -575,6 +652,9 @@ export class SealedSessionService {
       expiresAt: new Date(row.expires_at_ms).toISOString(),
       serverTime: new Date(this.nowMs()).toISOString(),
       recipe: JSON.parse(row.recipe_json) as SealedRecipe,
+      ...(readBuildSettings(this.db, row.proposal_id)
+        ? { buildSettings: readBuildSettings(this.db, row.proposal_id)! }
+        : {}),
       initialSide: row.requested_side,
       role,
       status: row.accepted_at ? "accepted" : "proposed",
@@ -600,6 +680,7 @@ export class SealedSessionService {
     fingerprint: string,
     normalized: SealedRecipe,
     requestedSide: RequestedSide,
+    buildSettings?: SealedBuildSettings,
   ) {
     if (this.preview(normalized).status === "impossible")
       fail("sealed_request_invalid");
@@ -658,6 +739,11 @@ export class SealedSessionService {
       production.pools[1].poolId,
       guest ? "account" : "bot",
     );
+    if (buildSettings) {
+      if (!readBuildSettings(this.db, sessionId))
+        storeBuildSettings(this.db, sessionId, buildSettings);
+      savePhase(this.db, sessionId, newPhase("", buildSettings));
+    }
   }
 
   list(owner: string): SealedSessionSummary[] {
@@ -762,7 +848,11 @@ export class SealedSessionService {
       const session = this.owned(owner, sessionId);
       this.requireBuilding(session);
       this.draft(session, draftId);
-      if (this.registrations(session).some((r) => r.draft_id === draftId))
+      if (
+        this.phaseRegistrations(session, loadPhase(this.db, sessionId)).some(
+          (r) => r.draft_id === draftId,
+        )
+      )
         fail("sealed_registration_locked");
       this.db
         .prepare(
@@ -781,58 +871,103 @@ export class SealedSessionService {
     this.expire();
     return runSqliteTransaction(this.db, () => {
       const session = this.owned(owner, sessionId);
-      this.requireBuilding(session);
+      const phase = this.advanceBuild(session);
       const record = this.draft(session, draftId);
       if (
         !Number.isSafeInteger(expectedVersion) ||
         record.version !== expectedVersion
       )
         fail("sealed_version_conflict");
-      const existing = this.registrations(session).find(
-        (r) => r.side === record.deck.side,
-      );
-      if (existing) {
+      if (phase?.state === "frozen") {
+        const existing = this.phaseRegistrations(session, phase).find(
+          (r) => r.side === record.deck.side,
+        );
         if (
-          existing.draft_id === draftId &&
+          existing?.draft_id === draftId &&
           existing.draft_version === expectedVersion
         ) {
           this.validateRegistration(session, existing);
           return this.view(session);
         }
-        fail("sealed_registration_locked");
       }
-      const deck = record.deck;
-      this.requireSide(session, deck.side);
-      validateSealedOwnership(
-        deck.cards,
-        deck.side,
-        ownSealedCards(session.production, session.participant),
-      );
-      const context = this.context(session.production);
-      const snapshot = createDeckSnapshot(deck, context, {
-        snapshotId: randomUUID(),
-        ...(context.profile.rulesBaselineIds[0]
-          ? { rulesBaselineId: context.profile.rulesBaselineIds[0] }
-          : {}),
-      });
+      this.requireBuilding(session);
+      this.freezeDraft(session, record, phase);
+      if (phase) {
+        this.setSelection(phase, session.participant, record);
+        this.completeIfReady(session, phase);
+        savePhase(this.db, sessionId, phase);
+      }
+      return this.view(session);
+    });
+  }
+
+  private freezeDraft(
+    session: OwnedSession,
+    record: SealedDraftRecord,
+    phase?: BuildPhase,
+  ) {
+    const deck = record.deck;
+    this.requireSide(session, deck.side);
+    if (phase?.key && this.phaseSides(session, phase)[0] !== deck.side)
+      fail("sealed_side_not_required");
+    const existing = this.phaseRegistrations(session, phase).find(
+      (r) => r.side === deck.side,
+    );
+    if (existing) {
       if (
-        !snapshot.validation.ok ||
-        !validateDeckSnapshot(snapshot, context).ok
-      )
-        fail("sealed_deck_invalid");
+        existing.draft_id === record.draftId &&
+        existing.draft_version === record.version
+      ) {
+        this.validateRegistration(session, existing);
+        return;
+      }
+      fail("sealed_registration_locked");
+    }
+    if (phase?.key) {
+      const prior = this.latestRegistration(session, deck.side, phase.key);
+      if (
+        prior?.draft_id === record.draftId &&
+        prior.draft_version === record.version
+      ) {
+        this.validateRegistration(session, prior);
+        phase.slots[session.participant].registrations.push(prior);
+        return;
+      }
+    }
+    validateSealedOwnership(
+      deck.cards,
+      deck.side,
+      ownSealedCards(session.production, session.participant),
+    );
+    const context = this.context(session.production);
+    const snapshot = createDeckSnapshot(deck, context, {
+      snapshotId: randomUUID(),
+      ...(context.profile.rulesBaselineIds[0]
+        ? { rulesBaselineId: context.profile.rulesBaselineIds[0] }
+        : {}),
+    });
+    if (!snapshot.validation.ok || !validateDeckSnapshot(snapshot, context).ok)
+      fail("sealed_deck_invalid");
+    const row: RegistrationRow = {
+      side: deck.side,
+      pool_id: session.production.pools[session.participant].poolId,
+      draft_id: record.draftId,
+      draft_version: record.version,
+      snapshot_json: JSON.stringify(snapshot),
+    };
+    if (phase?.key) phase.slots[session.participant].registrations.push(row);
+    else
       this.db
         .prepare("INSERT INTO sealed_registrations VALUES (?,?,?,?,?,?,?)")
         .run(
-          sessionId,
+          session.production.sessionId,
           session.participant,
-          deck.side,
-          session.production.pools[session.participant].poolId,
-          draftId,
-          expectedVersion,
-          JSON.stringify(snapshot),
+          row.side,
+          row.pool_id,
+          row.draft_id,
+          row.draft_version,
+          row.snapshot_json,
         );
-      return this.view(session);
-    });
   }
 
   /** Trusted S3/S5 admission entry: read server-owned frozen registrations,
@@ -852,6 +987,9 @@ export class SealedSessionService {
     );
   }
   private startRegistration(session: OwnedSession) {
+    const initial = loadPhase(this.db, session.production.sessionId, "");
+    if (initial && this.advanceBuild(session, initial)?.state !== "frozen")
+      fail("sealed_pvp_not_ready");
     const rows = this.registrations(session),
       snapshots: Partial<Record<DeckSide, DeckSnapshot>> = {};
     for (const side of session.production.pools[session.participant].diagnostics
@@ -869,6 +1007,9 @@ export class SealedSessionService {
       generatorRevision: session.production.generatorRevision,
       catalogFingerprint: session.production.catalogFingerprint,
       registeredDecks: snapshots,
+      buildSettings:
+        readBuildSettings(this.db, session.production.sessionId) ??
+        LEGACY_SEALED_BUILD_SETTINGS,
     };
   }
   /** Trusted HTTP/realtime admission only. Fresh live consent is enforced by
@@ -878,6 +1019,8 @@ export class SealedSessionService {
     return runSqliteTransaction(this.db, () => {
       const caller = this.owned(account, sessionId);
       if (caller.encounter.kind !== "pvp") fail("sealed_request_invalid");
+      const initial = loadPhase(this.db, sessionId, "");
+      if (initial) this.advanceBuild(caller, initial);
       const accounts = this.accountParticipants(sessionId);
       if (
         accounts.length !== 2 ||
@@ -893,6 +1036,11 @@ export class SealedSessionService {
         fail("sealed_pvp_not_ready");
       const first = this.startRegistration(owner),
         second = this.startRegistration(guest);
+      if (
+        first.recipe.sides === "side-swap" &&
+        first.buildSettings.matchFormat !== "two_game_side_swap"
+      )
+        fail("sealed_request_invalid");
       const runner = (first.initialSide === "runner" ? first : second)
         .registeredDecks.runner;
       const corp = (first.initialSide === "corp" ? first : second)
@@ -915,6 +1063,7 @@ export class SealedSessionService {
         ownerAccountId,
         guestAccountId,
         recipe: caller.production.recipe,
+        buildSettings: first.buildSettings,
         matchCardPool: caller.production.matchCardPool,
         participants: [
           {
@@ -947,119 +1096,149 @@ export class SealedSessionService {
     return structuredClone(session.production.pools[1]);
   }
 
-  /** Only the two required snapshots. A reserved match ID survives a lost
-   * response before or after actual creation; never rebuild a frozen bot deck. */
+  private botSnapshotForSide(
+    session: OwnedSession,
+    side: DeckSide,
+  ): DeckSnapshot {
+    const pool = this.botPool(session),
+      sessionId = session.production.sessionId;
+    if (!pool.diagnostics.requiredSides.includes(side))
+      return fail("sealed_side_not_required");
+    const context = this.context(session.production),
+      botCards = ownSealedCards(session.production, 1);
+    const primary = this.db
+      .prepare(
+        "SELECT side,pool_id,builder_version,snapshot_json FROM sealed_bot_registrations WHERE session_id=? AND side=?",
+      )
+      .get(sessionId, side) as
+      | {
+          side: DeckSide;
+          pool_id: string;
+          builder_version: string;
+          snapshot_json: string;
+        }
+      | undefined;
+    const frozen =
+      primary ??
+      (this.db
+        .prepare(
+          "SELECT side,pool_id,builder_version,snapshot_json FROM sealed_bot_side_snapshots WHERE session_id=? AND side=?",
+        )
+        .get(sessionId, side) as typeof primary);
+    let snapshot: DeckSnapshot;
+    if (frozen) {
+      if (
+        frozen.side !== side ||
+        frozen.pool_id !== pool.poolId ||
+        !frozen.builder_version
+      )
+        return fail("sealed_registration_invalid");
+      snapshot = JSON.parse(frozen.snapshot_json) as DeckSnapshot;
+    } else {
+      const row = this.db
+        .prepare("SELECT private_seed FROM sealed_sessions WHERE session_id=?")
+        .get(sessionId) as { private_seed: string };
+      const seed = createHmac("sha256", Buffer.from(row.private_seed, "hex"))
+        .update(
+          JSON.stringify([
+            "sealed-deckbuild",
+            SEALED_DECKBUILD_REVISION,
+            sessionId,
+            1,
+            side,
+          ]),
+        )
+        .digest("hex");
+      const result = buildSealedBotDeck({
+        pool: pool.possession,
+        side,
+        matchCardPool: session.production.matchCardPool,
+        seed,
+        sessionId,
+        participant: 1,
+        buildId: `sealed-${sessionId}-bot-${side}`,
+      });
+      if (!result.ok) return fail("sealed_bot_deck_unavailable");
+      snapshot = createDeckSnapshot(result.deck, context, {
+        snapshotId: randomUUID(),
+        ...(context.profile.rulesBaselineIds[0]
+          ? { rulesBaselineId: context.profile.rulesBaselineIds[0] }
+          : {}),
+      });
+    }
+    const selected = new Set(snapshot.cards.map((c) => c.cardId));
+    const printingKeys = (this.currentPrintingKeys ??= new Set(
+      listSealedCardFacts().map((card) =>
+        JSON.stringify([card.cardId, card.setId, card.printingId, card.side]),
+      ),
+    ));
+    if (
+      snapshot.side !== side ||
+      snapshot.cardPoolVersion !== session.production.matchCardPool ||
+      !snapshot.validation.ok ||
+      !validateDeckSnapshot(snapshot, context).ok ||
+      botCards.some(
+        (c) =>
+          selected.has(c.cardId) &&
+          !printingKeys.has(
+            JSON.stringify([c.cardId, c.setId, c.printingId, c.side]),
+          ),
+      )
+    )
+      return fail(
+        frozen ? "sealed_registration_invalid" : "sealed_bot_deck_unavailable",
+      );
+    try {
+      validateSealedOwnership(snapshot.cards, side, botCards);
+    } catch {
+      return fail(
+        frozen ? "sealed_registration_invalid" : "sealed_bot_deck_unavailable",
+      );
+    }
+    if (!frozen)
+      this.db
+        .prepare("INSERT INTO sealed_bot_side_snapshots VALUES (?,?,?,?,?)")
+        .run(
+          sessionId,
+          side,
+          pool.poolId,
+          SEALED_DECKBUILD_REVISION,
+          JSON.stringify(snapshot),
+        );
+    return snapshot;
+  }
+  /** Initial bot lists, including both sides for an agreed side-swap series,
+   * are frozen atomically before admission. Retries reuse their original IDs. */
   prepareSoloStart(owner: string, sessionId: string, variant: CorpAiVariant) {
     const human = this.prepareForStart(owner, sessionId);
-    if (human.recipe.sides !== "fixed" || human.participant !== 0)
-      fail("sealed_request_invalid");
+    if (
+      human.participant !== 0 ||
+      (human.recipe.sides !== "fixed" &&
+        human.buildSettings.matchFormat !== "two_game_side_swap")
+    )
+      return fail("sealed_request_invalid");
     const humanSnapshot = human.registeredDecks[human.initialSide];
-    if (!humanSnapshot) fail("sealed_registration_invalid");
-    const botSide: DeckSide = human.initialSide === "corp" ? "runner" : "corp";
+    if (!humanSnapshot) return fail("sealed_registration_invalid");
+    const botSide = opposite(human.initialSide);
     return runSqliteTransaction(this.db, () => {
-      const session = this.owned(owner, sessionId);
-      const pool = this.botPool(session);
-      const botCards = ownSealedCards(session.production, 1);
-      const context = this.context(session.production);
+      const session = this.owned(owner, sessionId),
+        pool = this.botPool(session);
       const frozen = this.db
         .prepare(
-          "SELECT side,pool_id,builder_version,snapshot_json,match_id,corp_variant FROM sealed_bot_registrations WHERE session_id=?",
+          "SELECT side,match_id,corp_variant FROM sealed_bot_registrations WHERE session_id=?",
         )
         .get(sessionId) as
-        | {
-            side: DeckSide;
-            pool_id: string;
-            builder_version: string;
-            snapshot_json: string;
-            match_id: string;
-            corp_variant: CorpAiVariant;
-          }
+        | { side: DeckSide; match_id: string; corp_variant: CorpAiVariant }
         | undefined;
-      let snapshot: DeckSnapshot;
-      let matchId: string;
-      if (frozen) {
-        if (
-          frozen.side !== botSide ||
-          frozen.pool_id !== pool.poolId ||
-          !frozen.builder_version
-        )
-          fail("sealed_registration_invalid");
-        snapshot = JSON.parse(frozen.snapshot_json) as DeckSnapshot;
-        matchId = frozen.match_id;
-        variant = frozen.corp_variant;
-      } else {
-        const seedRow = this.db
-          .prepare(
-            "SELECT private_seed FROM sealed_sessions WHERE session_id=?",
-          )
-          .get(sessionId) as { private_seed: string };
-        const seed = createHmac(
-          "sha256",
-          Buffer.from(seedRow.private_seed, "hex"),
-        )
-          .update(
-            JSON.stringify([
-              "sealed-deckbuild",
-              SEALED_DECKBUILD_REVISION,
-              sessionId,
-              1,
-              botSide,
-            ]),
-          )
-          .digest("hex");
-        const result = buildSealedBotDeck({
-          pool: pool.possession,
-          side: botSide,
-          matchCardPool: human.matchCardPool,
-          seed,
-          sessionId,
-          participant: 1,
-          buildId: `sealed-${sessionId}-bot-${botSide}`,
-        });
-        if (!result.ok)
-          throw new SealedSessionError("sealed_bot_deck_unavailable");
-        snapshot = createDeckSnapshot(result.deck, context, {
-          snapshotId: randomUUID(),
-          ...(context.profile.rulesBaselineIds[0]
-            ? { rulesBaselineId: context.profile.rulesBaselineIds[0] }
-            : {}),
-        });
-        matchId = "match_" + randomBytes(16).toString("hex");
-      }
-      const selected = new Set(snapshot.cards.map((c) => c.cardId));
-      const printingKeys = (this.currentPrintingKeys ??= new Set(
-        listSealedCardFacts().map((card) =>
-          JSON.stringify([card.cardId, card.setId, card.printingId, card.side]),
-        ),
-      ));
-      if (
-        snapshot.side !== botSide ||
-        snapshot.cardPoolVersion !== human.matchCardPool ||
-        !snapshot.validation.ok ||
-        !validateDeckSnapshot(snapshot, context).ok ||
-        botCards.some(
-          (c) =>
-            selected.has(c.cardId) &&
-            !printingKeys.has(
-              JSON.stringify([c.cardId, c.setId, c.printingId, c.side]),
-            ),
-        )
-      )
-        fail(
-          frozen
-            ? "sealed_registration_invalid"
-            : "sealed_bot_deck_unavailable",
-        );
-      try {
-        validateSealedOwnership(snapshot.cards, botSide, botCards);
-      } catch {
-        fail(
-          frozen
-            ? "sealed_registration_invalid"
-            : "sealed_bot_deck_unavailable",
-        );
-      }
-      if (!frozen)
+      if (frozen && frozen.side !== botSide)
+        return fail("sealed_registration_invalid");
+      const snapshot = this.botSnapshotForSide(session, botSide);
+      for (const side of pool.diagnostics.requiredSides)
+        if (side !== botSide) this.botSnapshotForSide(session, side);
+      const matchId =
+        frozen?.match_id ?? "match_" + randomBytes(16).toString("hex");
+      if (frozen) variant = frozen.corp_variant;
+      else
         this.db
           .prepare(
             "INSERT INTO sealed_bot_registrations VALUES (?,?,?,?,?,?,?)",
@@ -1079,9 +1258,10 @@ export class SealedSessionService {
         initialSide: human.initialSide,
         corpAiVariant: variant,
         recipe: human.recipe,
+        buildSettings: human.buildSettings,
         matchCardPool: human.matchCardPool,
-        runner: human.initialSide === "runner" ? humanSnapshot! : snapshot,
-        corp: human.initialSide === "corp" ? humanSnapshot! : snapshot,
+        runner: human.initialSide === "runner" ? humanSnapshot : snapshot,
+        corp: human.initialSide === "corp" ? humanSnapshot : snapshot,
       };
     });
   }
@@ -1144,8 +1324,557 @@ export class SealedSessionService {
       fail("sealed_registration_invalid");
     return this.decodeOwned(row!, encounter!);
   }
+  private phaseSides(
+    session: OwnedSession,
+    phase: BuildPhase,
+  ): readonly DeckSide[] {
+    return phase.nextInitialSide
+      ? [
+          session.participant === 0
+            ? phase.nextInitialSide
+            : opposite(phase.nextInitialSide),
+        ]
+      : session.production.pools[session.participant].diagnostics.requiredSides;
+  }
+  private phaseRegistrations(
+    session: OwnedSession,
+    phase?: BuildPhase,
+  ): RegistrationRow[] {
+    return phase?.key
+      ? phase.slots[session.participant].registrations
+      : this.registrations(session);
+  }
+  private phaseSessions(session: OwnedSession): OwnedSession[] {
+    return this.accountParticipants(session.production.sessionId).map(
+      (row) => ({
+        ...session,
+        participant: row.slot as 0 | 1,
+        initialSide:
+          row.slot === session.participant
+            ? session.initialSide
+            : opposite(session.initialSide),
+      }),
+    );
+  }
+  private phaseReady(session: OwnedSession, phase: BuildPhase): boolean {
+    if (
+      phase.key &&
+      !readBuildSettings(this.db, session.production.sessionId)?.deckChange
+    )
+      return true;
+    const rows = this.phaseRegistrations(session, phase);
+    return this.phaseSides(session, phase).every((side) => {
+      const row = rows.find((r) => r.side === side);
+      if (!row) return false;
+      try {
+        this.validateRegistration(session, row);
+      } catch (error) {
+        // This result is shared across both seats. Do not expose private
+        // validation details from the other participant's registration.
+        if (
+          error instanceof SealedOwnershipError ||
+          error instanceof SealedValidationError
+        )
+          return fail("sealed_registration_invalid");
+        throw error;
+      }
+      return true;
+    });
+  }
+  private completeIfReady(session: OwnedSession, phase: BuildPhase) {
+    if (
+      this.phaseSessions(session).every((other) =>
+        this.phaseReady(other, phase),
+      )
+    ) {
+      phase.state = "frozen";
+    }
+  }
+  private setSelection(
+    phase: BuildPhase,
+    slot: 0 | 1,
+    record: SealedDraftRecord,
+  ) {
+    const selections = phase.slots[slot].selected;
+    phase.slots[slot].selected = [
+      ...selections.filter((r) => r.side !== record.deck.side),
+      {
+        side: record.deck.side,
+        draftId: record.draftId,
+        draftVersion: record.version,
+      },
+    ];
+  }
+  private latestRegistration(
+    session: OwnedSession,
+    side: DeckSide,
+    excludeKey: string,
+  ): RegistrationRow | undefined {
+    const phases = allPhases(this.db, session.production.sessionId);
+    const index = phases.findIndex((p) => p.key === excludeKey);
+    for (const phase of phases
+      .slice(0, index < 0 ? phases.length : index)
+      .reverse()) {
+      if (!phase.key || phase.key === excludeKey || !phase.consumed) continue;
+      const row = phase.slots[session.participant].registrations.find(
+        (r) => r.side === side,
+      );
+      if (row) {
+        this.validateRegistration(session, row);
+        return row;
+      }
+    }
+    const row = this.registrations(session).find((r) => r.side === side);
+    if (row) this.validateRegistration(session, row);
+    return row;
+  }
+  private advanceBuild(
+    session: OwnedSession,
+    provided?: BuildPhase,
+  ): BuildPhase | undefined {
+    const id = session.production.sessionId,
+      phase = provided ?? loadPhase(this.db, id);
+    if (
+      !phase ||
+      phase.state !== "building" ||
+      phase.deadlineAt === undefined ||
+      this.nowMs() < phase.deadlineAt
+    )
+      return phase;
+    const settings = readBuildSettings(this.db, id)!;
+    for (const human of this.phaseSessions(session)) {
+      for (const side of this.phaseSides(human, phase)) {
+        const current = this.phaseRegistrations(human, phase).find(
+          (r) => r.side === side,
+        );
+        if (current) continue;
+        const selection = phase.slots[human.participant].selected.find(
+          (r) => r.side === side,
+        );
+        if (selection) {
+          try {
+            const draft = this.draft(human, selection.draftId);
+            if (
+              draft.version === selection.draftVersion &&
+              draft.deck.side === side
+            )
+              this.freezeDraft(human, draft, phase);
+          } catch (error) {
+            if (
+              !(error instanceof SealedSessionError) ||
+              (error.code !== "sealed_draft_not_found" &&
+                error.code !== "sealed_deck_invalid")
+            )
+              throw error;
+          }
+        }
+        if (
+          phase.key &&
+          settings.allowFallback &&
+          !this.phaseRegistrations(human, phase).some((r) => r.side === side)
+        ) {
+          const fallback = this.latestRegistration(human, side, phase.key);
+          if (fallback)
+            phase.slots[human.participant].registrations.push(fallback);
+        }
+      }
+    }
+    phase.state = "expired";
+    this.completeIfReady(session, phase);
+    savePhase(this.db, id, phase);
+    return phase;
+  }
+  private phaseView(session: OwnedSession, phase: BuildPhase): SealedBuildView {
+    const settings = readBuildSettings(this.db, session.production.sessionId)!;
+    const own = phase.slots[session.participant],
+      other = phase.slots[1 - session.participant]!;
+    const pvp = session.encounter.kind === "pvp";
+    const opponent = this.phaseSessions(session).find(
+      (s) => s.participant !== session.participant,
+    );
+    return {
+      settings,
+      phase: phase.key ? "between" : "initial",
+      state: phase.state,
+      poolVisible:
+        phase.state !== "cancelled" &&
+        (!!phase.key ||
+          settings.timing === "async" ||
+          phase.startedAt !== undefined),
+      ownReady: this.phaseReady(session, phase),
+      ownStarted: own.begun,
+      selectedDrafts: own.selected,
+      ...(pvp
+        ? {
+            opponentReady: !!opponent && this.phaseReady(opponent, phase),
+            opponentStarted: other.begun,
+          }
+        : {}),
+      ...(phase.startedAt !== undefined
+        ? { startedAt: new Date(phase.startedAt).toISOString() }
+        : {}),
+      ...(phase.deadlineAt !== undefined
+        ? { deadlineAt: new Date(phase.deadlineAt).toISOString() }
+        : {}),
+      ...(phase.key
+        ? {
+            previousMatchId: phase.key,
+            nextSide: this.phaseSides(session, phase)[0],
+            postponed: !!phase.postponed,
+            postponeAgreed:
+              phase.slots[0].postpone === true &&
+              (!pvp || phase.slots[1].postpone === true),
+            consumed: !!phase.consumed,
+            cancelAgreed:
+              phase.slots[0].cancel === true &&
+              (!pvp || phase.slots[1].cancel === true),
+          }
+        : {}),
+      ...(own.extension !== undefined
+        ? { ownExtensionMinutes: own.extension }
+        : {}),
+      ...(pvp && other.extension !== undefined
+        ? { opponentExtensionMinutes: other.extension }
+        : {}),
+    };
+  }
+  updateBuild(
+    owner: string,
+    id: string,
+    input: SealedBuildAction,
+  ): SealedSessionView {
+    this.expire();
+    return runSqliteTransaction(this.db, () => {
+      const session = this.owned(owner, id);
+      const phase = this.advanceBuild(session),
+        settings = readBuildSettings(this.db, id);
+      if (!phase || !settings || phase.consumed || phase.state === "cancelled")
+        return fail("sealed_registration_locked");
+      if (!phase.key && session.encounter.state !== "preparing")
+        fail("sealed_registration_locked");
+      if (
+        !input ||
+        typeof input !== "object" ||
+        Object.keys(input).some(
+          (k) =>
+            ![
+              "action",
+              "draftId",
+              "expectedVersion",
+              "minutes",
+              "side",
+            ].includes(k),
+        )
+      )
+        fail("sealed_request_invalid");
+      const own = phase.slots[session.participant],
+        pvp = session.encounter.kind === "pvp",
+        everyone = (
+          predicate: (slot: BuildPhase["slots"][number]) => boolean,
+        ) => predicate(phase.slots[0]) && (!pvp || predicate(phase.slots[1]));
+      if (input.action === "begin") {
+        if (phase.state === "expired") fail("sealed_build_expired");
+        if (pvp && phase.state === "waiting") fail("sealed_pvp_not_ready");
+        own.begun = true;
+        if (phase.state === "waiting" && everyone((slot) => slot.begun)) {
+          phase.state = "building";
+          phase.startedAt = this.nowMs();
+          phase.deadlineAt =
+            phase.startedAt +
+            (phase.key ? settings.betweenMinutes : settings.initialMinutes) *
+              60_000;
+        }
+      } else if (input.action === "select") {
+        this.requireBuilding(session);
+        if (typeof input.draftId !== "string")
+          return fail("sealed_request_invalid");
+        const draft = this.draft(session, input.draftId);
+        if (input.expectedVersion !== draft.version)
+          fail("sealed_version_conflict");
+        if (!this.phaseSides(session, phase).includes(draft.deck.side))
+          fail("sealed_side_not_required");
+        if (
+          this.phaseRegistrations(session, phase).some(
+            (r) => r.side === draft.deck.side,
+          )
+        )
+          fail("sealed_registration_locked");
+        this.setSelection(phase, session.participant, draft);
+      } else if (input.action === "unregister") {
+        this.requireBuilding(session);
+        if (input.side !== "corp" && input.side !== "runner")
+          return fail("sealed_request_invalid");
+        if (!this.phaseSides(session, phase).includes(input.side))
+          fail("sealed_side_not_required");
+        if (phase.key)
+          own.registrations = own.registrations.filter(
+            (r) => r.side !== input.side,
+          );
+        else
+          this.db
+            .prepare(
+              "DELETE FROM sealed_registrations WHERE session_id=? AND slot=? AND side=?",
+            )
+            .run(id, session.participant, input.side);
+        own.selected = own.selected.filter((r) => r.side !== input.side);
+      } else if (input.action === "extend") {
+        if (phase.state !== "expired") fail("sealed_registration_locked");
+        if (
+          input.minutes === undefined ||
+          !(phase.key ? [5, 10, 15] : [15, 30, 45, 60, 90]).includes(
+            input.minutes,
+          )
+        )
+          return fail("sealed_request_invalid");
+        own.extension = input.minutes;
+        if (everyone((slot) => slot.extension === input.minutes)) {
+          phase.state = "building";
+          phase.startedAt = this.nowMs();
+          phase.deadlineAt = phase.startedAt + input.minutes * 60_000;
+          for (const slot of phase.slots) {
+            delete slot.extension;
+            delete slot.cancel;
+            delete slot.postpone;
+          }
+        }
+      } else if (input.action === "cancel") {
+        if (!phase.key && phase.state === "frozen")
+          fail("sealed_registration_locked");
+        own.cancel = true;
+        if (!phase.key && everyone((slot) => slot.cancel === true)) {
+          phase.state = "cancelled";
+          releaseEncounterInTransaction(this.db, id, this.nowMs());
+        }
+      } else if (input.action === "postpone") {
+        if (!phase.key || phase.state === "expired")
+          fail("sealed_registration_locked");
+        own.postpone = true;
+      } else fail("sealed_request_invalid");
+      savePhase(this.db, id, phase);
+      return this.view(session);
+    });
+  }
+  /** HTTP calls only after confirming live, matching account consent for
+   * the same waiting phase. The committed instant is shared and idempotent. */
+  beginTogether(
+    owner: string,
+    id: string,
+    expectedPreviousMatchId: string | null,
+  ): SealedSessionView {
+    this.expire();
+    return runSqliteTransaction(this.db, () => {
+      const session = this.owned(owner, id);
+      const phase = this.advanceBuild(session),
+        settings = readBuildSettings(this.db, id);
+      if (!phase || !settings || phase.consumed || phase.state === "cancelled")
+        return fail("sealed_registration_locked");
+      if (phase.key !== (expectedPreviousMatchId ?? ""))
+        fail("sealed_request_conflict");
+      if (!phase.key && session.encounter.state !== "preparing")
+        fail("sealed_registration_locked");
+      if (phase.state === "expired") fail("sealed_build_expired");
+      if (phase.state === "waiting") {
+        phase.slots[0].begun = true;
+        if (session.encounter.kind === "pvp") phase.slots[1].begun = true;
+        phase.state = "building";
+        phase.startedAt = this.nowMs();
+        phase.deadlineAt =
+          phase.startedAt +
+          (phase.key ? settings.betweenMinutes : settings.initialMinutes) *
+            60_000;
+        savePhase(this.db, id, phase);
+      }
+      return this.view(session);
+    });
+  }
+  /** Called by the native series owner after it has verified the completed
+   * predecessor, next side, and absence of another admitted next game. */
+  openNextRound(
+    sessionId: string,
+    previousMatchId: string,
+    nextInitialSide: DeckSide,
+  ): void {
+    this.expire();
+    runSqliteTransaction(this.db, () => {
+      const settings = readBuildSettings(this.db, sessionId);
+      if (
+        !settings ||
+        settings.matchFormat === "rules_match" ||
+        !previousMatchId
+      )
+        fail("sealed_request_invalid");
+      const existing = loadPhase(this.db, sessionId, previousMatchId);
+      if (existing) {
+        if (existing.nextInitialSide !== nextInitialSide)
+          fail("sealed_request_conflict");
+        return;
+      }
+      const account = this.accountParticipants(sessionId)[0];
+      if (!account) return fail("sealed_session_not_found");
+      const session = this.owned(account.account_id, sessionId);
+      if (session.encounter.matchId !== previousMatchId)
+        fail("sealed_request_conflict");
+      const last = loadPhase(this.db, sessionId);
+      if (last?.key && !last.consumed) fail("sealed_request_conflict");
+      const phase = newPhase(previousMatchId, settings!, nextInitialSide);
+      if (!settings!.deckChange) phase.state = "frozen";
+      savePhase(this.db, sessionId, phase);
+    });
+  }
+  confirmRoundPostponed(sessionId: string, previousMatchId: string): void {
+    runSqliteTransaction(this.db, () => {
+      const phase = loadPhase(this.db, sessionId, previousMatchId);
+      const account = this.accountParticipants(sessionId)[0];
+      if (!phase || !account || phase.consumed)
+        return fail("sealed_registration_locked");
+      if (phase.postponed) return;
+      const session = this.owned(account.account_id, sessionId);
+      if (
+        !phase.slots[0].postpone ||
+        (session.encounter.kind === "pvp" && !phase.slots[1].postpone)
+      )
+        fail("sealed_pvp_not_ready");
+      // Native leader has already persisted the agreed postponement before
+      // calling this; that agreement, not a later wall clock, is authority.
+      phase.postponed = true;
+      delete phase.deadlineAt;
+      if (phase.state !== "frozen") phase.state = "building";
+      savePhase(this.db, sessionId, phase);
+    });
+  }
+  prepareNextRound(
+    sessionId: string,
+    previousMatchId: string,
+    nextInitialSide: DeckSide,
+  ) {
+    this.openNextRound(sessionId, previousMatchId, nextInitialSide);
+    return runSqliteTransaction(this.db, () => {
+      const settings = readBuildSettings(this.db, sessionId)!;
+      const account = this.accountParticipants(sessionId)[0];
+      if (!account) return fail("sealed_session_not_found");
+      const session = this.owned(account.account_id, sessionId);
+      const phase = this.advanceBuild(
+        session,
+        loadPhase(this.db, sessionId, previousMatchId),
+      );
+      if (
+        !phase ||
+        phase.state !== "frozen" ||
+        phase.nextInitialSide !== nextInitialSide
+      )
+        return fail("sealed_pvp_not_ready");
+      const build = this.phaseView(session, phase);
+      if (
+        !phase.consumed &&
+        (build.cancelAgreed || (build.postponeAgreed && !phase.postponed))
+      )
+        fail("sealed_registration_locked");
+      {
+        const pair: Partial<Record<DeckSide, DeckSnapshot>> = {};
+        for (const participant of this.phaseSessions(session)) {
+          const side = this.phaseSides(participant, phase)[0]!;
+          const row = settings.deckChange
+            ? this.phaseRegistrations(participant, phase).find(
+                (r) => r.side === side,
+              )
+            : this.latestRegistration(participant, side, phase.key);
+          if (!row) return fail("sealed_registration_invalid");
+          pair[side] = this.validateRegistration(participant, row);
+        }
+        if (session.encounter.kind === "solo") {
+          const side = opposite(nextInitialSide);
+          pair[side] = this.botSnapshotForSide(session, side);
+        }
+        if (!pair.runner || !pair.corp)
+          return fail("sealed_registration_invalid");
+        const checked = { runner: pair.runner, corp: pair.corp };
+        if (phase.frozenPair) {
+          if (
+            JSON.stringify(phase.frozenPair) !== JSON.stringify(checked) ||
+            !phase.nextMatchId
+          )
+            fail("sealed_registration_invalid");
+        } else {
+          phase.frozenPair = checked;
+          phase.nextMatchId = "match_" + randomBytes(16).toString("hex");
+          savePhase(this.db, sessionId, phase);
+        }
+      }
+      return {
+        sessionId,
+        matchId: phase.nextMatchId!,
+        initialSide: nextInitialSide,
+        ...phase.frozenPair,
+        ...(session.encounter.kind === "pvp" ? { pvp: true as const } : {}),
+      };
+    });
+  }
+  /** Recovery only: a native predecessor linkage proves a previously
+   * prepared admission; never allocate a round or mutate the expiry ledger. */
+  recoverNextRound(
+    sessionId: string,
+    previousMatchId: string,
+    nextInitialSide: DeckSide,
+  ) {
+    return runSqliteTransaction(this.db, () => {
+      const phase = loadPhase(this.db, sessionId, previousMatchId);
+      if (
+        !phase?.frozenPair ||
+        !phase.nextMatchId ||
+        phase.nextInitialSide !== nextInitialSide ||
+        phase.state !== "frozen"
+      )
+        return fail("sealed_registration_invalid");
+      const accounts = this.accountParticipants(sessionId);
+      if (accounts.length !== 1 && accounts.length !== 2)
+        return fail("sealed_registration_invalid");
+      return {
+        sessionId,
+        matchId: phase.nextMatchId,
+        initialSide: nextInitialSide,
+        ...phase.frozenPair,
+        ...(accounts.length === 2 ? { pvp: true as const } : {}),
+      };
+    });
+  }
+  confirmNextRoundCreated(
+    sessionId: string,
+    previousMatchId: string,
+    matchId: string,
+  ): void {
+    runSqliteTransaction(this.db, () => {
+      const phase = loadPhase(this.db, sessionId, previousMatchId);
+      if (!phase || phase.nextMatchId !== matchId || !phase.frozenPair)
+        return fail("sealed_request_conflict");
+      phase.consumed = true;
+      savePhase(this.db, sessionId, phase);
+    });
+  }
+  confirmRetryCreated(
+    _sessionId: string,
+    _previousMatchId: string,
+    _matchId: string,
+  ): void {
+    // The common ledger and authoritative native series own the current match
+    // pointer. No deckbuilding phase or replacement snapshot for a retry.
+  }
+
   private requireBuilding(session: OwnedSession) {
-    if (session.encounter.state !== "preparing")
+    const phase = this.advanceBuild(session);
+    if (!phase) {
+      if (session.encounter.state !== "preparing")
+        fail("sealed_registration_locked");
+      return;
+    }
+    if (phase.state === "waiting") fail("sealed_build_not_started");
+    if (phase.state === "expired") fail("sealed_build_expired");
+    if (
+      phase.state !== "building" ||
+      phase.consumed ||
+      (!phase.key && session.encounter.state !== "preparing") ||
+      (phase.key &&
+        !readBuildSettings(this.db, session.production.sessionId)?.deckChange)
+    )
       fail("sealed_registration_locked");
   }
   private requireSide(session: OwnedSession, side: DeckSide) {
@@ -1177,6 +1906,9 @@ export class SealedSessionService {
     )
       fail("sealed_request_invalid");
     this.requireSide(session, input.side);
+    const phase = loadPhase(this.db, session.production.sessionId);
+    if (phase?.key && input.side !== this.phaseSides(session, phase)[0])
+      fail("sealed_side_not_required");
     const own = ownSealedCards(session.production, session.participant);
     const cards = validateSealedOwnership(input.cards, input.side, own);
     const context = this.context(session.production);
@@ -1333,10 +2065,16 @@ export class SealedSessionService {
       return true;
     });
   }
-  private summary(session: OwnedSession): SealedSessionSummary {
+  private summary(
+    session: OwnedSession,
+    phase = this.advanceBuild(session),
+  ): SealedSessionSummary {
     const pvp = session.encounter.kind === "pvp";
+    const build = phase ? this.phaseView(session, phase) : undefined;
     let opponentReady = false;
-    if (pvp) {
+    // A phase already supplies both readiness flags. In particular, a cancelled
+    // phase has released the encounter and must not reopen it for the peer.
+    if (pvp && !build) {
       const other = this.accountParticipants(session.production.sessionId).find(
         (row) => row.slot !== session.participant,
       );
@@ -1363,7 +2101,10 @@ export class SealedSessionService {
       sessionId: session.production.sessionId,
       createdAt: session.createdAt,
       initialSide: session.initialSide,
-      status: this.ready(session) ? "registered" : "building",
+      status: (build ? build.state === "frozen" : this.ready(session))
+        ? "registered"
+        : "building",
+      ...(build ? { build } : {}),
       serverTime: new Date(this.nowMs()).toISOString(),
       ...(session.encounter.matchId
         ? { matchId: session.encounter.matchId }
@@ -1371,34 +2112,51 @@ export class SealedSessionService {
       ...(session.encounter.expiresAtMs !== null
         ? { expiresAt: new Date(session.encounter.expiresAtMs).toISOString() }
         : {}),
-      ...(pvp ? { pvp: true, opponentReady } : {}),
+      ...(pvp
+        ? { pvp: true, opponentReady: build?.opponentReady ?? opponentReady }
+        : {}),
     };
   }
   private view(session: OwnedSession): SealedSessionView {
+    const phase = this.advanceBuild(session);
+    const summary = this.summary(session, phase);
+    const visible = !summary.build || summary.build.poolVisible;
     const pool = session.production.pools[session.participant];
     const ids = new Set(pool.boosterIds);
-    const registrations: SealedRegistrationView[] = this.registrations(
+    const registrations: SealedRegistrationView[] = this.phaseRegistrations(
       session,
+      phase,
     ).map((r) => ({
       side: r.side,
       draftId: r.draft_id,
       draftVersion: r.draft_version,
     }));
     return {
-      ...this.summary(session),
+      ...summary,
       recipe: session.production.recipe,
       participant: session.participant,
-      poolId: pool.poolId,
-      requiredSides: [...pool.diagnostics.requiredSides],
+      poolId: visible ? pool.poolId : "",
+      requiredSides: phase?.key
+        ? this.phaseSides(session, phase)
+        : [...pool.diagnostics.requiredSides],
       matchCardPool: session.production.matchCardPool,
-      boosterCards: session.production.boosters.filter((p) =>
-        ids.has(p.packId),
-      ),
-      vitalPack: pool.vitalPack,
-      possession: pool.possession,
-      diagnostics: pool.diagnostics,
-      drafts: this.drafts(session),
-      registrations,
+      boosterCards: visible
+        ? session.production.boosters.filter((p) => ids.has(p.packId))
+        : [],
+      vitalPack: visible ? pool.vitalPack : null,
+      possession: visible ? pool.possession : [],
+      diagnostics: visible
+        ? pool.diagnostics
+        : {
+            corpCards: 0,
+            runnerCards: 0,
+            agendaPoints: 0,
+            requiredSides: pool.diagnostics.requiredSides,
+            missingRequiredDeck: false,
+            reviewedBreakerCopies: { wall: 0, "code-gate": 0, sentry: 0 },
+          },
+      drafts: visible ? this.drafts(session) : [],
+      registrations: visible ? registrations : [],
     };
   }
 }

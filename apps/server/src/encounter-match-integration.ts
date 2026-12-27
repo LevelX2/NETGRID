@@ -219,6 +219,10 @@ export function configureEncounterStorage(
     const run = finalizerTail.then(async () => {
       for (const expired of storage.expire(now())) {
         if (expired.matchId) {
+          // A committed successor and its predecessor link outrank an old
+          // saved deadline. Repair only the native durable child, never create
+          // a new game on expiry or maintenance.
+          if(expired.mode==="sealed"&&await service.reconcileSealedSuccessor(expired.matchId))continue;
           const priorMatch = await service.overviewMatchRecord(expired.matchId);
           if (
             expired.retentionKind === "preparation" &&
@@ -324,6 +328,13 @@ export function configureEncounterStorage(
           );
         }
       }
+      for(const row of storage.listOpen(now())) {
+        if(row.mode!=="sealed"||!row.matchId)continue;
+        const record=await service.overviewMatchRecord(row.matchId);
+        if(!record)continue;
+        if(record.match.series?.nextMatchId)await service.reconcileSealedSuccessor(row.matchId);
+        else if(record.match.series?.previousMatchId)await service.reconcileSealedSuccessor(record.match.series.previousMatchId);
+      }
       await finalizeDue();
       for (const row of storage.listOpen(now())) {
         if (!row.matchId) continue;
@@ -346,5 +357,5 @@ export function configureEncounterStorage(
     sweepTail = run.catch(() => {});
     return run;
   };
-  return { sweep, finalizeDue };
+  return { sweep, finalizeDue, forgetSave:(matchId:string)=>previousSaves.delete(matchId) };
 }

@@ -1080,8 +1080,8 @@ describe("explicit S4 peer confirmation", () => {
     const body = io.postJson.mock.calls[0]?.[1];
     expect(body).not.toHaveProperty("corpAiVariant");
     expect(body).not.toHaveProperty("lobbyOptions");
+    expect(body).not.toHaveProperty("countdownSeconds");
     expect(body).toMatchObject({
-      countdownSeconds: 5,
       settings: {
         traceRulesProfile: "modern_open",
         playerClock: { mode: "none" },
@@ -1106,5 +1106,26 @@ describe("explicit S4 peer confirmation", () => {
       mode: "human_vs_human",
     });
     expect(ui.deckPairPayload).not.toHaveBeenCalled();
+  });
+});
+
+
+describe("S5 sealed successor admission", () => {
+  it("confirms only the account-bound predecessor, waits for peer, and opens the returned next side", async () => {
+    const ui = setup(true), failure = vi.fn();
+    const getReady = vi.fn(() => "fresh-prior-ready");
+    ui.options.getAccountResumeReadyId = getReady;
+    const view = { ...readySealed("corp"), pvp: true, matchId: "completed-prior", build: {
+      settings: {timing:"sync",initialMinutes:30,deckChange:true,betweenMinutes:10,allowFallback:true,matchFormat:"two_game_side_swap",gamesPlanned:4}, phase:"between",state:"frozen",poolVisible:true,ownReady:true,opponentReady:true,ownStarted:true,selectedDrafts:[], previousMatchId:"completed-prior",nextSide:"runner"
+    }} as const;
+    io.postJson.mockResolvedValueOnce({awaitingPeer:true});
+    expect(await matchEntry(ui.options).createSealedMatch(view,"maestro",failure)).toBe(false);
+    expect(getReady).toHaveBeenCalledWith("completed-prior");
+    expect(io.postJson).toHaveBeenCalledWith(`/api/account/sealed/${view.sessionId}/next`,{readyId:"fresh-prior-ready"},"csrf-a");
+    expect(ui.sessionState.getSnapshot().session).toBeNull();
+    const created={...sealedCreated("runner"),mode:"human_vs_human" as const};
+    io.postJson.mockResolvedValueOnce(created);
+    expect(await matchEntry(ui.options).createSealedMatch(view,"maestro",failure)).toBe(true);
+    expect(ui.sessionState.getSnapshot().session).toMatchObject({matchId:created.matchId,side:"runner"});
   });
 });

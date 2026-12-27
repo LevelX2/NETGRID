@@ -7,6 +7,7 @@ import {
   SEALED_VITAL_PROFILES,
   type SealedFeasibility,
   type SealedSessionView,
+  type SealedBuildSettings,
 } from "@netgrid/decks";
 import { runtimeRandomId } from "../../lib/runtime-id";
 import { AccountClientError } from "../account/account-client";
@@ -55,6 +56,31 @@ export function SealedStartPanel({
   });
   const [vital, setVital] = useState<SealedVitalSelection>("original-vital");
   const [prepareSwap, setPrepareSwap] = useState(swap);
+  const [gamesPlanned, setGamesPlanned] = useState(swap ? 2 : 1);
+  const [buildMode, setBuildMode] =
+    useState<SealedBuildSettings["timing"]>("sync");
+  const [buildMinutes, setBuildMinutes] =
+    useState<SealedBuildSettings["initialMinutes"]>(30);
+  const [allowDeckSwitch, setAllowDeckSwitch] = useState(false);
+  const [betweenBuildMinutes, setBetweenBuildMinutes] =
+    useState<SealedBuildSettings["betweenMinutes"]>(10);
+  const [allowFallback, setAllowFallback] = useState(false);
+  const buildSettings: SealedBuildSettings = {
+    timing: buildMode,
+    initialMinutes: buildMinutes,
+    matchFormat:
+      gamesPlanned === 1
+        ? "rules_match"
+        : prepareSwap
+          ? "two_game_side_swap"
+          : "fixed_pairing_repeat",
+    ...(gamesPlanned > 1
+      ? { gamesPlanned: gamesPlanned as 2 | 3 | 4 | 5 | 6 }
+      : {}),
+    deckChange: gamesPlanned > 1 && allowDeckSwitch,
+    betweenMinutes: betweenBuildMinutes,
+    allowFallback: gamesPlanned > 1 && allowDeckSwitch && allowFallback,
+  };
   const [opponent, setOpponent] = useState<"solo" | "pvp">("solo");
   const [proposal, setProposal] = useState<SealedProposalView>();
   const [refreshKey, setRefreshKey] = useState(0);
@@ -73,7 +99,7 @@ export function SealedStartPanel({
     initialSide,
     prepareSwap,
   );
-  const key = JSON.stringify([recipe, initialSide, opponent]);
+  const key = JSON.stringify([recipe, initialSide, opponent, buildSettings]);
   const total = sealedBoosterTotal(products);
   const feasibility = preview?.key === key ? preview.result : undefined;
   const valid = total >= 120 && total <= 240 && format === "unlimited";
@@ -144,14 +170,128 @@ export function SealedStartPanel({
             data-testid="sealed-preparation-sides"
             value={prepareSwap ? "side-swap" : "fixed"}
             disabled={busy}
-            onChange={(event) =>
-              setPrepareSwap(event.currentTarget.value === "side-swap")
-            }
+            onChange={(event) => {
+              const next = event.currentTarget.value === "side-swap";
+              setPrepareSwap(next);
+              if (next && gamesPlanned === 1) setGamesPlanned(2);
+            }}
           >
             <option value="fixed">{t("fixedPreparation")}</option>
             <option value="side-swap">{t("swapPreparation")}</option>
           </select>
         </label>
+        <label>
+          {t("seriesGames")}
+          <select
+            data-testid="sealed-series-games"
+            value={gamesPlanned}
+            disabled={busy}
+            onChange={(event) =>
+              setGamesPlanned(Number(event.currentTarget.value))
+            }
+          >
+            {[1, 2, 3, 4, 5, 6]
+              .filter((n) => n > 1 || !prepareSwap)
+              .map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
+          </select>
+        </label>
+        <label>
+          {t("buildMode")}
+          <select
+            data-testid="sealed-build-mode"
+            value={buildMode}
+            disabled={busy}
+            onChange={(event) =>
+              setBuildMode(
+                event.currentTarget.value as SealedBuildSettings["timing"],
+              )
+            }
+          >
+            <option value="sync">{t("sync")}</option>
+            <option value="async">{t("async")}</option>
+          </select>
+        </label>
+        {buildMode === "sync" ? (
+          <label>
+            {t("buildMinutes")}
+            <select
+              data-testid="sealed-build-minutes"
+              value={buildMinutes}
+              disabled={busy}
+              onChange={(event) =>
+                setBuildMinutes(
+                  Number(
+                    event.currentTarget.value,
+                  ) as SealedBuildSettings["initialMinutes"],
+                )
+              }
+            >
+              {[15, 30, 45, 60, 90].map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : null}
+        {gamesPlanned > 1 ? (
+          <label>
+            {t("deckSwitch")}
+            <select
+              data-testid="sealed-deck-switch"
+              value={allowDeckSwitch ? "switch" : "fixed"}
+              disabled={busy}
+              onChange={(event) =>
+                setAllowDeckSwitch(event.currentTarget.value === "switch")
+              }
+            >
+              <option value="fixed">{t("fixedDecks")}</option>
+              <option value="switch">{t("switchDecks")}</option>
+            </select>
+          </label>
+        ) : null}
+        {gamesPlanned > 1 && allowDeckSwitch ? (
+          <>
+            {buildMode === "sync" ? (
+              <label>
+                {t("betweenMinutes")}
+                <select
+                  data-testid="sealed-between-minutes"
+                  value={betweenBuildMinutes}
+                  disabled={busy}
+                  onChange={(event) =>
+                    setBetweenBuildMinutes(
+                      Number(
+                        event.currentTarget.value,
+                      ) as SealedBuildSettings["betweenMinutes"],
+                    )
+                  }
+                >
+                  {[5, 10, 15].map((n) => (
+                    <option key={n} value={n}>
+                      {n}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : null}
+            <label>
+              <input
+                type="checkbox"
+                checked={allowFallback}
+                disabled={busy}
+                onChange={(event) =>
+                  setAllowFallback(event.currentTarget.checked)
+                }
+              />
+              {t("fallbackAgreement")}
+            </label>
+          </>
+        ) : null}
         {SEALED_BOOSTER_PROFILES.map((profile) => (
           <label key={profile.setId}>
             <span>
@@ -288,7 +428,7 @@ export function SealedStartPanel({
               );
               if (opponent === "pvp") {
                 const result = await proposeSealed(
-                  { requestId, recipe, initialSide },
+                  { requestId, recipe, initialSide, buildSettings },
                   csrf,
                 );
                 confirmSealedRequest(
@@ -302,7 +442,7 @@ export function SealedStartPanel({
                 }
               } else {
                 const result = await createSealed(
-                  { requestId, recipe, initialSide },
+                  { requestId, recipe, initialSide, buildSettings },
                   csrf,
                 );
                 confirmSealedRequest(

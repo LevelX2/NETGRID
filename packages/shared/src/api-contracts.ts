@@ -244,6 +244,8 @@ export type ApiSeriesResultSummary = {
   inactivityUntil?: string;
   nextAvailable: boolean;
   nextMatchId?: string;
+  sealedSessionId?: string;
+  postponedUntil?: string;
 };
 
 export type ApiGameResultSummary = {
@@ -680,7 +682,7 @@ export type ApiSidePayload = {
   matchPauseRequest?: ApiMatchPauseRequest;
   matchInactivityWarning?: ApiMatchInactivityWarning;
   canAbortWithoutRating?: true;
-  seriesGame?: Pick<ApiSeriesResultSummary, "gameNumber" | "gamesPlanned">;
+  seriesGame?: Pick<ApiSeriesResultSummary, "gameNumber" | "gamesPlanned" | "sealedSessionId">;
   matchChatAvailable?: true;
   cardOrders?: BoardCardOrders;
   deckIcons?: Record<Side, DeckIconId>;
@@ -745,7 +747,7 @@ export type ApiServerMessage =
   | { type: "window_hold_rejected"; payload: ApiUserErrorPayload }
   | { type: "account_ready"; payload: { serverTime: string; readyId: string } }
   | { type: "account_resume_probe"; payload: { nonce: string; matchId: string } }
-  | { type: "account_match_resumed"; payload: ApiJoinMatchResponse & { resumedBy: Side } }
+  | { type: "account_match_resumed"; payload: ApiJoinMatchResponse & { resumedBy: Side; resumedFromMatchId?: string } }
   | { type: "ai_failure"; payload: ApiAiFailureNotice }
   | { type: "match_chat"; payload: ApiMatchChatUpdate }
   | { type: "card_order_rejected"; payload: ApiUserErrorPayload }

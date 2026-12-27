@@ -2,6 +2,7 @@ import { fullStorageQuote } from "./MatchInterruptionNotice";
 import {
   sealedSoloReady,
   sealedPvpReady,
+  sealedNextReady,
   sealedPvpStartPayload,
   sealedSoloStartPayload,
   type SealedSoloPreparation,
@@ -381,18 +382,26 @@ export function matchEntry({
     if (!request) return false;
     try {
       setNotice("");
+      const between = view.build?.phase === "between";
+      const targetSide = between ? view.build?.nextSide : view.initialSide;
       if (
         !accountSession.account ||
         !accountSession.csrfToken ||
         host.practice ||
-        !(view.pvp ? sealedPvpReady(view) : sealedSoloReady(view))
+        !(between
+          ? sealedNextReady(view)
+          : view.pvp
+            ? sealedPvpReady(view)
+            : sealedSoloReady(view))
       ) {
         onError("sealed_registration_invalid");
         return false;
       }
       let created: CreateMatchResponse | { awaitingPeer: true };
       const readyId = view.pvp
-        ? getAccountResumeReadyId?.(view.sessionId)
+        ? getAccountResumeReadyId?.(
+            between ? view.build!.previousMatchId! : view.sessionId,
+          )
         : undefined;
       if (view.pvp && !readyId) {
         onError("sealed_start_offline");
@@ -400,20 +409,26 @@ export function matchEntry({
       }
       try {
         created = await postJson<CreateMatchResponse | { awaitingPeer: true }>(
-          "/api/matches",
-          view.pvp
-            ? sealedPvpStartPayload(view, readyId!, displayName)
-            : sealedSoloStartPayload(
-                view,
-                corpBot,
-                displayName,
-                traceRulesProfile,
-                {
-                  playerClockMode,
-                  playerClockMinutes,
-                  playerClockGraceSeconds,
-                },
-              ),
+          between
+            ? `/api/account/sealed/${encodeURIComponent(view.sessionId)}/next`
+            : "/api/matches",
+          between
+            ? readyId
+              ? { readyId }
+              : {}
+            : view.pvp
+              ? sealedPvpStartPayload(view, readyId!, displayName)
+              : sealedSoloStartPayload(
+                  view,
+                  corpBot,
+                  displayName,
+                  traceRulesProfile,
+                  {
+                    playerClockMode,
+                    playerClockMinutes,
+                    playerClockGraceSeconds,
+                  },
+                ),
           accountSession.csrfToken,
         );
       } catch {
@@ -431,11 +446,11 @@ export function matchEntry({
       }
       if (
         !created.matchId ||
-        created.hostSide !== view.initialSide ||
+        created.hostSide !== targetSide ||
         created.mode !==
           (view.pvp
             ? "human_vs_human"
-            : view.initialSide === "runner"
+            : targetSide === "runner"
               ? "human_runner_vs_corp_ai"
               : "human_corp_vs_runner_ai") ||
         !created.hostSessionToken

@@ -2,6 +2,67 @@
 
 **Stand 27.12.2026 · Umsetzung als Projekt SEALD 1 freigegeben.** Diese Fassung aktualisiert das [fachlich freigegebene Konzept v0.4](https://github.com/LevelX2/NETGRID/blob/a50e16668670640dbcbab22fd48ae758258efb02/docs/architecture/deck-library/sealed-mvp.md). Die Freigabe umfasst die fünf Arbeitspakete S1 bis S5.
 
+## Aktueller MVP-Vertrag
+
+Die [Konzeptfassung v0.5](https://github.com/LevelX2/NETGRID/blob/83934ebca4ee6970293021e27216ea586e8669c5/docs/architecture/deck-library/sealed-mvp.md) dokumentiert die ursprünglichen Entscheidungen und Berechnungen.
+
+Sealed ist eine Kartenbeschaffung vor einer normalen Unlimited-Partie für zwei
+Teilnehmer. Beide Pools werden einmal aus derselben vorab bestätigten Rezeptur
+produziert, bleiben der ursprünglichen Person zugeordnet und werden niemals
+durch Seitenwechsel, Deckwechsel, Wiederaufnahme oder technische Wiederholung
+erneuert. Standard: zehn Originalbooster mit Original-Vital-Pack, alternativ
+geprüfte andere Produkte/Packprofile oder ohne Pack. Das Profilgate erkennt
+mathematisch unmögliche Rezepte; es gleicht tatsächliche Pools nicht nach
+Stärke aus. Die Deckregeln (45 Karten, 18 Agendapunkte bei genau 45, sieben
+Siegpunkte) und die Engine bleiben unverändert.
+
+- [S1 Generator](sealed-generator-s1.md): alle sechs Produkte, vollständige
+  gemeinsame Bögen, getrennte Zufallsströme und reproduzierbare Zuteilung.
+- [S2 Pool und Editor](sealed-session-s2.md): eigener Pool, Varianten,
+  Versionsbindung und explizite Registrierung. Matchentwürfe belasten die
+  persönliche Deckbibliothek nicht.
+- [S3 Solo](sealed-solo-s3.md): reproduzierbarer Deckbau für das Gegenüber,
+  normaler Spielbot und private Matchbindung.
+- [S4 Persistenz](sealed-persistence-s4.md): zwei echte Account-Slots,
+  gemeinsame Kontoreservierung und bewusste Pause. Fünf Begegnungen je Konto,
+  eine aktive Partie, Serie zählt einmal. Standardaufbewahrung 100 Tage;
+  bestehende technische Fristen und Zusagen bleiben getrennt. Constructed darf
+  bei voller Speicherquote weiterhin normal starten, aber nicht zusätzlich
+  bewusst gespeichert werden.
+- [S5 Serien, Bauzeiten und Wiederanlauf](sealed-series-s5.md): synchrone
+  und asynchrone Vorbereitung, feste oder abwechselnde Seiten, optionaler
+  Deckwechsel zwischen abgeschlossenen Spielen, gemeinsame Vertagung und
+  crashsicherer Folgestart. Die native Matchserie ist die Ergebnisautorität.
+
+Initialer synchroner Deckbau: Standard 30 Minuten, 15/45/60/90 auswählbar.
+Beide angemeldeten Menschen bestätigen einen gemeinsamen Live-Beginn; der
+Server öffnet beide Pools gleichzeitig und speichert eine absolute Frist.
+Asynchron entfällt diese Uhr. Die normale Spieluhr beginnt erst in der Partie.
+Nur gültige vor Ablauf ausgewählte Deckentwürfe können beim Ablauf registriert
+werden; andernfalls bedarf es einer gemeinsam vereinbarten Verlängerung oder
+eines Abbruchs. Alte aktive und bereits gespeicherte Partien behalten ihre
+Deckstände.
+
+Standard in Serien sind feste Decks, bei Seitenwechsel wird anfangs je ein
+Deck pro Seite registriert. Optional vor der Zuteilung vereinbarter Wechsel
+öffnet nach tatsächlichem Abschluss die nächste eigene Seite. Synchroner Zwischenbau:
+10 Minuten (5/15 möglich), asynchron auch ohne Bauuhr, vorher ausdrücklich vereinbarte zulässige
+Ausgangsliste derselben Seite als optionale Fristfalllösung. Gemeinsame
+Vertagung schützt die Serie vor der fünfminütigen Offlinefrist vor dem
+Folgespiel, auch nach Neustart; ohne gemeinsame Vereinbarung gilt diese
+in unveränderter Form. Eine gespeicherte Partie ist keine zwischenzeitlich
+editierbare Runde. Eine technische Wiederholung behält dieselben Seiten und
+exakt die gebundenen Decks. Kontobindungen, Match-ID, Vorgänger und Decksnapshot
+sind in einer erneuten Anfrage eindeutig, abgeschlossene Replays bleiben
+unverändert.
+
+Die [englische Nutzerdokumentation](../../wiki/Sealed.md) beschreibt den
+Spielerablauf, während die übrigen Abschnitte dieser Seite die historischen
+Entscheidungen, Rechnungen, Details und Abnahmekriterien der Konzeptfassung
+dokumentieren. Bei Abweichungen führt dieses aktuelle Kapitel zusammen mit
+den konkreten Implementierungsverträgen. Tatsächliche Browserbedienung und
+persönliche Menschenpartien sind gesonderte lokale Abnahmepunkte.
+
 **Ziel** ist eine erste spielbare Limited-Funktion innerhalb der bestehenden Matchvorbereitung. Schon im ersten spielbaren Stand kann eine Person als Runner oder Corp gegen einen Bot antreten. Der Deckbau-Bot stellt das gegnerische Deck zusammen. Der ausgewählte Spielbot übernimmt anschließend die Partie.
 
 **Neu in v0.5** sind die Prüfung der Rezeptur für alle benötigten Decks, Empfehlungen für Chrysalid Matrix, getrennte Speicherplätze für Matchentwürfe und persönliche Decks sowie eine konfigurierbare Aufbewahrungsdauer für bewusst gespeicherte Begegnungen. Abschnitt 8 beschreibt die Bots, Abschnitt 9 die Reihenfolge der fünf Arbeitspakete. Die Prüfgrundlage steht in Abschnitt 11.
@@ -364,7 +425,7 @@ Speicherbedarf: Pooldaten bestehen im Wesentlichen aus IDs, Mengen, Profil-/Prod
 
 ## 7. Technische Umsetzung und Wiederverwendung
 
-Die technische Dokumentation erläutert [Generator und Profile (S1)](sealed-generator-s1.md) sowie [private Vorbereitung, Deckeditor und Registrierung (S2)](sealed-session-s2.md).
+Die technische Dokumentation erläutert [Generator und Profile (S1)](sealed-generator-s1.md) sowie [private Vorbereitung, Deckeditor und Registrierung (S2)](sealed-session-s2.md). Die Verträge für S3 bis S5 sind im aktuellen MVP-Kapitel verlinkt.
 
 | Vorhandene Komponente (Referenzcommit) | Wiederverwendung / Änderung |
 |---|---|
@@ -451,7 +512,7 @@ S2 liefert die für S3 nötige dauerhafte Pool- und Deckbindung. S4 vervollstän
 - **Spielbarkeit:** gezielt je eine erfolgreiche PvP-Testpartie und Solo-Partie pro Spielseite, Standard-Zwei-Partien-Seitenwechselserie, feste Wiederholungsserie und Vier-Partien-Serie mit Wechsel/Pause. Stichprobe Original, Proteus, enger Chrysalid-Pool und gemischtes modernes Set; ohne Pack sowie mit validierten Profilen. Funktionale Schwächen erfassen, nicht alle Pools gleich stark machen. Nur fehlerhafte Fälle neu ausführen.
 - **Regression:** paketnahe Tests der tatsächlich angefassten Funktionen, gezielte Typechecks und bestehende Match-/Replay-Prüfungen nach `docs/runbooks/testing.md`. Keine neue Volltestserie allein wegen dieses Vorschlags; Gesamt-/Releaseprüfungen gemäß Projektfreigaben.
 
-**Stand der Nachweise.** Die Rechnungen in Abschnitt 4.4 betreffen die Agenda-Verteilung. Sie belegen weder die praktische Deckqualität noch die Funktionsfähigkeit eines Generators. Die konkreten Kandidaten der Vital-Profile, die Spielbarkeit der Bot-Decks, der Speicherbedarf und die Wiederaufnahme über zwei Konten bleiben praktisch zu prüfen. Für v0.5 wurden keine Produktfunktionen umgesetzt und keine Partien gespielt.
+**Stand der Nachweise.** Die Rechnungen in Abschnitt 4.4 betreffen die Agenda-Verteilung. Sie belegen weder die praktische Deckqualität noch die Funktionsfähigkeit eines Generators. Die konkreten Kandidaten der Vital-Profile, die Spielbarkeit der Bot-Decks, der Speicherbedarf und die Wiederaufnahme über zwei Konten bleiben praktisch zu prüfen. Zum historischen Stand v0.5 waren noch keine Produktfunktionen umgesetzt und keine Partien gespielt. Die späteren gezielten S1–S5-Nachweise sind in den aktuellen Implementierungsverträgen getrennt nachvollziehbar.
 
 ## 10. Entscheidungsstand und offene Vorschläge
 
@@ -462,7 +523,7 @@ S2 liefert die für S3 nötige dauerhafte Pool- und Deckbindung. S4 vervollstän
 | D3 – Produkte | Alle sechs; Original-Muster A–D und vorgeschlagene seitenspezifische Slots anderer Sets; tatsächliche Rarities aus CardSpecs; Classic 52 für Booster. |
 | D4 – Poolumfang | Standard 150 zufällige Karten (10 × 15), kompakt 120, groß 180; mindestens 120, vorläufig maximal 240. Optional zusätzliches Vital Pack. Default-Vorschlag 10 Originalbooster + Original Vital. |
 | D5 – Spielfluss | Vorhandene Startmaske, ein unveränderlicher Pool pro Teilnehmer. Die zufällige Anfangsseite steht vor dem Deckbau fest. Die erste spielbare Fassung enthält Solo auf beiden Seiten. Danach folgen PvP, Serien und Wechsel. |
-| D6 – Stand | Mindestkonzept v0.5 vom 27.12.2026. Die Umsetzung ist als Projekt SEALD 1 beauftragt. Keine Release- oder Deploymentfreigabe. |
+| D6 – Stand | Mindestkonzept v0.5 vom 27.12.2026. Gesonderte Freigabe und Implementierungsfolge S1–S5, siehe aktuelles Vertragskapitel. Keine Release- oder Deploymentfreigabe. |
 | D7 – Deckbautiming | Synchron mit gemeinsam startender Frist oder asynchron ohne Frist. Fertigstatus getrennt vom Live-Spielstart; vorhandene Uhren erst beim Match. Fristablauf und gemeinsame Verlängerung gemäß 6.2. |
 | D8 – Matchgebundener Editor | Mehrere private Entwürfe im normalen Deckformat. Nur eine ausdrücklich angelegte persönliche Kopie belegt einen Bibliotheksplatz. Der Server prüft jede Registrierung und jeden Partiestart. |
 | D9 – Serien-Deckwechsel & Pausen | Vor Zuteilung feste Decks oder Wechsel erlauben (Default-Vorschlag fest). Bei Wechsel nur zwischen Partien aus demselben Pool, kurze Zwischenbauzeit (Vorschlag 10 Min). Beiderseitige Vertagung möglich, auch über Nacht; asynchrones Bauen bei erlaubtem Wechsel. Bei Fristablauf transparent auf zuletzt gültiges Deck derselben Seite zurückgreifen, wenn vereinbart, sonst blockieren. Diese Zeit-/Default-/Fallback-Details sind Vorschläge zur Freigabe. |

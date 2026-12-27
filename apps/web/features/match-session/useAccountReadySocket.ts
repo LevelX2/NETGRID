@@ -4,7 +4,10 @@ import { useEffect, useRef } from "react";
 import type { ApiJoinMatchResponse, Side } from "@netgrid/shared";
 import { configuredServerHttp } from "../../lib/server-endpoint";
 
-type ResumePayload = ApiJoinMatchResponse & { resumedBy: Side };
+type ResumePayload = ApiJoinMatchResponse & {
+  resumedBy: Side;
+  resumedFromMatchId?: string;
+};
 type Readiness = {
   accountId: string;
   sessionId: string;
@@ -12,6 +15,8 @@ type Readiness = {
   requestedMatchId?: string;
   /** Local prep scope rotates the lease when leaving/changing the agreed encounter. */
   preparationScope?: string;
+  /** Keep preparation presence during editing, but never acknowledge a live start while dirty. */
+  preparationBusy?: boolean;
 };
 
 function editableFocus() {
@@ -33,6 +38,7 @@ export function canAcknowledgeResume(
     !!readiness &&
     visible &&
     !editing &&
+    !readiness.preparationBusy &&
     (!readiness.waitingMatchId || readiness.waitingMatchId === matchId) &&
     (!readiness.requestedMatchId || readiness.requestedMatchId === matchId)
   );
@@ -73,7 +79,7 @@ export function useAccountReadySocket(
         value.waitingMatchId === waitingMatchId &&
         value.preparationScope === preparationScope &&
         document.visibilityState === "visible" &&
-        !editableFocus()
+        (Boolean(preparationScope) || !editableFocus())
       );
     };
     const close = () => {
@@ -145,10 +151,10 @@ export function useAccountReadySocket(
               current.current.readiness,
               probe.matchId,
               true,
-              false,
+              editableFocus(),
             )
           ) {
-            close();
+            if (!preparationScope) close();
             return;
           }
           acknowledged = { nonce: probe.nonce, matchId: probe.matchId };
@@ -163,12 +169,16 @@ export function useAccountReadySocket(
           if (
             !eligible() ||
             !payload ||
-            payload.matchId !== acknowledged?.matchId ||
+            (payload.resumedFromMatchId ?? payload.matchId) !==
+              acknowledged?.matchId ||
+            (payload.resumedFromMatchId !== undefined &&
+              (!preparationScope ||
+                payload.resumedFromMatchId !== waitingMatchId)) ||
             !canAcknowledgeResume(
               current.current.readiness,
-              payload.matchId,
+              payload.resumedFromMatchId ?? payload.matchId,
               true,
-              false,
+              editableFocus(),
             ) ||
             payload.matchStatus !== "active" ||
             !payload.playerView ||

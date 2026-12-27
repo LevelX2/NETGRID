@@ -61,6 +61,7 @@ import {
   sealedStartBlocked,
   sealedStartErrorKey,
 } from "../features/match-start/sealed-play-model";
+import { loadSealed } from "../features/match-start/sealed-client";
 import { SealedAccountPreparations } from "../features/match-start/SealedAccountPreparations";
 import { SealedStartPanel } from "../features/match-start/SealedStartPanel";
 import { SealedDeckEditor } from "../features/decks/SealedDeckEditor";
@@ -2385,6 +2386,7 @@ function GamePage({
     returnToMatchCreation,
     setRetentionProtection,
   } = matchLifecycle({
+    accountCsrfToken: accountSession.csrfToken,
     feedback,
     transitions,
     session,
@@ -2405,6 +2407,29 @@ function GamePage({
     isAiVsAiMatch,
   });
 
+  const openNextSeriesPreparation = async () => {
+    const sealedId = resultSummary?.series?.sealedSessionId;
+    if (!sealedId) return startNextSeriesGame();
+    if (!accountId || !session || seriesTransitioning) return;
+    const binding = transitions.sessionState.captureSession();
+    setSeriesTransitioning(true);
+    try {
+      const { session: preparation } = await loadSealed(sealedId);
+      if (!transitions.sessionState.isCurrent(binding)) return;
+      if (preparation.build?.phase !== "between") {
+        setNotice(sealedT("requestFailed"));
+        return;
+      }
+      returnToSavedGames();
+      setSealedEditor({ accountId, session: preparation });
+      setEntryTab("decks");
+    } catch {
+      if (transitions.sessionState.isCurrent(binding))
+        setNotice(sealedT("requestFailed"));
+    } finally {
+      setSeriesTransitioning(false);
+    }
+  };
   const interruptionT = useTranslations("MatchInterruption");
   const [interruptionBusy, setInterruptionBusy] = useState(false);
   const interruptionLock = useRef(false);
@@ -2489,7 +2514,8 @@ function GamePage({
     !session &&
     entryTab === "decks" &&
     ownSealedEditor?.session.pvp === true &&
-    ownSealedEditor.session.status === "registered";
+    (ownSealedEditor.session.status === "registered" ||
+      Boolean(ownSealedEditor.session.build));
   const safeMenu =
     !session &&
     (entryTab === "games" || entryTab === "recent" || sealedPvpMenu);
@@ -2506,7 +2532,7 @@ function GamePage({
     !confirmationDialog &&
     !optionsDialogOpen &&
     !selectedDeckDirty &&
-    !sealedDirty &&
+    (!sealedDirty || sealedPvpMenu) &&
     (!matchEntryPending ||
       matchEntryPending.kind === "rejoin" ||
       (sealedPvpMenu && matchEntryPending.kind === "create")) &&
@@ -2516,9 +2542,18 @@ function GamePage({
           sessionId: accountSession.session.sessionId,
           ...(waitingMatch && session
             ? { waitingMatchId: session.matchId }
-            : {}),
+            : sealedPvpMenu &&
+                ownSealedEditor?.session.build?.phase === "between" &&
+                ownSealedEditor.session.build.previousMatchId
+              ? {
+                  waitingMatchId: ownSealedEditor.session.build.previousMatchId,
+                }
+              : {}),
           ...(sealedPvpMenu && ownSealedEditor
-            ? { preparationScope: ownSealedEditor.session.sessionId }
+            ? {
+                preparationScope: ownSealedEditor.session.sessionId,
+                preparationBusy: sealedDirty,
+              }
             : {}),
           ...(matchEntryPending?.kind === "rejoin"
             ? { requestedMatchId: matchEntryPending.matchId }
@@ -3751,6 +3786,7 @@ function GamePage({
               catalogStatus={deckCatalogStatus}
               onRetryCatalog={retryDeckCatalog}
               onDirtyChange={setSealedDirty}
+              getReadyId={getResumeReadyId}
               play={{
                 initialCorpBot: corpAiVariant,
                 blocked:
@@ -4192,7 +4228,7 @@ function GamePage({
               onToggleUndoPanel={() => setUndoPanelOpen((open) => !open)}
               onReconnect={reconnect}
               onToggleMatchDetails={() => setMatchDetailsOpen((open) => !open)}
-              onStartNextSeriesGame={startNextSeriesGame}
+              onStartNextSeriesGame={openNextSeriesPreparation}
               onLeaveMatch={returnToStartFromGame}
               onRequestForfeitMatch={requestForfeitMatch}
               onRequestAbortMatch={requestAbortMatch}
@@ -4686,7 +4722,7 @@ function GamePage({
                   ? { opponentName: opponentDisplayName }
                   : {})}
               {...(canStartNextSeriesGame
-                ? { onNextSeriesGame: startNextSeriesGame }
+                ? { onNextSeriesGame: openNextSeriesPreparation }
                 : {})}
             />
           ) : null}
