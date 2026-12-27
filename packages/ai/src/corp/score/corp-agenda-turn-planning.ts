@@ -8,7 +8,10 @@ import {
   scoreRouteExposure,
   scoreAgendaWindowRiskCost,
 } from "./score-route-risk";
-import { scoreQuotedResourceCost } from "./score-quoted-resource-cost";
+import {
+  scoreQuotedResourceCost,
+  scoreResourceBurden,
+} from "./score-quoted-resource-cost";
 import { deckTactic } from "../../deck-tactics";
 import { planningCardByDefinitionId as planningAgenda } from "@netgrid/cards/planning";
 import { deckAgendaPreference } from "../../corp-deck-playbook";
@@ -154,12 +157,13 @@ export function buildCorpAgendaTurnPlanningSlice(params: {
   const installation = params.project.phase === "install_agenda";
 
   const remoteId = params.project.serverId;
-  const protectionProvider = boundScoreProtectionProvider(
+  const protectionProviders = boundScoreProtectionProviders(
     params.input,
     params.project,
     params.defenseNeeds ?? [],
     params.candidates,
   );
+  const protectionProvider = protectionProviders[0];
   const remoteIce = protectionProvider?.candidate;
   const fundingProviders = boundScoreFundingProviders(
     params.project,
@@ -253,25 +257,23 @@ export function buildCorpAgendaTurnPlanningSlice(params: {
           }),
         ]
       : []),
-    ...(remoteIce && protectionProvider
-      ? [
-          createLine(params, {
-            family: "safe_setup",
-            opportunityKey,
-            current: remoteIce,
-            actions: [remoteIce],
-            supportBinding: {
-              parentNeedId: protectionProvider.parentNeedId,
-              providerModuleId: "corp.defend_servers",
-              providerPlanInstanceId: planInstanceIdForProposal({
-                moduleId: "corp.defend_servers",
-                dedupeKey: "server-defense-portfolio",
-              }),
-              expectedNeedProgress: "monotonic_protection_improvement",
-            },
+    ...protectionProviders.map(({ candidate, parentNeedId }) =>
+      createLine(params, {
+        family: "safe_setup",
+        opportunityKey,
+        current: candidate,
+        actions: [candidate],
+        supportBinding: {
+          parentNeedId,
+          providerModuleId: "corp.defend_servers",
+          providerPlanInstanceId: planInstanceIdForProposal({
+            moduleId: "corp.defend_servers",
+            dedupeKey: "server-defense-portfolio",
           }),
-        ]
-      : []),
+          expectedNeedProgress: "monotonic_protection_improvement",
+        },
+      }),
+    ),
     ...fundingProviders.map((provider) =>
       createLine(params, {
         family: "fund_setup",
@@ -578,16 +580,21 @@ function createLine(
                 params.project.agendaDefinitionId,
               )) +
           (preparation
-            ? clickCost(line.current) * 8 + creditCost(line.current) * 2
+            ? scoreResourceBurden(
+                clickCost(line.current),
+                creditCost(line.current),
+              )
             : 0) -
           // Compare complete fixed score paths on the same horizon. A new
           // install's projected advance is not extra payoff on top of the
           // same completed score; every remaining action/credit is a cost.
           (quotedCost
-            ? quotedCost.clicks * 8 + quotedCost.credits * 2
+            ? scoreResourceBurden(quotedCost.clicks, quotedCost.credits)
             : params.project.terminalScore && params.project.conversion
-              ? params.project.conversion.remainingAdvancementClicks * 8 +
-                params.project.conversion.remainingScoreCredits * 2
+              ? scoreResourceBurden(
+                  params.project.conversion.remainingAdvancementClicks,
+                  params.project.conversion.remainingScoreCredits,
+                )
               : 0);
   // Only a bound Defense provider contributes protection. An agenda head
   // supplies score progress and exposure facts, never incremental defense.
@@ -923,23 +930,12 @@ function exactAgendaHead(
   });
 }
 
-function boundScoreProtectionProvider(
+function boundScoreProtectionProviders(
   input: AiDecisionInput,
   project: CorpScoreProjectSignal,
   defenseNeeds: readonly CorpDefenseSignal[],
   candidates: readonly ActionSemanticCandidate[],
-):
-  | {
-      candidate: ActionSemanticCandidate;
-      parentNeedId: string;
-      signal: Extract<
-        CorpDefenseSignal,
-        {
-          kind: "score_protection_install" | "score_protection_staging_install";
-        }
-      >;
-    }
-  | undefined {
+) {
   const need = project.protectionNeed;
   if (
     !need ||
@@ -947,7 +943,7 @@ function boundScoreProtectionProvider(
     need.targetServerId !== project.serverId ||
     need.observedAtStateVersion !== input.playerView.stateVersion
   ) {
-    return undefined;
+    return [];
   }
   const providers = defenseNeeds.flatMap((signal) => {
     if (
@@ -980,7 +976,7 @@ function boundScoreProtectionProvider(
   });
   return providers.sort((left, right) =>
     compareCandidateCost(left.candidate, right.candidate),
-  )[0];
+  );
 }
 
 function currentGeneralLiquidGain(
@@ -1098,6 +1094,14 @@ function lineDominates(
   left: CorpAgendaTurnPlanningLine,
   right: CorpAgendaTurnPlanningLine,
 ): boolean {
+  // Equal totals do not establish that different ICE or funding sources
+  // are interchangeable. Keep each command bound to its agenda comparison.
+  if (
+    (left.family === "safe_setup" || left.family === "fund_setup") &&
+    left.family === right.family &&
+    left.currentActionId !== right.currentActionId
+  )
+    return false;
   const leftValues = [
     left.evaluation.agendaProgress,
     left.evaluation.defense,

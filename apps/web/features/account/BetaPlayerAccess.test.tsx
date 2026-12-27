@@ -102,6 +102,9 @@ describe("beta access presentation", () => {
     const markup = present({});
     expect(markup).toContain("20 von 20");
     expect(markup).toContain("Platz 1");
+    expect(markup).toContain(de.BetaPlayerAccess.hosting);
+    expect(markup).toContain('href="https://github.com/LevelX2/NETGRID/wiki/Installation"');
+    expect(present({ state: "offered" })).not.toContain(de.BetaPlayerAccess.hosting);
     expect(markup).toContain("Du bist als Nächstes dran.");
     expect(present({ position: 2 })).toContain("Noch ein Spieler vor dir");
     expect(present({ queuePosition: 4 })).toContain("Noch 3 Spieler vor dir");

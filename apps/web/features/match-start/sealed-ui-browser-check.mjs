@@ -1,0 +1,327 @@
+// Focused component browser check. No running NETGRID instance, real accounts,
+// engine game or production storage; synthetic in-memory API tests UI wiring.
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import { fileURLToPath } from "node:url";
+import { build } from "esbuild";
+import { chromium } from "@playwright/test";
+
+const source = `import React,{useState} from 'react'; import {createRoot} from 'react-dom/client';import {IntlProvider} from 'use-intl/react';import messages from './messages/en.json';import {SealedStartPanel} from './features/match-start/SealedStartPanel';import {SealedDeckEditor} from './features/decks/SealedDeckEditor';
+const ownCard={catalogCardId:404,side:'corp',title:'OwnAgendaExample',type:'agenda',subtypes:[],unique:false,faction:'neutral',setId:'originalset-v1',setName:'Original',collectorNumber:'192',numeric:{agendaPoints:2},text:'',statuses:{catalog_ready:true,playable:true,deck_legal:true}};const foreignCard={...ownCard,catalogCardId:405,title:'ForeignAgendaShouldNotRender'};
+import {createAccountDeckWrites} from './features/decks/account-deck-writes';
+const copies = [{name:'Unsaved local draft'}];
+const fingerprints = {};
+const writes = createAccountDeckWrites({
+  isCurrent:()=>true, csrfToken:()=>'synthetic',
+  updateDrafts:fn=>{ const next=fn(copies); copies.splice(0,copies.length,...next); },
+  updateFingerprints:fn=>Object.assign(fingerprints,fn(fingerprints)),
+  onBusy:()=>{},
+});
+writes.loadRecords([]);
+const copyToPersonal=writes.create;
+function App(){let [view,setView]=useState(null);return <IntlProvider locale='en' messages={messages} timeZone='UTC'>{view?<SealedDeckEditor initial={view} onCopyToPersonal={copyToPersonal} csrf='synthetic' playableCards={[ownCard,foreignCard]} cardDetailsById={{404:ownCard,405:foreignCard}} catalogStatus='ready' onRetryCatalog={()=>{}} onReturn={()=>setView(null)}/>:<SealedStartPanel csrf='synthetic' accountId='synthetic-account' allowed initialSide='random' swap={false} format='unlimited' onOpen={setView}/>}</IntlProvider>}createRoot(document.getElementById('root')).render(<App/>);window.testCopies=copies;window.fingerprints=fingerprints;`;
+const result = await build({
+  stdin: {
+    contents: source,
+    resolveDir: fileURLToPath(new URL("../../", import.meta.url)),
+    loader: "tsx",
+  },
+  bundle: true,
+  platform: "browser",
+  jsx: "automatic",
+  write: false,
+  define: { "process.env.NODE_ENV": '"production"' },
+  logLevel: "warning",
+});
+const drawn = {
+  cardId: 404,
+  printingId: "onr_v1_192_corporate-boon",
+  setId: "originalset-v1",
+  side: "corp",
+  rarity: "vital",
+};
+const session = {
+  sessionId: "synthetic-session",
+  poolId: "synthetic-pool",
+  createdAt: "2026-12-27T00:00:00Z",
+  initialSide: "corp",
+  status: "building",
+  participant: 0,
+  requiredSides: ["corp"],
+  matchCardPool: "originalset",
+  recipe: null,
+  possession: [{ cardId: 404, quantity: 2 }],
+  boosterCards: [
+    {
+      packId: "p",
+      setId: "originalset-v1",
+      profileRevision: "v1",
+      patternId: "A",
+      cards: [drawn],
+    },
+  ],
+  vitalPack: {
+    packId: "v",
+    profileId: "original-vital",
+    profileRevision: "v1",
+    cards: [{ role: "agenda-2", card: drawn }],
+  },
+  diagnostics: {
+    corpCards: 2,
+    runnerCards: 0,
+    agendaPoints: 4,
+    requiredSides: ["corp"],
+    missingRequiredDeck: true,
+    reviewedBreakerCopies: { wall: 0, "code-gate": 0, sentry: 0 },
+  },
+  drafts: [],
+  registrations: [],
+};
+let created = false,
+  nextId = 0;
+const requests = [];
+const errors = [];
+const server = createServer(async (req, res) => {
+  const url = req.url ?? "/";
+  if (url === "/") {
+    res.setHeader("content-type", "text/html");
+    res.end(
+      `<html data-netgrid-server-origin="http://127.0.0.1:${server.address().port}"><body><div id="root"></div><script src="/bundle.js"></script></body></html>`,
+    );
+    return;
+  }
+  if (url === "/bundle.js") {
+    res.setHeader("content-type", "application/javascript");
+    res.end(result.outputFiles[0].contents);
+    return;
+  }
+  if (url === "/api/account/decks" && req.method === "POST") {
+    let body = "";
+    for await (const chunk of req) body += chunk;
+    const { deck } = JSON.parse(body);
+    requests.push({ method: req.method, url, data: deck });
+    return json({
+      deck: {
+        cloudDeckId: "personal",
+        deckVersion: 1,
+        deck: { ...deck, deckId: "personal", deckVersion: "1" },
+      },
+    });
+  }
+  if (!url.startsWith("/api/account/sealed")) {
+    res.writeHead(404);
+    res.end();
+    return;
+  }
+  let body = "";
+  for await (const chunk of req) body += chunk;
+  const data = body ? JSON.parse(body) : {};
+  requests.push({ method: req.method, url, data });
+  function json(value) {
+    res.setHeader("content-type", "application/json");
+    res.end(JSON.stringify(value));
+  }
+  function record(draft, id, version) {
+    return {
+      draftId: id,
+      version,
+      deck: {
+        ...draft,
+        deckId: id,
+        deckVersion: String(version),
+        identityCardId: 3,
+        cardPoolSnapshotId: "card-snapshot-0.8",
+        formatProfileId: "unlimited",
+        createdAt: session.createdAt,
+        updatedAt: session.createdAt,
+      },
+    };
+  }
+  if (req.method === "GET" && url === "/api/account/sealed/proposals")
+    return json({ proposals: [] });
+  if (req.method === "GET" && url === "/api/account/sealed")
+    return json({
+      sessions: created
+        ? [
+            {
+              sessionId: session.sessionId,
+              createdAt: session.createdAt,
+              initialSide: session.initialSide,
+              status: session.status,
+            },
+          ]
+        : [],
+    });
+  if (req.method === "POST" && url.endsWith("/preview"))
+    return json({
+      feasibility: {
+        status: "agenda-secured",
+        boosterCardsPerParticipant: 150,
+        minimumBoosterCardsPerSide: 75,
+        requiredCorpDecks: 1,
+        minimumDeckCards: 45,
+        minimumAgendaPointsPerCorpDeck: 18,
+        combinedAgendaUpperBound: 80,
+        individualAgendaUpperBound: 40,
+        individualAgendaLowerBound: 18,
+        issues: [],
+        advisories: [],
+        recommendedMix: [],
+      },
+    });
+  if (req.method === "POST" && url === "/api/account/sealed") {
+    created = true;
+    session.recipe = data.recipe;
+    session.build = {
+      settings: data.buildSettings,
+      phase: "initial",
+      state: "waiting",
+      poolVisible: false,
+      ownReady: false,
+      ownStarted: false,
+      selectedDrafts: [],
+    };
+    return json({
+      session: {
+        ...session,
+        poolId: "",
+        possession: [],
+        boosterCards: [],
+        vitalPack: null,
+        drafts: [],
+        registrations: [],
+      },
+    });
+  }
+  if (req.method === "GET" && url.endsWith(session.sessionId))
+    return json({ session });
+  if (
+    req.method === "POST" &&
+    url.endsWith("/build") &&
+    data.action === "begin"
+  ) {
+    session.build = {
+      ...session.build,
+      state: "building",
+      poolVisible: true,
+      ownStarted: true,
+      startedAt: new Date().toISOString(),
+      deadlineAt: new Date(Date.now() + 1800000).toISOString(),
+    };
+    session.serverTime = new Date().toISOString();
+    return json({ session });
+  }
+  if (req.method === "POST" && url.endsWith("/drafts")) {
+    session.drafts.push(record(data.draft, `draft-${++nextId}`, 1));
+    return json({ session });
+  }
+  if (req.method === "PUT" && url.includes("/drafts/")) {
+    const id = url.split("/").at(-1);
+    const index = session.drafts.findIndex((d) => d.draftId === id);
+    session.drafts[index] = record(data.draft, id, data.expectedVersion + 1);
+    return json({ session });
+  }
+  res.writeHead(400);
+  json({ error: { code: "synthetic_unexpected_request" } });
+});
+await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+let browser;
+try {
+  browser = await chromium.launch({
+    headless: true,
+    args: ["--mute-audio"],
+    ...(process.env.NETGRID_TEST_BROWSER_EXECUTABLE
+      ? { executablePath: process.env.NETGRID_TEST_BROWSER_EXECUTABLE }
+      : {}),
+  });
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  page.on("pageerror", (error) => errors.push(String(error)));
+  await page.goto(`http://127.0.0.1:${server.address().port}/`);
+  await page
+    .getByText("Per participant: 150 booster cards + 14 extra cards")
+    .waitFor();
+  assert.equal(await page.getByTestId("sealed-create").isDisabled(), true);
+  await page.getByRole("button", { name: "Check recipe" }).click();
+  await page.getByText("Agenda points secured", { exact: true }).waitFor();
+  await page.getByTestId("sealed-create").click();
+  await page.getByTestId("sealed-build-begin").waitFor();
+  assert.equal(await page.getByText("OwnAgendaExample").count(), 0);
+  await page.getByTestId("sealed-build-begin").click();
+  await page.getByRole("heading", { name: "My private Sealed pool" }).waitFor();
+  assert.equal(
+    await page.getByRole("button", { name: "New Runner deck" }).isDisabled(),
+    true,
+  );
+  await page.getByRole("button", { name: "New Corp deck" }).click();
+  await page
+    .getByPlaceholder("Title, rules text, type, subtype")
+    .fill("ForeignAgenda");
+  await page.getByText("No matching card found.", { exact: true }).waitFor();
+  await page
+    .getByPlaceholder("Title, rules text, type, subtype")
+    .fill("OwnAgendaExample");
+  const card = page
+    .locator(".deckLibraryCard")
+    .filter({ hasText: "OwnAgendaExample" });
+  await card.waitFor();
+  const add = card.getByRole("button", { name: "Add OwnAgendaExample" });
+  await add.click();
+  await add.click();
+  assert.equal(await add.isDisabled(), true);
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await page.getByText("Draft saved.", { exact: true }).waitFor();
+  assert.deepEqual(session.drafts[0].deck.cards, [
+    { cardId: 404, quantity: 2 },
+  ]);
+  await page.getByRole("button", { name: "Duplicate", exact: true }).click();
+  await page.getByText("Draft saved.", { exact: true }).waitFor();
+  assert.equal(session.drafts.length, 2);
+  assert.deepEqual(session.drafts[1].deck.cards, [
+    { cardId: 404, quantity: 2 },
+  ]);
+  await page
+    .getByRole("button", { name: "Return to Sealed preparation" })
+    .click();
+  await page
+    .getByRole("heading", { name: "Saved Sealed preparations" })
+    .waitFor();
+  await page.getByRole("button", { name: "Open deck builder" }).click();
+  await page.getByRole("heading", { name: "My private Sealed pool" }).waitFor();
+  assert.equal(session.drafts.length, 2);
+  assert.equal(
+    requests.filter(
+      (req) => req.url === "/api/account/sealed" && req.method === "POST",
+    ).length,
+    1,
+  );
+  assert.equal(
+    requests.some((req) => req.url.includes("/api/account/decks")),
+    false,
+  );
+  assert.equal(await page.evaluate(() => window.testCopies.length), 1);
+  await page.getByRole("button", { name: "Create personal copy" }).click();
+  await page.getByText("Personal copy saved.", { exact: true }).waitFor();
+  assert.deepEqual(
+    await page.evaluate(() => window.testCopies.map((d) => d.cards)),
+    [undefined, session.drafts[0].deck.cards],
+  );
+  assert.equal(
+    await page.evaluate(() => window.testCopies[0].name),
+    "Unsaved local draft",
+  );
+  assert.deepEqual(
+    await page.evaluate(() => Object.keys(window.fingerprints)),
+    ["personal"],
+  );
+  assert.equal(
+    requests.filter((req) => req.url === "/api/account/decks").length,
+    1,
+  );
+  assert.deepEqual(errors, []);
+  console.log(
+    "SEALED_BROWSER_UI_OK: defaults, preview, allocation, required side, private filter, pool cap, save, independent duplicate, return, reopen; one allocation; personal copy only on explicit request; synthetic API.",
+  );
+} finally {
+  await browser?.close();
+  await new Promise((resolve) => server.close(resolve));
+}

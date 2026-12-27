@@ -39,6 +39,7 @@ export function matchLifecycle({
   transitions,
   session,
   payload,
+  accountCsrfToken,
   closeSocket,
   setConnection,
   setRecentSession,
@@ -58,6 +59,7 @@ export function matchLifecycle({
   transitions: MatchTransitions;
   session: SessionInfo | null;
   payload: ClientPayload | null;
+  accountCsrfToken?: string;
   closeSocket: (reason?: "leave") => void;
   setConnection: (state: "offline") => void;
   setRecentSession: (recent: RecentSessionInfo | null) => void;
@@ -180,14 +182,24 @@ export function matchLifecycle({
     setSeriesTransitioning(true);
     setNotice("");
     try {
-      const next = await postJson<CreateMatchResponse>(
-        `/api/matches/${encodeURIComponent(session.matchId)}/series-next`,
-        {
-          side: session.side,
-          sessionToken: session.sessionToken,
-          displayName: session.displayName,
-        },
-      );
+      const sealedId = replay
+        ? (payload?.seriesGame?.sealedSessionId ??
+          payload?.resultSummary?.series?.sealedSessionId)
+        : undefined;
+      const next = sealedId
+        ? await postJson<CreateMatchResponse>(
+            `/api/account/sealed/${encodeURIComponent(sealedId)}/next`,
+            {},
+            accountCsrfToken,
+          )
+        : await postJson<CreateMatchResponse>(
+            `/api/matches/${encodeURIComponent(session.matchId)}/series-next`,
+            {
+              side: session.side,
+              sessionToken: session.sessionToken,
+              displayName: session.displayName,
+            },
+          );
       if (!isCurrentSession()) return;
       if (next.error) {
         setNotice(localizedUserError(next.error));
@@ -263,6 +275,14 @@ export function matchLifecycle({
   // The server first voids the game. The seat stays valid until its replay.
   const replayAfterAiFailure = async () => {
     if (!session || !isCurrentSession() || seriesTransitioning) return;
+    if (
+      (payload?.seriesGame?.sealedSessionId ||
+        payload?.resultSummary?.series?.sealedSessionId) &&
+      !accountCsrfToken
+    ) {
+      setNotice(noticeT("nextSeriesFailed"));
+      return;
+    }
     setSeriesTransitioning(true);
     let replay = false;
     try {

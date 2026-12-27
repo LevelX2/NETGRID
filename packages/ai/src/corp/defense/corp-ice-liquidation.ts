@@ -1,3 +1,4 @@
+import { decisionDerivedValue } from "../../decision-derived-cache";
 import { visibleRunnerHeapBreakerPreparations } from "../../runtime/corp-public-heap-breaker-preparation";
 import { visibleRunnerNextTurnPreparationCreditGain } from "@netgrid/engine";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
@@ -9,6 +10,24 @@ import { readIceSaleQuote } from "../../actions/corp-ice-sale-quote";
 import type { CorpIceSaleQuote } from "@netgrid/shared";
 
 export function assessCorpIceLiquidation(
+  input: AiDecisionInput,
+  action: LegalAction,
+) {
+  // Several beneficiaries may ask about the same legal offer. The residual
+  // board assessment belongs to this decision and this exact quote only.
+  const assessments = decisionDerivedValue(
+    input,
+    assessCorpIceLiquidation,
+    () => new Map<LegalAction, ReturnType<typeof inspectCurrentSale>>(),
+  );
+  const prior = assessments.get(action);
+  if (prior) return prior;
+  const assessment = inspectCurrentSale(input, action);
+  assessments.set(action, assessment);
+  return assessment;
+}
+
+function inspectCurrentSale(
   input: AiDecisionInput,
   action: LegalAction,
 ): {
@@ -65,6 +84,36 @@ export function assessCorpIceLiquidation(
   if (path.credits !== input.playerView.own.credits + effect.gainCredits)
     return { status: "unknown", reason: "sale_income_not_guaranteed" };
   return residualProtection(input, q, path);
+}
+
+// Project only the consequences of the already admitted current sale.
+// Neither the physical layer nor the fort identifier belongs in the evaluator.
+export function currentIceSaleConsequences(
+  input: AiDecisionInput,
+  action: LegalAction,
+) {
+  const q = action.corpIceSaleQuote;
+  if (q?.stage !== "sell") return;
+  if (!q.complete) throw Error("corp_ice_sale:missing_current_projection");
+  const path = q.choices[0]!;
+  const position = input.playerView.servers
+    .find((s) => s.id === path.server)
+    ?.ice.findIndex((c) => c.instanceId === path.ice);
+  const remaining = path.board.servers.find((s) => s.id === path.server)?.ice;
+  if (position === undefined || position < 0 || !remaining)
+    throw Error("corp_ice_sale:unbound_current_layer");
+  return {
+    position,
+    proceeds: q.proceeds,
+    remaining: remaining.map((c) =>
+      c.rezzed
+        ? {
+            strength: c.effectiveRunQuote!.effectiveStrength,
+            subroutines: c.effectiveRunQuote!.subroutines.length,
+          }
+        : null,
+    ),
+  };
 }
 
 // Only a freshly bound sale can fund a plan. The conditional forecast

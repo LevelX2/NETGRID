@@ -163,10 +163,10 @@ describe("one native credit against one bound operation", () => {
         ? [
             expect.objectContaining({
               actionIds: [credit.actionId],
+              funding: [{ actionId: credit.actionId, creditsAfterFunding: 5 }],
               threshold: {
                 currentCredits: 4,
                 operationCreditCost: 5,
-                creditsAfterFunding: 5,
                 fundingGap: 1,
               },
             }),

@@ -13,6 +13,47 @@ import {
 } from "./funding-route";
 
 describe("funding routes", () => {
+  it("keeps mutually exclusive Corp sale heads without combining or repeating them", () => {
+    const sales = ["layer-a", "layer-b"];
+    const candidates = [
+      ...sales.map((id) => liquidCandidate(id, 4, { repeatable: true })),
+      liquidCandidate("credit", 1),
+    ];
+    const search = (targetCredits: number, maxRoutes?: number) =>
+      searchFundingRoutes({
+        demand: corpDemand({ currentCredits: 0, targetCredits }),
+        candidates,
+        remainingClicks: 2,
+        currentCorpCreditGainDebt: 0,
+        mutuallyExclusiveActions: new Set(sales),
+        ...(maxRoutes && { maxRoutes }),
+      });
+    expect(search(8).bestRoute.status).toBe("uncovered");
+    const heads = () =>
+      search(5)
+        .routes.map((r) => r.steps[0]!.actionId)
+        .sort();
+    expect(heads()).toEqual(["credit", ...sales]);
+    candidates.reverse();
+    expect(heads()).toEqual(["credit", ...sales]);
+    expect(search(5, 1).routes).toEqual([search(5).bestRoute]);
+  });
+
+  it("does not trim distinct current Corp sources to the generic default", () => {
+    const candidates = Array.from({ length: 10 }, (_, i) =>
+      liquidCandidate("source-" + i, 1),
+    );
+    const { routes } = searchFundingRoutes({
+      demand: corpDemand({ currentCredits: 0, targetCredits: 1 }),
+      candidates,
+      remainingClicks: 1,
+      currentCorpCreditGainDebt: 0,
+    });
+    expect(routes.map((r) => r.steps[0]!.actionId).sort()).toEqual(
+      candidates.map((c) => c.actionId),
+    );
+  });
+
   it("compares the owner's equal-cost collateral before limiting routes", () => {
     const result = searchFundingRoutes({
       demand: runnerDemand({ currentCredits: 0, targetCredits: 1 }),

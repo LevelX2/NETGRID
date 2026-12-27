@@ -2,6 +2,9 @@
 import {
   DEFAULT_RULES_FORMAT,
   type RulesFormatId,
+  DEFAULT_MATCH_VISIBILITY,
+  type MatchVisibilityPreferences,
+  type ReplaySharing,
   type LobbyOptions,
   type CorpAiVariant,
 } from "@netgrid/shared";
@@ -146,12 +149,21 @@ export function useMatchSetup({
     "rulesFormatId" in joinCardPoolState
       ? joinCardPoolState.rulesFormatId
       : undefined;
-  const [isPublic, setIsPublic] = useState(true);
-  const [spectatorsAllowed, setSpectatorsAllowed] = useState(true);
-  const [options, setOptions] = useState<LobbyOptions>({
-    access: "public",
-    tags: [],
-  });
+  const [visibility, setVisibility] = useState(DEFAULT_MATCH_VISIBILITY);
+  const [tags, setTags] = useState<LobbyOptions["tags"]>([]);
+  function updateVisibility(change: Partial<MatchVisibilityPreferences>) {
+    setVisibility((current) => ({ ...current, ...change }));
+  }
+  function applyVisibility(saved: MatchVisibilityPreferences) {
+    setVisibility(saved);
+    setTags([]);
+    setPin("");
+  }
+  const options = { access: visibility.lobbyAccess, tags };
+  function setOptions(next: LobbyOptions) {
+    setTags(next.tags);
+    updateVisibility({ lobbyAccess: next.access });
+  }
   const [pin, setPin] = useState("");
   const [verifiedPin, setVerifiedPin] = useState<{
     matchId: string;
@@ -256,6 +268,7 @@ export function useMatchSetup({
     const settings = guestMatchSetupSettings(stored);
     hasStoredMatchStartSettingsRef.current = Boolean(stored);
     setSeed(createMatchSeed());
+    applyVisibility(settings.visibility);
     setPlayMode(settings.playMode);
     setHumanSideSelection(settings.humanSideSelection);
     setHumanAiSideSelection(settings.humanAiSideSelection);
@@ -421,10 +434,22 @@ export function useMatchSetup({
     setJoinMatchId,
     joinToken,
     setJoinToken,
-    isPublic: practice ? false : isPublic,
-    setIsPublic,
-    spectatorsAllowed,
-    setSpectatorsAllowed,
+    visibility,
+    applyVisibility,
+    isPublic: !practice && visibility.aiGamePublic,
+    setIsPublic: (aiGamePublic: boolean) => updateVisibility({ aiGamePublic }),
+    spectatorsAllowed: visibility.spectatorsAllowed,
+    setSpectatorsAllowed: (spectatorsAllowed: boolean) =>
+      updateVisibility({ spectatorsAllowed }),
+    replayChoice: {
+      value: visibility.replaySharing,
+      change: (replaySharing: ReplaySharing) =>
+        updateVisibility({ replaySharing }),
+    },
+    hostLimit:
+      joinCardPool && joinCardPoolState && "cardPool" in joinCardPoolState
+        ? joinCardPoolState.hostReplaySharing
+        : undefined,
     lobbySetup: { options, setOptions, pin, setPin },
     joinLobbyOptions,
     joinPin,

@@ -1,4 +1,8 @@
-import { isRulesFormatId } from "@netgrid/shared";
+import {
+  isRulesFormatId,
+  isMatchVisibilityPreferences,
+  type MatchVisibilityPreferences,
+} from "@netgrid/shared";
 import {
   AccountClientError,
   accountRequest,
@@ -17,6 +21,7 @@ export type AccountMatchStartDeckSelection =
 
 export type AccountMatchStartPreferences = {
   schemaVersion: typeof ACCOUNT_MATCH_START_PREFERENCES_SCHEMA_VERSION;
+  visibility?: MatchVisibilityPreferences;
   playMode: "human_vs_human" | "human_vs_ai" | "ai_vs_ai";
   humanSideSelection: "runner" | "corp" | "random";
   humanAiSideSelection: "runner" | "corp" | "random";
@@ -103,6 +108,8 @@ function parsePreferencesResponse(
     preferences !== null &&
     (!preferences ||
       typeof preferences !== "object" ||
+      ("visibility" in preferences &&
+        !isMatchVisibilityPreferences(preferences.visibility)) ||
       !("schemaVersion" in preferences) ||
       preferences.schemaVersion !==
         ACCOUNT_MATCH_START_PREFERENCES_SCHEMA_VERSION ||

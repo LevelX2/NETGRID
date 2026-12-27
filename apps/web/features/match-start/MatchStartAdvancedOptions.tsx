@@ -1,4 +1,5 @@
 "use client";
+import { ReplaySharingChoice, type ReplayChoice } from "./ReplaySharingChoice";
 import type { RulesFormatId } from "@netgrid/shared";
 
 import { ChevronDown, SlidersHorizontal } from "lucide-react";
@@ -48,6 +49,7 @@ export function MatchStartAdvancedOptions({
   traceRulesProfile,
   countdownSeconds,
   isPublic,
+  replayChoice,
   spectatorsAllowed,
   playerClockMode,
   playerClockMinutes,
@@ -102,6 +104,7 @@ export function MatchStartAdvancedOptions({
   countdownSeconds: 3 | 5 | 10;
   /** The match is on the public list, whichever control decides that. */
   isPublic: boolean;
+  replayChoice: ReplayChoice;
   spectatorsAllowed: boolean;
   playerClockMode: MatchStartPlayerClockMode;
   playerClockMinutes: MatchStartPlayerClockMinutes;
@@ -223,6 +226,9 @@ export function MatchStartAdvancedOptions({
           </label>
         ) : null}
       </div>
+      {!practice && isPublic && (
+        <ReplaySharingChoice choice={replayChoice} twoPlayers={isHumanVsHuman} />
+      )}
       <div className="formGrid advancedMatchGrid">
         <label className="traceRulesProfileField">
           {t("traceRule")}

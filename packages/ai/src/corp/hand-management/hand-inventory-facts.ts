@@ -1,3 +1,4 @@
+import { decisionDerivedValue } from "../../decision-derived-cache";
 import type { AiDecisionInput } from "@netgrid/shared";
 
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -132,14 +133,7 @@ export function prepareCorpHandInventoryFacts(
     sourceByActionId.set(candidate.actionId, source);
     appendByKey(bySource, source, candidate);
   }
-  const duplicateCounts = new Map<number, number>();
-  for (const card of ownHqCards) {
-    if (!card.known || card.definitionId === undefined) continue;
-    duplicateCounts.set(
-      card.definitionId,
-      (duplicateCounts.get(card.definitionId) ?? 0) + 1,
-    );
-  }
+  const duplicateCounts = knownHandCounts(input);
   const sources = ownHqCards
     .map((card) => {
       const sourceCandidates = bySource.get(card.instanceId) ?? [];
@@ -361,14 +355,25 @@ function handPlanningDisposition(params: {
   };
 }
 
+const handCounts = Symbol("known corp hand counts");
+
+function knownHandCounts(input: AiDecisionInput): ReadonlyMap<number, number> {
+  return decisionDerivedValue(input, handCounts, () => {
+    const counts = new Map<number, number>();
+    for (const card of input.playerView.own.gripOrHq) {
+      if (!card.known || card.definitionId === undefined) continue;
+      counts.set(card.definitionId, (counts.get(card.definitionId) ?? 0) + 1);
+    }
+    return counts;
+  });
+}
+
 export function corpHandDuplicateCount(
   input: AiDecisionInput,
   definitionId: number,
 ): number {
   if (input.side !== "corp") return 0;
-  return input.playerView.own.gripOrHq.filter(
-    (card) => card.known && card.definitionId === definitionId,
-  ).length;
+  return knownHandCounts(input).get(definitionId) ?? 0;
 }
 
 export function corpHandPressureAssessment(

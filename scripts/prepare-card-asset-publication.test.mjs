@@ -10,11 +10,13 @@ import {
   readFileSync,
   readdirSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
+import { backupPublication } from "./lib/card-asset-backup.mjs";
 import { prepareCardAssetPublication } from "./prepare-card-asset-publication.mjs";
 import {
   bindingsSchema,
@@ -261,6 +263,311 @@ function fixture(t) {
   };
   return { parent, root, dirs, pack, entry, prepare, snapshot, stage };
 }
+
+function testQuota() {
+  return { totalBytes: 1_000_000_000, usedBytes: 100, providerState: "InSync" };
+}
+
+async function backupFixture(t) {
+  const f = fixture(t);
+  const game = await f.pack("game", "g0", gameCard(f.root, "alpha", colors));
+  const production = await f.pack("production", "p0", [art(f.root, nativeArt)]);
+  const g = f.entry("game", game),
+    p = f.entry("production", production);
+  const plan = f.prepare("plan", g, p);
+  const planFile = path.join(f.parent, "plan", "publication-plan.json");
+  const base = path.join(f.parent, "private");
+  const options = {
+    root: f.root,
+    base,
+    dirs: f.dirs,
+    planFile,
+    planSha: hash(readFileSync(planFile)),
+    inventory: { game: g.current, production: p.current },
+    readCloudQuota: testQuota,
+    waitForSync: async (paths) => {
+      assert.ok(paths.length >= 5);
+      assert.ok(paths.every(existsSync));
+    },
+  };
+  return { f, plan, options };
+}
+
+test("private backup: check incremental cloud space before writing, including a missing manifest on resume", async (t) => {
+  const { options, f } = await backupFixture(t);
+  const measured = await backupPublication({
+    ...options,
+    base: path.join(f.parent, "measured"),
+  });
+  const required = measured.copiedBytes;
+  const withFree = (free) => ({
+    ...options,
+    readCloudQuota: () => ({
+      totalBytes: required + 50,
+      usedBytes: required + 50 - free,
+      providerState: "Syncing",
+    }),
+  });
+  await assert.rejects(backupPublication(withFree(required - 1)), {
+    message:
+      "card_asset_backup_invalid:quota_insufficient:required=" +
+      required +
+      ":available=" +
+      (required - 1),
+  });
+  assert.equal(existsSync(options.base), false);
+  const exact = await backupPublication(withFree(required));
+  assert.deepEqual(exact.cloudSpace, {
+    requiredBytes: required,
+    availableBytes: required,
+  });
+  const manifest = path.join(
+    options.base,
+    exact.folder,
+    "sicherungsumfang.json",
+  );
+  const size = readFileSync(manifest).length;
+  rmSync(manifest);
+  await assert.rejects(
+    backupPublication(withFree(size - 1)),
+    /quota_insufficient/,
+  );
+  assert.equal(existsSync(manifest), false);
+  const resumed = await backupPublication(withFree(size));
+  assert.equal(resumed.copiedFiles, 1);
+  assert.equal(resumed.copiedBytes, size);
+  assert.equal(resumed.manifestSha256, exact.manifestSha256);
+});
+
+test("private backup: unavailable, invalid or offline quota leaves OneDrive untouched", async (t) => {
+  const { options } = await backupFixture(t);
+  for (const [readCloudQuota, reason] of [
+    [undefined, /quota_required/],
+    [
+      () => {
+        throw Error("quota_unavailable");
+      },
+      /quota_unavailable/,
+    ],
+    [() => null, /quota_invalid/],
+    [() => ({ ...testQuota(), totalBytes: 0 }), /quota_invalid/],
+    [() => ({ ...testQuota(), usedBytes: -1 }), /quota_invalid/],
+    [() => ({ ...testQuota(), usedBytes: "0" }), /quota_invalid/],
+    [
+      () => ({ ...testQuota(), totalBytes: Number.MAX_SAFE_INTEGER + 1 }),
+      /quota_invalid/,
+    ],
+    [
+      () => ({ ...testQuota(), providerState: "Offline" }),
+      /quota_provider_not_ready/,
+    ],
+    [
+      () => ({ ...testQuota(), usedBytes: 1_000_000_001 }),
+      /quota_insufficient/,
+    ],
+  ]) {
+    await assert.rejects(
+      backupPublication({ ...options, readCloudQuota }),
+      reason,
+    );
+    assert.equal(existsSync(options.base), false);
+  }
+});
+
+test("private backup: both kinds, legacy ZIP reuse by digest, resume without a draft and cold verification", async (t) => {
+  const { f, plan, options } = await backupFixture(t);
+  const [game, production] = plan.releases;
+  const a = game.assets[0];
+  const legacy =
+    "2026-12-25_9e36c702f8-asset-packages/game/draft-game-v1-part-0001.zip";
+  put(
+    options.base,
+    legacy,
+    readFileSync(path.join(f.dirs.game, a.sourceArchiveName)),
+  );
+  put(f.dirs.game, "private.txt", Buffer.from("do not copy"));
+  const proof = await backupPublication(options);
+  assert.equal(proof.cloudSpace.requiredBytes, proof.copiedBytes);
+  options.readCloudQuota = () =>
+    assert.fail("read-only runs must not request quota");
+  assert.deepEqual(
+    proof.results.map((r) => [r.kind, r.bindings]),
+    [
+      ["game", 3],
+      ["production", 1],
+    ],
+  );
+  const manifest = path.join(
+    options.base,
+    proof.folder,
+    "sicherungsumfang.json",
+  );
+  assert.equal(proof.manifestSha256, hash(readFileSync(manifest)));
+  const list = JSON.parse(readFileSync(manifest));
+  assert.equal(
+    list.files.find((x) => x.path === "game/" + a.name).stored,
+    legacy,
+  );
+  assert.equal(
+    list.files.length,
+    3 + game.assets.length + production.assets.length,
+  );
+  assert.equal(
+    readdirSync(path.join(options.base, "archives")).length,
+    game.assets.length + production.assets.length - 1,
+  );
+  assert.ok(!JSON.stringify(list).includes("private.txt"));
+  assert.equal(
+    (await backupPublication({ ...options, dirs: {} })).copiedBytes,
+    0,
+  );
+  const verify = {
+    ...options,
+    verifyOnly: true,
+    dirs: {},
+    planFile: undefined,
+    manifestSha: proof.manifestSha256,
+  };
+  assert.deepEqual((await backupPublication(verify)).results, proof.results);
+  await assert.rejects(
+    backupPublication({ ...verify, manifestSha: "0".repeat(64) }),
+    /digest/,
+  );
+  writeFileSync(path.join(options.base, legacy), "broken");
+  await assert.rejects(backupPublication(verify), /existing_file/);
+  rmSync(path.join(options.base, legacy));
+  await assert.rejects(backupPublication(verify), /missing:/);
+  assert.equal(existsSync(path.join(options.base, legacy)), false);
+});
+
+test("private backup: a real publication delta retains prior ZIPs, adding only new bytes", async (t) => {
+  const { f, plan, options } = await backupFixture(t);
+  const first = await backupPublication(options);
+  const old = f.stage(plan, "plan", "game", "public");
+  const next = await packageCardAssets({
+    root: f.root,
+    basis,
+    tag: "draft-g1",
+    kind: "game",
+    out: old.dir,
+    previous: path.join(old.dir, old.rel.index.name),
+    previousSha: old.rel.index.sha256,
+    inventory: {
+      schemaVersion: bindingsSchema,
+      issues: [],
+      bindings: gameCard(f.root, "alpha", [colors[4], colors[1], colors[2]]),
+    },
+    readAsset: read,
+  });
+  const g = { ...f.entry("game", next), releaseTag: "assets-game-v2" };
+  const update = f.prepare("second", g);
+  assert.ok(update.releases[0].reusedArchiveSources.length);
+  const planFile = path.join(f.parent, "second", "publication-plan.json");
+  const second = await backupPublication({
+    ...options,
+    planFile,
+    planSha: hash(readFileSync(planFile)),
+    inventory: { game: g.current },
+    dirs: { game: old.dir },
+  });
+  assert.equal(second.results[0].bindings, 3);
+  assert.equal(second.cloudSpace.requiredBytes, second.copiedBytes);
+  assert.equal(
+    second.copiedBytes,
+    update.releases[0].uploadByteSize +
+      readFileSync(planFile).length +
+      readFileSync(
+        path.join(options.base, second.folder, "sicherungsumfang.json"),
+      ).length,
+  );
+  assert.equal(
+    first.manifestSha256,
+    hash(
+      readFileSync(
+        path.join(options.base, first.folder, "sicherungsumfang.json"),
+      ),
+    ),
+  );
+});
+
+test("private backup: no success on failed sync, conflicting content or missing cloud files", async (t) => {
+  const { options, plan } = await backupFixture(t);
+  await assert.rejects(
+    backupPublication({ ...options, planSha: "0".repeat(64) }),
+    /digest/,
+  );
+  assert.equal(existsSync(options.base), false);
+  await assert.rejects(
+    backupPublication({
+      ...options,
+      waitForSync: () => {
+        throw Error("sync_timeout");
+      },
+    }),
+    /sync_timeout/,
+  );
+  const proof = await backupPublication(options);
+  assert.equal(proof.copiedFiles, 0);
+  const archive = path.join(
+    options.base,
+    "archives",
+    plan.releases[0].assets[0].sha256 + ".zip",
+  );
+  await assert.rejects(
+    backupPublication({
+      ...options,
+      waitForSync: () => {
+        writeFileSync(archive, "late change");
+      },
+    }),
+    /restore_digest/,
+  );
+  writeFileSync(archive, "conflict");
+  await assert.rejects(backupPublication(options), /existing_file:archives/);
+  assert.equal(readFileSync(archive, "utf8"), "conflict");
+  await assert.rejects(
+    backupPublication({
+      ...options,
+      verifyOnly: true,
+      folder: "../outside",
+      manifestSha: proof.manifestSha256,
+    }),
+    /arguments/,
+  );
+});
+
+test("private backup: refuse unbound input, unexpected archive names and redirected targets", async (t) => {
+  const { options, plan, f } = await backupFixture(t);
+  await assert.rejects(
+    backupPublication({ ...options, inventory: { game: [] } }),
+    /binding_count/,
+  );
+  const archive = plan.releases[0].assets[0];
+  archive.sourceArchiveName = "../private.txt";
+  writeFileSync(options.planFile, JSON.stringify(plan));
+  await assert.rejects(
+    backupPublication({
+      ...options,
+      planSha: hash(readFileSync(options.planFile)),
+    }),
+    /draft:/,
+  );
+  assert.equal(existsSync(options.base), false);
+  const other = path.join(f.parent, "other");
+  mkdirSync(other);
+  const link = path.join(f.parent, "link");
+  symlinkSync(other, link, "junction");
+  await assert.rejects(
+    backupPublication({
+      ...options,
+      planSha: hash(readFileSync(options.planFile)),
+      base: link,
+    }),
+    /redirect/,
+  );
+  assert.deepEqual(readdirSync(other), []);
+});
+
 test("7a: both candidates independently reconstruct unchanged ZIPs across renames, same-path replacement, removal, content reuse, new frame and multiple deltas", async (t) => {
   const f = fixture(t);
   const old = gameCard(f.root, "alpha", [colors[0], colors[1], colors[2]]);
@@ -677,6 +984,81 @@ test("7a: actual publication CLI uses both real synthetic manifest collectors, n
     JSON.parse(readFileSync(path.join(out, "publication-plan.json"))),
   );
   assert.equal(readdirSync(out).length, 3);
+  const { runBackup } = await import("./backup-card-assets.mjs");
+  const base = path.join(f.parent, "cloud");
+  const args = [
+    "stage",
+    "--root",
+    f.root,
+    "--basis",
+    basis,
+    "--game-index",
+    g.indexFile,
+    "--game-index-sha256",
+    g.indexSha,
+    "--game-tag",
+    g.releaseTag,
+    "--production-index",
+    p.indexFile,
+    "--production-index-sha256",
+    p.indexSha,
+    "--production-tag",
+    p.releaseTag,
+    "--out",
+    path.join(f.parent, "staged"),
+  ];
+  const drive = {
+    user: base,
+    base,
+    readCloudQuota: testQuota,
+    waitForSync: (files) => assert.ok(files.every(existsSync)),
+  };
+  await assert.rejects(
+    runBackup(
+      [...args.slice(0, -1), path.join(f.parent, "full-drive")],
+      () => ({
+        ...drive,
+        readCloudQuota: () => ({ ...testQuota(), usedBytes: 1_000_000_000 }),
+      }),
+    ),
+    /quota_insufficient/,
+  );
+  assert.equal(existsSync(base), false);
+  const verified = await runBackup(args, () => drive);
+  assert.equal(verified.cloudSpace.availableBytes, 999_999_900);
+  assert.equal(verified.cloudSpace.requiredBytes, verified.copiedBytes);
+  assert.equal(
+    verified.planSha256,
+    hash(readFileSync(path.join(out, "publication-plan.json"))),
+  );
+  assert.equal(
+    JSON.parse(readFileSync(verified.report)).manifestSha256,
+    verified.manifestSha256,
+  );
+  const verifyArgs = [
+    "--root",
+    f.root,
+    "--verify-only",
+    "--plan-sha256",
+    verified.planSha256,
+    "--manifest-sha256",
+    verified.manifestSha256,
+  ];
+  assert.equal((await runBackup(verifyArgs, () => drive)).copiedBytes, 0);
+  await assert.rejects(
+    runBackup(verifyArgs, () => ({ ...drive, user: f.root })),
+    /proof_directory/,
+  );
+  const blocked = () => ({
+    ...drive,
+    waitForSync() {
+      throw Error("cloud offline");
+    },
+  });
+  const evidence = path.dirname(verified.report);
+  const reports = readdirSync(evidence);
+  await assert.rejects(runBackup(verifyArgs, blocked), /cloud offline/);
+  assert.deepEqual(readdirSync(evidence), reports);
   assert.throws(
     () =>
       execFileSync(

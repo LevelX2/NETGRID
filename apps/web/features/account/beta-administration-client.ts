@@ -39,6 +39,7 @@ export type BetaCapacitySettings = {
   maxActiveMatchesPerAccount: number;
   maxStoredHumanMatchesPerHost: number;
   maxStoredAiMatchesPerAccount: number;
+  consciousStorageDays: number;
 };
 
 export type BetaSettings = BetaAnnouncement & BetaCapacitySettings;
@@ -241,6 +242,9 @@ export function validateBetaSettings(settings: BetaCapacitySettings): boolean {
         settings[key] > 0 &&
         settings[key] <= 100,
     ) &&
+    Number.isSafeInteger(settings.consciousStorageDays) &&
+    settings.consciousStorageDays >= 1 &&
+    settings.consciousStorageDays <= 3650 &&
     settings.matchInterruptVisibilityMs <
       settings.humanAiPreparationTimeoutMs &&
     settings.humanAiPreparationTimeoutMs <= settings.humanAiRegularTimeoutMs &&

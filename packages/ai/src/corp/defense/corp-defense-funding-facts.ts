@@ -1,3 +1,4 @@
+import { PLAN_PRIORITY_RANK } from "../../plans/plan-assessment";
 import { settleCorpCreditGainDebt } from "@netgrid/engine";
 import { exactCreditDelta } from "../../plans/turn-projection";
 import { type AiDecisionInput } from "@netgrid/shared";
@@ -34,7 +35,6 @@ export function corpDefenseReserveNeeds(
   const retainedFundingActionIds = immediateFundingActionIds.filter(
     (actionId) => !dominatedCredits.has(actionId),
   );
-  const priorityRank = { P2: 2, P3: 3, P5: 5, P6: 6 } as const;
   const productivePriorities = defenseNeeds.flatMap((need) =>
     need.kind === "generic" &&
     need.phase === "install_ice" &&
@@ -131,7 +131,9 @@ export function corpDefenseReserveNeeds(
             stagedInstallFundingActionIds.length > 0 &&
             (entry.need === need ||
               (need.centralPair && entry.need.centralPair?.gap))
-          ) && priorityRank[entry.priority] <= priorityRank[fundingPriority],
+          ) &&
+          PLAN_PRIORITY_RANK[entry.priority] <=
+            PLAN_PRIORITY_RANK[fundingPriority],
       )
     ) {
       return [];

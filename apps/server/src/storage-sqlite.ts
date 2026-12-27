@@ -1,3 +1,5 @@
+import { assignedDeckSnapshot } from "./sealed-solo-decks";
+import { isDeepStrictEqual } from "node:util";
 import {
   ACCOUNT_MATCH_STATUSES,
   RUNNER_BAD_PUBLICITY_RESPONSE,
@@ -938,7 +940,7 @@ export class SqliteMatchStorage implements MultiplayerStorage {
       .get(matchId);
     if (!decks || typeof decks.snapshots !== "string")
       throw Error("performance_decks_missing");
-    record.privateDeckSnapshots = JSON.parse(decks.snapshots);
+    loadPrivateDeckSnapshots(record,decks.snapshots);
     const binding = this.db
       .prepare("SELECT seed,state_hash,status FROM matches WHERE match_id=?")
       .get(matchId);
@@ -1228,6 +1230,60 @@ export class SqliteMatchStorage implements MultiplayerStorage {
       this.engineJournalCache.delete(record.match.matchId);
   }
 
+  /** First persistence of a frozen Sealed successor. Independent SQLite
+   * connections serialize here; neither a retry nor a competing reservation
+   * may overwrite sessions, seed, deck snapshots, or a previous replay. The
+   * account DB has already reserved the stable ID; predecessor link commits
+   * in the same transaction. Account bindings can be recovered against this
+   * durable child if the process stops before connecting the account DB. */
+  async createSeriesSuccessor(record: StoredMatch): Promise<boolean> {
+    validateStoredMatch(record);
+    const sealed = record.privateSealedSolo;
+    const series = record.match.series;
+    if (!sealed || !series?.previousMatchId || series.previousMatchId === record.match.matchId)
+      throw new StorageError("stored_match_invalid", "Sealed successor has no valid predecessor.");
+    const invalid = () => new StorageError("stored_match_invalid", "Sealed successor binding conflicts with persisted series.");
+    const created = this.transaction(() => {
+      const predecessor = this.db.prepare("SELECT status,record_json AS recordJson FROM matches WHERE match_id=?").get(series.previousMatchId!) as {status: MatchStatus; recordJson: string} | undefined;
+      if (!predecessor || !isTerminalMaintenanceStatus(predecessor.status)) throw invalid();
+      const prior = JSON.parse(predecessor.recordJson) as StoredMatchMetadata;
+      const precedingSeries = prior.match.series;
+      if (prior.privateSealedSolo?.sessionId !== sealed.sessionId ||
+          precedingSeries?.seriesId !== series.seriesId || precedingSeries.mode !== series.mode ||
+          precedingSeries.gamesPlanned !== series.gamesPlanned ||
+          (series.gameNumber !== precedingSeries.gameNumber && series.gameNumber !== precedingSeries.gameNumber + 1) ||
+          (precedingSeries.nextMatchId && precedingSeries.nextMatchId !== record.match.matchId)) throw invalid();
+      const linkPredecessor = () => {
+        if (precedingSeries.nextMatchId === record.match.matchId) return;
+        const linked = this.db.prepare(`UPDATE matches SET match_version=match_version+1,
+          record_json=json_set(record_json,'$.match.series.nextMatchId',?,'$.match.matchVersion',match_version+1)
+          WHERE match_id=? AND json_extract(record_json,'$.match.series.nextMatchId') IS NULL`).run(record.match.matchId,series.previousMatchId!);
+        if (Number(linked.changes) !== 1) throw invalid();
+      };
+      const existing = this.db.prepare("SELECT record_json AS recordJson FROM matches WHERE match_id=?").get(record.match.matchId) as {recordJson: string} | undefined;
+      if (existing) {
+        const saved = JSON.parse(existing.recordJson) as StoredMatchMetadata;
+        const savedSeries=saved.match.series;
+        if (!savedSeries || savedSeries.previousMatchId !== series.previousMatchId ||
+            savedSeries.seriesId !== series.seriesId ||
+            savedSeries.gameNumber !== series.gameNumber ||
+            !isDeepStrictEqual(saved.privateSealedSolo, sealed)) throw invalid();
+        linkPredecessor();
+        return false;
+      }
+      const competing = this.db.prepare(`SELECT match_id FROM matches
+        WHERE json_extract(record_json,'$.privateSealedSolo.sessionId') IS NOT NULL
+          AND json_extract(record_json,'$.match.series.previousMatchId') IS NOT NULL
+          AND json_extract(record_json,'$.match.series.previousMatchId')=? LIMIT 1`).get(series.previousMatchId!);
+      if (competing || precedingSeries.status === "finished" || precedingSeries.status === "abandoned") throw invalid();
+      this.saveRecord(record);
+      linkPredecessor();
+      return true;
+    });
+    if (created) this.measureTerminal(record);
+    return created;
+  }
+
   async saveActionDelta(record: StoredMatch): Promise<void> {
     validateStoredMatch(record);
     if (!record.actionPersistenceBaseline) {
@@ -1299,6 +1355,7 @@ export class SqliteMatchStorage implements MultiplayerStorage {
          FROM matches
         WHERE mode = 'human_vs_human' AND status IN ('finished', 'forfeited')
           AND json_extract(record_json, '$.match.series.status') = 'between_games'
+          AND json_extract(record_json, '$.match.series.postponedUntil') IS NULL
           AND json_extract(record_json, '$.match.series.nextMatchId') IS NULL`,
     ).all() as { matchId: string; deadline: string | null }[];
   }
@@ -2746,6 +2803,10 @@ export class SqliteMatchStorage implements MultiplayerStorage {
           created_at TEXT NOT NULL,
           updated_at TEXT NOT NULL
         );
+        CREATE UNIQUE INDEX IF NOT EXISTS idx_sealed_series_one_successor
+          ON matches(json_extract(record_json,'$.match.series.previousMatchId'))
+          WHERE json_extract(record_json,'$.privateSealedSolo.sessionId') IS NOT NULL
+            AND json_extract(record_json,'$.match.series.previousMatchId') IS NOT NULL;
         CREATE TABLE IF NOT EXISTS match_journal_counts (
           match_id TEXT PRIMARY KEY,
           public_event_count INTEGER NOT NULL DEFAULT 0 CHECK (public_event_count >= 0),
@@ -3294,11 +3355,7 @@ export class SqliteMatchStorage implements MultiplayerStorage {
         )
         .get(matchId) as { privateDeckSnapshotsJson?: string } | undefined;
       if (row?.privateDeckSnapshotsJson) {
-        const privateDeckSnapshots = JSON.parse(
-          row.privateDeckSnapshotsJson,
-        ) as StoredMatch["privateDeckSnapshots"];
-        if (privateDeckSnapshots)
-          record.privateDeckSnapshots = privateDeckSnapshots;
+        loadPrivateDeckSnapshots(record,row.privateDeckSnapshotsJson);
       }
     }
 
@@ -3576,12 +3633,13 @@ export class SqliteMatchStorage implements MultiplayerStorage {
           "INSERT INTO pending_undo (match_id, pending_undo_json) VALUES (?, ?)",
         )
         .run(matchId, JSON.stringify(record.pendingUndo));
-    if (record.privateDeckSnapshots)
+    if (record.privateDeckSnapshots || record.privateSealedSolo)
       this.db
         .prepare(
           "INSERT INTO private_deck_snapshots (match_id, private_deck_snapshots_json) VALUES (?, ?)",
         )
-        .run(matchId, JSON.stringify(record.privateDeckSnapshots));
+        .run(matchId, JSON.stringify(record.privateSealedSolo
+          ? {sealedSolo:record.privateSealedSolo} : record.privateDeckSnapshots));
     if (record.startLobby)
       this.db
         .prepare(
@@ -4998,6 +5056,18 @@ function normalizeMatchAnalysisFilters(
   };
 }
 
+function loadPrivateDeckSnapshots(record: StoredMatch, json: string): void {
+  const decoded = JSON.parse(json);
+  if (record.privateSealedSolo) {
+    if (!isDeepStrictEqual(decoded?.sealedSolo,record.privateSealedSolo))
+      throw new StorageError("stored_match_invalid","Sealed deck binding invalid.");
+    return;
+  }
+  if (decoded?.sealedSolo)
+    throw new StorageError("stored_match_invalid","Sealed deck binding invalid.");
+  record.privateDeckSnapshots = decoded;
+}
+
 function projectOwnDeckSnapshotFromStoredJson(params: {
   recordJson: string;
   privateDeckSnapshotsJson?: string | null;
@@ -5005,14 +5075,15 @@ function projectOwnDeckSnapshotFromStoredJson(params: {
   state?: GameState;
   includeZoneBalance?: boolean;
 }): StorageMaintenanceOwnDeckSnapshot {
-  const persisted = JSON.parse(params.recordJson) as Pick<StoredMatch, "match">;
-  const privateDeckSnapshots = params.privateDeckSnapshotsJson
+  const persisted = JSON.parse(params.recordJson) as Pick<StoredMatch, "match" | "privateSealedSolo">;
+  const privateDeckSnapshots = params.privateDeckSnapshotsJson && !persisted.privateSealedSolo
     ? (JSON.parse(
         params.privateDeckSnapshotsJson,
       ) as StoredMatch["privateDeckSnapshots"])
     : undefined;
   return projectMaintenanceOwnDeckSnapshot({
     match: persisted.match,
+    ...(persisted.privateSealedSolo ? {privateSealedSolo:persisted.privateSealedSolo} : {}),
     ...(privateDeckSnapshots ? { privateDeckSnapshots } : {}),
     ...(params.side ? { side: params.side } : {}),
     ...(params.state ? { state: params.state } : {}),
@@ -5031,14 +5102,15 @@ function checkpointReplayContextFromStoredJson(params: {
       StorageMaintenanceDecisionAnalysisSource["checkpointReplayContext"]
     >
   | undefined {
-  const persisted = JSON.parse(params.recordJson) as Pick<StoredMatch, "match">;
-  const privateDeckSnapshots = params.privateDeckSnapshotsJson
+  const persisted = JSON.parse(params.recordJson) as Pick<StoredMatch, "match" | "privateSealedSolo">;
+  const privateDeckSnapshots = params.privateDeckSnapshotsJson && !persisted.privateSealedSolo
     ? (JSON.parse(
         params.privateDeckSnapshotsJson,
       ) as StoredMatch["privateDeckSnapshots"])
     : undefined;
   const projected = projectMaintenanceOwnDeckSnapshot({
     match: persisted.match,
+    ...(persisted.privateSealedSolo ? {privateSealedSolo:persisted.privateSealedSolo} : {}),
     ...(privateDeckSnapshots ? { privateDeckSnapshots } : {}),
     side: params.side,
     state: params.state,
@@ -5049,8 +5121,7 @@ function checkpointReplayContextFromStoredJson(params: {
   if (!assignment) return undefined;
   const player =
     params.side === "runner" ? assignment.runnerPlayer : assignment.corpPlayer;
-  const ownDeckSnapshot =
-    privateDeckSnapshots?.participants?.[player]?.[params.side];
+  const ownDeckSnapshot = assignedDeckSnapshot({...persisted, ...(privateDeckSnapshots ? {privateDeckSnapshots} : {})},params.side);
   if (
     !ownDeckSnapshot ||
     ownDeckSnapshot.deckSnapshotId !== projected.deckSnapshotId ||
@@ -5542,6 +5613,8 @@ export function validateStoredMatch(
         Date.parse(match.humanAiHideAt) >= Date.parse(match.humanAiExpireAt)) ||
       (match.humanAiInterrupted !== undefined && (match.humanAiInterrupted !== true || !match.humanAiOfflineSince)))
     throw new StorageError("stored_match_invalid", "Ungültiger gespeicherter Unterbrechungszustand.");
+  if(match.lastStorageResumeAt!==undefined&&(typeof match.lastStorageResumeAt!=="string"||!Number.isFinite(Date.parse(match.lastStorageResumeAt))))
+    throw new StorageError("stored_match_invalid","Ungültiger gespeicherter Wiederaufnahmezeitpunkt.");
   const interruption = match.matchInterruption;
   if (interruption && (
     !["offline","agreed_pause","inactivity"].includes(interruption.reason) ||
@@ -5635,6 +5708,29 @@ export function validateStoredMatch(
       "stored_match_invalid",
       "Match-Record ist strukturell ungültig.",
     );
+  }
+  if (record.privateSealedSolo) {
+    const {initialSide,matchId:sealedMatchId,sessionId,runner,corp} = record.privateSealedSolo;
+    const decks = match.deckSetup;
+    if (record.privateDeckSnapshots || record.startLobby ||
+        (match.series ? (match.settings?.matchFormat !== match.series.mode ||
+            (match.series.mode !== "two_game_side_swap" && match.series.mode !== "fixed_pairing_repeat") ||
+            match.series.runnerPlayer !== (initialSide === "runner" ? "player_a" : "player_b") ||
+            match.series.corpPlayer !== (initialSide === "corp" ? "player_a" : "player_b")) :
+          match.settings?.matchFormat !== "rules_match") ||
+        match.isPublic ||
+        sealedMatchId !== match.matchId || typeof sessionId !== "string" || !sessionId ||
+        (initialSide !== "runner" && initialSide !== "corp") ||
+        match.mode !== (record.privateSealedSolo.pvp ? "human_vs_human" : initialSide === "runner" ? "human_runner_vs_corp_ai" : "human_corp_vs_runner_ai") ||
+        (record.privateSealedSolo.pvp && (record.sessions?.length !== 2 || match.participantIdentities?.player_a !== "account" || match.participantIdentities?.player_b !== "account")) ||
+        decks?.participants ||
+        decks?.assignment?.runnerPlayer !== (initialSide === "runner" ? "player_a" : "player_b") ||
+        decks?.assignment?.corpPlayer !== (initialSide === "corp" ? "player_a" : "player_b") ||
+        runner?.side !== "runner" || corp?.side !== "corp" ||
+        runner.deckSnapshotId !== decks?.runnerSnapshotId ||
+        corp.deckSnapshotId !== decks?.corpSnapshotId ||
+        runner.deckHash !== decks?.runner?.deckHash || corp.deckHash !== decks?.corp?.deckHash)
+      throw new StorageError("stored_match_invalid","Sealed deck binding invalid.");
   }
   rejectClearTokenKeys(record);
 }

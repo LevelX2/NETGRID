@@ -1,3 +1,6 @@
+import { readCorpActionRiskProjection } from "../defense/corp-action-risk-projection";
+import { exactCreditDelta } from "../../plans/turn-projection";
+import { corpExactCurrentBasicLiquidCreditCandidate } from "./economy-domain-signals";
 import {
   currentCorpRenewableCounterPayout,
   currentCorpRenewableCounterRez,
@@ -5,11 +8,15 @@ import {
 import { corpGeneralCredits } from "../../plans/corp-credit-obligation";
 import { currentRepairDraw } from "../../actions/maintenance-reserve";
 import { automaticRunIncomeFacts } from "./automatic-run-income-choice";
-import { decisionDerivedValue } from "../../decision-derived-cache";
+import {
+  economyImmediateOperationStepValue,
+  economyVisibleCardPayoutStepValue,
+  economyOperationThresholdStepValue,
+} from "./economy-evaluation";
 import { settleCorpCreditGainDebt } from "@netgrid/engine";
 import { reserveLoadFacts } from "./hosted-credit-reserve-facts";
 import { reserveWithdrawalFacts } from "../hosted-credit-withdrawal-choice";
-import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
+import { currentLegalActionsById } from "../../actions/current-legal-action";
 import { currentIncomeRepairQuote } from "../../actions/maintenance-income-repair-facts";
 import { isRemoteServerId } from "@netgrid/shared";
 import {
@@ -31,7 +38,10 @@ import {
 } from "./hosted-credit-bank-cycle";
 import { domain } from "../../plans/corp-core-module-support";
 import { createCreditDemand } from "../../plans/credit-demand";
-import { searchFundingRoutes, uncoveredFundingRouteId } from "../../plans/funding-route";
+import {
+  searchFundingRoutes,
+  uncoveredFundingRouteId,
+} from "../../plans/funding-route";
 import type { PlanInstance } from "../../plans/plan-kernel-types";
 import type {
   PlanMaterialization,
@@ -42,7 +52,6 @@ import {
   CorpEconomyFundingRouteAssessment,
   CorpEconomyImmediateOperationSignal,
   CorpEconomyNeedSignal,
-  CorpEconomyOperationThresholdSignal,
   CorpEconomyOptionalActionCapacitySignal,
   CorpEconomyParentFundingSignal,
   CorpEconomyReserveSignal,
@@ -101,19 +110,20 @@ export function economyCandidates(
       .map((candidate) => ({ candidate, stepValue: 100 }));
   if (signal.kind === "restore_income") {
     if (signal.status !== "restore_income") return [];
-    return context.actionCandidates.flatMap((candidate) => {
-      const action = context.input.legalActions.find(
-        (a) => a.actionId === candidate.actionId,
-      );
-      const q = action && currentIncomeRepairQuote(context.input, action);
-      return candidate.actionId === signal.actionIds[0] &&
-        q &&
-        action &&
-        currentRepairDraw(context.input, action) === !!signal.reserveDraw &&
-        JSON.stringify(q) === JSON.stringify(signal.quote)
-        ? [{ candidate, stepValue: signal.improvement }]
-        : [];
-    });
+    const candidate = context.actionCandidates.find(
+      (c) => c.actionId === signal.actionIds[0],
+    );
+    if (!candidate) return [];
+    const action = currentLegalActionsById(context.input).get(
+      candidate.actionId,
+    );
+    const quote = action && currentIncomeRepairQuote(context.input, action);
+    return action &&
+      quote &&
+      currentRepairDraw(context.input, action) === !!signal.reserveDraw &&
+      JSON.stringify(quote) === JSON.stringify(signal.quote)
+      ? [{ candidate, stepValue: signal.improvement }]
+      : [];
   }
   if (
     signal.kind === "parent_funding" &&
@@ -238,13 +248,44 @@ export function economyCandidates(
             context.input.playerView.own.corpCreditGainDebt ?? 0,
           ),
       );
-    case "prepare_immediate_operation":
+    case "prepare_immediate_operation": {
+      const { own } = context.input.playerView;
+      const options = new Map(
+        signal.funding.map((option) => [option.actionId, option]),
+      );
       return currentEconomyRoutes(
         context,
         signal.actionIds,
-        exactBasicLiquidCreditCandidate,
-        () => economyOperationThresholdStepValue(signal),
+        (candidate) => {
+          const option = options.get(candidate.actionId);
+          if (
+            !option ||
+            signal.threshold.currentCredits !== own.credits ||
+            option.creditsAfterFunding < signal.threshold.operationCreditCost ||
+            (option.payout?.conversion.clickCost ?? 1) >= own.clicks ||
+            option.creditsAfterFunding !==
+              own.credits +
+                exactCreditDelta(candidate, undefined, own.corpCreditGainDebt)
+          )
+            return false;
+          return option.payout
+            ? visibleCardPayoutCandidateMatchesSignal(
+                context,
+                candidate,
+                option.payout,
+              )
+            : corpExactCurrentBasicLiquidCreditCandidate(
+                context.input,
+                candidate,
+              );
+        },
+        (candidate) =>
+          economyOperationThresholdStepValue(
+            signal,
+            options.get(candidate.actionId),
+          ),
       );
+    }
     case "develop_liquidity":
       return currentEconomyRoutes(
         context,
@@ -269,20 +310,35 @@ export function economyCandidates(
       );
     case "parent_funding":
     case "reserve": {
-      const head = (
+      const route =
         signal.fundingRouteAssessment ??
-        assessCorpEconomyFundingRoute(context, signal)
-      ).headActionId;
-      return head
+        assessCorpEconomyFundingRoute(context, signal);
+      return route.headActionId
         ? currentEconomyRoutes(
             context,
-            [head],
+            fundingHeadActionIds(route),
             corpEconomyActionIsOwned,
-            (candidate) => immediateCorpLiquidCreditGain(candidate) * 10,
+            (candidate) =>
+              immediateCorpLiquidCreditGain(
+                candidate,
+                context.input.playerView.own.corpCreditGainDebt,
+              ) * 10,
           )
         : [];
     }
   }
+}
+
+export function fundingHeadActionIds(
+  route: CorpEconomyFundingRouteAssessment,
+): string[] {
+  if (!route.headActionId) return [];
+  // A deferred protection draw names the one payout that justified it.
+  if (route.scoreProtectionDrawDeferral) return [route.headActionId];
+  return [
+    route.headActionId,
+    ...(route.alternatives ?? []).map((a) => a.headActionId),
+  ];
 }
 
 function currentEconomyRoutes(
@@ -325,9 +381,7 @@ function economyCampaignCandidateMatches(
     return (
       currentCorpRenewableCounterRez(
         context.input,
-        context.input.legalActions.find(
-          (a) => a.actionId === candidate.actionId,
-        ),
+        currentLegalActionsById(context.input).get(candidate.actionId),
       )?.deferredCredits === signal.payback.projectedCredits
     );
   if (signal.cadence.kind === "hosted_start_reserve" && signal.phase === "load")
@@ -385,10 +439,11 @@ export function assessCorpEconomyFundingRoute(
   campaigns: readonly CorpEconomyDevelopmentSignal[] = [],
   fundingContext?: CorpHostedBankFundingWindowContext,
 ): CorpEconomyFundingRouteAssessment {
-  let liquidationAdmitted = false;
+  const sales = new Set<string>();
+  const allowed = new Set(signal.actionIds);
   const candidates = context.actionCandidates.filter((candidate) => {
     if (
-      !signal.actionIds.includes(candidate.actionId) ||
+      !allowed.has(candidate.actionId) ||
       immediateCorpLiquidCreditGain(candidate) <= 0 ||
       candidate.economyProjection?.reliability !== "guaranteed"
     )
@@ -404,16 +459,15 @@ export function assessCorpEconomyFundingRoute(
     if (
       signal.kind !== "parent_funding" ||
       !signal.parentPlanInstanceId ||
-      !signal.parentNeedId ||
-      liquidationAdmitted
+      !signal.parentNeedId
     )
       return false;
-    liquidationAdmitted = true;
+    sales.add(candidate.actionId);
     return true;
   });
   const currentCredits =
     signal.kind === "reserve" && signal.mandatoryCreditObligation
-      ? corpGeneralCredits(context.input)
+      ? corpGeneralCredits(context.input.playerView.own)
       : context.input.playerView.own.credits;
   const demandForTarget = (
     targetCredits: number,
@@ -491,12 +545,15 @@ export function assessCorpEconomyFundingRoute(
   ]);
   const currentCorpCreditGainDebt =
     context.input.playerView.own.corpCreditGainDebt ?? 0;
-  const fullTargetResult = searchFundingRoutes({
-    currentCorpCreditGainDebt,
-    demand: fullTargetDemand,
-    candidates,
-    remainingClicks: context.input.playerView.own.clicks,
-  });
+  const search = (demand: typeof fullTargetDemand) =>
+    searchFundingRoutes({
+      currentCorpCreditGainDebt,
+      demand,
+      candidates,
+      remainingClicks: context.input.playerView.own.clicks,
+      mutuallyExclusiveActions: sales,
+    });
+  const fullTargetResult = search(fullTargetDemand);
   let result = fullTargetResult;
   const progressEvidence: string[] = [];
   const exactIncrementalDefenseReserve =
@@ -562,31 +619,38 @@ export function assessCorpEconomyFundingRoute(
     exactIncrementalAmbushFunding;
   if (
     incrementalProgressAllowed &&
+    !fullTargetResult.searchExhausted &&
     fullTargetResult.bestRoute.status === "uncovered"
   ) {
-    const maximumSingleActionGain = Math.max(
-      0,
-      ...candidates.map((candidate) =>
-        Math.floor(immediateCorpLiquidCreditGain(candidate)),
-      ),
-    );
+    // A partial milestone needs spendable credits. If the first gain can
+    // only service debt, a sequence must prove at least one liquid credit.
+    let maximumSingleActionGain = 0;
+    for (const candidate of candidates) {
+      const projection = candidate.economyProjection!;
+      if (
+        projection.clickCost > context.input.playerView.own.clicks ||
+        projection.creditCost > currentCredits
+      )
+        continue;
+      maximumSingleActionGain = Math.max(
+        maximumSingleActionGain,
+        immediateCorpLiquidCreditGain(candidate, currentCorpCreditGainDebt),
+      );
+    }
     const incrementalGap = Math.min(
       fullTargetCredits - currentCredits,
-      maximumSingleActionGain,
+      Math.max(maximumSingleActionGain, currentCorpCreditGainDebt > 0 ? 1 : 0),
     );
     if (incrementalGap > 0) {
       const incrementalTarget = currentCredits + incrementalGap;
-      const incrementalResult = searchFundingRoutes({
-        currentCorpCreditGainDebt,
-        demand: demandForTarget(incrementalTarget, [
+      const incrementalResult = search(
+        demandForTarget(incrementalTarget, [
           signal.evidenceCode,
           "corp_reserve_incremental_progress_contract",
           `corp_reserve_final_target:${fullTargetCredits}`,
           `corp_reserve_incremental_target:${incrementalTarget}`,
         ]),
-        candidates,
-        remainingClicks: context.input.playerView.own.clicks,
-      });
+      );
       if (
         incrementalResult.bestRoute.status === "covered_guaranteed" &&
         incrementalResult.bestRoute.reliability === "guaranteed"
@@ -646,6 +710,29 @@ export function assessCorpEconomyFundingRoute(
           signal.gap,
         )
       : undefined;
+  const alternatives =
+    head && !preparation && !currentTurnDefenseFunding
+      ? result.routes.flatMap((other) => {
+          const first = other.steps[0];
+          if (
+            other === route ||
+            other.status !== "covered_guaranteed" ||
+            other.totalClickCost !== route.totalClickCost ||
+            first?.kind !== "legal_action" ||
+            first.ownTurnOffset !== 0 ||
+            !first.actionId ||
+            first.actionId === head.actionId
+          )
+            return [];
+          return [
+            {
+              headActionId: first.actionId,
+              routeId: other.routeId,
+              projectedCredits: other.projectedCredits,
+            },
+          ];
+        })
+      : [];
   const projectedCredits = preparation
     ? currentCredits + preparation.projectedCurrentCredits
     : Math.max(
@@ -665,6 +752,7 @@ export function assessCorpEconomyFundingRoute(
         ? "search_incomplete"
         : route.status,
     fundingProgress: { targetCredits: fullTargetCredits, projectedCredits },
+    ...(alternatives.length && { alternatives }),
     reliability: route.reliability,
     ...(preparation
       ? {
@@ -697,12 +785,11 @@ function currentTerminalDefenseBankFunding(
 ): CorpEconomyFundingRouteAssessment["currentTurnDefenseFunding"] {
   const view = input.playerView;
   const debt = view.own.corpCreditGainDebt ?? 0;
-  const head = input.legalActions.find(
-    (action) => action.actionId === headActionId,
-  );
+  const head = headActionId
+    ? currentLegalActionsById(input).get(headActionId)
+    : undefined;
   if (
-    !actionMatchesCurrentDecision(input, head) ||
-    head.type !== "activated_card_ability" ||
+    head?.type !== "activated_card_ability" ||
     head.payload?.cardImplementationTakesHostedCredits !== true ||
     head.payload.hostedCreditTakeMode !== "up_to_amount_if_available" ||
     head.payload.cardId !== head.source
@@ -744,8 +831,97 @@ function currentTerminalDefenseBankFunding(
   };
 }
 
+/** Guaranteed income which leaves this free score available. A credit
+ * operation can consume a card, a payout can consume a pool. Keep their
+ * identities separate and let the existing funding search price each route. */
+export function incomeBeforeFreeScore(
+  input: AiDecisionInput,
+  candidates: readonly ActionSemanticCandidate[],
+  agenda: string,
+  projectId: string,
+  target: number,
+): string[] {
+  const own = input.playerView.own;
+  const actions = currentLegalActionsById(input);
+  const sources = candidates.filter((candidate) => {
+    const p = candidate.economyProjection;
+    const a = actions.get(candidate.actionId);
+    if (
+      !a ||
+      !corpEconomyActionIsOwned(candidate) ||
+      (a.type !== "gain_credit" &&
+        a.type !== "play_operation" &&
+        a.type !== "activated_card_ability") ||
+      p?.reliability !== "guaranteed" ||
+      p.cardsDrawn !== 0 ||
+      p.clickCost > own.clicks ||
+      p.creditCost > own.credits ||
+      candidate.costProfile.costKnownStatus !== "known" ||
+      candidate.costProfile.additionalCosts.length ||
+      candidate.hardGates.some((g) => g.status === "block") ||
+      candidate.projectionIssues.length ||
+      a.choiceRequirements?.length ||
+      a.targetRequirements.length ||
+      corpEconomyExecutableAssessment(input, candidate)?.status !==
+        "not_applicable"
+    )
+      return false;
+    const q = readCorpActionRiskProjection(input, a);
+    if (!q.complete) return false;
+    const balance =
+      own.credits +
+      immediateCorpLiquidCreditGain(candidate, own.corpCreditGainDebt);
+    const outcome = q.freeScoreOutcomes?.find((x) => x.agendaCardId === agenda);
+    return (
+      outcome !== undefined &&
+      q.projectedView.own.credits === balance &&
+      q.projectedView.own.clicks === own.clicks - p.clickCost &&
+      (balance < target || outcome.creditsAfter >= balance)
+    );
+  });
+  if (!sources.length) return [];
+
+  // Most windows close in one action. No second route search is needed.
+  const direct = sources.filter(
+    (c) =>
+      own.credits + immediateCorpLiquidCreditGain(c, own.corpCreditGainDebt) >=
+      target,
+  );
+  if (
+    direct.length &&
+    direct.every((c) => c.economyProjection!.clickCost <= 1) &&
+    sources.every((c) => c.economyProjection!.clickCost > 0)
+  )
+    return direct.map((c) => c.actionId);
+
+  const search = searchFundingRoutes({
+    demand: createCreditDemand({
+      demandId: "score-support:" + projectId,
+      side: "corp",
+      purpose: "current_score_window",
+      priority: "current_foreground_plan",
+      hardness: "hard",
+      deadline: "end_of_current_turn",
+      currentCredits: own.credits,
+      targetCredits: target,
+    }),
+    candidates: sources,
+    currentCorpCreditGainDebt: own.corpCreditGainDebt ?? 0,
+    remainingClicks: own.clicks,
+  });
+  // Supply every step of the covered paths. Economy rebinds the actual head
+  // to the current parent and need. No future action is committed here.
+  const ids = new Set<string>();
+  for (const route of search.routes) {
+    if (route.status !== "covered_guaranteed") continue;
+    for (const step of route.steps) if (step.actionId) ids.add(step.actionId);
+  }
+  return [...ids];
+}
+
 export function immediateCorpLiquidCreditGain(
   candidate: ActionSemanticCandidate,
+  debt = 0,
 ): number {
   const projection = candidate.economyProjection;
   if (
@@ -757,11 +933,19 @@ export function immediateCorpLiquidCreditGain(
     return 0;
   }
   const projectedGain = projection.netLiquidCreditGain;
-  return typeof projectedGain === "number" &&
-    Number.isFinite(projectedGain) &&
-    projectedGain > 0
-    ? projectedGain
-    : 0;
+  if (
+    typeof projectedGain !== "number" ||
+    !Number.isFinite(projectedGain) ||
+    projectedGain <= 0
+  )
+    return 0;
+  if (!debt || projection.corpStandardCreditGain === undefined)
+    return projectedGain;
+  return (
+    projectedGain -
+    settleCorpCreditGainDebt(projection.corpStandardCreditGain, debt)
+      .intercepted
+  );
 }
 
 export function corpEconomyCandidateHasExecutablePayload(
@@ -771,28 +955,14 @@ export function corpEconomyCandidateHasExecutablePayload(
   return corpEconomyExecutableAssessment(input, candidate) !== undefined;
 }
 
-const currentLegalActionsById = Symbol("corp economy current legal actions");
-
 function corpEconomyExecutableAssessment(
   input: AiDecisionInput,
   candidate: ActionSemanticCandidate,
 ) {
-  const action = decisionDerivedValue(
-    input,
-    currentLegalActionsById,
-    () =>
-      new Map(
-        input.legalActions.map((legalAction) => [
-          legalAction.actionId,
-          legalAction,
-        ]),
-      ),
-  ).get(candidate.actionId);
+  const action = currentLegalActionsById(input).get(candidate.actionId);
   if (
     input.side !== "corp" ||
-    action?.side !== "corp" ||
-    action.timingPoint !== input.playerView.timingPoint ||
-    action.expiresAtStateVersion !== input.playerView.stateVersion ||
+    !action ||
     (Number(action.payload?.drawCardsAmount ?? 0) > 0 &&
       input.playerView.own.stackOrRdCount <= 0)
   )
@@ -873,7 +1043,7 @@ export function economyMaterialization(
                 : signal.kind === "convert_visible_card_payout"
                   ? `Take the exact currently quoted visible-card payout from ${signal.sourceDefinitionId}, then revalidate the source.`
                   : signal.kind === "prepare_immediate_operation"
-                    ? `Take the exact Engine-certified Basic Credit once to make the reviewed ${signal.sourceDefinitionId} operation legal, then revalidate its new LegalAction.`
+                    ? `Fund the reviewed ${signal.sourceDefinitionId} operation with the bound income action, then revalidate its new LegalAction.`
                     : signal.kind === "develop_liquidity"
                       ? signal.residualCapacityOnly
                         ? `Use one otherwise unbound normal click for explicitly nonstrategic residual capacity in ${signal.turnKey}; claim no campaign or parent progress.`
@@ -974,9 +1144,7 @@ function visibleCardPayoutCandidateMatchesSignal(
     signal.conversion.payoutSource === "renewable_source_counter"
       ? currentCorpRenewableCounterPayout(
           context.input,
-          context.input.legalActions.find(
-            (a) => a.actionId === candidate.actionId,
-          ),
+          currentLegalActionsById(context.input).get(candidate.actionId),
         )
       : undefined;
   return (
@@ -1007,45 +1175,4 @@ function visibleCardPayoutCandidateMatchesSignal(
     projection.source === "legal_action_payload" &&
     projection.confidence === "high"
   );
-}
-
-export function economyImmediateOperationStepValue(
-  signal: CorpEconomyImmediateOperationSignal,
-  debt: number,
-): number {
-  const debtPaid = settleCorpCreditGainDebt(
-    signal.conversion.grossLiquidCreditGain,
-    debt,
-  ).intercepted;
-  return (
-    (signal.conversion.netLiquidCreditGain -
-      debtPaid +
-      signal.conversion.cardsDrawn) *
-    20
-  );
-}
-
-export function economyVisibleCardPayoutStepValue(
-  signal: CorpEconomyVisibleCardWithdrawalSignal,
-  debt: number,
-): number {
-  const debtPaid = settleCorpCreditGainDebt(
-    signal.conversion.grossLiquidCreditGain,
-    debt,
-  ).intercepted;
-  return (
-    (signal.withdrawalCampaign?.projectedNetCredits ??
-      signal.conversion.netLiquidCreditGain - debtPaid) *
-      20 +
-    (signal.conversion.payoutSource === "renewable_source_counter" &&
-    debtPaid === 0
-      ? 20
-      : 0)
-  );
-}
-
-function economyOperationThresholdStepValue(
-  signal: CorpEconomyOperationThresholdSignal,
-): number {
-  return 50 + signal.futureConversion.strategicEconomyValue * 10;
 }

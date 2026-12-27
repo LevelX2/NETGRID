@@ -145,7 +145,7 @@ A few distinctions matter when watching a match.
 
 - **Live play.** Each player receives a view for their own side. Previously revealed cards can inform later decisions. A Runner may have good reasons to suspect a particular piece of ICE.
 - **Live spectators.** In a public match involving a human, the audience sees what both players can see. An AI-versus-AI simulation can show both hands to the viewer. Each planner still works from its own knowledge.
-- **After the game.** A completed public match can be reviewed from either side. Switch to the Corp perspective to inspect its hand, then return to the Runner’s perspective to judge the original decision. The replay gives you no right to act in the finished game.
+- **After the game.** Participants can review a completed game from either side and inspect both hands. Other viewers need [replay permission](AI-and-replays.md#review-a-finished-game) and see only public information from either perspective. The replay gives you no right to act in the finished game.
 
 The same boundaries apply when a player reconnects during a match. The server sends the current view and the choices that player can make. Private details about how the engine will resume an interrupted effect stay on the host.
 

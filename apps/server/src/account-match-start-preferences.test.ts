@@ -154,6 +154,41 @@ describe("account match-start preferences", () => {
     });
   });
 
+  it("keeps a player's visibility choices separate and rejects PINs and invalid permissions", async () => {
+    const service = new AccountMatchStartPreferenceService(
+      new InMemoryAccountMatchStartPreferenceStorage(),
+      new AccountDeckService(new InMemoryAccountDeckStorage()),
+    );
+    const visibility = {
+      lobbyAccess: "pin",
+      aiGamePublic: false,
+      spectatorsAllowed: false,
+      replaySharing: "view",
+    } as const;
+    await service.save("owner", preference({ visibility }));
+    expect((await service.load("owner")).preferences?.visibility).toEqual(
+      visibility,
+    );
+    expect((await service.load("other")).preferences).toBeNull();
+    for (const extra of [
+      { pin: "1234" },
+      { replaySharing: "all" },
+      { spectatorsAllowed: "yes" },
+    ]) {
+      await expect(
+        service.save("owner", {
+          ...preference(),
+          visibility: { ...visibility, ...extra },
+        }),
+      ).rejects.toMatchObject({
+        code: "account_match_start_preferences_invalid",
+      });
+    }
+    expect((await service.load("owner")).preferences?.visibility).toEqual(
+      visibility,
+    );
+  });
+
   it("preserves and restores the private preference record through SQLite backups", async () => {
     const dir = await mkdtemp(
       join(tmpdir(), "netgrid-match-start-preferences-"),
@@ -183,6 +218,12 @@ describe("account match-start preferences", () => {
       await preferences.save(
         account.accountId,
         preference({
+          visibility: {
+            lobbyAccess: "pin",
+            aiGamePublic: false,
+            spectatorsAllowed: false,
+            replaySharing: "view",
+          },
           countdownSeconds: 5,
           matchFormat: "fixed_pairing_repeat",
           seriesGamesPlanned: 6,
@@ -214,6 +255,12 @@ describe("account match-start preferences", () => {
       try {
         expect(await restored.load(account.accountId)).toMatchObject({
           preferences: {
+            visibility: {
+              lobbyAccess: "pin",
+              aiGamePublic: false,
+              spectatorsAllowed: false,
+              replaySharing: "view",
+            },
             countdownSeconds: 5,
             matchFormat: "fixed_pairing_repeat",
             seriesGamesPlanned: 6,

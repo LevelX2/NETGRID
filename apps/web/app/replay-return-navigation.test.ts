@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { openSeatReplay, takeReplaySeat } from "../features/replay/replay-seat";
 
 const pageSource = readFileSync(new URL("./page.tsx", import.meta.url), "utf8");
 const publicGamesSource = readFileSync(
@@ -18,6 +19,27 @@ function linkName(source: string): string {
 }
 
 describe("replay return navigation", () => {
+  it("hands a guest seat to the matching replay only once without putting it into the URL", () => {
+    vi.useFakeTimers();
+    try {
+      const seat = {
+        matchId: "game 1",
+        side: "runner",
+        sessionToken: "test",
+      } as const;
+      expect(openSeatReplay(seat)).toBe("/replays?matchId=game%201");
+      expect(takeReplaySeat("game 1")).toEqual(seat);
+      expect(takeReplaySeat("game 1")).toBeUndefined();
+      openSeatReplay(seat);
+      expect(takeReplaySeat("game 2")).toBeUndefined();
+      openSeatReplay(seat);
+      vi.advanceTimersByTime(30001);
+      expect(takeReplaySeat("game 1")).toBeUndefined();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("keeps replay transitions inside the Next.js router", () => {
     // The target binding, not the CSS class or order of JSX props, is relevant.
     const publicLink = linkName(publicGamesSource);
@@ -36,6 +58,8 @@ describe("replay return navigation", () => {
     expect(pageSource).toMatch(
       /import\s*\{[^}]*\buseRouter\b[^}]*\}\s*from\s*["']next\/navigation["']/,
     );
-    expect(pageSource).toMatch(/router\.push\(\s*`\/replays\?matchId=\$\{/);
+    expect(pageSource).toContain("router.push(openSeatReplay(session))");
+    // The guest seat must not become part of the navigation URL.
+    expect(pageSource).not.toContain("sessionToken=${session.sessionToken}");
   });
 });

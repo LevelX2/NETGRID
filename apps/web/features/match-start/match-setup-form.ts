@@ -1,4 +1,4 @@
-import { DEFAULT_RULES_FORMAT } from "@netgrid/shared";
+import { DEFAULT_MATCH_VISIBILITY, DEFAULT_RULES_FORMAT } from "@netgrid/shared";
 import {
   DEFAULT_CORP_SNAPSHOT_ID,
   DEFAULT_RUNNER_SNAPSHOT_ID,
@@ -23,6 +23,7 @@ export function guestMatchSetupSettings(
   stored: Partial<MatchStartStorageSettings> | null,
 ): MatchStartStorageSettings {
   return {
+    visibility: DEFAULT_MATCH_VISIBILITY,
     mode: "host",
     playMode: "human_vs_human",
     humanSideSelection: "random",

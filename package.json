@@ -67,6 +67,8 @@
     "check:release-boundary": "node scripts/check-release-product-boundary.mjs",
     "assets:package": "node scripts/package-card-assets.mjs",
     "assets:prepare-publication": "node scripts/prepare-card-asset-publication.mjs",
+    "assets:stage-publication": "node scripts/backup-card-assets.mjs stage",
+    "assets:backup": "node scripts/backup-card-assets.mjs",
     "assets:fetch": "node scripts/fetch-card-assets.mjs",
     "assets:docs": "node scripts/preview-card-asset-docs.mjs",
     "assets:prepare": "node scripts/prepare-card-asset-workspace.mjs",

@@ -24,7 +24,10 @@ export function publicMatchTarget(entry: PublicMatchEntry): string | undefined {
     if (entry.spectatorsAllowed === false) return undefined;
     return `/spectate?matchId=${encodeURIComponent(entry.matchId)}`;
   }
-  if (entry.status === "finished") {
+  if (
+    entry.status === "finished" &&
+    (entry.replayAccess === "view" || entry.replayAccess === "download")
+  ) {
     return `/replays?matchId=${encodeURIComponent(entry.matchId)}`;
   }
   return undefined;
@@ -34,7 +37,8 @@ export function publicGamebookTarget(
   entry: PublicMatchEntry,
   locale: AppLocale,
 ): string | undefined {
-  if (entry.status !== "finished") return undefined;
+  if (entry.status !== "finished" || entry.replayAccess !== "download")
+    return undefined;
   return gamebookDownloadTarget(entry.matchId, locale);
 }
 

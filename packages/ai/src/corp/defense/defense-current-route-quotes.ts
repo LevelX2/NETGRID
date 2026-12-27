@@ -1,6 +1,9 @@
+import { validPostInstallProjectedServerBinding } from "./ice-install-facts";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { validOptionalRezModifierDefinitionIds } from "../../card-definition-id-input";
-import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
+import { decisionDerivedValue } from "../../decision-derived-cache";
+import { legalActionResourceCost } from "../../runtime/action-cost";
+import { currentLegalActionsById } from "../../actions/current-legal-action";
 import type { CorpGenericDefenseSignal } from "../../plans/corp-defense-contracts";
 import type { PlanSchedulerContext } from "../../plans/plan-scheduler";
 import {
@@ -20,7 +23,6 @@ import {
   selectedRezCostSetsEqual,
   selectedRezAgendaPointCost,
   validMandatoryInstalledRezCosts,
-  validPostInstallProjectedServerBinding,
   validPostInstallRezQuoteModifiers,
 } from "./defense-validation";
 
@@ -85,11 +87,42 @@ export function exactInstallProjectionMatchesSignal(
   return true;
 }
 
+const installQuoteChecks = Symbol("corp current install quotes");
+
 export function exactInstallProjectionIsCurrent(
   context: PlanSchedulerContext,
   projection: KnownCorpFundedIceInstallRouteProjection,
   useMinimumSatisfyingRoute = false,
   useExactPostInstallSourceQuote = false,
+): boolean {
+  // The working set lives for one immutable decision input. The parent
+  // contract, candidate and target are still bound at each call site.
+  const checks = decisionDerivedValue(
+    context.input,
+    installQuoteChecks,
+    () => new WeakMap<KnownCorpFundedIceInstallRouteProjection, boolean[]>(),
+  );
+  const mode =
+    (useMinimumSatisfyingRoute ? 1 : 0) |
+    (useExactPostInstallSourceQuote ? 2 : 0);
+  let results = checks.get(projection);
+  if (!results) {
+    results = [];
+    checks.set(projection, results);
+  }
+  return (results[mode] ??= validateCurrentInstallProjection(
+    context,
+    projection,
+    useMinimumSatisfyingRoute,
+    useExactPostInstallSourceQuote,
+  ));
+}
+
+function validateCurrentInstallProjection(
+  context: PlanSchedulerContext,
+  projection: KnownCorpFundedIceInstallRouteProjection,
+  useMinimumSatisfyingRoute: boolean,
+  useExactPostInstallSourceQuote: boolean,
 ): boolean {
   if (
     projection.knowledge !== "known" ||
@@ -109,8 +142,8 @@ export function exactInstallProjectionIsCurrent(
   ) {
     return false;
   }
-  const action = context.input.legalActions.find(
-    (candidate) => candidate.actionId === projection.actionId,
+  const action = currentLegalActionsById(context.input).get(
+    projection.actionId,
   );
   const routeRezCosts =
     useMinimumSatisfyingRoute && projection.selectedRezCosts.length === 0
@@ -165,7 +198,7 @@ export function exactInstallProjectionIsCurrent(
             ),
       ));
   return (
-    actionMatchesCurrentDecision(context.input, action) &&
+    action !== undefined &&
     action.side === "corp" &&
     action.type === "install_card" &&
     action.source === projection.sourceCardInstanceId &&
@@ -335,18 +368,4 @@ function postInstallRezSelectionMatchesCurrentQuote(
     selection.credits ===
       payload.postInstallRezQuoteVariableAlternateSubtypesFinalCredits
   );
-}
-
-export function legalActionResourceCost(
-  action: AiDecisionInput["legalActions"][number],
-  resource: "credits" | "clicks",
-): number | undefined {
-  let total = 0;
-  for (const cost of action.costs) {
-    const amount = cost[resource] ?? 0;
-    if (!knownNonNegativeInteger(amount)) return undefined;
-    total += amount;
-    if (!Number.isSafeInteger(total)) return undefined;
-  }
-  return total;
 }

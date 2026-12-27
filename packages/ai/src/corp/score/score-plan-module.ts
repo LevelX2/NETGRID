@@ -31,20 +31,69 @@ import type {
 } from "../../plans/plan-scheduler";
 import { corpScorePriorityClass } from "./corp-score-priority";
 import { scoreInstallExposurePenalty } from "./score-route-risk";
-import { scoreQuotedResourceCost } from "./score-quoted-resource-cost";
+import { decisionDerivedValue } from "../../decision-derived-cache";
+import {
+  scoreQuotedResourceCost,
+  scoreResourceBurden,
+} from "./score-quoted-resource-cost";
 import { resourceGapIsRequired } from "../../plans/plan-assessment";
 import { corpScoreHasCurrentContestedInstallAdmission } from "./score-agenda-window-comparison";
+
+// A materialized plan may be inspected repeatedly. Scope the shared facts
+// to this decision and these exact inputs, never to the persistent project ID.
+const scoreFactsKey = Symbol("corp.score_agenda facts");
+function scoreFacts(
+  context: PlanSchedulerContext,
+  signal: CorpScoreProjectSignal,
+) {
+  const values = decisionDerivedValue(
+    context.input,
+    scoreFactsKey,
+    () =>
+      new Map<CorpScoreProjectSignal, ReturnType<typeof deriveScoreFacts>>(),
+  );
+  const previous = values.get(signal);
+  if (
+    previous &&
+    previous.actions === context.actionCandidates &&
+    previous.domain === context.domain
+  )
+    return previous;
+  const facts = deriveScoreFacts(context, signal);
+  values.set(signal, facts);
+  return facts;
+}
+
+function deriveScoreFacts(
+  context: PlanSchedulerContext,
+  signal: CorpScoreProjectSignal,
+) {
+  let matches: PlanMaterialization["candidates"] | undefined;
+  let step: PlanStepCapability | undefined;
+  const capability = () => (step ??= scoreCapability(signal));
+  const candidates = () =>
+    (matches ??= scoreCandidates(context, signal, capability()));
+  const resourceGaps = scoreResourceGaps(context, signal, candidates);
+  return {
+    actions: context.actionCandidates,
+    domain: context.domain,
+    candidates,
+    capability,
+    resourceGaps,
+    routeExists:
+      !resourceGaps.some(resourceGapIsRequired) &&
+      signal.feasible &&
+      candidates().length > 0,
+  };
+}
+
 export function scoreModule(): PlanModule {
   return {
     moduleId: "corp.score_agenda",
     side: "corp",
     discover: (context) =>
       domain(context).scoreProjects.map((signal) => {
-        const resourceGaps = scoreResourceGaps(context, signal);
-        const routeExists =
-          !resourceGaps.some(resourceGapIsRequired) &&
-          signal.feasible &&
-          scoreCandidates(context, signal).length > 0;
+        const { resourceGaps, routeExists } = scoreFacts(context, signal);
         return proposal({
           moduleId: "corp.score_agenda",
           ...(signal.normalAdvanceChoice?.parentInstanceId
@@ -74,13 +123,11 @@ export function scoreModule(): PlanModule {
       }),
     assess: (instance, context, portfolio) => {
       const current = state<ScoreState>(instance);
-      const resourceGaps = scoreResourceGaps(context, current.signal);
+      const { resourceGaps, routeExists } = scoreFacts(context, current.signal);
       const currentAssessment = assessment(
         instance,
         corpScorePriorityClass(current.signal),
-        !resourceGaps.some(resourceGapIsRequired) &&
-          current.signal.feasible &&
-          scoreCandidates(context, current.signal).length > 0,
+        routeExists,
         scoreAssessmentValue(current.signal, context.input),
         portfolio.executorInstanceId,
         resourceGaps,
@@ -94,11 +141,12 @@ export function scoreModule(): PlanModule {
     },
     materialize: (instance, _assessment, context) => {
       const current = state<ScoreState>(instance);
+      const facts = scoreFacts(context, current.signal);
       const nextCapability = nextScoreCapability(current.signal.phase);
       return {
         step: {
           stepId: `${instance.instanceId}:${current.signal.phase}`,
-          capability: scoreCapability(current.signal),
+          capability: facts.capability(),
           ...(current.signal.actionIds
             ? {}
             : { target: corpScorePlanTarget(current.signal) }),
@@ -106,7 +154,7 @@ export function scoreModule(): PlanModule {
             ? `Execute the exact current score phase ${current.signal.phase}, then observe and revalidate the uncertain later score route.`
             : `Execute score phase ${current.signal.phase}.`,
         },
-        candidates: scoreCandidates(context, current.signal),
+        candidates: facts.candidates(),
         ...(current.signal.sameTurnCloseout &&
         !current.signal.actionIds &&
         nextCapability
@@ -141,10 +189,12 @@ function scoreAssessmentValue(
     return -scoreInstallExposurePenalty(signal, input.playerView.stateVersion);
   const quotedCost = scoreQuotedResourceCost(signal, input);
   const resourceBurden = quotedCost
-    ? quotedCost.clicks * 8 + quotedCost.credits * 2
+    ? scoreResourceBurden(quotedCost.clicks, quotedCost.credits)
     : signal.conversion
-      ? signal.conversion.remainingAdvancementClicks * 8 +
-        signal.conversion.remainingScoreCredits * 2
+      ? scoreResourceBurden(
+          signal.conversion.remainingAdvancementClicks,
+          signal.conversion.remainingScoreCredits,
+        )
       : 0;
   // A terminal score has one winner utility. Surplus points and strategy
   // support after that win cannot compensate for a longer or riskier route.
@@ -328,6 +378,7 @@ export function corpScorePlanTarget(signal: CorpScoreProjectSignal) {
 function scoreCandidates(
   context: PlanSchedulerContext,
   signal: CorpScoreProjectSignal,
+  capability: PlanStepCapability,
 ): PlanMaterialization["candidates"] {
   if (signal.phase === "select_agenda") return [];
   if (
@@ -335,7 +386,7 @@ function scoreCandidates(
     (signal.fundingMilestone?.remainingGap ?? signal.fundingGap ?? 0) > 0
   )
     return [];
-  const semantic = scoreCapability(signal).semanticActionTypes;
+  const semantic = capability.semanticActionTypes;
   return context.actionCandidates
     .filter((candidate) => {
       if (
@@ -469,6 +520,7 @@ function scoreCandidateStepValue(
 function scoreResourceGaps(
   context: PlanSchedulerContext,
   signal: CorpScoreProjectSignal,
+  candidates: () => PlanMaterialization["candidates"],
 ): ResourceGap[] {
   if (signal.safekeeping && signal.phase === "install_agenda") return [];
   if (
@@ -565,13 +617,13 @@ function scoreResourceGaps(
     signal.feasible &&
     (fundingGap ?? 0) === 0 &&
     knownProtectionFundingGap === 0 &&
-    scoreCandidates(context, signal).length > 0;
+    candidates().length > 0;
   const hasExactCurrentScopedInstallHead =
     signal.phase === "install_agenda" &&
     signal.sameTurnFundingActionIds === undefined &&
     signal.feasible &&
     signal.uncertainty?.currentActionScope === "exact_install_only" &&
-    scoreCandidates(context, signal).length > 0;
+    candidates().length > 0;
   if (
     !hasExactCurrentAdvanceHead &&
     !hasExactCurrentScopedInstallHead &&

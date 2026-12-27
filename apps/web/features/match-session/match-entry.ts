@@ -1,8 +1,18 @@
 import { fullStorageQuote } from "./MatchInterruptionNotice";
+import {
+  sealedSoloReady,
+  sealedPvpReady,
+  sealedNextReady,
+  sealedPvpStartPayload,
+  sealedSoloStartPayload,
+  type SealedSoloPreparation,
+} from "../match-start/sealed-play-model";
+import type { CorpAiVariant } from "@netgrid/shared";
 import type { ApiAccountMatchCapacity } from "@netgrid/shared";
 import type { AppLocale } from "../../i18n/locale";
 import { matchDeckName } from "../../i18n/standard-deck-names";
 import { WEB_AI_LEVELS } from "../match-start/match-setup-form";
+import type { ReplayChoice } from "../match-start/ReplaySharingChoice";
 import type { LobbySetup } from "../match-start/LobbyControls";
 import { isAccountMatchStatus } from "@netgrid/shared";
 import type {
@@ -83,6 +93,7 @@ type EntryOptions = {
     aiTraceStartMode: AiTraceStartMode;
     isPublic: boolean;
     spectatorsAllowed: boolean;
+    replayChoice: ReplayChoice;
     practice?: boolean;
     lobbySetup: LobbySetup;
     effectiveStartMatchFormat: MatchFormatSelection;
@@ -96,6 +107,7 @@ type EntryOptions = {
     setEntryTab: (tab: "play") => void;
     setActiveMatchWorkspace: (workspace: "game") => void;
     refreshOpenLanMatches: (silent: boolean) => Promise<void>;
+    replayChoice: ReplayChoice;
     joinMatchIdTrimmed: string;
     joinTokenTrimmed: string;
     lobbyPin?: string;
@@ -290,6 +302,7 @@ export function matchEntry({
               }
             : { isPublic }),
           spectatorsAllowed: host.spectatorsAllowed,
+          replaySharing: host.practice ? "private" : host.replayChoice.value,
           settings: {
             matchFormat: effectiveStartMatchFormat,
             ...(effectiveStartMatchFormat !== "rules_match"
@@ -358,6 +371,109 @@ export function matchEntry({
     }
   };
 
+  /** Sealed uses the same admission request and host transition, never the
+   * Constructed deck selector or preference-saving path. */
+  const createSealedMatch = async (
+    view: SealedSoloPreparation,
+    corpBot: CorpAiVariant,
+    onError: (code: string) => void,
+  ): Promise<boolean> => {
+    const request = requests.begin({ kind: "create" }, entryBinding);
+    if (!request) return false;
+    try {
+      setNotice("");
+      const between = view.build?.phase === "between";
+      const targetSide = between ? view.build?.nextSide : view.initialSide;
+      if (
+        !accountSession.account ||
+        !accountSession.csrfToken ||
+        host.practice ||
+        !(between
+          ? sealedNextReady(view)
+          : view.pvp
+            ? sealedPvpReady(view)
+            : sealedSoloReady(view))
+      ) {
+        onError("sealed_registration_invalid");
+        return false;
+      }
+      let created: CreateMatchResponse | { awaitingPeer: true };
+      const readyId = view.pvp
+        ? getAccountResumeReadyId?.(
+            between ? view.build!.previousMatchId! : view.sessionId,
+          )
+        : undefined;
+      if (view.pvp && !readyId) {
+        onError("sealed_start_offline");
+        return false;
+      }
+      try {
+        created = await postJson<CreateMatchResponse | { awaitingPeer: true }>(
+          between
+            ? `/api/account/sealed/${encodeURIComponent(view.sessionId)}/next`
+            : "/api/matches",
+          between
+            ? readyId
+              ? { readyId }
+              : {}
+            : view.pvp
+              ? sealedPvpStartPayload(view, readyId!, displayName)
+              : sealedSoloStartPayload(
+                  view,
+                  corpBot,
+                  displayName,
+                  traceRulesProfile,
+                  {
+                    playerClockMode,
+                    playerClockMinutes,
+                    playerClockGraceSeconds,
+                  },
+                ),
+          accountSession.csrfToken,
+        );
+      } catch {
+        if (request.isCurrent()) onError("sealed_start_failed");
+        return false;
+      }
+      if (!request.isCurrent()) return false;
+      if ("awaitingPeer" in created) {
+        onError("sealed_start_awaiting_peer");
+        return false;
+      }
+      if (created.error) {
+        onError(created.error.code);
+        return false;
+      }
+      if (
+        !created.matchId ||
+        created.hostSide !== targetSide ||
+        created.mode !==
+          (view.pvp
+            ? "human_vs_human"
+            : targetSide === "runner"
+              ? "human_runner_vs_corp_ai"
+              : "human_corp_vs_runner_ai") ||
+        !created.hostSessionToken
+      ) {
+        onError("sealed_start_failed");
+        return false;
+      }
+      if (displayName.trim()) rememberDisplayName(displayName.trim());
+      transitions.openHost(created, displayName);
+      onMatchStartNotice(
+        created.matchId,
+        noticeT("matchCreated", {
+          side: gameT(`side.${created.hostSide}`),
+          deckInfo: "",
+          traceInfo: "",
+        }),
+      );
+      return true;
+    } finally {
+      request.finish();
+    }
+  };
+
   const rejoinAccountGame = async (
     entry: Pick<
       PublicMatchEntry | ApiAccountActiveMatch,
@@ -403,6 +519,11 @@ export function matchEntry({
             csrfToken: accountSession.csrfToken,
           });
       if (!request.isCurrent()) return;
+      if ("awaitingPeer" in rejoined) {
+        setNotice(noticeT("resumeAwaitingPeer"));
+        void host.refreshStorageQuote?.();
+        return;
+      }
       if (rejoined.error) {
         setNotice(localizedUserError(rejoined.error));
         if (entry.matchInterruption) void host.refreshStorageQuote?.();
@@ -458,6 +579,7 @@ export function matchEntry({
           `/api/matches/${encodeURIComponent(joinMatchIdTrimmed)}/join`,
           {
             token: joinTokenTrimmed,
+            replaySharing: join.replayChoice.value,
             ...(join.lobbyPin !== undefined ? { lobbyPin: join.lobbyPin } : {}),
             displayName,
             ...deckPayload,
@@ -496,5 +618,5 @@ export function matchEntry({
     }
   };
 
-  return { createMatch, joinMatch, rejoinAccountGame };
+  return { createMatch, createSealedMatch, joinMatch, rejoinAccountGame };
 }

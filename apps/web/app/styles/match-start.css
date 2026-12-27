@@ -315,6 +315,25 @@
   font-size: 14px;
   font-weight: 600;
 }
+.replaySharingChoice {
+  display: grid;
+  gap: 6px;
+  padding: 10px 14px;
+  min-width: 0;
+}
+.replaySharingChoice label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+.replaySharingChoice select {
+  max-width: 100%;
+  min-width: 0;
+}
+.replaySharingChoice small {
+  color: var(--muted);
+}
 .advancedMatchOptions .advancedMatchGrid {
   border-top: 1px solid var(--line);
   margin: 8px 14px 0;

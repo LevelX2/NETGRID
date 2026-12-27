@@ -2389,6 +2389,70 @@
           "de": "Puls L-2, Logikanalysator",
           "en": "Pulse L-2 Logic Analyzer"
         }
+      },
+      {
+        "id": "mw-r69-f363173ba3ed",
+        "cardId": "card:mw-r69",
+        "source": "card-spec",
+        "printingId": "maintenance_window_mw-r69",
+        "artifactHash": "f363173ba3ed7469425cceb6b8e0da627cc61a7dba4d56495082567a6e089888",
+        "status": "draft",
+        "file": "mw-r69-f363173ba3ed.png",
+        "sha256": "f363173ba3ed7469425cceb6b8e0da627cc61a7dba4d56495082567a6e089888",
+        "promptFile": "mw-r69-f363173ba3ed.prompt.txt",
+        "brief": "Unter der Ringstraße bietet eine Händlerin Platinen wie einen frischen Fang an. Ihr gelber Regenmantel hebt sich vom Beton ab.",
+        "title": {
+          "de": "Graumarkt am Ring",
+          "en": "Ring Road Grey Market"
+        }
+      },
+      {
+        "id": "mw-r70-dadf4f0db6b7",
+        "cardId": "card:mw-r70",
+        "source": "card-spec",
+        "printingId": "maintenance_window_mw-r70",
+        "artifactHash": "dadf4f0db6b7196135909ccb7fc99fb2da709db2bf687c601d5887cf79b9674d",
+        "status": "draft",
+        "file": "mw-r70-dadf4f0db6b7.png",
+        "sha256": "dadf4f0db6b7196135909ccb7fc99fb2da709db2bf687c601d5887cf79b9674d",
+        "promptFile": "mw-r70-dadf4f0db6b7.prompt.txt",
+        "brief": "Schraubendreher zwischen den Zähnen, Funken am Steckplatz und die Türme schon in der Brille. Der Einbau dauert bis zur letzten Sekunde.",
+        "title": {
+          "de": "Frisch zusammengesteckt",
+          "en": "Freshly Rigged"
+        }
+      },
+      {
+        "id": "mw-r31-3c87a4718f04",
+        "cardId": "card:mw-r31",
+        "source": "card-spec",
+        "printingId": "maintenance_window_mw-r31",
+        "artifactHash": "3c87a4718f04a4a4d1e07c2dd3d59b9a6718c9f616abcdb473454e11a8898220",
+        "status": "draft",
+        "file": "mw-r31-3c87a4718f04.png",
+        "sha256": "3c87a4718f04a4a4d1e07c2dd3d59b9a6718c9f616abcdb473454e11a8898220",
+        "promptFile": "mw-r31-3c87a4718f04.prompt.txt",
+        "brief": "Eine Hand fächert drei verschiedene Datenträger auf. Der Griff erinnert an einen Kartentrick und verrät, wer die Reihenfolge bestimmt.",
+        "title": {
+          "de": "In dieser Reihenfolge",
+          "en": "In This Order"
+        }
+      },
+      {
+        "id": "mw-c50-4702cc5f5a31",
+        "cardId": "card:mw-c50",
+        "source": "card-spec",
+        "printingId": "maintenance_window_mw-c50",
+        "artifactHash": "4702cc5f5a31041f4060c98f357bf92796b71530fc2b1559ce56a760b970f574",
+        "status": "draft",
+        "file": "mw-c50-4702cc5f5a31.png",
+        "sha256": "4702cc5f5a31041f4060c98f357bf92796b71530fc2b1559ce56a760b970f574",
+        "promptFile": "mw-c50-4702cc5f5a31.prompt.txt",
+        "brief": "Vater und Söhne stehen dicht an der glühenden Spule. Anzüge, Arbeitsschürze und Stahlhände machen daraus ein eigentümliches Firmenporträt.",
+        "title": {
+          "de": "Kern & Söhne",
+          "en": "Kern & Sons"
+        }
       }
   ]
 }

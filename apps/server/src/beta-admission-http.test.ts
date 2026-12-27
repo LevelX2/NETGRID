@@ -152,14 +152,15 @@ describe("private beta with isolated accounts and real HTTP/WS ports", () => {
         humanAiRegularTimeoutMs: 86_400_000, humanHumanAbortAfterMs: 300_000,
         humanHumanPauseTimeoutMs: 172_800_000, fullStorageReconnectGraceMs:300_000, matchInactivityWarningMs: 1_500_000,
         matchInactivityTimeoutMs: 1_800_000, maxActiveMatchesPerAccount: 1,
-        maxStoredHumanMatchesPerHost: 5, maxStoredAiMatchesPerAccount: 1,
+        maxStoredHumanMatchesPerHost: 5, maxStoredAiMatchesPerAccount: 1, consciousStorageDays: 100,
       });
       const update = { matchInterruptVisibilityMs: 15_000, humanAiPreparationTimeoutMs: 60_000,
-        humanHumanAbortAfterMs: 120_000, fullStorageReconnectGraceMs:90_000, maxStoredHumanMatchesPerHost: 3 };
+        humanHumanAbortAfterMs: 120_000, fullStorageReconnectGraceMs:90_000, maxStoredHumanMatchesPerHost: 3, consciousStorageDays: 37 };
       expect((await admin(update, f.profiles[0]!)).status).toBe(403);
       expect((await admin(update)).status).toBe(200);
       for (const invalid of [{ matchInterruptVisibilityMs: 0 }, { humanHumanPauseTimeoutMs: 100_000 }, {fullStorageReconnectGraceMs:15_000}, {fullStorageReconnectGraceMs:172_800_000},
-        { matchInactivityWarningMs: 1_900_000 }, { maxActiveMatchesPerAccount: 101 }, { humanAiRegularTimeoutMs: 604_800_001 }])
+        { matchInactivityWarningMs: 1_900_000 }, { maxActiveMatchesPerAccount: 101 }, { humanAiRegularTimeoutMs: 604_800_001 },
+        { consciousStorageDays: 0 }, { consciousStorageDays: 1.5 }, { consciousStorageDays: 3651 }, { consciousStorageDays: "37" }])
         expect((await admin(invalid)).ok).toBe(false);
       await f.restart();
       expect((await (await admin({})).json()).settings).toMatchObject(update);

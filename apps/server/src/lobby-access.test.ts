@@ -302,6 +302,28 @@ describe("lobby access", () => {
       "spectatorsAllowed",
     );
   });
+  it("applies both replay choices on a PIN join and keeps them after reopening storage", async () => {
+    const { service, open } = fixture();
+    const { matchId } = await service.createMatch({
+      ...host,
+      lobbyOptions: { access: "pin", tags: [] },
+      lobbyPin: "1257",
+      replaySharing: "download",
+    });
+    expect(await service.getJoinInfo(matchId)).toMatchObject({
+      hostReplaySharing: "download",
+    });
+    expect(
+      await service.joinMatch(matchId, {
+        ...decks,
+        lobbyPin: "1257",
+        replaySharing: "view",
+      }),
+    ).toMatchObject({ lobby: { replayAccess: "view" } });
+    expect((await open().loadForTest(matchId))?.match.replaySharing).toBe(
+      "view",
+    );
+  });
   it("requires the private link and never lists the game", async () => {
     const { service } = fixture();
     const created = await service.createMatch({

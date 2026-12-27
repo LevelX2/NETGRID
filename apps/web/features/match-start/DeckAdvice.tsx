@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "use-intl/react";
-import { DeckPlanRows } from "../decks/DeckPlanRows";
+import { BAD_PUBLICITY_LOSS_THRESHOLD } from "@netgrid/shared";
 import {
   adviceSelections,
   type AdviceContext,
   type AdviceSelection,
   type AdviceResult,
-  type DeckWarning,
+  type RouteSupport,
 } from "./first-blood-selection";
 
 export function DeckAdvice(context: AdviceContext) {
@@ -63,46 +63,95 @@ export function AdviceText({
   result: AdviceResult;
 }) {
   const t = useTranslations("Decks.advice");
+  const plan = useTranslations("Decks.purpose.plan");
+  const goals = useTranslations("Decks.purpose.plan.goals");
   const methods = useTranslations("Decks.purpose.plan.methods");
   const { request, conditional, pair } = selection;
-  if (result.status === "ready" && !result.warnings.length) return null;
   const name = t(request.variant);
   const title = conditional
     ? t("ifAssigned", { name })
     : pair
       ? t("pair", { name, pair })
       : name;
+  const heading = (
+    <strong>
+      {title} · {selection.deckName}
+    </strong>
+  );
   if (result.status !== "ready")
     return (
-      <p className="matchStartNote">
-        {title} · {t("unavailable")}
+      <p className="matchStartNote" role="status">
+        {heading} · {t("unavailable")}
       </p>
     );
-  const message = (w: DeckWarning) => (
-    <p key={w.method + w.reason}>
-      <strong>
-        {title} · {methods(w.method)}
-      </strong>{" "}
-      {t(w.reason)}
-    </p>
-  );
-  const primary = result.warnings.filter((w) => !w.secondary);
+
   const secondary = result.warnings.filter((w) => w.secondary);
+  const route = ({ goal, method, level, scope }: RouteSupport) => {
+    const experimental =
+      level === "partial" ||
+      level === "unsupported" ||
+      (level === "unverified" && goal === "bad_publicity");
+    return (
+      <div key={method} className="deckAdviceRoute" data-support={level}>
+        <strong className="deckAdviceLevel">{t(level)}</strong>
+        {" · "}
+        {goal === "bad_publicity"
+          ? goals(goal, { points: BAD_PUBLICITY_LOSS_THRESHOLD })
+          : goals(goal)}
+        {" · "}
+        {methods(method)}
+        {scope === "immediateHit" && <p>{t("immediateHit")}</p>}
+        {level === "unverified" && goal === "bad_publicity" && (
+          <p>{t("publicityUnknown")}</p>
+        )}
+        {level === "unsupported" && <p>{t("blocked")}</p>}
+        {level === "partial" && !scope && <p>{t("limited")}</p>}
+        {result.warnings
+          .filter((w) => !w.secondary && w.method === method)
+          .map((w) => (
+            <p key={w.reason}>{t(w.reason)}</p>
+          ))}
+        {experimental && (
+          <p>
+            <strong>{t("experimental")}</strong>
+          </p>
+        )}
+      </div>
+    );
+  };
   return (
     <div className="deckAdvice" role="status">
-      {primary.map(message)}
-      {primary.length > 0 &&
-        result.plan.goals.reduce((n, g) => n + g.methods.length, 0) > 1 && (
-          <dl className="standardDeckGuidePurpose">
-            <DeckPlanRows plan={result.plan} />
-          </dl>
+      <div>
+        {t("support")} · {heading}
+        {result.plan.conditional && (
+          <>
+            {" "}
+            ·{" "}
+            {plan(
+              result.support.length > 1 ? "conditionalChoices" : "conditional",
+            )}
+          </>
         )}
+      </div>
+      {result.support.map(route)}
+      {!result.support.length && (
+        <div className="deckAdviceRoute" data-support="unverified">
+          <strong className="deckAdviceLevel">{t("unverified")}</strong>
+          {" · "}
+          {plan("open")}
+        </div>
+      )}
+      {result.support.some(
+        (r) => r.level === "unverified" && r.goal !== "bad_publicity",
+      ) && <p>{t("unknown")}</p>}
       {secondary.length > 0 && (
         <details>
-          <summary>
-            {title} · {t("secondary")}
-          </summary>
-          {secondary.map(message)}
+          <summary>{t("secondary")}</summary>
+          {secondary.map((w) => (
+            <p key={w.method + w.reason}>
+              <strong>{methods(w.method)}</strong> {t(w.reason)}
+            </p>
+          ))}
         </details>
       )}
     </div>

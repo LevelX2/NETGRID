@@ -41,13 +41,13 @@ software history used to derive the
 
 ## Choose a workspace
 
-| Task | Preparation |
-| --- | --- |
-| Logic, AI or text changes | Standard or AI profile. No image download needed. |
-| Web display and Windows build | `corepack pnpm assets:prepare web` for game images |
-| Inspect game and production images | `corepack pnpm assets:prepare full` for both read-only selections |
-| Studio and rendering in a Full worktree | `corepack pnpm assets:prepare draft` for an isolated writable draft |
-| Offline galleries | Use the Full selection and `corepack pnpm assets:docs`. Open the corresponding path in `output/card-asset-docs/`. |
+| Task                                    | Preparation                                                                                                       |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Logic, AI or text changes               | Standard or AI profile. No image download needed.                                                                 |
+| Web display and Windows build           | `corepack pnpm assets:prepare web` for game images                                                                |
+| Inspect game and production images      | `corepack pnpm assets:prepare full` for both read-only selections                                                 |
+| Studio and rendering in a Full worktree | `corepack pnpm assets:prepare draft` for an isolated writable draft                                               |
+| Offline galleries                       | Use the Full selection and `corepack pnpm assets:docs`. Open the corresponding path in `output/card-asset-docs/`. |
 
 See [workspace setup](../../runbooks/card-asset-workspaces.md) for mode
 changes and [binding checks](../../runbooks/card-asset-bindings-local.md)
@@ -74,7 +74,14 @@ and the shared store untouched.
    with `assets:sync` and `assets:verify`. A typical four-card correction
    requires only the new files, even if they belong to a large set.
    Reconstruction selects hashes directly without replaying patches.
-5. [Publication](../../runbooks/card-asset-publication.md) to
+5. For an approved image change, run `assets:stage-publication` on the
+   operator's Windows machine. It prepares the plan, reuses verified
+   archives by digest, waits for private OneDrive synchronization and
+   restores both selected inventories in empty stores. Retain the local
+   receipt with the approved plan. A failed backup or restore blocks the
+   publication procedure. Rendering, CI and software-only updates do not
+   access the private backup.
+6. [Publication](../../runbooks/card-asset-publication.md) to
    `LevelX2/NETGRID-Assets` requires explicit authorization. Use a fresh
    tag for a correction. Verify the public download independently against
    the approved local index. Only then bind the corresponding software

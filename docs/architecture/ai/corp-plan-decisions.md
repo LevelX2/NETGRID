@@ -503,9 +503,13 @@ erhält die ausführbaren Zentralenwege und den angebotenen Schutzauftrag
 vor der Bindung. Er prüft die Zentralenzuteilung und entscheidet zwischen
 allgemeiner Verteidigung und Wertungsschutz. `selectedDefensePortfolioBand`
 setzt das Ergebnis für den einen ausführenden Plan um.
-`corpDefensePlanningSignals` gibt bei Wertungsschutz die ausgewählte
-Route weiter. In der allgemeinen Gruppe können mehrere Kandidaten erhalten
-bleiben. Ein Plan entspricht also nicht zwingend einer Aktion.
+`corpDefensePlanningSignals` gibt bei Wertungsschutz die ausführbaren
+Einbauten desselben Auftrags, Orts und Prioritätsrangs weiter. Die erste
+Route vertritt den Auftrag beim Vergleich mit der Zentralverteidigung.
+Erst die Zugplanung legt fest, welche Karte tatsächlich eingebaut wird.
+Auch innerhalb einer gefährdeten Zentrale können mehrere Einbauten zur
+Wahl stehen. Der [Vertrag zum Vergleich](corp-plan-contracts.md#schutzvarianten-und-wechsel-des-wertungsprojekts)
+beschreibt die Bindung und den Umgang mit knappen Reserven.
 
 **Gemeinsam prüfen.** Welches Fort erhält welches knappe Mittel und welche
 Reserve darf dadurch gebunden werden? Auch ein günstigerer, ausreichender

@@ -4,7 +4,11 @@ A replay lets you revisit a decision in a game you played. The AI is a useful pr
 
 ## Review a finished game
 
-For a public game, choose **View replay** in the result or under **My games**. You can also open **Games → Completed**. Set **Game type** to **All** to include games with AI players. [Private games](Your-first-game.md#invite-a-friend) stay off this list. A PIN only restricts who can join a game, so anyone on the server can still watch its replay.
+Choose **View replay** on the result screen. Signed-in players can also reopen their games under **My games**. As a guest, open the replay directly from the result. If you reload the page, you can only see what the players shared with others. The board uses your own layout, including player bars, hand position and game log.
+
+For other players’ games, open **Games → Completed**. Set **Game type** to **All** to include games with AI players. A listed result can have a private replay. [Private games](Your-first-game.md#invite-a-friend) stay off this list.
+
+**Replay for others** starts at **Allow viewing and downloads**. NETGRID remembers your choice in your account, or in this browser if you play as a guest. Your choice applies whether you host or join. Both players must allow downloads to share the replay file and gamebook. If either chooses **No access**, only participants can review the game. Against the AI, the host decides. These choices apply to the whole series and are independent of live spectators. Shared replays and gamebooks keep hidden cards private, even when you switch sides.
 
 Use **Runner** or **Corp** to switch perspectives. Drag the slider to a turn or use **Play** and **Pause**. **Previous** and **Next step** move one step at a time. The circular arrow takes you back to the start.
 
@@ -12,7 +16,7 @@ Here the Runner just stole *Priority Requisition* from R&D for three agenda poin
 
 ![Replay at step 20 with Runner selected, three agenda points and the stolen Priority Requisition in the preview](https://raw.githubusercontent.com/LevelX2/NETGRID/main/docs/screenshots/en-replay.jpg)
 
-Step back to the start of the run. Which fort was protected? Switch to **Corp** to see what the Corp had in hand. Then return to **Runner** and consider what you could have known before choosing R&D. Even a successful run can be a gamble.
+Step back to the start of the run. Which fort was protected? In your own game, switch to **Corp** to see what the Corp had in hand. Then return to **Runner** and consider what you could have known before choosing R&D. Even a successful run can be a gamble.
 
 ## Watch a game
 

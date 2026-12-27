@@ -204,6 +204,7 @@ function setup(useAccount = false) {
       matchStart: deriveMatchStart(preferences),
       aiTraceStartMode: "off",
       isPublic: false,
+      replayChoice: {value: "private", change: () => {}},
       spectatorsAllowed: true,
       lobbySetup: {
         options: { access: "private", tags: [] },
@@ -223,6 +224,7 @@ function setup(useAccount = false) {
       setEntryTab: vi.fn(),
       setActiveMatchWorkspace: vi.fn(),
       refreshOpenLanMatches: vi.fn(async () => {}),
+      replayChoice: {value: "private", change: () => {}},
       joinMatchIdTrimmed: joined.matchId,
       joinTokenTrimmed: "invite",
       canJoinViaOpenLan: false,
@@ -352,14 +354,17 @@ describe("lobby access requests", () => {
       setOptions: vi.fn(),
     };
     options.host.spectatorsAllowed = false;
+    options.host.replayChoice = { value: "view", change: vi.fn() };
     io.postJson.mockResolvedValue(created);
     await matchEntry(options).createMatch();
     expect(io.postJson.mock.calls[0]?.[1]).toMatchObject({
       lobbyOptions: { access: "pin", tags: ["fast"] },
       isPublic: true,
       spectatorsAllowed: false,
+      replaySharing: "view",
       lobbyPin: "0023",
     });
+    expect(options.host.replayChoice.change).not.toHaveBeenCalled();
     expect(setPin).toHaveBeenCalledWith("");
   });
   it("keeps a PIN rejection distinct from a closed public match", async () => {
@@ -367,6 +372,7 @@ describe("lobby access requests", () => {
     options.join.canJoinViaOpenLan = true;
     options.join.joinTokenTrimmed = "";
     options.join.lobbyPin = "0042";
+    options.join.replayChoice = { value: "download", change: vi.fn() };
     options.join.clearPin = vi.fn();
     io.postJson
       .mockResolvedValueOnce({ error: { code: "invalid_lobby_pin" } })
@@ -375,13 +381,14 @@ describe("lobby access requests", () => {
     expect(io.postJson.mock.calls[0]?.[0]).toBe(
       "/api/matches/joined-match/join",
     );
-    expect(io.postJson.mock.calls[0]?.[1]).toMatchObject({ lobbyPin: "0042" });
+    expect(io.postJson.mock.calls[0]?.[1]).toMatchObject({ lobbyPin: "0042", replaySharing: "download" });
     expect(setNotice).toHaveBeenLastCalledWith("rejected");
     expect(options.join.clearPin).not.toHaveBeenCalled();
     expect(sessionState.getSnapshot().session).toBeNull();
     expect(io.persistSession).not.toHaveBeenCalled();
     await matchEntry(options).joinMatch();
     expect(options.join.clearPin).toHaveBeenCalledOnce();
+    expect(options.join.replayChoice.change).not.toHaveBeenCalled();
     expect(sessionState.getSnapshot().session).toMatchObject({
       matchId: joined.matchId, side: joined.side, sessionToken: joined.sessionToken,
     });
@@ -811,5 +818,314 @@ describe("match entry request ownership", () => {
       matchResumePending: true,
       matchVersion: 8,
     });
+  });
+});
+
+// The Sealed preparation is server-owned; this synthetic view contains only
+// its public recipe and the authenticated participant's registration binding.
+import { DEFAULT_SEALED_RECIPE } from "@netgrid/decks";
+import type { SealedSoloPreparation } from "../match-start/sealed-play-model";
+function readySealed(side: "corp" | "runner"): SealedSoloPreparation {
+  return {
+    sessionId: "sealed-prepared",
+    initialSide: side,
+    recipe: {
+      ...DEFAULT_SEALED_RECIPE,
+      corpParticipant: side === "corp" ? 0 : 1,
+    },
+    matchCardPool: "originalset_proteus",
+    status: "registered",
+    requiredSides: [side],
+    registrations: [{ side, draftId: "mine", draftVersion: 3 }],
+  };
+}
+function sealedCreated(side: "corp" | "runner"): ApiCreateMatchResponse {
+  return {
+    ...created,
+    hostSide: side,
+    mode:
+      side === "corp" ? "human_corp_vs_runner_ai" : "human_runner_vs_corp_ai",
+    matchStatus: "active",
+    playerView: buildMatchPlayerOffer(
+      getPlayerView(
+        createGameAfterSetup({ seed: "synthetic-ui-response" }),
+        side,
+      ),
+    ),
+  };
+}
+describe("registered Sealed solo admission", () => {
+  it.each([
+    ["runner", "oldboy"],
+    ["runner", "maestro"],
+    ["corp", "maestro"],
+  ] as const)(
+    "opens the normal host view as %s against the selected bot %s",
+    async (side, variant) => {
+      const ui = setup(true),
+        error = vi.fn();
+      // Deliberately invalid Constructed selection must not affect Sealed.
+      ui.options.host.deckSelectionInvalid = true;
+      ui.options.host.standardDeckCatalogBlocksStart = true;
+      io.postJson.mockResolvedValue(sealedCreated(side));
+      expect(
+        await matchEntry(ui.options).createSealedMatch(
+          readySealed(side),
+          variant,
+          error,
+        ),
+      ).toBe(true);
+      expect(io.postJson).toHaveBeenCalledOnce();
+      const [path, body, csrf] = io.postJson.mock.calls[0]!;
+      expect(path).toBe("/api/matches");
+      expect(csrf).toBe("csrf-a");
+      expect(body).toMatchObject({
+        acquisitionMode: "sealed",
+        sealedSessionId: "sealed-prepared",
+        playMode: "human_vs_ai",
+        humanSide: side,
+        hostSide: side,
+        isPublic: false,
+        spectatorsAllowed: false,
+        settings: {
+          matchFormat: "rules_match",
+          cardPool: "originalset_proteus",
+          rulesFormatId: "unlimited",
+          agendaPointsToWin: 7,
+        },
+      });
+      if (side === "runner") expect(body.corpAiVariant).toBe(variant);
+      else expect(body).not.toHaveProperty("corpAiVariant");
+      for (const key of [
+        "seed",
+        "aiDeckPolicy",
+        "runnerDeckSnapshotId",
+        "corpDeckSnapshotId",
+        "participantDecks",
+        "pool",
+        "snapshot",
+        "draftId",
+      ])
+        expect(body).not.toHaveProperty(key);
+      expect(ui.deckPairPayload).not.toHaveBeenCalled();
+      expect(io.savePreferences).not.toHaveBeenCalled();
+      expect(ui.options.setSeed).not.toHaveBeenCalled();
+      expect(error).not.toHaveBeenCalled();
+      expect(ui.sessionState.getSnapshot().session).toMatchObject({
+        matchId: created.matchId,
+        side,
+      });
+      expect(ui.sessionState.getSnapshot().view?.matchStatus).toBe("active");
+      expect(io.persistSession).toHaveBeenCalledOnce();
+      expect(ui.pending()).toBeNull();
+    },
+  );
+  it("rejects unfinished and side-swap preparations and guest starts before network", async () => {
+    const ui = setup(true),
+      error = vi.fn();
+    const entry = matchEntry(ui.options);
+    await entry.createSealedMatch(
+      { ...readySealed("runner"), status: "building", registrations: [] },
+      "oldboy",
+      error,
+    );
+    await entry.createSealedMatch(
+      {
+        ...readySealed("runner"),
+        recipe: { ...DEFAULT_SEALED_RECIPE, sides: "side-swap" },
+      },
+      "oldboy",
+      error,
+    );
+    await matchEntry(setup(false).options).createSealedMatch(
+      readySealed("corp"),
+      "oldboy",
+      error,
+    );
+    expect(io.postJson).not.toHaveBeenCalled();
+    expect(error).toHaveBeenCalledTimes(3);
+    expect(ui.pending()).toBeNull();
+  });
+  it("keeps bot-deck failure, prior start and duplicate clicks safe with no fallback", async () => {
+    const ui = setup(true),
+      error = vi.fn(),
+      wait = deferred<unknown>();
+    io.postJson.mockReturnValueOnce(wait.promise);
+    const first = matchEntry(ui.options).createSealedMatch(
+      readySealed("runner"),
+      "maestro",
+      error,
+    );
+    expect(
+      await matchEntry(ui.options).createSealedMatch(
+        readySealed("runner"),
+        "maestro",
+        error,
+      ),
+    ).toBe(false);
+    expect(io.postJson).toHaveBeenCalledOnce();
+    wait.resolve({ error: { code: "sealed_bot_deck_unavailable" } });
+    expect(await first).toBe(false);
+    expect(error).toHaveBeenCalledWith("sealed_bot_deck_unavailable");
+    io.postJson.mockResolvedValueOnce({
+      error: { code: "sealed_start_already_created" },
+    });
+    expect(
+      await matchEntry(ui.options).createSealedMatch(
+        readySealed("runner"),
+        "maestro",
+        error,
+      ),
+    ).toBe(false);
+    expect(error).toHaveBeenLastCalledWith("sealed_start_already_created");
+    expect(io.postJson).toHaveBeenCalledTimes(2);
+    expect(ui.deckPairPayload).not.toHaveBeenCalled();
+    expect(io.persistSession).not.toHaveBeenCalled();
+    expect(ui.sessionState.getSnapshot().session).toBeNull();
+    expect(ui.pending()).toBeNull();
+  });
+  it("does not bind a late response from a previous account", async () => {
+    const ui = setup(true),
+      error = vi.fn(),
+      wait = deferred<ApiCreateMatchResponse>();
+    io.postJson.mockReturnValueOnce(wait.promise);
+    const first = matchEntry(ui.options).createSealedMatch(
+      readySealed("corp"),
+      "oldboy",
+      error,
+    );
+    ui.accountBindingRef.current = {
+      accountId: "new-account",
+      csrfToken: "csrf-b",
+    };
+    wait.resolve(sealedCreated("corp"));
+    expect(await first).toBe(false);
+    expect(io.persistSession).not.toHaveBeenCalled();
+    expect(ui.sessionState.getSnapshot().session).toBeNull();
+    expect(error).not.toHaveBeenCalled();
+  });
+});
+
+describe("explicit S4 peer confirmation", () => {
+  it("keeps a conscious PvP pause saved after the first explicit resume confirmation", async () => {
+    const ui = setup(true);
+    ui.options.getAccountResumeReadyId = () => "fresh-ready";
+    const interruption = {
+      status: "interrupted",
+      reason: "agreed_pause",
+      startedAt: "2026-12-27T00:00:00Z",
+      resumeDeadline: "2027-04-06T00:00:00Z",
+      storage: "saved",
+      clockFrozen: true,
+      serverTime: "2026-12-27T00:00:00Z",
+    } as const;
+    io.resume.mockResolvedValueOnce({ awaitingPeer: true });
+    const entry = {
+      matchId: "consciously-saved",
+      status: "active",
+      matchInterruption: interruption,
+      matchVersion: 9,
+    } as const;
+    await matchEntry(ui.options).rejoinAccountGame(entry);
+    expect(io.resume).toHaveBeenCalledWith({
+      matchId: entry.matchId,
+      knownMatchVersion: 9,
+      readyId: "fresh-ready",
+      csrfToken: "csrf-a",
+    });
+    expect(ui.setNotice).toHaveBeenLastCalledWith(
+      de.Notices.resumeAwaitingPeer,
+    );
+    expect(ui.sessionState.getSnapshot().session).toBeNull();
+    expect(io.persistSession).not.toHaveBeenCalled();
+    expect(io.rejoin).not.toHaveBeenCalled();
+  });
+  it("waits for a fresh live ready lease and both Sealed participants' explicit start", async () => {
+    const ui = setup(true),
+      failure = vi.fn();
+    const view = {
+      ...readySealed("corp"),
+      pvp: true,
+      opponentReady: true,
+    } as const;
+    expect(
+      await matchEntry(ui.options).createSealedMatch(view, "maestro", failure),
+    ).toBe(false);
+    expect(io.postJson).not.toHaveBeenCalled();
+    expect(failure).toHaveBeenCalledWith("sealed_start_offline");
+    ui.options.getAccountResumeReadyId = () => "ready-pvp";
+    expect(
+      await matchEntry(ui.options).createSealedMatch(
+        { ...view, opponentReady: false },
+        "maestro",
+        failure,
+      ),
+    ).toBe(false);
+    expect(io.postJson).not.toHaveBeenCalled();
+    io.postJson.mockResolvedValueOnce({ awaitingPeer: true });
+    expect(
+      await matchEntry(ui.options).createSealedMatch(view, "maestro", failure),
+    ).toBe(false);
+    expect(io.postJson).toHaveBeenCalledWith(
+      "/api/matches",
+      expect.objectContaining({
+        acquisitionMode: "sealed",
+        sealedSessionId: view.sessionId,
+        playMode: "human_vs_human",
+        readyId: "ready-pvp",
+        hostSide: "corp",
+      }),
+      "csrf-a",
+    );
+    const body = io.postJson.mock.calls[0]?.[1];
+    expect(body).not.toHaveProperty("corpAiVariant");
+    expect(body).not.toHaveProperty("lobbyOptions");
+    expect(body).not.toHaveProperty("countdownSeconds");
+    expect(body).toMatchObject({
+      settings: {
+        traceRulesProfile: "modern_open",
+        playerClock: { mode: "none" },
+      },
+    });
+    expect(body).not.toHaveProperty("seed");
+    expect(body).not.toHaveProperty("runnerDeckSnapshotId");
+    expect(failure).toHaveBeenLastCalledWith("sealed_start_awaiting_peer");
+    expect(io.persistSession).not.toHaveBeenCalled();
+    expect(ui.sessionState.getSnapshot().session).toBeNull();
+    expect(ui.pending()).toBeNull();
+    io.postJson.mockResolvedValueOnce({
+      ...sealedCreated("corp"),
+      mode: "human_vs_human",
+    });
+    expect(
+      await matchEntry(ui.options).createSealedMatch(view, "maestro", failure),
+    ).toBe(true);
+    expect(ui.sessionState.getSnapshot().session).toMatchObject({
+      matchId: created.matchId,
+      side: "corp",
+      mode: "human_vs_human",
+    });
+    expect(ui.deckPairPayload).not.toHaveBeenCalled();
+  });
+});
+
+
+describe("S5 sealed successor admission", () => {
+  it("confirms only the account-bound predecessor, waits for peer, and opens the returned next side", async () => {
+    const ui = setup(true), failure = vi.fn();
+    const getReady = vi.fn(() => "fresh-prior-ready");
+    ui.options.getAccountResumeReadyId = getReady;
+    const view = { ...readySealed("corp"), pvp: true, matchId: "completed-prior", build: {
+      settings: {timing:"sync",initialMinutes:30,deckChange:true,betweenMinutes:10,allowFallback:true,matchFormat:"two_game_side_swap",gamesPlanned:4}, phase:"between",state:"frozen",poolVisible:true,ownReady:true,opponentReady:true,ownStarted:true,selectedDrafts:[], previousMatchId:"completed-prior",nextSide:"runner"
+    }} as const;
+    io.postJson.mockResolvedValueOnce({awaitingPeer:true});
+    expect(await matchEntry(ui.options).createSealedMatch(view,"maestro",failure)).toBe(false);
+    expect(getReady).toHaveBeenCalledWith("completed-prior");
+    expect(io.postJson).toHaveBeenCalledWith(`/api/account/sealed/${view.sessionId}/next`,{readyId:"fresh-prior-ready"},"csrf-a");
+    expect(ui.sessionState.getSnapshot().session).toBeNull();
+    const created={...sealedCreated("runner"),mode:"human_vs_human" as const};
+    io.postJson.mockResolvedValueOnce(created);
+    expect(await matchEntry(ui.options).createSealedMatch(view,"maestro",failure)).toBe(true);
+    expect(ui.sessionState.getSnapshot().session).toMatchObject({matchId:created.matchId,side:"runner"});
   });
 });

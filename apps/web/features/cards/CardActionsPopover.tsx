@@ -15,9 +15,9 @@ import {
   actionButtonLabel,
   cardActionModePresentation,
   hasInstallPayment,
+  orderedCardContextActions,
   type CardMenuLabel,
 } from "../../app/action-board-ui";
-import { normalAdvancePresentationActions } from "../../app/normal-advance-actions";
 import type { LegalAction } from "../../lib/presented-player-view";
 import type { VisibleCard } from "@netgrid/shared";
 import {
@@ -66,6 +66,7 @@ export function CardActionsPopover({
 }) {
   const menuRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const [above, setAbove] = useState(preferAbove);
   const tooltipId = useId();
   const listId = useId();
   const [activeMenuKey, setActiveMenuKey] = useState<string | null>(null);
@@ -78,7 +79,13 @@ export function CardActionsPopover({
   const locale = useLocale();
   const turnStartSettings = useCardTurnStartOrderSettings(card);
   const iceRepairSelection = useContext(IceCounterRepairSelectionContext);
-  const availableActions = normalAdvancePresentationActions(actions);
+  const availableActions = orderedCardContextActions(
+    actions,
+    above ? "above" : "below",
+  );
+  const canScore = availableActions.some(
+    (action) => action.type === "score_agenda",
+  );
   const menuActions = iceRepairSelection
     ? iceCounterRepairMenuActions(availableActions)
     : availableActions;
@@ -133,7 +140,7 @@ export function CardActionsPopover({
     let rect = anchor.getBoundingClientRect();
     const update = () => {
       setTooltip(null);
-      positionCardActionMenu(rect, menu, list, viewport, preferAbove);
+      setAbove(positionCardActionMenu(rect, menu, list, viewport, preferAbove));
     };
     update();
 
@@ -172,6 +179,10 @@ export function CardActionsPopover({
       menu.hidePopover();
     };
   }, [anchorRef, preferAbove]);
+  useLayoutEffect(() => {
+    const menu = menuRef.current;
+    if (canScore && menu) menu.scrollTop = above ? menu.scrollHeight : 0;
+  }, [above, canScore]);
 
   return (
     <div
@@ -224,7 +235,7 @@ export function CardActionsPopover({
             </p>
           </div>
         ) : null}
-        {displayedEntries.map((entry, index) => {
+        {displayedEntries.map((entry) => {
           if (entry.kind === "amount")
             return (
               <AmountActions
@@ -324,7 +335,7 @@ export function CardActionsPopover({
             <OverflowAwareActionButton
               action={action}
               className="button actionButton cardActionButton"
-              key={`${action.actionId}:${index}`}
+              key={action.actionId}
               onClick={() =>
                 repair ? iceRepairSelection.begin(action) : onAction(action)
               }
@@ -381,7 +392,7 @@ function positionCardActionMenu(
   list: HTMLElement,
   viewport: VisualViewport | null,
   preferAbove: boolean,
-): void {
+): boolean {
   const viewportWidth = viewport?.width ?? document.documentElement.clientWidth;
   const leftEdge = (viewport?.offsetLeft ?? 0) + CARD_ACTION_MENU_MARGIN;
   const usableWidth = Math.max(0, viewportWidth - CARD_ACTION_MENU_MARGIN * 2);
@@ -416,4 +427,5 @@ function positionCardActionMenu(
   menu.style.maxHeight = `${maxHeight}px`;
   menu.style.top = `${top}px`;
   menu.classList.toggle("above", above);
+  return above;
 }

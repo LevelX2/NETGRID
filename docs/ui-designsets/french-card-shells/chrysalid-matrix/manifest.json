@@ -222,11 +222,11 @@
       "collectorNumber": "CM-C017",
       "title": "Scan rétinien à distance",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c017.png",
-      "artSHA256": "018d6564d423bed6462587744cfa2325aecd7e54aa25b3fec6a8ebae1aefdeed",
+      "artSHA256": "5fc4d52cb472db33eb14f339b7752aac83a4d684ac8390c5772c86240efb738f",
       "frenchRulesSHA256": "fe21c3d72986f25acd05c90d38bc233c40e561e3475c98d6c7d60500f199d44d",
       "printedSpecSHA256": "2dc29d4af045f874131e195574bac765681aa5b1f7d72074b2a4d95ccdea05ca",
       "file": "chrysalid_matrix_cm-c017-fr-sans-titre.webp",
-      "sha256": "a5a2d56827e42face9a2e7055a063d55711c8275617096ae0e1713ebf8952b54",
+      "sha256": "c453a4326f19ae61e3b6389e95200bc9b6bfd8034c616e803be36113cb8e868b",
       "ruleFont": 36
     },
     {
@@ -911,11 +911,11 @@
       "collectorNumber": "CM-R033",
       "title": "Vibrations de résonance",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r033.png",
-      "artSHA256": "18a080fba8074783354c9ced6f2696a7cd3dcbd51c4546d91bf786892e2f9905",
+      "artSHA256": "451caa54776c71715be694512d14748496fc2d3f754b34a1babe1ed0ed44b530",
       "frenchRulesSHA256": "f0bd38b625e9d0a2dd0d7ef8d179ab789b00e7f79ff6d8eb5e1a50f589e1fb5a",
       "printedSpecSHA256": "465740448bdc4c6ed8201ef15a513a2505ad7137884a6bdbf7d8aeca3018f66f",
       "file": "chrysalid_matrix_cm-r033-fr-sans-titre.webp",
-      "sha256": "c4db75ad132693a03f72b3311acd05c1ebd7b74c471155acb9120a47535b45fd",
+      "sha256": "115426ef01746182340bdf441b432ca385d27b0ca5cc749530194474134bb47c",
       "ruleFont": 36
     },
     {

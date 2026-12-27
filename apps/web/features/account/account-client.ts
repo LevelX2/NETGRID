@@ -248,7 +248,7 @@ export function resumeAccountMatch(
     readyId: string;
   },
   fetcher: AccountFetch = fetch,
-): Promise<ApiJoinMatchResponse> {
+): Promise<ApiJoinMatchResponse | { awaitingPeer: true }> {
   return accountRequest(
     fetcher,
     `/api/account/matches/${encodeURIComponent(input.matchId)}/resume`,

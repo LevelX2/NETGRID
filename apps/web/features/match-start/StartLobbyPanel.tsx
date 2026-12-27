@@ -93,6 +93,7 @@ export function StartLobbyPanel({
   onReconnect?: () => void;
 }) {
   const locale = useLocale();
+  const sharingT = useTranslations("ReplaySharing");
   const t = useTranslations("MatchStart.lobby");
   const noticeT = useTranslations("Notices");
   const terminalTitle = (
@@ -297,6 +298,7 @@ export function StartLobbyPanel({
             </p>
             {!terminal && start?.lobbyOptions && (
               <LobbyBadges
+                showAccessLabel
                 options={start.lobbyOptions}
                 spectatorsAllowed={start.spectatorsAllowed}
               />
@@ -317,6 +319,11 @@ export function StartLobbyPanel({
           <p className="meta">
             {opponentName ? t("opponentName", { name: opponentName }) : ""}
           </p>
+          {canUseReadiness && start?.replayAccess && (
+            <p className="lobbyReplayAccess">
+              {sharingT(`result.${start.replayAccess}`)}
+            </p>
+          )}
         </div>
         <div className="startLobbyHeaderActions">
           {reconnectButton}

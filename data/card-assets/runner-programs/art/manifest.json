@@ -1175,14 +1175,14 @@
         "en": "Self-Modifying Code"
       },
       "file": "onr_v1_059_self-modifying-code.png",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Delicate graphite and technical pen cross-section on faded tracing paper. Double-exposure, exact engraved shadows and thin leaking watercolour. Dreamlike. A pair of hands made from a single paper tape calmly weaves the last few fingers of its own left hand. Soft sepia, red pinholes. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
-      "scene": "A pair of hands made from a single paper tape calmly weaves the last few fingers of its own left hand. Soft sepia, red pinholes.",
+      "artPrompt": "Create one original finished full-bleed illustration for a 1996 cyberpunk strategy card, the gritty eclectic future imagined in 1995, reminiscent of the classic Limited and Proteus card illustration era. Invent the entire picture. Legible instantly when tiny. No lettering, no numbers, no text, no marks or signs, no logos, no HUD or interface graphics, no signatures, watermarks, borders, frame or card layout. Wide landscape 16:9. The sides will be trimmed to a central 676 by 522 window, title overlays the top fifth. Keep ALL key details inside the middle half of the width and y=27–84%, ample natural background above and to both sides, paint to every edge. A medium distant view looking at an exquisite small mechanical chameleon made of coiling strips of ivory punched computer tape, side profile facing left. It sits at the center on an angled dark cable in a sweeping expansive jungle of tangled purple wires. Chameleon fills only HALF OF THE WIDTH of this landscape, from x=25 to x=75%, with broad areas of foliage at both sides. A round shiny black eye, angular head, four clawed feet, and an elegantly spiralled tail unravelling from ivory perforated paper into bright green electronic circuits. Its one red tongue from its MOUTH is tugging a strip of punched paper from the tip of its very own tightly curled tail, rewriting itself. Simple graphic silhouette with eye and spiral set against a band of deep forest green. Handmade cut-paper assemblage with layered torn paper textures, hard cast shadows and acid celery green on deep bottle green and purple. Erasable identities, clever humor. Entire animal in frame with ample landscape around.",
+      "scene": "Ein Chamäleon wickelt sich aus Lochstreifen. Am eingerollten Schwanz wird aus Papier schon eine grüne Leiterbahn.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2026-12-27"
       },
-      "sha256": "fc247d7cbdf44682df45885453cfe69938d5b0d3a601ff883190a4ea142498fc",
+      "sha256": "751d2e88f612911e2dcffb158c89a7837f415d412875415c4bc7cd1b45cb9e5b",
       "width": 1672,
       "height": 941
     },
@@ -2095,14 +2095,14 @@
         "en": "Superglue"
       },
       "file": "onr_classic_033_superglue.png",
-      "artPrompt": "Single borderless original artwork for a mid-1990s speculative cyberpunk card. Landscape wide 16:9. The sides can bleed away. The top strip is part of the picture but has no crucial detail. No letters, no readable type, no branding or numbers, no captions or card frame. Absolutely no painterly fantasy game look, no modern UI, no neon city. Extreme minimal experimental digital print. A paper-thin, distorted orange human silhouette seen sideways suspended in huge almost BLACK empty cyberspace. The only light comes from a taut, perfectly horizontal pale filament stuck to one outstretched hand. A long tangle of luminous orange afterimages tears away from the back in the opposite direction. Tiny figure (one third picture height), just right of centre below middle. A dozen faint disconnected green pixels floating in the dark. 1995 analogue motion study, long exposure, low-res video smear, coarse halftone. Enigmatic and isolated. No glue bottle, no gears, no scenery or illustration contours.",
-      "scene": "Extreme minimal experimental digital print. A paper-thin, distorted orange human silhouette seen sideways suspended in huge almost BLACK empty cyberspace. The only light comes from a taut, perfectly horizontal pale filament stuck to one outstretched hand. A long tangle of luminous orange afterimages tears away from the back in the opposite direction. Tiny figure (one third picture height), just right of centre below middle. A dozen faint disconnected green pixels floating in the dark. 1995 analogue motion study, long exposure, low-res video smear, coarse halftone. Enigmatic and isolated. No glue bottle, no gears, no scenery or illustration contours.",
+      "artPrompt": "Create one original finished full-bleed illustration for a 1996 cyberpunk strategy card, the gritty eclectic future imagined in 1995, reminiscent of the classic Limited and Proteus card illustration era. Invent the entire picture. Legible instantly when tiny. No lettering, no numbers, no text, no marks or signs, no logos, no HUD or interface graphics, no signatures, watermarks, borders, frame or card layout. Wide landscape 16:9. The sides will be trimmed to a central 676 by 522 window, title overlays the top fifth. Keep ALL key details inside the middle half of the width and y=27–84%, ample natural background above and to both sides, paint to every edge. Malicious superglue program. In cyberspace a huge chrome bear trap with saw-edged jaws sprung wide is stuck half-open, pale acid-yellow adhesive forming an exaggerated thick gooey web of glossy stretching strands between the opposing teeth. A tiny bright red paper airplane triumphantly escapes through the gap to the right. Entire trap angled toward viewer, teeth and glue very close and clear against flat cobalt. Deliberately kitsch early raytraced computer art from 1995, faceted imperfect polygons, shiny reflections, hard shadow, cobalt tiled landscape and raspberry horizon, graphic and spare.",
+      "scene": "Zähe Klebefäden halten das gezahnte Maul einer Falle offen. Ein roter Papierflieger entkommt durch den Spalt.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2026-12-27"
       },
-      "sha256": "44068a2c211fc19c593c5d5f0b6315cc07d8d379408e92347640e48a4115e2ea",
+      "sha256": "be204f5baec529c39978efd1588d1f7be080954c5e5f7586fd4f3f354a5e5537",
       "width": 1672,
       "height": 941
     }

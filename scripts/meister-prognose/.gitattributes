@@ -1,0 +1,2 @@
+# Validation binds the exact analysis sources, including line endings.
+*.py text eol=lf

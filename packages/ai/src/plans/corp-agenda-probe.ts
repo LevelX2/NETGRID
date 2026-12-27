@@ -35,6 +35,7 @@ export type CorpAgendaComparison = {
   randomizationEligible: boolean;
   install?: CorpAgendaPath;
   protection?: CorpAgendaPath;
+  protectionAlternatives?: CorpAgendaPath[];
   competition?:
     | "priorities"
     | "equal_priority"
@@ -107,14 +108,8 @@ export function observeCorpAgendaSearch(params: {
       moduleId: "corp.score_agenda",
       dedupeKey: project.projectId,
     });
-    function path(
-      family: "pure_rush" | "safe_setup",
-    ): CorpAgendaPath | undefined {
-      const match = sample.created.filter((l) => l.family === family);
-      if (match.length > 1) throw Error("corp_study:ambiguous_family");
-      const line = match[0];
-      if (!line) return undefined;
-      const isProtection = family === "safe_setup";
+    function path(line: CorpAgendaTurnPlanningLine): CorpAgendaPath {
+      const isProtection = line.family === "safe_setup";
       const planId = isProtection ? line.providerPlanInstanceId : root;
       if (!planId) throw Error("corp_study:missing_plan_binding");
       const action = input.legalActions.find(
@@ -172,8 +167,13 @@ export function observeCorpAgendaSearch(params: {
         ...(rejection ? { rejected: rejection.reasonCode } : {}),
       };
     }
-    const install = path("pure_rush");
-    const protection = path("safe_setup");
+    const rush = sample.created.filter((line) => line.family === "pure_rush");
+    if (rush.length > 1) throw Error("corp_study:ambiguous_family");
+    const install = rush[0] && path(rush[0]);
+    const protections = sample.created
+      .filter((line) => line.family === "safe_setup")
+      .map(path);
+    const protection = protections[0];
     const row: CorpAgendaComparison = {
       project: project.projectId,
       agenda: project.agendaInstanceId,
@@ -186,12 +186,15 @@ export function observeCorpAgendaSearch(params: {
       randomizationEligible: slice.randomizationEligibility !== undefined,
       ...(install ? { install } : {}),
       ...(protection ? { protection } : {}),
+      ...(protections.length > 1
+        ? { protectionAlternatives: protections.slice(1) }
+        : {}),
     };
     if (install && protection) {
       const competition = agendaCompetition(
         search,
         install.heads,
-        protection.heads,
+        protections.flatMap((p) => p.heads),
       );
       if (competition) row.competition = competition;
     }

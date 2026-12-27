@@ -882,7 +882,6 @@ export function scoreProjectForCandidate(
     // negative protection result and all costs for the final comparison.
     const trialInstall =
       contestedAction === installAction.actionId &&
-      input.playerView.own.clicks === 1 &&
       !sameTurnCloseout &&
       !deadlinePressure &&
       !preparedScoreContinuationAvailable &&
@@ -893,6 +892,10 @@ export function scoreProjectForCandidate(
         input.playerView.agendaPointsToWin &&
       agendaWindowComparison?.knowledge === "known" &&
       agendaWindowComparison.disposition === "increases_access_exposure" &&
+      // Earlier proposals still need a quiet, fully observed access window.
+      (input.playerView.own.clicks === 1 ||
+        (!agendaWindowComparison.before.terminalAccessPossible &&
+          !agendaWindowComparison.after.terminalAccessPossible)) &&
       installProtection?.knowledge === "known" &&
       installProtection.totalSelectedAgendaPointCost === 0 &&
       !installProtection.rezSearchIncomplete &&

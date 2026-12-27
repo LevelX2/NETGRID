@@ -33,6 +33,7 @@ it("only acknowledges a live, safe app scope and the matching waiting/initiated 
   expect(canAcknowledgeResume(null, "M", true, false)).toBe(false);
   expect(canAcknowledgeResume(ready, "M", false, false)).toBe(false);
   expect(canAcknowledgeResume(ready, "M", true, true)).toBe(false);
+  expect(canAcknowledgeResume({...ready, preparationScope:"sealed", preparationBusy:true,waitingMatchId:"M"}, "M", true, false)).toBe(false);
   expect(
     canAcknowledgeResume({ ...ready, waitingMatchId: "M" }, "M", true, false),
   ).toBe(true);
@@ -80,6 +81,7 @@ const settings: BetaCapacitySettings = {
   maxActiveMatchesPerAccount: 1,
   maxStoredHumanMatchesPerHost: 5,
   maxStoredAiMatchesPerAccount: 1,
+  consciousStorageDays: 100,
 };
 it("preserves separate AI and human deadlines and validates the complete administrative group", () => {
   expect(validateBetaSettings(settings)).toBe(true);
@@ -314,3 +316,87 @@ it.each(["de", "en", "fr"] as const)(
     expect(history).not.toContain(messages.Games.recent.matchPoints);
   },
 );
+
+it("validates the separate conscious retention days, not the technical millisecond range", () => {
+  expect(validateBetaSettings({ ...settings, consciousStorageDays: 100 })).toBe(
+    true,
+  );
+  expect(validateBetaSettings({ ...settings, consciousStorageDays: 37 })).toBe(
+    true,
+  );
+  for (const days of [0, 1.5, 3651, Infinity])
+    expect(
+      validateBetaSettings({ ...settings, consciousStorageDays: days }),
+    ).toBe(false);
+});
+it("renders the common encounter cap and fixed deadline for conscious pause separately from technical offline", () => {
+  const capacity = {
+    active: { used: 1, limit: 1 },
+    storedHuman: { used: 0, limit: 5 },
+    storedAi: { used: 1, limit: 1 },
+    storedEncounters: { used: 5, limit: 5 },
+    fullStorageReconnectGraceMs: 300000,
+  };
+  const entry: ApiAccountActiveMatch = {
+    matchId: "saved",
+    matchMode: "human_vs_human",
+    status: "active",
+    isPublic: false,
+    participantNames: { runner: "R", corp: "C" },
+    updatedAt: "2026-12-27T00:00:00Z",
+    matchVersion: 8,
+    matchInterruption: {
+      status: "interrupted",
+      reason: "agreed_pause",
+      startedAt: "2026-12-27T00:00:00Z",
+      resumeDeadline: "2027-04-06T00:00:00Z",
+      storage: "saved",
+      clockFrozen: true,
+      serverTime: "2026-12-28T00:00:00Z",
+    },
+  };
+  const render = (child: React.ReactNode) =>
+    renderToStaticMarkup(
+      <IntlProvider timeZone="UTC" locale="en" messages={en}>
+        {child}
+      </IntlProvider>,
+    );
+  const warning = render(
+    <FullStorageWarning capacity={capacity} technicalHuman={false} />,
+  );
+  expect(warning).toContain("Shared storage is full (5/5)");
+  expect(warning).not.toContain("5 minutes to reconnect");
+  const list = render(
+    <ContinueGames
+      matches={[entry]}
+      capacity={capacity}
+      pending={null}
+      onResume={() => {}}
+      loading={false}
+    />,
+  );
+  expect(list).toContain("Saved or reserved encounters 5/5");
+  expect(list).toContain("99 days remaining");
+  expect(list).toContain(en.MatchInterruption.bothResumeConfirm);
+  const technical = render(
+    <ContinueGames
+      matches={[
+        {
+          ...entry,
+          matchInterruption: {
+            ...entry.matchInterruption!,
+            reason: "offline",
+            resumeDeadline: "2026-12-28T00:05:00Z",
+            clockFrozen: false,
+          },
+        },
+      ]}
+      capacity={capacity}
+      pending={null}
+      onResume={() => {}}
+      loading={false}
+    />,
+  );
+  expect(technical).not.toContain("days remaining");
+  expect(technical).not.toContain(en.MatchInterruption.bothResumeConfirm);
+});

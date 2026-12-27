@@ -1,3 +1,4 @@
+import type { ReplaySharing } from "./replay-sharing";
 import type { DeckIconId } from "./deck-icons";
 import type { MatchEventId, StateHash } from "./identifiers";
 import type { PortraitId } from "./profile-options";
@@ -45,10 +46,14 @@ export type ApiMatchInterruptionPolicy = {
   humanAiRegularTimeoutMs: number;
   humanHumanAbortAfterMs: number;
   fullStorageReconnectGraceMs: number;
+  /** Technical human-vs-human return deadline, independent of conscious storage. */
   humanHumanPauseTimeoutMs: number;
+  /** Days promised when deliberately saving or allocating an encounter. */
+  consciousStorageDays: number;
   matchInactivityWarningMs: number;
   matchInactivityTimeoutMs: number;
   maxActiveMatchesPerAccount: number;
+  /** Legacy wire name for the shared total encounter storage cap per account. */
   maxStoredHumanMatchesPerHost: number;
   maxStoredAiMatchesPerAccount: number;
 };
@@ -83,13 +88,16 @@ export type ApiAccountMatchCapacity = {
   active: { used: number; limit: number };
   storedHuman: { used: number; limit: number };
   storedAi: { used: number; limit: number };
+  /** Shared per-account capacity (omitted by older servers). */
+  storedEncounters?: { used: number; limit: number };
   fullStorageReconnectGraceMs: number;
 };
 
 export type ApiPublicMatchListEntry = {
+  replayAccess?: ReplaySharing;
   /** This match failed server-side restoration; opening it remains blocked. */
   recoveryError?: "stored_match_unavailable";
-  /** Set when the host excludes spectators. The replay stays public. */
+  /** Set when the host excludes spectators. Replay permissions are independent. */
   spectatorsAllowed?: false;
   lobbyRules?: {
     rulesFormatId: import("./rules-format").RulesFormatId;
@@ -149,7 +157,7 @@ export type ApiSpectatorView = {
 /** The version identifies one response; an unchanged one is not repeated. */
 export type ApiSpectatorResponse = { version: string } & (
   | { status: "unchanged" }
-  | { status: "ended" }
+  | { status: "ended"; replayAvailable?: true }
   | { status: "interrupted" }
   | {
       status: "active";
@@ -236,6 +244,8 @@ export type ApiSeriesResultSummary = {
   inactivityUntil?: string;
   nextAvailable: boolean;
   nextMatchId?: string;
+  sealedSessionId?: string;
+  postponedUntil?: string;
 };
 
 export type ApiGameResultSummary = {
@@ -456,12 +466,14 @@ export type ApiMatchResultSnapshot = {
 };
 
 export type ApiRecentGameResult = ApiMatchResultSnapshot & {
+  replayAccess?: ReplaySharing;
   entryType?: "single_game";
   resultId?: string;
   isPublic: boolean;
 };
 
 export type ApiRecentSeriesGameResult = {
+  replayAccess?: ReplaySharing;
   matchId: string;
   isPublic: boolean;
   gameNumber: number;
@@ -582,6 +594,7 @@ export type ApiLobbyChatMessage = {
 };
 
 export type ApiMatchStartLobbyPayload = {
+  replayAccess?: ReplaySharing;
   /** Set when the host of a public match excludes spectators. */
   spectatorsAllowed?: false;
   lobbyOptions?: import("./lobby-options").LobbyOptions;
@@ -669,7 +682,7 @@ export type ApiSidePayload = {
   matchPauseRequest?: ApiMatchPauseRequest;
   matchInactivityWarning?: ApiMatchInactivityWarning;
   canAbortWithoutRating?: true;
-  seriesGame?: Pick<ApiSeriesResultSummary, "gameNumber" | "gamesPlanned">;
+  seriesGame?: Pick<ApiSeriesResultSummary, "gameNumber" | "gamesPlanned" | "sealedSessionId">;
   matchChatAvailable?: true;
   cardOrders?: BoardCardOrders;
   deckIcons?: Record<Side, DeckIconId>;
@@ -734,7 +747,7 @@ export type ApiServerMessage =
   | { type: "window_hold_rejected"; payload: ApiUserErrorPayload }
   | { type: "account_ready"; payload: { serverTime: string; readyId: string } }
   | { type: "account_resume_probe"; payload: { nonce: string; matchId: string } }
-  | { type: "account_match_resumed"; payload: ApiJoinMatchResponse & { resumedBy: Side } }
+  | { type: "account_match_resumed"; payload: ApiJoinMatchResponse & { resumedBy: Side; resumedFromMatchId?: string } }
   | { type: "ai_failure"; payload: ApiAiFailureNotice }
   | { type: "match_chat"; payload: ApiMatchChatUpdate }
   | { type: "card_order_rejected"; payload: ApiUserErrorPayload }

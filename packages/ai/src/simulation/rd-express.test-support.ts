@@ -116,7 +116,25 @@ function standardDeck(standardDeckId: string): StandardDeck {
 }
 
 export function standardSnapshot(standardDeckId: string) {
+  return snapshot(standardDeck(standardDeckId));
+}
+
+export function standardSnapshotWithReplacement(
+  standardDeckId: string,
+  from: number,
+  to: number,
+) {
   const deck = standardDeck(standardDeckId);
+  return snapshot({
+    ...deck,
+    standardDeckId: `${standardDeckId}_${from}_to_${to}`,
+    cards: deck.cards.map((c) =>
+      c.cardId === from ? { ...c, cardId: to } : c,
+    ),
+  });
+}
+
+function snapshot(deck: StandardDeck) {
   const profile = [
     ...(profilesData.profiles as DeckFormatProfile[]),
     ...(profilesData130.profiles as DeckFormatProfile[]),
@@ -129,7 +147,7 @@ export function standardSnapshot(standardDeckId: string) {
         candidate.version === deck.formatProfileVersion,
     );
   if (!profile)
-    throw new Error(`Missing deck format profile for ${standardDeckId}.`);
+    throw new Error(`Missing deck format profile for ${deck.standardDeckId}.`);
 
   const now = `${standardDeckCatalog.curatedAt}T00:00:00.000Z`;
   const editable: EditableDeck = {

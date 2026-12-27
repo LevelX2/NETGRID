@@ -2133,14 +2133,37 @@ Optionale Draws aus früheren Zügen fließen in diese Quote nicht ein. Der
 Runner-Virus-Purge bewertet verbleibende Corp-Züge nach Wegfall der gequoteten
 Virus-Draws. So verwenden Score-Owner und Purge-Bewertung denselben Engine-Stand.
 
-Vor einem nichtterminalen Same-Turn-Score berücksichtigt der Score-Owner bedingte
-Creditwirkungen aus dem kanonischen strukturierten Scoreprofil. Ist die Agenda
-bereits kostenlos scorebar und ihre Bonusschwelle mit den verbleibenden,
-exakt gequoteten Basiscredit-Aktionen erreichbar, bindet derselbe Parent
-zuerst Economy-Support bis zur Schwelle. Jeder Schritt wird neu geprüft;
-der Score folgt weiterhin im selben Corp-Zug. Terminale Scores und aktuell
-unerreichbare Schwellen warten nicht auf diesen Bonus. Die Umsetzung liegt
-in `score-conditional-credit-funding.ts`; es entsteht kein eigener Chooser.
+**Finanzierung vor einer kostenlosen Wertung.** Bei einer bereits legalen,
+nicht spielentscheidenden Wertung ermittelt
+[das Wertungsmodul](../../../packages/ai/src/corp/score/score-conditional-credit-funding.ts)
+die fehlenden Credits bis zur Auszahlungsschwelle aus dem strukturierten
+Agendaprofil. [Die Wirtschaft](../../../packages/ai/src/corp/economy/economy-routes.ts)
+prüft Grundgeld, Operationen und aktivierbare Fähigkeiten. Es zählen nur
+eindeutig ausführbare, sofortige und frei verfügbare Einnahmen. Die Rechnung
+berücksichtigt Kosten, Pfändung, verbleibende Klicks und Nutzungslimits.
+Die private Engine-Auskunft muss die kostenlose Wertung derselben Agenda
+nach dem jeweiligen Einstieg erneut anbieten und den Kontostand belegen.
+Eine offene Auswahl, unbekannte Folgekosten oder ein erforderlicher
+ICE-Verkauf liefern hier keine gesicherte Einnahme.
+
+Nur wenn mindestens ein Weg die Schwelle im aktuellen Zug sicher erreicht,
+erhält `corp.economy` den Finanzierungsauftrag des Wertungsprojekts.
+Bei mehreren Schritten prüft die bestehende Finanzierungssuche die Deckung.
+Die tatsächlich ausführbare Folge wird nach jedem Schritt neu bestimmt.
+Verschiedene Geldquellen bleiben bis zum Vergleich demselben Bedarf
+zugeordnet. Eine Operation kann eine Handkarte verbrauchen, ein
+Auszahlungseffekt einen Vorrat. Sofortiger Sieg, bereits erreichte und
+unerreichbare Schwellen lösen keinen solchen Aufschub aus. Für zwei
+freie Wertungen gilt der [Vergleich der Reihenfolgen](turn-campaign-planner.md#reihenfolge-zweier-kostenloser-wertungen).
+
+Innerhalb einer Entscheidung teilen sich Entdeckung, Beurteilung und
+Ausführung in [`scoreModule`](../../../packages/ai/src/corp/score/score-plan-module.ts)
+die passenden Aktionen, die benötigte Fähigkeit und den Ressourcenbedarf
+nur bei identischem Projektsignal, identischer Kandidatenmenge und
+identischem Planungskontext. Bei neuer Sicht, neuem Auftrag oder anderer
+Bindung wird neu ermittelt. Projekt- und Zugbewertung bestimmen ihre
+jeweils relevanten Kosten selbst. Die [gemeinsame Umrechnung](../../../packages/ai/src/corp/score/score-quoted-resource-cost.ts)
+zieht acht Einheiten je Klick und zwei je Credit ab.
 
 Bei genau einem verbleibenden Klick darf ein Basiscredit keine Defense-Reserve
 vortäuschen, wenn der einzige aktuelle kostenlose Same-Turn-Score diesen
@@ -2997,18 +3020,49 @@ fremde oder veraltete Bindungen bleiben strenge Fehler. Die nativen
 Rez-Varianten und ihre Known-/Unknown-Gegenfälle liegen in
 `runtime/corp-exact-ice-rez-route.test.ts`.
 
+### Schutzvarianten und Wechsel des Wertungsprojekts
+
+Für den gewählten Schutzauftrag liefert die Verteidigung alle ausführbaren
+wirksamen Einbauten an diesem Ort. Fehlt ein solcher Einbau, bleiben die
+zulässigen Vorbereitungen vergleichbar. Die Summe aus Einbau und eigener
+Aktivierung ordnet diese Vorbereitungen. Sie sagt noch nichts darüber aus,
+welche weiteren Schichten der Runner durchbrechen kann. Die Zugplanung
+bindet jede Alternative an Elternplan, Bedarf, Karte und tatsächliches Fort.
+Derselbe Ort steht in den Konfliktschlüsseln und im Entscheidungsnachweis.
+Die Strategie darf gleiche Befehle und gleichwertige Kopien zusammenfassen.
+Verschiedene ICE mit demselben Preis können sich in ihrer Wirkung unterscheiden.
+
+Nach einer Vorbereitung prüft die Corp den Auftrag erneut. Beim Vergleich
+gleichrangiger P4-Wege berücksichtigt die
+[gemeinsame Planung](../../../packages/ai/src/plans/corp-score-support-comparison.ts)
+den direkten, geschützten Einbau einer anderen Agenda, wenn die Vorbereitung
+deren bedingte Wertungsreserve unterschreiten würde und bis zur nächsten
+Wertung kein freier Klick bleibt. Maßgeblich sind die aktuellen Kosten,
+der Schutz und das Zeitfenster der jeweils betrachteten Agenda.
+Ein später dringender Schutz vor Diebstahl behält seinen Vorrang.
+
+H vergleicht bei vollständiger Zugvorschau die in den Varianten tatsächlich
+erreichten Agenda-Einbauten. Von den im jeweiligen Endzustand noch in HQ
+gehaltenen Agenda-Kopien zählt nur die beste einzelne Wertungschance.
+Unvollständige Runner-Fenster bleiben offen. Die
+[nativen Gegenproben](../../../packages/ai/src/simulation/corp-defense-alternatives.native.test.ts)
+prüfen den Weg bis in die Strategieangebote von Oldboy und H.
+
 ### Gemeinsames Budget für zwei Zentralen
 
-Bei freier P3-Deckung der noch leeren Zentrale ohne eigenen Druck kann
+Beim Einbau vor einer leeren Zentrale kann
 [Defense](../../../packages/ai/src/corp/defense/corp-defense-domain-signals.ts)
-einen aktuellen Anspruch für die andere, materiell gefährdete Zentrale
-mitführen. Das erfordert eine konkrete unrezzte Kopie mit festem, voll
+einen aktuellen Anspruch der anderen, materiell gefährdeten Zentrale
+mitführen. Das gilt bei freier P3-Deckung ohne eigenen Druck und bei
+materiellem Druck auf beide Zentralen, auch wenn der bevorzugte Ort wechselt.
+Das erfordert eine konkrete unrezzte Kopie mit festem, voll
 belegtem Preis und einen einzeln finanzierbaren, wirksamen Einbau. Der
 zusätzliche Bedarf ergibt sich aus Einbau, Rez, geschützter Reserve und
 dem bereits gebundenen Preis der ersten Zentrale. Die individuellen
 Engine-Projektionen verwenden den tatsächlichen Kontostand. Die gemeinsame
-Rechnung beschreibt die verfügbare Liquidität vor den Runs. Jeder Rez
-wird in seinem eigenen Fenster erneut geprüft.
+Rechnung weist den Bedarf beider Orte und die verbleibende Lücke aus.
+Bei einer Lücke bleibt der Anspruch für die erste Zentrale erkennbar.
+Jede Aktivierung wird in ihrem eigenen Zeitfenster erneut geprüft.
 
 Nur ein garantierter, frei nutzbarer Ertrag ohne Ziehen, der nach Schulden
 den Fehlbetrag schließt und die Einbauzeit lässt, kann diesen gemeinsamen
@@ -6033,10 +6087,15 @@ und Revalidierung beziehen sich auf diesen Beleg.
 `economy-discovery.ts` komponiert die aktuellen endlichen Needs und bindet
 ihre Funding-Routen; `economy-signals.ts` besitzt Investitionen, Auszahlungen,
 Operationen und die Übernahme konkreter Parent-Bedarfe.
-`economy-plan-module.ts` validiert diese Needs und führt Discovery,
-Assessment und Materialisierung aus. `economy-routes.ts` bindet aktuelle
-Actions, Kosten und Auszahlungen; Asset-Payback und installierte Erträge
-liegen ebenfalls im Owner. Typen stehen in `economy-types.ts`.
+`economy-plan-module.ts` steuert die Ermittlung, Bewertung und Ausführung.
+`funding-validation.ts` prüft die Bindung an den jeweiligen Bedarf.
+`economy-routes.ts` bindet aktuelle Aktionen, Kosten und Auszahlungen.
+Der [Aktionsindex](../../../packages/ai/src/actions/current-legal-action.ts)
+gilt für eine Entscheidung. Die [Wirtschaftsbewertung](../../../packages/ai/src/corp/economy/economy-evaluation.ts)
+liefert Prioritäten und Werte auch für die Handplanung.
+Die [Bestrafungskampagne](../../../packages/ai/src/corp/punish/punish-priority.ts)
+bestimmt ihre Priorität für den eigenen Plan und seine Finanzierung.
+Die gemeinsamen Typen stehen in `economy-types.ts`.
 Die Zulassung verlangt das aktuelle Corp-Angebot mit passendem Timingpunkt
 und passender StateVersion. Eine ICE-Liquidation verwendet den Schutzbeleg
 von Defense einmal pro Funding-Kandidat und verlangt nach der Ausführung
@@ -6056,13 +6115,13 @@ und `corp/defense/corp-defense-funding-facts.ts`. Economy erhält aktuelle
 Parent-/Need-/Provider-Bindungen und bestimmt daraus seine Finanzierungsroute;
 es bewertet weder eigene Agenda-Ziele noch globale ICE-Allokation.
 
-Mehrere aktuelle Score-Parents können denselben Funding-Kopf anbieten.
-Solange der bisherige Need weiter gültig und offen ist, verdrängt ein Alias
-mit gleichem Kopf und gleicher Dringlichkeit die laufende Finanzierung nicht.
-Andere Köpfe und dringendere Bedarfe bleiben im vorhandenen Scheduler
-verfügbar; ein erledigter oder ungültiger Need wird freigegeben. Der native
-BBS-Pfad bindet Installation, kostenlosen Rez und beide Abrufe an denselben
-jeweils neu geprüften Bedarf.
+Mehrere aktuelle Bedarfe können dieselbe Auszahlung nutzen. Die Zugplanung
+erhält jeden Zweck mit seiner tatsächlichen Priorität und dem gebundenen
+Empfänger. Bei gleichem Zugwert und gleicher Priorität entscheidet für
+dieselbe Zahlung der noch offene, erneut bestätigte Bedarf des bisherigen
+Plans. Ein erledigter oder ungültiger Bedarf verliert diesen Vorrang.
+Bei der BBS-Flüsterkampagne bleiben die Installation, der kostenlose Rez und
+beide Auszahlungen an denselben jeweils neu geprüften Bedarf gebunden.
 
 Die Wirtschaftlichkeitsprüfung einer Kampagne mit endlichem Pool bilanziert
 die tatsächlichen Restklicks und den privaten Engine-Ausblick für die zwei
@@ -6590,6 +6649,53 @@ bleibt als eigener, niedrigster, zugbegrenzter P6-Modus zulässig. Sie erzeugt
 keinen mehrzügigen Economy-Parent, setzt kein erreichtes Ziel zurück,
 behauptet keinen Fortschritt für Score, Remote oder Defense und darf keinen
 blockierten Vordergrundplan oder fehlenden Provider verdecken.
+
+### Wahl der Geldquelle und des Finanzierungszwecks
+
+Für eine geprüfte, bedingungslose Geldoperation zählt, ob nach **einer**
+aktuellen Einkommensaktion der Preis und der nötige Klick verfügbar sind.
+Der Grundcredit und zugelassene Auszahlungen sichtbarer Karten können
+dieselbe Operation vorbereiten. Jede Alternative bindet ihre eigene Aktion,
+die konkrete Operationskarte und den verfügbaren Kontostand nach Pfändung.
+Der Betrag darf den Preis übersteigen. Nach der Auszahlung muss die Engine
+die Operation neu anbieten. Ein vollständig gepfändeter Grundcredit ist
+keine Vorbereitung. Für den Teilfortschritt einer Reserve zählt ebenfalls
+der tatsächlich verfügbare Zuwachs. Bei offener Schuld kann eine Folge
+mehrerer Schritte diesen Zuwachs belegen.
+
+Bei wiederholbarem Einkommen für einen Klick ohne zusätzliche Kosten
+oder Verbrauch der Quelle erhöht der Überschuss den Wert der Vorbereitung.
+Entnahmen aus einem endlichen Vorrat, der Verbrauch einer Karte und
+ICE-Verkäufe haben eigene Folgen. Die [Finanzierungssuche](../../../packages/ai/src/plans/funding-route.ts)
+behält für die Corp je möglicher erster Aktion den besten belegten Weg im
+Suchbudget. Bei gleicher Klickzahl können mehrere garantierte Wege zum
+selben Bedarf in die Zugplanung gelangen. Spezielle Aufbau- und
+Auszahlungsfolgen behalten ihre eigenen Bindungen.
+
+Jeder einzeln von Defense freigegebene ICE-Verkauf hat eine eigene
+Zielbindung. Der freie Strategievergleich erhält Position, Erlös und
+die verbleibenden Schichten mit sichtbarer Stärke und Zahl der
+Subroutinen. Kartenkennungen bleiben in der internen Bindung.
+Nach einem Verkauf braucht die Planung einen neuen Schutzbeleg.
+Die [Prioritätsregeln](corp-linear-evaluation.md#wann-darf-ein-weg-entfallen)
+gelten weiter. Bei einer akuten P2-Pflicht vergleicht die Zugplanung die
+zulässigen Wege. Maestro darf diese Pflicht nicht für einen freiwilligen
+Zug aufheben.
+
+Die [Tests mit der Rules Engine](../../../packages/ai/src/corp/economy/funding-alternatives.native.test.ts)
+prüfen die Angebote bis zur Auswahl und den ausgeführten Zug per Replay.
+Mit vier Credits, zwei Klicks, aktiver Helix R-4 und Forderungseinzug
+sieht Maestro beide Folgen 4 → 5 → 9 und 4 → 7 → 11.
+Im linearen Vergleich erhalten beide Folgen denselben Wert. Die
+Vorauswahl entscheidet zugunsten von Helix. Oldboy und Maestro nehmen
+diesen Weg. Bei einem Credit Pfändung bleibt 4 → 6 → 10.
+
+Die Tests unterscheiden zwischen einer vorgelegten und einer mit
+Punkten bewerteten Alternative. Bei der Finanzierung einer Agenda
+erhalten beide ICE-Verkäufe einen eigenen Wert. Bei der Falle gelangen
+beide Ziele in die Auswahl, die lineare Bewertung deckt diesen Zweck
+jedoch nicht ab. Weitere Fälle prüfen Nachtschicht für eine Teilreserve
+sowie Verteidigung und Falle beim selben Grundcredit.
 
 ## 7. `corp.punish_campaign`
 

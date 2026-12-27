@@ -5,8 +5,8 @@
   "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "assetDirectory": "generated-runner-programs",
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
-  "frameSHA256": "d873d0aac4e5a01de676c902eb04c13695e78ad22fc3bc309a0a23b1d1923731",
-  "rendererSHA256": "5a1bfc47c8fd2c6319a1c42ac2ca734213a9262ece37cde7b6e5bd55ba99da11",
+  "frameSHA256": "09f1e7bf439e1b7037402b9d0391597694aa267fd63e2b1fe94b9b628b1e4a41",
+  "rendererSHA256": "22cd628d44f94a70b58eccbf96b11f6b93996d9e098e80650d04dafcf0183da9",
   "cards": [
     {
       "cardId": 213,
@@ -3303,11 +3303,12 @@
       },
       "artwork": {
         "file": "art/onr_v1_059_self-modifying-code.png",
-        "sha256": "fc247d7cbdf44682df45885453cfe69938d5b0d3a601ff883190a4ea142498fc"
+        "sha256": "751d2e88f612911e2dcffb158c89a7837f415d412875415c4bc7cd1b45cb9e5b"
       },
       "de": {
-        "file": "generated-runner-programs/onr_v1_059_self-modifying-code-de-1fa638e83f053c10.webp",
-        "sha256": "1fa638e83f053c102c6b3f71cc483eedef127d4b88a7f3a982830c8c41b81423",
+        "file": "generated-runner-programs/onr_v1_059_self-modifying-code-de-f2bd31c5b343c258.webp",
+        "sha256": "f2bd31c5b343c258911cd37dd49cfaae3c9d0f7c8c711a126dbd0bfec1c6aecf",
+        "byteSize": 535508,
         "layout": {
           "ruleFont": 36,
           "titleFont": 55.5,
@@ -3315,12 +3316,12 @@
           "bottom": 924.0399999999998,
           "limit": 977,
           "lineCount": 6
-        },
-        "byteSize": 502698
+        }
       },
       "en": {
-        "file": "generated-runner-programs/onr_v1_059_self-modifying-code-en-e429556607cdceb8.webp",
-        "sha256": "e429556607cdceb8e820899775578e46aa14903aa47f2fc6839a005119c45c88",
+        "file": "generated-runner-programs/onr_v1_059_self-modifying-code-en-c6dcaffb50d897d2.webp",
+        "sha256": "c6dcaffb50d897d21e8b9cd2f5b695ebbd7d7b508e93bdbe6b20f6131913a5b3",
+        "byteSize": 533512,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -3328,13 +3329,12 @@
           "bottom": 835.4799999999999,
           "limit": 977,
           "lineCount": 4
-        },
-        "byteSize": 502234
+        }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_v1_059_self-modifying-code-fr-e01897728cf99f47.webp",
-        "sha256": "e01897728cf99f4760b090e8f147bcf355df86ec322ce9697a40a04dfcb0b7df",
-        "byteSize": 493944
+        "file": "generated-runner-programs/onr_v1_059_self-modifying-code-fr-35d57cb1fa852326.webp",
+        "sha256": "35d57cb1fa8523269ed4b324c6009b42171aa9c6ad3a155740b2aaefc9da57cf",
+        "byteSize": 535650
       }
     },
     {
@@ -5901,11 +5901,12 @@
       },
       "artwork": {
         "file": "art/onr_classic_033_superglue.png",
-        "sha256": "44068a2c211fc19c593c5d5f0b6315cc07d8d379408e92347640e48a4115e2ea"
+        "sha256": "be204f5baec529c39978efd1588d1f7be080954c5e5f7586fd4f3f354a5e5537"
       },
       "de": {
-        "file": "generated-runner-programs/onr_classic_033_superglue-de-f63972bf84dc3db8.webp",
-        "sha256": "f63972bf84dc3db89ccb3017b4fd44ef33ee88adf6ebf70c9949b127a199c16d",
+        "file": "generated-runner-programs/onr_classic_033_superglue-de-1659343f03660f90.webp",
+        "sha256": "1659343f03660f9044609c2dca2c0f365f91491a89a9832247a01fbc59787dc5",
+        "byteSize": 477768,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -5913,12 +5914,12 @@
           "bottom": 791.1999999999999,
           "limit": 977,
           "lineCount": 3
-        },
-        "byteSize": 344794
+        }
       },
       "en": {
-        "file": "generated-runner-programs/onr_classic_033_superglue-en-7c2633aa0653a0df.webp",
-        "sha256": "7c2633aa0653a0df5b6553178f855186c8fce1f32434a9f0fbbce8b623f96fc8",
+        "file": "generated-runner-programs/onr_classic_033_superglue-en-d8f720475e11aa01.webp",
+        "sha256": "d8f720475e11aa011ea41e81aff8b641284bdca52cc88d03510fa62e18e4b0b2",
+        "byteSize": 477806,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -5926,13 +5927,12 @@
           "bottom": 791.1999999999999,
           "limit": 977,
           "lineCount": 3
-        },
-        "byteSize": 345230
+        }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_classic_033_superglue-fr-fa38235a2f8294ce.webp",
-        "sha256": "fa38235a2f8294ce43d63db5a9c9effc958c3933d6a9b28fc07838a3c9698416",
-        "byteSize": 355952
+        "file": "generated-runner-programs/onr_classic_033_superglue-fr-7be3f9025c59f60a.webp",
+        "sha256": "7be3f9025c59f60a63e9c04ba2ee1c6ee1ccf66e546c914fe6d7f49c6a2cbb18",
+        "byteSize": 482026
       }
     }
   ]

@@ -50,7 +50,11 @@ export function SpectatorMatch({
   const shell = useShellPreferences();
   const cardScale = usePersistentCardScaleSettings();
   const chronicleWidth = useChronicleWidthPreference(accountSession);
-  const { status, view: match } = useSpectatorMatch(matchId ?? null);
+  const {
+    status,
+    view: match,
+    replayAvailable,
+  } = useSpectatorMatch(matchId ?? null);
   const rail = useMatchWindows(
     match ? JSON.stringify([match.matchId, perspective]) : null,
     false,
@@ -186,7 +190,7 @@ export function SpectatorMatch({
       {notice ? (
         <div className="matchNotice" role="status">
           <span>{notice}</span>{" "}
-          {matchId && status === "ended" ? (
+          {matchId && status === "ended" && replayAvailable ? (
             <Link href={`/replays?matchId=${encodeURIComponent(matchId)}`}>
               {t("openReplay")}
             </Link>

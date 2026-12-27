@@ -34,13 +34,14 @@ export function beginMatchInterruption(
   humanAi: boolean,
   regularAction = true,
   missingSide?: Side,
+  agreedPauseDurationMs = policy.consciousStorageDays * 86_400_000,
 ): StoredMatchInterruption {
   const technical = reason === "offline";
   return {
     reason,
     startedAt: now,
     hiddenAt: dateAfter(now, technical ? policy.matchInterruptVisibilityMs : 0),
-    resumeDeadline: dateAfter(now, humanAi
+    resumeDeadline: dateAfter(now, reason === "agreed_pause" ? agreedPauseDurationMs : humanAi
       ? regularAction ? policy.humanAiRegularTimeoutMs : policy.humanAiPreparationTimeoutMs
       : policy.humanHumanPauseTimeoutMs),
     ...(!humanAi && technical ? { abortAfterMs: policy.humanHumanAbortAfterMs, missingSince: missingSide ? { [missingSide]: now } : {} } : {}),

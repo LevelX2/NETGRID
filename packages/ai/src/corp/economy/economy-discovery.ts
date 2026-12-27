@@ -24,6 +24,7 @@ import {
 import {
   assessCorpEconomyFundingRoute,
   corpEconomyActionIsOwned,
+  fundingHeadActionIds,
   corpEconomyCandidateHasExecutablePayload,
 } from "./economy-routes";
 import {
@@ -131,8 +132,6 @@ export function buildCorpEconomySignals({
   const undisputedRequiredNeeds = requiredEconomyNeeds.filter(
     (need) => !comparedDrawsByFundingNeed.has(need.needId),
   );
-  const operationThresholdPreparations =
-    corpImmediateOperationThresholdPreparations(input, candidates);
   const bankInvestments = corpHostedBankInvestments(
     input,
     candidates,
@@ -143,22 +142,58 @@ export function buildCorpEconomySignals({
       remoteProjects,
     },
   );
-  const genericTurnLiquidityDevelopment =
-    operationThresholdPreparations.length === 0
-      ? corpTurnLiquidityDevelopmentNeed(
-          input,
-          candidates,
-          previous,
-          currentTurnKey,
-          {
-            // Required needs can belong to inactive or currently
-            // unmaterialized plans. Residual capacity remains discoverable;
-            // the progress-root coverage contract rejects it fail-closed if
-            // it would actually mask an active blocked Score/Remote root.
-            admitResidualCapacity: true,
-          },
-        )
-      : undefined;
+  const payouts = corpVisibleCardEconomyWithdrawals(input, candidates, {
+    ...(refusals && { checks: refusals }),
+    slotReleaseActionIds: new Set(
+      scoreProjects.flatMap((project) =>
+        project.campaignSlotRelease?.stateVersion ===
+        input.playerView.stateVersion
+          ? [project.campaignSlotRelease.payoutActionId]
+          : [],
+      ),
+    ),
+    reservedNextTurnClicks: corpReservedCampaignNextTurnClicks(scoreProjects),
+  }).filter((signal) => {
+    if (
+      bankInvestments.get(signal.sourceInstanceId)?.shouldCashout !== false ||
+      corpHostedBankRestTurnPayoutContinuation({
+        input,
+        candidates,
+        previous,
+        signal,
+      })
+    )
+      return true;
+    refusals?.push({
+      action: signal.actionIds[0]!,
+      source: signal.sourceInstanceId,
+      version: input.playerView.stateVersion,
+      kind: "activated_card_ability",
+      reason: "bank_retained",
+    });
+    return false;
+  });
+  const operationThresholdPreparations =
+    corpImmediateOperationThresholdPreparations(input, candidates, payouts);
+  // A finite payout may reach the operation alone. Keep the unbound basic
+  // credit available unless that exact action already prepares an operation.
+  const genericTurnLiquidityDevelopment = !operationThresholdPreparations.some(
+    (p) => p.funding.some((f) => !f.payout),
+  )
+    ? corpTurnLiquidityDevelopmentNeed(
+        input,
+        candidates,
+        previous,
+        currentTurnKey,
+        {
+          // Required needs can belong to inactive or currently
+          // unmaterialized plans. Residual capacity remains discoverable;
+          // the progress-root coverage contract rejects it fail-closed if
+          // it would actually mask an active blocked Score/Remote root.
+          admitResidualCapacity: true,
+        },
+      )
+    : undefined;
   const turnLiquidityDevelopment =
     genericTurnLiquidityDevelopment && deferredLastClickScoreProject
       ? {
@@ -176,7 +211,7 @@ export function buildCorpEconomySignals({
       ...((): CorpCorePlanDomain["economyNeeds"] => {
         const due = currentCorpCreditObligation(input);
         if (due === undefined) return [];
-        const free = corpGeneralCredits(input);
+        const free = corpGeneralCredits(input.playerView.own);
         if (observeFunding) payment = {
           version: input.playerView.stateVersion, due, free,
           restricted: input.playerView.own.installRezOnlyCredits ?? 0,
@@ -208,28 +243,7 @@ export function buildCorpEconomySignals({
       ...(turnLiquidityDevelopment ? [turnLiquidityDevelopment] : []),
       ...operationThresholdPreparations,
       ...corpImmediateOperationEconomyConversions(input, candidates, refusals),
-      ...corpVisibleCardEconomyWithdrawals(input, candidates, {
-        ...(refusals && { checks: refusals }),
-        slotReleaseActionIds: new Set(
-          scoreProjects.flatMap((project) =>
-            project.campaignSlotRelease?.stateVersion ===
-            input.playerView.stateVersion
-              ? [project.campaignSlotRelease.payoutActionId]
-              : [],
-          ),
-        ),
-        reservedNextTurnClicks:
-          corpReservedCampaignNextTurnClicks(scoreProjects),
-      }).filter((signal) => {
-        if (bankInvestments.get(signal.sourceInstanceId)?.shouldCashout !== false ||
-            corpHostedBankRestTurnPayoutContinuation({ input, candidates, previous, signal }))
-          return true;
-        refusals?.push({
-          action: signal.actionIds[0]!, source: signal.sourceInstanceId,
-          version: input.playerView.stateVersion, kind: "activated_card_ability", reason: "bank_retained",
-        });
-        return false;
-      }),
+      ...payouts,
       ...corpOptionalActionCapacityConversions(input, candidates),
       ...corpEconomyDevelopmentCampaigns(
         input,
@@ -330,9 +344,7 @@ export function buildCorpEconomySignals({
           {
             ...signal,
             actionIds: [
-              ...(fundingRouteAssessment.headActionId
-                ? [fundingRouteAssessment.headActionId]
-                : []),
+              ...fundingHeadActionIds(fundingRouteAssessment),
               ...(signal.kind === "parent_funding"
                 ? (signal.restrictedCreditPreparations ?? []).map(
                     (preparation) => preparation.actionId,
@@ -370,25 +382,14 @@ export function buildCorpEconomySignals({
   if (continuingFunding?.kind !== "parent_funding") return economyNeeds;
   const currentHead = continuingFunding.fundingRouteAssessment?.headActionId;
   if (currentHead === undefined) return economyNeeds;
-  // A real payout reached by the current funding sequence remains its child.
-  // An independent copy of that same current head must not discard its Need.
-  return economyNeeds.filter((signal) => {
-    if (signal.kind === "convert_visible_card_payout")
-      return !signal.actionIds.includes(currentHead);
-    // Several score projects may quote the same liquid-credit action. An
-    // equal-priority alias is not a new task and must not steal an active,
-    // revalidated funding sequence. Different heads and urgent needs remain
-    // available to the scheduler; an invalidated old Need reached no branch
-    // above and is released normally.
-    return !(
-      signal.kind === "parent_funding" &&
-      signal !== continuingFunding &&
-      signal.parentPlanInstanceId !== continuingFunding.parentPlanInstanceId &&
-      signal.delegatedPriorityClass ===
-        continuingFunding.delegatedPriorityClass &&
-      signal.fundingRouteAssessment?.headActionId === currentHead
-    );
-  });
+  continuingFunding.continuesPreviousNeed = true;
+  // This payout is already the current child. A different parent or need
+  // is a distinct purpose even when its first legal action is identical.
+  return economyNeeds.filter(
+    (signal) =>
+      signal.kind !== "convert_visible_card_payout" ||
+      !signal.actionIds.includes(currentHead),
+  );
 }
 
 /** Revalidate a pre-admission bank veto only when current Hand admission
@@ -411,7 +412,7 @@ export function withCorpHostedBankRestTurnDevelopment(
     )
   )
     return domain;
-  if (corpImmediateOperationThresholdPreparations(input, candidates).length > 0)
+  if (domain.economyNeeds.some(n => n.kind === "prepare_immediate_operation"))
     return domain;
   const { immediateFundingActionIds, terminalFundingActionIds } =
     corpEconomyFundingActionIds(input, candidates);

@@ -1,3 +1,12 @@
+import type { AiDecisionInput } from "@netgrid/shared";
+import type { CorpScoreProjectSignal } from "./corp-score-contracts";
+import { protectedScoreWindowBeforeStaging } from "./corp-score-install-timing";
+import { actionClickCost, actionCreditCost } from "../runtime/action-cost";
+import { readCorpActionRiskProjection } from "../corp/defense/corp-action-risk-projection";
+import {
+  actionMatchesCurrentDecision,
+  currentLegalActionsById,
+} from "../actions/current-legal-action";
 import type { CorpFundingOrder } from "./corp-funding-orders";
 import type { CorpProtectionDecision } from "./corp-protection-allocation";
 import type { CorpDefenseSignal } from "./corp-defense-contracts";
@@ -88,6 +97,80 @@ export function selectedIceDestinationLine(
   );
 }
 
+/** Compare only two already admitted, equally urgent closes. The Engine
+ * has re-offered and projected the other free score in each branch. Bind
+ * only the first step, preserving the normal result for equal balances. */
+export function compareFreeScoreOrders(
+  input: AiDecisionInput,
+  search: TurnRemainderSearchResult,
+  heads: readonly TurnPlanningHeadCandidate[],
+) {
+  const base = search.lines.find((l) => l.lineId === search.selectedLineId);
+  if (base?.priorityClass !== "P3" || base.steps.length !== 1) return;
+  const actions = input.legalActions.filter((a) => a.type === "score_agenda");
+  if (actions.length !== 2) return;
+  const [first, second] = actions.map((action) => {
+    if (
+      !actionMatchesCurrentDecision(input, action) ||
+      action.costs.length ||
+      action.targetRequirements.length ||
+      action.choiceRequirements?.length ||
+      action.payload?.corpScoreCreditOutcomeQuoteComplete !== true
+    )
+      return;
+    const head = heads.find(
+      (h) =>
+        h.currentBinding.actionId === action.actionId &&
+        h.currentBinding.stateVersion === input.playerView.stateVersion &&
+        h.moduleId === "corp.score_agenda" &&
+        h.rootPlanModuleId === h.moduleId &&
+        h.executorPlanInstanceId === h.rootPlanInstanceId &&
+        h.invocation.sourceCardInstanceId === action.source,
+    );
+    if (!head) return;
+    const line = search.lines.find(
+      (l) =>
+        l.steps.length === 1 && l.steps[0]?.candidateId === head.candidateId,
+    );
+    if (
+      !line ||
+      compareTurnLinePriorities(line, base) !== 0 ||
+      !samePlanObligations(line, base, true)
+    )
+      return;
+    const q = readCorpActionRiskProjection(input, action);
+    if (
+      !q.complete ||
+      q.projectedView.own.credits !==
+        action.payload.corpScoreCreditOutcomeQuoteCreditsAfter ||
+      !q.projectedView.own.scoreArea.some((c) => c.instanceId === action.source)
+    )
+      return;
+    const other = actions.find((a) => a.source !== action.source);
+    const outcome = q.freeScoreOutcomes?.find(
+      (x) => x.agendaCardId === other?.source,
+    );
+    if (!outcome) return;
+    return {
+      line,
+      result: {
+        first: action.source,
+        second: outcome.agendaCardId,
+        credits: outcome.creditsAfter,
+      },
+    };
+  });
+  if (!first || !second || (base !== first.line && base !== second.line))
+    return;
+  const preferred =
+    first.result.credits === second.result.credits
+      ? base
+      : first.result.credits > second.result.credits
+        ? first.line
+        : second.line;
+  return { lineId: preferred.lineId, orders: [first.result, second.result] };
+}
+
 // Resolve the first competing purpose in the existing order, before
 // materialization. A staging signal certifies installation, not protection.
 // A guaranteed receipt closes part of an exact funding gap. Neither a
@@ -97,6 +180,8 @@ export function compareCorpScoreSupport(
   heads: readonly TurnPlanningHeadCandidate[],
   funding: ReadonlyMap<string, CorpFundingOrder>,
   defenses: readonly CorpDefenseSignal[],
+  input: AiDecisionInput,
+  projects: readonly CorpScoreProjectSignal[],
 ) {
   const first = search.lines.find((l) => l.lineId === search.selectedLineId);
   if (
@@ -131,12 +216,61 @@ export function compareCorpScoreSupport(
     const other = heads.find(
       (h) => h.candidateId === line.steps[0]?.candidateId,
     );
-    if (!other || compareTurnLinePriorities(first, line) !== 0) return;
+    if (!other) return;
     if (
       other.rootPlanInstanceId === head.rootPlanInstanceId &&
-      other.currentBinding.actionId === stage.actionId
+      other.executorParentNeedId === stage.parentNeedId &&
+      other.moduleId === "corp.defend_servers"
     )
       continue;
+    if (compareTurnLinePriorities(first, line) !== 0) return;
+    if (
+      other.moduleId === "corp.score_agenda" &&
+      other.rootPlanModuleId === "corp.score_agenda" &&
+      other.priorityClass === "P4" &&
+      other.currentBinding.stateVersion === input.playerView.stateVersion &&
+      head.currentBinding.stateVersion === other.currentBinding.stateVersion &&
+      samePlanObligations(first, line, true)
+    ) {
+      const project = projects.find(
+        (p) => p.projectId === other.rootPlanDedupeKey,
+      );
+      const parent = projects.find(
+        (p) => p.projectId === stage.parentProjectId,
+      );
+      const ice = currentLegalActionsById(input).get(stage.actionId);
+      if (
+        !project ||
+        !parent ||
+        project.agendaInstanceId === parent.agendaInstanceId ||
+        !ice ||
+        ice.source !== stage.sourceCardInstanceId ||
+        ice.payload?.serverId !== stage.serverId
+      )
+        return;
+      const installCredits = actionCreditCost(ice);
+      const window = protectedScoreWindowBeforeStaging(
+        input,
+        project,
+        other.currentBinding.actionId,
+        { installClicks: actionClickCost(ice), installCredits },
+      );
+      if (!window) return;
+      return {
+        lineId: line.lineId,
+        comparison: {
+          reason: "protected_score_reserve_before_staging" as const,
+          proposed: head.candidateId,
+          stagedProject: stage.parentProjectId,
+          stagedNeed: stage.parentNeedId,
+          ice: stage.sourceCardInstanceId,
+          fort: stage.serverId,
+          selected: other.candidateId,
+          installCredits,
+          ...window,
+        },
+      };
+    }
     const order = funding.get(other.candidateId);
     if (
       other.moduleId !== "corp.economy" ||

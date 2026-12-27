@@ -1,3 +1,4 @@
+import { assignedDeckSnapshot } from "./sealed-solo-decks";
 import { createHash } from "node:crypto";
 import {
   createGame,
@@ -162,10 +163,9 @@ function replayIdentity(state: GameState): string | undefined {
 
 function assignedDecks(record: StoredMatch) {
   const binding = record.match.deckSetup;
-  const pairs = record.privateDeckSnapshots?.participants;
-  if (!binding.assignment || !pairs) return;
-  const runner = pairs[binding.assignment.runnerPlayer].runner;
-  const corp = pairs[binding.assignment.corpPlayer].corp;
+  const runner = assignedDeckSnapshot(record,"runner");
+  const corp = assignedDeckSnapshot(record,"corp");
+  if (!runner || !corp) return;
   return runner.deckSnapshotId === binding.runnerSnapshotId &&
     corp.deckSnapshotId === binding.corpSnapshotId
     ? { runner, corp }

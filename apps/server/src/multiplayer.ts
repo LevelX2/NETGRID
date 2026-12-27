@@ -47,6 +47,8 @@ import {
   MatchSeedError,
   newMatchSeed,
 } from "./match-seed";
+import { assignedDeckSnapshot, type PrivateSealedSolo } from "./sealed-solo-decks";
+import { SealedSessionError } from "./sealed-sessions";
 import { isDeepStrictEqual } from "node:util";
 import { setTimeout as yieldToEventLoop } from "node:timers/promises";
 import { UpdateAdmission } from "./update-admission";
@@ -83,6 +85,7 @@ import {
   type ResidentPlanPortfolio,
   type RunnerOpponentModel,
 } from "@netgrid/ai";
+import { sharedReplayAccess, type ReplaySharing } from "@netgrid/shared";
 import { renderGamebook } from "./gamebook-export";
 import type { GamebookLocale } from "./gamebook-localization";
 import { handFor, sideValue, stringValue } from "./match-state-readers";
@@ -302,6 +305,7 @@ export type MatchSeriesState = {
   waitingUntil?: string;
   inactivityUntil?: string;
   offlineDeadline?: string;
+  postponedUntil?: string;
   seriesId: string;
   mode: ApiSeriesMode;
   status: SeriesStatus;
@@ -359,6 +363,8 @@ export type MatchRecord = {
   humanAiInterrupted?: true;
   humanAiRegularActionStarted?: boolean;
   matchInterruption?: StoredMatchInterruption;
+  /** Private durable evidence of the actual last saved-match resumption. */
+  lastStorageResumeAt?: string;
   matchPauseRequest?: ApiMatchPauseRequest;
   matchResumePending?: { deadline: string; expectedSides: Side[] };
   matchDecisionActivity?: StoredMatchDecisionActivity;
@@ -401,6 +407,8 @@ export type MatchRecord = {
   participantPortraits?: Partial<Record<SeriesPlayerSlot, PortraitId>>;
   lobbyOptions?: LobbyOptions;
   isPublic: boolean;
+  hostReplaySharing?: ReplaySharing;
+  replaySharing?: ReplaySharing;
   /** Set when the host of a public match excludes spectators. */
   spectatorsAllowed?: false;
   series?: MatchSeriesState;
@@ -542,6 +550,8 @@ export type StoredMatch = {
   lifecycleResult?: LifecycleResultSummary;
   resultSnapshot?: ApiMatchResultSnapshot;
   startLobby?: MatchStartLobbyState;
+  /** The fixed-side Sealed encounter owns precisely its two played snapshots. */
+  privateSealedSolo?: PrivateSealedSolo;
   privateDeckSnapshots?: {
     participants: Record<
       SeriesPlayerSlot,
@@ -827,6 +837,7 @@ export type MultiplayerStorage = {
     options?: { includeStateSnapshots?: boolean },
   ): Promise<StoredMatch | undefined>;
   save(record: StoredMatch): Promise<void>;
+  createSeriesSuccessor?(record: StoredMatch): Promise<boolean>;
   loadForAction?(
     matchId: string,
     input: ActionPersistenceLoadInput,
@@ -1020,6 +1031,7 @@ export type ReplayExploitSuggestion = {
 };
 
 export type ReplayView = {
+  openHands: boolean;
   replayId: string;
   matchId: string;
   perspective: ReplayPerspective;
@@ -1034,6 +1046,8 @@ export type ReplayView = {
 };
 
 export type ReplayAccessInput = {
+  /** Set only after server-side authentication and match binding lookup. */
+  participantAccount?: boolean;
   side?: Side;
   sessionToken?: string;
 };
@@ -1278,6 +1292,19 @@ export class InMemoryMatchStorage implements MultiplayerStorage {
     this.records.set(record.match.matchId, clone(record));
   }
 
+  async createSeriesSuccessor(record: StoredMatch): Promise<boolean> {
+    if (this.records.has(record.match.matchId)) return false;
+    if ([...this.records.values()].some((candidate) => candidate.match.series?.previousMatchId === record.match.series?.previousMatchId)) throw new Error("series_next_exists");
+    const previous = this.records.get(record.match.series?.previousMatchId ?? "");
+    if (!previous?.match.series || previous.match.series.seriesId !== record.match.series?.seriesId ||
+        previous.privateSealedSolo?.sessionId !== record.privateSealedSolo?.sessionId)
+      throw new Error("sealed_series_predecessor_invalid");
+    previous.match.series.nextMatchId = record.match.matchId;
+    previous.match.matchVersion += 1;
+    this.records.set(record.match.matchId, clone(record));
+    return true;
+  }
+
   async list(): Promise<StoredMatch[]> {
     return [...this.records.values()].map((record) => clone(record));
   }
@@ -1324,9 +1351,11 @@ export class MultiplayerService {
     return matchInterruptionPolicy(this.matchInterruptionPolicyProvider());
   }
 
+  serverTime(): string { return this.now(); }
+
   private beginHumanAiOffline(record: StoredMatch, now: string): void {
     const { match } = record;
-    if (match.humanAiOfflineSince) return;
+    if (match.humanAiOfflineSince || match.matchInterruption?.reason === "agreed_pause") return;
     this.noteHumanAiProgress(record);
     const policy = this.interruptionPolicy();
     const at = Date.parse(now);
@@ -1338,10 +1367,47 @@ export class MultiplayerService {
     delete match.matchDecisionActivity;
   }
 
-  private matchStorageQuota: (match: MatchRecord) => Promise<boolean> = async () => true;
+  private matchStorageQuota: (match: MatchRecord, options?: { reserve?: boolean; deadline?: string }) => Promise<boolean> = async () => true;
+  private consciousStorage: {
+    durationMs: () => number;
+    reserve: (record: StoredMatch, deadline: string) => Promise<boolean>;
+    release: (record: StoredMatch) => Promise<void>;
+    markActive: (record: StoredMatch) => Promise<void>;
+    rollback: (record: StoredMatch) => Promise<void>;
+  } = {
+    durationMs: () => this.interruptionPolicy().consciousStorageDays * 86_400_000,
+    reserve: async () => true,
+    release: async () => {},
+    markActive: async () => {},
+    rollback: async () => {},
+  };
+
+  configureConsciousStorage(storage: typeof this.consciousStorage): void {
+    this.consciousStorage = storage;
+  }
+
+  private sealedSeries?: {
+    openNextRound: (sessionId: string, previousMatchId: string, nextInitialSide: Side) => void;
+    prepareNextRound: (sessionId: string, previousMatchId: string, nextInitialSide: Side) => PrivateSealedSolo;
+    recoverNextRound: (sessionId: string, previousMatchId: string, nextInitialSide: Side) => PrivateSealedSolo;
+    confirmNextRoundCreated: (sessionId: string, previousMatchId: string, matchId: string) => void;
+    confirmRetryCreated: (sessionId: string, previousMatchId: string, matchId: string) => void;
+    confirmRoundPostponed: (sessionId: string, previousMatchId: string) => void;
+    bindNext: (previous: StoredMatch, next: StoredMatch) => Promise<void>;
+  };
+
+  configureSealedSeries(series: NonNullable<typeof this.sealedSeries>): void {
+    this.sealedSeries = series;
+  }
+
+  private async releaseEncounterIfTerminal(record: StoredMatch): Promise<void> {
+    if (isTerminalStatus(record.match.status) &&
+      (!record.match.series || record.match.series.status === "finished" || record.match.series.status === "abandoned"))
+      await this.consciousStorage.release(record);
+  }
   private storageQuotaTail: Promise<void> = Promise.resolve();
 
-  configureMatchStorageQuota(check: (match: MatchRecord) => Promise<boolean>): void {
+  configureMatchStorageQuota(check: (match: MatchRecord, options?: { reserve?: boolean; deadline?: string }) => Promise<boolean>): void {
     this.matchStorageQuota = check;
   }
 
@@ -1531,13 +1597,17 @@ export class MultiplayerService {
 
   private async persist(
     record: StoredMatch,
-    options: { rewound?: boolean } = {},
+    options: { rewound?: boolean; createSealedSuccessor?: boolean } = {},
   ): Promise<void> {
     this.noteHumanAiProgress(record);
     this.syncMatchDecisionActivity(record);
     ensureMatchResultSnapshot(record);
-    await this.storage.save(record);
+    if (options.createSealedSuccessor) {
+      if (!this.storage.createSeriesSuccessor) throw new Error("sealed_series_storage_unsupported");
+      if (!(await this.storage.createSeriesSuccessor(record))) throw new SealedSessionError("sealed_start_already_created");
+    } else await this.storage.save(record);
     this.trackStorageAssignment(record.match);
+    await this.releaseEncounterIfTerminal(record);
     if (options.rewound) this.releaseAiRuntimeFor(record.match.matchId);
     else this.releaseTerminalAiRuntime(record);
     for (const observer of this.persistenceObservers) await observer(record);
@@ -1552,6 +1622,7 @@ export class MultiplayerService {
     } else {
       await this.storage.save(record);
     }
+    await this.releaseEncounterIfTerminal(record);
     this.releaseTerminalAiRuntime(record);
     for (const observer of this.persistenceObservers) await observer(record);
   }
@@ -1567,6 +1638,7 @@ export class MultiplayerService {
     ensureMatchResultSnapshot(record);
     await this.storage.saveConnection(record, input);
     this.trackStorageAssignment(record.match);
+    await this.releaseEncounterIfTerminal(record);
     this.releaseTerminalAiRuntime(record);
     for (const observer of this.persistenceObservers) await observer(record);
   }
@@ -1746,6 +1818,9 @@ export class MultiplayerService {
   async createMatch(
     input: {
       hostSide: HostSideSelection;
+      sealedSolo?: PrivateSealedSolo;
+      sealedPvp?: PrivateSealedSolo & {pvp: true};
+      sealedPvpGuest?: {displayName: string; portraitId?: PortraitId};
       playMode?: "human_vs_ai";
       humanSide?: HostSideSelection;
       displayName?: string;
@@ -1776,17 +1851,37 @@ export class MultiplayerService {
       lobbyPin?: string;
       isPublic?: boolean;
       spectatorsAllowed?: boolean;
+      replaySharing?: ReplaySharing;
     } & MatchDeckSelectionInput,
   ): Promise<CreateMatchResult> {
+    // Concurrent tabs share one reserved Sealed ID. Keep the existence check
+    // and the initial save under the same lock as later match transitions.
+    const reserved = input.sealedPvp ?? input.sealedSolo;
+    if (reserved)
+      return this.withMatchLock(reserved.matchId, () =>
+        this.createAdmittedMatch(input),
+      );
     return this.updateAdmission.run(() => this.createAdmittedMatch(input));
   }
 
   private async createAdmittedMatch(
     input: Parameters<MultiplayerService["createMatch"]>[0],
     inheritedPin?: LobbyPinVerifier,
+    seriesAccess?: ReplaySharing,
   ): Promise<CreateMatchResult> {
+    if (
+      (input.sealedSolo && input.sealedPvp) ||
+      (input.sealedPvpGuest && !input.sealedPvp)
+    )
+      throw new SealedSessionError("sealed_request_invalid");
+    const sealed = input.sealedPvp ?? input.sealedSolo;
+    if (
+      sealed &&
+      (await this.storage.load(sealed.matchId, { includeStateSnapshots: false }))
+    )
+      throw new SealedSessionError("sealed_start_already_created");
     const seed = newMatchSeed(input);
-    const matchId = randomId("match");
+    const matchId = sealed?.matchId ?? randomId("match");
     const corpAiVariant = input.corpAiVariant === undefined ? "oldboy" : input.corpAiVariant;
     if (!isCorpAiVariant(corpAiVariant)) throw Error("invalid_corp_ai_variant");
     const requestedHumanSide = input.humanSide ?? input.hostSide;
@@ -1831,6 +1926,12 @@ export class MultiplayerService {
       this.tokenSalt,
       inheritedPin,
     );
+    const hostReplaySharing = isPublic
+      ? input.replaySharing ?? "private"
+      : "private";
+    const replaySharing = isPublic
+      ? seriesAccess ?? (mode === "human_vs_human" ? "private" : hostReplaySharing)
+      : "private";
     const spectatorSetting =
       isPublic && input.spectatorsAllowed === false
         ? { spectatorsAllowed: false as const }
@@ -1838,7 +1939,7 @@ export class MultiplayerService {
     const now = this.now();
     const hostSessionToken = generateToken();
     const hostReconnectToken = generateToken();
-    const joinToken = mode === "human_vs_human" ? generateToken() : undefined;
+    const joinToken = mode === "human_vs_human" && !input.sealedPvp ? generateToken() : undefined;
     const matchFormat = normalizeMatchFormat(input.settings?.matchFormat);
     const seriesGamesPlanned = isSeriesMatchFormat(matchFormat)
       ? normalizeSeriesGamesPlanned(
@@ -1860,6 +1961,17 @@ export class MultiplayerService {
       mode === "human_vs_human" && input.hostSide === "random"
         ? "random_pending"
         : "fixed";
+    if (sealed && (
+      sealed.initialSide !== (runnerPlayer === "player_a" ? "runner" : "corp") || input.hostSide === "random" ||
+      (input.sealedPvp
+        ? mode !== "human_vs_human" || input.sealedPvp.pvp !== true || !input.sealedPvpGuest ||
+          input.participantIdentities?.player_a !== "account" || input.participantIdentities?.player_b !== "account"
+        : !aiPlayer || mode === "ai_vs_ai" || (sealed as {pvp?:boolean}).pvp === true) ||
+      (matchFormat !== "rules_match" && !isSeriesMatchFormat(matchFormat)) ||
+      (input.series && !isSeriesMatchFormat(matchFormat)) || input.participantADecks ||
+      input.participantBDecks || input.aiDeckPolicy || input.seed || isPublic ||
+      sealed.runner.side !== "runner" || sealed.corp.side !== "corp"
+    )) throw new SealedSessionError("sealed_request_invalid");
     const pendingDeckHandshake =
       mode === "human_vs_human" &&
       Boolean(input.participantADecks) &&
@@ -1968,6 +2080,8 @@ export class MultiplayerService {
           ...(lobbyOptions ? { lobbyOptions } : {}),
           isPublic,
           ...spectatorSetting,
+          hostReplaySharing,
+          replaySharing,
           createdAt: now,
           updatedAt: now,
         },
@@ -2051,7 +2165,7 @@ export class MultiplayerService {
         : input;
     const deckResolutionPolicy =
       input.series && aiDeckPolicy ? "selected" : aiDeckPolicy;
-    const participantDecks = resolveParticipantDeckSetup(participantDeckInput, {
+    const participantDecks = sealed ? undefined : resolveParticipantDeckSetup(participantDeckInput, {
       ...(aiPlayer && matchFormat === "rules_match"
         ? { aiRequiredSides: { [aiPlayer]: [opposite(hostSide)] } }
         : {}),
@@ -2067,10 +2181,14 @@ export class MultiplayerService {
         ? {}
         : { allowTestCards: this.allowTestCards }),
     });
-    const deckSetup = deckSetupForParticipants(participantDecks, {
-      runnerPlayer,
-      corpPlayer,
-    });
+    const deckSetup: ResolvedDeckSetup = sealed
+      ? {
+          runnerSnapshot:sealed.runner,
+          corpSnapshot:sealed.corp,
+          runnerDeck:buildDeckFromSnapshot(sealed.runner),
+          corpDeck:buildDeckFromSnapshot(sealed.corp),
+        }
+      : deckSetupForParticipants(participantDecks!, {runnerPlayer,corpPlayer});
     const settings: MatchSettings = {
       agendaPointsToWin: agendaPointsToWinFor(
         matchFormat,
@@ -2127,12 +2245,21 @@ export class MultiplayerService {
       lastSeenAt: now,
     };
 
+    const guestSessionToken = input.sealedPvp ? generateToken() : undefined;
+    const guestReconnectToken = input.sealedPvp ? generateToken() : undefined;
+    const guestSession: SessionRecord | undefined = input.sealedPvp && guestSessionToken && guestReconnectToken ? {
+      sessionId: randomId("session"), matchId, side: joinSide,
+      displayName: input.sealedPvpGuest!.displayName.trim() || "Teilnehmer B",
+      sessionTokenHash: this.hashToken(guestSessionToken),
+      reconnectTokenHash: this.hashToken(guestReconnectToken),
+      connected: false, createdAt: now, lastSeenAt: now,
+    } : undefined;
     const record: StoredMatch = {
       ...(lobbyPinVerifier ? { lobbyPinVerifier } : {}),
       match: {
         matchId,
-        status: mode === "human_vs_human" ? "pending" : "active",
-        ...(mode === "human_vs_human" && input.series?.previousMatchId
+        status: mode === "human_vs_human" && !input.sealedPvp ? "pending" : "active",
+        ...(mode === "human_vs_human" && !input.sealedPvp && input.series?.previousMatchId
           ? {
               seriesJoinDeadline: new Date(
                 Date.parse(now) + SERIES_JOIN_MS,
@@ -2153,7 +2280,7 @@ export class MultiplayerService {
           runner: deckSetup.runnerSnapshot.publicMetadata,
           corp: deckSetup.corpSnapshot.publicMetadata,
           assignment: { runnerPlayer, corpPlayer },
-          participants: publicParticipantDeckSetup(participantDecks),
+          ...(participantDecks ? {participants: publicParticipantDeckSetup(participantDecks)} : {}),
           ...(aiDeckPolicy ? { aiDeckPolicy } : {}),
         },
         ...(mode === "human_vs_human"
@@ -2163,8 +2290,11 @@ export class MultiplayerService {
         ...(aiTraceMode !== "off" ? { aiTraceMode } : {}),
         ...(mode !== "ai_vs_ai"
           ? {
-              ...(input.portraitId && {
-                participantPortraits: { player_a: input.portraitId },
+              ...((input.portraitId || input.sealedPvpGuest?.portraitId) && {
+                participantPortraits: {
+                  ...(input.portraitId ? {[hostSide === "runner" ? runnerPlayer : corpPlayer]:input.portraitId} : {}),
+                  ...(input.sealedPvpGuest?.portraitId ? {[joinSide === "runner" ? runnerPlayer : corpPlayer]:input.sealedPvpGuest.portraitId} : {}),
+                },
               }),
               participantIdentities: {
                 ...(input.participantIdentities ?? {}),
@@ -2178,6 +2308,8 @@ export class MultiplayerService {
         ...(lobbyOptions ? { lobbyOptions } : {}),
         isPublic,
         ...spectatorSetting,
+        hostReplaySharing,
+        replaySharing,
         ...(isSeriesMatchFormat(settings.matchFormat)
           ? {
               series: input.series
@@ -2210,8 +2342,12 @@ export class MultiplayerService {
         createdAt: now,
         updatedAt: now,
       },
-      sessions: [session],
+      sessions: [session, ...(guestSession ? [guestSession] : [])],
       tokens: [
+        ...(guestSessionToken && guestReconnectToken ? [
+          this.tokenRecord(matchId, joinSide, "session", guestSessionToken, now),
+          this.tokenRecord(matchId, joinSide, "reconnect", guestReconnectToken, now),
+        ] : []),
         this.tokenRecord(matchId, hostSide, "session", hostSessionToken, now),
         this.tokenRecord(
           matchId,
@@ -2225,9 +2361,9 @@ export class MultiplayerService {
           : []),
       ],
       gameState,
-      privateDeckSnapshots: {
-        participants: privateParticipantDeckSetup(participantDecks),
-      },
+      ...(sealed ? {privateSealedSolo: clone(sealed)} : {
+        privateDeckSnapshots: {participants:privateParticipantDeckSetup(participantDecks!)},
+      }),
       eventLog: gameState.eventLog.map((event) =>
         toEventRecord(matchId, event, false, 0),
       ),
@@ -2246,7 +2382,7 @@ export class MultiplayerService {
 
     if (mode !== "ai_vs_ai") await this.maybeRunAiAfterTransition(record);
     this.syncPlayerClock(record, now);
-    await this.persist(record);
+    await this.persist(record, {createSealedSuccessor: !!sealed && !!input.series?.previousMatchId});
     const payload = this.safePayloadFor(record, hostSide);
     return {
       matchId,
@@ -2289,6 +2425,20 @@ export class MultiplayerService {
     input: { side: Side; sessionToken: string; displayName?: string },
   ): Promise<CreateMatchResult | { error: SafeErrorPayload }> {
     if (containsSeed(input)) return { error: new MatchSeedError() };
+    return this.startNextSeriesGameInternal(matchId, input);
+  }
+
+  /** Authorized account/consent boundary is the HTTP caller. */
+  async startNextSealedSeriesGame(
+    matchId: string, input: {participantSlot: SeriesPlayerSlot},
+  ): Promise<CreateMatchResult | {error: SafeErrorPayload}> {
+    return this.startNextSeriesGameInternal(matchId, input);
+  }
+
+  private async startNextSeriesGameInternal(
+    matchId: string,
+    input: {side: Side; sessionToken: string; displayName?: string} | {participantSlot: SeriesPlayerSlot},
+  ): Promise<CreateMatchResult | {error: SafeErrorPayload}> {
     return this.withMatchLock(matchId, async () => {
       const record = await this.mustLoad(matchId);
       if (!record)
@@ -2298,8 +2448,15 @@ export class MultiplayerService {
             "Dieses private Match ist nicht verfügbar.",
           ),
         };
-      const session = this.authenticate(record, input.side, input.sessionToken);
-      if (!session)
+      const trusted = "participantSlot" in input;
+      const sealed = record.privateSealedSolo;
+      if (!!sealed !== trusted || (trusted && !this.sealedSeries))
+        return {error: safeError("unauthorized", "Die Session ist nicht gültig.")};
+      const side = trusted ? sideForPlayerSlot(record, input.participantSlot) : input.side;
+      const session = !side ? undefined : trusted
+        ? record.sessions.find((seat) => seat.side === side && !this.isAiSide(record, seat.side))
+        : this.authenticate(record, input.side, input.sessionToken);
+      if (!session || !side)
         return {
           error: safeError("unauthorized", "Die Session ist nicht gültig."),
         };
@@ -2338,7 +2495,7 @@ export class MultiplayerService {
       }
       // A game voided after an AI failure is replayed with the same sides.
       const replaysVoidedGame = isVoidedAfterAiFailure(record);
-      const requesterPlayer = seriesPlayerForSide(series, input.side);
+      const requesterPlayer = seriesPlayerForSide(series, side);
       if (series.nextMatchId) {
         const nextMatchId = series.nextMatchId;
         if (nextMatchId === matchId)
@@ -2348,6 +2505,10 @@ export class MultiplayerService {
               "Ungültiger Serienverweis.",
             ),
           };
+        if (sealed) {
+          if (!await this.reconcileSealedSuccessorRecord(record))
+            throw new SealedSessionError("sealed_request_invalid");
+        }
         const resumed = await this.withAdmittedMatchLock(nextMatchId, () =>
           this.resumeExistingNextSeriesGame({
             previousMatchId: record.match.matchId,
@@ -2388,8 +2549,8 @@ export class MultiplayerService {
         record.match.mode === "ai_vs_ai"
           ? "runner"
           : swapsSides
-            ? opposite(input.side)
-            : input.side;
+            ? opposite(side)
+            : side;
       const nextGameNumber = replaysVoidedGame
         ? series.gameNumber
         : series.gameNumber + 1;
@@ -2414,8 +2575,52 @@ export class MultiplayerService {
           : nextHostSide === "corp"
             ? requesterPlayer
             : opponentPlayer;
-      const participantDecks = participantDeckInputsForRecord(record);
-      const next = await this.createAdmittedMatch(
+      const nextInitialSide = nextRunnerPlayer === "player_a" ? "runner" : "corp";
+      let nextSealed: PrivateSealedSolo | undefined;
+      if (sealed) {
+        nextSealed = replaysVoidedGame ? {
+          ...sealed,
+          matchId: "match_" + createHash("sha256").update("sealed-retry:" + sealed.sessionId + ":" + matchId).digest("hex").slice(0,32),
+        } : this.sealedSeries!.prepareNextRound(sealed.sessionId, matchId, nextInitialSide);
+        if (nextSealed.sessionId !== sealed.sessionId || nextSealed.initialSide !== nextInitialSide ||
+            nextSealed.pvp !== sealed.pvp || nextSealed.matchId === matchId)
+          throw new SealedSessionError("sealed_request_invalid");
+      }
+      const participantDecks = sealed ? undefined : participantDeckInputsForRecord(record);
+      const opponent = record.sessions.find((seat) => seat.side === opposite(side));
+      const finishSealedLink = async (id: string) => {
+        if (!nextSealed) return;
+        const persisted = await this.mustLoad(id);
+        if (!persisted || persisted.privateSealedSolo?.sessionId !== sealed?.sessionId ||
+            persisted.match.series?.seriesId !== series.seriesId || persisted.match.series?.previousMatchId !== matchId ||
+            !isDeepStrictEqual(persisted.privateSealedSolo, nextSealed))
+          throw new SealedSessionError("sealed_request_invalid");
+        await this.sealedSeries!.bindNext(record, persisted);
+        if (replaysVoidedGame) this.sealedSeries!.confirmRetryCreated(sealed!.sessionId, matchId, id);
+        else this.sealedSeries!.confirmNextRoundCreated(sealed!.sessionId, matchId, id);
+      };
+      const reuseSealed = async () => {
+        if (!nextSealed || !await this.storage.load(nextSealed.matchId, {includeStateSnapshots:false})) return undefined;
+        await finishSealedLink(nextSealed.matchId);
+        const linked = await this.mustLoad(matchId);
+        if (!linked || linked.match.series?.nextMatchId !== nextSealed.matchId)
+          throw new SealedSessionError("sealed_request_invalid");
+        record.match.matchVersion = linked.match.matchVersion;
+        series.nextMatchId = nextSealed.matchId;
+        delete series.postponedUntil;
+        delete series.offlineDeadline;
+        record.match.matchVersion += 1;
+        record.match.updatedAt = this.now();
+        await this.persist(record);
+        return this.withAdmittedMatchLock(nextSealed.matchId, () => this.resumeExistingNextSeriesGame({
+          previousMatchId:matchId, nextMatchId:nextSealed!.matchId,
+          seriesId:series.seriesId, requesterPlayer, displayName:session.displayName,
+        }));
+      };
+      const recovered = await reuseSealed();
+      if (recovered) return recovered;
+      let next: CreateMatchResult;
+      try { next = await this.createAdmittedMatch(
         {
           ...(record.match.lobbyOptions
             ? { lobbyOptions: record.match.lobbyOptions }
@@ -2425,8 +2630,8 @@ export class MultiplayerService {
           ...(record.match.participantIdentities
             ? { participantIdentities: record.match.participantIdentities }
             : {}),
-          displayName: input.displayName ?? session.displayName,
-          ...(nextMode === "human_vs_human"
+          displayName: (!trusted ? input.displayName : undefined) ?? session.displayName,
+          ...(sealed || nextMode === "human_vs_human"
             ? {}
             : {
                 seed: replaysVoidedGame
@@ -2462,12 +2667,17 @@ export class MultiplayerService {
             : {}),
           isPublic: record.match.isPublic,
           ...spectatorSettingOf(record),
-          ...(record.match.deckSetup.aiDeckPolicy
+          ...(!sealed && record.match.deckSetup.aiDeckPolicy
             ? { aiDeckPolicy: record.match.deckSetup.aiDeckPolicy }
             : {}),
           settings: record.match.settings,
-          participantADecks: participantDecks.player_a,
-          participantBDecks: participantDecks.player_b,
+          ...(participantDecks ? {
+            participantADecks: participantDecks.player_a,
+            participantBDecks: participantDecks.player_b,
+          } : nextSealed?.pvp ? {
+            sealedPvp: {...nextSealed, pvp:true as const},
+            sealedPvpGuest: {displayName:opponent!.displayName, ...portraitForSide(record, opposite(side))},
+          } : nextSealed ? {sealedSolo:nextSealed} : {}),
           series: {
             seriesId: series.seriesId,
             gameNumber: nextGameNumber,
@@ -2479,8 +2689,23 @@ export class MultiplayerService {
           },
         },
         record.lobbyPinVerifier,
+        publicReplayAccess(record.match),
       );
+      } catch (error) {
+        if (!nextSealed || !(error instanceof SealedSessionError) || error.code !== "sealed_start_already_created") throw error;
+        const recovered = await reuseSealed();
+        if (recovered) return recovered;
+        throw error;
+      }
+      await finishSealedLink(next.matchId);
+      if (nextSealed) {
+        const linked = await this.mustLoad(matchId);
+        if (!linked || linked.match.series?.nextMatchId !== next.matchId)
+          throw new SealedSessionError("sealed_request_invalid");
+        record.match.matchVersion = linked.match.matchVersion + 1;
+      }
       series.nextMatchId = next.matchId;
+      delete series.postponedUntil;
       delete series.offlineDeadline;
       if (next.seriesJoinDeadline) {
         series.waitingUntil = next.seriesJoinDeadline;
@@ -2645,6 +2870,7 @@ export class MultiplayerService {
   ): Promise<
     | {
         matchId: string;
+        hostReplaySharing?: ReplaySharing;
         lobbyOptions?: LobbyOptions;
         status: MatchStatus;
         availableSide?: Side;
@@ -2700,6 +2926,7 @@ export class MultiplayerService {
     return {
       matchId,
       status: record.match.status,
+      hostReplaySharing: record.match.hostReplaySharing ?? "private",
       ...(record.match.randomSide === "pending"
         ? {}
         : { availableSide: tokenRecord.allowedSide }),
@@ -2757,6 +2984,7 @@ export class MultiplayerService {
     matchId: string,
     input: {
       token?: string;
+      replaySharing?: ReplaySharing;
       lobbyPin?: string;
       displayName?: string;
       identityKind?: Exclude<ApiPlayerIdentityKind, "ai">;
@@ -2827,6 +3055,9 @@ export class MultiplayerService {
       createdAt: now,
       lastSeenAt: now,
     });
+    record.match.replaySharing = record.match.isPublic
+      ? sharedReplayAccess(record.match.hostReplaySharing, input.replaySharing)
+      : "private";
     record.match.participantIdentities = {
       ...(record.match.participantIdentities ?? {}),
       [record.match.series
@@ -3263,7 +3494,7 @@ export class MultiplayerService {
     if (await this.expireHumanAiBeforeOperation(record))
       return { error: safeError("match_terminal", "Die Partie ist abgelaufen.") };
     if (record.match.matchInterruption && (record.match.mode === "human_vs_human" ||
-      record.match.matchInterruption.reason === "inactivity") && matchInterruptionHidden(record.match.matchInterruption, this.now()))
+      (record.match.matchInterruption.reason === "inactivity" || record.match.matchInterruption.reason === "agreed_pause")) && matchInterruptionHidden(record.match.matchInterruption, this.now()))
       return { error: safeError("match_not_active", "Gespeicherte Partie muss gemeinsam fortgesetzt werden.") };
     const side = session.side;
 
@@ -3405,17 +3636,153 @@ export class MultiplayerService {
     else this.liveSeriesSeats.delete(matchId);
   }
 
+  /** Recover an already durably linked successor; never create a new game or credentials. */
+  async reconcileSealedSuccessor(previousMatchId: string): Promise<boolean> {
+    return this.withMatchLock(previousMatchId, async () => {
+      const record = await this.mustLoad(previousMatchId);
+      return record ? this.reconcileSealedSuccessorRecord(record) : false;
+    });
+  }
+
+  private async reconcileSealedSuccessorRecord(record: StoredMatch): Promise<boolean> {
+    const sealed = record.privateSealedSolo;
+    const series = record.match.series;
+    const previousMatchId = record.match.matchId;
+    if (!sealed || !series?.nextMatchId || !this.sealedSeries) return false;
+    const persisted = await this.mustLoad(series.nextMatchId);
+    if (!persisted || persisted.match.series?.seriesId !== series.seriesId ||
+        persisted.match.series.previousMatchId !== previousMatchId)
+      throw new SealedSessionError("sealed_request_invalid");
+    const retry = isVoidedAfterAiFailure(record);
+    const expectedSide = series.mode === "two_game_side_swap" && !retry
+      ? opposite(sealed.initialSide) : sealed.initialSide;
+    const expected = retry ? {
+      ...sealed,
+      matchId: "match_" + createHash("sha256").update("sealed-retry:" + sealed.sessionId + ":" + previousMatchId).digest("hex").slice(0,32),
+    } : this.sealedSeries.recoverNextRound(sealed.sessionId, previousMatchId, expectedSide);
+    if (!isDeepStrictEqual(persisted.privateSealedSolo, expected))
+      throw new SealedSessionError("sealed_request_invalid");
+    await this.sealedSeries.bindNext(record, persisted);
+    if (retry) this.sealedSeries.confirmRetryCreated(sealed.sessionId, previousMatchId, series.nextMatchId);
+    else this.sealedSeries.confirmNextRoundCreated(sealed.sessionId, previousMatchId, series.nextMatchId);
+    if (series.postponedUntil || series.offlineDeadline) {
+      delete series.postponedUntil;
+      delete series.offlineDeadline;
+      record.match.matchVersion += 1;
+      record.match.updatedAt = this.now();
+      await this.persist(record);
+    }
+    return true;
+  }
+
+  /** A verified account build-editor socket is presence, not a game seat or consent. */
+  async setSealedPreparationPresence(previousMatchId: string, participantSlot: SeriesPlayerSlot, connected: boolean): Promise<void> {
+    await this.withMatchLock(previousMatchId, async () => {
+      const record = await this.mustLoad(previousMatchId);
+      if (!record?.privateSealedSolo || record.match.series?.status !== "between_games" || record.match.series.nextMatchId) return;
+      if (this.updateSeriesPause(record)) await this.persist(record);
+      if (record.match.series.status !== "between_games") return;
+      const seats = this.liveSeriesSeats.get(previousMatchId) ?? new Set<string>();
+      const marker = "prep:" + participantSlot;
+      if (connected) seats.add(marker); else seats.delete(marker);
+      if (seats.size) this.liveSeriesSeats.set(previousMatchId, seats);
+      else this.liveSeriesSeats.delete(previousMatchId);
+      if (this.updateSeriesPause(record)) await this.persist(record);
+    });
+  }
+
+  /** Open the persistent build round only from the actual native completed game. */
+  async syncSealedRound(sessionId: string, previousMatchId: string): Promise<boolean> {
+    return this.withMatchLock(previousMatchId, async () => {
+      const record = await this.mustLoad(previousMatchId);
+      const series = record?.match.series;
+      if (!record || record.privateSealedSolo?.sessionId !== sessionId || !series || !this.sealedSeries)
+        return false;
+      if (this.updateSeriesPause(record)) await this.persist(record);
+      if (series.status !== "between_games" || series.nextMatchId || !isSeriesGameCompleteForNext(record))
+        return false;
+      if (isVoidedAfterAiFailure(record)) return true;
+      const previousSide = record.privateSealedSolo.initialSide;
+      this.sealedSeries.openNextRound(sessionId, previousMatchId,
+        series.mode === "two_game_side_swap" ? opposite(previousSide) : previousSide);
+      return true;
+    });
+  }
+
+  /** Mutual cancellation of an intermission preserves each completed game result. */
+  async cancelSealedRound(sessionId: string, previousMatchId: string): Promise<boolean> {
+    return this.withMatchLock(previousMatchId, async () => {
+      const record = await this.mustLoad(previousMatchId);
+      const series = record?.match.series;
+      if (!record || record.privateSealedSolo?.sessionId !== sessionId || !series || series.nextMatchId)
+        return false;
+      if (series.status === "abandoned") return true;
+      if (series.status !== "between_games" || !isSeriesGameCompleteForNext(record)) return false;
+      series.status = "abandoned";
+      delete series.offlineDeadline;
+      delete series.postponedUntil;
+      delete series.inactivityUntil;
+      delete series.waitingUntil;
+      this.liveSeriesSeats.delete(previousMatchId);
+      record.match.matchVersion += 1;
+      record.match.updatedAt = this.now();
+      await this.persist(record);
+      return true;
+    });
+  }
+
+  /** Only accepted agreement reaches this trusted boundary. Never renew a promise. */
+  async setSealedPostponed(sessionId: string, previousMatchId: string, postponed: boolean): Promise<boolean> {
+    if (!postponed) return false; // cleared only by a real, durably linked successor
+    return this.withMatchLock(previousMatchId, () => this.withStorageQuota(async () => {
+      const record = await this.mustLoad(previousMatchId);
+      const series = record?.match.series;
+      if (!record || record.privateSealedSolo?.sessionId !== sessionId || !series || !this.sealedSeries)
+        return false;
+      if (this.updateSeriesPause(record)) await this.persist(record);
+      if (series.status !== "between_games" || series.nextMatchId || !isSeriesGameCompleteForNext(record))
+        return false;
+      if (!series.postponedUntil) {
+        const now = this.now();
+        const deadline = dateAfter(now, this.consciousStorage.durationMs());
+        if (!await this.consciousStorage.reserve(record, deadline)) return false;
+        series.postponedUntil = deadline;
+        delete series.offlineDeadline;
+        record.match.matchVersion += 1;
+        record.match.updatedAt = now;
+        try { await this.persist(record); }
+        catch (error) {
+          const persisted = await this.storage.load(previousMatchId, {includeStateSnapshots:false});
+          if (persisted && persisted.match.series?.postponedUntil !== deadline)
+            await this.consciousStorage.rollback(persisted);
+          throw error;
+        }
+      }
+      this.sealedSeries.confirmRoundPostponed(sessionId, previousMatchId);
+      return true;
+    }));
+  }
+
   private updateSeriesPause(record: StoredMatch): boolean {
     const { match } = record;
     const series = match.series;
-    if (
-      match.mode !== "human_vs_human" ||
-      series?.status !== "between_games" ||
-      series.nextMatchId
-    )
-      return false;
-
+    if (series?.status !== "between_games" || series.nextMatchId) return false;
     const now = this.now();
+    if (series.postponedUntil) {
+      // A conscious promise survives stale technical timers and restarts.
+      // At the exact absolute deadline the series ends, not any completed game.
+      if (Date.parse(series.postponedUntil) <= Date.parse(now)) {
+        series.status = "abandoned";
+        delete series.postponedUntil;
+        delete series.offlineDeadline;
+        this.liveSeriesSeats.delete(match.matchId);
+      } else if (series.offlineDeadline) delete series.offlineDeadline;
+      else return false;
+      match.matchVersion += 1;
+      match.updatedAt = now;
+      return true;
+    }
+    if (match.mode !== "human_vs_human") return false;
     const deadline = series.offlineDeadline;
     if (deadline && Date.parse(deadline) <= Date.parse(now)) {
       // Even if the timer is queued, a late reconnect cannot reopen the series.
@@ -3444,6 +3811,7 @@ export class MultiplayerService {
       records?.flatMap(({ match }) =>
         match.mode === "human_vs_human" &&
         match.series?.status === "between_games" &&
+        !match.series.postponedUntil &&
         !match.series.nextMatchId
           ? [
               {
@@ -3595,6 +3963,7 @@ export class MultiplayerService {
       const activity = match.matchDecisionActivity;
       return activity ? (activity.warned ? activity.deadline : activity.warningAt) : humanAiNextDeadline(match);
     }
+    if (interruption.reason === "agreed_pause") return match.matchResumePending?.deadline;
     const clock = match.playerClock;
     const clockDeadline = match.mode === "human_vs_human" && !interruption.clockFrozen && clock?.mode === "player_clock" && clock.activity
       ? new Date(clock.activity.startedAtMs + clock.gracePeriodMs + clock.activity.chargedMs + clock.remainingMs[clock.activity.decisionOwnerSide]).toISOString() : undefined;
@@ -3630,7 +3999,7 @@ export class MultiplayerService {
         }
         if (match.matchPauseRequest) { delete match.matchPauseRequest; changed = true; }
         if (match.matchDecisionActivity) { delete match.matchDecisionActivity; changed = true; }
-        if (human && !this.humanConnectionPresent(record, human)) {
+        if (human && !match.matchInterruption && !this.humanConnectionPresent(record, human)) {
           if (!match.humanAiOfflineSince) { this.beginHumanAiOffline(record, now); changed = true; }
           else if (!match.matchInterruption) {
             const startedAt = match.humanAiOfflineSince;
@@ -3691,7 +4060,7 @@ export class MultiplayerService {
       if (current && matchInterruptionHidden(current, now) && !current.hiddenPublished) {
         return this.withStorageQuota(async () => {
           current.hiddenPublished = true;
-          if (await this.matchStorageQuota(match)) { current.storage = "saved"; current.resumeDeadline = current.regularResumeDeadline ?? current.resumeDeadline; }
+          if (await this.matchStorageQuota(match, {reserve:true, deadline: current.regularResumeDeadline ?? current.resumeDeadline})) { delete match.lastStorageResumeAt; current.storage = "saved"; current.resumeDeadline = current.regularResumeDeadline ?? current.resumeDeadline; }
           else {
             if (current.fullStorageDeadline) current.resumeDeadline = current.fullStorageDeadline;
             current.storageRetryAt = dateAfter(now, 1_000);
@@ -3706,7 +4075,8 @@ export class MultiplayerService {
       }
       if (current?.storageRetryAt && (forceQuota || Date.parse(now) >= Date.parse(current.storageRetryAt))) {
         return this.withStorageQuota(async () => {
-          if (await this.matchStorageQuota(match)) {
+          if (await this.matchStorageQuota(match, {reserve:true, deadline: current.regularResumeDeadline ?? current.resumeDeadline})) {
+            delete match.lastStorageResumeAt;
             current.storage = "saved";
             current.resumeDeadline = current.regularResumeDeadline ?? current.resumeDeadline;
             delete current.storageRetryAt;
@@ -3778,6 +4148,18 @@ export class MultiplayerService {
     return true;
   }
 
+  async expireStoredEncounter(matchId: string): Promise<boolean> {
+    return this.withMatchLock(matchId, async () => {
+      const record = await this.mustLoad(matchId);
+      if (!record) return false;
+      if (record.match.series?.postponedUntil && this.updateSeriesPause(record)) {
+        await this.persist(record);
+        return record.match.series.status === "abandoned";
+      }
+      return this.expireHumanAiBeforeOperation(record);
+    });
+  }
+
   async abortHumanAiMatch(input: {
     matchId: string;
     side: Side;
@@ -3822,7 +4204,11 @@ export class MultiplayerService {
         ok: false as const, error: safeError(code, "Die Pause ist nicht verfügbar."), payload: this.safePayloadFor(record, input.side),
       });
       if (input.knownMatchVersion !== match.matchVersion) return deny("stale_match");
-      if (match.mode !== "human_vs_human" || match.status !== "active" || match.matchInterruption || !record.gameState)
+      const human = humanAiPlayerSide(match.mode);
+      const pvp = match.mode === "human_vs_human";
+      if ((!pvp && human !== input.side) || match.status !== "active" || match.matchInterruption || !record.gameState ||
+          match.participantIdentities?.player_a !== "account" ||
+          (pvp && match.participantIdentities?.player_b !== "account"))
         return deny("match_pause_unavailable");
       if (this.syncPlayerClock(record)) {
         await this.persist(record);
@@ -3830,33 +4216,53 @@ export class MultiplayerService {
       }
       const now = this.now();
       const request = match.matchPauseRequest;
+      let savedDeadline: string | undefined;
       if (input.action === "request") {
-        if (request || !this.humanConnectionPresent(record, "runner") ||
-            !this.humanConnectionPresent(record, "corp"))
+        if (request || !this.humanConnectionPresent(record, input.side) ||
+            (pvp && !this.humanConnectionPresent(record, opposite(input.side))))
           return deny("match_pause_unavailable");
         if (!(await this.matchStorageQuota(match))) return deny("match_storage_limit");
-        match.matchPauseRequest = {
+        const durationMs = this.consciousStorage.durationMs();
+        if (pvp) match.matchPauseRequest = {
           requestId: randomId("pause"), requestedBy: input.side, requestedAt: now,
-          durationMs: this.interruptionPolicy().humanHumanPauseTimeoutMs,
+          durationMs,
         };
+        else savedDeadline = dateAfter(now, durationMs);
       } else {
-        if (!request || request.requestId !== input.requestId ||
+        if (!pvp || !request || request.requestId !== input.requestId ||
             (input.action === "withdraw" ? request.requestedBy !== input.side : request.requestedBy === input.side))
           return deny("stale_match");
         if (input.action === "accept") {
           if (!this.humanConnectionPresent(record, "runner") || !this.humanConnectionPresent(record, "corp")) return deny("match_pause_unavailable");
           if (!(await this.matchStorageQuota(match))) return deny("match_storage_limit");
-          const policy = { ...this.interruptionPolicy(), humanHumanPauseTimeoutMs: request.durationMs };
-          match.matchInterruption = beginMatchInterruption(now, "agreed_pause", policy, false);
-          match.matchInterruption.storage = "saved";
-          match.matchInterruption.hiddenPublished = true;
-          delete match.matchDecisionActivity;
-        }
+          savedDeadline = dateAfter(now, request.durationMs);
+        } else delete match.matchPauseRequest;
+      }
+      if (savedDeadline) {
+        if (!(await this.consciousStorage.reserve(record, savedDeadline))) return deny("match_storage_limit");
+        delete match.lastStorageResumeAt;
+        match.matchInterruption = beginMatchInterruption(now, "agreed_pause", this.interruptionPolicy(), !!human,
+          match.humanAiRegularActionStarted !== false, undefined, Date.parse(savedDeadline) - Date.parse(now));
+        match.matchInterruption.storage = "saved";
+        match.matchInterruption.hiddenPublished = true;
+        delete match.matchDecisionActivity;
         delete match.matchPauseRequest;
       }
       match.matchVersion += 1;
       match.updatedAt = now;
-      await this.persist(record);
+      try { await this.persist(record); }
+      catch (error) {
+        // The reservation is made before persistence. Only roll it back if the
+        // persisted match still lacks this save; an observer error after a
+        // successful commit must not release an already accepted promise.
+        if (savedDeadline) {
+          const persisted = await this.storage.load(match.matchId, {includeStateSnapshots:false});
+          if (persisted && persisted.match.matchInterruption?.resumeDeadline !== savedDeadline)
+            await this.consciousStorage.rollback(persisted);
+        }
+        throw error;
+      }
+      if (savedDeadline) this.releaseAiRuntimeFor(match.matchId);
       return this.lifecycleResultFor(record, input.side);
     }));
   }
@@ -3886,6 +4292,7 @@ export class MultiplayerService {
 
   private finishMatchResumption(record: StoredMatch, now: string): void {
     const { match } = record;
+    if (match.matchInterruption?.storage === "saved") match.lastStorageResumeAt = now;
     if (match.matchInterruption?.clockFrozen && match.playerClock?.activity) {
       match.playerClock.activity.startedAtMs += Math.max(0, Date.parse(now) - Date.parse(match.matchInterruption.startedAt));
     }
@@ -3998,7 +4405,7 @@ export class MultiplayerService {
       }
       if (await this.expireHumanAiBeforeOperation(record))
         return { error: safeError("match_terminal", "Die Partie ist abgelaufen.") };
-      if (connected && record.match.matchInterruption && matchInterruptionHidden(record.match.matchInterruption, observedAt) && !record.match.matchResumePending && (record.match.mode === "human_vs_human" || record.match.matchInterruption.reason === "inactivity"))
+      if (connected && record.match.matchInterruption && matchInterruptionHidden(record.match.matchInterruption, observedAt) && !record.match.matchResumePending && (record.match.mode === "human_vs_human" || record.match.matchInterruption.reason === "inactivity" || record.match.matchInterruption.reason === "agreed_pause"))
         return {error:safeError("match_resume_unavailable","Gespeicherte Partie muss gemeinsam fortgesetzt werden.")};
       if (connected && record.match.matchResumePending && Date.parse(observedAt)>=Date.parse(record.match.matchResumePending.deadline))
         return {error:safeError("match_resume_unavailable","Wiederaufnahme ist abgelaufen.")};
@@ -4012,6 +4419,7 @@ export class MultiplayerService {
         pendingId = record.match.series.nextMatchId;
       }
       let humanAiPresenceChanged = false;
+      let resumedStoredEncounter = false;
       if (record.match.mode === "human_vs_human" && !isTerminalStatus(record.match.status)) {
         const { match } = record;
         const key = matchId + ":" + side;
@@ -4063,7 +4471,9 @@ export class MultiplayerService {
           this.liveHumanAiConnections.set(matchId, identity);
           humanAiPresenceChanged = !match.humanAiConnectionEstablished || !!match.humanAiOfflineSince;
           match.humanAiConnectionEstablished = true;
-          if (!match.matchResumePending && match.matchInterruption?.reason !== "inactivity") {
+          if (!match.matchResumePending && match.matchInterruption?.reason !== "inactivity" && match.matchInterruption?.reason !== "agreed_pause") {
+            resumedStoredEncounter = match.matchInterruption?.storage === "saved";
+            if (resumedStoredEncounter) match.lastStorageResumeAt = this.now();
             delete match.humanAiOfflineSince;
             delete match.humanAiHideAt;
             delete match.humanAiExpireAt;
@@ -4077,7 +4487,7 @@ export class MultiplayerService {
             return this.payloadFor(record, side);
           }
           this.liveHumanAiConnections.delete(matchId);
-          if (!match.humanAiOfflineSince) {
+          if (!match.humanAiOfflineSince && match.matchInterruption?.reason !== "agreed_pause") {
             this.beginHumanAiOffline(record, observedAt);
             humanAiPresenceChanged = true;
           }
@@ -4103,6 +4513,7 @@ export class MultiplayerService {
           await this.persist(complete);
           return this.safePayloadFor(complete,side);
         } else if (pending.expectedSides.every(expected => this.humanConnectionPresent(record, expected))) {
+          resumedStoredEncounter = record.match.matchInterruption?.storage === "saved";
           this.finishMatchResumption(record, session.lastSeenAt);
           humanAiPresenceChanged = true;
         }
@@ -4183,6 +4594,8 @@ export class MultiplayerService {
           sessionId: session.sessionId,
           kind,
         });
+        if (resumedStoredEncounter && !isTerminalStatus(record.match.status))
+          await this.consciousStorage.markActive(record);
       }
       if (this.shouldUseLobbyPayload(record))
         return this.lobbyPayloadFor(record, side);
@@ -5022,6 +5435,9 @@ export class MultiplayerService {
         };
       }
 
+      if (record.privateSealedSolo) return {
+        ok:false,error:safeError("sealed_start_already_created","Sealed-Begegnung wurde bereits gestartet."),
+      };
       const recreateInput = this.recreateInputFor(
         record,
         session,
@@ -6156,7 +6572,7 @@ export class MultiplayerService {
     return records
       .filter(
         (record) =>
-          record.match.isPublic &&
+          publicReplayAccess(record.match) !== "private" &&
           isTerminalStatus(record.match.status) &&
           Boolean(record.gameState),
       )
@@ -6368,7 +6784,9 @@ export class MultiplayerService {
           ...(record.match.lobbyOptions
             ? { lobbyOptions: record.match.lobbyOptions }
             : {}),
-          ...(status === "finished" ? {} : spectatorSettingOf(record)),
+          ...(status === "finished"
+            ? { replayAccess: publicReplayAccess(record.match) }
+            : spectatorSettingOf(record)),
           matchId: record.match.matchId,
           status,
           matchMode: record.match.mode,
@@ -6428,7 +6846,7 @@ export class MultiplayerService {
     matchId: string,
   ): Promise<
     | { ok: true; status: "active"; view: ApiSpectatorView }
-    | { ok: true; status: "ended" }
+    | { ok: true; status: "ended"; replayAvailable?: true }
     | { ok: true; status: "interrupted" }
     | { ok: false; error: SafeErrorPayload }
   > {
@@ -6437,7 +6855,13 @@ export class MultiplayerService {
       ? await this.storage.loadForConnection(matchId)
       : await this.mustLoad(matchId, { includeStateSnapshots: false });
     if (record?.match.isPublic && isTerminalStatus(record.match.status))
-      return { ok: true, status: "ended" };
+      return {
+        ok: true,
+        status: "ended",
+        ...(record.gameState && publicReplayAccess(record.match) !== "private"
+          ? { replayAvailable: true as const }
+          : {}),
+      };
     if (
       !record ||
       !record.match.isPublic ||
@@ -6518,7 +6942,9 @@ export class MultiplayerService {
       if (reason !== "match_aborted" && reason !== "match_offline_timeout") return [];
       return [{entryType:"unrated", resultId: record.match.matchId, matchId:record.match.matchId, matchMode:record.match.mode, matchFormat:record.match.settings.matchFormat, finishedAt:record.lifecycleResult!.occurredAt, reason, participantNames:participantNamesForReplay(record)}];
     });
-    return [...recentGameResultEntriesFor(records, limit), ...unrated].sort((a,b)=>b.finishedAt.localeCompare(a.finishedAt)).slice(0, Math.max(1, Math.min(50, Math.floor(limit))));
+    return [...recentGameResultEntriesFor(records, limit, true), ...unrated]
+      .sort((a, b) => b.finishedAt.localeCompare(a.finishedAt))
+      .slice(0, Math.max(1, Math.min(50, Math.floor(limit))));
   }
 
   async loadReplayDiagnostics(
@@ -6528,7 +6954,20 @@ export class MultiplayerService {
     { ok: true; replay: ReplayView } | { ok: false; error: SafeErrorPayload }
   > {
     const record = await this.mustLoad(matchId);
-    if (!record || !record.gameState)
+    if (!record)
+      return {
+        ok: false,
+        error: safeError("not_found", "Dieses Replay ist nicht verfügbar."),
+      };
+    return this.buildReplay(record, perspective, true);
+  }
+
+  private buildReplay(
+    record: StoredMatch,
+    perspective: ReplayPerspective,
+    openHands: boolean,
+  ): { ok: true; replay: ReplayView } | { ok: false; error: SafeErrorPayload } {
+    if (!record.gameState)
       return {
         ok: false,
         error: safeError("not_found", "Dieses Replay ist nicht verfügbar."),
@@ -6541,9 +6980,11 @@ export class MultiplayerService {
 
     const checks = replayStateHashChecks(record);
     const metadata = replayIndexEntryFor(record, checks);
-    const projectedEvents = replayEventsForPerspective(record, perspective);
+    const projectedEvents = openHands
+      ? replayEventsForPerspective(record, perspective)
+      : record.eventLog.map(event => spectatorEvent(event.publicPayload));
     const publicEvents = projectedEvents.map(chronicleEventWithoutAiDebug);
-    const localAnalysis = perspective === "local_analysis";
+    const localAnalysis = openHands && perspective === "local_analysis";
     const timeline = projectedEvents.map((event, index) =>
       replayTimelineStepFor({
         event,
@@ -6559,6 +7000,7 @@ export class MultiplayerService {
       }),
     );
     const replay: ReplayView = {
+      openHands,
       replayId: metadata.replayId,
       matchId: metadata.matchId,
       perspective,
@@ -6566,10 +7008,10 @@ export class MultiplayerService {
       publicEvents,
       timeline,
       frames: isTerminalStatus(record.match.status)
-        ? replayAnalysisFrames(record)
+        ? replayAnalysisFrames(record, openHands)
         : [],
       replayErrors: checks.errors,
-      randomDrawRecords: replayRandomDrawEntries(record),
+      randomDrawRecords: openHands ? replayRandomDrawEntries(record) : [],
       exploitSuggestions: replayExploitSuggestions(timeline),
       localAnalysis,
     };
@@ -6587,7 +7029,7 @@ export class MultiplayerService {
     if (
       !record?.gameState ||
       !isCompletedGameStatus(record.match.status) ||
-      !this.canReadCompletedMatch(record, access)
+      !record.match.isPublic && !this.replayParticipant(record, access)
     )
       return undefined;
 
@@ -6603,9 +7045,7 @@ export class MultiplayerService {
       return undefined;
     const controller = this.isAiSide(record, side) ? "ai" : "human";
     const slot = match.deckSetup.assignment?.[`${side}Player`];
-    const snapshot = slot
-      ? record.privateDeckSnapshots?.participants[slot][side]
-      : undefined;
+    const snapshot = slot ? assignedDeckSnapshot(record, side) : undefined;
     if (
       !snapshot ||
       snapshot.side !== side ||
@@ -6636,17 +7076,10 @@ export class MultiplayerService {
     };
   }
 
-  private canReadCompletedMatch(
-    record: StoredMatch,
-    access: ReplayAccessInput,
-  ) {
-    return (
-      record.match.isPublic ||
-      !!(
-        access.side &&
-        access.sessionToken &&
-        this.authenticateForRecreate(record, access.side, access.sessionToken)
-      )
+  private replayParticipant(record: StoredMatch, access: ReplayAccessInput) {
+    return access.participantAccount === true || !!(
+      access.side && access.sessionToken &&
+      this.authenticateForRecreate(record, access.side, access.sessionToken)
     );
   }
 
@@ -6654,6 +7087,7 @@ export class MultiplayerService {
     matchId: string,
     perspective: ReplayPerspective,
     access: ReplayAccessInput = {},
+    operation: "view" | "download" = "view",
   ): Promise<
     { ok: true; replay: ReplayView } | { ok: false; error: SafeErrorPayload }
   > {
@@ -6668,13 +7102,19 @@ export class MultiplayerService {
         error: safeError("not_found", "Dieses Replay ist nicht verfügbar."),
       };
     }
-    if (!this.canReadCompletedMatch(record, access)) {
+    const participant = this.replayParticipant(record, access);
+    const sharing = publicReplayAccess(record.match);
+    if (
+      !participant &&
+      (sharing === "private" ||
+        (operation === "download" && sharing !== "download"))
+    ) {
       return {
         ok: false,
         error: safeError("not_found", "Dieses Replay ist nicht verfügbar."),
       };
     }
-    return this.loadReplayDiagnostics(matchId, perspective);
+    return this.buildReplay(record, perspective, participant);
   }
 
   async exportReplayDiagnostics(
@@ -6724,7 +7164,7 @@ export class MultiplayerService {
         ),
       };
     }
-    const loaded = await this.loadReplayView(matchId, perspective, access);
+    const loaded = await this.loadReplayView(matchId, perspective, access, "download");
     if (!loaded.ok) return loaded;
     return {
       ok: true,
@@ -6755,24 +7195,12 @@ export class MultiplayerService {
           "Dieses Spielprotokoll ist nicht verfügbar.",
         ),
       };
-    if (!record.match.isPublic) {
-      const session =
-        access.side && access.sessionToken
-          ? this.authenticateForRecreate(
-              record,
-              access.side,
-              access.sessionToken,
-            )
-          : undefined;
-      if (!session)
-        return {
-          ok: false,
-          error: safeError(
-            "not_found",
-            "Dieses Spielprotokoll ist nicht verfügbar.",
-          ),
-        };
-    }
+    const participant = this.replayParticipant(record, access);
+    if (!participant && publicReplayAccess(record.match) !== "download")
+      return {
+        ok: false,
+        error: safeError("not_found", "Dieses Spielprotokoll ist nicht verfügbar."),
+      };
     return {
       ok: true,
       artifact: {
@@ -6781,6 +7209,7 @@ export class MultiplayerService {
         locale,
         markdown: renderGamebook(
           {
+            publicOnly: !participant,
             gameState: record.gameState,
             stateSnapshots: record.stateSnapshots,
             participantNames: {
@@ -7722,6 +8151,7 @@ export class MultiplayerService {
       delete record.match.participantPortraits.player_b;
     if (record.match.participantIdentities)
       delete record.match.participantIdentities.player_b;
+    record.match.replaySharing = "private";
     record.tokens = record.tokens.map((token) => {
       if (
         token.kind !== "join" ||
@@ -8229,6 +8659,7 @@ export class MultiplayerService {
         ? { lobbyOptions: record.match.lobbyOptions }
         : {}),
       ...spectatorSettingOf(record),
+      replayAccess: publicReplayAccess(record.match),
       hostReady: lobby.hostReady,
       joinerReady: lobby.joinerReady,
       countdownSeconds: lobby.countdownSeconds,
@@ -9394,11 +9825,9 @@ function assignedStandardDeckRef(
   side: Side,
 ): StandardDeckGuideRef | undefined {
   const assignment = record.match.deckSetup.assignment;
-  const participants = record.privateDeckSnapshots?.participants;
-  if (!assignment || !participants) return undefined;
-  const owner =
-    side === "runner" ? assignment.runnerPlayer : assignment.corpPlayer;
-  return standardDeckGuideRefForSnapshot(participants[owner][side]);
+  if (!assignment) return undefined;
+  const snapshot = assignedDeckSnapshot(record, side);
+  return snapshot ? standardDeckGuideRefForSnapshot(snapshot) : undefined;
 }
 
 function matchResponseIdentity(payload: ServicePayload) {
@@ -9822,6 +10251,12 @@ export type PublicMatchListCandidate = Pick<
   winner?: NonNullable<GameState["winner"]>;
 };
 
+function publicReplayAccess(match: MatchRecord): ReplaySharing {
+  if (!match.isPublic) return "private";
+  return match.replaySharing === "view" || match.replaySharing === "download"
+    ? match.replaySharing : "private";
+}
+
 function spectatorSettingOf(record: Pick<StoredMatch, "match">) {
   return record.match.spectatorsAllowed === false
     ? { spectatorsAllowed: false as const }
@@ -9928,7 +10363,7 @@ function replayStateHashChecks(record: StoredMatch): {
   return { byEventId, errors };
 }
 
-function replayAnalysisFrames(record: StoredMatch): ApiReplayAnalysisFrame[] {
+function replayAnalysisFrames(record: StoredMatch, openHands: boolean): ApiReplayAnalysisFrame[] {
   const statesByVersion = new Map<
     number,
     { state: GameState; persistedHash?: string }
@@ -9953,6 +10388,7 @@ function replayAnalysisFrames(record: StoredMatch): ApiReplayAnalysisFrame[] {
       const event = eventByStateVersion.get(state.stateVersion);
       const actualHash = hashState(state);
       return replayAnalysisFrameFor(state, {
+        openHands,
         index,
         ...(event ? { sourceEventId: event.eventId } : {}),
         stateHashVerified:
@@ -9965,6 +10401,7 @@ function replayAnalysisFrames(record: StoredMatch): ApiReplayAnalysisFrame[] {
 function replayAnalysisFrameFor(
   state: GameState,
   input: {
+    openHands: boolean;
     index: number;
     sourceEventId?: MatchEventId;
     stateHashVerified: boolean;
@@ -9979,10 +10416,10 @@ function replayAnalysisFrameFor(
     activeSide: state.activeSide,
     phase: state.phase,
     timingPoint: state.timingPoint,
-    playerViews: {
+    playerViews: input.openHands ? {
       runner: replayPlayerViewFor(state, "runner"),
       corp: replayPlayerViewFor(state, "corp"),
-    },
+    } : buildSpectatorPlayerViews(state),
   };
 }
 
@@ -11969,6 +12406,7 @@ function resultSummaryFor(
 function recentGameResultEntriesFor(
   records: StoredMatch[],
   limit: number,
+  personal = false,
 ): RecentGameResultEntry[] {
   const normalizedLimit = Number.isFinite(limit) ? Math.floor(limit) : 20;
   const cappedLimit = Math.max(1, Math.min(50, normalizedLimit));
@@ -11984,12 +12422,12 @@ function recentGameResultEntriesFor(
         record,
       ]);
     else {
-      const entry = recentGameResultEntryFor(record);
+      const entry = recentGameResultEntryFor(record, personal);
       if (entry) entries.push(entry);
     }
   }
   for (const group of seriesGroups.values()) {
-    const entry = recentSeriesResultEntryFor(group);
+    const entry = recentSeriesResultEntryFor(group, personal);
     if (entry) entries.push(entry);
   }
   return entries
@@ -11999,6 +12437,7 @@ function recentGameResultEntriesFor(
 
 function recentGameResultEntryFor(
   record: StoredMatch,
+  personal: boolean,
 ): RecentGameResultEntry | undefined {
   const snapshot = record.resultSnapshot;
   if (!snapshot) return undefined;
@@ -12006,12 +12445,14 @@ function recentGameResultEntryFor(
     ...snapshot,
     entryType: "single_game",
     resultId: `match:${record.match.matchId}`,
+    replayAccess: personal ? "download" : publicReplayAccess(record.match),
     isPublic: record.match.isPublic,
   };
 }
 
 function recentSeriesResultEntryFor(
   records: StoredMatch[],
+  personal: boolean,
 ): ApiRecentSeriesResult | undefined {
   const latestRecord = records
     .slice()
@@ -12064,6 +12505,11 @@ function recentSeriesResultEntryFor(
     return {
       matchId: result.matchId,
       isPublic: gameRecord?.match.isPublic === true,
+      replayAccess: !gameRecord
+        ? "private"
+        : personal
+          ? "download"
+          : publicReplayAccess(gameRecord.match),
       gameNumber: result.gameNumber,
       finishedAt: result.finishedAt,
       winner: result.winner,
@@ -12246,6 +12692,8 @@ function seriesSummaryFor(
         : series.noShow ? "no_show" : seriesDecision.decision,
     ...(series.waitingUntil && { waitingUntil: series.waitingUntil }),
     ...(series.inactivityUntil && { inactivityUntil: series.inactivityUntil }),
+    ...(series.postponedUntil && { postponedUntil: series.postponedUntil }),
+    ...(record.privateSealedSolo && {sealedSessionId:record.privateSealedSolo.sessionId}),
     nextAvailable:
       series.status === "between_games" &&
       (!series.nextMatchId || record.match.mode === "human_vs_human"),
@@ -12427,9 +12875,7 @@ function recordAiDeckSnapshot(
 ): DeckSnapshot {
   const assignment = record.match.deckSetup.assignment;
   if (!assignment) throw new Error("deck_assignment_missing");
-  const player =
-    side === "runner" ? assignment.runnerPlayer : assignment.corpPlayer;
-  const snapshot = record.privateDeckSnapshots?.participants[player][side];
+  const snapshot = assignedDeckSnapshot(record, side);
   // The standard input builder validates the snapshot, including in the worker.
   // A job needs its ID up front. Custom builders have no validation contract.
   if (!snapshot)

@@ -34,7 +34,11 @@ through [FB-06](../architecture/deck-library/first-blood-fb-06.md).
 The analysis covers 139 standard decks, 65 Runner and 74 Corp. The editor
 uses the same card facts for account, guest and imported lists. It shows
 victory paths, competing approaches and constraints in German, English
-and French. The analysis did not change AI decisions.
+and French. [Match setup](../architecture/deck-library/first-blood-fb-05.md)
+shows four levels of AI support for each leading route of a selected AI
+deck. The limited Faked Hit hint covers only the immediate win. Publicity
+through runs or Connections remains unverified. These experimental routes
+stay playable. The display does not change AI decisions.
 
 The first section of [Phase 2](../architecture/deck-library/projekt-first-blood-phase-2.md)
 is integrated locally. [FB-07](../architecture/deck-library/first-blood-fb-07.md)
@@ -75,10 +79,20 @@ Oldboy and 21 with Maestro H. The winner changed five times. Start 63
 hit the 600-command limit with Oldboy. Both sides of that comparison
 remain excluded. The sample does not establish a strength difference.
 
-The next questions concern a possible short-lived HQ protection advantage
-when comparing income moves and the accuracy of position forecasts made
-without influencing play. A change to the default requires better choices
-in freely played games. Follow the project plan for its current scope.
+The [income comparison](../architecture/ai/meister-geldzuege.md) produced
+one additional win and one additional loss. The variant stays off.
+In the [200-start forecast](../architecture/ai/meister-stellungsprognose.md)
+the simple baseline had the lowest Brier error on unseen families.
+The [agenda experiment](../architecture/ai/meister-agendaangebote.md)
+added two priced offers without changing any of the 1,881 commands.
+The [action comparison](../architecture/ai/meister-gegenwege.md) yielded
+ten valid pairs from four origins. Keeping the original selection instead
+of H's choice gained one win and lost one. An altered Runner observation
+invalidated one ordering. The following pair was never started.
+[Step 10](../architecture/ai/projekt-meister.md#10--gemeinsame-entscheidung)
+keeps the existing choice. Training and a strength trial remain deferred.
+The next diagnostic case is a tie between installing the same ICE at two
+sites.
 
 ### Chronik-Rework
 

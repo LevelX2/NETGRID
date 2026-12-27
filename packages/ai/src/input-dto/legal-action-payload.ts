@@ -2,7 +2,10 @@ import { readPaidFortIceStrengthOffer } from "../corp/defense/paid-fort-ice-stre
 import { isCardDefinitionId } from "@netgrid/shared";
 import { validateEncounterStrengthPreparationQuote } from "../corp/defense/encounter-strength-preparation-quote";
 import { validateRunnerTrashCostReductionQuote } from "../actions/runner-trash-cost-reduction-facts";
-import { corpRunnerWindowProjectionIsBound } from "../corp/defense/corp-action-risk-projection";
+import {
+  corpRunnerWindowProjectionIsBound,
+  freeScoreOutcomes,
+} from "../corp/defense/corp-action-risk-projection";
 import { validateIceCounterRepairQuote } from "../corp/defense/ice-counter-repair-quote";
 import {
   CORP_AGENDA_INSTALL_RISK_VERSION,
@@ -197,6 +200,7 @@ export function sanitizeLegalActionPayload(
         projectedView,
         sanitizeProjectedView,
       );
+      const outcomes = freeScoreOutcomes(quote);
       const agendaInstallContinuations = quote.agendaInstallContinuations?.map(
         (continuation) => {
           if (
@@ -249,6 +253,7 @@ export function sanitizeLegalActionPayload(
         projectedView,
         runnerWindow,
         ...(agendaInstallContinuations ? { agendaInstallContinuations } : {}),
+        ...(outcomes ? { freeScoreOutcomes: outcomes } : {}),
       });
     } else {
       if (typeof quote.reason !== "string")

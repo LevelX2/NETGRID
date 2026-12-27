@@ -18,7 +18,7 @@ const stylesheet = readFileSync(css, "utf8").replace(
   /@import "([^"]+)";/g,
   (_, src: string) => readFileSync(new URL(src, css), "utf8"),
 );
-const fixture = JSON.parse(
+const { fixture, agenda, nativeAgenda } = JSON.parse(
   execFileSync(
     process.execPath,
     [
@@ -27,19 +27,33 @@ const fixture = JSON.parse(
       "--input-type=module",
       "-e",
       `
-        import { apply, originalsetReorderCounterRunlockGame, putCorpRootInRemote } from "./packages/engine/src/test-fixtures/mechanic-smoke-fixtures.ts";
-        import { getPlayerView, buildMatchPlayerOffer, validateGameState } from "./packages/engine/src/index.ts";
+        import { apply, MECHANIC_SMOKE_DECKS, originalsetReorderCounterRunlockGame, putCorpRootInRemote } from "./packages/engine/src/test-fixtures/mechanic-smoke-fixtures.ts";
+        import { createGameAfterSetup, getPlayerView, buildMatchPlayerOffer, validateGameState } from "./packages/engine/src/index.ts";
         import { listPublicCardViews } from "./packages/cards/src/server/index.ts";
+        function menuFixture(state, source, numbered = true) {
+          const validation = validateGameState(state);
+          if (!validation.ok) throw Error(validation.errors.join("|"));
+          const native = getPlayerView(state, "corp");
+          const view = numbered ? buildMatchPlayerOffer(native) : native;
+          const card = view.servers.flatMap(s => s.root).find(c => c.instanceId === source);
+          const presentation = listPublicCardViews().find(c => c.cardDefinitionId === card.definitionId);
+          return { source, view, card, presentations: { [card.definitionId]: presentation } };
+        }
         let state = apply(originalsetReorderCounterRunlockGame("iphone-vapor-menu"), "corp", a => a.type === "mandatory_draw");
         const source = putCorpRootInRemote(state, 559);
         state.cardInstances[source].advancementCounters = 1;
         state = apply(state, "corp", a => a.type === "rez_card" && a.source === source);
-        const validation = validateGameState(state);
-        if (!validation.ok) throw Error(validation.errors.join("|"));
-        const view = buildMatchPlayerOffer(getPlayerView(state, "corp"));
+        const { runner, corp } = MECHANIC_SMOKE_DECKS.globalModifiers;
+        const marine = apply(createGameAfterSetup({
+          seed: "marine-arcology-menu", runnerDeck: runner,
+          corpDeck: { ...corp, cards: [{ id: 418, quantity: 1 }, ...corp.cards] },
+        }), "corp", a => a.type === "mandatory_draw");
+        const agenda = putCorpRootInRemote(marine, 418);
+        marine.cardInstances[agenda].advancementCounters = 3;
         process.stdout.write(JSON.stringify({
-          source, view, card: view.servers.flatMap(s => s.root).find(c => c.instanceId === source),
-          presentations: Object.fromEntries(listPublicCardViews().filter(c => c.cardDefinitionId === 559).map(c => [c.cardDefinitionId, c])),
+          fixture: menuFixture(state, source),
+          agenda: menuFixture(marine, agenda),
+          nativeAgenda: menuFixture(marine, agenda, false),
         }));
       `,
     ],
@@ -95,7 +109,7 @@ const client = build({
   define: { "process.env.NODE_ENV": '"production"' },
 });
 
-async function showMenu(page: Page, locale: string) {
+async function showMenu(page: Page, locale: string, scenario = fixture) {
   await page.route("**/*", (route) => route.abort());
   await page.setContent(
     '<meta name="viewport" content="width=device-width, initial-scale=1"><div id="root"></div>',
@@ -106,7 +120,7 @@ async function showMenu(page: Page, locale: string) {
   });
   await page.addScriptTag({
     content: `
-      globalThis.menuFixture = ${JSON.stringify({ ...fixture, locale })};
+      globalThis.menuFixture = ${JSON.stringify({ ...scenario, locale })};
       globalThis.firstMenuLayout = [];
       const show = HTMLElement.prototype.showPopover;
       HTMLElement.prototype.showPopover = function() {
@@ -127,6 +141,46 @@ async function showMenu(page: Page, locale: string) {
   }
   await page.getByTestId("card-action-marker").click();
   await expect(page.getByRole("menu")).toBeVisible();
+}
+
+for (const [mode, scenario] of [
+  ["numbered", agenda],
+  ["native", nativeAgenda],
+] as const) {
+  test(`scoring stays closest to the card when the open menu flips (${mode})`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await showMenu(page, "de", scenario);
+    const buttons = page
+      .getByTestId("card-action-marker")
+      .or(page.getByTestId("card-action-button"));
+    const visualOrder = () =>
+      buttons.evaluateAll((elements) =>
+        elements
+          .sort(
+            (a, b) =>
+              a.getBoundingClientRect().top - b.getBoundingClientRect().top,
+          )
+          .map((el) => el.getAttribute("data-action-type") ?? "marker"),
+      );
+    const below = ["marker", "score_agenda", "advance_card"];
+    await expect.poll(visualOrder).toEqual(below);
+    await page.setViewportSize({ width: 390, height: 640 });
+    await expect
+      .poll(visualOrder)
+      .toEqual(["advance_card", "score_agenda", "marker"]);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect.poll(visualOrder).toEqual(below);
+    await page.getByRole("menuitem", { name: "Scoren" }).click();
+    expect(
+      await page.evaluate(() => (globalThis as any).menuSubmissions),
+    ).toEqual([
+      scenario.view.legalActions.find(
+        (a: any) => a.source === scenario.source && a.type === "score_agenda",
+      ),
+    ]);
+  });
 }
 
 for (const browserName of ["webkit", "firefox"] as const) {

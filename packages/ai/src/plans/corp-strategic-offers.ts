@@ -5,7 +5,8 @@ import type {
 import type { CorpPositionFeatures } from "../simulation/corp-position-features";
 import { isRemoteServerId, type AiDecisionInput } from "@netgrid/shared";
 import { visibleInstalledRoot } from "../runtime/visible-server-cards";
-import { actionMatchesCurrentDecision } from "../actions/current-legal-action";
+import { currentLegalActionsById } from "../actions/current-legal-action";
+import { currentIceSaleConsequences } from "../corp/defense/corp-ice-liquidation";
 import { isCorpOpeningTurnSerial } from "../runtime/corp-opening-rush";
 import { actionClickCost, actionCreditCost } from "../runtime/action-cost";
 import type { CorpFundingOrder } from "./corp-funding-orders";
@@ -123,10 +124,9 @@ function currentStep(
 ) {
   const { input } = source;
   const binding = h.currentBinding;
-  const a = input.legalActions.find((x) => x.actionId === binding.actionId);
+  const a = currentLegalActionsById(input).get(binding.actionId);
   if (
     !a ||
-    !actionMatchesCurrentDecision(input, a) ||
     h.side !== "corp" ||
     binding.stateVersion !== input.playerView.stateVersion ||
     h.executableWitness.stateVersion !== binding.stateVersion ||
@@ -270,6 +270,15 @@ function details(
         ? {
             phase: defense.phase,
             kind: defense.kind,
+            ...(defense.kind === "generic" && defense.centralPair
+              ? {
+                  centralPair: {
+                    reserved: defense.centralPair.credits,
+                    target: defense.centralPair.target,
+                    gap: defense.centralPair.gap,
+                  },
+                }
+              : {}),
             pressure:
               defense.kind === "generic"
                 ? (defense.centralPressure ?? null)
@@ -371,6 +380,7 @@ export function describeStrategyLine(
     throw Error("corp_strategy:empty_line");
   const h = entry.head;
   const a = currentStep(s, h);
+  const iceSale = currentIceSaleConsequences(s.input, a);
   const order = s.funding.get(h.candidateId);
   const { target, facts, recipient, remoteSlots } = details(s, h, order);
   const server =
@@ -429,6 +439,7 @@ export function describeStrategyLine(
         agendaPoints: entry.candidate.costProfile.agendaPointCost ?? 0,
       },
       ...facts,
+      ...(iceSale && { iceSale }),
       horizon: h.instanceHorizon,
       forecast: {
         steps: steps.map((o) => ({

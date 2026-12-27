@@ -1,4 +1,6 @@
 import {
+  isMatchVisibilityPreferences,
+  type MatchVisibilityPreferences,
   isRulesFormatId,
   type RulesFormatId,
   isApiMatchCardPool,
@@ -26,6 +28,7 @@ export type MatchStartPlayerClockMinutes = 5 | 10 | 15 | 20 | 30 | 45;
 export type MatchStartPlayerClockGraceSeconds = 0 | 5 | 10 | 15 | 30;
 
 export type MatchStartStorageSettings = {
+  visibility: MatchVisibilityPreferences;
   mode: MatchStartMode;
   playMode: PlayMode;
   humanSideSelection: HumanSideSelection;
@@ -78,6 +81,10 @@ export function parseMatchStartSettingsFromStorage(
     const parsed = JSON.parse(raw) as Partial<MatchStartStorageRecord>;
     if (parsed.v !== 1) return null;
     const next: Partial<MatchStartStorageSettings> = {};
+    if (parsed.visibility !== undefined) {
+      if (!isMatchVisibilityPreferences(parsed.visibility)) return null;
+      next.visibility = parsed.visibility;
+    }
     if (isRulesFormatId(parsed.rulesFormatId))
       next.rulesFormatId = parsed.rulesFormatId;
     if (isMatchStartMode(parsed.mode)) next.mode = parsed.mode;

@@ -192,6 +192,7 @@ function setup(
   });
   const lifecycle = matchLifecycle({
     ...common,
+    ...(authenticated ? {accountCsrfToken:"csrf-a"} : {}),
     payload: view,
     closeSocket,
     setSeriesTransitioning: vi.fn(),
@@ -391,6 +392,7 @@ describe("entering a match", () => {
         matchStart: deriveMatchStart(preferences),
         aiTraceStartMode: "off",
         isPublic: false,
+        replayChoice: {value: "private", change: () => {}},
         spectatorsAllowed: true,
         lobbySetup: {
           options: { access: "private", tags: [] },
@@ -410,6 +412,7 @@ describe("entering a match", () => {
         setEntryTab: vi.fn(),
         setActiveMatchWorkspace: vi.fn(),
         refreshOpenLanMatches: vi.fn(),
+        replayChoice: {value: "private", change: () => {}},
         joinMatchIdTrimmed: "example",
         joinTokenTrimmed: "invite",
         canJoinViaOpenLan: false,
@@ -881,6 +884,13 @@ describe("AI failure", () => {
     ]);
     expect(ui.sessionRef.current?.matchId).toBe(created.matchId);
     expect(ui.setNotice).toHaveBeenLastCalledWith(noticeT("aiFailureReplayed"));
+  });
+  it("routes a voided Sealed AI series round to the authenticated successor without rebuilding decks",async()=>{
+    const ui=setup(session,{...active,seriesGame:{gameNumber:1,gamesPlanned:2,sealedSessionId:"sealed-original"}},true,true);
+    io.postJson.mockResolvedValueOnce({ok:true,actorPayload:lobbyView(2)}).mockResolvedValueOnce({...created,hostSide:"runner",matchStatus:"active",playerView});
+    await ui.lifecycle.replayAfterAiFailure();
+    expect(io.postJson).toHaveBeenNthCalledWith(2,"/api/account/sealed/sealed-original/next",{},"csrf-a");
+    expect(ui.sessionRef.current?.matchId).toBe(created.matchId);
   });
   it("keeps the board if the replay cannot start yet", async () => {
     const ui = setup();

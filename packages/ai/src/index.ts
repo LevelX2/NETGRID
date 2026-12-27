@@ -670,3 +670,5 @@ export {
   restoreAiRuntimeCheckpoint,
 } from "./evaluation/decision-checkpoints/runtime-checkpoint";
 export type { AiRuntimeCheckpointV1 } from "./evaluation/decision-checkpoints/runtime-checkpoint";
+
+export { buildSealedBotDeck, SEALED_DECKBUILD_REVISION, type SealedBotDeckbuildInput, type SealedBotDeckbuildResult, type SealedBotDeckbuildDiagnostics } from "./sealed-deckbuild";

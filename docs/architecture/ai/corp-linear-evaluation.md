@@ -37,7 +37,7 @@ Die [Registrierung](../../../packages/ai/src/runtime/plan-first-live-runtime.ts#
 
 ### 4. Wirtschaft · `corp.economy`
 
-**Heute.** Die [Finanzierungssuche](../../../packages/ai/src/corp/economy/economy-routes.ts#L381) übergibt je Bedarf die führende Route mit ihrem Einstieg. Die [Ermittlung der Angebote](../../../packages/ai/src/corp/economy/economy-discovery.ts#L274) vergleicht teilweise bereits Auszahlung und Ziehen nach Schutz. Eine bestätigte Finanzierung kann bei [identischem Geldschritt](../../../packages/ai/src/corp/economy/economy-discovery.ts#L357) einen weiteren gleichrangigen Zweck ausschließen. [Unterstützung](../../../packages/ai/src/corp/economy/economy-plan-module.ts#L607) übernimmt den Vorrang ihres Auftrags.
+**Heute.** Die [Finanzierungssuche](../../../packages/ai/src/corp/economy/economy-routes.ts) kann für denselben Bedarf mehrere garantierte Einstiege mit gleichem Klickbedarf anbieten. Beim [gleichen Geldschritt](corp-plan-contracts.md#wahl-der-geldquelle-und-des-finanzierungszwecks) behält jeder Empfänger seine eigene Bindung und die Priorität seines Auftrags. Bei gleichem Wert und gleicher Priorität hat der fortgeführte Bedarf Vorrang. Den Vergleich einer konkreten Auszahlung mit dem Ziehen für den Schutz übernimmt weiterhin die [Ermittlung der Angebote](../../../packages/ai/src/corp/economy/economy-discovery.ts).
 
 **Trennung.** Lokal bleiben Zahlung, Nettoertrag, Verwendungsbeschränkung, Zeitpunkt, Verbrauch der Quelle und verbleibende Lücke. Die freie Wahl vergleicht Grundgeld, Operation, Auszahlung und Aufbau einschließlich des danach erreichbaren Zwecks. Ein Geldschritt ohne belegten Empfänger bleibt als Liquidität sichtbar. Ein Teilbeitrag darf keine vollständige Finanzierung versprechen.
 

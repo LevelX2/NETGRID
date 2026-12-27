@@ -424,18 +424,18 @@ describe("Corp defense/economy turn-planning vertical slice", () => {
   });
 
   it.each([
-    { requiredPoints: 0, pointBank: 0, ready: true },
-    { requiredPoints: 1, pointBank: 0, ready: false },
-    { requiredPoints: 1, pointBank: 1, ready: true },
+    { serverId: "new_remote", requiredPoints: 0, pointBank: 0, ready: true },
+    { serverId: "r2", requiredPoints: 1, pointBank: 0, ready: false },
+    { serverId: "r2", requiredPoints: 1, pointBank: 1, ready: true },
   ])(
     "keeps staging delegated and distinguishes mandatory point funding: %j",
-    ({ requiredPoints, pointBank, ready }) => {
+    ({ serverId, requiredPoints, pointBank, ready }) => {
       const input = decisionInput();
       input.playerView.own.agendaPoints = pointBank;
       const staging: CorpScoreProtectionStagingInstallSignal = {
         kind: "score_protection_staging_install",
         defenseId: "score-protection-staging-install:agenda-1:install-remote",
-        serverId: "new_remote",
+        serverId,
         phase: "install_ice",
         parentProjectId: "agenda-1",
         parentNeedId: "score-protection:agenda-1",
@@ -443,7 +443,7 @@ describe("Corp defense/economy turn-planning vertical slice", () => {
         actionId: "install-remote",
         sourceCardInstanceId: "ice-1",
         sourceDefinitionId: syntheticCardDefinitionId("ice-definition"),
-        evidenceCode: "score_protection_staging_install:agenda-1:new_remote",
+        evidenceCode: `score_protection_staging_install:agenda-1:${serverId}`,
       };
       input.legalActions = [
         {
@@ -461,11 +461,12 @@ describe("Corp defense/economy turn-planning vertical slice", () => {
           payload: {
             placement: "ice",
             cardId: "ice-1",
-            serverId: "new_remote",
+            serverId,
             postInstallRezQuoteComplete: true,
             postInstallRezQuoteCardId: "ice-1",
-            postInstallRezQuoteTargetServerId: "new_remote",
-            postInstallRezQuoteProjectedServerId: "r1",
+            postInstallRezQuoteTargetServerId: serverId,
+            postInstallRezQuoteProjectedServerId:
+              serverId === "new_remote" ? "r1" : serverId,
             postInstallRezQuoteExpiresAtStateVersion: 30,
             postInstallRezQuoteFinalCredits: 1,
             postInstallRezQuoteMandatoryAgendaPointCost: requiredPoints,
@@ -484,13 +485,13 @@ describe("Corp defense/economy turn-planning vertical slice", () => {
         input,
         [staging],
         [],
-        [installCandidate("install-remote", "ice-1", "new_remote")],
+        [installCandidate("install-remote", "ice-1", serverId)],
       );
 
       expect(slice.lines).toHaveLength(1);
       expect(slice.lines[0]).toMatchObject({
         disposition: "stage_for_later_rez",
-        targetServerId: "new_remote",
+        targetServerId: serverId,
         supportBinding: {
           parentPlanInstanceId: expectedPlanId("corp.score_agenda", "agenda-1"),
           parentNeedId: "score-protection:agenda-1",
@@ -511,8 +512,12 @@ describe("Corp defense/economy turn-planning vertical slice", () => {
           projectedOnly: false,
         }),
       ]);
+      expect(slice.lines[0]?.valueClaims[0]?.conflictKeys).toEqual([
+        `server:${serverId}:ice:ice-1`,
+      ]);
       expect(slice.lines[0]?.evidenceCodes).toEqual(
         expect.arrayContaining([
+          `defense_target:${serverId}`,
           "score_protection_staging_delegated_to_defense_plan",
           "ice_decision_owned_by_corp_defend_servers",
         ]),

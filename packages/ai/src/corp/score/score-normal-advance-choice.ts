@@ -8,7 +8,7 @@ import {
   bindNormalAdvanceChoice,
 } from "../normal-advance-choice";
 import { corpFundedCentralProtectionReserve } from "../defense/corp-server-protection-reserve";
-import { currentCorpCreditObligation } from "../../plans/corp-credit-obligation";
+import { corpGeneralCredits, currentCorpCreditObligation } from "../../plans/corp-credit-obligation";
 import { corpCardRoutePreservesScoreReserve } from "../defense/defense-discovery-support";
 import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
 import { readCorpCounterBankPreparationQuote } from "../../plans/corp-counter-bank-preparation-quote";
@@ -97,9 +97,7 @@ export function scoreNormalAdvanceChoiceSignals(
       f.target.agendaPoints! +
       existingExtraPoints >=
       input.playerView.agendaPointsToWin;
-  const liquid =
-    input.playerView.own.credits -
-    (input.playerView.own.installRezOnlyCredits ?? 0);
+  const liquid = corpGeneralCredits(input.playerView.own);
   const after = liquid - f.reward.creditCost;
   const reserve = Math.max(
     currentCorpCreditObligation(input) ?? 0,

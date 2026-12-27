@@ -42,7 +42,7 @@ oder gelöscht. Verspätete Antworten eines vorherigen Kontos werden verworfen.
 Gäste behalten den tokengebundenen Wiederverbindungsweg.
 
 - `features/app-shell/StartScreen.tsx` zeigt Kopfzeile, Navigation und den gewählten Arbeitsbereich. Eine wartende Lobby sperrt nur die Einrichtung einer weiteren Partie im selben Tab. Die anderen Tabs bleiben erreichbar. Beim Wechsel dorthin klappt die Lobby zur Statuszeile zusammen. Sie zeigt Wartezeit und Format, nach dem Beitritt den Namen des Gegenübers. Der Wechsel zurück zu „Spiel“ öffnet die Lobby. Die Bereitschaft beider Seiten bleibt erforderlich. Countdown und Endzustand werden immer aufgeklappt angezeigt.
-- Bei Mensch gegen Mensch wählt der Host vor dem Erstellen den Zugang. Öffentliche Partien und Partien mit vierstelliger PIN stehen in der Spieleliste. Die PIN schützt den Beitritt auch bei direkter Anfrage. Das Replay bleibt öffentlich, ebenso das Zuschauen, solange der Host Zuschauer zulässt. Private Partien erscheinen in keiner öffentlichen Liste und setzen einen gültigen Einladungslink voraus. Die Kontoanforderung des Betriebsprofils bleibt bestehen.
+- Bei Mensch gegen Mensch wählt der Host vor dem Erstellen den Zugang. Öffentliche Partien und Partien mit vierstelliger PIN stehen in der Spieleliste. Die PIN schützt den Beitritt auch bei direkter Anfrage. Der Host entscheidet über Live-Zuschauer. Für das Replay gilt die gemeinsame Freigabe. Private Partien erscheinen in keiner öffentlichen Liste und setzen einen gültigen Einladungslink voraus. Die Kontoanforderung des Betriebsprofils bleibt bestehen.
 - Solange der zweite Platz einer privaten Lobby frei ist, kann der Gastgeber den Einladungslink kopieren. Fehlt der Link etwa nach der Rückkehr über „Meine Spiele“, erscheint „Neuen Einladungslink erstellen“ mit einem Hinweis auf die Ungültigkeit des bisherigen Links. Erst der Klick ersetzt die Einladung. Der neue Link bleibt beim Wechsel zwischen den Reitern in der offenen Lobby verfügbar.
 - Die Spieleliste zeigt für offene Partien das Regelformat, den Kartenpool, die Spielerzeit mit Kulanz, das Trace-Profil, die Siegbedingung und gegebenenfalls den Countdown sowie vorgegebene Decks. In der kompakten Liste steht das Formatzeichen mit den Einstellungen im Tooltip.
 - Die Spielauswahl oder ein Einladungslink öffnet den Beitritt. Unter „Spiele“ lässt sich ein Link auch einfügen. Bei PIN-Partien prüft der Server die PIN zunächst über `POST /api/matches/:matchId/join-pin` ohne Platzreservierung. Erst nach Erfolg öffnet sich die Deckwahl. Der Beitritt prüft die PIN erneut. Beide Anfragen teilen sich das Limit von fünf Fehlversuchen pro Partie und Minute. Die PIN bleibt im Arbeitsspeicher der Seite und im jeweiligen POST-Inhalt. Gespeichert wird nur der gesalzene Prüfwert. Pro Gruppe ist ein Spielmerkmal möglich, insgesamt bis zu drei. Die Auswahl wird beim Neuerstellen und in der Serie übernommen.
@@ -601,21 +601,55 @@ Bestätigung. Der Rig-Knopf springt zu den installierten Runnerkarten.
 Die Chronik enthält die Kartenvorschau. Replay und KI gegen KI erhalten
 keine private Leiste.
 
-Beim Zuschauen (`features/spectate/`) gilt der eigene Spieltisch. Die Ansicht
-liest dieselben Einstellungen wie das Spiel, darunter Spielerleisten,
-Handposition, Aktionsfenster, Fortanordnung, Kartengrößen, Chronikbreite und
-abgetrennte Fenster. Sie setzt den Tisch aus denselben Bausteinen zusammen
-(`GameScreen`, `BoardField`, `MatchPanels`). Verdeckte Hände erscheinen nur
-als Anzahl. Die Chronik kennt dafür den Betrachter `observer` und schreibt
-durchgehend in der dritten Person.
+Beim Zuschauen und im Replay gilt der eigene Spieltisch. Beide Ansichten
+nutzen `SpectatorTable` mit `GameScreen`, `BoardField` und `MatchPanels`.
+Spielerleisten, Handposition, Fortanordnung, Kartengrößen, Vorschau,
+Chronikbreite und abgetrennte Fenster folgen den persönlichen Einstellungen.
+Beim Zuschauen schreibt die Chronik für `observer` in der dritten Person.
+Das Replay behält Zeitleiste, Perspektivwahl und Zustandsprüfung. Seine
+Chronik folgt der gewählten Seite und dem aktuellen Wiedergabeschritt.
+Verdeckte Hände erscheinen nur als Anzahl.
 
-„Zuschauer zulassen“ in den erweiterten Optionen gilt für öffentliche Partien
+„Live-Zuschauen erlauben“ in den erweiterten Optionen gilt für öffentliche Partien
 aller Spielarten und ist zunächst aktiv. Der Host legt es beim Erstellen fest.
 Neuerstellung und Serie übernehmen die Wahl. Der Server speichert nur das
 Verbot (`match.spectatorsAllowed: false`) und verweigert dann die
 Zuschaueransicht. Die Partie bleibt mit dem Hinweis „Ohne Zuschauer“ in der
-Spieleliste, die Lobby zeigt ihn auch dem Gast. Das Replay nach dem Ende ist
-davon unabhängig öffentlich. Private Partien haben nie Zuschauer.
+Spieleliste, die Lobby zeigt ihn auch dem Gast. Private Partien haben nie
+Zuschauer.
+
+## Replay-Freigabe
+
+Der Spielzugang, die Erlaubnis zum Live-Zuschauen und die Replay-Freigabe
+sind unabhängig. Ohne gespeicherte Wahl ist die Partie öffentlich und
+andere dürfen live zuschauen sowie nach dem Ende das Replay ansehen und
+herunterladen. Das sind Voreinstellungen für neue Partien. Sie starten keine
+Wiedergabe und ändern keine bestehenden Partien.
+
+Die Spielstarteinstellungen speichern die eigene Wahl im Konto oder bei
+Gästen im Browser. `visibility` enthält den Zugang für Partien zwischen
+Menschen, die Sichtbarkeit von KI-Partien, die Zuschauererlaubnis und die
+eigene Replay-Freigabe. Die PIN wird nicht gespeichert. Für Erstellen und
+Beitreten gilt dieselbe persönliche Replay-Wahl. Die wirksame Freigabe
+einer Partie überschreibt diese Wahl nicht. Die Lobby zeigt den Zugang
+als Kennzeichnung und die Replay-Berechtigung in einem eigenen Satz.
+Der Host wählt beim Erstellen, der Gast beim Beitritt. Bei zwei Menschen
+bestimmt `sharedReplayAccess` die restriktivere Stufe für die gesamte Serie.
+`private` erlaubt nur Beteiligten Zugriff, `view` erlaubt anderen die Ansicht,
+`download` zusätzlich Replay-Export und Spielprotokoll. Fehlt die Freigabe in der
+Serveranfrage oder in der gespeicherten Partie, gilt `private`. Private Einladungen bleiben
+privat. Bei Spielen mit KI entscheidet der Host. Der Gast sieht die
+wirksame Stufe vor dem Beitritt, beide sehen sie in der Lobby. Verlässt der
+Gast die Lobby, verfällt seine Zustimmung.
+
+Der Server prüft jeden Abruf. Beteiligte weisen sich über die Kontobindung
+zur Partie oder über Spielseite und Sitzung aus. Die Ergebnisansicht
+übergibt die Sitzung nur im Speicher an die Replay-Seite, der Abruf nutzt
+den Authorization-Header. Öffentliche Ansichten und Downloads verwenden
+die Zuschauerprojektion ohne verdeckte Karten, private Ereignisse oder
+Zufallsprotokoll. Ein Perspektivwechsel erweitert den Zugriff nicht.
+Die Sperre für Downloads gilt für die Export-Endpunkte. Bereits zur
+Anzeige übertragene Daten können im Browser gespeichert werden.
 
 ## Spielbare Handkarten
 
@@ -643,6 +677,12 @@ der ersten Höhenmessung. Sonst kann WebKit am rechten Bildschirmrand die
 Grid-Zeilenhöhe einer vorläufig sehr schmalen Darstellung behalten, obwohl
 der Text nach der Positionierung wieder in eine Zeile passt. Die
 Touch-Mindesthöhe bleibt erhalten; längere Texte bestimmen ihre Höhe selbst.
+
+Wenn „Scoren“ verfügbar ist, steht es direkt am Aktionsknopf. Öffnet sich
+das Menü nach unten, steht „Scoren“ ganz oben, bei Öffnung nach oben ganz
+unten. `CardActionsPopover` richtet die Reihenfolge auch bei einem Wechsel
+der Öffnungsrichtung nach der gemessenen Position aus. Die übrigen Aktionen
+behalten ihre Reihenfolge.
 
 Bei einer Mengenwahl stehen Quelle, Effekt und gemeinsame Kosten einmal
 über den Zahlen. Jede Zahl löst die zugehörige unveränderte Aktion aus.

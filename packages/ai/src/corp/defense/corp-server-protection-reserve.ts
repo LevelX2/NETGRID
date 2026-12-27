@@ -1,3 +1,4 @@
+import { corpGeneralCredits } from "../../plans/corp-credit-obligation";
 import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import { visibleRunnerHeapBreakerPreparations } from "../../runtime/corp-public-heap-breaker-preparation";
 import {
@@ -562,7 +563,7 @@ export function vacantFortStopCost(
     ),
     targetServerId: server.id,
     observedAtStateVersion: stateVersion,
-    availableCorpCredits: own.credits - (own.installRezOnlyCredits ?? 0),
+    availableCorpCredits: corpGeneralCredits(own),
     availableCorpClicks: own.clicks,
     availableCorpAgendaPoints: own.agendaPoints,
     scoreReserve: {
@@ -589,9 +590,7 @@ export function corpFundedCentralProtectionReserve(
   competingAgendaPoints?: number,
 ): number {
   const { claims } = corpServerProtectionClaims(input, leavingHqCardId);
-  const durableCredits =
-    input.playerView.own.credits -
-    (input.playerView.own.installRezOnlyCredits ?? 0);
+  const durableCredits = corpGeneralCredits(input.playerView.own);
   const competingTerminal =
     competingAgendaPoints !== undefined &&
     competingAgendaPoints >=

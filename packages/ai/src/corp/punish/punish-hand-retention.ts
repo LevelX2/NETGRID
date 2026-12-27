@@ -1,3 +1,4 @@
+import { corpGeneralCredits } from "../../plans/corp-credit-obligation";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import {
   cardImplementationForDefinitionId,
@@ -47,8 +48,7 @@ const noRetention: Retention = { value: 0, damage: 0, drawOptions: 0 };
 export function prepareCorpPunishHandAssessment(input: AiDecisionInput) {
   const { own, opponent, turnSerial, traceRulesProfile } = input.playerView;
   const liquidCredits =
-    own.credits -
-    (own.installRezOnlyCredits ?? 0) -
+    corpGeneralCredits(own) -
     (own.corpEndTurnCreditObligation?.creditsDue ?? 0);
   if (
     input.side !== "corp" ||
