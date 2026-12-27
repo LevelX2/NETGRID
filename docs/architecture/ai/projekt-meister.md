@@ -4,9 +4,16 @@ Stand 27.12.2026 · Führender Projektplan · Ausgangsstand `073a5fd7fd`
 
 ## Arbeitsstand
 
-**Aktuell.** [Schritte 8 bis 10](#schritte-8-bis-10--vom-angebot-zur-besseren-wahl)
-prüfen in zwei parallelen Arbeitsrichtungen, welche ausführbaren Wege
-Maestro erreichen und wie sich ihre Folgen vergleichen lassen.
+**Entscheidung nach [Schritt 10](#10--gemeinsame-entscheidung).**
+Oldboy bleibt die Voreinstellung. Maestro H behält seine bisherige Wahl.
+Der [frühere Agendaeinbau](meister-agendaangebote.md#84--früherer-einbau-in-der-privaten-h-variante-d1a)
+erreichte zweimal zusätzlich den Vergleich. In beiden Fällen unterlag er.
+Der [Vergleich von Handlungen](meister-gegenwege.md) funktioniert für
+freie Wechsel. In zehn gültigen Paaren aus vier Ursprüngen brachte das
+Beibehalten der Vorauswahl einen zusätzlichen Sieg und eine zusätzliche
+Niederlage. Die Daten reichen weder für eine Änderung der Spielweise noch
+für das Training eines Bewerters. Für die nächste Gegenprobe eignen sich
+zwei gleich bewertete Einbauorte für dasselbe ICE.
 
 **Zwischenentscheidung nach B2.** Oldboy bleibt die Voreinstellung,
 Maestro H die Versuchsvariante. Der [Versuch zum Geldzug](meister-geldzuege.md)
@@ -39,9 +46,9 @@ Die Gegenproben und die Grenzen der Aussagen sind im
 [Stellungsprognose](meister-stellungsprognose.md) dokumentiert.
 Die vollständigen privaten Belege liegen im Versuchsworktree unter
 `docs/Berichte/Projekt-Meister/C3/` und
-`docs/Berichte/Projekt-Meister/Prognose/e5-01/`. Die Bewertung
-konkreter Handlungsfolgen, eine Änderung der Planwahl und ein
-Spielstärkenachweis sind weiterhin offen.
+`docs/Berichte/Projekt-Meister/Prognose/e5-01/`. Eine gelernte
+Bewertung konkreter Handlungsfolgen und ein Spielstärkenachweis
+sind weiterhin offen.
 
 Die [Zusammenarbeit mit First Blood](#zusammenarbeit-mit-first-blood)
 betrifft die Herkunft des Deckwissens, die Vorschau und die Planung über
@@ -107,6 +114,7 @@ verpasster Gelegenheiten.
 | [Paket 1 · B1 und B2](#phase-b--ursachen-messen) | Bericht über sechs Fragen und Vergleich von Oldboy und Maestro H auf denselben Starts. | B1 und B2 ausgewertet, 79 von 80 Paaren vollständig |
 | [C3 · Geldzüge](#geldzug-und-schutz-von-hq) | Rechtzeitige Wertung und bezahlbaren Schutz am selben Zeitpunkt vergleichen. | [Geldversuch abgeschlossen](meister-geldzuege.md), keine Übernahme |
 | [E · Stellungsprognose](#stellungsprognose-ohne-eingriff) | Zusätzlichen Prognosewert vor freien Entscheidungen auf fremden Deckfamilien messen. | [200 Starts ausgewertet](meister-stellungsprognose.md), keine Aktivierung |
+| [Schritte 8 bis 10](#schritte-8-bis-10--vom-angebot-zur-besseren-wahl) | Agendaeinbau und Schutz bis zum Befehl verfolgen. Freie Entscheidungen in gepaarten Partien prüfen. | Abgeschlossen. D1a bleibt aus, P3 bleibt bestehen. [Kein Training](meister-gegenwege.md#95--entscheidung-zum-linearen-bewerter) |
 | [Paket 2](#paket-2--gemeinsame-berechnungen-und-ausführung) und [weitere Schritte C und D](#phasen-c-und-d--maestro-schrittweise-ändern) | Gemeinsame Rechnungen, fehlende Angebote oder fehlerhaften Vollzug am konkreten Fall prüfen. | Nach Bedarf, D6 zuletzt |
 | [E · Planwahl](#gelernte-bewertung-von-angeboten) und [Spielstärkenachweis](#spielstärkenvergleich-und-entscheidung) | Für jede tragfähige Änderung einen eigenen Vergleich gegen die bisherige Fassung führen. | Haupttraining und Einsatz bleiben offen |
 
@@ -198,6 +206,88 @@ bleiben unberührt. Keine Änderung der Oldboy-Auswahl, keine pauschale
 Änderung von P3 oder Suchbudget, kein Haupttraining, keine automatische
 Übernahme in den Spielbetrieb. Bei fehlendem Beleg die unabhängige
 Arbeit fortsetzen und die betroffene Aussage eingrenzen.
+
+#### Ergebnis und Gegenprobe am selben Agendaeinbau
+
+Der [gemeinsame Nachweis](../../../scripts/meister-angebot/anchor.mts)
+verknüpft [Angebot](meister-agendaangebote.md) und
+[Gegenwege](meister-gegenwege.md) über den bestätigten H-Verlauf.
+Die Schritte gehören zu einer einzigen Entwicklungsstellung. In den
+drei zulässigen Lagen von 9.2 variiert nur der Runner-Stapel.
+
+| C3-Start 38 | Was steht zur Wahl? | Was wird ausgeführt? |
+| --- | --- | --- |
+| 120 | D1a ergänzt den Agendaeinbau in r1 für −17,5. Grundgeld und ICE stehen bei −9. | H und D1a bauen dasselbe ICE in r1 ein. |
+| 121 | Der Einbau derselben Agenda in r1 steht jetzt auch bei H zur Wahl. In beiden Varianten erhält er −14,5, Grundgeld −6. | H holt Geld. Nur im Gegenlauf bleibt die Corp bei der Vorauswahl und baut die Agenda ein. |
+| 122 | Beide Seiten planen ab der ersten Abweichung wieder frei. | Nach Grundgeld baut H ICE vor einem neuen Fort ein. Nach dem Einbau erhält dieselbe Agenda einen Fortschrittsmarker. |
+
+Der legale Einbaubefehl in 120 und 121 ist gleich. Die Eingaben und
+Planbindungen haben sich zwischen den Klicks geändert. Der direkte
+Vergleich bei 121 ist deshalb keine Messung des früheren Angebots.
+Für 121 stimmen Eingabe, Reihenfolge, Bindungen und Einzelpreise
+zwischen beiden Untersuchungen überein. Mit beiden Erstbefehlen gewinnt
+die Corp zweimal 9 zu 0 und einmal 8 zu 1. Das belegt den Vollzug und
+eine unterschiedliche Folge bei gleichem Sieger. Es sind drei Paare zu
+einer Wahl. Sie zählen getrennt von der frischen Vorprobe.
+
+```powershell
+node --import tsx scripts/meister-angebot/anchor.mts
+```
+
+**Planwahl.** In den elf Kontrollverläufen änderte D1a keinen der
+1.881 Befehle. Im stärksten Gegenfall 7/4 waren Geld und Fortschritt nach dem
+Einbau der Agenda rechnerisch günstiger als der HQ-Schutz. Die reine Reihenfolge beider
+Einbauten ist gleich bewertet. Für einen Nutzen der Öffnung auf zwei
+Corp-Listen fehlen konkrete Belege. P3 und die Risikogrenzen bleiben
+bestehen. D2 und die Kombination mit D1a bleiben als Spielvarianten
+ungeprüft. Es gibt keinen Kandidaten für die Bestätigungsserie.
+
+**Lernen.** In der [frischen Vorprobe](meister-gegenwege.md#93--begrenzte-vorprobe)
+brachte die Operation statt Grundgeld in einer Lage von Start 2 einen
+Sieg. In einer Lage von Start 4 verlor die Corp mit der Operation.
+Mit dem ICE-Einbau gewann H später durch *Punitive Counterstrike*.
+Lässt man Start 2 weg, bleibt eine Niederlage mehr. Ohne Start 4
+bleibt ein Sieg mehr. Die zweite Entscheidung liegt zudem
+mit 31,1 Einheiten außerhalb des untersuchten Korrekturbereichs.
+Bei Start 5 fiel eine Umordnung wegen der früheren Runner-Sicht aus.
+Die nächste blieb ungespielt. Ein neuer Bewerter fehlt, daher bleiben
+auch die zwei Vergleiche mit neuer Bewertung offen.
+
+**Kleinste Anschlussprobe.** In der Vorprobe 3/138 sind Grundgeld und
+beide Einbauorte für dasselbe ICE gleich bewertet.
+Die bisherige Aufzeichnung setzt einen Wechsel von H voraus und
+übersieht damit solche Gleichstände. Zuerst dieses Fenster für
+beide Ortsbindungen mit unveränderten Angeboten wiederherstellen.
+Das tatsächliche Ende des Corp-Zugs, die 13 Credits für Rez und
+die weitere Verwendung des Forts getrennt beobachten. Die
+[engere Auswahl](meister-gegenwege.md#95--entscheidung-zum-linearen-bewerter) beschreibt die Grenzen.
+Diese Entwicklungsprobe kann die Messmethode prüfen. Die Stellungen
+für einen späteren Leistungsvergleich müssen frisch sein.
+
+**First Blood.** Die [Übergabe aus FB-14](../deck-library/first-blood-fb-14-deckwissen.md)
+bestätigt die Zuständigkeit. Listenwissen liefert weder den tatsächlichen
+Rez-Zeitpunkt noch die Entscheidung zwischen zwei Orten. Bei Vapor Ops
+bleibt der [Vergleich von Auszahlung und Transfer](#vapor-ops-als-referenzfall-für-die-vorschau)
+offen. Vor einer zusätzlichen Listenbewertung muss der Planer beide
+Verwendungen derselben Marker zulassen und bewerten.
+
+**Prüfstand.** Die Arbeitsrichtungen 8 und 9 wurden bis `36bc25b41a`
+paketweise unabhängig geprüft. Der Abgleich `cab82c2a92` enthält den
+lokalen Main `084e41d72d` mit der Übergabe aus First Blood Phase 2.
+Auf diesem Stand bestätigten sich die sechs Entwicklungspaare aus 9.2
+und die zehn gültigen Paare der Vorprobe beim erneuten Replay. Die
+gemeinsame Agendaentscheidung gehört bereits zu den sechs Paaren.
+Die Vergleiche der elf D1a-Protokolle, der kurze H-Verlauf für 7/4
+und 25 gezielte Prüfungen zu Agendaangebot, Markerbank und
+Runner-Handlimit bestanden. Die unabhängige Schlussprüfung bestätigte
+die Abgrenzung von Angebot, Vollzug und Spielstärke. Sie prüfte auch
+die sechs Vergleiche der gemeinsamen Guthabenrechnung für Oldboy und H
+mit 850 unveränderten Befehlen je Stand.
+Die Versuchsstände und die zugehörigen Prüfungen stehen in den
+[Fällen zum Agendaangebot](meister-agendaangebote.md) und den
+[gepaarten Vergleichen](meister-gegenwege.md). Die privaten Belege
+liegen unter `docs/Berichte/Projekt-Meister/Angebot/` und
+`docs/Berichte/Projekt-Meister/Gegenwege/`.
 
 ## Ziel und Grenzen
 

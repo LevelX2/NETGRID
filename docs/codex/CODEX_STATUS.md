@@ -79,9 +79,16 @@ The [income comparison](../architecture/ai/meister-geldzuege.md) produced
 one additional win and one additional loss. The variant stays off.
 In the [200-start forecast](../architecture/ai/meister-stellungsprognose.md)
 the simple baseline had the lowest Brier error on unseen families.
-[Steps 8–10](../architecture/ai/projekt-meister.md#schritte-8-bis-10--vom-angebot-zur-besseren-wahl)
-trace lost agenda offers and compare executable actions from the same
-position. Changing the default requires evidence from freely played games.
+The [agenda experiment](../architecture/ai/meister-agendaangebote.md)
+added two priced offers without changing any of the 1,881 commands.
+The [action comparison](../architecture/ai/meister-gegenwege.md) yielded
+ten valid pairs from four origins. Keeping the original selection instead
+of H's choice gained one win and lost one. An altered Runner observation
+invalidated one ordering. The following pair was never started.
+[Step 10](../architecture/ai/projekt-meister.md#10--gemeinsame-entscheidung)
+keeps the existing choice. Training and a strength trial remain deferred.
+The next diagnostic case is a tie between installing the same ICE at two
+sites.
 
 ### Chronik-Rework
 
