@@ -1,3 +1,4 @@
+import type { RunPaymentAction } from "../payment/run-credit-receipt";
 import {
   bankRestrictedRunGrant,
   consumeRestrictedRunGrant,
@@ -319,7 +320,7 @@ export function sweepNegativeInstalledBreakers(
 }
 
 export function strengthMarkerRunPublicResult(
-  action: LegalAction,
+  action: RunPaymentAction,
 ): Pick<PublicEventPayload, "strengthMarkerCentralRun"> {
   const p = action.payload;
   if (
@@ -328,13 +329,12 @@ export function strengthMarkerRunPublicResult(
     p?.strengthMarkerCentralRunSpent !== true
   )
     return {};
+  const serverId = action.cardRunStart?.declaredServerId;
   return {
     strengthMarkerCentralRun: {
       sourceDefinitionId: Number(p.sourceDefinitionId),
       breakerDefinitionId: Number(p.targetDefinitionId),
-      ...(p.serverId === "hq" || p.serverId === "rd"
-        ? { serverId: p.serverId }
-        : {}),
+      ...(serverId === "hq" || serverId === "rd" ? { serverId } : {}),
       ...(p.strengthMarkerCentralRunBanked === true
         ? { stage: "banked" as const }
         : p.strengthMarkerCentralRunSpent === true

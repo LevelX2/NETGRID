@@ -7,8 +7,7 @@ import { payloadBooleanValue, payloadNumberValue } from "./payload";
 export function cardRunOpening(event: PublicGameEvent) {
   const p = event.publicPayload;
   const action = p.actionType ?? event.type;
-  const direct = action === "start_run" &&
-    (p.requiredInstallRun === "start" || p.runnerEndRunPairStarted === true);
+  const direct = action === "start_run";
   const played = action === "play_event" && p.runnerEventRun === true;
   if (!direct && !played) {
     if (action !== "resolve_choice" || p.sourceDefinitionId !== SOCIAL_ENGINEERING_ID ||
@@ -32,6 +31,15 @@ export function cardRunOpening(event: PublicGameEvent) {
     throw Error("chronicle_card_run_die_unbound");
   const redirectedFrom = roll && roll.serverId !== roll.attackedServerId
     ? roll.serverId : undefined;
-  return { start, roll, redirectedFrom, ended: start?.endedRun === true ||
+  const restriction = direct ? current.find(e =>
+    e.kind === "start_run" && e.reason === "restricted_run_nontrace_damage_started",
+  ) : undefined;
+  const reserved = direct && (
+    restriction !== undefined || p.distinctFortRunProgrammeStage === "run_started" ||
+    p.storedAccessTrashStage === "run_started" ||
+    (p.strengthMarkerCentralRun !== undefined && p.strengthMarkerCentralRun.stage !== "banked") ||
+    (p.resourceSacrificeRemoteRun !== undefined && p.resourceSacrificeRemoteRun.stage !== "banked")
+  );
+  return { start, roll, redirectedFrom, reserved, restriction, ended: start?.endedRun === true ||
     (direct && p.result === "ended") };
 }

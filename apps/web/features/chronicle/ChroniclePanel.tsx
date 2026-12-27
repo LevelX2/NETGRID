@@ -687,6 +687,12 @@ function chronicleEntriesWithRunGroups(
         accessOutcomePlan.accessContextByOutcomeEventId[event.eventId] ?? null,
       translate,
     });
+    const eventItemSuppressed =
+      eventItem.coveredByEncounterTax ||
+      settledExits.has(event) ||
+      (runFundingSettled && event.publicPayload.prepaidRunActivationPaid !== true) ||
+      shouldSuppressChronicleEventItem(event, projectionSuppressedEventIds) ||
+      accessOutcomePlan.suppressedAccessEventIds.has(event.eventId);
     const effectItems = formatChronicleEffectItems(
       event,
       side,
@@ -697,16 +703,10 @@ function chronicleEntriesWithRunGroups(
         omitTurnActorPrefix: true,
         runGroupServerId: run?.serverId ?? null,
         encounterFundingSettled: settledEntries.has(event),
+        eventItemSuppressed,
       },
     );
-    const items =
-      eventItem.coveredByEncounterTax ||
-      settledExits.has(event) ||
-      (runFundingSettled && event.publicPayload.prepaidRunActivationPaid !== true) ||
-      shouldSuppressChronicleEventItem(event, projectionSuppressedEventIds) ||
-      accessOutcomePlan.suppressedAccessEventIds.has(event.eventId)
-        ? effectItems
-        : [eventItem, ...effectItems];
+    const items = eventItemSuppressed ? effectItems : [eventItem, ...effectItems];
     for (const item of items) {
       const card = item.cardDefinitionId
         ? (cardDetailsById[item.cardDefinitionId] ?? null)

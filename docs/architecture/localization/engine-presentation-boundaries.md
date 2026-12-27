@@ -743,6 +743,23 @@ Archivzugriff erlaubt im Titel nur die öffentliche Quelle der Pflichtaktion,
 keine Kartendetails aus dem Zugriff. Auch das Tonsignal unterscheidet
 bei der Pflichtaktion Beginn, Sofortabbruch und sofortigen Erfolg.
 
+Bei einer reservierten Aktion beschreibt der Titel aus
+`reserved-run-start.ts` die ausgegebene Aktion, ihre Quelle und ihre
+Einschränkungen. Bei unmittelbarer Zahlung mit einem Stärkemarker
+steht der Verlust eines Breakers durch negative Stärke vor dem Wurf.
+Die zugehörige Folge `negative_installed_breaker_trashed` ist damit
+vollständig dargestellt. Wenn die Auswahlzeile zugunsten der Ergebnisse
+entfällt, zeigt die Chronik den Verlust als eigene Folge nach dem Marker.
+Beide Darstellungen verwenden denselben öffentlichen Beleg.
+Beim Creditverlust zu Run-Beginn gilt die
+Reihenfolge der öffentlichen Belege für Verlust und Wurf, auch wenn
+der Run sofort endet. Das gilt ebenso für aktivierte Runs.
+Die Ansage bestimmt, für welches Fort die Aktion ausgegeben wurde. Der Run-Kopf
+benennt das tatsächlich angegriffene Fort. Bei einem Zielwechsel bleiben
+beide sichtbar. Beim Programm für verschiedene Forts gelten Nummer und
+Restzahl für die Ansage. Ein alleinstehender Hinweis oder ein anderer
+Run-Kopf lässt die vollständige Ortsangabe im Text stehen.
+
 Beim Run-Paar am Zugende erhält jeder Start einen eigenen Kopf, auch
 wenn beide Runs dasselbe Fort angreifen. Die Ordnungszahl bleibt beim
 Start und beim getrennten Ergebnis sichtbar. Bei einem sofortigen Ende

@@ -130,6 +130,7 @@ export function activatedRunOutcomes(
   t: ChronicleTranslate,
   catalog: PublicCardPresentationsById | undefined,
   groupServerId?: string | null,
+  lossBeforeRoll?: string,
 ) {
   const outcomes: string[] = [];
   // The prepaid activation and its start are already named by prepaidRunDetail.
@@ -151,6 +152,7 @@ export function activatedRunOutcomes(
     );
   }
   if (run.roll) {
+    if (lossBeforeRoll) outcomes.push(lossBeforeRoll);
     outcomes.push(cardRunDieText(run.roll, catalog, t, groupServerId));
     if (run.roll.dieRoll === 3) return outcomes;
   }

@@ -1,8 +1,11 @@
 import { activatedRun } from "./activated-run";
+import { isNegativeBreakerTrash, negativeBreakerTrashText } from "./accessed-ice-installation";
+import { shouldSuppressChronicleEventItem } from "./projection";
+import { germanChronicleTranslate } from "./german-chronicle";
 import { runStartLoss } from "./run-credit-payment";
 import { paymentSupport } from "./payment-support";
 import { endTurnSourceTrash } from "./leave-play-payment";
-import type { PublicGameEvent } from "@netgrid/shared";
+import type { PublicGameEvent, PublicResolvedGameEffect } from "@netgrid/shared";
 import type { PublicCardPresentationsById } from "../../cards/public-card-presentation";
 import type {
   ChronicleTranslate,
@@ -44,7 +47,7 @@ export function formatChronicleEffectItems(
   side: ChronicleViewer,
   cardPresentationsById?: PublicCardPresentationsById,
   translate?: ChronicleTranslate,
-  context: Omit<ChronicleContext, "side"> = {},
+  context: Omit<ChronicleContext, "side"> & { eventItemSuppressed?: boolean } = {},
 ): ChronicleItem[] {
   const effects = resolvedEffectsFromPayload(
     event.publicPayload.resolvedEffects,
@@ -97,6 +100,11 @@ export function formatChronicleEffectItems(
           payload.normalAdvanceOutcomes !== undefined)
       ) &&
       effect.effectId !== opening?.start?.effectId &&
+      effect.effectId !== opening?.restriction?.effectId &&
+      // Only a visible action can own the loss. A choice rendered entirely
+      // through effects still needs the consequence of its marker.
+      (!isNegativeBreakerTrash(effect) ||
+        (context.eventItemSuppressed ?? shouldSuppressChronicleEventItem(event))) &&
       effect.effectId !== opening?.roll?.effectId &&
       !mergedRecurringCreditPayoutCounters.has(effect) &&
       !(
@@ -113,6 +121,15 @@ export function formatChronicleEffectItems(
       effect.effectId !== runLossId &&
       effect.effectId !== supportId,
   );
+  function breakerTrashItem(effect: PublicResolvedGameEffect): ChronicleItem {
+    const t = translate ?? germanChronicleTranslate;
+    return {
+      id: `${event.eventId}:effect:${effect.effectId}`,
+      category: "card", importance: "normal", visibility: "public",
+      ...negativeBreakerTrashText(effect, cardPresentationsById, t),
+      chips: [], cardDetailLines: [], groupLabel: t("group.card"),
+    };
+  }
   const successfulRunCreditItem = successfulRunCreditGainChronicleItem(
     event,
     side,
@@ -153,6 +170,7 @@ export function formatChronicleEffectItems(
       translate,
     );
     const effectItems = displayedEffects.map((effect) => {
+      if (isNegativeBreakerTrash(effect)) return breakerTrashItem(effect);
       if (
         effect.kind === "resolve_subroutine" && effect.subroutineType === "deflect_run" &&
         effect.visibility === "public"
@@ -215,7 +233,8 @@ export function formatChronicleEffectItems(
     });
   }
   const effectItems = displayedEffects.map((effect) =>
-    formatChronicleEffect(event, effect, side, cardPresentationsById),
+    isNegativeBreakerTrash(effect) ? breakerTrashItem(effect) :
+      formatChronicleEffect(event, effect, side, cardPresentationsById),
   );
   const payloadItem = endTurnCreditPayoutChronicleItem(
     event,

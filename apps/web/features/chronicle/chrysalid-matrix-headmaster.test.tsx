@@ -103,6 +103,7 @@ for (const locale of ["de", "en", "fr"] as const) {
       const html = rows.join("\n");
       expect(markupText(html)).toContain(title);
       expect(markupText(html)).toContain("Broker");
+      expect(markupText(rows[1]!).split(messages[locale].Chronicle.server.archives)).toHaveLength(2);
       expect(markupText(html)).toContain(
         {
           de: "für Runs auf verschiedenen Forts reserviert",
@@ -112,9 +113,9 @@ for (const locale of ["de", "en", "fr"] as const) {
       );
       expect(markupText(html)).toContain(
         {
-          de: "Run 1 auf Archiv",
-          en: "Started run 1 on Archives",
-          fr: "piratage 1 lancé sur Archives",
+          de: "Run 1 begonnen (2 verbleiben)",
+          en: "started run 1 (2 remain)",
+          fr: "piratage 1 lancé (2 restants)",
         }[locale],
       );
       expect(markupText(html)).toContain(

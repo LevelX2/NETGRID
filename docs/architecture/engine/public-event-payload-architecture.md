@@ -409,6 +409,20 @@ Effekt. Bei einem Pflicht-Run nach Installation ist bereits die Handlung
 Archivzugriff. Der Sichtschutz des Zugriffs bleibt bestehen. Das
 installierte Programm ist über `sourceDefinitionId` öffentlich bekannt.
 
+### Direkt gestartete Runs und reservierte Aktionen
+
+Alle ausgeführten `start_run`-Aktionen erhalten denselben Startbeleg.
+Die bloße Eröffnung einer Finanzierung startet keinen Run.
+`cardRunStart.declaredServerId` hält die Ansage vor einem möglichen
+Wurf fest. Der öffentliche Start nennt unter `serverId` das tatsächliche
+Ziel. In `resourceSacrificeRemoteRun` und `strengthMarkerCentralRun`
+sowie unter `storedAccessTrashServerId` und `distinctFortRunServerId`
+nennt der Aktionsbeleg das Fort der Ansage. Die Einschränkung nach
+Hardware-Trash trägt diese Ansage am Effekt
+`restricted_run_nontrace_damage_started` samt `runId`.
+Wurf und Einschränkung gehören nur bei derselben Run-ID zum Start.
+Vorbereitung und Verbrauch bleiben eigenständige Handlungen.
+
 ### Zwei aufeinanderfolgende Runs am Zugende
 
 Bei einem Run-Paar hält die direkte Starthandlung das angegriffene Fort

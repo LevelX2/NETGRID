@@ -9,7 +9,7 @@ export function storedAccessTrashChronicle(
   context: Omit<ChronicleContext, "side"> & { translate: ChronicleTranslate },
 ): string | undefined {
   const p = event.publicPayload;
-  if (typeof p.storedAccessTrashSourceDefinitionId !== "number") return;
+  if (p.storedAccessTrashStage === "run_started" || typeof p.storedAccessTrashSourceDefinitionId !== "number") return;
   const title = publicCardTitle(
     cardDefinitionIdValue(p.storedAccessTrashSourceDefinitionId),
     context.cardPresentationsById,
@@ -38,16 +38,11 @@ export function storedAccessTrashChronicle(
       requested: p.storedAccessTrashDrawRequested,
       drawn: p.storedAccessTrashDrawnNow,
     });
-  if (
-    p.storedAccessTrashStage === "run_started" ||
-    p.storedAccessTrashStage === "trashed"
-  ) {
+  if (p.storedAccessTrashStage === "trashed") {
     const server =
       typeof p.storedAccessTrashServerId === "string" &&
       chronicleServerLabel(p.storedAccessTrashServerId, t);
     if (!server) throw Error("stored_access_trash_chronicle_server_missing");
-    if (p.storedAccessTrashStage === "run_started")
-      return t("details.storedAccessTrashRun", { title, server });
     const card = publicCardTitle(
       cardDefinitionIdValue(p.storedAccessTrashTargetDefinitionId),
       context.cardPresentationsById,

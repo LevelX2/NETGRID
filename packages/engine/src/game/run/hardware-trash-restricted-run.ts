@@ -203,6 +203,7 @@ export function spendHardwareTrashRun(state: GameState, action: LegalAction, ser
   (action.resolvedEffects ??= []).push({
     effectId: `${state.stateVersion}.restricted_run_nontrace_damage_started`,
     kind: "start_run", reason: "restricted_run_nontrace_damage_started", amount: 1,
+    runId: state.stateVersion + 1,
     visibility: "public", side: "runner", serverId,
     sourceDefinitionId: rule.definition.id, sourceTitle: rule.definition.title,
   });

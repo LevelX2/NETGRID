@@ -1,4 +1,5 @@
 import { cardRunOpening } from "./card-run-opening";
+import { reservedRunStartTitle } from "./reserved-run-start";
 import { runStartFunding } from "./run-credit-payment";
 import { paymentSupport } from "./payment-support";
 import { breakerPauseTitle, breakerPause } from "./breaker-payment";
@@ -881,8 +882,13 @@ export function formatSemanticChronicleEvent(
       { subject: titleSubject, card: source, server: declared ? semanticServerLabel(declared, translate) : server },
     );
   }
-  if (titleKey === "event.runStarted" && groupedTarget)
-    titleKey = "event.groupedRunStarted";
+  if (titleKey === "event.runStarted") {
+    if (declared)
+      explicitTitle = translate("event.runDeclared", {
+        subject: titleSubject, server: semanticServerLabel(declared, translate),
+      });
+    else if (groupedTarget) titleKey = "event.groupedRunStarted";
+  }
   if (
     titleKey === "event.cardRezzed" && !explicitTitle &&
     payload.encounterTaxServerId && payload.serverId &&
@@ -1145,6 +1151,8 @@ export function formatSemanticChronicleEvent(
   );
   if (installedIceProtection) result.title = installedIceProtection;
   const virusRemovalTitle = selectiveVirusRemovalChronicle(event, context);
+  if (opening?.reserved)
+    result.title = reservedRunStartTitle(event, context, opening, result.title);
   const pair = aubreyRunPairChronicle(
     event, context, actionType === "resolve_choice" && !!(detail?.title || explicitTitle),
   );

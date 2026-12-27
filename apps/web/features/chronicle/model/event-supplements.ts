@@ -95,18 +95,26 @@ export function chronicleEventSupplement(
     : runCreditPaymentText(event, name, t);
   const activation = activatedRun(event);
   const activatedSource = activation && name(activation.source);
+  const loss = runStartLoss(event);
+  const roll = activation?.roll ?? presentation.runStartRoll;
+  // A scored toll can make the loss due before the die. Use the order
+  // of these two public receipts even when the roll ends the run.
+  const earlyLoss = loss && roll && !loss.afterAdvance &&
+    p.resolvedEffects?.find(effect =>
+      effect.effectId === loss.effectId || effect.effectId === roll.effectId,
+    )?.effectId === loss.effectId ? runStartLossText(loss, name, t) : undefined;
   if (activation) {
     if (!activatedSource) throw Error("chronicle_activated_run_source_missing");
     runStartOutcomes.push(
-      ...activatedRunOutcomes(activation, t, context.cardPresentationsById, context.runGroupServerId),
+      ...activatedRunOutcomes(activation, t, context.cardPresentationsById, context.runGroupServerId, earlyLoss),
     );
-  }
-  if (presentation.runStartRoll)
+  } else if (roll) {
+    if (earlyLoss) runStartOutcomes.push(earlyLoss);
     runStartOutcomes.push(cardRunDieText(
-      presentation.runStartRoll, context.cardPresentationsById, t, context.runGroupServerId,
+      roll, context.cardPresentationsById, t, context.runGroupServerId,
     ));
-  const loss = runStartLoss(event);
-  if (loss && !loss.afterAdvance)
+  }
+  if (loss && !loss.afterAdvance && !earlyLoss)
     runStartOutcomes.push(runStartLossText(loss, name, t));
   const pump = pumpPayment(event);
   if (pump) outcomes.push(runnerReservePaymentText(pump, name, t));
@@ -177,10 +185,13 @@ export function chronicleEventSupplement(
   }
 
   const discardOutcomes = chronicleFaceupCorpHqDiscards(p, context);
-  const accessedIceOutcomes = chronicleAccessedIceInstallation(p, context);
-  const sacrificeRunOutcomes = chronicleResourceSacrificeRemoteRun(p, context);
-  outcomes.push(...discardOutcomes, ...accessedIceOutcomes, ...sacrificeRunOutcomes);
-  let hasCompactOutcomes = (!!activation && activation.kind !== "prepaid") || discardOutcomes.length > 0 || accessedIceOutcomes.length > 0 || sacrificeRunOutcomes.length > 0;
+  const installation = chronicleAccessedIceInstallation(p, context, presentation.runStartRoll);
+  beforeRun.push(...installation.beforeRun);
+  const sacrificeRunOutcomes = p.resourceSacrificeRemoteRun?.stage === "banked"
+    ? chronicleResourceSacrificeRemoteRun(p, context) : [];
+  outcomes.push(...discardOutcomes, ...installation.lines, ...sacrificeRunOutcomes);
+  let hasCompactOutcomes = (!!activation && activation.kind !== "prepaid") ||
+    discardOutcomes.length > 0 || installation.lines.length > 0 || sacrificeRunOutcomes.length > 0;
   if (typeof p.runnerTemporaryConnectionReturnsJson === "string") {
     const rows = JSON.parse(p.runnerTemporaryConnectionReturnsJson) as {
       sourceDefinitionId: number;

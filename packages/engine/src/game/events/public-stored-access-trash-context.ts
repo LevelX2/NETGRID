@@ -1,7 +1,7 @@
-import type { LegalAction } from "@netgrid/shared";
+import type { RunPaymentAction } from "../payment/run-credit-receipt";
 
 /** No card ids from Grip, HQ or R&D are sealed into a public event before a trash. */
-export function storedAccessTrashPublicContext(action: LegalAction) {
+export function storedAccessTrashPublicContext(action: RunPaymentAction) {
   const p = action.payload;
   const stage = p?.storedAccessTrashStage;
   if (
@@ -30,11 +30,10 @@ export function storedAccessTrashPublicContext(action: LegalAction) {
       context.storedAccessTrashDrawRequested = p.storedAccessTrashDrawRequested;
     if (typeof p.storedAccessTrashDrawnNow === "number")
       context.storedAccessTrashDrawnNow = p.storedAccessTrashDrawnNow;
-  } else if (
-    stage === "run_started" &&
-    (p.serverId === "hq" || p.serverId === "rd")
-  ) {
-    context.storedAccessTrashServerId = p.serverId;
+  } else if (stage === "run_started") {
+    const server = action.cardRunStart?.declaredServerId;
+    if (server === "hq" || server === "rd")
+      context.storedAccessTrashServerId = server;
   } else if (stage === "trashed") {
     if (typeof p.storedAccessTrashTargetDefinitionId === "number")
       context.storedAccessTrashTargetDefinitionId =

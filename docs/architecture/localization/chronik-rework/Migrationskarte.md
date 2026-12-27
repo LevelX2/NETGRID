@@ -196,8 +196,24 @@ eigenen Ausgang. `siren-chronicle.test.tsx` prüft Angebot und Antwort
 mit und ohne Fortwechsel. Die synthetische Mehrfachzugriffsprobe in
 `chronicle-localization.test.ts` erhält Positionsnummer und fremdes Ziel.
 
-Weitere Prüfpfade sind zusätzliche Aktionen, Zugriffe, Fortwechsel und
-eigenständige Karteneffekte.
+**Direkte und reservierte Run-Aktionen (04a.12.4f.4).** Die Ausführung in
+`run-core-execution.ts` trennt das angesagte Fort vom Ergebnis des Wurfs.
+`reserved-run-start.ts` verwendet dieselbe Zuordnung im Panel und im
+Einzelhinweis. `chronicle-reserved-run.test.tsx` prüft die drei Forts
+des Schulleiters, Rustys reservierten Zugriff, die Einschränkung von
+Mateo, die direkte und vorbereitete Aktion von Markus und Jayne sowie
+die reguläre Aktion. Bei sofortigem Ende bleibt das tatsächliche Fort
+bekannt. Das Ziel des Würfelwurfs ersetzt keine bereits bezahlte Ansage.
+`chronicle-run-start-order.test.tsx` und `chronicle-activated-run.test.tsx`
+belegen, dass der Creditverlust bei einer zusätzlichen Forderung der
+gewerteten Agenda vor dem Wurf liegt, andernfalls nach dem Wurf.
+Der Verlust des Breakers beim Bezahlen erscheint einmal im Eintrag.
+`little-blinking-light-chronicle.test.tsx` prüft den Gegenfall. Ersetzen
+die Folgen die Auswahlzeile, bleiben Marker und anschließender Verlust
+als zwei eigenständige Einträge mit ihren jeweiligen Quellen sichtbar.
+
+Weitere Prüfpfade sind die übrigen Quellen zusätzlicher Aktionen,
+Zugriffe, Fortwechsel und eigenständige Karteneffekte.
 
 **Fort und Position bei Begegnungskosten (04a.12.4b → 12.2).** In
 `chronicle-encounter-tax.test.tsx` löst das Aktivieren von 535 im ersten

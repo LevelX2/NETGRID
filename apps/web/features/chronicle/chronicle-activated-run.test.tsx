@@ -51,6 +51,8 @@ it.each([
   ["reduction", 0],
   ["wall", 0],
   ["code_gate", 0],
+  ["code_gate", 4],
+  ["wall", 4],
   ["hardware", 1],
   ["reduction", 1],
   ["locked", 1],
@@ -101,8 +103,10 @@ it.each([
     const taxed = mode === "wall" || die === 3;
     if (taxed) addRezzedCorpRootForTest(before, 544, "hq", "run-tax");
     const scored = mode === "code_gate";
+    const loss = die === 4 && (scored || mode === "wall");
+    if (loss) addRezzedCorpRootForTest(before, 30, "rd", "street");
+    if (loss || scored) before.runner.tags = 1;
     if (scored) {
-      before.runner.tags = 1;
       const id = addCorpCardToHqForTest(before, 1106, "run-toll");
       removeFromAllZones(before, id);
       before.corp.scoreArea.push(id);
@@ -123,7 +127,7 @@ it.each([
     const paid = hardware ? 0 : 2;
     const clicks = mode === "wall" || mode === "code_gate" ? 2 : 1;
     expect(after.runner.credits).toBe(
-      before.runner.credits - paid - Number(taxed),
+      before.runner.credits - paid - Number(taxed) - Number(loss),
     );
     expect(after.runner.clicks).toBe(before.runner.clicks - clicks);
     expect(after.runner.heap.includes(source)).toBe(hardware);
@@ -247,6 +251,7 @@ it.each([
           ...(taxed ? [cardPresentationsById[544]!.title] : []),
           cost,
           run,
+          ...(loss && scored ? [cardPresentationsById[30]!.title] : []),
           ...(die
             ? [
                 phrase(
@@ -266,6 +271,7 @@ it.each([
               ]
             : []),
           ...(die === 3 ? [] : [effect]),
+          ...(loss && !scored ? [cardPresentationsById[30]!.title] : []),
           ...(mode === "empty"
             ? [
                 phrase("runCreditAdvance", {
@@ -365,7 +371,7 @@ it.each([
           if (declared === fort)
             grouped[startIndex] = phrase("groupedActivatedRunStarted");
           if (die && die !== 3)
-            grouped[startIndex + 1] = phrase(
+            grouped[startIndex + (loss && scored ? 2 : 1)] = phrase(
               locked
                 ? "groupedCyberPsychosisRedirectProhibited"
                 : die === 1

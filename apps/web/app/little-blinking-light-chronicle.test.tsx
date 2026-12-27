@@ -1,3 +1,5 @@
+import { resource } from "../../../tests/chrysalid-matrix/headmaster/fixture";
+import { publicChronicleCardDefinitionIds } from "../features/chronicle/chronicle-public-card-ids";
 import { publicInstallationOf } from "../../../packages/engine/src/game/state/public-installation";
 import { markupText } from "../test-utils/markup";
 import { createTranslator } from "use-intl/core";
@@ -8,6 +10,7 @@ import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView, buildMatchPlayerOffer } from "@netgrid/engine";
 import {
   fixture,
+  assertReplay,
   offer,
   apply,
   choose,
@@ -226,3 +229,55 @@ it.each(["de", "en", "fr"] as const)(
     }
   },
 );
+
+it("keeps the breaker loss when the counter result replaces the choice row", () => {
+  const { state } = fixture([266, 226]);
+  resource(state, 1059, "markus");
+  const target = state.runner.rig.programs.find(id => state.cardInstances[id]!.definitionId === 226)!;
+  const opened = apply(state, offer(state, "runner", "continue_run"));
+  const used = choose(opened, target);
+  expect(used.runner.heap).toContain(target);
+  assertReplay(state, used);
+  for (const side of ["corp", "runner"] as const) {
+    const event = getPlayerView(used, side).publicEvents.at(-1)!;
+    expect(shouldSuppressChronicleEventItem(event)).toBe(true);
+    expect(event.publicPayload.resolvedEffects?.map(e => e.reason)).toEqual(expect.arrayContaining([
+      "installed_breaker_counter_result", "negative_installed_breaker_trashed",
+    ]));
+    for (const locale of ["de", "en", "fr"] as const) {
+      const t = createTranslator({
+        locale, messages: messages[locale], namespace: "Chronicle", onError(e) { throw e; },
+      }) as unknown as ChronicleTranslate;
+      const ids = publicChronicleCardDefinitionIds(event);
+      const cards = Object.fromEntries(listPublicCardViews().filter(c => ids.includes(c.cardDefinitionId)).map(c => [
+        c.cardDefinitionId, { title: c.localizations?.[locale]?.title ?? c.title },
+      ]));
+      const marker = t("details.breakerCounterResult", {
+        source: cards[1027]!.title, target: cards[226]!.title, amount: 1, total: 1,
+      });
+      const trash = t("details.negativeInstalledBreakerTrashed", {
+        source: cards[1059]!.title, breaker: cards[226]!.title,
+      });
+      for (const detailMode of ["simple", "medium", "full"] as const) {
+        const text = markupText(renderToStaticMarkup(
+          <IntlProvider messages={messages[locale]} locale={locale} timeZone="UTC" onError={e => { throw e; }}>
+            <ChroniclePanel events={[event]} side={side} displayMode="text-card" detailMode={detailMode}
+              cardLanguage={locale} cardDetailsById={{}} cardPresentationsById={cards} onFocusCard={() => {}} />
+          </IntlProvider>,
+        ));
+        expect(text.split(marker), text).toHaveLength(2);
+        expect(text.split(trash), text).toHaveLength(2);
+        // The panel displays the most recent consequence first.
+        expect(text.indexOf(trash), text).toBeLessThan(text.indexOf(marker));
+        expect(text).not.toMatch(/aufgefrischt|refreshed|renouvelés/iu);
+      }
+      const items = formatChronicleEffectItems(event, side, cards, t);
+      const titles = items.map(i => i.title);
+      expect(titles).toEqual(expect.arrayContaining([marker, trash]));
+      expect(titles.indexOf(marker)).toBeLessThan(titles.indexOf(trash));
+      expect(items.find(i => i.title === trash)?.cardDefinitionId).toBe(226);
+      expect(formatChronicleEvent(event, side, { translate: t, cardPresentationsById: cards }).title)
+        .toContain(trash);
+    }
+  }
+});

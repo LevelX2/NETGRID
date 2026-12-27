@@ -1,3 +1,4 @@
+import type { RunPaymentAction } from "../payment/run-credit-receipt";
 import { canonicalCapabilityId } from "@netgrid/cards/engine";
 import {
   isRemoteServerId,
@@ -301,7 +302,7 @@ export function payResourceSacrificeRemoteRun(
 }
 
 export function publicResourceSacrificeRemoteRunResult(
-  action: LegalAction,
+  action: RunPaymentAction,
 ): Pick<PublicEventPayload, "resourceSacrificeRemoteRun"> {
   const p = action.payload;
   const stage = p?.resourceSacrificeRemoteRunStage;
@@ -311,16 +312,13 @@ export function publicResourceSacrificeRemoteRunResult(
     typeof p.targetDefinitionId !== "number"
   )
     return {};
-  const serverId =
-    typeof p.serverId === "string" && isRemoteServerId(p.serverId)
-      ? p.serverId
-      : undefined;
+  const serverId = action.cardRunStart?.declaredServerId;
   return {
     resourceSacrificeRemoteRun: {
       sourceDefinitionId: p.sourceDefinitionId,
       paidResourceDefinitionId: p.targetDefinitionId,
       stage,
-      ...(serverId ? { serverId } : {}),
+      ...(serverId && isRemoteServerId(serverId) ? { serverId } : {}),
     },
   };
 }

@@ -1,0 +1,196 @@
+import { listPublicCardViews } from "@netgrid/cards/server";
+import { getPlayerView } from "@netgrid/engine";
+import type { GameState } from "@netgrid/shared";
+import { renderToStaticMarkup } from "react-dom/server";
+import { createTranslator } from "use-intl/core";
+import { IntlProvider } from "use-intl/react";
+import { expect, it } from "vitest";
+import {
+  apply, assertReplay, beginProgramme, finishRun, mainPosition, offer, runOn,
+} from "../../../../tests/chrysalid-matrix/headmaster/fixture";
+import * as rusty from "../../../../tests/chrysalid-matrix/rusty/fixture";
+import * as mateo from "../../../../tests/chrysalid-matrix/mateo-apprentice-incompetent/fixture";
+import * as jayne from "../../../../tests/chrysalid-matrix/jayne/fixture";
+import { markusFixture, markusRun } from "../../../../tests/chrysalid-matrix/markus-sysop/fixture";
+import { deriveOpponentActionCues } from "../../app/action-cues";
+import { accessibleCreditText } from "../../test-utils/markup";
+import { publicChronicleCardDefinitionIds } from "./chronicle-public-card-ids";
+import { formatChronicleEffectItems, formatChronicleEvent, type ChronicleTranslate } from "./chronicle";
+import { ChroniclePanel } from "./ChroniclePanel";
+import de from "../../messages/de.json";
+import en from "../../messages/en.json";
+import fr from "../../messages/fr.json";
+
+const messages = { de, en, fr };
+const catalog = listPublicCardViews();
+type Start = (state: GameState) => GameState;
+
+function attempt(state: GameState, start: Start, die: number) {
+  if (!die) return start(state);
+  state.runnerCyberPsychosis = { sourceDefinitionId: 1308, markers: 1 };
+  for (let n = 0; n < 80; n++) {
+    state.seed = "reserved-run-" + n;
+    const after = start(state);
+    if (getPlayerView(after, "runner").publicEvents.at(-1)?.publicPayload.resolvedEffects?.some(
+      e => e.reason === "cyber_psychosis_run_die" && e.dieRoll === die,
+    )) return after;
+  }
+  throw Error("missing_reserved_run_roll");
+}
+
+function check(
+  state: GameState, start: Start, declared: string, sourceId: number | undefined, die: number, ordinal = 1,
+) {
+  const after = attempt(state, start, die);
+  const target = die === 1 ? "hq" : die === 2 ? "rd" : declared;
+  if (sourceId) expect(after.runner.clicks).toBe(state.runner.clicks);
+  if (after.run) expect(after.run.attackedServerId).toBe(target);
+  assertReplay(state, after);
+  for (const side of ["corp", "runner"] as const) {
+    const view = getPlayerView(after, side);
+    const event = view.publicEvents.at(-1)!;
+    const p = event.publicPayload;
+    expect(event.type).toBe("start_run");
+    expect(p.serverId).toBe(target);
+    if (!after.run) expect(p.result).toBe("ended");
+    if (sourceId === 1061) expect(p).toMatchObject({
+      distinctFortRunServerId: declared, distinctFortRunOrdinal: ordinal, distinctFortRunRemaining: 3 - ordinal,
+    });
+    if (sourceId === 1065) expect(p.storedAccessTrashServerId).toBe(declared);
+    if (sourceId === 1062) expect(p.resourceSacrificeRemoteRun?.serverId).toBe(declared);
+    if (sourceId === 1059) expect(p.strengthMarkerCentralRun?.serverId).toBe(declared);
+    if (sourceId === 1064) expect(p.resolvedEffects).toContainEqual(expect.objectContaining({
+      kind: "start_run", reason: "restricted_run_nontrace_damage_started",
+      serverId: declared, runId: event.stateVersionAfter,
+    }));
+    for (const locale of ["de", "en", "fr"] as const) {
+      const t = createTranslator({
+        locale, messages: messages[locale], namespace: "Chronicle", onError(e) { throw e; },
+      }) as unknown as ChronicleTranslate;
+      const ids = publicChronicleCardDefinitionIds(event);
+      const cards = Object.fromEntries(catalog.filter(c => ids.includes(c.cardDefinitionId)).map(c => [
+        c.cardDefinitionId, { title: c.localizations?.[locale]?.title ?? c.title },
+      ]));
+      const ctx = { translate: t, cardPresentationsById: cards };
+      const label = (id: string) => id.startsWith("r") && id !== "rd"
+        ? t("server.remote") + " " + id.slice(1) : t("server." + id);
+      function verify(text: string, grouped: boolean) {
+        expect(text.split(label(target)), text).toHaveLength(2);
+        if (grouped) expect(text).toContain(t("group.run", { server: label(target) }));
+        if (target !== declared) expect(text.split(label(declared)), text).toHaveLength(2);
+        const source = sourceId && cards[sourceId]!.title;
+        if (source) expect(text).toContain(source);
+        if (sourceId === 1064) expect(text).toMatch(/Trace-Subroutinen sind ausgenommen|except for traces|sauf les routines de Trace/u);
+        if (sourceId === 1062) expect(text).toMatch(/Agenden aber gestohlen|agendas can still be stolen|les Agendas peuvent être volés/u);
+        if (sourceId === 1059 && p.strengthMarkerCentralRun?.stage === "spent")
+          expect(text).toMatch(/ohne Stehlen oder Trash|without stealing or trashing|sans voler ni effacer/u);
+        if (sourceId === 1061) {
+          expect(text).toContain(String(ordinal));
+          expect(text).toContain(String(3 - ordinal));
+        }
+        if (die) {
+          const roll = cards[1308]!.title;
+          expect(text.split(roll), text).toHaveLength(2);
+          if (source) expect(text.indexOf(roll), text).toBeGreaterThan(text.indexOf(source));
+          if (die === 3) expect(text).toContain(t("details.cyberPsychosisJackOut", { source: roll, die }));
+          if (p.resolvedEffects?.some(e => e.reason === "negative_installed_breaker_trashed")) {
+            const trash = t("details.negativeInstalledBreakerTrashed", {
+              source: cards[1059]!.title, breaker: cards[597]!.title,
+            }).replace(/\.$/u, "");
+            expect(text.indexOf(trash), text).toBeGreaterThan(text.indexOf(cards[597]!.title));
+            expect(text.indexOf(roll), text).toBeGreaterThan(text.indexOf(trash));
+            expect(text.split(trash), text).toHaveLength(2);
+            expect(text).not.toMatch(/aufgefrischt|refreshed|renouvelés/iu);
+          }
+        }
+        if (p.runBecameSuccessful && !after.run)
+          expect(text).toContain(t("details.activatedRunCompleted"));
+      }
+      const title = formatChronicleEvent(event, side, ctx).title;
+      verify(title, false);
+      expect(formatChronicleEvent(event, side, { ...ctx, runGroupServerId: "r7" }).title).toBe(title);
+      if (target !== declared)
+        expect(formatChronicleEvent(event, side, { ...ctx, runGroupServerId: declared }).title).toBe(title);
+      if (locale === "de" && (sourceId || die || !after.run))
+        expect(formatChronicleEvent(event, side, { cardPresentationsById: cards }).title).toBe(title);
+      const cue = deriveOpponentActionCues({
+        viewerSide: side, playerView: view, events: [event], translate: t, includeOwnActions: true,
+        contextByEventId: { [event.eventId]: ctx },
+      })[0]!;
+      expect(cue.title).toBe(title);
+      expect(cue.sound).toBe(after.run ? "run_start" : p.runBecameSuccessful ? "run_success" : "run_stopped");
+      for (const detailMode of ["simple", "medium", "full"] as const) {
+        verify(accessibleCreditText(renderToStaticMarkup(
+          <IntlProvider locale={locale} messages={messages[locale]} timeZone="UTC" onError={e => { throw e; }}>
+            <ChroniclePanel events={[event]} side={side} displayMode="text-card" detailMode={detailMode}
+              cardLanguage={locale} cardDetailsById={{}} cardPresentationsById={cards} onFocusCard={() => {}} />
+          </IntlProvider>,
+        )), true);
+      }
+    }
+  }
+  return after;
+}
+
+it("binds the three programme actions to distinct declared forts", () => {
+  const f = mainPosition("three-forts");
+  const one = check(beginProgramme(f.state), s => runOn(s, "archives"), "archives", 1061, 0);
+  const two = check(finishRun(one), s => runOn(s, "hq"), "hq", 1061, 0, 2);
+  const three = check(finishRun(two), s => runOn(s, "rd"), "rd", 1061, 0, 3);
+  assertReplay(f.state, three);
+});
+
+it.each([1, 3, 5])("keeps the programme declaration before die %i", die => {
+  check(beginProgramme(mainPosition().state), s => runOn(s, "archives"), "archives", 1061, die);
+});
+
+it.each([0, 1, 2, 3])("identifies the stored trash action before die %i", die => {
+  check(rusty.bank(rusty.position().state), s => rusty.spend(s, "rd"), "rd", 1065, die);
+});
+
+it.each([0, 2, 3])("keeps the damage restriction on the paid action before die %i", die => {
+  const f = mateo.position();
+  check(mateo.bank(f.state, f.hardware), s => mateo.run(s, "archives"), "archives", 1064, die);
+});
+
+it.each([0, 1, 3])("keeps the ordinary start and die %i in the same entry", die => {
+  check(mateo.position().state, s => mateo.run(s, "archives", false), "archives", undefined, die);
+});
+
+it.each([0, 1, 3])("identifies both central marker actions before die %i", die => {
+  const f = markusFixture();
+  const ready = apply(f.state, offer(f.state, "runner", a =>
+    a.payload?.runnerAbility === "bank_strength_marker_central_run" && a.payload.targetCardId === f.breaker));
+  check(ready, s => apply(s, offer(s, "runner", a =>
+    a.payload?.strengthMarkerStoredGrant === true && a.payload.serverId === "rd")), "rd", 1059, die);
+  check(f.state, s => markusRun(s, f.markus, f.breaker), "rd", 1059, die);
+});
+
+it.each([0, 1, 3])("identifies both remote resource actions before die %i", die => {
+  const f = jayne.jayneFixture({ otherResource: true });
+  const remote = f.state.corp.servers.find(s => s.root.includes(f.remoteCard!))!.id;
+  const ready = apply(f.state, offer(f.state, "runner", a =>
+    a.payload?.runnerAbility === jayne.BANK && a.payload.targetCardId === f.sacrificed));
+  check(ready, s => apply(s, offer(s, "runner", a =>
+    a.payload?.resourceSacrificeStoredGrant === true && a.payload.serverId === remote)), remote, 1062, die);
+  check(f.state, s => apply(s, offer(s, "runner", a =>
+    a.payload?.runnerAbility === jayne.RUN && a.payload.targetCardId === f.sacrificed && a.payload.serverId === remote)),
+    remote, 1062, die);
+});
+
+it("trashes the breaker at negative strength before the run die interrupts the action", () => {
+  const f = markusFixture({ agenda: true });
+  const rig = getPlayerView(f.state, "runner").own.rig!;
+  f.state.cardInstances[f.breaker]!.strengthModifier -= rig.find(c => c.instanceId === f.breaker)!.strength!;
+  const after = check(f.state, s => markusRun(s, f.markus, f.breaker), "rd", 1059, 3);
+  expect(after.runner.heap).toContain(f.breaker);
+  const event = getPlayerView(after, "runner").publicEvents.at(-1)!;
+  expect(event.publicPayload.resolvedEffects).toContainEqual(expect.objectContaining({
+    reason: "negative_installed_breaker_trashed", cardDefinitionId: 597, amount: -1,
+  }));
+  const cards = Object.fromEntries(catalog.map(c => [c.cardDefinitionId, c]));
+  const t = createTranslator({ locale: "de", messages: de, namespace: "Chronicle" }) as unknown as ChronicleTranslate;
+  for (const translate of [t, undefined])
+    expect(formatChronicleEffectItems(event, "runner", cards, translate).map(item => item.title).join(" "))
+      .not.toContain("aufgefrischt");
+});

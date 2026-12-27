@@ -1,4 +1,5 @@
 import { cardRunOpening } from "./card-run-opening";
+import { isNegativeBreakerTrash } from "./accessed-ice-installation";
 import { hasRunPaymentContext } from "./run-credit-payment";
 import { isPaymentSupport } from "./payment-support";
 import { breakerPause, hasPumpDebt } from "./breaker-payment";
@@ -25,7 +26,8 @@ export function formatChronicleEvent(
   if (
     context.translate ||
     hasRunPaymentContext(event) ||
-    opening?.roll || opening?.ended ||
+    opening?.reserved || opening?.roll || opening?.ended ||
+    event.publicPayload.resolvedEffects?.some(isNegativeBreakerTrash) ||
     event.publicPayload.requiredInstallRun === "start" ||
     event.publicPayload.runnerEndRunPairReceipt !== undefined ||
     event.publicPayload.runnerEndRunPairCompleted === true ||

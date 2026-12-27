@@ -1,0 +1,67 @@
+import type { PublicGameEvent } from "@netgrid/shared";
+import { cardDefinitionIdValue } from "../../cards/card-definition-id";
+import { publicCardTitle } from "../../cards/public-card-presentation";
+import type { cardRunOpening } from "./card-run-opening";
+import { chronicleServerLabel } from "./chronicle-public-location";
+import { chronicleResourceSacrificeRemoteRun } from "./resource-sacrifice-remote-run";
+import type { ChronicleContext, ChronicleTranslate } from "./types";
+
+/** The grant is spent on the declared fort. A die can change the attacked
+ * fort afterwards. Present the grant before any roll or immediate result. */
+export function reservedRunStartTitle(
+  event: PublicGameEvent,
+  context: Omit<ChronicleContext, "side"> & { translate: ChronicleTranslate },
+  opening: NonNullable<ReturnType<typeof cardRunOpening>>,
+  actionTitle: string,
+): string {
+  const p = event.publicPayload;
+  const t = context.translate;
+  const declared = opening.redirectedFrom ?? p.serverId;
+  const name = (id: unknown) => {
+    const title = publicCardTitle(cardDefinitionIdValue(id), context.cardPresentationsById);
+    if (!title) throw Error("chronicle_reserved_run_card_unbound");
+    return title;
+  };
+  const target = (id: unknown) => {
+    if (typeof id !== "string" || id !== declared)
+      throw Error("chronicle_reserved_run_declaration_unbound");
+    return chronicleServerLabel(id, t);
+  };
+  const grouped = !opening.redirectedFrom && declared != null && declared === context.runGroupServerId;
+  if (p.distinctFortRunProgrammeStage === "run_started") {
+    const ordinal = p.distinctFortRunOrdinal;
+    const remaining = p.distinctFortRunRemaining;
+    if (typeof ordinal !== "number" || typeof remaining !== "number")
+      throw Error("chronicle_reserved_run_count_unbound");
+    return t(opening.redirectedFrom ? "details.runnerProgrammeDeclared" :
+      grouped ? "details.groupedRunnerProgrammeRun" : "details.runnerProgrammeRun", {
+      title: name(p.runnerConnectionProgrammeDefinitionId),
+      ordinal, remaining, server: target(p.distinctFortRunServerId),
+    });
+  }
+  if (p.storedAccessTrashStage === "run_started")
+    return t(grouped ? "details.groupedStoredAccessTrashRun" : "details.storedAccessTrashRun", {
+      title: name(p.storedAccessTrashSourceDefinitionId), server: target(p.storedAccessTrashServerId),
+    });
+  if (opening.restriction)
+    return t(grouped ? "details.groupedHardwareTrashRunStarted" : "details.hardwareTrashRunStarted", {
+      source: name(opening.restriction.sourceDefinitionId), server: target(opening.restriction.serverId),
+    });
+  const sacrifice = p.resourceSacrificeRemoteRun;
+  if (sacrifice && sacrifice.stage !== "banked") {
+    target(sacrifice.serverId);
+    return chronicleResourceSacrificeRemoteRun(p, context).join(" ");
+  }
+  const marker = p.strengthMarkerCentralRun;
+  if (marker && marker.stage !== "banked") {
+    const source = name(marker.sourceDefinitionId);
+    const server = target(marker.serverId);
+    if (marker.stage === "spent")
+      return t(grouped ? "details.groupedStrengthMarkerCentralRunSpent" : "details.strengthMarkerCentralRunSpent",
+        { source, server });
+    return actionTitle + " " + t("details.strengthMarkerCentralRun", {
+      source, breaker: name(marker.breakerDefinitionId),
+    });
+  }
+  return actionTitle;
+}

@@ -13,7 +13,7 @@ export type RunPaymentAction = LegalAction &
     cardRunStart?: Pick<
       RunState,
       "runId" | "attackedServerId" | "accessServerOverride"
-    >;
+    > & { declaredServerId: RunState["attackedServerId"] };
   };
 
 export function recordRunCreditPayment(
