@@ -157,3 +157,62 @@ Für eine Wiederholung das Werkzeug auf beiden Ständen mit demselben
 freien Namen und zuerst `before`, danach `after` ausführen.
 Die Ausgangsfassung des Werkzeugs muss hierfür auch vor dem Umbau
 verfügbar sein.
+
+## 8.4 · Früherer Einbau in der privaten H-Variante D1a
+
+**Entscheidung.** Der frühe Einbau erreicht erstmals den Vergleich in
+zwei Fenstern derselben Partie. Das genügt zum Nachweis des Angebots.
+Für eine andere Spielweise fehlen ein geänderter Befehl und ein
+beobachtbarer Vorteil auf weiteren Listen. D1b bleibt aus.
+
+Der private Schalter `earlierAgenda` verlangt das vollständige H und
+schließt den früheren Versuch `plannedHqDraw` aus. Bei zwei oder drei
+verbleibenden Klicks prüft der [Wertungsplan](../../../packages/ai/src/corp/score/score-discovery.ts)
+zusätzlich den Einbau, der am erhöhten Zugriff scheitert. Dafür müssen
+beide Zugriffslagen bekannt und ohne unmittelbar möglichen Diebstahlsieg
+sein. Die [erneute Planung](../../../packages/ai/src/corp/score/score-project-signals.ts)
+behält Kosten, Fristen, Fortschritt, Ortsbindung und Schutzbedarf bei.
+Der reguläre letzte Klick und die Oldboy-Auswahl bleiben unverändert.
+
+Der [Vergleich](../../../packages/ai/src/simulation/corp-plan-competition.ts)
+nutzt die bereits vorhandenen Preise für abgeschlossene Zugfolgen.
+Da die lineare Bewertung am Ende das beste Wertungsprojekt heranzieht,
+muss bei jedem neuen Weg genau die betrachtete Agenda am gebundenen
+Ort das einzige eingebaute Wertungsprojekt sein. Bei einer anderen,
+fehlenden oder zweiten Agenda bleibt der Versuch offen. Die [Gegenprobe](../../../packages/ai/src/simulation/corp-earlier-agenda.native.test.ts)
+prüft diese Grenzen sowie fortbestehende Angebote, Preise und Bindungen.
+Die Schutzprüfung nutzt den Wertungszeitplan desselben Endes.
+Eine Verfügbarkeit im Deck nach First Blood würde die Bindung an
+den tatsächlichen Einbau und die verfügbare Finanzierung nicht belegen.
+
+| C3-Entscheidung | Bisherige Angebote | Zusätzliches Angebot | Ausgeführt |
+| --- | --- | --- | --- |
+| 38/120 | Grundgeld und ICE in r1 jeweils −9 | Einbau in r1 mit −17,5 | ICE in r1 |
+| 38/131 | Grundgeld und Einbau in r2 jeweils +4 | Einbau in r1 mit −17,5 | Einbau in r2 |
+
+In 38/120 enthalten die bisherigen Angebote jetzt auch die Möglichkeit,
+die Agenda in HQ zu behalten. Die vier Einheiten dafür stehen sowohl am
+Anfang als auch am Ende. Die Differenz bleibt gleich. In 38/131 ändert
+sich der Listenindex des bisherigen Einbaus. Seine Bindung bleibt gleich.
+Für die neue Route in r1 lässt sich jeweils die Wertung im nächsten
+Zug finanzieren. Die Vorschau weist in beiden Endstellungen für r1 eine
+Zugriffswahrscheinlichkeit von 1 aus.
+Die Route unterliegt schon nach Punkten. Ein späteres Veto gegen
+das beste Angebot ist in diesen beiden Fällen nicht zu beobachten.
+
+Die [Auswertung](../../../scripts/meister-angebot/d1a.mts) vergleicht
+die elf Verläufe aus 8.1 bis zur ersten Abweichung. Sie prüft die
+Schalter, die gemeinsamen Eingaben, die bisherigen Angebotsbindungen
+und ihre Preise. Alle 1.881 Befehle mit Bindungen und Auflösungen
+sowie die Endhashes stimmen überein. Kein bisheriges Angebot oder
+Wechsel entfiel. Die beiden Kontrollverläufe am Aktionslimit bleiben
+Teilverläufe. In [9.2](meister-gegenwege.md) variiert die Wahl erst
+bei 38/121, also nach dem in beiden Fassungen ausgeführten ICE-Einbau.
+Diese Gegenwege messen keine Wirkung der neuen Option bei 38/120.
+
+```powershell
+node --import tsx scripts/meister-angebot/d1a.mts check early-2
+```
+
+Zum erneuten Aufzeichnen `run` mit einem freien Namen verwenden.
+Die ursprünglichen elf H-Kontrollen aus 8.1 bleiben die Grundlage.

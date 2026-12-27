@@ -54,13 +54,22 @@ export function config(id: string) {
   } as const;
 }
 
-export function run(id: string, details: boolean, maestro = true) {
+export function run(
+  id: string,
+  details: boolean,
+  maestro = true,
+  earlierAgenda = false,
+) {
+  assert(!earlierAgenda || maestro);
   const configForGame = config(id);
   const commands: ReturnType<typeof recordCommand>[] = [];
   const frames: CorpStrategyBatch[] = [];
+  const competition = earlierAgenda
+    ? { ...maestroPlanCompetition, earlierAgenda: true as const }
+    : maestroPlanCompetition;
   const game = simulateAiGame({
     ...configForGame,
-    ...(maestro ? { corpOrderTrial: maestroPlanCompetition } : {}),
+    ...(maestro ? { corpOrderTrial: competition } : {}),
     ...(details ? { corpDecisionDetails: true } : {}),
     corpStrategyCapture(b) {
       frames.push(b);
@@ -107,6 +116,7 @@ export function run(id: string, details: boolean, maestro = true) {
     id,
     maestro,
     config: hash(configForGame),
+    ...(earlierAgenda ? { competition } : {}),
     audit,
     windows,
     actions: game.actions,

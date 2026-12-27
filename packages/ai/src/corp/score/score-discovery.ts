@@ -73,10 +73,11 @@ import type { CorpAgendaWindowObserver } from "./score-agenda-window-comparison"
 export function contestedInstallCandidates(
   input: AiDecisionInput,
   projects: readonly CorpScoreProjectSignal[],
+  earlier = false,
 ) {
   const { own, stateVersion } = input.playerView;
   if (
-    own.clicks !== 1 ||
+    (own.clicks !== 1 && !(earlier && (own.clicks === 2 || own.clicks === 3))) ||
     own.installRezOnlyCredits ||
     own.corpEndTurnCreditObligation?.creditsDue
   )

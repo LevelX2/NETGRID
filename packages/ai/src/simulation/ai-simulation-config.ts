@@ -90,6 +90,8 @@ export type AiSimulationConfig = {
         scoreHorizon?: true;
         /** C3 only. Keep the prior income plan across a shared planned draw. */
         plannedHqDraw?: true;
+        /** D1a only. Try the score owner's additional offer before the last click. */
+        earlierAgenda?: true;
       };
   /** Reviewed hypotheses for the private offer observation only. */
   corpStrategyAdvice?: import("./corp-offer-deck").CorpReviewedDeckAdvice;

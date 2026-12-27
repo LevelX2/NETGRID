@@ -465,8 +465,11 @@ export function createAiGameSimulator(
       corpOrderTrial &&
       (!corpStrategyCapture ||
         (chooseIce && config.corpControllerMode === "random_legal_bot") ||
-        ("plannedHqDraw" in corpOrderTrial &&
-          (corpOrderTrial.plannedHqDraw !== true ||
+        (("plannedHqDraw" in corpOrderTrial || "earlierAgenda" in corpOrderTrial) &&
+          (("plannedHqDraw" in corpOrderTrial && "earlierAgenda" in corpOrderTrial) ||
+            ("plannedHqDraw" in corpOrderTrial
+              ? corpOrderTrial.plannedHqDraw !== true
+              : corpOrderTrial.earlierAgenda !== true) ||
             Object.entries(maestroPlanCompetition).some(
               ([key, value]) => Reflect.get(corpOrderTrial, key) !== value,
             ))) ||
