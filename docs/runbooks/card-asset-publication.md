@@ -8,6 +8,47 @@ bindet einen geprüften Stand an eine Softwareversion.
 
 ## Veröffentlichter und anonym geprüfter Bestand
 
+### Zweite Auswahl vom 27.12.2026
+
+[Spielbilder v2](https://github.com/LevelX2/NETGRID-Assets/releases/tag/assets-game-v2)
+und [Produktionsbilder v2](https://github.com/LevelX2/NETGRID-Assets/releases/tag/assets-production-v2)
+ersetzen 20 Illustrationen und die zugehörigen 60 Kartenansichten in
+DE, EN und FR. Alle übrigen Bindungen stimmen mit v1 überein. Eine
+Neuinstallation bezieht die drei bisherigen Archive weiterhin über
+ihre festen v1-Tags. Jeder v2-Tag liefert einen Index und ein neues Archiv.
+
+| Datei | Byte | SHA-256 |
+| --- | ---: | --- |
+| `assets-game-v2.index.json` | 2.348.440 | `23bf5487b795753e08991a4ce4c0ccf6cf726884d3bf90b3feb3e35d5cb47a98` |
+| `assets-game-v2-part-0001.zip` | 37.930.070 | `1d58c5c6426f6489013c0a87dce6bd6e2aef94979d2a7505cfb2c27f85134bb6` |
+| `assets-production-v2.index.json` | 1.098.780 | `e5525ebc9fe27179d6e9c1700e7a9659e35ebf7125137d486d48068eed51746c` |
+| `assets-production-v2-part-0001.zip` | 65.916.698 | `dd6d91e769a88ba519562958a43d843ac4f06062c2a6a50bb40b95f522d411e0` |
+
+Beide unveränderlichen Tags zeigen auf den Asset-Commit
+`5f71e274a58f2b06aa16bd21da0c0001bfad4ff1`. Die NETGRID-Bildbasis ist
+`ce00bf019ba604c498b794e5a288a78eaf6f0ade`. Der lokale Plan hat SHA-256
+`35a8ae3ac568c0b819efa28c9877e4183048912cd19c6ba80714a2a3afd28100`.
+GitHub veröffentlichte die Releases 499605309 und 499605651 um
+13:54:34 und 13:54:38 UTC. Beide Attestierungen sind bestätigt.
+Vor der Veröffentlichung wurden die vier Dateien aus den Entwürfen
+zurückgeladen und mit den v1-Archiven vollständig geprüft.
+
+Der anonyme Abruf im frischen Text-Checkout ohne verwaltete Kartenbilder
+lieferte 1.639.542.954 Byte für das Spiel und 2.797.680.792 Byte für die
+Produktion. ZIP-Prüfung, Rekonstruktion und Offline-Prüfung bestätigten
+2.930 und 983 Bindungen mit jeweils ebenso vielen Inhaltshashes.
+Die Aktualisierung von v1 übertrug einschließlich der Indizes nur
+107.293.988 Byte. Beim erneuten Bezug waren es 0 Byte.
+
+Die private lokale Sicherung enthält den Plan, beide Indizes und alle
+fünf benötigten Archive. Die Rücksicherung und die vollständige Prüfung
+beider Pakete waren erfolgreich. Die Sicherungsliste hat SHA-256
+`1a7a467c1cd8b6dfa77dcd464e6d0f06533daacbf9714a31b9f6bedc96453bc8`.
+Eine externe private Sicherung der neuen Dateien ist für eine spätere
+Softwareauslieferung noch separat nachzuweisen.
+
+### Erstveröffentlichung vom 25.12.2026
+
 Die folgende Referenz gilt für die Erstveröffentlichung vom 25.12.2026
 in [LevelX2/NETGRID-Assets](https://github.com/LevelX2/NETGRID-Assets).
 

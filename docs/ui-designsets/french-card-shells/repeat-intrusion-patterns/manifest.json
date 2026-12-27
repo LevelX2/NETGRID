@@ -248,11 +248,11 @@
       "collectorNumber": "RIP-C019",
       "title": "Fil de détente électrifié",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-c019.png",
-      "artSHA256": "b1c052be49003b84df8c7bfb94c83c0e76bf8023ffc8b4b55a78a25d33349e0c",
+      "artSHA256": "307a231dc35aeb818a57ff3bee91d34913311406c126801c5a3f8abc673d25d5",
       "frenchRulesSHA256": "128a731f97251e1284c016d4e5b3d3f7bf6b2a466cb4854b7978cbbba550393e",
       "printedSpecSHA256": "ab5561c2ae4a1ed5015f6129e9a88f48d78394018d72e8ffbf1a1841320b9f59",
       "file": "repeat_intrusion_patterns_rip-c019-fr-sans-titre.webp",
-      "sha256": "53de237e1e0e87de0059f820924bcfd42805ceade88796de960960abab7f15fd",
+      "sha256": "4a68c8f1019b84e6999b0d13729d71fbafb1fa8feb1df4efb56677ec7b583205",
       "ruleFont": 36
     },
     {
@@ -274,11 +274,11 @@
       "collectorNumber": "RIP-C021",
       "title": "Gladiateur 2.0",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-c021.png",
-      "artSHA256": "da76ba662c8aec175748e625dbf8a1928859e7d4d4c2838f5d2c004cd97fe8c3",
+      "artSHA256": "1fe330ec47e57ea5e16cbf7dfa5213d3646ab59f8ffff3bd4de92de245d97653",
       "frenchRulesSHA256": "a48be1040686c5151642dce638bfa5813a0aeaaa84962e1d6ae7d93795ffe9c1",
       "printedSpecSHA256": "af72505cd40ff6507df65846a8bddd1955e0cca487f1ba8c5eb4a2ce6cfa7591",
       "file": "repeat_intrusion_patterns_rip-c021-fr-sans-titre.webp",
-      "sha256": "de9f333eb4c7f66c4f2f1eda3b9145af3720f290909a483c9109b032c841644e",
+      "sha256": "782b7cb0e3cab404d5a3f9f601529d5d73045dd96480e85f9f47b84a272a5494",
       "ruleFont": 36
     },
     {
@@ -430,11 +430,11 @@
       "collectorNumber": "RIP-C033",
       "title": "Cadenas",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-c033.png",
-      "artSHA256": "e5257d2a8c3fddefdfdde6ecd53b9526c9e51db44ed6cae4589b4ae32afa8a49",
+      "artSHA256": "c99423cf01b33fe8c257380760712e58b37365b96d40863501d68fd26b767cc1",
       "frenchRulesSHA256": "d34b048d6686ab46eb782060a6a1a2ff9eb0ec3cde059b613687d51f38abe69c",
       "printedSpecSHA256": "f457ead88f1d23d76c953ab2f92ed42305103b57638d2f248e279cac454d2f74",
       "file": "repeat_intrusion_patterns_rip-c033-fr-sans-titre.webp",
-      "sha256": "79a231af711309f9a701147f07f1b0087d4b13747a3b5e94bc2e8c6e0b52b653",
+      "sha256": "056b3fdc18362dd6b4ae3b22f70d3de3e0d53c13c30854b6bb6f7cf13ca1a29d",
       "ruleFont": 36
     },
     {
@@ -456,11 +456,11 @@
       "collectorNumber": "RIP-C035",
       "title": "Clôture à piquets",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-c035.png",
-      "artSHA256": "59a43fc0f7418ff771e8ea3062744ec7a7e860cab857e561b6b342816bb6da0c",
+      "artSHA256": "70713100555cff8516ca3561d1dfa07e2333c00adc049d2f9fa30fc8e6a26cfb",
       "frenchRulesSHA256": "a21e7c8fbafc3d57cf945ce147e3c18060f294ce9de830bf4781195b080de4e7",
       "printedSpecSHA256": "c89bf059f06fea55f5470cf5d1db7634e29470a5f03b0789865d78eac913df60",
       "file": "repeat_intrusion_patterns_rip-c035-fr-sans-titre.webp",
-      "sha256": "70a32d28bc4cd33acdc6c35628c75cdd7bd5a78bfede749415334c63c3a41986",
+      "sha256": "d2a0e22b26f85ed10243a5800eecf1b654d0904bb70345e46cac29d59074e3b9",
       "ruleFont": 36
     },
     {
@@ -989,11 +989,11 @@
       "collectorNumber": "RIP-C076",
       "title": "Réseau de Shanghai",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-c076.png",
-      "artSHA256": "8a48c4c170639c48cb81f957d0818f7841061db0899c235fc58e151e731a183e",
+      "artSHA256": "a54e9eb9ef6bd186432f74e33fcf414de787f76bd532b558a9a0aa7d29549b52",
       "frenchRulesSHA256": "ed3f19c1573f8ca335e238f8351e5d1179cc7637007c5e74bda1b7fb434532a5",
       "printedSpecSHA256": "1d46d5ba21f75ac32d1df23aa2665799aef6f508f52a891316ac63dd1e5718e5",
       "file": "repeat_intrusion_patterns_rip-c076-fr-sans-titre.webp",
-      "sha256": "7c2cf0e399274b996930d52001c2a53a17e7d2c701dd0b303f3afc5a65fb3745",
+      "sha256": "621b8d0fbf015a9faeeaf70cc6cdd4c65fabcfb938697ab2580b7d9c8f67fdd8",
       "ruleFont": 34.5
     },
     {
@@ -1431,11 +1431,11 @@
       "collectorNumber": "RIP-R033",
       "title": "Demande de rapport d’état",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-r033.png",
-      "artSHA256": "cd9515661bfd43804001b4cc60f1600a184fd53638952389e2218db6a3daafd5",
+      "artSHA256": "c6cb9863e795cbd1a78614cba7ea7360ab8f1fb26427b467bd2b554b602e18a4",
       "frenchRulesSHA256": "6b8f66aceb26c60f376024840f1e8d1a3237ed6b7f6411cb64ae15a9e547478c",
       "printedSpecSHA256": "c4d3d81953c8a30b1352a46caea48e3f5c54147700c8cf390a4efcea5c1041eb",
       "file": "repeat_intrusion_patterns_rip-r033-fr-sans-titre.webp",
-      "sha256": "2a2bf78e3770c71a61fc1fdad3a29af20eb5393b933d83041e334ec708233d11",
+      "sha256": "d1db68801e865b30515b738322f266d3cd9b8c85e6f93ca05887a385ca96a5d2",
       "ruleFont": 36
     },
     {
@@ -1483,11 +1483,11 @@
       "collectorNumber": "RIP-R037",
       "title": "Adaptek™ 2100",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-r037.png",
-      "artSHA256": "8b18d0b88da07fb2b412eaa3bdc21f0673d6a361a9aec274fffab4cb3941a253",
+      "artSHA256": "55b098cf5a3890fd4b63dc875fa2da5db3c3203a040b603a664e1da8e55068e5",
       "frenchRulesSHA256": "e5aac5b093868472f42b7b58c4f68742220028facee5c1e26aff1de3ccca3dbc",
       "printedSpecSHA256": "f9691b529da67b7ddd511b85cde0c5b4c431445a37323496b12e8ab651a433d8",
       "file": "repeat_intrusion_patterns_rip-r037-fr-sans-titre.webp",
-      "sha256": "9de83d0c2c028454963140ff3bfc618456422aa96ccc3e6d757c3a9a64d4fea5",
+      "sha256": "9f0dacf6204e093b482b98a11af639ab2450a05bd259a24560502fc26bd7f12a",
       "ruleFont": 36
     },
     {
@@ -1769,12 +1769,12 @@
       "collectorNumber": "RIP-R059",
       "title": "Licence Infocomp",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-r059.png",
-      "artSHA256": "b84e5735ee1a15ef9e30f6630eda82a37258f5f50940958e1c42ce9ab91571cc",
+      "artSHA256": "ba68584b6541bbe1f43c59bf90af6d8291ca9178b6e594fb3135301d71825361",
       "frenchRulesSHA256": "a2ac87d538669990503bfb4332ba66e2ba92cb5c5adb9ef9951c4ba36c25f6b1",
       "printedSpecSHA256": "b01ccf289d0d8c2e5805e023b21b9a983c4538e4d3fb00c8d792780be7d43d2b",
       "file": "repeat_intrusion_patterns_rip-r059-fr-sans-titre.webp",
-      "sha256": "fb87e11265173c7fa44b31a7adcdd43dc7c630e882618094103f7ae6f37decfc",
-      "ruleFont": 30
+      "sha256": "3990b34d58f98f6cb07aec6c95241d3904147f3bf9fcfa7e939d1ae93a7be597",
+      "ruleFont": 29.5
     },
     {
       "cardDefinitionId": 1314,
@@ -1912,11 +1912,11 @@
       "collectorNumber": "RIP-R070",
       "title": "Le théâtre européen",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-r070.png",
-      "artSHA256": "9df8cd0d0f795903b80e17fa35852334055535f2d7fb0b4884c89450f8afb088",
+      "artSHA256": "8411b17ce7c32bb5b2878b307097ef471416adbca565e10c7d69f22eae52e3cb",
       "frenchRulesSHA256": "e586dd548ea97ae046ef710642e04cd5ec17475a9276257d630114cafc33f3ee",
       "printedSpecSHA256": "6bf2012c07c4a25bb7e2e1b6be2cc934ef49d61ed4a27111f4c2b40a3493692f",
       "file": "repeat_intrusion_patterns_rip-r070-fr-sans-titre.webp",
-      "sha256": "b05dcfede9473c7b53643128dd77a3ca551b092ff1ea95e697eddfcccf4e4ba8",
+      "sha256": "cb71b69e73c68fc7ab7054d4136bb71a9b7c255caaea83c13f53392aeb5d9cf6",
       "ruleFont": 33
     },
     {

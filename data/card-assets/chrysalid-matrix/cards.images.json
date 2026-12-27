@@ -2,7 +2,7 @@
   "schemaVersion": "generated-set-card-images-v1",
   "setId": "chrysalid-matrix",
   "imageFormat": "full_card",
-  "frameSHA256": "c2665ba0c3481f390557b07ad578be034a26eabe042bf73941d40c4fde5ff6b0",
+  "frameSHA256": "8e549c492073b714203f0608ef615943b363f6daa79858fbd27cde27f66b1123",
   "cards": [
     {
       "cardId": 1001,
@@ -506,22 +506,22 @@
         "en": "Hecate",
         "fr": "Hécate"
       },
-      "artworkSHA256": "5ddcac2d0307043da500a1f8f39d9ec8d00f084bf4e478895eb56afa9b213306",
+      "artworkSHA256": "a342fa40e71682e7774fa297b64faac59b4b0ce19452075e000f6fdda01b175a",
       "printedSpecSHA256": "19c2ae74689f81f878c3022242ced76ce4560d546993d2c02e634ad2b09a7a71",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c020-de-4ced870d43365e0a.webp",
-        "sha256": "4ced870d43365e0aa6b8f902b162320b27a50ea9a911e18ee20290f51780b351",
-        "byteSize": 630050
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c020-de-d99573dbbd2f4659.webp",
+        "sha256": "d99573dbbd2f4659bd01bf797aaa11c6724bbb3d1d108e31f065dc60b6d317b5",
+        "byteSize": 669426
       },
       "en": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c020-en-25b19c56c11d118d.webp",
-        "sha256": "25b19c56c11d118d63bd987e59a27515e998a08546027de2b52145af78833c28",
-        "byteSize": 627984
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c020-en-8b628145337b8776.webp",
+        "sha256": "8b628145337b87764ab461390d1dd01360eed34f590787ece7ed314835e053a6",
+        "byteSize": 668152
       },
       "fr": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c020-fr-aac650a1cd6dad1d.webp",
-        "sha256": "aac650a1cd6dad1d294d5837d1e08219c76282f68344c09fc708f70948917a28",
-        "byteSize": 623856
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c020-fr-c3b965128c2ccde9.webp",
+        "sha256": "c3b965128c2ccde9c5d4ffd1c700d198aec320de53d9349784f4f9af5672698e",
+        "byteSize": 669688
       }
     },
     {

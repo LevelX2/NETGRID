@@ -209,11 +209,11 @@
       },
       "artwork": {
         "file": "art/onr_v1_080_core-command-jettison-ice.png",
-        "sha256": "eca334fba10647134e885cf7ad75f4b1b89d6ef43da95eda2633852d4bcf99c8"
+        "sha256": "f0a3b6482a0f96a0f1207c730e308eadd8c5892536f83e9a84087e58ded4e668"
       },
       "de": {
-        "file": "generated-runner-preps/onr_v1_080_core-command-jettison-ice-de-5246ba3c4f5bf8f1.webp",
-        "sha256": "5246ba3c4f5bf8f18ab37016638cd95e56fbc3cea5be6360ec7edde44b2b5991",
+        "file": "generated-runner-preps/onr_v1_080_core-command-jettison-ice-de-d3c0398a83405ef7.webp",
+        "sha256": "d3c0398a83405ef7680b7c05586e0077a957b332679d1e029fa428c8fa947adf",
         "layout": {
           "ruleFont": 36,
           "titleFont": 50,
@@ -222,11 +222,11 @@
           "limit": 977,
           "lineCount": 5
         },
-        "byteSize": 752218
+        "byteSize": 534924
       },
       "en": {
-        "file": "generated-runner-preps/onr_v1_080_core-command-jettison-ice-en-689846739ca7b28d.webp",
-        "sha256": "689846739ca7b28d3819561b7ccce7e022f3d6f26fe25301cbf8b5a2fe66e95c",
+        "file": "generated-runner-preps/onr_v1_080_core-command-jettison-ice-en-37e04ab723373097.webp",
+        "sha256": "37e04ab723373097bf32b84fa1d9d185bd40414a483e541a5a57a5702e5577ab",
         "layout": {
           "ruleFont": 36,
           "titleFont": 45,
@@ -235,12 +235,12 @@
           "limit": 977,
           "lineCount": 4
         },
-        "byteSize": 744716
+        "byteSize": 528996
       },
       "fr": {
-        "file": "generated-runner-preps/onr_v1_080_core-command-jettison-ice-fr-60df9f0806546494.webp",
-        "sha256": "60df9f08065464942a20d807570eb38c2df6cd96f95125066697a25e8eab2d12",
-        "byteSize": 740150
+        "file": "generated-runner-preps/onr_v1_080_core-command-jettison-ice-fr-b00243facbbebb06.webp",
+        "sha256": "b00243facbbebb06cc9f620324cfbc70ba2e6e2826737d2ace7e7615413c1af9",
+        "byteSize": 534750
       }
     },
     {

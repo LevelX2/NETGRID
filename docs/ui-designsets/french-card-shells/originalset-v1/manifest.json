@@ -833,11 +833,11 @@
       "collectorNumber": "064",
       "title": "Skivviss",
       "art": "data/card-assets/runner-programs/art/onr_v1_064_skivviss.png",
-      "artSHA256": "60bdf2919e657d95b271bab2fe933b9d728bc4cfb16cca2f348515f6ba909edc",
+      "artSHA256": "1250e0c769cf8f8e09f7c7518e5da29dcb293c6ecea45f4b0e3f3ef953e10bb3",
       "frenchRulesSHA256": "fba16e931a73f82b74d1425d064251158b41118aa300071cc024dc490d71820c",
       "printedSpecSHA256": "bd000c48cddd235050c620d483b3ed797acbdb983c54373add30328630949856",
       "file": "onr_v1_064_skivviss-fr-sans-titre.webp",
-      "sha256": "969dad64f9b50fa46f4b9454a116989dcdfa5bd065fd72136c40c5c019d68de3",
+      "sha256": "ae36be55514d158c38268f892bfc6157ad86c6d595e673d7d4156a5d197f4584",
       "ruleFont": 36
     },
     {
@@ -1041,11 +1041,11 @@
       "collectorNumber": "080",
       "title": "Commande centrale : largage de glace",
       "art": "data/card-assets/runner-preps/art/onr_v1_080_core-command-jettison-ice.png",
-      "artSHA256": "eca334fba10647134e885cf7ad75f4b1b89d6ef43da95eda2633852d4bcf99c8",
+      "artSHA256": "f0a3b6482a0f96a0f1207c730e308eadd8c5892536f83e9a84087e58ded4e668",
       "frenchRulesSHA256": "e57e21aee7e8da8ebf8fcc6587955bec9a695dca64f127de1b67faaec3ad737b",
       "printedSpecSHA256": "bb2071c4d8bc811eeacbda735d1c97c538b8cdc877b93756d6f2ce5a2d2416c5",
       "file": "onr_v1_080_core-command-jettison-ice-fr-sans-titre.webp",
-      "sha256": "b65dfd23678547c058ad4ab8839b75a2d43bff477d14ed4f646933bc527062b3",
+      "sha256": "ca4f53b772ba1ae3241062d384f3df2fae90a870e218edc48083601ae8116d15",
       "ruleFont": 36
     },
     {
@@ -1665,11 +1665,11 @@
       "collectorNumber": "128",
       "title": "Tampons antisurtension « Green Knight »",
       "art": "data/card-assets/runner-hardware/art/onr_v1_128_green-knight-surge-buffers.png",
-      "artSHA256": "3809c6005385885f0c62a40fcb3a0922826580161095f962ffffaaf5640bec0f",
+      "artSHA256": "9c254ca5748a86ad84cafdd46d2c17028b4a282548f52c4dcea0edf2b402a38b",
       "frenchRulesSHA256": "240ed2655538af63928ee3f5cc53705c327a808144cc474074c8bcd2533ecd19",
       "printedSpecSHA256": "3e6624a30068f3aab7c570c5b63b7f1cda5d57acea15c0661008c3d97cfeb1dd",
       "file": "onr_v1_128_green-knight-surge-buffers-fr-sans-titre.webp",
-      "sha256": "60469132505a8289bc3c0d6b33899a58bcb4b358c0f76ab82d02814d267c6f6d",
+      "sha256": "df593ba9442c5e695f367bddd073b64b45d8b5d9cf22d7e3b3e5301477129091",
       "ruleFont": 36
     },
     {
@@ -1873,11 +1873,11 @@
       "collectorNumber": "144",
       "title": "Puce mémoire Tycho",
       "art": "data/card-assets/runner-hardware/art/onr_v1_144_tycho-mem-chip.png",
-      "artSHA256": "e11850688a486b7ce01d38d35944bf9ec1a88ec9f9593aac0cacb5d48ac3ba17",
+      "artSHA256": "a5c1a9d826a08f7a9f40be00442715da6c073d6ec3318bfe2d79f4e427db7585",
       "frenchRulesSHA256": "afe6a1fb1385808eda783396be528d949354ddf0fceb5447b3411856f3fb82e8",
       "printedSpecSHA256": "0b03d7ea6aba6369f9d389d279ad3ca6a7b441f0488177a373fef8892ac9a21f",
       "file": "onr_v1_144_tycho-mem-chip-fr-sans-titre.webp",
-      "sha256": "54f77ce8ec77590c28f09ba6b214f05f749cb0897c72a2772072c09542ec1329",
+      "sha256": "c267cfb872f5b8a6598ab09c13c94f7a036d63913f8cb3cc2b599b3a13620706",
       "ruleFont": 36
     },
     {
@@ -3888,11 +3888,11 @@
       "collectorNumber": "299",
       "title": "Surcharge du réseau électrique",
       "art": "data/card-assets/localized/de/art/onr_v1_299_power-grid-overload.png",
-      "artSHA256": "d62e5b68bf705a31757dabe0d25cdb575ec5665998420f8ca4d99819ea0daeb4",
+      "artSHA256": "9e64564e15319804a5154520ac82a7c2510f3be5fb49df16cf7579f1e11ddc7e",
       "frenchRulesSHA256": "2168fff4852403728ca2bc57ac51e487ef3ec31764120a9240024fedbe886621",
       "printedSpecSHA256": "67945839bb458bfb74a7d39bca438eabbd926662b4497ba64a68aa38ac9f3853",
       "file": "onr_v1_299_power-grid-overload-fr-sans-titre.webp",
-      "sha256": "ff2cf4697054828db82f2f2e09eb3458ddb3a0d732e473b50046afa3da52452f",
+      "sha256": "588760d54d4c220a3c5e7c61ca4a6729a409cddce877dd4bbc9e07f12c6ab2f9",
       "ruleFont": 36
     },
     {
