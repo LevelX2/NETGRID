@@ -1,3 +1,4 @@
+import { fortSequenceOutcome } from "./fort-sequence";
 import { runEndBonusOffer } from "./reserved-run-start";
 import { activatedRun } from "./activated-run";
 import { isNegativeBreakerTrash, negativeBreakerTrashText } from "./accessed-ice-installation";
@@ -56,6 +57,7 @@ export function formatChronicleEffectItems(
   const payload = event.publicPayload;
   const actionType = stringValue(payload.actionType) ?? event.type;
   const opening = cardRunOpening(event);
+  const sequence = fortSequenceOutcome(event, cardPresentationsById, translate, context.runGroupServerId);
   const bonusOffer = runEndBonusOffer(event, cardPresentationsById, translate);
   const turnEndTrashItems = endTurnTrashChronicleItems(
     event,
@@ -214,6 +216,7 @@ export function formatChronicleEffectItems(
       ...effectItems,
       ...turnEndTrashItems,
       ...(turnStartOrderItem ? [turnStartOrderItem] : []),
+      ...(sequence ? [sequence] : []),
       ...(bonusOffer ? [bonusOffer] : []),
       ...(terminalItem ? [terminalItem] : []),
     ].map((item) => {
@@ -277,6 +280,7 @@ export function formatChronicleEffectItems(
     ...effectItems,
     ...turnEndTrashItems,
     ...(runnerForgoneActionItem ? [runnerForgoneActionItem] : []),
+    ...(sequence ? [sequence] : []),
     ...(bonusOffer ? [bonusOffer] : []),
     ...(terminalItem ? [terminalItem] : []),
   ];

@@ -254,7 +254,28 @@ Ziel bleibt für seinen eigenen Versuch eingeplant. Die Engine liefert
 Zugriff. Nach der gesonderten Rez-Zahlung und dem Verzicht auf den
 Gegen-Trace bei Dropp belegen `maintenance-window-rez-reserves.test.ts`
 und `agenda-suite.test.ts` den Ausgang an der auflösenden Aktion.
-Anzeige, Aktionshinweise und Gruppierung folgen in 04a.12.4f.7b.
+
+**Anzeige der Fortfolge (04a.12.4f.7b).** Die Chronik zeigt den
+Kartenstart und weitere Pflicht-Runs ohne Aktion. Das Ergebnis behält
+einen eigenen öffentlichen Eintrag und Hinweis, auch bei geschütztem
+Zugriff oder einer Korp-Reaktion. Ein ausgefallener Start ist eine
+eigene Entscheidung ohne neuen Run. Das nächste Fort bleibt erkennbar,
+auch wenn eine Umleitung dort bereits zum Zugriff geführt hat. Die
+Bonus-Entscheidung von Bodyweight bleibt separat. Bei Hunter mit Reißleine
+aktualisiert der Hinweis die ältere Trace-Meldung und zeigt zusätzlich
+das Ergebnis der Tag-Verhinderung für die Fortfolge. Bei Spielende
+entfallen Ankündigungen weiterer Runs oder Aktionen. Gegenproben mit
+beiden Sichten, drei Sprachen, Klappzustand und Teilfenster stehen in
+`chronicle-fort-sequence.test.tsx`.
+
+Im gerenderten Verlauf nennt der eigenständige Zugriff das Fort nochmals,
+auch wenn der Run-Kopf dasselbe Ziel zeigt. In 04a.12.4f.7c Einzel-
+und Mehrfachzugriffe mit und ohne passenden Kopf gegenüberstellen.
+Bei der separaten ICE-Zahlung (12.2) die Bezeichnung der
+offenen Wahl vor dem Bezahlen prüfen. Bei `reserve` steht noch „Aktion
+ausgeführt“. Die regulären Kosten des Ausspielens mit dem Zahlungsbeleg
+für `play_event` prüfen. Bei Marked Accounts in CHR-12.x die Einzahl
+für genau einen Tag berücksichtigen.
 
 Weitere Prüfpfade sind Run-Sequenzen, Zugriffe,
 Fortwechsel und eigenständige Karteneffekte. Bei den ICE-Angeboten

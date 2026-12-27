@@ -232,6 +232,7 @@ function payloadPositiveInteger(
 function revealedEventCardId(event: PublicGameEvent): CardDefinitionId | null {
   const cardId =
     event.publicPayload.bonusRunDecline?.sourceDefinitionId ??
+    event.publicPayload.fortSequenceStart?.sourceDefinitionId ??
     event.publicPayload.optionalBonusRunSourceDefinitionId ??
     event.publicPayload.cardDefinitionId ??
     event.publicPayload.sourceDefinitionId ??
@@ -865,6 +866,7 @@ function chronicleEventBelongsToActiveRun(
   if (actionType === "end_turn" || actionType === "mandatory_draw")
     return false;
   if (
+    (payload.fortSequenceResult !== undefined && payload.fortSequenceResult.stage !== "unavailable") ||
     payload.encounterTaxServerId !== undefined ||
     chronicleActionTypeBelongsToRunContext(actionType) ||
     (chronicleActionContinuesCompletedRun(event, actionType) &&
@@ -918,6 +920,8 @@ function chronicleActionCompletesRun(
   event: PublicGameEvent,
   actionType: string,
 ): boolean {
+  const outcome = event.publicPayload.fortSequenceResult;
+  if (outcome && outcome.stage !== "unavailable") return true;
   if (event.publicPayload.resolvedEffects?.some(
     (effect) => effect.kind === "start_run" && effect.visibility === "public" &&
       effect.runId === event.stateVersionAfter && effect.endedRun,

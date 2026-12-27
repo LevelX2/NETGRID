@@ -1,3 +1,4 @@
+import { fortSequenceOutcome } from "../features/chronicle/model/fort-sequence";
 import { runEndBonusOffer } from "../features/chronicle/model/reserved-run-start";
 import { runStartFunding } from "../features/chronicle/model/run-credit-payment";
 import { deflectionItem } from "../features/chronicle/model/deflection";
@@ -94,10 +95,10 @@ export type ActionCuePresentation = {
   queue: OpponentActionCue[];
 };
 
-/** A follow-up offer shares its event with the action it follows. It
- * neither replaces that action's sound nor belongs to an access modal. */
+/** Public follow-ups share their event with the action they follow.
+ * Neither replaces its sound or belongs to the access modal. */
 export function cueOwnsAction(cue: OpponentActionCue): boolean {
-  return cue.actionType !== "bonus_run_offer";
+  return cue.actionType !== "bonus_run_offer" && cue.actionType !== "fort_sequence_result";
 }
 
 export function filterActionCues(
@@ -227,7 +228,7 @@ export function deriveOpponentActionCues(
     input.events,
     input.translate,
   );
-  const { events: relevantEvents, outcomes } = traceTagPresentationEvents(
+  const { events: relevantEvents, outcomes, owners } = traceTagPresentationEvents(
     input.events,
     input.lastPresentedEventId,
   );
@@ -478,17 +479,27 @@ export function deriveOpponentActionCues(
   };
 
   return presentationEvents.flatMap((event) => {
-    const cues = actionCues(event);
-    // Access can own or hide the action cue. The public grant is independent.
-    const offer = runEndBonusOffer(event, input.contextByEventId?.[event.eventId]?.cardPresentationsById, input.translate);
-    if (offer) cues.push({
-      cueId: `${cueKey(input.viewerSide, event)}:bonus-offer`,
-      eventId: event.eventId, viewerSide: input.viewerSide, source: "system",
-      actorLabel: actorLabel(undefined, "system", input.translate), opponent: false,
-      actionType: "bonus_run_offer",
-      visibility: offer.visibility, importance: offer.importance,
-      title: offer.title, cardDefinitionId: offer.cardDefinitionId, cardTitle: offer.cardTitle,
-    });
+    // A trace absorbs the tag decision, but any follow-up still belongs to
+    // the event that actually resolved it. Do not replay older follow-ups.
+    const cues = owners.has(event.eventId) ? [] : actionCues(event);
+    if (input.lastPresentedEventId != null && event.eventId <= input.lastPresentedEventId)
+      return cues;
+    const cards = input.contextByEventId?.[event.eventId]?.cardPresentationsById;
+    const outcome = fortSequenceOutcome(event, cards, input.translate);
+    const offer = runEndBonusOffer(event, cards, input.translate);
+    for (const [item, key, actionType] of [
+      [outcome, "fort-sequence-result", "fort_sequence_result"],
+      [offer, "bonus-offer", "bonus_run_offer"],
+    ] as const) {
+      if (!item) continue;
+      cues.push({
+        cueId: `${cueKey(input.viewerSide, event)}:${key}`,
+        eventId: event.eventId, viewerSide: input.viewerSide, source: "system",
+        actorLabel: actorLabel(undefined, "system", input.translate), opponent: false,
+        actionType, visibility: item.visibility, importance: item.importance,
+        title: item.title, cardDefinitionId: item.cardDefinitionId, cardTitle: item.cardTitle,
+      });
+    }
     return cues;
   });
 }
@@ -586,10 +597,11 @@ function traceTagPresentationEvents(
   const relevant = new Set<PublicGameEvent>();
   for (const event of eventsAfter(events, lastPresentedEventId)) {
     const opening = owners.get(event.eventId);
-    if (!opening || outcomes.get(opening.eventId)?.pending === false)
-      relevant.add(opening ?? event);
+    if (opening && outcomes.get(opening.eventId)?.pending === false)
+      relevant.add(opening);
+    relevant.add(event);
   }
-  return { events: [...relevant], outcomes };
+  return { events: [...relevant], outcomes, owners };
 }
 
 function traceCuePresentation(

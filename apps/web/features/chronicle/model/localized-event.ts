@@ -180,6 +180,7 @@ export function formatSemanticChronicleEvent(
   const abilityId = payloadAbilityId(payload);
   const actor = sideValue(payload.actor);
   const bonusDecline = payload.bonusRunDecline;
+  const unavailable = payload.fortSequenceResult?.stage === "unavailable" ? payload.fortSequenceResult : undefined;
   const socialEngineeringChoice =
     actionType === "resolve_choice" &&
     cardDefinitionIdValue(payload.sourceDefinitionId) === SOCIAL_ENGINEERING_ID;
@@ -222,6 +223,8 @@ export function formatSemanticChronicleEvent(
     publicStackRevealDefinitionId ??
     publicAccessRevealDefinitionId ??
     bonusDecline?.sourceDefinitionId ??
+    payload.fortSequenceStart?.sourceDefinitionId ??
+    unavailable?.sourceDefinitionId ??
     payload.optionalBonusRunSourceDefinitionId ??
     cardDefinitionIdValue(payload.cardDefinitionId) ??
     sourceDefinitionId ??
@@ -594,6 +597,12 @@ export function formatSemanticChronicleEvent(
       translate("trace.runLockClearedChip"),
       translate("trace.creditsPaidChip", { amount: paid }),
     ];
+    category = "run";
+  } else if (unavailable) {
+    explicitTitle = translate("details.fortSequenceUnavailable", {
+      source: requirePublicCardTitle(unavailable.sourceDefinitionId, context.cardPresentationsById),
+      fort: semanticServerLabel(unavailable.attemptedServerId, translate),
+    });
     category = "run";
   } else if (bonusDecline) {
     titleKey = "event.optionalBonusRunDeclined";
@@ -1101,7 +1110,7 @@ export function formatSemanticChronicleEvent(
     delete item.cardText;
     item.cardDetailLines = [];
   }
-  const additionalRun = opening?.runOnly || opening?.bonus
+  const additionalRun = opening && (opening.runOnly || opening.bonus || payload.fortSequenceStart)
     ? additionalRunActionReceipt(payload, context) : undefined;
   const result = {
     ...item,
@@ -1273,7 +1282,7 @@ export function formatSemanticChronicleEvent(
   if (serviceDetails.length)
     supplemented.title += " " + serviceDetails.join(" ");
   if (pair?.outcomes.length) supplemented.title += " " + pair.outcomes.join(" ");
-  if (!pair && opening?.ended && opening.roll?.dieRoll !== 3)
+  if (!pair && !payload.fortSequenceResult && opening?.ended && opening.roll?.dieRoll !== 3)
     supplemented.title += " " + translate(
       payload.runBecameSuccessful ? "details.activatedRunCompleted" : "details.runEnded",
     );

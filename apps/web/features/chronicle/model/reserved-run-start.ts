@@ -28,6 +28,16 @@ export function additionalRunActionReceipt(
   p: PublicGameEvent["publicPayload"],
   { cardPresentationsById, translate: t }: Omit<ChronicleContext, "side"> & { translate: ChronicleTranslate },
 ) {
+  const sequence = p.fortSequenceStart;
+  if (sequence) {
+    if (sequence.first)
+      return { text: t("details.fortSequenceOpening", { count: sequence.remaining + 1 }) };
+    const source = requirePublicCardTitle(sequence.sourceDefinitionId, cardPresentationsById);
+    return {
+      text: t("details.fortSequenceFollowup", { source }),
+      publicTitleSource: { cardDefinitionId: sequence.sourceDefinitionId, title: source },
+    };
+  }
   const bonus = p.optionalBonusRunSourceDefinitionId;
   const mandatory = p.mandatoryRunOnlyAction === true;
   const id = bonus ?? (mandatory ? p.mandatoryRunSourceDefinitionId : p.sourceDefinitionId);
