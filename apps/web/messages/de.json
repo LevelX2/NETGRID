@@ -1658,8 +1658,8 @@
       "seconds": "{count, plural, one {# Sekunde} other {# Sekunden}}",
       "minutes": "{count, plural, one {# Minute} other {# Minuten}}",
       "publicGame": "Öffentliches Spiel",
-      "spectators": "Zuschauer zulassen",
-      "spectatorsHelp": "Andere können live zusehen. Die Replay-Freigabe gilt erst nach Spielende.",
+      "spectators": "Live-Zuschauen erlauben",
+      "spectatorsHelp": "Andere dürfen während der Partie zuschauen. Die Replay-Freigabe gilt erst nach Spielende.",
       "spectatorsPrivateHelp": "Private Partien haben keine Zuschauer.",
       "traceRule": "Trace-Regel",
       "trace": {
@@ -3594,12 +3594,16 @@
   },
   "ReplaySharing": {
     "label": "Replay für andere",
-    "private": "Privat",
-    "view": "Nur ansehen",
-    "download": "Ansehen und herunterladen",
-    "agreement": "Es gilt die engere Freigabe beider Spieler für die gesamte Partie oder Serie.",
-    "effective": "Freigabe nach Spielende",
-    "detail": "Andere sehen nur öffentliche Karten. Der Download umfasst auch das Spielprotokoll."
+    "private": "Kein Zugriff",
+    "view": "Nur Ansehen erlauben",
+    "download": "Ansehen und Download erlauben",
+    "agreement": "Für die Partie oder Serie gilt die strengere Einstellung beider Spieler.",
+    "detail": "Andere sehen nur öffentliche Karten. Die Download-Erlaubnis gilt auch für das Spielprotokoll.",
+    "result": {
+      "private": "Andere haben keinen Zugriff auf das Replay.",
+      "view": "Andere dürfen das Replay nur ansehen.",
+      "download": "Andere dürfen das Replay ansehen und herunterladen."
+    }
   },
   "Replay": {
     "noReplaySelected": "Kein Replay ausgewählt.",

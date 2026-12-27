@@ -18,9 +18,10 @@ import type {
   MatchStartPlayerClockMinutes,
   MatchStartPlayerClockMode,
 } from "../../app/match-start-storage";
-import type { TraceRulesProfile } from "@netgrid/shared";
+import type { MatchVisibilityPreferences, TraceRulesProfile } from "@netgrid/shared";
 
 export function accountMatchStartPreferencesFromUi(input: {
+  visibility: MatchVisibilityPreferences;
   playMode: PlayMode;
   humanSideSelection: HumanSideSelection;
   humanAiSideSelection: HumanAiSideSelection;
@@ -64,6 +65,7 @@ export function accountMatchStartPreferencesFromUi(input: {
   });
   return {
     schemaVersion: ACCOUNT_MATCH_START_PREFERENCES_SCHEMA_VERSION,
+    visibility: input.visibility,
     playMode: input.playMode,
     humanSideSelection: input.humanSideSelection,
     humanAiSideSelection: input.humanAiSideSelection,

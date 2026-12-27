@@ -1658,8 +1658,8 @@
       "seconds": "{count, plural, one {# seconde} other {# secondes}}",
       "minutes": "{count, plural, one {# minute} other {# minutes}}",
       "publicGame": "Jeu public",
-      "spectators": "Autoriser les spectateurs",
-      "spectatorsHelp": "Les autres peuvent suivre en direct. Le partage du replay prend effet en fin de partie.",
+      "spectators": "Autoriser les spectateurs en direct",
+      "spectatorsHelp": "Les autres peuvent suivre la partie en direct. Les permissions du replay s’appliquent après la partie.",
       "spectatorsPrivateHelp": "Les parties privées n’ont pas de spectateurs.",
       "traceRule": "Règle de trace",
       "trace": {
@@ -3594,12 +3594,16 @@
   },
   "ReplaySharing": {
     "label": "Replay pour les autres",
-    "private": "Privé",
-    "view": "Visionnage seul",
-    "download": "Visionnage et téléchargement",
-    "agreement": "Le choix le plus restrictif des deux joueurs vaut pour toute la partie ou la série.",
-    "effective": "Accès après la partie",
-    "detail": "Les autres ne voient que les cartes publiques. Le téléchargement inclut le livre de jeu."
+    "private": "Aucun accès",
+    "view": "Autoriser le visionnage uniquement",
+    "download": "Autoriser le visionnage et le téléchargement",
+    "agreement": "Le choix le plus restrictif des deux joueurs s’applique à toute la partie ou série.",
+    "detail": "Les autres ne voient que les cartes publiques. Le téléchargement inclut aussi le journal de partie.",
+    "result": {
+      "private": "Les autres n’ont pas accès au replay.",
+      "view": "Les autres peuvent seulement regarder le replay.",
+      "download": "Les autres peuvent regarder et télécharger le replay."
+    }
   },
   "Replay": {
     "noReplaySelected": "Aucune rediffusion sélectionnée.",

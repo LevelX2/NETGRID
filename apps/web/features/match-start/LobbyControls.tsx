@@ -47,10 +47,12 @@ export function LobbyPinField({
 export function LobbyBadges({
   options,
   hideAccess = false,
+  showAccessLabel = false,
   spectatorsAllowed = true,
 }: {
   options: LobbyOptions;
   hideAccess?: boolean;
+  showAccessLabel?: boolean;
   spectatorsAllowed?: boolean | undefined;
 }) {
   const t = useTranslations("MatchStart.access");
@@ -61,6 +63,7 @@ export function LobbyBadges({
       {!hideAccess && (
         <span className="lobbyAccessBadge">
           <Icon size={14} aria-hidden="true" />
+          {showAccessLabel && `${t("title")} · `}
           {t(options.access)}
         </span>
       )}

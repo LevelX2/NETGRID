@@ -8,7 +8,7 @@ Choose **View replay** on the result screen. Signed-in players can also reopen t
 
 For other players’ games, open **Games → Completed**. Set **Game type** to **All** to include games with AI players. A listed result can have a private replay. [Private games](Your-first-game.md#invite-a-friend) stay off this list.
 
-**Replay for others** starts at **Private**. Both players must agree to share a replay, and both must choose **View and download** to allow downloads. If either chooses **Private**, only participants can review the game. Against the AI, the host decides. These choices apply to the whole series and are independent of live spectators. Shared replays and gamebooks keep hidden cards private, even when you switch sides.
+**Replay for others** starts at **Allow viewing and downloads**. NETGRID remembers your choice in your account, or in this browser if you play as a guest. Your choice applies whether you host or join. Both players must allow downloads to share the replay file and gamebook. If either chooses **No access**, only participants can review the game. Against the AI, the host decides. These choices apply to the whole series and are independent of live spectators. Shared replays and gamebooks keep hidden cards private, even when you switch sides.
 
 Use **Runner** or **Corp** to switch perspectives. Drag the slider to a turn or use **Play** and **Pause**. **Previous** and **Next step** move one step at a time. The circular arrow takes you back to the start.
 

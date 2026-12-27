@@ -117,7 +117,9 @@ Open **Play → Human vs human**. Under **Access**, choose who can join before y
 | **PIN required**     | Share your four-digit PIN with the other player.                 | The PIN is only for joining the game.                     |
 | **Private**          | Use **Copy link** in the lobby and send the link to your friend. | The game stays off public lists and has no public replay. |
 
-For public and PIN games, both players choose **Replay for others**. The more restrictive choice applies to the whole series. For example, if you choose **View only** and your friend chooses **View and download**, others can [watch the replay](AI-and-replays.md#review-a-finished-game) but cannot download the gamebook.
+New players start with public games, live spectators and replay downloads enabled. Under **Advanced options**, the host can turn **Allow live spectators** off. NETGRID remembers the access setting but never saves a game PIN.
+
+For public and PIN games, both players choose **Replay for others**. The more restrictive choice applies to the whole series. For example, if you choose **Allow viewing only** and your friend chooses **Allow viewing and downloads**, others can [watch the replay](AI-and-replays.md#review-a-finished-game) but cannot download the gamebook. Your friend’s own preference stays the same for the next game.
 
 ![Human vs human setup with Private selected under Access and Create lobby below the deck choices](https://raw.githubusercontent.com/LevelX2/NETGRID/main/docs/screenshots/en-private.jpg)
 

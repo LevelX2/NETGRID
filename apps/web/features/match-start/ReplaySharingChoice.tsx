@@ -48,8 +48,8 @@ export function ReplaySharingChoice({
         {t("detail")}
       </small>
       {hostLimit && (
-        <strong>
-          {t("effective")} · {t(sharedReplayAccess(hostLimit, choice.value))}
+        <strong aria-live="polite">
+          {t(`result.${sharedReplayAccess(hostLimit, choice.value)}`)}
         </strong>
       )}
     </div>

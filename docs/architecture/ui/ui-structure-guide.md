@@ -610,7 +610,7 @@ Das Replay behält Zeitleiste, Perspektivwahl und Zustandsprüfung. Seine
 Chronik folgt der gewählten Seite und dem aktuellen Wiedergabeschritt.
 Verdeckte Hände erscheinen nur als Anzahl.
 
-„Zuschauer zulassen“ in den erweiterten Optionen gilt für öffentliche Partien
+„Live-Zuschauen erlauben“ in den erweiterten Optionen gilt für öffentliche Partien
 aller Spielarten und ist zunächst aktiv. Der Host legt es beim Erstellen fest.
 Neuerstellung und Serie übernehmen die Wahl. Der Server speichert nur das
 Verbot (`match.spectatorsAllowed: false`) und verweigert dann die
@@ -620,12 +620,24 @@ Zuschauer.
 
 ## Replay-Freigabe
 
-Der Zugang zum Replay nach Spielende ist unabhängig vom Live-Zuschauen.
+Der Spielzugang, die Erlaubnis zum Live-Zuschauen und die Replay-Freigabe
+sind unabhängig. Ohne gespeicherte Wahl ist die Partie öffentlich und
+andere dürfen live zuschauen sowie nach dem Ende das Replay ansehen und
+herunterladen. Das sind Voreinstellungen für neue Partien. Sie starten keine
+Wiedergabe und ändern keine bestehenden Partien.
+
+Die Spielstarteinstellungen speichern die eigene Wahl im Konto oder bei
+Gästen im Browser. `visibility` enthält den Zugang für Partien zwischen
+Menschen, die Sichtbarkeit von KI-Partien, die Zuschauererlaubnis und die
+eigene Replay-Freigabe. Die PIN wird nicht gespeichert. Für Erstellen und
+Beitreten gilt dieselbe persönliche Replay-Wahl. Die wirksame Freigabe
+einer Partie überschreibt diese Wahl nicht. Die Lobby zeigt den Zugang
+als Kennzeichnung und die Replay-Berechtigung in einem eigenen Satz.
 Der Host wählt beim Erstellen, der Gast beim Beitritt. Bei zwei Menschen
 bestimmt `sharedReplayAccess` die restriktivere Stufe für die gesamte Serie.
 `private` erlaubt nur Beteiligten Zugriff, `view` erlaubt anderen die Ansicht,
-`download` zusätzlich Replay-Export und Spielprotokoll. Fehlende Zustimmung
-gilt als `private`, auch bei älteren Partien. Private Einladungen bleiben
+`download` zusätzlich Replay-Export und Spielprotokoll. Fehlt die Freigabe in der
+Serveranfrage oder in der gespeicherten Partie, gilt `private`. Private Einladungen bleiben
 privat. Bei Spielen mit KI entscheidet der Host. Der Gast sieht die
 wirksame Stufe vor dem Beitritt, beide sehen sie in der Lobby. Verlässt der
 Gast die Lobby, verfällt seine Zustimmung.

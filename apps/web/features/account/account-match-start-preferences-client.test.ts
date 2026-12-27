@@ -8,6 +8,12 @@ import {
 } from "./account-match-start-preferences-client";
 
 const preferences: AccountMatchStartPreferences = {
+  visibility: {
+    lobbyAccess: "pin",
+    aiGamePublic: false,
+    spectatorsAllowed: false,
+    replaySharing: "view",
+  },
   rulesFormatId: "unlimited" as const,
   schemaVersion: ACCOUNT_MATCH_START_PREFERENCES_SCHEMA_VERSION,
   playMode: "human_vs_ai",

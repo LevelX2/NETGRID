@@ -1,3 +1,4 @@
+import { guestMatchSetupSettings } from "../features/match-start/match-setup-form";
 import { describe, expect, it } from "vitest";
 import {
   parseMatchStartSettingsFromStorage,
@@ -6,6 +7,12 @@ import {
 } from "./match-start-storage";
 
 const settings: MatchStartStorageSettings = {
+  visibility: {
+    lobbyAccess: "pin",
+    aiGamePublic: false,
+    spectatorsAllowed: false,
+    replaySharing: "view",
+  },
   rulesFormatId: "unlimited" as const,
   mode: "host",
   playMode: "human_vs_ai",
@@ -42,6 +49,31 @@ const settings: MatchStartStorageSettings = {
 };
 
 describe("match start local settings storage", () => {
+  it("starts public and remembers the guest's own permissions across role changes", () => {
+    for (const saved of [null, { countdownSeconds: 3 } as const]) {
+      expect(guestMatchSetupSettings(saved).visibility).toEqual({
+        lobbyAccess: "public",
+        aiGamePublic: true,
+        spectatorsAllowed: true,
+        replaySharing: "download",
+      });
+    }
+    const saved = serializeMatchStartSettingsForStorage({
+      ...settings,
+      mode: "join",
+    });
+    expect(
+      guestMatchSetupSettings(parseMatchStartSettingsFromStorage(saved))
+        .visibility,
+    ).toEqual(settings.visibility);
+    const invalid = { ...settings.visibility, replaySharing: "invalid" };
+    expect(
+      parseMatchStartSettingsFromStorage(
+        JSON.stringify({ v: 1, visibility: invalid }),
+      ),
+    ).toBeNull();
+  });
+
   it("roundtrips persisted match start settings", () => {
     const serialized = serializeMatchStartSettingsForStorage(settings);
     const parsed = parseMatchStartSettingsFromStorage(serialized);
