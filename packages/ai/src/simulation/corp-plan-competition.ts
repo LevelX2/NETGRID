@@ -1,5 +1,6 @@
 import type { CorpTurnForecast, CorpTurnStep } from "@netgrid/engine";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
+import { currentLegalActionsById } from "../actions/current-legal-action";
 import type {
   CorpStrategySources,
   describeStrategyLine,
@@ -653,6 +654,9 @@ export function preparePlanCompetition(
         reference,
         facts.context.pointsToWin - v.opponent.agendaPoints,
         central && centralDefense ? options : undefined,
+        (index) =>
+          currentLegalActionsById(s.input).get(entries[index]!.binding.action)
+            ?.source,
       );
       if (
         plannedHqDraw &&

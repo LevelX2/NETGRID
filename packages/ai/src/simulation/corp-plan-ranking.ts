@@ -72,13 +72,14 @@ type CentralOption = Parameters<typeof centralCover>[0] & {
   outlook?: CentralEnd["outlook"];
 };
 
-// A strict advantage over the incumbent can be shared by different ICE
-// at one central. Only a unique winner of every secondary comparison
-// can stand for that target. The normal safety checks still apply.
+// The site may win outright even when its best ICE tie. Binding evidence
+// stays private to this decision. The normal safety checks still apply.
+type IceAt = (index: number) => string | undefined;
 function centralTie(
   tied: Price[],
   prior: Price,
   options: readonly CentralOption[],
+  iceAt?: IceAt,
 ) {
   const target = tied[0]?.centralTarget;
   if (!target || !prior.centralTarget || target === prior.centralTarget) return;
@@ -100,26 +101,47 @@ function centralTie(
       return;
     ends.set(row.index, { cover, outlook });
   }
-  for (const { index } of tied) {
+  const finalists = tied.flatMap(({ index }) => {
     const comparisons: { against: number; criterion: string; delta: number }[] =
       [];
     const best = ends.get(index)!;
+    const unbeaten = tied.every(
+      ({ index: against }) =>
+        index === against ||
+        compareTurnEnds(best, ends.get(against)!, (criterion, delta) =>
+          comparisons.push({ against, criterion, delta }),
+        ) >= 0,
+    );
+    return unbeaten ? [{ selected: index, comparisons }] : [];
+  });
+  const result = { linearLeaders: tied.map((r) => r.index), target };
+  if (finalists.length === 1)
+    return { ...result, ...finalists[0]!, method: "comparison" as const };
+
+  // Switch only the site when the same physical ICE already preferred by
+  // Defense is an unambiguous finalist. Never sort cards by name or ID.
+  if (!iceAt) return;
+  const source = iceAt(prior.index);
+  if (!source) return;
+  const bound = finalists.map((f) => ({ finalist: f, ice: iceAt(f.selected) }));
+  if (bound.some((b) => !b.ice)) return;
+  const matching = bound.filter((b) => b.ice === source);
+  if (matching.length !== 1) return;
+  const kept = matching[0]!.finalist;
+  const end = ends.get(kept.selected)!.outlook.after;
+  for (const { selected } of finalists) {
+    const other = ends.get(selected)!.outlook.after;
     if (
-      tied.every(
-        ({ index: against }) =>
-          index === against ||
-          compareTurnEnds(best, ends.get(against)!, (criterion, delta) =>
-            comparisons.push({ against, criterion, delta }),
-          ) > 0,
-      )
+      other.free < 0 ||
+      other.attack!.rez !== end.attack!.rez ||
+      other.attack!.hq !== end.attack!.hq ||
+      other.attack!.rd !== end.attack!.rd ||
+      other.attack!.remote !== end.attack!.remote ||
+      other.secondTurn !== end.secondTurn
     )
-      return {
-        linearLeaders: tied.map((r) => r.index),
-        target,
-        selected: index,
-        comparisons,
-      };
+      return;
   }
+  return { ...result, ...kept, method: "reference_ice" as const };
 }
 
 export function leadingPlanPrices<T extends Pick<Price, "total">>(
@@ -130,12 +152,13 @@ export function leadingPlanPrices<T extends Pick<Price, "total">>(
   return rows.filter((r) => best - r.total <= 1e-9);
 }
 
-// Only one strictly best executable slot may replace the incumbent.
+// A switch requires one bound slot and a strict advantage over the incumbent.
 export function rankCorpPlans(
   rows: Price[],
   reference: number,
   pointsNeeded?: number,
   centralOptions?: readonly CentralOption[],
+  iceAt?: IceAt,
 ): {
   reason: string;
   rows: Price[];
@@ -162,7 +185,7 @@ export function rankCorpPlans(
   const tied = leadingPlanPrices(rows);
   const tieBreak =
     tied.length > 1 && centralOptions && !tied.includes(prior)
-      ? centralTie(tied, prior, centralOptions)
+      ? centralTie(tied, prior, centralOptions, iceAt)
       : undefined;
   const leaders = tieBreak ? [tieBreak.selected] : tied.map((r) => r.index);
   const order = { rows, leaders, ...(tieBreak ? { tieBreak } : {}) };
