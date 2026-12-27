@@ -25,12 +25,7 @@ import { AccountClientError } from "../account/account-client";
 import { SealedAccountPreparations } from "./SealedAccountPreparations";
 import type { ApiAccountMatchCapacity } from "@netgrid/shared";
 import type { AppLocale } from "../../i18n/locale";
-import {
-  createSealed,
-  proposeSealed,
-  type SealedProposalView,
-  previewSealed,
-} from "./sealed-client";
+import { createSealed, proposeSealed, previewSealed } from "./sealed-client";
 import {
   sealedBoosterTotal,
   sealedPendingRequestKey,
@@ -94,7 +89,6 @@ export function SealedStartPanel({
     allowFallback: gamesPlanned > 1 && allowDeckSwitch && allowFallback,
   };
   const [opponent, setOpponent] = useState<"solo" | "pvp">("solo");
-  const [proposal, setProposal] = useState<SealedProposalView>();
   const [refreshKey, setRefreshKey] = useState(0);
   const [preview, setPreview] = useState<{
     key: string;
@@ -149,8 +143,9 @@ export function SealedStartPanel({
     ? capacity.storedEncounters.used >= capacity.storedEncounters.limit
     : false;
   const canPreview = allowed && Boolean(csrf) && Boolean(accountId) && valid;
-  // A proposal contains no allocation. Both actual reservations are checked at acceptance.
-  const canPrepare = canPreview && (opponent === "pvp" || !storageFull);
+  const canPrepare =
+    canPreview &&
+    ((opponent === "pvp" && buildMode === "sync") || !storageFull);
   useEffect(() => {
     current.current = true;
     return () => {
@@ -207,7 +202,6 @@ export function SealedStartPanel({
                 onSelect={() => {
                   if (opponent === mode) return;
                   setOpponent(mode);
-                  setProposal(undefined);
                 }}
               >
                 <Icon size={16} aria-hidden="true" />
@@ -517,6 +511,15 @@ export function SealedStartPanel({
           )}
         </div>
       ) : null}
+      {opponent === "pvp" ? (
+        <p className="meta">
+          {t(
+            buildMode === "async"
+              ? "asyncInvitationHelp"
+              : "syncInvitationHelp",
+          )}
+        </p>
+      ) : null}
       <div className="sealedStartActions">
         <button
           type="button"
@@ -553,7 +556,7 @@ export function SealedStartPanel({
                 runtimeRandomId,
               );
               if (opponent === "pvp") {
-                const result = await proposeSealed(
+                await proposeSealed(
                   { requestId, recipe, initialSide, buildSettings },
                   csrf,
                 );
@@ -563,7 +566,6 @@ export function SealedStartPanel({
                   requestId,
                 );
                 if (current.current) {
-                  setProposal(result.proposal);
                   setRefreshKey((n) => n + 1);
                 }
               } else {
@@ -585,17 +587,6 @@ export function SealedStartPanel({
           <ArrowRight size={18} aria-hidden="true" />
         </button>
       </div>
-      {proposal?.invitationCode ? (
-        <p role="status">
-          {t("shareInvitation")}{" "}
-          <input
-            readOnly
-            value={proposal.invitationCode}
-            onFocus={(event) => event.currentTarget.select()}
-            aria-label={t("invitationCode")}
-          />
-        </p>
-      ) : null}
       <SealedAccountPreparations
         key={accountId ?? "guest"}
         accountId={accountId}

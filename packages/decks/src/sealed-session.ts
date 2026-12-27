@@ -77,16 +77,18 @@ export type SealedSessionSummary = Readonly<{
   initialSide: DeckSide;
   status: "building" | "registered";
   pvp?: true;
+  invitationPending?: true;
   opponentReady?: boolean;
   expiresAt?: string;
   serverTime?: string;
   matchId?: string;
   build?: SealedBuildView;
 }>;
-/** A code only confirms recipe; no pool exists before the second acceptance. */
+/** Preview exposes settings only, including when private pools already exist. */
 export type SealedPvpProposalView = Readonly<{
   proposalId: string;
   invitationCode?: string;
+  expiresAt: string;
   createdAt: string;
   recipe: SealedRecipe;
   buildSettings?: SealedBuildSettings;

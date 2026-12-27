@@ -4733,7 +4733,7 @@ async function routeHttp(
     // Private preparation only: authenticate account and CSRF before parsing
     // or returning any pool content. The existing account cookie is the sole
     // owner binding; request account IDs/participant slots confer no access.
-    const proposalRoute=/^\/api\/account\/sealed\/proposals(?:\/([^/]+))?(?:\/(accept))?$/.exec(url.pathname);
+    const proposalRoute=/^\/api\/account\/sealed\/proposals(?:\/([^/]+))?(?:\/(accept|withdraw))?$/.exec(url.pathname);
     if(proposalRoute) {
       response.setHeader("cache-control","no-store");
       if(!accountAuth||!sealedSessions) return sendJson(response,503,{error:{code:"sealed_unavailable"}});
@@ -4748,6 +4748,11 @@ async function routeHttp(
       if(request.method==="GET"&&id&&!proposalRoute[2]) return sendJson(response,200,{proposal:sealedSessions.getPvpProposal(owner,id)});
       if(request.method==="POST") {
         const body=await readJson(request);
+        if(id&&proposalRoute[2]==="withdraw") {
+          sealedExactKeys(body,[]);
+          sealedSessions.withdrawPvp(owner,id);
+          return sendJson(response,200,{withdrawn:true});
+        }
         sealedExactKeys(body,id?["recipe","initialSide","buildSettings"]:["requestId","recipe","initialSide","buildSettings"]);
         if(body.initialSide!=="runner"&&body.initialSide!=="corp"&&body.initialSide!=="random")
           throw new SealedSessionError("sealed_request_invalid");

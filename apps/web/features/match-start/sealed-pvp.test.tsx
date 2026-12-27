@@ -19,6 +19,7 @@ import de from "../../messages/de.json";
 import fr from "../../messages/fr.json";
 const proposal: SealedProposalView = {
   proposalId: "manual-code",
+  expiresAt: "2027-01-03T00:00:00Z",
   invitationCode: "manual-code",
   createdAt: "2026-12-27T00:00:00Z",
   recipe: {
@@ -65,15 +66,39 @@ describe("independent Sealed PvP preparation UI", () => {
       );
       expect(owner).toContain('value="manual-code"');
       expect(owner).not.toContain(messages.Sealed.acceptRecipe);
+      const settings = {
+        timing: "async",
+        initialMinutes: 30,
+        betweenMinutes: 10,
+        matchFormat: "rules_match",
+        deckChange: false,
+        allowFallback: false,
+      } as const;
+      const early = render(
+        <SealedProposalCard
+          proposal={{ ...proposal, buildSettings: settings }}
+          busy={false}
+          onAccept={vi.fn()}
+          onWithdraw={vi.fn()}
+          onBuild={vi.fn()}
+        />,
+      );
+      expect(early).toContain(messages.Sealed.openPreparation);
+      expect(early).toContain(messages.Sealed.withdrawInvitation);
+      expect(early).toContain(messages.Sealed.asyncHost);
+      expect(owner).not.toContain(messages.Sealed.openPreparation);
       const { invitationCode: _, ...invitee } = proposal;
       const invited = render(
         <SealedProposalCard
-          proposal={{ ...invitee, role: "invitee" }}
+          proposal={{ ...invitee, role: "invitee", buildSettings: settings }}
           busy={false}
           onAccept={vi.fn()}
         />,
       );
       expect(invited).not.toContain('value="manual-code"');
+      expect(invited).toContain(messages.Sealed.asyncGuest);
+      expect(invited).not.toContain(messages.Sealed.openPreparation);
+      expect(invited).not.toContain(messages.Sealed.withdrawInvitation);
       expect(invited).toContain("15 × 8");
       expect(invited).toContain(proposal.recipe.rulesFormatRevision);
       expect(invited).toContain(messages.Sealed.acceptRecipe);

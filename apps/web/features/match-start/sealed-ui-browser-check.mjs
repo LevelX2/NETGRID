@@ -242,6 +242,30 @@ try {
     .getByText("150 booster cards + 14 extra cards per player")
     .waitFor();
   assert.equal(await page.getByTestId("sealed-create").isDisabled(), true);
+  const preparations = page.locator("details.sealedPreparations");
+  const summary = preparations.locator("summary");
+  const code = page.getByTestId("sealed-invitation-code");
+  await summary.getByText("No preparations").waitFor();
+  assert(await code.isHidden());
+  await summary.press("Enter");
+  await preparations
+    .getByText("You have no saved Sealed preparations.")
+    .waitFor();
+  await code.fill("unsubmitted");
+  const countGets = (url) =>
+    requests.filter((req) => req.url === url && req.method === "GET").length;
+  const lists = ["/api/account/sealed", "/api/account/sealed/proposals"];
+  const before = lists.map(countGets);
+  const refresh = preparations.getByRole("button", { name: "Refresh list" });
+  await refresh.click();
+  await summary.getByText("No preparations").waitFor();
+  assert.deepEqual(
+    lists.map(countGets),
+    before.map((count) => count + 1),
+  );
+  assert.equal(await code.inputValue(), "unsubmitted");
+  await summary.press("Space");
+  assert(await code.isHidden());
   const checkMix = page.getByRole("button", { name: "Check booster mix" });
   const vital = page.getByTestId("sealed-vital-profile");
   await vital.selectOption("none");
@@ -326,6 +350,9 @@ try {
   await page
     .getByRole("button", { name: "Return to Sealed preparation" })
     .click();
+  await summary.getByText("1 preparation", { exact: true }).waitFor();
+  assert(await code.isHidden());
+  await summary.click();
   await page
     .getByRole("heading", { name: "Saved Sealed preparations" })
     .waitFor();

@@ -1983,8 +1983,16 @@ Die verbindliche Zuteilung bzw. Einladung setzt „Boostermischung prüfen“
 für die aktuelle Auswahl voraus. Die Nebenaktion bleibt dezent. Bei
 gesicherten Agendapunkten lassen sich die Grenzen und der Hinweis zur
 Spielbarkeit aufklappen. Risiken und Sperren bleiben direkt sichtbar.
-Gespeicherte Vorbereitungen und Einladungscodes
-bleiben separat zugänglich. Die Startmaske nutzt das zweispaltige Raster
+Unter „Meine Spiele“ und in der Startmaske ist „Sealed“ zunächst eingeklappt.
+Die Zeile zählt fortsetzbare Vorbereitungen und offene Einladungen getrennt.
+„Liste aktualisieren“ lädt beide Listen neu. Ein Einladungscode zeigt erst
+die vereinbarten Einstellungen an. Die Annahme erfolgt separat.
+Nach dem Erstellen öffnet sich die Liste mit Code, Ablaufdatum und Widerruf.
+Eine offene asynchrone Einladung zählt einmal und bietet dem einladenden
+Konto sofort „Deckbau öffnen“ an. Der Spielstart bleibt bis zur Annahme
+ausgeblendet. Für Fristen und Poolbindung gilt der
+[Sealed-Speichervertrag](../deck-library/sealed-persistence-s4.md).
+Die Startmaske nutzt das zweispaltige Raster
 von `.matchStartSection` nur für Zeilen mit eigener Beschriftung.
 Bei der Sichtprüfung den Weg von „Spiel“ bis zur Zuteilung einschließlich
 Serienoptionen und Einladungsfeld auf Desktop und Mobilgeräten prüfen.

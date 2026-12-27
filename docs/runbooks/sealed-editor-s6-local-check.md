@@ -35,7 +35,7 @@ auf DE, EN und FR setzen.
 1. **Wartephase und synchroner Bau:** Spiel → Sealed → Solo, synchron,
    „Boostermischung prüfen“ wählen, Details auf- und zuklappen. Nach
    Mengenänderung muss vor der Zuteilung erneut geprüft werden.
-   Vorbereitung erzeugen. Vor Baubeginn die Seite mit „Bestand aktualisieren“
+   Vorbereitung erzeugen. Vor Baubeginn die Seite mit „Deckbaustatus aktualisieren“
    und „Baubeginn bestätigen“ erfassen; beide Aktionen vollständig lesbar und
    ohne Überdeckung. Beginn bestätigen; eigener Pool und Bauuhr erscheinen.
    Die Uhr/Serverfrist beim Wechsel zu Meine Decks und Rückkehr vergleichen.
