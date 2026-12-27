@@ -1,11 +1,11 @@
 # Card Image Architecture
 
-Dieser Ordner beschreibt die geltenden Verträge und das geplante Ziel für die Kartenbilder.
+Dieser Ordner beschreibt die geltenden Verträge für die Kartenbilder.
 
 ## Führende Dokumente
 
 - [Bestand und Aufbewahrung der Kartenbilder](../card-asset-retention-2026-07-10.md) – heute gültige Quellen, Renderpfade und Ausnahmen.
-- [Verwaltung der NETGRID-Spielbilder](netgrid-asset-management.md) – Windows und Linux verwenden die Bildpakete. Vor dem Herauslösen aus Git steht der [Installations- und Updatepilot](../../runbooks/netgrid-asset-migration.md#9-pilot-vor-dem-entfernen-der-git-bilder-abnehmen) an.
+- [Verwaltung der NETGRID-Spielbilder](netgrid-asset-management.md) – Entwicklung, Windows und Linux verwenden die Bildpakete. [Sicherung und Abnahme](../../runbooks/netgrid-asset-migration.md).
 - [Personal Card Image Import](personal-card-image-import.md) – lokaler Import, Maintenance-Zugriff, Verzeichnis-/ZIP-Pakete, HTTPS-Härtung und Variantenverwaltung.
 - [Card Image Performance Architecture Requirements](card-image-performance-architecture-requirements.md) – Laufzeit-, Darstellungs- und Performancevertrag.
 

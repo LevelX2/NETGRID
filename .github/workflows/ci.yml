@@ -100,11 +100,7 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: |
           node --test scripts/lib/card-production-bindings.test.mjs
-          node --input-type=module -e '
-            import { collectProductionBindings } from "./scripts/lib/card-production-bindings.mjs";
-            const { bindings } = await collectProductionBindings({ verifyFiles: false, requireComplete: true });
-            console.log("Production bindings checked:", bindings.length);
-          '
+          pnpm check:card-asset-git
       - name: Verify production image bytes for changed sources or requested builds
         if: ${{ !cancelled() && steps.install.outcome == 'success' && (inputs.verify_production || github.event_name == 'pull_request') }}
         shell: bash

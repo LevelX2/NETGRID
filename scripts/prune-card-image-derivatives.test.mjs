@@ -1,3 +1,4 @@
+import { writeCardAssetWorkspaceConfig } from "./lib/card-asset-workspace.mjs";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -35,6 +36,7 @@ const sha256 = createHash("sha256").update(webp).digest("hex");
 
 async function fixture(t) {
   const root = await mkdtemp(path.join(os.tmpdir(), "netgrid-image-prune-"));
+  writeCardAssetWorkspaceConfig({ root, mode: "git", profile: "full" });
   t.after(() => rm(root, { recursive: true, force: true }));
   execFileSync("git", ["init", "--quiet"], { cwd: root, windowsHide: true });
   const put = async (file, bytes) => {

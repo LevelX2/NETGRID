@@ -201,8 +201,9 @@ export async function windowsSourceInventory(
       requireComplete: true,
     });
     const images = new Map();
+    const workspace = readCardAssetWorkspace({ root });
     for (const binding of bindings) {
-      readVerifiedCardAsset(root, binding, policy);
+      readVerifiedCardAsset(root, binding, policy, workspace);
       const destination = imagePrefix + binding.logicalPath;
       if (images.has(destination))
         throw new Error(

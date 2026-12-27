@@ -1,42 +1,62 @@
-# Kartenbilder je Arbeitsbereich auswählen (Schritt 6)
-
-Die versioniert gebundene [Bezugsvorbereitung in Schritt 8a](card-asset-delivery.md)
-kann die Spiel- und Produktionsauswahlen unabhängig vorbereiten. Bei zwei
-unterschiedlichen Bildbasen `--game-basis` und `--production-basis` statt
-des gemeinsamen `--basis` verwenden; keine automatische Umschaltung.
-
-Der bisherige Git-Betrieb und die installierte Auslieferung bleiben aktiv.
-Die neue Anbindung ist ausdrücklich lokal und optional. Kein Release,
-kein Paketdownload, keine Umschaltung eines laufenden Dienstes. Der
-[Schritt-5-Vertrag](card-asset-sync-local.md) für geprüfte Pakete und
-gemeinsamen unveränderlichen Store bleibt unverändert.
+# Kartenbilder je Arbeitsbereich auswählen
 
 ## Worktree und Auswahl
 
-Den freigegebenen Code und die Textmanifeste für den gewünschten
-Bildstand in einem eigenen, eigentümergebundenen Worktree bereitstellen.
-Die alte Vorgabe `-AssetSource Git` bleibt erhalten. Paketbasierte
-Worktrees ausdrücklich so anlegen (im primären Checkout und mit der
-`CODEX_THREAD_ID` des jeweiligen Ursprungschats):
+Neue Worktrees verwenden standardmäßig `-AssetSource Packages`. Das Profil
+bestimmt die Git-Dateien. Die Bilder werden erst für den Arbeitsbereich
+bereitgestellt, der sie benötigt. Nach der Installation der Abhängigkeiten
+im jeweiligen Checkout einen der folgenden Befehle verwenden.
 
-```powershell
-./scripts/new-netgrid-worktree.ps1 -Name bildprobe-web -Profile Web -AssetSource Packages -Base <geprüfter-Commit>
-./scripts/new-netgrid-worktree.ps1 -Name bildprobe-draft -Profile Full -AssetSource Packages -Base <geprüfter-Commit>
-```
+| Aufgabe | Befehl |
+| --- | --- |
+| Standard, AI und reine Textarbeit | Kein Bildbezug |
+| Web, Anzeige und Windows-Bau | `corepack pnpm assets:prepare web` |
+| Quellen und Spielbilder prüfen | `corepack pnpm assets:prepare full` |
+| Studio, Neurender und Kartenproduktion im Full-Worktree | `corepack pnpm assets:prepare draft` |
 
-Standard und AI benötigen für reine Logikarbeit keine Bildauswahl.
-Paket-Web/Full verwenden die verwalteten Kartenbilder nicht aus dem
-Git-Checkout. Unabhängige UI-Ressourcen wie Set-Hüllen bleiben separat.
-Die lesende Bootstrap-Regel `node scripts/netgrid-worktree.mjs rules web packages`
-funktioniert auch vor dem ersten Checkout. Sparse-Checkout ist keine
-Löschfreigabe und ändert weder Git-Historie noch gemeinsame Git-Einstellungen.
-Bestehende registrierte Worktrees werden nicht umgewidmet oder verengt.
+`scripts/start-netgrid.ps1` bereitet beim normalen Entwicklungsstart fehlende
+oder neu gebundene Spielauswahlen vor. Ein ausgewählter Entwurf bleibt aktiv.
+Bei unverändertem Spielindex entfällt die erneute Bereitstellung. Die
+Bildroute prüft die angeforderten Bytes. Zum vollständigen Nachprüfen den
+passenden Befehl erneut ausführen. Ein expliziter Wechsel auf Web oder Full
+aktiviert den schreibgeschützten Paketstand. Entwurfsdateien bleiben erhalten.
 
-In jedem paketbasierten Worktree zunächst den bereits lokal bereitgestellten
-und freigegebenen Index auswählen. Die folgenden Werte sind bewusst
-explizit: die bestätigten Indexdateien, SHA-256-Werte und der dazugehörige
-vollständige Basiscommit stammen aus dem geprüften Paketbau, nicht aus
-einem beliebigen neuesten Ordner. Der Store liegt außerhalb aller
+Die [Bezugsdatei](../../data/card-assets/delivery-selection.json) bindet beide
+Indizes unabhängig. Der [Bezug](card-asset-delivery.md) verwendet standardmäßig
+`~/.netgrid/card-assets` mit `packages/game`, `packages/production` und `store`.
+Für ein anderes lokales Verzeichnis vor dem Aufruf `NETGRID_ASSET_CACHE` auf
+einen absoluten Pfad außerhalb der Checkouts setzen. Bei einer Übertragung
+kann der geprüfte Paketcache mitgenommen werden. Die Auswahl im jeweiligen
+`output/card-asset-selection` und `output/card-asset-workspace.json` neu
+erzeugen. Erst nach erfolgreicher Prüfung aller angeforderten Bestände wird
+die Konfiguration atomar ersetzt.
+
+Ein Worktree ohne Auswahl verwendet keine herumliegenden Bilddateien.
+Set-Hüllen sind separate UI-Ressourcen. Bestehende Arbeitskopien erst beim
+Wechsel auf den neuen Code vorbereiten. Vor dem Wechsel offene Bildarbeiten
+sichern. Für den Checkout eines historischen Stands dessen Vorgaben beachten.
+
+## Statische Bildverweise und Galerien
+
+Die Quelldokumente behalten die ursprünglichen Bildpfade. Für eine
+Offline-Vorschau in einem vollständigen Checkout ohne Sparse-Ausschlüsse
+`corepack pnpm assets:prepare full` und dann `corepack pnpm assets:docs`
+ausführen. Die verknüpften Markdown-Dateien und Galerien unter
+`output/card-asset-docs/` am gleichen relativen Pfad öffnen, etwa
+`docs/ui-designsets/corporation-agendas/gallery.html`. Nach einem
+Bildwechsel die Vorschau neu erzeugen.
+
+Es entstehen nur lokale Textkopien. Verweise auf ausgelagerte Bilder
+führen direkt zur geprüften Auswahl. Historische Bilder aus Git, die
+einige Galerien zusätzlich verwenden, müssen im Checkout vorhanden sein.
+Das Worktree-Profil Full mit Paketbezug kann diese Dateien auslassen.
+
+## Manuelle Auswahl eigener geprüfter Indizes
+
+Für Sonderprüfungen stehen die Einzelbefehle weiter zur Verfügung.
+Für diese manuelle Auswahl den lokal bereitgestellten und freigegebenen
+Index verwenden. Die bestätigten Indexdateien, SHA-256-Werte und der
+vollständige Basiscommit stammen aus dem geprüften Paketbau. Der Store liegt außerhalb aller
 Worktrees. Das Verbraucherziel ist jeweils unter dem eigenen ignorierten
 `output/`-Ordner.
 
@@ -71,10 +91,8 @@ Neuauswahl lässt die frühere Konfiguration unverändert. Ohne Auswahl
 scheitert die angeforderte Bildanzeige sichtbar; andere Logikarbeit bleibt
 möglich.
 
-- `git`: ausdrücklicher bestehender Lesepfad; auch bisherige Worktrees
-  ohne Konfiguration verbleiben in diesem Weg. `assets:workspace configure
---mode git --profile web` wechselt nur die eigene Konfiguration zurück.
-  Nicht materialisierte alte Git-Bilder werden dadurch nicht herbeigeholt.
+- `git` ist ein ausdrücklich gewählter Lesepfad für historische Stände
+  und isolierte Testdaten. Die ausgelagerten Bilder fehlen im aktuellen Git.
 - `packages`: nur exakt gebundene Bildbytes aus der geprüften Auswahl
   `<Target>/<Bestand>/<Index-SHA>/...`. Der produktive Paketmodus
   erlaubt keine Neuproduktion. Web benötigt keinen Produktionsindex.
@@ -173,8 +191,7 @@ scheitert, darf kein neuer Browserbildindex als korrekt geliefert werden.
 Alte Versionen im gemeinsamen Store/den geprüften Auswahlen bleiben
 geschützt. Die Bereinigung in Paket-Drafts untersucht nur deren eigene
 Renderausgaben; keine automatische Entfernung früherer Paketstände,
-Originale oder Quellkarten. Der Git-Modus bleibt der bisherige
-eigenständige Weg.
+Originale oder Quellkarten.
 
 ## Native Abnahme mit zwei isolierten Arbeitsbereichen
 

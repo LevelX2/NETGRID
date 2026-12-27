@@ -1,6 +1,10 @@
 # UI-Designsets
 
-Stand: 2026-11-27
+Stand 27.12.2026
+
+Für die statischen Kartengalerien die [lokale Vorschau](../runbooks/card-asset-workspaces.md#statische-bildverweise-und-galerien)
+mit `corepack pnpm assets:docs` erzeugen und unter `output/card-asset-docs/`
+öffnen. Dort verweisen die Galerien auf die geprüften Bildpakete.
 
 Dieser Bereich enthält die NETGRID-Markenrichtung unter `branding/` und
 aktive Kartenstudien. Die früheren UI-Mockups und ihre Realismusprüfung wurden auf

@@ -10,7 +10,7 @@ param(
   [string]$Profile = 'Standard',
   [Parameter(ParameterSetName='New')]
   [ValidateSet('Git','Packages')]
-  [string]$AssetSource = 'Git'
+  [string]$AssetSource = 'Packages'
 )
 $ErrorActionPreference = 'Stop'
 if ($Expand) {

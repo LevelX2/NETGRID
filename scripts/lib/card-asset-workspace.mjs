@@ -263,7 +263,7 @@ export function readCardAssetWorkspace({ root }) {
     : {
         schemaVersion: schema,
         workspaceRoot: root,
-        mode: "git",
+        mode: "packages",
         profile: "full",
         game: null,
         production: null,

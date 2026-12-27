@@ -28,6 +28,7 @@ import { fetchCardAssets } from "./fetch-card-assets.mjs";
 import { resolveSelection, verifyCardAssets } from "./sync-card-assets.mjs";
 import {
   readCardAssetWorkspace,
+  writeCardAssetWorkspaceConfig,
   workspaceConfigPath,
 } from "./lib/card-asset-workspace.mjs";
 import {
@@ -779,6 +780,7 @@ test("8a: actual delivery CLI uses independent current text collectors and expli
     path.join(f.root, "packages/catalog/src/index.ts"),
     'export const createRuntimeCardsById=()=>({1:{catalogCardId:1,printingId:"alpha",setId:"classic",type:"program"}});\n',
   );
+  writeCardAssetWorkspaceConfig({ root: f.root, mode: "git", profile: "full" });
   const gCurrent = (
     await (
       await import("./lib/card-asset-bindings.mjs")
@@ -918,6 +920,58 @@ globalThis.fetch=async (url,options)=>{
   );
   assert.equal(result.gameVersion, first.indexSha);
   assert.equal(result.productionVersion, production.indexSha);
+  const { prepareWorkspace } =
+    await import("./prepare-card-asset-workspace.mjs");
+  const remote = transport(f.remote);
+  const input = {
+    root: f.root,
+    cache: path.join(f.parent, "shared"),
+    fetcher: remote.fetcher,
+  };
+  const draft = await prepareWorkspace({ ...input, profile: "draft" });
+  assert.deepEqual(
+    draft.results.map((r) => r.bindings),
+    [3, 1],
+  );
+  assert.deepEqual(await prepareWorkspace({ ...input, profile: "startup" }), {
+    mode: "draft",
+    unchanged: true,
+  });
+  const offline = {
+    ...input,
+    fetcher: () => {
+      throw Error("unexpected network");
+    },
+  };
+  const full = await prepareWorkspace({ ...offline, profile: "full" });
+  assert.deepEqual(
+    full.results.map((r) => r.archiveBytes),
+    [0, 0],
+  );
+  assert.deepEqual(await prepareWorkspace({ ...offline, profile: "startup" }), {
+    mode: "packages",
+    unchanged: true,
+  });
+  const configFile = path.join(f.root, workspaceConfigPath);
+  const before = readFileSync(configFile);
+  let interrupted = false;
+  await assert.rejects(
+    prepareWorkspace({
+      ...input,
+      profile: "full",
+      cache: path.join(f.parent, "incomplete"),
+      fetcher: async (url, options) => {
+        if (String(url).includes("assets-production")) {
+          interrupted = true;
+          throw Error("production unavailable");
+        }
+        return remote.fetcher(url, options);
+      },
+    }),
+    /card_asset_public_fetch_invalid:anonymous_request:release/,
+  );
+  assert.ok(interrupted);
+  assert.deepEqual(readFileSync(configFile), before);
   assert.throws(
     () =>
       execFileSync(process.execPath, [configure, ...args, "--basis", base], {

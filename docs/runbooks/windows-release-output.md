@@ -59,8 +59,8 @@ vollständig übereinstimmen. Build, Audit und Smoke lesen ausschließlich die
 geprüfte Paket-Verbraucherauswahl. Fehlende oder beschädigte Bilder sperren
 den Lauf, auch wenn passende Git-Bilder vorhanden sind. Basisillustrationen
 und persönliche Bilder gehören nicht ins MSI. Für den Bildbezug das
-Worktree-Profil `Web` beziehungsweise `Full` ausdrücklich mit
-`-AssetSource Packages` verwenden. Der MSI-Audit vergleicht die extrahierten
+Worktree-Profil `Web` oder `Full` und vor dem Build
+`corepack pnpm assets:prepare web` verwenden. Der MSI-Audit vergleicht die extrahierten
 Dateien mit dem geprüften Manifest und prüft das im Setup enthaltene MSI.
 MSI und tatsächlich zusammengesetztes Setup müssen jeweils strikt kleiner
 als 2 GiB sein. Die Größenprüfung erfolgt vor Freigabe und Hashbindung.
@@ -177,7 +177,7 @@ Pflicht. Der aktive Updater bezieht die Referenz aus dem geschützten
 normalen Rollback. Ein Archiv darf seine eigene Prüfsumme nicht als
 Wiederherstellungsfreigabe liefern. Das vorherige Setup liegt zusätzlich
 prüfsummengebunden im Snapshot, unabhängig vom inzwischen ersetzten Cache.
-Im [Bildpilot 9c](netgrid-asset-migration.md#9-pilot-vor-dem-entfernen-der-git-bilder-abnehmen)
+Im [Bildpilot 9c](netgrid-asset-migration.md#abnahme-der-paketumstellung)
 wurden der erhöhte Reparatureinstieg und die direkte MSI-Rücknahme getrennt
 unter Windows 11 geprüft. Beim Wechsel von 1.0.12954 auf 1.0.13079 betraf
 die Störung einmal die Startprüfung innerhalb der MSI-Transaktion und
@@ -241,7 +241,7 @@ Versuch durch den privaten Testbau aus `9d79967a3b` ersetzt worden.
 Der Updater stellte Programm und Daten wieder her, bestätigte
 `rollback_verified` und startete den Launcher selbst in der ursprünglichen
 Benutzersitzung. Der installierte Updater entsprach danach wieder dem
-Original aus 1.0.12954. Der [Bildpilot](netgrid-asset-migration.md#9-pilot-vor-dem-entfernen-der-git-bilder-abnehmen)
+Original aus 1.0.12954. Der [Bildpilot](netgrid-asset-migration.md#abnahme-der-paketumstellung)
 belegt diesen Rückweg für den Testbau. Für die Abnahme eines neuen
 Paketpaars muss der auslieferbare Ausgangsstand die Korrektur enthalten.
 

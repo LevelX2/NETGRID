@@ -123,7 +123,9 @@ test("partial clone bootstraps the same profiles before checkout without losing 
     );
   const standard = rules("standard");
   assert.throws(() => rules("unknown"), /PROFILE_INVALID/);
-  assert.throws(() => rules("full"), /SPARSE_RULES_INVALID/);
+  assert.equal(rules("full"), rules("full", "packages"));
+  assert.equal(rules("web"), rules("web", "packages"));
+  assert.throws(() => rules("full", "git"), /SPARSE_RULES_INVALID/);
   assert.equal(local("config", "--local", "--list"), configBefore);
   assert.throws(
     () =>
@@ -190,7 +192,7 @@ test("partial clone bootstraps the same profiles before checkout without losing 
   check(["manifest", "checkpoint", "cover", "design"]);
   assert.throws(() => offline(pictureBlob));
   assert.throws(() => offline(initialArt));
-  setProfile(rules("web"));
+  setProfile(rules("web", "git"));
   check(["manifest", "picture", "localized"]);
   assert.doesNotThrow(() => offline(pictureBlob));
   assert.throws(() => offline(initialArt));
