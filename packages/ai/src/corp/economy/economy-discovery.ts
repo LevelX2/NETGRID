@@ -73,6 +73,7 @@ export function buildCorpEconomySignals({
   remoteProjects,
   ambushes,
   punishCampaigns,
+  virusPressure,
   immediateFundingActionIds,
   terminalFundingActionIds,
   previous,
@@ -87,6 +88,7 @@ export function buildCorpEconomySignals({
   remoteProjects: CorpCorePlanDomain["remoteProjects"];
   ambushes: CorpPlanDomain["ambushes"];
   punishCampaigns: CorpPlanDomain["punishCampaigns"];
+  virusPressure?: CorpPlanDomain["virusPressure"];
   immediateFundingActionIds: string[];
   terminalFundingActionIds: string[];
   previous: ResidentPlanPortfolio | undefined;
@@ -128,6 +130,7 @@ export function buildCorpEconomySignals({
     terminalFundingActionIds,
     candidates,
     new Set(comparedDraws.map((need) => need.defenseId)),
+    virusPressure,
   );
   const undisputedRequiredNeeds = requiredEconomyNeeds.filter(
     (need) => !comparedDrawsByFundingNeed.has(need.needId),
@@ -426,6 +429,8 @@ export function withCorpHostedBankRestTurnDevelopment(
     immediateFundingActionIds,
     terminalFundingActionIds,
     candidates,
+    undefined,
+    domain.virusPressure,
   );
   const signals = corpHostedBankRestTurnDevelopment({
     input,

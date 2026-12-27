@@ -355,7 +355,7 @@ function details(
         ? {
             counters: virus.virusCounters,
             critical: virus.critical,
-            drawRescue: !!virus.removesMandatoryDrawShortfall,
+            drawRescue: !!(virus.removesMandatoryDrawShortfall || virus.drawRoute),
           }
         : null,
       punish: punish

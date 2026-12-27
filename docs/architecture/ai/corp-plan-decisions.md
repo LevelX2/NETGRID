@@ -554,9 +554,16 @@ stuft schon drei aktive Zähler, wiederkehrenden Aktionsverlust oder die
 Behebung eines Pflichtziehdefizits jeweils als kritisch ein.
 
 **Übergabe.** Das [Virusmodul](../../../packages/ai/src/corp/virus-pressure/virus-pressure-plan-module.ts)
-gibt je nützlicher Bereinigung mit aktiven Zählern einen gebundenen
-Vorschlag ab. Kritische Fälle erhalten P2, andere P5. Es kann mehrere
-Bereinigungen anbieten.
+gibt je nützlicher Bereinigung einen gebundenen Vorschlag ab. Kritische
+Fälle erhalten P2, vorsorgliche P5. Bei einer Aktionsschuld zählt für die
+Frist der letzte mögliche Einstieg. Der gesamte Preis bleibt sichtbar.
+Ein belegter Rettungsweg kann mehrere bezahlte Aktivierungen derselben
+Quelle umfassen. Den fehlenden Betrag beschafft `corp.economy`.
+Eine gezielte Entfernung mit neu eröffneter Wertung erhält P1 bei
+sofortigem Sieg, sonst bei gedeckter Ziehfrist P3. `corp.score_agenda`
+übernimmt die aktuelle Wertung und prüft, ob ein letzter Fortschritt
+noch vor der Bereinigung möglich ist. Details stehen im
+[Planvertrag](corp-plan-contracts.md#5-corprespond_to_virus_pressure).
 
 **Gemeinsam prüfen.** Eine echte Rettung vor dem Pflichtziehen getrennt
 von einer hohen Zählerzahl ausweisen. Bei sonst gleicher Lage den entgangenen

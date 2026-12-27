@@ -1,3 +1,4 @@
+import { sanitizeCorpVirusRemovals } from "./input-dto/corp-virus-removals";
 import { sanitizeReserveRunQuotes } from "./input-dto/reserve-runs";
 import { sanitizeShellHardwareQuotes } from "./runner/shell-traders/shell-traders-hardware";
 import { deferredNormalAdvanceActions } from "./actions/normal-advance-actions";
@@ -25,6 +26,7 @@ export { AiDecisionChronicle } from "./input-dto/chronicle";
 export { sanitizeCorpPunishRouteQuoteSet } from "./input-dto/player-view";
 
 export type BuildAiDecisionInputDtoParams = {
+  corpVirusRemovalQuotes?: AiDecisionInput["corpVirusRemovalQuotes"];
   runnerReserveRunQuotes?: AiDecisionInput["runnerReserveRunQuotes"];
   runnerDelayedInstallHardwareQuotes?: AiDecisionInput["runnerDelayedInstallHardwareQuotes"];
   runnerInstalledAgendaScoreQuotes?: AiDecisionInput["runnerInstalledAgendaScoreQuotes"];
@@ -49,6 +51,7 @@ export type AiVariationSource =
 export const AI_DECISION_INPUT_TOP_LEVEL_FIELDS = [
   "matchId",
   "corpRestrictedCreditRouteQuotes",
+  "corpVirusRemovalQuotes",
   "runnerInstalledAgendaScoreQuotes",
   "runnerReserveRunQuotes",
   "runnerDelayedInstallHardwareQuotes",
@@ -120,6 +123,14 @@ export function buildAiDecisionInputDto(
         }
       : {}),
     ...(params.matchId !== undefined ? { matchId: params.matchId } : {}),
+    ...(params.corpVirusRemovalQuotes?.length
+      ? {
+          corpVirusRemovalQuotes: sanitizeCorpVirusRemovals(
+            params,
+            params.corpVirusRemovalQuotes,
+          ),
+        }
+      : {}),
     ...(corpRestrictedCreditRouteQuotes
       ? { corpRestrictedCreditRouteQuotes }
       : {}),

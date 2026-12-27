@@ -648,19 +648,26 @@ export function prepareCorpTurnPlanner(params: {
       ? obligationPreservingHeads.flatMap((head) => {
           const signal = domain?.virusPressure.find(
             (signal) =>
-              signal.removesMandatoryDrawShortfall &&
+              (signal.removesMandatoryDrawShortfall || signal.drawRoute) &&
+              signal.pressureId === head.rootPlanDedupeKey &&
               signal.stateVersion === input.playerView.stateVersion &&
               signal.actionId === head.currentBinding.actionId,
           );
           return head.priorityClass === "P2" &&
-            head.moduleId === "corp.respond_to_virus_pressure" &&
+            head.rootPlanModuleId === "corp.respond_to_virus_pressure" &&
             signal
-            ? [{ head, actionCost: signal.actionCost }]
+            ? [
+                {
+                  head,
+                  actionCost: signal.actionCost,
+                  minimum: signal.minimumClicks ?? signal.actionCost,
+                },
+              ]
             : [];
         })
       : [];
   const mandatoryDrawPurge = mandatoryDrawPurges.some(
-    (entry) => entry.actionCost === input.playerView.own.clicks,
+    (entry) => entry.minimum === input.playerView.own.clicks,
   )
     ? mandatoryDrawPurges.sort((a, b) => a.actionCost - b.actionCost)[0]?.head
     : undefined;

@@ -34,7 +34,7 @@ import { corpHostedBankCycleForParentFunding } from "./hosted-credit-bank-cycle"
 import { corpFreeRezPayoutPreparation } from "./free-rez-payout-preparation";
 
 type FundingDomain = CorpCorePlanDomain &
-  Partial<Pick<CorpPlanDomain, "ambushes" | "punishCampaigns">>;
+  Partial<Pick<CorpPlanDomain, "ambushes" | "punishCampaigns" | "virusPressure">>;
 type FundingFacts = {
   context: PlanSchedulerContext;
   currentDomain: FundingDomain;
@@ -85,6 +85,31 @@ export function validatedEconomyNeeds(
         `Bind Ambush funding need ${signal.needId} to its exact visible Ambush root, inherited phase priority, current quoted funding gap and liquid-credit actions.`,
         signal,
       );
+    if (signal.parentPlanModuleId === "corp.respond_to_virus_pressure") {
+      const parent = currentDomain.virusPressure?.find(
+        (v) => v.fundingNeedId === signal.needId,
+      );
+      if (
+        !parent ||
+        !parent.drawRoute ||
+        parent.stateVersion !== context.input.playerView.stateVersion ||
+        signal.parentNeedId !== parent.fundingNeedId ||
+        signal.parentPlanInstanceId !==
+          planInstanceIdForProposal({
+            moduleId: signal.parentPlanModuleId,
+            dedupeKey: parent.pressureId,
+          }) ||
+        signal.parentPriorityClass !== "P2" ||
+        signal.gap !== parent.drawRoute.fundingClicks ||
+        signal.actionIds.length !== 1 ||
+        signal.actionIds[0] !== parent.actionId ||
+        !facts.liquid.has(parent.actionId)
+      )
+        fail(
+          "Bind virus funding to the current source, exact shortfall and certified income action.",
+          signal,
+        );
+    }
     if (invalidPunishParent(facts, signal))
       fail(
         `Bind punish funding need ${signal.needId} to the exact complete current quoted campaign route, inherited parent priority, same-turn funding horizon and current liquid-credit action.`,

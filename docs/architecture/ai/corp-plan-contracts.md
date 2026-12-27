@@ -5953,12 +5953,50 @@ den größten tatsächlich erhaltbaren Virus-Ziehbedarf und den unveränderten
 Ziehersatz. Weitere Veränderungen im folgenden Runner-Zug liegen außerhalb
 der Quote.
 
-Passt der gequotete Bruttobedarf in R&D und lässt sich die gesamte Purge-Schuld
-im laufenden Corp-Aktionszug abtragen, meldet der Virus-Owner kritischen Druck.
-Braucht die gebundene Aktion sämtliche verbleibenden Corp-Aktionen, übernimmt
-der Zugplaner die aktuelle Ziehpflicht als P2-Bedingung und schützt den
-rechtzeitigen Eintritt in den Purge. Eine validierte P1-Linie kann das Spiel
-bereits vor der Ziehfrist beenden.
+Beim Bereinigen der gemeinsamen Zähler wirkt die Entfernung sofort.
+Für den Einstieg führt `actionCapacityMinimumAvailableActions`. Die gesamte
+Aktionsschuld bleibt als Preis erhalten. Ein Rest kann nach der nächsten
+Pflichtziehung fällig sein. Passt der gequotete Bruttobedarf in R&D, schützt
+der Zugplaner spätestens am letzten möglichen Einstieg die Rettung als P2.
+Eine validierte P1-Linie kann das Spiel vor der Ziehfrist beenden.
+
+Ist noch ein Klick übrig, kann `corp.score_agenda` den letzten Fortschritt
+vorziehen. Die private Engine-Projektion muss nach dem Bezahlen den gemeinsamen
+Purge und die kostenlose Wertung genau dieser Agenda anbieten. Der belegte
+Bruttobedarf nach der Bereinigung muss auch dann gedeckt sein. Der Zugplaner
+bewertet die Lage nach jeder Aktion neu. Eine legale kostenlose Wertung
+bleibt auch bei null Klicks erreichbar.
+
+### Gezielte Entfernung, Finanzierung und Wertung
+
+[`quoteCorpVirusRemovals`](../../../packages/engine/src/game/view/corp-virus-removal-quote.ts)
+prüft auf einer isolierten Folge legaler Aktionen den Bruttobedarf nach
+bezahlten Einzelentfernungen. Jede Wiederholung benötigt dieselbe aktive
+Quelle, Fähigkeit, Zielgruppe und denselben Preis bei passendem neuen
+Zählerstand. Die Folge bricht bei unaufgelösten Wahlen, neuer privater
+Information oder fehlendem Anschluss ab. Reicht das Geld noch nicht,
+prüft die Engine im selben Zug verfügbare Grundaktionen mit genau einem
+frei nutzbaren Credit pro Klick. Andere Einnahmen und hypothetische
+Installationen sind durch diesen Nachweis nicht gedeckt.
+
+Die private Corporation-Eingabe übernimmt mit `CorpVirusRemovalQuote`
+nur den aktuellen Einstieg, seine Bindungen, den Preis, die Anzahl
+nötiger Aktivierungen und die belegte Wirkung. Bei einem Fehlbetrag
+liefert das Virusmodul den P2-Bedarf. `corp.economy` bietet die konkrete
+Grundaktion mit Verweis auf denselben Hauptplan an. Nach jedem Schritt
+gilt die aktuelle Eingabe. `drawRoute` bezeichnet den vollständigen
+Rettungsweg. `removesMandatoryDrawShortfall` gilt erst für die Aktion,
+die das Defizit unmittelbar beseitigt.
+
+Für einen Fort-Zähler muss die Entfernung genau eine neue Wertung
+in diesem Fort eröffnen. Die Engine prüft deren tatsächlichen Ausgang.
+[Die Wertungsplanung](../../../packages/ai/src/corp/score/score-after-removal.ts)
+prüft zusätzlich die projizierte Agenda und ihre Wertungsfrist.
+Der Einstieg erhält bei sofortigem Sieg P1, bei einer gedeckten
+nicht spielentscheidenden Wertung P3. Die Wertung selbst liegt weiter
+bei `corp.score_agenda`. Keine projizierte Folgeaktion wird ausgeführt.
+[Die gezielten Tests](../../../packages/ai/src/corp/virus-pressure/virus-rescue.native.test.ts)
+prüfen beide Bots, die Zuggrenze und das Replay.
 
 ### Nachherhorizont bei lokalem Purge mit Draw
 

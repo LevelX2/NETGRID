@@ -907,7 +907,8 @@ it.each([
   { cards: 1, clicks: 3, useful: true },
   { cards: 2, clicks: 3, useful: false },
   { cards: 0, clicks: 3, useful: false },
-  { cards: 1, clicks: 2, useful: false },
+  { cards: 1, clicks: 2, useful: true },
+  { cards: 1, clicks: 1, useful: true },
 ] as const)(
   "clears a mandatory draw shortfall with one Skivviss counter ($cards cards, $clicks clicks)",
   ({ cards, clicks, useful }) => {
@@ -948,6 +949,7 @@ it.each([
     expect(signal).toMatchObject({
       virusCounters: 1,
       actionCost: 3,
+      minimumClicks: 1,
       purgeUseful: useful,
       critical: useful,
     });

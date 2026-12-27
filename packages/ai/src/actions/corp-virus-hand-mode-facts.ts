@@ -110,14 +110,24 @@ export function isBoundSingleVirusRemoval(
       "remove_one_public_virus_counter" &&
     action.abilityRef?.sourceCardInstanceId === action.source &&
     !!bindingId &&
-    planningCardByDefinitionId(definitionId)?.engine.abilities?.some(
-      (ability) =>
-        ability.kind === "activated" &&
-        ability.effects.some(
-          (effect) => effect.kind === "remove_one_public_virus_counter",
-        ) &&
-        canonicalCapabilityId(definitionId, ability.capabilityKey) ===
-          bindingId,
-    ) === true
+    !!singleVirusRemovalAbility(definitionId, bindingId)
   );
+}
+
+export function singleVirusRemovalAbility(
+  definitionId: CardDefinitionId | undefined,
+  bindingId: number,
+) {
+  if (!definitionId) return;
+  const ability = planningCardByDefinitionId(
+    definitionId,
+  )?.engine.abilities?.find(
+    (a) =>
+      a.kind === "activated" &&
+      a.effects.some(
+        (effect) => effect.kind === "remove_one_public_virus_counter",
+      ) &&
+      canonicalCapabilityId(definitionId, a.capabilityKey) === bindingId,
+  );
+  return ability?.kind === "activated" ? ability : undefined;
 }

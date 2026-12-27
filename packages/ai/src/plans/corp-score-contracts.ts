@@ -104,6 +104,7 @@ export type CorpScoreProjectSignal = {
     | "corp_resident_score_parent_dominates_sibling_route";
   /** Positive certificate from the existing Engine-quoted same-turn conversion path. */
   sameTurnConversionProof?: "engine_quoted_path";
+  advanceBeforeDrawRescue?: true;
   /** Exact fixed costs of an uninterrupted Engine-quoted score route without income or extra clicks. */
   sameTurnConversionResourceCost?: {
     stateVersion: number;
