@@ -74,6 +74,21 @@ export function hasChoiceSummary({ publicPayload: p, type }: PublicGameEvent) {
     p.normalAdvanceOpenedSourceDefinitionId !== undefined || hasBeforeAccessDecision(p);
 }
 
+export function maintenancePairRepairEffect(p: PublicEventPayload) {
+  const source = p.maintenancePairStrainRepairSourceDefinitionId;
+  if (p.maintenancePairStrainRepairResult !== "repaired" || !isCardDefinitionId(source))
+    return undefined;
+  return p.resolvedEffects?.find((effect) =>
+    effect.kind === "counter_change" &&
+    effect.reason === "card_resolver" &&
+    effect.visibility === "public" &&
+    effect.sourceDefinitionId === source &&
+    effect.counterMutation?.counterType === "strain" &&
+    effect.counterMutation.operation === "remove" &&
+    effect.counterMutation.amount === 1,
+  );
+}
+
 export function reportedChoiceEffect(
   event: ChoiceEvent,
   e: PublicResolvedGameEffect,
@@ -113,6 +128,8 @@ export function reportedChoiceEffect(
   if (withdrawal && e.kind === "take_hosted_credits")
     return e.effectId === withdrawal.effectId;
   if (e.reason !== "card_resolver") return false;
+  if (e.kind === "counter_change" && (p.actionType ?? event.type) === "resolve_choice")
+    return e.effectId === maintenancePairRepairEffect(p)?.effectId;
   return (
     (e.kind === "remove_tags" &&
       p.tagRemovalStatus === "resolved" &&

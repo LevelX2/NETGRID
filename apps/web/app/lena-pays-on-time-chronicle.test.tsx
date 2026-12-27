@@ -142,7 +142,12 @@ it.each(["de", "en", "fr"] as const)(
         }
         if (opened) {
           expect(opened.title).toContain(presentations[CARD]!.title);
-          expect(opened.title).toMatch(/wählt|chooses|choisit/);
+          expect(opened.turnStartSide).toBe("runner");
+          expect(opened.title).toContain({
+            de: "Nächsten Effekt bei Zugbeginn wählen",
+            en: "Choose the next effect at the start of the turn",
+            fr: "Choisir le prochain effet au début du tour",
+          }[locale]);
         }
         const html = renderToStaticMarkup(
           <IntlProvider

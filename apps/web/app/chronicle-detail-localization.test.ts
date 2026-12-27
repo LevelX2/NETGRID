@@ -1,5 +1,5 @@
 import { chronicleCorpusTitles, testCardTitle } from "../../../tests/fixtures/card-title";
-import { markerAccess } from "../test-utils/access-payment";
+import { markerAccess } from "../../../tests/fixtures/access-payment";
 import { deriveOpponentActionCues } from "./action-cues";
 import { createGameAfterSetup, getPlayerView, hashState, replayEvents } from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
@@ -1212,14 +1212,17 @@ describe.each(Object.keys(locales) as Locale[])(
     });
 
     it("shows the prevention source and its trash once", () => {
-      const [item] = render(261, locale, { trashedCardTitle: "Fall Guy" });
+      const source = testCardTitle(373, locale);
+      const cause = testCardTitle(525, locale);
+      const [item] = render(261, locale);
       expect(item).toMatchObject({
         cardDefinitionId: 373,
-        cardTitle: "Fall Guy",
+        cardTitle: source,
       });
-      expect(item!.title).toContain("Fall Guy");
-      expect(item!.title).not.toContain("City Surveillance");
-      expect(item!.description?.match(/Fall Guy/g)).toHaveLength(1);
+      expect(item!.title.split(cause)).toHaveLength(2);
+      expect(item!.title.split(source)).toHaveLength(3);
+      const trash = translator(locale)("details.sourceTrashed", { source });
+      expect(item!.title.split(trash)).toHaveLength(2);
     });
 
     it("shows the stack shuffle once", () => {

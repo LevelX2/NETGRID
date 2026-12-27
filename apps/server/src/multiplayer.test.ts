@@ -14,6 +14,7 @@ import {
   type ApiSpectatorResponse,
   type ApiSidePayload,
   type CardDefinitionId,
+  type ReplaySharing,
 } from "@netgrid/shared";
 import {
   mkdtemp,
@@ -17131,7 +17132,7 @@ async function joinedMatch(
   settings?: Partial<MatchSettings>,
   serviceOptions?: ConstructorParameters<typeof MultiplayerService>[1],
   prepare?: (state: GameState) => void,
-  consent?: [import("@netgrid/shared").ReplaySharing, import("@netgrid/shared").ReplaySharing],
+  consent?: [ReplaySharing, ReplaySharing],
 ) {
   const service = new MultiplayerService(new InMemoryMatchStorage(), {
     tokenSalt: `test-salt-${scenario}`,
