@@ -166,6 +166,51 @@ describe("selectedChoicesForDecision", () => {
     expect(action).toEqual(actionBefore);
   });
 
+  it("binds two unconditional Misdirection run-start deposits to their physical sources", () => {
+    const [first, second] = ["c7c1", "c7c2"];
+    const input = inputWithChoice(
+      {
+        choiceId: "runner_run_start_order_7",
+        kind: "select_cards",
+        source: "runner_run_start.order:7",
+        minSelections: 1,
+        maxSelections: 1,
+        options: [second, first].map((instanceId) => ({
+          id: `source_card_implementation:${instanceId}`,
+          label: "Misdirection",
+          value: `card_implementation:${instanceId}`,
+        })),
+      },
+      {
+        side: "runner",
+        rig: [first, second].map((instanceId) => ({
+          instanceId: instanceId!,
+          definitionId: 1188,
+          known: true,
+          type: "program",
+        })),
+      },
+    );
+    input.playerView.timingPoint = "runner_action.main";
+    const action = resolveChoiceActionForInput(input);
+    expect(
+      selectedChoicesForDecision(input, action, unusedDependencies()),
+    ).toEqual({
+      choiceId: "runner_run_start_order_7",
+      selectedOptionIds: [`source_card_implementation:${first}`],
+    });
+    const incompleteAction = structuredClone(action);
+    incompleteAction.choiceRequirements![0]!.optionIds.pop();
+    expect(() =>
+      selectedChoicesForDecision(input, incompleteAction, unusedDependencies()),
+    ).toThrow(expect.objectContaining({ code: "window_origin_missing" }));
+    // The effect is order-equivalent only for complete, distinct live sources.
+    input.playerView.own.rig!.pop();
+    expect(() =>
+      selectedChoicesForDecision(input, action, unusedDependencies()),
+    ).toThrow(expect.objectContaining({ code: "window_origin_missing" }));
+  });
+
   it("orders two identical Employee Empowerment sources without deciding the later draws", () => {
     const firstId = "c2jh";
     const secondId = "c2ji";

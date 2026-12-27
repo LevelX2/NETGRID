@@ -717,7 +717,9 @@ export function runnerRunStartHostedCreditAddSourceProfile(
   const effect = ability?.effects[0];
   return card?.side === "runner" &&
     abilities?.length === 1 &&
-    ability?.condition?.kind === "source_has_no_hosted_credits" &&
+    ability !== undefined &&
+    (ability.condition === undefined ||
+      ability.condition.kind === "source_has_no_hosted_credits") &&
     ability.effects.length === 1 &&
     effect?.kind === "add_hosted_credits" &&
     effect.visibility === "public" &&

@@ -394,7 +394,9 @@ bleiben als Diagnose erhalten. Der aggregierte Gefahrenabzug und erwartete
 Tags enthalten nur unvermeidbare Restwirkungen. Bereits vollständig
 finanzierte Abwehr darf die Central-/Remote-Konversion nicht zusätzlich als
 unabgewendete Gefahr entwerten. Bei mehreren Traces bleiben der verbrauchte
-Pool und eine anschließend unbezahlbare Wirkung getrennt sichtbar. Native
+Pool und eine anschließend unbezahlbare Wirkung getrennt sichtbar. Ein zur
+Hand zurückkehrender Breaker steht nach seinem bezahlten Bruch auch für
+weitere Trace-Subroutinen desselben ICE nicht mehr zur Verfügung. Native
 Paarung-519-Kontrollen sichern Finanzierung, fehlende Coverage, gebundene
 Planroute und tatsächlichen AI→Engine-Zugriff mit identischem Replayhash ab.
 
@@ -8895,6 +8897,9 @@ oder zum Runende.
 
 Gleichartige öffentliche Run-Start-Guthabenablagen sind nur bei vollständig
 gebundenem kanonischem Effekt und gleicher Definition reihenfolgenequivalent.
+Das gilt für einen einzelnen festen öffentlichen Effekt auf die eigene Quelle
+ohne Bedingung ebenso wie für die vorhandene Leer-Guthaben-Bedingung.
+Die aktuelle Engine-Choice bindet jede physische Instanz einzeln.
 Beim wechselseitigen Zugbeginn-Guthaben wird ein aktueller Guthabenabfluss
 als Einnahme, eine Ablage nicht als frei verfügbares Geld bewertet. Die
 Engine führt die angeforderten Optionen einzeln aus.
