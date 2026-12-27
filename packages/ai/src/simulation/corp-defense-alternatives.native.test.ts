@@ -152,28 +152,61 @@ function inspect(
   }
 }
 
+function expectProtectionOffers(
+  { input, probe, search }: ReturnType<typeof inspect>,
+  site: string,
+  prices: number[],
+) {
+  const ice = input.legalActions.filter(
+    (a) =>
+      a.type === "install_card" &&
+      a.payload?.placement === "ice" &&
+      a.payload.serverId === site,
+  );
+  expect(
+    ice.map((a) => a.payload?.postInstallRezQuoteFinalCredits).sort(),
+  ).toEqual(prices);
+  const ids = ice.map((a) => a.actionId).sort();
+  const band = probe.strategy!.band!;
+  expect([...band.actions].sort()).toEqual(ids);
+  for (const actionId of ids) {
+    const binding = search.strategicChoice?.bindings.find(
+      (b) => b.action === actionId && b.site === site && b.need === band.need,
+    );
+    expect(binding).toBeDefined();
+    expect(search.heads).toContainEqual(
+      expect.objectContaining({
+        candidate: binding!.candidate,
+        module: "corp.defend_servers",
+        rootKey: band.project,
+        actionId,
+        need: band.need,
+        searched: true,
+      }),
+    );
+  }
+  return { ids, band };
+}
+
+it.each(["Oldboy", "H"] as const)(
+  "keeps equally priced wall and code gate distinct for %s",
+  (player) => {
+    const { state, board } = opening(cheap, 6, [411, 473, 450]);
+    board
+      .withRezzedCorpIceOnServer("hq", 464)
+      .withRezzedCorpIceOnServer("rd", 491);
+    expectProtectionOffers(inspect(state, cheap, player), "new_remote", [2, 2]);
+  },
+);
+
 it.each(["Oldboy", "H"] as const)(
   "keeps three payable preparations bound through the %s strategy comparison",
   (player) => {
     const windows = vi.spyOn(support, "compareCorpScoreSupport");
     try {
-      const { input, probe, search } = inspect(
-        alternatives(true),
-        corp,
-        player,
-      );
-      const ice = input.legalActions.filter(
-        (a) =>
-          a.type === "install_card" &&
-          a.payload?.placement === "ice" &&
-          a.payload.serverId === "r2",
-      );
-      expect(
-        ice.map((a) => a.payload?.postInstallRezQuoteFinalCredits).sort(),
-      ).toEqual([0, 2, 3]);
-      const ids = ice.map((a) => a.actionId).sort();
-      const band = probe.strategy!.band!;
-      expect([...band.actions].sort()).toEqual(ids);
+      const result = inspect(alternatives(true), corp, player);
+      const { input, probe } = result;
+      const { ids, band } = expectProtectionOffers(result, "r2", [0, 2, 3]);
       const project = probe.projects!.find((p) => p.project === band.project)!;
       const paths = [project.protection!, ...project.protectionAlternatives!];
       expect(paths.map((p) => p.actionId).sort()).toEqual(ids);
@@ -184,22 +217,6 @@ it.each(["Oldboy", "H"] as const)(
           dominated: false,
           needId: band.need,
         });
-        expect(search.heads).toContainEqual(
-          expect.objectContaining({
-            module: "corp.defend_servers",
-            rootKey: band.project,
-            actionId: path.actionId,
-            need: band.need,
-            searched: true,
-          }),
-        );
-        expect(search.strategicChoice?.bindings).toContainEqual(
-          expect.objectContaining({
-            action: path.actionId,
-            site: "r2",
-            need: band.need,
-          }),
-        );
       }
       const war = input.playerView.own.gripOrHq.find(
         (c) => c.definitionId === 408,
