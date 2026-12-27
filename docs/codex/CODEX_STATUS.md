@@ -51,8 +51,16 @@ ist abgeschlossen. Die 24 Ziele und bisherigen Berechnungen sind zugeordnet.
 stehen bereit. [FB-02](../architecture/deck-library/projekt-first-blood.md#erster-auswertungsschritt)
 ist abgeschlossen. Für 139 Standarddecks sind die Kartenfakten vorberechnet.
 Der Editor nutzt dieselbe Auswertung für Konto-, Gast- und Importlisten.
-FB-03 soll daraus Siegwege und Kartenrollen ableiten. Hinweise auf belegte
-KI-Lücken folgen später. Die spielende KI bleibt unverändert.
+[FB-03](../architecture/deck-library/first-blood-fb-03.md) ist abgeschlossen.
+Die separate Analyse erklärt fünf Siegziele, konkurrierende Spielweisen,
+Kartenrollen und Grenzen anhand der 39 offenen Referenzlisten.
+Die [Direktiven](../architecture/deck-library/first-blood-phasendirektiven.md)
+berücksichtigen beide TRQ-14-Partien. Die spielende KI bleibt unverändert.
+Vor FB-04 ist die [Verwendungsart beim Markertransfer](../architecture/deck-library/projekt-first-blood.md#korrektur-vor-fb-04)
+zu korrigieren. Beim Transaktionsfälscher weisen alle fünf betroffenen
+Listen fälschlich eine Aktivierung aus. Danach ordnet FB-04 vorhandene
+Fähigkeitsnachweise zu. Anzeige und Warnung folgen in FB-05. Die
+unabhängigen Gegenproben bleiben bis FB-06 zurückgehalten.
 
 ## Deckleistung
 

@@ -12,6 +12,8 @@ offen, ob die Runner-KI diesen Plan verfolgen kann.
 
 Langfristig sollen die Benutzeroberfläche und die spielenden KIs auf
 eine gemeinsame, erweiterbare Analyse der Deckstrategie zugreifen.
+Ob eine KI einen erkannten Siegweg über mehrere Züge vorbereiten, gegen
+Störungen absichern und rechtzeitig abschließen kann, prüfen wir getrennt.
 **Die Arbeitspakete FB-01 bis FB-06 umfassen Phase 1.** Die beiden
 weiteren Phasen beschreiben das Ziel für spätere Aufträge.
 
@@ -30,11 +32,13 @@ Entscheidungen.
 
 ### Phase 2 – Strategische Informationen in der KI nutzen
 
-Die KIs werden schrittweise darauf umgestellt, Kartenrollen, Kombinationen
-und benötigte Spielzustände in ihre Entscheidungen einzubeziehen. Runner
-und Korp können dabei unabhängig voneinander vorgehen. Für jede betroffene
-KI zeigen Vergleiche an denselben Spielsituationen, welchen Nutzen die
-neuen Informationen bringen und ob bisherige Fähigkeiten erhalten bleiben.
+Für Runner und Korp prüfen wir je Siegweg, wo der heutigen KI Wissen über
+die Liste fehlt und wo sie Schwierigkeiten mit der Zugentscheidung oder
+der mehrzügigen Planung hat. Wir erproben zunächst, was die bestehende
+Planung mit den zusätzlichen Informationen erreicht. Eine Erweiterung der
+Planung braucht einen eigenen Auftrag und einen gesonderten Nutzennachweis.
+Die Umstellung kann für jede KI unabhängig erfolgen. Vergleiche an gleichen
+Spielsituationen müssen zeigen, ob bisherige Fähigkeiten erhalten bleiben.
 Die bisherigen Auswertungen bleiben während der Umstellung verfügbar.
 
 ### Phase 3 – Strategische Deckanalyse vereinheitlichen
@@ -47,8 +51,59 @@ auf eine gemeinsam genutzte Auswertung angewiesen ist.
 
 Erst dann führen wir gleichartige Berechnungen zusammen und entfernen
 abgelöste Verfahren. So werden strategische Aussagen an einer Stelle
-gepflegt. Wie wertvoll eine Aktion in der aktuellen Spielsituation ist,
-entscheidet weiterhin die jeweilige KI.
+gepflegt. Die jeweilige KI bleibt für die Wahl und Anpassung ihrer Ziele
+und für die Bewertung der Aktionen in der laufenden Partie zuständig.
+
+## Deckanalyse und mehrzügige strategische Planung
+
+**Was kann die Liste leisten?** First Blood beschreibt die Voraussetzungen
+eines Siegwegs. **Lohnt es sich, ihn jetzt weiterzuverfolgen?** Dafür muss
+die KI abschätzen, welche Stellung sie in einem späteren Zug erreichen
+kann und wie viel Zeit ihr die Gegenseite dafür lässt.
+
+| Aufgabe | Entscheidung und Grenze |
+| --- | --- |
+| Deckanalyse | Leitet aus Liste und Kartenregeln mögliche Siegwege, Beiträge, Ersatzmöglichkeiten und Engpässe ab. Die Direktiven für Aufbau, Vorbereitung und Abschluss stehen nebeneinander. Sie beschreiben, unter welchen Bedingungen eine Verwendung hilft. |
+| Mehrzügige Planung der KI | Wählt anhand der für die eigene Seite verfügbaren Informationen ein Ziel und ein Zeitfenster. Ermittelt den Restbedarf an Karten, Geld und Aktionen, legt Reserven fest und prüft nach neuen Informationen, Gegnerzug oder Wiederaufnahme, ob sie den Plan fortsetzt, anpasst oder aufgibt. |
+| Zugplanung der KI | Vergleicht legale Aktionsfolgen im aktuellen Zug. Bewertet die unmittelbare Wirkung und den Fortschritt zum nächsten Zwischenziel. Ein sicherer Sieg oder eine dringende Abwehr kann Vorrang vor weiterem Aufbau haben. |
+| Ausführung durch die Engine | Die KI reicht nur aus `LegalActions` abgeleitete `PlayerActions` ein. Die Engine prüft sie erneut und bestimmt die Wirkung. Die nächste Entscheidung geht vom tatsächlich erreichten Zustand aus. |
+
+Aufbau, Vorbereitung und Abschluss beschreiben Aufgaben während der Partie.
+Sie können sich überschneiden. Die Analyse legt keine aktive Spielphase
+fest. Eine Direktive kann eine Verwendung zur Prüfung vorschlagen. Sie
+erzwingt keine Reihenfolge, sperrt keine Aktion und vergibt keinen Bonus.
+
+### Warum der aktuelle Zug allein zu kurz greifen kann
+
+In den [beiden TRQ-14-Partien](first-blood-phasendirektiven.md) erreichte
+der menschliche Runner dasselbe Ziel auf unterschiedlichen Wegen. Mit
+Fixer bereitete er sechs eigene Züge lang den Angriff vor. Im siebten Zug
+spielte er drei Faked Hits, im achten vier. Mit Neato-chism from Chiba
+verteilte er die Treffer auf fünf Züge. Der letzte Zug begann mit leerer Hand.
+Die Beispiele zeigen, warum auch ein Zug ohne Punktgewinn Fortschritt
+bedeuten kann. Sie belegen weder eine optimale Zugfolge noch KI-Fähigkeiten.
+
+Ein Run kostet die installierten Top Runners’ Conferences. Bei sechs
+Exemplaren und zwei noch benötigten Auszahlungen stehen 24 künftige
+Credits auf dem Spiel, sofern die Karten sonst im Spiel bleiben. Bei
+einem sofortigen Sieg entfällt dieser Verlust. Die Analyse liefert die
+Abhängigkeit. Die KI muss einschätzen, wie viele Auszahlungen sie noch
+braucht und ob sie sich das Warten leisten kann. Die Chance auf einen
+Punkt durch [Back Door to Netwatch](first-blood-phasendirektiven.md#welche-punkte-kann-die-gegenseite-ermöglichen)
+bleibt vom passenden Trace der Korp abhängig. Sie senkt den gesicherten
+Bedarf an eigenen Treffern erst, wenn der Punkt gutgeschrieben ist.
+
+Für die Korp gilt dieselbe Abwägung. Die Liste kann zeigen, wie ein Tag
+einen Folgeangriff ermöglicht. Ob die Korp dafür Credits zurückhält oder
+sie jetzt für die Verteidigung ausgibt, hängt vom erwarteten Zeitfenster
+und der aktuellen Bedrohung ab. Ein bereits vorhandener Tag kann die
+Vorbereitung verkürzen.
+
+Als ersten Ansatz für Phase 2 prüfen wir, ob die KI vom angestrebten
+Zustand aus rückwärts den nächsten erreichbaren Zwischenschritt ableiten
+und nach jeder relevanten Änderung neu bewerten kann. Das soll auch mit
+veränderten Listen funktionieren, ohne für jedes Deck eine Zugfolge
+vorzugeben oder alle künftigen Züge vollständig vorauszuberechnen.
 
 ## Arbeitsstand
 
@@ -56,7 +111,11 @@ entscheidet weiterhin die jeweilige KI.
 beide Planreviews, die Zuordnung aller 24 Ziele und die Referenzfälle
 liegen vor. **[FB-02 ist abgeschlossen](#erster-auswertungsschritt).**
 Standarddecks und eigene Listen nutzen dieselbe Auswertung der Kartenfakten.
-FB-03 ordnet diesen Fakten Siegwege und Aufgaben der Karten zu.
+**[FB-03 ist abgeschlossen](first-blood-fb-03.md).** Die Analyse ordnet
+Siegwege, Alternativen und Kartenrollen für beide Seiten ein. Die
+[phasenabhängigen Kartendirektiven](first-blood-phasendirektiven.md)
+erklären ausgewählte Verwendungen. FB-04 wird die vorhandenen Nachweise
+zur KI-Unterstützung getrennt zuordnen.
 Ein Release ist nicht festgelegt.
 
 **Ausführliche Deckbeschreibungen bleiben Standarddecks vorbehalten.**
@@ -66,9 +125,10 @@ Für beide Listenarten soll die Deckauswahl vor dem Einsatz durch eine KI
 auf belegte Einschränkungen hinweisen. Automatisch verfasste Spielanleitungen
 für eigene Decks sind eine mögliche spätere Erweiterung.
 
-**Nächster Schritt nach den Fachreviews vom 27.12.2026.** Zum Prüfzeitpunkt
-stand der Hauptzweig bei FB-02. Die abgeschlossene Auswertung von FB-03
-lag separat auf `6b7cc57565` vor. Vor FB-04 die [Verwendungsart beim Markertransfer](#korrektur-vor-fb-04)
+**Nächster Schritt nach den Fachreviews vom 27.12.2026.** FB-03
+(`6b7cc57565`) ist lokal in `main` integriert. Die Prüfung aller 139
+Standardprofile bestätigt den Befund der Reviews. Vor FB-04 die
+[Verwendungsart beim Markertransfer](#korrektur-vor-fb-04)
 korrigieren. Danach die vorhandenen KI-Belege zuordnen, die Hinweise
 anzeigen und Phase 1 mit dem bisherigen Musterumfang in FB-06 abnehmen.
 Der [Runner-Versuch zu Schlechter Publicity](#erster-runner-versuch)
@@ -462,11 +522,67 @@ simuliertem Speicher, Export und Import sowie die echte Profilroute.
 
 Die Antwort des bisherigen Profils bleibt separat und stimmt im Vergleich
 mit dem bisherigen Abruf überein. Spielstart, Entscheidungen, Planspeicher
-und Wiederaufnahme haben keinen First-Blood-Aufruf. Die Einordnung von
-Siegwegen, Unterstützungsnachweise und sichtbare Hinweise folgen in FB-03
-bis FB-05. Ein ermittelter Kartenwert allein belegt keine KI-Fähigkeit.
+und Wiederaufnahme haben keinen First-Blood-Aufruf. FB-03 wertet die
+vorbereiteten Fakten separat aus. Ein ermittelter Kartenwert allein
+belegt keine KI-Fähigkeit.
 
 ## Erste Siegwege und Gegenproben
+
+### Erste Muster in FB-03
+
+[Die Ableitung](../../../packages/ai/src/first-blood.ts)
+mit Revision `fb03-paths-v4` liest die Fakten aus FB-02. Sie ist separat
+aufrufbar und bekommt weder Decknamen noch Anleitung oder KI-Profil.
+Die [Gegenproben](../../../packages/ai/src/first-blood.test.ts) prüfen
+auch umbenannte und importierte Listen. Der Editor und die spielende KI
+verwenden die abgeleiteten Wege bisher nicht.
+
+| Muster | Aussage am Referenzfall | Grenze |
+| --- | --- | --- |
+| `runner.direct_publicity` | R2-6 liefert von null aus sechs der sieben nötigen Punkte. R2-7 deckt den Bedarf rechnerisch genau. Sieben Einsätze von Faked Hit kosten 35 Credits. | Jeder Einsatz verursacht zwei Punkte Hirnschaden, die sich nicht verhindern lassen. Der Runner muss bis zur Gutschrift des siebten Punktes überleben. Eine gleichzeitige Flatline hebt diesen Sieg nicht auf. |
+| `corp.tag_and_bag` | In K2 setzt Trojan Horse den Diebstahl im letzten Runner-Zug voraus. Chance Observation braucht einen Run-Versuch im letzten Runner-Zug und einen erfolgreichen Trace. Ein vorhandener Tag erlaubt die Verwertung auch ohne diese Vorbereitung. | K2a behält die Schadensoperationen, K2b die Tag-Quellen. In beiden fehlt ein Teil der untersuchten Folge. |
+| `corp.access_damage` | TRAP! kann in K2 für vier Credits beim selben Zugriff Schaden und einen Tag liefern. Die Zahlung zählt einmal. Setup! und Fetal AI bleiben in K2a und K2b eigene Schadensquellen. | Zugriffsorte, Aktivierung und Zahlung hängen am jeweiligen Effekt. Ein Schadensbetrag allein belegt keine Flatline. |
+
+Als erste Arbeitshypothese gilt direkte Publicity als möglicher Abschluss,
+wenn die einmaligen Beiträge das Ziel erreichen oder höchstens ein Punkt
+fehlt. Bei geringerem Vorrat erfasst die Analyse nur den Beitrag.
+R2-1 liefert einen Punkt, R2-0 keinen. Diese Einordnung legt weder den
+Hauptweg fest noch schließt sie andere Quellen oder Rückholung aus.
+
+Die Verfügbarkeit bezieht sich auf fünf zufällige Karten ohne Zurücklegen,
+Suche oder Neuziehen. R2-6 enthält mit 52,87 % Wahrscheinlichkeit mindestens
+einen direkten Treffer in dieser Auswahl. K2 enthält mit 21,79 % mindestens
+eine der fünf Tag-Operationen und eine der sechs Schadensoperationen.
+Zugriffseffekte zählen in dieser Rechnung nicht als gezogene Operationen.
+Ob die Voraussetzungen zum Ausspielen eintreten, bleibt offen.
+
+Der [Abgleich aller 139 Standardlisten](first-blood-fb-03.md#katalogvergleich)
+trennt die Häufigkeit eines Musters von der Zuordnung des Hauptziels.
+
+**Direktiven je Verwendung.** Die [Auswertung beider Partien](first-blood-phasendirektiven.md)
+trennt Aufbau, Vorbereitung und Abschluss. Sie begründet, wann zusätzliche
+Handkarten einen Schadenspuffer bilden, warum eine installierte Karte mit
+der Aktivierung warten kann und welche Kosten zum Abschluss gehören.
+Für die Korp gelten dieselben Phasen und Prioritäten. Eine Direktive
+beschreibt einen möglichen Nutzen unter Bedingungen. Die spielende KI
+liest sie weiterhin nicht.
+
+**Gegenprobe R8e.** [Neato-chism from Chiba](first-blood-phasendirektiven.md#zweite-partie-mit-neato-chism-from-chiba)
+zeigt einen zweiten Abschluss ohne Runs. Die Analyse trennt direkte Punkte
+von gegnerabhängigen Trace-Reaktionen. Ein Run kann die künftigen
+Zahlungen aller installierten Conferences kosten. Die Szenariorechnung
+verwendet die Zahl aktiver Exemplare, das wirksame Handlimit und noch
+fehlende Punkte. Sie trennt den allgemeinen Schadenspuffer von der Zahl
+gleichartiger Treffer, die auch bei ungünstigstem Kartenverlust für die
+Folge reichen. Die Kartenreihenfolge und die gegnerische Liste sind keine
+Eingaben der Analyse.
+
+**Weitere Muster.** In K4 richtet sich die Tag-Zahl von
+[Manhunt](../../../packages/cards/src/specs/proteus/onr_proteus_050_manhunt.card-spec.ts)
+nach der Trace-Differenz. Die Analyse bewahrt diese Abhängigkeit.
+Der [Abschluss von FB-03](first-blood-fb-03.md) dokumentiert außerdem
+Rückholung, Verbrauch, alternative Zugänge, Erschöpfung, Wertung,
+Finanzierung, konkurrierende Ziele und die Grenzen der Zuordnung.
 
 ### Festgelegte Referenzfälle
 
@@ -564,6 +680,15 @@ und die tatsächlich geprüften Schritte begrenzen.
 
 ### Was die geprüften Entscheidungen belegen
 
+Bei mehrzügigen Siegwegen **Aufbau, Übergang zum Abschluss und Abschluss**
+getrennt ausweisen. Ein Treffer aus einer vorbereiteten Stellung lässt
+offen, ob die KI diese Stellung selbst herbeiführt. Für den Aufbau muss
+der Nachweis freie Entscheidungen über eine Zuggrenze hinweg enthalten.
+Ein Gegenfall soll zeigen, ob die KI auf ein entfallenes Zeitfenster oder
+dringende Gegenwehr reagiert. Fehlen solche Belege, bleibt die jeweilige
+Fähigkeit in FB-04 ungeprüft. Eine nachvollziehbar ausgewiesene Lücke
+steht der Abnahme der Deckanalyse in Phase 1 nicht entgegen.
+
 Die Gegenprüfung vom 26.12.2026 auf `e3f043fc5a` umfasste 30 freie
 KI-Entscheidungen, sechs manuell gewählte Alternativen und 24 Replays
 mit übereinstimmendem StateHash. Die Ausgangslagen waren vorgegeben
@@ -653,7 +778,7 @@ synthetischen Testdaten prüfen. Daraus entsteht keine ausgelieferte Warnung.
 | --- | --- | --- |
 | FB-01 · Bestand und Referenzfälle | Katalog, Anleitungen, Profile und CardSpecs | [Abgeschlossen](first-blood-fb-01.md). Alle 24 Ziele, Mehrfachbezüge, fehlenden Wirkungen und Leser eingeordnet. Offene und unabhängige Gegenproben vor FB-02 festgelegt. |
 | FB-02 · Gemeinsame Auswertung | FB-01 | [Abgeschlossen](#erster-auswertungsschritt). Kartenfakten und Rollensignale für beide Seiten getrennt von der spielenden KI ausgewertet. Vorberechnung, Gleichheit und Wiederverwendung über Konto, Gastliste und Import geprüft. |
-| FB-03 · Strategie und Kartenrollen | FB-02 | Die ersten sechs Bereiche des Befunds für beide Seiten erklären. Hauptweg, Nebenweg, fehlende Voraussetzungen, Mehrfachrollen, gewünschte Zustände und Zielkonflikte mit Gegenproben abdecken. Austausch, Verbrauch und Rückholung prüfen. |
+| FB-03 · Strategie und Kartenrollen | FB-02 | [Abgeschlossen](first-blood-fb-03.md). Die ersten sechs Bereiche des Befunds für beide Seiten erklären. Hauptweg, Nebenweg, fehlende Voraussetzungen, Mehrfachrollen, gewünschte Zustände und Zielkonflikte mit Gegenproben abdecken. Austausch, Verbrauch und Rückholung prüfen. |
 | FB-04 · KI-Nachweise zuordnen | FB-03 | Als siebten Bereich die Unterstützung je Weg, Fähigkeit und KI-Variante aus vorhandenen Nachweisen ableiten. Beleg oder Grund für „Ungeprüft“ angeben. Fassungsgebundene Präferenzen an Kopien gegenprüfen. |
 | FB-05 · KI-Hinweis und Standardanleitung | FB-03 und FB-04 | Warnung für beide Seiten mit Standardlisten und eigenen Listen prüfen. Verdeckte Zufallswahl, Seiten- und Steuerungswechsel, Stufen und Mischdecks abdecken. Standarddialog, Auswahl und Editor auf gleichen Befund prüfen. Keine Anleitung für eigene Decks erzeugen. |
 | FB-06 · Unabhängige Abnahme | FB-01 bis FB-05 | Zurückgehaltene Listen aufdecken, Abweichungen erklären und gegen die Ausgangslage berichten. Alle festgelegten Gegenproben bestehen. Unveränderte KI-Entscheidungen nachweisen und bekannte Grenzen dokumentieren. |
@@ -808,9 +933,35 @@ Sieg mit Faked Hit belegt für sich noch keinen Bedarf an Deckwissen.
 Genügen die Fakten der Stellung, ist die Ursache im zuständigen Plan zu
 untersuchen.
 
-Für einen möglichen Maestro-Versuch zwei Lagen mit gleicher Hand,
-gleichen Mitteln und denselben legalen Angeboten wählen. Nur die übrige
-eigene Liste enthält einmal einen relevanten Partner oder Ersatz. Zum
+Für längerfristige Ziele zuerst die vorhandene
+[Zug- und Kampagnenplanung](../ai/turn-campaign-planner.md#4-fortsetzungswert-mehrzügiger-kampagnen)
+prüfen. Welche Zwischenziele und Reserven kann sie bereits über einen
+Zugwechsel verfolgen? Welche Spielweise deckt der zuständige Plan ab?
+Für Bad Publicity verlangt der
+[Runner-Planungsvertrag](../ai/runner-plan-contracts.md#L682) vor einer
+produktiven Freigabe einen eigenen Vertrag oder einen ausdrücklich
+definierten Modus. Eine Direktive aus FB-03 schließt diese Lücke allein
+nicht.
+
+Den Nutzen in zwei getrennten Vergleichen ermitteln.
+
+1. **Zusätzliches Deckwissen.** Bei gleicher Planung nur die Information
+   aus der eigenen Liste variieren. Festhalten, welche Entscheidung sich
+   dadurch verbessert und wo die bisherige Planung bereits ausreicht.
+2. **Mehrzügige Planung.** Bleibt ein belegtes Problem beim Aufbau
+   bestehen, in einem gesonderten Versuch das Deckwissen konstant halten
+   und nur die Planung ändern. Vor der fertigen Kombination beginnen.
+   Prüfen, ob die KI bei echter Wahl heute Mittel bindet, sie nach dem
+   Gegnerzug und bei Wiederaufnahme sinnvoll einsetzt und im Gegenfall
+   wieder freigibt. Fortschritt am verbleibenden Bedarf und an der
+   erreichten Wirkung messen. Das Befolgen einer Direktive genügt dafür
+   allein nicht.
+
+**Beispiel für den ersten Vergleich mit Maestro**
+
+Zwei Lagen mit gleicher Hand, gleichen Mitteln und denselben legalen
+Angeboten wählen. Nur eine der beiden eigenen Listen enthält einen
+relevanten Partner oder Ersatz außerhalb der Hand. Zum
 Beispiel kann ein Marker auf Vapor Ops je nach späterem Transferziel
 unterschiedlich wertvoll sein. Zuerst prüfen, was Maestro bereits erkennt.
 Dann jede Lage mit und ohne das fehlende Merkmal aus der serverseitig

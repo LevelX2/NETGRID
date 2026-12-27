@@ -82,8 +82,9 @@ zusätzlichen Freigabeprozess.
 für Runner und Korp. [FB-01](first-blood-fb-01.md) ordnet die bestehenden
 Ziele ein und legt die Referenzfälle fest. [FB-02](projekt-first-blood.md#erster-auswertungsschritt)
 wertet Kartenfakten für Standarddecks und eigene Listen nach denselben
-Kriterien aus. Darauf sollen die Erkennung von Siegwegen und Kartenrollen
-sowie Warnungen vor belegten KI-Lücken aufbauen.
+Kriterien aus. [FB-03](first-blood-fb-03.md) ordnet Siegwege und
+Kartenrollen ein. Die Prüfung der KI-Unterstützung und die Anzeige
+belegter Lücken folgen in FB-04 und FB-05.
 Die KI entscheidet unverändert. Anleitungen bleiben Standarddecks vorbehalten.
 
 Die [interne Übersicht](deck-purpose-classification.md) unterscheidet Turnier-,
