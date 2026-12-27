@@ -117,6 +117,7 @@ function accessOutcomeMatches(
 export function shouldSuppressChronicleEventItem(
   event: PublicGameEvent,
   projectionSuppressedEventIds: ReadonlySet<MatchEventId> = EMPTY_EVENT_ID_SET,
+  hasProjectedOutcome = false,
 ): boolean {
   const payload = event.publicPayload ?? {};
   if (isCardDefinitionId(payload.discardPriceHqSource))
@@ -363,6 +364,7 @@ export function shouldSuppressChronicleEventItem(
     return payload.accessReplacement !== "private_look";
   }
   if (actionType === "resolve_choice") {
+    if (hasProjectedOutcome) return false;
     // The chosen card remains private; only the paid cost and public counter
     // placement are shown. Do not hide this outcome as a generic choice.
     if (payload.corpStartOverloadAdvancePaid === true) return false;

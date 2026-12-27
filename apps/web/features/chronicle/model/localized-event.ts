@@ -29,7 +29,7 @@ import type {
   ChronicleVisibility,
   ChronicleViewer,
 } from "./types";
-import type { PublicGameEvent } from "@netgrid/shared";
+import type { ChoiceEvent } from "./resolved-choices";
 import {
   stringValue,
   sideValue,
@@ -174,7 +174,7 @@ function semanticChronicleTitleKey(actionType: string): string {
 }
 
 export function formatSemanticChronicleEvent(
-  event: PublicGameEvent,
+  event: ChoiceEvent,
   side: ChronicleViewer,
   context: Omit<ChronicleContext, "side"> & { translate: ChronicleTranslate },
 ): ChronicleItem {
@@ -1114,10 +1114,9 @@ export function formatSemanticChronicleEvent(
   }
   const additionalRun = opening && (opening.runOnly || opening.bonus || payload.fortSequenceStart)
     ? additionalRunActionReceipt(payload, context) : undefined;
-  const result = {
-    ...item,
-    ...fields,
-  };
+  const result: ChronicleItem = { ...item, ...fields };
+  if (event.receiptOrder && (detail || explicitTitle || actionUse))
+    result.hasProjectedOutcome = true;
   if (includeActionTitle && fields.title)
     result.title = `${item.title} ${fields.title}`;
   if (result.visibility === "redacted") {
@@ -1246,7 +1245,8 @@ export function formatSemanticChronicleEvent(
       replaceGenericTitle:
         (titleKey === "event.abilityUsed" ||
           (titleKey === "event.choiceResolved" &&
-            (payload.runStartSelfIceMoved === true ||
+            (event.receiptOrder !== undefined ||
+              payload.runStartSelfIceMoved === true ||
               payload.runSpendLimitOffer !== undefined ||
               payload.runSpendLimitRequest?.kind === "automatic" ||
               payload.runStartReorderWindow?.decision === "offered" ||
@@ -1261,15 +1261,20 @@ export function formatSemanticChronicleEvent(
         !detail?.title,
     },
   );
+  function appendOutcome(text: string) {
+    if (event.receiptOrder && !supplemented.hasProjectedOutcome && titleKey === "event.choiceResolved")
+      supplemented.title = text;
+    else supplemented.title += " " + text;
+    if (event.receiptOrder) supplemented.hasProjectedOutcome = true;
+  }
   if (payload.traceHardware?.step === "stopped")
-    supplemented.title += " " + hardwareRunEnd(
+    appendOutcome(hardwareRunEnd(
       payload.traceHardware, context.cardPresentationsById, translate, context.runGroupServerId,
-    );
-  if (runStartEncounter) supplemented.title += " " + runStartEncounter;
+    ));
+  if (runStartEncounter) appendOutcome(runStartEncounter);
   if (payload.runBecameSuccessful && !pair && !payload.fortSequenceResult && runStartDecision(payload))
-    supplemented.title += " " + translate("details.fortSequenceSuccess");
-  if (payload.corpDrawFromBottom === true)
-    supplemented.title = `${supplemented.title} ${translate("details.corpDrawFromBottom")}`;
+    appendOutcome(translate("details.fortSequenceSuccess"));
+  if (payload.corpDrawFromBottom === true) appendOutcome(translate("details.corpDrawFromBottom"));
   if (actionType === "rez_card" || actionType === "rez_ice") {
     const reduction = positiveIntegerValue(payload.rezCostReductionAmount);
     const rawSources = stringValue(payload.rezCostReductionSourceDefinitionIds);

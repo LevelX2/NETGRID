@@ -75,6 +75,10 @@ export type ChronicleItem = {
   impact?: { kind: "tag_gain"; amount: number } | { kind: "access_damage" };
   /** A bare continuation has no separate outcome beside its entry effect. */
   coveredByEncounterTax?: boolean;
+  /** A projected choice still carries a separate receipt, outcome or action. */
+  hasProjectedOutcome?: true;
+  /** This question already belongs to the new turn, alongside the closing action. */
+  turnStartSide?: Side;
   actor?: Side;
   actionUse?: ChronicleActionUse;
   title: string;

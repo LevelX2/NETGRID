@@ -650,9 +650,11 @@ export function corpDrawAndRecoveryDetail(
     action === "resolve_choice"
   )
     return say(
-      b("corpDiscardCreditGainPending") === true
-        ? "corpDiscardGainPending"
-        : "corpDiscardCompleted",
+      facts.event.creditGainState
+        ? "corpDiscardAllocated"
+        : b("corpDiscardCreditGainPending") === true
+          ? "corpDiscardGainPending"
+          : "corpDiscardCompleted",
       {
         count: known(n("movedCount")),
         gain: known(n("corpDiscardCreditsGained")),

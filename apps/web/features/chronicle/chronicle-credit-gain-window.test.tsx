@@ -184,6 +184,11 @@ it.each(["de", "en", "fr"] as const)(
       basic.type = "gain_credit";
       basic.publicPayload.actionType = "gain_credit";
       basic.publicPayload.actor = "corp";
+      const settled = show([basic, dual, end]);
+      expect(settled.counts).toEqual([0, 1, 1]);
+      expect(settled.text).toContain(
+        t("details.creditAllocationAction", { subject: "" }).replace(/^\s*:\s*/u, ""),
+      );
       delete basic.publicPayload.creditGainReplacement;
       const incomplete = show([basic]);
       expect(incomplete.diagnostics).toContain("invalid_receipt");

@@ -31,7 +31,7 @@ import {
 import { hasAccessInstalledTrashResult } from "./chronicle-access-trash";
 import { isAdvancementPlacementEffect } from "./chronicle-advancement-placement";
 import { shouldMergeCardResolverEffect } from "./card-summary";
-import { turnStartOrderChronicleItem } from "./chronicle-turn-start-order";
+import { turnStartOrderChronicleItem, turnStartWithdrawal } from "./chronicle-turn-start-order";
 import { endTurnCreditPayoutChronicleItem } from "./effect-outcomes";
 import { formatSemanticChronicleEffect } from "./localized-effect";
 import { chronicleEffectDetail } from "./effect-detail";
@@ -40,7 +40,7 @@ import { formatChronicleEffect } from "./effect";
 import { deflectionItem } from "./deflection";
 import { maintenancePaymentParts } from "./maintenance-payment-chronicle";
 import { breakerPayment, pumpPayment } from "./breaker-payment";
-import { reportedChoiceEffect } from "./resolved-choices";
+import { hasCreditDecision, reportedChoiceEffect } from "./resolved-choices";
 
 export function formatChronicleEffectItems(
   event: PublicGameEvent,
@@ -52,6 +52,7 @@ export function formatChronicleEffectItems(
     nextEvent?: PublicGameEvent | undefined;
   } = {},
 ): ChronicleItem[] {
+  if (hasCreditDecision(event)) translate ??= germanChronicleTranslate;
   const effects = resolvedEffectsFromPayload(
     event.publicPayload.resolvedEffects,
   );
@@ -192,8 +193,10 @@ export function formatChronicleEffectItems(
   const after = translate
     ? turnStartOrderChronicleItem(event, side, translate, cards)
     : forgone;
+  const withdrawal = translate && payload.nextTurnSide === "corp"
+    ? turnStartWithdrawal(event, translate, cards) : undefined;
   const items = inTurnOrder([
-    ...before, ...effectItems, ...turnEndTrashItems, after, ...followups, terminal,
+    ...before, ...effectItems, ...turnEndTrashItems, after, withdrawal, ...followups, terminal,
   ].filter((item): item is ChronicleItem => item !== undefined));
   if (!translate) return items;
   return items.map((item) => {

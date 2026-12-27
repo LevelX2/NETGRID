@@ -10,6 +10,8 @@ import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
 import { ChroniclePanel } from "./ChroniclePanel";
+import { formatChronicleEvent } from "./model/event";
+import type { ChronicleTranslate } from "./model/types";
 const messages = { de, en, fr };
 const presentations = {
   268: { title: "Replicator" },
@@ -19,6 +21,30 @@ const presentations = {
     localizations: { de: { title: "Rekombinanter Quellcode", rulesText: "" } },
   },
 };
+it.each(["de", "en", "fr"] as const)(
+  "keeps a separate public reveal out of a declined installation in %s (controlled facts)",
+  locale => {
+    const translate = createTranslator({
+      locale, messages: messages[locale], namespace: "Chronicle",
+    }) as unknown as ChronicleTranslate;
+    for (const side of ["runner", "corp"] as const) {
+      const item = formatChronicleEvent({
+        type: "resolve_choice", eventId: 1, stateVersionBefore: 0, stateVersionAfter: 1,
+        publicPayload: {
+          actor: "runner", runnerRecombinedSourceDefinitionId: 1068,
+          runnerRecombinedInstallResolved: true, runnerRecombinedInstalled: false,
+          runnerRecombinedReserveSpent: 0, runnerRecombinedReserveReturned: 2,
+          publicRevealDefinitionId: 268,
+        },
+      }, side, { translate, cardPresentationsById: presentations });
+      expect(item.title).toContain(translate("details.runnerRecombinedNotInstalled", {
+        source: presentations[1068].title,
+      }));
+      expect(item.title).not.toContain(presentations[268].title);
+    }
+  },
+);
+
 const f = paid();
 it.each(
   (["de", "en", "fr"] as const).flatMap((locale) =>

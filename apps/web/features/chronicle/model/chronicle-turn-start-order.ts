@@ -11,6 +11,39 @@ import {
   type PublicCardPresentationsById,
 } from "../../cards/public-card-presentation";
 
+export function withdrawalQuestion(
+  event: PublicGameEvent,
+  translate: ChronicleTranslate,
+  cards?: PublicCardPresentationsById,
+) {
+  const opened = event.publicPayload.hostedCreditWithdrawal?.opened;
+  if (!opened) return;
+  const source = publicCardTitle(opened.sourceDefinitionId, cards);
+  if (!source) throw Error("chronicle_withdrawal_source_missing");
+  return {
+    cardDefinitionId: opened.sourceDefinitionId, cardTitle: source,
+    title: translate("details.hostedWithdrawalOpened", {
+      source, maximum: opened.maximum, stored: opened.storedCredits,
+    }),
+  };
+}
+
+export function turnStartWithdrawal(
+  event: PublicGameEvent,
+  translate: ChronicleTranslate,
+  cards?: PublicCardPresentationsById,
+): ChronicleItem | undefined {
+  const question = withdrawalQuestion(event, translate, cards);
+  if (!question) return;
+  return {
+    ...question,
+    id: `${event.eventId}:withdrawal-opened`,
+    actor: "corp", turnStartSide: "corp",
+    category: "card", importance: "normal", visibility: "public",
+    chips: [question.cardTitle], cardDetailLines: [], groupLabel: translate("group.card"),
+  };
+}
+
 /** A new turn's choice can open within the previous turn's end or discard event. */
 export function turnStartOrderChronicleItem(
   event: PublicGameEvent,
@@ -79,6 +112,7 @@ export function turnStartOrderChronicleItem(
   return {
     id: `${event.eventId}:turn-start-order`,
     actor,
+    turnStartSide: actor,
     category: "turn",
     importance: "normal",
     visibility: "public",

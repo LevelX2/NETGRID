@@ -1,5 +1,6 @@
 import {
   isCardDefinitionId,
+  type ChronicleReceipt,
   type PublicGameEvent,
   type PublicEventPayload,
   type PublicResolvedGameEffect,
@@ -11,8 +12,8 @@ import { isAdvancementPlacementEffect } from "./chronicle-advancement-placement"
 // Only the display copy carries facts from earlier steps. Keep the final event's
 // identity, grouping and effects, including reactions with a different source.
 export type ChoiceEvent = PublicGameEvent & {
-  settledCreditGain?: true;
-  invalidCreditGain?: true;
+  receiptOrder?: readonly ChronicleReceipt["kind"][];
+  creditGainState?: "settled" | "invalid";
   choiceSummary?:
     | {
         kind: "search";
@@ -37,6 +38,10 @@ export type ChoiceEvent = PublicGameEvent & {
 
 function quantity(n: unknown): n is number {
   return typeof n === "number" && Number.isSafeInteger(n) && n >= 0;
+}
+
+export function hasCreditDecision({ publicPayload: p, receiptOrder, creditGainState }: ChoiceEvent) {
+  return !!(receiptOrder || creditGainState || p.hostedCreditWithdrawal || p.creditGainReplacement);
 }
 
 export function reportedChoiceEffect(

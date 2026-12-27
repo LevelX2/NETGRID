@@ -51,10 +51,9 @@ import {
   publicZoneTransitionDetail,
 } from "./event-details/card-movement";
 import {
-  hostedCreditWithdrawalDetail,
+  creditDecisionDetail,
   agendaPointRezDetail,
   rezStateCostsDetail,
-  creditGainReplacementDetail,
   diceChoiceDetail,
   secretSpendDetail,
   cardSaleDetail,
@@ -153,15 +152,6 @@ const BASE_DETAIL_PRESENTERS: readonly ((
   ({ event, context, server }) =>
     accessInstalledTrashDetail(event, context, server),
   corpResourceTrashDetail,
-  (facts) => {
-    const withdrawal = hostedCreditWithdrawalDetail(facts);
-    if (!withdrawal) return;
-    // A credit decision can settle while the other one is just opening.
-    const gain = creditGainReplacementDetail(facts);
-    return facts.p.creditGainReplacement?.resolved
-      ? appendEventDetail(gain, withdrawal)
-      : appendEventDetail(withdrawal, gain);
-  },
   firstDamageDrawDecisionDetail,
   corpDrawProgressDetail,
   revealedStackInstallationDetail,
@@ -180,7 +170,6 @@ const BASE_DETAIL_PRESENTERS: readonly ((
   upgradeAndScoreBuildDetail,
   rezStateCostsDetail,
   conditionalAccessAndExposeDetail,
-  creditGainReplacementDetail,
   fortRunWindowDetail,
   archivesRootInstallationDetail,
   rezSubtypeDetail,
@@ -245,11 +234,7 @@ const BASE_DETAIL_PRESENTERS: readonly ((
 function baseEventDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {
-  if (facts.action === "jack_out")
-    return appendEventDetail(
-      passAndRunContinuationDetail(facts),
-      creditGainReplacementDetail(facts),
-    );
+  if (facts.action === "jack_out") return passAndRunContinuationDetail(facts);
   for (const present of BASE_DETAIL_PRESENTERS) {
     const detail = present(facts);
     if (detail !== undefined) return detail;
@@ -453,12 +438,13 @@ export function chronicleEventDetail(
   const discount = nextApproachRezDiscountDetail(event, context);
   const measurement = iceMeasurementDetail(event, context);
   const facts = createEventDetailContext(event, side, context, subject, server);
+  const action = ldlRunStartRezDetail(facts) ??
+    qualityCounterCashoutDetail(facts) ??
+    runnerRunQuotaDetail(facts) ??
+    corpHardwareThenDamageDetail(facts) ??
+    baseEventDetail(facts);
   const primary = appendEventDetail(
-    ldlRunStartRezDetail(facts) ??
-      qualityCounterCashoutDetail(facts) ??
-      runnerRunQuotaDetail(facts) ??
-      corpHardwareThenDamageDetail(facts) ??
-      baseEventDetail(facts),
+    appendEventDetail(action, creditDecisionDetail(facts)),
     automaticDamagePreventionDetail(facts),
   );
   const onRez =

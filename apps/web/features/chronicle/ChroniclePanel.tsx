@@ -699,7 +699,7 @@ function chronicleEntriesWithRunGroups(
       eventItem.coveredByEncounterTax ||
       settledExits.has(event) ||
       (runFundingSettled && event.publicPayload.prepaidRunActivationPaid !== true) ||
-      shouldSuppressChronicleEventItem(event, projectionSuppressedEventIds) ||
+      shouldSuppressChronicleEventItem(event, projectionSuppressedEventIds, eventItem.hasProjectedOutcome) ||
       accessOutcomePlan.suppressedAccessEventIds.has(event.eventId);
     const effectItems = formatChronicleEffectItems(
       event,
