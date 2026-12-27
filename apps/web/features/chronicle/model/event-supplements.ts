@@ -34,7 +34,7 @@ import {
   runnerInstallationDrawPresentation,
 } from "./chronicle-first-damage-draw";
 import { cardDefinitionIdsFromCsv } from "../../cards/card-definition-id";
-import { runStartMoveWindow } from "./run-start-movement";
+import { runStartMoveWindow, runStartReorderWindow } from "./run-start-movement";
 import { chronicleServerLabel, runStartStrengthSources } from "./chronicle-public-location";
 import {
   isCardDefinitionId,
@@ -403,7 +403,6 @@ export function chronicleEventSupplement(
           { source },
         ),
       );
-      hasCompactOutcomes = true;
     }
   }
   if (typeof p.installedIceSwapSourceDefinitionId === "number") {
@@ -1162,6 +1161,7 @@ export function chronicleEventSupplement(
     ? p.runStartStrength?.serverId : undefined;
   const namedStartFort = (server: string) => context.runGroupServerId === server ||
     presentation.runStartServerId === server || activation?.server === server || paidStrengthFort === server ||
+    p.runStartReorder?.serverId === server ||
     (p.runStartIceMovement?.payment !== undefined && p.runStartIceMovement.serverId === server);
   if (boolean(p, "startOfRunRedirectWindowOpened") === true) {
     const ids = cardDefinitionIdsFromCsv(p.redirectSourceDefinitionIds);
@@ -1237,6 +1237,19 @@ export function chronicleEventSupplement(
         },
       ),
     );
+  }
+  const reorderWindow = p.runStartReorderWindow;
+  if (reorderWindow) {
+    const { serverId } = reorderWindow;
+    const redirect = (p.startOfRunRedirectWindowOpened === true || p.startOfRunRedirectDecision === "pass") &&
+      p.originalServerId === serverId;
+    const strength = p.runStartStrengthDecision !== undefined && p.runStartStrength?.serverId === serverId;
+    const movement = (p.runStartIceMoveDecision !== undefined || p.runStartIceSwapDecision !== undefined) &&
+      p.runStartIceMovement?.serverId === serverId;
+    // A standalone refusal is already the title of the event.
+    if (reorderWindow.decision === "offered" || redirect || strength || movement)
+      outcomes.push(runStartReorderWindow(reorderWindow, name, t, presentation.actorSubject,
+        namedStartFort(serverId) || redirect || strength || movement).title);
   }
   if (
     boolean(p, "replacementWindowOpened") === true &&

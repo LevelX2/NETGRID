@@ -5,6 +5,8 @@ export type ChronicleDetail = Partial<ChronicleItem> & {
   reportedInstallCost?: number;
   /** Offer following the completed run-start transactions. */
   runStartTollOffer?: string;
+  /** Immediate entry follows all simultaneous start-of-run decisions. */
+  runStartEncounter?: string;
   /** This result already states the actual rez payment. */
   reportedRezPayment?: true;
   /** The receipt supplies its own card, which may have no public identity. */

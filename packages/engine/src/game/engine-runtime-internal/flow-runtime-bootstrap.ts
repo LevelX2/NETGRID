@@ -1,3 +1,4 @@
+import { recordRunStartReorderWindow } from "../run/run-start-reorder";
 import { canRunOnFort } from "../run/run-destination-lock";
 import { holdsEmptyWindows } from "../window-hold";
 import { runStartRedirectCostForDefinition } from "../run/run-start-redirect-facts";
@@ -578,6 +579,8 @@ export function configureFlowRuntimeBootstrap() {
       visibility: "public",
     };
     state.activeSide = "corp";
+    if (reorderSourceIds.length)
+      recordRunStartReorderWindow(state, legalAction, "offered", state.pendingChoice.options);
     if (legalAction) {
       legalAction.payload = {
         ...(legalAction.payload ?? {}),

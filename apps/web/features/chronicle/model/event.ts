@@ -35,6 +35,9 @@ export function formatChronicleEvent(
     event.publicPayload.requiredInstallRun === "start" ||
     event.publicPayload.runnerEndRunPairReceipt !== undefined ||
     event.publicPayload.runnerEndRunPairCompleted === true ||
+    event.publicPayload.runStartSelfIceMoved === true ||
+    event.publicPayload.runStartReorder !== undefined ||
+    event.publicPayload.runStartReorderWindow !== undefined ||
     event.publicPayload.runStartIceMovement !== undefined ||
     event.publicPayload.runStartStrength !== undefined ||
     event.publicPayload.runStartRedirectRunId !== undefined ||

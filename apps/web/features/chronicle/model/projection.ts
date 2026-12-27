@@ -160,6 +160,8 @@ export function shouldSuppressChronicleEventItem(
   if (typeof payload.territoryUpkeepResult === "string") return false;
   if (projectionSuppressedEventIds.has(event.eventId)) return true;
   if (
+    payload.runStartReorder !== undefined ||
+    payload.runStartReorderWindow !== undefined ||
     payload.startOfRunRedirectDecision === "apply" ||
     payload.startOfRunRedirectDecision === "pass"
   )

@@ -5,6 +5,67 @@ import type { ChronicleDetail } from "./detail-types";
 import { encounterAndSubroutineDetail } from "./event-details/encounters";
 import type { ChronicleTranslate } from "./types";
 
+type ReorderWindow = NonNullable<PublicEventPayload["runStartReorderWindow"]>;
+
+export function runStartReorderWindow(
+  window: ReorderWindow,
+  name: (id: CardDefinitionId) => string | undefined,
+  t: ChronicleTranslate,
+  subject: string,
+  grouped: boolean,
+) {
+  const sources = [...new Set(window.sources.map(s => s.sourceDefinitionId))];
+  const titles = sources.map(name);
+  if (!titles.length || titles.some(title => !title))
+    throw Error("chronicle_ice_reorder_source_missing");
+  const destination = chronicleServerLabel(window.serverId, t);
+  const key = window.decision === "offered"
+    ? grouped ? "groupedIceReorderOffered" : "iceReorderOffered"
+    : grouped ? "groupedIceReorderDeclined" : "iceReorderDeclined";
+  const title = t("details." + key, { subject, source: titles.join(", "), destination, count: window.iceCount });
+  return { title, destination, sourceId: sources.length === 1 ? sources[0] : undefined };
+}
+
+export function runStartReorderDetail(facts: EventDetailContext): ChronicleDetail | undefined {
+  const { p, name, t, say, context } = facts;
+  const reorder = p.runStartReorder;
+  if (reorder) {
+    const { sourceDefinitionId, serverId, stage, iceCount } = reorder;
+    const source = name(sourceDefinitionId);
+    if (!source) throw Error("chronicle_ice_reorder_source_missing");
+    const destination = chronicleServerLabel(serverId, t);
+    const grouped = context.runGroupServerId === serverId;
+    const key = stage === "selecting"
+      ? grouped ? "groupedIceReorderSelecting" : "iceReorderSelecting"
+      : stage === "confirmed"
+        ? grouped ? "groupedIceReorderConfirmed" : "iceReorderConfirmed"
+        : grouped ? "groupedIceReorderInsufficient" : "iceReorderInsufficient";
+    const detail = say(key, { source, count: iceCount, destination }, undefined, "run");
+    return {
+      ...detail,
+      groupLabel: t("group.run", { server: destination }),
+      replaceCardContext: true,
+      ...(stage === "selecting"
+        ? { cardDefinitionId: sourceDefinitionId, cardTitle: source }
+        : { visibility: "redacted", publicTitleSource: { cardDefinitionId: sourceDefinitionId, title: source } }),
+      chips: [],
+    };
+  }
+  const window = p.runStartReorderWindow;
+  if (window?.decision !== "declined") return;
+  const { title, destination, sourceId } = runStartReorderWindow(
+    window, name, t, facts.subject, context.runGroupServerId === window.serverId,
+  );
+  const cardTitle = sourceId && name(sourceId);
+  return {
+    title,
+    category: "run", visibility: "public", replaceCardContext: true,
+    groupLabel: t("group.run", { server: destination }),
+    ...(sourceId && cardTitle ? { cardDefinitionId: sourceId, cardTitle } : {}),
+    chips: [],
+  };
+}
+
 export function runStartMoveWindow(
   p: PublicEventPayload,
   name: (id: CardDefinitionId) => string | undefined,
@@ -31,20 +92,28 @@ export function runStartMoveWindow(
 
 // The new outermost ICE may trigger before a second action is recorded.
 // Its own definition can therefore be the event's primary source.
-function immediateEncounter(facts: EventDetailContext): string | undefined {
+export function runStartEncounter(facts: EventDetailContext): string | undefined {
   const { p, name, t } = facts;
+  // Multiple declines can share the same event. Present the encounter
+  // once, after all decisions, whichever one supplied the main title.
+  const runId = p.runStartReorder?.runId ??
+    (p.runStartReorderWindow?.decision === "declined" ? p.runStartReorderWindow.runId : undefined) ??
+    (p.runStartIceMovement?.payment || p.runStartIceMoveDecision === "declined" ||
+      p.runStartIceSwapDecision === "declined" ? p.runStartIceMovement?.runId : undefined);
+  if (runId === undefined) return;
   const roll = p.encounterStrengthRoll;
+  let rollText: string | undefined;
   if (roll) {
     const source = name(roll.sourceDefinitionId);
-    if (!source || roll.runId !== p.runStartIceMovement?.runId)
+    if (!source || roll.runId !== runId)
       throw Error("chronicle_movement_encounter_roll_unbound");
-    return roll.outcome.kind === "strength"
+    rollText = roll.outcome.kind === "strength"
       ? t("details.iceRollStrength", { source, roll: roll.roll, amount: roll.outcome.amount })
       : t("details.iceRollPassed", { source, roll: roll.roll });
   }
-  if (p.encounterAugmentationOpened || p.encounterInstalledCardValue !== undefined ||
-      p.encounterAgendaSubroutineCount !== undefined)
-    return encounterAndSubroutineDetail(facts)?.title;
+  const additional = p.encounterAugmentationOpened || p.encounterInstalledCardValue !== undefined ||
+    p.encounterAgendaSubroutineCount !== undefined ? encounterAndSubroutineDetail(facts)?.title : undefined;
+  return rollText && additional ? rollText + " " + additional : rollText ?? additional;
 }
 
 export function paidRunStartMove(facts: EventDetailContext): ChronicleDetail {
@@ -64,10 +133,8 @@ export function paidRunStartMove(facts: EventDetailContext): ChronicleDetail {
     source, ice, origin: chronicleServerLabel(payment.originServerId, t), destination,
     firstPosition: from + 1, secondPosition: to + 1, amount: payment.creditCost,
   }, undefined, "run");
-  const encounter = immediateEncounter(facts);
   return {
     ...detail,
-    title: encounter ? detail.title + " " + encounter : detail.title,
     groupLabel: t("group.run", { server: destination }),
     replaceCardContext: true,
     cardDefinitionId: payment.sourceDefinitionId,

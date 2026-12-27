@@ -1,7 +1,7 @@
 import { accessibleCreditText } from "../../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
+import { messages, presentation } from "../../test-utils/chronicle-run-start";
 import { getPlayerView, hashState, replayEvents } from "@netgrid/engine";
-import type { PublicGameEvent } from "@netgrid/shared";
 import { projectEngineEventToPublicEvent } from "../../../server/src/event-projection";
 import { spectatorEvent } from "../../../server/src/spectator-view";
 import { deriveOpponentActionCues } from "../../app/action-cues";
@@ -9,7 +9,6 @@ import { movementIntoEncounter } from "../../../../tests/fixtures/chronicle-run-
 import {
   addRezzedCorpIceForTest, addRezzedCorpRootForTest,
 } from "../../../../packages/engine/src/test-fixtures/index-test-helpers";
-import { ChroniclePanel } from "./ChroniclePanel";
 import { chronicleChoiceProgressProjection } from "./model/chronicle-choice-progress";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createTranslator } from "use-intl/core";
@@ -27,38 +26,9 @@ import {
   formatChronicleEvent,
   type ChronicleTranslate,
 } from "./chronicle";
-import de from "../../messages/de.json";
-import en from "../../messages/en.json";
-import fr from "../../messages/fr.json";
 import { ChronicleEntry } from "./ChronicleEntry";
 
-const messages = { de, en, fr };
 const cards = listPublicCardViews();
-
-function presentation(locale: keyof typeof messages, side: "corp" | "runner") {
-  const translate = createTranslator({
-    locale, messages: messages[locale], namespace: "Chronicle", onError(e) { throw e; },
-  }) as unknown as ChronicleTranslate;
-  const cardPresentationsById = Object.fromEntries(cards.map(c => [
-    c.cardDefinitionId, { title: c.localizations?.[locale]?.title ?? c.title },
-  ]));
-  const context = { cardPresentationsById, translate };
-  function show(event: PublicGameEvent, runGroupServerId?: string) {
-    return formatChronicleEvent(event, side, {
-      ...context, ...(runGroupServerId ? { runGroupServerId } : {}),
-    });
-  }
-  function render(events: PublicGameEvent[], mode: "simple" | "medium" | "full") {
-    return accessibleCreditText(renderToStaticMarkup(
-      <IntlProvider locale={locale} messages={messages[locale]} timeZone="UTC" onError={e => { throw e; }}>
-        <ChroniclePanel events={events} side={side} displayMode="text-card" detailMode={mode}
-          cardLanguage={locale} cardDetailsById={{}} cardPresentationsById={cardPresentationsById}
-          onFocusCard={() => {}} />
-      </IntlProvider>,
-    ));
-  }
-  return { ...context, render, show };
-}
 
 it.each([2, 3])("shows a renewed Siren offer only if still payable after Switchyard (%i credits)", credits => {
   const f = start(main(), state => {
@@ -78,7 +48,7 @@ it.each([2, 3])("shows a renewed Siren offer only if still payable after Switchy
     expect(events[1]!.publicPayload.startOfRunRedirectWindowOpened).toBe(reopened ? true : undefined);
     expect(getPlayerView(replay.state, side).publicEvents.slice(-2)).toEqual(events);
     for (const locale of ["de", "en", "fr"] as const) {
-      const { render, cardPresentationsById: titles, translate: t } = presentation(locale, side);
+      const { render, cardPresentationsById: titles, translate: t } = presentation(cards, locale, side);
       const prompt = t("details.groupedRunRedirectOffered", { source: titles[132]!.title });
       for (const mode of ["simple", "medium", "full"] as const) {
         expect(render(events.slice(0, 1), mode)).toContain(prompt);
@@ -119,7 +89,7 @@ it.each([[93, false, 4], [93, true, 6], [703, false, undefined]] as const)(
       const events = view.publicEvents.slice(-2);
       const event = events[1]!;
       for (const locale of ["de", "en", "fr"] as const) {
-        const { show, render, translate, cardPresentationsById } = presentation(locale, side);
+        const { show, render, translate, cardPresentationsById } = presentation(cards, locale, side);
         const item = show(event);
         const yard = cardPresentationsById[652]!.title;
         const defender = cardPresentationsById[ice]!.title;
@@ -200,7 +170,7 @@ it.each(["move", "pass", "atlas first", "move first", "both pass", "redirect", "
         expect(JSON.stringify(event)).not.toContain(f.localIceIds[0]!);
       }
       for (const locale of ["de", "en", "fr"] as const) {
-        const { translate: t, cardPresentationsById: titles, render, show } = presentation(locale, side);
+        const { translate: t, cardPresentationsById: titles, render, show } = presentation(cards, locale, side);
         const destination = t("server.remote") + " 1";
         const origin = t("server.rd");
         const source = titles[652]!.title;

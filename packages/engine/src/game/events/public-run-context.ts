@@ -35,7 +35,7 @@ export function applyPublicRunPaymentContext(
 
 export function applyPublicRunStartAndAccessContext(
   state: GameState,
-  legalAction: LegalAction,
+  legalAction: LegalAction & Pick<PublicEventPayload, "runStartReorderWindow" | "runStartReorder">,
   context: Record<string, unknown>,
   cardId: CardInstanceId | undefined,
   deps: Pick<
@@ -44,6 +44,21 @@ export function applyPublicRunStartAndAccessContext(
   >,
 ): void {
   const p = legalAction.payload;
+  if (legalAction.runStartReorderWindow) {
+    const { runId, serverId, decision, iceCount, sources } = legalAction.runStartReorderWindow;
+    context.runStartReorderWindow = {
+      runId, serverId, decision, iceCount,
+      sources: sources.map(({ sourceDefinitionId, sourceRootPosition }) =>
+        ({ sourceDefinitionId, sourceRootPosition })),
+    } satisfies PublicEventPayload["runStartReorderWindow"];
+  }
+  if (legalAction.runStartReorder) {
+    const { runId, serverId, stage, iceCount, sourceDefinitionId, sourceRootPosition } =
+      legalAction.runStartReorder;
+    context.runStartReorder = {
+      runId, serverId, stage, iceCount, sourceDefinitionId, sourceRootPosition,
+    } satisfies PublicEventPayload["runStartReorder"];
+  }
   if (legalAction.type === "jack_out" && p?.runnerCostPenaltySupportWindowOpened === true) {
     if (!state.run) throw Error("jack_out_funding_without_run");
     context.serverId = state.run.attackedServerId;

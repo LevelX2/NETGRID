@@ -347,11 +347,32 @@ nach bezahltem Atlas und nach einer Siren-Umlenkung gesondert prüfen.
 In beiden Fällen kann die Begegnungsquelle die vorherige Quelle ersetzen.
 Bei 124 auch die Ansage vor einer möglichen Verschiebung prüfen.
 
-**Neuordnung vor oder nach Stellwerk (04a.12.4g.2c).** Vor der Verschiebung
-öffnet Herman Revista eine eigene Auswahl. Das bisherige Angebot bleibt
-trotz späterer Zahlung stehen. Auswahlbeginn und Ende der Neuordnung an
-den Run binden. Im zweiten Ablauf erst bezahlen, dann die ICE neu ordnen.
-Keine privaten Optionen oder Instanzkennungen ausgeben.
+**Neuordnung vor oder nach Stellwerk (04a.12.4g.2c).** `runStartReorderWindow`
+verbindet das Angebot und den Verzicht mit den tatsächlich angebotenen,
+gerezzten Quellen. `runStartReorder` belegt Auswahlbeginn, Bestätigung
+oder eine unveränderte Lage bei weniger als zwei ICE. Die Bestätigung
+ersetzt nur die zugehörige Frage in derselben Partie, im selben Run und
+Fort bei gleicher Quelle, Position und Anzahl. Auch eine unverändert
+bestätigte Reihenfolge ist gültig. Die Chronik behauptet keinen Tausch.
+Die beiden verdeckten Reihenfolgen im Test `chronicle-herman-revista.test.tsx`
+ergeben dieselben öffentlichen Ereignisse für beide Seiten und Zuschauer.
+Ein neues Angebot nach einer Verschiebung oder der Neuordnung gehört
+zum neuen Ereignis. Ein unmittelbarer Wurf oder die Frage nach einer
+Verstärkung verdrängt die öffentliche Quelle der Neuordnung nicht.
+Auch nach einem gemeinsamen Verzicht auf Stellwerk und Herman Revista
+folgt der Eintritt genau einmal hinter beiden Entscheidungen. Öffnet
+erst eine private Wahl das öffentliche Angebot, steht es bis zur Antwort
+ohne Hinweis auf die private Quelle in der Chronik. Eine tatsächlich
+vollzogene Bewegung bleibt als eigener öffentlicher Vorgang erhalten.
+Nach Wurf oder beantworteter Verstärkung ist auch die zusätzliche
+Subroutine der gewerteten Agenda 702 sichtbar. Die eigene Darstellung
+der Herkunft und beider Positionen von Wasserspeier folgt mit 1028.
+
+**Kartenbezug beim direkten Run (04a.12.4g.2d).** In der mittleren und
+ausführlichen Ansicht enthält bereits der Runstart ohne Kartenquelle
+eine Zusatzzeile „Karte: eine Karte“. Den Kartentitel des Starteintrags
+gegen einen gebundenen Kartenstart prüfen. Die private Auswahl bei 1028
+darf keine zusätzliche unbekannte Karte erzeugen.
 
 Weitere Prüfpfade sind Fortwechsel,
 Run-Sequenzen, Zugriffe und eigenständige Karteneffekte.

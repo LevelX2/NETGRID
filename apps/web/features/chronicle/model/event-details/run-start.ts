@@ -1,7 +1,7 @@
 import type { EventDetailContext } from "../event-detail-context";
 import { type ChronicleDetail } from "../detail-types";
 import { cardDefinitionIdsFromCsv } from "../../../cards/card-definition-id";
-import { paidRunStartMove, runStartMoveWindow } from "../run-start-movement";
+import { paidRunStartMove, runStartMoveWindow, runStartReorderDetail } from "../run-start-movement";
 import { activatedRun } from "../activated-run";
 import { chronicleServerLabel, runStartStrengthSources } from "../chronicle-public-location";
 
@@ -252,4 +252,5 @@ export function fortRunWindowDetail(
       chips: sources as string[],
     };
   }
+  return runStartReorderDetail(facts);
 }

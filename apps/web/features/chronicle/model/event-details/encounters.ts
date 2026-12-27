@@ -64,7 +64,7 @@ export function encounterAndSubroutineDetail(
       const amount = n("encounterAugmentationDelayedCounterAmount");
       if (strength === undefined || amount === undefined)
         throw Error("chronicle_encounter_strength_result_missing");
-      return say(
+      const result = say(
         b("encounterAugmentationOpened") === true
           ? "encounterStrengthOpened"
           : b("encounterAugmentationAccepted") === true
@@ -74,6 +74,9 @@ export function encounterAndSubroutineDetail(
         undefined,
         "run",
       );
+      if (encounterAgendaCount !== undefined)
+        result.title += " " + encounterAgendaDetail();
+      return result;
     }
     if (b("encounterAugmentationOpened") === true)
       return say("encounterAugmentationOpened", {}, undefined, "run");

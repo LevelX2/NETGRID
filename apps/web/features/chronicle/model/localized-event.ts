@@ -1087,6 +1087,7 @@ export function formatSemanticChronicleEvent(
     includeActionTitle,
     reportedInstallCost,
     runStartTollOffer,
+    runStartEncounter,
     reportedRezPayment,
     ...fields
   } = detail ?? {};
@@ -1228,7 +1229,9 @@ export function formatSemanticChronicleEvent(
       replaceGenericTitle:
         (titleKey === "event.abilityUsed" ||
           (titleKey === "event.choiceResolved" &&
-            (payload.traceStep === "program_trash" ||
+            (payload.runStartSelfIceMoved === true ||
+              payload.runStartReorderWindow?.decision === "offered" ||
+              payload.traceStep === "program_trash" ||
               typeof payload.runTagReceiptRemovalAccepted === "boolean" ||
               (mergedEffects.length > 0 &&
                 mergedEffects.every((e) => e.kind === "draw_cards"))))) &&
@@ -1237,6 +1240,7 @@ export function formatSemanticChronicleEvent(
         !detail?.title,
     },
   );
+  if (runStartEncounter) supplemented.title += " " + runStartEncounter;
   if (payload.corpDrawFromBottom === true)
     supplemented.title = `${supplemented.title} ${translate("details.corpDrawFromBottom")}`;
   if (actionType === "rez_card" || actionType === "rez_ice") {

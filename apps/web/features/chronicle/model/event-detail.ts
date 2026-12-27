@@ -1,5 +1,6 @@
 import { activatedRun } from "./activated-run";
 import { cardRunOpening } from "./card-run-opening";
+import { runStartEncounter } from "./run-start-movement";
 import { breakerPause } from "./breaker-payment";
 import { deckHostDetail } from "./chronicle-deck-host";
 import { tagShieldAndConnectionPreventionDetail } from "./chronicle-tag-shield";
@@ -480,5 +481,7 @@ export function chronicleEventDetail(
       ? { ...base, runStartTollOffer: toll.title }
       : appendEventDetail(base, toll);
   const withDifficulty = appendEventDetail(withToll, scoredTitleDifficultyDetail(facts));
-  return appendEventDetail(appendEventDetail(withDifficulty, measurement), discount);
+  const result = appendEventDetail(appendEventDetail(withDifficulty, measurement), discount);
+  const encounter = runStartEncounter(facts);
+  return encounter ? { ...result, runStartEncounter: encounter } : result;
 }

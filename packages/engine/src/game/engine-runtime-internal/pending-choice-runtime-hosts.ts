@@ -143,6 +143,7 @@ import {
   continueRunStart,
   enterRunStartApproach,
 } from "../run/run-core-execution";
+import { recordRunStartReorder, recordRunStartReorderWindow } from "../run/run-start-reorder";
 import {
   recordRunStartOtherFortIceMoveWindow,
   resolveRunStartOtherFortIceMove,
@@ -423,6 +424,7 @@ export function createPendingChoiceRuntimeHosts(
         return;
       }
       if (selected === "pass") {
+        recordRunStartReorderWindow(state, legalAction, "declined", choice.options);
         recordRunStartOtherFortIceMoveWindow(state, legalAction, "declined", choice.options);
         recordRunStartIceStrengthWindow(state, legalAction, "declined");
         delete run.runStartIceStrengthWindow;
@@ -480,6 +482,8 @@ export function createPendingChoiceRuntimeHosts(
             "fort_start_reorder_ice"
         )
           throw new Error("Die Reorder-Quelle ist nicht legal.");
+        recordRunStartReorder(state, legalAction, sourceCardId,
+          server.ice.length < 2 ? "insufficient" : "selecting");
         if (server.ice.length < 2) {
           delete state.pendingChoice;
           legalAction.payload = {
@@ -634,6 +638,7 @@ export function createPendingChoiceRuntimeHosts(
         )
       )
         throw new Error("Die Reorder-Auswahl ist nicht legal.");
+      recordRunStartReorder(state, legalAction, sourceCardId, "confirmed");
       server.ice = selectedIds;
       for (const cardId of selectedIds) {
         state.cardInstances[cardId] = {

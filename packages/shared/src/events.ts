@@ -409,6 +409,23 @@ export type PublicEventPayload = Partial<AccessProgress> & {
     roll: number;
     outcome: { kind: "strength"; amount: number } | { kind: "derezzed_and_passed" };
   };
+  /** A rezzed upgrade can initiate a private permutation. Only the public
+   * size of the fort's ICE stack and the upgrade slot cross the barrier. */
+  runStartReorderWindow?: {
+    decision: "offered" | "declined";
+    runId: RunId;
+    serverId: Exclude<ServerId, "new_remote">;
+    iceCount: number;
+    sources: { sourceDefinitionId: CardDefinitionId; sourceRootPosition: number }[];
+  };
+  runStartReorder?: {
+    stage: "selecting" | "confirmed" | "insufficient";
+    runId: RunId;
+    serverId: Exclude<ServerId, "new_remote">;
+    iceCount: number;
+    sourceDefinitionId: CardDefinitionId;
+    sourceRootPosition: number;
+  };
   /** Movement between forts at run start. Only public, active upgrades
    * appear here, once per root slot, never their private target options.
    * Payment can coexist with a new offer. Positions count from zero. */

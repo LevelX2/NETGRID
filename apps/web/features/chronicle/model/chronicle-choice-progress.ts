@@ -406,6 +406,38 @@ export function chronicleChoiceProgressProjection(
       if (used || declined) removePrompt("runStartStrengthDecision");
     }
 
+    const offer = progress.runStartReorderWindow;
+    const selected = outcome.runStartReorder;
+    const ordering = progress.runStartReorder;
+    if (corpChoice && sameActor && ordering?.stage === "selecting" && selected?.stage === "confirmed" &&
+        ordering.runId === selected.runId && ordering.serverId === selected.serverId &&
+        ordering.iceCount === selected.iceCount && ordering.sourceDefinitionId === selected.sourceDefinitionId &&
+        ordering.sourceRootPosition === selected.sourceRootPosition)
+      supersededByEventId[previous.eventId] = result.eventId;
+
+    const reorderChosen = corpChoice && offer?.decision === "offered" && selected &&
+      selected.stage !== "confirmed" && offer.runId === selected.runId &&
+      offer.serverId === selected.serverId && offer.iceCount === selected.iceCount &&
+      offer.sources.some(s => s.sourceDefinitionId === selected.sourceDefinitionId &&
+        s.sourceRootPosition === selected.sourceRootPosition);
+    const matchesOffer = (runId: unknown, serverId: unknown) =>
+      offer?.decision === "offered" && runId === offer.runId && serverId === offer.serverId;
+    if (reorderChosen) {
+      if (matchesOffer(progress.runStartRedirectRunId, progress.originalServerId))
+        removePrompt("startOfRunRedirectWindowOpened");
+      if (matchesOffer(pending?.runId, pending?.serverId))
+        removePrompt("runStartStrengthDecision");
+    }
+    const declinedReorder = outcome.runStartReorderWindow;
+    if (corpChoice && offer?.decision === "offered" && (
+      reorderChosen || (redirected && matchesOffer(outcome.runStartRedirectRunId, outcome.originalServerId)) ||
+      (strengthPaid && matchesOffer(pending?.runId, pending?.serverId)) ||
+      (declinedReorder?.decision === "declined" && matchesOffer(declinedReorder.runId, declinedReorder.serverId) &&
+        offer.iceCount === declinedReorder.iceCount && offer.sources.length === declinedReorder.sources.length &&
+        offer.sources.every((s, i) => s.sourceDefinitionId === declinedReorder.sources[i]?.sourceDefinitionId &&
+          s.sourceRootPosition === declinedReorder.sources[i]?.sourceRootPosition))
+    )) removePrompt("runStartReorderWindow");
+
     // All offered upgrades compete in a single window. After a payment
     // use only the renewed offers, even if a different upgrade was paid.
     const window = progress.runStartIceMovement;
@@ -428,7 +460,10 @@ export function chronicleChoiceProgressProjection(
       const sameStrength = pending?.serverId === window.serverId && pending.runId === window.runId;
       if (paid && sameStrength && progress.runStartStrengthDecision === "offered")
         removePrompt("runStartStrengthDecision");
+      if (paid && matchesOffer(window.runId, window.serverId))
+        removePrompt("runStartReorderWindow");
       const closed = paid || (strengthPaid && sameStrength) ||
+        (reorderChosen && matchesOffer(window.runId, window.serverId)) ||
         (redirected && window.serverId === outcome.originalServerId &&
           window.runId === outcome.runStartRedirectRunId);
       for (const [kind, key] of [
