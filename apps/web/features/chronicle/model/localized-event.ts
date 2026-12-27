@@ -1130,7 +1130,10 @@ export function formatSemanticChronicleEvent(
   const trashReward = runnerTrashRewardChronicle(event, context);
   if (trashReward) result.title = `${result.title} ${trashReward}`;
   const publicityTitle = runnerBadPublicityChronicle(event, context);
-  if (publicityTitle) result.title = publicityTitle;
+  if (publicityTitle)
+    result.title = actionType === "play_event"
+      ? `${result.title} ${publicityTitle}`
+      : publicityTitle;
   const installedIceProtection = installedIceProtectionChronicle(
     event,
     context,

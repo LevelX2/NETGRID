@@ -1,3 +1,4 @@
+import { fakedHit } from "../chrysalid-matrix/plausible-deniability/faked-hit";
 import {
   impending,
   frameUp,
@@ -50,7 +51,7 @@ const sides = ["runner", "corp"] as const;
 
 function publicOnly(value: unknown) {
   const internal =
-    /firstDamageTurnReturn|publicityProgress|runnerBadPublicityAttempts|pendingRunnerDeparturePayments|runEndCreditProgress|pendingRunnerSale|departureProgress|pendingRunnerOwnDepartureDamage|tagReturn|receiptPublished|startDamage|windowAmount|counter_\d+_start_damage|"damageId":|"sourceOrder":|"endSource":|executionStack|stackDepth|stackOrder|"returnTo":|"kind":"(?:on_play_damage|access_damage|trash_damage_source|first_damage_draw)"|continue_effects|finish_damage|damageEffectIndex|damageStepIndex|creditGainOrdinal|drawSequenceId/;
+    /pendingRunnerOnPlay|firstDamageTurnReturn|publicityProgress|runnerBadPublicityAttempts|pendingRunnerDeparturePayments|runEndCreditProgress|pendingRunnerSale|departureProgress|pendingRunnerOwnDepartureDamage|tagReturn|receiptPublished|startDamage|windowAmount|counter_\d+_start_damage|"damageId":|"sourceOrder":|"endSource":|executionStack|stackDepth|stackOrder|"returnTo":|"kind":"(?:on_play_damage|access_damage|trash_damage_source|first_damage_draw)"|continue_effects|finish_damage|damageEffectIndex|damageStepIndex|creditGainOrdinal|drawSequenceId/;
   expect(JSON.stringify(value).match(internal)?.[0]).toBeUndefined();
 }
 
@@ -93,8 +94,15 @@ async function sqliteGame(fixture: GameState) {
   ];
   expect(validateGameState(initial).errors).toEqual([]);
   record.gameState = initial;
-  if (initial.reinforcedWindowHold?.runner)
-    record.windowHoldModes = { runner: "reinforced" };
+  if (initial.reinforcedWindowHold)
+    record.windowHoldModes = {
+      ...(initial.reinforcedWindowHold.runner
+        ? { runner: "reinforced" as const }
+        : {}),
+      ...(initial.reinforcedWindowHold.corp
+        ? { corp: "reinforced" as const }
+        : {}),
+    };
   record.match.baseline = initial.baseline;
   record.eventLog = initial.eventLog.map((event) =>
     projectEngineEventToServerRecord(matchId, event, false, 0),
@@ -1383,4 +1391,32 @@ it("LION-31 restores the actual Runner start after Corp discard and a database r
   expect(end.phase).toBe("runner_action_phase");
   expect(end.runner.coreDamage).toBe(1);
   expect(end.pendingFirstDamageRewards).toBeUndefined();
+}, 30000);
+
+it("LION-30 Publicity keeps the paid Prep bound across reinforced pass, reconnect and replay", async () => {
+  const { before } = fakedHit({
+    hold: true,
+    defense: false,
+    lethal: false,
+    points: 5,
+  });
+  const game = await sqliteGame(before);
+  const source = before.runner.grip.find(
+    (id) => before.cardInstances[id]!.definitionId === 166,
+  )!;
+  await game.play("runner", { type: "play_event", source });
+  const held = await game.reopen();
+  expect(held.pendingChoice?.options.map((o) => o.id)).toEqual(["decline"]);
+  expect(held.runner.coreDamage).toBe(0);
+  expect(held.pendingRunnerOnPlay?.sourceCardId).toBe(source);
+  const omit = (s: GameState) => {
+    delete s.pendingRunnerOnPlay;
+  };
+  await game.checkStoredCopy("game_states", held, omit);
+  await game.play("corp", { type: "resolve_choice" }, "decline");
+  await game.checkStoredCopy("state_snapshots", held, omit);
+  const end = await game.reopen();
+  expect(end.runner.coreDamage).toBe(2);
+  expect(end.corp.badPublicity).toBe(6);
+  expect(end.pendingRunnerOnPlay).toBeUndefined();
 }, 30000);

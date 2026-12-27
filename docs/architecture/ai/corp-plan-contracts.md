@@ -2979,6 +2979,12 @@ Agenda- oder Assetaktion. Sein Step fordert den gebundenen Provider an.
 
 ## 4. `corp.defend_servers`
 
+Bei [schlechter Publicity durch den Runner](../card-rules/runner-bad-publicity.md)
+bindet [Defense](../../../packages/ai/src/corp/defense/runner-bad-publicity-response.ts)
+auch einen allein angebotenen Verzicht an die aktuelle Wahl. Dieser
+Schritt hat weder Zielkarte noch Zielfort. Ein unvollständig beschriebenes
+Zahlungsangebot gilt nicht als reiner Verzicht.
+
 ### Explizit unbekannte Wirkung einer Rez-Sortenwahl
 
 Eine aktuell gebundene, ausdrücklich unvollständige Post-Rez-Quote für

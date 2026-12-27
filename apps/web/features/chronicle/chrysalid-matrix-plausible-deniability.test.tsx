@@ -1,3 +1,4 @@
+import { fakedHit } from "../../../../tests/chrysalid-matrix/plausible-deniability/faked-hit";
 import { accessibleCreditText } from "../../test-utils/markup";
 import { createTranslator } from "use-intl/core";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -15,6 +16,11 @@ import { ChroniclePanel } from "./ChroniclePanel";
 
 const messages = { de, en, fr };
 const presentations = {
+  166: {
+    title: "Faked Hit",
+    type: "event",
+    localizations: { de: { title: "Vorgetäuschter Anschlag", rulesText: "" } },
+  },
   1014: {
     title: "Department of Plausible Deniability",
     type: "asset",
@@ -102,5 +108,84 @@ it.each(
         }),
       ).replace(/\.$/u, ""),
     );
+  },
+);
+
+it.each(
+  (["de", "en", "fr"] as const).flatMap((locale) =>
+    (["corp", "runner"] as const).map((side) => ({ locale, side })),
+  ),
+)(
+  "shows the delayed public damage only after the Corp response in $locale to $side",
+  ({ locale, side }) => {
+    const { after, source, sysop } = fakedHit({
+      hold: true,
+      credits: 2,
+      sysopReady: true,
+      lethal: false,
+    });
+    const rez = choose(after, "rez:" + source);
+    const prevented = choose(rez, "prevent:" + source + ":" + sysop);
+    const passed = choose(after, "decline");
+    const renderLast = (s: typeof after) =>
+      accessibleCreditText(
+        renderToStaticMarkup(
+          <IntlProvider
+            locale={locale}
+            messages={messages[locale]}
+            timeZone="UTC"
+          >
+            <ChroniclePanel
+              events={getPlayerView(s, side).publicEvents.slice(-1)}
+              side={side}
+              cardDetailsById={{}}
+              cardPresentationsById={presentations}
+              cardLanguage={locale === "de" ? "de" : "en"}
+              displayMode="text-card"
+              detailMode="simple"
+              onFocusCard={() => {}}
+            />
+          </IntlProvider>,
+        ),
+      ).replace(/\s+/gu, " ");
+    const opening = renderLast(after);
+    const paid = renderLast(rez);
+    const stopped = renderLast(prevented);
+    const taken = renderLast(passed);
+    const damage = {
+      de: "Hirnschaden",
+      en: "core damage",
+      fr: "dégâts cérébraux",
+    }[locale];
+    const title = locale === "de" ? "Vorgetäuschter Anschlag" : "Faked Hit";
+    const t = createTranslator({
+      locale,
+      messages: messages[locale],
+      namespace: "Chronicle.event",
+    });
+    expect(opening).toContain(
+      t("badPublicityResponseOffered", { amount: 1 }).replace(/\.$/u, ""),
+    );
+    expect(opening).not.toContain("Deniability");
+    expect(opening).not.toContain("Dementis");
+    expect(paid).toContain(
+      locale === "de"
+        ? "Abteilung für glaubhafte Dementis"
+        : "Department of Plausible Deniability",
+    );
+    expect(stopped).toContain("Chester Mix");
+    expect(taken).toContain(
+      t("badPublicityResponseApplied", { amount: 1, after: 7 }).replace(
+        /\.$/u,
+        "",
+      ),
+    );
+    expect(opening).toContain(title);
+    expect(opening).not.toContain(damage);
+    expect(paid).not.toContain(damage);
+    for (const text of [stopped, taken]) {
+      expect(text).toContain(title);
+      expect(text).toContain(damage);
+    }
   },
 );

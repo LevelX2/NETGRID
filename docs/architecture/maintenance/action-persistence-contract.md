@@ -215,7 +215,9 @@ Fortsetzungsfelder.
 
 Bei ausstehender Prävention schlechter Publicity sichert `publicityProgress`
 im privaten Engine-Ereignis die geordneten Aufträge mit Ausgangsmenge,
-Restbetrag, öffentlicher Quelle und gebundener Antwort. Nach jeder
+Restbetrag, öffentlicher Quelle und gebundener Antwort. Wartet eine
+bezahlte Vorbereitung auf die Gutschrift, umfasst der Beleg auch
+`pendingRunnerOnPlay` mit Quelle, Ausgangsaktion und nächstem Effekt. Nach jeder
 Teilprävention gilt der tatsächlich verminderte Rest. SQLite erkennt den
 Halt am Auftrag oder an der offenen Präventionswahl. Ein gleicher Endhash
 belegt die Quelle eines abgeschlossenen Effekts nicht. Bei der Abnahme

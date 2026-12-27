@@ -1,6 +1,6 @@
 # Verdeckte Spielinformationen
 
-Stand: 2026-12-26
+Stand: 2026-12-27
 
 NETGRID ist ein Spiel mit verdeckten Informationen. Dieses Dokument legt fest,
 welche Angaben die Engine veröffentlicht, wie öffentliche Bezeichner entstehen
@@ -320,6 +320,7 @@ Auswahl für dieselbe Stufe in den Optionen.
 | Optionale Runner-Reaktionen vor dem Zugriff                              | Erfolgs-/Vorzugriffsgrenze; das vorhandene `access_start`-Fenster entsteht unabhängig von verdeckten Runner-Ressourcen.                                                                                                                         |
 | HQ, F&E, Nebenforts und Archiv                                           | Tatsächlicher Zugriff; `access-breach-lifecycle.ts` überspringt keine entscheidungslosen Kartentypen und keine Archivkarten. Der Runner bestätigt deren Abschluss.                                                                              |
 | Schaden, Tagaufnahme und Trash installierter Runner-Karten               | Öffentlich anstehendes Ereignis; `prevention-window.ts` erhält bei fehlenden Präventionsmöglichkeiten ein reines Passangebot. Pflichtwirkungen werden dadurch nicht freiwillig.                                                                 |
+| Schlechte Publicity durch den Runner | Die Korp erhält für den [drohenden Punkt](../card-rules/runner-bad-publicity.md) auch ohne passende Installation oder bezahlbare Abwehr eine Wahl mit Verzicht. Bis zum tatsächlichen Einsatz einer Karte bleiben Optionen und Ziele privat. |
 | Runner-Zugende | Der Runner bestätigt den [Übergang zum Zugende](README.md#freiwillige-aktionen-am-runner-zugende) und den Abschluss auch ohne verfügbare Kartenfähigkeit. Die Korp behält ihren gewohnten Ablauf. |
 
 Bei verhinderbarem Schaden kann der Runner bereits vor der Prävention

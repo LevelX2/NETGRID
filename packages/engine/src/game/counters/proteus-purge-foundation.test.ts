@@ -497,7 +497,53 @@ describe("Proteus Phase 8a purgeable Runner-virus foundation", () => {
         }),
       ]),
     );
-    expect(hitCount).toBeGreaterThan(0);
+    expect(hitCount).toBeGreaterThan(1);
+    const protectedStart = structuredClone(initial);
+    protectedStart.reinforcedWindowHold = { corp: true };
+    const held = apply(protectedStart, "runner", (a) => a.type === "end_turn");
+    const pass = getLegalActions(held, "corp").find(
+      (a) => a.type === "resolve_choice",
+    )!;
+    expect(held.pendingChoice?.options.map((o) => o.id)).toEqual(["decline"]);
+    const answer = applyAction(held, {
+      matchId: held.matchId,
+      side: "corp",
+      actionId: pass.actionId,
+      clientKnownStateVersion: held.stateVersion,
+      selectedChoices: {
+        choiceId: held.pendingChoice!.choiceId,
+        selectedOptionIds: ["decline"],
+      },
+    });
+    if (!answer.ok) throw Error(answer.error.message);
+    const end = answer.state;
+    expect(end.winner).toBe("runner");
+    expect(end.corp.badPublicity).toBe(6 + hitCount);
+    expect(end.randomDrawRecords).toEqual(state.randomDrawRecords);
+    expect(end.pendingChoice).toBeFalsy();
+    expect(end.runnerBadPublicityAttempts).toBeUndefined();
+    const receipt = end.eventLog.at(-1)!.publicPayload;
+    expect(receipt.runnerBadPublicityResponseOffered).toBeUndefined();
+    expect(receipt).toMatchObject({
+      runnerBadPublicityAttempted: hitCount,
+      runnerBadPublicityApplied: hitCount,
+      corpBadPublicityBefore: 6,
+      corpBadPublicityAfter: 6 + hitCount,
+    });
+    expect(
+      receipt.resolvedEffects?.filter(
+        (e) =>
+          e.kind === "add_bad_publicity" &&
+          e.sourceDefinitionId === 152 &&
+          e.amount === 1,
+      ),
+    ).toHaveLength(hitCount);
+    const replay = replayEvents(
+      protectedStart,
+      end.eventLog.slice(protectedStart.eventLog.length),
+    );
+    expect(replay.ok).toBe(true);
+    expect(replay.actualFinalStateHash).toBe(hashState(end));
     expect(state.corp.badPublicity).toBe(6 + hitCount);
     expect(state.winner).toBe("runner");
     expect(state.gameEndReason).toBe("bad_publicity_7");

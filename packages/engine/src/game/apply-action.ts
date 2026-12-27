@@ -328,6 +328,10 @@ function performLegalActionTransition(
       );
       if (resumedChoice?.source === "printed_subroutine.payment")
         refreshPrintedSubroutinePaymentChoice(next);
+      // A paid Prep must wait for the actual award (or prevention) before
+      // its next effect. Rez alone does not consume an attempted point.
+      if (next.pendingRunnerOnPlay && next.runnerBadPublicityAttempts)
+        advanceRunnerBadPublicityResponse(next, legalAction);
       host.actions.afterPerformAction?.(next, legalAction);
       // Resumed ordered effects can start another draw in the post-action hook.
       if (next.runnerDrawSequence?.originActionId.length === 0) {
