@@ -29,7 +29,7 @@ import type {
   EventWindowSourceCard,
   ExposeReview,
 } from "./AccessReviewModals";
-import { accessProgressFromPayload } from "./access-progress";
+import { accessProgressFromPayload, accessSequencePosition } from "./access-progress";
 
 type CatalogCardSummary = {
   catalogCardId: CardDefinitionId;
@@ -112,6 +112,7 @@ export function accessRevealFromLatestEvent(
   );
   const terminalDamageStatus = terminalAccessDamageStatus(event, viewerSide);
   const accessProgress = accessProgressFromPayload(event.publicPayload);
+  const position = accessSequencePosition(accessProgress);
   const highlighterStatus = accessHighlighterStatus(
     event.publicPayload,
     accessProgress,
@@ -133,8 +134,8 @@ export function accessRevealFromLatestEvent(
     ...(accessProgress ? { accessProgress } : {}),
     ...(agendaStolen
       ? { hasMoreAccesses: false }
-      : accessHasMoreCandidates(event.publicPayload) !== null
-        ? { hasMoreAccesses: accessHasMoreCandidates(event.publicPayload)! }
+      : position
+        ? { hasMoreAccesses: position.number < position.total }
         : {}),
     card,
     actions,
@@ -726,24 +727,6 @@ function accessHighlighterStatus(
     total: progress.serverCardsTotal,
     count: highlighterCounterCount,
   };
-}
-
-function accessHasMoreCandidates(
-  payload: Record<string, unknown>,
-): boolean | null {
-  const accessIndex = payloadNumber(payload, "accessIndex");
-  const effectiveAccessCount = payloadPositiveInteger(
-    payload,
-    "effectiveAccessCount",
-  );
-  if (
-    accessIndex === null ||
-    !Number.isInteger(accessIndex) ||
-    accessIndex < 0 ||
-    effectiveAccessCount === null
-  )
-    return null;
-  return accessIndex + 1 < effectiveAccessCount;
 }
 
 function isArchivesBreachRevealEvent(event: PublicGameEvent): boolean {

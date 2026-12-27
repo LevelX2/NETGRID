@@ -69,15 +69,28 @@ describe("groupChronicleEntriesForRender", () => {
     expect(
       chronicleAccessCompletesRun({
         accessIndex: 0,
+        serverCardOrigin: "rd", currentAccessGroup: "server_cards",
+        serverCardsAccessed: 1, serverCardsTotal: 4,
+        installedUpgradesAccessed: 0, installedUpgradesTotal: 0,
         effectiveAccessCount: 4,
       }),
     ).toBe(false);
     expect(
       chronicleAccessCompletesRun({
         accessIndex: 3,
+        serverCardOrigin: "rd", currentAccessGroup: "server_cards",
+        serverCardsAccessed: 4, serverCardsTotal: 4,
+        installedUpgradesAccessed: 0, installedUpgradesTotal: 0,
         effectiveAccessCount: 4,
       }),
     ).toBe(true);
+    // Synthetic remote queue with two skipped roots before the current access.
+    expect(chronicleAccessCompletesRun({
+      accessIndex: 5, effectiveAccessCount: 5,
+      serverCardOrigin: "remote_root", currentAccessGroup: "server_cards",
+      serverCardsAccessed: 4, serverCardsTotal: 5,
+      installedUpgradesAccessed: 0, installedUpgradesTotal: 0,
+    })).toBe(false);
     expect(chronicleAccessCompletesRun({})).toBe(true);
   });
 

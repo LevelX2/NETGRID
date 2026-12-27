@@ -1,3 +1,4 @@
+import type { accessPositionFromPayload } from "../../actions/access-progress";
 import { numberValue, stringValue, positiveIntegerValue } from "./payload";
 import {
   cardCountText,
@@ -17,6 +18,7 @@ import { GYPSY_SCHEDULE_ANALYZER_ID } from "./card-ids";
 
 export function highlighterAccessExplanation(
   payload: Record<string, unknown>,
+  position: ReturnType<typeof accessPositionFromPayload>,
 ): {
   counterCount: number;
   accessNumber: number;
@@ -27,21 +29,18 @@ export function highlighterAccessExplanation(
   const highlighterAccessBonus =
     numberValue(payload.highlighterAccessBonus) ??
     Math.max(0, highlighterCounterCount - 1);
-  const accessIndex = numberValue(payload.accessIndex);
   const baseAccessCount = numberValue(payload.baseAccessCount) ?? 1;
-  const effectiveAccessCount = numberValue(payload.effectiveAccessCount);
   if (
     highlighterCounterCount <= 1 ||
     highlighterAccessBonus <= 0 ||
-    accessIndex === undefined ||
-    effectiveAccessCount === undefined ||
-    accessIndex < Math.max(1, baseAccessCount)
+    !position ||
+    position.number <= Math.max(1, baseAccessCount)
   )
     return null;
   return {
     counterCount: highlighterCounterCount,
-    accessNumber: accessIndex + 1,
-    totalAccesses: Math.max(accessIndex + 1, effectiveAccessCount),
+    accessNumber: position.number,
+    totalAccesses: position.total,
   };
 }
 

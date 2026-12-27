@@ -1,4 +1,4 @@
-import { isRemoteServerId } from "@netgrid/shared";
+import { isRemoteServerId, type PublicGameEvent } from "@netgrid/shared";
 import type { ChronicleTranslate } from "./types";
 
 /** A continuation can refer implicitly to its group. An explicit different
@@ -10,6 +10,19 @@ export function runTargetInHeading(
   return groupServerId != null &&
     (payload.serverId === groupServerId ||
       (payload.serverId === undefined && payload.serverLabel === undefined));
+}
+
+/** A breach can access a different fort than the run attacked. A label
+ * alone cannot prove that the two locations are the same. */
+export function accessLocation(
+  groupServerId: string | null | undefined,
+  payload: PublicGameEvent["publicPayload"],
+) {
+  return {
+    grouped: groupServerId != null && payload.serverId === groupServerId,
+    root: payload.accessOrigin === "central_root" ||
+      (payload.accessedArea === "root" && payload.currentAccessGroup === "installed_upgrades"),
+  };
 }
 
 export function chronicleServerLabel(

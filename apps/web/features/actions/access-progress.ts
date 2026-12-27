@@ -41,9 +41,11 @@ export function accessProgressFromPayload(
     (payload.effectiveAccessCount !== undefined &&
       payload.effectiveAccessCount !==
         serverCardsTotal + installedUpgradesTotal) ||
+    // A removed root keeps its slot in the queue, but no longer counts
+    // towards the visible progress. The slot cannot precede the access.
     (payload.accessIndex !== undefined &&
-      payload.accessIndex !==
-        serverCardsAccessed + installedUpgradesAccessed - 1) ||
+      (!isCount(payload.accessIndex) ||
+        payload.accessIndex < serverCardsAccessed + installedUpgradesAccessed - 1)) ||
     (currentAccessGroup === "server_cards" && serverCardsAccessed === 0) ||
     (currentAccessGroup === "installed_upgrades" &&
       installedUpgradesAccessed === 0) ||
@@ -58,6 +60,18 @@ export function accessProgressFromPayload(
     installedUpgradesAccessed,
     installedUpgradesTotal,
   };
+}
+
+export function accessSequencePosition(progress: AccessProgress | undefined) {
+  if (!progress) return undefined;
+  return {
+    number: progress.serverCardsAccessed + progress.installedUpgradesAccessed,
+    total: progress.serverCardsTotal + progress.installedUpgradesTotal,
+  };
+}
+
+export function accessPositionFromPayload(payload: Record<string, unknown>) {
+  return accessSequencePosition(accessProgressFromPayload(payload));
 }
 
 function isCount(value: unknown): value is number {

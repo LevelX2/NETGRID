@@ -37,11 +37,12 @@ import {
 } from "./payload";
 import { payloadAbilityId } from "../../actions/action-payload";
 import { cardDefinitionIdValue } from "../../cards/card-definition-id";
+import { accessPositionFromPayload } from "../../actions/access-progress";
 import { SOCIAL_ENGINEERING_ID } from "./card-ids";
 import { semanticChronicleSubject } from "./wording";
 import { shouldMergeCardResolverEffect } from "./card-summary";
 import { publicCardTitle, requirePublicCardTitle } from "../../cards/public-card-presentation";
-import { chronicleServerLabel as semanticServerLabel, runTargetInHeading } from "./chronicle-public-location";
+import { accessLocation, chronicleServerLabel as semanticServerLabel, runTargetInHeading } from "./chronicle-public-location";
 import {
   semanticSocialEngineeringChoicePresentation,
   semanticTraceChoicePresentation,
@@ -287,21 +288,17 @@ export function formatSemanticChronicleEvent(
   let breakerConsequences = "";
   let description: string | undefined;
   let detailChips: string[] = [];
-  const payloadAccessIndex = numberValue(payload.accessIndex);
-  const payloadAccessNumber =
-    payloadAccessIndex !== undefined && payloadAccessIndex >= 0
-      ? Math.floor(payloadAccessIndex) + 1
-      : undefined;
-  const accessNumber = context.accessContext?.number ?? payloadAccessNumber;
-  const accessTotal =
-    context.accessContext?.total ??
-    positiveIntegerValue(payload.effectiveAccessCount);
+  const position = actionType === "access_card"
+    ? accessPositionFromPayload(payload)
+    : context.accessContext;
+  const accessNumber = position?.number;
+  const accessTotal = position?.total;
   const numberedAccess =
     accessNumber !== undefined && accessTotal !== undefined && accessTotal > 1;
   const accessPosition = numberedAccess
     ? `${translate("access.cardPosition", {
         number: accessNumber,
-        total: Math.max(accessNumber, accessTotal),
+        total: accessTotal,
       })}: `
     : "";
   const opening = cardRunOpening(event);
@@ -518,7 +515,7 @@ export function formatSemanticChronicleEvent(
     context.accessContext &&
     (actionType === "steal_agenda" || actionType === "trash_accessed_card")
   ) {
-    const groupedAccess = payload.serverId !== undefined && payload.serverId === context.runGroupServerId;
+    const { grouped: groupedAccess } = accessLocation(context.runGroupServerId, payload);
     const stolen = actionType === "steal_agenda";
     const key = groupedAccess
       ? stolen ? "event.groupedCardAccessedAndStolen" : "event.groupedCardAccessedAndTrashed"
@@ -864,22 +861,12 @@ export function formatSemanticChronicleEvent(
       titleKey = "event.runContinued";
     }
   } else if (actionType === "access_card") {
-    if (numberedAccess && accessNumber !== undefined) {
-      explicitTitle = translate(
-        actor === side
-          ? "event.numberedCardAccessedInServerYou"
-          : "event.numberedCardAccessedInServerOther",
-        {
-          subject,
-          number: accessNumber,
-          total: accessTotal,
-          card: cardTitle,
-          server,
-        },
-      );
-    } else {
-      titleKey = "event.cardAccessedInServer";
-    }
+    const { grouped, root } = accessLocation(context.runGroupServerId, payload);
+    if (root) titleKey = grouped ? "event.groupedRootCardAccessed" : "event.rootCardAccessed";
+    else if (grouped) titleKey = "event.groupedCardAccessed";
+    else if (numberedAccess)
+      titleKey = actor === side ? "event.numberedCardAccessedInServerYou" : "event.numberedCardAccessedInServerOther";
+    else titleKey = "event.cardAccessedInServer";
   }
   if (titleKey === "event.requiredInstallRunStarted" && opening) {
     // An Archives breach may redact the access in this same event. Only the
@@ -1040,7 +1027,9 @@ export function formatSemanticChronicleEvent(
       ),
       ice:
         visibility === "redacted" ? translate("card.unknown") : targetIceTitle,
-      number: rawSubroutineIndex !== undefined ? rawSubroutineIndex + 1 : 1,
+      ...(actionType === "access_card"
+        ? { position: accessPosition, ...(numberedAccess ? { number: accessNumber, total: accessTotal } : {}) }
+        : { number: rawSubroutineIndex !== undefined ? rawSubroutineIndex + 1 : 1 }),
     });
   const actionUse =
     context.actionUse ?? actionUseFromPayload(payload, translate);

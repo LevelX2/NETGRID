@@ -1,3 +1,4 @@
+import { accessPositionFromPayload } from "../../actions/access-progress";
 import { endTurnSourceTrash } from "./leave-play-payment";
 import { rezPayment, rezPaymentText } from "./rez-payment";
 import { isPaymentSupport } from "./payment-support";
@@ -1591,15 +1592,14 @@ export function chronicleEventSupplement(
     action !== "access_card"
   )
     add("storedAccessCount", { amount: n("serverCardsTotal")! });
-  if (action === "access_card" && (n("highlighterAccessBonus") ?? 0) > 0)
+  if (action === "access_card" && (n("highlighterAccessBonus") ?? 0) > 0) {
+    const position = accessPositionFromPayload(p);
     add("highlighterAccess", {
       counters: known(n("highlighterCounterCount")),
-      number:
-        n("accessIndex") === undefined
-          ? known(undefined)
-          : n("accessIndex")! + 1,
-      total: known(n("effectiveAccessCount")),
+      number: known(position?.number),
+      total: known(position?.total),
     });
+  }
   if (
     action === "trash_accessed_card" &&
     boolean(p, "freeAccessTrash") === true

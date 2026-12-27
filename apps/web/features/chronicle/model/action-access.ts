@@ -1,4 +1,6 @@
 import type { EventFacts, EventDraft } from "./event-facts";
+import { accessPositionFromPayload } from "../../actions/access-progress";
+import { accessLocation } from "./chronicle-public-location";
 import {
   highlighterAccessExplanation,
   agendaPointSuffix,
@@ -32,13 +34,18 @@ export function describeAccessCard(facts: EventFacts, item: EventDraft): void {
   item.category = "run";
   item.importance = "important";
   {
-    const highlighterAccess = highlighterAccessExplanation(payload);
-    const accessOrigin = stringValue(payload.accessOrigin);
-    const location = accessServerLocationSuffix(serverLabel, accessOrigin);
-    const accessLocationLabel = accessChronicleLocationLabel(
-      serverLabel,
-      accessOrigin,
-    );
+    const position = accessPositionFromPayload(payload);
+    const highlighterAccess = highlighterAccessExplanation(payload, position);
+    const { grouped, root } = accessLocation(facts.context.runGroupServerId, payload);
+    const accessOrigin = root ? "central_root" : stringValue(payload.accessOrigin);
+    const location = grouped
+      ? root ? " im Root" : ""
+      : accessServerLocationSuffix(serverLabel, accessOrigin);
+    const accessLocationLabel = grouped
+      ? root ? "Root" : null
+      : accessChronicleLocationLabel(serverLabel, accessOrigin);
+    const protectedAccess = payload.redactedKind === "accessed_card" && !item.cardDefinitionId;
+    if (protectedAccess) item.visibility = "redacted";
     const schematicsExpose =
       hiddenZoneAction ===
       "schematics_search_engine_expose_installed_cards_review";
@@ -66,8 +73,10 @@ export function describeAccessCard(facts: EventFacts, item: EventDraft): void {
         : `${exposedCount} installierte Korp-Karten`;
     item.title = phrase(
       subject,
-      `auf ${item.cardTitle ?? "eine Karte"}${location} zugegriffen${schematicsExpose ? ` und ${exposedText} durch ${source} aufgedeckt` : ""}${highlighterAccess ? `, weil die Korp ${highlighterAccess.counterCount} Highlighter-Counter hat` : ""}`,
+      `auf ${(protectedAccess ? undefined : item.cardTitle) ?? "eine Karte"}${location} zugegriffen${schematicsExpose ? ` und ${exposedText} durch ${source} aufgedeckt` : ""}${highlighterAccess ? `, weil die Korp ${highlighterAccess.counterCount} Highlighter-Counter hat` : ""}`,
     );
+    if (grouped && position && position.total > 1)
+      item.title = `Karte ${position.number} von ${position.total} – ${item.title}`;
     if (schematicsExpose) {
       item.description =
         revealedTitles.length > 0
@@ -76,7 +85,9 @@ export function describeAccessCard(facts: EventFacts, item: EventDraft): void {
       item.cardDefinitionId = item.cardDefinitionId ?? sourceDefinitionId;
     } else {
       item.description = highlighterAccess
-        ? `Das ist Zugriff ${highlighterAccess.accessNumber} von ${highlighterAccess.totalAccesses}; Highlighter erlaubt diesen zusätzlichen F&E-Zugriff.`
+        ? grouped
+          ? "Highlighter erlaubt diesen zusätzlichen Zugriff."
+          : `Das ist Zugriff ${highlighterAccess.accessNumber} von ${highlighterAccess.totalAccesses}; Highlighter erlaubt diesen zusätzlichen F&E-Zugriff.`
         : undefined;
     }
     item.chips.push(

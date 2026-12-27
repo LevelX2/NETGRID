@@ -268,9 +268,23 @@ entfallen Ankündigungen weiterer Runs oder Aktionen. Gegenproben mit
 beiden Sichten, drei Sprachen, Klappzustand und Teilfenster stehen in
 `chronicle-fort-sequence.test.tsx`.
 
-Im gerenderten Verlauf nennt der eigenständige Zugriff das Fort nochmals,
-auch wenn der Run-Kopf dasselbe Ziel zeigt. In 04a.12.4f.7c Einzel-
-und Mehrfachzugriffe mit und ohne passenden Kopf gegenüberstellen.
+**Eigenständiger Zugriff (04a.12.4f.7c).** `accessLocation` bindet eine
+Kürzung an die vom Run-Kopf und vom Zugriff bestätigte Fortkennung.
+Bei einem Zugriff auf ein Upgrade bleibt der Root unterscheidbar.
+Einzel- und Mehrfachzugriffe behalten die sichtbare Karte oder die
+geschützte Bezeichnung sowie die Position im Ablauf. Ein Zugriff über
+Private LDL Access auf F&E bleibt unter dem HQ-Kopf ausdrücklich
+verortet. Ein Ausschnitt ohne Kopf und ein Ortsname ohne Kennung
+behalten den Ort. Siehe `chronicle-access-heading.test.tsx` für
+DE/EN/FR aus beiden Sichten und `chronicle-localization.test.ts`
+für die gemeinsame Darstellung mit Diebstahl und Trash. Nach zwei
+Bereinigungen durch Namatoki Plaza ist der Zugriff auf Red Herrings
+der vierte von vier, auch beim gemeinsamen Trash. Der Index
+5 bindet weiterhin den sechsten Platz der ursprünglichen Reihenfolge.
+Die öffentliche `AccessProgress`-Projektion steuert die sichtbare
+Zählung und das Gruppenende. Die gespeicherte Zugseite kürzt nur
+das Präfix der gerade handelnden Seite im eigenen Zug.
+
 Bei der separaten ICE-Zahlung (12.2) die Bezeichnung der
 offenen Wahl vor dem Bezahlen prüfen. Bei `reserve` steht noch „Aktion
 ausgeführt“. Die regulären Kosten des Ausspielens mit dem Zahlungsbeleg

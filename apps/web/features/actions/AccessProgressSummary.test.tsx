@@ -134,6 +134,9 @@ describe("access modal progress groups", () => {
   });
 
   it.each([
+    { accessIndex: 0 },
+    { accessIndex: 1.5 },
+    { effectiveAccessCount: 6 },
     { serverCardsTotal: undefined },
     { installedUpgradesAccessed: 2 },
     { serverCardsAccessed: -1 },

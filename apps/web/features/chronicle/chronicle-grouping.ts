@@ -1,3 +1,5 @@
+import { accessPositionFromPayload } from "../actions/access-progress";
+
 export type ChronicleTurnGroup = {
   key: string;
   side: "corp" | "runner";
@@ -219,28 +221,16 @@ export function chronicleRunnerAbilityBelongsToRunPayload(
   return payload.runnerAbility === "boost_icebreaker_for_run";
 }
 
-/**
- * An access event ends its run only after the final card of a multi-access
- * sequence. Older or single-access events without progress fields remain
- * completion events for backwards-compatible grouping.
- */
+/** A single access without a breach has no queue. */
 export function chronicleAccessCompletesRun(
   payload: Record<string, unknown>,
 ): boolean {
-  const accessIndex = nonNegativeInteger(payload.accessIndex);
-  const effectiveAccessCount = positiveInteger(payload.effectiveAccessCount);
-  if (accessIndex === null || effectiveAccessCount === null) return true;
-  return accessIndex >= effectiveAccessCount - 1;
+  const position = accessPositionFromPayload(payload);
+  return !position || position.number === position.total;
 }
 
 function positiveInteger(value: unknown): number | null {
   return typeof value === "number" && Number.isInteger(value) && value > 0
-    ? value
-    : null;
-}
-
-function nonNegativeInteger(value: unknown): number | null {
-  return typeof value === "number" && Number.isInteger(value) && value >= 0
     ? value
     : null;
 }

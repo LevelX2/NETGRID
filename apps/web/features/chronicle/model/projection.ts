@@ -25,6 +25,7 @@ import {
   hasAccessInstalledTrashResult,
   isAccessInstalledTrashPayload,
 } from "./chronicle-access-trash";
+import { accessPositionFromPayload } from "../../actions/access-progress";
 import { cardDefinitionIdValue } from "../../cards/card-definition-id";
 import { corpDrawPublicProgress } from "./chronicle-corp-draw";
 import { prepareEvent } from "./event-facts";
@@ -65,18 +66,11 @@ export function chronicleAccessOutcomePlan(
     if (!pendingAccess || !accessOutcomeMatches(pendingAccess, event)) continue;
 
     const accessPayload = pendingAccess.publicPayload ?? {};
-    const accessIndex = numberValue(accessPayload.accessIndex);
-    const effectiveAccessCount = positiveIntegerValue(
-      accessPayload.effectiveAccessCount,
-    );
-    const number =
-      accessIndex !== undefined && accessIndex >= 0
-        ? Math.floor(accessIndex) + 1
-        : 1;
+    const position = accessPositionFromPayload(accessPayload);
     const serverLabel = stringValue(accessPayload.serverLabel);
     accessContextByOutcomeEventId[event.eventId] = {
-      number,
-      total: Math.max(number, effectiveAccessCount ?? number),
+      // Access outside a breach describes one card and has no queue.
+      ...(position ?? { number: 1, total: 1 }),
       ...(serverLabel ? { serverLabel } : {}),
     };
     if (!hasAccessInstalledTrashResult(accessPayload))

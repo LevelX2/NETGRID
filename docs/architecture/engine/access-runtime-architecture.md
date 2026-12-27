@@ -236,6 +236,11 @@ Karten aus HQ, R&D, Archives oder einem Remote. `installedUpgradesAccessed` /
 Serverkartenquelle. Die Positionen schließen die aktuell zugegriffene Karte ein;
 die nächste noch ausstehende Karte wird in der Spieleransicht nicht vorab mitgezählt.
 Die bestehenden Gesamt- und Bonuszahlen behalten ihre bisherige Bedeutung.
+`accessIndex` bindet Zugriff und Abschluss an denselben Platz der
+ursprünglichen Queue. Verlässt eine ausstehende Rootkarte das Fort,
+bleibt dieser Platz erhalten. Die Chronik und das Zugriffsfenster nutzen
+für Position und Ende die Summen der beiden öffentlichen Bereiche.
+Nach zwei solchen Entfernungen kann der vierte Zugriff den Index 5 haben.
 
 Access-Ereignisse und ihre Steal-/Trash-/Decline-Abschlüsse veröffentlichen
 diese primitiven Anzeigefakten; `PlayerView.run.breach.accessProgress` liefert
