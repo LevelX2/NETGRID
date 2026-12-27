@@ -161,7 +161,8 @@ legale Aktionen. Drei betreffen die Quelle.
 **Gemeinsamer Plan.** Die [Quellenauskunft](../../../packages/engine/src/game/view/visible-corp-counter-bank-preparation-quote.ts)
 beschreibt beide Verwendungen. Die [Wertungskonversion](../../../packages/ai/src/plans/tactical-plan-corp-score-conversion.ts#L877)
 bindet die sichtbare Quelle an das andere Ziel. In Version 1 trägt die
-ausführende Instanz `agenda:c2it:r2` den Schritt `…:convert_agenda`,
+ausführende Instanz `p4n7uflk7jdd8xdj1m3zbytfxq` zum Projektschlüssel
+`agenda:c2it:r2` den Schritt `…:convert_agenda`,
 Route `convert_score_agenda`, Aktion `c1.c3gd.c3gd.activated.666` und
 P3 (`expiring_conversion`). Die [Fortsetzung](../../../packages/ai/src/corp/score/score-choice-continuation.ts#L86)
 speichert `c3gd` → `c2it`, Menge 2. Das Auslösen öffnet erst die Wahl
@@ -198,8 +199,16 @@ tatsächliche Wertung oder spätere Schutzzahlung wurde nicht untersucht.
    [Aktivierungsprüfung](../../../packages/engine/src/game/view/corp-action-risk-projection.ts#L546)
    verlangt positive Aktionskosten und unterstützt hier nur bestimmte
    Einnahmen oder ICE-Verkauf. Die [Auszahlung](../../../packages/cards/src/specs/originalset-v1/onr_v1_347_vapor-ops.card-spec.ts#L110)
-   kostet einen Marker. Der Transfer verschiebt Marker. Beide scheitern
+   ist eine bezahlte Fähigkeit (`corp_paid`) für einen Marker. Die Vorschau
+   verlangt `corp_main`. Der Transfer verschiebt Marker. Beide scheitern
    schon am [Anfang der Vorschau](../../../packages/engine/src/game/view/corp-action-risk-projection.ts#L657).
+
+Das betrifft die gesonderte Folgeabfrage. Bereits im Eingang liefert
+`corpActionRiskProjectionJson` bei Maestro mit zwei und drei Klicks für
+die Auszahlung (`.665`) eine Einzelschrittprojektion mit sieben Credits
+und einem Marker. Für den Transfer (`.666`) steht dort
+`pending_resolution`. Eine Risikoprojektion allein belegt keinen
+Vergleich durch Maestro.
 
 Keine zweite bewertete Verwendung, auch kein bewertetes Aufbewahren.
 Deshalb entfallen Zahlungsgegenlage und Listentausch. Prioritäten und

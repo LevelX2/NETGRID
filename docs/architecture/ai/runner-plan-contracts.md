@@ -8031,10 +8031,23 @@ eine spätere Handbereinigung geht nicht in die Bewertung ein.
 
 [`createRunnerTerminalWinModule`](../../../packages/ai/src/runner/terminal-win/terminal-win-plan-module.ts)
 registriert `runner.secure_terminal_win`. Im Verzeichnis `runner/terminal-win/`
-liegen Signalbildung, Signal-/Zustandstypen und Planmodul zusammen. Die
-Signalbildung erkennt dieselben zwei aktuellen Nachweise: das sichtbar leere
-gegnerische Deck mit möglichem EndTurn und die legale sofortige Konversion
-bis zur Agenda-Siegschwelle. Ein im öffentlichen Korp-Wertungsbereich
+liegen Signalbildung, Signal-/Zustandstypen und Planmodul zusammen.
+Bisherige Nachweise sind das sichtbar leere gegnerische Deck mit möglichem
+EndTurn, die beiden Lizenzfälle (letzte F&E-Karte und Begegnungssieg)
+und die legale sofortige Konversion bis zur Agenda-Siegschwelle.
+
+Der Modus `runner_immediate_bad_publicity` bindet genau eine aktuell aus
+der Hand spielbare Vorbereitung mit festen Kosten, direkter öffentlicher
+Publicity und anschließendem unverhinderbarem Hirnschaden. Die Engine
+belegt aus Runner-Sicht den siebten Punkt vor der gleichzeitigen Flatline.
+Nur bei ausgeschlossener Prävention erhält diese Aktion P1 mit
+`rules_proven`. Verdeckte Quellen gelten bei möglicher Abwehr auf beiden
+Seiten eines Sichtvergleichs gleich. Die Revalidierung bindet Aktion,
+Zustandsversion, Quelle, Fähigkeit, Kosten und Wirkung erneut. Nur dieser
+Abschluss darf die sonst erforderliche Bindung des Selbstschadens ersetzen.
+Kampagnen, Folgezüge und die Agenda-Schwelle gehören nicht zu diesem Modus.
+
+Ein im öffentlichen Korp-Wertungsbereich
 nachgewiesener Ersatz für den Pflichtzug mit verfügbarem Zähler verhindert
 den sicheren Siegbeleg. Das gilt auch bei der Revalidierung eines aktiven
 Plans; die reguläre EndTurn-Aktion bleibt davon unberührt. Der Plan besitzt P1, die genaue Route und die

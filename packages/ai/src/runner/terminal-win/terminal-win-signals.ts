@@ -1,3 +1,4 @@
+import { currentPublicityProof } from "./terminal-win-publicity";
 import { runnerCanForceEmptyCorpDraw } from "./terminal-win-mandatory-draw";
 import { currentRunnerLicenseEncounterVictory } from "../../actions/runner-license-encounter-break-facts";
 import { currentRunnerLicenseRdDeckPressure } from "../../actions/runner-license-rd-deck-pressure-facts";
@@ -100,5 +101,17 @@ export function runnerTerminalWinSignals(
         : [];
     }),
     ...immediateAgendaPointTerminalWins,
+    ...candidates.flatMap((candidate): RunnerTerminalWinSignal[] => {
+      const proof = currentPublicityProof(input, candidate);
+      if (!proof) return [];
+      return [{
+        terminalId: `immediate-publicity:${proof.stateVersion}:${proof.actionId}`,
+        semanticActionTypes: [candidate.semanticActionType],
+        actionIds: [proof.actionId],
+        terminalCondition: "runner_immediate_bad_publicity",
+        evidenceCode: "runner_unopposed_publicity_closeout",
+        proof,
+      }];
+    }),
   ];
 }

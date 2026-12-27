@@ -15,6 +15,7 @@ export {
 export { visibleClassicDeflectorOptions } from "./game/run/classic-deflector-facts";
 export { settleCorpCreditGainDebt } from "./game/economy/credit-gain";
 export { BAD_PUBLICITY_LOSS_THRESHOLD } from "./game/win-conditions";
+export { quoteRunnerPublicityCloseout } from "./game/view/runner-publicity-closeout";
 export { quoteRunnerTraceExit } from "./game/view/runner-trace-exit-quote";
 export { quoteRunnerAccessAgendaImpact } from "./game/view/runner-access-agenda-impact-quote";
 export { quoteRunnerInstalledAgendaScores } from "./game/view/runner-installed-agenda-score-quote";
