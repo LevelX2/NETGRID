@@ -1,6 +1,8 @@
 # Project Lion 3 – Korrekturplan
 
-**Planfassung 1 · Unabhängig abgenommen und [lokal integriert](#lokale-übernahme)**
+**LION-23 bis LION-28 · [Lokal integriert](#lokale-übernahme)**
+
+**LION-29 bis LION-33 · [Im Arbeitszweig abgenommen](#lion-33--gesamtabnahme-der-nacharbeiten)**
 
 ## Auftrag und Reihenfolge
 
@@ -505,7 +507,35 @@ zeigt beide Hände ohne Eingaberecht. Der gezielte REST-Test zur
 Nachspielansicht bestand. Die lokale Betreibersicht bleibt gesondert
 berechtigt. Die unabhängige Review hat beide Nacharbeiten freigegeben.
 
+### LION-33 – Gesamtabnahme der Nacharbeiten
+
+| Gegenstand | Geprüfter Commit | Ergebnis |
+| --- | --- | --- |
+| A-01 · Wissen der Korp vor der Aktion | `03a755d654` | Gleiche vollständige Eingaben und Auskünfte in den geprüften Stellungen. Die echte Abwehr bleibt wählbar. |
+| Publicity bei Frame-Up | `a7d3e171d6` | Der manipulierte Rest und die veränderte Quelle werden vor der Antwort abgewiesen. |
+| B-01 · Erstschaden | `a3d01fa641` | Nur der gespeicherte Zugauftrag darf nach der Ziehung weiterlaufen. |
+| B-02 und A-02 · Messung und Replay | `500aa0740e` | Alle Referenzwerte erreicht und Empfänger der Nachspielansicht abgegrenzt. |
+
+Die unabhängige Gesamtabnahme auf `500aa0740e` gegen `a84b4b5358`
+bestätigte 24 Vergleiche der vollständigen Korp-KI-Eingaben und sechs
+Manipulationen der Publicity-Fortsetzung. Im geprüften Umfang blieb
+kein offener Befund. Auf dem gemeinsamen Stand bestanden die acht
+gezielten KI-Tests zur Spielerisolierung und 18 ausgewählte Fälle
+aus fünf Root-Testdateien. Die Typprüfung der 14 geänderten
+TypeScript-Dateien sowie Engine-Struktur, Zugriff auf Auswahlquellen
+und Paketgrenzen waren fehlerfrei. Die Nachweise der Einzelpakete
+gelten für die dort geprüften Pfade weiter. Kein Gesamtlauf.
+
+Der [Spielervertrag](player-contract.md) und das [Stapelmodell](execution-stack.md)
+bleiben bestehen. Die Ergebnisse sind fallbezogen. Die Prüfung
+beschädigter Kopien setzt ein unverändertes Journal voraus. Die
+Reihenfolge von Publicity und Flatline bei Faked Hit und ein möglicher
+zusätzlicher Fensterhalt sind gesonderte Fragen. Die Abnahme gilt für
+`codex/lion-abschluss`. Eine lokale Übernahme nach `main` steht noch aus.
+
 ## Startprompt für einen neuen Chat
+
+Historischer Auftrag für die bereits abgenommenen Pakete LION-23 bis LION-28.
 
 ```text
 Starte die Korrekturen zu Project Lion 3 nach

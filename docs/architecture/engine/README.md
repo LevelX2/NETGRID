@@ -1,6 +1,6 @@
 # Engine-Architektur
 
-Stand: 2026-12-26
+Stand: 2026-12-27
 
 Dieser Ordner enthält nur die aktuell relevanten Architektur- und Strukturverträge der NETGRID Rules Engine. Abgeschlossene Extraktions-, Migrations-, Audit- und Remediation-Prozesse werden nicht als zweite Architekturhistorie konserviert; ihre Historie liegt in Git.
 
@@ -12,6 +12,9 @@ Im tiefsten geprüften Ablauf warten vier Aufrufer bei zwei Stapeleinträgen.
 Der bestehende Stapel bleibt erhalten. Die [Korrekturen ab LION-23](project-lion-3-korrekturen.md)
 regeln Abgänge, Erlös und Schadensbelege. Der [Persistenzvertrag](../maintenance/action-persistence-contract.md#unterbrochene-aktionen)
 beschreibt die Bindung der unterbrochenen Aktionen an das Journal.
+Die [Nacharbeiten bis LION-33](project-lion-3-korrekturen.md#lion-33--gesamtabnahme-der-nacharbeiten)
+präzisieren die Korp-Vorschau, die Publicity-Prävention, den Rückweg
+nach dem Erstschaden und die [Nachspielansicht](player-contract.md#wiedergabe-und-nachspielansicht).
 
 Project Lion 2 ist [vollständig lokal integriert](project-lion-2.md#übernahme-des-restprogramms).
 Die Engine wartet beim Run-Beginn auf die
