@@ -1021,6 +1021,27 @@ die inzwischen beobachteten Kosten. Die
 prüfen beide Anordnungen des Stadtnetzes, den HQ-Verlust, die
 Pflichtwertung und eine reine Ablage.
 
+### Gleichwertige Orte und Verdrängung
+
+Der [Ortsvergleich](../../../packages/ai/src/plans/corp-score-site-costs.ts)
+bevorzugt bei sonst gleichem bedingtem P4-Wertungsweg einen freien Platz,
+wenn der andere Einbau ein eigenes Asset verdrängen würde. Die
+[Engine](../../../packages/engine/src/game/view/corp-score-development-quote.ts)
+kann den Austausch eines einzelnen inaktiven Assets über den normalen
+Einbau projizieren. Zusätzliche Auswahl, Ziehen beim Abgang, ein aktives
+Asset oder ein uneindeutiger Platz schließen diesen Nachweis aus. Die
+legale Einbauaktion steht unabhängig davon zur Verfügung.
+
+Für die Präferenz müssen heutige Restmittel und Zähler, der verbleibende
+Klick- und Entwicklungsbedarf, die Pflichtziehung und das Mindestguthaben im
+Folgezug übereinstimmen. Beide Installationen benötigen eine vollständige,
+aktuelle Schutzbewertung für genau diese Aktion und dasselbe Zugriffsrisiko.
+Der freie Ort darf weder mehr Credits oder Agendapunkte für den Schutz
+beanspruchen noch weniger Klicks nach der Verteidigung übrig lassen. Die
+schnellere Wertung hat Vorrang. Laufende Agendabindungen, die Eröffnung und
+Pflichtwertungen behalten ihre eigenen Regeln. Die [Gegenproben](../../../packages/ai/src/simulation/corp-defense-alternatives.native.test.ts)
+decken auch den Fall ab, dass nur der belegte Ort ausreichend geschützt ist.
+
 ### Blockierter Standort und verdeckte Runner-Ressourcen
 
 Die [Standortauswahl](../../../packages/ai/src/corp/score/score-discovery.ts)
@@ -2792,6 +2813,7 @@ harden_to_protection_target
 fund_rez_path
 payload_ready
 leased_to_score_project
+competing_score_projects
 assessment_unknown
 ```
 
@@ -2804,8 +2826,8 @@ kein residentes Vorbauprojekt. `buildTiming` unterscheidet `prebuild`,
 `corp.score_agenda` bleibt unabhängig davon möglich.
 
 Das Projekt besitzt stabile Zielbindung und `targetBindingRevision`, aber
-keine Karten-, ICE-, Rez-, Agenda- oder Assetaktion. Es veröffentlicht genau
-einen state-gebundenen Need: entweder
+keine Karten-, ICE-, Rez-, Agenda- oder Assetaktion. Es veröffentlicht
+höchstens einen zustandsgebundenen Bedarf, entweder
 `improve_remote_protection_path` für `corp.defend_servers` oder den exakt
 ermittelten Credit-Gap für `corp.economy`. Jede freiwillige P6-Hauptaktion,
 die diesem Parent zugerechnet wird, verbraucht dieselbe Doctrine-Cadence;
@@ -2825,12 +2847,28 @@ nicht dessen P6-Klasse. Konkreter Score-Support und materielle, akute oder
 terminale Central-Abwehr behalten ihre eigenen Prioritätsverträge.
 
 Die Rückbindung eines neu angelegten Remotes und der Cadence-Verbrauch
-beobachten die ausgeführte `turnPlanExecutionLease`, den zugehörigen
+nutzen denselben Ausführungsbeleg. Er verknüpft die ausgeführte `turnPlanExecutionLease`, den zugehörigen
 Commitment-Knoten, den Remote-Parent und das unmittelbar erfolgreiche
 side-sichere Engine-Event. Bei einer ICE-Installation müssen der tatsächliche
 Event-Server und die dort sichtbare eigene ICE-Instanz zur gebundenen
 Supportaktion passen. `selectedActionOrigin` ist ein Choice-Vertrag und
 belegt gewöhnliche Corp-Installationsaktionen nicht.
+
+Bei einer Neuwahl vergleicht das [Fortmodul](../../../packages/ai/src/corp/scoring-remote/scoring-remote-signals.ts)
+die unterstützbaren Wertungsvorhaben am weiter gültigen Ort oder bei freier
+Wahl an allen zulässigen Orten. Eine noch passende vollständige Bindung
+bleibt erhalten. Sonst haben ausführbare Vorhaben Vorrang. Zwischen Orten
+entscheiden danach finanzierter Schutz, Ausbau und Finanzierungslücke,
+bei gleichem Schutz die Verdrängung eines Assets. Ein konkurrierender
+Fallenplan schließt den Ort für die Reservierung aus.
+
+Bleiben mehrere gleichrangige Vorhaben, führt `competing_score_projects`
+alle Alternativen weiter. Die private Diagnose kennzeichnet die führenden
+Kandidaten als `waiting`. Das Fortmodul vergibt für sie keinen exklusiven
+Schutzauftrag. Ist nur der Empfänger offen, bleibt der gemeinsame Ort
+gebunden. Sind auch die Orte gleichrangig, dient die erste Kennung nur der
+Anzeige. Der nächste Vergleich erhält daraus keine Ortsbindung. Die Suche
+der Wertung behält ihre eigene Wahl zwischen den aktuellen Einbauwegen.
 
 Ein an `corp.score_agenda` verleastes Remote verliert seinen eigenen
 Lifecycle-Need nicht. `feasible` bezeichnet ausschließlich einen aktuell
@@ -2891,7 +2929,11 @@ Das Scoring-Remote-Projekt prüft Doctrine und Eröffnungsgrenze vor der
 Schutzbewertung. Bestehende Bindungen haben Vorrang. Bei freier
 Wahl vergleicht der Plan die aktuell legalen Forts nach bekanntem,
 finanziertem Schutz, anschließend nach belegtem Ausbau und dessen
-Finanzierungslücke. Die ICE-Anzahl entscheidet erst bei Gleichstand.
+Finanzierungslücke. Bei der Wiederverwendung unbeanspruchter Orte folgt
+auf diesen Vergleich die mögliche Verdrängung und erst dann die ICE-Anzahl.
+Innerhalb einer Entscheidung teilen sich Planvarianten für dieselbe Eingabe
+die Bewertung pro Ort, Zielband und verfügbarem Rez-Budget. Eine andere
+Eingabe, etwa eine Projektion mit gleicher StateVersion, wird neu bewertet.
 Ein Schutzbedarf muss zu Projekt, Fort und aktueller StateVersion passen.
 Die Bewertung verwendet den Engine-zertifizierten geordneten
 Runpfad mit dem veröffentlichten Trace-Profil und trennt aktuell
@@ -2921,8 +2963,11 @@ Zielbindung verwendet zusätzlich die private Engine-Projektion
 `corpAgendaRootPlacement` für das Fort und die aktuelle StateVersion. Sie
 prüft die Root-Platzierung einschließlich freier und austauschbarer Plätze
 unabhängig von verbleibenden Klicks und dem aktiven Spieler. Fehlt bei der
-Corp eine Agenda auf der Hand, gilt die allgemeine Platzierungsregel für
-eine spätere Agenda. Jede tatsächliche Installation bindet weiterhin eine
+Corp eine Agenda auf der Hand, kann diese Auskunft auch bei der ersten
+Wahl ein bereits ausreichend geschütztes Fort nachweisen. Dafür muss
+der vorhandene Schutz das Zielband mit dem verfügbaren Rez-Budget
+erreichen. Ein nur vorbereiteter, derzeit unbezahlbarer Schutz lässt die
+Neuanlage weiterhin zu. Jede tatsächliche Installation bindet eine
 aktuelle LegalAction.
 
 Ein finanzierter Pfad im Zielband schließt weiteren Ausbau. Für einen

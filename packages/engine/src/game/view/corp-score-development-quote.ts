@@ -55,8 +55,27 @@ export function quoteCorpScoreDevelopment(
     (installing && bound.payload?.serverId !== targetServerId)
   )
     return { ...binding, complete: false, reason: "native_rejection" };
-  if (bound.choiceRequirements?.length || bound.payload?.rootReplacement)
+  if (bound.choiceRequirements?.length)
     return { ...binding, complete: false, reason: "unsupported_installation" };
+  if (bound.payload?.rootReplacement) {
+    // A single dormant asset can leave through the native install transition.
+    // Active effects, departure draws and ambiguous slots require a fresh view.
+    const assets = state.corp.servers
+      .find((fort) => fort.id === targetServerId)
+      ?.root.filter((id) => definitionFor(state, id).type === "asset");
+    if (
+      !installing ||
+      bound.payload.rootReplacement !== "asset_to_agenda" ||
+      bound.payload.rootDepartureDrawCount ||
+      assets?.length !== 1 ||
+      state.cardInstances[assets[0]!]!.rezzed
+    )
+      return {
+        ...binding,
+        complete: false,
+        reason: "unsupported_installation",
+      };
+  }
   const first = projectLegalActionForQuote(state, bound);
   const server = first.corp.servers.find((fort) =>
     fort.root.includes(head.source),

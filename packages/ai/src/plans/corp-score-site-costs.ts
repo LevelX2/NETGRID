@@ -2,7 +2,10 @@ import type { AiDecisionInput } from "@netgrid/shared";
 import { isRemoteServerId } from "@netgrid/shared";
 import { actionMatchesCurrentDecision } from "../actions/current-legal-action";
 import { sanitizeCorpScoreDevelopmentQuote } from "../corp/score/score-development-quote";
+import { compareExactProbabilities } from "../runtime/corp-score-protection-assessment";
 import { visibleCardIsAgenda } from "../runtime/visible-action-facts";
+import type { CorpRemoteProjectSignal } from "../corp/scoring-remote/scoring-remote-types";
+import type { CorpScoreProjectSignal } from "./corp-score-contracts";
 import type { TurnRemainderSearchOffer } from "./turn-remainder-search";
 import type { ScoreDevelopmentProjection } from "../corp/score/score-development-projection";
 
@@ -49,14 +52,39 @@ function siteBudget(q: ScoreDevelopmentProjection) {
   };
 }
 
-// Keep the ordinary urgency, risk and utility comparison. Among otherwise
-// equal installations, replace only the provisional local preference when
-// one site saves time without spending more or weakening the opening floor.
+// Use the funded assessment after this specific installation. A baseline for
+// the old board cannot establish the safety of replacing an asset.
+function installProtection(
+  project: CorpScoreProjectSignal,
+  q: ScoreDevelopmentProjection,
+) {
+  const need = project.protectionNeed;
+  const install = need?.agendaInstallProtection;
+  if (
+    need?.parentProjectId !== project.projectId ||
+    need.targetServerId !== q.targetServerId ||
+    need.observedAtStateVersion !== q.stateVersion ||
+    install?.actionId !== q.actionId ||
+    install.observedAtStateVersion !== q.stateVersion
+  )
+    return;
+  const a = install.assessment;
+  if (
+    a.knowledge === "known" &&
+    a.fundedProtection &&
+    a.protection.protectsScore &&
+    !a.rezSearchIncomplete
+  )
+    return a;
+}
+
+// This preference breaks ties between otherwise equivalent score lines.
+// A faster site still keeps its existing priority over preserving an asset.
 export function compareScoreSites(
   input: AiDecisionInput,
   offers: TurnRemainderSearchOffer[],
-  remotes: readonly import("../corp/scoring-remote/scoring-remote-types").CorpRemoteProjectSignal[],
-  projects: readonly import("./corp-score-contracts").CorpScoreProjectSignal[],
+  remotes: readonly CorpRemoteProjectSignal[],
+  projects: readonly CorpScoreProjectSignal[],
 ) {
   const compared = new Map<string, string>();
   const sites = remotes.flatMap((r) => r.scoreSites ?? []);
@@ -88,7 +116,12 @@ export function compareScoreSites(
       q.actionId !== head.currentBinding.actionId
     )
       throw Error("corp_sites:stale_placement");
-    const project = projects.find((p) => p.projectId === site.project);
+    const project = projects.find(
+      (p) =>
+        p.projectId === site.project &&
+        p.agendaInstanceId === site.agenda &&
+        p.serverId === site.server,
+    );
     if (
       !project ||
       project.phase !== "install_agenda" ||
@@ -96,10 +129,14 @@ export function compareScoreSites(
       project.openingRush?.status === "qualified"
     )
       return [];
+    const action = input.legalActions.find((a) => a.actionId === q.actionId);
+    if (!actionMatchesCurrentDecision(input, action)) return [];
     return [
       {
         offer,
         site,
+        replacement: action.payload?.rootReplacement,
+        protection: installProtection(project, q),
         q,
         next: q.outcome,
         clicks:
@@ -131,15 +168,56 @@ export function compareScoreSites(
             a.clicks < b.clicks),
       ),
     );
-    if (!best) continue;
     const rank = Math.max(
       ...group.map(({ offer }) => offer.moduleCandidatePreferenceRank ?? 0),
     );
-    if (!rank) continue;
-    for (const { offer, site } of group) {
-      compared.set(offer.head.candidateId, agenda);
-      offer.moduleCandidatePreferenceRank =
-        site.server === best.site.server ? rank : 0;
+    if (best) {
+      if (!rank) continue;
+      for (const { offer, site } of group) {
+        compared.set(offer.head.candidateId, agenda);
+        offer.moduleCandidatePreferenceRank =
+          site.server === best.site.server ? rank : 0;
+      }
+      continue;
+    }
+
+    for (const b of group) {
+      if (b.replacement !== "asset_to_agenda" || !b.protection) continue;
+      const paid = b.protection;
+      const previousRank = b.offer.moduleCandidatePreferenceRank ?? 0;
+      for (const a of group) {
+        const saved = a.protection;
+        if (
+          a.replacement !== undefined ||
+          a.site.server === b.site.server ||
+          !saved ||
+          a.q.after.clicks !== b.q.after.clicks ||
+          a.q.after.liquidCredits !== b.q.after.liquidCredits ||
+          a.q.after.advancement !== b.q.after.advancement ||
+          a.next.advancementRemaining !== b.next.advancementRemaining ||
+          a.next.flexibleClicks !== b.next.flexibleClicks ||
+          a.next.creditClicks !== b.next.creditClicks ||
+          a.next.minimumOpeningCredits !== b.next.minimumOpeningCredits ||
+          a.next.mandatoryDrawCount !== b.next.mandatoryDrawCount ||
+          saved.totalSelectedRezCost > paid.totalSelectedRezCost ||
+          saved.totalSelectedAgendaPointCost >
+            paid.totalSelectedAgendaPointCost ||
+          saved.clicksAfterDefense < paid.clicksAfterDefense ||
+          compareExactProbabilities(
+            saved.protection.runnerAccessSuccessProbability,
+            paid.protection.runnerAccessSuccessProbability,
+          ) !== 0
+        )
+          continue;
+        compared.set(a.offer.head.candidateId, agenda);
+        compared.set(b.offer.head.candidateId, agenda);
+        a.offer.moduleCandidatePreferenceRank = Math.max(
+          1,
+          a.offer.moduleCandidatePreferenceRank ?? 0,
+          previousRank,
+        );
+        b.offer.moduleCandidatePreferenceRank = 0;
+      }
     }
   }
   return compared;

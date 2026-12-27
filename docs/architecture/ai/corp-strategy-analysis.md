@@ -1181,10 +1181,10 @@ KI-Erinnerung geprüft. Je Agenda wechselt nur der Ort des aktiven
 Stadtnetzes Washington, D.C. Beide Installationen bleiben sichtbar.
 
 1. Das [Fortmodul](../../../packages/ai/src/corp/scoring-remote/scoring-remote-signals.ts)
-   behält den verfügbaren Ort `r2` bei. Ohne Bindung wählt es unter den
-   beanspruchten bestehenden Forts die lexikografisch erste Kennung
-   `r1`. Das reserviert Platz für einen Auftrag. Für die neu gezogene
-   Agenda sind weiterhin beide Wertungswege im Planer vorhanden.
+   behält den verfügbaren Ort `r2` bei. Ohne Bindung bleiben beide
+   Orte in diesem Vergleich offen. Für beide meldet `remote_site`
+   den Stand `waiting` mit dem Grund `competing_score_projects`.
+   Die Wertung kann in beiden Fällen auf beide Einbauwege zugreifen.
 2. Bei Personalabbau ermöglicht das Stadtnetz die sofortige Wertung.
    Beide Installationen tragen P3. Die Suche schließt den längeren Weg
    wegen `urgent-exact-score-owner:P3` aus. `search.exclusions` erfasst

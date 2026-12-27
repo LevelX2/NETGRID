@@ -12,7 +12,7 @@ export type CorpRemoteSiteObservation =
   | { gate: "opening" | "no_doctrine" | "no_demand" }
   | {
       gate: "open";
-      policy: "retained" | "lease" | "reuse" | "new";
+      policy: "retained" | "lease" | "reuse" | "new" | "competing";
       target: string;
       lease: string | null;
       need: string | null;
@@ -22,6 +22,7 @@ export type CorpRemoteSiteObservation =
       sites: {
         server: string;
         leaseProjects: string[];
+        competingProjects?: readonly string[];
         retained: boolean;
         placement: "new" | "lease" | "reusable" | "occupied" | "uncertified";
         maturity: CorpRemoteMaturityAssessment | null;
@@ -86,6 +87,7 @@ export type CorpRemoteProjectSignal = Readonly<{
     | "fund_rez_path"
     | "payload_ready"
     | "leased_to_score_project"
+    | "competing_score_projects"
     | "assessment_unknown";
   maturity: CorpRemoteMaturityAssessment;
   need?: CorpRemoteProjectNeed;
