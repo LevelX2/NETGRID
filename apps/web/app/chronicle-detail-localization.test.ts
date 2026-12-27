@@ -29,13 +29,8 @@ function translator(locale: Locale): ChronicleTranslate {
   }) as unknown as ChronicleTranslate;
 }
 
-function render(
-  id: number,
-  locale: Locale,
-  override?: Record<string, unknown>,
-) {
+function example(id: number, override?: Record<string, unknown>) {
   const row = corpus.cases.find((row) => row.id === id)!;
-  const translate = translator(locale);
   const event: PublicGameEvent = {
     eventId: id,
     type: row.payload.actionType,
@@ -46,29 +41,25 @@ function render(
       ...override,
     } as PublicGameEvent["publicPayload"],
   };
+  return { row, event };
+}
+
+function render(id: number, locale: Locale, override?: Record<string, unknown>) {
+  const { row, event } = example(id, override);
   const before = structuredClone(event);
-  const items =
-    row.kind === "event"
-      ? [
-          formatChronicleEvent(
-            event,
-            row.side as Side,
-            {
-              ...row.context,
-              cardPresentationsById: {
-                ...chronicleCorpusTitles(locale),
-                ...catalogs[row.catalog],
-              },
-              translate,
-            } as Omit<ChronicleContext, "side">,
-          ),
-        ]
-      : formatChronicleEffectItems(
-          event,
-          row.side as Side,
-          catalogs[row.catalog],
-          translate,
-        );
+  const translate = translator(locale);
+  const cardPresentationsById = {
+    ...chronicleCorpusTitles(locale),
+    ...catalogs[row.catalog],
+  };
+  const side = row.side as Side;
+  const items = row.kind === "event"
+    ? [formatChronicleEvent(event, side, {
+        ...row.context,
+        cardPresentationsById,
+        translate,
+      } as Omit<ChronicleContext, "side">)]
+    : formatChronicleEffectItems(event, side, cardPresentationsById, translate);
   expect(event).toEqual(before);
   return items;
 }
@@ -94,6 +85,21 @@ describe.each(Object.keys(locales) as Locale[])(
           expect(item.cardText).toBeUndefined();
           expect(item.cardDetailLines).toEqual([]);
         }
+      }
+    });
+
+    it("keeps the trace outcome and the Highlighter access positions", () => {
+      const t = translator(locale);
+      const [hit] = render(358, locale);
+      expect(hit?.cardTitle).toBe(testCardTitle(440, locale));
+      expect(hit?.title).toContain(t("details.traceHardwareNone"));
+      expect(hit?.title).toContain(t("details.runCreditRepaymentDamage", { amount: 2 }));
+      for (const [id, number] of [[417, 1], [418, 2]] as const) {
+        const [access] = render(id, locale);
+        expect(access?.title).toContain(t("access.cardPosition", { number, total: 3 }));
+        expect(access?.description).toContain(
+          t("details.highlighterAccess", { counters: 3, number, total: 3 }),
+        );
       }
     });
 
