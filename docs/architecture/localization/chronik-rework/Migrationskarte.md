@@ -1175,6 +1175,12 @@ verwendet die Auswertung desselben Ereignisses auch bei ausgeblendetem
 Hinweis. Bereits lokal vertonte Aktionen erzeugen kein zweites Echo.
 Schaden und eigenständige Ressourceneffekte behalten ihren Tonpfad.
 Belege in `action-cues.test.ts` und `action-cue-history.test.ts`.
+- **12.9c.5b.6a** · Bei öffentlicher Reparaturanzahl oder der Antwort auf
+das zusätzliche Angebot nutzen auch deutsche Direktaufrufe den gemeinsamen
+Wartungstext. Die Antwort fasst nur die durch `effectId` gebundene Reparatur
+zusammen. Ein weiterer Effekt derselben Quelle bleibt sichtbar.
+Belege in `while-were-at-it-chronicle.test.tsx`, `chronicle-overhaul.test.ts`
+und `maintenance-window-chronicle.test.ts`.
 - **12.9c.5b.7 offen** · Die übrigen direkten Wahlpfade verwenden in
 `projection.ts` noch `prepareEvent` und `describeChoice`. Die Erkennung
 der öffentlichen Ergebnisse schrittweise bei der jeweiligen Familie

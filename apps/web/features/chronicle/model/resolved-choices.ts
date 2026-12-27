@@ -57,7 +57,8 @@ export function hasChoiceSummary(event: PublicGameEvent) {
   const p = event.publicPayload;
   if (hasProgramOrAccessChoice(event) || p.scoredAgendaStartDrawDecision !== undefined ||
       p.corpDrawChoiceOpened || p.strategicPlanningGroupChoiceResolved === true) return true;
-  if (p.maintenanceCompletionChanges !== undefined || p.normalMaintenanceDrawOpenedSourceDefinitionId !== undefined ||
+  if (p.repairedCardCount !== undefined || p.maintenancePairStrainRepairResult !== undefined ||
+      p.maintenanceCompletionChanges !== undefined || p.normalMaintenanceDrawOpenedSourceDefinitionId !== undefined ||
       p.normalMaintenanceDrawStatus !== undefined || p.normalMaintenanceRunSourceDefinitionId !== undefined ||
       p.normalMaintenanceWearAccepted !== undefined || p.corpHqBottomSelectionStarted === true ||
       p.hiddenZoneAction === "hq_before_access" || typeof p.upgradeBuildStatus === "string" ||

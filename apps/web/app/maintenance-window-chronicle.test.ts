@@ -385,7 +385,10 @@ describe("Maintenance Window ability chronicle", () => {
     assertReplay(before, after);
     for (const locale of ["de", "en", "fr"] as const) {
       const ctx = context(locale);
-      expect(formatChronicleEvent(event, "runner", ctx).title).toBe(
+      const item = formatChronicleEvent(event, "runner", ctx);
+      if (locale === "de")
+        expect(formatChronicleEvent(event, "runner", { cardPresentationsById: ctx.cardPresentationsById })).toEqual(item);
+      expect(item.title).toBe(
         ctx.translate("details.activatedRepair", {
           subject: ctx.translate("actor.you"),
           source: ctx.cardPresentationsById[677]!.title,

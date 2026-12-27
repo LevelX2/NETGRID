@@ -60,10 +60,9 @@ it.each([1, 2])(
         }) as unknown as ChronicleTranslate;
         for (const side of ["corp", "runner"] as const) {
           const event = getPlayerView(after, side).publicEvents.at(-1)!;
-          const item = formatChronicleEvent(event, side, {
-            translate,
-            cardPresentationsById: presentations,
-          });
+          const direct = { cardPresentationsById: presentations };
+          const item = formatChronicleEvent(event, side, { ...direct, translate });
+          if (locale === "de") expect(formatChronicleEvent(event, side, direct)).toEqual(item);
           expect(event.publicPayload).toMatchObject({ repairedCardCount: count, paidRepairCredits: 2 * count });
           const publicIds = publicChronicleCardDefinitionIds(event);
           expect(publicIds.includes(659)).toBe(!hidden);
@@ -168,22 +167,19 @@ it.each(["de", "en", "fr"] as const)(
     const markerName = { de: "Verschleiß", en: "wear counter", fr: "marqueur de tension" }[locale];
     const declineText = { de: "verzichtet", en: "declined", fr: "renonce" }[locale];
     for (const side of ["corp", "runner"] as const) {
-      expect(formatChronicleEvent(getPlayerView(declined, side).publicEvents.at(-1)!, side, {
-        translate,
-        cardPresentationsById: presentations,
-      }).title).toContain(declineText);
       const start = getPlayerView(pending, side).publicEvents.at(-1)!;
       const end = getPlayerView(done, side).publicEvents.at(-1)!;
-      expect(
-        formatChronicleEvent(start, side, {
-          translate,
-          cardPresentationsById: presentations,
-        }).title,
-      ).not.toMatch(/gezogen|drawn|piochée/u);
-      const result = formatChronicleEvent(end, side, {
-        translate,
-        cardPresentationsById: presentations,
-      });
+      const refusal = getPlayerView(declined, side).publicEvents.at(-1)!;
+      const direct = { cardPresentationsById: presentations };
+      const localized = { ...direct, translate };
+      const skipped = formatChronicleEvent(refusal, side, localized);
+      const result = formatChronicleEvent(end, side, localized);
+      expect(skipped.title).toContain(declineText);
+      expect(formatChronicleEvent(start, side, localized).title).not.toMatch(/gezogen|drawn|piochée/u);
+      if (locale === "de") {
+        expect(formatChronicleEvent(end, side, direct)).toEqual(result);
+        expect(formatChronicleEvent(refusal, side, direct)).toEqual(skipped);
+      }
       expect(result.title).toContain(markerName);
       expect(result.title).toContain(presentations[696].title);
       expect(result.title).toContain("1");
@@ -212,14 +208,16 @@ it.each(["de", "en", "fr"] as const)(
       const repair = end.publicPayload.resolvedEffects!.find(
         (effect) => effect.counterMutation?.counterType === "strain",
       )!;
-      const other = { ...repair, sourceDefinitionId: 671, effectId: repair.effectId + 1 };
-      const concurrent = {
-        ...end,
-        publicPayload: { ...end.publicPayload, resolvedEffects: [repair, other] },
-      };
-      const separate = formatChronicleEffectItems(concurrent, side, presentations, translate);
-      expect(separate).toHaveLength(1);
-      expect(separate[0]!.title).toContain(presentations[671].title);
+      for (const sourceDefinitionId of [671, 696] as const) {
+        const other = { ...repair, sourceDefinitionId, effectId: repair.effectId + 1 };
+        const concurrent = {
+          ...end,
+          publicPayload: { ...end.publicPayload, resolvedEffects: [repair, other] },
+        };
+        const separate = formatChronicleEffectItems(concurrent, side, presentations, translate);
+        expect(separate).toHaveLength(1);
+        expect(separate[0]!.title).toContain(presentations[sourceDefinitionId].title);
+      }
       expect(html).not.toMatch(/gezogen|drawn|piochée/u);
       expect(html).not.toContain("Strategic Planning Group");
     }
