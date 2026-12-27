@@ -31,6 +31,7 @@ import { softwareMarkerChronicleText } from "./software-marker-receipt";
 import { ripCounterSinkChronicleText } from "./rip-counter-sink-receipt";
 import { choiceTagGain, hasCreditDecision, type ChoiceEvent } from "./resolved-choices";
 import { trashProtectionOutcomes } from "./chronicle-trash-protection";
+import { orderedTagOffer } from "./chronicle-tag-shield";
 import {
   firstDamageDrawPresentation,
   runnerInstallationDrawPresentation,
@@ -959,7 +960,7 @@ export function chronicleEventSupplement(
   const subject = item.actor ? t(`side.${item.actor}`) : t("actor.game");
   if (
     s("imminentEventType") === "add_tag" &&
-    p.tagShieldWindowDefinitionId === undefined &&
+    p.tagShieldWindowDefinitionId === undefined && !orderedTagOffer(p) &&
     boolean(p, "eventModificationWindowOpened") === true
   ) {
     const amount = n("imminentTagAmount");

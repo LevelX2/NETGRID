@@ -1,6 +1,14 @@
 import type { ChronicleDetail } from "./detail-types";
 import type { EventDetailContext } from "./event-detail-context";
 
+/** The public window metadata still describes the initial offer. Render it at its effect position. */
+export function orderedTagOffer(p: EventDetailContext["p"]) {
+  return p.resolvedEffects?.some(effect =>
+    effect.kind === "tag_prevention" && effect.visibility === "public" &&
+    effect.sourceDefinitionId === p.eventModificationCauseDefinitionId &&
+    effect.tagPrevention?.kind !== "automatic");
+}
+
 export function tagShieldAndConnectionPreventionDetail(
   f: EventDetailContext,
 ): ChronicleDetail | undefined {
@@ -14,6 +22,7 @@ export function tagShieldAndConnectionPreventionDetail(
       throw Error(`chronicle_tag_shield_invalid_number:${key}`);
     return value;
   };
+  if (opened !== undefined && shield === undefined && orderedTagOffer(f.p)) return;
   if (shield !== undefined || opened !== undefined) {
     const outcome = shield !== undefined
       ? say("tagShieldResolved", {

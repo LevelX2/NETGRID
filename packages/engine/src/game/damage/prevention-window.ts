@@ -170,6 +170,34 @@ function damagePreventionPublicContext(
   };
 }
 
+// Angebote und automatische Vermeidung am Zugende gehören an ihre Stelle
+// zwischen den übrigen Effekten. Die Antwort bleibt am auslösenden Ereignis.
+function recordEndTurnTagPrevention(
+  state: GameState,
+  event: ImminentEvent,
+  action: LegalAction,
+  shield: EventModificationCandidate | undefined,
+  automatic = false,
+): boolean {
+  const pending = state.pendingAddTagContinuation;
+  if (pending?.kind !== "end_turn_tag" || event.eventType !== "add_tag" ||
+      event.payload.automaticTagAvoidanceResolved === true) return false;
+  const sourceDefinitionId = tagContinuationCause(state, event);
+  const shieldDefinitionId = shield?.sourceRef.definitionId;
+  const price = shield?.tagAvoidanceBypassCostPerTag;
+  if (!sourceDefinitionId || (shield && (!shieldDefinitionId || !price)))
+    throw Error("end_turn_tag_prevention_unbound");
+  (action.resolvedEffects ??= []).push({
+    effectId: `end_turn.tag_prevention.${state.stateVersion}.${pending.nextSourceIndex}`,
+    kind: "tag_prevention", visibility: "public", reason: "end_of_turn",
+    sourceDefinitionId, amount: numberPayload(event, "amount"),
+    tagPrevention: !shieldDefinitionId ? { kind: "runner_choice" }
+      : automatic ? { kind: "automatic", shieldDefinitionId }
+      : { kind: "corp_choice", shieldDefinitionId, price: price! },
+  });
+  return true;
+}
+
 export function openEventModificationWindow(
   state: GameState,
   event: ImminentEvent,
@@ -199,12 +227,13 @@ export function openEventModificationWindow(
     (event.controller !== "corp" ||
       state.corp.credits < tagShield.tagAvoidanceBypassCostPerTag!)
   ) {
-    legalAction.payload = {
-      ...legalAction.payload,
-      ...eventModificationPublicContext(state, event),
-      ...automaticTagAvoidanceReceipt(event, tagShield, 0),
-      preventedTags: numberPayload(event, "amount"),
-    };
+    if (!recordEndTurnTagPrevention(state, event, legalAction, tagShield, true)) {
+      legalAction.payload = {
+        ...legalAction.payload,
+        ...eventModificationPublicContext(state, event),
+        ...automaticTagAvoidanceReceipt(event, tagShield, 0),
+      };
+    }
     event.payload = {
       ...event.payload,
       amount: 0,
@@ -228,11 +257,13 @@ export function openEventModificationWindow(
     state.imminentEvent,
     state.stateVersion + 1,
   );
+  const orderedTag = recordEndTurnTagPrevention(state, event, legalAction, tagShield);
   // Eine fortgesetzte Effektfolge darf die gerade aufgelöste Modification
   // oder Damage-Auflösung nicht mit ihrem nächsten Fenster vermischen. Das
   // neue Fenster ist im Zustand/PlayerView gebunden; der Payload zur Auflösung.
   if (
     legalAction.payload?.eventModificationDecision !== undefined ||
+    (orderedTag && legalAction.payload?.tagShieldDefinitionId !== undefined) ||
     legalAction.payload?.damageResolved === true
   )
     return true;

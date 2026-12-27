@@ -57,6 +57,7 @@ export type ResolvedGameEffectKind =
   | "lose_actions"
   | "gain_actions"
   | "add_tags"
+  | "tag_prevention"
   | "remove_tags"
   | "bad_publicity"
   | "damage"
@@ -102,6 +103,11 @@ export type ResolvedGameEffect<Id extends string | number = string> = {
   targetCardDefinitionId?: CardDefinitionId;
   /** Public intended recipient before a counter placement was redirected. */
   redirectedCounterFromDefinitionId?: CardDefinitionId;
+  /** Ordered tag offer or automatic avoidance in the same action. */
+  tagPrevention?:
+    | { kind: "runner_choice" }
+    | { kind: "corp_choice"; shieldDefinitionId: CardDefinitionId; price: number }
+    | { kind: "automatic"; shieldDefinitionId: CardDefinitionId };
   tagsAdded?: number;
   runnerTagsAfter?: number;
   redactedKind?: string;

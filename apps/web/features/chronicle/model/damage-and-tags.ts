@@ -9,7 +9,6 @@ export function tagGainAmountFromPublicPayload(
     nonNegativePayloadCount(payload.drawTaxTagsAdded) ?? 0,
     nonNegativePayloadCount(payload.citySurveillanceTagsAdded) ?? 0,
     nonNegativePayloadCount(payload.citySurveillanceTags) ?? 0,
-    nonNegativePayloadCount(payload.endTurnTagIfRunnerReceivedTagAdded) ?? 0,
   );
   const additionalTraceTags =
     nonNegativePayloadCount(payload.traceAutoSuccessAdditionalTagsAdded) ?? 0;

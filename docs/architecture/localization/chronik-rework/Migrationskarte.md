@@ -960,9 +960,20 @@ Panel an denselben Leser. `localized-effect.ts` bildet den Eintrag,
   `chronicle-navigation.test.tsx` und `chronicle-detail-localization.test.ts`
   prüfen beide Seiten und Replay. Bei 525 mit 1054 und 724 bleibt die
   Ziehquittung auch beim folgenden Schadensfenster mit 273 erhalten.
-- **11b offen** · Nach Verzicht auf die Vermeidung des ersten Tags bei
-  zwei aktiven Kopien von 545 fehlt die neue öffentliche Frage. Antwort,
-  tatsächlichen Tag und weiteres Fenster getrennt belegen.
+- **11b** · Bei zwei aktiven Kopien von 545 trennt die öffentliche
+  Effektfolge die erste Entscheidung, den tatsächlichen Tag und die
+  nächste Frage. `chronicle-detail-localization.test.ts` prüft auch
+  zwei direkte Tags, 373, 1054 mit null bis zwei Credits und den Wechsel
+  von der Korp zum Runner beim selben Tag. Beide Spielseiten und die
+  Beobachtersicht sehen die Belege im einzelnen Ereignis in DE/EN/FR.
+  Alle Detailstufen zeigen die Auszahlung vor den Vermeidungen und verlinken
+  den Beiwagen auch nach einer Runner-Antwort. Replay und Live-Ereignisse
+  stimmen bei offenen und abgeschlossenen Entscheidungen überein.
+- **11c offen** · Bei vorher ausgespielter 328 bleibt der Verbrauch der
+  automatischen Einmalvermeidung im öffentlichen Verlauf unbelegt. Bei
+  zwei 545 fehlen so die erste Vermeidung und ihre Ursache, auch wenn
+  zuvor durch 1054 ein Tag gegen Zahlung durchgelassen wurde. Den Verbrauch
+  in `damage-core.ts` und `prevention-window.ts` gemeinsam belegen.
 - **12.9 offen** · Beim direkten Zugwechsel mit 374 und 545 fehlt in
   `action-cues.ts` der Hinweis für die Korp. Vermeidung, Verzicht und Ton
   auch am Zugwechsel prüfen.

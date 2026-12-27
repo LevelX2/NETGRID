@@ -6,9 +6,10 @@ import {
   apply, applyChoice, installRunnerProgramForTest, moveRunnerCardCopyToGrip, putCorpIceOnServer, putCorpRootInRemote,
   toRunnerTurn, toRunnerTurnFromCorpMain, v193CardReleaseGame,
 } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
-import { passRootRezWindowBeforeAccessIfOpen } from "../../../packages/engine/src/test-fixtures/index-test-helpers";
+import { addRezzedCorpRootForTest, passRootRezWindowBeforeAccessIfOpen } from "../../../packages/engine/src/test-fixtures/index-test-helpers";
 import { projectEngineEventToPublicEvent } from "../../server/src/event-projection";
 import { spectatorEvent } from "../../server/src/spectator-view";
+import { publicChronicleCardDefinitionIds } from "../features/chronicle/chronicle-public-card-ids";
 import { presentation } from "../test-utils/chronicle-run-start";
 import { createTranslator } from "use-intl/core";
 import { describe, expect, it } from "vitest";
@@ -86,7 +87,7 @@ function runWithRig(ids: number[]) {
     },
     runnerDeck: {
       ...DEMO_DECKS.demo_runner_001,
-      cards: [...DEMO_DECKS.demo_runner_001.cards, ...[145, 214, 306, 374, 383, 1279, ...(ids.includes(373) ? [373] : [])].map(id => ({ id, quantity: 2 }))],
+      cards: [...DEMO_DECKS.demo_runner_001.cards, ...[145, 214, 306, 374, 383, 1279, ...[373, 1054].filter(id => ids.includes(id))].map(id => ({ id, quantity: 2 }))],
     },
   });
   const corp = apply(initial, "corp", a => a.type === "mandatory_draw");
@@ -198,9 +199,9 @@ it("places the run roll before the immediate bypass of an already rezzed ICE", (
   }
 });
 
-function endWithReporters(copies: number, tag: boolean, protection = false) {
+function endWithReporters(copies: number, tag: boolean, protection: number[] = []) {
   const rig = copies === 1 ? [374, 214] : [374, 383, 214, 374];
-  if (protection) rig.push(373);
+  rig.push(...protection);
   let start = runWithRig(rig);
   if (tag) {
     const asset = putCorpRootInRemote(start, 545);
@@ -221,7 +222,7 @@ function endWithReporters(copies: number, tag: boolean, protection = false) {
 }
 
 it("separates the end-turn tag cause from the simultaneous ICE payout and its prevention", () => {
-  const { start, ended: state, after: offered } = endWithReporters(1, true, true);
+  const { start, ended: state, after: offered } = endWithReporters(1, true, [373]);
   const pass = applyChoice(offered, "runner", "pass");
   const use = applyChoice(offered, "runner", offered.pendingChoice!.options.find(o => o.id !== "pass")!.id);
   expect(offered.runner.credits - state.runner.credits).toBe(2);
@@ -266,6 +267,177 @@ it("separates the end-turn tag cause from the simultaneous ICE payout and its pr
       expect(avoided.split(t("details.sourceTrashed", { source: name(373) }))).toHaveLength(2);
     }
   }
+});
+
+function twoEndTurnSources(protection: number[], credits: number) {
+  const { ended } = endWithReporters(1, true, protection);
+  addRezzedCorpRootForTest(ended, 545, "r2", "second");
+  ended.corp.credits = credits;
+  const offered = apply(ended, "runner", a => a.type === "end_turn");
+  return { ended, offered };
+}
+
+function checkTagSequence(
+  start: ReturnType<typeof runWithRig>,
+  states: (typeof start)[],
+  check: (events: PublicGameEvent[], view: ReturnType<typeof presentation>, locale: Locale) => void,
+) {
+  const cards = listPublicCardViews();
+  const replays = states.map(end => {
+    const replay = replayEvents(start, end.eventLog.slice(start.eventLog.length));
+    expect(replay.ok).toBe(true);
+    expect(replay.actualFinalStateHash).toBe(hashState(end));
+    return replay.state;
+  });
+  for (const side of ["corp", "runner", "observer"] as const) {
+    const read = (s: typeof start) => side === "observer"
+      ? spectatorEvent(projectEngineEventToPublicEvent(s.eventLog.at(-1)!))
+      : getPlayerView(s, side).publicEvents.at(-1)!;
+    const events = states.map(read);
+    expect(replays.map(read)).toEqual(events);
+    for (const locale of ["de", "en", "fr"] as const)
+      check(events, presentation(cards, locale, side), locale);
+  }
+}
+
+it.each([[373, 1], [1054, 1], [1054, 0]])(
+  "shows the payout before tag prevention with %i and %i credits", (card, credits) => {
+    const { ended, offered } = twoEndTurnSources([card], credits);
+    checkTagSequence(ended, [offered], ([first], view, locale) => {
+      const t = view.translate;
+      const payout = t("details.endTurnPayout", { source: testCardTitle(374, locale), amount: 2, count: 2 });
+      const cause = testCardTitle(545, locale);
+      const source = testCardTitle(1054, locale);
+      const prevention = card === 373 ? t("details.tagPreventionOpened", { source: cause, amount: 1 })
+        : credits ? t("details.tagShieldOpened", { source, incoming: 1, price: 1 })
+        : t("details.tagShieldResolved", { source, paid: 0, passed: 0, avoided: 1 });
+      for (const mode of ["simple", "medium", "full"] as const) {
+        const panel = view.render([first!], mode);
+        expect(panel.split(prevention)).toHaveLength(credits ? 2 : 3);
+        expect(panel.lastIndexOf(prevention)).toBeLessThan(panel.indexOf(payout));
+      }
+    });
+  },
+);
+
+it("adds both direct tags in a single action without a prevention question", () => {
+  const { ended, offered } = twoEndTurnSources([], 2);
+  expect(offered.pendingChoice).toBeFalsy();
+  checkTagSequence(ended, [offered], ([event], view, locale) => {
+    expect(event!.publicPayload).toMatchObject({
+      tagsAdded: 2, runnerTagsAfter: 3,
+      resolvedEffects: [
+        { kind: "gain_credits", sourceDefinitionId: 374 },
+        { kind: "add_tags", runnerTagsAfter: 2, amount: 1 },
+        { kind: "add_tags", runnerTagsAfter: 3, amount: 1 },
+      ],
+    });
+    expect(view.render([event!], "simple").split(testCardTitle(545, locale))).toHaveLength(3);
+  });
+});
+
+it("keeps the first decision, received tag and next Runner offer in that order", () => {
+  const { ended, offered } = twoEndTurnSources([373], 2);
+  const pass = applyChoice(offered, "runner", "pass");
+  const passAgain = applyChoice(pass, "runner", "pass");
+  const use = applyChoice(offered, "runner", offered.pendingChoice!.options.find(o => o.id !== "pass")!.id);
+  expect([pass, passAgain, use].map(s => s.runner.tags)).toEqual([2, 3, 2]);
+  expect(pass.pendingChoice?.side).toBe("runner");
+  expect(use.pendingChoice).toBeFalsy();
+  checkTagSequence(ended, [pass, passAgain, use], ([first, last, used], view, locale) => {
+    expect(first!.publicPayload).toMatchObject({
+      eventModificationDecision: "pass",
+      resolvedEffects: [
+        { kind: "add_tags", amount: 1, runnerTagsAfter: 2 },
+        { kind: "tag_prevention", sourceDefinitionId: 545, amount: 1, tagPrevention: { kind: "runner_choice" } },
+      ],
+    });
+    const text = view.render([first!], "simple");
+    const source = testCardTitle(545, locale);
+    const question = view.translate("details.tagPreventionOpened", { source, amount: 1 });
+    expect(text.split(question)).toHaveLength(2);
+    // The panel renders newest first, the ordered public receipts above run forward.
+    expect(text.indexOf(question)).toBeLessThan(text.lastIndexOf(source));
+    expect(text).not.toContain(testCardTitle(373, locale));
+    for (const e of [last!, used!]) {
+      expect(view.render([e], "simple")).not.toContain(question);
+      expect(e.publicPayload.resolvedEffects).toMatchObject([{ kind: "add_tags", sourceDefinitionId: 545, amount: 1 }]);
+    }
+  });
+});
+
+it.each([0, 1, 2])("preserves separate shield payments, offers and automatic avoidance with %i credits", credits => {
+  const { ended, offered } = twoEndTurnSources([1054], credits);
+  const first = credits ? applyChoice(offered, "corp", "buy_through_1") : offered;
+  const last = credits === 2 ? applyChoice(first, "corp", "buy_through_1") : first;
+  const declined = credits && applyChoice(offered, "corp", "buy_through_0");
+  expect(first.pendingChoice?.side).toBe(credits === 2 ? "corp" : undefined);
+  expect(last.runner.tags).toBe(1 + credits);
+  expect(last.corp.credits).toBe(0);
+  checkTagSequence(ended, declined ? [first, declined, last] : [first], ([paid, pass, final], view, locale) => {
+    const source = testCardTitle(1054, locale);
+    const cause = testCardTitle(545, locale);
+    const t = view.translate;
+    const window = t("details.tagShieldOpened", { source, incoming: 1, price: 1 });
+    const receipt = t("details.tagShieldResolved", { source, paid: 1, passed: 1, avoided: 0 });
+    const avoided = t("details.tagShieldResolved", { source, paid: 0, passed: 0, avoided: 1 });
+    const text = view.render([paid!], "simple");
+    expect(paid!.publicPayload.tagsAdded).toBe(credits ? 1 : 0);
+    if (credits) expect(paid!.publicPayload).toMatchObject({
+      eventModificationCauseDefinitionId: 545, tagShieldDefinitionId: 1054, tagShieldCreditsPaid: 1,
+    });
+    const avoidance = { kind: "automatic", shieldDefinitionId: 1054 };
+    expect(paid!.publicPayload.resolvedEffects?.at(-1)).toMatchObject({
+      kind: "tag_prevention", visibility: "public", sourceDefinitionId: 545, amount: 1,
+      tagPrevention: credits === 2 ? { kind: "corp_choice", shieldDefinitionId: 1054, price: 1 } : avoidance,
+    });
+    if (!credits) expect(paid!.publicPayload.resolvedEffects).toMatchObject([
+      { kind: "gain_credits", sourceDefinitionId: 374 },
+      { kind: "tag_prevention", tagPrevention: avoidance },
+      { kind: "tag_prevention", tagPrevention: avoidance },
+    ]);
+    expect(text.split(receipt)).toHaveLength(credits ? 2 : 1);
+    expect(text.split(window)).toHaveLength(credits === 2 ? 2 : 1);
+    expect(text.split(avoided)).toHaveLength(3 - credits);
+    expect(text).toContain(cause);
+    if (credits) expect(text.indexOf(credits === 2 ? window : avoided)).toBeLessThan(text.indexOf(receipt));
+    if (pass) {
+      const next = view.render([pass], "simple");
+      expect(next).toContain(avoided);
+      expect(next).toContain(window);
+      expect(next.indexOf(window)).toBeLessThan(next.indexOf(avoided));
+      expect(next).toContain(cause);
+    }
+    if (final) expect(view.render([final], "simple")).not.toContain(window);
+  });
+});
+
+it("distinguishes a Runner choice on the paid tag from the next installation", () => {
+  const { ended, offered } = twoEndTurnSources([1054, 373], 1);
+  const paid = applyChoice(offered, "corp", "buy_through_1");
+  const pass = applyChoice(paid, "runner", "pass");
+  const used = applyChoice(paid, "runner", paid.pendingChoice!.options.find(o => o.id !== "pass")!.id);
+  expect([paid, pass, used].map(s => s.runner.tags)).toEqual([1, 2, 1]);
+  checkTagSequence(ended, [paid, pass, used], ([question, declined, protectedEvent], view, locale) => {
+    const source = testCardTitle(1054, locale);
+    const t = view.translate;
+    const window = t("details.tagPreventionOpened", { source: testCardTitle(545, locale), amount: 1 });
+    const text = view.render([question!], "simple");
+    expect(text.split(window)).toHaveLength(2);
+    expect(text).toContain(t("details.tagShieldResolved", { source, paid: 1, passed: 1, avoided: 0 }));
+    expect(text).not.toContain(testCardTitle(373, locale));
+    for (const e of [declined!, protectedEvent!]) {
+      expect(e.publicPayload.tagShieldDefinitionId).toBeUndefined();
+      expect(publicChronicleCardDefinitionIds(e)).toContain(1054);
+      for (const mode of ["simple", "medium", "full"] as const) {
+        const result = view.render([e], mode);
+        expect(result).not.toContain(window);
+        expect(result).toContain(t("details.tagShieldResolved", { source, paid: 0, passed: 0, avoided: 1 }));
+        const links = [...view.renderMarkup([e], mode).matchAll(/<button class="chronicleCardName[^>]*>([^<]+)<\/button>/g)];
+        expect(links.map(match => match[1])).toContain(source);
+      }
+    }
+  });
 });
 
 it.each([1, 2].flatMap(copies => [false, true].map(tag => ({ copies, tag }))))(

@@ -620,7 +620,8 @@ export function resolveAddTagImminentEvent(
   }
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
-    tagsAdded,
+    tagsAdded: endTurnSource && typeof legalAction.payload?.tagsAdded === "number"
+      ? legalAction.payload.tagsAdded + tagsAdded : tagsAdded,
     ...(preventedTags > 0 ? { preventedTags } : {}),
     runnerTagsAfter: state.runner.tags,
   };

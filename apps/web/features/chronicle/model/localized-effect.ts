@@ -99,6 +99,28 @@ export function formatSemanticChronicleEffect(
   const paidCredits = numberValue(effect.paidCredits) ?? 0;
   if (payOrEndRun && !paidCredits && !positiveIntegerValue(effect.amount))
     throw Error("chronicle_unpaid_subroutine_cost_missing");
+  if (kind === "tag_prevention") {
+    const next = effect.tagPrevention;
+    if (!sourceDefinitionId || !knownSourceTitle || !next || !positiveIntegerValue(amount))
+      throw Error("chronicle_tag_prevention_unbound");
+    let title: string;
+    if (next.kind === "runner_choice") {
+      title = translate("details.tagPreventionOpened", { source: sourceTitle, amount });
+    } else {
+      const source = publicCardTitle(next.shieldDefinitionId, cardPresentationsById);
+      if (!source || (next.kind === "corp_choice" && !positiveIntegerValue(next.price)))
+        throw Error("chronicle_tag_shield_unbound");
+      const shield = next.kind === "corp_choice"
+        ? translate("details.tagShieldOpened", { source, incoming: amount, price: next.price })
+        : translate("details.tagShieldResolved", { source, paid: 0, passed: 0, avoided: amount });
+      title = `${sourceTitle} · ${shield}`;
+    }
+    return {
+      id: `${event.eventId}:effect:${effect.effectId}`, visibility,
+      title, category: "danger", importance: "important", groupLabel: translate("group.danger"),
+      cardDefinitionId: sourceDefinitionId, cardTitle: sourceTitle, chips: [], cardDetailLines: [],
+    };
+  }
   if (visibility === "public" && kind === "gain_credits" && effect.reason === "field_reporter_end_turn_payout") {
     const count = positiveIntegerValue(effect.rezzedIcePayout?.iceCount);
     const copies = positiveIntegerValue(effect.rezzedIcePayout?.sourceCount);

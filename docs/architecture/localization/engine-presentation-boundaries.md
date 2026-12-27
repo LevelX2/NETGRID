@@ -1361,6 +1361,20 @@ Ziehfolge und den Übergang zwischen Spielseiten.
 `chronicle-detail-localization.test.ts` prüft die gleichzeitige Auszahlung
 und Tagfolge einschließlich der Beobachtersicht.
 
+Jede Tagquelle am Zugende meldet ihr Angebot oder die automatische Vermeidung
+als eigenen öffentlichen `tag_prevention`-Beleg nach den bisherigen Effekten.
+Das gilt auch für das erste Angebot nach einer Auszahlung. Die Angaben zum
+geöffneten Fenster lösen keine zweite Anzeige aus. Bei einer weiteren Quelle
+bleibt die erste Entscheidung mit ihren Kosten erhalten. Jeder Beleg bindet
+seine Ursache und die eingehende Anzahl an die Frage des Runners, das
+Korp-Angebot mit öffentlichem Preis und `shieldDefinitionId` oder die
+automatische Vermeidung. Die Frage des Runners nennt keine Kandidaten.
+Der Wechsel von der Korp zum Runner beim selben Tag bleibt ein einziges
+Fensterpaar mit gemeinsamer Ursache. `tagsAdded` enthält am Zugende die
+Summe der tatsächlichen Neuzugänge dieser Aktion. Die Engine sammelt intern
+über mehrere Aktionen in `endTurnTagIfRunnerReceivedTagAdded`. Die Chronik
+verwendet nur die öffentlichen Einzelbelege und die Zahl der aktuellen Aktion.
+
 ### Quellenbindung bei Zugriffsschaden und Verhinderung
 
 Ein regelkonform veröffentlichter Zugriffseffekt bindet seine tatsächliche
