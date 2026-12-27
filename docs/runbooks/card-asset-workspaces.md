@@ -203,6 +203,17 @@ node --import tsx scripts/render-french-card-shells.mjs maintenance-window --fin
 corepack pnpm assets:activate
 ```
 
+Für einzelne Drucke im Draft bei allen drei französischen Schritten
+dieselbe Auswahl angeben, etwa
+`--printings maintenance_window_mw-c66,maintenance_window_mw-c80`.
+Der Renderer prüft die Quellbindungen des Sets. Er setzt und prüft nur
+die gewählten Drucke und legt ihre Rohlinge in einem eigenen
+`selection-…`-Unterordner des Sets ab. Unbekannte, ausgeschlossene
+und doppelte Kennungen brechen den Lauf ab. Für die ausgewählten Drucke
+die geprüften Rohlingdaten im französischen Manifest nachführen.
+Vor der Aktivierung prüfen, dass alle übrigen Sprachfassungen und
+Drucke unverändert geblieben sind.
+
 Der einmalige historische 166-Karten-Übergabebefehl
 `prepare-maintenance-window-166-render.mjs` bleibt ausdrücklich Git-gebunden
 und wird nicht als aktueller Paketproduktionsweg umgedeutet. Für neue
