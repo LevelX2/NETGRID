@@ -1,4 +1,8 @@
-import { isRulesFormatId } from "@netgrid/shared";
+import {
+  isRulesFormatId,
+  isMatchVisibilityPreferences,
+  type MatchVisibilityPreferences,
+} from "@netgrid/shared";
 import { createRuntimeCardsById } from "@netgrid/catalog";
 import {
   classicFormatProfile,
@@ -30,6 +34,7 @@ export type AccountMatchStartDeckSelection =
 
 export type AccountMatchStartPreferences = Readonly<{
   schemaVersion: typeof ACCOUNT_MATCH_START_PREFERENCES_SCHEMA_VERSION;
+  visibility?: MatchVisibilityPreferences;
   playMode: "human_vs_human" | "human_vs_ai" | "ai_vs_ai";
   humanSideSelection: "runner" | "corp" | "random";
   humanAiSideSelection: "runner" | "corp" | "random";
@@ -301,6 +306,8 @@ export function parseAccountMatchStartPreferences(
   const record = recordFrom(input);
   if (
     record.schemaVersion !== ACCOUNT_MATCH_START_PREFERENCES_SCHEMA_VERSION ||
+    (record.visibility !== undefined &&
+      !isMatchVisibilityPreferences(record.visibility)) ||
     !isPlayMode(record.playMode) ||
     !isSideSelection(record.humanSideSelection) ||
     !isSideSelection(record.humanAiSideSelection) ||
@@ -330,6 +337,7 @@ export function parseAccountMatchStartPreferences(
   const corp = deckSelectionFrom(aiDecks?.corp);
   return {
     schemaVersion: ACCOUNT_MATCH_START_PREFERENCES_SCHEMA_VERSION,
+    ...(record.visibility && { visibility: record.visibility }),
     playMode: record.playMode,
     humanSideSelection: record.humanSideSelection,
     humanAiSideSelection: record.humanAiSideSelection,

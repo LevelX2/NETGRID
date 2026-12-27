@@ -335,7 +335,6 @@ export function matchEntry({
       if (displayName.trim()) rememberDisplayName(displayName.trim());
       if (!isHumanVsHuman) setSeed(createMatchSeed());
       if (isHumanVsHuman) host.lobbySetup.setPin("");
-      host.replayChoice.change("private");
       const view = transitions.openHost(created, displayName);
       if (!("playerView" in view) || (host.practice && !traceRequested)) return;
       const aiTraceNotice = traceRequested ? noticeT("aiTraceActive") : "";
@@ -493,7 +492,6 @@ export function matchEntry({
         return;
       }
       if (displayName.trim()) rememberDisplayName(displayName.trim());
-      join.replayChoice.change("private");
       join.clearPin?.();
       const view = transitions.openJoined(joined, displayName);
       if ("playerView" in view)

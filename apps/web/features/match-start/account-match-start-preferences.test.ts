@@ -4,6 +4,12 @@ import { accountMatchStartPreferencesFromUi } from "./account-match-start-prefer
 describe("account match-start preference projection", () => {
   it("keeps only the allowed match-start configuration and durable deck references", () => {
     const preferences = accountMatchStartPreferencesFromUi({
+      visibility: {
+        lobbyAccess: "pin",
+        aiGamePublic: false,
+        spectatorsAllowed: false,
+        replaySharing: "view",
+      },
       rulesFormatId: "unlimited" as const,
       playMode: "human_vs_ai",
       humanSideSelection: "random",
@@ -42,11 +48,21 @@ describe("account match-start preference projection", () => {
           name: "Same deck name",
         },
       ] as never,
-      ...{ seed: "synthetic-legacy", sessionToken: "synthetic-private",
-        testSetupMode: true, participantBRunnerDeckSource: "local" },
+      ...{
+        seed: "synthetic-legacy",
+        sessionToken: "synthetic-private",
+        testSetupMode: true,
+        participantBRunnerDeckSource: "local",
+      },
     });
 
     expect(preferences).toMatchObject({
+      visibility: {
+        lobbyAccess: "pin",
+        aiGamePublic: false,
+        spectatorsAllowed: false,
+        replaySharing: "view",
+      },
       playMode: "human_vs_ai",
       humanAiSideSelection: "runner",
       matchFormat: "fixed_pairing_repeat",

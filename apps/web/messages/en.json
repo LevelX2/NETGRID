@@ -1658,8 +1658,8 @@
       "seconds": "{count, plural, one {# second} other {# seconds}}",
       "minutes": "{count, plural, one {# minute} other {# minutes}}",
       "publicGame": "Public game",
-      "spectators": "Allow spectators",
-      "spectatorsHelp": "Others can watch live. Replay access applies after the game ends.",
+      "spectators": "Allow live spectators",
+      "spectatorsHelp": "Others can watch while you play. Replay permissions apply after the game.",
       "spectatorsPrivateHelp": "Private games have no spectators.",
       "traceRule": "Trace rule",
       "trace": {
@@ -3594,12 +3594,16 @@
   },
   "ReplaySharing": {
     "label": "Replay for others",
-    "private": "Private",
-    "view": "View only",
-    "download": "View and download",
+    "private": "No access",
+    "view": "Allow viewing only",
+    "download": "Allow viewing and downloads",
     "agreement": "The more restrictive choice applies to the whole game or series.",
-    "effective": "Access after the game",
-    "detail": "Others see only public cards. Downloads include the gamebook."
+    "detail": "Others see only public cards. Download permission also covers the gamebook.",
+    "result": {
+      "private": "Others cannot access the replay.",
+      "view": "Others can only view the replay.",
+      "download": "Others can view and download the replay."
+    }
   },
   "Replay": {
     "noReplaySelected": "No replay selected.",

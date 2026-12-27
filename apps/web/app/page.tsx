@@ -521,8 +521,7 @@ function GamePage({
     setIsPublic,
     spectatorsAllowed,
     setSpectatorsAllowed,
-    hostReplayChoice,
-    guestReplayChoice,
+    replayChoice,
     hostLimit,
     lobbySetup,
     joinLobbyOptions,
@@ -2266,7 +2265,7 @@ function GamePage({
       practice,
       isPublic,
       spectatorsAllowed,
-      replayChoice: hostReplayChoice,
+      replayChoice,
       effectiveStartMatchFormat,
       lobbySetup,
       seriesGamesPlanned,
@@ -2285,7 +2284,7 @@ function GamePage({
       useSecondaryDeckSlots,
     },
     join: {
-      replayChoice: guestReplayChoice,
+      replayChoice,
       closeSocket,
       setEntryTab,
       setActiveMatchWorkspace,
@@ -3493,7 +3492,7 @@ function GamePage({
                   humanSideSelection={humanSideSelection}
                   countdownSeconds={countdownSeconds}
                   isPublic={isPublic}
-                  replayChoice={hostReplayChoice}
+                  replayChoice={replayChoice}
                   spectatorsAllowed={spectatorsAllowed}
                   lobbySetup={lobbySetup}
                   playerClockMode={playerClockMode}
@@ -3562,7 +3561,7 @@ function GamePage({
               }
               join={
                 <MatchJoinConsole
-                  replayChoice={guestReplayChoice}
+                  replayChoice={replayChoice}
                   hostLimit={hostLimit}
                   key={accountSession.account?.accountId}
                   {...participantProps}

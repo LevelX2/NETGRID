@@ -26,7 +26,7 @@ describe("replay consent", () => {
           }),
         );
         expect(html).toContain(labels.agreement);
-        expect(html).toContain(labels.effective + " · " + labels[hostLimit]);
+        expect(html).toContain(labels.result[hostLimit]);
       }
     });
   }

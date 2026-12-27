@@ -296,11 +296,9 @@ export function StartLobbyPanel({
             <p className="eyebrow">
               {terminal ? t("terminalStatus") : t("readyLobby")}
             </p>
-            {canUseReadiness && start?.replayAccess && (
-              <span>{sharingT("effective")} · {sharingT(start.replayAccess)}</span>
-            )}
             {!terminal && start?.lobbyOptions && (
               <LobbyBadges
+                showAccessLabel
                 options={start.lobbyOptions}
                 spectatorsAllowed={start.spectatorsAllowed}
               />
@@ -321,6 +319,11 @@ export function StartLobbyPanel({
           <p className="meta">
             {opponentName ? t("opponentName", { name: opponentName }) : ""}
           </p>
+          {canUseReadiness && start?.replayAccess && (
+            <p className="lobbyReplayAccess">
+              {sharingT(`result.${start.replayAccess}`)}
+            </p>
+          )}
         </div>
         <div className="startLobbyHeaderActions">
           {reconnectButton}

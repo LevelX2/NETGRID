@@ -1,5 +1,8 @@
 "use client";
-import { DEFAULT_RULES_FORMAT } from "@netgrid/shared";
+import {
+  DEFAULT_MATCH_VISIBILITY,
+  DEFAULT_RULES_FORMAT,
+} from "@netgrid/shared";
 import { WEB_AI_LEVELS } from "./match-setup-form";
 import { useMatchSetup } from "../match-start/useMatchSetup";
 
@@ -48,6 +51,7 @@ export function useMatchSetupPreferences({
   const noticeT = useTranslations("Notices");
   const {
     mode,
+    visibility,
     playMode,
     setPlayMode,
     humanSideSelection,
@@ -133,6 +137,7 @@ export function useMatchSetupPreferences({
     )
       return;
     persistGuestSettings({
+      visibility,
       mode,
       playMode,
       humanSideSelection,
@@ -167,6 +172,7 @@ export function useMatchSetupPreferences({
     matchStartSettingsLoaded,
     setup.practice,
     mode,
+    visibility,
     playMode,
     humanSideSelection,
     humanAiSideSelection,
@@ -202,6 +208,7 @@ export function useMatchSetupPreferences({
 
   const currentAccountMatchStartPreferences =
     accountMatchStartPreferencesFromUi({
+      visibility,
       playMode,
       humanSideSelection,
       humanAiSideSelection,
@@ -232,6 +239,7 @@ export function useMatchSetupPreferences({
   accountMatchStartPreferencesRef.current = currentAccountMatchStartPreferences;
 
   function resetAccountMatchStartPreferencesToDefaults() {
+    setup.applyVisibility(DEFAULT_MATCH_VISIBILITY);
     setPlayMode("human_vs_human");
     setHumanSideSelection("random");
     setHumanAiSideSelection("random");
@@ -287,6 +295,7 @@ export function useMatchSetupPreferences({
   function applyAccountMatchStartPreferences(
     preferences: AccountMatchStartPreferences,
   ) {
+    setup.applyVisibility(preferences.visibility ?? DEFAULT_MATCH_VISIBILITY);
     setPlayMode(preferences.playMode);
     setHumanSideSelection(preferences.humanSideSelection);
     setHumanAiSideSelection(preferences.humanAiSideSelection);

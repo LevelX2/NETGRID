@@ -364,7 +364,7 @@ describe("lobby access requests", () => {
       replaySharing: "view",
       lobbyPin: "0023",
     });
-    expect(options.host.replayChoice.change).toHaveBeenCalledWith("private");
+    expect(options.host.replayChoice.change).not.toHaveBeenCalled();
     expect(setPin).toHaveBeenCalledWith("");
   });
   it("keeps a PIN rejection distinct from a closed public match", async () => {
@@ -388,7 +388,7 @@ describe("lobby access requests", () => {
     expect(io.persistSession).not.toHaveBeenCalled();
     await matchEntry(options).joinMatch();
     expect(options.join.clearPin).toHaveBeenCalledOnce();
-    expect(options.join.replayChoice.change).toHaveBeenCalledWith("private");
+    expect(options.join.replayChoice.change).not.toHaveBeenCalled();
     expect(sessionState.getSnapshot().session).toMatchObject({
       matchId: joined.matchId, side: joined.side, sessionToken: joined.sessionToken,
     });
