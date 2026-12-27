@@ -65,7 +65,7 @@ export function describeChoice(facts: EventFacts, item: EventDraft): boolean {
   return describeRemainingChoice(facts, item);
 }
 
-export function describeAction(facts: EventFacts, item: EventDraft): void {
+export function describeAction(facts: EventFacts, item: EventDraft): boolean | void {
   switch (facts.actionType) {
     case "time_expired":
       describeTimeExpired(facts, item);
@@ -74,8 +74,7 @@ export function describeAction(facts: EventFacts, item: EventDraft): void {
       describeGameCreated(item);
       break;
     case "resolve_choice":
-      describeChoice(facts, item);
-      break;
+      return describeChoice(facts, item);
     case "mandatory_draw":
       describeMandatoryDraw(facts, item);
       break;

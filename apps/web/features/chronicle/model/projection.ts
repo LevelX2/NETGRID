@@ -217,7 +217,7 @@ export function shouldSuppressChronicleEventItem(
       typeof payload.runnerCreditsSpent === "number") ||
     typeof payload.upgradeBuildStatus === "string" ||
     typeof payload.scoreBuildStatus === "string" ||
-    hasChoiceSummary(payload) ||
+    hasChoiceSummary(event) ||
     payload.normalMaintenanceDrawOpenedSourceDefinitionId !== undefined ||
     payload.normalMaintenanceDrawStatus !== undefined ||
     payload.normalMaintenanceRunSourceDefinitionId !== undefined ||

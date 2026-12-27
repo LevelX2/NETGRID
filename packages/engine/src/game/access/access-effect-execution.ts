@@ -505,6 +505,9 @@ export function startCardImplementationAccessPaymentChoice(
     ...(legalAction.payload ?? {}),
     ambushPaymentAvailable: true,
     ambushPaymentChoiceOpened: true,
+    ...(advancementCost
+      ? { accessAdvancementCost: host.cards.mustInstance(cardId).advancementCounters }
+      : {}),
     ...(cost.kind === "corp_may_pay_credits" && cost.repeat
       ? { ambushPaymentScaled: true }
       : {}),

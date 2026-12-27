@@ -299,6 +299,7 @@ export function applyPublicChoiceContext(
       "accessEffectSourceDefinitionId",
       "accessedFromZone",
       "ambushPaymentAmount",
+      "accessAdvancementCost",
       "ambushPaidCost",
       "ambushPaidDamage",
       "ambushPaymentDeclined",

@@ -111,6 +111,7 @@ const TEST_CARD_PRESENTATIONS = {
   },
   453: { title: "Fang 2.0", type: "ice" },
   488: { title: "Viral 15", type: "ice" },
+  491: { title: "Wall of Static", type: "ice" },
   537: { title: "Hacker Tracker Central", type: "asset" },
   377: {
     title: "Junkyard BBS",
@@ -2681,23 +2682,14 @@ describe("formatChronicleEvent", () => {
       "runner",
     );
 
-    expect(paid.title).toBe(
-      "Die Korp hat 2 Credits für den Access-Ambush von Doppelganger Antibody bezahlt.",
-    );
-    expect(paid.chips).toEqual(
-      expect.arrayContaining([
-        "Access-Ambush",
-        "Doppelganger Antibody",
-        "2 Credits",
-      ]),
-    );
-    expect(paid.title).not.toContain("Entscheidung beantwortet");
-    expect(declined.title).toBe(
-      "Die Korp hat den Access-Ambush von Doppelganger Antibody nicht bezahlt.",
-    );
-    expect(declined.chips).toEqual(
-      expect.arrayContaining(["Access-Ambush", "Nicht bezahlt"]),
-    );
+    expect(paid).toMatchObject({
+      title: "Die Korp: 2 Credits für den Zugriffseffekt von Doppelganger Antibody bezahlt.",
+      cardDefinitionId: 115, cardTitle: "Doppelganger Antibody", category: "run", visibility: "public",
+    });
+    expect(declined).toMatchObject({
+      title: "Die Korp: auf den bezahlten Zugriffseffekt von Doppelganger Antibody verzichtet.",
+      cardDefinitionId: 115, cardTitle: "Doppelganger Antibody", category: "run", visibility: "public",
+    });
   });
 
   it.each(["gain_credit", "trigger_ability"])(
@@ -2743,38 +2735,30 @@ describe("formatChronicleEvent", () => {
     expect(item.chips).not.toContain("0 Credits");
   });
 
-  it("names access ambush choices from resolved effects when payment payload is missing", () => {
-    const resolved = formatChronicleEvent(
-      makeEvent("resolve_choice", {
-        actor: "corp",
-        resolvedEffects: [
-          {
-            effectId: 0,
-            kind: "counter_change",
-            visibility: "hidden_info_barrier",
-            side: "runner",
-            counterType: "link_reduction_counter",
-            addedCounterAmount: 1,
-            remainingCounters: 1,
-            sourceDefinitionId: 115,
-            sourceTitle: "Doppelganger Antibody",
-          },
-        ],
-      }),
-      "runner",
-    );
-
-    expect(resolved.title).toBe(
-      "Die Korp hat den Access-Ambush von Doppelganger Antibody ausgelöst.",
-    );
-    expect(resolved.chips).toEqual(
-      expect.arrayContaining([
-        "Access-Ambush",
-        "Doppelganger Antibody",
-        "Ausgelöst",
-      ]),
-    );
-    expect(resolved.title).not.toContain("Entscheidung");
+  it("keeps a protected counter without naming an unconfirmed ambush or payment", () => {
+    const event = makeEvent("resolve_choice", {
+      actor: "corp",
+      resolvedEffects: [
+        {
+          effectId: 0,
+          kind: "counter_change",
+          visibility: "hidden_info_barrier",
+          side: "runner",
+          counterType: "link_reduction_counter",
+          addedCounterAmount: 1,
+          remainingCounters: 1,
+          sourceDefinitionId: 115,
+          sourceTitle: "Doppelganger Antibody",
+        },
+      ],
+    });
+    expect(shouldSuppressChronicleEventItem(event)).toBe(true);
+    for (const side of ["corp", "runner", "observer"] as const) {
+      const item = formatChronicleEvent(event, side);
+      const effects = formatChronicleEffectItems(event, side);
+      expect(effects).toMatchObject([{ visibility: "redacted", category: "hidden" }]);
+      expect(JSON.stringify([item, effects])).not.toMatch(/Doppelganger|Antibody|Access-Ambush|115/);
+    }
   });
 
   it("shows access ambush counter effects in the chronicle", () => {
@@ -4239,7 +4223,7 @@ describe("formatChronicleEvent", () => {
         actor: "runner",
         abilityId: "broken_ice_virus_counter",
         targetCardDefinitionId: 491,
-        remainingCounters: 2,
+        brokenIceVirusCounterAdded: 1, remainingCounters: 2,
       }),
       "runner",
       { cardTitle: "Wall of Static" },
@@ -4259,13 +4243,10 @@ describe("formatChronicleEvent", () => {
       cardDefinitionId: 225, category: "card", visibility: "public",
       chips: ["Korp", "Cockroach", "+1 Cockroach-Counter"],
     });
-    expect(pattel.title).toBe(
-      "Du hast 1 Virus-Counter mit Pattel's Virus auf Wall of Static gelegt.",
-    );
-    expect(pattel.cardDefinitionId).toBe(491);
-    expect(pattel.chips).toEqual(
-      expect.arrayContaining(["Pattel's Virus", "+1 Virus", "2 auf ICE"]),
-    );
+    expect(pattel).toMatchObject({
+      title: "Du: Virus-Counter auf gebrochenem ICE (erstes Ziel Wall of Static) · 1 hinzugefügt, jetzt insgesamt 2.",
+      cardDefinitionId: 491, cardTitle: "Wall of Static", category: "run", hasProjectedOutcome: true,
+    });
     expect(pox.title).toBe("Du hast 1 Pox-Counter auf F&E gelegt.");
     expect(pox.chips).toEqual(
       expect.arrayContaining(["Pox", "+1 Virus", "F&E", "3 dort"]),
@@ -8942,34 +8923,35 @@ describe("formatChronicleEvent", () => {
     );
   });
 
-  it("names legacy Pattel payment choices from counter effects", () => {
-    const item = formatChronicleEvent(
-      makeEvent("resolve_choice", {
-        actor: "corp",
-        resolvedEffects: [
-          {
-            effectId: 0,
-            kind: "counter_change",
-            visibility: "public",
-            side: "runner",
-            amount: 1,
-            counterType: "breaker_strength_penalty",
-            addedCounterAmount: 1,
-            remainingCounters: 1,
-            reason: "access_effect",
-            sourceDefinitionId: 126,
-            sourceTitle: "Pattel Antibody",
-          },
-        ],
-      }),
-      "runner",
-    );
-
-    expect(item.title).toBe(
-      "Die Korp hat 3 Credits für den Access-Ambush von Pattel Antibody bezahlt.",
-    );
-    expect(item.chips).toEqual(
-      expect.arrayContaining(["Access-Ambush", "Pattel Antibody", "3 Credits"]),
+  it("keeps a public Pattel counter separate from any access payment", () => {
+    const event = makeEvent("resolve_choice", {
+      actor: "corp", targetCount: 1, targetCardDefinitionIds: "591",
+      resolvedEffects: [
+        {
+          effectId: 0,
+          kind: "counter_change",
+          visibility: "public",
+          side: "runner",
+          amount: 1,
+          counterType: "breaker_strength_penalty",
+          addedCounterAmount: 1,
+          remainingCounters: 1,
+          reason: "access_effect",
+          sourceDefinitionId: 126,
+          sourceTitle: "Pattel Antibody",
+        },
+      ],
+    });
+    expect(shouldSuppressChronicleEventItem(event)).toBe(true);
+    expect(formatChronicleEvent(event, "runner").title).not.toContain("Credits");
+    expect(formatChronicleEffectItems(event, "runner")).toMatchObject([{
+      cardDefinitionId: 126, visibility: "public", title: expect.stringContaining("Pattel Antibody"),
+      description: "Simple Decoder",
+    }]);
+    const paid = { ...event, publicPayload: { ...event.publicPayload, ambushDefinitionId: 126, ambushPaidCost: 3 } };
+    expect(shouldSuppressChronicleEventItem(paid)).toBe(false);
+    expect(formatChronicleEvent(paid, "runner").title).toBe(
+      "Die Korp: 3 Credits für den Zugriffseffekt von Pattel Antibody bezahlt.",
     );
   });
 

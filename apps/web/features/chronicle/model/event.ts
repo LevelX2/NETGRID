@@ -31,7 +31,7 @@ export function formatChronicleEvent(
   if (hardware) return hardware;
   const opening = context.translate ? undefined : cardRunOpening(event);
   if (
-    context.translate || hasCreditDecision(event) || hasChoiceSummary(event.publicPayload) ||
+    context.translate || hasCreditDecision(event) || hasChoiceSummary(event) ||
     ((event.publicPayload.actionType ?? event.type) === "break_subroutine" &&
       event.publicPayload.breakerCreditsPaid !== undefined) ||
     isAccessInstalledTrashPayload(event.publicPayload) ||
@@ -116,8 +116,10 @@ export function formatChronicleEvent(
       ),
     };
   }
-  describeAction(facts, item);
-  return finishEvent(facts, item);
+  const choiceOutcome = describeAction(facts, item);
+  const result = finishEvent(facts, item);
+  if (choiceOutcome !== undefined) result.hasProjectedOutcome = choiceOutcome;
+  return result;
 }
 
 function finishEvent(facts: EventFacts, item: EventDraft): ChronicleItem {

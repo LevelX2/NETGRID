@@ -694,6 +694,20 @@ gültige Anfang als Kontext für eine spätere Auflösung verfügbar. Eine
 Rücknahme allein spielt keine früheren Aktionen erneut ab.
 
 Chronik und Aktionshinweise verwenden dieselben öffentlichen Folgen.
+Ob eine Wahl einen sichtbaren Eintrag hat, ergibt sich aus dem aufbereiteten
+Ergebnis. Eine leere Antwort auf eine geschützte Folge erzeugt keinen
+zusätzlichen Hinweis oder Wahlton. Hat allein der Zugriffsschaden einen
+eigenen Beleg, bleibt sein Hinweis erhalten. Die Schadensanzeige steuert
+den Ton. Eine Zugriffsquelle oder ein Marker allein belegt keine Zahlung.
+Für die Zahlung oder den Verzicht ist die öffentliche Entscheidung maßgeblich.
+Bei `remove_all_source_advancement` enthält `accessAdvancementCost` die Zahl
+der angebotenen Entwicklungsmarker vor der Entscheidung und beim Auflösen.
+Der Kreditpreis bleibt null. Die Quittung verbindet die gebundene öffentliche
+Entfernung aller Marker mit dem unmittelbar folgenden tatsächlichen
+Kreditverlust des Runners. Andere Effekte bleiben eigenständig.
+Bei gebrochenem ICE ergänzt die Markerwahl oder der Markerbestand den
+abgeschlossenen Zugriff einschließlich der gewonnenen Agendapunkte.
+
 `formatChronicleEffectItems` kennzeichnet Taggewinne mit ihrer Menge
 und Zugriffsschaden mit seiner Art. Begegnungskosten tragen ihren
 Zahlungsstatus. Damit kann `deriveOpponentActionCues` Symbol, Zahl

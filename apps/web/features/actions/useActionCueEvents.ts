@@ -12,6 +12,7 @@ import {
   actionSoundCountForAction,
   actionSoundForActionType,
   coalesceActionCues,
+  confirmedActionFeedback,
   cueOwnsAction,
   damageAudioCuesForEvent,
   deriveEventPresentation,
@@ -216,15 +217,10 @@ export function useActionCueEvents({
       const item = formatChronicleEvent(
         event,
         payload.side,
-        contextByEventId[event.eventId] ?? {},
+        { ...contextByEventId[event.eventId], translate: chronicleTranslate },
       );
       const actionType = eventActionType(event);
-      const sound = actionSoundForActionType(
-        actionType,
-        item.visibility,
-        event.publicPayload,
-        event.stateVersionAfter,
-      );
+      const { sound } = confirmedActionFeedback(event, item);
       if (
         sound &&
         !(

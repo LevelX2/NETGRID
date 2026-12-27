@@ -1,3 +1,4 @@
+import { accessPaymentDecision, advancementAccessPayment } from "../resolved-choices";
 import { actionWithOutcomes } from "../wording";
 import type { ChronicleReceipt, PublicCreditGainWindow } from "@netgrid/shared";
 import { INVESTMENT_FIRM_ID } from "../card-ids";
@@ -295,6 +296,13 @@ export function accessPaymentDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {
   const { t, action, n, d, b, name, source, known, say } = facts;
+  const markers = advancementAccessPayment(facts.p);
+  if (markers)
+    return say(`accessAdvancement${markers.step}`, {
+      source: name(markers.source) ?? source,
+      count: markers.count,
+      ...(markers.step === "Paid" ? { loss: markers.loss } : {}),
+    }, undefined, "run");
   if (
     action === "access_card" &&
     ((b("ambushPaymentChoiceOpened") === true &&
@@ -322,13 +330,11 @@ export function accessPaymentDetail(
       "run",
     );
   }
-  if (
-    action === "resolve_choice" &&
-    (d("ambushDefinitionId", "accessEffectSourceDefinitionId") ||
-      n("ambushPaidCost") !== undefined)
-  )
+  if (action !== "resolve_choice") return;
+  const payment = accessPaymentDecision(facts.p);
+  if (payment !== undefined)
     return say(
-      b("ambushPaymentDeclined") === true
+      payment === "declined"
         ? "ambushDeclined"
         : n("ambushPaidDamage") !== undefined
           ? "ambushDamagePackagesPaid"
@@ -337,7 +343,7 @@ export function accessPaymentDetail(
         source:
           name(d("ambushDefinitionId", "accessEffectSourceDefinitionId")) ??
           source,
-        amount: known(n("ambushPaidCost")),
+        amount: payment === "declined" ? 0 : payment,
         damage: known(n("ambushPaidDamage")),
       },
       undefined,

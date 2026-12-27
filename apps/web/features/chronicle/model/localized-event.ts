@@ -29,7 +29,7 @@ import type {
   ChronicleVisibility,
   ChronicleViewer,
 } from "./types";
-import type { ChoiceEvent } from "./resolved-choices";
+import { brokenIceVirusStep, type ChoiceEvent } from "./resolved-choices";
 import {
   stringValue,
   sideValue,
@@ -182,6 +182,7 @@ export function formatSemanticChronicleEvent(
   const payload = event.publicPayload ?? {};
   const actionType = stringValue(payload.actionType) ?? event.type;
   const abilityId = payloadAbilityId(payload);
+  const virus = brokenIceVirusStep(abilityId);
   const actor = sideValue(payload.actor);
   const bonusDecline = payload.bonusRunDecline;
   const unavailable = payload.fortSequenceResult?.stage === "unavailable" ? payload.fortSequenceResult : undefined;
@@ -208,7 +209,8 @@ export function formatSemanticChronicleEvent(
       : undefined;
 
   let category =
-    actionType === "play_event" && payload.runnerEventRun === true
+    (actionType === "play_event" && payload.runnerEventRun === true) ||
+    (actionType === "resolve_choice" && virus)
       ? "run"
       : semanticChronicleCategory(actionType);
   const isAi = Boolean(
@@ -232,7 +234,7 @@ export function formatSemanticChronicleEvent(
     payload.optionalBonusRunSourceDefinitionId ??
     cardDefinitionIdValue(payload.cardDefinitionId) ??
     sourceDefinitionId ??
-    cardDefinitionIdValue(payload.targetCardDefinitionId);
+    (actionType !== "resolve_choice" && virus ? undefined : cardDefinitionIdValue(payload.targetCardDefinitionId));
   const mergedEffects = resolvedEffectsFromPayload(
     payload.resolvedEffects,
   ).filter((effect) => shouldMergeCardResolverEffect(event, effect));
@@ -1297,6 +1299,28 @@ export function formatSemanticChronicleEvent(
   const programmeDetails = runnerConnectionProgrammeChronicle(event, context);
   if (programmeDetails.length)
     appendOutcome(programmeDetails.join(" "));
+  // The run ends after the access, including stolen points and trash costs.
+  if (virus) {
+    let outcome: string;
+    if (virus === "choice") {
+      const count = positiveIntegerValue(payload.brokenIceVirusCounterCandidateCount);
+      if (!count) throw Error("chronicle_virus_counter_candidates_missing");
+      outcome = translate("details.virusTargetChoice", { count });
+    } else {
+      const target = publicCardTitle(cardDefinitionIdValue(payload.targetCardDefinitionId), context.cardPresentationsById)
+        ?? stringValue(payload.targetCardTitle) ?? translate("card.unknown");
+      const added = numberValue(payload.brokenIceVirusCounterAdded);
+      const remaining = numberValue(payload.remainingCounters);
+      if (added === undefined || remaining === undefined || added < 0 || remaining < added)
+        throw Error("chronicle_virus_counter_result_missing");
+      outcome = translate("details.virusOnBrokenIce", { target, added, remaining });
+    }
+    appendOutcome(actor === "runner" && result.hasProjectedOutcome !== false
+      ? outcome
+      : translate("details.compactForSide", {
+          subject: semanticChronicleSubject("runner", side, actor === "runner" && isAi, translate), result: outcome,
+        }));
+  }
   if (
     entryContinuation &&
     !detail && !actionUse && !result.description && !mergedEffects.length &&

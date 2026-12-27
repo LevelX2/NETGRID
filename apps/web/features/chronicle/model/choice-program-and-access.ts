@@ -6,13 +6,10 @@ import {
   payloadBooleanValue,
   stringValue,
   numberValue,
-  resolvedEffectsFromPayload,
 } from "./payload";
 import {
   joinChronicleParts,
   phrase,
-  creditText,
-  creditLabel,
   cardCountText,
 } from "./wording";
 import {
@@ -20,7 +17,6 @@ import {
   cardDefinitionIdValue,
 } from "../../cards/card-definition-id";
 import { VIRAL_15_ID } from "./card-ids";
-import { isPattelAccessCounterType } from "./counters";
 
 export function describeProgramAndAccessChoice(
   facts: EventFacts,
@@ -164,68 +160,6 @@ export function describeProgramAndAccessChoice(
       item.description =
         "Der Programmtrash wurde über eine Runner-private Auswahl aufgelöst; verdeckte Hand- oder Stack-Daten bleiben verborgen.";
       item.chips.push(source, "Programm getrasht", trashedTitle);
-      return true;
-    }
-  }
-  {
-    const ambushEffect = resolvedEffectsFromPayload(
-      payload.resolvedEffects,
-    ).find(
-      (effect) =>
-        (effect.visibility === "hidden_info_barrier" ||
-          stringValue(effect.reason) === "access_effect" ||
-          isPattelAccessCounterType(effect.counterType)) &&
-        (cardDefinitionIdValue(effect.sourceDefinitionId) ||
-          stringValue(effect.sourceTitle)),
-    );
-    const ambushDefinitionId =
-      cardDefinitionIdValue(payload.ambushDefinitionId) ??
-      cardDefinitionIdValue(payload.accessEffectSourceDefinitionId) ??
-      cardDefinitionIdValue(ambushEffect?.sourceDefinitionId);
-    const ambushPaidCost =
-      numberValue(payload.ambushPaidCost) ??
-      (isPattelAccessCounterType(ambushEffect?.counterType) &&
-      payload.ambushPaymentDeclined !== true
-        ? 3
-        : undefined);
-    if (
-      ambushDefinitionId &&
-      (ambushPaidCost !== undefined ||
-        payload.ambushPaymentDeclined === true ||
-        ambushEffect)
-    ) {
-      const source =
-        titleForDefinitionId(ambushDefinitionId) ??
-        stringValue(ambushEffect?.sourceTitle) ??
-        sourceTitle ??
-        item.cardTitle ??
-        "Access-Ambush";
-      item.category = "run";
-      item.importance =
-        ambushPaidCost === 0 || payload.ambushPaymentDeclined === true
-          ? "normal"
-          : "important";
-      item.visibility = "public";
-      item.cardDefinitionId = item.cardDefinitionId ?? ambushDefinitionId;
-      item.cardTitle = item.cardTitle ?? source;
-      item.title =
-        ambushPaidCost && ambushPaidCost > 0
-          ? phrase(
-              subject,
-              `${creditText(ambushPaidCost)} für den Access-Ambush von ${source} bezahlt`,
-            )
-          : payload.ambushPaymentDeclined === true
-            ? phrase(subject, `den Access-Ambush von ${source} nicht bezahlt`)
-            : phrase(subject, `den Access-Ambush von ${source} ausgelöst`);
-      item.chips.push(
-        "Access-Ambush",
-        source,
-        ambushPaidCost && ambushPaidCost > 0
-          ? `${ambushPaidCost} ${creditLabel(ambushPaidCost)}`
-          : payload.ambushPaymentDeclined === true
-            ? "Nicht bezahlt"
-            : "Ausgelöst",
-      );
       return true;
     }
   }

@@ -157,6 +157,9 @@ export function resolveAccessPaymentChoice(
   setAccessEffectBasePayload(legalAction, definition, accessZone, effect);
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
+    ...(advancementCost
+      ? { accessAdvancementCost: host.cards.mustInstance(sourceId).advancementCounters }
+      : {}),
     ...(priced || advancementCost
       ? { ambushPaymentAmount: priced?.amount ?? 0 }
       : {}),

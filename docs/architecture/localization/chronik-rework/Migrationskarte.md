@@ -1015,13 +1015,35 @@ die Wahl die handelnde Seite. Mit Zugkopf entfällt das eigene Präfix.
   Sichtbarkeit der Wahlbeispiele in allen drei Sprachen.
   Bei gebrochenem ICE zeigt die Chronik die Zahl der Wahlmöglichkeiten,
   das erste öffentliche Ziel, die tatsächlich hinzugefügten Marker und den
-  Bestand über alle Ziele. **08a offen** · Bei mehreren Zuweisungen liefert
-  `public-context.ts` nur die erste Zieldefinition und Summen. Einzelziele,
-  Mengen und Verhinderung je Zuordnung an der Quelle prüfen.
-- **12.9c.5b offen** · Ohne aufbereitete Entscheidung verwendet
-  `projection.ts` noch `prepareEvent` und `describeChoice`. Auch direkte
-  Aufrufe, der Effektfilter und der Tonpfad in `useActionCueEvents.ts`
-  müssen vom zweiten Ereignisformatter unabhängig werden.
+  Bestand über alle Ziele. `run-end-cleanup.ts` liefert die öffentlichen
+  Zieldefinitionen als Liste und das erste Ziel separat. **08a offen** ·
+  Für einzelne Zuordnungen fehlen Mengen und Verhinderung je Ziel.
+- **12.9c.5b.1** · Bei der ersten Gegenprobe mit 103 Wahlereignissen
+  wichen zwei Sichtbarkeitsentscheidungen ab. Fall 137 enthält einen
+  geschützten Effekt ohne Zahlungsbeleg. Fall 192 belegt die Zahl
+  der Marker auf gebrochenem ICE. Die Sichtbarkeit stimmt jetzt zwischen
+  Direktaufruf und Panel in DE/EN/FR überein. `accessPaymentDecision` und
+  `brokenIceVirusStep` führen die Angaben zur deutschen und übersetzten
+  Ausgabe. Die alten deutschen Zweige, einschließlich der aus dem Marker
+  abgeleiteten Zahlung bei 126, sind entfallen. `action-cues.test.ts`
+  prüft geschützte Folge, Zahlung, Zugriffsschaden und den gemeinsamen
+  Tonpfad mit und ohne Hinweis. Beim Runende folgen Markerwahl und
+  Markeränderung auf den Zugriff samt Agendapunkten. Bei 1245 nennen
+  Chronik und Hinweis die eingesetzten Entwicklungsmarker und den
+  tatsächlichen Kreditverlust. `chronicle-detail-localization.test.ts`
+  prüft Angebot, Verzicht und Nutzung mit Replay und beiden Spielseiten
+  sowie der Zuschauersicht. Im bekannten Runnerzug entfällt das eigene
+  Akteurspräfix, die Korp-Antwort und der Hinweis bleiben zugeordnet.
+- **12.3a offen** · Beim Zugriff auf 1245 wertet das Zugriffsfenster in
+  `access-review-derivation.ts` nur einen positiven Kreditpreis als
+  Zahlung. Die Markerentscheidung bis zur anschließenden Trashwahl mit
+  demselben öffentlichen Beleg wie in der Chronik ausgeben. Die
+  Kostenanzeige der gebundenen Wahl in `option-run.ts` mitprüfen.
+- **12.9c.5b.2 offen** · Die übrigen direkten Wahlpfade verwenden in
+  `projection.ts` noch `prepareEvent` und `describeChoice`. Die Erkennung
+  der öffentlichen Ergebnisse schrittweise bei der jeweiligen Familie
+  bündeln. Auch den Effektfilter und den Tonpfad in `useActionCueEvents.ts`
+  vom zweiten Ereignisformatter lösen.
 
 ## Zuordnung der aufgelösten Effekte
 

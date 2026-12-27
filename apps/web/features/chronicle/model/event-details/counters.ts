@@ -97,25 +97,10 @@ export function storedAndVirusCountersDetail(
       amount: known(n("removedCounterAmount")),
       remaining: known(n("remainingCounters")),
     });
-  if (ability === "broken_ice_virus_counter") {
-    const added = n("brokenIceVirusCounterAdded");
-    const remaining = n("remainingCounters");
-    if (added === undefined || remaining === undefined || added < 0 || remaining < added)
-      throw Error("chronicle_virus_counter_result_missing");
-    // The public event names the first target and totals across all selected ICE.
-    return say("virusOnBrokenIce", { target, added, remaining }, undefined, "run");
-  }
   if (ability === "pox_counter")
     return say(
       "virusTarget",
       { target: s("targetServerLabel") ?? server, remaining: known(n("remainingCounters", "poxCountersAfter")) },
-      undefined,
-      "run",
-    );
-  if (ability === "broken_ice_virus_counter_choice")
-    return say(
-      "virusTargetChoice",
-      { count: known(n("brokenIceVirusCounterCandidateCount")) },
       undefined,
       "run",
     );

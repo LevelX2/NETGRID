@@ -1,6 +1,5 @@
 import type { EventFacts, EventDraft } from "./event-facts";
 import { numberValue, stringValue } from "./payload";
-import { cardDefinitionIdValue } from "../../cards/card-definition-id";
 import { displayServerLabel } from "./locations";
 import { creditLabel, phrase } from "./wording";
 export function isPattelAccessCounterType(counterType: unknown): boolean {
@@ -84,36 +83,6 @@ export function applyCounterDetails(facts: EventFacts, item: EventDraft): void {
   ) {
     describeTraceCounterRemoval(facts, item);
     return;
-  }
-  if (abilityId === "broken_ice_virus_counter_choice") {
-    const candidateCount = numberValue(payload.pattelsVirusCandidateCount) ?? 0;
-    item.category = "run";
-    item.importance = "important";
-    item.visibility = "public";
-    item.title = phrase(
-      subject,
-      `Pattel's Virus-Zielwahl für ${candidateCount} ICE geöffnet`,
-    );
-    item.chips.push("Pattel's Virus", "Choice", `${candidateCount} ICE`);
-  }
-  if (abilityId === "broken_ice_virus_counter") {
-    const remaining = numberValue(payload.remainingCounters);
-    const targetDefinitionId = cardDefinitionIdValue(
-      payload.targetCardDefinitionId,
-    );
-    item.category = "run";
-    item.importance = "important";
-    item.visibility = "public";
-    item.cardDefinitionId = targetDefinitionId ?? item.cardDefinitionId;
-    item.title = phrase(
-      subject,
-      `1 Virus-Counter mit Pattel's Virus auf ${item.cardTitle ?? "ein ICE"} gelegt`,
-    );
-    item.chips.push(
-      "Pattel's Virus",
-      "+1 Virus",
-      ...(remaining !== undefined ? [`${remaining} auf ICE`] : []),
-    );
   }
   if (abilityId === "pox_counter") {
     const countersAfter = numberValue(payload.poxCountersAfter);

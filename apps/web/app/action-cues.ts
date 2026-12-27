@@ -36,10 +36,12 @@ import {
   formatChronicleEffectItems,
   formatChronicleEvent,
   isSocialEngineeringHiddenAmountSelectionEvent,
+  shouldSuppressChronicleEventItem,
   tagGainAmountFromPublicPayload,
   type ChronicleActionUse,
   type ChronicleContext,
   type ChronicleImportance,
+  type ChronicleItem,
   type ChronicleTranslate,
   type ChronicleVisibility,
 } from "../features/chronicle/chronicle";
@@ -344,12 +346,7 @@ export function deriveOpponentActionCues(
       ? relatedIcePositionBadge(input.playerView, relatedCard)
       : undefined;
     const hasDedicatedImpactEffect = forcedEffectCueItems.some(item => item.impact);
-    const eventSound = actionSoundForActionType(
-      actionType,
-      visibility,
-      payload,
-      event.stateVersionAfter,
-    );
+    const { sound: eventSound, emptyChoice } = confirmedActionFeedback(event, item);
     const sound =
       (hasDedicatedImpactEffect && !actionTags) ||
       traceTagOutcome?.pending === false ||
@@ -407,7 +404,9 @@ export function deriveOpponentActionCues(
         : {}),
       ...(traceTagOutcome ? { traceTagOutcome } : {}),
     };
+    // An effect can be the sole public result. Its cue and audio are independent.
     const omitActionCue =
+      (emptyChoice && !actionTags && !tracePresentation && !creditChanges?.length && !cue.actionUse) ||
       accessNotice || entryOnly || item.coveredByEncounterTax || technicalRezPassEvent(actionType, payload);
     const effectCues = forcedEffectCueItems.map(
       (effectItem): OpponentActionCue => {
@@ -1024,6 +1023,19 @@ function serverHighlight(payload: Record<string, unknown>): BoardHighlight {
     lane:
       zoneLabel === "ICE" ? "ice" : zoneLabel === "Root" ? "root" : "central",
   };
+}
+
+export function confirmedActionFeedback(
+  event: PublicGameEvent,
+  item: Pick<ChronicleItem, "visibility" | "hasProjectedOutcome">,
+) {
+  const p = event.publicPayload;
+  const sound = actionSoundForActionType(
+    stringValue(p.actionType) ?? event.type, item.visibility, p, event.stateVersionAfter,
+  );
+  const emptyChoice = item.hasProjectedOutcome === false &&
+    shouldSuppressChronicleEventItem(event, undefined, item.hasProjectedOutcome);
+  return { emptyChoice, sound: emptyChoice && sound === "choice" ? undefined : sound };
 }
 
 export function actionSoundForActionType(

@@ -1,4 +1,6 @@
 import { chronicleCorpusTitles, testCardTitle } from "../../../tests/fixtures/card-title";
+import { access, corpDeck, runnerDeck } from "../../../tests/maintenance-window/recall-container/fixture";
+import { deriveOpponentActionCues } from "./action-cues";
 import { createGameAfterSetup, getPlayerView, hashState, replayEvents } from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { DEMO_DECKS } from "@netgrid/shared";
@@ -277,10 +279,10 @@ function twoEndTurnSources(protection: number[], credits: number) {
   return { ended, offered };
 }
 
-function checkTagSequence(
+function checkPublicSequence(
   start: ReturnType<typeof runWithRig>,
   states: (typeof start)[],
-  check: (events: PublicGameEvent[], view: ReturnType<typeof presentation>, locale: Locale) => void,
+  check: (events: PublicGameEvent[], view: ReturnType<typeof presentation>, locale: Locale, side: Side | "observer") => void,
 ) {
   const cards = listPublicCardViews();
   const replays = states.map(end => {
@@ -296,14 +298,112 @@ function checkTagSequence(
     const events = states.map(read);
     expect(replays.map(read)).toEqual(events);
     for (const locale of ["de", "en", "fr"] as const)
-      check(events, presentation(cards, locale, side), locale);
+      check(events, presentation(cards, locale, side), locale, side);
   }
 }
+
+it.each([0, 1, 3, 8])("reports an access paid in markers with %i runner credits", credits => {
+  let state = createGameAfterSetup({
+    seed: "mika-noll-repo",
+    corpDeck: { ...corpDeck, cards: [...corpDeck.cards, { id: 1245, quantity: 1 }] },
+    runnerDeck,
+  });
+  state = apply(state, "corp", a => a.type === "mandatory_draw");
+  const source = putCorpRootInRemote(state, 1245);
+  for (let i = 0; i < 2; i++)
+    state = apply(state, "corp", a => a.type === "advance_card" && a.source === source);
+  state = toRunnerTurnFromCorpMain(state);
+  state.runner.credits = credits;
+  const opened = access(state);
+  const declined = applyChoice(opened, "corp", "decline");
+  const paid = applyChoice(opened, "corp", "pay");
+  checkPublicSequence(state, [opened, declined, paid], (events, view, locale, side) => {
+    const source = testCardTitle(1245, locale);
+    const loss = credits - paid.runner.credits;
+    const steps = ["Offered", "Declined", "Paid"];
+    for (const [index, event] of events.entries()) {
+      expect(event.publicPayload).toMatchObject({ accessAdvancementCost: 2, ambushPaymentAmount: 0 });
+      const actor = index === 0 ? "runner" : "corp";
+      const subject = view.translate(side === actor ? "actor.you" : `actor.${actor}`);
+      const expected = view.translate(`details.accessAdvancement${steps[index]}`, {
+        subject, source, count: 2, loss,
+      });
+      const { cardPresentationsById, translate } = view;
+      const inTurn = formatChronicleEvent(event, side, {
+        cardPresentationsById, translate, turnSide: "runner", omitTurnActorPrefix: true,
+      });
+      expect(view.show(event).title).toBe(expected);
+      expect(view.render([event], "full")).toContain(expected);
+      const prefix = translate("details.compactForSide", { subject, result: "" });
+      expect(inTurn.title).toBe(actor === "runner" ? expected.slice(prefix.length) : expected);
+      expect(formatChronicleEffectItems(event, side, cardPresentationsById, translate)).toEqual([]);
+      if (locale === "de")
+        expect(formatChronicleEvent(event, side, { cardPresentationsById }).title).toBe(expected);
+    }
+    const last = events[2]!;
+    const cues = deriveOpponentActionCues({
+      viewerSide: "runner", playerView: getPlayerView(paid, "runner"), events: [last],
+      translate: view.translate, contextByEventId: { [last.eventId]: { cardPresentationsById: view.cardPresentationsById } },
+    });
+    expect(cues).toMatchObject([{ title: view.translate("details.accessAdvancementPaid", {
+      subject: view.translate("actor.corp"), source, count: 2, loss,
+    }) }]);
+  });
+});
+
+it.each(["access_card", "steal_agenda"])("keeps %s before the broken ICE marker step", actionType => {
+  const cards = listPublicCardViews();
+  const stolen = actionType === "steal_agenda";
+  const plain: PublicGameEvent = {
+    type: actionType, eventId: 2, stateVersionBefore: 1, stateVersionAfter: 2,
+    publicPayload: {
+      actor: "runner", actionType, label: actionType, serverId: "rd", serverLabel: "R&D",
+      accessIndex: 0, serverCardOrigin: "rd", currentAccessGroup: "server_cards",
+      serverCardsAccessed: 1, serverCardsTotal: 1, installedUpgradesAccessed: 0, installedUpgradesTotal: 0,
+      ...(stolen ? { cardDefinitionId: 415, agendaPoints: 1, totalAgendaPoints: 1 } : {}),
+    },
+  };
+  for (const lang of ["de", "en", "fr"] as const) {
+    for (const side of ["runner", "corp", "observer"] as const) {
+      const view = presentation(cards, lang, side);
+      for (const step of [
+        { abilityId: "broken_ice_virus_counter_choice", brokenIceVirusCounterCandidateCount: 2, brokenIceVirusCounterChoiceOpened: true },
+        { abilityId: "broken_ice_virus_counter", brokenIceVirusCounterAdded: 1, remainingCounters: 1, targetCardDefinitionId: 491 },
+      ]) {
+        const combined = { ...plain, publicPayload: { ...plain.publicPayload, ...step } };
+        const before = view.show(plain);
+        const after = view.show(combined);
+        expect(after.title.startsWith(before.title + " ")).toBe(true);
+        expect(after.title).toContain(step.targetCardDefinitionId ? testCardTitle(491, lang) : "2");
+        expect(after.cardDefinitionId).toBe(before.cardDefinitionId);
+        expect(after.category).toBe(before.category);
+        const subject = view.translate(side === "runner" ? "actor.you" : "actor.runner");
+        const prefix = view.translate("details.compactForSide", { subject, result: "" });
+        const inTurn = formatChronicleEvent(combined, side, {
+          cardPresentationsById: view.cardPresentationsById, translate: view.translate,
+          turnSide: "runner", omitTurnActorPrefix: true,
+        });
+        expect(inTurn.title).not.toContain(prefix);
+        if (stolen) {
+          const access = { ...plain, eventId: 1, type: "access_card",
+            publicPayload: { ...plain.publicPayload, actionType: "access_card" } };
+          const prefix = view.render([access, plain], "full");
+          const panel = view.render([access, combined], "full");
+          const points = view.translate("details.agendaPoints", { amount: 1 });
+          const marker = after.title.slice(before.title.length).trim();
+          expect(prefix).toContain(points);
+          expect(panel).toContain(points);
+          expect(panel.indexOf(marker)).toBeGreaterThan(panel.indexOf(points));
+        }
+      }
+    }
+  }
+});
 
 it.each([[373, 1], [1054, 1], [1054, 0]])(
   "shows the payout before tag prevention with %i and %i credits", (card, credits) => {
     const { ended, offered } = twoEndTurnSources([card], credits);
-    checkTagSequence(ended, [offered], ([first], view, locale) => {
+    checkPublicSequence(ended, [offered], ([first], view, locale) => {
       const t = view.translate;
       const payout = t("details.endTurnPayout", { source: testCardTitle(374, locale), amount: 2, count: 2 });
       const cause = testCardTitle(545, locale);
@@ -323,7 +423,7 @@ it.each([[373, 1], [1054, 1], [1054, 0]])(
 it("adds both direct tags in a single action without a prevention question", () => {
   const { ended, offered } = twoEndTurnSources([], 2);
   expect(offered.pendingChoice).toBeFalsy();
-  checkTagSequence(ended, [offered], ([event], view, locale) => {
+  checkPublicSequence(ended, [offered], ([event], view, locale) => {
     expect(event!.publicPayload).toMatchObject({
       tagsAdded: 2, runnerTagsAfter: 3,
       resolvedEffects: [
@@ -344,7 +444,7 @@ it("keeps the first decision, received tag and next Runner offer in that order",
   expect([pass, passAgain, use].map(s => s.runner.tags)).toEqual([2, 3, 2]);
   expect(pass.pendingChoice?.side).toBe("runner");
   expect(use.pendingChoice).toBeFalsy();
-  checkTagSequence(ended, [pass, passAgain, use], ([first, last, used], view, locale) => {
+  checkPublicSequence(ended, [pass, passAgain, use], ([first, last, used], view, locale) => {
     expect(first!.publicPayload).toMatchObject({
       eventModificationDecision: "pass",
       resolvedEffects: [
@@ -374,7 +474,7 @@ it.each([0, 1, 2])("preserves separate shield payments, offers and automatic avo
   expect(first.pendingChoice?.side).toBe(credits === 2 ? "corp" : undefined);
   expect(last.runner.tags).toBe(1 + credits);
   expect(last.corp.credits).toBe(0);
-  checkTagSequence(ended, declined ? [first, declined, last] : [first], ([paid, pass, final], view, locale) => {
+  checkPublicSequence(ended, declined ? [first, declined, last] : [first], ([paid, pass, final], view, locale) => {
     const source = testCardTitle(1054, locale);
     const cause = testCardTitle(545, locale);
     const t = view.translate;
@@ -418,7 +518,7 @@ it("distinguishes a Runner choice on the paid tag from the next installation", (
   const pass = applyChoice(paid, "runner", "pass");
   const used = applyChoice(paid, "runner", paid.pendingChoice!.options.find(o => o.id !== "pass")!.id);
   expect([paid, pass, used].map(s => s.runner.tags)).toEqual([1, 2, 1]);
-  checkTagSequence(ended, [paid, pass, used], ([question, declined, protectedEvent], view, locale) => {
+  checkPublicSequence(ended, [paid, pass, used], ([question, declined, protectedEvent], view, locale) => {
     const source = testCardTitle(1054, locale);
     const t = view.translate;
     const window = t("details.tagPreventionOpened", { source: testCardTitle(545, locale), amount: 1 });
@@ -572,9 +672,23 @@ it.each(["de", "en", "fr"] as const)("keeps the same visible choice results in %
     const [item] = render(row.id, locale);
     expect(item!.hasProjectedOutcome, row.name).toBeTypeOf("boolean");
     if (shouldSuppressChronicleEventItem(event, undefined, item!.hasProjectedOutcome)) hidden.push(row.id);
+    expect(shouldSuppressChronicleEventItem(event), row.name).toBe(
+      shouldSuppressChronicleEventItem(event, undefined, item!.hasProjectedOutcome),
+    );
   }
   // Hidden bid, protected effect without a separate result, repeated private look, empty acknowledgement.
   expect(hidden).toEqual([55, 137, 159, 182]);
+});
+
+it.each([134, 135, 192])("uses the same German choice receipt directly and in the panel for %i", id => {
+  const { event, row } = example(id);
+  const cardPresentationsById = { ...chronicleCorpusTitles("de"), ...catalogs[row.catalog] };
+  for (const side of ["corp", "runner", "observer"] as const) {
+    const direct = formatChronicleEvent(event, side, { cardPresentationsById });
+    const panel = formatChronicleEvent(event, side, { cardPresentationsById, translate: translator("de") });
+    expect(direct).toEqual(panel);
+    if (id === 192) expect(direct.title).toContain(testCardTitle(491, "de"));
+  }
 });
 
 it("uses the same German effects for direct callers and the panel", () => {

@@ -12,6 +12,7 @@ import {
   actionSoundCountForAction,
   actionSoundForActionType,
   coalesceActionCues,
+  confirmedActionFeedback,
   deriveEventPresentation,
   dismissDamageImpact,
   cueHasHiddenLeak,
@@ -24,11 +25,13 @@ import {
 } from "./action-cues";
 import { actionCueAfterAiAdvanceRequest } from "./access-presentation";
 import {
+  formatChronicleEvent,
   chronicleActionUseByEventId,
   type ChronicleTranslate,
 } from "./chronicle";
 
 const TEST_CARD_PRESENTATIONS = {
+  115: { title: "Doppelganger Antibody" },
   433: { title: "Asp", type: "ice" },
   525: { title: "City Surveillance" },
   588: { title: "Simple Agenda", type: "agenda" },
@@ -246,7 +249,7 @@ describe("deriveOpponentActionCues", () => {
     expect(cues[0]).toMatchObject({
       eventId: 108,
       source: "system",
-      title: "Du hast 1 Net Damage durch Simple Damage Source erlitten.",
+      title: "Du: durch Simple Damage Source beim Zugriff 1 Netzwerkschaden erlitten.",
     });
   });
 
@@ -629,6 +632,37 @@ describe("deriveOpponentActionCues", () => {
     expect(cueHasHiddenLeak(corpCues[0]!)).toBe(false);
   });
 
+  it.each([
+    ["de", deMessages], ["en", enMessages], ["fr", frMessages], ["direct", undefined],
+  ] as const)("keeps a hidden effect silent and the actual access decision audible in %s", (locale, messages) => {
+    const translate = messages
+      ? createTranslator({ locale, messages, namespace: "Chronicle" }) as unknown as ChronicleTranslate
+      : undefined;
+    const effect = {
+      effectId: 0, kind: "counter_change", visibility: "hidden_info_barrier", side: "runner",
+      counterType: "link_reduction_counter", addedCounterAmount: 1, remainingCounters: 1,
+      sourceDefinitionId: 115, sourceTitle: "Doppelganger Antibody",
+    };
+    const hidden = event(116, "resolve_choice", { actor: "corp", resolvedEffects: [effect] });
+    const paid = event(117, "resolve_choice", {
+      actor: "corp", ambushDefinitionId: 115, ambushPaidCost: 2, resolvedEffects: [effect],
+    });
+    const input = {
+      viewerSide: "runner" as const, playerView: view("runner"),
+      ...(translate ? { translate } : {}),
+    };
+    for (const result of [hidden, paid]) {
+      const item = formatChronicleEvent(result, "runner", {
+        cardPresentationsById: TEST_CARD_PRESENTATIONS, ...(translate ? { translate } : {}),
+      });
+      expect(confirmedActionFeedback(result, item).sound).toBe(result === paid ? "choice" : undefined);
+    }
+    expect(deriveOpponentActionCues({ ...input, events: [hidden] })).toEqual([]);
+    expect(deriveOpponentActionCues({ ...input, events: [paid] })).toMatchObject([{
+      eventId: 117, sound: "choice", title: expect.stringContaining("Doppelganger Antibody"),
+    }]);
+  });
+
   it("shows access-effect damage cues for both players", () => {
     const accessDamageEvent = event(117, "resolve_choice", {
       actor: "corp",
@@ -660,20 +694,14 @@ describe("deriveOpponentActionCues", () => {
       events: [accessDamageEvent],
     });
 
-    expect(
-      runnerCues.some(
-        (cue) =>
-          cue.title ===
-          "Du hast 1 Net Damage durch Bel-Digmo Antibody erlitten.",
-      ),
-    ).toBe(true);
-    expect(
-      corpCues.some(
-        (cue) =>
-          cue.title ===
-          "Der Runner hat 1 Net Damage durch Bel-Digmo Antibody erlitten.",
-      ),
-    ).toBe(true);
+    expect(runnerCues).toMatchObject([{
+      title: "Du: durch Bel-Digmo Antibody beim Zugriff 1 Netzwerkschaden erlitten.",
+      cardDefinitionId: 9111, source: "system",
+    }]);
+    expect(corpCues).toMatchObject([{
+      title: "Der Runner: durch Bel-Digmo Antibody beim Zugriff 1 Netzwerkschaden erlitten.",
+      cardDefinitionId: 9111, source: "system",
+    }]);
     expect(runnerCues.at(-1)?.source).toBe("system");
     expect(runnerCues.at(-1)?.sound).toBeUndefined();
     expect(
