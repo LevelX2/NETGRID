@@ -5737,6 +5737,13 @@ Hardwarezerstörung nach einem erfolgreichen ICE-Trace bleibt auch nach dem
 Run-Ende bei `corp.defend_servers`. `trace-hardware-trash-choice-facts.ts`
 prüft den nativen Trace-Ursprung, den expliziten aktuellen Rezstatus, das
 öffentliche Runner-Bid-Event und den vollständigen legalen Hardware-Zielsatz.
+Die Korp-KI übernimmt aus `traceHardware` im Schritt `choose` nur die
+öffentlichen Angaben zu Trace, Run, Fort, ICE-Definition, Subroutine und
+Schadensbetrag. Defense gleicht sie mit dem Auswahlfenster, dem eigenen
+ICE und der aktuellen Engine-Quote ab. Bei gleichzeitiger Gutschrift durch
+Tokyo-Chiba Infighting kann die allgemeine `sourceDefinitionId` zum
+Geldgewinn gehören. Für die Hardware-Auswahl ist der eigene Trace-Beleg
+erforderlich.
 Weiterhin gerezztes Quell-ICE benötigt seine aktuelle `effectiveRunQuote`;
 bereits durch Olivia derezztes Quell-ICE benötigt die vollständige aktuelle,
 an Quelle, Fort und StateVersion gebundene Post-Rez-Engine-Quote. Eine

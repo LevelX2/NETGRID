@@ -53,11 +53,16 @@ export function corpTraceHardwareTrashChoiceFacts(
   const runId = payload?.traceSourceRunId;
   const sourceIceInstanceId = payload?.traceSourceCardInstanceId;
   const subroutineIndex = payload?.traceSourceSubroutineIndex;
+  const origin = payload?.traceHardware;
   if (
     !isTraceId(traceId) ||
     !isRunId(runId) ||
     !knownNonNegativeInteger(subroutineIndex) ||
     typeof sourceIceInstanceId !== "string" ||
+    origin?.step !== "choose" ||
+    origin.traceId !== traceId ||
+    origin.runId !== runId ||
+    origin.subroutineIndex !== subroutineIndex ||
     input.playerView.run !== undefined ||
     !isBoundChoiceSource(choice.source, "trace_success.hardware_wrecker", {
       traceId,
@@ -92,6 +97,8 @@ export function corpTraceHardwareTrashChoiceFacts(
     ice.known !== true ||
     ice.type !== "ice" ||
     ice.controller !== "corp" ||
+    origin.serverId !== serverId ||
+    origin.sourceDefinitionId !== ice.definitionId ||
     !ice.definitionId ||
     (ice.rezzed !== true && ice.rezzed !== false) ||
     (ice.rezzed === false &&
@@ -108,13 +115,15 @@ export function corpTraceHardwareTrashChoiceFacts(
     subroutine.traceSuccessEffect?.type !==
       "end_run_trash_hardware_and_unpreventable_meat_damage" ||
     !knownNonNegativeInteger(subroutine.traceSuccessEffect.amount) ||
-    subroutine.traceSuccessEffect.amount === 0
+    subroutine.traceSuccessEffect.amount === 0 ||
+    origin.printedDamageAmount !== subroutine.traceSuccessEffect.amount
   )
     fail(
       "Supply the exact current Engine quote for the explicit source rez state and its hardware-trash Trace effect.",
     );
   const hardwareTraceCompleted =
-    (payload?.traceStep === "runner_bid" || payload?.traceStep === "post_bid_link") &&
+    (payload?.traceStep === "runner_bid" ||
+      payload?.traceStep === "post_bid_link") &&
     payload.traceId === traceId &&
     payload.traceSuccessful === true;
   if (
@@ -123,7 +132,6 @@ export function corpTraceHardwareTrashChoiceFacts(
     event.stateVersionBefore + 1 !== version ||
     payload?.actor !== "runner" ||
     payload.actionType !== "resolve_choice" ||
-    payload.sourceDefinitionId !== ice.definitionId ||
     !hardwareTraceCompleted
   )
     fail(

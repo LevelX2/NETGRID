@@ -2,12 +2,17 @@ import { currentOffer } from "../test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
 import { applyAction, hashGameState, validateGameState } from "@netgrid/engine";
 import type { GameState, PlayerAction } from "@netgrid/shared";
-import { expect, it } from "vitest";
+import { afterEach, expect, it } from "vitest";
+import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfolio-memory";
+import { expectCurrentPlanBinding } from "../test-fixtures/current-plan-binding.test-support";
+import { buildAiDecisionInputDto } from "../input-dto";
 import { deckSnapshotCardCountsForTest } from "../deck-snapshot.test-support";
 import { buildAiDecisionInput, chooseAiAction } from "../index";
 import { simulationEngineRuntimeOptions } from "../simulation/engine-selection";
 
-it("resolves the native Cinderella hardware choice from its numeric definition", () => {
+afterEach(resetResidentPlanPortfolioMemory);
+
+function position(withRegion: boolean) {
   const fixture = JSON.parse(
     readFileSync(
       new URL(
@@ -19,6 +24,20 @@ it("resolves the native Cinderella hardware choice from its numeric definition",
   ) as { state: GameState; action: PlayerAction; stateHash: string };
   expect(hashGameState(fixture.state)).toBe(fixture.stateHash);
 
+  if (withRegion) {
+    // Add a rezzed Tokyo-Chiba Infighting to the attacked fort. Keep Olivia
+    // and the trace ICE in place so the same post-rez quote is required.
+    const { corp, cardInstances } = fixture.state;
+    const fort = corp.servers.find((server) => server.id === "rd")!;
+    const region = corp.rd.pop()!;
+    const card = cardInstances[region]!;
+    card.definitionId = 583;
+    card.zone = { side: "corp", zone: "serverRoot", serverId: fort.id };
+    card.faceup = true;
+    card.rezzed = true;
+    fort.root.push(region);
+    expect(validateGameState(fixture.state).ok).toBe(true);
+  }
   const bid = applyAction(fixture.state, fixture.action);
   if (!bid.ok) throw new Error(bid.error.message);
   const { state } = bid;
@@ -35,7 +54,30 @@ it("resolves the native Cinderella hardware choice from its numeric definition",
     },
   });
 
+  return { input, state, choice, before: fixture.state };
+}
+
+it.each([false, true])("binds Cinderella's hardware choice with concurrent region reward = %s", (withRegion) => {
+  const { input, state, choice, before } = position(withRegion);
+  const payload = input.eventTail.at(-1)!.publicPayload;
+  expect(payload.traceHardware).toEqual({
+    step: "choose",
+    traceId: before.trace!.traceId,
+    runId: before.run!.runId,
+    serverId: "rd",
+    subroutineIndex: 0,
+    sourceDefinitionId: 440,
+    printedDamageAmount: 2,
+  });
+  if (withRegion) {
+    expect(payload.sourceDefinitionId).toBe(583);
+    expect(state.corp.credits).toBe(before.corp.credits + 2);
+  }
   const decision = chooseAiAction(input, simulationEngineRuntimeOptions(state, "corp"));
+  expectCurrentPlanBinding(input, decision, {
+    root: "corp.defend_servers",
+    executor: "corp.defend_servers",
+  });
   const selected = decision.selectedChoices;
   if (
     decision.actionId !== currentOffer(input, "resolve_choice").actionId ||
@@ -81,4 +123,25 @@ it("resolves the native Cinderella hardware choice from its numeric definition",
   expect(validateGameState(resolved.state).ok).toBe(true);
   expect(resolved.state.runner.rig.hardware).not.toContain(option.value);
   expect(resolved.state.runner.heap).toContain(option.value);
+  expect(resolved.state.corp.credits).toBe(state.corp.credits);
+  expect(resolved.state.runner.grip).toHaveLength(state.runner.grip.length - 2);
+});
+
+it.each(["absent", "server", "damage"] as const)("rejects %s trace evidence even if the generic source matches", (kind) => {
+  const { input, state } = position(false);
+  const payload = input.eventTail.at(-1)!.publicPayload;
+  expect(payload.sourceDefinitionId).toBe(payload.traceHardware!.sourceDefinitionId);
+  if (kind === "absent") delete payload.traceHardware;
+  if (kind === "server") payload.traceHardware!.serverId = "hq";
+  if (kind === "damage") payload.traceHardware!.printedDamageAmount++;
+  expect(() => chooseAiAction(input, simulationEngineRuntimeOptions(state, "corp")))
+    .toThrow(expect.objectContaining({ code: "window_origin_missing" }));
+});
+
+it("projects only the public hardware origin to Corp Defense", () => {
+  const { input } = position(true);
+  const origin = input.eventTail.at(-1)!.publicPayload.traceHardware!;
+  const expected = { ...origin };
+  Object.assign(origin, { hiddenCardInstanceId: "private-opponent-card" });
+  expect(buildAiDecisionInputDto(input).eventTail.at(-1)!.publicPayload.traceHardware).toEqual(expected);
 });

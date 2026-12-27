@@ -34,6 +34,32 @@ function loadRecord(key: string) {
 }
 function native(key: string) {
   const cp = load(key);
+  if (
+    cp.input.playerView.pendingChoice?.source.startsWith(
+      "trace_success.hardware_wrecker:",
+    )
+  ) {
+    // These recorded inputs predate the public receipt. Its exact source is
+    // preserved in the paired current-format native Engine continuation.
+    const state = loadRecord(key + "-engine") as GameState;
+    const pending = state.pendingTraceHardwareWreckerContinuation;
+    if (
+      pending?.stage !== "select_hardware" ||
+      hashGameState(state) !== cp.stateHash
+    )
+      throw Error("Missing bound native hardware trace continuation");
+    const event = cp.input.eventTail.at(-1)!;
+    if (
+      event.stateVersionAfter !== state.stateVersion ||
+      event.publicPayload.traceId !== pending.origin.traceId ||
+      event.publicPayload.traceSourceCardInstanceId !==
+        pending.sourceCardInstanceId
+    )
+      throw Error(
+        "Recorded hardware origin does not match the paired Engine position",
+      );
+    event.publicPayload.traceHardware = { ...pending.origin, step: "choose" };
+  }
   const input = { ...cp.input, ...buildAiDecisionInputDto(cp.input) };
   resetResidentPlanPortfolioMemory();
   restoreAiRuntimeCheckpoint(

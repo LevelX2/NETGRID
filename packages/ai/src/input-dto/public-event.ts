@@ -1,6 +1,8 @@
 import {
   isCardDefinitionId,
   isMatchEventId,
+  isRunId,
+  isTraceId,
   isPublicResolvedGameEffectId,
   type AiPublicEvent,
   type PublicResolvedGameEffect,
@@ -8,6 +10,10 @@ import {
 } from "@netgrid/shared";
 import {
   sanitizeAllowedPrimitiveRecord,
+  isExistingRunServerId,
+  isNonNegativeSafeInteger,
+  isPositiveSafeInteger,
+  isPlainObjectRecord,
   sanitizeStringArray,
   sanitizeNumberRecord,
 } from "./values";
@@ -312,6 +318,31 @@ function sanitizePublicPayload(
     payload,
     PUBLIC_PAYLOAD_PRIMITIVE_KEYS,
   );
+  // The completed Trace and a simultaneous run-end effect can have different
+  // sources. Corp Defense consumes only the public opening receipt, not the
+  // generic event source or later trash/protection details.
+  const traceHardware = payload.traceHardware;
+  if (
+    side === "corp" &&
+    isPlainObjectRecord(traceHardware) &&
+    traceHardware.step === "choose" &&
+    isTraceId(traceHardware.traceId) &&
+    isRunId(traceHardware.runId) &&
+    isExistingRunServerId(traceHardware.serverId) &&
+    isNonNegativeSafeInteger(traceHardware.subroutineIndex) &&
+    isCardDefinitionId(traceHardware.sourceDefinitionId) &&
+    isPositiveSafeInteger(traceHardware.printedDamageAmount)
+  ) {
+    result.traceHardware = {
+      step: traceHardware.step,
+      traceId: traceHardware.traceId,
+      runId: traceHardware.runId,
+      serverId: traceHardware.serverId,
+      subroutineIndex: traceHardware.subroutineIndex,
+      sourceDefinitionId: traceHardware.sourceDefinitionId,
+      printedDamageAmount: traceHardware.printedDamageAmount,
+    };
+  }
   // The Runner's public pass opened the Corp's choice. Do not copy the
   // Runner's private options, selection, or hidden-resource identity.
   if (
