@@ -7,9 +7,10 @@ import { payloadBooleanValue, payloadNumberValue } from "./payload";
 export function cardRunOpening(event: PublicGameEvent) {
   const p = event.publicPayload;
   const action = p.actionType ?? event.type;
-  const required = action === "start_run" && p.requiredInstallRun === "start";
+  const direct = action === "start_run" &&
+    (p.requiredInstallRun === "start" || p.runnerEndRunPairStarted === true);
   const played = action === "play_event" && p.runnerEventRun === true;
-  if (!required && !played) {
+  if (!direct && !played) {
     if (action !== "resolve_choice" || p.sourceDefinitionId !== SOCIAL_ENGINEERING_ID ||
         payloadBooleanValue(p, "autoPassChosenIce") !== true) return;
     const position = payloadNumberValue(p, "chosenIcePosition");
@@ -21,16 +22,16 @@ export function cardRunOpening(event: PublicGameEvent) {
   const current = (p.resolvedEffects ?? []).filter(e =>
     e.visibility === "public" && e.runId === event.stateVersionAfter,
   );
-  const start = required ? undefined : current.find(e => e.kind === "start_run");
+  const start = direct ? undefined : current.find(e => e.kind === "start_run");
   if (start && (!start.serverId || start.serverId !== p.serverId))
     throw Error("chronicle_card_run_start_unbound");
   const roll = current.find(e => e.reason === "cyber_psychosis_run_die");
-  if (roll && (!isRunId(roll.runId) || (!required && !start) ||
+  if (roll && (!isRunId(roll.runId) || (!direct && !start) ||
       !roll.serverId || !roll.attackedServerId ||
       roll.attackedServerId !== p.serverId || roll.kind !== "counter_change"))
     throw Error("chronicle_card_run_die_unbound");
   const redirectedFrom = roll && roll.serverId !== roll.attackedServerId
     ? roll.serverId : undefined;
   return { start, roll, redirectedFrom, ended: start?.endedRun === true ||
-    (required && p.result === "ended") };
+    (direct && p.result === "ended") };
 }

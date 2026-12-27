@@ -513,16 +513,14 @@ export function formatSemanticChronicleEvent(
     context.accessContext &&
     (actionType === "steal_agenda" || actionType === "trash_accessed_card")
   ) {
-    explicitTitle = translate(
-      actionType === "steal_agenda"
-        ? actor === side
-          ? "event.cardAccessedAndStolenYou"
-          : "event.cardAccessedAndStolenOther"
-        : actor === side
-          ? "event.cardAccessedAndTrashedYou"
-          : "event.cardAccessedAndTrashedOther",
-      { position: accessPosition, subject, card: cardTitle, server },
-    );
+    const groupedAccess = payload.serverId !== undefined && payload.serverId === context.runGroupServerId;
+    const stolen = actionType === "steal_agenda";
+    const key = groupedAccess
+      ? stolen ? "event.groupedCardAccessedAndStolen" : "event.groupedCardAccessedAndTrashed"
+      : stolen
+        ? actor === side ? "event.cardAccessedAndStolenYou" : "event.cardAccessedAndStolenOther"
+        : actor === side ? "event.cardAccessedAndTrashedYou" : "event.cardAccessedAndTrashedOther";
+    explicitTitle = translate(key, { position: accessPosition, subject, card: cardTitle, server });
     detailChips = [
       ...(numberedAccess && accessNumber !== undefined
         ? [
@@ -533,7 +531,7 @@ export function formatSemanticChronicleEvent(
           ]
         : []),
       cardTitle,
-      server,
+      ...(groupedAccess ? [] : [server]),
     ];
   } else if (
     actionType === "resolve_choice" &&
@@ -1147,8 +1145,10 @@ export function formatSemanticChronicleEvent(
   );
   if (installedIceProtection) result.title = installedIceProtection;
   const virusRemovalTitle = selectiveVirusRemovalChronicle(event, context);
-  const aubreyTitle = aubreyRunPairChronicle(event, context);
-  if (aubreyTitle) result.title = aubreyTitle;
+  const pair = aubreyRunPairChronicle(
+    event, context, actionType === "resolve_choice" && !!(detail?.title || explicitTitle),
+  );
+  if (pair?.title) result.title = pair.title;
   const sabotageTitle = counterSabotageChronicle(event, context);
   if (sabotageTitle) result.title = sabotageTitle;
   const recallTitle = runnerTitleRecallChronicle(event, context);
@@ -1264,7 +1264,8 @@ export function formatSemanticChronicleEvent(
     if (source)
       supplemented.title += ` ${translate("details.mandatoryRunOnlyReceipt", { source })}`;
   }
-  if (opening?.ended && opening.roll?.dieRoll !== 3)
+  if (pair?.outcomes.length) supplemented.title += " " + pair.outcomes.join(" ");
+  if (!pair && opening?.ended && opening.roll?.dieRoll !== 3)
     supplemented.title += " " + translate(
       payload.runBecameSuccessful ? "details.activatedRunCompleted" : "details.runEnded",
     );

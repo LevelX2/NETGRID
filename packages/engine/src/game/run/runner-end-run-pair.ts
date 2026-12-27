@@ -101,14 +101,20 @@ function canBegin(state: GameState, price: number) {
   );
 }
 
+function receiptSource(pair: Pick<Pair, "sourceDefinitionId" | "sourceAbilityId">) {
+  return {
+    runnerEndRunPairSourceDefinitionId: pair.sourceDefinitionId,
+    runnerEndRunPairSourceAbilityId: pair.sourceAbilityId,
+  };
+}
+
 function binding(
   pair: Pick<Pair, "sourceCardId" | "sourceDefinitionId" | "sourceAbilityId">,
 ) {
   return {
     cardId: pair.sourceCardId,
     sourceDefinitionId: pair.sourceDefinitionId,
-    runnerEndRunPairSourceDefinitionId: pair.sourceDefinitionId,
-    runnerEndRunPairSourceAbilityId: pair.sourceAbilityId,
+    ...receiptSource(pair),
   };
 }
 
@@ -380,7 +386,8 @@ export function recordRunnerEndRunPairResult(
   delete pair.activeRunId;
   action.payload = {
     ...action.payload,
-    ...binding(pair),
+    // The final action still owns its card (e.g. the stolen agenda).
+    ...receiptSource(pair),
     runnerEndRunPairReceipt: "result",
     runnerEndRunPairOrdinal: pair.outcomes.length,
     runnerEndRunPairRunSuccessful: successful,
@@ -411,7 +418,7 @@ function applyDebt(
   });
   action.payload = {
     ...action.payload,
-    ...binding(pair),
+    ...receiptSource(pair),
     runnerEndRunPairCompleted: true,
     runnerEndRunPairBlocked: blocked,
     runnerEndRunPairSuccessfulRuns: pair.outcomes.filter(Boolean).length,

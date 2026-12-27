@@ -73,7 +73,7 @@ function render(
   events: PublicGameEvent[],
   side: Side,
   locale: keyof typeof messages,
-  detailMode: "simple" | "full",
+  detailMode: "simple" | "medium" | "full",
 ) {
   const cards = presentation(locale);
   return accessibleCreditText(
@@ -130,9 +130,13 @@ it.each(["apply", "pass"] as const)(
           -1,
         )!;
         const resultEvent = getPlayerView(result, side).publicEvents.at(-1)!;
-        for (const mode of ["simple", "full"] as const) {
+        for (const mode of ["simple", "medium", "full"] as const) {
+          const opening = render([offeredEvent], side, locale, mode);
+          expect(opening.split(origin), opening).toHaveLength(2);
+          const combined = render([offeredEvent, resultEvent], side, locale, mode);
+          expect(combined.split(origin), combined).toHaveLength(decision === "apply" ? 3 : 2);
           if (decision === "apply") {
-            const opening = render([offeredEvent], side, locale, mode);
+            expect(combined.split(destination), combined).toHaveLength(2);
             expect(opening).toContain(source);
             expect(opening).toMatch(
               /Entscheidung steht noch aus|decision is pending|décision est en attente/u,
@@ -142,7 +146,7 @@ it.each(["apply", "pass"] as const)(
           expect(visible).toContain(source);
           expect(visible).toContain(origin);
           if (decision === "apply") {
-            expect(visible).toContain(destination);
+            expect(visible.split(destination), visible).toHaveLength(2);
             expect(visible).toMatch(
               /lenkt den Run|redirected the run|redirigé le piratage/u,
             );

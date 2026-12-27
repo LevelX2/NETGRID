@@ -429,7 +429,8 @@ export function startRun(
         (legalAction.runEncounterProjectionQuote || legalAction.runnerPrepaidRunQuote)) ||
       (legalAction.type === "play_event" && legalAction.payload?.runnerEventRun === true) ||
       (legalAction.type === "resolve_choice" && legalAction.payload?.autoPassChosenIce === true) ||
-      (legalAction.type === "start_run" && legalAction.payload?.requiredInstallRun === "start")
+      (legalAction.type === "start_run" &&
+        (legalAction.payload?.requiredInstallRun === "start" || legalAction.payload?.runnerEndRunPairStarted === true))
     )
       legalAction.cardRunStart = {
         runId: state.run.runId,

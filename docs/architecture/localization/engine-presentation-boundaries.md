@@ -743,6 +743,21 @@ Archivzugriff erlaubt im Titel nur die öffentliche Quelle der Pflichtaktion,
 keine Kartendetails aus dem Zugriff. Auch das Tonsignal unterscheidet
 bei der Pflichtaktion Beginn, Sofortabbruch und sofortigen Erfolg.
 
+Beim Run-Paar am Zugende erhält jeder Start einen eigenen Kopf, auch
+wenn beide Runs dasselbe Fort angreifen. Die Ordnungszahl bleibt beim
+Start und beim getrennten Ergebnis sichtbar. Bei einem sofortigen Ende
+folgt der Ausgang nach Wurf und Zahlungen. Erst der Abschluss des Paars
+benennt die Aktionsschuld. Ein isoliertes Ergebnis nennt sein Fort.
+Bei einer Umleitung bleiben Ansage und tatsächliches Ziel unterscheidbar.
+Fällt das Ergebnis mit einer Auswahl zusammen, stehen die Entscheidung
+und ihre tatsächlichen Kosten vor dem Ausgang und der Aktionsschuld.
+Eine angebotene Umleitung und der Verzicht darauf verwenden das Fort
+im passenden Run-Kopf. Nach einem Wechsel nennt die Entscheidung den
+Ausgangsort und der neue Kopf das Ziel. Der Einzelhinweis nennt beides.
+Ein gemeinsamer Eintrag für Zugriff und Diebstahl oder Trash lässt die
+Ortsangabe nur bei übereinstimmender Fortkennung im Kopf weg. Position,
+Karte und Ergebnis bleiben sichtbar.
+
 Bei `deflect_run` benennt die Chronik die Wahl der Korp, ihren Preis
 und die spätere Entscheidung getrennt. Auch ein obligatorisches Ziel
 ohne Zahlung, ein automatischer Wechsel und eine ausgebliebene Umleitung

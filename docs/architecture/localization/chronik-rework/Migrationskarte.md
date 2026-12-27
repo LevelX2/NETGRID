@@ -183,8 +183,21 @@ Die Tests
 Pflichtaktionen, Schaden und Flatline. `chronicle-localization.test.ts`
 hält einen zweiten Start auch bei gleichem Fort getrennt.
 
-Weitere Prüfpfade sind zusätzliche Aktionen, das Run-Paar, Zugriffe,
-Fortwechsel und eigenständige Karteneffekte.
+**Run-Paar am Zugende (04a.12.4f.3).** Die Zuggrenze aus 02a bleibt
+erhalten. `runner-end-run-pair.ts` ergänzt die eigene Quelle beim
+Ergebnis und bei der Aktionsschuld. `chronicle-aubrey-run-pair.ts`
+unterscheidet Start, Ausgang und Abschluss. Die native Gegenprobe in
+`chrysalid-matrix-aubrey-run-pair.test.tsx` verbindet beide Archiv-Runs,
+ICE, Wurf, Sofortabbruch, blockierten zweiten Start und die getrennte
+Zuordnung der gestohlenen Agenda oder getrashten Karte beim Zugriff im
+ersten und im zweiten Run. In beiden Runs belegt die Entscheidung zum
+Umlenken oder zur Zahlung für die Tags auch beim sofortigen Ende ihren
+eigenen Ausgang. `siren-chronicle.test.tsx` prüft Angebot und Antwort
+mit und ohne Fortwechsel. Die synthetische Mehrfachzugriffsprobe in
+`chronicle-localization.test.ts` erhält Positionsnummer und fremdes Ziel.
+
+Weitere Prüfpfade sind zusätzliche Aktionen, Zugriffe, Fortwechsel und
+eigenständige Karteneffekte.
 
 **Fort und Position bei Begegnungskosten (04a.12.4b → 12.2).** In
 `chronicle-encounter-tax.test.tsx` löst das Aktivieren von 535 im ersten

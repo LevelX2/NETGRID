@@ -149,6 +149,8 @@ export function chronicleResolveChoiceBelongsToRunPayload(
   if (
     payload.startOfRunRedirectDecision === "apply" ||
     payload.startOfRunRedirectDecision === "pass" ||
+    payload.scoredRunStartTollStatus === "paid" ||
+    payload.scoredRunStartTollStatus === "ended" ||
     payload.socialEngineeringRun === true ||
     chroniclePayloadTargetBoolean(payload, "autoPassChosenIce") === true ||
     typeof payload.traceStep === "string" ||

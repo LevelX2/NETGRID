@@ -1923,6 +1923,28 @@ describe("semantic chronicle localization", () => {
       "Die Runner-KI: Karte 2 von 2: in F&E auf PAD Campaign zugegriffen und die Karte getrasht.",
     );
     expect(trashedItem.visibility).toBe("public");
+    for (const locale of ["de", "en", "fr"] as const) {
+      const t = translate(locale);
+      for (const side of ["corp", "runner"] as const)
+        for (const outcome of [stolen, trashed]) {
+          const accessContext = plan.accessContextByOutcomeEventId[outcome.eventId]!;
+          const context = { translate: t, accessContext };
+          const standalone = formatChronicleEvent(outcome, side, context);
+          const unbound = formatChronicleEvent(outcome, side, { ...context, runGroupServerId: "rd" });
+          expect(unbound.title).toBe(standalone.title);
+          const bound = {
+            ...outcome, publicPayload: { ...outcome.publicPayload, serverId: "rd" as const },
+          };
+          const different = formatChronicleEvent(bound, side, { ...context, runGroupServerId: "hq" });
+          expect(different.title).toBe(standalone.title);
+          expect(different.title).toContain(t("server.rd"));
+          const grouped = formatChronicleEvent(bound, side, { ...context, runGroupServerId: "rd" });
+          expect(grouped.title).not.toContain(t("server.rd"));
+          expect(grouped.chips).not.toContain(t("server.rd"));
+          expect(grouped.title).toContain(t("access.cardPosition", { number: accessContext.number, total: 2 }));
+          expect(grouped.title).toContain(outcome.publicPayload.title);
+        }
+    }
   });
 
   it.each(["de", "en", "fr"] as const)(

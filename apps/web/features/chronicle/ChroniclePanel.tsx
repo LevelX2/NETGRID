@@ -916,6 +916,7 @@ function chronicleActionCompletesRun(
     (effect) => effect.kind === "start_run" && effect.visibility === "public" &&
       effect.runId === event.stateVersionAfter && effect.endedRun,
   )) return true;
+  if (event.publicPayload.runnerEndRunPairReceipt === "result") return true;
   if (actionType === "start_run" && event.publicPayload.result === "ended")
     return true;
   if (event.publicPayload.encounterTaxServerId && event.publicPayload.result === "ended")

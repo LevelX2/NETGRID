@@ -27,6 +27,8 @@ export function formatChronicleEvent(
     hasRunPaymentContext(event) ||
     opening?.roll || opening?.ended ||
     event.publicPayload.requiredInstallRun === "start" ||
+    event.publicPayload.runnerEndRunPairReceipt !== undefined ||
+    event.publicPayload.runnerEndRunPairCompleted === true ||
     event.publicPayload.encounterTaxServerId !== undefined ||
     ((event.publicPayload.actionType ?? event.type) === "jack_out" &&
       (event.publicPayload.jackOutIcePosition !== undefined ||

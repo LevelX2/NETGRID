@@ -409,6 +409,19 @@ Effekt. Bei einem Pflicht-Run nach Installation ist bereits die Handlung
 Archivzugriff. Der Sichtschutz des Zugriffs bleibt bestehen. Das
 installierte Programm ist über `sourceDefinitionId` öffentlich bekannt.
 
+### Zwei aufeinanderfolgende Runs am Zugende
+
+Bei einem Run-Paar hält die direkte Starthandlung das angegriffene Fort
+ebenso bis zum Sofortende fest. `runnerEndRunPairLaunchServerId` benennt
+die Ansage, `serverId` beim Start das tatsächliche Ziel und
+`runnerEndRunPairResultServerId` beim Abschluss das Ergebnisfort.
+`runnerEndRunPairRunId` und die Ordinalzahl unterscheiden beide Runs.
+
+Ein Ergebnis oder eine Aktionsschuld ergänzt die auslösende Handlung
+über `runnerEndRunPairSourceDefinitionId`. Die allgemeine Kartenkennung
+und Quelle bleiben bei der Handlung. Beim Stehlen bleibt also die Agenda
+die gestohlene Karte, auch wenn dieselbe Aktion den zweiten Run beendet.
+
 ### Aktivierter Run mit geänderter ICE-Stärke
 
 Bei einem aktivierten Run mit gebundener Begegnungsstärke nennt der

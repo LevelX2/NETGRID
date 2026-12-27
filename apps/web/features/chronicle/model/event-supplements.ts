@@ -1139,8 +1139,12 @@ export function chronicleEventSupplement(
     const origin = s("originalServerLabel");
     if (!ids.length || sources.some((source) => !source) || !origin)
       throw Error("chronicle_run_redirect_offer_missing");
+    const namedOrigin = p.originalServerId && (
+      p.originalServerId === context.runGroupServerId ||
+      ((p.actionType ?? event.type) === "start_run" && p.originalServerId === p.serverId)
+    );
     outcomes.push(
-      t("details.runRedirectOffered", {
+      t(namedOrigin ? "details.groupedRunRedirectOffered" : "details.runRedirectOffered", {
         source: sources.join(", "),
         origin: chronicleServerLabel(origin, t),
       }),
@@ -1617,7 +1621,7 @@ export function chronicleEventSupplement(
       server: s("selectedTargetServerLabel") ?? t("server.newRemote"),
       number: n("selectedTargetIcePosition")!,
     });
-  else if (s("selectedServerLabel"))
+  else if (s("selectedServerLabel") && p.startOfRunRedirectDecision !== "apply")
     add("selectedServer", { server: s("selectedServerLabel")! });
   if (n("exposedIndex") !== undefined)
     add("exposedPosition", {

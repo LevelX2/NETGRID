@@ -18,7 +18,8 @@ export function runStartRedirectDetail(
     if (!ids.length || sources.some((source) => !source))
       throw Error("chronicle_run_redirect_sources_missing");
     return say(
-      "runRedirectDeclined",
+      p.originalServerId && p.originalServerId === facts.context.runGroupServerId
+        ? "groupedRunRedirectDeclined" : "runRedirectDeclined",
       {
         source: sources.join(", "),
         origin: chronicleServerLabel(origin, t),
@@ -40,7 +41,8 @@ export function runStartRedirectDetail(
   )
     throw Error("chronicle_run_redirect_result_missing");
   return say(
-    "runRedirectApplied",
+    p.selectedServerId && p.selectedServerId === facts.context.runGroupServerId
+      ? "groupedRunRedirectApplied" : "runRedirectApplied",
     {
       origin: chronicleServerLabel(origin, t),
       destination: chronicleServerLabel(destination, t),
