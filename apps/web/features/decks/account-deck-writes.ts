@@ -78,6 +78,11 @@ export function createAccountDeckWrites(options: AccountDeckWritesOptions) {
       records = [...loaded];
       ready = true;
     },
+    savedDeck(deckId: string): EditableDeck | undefined {
+      return options.isCurrent()
+        ? records.find((record) => record.cloudDeckId === deckId)?.deck
+        : undefined;
+    },
     save(deck: EditableDeck): Promise<EditableDeck | null> {
       const submitted = structuredClone(deck);
       const submittedFingerprint = deckFingerprint(submitted);

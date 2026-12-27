@@ -23,6 +23,23 @@ legal deck for each required side. A selected legal version can be
 registered at the end of the agreed build time. An incomplete selection
 blocks play until you agree to extend or cancel.
 
+The deck editor's **My decks** and **Sealed** navigation lets you return to
+any available preparation without changing its pool. Each preparation keeps
+its selected draft, list/table view and filters for the current account
+session. If a draft has unsaved changes, choose Save and switch, Discard, or
+Stay. A failed save keeps the draft open. A running build timer continues
+while you are elsewhere; return through the editor or My Games.
+
+The compact Sealed status bar shows your pool, side, series/build phase,
+remaining synchronous build time, deck size and (for Corporation) agenda
+points. Saving a draft is not registration: the separate action selects a
+version for the deadline, while the single registration action locks a
+legal version. You may withdraw a registration while its build phase still
+allows it. A personal library copy is created only on explicit request.
+Registration reasons and errors appear beside the action in both list and
+table views. An existing personal-library draft cannot prevent an otherwise
+ready Sealed encounter from starting.
+
 While the initial decks are still being built, choose **Cancel preparation**
 to free the storage slot. In a two-player encounter both players must
 confirm before either slot is released. In solo play you decide. Once all

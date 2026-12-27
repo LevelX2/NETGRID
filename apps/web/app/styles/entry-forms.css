@@ -1045,3 +1045,43 @@
 .joinConsole {
   grid-template-columns: 1fr;
 }
+
+/* Sealed has stacked groups, not the label/value grid used by Constructed. */
+.matchStartSection.sealedMatchSection,
+.matchStartSection.sealedEditorHeader {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 6px;
+}
+
+:is(.sealedMatchSection, .sealedEditorHeader) > .deckActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  align-items: center;
+}
+
+:is(.sealedMatchSection, .sealedEditorHeader) .button {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 36px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+:is(.sealedMatchSection, .sealedEditorHeader) :is(p, h2, h3) {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.sealedMatchSection select {
+  max-width: 100%;
+}
+
+.sealedMatchSection.sealedPlaySection {
+  padding: 8px 0;
+}

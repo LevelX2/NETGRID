@@ -1,0 +1,154 @@
+"use client";
+
+import { useEffect, useRef, type ReactNode } from "react";
+import { useTranslations } from "use-intl/react";
+import { classicFormatProfile, type SealedSessionView } from "@netgrid/decks";
+import type { CatalogDeckCard } from "../catalog/catalog-types";
+import { ServerCountdown } from "../match-session/MatchInterruptionNotice";
+import { deckAgendaStatusForEditor } from "./deck-editor-model";
+import type { EditableDeck } from "./deck-table-model";
+
+/** Compact participant-only context, shared by list and table.
+ * The countdown is the existing server-anchored display, not a local timer authority. */
+export function SealedEditorStatus({
+  view,
+  selected,
+  cardDetailsById,
+  roundNumber,
+  actions,
+}: {
+  view: SealedSessionView;
+  selected: EditableDeck | null;
+  cardDetailsById: Record<string, CatalogDeckCard>;
+  roundNumber?: number;
+  actions?: ReactNode;
+}) {
+  const t = useTranslations("Sealed");
+  const barRef = useRef<HTMLDivElement>(null);
+
+  // The navigation wraps at narrow viewports and is optionally non-sticky.
+  // Reserve its actual height instead of a fixed pixel guess.
+  useEffect(() => {
+    const bar = barRef.current;
+    const workspace = bar?.closest<HTMLElement>(".sealedEditorWorkspace");
+    const shell = workspace?.closest<HTMLElement>(".setup");
+    const nav = shell?.querySelector<HTMLElement>(".entryTabs");
+    if (!bar || !workspace) return;
+    const measure = () => {
+      const navStyle = nav && getComputedStyle(nav);
+      const navHeight =
+        nav && navStyle?.position === "sticky"
+          ? (Number.parseFloat(navStyle.top) || 0) +
+            nav.getBoundingClientRect().height
+          : 0;
+      workspace.style.setProperty("--sealed-nav-bottom", `${navHeight}px`);
+      workspace.style.setProperty(
+        "--sealed-status-bottom",
+        `${navHeight + bar.getBoundingClientRect().height}px`,
+      );
+    };
+    measure();
+    const observer =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(measure)
+        : undefined;
+    observer?.observe(bar);
+    if (nav) observer?.observe(nav);
+    const topbar = shell?.closest(".app")?.querySelector(".topbar");
+    if (topbar) observer?.observe(topbar);
+    const app = shell?.closest(".app");
+    const mutation = new MutationObserver(measure);
+    if (app)
+      mutation.observe(app, { attributes: true, attributeFilter: ["class"] });
+    if (nav)
+      mutation.observe(nav, { attributes: true, attributeFilter: ["style"] });
+    window.addEventListener("resize", measure);
+    return () => {
+      observer?.disconnect();
+      mutation.disconnect();
+      window.removeEventListener("resize", measure);
+      workspace.style.removeProperty("--sealed-nav-bottom");
+      workspace.style.removeProperty("--sealed-status-bottom");
+    };
+  }, []);
+
+  const build = view.build;
+  const poolVisible = !build || build.poolVisible;
+  const draft = poolVisible ? selected : null;
+  const side = draft?.side ?? build?.nextSide ?? view.initialSide;
+  const planned = build?.settings.gamesPlanned ?? 1;
+  const round = roundNumber ?? (build?.phase === "between" ? undefined : 1);
+  const agenda = deckAgendaStatusForEditor(draft, cardDetailsById);
+  const count =
+    draft?.cards.reduce((sum, entry) => sum + entry.quantity, 0) ?? 0;
+  const minimum = classicFormatProfile(view.recipe.rulesFormatId)
+    .minimumDeckCards[side];
+  const activeClock =
+    build?.settings.timing === "sync" &&
+    build.state === "building" &&
+    build.deadlineAt &&
+    view.serverTime;
+  return (
+    <div
+      className="sealedStatusBar"
+      role="group"
+      ref={barRef}
+      aria-label={t("statusLabel")}
+      data-testid="sealed-editor-status"
+    >
+      <strong>{t("statusMode")}</strong>
+      {poolVisible && view.poolId ? (
+        <span className="sealedStatusPool">
+          {t("statusPool", { id: view.sessionId.slice(-8) })}
+        </span>
+      ) : null}
+      <span>{t(side)}</span>
+      <span>
+        {round !== undefined
+          ? t("statusRound", { round, total: planned })
+          : t("statusNextRound", { total: planned })}
+      </span>
+      <span>
+        {build
+          ? t(`statusPhase.${build.phase}`) +
+            " · " +
+            t(`statusState.${build.state}`)
+          : t(view.status)}
+      </span>
+      {activeClock ? (
+        <span
+          className="sealedStatusClock"
+          data-testid="sealed-build-remaining"
+        >
+          {t("statusClock")}:{" "}
+          <ServerCountdown
+            deadline={build.deadlineAt!}
+            serverTime={view.serverTime!}
+          />
+        </span>
+      ) : build?.settings.timing === "async" ? (
+        <span>{t("statusAsync")}</span>
+      ) : null}
+      {draft ? (
+        <>
+          <span className="sealedStatusDeckName" title={draft.name}>
+            {draft.name}
+          </span>
+          <span>{t("statusProgress", { count, minimum })}</span>
+          {agenda ? (
+            <span>
+              {agenda.agendaPoints === null ||
+              agenda.minimumAgendaPoints === null
+                ? t("statusAgendaUnknown")
+                : t("statusAgenda", {
+                    points: agenda.agendaPoints,
+                    minimum: agenda.minimumAgendaPoints,
+                  })}
+            </span>
+          ) : null}
+        </>
+      ) : null}
+      {actions ? <div className="sealedStatusActions">{actions}</div> : null}
+    </div>
+  );
+}

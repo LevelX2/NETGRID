@@ -141,7 +141,10 @@ export function SealedStartPanel({
       locale
     ] ?? id;
   return (
-    <section className="matchStartSection" aria-label={t("recipeTitle")}>
+    <section
+      className="matchStartSection sealedMatchSection"
+      aria-label={t("recipeTitle")}
+    >
       <h3>{t("recipeTitle")}</h3>
       <p className="meta">{t("preparationOnly")}</p>
       {!csrf ? <p role="status">{t("accountRequired")}</p> : null}
