@@ -57,12 +57,12 @@ export function additionalRunActionReceipt(
 
 /** The grant is spent on the declared fort. A die can change the attacked
  * fort afterwards. Present the grant before any roll or immediate result. */
-export function reservedRunStartTitle(
+export function reservedRunActionReceipt(
   event: PublicGameEvent,
   context: Omit<ChronicleContext, "side"> & { translate: ChronicleTranslate },
   opening: NonNullable<ReturnType<typeof cardRunOpening>>,
-  actionTitle: string,
-): string {
+) {
+  const ownTitle = (text: string) => ({ text, replacesTitle: true });
   const p = event.publicPayload;
   const t = context.translate;
   const declared = opening.redirectedFrom ?? p.serverId;
@@ -82,35 +82,36 @@ export function reservedRunStartTitle(
     const remaining = p.distinctFortRunRemaining;
     if (typeof ordinal !== "number" || typeof remaining !== "number")
       throw Error("chronicle_reserved_run_count_unbound");
-    return t(opening.redirectedFrom ? "details.runnerProgrammeDeclared" :
+    return ownTitle(t(opening.redirectedFrom ? "details.runnerProgrammeDeclared" :
       grouped ? "details.groupedRunnerProgrammeRun" : "details.runnerProgrammeRun", {
       title: name(p.runnerConnectionProgrammeDefinitionId),
       ordinal, remaining, server: target(p.distinctFortRunServerId),
-    });
+    }));
   }
   if (p.storedAccessTrashStage === "run_started")
-    return t(grouped ? "details.groupedStoredAccessTrashRun" : "details.storedAccessTrashRun", {
+    return ownTitle(t(grouped ? "details.groupedStoredAccessTrashRun" : "details.storedAccessTrashRun", {
       title: name(p.storedAccessTrashSourceDefinitionId), server: target(p.storedAccessTrashServerId),
-    });
+    }));
   if (opening.restriction)
-    return t(grouped ? "details.groupedHardwareTrashRunStarted" : "details.hardwareTrashRunStarted", {
+    return ownTitle(t(grouped ? "details.groupedHardwareTrashRunStarted" : "details.hardwareTrashRunStarted", {
       source: name(opening.restriction.sourceDefinitionId), server: target(opening.restriction.serverId),
-    });
+    }));
   const sacrifice = p.resourceSacrificeRemoteRun;
   if (sacrifice && sacrifice.stage !== "banked") {
     target(sacrifice.serverId);
-    return chronicleResourceSacrificeRemoteRun(p, context).join(" ");
+    return ownTitle(chronicleResourceSacrificeRemoteRun(p, context).join(" "));
   }
   const marker = p.strengthMarkerCentralRun;
   if (marker && marker.stage !== "banked") {
     const source = name(marker.sourceDefinitionId);
     const server = target(marker.serverId);
     if (marker.stage === "spent")
-      return t(grouped ? "details.groupedStrengthMarkerCentralRunSpent" : "details.strengthMarkerCentralRunSpent",
-        { source, server });
-    return actionTitle + " " + t("details.strengthMarkerCentralRun", {
+      return ownTitle(t(grouped ? "details.groupedStrengthMarkerCentralRunSpent" : "details.strengthMarkerCentralRunSpent",
+        { source, server }));
+    // The marker names the breaker. The ordinary declaration supplies the fort.
+    return { text: t("details.strengthMarkerCentralRun", {
       source, breaker: name(marker.breakerDefinitionId),
-    });
+    }) };
   }
-  return actionTitle;
+  throw Error("chronicle_reserved_run_grant_missing");
 }

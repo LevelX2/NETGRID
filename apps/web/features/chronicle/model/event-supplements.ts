@@ -66,7 +66,7 @@ export function chronicleEventSupplement(
     replaceGenericTitle: boolean;
     rezPaymentPresentedInTitle?: boolean;
     reportedInstallCost?: number;
-    runActionReceipt?: string;
+    runActionReceipt?: { text: string; replacesTitle?: boolean };
     runStartRoll?: PublicResolvedGameEffect;
     runStartTollOffer?: string;
     reportedTraceTrash?: boolean;
@@ -92,11 +92,21 @@ export function chronicleEventSupplement(
     );
   const outcomes: string[] = trashProtectionOutcomes(p, context);
   const beforeRun: string[] = [];
-  const runStartOutcomes = (p.actionType ?? event.type) === "jack_out"
+  const payments = (p.actionType ?? event.type) === "jack_out"
     ? []
     : runCreditPaymentText(event, name, t);
-  // The run tax is collected before the extra action is spent, even on resumption.
-  if (presentation.runActionReceipt) runStartOutcomes.push(presentation.runActionReceipt);
+  // A start tax is settled before the action is spent, also on resumption.
+  // A marker may then remove its breaker before the first run effect.
+  const grant = presentation.runActionReceipt;
+  const runStartOutcomes: string[] = [];
+  if (grant?.replacesTitle)
+    item = { ...item, title: [...payments, grant.text].join(" ") };
+  else {
+    runStartOutcomes.push(...payments);
+    if (grant) runStartOutcomes.push(grant.text);
+  }
+  const installation = chronicleAccessedIceInstallation(p, context, presentation.runStartRoll);
+  runStartOutcomes.push(...installation.beforeRun);
   const activation = activatedRun(event);
   const activatedSource = activation && name(activation.source);
   const loss = runStartLoss(event);
@@ -189,8 +199,6 @@ export function chronicleEventSupplement(
   }
 
   const discardOutcomes = chronicleFaceupCorpHqDiscards(p, context);
-  const installation = chronicleAccessedIceInstallation(p, context, presentation.runStartRoll);
-  beforeRun.push(...installation.beforeRun);
   const sacrificeRunOutcomes = p.resourceSacrificeRemoteRun?.stage === "banked"
     ? chronicleResourceSacrificeRemoteRun(p, context) : [];
   outcomes.push(...discardOutcomes, ...installation.lines, ...sacrificeRunOutcomes);

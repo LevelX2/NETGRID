@@ -1,5 +1,5 @@
 import { cardRunOpening } from "./card-run-opening";
-import { reservedRunStartTitle, additionalRunActionReceipt } from "./reserved-run-start";
+import { reservedRunActionReceipt, additionalRunActionReceipt } from "./reserved-run-start";
 import { runStartFunding } from "./run-credit-payment";
 import { paymentSupport } from "./payment-support";
 import { breakerPauseTitle, breakerPause } from "./breaker-payment";
@@ -1158,8 +1158,9 @@ export function formatSemanticChronicleEvent(
   );
   if (installedIceProtection) result.title = installedIceProtection;
   const virusRemovalTitle = selectiveVirusRemovalChronicle(event, context);
-  if (opening?.reserved)
-    result.title = reservedRunStartTitle(event, context, opening, result.title);
+  const runAction = opening?.reserved
+    ? reservedRunActionReceipt(event, context, opening)
+    : additionalRun;
   const pair = aubreyRunPairChronicle(
     event, context, actionType === "resolve_choice" && !!(detail?.title || explicitTitle),
   );
@@ -1220,7 +1221,7 @@ export function formatSemanticChronicleEvent(
       reportedTraceTrash: tracePayment?.reportsSourceTrash === true,
       rezPaymentPresentedInTitle: reportedRezPayment || runRezSurcharge !== undefined,
       ...(reportedInstallCost !== undefined ? { reportedInstallCost } : {}),
-      ...(additionalRun ? { runActionReceipt: additionalRun.text } : {}),
+      ...(runAction ? { runActionReceipt: runAction } : {}),
       ...(opening?.roll ? { runStartRoll: opening.roll } : {}),
       ...(runStartTollOffer ? { runStartTollOffer } : {}),
       replaceGenericTitle:

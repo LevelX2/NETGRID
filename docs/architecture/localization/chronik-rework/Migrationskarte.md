@@ -239,9 +239,15 @@ Hot-Plug Bay mit AutoCyph und die Fortsequenz von Headmaster schieben
 die Entscheidung auf. Auch ein nicht ausführbarer Pflicht-Run oder
 der Verfall einer Sequenz kann sie freigeben. Eine Sperre kann nur
 den Verzicht übrig lassen.
-Bei den Startgebühren (04a.12.4f.8) auch die Reihenfolge der
-reservierten Zahlungen von Markus, Rusty, Mateo und Jayne gegenüber
-dem Aufpreis aus `start-run-action-execution.ts` nachprüfen.
+
+**Reihenfolge beim Start (04a.12.4f.8).** `start-run-action-execution.ts`
+zieht den belegten Aufpreis ein, bevor die Zusatzaktion eingesetzt wird.
+`reservedRunActionReceipt` ordnet das angesagte Fort zu. Der direkte
+Stärkemarker ergänzt die normale Ansage und kann den Icebreaker vor dem
+Wurf entfernen. `chronicle-reserved-run.test.tsx` prüft die Zahlung für
+Markus, Rusty, Mateo, Jayne und Headmaster mit Umleitung und Abbruch,
+bei Markus zusätzlich nach der Finanzierung über Chiba. Eine Vorbereitung
+vor dem Run wird beim späteren Einsatz der Aktion nicht erneut bezahlt.
 
 **Fortfolge (04a.12.4f.7a).** `agenda-suite.test.ts` belegt für Pirate
 Broadcast den Sofortabschluss im leeren HQ, die erzwungenen Starts,

@@ -1,4 +1,5 @@
 import { bonusPosition } from "../../../../tests/fixtures/chronicle-bonus-run";
+import { addRezzedCorpRootForTest } from "../../../../packages/engine/src/test-fixtures/index-test-helpers";
 import { addRunnerHandCard } from "../../../../tests/cards/electronic-interference/fixture";
 import {
   installRunnerHardwareForTest, keepOnlyCorpArchivesCards, moveCorpCardToArchives,
@@ -47,9 +48,11 @@ function attempt(state: GameState, start: Start, die: number) {
 
 function check(
   state: GameState, start: Start, declared: string, sourceId: number | undefined, die: number, ordinal = 1,
+  taxed = false,
 ) {
   const after = attempt(state, start, die);
   const target = die === 1 ? "hq" : die === 2 ? "rd" : declared;
+  if (taxed) expect(after.runner.credits).toBe(state.runner.credits - 1);
   if (sourceId) expect(after.runner.clicks).toBe(state.runner.clicks);
   if (after.run) expect(after.run.attackedServerId).toBe(target);
   assertReplay(state, after);
@@ -76,6 +79,9 @@ function check(
         expect(p.runSpendingCap).toBeUndefined();
       }
     }
+    if (taxed) expect(p.runCreditPayments).toMatchObject([
+      { purpose: "startTax", amount: 1, poolCredits: 1, causeDefinitionIds: [544] },
+    ]);
     if (sourceId === 1061) expect(p).toMatchObject({
       distinctFortRunServerId: declared, distinctFortRunOrdinal: ordinal, distinctFortRunRemaining: 3 - ordinal,
     });
@@ -102,6 +108,14 @@ function check(
         if (grouped) expect(text).toContain(t("group.run", { server: label(target) }));
         if (target !== declared) expect(text.split(label(declared)), text).toHaveLength(2);
         const source = sourceId === undefined ? undefined : cards[sourceId]!.title;
+        if (taxed) {
+          const tax = cards[544]!.title;
+          const debit = t("event.breakerPaymentPoolOnly", { amount: 1 }).replace(/\.$/u, "");
+          expect(text.split(tax), text).toHaveLength(2);
+          expect(text.split(debit), text).toHaveLength(2);
+          expect(text.indexOf(debit), text).toBeGreaterThan(text.indexOf(tax));
+          expect(text.indexOf(source!), text).toBeGreaterThan(text.indexOf(debit));
+        }
         if (source) expect(text).toContain(source);
         else expect(text).not.toMatch(/Wilson|Link/u);
         if (sourceId === 399 || sourceId === 1050) {
@@ -311,42 +325,101 @@ it("binds the three programme actions to distinct declared forts", () => {
   assertReplay(f.state, three);
 });
 
-it.each([1, 3, 5])("keeps the programme declaration before die %i", die => {
-  check(beginProgramme(mainPosition().state), s => runOn(s, "archives"), "archives", 1061, die);
+function reservedRolls(...dice: number[]) {
+  return [
+    ...dice.map(die => ({ die, taxed: false })),
+    { die: 1, taxed: true },
+    { die: 3, taxed: true },
+  ];
+}
+
+function checkReservation(
+  state: GameState, start: Start, declared: string, source: number, { die, taxed }: { die: number; taxed: boolean },
+) {
+  if (taxed) addRezzedCorpRootForTest(state, 544, source === 1062 ? "r2" : "r1", "start-tax");
+  return check(state, start, declared, source, die, 1, taxed);
+}
+
+it.each(reservedRolls(1, 3, 5))("keeps the programme declaration before die $die (tax $taxed)", roll => {
+  checkReservation(beginProgramme(mainPosition().state), s => runOn(s, "archives"), "archives", 1061, roll);
 });
 
-it.each([0, 1, 2, 3])("identifies the stored trash action before die %i", die => {
-  check(rusty.bank(rusty.position().state), s => rusty.spend(s, "rd"), "rd", 1065, die);
+it.each(reservedRolls(0, 1, 2, 3))("identifies the stored trash action before die $die (tax $taxed)", roll => {
+  checkReservation(rusty.bank(rusty.position().state), s => rusty.spend(s, "rd"), "rd", 1065, roll);
 });
 
-it.each([0, 2, 3])("keeps the damage restriction on the paid action before die %i", die => {
+it.each(reservedRolls(0, 2, 3))("keeps the damage restriction on the paid action before die $die (tax $taxed)", roll => {
   const f = mateo.position();
-  check(mateo.bank(f.state, f.hardware), s => mateo.run(s, "archives"), "archives", 1064, die);
+  checkReservation(mateo.bank(f.state, f.hardware), s => mateo.run(s, "archives"), "archives", 1064, roll);
 });
 
 it.each([0, 1, 3])("keeps the ordinary start and die %i in the same entry", die => {
   check(mateo.position().state, s => mateo.run(s, "archives", false), "archives", undefined, die);
 });
 
-it.each([0, 1, 3])("identifies both central marker actions before die %i", die => {
+it.each(reservedRolls(0, 1, 3))("identifies both central marker actions before die $die (tax $taxed)", roll => {
   const f = markusFixture();
   const ready = apply(f.state, offer(f.state, "runner", a =>
     a.payload?.runnerAbility === "bank_strength_marker_central_run" && a.payload.targetCardId === f.breaker));
-  check(ready, s => apply(s, offer(s, "runner", a =>
-    a.payload?.strengthMarkerStoredGrant === true && a.payload.serverId === "rd")), "rd", 1059, die);
-  check(f.state, s => markusRun(s, f.markus, f.breaker), "rd", 1059, die);
+  checkReservation(ready, s => apply(s, offer(s, "runner", a =>
+    a.payload?.strengthMarkerStoredGrant === true && a.payload.serverId === "rd")), "rd", 1059, roll);
+  if (roll.taxed && roll.die === 3) {
+    const rig = getPlayerView(f.state, "runner").own.rig!;
+    f.state.cardInstances[f.breaker]!.strengthModifier -= rig.find(c => c.instanceId === f.breaker)!.strength!;
+  }
+  const after = checkReservation(f.state, s => markusRun(s, f.markus, f.breaker), "rd", 1059, roll);
+  if (roll.taxed && roll.die === 3) expect(after.runner.heap).toContain(f.breaker);
 });
 
-it.each([0, 1, 3])("identifies both remote resource actions before die %i", die => {
+it.each(reservedRolls(0, 1, 3))("identifies both remote resource actions before die $die (tax $taxed)", roll => {
   const f = jayne.jayneFixture({ otherResource: true });
   const remote = f.state.corp.servers.find(s => s.root.includes(f.remoteCard!))!.id;
   const ready = apply(f.state, offer(f.state, "runner", a =>
     a.payload?.runnerAbility === jayne.BANK && a.payload.targetCardId === f.sacrificed));
-  check(ready, s => apply(s, offer(s, "runner", a =>
-    a.payload?.resourceSacrificeStoredGrant === true && a.payload.serverId === remote)), remote, 1062, die);
-  check(f.state, s => apply(s, offer(s, "runner", a =>
+  checkReservation(ready, s => apply(s, offer(s, "runner", a =>
+    a.payload?.resourceSacrificeStoredGrant === true && a.payload.serverId === remote)), remote, 1062, roll);
+  checkReservation(f.state, s => apply(s, offer(s, "runner", a =>
     a.payload?.runnerAbility === jayne.RUN && a.payload.targetCardId === f.sacrificed && a.payload.serverId === remote)),
-    remote, 1062, die);
+    remote, 1062, roll);
+});
+
+it("waits for Chiba before applying the marker and spending the reserved action", () => {
+  const f = markusFixture();
+  const bank = "reserved-chiba";
+  addRunnerHandCard(f.state, bank, 191);
+  const state = apply(f.state, offer(f.state, "runner", a => a.type === "install_card" && a.source === bank));
+  addRezzedCorpRootForTest(state, 544, "r1", "start-tax");
+  state.runner.credits = 1;
+  const start = (s: GameState) => markusRun(s, f.markus, f.breaker);
+  const pending = start(state);
+  expect(pending.run).toBeUndefined();
+  expect(pending.cardInstances[f.breaker]).toEqual(state.cardInstances[f.breaker]);
+  const supported = apply(pending, offer(pending, "runner", a => a.source === bank));
+  const started = check(supported, start, "rd", 1059, 0, 1, true);
+  assertReplay(state, started);
+  for (const side of ["corp", "runner"] as const) {
+    const [opening, support, final] = getPlayerView(started, side).publicEvents.slice(-3);
+    expect(opening!.publicPayload.runnerCostPenaltySupportWindowOpened).toBe(true);
+    expect(opening!.publicPayload.runCreditPayments).toBeUndefined();
+    expect(opening!.publicPayload.strengthMarkerCentralRun).toBeUndefined();
+    expect(support!.publicPayload.runCreditPayments).toBeUndefined();
+    expect(final!.publicPayload.strengthMarkerCentralRun).toMatchObject({
+      sourceDefinitionId: 1059, breakerDefinitionId: 597, serverId: "rd",
+    });
+    expect(final!.publicPayload.strengthMarkerCentralRun?.stage).toBeUndefined();
+    for (const locale of ["de", "en", "fr"] as const) {
+      const t = createTranslator({
+        locale, messages: messages[locale], namespace: "Chronicle", onError(e) { throw e; },
+      }) as unknown as ChronicleTranslate;
+      const cards = Object.fromEntries(catalog.map(c => [
+        c.cardDefinitionId, { title: c.localizations?.[locale]?.title ?? c.title },
+      ]));
+      const title = formatChronicleEvent(opening!, side, { translate: t, cardPresentationsById: cards }).title;
+      expect(title).not.toContain(cards[1059]!.title);
+      expect(title).not.toContain(cards[597]!.title);
+      expect(title).not.toContain(cards[544]!.title);
+    }
+  }
 });
 
 it("trashes the breaker at negative strength before the run die interrupts the action", () => {
