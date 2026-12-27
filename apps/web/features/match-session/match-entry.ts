@@ -1,6 +1,8 @@
 import { fullStorageQuote } from "./MatchInterruptionNotice";
 import {
   sealedSoloReady,
+  sealedPvpReady,
+  sealedPvpStartPayload,
   sealedSoloStartPayload,
   type SealedSoloPreparation,
 } from "../match-start/sealed-play-model";
@@ -383,22 +385,35 @@ export function matchEntry({
         !accountSession.account ||
         !accountSession.csrfToken ||
         host.practice ||
-        !sealedSoloReady(view)
+        !(view.pvp ? sealedPvpReady(view) : sealedSoloReady(view))
       ) {
         onError("sealed_registration_invalid");
         return false;
       }
-      let created: CreateMatchResponse;
+      let created: CreateMatchResponse | { awaitingPeer: true };
+      const readyId = view.pvp
+        ? getAccountResumeReadyId?.(view.sessionId)
+        : undefined;
+      if (view.pvp && !readyId) {
+        onError("sealed_start_offline");
+        return false;
+      }
       try {
-        created = await postJson<CreateMatchResponse>(
+        created = await postJson<CreateMatchResponse | { awaitingPeer: true }>(
           "/api/matches",
-          sealedSoloStartPayload(
-            view,
-            corpBot,
-            displayName,
-            traceRulesProfile,
-            { playerClockMode, playerClockMinutes, playerClockGraceSeconds },
-          ),
+          view.pvp
+            ? sealedPvpStartPayload(view, readyId!, displayName)
+            : sealedSoloStartPayload(
+                view,
+                corpBot,
+                displayName,
+                traceRulesProfile,
+                {
+                  playerClockMode,
+                  playerClockMinutes,
+                  playerClockGraceSeconds,
+                },
+              ),
           accountSession.csrfToken,
         );
       } catch {
@@ -406,6 +421,10 @@ export function matchEntry({
         return false;
       }
       if (!request.isCurrent()) return false;
+      if ("awaitingPeer" in created) {
+        onError("sealed_start_awaiting_peer");
+        return false;
+      }
       if (created.error) {
         onError(created.error.code);
         return false;
@@ -414,9 +433,11 @@ export function matchEntry({
         !created.matchId ||
         created.hostSide !== view.initialSide ||
         created.mode !==
-          (view.initialSide === "runner"
-            ? "human_runner_vs_corp_ai"
-            : "human_corp_vs_runner_ai") ||
+          (view.pvp
+            ? "human_vs_human"
+            : view.initialSide === "runner"
+              ? "human_runner_vs_corp_ai"
+              : "human_corp_vs_runner_ai") ||
         !created.hostSessionToken
       ) {
         onError("sealed_start_failed");
@@ -483,6 +504,11 @@ export function matchEntry({
             csrfToken: accountSession.csrfToken,
           });
       if (!request.isCurrent()) return;
+      if ("awaitingPeer" in rejoined) {
+        setNotice(noticeT("resumeAwaitingPeer"));
+        void host.refreshStorageQuote?.();
+        return;
+      }
       if (rejoined.error) {
         setNotice(localizedUserError(rejoined.error));
         if (entry.matchInterruption) void host.refreshStorageQuote?.();

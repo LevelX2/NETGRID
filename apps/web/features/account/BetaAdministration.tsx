@@ -402,6 +402,26 @@ function SettingsForm({
             />
           </label>
         ))}
+        <label>
+          <span>{t("interruption.consciousStorageDays")}</span>
+          <input
+            type="number"
+            required
+            min={1}
+            max={3650}
+            step={1}
+            value={
+              Number.isFinite(values.consciousStorageDays)
+                ? values.consciousStorageDays
+                : ""
+            }
+            onChange={(event) =>
+              choose("consciousStorageDays", event.currentTarget.valueAsNumber)
+            }
+            data-testid="conscious-storage-days"
+          />
+        </label>
+        <p className="muted">{t("interruption.consciousStorageHelp")}</p>
         <p className="muted">{t("interruption.order")}</p>
       </fieldset>
       {invalid && (

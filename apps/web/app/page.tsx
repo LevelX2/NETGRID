@@ -58,6 +58,7 @@ import { openSeatReplay } from "../features/replay/replay-seat";
 import { usePlayerSession } from "../features/match-session/usePlayerSession";
 import { SessionStorageNotice } from "../features/match-session/SessionStorageNotice";
 import { sealedStartErrorKey } from "../features/match-start/sealed-play-model";
+import { SealedAccountPreparations } from "../features/match-start/SealedAccountPreparations";
 import { SealedStartPanel } from "../features/match-start/SealedStartPanel";
 import { SealedDeckEditor } from "../features/decks/SealedDeckEditor";
 import type { SealedSessionView } from "@netgrid/decks";
@@ -2418,6 +2419,35 @@ function GamePage({
       setInterruptionBusy(false);
     }
   };
+  const requestConsciousPause = () => {
+    if (
+      !session ||
+      !payload ||
+      payload.matchInterruption ||
+      payload.matchStatus !== "active"
+    )
+      return;
+    if (session.mode === "human_vs_human") {
+      void sendInterruptionAction("request");
+      return;
+    }
+    const version = payload.matchVersion;
+    setConfirmationDialog({
+      title: interruptionT("saveConscious"),
+      message: interruptionT("saveConsciousConfirm"),
+      confirmLabel: interruptionT("saveConscious"),
+      tone: "neutral",
+      onConfirm: async () => {
+        const current = sessionState.getSnapshot().view;
+        if (
+          current?.matchId === session.matchId &&
+          current.matchVersion === version
+        )
+          await sendInterruptionAction("request");
+        else setNotice(interruptionT("pauseChanged"));
+      },
+    });
+  };
   const pendingResumeMatch = useRef<string | null>(null);
   const previouslyActiveMatch = useRef<string | null>(null);
   useEffect(() => {
@@ -2452,7 +2482,14 @@ function GamePage({
     connection,
     returnToSavedGames,
   ]);
-  const safeMenu = !session && (entryTab === "games" || entryTab === "recent");
+  const sealedPvpMenu =
+    !session &&
+    entryTab === "decks" &&
+    ownSealedEditor?.session.pvp === true &&
+    ownSealedEditor.session.status === "registered";
+  const safeMenu =
+    !session &&
+    (entryTab === "games" || entryTab === "recent" || sealedPvpMenu);
   const waitingMatch =
     session &&
     payload?.matchInterruption?.status === "interrupted" &&
@@ -2466,13 +2503,19 @@ function GamePage({
     !confirmationDialog &&
     !optionsDialogOpen &&
     !selectedDeckDirty &&
-    (!matchEntryPending || matchEntryPending.kind === "rejoin") &&
+    !sealedDirty &&
+    (!matchEntryPending ||
+      matchEntryPending.kind === "rejoin" ||
+      (sealedPvpMenu && matchEntryPending.kind === "create")) &&
     (safeMenu || waitingMatch)
       ? {
           accountId: accountSession.account.accountId,
           sessionId: accountSession.session.sessionId,
           ...(waitingMatch && session
             ? { waitingMatchId: session.matchId }
+            : {}),
+          ...(sealedPvpMenu && ownSealedEditor
+            ? { preparationScope: ownSealedEditor.session.sessionId }
             : {}),
           ...(matchEntryPending?.kind === "rejoin"
             ? { requestedMatchId: matchEntryPending.matchId }
@@ -2492,8 +2535,9 @@ function GamePage({
     // A simultaneous local request for this exact match is superseded by the
     // selected server handoff. Its old HTTP result will lose its binding.
     const samePending =
-      matchEntryPending?.kind === "rejoin" &&
-      matchEntryPending.matchId === resumed.matchId;
+      (matchEntryPending?.kind === "rejoin" &&
+        matchEntryPending.matchId === resumed.matchId) ||
+      (sealedPvpMenu && matchEntryPending?.kind === "create");
     const request = samePending
       ? null
       : matchEntryRequests.begin(
@@ -2504,6 +2548,10 @@ function GamePage({
     try {
       closeSocket();
       transitions.openJoined(resumed, account.displayName);
+      if (sealedPvpMenu) {
+        setSealedEditor(undefined);
+        setSealedDirty(false);
+      }
       setEntryTab("play");
       setActiveMatchWorkspace("game");
       confirmNotice(
@@ -3224,31 +3272,46 @@ function GamePage({
   } satisfies Omit<ComponentProps<typeof DeckEditorPanel>, "onUseForMatch">;
   const continueGames = (latest: boolean) =>
     accountSession.account && !practice ? (
-      <ContinueGames
-        matches={accountActiveMatches}
-        capacity={accountMatchCapacity}
-        pending={accountRejoiningMatchId}
-        loading={openLanLoading}
-        error={activeGamesError}
-        onResume={(entry) => {
-          if (
-            entry.matchId === session?.matchId &&
-            connection === "online" &&
-            !entry.matchInterruption
-          ) {
-            if (lobby) {
-              setEntryTab("play");
-              return;
+      <>
+        <ContinueGames
+          matches={accountActiveMatches}
+          capacity={accountMatchCapacity}
+          pending={accountRejoiningMatchId}
+          loading={openLanLoading}
+          error={activeGamesError}
+          onResume={(entry) => {
+            if (
+              entry.matchId === session?.matchId &&
+              connection === "online" &&
+              !entry.matchInterruption
+            ) {
+              if (lobby) {
+                setEntryTab("play");
+                return;
+              }
+              if (payload) {
+                setActiveMatchWorkspace("game");
+                return;
+              }
             }
-            if (payload) {
-              setActiveMatchWorkspace("game");
-              return;
-            }
-          }
-          void rejoinAccountGame(entry);
-        }}
-        onAll={latest ? () => setEntryTab("recent") : undefined}
-      />
+            void rejoinAccountGame(entry);
+          }}
+          onAll={latest ? () => setEntryTab("recent") : undefined}
+        />
+        {!latest ? (
+          <SealedAccountPreparations
+            key={accountId ?? "guest"}
+            accountId={accountId}
+            csrf={accountSession.csrfToken}
+            onOpen={(view) => {
+              if (accountId) {
+                setSealedEditor({ accountId, session: view });
+                setEntryTab("decks");
+              }
+            }}
+          />
+        ) : null}
+      </>
     ) : null;
   const recentGamesPanelProps = {
     activeGames: continueGames(false),
@@ -3505,6 +3568,7 @@ function GamePage({
                       format="unlimited"
                       initialSide={humanAiSideSelection}
                       swap={false}
+                      capacity={accountMatchCapacity}
                       onOpen={(view) => {
                         if (!accountId) return;
                         setSealedEditor({ accountId, session: view });
@@ -3689,6 +3753,7 @@ function GamePage({
                 blocked:
                   betaAccess.newMatchBlocked ||
                   betaAccess.aiMatchesFull ||
+                  selectedDeckDirty ||
                   Boolean(session),
                 busy: matchEntryPending !== null,
                 onStart: (view, bot) => {
@@ -4082,10 +4147,15 @@ function GamePage({
                 !interruptionBusy &&
                 connection === "online",
               )}
-              {...(session?.mode === "human_vs_human" && accountSession.account
+              {...(session &&
+              (session.mode === "human_vs_human" ||
+                session.mode === "human_runner_vs_corp_ai" ||
+                session.mode === "human_corp_vs_runner_ai") &&
+              accountSession.account &&
+              !practice
                 ? {
-                    onRequestPause: () =>
-                      void sendInterruptionAction("request"),
+                    onRequestPause: requestConsciousPause,
+                    soloPause: session.mode !== "human_vs_human",
                   }
                 : {})}
               canAbortWithoutRating={

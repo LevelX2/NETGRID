@@ -77,6 +77,9 @@ gesperrt statt auf Constructed zurückzufallen.
 
 ## Anschlusspunkte und noch offene Etappen
 
+Der umgesetzte gemeinsame Account-/Speichervertrag und PvP-Start sind
+in [S4](sealed-persistence-s4.md) dokumentiert.
+
 Die Side-Swap-Vorbereitung aus S2 bleibt verfügbar; deren tatsächlicher
 Spielstart sowie Wiederholungsserien und Deckwechsel sind S5. S4 ergänzt
 den gemeinsamen dauerhaften Account-/Encounter-/Speicherplatzvertrag,

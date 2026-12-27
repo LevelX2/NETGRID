@@ -54,14 +54,23 @@ export function ContinueGames({
       </h3>
       {capacity && !onAll && (
         <p className="muted">
-          {interruptionT("capacity", {
-            active: capacity.active.used,
-            activeLimit: capacity.active.limit,
-            human: capacity.storedHuman.used,
-            humanLimit: capacity.storedHuman.limit,
-            ai: capacity.storedAi.used,
-            aiLimit: capacity.storedAi.limit,
-          })}
+          {capacity.storedEncounters
+            ? interruptionT("sharedCapacity", {
+                active: capacity.active.used,
+                activeLimit: capacity.active.limit,
+                saved: capacity.storedEncounters.used,
+                savedLimit: capacity.storedEncounters.limit,
+                ai: capacity.storedAi.used,
+                aiLimit: capacity.storedAi.limit,
+              })
+            : interruptionT("capacity", {
+                active: capacity.active.used,
+                activeLimit: capacity.active.limit,
+                human: capacity.storedHuman.used,
+                humanLimit: capacity.storedHuman.limit,
+                ai: capacity.storedAi.used,
+                aiLimit: capacity.storedAi.limit,
+              })}
         </p>
       )}
       {error ? (
@@ -72,13 +81,19 @@ export function ContinueGames({
         (onAll ? visibleMatches.slice(0, 1) : visibleMatches).map((entry) => (
           <div key={entry.matchId} className="continueGame">
             <div>
-              {entry.recoveryError && <p role="status">{t("recoveryUnavailable")}</p>}
+              {entry.recoveryError && (
+                <p role="status">{t("recoveryUnavailable")}</p>
+              )}
               {entry.matchResumePending && (
                 <div role="status">{interruptionT("resumePending")}</div>
               )}
               {entry.matchInterruption ? (
                 <div className="continueLobbyStatus">
                   <InterruptionDetails interruption={entry.matchInterruption} />
+                  {entry.matchInterruption.reason === "agreed_pause" &&
+                  entry.matchMode === "human_vs_human" ? (
+                    <p>{interruptionT("bothResumeConfirm")}</p>
+                  ) : null}
                 </div>
               ) : entry.humanAiInterruption ? (
                 <div className="continueLobbyStatus">
@@ -132,7 +147,11 @@ export function ContinueGames({
             <button
               type="button"
               className="button primary"
-              disabled={pending !== null || entry.matchResumePending === true || !!entry.recoveryError}
+              disabled={
+                pending !== null ||
+                entry.matchResumePending === true ||
+                !!entry.recoveryError
+              }
               onClick={() => onResume(entry)}
             >
               {entry.status === "active" ? (

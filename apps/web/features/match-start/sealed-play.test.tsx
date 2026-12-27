@@ -90,7 +90,7 @@ describe("Sealed play controls", () => {
         </IntlProvider>,
       );
     const sealed = render(true);
-    expect(sealed).toContain("Human versus bot");
+    expect(sealed).toContain("Sealed: human or bot");
     expect(sealed).toContain("Single game with fixed initial side");
     expect(sealed).not.toContain('data-testid="match-series-games"');
     expect(sealed).not.toContain('value="one_fifteenth"');

@@ -276,3 +276,23 @@ describe("Sealed preparation UI", () => {
     }
   });
 });
+
+it("does not offer deck editing again after a normal match has been created", () => {
+  const html = renderToStaticMarkup(
+    <IntlProvider locale="en" messages={en} timeZone="UTC">
+      <SealedDeckEditor
+        initial={{ ...pool, matchId: "started-match" }}
+        csrf="synthetic"
+        playableCards={[ownCard, foreignCard]}
+        cardDetailsById={{ 404: ownCard, 405: foreignCard }}
+        catalogStatus="ready"
+        onRetryCatalog={vi.fn()}
+        onReturn={vi.fn()}
+      />
+    </IntlProvider>,
+  );
+  expect(html).toContain(en.Sealed.startAlreadyCreated);
+  expect(html).not.toContain("OwnAgendaExample");
+  expect(html).not.toContain('data-testid="sealed-register"');
+  expect(html).not.toContain(en.Decks.editor.newCorpDeck);
+});

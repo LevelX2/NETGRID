@@ -7,6 +7,7 @@ export type PrivateSealedSolo = Readonly<{
   sessionId: string;
   matchId: string;
   initialSide: Side;
+  pvp?: true;
   runner: DeckSnapshot;
   corp: DeckSnapshot;
 }>;

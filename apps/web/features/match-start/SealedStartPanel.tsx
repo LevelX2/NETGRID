@@ -7,14 +7,16 @@ import {
   SEALED_VITAL_PROFILES,
   type SealedFeasibility,
   type SealedSessionView,
-  type SealedSessionSummary,
 } from "@netgrid/decks";
 import { runtimeRandomId } from "../../lib/runtime-id";
+import { AccountClientError } from "../account/account-client";
+import { SealedAccountPreparations } from "./SealedAccountPreparations";
+import type { ApiAccountMatchCapacity } from "@netgrid/shared";
 import type { AppLocale } from "../../i18n/locale";
 import {
   createSealed,
-  listSealed,
-  loadSealed,
+  proposeSealed,
+  type SealedProposalView,
   previewSealed,
 } from "./sealed-client";
 import {
@@ -35,6 +37,7 @@ export function SealedStartPanel({
   swap,
   format,
   onOpen,
+  capacity,
 }: {
   csrf: string;
   accountId: string | undefined;
@@ -43,6 +46,7 @@ export function SealedStartPanel({
   swap: boolean;
   format: RulesFormatId;
   onOpen(view: SealedSessionView): void;
+  capacity?: ApiAccountMatchCapacity | undefined;
 }) {
   const t = useTranslations("Sealed");
   const locale = useLocale() as AppLocale;
@@ -51,12 +55,14 @@ export function SealedStartPanel({
   });
   const [vital, setVital] = useState<SealedVitalSelection>("original-vital");
   const [prepareSwap, setPrepareSwap] = useState(swap);
-  const [sessions, setSessions] = useState<SealedSessionSummary[]>([]);
+  const [opponent, setOpponent] = useState<"solo" | "pvp">("solo");
+  const [proposal, setProposal] = useState<SealedProposalView>();
+  const [refreshKey, setRefreshKey] = useState(0);
   const [preview, setPreview] = useState<{
     key: string;
     result: SealedFeasibility;
   }>();
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<"quotaFull" | "requestFailed">();
   const [busy, setBusy] = useState(false);
   const locked = useRef(false);
   const current = useRef(true);
@@ -67,36 +73,38 @@ export function SealedStartPanel({
     initialSide,
     prepareSwap,
   );
-  const key = JSON.stringify([recipe, initialSide]);
+  const key = JSON.stringify([recipe, initialSide, opponent]);
   const total = sealedBoosterTotal(products);
   const feasibility = preview?.key === key ? preview.result : undefined;
   const valid = total >= 120 && total <= 240 && format === "unlimited";
-  const canPrepare = allowed && Boolean(csrf) && Boolean(accountId) && valid;
+  const storageFull = capacity?.storedEncounters
+    ? capacity.storedEncounters.used >= capacity.storedEncounters.limit
+    : false;
+  const canPreview = allowed && Boolean(csrf) && Boolean(accountId) && valid;
+  // A proposal contains no allocation. Both actual reservations are checked at acceptance.
+  const canPrepare = canPreview && (opponent === "pvp" || !storageFull);
   useEffect(() => {
     current.current = true;
-    const controller = new AbortController();
-    if (csrf && accountId)
-      void listSealed(fetch, controller.signal)
-        .then((result) => {
-          if (!controller.signal.aborted) setSessions(result.sessions);
-        })
-        .catch(() => {
-          if (!controller.signal.aborted) setError(true);
-        });
     return () => {
       current.current = false;
-      controller.abort();
     };
   }, [csrf, accountId]);
   async function run(operation: () => Promise<void>) {
     if (locked.current) return;
     locked.current = true;
     setBusy(true);
-    setError(false);
+    setError(undefined);
     try {
       await operation();
-    } catch {
-      if (current.current) setError(true);
+    } catch (e) {
+      if (current.current)
+        setError(
+          e instanceof AccountClientError &&
+            (e.code === "encounter_storage_full" ||
+              e.code === "encounter_solo_storage_full")
+            ? "quotaFull"
+            : "requestFailed",
+        );
     } finally {
       locked.current = false;
       if (current.current) setBusy(false);
@@ -113,7 +121,23 @@ export function SealedStartPanel({
       {!csrf ? <p role="status">{t("accountRequired")}</p> : null}
       {!allowed ? <p role="status">{t("soloOnly")}</p> : null}
       {format !== "unlimited" ? <p role="alert">{t("unlimitedOnly")}</p> : null}
+      {storageFull ? <p role="alert">{t("quotaFull")}</p> : null}
       <div className="formGrid">
+        <label>
+          {t("opponentMode")}
+          <select
+            value={opponent}
+            onChange={(event) => {
+              setOpponent(event.currentTarget.value === "pvp" ? "pvp" : "solo");
+              setProposal(undefined);
+            }}
+            disabled={busy}
+            data-testid="sealed-opponent-mode"
+          >
+            <option value="solo">{t("soloPreparation")}</option>
+            <option value="pvp">{t("pvpPreparation")}</option>
+          </select>
+        </label>
         <label>
           {t("preparationSides")}
           <select
@@ -188,7 +212,7 @@ export function SealedStartPanel({
         <p className="meta">{t("noVitalRisk")}</p>
       )}
       <p className="meta">{t("recommendedMix")}</p>
-      {error ? <p role="alert">{t("requestFailed")}</p> : null}
+      {error ? <p role="alert">{t(error)}</p> : null}
       {feasibility ? (
         <div role="status" data-testid="sealed-feasibility">
           <strong>
@@ -232,7 +256,7 @@ export function SealedStartPanel({
         <button
           type="button"
           className="button"
-          disabled={!canPrepare || busy}
+          disabled={!canPreview || busy}
           onClick={() =>
             void run(async () => {
               const result = await previewSealed(recipe, csrf);
@@ -262,49 +286,56 @@ export function SealedStartPanel({
                 pendingKey,
                 runtimeRandomId,
               );
-              const result = await createSealed(
-                { requestId, recipe, initialSide },
-                csrf,
-              );
-              confirmSealedRequest(window.localStorage, pendingKey, requestId);
-              if (current.current) onOpen(result.session);
+              if (opponent === "pvp") {
+                const result = await proposeSealed(
+                  { requestId, recipe, initialSide },
+                  csrf,
+                );
+                confirmSealedRequest(
+                  window.localStorage,
+                  pendingKey,
+                  requestId,
+                );
+                if (current.current) {
+                  setProposal(result.proposal);
+                  setRefreshKey((n) => n + 1);
+                }
+              } else {
+                const result = await createSealed(
+                  { requestId, recipe, initialSide },
+                  csrf,
+                );
+                confirmSealedRequest(
+                  window.localStorage,
+                  pendingKey,
+                  requestId,
+                );
+                if (current.current) onOpen(result.session);
+              }
             })
           }
         >
-          {t("createPreparation")}
+          {t(opponent === "pvp" ? "createInvitation" : "createPreparation")}
         </button>
       </div>
-      {sessions.length > 0 ? (
-        <section aria-label={t("savedPreparations")}>
-          <h4>{t("savedPreparations")}</h4>
-          {sessions.map((session) => (
-            <div key={session.sessionId}>
-              <button
-                type="button"
-                className="button wide"
-                disabled={busy}
-                onClick={() =>
-                  void run(async () => {
-                    const result = await loadSealed(session.sessionId);
-                    if (current.current) onOpen(result.session);
-                  })
-                }
-              >
-                {t("reopen", {
-                  date: new Intl.DateTimeFormat(locale, {
-                    dateStyle: "short",
-                    timeStyle: "short",
-                  }).format(new Date(session.createdAt)),
-                  side: t(session.initialSide),
-                  status: t(
-                    session.status === "registered" ? "registered" : "building",
-                  ),
-                })}
-              </button>
-            </div>
-          ))}
-        </section>
+      {proposal?.invitationCode ? (
+        <p role="status">
+          {t("shareInvitation")}{" "}
+          <input
+            readOnly
+            value={proposal.invitationCode}
+            onFocus={(event) => event.currentTarget.select()}
+            aria-label={t("invitationCode")}
+          />
+        </p>
       ) : null}
+      <SealedAccountPreparations
+        key={accountId ?? "guest"}
+        accountId={accountId}
+        csrf={csrf}
+        onOpen={onOpen}
+        refreshKey={refreshKey}
+      />
     </section>
   );
 }

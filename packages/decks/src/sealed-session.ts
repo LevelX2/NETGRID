@@ -39,6 +39,21 @@ export type SealedSessionSummary = Readonly<{
   createdAt: string;
   initialSide: DeckSide;
   status: "building" | "registered";
+  pvp?: true;
+  opponentReady?: boolean;
+  expiresAt?: string;
+  serverTime?: string;
+  matchId?: string;
+}>;
+/** A code only confirms recipe; no pool exists before the second acceptance. */
+export type SealedPvpProposalView = Readonly<{
+  proposalId: string;
+  invitationCode?: string;
+  createdAt: string;
+  recipe: SealedRecipe;
+  initialSide: DeckSide | "random";
+  role: "owner" | "invitee";
+  status: "proposed" | "accepted";
 }>;
 /** Only the authenticated participant's view. No seed, opponent card data,
  * private snapshot, fingerprint or hash belongs here. */

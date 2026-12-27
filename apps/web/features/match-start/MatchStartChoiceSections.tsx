@@ -150,7 +150,7 @@ export function MatchStartChoiceSections({
     <>
       {sealed ? (
         <section className="matchStartSection" aria-label={t("playModeTitle")}>
-          <p className="eyebrow">{sealedT("soloMode")}</p>
+          <p className="eyebrow">{sealedT("preparationModeTitle")}</p>
         </section>
       ) : practice ? (
         <p className="eyebrow">{t("playMode.human_vs_ai.title")}</p>

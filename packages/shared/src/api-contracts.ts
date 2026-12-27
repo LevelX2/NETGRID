@@ -46,10 +46,14 @@ export type ApiMatchInterruptionPolicy = {
   humanAiRegularTimeoutMs: number;
   humanHumanAbortAfterMs: number;
   fullStorageReconnectGraceMs: number;
+  /** Technical human-vs-human return deadline, independent of conscious storage. */
   humanHumanPauseTimeoutMs: number;
+  /** Days promised when deliberately saving or allocating an encounter. */
+  consciousStorageDays: number;
   matchInactivityWarningMs: number;
   matchInactivityTimeoutMs: number;
   maxActiveMatchesPerAccount: number;
+  /** Legacy wire name for the shared total encounter storage cap per account. */
   maxStoredHumanMatchesPerHost: number;
   maxStoredAiMatchesPerAccount: number;
 };
@@ -84,6 +88,8 @@ export type ApiAccountMatchCapacity = {
   active: { used: number; limit: number };
   storedHuman: { used: number; limit: number };
   storedAi: { used: number; limit: number };
+  /** Shared per-account capacity (omitted by older servers). */
+  storedEncounters?: { used: number; limit: number };
   fullStorageReconnectGraceMs: number;
 };
 

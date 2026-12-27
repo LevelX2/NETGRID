@@ -5554,6 +5554,8 @@ export function validateStoredMatch(
         Date.parse(match.humanAiHideAt) >= Date.parse(match.humanAiExpireAt)) ||
       (match.humanAiInterrupted !== undefined && (match.humanAiInterrupted !== true || !match.humanAiOfflineSince)))
     throw new StorageError("stored_match_invalid", "Ungültiger gespeicherter Unterbrechungszustand.");
+  if(match.lastStorageResumeAt!==undefined&&(typeof match.lastStorageResumeAt!=="string"||!Number.isFinite(Date.parse(match.lastStorageResumeAt))))
+    throw new StorageError("stored_match_invalid","Ungültiger gespeicherter Wiederaufnahmezeitpunkt.");
   const interruption = match.matchInterruption;
   if (interruption && (
     !["offline","agreed_pause","inactivity"].includes(interruption.reason) ||
@@ -5655,7 +5657,8 @@ export function validateStoredMatch(
         match.isPublic || match.settings?.matchFormat !== "rules_match" ||
         sealedMatchId !== match.matchId || typeof sessionId !== "string" || !sessionId ||
         (initialSide !== "runner" && initialSide !== "corp") ||
-        match.mode !== (initialSide === "runner" ? "human_runner_vs_corp_ai" : "human_corp_vs_runner_ai") ||
+        match.mode !== (record.privateSealedSolo.pvp ? "human_vs_human" : initialSide === "runner" ? "human_runner_vs_corp_ai" : "human_corp_vs_runner_ai") ||
+        (record.privateSealedSolo.pvp && (record.sessions?.length !== 2 || match.participantIdentities?.player_a !== "account" || match.participantIdentities?.player_b !== "account")) ||
         decks?.participants ||
         decks?.assignment?.runnerPlayer !== (initialSide === "runner" ? "player_a" : "player_b") ||
         decks?.assignment?.corpPlayer !== (initialSide === "corp" ? "player_a" : "player_b") ||

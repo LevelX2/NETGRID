@@ -246,7 +246,7 @@
     },
     "interruption": {
       "title": "Interruptions de partie",
-      "help": "Les modifications concernent les nouvelles interruptions ; les échéances déjà convenues restent inchangées. Toutes les durées sont en secondes.",
+      "help": "Les modifications concernent uniquement les nouvelles interruptions ou sauvegardes ; les échéances déjà convenues restent fixes. Durées techniques en secondes, conservation volontaire en jours.",
       "matchInterruptVisibilityMs": "Masquer la liste publique et les spectateurs après",
       "humanAiPreparationTimeoutMs": "Humain/IA : délai avant la première action normale",
       "humanAiRegularTimeoutMs": "Humain/IA : délai après la première action normale",
@@ -255,10 +255,12 @@
       "matchInactivityWarningMs": "Avertissement d’inactivité après",
       "matchInactivityTimeoutMs": "Interruption pour inactivité après",
       "maxActiveMatchesPerAccount": "Parties actives par compte",
-      "maxStoredHumanMatchesPerHost": "Parties humaines enregistrées par hôte",
+      "maxStoredHumanMatchesPerHost": "Places de stockage partagées par compte",
       "maxStoredAiMatchesPerAccount": "Parties contre l’IA enregistrées par compte",
       "order": "Seuil de visibilité avant les délais d’abandon et de reprise ; avertissement avant interruption.",
-      "fullStorageReconnectGraceMs": "Délai de reconnexion lorsque le quota est atteint"
+      "fullStorageReconnectGraceMs": "Délai de reconnexion lorsque le quota est atteint",
+      "consciousStorageDays": "Conservation des rencontres enregistrées volontairement (jours)",
+      "consciousStorageHelp": "La durée s’applique aux rencontres nouvellement attribuées ou enregistrées volontairement. Les modifications ne prolongent pas les échéances existantes ; les périodes de reconnexion technique restent distinctes."
     }
   },
   "MatchRail": {
@@ -3601,7 +3603,8 @@
     "cancelSimulationMessage": "La simulation IA contre IA se termine sans gagnant. Le dernier état réel du moteur reste visible sur le tableau.",
     "cancelSimulationConfirm": "Annuler la simulation",
     "sessionStorageReadFailed": "Impossible de lire la session enregistrée. Vérifiez le stockage du navigateur et réessayez.",
-    "sessionExpired": "La connexion enregistrée a expiré. Reprenez vos parties en cours dans « Mes parties »."
+    "sessionExpired": "La connexion enregistrée a expiré. Reprenez vos parties en cours dans « Mes parties ».",
+    "resumeAwaitingPeer": "Votre confirmation de reprise est enregistrée. L’autre participant doit également confirmer explicitement. La partie reste enregistrée entre-temps."
   },
   "ReplaySharing": {
     "label": "Replay pour les autres",
@@ -5563,14 +5566,22 @@
     "unratedReason": {
       "match_aborted": "Abandon sans classement",
       "match_offline_timeout": "Délai de reprise expiré · sans classement"
-    }
+    },
+    "saveConscious": "Enregistrer volontairement la partie",
+    "saveConsciousConfirm": "La partie est enregistrée, l’horloge gelée et la place active libérée. La période de conservation du serveur commence maintenant ; une perte de connexion seule ne la prolonge pas.",
+    "pauseChanged": "La partie a changé. Confirmez à nouveau l’enregistrement.",
+    "daysRemaining": "{count, plural, one {# jour} other {# jours}} restant(s)",
+    "bothResumeConfirm": "Les deux participants doivent explicitement confirmer la reprise.",
+    "sharedCapacity": "Actif {active}/{activeLimit} · Rencontres enregistrées ou réservées {saved}/{savedLimit} · Solo {ai}/{aiLimit}",
+    "fullSharedStorageWarn": "Le stockage partagé est plein ({count}/{limit}). Vous pouvez lancer une partie Construite ; un nouvel enregistrement volontaire ou lot scellé exige une place libre.",
+    "fullSharedTechnicalWarning": "Si la connexion tombe alors que le stockage partagé est plein, le bref délai de reconnexion est de {duration}."
   },
   "Sealed": {
     "acquisition": "Mode de deck",
     "constructed": "Construit",
     "sealed": "Scellé",
     "recipeTitle": "Préparation du scellé",
-    "preparationOnly": "Attribuez votre lot de cartes, construisez et enregistrez votre deck, puis jouez contre un bot.",
+    "preparationOnly": "Attribuez votre lot de cartes, construisez et enregistrez votre deck, puis jouez contre un bot ou une autre personne.",
     "accountRequired": "Connectez-vous pour préparer votre scellé privé.",
     "soloOnly": "La préparation est actuellement indisponible.",
     "unlimitedOnly": "Le scellé a été vérifié uniquement en format Unlimited.",
@@ -5644,6 +5655,33 @@
     "soloSingleAvailable": "Partie unique à camp initial fixe disponible · Unlimited",
     "preparationSides": "Decks requis",
     "fixedPreparation": "Préparer une partie unique",
-    "swapPreparation": "Préparer le changement de camp (jouer ultérieurement)"
+    "swapPreparation": "Préparer le changement de camp (jouer ultérieurement)",
+    "preparationModeTitle": "Scellé : humain ou bot",
+    "opponentMode": "Adversaire",
+    "soloPreparation": "Humain contre bot",
+    "pvpPreparation": "Humain contre humain",
+    "quotaFull": "Le stockage partagé ou la sous-limite solo est plein. Libérez d’abord une place.",
+    "createInvitation": "Préparer une invitation",
+    "shareInvitation": "Partagez vous-même ce code avec votre adversaire. Seule l’acceptation de la recette réserve les deux places et attribue les lots.",
+    "invitationCode": "Code d’invitation",
+    "enterInvitationCode": "Saisir le code d’invitation du scellé",
+    "viewInvitation": "Afficher la recette de l’invitation",
+    "yourInvitation": "Votre invitation au scellé en attente",
+    "receivedInvitation": "Invitation au scellé reçue",
+    "invitationWaiting": "En attente d’acceptation explicite. Aucune carte n’est attribuée avant.",
+    "inviterSide": "Camp initial souhaité par l’invitant : {side}",
+    "randomSide": "Aléatoire",
+    "acceptRecipe": "Accepter la recette définitive",
+    "openPreparation": "Ouvrir la construction de deck",
+    "prepIndependent": "Les deux comptes peuvent construire et enregistrer indépendamment. Cela ne prolonge pas l’échéance.",
+    "peerReady": "Adversaire prêt",
+    "peerBuilding": "Adversaire en construction",
+    "pvpStartHelp": "Les deux participants enregistrent d’abord leurs decks. Chacun confirme ensuite explicitement le départ avec une connexion actuelle.",
+    "bothRegisterFirst": "Attendez que les deux decks requis soient enregistrés. L’actualisation ne renouvelle pas la durée de conservation.",
+    "startingPvp": "Vérification du départ …",
+    "confirmPvpStart": "Confirmer le départ commun",
+    "startAwaitingPeer": "Votre confirmation est enregistrée. Restez dans cette préparation et attendez la confirmation explicite de votre adversaire.",
+    "startLiveUnavailable": "Une connexion de jeu actuelle manque. Attendez un instant et confirmez de nouveau.",
+    "pvpCommonSettings": "Paramètres communs : Unlimited, traque moderne ouverte, pas d’horloge de joueur. La partie commence directement après les deux confirmations."
   }
 }

@@ -246,7 +246,7 @@
     },
     "interruption": {
       "title": "Match interruptions",
-      "help": "Changes apply only to new interruptions; existing agreed deadlines remain unchanged. All times are in seconds.",
+      "help": "Changes apply only to new interruptions or saves; existing deadlines stay fixed. Technical durations are in seconds, deliberate retention in days.",
       "matchInterruptVisibilityMs": "Hide public listing and spectators after",
       "humanAiPreparationTimeoutMs": "Human/AI: deadline before the first regular action",
       "humanAiRegularTimeoutMs": "Human/AI: deadline after the first regular action",
@@ -255,10 +255,12 @@
       "matchInactivityWarningMs": "Inactivity warning after",
       "matchInactivityTimeoutMs": "Inactivity interruption after",
       "maxActiveMatchesPerAccount": "Active matches per account",
-      "maxStoredHumanMatchesPerHost": "Saved human matches per host",
+      "maxStoredHumanMatchesPerHost": "Shared storage slots per account",
       "maxStoredAiMatchesPerAccount": "Saved AI matches per account",
       "order": "Visibility threshold before abort and resumption deadlines; warning before interruption.",
-      "fullStorageReconnectGraceMs": "Reconnect deadline when saved capacity is full"
+      "fullStorageReconnectGraceMs": "Reconnect deadline when saved capacity is full",
+      "consciousStorageDays": "Retention for deliberately saved encounters (days)",
+      "consciousStorageHelp": "The day value applies to newly allocated or deliberately saved encounters. Changes do not extend existing deadlines; technical reconnect periods remain separate."
     }
   },
   "MatchRail": {
@@ -3601,7 +3603,8 @@
     "cancelSimulationMessage": "The AI-versus-AI simulation ends without a winner. The last real engine state remains visible on the board.",
     "cancelSimulationConfirm": "Cancel simulation",
     "sessionStorageReadFailed": "The saved session could not be read. Check browser storage and try again.",
-    "sessionExpired": "The saved connection is no longer valid. Resume active account games under My games."
+    "sessionExpired": "The saved connection is no longer valid. Resume active account games under My games.",
+    "resumeAwaitingPeer": "Your resume confirmation is recorded. The other participant must also explicitly resume. The match stays saved until then."
   },
   "ReplaySharing": {
     "label": "Replay for others",
@@ -5563,14 +5566,22 @@
     "unratedReason": {
       "match_aborted": "Aborted without rating",
       "match_offline_timeout": "Resumption deadline expired · unrated"
-    }
+    },
+    "saveConscious": "Save match deliberately",
+    "saveConsciousConfirm": "The match is saved, the clock frozen and the active slot released. The server retention period starts now; a lost connection alone does not extend it.",
+    "pauseChanged": "The match has changed. Please confirm saving again.",
+    "daysRemaining": "{count, plural, one {# day} other {# days}} remaining",
+    "bothResumeConfirm": "Both participants must explicitly confirm Resume.",
+    "sharedCapacity": "Active {active}/{activeLimit} · Saved or reserved encounters {saved}/{savedLimit} · Solo {ai}/{aiLimit}",
+    "fullSharedStorageWarn": "Shared storage is full ({count}/{limit}). You can still start a Constructed game; additional deliberate saves or new Sealed allocations require a free slot.",
+    "fullSharedTechnicalWarning": "If the connection drops while shared storage is full, the short reconnect period is {duration}."
   },
   "Sealed": {
     "acquisition": "Deck mode",
     "constructed": "Constructed",
     "sealed": "Sealed",
     "recipeTitle": "Sealed preparation",
-    "preparationOnly": "Allocate your card pool, build and register your deck, then play against a bot.",
+    "preparationOnly": "Allocate your card pool, build and register your deck, then play against a bot or another person.",
     "accountRequired": "Sign in for private Sealed preparation.",
     "soloOnly": "Preparation is currently unavailable.",
     "unlimitedOnly": "Sealed has been verified only for Unlimited so far.",
@@ -5644,6 +5655,33 @@
     "soloSingleAvailable": "Single game with fixed initial side available · Unlimited",
     "preparationSides": "Required decks",
     "fixedPreparation": "Prepare a single game",
-    "swapPreparation": "Prepare side swap (play later)"
+    "swapPreparation": "Prepare side swap (play later)",
+    "preparationModeTitle": "Sealed: human or bot",
+    "opponentMode": "Opponent",
+    "soloPreparation": "Human versus bot",
+    "pvpPreparation": "Human versus human",
+    "quotaFull": "Shared storage or the solo sublimit is full. Free a slot first.",
+    "createInvitation": "Prepare invitation",
+    "shareInvitation": "Share this invitation code yourself. Only acceptance of the recipe reserves both slots and allocates pools.",
+    "invitationCode": "Invitation code",
+    "enterInvitationCode": "Enter Sealed invitation code",
+    "viewInvitation": "View invitation recipe",
+    "yourInvitation": "Your pending Sealed invitation",
+    "receivedInvitation": "Received Sealed invitation",
+    "invitationWaiting": "Waiting for explicit acceptance. No cards are allocated before then.",
+    "inviterSide": "Inviter’s requested starting side: {side}",
+    "randomSide": "Random",
+    "acceptRecipe": "Accept fixed recipe",
+    "openPreparation": "Open deck builder",
+    "prepIndependent": "Both accounts can build and register independently. This does not extend the deadline.",
+    "peerReady": "Opponent registered",
+    "peerBuilding": "Opponent still building",
+    "pvpStartHelp": "Both participants register their decks first. Each then explicitly confirms the start with a current connection.",
+    "bothRegisterFirst": "Wait until both required decks are registered. Refreshing does not renew retention.",
+    "startingPvp": "Checking match start …",
+    "confirmPvpStart": "Confirm joint match start",
+    "startAwaitingPeer": "Your confirmation is recorded. Remain in this preparation and wait for the other participant to confirm explicitly.",
+    "startLiveUnavailable": "A current game connection is missing. Wait briefly and confirm again.",
+    "pvpCommonSettings": "Shared settings: Unlimited, modern open trace, no player clock. The game starts directly after both confirmations."
   }
 }

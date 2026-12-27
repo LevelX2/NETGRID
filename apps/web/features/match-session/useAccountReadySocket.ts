@@ -10,6 +10,8 @@ type Readiness = {
   sessionId: string;
   waitingMatchId?: string;
   requestedMatchId?: string;
+  /** Local prep scope rotates the lease when leaving/changing the agreed encounter. */
+  preparationScope?: string;
 };
 
 function editableFocus() {
@@ -47,11 +49,13 @@ export function useAccountReadySocket(
     accountId: string;
     sessionId: string;
     waitingMatchId: string | undefined;
+    preparationScope: string | undefined;
   } | null>(null);
   current.current = { readiness, onResume };
   const accountId = readiness?.accountId;
   const sessionId = readiness?.sessionId;
   const waitingMatchId = readiness?.waitingMatchId;
+  const preparationScope = readiness?.preparationScope;
   useEffect(() => {
     if (!accountId || !sessionId) return;
     let socket: WebSocket | undefined;
@@ -67,6 +71,7 @@ export function useAccountReadySocket(
         value?.accountId === accountId &&
         value.sessionId === sessionId &&
         value.waitingMatchId === waitingMatchId &&
+        value.preparationScope === preparationScope &&
         document.visibilityState === "visible" &&
         !editableFocus()
       );
@@ -126,6 +131,7 @@ export function useAccountReadySocket(
             accountId,
             sessionId,
             waitingMatchId,
+            preparationScope,
           };
         } else if (message.type === "account_resume_probe") {
           const probe = message.payload as
@@ -202,7 +208,7 @@ export function useAccountReadySocket(
       window.removeEventListener("online", connect);
       window.removeEventListener("offline", close);
     };
-  }, [accountId, sessionId, waitingMatchId]);
+  }, [accountId, sessionId, waitingMatchId, preparationScope]);
   return (matchId: string): string | undefined => {
     const lease = readyLease.current;
     const value = current.current.readiness;
@@ -212,6 +218,7 @@ export function useAccountReadySocket(
       lease.accountId !== value?.accountId ||
       lease.sessionId !== value.sessionId ||
       lease.waitingMatchId !== value.waitingMatchId ||
+      lease.preparationScope !== value.preparationScope ||
       !canAcknowledgeResume(
         value,
         matchId,

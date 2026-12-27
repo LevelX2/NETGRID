@@ -246,7 +246,7 @@
     },
     "interruption": {
       "title": "Spielunterbrechungen",
-      "help": "Änderungen gelten nur für neue Unterbrechungen; bereits zugesagte Fristen bleiben unverändert. Alle Zeiten in Sekunden.",
+      "help": "Änderungen gelten nur für neue Unterbrechungen oder Speichervorgänge; bereits zugesagte Fristen bleiben unverändert. Technische Zeiten in Sekunden, bewusste Aufbewahrung in Tagen.",
       "matchInterruptVisibilityMs": "Öffentliche Anzeige und Zuschauen ausblenden nach",
       "humanAiPreparationTimeoutMs": "Mensch/KI: Frist vor der ersten regulären Aktion",
       "humanAiRegularTimeoutMs": "Mensch/KI: Frist nach der ersten regulären Aktion",
@@ -255,10 +255,12 @@
       "matchInactivityWarningMs": "Inaktivitätswarnung nach",
       "matchInactivityTimeoutMs": "Inaktivitätsunterbrechung nach",
       "maxActiveMatchesPerAccount": "Aktive Partien je Konto",
-      "maxStoredHumanMatchesPerHost": "Gespeicherte Mensch-Partien je Gastgeber",
+      "maxStoredHumanMatchesPerHost": "Gemeinsame Speicherplätze je Konto",
       "maxStoredAiMatchesPerAccount": "Gespeicherte KI-Partien je Konto",
       "order": "Sichtgrenze vor Abbruch- und Fortsetzungsfristen; Warnung vor Unterbrechung.",
-      "fullStorageReconnectGraceMs": "Rückkehrfrist bei vollem Spielspeicher"
+      "fullStorageReconnectGraceMs": "Rückkehrfrist bei vollem Spielspeicher",
+      "consciousStorageDays": "Aufbewahrung bewusst gespeicherter Begegnungen (Tage)",
+      "consciousStorageHelp": "Der Tageswert gilt für neu zugeteilte oder bewusst gespeicherte Begegnungen. Änderungen verlängern zugesagte Fristen nicht; technische Rückkehrfristen bleiben getrennt."
     }
   },
   "MatchRail": {
@@ -3601,7 +3603,8 @@
     "cancelSimulationMessage": "Die KI-gegen-KI-Simulation endet ohne Sieger. Der letzte echte Engine-Zustand bleibt auf dem Board sichtbar.",
     "cancelSimulationConfirm": "Simulation abbrechen",
     "sessionStorageReadFailed": "Die gespeicherte Sitzung konnte nicht gelesen werden. Prüfe den Browserspeicher und versuche es erneut.",
-    "sessionExpired": "Die gespeicherte Verbindung ist nicht mehr gültig. Du kannst laufende Kontospiele unter „Meine Spiele“ fortsetzen."
+    "sessionExpired": "Die gespeicherte Verbindung ist nicht mehr gültig. Du kannst laufende Kontospiele unter „Meine Spiele“ fortsetzen.",
+    "resumeAwaitingPeer": "Deine Fortsetzung ist bestätigt. Dein Gegenüber muss ebenfalls ausdrücklich fortsetzen. Die Partie bleibt bis dahin gespeichert."
   },
   "ReplaySharing": {
     "label": "Replay für andere",
@@ -5563,14 +5566,22 @@
     "unratedReason": {
       "match_aborted": "Ohne Wertung abgebrochen",
       "match_offline_timeout": "Fortsetzungsfrist abgelaufen · ohne Wertung"
-    }
+    },
+    "saveConscious": "Partie bewusst speichern",
+    "saveConsciousConfirm": "Die Partie wird gespeichert, die Spieluhr eingefroren und der aktive Platz freigegeben. Die serverseitige Aufbewahrungsfrist beginnt jetzt; ein Verbindungsabbruch allein verlängert sie nicht.",
+    "pauseChanged": "Die Partie wurde zwischenzeitlich geändert. Bitte bestätige das Speichern erneut.",
+    "daysRemaining": "Noch {count, plural, one {# Tag} other {# Tage}}",
+    "bothResumeConfirm": "Beide müssen Fortsetzen ausdrücklich bestätigen.",
+    "sharedCapacity": "Aktiv {active}/{activeLimit} · Begegnungen gespeichert oder reserviert {saved}/{savedLimit} · Solo {ai}/{aiLimit}",
+    "fullSharedStorageWarn": "Alle gemeinsamen Speicherplätze sind belegt ({count}/{limit}). Eine Constructed-Partie kann weiter starten; zusätzliches bewusstes Speichern oder neue Sealed-Zuteilung erst nach Freiwerden eines Platzes.",
+    "fullSharedTechnicalWarning": "Bei Verbindungsabbruch gilt bei vollem Spielspeicher die kurze Rückkehrfrist von {duration}."
   },
   "Sealed": {
     "acquisition": "Deckmodus",
     "constructed": "Constructed",
     "sealed": "Sealed",
     "recipeTitle": "Sealed-Vorbereitung",
-    "preparationOnly": "Teile deinen Kartenpool zu, baue dein Deck und registriere es. Anschließend kannst du gegen einen Bot spielen.",
+    "preparationOnly": "Teile deinen Kartenpool zu, baue dein Deck und registriere es. Anschließend spielst du gegen einen Bot oder Menschen.",
     "accountRequired": "Melde dich für eine private Sealed-Vorbereitung an.",
     "soloOnly": "Die Vorbereitung ist derzeit nicht verfügbar.",
     "unlimitedOnly": "Sealed ist bislang ausschließlich für Unlimited geprüft.",
@@ -5644,6 +5655,33 @@
     "soloSingleAvailable": "Einzelpartie mit fester Anfangsseite verfügbar · Unlimited",
     "preparationSides": "Benötigte Decks",
     "fixedPreparation": "Einzelpartie vorbereiten",
-    "swapPreparation": "Seitenwechsel vorbereiten (Spielstart später)"
+    "swapPreparation": "Seitenwechsel vorbereiten (Spielstart später)",
+    "preparationModeTitle": "Sealed: Mensch oder Bot",
+    "opponentMode": "Gegner",
+    "soloPreparation": "Mensch gegen Bot",
+    "pvpPreparation": "Mensch gegen Mensch",
+    "quotaFull": "Der gemeinsame Spielspeicher oder das Solo-Unterlimit ist voll. Mache zuerst einen Platz frei.",
+    "createInvitation": "Einladung vorbereiten",
+    "shareInvitation": "Teile diesen Einladungscode selbst mit deinem Gegenüber. Erst die Annahme der Rezeptur reserviert beide Plätze und teilt die Pools zu.",
+    "invitationCode": "Einladungscode",
+    "enterInvitationCode": "Sealed-Einladungscode eingeben",
+    "viewInvitation": "Rezeptur der Einladung anzeigen",
+    "yourInvitation": "Deine offene Sealed-Einladung",
+    "receivedInvitation": "Erhaltene Sealed-Einladung",
+    "invitationWaiting": "Wartet auf ausdrückliche Annahme. Vorher werden keine Karten zugeteilt.",
+    "inviterSide": "Angefragte Anfangsseite des Einladenden: {side}",
+    "randomSide": "Zufällig",
+    "acceptRecipe": "Rezeptur verbindlich annehmen",
+    "openPreparation": "Deckbau öffnen",
+    "prepIndependent": "Beide Konten können unabhängig bauen und registrieren. Die Frist verlängert sich dadurch nicht.",
+    "peerReady": "Gegenüber registriert",
+    "peerBuilding": "Gegenüber noch im Deckbau",
+    "pvpStartHelp": "Beide registrieren zuerst ihre Decks. Jede Seite bestätigt den Start anschließend ausdrücklich bei aktueller Verbindung.",
+    "bothRegisterFirst": "Warte, bis beide benötigten Decks registriert sind. Aktualisieren ändert die Aufbewahrungsfrist nicht.",
+    "startingPvp": "Spielstart wird geprüft …",
+    "confirmPvpStart": "Gemeinsamen Spielstart bestätigen",
+    "startAwaitingPeer": "Deine Bestätigung liegt vor. Warte in dieser Vorbereitung auf die ausdrückliche Bestätigung deines Gegenübers.",
+    "startLiveUnavailable": "Eine aktuelle Spielverbindung fehlt. Warte kurz und bestätige den Start erneut.",
+    "pvpCommonSettings": "Gemeinsame Einstellungen: Unlimited, offenes modernes Trace-Profil, keine Spieleruhr. Die Partie beginnt direkt nach beiderseitiger Bestätigung."
   }
 }

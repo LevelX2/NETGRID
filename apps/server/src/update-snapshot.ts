@@ -81,6 +81,7 @@ export async function inspectUpdateCopy(path: string) {
               record.privateSealedSolo ?? record.privateDeckSnapshots,
               record.match.playerClock,
               record.match.matchInterruption,
+              record.match.lastStorageResumeAt,
               record.match.matchResumePending,
               record.match.matchPauseRequest,
               record.match.matchDecisionActivity,

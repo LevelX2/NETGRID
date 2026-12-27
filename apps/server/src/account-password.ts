@@ -169,6 +169,12 @@ export class AccountAuthService {
       }));
   }
 
+  /** Server-side only: name of a specific already bound active account. */
+  async activeAccountDisplayName(accountId: string): Promise<string | undefined> {
+    const account = await this.storage.loadAccount(accountId);
+    return account?.status === "active" ? account.displayName : undefined;
+  }
+
   async listAccountsForMaintenance(): Promise<AccountSelfView[]> {
     return (await this.storage.listAccounts())
       .filter((account) => account.status !== "deleted")

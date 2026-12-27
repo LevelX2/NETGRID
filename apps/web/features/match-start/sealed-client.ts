@@ -111,3 +111,53 @@ export function registerSealedDraft(
     write("POST", csrf, { draftId, expectedVersion }),
   );
 }
+
+export type { SealedPvpProposalView as SealedProposalView } from "@netgrid/decks";
+import type { SealedPvpProposalView as SealedProposalView } from "@netgrid/decks";
+const proposalsPath = `${path}/proposals`;
+export function proposeSealed(
+  input: {
+    requestId: string;
+    recipe: SealedRecipe;
+    initialSide: "corp" | "runner" | "random";
+  },
+  csrf: string,
+  fetcher: AccountFetch = fetch,
+) {
+  return accountRequest<{ proposal: SealedProposalView }>(
+    fetcher,
+    proposalsPath,
+    write("POST", csrf, input),
+  );
+}
+export function listSealedProposals(
+  fetcher: AccountFetch = fetch,
+  signal?: AbortSignal,
+) {
+  return accountRequest<{ proposals: SealedProposalView[] }>(
+    fetcher,
+    proposalsPath,
+    { method: "GET", ...(signal ? { signal } : {}) },
+  );
+}
+export function getSealedProposal(code: string, fetcher: AccountFetch = fetch) {
+  return accountRequest<{ proposal: SealedProposalView }>(
+    fetcher,
+    `${proposalsPath}/${encodeURIComponent(code)}`,
+    { method: "GET" },
+  );
+}
+export function acceptSealedProposal(
+  proposal: SealedProposalView,
+  csrf: string,
+  fetcher: AccountFetch = fetch,
+) {
+  return accountRequest<{ session: SealedSessionView }>(
+    fetcher,
+    `${proposalsPath}/${encodeURIComponent(proposal.proposalId)}/accept`,
+    write("POST", csrf, {
+      recipe: proposal.recipe,
+      initialSide: proposal.initialSide,
+    }),
+  );
+}

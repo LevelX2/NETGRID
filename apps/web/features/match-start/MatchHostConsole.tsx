@@ -518,9 +518,14 @@ export function MatchHostConsole({
               {t("aiMatchesFull")}
             </p>
           )}
-          {isHumanVsHuman && identityKind === "account" && !practice && (
-            <FullStorageWarning capacity={storageCapacity} />
-          )}
+          {(isHumanVsHuman || storageCapacity?.storedEncounters) &&
+            identityKind === "account" &&
+            !practice && (
+              <FullStorageWarning
+                capacity={storageCapacity}
+                technicalHuman={isHumanVsHuman}
+              />
+            )}
           <button
             className="button primary wide"
             onClick={onCreateMatch}

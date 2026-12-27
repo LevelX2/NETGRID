@@ -8,6 +8,7 @@ import {
 } from "@netgrid/shared";
 import {
   sealedSoloReady,
+  sealedPvpReady,
   type SealedSoloPreparation,
 } from "./sealed-play-model";
 
@@ -26,16 +27,20 @@ export function SealedPlayControls({
 }) {
   const t = useTranslations("Sealed");
   const [corpBot, setCorpBot] = useState(initialCorpBot);
-  const ready = sealedSoloReady(view);
+  const ready = view.pvp ? sealedPvpReady(view) : sealedSoloReady(view);
   return (
     <section className="matchStartSection" aria-label={t("playTitle")}>
       <h3>{t("playTitle")}</h3>
-      {view.recipe.sides !== "fixed" ? (
+      {view.matchId ? (
+        <p role="status">{t("startAlreadyCreated")}</p>
+      ) : view.recipe.sides !== "fixed" ? (
         <p role="status">{t("soloSingleOnly")}</p>
       ) : (
         <>
           <p>{t("soloSingle")}</p>
-          {view.initialSide === "runner" ? (
+          {view.pvp ? (
+            <p>{t(view.opponentReady ? "peerReady" : "peerBuilding")}</p>
+          ) : view.initialSide === "runner" ? (
             <label>
               {t("corpBot")}
               <select
@@ -58,8 +63,15 @@ export function SealedPlayControls({
           ) : (
             <p>{t("runnerBot")}</p>
           )}
-          <p className="meta">{t("botBuildHelp")}</p>
-          {!ready ? <p role="status">{t("registerBeforeStart")}</p> : null}
+          <p className="meta">
+            {t(view.pvp ? "pvpStartHelp" : "botBuildHelp")}
+          </p>
+          {view.pvp ? <p>{t("pvpCommonSettings")}</p> : null}
+          {!ready ? (
+            <p role="status">
+              {t(view.pvp ? "bothRegisterFirst" : "registerBeforeStart")}
+            </p>
+          ) : null}
           {blocked ? <p role="status">{t("startUnavailable")}</p> : null}
           <button
             type="button"
@@ -69,7 +81,9 @@ export function SealedPlayControls({
             aria-busy={busy}
             onClick={() => onStart(corpBot)}
           >
-            {busy ? t("starting") : t("startMatch")}
+            {busy
+              ? t(view.pvp ? "startingPvp" : "starting")
+              : t(view.pvp ? "confirmPvpStart" : "startMatch")}
           </button>
         </>
       )}

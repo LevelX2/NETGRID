@@ -7,6 +7,7 @@ import {
   type SealedSessionView,
   type SealedDraftInput,
 } from "@netgrid/decks";
+import { SavedEncounterDeadline } from "../match-session/MatchInterruptionNotice";
 import { SealedPlayControls } from "../match-start/SealedPlayControls";
 import type { CorpAiVariant, CardDefinitionId, Side } from "@netgrid/shared";
 import { DeckEditorPanel } from "./DeckEditorPanel";
@@ -269,11 +270,34 @@ export function SealedDeckEditor({
     }
     onReturn();
   };
+  if (view.matchId)
+    return (
+      <section aria-label={t("privatePool")}>
+        <h2>{t("privatePool")}</h2>
+        <p role="status">{t("startAlreadyCreated")}</p>
+        <button type="button" className="button" onClick={onReturn}>
+          {t("returnToPreparation")}
+        </button>
+      </section>
+    );
   return (
     <section aria-label={t("privatePool")}>
       <header className="matchStartSection">
         <h2>{t("privatePool")}</h2>
         <p>{t("initialSideLabel", { side: t(view.initialSide) })}</p>
+        {view.expiresAt ? (
+          <p>
+            <SavedEncounterDeadline
+              expiresAt={view.expiresAt}
+              serverTime={view.serverTime}
+            />
+          </p>
+        ) : null}
+        {view.pvp ? (
+          <p role="status">
+            {t(view.opponentReady ? "peerReady" : "peerBuilding")}
+          </p>
+        ) : null}
         <p>
           {t("poolTotals", {
             runner: view.diagnostics.runnerCards,
