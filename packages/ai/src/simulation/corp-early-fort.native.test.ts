@@ -5,7 +5,6 @@ import {
   validateGameState,
 } from "@netgrid/engine";
 import { buildEngineDeck } from "@netgrid/decks";
-import { moveCorpCardCopyToHq } from "../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import type { GameState } from "@netgrid/shared";
 import { expect, it } from "vitest";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
@@ -82,11 +81,7 @@ function position(
     builder
       .withRezzedCorpIceOnServer("rd", 491)
       .withRezzedCorpIceOnServer("archives", 450);
-  for (const id of extra) {
-    if (s.corp.hq.some((ref) => s.cardInstances[ref]!.definitionId === id))
-      moveCorpCardCopyToHq(s, id);
-    else builder.withCorpCardInHq(id);
-  }
+  for (const id of extra) builder.withCorpCardInHq(id);
   s.corp.clicks = clicks;
   expect(validateGameState(s).ok).toBe(true);
   return { s, snapshot };
@@ -393,6 +388,7 @@ it.each([false, true])(
       "rd",
     ]);
     expect(tie).toMatchObject({
+      method: "comparison",
       selected: choice.selected,
       target: "rd",
       comparisons: [{ criterion: "cover_cost", delta: 3 }],
@@ -454,32 +450,70 @@ it("retains the reference when the tie lacks comparable evidence or the incumben
   );
 });
 
-it.each([13, 10])(
-  "retains HQ when two distinct ICE tie for the best R&D line at %i credits",
-  (credits) => {
-    const opening = position(credits, [451, 405], false, 3, false);
-    const { choice, action } = observe(opening, true);
-    const result = choice.competition!;
-    expect(result.reason).toBe("tie");
-    const rows = result.rows!;
-    const best = Math.max(...rows.map((row) => row.total));
-    const leaders = rows.filter((row) => best - row.total <= 1e-9);
-    expect(leaders).toHaveLength(2);
-    const actions = getLegalActions(opening.s, "corp");
-    const ice = leaders.map((row) => {
-      expect(row.centralTarget).toBe("rd");
-      expect(row.attack).toMatchObject({ maximum: 0, exposure: 0, rez: 8 });
-      const id = choice.bindings[row.index]!.action;
-      const source = actions.find((a) => a.actionId === id)!.source!;
-      return opening.s.cardInstances[source]!.definitionId;
-    });
-    expect(ice.sort()).toEqual([444, 451]);
-    expect(choice.selected).toBe(choice.reference);
-    expect(action.payload).toMatchObject({ placement: "ice", serverId: "hq" });
-  },
-);
+it("only transfers the bound ICE between comparable, funded, safe central routes", () => {
+  const opening = position(13, [451, 405], false, 3, false);
+  const { choice } = observe(opening, true);
+  const { reference, options, bindings, selected } = choice;
+  const rows = choice.competition!.rows!;
+  const actions = getLegalActions(opening.s, "corp");
+  const source = (i: number) =>
+    actions.find((a) => a.actionId === bindings[i]!.action)?.source;
+  const other = rows.find(
+    (r) => r.centralTarget === "rd" && r.index !== selected,
+  )!;
+  const rank = (prices = rows, offers = options, iceAt = source) =>
+    rankCorpPlans(prices, reference, undefined, offers, iceAt);
+  expect(rank()).toMatchObject({
+    reason: "change",
+    tieBreak: { method: "reference_ice", selected },
+  });
+  expect(rank(rows, options, () => source(reference)).reason).toBe("tie");
+  for (const missing of [reference, selected, other.index]) {
+    const iceAt = (i: number) => (i === missing ? undefined : source(i));
+    expect(rank(rows, options, iceAt).reason).toBe("tie");
+  }
+  expect(
+    rank(
+      rows,
+      options.map((o, i) =>
+        i === other.index && o.outlook
+          ? { ...o, outlook: { ...o.outlook, limited: true } }
+          : o,
+      ),
+    ).reason,
+  ).toBe("tie");
 
-// Two copies of one ICE leave a single comparable offer at each central.
+  // Preserve the link between each price and its own projected attack.
+  function vary(
+    which: "other" | "both",
+    risk: { remote?: number; exposure?: number; rez?: number },
+  ) {
+    const offers = options.map((o, i) => {
+      if (
+        !o.outlook?.after.attack ||
+        (i !== other.index && !(which === "both" && i === selected))
+      )
+        return o;
+      const after = o.outlook.after;
+      const attack = { ...o.outlook.after.attack, ...risk };
+      return { ...o, outlook: { ...o.outlook, after: { ...after, attack } } };
+    });
+    const prices = rows.map((r) => ({
+      ...r,
+      attack: offers[r.index]!.outlook!.after.attack!,
+    }));
+    return rank(prices, offers).reason;
+  }
+  expect(vary("other", { remote: 1 })).toBe("tie");
+  expect(vary("other", { rez: 9 })).toBe("tie");
+  expect(vary("both", { exposure: 1 })).toBe("increased_risk");
+  expect(
+    rank(
+      rows.map((r) => (r.index === selected ? { ...r, protected: false } : r)),
+    ).reason,
+  ).toBe("unfunded");
+});
+
 // These openings have a safe, funded alternative. Check the actual prices
 // independently of the ordering of candidates and the planner's initial pick.
 function expectOpeningChoice(
@@ -513,7 +547,7 @@ function expectOpeningChoice(
 it.each([13, 10])(
   "compares the two centrals with building and using a scoring fort at %i credits",
   (credits) => {
-    const opening = position(credits, [444, 405], false, 3, false);
+    const opening = position(credits, [451, 405], false, 3, false);
     const { action, choice, next, third } = observe(opening, true, 3);
     const selected = expectOpeningChoice(choice, action);
     const rows = choice.competition!.rows!;
@@ -521,8 +555,40 @@ it.each([13, 10])(
     const rd = rows.find((p) => p.centralTarget === "rd")!;
     expect(hq.attack.hq).toBe(0);
     expect(rd.attack.rd).toBe(0);
-    expect([hq, rd]).toContain(selected);
-    expect(selected.attack).toMatchObject({ maximum: 0, exposure: 0, rez: 8 });
+    expect(rows).toHaveLength(4);
+    for (const row of rows)
+      expect(row.attack).toMatchObject({ maximum: 0, exposure: 0, rez: 8 });
+    const main = rows.find((row) => row.index === choice.reference)!;
+    expect(main.centralTarget).toBe("hq");
+    expect(selected.centralTarget).toBe(credits === 10 ? "hq" : "rd");
+    if (credits === 10) {
+      expect(choice.competition).toMatchObject({ reason: "tie" });
+      expect(choice.competition!.leaders).toHaveLength(4);
+      expect(next!.action.payload?.serverId).toBe("rd");
+      expect(third!.action.type).toBe("draw_card");
+    } else {
+      expect(choice.competition).toMatchObject({
+        reason: "change",
+        tieBreak: {
+          method: "reference_ice",
+          target: "rd",
+          selected: selected.index,
+          linearLeaders: rows
+            .filter((r) => r.centralTarget === "rd")
+            .map((r) => r.index),
+          comparisons: [{ criterion: "equal", delta: 0 }],
+        },
+      });
+      const prior = getLegalActions(opening.s, "corp").find(
+        (a) => a.actionId === choice.bindings[choice.reference]!.action,
+      )!;
+      expect(action.source).toBe(prior.source);
+      expect(next!.action.payload?.serverId).toBe("new_remote");
+      expect(third!.action.payload?.placement).toBe("root");
+      expect(
+        third!.end.cardInstances[third!.action.source!]!.definitionId,
+      ).toBe(405);
+    }
     expect(choice.options.every((o) => !o.outlook?.limited)).toBe(true);
     expect(
       choice.options.reduce((n, o) => n + (o.outlook?.nodes ?? 0), 0),
@@ -587,22 +653,25 @@ it.each([13, 10])(
       expect(last.end.corp.hq).toHaveLength(0);
       expect(fort.root).toEqual([last.action.source]);
     } else {
-      expect(afterRd.end.corp.servers.find((s) => s.id === "hq")!.ice)
-        .toContain(afterRd.action.source);
+      expect(
+        afterRd.end.corp.servers.find((s) => s.id === "hq")!.ice,
+      ).toContain(afterRd.action.source);
     }
   },
 );
 
 it.each([
-  { credits: 10, bothOpen: false },
-  { credits: 4, bothOpen: false },
-  { credits: 10, bothOpen: true },
-  { credits: 13, bothOpen: true },
+  { credits: 10, bothOpen: false, reverse: false },
+  { credits: 4, bothOpen: false, reverse: false },
+  { credits: 10, bothOpen: true, reverse: false },
+  { credits: 13, bothOpen: true, reverse: false },
+  { credits: 10, bothOpen: true, reverse: true },
+  { credits: 13, bothOpen: true, reverse: true },
 ])(
-  "Maestro agrees with the H comparison at $credits credits (both centrals open: $bothOpen)",
-  ({ credits, bothOpen }) => {
+  "Maestro agrees with the H comparison at $credits credits (both centrals open: $bothOpen, reverse continuations: $reverse)",
+  ({ credits, bothOpen, reverse }) => {
     const fixture = bothOpen
-      ? position(credits, [444, 405], false, 3, false)
+      ? position(credits, [451, 405], false, 3, false)
       : position(credits, [], false);
     const reference = observe(fixture, true, 1, true);
     const { s, snapshot } = fixture;
@@ -621,12 +690,36 @@ it.each([
           corpAgendaProbe,
         });
       const quote = createMaestroQuote(s, input, snapshot);
+      let swaps = 0;
       const maestro = maestroDecisionOptions(
         input,
-        (query) => structuredClone(quote(structuredClone(query))),
+        (query) => {
+          const reply = structuredClone(quote(structuredClone(query)));
+          if (
+            reverse &&
+            query.kind === "start" &&
+            reply.kind === "step" &&
+            reply.value.known
+          ) {
+            const moves = reply.value.continuations;
+            const at = (site: string) =>
+              moves.findIndex(
+                (m) => m.type === "install_card" && m.server === site,
+              );
+            const h = at("hq"),
+              r = at("rd");
+            if (h >= 0 && r >= 0) {
+              expect(moves[h]!.source).toBe(moves[r]!.source);
+              [moves[h], moves[r]] = [moves[r]!, moves[h]!];
+              swaps++;
+            }
+          }
+          return reply;
+        },
         preview,
       );
       const decision = chooseAiAction(input, { ...options, ...maestro });
+      expect(swaps).toBe(reverse ? 4 : 0);
       expect(decision.actionId).toBe(reference.action.actionId);
       const resolution = maestro.corpAgendaProbe?.resolution;
       expect(resolution).toMatchObject({
@@ -640,15 +733,27 @@ it.each([
       const choice = domain.search.strategicChoice!;
       const selected = expectOpeningChoice(choice, reference.action);
       if (bothOpen) {
-        expect(choice.competition!.rows!.map((row) => row.centralTarget))
-          .toEqual(expect.arrayContaining(["hq", "rd"]));
-        expect(selected.attack).toMatchObject({ maximum: 0, exposure: 0, rez: 8 });
+        expect(choice.competition!.rows!.map((row) => row.total)).toEqual(
+          reference.choice.competition!.rows!.map((row) => row.total),
+        );
+        expect(
+          choice.options.reduce((n, o) => n + (o.outlook?.nodes ?? 0), 0),
+        ).toBeLessThanOrEqual(24);
+        expect(
+          choice.competition!.rows!.map((row) => row.centralTarget),
+        ).toEqual(expect.arrayContaining(["hq", "rd"]));
+        expect(selected.attack).toMatchObject({
+          maximum: 0,
+          exposure: 0,
+          rez: 8,
+        });
       } else {
         expect(choice.options.map((option) => option.site)).toEqual(
           expect.arrayContaining(["hq", "new"]),
         );
-        expect(choice.competition!.rows!.find((row) => row.fort)?.fort)
-          .toMatchObject({ reason: "priced", jointRez: 4, funds: credits - 4 });
+        expect(
+          choice.competition!.rows!.find((row) => row.fort)?.fort,
+        ).toMatchObject({ reason: "priced", jointRez: 4, funds: credits - 4 });
       }
       expect(
         domain.search.heads.find(

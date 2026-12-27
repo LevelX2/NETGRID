@@ -2056,19 +2056,32 @@ zehn Credits und HQ bei vier.
 
 #### Gleichstand und Wiederverwendung
 
-**Zwei Wege zum selben Ziel.** Mit Data Wall und Crystal Wall liegen beide
-F&E-Wege in der [13-Credit-Probe](../../../packages/ai/src/simulation/corp-early-fort.native.test.ts)
-bei 264,14 Bewertungspunkten. Die bisherige HQ-Wahl erreicht 1,91.
-Sie blieb früher bei mehreren Spitzenwegen erhalten. Jetzt vergleicht
-die [Rangfolge](../../../packages/ai/src/simulation/corp-plan-ranking.ts)
-die gleich bewerteten Zugenden. Bei gleicher Sicherheit und Wertungsaussicht
-kostet die Aktivierung vor F&E einen statt vier Credits. Die Corp wählt
-Data Wall und verwendet Crystal Wall am neuen Fort. Zusammen kosten beide
-Aktivierungen weiterhin fünf Credits. Die Handreihenfolge ändert die Wahl
-nicht. `tieBreak.linearLeaders` nennt die ursprüngliche Spitze,
-`comparisons` den Grund und den Abstand. `leaders` zeigt das Ergebnis.
-Gehört die bisherige Wahl selbst zur Spitze, fehlen vollständige Belege
-oder bleibt das Ergebnis uneindeutig, wechselt die Corp nicht.
+**Ziel und ICE getrennt prüfen.** Die [Eröffnungsprobe](../../../packages/ai/src/simulation/corp-early-fort.native.test.ts)
+vertauscht auch die beiden Fortsetzungen desselben ICE nach dem ersten
+Einbau. Der Ausschlussgrund `exposed_central_first` zeigt, dass ein
+zugelassener Schutz der noch zugänglichen Zentrale bei gleichem Suchrang
+Vorrang bekam. Für die spätere Bewertung zählen die vollständigen Zugenden.
+
+| Hand neben Corporate Coup | Credits | HQ zuerst | F&E zuerst | Auswahl des Maestro Bots H |
+|---|---:|---:|---:|---|
+| Crystal Wall und Endless Corridor | 10 | 256,14 | 256,14 | HQ bleibt mit vorn. Danach schützt die Corp F&E und zieht eine Karte. |
+| Crystal Wall und Endless Corridor | 13 | 261,14 | 264,14 | Crystal Wall wechselt zu F&E. Endless Corridor schützt das neue Fort für Corporate Coup. |
+| Data Wall und Crystal Wall | 13 | 261,14 | 264,14 | Data Wall kostet vor F&E einen statt vier Credits. Crystal Wall schützt das neue Fort. |
+
+Die Zahlen sind gerundete Bewertungen im festen Testaufbau. Sie bezeichnen
+keine Agendapunkte. Ein Geldklick in der Vorschau trifft keine Aussage
+über die nächste verdeckte Karte. Jede tatsächliche Folgeaktion wird neu
+gewählt. Die Auswertung einer Stellung muss beide Folgen auseinanderhalten.
+
+Die [Rangfolge](../../../packages/ai/src/simulation/corp-plan-ranking.ts)
+nennt in `tieBreak.linearLeaders` die ursprüngliche Spitze, in `target`
+die gemeinsame Zentrale und in `comparisons` Kriterien und Abstände.
+Bei `method: comparison` trennt der Zugendvergleich die Wege.
+Bei `method: reference_ice` bleibt die bisher bevorzugte Karteninstanz
+am besseren Ziel erhalten. `leaders` enthält anschließend die konkrete
+Variante. Erst `reason: change` bestätigt den Wechsel nach der
+Risikoprüfung. Bei einer mitführenden Referenz, unvollständiger Evidenz
+oder ungeklärter Kartenbindung bleibt die bisherige Wahl bestehen.
 
 [Zwei Data Walls](../../../packages/ai/src/simulation/corp-draw-tie-copies.native.test.ts)
 sind in der kontrollierten Probe austauschbar. Bei
