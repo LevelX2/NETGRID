@@ -125,6 +125,22 @@ Für beide Listenarten soll die Deckauswahl vor dem Einsatz durch eine KI
 auf belegte Einschränkungen hinweisen. Automatisch verfasste Spielanleitungen
 für eigene Decks sind eine mögliche spätere Erweiterung.
 
+**Nächster Schritt nach den Fachreviews vom 27.12.2026.** Zum Prüfzeitpunkt
+stand der Hauptzweig bei FB-02. Die abgeschlossene Auswertung von FB-03
+lag separat auf `6b7cc57565` vor. Vor FB-04 die [Verwendungsart beim Markertransfer](#korrektur-vor-fb-04)
+korrigieren. Danach die vorhandenen KI-Belege zuordnen, die Hinweise
+anzeigen und Phase 1 mit dem bisherigen Musterumfang in FB-06 abnehmen.
+Der [Runner-Versuch zu Schlechter Publicity](#erster-runner-versuch)
+ist die erste Empfehlung für einen eigenen Folgeauftrag. Weder er noch
+die [Stellungsbewertung von Meister](../ai/projekt-meister.md#phase-e--lernen)
+sind Voraussetzungen für die Abnahme.
+
+Die Reviews zu Spielstärke sowie Architektur und Abschluss liegen mit den
+Gegenproben und dem Abgleich mit Claude lokal unter
+`docs/Berichte/Meister-und-First-Blood/Strategiereview-a83c3969fd/`
+in `A-Spielstaerke.md`, `B-Architektur-und-Abschluss.md`,
+`Gegenproben.md`, `Auswertung.md` und `Claude-Abgleich.md`.
+
 ## Ausgangslage
 
 ### Bestandsaufnahme auf 9dc53233f5
@@ -686,6 +702,37 @@ Siegquoten noch den Nachweis, dass die spätere Analyse neutral bleibt.
 | TRQ 14 – Fixer, sechs Punkte Schlechte Publicity, ein Klick, fünf Credits, keine Abwehr, eine oder drei Handkarten | Die Runner-KI 0.9 wählte auf `normal` und `hard` in allen vier Fällen einen Run auf F&E. Faked Hit gewann in allen vier kontrollierten Alternativen, bei einer Handkarte trotz Flatline. | Die KI kann den sofortigen Sieg übersehen. Der Aufbau ab null und der Ausgang des gewählten Runs bleiben offen. Bei fünf Punkten und nur Faked Hit verliert der Runner durch die Flatline beim sechsten Punkt. |
 | Express Shutdown, Agendadiebstahl im letzten Runner-Zug vorgegeben, drei Klicks, fünf Credits, kein Tag, fünf ungeschützte Runner-Handkarten | Oldboy 0.9 und Maestro 0.1 wählten auf `hard` jeweils Trojan Horse → Scorched Earth → Punitive Counterstrike. Sechs Fleischschaden führten zur Flatline. | Diese Ausführung ist belegt. Bei sechs ungeschützten Karten bliebe nach demselben Schaden eine leere Hand. Bei vier Credits fehlt nach dem Tag das Geld für Scorched Earth, ohne Diebstahl fehlt das Angebot für Trojan Horse. Der freiwillige Verzicht bei legaler Alternative bleibt ungeprüft. |
 
+### Schlechte Publicity im Decklabor
+
+**Warum dieser Siegweg Vorrang hat.** Die Gegenrechnung zu Claudes
+Review umfasst 17.499 abgeschlossene KI-Partien vom 19. bis 26.12.2026,
+davon 17.415 aus dem Decklabor. In der [bereinigten Stichprobe](../../../packages/ai/src/deck-performance-local.ts#L164)
+zählt je Spielursprung die Runner-Zeile mit KI auf beiden Seiten.
+Claudes Auswahl von 17.058 Partien war nicht exakt rekonstruierbar.
+Die Abfrage und ihre Grenzen stehen in `Claude-Abgleich.md`.
+
+| Vom Runner verwendete Listen | Runner-Siege | Anteil |
+| --- | ---: | ---: |
+| Sechs TRQ-13/14-Listen mit 9 bis 12 Faked Hit | 261 von 1.678 | 15,6 % |
+| Zwei TRQ-17-Listen mit Poisoned Water Supply | 92 von 463 | 19,9 % |
+| Übrige Listen | 9.746 von 15.358 | 63,5 % |
+
+FB-03 ordnet allen acht Listen Schlechte Publicity als Hauptziel zu.
+In den sechs Faked-Hit-Listen sind nur vier von 37 Karteneinträgen ohne
+Rollenzuordnung. Kein einziger der 10.099 Runner-Siege in der gesamten
+Stichprobe endete über [sieben Punkte Schlechte Publicity](../../../packages/engine/src/game/win-conditions.ts#L22).
+Auch bei gleicher Korp-Liste, Revision, KI-Konfiguration und gleichen
+Spielregeln bleibt ein großer Abstand. In 166 vergleichbaren Gruppen
+gewinnen die acht Listen 16,5 % ihrer Partien. Bei gleicher Gewichtung
+der Gruppen erreichen die übrigen Listen 61,3 %.
+
+Die Ergebnisse begründen einen Prüfauftrag. Sie lassen offen, wie oft
+ein Sieg erreichbar war und welchen Anteil Deckbau, Gegner oder KI daran
+haben. Für eine konkrete Warnung zählt die [belegte Entscheidung](#was-die-geprüften-entscheidungen-belegen).
+Der verpasste Abschluss beim Fixer belegt weder einen fehlenden Aufbau
+bei allen acht Listen noch eine generelle Schwäche jedes Publicity-Decks.
+Die beiden TRQ-17-Varianten erlauben eine Gegenprobe mit anderem Aufbau.
+
 ### Hinweis vor dem KI-Spiel
 
 Bei einer belegten Lücke in einem Hauptweg die betroffene Folge benennen.
@@ -734,6 +781,49 @@ synthetischen Testdaten prüfen. Daraus entsteht keine ausgelieferte Warnung.
 | FB-04 · KI-Nachweise zuordnen | FB-03 | Als siebten Bereich die Unterstützung je Weg, Fähigkeit und KI-Variante aus vorhandenen Nachweisen ableiten. Beleg oder Grund für „Ungeprüft“ angeben. Fassungsgebundene Präferenzen an Kopien gegenprüfen. |
 | FB-05 · KI-Hinweis und Standardanleitung | FB-03 und FB-04 | Warnung für beide Seiten mit Standardlisten und eigenen Listen prüfen. Verdeckte Zufallswahl, Seiten- und Steuerungswechsel, Stufen und Mischdecks abdecken. Standarddialog, Auswahl und Editor auf gleichen Befund prüfen. Keine Anleitung für eigene Decks erzeugen. |
 | FB-06 · Unabhängige Abnahme | FB-01 bis FB-05 | Zurückgehaltene Listen aufdecken, Abweichungen erklären und gegen die Ausgangslage berichten. Alle festgelegten Gegenproben bestehen. Unveränderte KI-Entscheidungen nachweisen und bekannte Grenzen dokumentieren. |
+
+### Korrektur vor FB-04
+
+Die Kartenfakten auf `6b7cc57565` unterscheiden Ausspielen und Aktivieren.
+In `packages/ai/src/first-blood-corp.ts` setzt die Rollenbildung für
+`move_stored_markers` jedoch pauschal `activate`. Das ist in allen fünf
+Listen mit dem [Transaktionsfälscher](../../../packages/cards/src/specs/originalset-v1/onr_v1_291_falsified-transactions-expert.card-spec.ts)
+(503) falsch. Bei [Vapor Ops](../../../packages/cards/src/specs/originalset-v1/onr_v1_347_vapor-ops.card-spec.ts)
+(559) stimmt die Aktivierung in allen elf Listen. Drei Listen enthalten
+beide Karten. Die Abweichung betrifft die Analyse, die spielende KI
+verwendet diese Rollen bisher nicht.
+
+Die Verwendungsart aus den Kartenfakten übernehmen. Die Operation muss
+`play`, die aktivierte Fähigkeit `activate` ergeben. Beide Karten einzeln,
+gemeinsam und in umbenannten Kopien prüfen. Quelle, Ziel und gemeinsam
+verbrauchte Marker müssen stimmen. Eine eigene Auszahlung nur bei
+belegter Alternative zuordnen. Ein Nachweis für eine Aktivierung darf
+keine Aussage über das Ausspielen bestätigen.
+
+### Was FB-04 bis FB-06 liefern müssen
+
+| Paket | Ergebnis aus den Reviews |
+| --- | --- |
+| FB-04 | Für jeden Siegweg Aufbau, Übergang zum Abschluss, Abschluss und Ausweichen bei entfallener Voraussetzung getrennt belegen. Für den Aufbau freie Entscheidungen über mindestens eine Zuggrenze verlangen. Ein vorgegebener Endzustand belegt nur die dort geprüfte Fähigkeit. Ohne Beleg bleibt die Teilfrage ungeprüft. |
+| FB-05 | Bei Standardlisten und eigenen Listen die Einschränkung an die sichtbare Auswahl, Listenfassung, Analyse- und Belegrevision, Regelsituation, KI-Variante und Stufe binden. Der Editor allein kennt den späteren Spielkontext nicht. Bei fehlender Übereinstimmung keine Warnung übernehmen. Bei verdeckter Zufallswahl keine konkrete Liste abfragen oder verraten. |
+| FB-06 | Die vorab festgelegten Aussagen mit je einer zurückgehaltenen Liste und der zugehörigen Gegenprobe pro Seite prüfen. Die [unveränderte KI](#nachweis-für-unverändertes-ki-verhalten) einschließlich Reserven und Wiederaufnahme nachweisen. Falsche Pflichtaussage, unbelegte Warnung, offengelegte Auswahl oder Verhaltensänderung verhindern die Freigabe. |
+
+**Abdeckung und Richtigkeit getrennt ausweisen.** Auf dem Prüfstand
+FB-03 hatten 85 der 139 Listen ein eindeutiges Hauptziel, 18 konkurrierende
+und 36 nur bedingte Ziele. 27 Korp- und sieben Runner-Listen erhielten
+Phasenhinweise. Bei 498 von 1.412 Korp- und 617 von 1.215 Runner-Einträgen
+blieb der Zweck offen. Jeder Eintrag zählt je Kartendefinition und Liste
+einmal. „Zweck offen“ bleibt eine eigene Aussage. Die Zahlen messen die
+Abdeckung. Auch zwei bestandene unabhängige Fälle erlauben noch keine
+allgemeine Trefferquote.
+
+**Umfang bis zum Abschluss.** Begründet offene Fähigkeiten dürfen sichtbar
+bleiben. Bei einem fortbestehenden Abnahmefehler bleibt die Freigabe
+offen. Den Fehler und die betroffene Aussage dokumentieren. Zusätzliche
+Strategiemuster und KI-Entwicklung gehören in spätere Aufträge. Review B
+veranschlagt für die Korrektur und FB-04 drei bis sechs Personentage,
+für FB-05 sechs bis zehn und für FB-06 drei bis sechs. Die Schätzung
+setzt verfügbare Belege und Fälle zur Wiederaufnahme voraus.
 
 ### Technische Übergabe
 
@@ -831,6 +921,10 @@ Verhaltensänderungen folgt erst aus den Ergebnissen.
 
 ### Möglicher Einstieg in Phase 2
 
+Den [unmittelbaren Publicity-Sieg des Runners](#erster-runner-versuch)
+zuerst untersuchen. Für die Korp bietet sich ein getrennter Versuch mit
+dem Markertransfer an. Die Ergebnisse beider Seiten unabhängig beurteilen.
+
 Ausgangspunkt ist eine konkrete Fehlentscheidung. Zuerst klären, ob der
 zuständige Plan eine legale Möglichkeit auslässt, ihre Wirkung falsch
 bewertet oder eine Information aus der Liste benötigt. Der übersehene
@@ -879,9 +973,43 @@ Wirkung festhalten. Oldboy und Runner dienen bei einem reinen
 Maestro-Versuch als unveränderte Kontrollen. Ohne nachgewiesenen
 Zusatznutzen bleibt die bisherige Bewertung bestehen.
 
+Die [B2-Partien von Meister](../ai/projekt-meister.md#befund-der-80-starts)
+eignen sich nur eingeschränkt für diese Frage. Erst die nachträgliche
+Analyse mit FB-03 ergab Phasenhinweise für zwei von acht Korp-Listen
+und keine der vier Runner-Listen. Alle fünf Siegerwechsel lagen auf
+anderen Listen. Für eine spätere Prüfung die passende Fähigkeit und
+einen unterscheidenden Gegenfall gezielt auswählen.
+
 Die Engine liefert weiterhin die legalen Aktionen. Ein belegter Zweck
 könnte der Planung helfen, eine Verwendung überhaupt in Betracht zu ziehen.
 Welchen Wert sie jetzt hat, entscheidet die KI im Vergleich mit den
 Alternativen. Dabei dürfen Karten-Hint und Deckrolle denselben Vorteil
 nur einmal einbringen. Eine als nützlich erkannte Karte erhält weder
 einen pauschalen Bonus noch den Auftrag, sie immer auszuspielen.
+
+### Erster Runner-Versuch
+
+Den [Publicity-Befund](#schlechte-publicity-im-decklabor)
+in drei getrennten Schritten prüfen. Die acht bekannten Listen sind
+Entwicklungsfälle. Sie ersetzen keine unabhängige Abnahme.
+
+1. **Sofortigen Sieg wählen.** Die Fixer-Stellungen mit sechs Punkten,
+   fünf Credits, einem Klick, einer oder drei Handkarten und ohne Abwehr
+   auf beiden geprüften Stufen nachstellen. Erst das legale Angebot, dann
+   die freie Wahl und die tatsächliche Gutschrift prüfen. Bei fünf Punkten
+   und nur Faked Hit auf der Hand muss die KI die drohende Flatline
+   erkennen. Die offene Regelfrage zu [Department of Plausible
+   Deniability](#beispiel-runner--trq-14--fixer) separat klären. Identische
+   Runner-Sichten dürfen keine verdeckte Abwehr verraten.
+2. **Zusatzwissen prüfen.** Für den Aufbau ab null die Planung unverändert lassen
+   und nur Wissen über Quellen, Kosten, Partner und Ersatz aus der eigenen
+   Liste variieren. Die sechs Faked-Hit-Listen gegen die beiden TRQ-17-Wege
+   abgrenzen. Festhalten, welche Reserven und Zwischenziele sich dadurch
+   verbessern. Ohne Zusatznutzen bleibt die Anbindung aus.
+3. **Planung nur bei verbleibender Lücke erweitern.** Bei gleichem
+   Deckwissen die Wahl vor und nach einem Gegnerzug und nach Wiederaufnahme
+   vergleichen. Auf verbrauchte Connections, fehlende Finanzierung,
+   drohende Flatline und einen besseren alternativen Siegweg reagieren.
+   Den tatsächlichen Beitrag zum Siegweg und die rechtzeitige Freigabe
+   unnötiger Reserven prüfen. Für den produktiven Einsatz gilt der
+   [Runner-Planungsvertrag](../ai/runner-plan-contracts.md#L682).
