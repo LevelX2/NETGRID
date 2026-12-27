@@ -1804,7 +1804,34 @@
       "proposal": "{name} (proposal)",
       "purpose": "Deck purpose",
       "notStrength": "Not a rating of playing strength.",
-      "strategy": "Strategy",
+      "strategy": "Focus",
+      "plan": {
+        "distinct": "Win condition",
+        "competing": "Win conditions",
+        "conditional": "Possible route",
+        "conditionalChoices": "Possible routes",
+        "open": "No clear route to victory identified",
+        "goals": {
+          "agenda_points": "Agenda points",
+          "bad_publicity": "{points} points of Bad Publicity",
+          "empty_rd_draw": "The Corp must draw from empty R&D",
+          "flatline": "Flatline"
+        },
+        "methods": {
+          "runner_agenda_access": "Steal agendas",
+          "runner_direct_publicity": "Gain points without making a run",
+          "runner_connection_publicity": "Use installed connections in pairs",
+          "runner_run_publicity": "Gain points through runs",
+          "runner_rd_exhaustion": "Deplete R&D and force the Corp to draw",
+          "corp_agenda_scoring": "Advance and score agendas",
+          "corp_protected_scoring": "Protect the server with ICE",
+          "corp_advance_counters": "Place advancement counters",
+          "corp_transfer": "Move advancement counters",
+          "corp_extra_actions": "Use extra actions",
+          "corp_tag_and_bag": "Tag the Runner and deal damage",
+          "corp_access_damage": "Deal damage on access"
+        }
+      },
       "difficulty": "Difficulty",
       "tempo": "Tempo",
       "unknown": "Unknown",

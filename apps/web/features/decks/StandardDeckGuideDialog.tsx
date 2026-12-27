@@ -4,6 +4,7 @@ import {
   resolveStandardDeckGuideContent,
   type StandardDeckGuideEntry,
 } from "@netgrid/decks";
+import { BAD_PUBLICITY_LOSS_THRESHOLD } from "@netgrid/shared";
 import { BookOpen, Eye, X } from "lucide-react";
 import { useId, useLayoutEffect, useRef, type ReactNode } from "react";
 import { standardDeckName } from "../../i18n/standard-deck-names";
@@ -11,6 +12,7 @@ import { useLocale, useTranslations } from "use-intl/react";
 import { useCardDisplayTextResolver } from "../cards/card-display-settings";
 import { useModalFocus } from "../app-shell/useModalFocus";
 import { standardDeckPurpose } from "./standard-deck-purpose";
+import { standardDeckPlan } from "./standard-deck-guide-ui";
 
 const strategyMessages = {
   "corp.action_tempo": "strategies.corp_action_tempo",
@@ -57,6 +59,18 @@ export function StandardDeckGuideDialog({
   const locale = useLocale();
   const resolvedGuide = resolveStandardDeckGuideContent(guide, locale);
   const content = resolvedGuide.content;
+  const plan = standardDeckPlan(guide, side);
+  const planLabel = () => {
+    if (plan?.identification === "competing")
+      return purposeT(
+        plan.conditional ? "plan.conditionalChoices" : "plan.competing",
+      );
+    return purposeT(plan?.conditional ? "plan.conditional" : "plan.distinct");
+  };
+  const direct = plan?.directSource;
+  const keyCard = content.keyCards.find(
+    (card) => card.cardId === direct?.cardId,
+  );
   const guideText = (text: string): ReactNode => {
     if (!text.includes("{")) return text;
     return text.split(/(\{[^{}]*\})/g).map((part, index) => {
@@ -149,32 +163,71 @@ export function StandardDeckGuideDialog({
           </button>
         </header>
         <div className="standardDeckGuideContent">
-          {purpose ? (
+          {purpose || plan ? (
             <dl
               ref={purposeRef}
               className="standardDeckGuidePurpose"
               lang={locale}
             >
-              <dt>{purposeT("purpose")}</dt>
-              <dd>
-                {purpose.status === "inferred"
-                  ? purposeT("proposal", {
-                      name: purposeT(`classes.${purpose.primaryClass}`),
-                    })
-                  : purposeT(`classes.${purpose.primaryClass}`)}
-                {" · "}
-                {purposeT("notStrength")}
-              </dd>
-              <dt>{purposeT("strategy")}</dt>
-              <dd>
-                {purpose.strategies
-                  .map((key) => purposeT(strategyMessages[key]))
-                  .join(" · ") || purposeT("unknown")}
-              </dd>
-              <dt>{purposeT("difficulty")}</dt>
-              <dd>{purposeT(`difficulties.${purpose.difficulty}`)}</dd>
-              <dt>{purposeT("tempo")}</dt>
-              <dd>{purposeT(`tempos.${purpose.tempo}`)}</dd>
+              {purpose && (
+                <>
+                  <dt>{purposeT("purpose")}</dt>
+                  <dd>
+                    {purpose.status === "inferred"
+                      ? purposeT("proposal", {
+                          name: purposeT(`classes.${purpose.primaryClass}`),
+                        })
+                      : purposeT(`classes.${purpose.primaryClass}`)}
+                    {" · "}
+                    {purposeT("notStrength")}
+                  </dd>
+                </>
+              )}
+              {plan && (
+                <>
+                  <dt>{planLabel()}</dt>
+                  <dd>
+                    {plan.identification === "open" && purposeT("plan.open")}
+                    {plan.goals.map(({ goal, methods }) => (
+                      <div key={goal}>
+                        <strong>
+                          {goal === "bad_publicity"
+                            ? purposeT("plan.goals.bad_publicity", {
+                                points: BAD_PUBLICITY_LOSS_THRESHOLD,
+                              })
+                            : purposeT(`plan.goals.${goal}`)}
+                        </strong>
+                        {" · "}
+                        {methods
+                          .map((method) => purposeT(`plan.methods.${method}`))
+                          .join(" · ")}
+                        {goal === "bad_publicity" &&
+                          direct &&
+                          keyCard &&
+                          ` (${direct.copies} × ${displayText(keyCard.cardId, keyCard.title).title})`}
+                      </div>
+                    ))}
+                  </dd>
+                </>
+              )}
+              {purpose && (
+                <>
+                  {purpose.strategies.length > 0 && (
+                    <>
+                      <dt>{purposeT("strategy")}</dt>
+                      <dd>
+                        {purpose.strategies
+                          .map((key) => purposeT(strategyMessages[key]))
+                          .join(" · ")}
+                      </dd>
+                    </>
+                  )}
+                  <dt>{purposeT("difficulty")}</dt>
+                  <dd>{purposeT(`difficulties.${purpose.difficulty}`)}</dd>
+                  <dt>{purposeT("tempo")}</dt>
+                  <dd>{purposeT(`tempos.${purpose.tempo}`)}</dd>
+                </>
+              )}
             </dl>
           ) : null}
           {guide.analysis.reviewStatus !== "plausible" ? (

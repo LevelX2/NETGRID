@@ -126,9 +126,10 @@ Für beide Listenarten soll die Deckauswahl vor dem Einsatz durch eine KI
 auf belegte Einschränkungen hinweisen. Automatisch verfasste Spielanleitungen
 für eigene Decks sind eine mögliche spätere Erweiterung.
 
-**Nächster Schritt nach den Fachreviews vom 27.12.2026.** Die
+**FB-05 ist in Arbeit.** Die [Kurzfassung im Standarddeck-Dialog](standard-deck-guide-validation.md#siegwege-im-standarddeck-dialog)
+zeigt die erkannten Siegziele und Spielweisen. Die
 [Verwendungsart beim Markertransfer](#korrektur-vor-fb-04) ist korrigiert.
-In FB-05 die [Hinweise](#hinweis-vor-dem-ki-spiel) an die aktuelle,
+Als Nächstes die [Hinweise](#hinweis-vor-dem-ki-spiel) an die aktuelle,
 sichtbare Deckwahl und den wirksamen Spielkontext binden. Danach Phase 1
 mit dem bisherigen Musterumfang in FB-06 unabhängig abnehmen.
 Der [Runner-Versuch zu Schlechter Publicity](#erster-runner-versuch)
@@ -780,7 +781,7 @@ synthetischen Testdaten prüfen. Daraus entsteht keine ausgelieferte Warnung.
 | FB-02 · Gemeinsame Auswertung | FB-01 | [Abgeschlossen](#erster-auswertungsschritt). Kartenfakten und Rollensignale für beide Seiten getrennt von der spielenden KI ausgewertet. Vorberechnung, Gleichheit und Wiederverwendung über Konto, Gastliste und Import geprüft. |
 | FB-03 · Strategie und Kartenrollen | FB-02 | [Abgeschlossen](first-blood-fb-03.md). Die ersten sechs Bereiche des Befunds für beide Seiten erklären. Hauptweg, Nebenweg, fehlende Voraussetzungen, Mehrfachrollen, gewünschte Zustände und Zielkonflikte mit Gegenproben abdecken. Austausch, Verbrauch und Rückholung prüfen. |
 | FB-04 · KI-Nachweise zuordnen | FB-03 | [Abgeschlossen](first-blood-fb-04.md). Der siebte Bereich ordnet die Unterstützung je Weg, Fähigkeit und KI-Variante zu. Einzelbelege, offene Fragen und fassungsgebundene Präferenzen sind getrennt geprüft. |
-| FB-05 · KI-Hinweis und Standardanleitung | FB-03 und FB-04 | Warnung für beide Seiten mit Standardlisten und eigenen Listen prüfen. Verdeckte Zufallswahl, Seiten- und Steuerungswechsel, Stufen und Mischdecks abdecken. Standarddialog, Auswahl und Editor auf gleichen Befund prüfen. Keine Anleitung für eigene Decks erzeugen. |
+| FB-05 · KI-Hinweis und Standardanleitung | FB-03 und FB-04 | **In Arbeit.** Siegwege im Standarddialog umgesetzt. Für beide Seiten die Warnung mit Standardlisten und eigenen Listen umsetzen und prüfen. Verdeckte Zufallswahl, Seiten- und Steuerungswechsel, Stufen und Mischdecks abdecken. Standarddialog, Auswahl und Editor auf gleichen Befund prüfen. Keine Anleitung für eigene Decks erzeugen. |
 | FB-06 · Unabhängige Abnahme | FB-01 bis FB-05 | Zurückgehaltene Listen aufdecken, Abweichungen erklären und gegen die Ausgangslage berichten. Alle festgelegten Gegenproben bestehen. Unveränderte KI-Entscheidungen nachweisen und bekannte Grenzen dokumentieren. |
 
 ### Korrektur vor FB-04

@@ -2,6 +2,30 @@ import type {
   StandardDeckGuideEntry,
   StandardDeckGuideStatus,
 } from "@netgrid/decks";
+import type messages from "../../messages/de.json";
+import { standardDeckPlans } from "./standard-deck-plans.generated";
+
+type PlanMessages = typeof messages.Decks.purpose.plan;
+export type StandardDeckPlan = {
+  version: string;
+  side: "runner" | "corp";
+  identification: "distinct" | "competing" | "conditional" | "open";
+  conditional: boolean;
+  goals: {
+    goal: keyof PlanMessages["goals"];
+    methods: (keyof PlanMessages["methods"])[];
+  }[];
+  directSource?: { cardId: number; copies: number };
+};
+
+export function standardDeckPlan(
+  guide: Pick<StandardDeckGuideEntry, "standardDeckId" | "sourceDeckVersion">,
+  side: StandardDeckPlan["side"],
+) {
+  const plan = standardDeckPlans[guide.standardDeckId];
+  if (plan?.side === side && plan.version === guide.sourceDeckVersion)
+    return plan;
+}
 
 export type DeckSlotSnapshot = {
   formatReports?: import("@netgrid/decks").DeckFormatReport[];
