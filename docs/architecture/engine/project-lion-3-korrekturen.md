@@ -2,7 +2,7 @@
 
 **LION-23 bis LION-28 · [Lokal integriert](#lokale-übernahme)**
 
-**LION-29 bis LION-33 · [Im Arbeitszweig abgenommen](#lion-33--gesamtabnahme-der-nacharbeiten)**
+**LION-29 bis LION-33 · [Unabhängig abgenommen und lokal integriert](#lion-33--gesamtabnahme-der-nacharbeiten)**
 
 ## Auftrag und Reihenfolge
 
@@ -531,7 +531,12 @@ bleiben bestehen. Die Ergebnisse sind fallbezogen. Die Prüfung
 beschädigter Kopien setzt ein unverändertes Journal voraus. Die
 Reihenfolge von Publicity und Flatline bei Faked Hit und ein möglicher
 zusätzlicher Fensterhalt sind gesonderte Fragen. Die Abnahme gilt für
-`codex/lion-abschluss`. Eine lokale Übernahme nach `main` steht noch aus.
+`codex/lion-abschluss`.
+
+Der lokale `main` übernahm die fünf Commits von `a84b4b5358` bis
+`d4526d4e2b` per Fast-Forward. Der Vergleich mit `500aa0740e` bestätigte,
+dass Anwendung, Pakete und Tests dem unabhängig geprüften Stand
+entsprechen. Nur die Dokumentation der Abnahme kam hinzu.
 
 ## Startprompt für einen neuen Chat
 

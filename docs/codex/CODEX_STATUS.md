@@ -5,10 +5,11 @@ Stand: 2026-12-27
 ## Project Lion 3
 
 Die [Nacharbeiten LION-29 bis LION-33](../architecture/engine/project-lion-3-korrekturen.md#lion-33--gesamtabnahme-der-nacharbeiten)
-sind auf `codex/lion-abschluss` unabhängig abgenommen. Die Korp-Vorschau
+sind unabhängig abgenommen und mit `d4526d4e2b` lokal integriert.
+Die Korp-Vorschau
 beachtet die Wissensgrenze vor möglichen verdeckten Reaktionen.
 Publicity und Zugfortsetzungen nach Erstschaden sind an das private
-Journal gebunden. Die lokale Integration dieser Nacharbeiten steht aus.
+Journal gebunden.
 
 LION-19 bis LION-22 sind unabhängig abgenommen und mit `b4f616feb7`
 [lokal integriert](../architecture/engine/project-lion-3.md#lokale-übernahme).
