@@ -1,6 +1,6 @@
 import { expectCurrentPlanBinding } from "../test-fixtures/current-plan-binding.test-support";
 import type { ScoreState } from "../plans/corp-core-plan-contracts";
-import { restoreFixtureInput } from "../test-fixtures/compact-input.test-support";
+import { assertReplayFacts, restoreFixtureInput } from "../test-fixtures/compact-input.test-support";
 import { planInstanceIdForProposal } from "../plans/plan-instance";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
@@ -144,7 +144,7 @@ function currentWithdrawalSignals(input: AiDecisionInputWithDeckCapabilities, ch
 describe("SP-456 exact current all-pool withdrawal at R6 G1/D200", () => {
   it("selects the native fifteen-credit cashout through the existing Economy plan, step and route", () => {
     const cp = currentCashoutCheckpoint();
-    expect(Object.values(cp.validation).every(Boolean)).toBe(true);
+    assertReplayFacts(cp.validation);
     restoreStrategicIntentMemorySnapshot(
       cp.input,
       cp.runtime.strategicIntent,

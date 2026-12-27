@@ -1,3 +1,4 @@
+import { assertReplayFacts } from "../test-fixtures/compact-input.test-support";
 import { currentOffer } from "../test-fixtures/current-offer.test-support";
 import { expectedPlanId } from "../test-fixtures/expected-plan-id.test-support";
 import { referencesDefaultDeckCard } from "../evaluation/decision-checkpoints/compact-card-reference.test-support";
@@ -50,9 +51,7 @@ function original() {
       "utf8",
     ),
   );
-  expect(Object.values(checkpoint.validation).every((v) => v === true)).toBe(
-    true,
-  );
+  assertReplayFacts(checkpoint.validation);
   expect(provenance).toMatchObject({
     checkedPrefixStates: 222,
     eachPrefixHashMatches: true,

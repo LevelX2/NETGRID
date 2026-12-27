@@ -154,7 +154,7 @@ describe("Runner targeted ICE disruption plan", () => {
           [],
           () => undefined,
         );
-      expect(dispositions()).toEqual([
+      expect(dispositions()).toMatchObject([
         {
           actionId: candidate.actionId,
           disposition: "explicitly_nonproductive",

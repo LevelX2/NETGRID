@@ -466,6 +466,9 @@ describe("Runner cost/penalty support plan continuation", () => {
       };
       if (variant === "stale_offer") action.expiresAtStateVersion = 90;
       const current = input(91, [action, supportAction(91, action.actionId)]);
+      const offeredActionIds = current.legalActions
+        .map((offer) => offer.actionId)
+        .sort();
       current.playerView.own.gripOrHq =
         variant === "source_missing"
           ? []
@@ -535,7 +538,9 @@ describe("Runner cost/penalty support plan continuation", () => {
       expect(runnerCoverageOwnedActionIds(current, [], [continued!])).toEqual(
         new Set([action.actionId]),
       );
-      expect(current.legalActions).toHaveLength(2);
+      expect(
+        current.legalActions.map((offer) => offer.actionId).sort(),
+      ).toEqual(offeredActionIds);
     },
   );
 
@@ -867,6 +872,9 @@ describe("Runner cost/penalty support plan continuation", () => {
         sourceAbilityId: 410,
       };
       const current = input(91, [action, supportAction(91, action.actionId)]);
+      const offeredActionIds = current.legalActions
+        .map((offer) => offer.actionId)
+        .sort();
       current.playerView.own.gripOrHq = [
         {
           known: true,
@@ -947,7 +955,9 @@ describe("Runner cost/penalty support plan continuation", () => {
       expect(runnerCoverageOwnedActionIds(current, [], [reoffered!])).toEqual(
         new Set([action.actionId]),
       );
-      expect(current.legalActions).toHaveLength(2);
+      expect(
+        current.legalActions.map((offer) => offer.actionId).sort(),
+      ).toEqual(offeredActionIds);
     },
   );
 

@@ -1,3 +1,4 @@
+import { assertReplayFacts } from "../test-fixtures/compact-input.test-support";
 import { expectedPlanId } from "../test-fixtures/expected-plan-id.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
@@ -27,9 +28,7 @@ function original() {
       "utf8",
     ),
   );
-  expect(
-    Object.values(checkpoint.validation).every((value) => value === true),
-  ).toBe(true);
+  assertReplayFacts(checkpoint.validation);
   expect(provenance).toMatchObject({
     checkedPrefixStates: 327,
     eachPrefixHashMatches: true,
@@ -89,9 +88,9 @@ function chooseAndApply(input: AiDecisionInput, state: GameState) {
 it("converts the original free winning access without trashing and running Archives again", () => {
   const { input, state } = original();
   expect(input.playerView.own.agendaPoints).toBe(6);
-  expect(input.legalActions.map((action) => action.type)).toEqual([
-    "trash_accessed_card",
+  expect(input.legalActions.map((action) => action.type).sort()).toEqual([
     "steal_agenda",
+    "trash_accessed_card",
   ]);
   const after = chooseAndApply(input, state);
   expect(after.action.costs).toEqual([]);

@@ -440,12 +440,16 @@ describe("Blind Trace bid assessment", () => {
       visibleOpponentBidCapacity: 5,
     });
 
+    const strategicCandidates = (input: AiDecisionInput) =>
+      assess(input).candidates.map(({ bid, utility, weight }) => ({
+        bid, utility, weight,
+      }));
     // Classic cash/hosted credits create no Link without a printed converter.
-    expect(assess(corpWithVisibleRunnerPool).candidates).toEqual(
-      assess(corpNormalOnly).candidates,
+    expect(strategicCandidates(corpWithVisibleRunnerPool)).toEqual(
+      strategicCandidates(corpNormalOnly),
     );
-    expect(assess(runnerWithVisibleCorpPool).candidates).not.toEqual(
-      assess(runnerNormalOnly).candidates,
+    expect(strategicCandidates(runnerWithVisibleCorpPool)).not.toEqual(
+      strategicCandidates(runnerNormalOnly),
     );
 
     corpWithVisibleRunnerPool.playerView.opponent.rig = [
@@ -460,8 +464,8 @@ describe("Blind Trace bid assessment", () => {
       },
     ];
     // A concealed rig cannot certify the same exact no-support bound.
-    expect(assess(corpWithVisibleRunnerPool)).not.toEqual(
-      assess(
+    expect(strategicCandidates(corpWithVisibleRunnerPool)).not.toEqual(
+      strategicCandidates(
         decisionInput({
           profile: "classic_blind",
           side: "corp",

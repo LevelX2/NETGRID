@@ -59,10 +59,12 @@ it("binds the whole native Crowbar break once and preserves the exact ICE and pa
     {
       slotId: "subroutine",
       ordering: "unordered",
-      values: indexes.map((index) => ({
-        kind: "capability",
-        id: `${iceRef}:subroutine:${index}`,
-      })),
+      values: indexes
+        .map((index) => ({
+          kind: "capability",
+          id: `${iceRef}:subroutine:${index}`,
+        }))
+        .sort((left, right) => left.id.localeCompare(right.id)),
     },
   ]);
   expect(
@@ -87,7 +89,9 @@ it("binds the whole native Crowbar break once and preserves the exact ICE and pa
   expect(plan?.selectedPlan?.moduleId).toBe("runner.convert_run_window");
   expect(plan?.route?.actionId).toBe(action.actionId);
   const after = apply(state, action);
-  expect(after.run?.brokenSubroutineIndexes).toEqual(indexes);
+  expect(after.run?.brokenSubroutineIndexes).toEqual(
+    [...indexes].sort((a, b) => a - b),
+  );
   expect(after.runner.credits).toBe(0);
   expect(after.cardInstances[f.breaker]?.maintenance).toBe(true);
   replay(f.initial, after);

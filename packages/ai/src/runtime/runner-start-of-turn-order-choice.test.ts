@@ -101,7 +101,7 @@ describe("Runner start-of-turn order choice", () => {
       };
       const order = applyDecision(opening, "runner");
       expect(order.d.selectedChoices?.selectedOptionIds).toEqual([
-        `source_${reporterId}`,
+        choice.options.find((option) => option.value === reporterId)!.id,
       ]);
       expect(
         order.d.decisionDebug?.planFirstDecision?.executionOrigin,
@@ -122,7 +122,7 @@ describe("Runner start-of-turn order choice", () => {
       )
         after = applyDecision(after, "corp").next;
       expect(after.pendingChoice?.source).toBe("runner_start.territory_upkeep");
-      expect(after.pendingChoice?.options.map((o) => o.id)).toEqual(
+      expect(after.pendingChoice?.options.map((o) => o.id).sort()).toEqual(
         credits ? ["pay", "trash"] : ["trash"],
       );
       const resolved = applyDecision(after, "runner");
@@ -389,7 +389,7 @@ describe("Runner start-of-turn order choice", () => {
       });
       if (!hosted)
         expect(decision.selectedChoices?.selectedOptionIds).toEqual([
-          `source_${income}`,
+          choice.options.find((option) => option.value === income)!.id,
         ]);
       if (!decision.actionId || !decision.selectedChoices)
         throw Error("missing order decision");
@@ -620,7 +620,7 @@ describe("Runner start-of-turn order choice", () => {
     }
     const order = decide(pending);
     expect(order.d.selectedChoices?.selectedOptionIds).toEqual([
-      `source_${kelpId}`,
+      choice.options.find((option) => option.value === kelpId)!.id,
     ]);
     expect(
       order.d.decisionDebug?.planFirstDecision?.executionOrigin,

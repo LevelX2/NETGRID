@@ -160,12 +160,12 @@ describe("runner credit-bank source-bound cadence", () => {
       reasonCode: "plan_first.runner.credit_bank",
       fallbackUsed: false,
     });
-    expect(decision.evidence).toEqual(
-      expect.arrayContaining([
-        "plan_priority_class:P4",
-        "plan_assessment_evidence:runner_credit_bank_first_load",
+    expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
+      priority: { effectiveClass: "P4" },
+      assessmentEvidenceCodes: expect.arrayContaining([
+        "runner_credit_bank_first_load",
       ]),
-    );
+    });
   });
 
   it("keeps recurring Broker loads in their background priority class", () => {
@@ -179,12 +179,12 @@ describe("runner credit-bank source-bound cadence", () => {
       reasonCode: "plan_first.runner.credit_bank",
       fallbackUsed: false,
     });
-    expect(decision.evidence).toEqual(
-      expect.arrayContaining([
-        "plan_priority_class:P5",
-        "plan_assessment_evidence:runner_credit_bank_continue_to_value_target",
+    expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
+      priority: { effectiveClass: "P5" },
+      assessmentEvidenceCodes: expect.arrayContaining([
+        "runner_credit_bank_continue_to_value_target",
       ]),
-    );
+    });
   });
 
   it("yields after the exact current-turn bank instance has loaded", () => {
@@ -198,10 +198,17 @@ describe("runner credit-bank source-bound cadence", () => {
       reasonCode: "plan_first.runner.economy",
       fallbackUsed: false,
     });
-    expect(decision.evidence).toEqual(
-      expect.arrayContaining([
-        `plan_portfolio_blocked_evidence:${planInstanceIdForProposal({ moduleId: "runner.credit_bank", dedupeKey: "broker-2" })}:runner_credit_bank_hold_instance_built_this_turn`,
-      ]),
+    expect(decision.decisionDebug?.planFirstDecision?.portfolio).toContainEqual(
+      expect.objectContaining({
+        instanceId: planInstanceIdForProposal({
+          moduleId: "runner.credit_bank",
+          dedupeKey: "broker-2",
+        }),
+        viability: "blocked",
+        evidenceCodes: expect.arrayContaining([
+          "runner_credit_bank_hold_instance_built_this_turn",
+        ]),
+      }),
     );
   });
 
@@ -235,8 +242,17 @@ describe("runner credit-bank source-bound cadence", () => {
       includeCashout: true,
     });
     expect(decision.actionId).toBe("rb");
-    expect(decision.evidence).toContain(
-      `plan_portfolio_blocked_evidence:${planInstanceIdForProposal({ moduleId: "runner.credit_bank", dedupeKey: "broker-2" })}:runner_credit_bank_hold_spending_budget_funded`,
+    expect(decision.decisionDebug?.planFirstDecision?.portfolio).toContainEqual(
+      expect.objectContaining({
+        instanceId: planInstanceIdForProposal({
+          moduleId: "runner.credit_bank",
+          dedupeKey: "broker-2",
+        }),
+        viability: "blocked",
+        evidenceCodes: expect.arrayContaining([
+          "runner_credit_bank_hold_spending_budget_funded",
+        ]),
+      }),
     );
   });
 
@@ -307,8 +323,19 @@ describe("runner credit-bank source-bound cadence", () => {
       );
       expect(decision.actionId === install.actionId).toBe(admitted);
       if (!admitted)
-        expect(decision.evidence).toContain(
-          `plan_portfolio_blocked_evidence:${planInstanceIdForProposal({ moduleId: "runner.credit_bank", dedupeKey: "broker-1" })}:runner_credit_bank_install_deferred_portfolio_budget_funded`,
+        expect(
+          decision.decisionDebug?.planFirstDecision?.portfolio,
+        ).toContainEqual(
+          expect.objectContaining({
+            instanceId: planInstanceIdForProposal({
+              moduleId: "runner.credit_bank",
+              dedupeKey: "broker-1",
+            }),
+            viability: "blocked",
+            evidenceCodes: expect.arrayContaining([
+              "runner_credit_bank_install_deferred_portfolio_budget_funded",
+            ]),
+          }),
         );
     },
   );

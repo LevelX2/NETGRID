@@ -369,10 +369,14 @@ describe("selectedSearchChoiceOptionIds", () => {
 
     expect(selected).toBeDefined();
     if (!selected) throw new Error("expected a stack-search selection");
-    expect(selected[0]).toBe("cloak-a");
-    expect(selected.indexOf("cloak-b")).toBeGreaterThan(
-      selected.indexOf("mouse"),
+    const cloakOptions = choice.options.filter(
+      (option) => option.card?.definitionId === syntheticCardDefinitionId("cloak"),
     );
+    expect(cloakOptions.map((option) => option.id)).toContain(selected[0]);
+    const remainingCloak = cloakOptions.find((option) => option.id !== selected[0])!;
+    const mouseIndex = selected.indexOf("mouse");
+    expect(mouseIndex).toBeGreaterThan(0);
+    expect(selected.indexOf(remainingCloak.id)).toBeGreaterThan(mouseIndex);
   });
 
   it.each([

@@ -193,11 +193,15 @@ it.each([HUNT, REPORT, GUIDE])(
 it("keeps aligned observations from different server areas in one actual expose choice", () => {
   let state = playSource(fixture(HUNT), HUNT);
   state = selectCards(state, [WALL, FETAL]);
-  expect(state.eventLog.at(-1)!.publicPayload).toMatchObject({
-    publicRevealDefinitionIds: `${WALL},${FETAL}`,
-    exposedServerIds: "hq,r2",
-    exposedPositionKeys: "ice:0,root:0",
-  });
+  const payload = state.eventLog.at(-1)!.publicPayload;
+  expect([
+    [`${WALL},${FETAL}`, "hq,r2", "ice:0,root:0"],
+    [`${FETAL},${WALL}`, "r2,hq", "root:0,ice:0"],
+  ]).toContainEqual([
+    payload.publicRevealDefinitionIds,
+    payload.exposedServerIds,
+    payload.exposedPositionKeys,
+  ]);
   const current = input(state);
   const memory = publicInstalledExposures(current.playerView, current.eventTail.at(-1)!);
   expect(memory).toEqual(

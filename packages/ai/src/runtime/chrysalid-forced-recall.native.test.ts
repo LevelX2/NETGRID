@@ -58,6 +58,8 @@ it("natively recalls a valuable duplicate breaker but keeps the money if it cann
     alternative.action,
     alternative.result.selectedChoices,
   );
-  expect(after.runner.rig.programs).toEqual(short.installed);
+  expect([...after.runner.rig.programs].sort()).toEqual(
+    [...short.installed].sort(),
+  );
   assertReplay(short.state, after);
 });

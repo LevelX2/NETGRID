@@ -105,8 +105,16 @@ import { projectKnownCorpCardAccessEffect } from "./known-corp-card-access-effec
 function afterNativeExpose(corpCredits = 2, advanced = 1) {
   let state = fixture(9, 4, 1);
   state.corp.credits = corpCredits;
-  const source = chooseAiAction(input(state));
-  expect(referencesDefaultDeckCard(source.actionId, 270)).toBe(true);
+  const current = input(state);
+  const source = chooseAiAction(current);
+  const exposedBy = current.legalActions.find(
+    (action) => action.actionId === source.actionId,
+  );
+  expect(
+    current.playerView.own.rig!.find(
+      (card) => card.instanceId === exposedBy?.source,
+    )?.definitionId,
+  ).toBe(270);
   state = apply(state, source.actionId!);
   for (let step = 0; step < 2; step++) {
     const decision = chooseAiAction(input(state));
@@ -119,7 +127,7 @@ function afterNativeExpose(corpCredits = 2, advanced = 1) {
 it("uses observed expose knowledge to reject sacrificing sole coverage to a payable future access rez", () => {
   const state = afterNativeExpose(),
     i = input(state),
-    before = JSON.stringify([i.playerView, i.legalActions]),
+    before = structuredClone([i.playerView, i.legalActions]),
     payoff = evaluateKnownRemoteAccessPayoff(i, "r1");
   expect(payoff).toMatchObject({
     accessDecision: "defer_until_safe",
@@ -151,7 +159,7 @@ it("uses observed expose knowledge to reject sacrificing sole coverage to a paya
       (a) => a.actionId === currentOffer(i, "start_run", "r1").actionId,
     )?.excluded,
   ).toBe(true);
-  expect(JSON.stringify([i.playerView, i.legalActions])).toBe(before);
+  expect([i.playerView, i.legalActions]).toEqual(before);
 });
 it.each([1, 0])(
   "keeps the known source inapplicable at only %i Corp credits",

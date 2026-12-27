@@ -2,7 +2,6 @@ import { buildActionSemanticCandidates } from "../action-semantic-candidate";
 import { buildActionCardSemanticProfilesByDefinitionId } from "../actions/action-card-semantic-profiles";
 import { coverageSupportActionIds } from "../runner/rig-coverage/coverage-support";
 import { visibleSourceDefinitionsByInstanceId } from "./visible-source-definitions";
-import { referencesDefaultDeckCard } from "../evaluation/decision-checkpoints/compact-card-reference.test-support";
 import { afterEach, expect, it } from "vitest";
 import checkpoint from "../../../../data/scenarios/ai-decision-checkpoints/cp-meta-485-sp332-g1-d70.json";
 import positiveCheckpoint from "../../../../data/scenarios/ai-decision-checkpoints/cp-meta-485-sp332-g1-d83.json";
@@ -187,7 +186,10 @@ it.each([
       .withRezzedCorpIceOnServer("hq", 442)
       .withRezzedCorpIceOnServer("rd", 451);
     state.runner.memoryUsed = 1;
-    const actions: string[] = [];
+    const searchResource = state.runner.grip.find(
+      (id) => state.cardInstances[id]!.definitionId === 363,
+    );
+    let firstAction: LegalAction | undefined;
     let searchActionId: string | undefined;
     let targetDefinitionId: number | undefined;
     let ownerInstanceId: string | undefined;
@@ -265,7 +267,7 @@ it.each([
           expect(chosen.card!.definitionId).toBe(targetDefinitionId);
         }
       }
-      actions.push(decision.actionId);
+      firstAction ??= legal;
       const result = applyAction(state, {
         matchId: state.matchId,
         side: "runner",
@@ -279,7 +281,11 @@ it.each([
       state = result.state;
       if (searchActionId && !state.pendingChoice) break;
     }
-    expect(actions[0]).toMatch(/^rc\./);
+    expect(firstAction).toMatchObject({
+      type: "install_card",
+      source: searchResource,
+      payload: { cardId: searchResource },
+    });
     expect(searchActionId).toBeDefined();
     expect(state.pendingChoice).toBeUndefined();
     expect(state.runner.credits).toBe(
@@ -340,12 +346,19 @@ it("does not route the own-stack ability through an R&D-information parent", () 
     cp.runtime,
   );
   const decision = chooseAiAction(input);
-  const ownSearch = decision.decisionDebug?.actionAlternatives?.find((a) =>
-    referencesDefaultDeckCard(a.actionId, 363),
-  )!;
+  const searchOffer = input.legalActions.find(isOwnStackSearch);
+  const ownSearch = decision.decisionDebug?.actionAlternatives?.find(
+    (a) => a.actionId === searchOffer?.actionId,
+  );
   expect(ownSearch).toBeDefined();
   expect(
-    ownSearch.whyNot?.some((s) => s.includes("rd_information_ability")),
+    decision.decisionDebug?.planFirstDecision?.dispositions.some(
+      (disposition) =>
+        disposition.actionId === searchOffer?.actionId &&
+        disposition.ownerModuleId === "runner.pressure_central" &&
+        disposition.evidenceCode ===
+          "runner_rd_information_ability_has_no_bound_pre_run_step:363",
+    ),
   ).toBe(false);
   expect(decision.fallbackUsed).toBe(false);
 });

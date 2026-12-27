@@ -138,9 +138,14 @@ it("binds one Roundhouse preparation plan to its strongest current native paymen
   expect(
     installOffers.map(
       (action) => action.payload?.runnerInstallPaymentHostedCredits,
-    ),
+    ).sort(),
   ).toEqual([0, 1]);
-  const strongest = installOffers[1]!;
+  const strongest = installOffers.find(
+    (action) => action.payload?.runnerInstallPaymentHostedCredits === 1,
+  )!;
+  const weaker = installOffers.find(
+    (action) => action.payload?.runnerInstallPaymentHostedCredits === 0,
+  )!;
   const plans = runnerHardwareDiscountDevelopments(input);
   expect(plans).toHaveLength(1);
   expect(plans[0]!.actionIds).toEqual([strongest.actionId]);
@@ -156,7 +161,7 @@ it("binds one Roundhouse preparation plan to its strongest current native paymen
         (candidate) => candidate.actionId !== strongest.actionId,
       ),
     })[0]?.actionIds,
-  ).toEqual([installOffers[0]!.actionId]);
+  ).toEqual([weaker.actionId]);
   const installed = apply(state, strongest);
   expect(state.runner.credits - installed.runner.credits).toBe(1);
   expect(installed.cardInstances[agent]?.counters?.bit ?? 0).toBe(0);

@@ -71,8 +71,13 @@ describe("runner development cashout admission", () => {
       minimumHandBuffer: 3,
     });
 
-    expect(assessment).toEqual({
+    expect({
+      admitted: assessment.admitted,
+      route: assessment.route,
+      rejectionCodes: [...assessment.rejectionCodes].sort(),
+    }).toEqual({
       admitted: false,
+      route: undefined,
       rejectionCodes: [
         "development_cashout_rejected:no_bound_convertible_route",
         "development_cashout_rejected:required_hand_buffer:development-1",
@@ -162,8 +167,13 @@ describe("runner development cashout admission", () => {
       minimumHandBuffer: 3,
     });
 
-    expect(tooSmall).toEqual({
+    expect({
+      admitted: tooSmall.admitted,
+      route: tooSmall.route,
+      rejectionCodes: [...tooSmall.rejectionCodes].sort(),
+    }).toEqual({
       admitted: false,
+      route: undefined,
       rejectionCodes: [
         "development_cashout_rejected:no_bound_convertible_route",
         "development_cashout_rejected:payout_does_not_close_gap:development-1",
@@ -259,8 +269,13 @@ describe("runner development cashout admission", () => {
         minimumHandBuffer: 3,
       });
 
-      expect(assessment).toEqual({
+      expect({
+        admitted: assessment.admitted,
+        route: assessment.route,
+        rejectionCodes: [...assessment.rejectionCodes].sort(),
+      }).toEqual({
         admitted: false,
+        route: undefined,
         rejectionCodes: [
           rejectionCode,
           "development_cashout_rejected:no_bound_convertible_route",

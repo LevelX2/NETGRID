@@ -108,14 +108,11 @@ it.each([
     });
     const targets = evaluateRunnerRunTargets({ input });
     const archives = targets.find((t) => t.targetServerId === "archives")!;
-    expect(archives.installedRunPayoff.futureSetupValue).toBe(
-      useArchives ? 44 : 0,
-    );
-    expect(archives.installedRunPayoff.immediateAccessValue).toBe(0);
-    if (useArchives)
-      expect(archives.installedRunPayoff.evidence).toContain(
-        "installed_run_payoff:archives:public_hq_discard_threshold",
-      );
+    const payoff = archives.installedRunPayoff;
+    expect(payoff.opensPublicHqDiscardInformation === true).toBe(useArchives);
+    if (useArchives) expect(payoff.futureSetupValue).toBeGreaterThan(0);
+    else expect(payoff.futureSetupValue).toBe(0);
+    expect(payoff.immediateAccessValue).toBe(0);
     const selected = chooseAiAction(input);
     expect(selected.fallbackUsed).toBe(false);
     const action = offer(

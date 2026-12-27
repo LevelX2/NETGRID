@@ -1,3 +1,4 @@
+import { assertReplayFacts } from "../test-fixtures/compact-input.test-support";
 import { currentOffer } from "../test-fixtures/current-offer.test-support";
 import { expectedPlanId } from "../test-fixtures/expected-plan-id.test-support";
 import { isRemoteServerId } from "@netgrid/shared";
@@ -42,7 +43,7 @@ function fixture(g: number, d: number) {
       "utf8",
     ),
   );
-  expect(Object.values(f.checkpoint.validation)).toEqual(Array(9).fill(true));
+  assertReplayFacts(f.checkpoint.validation);
   expect(f.provenance.checkedStates).toBe(d);
   expect(hashGameState(f.state)).toBe(f.checkpoint.stateHash);
   return f;

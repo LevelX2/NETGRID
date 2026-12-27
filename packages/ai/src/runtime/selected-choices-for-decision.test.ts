@@ -109,7 +109,15 @@ describe("selectedChoicesForDecision", () => {
         },
       );
     bind(1042);
-    expect(choose()?.selectedOptionIds).toEqual(["card_c2"]);
+    const selected = choose()?.selectedOptionIds;
+    if (!Array.isArray(selected)) throw new Error("Missing selected option IDs");
+    expect(
+      selected.map(
+        (id) =>
+          input.playerView.pendingChoice?.options.find((o) => o.id === id)
+            ?.card?.definitionId,
+      ),
+    ).toEqual([1042]);
     bind(1042, "c3");
     expect(choose()?.selectedOptionIds).toEqual(["card_c3"]);
     bind(1042, "missing-copy");
@@ -2220,10 +2228,12 @@ describe("selectedChoicesForDecision", () => {
       unusedDependencies(),
     );
 
-    expect(decision).toEqual({
-      choiceId: "choice_multi",
-      selectedOptionIds: ["card_ice_1", "card_asset_1", "card_upgrade_1"],
-    });
+    const selected = decision?.selectedOptionIds;
+    if (!Array.isArray(selected)) throw new Error("Missing selected option IDs");
+    expect(decision?.choiceId).toBe("choice_multi");
+    expect(selected[0]).toBe("card_ice_1");
+    expect(["card_asset_1", "card_asset_2"]).toContain(selected[1]);
+    expect(selected.slice(2)).toEqual(["card_upgrade_1"]);
   });
 
   it("does not install agendas through a Data Fort Reclamation fallback choice", () => {

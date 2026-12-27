@@ -1,3 +1,4 @@
+import { assertReplayFacts } from "../test-fixtures/compact-input.test-support";
 import { currentOffer } from "../test-fixtures/current-offer.test-support";
 import { expectedRunnerDefenseId } from "../test-fixtures/current-plan-binding.test-support";
 import { readFileSync } from "node:fs";
@@ -33,8 +34,7 @@ afterEach(() => {
   resetResidentPlanPortfolioMemory();
 });
 function original() {
-  expect(Object.keys(saved.validation)).toHaveLength(9);
-  expect(Object.values(saved.validation).every(Boolean)).toBe(true);
+  assertReplayFacts(saved.validation);
   const raw = structuredClone(saved.input);
   const input = { ...raw, ...buildAiDecisionInputDto(raw) };
   input.planningStateIdentity = buildPlanningStateIdentity(input);

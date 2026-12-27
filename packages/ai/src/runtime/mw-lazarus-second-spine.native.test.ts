@@ -73,9 +73,14 @@ it("Lazarus IX spends a native counter on the chosen installed program and accou
         !o.lostProgramInstanceIds.includes(target),
     ),
   ).toBe(true);
+  const bindingFacts = ({
+    label: _label,
+    publicLabel: _publicLabel,
+    ...facts
+  }: (typeof options)[number]) => facts;
   expect(
-    buildAiDecisionInputDto(view).playerView.pendingChoice?.options,
-  ).toEqual(options);
+    buildAiDecisionInputDto(view).playerView.pendingChoice?.options.map(bindingFacts),
+  ).toEqual(options.map(bindingFacts));
   expect(JSON.stringify(buildMatchPlayerOffer(view.playerView as PlayerView))).not.toContain(
     "runnerTrashPreventionQuote",
   );

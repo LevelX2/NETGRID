@@ -4,23 +4,27 @@ import {
   type AiDecisionInput,
   type LegalAction,
 } from "@netgrid/shared";
-import { runnerDrawTaxLiabilityScoreComponent } from "./runner-draw-tax-liability-score";
+import {
+  runnerDrawTaxLiabilityProjection,
+  runnerDrawTaxLiabilityScoreComponent,
+} from "./runner-draw-tax-liability-score";
 
 describe("runnerDrawTaxLiabilityScoreComponent", () => {
   it("prices a projected draw-tax tag as a material follow-up liability", () => {
-    expect(
-      runnerDrawTaxLiabilityScoreComponent(
-        input(0),
-        action({
-          drawTaxDecision: "take_tags",
-          drawTaxProjectedCreditsPaid: 0,
-          drawTaxProjectedTagsAdded: 1,
-        }),
-      ),
-    ).toMatchObject({
+    const current = input(0);
+    const draw = action({
+      drawTaxDecision: "take_tags",
+      drawTaxProjectedCreditsPaid: 0,
+      drawTaxProjectedTagsAdded: 1,
+    });
+    expect(runnerDrawTaxLiabilityScoreComponent(current, draw)).toMatchObject({
       key: "runner_draw_tax_tag_liability",
       value: -900,
-      reason: "projected_tags:1;projected_credits_paid:0;current_tags:0",
+    });
+    expect(runnerDrawTaxLiabilityProjection(current, draw)).toMatchObject({
+      knowledge: "known",
+      projectedTagsAdded: 1,
+      projectedCreditsPaid: 0,
     });
   });
 
@@ -43,18 +47,20 @@ describe("runnerDrawTaxLiabilityScoreComponent", () => {
     multiDraw.source = "runner-multi-draw";
     multiDraw.costs = [{ clicks: 1, credits: 2 }];
 
+    const current = input(0, {
+      credits: 2,
+      visibleTagSourceDefinitionId: 525,
+    });
     expect(
-      runnerDrawTaxLiabilityScoreComponent(
-        input(0, {
-          credits: 2,
-          visibleTagSourceDefinitionId: 525,
-        }),
-        multiDraw,
-      ),
+      runnerDrawTaxLiabilityScoreComponent(current, multiDraw),
     ).toMatchObject({
       key: "runner_draw_tax_tag_liability",
       value: -4500,
-      reason: "projected_tags:5;projected_credits_paid:0;current_tags:0",
+    });
+    expect(runnerDrawTaxLiabilityProjection(current, multiDraw)).toMatchObject({
+      knowledge: "known",
+      projectedTagsAdded: 5,
+      projectedCreditsPaid: 0,
     });
   });
 
@@ -93,25 +99,25 @@ describe("runnerDrawTaxLiabilityScoreComponent", () => {
   });
 
   it("prices every projected Crash Everett draw without inflating net hand growth", () => {
-    expect(
-      runnerDrawTaxLiabilityScoreComponent(
-        input(0, {
-          credits: 0,
-          visibleTagSourceDefinitionId: 525,
-        }),
-        action({
-          runnerDrawProjectionSchemaVersion:
-            RUNNER_DRAW_PROJECTION_SCHEMA_VERSION,
-          projectedGrossDrawCount: 2,
-          projectedPostDrawDispositionCount: 1,
-          projectedNetHandDelta: 1,
-          visibleDrawTaxSourceCount: 1,
-        }),
-      ),
-    ).toMatchObject({
+    const current = input(0, {
+      credits: 0,
+      visibleTagSourceDefinitionId: 525,
+    });
+    const draw = action({
+      runnerDrawProjectionSchemaVersion: RUNNER_DRAW_PROJECTION_SCHEMA_VERSION,
+      projectedGrossDrawCount: 2,
+      projectedPostDrawDispositionCount: 1,
+      projectedNetHandDelta: 1,
+      visibleDrawTaxSourceCount: 1,
+    });
+    expect(runnerDrawTaxLiabilityScoreComponent(current, draw)).toMatchObject({
       key: "runner_draw_tax_tag_liability",
       value: -1800,
-      reason: "projected_tags:2;projected_credits_paid:0;current_tags:0",
+    });
+    expect(runnerDrawTaxLiabilityProjection(current, draw)).toMatchObject({
+      knowledge: "known",
+      projectedTagsAdded: 2,
+      projectedCreditsPaid: 0,
     });
   });
 });

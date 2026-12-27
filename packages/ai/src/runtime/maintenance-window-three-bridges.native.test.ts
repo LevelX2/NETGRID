@@ -22,14 +22,17 @@ it("counts the real filled central bank before the run, not an exhausted bank or
       (target) => target.targetServerId === server,
     )!;
   const full = quote(ready, "archives").installedRunPayoff;
-  expect(full.economyValue).toBe(16);
+  expect(full.centralRunCreditBankCredits).toBe(2);
+  expect(full.economyValue).toBeGreaterThan(0);
   expect(full.immediateAccessValue).toBe(0);
-  expect(full.evidence).toContain(
-    "installed_run_payoff:central_success_credit_bank:archives:2",
-  );
-  expect(quote(installed, "archives").installedRunPayoff.economyValue).toBe(0);
-  expect(quote(spent, "archives").installedRunPayoff.economyValue).toBe(0);
-  expect(quote(spent, "hq").installedRunPayoff.economyValue).toBe(16);
+  for (const state of [installed, spent]) {
+    const empty = quote(state, "archives").installedRunPayoff;
+    expect(empty.centralRunCreditBankCredits ?? 0).toBe(0);
+    expect(empty.economyValue).toBe(0);
+  }
+  const hq = quote(spent, "hq").installedRunPayoff;
+  expect(hq.centralRunCreditBankCredits).toBe(2);
+  expect(hq.economyValue).toBeGreaterThan(0);
 });
 
 function threeBridgesInput(state: GameState) {

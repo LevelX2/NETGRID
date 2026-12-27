@@ -1,3 +1,4 @@
+import { assertReplayFacts } from "../test-fixtures/compact-input.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import {
@@ -44,7 +45,7 @@ function capture() {
     stateVersion: 42,
     stateHash: "fnv1a:ff89071f",
   });
-  expect(Object.values(replay.validation)).toEqual(Array(9).fill(true));
+  assertReplayFacts(replay.validation);
   expect(replay.decisionLocalEngineQuotes.availability).toBe("not_applicable");
   const input = { ...replay.input, ...buildAiDecisionInputDto(replay.input) };
   expect(input.playerView.opponent).not.toHaveProperty("gripOrHq");
