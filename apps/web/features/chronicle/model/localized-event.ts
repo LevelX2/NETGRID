@@ -289,6 +289,12 @@ export function formatSemanticChronicleEvent(
     titleKey = "event.requiredInstallRunPending";
   let titleSubject = subject;
   let titleCount = amount;
+  if (actionType === "draw_card" && !payload.corpDrawChoiceOpened) {
+    const drawn = numberValue(payload.amount);
+    if (drawn === undefined) throw Error("chronicle_draw_count_missing");
+    titleCount = drawn;
+    if (payload.runnerDrawPending) titleKey = "event.drawStarted";
+  }
   let icon: ChronicleIcon | undefined;
   let explicitTitle: string | undefined;
   let breakerConsequences = "";

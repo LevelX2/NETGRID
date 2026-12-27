@@ -1178,9 +1178,19 @@ oder der Ersatzwahl. Eigenständige Ziehungen bleiben sichtbar.
 `chronicle-detail-localization.test.ts` und
 `rip-statistical-analysis-chronicle.test.tsx` prüfen die Ansichten
 vor und nach der Antwort, Lücken und abweichende Antworten.
-- **09a.6 offen** · Unterbrochene Runner-Ziehungen mit Steuern und
-Ersatzwahl für die Basisaktion und Karteneffekte prüfen. Die tatsächlich
-eingetroffenen Karten je Schritt mit den Ergebnissen abgleichen.
+- **09a.6a** · Bei der Basisaktion kommt die Zahl aus dem tatsächlichen
+Zugang in die Hand. Eine offene Reaktion vor der ersten Karte meldet nur
+den Beginn. Bei regulären öffentlichen Karteneffekten wartet der erste
+Ziehbeleg auf die Bewegung. Eine abgeschlossene Leerziehung behält
+ihren Nullbeleg. Bei jeder Fortsetzung nennt der gemeinsame Zieheffekt
+die ursprüngliche Quelle. Die Wahl der Korp verrät keine verdeckte Karte.
+Belege in `chronicle-detail-localization.test.ts` zu 291, 307, 369 und 525
+für beide Seiten, Zuschauer, Replay, alle drei Sprachen, Meldungen und Ton.
+- **09a.6b offen** · Rezzen, Verzicht, Ziehgebühr, Prävention und die
+Ersatzwahl einschließlich ihrer tatsächlichen Zusatzmenge prüfen.
+- **09a.6c offen** · Getrennte Folgeaktionen bei Ressourcenkontrolle,
+Installation, Wartung und verschachtelten Ziehungen auf Doppelungen oder
+fehlende Ergebnisse prüfen.
 - **12.9c.5b.5** · `hasChoiceSummary` verbindet Wartungsfolgen,
 HQ-Auswahl, Neuordnung, Wertung mit Kartenwahl und Upgrade-Einbau mit der
 gemeinsamen Anzeige und Sichtbarkeitsprüfung. Der deutsche Direktaufruf

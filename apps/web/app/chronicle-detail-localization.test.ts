@@ -12,6 +12,7 @@ import { listPublicCardViews } from "@netgrid/cards/server";
 import { DEMO_DECKS } from "@netgrid/shared";
 import {
   MECHANIC_SMOKE_DECKS, MECHANIC_SMOKE_GAMES, putCorpIceCopyOnServer,
+  ONR_V1_RUNNER_DECK, ONR_V1_9_20_GLOBAL_MODIFIER_CORP_DECK, moveRunnerCardToGrip,
   scoreCorpAgendaForTest, setCardCounterForTest, sourceDefinition,
   apply, applyChoice, applyChoices, installRunnerProgramForTest, moveRunnerCardCopyToGrip, putCorpIceOnServer, putCorpRootInRemote,
   toRunnerTurn, toRunnerTurnFromCorpMain, v193CardReleaseGame,
@@ -456,6 +457,110 @@ it.each([411, 1104])("preserves the scored agenda source %i before a tag roll of
       expect(panel).toContain(source);
       if (id === 411) expect(view.show(result).cardDefinitionId).toBe(id);
     }
+  });
+});
+
+function runnerDrawPosition(city: "off" | "active" | "hidden", crash: boolean, source?: number, left?: number) {
+  let state = toRunnerTurn(createGameAfterSetup({
+    seed: "chronicle-09a6",
+    runnerDeck: { ...ONR_V1_RUNNER_DECK, cards: [...ONR_V1_RUNNER_DECK.cards, { id: 369, quantity: 1 }] },
+    corpDeck: ONR_V1_9_20_GLOBAL_MODIFIER_CORP_DECK,
+    agendaPointsToWin: 7,
+  }));
+  state.runner.credits = 12;
+  if (crash) {
+    const card = moveRunnerCardToGrip(state, 369);
+    state = apply(state, "runner", a => a.type === "install_card" && a.source === card);
+  }
+  if (city !== "off") {
+    const card = putCorpRootInRemote(state, 525);
+    state.corp.credits = 5;
+    if (city === "active") Object.assign(state.cardInstances[card]!, { faceup: true, rezzed: true });
+  }
+  const card = source && moveRunnerCardToGrip(state, source);
+  if (left !== undefined) for (const id of state.runner.stack.splice(left)) {
+    state.runner.heap.push(id);
+    Object.assign(state.cardInstances[id]!, { faceup: true, zone: { side: "runner", zone: "heap" } });
+  }
+  const draw = apply(state, "runner", a => card ? a.type === "play_event" && a.source === card : a.type === "draw_card");
+  return { state, draw };
+}
+
+it.each([
+  ["off", false, undefined], ["off", true, undefined], ["active", true, undefined], ["hidden", true, undefined],
+  ["active", false, 307], ["hidden", false, 307], ["active", true, 307], ["hidden", false, 291],
+] as const)("confirms only Runner cards that arrived in this step with %s tax, Crash %s and source %s", (city, crash, source) => {
+  const { state, draw } = runnerDrawPosition(city, crash, source);
+  const states = [draw];
+  let step = draw;
+  while (step.runnerDrawSequence) {
+    const side = step.pendingChoice!.side;
+    step = applyChoice(step, side, side === "corp" ? "pass" : "pay_credit");
+    states.push(step);
+  }
+  const total = (source === 307 ? 3 : source === 291 ? 5 : 1) + Number(crash);
+  expect(step.runner.stack).toEqual(state.runner.stack.slice(total));
+  checkPublicSequence(state, states, (events, view, locale, side) => {
+    const subject = view.translate(side === "runner" ? "actor.you" : "actor.runner");
+    const basic = (count: number) => view.translate("event.cardsDrawn", { subject, count });
+    const details = events.map((e, i) => {
+      const current = states[i]!, before = i ? states[i - 1]! : state;
+      const count = before.runner.stack.length - current.runner.stack.length;
+      const p = e.publicPayload;
+      for (const id of state.runner.stack.slice(0, total)) expect(JSON.stringify(e)).not.toContain(id);
+      if (city === "hidden") expect(publicChronicleCardDefinitionIds(e)).not.toContain(525);
+      if (!i && !source) {
+        expect(p.amount).toBe(count);
+        expect(view.show(e).title).toBe(count ? basic(count) : view.translate("event.drawStarted", { subject }));
+        if (locale === "de")
+          expect(formatChronicleEvent(e, side, { cardPresentationsById: view.cardPresentationsById })).toEqual(view.show(e));
+      } else {
+        const draws = p.resolvedEffects?.filter(r => r.kind === "draw_cards") ?? [];
+        expect(draws).toMatchObject(count ? [{ amount: count, side: "runner", ...(source && { sourceDefinitionId: source }) }] : []);
+      }
+      if (!i) expect(p.drawTaxCreditsPaid).toBeUndefined();
+      if (side !== "observer")
+        expect(drawSounds(current, side, view)).toEqual(count ? [[count], [count]] : [[], []]);
+      return count;
+    });
+    for (const mode of ["simple", "medium", "full"] as const) {
+      const panel = view.render(events, mode);
+      const resumed = details.slice(1).filter(n => n > 0).length;
+      const text = source ? view.translate("effect.cardsDrawn", { source: testCardTitle(source, locale), subject, count: 1 }) : basic(1);
+      expect(panel.split(text), panel).toHaveLength(1 + resumed + Number(!source && details[0] === 1));
+      expect(panel).not.toContain(view.translate("card.unknown"));
+    }
+  });
+});
+
+it.each([0, 2])("distinguishes a finished event draw with only %i cards left from an open draw", left => {
+  const { state, draw } = runnerDrawPosition("active", false, 291, left);
+  const steps = [draw];
+  while (steps.at(-1)!.runnerDrawSequence) steps.push(applyChoice(steps.at(-1)!, "runner", "pay_credit"));
+  expect(steps).toHaveLength(left + 1);
+  expect(steps.at(-1)!.runner.stack).toHaveLength(0);
+  checkPublicSequence(state, steps, (events, view, locale, side) => {
+    const draws = events.flatMap(e => e.publicPayload.resolvedEffects?.filter(r => r.kind === "draw_cards") ?? []);
+    expect(draws.map(r => [r.sourceDefinitionId, r.amount])).toEqual(left ? [[291, 1], [291, 1]] : [[291, 0]]);
+    if (!left) {
+      const subject = view.translate(side === "runner" ? "actor.you" : "actor.runner");
+      const zero = view.translate("effect.cardsDrawn", { source: testCardTitle(291, locale), subject, count: 0 });
+      expect(view.render(events, "full").split(zero)).toHaveLength(2);
+      if (side !== "observer") expect(drawSounds(draw, side, view)).toEqual([[], []]);
+    }
+  });
+});
+
+it("uses the actual HQ arrival for a basic Corp draw", () => {
+  const start = apply(MECHANIC_SMOKE_GAMES.counterRecurring("spotcheck-employee-empowerment"), "corp", a => a.type === "mandatory_draw");
+  const drawn = apply(start, "corp", a => a.type === "draw_card");
+  expect(drawn.corp.hq).toEqual([...start.corp.hq, start.corp.rd[0]]);
+  checkPublicSequence(start, [drawn], ([event], view, locale, side) => {
+    expect(event!.publicPayload).toMatchObject({ amount: 1, corpRdDrawnToHqCount: 1 });
+    const subject = view.translate(side === "corp" ? "actor.you" : "actor.corp");
+    expect(view.show(event!).title).toBe(view.translate("event.cardsDrawn", { subject, count: 1 }));
+    if (locale === "de") expect(formatChronicleEvent(event!, side)).toEqual(view.show(event!));
+    if (side !== "observer") expect(drawSounds(drawn, side, view)).toEqual([[1], [1]]);
   });
 });
 

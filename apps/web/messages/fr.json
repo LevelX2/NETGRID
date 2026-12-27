@@ -3849,6 +3849,7 @@
       "corpRootAdvanced": "{subject} : carte face cachée avancée dans la racine de {server}.",
       "gameCreated": "Le jeu a été créé.",
       "mandatoryDrawStarted": "{subject} : pioche obligatoire.",
+      "drawStarted": "{subject} : pioche commencée.",
       "timeExpired": "{subject} : l'horloge du joueur a expiré.",
       "cardsDrawn": "{subject} : {count} {count, select, 1 {carte piochée} other {cartes piochées}}.",
       "creditsGained": "{subject} : {amount, plural, one {# crédit gagné} other {# crédits gagnés}}.",

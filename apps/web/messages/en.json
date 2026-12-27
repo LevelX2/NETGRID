@@ -3849,6 +3849,7 @@
       "corpRootAdvanced": "{subject}: advanced a face-down card in the root of {server}.",
       "gameCreated": "The game was created.",
       "mandatoryDrawStarted": "{subject}: mandatory draw.",
+      "drawStarted": "{subject}: started drawing.",
       "timeExpired": "{subject}: player clock expired.",
       "cardsDrawn": "{subject}: drew {count} {count, select, 1 {card} other {cards}}.",
       "creditsGained": "{subject}: gained {amount, plural, one {# credit} other {# credits}}.",

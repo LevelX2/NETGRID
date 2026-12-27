@@ -1393,6 +1393,18 @@ Rücklage. Bei unterbrochenem Verlauf bleibt der Zwischenstand erhalten.
 ohne Ziehersatz, beide Sichten, DE/EN/FR, native und nummerierte Menüs sowie
 die tatsächlich gerenderte Chronik in beiden Detailmodi.
 
+Bei der Basisaktion trägt `amount` die tatsächlich in der Hand
+angekommene Menge. Wartet der Runner vor der ersten Karte auf eine
+Reaktion, zeigt `runnerDrawPending` den Beginn ohne Ziehgeräusch.
+Die Engine merkt sich bei der Basisaktion und bei gewöhnlichen
+öffentlichen Karteneffekten die Quelle in `RunnerDrawSequence.publicDrawSource`.
+`publishDrawRemainder` veröffentlicht je Fortsetzung nur neue Zugänge
+als `draw_cards`, auch wenn die Korp die Fortsetzung ausgelöst hat.
+Die Zahl der Gebührenquellen belegt noch keine Zahlung oder Tagvergabe.
+Für die Entscheidung gelten die separat veröffentlichten Beträge.
+Spezialisierte Ziehfolgen mit eigener Ergebnisbindung behalten ihre
+Zuständigkeit. Diese Abgrenzung prüft `chronicle-detail-localization.test.ts`.
+
 Ein anschließender Tagvermeidungsdraw erhält den an die tatsächliche
 Ziehsequenz gebundenen Fortschritt, auch bei Steuern, Ziehersatz und
 verschachtelten Reaktionen. Nach Abschluss erzeugt er den gemeinsamen

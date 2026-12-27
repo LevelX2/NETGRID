@@ -622,7 +622,7 @@ function publicCorpZoneObservations(
   | "corpHqCountAfter"
   | "corpRdDrawnToHqCount"
   | "corpRdDrawOrderUnresolved"
-> {
+> & { amount?: number } {
   const before = previous.corp.hq.length;
   const after = current.corp.hq.length;
   const hqObservation =
@@ -646,7 +646,11 @@ function publicCorpZoneObservations(
     currentRd.every((cardId, index) => cardId === priorRd[removed + index]) &&
     priorRd.slice(0, removed).every((cardId) => currentHq.has(cardId));
   return prefixReachedHq
-    ? { ...hqObservation, corpRdDrawnToHqCount: removed }
+    ? {
+        ...hqObservation,
+        corpRdDrawnToHqCount: removed,
+        ...(action.type === "draw_card" && { amount: removed }),
+      }
     : { ...hqObservation, corpRdDrawOrderUnresolved: true };
 }
 

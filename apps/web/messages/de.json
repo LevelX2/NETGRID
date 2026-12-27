@@ -3849,6 +3849,7 @@
       "corpRootAdvanced": "{subject}: eine verdeckte Karte im Root von {server} entwickelt.",
       "gameCreated": "Das Spiel wurde erstellt.",
       "mandatoryDrawStarted": "{subject}: Pflichtziehen.",
+      "drawStarted": "{subject}: Ziehen begonnen.",
       "timeExpired": "{subject}: Spielerzeit abgelaufen.",
       "cardsDrawn": "{subject}: {count} {count, select, 1 {Karte} other {Karten}} gezogen.",
       "creditsGained": "{subject}: {amount, plural, one {# Credit} other {# Credits}} erhalten.",

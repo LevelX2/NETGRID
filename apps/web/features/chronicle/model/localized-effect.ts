@@ -566,6 +566,7 @@ export function formatSemanticChronicleEffect(
       groupLabel: translate("group.run", { server: runServer }),
     };
   }
+  const basicDraw = kind === "draw_cards" && effect.reason === "basic_draw";
   let key = endRunSubroutine
       ? subroutineNumber !== undefined
         ? "effect.numberedEndRunSubroutine"
@@ -581,7 +582,7 @@ export function formatSemanticChronicleEffect(
             : kind === "lose_credits"
               ? "effect.creditsLost"
               : kind === "draw_cards"
-                ? "effect.cardsDrawn"
+                ? basicDraw ? "event.cardsDrawn" : "effect.cardsDrawn"
                 : kind === "trash_card"
                   ? "effect.cardTrashed"
                   : kind === "damage"
@@ -667,7 +668,7 @@ export function formatSemanticChronicleEffect(
       ...(flatline ? [translate("effect.flatline")] : []),
     ],
     ...(displayedDefinitionId ? { cardDefinitionId: displayedDefinitionId } : {}),
-    cardTitle: targetTitle ?? sourceTitle,
+    ...(!basicDraw && { cardTitle: targetTitle ?? sourceTitle }),
     cardDetailLines: [],
     groupLabel:
       category === "run"

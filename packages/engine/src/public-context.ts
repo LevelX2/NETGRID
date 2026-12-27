@@ -372,8 +372,9 @@ export function publicContextForAction(
       const value = legalAction.payload?.[key];
       if (value !== undefined) context[key] = value;
     }
-  } else if (legalAction.type === "draw_card") {
-    context.amount = 1;
+  } else if (legalAction.type === "draw_card" && legalAction.side === "runner") {
+    context.amount = legalAction.payload?.drawnCount;
+    if (context.amount === 0 && state.runnerDrawSequence) context.runnerDrawPending = true;
   } else if (legalAction.type === "activated_card_ability") {
     const payload = legalAction.payload ?? {};
     if (Number.isInteger(payload.gainedCredits)) {

@@ -181,10 +181,16 @@ const ACTION_TYPES = [
 ] as const;
 
 describe("formatChronicleEvent", () => {
+  it("rejects a basic draw without an observed amount", () => {
+    expect(() => formatChronicleEvent(makeEvent("draw_card", { actor: "runner" }), "runner"))
+      .toThrow("chronicle_draw_count_missing");
+  });
+
   it("formats all current action types without technical metadata", () => {
     for (const actionType of ACTION_TYPES) {
       const event = makeEvent(actionType, {
         ...(actionType === "pump_breaker" ? poolPump(2) : {}),
+        ...(actionType === "draw_card" && { amount: 1 }),
         ...(actionType === "trash_resource"
           ? { actor: "corp", cardDefinitionId: 377, trashCostPaid: 2 }
           : {}),
@@ -7720,7 +7726,7 @@ describe("formatChronicleEvent", () => {
         discardResolved: true,
         hiddenZoneAction: "discard_phase",
       }),
-      makeEvent("draw_card", { actor: "runner", eventId: 114 }),
+      makeEvent("draw_card", { actor: "runner", eventId: 114, amount: 1 }),
       makeEvent("play_event", {
         actor: "runner",
         eventId: 115,

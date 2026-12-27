@@ -785,6 +785,8 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   /** Public HQ sizes at the boundaries of this event, with no hand identities. */
   corpHqCountBefore?: number;
   corpHqCountAfter?: number;
+  /** A basic Runner draw is waiting before its first card reaches the grip. */
+  runnerDrawPending?: true;
   /** Base entitlement is separate from effects and from observed HQ arrivals. */
   corpMandatoryDraw?: boolean;
   corpMandatoryDrawCompleted?: boolean;

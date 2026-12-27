@@ -1,6 +1,6 @@
 import type { EventFacts, EventDraft } from "./event-facts";
 import { numberValue } from "./payload";
-import { phrase, creditText, creditLabel, cardCountText } from "./wording";
+import { phrase, creditText, creditLabel } from "./wording";
 import { describeTraceCounterRemoval } from "./counters";
 import {
   isExposeServerCardPayload,
@@ -191,11 +191,4 @@ export function describeGainCredit(facts: EventFacts, item: EventDraft): void {
   item.category = "economy";
   item.title = phrase(subject, `${creditText(amount ?? 1)} genommen`);
   item.chips.push(`+${amount ?? 1} ${creditLabel(amount ?? 1)}`);
-}
-
-export function describeDrawCard(facts: EventFacts, item: EventDraft): void {
-  const { subject, amount } = facts;
-  item.category = "card";
-  item.title = phrase(subject, `${cardCountText(amount ?? 1)} gezogen`);
-  item.chips.push(amount && amount > 1 ? `${amount} Karten` : "Karte ziehen");
 }

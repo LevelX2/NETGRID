@@ -416,7 +416,7 @@ describe("deriveOpponentActionCues", () => {
           expect(nested[0]?.iconBadge).toBe("+1");
         }
         const draw = event(112, "draw_card", {
-          actor: "runner", drawTaxCreditsPaid: 0, drawTaxTagsAdded: 1,
+          actor: "runner", amount: 1, drawnCount: 1, drawTaxCreditsPaid: 0, drawTaxTagsAdded: 1,
         });
         expect(deriveOpponentActionCues({ ...input, events: [draw] })[0]?.description).toContain(tax);
       }
@@ -1997,7 +1997,7 @@ describe("deriveOpponentActionCues", () => {
         turnActionOrdinalEnd: 1,
       }),
       event(7, "draw_card", {
-        actor: "corp",
+        actor: "corp", amount: 1, corpRdDrawnToHqCount: 1,
         actionCostClicks: 1,
         turnActionOrdinalStart: 6,
         turnActionOrdinalEnd: 6,

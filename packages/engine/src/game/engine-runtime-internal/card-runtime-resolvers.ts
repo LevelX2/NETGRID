@@ -1163,9 +1163,10 @@ export function createCardRuntimeResolvers(
     legalAction: LegalAction,
     summary: RunnerDrawSummary,
   ): void {
-    if (summary.drawnCount <= 0) return;
+    if (summary.drawnCount <= 0 && legalAction.type !== "draw_card") return;
     legalAction.payload = {
-      ...(legalAction.payload ?? {}),
+      ...legalAction.payload,
+      ...(summary.drawnCount === 0 && { drawnCount: 0 }),
       ...runnerDrawSummaryPublicPayload(state, summary),
     };
   }
@@ -1176,9 +1177,8 @@ export function createCardRuntimeResolvers(
   ): Record<string, string | number | boolean> {
     if (summary.crashEverettChoiceOpened && !summary.crashEverettSourceCardId)
       throw Error("runner_draw_replacement_source_missing");
-    if (summary.drawnCount <= 0) return {};
     return {
-      drawnCount: summary.drawnCount,
+      ...(summary.drawnCount > 0 && { drawnCount: summary.drawnCount }),
       ...(summary.crashEverettChoiceOpened && summary.crashEverettSourceCardId
         ? {
             drawReplacementSourceDefinitionId: deps.definitionFor(
@@ -1193,16 +1193,7 @@ export function createCardRuntimeResolvers(
             crashEverettChoiceOpened: true,
           }
         : {}),
-      ...(summary.drawTaxSourceCount > 0
-        ? {
-            drawTaxSourceCount: summary.drawTaxSourceCount,
-            drawTaxCreditsPaid: summary.drawTaxCreditsPaid,
-            drawTaxTagsAdded: summary.drawTaxTagsAdded,
-            drawTaxTags: summary.drawTaxTagsAdded,
-            runnerCreditsAfter: state.runner.credits,
-            runnerTagsAfter: state.runner.tags,
-          }
-        : {}),
+      ...(summary.drawTaxSourceCount > 0 && { drawTaxSourceCount: summary.drawTaxSourceCount }),
     };
   }
 

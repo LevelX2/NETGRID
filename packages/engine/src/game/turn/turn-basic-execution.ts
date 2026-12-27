@@ -98,15 +98,9 @@ export function handleTurnBasicExecution(
     case "draw_card":
       host.turn.spendClick(state, legalAction.side);
       if (legalAction.side === "runner") {
-        host.draw.applyRunnerDrawSummaryPayload(
-          state,
-          legalAction,
-          host.draw.drawRunnerCards(
-            state,
-            1,
-            drawTaxDecisionFromPayload(legalAction),
-          ),
-        );
+        const summary = host.draw.drawRunnerCards(state, 1, drawTaxDecisionFromPayload(legalAction));
+        if (state.runnerDrawSequence) state.runnerDrawSequence.publicDrawSource = "basic_action";
+        host.draw.applyRunnerDrawSummaryPayload(state, legalAction, summary);
       } else {
         host.draw.drawCorpCard(state);
       }
