@@ -46,6 +46,7 @@ import { cleanupEncounterIceStrength } from "./encounter-ice-strength-cleanup";
 
 import { settleDamagePreventionRunEndBreakerPenalties } from "./run-end-breaker-prevention-penalties";
 import { resolveRunEndBreakerCreditAwards } from "./run-end-breaker-credit-awards";
+import { recordRunSpendLimitSettlement } from "./run-spend-limit-receipt";
 import { recordFortSequenceResult } from "./fort-sequence-result";
 import { returnRunScopedHostedCredits } from "../payment/run-scoped-hosted-credits";
 import { cleanupCurrentAccessProtection } from "../state/maintenance-state";
@@ -489,17 +490,12 @@ export function applyRunCreditSpendCapShortfall(
     Math.max(0, host.state.runner.credits),
   );
   if (lostCredits > 0) host.state.runner.credits -= lostCredits;
-  if (legalAction) {
-    legalAction.payload = {
-      ...(legalAction.payload ?? {}),
-      runCreditSpendCap: announced,
-      runCreditSpentDuringRun: spent,
-      runCreditSpendCapShortfall: shortfall,
-      runnerCreditsLost: lostCredits,
-      runnerCreditsAfter: host.state.runner.credits,
-      sourceDefinitionId: cap.sourceDefinitionId,
-    };
-  }
+  recordRunSpendLimitSettlement(host.state, {
+    runId: run.runId, serverId: run.attackedServerId, sourceDefinitionId: cap.sourceDefinitionId,
+    announced, spent, shortfall, lostCredits,
+  });
+  if (legalAction)
+    legalAction.payload = { ...legalAction.payload, runnerCreditsAfter: host.state.runner.credits };
   return { handled: true, shortfall, lostCredits };
 }
 

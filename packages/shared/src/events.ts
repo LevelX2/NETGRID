@@ -316,6 +316,16 @@ export type PublicCreditGainWindow = {
   sourceDefinitionId?: CardDefinitionId;
 };
 
+type PublicRunLocation = {
+  runId: RunId;
+  serverId: Exclude<ServerId, "new_remote">;
+};
+
+type PublicRunRootSource = {
+  sourceDefinitionId: CardDefinitionId;
+  sourceRootPosition: number;
+};
+
 /**
  * Side-safe fields shared by Chronicle, replay, AI and server projections.
  * Event-specific fields remain possible, but common semantics must use these
@@ -449,6 +459,23 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   runStartRedirectRunId?: RunId;
   /** A redirect can enter an ICE which supplies its own source in this event. */
   runStartRedirectSourceDefinitionId?: CardDefinitionId;
+  /** A closed window never identifies an unrezzed option. */
+  runStartWindowPassed?: PublicRunLocation;
+  /** Only publicly active upgrades. A declaration may open another offer. */
+  runSpendLimitOffer?: PublicRunLocation & { sources: PublicRunRootSource[] };
+  runSpendLimitRequest?: PublicRunLocation & PublicRunRootSource &
+    ({ kind: "automatic" | "enforce" } | { kind: "rez"; rezCost: number });
+  runSpendLimitDeclaration?: PublicRunLocation & PublicRunRootSource & { amount: number };
+  /** Credits charged against the limit and the final loss are distinct.
+   * serverId is the final run target, even after redirection. The upgrade
+   * may already have left play by this point. */
+  runSpendLimitSettlement?: PublicRunLocation & {
+    sourceDefinitionId: CardDefinitionId;
+    announced: number;
+    spent: number;
+    shortfall: number;
+    lostCredits: number;
+  };
   /** Public ICE slots, counted from the inside starting at zero. A paid
    * overload can open a fresh choice on other copies in the same event. */
   runStartStrength?: {

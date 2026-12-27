@@ -143,6 +143,9 @@ import {
   continueRunStart,
   enterRunStartApproach,
 } from "../run/run-core-execution";
+import {
+  recordRunSpendLimitDeclaration, recordRunSpendLimitRequest, recordRunStartWindowPass,
+} from "../run/run-spend-limit-receipt";
 import { recordRunStartReorder, recordRunStartReorderWindow } from "../run/run-start-reorder";
 import {
   recordRunStartOtherFortIceMoveWindow,
@@ -257,7 +260,8 @@ export function createPendingChoiceRuntimeHosts(
   function openRunSpendCapChoice(
     state: GameState,
     sourceCardId: CardInstanceId,
-    legalAction?: LegalAction,
+    trigger: Parameters<typeof recordRunSpendLimitRequest>[2],
+    legalAction: LegalAction,
   ): void {
     const run = state.run;
     if (!run) throw new Error("Es laeuft kein Run fuer die Spend-Cap-Ansage.");
@@ -304,14 +308,8 @@ export function createPendingChoiceRuntimeHosts(
       visibility: "public",
     };
     state.activeSide = "runner";
-    if (legalAction) {
-      legalAction.payload = {
-        ...(legalAction.payload ?? {}),
-        runCreditSpendCapChoiceOpened: true,
-        runCreditSpendCapSourceDefinitionId: source.definitionId,
-        serverId,
-      };
-    }
+    recordRunSpendLimitRequest(state, sourceCardId, trigger);
+    legalAction.payload = { ...legalAction.payload, serverId };
   }
 
   function resolveStartOfRunFortUtilityChoice(
@@ -358,13 +356,9 @@ export function createPendingChoiceRuntimeHosts(
         announcedSpendCap: amount,
         spentDuringRun: 0,
       };
+      recordRunSpendLimitDeclaration(state, sourceCardId as CardInstanceId, amount);
       delete state.pendingChoice;
-      legalAction.payload = {
-        ...(legalAction.payload ?? {}),
-        sourceDefinitionId: source.definitionId,
-        runCreditSpendCap: amount,
-        runCreditSpentDuringRun: 0,
-      };
+      legalAction.payload = { ...legalAction.payload, sourceDefinitionId: source.definitionId };
       continueRunAfterStartOfRunFortUtility(state, legalAction);
       return;
     }
@@ -424,6 +418,7 @@ export function createPendingChoiceRuntimeHosts(
         return;
       }
       if (selected === "pass") {
+        recordRunStartWindowPass(state);
         recordRunStartReorderWindow(state, legalAction, "declined", choice.options);
         recordRunStartOtherFortIceMoveWindow(state, legalAction, "declined", choice.options);
         recordRunStartIceStrengthWindow(state, legalAction, "declined");
@@ -444,18 +439,15 @@ export function createPendingChoiceRuntimeHosts(
               }
             : {}),
         };
-        const spendCap = deps
-          .mustServer(state, run.attackedServerId)
-          .root.slice()
-          .sort()
-          .find(
-            (cardId) =>
-              state.cardInstances[cardId]?.rezzed === true &&
-              deps.corpUtilityImplementationForCard(state, cardId)?.kind ===
-                "fort_start_runner_spend_cap",
-          );
+        // Use the same public root order as the direct mandatory prompt.
+        const spendCap = deps.mustServer(state, run.attackedServerId).root.find(
+          (cardId) =>
+            state.cardInstances[cardId]?.rezzed === true &&
+            deps.corpUtilityImplementationForCard(state, cardId)?.kind ===
+              "fort_start_runner_spend_cap",
+        );
         if (spendCap) {
-          openRunSpendCapChoice(state, spendCap as CardInstanceId, legalAction);
+          openRunSpendCapChoice(state, spendCap as CardInstanceId, { kind: "automatic" }, legalAction);
           return;
         }
         continueRunAfterStartOfRunFortUtility(state, legalAction);
@@ -554,12 +546,12 @@ export function createPendingChoiceRuntimeHosts(
           sourceCardId,
           "on_rez",
         );
-        openRunSpendCapChoice(state, sourceCardId, legalAction);
+        openRunSpendCapChoice(state, sourceCardId, { kind: "rez", rezCost: cost }, legalAction);
         return;
       }
       if (selected.startsWith("obfuscated_")) {
         delete state.pendingChoice;
-        openRunSpendCapChoice(state, sourceCardId, legalAction);
+        openRunSpendCapChoice(state, sourceCardId, { kind: "enforce" }, legalAction);
         return;
       }
       const source = deps.mustInstance(state.cardInstances, sourceCardId);

@@ -1,3 +1,4 @@
+import { recordRunSpendLimitOffer, recordRunSpendLimitRequest } from "../run/run-spend-limit-receipt";
 import { recordRunStartReorderWindow } from "../run/run-start-reorder";
 import { canRunOnFort } from "../run/run-destination-lock";
 import { holdsEmptyWindows } from "../window-hold";
@@ -486,11 +487,12 @@ export function configureFlowRuntimeBootstrap() {
       rezzedSpendCapSourceIds.length > 0 &&
       iceStrengthOptions.length === 0
     ) {
-      openRunnerRunSpendCapChoice(
-        state,
-        rezzedSpendCapSourceIds[0]!,
-        legalAction,
-      );
+      // Only a public slot can break the tie between automatic copies.
+      // Keep the explicit Corp options and their bindings unchanged.
+      const source = mustServer(state, originalServerId).root.find(
+        id => rezzedSpendCapSourceIds.includes(id),
+      )!;
+      openRunnerRunSpendCapChoice(state, source, legalAction);
       return true;
     }
     run.runStartInterventions = redirectSourceIds.map((cardId) => {
@@ -579,6 +581,8 @@ export function configureFlowRuntimeBootstrap() {
       visibility: "public",
     };
     state.activeSide = "corp";
+    if (rezzedSpendCapSourceIds.length)
+      recordRunSpendLimitOffer(state, rezzedSpendCapSourceIds);
     if (reorderSourceIds.length)
       recordRunStartReorderWindow(state, legalAction, "offered", state.pendingChoice.options);
     if (legalAction) {
@@ -645,14 +649,8 @@ export function configureFlowRuntimeBootstrap() {
       visibility: "public",
     };
     state.activeSide = "runner";
-    if (legalAction) {
-      legalAction.payload = {
-        ...(legalAction.payload ?? {}),
-        runCreditSpendCapChoiceOpened: true,
-        runCreditSpendCapSourceDefinitionId: source.definitionId,
-        serverId,
-      };
-    }
+    recordRunSpendLimitRequest(state, sourceCardId, { kind: "automatic" });
+    if (legalAction) legalAction.payload = { ...legalAction.payload, serverId };
   }
 
   function canReplaceFortCardsFromHq(

@@ -1,4 +1,5 @@
 import type { RunPaymentAction } from "../payment/run-credit-receipt";
+import { publicRunSpendLimitReceipts } from "../run/run-spend-limit-receipt";
 import { publicFortSequenceResult } from "../run/fort-sequence-result";
 import { bindPublicEventCards } from "./public-card-bindings";
 import { concealedReferenceProjection } from "../view/concealed-references";
@@ -428,6 +429,7 @@ export function buildEventWithHost(
     ...runnerConnectionProgrammePublicContext(legalAction),
     ...archiveServicePublicEvent(previousState, state, legalAction),
     ...publicCorpHqDiscardReceipts(state),
+    ...publicRunSpendLimitReceipts(state),
     ...strengthMarkerRunPublicResult(legalAction),
     ...publicResourceSacrificeRemoteRunResult(legalAction),
     ...storedAccessTrashPublicContext(legalAction),

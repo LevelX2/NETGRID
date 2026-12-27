@@ -311,7 +311,37 @@ selben Run zusammen. Das gemeinsame Passen erhält beide Verzichte. Bezahlen
 öffnet gegebenenfalls ein neues Angebot. Eine Umlenkung schließt die alte
 Wahl. Gegenprobe in `siren-chronicle.test.tsx`. Die Frage nach dem
 Ausgabenlimit von 124 hat eine eigene Quelle, auch direkt nach Atlas.
-Ansage, Ausgabe und Abrechnung der Verschleierten Festung in 04a.12.4g.4 prüfen.
+Die folgenden Belege führen Frage und Abrechnung fort.
+
+**Verschleierte Festung (04a.12.4g.4a).** `runSpendLimitOffer` enthält nur
+bereits gerezzte Exemplare in öffentlicher Root-Reihenfolge. Der Abschluss
+des Startfensters (`runStartWindowPassed`) verrät keine verdeckte Option.
+Bei automatischer Auswahl entscheidet die erste zulässige Root-Position,
+auch nach dem Passen. Der Zwilling mit vertauschten Kopien vergleicht
+die vollständige Runner-Ausgabe einschließlich des nummerierten Angebots.
+Eine manuelle Wahl behält die gewählte Position.
+`runSpendLimitRequest` unterscheidet automatische Frage, bewusste Auswahl
+und Rez mit gezahltem Preis. `runSpendLimitDeclaration` bleibt neben
+einem erneuten Stellwerk-Angebot oder dem Eintritt in 93 oder 703 erhalten.
+`runSpendLimitSettlement` enthält die Ansage, den von der Engine angerechneten
+Betrag, die Differenz und den tatsächlichen Verlust am Ende. Das Fort
+bezeichnet das Runziel bei Abschluss, auch nach einer Umlenkung. Die Quelle
+bleibt auch nach ihrem Trash bekannt. Sie ersetzt weder die auslösende
+Karte noch eine gleichzeitige Subroutine. Gegenproben mit 473 und 629
+sowie 622 in `tests/maintenance-window/switchyard/obfuscated-fortress.test.ts`.
+Sichtbare Texte, Abfolge und Gruppierung in 04a.12.4g.4b prüfen.
+
+**Separate Regelfragen zu 124.** Bei Stellwerk mit einem möglichen
+ICE-Transfer zuerst die Ansage erzwingen. Nach der Ansage öffnet die
+Engine das gemeinsame Startfenster erneut. Nach Verschieben oder Passen
+verlangt sie eine weitere Ansage. `continueRunAfterStartOfRunFortUtility`
+und `openStartOfRunFortUtilityWindow` prüfen dabei keine frühere Ansage.
+Außerdem lässt `spendRunnerAccessTrashCredits` in
+`card-runtime-deps-hosts.ts` die Trashzahlung am Ausgabenzähler vorbei zu.
+Gegenprobe über `spendLimitSetup({ credits: 10 })`, Ansage 0, Zugriff auf
+Stellwerk, Trash für 3. Guthaben 7, angerechnet 0. Bei Ansage 3 und
+danach kostenlosem Trash von 124 verliert der Runner am Ende weitere 3
+und behält 4. Keine Änderung an den Spielregeln im Chronikauftrag.
 
 **Verschieben und Tauschen bei Runbeginn (04a.12.4g.2a).**
 `run-start-other-fort-ice-move.ts` bindet `runStartIceMovement` an Run und
@@ -362,8 +392,6 @@ die anschließende Entscheidung, Aktionshinweise, Gruppierung und Replay.
 Die Hinweise zu den Entscheidungen im gemeinsamen Runbeginnfenster
 markieren das damalige Fort. Ein heutiges Exemplar derselben Definition
 oder das angetroffene ICE wäre als Vorschau der Quelle nicht verlässlich.
-
-Bei 124 auch die Ansage vor einer möglichen Verschiebung prüfen.
 
 **Neuordnung vor oder nach Stellwerk (04a.12.4g.2c).** `runStartReorderWindow`
 verbindet das Angebot und den Verzicht mit den tatsächlich angebotenen,
