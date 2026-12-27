@@ -28,6 +28,8 @@ export function formatChronicleEvent(
     hasRunPaymentContext(event) ||
     opening?.reserved || opening?.runOnly || opening?.bonus || opening?.roll || opening?.ended ||
     event.publicPayload.resolvedEffects?.some(isNegativeBreakerTrash) ||
+    event.publicPayload.bonusRunDecline !== undefined ||
+    event.publicPayload.normalMaintenanceRunSourceDefinitionId !== undefined ||
     event.publicPayload.requiredInstallRun === "start" ||
     event.publicPayload.runnerEndRunPairReceipt !== undefined ||
     event.publicPayload.runnerEndRunPairCompleted === true ||

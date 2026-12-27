@@ -195,6 +195,7 @@ export function executeStartRunAction(
       !distinctFortRun
     ) {
       delete flags.maintenanceBonusRunSource;
+      delete flags.runEndBonusRun;
       flags.bonusRunPending = false;
       flags.successfulRunExtraRunPending = false;
       if (bodyweightExtraRunPending)

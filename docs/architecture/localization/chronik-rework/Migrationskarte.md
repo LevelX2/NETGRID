@@ -228,8 +228,20 @@ sofortigem Folgeangebot behält Wilson als Quelle. In
 `chronicle-run-start-tax.test.tsx` erfolgt der Verbrauch nach Hilfe
 aus Chiba ohne reguläre Aktion. Beim geschützten Zugriff ins Archiv
 bleibt allein die Bonusquelle im Titel und Hinweis verlinkt.
-Die offene Entscheidung und der
-Verzicht werden in 04a.12.4f.6b gesondert geprüft.
+
+**Angebot und Verzicht (04a.12.4f.6b).** Die Quelle bleibt bis zur
+Entscheidung gebunden. `chronicle-bonus-run.test.tsx` prüft die
+drei Anlässe und das einzige verfügbare Angebot bei gleichzeitigem
+All-Nighter und Bodyweight. `chronicle-reserved-run.test.tsx` trennt die
+verbrauchte Quelle vom neuen Angebot bei verdecktem Archivzugriff.
+Der Hinweis zum Angebot bleibt beim Ausblenden des Zugriffs erhalten.
+Hot-Plug Bay mit AutoCyph und die Fortsequenz von Headmaster schieben
+die Entscheidung auf. Auch ein nicht ausführbarer Pflicht-Run oder
+der Verfall einer Sequenz kann sie freigeben. Eine Sperre kann nur
+den Verzicht übrig lassen.
+Bei den Startgebühren (04a.12.4f.8) auch die Reihenfolge der
+reservierten Zahlungen von Markus, Rusty, Mateo und Jayne gegenüber
+dem Aufpreis aus `start-run-action-execution.ts` nachprüfen.
 
 Weitere Prüfpfade sind Run-Sequenzen, Zugriffe,
 Fortwechsel und eigenständige Karteneffekte. Bei den ICE-Angeboten
@@ -249,6 +261,17 @@ prüfen. Der native Sofortpass belegt die Positionen über
 `passedIcePosition` und `runDestinationIcePosition`. Für die Würfelfolge
 alle tatsächlichen öffentlichen Angaben einschließlich `amounts.dieRoll`
 prüfen. Ein Kartenname oder der bloße Zielwechsel belegt keine Folge.
+
+**Offene Spielsteuerung bei Headmaster mit Bodyweight (04a.12.4f.6b).**
+Headmaster (1061) mit installierter Bodyweight Data Crèche (335).
+Nach dem ersten Erfolg im leeren Archiv bietet `runner-main-actions.ts`
+die Fortsetzung nach HQ oder F&E an. Beide angebotenen Starts scheitern
+in `start-run-action-execution.ts` mit `ERR_INVALID_TARGET`. Dort wird
+die Fortsequenz wie eine Entscheidung zum Bodyweight-Run geprüft.
+Reproduziert aus `deferred-successful-run` in
+`chronicle-bonus-run.test.tsx` vor dem Setzen der Sperre. Die Chronik
+meldet die freiwillige Entscheidung erst nach Auflösung des Vorrangs.
+Die getrennte Korrektur der Spielsteuerung steht aus.
 
 **Offene Spielsteuerung bei Ghost Town (04a.12.4).** Ghost Town (1323)
 mit zwei Virusmarkern, Ball and Chain (434) außen vor aktivem ICE 589 in

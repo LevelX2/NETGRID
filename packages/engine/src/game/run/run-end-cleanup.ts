@@ -185,7 +185,15 @@ export function handleRunEndCleanup(
   host.credits.gainRunner(bonus);
   let postRunBridge: PostRunBridgeResult = { handled: false };
   if (bonusRunOnFinish && !host.state.winner) {
-    host.runner.ensureTurnFlags().bonusRunPending = true;
+    const flags = host.runner.ensureTurnFlags();
+    // An installed success follow-up takes the sole decision, also when
+    // the event that initiated this run would grant one on any finish.
+    if (!flags.successfulRunExtraRunPending) {
+      const source = run.successfulRunSourceDefinitionId;
+      if (source === undefined) throw Error("run_end_bonus_source_missing");
+      flags.runEndBonusRun = { sourceDefinitionId: source };
+    }
+    flags.bonusRunPending = true;
     postRunBridge = { handled: true, followupRunChoiceStarted: true };
   }
   const temporary = applyRunnerRunTemporaryCreditCleanupAndDamage(

@@ -433,6 +433,19 @@ neu ausgelöstes Angebot nach einem Erfolg steht gesondert unter
 `successfulRunExtraRunSourceDefinitionId`. Sie darf die Quelle
 der auslösenden Aktion auch beim Soforterfolg nicht überschreiben.
 
+Beim Ende eines Runs bleibt die öffentliche Quelle bis zur Entscheidung
+in `runnerTurnFlags.runEndBonusRun` gebunden. Falls Erfolg und
+Run-Ende gleichzeitig ein Angebot auslösen, gehört die einzige offene
+Entscheidung wie in den LegalActions dem Erfolgsangebot. Erst beim
+ersten freien Entscheidungsfenster nach vorrangigen Pflicht-Runs oder
+deren Verfall setzt die Engine `openedAtStateVersion`. Nur dieses Ereignis
+enthält `runEndBonusRunOfferDefinitionId`. Bei Spielende entfällt das
+Angebot. Für die Wartung belegt `normalMaintenanceRunSourceDefinitionId`
+das Angebot. Auch bei einer Run-Sperre kann ein Verzicht erforderlich sein.
+`bonusRunDecline` verwendet die vor dem Verzicht gebundene Definition.
+`afterRun` unterscheidet den Run-Abschluss von einer Wartung. Start und
+Verzicht lösen die Bindung. Instanzkennungen sind dafür nicht erforderlich.
+
 ### Zwei aufeinanderfolgende Runs am Zugende
 
 Bei einem Run-Paar hält die direkte Starthandlung das angegriffene Fort

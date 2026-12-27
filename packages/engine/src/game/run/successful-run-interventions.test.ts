@@ -1008,6 +1008,7 @@ describe("successful run interventions", () => {
     expect(fixture.state.runnerTurnFlags).toMatchObject({
       successfulRunExtraRunPending: true,
       successfulRunExtraRunUsedThisTurn: false,
+      runEndBonusRun: { sourceDefinitionId: 335 },
       bonusRunPending: true,
     });
     expect(legalAction.payload).toMatchObject({

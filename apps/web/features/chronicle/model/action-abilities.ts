@@ -165,13 +165,6 @@ export function describeTriggerAbility(
     label,
   } = facts;
   const resourceAbility = abilityId;
-  if (abilityId === "decline_optional_bonus_run") {
-    item.category = "run";
-    item.title = phrase(subject, "auf den Bonus-Run verzichtet");
-    item.cardDefinitionId = undefined;
-    item.cardTitle = undefined;
-    return;
-  }
   if (isISpySuccessfulRunFollowupPayload(payload)) {
     const targetServerLabel =
       serverLabel ??

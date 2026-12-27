@@ -279,6 +279,19 @@ export function buildEventWithHost(
     (state.run && state.run.runId !== previousState.run?.runId
       ? state.run
       : undefined);
+  const offer = state.runnerTurnFlags?.runEndBonusRun;
+  if (offer?.openedAtStateVersion === after)
+    actionContext.runEndBonusRunOfferDefinitionId = offer.sourceDefinitionId;
+  if (legalAction.type === "trigger_ability" &&
+      (legalAction.payload?.runnerAbility === "decline_optional_bonus_run" ||
+       legalAction.payload?.runnerAbility === "decline_successful_run_extra_run")) {
+    const flags = previousState.runnerTurnFlags;
+    const sourceDefinitionId = flags?.runEndBonusRun?.sourceDefinitionId ?? flags?.maintenanceBonusRunSource;
+    if (sourceDefinitionId === undefined) throw Error("public_bonus_run_decline_source_missing");
+    actionContext.bonusRunDecline = {
+      sourceDefinitionId, afterRun: flags?.runEndBonusRun !== undefined,
+    } satisfies PublicEventPayload["bonusRunDecline"];
+  }
   if (startedRun) {
     actionContext.serverId = startedRun.attackedServerId;
     actionContext.abilityFamily = "run-access";

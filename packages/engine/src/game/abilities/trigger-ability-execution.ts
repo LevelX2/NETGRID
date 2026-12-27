@@ -481,6 +481,7 @@ export function handleTriggerAbilityExecution(
     )
       throw new Error("Die Quelle des Bodyweight-Fensters ist ungültig.");
     flags.successfulRunExtraRunPending = false;
+    delete flags.runEndBonusRun;
     flags.bonusRunPending = false;
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
@@ -511,6 +512,7 @@ export function handleTriggerAbilityExecution(
       throw new Error("Es ist kein optionaler Bonus-Run offen.");
     flags.bonusRunPending = false;
     delete flags.maintenanceBonusRunSource;
+    delete flags.runEndBonusRun;
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       optionalBonusRunDecision: "decline",

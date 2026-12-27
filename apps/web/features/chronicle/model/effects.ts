@@ -1,3 +1,4 @@
+import { runEndBonusOffer } from "./reserved-run-start";
 import { activatedRun } from "./activated-run";
 import { isNegativeBreakerTrash, negativeBreakerTrashText } from "./accessed-ice-installation";
 import { shouldSuppressChronicleEventItem } from "./projection";
@@ -55,6 +56,7 @@ export function formatChronicleEffectItems(
   const payload = event.publicPayload;
   const actionType = stringValue(payload.actionType) ?? event.type;
   const opening = cardRunOpening(event);
+  const bonusOffer = runEndBonusOffer(event, cardPresentationsById, translate);
   const turnEndTrashItems = endTurnTrashChronicleItems(
     event,
     cardPresentationsById,
@@ -212,6 +214,7 @@ export function formatChronicleEffectItems(
       ...effectItems,
       ...turnEndTrashItems,
       ...(turnStartOrderItem ? [turnStartOrderItem] : []),
+      ...(bonusOffer ? [bonusOffer] : []),
       ...(terminalItem ? [terminalItem] : []),
     ].map((item) => {
       const startTurnGroup = chronicleStartTurnEffectGroupFromEvent(
@@ -274,6 +277,7 @@ export function formatChronicleEffectItems(
     ...effectItems,
     ...turnEndTrashItems,
     ...(runnerForgoneActionItem ? [runnerForgoneActionItem] : []),
+    ...(bonusOffer ? [bonusOffer] : []),
     ...(terminalItem ? [terminalItem] : []),
   ];
 }

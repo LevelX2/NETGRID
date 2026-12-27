@@ -86,7 +86,7 @@ it.each(["de", "en", "fr"] as const)(
         }),
       );
       expect(title).toContain(
-        translate("details.normalMaintenanceRunOffered", {
+        translate("details.bonusRunOffered", {
           source: "Back Online / Wieder am Netz",
         }),
       );

@@ -1,5 +1,6 @@
 import { damageExecutionBindingError } from "./damage/damage-execution-binding";
 import { concealedReferenceProjection } from "./view/concealed-references";
+import { settleRunEndBonusDecision } from "./run/bonus-run-decision";
 import { settleActingSide } from "../mechanics/acting-side";
 import { bindChoiceSource, readChoiceBindings } from "@netgrid/shared";
 import {
@@ -402,6 +403,7 @@ function performLegalActionTransition(
   settleActingSide(next);
   settlePublicInstallations(next);
   next.stateVersion = before + 1;
+  if (next.runnerTurnFlags?.runEndBonusRun) settleRunEndBonusDecision(next);
   const choiceOrigin = next.choiceContinuationOriginAction ?? legalAction;
   delete next.choiceContinuationOriginAction;
   if (next.pendingChoice) {

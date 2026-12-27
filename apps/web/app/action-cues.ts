@@ -1,3 +1,4 @@
+import { runEndBonusOffer } from "../features/chronicle/model/reserved-run-start";
 import { runStartFunding } from "../features/chronicle/model/run-credit-payment";
 import { deflectionItem } from "../features/chronicle/model/deflection";
 import { breakerPause } from "../features/chronicle/model/breaker-payment";
@@ -92,6 +93,12 @@ export type ActionCuePresentation = {
   current: OpponentActionCue | null;
   queue: OpponentActionCue[];
 };
+
+/** A follow-up offer shares its event with the action it follows. It
+ * neither replaces that action's sound nor belongs to an access modal. */
+export function cueOwnsAction(cue: OpponentActionCue): boolean {
+  return cue.actionType !== "bonus_run_offer";
+}
 
 export function filterActionCues(
   presentation: ActionCuePresentation,
@@ -228,7 +235,7 @@ export function deriveOpponentActionCues(
   const localAttention = hasLocalAttention(input.playerView, input.viewerSide);
   const visibleCards = visibleCardsByDefinition(input.playerView);
 
-  const cues = presentationEvents.flatMap((event) => {
+  const actionCues = (event: PublicGameEvent): OpponentActionCue[] => {
     const payload = event.publicPayload ?? {};
     const actionType = stringValue(payload.actionType) ?? event.type;
     if (
@@ -468,9 +475,22 @@ export function deriveOpponentActionCues(
       },
     );
     return omitActionCue ? effectCues : [cue, ...effectCues];
-  });
+  };
 
-  return cues;
+  return presentationEvents.flatMap((event) => {
+    const cues = actionCues(event);
+    // Access can own or hide the action cue. The public grant is independent.
+    const offer = runEndBonusOffer(event, input.contextByEventId?.[event.eventId]?.cardPresentationsById, input.translate);
+    if (offer) cues.push({
+      cueId: `${cueKey(input.viewerSide, event)}:bonus-offer`,
+      eventId: event.eventId, viewerSide: input.viewerSide, source: "system",
+      actorLabel: actorLabel(undefined, "system", input.translate), opponent: false,
+      actionType: "bonus_run_offer",
+      visibility: offer.visibility, importance: offer.importance,
+      title: offer.title, cardDefinitionId: offer.cardDefinitionId, cardTitle: offer.cardTitle,
+    });
+    return cues;
+  });
 }
 
 export function coalesceActionCues(

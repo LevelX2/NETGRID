@@ -370,6 +370,9 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   runCreditPayments?: PublicRunCreditPayment[];
   /** Source of the optional no-click action spent on this run, even on an immediate end. */
   optionalBonusRunSourceDefinitionId?: CardDefinitionId;
+  /** A new offer can coexist with the start of a different (even optional) run. */
+  runEndBonusRunOfferDefinitionId?: CardDefinitionId;
+  bonusRunDecline?: { sourceDefinitionId: CardDefinitionId; afterRun: boolean };
   /** A Corp rez that triggers entry can be in a different fort. */
   encounterTaxServerId?: Exclude<ServerId, "new_remote">;
   /** Quoted by a public ICE subroutine, separately from any actual payment. */

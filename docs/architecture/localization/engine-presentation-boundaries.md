@@ -780,6 +780,20 @@ belegte Kartentitel der Bonusquelle wird über `publicTitleSource` im
 Titel und im Aktionshinweis verlinkt. Aus dem Zugriff oder dem übrigen
 Kartenkontext stammen weder ein Link noch sichtbare Kartendetails.
 
+Erst bei offener Entscheidung erscheint das Angebot. Der Text lässt
+offen, ob der Runner die Voraussetzungen für einen Start erfüllt.
+Ein neues Angebot nach Run-Ende hat einen eigenen öffentlichen Eintrag
+und Hinweis. Beides bleibt auch neben einem geschützten Zugriff und bei
+einem sofort beendeten Bonus-Run mit einer anderen Quelle sichtbar.
+Der Hinweis `bonus_run_offer` überlässt den Aktionston dem
+auslösenden Ereignis. Ein Wartungsangebot steht bei der Wartung.
+Bei Verzicht nennt die Chronik die belegte Quelle. Nur ein Verzicht
+mit `bonusRunDecline.afterRun` setzt die abgeschlossene Run-Gruppe fort.
+Auch bei einem Aufschub bis zum Verfall eines Pflicht-Runs oder einer
+Sequenz gehören Angebot und Verzicht zum letzten sichtbaren Run dieses
+zusammenhängenden Zugabschnitts. Bei einem Ausschnitt ohne Run-Kopf
+bleibt die Entscheidung im Zug.
+
 Beim Run-Paar am Zugende erhält jeder Start einen eigenen Kopf, auch
 wenn beide Runs dasselbe Fort angreifen. Die Ordnungszahl bleibt beim
 Start und beim getrennten Ergebnis sichtbar. Bei einem sofortigen Ende

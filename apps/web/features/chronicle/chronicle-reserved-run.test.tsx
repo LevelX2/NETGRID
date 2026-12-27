@@ -1,8 +1,7 @@
-import { normalMaintenanceRewardFixture } from "../../../../packages/engine/src/test-fixtures/normal-maintenance-reward-fixture";
+import { bonusPosition } from "../../../../tests/fixtures/chronicle-bonus-run";
 import { addRunnerHandCard } from "../../../../tests/cards/electronic-interference/fixture";
 import {
-  installRunnerHardwareForTest, keepOnlyCorpArchivesCards, moveCorpCardToArchives, moveRunnerCardToGrip,
-  putCorpCardOnTopOfRd, toRunnerTurn, v192CardReleaseGame,
+  installRunnerHardwareForTest, keepOnlyCorpArchivesCards, moveCorpCardToArchives,
 } from "../../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView } from "@netgrid/engine";
@@ -204,25 +203,6 @@ it("keeps the grant on immediate success but leaves the regular run unbound", ()
   expect(started.eventLog.at(-1)!.publicPayload.runBecameSuccessful).toBe(true);
 });
 
-function bonusPosition(id: number) {
-  if (id === 694) {
-    const f = normalMaintenanceRewardFixture(1);
-    return apply(f.state, offer(f.state, "runner", a => a.type === "repair_card" && a.source === f.targets[0]));
-  }
-  const state = toRunnerTurn(v192CardReleaseGame("granted-run-" + id));
-  state.runner.credits = 15;
-  if (id === 335) {
-    addRunnerHandCard(state, "extra-run-source", 335);
-    installRunnerHardwareForTest(state, 335);
-  }
-  const source = id === 288 ? moveRunnerCardToGrip(state, 288) : "basic_action";
-  putCorpCardOnTopOfRd(state, 596);
-  const started = apply(state, offer(state, "runner", a =>
-    a.type === (id === 288 ? "play_event" : "start_run") && a.source === source && a.payload?.serverId === "rd"));
-  const ended = apply(started, offer(started, "runner", a => a.type === "access_card"));
-  assertReplay(state, ended);
-  return ended;
-}
 
 it.each([288, 335, 694].flatMap(id => [0, 1, 3].map(die => ({ id, die }))))(
   "identifies the optional bonus run from $id before die $die", ({ id, die }) => {
@@ -233,12 +213,18 @@ it.each([288, 335, 694].flatMap(id => [0, 1, 3].map(die => ({ id, die }))))(
       a.type === "start_run" && a.payload?.bonusRunSource === id && a.payload?.optionalBonusRun === true &&
       a.payload.serverId === "archives")), "archives", id, die);
     expect(after.runnerTurnFlags?.bonusRunPending).toBe(false);
+    expect(after.runnerTurnFlags?.runEndBonusRun).toBeUndefined();
+    expect(after.eventLog.at(-1)?.publicPayload.runEndBonusRunOfferDefinitionId).toBeUndefined();
     if (id === 335) expect(after.runnerTurnFlags?.successfulRunExtraRunUsedThisTurn).toBe(true);
   },
 );
 
-it("links only the public grant alongside a protected Archives breach", () => {
+it.each([false, true])("links only public grants alongside a protected Archives breach, second offer %s", second => {
   const state = bonusPosition(288);
+  if (second) {
+    addRunnerHandCard(state, "extra-run-source", 335);
+    installRunnerHardwareForTest(state, 335);
+  }
   const hidden = moveCorpCardToArchives(state, 596, false);
   keepOnlyCorpArchivesCards(state, [hidden]);
   const after = apply(state, offer(state, "runner", a =>
@@ -256,7 +242,10 @@ it("links only the public grant alongside a protected Archives breach", () => {
       }) as unknown as ChronicleTranslate;
       const card = catalog.find(c => c.cardDefinitionId === 288)!;
       const source = card.localizations?.[locale]?.title ?? card.title;
-      const cards = { 288: { title: source }, 596: { title: "PRIVATE" } };
+      const hardware = catalog.find(c => c.cardDefinitionId === 335)!;
+      const next = hardware.localizations?.[locale]?.title ?? hardware.title;
+      const cards = { 288: { title: source }, 335: { title: next }, 596: { title: "PRIVATE" } };
+      expect(event.publicPayload.runEndBonusRunOfferDefinitionId).toBe(second ? 335 : undefined);
       const ctx = {
         translate: t, cardPresentationsById: cards,
         cardTitle: "PRIVATE", cardText: "PRIVATE", cardDetailLines: ["PRIVATE"],
@@ -266,10 +255,19 @@ it("links only the public grant alongside a protected Archives breach", () => {
       expect(item.title).toContain(source);
       expect(item.cardDefinitionId).toBeUndefined();
       expect(JSON.stringify(item)).not.toContain("PRIVATE");
-      const cue = deriveOpponentActionCues({
+      const cues = deriveOpponentActionCues({
         viewerSide: side, playerView: view, events: [event], translate: t, includeOwnActions: true,
         contextByEventId: { [event.eventId]: ctx },
-      })[0]!;
+      });
+      const cue = cues[0]!;
+      expect(cues).toHaveLength(second ? 2 : 1);
+      if (second) {
+        expect(cues[1]).toMatchObject({
+          visibility: "public", cardDefinitionId: 335, cardTitle: next,
+          title: t("details.bonusRunOffered", { source: next }),
+        });
+        expect(JSON.stringify(cues[1])).not.toContain("PRIVATE");
+      }
       expect(cue.visibility).toBe("redacted");
       expect(JSON.stringify(cue)).not.toContain("PRIVATE");
       for (const detailMode of ["simple", "medium", "full"] as const) {
@@ -283,7 +281,7 @@ it("links only the public grant alongside a protected Archives breach", () => {
         );
         expect(html).not.toContain("PRIVATE");
         expect(html).not.toContain(hidden);
-        expect(html.match(/class="chronicleCardName/g) ?? []).toHaveLength(2);
+        expect(html.match(/class="chronicleCardName/g) ?? []).toHaveLength(second ? 3 : 2);
       }
       expect(cue.cardDefinitionId).toBe(288);
       expect(cue.cardTitle).toBe(source);
@@ -302,6 +300,7 @@ it("distinguishes a limited action from the follow-up hardware on immediate succ
     "archives", 399, 0);
   expect(started.run).toBeUndefined();
   expect(started.runnerTurnFlags?.successfulRunExtraRunPending).toBe(true);
+  expect(started.eventLog.at(-1)!.publicPayload.runEndBonusRunOfferDefinitionId).toBe(335);
 });
 
 it("binds the three programme actions to distinct declared forts", () => {

@@ -928,6 +928,11 @@ export type GameState = {
     startOfTurnFloatingCreditsApplied?: boolean;
     incubatorPendingTransforms?: number;
     maintenanceBonusRunSource?: CardDefinitionId;
+    /** Public grant kept until the decision, independent of the run's later cleanup. */
+    runEndBonusRun?: {
+      sourceDefinitionId: CardDefinitionId;
+      openedAtStateVersion?: number;
+    };
     bonusRunPending?: boolean;
     requiredInstallRuns?: {
       sourceCardId: CardInstanceId;

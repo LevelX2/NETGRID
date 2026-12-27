@@ -12,6 +12,7 @@ import {
   actionSoundCountForAction,
   actionSoundForActionType,
   coalesceActionCues,
+  cueOwnsAction,
   damageAudioCueFromPublicPayload,
   deriveEventPresentation,
   turnStartAudioCue,
@@ -191,7 +192,7 @@ export function useActionCueEvents({
     if (damageImpacts.length > 0)
       setDamageImpactQueue((current) => [...current, ...damageImpacts]);
     if (!audioEnabled) return;
-    const overlayEventIds = new Set(cues.map((cue) => cue.eventId));
+    const overlayEventIds = new Set(cues.filter(cueOwnsAction).map((cue) => cue.eventId));
     for (const event of newEvents) {
       let delay = ["play_event", "play_operation"].includes(
         eventActionType(event),

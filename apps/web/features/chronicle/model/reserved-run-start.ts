@@ -1,10 +1,28 @@
 import type { PublicGameEvent } from "@netgrid/shared";
 import { cardDefinitionIdValue } from "../../cards/card-definition-id";
-import { publicCardTitle } from "../../cards/public-card-presentation";
+import { publicCardTitle, requirePublicCardTitle } from "../../cards/public-card-presentation";
 import type { cardRunOpening } from "./card-run-opening";
 import { chronicleServerLabel } from "./chronicle-public-location";
 import { chronicleResourceSacrificeRemoteRun } from "./resource-sacrifice-remote-run";
 import type { ChronicleContext, ChronicleTranslate } from "./types";
+import { germanChronicleTranslate } from "./german-chronicle";
+
+/** Kept separate even if an access or a second grant shares this event. */
+export function runEndBonusOffer(
+  event: PublicGameEvent,
+  cards: ChronicleContext["cardPresentationsById"],
+  t: ChronicleTranslate = germanChronicleTranslate,
+) {
+  const cardDefinitionId = event.publicPayload.runEndBonusRunOfferDefinitionId;
+  if (cardDefinitionId === undefined) return;
+  const cardTitle = requirePublicCardTitle(cardDefinitionId, cards);
+  return {
+    id: `${event.eventId}:bonus-offer`,
+    category: "run" as const, importance: "normal" as const, visibility: "public" as const,
+    title: t("details.bonusRunOffered", { source: cardTitle }),
+    cardTitle, cardDefinitionId, chips: [], cardDetailLines: [], groupLabel: t("category.run"),
+  };
+}
 
 export function additionalRunActionReceipt(
   p: PublicGameEvent["publicPayload"],

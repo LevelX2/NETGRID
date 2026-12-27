@@ -129,7 +129,7 @@ import {
   splitLegalActions,
   type ActionContext,
 } from "./action-board-ui";
-import { filterActionCues, type ActionCuePresentation } from "./action-cues";
+import { cueOwnsAction, filterActionCues, type ActionCuePresentation } from "./action-cues";
 
 import { isHumanVsAiMatchMode } from "./match-deck-details";
 import { boardOverlayVisibility } from "./match-overlay-presentation";
@@ -2104,7 +2104,7 @@ function GamePage({
       filterActionCues(
         presentation,
         (cue) =>
-          Boolean(cue.traceTagOutcome) ||
+          !cueOwnsAction(cue) || Boolean(cue.traceTagOutcome) ||
           (cue.eventId !== outcomeEventId &&
             cue.cardDefinitionId !== sourceDefinitionId),
       ),

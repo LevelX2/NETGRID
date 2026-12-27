@@ -47,7 +47,6 @@ import { chronicleTurnWindows, turnStartSuccessor, windowTurns } from "./model/t
 import { chronicleDeliveries } from "./model/chronicle-deliveries";
 import { coalesceAiPumpPresentationEvents } from "./model/ai-pump-presentation";
 import { coalesceForcedRezTargetPresentationEvents } from "./model/forced-rez-presentation";
-import { payloadHasAbility } from "../actions/action-payload";
 import {
   publicCardTitle,
   type PublicCardPresentationsById,
@@ -232,6 +231,7 @@ function payloadPositiveInteger(
 
 function revealedEventCardId(event: PublicGameEvent): CardDefinitionId | null {
   const cardId =
+    event.publicPayload.bonusRunDecline?.sourceDefinitionId ??
     event.publicPayload.optionalBonusRunSourceDefinitionId ??
     event.publicPayload.cardDefinitionId ??
     event.publicPayload.sourceDefinitionId ??
@@ -648,6 +648,7 @@ function chronicleEntriesWithRunGroups(
   const { openings: runOpenings, settledExits, settledEntries, hasRunnerStart } =
     chronicleRunOpenings(events);
   let activeRun: ReturnType<typeof chronicleRunGroupFromEvent> = null;
+  let lastVisibleRun: ReturnType<typeof chronicleRunGroupFromEvent> = null;
   let runEndPending = false;
 
   for (const event of events) {
@@ -665,11 +666,16 @@ function chronicleEntriesWithRunGroups(
     const start = runOpenings.get(event);
     if (start) {
       activeRun = start;
+      lastVisibleRun = start;
       runEndPending = false;
     }
-    const run =
-      start ??
-      (activeRun && chronicleEventBelongsToActiveRun(event, actionType)
+    // A compulsory run or its forfeiture can delay the decision. Retain
+    // the latest opening only within this uninterrupted visible turn.
+    const runDecision = event.publicPayload.runEndBonusRunOfferDefinitionId !== undefined ||
+      event.publicPayload.bonusRunDecline?.afterRun === true;
+    const run = start ?? (runDecision
+      ? lastVisibleRun
+      : activeRun && chronicleEventBelongsToActiveRun(event, actionType)
         ? activeRun
         : null);
     // Each call covers a single continuous turn window. Only navigation
@@ -896,8 +902,7 @@ function chronicleActionContinuesCompletedRun(
 ): boolean {
   if (
     actionType === "trigger_ability" &&
-    (isISpySuccessfulRunFollowupPayload(event.publicPayload) ||
-      payloadHasAbility(event.publicPayload, "decline_optional_bonus_run"))
+    isISpySuccessfulRunFollowupPayload(event.publicPayload)
   )
     return true;
   return (

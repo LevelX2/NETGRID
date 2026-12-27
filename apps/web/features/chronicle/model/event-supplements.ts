@@ -1061,7 +1061,7 @@ export function chronicleEventSupplement(
   );
   if (maintenanceRun)
     outcomes.push(
-      t("details.normalMaintenanceRunOffered", { source: maintenanceRun }),
+      t("details.bonusRunOffered", { source: maintenanceRun }),
     );
   const maintenanceWear = name(
     firstDefinitionId(p, ["normalMaintenanceWearSourceDefinitionId"]),

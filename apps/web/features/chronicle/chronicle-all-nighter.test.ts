@@ -17,9 +17,9 @@ const messages = { de, en, fr };
 const definitionId = 288;
 
 it.each([
-  ["de", "auf den Bonus-Run verzichtet."],
-  ["en", "declined the bonus run."],
-  ["fr", "a renoncé au piratage bonus."],
+  ["de", "auf den Bonus-Run verzichtet (All-Nighter)."],
+  ["en", "declined the bonus run from All-Nighter."],
+  ["fr", "piratage bonus refusé (All-Nighter)."],
 ] as const)(
   "shows All-Nighter and its declined bonus run in %s",
   (locale, declineText) => {
@@ -81,15 +81,17 @@ it.each([
     }
     expect(decline.publicPayload).toMatchObject({ abilityId: "decline_optional_bonus_run" });
 
+    const cardPresentationsById = { 288: { title: "All-Nighter" } };
     const declineItem = formatChronicleEvent(decline, "corp", {
+      cardPresentationsById,
       translate,
       runServerLabel: "R&D",
     });
     expect(declineItem.title).toContain(declineText);
-    expect(declineItem.cardTitle).toBeUndefined();
+    expect(declineItem.cardTitle).toBe("All-Nighter");
     expect(declineItem.groupLabel).toBe(playItem.groupLabel);
-    expect(formatChronicleEvent(decline, "corp").title).toContain(
-      "auf den Bonus-Run verzichtet",
+    expect(formatChronicleEvent(decline, "corp", { cardPresentationsById }).title).toContain(
+      "auf den Bonus-Run verzichtet (All-Nighter)",
     );
   },
 );

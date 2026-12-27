@@ -40,7 +40,7 @@ import { cardDefinitionIdValue } from "../../cards/card-definition-id";
 import { SOCIAL_ENGINEERING_ID } from "./card-ids";
 import { semanticChronicleSubject } from "./wording";
 import { shouldMergeCardResolverEffect } from "./card-summary";
-import { publicCardTitle } from "../../cards/public-card-presentation";
+import { publicCardTitle, requirePublicCardTitle } from "../../cards/public-card-presentation";
 import { chronicleServerLabel as semanticServerLabel, runTargetInHeading } from "./chronicle-public-location";
 import {
   semanticSocialEngineeringChoicePresentation,
@@ -179,9 +179,7 @@ export function formatSemanticChronicleEvent(
   const actionType = stringValue(payload.actionType) ?? event.type;
   const abilityId = payloadAbilityId(payload);
   const actor = sideValue(payload.actor);
-  const optionalBonusRunDeclined =
-    actionType === "trigger_ability" &&
-    abilityId === "decline_optional_bonus_run";
+  const bonusDecline = payload.bonusRunDecline;
   const socialEngineeringChoice =
     actionType === "resolve_choice" &&
     cardDefinitionIdValue(payload.sourceDefinitionId) === SOCIAL_ENGINEERING_ID;
@@ -223,6 +221,7 @@ export function formatSemanticChronicleEvent(
   const cardDefinitionId =
     publicStackRevealDefinitionId ??
     publicAccessRevealDefinitionId ??
+    bonusDecline?.sourceDefinitionId ??
     payload.optionalBonusRunSourceDefinitionId ??
     cardDefinitionIdValue(payload.cardDefinitionId) ??
     sourceDefinitionId ??
@@ -246,6 +245,7 @@ export function formatSemanticChronicleEvent(
       ? basicResourceTrashPayment(event, context)
       : undefined;
   const cardTitle =
+    (bonusDecline ? requirePublicCardTitle(bonusDecline.sourceDefinitionId, context.cardPresentationsById) : undefined) ??
     paidTrash?.card ??
     (socialEngineeringChoice ? "Social Engineering" : undefined) ??
     context.cardTitle ??
@@ -595,7 +595,7 @@ export function formatSemanticChronicleEvent(
       translate("trace.creditsPaidChip", { amount: paid }),
     ];
     category = "run";
-  } else if (optionalBonusRunDeclined) {
+  } else if (bonusDecline) {
     titleKey = "event.optionalBonusRunDeclined";
     category = "run";
   } else if (actionType === "set_hosted_credit_reservation") {
@@ -1069,8 +1069,7 @@ export function formatSemanticChronicleEvent(
       ...detailChips,
     ],
     ...visibleCardFields(visibility, {
-      cardDefinitionId: optionalBonusRunDeclined ? undefined : cardDefinitionId,
-      cardTitle: optionalBonusRunDeclined ? undefined : cardTitle,
+      cardDefinitionId, cardTitle,
       cardText: context.cardText,
       cardDetailLines: context.cardDetailLines,
     }),

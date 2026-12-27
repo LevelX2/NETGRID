@@ -663,6 +663,7 @@ describe("run end cleanup", () => {
           phase: "movement",
           position: { kind: "server", serverId: "r1" },
           grantBonusRunOnFinish: true,
+          successfulRunSourceDefinitionId: 288,
         } as unknown as NonNullable<GameState["run"]>,
       });
 
@@ -673,6 +674,7 @@ describe("run end cleanup", () => {
       );
 
       expect(result.followupRunChoiceStarted).toBe(true);
+      expect(fixture.state.runnerTurnFlags?.runEndBonusRun).toEqual({ sourceDefinitionId: 288 });
       expect(fixture.state.runnerTurnFlags?.bonusRunPending).toBe(true);
     }
   });

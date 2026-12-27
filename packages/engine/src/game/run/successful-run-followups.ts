@@ -248,6 +248,7 @@ export function applySuccessfulRunExtraRunFollowup(
   )
     return { handled: false };
   flags.successfulRunExtraRunPending = true;
+  flags.runEndBonusRun = { sourceDefinitionId };
   flags.successfulRunExtraRunUsedThisTurn = false;
   flags.bonusRunPending = true;
   if (legalAction) {
