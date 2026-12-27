@@ -444,9 +444,19 @@ verdeckten Ziel leer. Nur bei abgeschlossener Schadensauflösung gehört
 `damageAmount` zum Treffer des ICE. In der offenen Wahl kann es ein
 früherer Rückzahlungsschaden sein. `damagePending` bezeichnet einen
 noch ausstehenden Treffer, unabhängig von einem offenen Reaktionsfenster.
+Während des Trashschutzes bleibt das ICE die öffentliche Ursache
+(`trashPreventionCauseDefinitionId`). Bei bezahltem Schutz gehört
+`sourceDefinitionId` zur schützenden Karte, auch wenn im selben Schritt
+das ICE trifft. `traceHardware.step = "protectionDecision"` bindet eine
+Zwischenentscheidung an den Trace, ohne ein Hardwareergebnis vorwegzunehmen.
+Das gilt auch bei Schutz nur des Programms auf einem Spin-Chip. Ein zuvor
+gemeldetes Hardwareergebnis wird beim späteren Treffer nicht wiederholt.
+
 Gegenproben in `per-card-followups.test.ts` und
-`chronicle-run-credit-repayment.test.tsx`. Texte und Aktionshinweise
-folgen in 04a.12.4g.4e.2b und 04a.12.4g.4e.2c.
+`chronicle-run-credit-repayment.test.tsx` prüfen beide Spielersichten,
+Beobachter und Replay. Die direkte Wahl und den unmittelbaren Schaden
+zeigt 04a.12.4g.4e.2b. Die Anzeige der Schutzentscheidungen und des
+späteren Treffers folgt in 04a.12.4g.4e.2c.2.
 
 **Separate Regelfrage zu automatischem Hardwareschutz.** Bei 1296
 (Lylewood) und 1298 (EBM License) erledigt

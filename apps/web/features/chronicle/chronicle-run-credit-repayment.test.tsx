@@ -288,6 +288,25 @@ for (const twice of [false, true])
     if (separate) expect(outcome.pendingChoice?.side).toBe("runner");
     for (const { end, events } of repaymentViews(initial, result)) {
       expect(end.publicPayload.damageAmount).toBe(2);
+      const windows = events.map(e => e.publicPayload).filter(p => p.imminentEventType === "runner_installed_trash");
+      expect(windows).toHaveLength(protect === "pass" ? 2 : twice ? 4 : 3);
+      for (const p of windows) {
+        expect(p.trashPreventionCauseDefinitionId).toBe(440);
+        expect(p.traceHardware).toMatchObject({ sourceDefinitionId: 440, serverId: "rd",
+          runId: end.publicPayload.traceHardware!.runId, traceId: end.publicPayload.traceHardware!.traceId });
+      }
+      if (protect !== "pass") {
+        expect(windows[1]).toMatchObject({
+          sourceDefinitionId: 398, eventModificationDecision: "select_targets",
+          traceHardware: { step: "protectionDecision" },
+        });
+        expect(windows[2]).toMatchObject({
+          sourceDefinitionId: 398, sourceTrashed: true, eventModificationDecision: "apply",
+          preventedPublicCardDefinitionIds: protectedChip ? "197" : "248",
+        });
+        if (twice && !protectedChip)
+          expect(windows[2]!.traceHardware?.step).toBe("protectionDecision");
+      }
       const target = separate ? events.at(-2)! : end;
       expect(target.publicPayload.traceHardware).toMatchObject({
         sourceDefinitionId: 440, targetDefinitionId: 197, damagePending: separate,

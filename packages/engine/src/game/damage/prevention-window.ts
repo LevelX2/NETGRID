@@ -120,11 +120,11 @@ function eventModificationPublicContext(
         }
       : {};
   const ids = String(event.payload.targetCardIds).split(",").filter(Boolean);
+  const cause = event.traceHardwareOrigin?.sourceDefinitionId ??
+    (source?.faceup === true && event.source.definitionId === source.definitionId
+      ? source.definitionId : undefined);
   return {
-    ...(source?.faceup === true &&
-    event.source.definitionId === source.definitionId
-      ? { trashPreventionCauseDefinitionId: source.definitionId }
-      : {}),
+    ...(cause !== undefined ? { trashPreventionCauseDefinitionId: cause } : {}),
     trashPreventionTargetCount: ids.length,
     trashPreventionTargetDefinitionIds: ids
       .filter((id) => state.cardInstances[id]?.faceup === true)

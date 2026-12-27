@@ -11,6 +11,7 @@ import type {
   GameState,
   ImminentEvent,
   LegalAction,
+  TraceHardwareOrigin,
 } from "@netgrid/shared";
 import {
   recordPendingTagReceipt,
@@ -160,7 +161,7 @@ export function openRunnerInstalledTrashPreventionWindow(
   state: GameState,
   legalAction: LegalAction,
   targetCardIds: CardInstanceId[],
-  source: string | CardDefinitionId,
+  source: string | CardDefinitionId | TraceHardwareOrigin,
   resolutionMode: "sequential" | "ordered_batch" = "sequential",
 ): boolean {
   const installedTargets = targetCardIds.filter((cardId) =>
@@ -174,7 +175,7 @@ export function openRunnerInstalledTrashPreventionWindow(
   const event = createRunnerInstalledTrashImminentEvent(
     state,
     [...new Set([...installedTargets, ...simultaneousProgramTargets])],
-    String(source),
+    typeof source === "object" ? `trace_success:${source.sourceDefinitionId}` : String(source),
     resolutionMode,
     typeof legalAction.payload?.cardId === "string"
       ? (legalAction.payload.cardId as CardInstanceId)
@@ -183,6 +184,7 @@ export function openRunnerInstalledTrashPreventionWindow(
       ? (legalAction.payload.sourceDefinitionId as CardDefinitionId)
       : undefined,
   );
+  if (typeof source === "object") event.traceHardwareOrigin = source;
   if (typeof legalAction.payload?.accessTrashUsesAdvancement === "boolean")
     event.payload.accessTrashUsesAdvancement =
       legalAction.payload.accessTrashUsesAdvancement;

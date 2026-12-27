@@ -220,7 +220,7 @@ export function createStateRuntimeResolvers(
         state,
         legalAction,
         [targetHardwareId],
-        `trace_success:${continuation.origin.sourceDefinitionId}`,
+        continuation.origin,
       )
     ) {
       if (state.eventModificationWindow) {
@@ -287,7 +287,10 @@ export function createStateRuntimeResolvers(
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       traceSuccessEffect: "hardware_trash_meat_damage_end_run",
-      sourceDefinitionId: origin.sourceDefinitionId,
+      // A paid prevention can resolve the damage in the same action. Its
+      // source remains the protection card. The hit has its own trace receipt.
+      ...(legalAction.payload?.eventModificationDecision === "apply"
+        ? {} : { sourceDefinitionId: origin.sourceDefinitionId }),
       damageCannotBePrevented: true,
       printedDamageAmount: origin.printedDamageAmount,
     };

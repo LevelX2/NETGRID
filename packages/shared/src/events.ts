@@ -356,7 +356,7 @@ export type PublicEventPayload = Partial<AccessProgress> & {
    * During a choice they may instead describe an earlier run-end payment.
    * damagePending means the hit is outstanding, not that a window is open. */
   traceHardware?: TraceHardwareOrigin & (
-    | { step: "choose" | "stopped" }
+    | { step: "choose" | "stopped" | "protectionDecision" }
     | { step: "damage"; damagePending: boolean }
     | { step: "protection"; targetDefinitionId: CardDefinitionId | null }
     | { step: "trashed"; targetDefinitionId: CardDefinitionId | null; damagePending: boolean }

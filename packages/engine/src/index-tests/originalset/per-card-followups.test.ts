@@ -3701,6 +3701,10 @@ describe("Originalset spotcheck 2026-05-15 immunity/cinderella follow-up", () =>
     if (!umbrellaOption) throw new Error("Umbrella-Prevention fehlt.");
     const gripBeforeDamage = state.runner.grip.length;
     state = applyChoice(state, "runner", umbrellaOption.id);
+    expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
+      sourceDefinitionId: 398, trashPreventionCauseDefinitionId: 440,
+      traceHardware: { step: "protectionDecision", sourceDefinitionId: 440 },
+    });
     while (state.pendingChoice) {
       const next = state.pendingChoice.source.startsWith(
         "v120.event_modification.trash_targets:",
@@ -3718,6 +3722,7 @@ describe("Originalset spotcheck 2026-05-15 immunity/cinderella follow-up", () =>
     expect(state.runner.heap).toContain(umbrellaId);
     expect(state.runner.grip).toHaveLength(gripBeforeDamage - 3);
     expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
+      sourceDefinitionId: 398, sourceTrashed: true, trashPreventionCauseDefinitionId: 440,
       traceHardware: {
         step: "prevented", targetDefinitionId: 332, damagePending: false,
         sourceDefinitionId: 440, protectionSourceDefinitionId: 398,

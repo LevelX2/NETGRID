@@ -75,7 +75,12 @@ export function publicHardwareTrace(
 ): Pick<PublicEventPayload, "traceHardware" | "damageCannotBePrevented"> | undefined {
   const traceHardware = receipts.get(state);
   if (traceHardware) return { traceHardware };
-  const origin = previous.imminentEvent?.traceHardwareOrigin;
-  if (origin && action.payload?.damageResolved === true)
+  const event = previous.imminentEvent;
+  const origin = event?.traceHardwareOrigin;
+  if (!event || !origin) return;
+  if (event.eventType === "runner_installed_trash" &&
+      action.payload?.imminentEventId === event.eventId && action.payload.eventModificationDecision)
+    return { traceHardware: { ...origin, step: "protectionDecision" } };
+  if (event.eventType === "damage" && action.payload?.damageResolved === true)
     return { traceHardware: { ...origin, step: "damage", damagePending: false }, damageCannotBePrevented: true };
 }
