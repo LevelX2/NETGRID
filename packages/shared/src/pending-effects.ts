@@ -12,6 +12,8 @@ import type { ServerId } from "./server-ids";
 export type RunnerDrawSequence = {
   sequenceId: number;
   originActionId: string;
+  /** Only basic draws and ordinary public effects publish their own resumed movements. */
+  publicDrawSource?: "basic_action" | CardDefinitionId;
   remainingDrawCount: number;
   drawnCardIds: CardInstanceId[];
   currentDrawTaxSourceIds: CardInstanceId[];

@@ -1,3 +1,4 @@
+import { resolvedDrawCardsEffect } from "../../ability-engine/effect-families/draw-effects";
 import { orderBatchDepartureDamage } from "../install/runner-departure-journal";
 import { noteTrashedProgramForReserve } from "../install/trashed-program-reserve";
 import { currentExecution } from "../../mechanics/execution-stack";
@@ -1090,12 +1091,7 @@ export function createLifecycleRuntime(
       isChoiceSourceOf(choice.source, "runner_draw.resource_control_discard")
     ) {
       resolveResourceControlDiscard(state, legalAction, playerAction, sequence);
-      const continuationSummary = continueRunnerDrawSequence(state);
-      legalAction.payload = {
-        ...(legalAction.payload ?? {}),
-        ...runnerDrawContinuationPayload(state, continuationSummary),
-      };
-      return;
+      return publishDrawRemainder(state, legalAction);
     }
     if (isChoiceSourceOf(choice.source, "runner_draw.draw_tax_rez")) {
       resolveRunnerDrawTaxRezChoice(state, legalAction, playerAction, choice);
@@ -1183,7 +1179,7 @@ export function createLifecycleRuntime(
       tagsAdded = Math.max(0, state.runner.tags - runnerTagsBefore);
       sequence.drawTaxTagsAdded += tagsAdded;
     }
-    const continuationSummary = continueRunnerDrawSequence(state);
+    publishDrawRemainder(state, legalAction);
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       sourceDefinitionId: deps.definitionFor(state, sourceCardId).id,
@@ -1194,7 +1190,6 @@ export function createLifecycleRuntime(
       drawTaxTags: tagsAdded,
       runnerCreditsAfter: state.runner.credits,
       runnerTagsAfter: state.runner.tags,
-      ...runnerDrawContinuationPayload(state, continuationSummary),
     };
   }
 
@@ -1211,19 +1206,22 @@ export function createLifecycleRuntime(
     )
       return;
     delete sequence.resourceControlAwaitingCreditReplacement;
-    const summary = continueRunnerDrawSequence(state);
-    legalAction.payload = {
-      ...(legalAction.payload ?? {}),
-      ...runnerDrawContinuationPayload(state, summary),
-    };
+    publishDrawRemainder(state, legalAction);
   }
 
   function publishDrawRemainder(state: GameState, action: LegalAction): void {
+    const source = state.runnerDrawSequence?.publicDrawSource;
     const summary = continueRunnerDrawSequence(state);
-    action.payload = {
-      ...action.payload,
-      ...runnerDrawContinuationPayload(state, summary),
-    };
+    action.payload = { ...action.payload, ...deps.runnerDrawSummaryPublicPayload(state, summary) };
+    if (source === undefined || summary.drawnCount === 0) return;
+    const effects = (action.resolvedEffects ??= []);
+    effects.push(resolvedDrawCardsEffect({
+      effectId: `runner_draw.${state.stateVersion + 1}.${effects.length}`,
+      side: "runner",
+      amount: summary.drawnCount,
+      reason: source === "basic_action" ? "basic_draw" : "runner_draw_continuation",
+      ...(source !== "basic_action" && { sourceDefinitionId: source }),
+    }));
   }
 
   function resumeRunnerDrawSequenceAfterTagPrevention(
@@ -1248,7 +1246,7 @@ export function createLifecycleRuntime(
       state.runner.tags - continuation.runnerTagsBefore,
     );
     sequence.drawTaxTagsAdded += tagsAdded;
-    const continuationSummary = continueRunnerDrawSequence(state);
+    publishDrawRemainder(state, legalAction);
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       // Applying prevention already names the paid source. The tax is its public cause.
@@ -1262,34 +1260,9 @@ export function createLifecycleRuntime(
       drawTaxTags: tagsAdded,
       runnerCreditsAfter: state.runner.credits,
       runnerTagsAfter: state.runner.tags,
-      ...runnerDrawContinuationPayload(state, continuationSummary),
     };
   }
 
-  function runnerDrawContinuationPayload(
-    state: GameState,
-    summary: RunnerDrawSummary,
-  ): Record<string, string | number | boolean> {
-    if (summary.crashEverettChoiceOpened && !summary.crashEverettSourceCardId)
-      throw Error("runner_draw_replacement_source_missing");
-    return {
-      ...(summary.drawnCount > 0 ? { drawnCount: summary.drawnCount } : {}),
-      ...(summary.crashEverettChoiceOpened
-        ? {
-            drawReplacementSourceDefinitionId: deps.definitionFor(
-              state,
-              summary.crashEverettSourceCardId!,
-            ).id,
-            drawReplacementSourceTitle: deps.definitionFor(
-              state,
-              summary.crashEverettSourceCardId!,
-            ).title,
-            drawReplacementExtraDrawn: 1,
-            crashEverettChoiceOpened: true,
-          }
-        : {}),
-    };
-  }
 
   function resolveRunnerDrawTaxRezChoice(
     state: GameState,
@@ -1312,12 +1285,7 @@ export function createLifecycleRuntime(
     delete state.pendingChoice;
     if (selected === "pass") {
       sequence.preDrawRezWindowPassed = true;
-      const continuationSummary = continueRunnerDrawSequence(state);
-      legalAction.payload = {
-        ...(legalAction.payload ?? {}),
-        ...runnerDrawContinuationPayload(state, continuationSummary),
-      };
-      return;
+      return publishDrawRemainder(state, legalAction);
     }
 
     const sourceCardId = selected?.startsWith("rez_")
@@ -1350,11 +1318,7 @@ export function createLifecycleRuntime(
       sourceCardId,
       "on_rez",
     );
-    const continuationSummary = continueRunnerDrawSequence(state);
-    legalAction.payload = {
-      ...(legalAction.payload ?? {}),
-      ...runnerDrawContinuationPayload(state, continuationSummary),
-    };
+    publishDrawRemainder(state, legalAction);
   }
 
   function resolveCrashEverettDrawChoice(

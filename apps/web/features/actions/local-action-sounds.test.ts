@@ -28,6 +28,23 @@ describe("confirmed resource effect sounds", () => {
     ]);
   });
 
+  it("sounds a completed replacement once and keeps another draw from the same source", () => {
+    const draw = { ...effect("draw_cards", 2), side: "corp" as const, sourceDefinitionId: 411, reason: "card_resolver" };
+    const done = event("resolve_choice", [draw, draw, { ...draw, awaitingCorpDrawChoice: true }]);
+    done.publicPayload = {
+      ...done.publicPayload, actor: "corp", strategicPlanningGroupChoiceResolved: true,
+      drawReplacementSourceDefinitionId: 29, strategicPlanningGroupBaseDrawCount: 1,
+      strategicPlanningGroupAdditionalDrawCount: 1, strategicPlanningGroupDrawnCardCount: 2,
+      strategicPlanningGroupNetDrawCount: 1, bottomedCardCount: 1, destinationZone: "rd_bottom",
+      corpDrawResultEffectId: 1,
+    };
+    expect(resourceEffectSounds(done)).toEqual([{ sound: "draw", soundCount: 4 }]);
+    for (const id of [2, 3]) {
+      done.publicPayload.corpDrawResultEffectId = id;
+      expect(() => resourceEffectSounds(done)).toThrow("chronicle_corp_draw_effect_unbound");
+    }
+  });
+
   it("keeps both sounds for a card that draws and grants credits", () => {
     expect(
       resourceEffectSounds(

@@ -208,9 +208,7 @@ export function applyPublicHiddenZoneContext(
     ) {
       const p = legalAction.payload;
       if (
-        !["drawing", "game_over", "offered", "placed"].includes(
-          String(p.orderedHqOnRdStatus),
-        ) ||
+        !["offered", "placed"].includes(String(p.orderedHqOnRdStatus)) ||
         !Number.isSafeInteger(p.orderedHqOnRdCount) ||
         Number(p.orderedHqOnRdCount) < 1 ||
         (p.orderedHqOnRdDrawnCount !== undefined &&

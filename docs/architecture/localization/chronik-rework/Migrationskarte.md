@@ -1154,9 +1154,47 @@ Belege in `chronicle-detail-localization.test.ts`,
 `optional-score-draw-presentation.test.tsx`,
 `draw-run-alternatives-chronicle.test.ts`, `assembly-yard-seven-chronicle.test.ts`,
 `maintenance-window-chronicle.test.ts` und dem Engine-Test zu 1223.
-- **09a.4 offen** · Unterbrochene Ziehungen und die Töne für tatsächlich
-gezogene Karten prüfen. Eine offene Ersatzwahl ist noch kein Kartenzug.
-Bei Abschluss die gewählte Menge und Ziehungen ohne Karte abgleichen.
+- **09a.4** · Bei der Basisaktion und der Pflichtziehung folgt die Zahl
+der Ziehgeräusche der bestätigten Menge. Der Ziehersatz mit 29 zählt
+bei der Antwort alle gezogenen Karten einmal, einschließlich der Rücklage.
+Die offene Wahl zählt noch nicht. 507 behält das Creditgeräusch und bei
+628 kann die erste Auflösung die nächste gleich große Wahl eröffnen.
+Belege in `action-cues.test.ts`, `local-action-sounds.test.ts` und
+`chronicle-detail-localization.test.ts`.
+- **09a.5** · Ziehen vor einer HQ-Bewegung nutzt bei 21 und 1154
+`drawCorpCardsForAction`. Ein Ziehersatz hält den Beleg bis zur Antwort
+zurück. `afterDraw` führt danach zur privaten Misch- oder Reihenfolgewahl.
+Die Chronik nennt beide Quellen und zeigt die tatsächlich gezogene Menge
+einmal. Bei vorzeitigem Ende von F&E entfällt die Folgeauswahl auch bei
+null gezogenen Karten. Erst wenn die Zusatzziehung scheitert, nennt die
+Chronik 29 als Ursache. Bei ausbleibendem Abwurf bleibt der Ziehbeleg
+eigenständig. Der deutsche Sonderpfad für das Mischen entfällt.
+Belege in `chronicle-detail-localization.test.ts`, `chronicle.test.ts`,
+`classic-corp-assets-upgrades.test.ts` und `rip-statistical-analysis.test.ts`.
+- **09a.5b** · `projectDrawDecisions` entfernt die HQ-Aufforderung
+bei direkt anschließender Antwort mit passender Spielseite, Quelle,
+Bewegung und Menge. Der Ziehbeleg bleibt bei der ursprünglichen Aktion
+oder der Ersatzwahl. Eigenständige Ziehungen bleiben sichtbar.
+`chronicle-detail-localization.test.ts` und
+`rip-statistical-analysis-chronicle.test.tsx` prüfen die Ansichten
+vor und nach der Antwort, Lücken und abweichende Antworten.
+- **09a.6a** · Bei der Basisaktion kommt die Zahl aus dem tatsächlichen
+Zugang in die Hand. Eine offene Reaktion vor der ersten Karte meldet nur
+den Beginn. Bei regulären öffentlichen Karteneffekten wartet der erste
+Ziehbeleg auf die Bewegung. Eine abgeschlossene Leerziehung behält
+ihren Nullbeleg. Bei jeder Fortsetzung nennt der gemeinsame Zieheffekt
+die ursprüngliche Quelle. Die Wahl der Korp verrät keine verdeckte Karte.
+Belege in `chronicle-detail-localization.test.ts` zu 291, 307, 369 und 525
+für beide Seiten, Zuschauer, Replay, alle drei Sprachen, Meldungen und Ton.
+- **09a.6a.1** · `agenda-global-random.test.ts` prüft die offene
+Gebühr sowohl bei freier Wahl als auch bei fehlendem Credit. Erst die Antwort
+liefert die tatsächlichen Beträge. `chronicle.test.ts` trennt die erste
+gezogene Karte von der späteren Zahlung.
+- **09a.6b offen** · Rezzen, Verzicht, Ziehgebühr, Prävention und die
+Ersatzwahl einschließlich ihrer tatsächlichen Zusatzmenge prüfen.
+- **09a.6c offen** · Getrennte Folgeaktionen bei Ressourcenkontrolle,
+Installation, Wartung und verschachtelten Ziehungen auf Doppelungen oder
+fehlende Ergebnisse prüfen.
 - **12.9c.5b.5** · `hasChoiceSummary` verbindet Wartungsfolgen,
 HQ-Auswahl, Neuordnung, Wertung mit Kartenwahl und Upgrade-Einbau mit der
 gemeinsamen Anzeige und Sichtbarkeitsprüfung. Der deutsche Direktaufruf

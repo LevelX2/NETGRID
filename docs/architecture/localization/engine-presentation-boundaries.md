@@ -725,6 +725,15 @@ Die Ziehgebühr erscheint bei einer Installation oder Wartung
 ebenfalls nur einmal. Das prüfen `app/action-cues.test.ts` und
 `app/an-open-tab-presentation.test.tsx` im Webpaket.
 
+Bei Basisaktion und Pflichtziehen zählen die nachgewiesenen Karten
+(`corpRdDrawnToHqCount` oder `drawnCount`) für das Ziehgeräusch.
+Die gewünschte Anzahl oder eine offene Korp-Auswahl genügt dafür nicht.
+`confirmedCorpDrawReplacement` liefert bei der Antwort dieselbe Ziehzahl
+für Text und Ton einschließlich der danach zurückgelegten Karte.
+Ein bereits gebundener `draw_cards`-Effekt trägt den Ton selbst.
+Weitere Ziehungen bleiben erhalten. Pro Ereignis erklingen höchstens
+fünf Ziehgeräusche. Ein zusätzlicher Creditgewinn bleibt hörbar.
+
 Nach einer Schadensverhinderung nennt die Schadensanzeige die
 veröffentlichte Ursache aus `eventModificationCauseDefinitionId`.
 Die benutzte Schutzkarte führt die Abwehr aus. Bei Zugriffsschaden
@@ -1324,6 +1333,20 @@ Menge stammen aus diesem Beleg. Weitere gleich große Ziehungen derselben
 Quelle bleiben eigenständig. Das gilt auch für die Neuordnung vor dem
 Ziehen, die anschließende Auswahl und unabhängige Wirkungen.
 
+Vor einer verdeckten HQ-Auswahl zum Mischen oder Sortieren hält
+`public_draw_result` bei einer Ersatzwahl auch die Fortsetzung
+`afterDraw` fest. Nach der Rücklage öffnet die Engine die zugehörige
+Auswahl und veröffentlicht den Ziehbeleg mit der Quelle der Operation.
+Die Ersatzauswahl bleibt über `drawReplacementSourceDefinitionId`
+gebunden. Erschöpft sich F&E beim Ziehen, enthält `corp_draw_rd_exhausted`
+die tatsächliche Menge einschließlich null. Scheitert erst die zusätzliche
+Ziehung, nennt die Chronik auch die Ersatzquelle. Es folgt keine HQ-Auswahl.
+Ein ausbleibender Abwurf bindet keinen Zieheffekt. Die Handkarten und ihre
+Reihenfolge bleiben privat. Die Anzeige entfernt die HQ-Aufforderung
+erst bei unmittelbar passender Antwort derselben Seite auf dieselbe
+Quelle, Bewegung und Menge. Die Ersatzwahl behält ihren Ziehbeleg.
+Ohne Ersatz zeigt die Operation die Ziehung als regulären Effekt.
+
 Zugriffsfallen mit installiertem Runner-Trash veröffentlichen tatsächliche
 Zieldefinitionen, Anzahl und Kartentyp sowohl bei automatischer Auflösung
 als auch nach einer Korp-Auswahl. `chronicle-access-trash.ts` zeigt Quelle,
@@ -1369,6 +1392,18 @@ Rücklage. Bei unterbrochenem Verlauf bleibt der Zwischenstand erhalten.
 `optional-score-draw-presentation.test.tsx` prüft alle Mengen 0 bis 3 mit und
 ohne Ziehersatz, beide Sichten, DE/EN/FR, native und nummerierte Menüs sowie
 die tatsächlich gerenderte Chronik in beiden Detailmodi.
+
+Bei der Basisaktion trägt `amount` die tatsächlich in der Hand
+angekommene Menge. Wartet der Runner vor der ersten Karte auf eine
+Reaktion, zeigt `runnerDrawPending` den Beginn ohne Ziehgeräusch.
+Die Engine merkt sich bei der Basisaktion und bei gewöhnlichen
+öffentlichen Karteneffekten die Quelle in `RunnerDrawSequence.publicDrawSource`.
+`publishDrawRemainder` veröffentlicht je Fortsetzung nur neue Zugänge
+als `draw_cards`, auch wenn die Korp die Fortsetzung ausgelöst hat.
+Die Zahl der Gebührenquellen belegt noch keine Zahlung oder Tagvergabe.
+Für die Entscheidung gelten die separat veröffentlichten Beträge.
+Spezialisierte Ziehfolgen mit eigener Ergebnisbindung behalten ihre
+Zuständigkeit. Diese Abgrenzung prüft `chronicle-detail-localization.test.ts`.
 
 Ein anschließender Tagvermeidungsdraw erhält den an die tatsächliche
 Ziehsequenz gebundenen Fortschritt, auch bei Steuern, Ziehersatz und

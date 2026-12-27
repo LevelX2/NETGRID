@@ -9,7 +9,6 @@ import { localActionSoundKind } from "../features/actions/local-action-sounds";
 import type { PlayerView, PublicGameEvent, Side } from "@netgrid/shared";
 import {
   actionCueWindow,
-  actionSoundCountForAction,
   actionSoundForActionType,
   coalesceActionCues,
   deriveEventPresentation,
@@ -417,7 +416,7 @@ describe("deriveOpponentActionCues", () => {
           expect(nested[0]?.iconBadge).toBe("+1");
         }
         const draw = event(112, "draw_card", {
-          actor: "runner", drawTaxCreditsPaid: 0, drawTaxTagsAdded: 1,
+          actor: "runner", amount: 1, drawnCount: 1, drawTaxCreditsPaid: 0, drawTaxTagsAdded: 1,
         });
         expect(deriveOpponentActionCues({ ...input, events: [draw] })[0]?.description).toContain(tax);
       }
@@ -1883,19 +1882,22 @@ describe("deriveOpponentActionCues", () => {
     expect(cues[0]).not.toHaveProperty("requiresLocalAttention");
   });
 
-  it("keeps card draw audio generic and repeats only for visible draw amount", () => {
-    const cues = deriveOpponentActionCues({
-      viewerSide: "corp",
-      playerView: view("corp"),
-      events: [event(146, "draw_card", { actor: "runner", amount: 3 })],
-    });
-
-    expect(cues).toHaveLength(1);
-    expect(cues[0]?.sound).toBe("draw");
-    expect(cues[0]?.soundCount).toBe(3);
-    expect(actionSoundCountForAction("draw_card", { amount: 12 })).toBe(5);
-    expect(actionSoundCountForAction("mandatory_draw", {})).toBe(1);
-    expect(actionSoundCountForAction("gain_credit", { amount: 3 })).toBe(1);
+  it.each([
+    ["draw_card", { actor: "runner", drawnCount: 3 }, 3],
+    ["draw_card", { actor: "corp", corpRdDrawnToHqCount: 12 }, 5],
+    ["draw_card", { actor: "runner" }, 0],
+    ["mandatory_draw", { actor: "corp" }, 0],
+  ] as const)("sounds only the observed cards for %s with %o", (type, payload, expected) => {
+    const draw = event(146, type, { amount: 8, ...payload });
+    const side = payload.actor === "corp" ? "runner" : "corp";
+    for (const actionCuesEnabled of [false, true]) {
+      const shown = deriveEventPresentation({
+        viewerSide: side, playerView: view(side), events: [draw],
+      }, { matchEnded: false, actionCuesEnabled });
+      const sounds = [...shown.cues, shown.actionSound(draw)]
+        .flatMap(cue => cue?.sound === "draw" ? [cue.soundCount ?? 1] : []);
+      expect(sounds).toEqual(expected ? [expected] : []);
+    }
   });
 
   it("uses the advancement sound for public and hidden targets and suppresses the local echo", () => {
@@ -1995,7 +1997,7 @@ describe("deriveOpponentActionCues", () => {
         turnActionOrdinalEnd: 1,
       }),
       event(7, "draw_card", {
-        actor: "corp",
+        actor: "corp", amount: 1, corpRdDrawnToHqCount: 1,
         actionCostClicks: 1,
         turnActionOrdinalStart: 6,
         turnActionOrdinalEnd: 6,

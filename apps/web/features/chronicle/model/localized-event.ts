@@ -289,6 +289,12 @@ export function formatSemanticChronicleEvent(
     titleKey = "event.requiredInstallRunPending";
   let titleSubject = subject;
   let titleCount = amount;
+  if (actionType === "draw_card" && !payload.corpDrawChoiceOpened) {
+    const drawn = numberValue(payload.amount);
+    if (drawn === undefined) throw Error("chronicle_draw_count_missing");
+    titleCount = drawn;
+    if (payload.runnerDrawPending) titleKey = "event.drawStarted";
+  }
   let icon: ChronicleIcon | undefined;
   let explicitTitle: string | undefined;
   let breakerConsequences = "";
@@ -1299,7 +1305,9 @@ export function formatSemanticChronicleEvent(
   if (choice) {
     const titleFor = (id: number) => requirePublicCardTitle(id, context.cardPresentationsById);
     const title = titleFor(choice.sourceDefinitionId);
-    const source = choice.drawSourceDefinitionId ? titleFor(choice.drawSourceDefinitionId) + " · " + title : title;
+    const source = choice.drawSourceDefinitionId &&
+      !(actionType === "play_operation" && choice.drawSourceDefinitionId === payload.cardDefinitionId)
+      ? titleFor(choice.drawSourceDefinitionId) + " · " + title : title;
     const prompt = translate("details.corpDrawPending", { source, count: choice.count });
     if (actionType === "mandatory_draw" || actionType === "draw_card") {
       replaceTitle(prompt);

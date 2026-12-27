@@ -80,6 +80,11 @@ export function executeDrawEffect(input: CardEffectFamilyInput): boolean {
   if (amount === 0) return true;
   const drawResult = context.drawCards(side, amount, effect.deckEnd);
   runtime.mergePublicPayload(publicPayload, drawResult.publicPayload);
+  if (side === "runner" && state.runnerDrawSequence) {
+    if (context.sourceDefinitionId === undefined) throw Error("runner_draw_public_source_missing");
+    state.runnerDrawSequence.publicDrawSource = context.sourceDefinitionId;
+    if (drawResult.drawnCount === 0) return true;
+  }
   if (effect.deckEnd === "bottom" && drawResult.drawnCount > 0)
     publicPayload.corpDrawFromBottom = true;
   const receipt = resolvedDrawCardsEffect({

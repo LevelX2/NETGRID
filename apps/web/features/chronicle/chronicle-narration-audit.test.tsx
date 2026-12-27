@@ -280,7 +280,7 @@ describe.each(["de", "en", "fr"] as const)(
     });
 
     it("distinguishes a single regular draw from the mandatory draw without the turn prefix", () => {
-      const regular = event({ actor: "corp", actionType: "draw_card", count: 1 });
+      const regular = event({ actor: "corp", actionType: "draw_card", amount: 1 });
       const mandatory = event({
         actor: "corp", actionType: "mandatory_draw", corpMandatoryDraw: true, corpMandatoryDrawCompleted: true,
         corpMandatoryCardCount: 1, corpMandatoryTotalBaseDrawCount: 1, corpRdDrawnToHqCount: 1,

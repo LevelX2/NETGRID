@@ -233,12 +233,10 @@ function cueAction(input: CueDerivationInput, event: PublicGameEvent, item = for
   const sound = actionSoundForActionType(type, item.visibility, p, event.stateVersionAfter);
   const emptyChoice = item.hasProjectedOutcome === false &&
     shouldSuppressChronicleEventItem(event, undefined, item.hasProjectedOutcome);
-  const audible = sound && !(emptyChoice && sound === "choice") &&
+  const soundCount = sound === "draw" ? basicDrawSoundCount(p) : 1;
+  const audible = sound && soundCount > 0 && !(emptyChoice && sound === "choice") &&
     !(input.locallySoundedEventIds?.has(event.eventId) && sound === actionSoundForActionType(type, item.visibility));
-  return {
-    item, emptyChoice, sound: audible ? sound : undefined,
-    soundCount: audible ? actionSoundCountForAction(type, p) : 1,
-  };
+  return { item, emptyChoice, sound: audible ? sound : undefined, soundCount };
 }
 
 export function deriveOpponentActionCues(input: CueDerivationInput): OpponentActionCue[] {
@@ -1165,6 +1163,7 @@ export function actionSoundForActionType(
       )
         return "remove_tag";
       if (
+        payload.strategicPlanningGroupChoiceResolved === true ||
         effects.some(
           (effect) =>
             ["draw_cards", "gain_credits", "lose_credits"].includes(
@@ -1243,13 +1242,10 @@ export function turnStartAudioCue(
   };
 }
 
-export function actionSoundCountForAction(
-  actionType: string,
-  payload: Record<string, unknown> | undefined,
-): number {
-  if (actionType !== "mandatory_draw" && actionType !== "draw_card") return 1;
-  const amount = typeof payload?.amount === "number" ? payload.amount : 1;
-  return Math.min(5, Math.max(1, Math.floor(amount)));
+function basicDrawSoundCount(p: PublicEventPayload): number {
+  if (p.corpDrawChoiceOpened || p.corpRdDrawOrderUnresolved) return 0;
+  const count = p.actor === "runner" ? p.drawnCount : p.corpRdDrawnToHqCount;
+  return typeof count === "number" && Number.isSafeInteger(count) && count > 0 ? Math.min(5, count) : 0;
 }
 
 function isForcedPublicEffectCue(
