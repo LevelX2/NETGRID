@@ -13,6 +13,7 @@ import { SavedEncounterDeadline } from "../match-session/MatchInterruptionNotice
 import { AccountClientError } from "../account/account-client";
 import {
   acceptSealedProposal,
+  withdrawSealedProposal,
   getSealedProposal,
   listSealed,
   listSealedProposals,
@@ -22,7 +23,18 @@ import {
 
 function sameScopeError(
   error: unknown,
-): "startRegistrationInvalid" | "quotaFull" | "requestFailed" {
+):
+  | "startRegistrationInvalid"
+  | "quotaFull"
+  | "requestFailed"
+  | "invitationUnavailable" {
+  if (
+    error instanceof AccountClientError &&
+    (error.code === "sealed_proposal_expired" ||
+      error.code === "sealed_request_conflict" ||
+      error.code === "sealed_session_not_found")
+  )
+    return "invitationUnavailable";
   if (
     error instanceof AccountClientError &&
     error.code === "sealed_registration_invalid"
@@ -38,13 +50,23 @@ export function SealedProposalCard({
   proposal,
   busy,
   onAccept,
+  onBuild,
+  onWithdraw,
 }: {
   proposal: SealedProposalView;
   busy: boolean;
   onAccept(): void;
+  onBuild?(): void;
+  onWithdraw?(): void;
 }) {
   const t = useTranslations("Sealed"),
     locale = useLocale() as AppLocale;
+  const owner = proposal.role === "owner";
+  const early = proposal.buildSettings?.timing === "async";
+  const until = new Intl.DateTimeFormat(locale, {
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(new Date(proposal.expiresAt));
   const setName = (id: string) =>
     SELECTABLE_CARD_SETS.find((set) => set.setId === id)?.displayNames[
       locale
@@ -60,17 +82,22 @@ export function SealedProposalCard({
     0,
   );
   return (
-    <div className="continueGame">
+    <div className="continueGame sealedProposal">
       <div>
         <strong>
           {proposal.role === "owner"
             ? t("yourInvitation")
             : t("receivedInvitation")}
         </strong>
-        <p>{t("invitationWaiting")}</p>
+        <p>{t("inviteUntil", { date: until })}</p>
+        <p>
+          {t(
+            early ? (owner ? "asyncHost" : "asyncGuest") : "invitationWaiting",
+          )}
+        </p>
         {proposal.role === "owner" && proposal.invitationCode ? (
           <label>
-            {t("invitationCode")}
+            {t("shareInvitation")}
             <input
               readOnly
               value={proposal.invitationCode}
@@ -78,83 +105,117 @@ export function SealedProposalCard({
             />
           </label>
         ) : null}
-        {products.map(({ entry, size }) => (
-          <p key={entry.setId}>
-            {setName(entry.setId)} · {entry.count} × {size} ({entry.revision})
-          </p>
-        ))}
-        <p>
-          {t("boosterTotal", {
-            count: total,
-            extra: proposal.recipe.vital ? 14 : 0,
-          })}
-        </p>
-        <p>
-          {t("vitalPack")}:{" "}
-          {t(
-            proposal.recipe.vital?.id === "original-vital"
-              ? "originalVital"
-              : proposal.recipe.vital?.id === "extended-vital"
-                ? "extendedVital"
-                : "noVital",
-          )}{" "}
-          {proposal.recipe.vital?.revision ?? ""}
-        </p>
-        <p>Unlimited · {proposal.recipe.rulesFormatRevision}</p>
-        <p>{t("pvpCommonSettings")}</p>
-        {proposal.buildSettings ? (
-          <>
-            <p>
-              {t("seriesGames")}: {proposal.buildSettings.gamesPlanned ?? 1}
-            </p>
-            <p>
-              {t(proposal.buildSettings.timing)}
-              {proposal.buildSettings.timing === "sync"
-                ? ` · ${proposal.buildSettings.initialMinutes} min`
-                : ""}
-            </p>
-            {(proposal.buildSettings.gamesPlanned ?? 1) > 1 ? (
-              <p>
-                {t(
-                  proposal.buildSettings.deckChange
-                    ? "switchDecks"
-                    : "fixedDecks",
-                )}
-              </p>
+        {owner ? (
+          <div className="sealedProposalActions">
+            {early && onBuild ? (
+              <button
+                type="button"
+                className="button primary"
+                disabled={busy}
+                onClick={onBuild}
+              >
+                {t("openPreparation")}
+              </button>
             ) : null}
-            {proposal.buildSettings.deckChange &&
-            proposal.buildSettings.timing === "sync" ? (
-              <p>
-                {t("betweenMinutes")}: {proposal.buildSettings.betweenMinutes}
-              </p>
+            {onWithdraw ? (
+              <button
+                type="button"
+                className="button"
+                disabled={busy}
+                onClick={() => {
+                  if (
+                    window.confirm(
+                      t(early ? "withdrawAsyncConfirm" : "withdrawConfirm"),
+                    )
+                  )
+                    onWithdraw();
+                }}
+              >
+                {t("withdrawInvitation")}
+              </button>
             ) : null}
-            {proposal.buildSettings.deckChange ? (
-              <p>
-                {t(
-                  proposal.buildSettings.allowFallback
-                    ? "fallbackAgreement"
-                    : "noFallback",
-                )}
-              </p>
-            ) : null}
-          </>
+          </div>
         ) : null}
-        <p>
-          {t("inviterSide", {
-            side: t(
-              proposal.initialSide === "random"
-                ? "randomSide"
-                : proposal.initialSide,
-            ),
-          })}
-        </p>
-        <p>
-          {t(
-            proposal.recipe.sides === "fixed"
-              ? "fixedPreparation"
-              : "swapPreparation",
-          )}
-        </p>
+        <details open={!owner}>
+          <summary>{t("invitationSettings")}</summary>
+          {products.map(({ entry, size }) => (
+            <p key={entry.setId}>
+              {setName(entry.setId)} · {entry.count} × {size} ({entry.revision})
+            </p>
+          ))}
+          <p>
+            {t("boosterTotal", {
+              count: total,
+              extra: proposal.recipe.vital ? 14 : 0,
+            })}
+          </p>
+          <p>
+            {t("vitalPack")}:{" "}
+            {t(
+              proposal.recipe.vital?.id === "original-vital"
+                ? "originalVital"
+                : proposal.recipe.vital?.id === "extended-vital"
+                  ? "extendedVital"
+                  : "noVital",
+            )}{" "}
+            {proposal.recipe.vital?.revision ?? ""}
+          </p>
+          <p>Unlimited · {proposal.recipe.rulesFormatRevision}</p>
+          <p>{t("pvpCommonSettings")}</p>
+          {proposal.buildSettings ? (
+            <>
+              <p>
+                {t("seriesGames")}: {proposal.buildSettings.gamesPlanned ?? 1}
+              </p>
+              <p>
+                {t(proposal.buildSettings.timing)}
+                {proposal.buildSettings.timing === "sync"
+                  ? ` · ${proposal.buildSettings.initialMinutes} min`
+                  : ""}
+              </p>
+              {(proposal.buildSettings.gamesPlanned ?? 1) > 1 ? (
+                <p>
+                  {t(
+                    proposal.buildSettings.deckChange
+                      ? "switchDecks"
+                      : "fixedDecks",
+                  )}
+                </p>
+              ) : null}
+              {proposal.buildSettings.deckChange &&
+              proposal.buildSettings.timing === "sync" ? (
+                <p>
+                  {t("betweenMinutes")}: {proposal.buildSettings.betweenMinutes}
+                </p>
+              ) : null}
+              {proposal.buildSettings.deckChange ? (
+                <p>
+                  {t(
+                    proposal.buildSettings.allowFallback
+                      ? "fallbackAgreement"
+                      : "noFallback",
+                  )}
+                </p>
+              ) : null}
+            </>
+          ) : null}
+          <p>
+            {t("inviterSide", {
+              side: t(
+                proposal.initialSide === "random"
+                  ? "randomSide"
+                  : proposal.initialSide,
+              ),
+            })}
+          </p>
+          <p>
+            {t(
+              proposal.recipe.sides === "fixed"
+                ? "fixedPreparation"
+                : "swapPreparation",
+            )}
+          </p>
+        </details>
       </div>
       {proposal.role === "invitee" ? (
         <button
@@ -191,6 +252,10 @@ export function SealedAccountPreparations({
     "loading",
   );
   const invitationHelpId = useId();
+  const panel = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    if (refreshKey && panel.current) panel.current.open = true;
+  }, [refreshKey]);
   const [error, setError] = useState<ReturnType<typeof sameScopeError>>();
   const [busy, setBusy] = useState(false);
   const current = useRef(true),
@@ -243,6 +308,29 @@ export function SealedAccountPreparations({
       key={proposal.proposalId}
       proposal={proposal}
       busy={busy}
+      onBuild={() =>
+        void run(async () => {
+          const result = await loadSealed(proposal.proposalId);
+          if (current.current) onOpen(result.session);
+        })
+      }
+      onWithdraw={() =>
+        void run(async () => {
+          await withdrawSealedProposal(proposal.proposalId, csrf);
+          if (current.current) {
+            setPreview(undefined);
+            setSessions((previous) =>
+              previous.filter((item) => item.sessionId !== proposal.proposalId),
+            );
+            setProposals((previous) =>
+              previous.filter(
+                (item) => item.proposalId !== proposal.proposalId,
+              ),
+            );
+            setRefresh((value) => value + 1);
+          }
+        })
+      }
       onAccept={() =>
         void run(async () => {
           const result = await acceptSealedProposal(proposal, csrf);
@@ -253,12 +341,13 @@ export function SealedAccountPreparations({
   );
   const available = sessions.filter(
     (session) =>
+      !pending.some((item) => item.proposalId === session.sessionId) &&
       (!session.matchId || session.build?.phase === "between") &&
       session.build?.state !== "cancelled" &&
       !session.build?.consumed,
   );
   return (
-    <details className="sealedPreparations">
+    <details className="sealedPreparations" ref={panel}>
       <summary>
         <strong>
           <Package size={17} aria-hidden="true" />
@@ -311,6 +400,7 @@ export function SealedAccountPreparations({
           <p className="meta">{t("emptyPreparations")}</p>
         ) : null}
         {error ? <p role="alert">{t(error)}</p> : null}
+        {pending.map(showProposal)}
         {available.map((session) => (
           <div key={session.sessionId} className="continueGame">
             <div>
@@ -361,7 +451,6 @@ export function SealedAccountPreparations({
             </button>
           </div>
         ))}
-        {pending.map(showProposal)}
         <section className="sealedInviteEntry">
           <label>
             {t("enterInvitationCode")}

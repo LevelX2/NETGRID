@@ -31,9 +31,7 @@ export function SealedBuildControls({
       className="matchStartSection sealedMatchSection"
       aria-label={t("buildPhase")}
     >
-      <h3>
-        {t(build.phase === "between" ? "betweenPhase" : "buildPhase")}
-      </h3>
+      <h3>{t(build.phase === "between" ? "betweenPhase" : "buildPhase")}</h3>
       {!compact ? (
         <p>
           {t("seriesGames")}: {build.settings.gamesPlanned ?? 1} ·{" "}
@@ -59,11 +57,10 @@ export function SealedBuildControls({
           />
         </p>
       ) : null}
-      {build.state === "building" && build.settings.timing === "sync" &&
+      {build.state === "building" &&
+      build.settings.timing === "sync" &&
       (build.phase === "initial" || build.settings.deckChange) ? (
-        <p
-          className={compact ? "sealedInlineHelp" : undefined}
-        >
+        <p className={compact ? "sealedInlineHelp" : undefined}>
           {t("expirySelectionHelp")}
         </p>
       ) : null}
@@ -73,7 +70,15 @@ export function SealedBuildControls({
         </p>
       ) : null}
       {view.pvp && !cancelled ? (
-        <p>{t(build.opponentReady ? "peerReady" : "peerBuilding")}</p>
+        <p>
+          {t(
+            view.invitationPending
+              ? "awaitAcceptance"
+              : build.opponentReady
+                ? "peerReady"
+                : "peerBuilding",
+          )}
+        </p>
       ) : null}
       {build.postponed ? (
         <p role="status">{t("postponed")}</p>
@@ -156,11 +161,19 @@ export function SealedBuildControls({
               className="button"
               disabled={busy}
               onClick={() => {
-                if (window.confirm(t("cancelBuildConfirm")))
+                if (
+                  window.confirm(
+                    t(
+                      view.invitationPending
+                        ? "withdrawAsyncConfirm"
+                        : "cancelBuildConfirm",
+                    ),
+                  )
+                )
                   onAction({ action: "cancel" });
               }}
             >
-              {t("cancelBuild")}
+              {t(view.invitationPending ? "withdrawInvitation" : "cancelBuild")}
             </button>
           ) : null}
         </div>

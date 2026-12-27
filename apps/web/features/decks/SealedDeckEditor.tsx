@@ -44,6 +44,7 @@ import type {
 import { AccountClientError } from "../account/account-client";
 import {
   createSealedDraft,
+  withdrawSealedProposal,
   deleteSealedDraft,
   loadSealed,
   registerSealedDraft,
@@ -413,7 +414,9 @@ export function SealedDeckEditor({
     setExportText("");
   }
   async function mutate(
-    action: () => Promise<{ session: SealedSessionView; awaitingPeer?: true }>,
+    action: () => Promise<
+      { session: SealedSessionView; awaitingPeer?: true } | { withdrawn: true }
+    >,
     after?: (session: SealedSessionView) => void,
     success?: typeof notice,
   ) {
@@ -424,6 +427,10 @@ export function SealedDeckEditor({
     setStartError(undefined);
     try {
       const result = await action();
+      if ("withdrawn" in result) {
+        setClosed(true);
+        return true;
+      }
       setView(result.session);
       setRefreshError(undefined);
       onSessionChange?.(result.session);
@@ -611,6 +618,10 @@ export function SealedDeckEditor({
       busy={busy || dirty}
       onRefresh={() => void mutate(() => loadSealed(view.sessionId))}
       onAction={(input) => {
+        if (input.action === "cancel" && view.invitationPending) {
+          void mutate(() => withdrawSealedProposal(view.sessionId, csrf));
+          return;
+        }
         const readyId =
           view.pvp && input.action === "begin"
             ? getReadyId?.(build.previousMatchId ?? view.sessionId)
@@ -737,28 +748,29 @@ export function SealedDeckEditor({
       </div>
     </div>
   );
-  const playControls = play ? (
-    <SealedPlayControls
-      view={view}
-      compact
-      initialCorpBot={play.initialCorpBot}
-      blocked={play.blocked || dirty}
-      blockedReason={
-        dirty
-          ? t("draftUnsaved")
-          : play.blocked
-            ? t("startAccessBlocked")
-            : undefined
-      }
-      busy={busy || play.busy}
-      onStart={(variant) => {
-        setStartError(undefined);
-        play.onStart(view, variant, (code) =>
-          setStartError(sealedStartErrorKey(code)),
-        );
-      }}
-    />
-  ) : null;
+  const playControls =
+    play && !view.invitationPending ? (
+      <SealedPlayControls
+        view={view}
+        compact
+        initialCorpBot={play.initialCorpBot}
+        blocked={play.blocked || dirty}
+        blockedReason={
+          dirty
+            ? t("draftUnsaved")
+            : play.blocked
+              ? t("startAccessBlocked")
+              : undefined
+        }
+        busy={busy || play.busy}
+        onStart={(variant) => {
+          setStartError(undefined);
+          play.onStart(view, variant, (code) =>
+            setStartError(sealedStartErrorKey(code)),
+          );
+        }}
+      />
+    ) : null;
   return (
     <section className="sealedEditorWorkspace" aria-label={t("privatePool")}>
       <SealedEditorStatus
@@ -798,7 +810,7 @@ export function SealedDeckEditor({
                   />
                 </p>
               ) : null}
-              {view.pvp ? (
+              {view.pvp && !view.invitationPending ? (
                 <p role="status">
                   {t(view.opponentReady ? "peerReady" : "peerBuilding")}
                 </p>

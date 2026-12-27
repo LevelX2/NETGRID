@@ -864,6 +864,39 @@
   width: 100%;
   min-width: 0;
 }
+.sealedPreparations .sealedProposal > div {
+  display: grid;
+  gap: 5px;
+  padding: 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.sealedProposal label {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+  font-weight: 600;
+}
+.sealedProposal > div > strong {
+  color: var(--runner);
+  font-size: 15px;
+}
+.sealedProposalActions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-block: 3px;
+}
+.sealedProposal details > summary {
+  cursor: pointer;
+  color: var(--runner);
+  font-weight: 600;
+}
+.sealedProposal input[readonly] {
+  font: inherit;
+  padding: 6px;
+}
 .sealedInviteEntry {
   border-top: 1px solid var(--line);
   padding-top: 12px;
@@ -915,6 +948,9 @@
   }
   .sealedStepper {
     grid-template-columns: 1fr 1.8rem 1fr;
+  }
+  .sealedSetup .continueGame > div {
+    flex-basis: auto;
   }
   .sealedSetup .continueGame {
     align-items: stretch;

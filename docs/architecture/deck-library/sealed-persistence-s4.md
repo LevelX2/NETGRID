@@ -6,24 +6,29 @@ und Sealed-Begegnungen. Keine Änderung der Engine oder Bot-Entscheidungen.
 
 ## Zwei Accounts, ein Poolvorgang
 
-In der vorhandenen Sealed-Startmaske eine PvP-Vorbereitung vorschlagen
-und den privaten Einladungscode selbst an den zweiten Menschen weitergeben.
-Der Vorschlag enthält Rezeptur, Anfangsseite und Bau- und Serienoptionen, noch
-keine Booster, keine Besitzmengen und keine Platzreservierung. Der zweite
-angemeldete Account öffnet die konkrete Rezeptur und bestätigt sie
-ausdrücklich. Die kurzlebige Einladung (5 Minuten) ist nicht die dauerhafte
-Speicherfrist. Anderslautende Rezeptur, Eigenannahme und fremder Account
-nach Annahme sind unzulässig.
+Die private Einladung gilt ab Erstellung sieben Tage. Sie zeigt die
+Boostermischung, die gewünschte Anfangsseite und die Bau- und Serienoptionen.
+Nur das einladende Konto kann sie vor Annahme zurückziehen. Eigenannahme,
+abweichende Einstellungen und die Übernahme eines belegten Platzes sind
+ausgeschlossen. Ein abgelaufener oder zurückgezogener Code ist ungültig.
 
-Die zweite Annahme reserviert beide Kontoplätze und produziert beide
-individuellen Pools in **derselben SQLite-Transaktion**. Abbruch bedeutet
-weder einen einzelnen reservierten Platz noch eine halbe Zuteilung. Die
-Anfangsseite wird bei Los erst jetzt einmalig bestimmt. Anschließend sehen
-beide unter „Meine Spiele“ dieselbe Vorbereitung. Beim synchronen Deckbau
-öffnet sich der Pool erst nach dem gemeinsamen Start. Jeder sieht den eigenen
-Bestand, eigene Varianten und Registrierungen und den Fertigstatus der Gegenseite. Beide können unabhängig speichern und
-registrieren, ohne Online-Präsenz des anderen. Eine alte Einladung
-nach beendeter oder übernommener Begegnung eröffnet keinen weiteren Pool.
+- **Asynchron** reserviert der Server bei Erstellung einen Platz des
+  einladenden Kontos und erzeugt beide Pools in derselben SQLite-Transaktion.
+  Die erste Person kann sofort mit ihrem Pool bauen, speichern und registrieren.
+  Der zweite Pool bleibt privat und ungebunden. Erst bei Annahme belegt der
+  Server den Platz des zweiten Kontos, bindet es an diesen Pool und setzt
+  für beide die gemeinsame Speicherfrist. Bei fehlendem Platz bleibt die
+  Einladung mit allen Entwürfen und Registrierungen bis zum Ablauf bestehen.
+  Widerruf oder Ablauf gibt den ersten Platz frei und beendet die Vorbereitung.
+- **Synchron** bleiben beide Plätze bis zur Annahme frei. Bei Annahme
+  reserviert der Server beide Plätze und erzeugt beide Pools atomar.
+  Karten und Bauuhr werden erst beim gemeinsamen Baubeginn freigegeben.
+
+Eine zufällige Anfangsseite wird bei der Zuteilung genau einmal bestimmt.
+Nach Annahme sehen beide unter „Meine Spiele“ dieselbe Vorbereitung. Sichtbar
+sind der eigene Bestand, eigene Varianten und Registrierungen sowie der
+Fertigstatus der Gegenseite. Ein Abbruch der gemeinsamen Bauphase erfordert
+beide Zustimmungen.
 
 Erst die zwei gültigen Frozen-Snapshots und **zwei frische ausdrücklich
 bestätigte Startwünsche** berechtigen zur Live-Partie. HTTP-Account,
@@ -48,8 +53,8 @@ Constructed-Match-ID; eine Serie verbraucht je Account nur einen Platz.
 Die bestehende technische Einstellung `maxStoredHumanMatchesPerHost`
 hat bei kontogebundenen Begegnungen nun die Bedeutung gemeinsamer
 Gesamtplätze pro Konto (Standard **5**). Eine PvP-Speicherung belegt bei
-beiden Accounts je einen Platz. Sealed reserviert vor Zuteilung und behält
-den Platz während der aktiven Begegnung. Normaler Constructed-Spielstart
+beiden Accounts je einen Platz. Sealed behält die reservierten Plätze
+während der aktiven Begegnung. Normaler Constructed-Spielstart
 benötigt keinen freien Speicherplatz; erst Speicherung prüft erneut den
 gemeinsamen Platz und das vorhandene Unterlimit für gespeicherte
 Solo-Partien. Technische Altverträge und Gast-Sonderfälle werden nicht
@@ -57,8 +62,8 @@ als neue langfristige Account-Zusage ausgegeben.
 
 `consciousStorageDays` ist ein geschützt administrierter ganzzahliger
 Tageswert, Standard 100, gültig 1–3650. Die bestehenden technischen
-Fristen bleiben getrennt. Dauerhafte Vorbereitung: ab produktionstragender
-Zuteilung. Bewusste Pause: ab tatsächlicher Zustimmung (Solo nur Mensch,
+Fristen bleiben getrennt. Die dauerhafte Speicherfrist beginnt im PvP mit der
+Annahme und im Solospiel mit der Zuteilung. Bewusste Pause: ab tatsächlicher Zustimmung (Solo nur Mensch,
 PvP Anfrage und Annahme) bis zum fest zugesagten Ablauf. Erst echte
 Fortsetzung und spätere neue bewusste Pause erzeugen eine neue Zusage.
 Öffnen, Bearbeiten, Login, fehlgeschlagene Wiederaufnahme und Neustart
