@@ -2,6 +2,9 @@
 
 [Arbeitsplan](projekt-first-blood-phase-2.md) · [Startauftrag für FB-07](first-blood-phase-2-start.md)
 
+Die folgenden Entscheidungen betreffen den [abgeschlossenen ersten Abschnitt](first-blood-fb-08-fb-14.md).
+Für die weitere Aufgabenteilung gilt [Fassung 3](projekt-first-blood-phase-2.md#reihenfolge-und-abhängigkeiten).
+
 **Entscheidung für den ersten Abschnitt.** Beim Runner untersuchen wir
 einen verpassten, sofort erreichbaren Sieg. Bei der Korp klären wir getrennt,
 ob Maestro die fraglichen Alternativen vergleichen kann. Nach FB-07 und

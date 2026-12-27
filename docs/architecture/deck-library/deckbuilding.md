@@ -79,5 +79,5 @@ check how often the Runner also had 12 credits and 3 MU at the right time.
 - To evaluate “Stealth Interface Starter” for beginners, observe how new
   players select breakers, fund the first run and recover from a bad
   purchase. Keep the purpose open until evidence supports it. The
-  [First Blood plan](projekt-first-blood-phase-2.md) covers the related
-  investigation of strategic decisions.
+  [First Blood plan](projekt-first-blood-phase-2.md) identifies what the
+  deck list can tell a player or an AI about its strategy and constraints.

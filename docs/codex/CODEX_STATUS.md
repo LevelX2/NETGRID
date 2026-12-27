@@ -41,8 +41,15 @@ is integrated locally. [FB-07](../architecture/deck-library/first-blood-fb-07.md
 identified the missing Runner signal and the limits of Maestro's Vapor Ops
 comparison. In [FB-08 and the first FB-14 assessment](../architecture/deck-library/first-blood-fb-08-fb-14.md)
 the Runner took the immediate victory in all six winning cases across
-two difficulty levels. R07-U1 is now a regression case. FB-09 to FB-13
-await a decision. FB-11 remains deferred.
+two difficulty levels. R07-U1 is now a regression case.
+
+[FB-09](../architecture/deck-library/projekt-first-blood-phase-2.md#fb-09--fehlendes-deckwissen-bestimmen)
+is next under revision 3. Identify which facts about the player's own deck
+are missing from the plans that use them. FB-10 and FB-11 cover delivery
+and usability only. FB-14 assesses accuracy and additional value separately.
+Turn funding and campaign planning belong to the Runner and Corp planners.
+FB-12 and FB-13 are outside First Blood. The funding trial and Maestro's
+Vapor Ops comparison remain deferred.
 
 The 39 reference lists in the analysis and the open cases in the
 [deck-purpose inventory](../architecture/deck-library/deck-purpose-classification.md)

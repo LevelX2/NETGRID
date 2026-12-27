@@ -90,14 +90,13 @@ Die [Abnahme in FB-06](first-blood-fb-06.md) schließt Phase 1 ab.
 Zugriffsersatz und ICE-Unterstützung sind korrigiert. Phase 1 ließ die KI unverändert.
 Anleitungen bleiben Standarddecks vorbehalten.
 
-Der [Arbeitsplan für Phase 2](projekt-first-blood-phase-2.md) beginnt mit
-dem übersehenen Publicity-Sieg des Runners und einer getrennten Prüfung
-von Maestros Vorschau. Die [Reviewentscheidungen](first-blood-phase-2-review.md)
-begründen die erste Abnahme nach FB-08. Über zusätzliches Deckwissen und
-mehrzügige Planung entscheiden wir danach je Fähigkeit.
-Nach [FB-07](first-blood-fb-07.md) sind [FB-08 und die erste Abnahme
-in FB-14](first-blood-fb-08-fb-14.md) lokal in `main` integriert.
-Der direkte Versuch FB-11 bleibt zurückgestellt.
+[FB-07](first-blood-fb-07.md) und [FB-08 mit der ersten Abnahme in
+FB-14](first-blood-fb-08-fb-14.md) sind abgeschlossen. Der
+[Arbeitsplan für Phase 2, Fassung 3](projekt-first-blood-phase-2.md)
+sieht als Nächstes FB-09 vor. Dabei klären wir, welches Deckwissen
+den heutigen Plänen fehlt. First Blood liefert gemeinsame Auskünfte zur
+eigenen Liste. Die Runner-KI und die Korp-Planung mit [Meister](../ai/projekt-meister.md#zusammenarbeit-mit-first-blood)
+verantworten deren Einsatz im Spiel.
 
 Die [interne Übersicht](deck-purpose-classification.md) unterscheidet Turnier-,
 Allround-, Einsteiger-, Fun-, Experimental- und Kartentestdecks. Bei unklarer
