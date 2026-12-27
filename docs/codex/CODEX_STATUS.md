@@ -56,11 +56,13 @@ Die separate Analyse erklärt fünf Siegziele, konkurrierende Spielweisen,
 Kartenrollen und Grenzen anhand der 39 offenen Referenzlisten.
 Die [Direktiven](../architecture/deck-library/first-blood-phasendirektiven.md)
 berücksichtigen beide TRQ-14-Partien. Die spielende KI bleibt unverändert.
-Vor FB-04 ist die [Verwendungsart beim Markertransfer](../architecture/deck-library/projekt-first-blood.md#korrektur-vor-fb-04)
-zu korrigieren. Beim Transaktionsfälscher weisen alle fünf betroffenen
-Listen fälschlich eine Aktivierung aus. Danach ordnet FB-04 vorhandene
-Fähigkeitsnachweise zu. Anzeige und Warnung folgen in FB-05. Die
-unabhängigen Gegenproben bleiben bis FB-06 zurückgehalten.
+Die [Verwendungsart beim Markertransfer](../architecture/deck-library/projekt-first-blood.md#korrektur-vor-fb-04)
+ist korrigiert. [FB-04](../architecture/deck-library/first-blood-fb-04.md)
+ist abgeschlossen. Die private Auswertung trennt Aufbau, Übergang,
+Abschluss und Ausweichen für Runner, Oldboy und Maestro. Für Fixer
+und Express Shutdown sind konkrete Abschlusssituationen belegt.
+Die Anzeige im ausgewählten Spielkontext folgt in FB-05. Die unabhängigen
+Gegenproben bleiben bis FB-06 zurückgehalten.
 
 ## Deckleistung
 
