@@ -31,6 +31,7 @@ export type CorpDrawContinuation =
   | CardEffectDrawContinuation
   | {
       kind: "public_draw_result";
+      afterDraw?: "order_hq_on_rd" | "shuffle_hq_into_rd";
       sourceCardId: CardInstanceId;
       sourceDefinitionId: CardDefinitionId;
       effectId: string;
@@ -39,16 +40,6 @@ export type CorpDrawContinuation =
     }
   | {
       kind: "corp_hand_archive";
-      sourceCardId: CardInstanceId;
-      sourceDefinitionId: CardDefinitionId;
-    }
-  | {
-      kind: "corp_draw_then_order_hq_on_rd";
-      sourceCardId: CardInstanceId;
-      sourceDefinitionId: CardDefinitionId;
-    }
-  | {
-      kind: "corporate_shuffle_hq_to_rd";
       sourceCardId: CardInstanceId;
       sourceDefinitionId: CardDefinitionId;
     }

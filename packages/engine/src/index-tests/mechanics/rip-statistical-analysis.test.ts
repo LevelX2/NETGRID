@@ -105,6 +105,11 @@ it("waits for Strategic Planning Group to bottom its selected draw before starti
     "strategic_planning_group_draw",
   );
   expect(pending.pendingCorpDraw?.drawnCardIds).toEqual(f.top.slice(0, 4));
+  expect(pending.pendingCorpDraw?.continuation).toMatchObject({
+    kind: "public_draw_result", afterDraw: "order_hq_on_rd",
+    sourceCardId: f.analysis, sourceDefinitionId: statisticalAnalysis,
+    drawnCount: 4, transactionId: pending.pendingCorpDraw?.transactionId,
+  });
   const bottomed = applyChoice(pending, "corp", `bottom_${f.top[0]}`);
   expect(bottomed.pendingCorpDraw).toBeUndefined();
   expect(bottomed.corp.rd.at(-1)).toBe(f.top[0]);

@@ -1285,9 +1285,12 @@ describe("Classic Corp Asset and Upgrade Implementation Smokes", () => {
     );
 
     expect(state.pendingCorpDraw?.continuation).toMatchObject({
-      kind: "corporate_shuffle_hq_to_rd",
+      kind: "public_draw_result",
+      afterDraw: "shuffle_hq_into_rd",
       sourceCardId: operationId,
       sourceDefinitionId: CORPORATE_SHUFFLE,
+      drawnCount: 6,
+      transactionId: state.pendingCorpDraw?.transactionId,
     });
     expect(state.pendingChoice?.source).toContain(
       "card_implementation.strategic_planning_group_draw:",

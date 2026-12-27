@@ -680,7 +680,7 @@
         "actionType": "resolve_choice",
         "choiceKind": "select_cards",
         "redactedKind": "hidden_zone",
-        "sourceDefinitionId": 29,
+        "sourceDefinitionId": 21,
         "hiddenZoneBarrier": true,
         "hiddenZoneAction": "classic_corporate_shuffle_hq_to_rd",
         "choiceVisibility": "hidden_info_barrier",
@@ -690,13 +690,26 @@
         "strategicPlanningGroupAdditionalDrawCount": 1,
         "strategicPlanningGroupDrawnCardCount": 6,
         "strategicPlanningGroupNetDrawCount": 5,
+        "corpDrawResultEffectId": 0,
+        "resolvedEffects": [
+          {
+            "effectId": 0,
+            "kind": "draw_cards",
+            "visibility": "public",
+            "side": "corp",
+            "amount": 6,
+            "reason": "card_resolver",
+            "sourceDefinitionId": 21,
+            "sourceTitle": "Corporate Shuffle"
+          }
+        ],
         "bottomedCardCount": 1,
         "destinationZone": "rd_bottom",
         "abilityFamily": "hidden-zone",
         "abilityId": "classic_corporate_shuffle_hq_to_rd",
         "effectKind": "hidden_zone",
         "targets": {
-          "sourceDefinitionId": 29,
+          "sourceDefinitionId": 21,
           "choiceVisibility": "hidden_info_barrier",
           "redactedKind": "hidden_zone"
         },

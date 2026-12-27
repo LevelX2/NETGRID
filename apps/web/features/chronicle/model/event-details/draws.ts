@@ -3,7 +3,7 @@ import { drawTaxReceipt } from "./damage-tags";
 import { type ChronicleDetail } from "../detail-types";
 import { publicCardTitle, requirePublicCardTitle } from "../../../cards/public-card-presentation";
 import { cardDefinitionIdsFromCsv } from "../../../cards/card-definition-id";
-import { confirmedCorpDrawReplacement } from "../chronicle-corp-draw";
+import { confirmedCorpDrawReplacement, corpDrawResultEffect } from "../chronicle-corp-draw";
 import { firstDamageDrawPresentation } from "../chronicle-first-damage-draw";
 import { computerSourceForActor, semanticChroniclePossessive } from "../wording";
 import { firstDefinitionId, firstNumber } from "../detail-payload";
@@ -68,20 +68,20 @@ export function firstDamageDrawDecisionDetail(
   }
 }
 
-export function corpDrawProgressDetail({ action, p, context, side, subject, t }: EventDetailContext): ChronicleDetail | undefined {
+function exhaustedDraw({ p, context, t }: EventDetailContext, result: { title: string }): ChronicleDetail {
+  const ids = cardDefinitionIdsFromCsv(p.corpMandatoryAdditionalSourceDefinitionIds);
+  if (p.drawReplacementSourceDefinitionId !== undefined) ids.push(p.drawReplacementSourceDefinitionId);
+  const sources = ids.map(id => requirePublicCardTitle(id, context.cardPresentationsById));
+  const extra = sources.length ? " " + t("details.mandatoryDrawSources", { sources: sources.join(", ") }) : "";
+  return { ...result, title: result.title + extra, importance: "critical" };
+}
+
+export function corpDrawProgressDetail(facts: EventDetailContext): ChronicleDetail | undefined {
+  const { action, p, side, subject, t } = facts;
   if (action !== "mandatory_draw" || !p.corpMandatoryDraw || p.corpDrawChoiceOpened) return;
   const count = p.corpRdDrawnToHqCount;
-  const title = (id: number) => requirePublicCardTitle(id, context.cardPresentationsById);
-  if (p.gameEndReason === "corp_deck_empty" && count !== undefined) {
-    const ids = cardDefinitionIdsFromCsv(p.corpMandatoryAdditionalSourceDefinitionIds);
-    if (p.drawReplacementSourceDefinitionId) ids.push(p.drawReplacementSourceDefinitionId);
-    const sources = ids.map(title);
-    const result = t("details.mandatoryDeckEmpty", { subject, count });
-    return {
-      title: sources.length ? result + " " + t("details.mandatoryDrawSources", { sources: sources.join(", ") }) : result,
-      importance: "critical",
-    };
-  }
+  if (p.gameEndReason === "corp_deck_empty" && count !== undefined)
+    return exhaustedDraw(facts, { title: t("details.mandatoryDeckEmpty", { subject, count }) });
   if (p.corpMandatoryDrawCompleted && p.actor === "corp" && (p.corpMandatoryCardCount === 0 || p.corpMandatoryCardCount === 1) &&
       count !== undefined && count === p.corpMandatoryTotalBaseDrawCount && count >= p.corpMandatoryCardCount)
     return { title: p.corpMandatoryCardCount === 1
@@ -301,19 +301,23 @@ export function drawAndInstallDetail(
       { count, credits },
     );
   }
-  if (s("hiddenZoneAction") === "corp_draw_then_order_hq_on_rd") {
-    const { say } = facts;
-    const status = s("orderedHqOnRdStatus");
+  if (facts.hidden === "corp_draw_rd_exhausted") {
+    const drawn = corpDrawResultEffect(facts.p)?.amount;
+    if (drawn === undefined) throw Error("chronicle_corp_draw_effect_unbound");
+    return exhaustedDraw(facts, facts.say("corpDrawExhausted", { draw: facts.detail("compactDraw", { amount: drawn }) }));
+  }
+  const shuffle = facts.hidden === "classic_corporate_shuffle_hq_to_rd" && facts.p.movedCount === undefined;
+  if (shuffle || facts.hidden === "corp_draw_then_order_hq_on_rd") {
     const count = n("orderedHqOnRdCount");
-    const drawn = n("orderedHqOnRdDrawnCount");
-    if (count === undefined || (status !== "placed" && drawn === undefined))
-      throw Error("chronicle_ordered_hq_on_rd_unbound");
-    if (status === "placed") return say("orderedHqOnRdPlaced", { count });
-    if (status === "drawing")
-      return say("orderedHqOnRdDrawing", { drawn: drawn! });
-    if (status === "game_over")
-      return say("orderedHqOnRdExhausted", { drawn: drawn! });
-    return say("orderedHqOnRdOffered", { count, draw: drawBeforeChoice(facts, drawn) });
+    if (!shuffle) {
+      if (count === undefined) throw Error("chronicle_ordered_hq_on_rd_unbound");
+      if (facts.p.orderedHqOnRdStatus === "placed") return facts.say("orderedHqOnRdPlaced", { count });
+      if (facts.p.orderedHqOnRdStatus !== "offered") throw Error("chronicle_ordered_hq_on_rd_unbound");
+    }
+    const draw = drawBeforeChoice(facts, corpDrawResultEffect(facts.p)?.amount);
+    const offer = shuffle ? facts.say("shuffleHqIntoRdOffered", { draw })
+      : facts.say("orderedHqOnRdOffered", { count: count!, draw });
+    return facts.p.strategicPlanningGroupChoiceResolved ? { title: offer.title } : offer;
   }
   const departures = (facts.event.publicPayload.resolvedEffects ?? []).filter(
     (effect) =>

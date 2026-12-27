@@ -2,13 +2,17 @@ import { isCardDefinitionId, isPublicResolvedGameEffectId, type PublicEventPaylo
 
 export function corpDrawResultEffect(p: PublicEventPayload) {
   const id = p.corpDrawResultEffectId;
-  if (id === undefined || (!p.strategicPlanningGroupChoiceResolved && !p.corpDiscardSelectionStarted)) return;
+  if (id === undefined) return;
   const effect = p.resolvedEffects?.find(e => e.effectId === id);
-  const drawn = p.strategicPlanningGroupChoiceResolved ? p.strategicPlanningGroupDrawnCardCount : p.corpDiscardDrawnCount;
+  const drawn = p.strategicPlanningGroupChoiceResolved ? p.strategicPlanningGroupDrawnCardCount :
+    p.corpDiscardSelectionStarted ? p.corpDiscardDrawnCount :
+    p.orderedHqOnRdStatus === "offered" ? p.orderedHqOnRdDrawnCount : p.drawnCards;
+  const hasMove = p.corpDiscardSelectionStarted || p.orderedHqOnRdStatus === "offered" ||
+    p.hiddenZoneAction === "classic_corporate_shuffle_hq_to_rd" || p.hiddenZoneAction === "corp_draw_rd_exhausted";
   if (!isPublicResolvedGameEffectId(id) || effect?.kind !== "draw_cards" || effect.visibility !== "public" ||
       effect.side !== "corp" || effect.reason !== "card_resolver" || !isCardDefinitionId(effect.sourceDefinitionId) ||
       effect.awaitingCorpDrawChoice || drawn === undefined || effect.amount !== drawn ||
-      (p.corpDiscardSelectionStarted && effect.sourceDefinitionId !== p.sourceDefinitionId))
+      (hasMove ? effect.sourceDefinitionId !== p.sourceDefinitionId : !p.strategicPlanningGroupChoiceResolved))
     throw Error("chronicle_corp_draw_effect_unbound");
   return effect;
 }

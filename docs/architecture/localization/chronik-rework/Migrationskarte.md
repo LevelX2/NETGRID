@@ -1161,10 +1161,21 @@ Die offene Wahl zählt noch nicht. 507 behält das Creditgeräusch und bei
 628 kann die erste Auflösung die nächste gleich große Wahl eröffnen.
 Belege in `action-cues.test.ts`, `local-action-sounds.test.ts` und
 `chronicle-detail-localization.test.ts`.
-- **09a.5 offen** · Bei 21 und 1154 fehlt ohne Ersatz ein allgemeiner
-Zieheffekt. Das Ergebnis am Erzeuger prüfen und der Chronik und der
-Tonausgabe gemeinsam bereitstellen. Weitere Entnahmen mit anschließender
-HQ-Bewegung gegenprüfen.
+- **09a.5** · Ziehen vor einer HQ-Bewegung nutzt bei 21 und 1154
+`drawCorpCardsForAction`. Ein Ziehersatz hält den Beleg bis zur Antwort
+zurück. `afterDraw` führt danach zur privaten Misch- oder Reihenfolgewahl.
+Die Chronik nennt beide Quellen und zeigt die tatsächlich gezogene Menge
+einmal. Bei vorzeitigem Ende von F&E entfällt die Folgeauswahl auch bei
+null gezogenen Karten. Erst wenn die Zusatzziehung scheitert, nennt die
+Chronik 29 als Ursache. Bei ausbleibendem Abwurf bleibt der Ziehbeleg
+eigenständig. Der deutsche Sonderpfad für das Mischen entfällt.
+Belege in `chronicle-detail-localization.test.ts`, `chronicle.test.ts`,
+`classic-corp-assets-upgrades.test.ts` und `rip-statistical-analysis.test.ts`.
+- **09a.5b offen** · Nach dem Mischen oder Ablegen bleibt die bereits
+beantwortete HQ-Aufforderung noch neben dem Ergebnis sichtbar. Bei direkt
+anschließender, passend gebundener Antwort nur diese Frage entfernen.
+Ziehergebnis, Rücklage und unabhängige Wirkungen erhalten. Bei Lücken
+und fremden Antworten die Aufforderung bewahren.
 - **09a.6 offen** · Unterbrochene Runner-Ziehungen mit Steuern und
 Ersatzwahl für die Basisaktion und Karteneffekte prüfen. Die tatsächlich
 eingetroffenen Karten je Schritt mit den Ergebnissen abgleichen.

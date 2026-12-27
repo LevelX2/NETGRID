@@ -280,6 +280,7 @@ export function startCorpHqCardToRdChoice(
     ...(host.legalAction.payload ?? {}),
     hiddenZoneBarrier: true,
     hiddenZoneAction: "classic_corporate_shuffle_hq_to_rd",
+    sourceDefinitionId: host.cards.definitionFor(sourceCardId).id,
     eligibleCount: host.state.corp.hq.length,
   };
 }

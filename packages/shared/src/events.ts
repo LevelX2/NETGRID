@@ -798,7 +798,7 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   };
   drawReplacementSourceDefinitionId?: CardDefinitionId;
   strategicPlanningGroupDrawnCardCount?: number;
-  /** Event-local public draw receipt already accounted for by a replacement or discard choice. */
+  /** Event-local public draw receipt already accounted for by a replacement or HQ move. */
   corpDrawResultEffectId?: number;
   /** Proven movement of a top R&D prefix into HQ by this completed draw. */
   corpRdDrawnToHqCount?: number;

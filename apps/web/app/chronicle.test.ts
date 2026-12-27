@@ -26,6 +26,7 @@ import {
 } from "./chronicle";
 
 const TEST_CARD_PRESENTATIONS = {
+  21: { title: "Konzernrochade", type: "operation" },
   29: { title: "Strategieplanungsgruppe", type: "asset" },
   214: { title: "AI Boon", type: "program" },
   219: { title: "Blink", type: "program" },
@@ -362,11 +363,11 @@ describe("formatChronicleEvent", () => {
     const hqShuffleItem = formatChronicleEvent(hqShuffleEvent, "runner");
 
     expect(spgItem.title).toBe(
-      "Die Korp – 6 Karten gezogen (5 + 1 durch Strategieplanungsgruppe). Eine unter F&E gelegt und 5 Karten ins HQ genommen.",
+      "Die Korp – 6 Karten gezogen (5 durch Konzernrochade + 1 durch Strategieplanungsgruppe). Eine unter F&E gelegt und 5 Karten ins HQ genommen. · Konzernrochade – Eine HQ-Karte verdeckt auswählen und in F&E mischen.",
     );
     expect(spgItem.cardTitle).toBe("Strategieplanungsgruppe");
     expect(hqShuffleItem.title).toBe(
-      "Die Korp hat mit Corporate Shuffle eine verdeckte HQ-Karte in F&E gemischt.",
+      "Die Korp – mit Konzernrochade eine verdeckte HQ-Karte in F&E gemischt.",
     );
     expect(JSON.stringify([spgEvent, hqShuffleEvent])).not.toContain(
       "selectedCardId",
@@ -3929,7 +3930,7 @@ describe("formatChronicleEvent", () => {
     const item = formatChronicleEvent(event, "runner");
 
     expect(item.title).toBe(
-      "Der Korp-Bot hat mit Corporate Shuffle eine verdeckte HQ-Karte in F&E gemischt.",
+      "Der Korp-Bot – mit Konzernrochade eine verdeckte HQ-Karte in F&E gemischt.",
     );
     expect(item.description).toBe(
       "Die Identität der gewählten HQ-Karte bleibt für den Runner verborgen.",

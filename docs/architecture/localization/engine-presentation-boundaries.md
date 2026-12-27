@@ -1333,6 +1333,17 @@ Menge stammen aus diesem Beleg. Weitere gleich große Ziehungen derselben
 Quelle bleiben eigenständig. Das gilt auch für die Neuordnung vor dem
 Ziehen, die anschließende Auswahl und unabhängige Wirkungen.
 
+Vor einer verdeckten HQ-Auswahl zum Mischen oder Sortieren hält
+`public_draw_result` bei einer Ersatzwahl auch die Fortsetzung
+`afterDraw` fest. Nach der Rücklage öffnet die Engine die zugehörige
+Auswahl und veröffentlicht den Ziehbeleg mit der Quelle der Operation.
+Die Ersatzauswahl bleibt über `drawReplacementSourceDefinitionId`
+gebunden. Erschöpft sich F&E beim Ziehen, enthält `corp_draw_rd_exhausted`
+die tatsächliche Menge einschließlich null. Scheitert erst die zusätzliche
+Ziehung, nennt die Chronik auch die Ersatzquelle. Es folgt keine HQ-Auswahl.
+Ein ausbleibender Abwurf bindet keinen Zieheffekt. Die Handkarten und ihre
+Reihenfolge bleiben privat.
+
 Zugriffsfallen mit installiertem Runner-Trash veröffentlichen tatsächliche
 Zieldefinitionen, Anzahl und Kartentyp sowohl bei automatischer Auflösung
 als auch nach einer Korp-Auswahl. `chronicle-access-trash.ts` zeigt Quelle,

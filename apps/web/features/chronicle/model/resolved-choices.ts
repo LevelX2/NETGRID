@@ -56,7 +56,9 @@ export function hasCreditDecision({ publicPayload: p, receiptOrder, creditGainSt
 export function hasChoiceSummary(event: PublicGameEvent) {
   const p = event.publicPayload;
   if (hasProgramOrAccessChoice(event) || p.scoredAgendaStartDrawDecision !== undefined ||
-      p.corpDrawChoiceOpened || p.strategicPlanningGroupChoiceResolved === true) return true;
+      p.corpDrawChoiceOpened || p.strategicPlanningGroupChoiceResolved === true ||
+      p.corpDrawResultEffectId !== undefined || p.orderedHqOnRdStatus !== undefined ||
+      p.hiddenZoneAction === "classic_corporate_shuffle_hq_to_rd" || p.hiddenZoneAction === "corp_draw_rd_exhausted") return true;
   if (p.repairedCardCount !== undefined || p.maintenancePairStrainRepairResult !== undefined ||
       p.maintenanceCompletionChanges !== undefined || p.normalMaintenanceDrawOpenedSourceDefinitionId !== undefined ||
       p.normalMaintenanceDrawStatus !== undefined || p.normalMaintenanceRunSourceDefinitionId !== undefined ||
