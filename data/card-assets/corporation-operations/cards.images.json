@@ -6,7 +6,7 @@
   "languages": ["en", "fr"],
   "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
-  "frameSHA256": "896ecfa3cf8588270ccce59170e02bedb27ec46f1bafa64150884d1c1a0715b2",
+  "frameSHA256": "3628e66049a18aab0d87e1769708f911047f5839d8b98a1ea8358d5ee11a89d1",
   "rendererSHA256": "f59214004e2278f6468bb83fd15db8cb116bd6d5efd1ae599477926f0cc416ad",
   "cards": [
     {
@@ -456,15 +456,16 @@
       },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_290_efficiency-experts.png",
-        "sha256": "5c6b5bc018980f1a37870a73e5ed483bdd6fb91baa47b04bf1c57008502f6a5e"
+        "sha256": "3c0a72ae8c6eca3fd9ec1338468284baea14e7a54ea0271db0cd8e48b313e4fd"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_290_efficiency-experts.webp",
-        "sha256": "fe01624d6a08571bdd0b6c082d57720e588eb6661bde8c98457f7e83a9367c0f"
+        "sha256": "b0829744a8957073a9a849ce93245d745e476ac1dcc9636980cce79140d53419"
       },
       "en": {
-        "file": "generated-corporation-operations/onr_v1_290_efficiency-experts-en-7464b4416fcbfa94.webp",
-        "sha256": "7464b4416fcbfa9404b329ed815aac8bb67022d0f8ac79628ada04f11eae132e",
+        "file": "generated-corporation-operations/onr_v1_290_efficiency-experts-en-4e5b3b9caad7bfef.webp",
+        "sha256": "4e5b3b9caad7bfef600bef7c1ca21bf62e6c16f2dc11a083ad9f7875133b968b",
+        "byteSize": 732452,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -472,13 +473,12 @@
           "bottom": 725.64,
           "limit": 957,
           "lineCount": 1
-        },
-        "byteSize": 543438
+        }
       },
       "fr": {
-        "file": "generated-corporation-operations/onr_v1_290_efficiency-experts-fr-3696014cedb7ad49.webp",
-        "sha256": "3696014cedb7ad49494c91e7be1e26c7b7031a9b5ac4274078bdcb74273900d7",
-        "byteSize": 545212
+        "file": "generated-corporation-operations/onr_v1_290_efficiency-experts-fr-d62f788d26ef773f.webp",
+        "sha256": "d62f788d26ef773f9b3e14b63843db99ddc45771133478cd48234087b26c1a71",
+        "byteSize": 733822
       }
     },
     {
@@ -691,15 +691,16 @@
       },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_295_night-shift.png",
-        "sha256": "fd541ec08cb4934bc32dbb402f1cb9189704c14dce95190058b16ad195a446db"
+        "sha256": "a33c21475471f713775e1a80a033a1ed5ac07b57b8ef748dcbd13108d032b138"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_295_night-shift.webp",
-        "sha256": "b8e0eaa9ec772d7c43141ba6ff8b632b88eac6b85c60d0b6dc0a01850484fe47"
+        "sha256": "56d00e27cf47d25b38917a60fe2434e8c34c956454aa616abcd936450773d6c5"
       },
       "en": {
-        "file": "generated-corporation-operations/onr_v1_295_night-shift-en-4e237887bf755f69.webp",
-        "sha256": "4e237887bf755f6999c89f5675c564080c12ea439e00518b0fe9947026f70bd4",
+        "file": "generated-corporation-operations/onr_v1_295_night-shift-en-16ae65fc9a91b858.webp",
+        "sha256": "16ae65fc9a91b8582ec73b35cd77484d254b25ad075d57f29c6fcd7e8dbb9637",
+        "byteSize": 617660,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -707,13 +708,12 @@
           "bottom": 725.64,
           "limit": 957,
           "lineCount": 1
-        },
-        "byteSize": 488992
+        }
       },
       "fr": {
-        "file": "generated-corporation-operations/onr_v1_295_night-shift-fr-cd8fabd26eff4f00.webp",
-        "sha256": "cd8fabd26eff4f003ea8991e672ea668623e2c62ff066540d79c172100bed45e",
-        "byteSize": 490486
+        "file": "generated-corporation-operations/onr_v1_295_night-shift-fr-b4b73f19c4aa1ca0.webp",
+        "sha256": "b4b73f19c4aa1ca0de1a7ec01b637ed12e5ee2b0a71e60b19a85aef6045de40f",
+        "byteSize": 618700
       }
     },
     {

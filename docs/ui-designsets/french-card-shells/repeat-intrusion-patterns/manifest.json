@@ -27,11 +27,11 @@
       "collectorNumber": "RIP-C002",
       "title": "Fusion avantageuse",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-c002.png",
-      "artSHA256": "51644999dd3d3789e8593ff7f672e63ebda5fa0146c930f5cd17a008a098028f",
+      "artSHA256": "c2b27ead07cb2b1ec869d54242f643933e716944234cf5b6fd9ae0bf7c88d0db",
       "frenchRulesSHA256": "4ae28f008767e655c1fead8a22f7ff9e8d96dfce96fc2185e805a55d8ab50793",
       "printedSpecSHA256": "85158648fba5b2585fc106da8568ac7afdc99c717865417001f4d63dede1530e",
       "file": "repeat_intrusion_patterns_rip-c002-fr-sans-titre.webp",
-      "sha256": "ebf612885388610e530652da8bc67824f91ce2193dedd467f35d613d3051d82f",
+      "sha256": "9a5fba93bee71c36db3effd98116a9c6239526f430b2487b29cdde34334e6c89",
       "ruleFont": 36
     },
     {
@@ -209,12 +209,12 @@
       "collectorNumber": "RIP-C016",
       "title": "Serrure à combinaison",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-c016.png",
-      "artSHA256": "e1e84bacf6f63659401258d6a4233acf62cc461e1d28900e7642e663c4f81359",
+      "artSHA256": "3dacfafd6dbf23a0f1beef1fe533687ea9374ea0af50545a796f62748b868fc0",
       "frenchRulesSHA256": "8b2437cf27957d19b4b06118bb52877227b148464020711bb06afe2fe9b890c6",
       "printedSpecSHA256": "b9d547d5c0d671bdb68fff24d71fb0a8a4ab4415916de2086be67ab263328318",
       "file": "repeat_intrusion_patterns_rip-c016-fr-sans-titre.webp",
-      "sha256": "c4ed3f16c54b7c7c7bf9d62e50646f7d64a9bf9820521097c8e885a47e30dfc7",
-      "ruleFont": 36
+      "sha256": "ab4ab15d426eddfc9f09513260e34889668c7402d0733722941601461ab55da8",
+      "ruleFont": 34.5
     },
     {
       "cardDefinitionId": 1117,
@@ -287,11 +287,11 @@
       "collectorNumber": "RIP-C022",
       "title": "Palais des glaces",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-c022.png",
-      "artSHA256": "ebaf25c91cf4c622b9b755c21f1304229c186f04fc210ca40dee280710797a5b",
+      "artSHA256": "3c745b494b0c85570db4530d83fcfefdf1ee34f5bbb46a99053c5e7a2db0d3e8",
       "frenchRulesSHA256": "24e71e0873206ff081a7b9b215d4c9744cd19475a8913b220ac126b180a5bd5a",
       "printedSpecSHA256": "f232798c5a1d9924527511ad31cd06af27dc7143ac05788e1d9116ba003a7f0d",
       "file": "repeat_intrusion_patterns_rip-c022-fr-sans-titre.webp",
-      "sha256": "a2600904a2cd7528e568cd4442f6b2b1c418a1592efafad1cae09b0e255a8f0c",
+      "sha256": "2b8f345b37a3bb1355a6d1de9c21152f3491e44e9614f58b1c9c2cfcc5cb4896",
       "ruleFont": 36
     },
     {
@@ -1106,11 +1106,11 @@
       "collectorNumber": "RIP-R008",
       "title": "Bug insidieux",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-r008.png",
-      "artSHA256": "d867ef0a4c342f25a8005aaaf4498eccf3548b11e28225dce52fee9597608506",
+      "artSHA256": "26412b73306367a7476543ed19ce46fff3932ddfdf74e9918f56a11bacb01b63",
       "frenchRulesSHA256": "06dba9821a3b40f9c6da1885a327e029a1bf43799eaaeda2cac783d4a033159d",
       "printedSpecSHA256": "0240bcf720ab77bb07d4e24f48ba4af2fcd5935aaa94a37bb84d593a561bf830",
       "file": "repeat_intrusion_patterns_rip-r008-fr-sans-titre.webp",
-      "sha256": "5c107a2178cc7d926dd818fd12602656d683678423fe5d4dad9507351033b068",
+      "sha256": "902221530044247aa9fe7093cac7f5ab599fad85c84b92db8d0eaf8714f1a1fa",
       "ruleFont": 36
     },
     {
@@ -1938,11 +1938,11 @@
       "collectorNumber": "RIP-R072",
       "title": "Les terres dévastées",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-r072.png",
-      "artSHA256": "79926d720f7571e2db98e1a2d8cc5f76c418a8456ff92c80fb02e029f330f878",
+      "artSHA256": "7d45d2b22f6c7104e085c83c28c03d497ccaf7b5bf0d7eaa126b4e95fd21ef10",
       "frenchRulesSHA256": "09604ec4d45bcc75bbba73b00633aa23e0eea09d1ed7dd6cb59cd2c043ae8d03",
       "printedSpecSHA256": "de6e76d13ae0d49331a246ce0769a663c9ca5305fea712e92d04637ab42252ed",
       "file": "repeat_intrusion_patterns_rip-r072-fr-sans-titre.webp",
-      "sha256": "7d9bfdff0a280a6b80cbab9498badac0608f1de9861676da1e6e5294b694cfde",
+      "sha256": "7dbfc6dffe48cf2909b28bf858f4b8f8ba6eee8ce40104da5951e9bf7e7ab945",
       "ruleFont": 36
     },
     {

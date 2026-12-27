@@ -2136,12 +2136,12 @@
       "trashCost": null,
       "sourceText": "[Subroutine] End the run.",
       "localizedRulesText": "[Subroutine] Beende den Run.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Experimental retro computer print. Radial tessellation, wireframe and dithered gradients, flat graphic geometry and mathematical rhythms. Stark, artificial, no paint. Towering monochrome green wall made entirely of unbroken rows of identical deep rectangular data blocks. Single tiny ivory human palm print for scale. Tall narrow portrait 1:3. Stack essentials inside the central 45% of width from 26% to 82% down. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Create one original finished full-bleed illustration for a 1996 cyberpunk strategy card, the gritty eclectic future imagined in 1995, reminiscent of the classic Limited and Proteus card illustration era. Invent the entire picture. Legible instantly when tiny. No lettering, no numbers, no text, no marks or signs, no logos, no HUD or interface graphics, no signatures, watermarks, borders, frame or card layout. Extremely tall narrow portrait 1:3. A narrow central 350 by 964 window, title over top 16%. Keep the complete main motif inside the middle 66% width and y=24-85%, extend the scenery naturally to all edges. Heroic worm's eye view straight up at a dam made entirely of countless huge interlocked magnetic tape cassettes with distinct twin circular white reels, built like masonry. A tiny human-shaped luminous cyan intruder has struck the towering wall halfway up, both palms against a single enormous cassette, sending concentric shockwaves through the plastic but failing to pass. Waterfalls of black magnetic tape spill down the high parapet. Monolithic terrifying scale. Golden ochre, ink black and bone white with turquoise accent. Graphic handcut linocut, severe oblique shadows, visible paper fibre. Keep the figure clearly visible just below center.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-12",
-        "sha256": "56557a02ffeadb593d0180849171f2af113e03b4622a8fe24ecb7020b76cc55a",
+        "generatedOn": "2026-12-27",
+        "sha256": "0b4fe00f60ba83a0a0d134c6ea501861c542bb3aab023b2c213c02baaa2a6514",
         "constraints": [
           "no official artwork",
           "no official frame",
@@ -2154,8 +2154,8 @@
       "art": "art/onr_v1_237_data-wall.png",
       "rendered": {
         "full": "rendered/full/onr_v1_237_data-wall.webp",
-        "fullSha256": "57430160724fc61031cef1643e2698981380e0c67dfc00b5fb20da3dce74fb50",
-        "fullByteSize": 501718
+        "fullSha256": "1f6068fbd3d85ca88c9eff79812a9422b149f54847ab4b13b82dca339ea07118",
+        "fullByteSize": 705728
       }
     },
     {
@@ -4525,12 +4525,12 @@
       "playCost": 0,
       "sourceText": "Gain 3 credits.",
       "localizedRulesText": "Erhalte 3 Credits.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Delicate graphite and technical pen cross-section on faded tracing paper. Double-exposure, exact engraved shadows and thin leaking watercolour. Dreamlike. A time and motion study of an executive's hand stamped each time it glides past a stop watch, tea-brown blueprints of office furniture. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Create one original finished full-bleed illustration for a 1996 cyberpunk strategy card, the gritty eclectic future imagined in 1995, reminiscent of the classic Limited and Proteus card illustration era. Invent the entire picture. Legible instantly when tiny. No lettering, no numbers, no text, no marks or signs, no logos, no HUD or interface graphics, no signatures, watermarks, borders, frame or card layout. Wide landscape 16:9. The sides will be trimmed to a central 676 by 522 window, title overlays the top fifth. Keep ALL key details inside the middle half of the width and y=27–84%, ample natural background above and to both sides, paint to every edge. Black comedy, deadpan dystopian office. Two grinning adult male efficiency consultants, one bald and squat, one gaunt with round spectacles, lean in together over a tiny desk at center, sharing a single oversized business suit with TWO HEADS, one tie and two sleeves. One sleeve operating a pocket stopwatch and the other holding outrageous long scissors about to cut the wire of a beige office phone. Flanks filled with rows of mint green empty cubicles. Deliberate grotesque editorial caricature in ink with sharp shapes, warm flat mustard yellow, black, mint, painted red tie, coarse color halftone. Keep both faces directly adjacent near center, with tie and stopwatch below.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-12",
-        "sha256": "5c6b5bc018980f1a37870a73e5ed483bdd6fb91baa47b04bf1c57008502f6a5e",
+        "generatedOn": "2026-12-27",
+        "sha256": "3c0a72ae8c6eca3fd9ec1338468284baea14e7a54ea0271db0cd8e48b313e4fd",
         "constraints": [
           "no official artwork",
           "no official frame",
@@ -4543,8 +4543,8 @@
       "art": "art/onr_v1_290_efficiency-experts.png",
       "rendered": {
         "full": "rendered/full/onr_v1_290_efficiency-experts.webp",
-        "fullSha256": "fe01624d6a08571bdd0b6c082d57720e588eb6661bde8c98457f7e83a9367c0f",
-        "fullByteSize": 543486
+        "fullSha256": "b0829744a8957073a9a849ce93245d745e476ac1dcc9636980cce79140d53419",
+        "fullByteSize": 732152
       }
     },
     {
@@ -4730,12 +4730,12 @@
       "playCost": 0,
       "sourceText": "Gain [2] and draw one card.",
       "localizedRulesText": "Erhalte [2] und ziehe eine Karte.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Low-key neo-noir lithograph with ink wash. Chiaroscuro, heavy velvet shadows and shafts of dull light, restraint and unease. Lone night worker leaning toward a glowing green tube display, his shadow doubled in the windows of an otherwise empty open-plan office. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Create one original finished full-bleed illustration for a 1996 cyberpunk strategy card, the gritty eclectic future imagined in 1995, reminiscent of the classic Limited and Proteus card illustration era. Invent the entire picture. Legible instantly when tiny. No lettering, no numbers, no text, no marks or signs, no logos, no HUD or interface graphics, no signatures, watermarks, borders, frame or card layout. Wide landscape 16:9. The sides will be trimmed to a central 676 by 522 window, title overlays the top fifth. Keep ALL key details inside the middle half of the width and y=27–84%, ample natural background above and to both sides, paint to every edge. An exhausted adult female data clerk in a rolled sleeve white office shirt has dozed off, cheek on the desk in front of an ancient chunky CRT, close side profile at lower center. A long articulated chrome prosthetic arm connected at her shoulder continues typing all by itself, brilliantly lit mechanical fingers poised above chunky keys right beside her face. White endless tractor feed paper curls up around her, industrial towers outside under a midnight blue sky. Intimate sad and funny. Painterly nocturne in jewel ultramarine and warm luminous apricot desk lamp light on the face, dusty pastel and scumbled gouache on board, visible uneven brush marks.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-12",
-        "sha256": "fd541ec08cb4934bc32dbb402f1cb9189704c14dce95190058b16ad195a446db",
+        "generatedOn": "2026-12-27",
+        "sha256": "a33c21475471f713775e1a80a033a1ed5ac07b57b8ef748dcbd13108d032b138",
         "constraints": [
           "no official artwork",
           "no official frame",
@@ -4748,8 +4748,8 @@
       "art": "art/onr_v1_295_night-shift.png",
       "rendered": {
         "full": "rendered/full/onr_v1_295_night-shift.webp",
-        "fullSha256": "b8e0eaa9ec772d7c43141ba6ff8b632b88eac6b85c60d0b6dc0a01850484fe47",
-        "fullByteSize": 490878
+        "fullSha256": "56d00e27cf47d25b38917a60fe2434e8c34c956454aa616abcd936450773d6c5",
+        "fullByteSize": 619376
       }
     },
     {
@@ -5502,12 +5502,12 @@
       "trashCost": 3,
       "sourceText": "At the start of each of your turns, gain [1] for each agenda card stored in HQ that you show to Runner.",
       "localizedRulesText": "Zu Beginn jedes eigenen Zuges erhältst du [1] für jede Agenda in HQ, die du dem Runner zeigst.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Low-key neo-noir lithograph with ink wash. Chiaroscuro, heavy velvet shadows and shafts of dull light, restraint and unease. Two silhouetted negotiators sit very far apart at an impossibly long boardroom table split by a knife-thin line of white light. Midpoint perspective. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Create one original finished full-bleed illustration for a 1996 cyberpunk strategy card, the gritty eclectic future imagined in 1995, reminiscent of the classic Limited and Proteus card illustration era. Invent the entire picture. Legible instantly when tiny. No lettering, no numbers, no text, no marks or signs, no logos, no HUD or interface graphics, no signatures, watermarks, borders, frame or card layout. Wide landscape 16:9. The sides will be trimmed to a central 676 by 522 window, title overlays the top fifth. Keep ALL key details inside the middle half of the width and y=27–84%, ample natural background above and to both sides, paint to every edge. Seen from inside a glass conference table looking up, two hard-eyed rival executives loom close looking down, broad woman in a teal suit with silver bouffant on left and slender bald man in aubergine suit on right. Between their faces on the glass a bright gold miniature office tower is revealed as they slide back a black slipcover. Faces almost touching, eyes hungry, skyscraper an architectural model of a coveted secret construction project. Overhead huge round fluorescent ceiling light like a halo. Severe low-angle foreshortening. Airbrushed satirical corporate realism of 1990s painted trading cards, poisonous greenish skin shadows, gold against plum.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-12",
-        "sha256": "ff977acf29c8b2aadea12c29578ade2ad56c3b0bee8f389e449bdbaa5ea1626b",
+        "generatedOn": "2026-12-27",
+        "sha256": "4c636258b3f1ea59452b26aef9bb0f51f802121c52b610ce521b766ad1afd555",
         "constraints": [
           "no official artwork",
           "no official frame",
@@ -5520,8 +5520,8 @@
       "art": "art/onr_v1_314_corporate-negotiating-center.png",
       "rendered": {
         "full": "rendered/full/onr_v1_314_corporate-negotiating-center.webp",
-        "fullSha256": "037eae63652ed1ab89dc9fa4046fbaf43f8fd348886782d19e8ab328e4879e3e",
-        "fullByteSize": 420794
+        "fullSha256": "e413be6610147e1f1d04cd70ada0fc26319dbe2ffe60e17c7680befaacfe1045",
+        "fullByteSize": 465820
       }
     },
     {
@@ -6822,12 +6822,12 @@
       "trashCost": 1,
       "sourceText": "You may advance Vapor Ops before and after you rez it.\nVapor Ops advancement counter: Gain [1].\nA: Move any number of advancement counters from Vapor Ops to another installed card that can be advanced.",
       "localizedRulesText": "Du darfst Vapor Ops vor und nach dem Rezzen entwickeln.\n\nEntferne einen Entwicklungsmarker von Vapor Ops: Erhalte [1].\n\nA: Verschiebe beliebig viele Entwicklungsmarker von Vapor Ops auf eine andere installierte Karte, die entwickelt werden kann.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Delicate graphite and technical pen cross-section on faded tracing paper. Double-exposure, exact engraved shadows and thin leaking watercolour. Dreamlike. A complex office floorplan unravels into curling smoke from the mouth of an empty teacup, blue pencil on soot-stained paper. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Create one original finished full-bleed illustration for a 1996 cyberpunk strategy card, the gritty eclectic future imagined in 1995, reminiscent of the classic Limited and Proteus card illustration era. Invent the entire picture. Legible instantly when tiny. No lettering, no numbers, no text, no marks or signs, no logos, no HUD or interface graphics, no signatures, watermarks, borders, frame or card layout. Wide landscape 16:9. The sides will be trimmed to a central 676 by 522 window, title overlays the top fifth. Keep ALL key details inside the middle half of the width and y=27–84%, ample natural background above and to both sides, paint to every edge. An immaculate prosperous pink glass corporate skyscraper revealed to be a paper-thin theatrical facade propped up from behind by timber struts. Oblique view from above, showing the razor thin edge right in center. A bowler-hatted miniature businessman pulls the whole fake tower away on a tiny trolley while plumes of lavender steam pour forth revealing a bare plot. Clear comical stage trick. Dull grey genuine high rises in smog behind. Surreal 1980s editorial illustration in soft-grained lithograph, tightly controlled pink, violet and teal, long eccentric shadows and clean silhouettes, slightly shabby paper.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-12",
-        "sha256": "1032bb015e53897fd08c96bdb8bae53d49bd4c635fe346b8dd2c709ae27b1617",
+        "generatedOn": "2026-12-27",
+        "sha256": "d3212a9593052870ea0c73d2b02e9022e2d3debb90d89841b1c68c12c66e71b0",
         "constraints": [
           "no official artwork",
           "no official frame",
@@ -6840,8 +6840,8 @@
       "art": "art/onr_v1_347_vapor-ops.png",
       "rendered": {
         "full": "rendered/full/onr_v1_347_vapor-ops.webp",
-        "fullSha256": "0cb01eeb8d66210449630349ffb46579283740f0cc18ab9ca38c7fd9d796ba94",
-        "fullByteSize": 493636
+        "fullSha256": "195770dfda1f69385f19c58951293377026006f8e4f7ff2335b888354a02055b",
+        "fullByteSize": 470734
       }
     },
     {
@@ -8994,12 +8994,12 @@
       "trashCost": null,
       "sourceText": "*Trace X – If successful, end the run. The Runner cannot make another run until the Runner spends an action and pays [2].\n\nWhen you rez Homing Missile, pay X credits in addition to its rez cost. X is its strength and trace limit. X cannot exceed 8.",
       "localizedRulesText": "*Trace X – Beende bei Erfolg den Run. Der Runner kann erst wieder Runs durchführen, nachdem er eine Aktion ausgegeben und [2] bezahlt hat.\n\nBeim Rezzen von Homing Missile zahlst du zusätzlich X Credits. X ist seine Stärke und sein Trace-Limit und höchstens 8.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Minimal optical video art circa 1994. A single vivid phosphor image, harsh line breakup and analogue feedback in great expanses of black. No room or TV casing. A dazzling incoming white comet follows the exact hairpin turns of a tiny fleeing orange speck through a virtual midnight maze. Blurred luminous tail. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Create one original finished full-bleed illustration for a 1996 cyberpunk strategy card, the gritty eclectic future imagined in 1995, reminiscent of the classic Limited and Proteus card illustration era. Invent the entire picture. Legible instantly when tiny. No lettering, no numbers, no text, no marks or signs, no logos, no HUD or interface graphics, no signatures, watermarks, borders, frame or card layout. Wide landscape 16:9. The sides will be trimmed to a central 676 by 522 window, title overlays the top fifth. Keep ALL key details inside the middle half of the width and y=27–84%, ample natural background above and to both sides, paint to every edge. Inside virtual space, an enormous vermilion guided missile with black checkered stub fins and one swivelling cyclops glass eye in its blunt nose has just made a physically impossible hairpin turn to chase a fleeing small ivory wireframe human sprinting forward. Both vividly silhouetted right beside each other in middle foreground, missile coming from upper left diagonal toward lower right. A looping butter yellow exhaust contrail spells out the hairpin bend behind them in a deep violet field of receding faceted towers. Exuberant 90s arcade box art, distorted speed, thick sweeping brushwork, screenprinted highlights, no explosion.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-12",
-        "sha256": "6265fb7c659e1b4aa03b4df4d1eb70826e7c5e16c8f769d0e56a2bc8d3182128",
+        "generatedOn": "2026-12-27",
+        "sha256": "6f2d23336683ba9478d3f69c114ebfedce98701e3379f43c04acdf4197288e78",
         "constraints": [
           "no official artwork",
           "no official frame",
@@ -9012,8 +9012,8 @@
       "art": "art/onr_proteus_025_homing-missile.png",
       "rendered": {
         "full": "rendered/full/onr_proteus_025_homing-missile.webp",
-        "fullSha256": "50cd6d78537a1c283960ec329de9d94a5a5f542711d0d9a12ee82d52ac098469",
-        "fullByteSize": 412956
+        "fullSha256": "f479177226c509aa4c4ac443a77a9c04fd5c15ae8c767494163588677f37d705",
+        "fullByteSize": 638672
       }
     },
     {

@@ -639,12 +639,12 @@
       "printingId": "maintenance_window_mw-c50",
       "collectorNumber": "MW-C50",
       "title": "Kern & Sons",
-      "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c50-1996.png",
-      "artSHA256": "1221b685d6b00d0df4a0dd078d729f40df1cb5def4be77b9208f5e3dd35ecec8",
+      "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c50-4702cc5f5a31.png",
+      "artSHA256": "4702cc5f5a31041f4060c98f357bf92796b71530fc2b1559ce56a760b970f574",
       "frenchRulesSHA256": "cb0d186ed8abc1f2d919af42ec92545c59897502222f6e430e75fabf104f60e1",
       "printedSpecSHA256": "ac2cae9fe4546321493d0acb6cb9a28d719ca9faab278a08d6baf76944786d0b",
       "file": "maintenance_window_mw-c50-fr-sans-titre.webp",
-      "sha256": "6fbffc38098f097834add23d5620afcccc31dc9fc83698a7c404cd7477e1a8d1",
+      "sha256": "77f2d4dd2ba7ed19f4ed73031eeefcaf383e79e2e5b94967d0463f932f93278a",
       "ruleFont": 30
     },
     {
@@ -1471,12 +1471,12 @@
       "printingId": "maintenance_window_mw-r31",
       "collectorNumber": "MW-R31",
       "title": "Dans cet ordre",
-      "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r31-1996.png",
-      "artSHA256": "666cf61495f4e5a25bb19e83f2afe765398b40ce76bb7f2ba744236b2453a705",
+      "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r31-3c87a4718f04.png",
+      "artSHA256": "3c87a4718f04a4a4d1e07c2dd3d59b9a6718c9f616abcdb473454e11a8898220",
       "frenchRulesSHA256": "0ef5f851d0aced9029970bd6e1b124fbae944f4e4c3d4a636f32abea8fc9cee4",
       "printedSpecSHA256": "72eb63fb5ad0c77f44c202db7c6ab92ffba731ae0bda460b5c1226811b2eb492",
       "file": "maintenance_window_mw-r31-fr-sans-titre.webp",
-      "sha256": "c9b7593aa5ced59d0f2f9fdc89011761fdd1c60d5015dfadd5938b39216dbec2",
+      "sha256": "eaa951e58de414a86f095c6665712921d573c731336f2f071761951ad374e0bc",
       "ruleFont": 36
     },
     {
@@ -1965,12 +1965,12 @@
       "printingId": "maintenance_window_mw-r69",
       "collectorNumber": "MW-R69",
       "title": "Marché gris du périphérique",
-      "art": "docs/ui-designsets/maintenance-window-studio/art/graumarkt-am-ring-010b3235.png",
-      "artSHA256": "9c931d42a3387ccbf66fddde7501aff6451570e6ae226faddfe0252ea8320256",
+      "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r69-f363173ba3ed.png",
+      "artSHA256": "f363173ba3ed7469425cceb6b8e0da627cc61a7dba4d56495082567a6e089888",
       "frenchRulesSHA256": "39df7447f5dd828782e5ed4a81251dc7f6038164faff32ef0a7a7b9bf91084f0",
       "printedSpecSHA256": "025c96893c2142c8e7b8fb15b5e43c70e199b7a4f8aa860fb73bb37069f78170",
       "file": "maintenance_window_mw-r69-fr-sans-titre.webp",
-      "sha256": "e08a6af507a2d2c9a88267dec73784a5e42654cc779deb17fa5c55d1e1443224",
+      "sha256": "9b5cea32b3b4996c4f98a620cce877e3a99bf8eb2457b1f090b60edd51484992",
       "ruleFont": 36
     },
     {
@@ -1978,12 +1978,12 @@
       "printingId": "maintenance_window_mw-r70",
       "collectorNumber": "MW-R70",
       "title": "Montage de dernière minute",
-      "art": "docs/ui-designsets/maintenance-window-studio/art/freshly-rigged.png",
-      "artSHA256": "6690a5d9274120a02df26816c921a6334184cbe1fd035f9c315bc51d9da543f0",
+      "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r70-dadf4f0db6b7.png",
+      "artSHA256": "dadf4f0db6b7196135909ccb7fc99fb2da709db2bf687c601d5887cf79b9674d",
       "frenchRulesSHA256": "73bf9b508a6ee78c6daa7a58f51c534998ec15c6762a5fe135dd9ec39d884927",
       "printedSpecSHA256": "595dd9d364f3fe514a5fe0447cdf2566650392e974a5dcfadfd99c45f53eb947",
       "file": "maintenance_window_mw-r70-fr-sans-titre.webp",
-      "sha256": "5a0be618e24f0db0968061f53cc08294bb917abb8ff41c2e4206d09c5b933df8",
+      "sha256": "7ee8684e436ad13567ae6f81ddbc95a24f6e8f4149a854e3a725c6380e033169",
       "ruleFont": 36
     },
     {

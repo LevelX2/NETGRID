@@ -326,11 +326,11 @@
       "collectorNumber": "P025",
       "title": "Missile autoguidé",
       "art": "data/card-assets/localized/de/art/onr_proteus_025_homing-missile.png",
-      "artSHA256": "6265fb7c659e1b4aa03b4df4d1eb70826e7c5e16c8f769d0e56a2bc8d3182128",
+      "artSHA256": "6f2d23336683ba9478d3f69c114ebfedce98701e3379f43c04acdf4197288e78",
       "frenchRulesSHA256": "94c75c41d6b975219a5b9baf2983d18d6fe655fec1157e30dc7d8316c049929e",
       "printedSpecSHA256": "1e1c311683dfa416b01d661a2bed5584cb974bcd8f008c40944d3632173011ba",
       "file": "onr_proteus_025_homing-missile-fr-sans-titre.webp",
-      "sha256": "dd77118fed5d28b708809976c917691e94322e792b7d8d740824aed56daaf9c1",
+      "sha256": "b929e710c2b552bfdcdd595b03d25f107f99730af7fbb3673bdeb9d250028ddf",
       "ruleFont": 36
     },
     {

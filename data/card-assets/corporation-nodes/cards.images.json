@@ -6,8 +6,8 @@
   "languages": ["en", "fr"],
   "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
-  "frameSHA256": "6a892ea4fc13d8d644195b423d82aacea1f45be0b4662157984a6f629d3d40fb",
-  "rendererSHA256": "35299e20958b8121223a07adfa3a24d8899a0abc61ea7860294ae0cac89ced77",
+  "frameSHA256": "3628e66049a18aab0d87e1769708f911047f5839d8b98a1ea8358d5ee11a89d1",
+  "rendererSHA256": "de3cf1ddcca63dccd5ea658da0a2b35e130fd6931bb0cdd44145376898629f11",
   "cards": [
     {
       "cardId": 520,
@@ -327,15 +327,16 @@
       },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_314_corporate-negotiating-center.png",
-        "sha256": "ff977acf29c8b2aadea12c29578ade2ad56c3b0bee8f389e449bdbaa5ea1626b"
+        "sha256": "4c636258b3f1ea59452b26aef9bb0f51f802121c52b610ce521b766ad1afd555"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_314_corporate-negotiating-center.webp",
-        "sha256": "037eae63652ed1ab89dc9fa4046fbaf43f8fd348886782d19e8ab328e4879e3e"
+        "sha256": "e413be6610147e1f1d04cd70ada0fc26319dbe2ffe60e17c7680befaacfe1045"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_v1_314_corporate-negotiating-center-en-f24eb62ee0d79795.webp",
-        "sha256": "f24eb62ee0d79795ad0651ee3f973d417efab6c3a3f732efc8a52c482148ca44",
+        "file": "generated-corporation-nodes/onr_v1_314_corporate-negotiating-center-en-2474378e9af4b0ed.webp",
+        "sha256": "2474378e9af4b0edfed22e19d4e00166077aa7d60f5a1ef1da730f407a9b3097",
+        "byteSize": 468726,
         "layout": {
           "ruleFont": 36,
           "titleFont": 42.5,
@@ -343,13 +344,12 @@
           "bottom": 791.1999999999999,
           "limit": 977,
           "lineCount": 3
-        },
-        "byteSize": 423288
+        }
       },
       "fr": {
-        "file": "generated-corporation-nodes/onr_v1_314_corporate-negotiating-center-fr-da025d551b60f7cd.webp",
-        "sha256": "da025d551b60f7cde5fa7df1abe4f381c432904cea1498de03b45f8260bae8a3",
-        "byteSize": 421680
+        "file": "generated-corporation-nodes/onr_v1_314_corporate-negotiating-center-fr-040b150b7df94a36.webp",
+        "sha256": "040b150b7df94a368dcdb25f6bd95d23c5584519f1379866ba655e01b837c215",
+        "byteSize": 467220
       }
     },
     {
@@ -1944,15 +1944,16 @@
       },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_347_vapor-ops.png",
-        "sha256": "1032bb015e53897fd08c96bdb8bae53d49bd4c635fe346b8dd2c709ae27b1617"
+        "sha256": "d3212a9593052870ea0c73d2b02e9022e2d3debb90d89841b1c68c12c66e71b0"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_347_vapor-ops.webp",
-        "sha256": "0cb01eeb8d66210449630349ffb46579283740f0cc18ab9ca38c7fd9d796ba94"
+        "sha256": "195770dfda1f69385f19c58951293377026006f8e4f7ff2335b888354a02055b"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_v1_347_vapor-ops-en-7ecdbc859e5af7ab.webp",
-        "sha256": "7ecdbc859e5af7ab8019450f0ceb4526d494ca2e845631f30539e9ba14e4787a",
+        "file": "generated-corporation-nodes/onr_v1_347_vapor-ops-en-1b178d9fa45a0eae.webp",
+        "sha256": "1b178d9fa45a0eae5ca05514b2b1fe8dade6885e8de109f575a566ca8f9bb61b",
+        "byteSize": 468366,
         "layout": {
           "ruleFont": 33,
           "titleFont": 57,
@@ -1960,13 +1961,12 @@
           "bottom": 942.4600000000002,
           "limit": 977,
           "lineCount": 7
-        },
-        "byteSize": 491968
+        }
       },
       "fr": {
-        "file": "generated-corporation-nodes/onr_v1_347_vapor-ops-fr-52b377eed303dfc7.webp",
-        "sha256": "52b377eed303dfc776581b42e6967294ebe5f9e99eee8878953e33d9bf0b8f1a",
-        "byteSize": 487522
+        "file": "generated-corporation-nodes/onr_v1_347_vapor-ops-fr-211f1a440e02c0b7.webp",
+        "sha256": "211f1a440e02c0b73e086c64b15463218b721247551c02789313d2c202454ba6",
+        "byteSize": 471782
       }
     },
     {

@@ -6,8 +6,8 @@
   "languages": ["en", "fr"],
   "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
-  "frameSHA256": "6a892ea4fc13d8d644195b423d82aacea1f45be0b4662157984a6f629d3d40fb",
-  "rendererSHA256": "e4d4a1e82ce4726544f97bfa9224089de0148c85501123e7e6cfdc4156b95918",
+  "frameSHA256": "3628e66049a18aab0d87e1769708f911047f5839d8b98a1ea8358d5ee11a89d1",
+  "rendererSHA256": "67ecf90d0fb8ad31573f1f7f99f77f3aefe6778ac7affbd4675b76c099d9c07d",
   "cards": [
     {
       "cardId": 433,
@@ -885,15 +885,16 @@
       },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_237_data-wall.png",
-        "sha256": "56557a02ffeadb593d0180849171f2af113e03b4622a8fe24ecb7020b76cc55a"
+        "sha256": "0b4fe00f60ba83a0a0d134c6ea501861c542bb3aab023b2c213c02baaa2a6514"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_237_data-wall.webp",
-        "sha256": "57430160724fc61031cef1643e2698981380e0c67dfc00b5fb20da3dce74fb50"
+        "sha256": "1f6068fbd3d85ca88c9eff79812a9422b149f54847ab4b13b82dca339ea07118"
       },
       "en": {
-        "file": "generated-corporation-ice/onr_v1_237_data-wall-en-1beff7c8822e36ae.webp",
-        "sha256": "1beff7c8822e36ae66881e88d2ea231316eaa178f40a48f2953ea04735619c43",
+        "file": "generated-corporation-ice/onr_v1_237_data-wall-en-b71f49ba3188b0b9.webp",
+        "sha256": "b71f49ba3188b0b9b1064758a876641bb283beb1a241cec6910ecb6bb80909f4",
+        "byteSize": 704552,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -901,13 +902,12 @@
           "bottom": 252.64,
           "limit": 746,
           "lineCount": 1
-        },
-        "byteSize": 500470
+        }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_v1_237_data-wall-fr-b0516562cec27232.webp",
-        "sha256": "b0516562cec2723217ef81ebd056025b54968a82c43c7d122372edab112e6e34",
-        "byteSize": 504842
+        "file": "generated-corporation-ice/onr_v1_237_data-wall-fr-f8f35c5d10c210b0.webp",
+        "sha256": "f8f35c5d10c210b0ac05fe51baeccc5829c8b906db22980222b07a5c0654a0dd",
+        "byteSize": 708872
       }
     },
     {
@@ -3961,15 +3961,16 @@
       },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_proteus_025_homing-missile.png",
-        "sha256": "6265fb7c659e1b4aa03b4df4d1eb70826e7c5e16c8f769d0e56a2bc8d3182128"
+        "sha256": "6f2d23336683ba9478d3f69c114ebfedce98701e3379f43c04acdf4197288e78"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_025_homing-missile.webp",
-        "sha256": "50cd6d78537a1c283960ec329de9d94a5a5f542711d0d9a12ee82d52ac098469"
+        "sha256": "f479177226c509aa4c4ac443a77a9c04fd5c15ae8c767494163588677f37d705"
       },
       "en": {
-        "file": "generated-corporation-ice/onr_proteus_025_homing-missile-en-16ff0e3b2ef6ec89.webp",
-        "sha256": "16ff0e3b2ef6ec897a86f58a67070d6fab1159645152efc95a3dbd647e2aa2d8",
+        "file": "generated-corporation-ice/onr_proteus_025_homing-missile-en-dca404c36472e014.webp",
+        "sha256": "dca404c36472e0149c6639b4f052ef0db207e77c82e62c0ebc34be4105a6eb76",
+        "byteSize": 637478,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -3977,13 +3978,12 @@
           "bottom": 902.4399999999998,
           "limit": 982,
           "lineCount": 6
-        },
-        "byteSize": 411748
+        }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_proteus_025_homing-missile-fr-0e0f7fc05ee65f02.webp",
-        "sha256": "0e0f7fc05ee65f02c171d51ac6ea9988bd23d313d0dd2d7d90a821019b67f0ac",
-        "byteSize": 434048
+        "file": "generated-corporation-ice/onr_proteus_025_homing-missile-fr-558178189eb63a08.webp",
+        "sha256": "558178189eb63a08e63e99ca578e149f187dab025d21daa6e142d2ca8ff64dc2",
+        "byteSize": 648844
       }
     },
     {
