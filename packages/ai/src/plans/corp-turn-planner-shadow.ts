@@ -1,3 +1,5 @@
+import type { PunishState } from "../corp/punish/punish-types";
+import { punishExecutionForAction } from "../corp/punish/punish-route-facts";
 import { currentLegalActionsById } from "../actions/current-legal-action";
 import {
   compareCorpProjects,
@@ -1714,15 +1716,15 @@ function dispositionsForUnmaterializedSpecializedLines(params: {
     }
   }
   for (const signal of params.domain.punishCampaigns) {
-    for (const actionId of signal.actionIds ?? []) {
-      addClaim(actionId, "corp.punish_campaign", signal.evidenceCode);
-    }
-    if (signal.routeContract?.currentHeadActionId) {
-      addClaim(
-        signal.routeContract.currentHeadActionId,
-        "corp.execute_punish_sequence",
-        signal.evidenceCode,
-      );
+    for (const option of [signal, ...(signal.executionAlternatives ?? [])]) {
+      if (option.routeContract?.currentHeadActionId) {
+        const action = option.routeContract.currentHeadActionId;
+        addClaim(action, "corp.punish_campaign", option.evidenceCode);
+        addClaim(action, "corp.execute_punish_sequence", option.evidenceCode);
+      } else {
+        for (const actionId of option.actionIds ?? [])
+          addClaim(actionId, "corp.punish_campaign", option.evidenceCode);
+      }
     }
   }
   for (const signal of params.domain.ambushes) {
@@ -1915,6 +1917,20 @@ function headsForRoute(params: {
         planInstanceId: params.route.instance.instanceId,
       })
     : undefined;
+  // A single provider can offer several independent payoffs. Using its
+  // shared need as the milestone would let scalar value erase a different
+  // outcome (money vs. hardware, or another X) in the Pareto comparison.
+  const execution =
+    params.route.instance.moduleId === "corp.execute_punish_sequence"
+      ? (params.route.instance.moduleState as PunishState).signal
+      : undefined;
+  const milestone = execution?.executionAlternatives
+    ? punishExecutionForAction(
+        execution,
+        action.actionId,
+        params.input.playerView.stateVersion,
+      )!.routeContract!.routeId
+    : params.route.step.capability.capabilityId;
   const variants =
     specialized.length > 0
       ? specialized.flatMap((variant) =>
@@ -1934,7 +1950,7 @@ function headsForRoute(params: {
       : invocations.map(
           (invocation): HeadVariant => ({
             invocation,
-            nextMilestoneId: params.route.step.capability.capabilityId,
+            nextMilestoneId: milestone,
             instanceHorizon: "current_turn",
             evaluationValues: genericEvaluationValues(params.route),
             valueClaims: [],
@@ -2380,7 +2396,9 @@ function genericEvaluationValues(
   }[ownerKind ?? "turn_completion"];
   return {
     [dimension]: boundedUtility(
-      route.assessment.withinClassValue + route.stepValue,
+      (route.instance.moduleId === "corp.execute_punish_sequence"
+        ? route.stepValue
+        : route.assessment.withinClassValue) + route.stepValue,
     ),
   };
 }
@@ -3045,6 +3063,18 @@ function boundaryForCandidate(
       input.playerView.own.clicks - (candidate.costProfile.clickCost ?? 0),
     ),
   };
+  if (
+    head.moduleId === "corp.economy" &&
+    head.rootPlanModuleId === "corp.punish_campaign"
+  ) {
+    return assessTurnObservationBoundary({
+      boundaryKind: "projection_not_supported",
+      remainingActionCapacity,
+      residualTurnValueBasis: "remaining_capacity",
+      immediateOutcomeCodes: ["punish_funding_collected"],
+      uncertainty: [{ code: "punish_route_requires_current_quote" }],
+    });
+  }
   if (
     head.moduleId === "corp.economy" &&
     candidate.actionType === "activated_card_ability" &&

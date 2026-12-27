@@ -1,7 +1,4 @@
-import {
-  rankHardwareTrashOptionsByLoss,
-  visibleHardwareTrashCollateral,
-} from "../corp/defense/hardware-trash-collateral";
+import { rankPunishHardware } from "../corp/punish/punish-hardware";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import { corpInstalledHardwareTrashOperationProfile } from "./corp-canonical-card-facts";
 import { exactCurrentChoiceAction } from "./plan-bound-choice-contract";
@@ -13,8 +10,8 @@ const RUNNER_INSTALLED_MULTI_TRASH_CHOICE_SOURCE =
  * Resolves the exact public target choice opened by the Engine-certified
  * variable-X hardware-trash operation.
  *
- * Selection is deterministic by stable option identity. Card names, rules
- * text, catalog ids and printed costs are deliberately irrelevant.
+ * Recompute marginal loss on the current public options. Stable option
+ * identity only breaks ties.
  */
 export function selectedCorpHardwareTrashChoiceOptionIds(
   input: AiDecisionInput,
@@ -47,50 +44,18 @@ export function selectedCorpHardwareTrashChoiceOptionIds(
   ) {
     return undefined;
   }
-  const visibleHardwareIds = new Set(
-    (input.playerView.opponent.rig ?? [])
-      .filter(
-        (card) =>
-          card.known === true &&
-          card.owner === "runner" &&
-          card.controller === "runner" &&
-          card.type === "hardware",
-      )
-      .map((card) => card.instanceId),
-  );
-  const optionBindings = selectableOptions
-    .map((option) => ({
-      optionId: option.id,
-      cardId: typeof option.value === "string" ? option.value : undefined,
-    }))
-    .sort((left, right) => left.optionId.localeCompare(right.optionId));
-  const optionCardIds = optionBindings
-    .map((binding) => binding.cardId)
-    .filter((cardId): cardId is string => cardId !== undefined)
-    .sort();
-  const completeBinding =
-    optionBindings.every(
-      (binding) =>
-        binding.cardId !== undefined &&
-        binding.optionId === `target_${binding.cardId}` &&
-        visibleHardwareIds.has(binding.cardId),
-    ) && new Set(optionCardIds).size === optionCardIds.length;
-  if (!completeBinding) return undefined;
-  const rig = input.playerView.opponent.rig ?? [];
-  const choices = optionBindings.map((binding) => ({
-    ...binding,
-    card: rig.find((visible) => visible.instanceId === binding.cardId)!,
-  }));
-  if (
-    choices.some(
-      ({ card }) => visibleHardwareTrashCollateral(card, rig).length > 0,
+  const targets: string[] = [];
+  for (const option of selectableOptions) {
+    if (
+      typeof option.value !== "string" ||
+      option.id !== `target_${option.value}`
     )
-  )
-    return rankHardwareTrashOptionsByLoss(
-      choices,
-      rig,
-      trashCount,
-      (card) => 20 + (card.installCost ?? 0),
-    ).map((binding) => binding.optionId);
-  return optionBindings.slice(0, trashCount).map((binding) => binding.optionId);
+      return undefined;
+    targets.push(option.value);
+  }
+  return rankPunishHardware(
+    input.playerView.opponent.rig ?? [],
+    targets,
+    trashCount,
+  )?.map(({ optionId }) => optionId);
 }

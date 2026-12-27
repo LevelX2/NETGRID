@@ -101,6 +101,8 @@ export function buildBoundedCorpPunishRouteRequests(
     input.playerView.side !== "corp" ||
     input.playerView.activeSide !== "corp" ||
     input.playerView.timingPoint !== "corp_action.main" ||
+    (input.playerView.pendingChoice !== undefined &&
+      input.legalActions.every((action) => action.type === "resolve_choice")) ||
     typeof input.matchId !== "string" ||
     input.matchId.trim().length === 0
   ) {

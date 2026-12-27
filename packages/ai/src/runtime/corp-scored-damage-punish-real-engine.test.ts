@@ -2,6 +2,7 @@ import {
   applyAction,
   createGameAfterSetup,
   getLegalActions,
+  quoteCorpActionRisk,
   quoteCorpPunishRoute,
 } from "@netgrid/engine";
 import { afterEach, expect, it } from "vitest";
@@ -221,6 +222,17 @@ it("keeps an untagged runner outside the damage route", () => {
   expect(
     getLegalActions(s, "corp").some((a) => a.type === "activated_card_ability"),
   ).toBe(false);
+});
+
+it("stops a scored damage forecast at the public grip boundary", () => {
+  const state = fixture(2, true, 61);
+  const action = getLegalActions(state, "corp").find(
+    (a) => a.source === state.corp.scoreArea[0],
+  )!;
+  expect(quoteCorpActionRisk(state, action)).toMatchObject({
+    complete: false,
+    reason: "information_boundary",
+  });
 });
 
 it("projects the scored domain damage as damage with its exact capability, without credit income", () => {

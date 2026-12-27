@@ -1406,6 +1406,19 @@ Dabei dürfen die lokale Präferenz und der bisherige Vergleichswert
 zwischen verschiedenen Verwendungen zurücktreten. Ausführung einer
 festen Folge, gebundene Wertung und Zugabschluss sind geschützt.
 
+Bei `corp.punish_campaign` kann derselbe Ausführer mehrere aktuelle
+Befehle anbieten. Jeder hat ein eigenes Zwischenziel für die Suche, damit
+verschiedene Wirkungen bei gleich hohen Kosten vergleichbar bleiben.
+Eine vollständige, aktuelle Zuordnung zu Elternplan und Bedarf eröffnet
+den freien Vergleich vor der Bindung. Maestro erhält die Wirkung und
+prognostiziert jeden zugelassenen Einstieg. Der lineare Endwert erfasst
+keinen eigenen Preis für Schaden, Tags, verlorene Runner-Credits oder
+entfernte Hardware. Für solche Wirkungen bleibt der Endpreis offen.
+Die übrigen messbaren Angebote behalten ihre Plätze. Sind weniger als
+zwei messbar, kennzeichnet `unpriced_punish_effect` die Grenze.
+Ist die Referenz selbst offen, erlaubt `conditional_reference` bei
+mehreren messbaren Angeboten deren Vergleich ohne Wechsel.
+
 Der [Zugplaner](../../../packages/ai/src/plans/corp-turn-planner-shadow.ts)
 verwendet bei der Fortsetzungsprüfung zuerst den unveränderten Vorschlag.
 Auch eine erst nach der Suche bestätigte Fortsetzung sperrt den Bewerter.

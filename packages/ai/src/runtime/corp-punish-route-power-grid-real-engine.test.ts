@@ -149,7 +149,10 @@ describe("Power Grid decision-local real-Engine punish quote", () => {
       return { nativeId: option.value, id: `target_${publicInstallationOf(state, option.value)}` };
     }).sort((left, right) => left.id.localeCompare(right.id));
     expect(new Set(publicOptions.map((option) => option.id)).size).toBe(2);
-    const expectedOptionId = publicOptions[0]!.id;
+    const target = publicOptions.find(
+      (option) => state.cardInstances[option.nativeId]!.definitionId === RD_INTERFACE,
+    )!;
+    const expectedOptionId = target.id;
     const choiceInput = decisionInput(state);
     expect(choiceInput.playerView.pendingChoice?.selectionOrdering).toBe(
       "ordered",
@@ -174,9 +177,11 @@ describe("Power Grid decision-local real-Engine punish quote", () => {
     state = applyDecision(state, choiceDecision);
     expect(state.pendingChoice).toBeUndefined();
     expect(state.runner.rig.hardware).toHaveLength(hardwareBefore - 1);
-    expect(state.runner.rig.hardware).not.toContain(publicOptions[0]!.nativeId);
-    expect(state.runner.heap).toContain(publicOptions[0]!.nativeId);
-    expect(state.runner.rig.hardware).toContain(publicOptions[1]!.nativeId);
+    expect(state.runner.rig.hardware).not.toContain(target.nativeId);
+    expect(state.runner.heap).toContain(target.nativeId);
+    expect(state.runner.rig.hardware).toContain(
+      publicOptions.find((option) => option !== target)!.nativeId,
+    );
   });
 
   it.each([

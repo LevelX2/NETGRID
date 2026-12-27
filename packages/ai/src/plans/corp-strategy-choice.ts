@@ -212,6 +212,17 @@ function evaluatePaths(
   };
 }
 
+// The execution provider serves a freely comparable task until a specific
+// command is selected. Retained turns and priority obligations are checked
+// separately. Only a current, exactly delegated outcome opens this path.
+function lockedExecution(o: CorpStrategicOffer) {
+  return (
+    o.role === "execution" ||
+    (o.provider === "execution" &&
+      !(o.role === "punish" && o.punish?.route?.outcome))
+  );
+}
+
 function strategicPurpose(x: ReturnType<typeof describeStrategyLine>) {
   const o = x.option;
   // Aggregate alternative payments and tactical implementations of one task.
@@ -224,6 +235,7 @@ function strategicPurpose(x: ReturnType<typeof describeStrategyLine>) {
     o.role === "score" || o.role === "ambush" || o.role === "punish"
       ? x.binding.root
       : null,
+    o.punish?.route?.outcome,
     o.hand?.phase,
     ...(o.hand?.search ? [o.hand.search] : []),
     o.defense?.phase,
@@ -320,7 +332,7 @@ export function compareCorpStrategies(
         ? "priority"
         : main.role === "completion"
           ? "completion"
-          : main.role === "execution" || main.provider === "execution"
+          : lockedExecution(main)
             ? "locked_sequence"
             : first.priorityCoverage.violatedObligationIds.length
               ? "obligations"
@@ -465,9 +477,7 @@ export function compareCorpStrategies(
           ? "other_priority"
           : !candidateTransfer && !samePlanObligations(first, line, task)
             ? "obligations"
-            : item.option.role === "completion" ||
-                item.option.role === "execution" ||
-                item.option.provider === "execution"
+            : item.option.role === "completion" || lockedExecution(item.option)
               ? "locked_sequence"
               : h.ownsCurrentTurnScoreBudget ||
                   h.scoreWindow === "same_turn_closeout"

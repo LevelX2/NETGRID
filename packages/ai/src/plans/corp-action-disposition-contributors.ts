@@ -1442,10 +1442,17 @@ function contributeCorpActionDispositionForCandidate(
         "corp_conditional_punish_action_quote_unknown",
       );
     } else {
+      const displaced = domain.punishCampaigns.some((signal) =>
+        signal.displacedActionIds?.includes(candidate.actionId),
+      );
       add(
         candidate.actionId,
         "corp.execute_punish_sequence",
-        "corp_conditional_punish_action_has_no_feasible_campaign",
+        displaced
+          ? "corp_punish_execution_displaced_by_campaign_priority"
+          : action?.payload?.hardwareTrashByCounterTrashCount === 0
+            ? "corp_punish_hardware_no_target_selected"
+            : "corp_punish_action_without_separate_execution_order",
       );
     }
     return;
