@@ -12,16 +12,22 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Trash up to five cards from your hand.\nGain [2] for each card trashed in this way.",
+    flavorText:
+      "“The first kidney paid for the deck.\nThe second paid for the warranty.”",
     localizations: {
       fr: {
         title: "Donneur d’organes",
         rulesText:
           "Effacez jusqu’à cinq cartes de votre main.\nGagnez [2] pour chaque carte ainsi effacée.",
+        flavorText:
+          "« Le premier rein a payé le deck.\nLe second, la garantie. »",
       },
       de: {
         title: "Organspender",
         rulesText:
           "Trashe bis zu fünf Karten aus deiner Hand.\nErhalte 2 Credits für jede auf diese Weise getrashte Karte.",
+        flavorText:
+          "„Mit der ersten Niere hab ich das Deck bezahlt.\nMit der zweiten die Garantie.“",
       },
     },
   },

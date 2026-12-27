@@ -435,14 +435,14 @@
         "en": "N.E.T.O."
       },
       "file": "onr_v1_169_n-e-t-o.png",
-      "scene": "A neighborhood network library with four rotating archival drawers containing blank translucent planning and contact wafers, operated by a small clearly visible adult librarian in a soft white coat. Dense but orderly communal interior, warm amber and faded turquoise.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Delicate graphite and technical pen cross-section on faded tracing paper. Double-exposure, exact engraved shadows and thin leaking watercolour. Dreamlike. A neighborhood network library with four rotating archival drawers containing blank translucent planning and contact wafers, operated by a small clearly visible adult librarian in a soft white coat. Dense but orderly communal interior, warm amber and faded turquoise. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "scene": "Eine Nachtschwärmerin wählt aus vier beleuchteten Fächern. Was sie vom schwarzen Brett mitnimmt, muss sie bezahlen.",
+      "artPrompt": "Use case: illustration-story. Produce ONE standalone original full-bleed illustration. The eclectic printed art of 1996 Netrunner Limited and Proteus is the era reference only, imagine a new cyberpunk future as seen in 1995. All original compositions, no copied imagery. Make this legible at thumbnail size. Absolutely no letters, text, glyphs, numbers, logos, interface overlays, signature, watermark, border or card frame. Wide landscape 16:9. Final window is a center crop 676 by 528 with top fifth behind a title, so keep essential faces, gestures and details within x=24–76%, y=27–83%. Continue the setting naturally to every edge including the top quarter. A virtual bulletin board imagined as a coin operated automat diner at 4 am. Wide still scene, very graphic side-on architectural cutaway, one lonely woman in a brilliant vermilion raincoat sits at a counter on a turquoise swivel stool in a sea of midnight blue. Four bright pale cyan square serving hatches IN A ROW right in front of her in the middle distance, each hatch showcases a different black silhouette: briefcase, motorbike, telephone, key. Her hand reaching for the telephone. Small coins rest on counter. Geometric shapes reflected in a wet empty floor below, overhead pipes silhouetted above. Precise cut paper and brushed color gouache, hard artificial light. No words, no menus, no symbols outside the objects.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2026-12-27"
       },
-      "sha256": "97027854d78a12b9618c467dfc13ce1a1dae741e67b3782eef23a1e77e3b433f",
+      "sha256": "bb8a8040293bfb4b593d84c55540ced214e22b17a40207c1924a7ee188cbd3db",
       "width": 1672,
       "height": 941
     },

@@ -703,11 +703,11 @@
       "collectorNumber": "RIP-C054",
       "title": "Analyse statistique",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-c054.png",
-      "artSHA256": "daa5407cc6dfaa629fb58c17d1a9f2c6e909b0ae42a6c2cd00ffd43bef27a403",
+      "artSHA256": "2d13e77713f77f472b7e27a3d5ed144d256d779a4c6d308c0f72cf07172b8c29",
       "frenchRulesSHA256": "293731e8d778a934e82bc15052d2c179b7ac1ec946dd6a8f5e4d4453c5f142d4",
-      "printedSpecSHA256": "486e6c83c9503bbc4fe6f3d7c5e21a82d23559bb486bdd86639be159982195e2",
+      "printedSpecSHA256": "166d135b0e661eb5b558b9dc35f31c2b31ea47cf344cfbb78948e4eae5435b72",
       "file": "repeat_intrusion_patterns_rip-c054-fr-sans-titre.webp",
-      "sha256": "5ef07cc865b1a561962617feb93f39c9397cb1c4306b2b16b59ce573aa1f1a46",
+      "sha256": "5f2969a0e068b70045872b73c4ad3f21b5cc64471ed6931b170b7eab36f25dc2",
       "ruleFont": 36
     },
     {
@@ -1158,11 +1158,11 @@
       "collectorNumber": "RIP-R012",
       "title": "Ninja",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-r012.png",
-      "artSHA256": "c81e29cdc1ee6e1721b553d688b37126f404f453c9d217914ec7299eccd2266b",
+      "artSHA256": "18a904c0b1b752b957f4760fe3bbcb26221ea0f2238c099b6f1f0eedc70e404a",
       "frenchRulesSHA256": "47d32cb8338fb62c956e356c4cf23dfc594117a7de61bd179ec479d9bed53d39",
       "printedSpecSHA256": "8ea6138d3344e7d634160cd8e1cd2f710bafd9da05e6962aacd44918f15703d5",
       "file": "repeat_intrusion_patterns_rip-r012-fr-sans-titre.webp",
-      "sha256": "310c19ac29597315cb639f1bb329741bb41c2ed7c9cdcee46ae44b208c132fa4",
+      "sha256": "6941a4a4e208d07167cbb6438b90286f80dcf549aae849a07af04591768ee7a8",
       "ruleFont": 36
     },
     {
@@ -1756,11 +1756,11 @@
       "collectorNumber": "RIP-R058",
       "title": "Victoire illusoire",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-r058.png",
-      "artSHA256": "79599e4acd69740b4f23d82c0cf06ed8574967ff34f072f18fd795fdf02a4100",
+      "artSHA256": "2fd061b711e8a369d270c8e33954e6a4091bcb95021e781dc0a60ebe8a1d40db",
       "frenchRulesSHA256": "4e8b2ef8b74c84b708aad883cf02bc1a7dd80066a180156e3f09cae704a77c88",
       "printedSpecSHA256": "f0535f988e7cfb54cb9d324864356a67a5830bce8b50ef9dab2053c3d8a1d150",
       "file": "repeat_intrusion_patterns_rip-r058-fr-sans-titre.webp",
-      "sha256": "16a180886c3a8fc8af44e106365a8673317634aae6371162cfd3167a5fefcf59",
+      "sha256": "e1ec3972aa854307772b197aa18b43fd7c754edc9024407c559c518b50c41c62",
       "ruleFont": 36
     },
     {
@@ -2003,11 +2003,11 @@
       "collectorNumber": "RIP-R077",
       "title": "Wu, journaliste de la rédaction",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-r077.png",
-      "artSHA256": "0840966b1b033ee2b9e1bc092bee8160b610c8d49bc53fa1d239bec2ed6286b4",
+      "artSHA256": "99bdb6fc717f9846e29b19c3fdc5b7e6ecf416e737586266c1d409ac712b0294",
       "frenchRulesSHA256": "3794f699cbdf3a2e47ba19f80c663d3b30ccf99fb727898d83dd0d86af20f0d5",
       "printedSpecSHA256": "fc16a8f269335363f021a0e162f43276e59250dfce409d0377e8c398d54001fa",
       "file": "repeat_intrusion_patterns_rip-r077-fr-sans-titre.webp",
-      "sha256": "72b66085dcd3289609c6e155e85e24cbf8ee1c58ed09e5e2968a1bc74cdb03b9",
+      "sha256": "a9c658364f66c6f47191b9b7661e8066d07838a90351a7c9ca79f05943061b56",
       "ruleFont": 36
     }
   ]

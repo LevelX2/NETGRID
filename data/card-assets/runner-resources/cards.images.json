@@ -5,8 +5,8 @@
   "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "assetDirectory": "generated-runner-resources",
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
-  "frameSHA256": "d7ca8d459a9993c650e1a7d56f40d03a7326cae1e48a00617a7d71d7da64b9c6",
-  "rendererSHA256": "7a5709d261a015342536e7ae6ee753a384527ad9925cebafc58892a52d39dc8b",
+  "frameSHA256": "09f1e7bf439e1b7037402b9d0391597694aa267fd63e2b1fe94b9b628b1e4a41",
+  "rendererSHA256": "29ff5e3bb399878d8352acc97518259b4642231bc4b4c24dbff5e0ae649b075d",
   "cards": [
     {
       "cardId": 360,
@@ -1118,11 +1118,11 @@
       },
       "artwork": {
         "file": "art/onr_v1_169_n-e-t-o.png",
-        "sha256": "97027854d78a12b9618c467dfc13ce1a1dae741e67b3782eef23a1e77e3b433f"
+        "sha256": "bb8a8040293bfb4b593d84c55540ced214e22b17a40207c1924a7ee188cbd3db"
       },
       "de": {
-        "file": "generated-runner-resources/onr_v1_169_n-e-t-o-de-28f08ddb96f041f2.webp",
-        "sha256": "28f08ddb96f041f2c4a58bceb5cf171c4662728322ba4bc3b17b64463b525ef4",
+        "file": "generated-runner-resources/onr_v1_169_n-e-t-o-de-6b9dff3425d9d480.webp",
+        "sha256": "6b9dff3425d9d480ee399c874bc09eed44041834f96df6d825791af4745c49da",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1131,11 +1131,11 @@
           "limit": 977,
           "lineCount": 6
         },
-        "byteSize": 636266
+        "byteSize": 533954
       },
       "en": {
-        "file": "generated-runner-resources/onr_v1_169_n-e-t-o-en-700ab5847ddc9e0d.webp",
-        "sha256": "700ab5847ddc9e0dc068c6f56ce5c2aea3e5e467ef3cf76eb34d42a0b3d3555c",
+        "file": "generated-runner-resources/onr_v1_169_n-e-t-o-en-79f9cf7ccf0e7f85.webp",
+        "sha256": "79f9cf7ccf0e7f85a733ab7ec8b8904280c089ec59d4d8e91aef33384f21d627",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1144,12 +1144,12 @@
           "limit": 977,
           "lineCount": 7
         },
-        "byteSize": 640494
+        "byteSize": 538368
       },
       "fr": {
-        "file": "generated-runner-resources/onr_v1_169_n-e-t-o-fr-52f3af082c32076f.webp",
-        "sha256": "52f3af082c32076fcd0d1798736ebfcd844b7dd26200aa6d20f53eb2cb33e7fe",
-        "byteSize": 638940
+        "file": "generated-runner-resources/onr_v1_169_n-e-t-o-fr-d5a6e833a1d6d1dd.webp",
+        "sha256": "d5a6e833a1d6d1dd011b0f6335cdf355d9ff4eb67a690908a9cc030427c71d5f",
+        "byteSize": 531928
       }
     },
     {

@@ -248,11 +248,11 @@
       "collectorNumber": "019",
       "title": "Dropp™",
       "art": "data/card-assets/runner-programs/art/onr_v1_019_dropp.png",
-      "artSHA256": "38518e161e58e192e5e94f69759d68210da26b785e974858a3765b311d8f4a82",
+      "artSHA256": "5b360c56510349b9bba5bb4279d76c85527176bbc008c9caab25fbe6feb997b9",
       "frenchRulesSHA256": "ef9f041422865fc81fe7a757b7578028d997ed1e8cdcbb256887cd0e78775043",
-      "printedSpecSHA256": "46a9dd56b31b7ee26e5275aac7b9ee38003ab33f8593b2e4b56ed4420ad8f57f",
+      "printedSpecSHA256": "0144edcfb9cc457e27d50a9990c12203682e01e019187b824e42651db4bcf913",
       "file": "onr_v1_019_dropp-fr-sans-titre.webp",
-      "sha256": "b14c089c86103f4d31e9f237ddbaec9d1073eef43c98f080e65e28b29bc50292",
+      "sha256": "03a8c644f489dbbbc166b341fc0bdcce0e2161f7cdf6f3455e23e76743095a99",
       "ruleFont": 36
     },
     {
@@ -625,11 +625,11 @@
       "collectorNumber": "048",
       "title": "Poltergeist",
       "art": "data/card-assets/runner-programs/art/onr_v1_048_poltergeist.png",
-      "artSHA256": "4c94eff5d058f9c4dce38e87e030f945f21c77e7183c0e684118b1aaa5dd831f",
+      "artSHA256": "91c7c3bca424d03379b60019397cb7f5353d4cebc3b39ff205a75ca3e972ed7e",
       "frenchRulesSHA256": "15d3ab35518a376212478b7a11931c42174d243c813961791b70494b22c67b33",
-      "printedSpecSHA256": "dfb7ef46afa52ba873daef48cc89f1d2c6160d42e11460b8908cd04b9072ca95",
+      "printedSpecSHA256": "e9707526ef570347aedd5b171b7f43b7d255fcbeea5c357df6630152517e5ba5",
       "file": "onr_v1_048_poltergeist-fr-sans-titre.webp",
-      "sha256": "1787f46da725a10d2b1f0adc3f09b384329ec3fa9423f86def4857032139c4ef",
+      "sha256": "168de1bad33f425f0888330b5c38b4a8fb653941e3ecd0e6780f0e544a0f18a2",
       "ruleFont": 36
     },
     {
@@ -963,11 +963,11 @@
       "collectorNumber": "074",
       "title": "Ver",
       "art": "data/card-assets/runner-programs/art/onr_v1_074_worm.png",
-      "artSHA256": "796f1f2547d676ec9216e7cd1f53e32ead05f1f00582ac3c0157b367616110be",
+      "artSHA256": "cf4610a03bf75e600eb542313c8d78f8bb837d54e55f245be003e1678f3574c0",
       "frenchRulesSHA256": "fe0c7c0909563de7d3c98a627c2fbfa434a7b8aaa17868bdca0951ed2583599a",
-      "printedSpecSHA256": "597f9e1bd80d8a5b9ba58fdf1c305f0552f3f1655422e0717570fdcf5dfdbaac",
+      "printedSpecSHA256": "2cacfa70b32041e252290861be8d9ff6ad7108563dbcb41e6447fd57f1679614",
       "file": "onr_v1_074_worm-fr-sans-titre.webp",
-      "sha256": "eda5c913f0fe4dbdae343c9f0322b2952a4b3bcdcccbddb505ee8e8396b1e3f3",
+      "sha256": "7b40232c424dc6574fefad6562055a1014935ac1a8306082960823bfddf5fd45",
       "ruleFont": 36
     },
     {
@@ -1340,11 +1340,11 @@
       "collectorNumber": "103",
       "title": "Donneur d’organes",
       "art": "data/card-assets/runner-preps/art/onr_v1_103_organ-donor.png",
-      "artSHA256": "258539e203b7ddcd5169a72df6b55519eab03053515972989c607a1f954775ab",
+      "artSHA256": "5eb796d7ad505fec5ab2eebc61fdf23e1abe00a03b1d8d54c25e15292c3a1dc6",
       "frenchRulesSHA256": "dc66b8208593b35689a7891d28e6aed3f2c0e1b0ff357076ec840972b5cd7f40",
-      "printedSpecSHA256": "06c446fa7815cc251f45cd8f47821a44546e57852d2196098a0a6cf1f95407fb",
+      "printedSpecSHA256": "a894691256cd40e9ff3a324717c6a906ee9b392e35f75bee760ba434bbb70cfc",
       "file": "onr_v1_103_organ-donor-fr-sans-titre.webp",
-      "sha256": "42125f7a4260c70c4d4345955a1f61c9c4e76caa9ba21aae1fa46b577ec675e0",
+      "sha256": "9c3689336c566fc80004627daa4f32f78d45299323797af7bf5cecea8615a7b6",
       "ruleFont": 36
     },
     {
@@ -1509,11 +1509,11 @@
       "collectorNumber": "116",
       "title": "Refonte génétique intégrale",
       "art": "data/card-assets/runner-preps/art/onr_v1_116_total-genetic-retrofit.png",
-      "artSHA256": "c0e55e85376b4a82551fc5300d5f8ee8308753f127362ea74229c74416c882a2",
+      "artSHA256": "450aa31864ba6dbde2686838d26f75407e21a50023d5caa7a651d373aa2798f3",
       "frenchRulesSHA256": "833d8bd03c31f902be7166d9804bd06fa77501ea80cca4c20edd70b6dd2337ac",
-      "printedSpecSHA256": "41a5781668c90da03dfdaabf2284392ed77636cce29cba791ef05a2f90ecaaca",
+      "printedSpecSHA256": "c26999cdb79d3fde7122f170b2597f220dc59f6f6867fbfa0354ad6cf1666e22",
       "file": "onr_v1_116_total-genetic-retrofit-fr-sans-titre.webp",
-      "sha256": "7f859f27a4b524ff42778b08e7af12acb64cc321aa1ef1a4a78398f665ac41c1",
+      "sha256": "1995aa7c529acbeb5cf90eeeec58e42d6d45cebb662a1367cffdc0b2170cb9c0",
       "ruleFont": 36
     },
     {
@@ -2198,11 +2198,11 @@
       "collectorNumber": "169",
       "title": "N.E.T.O.",
       "art": "data/card-assets/runner-resources/art/onr_v1_169_n-e-t-o.png",
-      "artSHA256": "97027854d78a12b9618c467dfc13ce1a1dae741e67b3782eef23a1e77e3b433f",
+      "artSHA256": "bb8a8040293bfb4b593d84c55540ced214e22b17a40207c1924a7ee188cbd3db",
       "frenchRulesSHA256": "e3c00df784075cd35f02099d0cfdaf4be54aad9cb835bff8dc13413342771d6c",
       "printedSpecSHA256": "e748baa6ec1ea28b30ca2d56b3adca002f7d19ce9e7f82ce7d3c037b1d99ed09",
       "file": "onr_v1_169_n-e-t-o-fr-sans-titre.webp",
-      "sha256": "31765dbe891b4a5a99267d9f3699801e7ac0009c20397edca63c82356857539e",
+      "sha256": "5ddc3ae2e31586960264281e87ecb48662b64e31e0bc129acc22975a72eebae2",
       "ruleFont": 36
     },
     {
@@ -4278,12 +4278,12 @@
       "collectorNumber": "329",
       "title": "Société d’investissement",
       "art": "data/card-assets/localized/de/art/onr_v1_329_investment-firm.png",
-      "artSHA256": "049fed073c1dbd7c790b1666cd65180e172ee76760af5ae2f456e3f27a396f00",
+      "artSHA256": "e28a663392e9b2471224eac5aa7efee31d597206d9db0ad9c5f657526d79e9c9",
       "frenchRulesSHA256": "28816b03c9bad3575afffda755210dcb8712e34264086b16d26a8971ccc3b428",
       "printedSpecSHA256": "7b09aeb746ec497b4b974cf9fe735cfba18ba09904446009d84af64617dd7a5b",
       "file": "onr_v1_329_investment-firm-fr-sans-titre.webp",
-      "sha256": "11c434d0b34d9d03085bf9155b89d7fc5f2c1c087576b9cd8b3107bba375acc3",
-      "ruleFont": 33
+      "sha256": "34e5e80d18882b7f1c7ed56a977e6bb0fdfa7c975968406816e5aaf5adce5e63",
+      "ruleFont": 34.5
     },
     {
       "cardDefinitionId": 542,

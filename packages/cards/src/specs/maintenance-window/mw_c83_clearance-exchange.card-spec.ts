@@ -12,6 +12,8 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Once per turn, you may spend 1 action to discard 1 card from HQ, gain 2 credits, and draw 1 card.",
+    flavorText:
+      "“What’ll you give me for my customer data?”\n“We’ve already got it.”",
     capabilityText: [
       {
         capabilityKey: capabilityKey("discard_hq_gain_credits_then_draw"),
@@ -23,10 +25,12 @@ export const cardSpec = {
         title: "Bourse de liquidation",
         rulesText:
           "Une fois par tour, vous pouvez dépenser 1 action pour défausser 1 carte du HQ, gagner 2 crédits, puis piocher 1 carte.",
+        flavorText: "« Combien pour mes données perso ? »\n« On les a déjà. »",
         capabilityText: [
           {
             capabilityKey: capabilityKey("discard_hq_gain_credits_then_draw"),
-            actionLabel: "Défausser 1 carte du HQ, gagner 2 crédits, puis piocher 1 carte",
+            actionLabel:
+              "Défausser 1 carte du HQ, gagner 2 crédits, puis piocher 1 carte",
           },
         ],
       },
@@ -34,6 +38,8 @@ export const cardSpec = {
         title: "Restpostenbörse",
         rulesText:
           "Einmal pro Zug darfst du für 1 Aktion 1 Karte aus HQ abwerfen, 2 Credits erhalten und 1 Karte ziehen.",
+        flavorText:
+          "„Was krieg ich für meine Kundendaten?“\n„Die haben wir schon.“",
         capabilityText: [
           {
             capabilityKey: capabilityKey("discard_hq_gain_credits_then_draw"),

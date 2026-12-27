@@ -356,18 +356,17 @@
     {
       "id": "cm-c027",
       "cardId": "card:cm-c027",
-      "artifactRevisionId": "c59ad6ee-1d3c-4bf3-962c-1e9dcd5355b5",
-      "artifactHash": "e89b54e2804b27fabf943dc9aeb063872bdd155dd813083df2104b6396fbb8d1",
       "printingId": "chrysalid_matrix_cm-c027",
       "title": {
-        "de": "Little Blinking Light",
+        "de": "Kleines Blinklicht",
         "en": "Little Blinking Light"
       },
       "file": "chrysalid_matrix_cm-c027.png",
-      "sha256": "8610fcb2b778c9704a7f6dd7604e1ebeae88182d14caa45be7ff61988ce01096",
+      "sha256": "070c8627763ffd9a4bd76a8c1dcc5536718250ddd1ac1790954d5a98fabc6f6d",
       "width": 1672,
       "height": 941,
-      "prompt": "Use case: stylized-concept. Asset type: original raster illustration for a cyberpunk tabletop card.\nOriginal NETGRID tabletop card illustration, stylized concept art, painterly mid-1990s cyberpunk energy, bold saturated graphic color planes, a clear sharply readable foreground silhouette, theatrical light–dark contrast, sparse spatial background. The image is illustration only, free of any letters, digits, logos, markings, frames, typography, UI, watermark or official game imagery. No human faces unless explicitly requested. Keep the highest quarter a natural continuation of setting; no banner and no key subject there. Essential subject information must survive a crop by the card frame.\nScene: Wide landscape 16:9 for a sentry. A tiny but bold single blinking red beacon set into the massive face of a shadowed graphite service panel, seen at a low angle. A strong triangular red spill and one concentric cyan diagnostic ripple make the thumb-sized signal the unmistakable subject in miniature. Upper part shows the service-panel seam naturally receding, simple sparse lines, lower main light."
+      "prompt": "Use case: illustration-story. Produce ONE standalone original full-bleed illustration. The eclectic printed art of 1996 Netrunner Limited and Proteus is the era reference only, imagine a new cyberpunk future as seen in 1995. All original compositions, no copied imagery. Make this legible at thumbnail size. Absolutely no letters, text, glyphs, numbers, logos, interface overlays, signature, watermark, border or card frame. Wide landscape 16:9. Final window is a center crop 676 by 522 with top fifth behind a title, so keep essential faces, gestures and details within x=24–76%, y=27–83%. Continue the setting naturally to every edge including the top quarter. In virtual space, eye level absurd reversal of scale. A massive hulking blue steel robotic rhinoceros charging left has buckled embarrassingly to its knees, its oversized spiral drill horn broken in two against the TINIEST brilliant red blinking lamp on a little black stem. Place the little lamp and the cracked tip close together in the center. The huge lowered rhino head fills middle right, orange sparks between the snapped sections, dark gouges on a pale industrial tiled floor. Powder yellow blank horizon, a long purple shadow. Hand inked European sci-fi satire, crisp blue cel shadows and expressive distortion, strong spare silhouette.",
+      "source": "card-spec"
     },
     {
       "id": "cm-c028",
@@ -539,18 +538,17 @@
     {
       "id": "cm-r007",
       "cardId": "card:cm-r007",
-      "artifactRevisionId": "ce5a16b0-e552-4aed-b03c-385a898455ca",
-      "artifactHash": "eb8bbf3cddc5d1cec5029ae970f4da5e467153c240e494bff8cc7d9faad43989",
       "printingId": "chrysalid_matrix_cm-r007",
       "title": {
-        "de": "Snowball in Beta",
+        "de": "Snowball (Beta)",
         "en": "Snowball in Beta"
       },
       "file": "chrysalid_matrix_cm-r007.png",
-      "sha256": "63bc21f46572c38ab35d570ae396f348abef8c8730ad10f47c7510dbb2c7d6b8",
+      "sha256": "e0b52466326cc81b3a533ce545fb6819f5236a0229ff8ce5fe6c8c550df06db2",
       "width": 1672,
       "height": 941,
-      "prompt": "Use case: stylized-concept. Asset type: original raster illustration for a cyberpunk tabletop card.\nOriginal NETGRID tabletop card illustration, stylized concept art, painterly mid-1990s cyberpunk energy, bold saturated graphic color planes, a clear sharply readable foreground silhouette, theatrical light–dark contrast, sparse spatial background. The image is illustration only, free of any letters, digits, logos, markings, frames, typography, UI, watermark or official game imagery. No human faces unless explicitly requested. Keep the highest quarter a natural continuation of setting; no banner and no key subject there. Essential subject information must survive a crop by the card frame.\nScene: Wide landscape 16:9 runner program artwork. Centered low, a luminous faceted white-cyan core rolls along a violet data lane, accumulating bright cobalt and peach polygon fragments as it passes. A simple trail marks earlier small states in perspective. Dark ultramarine ground, broad color planes, a few lane marks, natural continuation to the top edge; do not make a literal winter landscape."
+      "prompt": "Create one original full-bleed piece of visual art for the eclectic 1996 cyberpunk Netrunner Limited and Proteus card illustration tradition, invent everything, no copying. Match the exact medium specified below. Wide landscape 16:9. The sides and top fifth will be cropped for a 676x528 window. Keep key shapes in x=22-78%, y=26-86%. Continue environment to all edges. No words, lettering, numerals, logos, interface, frame, signature or border. Pure late 1970s computer pen plotter art. A SINGLE rolling ball evoked by hundreds of very precise nested curved orange and black pen line loops, growing from a long thin curling trail that snakes toward it from the distant upper right. Drawn with black rapidograph and a second safety orange plotter pen on warm unprinted ivory paper. Ball dominant at center and a little below center. It rolls down a tilted plane composed of undulating mathematical contour lines, which are pulled up to join the ball like a thread being wound. Actual generative geometric plotter aesthetics, technical, economical, intricate moiré, sparse unmarked white spaces. Pure thin ink lines, no shading, no visible computer.",
+      "source": "card-spec"
     },
     {
       "id": "cm-r008",

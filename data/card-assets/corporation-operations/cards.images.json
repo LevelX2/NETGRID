@@ -1384,7 +1384,7 @@
         "de": "Datensieber",
         "fr": "Tamiseurs de données"
       },
-      "printedSpecSHA256": "a8e329129300e1ef8968289bfab0cb5afd450450fb801bab096d0792d3994990",
+      "printedSpecSHA256": "ceb4bcf4660bf64d8cc03d4af597f23776089a2d7de98fb5e103abf502edc1c9",
       "rulesTextSHA256": "f4cd332c67b37a20b16e23079dd8b1112fc178b462b2453bb4e3842fd184ba8d",
       "subtypes": [],
       "frame": {
@@ -1396,15 +1396,15 @@
       },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_proteus_048_data-sifters.png",
-        "sha256": "4f3e44ccb0cc32b71de0e823a7223d045e00a1887841d99fb5a7ecd528c188a9"
+        "sha256": "813df7a2bf2cb5e90d06462bb074dd7dc8e10021a3428bdf5a084d8b16807d9d"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_048_data-sifters.webp",
-        "sha256": "d94e940b57f855f0fa2164382f0b575351eb5e86372a37cc46bbe684d3666688"
+        "sha256": "45b964e15c888714f6fd40a35ff4b190e5e63698b6fa4864b21c6b3d716addca"
       },
       "en": {
-        "file": "generated-corporation-operations/onr_proteus_048_data-sifters-en-3a74109d11bb0160.webp",
-        "sha256": "3a74109d11bb0160a354ef06056091faf5720a5099f253ae44f58bae7b2f6f77",
+        "file": "generated-corporation-operations/onr_proteus_048_data-sifters-en-dea33f71fd082414.webp",
+        "sha256": "dea33f71fd08241489189032a701ed8b2ca79e04194d26b9631b6445252aca9f",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1413,13 +1413,15 @@
           "limit": 957,
           "lineCount": 3
         },
-        "byteSize": 565594
+        "byteSize": 638528
       },
       "fr": {
-        "file": "generated-corporation-operations/onr_proteus_048_data-sifters-fr-3ecf6375af315bae.webp",
-        "sha256": "3ecf6375af315bae352416a62b4d5be4b662a978f6d377b541d3ca2b10e12db6",
-        "byteSize": 571126
-      }
+        "file": "generated-corporation-operations/onr_proteus_048_data-sifters-fr-36aaf9de1ff9ca5f.webp",
+        "sha256": "36aaf9de1ff9ca5fbe3def067c8546d91d0e1450ea807d6bcdd44cc8901c32cc",
+        "byteSize": 641444
+      },
+      "flavorText": "“The eraser has fingerprints on it.”",
+      "flavorTextSHA256": "e7381fe27c36491a71b67212f18949002f4e00fb23228c2a345037ad8ca55b6d"
     },
     {
       "cardId": 107,

@@ -12,16 +12,19 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Put [2] on Poltergeist when it is installed. Use these bits only to pay for trashing nodes. If you use any of these bits, replace them at the start of your next turn.",
+    flavorText: "“Did that chair just quit?”",
     localizations: {
       fr: {
         title: "Poltergeist",
         rulesText:
           "Lorsque vous installez Poltergeist, placez-y [2]. N’utilisez ces crédits que pour payer l’effacement de nœuds. Si vous utilisez de ces crédits, reconstituez-les au début de votre prochain tour.",
+        flavorText: "« La chaise vient de démissionner ? »",
       },
       de: {
         title: "Poltergeist",
         rulesText:
           "Lege beim Installieren [2] auf Poltergeist. Nutze sie nur, um Nodes zu trashen. Verwendete Credits werden zu Beginn deines nächsten Zuges aufgefüllt.",
+        flavorText: "„Hat der Stuhl eben gekündigt?“",
       },
     },
   },
