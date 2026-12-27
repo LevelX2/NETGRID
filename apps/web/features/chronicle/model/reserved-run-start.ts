@@ -6,6 +6,21 @@ import { chronicleServerLabel } from "./chronicle-public-location";
 import { chronicleResourceSacrificeRemoteRun } from "./resource-sacrifice-remote-run";
 import type { ChronicleContext, ChronicleTranslate } from "./types";
 
+export function runOnlyActionReceipt(
+  p: PublicGameEvent["publicPayload"],
+  { cardPresentationsById, translate: t }: Omit<ChronicleContext, "side"> & { translate: ChronicleTranslate },
+) {
+  const mandatory = p.mandatoryRunOnlyAction === true;
+  const id = mandatory ? p.mandatoryRunSourceDefinitionId : p.sourceDefinitionId;
+  const source = publicCardTitle(cardDefinitionIdValue(id), cardPresentationsById);
+  if (!source) throw Error("chronicle_run_action_source_missing");
+  if (mandatory) return t("details.mandatoryRunOnlyReceipt", { source });
+  const limit = p.runSpendingCap;
+  if (typeof limit !== "number" || !Number.isSafeInteger(limit) || limit < 0)
+    throw Error("chronicle_run_action_limit_missing");
+  return t("details.limitedRunOnlyReceipt", { source, limit });
+}
+
 /** The grant is spent on the declared fort. A die can change the attacked
  * fort afterwards. Present the grant before any roll or immediate result. */
 export function reservedRunStartTitle(

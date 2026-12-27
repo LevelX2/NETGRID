@@ -760,6 +760,16 @@ beide sichtbar. Beim Programm für verschiedene Forts gelten Nummer und
 Restzahl für die Ansage. Ein alleinstehender Hinweis oder ein anderer
 Run-Kopf lässt die vollständige Ortsangabe im Text stehen.
 
+Die reine Run-Aktion wird erst nach Abschluss einer etwaigen
+Finanzierung als genutzt gemeldet. Die öffentliche Fähigkeit
+`gain_run_only_action` belegt zusammen mit `mandatoryRunOnlyAction`
+und `mandatoryRunSourceDefinitionId` die Pflichtaktion. Für die
+freiwillige Zusatzaktion gelten `sourceDefinitionId` und das
+gemeinsame Limit `runSpendingCap` für Icebreaker und Link-Erhöhungen.
+Die Reihenfolge ist Aufpreis, Nutzung der Zusatzaktion, gegebenenfalls
+Wurf. Ein Kartenname im Aktionslabel belegt
+keine Zusatzaktion.
+
 Beim Run-Paar am Zugende erhält jeder Start einen eigenen Kopf, auch
 wenn beide Runs dasselbe Fort angreifen. Die Ordnungszahl bleibt beim
 Start und beim getrennten Ergebnis sichtbar. Bei einem sofortigen Ende

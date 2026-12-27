@@ -519,22 +519,35 @@ describe("formatChronicleEvent", () => {
     },
   );
 
+  it("does not derive a grant or limit from a run label", () => {
+    const event = makeEvent("start_run", {
+      label: "Wilson-Run auf HQ", serverLabel: "HQ",
+    });
+    expect(formatChronicleEvent(event, "corp").title).not.toContain("Wilson");
+    expect(() => formatChronicleEventWithoutCatalog(makeEvent("start_run", {
+      abilityId: "gain_run_only_action", serverId: "hq", sourceDefinitionId: 399,
+    }), "corp", { cardPresentationsById: { 399: { title: "Test" } } }))
+      .toThrow("chronicle_run_action_limit_missing");
+  });
+
   it("labels Wilson runs without adding cap details to chronicle chips", () => {
-    const item = formatChronicleEvent(
+    const item = formatChronicleEventWithoutCatalog(
       makeEvent("start_run", {
         actor: "runner",
         aiReasonCode: "runner.run_only_action.preferred",
-        label: "Wilson-Run auf HQ",
-        serverLabel: "HQ",
-        runnerAbility: "gain_run_only_action",
-        runOnlyAction: true,
+        serverId: "hq",
+        abilityId: "gain_run_only_action",
+        sourceDefinitionId: 399,
         runSpendingCap: 3,
       }),
       "corp",
+      { cardPresentationsById: { 399: { title: "Wilson, Runner-Lehrling" } } },
     );
 
     expect(item.title).toContain("Runner-KI");
-    expect(item.title).toContain("Wilson-Run auf HQ");
+    expect(item.title).toContain("Run auf HQ");
+    expect(item.title).toContain("Zusatzaktion von Wilson, Runner-Lehrling");
+    expect(item.title).toContain("3 Credits");
     expect(item.chips).toEqual(expect.arrayContaining(["Runner", "KI", "Run", "HQ"]));
     expect(item.chips).not.toContain("Wilson");
     expect(item.chips).not.toContain("Limit 3 Credits");

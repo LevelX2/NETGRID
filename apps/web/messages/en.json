@@ -4310,6 +4310,8 @@
       "iceTrashProtectionPrevented": "{source} paid {credits} credits and prevented the trash of {target}.",
       "iceTrashProtectionTrashed": "Corp allowed {cause} to trash {target}.",
       "iceTrashProtectionRezzedThenTrashed": "{source} rezzed for {credits} credits. {cause} trashed {target}.",
+      "limitedRunOnlyReceipt": "Used the extra action from {source}. Limit of {limit, plural, one {# credit} other {# credits}} in total for icebreakers and Link increases.",
+      "aiChip": "AI",
       "mandatoryRunOnlyReceipt": "Used the required run action from {source}.",
       "selectiveVirusRemovalStart": "{source}: paid {credits} credits before the mandatory draw, without using an action. Choose up to two Virus counters.",
       "selectiveVirusRemovalMain": "{source}: paid {credits} credits and used one action. Choose up to two Virus counters.",

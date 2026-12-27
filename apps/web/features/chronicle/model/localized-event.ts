@@ -1,5 +1,5 @@
 import { cardRunOpening } from "./card-run-opening";
-import { reservedRunStartTitle } from "./reserved-run-start";
+import { reservedRunStartTitle, runOnlyActionReceipt } from "./reserved-run-start";
 import { runStartFunding } from "./run-credit-payment";
 import { paymentSupport } from "./payment-support";
 import { breakerPauseTitle, breakerPause } from "./breaker-payment";
@@ -883,6 +883,10 @@ export function formatSemanticChronicleEvent(
     );
   }
   if (titleKey === "event.runStarted") {
+    if (opening?.runOnly) {
+      if (isAi) detailChips.push(translate("details.aiChip"));
+      if (!groupedTarget) detailChips.push(server);
+    }
     if (declared)
       explicitTitle = translate("event.runDeclared", {
         subject: titleSubject, server: semanticServerLabel(declared, translate),
@@ -1213,6 +1217,7 @@ export function formatSemanticChronicleEvent(
       reportedTraceTrash: tracePayment?.reportsSourceTrash === true,
       rezPaymentPresentedInTitle: reportedRezPayment || runRezSurcharge !== undefined,
       ...(reportedInstallCost !== undefined ? { reportedInstallCost } : {}),
+      ...(opening?.runOnly ? { runActionReceipt: runOnlyActionReceipt(payload, context) } : {}),
       ...(opening?.roll ? { runStartRoll: opening.roll } : {}),
       ...(runStartTollOffer ? { runStartTollOffer } : {}),
       replaceGenericTitle:
@@ -1262,16 +1267,6 @@ export function formatSemanticChronicleEvent(
   const serviceDetails = archiveServiceChronicle(event, context);
   if (serviceDetails.length)
     supplemented.title += " " + serviceDetails.join(" ");
-  if (
-    payload.mandatoryRunOnlyAction === true &&
-    actionType === "start_run" &&
-    !runStartFunding(actionType, payload)
-  ) {
-    const id = cardDefinitionIdValue(payload.mandatoryRunSourceDefinitionId);
-    const source = publicCardTitle(id, context.cardPresentationsById);
-    if (source)
-      supplemented.title += ` ${translate("details.mandatoryRunOnlyReceipt", { source })}`;
-  }
   if (pair?.outcomes.length) supplemented.title += " " + pair.outcomes.join(" ");
   if (!pair && opening?.ended && opening.roll?.dieRoll !== 3)
     supplemented.title += " " + translate(

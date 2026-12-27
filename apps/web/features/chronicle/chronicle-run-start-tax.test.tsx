@@ -1,3 +1,6 @@
+import { rollDeterministicDie } from "../../../../packages/engine/src/game/state/draw-random";
+import { RandomPurposeCode } from "@netgrid/shared";
+import { resource } from "../../../../tests/chrysalid-matrix/headmaster/fixture";
 import { hardwiredFixture } from "../../../../tests/chrysalid-matrix/hardwired-customization/fixture";
 import * as atlas from "../../../../tests/maintenance-window/atlas/fixture";
 import { listPublicCardViews } from "@netgrid/cards/server";
@@ -131,6 +134,34 @@ function check(
       ).replace(/\.$/u, "");
       expect(item).toContain(amount === 2 ? "2 × " + tax : tax);
       expect(item.split(payment)).toHaveLength(2);
+      const taxLine = normalize(
+        translate("event.runStartTax", {
+          sources: amount === 2 ? "2 × " + tax : tax,
+          payment,
+        }),
+      );
+      const grant = final.publicPayload.abilityId === "gain_run_only_action"
+        ? cardPresentationsById[final.publicPayload.sourceDefinitionId as number]!.title : undefined;
+      const checkGrant = (text: string) => {
+        if (!grant) return;
+        expect(text.split(grant), text).toHaveLength(2);
+        expect(text).toContain(taxLine);
+        expect(text.indexOf(grant), text).toBeGreaterThan(text.indexOf(taxLine) + taxLine.length - 1);
+        const roll = cardPresentationsById[1308]?.title;
+        if (roll) expect(text.indexOf(roll), text).toBeGreaterThan(text.indexOf(grant));
+      };
+      if (grant) {
+        checkGrant(item);
+        if (pending)
+          expect(title(pending)).not.toMatch(/Pflichtaktion|Zusatzaktion|required run action|extra action|action supplémentaire|piratage obligatoire/iu);
+        if (side !== "observer") {
+          const cue = deriveOpponentActionCues({
+            viewerSide: side, playerView: getPlayerView(after, side), events: [final],
+            includeOwnActions: true, translate, contextByEventId: { [final.eventId]: ctx },
+          })[0]!;
+          checkGrant(normalize(cue.title));
+        }
+      }
       let lossLine: string | undefined;
       if (loss !== undefined) {
         expect(final.publicPayload.runStartLossApplied).toBe(loss);
@@ -254,6 +285,7 @@ function check(
           ),
         );
         expect(text).toContain(tax);
+        checkGrant(text);
         const { prepaidRunPaymentPending, serverId } = final.publicPayload;
         if (prepaidRunPaymentPending === false ||
             final.publicPayload.protectedRunEncounterStrengthIncrease !== undefined) {
@@ -269,12 +301,6 @@ function check(
           expect(text.indexOf(success)).toBeGreaterThan(text.indexOf(payment));
         }
         // Chiba's activation can cost exactly as much as the subsequent run.
-        const taxLine = normalize(
-          translate("event.runStartTax", {
-            sources: amount === 2 ? "2 × " + tax : tax,
-            payment,
-          }),
-        );
         expect(text.split(taxLine)).toHaveLength(2);
         if (pending) {
           expect(text).not.toMatch(/steht noch aus|pending|reste à effectuer/u);
@@ -512,56 +538,75 @@ it("charges the run before offering Atlas", () => {
   check(initial, state, 1);
 });
 
-it("consumes the mandatory grant only once, after funding", () => {
-  const f = hardwiredFixture({ clicks: 2 });
-  addCorpCardToHqForTest(f.state, 544, "mandatory-tax");
-  const tax = putCorpRootInRemote(f.state, 544);
-  f.state.cardInstances[tax]!.rezzed = f.state.cardInstances[tax]!.faceup =
-    true;
-  const bank = "mandatory-chiba";
-  addRunnerHandCard(f.state, bank, 191);
-  const before = apply(
-    f.state,
-    getLegalActions(f.state, "runner").find(
-      (a) => a.type === "install_card" && a.source === bank,
-    )!,
-  );
-  before.runner.credits = 1;
-  const offer = getLegalActions(before, "runner").find(
-    (a) =>
-      a.payload?.mandatoryRunOnlyAction === true &&
-      a.payload?.serverId === "hq",
-  )!;
-  const pending = apply(before, offer);
-  expect(
-    pending.runnerTurnFlags?.runOnlyActionUsedSourceIdsThisTurn ?? [],
-  ).not.toContain(f.source);
-  const supported = apply(
-    pending,
-    getLegalActions(pending, "runner").find((a) => a.source === bank)!,
-  );
-  const started = apply(
-    supported,
-    getLegalActions(supported, "runner").find(
-      (a) => a.actionId === offer.actionId,
-    )!,
-  );
-  expect(started.runnerTurnFlags?.runOnlyActionUsedSourceIdsThisTurn).toContain(
-    f.source,
-  );
-  const cardPresentationsById = {
-    1050: { title: "Hardwired" },
-    544: { title: "Tax" },
-  };
-  for (const side of ["corp", "runner"] as const) {
-    const events = getPlayerView(started, side).publicEvents.slice(-3);
-    const title = (i: number) =>
-      formatChronicleEvent(events[i]!, side, { cardPresentationsById }).title;
-    expect(title(0)).not.toContain("Pflichtaktion von Hardwired genutzt");
-    expect(title(2)).toContain("Pflichtaktion von Hardwired genutzt");
-  }
-  check(before, started, 1);
-});
+it.each([1050, 399].flatMap(id => [false, true].map(roll => ({ id, roll }))))(
+  "consumes the run-only grant from $id only once, after funding (roll $roll)", ({ id, roll }) => {
+    const f = hardwiredFixture({ clicks: 2, installed: id === 1050 });
+    const source = id === 1050 ? f.source! : resource(f.state, id, "limited");
+    const receipt = id === 1050 ? "Pflichtaktion von Hardwired genutzt" : "Zusatzaktion von Wilson genutzt";
+    addCorpCardToHqForTest(f.state, 544, "mandatory-tax");
+    const tax = putCorpRootInRemote(f.state, 544);
+    f.state.cardInstances[tax]!.rezzed = f.state.cardInstances[tax]!.faceup =
+      true;
+    if (roll) {
+      f.state.runnerCyberPsychosis = { sourceDefinitionId: 1308, markers: 1 };
+      // Install, open payment, accept support, then start the run.
+      const purpose = [RandomPurposeCode.CyberPsychosisRunDie, 1308, f.state.stateVersion + 4] as const;
+      for (let n = 0; n < 80; n++) {
+        f.state.seed = "grant-funded-" + n;
+        if (rollDeterministicDie(structuredClone(f.state), purpose) === 2) break;
+      }
+    }
+    const bank = "mandatory-chiba";
+    addRunnerHandCard(f.state, bank, 191);
+    const before = apply(
+      f.state,
+      getLegalActions(f.state, "runner").find(
+        (a) => a.type === "install_card" && a.source === bank,
+      )!,
+    );
+    before.runner.credits = 1;
+    const offer = getLegalActions(before, "runner").find(
+      (a) =>
+        a.payload?.runOnlyAction === true && a.source === source &&
+        a.payload?.serverId === "hq",
+    )!;
+    const pending = apply(before, offer);
+    expect(
+      pending.runnerTurnFlags?.runOnlyActionUsedSourceIdsThisTurn ?? [],
+    ).not.toContain(source);
+    const supported = apply(
+      pending,
+      getLegalActions(pending, "runner").find((a) => a.source === bank)!,
+    );
+    const started = apply(
+      supported,
+      getLegalActions(supported, "runner").find(
+        (a) => a.actionId === offer.actionId,
+      )!,
+    );
+    expect(started.runnerTurnFlags?.runOnlyActionUsedSourceIdsThisTurn).toEqual([source]);
+    if (roll) {
+      expect(started.eventLog.at(-1)!.publicPayload.resolvedEffects).toContainEqual(
+        expect.objectContaining({ reason: "cyber_psychosis_run_die", dieRoll: 2 }),
+      );
+    }
+    if (id === 399) expect(started.run?.runActionSpendingCap?.limit).toBe(3);
+    const cardPresentationsById = {
+      1050: { title: "Hardwired" },
+      399: { title: "Wilson" },
+      1308: { title: "Cyber" },
+      544: { title: "Tax" },
+    };
+    for (const side of ["corp", "runner"] as const) {
+      const events = getPlayerView(started, side).publicEvents.slice(-3);
+      const title = (i: number) =>
+        formatChronicleEvent(events[i]!, side, { cardPresentationsById }).title;
+      expect(title(0)).not.toContain(receipt);
+      expect(title(2).split(receipt)).toHaveLength(2);
+    }
+    check(before, started, 1);
+  },
+);
 
 it.each([0, 2])(
   "limits a loss of three to the available %i credits, even without a start tax",

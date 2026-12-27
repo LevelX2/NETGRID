@@ -34,12 +34,13 @@ export function cardRunOpening(event: PublicGameEvent) {
   const restriction = direct ? current.find(e =>
     e.kind === "start_run" && e.reason === "restricted_run_nontrace_damage_started",
   ) : undefined;
+  const runOnly = direct && p.abilityId === "gain_run_only_action";
   const reserved = direct && (
     restriction !== undefined || p.distinctFortRunProgrammeStage === "run_started" ||
     p.storedAccessTrashStage === "run_started" ||
     (p.strengthMarkerCentralRun !== undefined && p.strengthMarkerCentralRun.stage !== "banked") ||
     (p.resourceSacrificeRemoteRun !== undefined && p.resourceSacrificeRemoteRun.stage !== "banked")
   );
-  return { start, roll, redirectedFrom, reserved, restriction, ended: start?.endedRun === true ||
+  return { start, roll, redirectedFrom, runOnly, reserved, restriction, ended: start?.endedRun === true ||
     (direct && p.result === "ended") };
 }

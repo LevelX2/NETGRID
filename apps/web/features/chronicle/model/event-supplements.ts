@@ -65,6 +65,7 @@ export function chronicleEventSupplement(
     replaceGenericTitle: boolean;
     rezPaymentPresentedInTitle?: boolean;
     reportedInstallCost?: number;
+    runActionReceipt?: string;
     runStartRoll?: PublicResolvedGameEffect;
     runStartTollOffer?: string;
     reportedTraceTrash?: boolean;
@@ -93,6 +94,8 @@ export function chronicleEventSupplement(
   const runStartOutcomes = (p.actionType ?? event.type) === "jack_out"
     ? []
     : runCreditPaymentText(event, name, t);
+  // The run tax is collected before the extra action is spent, even on resumption.
+  if (presentation.runActionReceipt) runStartOutcomes.push(presentation.runActionReceipt);
   const activation = activatedRun(event);
   const activatedSource = activation && name(activation.source);
   const loss = runStartLoss(event);

@@ -1,3 +1,4 @@
+import { keepOnlyCorpArchivesCards } from "../../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView } from "@netgrid/engine";
 import type { GameState } from "@netgrid/shared";
@@ -6,8 +7,9 @@ import { createTranslator } from "use-intl/core";
 import { IntlProvider } from "use-intl/react";
 import { expect, it } from "vitest";
 import {
-  apply, assertReplay, beginProgramme, finishRun, mainPosition, offer, runOn,
+  apply, assertReplay, beginProgramme, finishRun, mainPosition, offer, resource, runOn,
 } from "../../../../tests/chrysalid-matrix/headmaster/fixture";
+import { hardwiredFixture } from "../../../../tests/chrysalid-matrix/hardwired-customization/fixture";
 import * as rusty from "../../../../tests/chrysalid-matrix/rusty/fixture";
 import * as mateo from "../../../../tests/chrysalid-matrix/mateo-apprentice-incompetent/fixture";
 import * as jayne from "../../../../tests/chrysalid-matrix/jayne/fixture";
@@ -53,6 +55,17 @@ function check(
     expect(event.type).toBe("start_run");
     expect(p.serverId).toBe(target);
     if (!after.run) expect(p.result).toBe("ended");
+    if (sourceId === 399 || sourceId === 1050) {
+      expect(p).toMatchObject({ sourceDefinitionId: sourceId, abilityId: "gain_run_only_action" });
+      expect(p).not.toHaveProperty("runOnlyActionSourceCardId");
+      if (sourceId === 399) {
+        expect(p.runSpendingCap).toBe(3);
+        if (after.run) expect(after.run.runActionSpendingCap).toMatchObject({ limit: 3, spent: 0 });
+      } else {
+        expect(p.mandatoryRunSourceDefinitionId).toBe(sourceId);
+        expect(p.runSpendingCap).toBeUndefined();
+      }
+    }
     if (sourceId === 1061) expect(p).toMatchObject({
       distinctFortRunServerId: declared, distinctFortRunOrdinal: ordinal, distinctFortRunRemaining: 3 - ordinal,
     });
@@ -78,8 +91,20 @@ function check(
         expect(text.split(label(target)), text).toHaveLength(2);
         if (grouped) expect(text).toContain(t("group.run", { server: label(target) }));
         if (target !== declared) expect(text.split(label(declared)), text).toHaveLength(2);
-        const source = sourceId && cards[sourceId]!.title;
+        const source = sourceId === undefined ? undefined : cards[sourceId]!.title;
         if (source) expect(text).toContain(source);
+        else expect(text).not.toMatch(/Wilson|Link/u);
+        if (sourceId === 399 || sourceId === 1050) {
+          expect(text.split(source!), text).toHaveLength(2);
+          if (sourceId === 399) {
+            expect(text).toMatch(/Zusatzaktion|extra action|action supplémentaire/u);
+            expect(text).toMatch(/3 .*?(?:Icebreaker|icebreaker|brise-glaces).*?Link/iu);
+            expect(text).not.toMatch(/Pflichtaktion|required run action|piratage obligatoire/u);
+          } else {
+            expect(text).toMatch(/Pflichtaktion|required run action|piratage obligatoire/u);
+            expect(text).not.toMatch(/Wilson|Link/u);
+          }
+        }
         if (sourceId === 1064) expect(text).toMatch(/Trace-Subroutinen sind ausgenommen|except for traces|sauf les routines de Trace/u);
         if (sourceId === 1062) expect(text).toMatch(/Agenden aber gestohlen|agendas can still be stolen|les Agendas peuvent être volés/u);
         if (sourceId === 1059 && p.strengthMarkerCentralRun?.stage === "spent")
@@ -131,6 +156,33 @@ function check(
   }
   return after;
 }
+
+it.each([399, 1050].flatMap(id => [0, 1, 3].map(die => ({ id, die }))))(
+  "identifies run-only grant $id before die $die without a regular action", ({ id, die }) => {
+    const f = hardwiredFixture({ clicks: 0, installed: id === 1050 });
+    const source = id === 399 ? resource(f.state, id, "limited") : f.source!;
+    const after = check(f.state, s => apply(s, offer(s, "runner", a =>
+      a.type === "start_run" && a.source === source && a.payload?.serverId === "rd")), "rd", id, die);
+    expect(after.runnerTurnFlags?.runOnlyActionUsedSourceIdsThisTurn).toContain(source);
+  },
+);
+
+it("keeps the grant on immediate success but leaves the regular run unbound", () => {
+  const { state } = mainPosition("limited-archive");
+  state.runner.clicks = 1;
+  keepOnlyCorpArchivesCards(state, []);
+  const source = resource(state, 399, "limited");
+  const regular = check(state, s => apply(s, offer(s, "runner", a =>
+    a.type === "start_run" && a.source === "basic_action" && a.payload?.serverId === "archives")),
+    "archives", undefined, 0);
+  expect(regular.runner.clicks).toBe(0);
+  expect(regular.runnerTurnFlags?.runOnlyActionUsedSourceIdsThisTurn ?? []).not.toContain(source);
+  const started = check(state, s => apply(s, offer(s, "runner", a =>
+    a.type === "start_run" && a.source === source && a.payload?.serverId === "archives")),
+    "archives", 399, 0);
+  expect(started.run).toBeUndefined();
+  expect(started.eventLog.at(-1)!.publicPayload.runBecameSuccessful).toBe(true);
+});
 
 it("binds the three programme actions to distinct declared forts", () => {
   const f = mainPosition("three-forts");

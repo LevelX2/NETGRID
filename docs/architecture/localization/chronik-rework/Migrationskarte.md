@@ -212,8 +212,20 @@ Der Verlust des Breakers beim Bezahlen erscheint einmal im Eintrag.
 die Folgen die Auswahlzeile, bleiben Marker und anschließender Verlust
 als zwei eigenständige Einträge mit ihren jeweiligen Quellen sichtbar.
 
-Weitere Prüfpfade sind die übrigen Quellen zusätzlicher Aktionen,
-Zugriffe, Fortwechsel und eigenständige Karteneffekte.
+**Zusatzaktion nur für einen Run (04a.12.4f.5).** Bei
+`gain_run_only_action` unterscheidet `reserved-run-start.ts` den
+Pflicht-Run von der Zusatzaktion mit gemeinsamem Ausgabenlimit.
+`chronicle-reserved-run.test.tsx` prüft beide Quellen mit und ohne
+Umlenkung oder Abbruch, die reguläre Aktion und den Soforterfolg.
+`chronicle-run-start-tax.test.tsx` prüft den Verbrauch nach Finanzierung.
+`app/chronicle.test.ts` prüft die Anzeige ohne irreführende Namenszuordnung.
+
+Weitere Prüfpfade sind Bonus-Runs, Run-Sequenzen, Zugriffe,
+Fortwechsel und eigenständige Karteneffekte. Bei den ICE-Angeboten
+(04a.12.4g und 12.2) auch Atlas aus `chronicle-run-start-tax.test.tsx`
+prüfen. `runStartStrengthServerLabel` gelangt bei der offenen Wahl
+unübersetzt in `event-supplements.ts`. Die Anzeige braucht den
+öffentlichen Fortbezug für Übersetzung und Abgleich mit dem Run-Kopf.
 
 **Fort und Position bei Begegnungskosten (04a.12.4b → 12.2).** In
 `chronicle-encounter-tax.test.tsx` löst das Aktivieren von 535 im ersten

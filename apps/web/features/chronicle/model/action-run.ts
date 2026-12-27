@@ -33,18 +33,11 @@ import {
 } from "./run-details";
 
 export function describeStartRun(facts: EventFacts, item: EventDraft): void {
-  const { serverLabel, label, payload, abilityId, subject } = facts;
+  const { serverLabel, label, subject } = facts;
   item.category = "run";
   item.importance = "important";
   const target = serverLabel ?? runTargetFromLabel(label);
-  const isWilsonRun =
-    payload.runOnlyAction === true ||
-    abilityId === "gain_run_only_action" ||
-    /^Wilson-Run\b/i.test(label ?? "");
-  item.title = phrase(
-    subject,
-    `einen ${isWilsonRun ? "Wilson-Run" : "Run"} auf ${target} gestartet`,
-  );
+  item.title = phrase(subject, `einen Run auf ${target} gestartet`);
   item.chips.push("Run", target);
 }
 
