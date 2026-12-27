@@ -291,6 +291,14 @@ des Controllers einen benannten Mutex. Zwei gleichzeitige KI-Typprüfungen
 belegten im ersten Lauf zusammen rund 22 GiB privaten Speicher. Kleinere
 Tests und die Arbeit an den Karten laufen unabhängig davon weiter.
 
+Für die Kartenproduktion im eigenen Full-Worktree vor den Änderungen
+`corepack pnpm assets:prepare draft` ausführen. Studio bezieht die
+Originale aus der [geprüften Produktionsauswahl](card-asset-workspaces.md).
+Neue Bildbytes liegen unter `output/card-asset-draft`. Vor der Übergabe
+die betroffenen Manifeste aktivieren und die neuen Inhalte in den
+[Delta-Entwurf](card-asset-packages.md) aufnehmen. Die lokale Auswahl und
+der gemeinsame Speicher dürfen nicht mit dem Arbeitsbranch übertragen werden.
+
 Die gemeinsame Bildaktivierung arbeitet außerhalb der Ereignisschleife des
 Controllers. Sie liest und hasht jede Datei neu. Nur bereits erfolgreich
 dekodierte SHA-256-Inhalte werden innerhalb derselben laufenden Prüffassung

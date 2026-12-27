@@ -1,15 +1,17 @@
 # Card-Asset-Retention
 
-Stand: 2026-12-25
+Stand 27.12.2026
 
-## Geplante Umstellung der eigenen Vollkarten
+## Aktive Bildquellen
 
-Die [künftige Bildverwaltung](card-images/netgrid-asset-management.md)
-trennt die fertigen Spielbilder von den Produktionsquellen. Der
-[Umstellungsplan](../runbooks/netgrid-asset-migration.md) beschreibt die
-Reihenfolge, die Arbeitsteilung mit Dot und die Abnahme. Bis zur geprüften
-Umschaltung gelten die folgenden Git- und Renderpfade. Die Planung ändert
-weder die laufende Anwendung noch den privaten Bildimport.
+Die [Bildverwaltung](card-images/netgrid-asset-management.md) trennt
+Spielbilder und Produktionsquellen. Die unten aufgeführten Bildpfade sind
+Bindungen in den Manifesten. Die zugehörigen Bytes kommen aus der
+[Arbeitsauswahl](../runbooks/card-asset-workspaces.md). Für Renderaufträge
+zuerst `corepack pnpm assets:prepare draft` im Full-Worktree ausführen.
+Die Ausgaben liegen unter `output/card-asset-draft`. In Git gehören die
+geprüften Textbindungen und die Bezugsdatei. Vor jeder Freigabe den
+[Abgleich](../runbooks/card-asset-delivery.md) mit dem Paketstand durchführen.
 
 Für den eigenen NETGRID-Bildbestand gilt bereits die
 [Bildsicherung im privaten OneDrive](../runbooks/netgrid-asset-migration.md#bildsicherung-im-privaten-onedrive).
@@ -18,9 +20,10 @@ Stands nachweisen. Eine Löschung erfordert eine gesonderte Freigabe.
 
 ## Current-State-Vertrag
 
-Der bestehende deutsche Display-Skin nutzt weiterhin ausschließlich
-`data/card-assets/localized/de/rendered/full/*.webp` aus. Diese WebP-Vollkarten sind
-zusammen mit den Art-Rohbildern, Rahmenquellen und `cards.de.json` versioniert.
+Der deutsche Display-Skin bindet seine WebP-Vollkarten unter
+`data/card-assets/localized/de/rendered/full/*.webp`. Rahmenquellen und
+`cards.de.json` bleiben versioniert. Die Vollkarten und ihre Basisillustrationen
+liegen in den jeweiligen Bildpaketen.
 Sie sind keine Regelautorität und verändern weder LegalActions noch Replay,
 StateHash, KI oder Decklegalität.
 
@@ -453,5 +456,5 @@ Rahmen brechen den Pfad ab; es entstehen keine Ersatzbilder.
 
 `corepack pnpm check:card-asset-retention` prüft fail-closed, dass jede Karte
 genau eine vorhandene Art-Quelle und eine WebP-Vollkarte im passenden Typrahmen mit
-756 × 1056 px besitzt, alle 33 Agenden erhalten sind, der Upgrade-Umfang zum
+756 × 1056 px besitzt, alle 47 Agenden erhalten sind, der Upgrade-Umfang zum
 Manifest passt und Git keine weiteren Renderformate führt.

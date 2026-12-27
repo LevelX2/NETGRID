@@ -68,6 +68,7 @@
     "assets:package": "node scripts/package-card-assets.mjs",
     "assets:prepare-publication": "node scripts/prepare-card-asset-publication.mjs",
     "assets:fetch": "node scripts/fetch-card-assets.mjs",
+    "assets:docs": "node scripts/preview-card-asset-docs.mjs",
     "assets:prepare": "node scripts/prepare-card-asset-workspace.mjs",
     "assets:delivery": "node scripts/card-asset-delivery.mjs",
     "test:asset-delivery": "node --test scripts/card-asset-delivery.test.mjs",

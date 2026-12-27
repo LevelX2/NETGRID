@@ -164,9 +164,10 @@ Softwarepaket. Die Update-Steuerung muss Protokoll 3 unterstützen und die
 Spielbilder vor dem Wechsel separat vorbereiten und prüfen. Das signierte
 plattformübergreifende Entwicklungsmanifest verwendet weiterhin Protokoll 1.
 Die Verfügbarkeit im Entwicklungskanal belegt keine Aktivierung auf dem VPS.
-Die vollständige Release-/Installationsprobe und Git-Bildbereinigung sind
-erst Schritte 9/10. Lokale Build- und Laufzeitnachweise werden im
-[Umstellungsplan](netgrid-asset-migration.md) je Plattform getrennt erfasst.
+Die [Betriebsnachweise](netgrid-asset-migration.md) benennen die getesteten
+Paketstände und Einschränkungen. CI prüft mit `pnpm check:card-asset-git`
+beide vollständigen Bindungslisten gegen den Git-Index und die Ignore-Regeln.
+Der Test sieht auch Dateien, die beim Sparse Checkout nicht geschrieben wurden.
 Ein lokaler Paketbau erteilt keine Freigabe für einen GitHub-CI-Lauf,
 eine Veröffentlichung, Installation oder Aktivierung auf dem VPS.
 

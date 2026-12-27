@@ -575,12 +575,12 @@ werden nicht überschrieben.
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | `Standard` (Vorgabe) | Code, Dokumentation und Manifeste. Spart die KI-Checkpoints und Rasterbilder in den drei großen Bildverzeichnissen aus.               |
 | `AI`                 | Zusätzlich alle Dateien unter `data/scenarios/ai-decision-checkpoints`, auch für Engine-Tests mit direkten oder dynamischen Importen. |
-| `Web`                | Zusätzlich die Kartenbilder unter `data/local-assets` und die deutschen Fassungen unter `data/card-assets/localized/de/rendered`.     |
-| `Full`               | Vollständiger Checkout für Bildproduktion, Studio, Asset-Prüfungen, Tests mit Originalillustrationen und gemischten Bedarf.           |
+| `Web`                | UI-Ressourcen und Kartenmanifeste. Spielbilder mit `corepack pnpm assets:prepare web` beziehen.     |
+| `Full`               | KI-Checkpoints und Produktionsdateien. `assets:prepare full` für die Prüfung oder `assets:prepare draft` zum Rendern.           |
 
 Die Bildregeln betreffen WebP, PNG, JPG und JPEG unter `data/local-assets`,
-`data/card-assets` und `docs/ui-designsets`. Ausgelassene Dateien bleiben
-in Git versioniert. Vor dem Bearbeiten dieser Dateien oder vor Tests, die
+`data/card-assets` und `docs/ui-designsets`. Die verwalteten Kartenbilder und ihre Basisillustrationen
+liegen außerhalb von Git. Vor dem Bearbeiten dieser Dateien oder vor Tests, die
 sie lesen, im neu angelegten Worktree das passende Profil ergänzen.
 
 ```powershell
@@ -594,10 +594,9 @@ Dateien. Frühere Worktrees ohne Profil und der Hauptcheckout bleiben außen vor
 Für eine gezielte Prüfung mit einem isolierten Git-Repository unter Windows
 `node --test scripts/test-netgrid-worktree.mjs` verwenden.
 
-Für ausgewählte lokal synchronisierte Bildpakete kann bei einer Neuanlage
-zusätzlich `-AssetSource Packages` gewählt werden; der bisherige
-Git-Standard bleibt. Auswahl, Draft und getrennte native Prüfung sind im
-[Worktree-Bildrunbook](card-asset-workspaces.md) beschrieben.
+Neue Worktrees verwenden die Paketquelle automatisch. Der gemeinsame
+Bildspeicher gehört zu keinem einzelnen Worktree und bleibt bei dessen
+Bereinigung erhalten. Siehe [Bildauswahl](card-asset-workspaces.md).
 
 ## Große Selbstspiel-Datenbanken und tägliche Speicherprüfung
 
