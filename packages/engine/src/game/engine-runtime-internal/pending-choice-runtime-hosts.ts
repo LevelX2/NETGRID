@@ -307,7 +307,7 @@ export function createPendingChoiceRuntimeHosts(
       legalAction.payload = {
         ...(legalAction.payload ?? {}),
         runCreditSpendCapChoiceOpened: true,
-        sourceDefinitionId: source.definitionId,
+        runCreditSpendCapSourceDefinitionId: source.definitionId,
         serverId,
       };
     }
@@ -431,6 +431,7 @@ export function createPendingChoiceRuntimeHosts(
         legalAction.payload = {
           ...(legalAction.payload ?? {}),
           startOfRunRedirectDecision: "pass",
+          runStartRedirectRunId: run.runId,
           originalServerId: originalRunStartServerId(run),
           ...(run.runStartInterventions?.length
             ? {
@@ -594,6 +595,7 @@ export function createPendingChoiceRuntimeHosts(
       legalAction.payload = {
         ...(legalAction.payload ?? {}),
         startOfRunRedirectDecision: "apply",
+        runStartRedirectRunId: run.runId,
         sourceCardId,
         sourceDefinitionId: source.definitionId,
         originalServerId: intervention.originalServerId,

@@ -1,7 +1,9 @@
 import { listPublicCardViews } from "@netgrid/cards/server";
-import { createGameAfterSetup, getPlayerView } from "@netgrid/engine";
+import { createGameAfterSetup, getPlayerView, hashState, replayEvents } from "@netgrid/engine";
 import type { CardDefinitionId, PublicGameEvent, Side } from "@netgrid/shared";
 import { renderToStaticMarkup } from "react-dom/server";
+import { createTranslator } from "use-intl/core";
+import { formatChronicleEvent, type ChronicleTranslate } from "./chronicle";
 import { IntlProvider } from "use-intl/react";
 import { expect, it } from "vitest";
 import {
@@ -17,6 +19,7 @@ import {
 } from "../../../../packages/engine/src/test-fixtures/index-test-helpers";
 import { accessibleCreditText } from "../../test-utils/markup";
 import { ChroniclePanel } from "./ChroniclePanel";
+import { chronicleChoiceProgressProjection } from "./model/chronicle-choice-progress";
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
@@ -100,6 +103,74 @@ function render(
     ),
   );
 }
+
+it.each(["pass", "redirect", "overload"] as const)(
+  "keeps the separate Atlas and Siren decisions on the same run (%s)", decision => {
+    const { before, source } = fixture();
+    addRezzedCorpIceForTest(before, 699, "hq", "atlas");
+    const opened = apply(before, "runner", a => a.type === "start_run" && a.payload?.serverId === "hq");
+    const choice = opened.pendingChoice!.options.find(o => decision === "overload"
+      ? o.id.startsWith("ice_strength_") : decision === "redirect" ? o.value === source : o.id === "pass")!;
+    const resolved = applyChoice(opened, "corp", choice.id);
+    const after = decision === "overload" ? applyChoice(resolved, "corp", "pass") : resolved;
+    const steps = after.eventLog.slice(before.eventLog.length);
+    const replay = replayEvents(before, steps);
+    expect(replay.ok).toBe(true);
+    expect(replay.actualFinalStateHash).toBe(hashState(after));
+    for (const side of ["corp", "runner"] as const) {
+      const events = getPlayerView(after, side).publicEvents.slice(-steps.length);
+      expect(getPlayerView(replay.state, side).publicEvents.slice(-steps.length)).toEqual(events);
+      const [offer, result] = events;
+      expect(offer!.publicPayload.runStartRedirectRunId).toBe(opened.run!.runId);
+      expect(result!.publicPayload.runStartRedirectRunId).toBe(opened.run!.runId);
+      if (decision === "redirect") {
+        for (const patch of [
+          { runStartRedirectRunId: opened.run!.runId + 1 },
+          { originalServerId: "rd" }, { sourceDefinitionId: 124 },
+        ]) {
+          const plan = chronicleChoiceProgressProjection([
+            offer!, { ...result!, publicPayload: { ...result!.publicPayload, ...patch } },
+          ]);
+          expect(plan.eventOverridesById[offer!.eventId]).toBeUndefined();
+        }
+      }
+      for (const locale of ["de", "en", "fr"] as const) {
+        const cards = presentation(locale);
+        const atlas = cards[699]!.title;
+        const siren = cards[sirenDefinition]!.title;
+        const origin = messages[locale].Chronicle.server.hq;
+        const pending = /Entscheidung steht noch aus|decision is pending|décision est en attente/u;
+        const t = createTranslator({
+          locale, messages: messages[locale], namespace: "Chronicle", onError(e) { throw e; },
+        }) as unknown as ChronicleTranslate;
+        const ctx = { translate: t, cardPresentationsById: cards };
+        const item = formatChronicleEvent(result!, side, ctx);
+        if (decision !== "redirect") expect(item.title, item.title).toContain(atlas);
+        expect(item.title).toContain(siren);
+        expect(item.title.split(origin), item.title).toHaveLength(2);
+        if (locale === "de")
+          expect(formatChronicleEvent(result!, side, { cardPresentationsById: cards }).title).toBe(item.title);
+        for (const mode of ["simple", "medium", "full"] as const) {
+          const opening = render([offer!], side, locale, mode);
+          expect(opening).toContain(atlas);
+          expect(opening).toMatch(pending);
+          expect(opening.split(origin), opening).toHaveLength(2);
+          const outcome = render(events, side, locale, mode);
+          expect(outcome).not.toMatch(pending);
+          expect(outcome.split(origin), outcome).toHaveLength(decision === "redirect" ? 3 : 2);
+          expect(outcome).toContain(siren);
+          if (decision === "redirect") expect(outcome).not.toContain(atlas);
+          else expect(outcome).toContain(atlas);
+          if (decision === "overload") {
+            expect(outcome).toContain("+3");
+            expect(render(events.slice(0, 2), side, locale, mode)).toMatch(pending);
+          }
+          if (decision === "pass") expect(outcome).toMatch(/keine Abschaltung|no shutdown|aucune désactivation/iu);
+        }
+      }
+    }
+  },
+);
 
 it.each(["apply", "pass"] as const)(
   "shows Siren's native run-start decision: %s",

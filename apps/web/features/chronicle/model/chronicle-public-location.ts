@@ -1,4 +1,4 @@
-import { isRemoteServerId, type PublicGameEvent } from "@netgrid/shared";
+import { isRemoteServerId, type CardDefinitionId, type PublicGameEvent } from "@netgrid/shared";
 import type { ChronicleTranslate } from "./types";
 
 /** A continuation can refer implicitly to its group. An explicit different
@@ -23,6 +23,21 @@ export function accessLocation(
     root: payload.accessOrigin === "central_root" ||
       (payload.accessedArea === "root" && payload.currentAccessGroup === "installed_upgrades"),
   };
+}
+
+export function runStartStrengthSources(
+  payload: PublicGameEvent["publicPayload"],
+  name: (id: CardDefinitionId) => string | undefined,
+  t: ChronicleTranslate,
+) {
+  const sources = payload.runStartStrength?.sources;
+  if (!sources?.length) throw Error("chronicle_run_start_strength_sources_missing");
+  return sources.map(({ sourceDefinitionId, icePosition }) => {
+    const card = name(sourceDefinitionId);
+    if (!card || !Number.isSafeInteger(icePosition) || icePosition < 0)
+      throw Error("chronicle_run_start_strength_source_unbound");
+    return t("details.namedIceSlot", { card, position: icePosition + 1 });
+  });
 }
 
 export function chronicleServerLabel(

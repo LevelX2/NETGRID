@@ -1,4 +1,6 @@
-import { isCardDefinitionId, type LegalAction } from "@netgrid/shared";
+import {
+  isCardDefinitionId, isRemoteServerId, isRunId, type LegalAction, type PublicEventPayload,
+} from "@netgrid/shared";
 
 /** Source and fort geometry are public; unrezzed target identities stay private. */
 export function applyPublicRunStartIceStrengthContext(
@@ -7,7 +9,16 @@ export function applyPublicRunStartIceStrengthContext(
 ): void {
   const p = action.payload;
   if (!p) return;
-  if (p.fortRunWindowAbility === "boost_other_fort_ice_at_run_start") {
+  const paid = p.fortRunWindowAbility === "boost_other_fort_ice_at_run_start";
+  const decision = p.runStartStrengthDecision;
+  if (!paid && decision !== "offered" && decision !== "declined") return;
+  const serverId = p.runStartStrengthServerId;
+  const runId = p.runStartStrengthRunId;
+  if (!isRunId(runId) || (serverId !== "rd" && serverId !== "hq" &&
+      serverId !== "archives" && !isRemoteServerId(serverId)))
+    throw Error("public_run_start_strength_location_missing");
+  const strength: NonNullable<PublicEventPayload["runStartStrength"]> = { serverId, runId };
+  if (paid) {
     if (
       !isCardDefinitionId(p.sourceDefinitionId) ||
       typeof p.runStartStrengthTargetCount !== "number" ||
@@ -22,35 +33,38 @@ export function applyPublicRunStartIceStrengthContext(
         : !/^\d+(,\d+)*$/u.test(p.runStartStrengthTargetPositions) ||
           p.runStartStrengthTargetPositions.split(",").length !==
             p.runStartStrengthTargetCount) ||
-      typeof p.runStartStrengthServerLabel !== "string" ||
-      !p.runStartStrengthServerLabel
+      typeof p.runStartStrengthSourcePosition !== "number" ||
+      !Number.isSafeInteger(p.runStartStrengthSourcePosition) ||
+      p.runStartStrengthSourcePosition < 0
     )
       throw Error("public_run_start_strength_result_binding_missing");
+    strength.sourceIcePosition = p.runStartStrengthSourcePosition;
     for (const key of [
       "fortRunWindowAbility",
       "sourceDefinitionId",
       "runStartStrengthTargetCount",
       "runStartStrengthAmount",
       "runStartStrengthTargetPositions",
-      "runStartStrengthServerLabel",
     ] as const)
       context[key] = p[key];
   }
-  if (
-    p.runStartStrengthDecision === "offered" ||
-    p.runStartStrengthDecision === "declined"
-  ) {
+  if (decision === "offered" || decision === "declined") {
     const ids = p.runStartStrengthSourceDefinitionIds;
-    if (
-      typeof ids !== "string" ||
-      !/^\d+(,\d+)*$/u.test(ids) ||
-      ids.split(",").some((id) => !isCardDefinitionId(Number(id))) ||
-      typeof p.runStartStrengthServerLabel !== "string" ||
-      !p.runStartStrengthServerLabel
-    )
+    const slots = p.runStartStrengthSourcePositions;
+    if (typeof ids !== "string" || !/^\d+(,\d+)*$/u.test(ids) ||
+        typeof slots !== "string" || !/^\d+(,\d+)*$/u.test(slots))
       throw Error("public_run_start_strength_window_binding_missing");
-    context.runStartStrengthDecision = p.runStartStrengthDecision;
-    context.runStartStrengthSourceDefinitionIds = ids;
-    context.runStartStrengthServerLabel = p.runStartStrengthServerLabel;
+    const definitions = ids.split(",").map(Number);
+    const positions = slots.split(",").map(Number);
+    if (definitions.length !== positions.length)
+      throw Error("public_run_start_strength_window_binding_missing");
+    strength.sources = positions.map((icePosition, index) => {
+      const sourceDefinitionId = definitions[index];
+      if (!Number.isSafeInteger(icePosition) || !isCardDefinitionId(sourceDefinitionId))
+        throw Error("public_run_start_strength_window_binding_missing");
+      return { sourceDefinitionId, icePosition };
+    });
+    context.runStartStrengthDecision = decision;
   }
+  context.runStartStrength = strength;
 }

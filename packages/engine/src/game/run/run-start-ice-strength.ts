@@ -129,11 +129,10 @@ export function recordRunStartIceStrengthWindow(
   action.payload = {
     ...action.payload,
     runStartStrengthDecision: decision,
-    runStartStrengthSourceDefinitionIds: [
-      ...new Set(options.map((o) => o.metadata!.sourceDefinitionId)),
-    ].join(","),
-    runStartStrengthServerLabel: mustServer(state, state.run!.attackedServerId)
-      .label,
+    runStartStrengthSourceDefinitionIds: options.map(o => o.metadata!.sourceDefinitionId).join(","),
+    runStartStrengthSourcePositions: options.map(o => o.metadata!.sourceIcePosition).join(","),
+    runStartStrengthServerId: state.run!.attackedServerId,
+    runStartStrengthRunId: state.run!.runId,
   };
 }
 
@@ -237,7 +236,9 @@ export function resolveRunStartIceStrength(
     runStartStrengthTargetPositions: targets
       .map((id) => mustServer(state, event.serverId).ice.indexOf(id))
       .join(","),
-    runStartStrengthServerLabel: mustServer(state, event.serverId).label,
+    runStartStrengthServerId: event.serverId,
+    runStartStrengthRunId: run.runId,
+    runStartStrengthSourcePosition: current.metadata.sourceIcePosition!,
     runId: run.runId,
   };
 }

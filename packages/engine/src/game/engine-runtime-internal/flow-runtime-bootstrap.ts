@@ -582,6 +582,7 @@ export function configureFlowRuntimeBootstrap() {
       legalAction.payload = {
         ...(legalAction.payload ?? {}),
         startOfRunRedirectWindowOpened: true,
+        runStartRedirectRunId: run.runId,
         originalServerId,
         redirectSourceDefinitionIds: run.runStartInterventions
           .map((intervention) => intervention.sourceDefinitionId)
@@ -645,7 +646,7 @@ export function configureFlowRuntimeBootstrap() {
       legalAction.payload = {
         ...(legalAction.payload ?? {}),
         runCreditSpendCapChoiceOpened: true,
-        sourceDefinitionId: source.definitionId,
+        runCreditSpendCapSourceDefinitionId: source.definitionId,
         serverId,
       };
     }

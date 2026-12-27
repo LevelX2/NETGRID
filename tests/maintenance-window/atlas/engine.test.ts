@@ -70,6 +70,7 @@ it("permits paying for the fort aura with no other ICE yet", () => {
   expect(after.cardInstances[started.sources[0]!]!.maintenance).toBe(true);
   expect(after.run!.runIceStrengthBonuses![0]?.targetFortId).toBe(started.fort);
   expect(after.eventLog.at(-1)?.publicPayload).toMatchObject({
+    runStartStrength: { serverId: started.fort, runId: started.state.run!.runId, sourceIcePosition: 0 },
     runStartStrengthTargetCount: 0,
     runStartStrengthTargetPositions: "",
   });
@@ -141,6 +142,7 @@ it("pays shutdown once, binds concealed ICE without leaking identity, survives J
   expect(hidden.strength).toBeUndefined();
   const event = getPlayerView(state, "runner").publicEvents.at(-1)!;
   expect(event.publicPayload).toMatchObject({
+    runStartStrength: { serverId: f.fort, runId: f.state.run!.runId, sourceIcePosition: 2 },
     runStartStrengthAmount: 3,
     runStartStrengthTargetCount: 2,
   });
@@ -165,6 +167,16 @@ it("stacks independent copies without restoring their subroutines, including an 
   const begun = start(f);
   expect(strength(begun.state, f.targets[0]!)).toBe(0);
   let state = overload(begun.state, f.sources[0]);
+  for (const side of ["corp", "runner"] as const) {
+    const [opened, paid] = getPlayerView(state, side).publicEvents.slice(-2);
+    const origin = { serverId: f.fort, runId: begun.state.run!.runId };
+    const first = { sourceDefinitionId: 699, icePosition: 1 };
+    const second = { sourceDefinitionId: 699, icePosition: 2 };
+    expect(opened!.publicPayload.runStartStrength).toEqual({ ...origin, sources: [first, second] });
+    expect(paid!.publicPayload.runStartStrength).toEqual({
+      ...origin, sourceIcePosition: 1, sources: [second],
+    });
+  }
   state = overload(state, f.sources[1]);
   // Clamp only the total: printed 3 + two paid bonuses of 3 - eight strain = 1.
   expect(strength(state, f.targets[0]!)).toBe(1);

@@ -401,6 +401,16 @@ export type PublicEventPayload = Partial<AccessProgress> & {
         | { stage: "failed"; actionDebtAdded: 1 }
       ))
   );
+  /** Binds a redirect offer, renewal or decision to the originating run. */
+  runStartRedirectRunId?: RunId;
+  /** Public ICE slots, counted from the inside starting at zero. A paid
+   * overload can open a fresh choice on other copies in the same event. */
+  runStartStrength?: {
+    serverId: Exclude<ServerId, "new_remote">;
+    runId: RunId;
+    sourceIcePosition?: number;
+    sources?: { sourceDefinitionId: CardDefinitionId; icePosition: number }[];
+  };
   /** A Corp rez that triggers entry can be in a different fort. */
   encounterTaxServerId?: Exclude<ServerId, "new_remote">;
   /** Quoted by a public ICE subroutine, separately from any actual payment. */

@@ -472,6 +472,8 @@ it.each(scenarios)(
               ...contexts[event.eventId],
               translate,
               omitTurnActorPrefix: true,
+              ...(scenario.removedPrompt === "runStartStrengthDecision"
+                ? { runGroupServerId: events[0]!.publicPayload.serverId } : {}),
             };
             if (
               event === events[0] &&

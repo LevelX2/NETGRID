@@ -369,13 +369,42 @@ export function chronicleChoiceProgressProjection(
       else supersededByEventId[previous.eventId] = result.eventId;
     }
 
+    const corpChoice = (outcome.actionType ?? result.type) === "resolve_choice" &&
+      outcome.actor === "corp";
+    // A redirect closes the entire window. Paying an ICE cost can instead
+    // open another window with the same redirect options on the same run.
+    const redirects = progress.redirectSourceDefinitionIds;
+    const sameRedirect = corpChoice && progress.startOfRunRedirectWindowOpened === true &&
+      progress.runStartRedirectRunId !== undefined &&
+      progress.runStartRedirectRunId === outcome.runStartRedirectRunId &&
+      progress.originalServerId !== undefined && progress.originalServerId === outcome.originalServerId &&
+      typeof redirects === "string" && redirects.length > 0;
+    const redirected = sameRedirect && outcome.startOfRunRedirectDecision === "apply" &&
+      isCardDefinitionId(outcome.sourceDefinitionId) &&
+      redirects.split(",").includes(String(outcome.sourceDefinitionId));
+    if (redirected || (sameRedirect && redirects === outcome.redirectSourceDefinitionIds &&
+        (outcome.startOfRunRedirectDecision === "pass" || outcome.startOfRunRedirectWindowOpened === true)))
+      removePrompt("startOfRunRedirectWindowOpened");
+
+    const pending = progress.runStartStrength;
+    const resolved = outcome.runStartStrength;
+    if (progress.runStartStrengthDecision === "offered" && pending?.sources?.length && redirected &&
+        pending.serverId === outcome.originalServerId && pending.runId === outcome.runStartRedirectRunId)
+      removePrompt("runStartStrengthDecision");
+    if (progress.runStartStrengthDecision === "offered" && pending?.sources?.length && corpChoice &&
+        resolved && pending.serverId === resolved.serverId && pending.runId === resolved.runId) {
+      const used = outcome.fortRunWindowAbility === "boost_other_fort_ice_at_run_start" &&
+        pending.sources.some(source => source.sourceDefinitionId === outcome.sourceDefinitionId &&
+          source.icePosition === resolved.sourceIcePosition);
+      const declined = outcome.runStartStrengthDecision === "declined" &&
+        pending.sources.length === resolved.sources?.length &&
+        pending.sources.every((source, i) =>
+          source.sourceDefinitionId === resolved.sources?.[i]?.sourceDefinitionId &&
+          source.icePosition === resolved.sources?.[i]?.icePosition);
+      if (used || declined) removePrompt("runStartStrengthDecision");
+    }
+
     for (const [prefix, ability, serverKey, resultServerKey] of [
-      [
-        "runStartStrength",
-        "boost_other_fort_ice_at_run_start",
-        "runStartStrengthServerLabel",
-        "runStartStrengthServerLabel",
-      ],
       [
         "runStartIceMove",
         "move_rezzed_ice_from_other_fort_to_outermost_at_run_start",

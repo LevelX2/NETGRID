@@ -297,12 +297,24 @@ ausgeführt“. Die regulären Kosten des Ausspielens mit dem Zahlungsbeleg
 für `play_event` prüfen. Bei Marked Accounts in CHR-12.x die Einzahl
 für genau einen Tag berücksichtigen.
 
-Weitere Prüfpfade sind Run-Sequenzen, Zugriffe,
-Fortwechsel und eigenständige Karteneffekte. Bei den ICE-Angeboten
-(04a.12.4g und 12.2) auch Atlas aus `chronicle-run-start-tax.test.tsx`
-prüfen. `runStartStrengthServerLabel` gelangt bei der offenen Wahl
-unübersetzt in `event-supplements.ts`. Die Anzeige braucht den
-öffentlichen Fortbezug für Übersetzung und Abgleich mit dem Run-Kopf.
+**Atlas bei Runbeginn (04a.12.4g.1 und 12.2).** Die Engine bindet
+`runStartStrength` an Run und Fort. Die bezahlte Überlastung benennt den
+Platz der Quelle. Bei einer gleichzeitigen neuen Wahl bleiben die anderen
+Exemplare mit ihren eigenen Positionen erhalten. Ein Verzicht gilt für die
+angebotenen Exemplare. Die Zielpositionen nennen keine verdeckten Karten.
+`atlas-chronicle.test.tsx` prüft Start, Kartenereignis, Aktivierung, Folgeangebot,
+Verzicht und Atlas als einziges ICE. `chronicle-run-start-tax.test.tsx`
+prüft den Aufpreis davor. Ein passender Run-Kopf oder bereits genanntes
+Startziel genügt. Ausschnitte und Einzelhinweise behalten den Ort.
+Bei Siren hält `runStartRedirectRunId` das Angebot und die Entscheidung im
+selben Run zusammen. Das gemeinsame Passen erhält beide Verzichte. Bezahlen
+öffnet gegebenenfalls ein neues Angebot. Eine Umlenkung schließt die alte
+Wahl. Gegenprobe in `siren-chronicle.test.tsx`. Die Frage nach dem
+Ausgabenlimit von 124 hat eine eigene Quelle, auch direkt nach Atlas.
+Ansage, Ausgabe und Abrechnung der Verschleierten Festung in 04a.12.4g.4 prüfen.
+
+Weitere Prüfpfade sind gemischte ICE-Angebote mit Switchyard und Cross
+Coupling, Fortwechsel, Run-Sequenzen, Zugriffe und eigenständige Karteneffekte.
 
 **Fort und Position bei Begegnungskosten (04a.12.4b → 12.2).** In
 `chronicle-encounter-tax.test.tsx` löst das Aktivieren von 535 im ersten

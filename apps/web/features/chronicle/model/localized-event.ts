@@ -1222,6 +1222,7 @@ export function formatSemanticChronicleEvent(
       rezPaymentPresentedInTitle: reportedRezPayment || runRezSurcharge !== undefined,
       ...(reportedInstallCost !== undefined ? { reportedInstallCost } : {}),
       ...(runAction ? { runActionReceipt: runAction } : {}),
+      ...(opening && payload.serverId ? { runStartServerId: payload.serverId } : {}),
       ...(opening?.roll ? { runStartRoll: opening.roll } : {}),
       ...(runStartTollOffer ? { runStartTollOffer } : {}),
       replaceGenericTitle:

@@ -2,7 +2,7 @@ import type { EventDetailContext } from "../event-detail-context";
 import { type ChronicleDetail } from "../detail-types";
 import { cardDefinitionIdsFromCsv } from "../../../cards/card-definition-id";
 import { activatedRun } from "../activated-run";
-import { chronicleServerLabel } from "../chronicle-public-location";
+import { chronicleServerLabel, runStartStrengthSources } from "../chronicle-public-location";
 
 export function runStartRedirectDetail(
   facts: EventDetailContext,
@@ -190,24 +190,30 @@ export function fortRunWindowDetail(
     };
   }
   if (s("fortRunWindowAbility") === "boost_other_fort_ice_at_run_start") {
-    const destination = s("runStartStrengthServerLabel");
+    const strength = p.runStartStrength;
+    const slot = strength?.sourceIcePosition;
+    const source = name(sourceId);
     const count = n("runStartStrengthTargetCount");
     const amount = n("runStartStrengthAmount");
     const positions = s("runStartStrengthTargetPositions");
     if (
-      !sourceId ||
-      !name(sourceId) ||
-      !destination ||
+      !sourceId || !source || !strength?.serverId ||
+      slot === undefined || !Number.isSafeInteger(slot) || slot < 0 ||
       count === undefined ||
       count < 0 ||
       !amount ||
       (count > 0 && !positions)
     )
       throw Error("chronicle_run_start_strength_binding_missing");
+    const destination = chronicleServerLabel(strength.serverId, t);
+    const grouped = strength.serverId === facts.context.runGroupServerId;
     return {
       ...say(
-        count === 0 ? "fortIceStrengthPaidEmpty" : "fortIceStrengthPaid",
+        count === 0
+          ? grouped ? "groupedFortIceStrengthPaidEmpty" : "fortIceStrengthPaidEmpty"
+          : grouped ? "groupedFortIceStrengthPaid" : "fortIceStrengthPaid",
         {
+          source: t("details.namedIceSlot", { card: source, position: slot + 1 }),
           destination,
           count,
           amount,
@@ -223,20 +229,24 @@ export function fortRunWindowDetail(
     };
   }
   if (s("runStartStrengthDecision") === "declined") {
-    const ids = cardDefinitionIdsFromCsv(p.runStartStrengthSourceDefinitionIds);
-    const sources = ids.map(name);
-    const destination = s("runStartStrengthServerLabel");
-    if (!ids.length || sources.some((source) => !source) || !destination)
-      throw Error("chronicle_run_start_strength_decline_binding_missing");
+    const server = p.runStartStrength?.serverId;
+    if (!server) throw Error("chronicle_run_start_strength_decline_binding_missing");
+    const destination = chronicleServerLabel(server, t);
+    const sources = runStartStrengthSources(p, name, t);
+    const id = p.runStartStrength?.sources?.[0]?.sourceDefinitionId;
+    const cardTitle = id && p.runStartStrength?.sources?.every(s => s.sourceDefinitionId === id)
+      ? name(id) : undefined;
     return {
       ...say(
-        "fortIceStrengthDeclined",
+        server === facts.context.runGroupServerId ? "groupedFortIceStrengthDeclined" : "fortIceStrengthDeclined",
         { source: sources.join(", "), destination },
         undefined,
         "run",
       ),
       groupLabel: t("group.run", { server: destination }),
-      chips: sources as string[],
+      replaceCardContext: true,
+      ...(id && cardTitle ? { cardDefinitionId: id, cardTitle } : {}),
+      chips: [],
     };
   }
   if (s("runStartIceMoveDecision") === "declined") {

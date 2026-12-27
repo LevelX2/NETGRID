@@ -1,5 +1,6 @@
 import {
   isCardDefinitionId,
+  isRunId,
   type CardInstanceId,
   type GameState,
   type LegalAction,
@@ -54,6 +55,8 @@ export function applyPublicRunStartAndAccessContext(
       typeof p.redirectSourceDefinitionIds === "string" &&
       p.redirectSourceDefinitionIds.length > 0)
   ) {
+    if (!isRunId(p.runStartRedirectRunId)) throw Error("public_run_redirect_run_missing");
+    context.runStartRedirectRunId = p.runStartRedirectRunId;
     context.originalServerId = p.originalServerId;
     context.originalServerLabel = publicServerLabel(state, p.originalServerId);
     for (const key of [

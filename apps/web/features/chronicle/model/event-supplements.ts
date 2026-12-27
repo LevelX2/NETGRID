@@ -34,7 +34,7 @@ import {
   runnerInstallationDrawPresentation,
 } from "./chronicle-first-damage-draw";
 import { cardDefinitionIdsFromCsv } from "../../cards/card-definition-id";
-import { chronicleServerLabel } from "./chronicle-public-location";
+import { chronicleServerLabel, runStartStrengthSources } from "./chronicle-public-location";
 import {
   isCardDefinitionId,
   type CardDefinitionId,
@@ -67,6 +67,7 @@ export function chronicleEventSupplement(
     rezPaymentPresentedInTitle?: boolean;
     reportedInstallCost?: number;
     runActionReceipt?: { text: string; replacesTitle?: boolean };
+    runStartServerId?: string;
     runStartRoll?: PublicResolvedGameEffect;
     runStartTollOffer?: string;
     reportedTraceTrash?: boolean;
@@ -1156,16 +1157,17 @@ export function chronicleEventSupplement(
         amount: known(n("runStartExposeCreditsPaid")),
       }),
     );
+  const paidStrengthFort = p.fortRunWindowAbility === "boost_other_fort_ice_at_run_start"
+    ? p.runStartStrength?.serverId : undefined;
+  const namedStartFort = (server: string) => context.runGroupServerId === server ||
+    presentation.runStartServerId === server || activation?.server === server || paidStrengthFort === server;
   if (boolean(p, "startOfRunRedirectWindowOpened") === true) {
     const ids = cardDefinitionIdsFromCsv(p.redirectSourceDefinitionIds);
     const sources = ids.map(name);
     const origin = s("originalServerLabel");
     if (!ids.length || sources.some((source) => !source) || !origin)
       throw Error("chronicle_run_redirect_offer_missing");
-    const namedOrigin = p.originalServerId && (
-      p.originalServerId === context.runGroupServerId ||
-      ((p.actionType ?? event.type) === "start_run" && p.originalServerId === p.serverId)
-    );
+    const namedOrigin = typeof p.originalServerId === "string" && namedStartFort(p.originalServerId);
     outcomes.push(
       t(namedOrigin ? "details.groupedRunRedirectOffered" : "details.runRedirectOffered", {
         source: sources.join(", "),
@@ -1174,19 +1176,31 @@ export function chronicleEventSupplement(
     );
   }
   if (s("runStartStrengthDecision") === "offered") {
-    const ids = cardDefinitionIdsFromCsv(p.runStartStrengthSourceDefinitionIds);
-    const sources = ids.map(name);
-    const destination = s("runStartStrengthServerLabel");
-    if (!ids.length || sources.some((source) => !source) || !destination)
-      throw Error("chronicle_run_start_strength_offer_binding_missing");
+    const server = p.runStartStrength?.serverId;
+    if (!server) throw Error("chronicle_run_start_strength_offer_binding_missing");
+    const named = namedStartFort(server) ||
+      (p.startOfRunRedirectWindowOpened === true && p.originalServerId === server);
     outcomes.push(
-      t("details.fortIceStrengthOffered", {
-        source: sources.join(", "),
-        destination,
+      t(named ? "details.groupedFortIceStrengthOffered" : "details.fortIceStrengthOffered", {
+        source: runStartStrengthSources(p, name, t).join(", "),
+        destination: chronicleServerLabel(server, t),
       }),
     );
   }
-  // One pass can decline both run-start effects; retain both public outcomes.
+  // A single pass can decline multiple effects. The redirect owns the
+  // main title when present, so the ICE decision needs its own text.
+  if (p.startOfRunRedirectDecision === "pass" && p.runStartStrengthDecision === "declined") {
+    const server = p.runStartStrength?.serverId;
+    if (!server) throw Error("chronicle_run_start_strength_decline_binding_missing");
+    const named = namedStartFort(server) || p.originalServerId === server;
+    outcomes.push(
+      t(named ? "details.groupedFortIceStrengthDeclined" : "details.fortIceStrengthDeclined", {
+        subject: presentation.actorSubject,
+        source: runStartStrengthSources(p, name, t).join(", "),
+        destination: chronicleServerLabel(server, t),
+      }),
+    );
+  }
   if (
     s("runStartStrengthDecision") === "declined" &&
     s("runStartIceMoveDecision") === "declined"
