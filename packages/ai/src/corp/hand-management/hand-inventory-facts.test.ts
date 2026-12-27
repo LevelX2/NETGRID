@@ -1,3 +1,4 @@
+import { corpHandDuplicateCount } from "../../runtime/visible-hand-facts";
 import { syntheticCardDefinitionId } from "@netgrid/engine/test-fixtures/synthetic-card-definition-id";
 import type { AiDecisionInput, VisibleCard } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
@@ -6,7 +7,6 @@ import type { ActionSemanticCandidate } from "../../action-semantic-candidate-ty
 import {
   buildCorpHandInventoryFacts,
   CORP_HAND_INVENTORY_FACTS_SCHEMA_VERSION,
-  corpHandDuplicateCount,
   corpHandPressureAssessment,
 } from "./hand-inventory-facts";
 

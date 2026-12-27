@@ -48,7 +48,11 @@ describe("account deck writes", () => {
     await library.writes.create(first.deck);
 
     expect(methods).toEqual(["GET", "POST"]);
-    expect(library.drafts).toMatchObject([first.deck, second.deck, created.deck]);
+    expect(library.drafts).toMatchObject([
+      first.deck,
+      second.deck,
+      created.deck,
+    ]);
   });
 
   it("keeps mutations blocked after the initial library GET failed", async () => {
@@ -69,6 +73,32 @@ describe("account deck writes", () => {
     expect(library.drafts).toMatchObject([first.deck, second.deck]);
   });
 
+  it("provides only the last saved version for explicit discard, not failed edits or another account", async () => {
+    const saved = record(first.cloudDeckId, "Acknowledged", 2);
+    const library = harness(
+      vi
+        .fn<typeof fetch>()
+        .mockResolvedValueOnce(
+          response(
+            { error: { code: "unavailable", message: "unavailable" } },
+            503,
+          ),
+        )
+        .mockResolvedValueOnce(response({ deck: saved })),
+    );
+    const changed = { ...first.deck, name: "Unsaved edit" };
+    library.edit(changed);
+    await expect(library.writes.save(changed)).rejects.toMatchObject({
+      code: "unavailable",
+    });
+    expect(library.drafts[0]).toMatchObject(changed);
+    expect(library.writes.savedDeck(first.cloudDeckId)).toEqual(first.deck);
+    await library.writes.save(changed);
+    expect(library.writes.savedDeck(first.cloudDeckId)).toEqual(saved.deck);
+    library.changeContext("account-b");
+    expect(library.writes.savedDeck(first.cloudDeckId)).toBeUndefined();
+  });
+
   it("keeps later edits to the saved deck and unsaved edits to other decks", async () => {
     const reply = deferred<Response>();
     const started = deferred<void>();
@@ -82,7 +112,11 @@ describe("account deck writes", () => {
     library.edit({ ...second.deck, name: "B unsaved" });
     const saving = library.writes.save(submitted);
     await started.promise;
-    const newerDraft = { ...submitted, name: "A edited while saving", cards: [{ cardId: 9138, quantity: 4 }] };
+    const newerDraft = {
+      ...submitted,
+      name: "A edited while saving",
+      cards: [{ cardId: 9138, quantity: 4 }],
+    };
     library.edit(newerDraft);
     const saved = record(first.cloudDeckId, submitted.name, 2);
     reply.resolve(response({ deck: saved }));
@@ -199,7 +233,11 @@ describe("account deck writes", () => {
     library.edit(otherDraft);
 
     await library.writes.create({ ...first.deck, deckId: "local_copy" });
-    expect(library.drafts).toMatchObject([first.deck, otherDraft, created.deck]);
+    expect(library.drafts).toMatchObject([
+      first.deck,
+      otherDraft,
+      created.deck,
+    ]);
     await library.writes.remove(first.cloudDeckId);
 
     expect(library.drafts).toMatchObject([otherDraft, created.deck]);

@@ -1,13 +1,11 @@
+import { corpHandDuplicateCount } from "../../runtime/visible-hand-facts";
 import { corpArchivesPreparationDiscardValue } from "../ambush/corp-access-zone-preparation";
 import { type AiDecisionInput, type VisibleCard } from "@netgrid/shared";
 
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
 import { corpTerminalHqAgendaShuffleExposure } from "../defense/corp-server-protection-reserve";
 import type { DiscardChoiceKeepScore } from "../../runtime/discard-choice-selection";
-import {
-  corpHandDuplicateCount,
-  corpHandPressureAssessment,
-} from "./hand-inventory-facts";
+import { corpHandPressureAssessment } from "./hand-inventory-facts";
 
 export type CorpHandDispositionDestination =
   | "archives"

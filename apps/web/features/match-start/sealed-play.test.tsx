@@ -102,8 +102,8 @@ describe("Sealed play controls", () => {
         </IntlProvider>,
       );
     const sealed = render(true);
-    expect(sealed).toContain("Sealed: human or bot");
-    expect(sealed).toContain("Single games and series");
+    expect(sealed).not.toContain('class="matchStartSection"');
+    expect(sealed).toContain('data-testid="rules-format-select"');
     expect(sealed).not.toContain('data-testid="match-series-games"');
     expect(sealed).not.toContain('value="one_fifteenth"');
     expect(sealed).toContain('value="unlimited" selected=""');

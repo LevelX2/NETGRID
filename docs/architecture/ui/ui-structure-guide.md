@@ -1963,6 +1963,18 @@ Die Gestaltung in `apps/web/app/styles/match-start.css` verwendet die Seitenfarb
 
 Unter **Erweiterte Optionen** stehen die Schalter zusammen. Zeit pro Seite und Kulanz erscheinen bei aktiver Spielerzeit. Beim Ausschalten der Uhr bleiben die Werte erhalten. Die Trace-Auswahl zeigt den Modus, der Begleittext erläutert Gebote und Gleichstand.
 
+Der Profilkopf der Matcherstellung bietet Constructed und Sealed zur direkten
+Auswahl an. Im Trainingsmodus entfällt die Wahl. In Sealed stehen Spielart
+und Format in denselben Auswahlleisten wie in Constructed. Die sechs
+Booster-Sets zeigen Hülle, Karten je Booster und die Menge. Die Summe pro
+Person aktualisiert sich beim Ändern der Mengen oder des Vital-Pakets.
+Die verbindliche Zuteilung bzw. Einladung setzt die Prüfung der aktuellen
+Zusammenstellung voraus. Gespeicherte Vorbereitungen und Einladungscodes
+bleiben separat zugänglich. Die Startmaske nutzt das zweispaltige Raster
+von `.matchStartSection` nur für Zeilen mit eigener Beschriftung.
+Bei der Sichtprüfung den Weg von „Spiel“ bis zur Zuteilung einschließlich
+Serienoptionen und Einladungsfeld auf Desktop und Mobilgeräten prüfen.
+
 Spielart und Matchformat bleiben als direkt sichtbare Auswahlleisten verfügbar.
 Die aktive Taste trägt eine leuchtende Unterkante. Ein Lichtreflex läuft beim
 Auswählen einmal über die Taste und entfällt bei reduzierter Bewegung.
@@ -2052,6 +2064,42 @@ ihre eigene Tastaturbedienung. Die Kartenbibliothek unterstützt dies auch
 in der Tischansicht. Die gemeinsame Umsetzung liegt in
 `features/cards/card-list-keyboard.ts`; `tests/e2e/deck-keyboard.spec.ts`
 prüft beide Listen, Filter, Mengenerhalt und die Tischbibliothek im Firefox.
+
+### Persönliche und Sealed-Editorbereiche
+
+Der gemeinsame Editor hat in der Startansicht einen direkten Bereichswechsel
+zwischen persönlichen Decks und vorhandenen Sealed-Vorbereitungen. Direkte
+Standarddeck-Vorschauen und persönliche Deckziele öffnen die angeforderte
+Constructed-Liste, nie einen zuvor geöffneten Sealed-Pool. Die Sealed-Auswahl
+verwendet ausschließlich die authentifizierte eigene Sitzungsübersicht; das
+Öffnen lädt den vorhandenen Pool und erzeugt keine Zuteilung, Kopie oder Partie.
+
+Die persönliche Auswahl und Filter bleiben in der Seite erhalten; für jede
+Sealed-Begegnung speichert die Seite getrennt Auswahl, Liste/Tisch und Filter
+innerhalb derselben Kontositzung. Ein Kontositzungswechsel verwirft den Cache.
+Vor einem Kontextwechsel mit ungespeicherten Eingaben muss der betroffene
+Entwurf gespeichert, ausdrücklich verworfen oder weiter bearbeitet werden.
+Ein fehlgeschlagener Speicherversuch lässt Entwurf und Ansicht unverändert.
+Die Bereitschaft eines Sealed-Spiels hängt nicht von einem persönlichen
+Entwurf ab, sondern von dessen eigener Vorbereitung und den unveränderten
+Zugangs-, Speicher- und Bereitschaftsbedingungen.
+
+Im Sealed-Bereich ist der Kopf ein eigenes breites Raster. Eine kompakte
+Sticky-Leiste unterhalb der vorhandenen Navigation zeigt Seite, eigene
+Poolbindung, Serienphase, gegebenenfalls laufende serverseitige Bauzeit,
+Deckname, Kartenanzahl und bei Corp Agendapunkte. Asynchron läuft keine
+Bauuhr. Im Zwischenbau ohne autoritative Rundennummer steht „Folgepartie“
+mit der Serienlänge, nicht eine aus der Seite abgeleitete Rundennummer.
+Aufbewahrung und Spieluhr sind davon unabhängig. Die Aktionszeile enthält
+genau eine Registrierung und den unmittelbar zugehörigen Status/Fehler.
+Mengen stehen kompakt bei den Reglern; Herkunft aus Booster/Vital ist in
+Kartendetails und im zugänglichen Kartentooltip sichtbar. Beim Wechsel in
+Liste/Tisch bleibt die Poolbeschränkung bestehen. Registrierte, eingefrorene
+und feste Zwischenstände bearbeiten keine laufenden Matchsnapshots.
+
+Die lokale sichtbare Abnahme ist in [Sealed-Editor S6](../../runbooks/sealed-editor-s6-local-check.md)
+beschrieben; komponierte SSR- oder Unit-Tests können physische Überlappungen
+und reales Fokus-/Touchverhalten nicht allein nachweisen.
 
 ## Kataloglayout
 

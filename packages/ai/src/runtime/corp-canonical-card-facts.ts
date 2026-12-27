@@ -926,6 +926,7 @@ export function corpTaggedDamagePayoffProfile(
  * Distinct-target distribution contributes at most one counter to that agenda. */
 export function corpGuaranteedOnPlayAdvancementCountersPerTarget(
   definitionId: number | undefined,
+  targets: "per_target" | "single_target" = "per_target",
 ): number {
   const card = planningCard(definitionId);
   if (card?.side !== "corp" || card.cardType !== "operation") return 0;
@@ -949,7 +950,9 @@ export function corpGuaranteedOnPlayAdvancementCountersPerTarget(
   return effect.distribution === "up_to_distinct_targets_one_each"
     ? 1
     : effect.distribution === "exactly_two_targets"
-      ? Math.max(0, effect.amount - 1)
+      ? targets === "single_target"
+        ? 0
+        : Math.max(0, effect.amount - 1)
       : effect.amount;
 }
 

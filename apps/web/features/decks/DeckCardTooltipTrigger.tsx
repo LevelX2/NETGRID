@@ -52,6 +52,7 @@ export function DeckCardTooltipTrigger({
   card,
   detail,
   cardId,
+  poolOrigin,
   className,
   style,
   onSelect,
@@ -60,6 +61,7 @@ export function DeckCardTooltipTrigger({
   card: DeckTooltipCard | null;
   detail: DeckTooltipDetail | undefined;
   cardId: CardDefinitionId;
+  poolOrigin?: { booster: number; vital: number } | undefined;
   className: string;
   style?: CSSProperties;
   onSelect(): void;
@@ -499,11 +501,25 @@ export function DeckCardTooltipTrigger({
                   </span>
                 </>
               )}
+              {poolOrigin ? <SealedOriginDetails origin={poolOrigin} /> : null}
             </span>,
             document.body,
           )
         : null}
     </article>
+  );
+}
+
+function SealedOriginDetails({
+  origin,
+}: {
+  origin: { booster: number; vital: number };
+}) {
+  const t = useTranslations("Sealed");
+  return (
+    <span className="sealedOriginDetails">
+      {t("ownOrigin", { booster: origin.booster, vital: origin.vital })}
+    </span>
   );
 }
 

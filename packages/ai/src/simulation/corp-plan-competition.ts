@@ -356,10 +356,10 @@ export function planPriceSlots(
   options: CorpStrategicInput["alternatives"],
   reference: number,
 ) {
-  const hidden = options.flatMap(({ outlook, forecast }, i) =>
+  const hidden = options.flatMap(({ outlook, forecast, hand }, i) =>
     outlook?.stop === "information_boundary" &&
     !outlook.steps.length &&
-    forecast.steps[0]!.use === "draw_card"
+    (forecast.steps[0]!.use === "draw_card" || hand?.search !== undefined)
       ? [i]
       : [],
   );

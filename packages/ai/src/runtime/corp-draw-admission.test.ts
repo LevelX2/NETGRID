@@ -4,8 +4,9 @@ import { assessCorpDrawAdmission } from "./corp-draw-admission";
 
 describe("Corp draw admission", () => {
   it("rejects an ordinary draw that cannot fit the current clicks", () => {
-    expect(assessment({ handSize: 3, currentClicks: 0 }).disposition)
-      .toBe("blocked_unknown_projection");
+    expect(assessment({ handSize: 3, currentClicks: 0 }).disposition).toBe(
+      "blocked_unknown_projection",
+    );
   });
 
   it("admits an exact hand-reducing redraw for the bound central defense search", () => {
@@ -236,6 +237,41 @@ describe("Corp draw admission", () => {
       disposition: "blocked_deckout_horizon",
       mandatoryDrawHorizonAfterDraw: 2,
     });
+  });
+
+  it("spends only the extra buffer for a possible score after the entire gross draw", () => {
+    const search = {
+      purpose: "agenda_search",
+      handSize: 3,
+      possibleMatchpointAfterMandatoryDraw: true,
+      consequenceFacts: consequenceFacts({
+        remainingDeckCardsBeforeDraw: 3,
+        mandatoryBaseDrawCount: 1,
+        mandatoryGrossDrawCount: 2,
+      }),
+    } as const;
+    expect(assessment(search)).toMatchObject({
+      disposition: "admitted",
+      terminalNeedBeforeMandatoryDraw: false,
+      mandatoryDrawHorizonAfterDraw: 2,
+    });
+    for (const other of [
+      { ...search, purpose: "score_defense_answer_search" as const },
+      { ...search, possibleMatchpointAfterMandatoryDraw: false },
+      {
+        ...search,
+        consequenceFacts: {
+          ...search.consequenceFacts,
+          remainingDeckCardsBeforeDraw: 2,
+        },
+      },
+      {
+        ...search,
+        consequenceFacts: consequenceFacts({ remainingDeckCardsBeforeDraw: 3 }),
+      },
+    ]) {
+      expect(assessment(other).disposition).toBe("blocked_deckout_horizon");
+    }
   });
 
   it("reserves the current mandatory base draw when it exceeds the standard floor", () => {

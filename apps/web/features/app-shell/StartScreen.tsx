@@ -66,6 +66,7 @@ export function StartScreen({
   notice,
   onDismissNotice,
   panels,
+  deckSwitchDialog,
 }: {
   reportCsrf?: string | undefined;
   publicReporting?: boolean | undefined;
@@ -98,6 +99,7 @@ export function StartScreen({
   notice: ReactNode;
   onDismissNotice?: (() => void) | undefined;
   panels: Record<EntryTab, ReactNode>;
+  deckSwitchDialog?: ReactNode;
 }) {
   const serverT = useTranslations("ServerOverview");
   const navigationT = useTranslations("AppShell.navigation");
@@ -252,6 +254,7 @@ export function StartScreen({
           </div>
         )}
       </div>
+      {deckSwitchDialog}
     </main>
   );
 }

@@ -636,7 +636,13 @@ kann mehrere Aktionen je Auftrag weitergeben. Bei Überfüllung beeinflusst
 die Reihenfolge ihren Wert. Ein Ziehauftrag kann einem konkreten Bedarf
 dienen. [`arbitrateCorpHandConversionBeforeDraw`](../../../packages/ai/src/corp/hand-management/hand-draw-arbitration.ts)
 prüft vor der Übergabe auch Ziehwege anderer Module und bereits mögliche
-Entlastung von HQ.
+Entlastung von HQ. Eine zu langsame HQ-Agenda kann eine bezahlbare Suche
+am freien Fort offenlassen. Bei einem möglichen Sieg nach der nächsten
+Pflichtziehung darf die Suche die zusätzliche Reserve aufbrauchen.
+Die [Regeln zu Bedarf, Zulassung und Auswahl](corp-plan-contracts.md)
+unterscheiden Ziehen, Ziehen mit sicherem Einkommen und eigenständiges
+Einkommen bis zur Auswahl. Beim Pflichtabwurf zählt auch die verbleibende
+Kombination aus Agenda und bezahlbarer Beschleunigung.
 
 **Gemeinsam prüfen.** Ziehen, Geld beschaffen oder mit einer schon
 vorhandenen Karte Platz schaffen. Den Wert des verlorenen Werkzeugs und

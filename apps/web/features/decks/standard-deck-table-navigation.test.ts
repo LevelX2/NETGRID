@@ -44,7 +44,9 @@ describe("standard deck table navigation contract", () => {
       "utf8",
     );
     expect(librarySource).toContain("tableLayout: draft.tableLayout");
-    expect(editorSource).toContain("readOnly={standardPreviewActive}");
+    expect(editorSource).toMatch(
+      /readOnly=\{\s*standardPreviewActive\s*\|\|\s*Boolean\(sealedContext\?\.readOnly\)\s*\}/,
+    );
     expect(editorSource).not.toContain("deckStandardPreviewHidden");
     expect(globalStyles).not.toContain(
       ".deckBuilderGridTableMode.deckBuilderGridStandardPreview",

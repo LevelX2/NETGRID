@@ -34,7 +34,7 @@ import {
   type KnownCorpFundedIceInstallRouteProjection,
   type UnknownCorpFundedIceInstallRouteProjection,
 } from "../../runtime/corp-funded-score-protection";
-import { corpHandDuplicateCount } from "../hand-management/hand-inventory-facts";
+import { corpHandDuplicateCount } from "../../runtime/visible-hand-facts";
 import { corpKnownAgendaInventory } from "../../runtime/corp-known-agenda-inventory";
 import {
   readKnownCorpCentralAgendaThreat,
