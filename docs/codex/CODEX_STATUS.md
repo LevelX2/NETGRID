@@ -43,10 +43,12 @@ comparison. In [FB-08 and the first FB-14 assessment](../architecture/deck-libra
 the Runner took the immediate victory in all six winning cases across
 two difficulty levels. R07-U1 is now a regression case.
 
-[FB-09](../architecture/deck-library/first-blood-fb-09.md) is complete.
-The Runner knows both search providers. FB-10 could link N.E.T.O. to
-the MRAM Chip through Mantis and identify competing targets for a single
-search. The Corp already has the relevant deck facts for Vapor Ops.
+[FB-09](../architecture/deck-library/first-blood-fb-09.md) identified
+the missing link between two Runner search tools. In the opt-in
+[FB-10 study](../architecture/deck-library/first-blood-fb-10.md),
+Development read the indirect path to the MRAM Chip and the competing
+uses of one search. The Runner still lacks a bound acquisition route.
+Live play is unchanged. The Corp already has the relevant deck facts for Vapor Ops.
 No additional FB-11 calculation is warranted for this case. Meister owns
 admission and forecasting. FB-14 assesses accuracy and added value separately.
 Turn funding and campaign planning belong to the Runner and Corp planners.

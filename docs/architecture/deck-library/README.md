@@ -95,8 +95,10 @@ FB-14](first-blood-fb-08-fb-14.md) sind abgeschlossen. Der
 [Arbeitsplan für Phase 2, Fassung 3](projekt-first-blood-phase-2.md)
 grenzt die Aufgaben der Deckanalyse ein. [FB-09](first-blood-fb-09.md)
 belegt den Bedarf des Runners bei der indirekten Suche und zeigt,
-welche Informationen zur Korp bereits vorliegen. Die Runner-KI und die Korp-Planung mit [Meister](../ai/projekt-meister.md#zusammenarbeit-mit-first-blood)
-verantworten deren Einsatz im Spiel.
+welche Informationen zur Korp bereits vorliegen. [FB-10](first-blood-fb-10.md)
+zeigt, wie die Handentwicklung den möglichen Zugang zum Chip im Versuch
+liest. Den Einsatz im Spiel verantworten die Runner-KI und die
+Korp-Planung mit [Meister](../ai/projekt-meister.md#zusammenarbeit-mit-first-blood).
 
 Die [interne Übersicht](deck-purpose-classification.md) unterscheidet Turnier-,
 Allround-, Einsteiger-, Fun-, Experimental- und Kartentestdecks. Bei unklarer

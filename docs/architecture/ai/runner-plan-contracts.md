@@ -3049,6 +3049,14 @@ Erwerbsroute erfasst die Handentwicklung das Angebot als nicht produktiv.
 Die Sichtung begründet weder einen garantierten Kartenzuwachs noch
 Breaker-Coverage. Die übrigen legalen Routen stehen weiter zur Wahl.
 
+Im privaten [Versuch aus FB-10](../deck-library/first-blood-fb-10.md)
+liest die Handentwicklung bei der Plansuche, ob eine gefilterte Auswahl
+über eine einmalige Suche eine Karte für das Handlimit erreichen könnte.
+Sie trennt die Ziele dieser Suche von bekannten Kartenorten und aktuellen
+Angeboten. Die Beobachtung erfolgt nach der Prüfung auf eine gebundene
+Erwerbsfolge und beeinflusst weder Zulassung noch Auswahl. Sie sagt
+nichts über die verdeckten obersten Karten aus.
+
 Eine Sichtung beim tatsächlichen Installieren bleibt ein bezahlter
 Beobachtungskopf der Handentwicklung. Der Hintcompiler bindet `topdeck_info`
 und `search` an `timing: install`; die Zugrestsuche endet dort an einer

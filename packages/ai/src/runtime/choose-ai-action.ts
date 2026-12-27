@@ -12,6 +12,8 @@ import {
 } from "@netgrid/shared";
 
 export type AiDecisionRuntimeOptions = {
+  /** Private observation of Development discovery. No selection authority. */
+  runnerHandLimitProbe?: import("../runner/hand-development/hand-limit-access").HandLimitProbe;
   /** One decision of the opt-in Maestro planner or a simulator comparison. */
   corpStrategyRequest?: import("../plans/corp-strategy-choice").CorpStrategyRequest;
   corpScoreReview?: import("../plans/corp-score-continuation").ScoreReview;

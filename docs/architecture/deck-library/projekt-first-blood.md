@@ -38,8 +38,9 @@ sich auf die strategische Auskunft über die eigene Liste zum Spielbeginn.
 in FB-14](first-blood-fb-08-fb-14.md) sind in `main` integriert.
 
 [FB-09](first-blood-fb-09.md) zeigt beim Runner eine Lücke zwischen
-zwei bekannten Suchschritten. FB-10 kann diese Verbindung für den
-Aufbauplan bereitstellen. Für die Korp reichen die vorhandenen
+zwei bekannten Suchschritten. [FB-10](first-blood-fb-10.md) hat die
+Verbindung für den Aufbauplan im Versuch bereitgestellt und seinen
+Zugriff nachgewiesen. Für die Korp reichen die vorhandenen
 Listeninformationen zu Vapor Ops aus.
 FB-14 trennt deren Qualität vom Nutzen für die freie Entscheidung.
 Die bisherigen Auswertungen bleiben verfügbar.
@@ -955,6 +956,7 @@ betrifft allein den Sofortsieg. Aufbau und Übergang bleiben offen.
 Der vorgeschlagene Finanzierungsversuch mit vier Credits und zwei
 Klicks bleibt zurückgestellt. Der [Befund zum Chip](first-blood-fb-09.md#runner)
 trennt die mögliche Suche über N.E.T.O. und Mantis, Fixer-at-Large
-von der Entscheidung, sie zu beginnen. Erst wenn der Aufbauplan die
-Auskunft nutzt, lohnt sich ein [Vergleich bei gleichem Planverfahren](projekt-first-blood-phase-2.md#vergleich-für-zusätzliches-deckwissen).
-Zulassung und Finanzierung der Folge gehören zur Runner-Planung.
+von der Entscheidung, sie zu beginnen. [FB-10](first-blood-fb-10.md#übergabe-an-die-runner-planung)
+endet vor der Zulassung und Finanzierung einer solchen Folge. Beides
+gehört zur Runner-Planung. Der [Vergleich bei gleichem Planverfahren](projekt-first-blood-phase-2.md#vergleich-für-zusätzliches-deckwissen)
+bleibt offen.

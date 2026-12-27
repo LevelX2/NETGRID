@@ -10,12 +10,12 @@ Informationen über ihre jeweilige Liste nutzen können wie die Deckanalyse.
 Die spielende KI entscheidet, welcher Weg in der aktuellen Stellung
 sinnvoll ist. Eine erkannte Strategie verpflichtet sie zu keiner Aktion.
 
-**[FB-09 ist abgeschlossen](first-blood-fb-09.md).** Als nächster
-Schritt bietet sich für FB-10 die Verbindung von N.E.T.O. über Mantis
-zum Chip an. Zu prüfen ist, ob der Aufbauplan die möglichen Ziele
-derselben Suche unterscheiden kann. Die Entscheidung über eine
-Erwerbsfolge bleibt bei der Runner-KI. Der Finanzierungsversuch für
-Faked Hit bleibt zurückgestellt.
+**[FB-10 ist abgeschlossen](first-blood-fb-10.md).** Der Aufbauplan
+liest im privaten Versuch die Verbindung von N.E.T.O. über Mantis
+zum Chip und die konkurrierenden Ziele der Suche. Die Aktivierung
+bleibt ohne gebundene Erwerbsfolge ausgeschlossen. Ob der Runner sie
+beginnen sollte, ist eine [offene Frage der Runner-Planung](first-blood-fb-10.md#übergabe-an-die-runner-planung).
+Der Finanzierungsversuch für Faked Hit bleibt zurückgestellt.
 
 Für Vapor Ops ist kein zusätzlicher Listenbefund in FB-11 erforderlich.
 Die vorhandenen Informationen können in FB-14 eingehen. Ob Maestro
@@ -27,8 +27,8 @@ Standarddecks und eigene Listen geschaffen. Die
 [Deckanalyse](../../../packages/ai/src/first-blood.ts) und die
 [heutige KI-Eingabe](../../../packages/ai/src/runtime/ai-decision-input.ts)
 haben getrennte Einstiege. Die KI verwendet bereits Deckprofile,
-Fähigkeiten und strategische Absichten. Die Übergabe zusätzlicher
-First-Blood-Informationen ist eine offene Aufgabe.
+Fähigkeiten und strategische Absichten. Die Auskunft aus FB-10 wird
+nur bei ausdrücklich eingeschalteter Beobachtung gelesen.
 
 ## Reihenfolge und Abhängigkeiten
 
@@ -36,7 +36,7 @@ First-Blood-Informationen ist eine offene Aufgabe.
 | --- | --- | --- |
 | [FB-07](#fb-07--ursache-und-vergleichsfälle) und [FB-08](#fb-08--runner-gewinnt-jetzt) | Mit erster Einzelabnahme in FB-14 abgeschlossen und integriert | Diagnose beider Seiten und eng begrenzter Sofortsieg |
 | [FB-09](#fb-09--fehlendes-deckwissen-bestimmen) | [Abgeschlossen](first-blood-fb-09.md) | Indirekte Suche beim Runner als Bedarf, vorhandene Quellen für Vapor Ops bestätigt |
-| [FB-10](#fb-10--zusätzliches-deckwissen-beim-runner) | [Vorgeschlagen, noch offen](first-blood-fb-09.md#kleinster-beitrag-für-fb-10) | Mögliche Suche über Mantis und konkurrierende Ziele für den Aufbauplan ausweisen |
+| [FB-10](#fb-10--zusätzliches-deckwissen-beim-runner) | [Abgeschlossen mit Übergabe](first-blood-fb-10.md) | Zugriff im Aufbauplan belegt. Keine neue Erwerbsfolge und kein Nachweis eines Spielvorteils |
 | [FB-11](#fb-11--zusätzliches-deckwissen-bei-der-korp) | Für Vapor Ops entfällt eine neue Berechnung | Weiteren Bedarf mit Meister abstimmen und für Oldboy und Maestro getrennt nachweisen. Der Vergleich bleibt zurückgestellt. |
 | [Ehemals FB-12 und FB-13](#zuständigkeit-für-die-mehrzügige-planung) | Aus First Blood herausgelöst | Runner-Planung bzw. Korp-Planung und Meister entscheiden über eigene Vorhaben |
 | [FB-14](#fb-14--abnahme-und-übergabe) | Je untersuchter Information, auch bei negativem Ergebnis | Fachliche Qualität, Nutzbarkeit und nachgewiesenen Zusatznutzen getrennt beurteilen |
@@ -153,6 +153,9 @@ verlangt keine Änderung am Spielverhalten.
   Für die Bestandsaufnahme ist kein Ausbau der Vorschau erforderlich.
 
 ## FB-10 · Zusätzliches Deckwissen beim Runner
+
+Der [Befund zur indirekten Suche](first-blood-fb-10.md) erfüllt den
+folgenden Auftrag bis zur fehlenden Erwerbsfolge.
 
 Nur eine in FB-09 begründete Auskunft für einen benannten Runner-Plan
 bereitstellen. Als Entwicklungsfälle eignen sich die sechs TRQ-13/14-

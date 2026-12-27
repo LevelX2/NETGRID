@@ -19,6 +19,7 @@ export {
 export { CorpTurnUnavailable } from "./simulation/corp-opening-projection";
 export type { AiSimulationConfig } from "./simulation/ai-simulation-config";
 export type { CorpPositionBatch } from "./simulation/corp-position-recorder";
+export { prepareRunnerHandLimitStudy } from "./simulation/runner-hand-limit-study";
 export {
   prepareCorpDeck,
   type CorpDeckPreparation,
