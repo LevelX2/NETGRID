@@ -171,7 +171,7 @@ it.each([
 });
 
 it.each(["corp", "runner"] as const)(
-  "uses the assigned %s deck name and only names AI opponents",
+  "shows the assigned %s deck and hides human opponents' names and motifs",
   (side) => {
     const state = createGameAfterSetup({ seed: "deck-icons" });
     const view = buildMatchPlayerOffer(getPlayerView(state, side));
@@ -198,6 +198,7 @@ it.each(["corp", "runner"] as const)(
     };
     const human = renderIcons(false);
     expect(human).toContain(`aria-label="${personalName}"`);
+    expect(human.match(/data-deck-icon=/g)).toHaveLength(1);
     expect(human).not.toContain(metadata.opponent.deckName);
     expect(renderIcons(true)).toContain(
       `aria-label="${metadata.opponent.deckName}"`,

@@ -532,6 +532,8 @@ function GamePage({
     setAiDecks,
     corpAiVariant,
     setCorpAiVariant,
+    hideAiDeck,
+    setHideAiDeck,
     aiTraceStartMode,
     setAiTraceStartMode,
     testSetupMode,
@@ -1337,6 +1339,7 @@ function GamePage({
     playMode,
     matchFormat,
     corpAiVariant,
+    hideAiDeck,
     humanSideSelection,
     humanAiSideSelection,
   });
@@ -3665,6 +3668,8 @@ function GamePage({
                   canStartAiTrace={accountSession.account?.role === "admin"}
                   corpAiVariant={corpAiVariant}
                   onCorpAiVariant={setCorpAiVariant}
+                  hideAiDeck={hideAiDeck}
+                  onHideAiDeck={setHideAiDeck}
                   aiTraceStartMode={aiTraceStartMode}
                   aiDeckPolicy={aiDeckPolicy}
                   aiSlotDisabled={aiSlotDisabled}
@@ -3853,6 +3858,9 @@ function GamePage({
     onToggleScoreArea: () => toggleScoreAreaOverlay(side),
   });
   const otherSide = opponentSide(activeView.side);
+  const aiDeckName = humanOpponentIsAi
+    ? matchDeckName(activeView, "opponent", locale)
+    : undefined;
   const opponentPanel = (
     <OpponentPanel
       {...resourcesFor(otherSide)}
@@ -4325,10 +4333,10 @@ function GamePage({
                     <dd>{matchDeckName(activeView, "own", locale)}</dd>
                   </div>
                 ) : null}
-                {activeView.deckMetadata && humanOpponentIsAi ? (
+                {aiDeckName ? (
                   <div>
                     <dt>{gameT("aiDeck")}</dt>
-                    <dd>{matchDeckName(activeView, "opponent", locale)}</dd>
+                    <dd>{aiDeckName}</dd>
                   </div>
                 ) : null}
                 <div>

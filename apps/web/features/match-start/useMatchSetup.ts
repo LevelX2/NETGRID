@@ -107,6 +107,7 @@ export function useMatchSetup({
   const [aiDecks, setAiDecks] = useState<AiDeckPair>();
   const aiDeckPolicy = matchAiDeckPolicy(playMode, storedAiPolicy, aiDecks);
   const [corpAiVariant, setCorpAiVariant] = useState<CorpAiVariant>("oldboy");
+  const [hideAiDeck, setHideAiDeck] = useState(false);
   const [aiTraceStartMode, setAiTraceStartMode] =
     useState<AiTraceStartMode>("off");
   useEffect(() => {
@@ -417,6 +418,8 @@ export function useMatchSetup({
     setAiDecks,
     corpAiVariant,
     setCorpAiVariant,
+    hideAiDeck,
+    setHideAiDeck,
     aiTraceStartMode,
     setAiTraceStartMode,
     testSetupMode,

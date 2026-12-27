@@ -1683,6 +1683,7 @@
       "gracePerDecisionHelp": "You get this many free seconds for each new decision. Only then does your clock start ticking.",
       "gracePerDecision": "Grace per decision",
       "saveAiTrace": "Save AI trace",
+      "hideAiDeck": "Hide the AI deck’s name and icon",
       "testSetup": "Test setup · configure both participants",
       "aiDecks": "AI decks",
       "aiPolicy": {
@@ -3480,6 +3481,7 @@
     "simulationReady": "Simulation ready. Both AI sides are visible; it starts at the selected pace and can be paused, advanced step by step, or cancelled at any time.{deckInfo}{traceInfo}",
     "matchCreated": "Match created. You start as {side}.{deckInfo}{traceInfo}",
     "deckInfo": " Decks: {own} versus {opponent}.",
+    "ownDeckInfo": " You’re playing “{own}”.",
     "aiTraceActive": " AI trace is active from the start.",
     "nextSeriesCreatedShare": "Next series game created. Share the new join link.",
     "nextSeriesCreated": "Next series game created.",

@@ -399,6 +399,7 @@ export type MatchRecord = {
   };
   aiControllers?: Partial<Record<Side, PlayerController>>;
   corpAiVariant?: CorpAiVariant;
+  hideAiDeck?: true;
   aiPacingMode?: AiPacingMode;
   aiTraceMode?: AiDecisionTraceMode;
   participantIdentities?: Partial<
@@ -1845,6 +1846,7 @@ export class MultiplayerService {
       runnerDifficulty?: AiDifficulty;
       corpDifficulty?: AiDifficulty;
       corpAiVariant?: CorpAiVariant;
+      hideAiDeck?: boolean;
       aiPacingMode?: AiPacingMode;
       aiTraceMode?: AiDecisionTraceMode;
       lobbyOptions?: LobbyOptions;
@@ -2286,6 +2288,7 @@ export class MultiplayerService {
         ...(mode === "human_vs_human"
           ? {}
           : { aiControllers: aiControllersFor(controllers), corpAiVariant }),
+        ...(humanAiPlayerSide(mode) && input.hideAiDeck && { hideAiDeck: true as const }),
         ...(aiPacingMode ? { aiPacingMode } : {}),
         ...(aiTraceMode !== "off" ? { aiTraceMode } : {}),
         ...(mode !== "ai_vs_ai"
@@ -2640,6 +2643,7 @@ export class MultiplayerService {
               }),
           mode: nextMode,
           ...(record.match.corpAiVariant ? { corpAiVariant: record.match.corpAiVariant } : {}),
+          ...(record.match.hideAiDeck && { hideAiDeck: true }),
           ...(nextMode === "human_runner_vs_corp_ai"
             ? { corpDifficulty: aiDifficulty }
             : {}),
@@ -8217,6 +8221,7 @@ export class MultiplayerService {
       ...(runnerDifficulty ? { runnerDifficulty } : {}),
       ...(corpDifficulty ? { corpDifficulty } : {}),
       ...(record.match.corpAiVariant ? { corpAiVariant: record.match.corpAiVariant } : {}),
+      ...(record.match.hideAiDeck && { hideAiDeck: true }),
     };
   }
 

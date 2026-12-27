@@ -115,6 +115,8 @@ export function MatchHostConsole({
   canStartAiTrace,
   corpAiVariant,
   onCorpAiVariant,
+  hideAiDeck,
+  onHideAiDeck,
   aiTraceStartMode,
   aiDeckPolicy,
   secondaryDeckSlots,
@@ -210,6 +212,8 @@ export function MatchHostConsole({
   canStartAiTrace: boolean;
   corpAiVariant: CorpAiVariant;
   onCorpAiVariant(variant: CorpAiVariant): void;
+  hideAiDeck: boolean;
+  onHideAiDeck(enabled: boolean): void;
   aiTraceStartMode: AiTraceStartMode;
   aiDeckPolicy: AiDeckPolicy;
   secondaryDeckSlots: Record<"runner" | "corp", DeckSlotSelection>;
@@ -574,6 +578,8 @@ export function MatchHostConsole({
             isAiVsAi={gameMode === "ai_vs_ai"}
             isAiVsAiSeries={isAiVsAiSeries}
             hasAiOpponent={hasAiOpponent}
+            hideAiDeck={hideAiDeck}
+            onHideAiDeck={onHideAiDeck}
             corpAiChoice={
               canPlayAgainstCorpAi(
                 playMode,

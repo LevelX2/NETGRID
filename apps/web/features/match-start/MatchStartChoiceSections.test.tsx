@@ -32,6 +32,21 @@ describe("match start play modes", () => {
       );
     },
   );
+  it("limits the option to hide a deck to human vs AI, including random sides", () => {
+    const settings = {
+      humanSideSelection: "random",
+      humanAiSideSelection: "random",
+      hideAiDeck: true,
+    } as const;
+    expect(
+      deriveMatchStart({ ...settings, playMode: "human_vs_ai" }).createRequest,
+    ).toHaveProperty("hideAiDeck", true);
+    for (const playMode of ["human_vs_human", "ai_vs_ai"] as const) {
+      expect(
+        deriveMatchStart({ ...settings, playMode }).createRequest,
+      ).not.toHaveProperty("hideAiDeck");
+    }
+  });
   it("only sends the selected planner when the Corporation can be AI-controlled", () => {
     const start = {
       humanSideSelection: "runner",

@@ -69,6 +69,15 @@ Ein Tabwechsel oder eine Wiederverbindung in derselben Phase bleibt stumm.
 
 ### KI bei Spielstart
 
+Bei „Mensch gegen KI“ ist „Name und Symbol des KI-Decks ausblenden“ unter
+„Erweiterte Optionen“ standardmäßig aus. Eingeschaltet hält die Option
+das gegnerische Deck in der Startmeldung, den Spielerleisten und den
+Partiedetails verborgen. Das gilt auch für zufällige Decks. Die manuelle
+Deckauswahl und die Ergebnisliste nach Spielende bleiben unverändert.
+Der Server speichert `hideAiDeck` an der Partie und übernimmt es bei
+Serienfortsetzung und Revanche. Ein neu geladenes Startformular beginnt
+mit der Vorgabe.
+
 Wenn die KI die Corporation spielen kann, erscheint beim Spielstart unter
 „Erweiterte Optionen“ neben „KI-Decks“ die Auswahl „Corporation-KI“.
 Zur Wahl stehen **OldBoy 0.9** (Vorauswahl) und **Maestro 0.1** (experimentell).
@@ -113,7 +122,7 @@ KI-gesteuerte Seiten zeigen in der Spielerleiste die fest zugeordnete
 Robotermaske `AiPortrait`. Der Modus der laufenden Partie steuert die
 Anzeige, auch beim Zuschauen einer KI-Partie. Die Maske belegt keinen
 Profilplatz. Das [Decksymbol](../deck-library/local-file-deck-library-2026-05-07.md#decksymbole)
-bleibt daneben sichtbar.
+steht nur bei sichtbarem Deck daneben.
 
 ## Profilspeicherung
 

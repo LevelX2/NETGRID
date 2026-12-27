@@ -16,6 +16,8 @@ The Runner steals agendas from the Corp. The Corp installs agendas in remote for
 
 This example uses a local installation. The public beta requires an account and leaves **AI vs AI** off. You can still practise against the AI on either side.
 
+For a surprise opponent, open **Advanced options**, set **AI decks** to **Deterministically random** and select **Hide the AI deck’s name and icon**. You can still check your own deck in the player bar and match details.
+
 ## Phones, tablets and desktops
 
 Open the host’s game link in your browser. For a game hosted on a PC at home, use the [host’s LAN address](Installation.md#a-home-network) on your phone or tablet.
@@ -110,6 +112,8 @@ On your next game, switch sides. Try protecting a central fort and saving enough
 ## Invite a friend
 
 Open **Play → Human vs human**. Under **Access**, choose who can join before you click **Create lobby**.
+
+During play, each of you sees only your own deck name and icon. The other player can still see the cards you reveal.
 
 | Access               | Who can join?                                                    | Who can watch?                                            |
 | -------------------- | ---------------------------------------------------------------- | --------------------------------------------------------- |

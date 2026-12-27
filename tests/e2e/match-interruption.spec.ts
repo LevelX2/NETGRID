@@ -57,7 +57,7 @@ async function start(
     await page
       .getByTestId("match-start-spectators-toggle")
       .setChecked(visibility === "public");
-  await page.getByLabel("KI-Decks").selectOption("fixed");
+  await page.getByLabel("KI-Decks", { exact: true }).selectOption("fixed");
   const response = page.waitForResponse(
     (response) =>
       new URL(response.url()).pathname === "/api/matches" &&

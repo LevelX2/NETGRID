@@ -14,6 +14,8 @@ import { deriveMatchStart } from "../../app/match-start";
 import type { SessionInfo } from "../../app/session-recovery";
 import type { PublicMatchEntry } from "../../lib/client-api";
 import de from "../../messages/de.json";
+import en from "../../messages/en.json";
+import fr from "../../messages/fr.json";
 import type { AccountSelf } from "../account/account-client";
 import type { AccountMatchStartPreferencesResponse } from "../account/account-match-start-preferences-client";
 import { matchEntry } from "./match-entry";
@@ -284,6 +286,53 @@ describe("lobby access requests", () => {
     expect(sessionState.getSnapshot().view?.matchId).toBe(joined.matchId);
     expect(setNotice.mock.calls.filter(([text]) => text)).toEqual([]);
   });
+  it.each([
+    ["de", de, "Du spielst mit „Echo“."],
+    ["en", en, "You’re playing “Echo”."],
+    ["fr", fr, "Vous jouez avec « Echo »."],
+  ] as const)(
+    "announces only the player's deck when the AI deck is hidden in %s",
+    async (locale, messages, own) => {
+      const { options } = setup();
+      options.locale = locale;
+      options.feedback.noticeT = createTranslator({
+        locale,
+        messages,
+        namespace: "Notices",
+      });
+      options.gameT = createTranslator({
+        locale,
+        messages,
+        namespace: "Board.page",
+      });
+      options.host.playMode = "human_vs_ai";
+      options.host.matchStart = deriveMatchStart({
+        ...options.host.currentAccountMatchStartPreferences,
+        playMode: "human_vs_ai",
+        hideAiDeck: true,
+      });
+      options.host.gameMode = "human_runner_vs_corp_ai";
+      const playerView = buildMatchPlayerOffer(
+        getPlayerView(
+          createGameAfterSetup({ seed: "hidden-deck-notice" }),
+          "runner",
+        ),
+      );
+      playerView.deckMetadata!.own.deckName = "Echo";
+      io.postJson.mockResolvedValue({
+        ...created,
+        hostSide: "runner",
+        mode: "human_runner_vs_corp_ai",
+        playerView,
+      });
+      await matchEntry(options).createMatch();
+      expect(io.postJson.mock.calls[0]?.[1]).toHaveProperty("hideAiDeck", true);
+      expect(options.onMatchStartNotice).toHaveBeenCalledWith(
+        created.matchId,
+        expect.stringContaining(own),
+      );
+    },
+  );
   it("keeps the AI match summary separate from persistent notices", async () => {
     const { options, setNotice } = setup();
     options.host.playMode = "human_vs_ai";
@@ -292,18 +341,25 @@ describe("lobby access requests", () => {
       playMode: "human_vs_ai",
     });
     options.host.gameMode = "human_runner_vs_corp_ai";
+    const playerView = buildMatchPlayerOffer(
+      getPlayerView(createGameAfterSetup({ seed: "start-notice" }), "runner"),
+    );
+    playerView.deckMetadata!.opponent.deckName = "Nova";
     io.postJson.mockResolvedValue({
       ...created,
       hostSide: "runner",
       mode: "human_runner_vs_corp_ai",
-      playerView: buildMatchPlayerOffer(
-        getPlayerView(createGameAfterSetup({ seed: "start-notice" }), "runner"),
-      ),
+      playerView,
     });
     await matchEntry(options).createMatch();
+    expect(io.postJson.mock.calls[0]?.[1]).not.toHaveProperty("hideAiDeck");
     expect(options.onMatchStartNotice).toHaveBeenCalledWith(
       created.matchId,
-      expect.stringContaining("Du startest als Runner"),
+      expect.stringContaining(
+        "Du startest als Runner. Decks: " +
+          playerView.deckMetadata!.own.deckName +
+          " gegen Nova.",
+      ),
     );
     expect(setNotice.mock.calls.filter(([text]) => text)).toEqual([]);
   });

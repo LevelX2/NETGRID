@@ -521,9 +521,12 @@ zum Bildschirm ausgerichtet.
 
 Das Decksymbol neben dem Porträt zeigt bei Maus- oder Tastaturfokus den
 zugewiesenen Namen aus `PlayerView.deckMetadata.own.deckName`. Das gilt
-auch nach einer Zufallsauswahl. `OpponentPanel` zeigt den Namen aus
-`opponent.deckName` nur für KI-Gegner. Bei einem menschlichen Gegenüber
-oder fehlenden Metadaten bleibt das Symbol ohne Namenshinweis.
+auch nach einer Zufallsauswahl. Bei menschlichen Gegnern und bei
+[ausgeblendetem KI-Deck](options-defaults.md#ki-bei-spielstart) zeigt
+`OpponentPanel` das allgemeine Seitensymbol. Decksymbol und Namenshinweis
+entfallen. Auch die Startmeldung und die Partiedetails nennen dann nur
+das eigene Deck. Die [Deckprojektion](../deck-library/local-file-deck-library-2026-05-07.md#decksymbole)
+steuert die Sichtbarkeit bereits in der Serverantwort.
 
 Die Einstellung `handInfo` aktiviert im Spiel aus Spielerperspektive
 die gegnerische Leiste unter der Kopfzeile und die eigene am unteren

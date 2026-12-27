@@ -1683,6 +1683,7 @@
       "gracePerDecisionHelp": "À chaque nouvelle décision, vous disposez de ce nombre de secondes gratuites avant que votre temps de jeu ne commence à diminuer.",
       "gracePerDecision": "Grâce par décision",
       "saveAiTrace": "Enregistrer la trace de l'IA",
+      "hideAiDeck": "Masquer le nom et l’icône du deck de l’IA",
       "testSetup": "Configuration du test · configurer les deux participants",
       "aiDecks": "Decks IA",
       "aiPolicy": {
@@ -3479,7 +3480,8 @@
     "matchCreateFailed": "Le match n’a pas pu être créé.",
     "simulationReady": "Prêt pour la simulation. Les deux côtés de l’IA sont visibles ; il démarre au rythme sélectionné et peut être mis en pause, avancé étape par étape ou annulé à tout moment.{deckInfo}{traceInfo}",
     "matchCreated": "Match créée. Vous commencez sous le nom {side}.{deckInfo}{traceInfo}",
-    "deckInfo": "Decks : {own} contre {opponent}.",
+    "deckInfo": " Decks : {own} contre {opponent}.",
+    "ownDeckInfo": " Vous jouez avec « {own} ».",
     "aiTraceActive": "La trace IA est active dès le départ.",
     "nextSeriesCreatedShare": "Jeu de la prochaine série créé. Partagez le nouveau lien de participation.",
     "nextSeriesCreated": "Jeu de la prochaine série créé.",

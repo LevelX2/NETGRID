@@ -92,12 +92,19 @@ in Listen- und Tischansicht übernimmt Änderungen in den Entwurf. Speichern
 schreibt `iconId` in das lokale Deck oder das Kontodeck. JSON-Export und
 Import erhalten die Wahl. Nur bekannte Motiv-IDs sind gültig.
 
-Die private Momentaufnahme hält die Auswahl beim Start fest. Das Feld
-`deckIcons` der Spielantwort enthält für beide Seiten nur das jeweils
-gespielte Symbol. Ein Standarddeck ist daran unter Umständen erkennbar.
-Die übrigen Decks eines Spielers bleiben privat. Bei einem Seitenwechsel
-folgt das Symbol dem zugewiesenen Deck, das Porträt der Person. Die
-Symbolwahl fließt weder in `deckHash` noch in den Engine-Zustand ein.
+Die private Momentaufnahme hält die Auswahl beim Start fest. Da das Motiv
+ein Standarddeck verraten kann, enthält `ApiSidePayload.deckIcons` nur die
+für den Empfänger sichtbaren Seiten. Jeder Spieler erhält sein eigenes
+Symbol. Für ein menschliches Gegenüber fehlen Symbol, Deckname und
+Standarddeck-ID. Bei einem KI-Gegner entscheidet die
+[Startoption](../ui/options-defaults.md#ki-bei-spielstart) gemeinsam über
+das Symbol, `deckMetadata.opponent.deckName` und `aiOpponentStandardDeckId`.
+Bei KI gegen KI bleiben beide gespielten Decks sichtbar.
+
+Die Projektion in `buildSidePayload` gilt auch bei Wiederverbindung.
+Bei einem Seitenwechsel folgt das Symbol dem zugewiesenen Deck, das Porträt
+der Person. Die Symbolwahl fließt weder in `deckHash` noch in den
+Engine-Zustand ein.
 
 ## Bearbeitungsstände im Browser
 

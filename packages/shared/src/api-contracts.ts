@@ -685,7 +685,8 @@ export type ApiSidePayload = {
   seriesGame?: Pick<ApiSeriesResultSummary, "gameNumber" | "gamesPlanned" | "sealedSessionId">;
   matchChatAvailable?: true;
   cardOrders?: BoardCardOrders;
-  deckIcons?: Record<Side, DeckIconId>;
+  /** Own motif and, when disclosed, the AI opponent's motif. */
+  deckIcons?: Partial<Record<Side, DeckIconId>>;
   ownPortrait?: { portraitId: PortraitId; displayName: string };
   matchId: string;
   matchStatus: ApiMatchStatus;

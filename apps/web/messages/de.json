@@ -1683,6 +1683,7 @@
       "gracePerDecisionHelp": "Bei jeder neuen Entscheidung hast du so viele Sekunden frei. Erst danach läuft deine Spielerzeit.",
       "gracePerDecision": "Kulanz je Entscheidung",
       "saveAiTrace": "KI-Trace speichern",
+      "hideAiDeck": "Name und Symbol des KI-Decks ausblenden",
       "testSetup": "Testkonstellation · beide Teilnehmer festlegen",
       "aiDecks": "KI-Decks",
       "aiPolicy": {
@@ -3480,6 +3481,7 @@
     "simulationReady": "Simulation bereit. Beide KI-Seiten sind sichtbar; sie startet getaktet und kann jederzeit pausiert, schrittweise fortgesetzt oder abgebrochen werden.{deckInfo}{traceInfo}",
     "matchCreated": "Match erstellt. Du startest als {side}.{deckInfo}{traceInfo}",
     "deckInfo": " Decks: {own} gegen {opponent}.",
+    "ownDeckInfo": " Du spielst mit „{own}“.",
     "aiTraceActive": " KI-Trace läuft ab Start.",
     "nextSeriesCreatedShare": "Nächstes Serienspiel erstellt. Teile den neuen Join-Link.",
     "nextSeriesCreated": "Nächstes Serienspiel erstellt.",

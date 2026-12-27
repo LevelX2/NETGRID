@@ -6671,6 +6671,11 @@ async function routeHttp(
           return sendJson(response, 400, { error: { code: "invalid_corp_ai_variant" } });
         createInput.corpAiVariant = body.corpAiVariant;
       }
+      if (body.hideAiDeck !== undefined) {
+        if (typeof body.hideAiDeck !== "boolean")
+          return sendJson(response, 400, { error: { code: "invalid_ai_deck_visibility" } });
+        createInput.hideAiDeck = body.hideAiDeck;
+      }
       if (isAiPacingMode(body.aiPacingMode))
         createInput.aiPacingMode = body.aiPacingMode;
       if (

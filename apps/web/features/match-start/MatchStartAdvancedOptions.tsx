@@ -44,6 +44,8 @@ export function MatchStartAdvancedOptions({
   isAiVsAi,
   isAiVsAiSeries,
   hasAiOpponent,
+  hideAiDeck,
+  onHideAiDeck,
   corpAiChoice,
   matchCardPool,
   traceRulesProfile,
@@ -98,6 +100,8 @@ export function MatchStartAdvancedOptions({
   isAiVsAi: boolean;
   isAiVsAiSeries: boolean;
   hasAiOpponent: boolean;
+  hideAiDeck: boolean;
+  onHideAiDeck(enabled: boolean): void;
   corpAiChoice: ReactNode;
   matchCardPool: MatchCardPoolSelection;
   traceRulesProfile: TraceRulesProfile;
@@ -191,6 +195,16 @@ export function MatchStartAdvancedOptions({
             >
               {t(isPublic ? "spectatorsHelp" : "spectatorsPrivateHelp")}
             </span>
+          </label>
+        )}
+        {hasAiOpponent && !isAiVsAi && (
+          <label className="matchStartSwitch">
+            <input
+              type="checkbox"
+              checked={hideAiDeck}
+              onChange={(event) => onHideAiDeck(event.target.checked)}
+            />
+            {t("hideAiDeck")}
           </label>
         )}
         {hasAiOpponent && canStartAiTrace ? (

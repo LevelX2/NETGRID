@@ -66,6 +66,7 @@ export type DerivedMatchStart = {
         playMode: "human_vs_ai";
         humanSide: HumanAiSideSelection;
         corpAiVariant?: CorpAiVariant;
+        hideAiDeck?: true;
         hostSide: HumanSideSelection;
       }
     | { mode: "ai_vs_ai"; hostSide: "runner"; corpAiVariant: CorpAiVariant };
@@ -86,6 +87,7 @@ export function canPlayAgainstCorpAi(
 export function deriveMatchStart(input: {
   matchFormat?: MatchFormatSelection;
   corpAiVariant?: CorpAiVariant;
+  hideAiDeck?: boolean;
   playMode: PlayMode;
   humanSideSelection: HumanSideSelection;
   humanAiSideSelection: HumanAiSideSelection;
@@ -116,6 +118,7 @@ export function deriveMatchStart(input: {
       createRequest: {
         playMode: "human_vs_ai",
         humanSide: input.humanAiSideSelection,
+        ...(input.hideAiDeck && { hideAiDeck: true as const }),
         ...(canPlayAgainstCorpAi(
           input.playMode,
           input.humanAiSideSelection,

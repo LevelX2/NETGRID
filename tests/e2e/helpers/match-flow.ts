@@ -67,7 +67,7 @@ export async function createHumanVsAiGame(
   if (replaySharing)
     await advancedOptions.getByLabel("Replay für andere").selectOption(replaySharing);
   await page.getByLabel("Seed").fill(seed);
-  await page.getByLabel("KI-Decks").selectOption("fixed");
+  await page.getByLabel("KI-Decks", { exact: true }).selectOption("fixed");
   await page.getByTestId("create-match").click();
   await expect(page.getByTestId("active-game")).toBeVisible({
     timeout: 20_000,
