@@ -602,22 +602,31 @@ export function passCorpRunRootRezWindow(
   )
     throw new Error("Root-Rez-Fenster ist nicht offen.");
   const run = mustRun(host.state);
-  if (!isCorpRunRootRezWindowOpen(host))
-    throw new Error("Root-Rez-Fenster wurde bereits geschlossen.");
   const server = host.servers.mustServer(run.attackedServerId);
   const isFortPassWindow = timingPoint === "run.jack_out_window";
+  // The offer was bound before applying the hold policy for subsequent windows.
+  // Rechecking availability here would close an already offered empty window.
+  if (
+    legalAction.timingPoint !== timingPoint ||
+    legalAction.payload?.serverId !== server.id ||
+    (isFortPassWindow
+      ? legalAction.payload.runFortPassPass
+      : legalAction.payload.runRootRezPass) !== true
+  )
+    throw new Error("Der Pass gehört nicht zum aktuellen Run-Fenster.");
+  const key = isFortPassWindow
+    ? corpRunFortPassWindowKey(run)
+    : corpRunRootRezWindowKey(run);
+  const passed = isFortPassWindow
+    ? run.fortPassWindowPassedKeys
+    : run.rootRezWindowPassedKeys;
+  if (passed?.includes(key))
+    throw new Error("Root-Rez-Fenster wurde bereits geschlossen.");
+  const updated = [...(passed ?? []), key].sort();
   if (isFortPassWindow) {
-    run.fortPassWindowPassedKeys = Array.from(
-      new Set([
-        ...(run.fortPassWindowPassedKeys ?? []),
-        corpRunFortPassWindowKey(run),
-      ]),
-    ).sort();
+    run.fortPassWindowPassedKeys = updated;
   } else {
-    const key = corpRunRootRezWindowKey(run);
-    run.rootRezWindowPassedKeys = Array.from(
-      new Set([...(run.rootRezWindowPassedKeys ?? []), key]),
-    ).sort();
+    run.rootRezWindowPassedKeys = updated;
     run.rootRezWindowPendingPassKeys = (
       run.rootRezWindowPendingPassKeys ?? []
     ).filter((candidate) => candidate !== key);

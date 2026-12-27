@@ -8,6 +8,8 @@ import type {
 } from "@netgrid/shared";
 import {
   applyAction,
+  applyMatchActionOffer,
+  buildMatchPlayerOffer,
   createGameAfterSetup,
   getLegalActions,
   getPlayerView,
@@ -420,6 +422,46 @@ describe("reinforced window hold (publicly triggered native windows)", () => {
     next = step(next, "runner", "decline_trash");
     expect(next.run).toBeUndefined();
   });
+
+  it.each(["run.jack_out_window", "run.movement_rez_window"] as const)(
+    "accepts the offered HQ pass when Corp switches off hold at %s",
+    (timingPoint) => {
+      const initial = fixture();
+      const held = until(
+        step(initial, "runner", "start_run", { corp: true }, "hq"),
+        (s) => s.timingPoint === timingPoint,
+      );
+      const offer = buildMatchPlayerOffer(getPlayerView(held, "corp"));
+      expect(offer.legalActions.map((a) => a.type)).toEqual(["decline_rez"]);
+      const result = applyMatchActionOffer(
+        held,
+        {
+          matchId: held.matchId,
+          side: "corp",
+          actionId: offer.legalActions[0]!.actionId,
+          clientKnownMatchVersion: 1,
+          clientKnownStateVersion: held.stateVersion,
+          idempotencyKey: "pass-held-window",
+        },
+        { reinforcedWindowHold: { corp: false, runner: false } },
+      );
+      if (!result.ok) throw new Error(result.error.message);
+      const passed = result.state;
+      expect(passed.reinforcedWindowHold).toBeUndefined();
+      expect(getLegalActions(passed, "corp")).toEqual([]);
+      const access =
+        timingPoint === "run.jack_out_window"
+          ? step(passed, "runner", "continue_run")
+          : passed;
+      expect(access.timingPoint).toBe("access.resolve_card");
+      expect(
+        getLegalActions(access, "runner").some((a) => a.type === "access_card"),
+      ).toBe(true);
+      const replay = replayEvents(initial, access.eventLog);
+      expect(replay.errors).toEqual([]);
+      expect(replay.actualFinalStateHash).toBe(hashState(access));
+    },
+  );
 
   it("journals switching the execution policy off without changing default hashes", () => {
     const state = fixture();
