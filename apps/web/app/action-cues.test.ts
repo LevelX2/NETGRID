@@ -1803,57 +1803,62 @@ describe("deriveOpponentActionCues", () => {
   });
 
   it("numbers opponent paid actions from the public turn sequence, including extra actions", () => {
-    const cues = deriveOpponentActionCues({
+    // Extra clicks can lower the engine's cost-based ordinal. The display
+    // counts forward only while the delivered events form one continuous turn.
+    const events = [
+      event(2, "gain_credit", {
+        actor: "corp",
+        actionCostClicks: 1,
+        turnActionOrdinalStart: 1,
+        turnActionOrdinalEnd: 1,
+      }),
+      event(3, "play_operation", {
+        actor: "corp",
+        actionCostClicks: 1,
+        turnActionOrdinalStart: 2,
+        turnActionOrdinalEnd: 2,
+      }),
+      event(4, "install_card", {
+        actor: "corp",
+        actionCostClicks: 1,
+        turnActionOrdinalStart: 3,
+        turnActionOrdinalEnd: 3,
+        serverId: "r1",
+        serverLabel: "Remote 1",
+        zoneLabel: "Root",
+      }),
+      event(5, "gain_credit", {
+        actor: "corp",
+        actionCostClicks: 1,
+        turnActionOrdinalStart: 1,
+        turnActionOrdinalEnd: 1,
+      }),
+      event(6, "gain_credit", {
+        actor: "corp",
+        actionCostClicks: 1,
+        turnActionOrdinalStart: 1,
+        turnActionOrdinalEnd: 1,
+      }),
+      event(7, "draw_card", {
+        actor: "corp",
+        actionCostClicks: 1,
+        turnActionOrdinalStart: 6,
+        turnActionOrdinalEnd: 6,
+      }),
+      event(8, "gain_credit", {
+        actor: "corp",
+        actionCostClicks: 1,
+        turnActionOrdinalStart: 7,
+        turnActionOrdinalEnd: 7,
+      }),
+    ].map(e => ({ ...e, stateVersionBefore: e.eventId - 1, stateVersionAfter: e.eventId }));
+    const present = (history: PublicGameEvent[], lastPresentedEventId?: number) => deriveOpponentActionCues({
       viewerSide: "runner",
       playerView: view("runner"),
-      events: [
-        event(2, "gain_credit", {
-          actor: "corp",
-          actionCostClicks: 1,
-          turnActionOrdinalStart: 1,
-          turnActionOrdinalEnd: 1,
-        }),
-        event(3, "play_operation", {
-          actor: "corp",
-          actionCostClicks: 1,
-          turnActionOrdinalStart: 2,
-          turnActionOrdinalEnd: 2,
-        }),
-        event(4, "install_card", {
-          actor: "corp",
-          actionCostClicks: 1,
-          turnActionOrdinalStart: 3,
-          turnActionOrdinalEnd: 3,
-          serverId: "r1",
-          serverLabel: "Remote 1",
-          zoneLabel: "Root",
-        }),
-        event(5, "gain_credit", {
-          actor: "corp",
-          actionCostClicks: 1,
-          turnActionOrdinalStart: 1,
-          turnActionOrdinalEnd: 1,
-        }),
-        event(6, "gain_credit", {
-          actor: "corp",
-          actionCostClicks: 1,
-          turnActionOrdinalStart: 1,
-          turnActionOrdinalEnd: 1,
-        }),
-        event(7, "draw_card", {
-          actor: "corp",
-          actionCostClicks: 1,
-          turnActionOrdinalStart: 6,
-          turnActionOrdinalEnd: 6,
-        }),
-        event(8, "gain_credit", {
-          actor: "corp",
-          actionCostClicks: 1,
-          turnActionOrdinalStart: 7,
-          turnActionOrdinalEnd: 7,
-        }),
-      ],
+      events: history,
+      ...(lastPresentedEventId !== undefined ? { lastPresentedEventId } : {}),
     });
+    const cues = present(events);
 
     expect(cues.map((cue) => cue.actionUse?.label)).toEqual([
       "1",
@@ -1865,6 +1870,13 @@ describe("deriveOpponentActionCues", () => {
       "7",
     ]);
     expect(cues[6]?.actionUse?.title).toBe("7. Aktion in diesem Zug");
+    expect(present(events, 4).map(c => c.actionUse?.label)).toEqual(["4", "5", "6", "7"]);
+
+    // A real version gap breaks the sequence even with adjacent event IDs.
+    const interrupted = events.map(e => e.eventId < 5 ? e : {
+      ...e, stateVersionBefore: e.stateVersionBefore + 1, stateVersionAfter: e.stateVersionAfter + 1,
+    });
+    expect(present(interrupted, 4).map(c => c.actionUse?.label)).toEqual(["1", "2", "6", "7"]);
   });
 
   it("shares the chronicle range and leaves the resulting effect unnumbered", () => {
