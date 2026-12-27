@@ -29,6 +29,9 @@ test.beforeAll(async () => {
         import en from "./messages/en.json";
         import fr from "./messages/fr.json";
         import {ChroniclePanel} from "./features/chronicle/ChroniclePanel";
+        import {useMatchWindows} from "./features/match-rail/useMatchWindows";
+        import {defaultLayout} from "./features/match-rail/layout";
+        import {DEFAULT_REPLAY_BOARD_SETTINGS} from "./features/replay/replay-board-settings";
         import {ReplayBoard} from "./features/replay/ReplayBoard";
         import {CardTooltipSettingsContext} from "./features/cards/card-display-settings";
         const config = window.fixtureConfig;
@@ -43,6 +46,13 @@ test.beforeAll(async () => {
         const redacted = {...event,eventId:159,type:"install_card",publicPayload:{
           actor:"corp",actionType:"install_card",hiddenZoneBarrier:true,redactedKind:"installed_card",
           cardDefinitionId:688,title:"Private identity must stay hidden"}};
+        function ReplayFixture(props) {
+          const rail=useMatchWindows("example",false,"black",defaultLayout,()=>true,()=>{});
+          return <ReplayBoard {...props} openHands rail={rail} matchId="example" mode="human_vs_human"
+            playerBars inlineRun={false} topbarHeight={0} chronicleWidth="wide"
+            gameplay={{handPlacement:"desktop",resourceStripMode:"auto"}}
+            settings={{...DEFAULT_REPLAY_BOARD_SETTINGS,cardDisplayMode:"text-card",chronicleDetailMode:"simple"}}/>;
+        }
         function Fixture() {
           const [loaded,setLoaded]=useState(config.state==="loaded");
           const [requests,setRequests]=useState(0);
@@ -56,10 +66,10 @@ test.beforeAll(async () => {
             <CardTooltipSettingsContext.Provider value={{language:"en",mode:"simple",hoverOpenDelayMs:100}}>
               <button onClick={()=>setLoaded(true)}>Load details</button>
               <output data-testid="requests">{requests}</output>
-              {config.replay?<ReplayBoard frame={config.frame} perspective={config.side} displayNames={{}}
-                publicEvents={props.events} actionCapacities={{corp:3,runner:4}} showResourceStats={false}
+              {config.replay?<ReplayFixture frame={config.frame} perspective={config.side} displayNames={{}}
+                publicEvents={props.events}
                 cardPresentationsById={props.cardPresentationsById} cardPresentationStatus="ready"
-                cardDetailsById={props.cardDetailsById} cardDisplayMode="text-card" chronicleDetailMode="simple"
+                cardDetailsById={props.cardDetailsById}
               />:<ChroniclePanel {...props}/>}
               <button>After chronicle</button>
             </CardTooltipSettingsContext.Provider>
@@ -242,6 +252,10 @@ test("Replay: geladene Kartendetails erreichen den echten Hover- und Fokus-Toolt
   page,
 }) => {
   const surface = await mount(page, { replay: true });
+  await expect(surface.locator(".opponentBar.side-corp")).toBeVisible();
+  await expect(surface.locator(".handValues.side-runner")).toBeVisible();
+  await expect(surface.locator(".matchRail .chroniclePanel")).toBeVisible();
+  await expect(surface.locator(".replayStatePanel")).toBeVisible();
   const trigger = surface
     .getByRole("button", { name: /The Next Big Contract/ })
     .first();

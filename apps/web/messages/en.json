@@ -1424,7 +1424,7 @@
       "pin": "PIN required",
       "private": "Private",
       "publicHint": "Anyone can join from the games list.",
-      "pinHint": "The PIN protects entry. You can exclude spectators in the advanced options; the replay remains public.",
+      "pinHint": "The PIN protects entry. Spectating and replay access are separate choices.",
       "noSpectators": "No spectators",
       "privateHint": "Link only. The game stays off all public lists.",
       "pinLabel": "Game PIN · 4 digits",
@@ -1659,7 +1659,7 @@
       "minutes": "{count, plural, one {# minute} other {# minutes}}",
       "publicGame": "Public game",
       "spectators": "Allow spectators",
-      "spectatorsHelp": "Others can watch live. The replay is public either way.",
+      "spectatorsHelp": "Others can watch live. Replay access applies after the game ends.",
       "spectatorsPrivateHelp": "Private games have no spectators.",
       "traceRule": "Trace rule",
       "trace": {
@@ -3592,6 +3592,15 @@
     "sessionStorageReadFailed": "The saved session could not be read. Check browser storage and try again.",
     "sessionExpired": "The saved connection is no longer valid. Resume active account games under My games."
   },
+  "ReplaySharing": {
+    "label": "Replay for others",
+    "private": "Private",
+    "view": "View only",
+    "download": "View and download",
+    "agreement": "The more restrictive choice applies to the whole game or series.",
+    "effective": "Access after the game",
+    "detail": "Others see only public cards. Downloads include the gamebook."
+  },
   "Replay": {
     "noReplaySelected": "No replay selected.",
     "loadFailed": "The replay could not be loaded.",
@@ -5486,6 +5495,8 @@
     "position": "Position {position}",
     "next": "You’re next.",
     "ahead": "{count, plural, one {One player ahead of you} other {# players ahead of you}}",
+    "hosting": "You can also install NETGRID on your PC, play over a LAN or run your own server.",
+    "installation": "Installation and hosting",
     "playGuide": "How to play Netrunner",
     "playGuideTarget": "BoardGameGeek (opens in a new tab)",
     "explanation": "Your position updates automatically. When a slot opens up, you can accept it here. The timer shows how long it’s reserved for you.",

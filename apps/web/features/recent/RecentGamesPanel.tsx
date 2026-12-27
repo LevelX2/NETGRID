@@ -77,10 +77,12 @@ export function RecentGamesPanel({
           {error}
         </p>
       ) : null}
-      {accountMode && results.length === 0 ? !error && (
-        <p className="recentGamesEmpty">
-          {loading ? t("loading") : t("empty")}
-        </p>
+      {accountMode && results.length === 0 ? (
+        !error && (
+          <p className="recentGamesEmpty">
+            {loading ? t("loading") : t("empty")}
+          </p>
+        )
       ) : accountMode ? (
         <ol className="recentGamesList">
           {results.map((result) => (
@@ -271,7 +273,8 @@ function RecentGameResultCard({
               })
             : t("corpDeck")}
         </span>
-        {result.isPublic ? (
+        {result.replayAccess === "view" ||
+        result.replayAccess === "download" ? (
           <>
             <Link
               className="button"
@@ -279,13 +282,15 @@ function RecentGameResultCard({
             >
               {t("viewReplay")}
             </Link>
-            <a
-              className="button"
-              href={gamebookDownloadTarget(result.matchId, locale)}
-            >
-              <Download size={15} />
-              {t("downloadGamebook")}
-            </a>
+            {result.replayAccess === "download" && (
+              <a
+                className="button"
+                href={gamebookDownloadTarget(result.matchId, locale)}
+              >
+                <Download size={15} />
+                {t("downloadGamebook")}
+              </a>
+            )}
           </>
         ) : null}
       </div>
@@ -408,16 +413,19 @@ function RecentSeriesResultCard({
               })}
             </span>
             <span>{t(`reasonShort.${game.reason}`)}</span>
-            {game.isPublic ? (
+            {game.replayAccess === "view" ||
+            game.replayAccess === "download" ? (
               <>
                 <Link
                   href={`/replays?matchId=${encodeURIComponent(game.matchId)}`}
                 >
                   {t("viewReplay")}
                 </Link>
-                <a href={gamebookDownloadTarget(game.matchId, locale)}>
-                  {t("downloadGamebook")}
-                </a>
+                {game.replayAccess === "download" && (
+                  <a href={gamebookDownloadTarget(game.matchId, locale)}>
+                    {t("downloadGamebook")}
+                  </a>
+                )}
               </>
             ) : null}
             <MatchId matchId={game.matchId} className="recentSeriesMatchId" />

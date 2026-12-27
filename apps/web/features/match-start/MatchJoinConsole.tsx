@@ -1,4 +1,5 @@
 "use client";
+import { ReplaySharingChoice, type ReplayChoice } from "./ReplaySharingChoice";
 import { LobbyBadges } from "./LobbyControls";
 import { PinCheck } from "./PinCheck";
 import type { LobbyOptions } from "@netgrid/shared";
@@ -44,6 +45,8 @@ export function MatchJoinConsole({
   onReloadCatalog,
   entryPending,
   rulesFormatId,
+  replayChoice,
+  hostLimit,
   joinMatchIdTrimmed,
   joinTokenTrimmed,
   lobbyOptions,
@@ -88,6 +91,8 @@ export function MatchJoinConsole({
   catalogState: StandardDeckCatalogState;
   onReloadCatalog(): void;
   rulesFormatId: RulesFormatId | undefined;
+  replayChoice: ReplayChoice;
+  hostLimit: ReplayChoice["value"] | undefined;
   joinMatchIdTrimmed: string;
   joinTokenTrimmed: string;
   lobbyOptions: LobbyOptions | undefined;
@@ -202,6 +207,9 @@ export function MatchJoinConsole({
                 <small>{t("guestNameHelp")}</small>
               </label>
             </section>
+          )}
+          {lobbyOptions?.access !== "private" && hostLimit && (
+            <ReplaySharingChoice choice={replayChoice} hostLimit={hostLimit} twoPlayers />
           )}
           {preselectedDecks ? (
             <p>{t("preselected")}</p>

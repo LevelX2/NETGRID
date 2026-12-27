@@ -83,6 +83,7 @@ import {
   type ResidentPlanPortfolio,
   type RunnerOpponentModel,
 } from "@netgrid/ai";
+import { sharedReplayAccess, type ReplaySharing } from "@netgrid/shared";
 import { renderGamebook } from "./gamebook-export";
 import type { GamebookLocale } from "./gamebook-localization";
 import { handFor, sideValue, stringValue } from "./match-state-readers";
@@ -401,6 +402,8 @@ export type MatchRecord = {
   participantPortraits?: Partial<Record<SeriesPlayerSlot, PortraitId>>;
   lobbyOptions?: LobbyOptions;
   isPublic: boolean;
+  hostReplaySharing?: ReplaySharing;
+  replaySharing?: ReplaySharing;
   /** Set when the host of a public match excludes spectators. */
   spectatorsAllowed?: false;
   series?: MatchSeriesState;
@@ -1020,6 +1023,7 @@ export type ReplayExploitSuggestion = {
 };
 
 export type ReplayView = {
+  openHands: boolean;
   replayId: string;
   matchId: string;
   perspective: ReplayPerspective;
@@ -1034,6 +1038,8 @@ export type ReplayView = {
 };
 
 export type ReplayAccessInput = {
+  /** Set only after server-side authentication and match binding lookup. */
+  participantAccount?: boolean;
   side?: Side;
   sessionToken?: string;
 };
@@ -1776,6 +1782,7 @@ export class MultiplayerService {
       lobbyPin?: string;
       isPublic?: boolean;
       spectatorsAllowed?: boolean;
+      replaySharing?: ReplaySharing;
     } & MatchDeckSelectionInput,
   ): Promise<CreateMatchResult> {
     return this.updateAdmission.run(() => this.createAdmittedMatch(input));
@@ -1784,6 +1791,7 @@ export class MultiplayerService {
   private async createAdmittedMatch(
     input: Parameters<MultiplayerService["createMatch"]>[0],
     inheritedPin?: LobbyPinVerifier,
+    seriesAccess?: ReplaySharing,
   ): Promise<CreateMatchResult> {
     const seed = newMatchSeed(input);
     const matchId = randomId("match");
@@ -1831,6 +1839,12 @@ export class MultiplayerService {
       this.tokenSalt,
       inheritedPin,
     );
+    const hostReplaySharing = isPublic
+      ? input.replaySharing ?? "private"
+      : "private";
+    const replaySharing = isPublic
+      ? seriesAccess ?? (mode === "human_vs_human" ? "private" : hostReplaySharing)
+      : "private";
     const spectatorSetting =
       isPublic && input.spectatorsAllowed === false
         ? { spectatorsAllowed: false as const }
@@ -1968,6 +1982,8 @@ export class MultiplayerService {
           ...(lobbyOptions ? { lobbyOptions } : {}),
           isPublic,
           ...spectatorSetting,
+          hostReplaySharing,
+          replaySharing,
           createdAt: now,
           updatedAt: now,
         },
@@ -2178,6 +2194,8 @@ export class MultiplayerService {
         ...(lobbyOptions ? { lobbyOptions } : {}),
         isPublic,
         ...spectatorSetting,
+        hostReplaySharing,
+        replaySharing,
         ...(isSeriesMatchFormat(settings.matchFormat)
           ? {
               series: input.series
@@ -2479,6 +2497,7 @@ export class MultiplayerService {
           },
         },
         record.lobbyPinVerifier,
+        publicReplayAccess(record.match),
       );
       series.nextMatchId = next.matchId;
       delete series.offlineDeadline;
@@ -2645,6 +2664,7 @@ export class MultiplayerService {
   ): Promise<
     | {
         matchId: string;
+        hostReplaySharing?: ReplaySharing;
         lobbyOptions?: LobbyOptions;
         status: MatchStatus;
         availableSide?: Side;
@@ -2700,6 +2720,7 @@ export class MultiplayerService {
     return {
       matchId,
       status: record.match.status,
+      hostReplaySharing: record.match.hostReplaySharing ?? "private",
       ...(record.match.randomSide === "pending"
         ? {}
         : { availableSide: tokenRecord.allowedSide }),
@@ -2757,6 +2778,7 @@ export class MultiplayerService {
     matchId: string,
     input: {
       token?: string;
+      replaySharing?: ReplaySharing;
       lobbyPin?: string;
       displayName?: string;
       identityKind?: Exclude<ApiPlayerIdentityKind, "ai">;
@@ -2827,6 +2849,9 @@ export class MultiplayerService {
       createdAt: now,
       lastSeenAt: now,
     });
+    record.match.replaySharing = record.match.isPublic
+      ? sharedReplayAccess(record.match.hostReplaySharing, input.replaySharing)
+      : "private";
     record.match.participantIdentities = {
       ...(record.match.participantIdentities ?? {}),
       [record.match.series
@@ -6156,7 +6181,7 @@ export class MultiplayerService {
     return records
       .filter(
         (record) =>
-          record.match.isPublic &&
+          publicReplayAccess(record.match) !== "private" &&
           isTerminalStatus(record.match.status) &&
           Boolean(record.gameState),
       )
@@ -6368,7 +6393,9 @@ export class MultiplayerService {
           ...(record.match.lobbyOptions
             ? { lobbyOptions: record.match.lobbyOptions }
             : {}),
-          ...(status === "finished" ? {} : spectatorSettingOf(record)),
+          ...(status === "finished"
+            ? { replayAccess: publicReplayAccess(record.match) }
+            : spectatorSettingOf(record)),
           matchId: record.match.matchId,
           status,
           matchMode: record.match.mode,
@@ -6428,7 +6455,7 @@ export class MultiplayerService {
     matchId: string,
   ): Promise<
     | { ok: true; status: "active"; view: ApiSpectatorView }
-    | { ok: true; status: "ended" }
+    | { ok: true; status: "ended"; replayAvailable?: true }
     | { ok: true; status: "interrupted" }
     | { ok: false; error: SafeErrorPayload }
   > {
@@ -6437,7 +6464,13 @@ export class MultiplayerService {
       ? await this.storage.loadForConnection(matchId)
       : await this.mustLoad(matchId, { includeStateSnapshots: false });
     if (record?.match.isPublic && isTerminalStatus(record.match.status))
-      return { ok: true, status: "ended" };
+      return {
+        ok: true,
+        status: "ended",
+        ...(record.gameState && publicReplayAccess(record.match) !== "private"
+          ? { replayAvailable: true as const }
+          : {}),
+      };
     if (
       !record ||
       !record.match.isPublic ||
@@ -6518,7 +6551,9 @@ export class MultiplayerService {
       if (reason !== "match_aborted" && reason !== "match_offline_timeout") return [];
       return [{entryType:"unrated", resultId: record.match.matchId, matchId:record.match.matchId, matchMode:record.match.mode, matchFormat:record.match.settings.matchFormat, finishedAt:record.lifecycleResult!.occurredAt, reason, participantNames:participantNamesForReplay(record)}];
     });
-    return [...recentGameResultEntriesFor(records, limit), ...unrated].sort((a,b)=>b.finishedAt.localeCompare(a.finishedAt)).slice(0, Math.max(1, Math.min(50, Math.floor(limit))));
+    return [...recentGameResultEntriesFor(records, limit, true), ...unrated]
+      .sort((a, b) => b.finishedAt.localeCompare(a.finishedAt))
+      .slice(0, Math.max(1, Math.min(50, Math.floor(limit))));
   }
 
   async loadReplayDiagnostics(
@@ -6528,7 +6563,20 @@ export class MultiplayerService {
     { ok: true; replay: ReplayView } | { ok: false; error: SafeErrorPayload }
   > {
     const record = await this.mustLoad(matchId);
-    if (!record || !record.gameState)
+    if (!record)
+      return {
+        ok: false,
+        error: safeError("not_found", "Dieses Replay ist nicht verfügbar."),
+      };
+    return this.buildReplay(record, perspective, true);
+  }
+
+  private buildReplay(
+    record: StoredMatch,
+    perspective: ReplayPerspective,
+    openHands: boolean,
+  ): { ok: true; replay: ReplayView } | { ok: false; error: SafeErrorPayload } {
+    if (!record.gameState)
       return {
         ok: false,
         error: safeError("not_found", "Dieses Replay ist nicht verfügbar."),
@@ -6541,9 +6589,11 @@ export class MultiplayerService {
 
     const checks = replayStateHashChecks(record);
     const metadata = replayIndexEntryFor(record, checks);
-    const projectedEvents = replayEventsForPerspective(record, perspective);
+    const projectedEvents = openHands
+      ? replayEventsForPerspective(record, perspective)
+      : record.eventLog.map(event => spectatorEvent(event.publicPayload));
     const publicEvents = projectedEvents.map(chronicleEventWithoutAiDebug);
-    const localAnalysis = perspective === "local_analysis";
+    const localAnalysis = openHands && perspective === "local_analysis";
     const timeline = projectedEvents.map((event, index) =>
       replayTimelineStepFor({
         event,
@@ -6559,6 +6609,7 @@ export class MultiplayerService {
       }),
     );
     const replay: ReplayView = {
+      openHands,
       replayId: metadata.replayId,
       matchId: metadata.matchId,
       perspective,
@@ -6566,10 +6617,10 @@ export class MultiplayerService {
       publicEvents,
       timeline,
       frames: isTerminalStatus(record.match.status)
-        ? replayAnalysisFrames(record)
+        ? replayAnalysisFrames(record, openHands)
         : [],
       replayErrors: checks.errors,
-      randomDrawRecords: replayRandomDrawEntries(record),
+      randomDrawRecords: openHands ? replayRandomDrawEntries(record) : [],
       exploitSuggestions: replayExploitSuggestions(timeline),
       localAnalysis,
     };
@@ -6587,7 +6638,7 @@ export class MultiplayerService {
     if (
       !record?.gameState ||
       !isCompletedGameStatus(record.match.status) ||
-      !this.canReadCompletedMatch(record, access)
+      !record.match.isPublic && !this.replayParticipant(record, access)
     )
       return undefined;
 
@@ -6636,17 +6687,10 @@ export class MultiplayerService {
     };
   }
 
-  private canReadCompletedMatch(
-    record: StoredMatch,
-    access: ReplayAccessInput,
-  ) {
-    return (
-      record.match.isPublic ||
-      !!(
-        access.side &&
-        access.sessionToken &&
-        this.authenticateForRecreate(record, access.side, access.sessionToken)
-      )
+  private replayParticipant(record: StoredMatch, access: ReplayAccessInput) {
+    return access.participantAccount === true || !!(
+      access.side && access.sessionToken &&
+      this.authenticateForRecreate(record, access.side, access.sessionToken)
     );
   }
 
@@ -6654,6 +6698,7 @@ export class MultiplayerService {
     matchId: string,
     perspective: ReplayPerspective,
     access: ReplayAccessInput = {},
+    operation: "view" | "download" = "view",
   ): Promise<
     { ok: true; replay: ReplayView } | { ok: false; error: SafeErrorPayload }
   > {
@@ -6668,13 +6713,19 @@ export class MultiplayerService {
         error: safeError("not_found", "Dieses Replay ist nicht verfügbar."),
       };
     }
-    if (!this.canReadCompletedMatch(record, access)) {
+    const participant = this.replayParticipant(record, access);
+    const sharing = publicReplayAccess(record.match);
+    if (
+      !participant &&
+      (sharing === "private" ||
+        (operation === "download" && sharing !== "download"))
+    ) {
       return {
         ok: false,
         error: safeError("not_found", "Dieses Replay ist nicht verfügbar."),
       };
     }
-    return this.loadReplayDiagnostics(matchId, perspective);
+    return this.buildReplay(record, perspective, participant);
   }
 
   async exportReplayDiagnostics(
@@ -6724,7 +6775,7 @@ export class MultiplayerService {
         ),
       };
     }
-    const loaded = await this.loadReplayView(matchId, perspective, access);
+    const loaded = await this.loadReplayView(matchId, perspective, access, "download");
     if (!loaded.ok) return loaded;
     return {
       ok: true,
@@ -6755,24 +6806,12 @@ export class MultiplayerService {
           "Dieses Spielprotokoll ist nicht verfügbar.",
         ),
       };
-    if (!record.match.isPublic) {
-      const session =
-        access.side && access.sessionToken
-          ? this.authenticateForRecreate(
-              record,
-              access.side,
-              access.sessionToken,
-            )
-          : undefined;
-      if (!session)
-        return {
-          ok: false,
-          error: safeError(
-            "not_found",
-            "Dieses Spielprotokoll ist nicht verfügbar.",
-          ),
-        };
-    }
+    const participant = this.replayParticipant(record, access);
+    if (!participant && publicReplayAccess(record.match) !== "download")
+      return {
+        ok: false,
+        error: safeError("not_found", "Dieses Spielprotokoll ist nicht verfügbar."),
+      };
     return {
       ok: true,
       artifact: {
@@ -6781,6 +6820,7 @@ export class MultiplayerService {
         locale,
         markdown: renderGamebook(
           {
+            publicOnly: !participant,
             gameState: record.gameState,
             stateSnapshots: record.stateSnapshots,
             participantNames: {
@@ -7722,6 +7762,7 @@ export class MultiplayerService {
       delete record.match.participantPortraits.player_b;
     if (record.match.participantIdentities)
       delete record.match.participantIdentities.player_b;
+    record.match.replaySharing = "private";
     record.tokens = record.tokens.map((token) => {
       if (
         token.kind !== "join" ||
@@ -8229,6 +8270,7 @@ export class MultiplayerService {
         ? { lobbyOptions: record.match.lobbyOptions }
         : {}),
       ...spectatorSettingOf(record),
+      replayAccess: publicReplayAccess(record.match),
       hostReady: lobby.hostReady,
       joinerReady: lobby.joinerReady,
       countdownSeconds: lobby.countdownSeconds,
@@ -9822,6 +9864,12 @@ export type PublicMatchListCandidate = Pick<
   winner?: NonNullable<GameState["winner"]>;
 };
 
+function publicReplayAccess(match: MatchRecord): ReplaySharing {
+  if (!match.isPublic) return "private";
+  return match.replaySharing === "view" || match.replaySharing === "download"
+    ? match.replaySharing : "private";
+}
+
 function spectatorSettingOf(record: Pick<StoredMatch, "match">) {
   return record.match.spectatorsAllowed === false
     ? { spectatorsAllowed: false as const }
@@ -9928,7 +9976,7 @@ function replayStateHashChecks(record: StoredMatch): {
   return { byEventId, errors };
 }
 
-function replayAnalysisFrames(record: StoredMatch): ApiReplayAnalysisFrame[] {
+function replayAnalysisFrames(record: StoredMatch, openHands: boolean): ApiReplayAnalysisFrame[] {
   const statesByVersion = new Map<
     number,
     { state: GameState; persistedHash?: string }
@@ -9953,6 +10001,7 @@ function replayAnalysisFrames(record: StoredMatch): ApiReplayAnalysisFrame[] {
       const event = eventByStateVersion.get(state.stateVersion);
       const actualHash = hashState(state);
       return replayAnalysisFrameFor(state, {
+        openHands,
         index,
         ...(event ? { sourceEventId: event.eventId } : {}),
         stateHashVerified:
@@ -9965,6 +10014,7 @@ function replayAnalysisFrames(record: StoredMatch): ApiReplayAnalysisFrame[] {
 function replayAnalysisFrameFor(
   state: GameState,
   input: {
+    openHands: boolean;
     index: number;
     sourceEventId?: MatchEventId;
     stateHashVerified: boolean;
@@ -9979,10 +10029,10 @@ function replayAnalysisFrameFor(
     activeSide: state.activeSide,
     phase: state.phase,
     timingPoint: state.timingPoint,
-    playerViews: {
+    playerViews: input.openHands ? {
       runner: replayPlayerViewFor(state, "runner"),
       corp: replayPlayerViewFor(state, "corp"),
-    },
+    } : buildSpectatorPlayerViews(state),
   };
 }
 
@@ -11969,6 +12019,7 @@ function resultSummaryFor(
 function recentGameResultEntriesFor(
   records: StoredMatch[],
   limit: number,
+  personal = false,
 ): RecentGameResultEntry[] {
   const normalizedLimit = Number.isFinite(limit) ? Math.floor(limit) : 20;
   const cappedLimit = Math.max(1, Math.min(50, normalizedLimit));
@@ -11984,12 +12035,12 @@ function recentGameResultEntriesFor(
         record,
       ]);
     else {
-      const entry = recentGameResultEntryFor(record);
+      const entry = recentGameResultEntryFor(record, personal);
       if (entry) entries.push(entry);
     }
   }
   for (const group of seriesGroups.values()) {
-    const entry = recentSeriesResultEntryFor(group);
+    const entry = recentSeriesResultEntryFor(group, personal);
     if (entry) entries.push(entry);
   }
   return entries
@@ -11999,6 +12050,7 @@ function recentGameResultEntriesFor(
 
 function recentGameResultEntryFor(
   record: StoredMatch,
+  personal: boolean,
 ): RecentGameResultEntry | undefined {
   const snapshot = record.resultSnapshot;
   if (!snapshot) return undefined;
@@ -12006,12 +12058,14 @@ function recentGameResultEntryFor(
     ...snapshot,
     entryType: "single_game",
     resultId: `match:${record.match.matchId}`,
+    replayAccess: personal ? "download" : publicReplayAccess(record.match),
     isPublic: record.match.isPublic,
   };
 }
 
 function recentSeriesResultEntryFor(
   records: StoredMatch[],
+  personal: boolean,
 ): ApiRecentSeriesResult | undefined {
   const latestRecord = records
     .slice()
@@ -12064,6 +12118,11 @@ function recentSeriesResultEntryFor(
     return {
       matchId: result.matchId,
       isPublic: gameRecord?.match.isPublic === true,
+      replayAccess: !gameRecord
+        ? "private"
+        : personal
+          ? "download"
+          : publicReplayAccess(gameRecord.match),
       gameNumber: result.gameNumber,
       finishedAt: result.finishedAt,
       winner: result.winner,

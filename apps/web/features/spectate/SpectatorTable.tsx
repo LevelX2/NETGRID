@@ -60,6 +60,8 @@ const noChoice = (): FieldChoiceCardProps => ({});
 /** The current game table with the viewer's own layout and no way to act. */
 export function SpectatorTable({
   match,
+  chronicleSide = "observer",
+  statePanel,
   perspective,
   settings,
   gameplay,
@@ -75,7 +77,17 @@ export function SpectatorTable({
   cardPresentationsById,
   cardPresentationStatus,
 }: {
-  match: ApiSpectatorView;
+  match: Pick<
+    ApiSpectatorView,
+    | "matchId"
+    | "publicEvents"
+    | "openHands"
+    | "participantNames"
+    | "aiSides"
+    | "playerViews"
+  >;
+  chronicleSide?: Side | "observer";
+  statePanel?: ReactNode;
   perspective: Side;
   settings: ReplayBoardSettings;
   gameplay: Pick<
@@ -90,7 +102,7 @@ export function SpectatorTable({
   topbar: ReactNode;
   notices: ReactNode;
   cardDetailsById: Record<string, CatalogCardDetail>;
-  cardDetailRequests: ChronicleCardDetailRequests;
+  cardDetailRequests?: ChronicleCardDetailRequests;
   cardPresentationsById: PublicCardPresentationsById;
   cardPresentationStatus: CatalogLoadStatus;
 }) {
@@ -253,9 +265,10 @@ export function SpectatorTable({
         }}
         chronicle={{
           events: publicEvents,
-          side: "observer",
+          side: chronicleSide,
+          turnContextEvents: publicEvents,
           cardDetailsById,
-          cardDetailRequests,
+          ...(cardDetailRequests ? { cardDetailRequests } : {}),
           cardPresentationsById,
           cardPresentationStatus,
           displayMode: cardDisplayMode,
@@ -322,7 +335,7 @@ export function SpectatorTable({
         playerPanel={statusPanel(view.side)}
         scoredActions={null}
         matchClock={null}
-        pacing={null}
+        pacing={statePanel}
         runWindow={runWindow}
         actions={
           playerBars ? null : (

@@ -93,6 +93,7 @@ export function StartLobbyPanel({
   onReconnect?: () => void;
 }) {
   const locale = useLocale();
+  const sharingT = useTranslations("ReplaySharing");
   const t = useTranslations("MatchStart.lobby");
   const noticeT = useTranslations("Notices");
   const terminalTitle = (
@@ -295,6 +296,9 @@ export function StartLobbyPanel({
             <p className="eyebrow">
               {terminal ? t("terminalStatus") : t("readyLobby")}
             </p>
+            {canUseReadiness && start?.replayAccess && (
+              <span>{sharingT("effective")} · {sharingT(start.replayAccess)}</span>
+            )}
             {!terminal && start?.lobbyOptions && (
               <LobbyBadges
                 options={start.lobbyOptions}

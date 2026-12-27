@@ -18,6 +18,9 @@ import en from "../../messages/en.json";
 import { markupAttributes, markupElementTexts } from "../../test-utils/markup";
 import { CardTooltipSettingsContext } from "../cards/card-display-settings";
 import type { CatalogCardDetail } from "../catalog/catalog-types";
+import { useMatchWindows } from "../match-rail/useMatchWindows";
+import { defaultLayout } from "../match-rail/layout";
+import { DEFAULT_REPLAY_BOARD_SETTINGS } from "./replay-board-settings";
 import { ReplayBoard } from "./ReplayBoard";
 
 import { chronicleCardTooltipContentMode } from "../chronicle/chronicle-card-tooltip-model";
@@ -36,7 +39,8 @@ const ownerDocument = { body: {} };
 const portals: Array<{ children: ReactNode; target: unknown }> = [];
 vi.mock("react-dom", async (original) => ({
   ...(await original<typeof import("react-dom")>()),
-  createPortal: (children: ReactNode, target: unknown) => {
+  createPortal: (children: ReactNode, target: unknown, key?: string) => {
+    if (key === "inline") return children;
     portals.push({ children, target });
     return null;
   },
@@ -111,25 +115,43 @@ function renderReplay(
       ),
     });
   portals.length = 0;
-  const board = renderToStaticMarkup(
-    inContext(
-      createElement(ReplayBoard, {
-        frame,
-        perspective: "runner",
-        displayNames: {},
-        publicEvents: events,
-        actionCapacities: { corp: 3, runner: 4 },
-        showResourceStats: false,
-        cardPresentationsById: {
-          [card.catalogCardId]: { title: card.title },
-        },
-        cardPresentationStatus: "ready",
-        cardDetailsById: details,
-        cardDisplayMode: "placeholder",
+  function Fixture() {
+    const rail = useMatchWindows(
+      "example",
+      false,
+      "black",
+      defaultLayout,
+      () => true,
+      () => {},
+    );
+    return createElement(ReplayBoard, {
+      rail: { ...rail, host: {} as HTMLElement },
+      matchId: "example",
+      openHands: true,
+      mode: "human_vs_human",
+      playerBars: true,
+      inlineRun: false,
+      topbar: null,
+      topbarHeight: 0,
+      notices: null,
+      chronicleWidth: "wide",
+      gameplay: { handPlacement: "desktop", resourceStripMode: "auto" },
+      settings: {
+        ...DEFAULT_REPLAY_BOARD_SETTINGS,
         chronicleDetailMode: "full",
-      }),
-    ),
-  );
+      },
+      frame,
+      perspective: "runner",
+      displayNames: {},
+      publicEvents: events,
+      cardPresentationsById: {
+        [card.catalogCardId]: { title: card.title },
+      },
+      cardPresentationStatus: "ready",
+      cardDetailsById: details,
+    });
+  }
+  const board = renderToStaticMarkup(inContext(createElement(Fixture)));
   return {
     board,
     tooltips: portals.map(({ children, target }) => ({

@@ -1424,7 +1424,7 @@
       "pin": "Mit PIN",
       "private": "Privat",
       "publicHint": "Alle können über die Spieleliste beitreten.",
-      "pinHint": "Die PIN schützt den Beitritt. Zuschauer kannst du in den erweiterten Optionen ausschließen, das Replay bleibt öffentlich.",
+      "pinHint": "Die PIN schützt den Beitritt. Zuschauer und Replay legst du getrennt fest.",
       "noSpectators": "Ohne Zuschauer",
       "privateHint": "Nur per Link. Die Partie erscheint in keiner öffentlichen Liste.",
       "pinLabel": "Spiel-PIN · 4 Ziffern",
@@ -1659,7 +1659,7 @@
       "minutes": "{count, plural, one {# Minute} other {# Minuten}}",
       "publicGame": "Öffentliches Spiel",
       "spectators": "Zuschauer zulassen",
-      "spectatorsHelp": "Andere können live zusehen. Das Replay bleibt in jedem Fall öffentlich.",
+      "spectatorsHelp": "Andere können live zusehen. Die Replay-Freigabe gilt erst nach Spielende.",
       "spectatorsPrivateHelp": "Private Partien haben keine Zuschauer.",
       "traceRule": "Trace-Regel",
       "trace": {
@@ -3592,6 +3592,15 @@
     "sessionStorageReadFailed": "Die gespeicherte Sitzung konnte nicht gelesen werden. Prüfe den Browserspeicher und versuche es erneut.",
     "sessionExpired": "Die gespeicherte Verbindung ist nicht mehr gültig. Du kannst laufende Kontospiele unter „Meine Spiele“ fortsetzen."
   },
+  "ReplaySharing": {
+    "label": "Replay für andere",
+    "private": "Privat",
+    "view": "Nur ansehen",
+    "download": "Ansehen und herunterladen",
+    "agreement": "Es gilt die engere Freigabe beider Spieler für die gesamte Partie oder Serie.",
+    "effective": "Freigabe nach Spielende",
+    "detail": "Andere sehen nur öffentliche Karten. Der Download umfasst auch das Spielprotokoll."
+  },
   "Replay": {
     "noReplaySelected": "Kein Replay ausgewählt.",
     "loadFailed": "Replay konnte nicht geladen werden.",
@@ -5486,6 +5495,8 @@
     "position": "Platz {position}",
     "next": "Du bist als Nächstes dran.",
     "ahead": "{count, plural, one {Noch ein Spieler vor dir} other {Noch # Spieler vor dir}}",
+    "hosting": "Du kannst NETGRID auch auf deinem PC installieren, im LAN spielen oder einen eigenen Server betreiben.",
+    "installation": "Installationsanleitung (Englisch)",
     "playGuide": "So spielst du Netrunner (Englisch)",
     "playGuideTarget": "BoardGameGeek (öffnet in einem neuen Tab)",
     "explanation": "Dein Warteplatz wird automatisch aktualisiert. Sobald ein Platz frei wird, kannst du ihn hier annehmen. Die Uhr zeigt dir, wie lange er für dich reserviert ist.",

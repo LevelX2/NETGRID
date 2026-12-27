@@ -65,6 +65,7 @@ import {
 import {
   isInvitationAddress,
   isLobbyOptions,
+  isReplaySharing,
   isLobbyPin,
   isRulesFormatId,
 } from "@netgrid/shared";
@@ -6079,7 +6080,12 @@ async function routeHttp(
         ...(url.searchParams.get("version") === version
           ? { status: "unchanged" }
           : result.status !== "active"
-            ? { status: result.status }
+            ? {
+                status: result.status,
+                ...(result.status === "ended" && result.replayAvailable
+                  ? { replayAvailable: true as const }
+                  : {}),
+              }
             : {
                 status: "active",
                 ...spectatorViewAfter(
@@ -6266,6 +6272,13 @@ async function routeHttp(
       }
       if (typeof body.isPublic === "boolean")
         createInput.isPublic = body.isPublic;
+      if (body.replaySharing !== undefined) {
+        if (!isReplaySharing(body.replaySharing))
+          return sendJson(response, 400, apiUserErrorPayload({
+            code: "bad_request", diagnosticCode: "replay_sharing_invalid",
+          }));
+        createInput.replaySharing = body.replaySharing;
+      }
       if (body.spectatorsAllowed !== undefined) {
         if (typeof body.spectatorsAllowed !== "boolean") {
           sendJson(
@@ -6595,7 +6608,15 @@ async function routeHttp(
       )
         return;
       const matchId = decodeURIComponent(replayRoute[1] ?? "");
+      response.setHeader("cache-control", "private, no-store");
+      const identity = await optionalAccountIdentity(request, accountAuth, undefined);
       const replayAccess = {
+        participantAccount:
+          !!identity &&
+          !!accountStatistics &&
+          (await accountStatistics.bindingsForMatch(matchId)).some(
+            (binding) => binding.accountId === identity.accountId,
+          ),
         ...(url.searchParams.get("side") === "runner" ||
         url.searchParams.get("side") === "corp"
           ? { side: url.searchParams.get("side") as "runner" | "corp" }
@@ -6731,6 +6752,13 @@ async function routeHttp(
             : {}),
           ...(deckPairFromBody(body) ?? {}),
         };
+        if (body.replaySharing !== undefined) {
+          if (!isReplaySharing(body.replaySharing))
+            return sendJson(response, 400, apiUserErrorPayload({
+              code: "bad_request", diagnosticCode: "replay_sharing_invalid",
+            }));
+          joinInput.replaySharing = body.replaySharing;
+        }
         const accountIdentity = await optionalAccountIdentity(
           request,
           accountAuth,

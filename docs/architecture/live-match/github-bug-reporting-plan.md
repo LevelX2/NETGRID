@@ -14,7 +14,10 @@ in einen anderen Tab zählt der gewählte Tab. Der Dialog zeigt den Bereich
 vor der Bestätigung an. Der Server akzeptiert für `area` nur die festgelegten
 Werte aus `ApiIssueArea` und veröffentlicht die zugehörige deutsche Bezeichnung.
 Der Client sendet dafür weder URLs noch Profil- oder Decknamen.
-Die Partie läuft weiter. Spieler wählen im selben Dialog zwischen Fehler und
+Die Partie läuft weiter. Das Meldefenster lässt sich am Titel verschieben.
+Spielfeld und Chronik bleiben sichtbar und scrollbar. Solange das Fenster
+offen ist, lösen Klicks und Tastenkürzel im Hintergrund keine Spielzüge aus.
+Spieler wählen im selben Dialog zwischen Fehler und
 Feedback. Beide Meldungsarten erstellen nach ausdrücklicher Bestätigung ein
 öffentliches Ticket; Feedback wird im Titel als **Beta-Feedback** gekennzeichnet.
 Bei Änderungen am Text oder der Meldungsart wird die Zustimmung zurückgesetzt. `POST /api/account/issues` prüft Sitzung,

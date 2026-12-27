@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  isCardDefinitionId,
   type ApiMatchMode,
   type ApiReplayAnalysisFrame,
   type MatchEventId,
@@ -15,7 +14,8 @@ import {
   Play,
   RotateCcw,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { takeReplaySeat } from "../../features/replay/replay-seat";
+import { useEffect, useMemo, useState, useRef } from "react";
 import { useFormatter, useTranslations } from "use-intl/react";
 
 import { useAccountSession } from "../../features/account/useAccountSession";
@@ -25,7 +25,11 @@ import {
 } from "../../features/settings/ProfilePreferences";
 import { usePersistentCardScaleSettings } from "../../features/cards/usePersistentCardScaleSettings";
 import { PreferenceStorageNotice } from "../../features/settings/PreferenceStorageNotice";
-import { ActiveMatchResourceStrip } from "../../features/game-board/ResourceStrip";
+import { useChronicleWidthPreference } from "../../features/chronicle/useChronicleWidthPreference";
+import { useGameplayPreferences } from "../../features/settings/useGameplayPreferences";
+import { useShellPreferences } from "../../features/settings/useShellPreferences";
+import { RailMenu } from "../../features/match-rail/MatchPanels";
+import { useMatchWindows } from "../../features/match-rail/useMatchWindows";
 import { useShellBackgrounds } from "../../features/app-shell/useShellBackgrounds";
 import { ActiveMatchChrome } from "../../features/app-shell/ActiveMatchChrome";
 import { useObservedElementHeight } from "../../features/app-shell/useObservedElementHeight";
@@ -35,7 +39,6 @@ import { ReplayBoard } from "../../features/replay/ReplayBoard";
 import { ReplayBoardProviders } from "../../features/replay/ReplayBoardProviders";
 import { useReplayBoardSettings } from "../../features/replay/useReplayBoardSettings";
 import {
-  boardActionCapacities,
   clampReplayFrame,
   nextReplayFrame,
   playbackDelayMs,
@@ -76,6 +79,7 @@ type ReplayTimelineStep = {
 };
 
 type ReplayView = {
+  openHands: boolean;
   replayId: string;
   matchId: string;
   perspective: Side | "local_analysis";
@@ -90,17 +94,22 @@ export default function ReplayPage() {
   const session = useAccountSession();
   return (
     <ProfilePreferences session={session}>
-      <ReplayContent />
+      <ReplayContent session={session} />
     </ProfilePreferences>
   );
 }
-function ReplayContent() {
+function ReplayContent({
+  session,
+}: {
+  session: ReturnType<typeof useAccountSession>;
+}) {
   const profileIssues = useProfileIssues();
   const phone = usePhoneBoard();
   const t = useTranslations("Replay");
   const boardT = useTranslations("Board.page");
   const format = useFormatter();
   const catalogT = useTranslations("Catalog");
+  const replaySeat = useRef<ReturnType<typeof takeReplaySeat>>(undefined);
   const [selectedMatchId, setSelectedMatchId] = useState("");
   const { elementRef: topbarRef, heightPx: topbarHeightPx } =
     useObservedElementHeight<HTMLElement>(selectedMatchId);
@@ -141,8 +150,11 @@ function ReplayContent() {
     const requestedMatchId = new URLSearchParams(window.location.search).get(
       "matchId",
     );
-    if (requestedMatchId) setSelectedMatchId(requestedMatchId);
-    else setError(t("noReplaySelected"));
+    if (requestedMatchId) {
+      if (replaySeat.current?.matchId !== requestedMatchId)
+        replaySeat.current = takeReplaySeat(requestedMatchId);
+      setSelectedMatchId(requestedMatchId);
+    } else setError(t("noReplaySelected"));
   }, [t]);
 
   useEffect(() => {
@@ -155,9 +167,18 @@ function ReplayContent() {
       setLoading(true);
       setError("");
       try {
+        const seat = replaySeat.current;
+        const params = new URLSearchParams({ perspective: "local_analysis" });
+        if (seat) params.set("side", seat.side);
         const response = await fetch(
-          `${configuredServerHttp()}/api/replays/${encodeURIComponent(selectedMatchId)}?perspective=local_analysis`,
-          { cache: "no-store" },
+          `${configuredServerHttp()}/api/replays/${encodeURIComponent(selectedMatchId)}?${params}`,
+          {
+            cache: "no-store",
+            credentials: "include",
+            ...(seat && {
+              headers: { Authorization: `Bearer ${seat.sessionToken}` },
+            }),
+          },
         );
         const payload = (await response.json()) as
           | ReplayView
@@ -205,14 +226,24 @@ function ReplayContent() {
       ),
     [currentFrame?.stateVersion, replay?.publicEvents],
   );
-  const replayView = currentFrame?.playerViews[perspective];
-  const replayActionCapacities = useMemo(
-    () =>
-      replayView
-        ? boardActionCapacities(replayView, currentPublicEvents)
-        : null,
-    [replayView, currentPublicEvents],
+  const gameplay = useGameplayPreferences();
+  const shell = useShellPreferences();
+  const chronicleWidth = useChronicleWidthPreference(session);
+  const rail = useMatchWindows(
+    replay ? JSON.stringify([replay.matchId, perspective]) : null,
+    false,
+    boardSettings.colorScheme,
+    shell.railLayout,
+    shell.saveRailLayout,
+    () => {
+      if (chronicleWidth.width === "off") chronicleWidth.reset();
+    },
   );
+  const playerBars = phone
+    ? gameplay.resourceStripMode !== "off"
+    : gameplay.handInfo;
+  const floatingActions = !phone && gameplay.actionPanelMode === "floating";
+  const inlineRun = phone || (gameplay.preferColumns && !floatingActions);
 
   useEffect(() => {
     if (!playing || frames.length === 0) return;
@@ -238,7 +269,8 @@ function ReplayContent() {
     if (frameIndex >= frames.length - 1) setFrameIndex(0);
     setPlaying(true);
   };
-  const resourceStripVisible = boardSettings.resourceStripMode === "on";
+  const resourceStripVisible =
+    !playerBars && gameplay.resourceStripMode === "on";
   const backgroundStyle = useShellBackgrounds({
     world: false,
     board: boardSettings.cyberspaceBackgroundEnabled
@@ -250,117 +282,101 @@ function ReplayContent() {
     "app",
     "activeMatch",
     "replayApp",
-    boardSettings.topbarStickyEnabled ? "" : "topbarStickyDisabled",
-    `resourceStrip-${boardSettings.resourceStripMode}`,
+    floatingActions ? "actionPanelFloatingMode" : "",
+    boardSettings.topbarStickyEnabled && !phone ? "" : "topbarStickyDisabled",
+    `resourceStrip-${gameplay.resourceStripMode}`,
     resourceStripVisible ? "resourceStripVisible" : "",
   ]
     .filter(Boolean)
     .join(" ");
 
-  return (
-    <main
-      className={replayClassName}
-      data-theme={boardSettings.colorScheme}
-      style={backgroundStyle}
-    >
-      <ActiveMatchChrome topbarHeight={topbarHeightPx}>
-        <header className="topbar replayTopbar" ref={topbarRef}>
-          <div className="replayTopbarIdentity">
-            <button
-              type="button"
-              className="button replayBackButton"
-              onClick={() => {
-                if (window.history.length > 1) window.history.back();
-                else window.location.assign("/");
-              }}
-            >
-              {t("backToGames")}
-            </button>
-            {replay ? (
-              <strong>
-                {participantLabel(
-                  displayNames,
-                  t("side.runner"),
-                  t("side.corp"),
-                )}
-              </strong>
-            ) : null}
-          </div>
-
-          <div className="replayTopbarControls" aria-label={t("controls")}>
-            <div
-              className="replayPerspectiveSwitch"
-              aria-label={t("perspective")}
-            >
-              <button
-                className="button"
-                type="button"
-                aria-pressed={perspective === "runner"}
-                onClick={() => setPerspective("runner")}
-                disabled={!currentFrame}
-              >
-                {t("side.runner")}
-              </button>
-              <button
-                className="button"
-                type="button"
-                aria-pressed={perspective === "corp"}
-                onClick={() => setPerspective("corp")}
-                disabled={!currentFrame}
-              >
-                {t("side.corp")}
-              </button>
-            </div>
-            <button
-              className="button iconOnly"
-              type="button"
-              onClick={() => seek(0)}
-              disabled={frameIndex === 0}
-              aria-label={t("toStart")}
-              title={t("toStart")}
-            >
-              <RotateCcw size={16} />
-            </button>
-            <button
-              className="button"
-              type="button"
-              onClick={() => seek(frameIndex - 1)}
-              disabled={frameIndex === 0}
-            >
-              <ChevronLeft size={16} /> {t("previous")}
-            </button>
-            <button
-              className="button replayPlayButton"
-              type="button"
-              onClick={togglePlayback}
-              disabled={!currentFrame}
-            >
-              {playing ? <Pause size={16} /> : <Play size={16} />}
-              {playing ? t("pause") : t("play")}
-            </button>
-            <button
-              className="button"
-              type="button"
-              onClick={() => seek(frameIndex + 1)}
-              disabled={frameIndex >= frames.length - 1}
-            >
-              {t("next")} <ChevronRight size={16} />
-            </button>
-            <strong className="replayStepCount">
-              {frames.length > 0 ? frameIndex + 1 : 0} / {frames.length}
-            </strong>
-          </div>
-        </header>
-        {replayView && replayActionCapacities ? (
-          <ActiveMatchResourceStrip
-            view={replayView}
-            agendaPointsToWin={replayView.agendaPointsToWin}
-            actionCapacities={replayActionCapacities}
-            ariaHidden={!resourceStripVisible}
-          />
+  const topbar = (
+    <header className="topbar replayTopbar" ref={topbarRef}>
+      <div className="replayTopbarIdentity">
+        <button
+          type="button"
+          className="button replayBackButton"
+          onClick={() => {
+            if (window.history.length > 1) window.history.back();
+            else window.location.assign("/");
+          }}
+        >
+          {t("backToGames")}
+        </button>
+        {replay ? (
+          <strong>
+            {participantLabel(displayNames, t("side.runner"), t("side.corp"))}
+          </strong>
         ) : null}
-      </ActiveMatchChrome>
+      </div>
 
+      <div className="replayTopbarControls" aria-label={t("controls")}>
+        <div className="replayPerspectiveSwitch" aria-label={t("perspective")}>
+          <button
+            className="button"
+            type="button"
+            aria-pressed={perspective === "runner"}
+            onClick={() => setPerspective("runner")}
+            disabled={!currentFrame}
+          >
+            {t("side.runner")}
+          </button>
+          <button
+            className="button"
+            type="button"
+            aria-pressed={perspective === "corp"}
+            onClick={() => setPerspective("corp")}
+            disabled={!currentFrame}
+          >
+            {t("side.corp")}
+          </button>
+        </div>
+        <button
+          className="button iconOnly"
+          type="button"
+          onClick={() => seek(0)}
+          disabled={frameIndex === 0}
+          aria-label={t("toStart")}
+          title={t("toStart")}
+        >
+          <RotateCcw size={16} />
+        </button>
+        <button
+          className="button"
+          type="button"
+          onClick={() => seek(frameIndex - 1)}
+          disabled={frameIndex === 0}
+        >
+          <ChevronLeft size={16} /> {t("previous")}
+        </button>
+        <button
+          className="button replayPlayButton"
+          type="button"
+          onClick={togglePlayback}
+          disabled={!currentFrame}
+        >
+          {playing ? <Pause size={16} /> : <Play size={16} />}
+          {playing ? t("pause") : t("play")}
+        </button>
+        <button
+          className="button"
+          type="button"
+          onClick={() => seek(frameIndex + 1)}
+          disabled={frameIndex >= frames.length - 1}
+        >
+          {t("next")} <ChevronRight size={16} />
+        </button>
+        <strong className="replayStepCount">
+          {frames.length > 0 ? frameIndex + 1 : 0} / {frames.length}
+        </strong>
+        {currentFrame && (
+          <RailMenu rail={rail} chat={null} resetWidth={chronicleWidth.reset} />
+        )}
+      </div>
+    </header>
+  );
+  const notices = (
+    <>
       {currentFrame ? (
         <div className="matchStrip replayTimelineStrip">
           <label className="replayScrubberLabel">
@@ -415,6 +431,8 @@ function ReplayContent() {
       <PreferenceStorageNotice
         issues={[
           ...profileIssues,
+          ...shell.storageIssues,
+          ...gameplay.storageIssues,
           ...cardScaleSettings.storageIssues,
           ...(boardSettingsIssue ? [boardSettingsIssue] : []),
         ]}
@@ -422,30 +440,56 @@ function ReplayContent() {
       {loading && !currentFrame ? (
         <div className="activeMatchWorkspace">{t("loading")}</div>
       ) : null}
-
-      {boardSettingsLoaded && currentFrame && replayActionCapacities ? (
+    </>
+  );
+  return (
+    <main
+      className={replayClassName}
+      data-theme={boardSettings.colorScheme}
+      style={backgroundStyle}
+    >
+      {boardSettingsLoaded &&
+      gameplay.gameplaySettingsLoaded &&
+      currentFrame &&
+      replay ? (
         <ReplayBoardProviders
           settings={boardSettings}
           cardScale={cardScaleSettings}
           phone={phone}
+          playerBars={playerBars}
           cardPresentationsById={cardPresentationsById}
         >
           <ReplayBoard
             frame={currentFrame}
+            openHands={replay.openHands}
             perspective={perspective}
             displayNames={displayNames}
             publicEvents={currentPublicEvents}
-            actionCapacities={replayActionCapacities}
-            showResourceStats={!resourceStripVisible}
+            matchId={replay.matchId}
+            mode={replay.metadata.matchMode}
+            settings={boardSettings}
+            gameplay={gameplay}
+            rail={rail}
+            chronicleWidth={chronicleWidth.width}
+            playerBars={playerBars}
+            inlineRun={inlineRun}
+            topbarHeight={topbarHeightPx}
+            topbar={topbar}
+            notices={notices}
             cardPresentationsById={cardPresentationsById}
             cardPresentationStatus={presentationIndex?.status ?? "loading"}
             cardDetailsById={cardDetailsById}
             cardDetailRequests={cardDetailRequests}
-            cardDisplayMode={boardSettings.cardDisplayMode}
-            chronicleDetailMode={boardSettings.chronicleDetailMode}
           />
         </ReplayBoardProviders>
-      ) : null}
+      ) : (
+        <>
+          <ActiveMatchChrome topbarHeight={topbarHeightPx}>
+            {topbar}
+          </ActiveMatchChrome>
+          {notices}
+        </>
+      )}
     </main>
   );
 }

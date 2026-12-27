@@ -50,6 +50,7 @@ export async function createHumanVsAiGame(
   page: Page,
   seed: string,
   side: "runner" | "corp" = "runner",
+  replaySharing?: "view" | "download",
 ): Promise<void> {
   await openApp(page);
   await page.getByTestId("play-mode-human-vs-ai").click();
@@ -63,6 +64,8 @@ export async function createHumanVsAiGame(
   if ((await advancedOptions.getAttribute("open")) === null)
     await advancedOptions.locator("summary").click();
   await expect(advancedOptions).toHaveAttribute("open", "");
+  if (replaySharing)
+    await advancedOptions.getByLabel("Replay für andere").selectOption(replaySharing);
   await page.getByLabel("Seed").fill(seed);
   await page.getByLabel("KI-Decks").selectOption("fixed");
   await page.getByTestId("create-match").click();

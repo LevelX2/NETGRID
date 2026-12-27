@@ -12,6 +12,8 @@ Open [netgrid-game.de](https://netgrid-game.de/) in your browser. Choose **Regis
 
 The limit applies to people playing at the same time. You can still create an account. When you first sign in, NETGRID requests a slot for you. If all slots are taken, the waiting room shows your position and updates it automatically.
 
+You can also [install NETGRID](Installation.md) on your own PC, host a game on your home network or run your own server. Accounts and saved games stay on the original server.
+
 Keep the tab open. When a slot is offered to you, click **Accept slot** before the timer runs out. If you’ve left the queue, click **Join waiting list** to return when the server is full.
 
 ### How can I reset my password?
@@ -58,7 +60,7 @@ Check **Options → Cards → Preferred image source**. Select **Personal import
 
 ### Why can I see a result but no replay?
 
-[Private games](Your-first-game.md#invite-a-friend) have no public replay. For public games, statistics can outlive the recorded steps. Look for **View replay** on the completed game. To keep another game available through routine cleanup, see [Keep a game for later](AI-and-replays.md#keep-a-game-for-later).
+[Private games](Your-first-game.md#invite-a-friend) have no public replay. For a public game, both players must [agree to share the replay](AI-and-replays.md#review-a-finished-game). Statistics can also outlive the recorded steps. Look for **View replay** on the completed game. To keep another game available through routine cleanup, see [Keep a game for later](AI-and-replays.md#keep-a-game-for-later).
 
 ### Why can’t I select a new release on the server?
 

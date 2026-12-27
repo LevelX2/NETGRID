@@ -1,3 +1,4 @@
+import type { ReplaySharing } from "./replay-sharing";
 import type { DeckIconId } from "./deck-icons";
 import type { MatchEventId, StateHash } from "./identifiers";
 import type { PortraitId } from "./profile-options";
@@ -87,9 +88,10 @@ export type ApiAccountMatchCapacity = {
 };
 
 export type ApiPublicMatchListEntry = {
+  replayAccess?: ReplaySharing;
   /** This match failed server-side restoration; opening it remains blocked. */
   recoveryError?: "stored_match_unavailable";
-  /** Set when the host excludes spectators. The replay stays public. */
+  /** Set when the host excludes spectators. Replay permissions are independent. */
   spectatorsAllowed?: false;
   lobbyRules?: {
     rulesFormatId: import("./rules-format").RulesFormatId;
@@ -149,7 +151,7 @@ export type ApiSpectatorView = {
 /** The version identifies one response; an unchanged one is not repeated. */
 export type ApiSpectatorResponse = { version: string } & (
   | { status: "unchanged" }
-  | { status: "ended" }
+  | { status: "ended"; replayAvailable?: true }
   | { status: "interrupted" }
   | {
       status: "active";
@@ -456,12 +458,14 @@ export type ApiMatchResultSnapshot = {
 };
 
 export type ApiRecentGameResult = ApiMatchResultSnapshot & {
+  replayAccess?: ReplaySharing;
   entryType?: "single_game";
   resultId?: string;
   isPublic: boolean;
 };
 
 export type ApiRecentSeriesGameResult = {
+  replayAccess?: ReplaySharing;
   matchId: string;
   isPublic: boolean;
   gameNumber: number;
@@ -582,6 +586,7 @@ export type ApiLobbyChatMessage = {
 };
 
 export type ApiMatchStartLobbyPayload = {
+  replayAccess?: ReplaySharing;
   /** Set when the host of a public match excludes spectators. */
   spectatorsAllowed?: false;
   lobbyOptions?: import("./lobby-options").LobbyOptions;

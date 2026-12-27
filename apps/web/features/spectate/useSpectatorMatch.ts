@@ -23,6 +23,7 @@ export type SpectatorMatchState = {
     | "matchInterrupted";
   /** The last received position stays on the table when the game ends. */
   view?: ApiSpectatorView;
+  replayAvailable?: true;
 };
 
 export function nextSpectatorState(
@@ -41,8 +42,13 @@ export function nextSpectatorState(
   // the board and its cursor until a new full authorized position arrives.
   if (response.status === "interrupted") return { status: "matchInterrupted" };
   if (response.status === "unchanged" && !current.view) return current;
-  const status = response.status === "ended" ? "ended" : "live";
-  return current.status === status ? current : { ...current, status };
+  if (response.status === "ended")
+    return {
+      status: "ended",
+      ...(current.view && { view: current.view }),
+      ...(response.replayAvailable && { replayAvailable: true as const }),
+    };
+  return current.status === "live" ? current : { ...current, status: "live" };
 }
 
 /** Follows a public game and asks only for positions it has not received. */

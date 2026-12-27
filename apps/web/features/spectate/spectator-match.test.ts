@@ -33,6 +33,13 @@ describe("spectator polling", () => {
     expect(
       nextSpectatorState(live, { version: "a", status: "unchanged" }),
     ).toBe(live);
+    expect(
+      nextSpectatorState(live, {
+        version: "b",
+        status: "ended",
+        replayAvailable: true,
+      }),
+    ).toEqual({ status: "ended", view, replayAvailable: true });
     expect(nextSpectatorState(live, { version: "b", status: "ended" })).toEqual(
       { status: "ended", view },
     );
@@ -152,21 +159,22 @@ describe("spectator table", () => {
     runnerDeck: DEMO_DECKS.demo_runner_001,
   });
   const render = (options: { playerBars: boolean; openHands: boolean }) => {
-    const props: ComponentProps<typeof SpectatorTable> = {
-      match: {
-        matchId: "watched",
-        mode: "human_vs_human",
-        stateVersion: state.stateVersion,
-        historyRevision: 0,
-        openHands: options.openHands,
-        participantNames: { runner: "Nova", corp: "Kestrel" },
-        aiSides: [],
-        playerViews: {
-          runner: getPlayerView(state, "runner"),
-          corp: getPlayerView(state, "corp"),
-        },
-        publicEvents: [],
+    const match: ApiSpectatorView = {
+      matchId: "watched",
+      mode: "human_vs_human",
+      stateVersion: state.stateVersion,
+      historyRevision: 0,
+      openHands: options.openHands,
+      participantNames: { runner: "Nova", corp: "Kestrel" },
+      aiSides: [],
+      playerViews: {
+        runner: getPlayerView(state, "runner"),
+        corp: getPlayerView(state, "corp"),
       },
+      publicEvents: [],
+    };
+    const props: ComponentProps<typeof SpectatorTable> = {
+      match,
       perspective: "runner",
       settings: DEFAULT_REPLAY_BOARD_SETTINGS,
       gameplay: DEFAULT_GAMEPLAY_PREFERENCES,
@@ -186,11 +194,9 @@ describe("spectator table", () => {
       notices: null,
       cardDetailsById: {},
       cardDetailRequests: {
-        failedDetailIds: new Set<number>(),
+        failedDetailIds: new Set(),
         requestCardDetail: () => undefined,
-      } as unknown as ComponentProps<
-        typeof SpectatorTable
-      >["cardDetailRequests"],
+      },
       cardPresentationsById: {},
       cardPresentationStatus: "ready",
     };

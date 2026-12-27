@@ -10,7 +10,7 @@ import type { PublicMatchEntry } from "../../lib/client-api";
 
 const matchId = "synthetic-finished-0123456789";
 const finished: PublicMatchEntry = {
-  matchId, status: "finished", matchMode: "human_vs_human", matchFormat: "single_game",
+  matchId, replayAccess: "download", status: "finished", matchMode: "human_vs_human", matchFormat: "single_game",
   cardPool: "originalset", createdAt: "2026-07-18T10:00:00Z", updatedAt: "2026-07-18T10:00:00Z",
   participantNames: { runner: "Ada", corp: "Grace" },
 };
@@ -44,6 +44,13 @@ describe("public games compact view contract", () => {
     expect(card).toMatch(/max-height:\s*38px;/);
     expect(card).toMatch(/overflow:\s*hidden;/);
     expect(globalStyles).toMatch(/\.publicGameCard\.compact \.publicGameMain > div\s*\{[^}]*flex-wrap:\s*nowrap;/s);
+  });
+
+  it.each(["compact", "detailed"] as const)("limits %s replay links to the granted access", mode => {
+    const links = (replayAccess: "private" | "view") => render(mode, {...finished, replayAccess})
+      .flatMap(node => node.attrs.filter(attr => attr.name === "href" && attr.value.includes("/replays")).map(attr => attr.value));
+    expect(links("private")).toEqual([]);
+    expect(links("view")).toEqual(["/replays?matchId=" + matchId]);
   });
 
   it("uses icon-only compact actions with accessible tooltip text", () => {

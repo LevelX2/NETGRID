@@ -1,7 +1,9 @@
 "use client";
 import type { ApiIssueArea } from "@netgrid/shared";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Bug, ExternalLink, X } from "lucide-react";
+import { createPortal } from "react-dom";
+import { useIssueWindow } from "./useIssueWindow";
+import { Bug, ExternalLink, Move, X } from "lucide-react";
 import { useTranslations } from "use-intl/react";
 import { NETGRID_BUILD_INFO } from "../../lib/app-build-info";
 import { accountRequest, AccountClientError } from "../account/account-client";
@@ -37,7 +39,7 @@ export function ReportIssue({
 }: ReportOptions & { csrf: string }) {
   const t = useTranslations("IssueReport");
   const title = t(publicReporting ? "title" : "diagnostics.title");
-  const modal = useRef<HTMLDialogElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
   const [snapshot, setSnapshot] = useState<{
     area: ApiIssueArea;
     match: ReportMatch | undefined;
@@ -56,6 +58,7 @@ export function ReportIssue({
   const [diagnosticReference, setDiagnosticReference] = useState<string>();
   const [diagnosticBusy, setDiagnosticBusy] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const { dialog, handle } = useIssueWindow(dialogOpen, busy || diagnosticBusy);
   const [previewLines, setPreviewLines] = useState<string[]>();
   const bindDiagnosticReference = useCallback(
     (reference: string | undefined) => {
@@ -179,6 +182,7 @@ export function ReportIssue({
   return (
     <>
       <button
+        ref={trigger}
         className="button iconOnly"
         type="button"
         aria-label={title}
@@ -210,142 +214,159 @@ export function ReportIssue({
           setDiagnosticReference(undefined);
           setDiagnosticBusy(false);
           setDialogOpen(true);
-          modal.current?.showModal();
         }}
       >
         <Bug size={16} aria-hidden="true" />
       </button>
-      <dialog
-        className="issueReport"
-        ref={modal}
-        aria-label={title}
-        onCancel={(event) => {
-          if (busy || diagnosticBusy) event.preventDefault();
-        }}
-        onClose={() => setDialogOpen(false)}
-        onKeyDown={(event) => event.stopPropagation()}
-      >
-        <div className="issueReportContent">
-          <header>
-            <h2>{title}</h2>
-            <button
-              className="button iconOnly"
-              type="button"
-              disabled={busy || diagnosticBusy}
-              onClick={() => modal.current?.close()}
-              aria-label={t("close")}
-            >
-              <X size={17} />
-            </button>
-          </header>
-          {publicReporting && (
-            <>
-              <p>{t("privacy")}</p>
-              {publicDiagnosticReference && (
-                <small>{t("diagnostics.publicReference")}</small>
-              )}
-              <label>
-                {t("kind")}
-                <select
-                  value={kind}
-                  disabled={busy || !!number || unconfirmed}
-                  onChange={(event) => {
-                    setKind(
-                      event.target.value === "feedback" ? "feedback" : "bug",
-                    );
-                    setConsent(false);
-                    setStatus(undefined);
-                  }}
-                >
-                  <option value="bug">{t("bug")}</option>
-                  <option value="feedback">{t("feedback")}</option>
-                </select>
-              </label>
-              <label>
-                {t(kind === "feedback" ? "feedbackDescription" : "description")}
-                <textarea
-                  rows={6}
-                  maxLength={1600}
-                  placeholder={t(
-                    kind === "feedback" ? "feedbackPrompt" : "prompt",
-                  )}
-                  value={description}
-                  readOnly={busy || !!number || unconfirmed}
-                  onChange={(event) => {
-                    setDescription(event.target.value);
-                    setConsent(false);
-                    setStatus(undefined);
-                  }}
-                />
-              </label>
-            </>
-          )}
-          {snapshot && (
-            <small>{t("area", { name: t(`areas.${snapshot.area}`) })}</small>
-          )}
-          {previewLines ? (
-            <div data-testid="issue-public-metadata">
-              {previewLines.map((line) => (
-                <div key={line}>
-                  <small>{line}</small>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <small>{version}</small>
-          )}
-          {snapshot?.match && <small>{t("clock")}</small>}
-          {privateDiagnostics && dialogOpen && snapshot && (
-            <PrivateIssueDiagnostics
-              csrf={csrf}
-              seatToken={snapshot.seatToken}
-              area={snapshot.area}
-              match={snapshot.diagnosticMatch}
-              matchChanged={matchChanged}
-              webBuild={webBuild}
-              disabled={busy}
-              onReference={bindDiagnosticReference}
-              onBusy={setDiagnosticBusy}
-            />
-          )}
-          {publicReporting && !number && !unconfirmed && (
-            <label className="issueConsent">
-              <input
-                type="checkbox"
-                checked={consent}
-                disabled={!ready}
-                onChange={(event) => setConsent(event.target.checked)}
-              />
-              {t("confirm")}
-            </label>
-          )}
-          {publicReporting && (
-            <div className="issueActions">
-              {publicReporting && !number && !unconfirmed && (
+      {dialogOpen &&
+        createPortal(
+          <dialog
+            className="issueReport"
+            ref={dialog}
+            aria-label={title}
+            onCancel={(event) => {
+              if (busy || diagnosticBusy) event.preventDefault();
+            }}
+            onClose={() => {
+              setDialogOpen(false);
+              trigger.current?.focus({ preventScroll: true });
+            }}
+            onKeyDown={(event) => event.stopPropagation()}
+          >
+            <div className="issueReportContent">
+              <header>
+                <h2 {...handle}>
+                  <Move size={16} aria-hidden="true" />
+                  {title}
+                </h2>
                 <button
+                  className="button iconOnly"
                   type="button"
-                  className="button primary"
-                  disabled={!consent || !ready}
-                  onClick={() => void publish()}
+                  disabled={busy || diagnosticBusy}
+                  onClick={() => dialog.current?.close()}
+                  aria-label={t("close")}
                 >
-                  {t(busy ? "sending" : "publish")}
+                  <X size={17} />
                 </button>
+              </header>
+              {publicReporting && (
+                <>
+                  <p>{t("privacy")}</p>
+                  {publicDiagnosticReference && (
+                    <small>{t("diagnostics.publicReference")}</small>
+                  )}
+                  <label>
+                    {t("kind")}
+                    <select
+                      value={kind}
+                      disabled={busy || !!number || unconfirmed}
+                      onChange={(event) => {
+                        setKind(
+                          event.target.value === "feedback"
+                            ? "feedback"
+                            : "bug",
+                        );
+                        setConsent(false);
+                        setStatus(undefined);
+                      }}
+                    >
+                      <option value="bug">{t("bug")}</option>
+                      <option value="feedback">{t("feedback")}</option>
+                    </select>
+                  </label>
+                  <label>
+                    {t(
+                      kind === "feedback"
+                        ? "feedbackDescription"
+                        : "description",
+                    )}
+                    <textarea
+                      rows={6}
+                      maxLength={1600}
+                      placeholder={t(
+                        kind === "feedback" ? "feedbackPrompt" : "prompt",
+                      )}
+                      value={description}
+                      readOnly={busy || !!number || unconfirmed}
+                      onChange={(event) => {
+                        setDescription(event.target.value);
+                        setConsent(false);
+                        setStatus(undefined);
+                      }}
+                    />
+                  </label>
+                </>
               )}
-              <a
-                className="button"
-                rel="noopener noreferrer"
-                target="_blank"
-                referrerPolicy="no-referrer"
-                href={number ? issues + "/" + number : issues}
-              >
-                <ExternalLink size={15} />
-                {number ? "#" + number : t("list")}
-              </a>
+              {snapshot && (
+                <small>
+                  {t("area", { name: t(`areas.${snapshot.area}`) })}
+                </small>
+              )}
+              {previewLines ? (
+                <div data-testid="issue-public-metadata">
+                  {previewLines.map((line) => (
+                    <div key={line}>
+                      <small>{line}</small>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <small>{version}</small>
+              )}
+              {snapshot?.match && <small>{t("clock")}</small>}
+              {privateDiagnostics && dialogOpen && snapshot && (
+                <PrivateIssueDiagnostics
+                  csrf={csrf}
+                  seatToken={snapshot.seatToken}
+                  area={snapshot.area}
+                  match={snapshot.diagnosticMatch}
+                  matchChanged={matchChanged}
+                  webBuild={webBuild}
+                  disabled={busy}
+                  onReference={bindDiagnosticReference}
+                  onBusy={setDiagnosticBusy}
+                />
+              )}
+              {publicReporting && !number && !unconfirmed && (
+                <label className="issueConsent">
+                  <input
+                    type="checkbox"
+                    checked={consent}
+                    disabled={!ready}
+                    onChange={(event) => setConsent(event.target.checked)}
+                  />
+                  {t("confirm")}
+                </label>
+              )}
+              {publicReporting && (
+                <div className="issueActions">
+                  {publicReporting && !number && !unconfirmed && (
+                    <button
+                      type="button"
+                      className="button primary"
+                      disabled={!consent || !ready}
+                      onClick={() => void publish()}
+                    >
+                      {t(busy ? "sending" : "publish")}
+                    </button>
+                  )}
+                  <a
+                    className="button"
+                    rel="noopener noreferrer"
+                    target="_blank"
+                    referrerPolicy="no-referrer"
+                    href={number ? issues + "/" + number : issues}
+                  >
+                    <ExternalLink size={15} />
+                    {number ? "#" + number : t("list")}
+                  </a>
+                </div>
+              )}
+              {publicReporting && status && <p role="status">{t(status)}</p>}
             </div>
-          )}
-          {publicReporting && status && <p role="status">{t(status)}</p>}
-        </div>
-      </dialog>
+          </dialog>,
+          document.body,
+        )}
     </>
   );
 }

@@ -391,6 +391,7 @@ describe("entering a match", () => {
         matchStart: deriveMatchStart(preferences),
         aiTraceStartMode: "off",
         isPublic: false,
+        replayChoice: {value: "private", change: () => {}},
         spectatorsAllowed: true,
         lobbySetup: {
           options: { access: "private", tags: [] },
@@ -410,6 +411,7 @@ describe("entering a match", () => {
         setEntryTab: vi.fn(),
         setActiveMatchWorkspace: vi.fn(),
         refreshOpenLanMatches: vi.fn(),
+        replayChoice: {value: "private", change: () => {}},
         joinMatchIdTrimmed: "example",
         joinTokenTrimmed: "invite",
         canJoinViaOpenLan: false,

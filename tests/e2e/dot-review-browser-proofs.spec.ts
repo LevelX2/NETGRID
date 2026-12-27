@@ -36,6 +36,7 @@ function nativeReplay() {
     },
     publicEvents: getPlayerView(state, "runner").publicEvents,
     timeline: [], replayErrors: [],
+    openHands: true,
     frames: states.map((snapshot, index) => ({
       index, stateVersion: snapshot.stateVersion, stateHash: hashState(snapshot), stateHashVerified: true,
       activeSide: snapshot.activeSide, phase: snapshot.phase, timingPoint: snapshot.timingPoint,

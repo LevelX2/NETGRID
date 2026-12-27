@@ -145,6 +145,10 @@ for (const role of ["user", "admin"] as const) {
     await expect(page.getByText("Noch 3 Spieler vor dir")).toBeVisible();
     await expect(page.getByText(de.BetaPlayerAccess.explanation)).toBeVisible();
     await expect(page.getByRole("textbox")).toHaveCount(0);
+    await expect(page.getByText(de.BetaPlayerAccess.hosting)).toBeVisible();
+    const installation = page.getByRole("link", {name: de.BetaPlayerAccess.installation});
+    await expect(installation).toHaveAttribute("href", "https://github.com/LevelX2/NETGRID/wiki/Installation");
+    await expect(installation).toHaveAttribute("target", "_blank");
     const guide = page.getByRole("link", {
       name: de.BetaPlayerAccess.playGuide,
     });
