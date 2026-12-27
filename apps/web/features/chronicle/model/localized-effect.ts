@@ -50,32 +50,6 @@ export function formatSemanticChronicleEffect(
   );
   const subject = semanticChronicleSubject(actor, side, isAi, translate);
   const kind = stringValue(effect.kind) ?? "effect";
-  const subroutineType = stringValue(effect.subroutineType);
-  const subroutineIndex = numberValue(effect.subroutineIndex);
-  const subroutineNumber =
-    subroutineIndex !== undefined ? subroutineIndex + 1 : undefined;
-  const endRunWithDelayedTrash =
-    kind === "resolve_subroutine" &&
-    subroutineType === "end_the_run_and_trash_source_at_end_of_turn";
-  const runnerCounterStop =
-    kind === "resolve_subroutine" &&
-    subroutineType === "end_the_run_if_runner_icebreaker_counter";
-  const endRunSubroutine =
-    kind === "resolve_subroutine" &&
-    (subroutineType === "end_the_run" ||
-      endRunWithDelayedTrash ||
-      (runnerCounterStop && effect.endedRun === true));
-  const payOrEndRun =
-    kind === "resolve_subroutine" &&
-    subroutineType === "end_the_run_unless_runner_pays";
-  const programTrashSubroutine =
-    kind === "resolve_subroutine" &&
-    (subroutineType === "trash_installed_program" ||
-      subroutineType === "trash_installed_program_unless_runner_pays");
-  const runLockSubroutine =
-    kind === "resolve_subroutine" &&
-    subroutineType === "set_runner_run_lock_actions";
-  const paidCredits = numberValue(effect.paidCredits) ?? 0;
   const publiclyRevealedDamage =
     kind === "damage" && event.publicPayload.damageResolved === true &&
     revealedEffectSource(event, effect);
@@ -87,6 +61,27 @@ export function formatSemanticChronicleEffect(
     publiclyRevealedDamage || publiclyRevealedAccessTags
       ? "public"
       : chronicleEffectVisibility(effect, side);
+  const subroutineType = kind === "resolve_subroutine" && visibility !== "redacted"
+    ? stringValue(effect.subroutineType) : undefined;
+  const subroutineIndex = numberValue(effect.subroutineIndex);
+  const subroutineNumber = subroutineIndex !== undefined ? subroutineIndex + 1 : undefined;
+  const subroutine = () => subroutineNumber !== undefined
+    ? translate("effect.numberedSubroutineChip", { number: subroutineNumber })
+    : translate("effect.subroutineChip");
+  const endRunWithDelayedTrash = subroutineType === "end_the_run_and_trash_source_at_end_of_turn";
+  const runnerCounterStop = subroutineType === "end_the_run_if_runner_icebreaker_counter";
+  const endRunSubroutine =
+    subroutineType === "end_the_run" ||
+    subroutineType === "end_the_run_and_runner_forgoes_next_action" ||
+    endRunWithDelayedTrash ||
+    (runnerCounterStop && effect.endedRun === true);
+  const payOrEndRun = subroutineType === "end_the_run_unless_runner_pays";
+  const programTrashSubroutine = subroutineType === "trash_installed_program" ||
+    subroutineType === "trash_installed_program_unless_runner_pays";
+  const runLockSubroutine = subroutineType === "set_runner_run_lock_actions";
+  const paidCredits = numberValue(effect.paidCredits) ?? 0;
+  if (payOrEndRun && !paidCredits && !positiveIntegerValue(effect.amount))
+    throw Error("chronicle_unpaid_subroutine_cost_missing");
   if (visibility === "public" && effect.reason === "central_run_credit_bank_filled") {
     const fort = semanticServerLabel(effect.serverId, translate);
     return {
@@ -423,14 +418,9 @@ export function formatSemanticChronicleEffect(
                 kind === "rez_card"
               ? "card"
               : "system";
-  if (runLockSubroutine && visibility !== "redacted") {
+  if (runLockSubroutine) {
     const actions = positiveIntegerValue(effect.amount);
-    const subroutine =
-      subroutineNumber !== undefined
-        ? translate("effect.numberedSubroutineChip", {
-            number: subroutineNumber,
-          })
-        : translate("effect.subroutineChip");
+    const label = subroutine();
     return {
       id: `${event.eventId}:effect:${effect.effectId}`,
       category,
@@ -441,32 +431,27 @@ export function formatSemanticChronicleEffect(
         actions !== undefined
           ? translate("effect.subroutineRunLock", {
               source: sourceTitle,
-              subroutine,
+              subroutine: label,
               amount: actions,
             })
           : translate("effect.subroutineRunLockAmountMissing", {
               source: sourceTitle,
-              subroutine,
+              subroutine: label,
             }),
-      chips: [sourceTitle, subroutine],
+      chips: [sourceTitle, label],
       ...(sourceDefinitionId ? { cardDefinitionId: sourceDefinitionId } : {}),
       cardTitle: sourceTitle,
       cardDetailLines: [],
       groupLabel: translate("group.run", { server: runServer }),
     };
   }
-  if (programTrashSubroutine && visibility !== "redacted") {
+  if (programTrashSubroutine) {
     const cardsTrashed = numberValue(effect.cardsTrashed);
     const targetDefinitionId = cardDefinitionIdValue(effect.cardDefinitionId);
     const targetTitle =
       publicCardTitle(targetDefinitionId, cardPresentationsById) ??
       stringValue(effect.cardTitle);
-    const subroutineLabel =
-      subroutineNumber !== undefined
-        ? translate("effect.numberedSubroutineChip", {
-            number: subroutineNumber,
-          })
-        : translate("effect.subroutineChip");
+    const subroutineLabel = subroutine();
     const key =
       cardsTrashed !== undefined && cardsTrashed > 0
         ? targetTitle
@@ -558,7 +543,8 @@ export function formatSemanticChronicleEffect(
       ? translate("details.abilityWithOutcomes", { subject, source: sourceTitle, outcomes: payout })
       : translate(key, {
         subject,
-        amount: payOrEndRun ? paidCredits : amount,
+        amount: payOrEndRun && paidCredits > 0 ? paidCredits : amount,
+        ...(payOrEndRun && { subroutine: subroutine() }),
         count: amount,
         source:
           endRunSubroutine &&
@@ -577,19 +563,15 @@ export function formatSemanticChronicleEffect(
         damageType,
         number: subroutineNumber ?? 1,
       }) +
-      (endRunWithDelayedTrash && visibility !== "redacted"
+      (endRunWithDelayedTrash
         ? ` ${translate("effect.sourceTrashScheduledAtTurnEnd", { source: sourceTitle })}`
         : ""),
     chips: [
       ...(actor ? [translate(`side.${actor}`)] : []),
-      ...(endRunSubroutine && visibility !== "redacted"
+      ...(endRunSubroutine
         ? [
             sourceTitle,
-            subroutineNumber !== undefined
-              ? translate("effect.numberedSubroutineChip", {
-                  number: subroutineNumber,
-                })
-              : translate("effect.subroutineChip"),
+            subroutine(),
             translate("effect.runEndedChip"),
             ...(endRunWithDelayedTrash
               ? [translate("effect.trashAtTurnEndChip")]
@@ -597,7 +579,7 @@ export function formatSemanticChronicleEffect(
           ]
         : payOrEndRun
           ? [
-              sourceTitle,
+              sourceTitle, subroutine(),
               paidCredits > 0
                 ? translate("effect.creditsPaidChip", { amount: paidCredits })
                 : translate("effect.notPaidChip"),

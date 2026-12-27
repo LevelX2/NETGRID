@@ -1720,7 +1720,7 @@ describe("semantic chronicle localization", () => {
     );
 
     expect(de).toMatchObject({
-      title: "Die Runner-KI: 1 Credit bezahlt, um Snowbank zu passieren.",
+      title: "Die Runner-KI: 1 Credit bezahlt, um Snowbank (Subroutine 1) zu passieren.",
       category: "run",
       groupLabel: "Run auf einen Server",
       importance: "normal",
@@ -1728,7 +1728,7 @@ describe("semantic chronicle localization", () => {
       cardDefinitionId: 11021,
       cardTitle: "Snowbank",
     });
-    expect(en?.title).toBe("The Runner AI: paid 1 credit to pass Snowbank.");
+    expect(en?.title).toBe("The Runner AI: paid 1 credit to pass Snowbank (Subroutine 1).");
     expect(en?.groupLabel).toBe("Run on a server");
     expect(`${de?.title} ${en?.title}`).not.toMatch(
       /automatischer Effekt|automatic effect/,

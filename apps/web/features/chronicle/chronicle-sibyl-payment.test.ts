@@ -54,7 +54,7 @@ describe("ordinary Sibyl payment in the chronicle", () => {
           expect(result).toMatchObject({
             sourceDefinitionId: 642,
             side: "runner",
-            subroutineIndex: 0,
+            subroutineIndex: 0, amount: 2,
             paidCredits: branch === "pay" ? 2 : 0,
             endedRun: branch === "decline",
           });
@@ -82,10 +82,12 @@ describe("ordinary Sibyl payment in the chronicle", () => {
                   side === "runner" ? "actor.you" : "actor.runner",
                 ),
                 source: "Sibyl",
-                amount: branch === "pay" ? 2 : 0,
+                amount: 2, subroutine: translate("effect.numberedSubroutineChip", { number: 1 }),
               },
             ),
           );
+          expect(titles).toContain(translate("effect.numberedSubroutineChip", { number: 1 }));
+          expect(titles).toContain("2");
           expect(titles).not.toMatch(/Chronicle\.|missing|undefined/);
         }
       }

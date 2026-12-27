@@ -36,7 +36,6 @@ import {
   redactedAccessAmbushCounterChronicleItem,
   redactedChronicleEffectItem,
   pattelAccessCounterChronicleText,
-  resolvedSubroutineOutcomeText,
 } from "./effect-outcomes";
 import {
   displayServerLabel,
@@ -50,8 +49,6 @@ import {
 import { titleForDefinitionId } from "./card-titles";
 import { SKIVVISS_ID, SHELL_TRADERS_ID } from "./card-ids";
 import { counterLabel, isSocketCounterType } from "./counters";
-import { deflectionItem } from "./deflection";
-import { subroutineDamagePreventionSummary } from "./damage-and-tags";
 
 export function formatChronicleEffect(
   event: PublicGameEvent,
@@ -59,8 +56,8 @@ export function formatChronicleEffect(
   side: ChronicleViewer,
   cardPresentationsById?: PublicCardPresentationsById,
 ): ChronicleItem {
-  let actor = sideValue(effect.side);
-  let subject = subjectFor(actor, side, false);
+  const actor = sideValue(effect.side);
+  const subject = subjectFor(actor, side, false);
   const sourceDefinitionId = cardDefinitionIdValue(effect.sourceDefinitionId);
   const sourceTitle =
     publicCardTitle(sourceDefinitionId, cardPresentationsById) ??
@@ -82,7 +79,7 @@ export function formatChronicleEffect(
     : chronicleEffectVisibility(effect, side);
   let title = "Ein automatischer Effekt wurde aufgelöst";
   let description: string | undefined;
-  let groupServerLabel = displayServerLabel(effect.serverLabel);
+  const groupServerLabel = displayServerLabel(effect.serverLabel);
   const through =
     sourceTitle && sourceTitle !== cardTitle ? ` durch ${sourceTitle}` : "";
 
@@ -592,192 +589,6 @@ export function formatChronicleEffect(
         );
       }
       break;
-    case "resolve_subroutine": {
-      const source = sourceTitle ?? "ICE";
-      const subroutineIndex = numberValue(effect.subroutineIndex);
-      const subroutineNumber =
-        subroutineIndex !== undefined ? subroutineIndex + 1 : undefined;
-      const subroutineChip =
-        subroutineNumber !== undefined
-          ? `Subroutine ${subroutineNumber}`
-          : "Subroutine";
-      const subroutineType = stringValue(effect.subroutineType);
-      const runLockActions =
-        subroutineType === "set_runner_run_lock_actions"
-          ? (numberValue(effect.amount) ??
-            numberValue(event.publicPayload.runLockActionsAdded) ??
-            0)
-          : 0;
-      const dieRoll = numberValue(effect.dieRoll);
-      const randomDamageApplied = effect.randomDamageApplied === true;
-      const damageType = stringValue(effect.damageType);
-      const cardsTrashed = numberValue(effect.cardsTrashed) ?? 0;
-      const damageLabel = damageTypeLabel(damageType);
-      const preventionSummary = subroutineDamagePreventionSummary(
-        event.publicPayload ?? {},
-        amount,
-        damageType,
-        source,
-        cardPresentationsById,
-      );
-      const trashedProgramTitle =
-        subroutineType === "trash_installed_program" && cardsTrashed > 0
-          ? (titleForDefinitionId(cardDefinitionId, cardPresentationsById) ??
-            cardTitle ??
-            "ein Programm")
-          : undefined;
-      category =
-        subroutineType === "do_damage" ||
-        (subroutineType === "random_damage" && randomDamageApplied)
-          ? "danger"
-          : "run";
-      importance =
-        subroutineType === "do_damage" ||
-        (subroutineType === "random_damage" && randomDamageApplied) ||
-        effect.endedRun === true
-          ? "critical"
-          : "important";
-      if (
-        subroutineType === "deflect_run" &&
-        event.publicPayload.classicDeflector === true
-      ) {
-        if (event.publicPayload.deflectorChoiceOpened === true || event.publicPayload.deflectorBlocked) {
-          const result = deflectionItem(event, effect, side, cardPresentationsById);
-          return {
-            ...result,
-            chips: [...result.chips, subroutineChip, source,
-              ...(event.publicPayload.deflectorChoiceOpened === true
-                ? ["Entscheidung offen", "Redirect möglich"] : ["Kein Redirect"])],
-          };
-        }
-        const decisionActor = sideValue(event.publicPayload.actor);
-        if (decisionActor) {
-          actor = decisionActor;
-          subject = subjectFor(actor, side, false);
-          chips.splice(0, chips.length, ...baseChips(actor, false));
-        }
-        const paidCredits =
-          numberValue(effect.paidCredits) ??
-          numberValue(event.publicPayload.paidCredits) ??
-          0;
-        const targetServerLabel =
-          displayServerLabel(
-            stringValue(event.publicPayload.selectedServerLabel),
-          ) ??
-          displayServerLabel(stringValue(event.publicPayload.selectedServerId));
-        const deflectedRun = event.publicPayload.deflectedRun === true;
-        const choiceResolved =
-          (stringValue(event.publicPayload.actionType) ?? event.type) ===
-          "resolve_choice";
-        if (deflectedRun && targetServerLabel) {
-          title =
-            paidCredits > 0
-              ? phrase(
-                  subject,
-                  `${creditText(paidCredits)} für ${source} bezahlt und den Run auf ${targetServerLabel} umgeleitet`,
-                )
-              : `${source}: ${subroutineChip} leitet den Run auf ${targetServerLabel} um`;
-          description =
-            event.publicPayload.redirectedToRezzedIce === true
-              ? "Der Runner begegnet dort dem äußersten gerezzten ICE."
-              : "Der Runner gilt dort als am letzten ICE des Data Forts vorbeigekommen.";
-          groupServerLabel = targetServerLabel;
-          chips.push(
-            "Run umgeleitet",
-            targetServerLabel,
-            ...(paidCredits > 0 ? [`${creditText(paidCredits)} bezahlt`] : []),
-            event.publicPayload.redirectedToRezzedIce === true
-              ? "Äußerstes gerezztes ICE"
-              : "Letztes ICE passiert",
-          );
-        } else if (choiceResolved) {
-          title = phrase(
-            subject,
-            `nicht für ${source} bezahlt; der Run wurde nicht umgeleitet`,
-          );
-          description = `Die Begegnung mit ${source} wird normal fortgesetzt.`;
-          chips.push("Nicht bezahlt", "Kein Redirect");
-        } else {
-          title = `${source}: ${subroutineChip} leitet den Run nicht um`;
-          chips.push("Kein Redirect");
-        }
-      } else {
-        title =
-          subroutineType === "random_damage" && dieRoll !== undefined
-            ? randomDamageApplied
-              ? `${source}: ${subroutineChip} würfelt eine ${dieRoll} und macht ${amount} ${damageLabel}`
-              : `${source}: ${subroutineChip} würfelt eine ${dieRoll}; kein ${damageLabel}`
-            : subroutineType === "do_damage" && preventionSummary
-              ? `${source}: ${subroutineChip} macht ${preventionSummary.originalAmount} ${damageLabel}; ${preventionSummary.preventedAmount} durch ${preventionSummary.sourceTitle} verhindert, Ergebnis ${preventionSummary.finalAmount} ${damageLabel}`
-              : subroutineType === "do_damage"
-                ? `${source}: ${subroutineChip} macht ${amount} ${damageLabel}`
-                : subroutineType === "set_runner_run_lock_actions"
-                  ? `${source}: ${subroutineChip} verhindert Runs für die nächsten ${runLockActions} ${runLockActions === 1 ? "Aktion" : "Aktionen"}`
-                  : trashedProgramTitle
-                    ? `${source}: ${subroutineChip} trasht ${trashedProgramTitle}`
-                    : `${source}: ${subroutineChip} ${resolvedSubroutineOutcomeText(
-                        subroutineType,
-                        amount,
-                        effect,
-                        event.publicPayload ?? {},
-                      )}`;
-      }
-      if (
-        (subroutineType === "do_damage" ||
-          (subroutineType === "random_damage" && randomDamageApplied)) &&
-        cardsTrashed > 0
-      )
-        description = `${cardCountText(cardsTrashed)} ${cardsTrashed === 1 ? "wurde" : "wurden"} in die Ablage bewegt.`;
-      if (
-        subroutineType === "do_damage" &&
-        preventionSummary &&
-        preventionSummary.finalAmount === 0
-      )
-        description = `Kein ${damageLabel} bleibt übrig.`;
-      if (trashedProgramTitle)
-        description = `${trashedProgramTitle} wurde in die Ablage bewegt.`;
-      if (subroutineType === "set_runner_run_lock_actions")
-        description =
-          runLockActions === 1
-            ? "Der Runner kann während der nächsten Aktion keinen Run starten."
-            : `Der Runner kann während der nächsten ${runLockActions} Aktionen keinen Run starten.`;
-      chips.push(
-        subroutineChip,
-        ...(subroutineType === "random_damage" && dieRoll !== undefined
-          ? [
-              `Wurf ${dieRoll}`,
-              randomDamageApplied
-                ? `${amount} ${damageLabel}`
-                : `Kein ${damageLabel}`,
-            ]
-          : []),
-        ...(subroutineType === "do_damage"
-          ? [
-              ...(preventionSummary
-                ? [
-                    `${preventionSummary.originalAmount} ${damageLabel}`,
-                    `${preventionSummary.preventedAmount} verhindert`,
-                    `${preventionSummary.finalAmount} ${damageLabel}`,
-                    preventionSummary.sourceTitle,
-                  ]
-                : [`${amount} ${damageLabel}`]),
-              ...(cardsTrashed > 0 ? [`${cardsTrashed} Ablage`] : []),
-            ]
-          : []),
-        ...(trashedProgramTitle
-          ? [trashedProgramTitle, "Programm getrasht"]
-          : []),
-        ...(subroutineType === "set_runner_run_lock_actions"
-          ? [
-              "Run-Sperre",
-              `${runLockActions} ${runLockActions === 1 ? "Aktion" : "Aktionen"}`,
-            ]
-          : []),
-        ...(effect.endedRun === true ? ["Run endet"] : []),
-        source,
-      );
-      break;
-    }
   }
 
   return {

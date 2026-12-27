@@ -216,47 +216,26 @@ export function terminalFlatlineChronicleItem(
   };
 }
 
-export function runnerForgoneActionChronicleItem(
-  event: PublicGameEvent,
-  effects: PublicResolvedGameEffect[],
-  translate?: ChronicleTranslate,
-): ChronicleItem | undefined {
-  const effect = effects.find(
-    (candidate) =>
-      stringValue(candidate.subroutineType) ===
-        "set_runner_forgo_next_action" &&
-      positiveIntegerValue(candidate.runnerForgoneActionOrdinal) !== undefined,
-  );
-  if (!effect) return undefined;
-  const actionOrdinal = positiveIntegerValue(effect.runnerForgoneActionOrdinal);
-  if (actionOrdinal === undefined) return undefined;
-  const sourceTitle = stringValue(effect.sourceTitle) ?? "ICE";
-  const sourceDefinitionId = cardDefinitionIdValue(effect.sourceDefinitionId);
-  return {
-    id: `${event.eventId}:runner-forgone-action:${actionOrdinal}`,
-    category: "danger",
-    importance: "important",
-    visibility: "public",
-    actor: "runner",
-    title: translate
-      ? translate("details.runnerForgone", {
-          number: actionOrdinal,
-          source: sourceTitle,
-        })
-      : `Aktion ${actionOrdinal}: Der Runner überspringt diese Aktion (${sourceTitle}).`,
-    chips: translate
-      ? [
-          sourceTitle,
-          translate("details.actionNumber", { number: actionOrdinal }),
-        ]
-      : ["Runner", `Aktion ${actionOrdinal}`, "Übersprungen", sourceTitle],
-    ...(sourceDefinitionId ? { cardDefinitionId: sourceDefinitionId } : {}),
-    cardTitle: sourceTitle,
-    cardDetailLines: [],
-    groupLabel: translate
-      ? translate("group.danger", { server: translate("server.newRemote") })
-      : groupLabelFor("danger", "runner", undefined, undefined, undefined),
-  };
+export function withForgoneAction(
+  item: ChronicleItem,
+  effect: PublicResolvedGameEffect,
+  t: ChronicleTranslate = germanChronicleTranslate,
+): ChronicleItem | ChronicleItem[] {
+  const number = positiveIntegerValue(effect.runnerForgoneActionOrdinal);
+  if (item.visibility === "redacted" ||
+      (effect.subroutineType !== "end_the_run_and_runner_forgoes_next_action" &&
+       !(number && effect.subroutineType === "set_runner_forgo_next_action"))) return item;
+  const source = item.cardTitle;
+  if (!source) throw Error("chronicle_forgone_action_source_missing");
+  return [item, {
+    id: `${item.id}:runner-forgone-action`,
+    category: "danger", importance: "important", visibility: item.visibility, actor: "runner",
+    title: number ? t("details.runnerForgone", { number, source })
+      : t("details.runnerForgonePending", { source }),
+    chips: number ? [source, t("details.actionNumber", { number })] : [source],
+    ...(item.cardDefinitionId ? { cardDefinitionId: item.cardDefinitionId } : {}),
+    cardTitle: source, cardDetailLines: [], groupLabel: t("group.danger"),
+  }];
 }
 
 export function encounterTaxChronicleItem(

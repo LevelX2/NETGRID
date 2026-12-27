@@ -25,7 +25,7 @@ import {
   successfulRunCreditGainChronicleItem,
   aiBoonRunStrengthChronicleItem,
   encounterTaxChronicleItem,
-  runnerForgoneActionChronicleItem,
+  withForgoneAction,
   insideJobAutoPassChronicleItem,
   tagGainChronicleItem,
   terminalFlatlineChronicleItem,
@@ -54,10 +54,11 @@ export function formatChronicleEffectItems(
     nextEvent?: PublicGameEvent | undefined;
   } = {},
 ): ChronicleItem[] {
-  if (hasCreditDecision(event)) translate ??= germanChronicleTranslate;
   const effects = resolvedEffectsFromPayload(
     event.publicPayload.resolvedEffects,
   );
+  if (hasCreditDecision(event) || effects.some(effect => effect.kind === "resolve_subroutine"))
+    translate ??= germanChronicleTranslate;
   const payload = event.publicPayload;
   const actionType = stringValue(payload.actionType) ?? event.type;
   const opening = cardRunOpening(event);
@@ -105,8 +106,10 @@ export function formatChronicleEffectItems(
         typeof payload.damagePreventionSourceDefinitionIds === "string" &&
         payload.damagePreventionSourceDefinitionIds.length > 0 &&
         effect.kind === "resolve_subroutine" &&
-        effect.subroutineType === "do_damage" &&
-        effect.sourceDefinitionId === payload.sourceDefinitionId
+        (effect.subroutineType === "do_damage" ||
+          (effect.subroutineType === "random_damage" && effect.randomDamageApplied === undefined)) &&
+        effect.cardsTrashed === undefined &&
+        effect.sourceDefinitionId === (payload.eventModificationCauseDefinitionId ?? payload.sourceDefinitionId)
       ) &&
       !(
         translate &&
@@ -171,7 +174,7 @@ export function formatChronicleEffectItems(
       ),
     };
   }
-  const effectItems = displayedEffects.map((effect) => {
+  const effectItems = displayedEffects.flatMap((effect) => {
     const item = presentEffect(effect);
     if (item.visibility === "public") {
       if (effect.kind === "add_tags" && effect.amount && effect.amount > 0)
@@ -179,7 +182,8 @@ export function formatChronicleEffectItems(
       if (effect.kind === "damage" && effect.reason === "access_effect")
         item.impact = { kind: "access_damage" };
     }
-    return item;
+    return effect.kind === "resolve_subroutine"
+      ? withForgoneAction(item, effect, translate) : item;
   });
   const cards = cardPresentationsById;
   const trade = context.eventItemSuppressed
@@ -188,18 +192,15 @@ export function formatChronicleEffectItems(
   const tax = encounterTaxChronicleItem(event, side, cards, translate, context);
   const strength = aiBoonRunStrengthChronicleItem(event, translate);
   const payout = endTurnCreditPayoutChronicleItem(event, side, cards, translate);
-  const forgone = runnerForgoneActionChronicleItem(event, effects, translate);
   const pass = insideJobAutoPassChronicleItem(event, side, cards, translate);
   const tags = tagGainChronicleItem(event, side, effects, cards, translate);
   const terminal = terminalFlatlineChronicleItem(event, side, translate);
   // Preserve the order of the two existing presentations while they share
   // the same effects and public attribution.
   const before = translate
-    ? [strength, tax, payout, forgone, pass, gain, tags]
+    ? [strength, tax, payout, pass, gain, tags]
     : [strength, pass, tax, gain, payout, tags];
-  const after = translate
-    ? turnStartOrderChronicleItem(event, side, translate, cards)
-    : forgone;
+  const after = translate && turnStartOrderChronicleItem(event, side, translate, cards);
   const withdrawal = translate && payload.nextTurnSide === "corp"
     ? turnStartWithdrawal(event, translate, cards) : undefined;
   const items = inTurnOrder([

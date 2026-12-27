@@ -876,6 +876,22 @@ Heute zeigt `ChronicleEntry` Titel und Aktionsmarke, ab medium auch Beschreibung
 | `effect-detail.ts`, `localized-effect.ts`, `effect-details.ts`, `effect-outcomes.ts` | 04/08/10/11/12.1–12.3, 12.6, 12.8 · Restguthaben, dauerhafte Aktion, Skivviss, Ziel und Marker, Schaden und Ablagezahl, unverhinderbarer Anteil, Tags und aktueller Bestand, Umleitung, Begegnungssteuer und Fortsetzung, automatisches Passieren, Zugriffszahl, Hardware und Runende. |
 | `event.ts`, `effect.ts`, action-* und choice-* ohne Übersetzer | 12.9 · Abweichende Zusatzangaben wie Verlust nach erfolgreichem Run, Ablaufdauer, Countergrund, Subroutinenfortsetzung und Restschaden mit obigen Fachzeilen abgleichen. Erklärung der Kartenregel und tatsächlich eingetretenes Ergebnis trennen. |
 
+**12.9c.1 · Subroutinen.** Sobald ein Ereignis `resolve_subroutine` enthält,
+verwendet `effects.ts` auch beim deutschen Direktaufruf die gemeinsame
+Übersetzung. `chronicle-detail-localization.test.ts` vergleicht die
+Effektgruppen und prüft TKO 2.0 von der nativen Fortsetzung in
+`run-continuation-execution.ts` bis zum Panel und Replay. Runende und
+Aktionsverlust stehen an derselben Subroutine. Die nächste Aktion ist bei
+vorhandener Ordnungszahl bestimmt, andernfalls bleibt sie vorgemerkt.
+Verdeckte Effekte liefern keinen Zusatz. Bei mehreren Schäden belegt die
+Ablagezahl des einzelnen Effekts die Folge. Die Prävention des Ereignisses
+darf nur einer eindeutig zugehörigen Subroutine zugeschrieben werden.
+Bei Spot Check mit Fragmentfänger zeigt bereits das offene Fenster die
+drohenden zwei Netzwerkschaden. Ein Fehlwurf erfordert ein entsprechendes
+Ergebnis. `chronicle-sibyl-payment.test.ts` prüft die Nummer der Subroutine
+und auch bei Verzicht die Forderung aus `amount` getrennt von `paidCredits`.
+Die spätere Einlösung der Aktionsschuld bleibt in 12.8.
+
 ## Zuordnung der aufgelösten Effekte
 
 Der Ereignisbau vergibt lokale Nummern vor dem Sichtfilter. `chronicleEffectVisibility` unterscheidet öffentlich, eigene Seite und redigiert. Die Tabelle ordnet den gesamten Typ `ResolvedGameEffectKind` den Proben oben zu. Die Dateinamen nennen Einstiegspunkte unter `packages/engine/src`. Nicht jede Karte erzeugt eine eigene Effektzeile. Der Leser kann einen Beleg an eine bestehende Handlung binden.
