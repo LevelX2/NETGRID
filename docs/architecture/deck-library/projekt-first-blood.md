@@ -14,8 +14,8 @@ Langfristig sollen die Benutzeroberfläche und die spielenden KIs auf
 eine gemeinsame, erweiterbare Analyse der Deckstrategie zugreifen.
 Ob eine KI einen erkannten Siegweg über mehrere Züge vorbereiten, gegen
 Störungen absichern und rechtzeitig abschließen kann, prüfen wir getrennt.
-**Die Arbeitspakete FB-01 bis FB-06 umfassen Phase 1.** Die beiden
-weiteren Phasen beschreiben das Ziel für spätere Aufträge.
+**Die Arbeitspakete FB-01 bis FB-06 umfassen Phase 1.** Phase 2 hat
+mit der getrennten Untersuchung beider Spielseiten begonnen.
 
 ### Phase 1 – Transparenz schaffen
 
@@ -32,18 +32,25 @@ Entscheidungen.
 
 ### Phase 2 – Strategische Informationen in der KI nutzen
 
-Der [Arbeitsplan für Phase 2](projekt-first-blood-phase-2.md) führt
-FB-07 bis FB-14 mit Voraussetzungen und Abnahmekriterien. Der erste
-Abschnitt behandelt den sofortigen Sieg des Runners. Die getrennte
-[Diagnose in FB-07](first-blood-fb-07.md) ist abgeschlossen.
-[FB-08 und die erste Abnahme in FB-14](first-blood-fb-08-fb-14.md)
-sind lokal in `main` integriert. Hier halten wir an.
+Der [Arbeitsplan in Fassung 3](projekt-first-blood-phase-2.md) konzentriert
+sich auf die strategische Auskunft über die eigene Liste zum Spielbeginn.
+[FB-07](first-blood-fb-07.md) und [FB-08 mit der ersten Einzelabnahme
+in FB-14](first-blood-fb-08-fb-14.md) sind in `main` integriert.
 
-Je Siegweg unterscheiden wir unmittelbare Wirkung, Aktionsfolge im
-laufenden Zug, fehlendes Wissen über die eigene Liste und Planung über
-den Gegnerzug. Über jede Erweiterung entscheiden wir anhand ihres
-zusätzlichen Nutzens. Die Umstellung kann je KI getrennt erfolgen.
-Die bisherigen Auswertungen bleiben währenddessen verfügbar.
+[FB-09](first-blood-fb-09.md) zeigt beim Runner eine Lücke zwischen
+zwei bekannten Suchschritten. [FB-10](first-blood-fb-10.md) hat die
+Verbindung für den Aufbauplan im Versuch bereitgestellt und seinen
+Zugriff nachgewiesen. Für die Korp reichen die vorhandenen
+Listeninformationen zu Vapor Ops aus.
+Die [Abnahme in FB-14](first-blood-fb-14-deckwissen.md) schließt diese
+Fragen ab. Ein Spielvorteil durch zusätzliches Deckwissen bleibt offen.
+Die bisherigen Auswertungen werden weiterhin gebraucht. Die Voraussetzungen
+für Phase 3 sind noch nicht erfüllt.
+
+Die Runner-KI und die Korp-Planmodule verantworten Aktionsfolgen,
+Finanzierung und mehrzügige Ziele. [Meister](../ai/projekt-meister.md#zusammenarbeit-mit-first-blood)
+untersucht derzeit die Korp. Die bisherigen Vorhaben FB-12 und FB-13
+entfallen als eigenständige First-Blood-Pakete.
 
 ### Phase 3 – Strategische Deckanalyse vereinheitlichen
 
@@ -103,11 +110,10 @@ sie jetzt für die Verteidigung ausgibt, hängt vom erwarteten Zeitfenster
 und der aktuellen Bedrohung ab. Ein bereits vorhandener Tag kann die
 Vorbereitung verkürzen.
 
-Bei einer belegten Lücke über den Gegnerzug prüfen wir, ob die KI vom angestrebten
-Zustand aus rückwärts den nächsten erreichbaren Zwischenschritt ableiten
-und nach jeder relevanten Änderung neu bewerten kann. Das soll auch mit
-veränderten Listen funktionieren, ohne für jedes Deck eine Zugfolge
-vorzugeben oder alle künftigen Züge vollständig vorauszuberechnen.
+Bei einer belegten Lücke über den Gegnerzug prüft die zuständige
+[KI-Planung](../ai/turn-campaign-planner.md#4-fortsetzungswert-mehrzügiger-kampagnen),
+ob sie das Zwischenziel aus der Stellung neu herleiten kann.
+First Blood liefert dafür die Bedingungen aus der Liste.
 
 ## Arbeitsstand
 
@@ -949,12 +955,12 @@ prüfen den siebten Punkt, die drohende Flatline und mögliche Prävention.
 Die erste [Einzelabnahme](projekt-first-blood-phase-2.md#fb-14--abnahme-und-übergabe)
 betrifft allein den Sofortsieg. Aufbau und Übergang bleiben offen.
 
-Erst danach entscheiden wir für jede weitere Fähigkeit, ob der
-zuständige Plan schon im eigenen Zug eine Aktionsfolge auslässt, ein
-Merkmal der Liste benötigt oder ein Ziel über den Gegnerzug verliert.
-Der [Vergleich bei gleichem Planverfahren](projekt-first-blood-phase-2.md#vergleich-für-zusätzliches-deckwissen)
-isoliert den Nutzen des Wissens. Bei festem Wissen prüfen wir, ob das
-[Zwischenziel](projekt-first-blood-phase-2.md#wann-sich-ein-gespeichertes-zwischenziel-lohnt)
-neu berechnet werden kann. Eine Karte kann zu einem belegten Zweck
-nützlich sein. Die Wahl bleibt beim zuständigen Plan, der Nutzen aus
-Karten-Hint und Deckrolle zählt nur einmal.
+Der vorgeschlagene Finanzierungsversuch mit vier Credits und zwei
+Klicks bleibt zurückgestellt. Der [Befund zum Chip](first-blood-fb-09.md#runner)
+trennt die mögliche Suche über N.E.T.O. und Mantis, Fixer-at-Large
+von der Entscheidung, sie zu beginnen. [FB-10](first-blood-fb-10.md#übergabe-an-die-runner-planung)
+endet vor der Zulassung und Finanzierung einer solchen Folge. Beides
+gehört zur Runner-Planung. [FB-14](first-blood-fb-14-deckwissen.md#eigene-listen-und-gegenproben)
+bestätigt die Unterscheidung der Reservekopien. Die Wirkung einer
+geänderten Bewertung im [Vergleich bei gleichem Planverfahren](projekt-first-blood-phase-2.md#vergleich-für-zusätzliches-deckwissen)
+bleibt offen.

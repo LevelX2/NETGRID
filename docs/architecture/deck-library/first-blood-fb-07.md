@@ -1,6 +1,6 @@
 # First Blood · FB-07 · Der siebte Punkt und die Marker von Vapor Ops
 
-27.12.2026 · [Arbeitsplan, Fassung 2](projekt-first-blood-phase-2.md) · [Reviewentscheidungen](first-blood-phase-2-review.md) · [Auftrag](first-blood-phase-2-start.md)
+27.12.2026 · Geprüft nach Fassung 2 · [Aktueller Arbeitsplan](projekt-first-blood-phase-2.md) · [Reviewentscheidungen](first-blood-phase-2-review.md) · [Auftrag](first-blood-phase-2-start.md)
 
 **Runner – FB-08 ist fachlich bereit.** In zwei Gewinnstellungen auf je zwei
 Stufen wählte Fixer viermal F&E. Faked Hit hätte viermal sofort gewonnen.

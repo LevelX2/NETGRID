@@ -7,6 +7,9 @@ import {
   classicFormatProfile,
   normalizeDeckCards,
   validateEditableDeck,
+  validateDeckSnapshot,
+  type DeckSnapshot,
+  type DeckValidationResult,
   type DeckCardEntry,
   type EditableDeck,
 } from "@netgrid/decks";
@@ -201,6 +204,32 @@ export function prepareFirstBlood(
   ) {
     return { status: "unavailable", issues: validation.issues } as const;
   }
+  return bindFacts(deck, rules, profile.cardPoolSnapshotId, validation);
+}
+
+/** Match studies require the complete immutable snapshot. No editor drafts. */
+export function prepareFirstBloodSnapshot(
+  deck: DeckSnapshot,
+  rules: FirstBloodRules & { pool: ApiMatchCardPool },
+) {
+  const profile = classicFormatProfile(rules.format);
+  const validation = validateDeckSnapshot(deck, {
+    cardsById: RUNTIME_CARDS,
+    profile,
+    matchCardPool: rules.pool,
+    requireAiSupported: true,
+  });
+  if (!validation.ok)
+    return { status: "unavailable", issues: validation.issues } as const;
+  return bindFacts(deck, rules, profile.cardPoolSnapshotId, validation);
+}
+
+function bindFacts(
+  deck: Pick<EditableDeck, "side" | "identityCardId" | "cards">,
+  rules: FirstBloodRules,
+  cardPoolSnapshotId: string,
+  validation: DeckValidationResult,
+) {
   const sources: {
     entry: DeckCardEntry;
     card: PlanningCardView;
@@ -222,7 +251,7 @@ export function prepareFirstBlood(
     revision: FIRST_BLOOD_REVISION,
     side: deck.side,
     identityCardId: deck.identityCardId,
-    cardPoolSnapshotId: profile.cardPoolSnapshotId,
+    cardPoolSnapshotId,
     formatRevision: RULES_FORMAT_REVISION,
     rules,
     publicityThreshold: BAD_PUBLICITY_LOSS_THRESHOLD,

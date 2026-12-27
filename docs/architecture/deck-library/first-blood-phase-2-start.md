@@ -2,7 +2,9 @@
 
 [Arbeitsplan](projekt-first-blood-phase-2.md) · [Reviewentscheidungen](first-blood-phase-2-review.md) · [Gesamtplan](projekt-first-blood.md)
 
-Den folgenden Auftrag im NETGRID-Projekt in einen neuen Chat kopieren.
+**Ausgeführt unter Fassung 2.** Der folgende Wortlaut gehört zur
+[abgeschlossenen Diagnose](first-blood-fb-07.md). Den aktuellen Stand nach
+[FB-14](first-blood-fb-14-deckwissen.md) führt der [Arbeitsplan](projekt-first-blood-phase-2.md#reihenfolge-und-abhängigkeiten).
 
 ```text
 Beginne Projekt First Blood, Phase 2, in C:\Projekte\NETGRID.

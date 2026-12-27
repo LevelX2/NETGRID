@@ -1,6 +1,6 @@
 # First Blood · FB-08 und erste Einzelabnahme in FB-14
 
-27.12.2026 · [Arbeitsplan, Fassung 2](projekt-first-blood-phase-2.md) · [Getrennte Diagnose](first-blood-fb-07.md) · [Entscheidungen aus beiden Planreviews](first-blood-phase-2-review.md)
+27.12.2026 · Geprüft nach Fassung 2 · [Aktueller Arbeitsplan](projekt-first-blood-phase-2.md) · [Getrennte Diagnose](first-blood-fb-07.md) · [Entscheidungen aus beiden Planreviews](first-blood-phase-2-review.md)
 
 **Der Runner wählt alle vier offenen Sofortsiege und beide Siege im
 getrennten Vergleich.** Die für diesen engen Umfang empfohlene Änderung
@@ -180,10 +180,10 @@ Demo-Kontrollen und zwei Korp-Stapelvarianten sind außerhalb der Tabelle.
   oder Folge über einen Gegnerzug wurde mit dieser Änderung geprüft.
   Die Messung belegt weder eine allgemeine stärkere Spielweise noch die
   Häufigkeit solcher Stellungen.
-- **Halt nach dem vierten Schritt.** FB-09 bis FB-13
-  bleiben offen. FB-11 bleibt vor dem Listentausch zurückgestellt.
-  Für weitere Entscheidungen ist eine konkrete ausgelassene Folge,
-  ein fehlendes nutzbares Merkmal oder ein verlorenes Ziel zu belegen.
+- **Stand bei der Einzelabnahme nach Fassung 2.** Nach dem vierten
+  Schritt blieben FB-09 bis FB-13 offen. Der Listentausch bei Vapor Ops
+  wurde zurückgestellt. Die [Aufgabenteilung in Fassung 3](projekt-first-blood-phase-2.md#reihenfolge-und-abhängigkeiten)
+  ordnet die offenen Fragen den zuständigen Projekten zu.
 
 ## Prüfpfad
 

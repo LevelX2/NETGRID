@@ -41,8 +41,23 @@ is integrated locally. [FB-07](../architecture/deck-library/first-blood-fb-07.md
 identified the missing Runner signal and the limits of Maestro's Vapor Ops
 comparison. In [FB-08 and the first FB-14 assessment](../architecture/deck-library/first-blood-fb-08-fb-14.md)
 the Runner took the immediate victory in all six winning cases across
-two difficulty levels. R07-U1 is now a regression case. FB-09 to FB-13
-await a decision. FB-11 remains deferred.
+two difficulty levels. R07-U1 is now a regression case.
+
+[FB-09](../architecture/deck-library/first-blood-fb-09.md) identified
+the missing link between two Runner search tools. In the opt-in
+[FB-10 study](../architecture/deck-library/first-blood-fb-10.md),
+Development read the indirect path to the MRAM Chip and the competing
+uses of one search. The Runner still lacks a bound acquisition route.
+Live play is unchanged. The Corp already has the relevant deck facts for Vapor Ops.
+No additional FB-11 calculation is warranted for this case. Meister owns
+admission and forecasting. [FB-14](../architecture/deck-library/first-blood-fb-14-deckwissen.md)
+closed the scoped assessment with two new pairs of custom lists. The
+Runner distinguished a possible spare chip. Maestro received the correct
+stock but only one unvalued option. The impact of additional deck facts
+on play remains open. Phase 3 has not started.
+Turn funding and campaign planning belong to the Runner and Corp planners.
+FB-12 and FB-13 are outside First Blood. The funding trial and Maestro's
+Vapor Ops comparison remain deferred.
 
 The 39 reference lists in the analysis and the open cases in the
 [deck-purpose inventory](../architecture/deck-library/deck-purpose-classification.md)
