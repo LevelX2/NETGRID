@@ -12,6 +12,11 @@ Parallel dazu ziehen wir den [Versuch zur Stellungsprognose](#stellungsprognose-
 vor. Beide Untersuchungen können mit einem negativen Ergebnis enden.
 Für eine Übernahme zählt eine bessere Wahl in frei gespielten Partien.
 
+Die [Zusammenarbeit mit First Blood](#zusammenarbeit-mit-first-blood)
+betrifft die Herkunft des Deckwissens, die Vorschau und die Planung über
+den Gegnerzug hinweg. C3 und die erste Stellungsprognose können unabhängig
+von weiteren First-Blood-Paketen beginnen.
+
 Die beiden Fachreviews vom 27.12.2026 prüfen Spielstärke sowie Architektur
 und Abschluss. Ihre Gegenproben und der Abgleich mit Claude liegen lokal
 unter `docs/Berichte/Meister-und-First-Blood/Strategiereview-a83c3969fd/`
@@ -102,6 +107,35 @@ Wie oft eine Alternative heute besser wäre, ist offen.
   Seine Entscheidungslogik bleibt unverändert. [Korrekturen gemeinsamer
   Planmodule](#fehler-in-gemeinsamen-planmodulen) dürfen seine Spielzüge ändern.
 
+## Zusammenarbeit mit First Blood
+
+**Gemeinsame Informationsfunktionen.** Für Kartenrollen, Kombinationen,
+mögliche Partner, Ersatz und Siegwege zuerst die [Deckanalyse von First Blood](../deck-library/first-blood-fb-03.md#was-aus-der-liste-hervorgeht)
+mit den [bisherigen Berechnungen und ihren Nutzern](../deck-library/first-blood-fb-01.md#wer-die-bisherigen-berechnungen-verwendet)
+abgleichen. Bei gleicher fachlicher Frage dieselbe Auskunft nutzen.
+Ob ein Ersatz in der eigenen Liste vorkommt, kann die Deckanalyse klären.
+Ob die Corp ihn vor der Wertungsfrist erreichen und bezahlen kann, prüft
+das zuständige Planmodul in der aktuellen Stellung. Eine offene Rolle
+bleibt unbekannt. Dieselbe Wirkung aus Kartenhinweis, Profil und Rolle
+darf nur einmal in die Bewertung eingehen.
+
+**Neue Berechnungen.** Vor jeder Ergänzung die Quelle und den Plan benennen,
+der die Information tatsächlich nutzt. Fehlt eine Eigenschaft der eigenen
+Liste, ihre Ableitung mit [FB-09](../deck-library/projekt-first-blood-phase-2.md#fb-09--fehlendes-deckwissen-bestimmen)
+abstimmen. Ist das Wissen vorhanden und fehlt trotzdem eine Wahl, die erste
+Lücke vom Angebot über die Vorschau bis zur Ausführung belegen. Ein Beispiel
+ist [Vapor Ops](#vapor-ops-als-referenzfall-für-die-vorschau).
+
+**Mehrzügige Planung.** Für [FB-12 und FB-13](../deck-library/projekt-first-blood-phase-2.md#wann-sich-ein-gespeichertes-zwischenziel-lohnt)
+und Meister gilt dieselbe [Zug- und Kampagnenplanung](turn-campaign-planner.md#4-fortsetzungswert-mehrzügiger-kampagnen).
+Vor einer Erweiterung gemeinsam klären, welches Planmodul Ziel, Restbedarf
+und Reserve verantwortet. Bei gleichem Deckwissen eine freie Wahl vor
+und nach dem Gegnerzug verfolgen. Dieselbe Folgestellung mit gespeichertem
+Ziel und mit Neuberechnung aus zulässiger Sicht und Historie vergleichen.
+Bei erhöhtem Schutzbedarf auch die freiwillige Umwidmung der Reserve prüfen.
+Genügt die Neuberechnung, entfällt zusätzlicher Speicher. Andernfalls
+das Zwischenziel ausschließlich in der bestehenden Kampagnenplanung führen.
+
 ## Modulprüfung und Reviewauftrag
 
 **A0.0.** Zuerst die Handplanung, Wertung und Verteidigung entlang einer
@@ -113,8 +147,8 @@ genaue Schätzungen können verschiedenen Zwecken dienen. Vor einer
 Zusammenführung Eingaben, Zeithorizont und fachliche Bedeutung prüfen.
 
 Für jedes später berührte Corp-Modul dieselbe Prüfung fortführen. Ein
-unabhängiger Reviewer beantwortet je Paket die folgenden Fragen am Diff
-und belegt kritische Einwände mit einer Fundstelle und einem Gegenfall.
+unabhängiger Reviewer prüft je Paket die folgenden Fragen am Diff und die
+anwendbaren [Prüfaufträge zu First Blood](#prüfaufträge-zu-first-blood).
 
 1. Wer berechnet denselben Sachverhalt bereits? Stimmen Sicht, Zeitpunkt,
    Ressourcen und Bindung überein?
@@ -128,9 +162,10 @@ und belegt kritische Einwände mit einer Fundstelle und einem Gegenfall.
    Bei geänderter Fähigkeitserkennung eine gleichwirkende Variante und
    eine abweichende Wirkung oder fehlende Voraussetzung gegenprüfen.
 
-Je Befund Zuständigkeit, Beleg, Gegenprobe und Entscheidung festhalten.
-Wirkungsgleiche Vereinfachungen mit Vorher-Nachher-Vergleich separat
-umsetzen. Sachfehler [an der Quelle korrigieren](#fehler-in-gemeinsamen-planmodulen).
+Je Befund die geprüfte Fassung, Zuständigkeit, Fundstelle, Gegenprobe
+und Entscheidung festhalten. Wirkungsgleiche Vereinfachungen mit
+Vorher-Nachher-Vergleich separat umsetzen. Sachfehler
+[an der Quelle korrigieren](#fehler-in-gemeinsamen-planmodulen).
 Neue strategische Gewichtungen erst in C oder D prüfen. Maßstab sind
 weniger unabhängig gepflegte Entscheidungen und belegte Wiederverwendung.
 Es gibt keine Zielzahl für entfernte Zeilen und keinen zweiten Bewerter
@@ -141,6 +176,19 @@ allein für die Diagnose.
 derzeit nur im freien Corp-Fenster. Gemeinsame Schnittstellen für Fakten,
 Vorschau und Bindung offenhalten. Runner-Angebote, Pflichten und Bewertungen
 vor einer eigenen Maestro-Variante gesondert untersuchen.
+
+### Prüfaufträge zu First Blood
+
+Bei jeder neuen Berechnung die Herkunft prüfen. Die weiteren Fragen
+gelten, sobald das Paket den jeweiligen Bereich berührt.
+
+| Bereich | Was der unabhängige Reviewer belegen soll |
+| --- | --- |
+| Herkunft jeder neuen Berechnung | Liefert First Blood die Information bereits oder sollte die Deckanalyse sie künftig liefern? Quelle und nutzenden Plan benennen. Prüfen, ob ein Hinweis und eine Rolle dieselbe Wirkung doppelt werten. |
+| Gemeinsame Informationsfunktionen | Welche Auskunft nutzen die Module gemeinsam? Bleiben Listenbestand und aktuelle Nutzbarkeit getrennt, etwa wenn ein Ersatz zu spät erreichbar ist? |
+| [Vapor Ops](#vapor-ops-als-referenzfall-für-die-vorschau) | Welche Verwendungen lässt der Planer zu, welche kann die Vorschau berechnen und welche hat Maestro tatsächlich verglichen? Den ersten Ausschluss und die ausgeführte Verwendung getrennt belegen. |
+| [Stellungsprognose](#stellungsprognose-ohne-eingriff) | Was ändert allein das zusätzliche Deckwissen auf denselben Stellungen fremder Deckfamilien? Merkmale, Datentrennung und Fehlerunterschied vor freien Entscheidungen prüfen. |
+| [Mehrzügige Planung](../deck-library/projekt-first-blood-phase-2.md#wann-sich-ein-gespeichertes-zwischenziel-lohnt) | Geht bei Neuberechnung ein Ziel verloren? Fortsetzung und Freigabe der Reserve über den Gegnerzug prüfen. Wer verwaltet das Ziel nach der Wiederaufnahme? |
 
 ### Informationsfunktionen aus den Planmodulen lösen
 
@@ -816,6 +864,24 @@ bleiben. Die erste Rechnung betrachtet die Änderung gegenüber dem Warten,
 die zweite das Risiko am Ende. Die Quotienten dienen der Prüfung der
 Gewichtung und geben keine allgemeinen Zugriffsschwellen vor.
 
+#### Vapor Ops als Referenzfall für die Vorschau
+
+Bei Änderungen an Maestros Vorschau den [gemeinsamen Fall mit First Blood](../deck-library/first-blood-phase-2-review.md#korp)
+mit zwei und drei Klicks prüfen. Im Befund von FB-07 (`f719253225`)
+übertrugen Oldboy und Maestro beide Marker auf *Corporate War*. Maestros
+Vergleich meldete `priority` mit einer Option ohne Wert. In der separaten
+Vorschau war Entwickeln bekannt, Auszahlung und Transfer lieferten
+`outside_forecast`.
+
+Je Verwendung das legale Angebot, die Zulassung, die direkte Vorschau und
+den tatsächlichen Vergleich bis zur ausgeführten Aktion unterscheiden.
+Die verbrauchten Marker und verbleibenden Mittel nachweisen. Eine
+Kontextabfrage oder ein ausgeführter Transfer belegt keinen Wertvergleich.
+Für den [Wissensversuch FB-11](../deck-library/projekt-first-blood-phase-2.md#fb-11--zusätzliches-deckwissen-bei-der-korp)
+muss Maestro mindestens zwei Verwendungen derselben Marker tatsächlich
+bewertet haben. Bis dahin bleibt der Wissensnutzen offen. Für die
+Referenzprüfung weder Vorrang noch Zahlungsbedarf künstlich ändern.
+
 ### D · Auswahl nach dem Befund aus B2
 
 **Den ersten wirksamen Ausschluss finden.** 461 bewertete Fälle entsprechen
@@ -977,7 +1043,16 @@ vergleichbar. Maßgeblich ist der Zusatznutzen **vor einer strittigen Wahl**.
    Entscheidungsbäumen und optional einem kleinen Netz vergleichen. Die
    heutige Formel nur auf vergleichbaren Stellungen und nach Kalibrierung
    auf Trainingsdaten als Gewinnwahrscheinlichkeit heranziehen.
-4. **Entscheiden.** Prognosefehler (Brier-Score), Kalibrierung und AUC
+4. **Zusatznutzen von First Blood messen.** Zwei Varianten desselben
+   Modelltyps auf identischen Trainingsdaten anlernen und auf denselben
+   zurückgehaltenen Stellungen prüfen. Nur eine Variante erhält ein
+   zusätzliches Merkmal, etwa ob die gebundene eigene Liste Ersatz für
+   eine Markerquelle enthält. Decks, übrige Merkmale, Trainingsbudget und
+   Gewichtung bleiben gleich. Auf unbekannten Deckfamilien vor freien
+   Entscheidungen den Unterschied in Brier-Score, Kalibrierung und AUC
+   ausweisen. Fehlt ein belastbares Zusatzmerkmal, bleibt dieser Vergleich
+   offen. Die Grundprognose kann separat abgeschlossen werden.
+5. **Entscheiden.** Prognosefehler (Brier-Score), Kalibrierung und AUC
    nach Spielphase und Familie ausweisen. Jede Partie gleich gewichten.
    Vorab den erforderlichen Zusatznutzen bestimmen. Ohne stabilen Vorteil
    auf fremden Familien vor relevanten Entscheidungen endet der Versuch.
@@ -1060,9 +1135,11 @@ ist eine strategische Entscheidung. Diese Abwägung wird nur in Maestro erprobt.
   Siegerwechsel lagen außerhalb dieser beiden Corp-Listen. Bei C7 und C8
   verloren beide Verfahren alle 19 vollständigen Paare. In 15 blieben
   beide ohne Punkt. Deckstärke, Paarung und gemeinsamer Planungsfehler
-  bleiben mögliche Erklärungen. Erst in einem [eigenen Vergleich](../deck-library/projekt-first-blood.md#möglicher-einstieg-in-phase-2)
-  ein fehlendes Wissen über Partner oder Ersatz variieren. Offene Rollen
-  als unbekannt behandeln. In Phase 1 bleibt die KI unverändert.
+  bleiben mögliche Erklärungen. Den Prognosegewinn aus Phase E und die
+  Wirkung auf die Planwahl getrennt beurteilen. Für die [Wahl mit und
+  ohne Zusatzwissen](../deck-library/projekt-first-blood-phase-2.md#vergleich-für-zusätzliches-deckwissen)
+  bei gleichem Planverfahren nur ein Merkmal über Partner oder Ersatz
+  variieren. Bei Vapor Ops gilt die [Voraussetzung für FB-11](#vapor-ops-als-referenzfall-für-die-vorschau).
 - Beim [Decklabor](../../../scripts/deck-lab/capture-worker.mjs#L11) ist die
   Aufzeichnung ausgeführter Aktionen belegt. Ob sich dort auch verworfene
   Angebote erfassen lassen, separat klären. Der Simulator trägt die Messung.
