@@ -602,6 +602,8 @@ export type GameEvent = PublicGameEvent & {
   departureProgress?: string;
   /** Engine journal only. Current allocation and ordered unpaid run rewards. */
   runEndCreditProgress?: string;
+  /** Engine journal only. Bound publicity gains and outstanding response. */
+  publicityProgress?: string;
   stateHashAfter: StateHash;
   /** Engine/storage only. Neither player receives the other controller's policy. */
   reinforcedWindowHold?: Partial<Record<Side, boolean>>;

@@ -1,5 +1,6 @@
 import {
   ACCOUNT_MATCH_STATUSES,
+  RUNNER_BAD_PUBLICITY_RESPONSE,
   isApiMatchCardPool,
   isRunId,
 } from "@netgrid/shared";
@@ -6209,7 +6210,9 @@ function checkSuspendedState(
   last: { stateVersionAfter: number; stateHashAfter: string } | undefined,
   snapshot?: { stateHash: string; stateVersion: number },
 ) {
-  if (!state.pendingRunnerOwnDepartureDamage && !state.pendingRunnerSale &&
+  if (!state.runnerBadPublicityAttempts &&
+      state.pendingChoice?.source !== RUNNER_BAD_PUBLICITY_RESPONSE &&
+      !state.pendingRunnerOwnDepartureDamage && !state.pendingRunnerSale &&
       !state.pendingRunnerDeparturePayments &&
       state.pendingChoice?.source !== "runner.departure_order" &&
       !state.imminentEvent?.runnerDepartureDamage &&

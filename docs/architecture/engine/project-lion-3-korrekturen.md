@@ -453,6 +453,24 @@ Neun Engine-Fälle, zwei KI-Fälle und die Typprüfung der vier Dateien
 bestanden. Die Gegenprobe aus der Programmprüfung bestätigte sechs
 identische Korp-Sichten und vier Replays. Nachprüfung freigegeben.
 
+### LION-30 – Schlechte Publicity
+
+Ein isoliert veränderter Restbetrag bei Frame-Up konnte nach Abwehr
+den Sieger ändern. Eine falsche Quelle konnte trotz passendem Endhash
+in der Chronik stehen. Der private [Fortschritt](../../../packages/engine/src/mechanics/runner-bad-publicity.ts)
+bindet jede fällige Menge samt Rest und Quelle in der ursprünglichen
+Reihenfolge. Import und erste Antwort erkennen Änderungen vor dem
+Bezahlen. SQLite prüft auch bei fehlendem Auftrag über die offene Wahl.
+
+Sieben gezielte Fälle bestanden. Die [Engine-Proben](../../../tests/project-lion/publicity-progress.test.ts)
+vergleichen Verzicht, Rezzen, Verhinderung sowie zwei Punkte mit
+dem Replay einschließlich öffentlicher Beträge und Quellen. Die
+[SQLite-Proben](../../../tests/project-lion/stack-persistence.test.ts)
+prüfen Neuladen, Wiederverbindung, Aktionsladen und Snapshots.
+Sieben Dateien typgeprüft. Die unabhängige Review bestätigte sechs
+Gegenproben vor und nach dem Rezzen. Der Fehler setzt einen beschädigten
+Stand voraus. Die Reihenfolge bei Faked Hit bleibt unverändert.
+
 ## Startprompt für einen neuen Chat
 
 ```text

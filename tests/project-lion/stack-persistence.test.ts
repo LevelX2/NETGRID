@@ -1,3 +1,4 @@
+import { impending, frameUp } from "../chrysalid-matrix/plausible-deniability/fixture";
 import { DatabaseSync } from "node:sqlite";
 import { loanSetup, programSale, mixedDeparture } from "./loan-fixture";
 import { compareMove } from "./players";
@@ -43,7 +44,7 @@ const sides = ["runner", "corp"] as const;
 
 function publicOnly(value: unknown) {
   const internal =
-    /pendingRunnerDeparturePayments|runEndCreditProgress|pendingRunnerSale|departureProgress|pendingRunnerOwnDepartureDamage|tagReturn|receiptPublished|startDamage|windowAmount|counter_\d+_start_damage|"damageId":|"sourceOrder":|"endSource":|executionStack|stackDepth|stackOrder|"returnTo":|"kind":"(?:on_play_damage|access_damage|trash_damage_source|first_damage_draw)"|continue_effects|finish_damage|damageEffectIndex|damageStepIndex|creditGainOrdinal|drawSequenceId/;
+    /publicityProgress|runnerBadPublicityAttempts|pendingRunnerDeparturePayments|runEndCreditProgress|pendingRunnerSale|departureProgress|pendingRunnerOwnDepartureDamage|tagReturn|receiptPublished|startDamage|windowAmount|counter_\d+_start_damage|"damageId":|"sourceOrder":|"endSource":|executionStack|stackDepth|stackOrder|"returnTo":|"kind":"(?:on_play_damage|access_damage|trash_damage_source|first_damage_draw)"|continue_effects|finish_damage|damageEffectIndex|damageStepIndex|creditGainOrdinal|drawSequenceId/;
   expect(JSON.stringify(value).match(internal)?.[0]).toBeUndefined();
 }
 
@@ -1304,6 +1305,53 @@ it.each([false, true])(
     const end = await game.reopen();
     expect(end.runner.credits).toBe(corp ? 7 : 13);
     expect(end.pendingRunnerDeparturePayments).toBeUndefined();
+  },
+  30000,
+);
+
+it.each([true, false])(
+  "LION-30 protects the seventh point across reopens (prevent %s)",
+  async (prevent) => {
+    const { before, source, sysop } = impending(2);
+    const game = await sqliteGame(before);
+    const event = before.runner.grip.find(
+      (id) => before.cardInstances[id]!.definitionId === frameUp,
+    )!;
+    await game.play("runner", { type: "play_event", source: event });
+    const held = await game.reopen();
+    const changeSource = (s: GameState) => {
+      s.runnerBadPublicityAttempts!.attempts[0]!.sourceDefinitionId = 166;
+    };
+    await game.checkStoredCopy("game_states", held, changeSource);
+    await game.checkStoredCopy("game_states", held, (s) => {
+      s.runnerBadPublicityAttempts!.attempts[0]!.remaining = 2;
+    });
+    await game.checkStoredCopy("game_states", held, (s) => {
+      delete s.runnerBadPublicityAttempts;
+    });
+    if (prevent) {
+      await game.play("corp", { type: "resolve_choice" }, "rez:" + source);
+      const rezzed = await game.reopen();
+      await game.checkStoredCopy("game_states", rezzed, changeSource);
+      await game.play(
+        "corp",
+        { type: "resolve_choice" },
+        "prevent:" + source + ":" + sysop,
+      );
+    } else await game.play("corp", { type: "resolve_choice" }, "decline");
+    await game.checkStoredCopy("state_snapshots", held, changeSource);
+    const end = await game.reopen();
+    expect(end.corp.badPublicity).toBe(prevent ? 6 : 7);
+    expect(end.winner).toBe(prevent ? null : "runner");
+    expect(end.runnerBadPublicityAttempts).toBeUndefined();
+    if (!prevent)
+      expect(end.eventLog.at(-1)!.publicPayload.resolvedEffects).toContainEqual(
+        expect.objectContaining({
+          kind: "add_bad_publicity",
+          amount: 1,
+          sourceDefinitionId: frameUp,
+        }),
+      );
   },
   30000,
 );
