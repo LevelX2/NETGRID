@@ -138,5 +138,5 @@ einschließlich Planspeicher und Wiederaufnahme bleibt Teil von FB-06.
 Beide Prüfungen können mit den offenen Fällen arbeiten. Die unabhängigen
 Fälle wurden in [FB-06](first-blood-fb-06.md) ausgewertet. Für die Zuordnung der
 KI-Unterstützung bleiben Aufbau, Übergang und Abschluss einzeln zu belegen.
-Die Regelfrage zur [Gutschrift beim siebten Treffer](projekt-first-blood.md#beispiel-runner--trq-14--fixer)
-bleibt offen.
+Für die [Gutschrift beim siebten Treffer](../card-rules/runner-bad-publicity.md)
+zählt, ob die Korp den Punkt tatsächlich verhindert hat.

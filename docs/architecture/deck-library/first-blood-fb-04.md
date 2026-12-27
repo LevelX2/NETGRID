@@ -1,6 +1,6 @@
 # First Blood · FB-04 · Nachweise zur KI-Unterstützung
 
-Stand 27.12.2026 · Fakten `fb02-facts-v5` · Analyse `fb03-paths-v6` · Nachweise `fb04-evidence-v3`
+Stand 27.12.2026 · Fakten `fb02-facts-v5` · Analyse `fb03-paths-v6` · Nachweise `fb04-evidence-v4`
 
 **Ergebnis.** Für Fixer ist eine konkrete Schwäche beim sofortigen Sieg
 belegt. Für Express Shutdown ist die Ausführung einer vorbereiteten
@@ -57,7 +57,7 @@ wird nie übernommen.
 3. Der [Belegbestand](../../../packages/ai/src/first-blood-evidence.ts)
    bindet Variante, Profilkennung, Stufe, geprüften Softwarestand sowie
    Analyse- und Belegrevision. Geprüft sind `e3f043fc5a`, `e78fdd3f6a`
-   und bei der Integration von FB-06 auch `18bf364bb5`.
+   und bei der Integration von FB-06 auch `18bf364bb5` und `40c863633e`.
    Die vollständigen Kennungen stehen im Belegbestand. Für eine andere
    Softwarefassung gilt der Nachweis erst nach einer erneuten Prüfung.
    Die Kennung darf nie aus einer Benutzereingabe stammen. Die Liste

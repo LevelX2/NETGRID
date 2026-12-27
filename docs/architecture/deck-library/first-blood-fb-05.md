@@ -48,7 +48,7 @@ Keine dieser Angaben fließt in Matchanforderung, Spielzustand, KI oder Replay.
 
 Die [Prüfung beim Webstart oder Build](../../../apps/web/lib/first-blood-build.ts)
 vergleicht die spielrelevanten Paketquellen, Serverquellen, Daten und
-Abhängigkeiten mit dem geprüften Git-Stand `18bf364bb5`. Sie berücksichtigt
+Abhängigkeiten mit dem geprüften Git-Stand `40c863633e`. Sie berücksichtigt
 auch unversionierte Quellen in diesen Bereichen. Die reine Anzeige,
 der erzeugte Editor-Katalog, Bilddateien außerhalb der geprüften
 Bereiche und Tests gehen nicht ein.

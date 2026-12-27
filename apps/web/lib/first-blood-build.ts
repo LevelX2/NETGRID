@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 
 // Compare the playing software with the reviewed tree, not the web UI's
 // short display SHA. First Blood has separate facts, paths and evidence keys.
-const reviewed = "18bf364bb5ec92280c9126149168920d99024108";
+const reviewed = "40c863633e4ce74a9a78fd4f5aa15d3835b5cf97";
 const scope = [
   "packages/ai",
   "packages/cards",

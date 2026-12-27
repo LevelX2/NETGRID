@@ -245,10 +245,14 @@ von Publicity und die Korp-Vorschau geändert. Beim Abgleich mit
 FB-04 wieder dieselben Ergebnisse. Die 25 Entscheidungspaare auf dem
 zusammengeführten Stand blieben mit und ohne Analyse gleich, auch bei
 Wiederaufnahme und bei den acht projizierten Maestro-Positionen.
-`fb04-evidence-v3` ergänzt die geprüfte Softwarefassung. Die Bedingungen
-für die KI-Hinweise und die spielende KI bleiben unverändert.
-Die lokalen Nachweise liegen unter
-`docs/Berichte/Projekt-First-Blood/FB-06/integration-18bf364bb5/`.
+Mit `40c863633e` kam auf `main` die Korrektur der
+[Publicity-Prävention](../card-rules/runner-bad-publicity.md) hinzu.
+Die Wiederholung derselben Prüfungen bestätigte die Befunde erneut.
+Die Fixer-Stellungen ohne Abwehr belegen weiterhin den übersehenen
+Sofortsieg. Sie erlauben keine Aussage über die Wahl bei möglicher
+Prävention. `fb04-evidence-v4` bindet beide geprüften Softwarestände.
+Die lokalen Nachweise liegen unter `docs/Berichte/Projekt-First-Blood/FB-06/`
+in `integration-18bf364bb5/` und `integration-40c863633e/`.
 
 ## Reproduktion
 
