@@ -1171,11 +1171,13 @@ Chronik 29 als Ursache. Bei ausbleibendem Abwurf bleibt der Ziehbeleg
 eigenständig. Der deutsche Sonderpfad für das Mischen entfällt.
 Belege in `chronicle-detail-localization.test.ts`, `chronicle.test.ts`,
 `classic-corp-assets-upgrades.test.ts` und `rip-statistical-analysis.test.ts`.
-- **09a.5b offen** · Nach dem Mischen oder Ablegen bleibt die bereits
-beantwortete HQ-Aufforderung noch neben dem Ergebnis sichtbar. Bei direkt
-anschließender, passend gebundener Antwort nur diese Frage entfernen.
-Ziehergebnis, Rücklage und unabhängige Wirkungen erhalten. Bei Lücken
-und fremden Antworten die Aufforderung bewahren.
+- **09a.5b** · `projectDrawDecisions` entfernt die HQ-Aufforderung
+bei direkt anschließender Antwort mit passender Spielseite, Quelle,
+Bewegung und Menge. Der Ziehbeleg bleibt bei der ursprünglichen Aktion
+oder der Ersatzwahl. Eigenständige Ziehungen bleiben sichtbar.
+`chronicle-detail-localization.test.ts` und
+`rip-statistical-analysis-chronicle.test.tsx` prüfen die Ansichten
+vor und nach der Antwort, Lücken und abweichende Antworten.
 - **09a.6 offen** · Unterbrochene Runner-Ziehungen mit Steuern und
 Ersatzwahl für die Basisaktion und Karteneffekte prüfen. Die tatsächlich
 eingetroffenen Karten je Schritt mit den Ergebnissen abgleichen.

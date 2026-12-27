@@ -74,10 +74,10 @@ it.each([
         },
       ]);
       for (const id of chosen) expect(JSON.stringify(events)).not.toContain(id);
-      const html = renderToStaticMarkup(
+      const render = (sequence: typeof events) => spacedMarkupText(renderToStaticMarkup(
         <IntlProvider locale={locale} messages={messages} timeZone="UTC">
           <ChroniclePanel
-            events={events}
+            events={sequence}
             side={side}
             cardDetailsById={{}}
             cardPresentationsById={cards}
@@ -87,13 +87,16 @@ it.each([
             onFocusCard={() => {}}
           />
         </IntlProvider>,
-      );
-      const plain = spacedMarkupText(html);
+      ));
+      const plain = render(events);
       expect(plain).toContain(cards[statisticalAnalysis]!.title);
       expect(plain).toContain(order);
-      expect(plain).toContain(translate("orderedHqOnRdOffered", {
+      const question = translate("orderedHqOnRdOffered", {
         source: cards[statisticalAnalysis]!.title, draw: translate("compactDraw", { amount: 3 }) + ". ", count: 2,
-      }));
+      });
+      expect(render(events.slice(0, 1))).toContain(question);
+      expect(plain).not.toContain(question);
+      expect(plain).toContain(translate("compactDraw", { amount: 3 }));
       expect(plain).toContain(
         translate("orderedHqOnRdPlaced", { source: "", count: 2 }).replace(
           /^\s*:\s*/u,

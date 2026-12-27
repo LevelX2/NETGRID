@@ -1342,7 +1342,10 @@ gebunden. Erschöpft sich F&E beim Ziehen, enthält `corp_draw_rd_exhausted`
 die tatsächliche Menge einschließlich null. Scheitert erst die zusätzliche
 Ziehung, nennt die Chronik auch die Ersatzquelle. Es folgt keine HQ-Auswahl.
 Ein ausbleibender Abwurf bindet keinen Zieheffekt. Die Handkarten und ihre
-Reihenfolge bleiben privat.
+Reihenfolge bleiben privat. Die Anzeige entfernt die HQ-Aufforderung
+erst bei unmittelbar passender Antwort derselben Seite auf dieselbe
+Quelle, Bewegung und Menge. Die Ersatzwahl behält ihren Ziehbeleg.
+Ohne Ersatz zeigt die Operation die Ziehung als regulären Effekt.
 
 Zugriffsfallen mit installiertem Runner-Trash veröffentlichen tatsächliche
 Zieldefinitionen, Anzahl und Kartentyp sowohl bei automatischer Auflösung

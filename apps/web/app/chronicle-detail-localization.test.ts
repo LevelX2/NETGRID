@@ -645,6 +645,54 @@ it.each([
   },
 );
 
+it.each([[21, false], [21, true], [1154, false], [1154, true]] as const)(
+  "retires only the answered HQ move after drawing for %i, replacement %s", (id, replacement) => {
+    const initial = apply(MECHANIC_SMOKE_GAMES.counterRecurring("spotcheck-employee-empowerment"), "corp", a => a.type === "mandatory_draw");
+    if (replacement) addRezzedCorpRootForTest(initial, 29, "r1", "extra");
+    const operation = addCorpCardToHqForTest(initial, id, "move");
+    const first = apply(initial, "corp", a => a.type === "play_operation" && a.source === operation);
+    const offer = replacement ? applyChoice(first, "corp", first.pendingChoice!.options[0]!.id) : first;
+    const selected = offer.pendingChoice!.options.slice(0, id === 21 ? 1 : 2);
+    const end = applyChoices(offer, "corp", selected.map(o => o.id));
+    const states = [...new Set([first, offer, end])];
+    checkPublicSequence(initial, states, (events, view, locale, side) => {
+      const t = view.translate, source = testCardTitle(id, locale), net = id === 21 ? 5 : 3;
+      const ask = events.at(-2)!, answer = events.at(-1)!;
+      const draw = t("details.compactDraw", { amount: net });
+      const result = replacement ? t("details.strategicPlanning", {
+        subject: t(side === "corp" ? "actor.you" : "actor.corp"), count: net + 1, net,
+        base: t("details.drawFromSource", { amount: net, source }),
+        extra: t("details.drawFromSource", { amount: 1, source: testCardTitle(29, locale) }),
+      }) : draw;
+      const question = t(id === 21 ? "details.shuffleHqIntoRdOffered" : "details.orderedHqOnRdOffered",
+        { source, count: 2, draw: replacement ? "" : draw + ". " });
+      for (const card of selected) expect(JSON.stringify(events)).not.toContain(String(card.value));
+      for (const mode of ["simple", "medium", "full"] as const) {
+        expect(view.render(events.slice(0, -1), mode)).toContain(question);
+        const panel = view.render(events, mode);
+        expect(panel).not.toContain(question);
+        expect(panel.split(result), panel).toHaveLength(2);
+        expect(panel).toContain(view.show(answer).title);
+      }
+      const receipt = ask.publicPayload.resolvedEffects![0]!;
+      const extra = { ...ask, publicPayload: { ...ask.publicPayload,
+        resolvedEffects: [{ ...receipt, amount: 1, effectId: 41 }, receipt],
+      } };
+      const separate = view.render([extra, answer], "full");
+      expect(separate).not.toContain(question);
+      expect(separate).toContain(result);
+      expect(separate).toContain(t("details.compactDraw", { amount: 1 }));
+      const changed = (fields: PublicGameEvent["publicPayload"]) => ({ ...answer, publicPayload: { ...answer.publicPayload, ...fields } });
+      for (const other of [
+        { ...answer, stateVersionBefore: answer.stateVersionBefore + 1 },
+        changed({ actor: "runner" }),
+        changed({ sourceDefinitionId: 411 }),
+        changed(id === 21 ? { movedCount: 2 } : { orderedHqOnRdCount: 1 }),
+      ]) expect(view.render([ask, other], "full")).toContain(question);
+    });
+  },
+);
+
 it.each(["mandatory_draw", "draw_card", "activated_card_ability", 500, 507, 21, 1154] as const)(
   "keeps the replacement draw alongside independent outcomes for %s", kind => {
     const { start } = scoredAgendaStart();
