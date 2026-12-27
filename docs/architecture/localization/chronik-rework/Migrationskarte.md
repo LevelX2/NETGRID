@@ -452,6 +452,33 @@ Zwischenentscheidung an den Trace, ohne ein Hardwareergebnis vorwegzunehmen.
 Das gilt auch bei Schutz nur des Programms auf einem Spin-Chip. Ein zuvor
 gemeldetes Hardwareergebnis wird beim späteren Treffer nicht wiederholt.
 
+`traceHardware.departedPrograms` meldet die tatsächlich verlorenen
+Programme der gewählten Hardware in dem Schritt, in dem sie die Ablage
+erreichen oder öffentlich aus dem Spiel entfernt werden. Die Bindung
+folgt der ursprünglichen Karte auch bei mehreren Exemplaren. Die
+Schutzentscheidung alleine sagt über den Verbleib nichts aus. Beim
+Spin-Chip (197) kann der Presslufthammer (248) trotz Schutz vor direktem
+Trash mit dem Chip verloren gehen. Umgekehrt schützt Lylewood den Chip,
+während das ebenfalls bedrohte Programm in die Ablage geht.
+Ein geopfertes Programm erhält `paidAsCost` im Zahlungsschritt.
+`jukeboxTrace` prüft das mit 1052, 245 und 250 mit und ohne anschließende
+Wahl. `trashedCardType` bezeichnet Hardware erst beim direkten Verlust
+der gewählten Karte. Die bloße Bedrohung oder der Verlust allein eines
+Programms liefern diesen Typ nicht.
+Für dieselbe Bindung werden sowohl der Bestand vor der jeweiligen
+Trashentscheidung als auch der Verbleib vor jedem Schadensabwurf
+festgehalten. Bei Rückgabe von Joan erhält das Ereignis
+`returnedSourceToGrip` und die tatsächliche Zahlung. Der spätere
+zufällige Abwurf lässt sich aus dem Programmverlust nicht ablesen.
+
+Die eigene Meldung `ordered_program_trashed_with_host` erfasst die
+direkten Programme beim Entfernen ihrer Hardware. Die zum Zeitpunkt des
+Schadens bereits zurückgegebene obere Kopie des Code-Net-Prototyps
+(1182) zählt dort auch bei späterem Abwurf nicht. Die auf der Jukebox
+verbliebene zweite Kopie zählt einmal. Gegenproben mit sofortigem und
+angehaltenem Schaden in `prototypeTrace` und mit Verlust beider
+Programme außerhalb des Trace in `tenebrum-jukebox/engine.test.ts`.
+
 Gegenproben in `per-card-followups.test.ts` und
 `chronicle-run-credit-repayment.test.tsx` prüfen beide Spielersichten,
 Beobachter und Replay. Die direkte Wahl und den unmittelbaren Schaden
@@ -468,6 +495,15 @@ Reproduzierbar mit `hardwareTrace(440, "noDebt", false, { source: 1296 })`
 und entsprechend 1298. Die Chronik zeigt nur den wirklichen Ausgang der
 Hardwarewahl. Die Regelverarbeitung bleibt unverändert. Bei einem
 angehaltenen Reaktionsfenster löst der Verzicht den Schaden hingegen aus.
+
+`programLostOnLaterRun` belegt eine weitere Auswirkung dieser
+stehenbleibenden Fortsetzung. Nach dem automatischen Schutz des leeren
+Spin-Chips 197 durch 1296 installiert der Runner 248 auf dem Chip und
+läuft auf das HQ. Nach der Wahl durch Banpei 435 und Verzicht auf 398
+nimmt `pending-choice-damage.ts` die alte Fortsetzung von 440 auf.
+Der verspätete Treffer gehört zur alten Quelle. Das verlorene Programm
+gehört zum neuen Run. Nur das tatsächlich zugehörige Trashfenster darf
+Programmverluste unter `traceHardware` melden.
 
 **Sichtgrenze der Teststellung.** In der künstlichen Gegenprobe mit
 `hiddenTarget: true` trägt die installierte Hardware `faceup: false`.

@@ -178,6 +178,12 @@ export function registerTenebrumJukeboxEngineRegressions() {
     }
     expect(next.runner.memoryUsed).toBe(0);
     expect(stack(next, f.host)).toBeUndefined();
+    for (const side of ["runner", "corp"] as const) {
+      const losses = getPlayerView(next, side).publicEvents
+        .flatMap(event => event.publicPayload.resolvedEffects ?? [])
+        .filter(effect => effect.reason === "ordered_program_trashed_with_host");
+      expect(losses.map(e => [e.sourceDefinitionId, e.cardDefinitionId])).toEqual([[1052, 257], [1052, 273]]);
+    }
     assertReplay(base, next);
   });
 

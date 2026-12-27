@@ -1,4 +1,4 @@
-import { hardwareOutcome, recordHardwareTrace } from "../trace/hardware-trace";
+import { beginTraceHardwareTrash, hardwareOutcome, recordHardwareTrace } from "../trace/hardware-trace";
 import { returnActingSide } from "../../mechanics/acting-side";
 import { runnerCorpTrashProhibition } from "../install/runner-corp-trash-prohibition";
 import {
@@ -133,7 +133,6 @@ export function createStateRuntimeResolvers(
     const payload = {
       traceSuccessEffect: "hardware_trash_meat_damage_end_run",
       sourceDefinitionId,
-      trashedCardType: "hardware",
       damageCannotBePrevented: true,
       printedDamageAmount: damageAmount,
     };
@@ -211,10 +210,10 @@ export function createStateRuntimeResolvers(
       traceSuccessEffect: "hardware_trash_meat_damage_end_run",
       sourceDefinitionId: continuation.origin.sourceDefinitionId,
       selectedHardwareDefinitionId: targetDefinitionId,
-      trashedCardType: "hardware",
       damageCannotBePrevented: true,
       printedDamageAmount: continuation.origin.printedDamageAmount,
     };
+    beginTraceHardwareTrash(state);
     if (
       openRunnerInstalledTrashPreventionWindow(
         state,
@@ -242,6 +241,8 @@ export function createStateRuntimeResolvers(
       `trace_success:${continuation.origin.sourceDefinitionId}`,
     );
     resolveRunnerInstalledTrashImminentEvent(state, event, legalAction, []);
+    if (state.runner.heap.includes(targetHardwareId))
+      legalAction.payload = { ...legalAction.payload, trashedCardType: "hardware" };
     resolveTraceHardwareWreckerDamage(state, legalAction);
   }
 
@@ -278,9 +279,9 @@ export function createStateRuntimeResolvers(
     });
     event.traceHardwareOrigin = origin;
     event.payload = { ...event.payload, cannotBePrevented: true };
+    recordHardwareTrace(state, receipt);
     const pending = openDamageResolutionWindow(state, event, legalAction);
     if ("damagePending" in receipt) receipt.damagePending = pending;
-    recordHardwareTrace(state, receipt);
     if (pending) return;
     const summary = resolveDamageImminentEvent(state, event);
     setDamagePayload(legalAction, summary);

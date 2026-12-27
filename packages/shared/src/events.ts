@@ -355,7 +355,14 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   /** Only a completed damage step uses the action's actual damage fields.
    * During a choice they may instead describe an earlier run-end payment.
    * damagePending means the hit is outstanding, not that a window is open. */
-  traceHardware?: TraceHardwareOrigin & (
+  traceHardware?: TraceHardwareOrigin & {
+    /** Actual departures on this transition, including programs spent as payment. */
+    departedPrograms?: {
+      cardDefinitionId: CardDefinitionId | null;
+      paidAsCost?: true;
+      destination: "heap" | "removed_from_game";
+    }[];
+  } & (
     | { step: "choose" | "stopped" | "protectionDecision" }
     | { step: "damage"; damagePending: boolean }
     | { step: "protection"; targetDefinitionId: CardDefinitionId | null }

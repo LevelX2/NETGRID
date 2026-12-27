@@ -4,7 +4,7 @@ import type { GameState } from "@netgrid/shared";
 import { expect, it } from "vitest";
 import { spendLimitSetup } from "../../../../tests/fixtures/chronicle-run-spend-limit";
 import { chronicleServerLabel } from "./model/chronicle-public-location";
-import { coreRunEnd, hardwareTrace, mixedRepaymentDamage, spinChipTrace } from "../../../../tests/fixtures/chronicle-run-damage";
+import { coreRunEnd, hardwareTrace, jukeboxTrace, mixedRepaymentDamage, programLostOnLaterRun, prototypeTrace, spinChipSelection, spinChipTrace } from "../../../../tests/fixtures/chronicle-run-damage";
 import { basicInjectionRun, celeritineAutoInjectFixture } from "../../../../tests/cards/celeritine-auto-inject/fixture";
 import { boostRun, celeritineBoosterFixture } from "../../../../tests/cards/celeritine-booster/fixture";
 import { apply, choose, offer } from "../../../../tests/maintenance-window/switchyard/fixture";
@@ -279,15 +279,181 @@ it("separates damage from each public source even when the advances settle in a 
   }
 });
 
+for (const second of [false, true])
+  it.each([false, true])("separates the returned Code-Net from the parked copy " + second + " (held %s)", held => {
+    const { chosen, returned, result } = prototypeTrace(second, held);
+    if (held) expect(returned.runner.grip).toContain("active");
+    if (second) expect(returned.runner.heap).toContain("parked");
+    expect(result.runner.heap).toContain("active");
+    for (const { end, events } of repaymentViews(chosen, result)) {
+      const payment = held ? events.at(-2)! : end;
+      expect(payment.publicPayload).toMatchObject({
+        sourceDefinitionId: 1182, paidCredits: 0, returnedSourceToGrip: true,
+      });
+      const lost = events.flatMap(e => e.publicPayload.resolvedEffects ?? [])
+        .filter(effect => effect.reason === "ordered_program_trashed_with_host");
+      expect(lost.map(e => e.cardDefinitionId)).toEqual(second ? [1182] : []);
+      expect(payment.publicPayload.traceHardware?.departedPrograms)
+        .toEqual(second ? [{ cardDefinitionId: 1182, destination: "heap" }] : undefined);
+      expect(end.publicPayload.damageAmount).toBe(2);
+    }
+  });
+
+it("does not attribute a later Banpei loss to an earlier hardware trace", () => {
+  const { initial, result } = programLostOnLaterRun();
+  expect(result.runner.heap).toContain("guest");
+  for (const { end } of repaymentViews(initial, result)) {
+    expect(end.publicPayload.trashPreventionCauseDefinitionId).toBe(435);
+    expect(end.publicPayload.traceHardware?.departedPrograms).toBeUndefined();
+  }
+});
+
+it("keeps the public result identical whether damage discards the returned program or not", () => {
+  function outcome(seed: string, discarded: boolean) {
+    const { initial, chosen } = jukeboxTrace(false, 440, seed);
+    const next = choose(chosen, "pass");
+    const selecting = choose(next, next.pendingChoice!.options.find(o => o.id.includes("joan"))!.id);
+    const result = choose(selecting, "imp");
+    expect(result.runner.heap.includes("joan")).toBe(discarded);
+    expect(result.runner.grip.includes("joan")).toBe(!discarded);
+    return Array.from(repaymentViews(initial, result), v => v.end.publicPayload);
+  }
+  expect(outcome("chronicle-trace-joan-0", true)).toEqual(outcome("chronicle-trace-joan-3", false));
+});
+
+it.each([false, true])("separates Joan returning to hand from the later damage discard (held %s)", held => {
+  const { chosen } = jukeboxTrace(false);
+  for (const id of chosen.runner.grip.slice(1)) {
+    removeFromAllZones(chosen, id);
+    chosen.runner.heap.push(id);
+    chosen.cardInstances[id]!.zone = { side: "runner", zone: "heap" };
+  }
+  if (held) chosen.reinforcedWindowHold = { runner: true };
+  const next = choose(chosen, "pass");
+  const selecting = choose(next, next.pendingChoice!.options.find(o => o.id.includes("joan"))!.id);
+  const returned = choose(selecting, "imp");
+  if (held) expect(returned.runner.grip).toContain("joan");
+  const result = held ? choose(returned, "pass") : returned;
+  expect(result.runner.heap).toContain("joan");
+  expect(result.runner.grip).toHaveLength(0);
+  for (const { end, events } of repaymentViews(chosen, result)) {
+    const payment = held ? events.at(-2)! : end;
+    expect(payment.publicPayload.traceHardware?.departedPrograms).toEqual([
+      { cardDefinitionId: 245, destination: "heap" },
+    ]);
+    expect(payment.publicPayload).toMatchObject({
+      sourceDefinitionId: 250, returnedSourceToGrip: true, paidCredits: 1,
+    });
+    expect(end.publicPayload.damageAmount).toBe(2);
+    if (held) expect(end.publicPayload.traceHardware?.departedPrograms).toBeUndefined();
+  }
+});
+
+for (const ice of [440, 460] as const)
+  it.each([false, true])("records Joan at payment on " + ice + " with follow-up window %s", insured => {
+    const { initial, paid, result } = jukeboxTrace(insured, ice);
+    expect(paid.runner.heap).toContain("joan");
+    expect(paid.runner.rig.programs.includes("imp")).toBe(insured);
+    expect(result.runner.heap).toContain("imp");
+    for (const { end, events } of repaymentViews(initial, result)) {
+      const payment = insured ? events.at(-2)! : end;
+      expect(payment.publicPayload).toMatchObject({
+        sourceTrashed: true, sourceDefinitionId: 250, preventedPublicCardDefinitionIds: "245",
+        traceHardware: { step: insured ? "protectionDecision" : "trashed", sourceDefinitionId: ice },
+      });
+      const departures = events.flatMap(e => e.publicPayload.traceHardware?.departedPrograms ?? []);
+      const cost = { cardDefinitionId: 250, destination: "heap", paidAsCost: true };
+      expect(payment.publicPayload.traceHardware!.departedPrograms).toContainEqual(cost);
+      expect(end.publicPayload.traceHardware!.departedPrograms)
+        .toContainEqual({ cardDefinitionId: 245, destination: "heap" });
+      expect(departures).toHaveLength(2);
+      if (insured) expect(end.publicPayload.traceHardware!.departedPrograms).not.toContainEqual(cost);
+    }
+  });
+
+it.each([undefined, 1296, 1298] as const)("tracks the program leaving a Spin Chip (automatic protection %s)", source => {
+  const { initial, selected } = spinChipSelection(source);
+  // Lylewood protects hardware only. The simultaneous program target is still lost.
+  expect(selected.runner.heap).toContain("guest");
+  for (const { end } of repaymentViews(initial, selected)) {
+    const trace = end.publicPayload.traceHardware!;
+    expect(trace.step).toBe(source === 1296 ? "prevented" : source === 1298 ? "returned" : "trashed");
+    if (source) {
+      expect(end.publicPayload.trashedCardDefinitionId).toBe(248);
+      expect(end.publicPayload.trashedCardType).toBeUndefined();
+    } else {
+      expect(end.publicPayload).toMatchObject({ trashedCardDefinitionId: 197, trashedCardType: "hardware" });
+    }
+    expect(trace.departedPrograms).toEqual([{ cardDefinitionId: 248, destination: "heap" }]);
+  }
+});
+
+it("distinguishes an empty copy of the same host during hardware selection", () => {
+  const { hit } = spinChipSelection(undefined, false, true);
+  const empty = hit.runner.rig.hardware.find(id => id !== "chip")!;
+  expect(hit.cardInstances[empty]!.definitionId).toBe(197);
+  const result = choose(hit, "hardware_" + empty);
+  expect(result.runner.heap).toContain(empty);
+  expect(result.runner.rig.programs).toContain("guest");
+  for (const { end } of repaymentViews(hit, result)) {
+    expect(end.publicPayload.traceHardware).toMatchObject({ step: "trashed", targetDefinitionId: 197 });
+    expect(end.publicPayload.traceHardware?.departedPrograms).toBeUndefined();
+  }
+});
+
+it("reports the lost program before a held damage window exactly once", () => {
+  const { hit } = spinChipSelection();
+  hit.reinforcedWindowHold = { runner: true };
+  const selected = choose(hit, "hardware_chip");
+  const loss = choose(selected, "pass");
+  expect(loss.runner.heap).toContain("guest");
+  expect(loss.imminentEvent?.eventType).toBe("damage");
+  const result = choose(loss, "pass");
+  for (const { end, events } of repaymentViews(hit, result)) {
+    expect(events.at(-2)!.publicPayload.traceHardware).toMatchObject({
+      damagePending: true, departedPrograms: [{ cardDefinitionId: 248, destination: "heap" }],
+    });
+    expect(end.publicPayload.traceHardware?.step).toBe("damage");
+    expect(end.publicPayload.traceHardware?.departedPrograms).toBeUndefined();
+  }
+});
+
+it("does not disclose the prior identity of a concealed hosted card", () => {
+  const { hit } = spinChipSelection();
+  hit.cardInstances.guest!.faceup = false;
+  const result = choose(hit, "hardware_chip");
+  expect(result.runner.heap).toContain("guest");
+  for (const { end } of repaymentViews(hit, result)) {
+    expect(end.publicPayload.traceHardware?.departedPrograms)
+      .toEqual([{ cardDefinitionId: null, destination: "heap" }]);
+    expect(publicChronicleCardDefinitionIds(end)).not.toContain(248);
+  }
+});
+
+it.each(["chip", "guest"] as const)("reports no program departure when both policies protect, starting with %s", first => {
+  const { initial, outcome } = spinChipTrace(first, true);
+  const decision = choose(outcome, outcome.pendingChoice!.options.find(o => o.id !== "pass")!.id);
+  const result = choose(decision, first === "guest" ? "chip" : "guest");
+  expect(result.runner.rig.programs).toContain("guest");
+  for (const { events } of repaymentViews(initial, result))
+    for (const e of events) expect(e.publicPayload.traceHardware?.departedPrograms).toBeUndefined();
+});
+
 for (const twice of [false, true])
   it.each(["pass", "chip", "guest"] as const)("identifies the hardware separately from its program (second policy " + twice + ", protect %s)", protect => {
     const { initial, result, outcome } = spinChipTrace(protect, twice);
     const protectedChip = protect === "chip";
     const separate = protectedChip && twice;
     expect(result.runner.rig.hardware.includes("chip")).toBe(protectedChip);
+    expect(result.runner.heap).toContain("guest");
     if (separate) expect(outcome.pendingChoice?.side).toBe("runner");
     for (const { end, events } of repaymentViews(initial, result)) {
       expect(end.publicPayload.damageAmount).toBe(2);
+      expect(end.publicPayload.traceHardware?.departedPrograms).toEqual([
+        { cardDefinitionId: 248, destination: "heap" },
+      ]);
+      for (const before of events.slice(0, -1))
+        expect(before.publicPayload.traceHardware?.departedPrograms).toBeUndefined();
       const windows = events.map(e => e.publicPayload).filter(p => p.imminentEventType === "runner_installed_trash");
       expect(windows).toHaveLength(protect === "pass" ? 2 : twice ? 4 : 3);
       for (const p of windows) {
@@ -328,6 +494,7 @@ for (const source of [1296, 1298, 398] as const)
     for (const { end, impacts } of repaymentViews(initial, result)) {
       if (impacts) expect(impacts).toEqual([]);
       expect(end.publicPayload.damageResolved).not.toBe(true);
+      expect(end.publicPayload.trashedCardType).toBeUndefined();
       expect(end.publicPayload.traceHardware).toMatchObject({
         sourceDefinitionId: 440,
         targetDefinitionId: hiddenTarget ? null : 344,
@@ -376,6 +543,7 @@ for (const id of [440, 460] as const)
         expect(panel.split(fort), panel).toHaveLength(2);
         expect(render([end], detail)).toContain(single);
       }
+      expect(end.publicPayload.trashedCardType).toBeUndefined();
       expect(end.publicPayload.traceHardware).toMatchObject({
         sourceDefinitionId: id, serverId: "rd", printedDamageAmount: 2,
         ...(mode === "noTarget" ? { step: "noTarget", damagePending: false } : { step: "choose" }),

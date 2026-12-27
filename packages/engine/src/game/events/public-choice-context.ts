@@ -278,6 +278,7 @@ export function applyPublicChoiceContext(
       "trashPreventionPaymentCredits",
       "enteredMaintenance",
       "sourceTrashed",
+      "returnedSourceToGrip",
       "paidCredits",
       "corpStartOverloadAdvancePaid",
       "finalAmount",

@@ -2,7 +2,7 @@ import {
   MECHANIC_SMOKE_GAMES, toRunnerTurn, installRunnerHardwareForTest, installRunnerResourceForTest,
   putCorpIceOnServer, setCardCounterForTest, applyChoice, apply,
 } from "../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
-import { addRezzedCorpRootForTest } from "../../packages/engine/src/test-fixtures/index-test-helpers";
+import { addCorpCardToHqForTest, addRezzedCorpRootForTest } from "../../packages/engine/src/test-fixtures/index-test-helpers";
 import { removeFromAllZones } from "../../packages/engine/src/game/state/zone-mutation";
 import { addRunnerHandCard } from "../cards/electronic-interference/fixture";
 import { boostRun } from "../cards/celeritine-booster/fixture";
@@ -58,14 +58,112 @@ export function hardwareTrace(
   return { initial, hit, result };
 }
 
-export function spinChipTrace(protect: "pass" | "chip" | "guest", twice = false) {
+export function jukeboxTrace(
+  insured: boolean, iceDefinition: 440 | 460 = 440, seed = "spotcheck-" + iceDefinition,
+) {
+  const initial = toRunnerTurn(MECHANIC_SMOKE_GAMES.traceTags(seed));
+  initial.runner.credits = 50;
+  initial.corp.credits = 20;
+  addRunnerHandCard(initial, "jukebox", 1052);
+  addRunnerHandCard(initial, "imp", 245);
+  addRunnerHandCard(initial, "joan", 250);
+  const host = installRunnerHardwareForTest(initial, 1052);
+  if (insured) {
+    addRunnerHandCard(initial, "umbrella", 398);
+    installRunnerResourceForTest(initial, 398);
+  }
+  const ice = putCorpIceOnServer(initial, "rd", iceDefinition);
+  const imp = apply(initial, "runner", a => a.type === "install_card" && a.source === "imp" &&
+    a.payload?.hostOnCardId === host);
+  const joan = apply(imp, "runner", a => a.type === "install_card" && a.source === "joan" &&
+    a.payload?.hostOnCardId === "imp");
+  const start = basicInjectionRun(joan);
+  const rez = apply(start, "corp", a => a.type === "rez_ice" && a.source === ice);
+  const trace = apply(rez, "runner", a => a.type === "continue_run");
+  const bid = applyChoice(trace, "corp", iceDefinition === 440 ? "bid_6" : "bid_5");
+  const hit = applyChoice(bid, "runner", "bid_0");
+  const chosen = applyChoice(hit, "corp", "hardware_" + host);
+  const option = chosen.pendingChoice!.options.find(o => o.id.includes("joan"))!;
+  const selecting = applyChoice(chosen, "runner", option.id);
+  const paid = applyChoice(selecting, "runner", "imp");
+  const result = insured ? applyChoice(paid, "runner", "pass") : paid;
+  return { initial, chosen, paid, result };
+}
+
+export function prototypeTrace(second: boolean, held: boolean) {
   const initial = toRunnerTurn(MECHANIC_SMOKE_GAMES.traceTags("spotcheck-440"));
   initial.runner.credits = 50;
   initial.corp.credits = 20;
+  addRunnerHandCard(initial, "jukebox", 1052);
+  addRunnerHandCard(initial, "active", 1182);
+  if (second) addRunnerHandCard(initial, "parked", 1182);
+  const host = installRunnerHardwareForTest(initial, 1052);
+  const ice = putCorpIceOnServer(initial, "rd", 440);
+  const install = (state: typeof initial, card: string) => apply(state, "runner", a =>
+    a.type === "install_card" && a.source === card && a.payload?.hostOnCardId === host);
+  const active = install(second ? install(initial, "parked") : initial, "active");
+  const start = basicInjectionRun(active);
+  const rez = apply(start, "corp", a => a.type === "rez_ice" && a.source === ice);
+  const trace = apply(rez, "runner", a => a.type === "continue_run");
+  const bid = applyChoice(trace, "corp", "bid_6");
+  const hit = applyChoice(bid, "runner", "bid_0");
+  const chosen = applyChoice(hit, "corp", "hardware_" + host);
+  for (const id of chosen.runner.grip.slice(1)) {
+    removeFromAllZones(chosen, id);
+    chosen.runner.heap.push(id);
+    chosen.cardInstances[id]!.zone = { side: "runner", zone: "heap" };
+  }
+  if (held) chosen.reinforcedWindowHold = { runner: true };
+  const option = chosen.pendingChoice!.options.find(o => o.id !== "pass")!;
+  const selecting = applyChoice(chosen, "runner", option.id);
+  const returned = applyChoice(selecting, "runner", "active");
+  const result = held ? applyChoice(returned, "runner", "pass") : returned;
+  return { chosen, returned, result };
+}
+
+export function programLostOnLaterRun() {
+  const initial = toRunnerTurn(MECHANIC_SMOKE_GAMES.traceTags("spotcheck-440"));
+  initial.runner.credits = 50;
+  initial.corp.credits = 50;
   addRunnerHandCard(initial, "chip", 197);
   addRunnerHandCard(initial, "guest", 248);
+  addRunnerHandCard(initial, "shield", 1296);
   addRunnerHandCard(initial, "umbrella", 398);
+  const chip = installRunnerHardwareForTest(initial, 197);
+  installRunnerResourceForTest(initial, 1296);
   installRunnerResourceForTest(initial, 398);
+  addCorpCardToHqForTest(initial, 435, "later");
+  putCorpIceOnServer(initial, "rd", 440);
+  putCorpIceOnServer(initial, "hq", 435);
+  const run = (state: typeof initial, server: "rd" | "hq") => {
+    const start = basicInjectionRun(state, server);
+    const rez = apply(start, "corp", a => a.type === "rez_ice");
+    return apply(rez, "runner", a => a.type === "continue_run");
+  };
+  const bid = applyChoice(run(initial, "rd"), "corp", "bid_6");
+  const hit = applyChoice(bid, "runner", "bid_0");
+  const shielded = applyChoice(hit, "corp", "hardware_" + chip);
+  const installed = apply(shielded, "runner", a => a.type === "install_card" && a.source === "guest" &&
+    a.payload?.hostOnCardId === chip);
+  const chosen = applyChoice(run(installed, "hq"), "corp", "card_guest");
+  const result = applyChoice(chosen, "runner", "pass");
+  return { initial, result };
+}
+
+export function spinChipSelection(source?: 398 | 1296 | 1298, twice = false, emptyCopy = false) {
+  const initial = toRunnerTurn(MECHANIC_SMOKE_GAMES.traceTags("spotcheck-440"));
+  initial.runner.credits = 50;
+  initial.corp.credits = 20;
+  if (emptyCopy) {
+    addRunnerHandCard(initial, "other-chip", 197);
+    installRunnerHardwareForTest(initial, 197);
+  }
+  addRunnerHandCard(initial, "chip", 197);
+  addRunnerHandCard(initial, "guest", 248);
+  if (source) {
+    addRunnerHandCard(initial, "umbrella", source);
+    installRunnerResourceForTest(initial, source);
+  }
   const ice = putCorpIceOnServer(initial, "rd", 440);
   if (twice) addRunnerHandCard(initial, "umbrella2", 398);
   const ready = twice ? apply(initial, "runner", a => a.type === "install_card" &&
@@ -79,6 +177,11 @@ export function spinChipTrace(protect: "pass" | "chip" | "guest", twice = false)
   const corpBid = applyChoice(trace, "corp", "bid_6");
   const hit = applyChoice(corpBid, "runner", "bid_0");
   const selected = applyChoice(hit, "corp", "hardware_chip");
+  return { initial, hit, selected };
+}
+
+export function spinChipTrace(protect: "pass" | "chip" | "guest", twice = false) {
+  const { initial, selected } = spinChipSelection(398, twice);
   const option = selected.pendingChoice!.options.find(o => o.id !== "pass")!;
   const decision = applyChoice(selected, "runner", protect === "pass" ? "pass" : option.id);
   const outcome = protect === "pass" ? decision : applyChoice(decision, "runner", protect);

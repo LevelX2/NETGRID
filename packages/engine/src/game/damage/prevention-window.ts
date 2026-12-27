@@ -1,5 +1,5 @@
 import { queueRunEndAfterPrevention } from "../run/run-end-after-prevention";
-import { recordTraceHardwarePrevention } from "../trace/hardware-trace";
+import { beginTraceHardwareTrash, recordTraceHardwarePrevention } from "../trace/hardware-trace";
 import { awaitingRunnerPass, modificationWindow, type ModificationStage } from "./prevention-stages";
 import { RUNNER_STACK_RECALL_TRASH } from "../state/runner-stack-recall";
 import type {
@@ -598,6 +598,8 @@ export function resolveEventModificationChoice(
   const selected = selectedChoiceIds(playerAction.selectedChoices)[0] ?? "";
   if (!selected && state.pendingChoice?.minSelections !== 0)
     throw new Error("Es wurde keine Event-Modification-Option gewählt.");
+  if (event.eventType === "runner_installed_trash" && event.traceHardwareOrigin)
+    beginTraceHardwareTrash(state);
   const basePayload = {
     ...(legalAction.payload ?? {}),
     ...addTagPublicContextFromPayload(event.payload),
@@ -1154,7 +1156,9 @@ export function resolveEventModificationChoice(
     const preventionSourceId = candidate.sourceRef.instanceId;
     if (!preventionSourceId) throw Error("trash_prevention_source_missing");
     const preventionDefinition = definitionFor(state, preventionSourceId);
-    recordTraceHardwarePrevention(state, preventedTrashTargetIds, preventionDefinition.id);
+    if (event.traceHardwareOrigin)
+      recordTraceHardwarePrevention(state, preventedTrashTargetIds, preventionDefinition.id,
+        preventionCostPayload.sourceTrashed ? preventionSourceId : undefined);
     if (
       cardImplementationTrashPreventionSourceForCandidate(
         preventionDefinition,

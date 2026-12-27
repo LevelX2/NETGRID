@@ -170,6 +170,15 @@ export function removeOrderedProgramFromHost(
   if (list[0] === id && after[0]) activatePrograms(state, after[0], hostId);
 }
 
+// The zone mutation sends exactly these direct members to the heap with the
+// host. A card already returned as payment can reach the heap later through
+// unrelated damage. Neither the old stack nor the final heap distinguishes it.
+const detaching = new WeakMap<GameState, Map<CardInstanceId, readonly CardInstanceId[]>>();
+
+export function programsDetachedWithHost(state: GameState, hostId: CardInstanceId) {
+  return detaching.get(state)?.get(hostId);
+}
+
 /** Snapshot children first and clear the host order before trashing members,
  * so leaving the host never promotes a program or runs a second lifecycle. */
 export function detachOrderedProgramHost(
@@ -179,6 +188,12 @@ export function detachOrderedProgramHost(
   const host = mustInstance(state.cardInstances, hostId);
   const list = host.orderedHostedProgramIds;
   if (!list?.length) return [];
+  let departures = detaching.get(state);
+  if (!departures) {
+    departures = new Map();
+    detaching.set(state, departures);
+  }
+  departures.set(hostId, list.slice());
   delete host.orderedHostedProgramIds;
   const subtree = (id: CardInstanceId): CardInstanceId[] => [
     ...children(state, id).flatMap(subtree),
