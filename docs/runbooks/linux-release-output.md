@@ -438,6 +438,19 @@ und terminieren.
 
 #### Vorbereitung und Termin
 
+**Beim Wechsel von Build 12913 auf 13079 alle Partien vorher beenden.**
+Unter **Administration → Wartungsmodus → Partien auslaufen lassen** neue
+Starts sperren. Erst bei leerer Liste offener Partien den Wechsel ausführen.
+Der Countdown beendet keine Partie. Nach erfolgreicher Prüfung des neuen
+Builds den vorherigen Wartungsmodus wiederherstellen.
+
+Der [Wechsel des Ereignisformats zum Schutz verdeckter Karten](../architecture/engine/hidden-information-architecture.md#serverwechsel-auf-das-neue-ereignisformat)
+verändert Ereignisse und Zustandshashes beim vollständigen Replay.
+Die [Vorprüfung](../../apps/server/src/update-snapshot.ts#L96) vergleicht den
+gespeicherten Zustand mit seinem Hash und seiner Version und erzeugt die
+Spieleransichten. Sie spielt die Partie nicht erneut durch. Auch bei null
+gemeldeten Konflikten ist die Fortsetzung alter Partien daher nicht gesichert.
+
 1. Genau das freigegebene, geprüfte Release mit seinen relativen Links
    bereitstellen. Vor der Ankündigung und vor dem Anhalten prüft der
    Dienst den freien Platz für die Sicherung und eine Prüfkopie anhand
@@ -513,6 +526,25 @@ prüfen. Der lokale Betreiber kann dann mit
 die Wiederherstellung bestätigen. Bei bestehender Sperre prüft das Kommando
 den laufenden Build und die Spielstände erneut und gibt die Uhren frei.
 Erst anschließend den Planer wieder starten. Den Marker nie von Hand entfernen.
+
+#### Abbruch vor dem Umschalten von Build 12913 auf 13079
+
+Bei `web_update_step_failed backup` und `switch_failed` zuerst prüfen, ob
+Sicherung und Manifest vorliegen. Die Phase `backup` umfasst auch den
+[Vergleich beider Versionen](../../scripts/linux/update-plan.mjs#L388).
+Zur Diagnose beide `storage-admin.mjs update-probe` als Dienstnutzer mit
+`NETGRID_SQLITE_STORAGE_PATH` auf dieselbe abgeschlossene Sicherungsdatei
+richten. Beide Programme prüfen jeweils eine eigene Kopie. Nur Anzahlen
+und die Gleichheit von `players`, `matches` und `bindings` ausgeben.
+
+Beim Wechsel 12913 → 13079 stimmten `players` und alle zwölf Einträge in
+`matches` überein. Beide Versionen meldeten null Konflikte. Build 13079
+nimmt jedoch [sieben zusätzliche Felder](../../apps/server/src/update-snapshot.ts#L74)
+für Unterbrechungen und Abwesenheit in `bindings` auf. Auch unbelegte Felder
+erscheinen im JSON-Array als `null`. Schon eine offene Partie führt so zu
+verschiedenen Prüfwerten. Der Planer vergleicht sie erst nach dem Dienststopp.
+Den Vergleich beibehalten und vor dem nächsten Versuch
+[alle Partien auslaufen lassen](#vorbereitung-und-termin).
 
 ### Manueller Versionswechsel
 
