@@ -494,34 +494,19 @@ function PublicGameCard({
             <span className="publicGameActionLabel">{joinLabel}</span>
           </button>
         ) : canRejoin ? (
-          <>
-            <button
-              className="button primary"
-              onClick={() => onRejoin(entry)}
-              type="button"
-              disabled={rejoining}
-              aria-label={rejoining ? t("rejoining") : t("rejoin")}
-              title={rejoining ? t("rejoining") : t("rejoin")}
-            >
-              <LogIn size={15} />
-              <span className="publicGameActionLabel">
-                {rejoining ? t("rejoining") : t("rejoin")}
-              </span>
-            </button>
-            {target ? (
-              <Link
-                className="button"
-                href={target}
-                aria-label={t("action.active")}
-                title={t("action.active")}
-              >
-                <Eye size={15} />
-                <span className="publicGameActionLabel">
-                  {t("action.active")}
-                </span>
-              </Link>
-            ) : null}
-          </>
+          <button
+            className="button primary"
+            onClick={() => onRejoin(entry)}
+            type="button"
+            disabled={rejoining}
+            aria-label={rejoining ? t("rejoining") : t("rejoin")}
+            title={rejoining ? t("rejoining") : t("rejoin")}
+          >
+            <LogIn size={15} />
+            <span className="publicGameActionLabel">
+              {rejoining ? t("rejoining") : t("rejoin")}
+            </span>
+          </button>
         ) : target ? (
           <Link
             className="button primary"
