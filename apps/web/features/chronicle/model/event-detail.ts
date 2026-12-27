@@ -447,22 +447,25 @@ export function chronicleEventDetail(
 ): ChronicleDetail | undefined {
   const p = event.publicPayload;
   if (breakerPause(p.actionType ?? event.type, p)) return;
-  // A completion change already carries the complete public outcome.
+  const facts = createEventDetailContext(event, side, context, subject, server);
+  const draw = groupDrawReplacementDetail(facts);
+  // A draw decision may itself open the next maintenance offer.
   const completion = maintenanceCompletionDetail(event, context);
-  if (completion) return completion;
+  if (completion) return appendEventDetail(draw, completion);
   // Validate additions before rendering the base, without copying or deleting
   // payload fields. Display order is base, measurement, then next-rez discount.
   const discount = nextApproachRezDiscountDetail(event, context);
   const measurement = iceMeasurementDetail(event, context);
-  const facts = createEventDetailContext(event, side, context, subject, server);
   const outcome = ldlRunStartRezDetail(facts) ??
     qualityCounterCashoutDetail(facts) ??
     runnerRunQuotaDetail(facts) ??
     corpHardwareThenDamageDetail(facts) ??
     baseEventDetail(facts);
   const decision = passIceProgramTrashDetail(facts) ?? scoredAgendaDrawDecisionDetail(facts) ??
-    appendEventDetail(corpRdReorderDrawDetail(facts), groupDrawReplacementDetail(facts));
-  const action = decision ? appendEventDetail(decision, outcome) : outcome;
+    appendEventDetail(corpRdReorderDrawDetail(facts), draw);
+  const action = p.upgradeBuildStatus === "complete"
+    ? appendEventDetail(outcome, decision)
+    : appendEventDetail(decision, outcome);
   const primary = appendEventDetail(
     appendEventDetail(action, creditDecisionDetail(facts)),
     automaticDamagePreventionDetail(facts),

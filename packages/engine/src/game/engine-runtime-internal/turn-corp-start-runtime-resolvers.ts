@@ -336,16 +336,7 @@ export function createTurnCorpStartRuntimeResolvers(
         uniqueVirusCounterOwnerDefinitionId("draw_extra_cards_per_counter"),
       ));
     links.appendResolvedEffectsToPayload(legalAction, effects);
-    const pending = state.pendingCorpDraw;
-    if (pending) {
-      if (replacement === undefined) throw Error("mandatory_draw_replacement_source_missing");
-      legalAction.payload = {
-        ...legalAction.payload,
-        drawReplacementSourceDefinitionId: replacement,
-        strategicPlanningGroupDrawnCardCount: pending.drawnCardIds.length,
-      };
-      return;
-    }
+    if (state.pendingCorpDraw) return;
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       corpMandatoryDrawCompleted: true,

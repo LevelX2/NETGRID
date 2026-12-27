@@ -1,5 +1,8 @@
 import { chronicleCorpusTitles, testCardTitle } from "../../../tests/fixtures/card-title";
 import { franchisePosition } from "../../../tests/cards/employee-owned-franchise/fixture";
+import { corpBoard } from "../../../tests/maintenance-window/extension-fixture";
+import { fixture as blueprint } from "../../../tests/maintenance-window/made-to-measure-blueprint/fixture";
+import { fixture as supplies } from "../../../tests/maintenance-window/neutral-operations/fixture";
 import { scoredIceReserveFixture, scoreReserve, nextReserveTurn } from "../../../packages/engine/src/test-fixtures/scored-ice-reserve-fixture";
 import { markerAccess } from "../test-utils/access-payment";
 import { deriveOpponentActionCues } from "./action-cues";
@@ -493,7 +496,7 @@ it.each([false, true])("counts the extra draw only once after the base card is s
     const extra = t("effect.cardsDrawn", { subject, count: 1, source: testCardTitle(411, locale) });
     expect(open.split(extra), open).toHaveLength(2);
     if (replace) {
-      const question = t("details.mandatoryDrawPending", { source: testCardTitle(29, locale), count: 2 });
+      const question = t("details.corpDrawPending", { source: testCardTitle(29, locale), count: 2 });
       expect(open).toContain(question);
       const full = view.render([first!, last!], "full");
       expect(full).not.toContain(question);
@@ -516,7 +519,60 @@ it.each([false, true])("counts the extra draw only once after the base card is s
   });
 });
 
-it.each(["mandatory_draw", "draw_card", "activated_card_ability", 500, 1154] as const)(
+it.each([1252, 697] as const)("keeps the replacement draw between its source %i and the next offer", id => {
+  const start = id === 1252 ? corpBoard() : blueprint().state;
+  addRezzedCorpRootForTest(start, 29, "r4", "filter");
+  const ready = id === 1252 ? apply(start, "corp", a => a.type === "repair_card" && a.source === "atlas") : start;
+  const pending = applyChoice(ready, "corp", "draw");
+  const done = applyChoice(pending, "corp", pending.pendingChoice!.options[0]!.id);
+  const net = done.corp.hq.length - pending.corp.hq.length;
+  expect(net).toBe(id === 1252 ? 1 : 2);
+  checkPublicSequence(ready, [pending, done], ([open, result], view, locale, side) => {
+    const t = view.translate, source = testCardTitle(29, locale);
+    const question = t("details.corpDrawPending", { source, count: net + 1 });
+    const draw = t("details.strategicPlanning", {
+      subject: t(side === "corp" ? "actor.you" : "actor.corp"), count: net + 1, base: net, net,
+      extra: t("details.drawFromSource", { amount: 1, source }),
+    });
+    const following = id === 1252 ? " · " + t("details.completion_repair_opened", {
+      source: testCardTitle(1254, locale),
+    }) : "";
+    expect(view.show(result!).title).toBe(draw + following);
+    const origin = view.show(open!).title;
+    expect(origin).toContain(question);
+    if (id === 697) expect(origin).toBe(t("details.scoreBuildDrawChosen", {
+      subject: t(side === "corp" ? "actor.you" : "actor.corp"), source: testCardTitle(id, locale),
+    }) + " " + question);
+    for (const mode of ["simple", "medium", "full"] as const) {
+      const panel = view.render([open!, result!], mode);
+      expect(panel).not.toContain(question);
+      expect(panel).toContain(testCardTitle(id, locale));
+      expect(panel.split(draw + following)).toHaveLength(2);
+    }
+  });
+});
+
+it("keeps the replacement draw and the next identical offer separate", () => {
+  const start = supplies(628, 0);
+  const overloaded = addRezzedCorpRootForTest(start, 675, "r2", "overloaded");
+  start.cardInstances[overloaded]!.maintenance = true;
+  addRezzedCorpRootForTest(start, 29, "r1", "filter");
+  const first = apply(start, "corp", a => a.type === "play_operation");
+  const second = applyChoice(first, "corp", first.pendingChoice!.options[0]!.id);
+  const done = applyChoice(second, "corp", second.pendingChoice!.options[0]!.id);
+  expect(done.corp.hq).toHaveLength(4);
+  checkPublicSequence(start, [first, second, done], ([a, b, c], view, locale) => {
+    const question = view.translate("details.corpDrawPending", { source: testCardTitle(29, locale), count: 3 });
+    const completed = view.show(c!).title;
+    expect(view.show(b!).title).toBe(completed + " " + question);
+    expect(view.render([a!, b!], "full").split(question)).toHaveLength(2);
+    const panel = view.render([a!, b!, c!], "full");
+    expect(panel).not.toContain(question);
+    expect(panel.split(completed)).toHaveLength(3);
+  });
+});
+
+it.each(["mandatory_draw", "draw_card", "activated_card_ability", 500, 507, 1154] as const)(
   "keeps the replacement draw alongside independent outcomes for %s", kind => {
     const { start } = scoredAgendaStart();
     const ready = applyChoice(apply(start, "runner", a => a.type === "end_turn"), "corp", "draw");
@@ -529,11 +585,18 @@ it.each(["mandatory_draw", "draw_card", "activated_card_ability", 500, 1154] as 
     const drawn = pending.pendingCorpDraw!.drawnCardIds;
     const end = applyChoice(pending, "corp", pending.pendingChoice!.options[0]!.id);
     const net = end.corp.hq.length - pending.corp.hq.length;
-    expect(net).toBe(kind === "draw_card" ? 1 : kind === 1154 ? 3 : 2);
+    expect(net).toBe(kind === "draw_card" || kind === 507 ? 1 : kind === 1154 ? 3 : 2);
     expect(drawn).toHaveLength(net + 1);
     expect(end.corp.rd.at(-1)).toBe(drawn[0]);
     checkPublicSequence(initial, [pending, end], ([open, result], view, locale, side) => {
       const t = view.translate, source = testCardTitle(29, locale);
+      expect(open!.publicPayload.corpDrawChoiceOpened).toEqual({ sourceDefinitionId: 29, base: net, count: drawn.length });
+      const question = t("details.corpDrawPending", { source, count: drawn.length });
+      expect(publicChronicleCardDefinitionIds(open!)).toContain(29);
+      if (locale === "de")
+        expect(formatChronicleEvent(open!, side, { cardPresentationsById: view.cardPresentationsById })).toEqual(view.show(open!));
+      const gap = { ...result!, stateVersionBefore: result!.stateVersionBefore + 1 };
+      expect(view.render([open!, gap], "full")).toContain(question);
       expect(result!.publicPayload.drawReplacementSourceDefinitionId).toBe(29);
       expect(publicChronicleCardDefinitionIds(result!)).toContain(29);
       const text = t("details.strategicPlanning", {
@@ -545,8 +608,18 @@ it.each(["mandatory_draw", "draw_card", "activated_card_ability", 500, 1154] as 
       if (locale === "de")
         expect(formatChronicleEvent(result!, side, { cardPresentationsById: view.cardPresentationsById })).toEqual(receipt);
       for (const mode of ["simple", "medium", "full"] as const) {
+        const asking = view.render([open!], mode);
+        expect(asking.split(question), asking).toHaveLength(2);
         const panel = view.render([open!, result!], mode);
         expect(panel.split(text), panel).toHaveLength(2);
+        expect(panel).not.toContain(question);
+        if (kind === "activated_card_ability" || typeof kind === "number") {
+          const cause = testCardTitle(typeof kind === "number" ? kind : 411, locale);
+          expect(asking).toContain(cause);
+          expect(panel).toContain(cause);
+          expect(asking).not.toContain(t("details.compactDraw", { amount: net }) + ".");
+        }
+        if (kind === 507) expect(view.renderMarkup([open!, result!], mode)).toContain('data-credit-amount="2"');
         if (kind === 1154) {
           expect(panel).toContain(t("details.orderedHqOnRdOffered", { source: testCardTitle(kind, locale), draw: "", count: 2 }));
           expect(() => view.show({ ...result!, publicPayload: {
@@ -556,7 +629,7 @@ it.each(["mandatory_draw", "draw_card", "activated_card_ability", 500, 1154] as 
         }
         if (kind === 500) expect(view.render([result!], mode)).toContain(testCardTitle(kind, locale));
       }
-      for (const id of drawn) expect(JSON.stringify(result)).not.toContain(id);
+      for (const id of drawn) expect(JSON.stringify([open, result])).not.toContain(id);
     });
   },
 );

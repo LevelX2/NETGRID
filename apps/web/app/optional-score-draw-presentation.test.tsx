@@ -78,11 +78,7 @@ it.each(
         `\\b${amount}\\s+${locale === "de" ? "Karten?" : locale === "fr" ? "cartes?" : "cards?"}\\b`,
         "i",
       );
-    const pendingText = {
-      de: /Auswahl.*noch offen/i,
-      en: /choice.*still pending/i,
-      fr: /choix.*en attente/i,
-    }[locale];
+    const pendingText = { de: /zur Auswahl/, en: /to choose from/, fr: /au choix/ }[locale];
     for (const view of [
       getPlayerView(scored, "corp"),
       buildMatchPlayerOffer(getPlayerView(scored, "corp")),
@@ -133,9 +129,7 @@ it.each(
             );
           } else {
             expect(event.publicPayload).toMatchObject({
-              corpDrawResultStatus: "awaiting_choice",
-              corpDrawResultSourceDefinitionId: 648,
-              corpDrawResultCount: actual,
+              corpDrawChoiceOpened: { sourceDefinitionId: 29, base: amount, count: actual, drawSourceDefinitionId: 648 },
             });
             expect(
               event.publicPayload.resolvedEffects ?? [],
@@ -173,7 +167,10 @@ it.each(
             } }, side, { translate, cardPresentationsById: presentations })).toThrow("chronicle_corp_draw_effect_unbound");
           }
           if (phase.completed) expect(item.title).not.toMatch(pendingText);
-          else expect(item.title).toMatch(pendingText);
+          else {
+            expect(item.title).toMatch(pendingText);
+            expect(item.title).toContain(presentations[29]!.title);
+          }
           for (const detailMode of ["simple", "full"] as const) {
             const html = renderToStaticMarkup(
               <IntlProvider
@@ -182,7 +179,7 @@ it.each(
                 timeZone="UTC"
               >
                 <ChroniclePanel
-                  events={[event]}
+                  events={getPlayerView(phase.state, side).publicEvents.slice(scored.eventLog.length)}
                   side={side}
                   cardDetailsById={{}}
                   cardPresentationsById={presentations}

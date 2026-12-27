@@ -1296,6 +1296,18 @@ export function formatSemanticChronicleEvent(
       payload.runBecameSuccessful ? "details.activatedRunCompleted" : "details.runEnded",
     ));
   if (operationAllocation) appendOutcome(operationAllocation);
+  const choice = payload.corpDrawChoiceOpened;
+  if (choice) {
+    const titleFor = (id: number) => requirePublicCardTitle(id, context.cardPresentationsById);
+    const title = titleFor(choice.sourceDefinitionId);
+    const source = choice.drawSourceDefinitionId ? titleFor(choice.drawSourceDefinitionId) + " · " + title : title;
+    const prompt = translate("details.corpDrawPending", { source, count: choice.count });
+    if (actionType === "mandatory_draw" || actionType === "draw_card") {
+      replaceTitle(prompt);
+      result.cardDefinitionId = choice.sourceDefinitionId;
+      result.cardTitle = title;
+    } else appendOutcome(prompt);
+  }
   const storedAccessTrash = storedAccessTrashChronicle(event,context);
   if (storedAccessTrash) appendOutcome(storedAccessTrash);
   const programmeDetails = runnerConnectionProgrammeChronicle(event, context);

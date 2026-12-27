@@ -1137,14 +1137,35 @@ die Wahl die handelnde Seite. Mit Zugkopf entfällt das eigene Präfix.
   vor der Ziehung.
   Belege in `chronicle.test.ts`, `optional-score-draw-presentation.test.tsx`,
   `corp-hand-discard-presentation.test.tsx` und `draw-run-alternatives-chronicle.test.ts`.
-- **09a offen** · Die Eröffnung der Ersatzauswahl außerhalb der Pflichtziehung,
-  weitere unterbrochene Ziehungen und die Zuordnung von Aktionen und Tönen
-  zu tatsächlichen Mengen mit 12.9c weiterprüfen.
+- **09a.3** · `corpDrawChoiceOpened` beschreibt die Ersatzauswahl für
+Pflichtziehung, Basisaktion und Karteneffekte gemeinsam. Die Frage nennt
+die öffentliche Quelle und die Anzahl zur Wahl stehender Karten. Der
+vorläufige Zieheffekt zählt erst mit der Auflösung. Der Verlauf entfernt
+nur die zugehörige Frage und bewahrt eigenständige Folgen wie die zwei
+Credits von 507. Bei einer Versionslücke bleibt die Frage bestehen.
+Eine Bindung an Quelle und Umfang der Neuordnung bewahrt den Ablauf von
+683. Bereits ausgeführte HQ-Bewegung (674), Wahl der Ziehung (697)
+und Installation mit Preis (707) bleiben von der Frage getrennt. Sobald
+die Ziehung begonnen hat, sind Installationsmenge und Preis fest. Rez und
+Abgang der alten Region bleiben bei 652 eigenständig sichtbar. Bei
+1252 folgt das neue Reparaturangebot auf die Ziehung. Zwei gleich große
+Ziehungen von 628 behalten jeweils ihre eigene Auswahl und Rücklage.
+Belege in `chronicle-detail-localization.test.ts`,
+`optional-score-draw-presentation.test.tsx`,
+`draw-run-alternatives-chronicle.test.ts`, `assembly-yard-seven-chronicle.test.ts`,
+`maintenance-window-chronicle.test.ts` und dem Engine-Test zu 1223.
+- **09a offen** · Weitere unterbrochene Ziehungen und die Zuordnung von
+Aktionen und Tönen zu tatsächlichen Mengen mit 12.9c weiterprüfen.
 - **12.9c.5b.5 offen** · Die übrigen direkten Wahlpfade verwenden in
   `projection.ts` noch `prepareEvent` und `describeChoice`. Die Erkennung
   der öffentlichen Ergebnisse schrittweise bei der jeweiligen Familie
   bündeln. Auch den Effektfilter und den Tonpfad in `useActionCueEvents.ts`
   vom zweiten Ereignisformatter lösen.
+  Als Gegenproben die Aktionen direkt vor dem Ziehersatz verwenden.
+  Im deutschen Direktaufruf fehlt bei der Wartung mit 1252 das Ziehangebot,
+  beim Run auf HQ mit 674 die Auswahl. Die Wertung von 697 und Aktivierung
+  von 707 zeigen dort nur den englischen Kartentitel und lassen die Wahl
+  aus. Die folgenden Ziehauswahlen selbst stimmen in beiden Aufrufen überein.
 
 ## Zuordnung der aufgelösten Effekte
 

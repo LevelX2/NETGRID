@@ -1356,12 +1356,16 @@ Grenze sowie die sichtbaren DE-/EN-/FR-Ergebnisse.
 Variable Ziehoptionen verwenden im selben `extra_draw`-Pfad ihren numerischen
 Wert, `metadata.amount` und den gemeinsamen lokalisierten Kartenzähler.
 Das funktioniert auch mit nummerierten Options-IDs. Öffentliche Ziehergebnisse
-verwenden den allgemeinen `draw_cards`-Record, einschließlich Null. Ein noch
-offener Ersatz veröffentlicht nur Quelle, beobachtete Menge und den Status
-`corpDrawResultStatus: awaiting_choice`; das Endergebnis folgt nach dem
-Transaktionsreceipt genau einmal. `corpDrawPublicProgress` wird von Anzeige
-und Sichtbarkeitsprüfung gemeinsam gelesen. Ein öffentlich belegter
-Zwischenschritt darf nicht wegen eines allgemeinen Choice-Textes verschwinden.
+verwenden den allgemeinen `draw_cards`-Record, einschließlich Null.
+Öffnet der Ziehersatz eine Auswahl, enthält `corpDrawChoiceOpened` die
+öffentliche Ersatzquelle, die Grundmenge und die Zahl der angebotenen
+Karten. Bei `public_draw_result` ist auch die ursprüngliche Quelle
+gebunden. Kartenidentitäten und Reihenfolge bleiben privat.
+Ein mit `awaitingCorpDrawChoice` markierter Zieheffekt der auslösenden
+Aktion ist noch kein Endergebnis. Weitere Folgen wie ein Creditgewinn
+bleiben sichtbar. Die gebundene Antwort löst die Frage im direkten
+Verlauf ab. Erst dann zeigt die Chronik die tatsächliche Ziehung mit
+Rücklage. Bei unterbrochenem Verlauf bleibt der Zwischenstand erhalten.
 `optional-score-draw-presentation.test.tsx` prüft alle Mengen 0 bis 3 mit und
 ohne Ziehersatz, beide Sichten, DE/EN/FR, native und nummerierte Menüs sowie
 die tatsächlich gerenderte Chronik in beiden Detailmodi.

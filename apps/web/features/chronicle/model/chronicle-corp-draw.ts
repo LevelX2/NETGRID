@@ -23,26 +23,11 @@ export function corpDrawReplacement(p: PublicEventPayload) {
       count === base + extra && net === count - 1 &&
       p.bottomedCardCount === 1 && p.destinationZone === "rd_bottom" &&
       (!p.corpRdReorderDrawResolved || p.corpRdReorderDrawnCount === net) &&
+      (p.upgradeBuildStatus === undefined || (p.upgradeBuildStatus === "complete" && p.upgradeBuildDrawCount === net)) &&
       (!p.corpDiscardSelectionStarted || p.corpDiscardDrawnCount === net) &&
       (p.orderedHqOnRdStatus !== "offered" || p.orderedHqOnRdDrawnCount === count) &&
       (!p.corpMandatoryDraw || (p.corpMandatoryDrawCompleted === true && p.sourceDefinitionId === id &&
         p.corpMandatoryTotalBaseDrawCount === base && p.corpHqCountBefore !== undefined &&
         p.corpHqCountAfter === p.corpHqCountBefore + net)))
     return { id, base, extra, count, net };
-}
-
-/** Shared by the result formatter and event visibility; never infer meaning from text. */
-export function corpDrawPublicProgress(payload: Record<string, unknown>) {
-  if (payload.corpDrawResultStatus === undefined) return;
-  const sourceDefinitionId = payload.corpDrawResultSourceDefinitionId,
-    drawnCount = payload.corpDrawResultCount;
-  if (
-    payload.corpDrawResultStatus !== "awaiting_choice" ||
-    !isCardDefinitionId(sourceDefinitionId) ||
-    typeof drawnCount !== "number" ||
-    !Number.isSafeInteger(drawnCount) ||
-    drawnCount < 0
-  )
-    throw Error("chronicle_corp_draw_progress_unbound");
-  return { sourceDefinitionId, drawnCount };
 }

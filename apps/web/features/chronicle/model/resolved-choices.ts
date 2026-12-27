@@ -56,7 +56,7 @@ export function hasCreditDecision({ publicPayload: p, receiptOrder, creditGainSt
 export function hasChoiceSummary(event: PublicGameEvent) {
   const p = event.publicPayload;
   if (hasProgramOrAccessChoice(event) || p.scoredAgendaStartDrawDecision !== undefined ||
-      p.strategicPlanningGroupChoiceResolved === true) return true;
+      p.corpDrawChoiceOpened || p.strategicPlanningGroupChoiceResolved === true) return true;
   return p.handDiscardStatus !== undefined || p.tagRemovalStatus !== undefined ||
     p.upgradeExchangeStatus !== undefined || p.advancementCounterChoiceOpened === true ||
     p.advancementCounterChoiceResolved === true || p.corpStartOverloadAdvancePaid === true ||
@@ -71,6 +71,7 @@ export function reportedChoiceEffect(
   const p = event.publicPayload;
   if (e.visibility !== "public" || !isCardDefinitionId(e.sourceDefinitionId))
     return false;
+  if (e.kind === "draw_cards" && e.awaitingCorpDrawChoice) return true;
   if (e.kind === "draw_cards" && p.corpDrawResultEffectId !== undefined)
     return corpDrawResultEffect(p)?.effectId === e.effectId;
   if (e.reason === "access_effect" && p.accessAdvancementCost !== undefined) {

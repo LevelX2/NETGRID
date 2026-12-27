@@ -257,8 +257,7 @@ it("declines safely on empty R&D while an accepted draw loses; replaced drawing 
   let state = choose(roll(f.state), "draw_1");
   expect(state.pendingCorpDraw).toBeDefined();
   expect(state.eventLog.at(-1)!.publicPayload).toMatchObject({
-    corpDrawResultStatus: "awaiting_choice",
-    corpDrawResultCount: 2,
+    corpDrawChoiceOpened: { sourceDefinitionId: 29, base: 1, count: 2, drawSourceDefinitionId: 1223 },
   });
   state = choose(state, state.pendingChoice!.options[0]!.id);
   expect(state.eventLog.at(-1)!.publicPayload.resolvedEffects).toContainEqual(

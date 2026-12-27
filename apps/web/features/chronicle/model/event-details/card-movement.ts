@@ -233,8 +233,8 @@ export function upgradeAndScoreBuildDetail(
     return say(
       status === "choice"
         ? "upgradeBuildNext"
-        : status === "drawing"
-          ? "upgradeBuildDrawing"
+        : status === "drawing" || p.strategicPlanningGroupChoiceResolved
+          ? "upgradeBuildPlacement"
           : status === "installed"
             ? "upgradeBuildInstalled"
             : "upgradeBuildComplete",
@@ -268,7 +268,7 @@ export function upgradeAndScoreBuildDetail(
       return say("scoreBuildDrawn", {
         amount: known(n("scoreBuildDrawCount")),
       });
-    if (status === "drawing") return say("scoreBuildDrawing");
+    if (status === "drawing") return say("scoreBuildDrawChosen");
     if (status === "installed")
       return say("scoreBuildInstalled", {
         amount: known(n("scoreBuildCreditsPaid")),

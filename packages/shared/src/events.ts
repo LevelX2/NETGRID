@@ -76,6 +76,8 @@ export type ResolvedGameEffect<Id extends string | number = string> = {
   effectId: Id;
   /** Produced during the next turn's opening within the same action. */
   atTurnStart?: true;
+  /** A replacement still holds these cards for a private selection. */
+  awaitingCorpDrawChoice?: true;
   kind: ResolvedGameEffectKind;
   visibility: EventVisibilityClass;
   side?: Side;
@@ -788,6 +790,12 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   corpMandatoryDrawCompleted?: boolean;
   corpMandatoryCardCount?: number;
   corpMandatoryTotalBaseDrawCount?: number;
+  corpDrawChoiceOpened?: {
+    sourceDefinitionId: CardDefinitionId;
+    count: number;
+    base: number;
+    drawSourceDefinitionId?: CardDefinitionId;
+  };
   drawReplacementSourceDefinitionId?: CardDefinitionId;
   strategicPlanningGroupDrawnCardCount?: number;
   /** Event-local public draw receipt already accounted for by a replacement or discard choice. */

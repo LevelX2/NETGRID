@@ -1,22 +1,11 @@
 import type { EventFacts, EventDraft } from "./event-facts";
-import { corpDrawPublicProgress } from "./chronicle-corp-draw";
-import { cardCountText, phrase } from "./wording";
+import { phrase } from "./wording";
 
 export function describeRemainingChoice(
   facts: EventFacts,
   item: EventDraft,
 ): boolean {
-  const { payload, titleForDefinitionId, subject, mergedCardResolverEffect } =
-    facts;
-  const progress = corpDrawPublicProgress(payload);
-  if (progress) {
-    const source = titleForDefinitionId(progress.sourceDefinitionId);
-    if (!source) throw Error("chronicle_corp_draw_source_missing");
-    item.category = "card";
-    item.visibility = "public";
-    item.title = `${source}: ${subject} — ${cardCountText(progress.drawnCount)} gezogen; die anschließende Auswahl ist noch offen.`;
-    return true;
-  }
+  const { subject, mergedCardResolverEffect } = facts;
   if (mergedCardResolverEffect && mergedCardResolverEffect.suffix) {
     item.category = "card";
     item.title = phrase(

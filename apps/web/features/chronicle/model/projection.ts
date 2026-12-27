@@ -27,7 +27,6 @@ import {
 } from "./chronicle-access-trash";
 import { accessPositionFromPayload } from "../../actions/access-progress";
 import { cardDefinitionIdValue } from "../../cards/card-definition-id";
-import { corpDrawPublicProgress } from "./chronicle-corp-draw";
 import { hasChoiceSummary, ownOutcomes } from "./resolved-choices";
 import { prepareEvent } from "./event-facts";
 import { describeChoice } from "./actions";
@@ -390,7 +389,6 @@ export function shouldSuppressChronicleEventItem(
     )
       return false;
     if (typeof payload.runnerRdInspectionDecision === "string") return false;
-    if (corpDrawPublicProgress(payload)) return false;
     if (
       payload.orderedHqOnRdStatus === "placed" ||
       payload.runnerPublicZoneResult

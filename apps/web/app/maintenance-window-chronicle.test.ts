@@ -5,6 +5,7 @@ import {
   activation,
   submit,
 } from "../../../tests/cards/acquisition-removal/fixture";
+import { presentation } from "../test-utils/chronicle-run-start";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { engineCardByDefinitionId } from "@netgrid/cards/engine";
 import { applyAction, getLegalActions, getPlayerView } from "@netgrid/engine";
@@ -40,6 +41,7 @@ import {
   corpFixture,
   toRunner,
   chooseCards,
+  choose,
   apply as applyFixture,
   offer as fixtureOffer,
 } from "../../../tests/maintenance-window/repair-reactive-group/fixture";
@@ -176,11 +178,12 @@ describe("Maintenance Window ability chronicle", () => {
           : count === 0
             ? "hqBottomZero"
             : count === "pending"
-              ? "hqBottomDrawPending"
+              ? "hqBottomMoved"
               : "hqBottomUsed";
+      const done = count === "pending" ? choose(after, after.pendingChoice!.options[0]!.id) : undefined;
       for (const locale of ["de", "en", "fr"] as const)
         for (const side of ["corp", "runner"] as const) {
-          const ctx = context(locale),
+          const ctx = presentation(cards, locale, side),
             subject = ctx.translate(
               side === "corp" ? "actor.you" : "actor.corp",
             ),
@@ -200,18 +203,19 @@ describe("Maintenance Window ability chronicle", () => {
             corpHqBottomUsed: count !== "pass",
             corpHqBottomDrawPending: count === "pending",
           });
-          const result = formatChronicleEvent(
-            publicResult,
-            side,
-            ctx,
-          );
-          expect(result.title).toBe(
-            ctx.translate(`details.${key}`, {
-              subject,
-              source,
-              count: count === "pending" ? 1 : count === "pass" ? 0 : count,
-            }),
-          );
+          const result = ctx.show(publicResult);
+          const movement = ctx.translate(`details.${key}`, { subject, source, count: moved });
+          if (done) {
+            const question = ctx.translate("details.corpDrawPending", {
+              source: ctx.cardPresentationsById[29]!.title, count: moved + 1,
+            });
+            expect(result.title).toBe(movement + " " + question);
+            const end = getPlayerView(done, side).publicEvents.at(-1)!;
+            const panel = ctx.render([publicResult, end], "full");
+            expect(panel).toContain(movement);
+            expect(panel).not.toContain(question);
+            expect(panel).toContain(ctx.show(end).title);
+          } else expect(result.title).toBe(movement);
           expect(result.title).not.toMatch(/unknown|inconnu|unbekannt/u);
         }
       assertReplay(before, after);
