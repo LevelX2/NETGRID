@@ -74,7 +74,7 @@ export function chronicleAccessOutcomePlan(
       ...(position ?? { number: 1, total: 1 }),
       ...(serverLabel ? { serverLabel } : {}),
     };
-    if (!hasAccessInstalledTrashResult(accessPayload))
+    if (!accessPayload.accessRigTrash && !hasAccessInstalledTrashResult(accessPayload))
       suppressedAccessEventIds.add(pendingAccess.eventId);
     pendingAccess = undefined;
   }
@@ -294,6 +294,7 @@ export function shouldSuppressChronicleEventItem(
     typeof payload.automaticDamagePrevention === "string" ||
     typeof payload.deckHostSourceDefinitionId === "number" ||
     typeof payload.deckHostSwitchOpenedDefinitionId === "number" ||
+    payload.accessRigTrash !== undefined ||
     payload.deckHostDepartures !== undefined ||
     typeof payload.tagShieldWindowDefinitionId === "number" ||
     typeof payload.tagShieldDefinitionId === "number" ||

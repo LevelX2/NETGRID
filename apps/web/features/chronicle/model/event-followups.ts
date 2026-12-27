@@ -1,4 +1,5 @@
 import type { PublicGameEvent } from "@netgrid/shared";
+import { accessRigItem } from "./access-rig-trash";
 import { deckDepartureItems } from "./chronicle-deck-host";
 import { fortSequenceOutcome } from "./fort-sequence";
 import { runEndBonusOffer } from "./reserved-run-start";
@@ -21,8 +22,12 @@ const followups = [
   ["trace_hardware", traceHardwareOpening],
 ] as const;
 
+// These primary results already occupy the timeline's action row. Live
+// notices also need them when the action itself belongs to the access modal.
+const liveNotices = [["access_rig_trash", accessRigItem], ...followups] as const;
+
 export function isEventFollowup(actionType: string) {
-  return followups.some(([type]) => type === actionType);
+  return liveNotices.some(([type]) => type === actionType);
 }
 
 export function eventFollowups(
@@ -31,8 +36,10 @@ export function eventFollowups(
   translate?: ChronicleTranslate,
   groupServerId?: string | null,
   next?: PublicGameEvent,
+  surface: "timeline" | "live" = "timeline",
 ) {
-  return followups.flatMap(([actionType, present]) => {
+  const presenters = surface === "live" ? liveNotices : followups;
+  return presenters.flatMap(([actionType, present]) => {
     const result = present(event, cards, translate, groupServerId, next);
     const items = !result ? [] : Array.isArray(result) ? result : [result];
     return items.map(item => ({ actionType, item }));

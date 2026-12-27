@@ -40,6 +40,7 @@ const COUNTER_TYPES = new Set([
   "bit",
   "virus",
   "power",
+  "emergency_power",
   "credit",
   "recurring",
   "shell",

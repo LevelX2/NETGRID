@@ -562,6 +562,9 @@ export function applyBadPublicityRunAftermath(
       Math.max(0, Math.floor(run.liberatedBlackOpsAgendaCount ?? 0)) *
         aftermath.badPublicityPerLiberatedAgendaSubtype.amount;
     if (legalAction) {
+      if (tagsAdded > 0) recordRunEndOutcome(host.state, legalAction, {
+        runEndTagSourceDefinitionId: aftermath.sourceDefinitionId,
+      });
       legalAction.payload = {
         ...(legalAction.payload ?? {}),
         tagsAdded,
@@ -602,7 +605,9 @@ export function applyBadPublicityRunAftermath(
   if (legalAction) {
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
-      sourceDefinitionId: aftermath.sourceDefinitionId,
+      // Keep the action's own source. The run aftermath identifies its source on the effect.
+      ...(legalAction.payload?.sourceDefinitionId === undefined
+        ? { sourceDefinitionId: aftermath.sourceDefinitionId } : {}),
       badPublicityAdded:
         Math.max(
           0,

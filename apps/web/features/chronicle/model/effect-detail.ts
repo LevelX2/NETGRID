@@ -1,3 +1,4 @@
+import { installedTrashProtection } from "./access-rig-trash";
 import { publicAccessConsequence } from "./effect-outcomes";
 import { leavePlayPayment } from "./leave-play-payment";
 import { chronicleOrderedProgramHostOutcome } from "./ordered-program-host-outcome";
@@ -994,21 +995,10 @@ export function chronicleEffectDetail(
       "danger",
     );
   }
-  if (effect.kind === "return_installed_hardware_instead_of_trash") {
+  const protection = installedTrashProtection(effect);
+  if (protection) {
     const target = publicCardTitle(effect.targetCardDefinitionId, catalog);
-    return say(
-      target ? "licenseHardwareReturned" : "licenseHiddenHardwareReturned",
-      { source, ...(target ? { target } : {}) },
-      "economy",
-    );
-  }
-  if (effect.kind === "prohibit_installed_runner_trash") {
-    const target = publicCardTitle(effect.targetCardDefinitionId, catalog);
-    return say(
-      target ? "installedTrashProhibited" : "hiddenInstalledTrashProhibited",
-      { source, ...(target ? { target } : {}) },
-      "danger",
-    );
+    return say(target ? protection.key : protection.hidden, { source, ...(target ? { target } : {}) }, protection.category);
   }
   if (effect.kind === "corp_hq_install_sequence") {
     return say(

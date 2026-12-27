@@ -269,6 +269,9 @@ export function deriveOpponentActionCues(
       input.translate,
     ).filter(item => item.visibility === "public" &&
       (item.impact !== undefined || item.encounterTaxStatus !== undefined));
+    // The access notice replaces the primary cue, never independent run-end effects.
+    const accessNotice = payload.accessRigTrash !== undefined;
+    if (accessNotice && !forcedEffectCueItems.length) return [];
     // A public tag result belongs either to its own effect or to the action.
     const actionTags = forcedEffectCueItems.some(item => item.impact?.kind === "tag_gain")
       ? 0
@@ -405,7 +408,7 @@ export function deriveOpponentActionCues(
       ...(traceTagOutcome ? { traceTagOutcome } : {}),
     };
     const omitActionCue =
-      entryOnly || item.coveredByEncounterTax || technicalRezPassEvent(actionType, payload);
+      accessNotice || entryOnly || item.coveredByEncounterTax || technicalRezPassEvent(actionType, payload);
     const effectCues = forcedEffectCueItems.map(
       (effectItem): OpponentActionCue => {
         const tags = effectItem.impact?.kind === "tag_gain" ? effectItem.impact.amount : 0;
@@ -483,7 +486,7 @@ export function deriveOpponentActionCues(
       return cues;
     const cards = input.contextByEventId?.[event.eventId]?.cardPresentationsById;
     for (const { item, actionType } of eventFollowups(
-      event, cards, input.translate, undefined, presentationEvents[index + 1],
+      event, cards, input.translate, undefined, presentationEvents[index + 1], "live",
     )) {
       cues.push({
         cueId: cueKey(input.viewerSide, event, item.id),

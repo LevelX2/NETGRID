@@ -527,6 +527,8 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   runSpendLimitRequest?: PublicRunLocation & PublicRunRootSource &
     ({ kind: "automatic" | "enforce" } | { kind: "rez"; rezCost: number });
   runSpendLimitDeclaration?: PublicRunLocation & PublicRunRootSource & { amount: number };
+  /** Public run source of tags actually received, independent of the action ending the run. */
+  runEndTagSourceDefinitionId?: CardDefinitionId;
   /** Run-end core damage, then repayment hits. With another damage source
    * the general fields belong to the separate action in the specified order. */
   runEndDamagePosition?: "only" | "beforeActionDamage" | "afterActionDamage";

@@ -92,12 +92,71 @@ export function jukeboxTrace(
   return { initial, chosen, paid, result };
 }
 
-function accessRig(initial: ReturnType<typeof roundhouseStart>["state"]) {
-  let state = apply(initial, "runner", a => a.type === "start_run" && a.payload?.serverId === "r1");
+function accessRig(initial: ReturnType<typeof roundhouseStart>["state"], news = false) {
+  if (news) addRunnerHandCard(initial, "news", 171);
+  let state = apply(initial, "runner", a => a.payload?.serverId === "r1" &&
+    (news ? a.type === "play_event" && a.source === "news" : a.type === "start_run"));
   while (!state.pendingChoice && getLegalActions(state, state.activeSide).some(a =>
       a.type === "continue_run" || a.type === "decline_rez"))
     state = apply(state, state.activeSide, a => a.type === "continue_run" || a.type === "decline_rez");
   return apply(state, "runner", a => a.type === "access_card");
+}
+
+export function heldRigTrash(automatic: boolean) {
+  const { state: initial } = roundhouseStart({ removal: true });
+  addRunnerHandCard(initial, "hardware", 344);
+  installRunnerHardwareForTest(initial, 344);
+  if (automatic) {
+    addRunnerHandCard(initial, "automatic", 1296);
+    installRunnerResourceForTest(initial, 1296);
+  }
+  initial.reinforcedWindowHold = { runner: true };
+  const opened = accessRig(initial);
+  return { initial, opened, result: applyChoice(opened, "runner", "pass") };
+}
+
+export function protectedRigBackup() {
+  const { state } = roundhouseStart({ removal: true });
+  const program = installRunnerProgramForTest(state, 257);
+  addRunnerHandCard(state, "drive", 343);
+  const drive = installRunnerHardwareForTest(state, 343);
+  addRunnerHandCard(state, "power", 1325);
+  setCardCounterForTest(state, installRunnerHardwareForTest(state, 1325), "emergency_power", 3);
+  const initial = accessRig(state, true);
+  initial.run!.encounteredBlackIceCount = 1;
+  const pass = applyChoice(initial, "runner", "pass");
+  const select = (s: typeof initial) => applyChoice(s, "runner", s.pendingChoice!.options.find(o => o.id !== "pass")!.id);
+  const protectedDrive = applyChoice(select(pass), "runner", drive);
+  return { initial, result: applyChoice(select(protectedDrive), "runner", program) };
+}
+
+export function rigTrashProtection(
+  source: 250 | 343 | 398 | 712 | 1182 | 1325, hidden?: "target" | "source", extra?: 1325 | 1296 | 171,
+) {
+  const { state: initial } = roundhouseStart({ removal: true });
+  initial.runner.credits = 40;
+  const program = installRunnerProgramForTest(initial, 257);
+  if (hidden === "target") initial.cardInstances[program]!.faceup = false;
+  addRunnerHandCard(initial, "protection", source);
+  const card = source === 1325 || source === 343 ? installRunnerHardwareForTest(initial, source) :
+    source === 398 ? installRunnerResourceForTest(initial, source) : installRunnerProgramForTest(initial, source);
+  if (hidden === "source") initial.cardInstances[card]!.faceup = false;
+  if (source === 1325) setCardCounterForTest(initial, card, "emergency_power", 3);
+  if (extra === 1325) {
+    addRunnerHandCard(initial, "power", extra);
+    setCardCounterForTest(initial, installRunnerHardwareForTest(initial, extra), "emergency_power", 3);
+  }
+  if (extra === 1296) {
+    addRunnerHandCard(initial, "hardware", 344);
+    installRunnerHardwareForTest(initial, 344);
+    addRunnerHandCard(initial, "automatic", extra);
+    installRunnerResourceForTest(initial, extra);
+  }
+  const opened = accessRig(initial, extra === 171);
+  const option = opened.eventModificationWindow!.candidates.find(c => c.sourceRef.instanceId === card)!;
+  const selecting = applyChoice(opened, "runner", option.candidateId);
+  const protectedCard = applyChoice(selecting, "runner", program);
+  return { initial, opened, selecting, protectedCard };
 }
 
 export function rigTrashJukebox(concealed: boolean) {

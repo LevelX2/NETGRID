@@ -1,3 +1,4 @@
+import { runnerCorpTrashProhibition } from "../install/runner-corp-trash-prohibition";
 import { recordAccessRigTrash } from "../access/rig-trash-receipt";
 import { queueRunEndAfterPrevention } from "../run/run-end-after-prevention";
 import { beginTraceHardwareTrash, recordTraceHardwarePrevention } from "../trace/hardware-trace";
@@ -28,6 +29,7 @@ import {
   damageTypePayload,
   definitionFor,
   hasEventModificationConflict,
+  runnerInstalledCardIds,
   numberPayload,
   spendCorpAgendaPointCost,
   spendCredits,
@@ -39,6 +41,7 @@ import {
   resolveAddTagImminentEvent,
   resolveDamageImminentEvent,
   publicTrashTargetDefinitionIds,
+  trashTargetIdsFromEvent,
   resolveRunnerInstalledTrashImminentEvent,
   setDamagePayload,
 } from "./damage-event-resolution";
@@ -121,7 +124,12 @@ function eventModificationPublicContext(
             : {}),
         }
       : {};
-  const ids = String(event.payload.targetCardIds).split(",").filter(Boolean);
+  const targets = trashTargetIdsFromEvent(event);
+  // A spent prevention source may itself have been targeted. The pending
+  // public decision covers neither it nor automatically protected hardware.
+  const installed = event.accessRigTrashOrigin && new Set(runnerInstalledCardIds(state));
+  const ids = installed ? targets.filter(id =>
+    installed.has(id) && !runnerCorpTrashProhibition(state, id, event.controller)) : targets;
   const cause = event.traceHardwareOrigin?.sourceDefinitionId ?? event.accessRigTrashOrigin?.sourceDefinitionId ??
     (source?.faceup === true && event.source.definitionId === source.definitionId
       ? source.definitionId : undefined);
@@ -1131,6 +1139,10 @@ export function resolveEventModificationChoice(
       )
     )
       throw new Error("Ein Trash-Prevention-Ziel ist nicht mehr legal.");
+    const selectedProtection = {
+      preventedTrashCount: preventedTrashTargetIds.length,
+      preventedPublicCardDefinitionIds: publicTrashTargetDefinitionIds(state, event, preventedTrashTargetIds),
+    };
     const preventionCostPayload = applyRuntimeTrashPreventionCost(
       state,
       candidate,
@@ -1191,11 +1203,12 @@ export function resolveEventModificationChoice(
         legalAction,
         {
           ...basePayload,
+          // The next window threatens only the still pending physical targets.
+          ...eventModificationPublicContext(state, remainingEvent),
           eventModificationDecision: "apply",
           eventModificationOutcome: "next_window_opened",
           sourceDefinitionId: candidate.sourceRef.definitionId!,
-          preventedTrashCount: preventedTrashTargetIds.length,
-          preventedPublicCardDefinitionIds: publicTrashTargetDefinitionIds(state, event, preventedTrashTargetIds),
+          ...selectedProtection,
           trashedCount: 0,
           ...preventionCostPayload,
         },
@@ -1216,7 +1229,9 @@ export function resolveEventModificationChoice(
         summary.trashedCount === 0 ? "prevented" : "partially_prevented",
       candidateId: candidate.candidateId,
       originalAmount: summary.originalCount,
-      preventedTrashCount: summary.preventedCount,
+      // The resolution total also includes automatic prohibitions. Their
+      // own public effects name the source, independently of this decision.
+      ...(event.accessRigTrashOrigin ? selectedProtection : { preventedTrashCount: summary.preventedCount }),
       trashedCount: summary.trashedCount,
       sourceKind: candidate.sourceRef.kind,
       ...(candidate.sourceRef.definitionId

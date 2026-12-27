@@ -547,9 +547,43 @@ Halter. Eine regulär verdeckte Installation von 245 ist nicht belegt.
 Paar aus Halter und Programm setzt zwei sichtbare Karten voraus. Auch
 ohne Namen bleibt der tatsächliche Programmverlust im Ergebnis erhalten.
 
-Die bisherige Zugriffszeile
-verwechselt die Anzahl der Ziele mit Entwicklungsmarkern und nennt nur
-Programme. Die Anzeige folgt in 04a.12.4g.4e.2c.2a.3.
+**Anzeige des gemischten Verlusts (04a.12.4g.4e.2c.2a.3).** Die Chronik
+und die Live-Hinweise verwenden `accessRigItem` für die Programmwahl,
+Schutzentscheidungen und die tatsächlichen Verluste. Nur die beiden
+Kartentypen im Verlustbeleg bestimmen die Anzahlen. Die Ablage und das
+Entfernen aus dem Spiel bleiben getrennt. Das Fort entfällt nur bei der
+passenden sichtbaren Run-Überschrift. Der eigenständige Hinweis zum
+Deckhalter nennt die einzelnen Decks. Bei Programmen nennt der Verlust
+den unmittelbaren Halter. Die allgemeine Trashmeldung und eine zusätzliche
+Meldung desselben Programmabgangs entfallen. Unabhängige Folgen bleiben
+erhalten. Der Beleg zur öffentlichen Entfernung aus dem Spiel mit einem
+unabhängigen Programmabgang ist eine synthetische Anzeigeprobe.
+
+`rigTrashProtection` prüft das Opfern der Schutzkarte (250), Rücknahme
+auf die Hand (1182), Zahlung und Überlastung (712), Sicherungsverzicht
+und leere Auswahl (343) sowie die Notstrommarker und das spätere Runende
+(1325). Bei einer weiteren Schutzrunde stammen Zielzahl und sichtbare
+Namen aus dem verbleibenden Ereignis. Eine zuvor geschützte Karte ist
+kein Ziel dieser Folgefrage. Das gilt auch für eine als Kosten geopferte
+Schutzkarte (250 vor 1325). Die Auswahl und der gewährte Schutz werden
+von automatisch geschützter Hardware getrennt (398 neben 1296). Bei
+diesem Zugriff geben die Felder `preventedTrashCount` und
+`preventedPublicCardDefinitionIds` bei `apply` nur die Ziele der
+gewählten Quelle an. Künstlich verdeckte Ziele und eine bis zur
+Zielwahl verdeckte Schutzquelle prüfen die Sichtgrenze. Die Live-Hinweise
+behalten die öffentliche Zugriffsquelle, auch wenn der Zugriff selbst
+bereits im Zugriffsfenster steht. Sie lösen keinen zweiten Ton aus.
+Beim erfolgreichen Run mit 171 und Schutz durch 1325 bleiben die zwei
+Tags ein eigener öffentlicher Eintrag mit einem Live-Hinweis und einem
+Ton. `runEndTagSourceDefinitionId` bindet die tatsächlich erhaltenen
+Tags an die gespielte Run-Karte. Bezahlen und Ablehnen des zweiten
+Schutzes ändern diese Quelle nicht. Ein kontrolliert gesetzter
+Begegnungszähler für schwarzes ICE prüft zusätzlich die gleichzeitige
+schlechte Publicity ab der offenen Schutzfrage, auch bei der Sicherung
+durch 343 nach Schutz des Laufwerks. Der Effekt der Run-Karte behält
+seine eigene Quelle. Ein verstärktes Fenster kann nur den Pass anbieten.
+Bei vollständig geschützter Hardware bleibt der Fensterhinweis neutral
+und nennt keine bedrohte Karte.
 
 **Separate Regelfrage zu automatischem Hardwareschutz.** Bei 1296
 (Lylewood) und 1298 (EBM License) erledigt

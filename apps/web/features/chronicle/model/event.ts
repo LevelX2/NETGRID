@@ -1,4 +1,5 @@
 import { hasCreditDecision, hasBeforeAccessDecision, type ChoiceEvent } from "./resolved-choices";
+import { accessRigItem } from "./access-rig-trash";
 import { traceHardwareSelection } from "./trace-hardware";
 import { cardRunOpening } from "./card-run-opening";
 import { isNegativeBreakerTrash } from "./accessed-ice-installation";
@@ -23,6 +24,8 @@ export function formatChronicleEvent(
   side: ChronicleViewer,
   context: Omit<ChronicleContext, "side"> = {},
 ): ChronicleItem {
+  const rig = accessRigItem(event, context.cardPresentationsById, context.translate, context.runGroupServerId);
+  if (rig) return rig;
   const hardware = traceHardwareSelection(event, context);
   if (hardware) return hardware;
   const opening = context.translate ? undefined : cardRunOpening(event);

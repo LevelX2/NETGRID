@@ -442,7 +442,8 @@ export function tagGainChronicleItem(
     drawTaxTagsAdded > 0;
   const sourceDefinitionId = drawTaxOnly
     ? undefined
-    : (cardDefinitionIdValue(payload.sourceDefinitionId) ??
+    : (payload.runEndTagSourceDefinitionId ??
+      cardDefinitionIdValue(payload.sourceDefinitionId) ??
       cardDefinitionIdValue(payload.cardDefinitionId) ??
       cardDefinitionIdValue(payload.traceAutoSuccessSourceDefinitionId));
   const primarySourceTitle = drawTaxOnly

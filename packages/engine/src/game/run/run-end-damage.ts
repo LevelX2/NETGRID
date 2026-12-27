@@ -3,7 +3,8 @@ import {
   type GameState, type LegalAction, type PublicEventPayload,
 } from "@netgrid/shared";
 
-type Outcome = Pick<PublicEventPayload, "runEndCoreDamage" | "runCreditRepayment" | "runEndDamagePosition">;
+type Outcome = Pick<PublicEventPayload,
+  "runEndTagSourceDefinitionId" | "runEndCoreDamage" | "runCreditRepayment" | "runEndDamagePosition">;
 
 // A turn continuation may finish the run on a different action. The transition
 // state binds both stages until buildEvent projects them, without a replay flag.
@@ -12,7 +13,7 @@ const results = new WeakMap<GameState, { outcome: Outcome; priorDamage: boolean 
 export function recordRunEndOutcome(
   state: GameState,
   action: LegalAction | undefined,
-  part: Pick<Outcome, "runEndCoreDamage" | "runCreditRepayment">,
+  part: Omit<Outcome, "runEndDamagePosition">,
 ) {
   const existing = results.get(state);
   if (existing) {

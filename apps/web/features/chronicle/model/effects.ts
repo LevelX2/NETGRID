@@ -1,3 +1,4 @@
+import { reportedRigEffect } from "./access-rig-trash";
 import { eventFollowups } from "./event-followups";
 import { activatedRun } from "./activated-run";
 import { isNegativeBreakerTrash, negativeBreakerTrashText } from "./accessed-ice-installation";
@@ -95,6 +96,7 @@ export function formatChronicleEffectItems(
       effect.effectId !== endTurnTrashId &&
       effect.effectId !== reserveEffectId &&
       !paidReserves?.some((source) => source.effectId === effect.effectId) &&
+      !reportedRigEffect(payload, effect) &&
       !(translate && reportedChoiceEffect(event, effect)) &&
       !(
         payload.eventModificationWindowOpened === true &&
