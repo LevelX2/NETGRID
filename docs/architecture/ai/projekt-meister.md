@@ -4,18 +4,25 @@ Stand 27.12.2026 · Führender Projektplan · Ausgangsstand `073a5fd7fd`
 
 ## Arbeitsstand
 
-**Nächste Entscheidung nach B2.** Oldboy bleibt die Voreinstellung,
-Maestro H die Versuchsvariante. Wir prüfen, ob H beim
-[Vergleich zweier Geldzüge](#geldzug-und-schutz-von-hq) einen
-Schutzvorteil annimmt, der bis zum nächsten Angriff wieder entfällt.
-Parallel dazu ziehen wir den [Versuch zur Stellungsprognose](#stellungsprognose-ohne-eingriff)
-vor. Beide Untersuchungen können mit einem negativen Ergebnis enden.
-Für eine Übernahme zählt eine bessere Wahl in frei gespielten Partien.
+**Zwischenentscheidung nach B2.** Oldboy bleibt die Voreinstellung,
+Maestro H die Versuchsvariante. Der [Versuch zum Geldzug](meister-geldzuege.md)
+prüft, ob der geschätzte Schutz von HQ bis zum ersten Runner-Fenster
+erhalten bleibt. Die [Stellungsprognose](meister-stellungsprognose.md)
+misst separat, wie gut sich Sieger vor freien Entscheidungen vorhersagen
+lassen. Beide Versuche verwenden eigene Entwicklungsstarts auf dem
+Spielstand `644be6a61c`.
+
+**Geldzüge, Schritte 1 bis 4.** Die untersuchte Variante bleibt
+ausgeschaltet. In neun neuen Fällen brachte die Operation sechsmal
+mehr freie Credits, jeweils bei höherer geschätzter Gefahr. Bei zwei
+tatsächlichen Eingriffen der Variante wechselte der Sieger je einmal
+zugunsten der Corp und des Runners. Es folgt keine große
+Bestätigungsserie für diese Änderung.
 
 Die [Zusammenarbeit mit First Blood](#zusammenarbeit-mit-first-blood)
 betrifft die Herkunft des Deckwissens, die Vorschau und die Planung über
-den Gegnerzug hinweg. C3 und die erste Stellungsprognose können unabhängig
-von weiteren First-Blood-Paketen beginnen.
+den Gegnerzug hinweg. Die beiden Versuche kommen mit den vorhandenen
+Auskunftsfunktionen aus.
 
 Die beiden Fachreviews vom 27.12.2026 prüfen Spielstärke sowie Architektur
 und Abschluss. Ihre Gegenproben und der Abgleich mit Claude liegen lokal
@@ -74,8 +81,8 @@ verpasster Gelegenheiten.
 | --- | --- | --- |
 | [Paket 1 · A0, A2 bis A5](#paket-1--entscheidungen-sichtbar-machen) | Gründe für fehlende und verworfene Angebote lassen sich bis zur ausgeführten Aktion verfolgen. | A0 und A2 bis A5 abgeschlossen |
 | [Paket 1 · B1 und B2](#phase-b--ursachen-messen) | Bericht über sechs Fragen und Vergleich von Oldboy und Maestro H auf denselben Starts. | B1 und B2 ausgewertet, 79 von 80 Paaren vollständig |
-| [C3 · Geldzüge](#geldzug-und-schutz-von-hq) | Rechtzeitige Wertung und bezahlbaren Schutz am selben Zeitpunkt vergleichen. | Drei von neun betroffenen Starts gezielt nachgespielt, Verallgemeinerung offen |
-| [E · Stellungsprognose](#stellungsprognose-ohne-eingriff) | Zusätzlichen Prognosewert vor freien Entscheidungen auf fremden Deckfamilien messen. | Parallel zu C3 geplant, ohne Einfluss auf Spielzüge |
+| [C3 · Geldzüge](#geldzug-und-schutz-von-hq) | Rechtzeitige Wertung und bezahlbaren Schutz am selben Zeitpunkt vergleichen. | [Geldversuch abgeschlossen](meister-geldzuege.md), keine Übernahme |
+| [E · Stellungsprognose](#stellungsprognose-ohne-eingriff) | Zusätzlichen Prognosewert vor freien Entscheidungen auf fremden Deckfamilien messen. | [Eigener Versuch](meister-stellungsprognose.md) ohne Eingriff in Spielzüge |
 | [Paket 2](#paket-2--gemeinsame-berechnungen-und-ausführung) und [weitere Schritte C und D](#phasen-c-und-d--maestro-schrittweise-ändern) | Gemeinsame Rechnungen, fehlende Angebote oder fehlerhaften Vollzug am konkreten Fall prüfen. | Nach Bedarf, D6 zuletzt |
 | [E · Planwahl](#gelernte-bewertung-von-angeboten) und [Spielstärkenachweis](#spielstärkenvergleich-und-entscheidung) | Für jede tragfähige Änderung einen eigenen Vergleich gegen die bisherige Fassung führen. | Haupttraining und Einsatz bleiben offen |
 
@@ -734,10 +741,14 @@ auf 7 zu 4. In 66/4 blieb der Schutzvorteil des Basiscredits bestehen.
 Bei 66 und 76 blieb der Sieger beim Austausch gleich. Ein einzelner
 Gewinn rechtfertigt daher keine allgemeine Bevorzugung der Operation.
 
-**Nächster Versuch mit [C3](#c--zuerst-die-nötige-bewertung-prüfen)**
+**Prüfplan für den abgeschlossenen [C3-Geldversuch](meister-geldzuege.md)**
+
+Für die Originalstarts fehlten die Eingabe- und Planbelege. Die neun
+neuen Fälle wurden auf 80 frischen Entwicklungsstarts ermittelt.
+Die historischen Einzelproben bleiben davon getrennt.
 
 1. Jeweils die erste passende Wahl in den Starts 22, 30, 34, 39, 47, 50,
-   66, 70 und 76 prüfen. Für 50, 66 und 76 liegen die Einzelproben vor.
+   66, 70 und 76 prüfen. Für 50, 66 und 76 sind Einzelproben beschrieben.
    Auf dem gewählten Stand zunächst Vorgeschichte, Sicht, Angebote und
    Bindungen abgleichen. Nicht reproduzierbare Fälle historisch ausweisen.
    Bei fehlenden Originaldaten das Muster auf frischen Entwicklungsstarts
@@ -834,7 +845,9 @@ und die Wahl zwischen mehreren Zahlungswegen gesondert nachweisen.
 
 ### C · Zuerst die nötige Bewertung prüfen
 
-Mit C3 beginnen. Auch eine gelernte Prognose muss vergleichbare Zeiträume
+Der [erste C3-Versuch](meister-geldzuege.md) ist abgeschlossen.
+Offene Folgen bleiben bei anderen Planvergleichen zu prüfen.
+Auch eine gelernte Prognose muss vergleichbare Zeiträume
 und Unsicherheit ausweisen. Die Werte aus C1, C2 und C4 bei Bedarf als
 erklärbare Merkmale prüfen. Weitere von Hand gesetzte Gewichte zurückstellen.
 Verändert ein Baustein selbst eine Wahl, erhält er einen eigenen

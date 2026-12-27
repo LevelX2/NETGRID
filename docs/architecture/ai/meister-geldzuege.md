@@ -105,3 +105,93 @@ Zuordnung nicht aus. Guthaben, Zustandsversion und vorangegangener
 Befehl werden geprüft. Bei allen neun Paaren mit unterschiedlichem
 Guthaben erkannte die Gegenprobe vertauschte Messungen in beiden
 Richtungen. Die tatsächlichen Einzelverläufe blieben unverändert.
+
+## 3. Eine abschaltbare Änderung
+
+Geprüft wurde genau eine Hypothese. Bei zwei geplanten Nachzügen
+könnte die Bewertung eines reinen Geldrests den späteren HQ-Vorteil
+überschätzen. [Die Variante](../../../packages/ai/src/simulation/corp-planned-hq-draw.ts)
+lässt bei diesem Widerspruch unter den
+[festen Voraussetzungen](../../../scripts/meister-c3/README.md#3-ein-einzelner-versuch-in-maestro-h)
+die Vorauswahl stehen. Sie erhält dieselben bewerteten Zugenden
+und kennzeichnet den Verzicht auf den Wechsel mit
+`unconfirmed_hq_cover`. Die Ziehkarte bleibt unbekannt. Die
+Neuplanung kann nach jedem freien Klick anders fortsetzen.
+
+Der Schalter `plannedHqDraw` ist nur in einem ausdrücklich
+konfigurierten Simulatorversuch mit den Einstellungen von H zulässig.
+[Maestros Standardkonfiguration](../../../packages/ai/src/runtime/maestro.ts)
+und Oldboys Entscheidungslogik sind unverändert. Die Entscheidung
+verwendet schon vorhandene Angaben zu Geld, Auftrag, Plan und
+Zugende. Der Eingriff liegt nach der Bewertung. Er erweitert weder
+die Vorschau noch die zulässigen Aktionen, berührt keine Markerbank
+und verwendet keine zusätzliche Karteneigenschaft. Der
+[Vapor-Ops-Befund](projekt-meister.md#vapor-ops-als-referenzfall-für-die-vorschau)
+bleibt offen.
+
+Die unabhängige Prüfung zu `867d97408b` verlangte die Aufnahme der
+[Gegenproben](../../../packages/ai/src/simulation/corp-planned-hq-draw.native.test.ts)
+in den regulären KI-Paketpfad. Die vier Fälle prüfen den tatsächlichen
+Wechsel, geänderte Bindung und Obergrenze, fehlenden Nachzug, letzten
+Klick, Einbau und unvollständige H-Konfiguration. Alle vier sowie
+zwölf bestehende Prüfungen der Entscheidungsberichte bestanden.
+
+## 4. Reichweite und Urteil
+
+**Die Variante bleibt aus.** Ein geplanter Nachzug sagt zu wenig über
+die tatsächliche Hand beim ersten Runner-Zug aus. Die Serienergebnisse
+rechtfertigen weder eine neue Gewichtung noch eine große Bestätigungsserie.
+
+Bis zum ersten Eingriff muss die Variante wie H handeln. Daher wurden
+alle tatsächlichen Wechsel von H geprüft. Nur bei 18/4 und 79/4 waren
+die notwendigen Voraussetzungen gegeben. Auch im Start am Aktionslimit
+fand sich keine solche Gelegenheit. Die beiden vollständigen
+Variantenläufe griffen jeweils genau einmal ein. Alle davor ausgeführten
+Befehle und gebundenen Pläne, der Entscheidungseingang und die
+Bewertungen beider Angebote stimmten mit H überein. Bis zum Endhash
+stimmte der gesamte weitere Befehlsverlauf mit der jeweiligen
+Einzelprobe überein. Damit gelten die Messungen aus Schritt 2 auch
+für die eingeschaltete Variante.
+
+| Kennung | Punkte je HQ-Zugriff | Punkte je F&E-Zugriff | Exposition insgesamt | Sieger        |
+| ------- | -------------------: | --------------------: | -------------------: | ------------- |
+| 18/4    |        0,400 / 0,400 |         0,462 / 0,474 |        1,846 / 1,895 | Runner / Corp |
+| 79/4    |        0,400 / 0,500 |         0,462 / 0,462 |        1,846 / 2,000 | Corp / Runner |
+
+Werte jeweils für H und Variante. Die Gesamtgröße berücksichtigt
+wiederholte Zugriffe. In 18/4 glich die Operation mit Nachzug die
+Handgröße aus. In 79/4 folgte auf die Operation ein Basiscredit.
+Die geänderte Wahl verschlechterte den tatsächlich erreichten Schutz
+und der Sieger wechselte zuungunsten der Corp.
+
+In den 79 vollständigen Entwicklungsstarts war von den zwei betroffenen
+Partien nur eine Niederlage von H. Selbst deren Umkehr ohne weitere
+Verluste hätte in dieser Stichprobe höchstens 1,27 Prozentpunkte mehr
+Corp-Siege ergeben. Beobachtet wurden ein Sieg mehr und einer weniger.
+Das entspricht unverändert 27 Siegen. Die Reichweite ist auf diesen
+Versuch bezogen. Sie begrenzt keine künftige Grundgesamtheit.
+
+Die drei neuen Gegenfälle sind funktionale Entsprechungen. Bei 15/5
+(letzter Geldklick), 22/4 (Einbau in der bewerteten Fortsetzung) und
+38/121 (Agendaeinbau) blieb jeweils die gesamte Partie einschließlich
+der Eingaben und Planbindungen unverändert. Aus diesen Fällen lässt
+sich keine Aussage über den exakten Verlauf der früheren B2-Starts
+59 und 66 ableiten.
+
+**Weitere Listen.** Die acht zusätzlichen Paare mit zwei bisher im
+Geldversuch ungenutzten Listen je Seite endeten regulär. Die Variante
+griff kein einziges Mal ein. In beiden Fassungen gab es fünf Corp-Siege
+und drei Runner-Siege bei identischen Verläufen mit jeweils 2.133
+Befehlen. In Zusatzstart 6 erfüllten drei Wechsel das allgemeine
+Geldkriterium. Bei keinem sahen beide Pläne einen Nachzug vor.
+Diese kleine Gegenprobe liefert keinen Beleg für einen übertragbaren
+Vorteil. Sie schließt seltene Gelegenheiten auf anderen Listen nicht aus.
+
+**Nachweis.** Die fünf Variantenläufe mit vorhandener Referenz und die
+16 neuen Läufe bestätigten alle 21 Replays mit 5.253 Befehlen. Der
+[Abgleich](../../../scripts/meister-c3/reach.mts) zählt nur vollständige
+Starts für die Häufigkeit und weist Start 37 separat aus. Er prüft auch
+die Gleichheit von Planfenstern und Zahlungsbelegen mit den Einzelproben.
+Die privaten Belege liegen unter `docs/Berichte/Projekt-Meister/C3/reach/`.
+Die Prüfsumme von `reach.mts report` lautet
+`6331e23bc79cf74d837b9315ed5353f3f4b28cf447409ca817d523253ea7df02`.

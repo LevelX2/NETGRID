@@ -135,3 +135,24 @@ Gegenfällen und ausreichender Häufigkeit rechtfertigt eine weitere
 Prüfung. Bei einem negativen oder offenen Ergebnis bleibt der Schalter
 aus. Weder Siege der Einzelproben noch die acht zusätzlichen Paare
 liefern eine Schätzung des künftigen Spielstärkegewinns.
+
+Die privaten Variantenläufe verwenden dieselbe Umgebung wie Schritt 1.
+Vor dem ersten Start das feste Programm mit `reach.mts init` schreiben.
+Für diesen Serienstand gehören die Nummern 1 und 2 zu den möglichen
+Eingriffen, 3 bis 5 zu den Gegenfällen und 6 bis 13 zu den neuen Paaren.
+Die beiden Gruppen von Startnummern können getrennt laufen.
+
+```powershell
+corepack pnpm --filter @netgrid/ai exec vitest run src/simulation/corp-planned-hq-draw.native.test.ts
+node --import tsx scripts/meister-c3/reach.mts init
+node --import tsx scripts/meister-c3/reach.mts run 1 3 5 7 9 11 13
+node --import tsx scripts/meister-c3/reach.mts run 2 4 6 8 10 12
+node --import tsx scripts/meister-c3/reach.mts report
+```
+
+Der Bericht gleicht die geprüften H-Verläufe mit den vollständigen
+Varianten ab. Bei unveränderter Wahl müssen auch Eingaben, Bindungen,
+Befehle und Endhash übereinstimmen. Bei einer Abweichung müssen
+Vorgeschichte, Angebot und beide bewerteten Zeilen bis zur betreffenden
+Wahl passen. Nur bei gleichem gesamten Befehlsverlauf wie in der
+Einzelprobe übernehmen wir deren Messung des ersten Runner-Fensters.

@@ -50,12 +50,14 @@ export function settings(s: Start) {
   } as const;
 }
 
-export function screen(s: Start) {
+export function screen(s: Start, trial = false) {
   const batches: CorpStrategyBatch[] = [],
     commands: ReturnType<typeof recordCommand>[] = [];
   const game = simulateAiGame({
     ...settings(s),
-    corpOrderTrial: maestroPlanCompetition,
+    corpOrderTrial: trial
+      ? { ...maestroPlanCompetition, plannedHqDraw: true }
+      : maestroPlanCompetition,
     corpStrategyCapture(b) {
       batches.push(b);
     },
@@ -126,6 +128,33 @@ export function screen(s: Start) {
       replay: game.replayOk,
     },
     windows: batch.windows.length,
+    ...(trial
+      ? {
+          retained: batch.windows.flatMap((w) => {
+            const c = w.domain?.search.strategicChoice;
+            if (c?.competition?.reason !== "unconfirmed_hq_cover") return [];
+            const bound = c.bindings[c.reference]!;
+            assert.equal(c.selected, c.reference);
+            assert.equal(c.index, w.index);
+            assert.equal(commands[c.index]!.action, bound.action);
+            assert.equal(commands[c.index]!.type, "play_operation");
+            const receipt = audit.windows.find((x) => x.index === c.index)!;
+            assert.equal(receipt.root, bound.root);
+            assert.equal(receipt.resolution.kind, "plan");
+            assert.equal(receipt.resolution.candidateId, bound.candidate);
+            assert.equal(receipt.resolution.planId, bound.plan);
+            return [
+              {
+                index: c.index,
+                bound,
+                reason: c.competition.reason,
+                rows: c.competition.rows,
+                leaders: c.competition.leaders,
+              },
+            ];
+          }),
+        }
+      : {}),
     changes,
     audit,
   };
