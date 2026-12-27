@@ -343,6 +343,19 @@ export function damageExecutionBindingError(
       String(state.imminentEvent.payload?.source).startsWith("counter:"))
   )
     return "run_start_damage_caller_missing";
+  // A turn boundary is a real caller. Neither the current phase nor a
+  // standalone draw proves that the interrupted work includes a turn change.
+  const last = state.eventLog.at(-1);
+  const turn = last?.firstDamageTurnReturn;
+  if (
+    rewards?.resumeTurn !== turn?.resumeTurn ||
+    (turn && (!rewards ||
+      last?.stateVersionAfter !== state.stateVersion ||
+      turn.damageId !== rewards.damageId ||
+      turn.turnSerial !== rewards.turnSerial ||
+      rewards.returnTo !== "standalone"))
+  )
+    return "first_damage_turn_return_invalid";
   if (rewards) {
     if (
       !Array.isArray(rewards.remaining) ||

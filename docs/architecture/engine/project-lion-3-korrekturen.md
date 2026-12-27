@@ -471,6 +471,23 @@ Sieben Dateien typgeprüft. Die unabhängige Review bestätigte sechs
 Gegenproben vor und nach dem Rezzen. Der Fehler setzt einen beschädigten
 Stand voraus. Die Reihenfolge bei Faked Hit bleibt unverändert.
 
+### LION-31 – Zugfortsetzung beim Erstschaden
+
+Beim bezahlten Stresstest, bei beiden Mateo-Verkäufen und nach den
+beiden Umleitungen konnte ein fremder Zugabschluss die Antwort
+übernehmen. Bei zwei verzögerten Treffern ließ sich der echte Auftrag
+entfernen. Unter der Voraussetzung eines unveränderten Journals prüft
+die [Schadensbindung](../../../packages/engine/src/game/damage/damage-execution-binding.ts)
+das Rückkehrziel bereits beim Import und vor der ersten Antwort.
+
+Die [Gegenproben](../../../tests/project-lion/turn-return.test.ts)
+prüfen Ergänzung, Austausch und Entfernung. Bei Lucidrine bleibt der
+Zugbeginn erhalten, bei zwei verzögerten Treffern endet der Zug genau
+einmal, auch nach einer Ziehsteuer. Die unabhängige Prüfung bestätigte
+die Ablehnung an der Apotheke und an der Steuer sowie den Endhash.
+Acht ausgewählte Root-Fälle einschließlich SQLite und vier Engine-Fälle
+bestanden. Die Typprüfung der fünf Dateien blieb ohne Diagnose.
+
 ## Startprompt für einen neuen Chat
 
 ```text

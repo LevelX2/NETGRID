@@ -530,6 +530,14 @@ function applyLegalAction(
     legalAction,
     playerAction,
   );
+  const reward = next.pendingFirstDamageRewards;
+  if (reward?.resumeTurn !== undefined) {
+    event.firstDamageTurnReturn = {
+      damageId: reward.damageId,
+      turnSerial: reward.turnSerial,
+      resumeTurn: reward.resumeTurn,
+    };
+  }
   const publicity = publicityProgress(next);
   if (publicity !== undefined) event.publicityProgress = publicity;
   const progress = departureProgress(next);

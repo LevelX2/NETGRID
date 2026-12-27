@@ -1,11 +1,17 @@
-import { impending, frameUp } from "../chrysalid-matrix/plausible-deniability/fixture";
+import {
+  impending,
+  frameUp,
+} from "../chrysalid-matrix/plausible-deniability/fixture";
 import { DatabaseSync } from "node:sqlite";
 import { loanSetup, programSale, mixedDeparture } from "./loan-fixture";
 import { compareMove } from "./players";
 import { departure } from "./departure-fixture";
 import { paidReturnFixture } from "./paid-return-fixture";
 import { markerFixture, start, answer, concealedPair } from "./marker-fixture";
-import { setCardCounterForTest } from "../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import {
+  setCardCounterForTest,
+  toCorpTurnFromRunnerMain,
+} from "../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { setGripCount } from "../../packages/engine/src/test-fixtures/first-damage-reward-fixture";
 import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -44,7 +50,7 @@ const sides = ["runner", "corp"] as const;
 
 function publicOnly(value: unknown) {
   const internal =
-    /publicityProgress|runnerBadPublicityAttempts|pendingRunnerDeparturePayments|runEndCreditProgress|pendingRunnerSale|departureProgress|pendingRunnerOwnDepartureDamage|tagReturn|receiptPublished|startDamage|windowAmount|counter_\d+_start_damage|"damageId":|"sourceOrder":|"endSource":|executionStack|stackDepth|stackOrder|"returnTo":|"kind":"(?:on_play_damage|access_damage|trash_damage_source|first_damage_draw)"|continue_effects|finish_damage|damageEffectIndex|damageStepIndex|creditGainOrdinal|drawSequenceId/;
+    /firstDamageTurnReturn|publicityProgress|runnerBadPublicityAttempts|pendingRunnerDeparturePayments|runEndCreditProgress|pendingRunnerSale|departureProgress|pendingRunnerOwnDepartureDamage|tagReturn|receiptPublished|startDamage|windowAmount|counter_\d+_start_damage|"damageId":|"sourceOrder":|"endSource":|executionStack|stackDepth|stackOrder|"returnTo":|"kind":"(?:on_play_damage|access_damage|trash_damage_source|first_damage_draw)"|continue_effects|finish_damage|damageEffectIndex|damageStepIndex|creditGainOrdinal|drawSequenceId/;
   expect(JSON.stringify(value).match(internal)?.[0]).toBeUndefined();
 }
 
@@ -1355,3 +1361,26 @@ it.each([true, false])(
   },
   30000,
 );
+
+it("LION-31 restores the actual Runner start after Corp discard and a database reopen", async () => {
+  const s = markerFixture({ hand: 3, count: 0, ice: false, install: [202] });
+  const drip = s.runner.rig.hardware.find(
+    (id) => s.cardInstances[id]!.definitionId === 202,
+  )!;
+  setCardCounterForTest(s, drip, "drip", 2);
+  const game = await sqliteGame(toCorpTurnFromRunnerMain(s));
+  await game.play("corp", { type: "end_turn" });
+  const discard = await game.reopen();
+  expect(discard.pendingChoice?.source).toBe("discard_phase");
+  await game.play("corp", { type: "resolve_choice", optionIndex: 0 });
+  const held = await game.reopen();
+  expect(held.pendingFirstDamageRewards?.resumeTurn).toBe("runner_start");
+  await game.checkStoredCopy("game_states", held, (x) => {
+    delete x.pendingFirstDamageRewards!.resumeTurn;
+  });
+  await game.play("runner", { type: "resolve_choice" }, "draw");
+  const end = await game.reopen();
+  expect(end.phase).toBe("runner_action_phase");
+  expect(end.runner.coreDamage).toBe(1);
+  expect(end.pendingFirstDamageRewards).toBeUndefined();
+}, 30000);
