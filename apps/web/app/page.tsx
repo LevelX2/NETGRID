@@ -123,7 +123,6 @@ import {
   humanCorpRunServerActionBlocksAutomaticRunnerAiAdvance,
   isHqBottomCardChoice,
   isSingleInstalledCorpExposeChoice,
-  orderedCardContextActions,
   runTargetServerIds,
   runWindowActions,
   runnerRigMemorySummary,
@@ -1852,14 +1851,12 @@ function GamePage({
   );
   const cardActionsFor = (card: VisibleCard): LegalAction[] => {
     if (!card.known) return [];
-    return orderedCardContextActions(
-      legalActionSplit.contextualActions.filter((action) =>
-        actionMatchesContext(action, {
-          kind: "card",
-          id: card.instanceId,
-          label: card.title ?? "Karte",
-        }),
-      ),
+    return legalActionSplit.contextualActions.filter((action) =>
+      actionMatchesContext(action, {
+        kind: "card",
+        id: card.instanceId,
+        label: card.title ?? "Karte",
+      }),
     );
   };
 

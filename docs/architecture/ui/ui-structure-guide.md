@@ -678,6 +678,12 @@ Grid-Zeilenhöhe einer vorläufig sehr schmalen Darstellung behalten, obwohl
 der Text nach der Positionierung wieder in eine Zeile passt. Die
 Touch-Mindesthöhe bleibt erhalten; längere Texte bestimmen ihre Höhe selbst.
 
+Wenn „Scoren“ verfügbar ist, steht es direkt am Aktionsknopf. Öffnet sich
+das Menü nach unten, steht „Scoren“ ganz oben, bei Öffnung nach oben ganz
+unten. `CardActionsPopover` richtet die Reihenfolge auch bei einem Wechsel
+der Öffnungsrichtung nach der gemessenen Position aus. Die übrigen Aktionen
+behalten ihre Reihenfolge.
+
 Bei einer Mengenwahl stehen Quelle, Effekt und gemeinsame Kosten einmal
 über den Zahlen. Jede Zahl löst die zugehörige unveränderte Aktion aus.
 Die Auswahl übernimmt nur angebotene Werte, auch bei Lücken und bei einem
