@@ -98,8 +98,8 @@ export function SealedEditorStatus({
     >
       <strong>{t("statusMode")}</strong>
       {poolVisible && view.poolId ? (
-        <span className="sealedStatusPool" title={view.poolId}>
-          {t("statusPool", { id: view.poolId.slice(-8) })}
+        <span className="sealedStatusPool">
+          {t("statusPool", { id: view.sessionId.slice(-8) })}
         </span>
       ) : null}
       <span>{t(side)}</span>

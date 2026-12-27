@@ -43,7 +43,7 @@ export function SealedBuildControls({
       {!compact && build.nextSide ? (
         <p>{t("nextSide", { side: t(build.nextSide) })}</p>
       ) : null}
-      {!compact || build.state !== "building" ? (
+      {!compact || (build.state !== "building" && build.state !== "frozen") ? (
         <p role="status">{t(`buildStatus.${build.state}`)}</p>
       ) : null}
       {!compact &&
@@ -59,14 +59,10 @@ export function SealedBuildControls({
           />
         </p>
       ) : null}
-      {build.settings.timing === "sync" &&
+      {build.state === "building" && build.settings.timing === "sync" &&
       (build.phase === "initial" || build.settings.deckChange) ? (
         <p
-          className={
-            compact && build.state === "building"
-              ? "sealedInlineHelp"
-              : undefined
-          }
+          className={compact ? "sealedInlineHelp" : undefined}
         >
           {t("expirySelectionHelp")}
         </p>

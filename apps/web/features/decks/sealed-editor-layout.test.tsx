@@ -43,8 +43,8 @@ const draft: EditableDeck = {
   updatedAt: "2026-12-27T00:00:00Z",
 };
 const view: SealedSessionView = {
-  sessionId: "session",
-  poolId: "secret-own-pool-abcdef12",
+  sessionId: "session-abcdef12",
+  poolId: JSON.stringify(["session-abcdef12", "pool", 0]),
   createdAt: "2026-12-27T00:00:00Z",
   initialSide: "corp",
   status: "building",
@@ -117,7 +117,8 @@ describe("Sealed visible editor context, quantity and origin", () => {
       expect(html).toContain(round);
       expect(html).toContain(cards);
       expect(html).toContain(agenda);
-      expect(html).toContain("abcdef12");
+      expect(html).toContain(messages.Sealed.statusPool.replace("{id}", "abcdef12"));
+      expect(html).not.toContain("pool&quot;,0]");
       expect(html).toContain(draft.name);
       expect(html).toContain('data-testid="sealed-build-remaining"');
       expect(html).toContain(messages.Sealed.statusClock);

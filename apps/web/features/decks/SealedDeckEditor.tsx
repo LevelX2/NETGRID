@@ -80,7 +80,6 @@ export function SealedDeckEditor({
   cardDetailsById,
   catalogStatus,
   onRetryCatalog,
-  onReturn,
   onCopyToPersonal,
   onSessionChange,
   onDirtyChange,
@@ -96,7 +95,6 @@ export function SealedDeckEditor({
   cardDetailsById: Record<string, CatalogDeckCard>;
   catalogStatus: CatalogLoadStatus;
   onRetryCatalog(): void;
-  onReturn(): void;
   onCopyToPersonal:
     | ((deck: EditableDeck) => Promise<EditableDeck | null>)
     | undefined;
@@ -157,7 +155,6 @@ export function SealedDeckEditor({
     | "poolExceeded"
     | "draftUnsaved"
     | "draftSaved"
-    | "registered"
     | "copied"
     | "invalidImport"
     | "invalidDeck"
@@ -574,8 +571,6 @@ export function SealedDeckEditor({
           selectedRecord.version,
           csrf,
         ),
-      undefined,
-      "registered",
     );
   }
   function copyToPersonal() {
@@ -594,7 +589,6 @@ export function SealedDeckEditor({
         setBusy(false);
       });
   }
-  const leave = onReturn;
   if (
     closed ||
     (view.matchId && (build?.phase !== "between" || build.consumed))
@@ -605,9 +599,6 @@ export function SealedDeckEditor({
         <p role="status">
           {t(closed ? "preparationClosed" : "startAlreadyCreated")}
         </p>
-        <button type="button" className="button" onClick={onReturn}>
-          {t("returnToPreparation")}
-        </button>
       </section>
     );
   const buildControls = build ? (
@@ -654,14 +645,6 @@ export function SealedDeckEditor({
         />
         {buildControls}
         {refreshError ? <p role="alert">{t(refreshError)}</p> : null}
-        <button
-          type="button"
-          className="button"
-          disabled={busy}
-          onClick={onReturn}
-        >
-          {t("returnToPreparation")}
-        </button>
         {notice ? <p role="alert">{t(notice)}</p> : null}
       </section>
     );
@@ -673,7 +656,6 @@ export function SealedDeckEditor({
             (
               [
                 "draftSaved",
-                "registered",
                 "copied",
                 "consentRecorded",
                 "beginWaiting",
@@ -683,7 +665,7 @@ export function SealedDeckEditor({
               : "alert"
           }
         >
-          {t(notice)}
+          {t(notice === "versionConflict" && dirty ? "versionConflictDirty" : notice)}
         </p>
       ) : null}
       {refreshError ? <p role="alert">{t(refreshError)}</p> : null}
@@ -711,8 +693,8 @@ export function SealedDeckEditor({
                 )?.deck.name ?? "—",
               version: registered.draftVersion,
             })
-          : !editingAllowed
-            ? t("registrationLocked")
+          : !editingAllowed && build
+            ? t(`statusState.${build.state}`)
             : !selectedRecord
               ? t("chooseDraftToRegister")
               : dirty
@@ -848,14 +830,6 @@ export function SealedDeckEditor({
               {t("refresh")}
             </button>
           ) : null}
-          <button
-            type="button"
-            className="button"
-            onClick={leave}
-            disabled={busy}
-          >
-            {t("returnToPreparation")}
-          </button>
           <button
             type="button"
             className="button"

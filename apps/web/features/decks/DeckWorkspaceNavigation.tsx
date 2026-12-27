@@ -27,7 +27,6 @@ export function DeckWorkspaceNavigation({
   const [pending, setPending] = useState(false);
   const active = useRef(true);
   const request = useRef(false);
-  const preparationSelect = useRef<HTMLSelectElement>(null);
   useEffect(() => {
     active.current = true;
     const abort = new AbortController();
@@ -93,58 +92,42 @@ export function DeckWorkspaceNavigation({
       >
         {t("myDecks")}
       </button>
-      <label>
-        {t("workspaceSealed")}
-        <select
-          ref={preparationSelect}
-          aria-label={t("workspaceSealed")}
-          value={current?.sessionId ?? ""}
-          disabled={loading || pending}
-          onChange={(event) => {
-            if (event.currentTarget.value) void open(event.currentTarget.value);
-          }}
-        >
-          <option value="">{t("choosePreparation")}</option>
-          {visible.map((session) => (
-            <option key={session.sessionId} value={session.sessionId}>
-              {t(session.pvp ? "pvpPreparation" : "soloPreparation")} ·{" "}
-              {t(session.build?.nextSide ?? session.initialSide)} ·{" "}
-              {session.sessionId.slice(-8)} ·{" "}
-              {session.build
-                ? t(`buildStatus.${session.build.state}`)
-                : t(
-                    session.status === "registered" ? "registered" : "building",
-                  )}{" "}
-              · {new Date(session.createdAt).toLocaleString()}
-              {session.build?.settings.gamesPlanned
-                ? ` · ${t("seriesGameSummary", { count: session.build.settings.gamesPlanned })}`
-                : ""}
-              {session.build?.deadlineAt
-                ? ` · ${new Date(session.build.deadlineAt).toLocaleString()}`
-                : ""}
-            </option>
-          ))}
-        </select>
-      </label>
-      <button
-        className="button"
-        type="button"
-        aria-current={current ? "page" : undefined}
-        onClick={() =>
-          current
-            ? preparationSelect.current?.focus()
-            : visible.length === 1
-              ? void open(visible[0]!.sessionId)
-              : visible.length > 1
-                ? preparationSelect.current?.focus()
-                : onPreparation()
-        }
-        disabled={pending}
-      >
-        {t("workspaceSealed")}
-      </button>
+      {visible.length > 0 ? (
+        <label aria-current={current ? "page" : undefined}>
+          {t("workspaceSealed")}
+          <select
+            aria-label={t("workspaceSealed")}
+            value={current?.sessionId ?? ""}
+            disabled={loading || pending}
+            onChange={(event) => {
+              if (event.currentTarget.value) void open(event.currentTarget.value);
+            }}
+          >
+            <option value="">{t("choosePreparation")}</option>
+            {visible.map((session) => (
+              <option key={session.sessionId} value={session.sessionId}>
+                {t(session.pvp ? "pvpPreparation" : "soloPreparation")} ·{" "}
+                {t(session.build?.nextSide ?? session.initialSide)} ·{" "}
+                {session.sessionId.slice(-8)} ·{" "}
+                {session.build
+                  ? t(`statusState.${session.build.state}`)
+                  : t(
+                      session.status === "registered" ? "registered" : "building",
+                    )}{" "}
+                · {new Date(session.createdAt).toLocaleString()}
+                {session.build?.settings.gamesPlanned
+                  ? ` · ${t("seriesGameSummary", { count: session.build.settings.gamesPlanned })}`
+                  : ""}
+                {session.build?.deadlineAt
+                  ? ` · ${new Date(session.build.deadlineAt).toLocaleString()}`
+                  : ""}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : null}
       <button className="button" type="button" onClick={onPreparation}>
-        {t("returnToPreparation")}
+        {t(current ? "returnToPreparation" : "prepareSealed")}
       </button>
       <button className="button" type="button" onClick={onGames}>
         {n("recent")}

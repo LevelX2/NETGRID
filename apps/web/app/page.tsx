@@ -3985,7 +3985,6 @@ function GamePage({
                         : previous,
                     )
                   }
-                  onReturn={() => leaveSealedWorkspace("play", true)}
                 />
               ) : (
                 <DeckEditorPanel

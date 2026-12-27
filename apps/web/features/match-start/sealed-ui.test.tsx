@@ -185,7 +185,6 @@ describe("Sealed preparation UI", () => {
           cardDetailsById={{ 404: ownCard, 405: foreignCard }}
           catalogStatus="ready"
           onRetryCatalog={vi.fn()}
-          onReturn={vi.fn()}
         />
       </IntlProvider>,
     );
@@ -289,7 +288,6 @@ it("does not offer deck editing again after a normal match has been created", ()
         cardDetailsById={{ 404: ownCard, 405: foreignCard }}
         catalogStatus="ready"
         onRetryCatalog={vi.fn()}
-        onReturn={vi.fn()}
       />
     </IntlProvider>,
   );
@@ -332,12 +330,26 @@ it("does not render a pool or editor before the authoritative synchronous start,
           cardDetailsById={{ 404: ownCard, 405: foreignCard }}
           catalogStatus="ready"
           onRetryCatalog={vi.fn()}
-          onReturn={vi.fn()}
         />
       </IntlProvider>,
     );
   const hidden = rendered(waiting);
   expect(hidden).toContain('data-testid="sealed-build-begin"');
+  expect(hidden).not.toContain(en.Sealed.expirySelectionHelp);
+  const between = rendered({
+    ...pool,
+    matchId: "completed",
+    build: {
+      ...waiting.build,
+      settings: { ...settings, deckChange: true },
+      phase: "between",
+      poolVisible: true,
+      previousMatchId: "completed",
+      nextSide: "corp",
+    },
+  });
+  expect(between).toContain(en.Sealed.statusState.waiting);
+  expect(between).not.toContain(en.Sealed.registrationLocked);
   expect(hidden).not.toContain("OwnAgendaExample");
   expect(hidden).not.toContain("Private deck");
   expect(hidden).not.toContain('data-testid="sealed-register"');
@@ -438,7 +450,6 @@ describe("S6 one registration and adjacent own-deck feedback", () => {
           cardDetailsById={{ 404: ownCard, 7: runnerCard, 405: foreignCard }}
           catalogStatus="ready"
           onRetryCatalog={vi.fn()}
-          onReturn={vi.fn()}
         />
       </IntlProvider>,
     );
@@ -477,6 +488,7 @@ describe("S6 one registration and adjacent own-deck feedback", () => {
         /<button(?=[^>]*data-testid="sealed-register")(?=[^>]*disabled="")[^>]*>/,
       );
       expect(frozen).toContain("Registered: Private deck, version 1");
+      expect(frozen).not.toContain(en.Sealed.buildStatus.frozen);
       expect(frozen).not.toContain(en.Sealed.unregisterDeck);
       expect(frozen).not.toContain("ForeignAgendaShouldNotRender");
     },

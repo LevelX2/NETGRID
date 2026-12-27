@@ -2260,6 +2260,11 @@
   clip-path: inset(50%);
 }
 
+/* Keep the table's local card stacking order below the sticky status. */
+.sealedDeckPanel {
+  isolation: isolate;
+}
+
 .sealedDeckPanel :is(button, input, select, summary, [tabindex]):focus-visible {
   scroll-margin-top: calc(var(--sealed-status-bottom, 0px) + 10px);
   outline-offset: 3px;
@@ -2383,7 +2388,7 @@
   overflow-wrap: anywhere;
 }
 
-.deckWorkspaceNavigation .button[aria-current="page"] {
+.deckWorkspaceNavigation > label[aria-current="page"] > select {
   border-color: var(--focus);
   background: var(--active-control-bg);
   color: var(--active-control-text);
