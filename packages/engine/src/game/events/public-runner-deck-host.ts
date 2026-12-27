@@ -1,15 +1,8 @@
-import type { GameState, LegalAction } from "@netgrid/shared";
-import {
-  decksInHost,
-  runnerDeckHostIds,
-} from "../../mechanics/runner-deck-host-state";
+import type { GameState, LegalAction, PublicEventPayload } from "@netgrid/shared";
+import { deckHostDepartures } from "../../mechanics/runner-deck-host-state";
 
-export function publicRunnerDeckHostContext(
-  before: GameState,
-  after: GameState,
-  action: LegalAction,
-) {
-  const context: Record<string, string | number | boolean> = {};
+export function publicRunnerDeckHostContext(state: GameState, action: LegalAction) {
+  const context: PublicEventPayload = {};
   for (const key of [
     "deckHostSourceDefinitionId",
     "deckHostParkedDefinitionId",
@@ -24,18 +17,7 @@ export function publicRunnerDeckHostContext(
     if (typeof item === "number" || typeof item === "boolean")
       context[key] = item;
   }
-  const departures = runnerDeckHostIds(before)
-    .filter((id) => !after.runner.rig.hardware.includes(id))
-    .flatMap((id) => {
-      const { active, parked } = decksInHost(before, id);
-      const trashed = [...active, ...parked]
-        .filter((card) => after.runner.heap.includes(card))
-        .map((card) => after.cardInstances[card]!.definitionId);
-      return trashed.length
-        ? [{ host: before.cardInstances[id]!.definitionId, trashed }]
-        : [];
-    });
-  if (departures.length)
-    context.deckHostDeparturesJson = JSON.stringify(departures);
+  const departures = deckHostDepartures(state);
+  if (departures) context.deckHostDepartures = departures;
   return context;
 }

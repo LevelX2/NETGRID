@@ -1,4 +1,5 @@
 import type { PublicGameEvent } from "@netgrid/shared";
+import { deckDepartureItems } from "./chronicle-deck-host";
 import { fortSequenceOutcome } from "./fort-sequence";
 import { runEndBonusOffer } from "./reserved-run-start";
 import { lossAfterRepayment, repaymentItems } from "./run-credit-repayment";
@@ -10,6 +11,7 @@ import type { ChronicleContext, ChronicleTranslate } from "./types";
 // One ordering for the timeline and live notices. A follow-up never owns
 // the underlying action, its sound or the decision shown in the access modal.
 const followups = [
+  ["deck_host_departure", deckDepartureItems],
   ["fort_sequence_result", fortSequenceOutcome],
   ["run_end_core_damage", runEndCoreDamageItem],
   ["run_spend_limit_settlement", runSpendLimitSettlement],
@@ -19,11 +21,11 @@ const followups = [
   ["trace_hardware", traceHardwareOpening],
 ] as const;
 
-export function isRunEndFollowup(actionType: string) {
+export function isEventFollowup(actionType: string) {
   return followups.some(([type]) => type === actionType);
 }
 
-export function runEndFollowups(
+export function eventFollowups(
   event: PublicGameEvent,
   cards: ChronicleContext["cardPresentationsById"],
   translate?: ChronicleTranslate,

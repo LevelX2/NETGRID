@@ -347,7 +347,7 @@ die Ansage, den angerechneten Betrag und den tatsächlichen Verlust
 getrennt an. Bei unzureichendem Guthaben ist auch die offene Differenz
 sichtbar. Einzelhinweise nennen das letzte Runziel, die Gruppe übernimmt
 es nur bei Übereinstimmung. Die Quelle bleibt nach ihrem Trash oder einer
-Umlenkung erkennbar. `run-end-followups.ts` ordnet das Ergebnis der
+Umlenkung erkennbar. `event-followups.ts` ordnet das Ergebnis der
 Fortfolge, die Abrechnung und das Angebot eines zusätzlichen Runs auch bei
 einem gemeinsamen Zugriff. Diese Hinweise bleiben beim Öffnen der
 Zugriffsauswahl erhalten. Gegenproben mit 14, 622, 473 und 629 sowie
@@ -484,6 +484,21 @@ Gegenproben in `per-card-followups.test.ts` und
 Beobachter und Replay. Die direkte Wahl und den unmittelbaren Schaden
 zeigt 04a.12.4g.4e.2b. Die Anzeige der Schutzentscheidungen und des
 späteren Treffers folgt in 04a.12.4g.4e.2c.2.
+
+**Decks bei Verlust ihrer Hardware.** `deckHostDepartures` enthält den
+tatsächlichen Verbleib der Decks vor einem folgenden Schaden. Bei 1051
+mit 1298 kehrt das aktive Deck 1054 auf die Hand zurück, das geparkte
+Deck 1053 kommt offen auf die Ablage. Ohne die Lizenz landen beide in
+der Ablage. Ein späterer Abwurf verändert die Meldung nicht.
+`event-followups.ts` gibt diese Folge bei einem Trace und beim Verlust
+außerhalb eines Trace unabhängig von der eigentlichen Aktion an Chronik
+und Live-Hinweis weiter. Gegenproben mit 398 und 440 in `deckHostTrace`
+und beim Zugriff in `tenebrum-roundhouse/engine.test.ts`.
+Bei 511 mit beiden Zielen bindet die erste tatsächliche Rückgabe die
+Meldung. Wählt die Korp zuerst den Halter, erscheint die Deckrückgabe
+bei diesem. In umgekehrter Reihenfolge hat die Lizenz das Deck schon
+direkt zurückgegeben. `sharedDeckTargets` prüft beide Reihenfolgen mit
+und ohne Schutzfenster sowie mit einer zweiten Kopie des Halters.
 
 **Separate Regelfrage zu automatischem Hardwareschutz.** Bei 1296
 (Lylewood) und 1298 (EBM License) erledigt

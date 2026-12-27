@@ -1,9 +1,10 @@
 import {
   MECHANIC_SMOKE_GAMES, toRunnerTurn, installRunnerHardwareForTest, installRunnerResourceForTest,
-  putCorpIceOnServer, setCardCounterForTest, applyChoice, apply,
+  putCorpIceOnServer, setCardCounterForTest, applyChoice, applyChoices, apply, toCorpTurnFromRunnerMain,
 } from "../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { addCorpCardToHqForTest, addRezzedCorpRootForTest } from "../../packages/engine/src/test-fixtures/index-test-helpers";
 import { removeFromAllZones } from "../../packages/engine/src/game/state/zone-mutation";
+import { dualDecks } from "../chrysalid-matrix/tenebrum-roundhouse/fixture";
 import { addRunnerHandCard } from "../cards/electronic-interference/fixture";
 import { boostRun } from "../cards/celeritine-booster/fixture";
 import { basicInjectionRun, celeritineAutoInjectFixture } from "../cards/celeritine-auto-inject/fixture";
@@ -88,6 +89,69 @@ export function jukeboxTrace(
   const paid = applyChoice(selecting, "runner", "imp");
   const result = insured ? applyChoice(paid, "runner", "pass") : paid;
   return { initial, chosen, paid, result };
+}
+
+export function sharedDeckTargets(hostFirst: boolean, insured: boolean, copies: boolean) {
+  const { state, source, second, another } = dualDecks(false, copies);
+  addRunnerHandCard(state, "licence", 1298);
+  installRunnerResourceForTest(state, 1298);
+  if (insured) {
+    addRunnerHandCard(state, "policy", 398);
+    installRunnerResourceForTest(state, 398);
+  }
+  state.runner.tags = 1;
+  const initial = toCorpTurnFromRunnerMain(state);
+  initial.corp.credits = 40;
+  const op = addCorpCardToHqForTest(initial, 511, "batch");
+  const targets = hostFirst ? [source, second] : [second, source];
+  if (another) targets.push(another);
+  const offered = apply(initial, "corp", a => a.type === "play_operation" &&
+    a.source === op && a.payload?.hardwareTrashByCounterTrashCount === targets.length);
+  const selected = applyChoices(offered, "corp", targets.map(id =>
+    offered.pendingChoice!.options.find(o => o.value === id)!.id));
+  const result = insured ? applyChoice(selected, "runner", "pass") : selected;
+  return { initial, targets, result };
+}
+
+export function deckHostTrace(parked: boolean, license: boolean, held = false) {
+  const initial = toRunnerTurn(MECHANIC_SMOKE_GAMES.traceTags("spotcheck-440"));
+  initial.runner.credits = 50;
+  initial.corp.credits = 20;
+  addRunnerHandCard(initial, "house", 1051);
+  addRunnerHandCard(initial, "active", 1054);
+  if (parked) addRunnerHandCard(initial, "parked", 1053);
+  addRunnerHandCard(initial, "policy", 398);
+  installRunnerResourceForTest(initial, 398);
+  if (license) {
+    addRunnerHandCard(initial, "license", 1298);
+    installRunnerResourceForTest(initial, 1298);
+  }
+  const host = installRunnerHardwareForTest(initial, 1051);
+  const ice = putCorpIceOnServer(initial, "rd", 440);
+  let ready = apply(initial, "runner", a => a.type === "install_card" &&
+    a.source === (parked ? "parked" : "active") && a.payload?.deckHostId === host);
+  if (parked) {
+    const opened = apply(ready, "runner", a => a.source === host &&
+      a.payload?.cardImplementationEffectKind === "park_and_switch_hosted_deck");
+    ready = applyChoice(opened, "runner", "install:active");
+  }
+  // With the licence the only cards in the grip at damage time are the two
+  // returned cards. Discarding both must not reveal their fate via the host.
+  for (const id of ready.runner.grip.slice()) {
+    removeFromAllZones(ready, id);
+    ready.runner.heap.push(id);
+    ready.cardInstances[id]!.zone = { side: "runner", zone: "heap" };
+  }
+  const start = basicInjectionRun(ready);
+  const rez = apply(start, "corp", a => a.type === "rez_ice" && a.source === ice);
+  const trace = apply(rez, "runner", a => a.type === "continue_run");
+  const bid = applyChoice(trace, "corp", "bid_6");
+  const hit = applyChoice(bid, "runner", "bid_0");
+  const chosen = applyChoice(hit, "corp", "hardware_" + host);
+  if (held) chosen.reinforcedWindowHold = { runner: true };
+  const lost = applyChoice(chosen, "runner", "pass");
+  const result = held ? applyChoice(lost, "runner", "pass") : lost;
+  return { ready, chosen, lost, result };
 }
 
 export function prototypeTrace(second: boolean, held: boolean) {

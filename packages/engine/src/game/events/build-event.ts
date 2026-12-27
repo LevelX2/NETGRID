@@ -171,7 +171,7 @@ export function buildEventWithHost(
     actionContext.retiredAgendaHostedOperations = retiredAgendaOperations;
   Object.assign(
     actionContext,
-    publicRunnerDeckHostContext(previousState, state, legalAction),
+    publicRunnerDeckHostContext(state, legalAction),
   );
   const turnStartOrderResolved = publicResolvedTurnStartOrder(
     previousState,

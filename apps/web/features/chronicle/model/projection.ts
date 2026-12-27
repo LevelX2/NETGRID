@@ -298,7 +298,7 @@ export function shouldSuppressChronicleEventItem(
     typeof payload.automaticDamagePrevention === "string" ||
     typeof payload.deckHostSourceDefinitionId === "number" ||
     typeof payload.deckHostSwitchOpenedDefinitionId === "number" ||
-    typeof payload.deckHostDeparturesJson === "string" ||
+    payload.deckHostDepartures !== undefined ||
     typeof payload.tagShieldWindowDefinitionId === "number" ||
     typeof payload.tagShieldDefinitionId === "number" ||
     typeof payload.damagePreventionCostSourceDefinitionId === "number" ||

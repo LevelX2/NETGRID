@@ -1,4 +1,4 @@
-import { runEndFollowups } from "./run-end-followups";
+import { eventFollowups } from "./event-followups";
 import { activatedRun } from "./activated-run";
 import { isNegativeBreakerTrash, negativeBreakerTrashText } from "./accessed-ice-installation";
 import { shouldSuppressChronicleEventItem } from "./projection";
@@ -58,7 +58,7 @@ export function formatChronicleEffectItems(
   const payload = event.publicPayload;
   const actionType = stringValue(payload.actionType) ?? event.type;
   const opening = cardRunOpening(event);
-  const followups: ChronicleItem[] = runEndFollowups(
+  const followups: ChronicleItem[] = eventFollowups(
     event, cardPresentationsById, translate, context.runGroupServerId, context.nextEvent,
   ).map(({ item }) => item);
   // A run can close the Runner's turn and start the Corp's in one event.

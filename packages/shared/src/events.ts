@@ -375,6 +375,16 @@ export type PublicEventPayload = Partial<AccessProgress> & {
         damagePending: boolean;
       }
   );
+  /** Destinations at host removal, before any subsequent damage discard. */
+  deckHostDepartures?: {
+    sourceDefinitionId: CardDefinitionId;
+    decks: ({
+      cardDefinitionId: CardDefinitionId;
+    } & (
+      | { destination: "heap" }
+      | { destination: "grip"; replacementSourceDefinitionId: CardDefinitionId }
+    ))[];
+  }[];
   traceSourceRunId?: RunId;
   traceSourceCardInstanceId?: CardInstanceId;
   traceSourceSubroutineIndex?: number;

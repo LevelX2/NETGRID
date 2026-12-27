@@ -6,7 +6,7 @@ import {
   removeOrderedProgramFromHost,
 } from "../../mechanics/ordered-program-host";
 import { releaseRunnerProgramMemory } from "../../mechanics/runner-program-memory-state";
-import { decksInHost } from "../../mechanics/runner-deck-host-state";
+import { decksInHost, noteDeckHostDeparture } from "../../mechanics/runner-deck-host-state";
 import { trashRunnerInstalledCardToHeap } from "../damage/damage-runtime-context";
 import { DECK_HOST_SWITCH_CHOICE } from "@netgrid/shared";
 import {
@@ -197,6 +197,7 @@ export function removeFromAllZones(state: GameState, cardId: string): void {
       deck.zone = { side: "runner", zone: "heap" };
       state.runner.heap.push(id);
     }
+    noteDeckHostDeparture(state, cardId, [...active, ...parked]);
   }
   if (state.run?.rezLockedIceId === cardId) delete state.run.rezLockedIceId;
   noteRunnerInstallationDeparture(state, cardId);

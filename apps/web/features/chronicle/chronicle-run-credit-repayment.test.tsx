@@ -4,12 +4,13 @@ import type { GameState } from "@netgrid/shared";
 import { expect, it } from "vitest";
 import { spendLimitSetup } from "../../../../tests/fixtures/chronicle-run-spend-limit";
 import { chronicleServerLabel } from "./model/chronicle-public-location";
-import { coreRunEnd, hardwareTrace, jukeboxTrace, mixedRepaymentDamage, programLostOnLaterRun, prototypeTrace, spinChipSelection, spinChipTrace } from "../../../../tests/fixtures/chronicle-run-damage";
+import { coreRunEnd, deckHostTrace, hardwareTrace, jukeboxTrace, mixedRepaymentDamage, programLostOnLaterRun, prototypeTrace, sharedDeckTargets, spinChipSelection, spinChipTrace } from "../../../../tests/fixtures/chronicle-run-damage";
 import { basicInjectionRun, celeritineAutoInjectFixture } from "../../../../tests/cards/celeritine-auto-inject/fixture";
 import { boostRun, celeritineBoosterFixture } from "../../../../tests/cards/celeritine-booster/fixture";
 import { apply, choose, offer } from "../../../../tests/maintenance-window/switchyard/fixture";
 import { addRunnerHandCard } from "../../../../tests/cards/electronic-interference/fixture";
 import { addRezzedCorpRootForTest } from "../../../../packages/engine/src/test-fixtures/index-test-helpers";
+import { deckHostAmbush } from "../../../../tests/chrysalid-matrix/tenebrum-roundhouse/fixture";
 import { aubreyFixture, aubreyActivate, aubreyLaunch } from "../../../../tests/chrysalid-matrix/aubrey-apprentice-cowboy/fixture";
 import {
   installRunnerHardwareForTest, installRunnerResourceForTest, keepOnlyCorpArchivesCards,
@@ -278,6 +279,91 @@ it("separates damage from each public source even when the advances settle in a 
     expect(dismissDamageImpact(rest, impacts[1])).toEqual([]);
   }
 });
+
+for (const hostFirst of [true, false])
+  it.each([true, false])("counts each simultaneous hardware return once (host first " + hostFirst + ", insured %s)", insured => {
+    for (const copies of [false, true]) {
+      const { initial, targets, result } = sharedDeckTargets(hostFirst, insured, copies);
+      expect(result.runner.grip).toEqual(expect.arrayContaining(targets));
+      for (const { end, titles, render, t } of repaymentViews(initial, result)) {
+        const p = end.publicPayload;
+        const returns = p.resolvedEffects?.filter(e => e.kind === "return_installed_hardware_instead_of_trash")
+          .map(e => e.targetCardDefinitionId);
+        const decks = p.deckHostDepartures!.flatMap(row => row.decks);
+        expect(decks.filter(d => d.destination === "heap").map(d => d.cardDefinitionId)).toEqual([1053]);
+        expect(decks.filter(d => d.destination === "grip").map(d => d.cardDefinitionId)).toEqual(hostFirst ? [1054] : []);
+        expect(returns).toEqual([...(hostFirst ? [] : [1054]), 1051, ...(copies ? [1051] : [])]);
+        const source = titles[1298]!.title;
+        const direct = (id: number) => t("details.licenseHardwareReturned", { source, target: titles[id]!.title });
+        const viaHost = t("details.deckHostReturned", { source, deck: titles[1054]!.title });
+        for (const mode of modes) {
+          const panel = render([end], mode);
+          expect(panel.split(direct(1051)), panel).toHaveLength(copies ? 3 : 2);
+          expect(panel.split(direct(1054)), panel).toHaveLength(hostFirst ? 1 : 2);
+          expect(panel.split(viaHost), panel).toHaveLength(hostFirst ? 2 : 1);
+        }
+      }
+    }
+  });
+
+it("retains Deck losses beside the original ambush when there is no hardware trace", () => {
+  const { initial, result } = deckHostAmbush();
+  for (const { end, events, side, t, titles, render, visible } of repaymentViews(initial, result)) {
+    expect(end.publicPayload.traceHardware).toBeUndefined();
+    const line = [t("details.deckHostDeparted", { source: titles[1051]!.title }),
+      ...[1054, 1053].map(id => t("details.deckHostTrashed", { deck: titles[id]!.title }))].join(" ");
+    for (const mode of modes) expect(render(events, mode).split(line)).toHaveLength(2);
+    if (side !== "observer")
+      expect(visible!.filter(c => c.actionType === "deck_host_departure").map(c => c.title)).toEqual([line]);
+  }
+});
+
+for (const parked of [false, true])
+  it.each([true, false])("separates deck return and discard (parked " + parked + ", licence %s)", license => {
+    const { ready, result } = deckHostTrace(parked, license);
+    const held = deckHostTrace(parked, license, true);
+    expect(result.runner.heap).toContain("active");
+    if (license) expect(held.lost.runner.grip).toContain("active");
+    else expect(held.lost.runner.heap).toContain("active");
+    if (parked) expect(held.lost.runner.heap).toContain("parked");
+    const decks = [
+      license ? { cardDefinitionId: 1054, destination: "grip", replacementSourceDefinitionId: 1298 }
+        : { cardDefinitionId: 1054, destination: "heap" },
+      ...(parked ? [{ cardDefinitionId: 1053, destination: "heap" }] : []),
+    ];
+    const receipt = [{ sourceDefinitionId: 1051, decks }];
+    expect(!!result.winner).toBe(!license);
+    for (const [from, to] of [[ready, result], [held.chosen, held.lost]] as const)
+      for (const { end, events, t, titles, render, visible, side } of repaymentViews(from, to)) {
+        expect(events.at(-2)?.publicPayload.deckHostDepartures).toBeUndefined();
+        expect(end.publicPayload.deckHostDepartures).toEqual(receipt);
+        if (to === result) expect(end.publicPayload.damageAmount).toBe(2);
+        expect(events.filter(e => e.publicPayload.deckHostDepartures)).toHaveLength(1);
+        expect(publicChronicleCardDefinitionIds(end)).toEqual(expect.arrayContaining(
+          [1051, 1054, ...(parked ? [1053] : []), ...(license ? [1298] : [])],
+        ));
+        const active = titles[1054]!.title;
+        const title = [
+          t("details.deckHostDeparted", { source: titles[1051]!.title }),
+          license ? t("details.deckHostReturned", { source: titles[1298]!.title, deck: active })
+            : t("details.deckHostTrashed", { deck: active }),
+          ...(parked ? [t("details.deckHostTrashed", { deck: titles[1053]!.title })] : []),
+        ].join(" ");
+        if (side !== "observer")
+          expect(visible!.filter(c => c.actionType === "deck_host_departure").map(c => c.title)).toEqual(to.winner ? [] : [title]);
+        for (const mode of modes) {
+          const panel = render(events, mode);
+          expect(panel.split(title), panel).toHaveLength(2);
+          expect(render([end], mode)).toContain(title);
+          if (license) expect(panel).not.toContain(t("details.deckHostTrashed", { deck: active }));
+          if (events.length > 1) expect(render(events.slice(0, -1), mode)).not.toContain(titles[1053]!.title);
+        }
+      }
+    for (const { events, end } of repaymentViews(held.chosen, held.result)) {
+      expect(events.at(-2)!.publicPayload.deckHostDepartures).toEqual(receipt);
+      expect(end.publicPayload.deckHostDepartures).toBeUndefined();
+    }
+  });
 
 for (const second of [false, true])
   it.each([false, true])("separates the returned Code-Net from the parked copy " + second + " (held %s)", held => {

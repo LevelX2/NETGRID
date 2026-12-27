@@ -1,5 +1,5 @@
 import { runStartDecision } from "../features/chronicle/model/run-start-movement";
-import { isRunEndFollowup, runEndFollowups } from "../features/chronicle/model/run-end-followups";
+import { isEventFollowup, eventFollowups } from "../features/chronicle/model/event-followups";
 import { runStartFunding } from "../features/chronicle/model/run-credit-payment";
 import { deflectionItem } from "../features/chronicle/model/deflection";
 import { breakerPause } from "../features/chronicle/model/breaker-payment";
@@ -98,7 +98,7 @@ export type ActionCuePresentation = {
 };
 
 export function cueOwnsAction(cue: OpponentActionCue): boolean {
-  return !isRunEndFollowup(cue.actionType);
+  return !isEventFollowup(cue.actionType);
 }
 
 export function filterActionCues(
@@ -486,7 +486,7 @@ export function deriveOpponentActionCues(
     if (input.lastPresentedEventId != null && event.eventId <= input.lastPresentedEventId)
       return cues;
     const cards = input.contextByEventId?.[event.eventId]?.cardPresentationsById;
-    for (const { item, actionType } of runEndFollowups(
+    for (const { item, actionType } of eventFollowups(
       event, cards, input.translate, undefined, presentationEvents[index + 1],
     )) {
       cues.push({

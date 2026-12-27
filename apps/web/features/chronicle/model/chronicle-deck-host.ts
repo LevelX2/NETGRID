@@ -1,38 +1,46 @@
-import { isCardDefinitionId } from "@netgrid/shared";
+import type { PublicGameEvent } from "@netgrid/shared";
+import { requirePublicCardTitle } from "../../cards/public-card-presentation";
+import { germanChronicleTranslate } from "./german-chronicle";
+import type { ChronicleContext, ChronicleItem, ChronicleTranslate } from "./types";
 import type { ChronicleDetail } from "./detail-types";
 import type { EventDetailContext } from "./event-detail-context";
+
+// A host leaving play can coincide with another choice, a replacement and
+// damage. Report the Decks independently of that action's main description.
+export function deckDepartureItems(
+  event: PublicGameEvent,
+  cards: ChronicleContext["cardPresentationsById"],
+  t: ChronicleTranslate = germanChronicleTranslate,
+): ChronicleItem[] | undefined {
+  return event.publicPayload.deckHostDepartures?.map(({ sourceDefinitionId, decks }, index) => {
+    const source = requirePublicCardTitle(sourceDefinitionId, cards);
+    const outcomes = decks.map(entry => {
+      const deck = requirePublicCardTitle(entry.cardDefinitionId, cards);
+      return entry.destination === "grip"
+        ? t("details.deckHostReturned", {
+            deck, source: requirePublicCardTitle(entry.replacementSourceDefinitionId, cards),
+          })
+        : t("details.deckHostTrashed", { deck });
+    });
+    return {
+      id: `${event.eventId}:deck-departure:${index}`, category: "card", importance: "important",
+      visibility: "public", title: [t("details.deckHostDeparted", { source }), ...outcomes].join(" "),
+      cardDefinitionId: sourceDefinitionId, cardTitle: source,
+      chips: [], cardDetailLines: [], groupLabel: t("category.card"),
+    };
+  });
+}
 
 export function deckHostDetail(
   f: EventDetailContext,
 ): ChronicleDetail | undefined {
-  const { d, n, s, name, t, source, say, detail, b } = f;
+  const { d, n, context, say, detail, b } = f;
+  const title = (id: number) => requirePublicCardTitle(id, context.cardPresentationsById);
   const sourceId = d("deckHostSourceDefinitionId");
   const opened = d("deckHostSwitchOpenedDefinitionId");
   const parked = d("deckHostParkedDefinitionId");
   const restored = d("deckHostRestoredDefinitionId");
   const installed = d("deckHostInstalledDefinitionId");
-  const departed = s("deckHostDeparturesJson");
-  const title = (id: number) => name(id) ?? t("card.unknown");
-  if (departed) {
-    const rows = JSON.parse(departed) as { host: number; trashed: number[] }[];
-    if (
-      !rows.length ||
-      !rows.every(
-        ({ host, trashed }) =>
-          isCardDefinitionId(host) &&
-          trashed.length &&
-          trashed.every(isCardDefinitionId),
-      )
-    )
-      throw Error("chronicle_deck_host_departure_receipt_invalid");
-    const labels = rows.map(({ host, trashed }) =>
-      say("deckHostDeparted", {
-        source: title(host),
-        cards: trashed.map(title).join(", "),
-      }),
-    );
-    return { ...labels[0]!, title: labels.map((x) => x.title).join(" · ") };
-  }
   if (restored !== undefined && sourceId !== undefined)
     return say("deckHostRestored", {
       source: title(sourceId),
@@ -64,5 +72,5 @@ export function deckHostDetail(
     return first;
   }
   if (opened !== undefined)
-    return say("deckHostMustChoose", { source: name(opened) ?? source });
+    return say("deckHostMustChoose", { source: title(opened) });
 }

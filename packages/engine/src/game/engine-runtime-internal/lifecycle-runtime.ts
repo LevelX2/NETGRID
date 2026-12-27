@@ -256,6 +256,10 @@ export function createLifecycleRuntime(
       const siblingPrograms = snapshot.instance.orderedHostedProgramIds?.length
         ? state.runner.rig.programs.slice()
         : undefined;
+      // A host selected earlier in the same batch can already have
+      // returned this physical Deck. Its departure owns that receipt.
+      const directReturn = snapshot.replacement &&
+        state.runner.rig.hardware.includes(snapshot.cardId) ? snapshot.replacement : undefined;
       const trashed = moveCard(
         state,
         snapshot.cardId,
@@ -267,11 +271,11 @@ export function createLifecycleRuntime(
           orderedHostCollateral.add(id);
       if (!snapshot.replacement)
         settleArchiveServiceForTrash(state, trashed, actor);
-      if (snapshot.replacement)
+      if (directReturn)
         recordRunnerHardwareTrashReplacement(
           state,
           legalAction,
-          snapshot.replacement,
+          directReturn,
           snapshot.cardId,
           snapshot.instance.faceup === true,
         );

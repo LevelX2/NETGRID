@@ -1,6 +1,6 @@
 import { cardImplementationForDefinitionId } from "../card-implementations/registry";
 import { CARD_DEFINITIONS_BY_ID } from "../card-definitions";
-import type { CardInstanceId, GameState } from "@netgrid/shared";
+import type { CardDefinitionId, CardInstanceId, GameState, PublicEventPayload } from "@netgrid/shared";
 
 export function isDeckDefinitionId(id: number) {
   const definition = CARD_DEFINITIONS_BY_ID[id];
@@ -72,6 +72,46 @@ export function decksInHost(state: GameState, hostId: CardInstanceId) {
       .filter((id) => isDeckParkedInHost(state, id, hostId))
       .sort(),
   };
+}
+
+type Departures = NonNullable<PublicEventPayload["deckHostDepartures"]>;
+const departures = new WeakMap<GameState, Departures>();
+const returns = new WeakMap<GameState, Map<CardInstanceId, CardDefinitionId>>();
+
+// An active Deck is removed through the installed-card lifecycle without its
+// own action. Retain the actual replacement source for that physical Deck.
+export function noteHardwareReturn(
+  state: GameState, id: CardInstanceId, source: CardDefinitionId,
+) {
+  let sources = returns.get(state);
+  if (!sources) {
+    sources = new Map();
+    returns.set(state, sources);
+  }
+  sources.set(id, source);
+}
+
+// The parked Decks become public only once moved to the heap. Bind these
+// results here, before damage can also send returned cards to the heap.
+export function noteDeckHostDeparture(
+  state: GameState, hostId: CardInstanceId, members: CardInstanceId[],
+) {
+  if (!members.length || !runnerDeckHostRule(state, hostId)) return;
+  const decks: Departures[number]["decks"] = members.map(id => {
+    const { definitionId: cardDefinitionId, zone } = state.cardInstances[id]!;
+    if (zone.zone === "heap") return { cardDefinitionId, destination: "heap" };
+    const source = returns.get(state)?.get(id);
+    if (zone.zone === "grip" && source !== undefined)
+      return { cardDefinitionId, destination: "grip", replacementSourceDefinitionId: source };
+    throw Error("deck_host_departure_destination_unbound");
+  });
+  const rows = departures.get(state) ?? [];
+  rows.push({ sourceDefinitionId: state.cardInstances[hostId]!.definitionId, decks });
+  departures.set(state, rows);
+}
+
+export function deckHostDepartures(state: GameState) {
+  return departures.get(state);
 }
 
 export function deckHostHasRoom(state: GameState, hostId: CardInstanceId) {

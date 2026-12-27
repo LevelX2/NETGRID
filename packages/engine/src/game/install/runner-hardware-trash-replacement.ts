@@ -1,5 +1,6 @@
 import { engineCardByDefinitionId } from "@netgrid/cards/engine";
 import type { CardInstanceId, GameState, LegalAction } from "@netgrid/shared";
+import { noteHardwareReturn } from "../../mechanics/runner-deck-host-state";
 import { definitionFor } from "../state/card-server-lookup";
 
 export function runnerHardwareTrashReplacement(
@@ -30,7 +31,10 @@ export function recordRunnerHardwareTrashReplacement(
   target: CardInstanceId,
   previouslyVisible: boolean,
 ): void {
-  if (!action) return;
+  if (!action) {
+    if (previouslyVisible) noteHardwareReturn(state, target, definitionFor(state, source).id);
+    return;
+  }
   const license = definitionFor(state, source);
   const effects = (action.resolvedEffects ??= []);
   effects.push({

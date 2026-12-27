@@ -16,6 +16,7 @@ import {
   apply,
   assertReplay,
   choose,
+  deckHostAmbush,
   dualDecks,
   install,
   installHost,
@@ -141,46 +142,26 @@ it("a credit short removes only the install choice and exact funds allow it", ()
 });
 
 it("when a Corp ambush trashes the host, both owned Decks leave and no parked identity leaked earlier", () => {
-  const f = dualDecks(true);
-  let s = apply(
-    f.state,
-    offer(
-      f.state,
-      "runner",
-      (a) => a.type === "start_run" && a.payload?.serverId === "r1",
-    ),
-  );
-  for (let i = 0; i < 16 && !s.runner.heap.includes(f.source); i++) {
-    const c = s.pendingChoice;
-    if (c) {
-      const o = c.options.find((o) => o.id === "pass") ?? c.options[0]!;
-      s = choose(s, o.id);
-      continue;
-    }
-    s = apply(
-      s,
-      offer(s, s.activeSide, (a) =>
-        [
-          "continue_run",
-          "decline_rez",
-          "access_card",
-          "decline_trash",
-        ].includes(a.type),
-      ),
-    );
-  }
+  const f = deckHostAmbush();
+  const s = f.result;
   expect(s.runner.heap).toEqual(
     expect.arrayContaining([f.source, f.first, f.second]),
   );
   expect(s.specialZones?.setAside).not.toContain(f.first);
   expect(s.cardInstances[f.first]!.hostedOn).toBeUndefined();
   expect(s.cardInstances[f.second]!.hostedOn).toBeUndefined();
-  const e = getPlayerView(s, "corp").publicEvents.find(
-    (x) => typeof x.publicPayload.deckHostDeparturesJson === "string",
-  );
-  expect(JSON.parse(String(e?.publicPayload.deckHostDeparturesJson))).toEqual([
-    { host: 1051, trashed: [1054, 1053] },
-  ]);
+  for (const side of ["corp", "runner"] as const) {
+    const departures = getPlayerView(s, side).publicEvents.flatMap(
+      event => event.publicPayload.deckHostDepartures ?? [],
+    );
+    expect(departures).toEqual([{
+      sourceDefinitionId: 1051,
+      decks: [
+        { cardDefinitionId: 1054, destination: "heap" },
+        { cardDefinitionId: 1053, destination: "heap" },
+      ],
+    }]);
+  }
   assertReplay(f.initial, s);
 });
 
