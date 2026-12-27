@@ -1,4 +1,7 @@
-import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
+import {
+  actionMatchesCurrentDecision,
+  currentLegalActionsById,
+} from "../../actions/current-legal-action";
 import { exactBasicLiquidCreditCandidate } from "../../actions/action-candidate-facts";
 
 import { type CorpEconomyLiquidityDevelopmentSignal } from "./economy-types";
@@ -13,9 +16,7 @@ export function corpExactCurrentBasicLiquidCreditCandidate(
   candidate: ActionSemanticCandidate,
 ): boolean {
   if (!exactBasicLiquidCreditCandidate(candidate)) return false;
-  const action = input.legalActions.find(
-    (legalAction) => legalAction.actionId === candidate.actionId,
-  );
+  const action = currentLegalActionsById(input).get(candidate.actionId);
   return corpExactCurrentBasicLiquidCreditAction(input, action);
 }
 

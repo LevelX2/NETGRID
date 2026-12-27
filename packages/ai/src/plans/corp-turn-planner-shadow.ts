@@ -1,3 +1,4 @@
+import { currentLegalActionsById } from "../actions/current-legal-action";
 import {
   compareCorpProjects,
   type CorpProjectTrial,
@@ -660,6 +661,24 @@ export function prepareCorpTurnPlanner(params: {
   )
     ? mandatoryDrawPurges.sort((a, b) => a.actionCost - b.actionCost)[0]?.head
     : undefined;
+  // For a shared payment, retain the exact recipient only as a tie-break
+  // between equal lines. Every competing purpose remains in the search.
+  const selectedActionId = params.runtimeResult.route.head.actionId;
+  const continuing = sharedIncome.size
+    ? domain?.economyNeeds.find(
+        (n) => n.kind === "parent_funding" && n.continuesPreviousNeed,
+      )
+    : undefined;
+  const continuingHead =
+    continuing?.kind === "parent_funding"
+      ? heads.find(
+          (h) =>
+            sharedIncome.has(h.candidateId) &&
+            h.currentBinding.actionId === selectedActionId &&
+            h.rootPlanInstanceId === continuing.parentPlanInstanceId &&
+            h.executorParentNeedId === continuing.parentNeedId,
+        )
+      : undefined;
   const offers = offersForHeads({
     input,
     heads,
@@ -689,8 +708,10 @@ export function prepareCorpTurnPlanner(params: {
         isExactScoreRootHead(head),
     ),
     preferredRootCandidateIds,
-    moduleSelectedActionId: params.runtimeResult.route.head.actionId,
-    moduleSelectedPlanInstanceId: params.runtimeResult.route.planInstanceId,
+    moduleSelectedActionId: selectedActionId,
+    moduleSelectedPlanInstanceId:
+      continuingHead?.executorPlanInstanceId ??
+      params.runtimeResult.route.planInstanceId,
   });
   const comparedSites = compareScoreSites(
     input,
@@ -2467,16 +2488,25 @@ function targetBindingVariants(
 ): CanonicalLegalActionInvocation["boundTargets"][] {
   if (action.targetRequirements.length === 0) {
     const payload = action.payload;
-    // The Engine already minted a separate native offer per recipient of
-    // this strength counter. No client-side target selection is required;
-    // the recipient still defines the committed invocation.
+    // These native offers already bind one physical target in the payload.
+    // The target still defines the invocation, including its continuation.
+    const sale = action.corpIceSaleQuote;
     if (
-      action.side === "runner" &&
-      action.type === "play_event" &&
-      typeof payload?.runnerHackStrengthCounterPlacement === "number" &&
-      payload.runnerHackStrengthCounterPlacement > 0
+      sale?.stage === "sell" &&
+      (!sale.complete ||
+        sale.actionId !== action.actionId ||
+        sale.stateVersion !== action.expiresAtStateVersion ||
+        sale.choices[0]?.ice !== payload?.targetCardId)
+    )
+      return [];
+    if (
+      sale?.stage === "sell" ||
+      (action.side === "runner" &&
+        action.type === "play_event" &&
+        typeof payload?.runnerHackStrengthCounterPlacement === "number" &&
+        payload.runnerHackStrengthCounterPlacement > 0)
     ) {
-      const target = payload.targetCardId;
+      const target = payload?.targetCardId;
       return typeof target === "string" && target.length > 0
         ? [
             [
@@ -3006,6 +3036,20 @@ function boundaryForCandidate(
       input.playerView.own.clicks - (candidate.costProfile.clickCost ?? 0),
     ),
   };
+  if (
+    head.moduleId === "corp.economy" &&
+    candidate.actionType === "activated_card_ability" &&
+    currentLegalActionsById(input).get(candidate.actionId)?.corpIceSaleQuote
+      ?.stage === "sell"
+  ) {
+    return assessTurnObservationBoundary({
+      boundaryKind: "projection_not_supported",
+      remainingActionCapacity,
+      residualTurnValueBasis: "remaining_capacity",
+      immediateOutcomeCodes: ["ice_sold"],
+      uncertainty: [{ code: "post_sale_protection_requires_current_quote" }],
+    });
+  }
   if (pendingCentralInstall) {
     return assessTurnObservationBoundary({
       boundaryKind: "projection_not_supported",

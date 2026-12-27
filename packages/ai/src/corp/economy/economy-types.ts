@@ -33,6 +33,12 @@ export type CorpEconomyFundingRouteAssessment = {
     | "search_incomplete";
   reliability: FundingRouteSearchResult["bestRoute"]["reliability"];
   headActionId?: string;
+  /** Same need, deadline and click budget, independently bound first actions. */
+  alternatives?: {
+    headActionId: string;
+    routeId: string;
+    projectedCredits: number;
+  }[];
   evidence: string[];
   fundingProgress?: { targetCredits: number; projectedCredits: number };
   hostedCreditBankCycle?: import("@netgrid/shared").CorpHostedCreditBankCycleQuote;
@@ -71,6 +77,8 @@ export type CorpEconomyParentFundingSignal = CorpEconomySignalBase & {
   kind: "parent_funding";
   gap: number;
   actionIds: string[];
+  /** Revalidated executor and exact need from the previous decision. */
+  continuesPreviousNeed?: true;
   delegatedPriorityClass?: CorpScorePriorityClass;
   parentPriorityClass?: PriorityClass;
   immediateDefenseConversion?: boolean;
@@ -277,12 +285,16 @@ export type CorpEconomyOperationThresholdSignal = CorpEconomySignalBase & {
   kind: "prepare_immediate_operation";
   sourceInstanceId: string;
   sourceDefinitionId: number;
-  actionIds: [string];
+  actionIds: string[];
+  funding: {
+    actionId: string;
+    creditsAfterFunding: number;
+    payout?: CorpEconomyVisibleCardWithdrawalSignal;
+  }[];
   threshold: {
     currentCredits: number;
     operationCreditCost: number;
-    creditsAfterFunding: number;
-    fundingGap: 1;
+    fundingGap: number;
   };
   futureConversion: {
     strategicEconomyValue: number;
@@ -290,7 +302,7 @@ export type CorpEconomyOperationThresholdSignal = CorpEconomySignalBase & {
     evidenceSource: "reviewed_strategic_hint";
   };
   cadence: {
-    kind: "single_threshold_credit";
+    kind: "single_funding_action";
     maximumConversions: 1;
   };
   completion: {

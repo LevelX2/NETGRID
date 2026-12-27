@@ -1,3 +1,5 @@
+import { currentLegalActionsById } from "../../actions/current-legal-action";
+import { punishCampaignPriority } from "../punish/punish-priority";
 import { corpGeneralCredits } from "../../plans/corp-credit-obligation";
 import { visibleCorpOperationSource, visibleCorpOperationSources } from "../../runtime/corp-operation-origin";
 import {
@@ -15,7 +17,7 @@ import type { CampaignCheck, IncomeRefusal } from "./campaign-review";
 import { readCampaignIncome } from "./campaign-income-facts";
 import { corpUnsuccessfulRunIncomeProfile } from "./unsuccessful-run-income";
 import { isRemoteServerId, isChoiceSourceOf } from "@netgrid/shared";
-import { exactBasicLiquidCreditCandidate } from "../../actions/action-candidate-facts";
+import { exactCreditDelta } from "../../plans/turn-projection";
 import { assessCorpSpendAgainstScoreFundingMilestones } from "../score/corp-score-funding";
 import { corpFundedCentralProtectionReserve } from "../defense/corp-server-protection-reserve";
 import { type AiDecisionInput, type VisibleCard } from "@netgrid/shared";
@@ -57,7 +59,7 @@ import {
 } from "../../runtime/corp-scoreline/score-hand-support";
 import { visibleKnownCardType } from "../../runtime/visible-action-facts";
 import { type CorpPunishCampaignSignal } from "../punish/punish-types";
-import { corpEconomyPriorityClass } from "./economy-plan-module";
+import { corpEconomyPriorityClass } from "./economy-evaluation";
 import {
   corpRepeatableActionIncomeProfile,
   corpSourceTrashActionIncomeProfile,
@@ -253,9 +255,7 @@ export function corpEconomyDevelopmentCampaigns(
 ): CorpCorePlanDomain["economyNeeds"] {
   const signals: CorpCorePlanDomain["economyNeeds"] = [];
   const observed = campaignChecks && new Map<(typeof signals)[number], CampaignCheck>();
-  const actionsById = new Map(
-    input.legalActions.map((action) => [action.actionId, action]),
-  );
+  const actionsById = currentLegalActionsById(input);
   const candidatesById = new Map(
     candidates.map((candidate) => [candidate.actionId, candidate]),
   );
@@ -1172,9 +1172,7 @@ export function corpImmediateOperationEconomyConversions(
   candidates: readonly ActionSemanticCandidate[],
   checks?: IncomeRefusal[],
 ): CorpEconomyImmediateOperationSignal[] {
-  const legalActionsById = new Map(
-    input.legalActions.map((action) => [action.actionId, action]),
-  );
+  const legalActionsById = currentLegalActionsById(input);
   const signals = candidates.flatMap((candidate) => {
     const sourceInstanceId = candidate.sourceCardInstanceId;
     const sourceDefinitionId = candidate.sourceDefinitionId;
@@ -1333,9 +1331,7 @@ export function corpVisibleCardEconomyWithdrawals(
         [card.instanceId, { card, sourceZone: "score_area" as const }] as const,
     ),
   ]);
-  const legalActionsById = new Map(
-    input.legalActions.map((action) => [action.actionId, action]),
-  );
+  const legalActionsById = currentLegalActionsById(input);
   const signals = candidates.flatMap((candidate) => {
     const sourceInstanceId = candidate.sourceCardInstanceId;
     const visibleSource = sourceInstanceId
@@ -1637,18 +1633,36 @@ export function corpVisibleCardEconomyWithdrawals(
 export function corpImmediateOperationThresholdPreparations(
   input: AiDecisionInput,
   candidates: readonly ActionSemanticCandidate[],
+  payouts = corpVisibleCardEconomyWithdrawals(input, candidates),
 ): CorpEconomyOperationThresholdSignal[] {
-  const exactBasicCreditCandidates = candidates.filter(
-    exactBasicLiquidCreditCandidate,
+  const {
+    credits: currentCredits,
+    clicks,
+    corpCreditGainDebt,
+  } = input.playerView.own;
+  if (clicks < 1) return [];
+  const byAction = new Map(
+    payouts.map((payout) => [payout.actionIds[0], payout]),
   );
-  if (
-    exactBasicCreditCandidates.length !== 1 ||
-    input.playerView.own.clicks < 2
-  ) {
-    return [];
-  }
-  const fundingCandidate = exactBasicCreditCandidates[0]!;
-  const currentCredits = input.playerView.own.credits;
+  const options = candidates.flatMap((candidate) => {
+    const payout = byAction.get(candidate.actionId);
+    if (
+      !payout &&
+      !corpExactCurrentBasicLiquidCreditCandidate(input, candidate)
+    )
+      return [];
+    if ((payout?.conversion.clickCost ?? 1) >= clicks) return [];
+    const gain = exactCreditDelta(candidate, undefined, corpCreditGainDebt);
+    if (gain <= 0) return [];
+    return [
+      {
+        actionId: candidate.actionId,
+        creditsAfterFunding: currentCredits + gain,
+        ...(payout && { payout }),
+      },
+    ];
+  });
+  if (!options.length) return [];
   return uniqueBy(
     visibleCorpOperationSources(input).flatMap((card) => {
       if (
@@ -1670,7 +1684,8 @@ export function corpImmediateOperationThresholdPreparations(
         definition?.side !== "corp" ||
         definition.type !== "operation" ||
         !Number.isSafeInteger(operationCreditCost) ||
-        operationCreditCost !== currentCredits + 1 ||
+        operationCreditCost === undefined ||
+        operationCreditCost <= currentCredits ||
         definition.mechanics.includes("play_operation") !== true ||
         definition.mechanics.includes("gain_credits") !== true ||
         hint?.aiSupportStatus !== "ai_supported" ||
@@ -1688,18 +1703,22 @@ export function corpImmediateOperationThresholdPreparations(
       ) {
         return [];
       }
+      const funding = options.filter(
+        (option) => option.creditsAfterFunding >= operationCreditCost,
+      );
+      if (!funding.length) return [];
       return [
         {
           kind: "prepare_immediate_operation",
           needId: `economy-immediate-operation:${card.instanceId}`,
           sourceInstanceId: card.instanceId,
           sourceDefinitionId: card.definitionId,
-          actionIds: [fundingCandidate.actionId],
+          actionIds: funding.map((option) => option.actionId),
+          funding,
           threshold: {
             currentCredits,
             operationCreditCost,
-            creditsAfterFunding: currentCredits + 1,
-            fundingGap: 1,
+            fundingGap: operationCreditCost - currentCredits,
           },
           futureConversion: {
             strategicEconomyValue: hint.valueHints!.economy!,
@@ -1707,14 +1726,17 @@ export function corpImmediateOperationThresholdPreparations(
             evidenceSource: "reviewed_strategic_hint",
           },
           cadence: {
-            kind: "single_threshold_credit",
+            kind: "single_funding_action",
             maximumConversions: 1,
           },
           completion: {
             kind: "operation_becomes_legal",
           },
           urgentForScore: false,
-          evidenceCode: `corp_reviewed_operation_one_credit_threshold:${card.definitionId}`,
+          evidenceCode:
+            operationCreditCost - currentCredits === 1
+              ? `corp_reviewed_operation_one_credit_threshold:${card.definitionId}`
+              : `corp_reviewed_operation_funding_threshold:${card.definitionId}`,
         } satisfies CorpEconomyOperationThresholdSignal,
       ];
     }),
@@ -1945,7 +1967,7 @@ export function corpRequiredEconomyNeeds(
           dedupeKey: campaign.campaignId,
         }),
         parentNeedId: route.fundingNeedId,
-        parentPriorityClass: corpPunishFundingParentPriority(campaign),
+        parentPriorityClass: punishCampaignPriority(campaign),
         urgentForScore: false,
         evidenceCode: campaign.evidenceCode,
       },
@@ -1961,21 +1983,4 @@ export function corpRequiredEconomyNeeds(
     ],
     (signal) => signal.needId,
   );
-}
-
-function corpPunishFundingParentPriority(
-  signal: CorpPunishCampaignSignal,
-): "P1" | "P3" | "P4" | "P5" {
-  if (
-    signal.routeContract &&
-    signal.terminalCondition === "runner_flatline" &&
-    signal.visibleTerminalProjection &&
-    (signal.guarantee === "visible_state_forced" ||
-      signal.guarantee === "robust_but_reactive") &&
-    signal.routeContract.quoteStatus === "complete" &&
-    signal.routeContract.horizon !== "wait"
-  ) {
-    return "P1";
-  }
-  return signal.priorityClass ?? "P4";
 }

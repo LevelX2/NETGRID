@@ -1,4 +1,8 @@
-import { corpEconomyPriorityClass } from "../economy/economy-plan-module";
+import {
+  corpEconomyPriorityClass,
+  economyImmediateOperationStepValue,
+  economyOperationThresholdStepValue,
+} from "../economy/economy-evaluation";
 import { corpGenericDefensePriorityClass } from "../../plans/corp-defense-funding-contract";
 import { corpScorePriorityClass } from "../score/corp-score-priority";
 import { corpScoreProjectAssessmentIsUnknown } from "../score/score-project-signals";
@@ -466,10 +470,12 @@ function corpExactHandCapacityReleaseRoutes(
     const priorityClass = corpEconomyPriorityClass(signal);
     const withinClassValue =
       signal.kind === "convert_immediate_operation"
-        ? signal.conversion.netLiquidCreditGain * 20 +
-          signal.conversion.cardsDrawn * 20
+        ? economyImmediateOperationStepValue(
+            signal,
+            input.playerView.own.corpCreditGainDebt ?? 0,
+          )
         : signal.kind === "prepare_immediate_operation"
-          ? 50 + signal.futureConversion.strategicEconomyValue * 10
+          ? economyOperationThresholdStepValue(signal)
           : 0;
     for (const actionId of signal.actionIds) {
       routesByActionId.set(actionId, {

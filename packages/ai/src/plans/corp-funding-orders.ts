@@ -69,8 +69,10 @@ export function corpFundingOrder(
     const t = signal.threshold;
     if (
       t.currentCredits !== current ||
-      t.creditsAfterFunding !== receipt.balance ||
-      t.operationCreditCost !== receipt.balance
+      t.fundingGap !== t.operationCreditCost - current ||
+      signal.funding.find((option) => option.actionId === c.actionId)
+        ?.creditsAfterFunding !== receipt.balance ||
+      t.operationCreditCost > receipt.balance
     )
       return invalid();
     return {
