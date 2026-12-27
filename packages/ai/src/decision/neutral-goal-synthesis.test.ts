@@ -21,7 +21,7 @@ describe("neutral goal synthesis", () => {
         "runner.neutral.setup",
       ]),
     );
-    expect(JSON.stringify(goals)).not.toContain("actionId:");
+    expect(JSON.stringify(goals)).not.toContain('"actionId":');
   });
 
   it("synthesizes corp scoreline when score_agenda is available", () => {

@@ -1,3 +1,4 @@
+import { corpStrategicRoles } from "../plans/corp-strategic-offers";
 import { describe, expect, it } from "vitest";
 import { creditUse } from "../plans/corp-credit-use";
 import {
@@ -319,7 +320,9 @@ describe("Corp strategic offer review after the choice", () => {
       for (const w of windows) {
         const d = w.decision;
         if (!d) continue;
-        expect(d.origins).toHaveLength(10);
+        expect(d.origins.map(({ role }) => role).sort()).toEqual(
+          Object.values(corpStrategicRoles).sort(),
+        );
         if (!d.evaluated) expect(d.linear).toBeNull();
         const draft = d.linear?.basic;
         if (draft?.rows) {

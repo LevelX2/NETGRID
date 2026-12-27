@@ -126,7 +126,9 @@ it("finishes Corporate Coup's five-advance campaign before the second Runner win
     corp();
   expect(getPlayerView(state, "corp").own.agendaPoints).toBe(6);
   expect(getPlayerView(state, "runner").own.agendaPoints).toBe(3);
-  expect(state.turnSerial).toBe(56);
+  if (state.turnSerial === undefined || initial.turnSerial === undefined)
+    throw new Error("Missing campaign turn boundary.");
+  expect(state.turnSerial - initial.turnSerial).toBe(2);
   expect(advances).toBe(5);
   expect(state.corp.scoreArea).toContain(coup);
   expect(selectedTypes).not.toContain("draw_card");

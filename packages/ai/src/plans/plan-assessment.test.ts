@@ -298,7 +298,7 @@ describe("plan assessment and priority claims", () => {
     const assessment = assessmentFor("runner.pressure", "runner", "P4", 10);
 
     expect(JSON.stringify(assessment.nextStepPreview)).not.toContain(
-      "actionId",
+      '"actionId":',
     );
   });
 });

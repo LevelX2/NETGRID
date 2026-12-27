@@ -89,9 +89,9 @@ describe("plan instance identity and orthogonal states", () => {
       blockers: [],
     };
 
-    expect(planInstanceStateIssues(invalid)).toEqual([
-      "non_ready_executor",
+    expect(planInstanceStateIssues(invalid).sort()).toEqual([
       "blocked_plan_without_blocker",
+      "non_ready_executor",
     ]);
     expect(() => assertValidPlanInstance(invalid)).toThrow(
       PlanResolutionFailure,

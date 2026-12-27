@@ -1,3 +1,4 @@
+import { assertReplayFacts } from "../test-fixtures/compact-input.test-support";
 import { readFileSync } from "node:fs";
 import type { LegalAction } from "@netgrid/shared";
 import { afterEach, expect, it } from "vitest";
@@ -56,7 +57,7 @@ it("certifies the one-card public set-aside transfer without inventing income or
   expect(candidate.economyProjection!.netLiquidCreditGain).toBeUndefined();
 });
 it("keeps the native transfer valid but does not choose unneeded memory preparation", () => {
-  expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
+  assertReplayFacts(cp.validation);
   const { input, action } = source();
   restoreAiRuntimeCheckpoint(
     input,

@@ -254,7 +254,9 @@ describe("Corp strategic offer comparison before commitment", () => {
     expect(Object.keys(corpStrategicRoles).sort()).toEqual(
       CORP_TURN_PLANNING_MODULE_COVERAGE.map((x) => x.moduleId).sort(),
     );
-    expect(new Set(Object.values(corpStrategicRoles)).size).toBe(10);
+    expect(new Set(Object.values(corpStrategicRoles)).size).toBe(
+      CORP_TURN_PLANNING_MODULE_COVERAGE.length,
+    );
     expect(() => strategicRole("runner.run")).toThrow(
       "corp_strategy:unknown_owner",
     );

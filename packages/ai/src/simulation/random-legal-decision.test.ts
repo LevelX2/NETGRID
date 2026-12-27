@@ -79,8 +79,18 @@ describe("chooseRandomLegalDecision", () => {
       expect(decision.actionId).toBe(offer.actionId);
       expect(decision.selectedChoices?.choiceId).toBe(choiceId);
       const ids = (decision.selectedChoices?.selectedOptionIds ?? []) as string[];
-      expect(new Set(ids).size).toBe(2);
-      expect(ids).not.toContain("disabled");
+      const allowed = new Set(
+        scenario.playerView.pendingChoice.options
+          .filter((option) =>
+            option.selectable &&
+            offer.choiceRequirements[0]!.optionIds.includes(option.id),
+          )
+          .map((option) => option.id),
+      );
+      expect({
+        selected: ids.length,
+        distinctLegal: new Set(ids.filter((id) => allowed.has(id))).size,
+      }).toEqual({ selected: 2, distinctLegal: 2 });
     },
   );
 

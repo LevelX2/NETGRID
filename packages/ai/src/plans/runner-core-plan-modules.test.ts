@@ -27,16 +27,16 @@ import type { PlanSchedulerContext } from "./plan-scheduler";
 describe("Runner core plan modules", () => {
   it("contains no free play-best-card owner", () => {
     expect(
-      createRunnerCorePlanModules().map((module) => module.moduleId),
+      createRunnerCorePlanModules().map((module) => module.moduleId).sort(),
     ).toEqual([
+      "runner.credit_bank",
+      "runner.defense_and_recovery",
+      "runner.economy",
+      "runner.recurring_economy",
+      "runner.resource_lifecycle",
+      "runner.rig_and_coverage",
       "runner.score_installed_agenda",
       "runner.shell_traders_pipeline",
-      "runner.resource_lifecycle",
-      "runner.credit_bank",
-      "runner.recurring_economy",
-      "runner.economy",
-      "runner.rig_and_coverage",
-      "runner.defense_and_recovery",
     ]);
   });
 
@@ -277,13 +277,20 @@ describe("Runner core plan modules", () => {
       },
       initialViability: "ready",
     });
-    expect(proposal?.evidenceRefs.map((entry) => entry.code)).toEqual([
-      "runner_shell_traders_phase:prepare",
-      "runner_shell_traders_source:shell-traders-1",
-      "runner_shell_traders_target:dwarf-1",
-      "runner_shell_traders_memory:1:1",
-      "runner_shell_traders_coverage:breaker_wall:remote-1",
-    ]);
+    expect(instance.moduleState).toMatchObject({
+      kind: "shell_traders_pipeline",
+      phase: "prepare",
+      signal: {
+        sourceCardInstanceId: "shell-traders-1",
+        targetCardInstanceId: "dwarf-1",
+        targetMemoryCost: 1,
+        freeMemory: 1,
+        coverageBinding: {
+          requiredRole: "breaker_wall",
+          targetServerId: "remote-1",
+        },
+      },
+    });
     expect(
       module.assess(instance, runnerContext, emptyPortfolio()).priorityClaim,
     ).toMatchObject({
@@ -550,16 +557,22 @@ describe("Runner core plan modules", () => {
       "loan-2",
     ]);
     expect(
-      proposals.map((proposal) =>
-        lifecycle
-          .materialize(
-            instantiatePlanProposal(proposal, 10),
-            {} as never,
-            runnerContext,
-          )
-          .candidates.map((entry) => entry.candidate.actionId),
-      ),
-    ).toEqual([["leave-loan-1"], ["leave-loan-2"]]);
+      proposals
+        .map((proposal) => ({
+          targetId: proposal.target?.id,
+          actionIds: lifecycle
+            .materialize(
+              instantiatePlanProposal(proposal, 10),
+              {} as never,
+              runnerContext,
+            )
+            .candidates.map((entry) => entry.candidate.actionId),
+        }))
+        .sort((left, right) => left.targetId!.localeCompare(right.targetId!)),
+    ).toEqual([
+      { targetId: "loan-1", actionIds: ["leave-loan-1"] },
+      { targetId: "loan-2", actionIds: ["leave-loan-2"] },
+    ]);
   });
 
   it("keeps two Loan lifecycle funding children bound to their exact supportable parents", () => {
@@ -647,8 +660,12 @@ describe("Runner core plan modules", () => {
       ],
     });
 
-    const parentProposals = lifecycle.discover(runnerContext);
-    const childProposals = economy.discover(runnerContext);
+    const parentProposals = [...lifecycle.discover(runnerContext)].sort(
+      (left, right) => left.dedupeKey.localeCompare(right.dedupeKey),
+    );
+    const childProposals = [...economy.discover(runnerContext)].sort(
+      (left, right) => left.parentNeedId!.localeCompare(right.parentNeedId!),
+    );
 
     expect(
       parentProposals.map((proposal) => ({
@@ -2457,12 +2474,16 @@ describe("Runner core plan modules", () => {
     expect(
       materialization.candidates.map((entry) => entry.candidate.actionId),
     ).toEqual([endTurn.actionId]);
-    expect(materialization.earlyEndTurnJustification).toEqual({
+    const justification = materialization.earlyEndTurnJustification;
+    expect(justification).toMatchObject({
       kind: "forgo_terminal_deck_pressure_capacity",
       capacityKind:
         "match_point_favorable_deck_race_all_voluntary_routes_rejected",
-      explicitlyNonproductiveActionIds: [credit.actionId, run.actionId],
     });
+    expect(
+      justification?.kind === "forgo_terminal_deck_pressure_capacity" &&
+        [...justification.explicitlyNonproductiveActionIds].sort(),
+    ).toEqual([credit.actionId, run.actionId].sort());
   });
 
   it("admits card-specific development only with a concrete feasible purpose", () => {

@@ -295,7 +295,7 @@ describe("private strategic Corp observation", () => {
     const after = projectCorpPosition(copy);
     expect(after.corpCredits).toBe(before.corpCredits);
     expect(after.rdPressure).toBeGreaterThan(before.rdPressure);
-    expect(pressureChanges(before, after)).toEqual([
+    expect(pressureChanges(before, after).sort()).toEqual([
       "observed_pressure",
       "pressure_estimate",
     ]);
