@@ -1,5 +1,7 @@
 # Release History
 
+[Release History](https://github.com/LevelX2/NETGRID/wiki/Release-History) · [Update History](https://github.com/LevelX2/NETGRID/wiki/Update-History) · [Downloads](https://github.com/LevelX2/NETGRID/releases)
+
 Find out what changed in each NETGRID beta and stable release. Follow a version link for the full release notes and downloads once that version is published.
 
 | Version | Released | Highlights |
