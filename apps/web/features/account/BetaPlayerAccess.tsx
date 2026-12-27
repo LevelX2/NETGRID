@@ -362,6 +362,7 @@ export function BetaPlayerAccess({
   area: BetaArea;
 }) {
   const t = useTranslations("BetaPlayerAccess");
+  const settings = useTranslations("Settings");
   if (!access.enabled) return null;
   const { status, estimatedServerTime, error, pending, initiallyLost, send } =
     access;
@@ -444,6 +445,18 @@ export function BetaPlayerAccess({
               {t("playGuide")}
               <ExternalLink size={14} aria-hidden="true" />
               <span className="srOnly"> {t("playGuideTarget")}</span>
+            </a>
+            <p>{t("hosting")}</p>
+            <a
+              className="queueGuide"
+              href="https://github.com/LevelX2/NETGRID/wiki/Installation"
+              hrefLang="en"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {t("installation")}
+              <ExternalLink size={14} aria-hidden="true" />
+              <span className="srOnly"> {settings("wikiNewTab")}</span>
             </a>
           </div>
           <button

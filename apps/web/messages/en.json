@@ -5486,6 +5486,8 @@
     "position": "Position {position}",
     "next": "You’re next.",
     "ahead": "{count, plural, one {One player ahead of you} other {# players ahead of you}}",
+    "hosting": "You can also install NETGRID on your PC, play over a LAN or run your own server.",
+    "installation": "Installation and hosting",
     "playGuide": "How to play Netrunner",
     "playGuideTarget": "BoardGameGeek (opens in a new tab)",
     "explanation": "Your position updates automatically. When a slot opens up, you can accept it here. The timer shows how long it’s reserved for you.",
