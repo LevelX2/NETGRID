@@ -78,7 +78,7 @@ Die folgende Auswahl nennt Einstiege und notwendige Ergänzungen, keine bereits 
 | 03c | S event-projection, spectator-view, match-join-contract und Web features/match-session/match-transport-connection. Zwillinge, beide Deltas, Zuschauer, Undo, Reconnect und Replay. Etappenreview ab Basis. |
 | 04a | A rip-interface-upgrade-chronicle, C chronicle-sibyl-payment. Pool, Karte, Marker und verdeckte Quellen gegen echte Abbuchung. |
 | 04b | A rip-wutech-memory-prototype-chronicle, C chrysalid-matrix-insider-trading und chrysalid-matrix-vid-rights. Saldo plus Tausch synthetisch und zwei unabhängige Gewinne. |
-| 05a | C chronicle-detail-composition, chronicle-merged-outcomes, A chronicle-resolved-choices. Pilotproben aus D zu Zusatzfolgen und Fenstern gezielt übernehmen. |
+| 05a | Vorgezogen für 05a.1 C chronicle-withdrawal-window und die Gewinnfälle. Für die Gesamtabnahme C chronicle-detail-composition, chronicle-merged-outcomes, A chronicle-resolved-choices. Pilotproben aus D zu Zusatzfolgen und Fenstern gezielt übernehmen. |
 | 05b | A rip-angel-gibson-chronicle und native HQ-Inspektion. 0/1/2, private Wahl und Bestätigung bei rollendem Fenster. |
 | 05c | A spare-parts-catalogue und tests/maintenance-window/spare-parts-catalogue/engine.test.ts. Zwei Funde und Pico, C2/C5, Etappenreview seit 03c. |
 | 06a | A chronicle-stack-search. Weitere Suchmengen, privater Rest, kein Fund. |
@@ -102,7 +102,7 @@ Die folgende Auswahl nennt Einstiege und notwendige Ergänzungen, keine bereits 
 | 12.6 | A barn-owl-chronicle. Trace, verdeckte Gebote, Link, Gegen-Trace und Ergebnis. |
 | 12.7 | A chronicle-choice-progress, chronicle-resolved-choices. Wahl mit gleichzeitigem Abschluss und neuem Fenster, Abbruch, Würfel und verdeckte Beträge. |
 | 12.8 | A chronicle (time_expired), chronicle-system-grouping. Start, Zeitablauf ohne Versionssprung, Schuld und Ende. |
-| 12.9 | A action-cues, C chronicle-actor-prefix. Direkte deutsche und übersetzte Aufrufe mit gleichem Ergebnis, keine textgesteuerte Klassifizierung. |
+| 12.9 | Vorgezogen für 12.9a/b A chronicle-detail-localization (358, 416–418), an-open-tab-presentation und action-cues. Für 12.9c auch C chronicle-actor-prefix und betroffene Auswahlfilter. Direkte deutsche und übersetzte Aufrufe mit gleichem Ergebnis, keine textgesteuerte Klassifizierung. |
 | 13 | A chronicle-detail-localization, chronicle-localization. Sprachschlüssel, Grammatik und natürliche Mengen in drei Sprachen. |
 | 14a | C chronicle-card-references, tests/e2e/chronicle-tooltip-interactions.spec.ts. Stummer Firefox, Live und Replay, Leseposition und Fokus. Unabhängige Vollständigkeitsprüfung vor 14b. |
 | 14b | S account-ui-preferences, Web features/replay/replay-board-settings und betroffene Bedienproben aus 14a. Einzelansicht bei erhaltener Breite und unabhängigen Einstellungen. |
