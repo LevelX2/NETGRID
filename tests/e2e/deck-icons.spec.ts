@@ -131,7 +131,7 @@ for (const [locale, messages, width] of [
     const own = page.locator(".sideStatusPanel.side-runner");
     const opponent = page.locator(".sideStatusPanel.side-corp");
     await expect(own.locator("[data-deck-icon=Vault]")).toBeVisible();
-    await expect(opponent.locator("[data-deck-icon=Rocket]")).toBeVisible();
+    await expect(opponent.locator("[data-deck-icon]")).toHaveCount(0);
     const tooltip = page.getByRole("tooltip");
     await own.locator("[data-deck-icon]").hover();
     await expect(tooltip).toHaveText(deckMetadata.own.deckName);
@@ -148,7 +148,7 @@ for (const [locale, messages, width] of [
         );
       }),
     ).toBe(true);
-    await opponent.locator("[data-deck-icon]").hover();
+    await opponent.locator(".playerPortrait").hover();
     await expect(tooltip).toHaveCount(0);
     await expect(
       opponent.getByRole("img", { name: deckMetadata.opponent.deckName }),
@@ -163,6 +163,7 @@ for (const [locale, messages, width] of [
     );
     await page.getByRole("button", { name: "guest", exact: true }).click();
     await expect(opponent.locator(".playerPortrait")).toHaveCount(0);
+    await expect(opponent.locator("[data-deck-icon]")).toHaveCount(0);
     await expect(opponent).toContainText("Nova");
     await page.getByRole("button", { name: "ai", exact: true }).click();
     await expect(opponent.locator(".aiPortrait")).toBeVisible();

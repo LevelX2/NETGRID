@@ -1,5 +1,16 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import {
+  Bot,
+  Link2,
+  Minus,
+  Package,
+  Plus,
+  ScanLine,
+  ArrowRight,
+} from "lucide-react";
+import { MatchStartChoice } from "./MatchStartChoiceSections";
+import { CardSetCover } from "../cards/CardSetCover";
 import { useLocale, useTranslations } from "use-intl/react";
 import { SELECTABLE_CARD_SETS, type RulesFormatId } from "@netgrid/shared";
 import {
@@ -50,6 +61,7 @@ export function SealedStartPanel({
   capacity?: ApiAccountMatchCapacity | undefined;
 }) {
   const t = useTranslations("Sealed");
+  const choices = useTranslations("MatchStart.choices");
   const locale = useLocale() as AppLocale;
   const [products, setProducts] = useState<SealedProducts>({
     "originalset-v1": 10,
@@ -102,6 +114,36 @@ export function SealedStartPanel({
   const key = JSON.stringify([recipe, initialSide, opponent, buildSettings]);
   const total = sealedBoosterTotal(products);
   const feasibility = preview?.key === key ? preview.result : undefined;
+  const checkDetails = feasibility ? (
+    <>
+      <p>
+        {t("agendaBounds", {
+          required: feasibility.minimumAgendaPointsPerCorpDeck,
+          lower: feasibility.individualAgendaLowerBound,
+          upper: feasibility.individualAgendaUpperBound,
+          combined: feasibility.combinedAgendaUpperBound,
+        })}
+      </p>
+      {feasibility.issues.map((issue, index) => (
+        <p key={index}>
+          {t(
+            issue.code === "agenda_impossible"
+              ? "agendaImpossible"
+              : issue.code === "agenda_risk"
+                ? "agendaRisk"
+                : issue.code === "required_side_cards"
+                  ? "sideCardsInsufficient"
+                  : "boundIssue",
+            {
+              bound: issue.bound,
+              required: issue.required,
+            },
+          )}
+        </p>
+      ))}
+      <p>{t("deckQuality")}</p>
+    </>
+  ) : null;
   const valid = total >= 120 && total <= 240 && format === "unlimited";
   const storageFull = capacity?.storedEncounters
     ? capacity.storedEncounters.used >= capacity.storedEncounters.limit
@@ -136,53 +178,80 @@ export function SealedStartPanel({
       if (current.current) setBusy(false);
     }
   }
-  const setName = (id: string) =>
-    SELECTABLE_CARD_SETS.find((set) => set.setId === id)?.displayNames[
-      locale
-    ] ?? id;
   return (
-    <section className="matchStartSection" aria-label={t("recipeTitle")}>
-      <h3>{t("recipeTitle")}</h3>
-      <p className="meta">{t("preparationOnly")}</p>
+    <section className="sealedSetup" aria-label={t("recipeTitle")}>
       {!csrf ? <p role="status">{t("accountRequired")}</p> : null}
       {!allowed ? <p role="status">{t("soloOnly")}</p> : null}
       {format !== "unlimited" ? <p role="alert">{t("unlimitedOnly")}</p> : null}
       {storageFull ? <p role="alert">{t("quotaFull")}</p> : null}
-      <div className="formGrid">
-        <label>
-          {t("opponentMode")}
-          <select
-            value={opponent}
-            onChange={(event) => {
-              setOpponent(event.currentTarget.value === "pvp" ? "pvp" : "solo");
-              setProposal(undefined);
-            }}
-            disabled={busy}
-            data-testid="sealed-opponent-mode"
-          >
-            <option value="solo">{t("soloPreparation")}</option>
-            <option value="pvp">{t("pvpPreparation")}</option>
-          </select>
-        </label>
-        <label>
-          {t("preparationSides")}
-          <select
+      <section
+        className="matchStartSection"
+        aria-label={choices("playModeTitle")}
+      >
+        <p className="eyebrow">{choices("playModeTitle")}</p>
+        <div
+          className="matchStartChoices sealedPair"
+          data-testid="sealed-opponent-mode"
+        >
+          {(["pvp", "solo"] as const).map((mode) => {
+            const Icon = mode === "solo" ? Bot : Link2;
+            return (
+              <MatchStartChoice
+                key={mode}
+                description={t(
+                  mode === "solo" ? "botBuildHelp" : "pvpStartHelp",
+                )}
+                disabled={busy}
+                testId={`sealed-opponent-${mode}`}
+                selected={opponent === mode}
+                onSelect={() => {
+                  if (opponent === mode) return;
+                  setOpponent(mode);
+                  setProposal(undefined);
+                }}
+              >
+                <Icon size={16} aria-hidden="true" />
+                {t(mode === "solo" ? "soloPreparation" : "pvpPreparation")}
+              </MatchStartChoice>
+            );
+          })}
+        </div>
+      </section>
+      <section
+        className="matchStartSection"
+        aria-label={choices("formatTitle")}
+      >
+        <p className="eyebrow">{choices("formatTitle")}</p>
+        <div className="matchStartFormatRow">
+          <div
+            className="matchStartChoices"
             data-testid="sealed-preparation-sides"
-            value={prepareSwap ? "side-swap" : "fixed"}
-            disabled={busy}
-            onChange={(event) => {
-              const next = event.currentTarget.value === "side-swap";
-              setPrepareSwap(next);
-              if (next && gamesPlanned === 1) setGamesPlanned(2);
-            }}
           >
-            <option value="fixed">{t("fixedPreparation")}</option>
-            <option value="side-swap">{t("swapPreparation")}</option>
-          </select>
-        </label>
-        <label>
-          {t("seriesGames")}
+            <MatchStartChoice
+              disabled={busy}
+              selected={!prepareSwap}
+              testId="sealed-fixed"
+              description={t("fixedHint")}
+              onSelect={() => setPrepareSwap(false)}
+            >
+              {choices("format.fixed_pairing_repeat.title")}
+            </MatchStartChoice>
+            <MatchStartChoice
+              disabled={busy}
+              selected={prepareSwap}
+              testId="sealed-side-swap"
+              description={t("bothSidesHint")}
+              onSelect={() => {
+                setPrepareSwap(true);
+                if (gamesPlanned === 1) setGamesPlanned(2);
+              }}
+            >
+              {choices("format.two_game_side_swap.title")}
+            </MatchStartChoice>
+          </div>
           <select
+            className="matchStartSeriesLength"
+            aria-label={t("seriesGames")}
             data-testid="sealed-series-games"
             value={gamesPlanned}
             disabled={busy}
@@ -194,11 +263,18 @@ export function SealedStartPanel({
               .filter((n) => n > 1 || !prepareSwap)
               .map((n) => (
                 <option key={n} value={n}>
-                  {n}
+                  {choices("gameCount", { count: n })}
                 </option>
               ))}
           </select>
-        </label>
+        </div>
+        {prepareSwap ? (
+          <p className="matchStartNote matchStartSeriesHelp">
+            {t("bothSidesHint")}
+          </p>
+        ) : null}
+      </section>
+      <div className="sealedTiming">
         <label>
           {t("buildMode")}
           <select
@@ -217,7 +293,7 @@ export function SealedStartPanel({
         </label>
         {buildMode === "sync" ? (
           <label>
-            {t("buildMinutes")}
+            {t("initialTime")}
             <select
               data-testid="sealed-build-minutes"
               value={buildMinutes}
@@ -232,7 +308,7 @@ export function SealedStartPanel({
             >
               {[15, 30, 45, 60, 90].map((n) => (
                 <option key={n} value={n}>
-                  {n}
+                  {t("minuteValue", { count: n })}
                 </option>
               ))}
             </select>
@@ -249,8 +325,8 @@ export function SealedStartPanel({
                 setAllowDeckSwitch(event.currentTarget.value === "switch")
               }
             >
-              <option value="fixed">{t("fixedDecks")}</option>
-              <option value="switch">{t("switchDecks")}</option>
+              <option value="fixed">{t("keepDecks")}</option>
+              <option value="switch">{t("changeDecks")}</option>
             </select>
           </label>
         ) : null}
@@ -258,7 +334,7 @@ export function SealedStartPanel({
           <>
             {buildMode === "sync" ? (
               <label>
-                {t("betweenMinutes")}
+                {t("betweenTime")}
                 <select
                   data-testid="sealed-between-minutes"
                   value={betweenBuildMinutes}
@@ -273,13 +349,13 @@ export function SealedStartPanel({
                 >
                   {[5, 10, 15].map((n) => (
                     <option key={n} value={n}>
-                      {n}
+                      {t("minuteValue", { count: n })}
                     </option>
                   ))}
                 </select>
               </label>
             ) : null}
-            <label>
+            <label className="sealedFallback">
               <input
                 type="checkbox"
                 checked={allowFallback}
@@ -288,111 +364,160 @@ export function SealedStartPanel({
                   setAllowFallback(event.currentTarget.checked)
                 }
               />
-              {t("fallbackAgreement")}
+              <span>{t("fallbackAgreement")}</span>
             </label>
           </>
         ) : null}
-        {SEALED_BOOSTER_PROFILES.map((profile) => (
-          <label key={profile.setId}>
-            <span>
-              {setName(profile.setId)} ·{" "}
-              {t("cardsPerBooster", { count: profile.cardsPerPack })}
-            </span>
-            <input
-              type="number"
-              min="0"
-              max={Math.floor(240 / profile.cardsPerPack)}
-              step="1"
-              data-testid={`sealed-booster-${profile.setId}`}
-              value={products[profile.setId] ?? 0}
-              disabled={busy}
-              onChange={(event) => {
-                const count = event.currentTarget.valueAsNumber;
-                setProducts((previous) => ({
-                  ...previous,
-                  [profile.setId]:
-                    Number.isSafeInteger(count) && count >= 0
-                      ? Math.min(count, Math.floor(240 / profile.cardsPerPack))
-                      : 0,
-                }));
-              }}
-            />
-          </label>
-        ))}
-        <label>
-          {t("vitalPack")}
-          <select
-            value={vital}
-            disabled={busy}
-            data-testid="sealed-vital-profile"
-            onChange={(event) =>
-              setVital(event.currentTarget.value as SealedVitalSelection)
-            }
-          >
-            <option value="none">{t("noVital")}</option>
-            {SEALED_VITAL_PROFILES.map((profile) => (
-              <option key={profile.id} value={profile.id}>
-                {t(
-                  profile.id === "original-vital"
-                    ? "originalVital"
-                    : "extendedVital",
-                )}
-              </option>
-            ))}
-          </select>
-        </label>
       </div>
-      <p aria-live="polite" data-testid="sealed-card-count">
-        {t("boosterTotal", { count: total, extra: vital === "none" ? 0 : 14 })}
-      </p>
-      {total < 120 || total > 240 ? <p role="alert">{t("cardRange")}</p> : null}
-      {vital !== "none" ? (
-        <p className="meta">{t("vitalRoles")}</p>
-      ) : (
-        <p className="meta">{t("noVitalRisk")}</p>
-      )}
-      <p className="meta">{t("recommendedMix")}</p>
-      {error ? <p role="alert">{t(error)}</p> : null}
-      {feasibility ? (
-        <div role="status" data-testid="sealed-feasibility">
-          <strong>
-            {t(
-              feasibility.status === "impossible"
-                ? "impossible"
-                : feasibility.status === "with-risk"
-                  ? "risk"
-                  : "secured",
-            )}
-          </strong>
-          <p>
-            {t("agendaBounds", {
-              required: feasibility.minimumAgendaPointsPerCorpDeck,
-              lower: feasibility.individualAgendaLowerBound,
-              upper: feasibility.individualAgendaUpperBound,
-              combined: feasibility.combinedAgendaUpperBound,
+      <section className="sealedProducts" aria-label={t("poolTitle")}>
+        <div className="sealedPoolHeading">
+          <h3>
+            <Package size={18} aria-hidden="true" />
+            {t("poolTitle")}
+          </h3>
+          <p aria-live="polite" data-testid="sealed-card-count">
+            {t("boosterTotal", {
+              count: total,
+              extra: vital === "none" ? 0 : 14,
             })}
           </p>
-          {feasibility.issues.map((issue, index) => (
-            <p key={index}>
-              {t(
-                issue.code === "agenda_impossible"
-                  ? "agendaImpossible"
-                  : issue.code === "agenda_risk"
-                    ? "agendaRisk"
-                    : issue.code === "required_side_cards"
-                      ? "sideCardsInsufficient"
-                      : "boundIssue",
-                {
-                  bound: issue.bound,
-                  required: issue.required,
-                },
-              )}
+        </div>
+        <div className="sealedPacks">
+          {SEALED_BOOSTER_PROFILES.map((profile) => {
+            const set = SELECTABLE_CARD_SETS.find(
+              (item) => item.setId === profile.setId,
+            );
+            if (!set)
+              throw new Error(
+                `Missing metadata for Sealed set ${profile.setId}`,
+              );
+            const name = set.displayNames[locale];
+            const amount = products[profile.setId] ?? 0;
+            const max = Math.floor(240 / profile.cardsPerPack);
+            const id = `sealed-booster-${profile.setId}`;
+            function changeAmount(count: number) {
+              setProducts((previous) => ({
+                ...previous,
+                [profile.setId]:
+                  Number.isSafeInteger(count) && count >= 0
+                    ? Math.min(count, max)
+                    : 0,
+              }));
+            }
+            return (
+              <div
+                className="sealedPack"
+                key={profile.setId}
+                data-selected={amount > 0}
+              >
+                <label htmlFor={id}>
+                  <CardSetCover set={set} />
+                  <strong>{name}</strong>
+                  <small>
+                    {t("packSize", { count: profile.cardsPerPack })}
+                  </small>
+                </label>
+                <div className="sealedStepper">
+                  <button
+                    type="button"
+                    aria-label={t("lessBooster", { set: name })}
+                    disabled={busy || amount === 0}
+                    onClick={() => changeAmount(amount - 1)}
+                  >
+                    <Minus size={15} aria-hidden="true" />
+                  </button>
+                  <input
+                    id={id}
+                    type="number"
+                    inputMode="numeric"
+                    min="0"
+                    max={max}
+                    step="1"
+                    data-testid={id}
+                    value={amount}
+                    disabled={busy}
+                    onChange={(event) =>
+                      changeAmount(event.currentTarget.valueAsNumber)
+                    }
+                  />
+                  <button
+                    type="button"
+                    aria-label={t("moreBooster", { set: name })}
+                    disabled={busy || amount >= max}
+                    onClick={() => changeAmount(amount + 1)}
+                  >
+                    <Plus size={15} aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+        <div className="sealedVital">
+          <label>
+            {t("vitalPack")}
+            <select
+              value={vital}
+              disabled={busy}
+              data-testid="sealed-vital-profile"
+              onChange={(event) =>
+                setVital(event.currentTarget.value as SealedVitalSelection)
+              }
+            >
+              <option value="none">{t("noVital")}</option>
+              {SEALED_VITAL_PROFILES.map((profile) => (
+                <option key={profile.id} value={profile.id}>
+                  {t(
+                    profile.id === "original-vital"
+                      ? "originalVital"
+                      : "extendedVitalShort",
+                  )}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="sealedVitalInfo">
+            <p className="meta">
+              {vital === "extended-vital" ? (
+                <strong>{t("extendedVital")} · </strong>
+              ) : null}
+              {t(vital === "none" ? "boostersOnly" : "vitalRoles")}
             </p>
-          ))}
-          <p>{t("deckQuality")}</p>
+            <details className="sealedPoolHelp">
+              <summary>{t("poolHelp")}</summary>
+              <p>{t("preparationOnly")}</p>
+              <p>{t("recommendedMix")}</p>
+            </details>
+          </div>
+        </div>
+      </section>
+      {total < 120 || total > 240 ? <p role="alert">{t("cardRange")}</p> : null}
+      {error ? <p role="alert">{t(error)}</p> : null}
+      {feasibility ? (
+        <div
+          className="sealedResult"
+          role="status"
+          data-status={feasibility.status}
+          data-testid="sealed-feasibility"
+        >
+          {feasibility.status === "agenda-secured" ? (
+            <details>
+              <summary>
+                <span>{t("secured")}</span> · {t("checkDetails")}
+              </summary>
+              {checkDetails}
+            </details>
+          ) : (
+            <>
+              <strong>
+                {t(feasibility.status === "impossible" ? "impossible" : "risk")}
+              </strong>
+              {checkDetails}
+            </>
+          )}
         </div>
       ) : null}
-      <div className="deckActions">
+      <div className="sealedStartActions">
         <button
           type="button"
           className="button"
@@ -405,6 +530,7 @@ export function SealedStartPanel({
             })
           }
         >
+          <ScanLine size={16} aria-hidden="true" />
           {t("preview")}
         </button>
         <button
@@ -456,6 +582,7 @@ export function SealedStartPanel({
           }
         >
           {t(opponent === "pvp" ? "createInvitation" : "createPreparation")}
+          <ArrowRight size={18} aria-hidden="true" />
         </button>
       </div>
       {proposal?.invitationCode ? (

@@ -40,6 +40,7 @@ import { GameScreen } from "../features/game-board/GameScreen";
 import { useBoardCardStyles } from "../features/game-board/useBoardCardStyles";
 import { useBoardChoices } from "../features/game-board/useBoardChoices";
 import { useMatchLists } from "../features/games/useMatchLists";
+import { computerParticipantName } from "../features/games/public-games-model";
 import { matchEntry } from "../features/match-session/match-entry";
 import {
   bindHumanAction,
@@ -57,14 +58,20 @@ import { useMatchPresentation } from "../features/match-session/useMatchPresenta
 import { openSeatReplay } from "../features/replay/replay-seat";
 import { usePlayerSession } from "../features/match-session/usePlayerSession";
 import { SessionStorageNotice } from "../features/match-session/SessionStorageNotice";
-import {
-  sealedStartBlocked,
-  sealedStartErrorKey,
-} from "../features/match-start/sealed-play-model";
+import { sealedStartBlocked } from "../features/match-start/sealed-play-model";
 import { loadSealed } from "../features/match-start/sealed-client";
+import { resolveWorkspaceSwitch } from "../features/decks/deck-workspace-switch";
 import { SealedAccountPreparations } from "../features/match-start/SealedAccountPreparations";
 import { SealedStartPanel } from "../features/match-start/SealedStartPanel";
-import { SealedDeckEditor } from "../features/decks/SealedDeckEditor";
+import {
+  DeckWorkspaceNavigation,
+  DeckSwitchDialog,
+} from "../features/decks/DeckWorkspaceNavigation";
+import {
+  SealedDeckEditor,
+  type SealedEditorWorkspaceState,
+  type SealedEditorHandle,
+} from "../features/decks/SealedDeckEditor";
 import type { SealedSessionView } from "@netgrid/decks";
 import { MatchSetup } from "../features/match-start/MatchSetup";
 import { useMatchSetup } from "../features/match-start/useMatchSetup";
@@ -437,18 +444,42 @@ function GamePage({
     "constructed" | "sealed"
   >("constructed");
   const [sealedDirty, setSealedDirty] = useState(false);
+  const sealedEditorHandle = useRef<SealedEditorHandle>(null);
+  const workspaceScope = accountSession.session?.sessionId ?? accountId;
+  const sealedWorkspaceCache = useRef<{
+    scope: typeof workspaceScope;
+    states: Map<string, SealedEditorWorkspaceState>;
+  }>({ scope: workspaceScope, states: new Map() });
+  if (sealedWorkspaceCache.current.scope !== workspaceScope)
+    sealedWorkspaceCache.current = { scope: workspaceScope, states: new Map() };
+  const workspaceBinding = sealedWorkspaceCache.current;
+  const [deckSwitch, setDeckSwitch] = useState<{
+    binding: typeof workspaceBinding;
+    name: string;
+    timed: boolean;
+    save(): Promise<boolean>;
+    discard(): boolean;
+    switchTo(): void;
+  }>();
+  const [deckSwitchBusy, setDeckSwitchBusy] = useState(false);
+  const deckSwitchLock = useRef(false);
   const [sealedEditor, setSealedEditor] = useState<{
     accountId: string;
+    scope: typeof workspaceScope;
     session: SealedSessionView;
   }>();
   const ownSealedEditor =
-    sealedEditor?.accountId === accountId && accountId
+    sealedEditor &&
+    sealedEditor.accountId === accountId &&
+    accountId &&
+    sealedEditor.scope === workspaceScope
       ? sealedEditor
       : undefined;
   useEffect(() => {
     setSealedEditor(undefined);
     setSealedDirty(false);
-  }, [accountId]);
+    setDeckSwitch(undefined);
+  }, [workspaceScope]);
   useEffect(() => {
     if (accountId) {
       setEntryTab((tab) => (tab === "account" ? undefined : tab));
@@ -532,6 +563,8 @@ function GamePage({
     setAiDecks,
     corpAiVariant,
     setCorpAiVariant,
+    hideAiDeck,
+    setHideAiDeck,
     aiTraceStartMode,
     setAiTraceStartMode,
     testSetupMode,
@@ -665,6 +698,7 @@ function GamePage({
     createEmptyDeck,
     updateSelectedDeck,
     saveSelectedDeck,
+    discardSelectedDeck,
     updateDeckCardQuantity,
     duplicateSelectedDeck,
     deleteSelectedDeck,
@@ -1337,6 +1371,7 @@ function GamePage({
     playMode,
     matchFormat,
     corpAiVariant,
+    hideAiDeck,
     humanSideSelection,
     humanAiSideSelection,
   });
@@ -1730,7 +1765,11 @@ function GamePage({
   const canStartNextSeriesGame = Boolean(resultSummary?.series?.nextAvailable);
   const opponentDisplayName =
     payload && (isAiVsAiMatch || humanOpponentIsAi)
-      ? gameT(payload.opponentStatus.side === "corp" ? "corpAi" : "runnerAi")
+      ? computerParticipantName(
+          payload.opponentStatus.side,
+          gameT(payload.opponentStatus.side === "corp" ? "corpAi" : "runnerAi"),
+          payload.opponentStatus.displayName,
+        )
       : (payload?.opponentStatus.displayName ??
         lobby?.opponentStatus.displayName ??
         null);
@@ -1981,13 +2020,13 @@ function GamePage({
         setAiDecisionDebugError(
           error instanceof Error
             ? error.message
-            : "Die nÃ¤chste KI-Entscheidung konnte nicht vorbereitet werden.",
+            : noticeT("aiPreparationFailed"),
         );
       });
     return () => {
       current = false;
     };
-  }, [aiDecisionDebugPreparationKey, payload, session]);
+  }, [aiDecisionDebugPreparationKey, payload, session, noticeT]);
 
   useEffect(() => {
     if (!selectedActionContext) return;
@@ -2421,7 +2460,11 @@ function GamePage({
         return;
       }
       returnToSavedGames();
-      setSealedEditor({ accountId, session: preparation });
+      setSealedEditor({
+        accountId,
+        scope: workspaceScope,
+        session: preparation,
+      });
       setEntryTab("decks");
     } catch {
       if (transitions.sessionState.isCurrent(binding))
@@ -2531,7 +2574,8 @@ function GamePage({
     !practice &&
     !confirmationDialog &&
     !optionsDialogOpen &&
-    !selectedDeckDirty &&
+    (!selectedDeckDirty || sealedPvpMenu) &&
+    !deckSwitch &&
     (!sealedDirty || sealedPvpMenu) &&
     (!matchEntryPending ||
       matchEntryPending.kind === "rejoin" ||
@@ -2934,14 +2978,121 @@ function GamePage({
     if (rememberDisplayName(value)) setDisplayName(value);
   };
 
+  function switchDeckWorkspace(switchTo: () => void, checkPersonal = true) {
+    if (deckSwitchLock.current || deckSwitch) return;
+    const sealed = ownSealedEditor ? sealedEditorHandle.current : null;
+    if (sealed?.busy || (!sealed && accountDeckBusy && checkPersonal)) return;
+    const source = sealed?.dirty
+      ? sealed
+      : !ownSealedEditor && checkPersonal && selectedDeckDirty && selectedDeck
+        ? {
+            name: selectedDeck.name,
+            timed: false,
+            save: saveSelectedDeck,
+            discard: discardSelectedDeck,
+          }
+        : undefined;
+    if (!source) {
+      switchTo();
+      return;
+    }
+    setDeckSwitch({
+      binding: workspaceBinding,
+      name: source.name,
+      timed: source.timed,
+      save: source.save,
+      discard: source.discard,
+      switchTo,
+    });
+  }
+  async function resolveDeckSwitch(choice: "save" | "discard" | "stay") {
+    if (
+      deckSwitchLock.current ||
+      !deckSwitch ||
+      deckSwitch.binding !== sealedWorkspaceCache.current
+    )
+      return;
+    if (choice === "stay") {
+      setDeckSwitch(undefined);
+      return;
+    }
+    const request = deckSwitch;
+    deckSwitchLock.current = true;
+    setDeckSwitchBusy(true);
+    try {
+      await resolveWorkspaceSwitch(
+        request,
+        choice,
+        () => request.binding === sealedWorkspaceCache.current,
+      );
+      if (request.binding === sealedWorkspaceCache.current)
+        setDeckSwitch(undefined);
+    } finally {
+      deckSwitchLock.current = false;
+      setDeckSwitchBusy(false);
+    }
+  }
+  const deckWorkspaceNavigation = (
+    <DeckWorkspaceNavigation
+      key={workspaceScope ?? "guest"}
+      accountId={accountId}
+      current={ownSealedEditor?.session}
+      onPersonal={() => {
+        if (ownSealedEditor) leaveSealedWorkspace("decks");
+        else setStandardDeckTablePreviewId(null);
+      }}
+      onOpen={openSealedWorkspace}
+      onPreparation={() => {
+        if (ownSealedEditor) leaveSealedWorkspace("play", true);
+        else {
+          setDeckAcquisition("sealed");
+          setEntryTab("play");
+        }
+      }}
+      onGames={() => {
+        if (ownSealedEditor) leaveSealedWorkspace("recent");
+        else setEntryTab("recent");
+      }}
+    />
+  );
+
+  function openSealedWorkspace(view: SealedSessionView) {
+    if (!accountId || ownSealedEditor?.session.sessionId === view.sessionId)
+      return;
+    switchDeckWorkspace(() => {
+      if (workspaceBinding !== sealedWorkspaceCache.current) return;
+      setSealedDirty(false);
+      setSealedEditor({ accountId, scope: workspaceScope, session: view });
+      setEntryTab("decks");
+      dismissNotice();
+    });
+  }
+  function leaveSealedWorkspace(tab: EntryTab, prepare = false) {
+    switchDeckWorkspace(() => {
+      setSealedDirty(false);
+      setSealedEditor(undefined);
+      if (tab === "decks") {
+        setStandardDeckTablePreviewId(null);
+        setLocalDeckTableEditId(null);
+      }
+      setEntryTab(tab);
+      if (prepare) setDeckAcquisition("sealed");
+      dismissNotice();
+    }, false);
+  }
   const openStandardDeckOnTable = (standardDeckId: string) => {
     if (!standardDecks.some((deck) => deck.standardDeckId === standardDeckId)) {
       setNotice(noticeT("standardDecksUnavailable"));
       return;
     }
-    setLocalDeckTableEditId(null);
-    setStandardDeckTablePreviewId(standardDeckId);
-    setEntryTab("decks");
+    switchDeckWorkspace(() => {
+      setSealedEditor(undefined);
+      setSealedDirty(false);
+      setLocalDeckTableEditId(null);
+      setStandardDeckTablePreviewId(standardDeckId);
+      setEntryTab("decks");
+      dismissNotice();
+    });
   };
 
   const openLocalDeckOnTable = (deckId: string) => {
@@ -2949,10 +3100,15 @@ function GamePage({
       setNotice(noticeT("personalDeckNotFound"));
       return;
     }
-    setStandardDeckTablePreviewId(null);
-    setSelectedLocalDeckId(deckId);
-    setLocalDeckTableEditId(deckId);
-    setEntryTab("decks");
+    switchDeckWorkspace(() => {
+      setSealedEditor(undefined);
+      setSealedDirty(false);
+      setStandardDeckTablePreviewId(null);
+      setSelectedLocalDeckId(deckId);
+      setLocalDeckTableEditId(deckId);
+      setEntryTab("decks");
+      dismissNotice();
+    });
   };
 
   const closeStandardDeckTablePreview = () => {
@@ -3341,12 +3497,7 @@ function GamePage({
             key={accountId ?? "guest"}
             accountId={accountId}
             csrf={accountSession.csrfToken}
-            onOpen={(view) => {
-              if (accountId) {
-                setSealedEditor({ accountId, session: view });
-                setEntryTab("decks");
-              }
-            }}
+            onOpen={openSealedWorkspace}
           />
         ) : null}
       </>
@@ -3492,17 +3643,22 @@ function GamePage({
         practiceStatus={practiceStatus}
         entryTab={entryTab}
         onTab={(tab) => {
-          if (
-            ownSealedEditor &&
-            sealedDirty &&
-            entryTab === "decks" &&
-            tab !== "decks"
-          ) {
-            setNotice(sealedT("draftUnsaved"));
+          if (ownSealedEditor && entryTab === "decks" && tab !== "decks") {
+            leaveSealedWorkspace(tab);
             return;
           }
           setEntryTab(tab);
         }}
+        deckSwitchDialog={
+          deckSwitch?.binding === workspaceBinding ? (
+            <DeckSwitchDialog
+              name={deckSwitch.name}
+              timed={deckSwitch.timed}
+              busy={deckSwitchBusy}
+              onResolve={(choice) => void resolveDeckSwitch(choice)}
+            />
+          ) : null
+        }
         accountActive={Boolean(accountSession.account)}
         accountName={accountSession.account?.displayName}
         menuLogout={
@@ -3607,11 +3763,7 @@ function GamePage({
                       initialSide={humanAiSideSelection}
                       swap={false}
                       capacity={accountMatchCapacity}
-                      onOpen={(view) => {
-                        if (!accountId) return;
-                        setSealedEditor({ accountId, session: view });
-                        setEntryTab("decks");
-                      }}
+                      onOpen={openSealedWorkspace}
                     />
                   }
                   practice={practice}
@@ -3665,6 +3817,8 @@ function GamePage({
                   canStartAiTrace={accountSession.account?.role === "admin"}
                   corpAiVariant={corpAiVariant}
                   onCorpAiVariant={setCorpAiVariant}
+                  hideAiDeck={hideAiDeck}
+                  onHideAiDeck={setHideAiDeck}
                   aiTraceStartMode={aiTraceStartMode}
                   aiDeckPolicy={aiDeckPolicy}
                   aiSlotDisabled={aiSlotDisabled}
@@ -3773,59 +3927,82 @@ function GamePage({
               deckUsageStatus={catalogDeckUsageStatus}
             />
           ),
-          decks: ownSealedEditor ? (
-            <SealedDeckEditor
-              key={`${ownSealedEditor.accountId}/${ownSealedEditor.session.sessionId}`}
-              initial={ownSealedEditor.session}
-              onCopyToPersonal={libraryReady ? copyToAccount : undefined}
-              csrf={accountSession.csrfToken}
-              playableCards={deckCatalogCards.filter((card) =>
-                catalogCardAllowedForDeckEditor(card, null),
+          decks: (
+            <>
+              {!ownSealedEditor ? deckWorkspaceNavigation : null}
+              {ownSealedEditor ? (
+                <SealedDeckEditor
+                  key={`${ownSealedEditor.accountId}/${ownSealedEditor.session.sessionId}`}
+                  initial={ownSealedEditor.session}
+                  navigation={deckWorkspaceNavigation}
+                  editorRef={sealedEditorHandle}
+                  workspaceState={workspaceBinding.states.get(
+                    ownSealedEditor.session.sessionId,
+                  )}
+                  onWorkspaceChange={(state) => {
+                    if (workspaceBinding === sealedWorkspaceCache.current)
+                      workspaceBinding.states.set(
+                        ownSealedEditor.session.sessionId,
+                        state,
+                      );
+                  }}
+                  onCopyToPersonal={libraryReady ? copyToAccount : undefined}
+                  csrf={accountSession.csrfToken}
+                  playableCards={deckCatalogCards.filter((card) =>
+                    catalogCardAllowedForDeckEditor(card, null),
+                  )}
+                  cardDetailsById={deckCatalogDetailsById}
+                  catalogStatus={deckCatalogStatus}
+                  onRetryCatalog={retryDeckCatalog}
+                  onDirtyChange={setSealedDirty}
+                  getReadyId={getResumeReadyId}
+                  play={{
+                    initialCorpBot: corpAiVariant,
+                    blocked:
+                      sealedStartBlocked(ownSealedEditor.session, betaAccess) ||
+                      Boolean(session),
+                    blockedReason: session
+                      ? sealedT("startActiveMatch")
+                      : betaAccess.newMatchBlocked
+                        ? sealedT("startAccessBlocked")
+                        : !ownSealedEditor.session.pvp &&
+                            betaAccess.aiMatchesFull
+                          ? sealedT("startAiFull")
+                          : undefined,
+                    busy: matchEntryPending !== null,
+                    onStart: (view, bot, onError) => {
+                      void createSealedMatch(view, bot, onError).then(
+                        (started) => {
+                          if (
+                            started &&
+                            workspaceBinding === sealedWorkspaceCache.current
+                          ) {
+                            setSealedDirty(false);
+                            setSealedEditor(undefined);
+                          }
+                        },
+                      );
+                    },
+                  }}
+                  onSessionChange={(view) =>
+                    setSealedEditor((previous) =>
+                      previous &&
+                      previous.accountId === accountId &&
+                      previous.scope === workspaceScope &&
+                      workspaceBinding === sealedWorkspaceCache.current &&
+                      previous.session.sessionId === view.sessionId
+                        ? { ...previous, session: view }
+                        : previous,
+                    )
+                  }
+                />
+              ) : (
+                <DeckEditorPanel
+                  {...deckEditorPanelProps}
+                  onUseForMatch={useValidatedDeckForMatch}
+                />
               )}
-              cardDetailsById={deckCatalogDetailsById}
-              catalogStatus={deckCatalogStatus}
-              onRetryCatalog={retryDeckCatalog}
-              onDirtyChange={setSealedDirty}
-              getReadyId={getResumeReadyId}
-              play={{
-                initialCorpBot: corpAiVariant,
-                blocked:
-                  sealedStartBlocked(ownSealedEditor.session, betaAccess) ||
-                  selectedDeckDirty ||
-                  Boolean(session),
-                busy: matchEntryPending !== null,
-                onStart: (view, bot) => {
-                  void createSealedMatch(view, bot, (code) =>
-                    setNotice(sealedT(sealedStartErrorKey(code))),
-                  ).then((started) => {
-                    if (started) {
-                      setSealedDirty(false);
-                      setSealedEditor(undefined);
-                    }
-                  });
-                },
-              }}
-              onSessionChange={(view) =>
-                setSealedEditor((previous) =>
-                  previous &&
-                  previous.accountId === accountId &&
-                  previous.session.sessionId === view.sessionId
-                    ? { ...previous, session: view }
-                    : previous,
-                )
-              }
-              onReturn={() => {
-                setSealedDirty(false);
-                setSealedEditor(undefined);
-                setDeckAcquisition("sealed");
-                setEntryTab("play");
-              }}
-            />
-          ) : (
-            <DeckEditorPanel
-              {...deckEditorPanelProps}
-              onUseForMatch={useValidatedDeckForMatch}
-            />
+            </>
           ),
           recent: <RecentGamesPanel {...recentGamesPanelProps} />,
           options: <OptionsPanel {...optionsPanelProps} />,
@@ -3853,6 +4030,9 @@ function GamePage({
     onToggleScoreArea: () => toggleScoreAreaOverlay(side),
   });
   const otherSide = opponentSide(activeView.side);
+  const aiDeckName = humanOpponentIsAi
+    ? matchDeckName(activeView, "opponent", locale)
+    : undefined;
   const opponentPanel = (
     <OpponentPanel
       {...resourcesFor(otherSide)}
@@ -3892,9 +4072,14 @@ function GamePage({
       deckIconId={payload.deckIcons?.[activeView.side]}
       {...payload.ownPortrait}
       windowControls={!playerBars && !phoneBoard && windowControls}
-      title={gameT(isAiVsAiMatch ? "aiPlayerTitle" : "youTitle", {
-        side: gameT(`side.${activeView.side}`),
-      })}
+      title={
+        isAiVsAiMatch
+          ? gameT("aiPlayerTitle", {
+              bot: gameT(activeView.side === "corp" ? "corpAi" : "runnerAi"),
+              side: gameT(`side.${activeView.side}`),
+            })
+          : gameT("youTitle", { side: gameT(`side.${activeView.side}`) })
+      }
     >
       {!playerBars && scoredActions}
     </PlayerPanel>
@@ -4325,10 +4510,10 @@ function GamePage({
                     <dd>{matchDeckName(activeView, "own", locale)}</dd>
                   </div>
                 ) : null}
-                {activeView.deckMetadata && humanOpponentIsAi ? (
+                {aiDeckName ? (
                   <div>
                     <dt>{gameT("aiDeck")}</dt>
-                    <dd>{matchDeckName(activeView, "opponent", locale)}</dd>
+                    <dd>{aiDeckName}</dd>
                   </div>
                 ) : null}
                 <div>
@@ -4704,7 +4889,9 @@ function GamePage({
               side={session.side}
               {...(matchEnded ? { deckPerformanceSession: session } : {})}
               playerName={
-                isAiVsAiMatch ? gameT("runnerAi") : session.displayName
+                isAiVsAiMatch
+                  ? gameT(session.side === "corp" ? "corpAi" : "runnerAi")
+                  : session.displayName
               }
               observerMode={isAiVsAiMatch}
               onDismiss={() => {
@@ -4717,7 +4904,7 @@ function GamePage({
               retentionProtected={payload?.retentionProtected === true}
               onRetentionProtection={setRetentionProtection}
               {...(isAiVsAiMatch
-                ? { opponentName: gameT("corpAi") }
+                ? { opponentName: opponentDisplayName ?? gameT(session.side === "corp" ? "runnerAi" : "corpAi") }
                 : opponentDisplayName
                   ? { opponentName: opponentDisplayName }
                   : {})}

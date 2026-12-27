@@ -92,6 +92,7 @@ export function usePersonalDeckLibrary({
     context: typeof deckLibraryContext;
     busy: boolean;
   } | null>(null);
+  const guestSavedDecks = useRef(new Map<string, EditableDeck>());
   const [savedDeckFingerprints, setSavedDeckFingerprints] = useState<
     Record<string, string>
   >({});
@@ -305,13 +306,28 @@ export function usePersonalDeckLibrary({
     callbacks.current.onDraftChanged();
   };
 
-  const saveSelectedDeck = () => {
-    if (!selectedDeck) return;
-    if (accountSession.account) {
-      void saveAccountDeck(selectedDeck, noticeT("personalDeckSaved"));
-      return;
-    }
-    commitDeckLibrary({ deck: selectedDeck }, noticeT("deckSaved"));
+  const saveSelectedDeck = async (): Promise<boolean> => {
+    if (!selectedDeck || accountDeckBusy) return false;
+    if (accountSession.account)
+      return saveAccountDeck(selectedDeck, noticeT("personalDeckSaved"));
+    return commitDeckLibrary({ deck: selectedDeck }, noticeT("deckSaved"));
+  };
+  const discardSelectedDeck = (): boolean => {
+    if (
+      !selectedDeck ||
+      accountDeckBusy ||
+      deckLibraryContextRef.current !== deckLibraryContext
+    )
+      return false;
+    const saved = accountSession.account
+      ? accountDeckWrites.savedDeck(selectedDeck.deckId)
+      : guestSavedDecks.current.get(selectedDeck.deckId);
+    if (!saved) return false;
+    setLocalDecks((current) =>
+      current.map((deck) => (deck.deckId === saved.deckId ? saved : deck)),
+    );
+    callbacks.current.onDraftChanged();
+    return true;
   };
 
   const updateDeckCardQuantity = (
@@ -452,13 +468,14 @@ export function usePersonalDeckLibrary({
   async function saveAccountDeck(
     deck: EditableDeck,
     successNotice?: string,
-  ): Promise<void> {
+  ): Promise<boolean> {
     try {
       const saved = await accountDeckWrites.save(deck);
-      if (!saved || !accountDeckWrites.isCurrent()) return;
+      if (!saved || !accountDeckWrites.isCurrent()) return false;
       if (successNotice) confirmNotice(successNotice);
+      return true;
     } catch (error) {
-      if (!accountDeckWrites.isCurrent()) return;
+      if (!accountDeckWrites.isCurrent()) return false;
       setNotice(
         noticeT(
           error instanceof AccountDeckWriteError &&
@@ -467,15 +484,16 @@ export function usePersonalDeckLibrary({
             : "personalDeckSaveFailed",
         ),
       );
+      return false;
     }
   }
 
   function commitDeckLibrary(
     change: { deck: EditableDeck } | { deckId: string },
     successNotice: string,
-  ): void {
-    deckLibraryWrites.current = deckLibraryWrites.current.then(async () => {
-      if (deckLibraryContextRef.current !== deckLibraryContext) return;
+  ): Promise<boolean> {
+    const result = deckLibraryWrites.current.then(async () => {
+      if (deckLibraryContextRef.current !== deckLibraryContext) return false;
       try {
         const response = await fetch("/api/decks/library", {
           method: "deck" in change ? "PUT" : "DELETE",
@@ -488,11 +506,12 @@ export function usePersonalDeckLibrary({
           deck?: EditableDeck;
           deckId?: string;
         };
-        if (deckLibraryContextRef.current !== deckLibraryContext) return;
+        if (deckLibraryContextRef.current !== deckLibraryContext) return false;
         if ("deck" in change) {
           const saved = result.deck;
           if (saved?.deckId !== change.deck.deckId)
             throw new Error("deck_library_save_response_invalid");
+          guestSavedDecks.current.set(saved.deckId, saved);
           const submittedFingerprint = deckFingerprint(change.deck);
           setLocalDecks((current) =>
             current.map((deck) =>
@@ -508,6 +527,7 @@ export function usePersonalDeckLibrary({
           }));
         } else {
           const { deckId } = change;
+          guestSavedDecks.current.delete(deckId);
           if (result.deckId !== deckId)
             throw new Error("deck_library_delete_response_invalid");
           setLocalDecks((current) =>
@@ -527,6 +547,7 @@ export function usePersonalDeckLibrary({
         }
         setDeckLibraryStoragePath(result.storagePath);
         confirmNotice(successNotice);
+        return true;
       } catch {
         if (deckLibraryContextRef.current === deckLibraryContext)
           setNotice(
@@ -534,11 +555,15 @@ export function usePersonalDeckLibrary({
               "deck" in change ? "localDeckSaveFailed" : "deckDeleteFailed",
             ),
           );
+        return false;
       }
     });
+    deckLibraryWrites.current = result.then(() => undefined);
+    return result;
   }
 
   function applyLoadedDecks(decks: EditableDeck[]) {
+    guestSavedDecks.current = new Map(decks.map((deck) => [deck.deckId, deck]));
     setLocalDecks(decks);
     const savedSelection = window.localStorage.getItem(selectionStorageKey);
     setSelectedLocalDeckId(
@@ -575,6 +600,7 @@ export function usePersonalDeckLibrary({
     createEmptyDeck,
     updateSelectedDeck,
     saveSelectedDeck,
+    discardSelectedDeck,
     updateDeckCardQuantity,
     duplicateSelectedDeck,
     deleteSelectedDeck,

@@ -1,4 +1,8 @@
-import { actionMatchesCurrentDecision } from "../actions/current-legal-action";
+import { planningCardByDefinitionId } from "@netgrid/cards/planning";
+import { settleCorpCreditGainDebt } from "@netgrid/engine";
+import { knownCorpHand } from "./visible-hand-facts";
+import { currentLegalActionsById } from "../actions/current-legal-action";
+import { currentCandidateFact } from "../actions/action-candidate-facts";
 import { costProfileForAction } from "../actions/action-cost-timing";
 import { type AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
@@ -37,6 +41,13 @@ export function requireCorpMandatoryGrossDrawCount(
 export function exactCurrentCorpDrawAdmissionProjection(
   input: AiDecisionInput,
   candidate: ActionSemanticCandidate,
+) {
+  return currentCandidateFact(input, candidate, projectCurrentCorpDraw);
+}
+
+function projectCurrentCorpDraw(
+  input: AiDecisionInput,
+  candidate: ActionSemanticCandidate,
 ):
   | {
       cardsDrawn: number;
@@ -60,16 +71,13 @@ export function exactCurrentCorpDrawAdmissionProjection(
     };
   }
   const projection = candidate.economyProjection;
-  const action = input.legalActions.find(
-    (legalAction) => legalAction.actionId === candidate.actionId,
-  );
+  const action = currentLegalActionsById(input).get(candidate.actionId);
   if (!action) return undefined;
   const zoneTransition = corpZoneTransitionProjectionStatus(candidate, action);
   const { clickCost, creditCost, additionalCosts } = candidate.costProfile;
   if (
     additionalCosts.length > 0 ||
     input.side !== "corp" ||
-    !actionMatchesCurrentDecision(input, action) ||
     action.targetRequirements.length > 0 ||
     (action.choiceRequirements?.length ?? 0) > 0 ||
     projection?.timing !== "immediate" ||
@@ -125,6 +133,57 @@ export function exactCurrentCorpDrawAdmissionProjection(
   };
 }
 
+/** Guaranteed income after a plain draw, with no target or choice left to
+ * bind. Other effects must stay with their own domain. Payment comes first. */
+export function currentCorpSearchDrawIncome(
+  input: AiDecisionInput,
+  candidate: ActionSemanticCandidate,
+  draw: NonNullable<ReturnType<typeof exactCurrentCorpDrawAdmissionProjection>>,
+): number | undefined {
+  if (candidate.actionType === "draw_card") return 0;
+  const action = currentLegalActionsById(input).get(candidate.actionId);
+  const id = candidate.sourceDefinitionId;
+  if (
+    !id ||
+    action?.type !== "play_operation" ||
+    action.source !== candidate.sourceCardInstanceId ||
+    knownCorpHand(input).byInstance.get(action.source)?.definitionId !== id ||
+    action.payload?.drawCardsAmount !== draw.cardsDrawn ||
+    draw.netHandDelta !== draw.cardsDrawn - 1
+  )
+    return;
+  const abilities = planningCardByDefinitionId(id)?.engine.abilities;
+  const ability = abilities?.length === 1 ? abilities[0] : undefined;
+  if (
+    ability?.kind !== "on_play" ||
+    ability.costs !== "printed" ||
+    ability.condition !== undefined
+  )
+    return;
+  let cards = 0,
+    credits = 0;
+  for (const effect of ability.effects) {
+    if (effect.kind === "draw_cards" && effect.recipient === "controller")
+      cards += effect.amount;
+    else if (
+      effect.kind === "gain_credits" &&
+      !effect.condition &&
+      (effect.recipient === "controller" || effect.recipient === "corp")
+    )
+      credits += effect.amount;
+    else return;
+  }
+  if (
+    cards !== draw.cardsDrawn ||
+    credits !== (candidate.economyProjection?.grossLiquidCreditGain ?? 0)
+  )
+    return;
+  return settleCorpCreditGainDebt(
+    credits,
+    input.playerView.own.corpCreditGainDebt ?? 0,
+  ).poolGain;
+}
+
 export function corpCandidateProjectsCardDraw(
   candidate: ActionSemanticCandidate,
 ): boolean {
@@ -143,9 +202,7 @@ export function corpCandidatePreservesVoluntaryDrawHorizon(
   candidate: ActionSemanticCandidate,
   terminalNeedBeforeMandatoryDraw = false,
 ): boolean {
-  const quotedAction = input.legalActions.find(
-    (action) => action.actionId === candidate.actionId,
-  );
+  const quotedAction = currentLegalActionsById(input).get(candidate.actionId);
   if (quotedAction?.payload?.operationRdTrashAmount !== undefined) {
     const consumption = quotedAction.payload.operationRdTrashAmount;
     if (
@@ -190,10 +247,8 @@ export function corpCandidatePreservesVoluntaryDrawHorizon(
         ? -candidate.economyProjection.netDrawPileDelta
         : undefined;
   if (!corpCandidateProjectsCardDraw(candidate)) return true;
-  const action = input.legalActions.find(
-    (a) => a.actionId === candidate.actionId,
-  );
-  const zone = action && corpZoneTransitionProjectionStatus(candidate, action);
+  const zone =
+    quotedAction && corpZoneTransitionProjectionStatus(candidate, quotedAction);
   if (zone && zone.status !== "not_applicable") {
     if (zone.status !== "guaranteed") return false;
     const q = zone.projection;
@@ -235,13 +290,10 @@ export function exactCurrentBasicCorpDrawCandidate(
   ) {
     return false;
   }
-  const action = input.legalActions.find(
-    (legalAction) => legalAction.actionId === candidate.actionId,
-  );
+  const action = currentLegalActionsById(input).get(candidate.actionId);
   if (
     input.side !== "corp" ||
-    !actionMatchesCurrentDecision(input, action) ||
-    action.type !== "draw_card" ||
+    action?.type !== "draw_card" ||
     action.source !== "basic_action" ||
     action.targetRequirements.length > 0 ||
     (action.choiceRequirements?.length ?? 0) > 0

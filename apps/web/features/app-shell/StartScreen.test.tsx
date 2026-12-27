@@ -161,7 +161,7 @@ describe("start screen", () => {
       });
       expect(textOf(parseFragment(html))).toContain("Online");
       expect(buttonsNamed(html, de.IssueReport.title)).toHaveLength(1);
-      expect(html.match(/<dialog/g)).toHaveLength(1);
+      expect(html).not.toContain("<dialog");
     }
   });
   it("shows the current build and aligns navigation with the measured header", () => {

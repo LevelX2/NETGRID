@@ -6671,6 +6671,11 @@ async function routeHttp(
           return sendJson(response, 400, { error: { code: "invalid_corp_ai_variant" } });
         createInput.corpAiVariant = body.corpAiVariant;
       }
+      if (body.hideAiDeck !== undefined) {
+        if (typeof body.hideAiDeck !== "boolean")
+          return sendJson(response, 400, { error: { code: "invalid_ai_deck_visibility" } });
+        createInput.hideAiDeck = body.hideAiDeck;
+      }
       if (isAiPacingMode(body.aiPacingMode))
         createInput.aiPacingMode = body.aiPacingMode;
       if (
@@ -9916,7 +9921,7 @@ function deckErrorMessage(error: unknown): string {
   if (code === "deck_snapshot_card_pool_mismatch")
     return "Das gewählte Deck passt nicht zum Kartenpool dieses Spiels.";
   if (code === "ai_deck_snapshot_not_supported")
-    return "Das gewählte KI-Deck ist nicht KI-freigegeben. Bitte nutze feste Standard-Decks, deterministisch zufällige KI-Decks oder ein KI-sicheres Snapshot-Deck.";
+    return "Das gewählte Computer-Deck ist nicht für den Bot freigegeben. Bitte nutze feste Standard-Decks, deterministisch zufällige Computer-Decks oder ein für Bots freigegebenes Snapshot-Deck.";
   if (code === "deck_snapshot_needs_revalidation")
     return "Das gewählte Deck muss nach der aktuellen Formatversion neu validiert werden.";
   if (code === "deck_snapshot_not_found")
@@ -9931,19 +9936,19 @@ function deckErrorCode(error: unknown): string {
 function aiDeckSnapshotHttpErrorMessage(code: string): string {
   switch (code) {
     case "ai_deck_snapshot_missing":
-      return "Der KI-Deck-Snapshot fehlt.";
+      return "Der Deck-Snapshot des Bots fehlt.";
     case "ai_deck_snapshot_empty":
-      return "Der KI-Deck-Snapshot enthält keine Karten.";
+      return "Der Deck-Snapshot des Bots enthält keine Karten.";
     case "ai_deck_snapshot_side_mismatch":
-      return "Der KI-Deck-Snapshot passt nicht zur KI-Seite.";
+      return "Der Deck-Snapshot des Bots passt nicht zur Seite des Bots.";
     case "ai_deck_snapshot_unknown_card":
-      return "Der KI-Deck-Snapshot enthält eine Karte außerhalb des Runtime-Card-Pools.";
+      return "Der Deck-Snapshot des Bots enthält eine Karte außerhalb des Runtime-Card-Pools.";
     case "ai_deck_snapshot_stale":
-      return "Der KI-Deck-Snapshot passt nicht zum gewählten Deck.";
+      return "Der Deck-Snapshot des Bots passt nicht zum gewählten Deck.";
     case "ai_deck_snapshot_invalid":
-      return "Der KI-Deck-Snapshot ist ungültig.";
+      return "Der Deck-Snapshot des Bots ist ungültig.";
     default:
-      return "Der KI-Deck-Snapshot ist nicht matchstartfähig.";
+      return "Der Deck-Snapshot des Bots ist nicht matchstartfähig.";
   }
 }
 import { isWindowHoldMode, type WindowHoldMode } from "@netgrid/shared";

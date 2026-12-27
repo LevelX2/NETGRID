@@ -2,7 +2,7 @@ import type { ApiMatchInterruptionPolicy, ApiMatchPauseRequest } from "@netgrid/
 import { beginMatchInterruption, canAbortAbsentOpponent, dateAfter, matchInterruptionFor, matchInterruptionHidden, type StoredMatchInterruption, type StoredMatchDecisionActivity } from "./match-interruption";
 import { matchInterruptionPolicy } from "./match-interruption-policy";
 import { hasHumanAiRegularAction, humanAiPlayerSide, humanAiInterruptionFor, humanAiNextDeadline, humanAiResumeDeadline, humanAiOfflineExpired } from "./human-ai-interruption";
-import { CORP_AI_VARIANTS, isCorpAiVariant, type CorpAiVariant, isPortraitId } from "@netgrid/shared";
+import { CORP_AI_VARIANTS, corpBotDisplayName, isCorpAiVariant, type CorpAiVariant, isPortraitId } from "@netgrid/shared";
 import { performanceListHash } from "@netgrid/ai/deck-performance";
 import type { MatchDeckPerformanceBinding } from "./deck-performance-reader";
 import type { captureDeckVersions } from "./deck-performance";
@@ -399,6 +399,7 @@ export type MatchRecord = {
   };
   aiControllers?: Partial<Record<Side, PlayerController>>;
   corpAiVariant?: CorpAiVariant;
+  hideAiDeck?: true;
   aiPacingMode?: AiPacingMode;
   aiTraceMode?: AiDecisionTraceMode;
   participantIdentities?: Partial<
@@ -1845,6 +1846,7 @@ export class MultiplayerService {
       runnerDifficulty?: AiDifficulty;
       corpDifficulty?: AiDifficulty;
       corpAiVariant?: CorpAiVariant;
+      hideAiDeck?: boolean;
       aiPacingMode?: AiPacingMode;
       aiTraceMode?: AiDecisionTraceMode;
       lobbyOptions?: LobbyOptions;
@@ -2286,6 +2288,7 @@ export class MultiplayerService {
         ...(mode === "human_vs_human"
           ? {}
           : { aiControllers: aiControllersFor(controllers), corpAiVariant }),
+        ...(humanAiPlayerSide(mode) && input.hideAiDeck && { hideAiDeck: true as const }),
         ...(aiPacingMode ? { aiPacingMode } : {}),
         ...(aiTraceMode !== "off" ? { aiTraceMode } : {}),
         ...(mode !== "ai_vs_ai"
@@ -2640,6 +2643,7 @@ export class MultiplayerService {
               }),
           mode: nextMode,
           ...(record.match.corpAiVariant ? { corpAiVariant: record.match.corpAiVariant } : {}),
+          ...(record.match.hideAiDeck && { hideAiDeck: true }),
           ...(nextMode === "human_runner_vs_corp_ai"
             ? { corpDifficulty: aiDifficulty }
             : {}),
@@ -5232,7 +5236,7 @@ export class MultiplayerService {
           ok: false,
           error: safeError(
             "ai_forfeit_forbidden",
-            "Die KI gibt in V1.0.4 nicht aktiv auf.",
+            "Der Bot gibt in V1.0.4 nicht aktiv auf.",
           ),
         };
 
@@ -5367,7 +5371,7 @@ export class MultiplayerService {
           ok: false,
           error: safeError(
             "ai_failure_not_current",
-            "Für diesen Spielstand liegt kein KI-Fehler vor.",
+            "Für diesen Spielstand liegt kein Bot-Fehler vor.",
           ),
           payload: this.payloadFor(record, input.side),
         };
@@ -5690,7 +5694,7 @@ export class MultiplayerService {
           ok: false,
           error: safeError(
             "ai_action_forbidden",
-            "Die Beobachtersession darf keine Aktion für eine KI-Seite ausführen.",
+            "Die Beobachtersession darf keine Aktion für einen Computerspieler ausführen.",
             record.gameState,
             input.side,
           ),
@@ -5907,7 +5911,7 @@ export class MultiplayerService {
           ok: false,
           error: safeError(
             "ai_session_forbidden",
-            "Nur eine menschliche Session darf die KI fortsetzen.",
+            "Nur eine menschliche Session darf den Bot fortsetzen.",
           ),
         };
       if (record.match.mode === "ai_vs_ai" && !isHostSession(record, session))
@@ -5945,7 +5949,7 @@ export class MultiplayerService {
           ok: false,
           error: safeError(
             "ai_not_active",
-            "Aktuell ist keine KI am Zug.",
+            "Aktuell ist kein Computerspieler am Zug.",
             record.gameState,
             input.side,
           ),
@@ -5998,7 +6002,7 @@ export class MultiplayerService {
           error: {
             ...safeError(
               "ai_decision_failed",
-              "Die KI-Entscheidung ist fehlgeschlagen.",
+              "Die Bot-Entscheidung ist fehlgeschlagen.",
               record.gameState,
               input.side,
             ),
@@ -6019,7 +6023,7 @@ export class MultiplayerService {
           error: {
             ...safeError(
               "ai_decision_action_not_legal",
-              "Die KI wählte keine aktuell legale Aktion.",
+              "Der Bot wählte keine aktuell legale Aktion.",
               record.gameState,
               input.side,
             ),
@@ -6038,7 +6042,7 @@ export class MultiplayerService {
           : "";
         const error = safeError(
           "ai_engine_action_rejected",
-          `Die von der KI gewählte LegalAction wurde von der Engine abgelehnt${engineErrorSuffix}.`,
+          `Die vom Bot gewählte LegalAction wurde von der Engine abgelehnt${engineErrorSuffix}.`,
           record.gameState,
           input.side,
         );
@@ -6073,7 +6077,7 @@ export class MultiplayerService {
           ok: false,
           error: safeError(
             "ai_no_action",
-            "Die KI konnte aktuell keine Aktion ausführen.",
+            "Der Bot konnte aktuell keine Aktion ausführen.",
             record.gameState,
             input.side,
           ),
@@ -6130,7 +6134,7 @@ export class MultiplayerService {
           ok: false,
           error: safeError(
             "ai_session_forbidden",
-            "Nur eine menschliche Session darf die KI-Diagnose anfordern.",
+            "Nur eine menschliche Session darf die Bot-Diagnose anfordern.",
           ),
         };
       if (record.match.mode === "ai_vs_ai" && !isHostSession(record, session))
@@ -6138,7 +6142,7 @@ export class MultiplayerService {
           ok: false,
           error: safeError(
             "host_required",
-            "Nur die Beobachtersession darf die KI-Diagnose anfordern.",
+            "Nur die Beobachtersession darf die Bot-Diagnose anfordern.",
           ),
         };
       if (record.match.status !== "active" || !record.gameState)
@@ -6155,7 +6159,7 @@ export class MultiplayerService {
           ok: false,
           error: safeError(
             "ai_not_active",
-            "Aktuell ist keine KI am Zug.",
+            "Aktuell ist kein Computerspieler am Zug.",
             record.gameState,
             input.requesterSide,
           ),
@@ -6195,7 +6199,7 @@ export class MultiplayerService {
           ok: false,
           error: safeError(
             "ai_no_action",
-            "Die KI hat aktuell keine legalen Aktionen.",
+            "Der Bot hat aktuell keine legalen Aktionen.",
             record.gameState,
             input.requesterSide,
           ),
@@ -6269,7 +6273,7 @@ export class MultiplayerService {
           ok: false,
           error: safeError(
             "ai_decision_action_not_legal",
-            "Die vorbereitete KI-Aktion ist nicht mehr legal.",
+            "Die vorbereitete Bot-Aktion ist nicht mehr legal.",
             record.gameState,
             input.requesterSide,
           ),
@@ -6280,7 +6284,7 @@ export class MultiplayerService {
           ok: false,
           error: safeError(
             "ai_debug_contract_missing",
-            "Für die nächste KI-Aktion liegt kein aktueller Plan-first-Diagnosevertrag vor.",
+            "Für die nächste Bot-Aktion liegt kein aktueller Plan-first-Diagnosevertrag vor.",
             record.gameState,
             input.requesterSide,
           ),
@@ -6770,14 +6774,14 @@ export class MultiplayerService {
           (record.match.mode === "human_corp_vs_runner_ai" ||
             record.match.mode === "ai_vs_ai")
         ) {
-          participantNames.runner = "Runner-KI";
+          participantNames.runner = computerDisplayNameForSide(record.match, "runner");
         }
         if (
           !participantNames.corp &&
           (record.match.mode === "human_runner_vs_corp_ai" ||
             record.match.mode === "ai_vs_ai")
         ) {
-          participantNames.corp = "Corp-KI";
+          participantNames.corp = computerDisplayNameForSide(record.match, "corp");
         }
         const host = record.sessions[0];
         return {
@@ -8217,6 +8221,7 @@ export class MultiplayerService {
       ...(runnerDifficulty ? { runnerDifficulty } : {}),
       ...(corpDifficulty ? { corpDifficulty } : {}),
       ...(record.match.corpAiVariant ? { corpAiVariant: record.match.corpAiVariant } : {}),
+      ...(record.match.hideAiDeck && { hideAiDeck: true }),
     };
   }
 
@@ -8738,7 +8743,7 @@ export class MultiplayerService {
     side: Side,
   ): string | undefined {
     const controller = record.match.aiControllers?.[side];
-    if (controller?.displayName) return controller.displayName;
+    if (controller?.type === "ai") return computerDisplayNameForSide(record.match, side);
     const session = record.sessions.find(
       (candidate) => candidate.side === side,
     );
@@ -10292,8 +10297,10 @@ function participantNamesForReplay(
     if (session.side === "corp" && !bySide.corp)
       bySide.corp = session.displayName;
   }
-  if (record.match.aiControllers?.runner) bySide.runner = "Runner-KI";
-  if (record.match.aiControllers?.corp) bySide.corp = "Corp-KI";
+  if (record.match.aiControllers?.runner?.type === "ai")
+    bySide.runner = computerDisplayNameForSide(record.match, "runner");
+  if (record.match.aiControllers?.corp?.type === "ai")
+    bySide.corp = computerDisplayNameForSide(record.match, "corp");
   return bySide;
 }
 
@@ -10784,7 +10791,7 @@ function structuredAiDecisionFailure(error: unknown): Record<string, unknown> {
     error instanceof Error
       ? error.message
       : (stringValue(details.message) ??
-        "KI-Entscheidung löste einen unbekannten Fehler aus.");
+        "Bot-Entscheidung löste einen unbekannten Fehler aus.");
   const code = stringValue(details.code);
   const planKind = stringValue(details.planKind);
   const planId = stringValue(details.planId);
@@ -12589,7 +12596,7 @@ function publicDisplayNameForSeriesPlayer(
   player: SeriesPlayerSlot,
 ): string {
   if (record.match.mode === "ai_vs_ai")
-    return player === "player_a" ? "KI A" : "KI B";
+    return player === "player_a" ? "Computer A" : "Computer B";
   const series = record.match.series;
   if (!series) return player === "player_a" ? "Spieler A" : "Spieler B";
   if (series.runnerPlayer === player)
@@ -12630,9 +12637,21 @@ function identityKindForSide(
   return record.match.participantIdentities?.[player] ?? "guest";
 }
 
+/** Used only after a controller or match mode establishes a computer seat. */
+function computerDisplayNameForSide(
+  match: StoredMatch["match"],
+  side: Side,
+): string {
+  if (side === "runner") return "Runner-Bot";
+  if (isCorpAiVariant(match.corpAiVariant)) {
+    return corpBotDisplayName(match.corpAiVariant);
+  }
+  return "Korp-Bot";
+}
+
 function publicDisplayNameForSide(record: StoredMatch, side: Side): string {
   if (record.match.aiControllers?.[side]?.type === "ai")
-    return side === "runner" ? "Runner-KI" : "Korp-KI";
+    return computerDisplayNameForSide(record.match, side);
   const sessionName = record.sessions
     .find((session) => session.side === side)
     ?.displayName?.trim();
@@ -12789,7 +12808,7 @@ function deckErrorMessage(error: unknown): string {
   if (code === "deck_snapshot_card_pool_mismatch")
     return "Das gewählte Deck passt nicht zum Kartenpool dieses Spiels.";
   if (code === "ai_deck_snapshot_not_supported")
-    return "Das gewählte KI-Deck ist nicht KI-freigegeben. Bitte nutze feste Standard-Decks, deterministisch zufällige KI-Decks oder ein KI-sicheres Snapshot-Deck.";
+    return "Das gewählte Computer-Deck ist nicht für den Bot freigegeben. Bitte nutze feste Standard-Decks, deterministisch zufällige Computer-Decks oder ein für Bots freigegebenes Snapshot-Deck.";
   if (code === "deck_snapshot_needs_revalidation")
     return "Das gewählte Deck muss nach der aktuellen Formatversion neu validiert werden.";
   if (code === "deck_snapshot_not_found")
@@ -12951,17 +12970,17 @@ function aiDeckSnapshotErrorMessage(
 ): string {
   switch (code) {
     case "ai_deck_snapshot_missing":
-      return "Der KI-Deck-Snapshot fehlt. Die KI-Entscheidung wurde abgebrochen.";
+      return "Der Deck-Snapshot des Bots fehlt. Die Bot-Entscheidung wurde abgebrochen.";
     case "ai_deck_snapshot_empty":
-      return "Der KI-Deck-Snapshot enthält keine Karten. Die KI-Entscheidung wurde abgebrochen.";
+      return "Der Deck-Snapshot des Bots enthält keine Karten. Die Bot-Entscheidung wurde abgebrochen.";
     case "ai_deck_snapshot_side_mismatch":
-      return "Der KI-Deck-Snapshot passt nicht zur KI-Seite. Die KI-Entscheidung wurde abgebrochen.";
+      return "Der Deck-Snapshot passt nicht zur Seite des Bots. Die Bot-Entscheidung wurde abgebrochen.";
     case "ai_deck_snapshot_unknown_card":
-      return "Der KI-Deck-Snapshot enthält eine Karte außerhalb des Runtime-Card-Pools. Die KI-Entscheidung wurde abgebrochen.";
+      return "Der Deck-Snapshot des Bots enthält eine Karte außerhalb des Runtime-Card-Pools. Die Bot-Entscheidung wurde abgebrochen.";
     case "ai_deck_snapshot_stale":
-      return "Der KI-Deck-Snapshot passt nicht zum gestarteten Deck. Die KI-Entscheidung wurde abgebrochen.";
+      return "Der Deck-Snapshot des Bots passt nicht zum gestarteten Deck. Die Bot-Entscheidung wurde abgebrochen.";
     case "ai_deck_snapshot_invalid":
-      return "Der KI-Deck-Snapshot ist ungültig. Die KI-Entscheidung wurde abgebrochen.";
+      return "Der Deck-Snapshot des Bots ist ungültig. Die Bot-Entscheidung wurde abgebrochen.";
   }
 }
 

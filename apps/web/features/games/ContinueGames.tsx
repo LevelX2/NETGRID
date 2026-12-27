@@ -7,6 +7,7 @@ import type {
 } from "@netgrid/shared";
 import { formatAppDateTime } from "../../i18n/format";
 import { InterruptionDetails } from "../match-session/MatchInterruptionNotice";
+import { aiParticipantNames } from "./public-games-model";
 import { normalizeAppLocale } from "../../i18n/locale";
 
 export function ContinueGames({
@@ -30,6 +31,7 @@ export function ContinueGames({
   const access = useTranslations("MatchStart.access");
   const t = useTranslations("Games.public");
   const recent = useTranslations("Games.recent");
+  const board = useTranslations("Board.page");
   const status = useTranslations("MatchStart.resume.status");
   const locale = normalizeAppLocale(useLocale());
   const visibleMatches = onAll
@@ -122,7 +124,10 @@ export function ContinueGames({
               <strong>
                 {(["runner", "corp"] as const)
                   .map((side) => {
-                    const name = entry.participantNames[side]?.trim();
+                    const recordedName = entry.participantNames[side]?.trim();
+                    if (entry.status !== "active" && !recordedName) return recordedName;
+                    const computerNames = aiParticipantNames(entry.matchMode, { runner: board("runnerAi"), corp: board("corpAi") }, entry.participantNames);
+                    const name = computerNames[side] ?? recordedName;
                     if (entry.status !== "active") return name;
                     const label = t(`side.${side}`);
                     return name ? `${name} (${label})` : label;

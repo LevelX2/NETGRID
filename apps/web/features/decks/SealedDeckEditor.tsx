@@ -1,9 +1,18 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+  type Ref,
+} from "react";
 import { useTranslations } from "use-intl/react";
 import {
   exportDeck,
   importDeck,
+  type DeckValidationResult,
   type SealedSessionView,
   type SealedDraftInput,
 } from "@netgrid/decks";
@@ -11,8 +20,18 @@ import { SavedEncounterDeadline } from "../match-session/MatchInterruptionNotice
 import { SealedBuildControls } from "../match-start/SealedBuildControls";
 import { SealedPlayControls } from "../match-start/SealedPlayControls";
 import type { CorpAiVariant, CardDefinitionId, Side } from "@netgrid/shared";
+import { DeckSwitchDialog } from "./DeckWorkspaceNavigation";
+import { resolveWorkspaceSwitch } from "./deck-workspace-switch";
+import { SealedEditorStatus } from "./SealedEditorStatus";
+import { sealedRegistrationDeficits } from "./sealed-registration-status";
+import { DeckValidationSummary } from "./DeckValidationSummary";
+import type { DeckValidationResponse } from "./deck-api-types";
+import { sealedStartErrorKey } from "../match-start/sealed-play-model";
 import { DeckEditorPanel } from "./DeckEditorPanel";
-import { initialDeckLibraryFilters } from "./deck-library-filters";
+import {
+  initialDeckLibraryFilters,
+  type DeckLibraryFilters,
+} from "./deck-library-filters";
 import {
   deckFingerprint,
   type DeckEditorMode,
@@ -38,14 +57,31 @@ import {
   sealedEditorDeck,
 } from "../match-start/sealed-ui-model";
 
+export type SealedEditorWorkspaceState = {
+  mode: DeckEditorMode;
+  filters: DeckLibraryFilters;
+  selectedId: string;
+};
+export type SealedEditorHandle = {
+  name: string;
+  dirty: boolean;
+  busy: boolean;
+  timed: boolean;
+  save(): Promise<boolean>;
+  discard(): boolean;
+};
+
 export function SealedDeckEditor({
   initial,
+  navigation,
+  workspaceState,
+  onWorkspaceChange,
+  editorRef,
   csrf,
   playableCards,
   cardDetailsById,
   catalogStatus,
   onRetryCatalog,
-  onReturn,
   onCopyToPersonal,
   onSessionChange,
   onDirtyChange,
@@ -53,12 +89,15 @@ export function SealedDeckEditor({
   play,
 }: {
   initial: SealedSessionView;
+  navigation?: ReactNode;
+  workspaceState?: SealedEditorWorkspaceState | undefined;
+  onWorkspaceChange?(state: SealedEditorWorkspaceState): void;
+  editorRef?: Ref<SealedEditorHandle>;
   csrf: string;
   playableCards: CatalogDeckCard[];
   cardDetailsById: Record<string, CatalogDeckCard>;
   catalogStatus: CatalogLoadStatus;
   onRetryCatalog(): void;
-  onReturn(): void;
   onCopyToPersonal:
     | ((deck: EditableDeck) => Promise<EditableDeck | null>)
     | undefined;
@@ -68,22 +107,47 @@ export function SealedDeckEditor({
   play?: {
     initialCorpBot: CorpAiVariant;
     blocked: boolean;
+    blockedReason?: string | undefined;
     busy: boolean;
-    onStart(view: SealedSessionView, variant: CorpAiVariant): void;
+    onStart(
+      view: SealedSessionView,
+      variant: CorpAiVariant,
+      onError: (code: string) => void,
+    ): void;
   };
 }) {
   const t = useTranslations("Sealed");
   const [view, setView] = useState(initial);
-  const [mode, setMode] = useState<DeckEditorMode>("list");
-  const [filters, setFilters] = useState(initialDeckLibraryFilters);
-  const [selectedId, setSelectedId] = useState(
-    initial.drafts.find(
-      (draft) =>
-        !initial.build?.nextSide || draft.deck.side === initial.build.nextSide,
-    )?.draftId ?? "",
+  const [mode, setMode] = useState<DeckEditorMode>(
+    workspaceState?.mode ?? "list",
   );
+  const [filters, setFilters] = useState(
+    workspaceState?.filters ?? initialDeckLibraryFilters(),
+  );
+  const [selectedId, setSelectedId] = useState(
+    workspaceState?.selectedId === ""
+      ? ""
+      : (initial.drafts.find(
+          (draft) =>
+            draft.draftId === workspaceState?.selectedId &&
+            (!initial.build?.nextSide ||
+              draft.deck.side === initial.build.nextSide),
+        )?.draftId ??
+          initial.drafts.find(
+            (draft) =>
+              !initial.build?.nextSide ||
+              draft.deck.side === initial.build.nextSide,
+          )?.draftId ??
+          ""),
+  );
+  useEffect(() => {
+    onWorkspaceChange?.({ mode, filters, selectedId });
+  }, [mode, filters, selectedId, onWorkspaceChange]);
   const [edited, setEdited] = useState<EditableDeck>();
   const [busy, setBusy] = useState(false);
+  const [draftSwitch, setDraftSwitch] = useState<string>();
+  const [switchBusy, setSwitchBusy] = useState(false);
+  const switchLock = useRef(false);
   const [closed, setClosed] = useState(false);
   const [refreshError, setRefreshError] = useState<
     "requestFailed" | "startRegistrationInvalid"
@@ -94,7 +158,6 @@ export function SealedDeckEditor({
     | "poolExceeded"
     | "draftUnsaved"
     | "draftSaved"
-    | "registered"
     | "copied"
     | "invalidImport"
     | "invalidDeck"
@@ -105,6 +168,12 @@ export function SealedDeckEditor({
     | "consentRecorded"
     | "buildExpired"
   >();
+  const [startError, setStartError] =
+    useState<ReturnType<typeof sealedStartErrorKey>>();
+  const [validationResult, setValidationResult] = useState<{
+    key: string;
+    validation: DeckValidationResult;
+  }>();
   const [text, setText] = useState("");
   const [exportText, setExportText] = useState("");
   const pending = useRef(false);
@@ -139,7 +208,8 @@ export function SealedDeckEditor({
     [ownCards, cardDetailsById],
   );
   const selectedRecord = view.drafts.find(
-    (record) => record.draftId === selectedId,
+    (record) =>
+      record.draftId === selectedId && phaseSides.includes(record.deck.side),
   );
   const selectedSaved = selectedRecord
     ? sealedEditorDeck(selectedRecord.deck)
@@ -151,6 +221,18 @@ export function SealedDeckEditor({
       deckFingerprint(edited) !==
         deckFingerprint(sealedEditorDeck(selectedRecord.deck))),
   );
+  useEffect(() => {
+    if (!dirty && selectedId && !selectedRecord) {
+      const next = view.drafts.find((record) =>
+        phaseSides.includes(record.deck.side),
+      );
+      if (!next) setSelectedId("");
+      else if (next.draftId !== selectedId) {
+        setSelectedId(next.draftId);
+        setFilters((previous) => ({ ...previous, deckSide: next.deck.side }));
+      }
+    }
+  }, [dirty, selectedRecord, view, selectedId]);
   useEffect(() => {
     onDirtyChange?.(dirty);
   }, [dirty, onDirtyChange]);
@@ -211,15 +293,97 @@ export function SealedDeckEditor({
     deckFitsSealedPool(deck, origins, phaseSides, ownDetails);
   const registered =
     selectedRecord &&
-    view.registrations.some((reg) => reg.side === selectedRecord.deck.side);
+    view.registrations.find((reg) => reg.side === selectedRecord.deck.side);
+  const selectedRegistered = Boolean(
+    registered &&
+    registered.draftId === selectedRecord?.draftId &&
+    registered.draftVersion === selectedRecord?.version,
+  );
+  const selectedReadOnly =
+    !editingAllowed || Boolean(build && selectedRegistered);
+  const deficits = sealedRegistrationDeficits(
+    selected,
+    ownDetails,
+    view.recipe.rulesFormatId,
+  );
+  const ownershipBlocked = Boolean(
+    selected && catalogStatus === "ready" && !fit(selected),
+  );
+  const validationKey =
+    selectedRecord && !dirty
+      ? `${view.sessionId}/${selectedRecord.draftId}/${selectedRecord.version}`
+      : undefined;
+  const validation =
+    validationKey && validationResult?.key === validationKey
+      ? validationResult.validation
+      : null;
+  const locallyInvalid = Boolean(
+    deficits.missingCards ||
+    deficits.missingAgenda ||
+    ownershipBlocked ||
+    (!dirty && selectedRecord?.deck.validationStatus === "invalid") ||
+    (validation && !validation.ok),
+  );
+  const registerDisabled =
+    !editingAllowed ||
+    busy ||
+    !selectedRecord ||
+    dirty ||
+    Boolean(registered) ||
+    locallyInvalid ||
+    !phaseSides.includes(selectedRecord?.deck.side ?? view.initialSide);
+  // Read only the saved own draft through the existing validator; version-bound response cannot affect another pool/draft.
+  useEffect(() => {
+    if (
+      !validationKey ||
+      !selectedRecord ||
+      selectedRecord.deck.validationStatus !== "invalid" ||
+      deficits.missingCards ||
+      deficits.missingAgenda ||
+      ownershipBlocked
+    )
+      return;
+    const abort = new AbortController();
+    void fetch("/api/decks/validate", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      signal: abort.signal,
+      body: JSON.stringify({
+        deck: selectedRecord.deck,
+        matchCardPool: view.matchCardPool,
+        rulesFormatId: view.recipe.rulesFormatId,
+        snapshot: false,
+      }),
+    })
+      .then(async (response) =>
+        response.ok
+          ? (response.json() as Promise<DeckValidationResponse>)
+          : null,
+      )
+      .then((result) => {
+        if (!abort.signal.aborted && result && !result.error)
+          setValidationResult({
+            key: validationKey,
+            validation: result.validation,
+          });
+      })
+      .catch(() => undefined);
+    return () => abort.abort();
+  }, [
+    validationKey,
+    deficits.missingCards,
+    deficits.missingAgenda,
+    ownershipBlocked,
+  ]);
   function updateDeck(deck: EditableDeck) {
-    if (busy || !editingAllowed) return;
+    if (busy || selectedReadOnly) return;
     if (!fit(deck)) {
       setNotice("poolExceeded");
       return;
     }
     setEdited(deck);
     setNotice(undefined);
+    setStartError(undefined);
     setExportText("");
   }
   function updateQuantity(cardId: CardDefinitionId, quantity: number) {
@@ -234,13 +398,18 @@ export function SealedDeckEditor({
     });
   }
   function selectDraft(id: string) {
-    if (busy || (dirty && id !== selectedId)) {
-      if (dirty) setNotice("draftUnsaved");
+    if (busy || id === selectedId) return;
+    if (dirty) {
+      setDraftSwitch(id);
       return;
     }
+    finishDraftSelection(id);
+  }
+  function finishDraftSelection(id: string) {
     setSelectedId(id);
     setEdited(undefined);
     setNotice(undefined);
+    setStartError(undefined);
     setExportText("");
   }
   async function mutate(
@@ -248,10 +417,11 @@ export function SealedDeckEditor({
     after?: (session: SealedSessionView) => void,
     success?: typeof notice,
   ) {
-    if (pending.current) return;
+    if (pending.current) return false;
     pending.current = true;
     setBusy(true);
     setNotice(undefined);
+    setStartError(undefined);
     try {
       const result = await action();
       setView(result.session);
@@ -266,36 +436,48 @@ export function SealedDeckEditor({
             ? "beginWaiting"
             : success,
       );
+      return true;
     } catch (error) {
       if (
         error instanceof AccountClientError &&
         error.code === "encounter_expired"
       ) {
         setClosed(true);
-        return;
+        return false;
       }
       if (
         error instanceof AccountClientError &&
         error.code === "sealed_registration_invalid"
       ) {
         setNotice("startRegistrationInvalid");
-        return;
+        return false;
       }
       setNotice(
         error instanceof AccountClientError &&
-          error.code === "sealed_build_expired"
-          ? "buildExpired"
+          [
+            "sealed_quantity_exceeded",
+            "sealed_card_not_owned",
+            "sealed_card_wrong_side",
+            "sealed_side_not_required",
+            "sealed_card_invalid",
+            "sealed_printing_not_owned",
+          ].includes(error.code)
+          ? "poolExceeded"
           : error instanceof AccountClientError &&
-              error.code === "sealed_deck_invalid"
-            ? "invalidDeck"
+              error.code === "sealed_build_expired"
+            ? "buildExpired"
             : error instanceof AccountClientError &&
-                error.code === "sealed_registration_locked"
-              ? "registrationLocked"
+                error.code === "sealed_deck_invalid"
+              ? "invalidDeck"
               : error instanceof AccountClientError &&
-                  error.code === "sealed_version_conflict"
-                ? "versionConflict"
-                : "requestFailed",
+                  error.code === "sealed_registration_locked"
+                ? "registrationLocked"
+                : error instanceof AccountClientError &&
+                    error.code === "sealed_version_conflict"
+                  ? "versionConflict"
+                  : "requestFailed",
       );
+      return false;
     } finally {
       pending.current = false;
       setBusy(false);
@@ -320,13 +502,13 @@ export function SealedDeckEditor({
       "draftSaved",
     );
   }
-  function save() {
-    if (!editingAllowed || !selected || !selectedRecord) return;
+  async function save(): Promise<boolean> {
+    if (selectedReadOnly || !selected || !selectedRecord) return false;
     if (!fit(selected)) {
       setNotice("poolExceeded");
-      return;
+      return false;
     }
-    void mutate(
+    return mutate(
       () =>
         saveSealedDraft(
           view.sessionId,
@@ -339,21 +521,58 @@ export function SealedDeckEditor({
       "draftSaved",
     );
   }
-  function register() {
-    if (!editingAllowed || !selectedRecord || dirty) {
-      setNotice("draftUnsaved");
+  async function resolveDraftSelection(choice: "save" | "discard" | "stay") {
+    if (switchLock.current || draftSwitch === undefined) return;
+    if (choice === "stay") {
+      setDraftSwitch(undefined);
       return;
     }
-    void mutate(
-      () =>
-        registerSealedDraft(
-          view.sessionId,
-          selectedRecord.draftId,
-          selectedRecord.version,
-          csrf,
-        ),
-      undefined,
-      "registered",
+    const destination = draftSwitch;
+    switchLock.current = true;
+    setSwitchBusy(true);
+    try {
+      await resolveWorkspaceSwitch(
+        {
+          save,
+          discard: () => {
+            setEdited(undefined);
+            setNotice(undefined);
+            return true;
+          },
+          switchTo: () => finishDraftSelection(destination),
+        },
+        choice,
+        () => true,
+      );
+      setDraftSwitch(undefined);
+    } finally {
+      switchLock.current = false;
+      setSwitchBusy(false);
+    }
+  }
+  useImperativeHandle(editorRef, () => ({
+    name: selected?.name ?? t("privatePool"),
+    dirty,
+    busy,
+    timed: Boolean(build?.deadlineAt && build.state === "building"),
+    save,
+    discard: () => {
+      if (pending.current) return false;
+      setEdited(undefined);
+      setNotice(undefined);
+      setExportText("");
+      return true;
+    },
+  }));
+  function register() {
+    if (registerDisabled || !selectedRecord) return;
+    void mutate(() =>
+      registerSealedDraft(
+        view.sessionId,
+        selectedRecord.draftId,
+        selectedRecord.version,
+        csrf,
+      ),
     );
   }
   function copyToPersonal() {
@@ -372,31 +591,23 @@ export function SealedDeckEditor({
         setBusy(false);
       });
   }
-  const leave = () => {
-    if (dirty) {
-      setNotice("draftUnsaved");
-      return;
-    }
-    onReturn();
-  };
   if (
     closed ||
     (view.matchId && (build?.phase !== "between" || build.consumed))
   )
     return (
-      <section aria-label={t("privatePool")}>
+      <section className="sealedEditorWorkspace" aria-label={t("privatePool")}>
+        {navigation}
         <h2>{t("privatePool")}</h2>
         <p role="status">
           {t(closed ? "preparationClosed" : "startAlreadyCreated")}
         </p>
-        <button type="button" className="button" onClick={onReturn}>
-          {t("returnToPreparation")}
-        </button>
       </section>
     );
   const buildControls = build ? (
     <SealedBuildControls
       view={view}
+      compact
       busy={busy || dirty}
       onRefresh={() => void mutate(() => loadSealed(view.sessionId))}
       onAction={(input) => {
@@ -429,221 +640,309 @@ export function SealedDeckEditor({
   ) : null;
   if (build && (!build.poolVisible || build.state === "cancelled"))
     return (
-      <section aria-label={t("privatePool")}>
-        {buildControls}
-        {refreshError ? <p role="alert">{t(refreshError)}</p> : null}
-        <button
-          type="button"
-          className="button"
-          disabled={busy}
-          onClick={onReturn}
+      <section className="sealedEditorWorkspace" aria-label={t("privatePool")}>
+        <SealedEditorStatus
+          view={view}
+          selected={null}
+          cardDetailsById={ownDetails}
+          navigation={navigation}
         >
-          {t("returnToPreparation")}
-        </button>
-        {notice ? <p role="alert">{t(notice)}</p> : null}
+          {buildControls}
+          {refreshError ? <p role="alert">{t(refreshError)}</p> : null}
+          {notice ? <p role="alert">{t(notice)}</p> : null}
+        </SealedEditorStatus>
       </section>
     );
-  return (
-    <section aria-label={t("privatePool")}>
-      {buildControls}
+  const actionFeedback = (
+    <>
+      {notice ? (
+        <p
+          className={notice === "draftSaved" ? "sealedDraftSaved" : undefined}
+          role={
+            (
+              [
+                "draftSaved",
+                "copied",
+                "consentRecorded",
+                "beginWaiting",
+              ] as const
+            ).some((key) => key === notice)
+              ? "status"
+              : "alert"
+          }
+        >
+          {t(
+            notice === "versionConflict" && dirty
+              ? "versionConflictDirty"
+              : notice,
+          )}
+        </p>
+      ) : null}
       {refreshError ? <p role="alert">{t(refreshError)}</p> : null}
-      <header className="matchStartSection">
-        <h2>{t("privatePool")}</h2>
-        <p>{t("initialSideLabel", { side: t(view.initialSide) })}</p>
-        {view.expiresAt ? (
-          <p>
-            <SavedEncounterDeadline
-              expiresAt={view.expiresAt}
-              serverTime={view.serverTime}
-            />
-          </p>
+      {startError ? <p role="alert">{t(startError)}</p> : null}
+    </>
+  );
+  const registrationActions = (
+    <div className="sealedRegistrationActions">
+      <button
+        type="button"
+        className="button primary"
+        disabled={registerDisabled}
+        onClick={register}
+        data-testid="sealed-register"
+        aria-describedby="sealed-register-reason"
+      >
+        {t("registerDeck")}
+      </button>
+      <div id="sealed-register-reason" role="status">
+        {registered
+          ? t("registeredDraftVersion", {
+              name:
+                view.drafts.find(
+                  (record) => record.draftId === registered.draftId,
+                )?.deck.name ?? "—",
+              version: registered.draftVersion,
+            })
+          : !editingAllowed && build
+            ? t(`statusState.${build.state}`)
+            : !selectedRecord
+              ? t("chooseDraftToRegister")
+              : dirty
+                ? t("draftUnsaved")
+                : ownershipBlocked
+                  ? t("poolExceeded")
+                  : null}
+        {deficits.missingCards ? (
+          <span>
+            {t("registerMissingCards", { count: deficits.missingCards })}
+          </span>
         ) : null}
-        {view.pvp ? (
-          <p role="status">
-            {t(view.opponentReady ? "peerReady" : "peerBuilding")}
-          </p>
+        {deficits.missingAgenda ? (
+          <span>
+            {t("registerMissingAgenda", { count: deficits.missingAgenda })}
+          </span>
         ) : null}
-        <p>
-          {t("poolTotals", {
-            runner: view.diagnostics.runnerCards,
-            corp: view.diagnostics.corpCards,
-            points: view.diagnostics.agendaPoints,
-          })}
-        </p>
-        <p>
-          {t("reviewedBreakers", {
-            wall: view.diagnostics.reviewedBreakerCopies.wall,
-            gate: view.diagnostics.reviewedBreakerCopies["code-gate"],
-            sentry: view.diagnostics.reviewedBreakerCopies.sentry,
-          })}
-        </p>
-        <p>
-          {t("registeredSides", {
-            count: fixedRoundReady
-              ? view.requiredSides.length
-              : view.registrations.length,
-            total: view.requiredSides.length,
-          })}
-        </p>
-        {view.requiredSides.map((side) => (
-          <p key={side}>
-            {t(side)}:{" "}
-            {fixedRoundReady ||
-            view.registrations.some((reg) => reg.side === side)
-              ? t("registered")
-              : t("building")}
-          </p>
-        ))}
-        {view.diagnostics.missingRequiredDeck ? (
-          <p role="alert">{t("missingDeck")}</p>
+        {locallyInvalid &&
+        !deficits.missingCards &&
+        !deficits.missingAgenda &&
+        !ownershipBlocked ? (
+          <span>{t("invalidDeck")}</span>
         ) : null}
-        <p className="meta">{t("privateDraftHelp")}</p>
-        {notice ? (
-          <p
-            role={
-              notice === "startRegistrationInvalid" ||
-              notice === "requestFailed" ||
-              notice === "poolExceeded" ||
-              notice === "draftUnsaved" ||
-              notice === "invalidImport" ||
-              notice === "invalidDeck" ||
-              notice === "registrationLocked" ||
-              notice === "versionConflict" ||
-              notice === "startLiveUnavailable" ||
-              notice === "buildExpired"
-                ? "alert"
-                : "status"
-            }
-          >
-            {t(notice)}
-          </p>
+        {validation && !validation.ok ? (
+          <details>
+            <summary>{t("validationDetails")}</summary>
+            <DeckValidationSummary validation={validation} snapshot={null} />
+          </details>
         ) : null}
-        <div className="deckActions">
-          <button
-            type="button"
-            className="button"
-            onClick={leave}
-            disabled={busy}
-          >
-            {t("returnToPreparation")}
-          </button>
-          <button
-            type="button"
-            className="button"
-            disabled={busy || dirty}
-            onClick={() => void mutate(() => loadSealed(view.sessionId))}
-          >
-            {t("refresh")}
-          </button>
-          <button
-            type="button"
-            className="button"
-            disabled={!onCopyToPersonal || busy || !selected || dirty}
-            onClick={copyToPersonal}
-          >
-            {t("copyToPersonal")}
-          </button>
-          <button
-            type="button"
-            className="button primary"
-            disabled={
-              !editingAllowed ||
-              busy ||
-              !selectedRecord ||
-              dirty ||
-              Boolean(registered) ||
-              !phaseSides.includes(
-                selectedRecord?.deck.side ?? view.initialSide,
-              )
-            }
-            onClick={register}
-            data-testid="sealed-register"
-          >
-            {t("registerDeck")}
-          </button>
-          {build?.deadlineAt &&
-          editingAllowed &&
-          selectedRecord &&
-          !dirty &&
-          phaseSides.includes(selectedRecord.deck.side) ? (
-            <button
-              type="button"
-              className="button"
-              disabled={busy}
-              onClick={() =>
-                void mutate(() =>
-                  updateSealedBuild(
-                    view.sessionId,
-                    {
-                      action: "select",
-                      draftId: selectedRecord.draftId,
-                      expectedVersion: selectedRecord.version,
-                    },
-                    csrf,
-                  ),
+      </div>
+    </div>
+  );
+  const playControls = play ? (
+    <SealedPlayControls
+      view={view}
+      compact
+      initialCorpBot={play.initialCorpBot}
+      blocked={play.blocked || dirty}
+      blockedReason={
+        dirty
+          ? t("draftUnsaved")
+          : play.blocked
+            ? t("startAccessBlocked")
+            : undefined
+      }
+      busy={busy || play.busy}
+      onStart={(variant) => {
+        setStartError(undefined);
+        play.onStart(view, variant, (code) =>
+          setStartError(sealedStartErrorKey(code)),
+        );
+      }}
+    />
+  ) : null;
+  return (
+    <section className="sealedEditorWorkspace" aria-label={t("privatePool")}>
+      <SealedEditorStatus
+        view={view}
+        selected={fixedRoundReady ? null : selected}
+        cardDetailsById={ownDetails}
+        navigation={navigation}
+        mode={
+          fixedRoundReady
+            ? "waiting"
+            : editingAllowed && view.status !== "registered"
+              ? "building"
+              : "review"
+        }
+        readyToRegister={!registerDisabled}
+        actions={fixedRoundReady ? null : registrationActions}
+        feedback={
+          <>
+            {actionFeedback}
+            {view.diagnostics.missingRequiredDeck ? (
+              <p role="alert">{t("missingDeck")}</p>
+            ) : null}
+          </>
+        }
+      >
+        <div className="sealedControlGroups">
+          {buildControls}
+          <header className="matchStartSection sealedEditorHeader">
+            <details className="sealedPoolDetails">
+              <summary>{t("privatePool")}</summary>
+              <p>{t("initialSideLabel", { side: t(view.initialSide) })}</p>
+              {view.expiresAt ? (
+                <p>
+                  <SavedEncounterDeadline
+                    expiresAt={view.expiresAt}
+                    serverTime={view.serverTime}
+                  />
+                </p>
+              ) : null}
+              {view.pvp ? (
+                <p role="status">
+                  {t(view.opponentReady ? "peerReady" : "peerBuilding")}
+                </p>
+              ) : null}
+              <p>
+                {t("poolTotals", {
+                  runner: view.diagnostics.runnerCards,
+                  corp: view.diagnostics.corpCards,
+                  points: view.diagnostics.agendaPoints,
+                })}
+              </p>
+              <p>
+                {t("reviewedBreakers", {
+                  wall: view.diagnostics.reviewedBreakerCopies.wall,
+                  gate: view.diagnostics.reviewedBreakerCopies["code-gate"],
+                  sentry: view.diagnostics.reviewedBreakerCopies.sentry,
+                })}
+              </p>
+              <p className="meta">{t("privateDraftHelp")}</p>
+            </details>
+            {fixedRoundReady ? <p>{t("fixedDecks")}</p> : null}
+            <p>
+              {t("registeredSides", {
+                count: fixedRoundReady
+                  ? view.requiredSides.length
+                  : view.registrations.length,
+                total: view.requiredSides.length,
+              })}{" "}
+              ·{" "}
+              {view.requiredSides
+                .map(
+                  (side) =>
+                    `${t(side)}: ${t(fixedRoundReady || view.registrations.some((reg) => reg.side === side) ? "registered" : "building")}`,
                 )
-              }
-            >
-              {t("selectExpiryDraft")}
-            </button>
-          ) : null}
-          {build?.selectedDrafts.map((chosen) => (
-            <p key={chosen.side}>
-              {t("expiryDraftSelected", {
-                side: t(chosen.side),
-                name:
-                  view.drafts.find((draft) => draft.draftId === chosen.draftId)
-                    ?.deck.name ?? "—",
-              })}
+                .join(" · ")}
             </p>
-          ))}
-          {build &&
-          editingAllowed &&
-          registered &&
-          selectedRecord &&
-          phaseSides.includes(selectedRecord.deck.side) ? (
-            <button
-              type="button"
-              className="button"
-              disabled={busy || dirty}
-              onClick={() =>
-                void mutate(() =>
-                  updateSealedBuild(
-                    view.sessionId,
-                    { action: "unregister", side: selectedRecord.deck.side },
-                    csrf,
-                  ),
-                )
-              }
-            >
-              {t("unregisterDeck")}
-            </button>
-          ) : null}
-          {dirty ? (
-            <button
-              type="button"
-              className="button"
-              disabled={busy}
-              onClick={() => {
-                setEdited(undefined);
-                setNotice(undefined);
-              }}
-            >
-              {t("discardChanges")}
-            </button>
-          ) : null}
+            <div className="deckActions">
+              {!build ? (
+                <button
+                  type="button"
+                  className="button"
+                  disabled={busy || dirty}
+                  onClick={() => void mutate(() => loadSealed(view.sessionId))}
+                >
+                  {t("refresh")}
+                </button>
+              ) : null}
+              <button
+                type="button"
+                className="button"
+                disabled={!onCopyToPersonal || busy || !selected || dirty}
+                onClick={copyToPersonal}
+              >
+                {t("copyToPersonal")}
+              </button>
+              {build?.deadlineAt &&
+              editingAllowed &&
+              selectedRecord &&
+              phaseSides.includes(selectedRecord.deck.side) ? (
+                <button
+                  type="button"
+                  className="button"
+                  disabled={busy || dirty || Boolean(registered)}
+                  onClick={() =>
+                    void mutate(() =>
+                      updateSealedBuild(
+                        view.sessionId,
+                        {
+                          action: "select",
+                          draftId: selectedRecord.draftId,
+                          expectedVersion: selectedRecord.version,
+                        },
+                        csrf,
+                      ),
+                    )
+                  }
+                >
+                  {t("selectExpiryDraft")}
+                </button>
+              ) : null}
+              {build &&
+              editingAllowed &&
+              registered &&
+              selectedRecord &&
+              phaseSides.includes(selectedRecord.deck.side) ? (
+                <button
+                  type="button"
+                  className="button"
+                  disabled={busy || dirty}
+                  onClick={() =>
+                    void mutate(() =>
+                      updateSealedBuild(
+                        view.sessionId,
+                        {
+                          action: "unregister",
+                          side: selectedRecord.deck.side,
+                        },
+                        csrf,
+                      ),
+                    )
+                  }
+                >
+                  {t("unregisterDeck")}
+                </button>
+              ) : null}
+              {dirty ? (
+                <button
+                  type="button"
+                  className="button"
+                  disabled={busy}
+                  onClick={() => {
+                    setEdited(undefined);
+                    setNotice(undefined);
+                    setStartError(undefined);
+                  }}
+                >
+                  {t("discardChanges")}
+                </button>
+              ) : null}
+            </div>
+            {build?.selectedDrafts.map((chosen) => (
+              <p key={chosen.side}>
+                {t("expiryDraftSelected", {
+                  side: t(chosen.side),
+                  name:
+                    view.drafts.find(
+                      (draft) => draft.draftId === chosen.draftId,
+                    )?.deck.name ?? "—",
+                })}
+              </p>
+            ))}
+          </header>
         </div>
-        {play ? (
-          <SealedPlayControls
-            view={view}
-            initialCorpBot={play.initialCorpBot}
-            blocked={play.blocked || dirty}
-            busy={busy || play.busy}
-            onStart={(variant) => play.onStart(view, variant)}
-          />
-        ) : null}
-      </header>
-      {editingAllowed ? (
+        {playControls}
+      </SealedEditorStatus>
+      {draftSwitch !== undefined ? (
+        <DeckSwitchDialog
+          name={selected?.name ?? t("privatePool")}
+          timed={Boolean(build?.deadlineAt && build.state === "building")}
+          busy={switchBusy}
+          onResolve={(choice) => void resolveDraftSelection(choice)}
+        />
+      ) : null}
+      {build?.poolVisible !== false && !fixedRoundReady ? (
         <DeckEditorPanel
           mode={mode}
           onModeChange={setMode}
@@ -659,7 +958,7 @@ export function SealedDeckEditor({
           selectedDeck={selected}
           selectedDeckDirty={dirty}
           storagePath={t("privatePool")}
-          validation={null}
+          validation={validation}
           validatedSnapshot={null}
           playableCards={
             selected
@@ -683,7 +982,7 @@ export function SealedDeckEditor({
           onSave={save}
           onUpdateQuantity={updateQuantity}
           onDuplicate={() => {
-            if (selected)
+            if (selected && !dirty && editingAllowed)
               newDraft({
                 ...sealedDraftInput(selected),
                 name: t("copyName", { name: selected.name }),
@@ -692,6 +991,8 @@ export function SealedDeckEditor({
           onDelete={() => {
             if (
               selectedRecord &&
+              editingAllowed &&
+              registered?.draftId !== selectedRecord.draftId &&
               !dirty &&
               phaseSides.includes(selectedRecord.deck.side)
             )
@@ -727,17 +1028,13 @@ export function SealedDeckEditor({
             newDraft(sealedDraftInput(parsed.deck));
           }}
           saveBusy={busy}
-          libraryReady={!busy && catalogStatus === "ready"}
+          libraryReady={editingAllowed && !busy && catalogStatus === "ready"}
           useForMatchLabel={t("registerDeck")}
           sealedContext={{
             requiredSides: phaseSides,
             origins,
-            registerDisabled:
-              busy ||
-              dirty ||
-              Boolean(registered) ||
-              !selectedRecord ||
-              !phaseSides.includes(selectedRecord.deck.side),
+            readOnly: selectedReadOnly,
+            registerDisabled,
             deleteDisabled:
               busy ||
               dirty ||

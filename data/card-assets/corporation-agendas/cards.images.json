@@ -6,8 +6,8 @@
   "languages": ["en", "fr"],
   "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
-  "frameSHA256": "6a892ea4fc13d8d644195b423d82aacea1f45be0b4662157984a6f629d3d40fb",
-  "rendererSHA256": "4f0a68a9e8c4fd205518b0ef99c30add118d746ded365f12653bd13b0a74734a",
+  "frameSHA256": "3628e66049a18aab0d87e1769708f911047f5839d8b98a1ea8358d5ee11a89d1",
+  "rendererSHA256": "3d7c33608b546f98646f488d575af442d565b191477b04865775e2aef6d0af15",
   "cards": [
     {
       "cardId": 400,
@@ -1459,7 +1459,7 @@
         "de": "Zweigniederlassung",
         "fr": "Succursale"
       },
-      "printedSpecSHA256": "d012111aa8665765934a9b27cb3290cabc95e0ea3693d1516ec9bab8a42f6158",
+      "printedSpecSHA256": "92d277d8984025c94ac1562c6206a8a0d63dbc00baa1d6a49d400a1a198df850",
       "rulesTextSHA256": "5c70137601a7e5a003b264e306ffbc11ff020977722b99b04f6cf94280e1949e",
       "subtypes": ["gray-ops"],
       "frame": {
@@ -1472,15 +1472,15 @@
       },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_218_subsidiary-branch.png",
-        "sha256": "892d5b56149be7003e9aae194a960de2ffcac55a8809b42ea9bd8de82929789f"
+        "sha256": "adac146e734c90087105da5e7bfa800a39df8e659c27c118c141b101e5864915"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_218_subsidiary-branch.webp",
-        "sha256": "67d69b4722b8d852d153397cfcd12f7067cca4549115ec9f0a37419a338f4e37"
+        "sha256": "aa49b976626722a20e816352db1b80ed30acd6132426e82017f53312a568c49a"
       },
       "en": {
-        "file": "generated-corporation-agendas/onr_v1_218_subsidiary-branch-en-11c6b20a6c608d65.webp",
-        "sha256": "11c6b20a6c608d6560f389bdc1222f6167b5679f171275616a9be19972e05e77",
+        "file": "generated-corporation-agendas/onr_v1_218_subsidiary-branch-en-25daaf5617832b82.webp",
+        "sha256": "25daaf5617832b82874767a6c5bfa634df1c5ae02b2cd1efd67f55c563a00e76",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1489,13 +1489,15 @@
           "limit": 977,
           "lineCount": 1
         },
-        "byteSize": 512634
+        "byteSize": 528280
       },
       "fr": {
-        "file": "generated-corporation-agendas/onr_v1_218_subsidiary-branch-fr-8f828225e70fefe1.webp",
-        "sha256": "8f828225e70fefe1a076c9a13c74d71730b1fe67eb3c4c618d9232632e3256e1",
-        "byteSize": 495426
-      }
+        "file": "generated-corporation-agendas/onr_v1_218_subsidiary-branch-fr-73b24127f1219272.webp",
+        "sha256": "73b24127f121927292751a4aeba97d27dc5f1dafb96fdc61c1e888daf867bacf",
+        "byteSize": 530728
+      },
+      "flavorText": "In the fall, the jobs go first.",
+      "flavorTextSHA256": "164d841e08af0b6df9e4a70d5ae98fe6b48f8e21085da26bf83334fa2917e940"
     },
     {
       "cardId": 431,
@@ -1795,7 +1797,7 @@
         "de": "Markierte Konten",
         "fr": "Comptes surveillés"
       },
-      "printedSpecSHA256": "b37d20b461ed4f37fb1ee0b792bbe7c793dd6deec24e48d79395183e7d03090c",
+      "printedSpecSHA256": "42081be9b5f9df60320a7b6db576601c7a4d73702f9b128277a02dcdf084bd32",
       "rulesTextSHA256": "5a1a6ffca7a7b4b8ed787fb103e6ec9025a5ee987b4b7700c7aff701bf30c88d",
       "subtypes": ["ambush", "gray_ops"],
       "frame": {
@@ -1808,15 +1810,15 @@
       },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_proteus_005_marked-accounts.png",
-        "sha256": "3840a5dc5a41b0fbec1ec78f45b36e47ef76ebd599d76ccd3df3456028c1ee55"
+        "sha256": "eb734ceaf2cfa7a893961ea5f2414ac5373257d29f2fc63793ac0a1412dea223"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_005_marked-accounts.webp",
-        "sha256": "4526f3bfce8096fdf70f4080ee947431369adc50a1c5eb54ba4a6eaa3e033e94"
+        "sha256": "28ad2b2eab1c9d97f447e840ee1352175ec74268d25a02a7fdb5752747148f57"
       },
       "en": {
-        "file": "generated-corporation-agendas/onr_proteus_005_marked-accounts-en-8d8cf054a0ada71d.webp",
-        "sha256": "8d8cf054a0ada71dc01dc0ab243bb10ebac356517cb26a80a824a44072d87834",
+        "file": "generated-corporation-agendas/onr_proteus_005_marked-accounts-en-de256ca6cdbb1220.webp",
+        "sha256": "de256ca6cdbb1220f9dc470981a6c14442ac1309dfaeb398e022c4a5bfe85598",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1825,13 +1827,15 @@
           "limit": 977,
           "lineCount": 5
         },
-        "byteSize": 566828
+        "byteSize": 606698
       },
       "fr": {
-        "file": "generated-corporation-agendas/onr_proteus_005_marked-accounts-fr-d4f6fa0b18814627.webp",
-        "sha256": "d4f6fa0b18814627d9bb214b033917f34565dae6d1c3564efe77b448022b2ca6",
-        "byteSize": 562556
-      }
+        "file": "generated-corporation-agendas/onr_proteus_005_marked-accounts-fr-165a80077d34161d.webp",
+        "sha256": "165a80077d34161db4c7f8b1a89278cc1c72109fc5f0ba23efd9cb37d173bb48",
+        "byteSize": 600370
+      },
+      "flavorText": "“May we follow you home?”",
+      "flavorTextSHA256": "d3128eb273773a4bbec4e0434d31b8394de298074f4b5c83537c164558680189"
     },
     {
       "cardId": 64,

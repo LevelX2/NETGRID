@@ -12,16 +12,21 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Remove all tags, at no cost, and automatically avoid receiving your next tag.",
+    flavorText: "“Mom knew me right away.\nI’d kept my shoes on.”",
     localizations: {
       fr: {
         title: "Refonte génétique intégrale",
         rulesText:
           "Retirez gratuitement tous vos tags et évitez automatiquement de recevoir votre prochain tag.",
+        flavorText:
+          "« Maman a tout de suite su que c’était moi.\nJ’avais gardé mes chaussures. »",
       },
       de: {
         title: "Genetische Rundumerneuerung",
         rulesText:
           "Entferne kostenlos alle Tags und vermeide automatisch deinen nächsten Tag.",
+        flavorText:
+          "„Mama hat mich sofort erkannt.\nIch hatte die Schuhe angelassen.“",
       },
     },
   },

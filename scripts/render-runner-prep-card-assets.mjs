@@ -91,10 +91,7 @@ for (const source of catalog) {
     artwork: { file: `art/${art.file}`, sha256: art.sha256 },
   };
   for (const locale of ["de", "en"]) {
-    const text =
-      locale === "de"
-        ? pub.localizations?.de
-        : { title: source.title, rulesText: source.text };
+    const text = locale === "de" ? pub.localizations?.de : pub;
     assert.ok(
       text?.title?.trim() && text.rulesText?.trim(),
       `Missing ${locale} CardSpec text: ${source.printingId}`,
@@ -120,6 +117,7 @@ for (const source of catalog) {
       cardId: source.catalogCardId,
       locale,
       title: text.title,
+      flavorText: text.flavorText,
       rulesText: text.rulesText,
       family: "prep",
       side: "runner",
@@ -307,7 +305,7 @@ try {
     }
     if (requestedCard === null) {
       const manifestFile = access.textOutput(
-        "data/card-assets/runner-prep/cards.images.json",
+        "data/card-assets/runner-preps/cards.images.json",
       );
       await writeFile(
         `${manifestFile}.next`,

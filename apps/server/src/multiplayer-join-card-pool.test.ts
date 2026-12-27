@@ -62,6 +62,7 @@ describe("join-info deck-pool provenance", () => {
       const info = await service.getJoinInfo(created.matchId, token);
       expect(info).toEqual({
         preselectedDecks: false,
+        hostReplaySharing: "private",
         matchId: created.matchId,
         status: "pending",
         availableSide: "corp",

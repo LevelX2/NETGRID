@@ -287,7 +287,7 @@ describe.each(["de", "en", "fr"] as const)(
         actor: "corp", actionType: "mandatory_draw", corpMandatoryDraw: true, corpMandatoryDrawCompleted: true,
         corpMandatoryCardCount: 1, corpMandatoryTotalBaseDrawCount: 1, corpRdDrawnToHqCount: 1,
       }), "runner", context);
-      if (locale === "de") expect(mandatory.title).toBe("Pflichtkarte gezogen.");
+      if (locale === "de") expect(mandatory.title).toBe("Ihre Pflichtkarte gezogen.");
     });
 
     it("keeps the public location of a real hidden advancement in the main title", () => {

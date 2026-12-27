@@ -373,6 +373,12 @@ bestätigen ausschließlich dieser Verbindung die Einstellung. Das Speichern
 Spielaktionen auf die Bestätigung; währenddessen ist weiteres Umschalten
 gesperrt. Offene Fenster verschwinden durch einen Moduswechsel nicht ohne
 eine ausdrückliche Spielaktion. Die Änderung wirkt bei folgenden Übergängen.
+Für den Fort-Pass und den Root-Rez-Pass bindet die Engine das Angebot am
+bisherigen Spielzustand. Beim Ausführen prüft sie Fort, Zeitpunkt, Passart
+und den bereits erfolgten Pass an derselben Runposition. Würde sie das
+Fenster mit der neuen Einstellung erneut auf seine Verfügbarkeit prüfen,
+könnte die Corp ein offenes leeres Fenster nach dem Ausschalten des
+verstärkten Halts nicht mehr schließen.
 
 Vor jeder wirklichen Aktion bindet der Server die Ausführungsregel über
 `ApplyActionOptions.reinforcedWindowHold`. Die Engine speichert sie privat

@@ -85,7 +85,7 @@ export function turnActionHeaderLabel(
   side: Side,
   activeAiSide?: Side,
 ): string {
-  const actorLabel = `${sideLabel(side)}${activeAiSide === side ? "-KI" : ""}`;
+  const actorLabel = `${sideLabel(side)}${activeAiSide === side ? "-Bot" : ""}`;
   return `Zug: ${currentTurnNumberForView(view)}  ${actorLabel} Aktionen`;
 }
 

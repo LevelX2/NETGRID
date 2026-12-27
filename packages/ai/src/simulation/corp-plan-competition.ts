@@ -1,5 +1,6 @@
 import type { CorpTurnForecast, CorpTurnStep } from "@netgrid/engine";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
+import { currentLegalActionsById } from "../actions/current-legal-action";
 import type {
   CorpStrategySources,
   describeStrategyLine,
@@ -356,10 +357,10 @@ export function planPriceSlots(
   options: CorpStrategicInput["alternatives"],
   reference: number,
 ) {
-  const hidden = options.flatMap(({ outlook, forecast }, i) =>
+  const hidden = options.flatMap(({ outlook, forecast, hand }, i) =>
     outlook?.stop === "information_boundary" &&
     !outlook.steps.length &&
-    forecast.steps[0]!.use === "draw_card"
+    (forecast.steps[0]!.use === "draw_card" || hand?.search !== undefined)
       ? [i]
       : [],
   );
@@ -653,6 +654,9 @@ export function preparePlanCompetition(
         reference,
         facts.context.pointsToWin - v.opponent.agendaPoints,
         central && centralDefense ? options : undefined,
+        (index) =>
+          currentLegalActionsById(s.input).get(entries[index]!.binding.action)
+            ?.source,
       );
       if (
         plannedHqDraw &&

@@ -215,7 +215,7 @@ function opening(
   trial:
     | boolean
     | { mode: "plan_competition"; actionIndex?: number; centralDefense?: true },
-  threePoints = false,
+  threePoints: Parameters<typeof iceOpening>[1] = false,
 ) {
   const batches: CorpStrategyBatch[] = [];
   const game = simulateAiGame({
@@ -722,25 +722,66 @@ it("releases the forecast when only the initial choice is enabled", () => {
   ).toEqual([3]);
 }, 30000);
 
-it("preserves incomplete searches and protected ICE selections", () => {
+it("keeps the original line when the first competition runs out of projections", () => {
+  // Two income routes leave real continuations pending at the shared cap.
+  // Limit the experiment to this click so a later valid switch cannot mask it.
+  const ordinary = opening(2, false, "two_incomes");
+  const { game, batch } = opening(
+    2,
+    { mode: "plan_competition", actionIndex: 3 },
+    "two_incomes",
+  );
+  const first = batch.windows.find((w) => w.index === 3)!.domain!.search
+    .strategicChoice!;
+  expect(first.options.reduce((n, o) => n + (o.outlook?.nodes ?? 0), 0)).toBe(
+    24,
+  );
+  expect(first.options.some((o) => o.outlook?.limited)).toBe(true);
+  expect(first.competition).toMatchObject({ reason: "limited", rows: null });
+  expect(first.selected).toBe(first.reference);
+  expect(batch.planExecutions).toEqual([]);
+  expect(game.actionSequence).toEqual(ordinary.game.actionSequence);
+}, 60000);
+
+it("preserves the protected ICE draw and the following priority on the original prefix", () => {
+  const ordinary = opening(2, false);
+  for (const index of [4, 5]) {
+    const { game, batch } = opening(2, {
+      mode: "plan_competition",
+      actionIndex: index,
+      ...(index === 4 ? { centralDefense: true as const } : {}),
+    });
+    const window = batch.windows.find((w) => w.index === index)!;
+    if (index === 4) expect(window.kind).toBe("randomized");
+    expect(window.domain!.search.strategicChoice?.block).toBe("priority");
+    expect(batch.planExecutions).toEqual([]);
+    expect(game.actionSequence).toEqual(ordinary.game.actionSequence);
+  }
+}, 60000);
+
+it("retains the ICE draw after a complete opening comparison changes the first action", () => {
   const { game, batch } = opening(2, { mode: "plan_competition" });
-  expect(game.actionSequence).toEqual(opening(2, false).game.actionSequence);
   const guarded = opening(2, {
     mode: "plan_competition",
     centralDefense: true,
   });
   expect(guarded.game.actionSequence).toEqual(game.actionSequence);
-  expect(guarded.batch.windows.find((w) => w.index === 4)!.kind).toBe(
-    "randomized",
-  );
-  const choice = (index: number) =>
-    batch.windows.find((w) => w.index === index)!;
-  expect(choice(3).domain!.search.strategicChoice?.competition?.reason).toBe(
-    "limited",
-  );
-  expect(choice(4).kind).toBe("randomized");
-  expect(choice(5).domain!.search.strategicChoice?.block).toBe("priority");
-  expect(batch.planExecutions).toEqual([]);
+  for (const run of [batch, guarded.batch]) {
+    const choice = (index: number) =>
+      run.windows.find((w) => w.index === index)!;
+    const first = choice(3).domain!.search.strategicChoice!;
+    expect(first.options.every((o) => !o.outlook?.limited)).toBe(true);
+    expect(first.competition?.reason).toBe("change");
+    expect(first.options[first.selected]).toMatchObject({
+      provider: "defense",
+      site: "new",
+    });
+    expect(choice(4).kind).toBe("randomized");
+    expect(choice(4).domain!.search.strategicChoice?.block).toBe("priority");
+    expect(run.planExecutions).toEqual([
+      { index: 3, expectedSteps: 3, confirmedSteps: 1, status: "replanned" },
+    ]);
+  }
 }, 60000);
 
 it.each([5, 6])(

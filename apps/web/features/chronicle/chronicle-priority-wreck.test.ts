@@ -117,7 +117,7 @@ describe("Priority Wreck chronicle", () => {
         translate: translator("de"),
       });
       expect(item.title).toBe(
-        `Die Runner-KI: Zugriff durch Priority Wreck ersetzt und ${amounts}`,
+        `Der Runner-Bot: Zugriff durch Priority Wreck ersetzt und ${amounts}`,
       );
     },
   );

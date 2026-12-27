@@ -109,9 +109,15 @@ it.each(["de", "en", "fr"] as const)(
                 translate,
               ).find((item) => item.id.endsWith(":turn-start-order"))
             : undefined;
+        if (mode === "ordered") expect(opened).toBeDefined();
         if (opened) {
           expect(opened.title).toContain(presentations[CARD]!.title);
-          expect(opened.title).toMatch(/wählt|chooses|choisit/);
+          expect(opened.turnStartSide).toBe("corp");
+          expect(opened.title).toContain({
+            de: "Nächsten Effekt bei Zugbeginn wählen",
+            en: "Choose the next effect at the start of the turn",
+            fr: "Choisir le prochain effet au début du tour",
+          }[locale]);
           for (const server of f.servers)
             expect(opened.title).toContain(server.slice(1));
         }

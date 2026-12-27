@@ -6,9 +6,11 @@ Only bug fixes are planned before the upcoming release. The ideas below describe
 
 During a run, it should be easy to tell who needs to act, which piece of ICE is involved and what each choice will cost. We want to make those cues clearer on crowded boards and make it easier to follow a decision from the action menu to the game log.
 
-## Improve the Runner and Corp AI
+<a id="improve-the-runner-and-corp-ai"></a>
 
-We want the Runner to judge when to invest in programs and when to risk a run. For the Corp, we want better decisions about which forts to defend and when to advance an agenda. Both sides should adapt their plans as the board changes, using only information available to their side.
+## Improve the Runner and Corp bots
+
+We want the Runner to judge when to invest in programs and when to risk a run. For the Corp, we want better decisions about which forts to defend and when to advance an agenda. Both sides should adapt their plans as the board changes, using only information available to their side. Future neural or external AI systems are distinct possibilities; the present computer-player choices are the built-in bots. Strategy support reports verified scope, not a strength rating.
 
 ## Build decks during an event
 

@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useTranslations } from "use-intl/react";
 import {
   CORP_AI_VARIANTS,
+  corpBotDisplayName,
   isCorpAiVariant,
   type CorpAiVariant,
 } from "@netgrid/shared";
@@ -17,14 +18,18 @@ export function SealedPlayControls({
   view,
   initialCorpBot,
   blocked,
+  blockedReason,
   busy,
   onStart,
+  compact = false,
 }: {
   view: SealedSoloPreparation;
   initialCorpBot: CorpAiVariant;
   blocked?: boolean;
+  blockedReason?: string | undefined;
   busy?: boolean;
   onStart(variant: CorpAiVariant): void;
+  compact?: boolean;
 }) {
   const t = useTranslations("Sealed");
   const [corpBot, setCorpBot] = useState(initialCorpBot);
@@ -35,7 +40,10 @@ export function SealedPlayControls({
       ? sealedPvpReady(view)
       : sealedSoloReady(view);
   return (
-    <section className="matchStartSection" aria-label={t("playTitle")}>
+    <section
+      className="matchStartSection sealedMatchSection sealedPlaySection"
+      aria-label={t("playTitle")}
+    >
       <h3>{t("playTitle")}</h3>
       {view.matchId && !between ? (
         <p role="status">{t("startAlreadyCreated")}</p>
@@ -43,13 +51,15 @@ export function SealedPlayControls({
         <p role="status">{t("soloSingleOnly")}</p>
       ) : (
         <>
-          <p>
-            {view.build?.settings.gamesPlanned
-              ? t("seriesGameSummary", {
-                  count: view.build.settings.gamesPlanned,
-                })
-              : t("soloSingle")}
-          </p>
+          {!compact ? (
+            <p>
+              {view.build?.settings.gamesPlanned
+                ? t("seriesGameSummary", {
+                    count: view.build.settings.gamesPlanned,
+                  })
+                : t("soloSingle")}
+            </p>
+          ) : null}
           {view.pvp ? (
             <p>{t(view.opponentReady ? "peerReady" : "peerBuilding")}</p>
           ) : !between &&
@@ -66,9 +76,9 @@ export function SealedPlayControls({
                   if (isCorpAiVariant(value)) setCorpBot(value);
                 }}
               >
-                {Object.entries(CORP_AI_VARIANTS).map(([id, bot]) => (
+                {(Object.keys(CORP_AI_VARIANTS) as CorpAiVariant[]).map((id) => (
                   <option key={id} value={id}>
-                    {bot.name} {bot.version}
+                    {corpBotDisplayName(id)}
                     {id === "maestro" ? ` · ${t("experimentalBot")}` : ""}
                   </option>
                 ))}
@@ -77,7 +87,7 @@ export function SealedPlayControls({
           ) : !between ? (
             <p>{t("runnerBot")}</p>
           ) : null}
-          <p className="meta">
+          <p className={compact ? "meta sealedInlineHelp" : "meta"}>
             {t(
               between
                 ? "nextStartHelp"
@@ -92,7 +102,9 @@ export function SealedPlayControls({
               {t(view.pvp ? "bothRegisterFirst" : "registerBeforeStart")}
             </p>
           ) : null}
-          {blocked ? <p role="status">{t("startUnavailable")}</p> : null}
+          {blocked ? (
+            <p role="status">{blockedReason ?? t("startUnavailable")}</p>
+          ) : null}
           <button
             type="button"
             className="button primary wide"

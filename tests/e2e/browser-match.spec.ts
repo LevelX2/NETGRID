@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import type { ApiCreateMatchResponse } from "../../packages/shared/src/index";
 import { GAMEPLAY_SETTINGS_STORAGE_KEY } from "../../apps/web/lib/storage-keys";
 import names from "../../apps/web/i18n/standard-deck-names.json" with { type: "json" };
 import deckCatalog from "../../data/decks/standard-deck-catalog-1.0.0.json" with { type: "json" };
@@ -17,6 +18,7 @@ import {
   installFirstCorpCard,
   joinHumanVsHumanLobby,
   newContextPage,
+  openApp,
   readyAndWaitForActive,
   saveFlowScreenshot,
 } from "./helpers/match-flow";
@@ -42,6 +44,58 @@ const corpDeckName = standardDeckName(PRODUCT_DEFAULT_CORP_SNAPSHOT_ID);
 
 // No account and no shared state: each test opens its own guest contexts.
 test.describe("Spielablauf im Browser", () => {
+  test("Zufälliges KI-Deck bleibt in Spielerleiste, Startmeldung und Details verborgen", async ({
+    page,
+  }) => {
+    await page.setViewportSize(VIEWPORTS.desktop);
+    await openApp(page);
+    const advanced = page.getByTestId("advanced-match-options");
+    const hideDeck = advanced.getByRole("checkbox", {
+      name: "Name und Symbol des gegnerischen Decks ausblenden",
+    });
+    await advanced.locator("summary").click();
+    await expect(hideDeck).toHaveCount(0);
+    await page.getByTestId("play-mode-ai-vs-ai").click();
+    await expect(hideDeck).toHaveCount(0);
+    await page.getByTestId("play-mode-human-vs-ai").click();
+    await expect(hideDeck).not.toBeChecked();
+    await page.getByLabel("Deine Seite").selectOption("runner");
+    await advanced.getByLabel("Seed").fill("hidden-deck-e2e");
+    await advanced
+      .getByLabel("Computer-Decks", { exact: true })
+      .selectOption("seeded_random");
+    await hideDeck.check();
+    const created = page.waitForResponse(
+      (response) =>
+        response.url().endsWith("/api/matches") &&
+        response.request().method() === "POST",
+    );
+    await page.getByTestId("create-match").click();
+    const response = await created;
+    expect(response.status()).toBe(201);
+    const { deckIcons, playerView }: ApiCreateMatchResponse =
+      await response.json();
+    expect(deckIcons).toEqual({ runner: expect.any(String) });
+    expect(playerView?.deckMetadata?.opponent).not.toHaveProperty("deckName");
+    expect(playerView).not.toHaveProperty("aiOpponentStandardDeckId");
+    await expect(page.getByTestId("active-game")).toBeVisible();
+    const opponent = page.locator(".sideStatusPanel.side-corp");
+    await expect(opponent.locator(".aiPortrait")).toBeVisible();
+    await expect(opponent.locator("[data-deck-icon]")).toHaveCount(0);
+    await expect(
+      page.locator(".sideStatusPanel.side-runner").getByRole("img", {
+        name: runnerDeckName,
+      }),
+    ).toBeVisible();
+    await page.locator(".matchDetailsToggle").click();
+    const details = page.locator("#match-details-strip");
+    await expect(details.locator(".matchStripNotice").first()).toContainText(
+      `Du spielst mit „${runnerDeckName}“.`,
+    );
+    await expect(details.locator("dl")).toContainText(runnerDeckName);
+    await expect(details).not.toContainText("Gegnerisches Deck");
+  });
+
   test("Spieleruhr gegen die KI pausiert im Hintergrund und läuft sichtbar weiter", async ({
     page,
   }) => {
@@ -90,7 +144,7 @@ test.describe("Spielablauf im Browser", () => {
     await page.locator(".matchDetailsToggle").click();
     const details = page.locator("#match-details-strip");
     await expect(details).toContainText("Eigenes Deck");
-    await expect(details).toContainText("KI-Deck");
+    await expect(details).toContainText("Gegnerisches Deck");
     const fields = details.locator(":scope > :not(.matchStripNotice)");
     await expect(fields.filter({ hasText: runnerDeckName })).toBeVisible();
     await expect(fields.filter({ hasText: corpDeckName })).toBeVisible();
@@ -138,9 +192,9 @@ test.describe("Spielablauf im Browser", () => {
       .first()
       .click();
     await expect(
-      page.getByRole("button", { name: "KI-Schritt" }),
+      page.getByRole("button", { name: "Nächste Aktion" }),
     ).toBeEnabled();
-    await page.getByRole("button", { name: "KI-Schritt" }).click();
+    await page.getByRole("button", { name: "Nächste Aktion" }).click();
     await expect(
       page.locator('[data-testid="opponent-cue"].actor-corp'),
     ).toBeVisible();
@@ -259,10 +313,21 @@ test.describe("Spielablauf im Browser", () => {
 
       await expectActiveBoardBasics(host.page);
       await expectActiveBoardBasics(joiner.page);
+      for (const [page, own, other] of [
+        [host.page, "runner", "corp"],
+        [joiner.page, "corp", "runner"],
+      ] as const) {
+        await expect(
+          page.locator(`.sideStatusPanel.side-${own} [data-deck-icon]`),
+        ).toBeVisible();
+        await expect(
+          page.locator(`.sideStatusPanel.side-${other} [data-deck-icon]`),
+        ).toHaveCount(0);
+      }
       await host.page.locator(".matchDetailsToggle").click();
       const details = host.page.locator("#match-details-strip");
       await expect(details).toContainText("Eigenes Deck");
-      await expect(details).not.toContainText("KI-Deck");
+      await expect(details).not.toContainText("Gegnerisches Deck");
       const fields = details.locator(":scope > :not(.matchStripNotice)");
       await expect(fields.filter({ hasText: runnerDeckName })).toBeVisible();
       await expect(fields.filter({ hasText: corpDeckName })).toHaveCount(0);
@@ -705,6 +770,11 @@ test.describe("Spielablauf im Browser", () => {
     await page.setViewportSize(VIEWPORTS.narrow);
     await createHumanVsAiGame(page, "v1-0-7-narrow-board");
     await expectActiveBoardBasics(page);
+    const botName = page.locator(".playerBar .aiPortrait + bdi:visible");
+    await expect(botName).toBeVisible();
+    expect(
+      await botName.evaluate((name) => name.scrollWidth <= name.clientWidth),
+    ).toBe(true);
     await expect(page.getByTestId("server-run-action").first()).toBeVisible();
     if (
       await page

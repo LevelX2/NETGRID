@@ -1,6 +1,11 @@
-import { createGameAfterSetup } from "@netgrid/engine";
-import { apply, applyChoice, putCorpRootInRemote, toRunnerTurnFromCorpMain } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
-import { access, corpDeck, runnerDeck } from "../../../tests/maintenance-window/recall-container/fixture";
+import { createGameAfterSetup } from "../../packages/engine/src/index";
+import {
+  apply,
+  applyChoice,
+  putCorpRootInRemote,
+  toRunnerTurnFromCorpMain,
+} from "../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { access, corpDeck, runnerDeck } from "../maintenance-window/recall-container/fixture";
 
 export function markerAccess(credits: number, counters = 2) {
   let state = createGameAfterSetup({

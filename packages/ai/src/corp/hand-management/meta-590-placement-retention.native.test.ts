@@ -4,6 +4,7 @@ import { corpGuaranteedOnPlayAdvancementCountersPerTarget } from "../../runtime/
 import { assessBestFundedCorpScoreProtection } from "../../runtime/corp-funded-score-protection";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { corpPlannedHqAccessCount } from "../defense/corp-central-defense-facts-adapter";
+import { prepareMatchpointPlacement } from "../score/score-matchpoint-support";
 import { prepareDiscardAgendaExposure } from "../defense/discard-agenda-exposure";
 import { scoreProtectionRunnerFacts } from "../defense/score-protection-runner-facts";
 import {
@@ -19,7 +20,9 @@ it.each([
   { credits: 7, keep: true, restored: false, hqAccess: "two_cards" },
   { credits: 8, keep: true, restored: false, hqAccess: "two_cards" },
   { credits: 6, keep: true, restored: true, hqAccess: "two_cards" },
-  { credits: 6, keep: false, restored: false, hqAccess: "blocked" },
+  { credits: 5, keep: false, restored: false, hqAccess: "blocked" },
+  { credits: 6, keep: true, restored: false, hqAccess: "blocked" },
+  { credits: 6, keep: true, restored: true, hqAccess: "blocked" },
 ] as const)(
   "prices placement support at $credits credits with $hqAccess HQ access (restored: $restored)",
   ({ credits, keep, restored, hqAccess }) => {
@@ -70,6 +73,18 @@ it.each([
   },
 );
 
+it("does not replace a retained win with an agenda blocked on the install turn", () => {
+  const f = placementRetentionFixture(6, "blocked", 1110);
+  const { input } = f.decide();
+  const preserve = prepareMatchpointPlacement(input);
+  const cards = input.playerView.own.gripOrHq;
+  const other = cards.find((card) => card.definitionId === 79)!.instanceId;
+  const copy = cards.find((card) => card.definitionId === 65)!.instanceId;
+  expect(preserve?.(new Set([other, copy]))).toBe(true);
+  // Synthetic Intelligence would otherwise appear to need just three clicks.
+  expect(preserve?.(new Set([other, f.operation]))).toBe(false);
+});
+
 function expectPositionRisk(
   input: AiDecisionInput,
   overflow: number,
@@ -103,8 +118,8 @@ function expectPositionRisk(
     expect(duplicateDiscarded.hq).toBeLessThan(allAgendasKept.hq);
     expect(duplicateDiscarded.archivesThenHq).toBeDefined();
   } else {
-    // The funded support bonus is bounded. With blocked HQ, sending a
-    // duplicate agenda to open Archives creates avoidable new exposure.
+    // With blocked HQ, keeping the winning route costs real Archives exposure.
+    // The missing sixth credit must still reverse that tradeoff.
     expect(corpPlannedHqAccessCount(input)).toBe(1);
     expect(allAgendasKept.hq).toBe(0);
     expect(duplicateDiscarded.hq).toBe(0);

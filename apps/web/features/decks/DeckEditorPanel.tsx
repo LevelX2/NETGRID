@@ -253,6 +253,7 @@ export function DeckEditorPanel({
     >;
     registerDisabled: boolean;
     deleteDisabled?: boolean;
+    readOnly?: boolean;
   };
   standardDecks?: StandardDeck[];
   standardDeckCatalogPhase?: "loading" | "ready" | "error";
@@ -273,6 +274,7 @@ export function DeckEditorPanel({
   onReloadStandardDecks?(): void;
 }) {
   const t = useTranslations("Decks.editor");
+  const sealedT = useTranslations("Sealed");
   const purposeT = useTranslations("Decks.purpose");
   const classification = useTranslations("Cards.classification");
   const locale = useLocale();
@@ -371,6 +373,7 @@ export function DeckEditorPanel({
     ? false
     : personalSelectedDeckDirty;
   const onUpdateDeck = (deck: EditableDeck) => {
+    if (sealedContext?.readOnly) return;
     if (standardPreviewActive) {
       setStandardPreviewDraft(deck);
       return;
@@ -380,6 +383,7 @@ export function DeckEditorPanel({
   const onUpdateQuantity = (cardId: CardDefinitionId, quantity: number) => {
     if (
       standardPreviewActive ||
+      sealedContext?.readOnly ||
       (sealedContext &&
         quantity > (sealedContext.origins[cardId]?.quantity ?? 0))
     )
@@ -1479,7 +1483,7 @@ export function DeckEditorPanel({
       />
     ) : null;
   const deckIconPicker =
-    selectedDeck && !standardPreviewActive ? (
+    selectedDeck && !standardPreviewActive && !sealedContext?.readOnly ? (
       <DeckIconPicker
         key={selectedDeck.deckId}
         id={deckIconFor(selectedDeck.deckId, selectedDeck.iconId)}
@@ -1491,7 +1495,7 @@ export function DeckEditorPanel({
     <section className={`deckPickerPanel ${deckPickerOpen ? "" : "collapsed"}`}>
       <div className="deckPickerHeader">
         <div>
-          <h3>{t("myDecks")}</h3>
+          <h3>{sealedContext ? sealedT("statusDrafts") : t("myDecks")}</h3>
           <p className="meta">
             {t("deckSummary", {
               count: localDecks.length,
@@ -1792,7 +1796,9 @@ export function DeckEditorPanel({
     </section>
   );
   return (
-    <section className="deckPanel panel">
+    <section
+      className={`deckPanel panel ${sealedContext ? "sealedDeckPanel" : ""}`}
+    >
       <div className="deckWorkspace">
         <div className="deckEditor">
           {selectedDeck ? (
@@ -1851,6 +1857,7 @@ export function DeckEditorPanel({
                         card={previewCard}
                         detail={previewCard}
                         quantity={previewQuantity}
+                        readOnly={Boolean(sealedContext?.readOnly)}
                         poolOrigin={
                           sealedContext?.origins[previewCard.catalogCardId]
                         }
@@ -2102,6 +2109,7 @@ export function DeckEditorPanel({
                           }
                           readOnly={
                             standardPreviewActive ||
+                            Boolean(sealedContext?.readOnly) ||
                             (sealedContext !== undefined &&
                               (deckQuantities.get(card.catalogCardId) ?? 0) >=
                                 (sealedContext.origins[card.catalogCardId]
@@ -2112,6 +2120,7 @@ export function DeckEditorPanel({
                         />
                       ) : (
                         <DeckLibraryCard
+                          readOnly={Boolean(sealedContext?.readOnly)}
                           card={card}
                           detail={card}
                           key={card.catalogCardId}
@@ -2201,7 +2210,10 @@ export function DeckEditorPanel({
                               {t("changeDeckName")}
                               <input
                                 value={previewName ?? selectedDeck.name}
-                                readOnly={standardPreviewActive}
+                                readOnly={
+                                  standardPreviewActive ||
+                                  Boolean(sealedContext?.readOnly)
+                                }
                                 onChange={(event) =>
                                   onUpdateDeck({
                                     ...selectedDeck,
@@ -2216,6 +2228,7 @@ export function DeckEditorPanel({
                               {t("note")}
                               <input
                                 value={selectedDeck.notes ?? ""}
+                                readOnly={Boolean(sealedContext?.readOnly)}
                                 onChange={(event) =>
                                   onUpdateDeck({
                                     ...selectedDeck,
@@ -2265,6 +2278,9 @@ export function DeckEditorPanel({
                   ) : null}
                   {deckEditorMode === "table" && tableLayout ? (
                     <DeckTableBoard
+                      readOnly={Boolean(sealedContext?.readOnly)}
+                      sealed={Boolean(sealedContext)}
+                      poolOrigins={sealedContext?.origins}
                       copyFillTarget={copyFillTarget}
                       layout={tableLayout}
                       deckIconPicker={deckIconPicker}
@@ -2363,6 +2379,7 @@ export function DeckEditorPanel({
                                     : undefined
                                 }
                                 quantity={row.entry.quantity}
+                                readOnly={Boolean(sealedContext?.readOnly)}
                                 poolOrigin={
                                   sealedContext?.origins[row.entry.cardId]
                                 }
@@ -2405,12 +2422,17 @@ export function DeckEditorPanel({
                           className="button primary"
                           onClick={onSave}
                           disabled={
-                            !libraryReady || !selectedDeckDirty || saveBusy
+                            !libraryReady ||
+                            !selectedDeckDirty ||
+                            saveBusy ||
+                            sealedContext?.readOnly
                           }
                           aria-busy={saveBusy}
                         >
                           <Save size={15} />
-                          {t("save")}
+                          {sealedContext
+                            ? sealedT("statusSaveDraft")
+                            : t("save")}
                         </button>
                         {!sealedContext ? (
                           <button
@@ -2421,23 +2443,23 @@ export function DeckEditorPanel({
                             {t("validate")}
                           </button>
                         ) : null}
-                        <button
-                          className="button"
-                          onClick={onUseForMatch}
-                          disabled={
-                            sealedContext
-                              ? sealedContext.registerDisabled
-                              : !selectedFormatReports?.some(
-                                  (report) =>
-                                    report.rulesFormatId ===
-                                      selectedDeck.formatProfileId &&
-                                    report.playable,
-                                )
-                          }
-                        >
-                          <Play size={15} />
-                          {useForMatchLabel ?? t("useForMatch")}
-                        </button>
+                        {!sealedContext ? (
+                          <button
+                            className="button"
+                            onClick={onUseForMatch}
+                            disabled={
+                              !selectedFormatReports?.some(
+                                (report) =>
+                                  report.rulesFormatId ===
+                                    selectedDeck.formatProfileId &&
+                                  report.playable,
+                              )
+                            }
+                          >
+                            <Play size={15} />
+                            {useForMatchLabel ?? t("useForMatch")}
+                          </button>
+                        ) : null}
                         <button className="button" onClick={onExport}>
                           <Download size={15} />
                           Export
@@ -2454,7 +2476,9 @@ export function DeckEditorPanel({
                           className="button"
                           onClick={onDelete}
                           disabled={
-                            !libraryReady || sealedContext?.deleteDisabled
+                            !libraryReady ||
+                            sealedContext?.deleteDisabled ||
+                            sealedContext?.readOnly
                           }
                         >
                           <Trash2 size={15} />

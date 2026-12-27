@@ -89,6 +89,11 @@ bei der Bildausgabe verfügbar sein. Der mit `frenchTypography` gebundene
 Messpfad berücksichtigt den linken und rechten Überhang der Glyphen, damit
 fette Begriffe vor Satzzeichen und nach Apostrophen freistehen. Diese
 Messung ist auf die französische Fassung begrenzt.
+Für einen lokalen Satz ohne Systeminstallation kann `NETGRID_BARLOW_FONT_DIR`
+auf das Verzeichnis mit `BarlowCondensed-Regular.ttf` und den Schnitten
+`Bold`, `Italic` und `BoldItalic` zeigen. Der FR-Renderer lädt dieselben
+Schriften für die Messung und für jeden Rohling. Fehlende Schnitte brechen
+den Satz ab.
 
 Für **Reservehalle Delta (MW-C69)** führt die CardSpec alle drei Sprachfassungen.
 Der französische Rohling verwendet den belegten Ausschnitt der ursprünglichen

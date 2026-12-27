@@ -8,7 +8,7 @@ import {
 } from "../../cards/public-card-presentation";
 import { chronicleServerLabel } from "./chronicle-public-location";
 import { germanChronicleTranslate } from "./german-chronicle";
-import { semanticChronicleSubject } from "./wording";
+import { computerSourceForActor, semanticChronicleSubject } from "./wording";
 import type {
   ChronicleItem,
   ChronicleTranslate,
@@ -108,7 +108,7 @@ export function deflectionItem(
   const subject = semanticChronicleSubject(
     "corp",
     viewer,
-    Boolean(p.aiReasonCode || p.aiExplanation),
+    computerSourceForActor(p, "corp"),
     t,
   );
   if (choice) {

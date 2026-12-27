@@ -5,6 +5,7 @@ import { publicCardTitle, requirePublicCardTitle } from "../../../cards/public-c
 import { cardDefinitionIdsFromCsv } from "../../../cards/card-definition-id";
 import { corpDrawReplacement, corpDrawResultEffect } from "../chronicle-corp-draw";
 import { firstDamageDrawPresentation } from "../chronicle-first-damage-draw";
+import { computerSourceForActor, semanticChroniclePossessive } from "../wording";
 import { firstDefinitionId, firstNumber } from "../detail-payload";
 
 export function printedSubroutineDrawOpenedDetail(
@@ -67,7 +68,7 @@ export function firstDamageDrawDecisionDetail(
   }
 }
 
-export function corpDrawProgressDetail({ action, p, context, subject, t }: EventDetailContext): ChronicleDetail | undefined {
+export function corpDrawProgressDetail({ action, p, context, side, subject, t }: EventDetailContext): ChronicleDetail | undefined {
   if (action !== "mandatory_draw" || !p.corpMandatoryDraw || p.corpDrawChoiceOpened) return;
   const count = p.corpRdDrawnToHqCount;
   const title = (id: number) => requirePublicCardTitle(id, context.cardPresentationsById);
@@ -81,10 +82,13 @@ export function corpDrawProgressDetail({ action, p, context, subject, t }: Event
       importance: "critical",
     };
   }
-  if (p.corpMandatoryDrawCompleted && (p.corpMandatoryCardCount === 0 || p.corpMandatoryCardCount === 1) &&
+  if (p.corpMandatoryDrawCompleted && p.actor === "corp" && (p.corpMandatoryCardCount === 0 || p.corpMandatoryCardCount === 1) &&
       count !== undefined && count === p.corpMandatoryTotalBaseDrawCount && count >= p.corpMandatoryCardCount)
     return { title: p.corpMandatoryCardCount === 1
-      ? t("event.mandatoryDraw", { subject })
+      ? t("event.mandatoryDraw", {
+          subject,
+          possessive: semanticChroniclePossessive(p.actor, side, computerSourceForActor(p, p.actor), t),
+        })
       : t("event.cardsDrawn", { subject, count }) };
   throw Error("chronicle_mandatory_draw_unbound");
 }

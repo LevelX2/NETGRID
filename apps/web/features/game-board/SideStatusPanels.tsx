@@ -79,12 +79,10 @@ export function OpponentPanel({
       className={`section sideStatusPanel side-${side} ${isTurn ? "turnActive" : ""}`}
     >
       <h2>
-        {deckIconId ? (
+        {aiControlled && deckIconId ? (
           <MatchDeckIcon
             id={deckIconId}
-            name={
-              aiControlled ? matchDeckName(view, "opponent", locale) : undefined
-            }
+            name={matchDeckName(view, "opponent", locale)}
           />
         ) : (
           <RoleIcon size={16} />

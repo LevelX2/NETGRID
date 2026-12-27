@@ -468,8 +468,10 @@ festen Einstellungen der Variante H. OldBoy bleibt die Vorauswahl.
    tragen Einbau, Geld und ICE dieselbe Entwicklungsreserve. Ein Wechsel zum
    Einbau verlangt den bestätigten Schutz des konkreten Forts. Bei mehreren
    verschiedenen Einbauprojekten bleibt dieser Vergleich offen.
-5. Nur ein eindeutiger Vorsprung darf den ersten Schritt ändern. Im Grundversuch
-   gilt eine Risikogrenze. Die maximale
+5. Der erste Schritt darf sich nur bei einem Vorsprung gegenüber der
+   bisherigen Wahl und einer eindeutigen Bindung ändern. Beim
+   [Zentralenschutz](#verteidigung-der-zentralen-und-früher-fortbau)
+   können mehrere ICE denselben Zielvorsprung belegen. Die maximale
    und die erwartete Punktexposition dürfen dabei nicht steigen. Ein neu
    möglicher Sieg des Runners durch Zugriff sperrt den Wechsel ebenfalls.
    Der Planer übernimmt die ausführbare Linie. Nach dem Engine-Befehl prüft
@@ -573,22 +575,42 @@ geschützten Zentralen darf eine höhere theoretische Obergrenze bestehen
 bleiben, wenn beide Grenzen bereits zum Sieg reichen und die bedingte
 Punktexposition strikt sinkt. Die [Rangfolge](../../../packages/ai/src/simulation/corp-plan-ranking.ts)
 weist diesen Fall unter `beyondVictory` aus. Die ursprünglichen
-Obergrenzen, die Abzüge für mögliche Niederlagen und die Pflicht zum
-eindeutigen linearen Vorsprung bleiben erhalten. Die Ausnahme gilt für
+Obergrenzen, die Abzüge für mögliche Niederlagen und der erforderliche
+lineare Vorsprung gegenüber der bisherigen Wahl bleiben erhalten. Die Ausnahme gilt für
 keinen Agendaeinbau und keinen Fortbau.
 
-**Gleichstand beim Schutz einer Zentrale.** Teilen mehrere ICE die
-Spitze, bleibt die bisherige Wahl erhalten, wenn sie selbst dazugehört.
-Liegen alle Spitzenwege strikt darüber und schützen sie dieselbe andere
-Zentrale, vergleicht die Meta-Ebene ihre vollständigen Zugenden mit
+**Fortsetzung nach einem Zentraleneinbau.** Die [Vorschau](../../../packages/ai/src/plans/corp-position-search.ts)
+nutzt das Runner-Fenster nach dem ersten Schritt. Bei gleichem Suchrang
+prüft sie den angebotenen Schutz einer noch zugänglichen Zentrale vor
+einer weiteren Lage an der bereits geschützten Zentrale. Maßgeblich ist
+die gemessene Zugriffschance. Eine vorhandene ICE-Schicht allein belegt
+keinen Schutz. Erst ein vom Verteidigungsmodul im projizierten Zustand
+zugelassener Einbau belegt den Platz. Eine Ablehnung lässt ihn frei.
+Am Zugende zählen erneut der wirksame Schutz und die gemeinsamen
+Aktivierungskosten. Die Grenze von 24 Übergängen bleibt bestehen.
+
+**Gleichstand beim Schutz einer Zentrale.** Gehört die bisherige Wahl
+zur Spitze, bleibt sie erhalten. Liegen alle Spitzenwege strikt darüber
+und schützen sie dieselbe andere Zentrale, vergleicht die Meta-Ebene
+ihre vollständigen Zugenden mit
 [`compareTurnEnds`](../../../packages/ai/src/plans/corp-position-tie.ts).
-Entscheidend sind der Punktabstand, ein möglicher Verlust durch Zugriff,
+Entscheidend sind Punktabstand, ein möglicher Verlust durch Zugriff,
 maximale und erwartete Punktausbeute, Wertbarkeit im nächsten Zug,
 Reservelücke und Handüberfüllung. Bei weiterhin gleichem Ergebnis zählt
-der niedrigere Preis des wirksamen Schutzes an dieser Zentrale. Genau
-eine Variante muss jede andere schlagen. Die Risikoprüfung gegen die
-bisherige Wahl folgt auch dann. Der Bericht hält die ursprüngliche
-Spitzengruppe und den Ausschlag unter `tieBreak` fest.
+der niedrigere Preis des wirksamen Schutzes an dieser Zentrale.
+
+Gewinnt ein ICE diesen Vergleich, erhält es den Vorrang. Bleiben mehrere
+gleichauf, darf der Maestro Bot das Ziel wechseln und dabei das von der
+Verteidigung bevorzugte ICE behalten. Dafür muss genau eine der verbliebenen
+aktuellen Aktionen dieselbe eigene Karteninstanz binden. Alle verbliebenen
+Wege müssen finanziert sein und bei gemeinsamen Aktivierungskosten,
+Zugriff auf HQ, F&E und das gefährdetste Fort sowie Wertungsaussicht
+im übernächsten Zug übereinstimmen. Fehlen Bindungen oder bleibt
+die Zuordnung mehrdeutig, bleibt die bisherige Wahl erhalten. Weder
+Kennungen noch die Reihenfolge der Angebote geben den Ausschlag.
+Jede so bestimmte Variante durchläuft die Risikoprüfung gegen die
+bisherige Wahl. Der [private Bericht](corp-decision-diagnostics.md#gleichstand-und-wiederverwendung)
+weist Ziel, ursprüngliche Spitzengruppe und Auswahlgrund aus.
 
 **Die einzige Agenda aus HQ verlagern.** Mit `earlyFort` darf die
 [Meta-Ebene](../../../packages/ai/src/plans/corp-strategy-choice.ts)
@@ -1020,6 +1042,27 @@ die inzwischen beobachteten Kosten. Die
 [Gegenproben](corp-strategy-analysis.md#vergleich-zweier-wertungsforts)
 prüfen beide Anordnungen des Stadtnetzes, den HQ-Verlust, die
 Pflichtwertung und eine reine Ablage.
+
+### Gleichwertige Orte und Verdrängung
+
+Der [Ortsvergleich](../../../packages/ai/src/plans/corp-score-site-costs.ts)
+bevorzugt bei sonst gleichem bedingtem P4-Wertungsweg einen freien Platz,
+wenn der andere Einbau ein eigenes Asset verdrängen würde. Die
+[Engine](../../../packages/engine/src/game/view/corp-score-development-quote.ts)
+kann den Austausch eines einzelnen inaktiven Assets über den normalen
+Einbau projizieren. Zusätzliche Auswahl, Ziehen beim Abgang, ein aktives
+Asset oder ein uneindeutiger Platz schließen diesen Nachweis aus. Die
+legale Einbauaktion steht unabhängig davon zur Verfügung.
+
+Für die Präferenz müssen heutige Restmittel und Zähler, der verbleibende
+Klick- und Entwicklungsbedarf, die Pflichtziehung und das Mindestguthaben im
+Folgezug übereinstimmen. Beide Installationen benötigen eine vollständige,
+aktuelle Schutzbewertung für genau diese Aktion und dasselbe Zugriffsrisiko.
+Der freie Ort darf weder mehr Credits oder Agendapunkte für den Schutz
+beanspruchen noch weniger Klicks nach der Verteidigung übrig lassen. Die
+schnellere Wertung hat Vorrang. Laufende Agendabindungen, die Eröffnung und
+Pflichtwertungen behalten ihre eigenen Regeln. Die [Gegenproben](../../../packages/ai/src/simulation/corp-defense-alternatives.native.test.ts)
+decken auch den Fall ab, dass nur der belegte Ort ausreichend geschützt ist.
 
 ### Blockierter Standort und verdeckte Runner-Ressourcen
 
@@ -2792,6 +2835,7 @@ harden_to_protection_target
 fund_rez_path
 payload_ready
 leased_to_score_project
+competing_score_projects
 assessment_unknown
 ```
 
@@ -2804,8 +2848,8 @@ kein residentes Vorbauprojekt. `buildTiming` unterscheidet `prebuild`,
 `corp.score_agenda` bleibt unabhängig davon möglich.
 
 Das Projekt besitzt stabile Zielbindung und `targetBindingRevision`, aber
-keine Karten-, ICE-, Rez-, Agenda- oder Assetaktion. Es veröffentlicht genau
-einen state-gebundenen Need: entweder
+keine Karten-, ICE-, Rez-, Agenda- oder Assetaktion. Es veröffentlicht
+höchstens einen zustandsgebundenen Bedarf, entweder
 `improve_remote_protection_path` für `corp.defend_servers` oder den exakt
 ermittelten Credit-Gap für `corp.economy`. Jede freiwillige P6-Hauptaktion,
 die diesem Parent zugerechnet wird, verbraucht dieselbe Doctrine-Cadence;
@@ -2825,12 +2869,28 @@ nicht dessen P6-Klasse. Konkreter Score-Support und materielle, akute oder
 terminale Central-Abwehr behalten ihre eigenen Prioritätsverträge.
 
 Die Rückbindung eines neu angelegten Remotes und der Cadence-Verbrauch
-beobachten die ausgeführte `turnPlanExecutionLease`, den zugehörigen
+nutzen denselben Ausführungsbeleg. Er verknüpft die ausgeführte `turnPlanExecutionLease`, den zugehörigen
 Commitment-Knoten, den Remote-Parent und das unmittelbar erfolgreiche
 side-sichere Engine-Event. Bei einer ICE-Installation müssen der tatsächliche
 Event-Server und die dort sichtbare eigene ICE-Instanz zur gebundenen
 Supportaktion passen. `selectedActionOrigin` ist ein Choice-Vertrag und
 belegt gewöhnliche Corp-Installationsaktionen nicht.
+
+Bei einer Neuwahl vergleicht das [Fortmodul](../../../packages/ai/src/corp/scoring-remote/scoring-remote-signals.ts)
+die unterstützbaren Wertungsvorhaben am weiter gültigen Ort oder bei freier
+Wahl an allen zulässigen Orten. Eine noch passende vollständige Bindung
+bleibt erhalten. Sonst haben ausführbare Vorhaben Vorrang. Zwischen Orten
+entscheiden danach finanzierter Schutz, Ausbau und Finanzierungslücke,
+bei gleichem Schutz die Verdrängung eines Assets. Ein konkurrierender
+Fallenplan schließt den Ort für die Reservierung aus.
+
+Bleiben mehrere gleichrangige Vorhaben, führt `competing_score_projects`
+alle Alternativen weiter. Die private Diagnose kennzeichnet die führenden
+Kandidaten als `waiting`. Das Fortmodul vergibt für sie keinen exklusiven
+Schutzauftrag. Ist nur der Empfänger offen, bleibt der gemeinsame Ort
+gebunden. Sind auch die Orte gleichrangig, dient die erste Kennung nur der
+Anzeige. Der nächste Vergleich erhält daraus keine Ortsbindung. Die Suche
+der Wertung behält ihre eigene Wahl zwischen den aktuellen Einbauwegen.
 
 Ein an `corp.score_agenda` verleastes Remote verliert seinen eigenen
 Lifecycle-Need nicht. `feasible` bezeichnet ausschließlich einen aktuell
@@ -2891,7 +2951,11 @@ Das Scoring-Remote-Projekt prüft Doctrine und Eröffnungsgrenze vor der
 Schutzbewertung. Bestehende Bindungen haben Vorrang. Bei freier
 Wahl vergleicht der Plan die aktuell legalen Forts nach bekanntem,
 finanziertem Schutz, anschließend nach belegtem Ausbau und dessen
-Finanzierungslücke. Die ICE-Anzahl entscheidet erst bei Gleichstand.
+Finanzierungslücke. Bei der Wiederverwendung unbeanspruchter Orte folgt
+auf diesen Vergleich die mögliche Verdrängung und erst dann die ICE-Anzahl.
+Innerhalb einer Entscheidung teilen sich Planvarianten für dieselbe Eingabe
+die Bewertung pro Ort, Zielband und verfügbarem Rez-Budget. Eine andere
+Eingabe, etwa eine Projektion mit gleicher StateVersion, wird neu bewertet.
 Ein Schutzbedarf muss zu Projekt, Fort und aktueller StateVersion passen.
 Die Bewertung verwendet den Engine-zertifizierten geordneten
 Runpfad mit dem veröffentlichten Trace-Profil und trennt aktuell
@@ -2921,8 +2985,11 @@ Zielbindung verwendet zusätzlich die private Engine-Projektion
 `corpAgendaRootPlacement` für das Fort und die aktuelle StateVersion. Sie
 prüft die Root-Platzierung einschließlich freier und austauschbarer Plätze
 unabhängig von verbleibenden Klicks und dem aktiven Spieler. Fehlt bei der
-Corp eine Agenda auf der Hand, gilt die allgemeine Platzierungsregel für
-eine spätere Agenda. Jede tatsächliche Installation bindet weiterhin eine
+Corp eine Agenda auf der Hand, kann diese Auskunft auch bei der ersten
+Wahl ein bereits ausreichend geschütztes Fort nachweisen. Dafür muss
+der vorhandene Schutz das Zielband mit dem verfügbaren Rez-Budget
+erreichen. Ein nur vorbereiteter, derzeit unbezahlbarer Schutz lässt die
+Neuanlage weiterhin zu. Jede tatsächliche Installation bindet eine
 aktuelle LegalAction.
 
 Ein finanzierter Pfad im Zielband schließt weiteren Ausbau. Für einen
@@ -7692,14 +7759,27 @@ nach dem Fehlschlag ohne Vertrag. Vor dem Ziehen ist der Treffer unbekannt.
 
 | Stufe | Zuständigkeit und Aussage |
 | --- | --- |
-| Bedarf | [Wertung](../../../packages/ai/src/corp/score/score-start-draw-need.ts) prüft bekannte Agenden in HQ und den Wurzeln der Nebenforts. Dieser Bestand kann die Suche auch dann sperren, wenn die Agenda nicht sofort wertbar ist. Die verbleibenden Punkte in F&E sind eine eigene Voraussetzung einzelner Wege. |
+| Bedarf | [Wertung](../../../packages/ai/src/corp/score/score-start-draw-need.ts) prüft bekannte Agenden in HQ und den Wurzeln der Nebenforts. Eine installierte Agenda oder ein rechtzeitig wertbarer Einbau sperrt die reguläre Suche. Für zu langsame HQ-Agenden gelten die unten beschriebenen Fristen. |
 | Schutz und Finanzierung | [Verteidigung](../../../packages/ai/src/corp/defense/corp-server-protection-reserve.ts) prüft die finanzierbare Reserve und den Stopp im leeren Fort. Eine [vorbereitete Vertragsroute](../../../packages/ai/src/corp/defense/financed-score-ice.ts) prüft Zentralenschutz, Raten und Folgeaktionen. Ein offenes HQ verlangt zusätzliche Nachweise. Bei zwei aktiven Stopps kann im ersten Wertungswettlauf die Reserve für die zweite Rate entfallen. |
-| Angebot | [Handplanung](../../../packages/ai/src/corp/hand-management/agenda-search.ts) prüft Suchanlass, Ziehhistorie, Kosten und verfügbare Aktionen. Sie erkennt reine Ziehoperationen an ihrer Wirkung. Eine weitere Operation mit gleicher Wirkung und gleichen Kosten braucht keine eigene Strategie. Eine zusätzliche Wirkung oder fehlende Projektion ändert die Zulassung. |
+| Angebot | [Handplanung](../../../packages/ai/src/corp/hand-management/agenda-search.ts) prüft Suchanlass, Ziehhistorie, Kosten und verfügbare Aktionen. Für den Einbau muss nach den tatsächlichen Ziehkosten noch ein Klick bleiben. Die [Aktionsfakten](../../../packages/ai/src/runtime/corp-draw-action-facts.ts) binden den Grundzug oder eine unbedingt wirkende Ziehoperation mit höchstens zusätzlichem, sicherem Geldeingang. Quelle, Kartenmenge und Projektion müssen zusammenpassen. Die Operation ist vor dem Geldeingang zu bezahlen. |
 | Wechselwirkung | Schon vor der [Ziehzulassung](../../../packages/ai/src/corp/hand-management/hand-draw-arbitration.ts) kann ein finanziertes Suchangebot in der [Verteidigung](../../../packages/ai/src/corp/defense/defense-discovery.ts) längerfristige Finanzierung einer Zentrale verdrängen (`funded_search_first`). Das belegt weder die spätere Zulassung noch die Wahl. Eine unmittelbare Sieggefahr ist von dieser Sperre ausgenommen. |
 | Auswahl | Erst die zugelassenen Pläne konkurrieren im Zugplaner. Maestro kann nur die dort verbliebenen Alternativen abwägen. Nach dem Ziehen entscheidet der Planer mit dem neuen Wissen erneut. |
 
-**Vorrang vor der Finanzierung einer Zentrale.** Ein Suchangebot prüft
-zuerst, ob nach dem Ziehen noch zwei Pflichtziehungen gedeckt sind.
+Die [Gegenprobe beider Bots](../../../packages/ai/src/simulation/corp-hand-search.native.test.ts)
+verfolgt Grundziehen, *Annual Reviews*, *Day Shift* und eine Geldoperation
+bis zum jeweiligen Suchkopf und zur gebundenen Alternative. Die
+[Strategieauswahl](../../../packages/ai/src/plans/corp-strategy-choice.ts)
+unterscheidet Ziehmenge, Änderung der Handgröße, Verbrauch in F&E, sicheren
+Nettoertrag und die Frist bis zur möglichen Wertung. Eigenständiges Einkommen
+und Agendasuche können bei gleichen Verpflichtungen innerhalb der Klassen
+P4 bis P6 auch über Klassengrenzen konkurrieren. Gebundene Zuarbeit,
+dringende Aufträge und festgelegte Schritte bleiben geschützt.
+Für H endet die Vorschau bei der unbekannten Ziehung auch dann, wenn
+die Operation zusätzlich Geld bringt. Die offenen Möglichkeiten bleiben
+erkennbar. Aus einem unbekannten Treffer lässt sich kein sicherer Preis ableiten.
+
+**Vorrang vor der Finanzierung einer Zentrale.** Im Regelfall prüft die
+Handplanung zuerst, ob nach dem Ziehen noch zwei Pflichtziehungen gedeckt sind.
 Für den Vorrang gegenüber mehrzügigem Ansparen gilt zusätzlich die
 [gemeinsame Grenze für freiwilliges Ziehen](../../../packages/ai/src/runtime/corp-draw-admission.ts).
 Die Handplanung verwendet dafür die aktuelle Ziehprojektion. Bleiben
@@ -7708,6 +7788,18 @@ das Suchangebot in der Diagnose sichtbar. Es verdrängt keine Finanzierung.
 Die reguläre Zulassung weist es als `blocked_deckout_horizon` zurück.
 Die gesonderte Prüfung von zwei Pflichtziehungen bleibt nötig, etwa
 wenn bei zwei Pflichtkarten pro Zug nur drei Karten übrig blieben.
+
+Eine Ausnahme gilt für die reguläre Suche am finanzierten freien Fort.
+Kann eine im ungeordneten Restbestand mögliche Agenda nach dem Ziehen
+noch eingebaut und bis zum nächsten Corp-Zug zum Sieg gewertet werden,
+darf die Suche den zusätzlichen Sicherheitsabstand aufbrauchen. Die
+nächste vollständige Pflichtziehung bleibt gedeckt. Dafür müssen Grund-
+und Bruttoziehung bekannt sein. Zur Finanzierung zählen freie Credits
+nach Reserven, sicheren Kosten, Nettoertrag und fälliger Zahlung.
+`possibleMatchpointAfterMandatoryDraw` begleitet dieses Angebot durch
+Zulassung und Aktionsprüfung. Es gewährt keinen Vorrang vor zentraler
+Finanzierung. Ein Fehlschlag ist möglich. Der gesonderte akute Bedarf
+vor der Pflichtziehung und die Grenzen anderer Suchzwecke bleiben gleich.
 
 Die [Vertragsprobe](../../../packages/ai/src/simulation/corp-agenda-search-observation.native.test.ts)
 unterscheidet auch eine finanzierte, zulässige Suche von der tatsächlichen
@@ -7732,22 +7824,23 @@ Rückführung in F&E und die reguläre Suche. Einzelne Umwandlungswege
 und die Handinventur vor der Ziehzulassung prüfen weiterhin ihre eigenen
 Voraussetzungen. Die
 [Schnittstelle zur Suche](../../../packages/ai/src/runtime/plan-first/corp.ts)
-übergibt die Anzahl unverändert. Für die Bedarfsprüfung zählt, ob sie
-positiv ist. Ein Suchangebot trägt immer den tatsächlichen Bestand.
-Beim optionalen Ziehen vor der Hauptphase gilt die zu diesem Zeitpunkt
-sichtbare Hand.
+übergibt die Anzahl und die aktuellen Wertungsprojekte. Ein Suchangebot
+trägt immer den tatsächlichen Bestand. Beim optionalen Ziehen vor der
+Hauptphase gilt die zu diesem Zeitpunkt sichtbare Hand.
 
 Die [Gegenprobe mit einer zu langsamen Agenda](../../../packages/ai/src/simulation/corp-agenda-search-counterfactual.native.test.ts)
-löst ausschließlich im Test das HQ-Kriterium der regulären Suche.
-Der Test liest die Zeitschranke beider Einbauorte aus den
-[gebundenen Einbauangaben](../../../packages/ai/src/actions/corp-agenda-install-score-horizon.ts).
-Bei sechs nötigen und höchstens vier möglichen Fortschritten kann
-die bisherige Sperre ein zugelassenes Suchangebot verhindern.
-Bei vier nötigen Fortschritten bleibt im Gegenfall der Einbau gewählt.
-Den Suchzweck am Auftrag prüfen. Derselbe Ziehbefehl kann auch von
-der Verteidigung ausgeführt werden. Die spätere Wertung nach einem
-Treffer ist ein kontrollierter möglicher Verlauf. Die gezogene Karte
-bleibt bei der Prüfung des Suchzwecks unbekannt.
+prüft den regulären Bedarf und getrennt den Diagnoseweg ohne HQ-Veto.
+Am finanzierten freien Fort prüft die Wertung die
+[gebundenen Einbauangaben](../../../packages/ai/src/actions/corp-agenda-install-score-horizon.ts)
+aller HQ-Agenden. Verfehlen alle die Frist bis zum nächsten Corp-Zug,
+kann eine nach dem Ziehen rechtzeitig bezahlbare Agenda aus dem bekannten
+Restbestand die Suche begründen. Ein ausführbarer Abschluss oder eine
+gebundene Fortsetzung, ein rechtzeitiger HQ-Einbau oder unvollständige
+Angaben verhindern diese Ausnahme. Bei sechs nötigen und höchstens
+vier möglichen Fortschritten kann die Suche so neben dem Geldklick
+stehen. Bei vier nötigen Fortschritten bleibt im Gegenfall der Einbau
+gewählt. Den Zweck am Auftrag prüfen. Derselbe Ziehbefehl kann auch der
+Verteidigung dienen. Die Reihenfolge von F&E bleibt unbekannt.
 
 **Grenzen der Zusammenführung.** Der
 [Gesamtbestand stehlbarer Punkte](../../../packages/ai/src/runtime/corp-known-agenda-inventory.ts)
@@ -8098,6 +8191,19 @@ Punktklasse die besten acht Teilgruppen nach Planschutz und Haltekosten.
 Die Trennung der Punktklassen garantiert, dass eine vorhandene
 nichtterminale Gruppe durch die Begrenzung nicht verloren geht. Choice,
 LegalAction, StateVersion und auswählbare Optionen müssen übereinstimmen.
+
+Im regulären Abwurf prüft die [Wertung](../../../packages/ai/src/corp/score/score-matchpoint-support.ts)
+einmal für alle Gruppen, ob eine Siegagenda mit einer passenden Operation
+im nächsten Corp-Zug finanzierbar ist. Dafür zählen die gesamte Pflichtziehung,
+freie Klicks, Einbau, Wertungsfrist, feste Kosten, garantierte Fortschritte
+auf einem Ziel und die verbleibenden Fortschritte. Die unbekannte Pflichtkarte
+liefert keinen Beitrag. Die [Auswahl](../../../packages/ai/src/runtime/corp-discard-choice-selection.ts)
+schützt zuerst vor unmittelbarem Verlust und achtet die Planbindungen.
+Danach vergleicht sie die verbleibenden Kombinationen vor den Einzelwerten
+und Rabatten. Eine andere erhaltene Siegroute kann die Operation entbehrlich
+machen. Das ist eine Abschätzung für unveränderte Bedingungen nach dem
+Runner-Zug. Den tatsächlichen Ablauf mit fünf und sechs Credits prüft
+der [Abwurftest](../../../packages/ai/src/corp/hand-management/meta-590-placement-retention.native.test.ts).
 
 Bei doppelten Agenden im regulären Abwurf vergleicht der Hand-Owner
 Gruppen mit gleichem Planschutz. Defense prognostiziert dazu je einen

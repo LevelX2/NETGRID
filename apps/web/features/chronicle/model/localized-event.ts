@@ -41,7 +41,7 @@ import { payloadAbilityId } from "../../actions/action-payload";
 import { cardDefinitionIdValue } from "../../cards/card-definition-id";
 import { accessPositionFromPayload } from "../../actions/access-progress";
 import { SOCIAL_ENGINEERING_ID } from "./card-ids";
-import { semanticChronicleSubject } from "./wording";
+import { computerSourceForActor, semanticChronicleSubject } from "./wording";
 import { shouldMergeCardResolverEffect } from "./card-summary";
 import { publicCardTitle, requirePublicCardTitle } from "../../cards/public-card-presentation";
 import { accessLocation, chronicleServerLabel as semanticServerLabel, runTargetInHeading } from "./chronicle-public-location";
@@ -214,9 +214,7 @@ export function formatSemanticChronicleEvent(
     (actionType === "resolve_choice" && virus)
       ? "run"
       : semanticChronicleCategory(actionType);
-  const isAi = Boolean(
-    stringValue(payload.aiExplanation) || stringValue(payload.aiReasonCode),
-  );
+  const isAi = computerSourceForActor(payload, actor);
   const subject = semanticChronicleSubject(actor, side, isAi, translate);
   const amount =
     numberValue(payload.gainedCredits) ??
@@ -571,7 +569,7 @@ export function formatSemanticChronicleEvent(
     payload.setupStep === "mulligan"
   ) {
     const setupSide = sideValue(payload.setupSide) ?? actor;
-    titleSubject = semanticChronicleSubject(setupSide, side, isAi, translate);
+    titleSubject = semanticChronicleSubject(setupSide, side, computerSourceForActor(payload, setupSide), translate);
     const setupDecision = stringValue(payload.setupDecision);
     titleKey =
       setupDecision === "keep"

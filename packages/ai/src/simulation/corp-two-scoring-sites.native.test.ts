@@ -132,7 +132,7 @@ function checkOffers(
   { domain, p, action, planning }: ReturnType<typeof inspectPosition>,
   agendaId: string,
   fast: string,
-  target: string,
+  target: string | null,
   baseAdvances: number,
 ) {
   const urgent = baseAdvances === 3;
@@ -168,7 +168,7 @@ function checkOffers(
       purpose: { milestone: "lease", installations: [window] },
     });
     expect(p.trace[site]?.outcome).toBe(
-      fort === target ? "retained" : "removed",
+      target === null ? "waiting" : fort === target ? "retained" : "removed",
     );
     const score = matches.find(
       (i) =>
@@ -313,13 +313,14 @@ it.each([
       const free = inspect(start);
       expect(free.domain.sites).toMatchObject({
         gate: "open",
-        target: "r1",
-        policy: "lease",
+        policy: "competing",
+        lease: null,
+        need: null,
       });
-      checkOffers(free, first, fast, "r1", baseAdvances);
-      expect(free.p.trace.some((t) => t.reason === "lease_server_order")).toBe(
-        true,
-      );
+      checkOffers(free, first, fast, null, baseAdvances);
+      expect(
+        free.p.trace.filter((t) => t.reason === "competing_score_projects"),
+      ).toHaveLength(2);
       for (const fort of ["r1", "r2"]) {
         const remaining = baseAdvances - 2 - Number(fast === fort);
         const hash = finish(start, first, fort, remaining);
@@ -384,7 +385,10 @@ function corpStep(
     difficulty: "hard",
     ownDeckSnapshot: snapshot,
   });
-  const decision = chooseAiAction(input, simulationEngineRuntimeOptions(state, "corp"));
+  const decision = chooseAiAction(
+    input,
+    simulationEngineRuntimeOptions(state, "corp"),
+  );
   const action = input.legalActions.find(
     (a) => a.actionId === decision.actionId,
   )!;

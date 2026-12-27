@@ -352,11 +352,11 @@
       "collectorNumber": "CM-C027",
       "title": "Petit voyant clignotant",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c027.png",
-      "artSHA256": "8610fcb2b778c9704a7f6dd7604e1ebeae88182d14caa45be7ff61988ce01096",
+      "artSHA256": "070c8627763ffd9a4bd76a8c1dcc5536718250ddd1ac1790954d5a98fabc6f6d",
       "frenchRulesSHA256": "28befbf7bf18d5945a016689e68cbd950b617cca220c42430cff8e8df417bab8",
-      "printedSpecSHA256": "6af4de8f206931141c58c9bb1480305ef8cabeee03fca0421a64a329b7b7b48c",
+      "printedSpecSHA256": "0212b835ee3b6ef00d2ebc2dc6de68c60d05e1efdefacfff09bc2947f004a366",
       "file": "chrysalid_matrix_cm-c027-fr-sans-titre.webp",
-      "sha256": "1747e7cae30519501d5f5a06d8aa0e3d216f6bed47ec0e1395a26670bc0937a2",
+      "sha256": "ddcf1d4c7e79d8976ded6f7a5a28a060c397cb9ae388b5912513b321c201d254",
       "ruleFont": 36
     },
     {
@@ -430,11 +430,11 @@
       "collectorNumber": "CM-C033",
       "title": "Partitionnement isolé",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c033.png",
-      "artSHA256": "35fd4e106ddce686fddd3ba1331dbfa84f526851997507c718baee66979e7cd8",
+      "artSHA256": "006cf94fc1a754806fd0717c1634b742e9002305b0eb99df8a5b0020613fd746",
       "frenchRulesSHA256": "ee5edd19f16f4ab29aa9c4765cffe7a784b65dc2d22831662eedb73e88ae0b5d",
       "printedSpecSHA256": "9910249dea7249a12d7ac22a97ebe8fc197fbab7bdcaac1ad26c7301f86a35b8",
       "file": "chrysalid_matrix_cm-c033-fr-sans-titre.webp",
-      "sha256": "80fa7a69fffb9ecdfef77e2e9b68b9a6b99c4914b6b9697b3d4f9380c217f257",
+      "sha256": "d3d75732c9ab74294096d5406b5f8b766161642dd8b1f52ef7c182ee901d186d",
       "ruleFont": 36
     },
     {
@@ -573,11 +573,11 @@
       "collectorNumber": "CM-R007",
       "title": "Boule de neige en bêta",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r007.png",
-      "artSHA256": "63bc21f46572c38ab35d570ae396f348abef8c8730ad10f47c7510dbb2c7d6b8",
+      "artSHA256": "e0b52466326cc81b3a533ce545fb6819f5236a0229ff8ce5fe6c8c550df06db2",
       "frenchRulesSHA256": "b1e2e21cfcba8c3d4f2ae276dce29d112ce074959f14c3f5cbcd52315458cff0",
       "printedSpecSHA256": "de529606ee3cfb0d6c04eefecd41dc10577ed329df717c213f053db9a388713c",
       "file": "chrysalid_matrix_cm-r007-fr-sans-titre.webp",
-      "sha256": "74336165a7dab4f9f2d483bb52824a3bedfad7ccc425223373b96ccd8009030d",
+      "sha256": "2c7b6dd2f6dcc971ebdf0e9a22d8ec64896d330f1dac8400e2b3da4b6f16a844",
       "ruleFont": 30.5
     },
     {

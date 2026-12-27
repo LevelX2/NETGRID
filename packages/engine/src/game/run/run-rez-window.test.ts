@@ -581,6 +581,25 @@ describe("run rez window", () => {
     expect(calls.continued).toEqual([actions[1]]);
   });
 
+  it("rejects a pass bound to another fort or window before continuing", () => {
+    const state = makeState();
+    const { host, calls } = hostFor(state);
+    const pass = buildCorpRunRootRezWindowActions(host).find(
+      (action) => action.type === "decline_rez",
+    )!;
+    const before = hashState(state);
+    for (const payload of [
+      { serverId: "hq", runRootRezPass: true },
+      { serverId: "rd", runFortPassPass: true },
+    ]) {
+      expect(() => passCorpRunRootRezWindow(host, { ...pass, payload })).toThrow(
+        "Der Pass gehört nicht zum aktuellen Run-Fenster.",
+      );
+      expect(hashState(state)).toBe(before);
+      expect(calls.continued).toEqual([]);
+    }
+  });
+
   it("opens a run rez window for an affordable root card in another server", () => {
     const state = makeState({ rootRezzed: true });
     const remoteRootId = "remote_root" as CardInstanceId;

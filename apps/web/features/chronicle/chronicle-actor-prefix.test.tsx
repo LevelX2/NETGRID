@@ -15,6 +15,7 @@ import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
 import { accessibleCreditMarkup } from "../../test-utils/credit-markup";
 import { ChroniclePanel } from "./ChroniclePanel";
+import { formatSemanticChronicleEffect } from "./model/localized-effect";
 
 const messages = { de, en, fr };
 const creditTitles = {
@@ -51,6 +52,134 @@ describe.each(["de", "en", "fr"] as const)(
   "chronicle actor prefixes in %s",
   (locale) => {
     const t = translate(locale);
+
+    it("uses the actual computer action source and preserves your own perspective", () => {
+      const expected = {
+        de: {
+          corp: "Die Korp",
+          corpBot: "Der Korp-Bot",
+          runner: "Der Runner",
+          runnerBot: "Der Runner-Bot",
+          you: "Du",
+        },
+        en: {
+          corp: "The Corp",
+          corpBot: "The Corp bot",
+          runner: "The Runner",
+          runnerBot: "The Runner bot",
+          you: "You",
+        },
+        fr: {
+          corp: messages.fr.Chronicle.actor.corp,
+          corpBot: "Le bot de la Corpo",
+          runner: "Le Runner",
+          runnerBot: "Le bot du Runner",
+          you: "Vous",
+        },
+      }[locale];
+      for (const actor of sides) {
+        const other = actor === "corp" ? "runner" : "corp";
+        const human = event("gain_credit", actor, { gainedCredits: 1 });
+        const bot = event("gain_credit", actor, {
+          gainedCredits: 1,
+          aiReasonCode: "economy",
+        });
+        expect(
+          formatChronicleEvent(human, other, { translate: t }).title,
+        ).toMatch(new RegExp("^" + expected[actor] + "\\s*:"));
+        expect(
+          formatChronicleEvent(bot, other, { translate: t }).title,
+        ).toMatch(
+          new RegExp(
+            "^" + expected[actor === "corp" ? "corpBot" : "runnerBot"] + "\\s*:",
+          ),
+        );
+        expect(
+          formatChronicleEvent(bot, actor, { translate: t }).title,
+        ).toMatch(new RegExp("^" + expected.you + "\\s*:"));
+      }
+      // A runner-bot action can trigger an automatic effect for a human Corp.
+      // Its source marker does not identify the Corp as a computer.
+      const effect = {
+        effectId: 1,
+        kind: "gain_credits",
+        visibility: "public",
+        side: "corp",
+        amount: 1,
+      } as const;
+      const triggeredByOther = event("continue_run", "runner", {
+        aiReasonCode: "run",
+      });
+      const triggeredByCorp = event("gain_credit", "corp", {
+        aiReasonCode: "economy",
+      });
+      const other = formatSemanticChronicleEffect(
+        triggeredByOther,
+        effect,
+        "runner",
+        t,
+      );
+      const own = formatSemanticChronicleEffect(
+        triggeredByCorp,
+        effect,
+        "runner",
+        t,
+      );
+      expect(other.title).toContain(expected.corp);
+      expect(other.title).not.toContain(expected.corpBot);
+      expect(own.title).toContain(expected.corpBot);
+    });
+
+    it("uses role- and viewer-aware possessive forms for a mandatory draw", () => {
+      const expected = {
+        de: [
+          "Die Korp: ihre Pflichtkarte gezogen.",
+          "Der Korp-Bot: seine Pflichtkarte gezogen.",
+          "Du: deine Pflichtkarte gezogen.",
+        ],
+        en: [
+          "The Corp: drew its mandatory card.",
+          "The Corp bot: drew its mandatory card.",
+          "You: drew your mandatory card.",
+        ],
+        fr: [
+          messages.fr.Chronicle.actor.corp + " : sa carte obligatoire piochée.",
+          "Le bot de la Corpo : sa carte obligatoire piochée.",
+          "Vous : votre carte obligatoire piochée.",
+        ],
+      }[locale];
+      const completed = {
+        corpMandatoryDraw: true, corpMandatoryDrawCompleted: true, corpMandatoryCardCount: 1,
+        corpMandatoryTotalBaseDrawCount: 1, corpRdDrawnToHqCount: 1,
+      };
+      const human = event("mandatory_draw", "corp", completed);
+      const bot = event("mandatory_draw", "corp", {
+        ...completed,
+        aiReasonCode: "corp.mandatory_draw",
+      });
+      expect(
+        formatChronicleEvent(human, "runner", { translate: t }).title,
+      ).toBe(expected[0]);
+      expect(formatChronicleEvent(bot, "runner", { translate: t }).title).toBe(
+        expected[1],
+      );
+      expect(formatChronicleEvent(bot, "corp", { translate: t }).title).toBe(
+        expected[2],
+      );
+      // The action alone announces the phase. Only a receipt can claim a draw.
+      expect(formatChronicleEvent(event("mandatory_draw", "corp"), "runner", { translate: t }).title)
+        .toBe(t("event.mandatoryDrawStarted", { subject: t("actor.corp") }));
+      // Without a base card the title counts the additional cards actually drawn.
+      const multi = formatChronicleEvent(
+        event("mandatory_draw", "corp", {
+          ...completed, corpMandatoryCardCount: 0,
+          corpMandatoryTotalBaseDrawCount: 2, corpRdDrawnToHqCount: 2,
+        }),
+        "runner",
+        { translate: t },
+      );
+      expect(multi.title).toContain("2");
+    });
 
     it("omits turn-side labels for human and AI actions from either perspective", () => {
       for (const actor of sides) {

@@ -66,6 +66,7 @@ export type DerivedMatchStart = {
         playMode: "human_vs_ai";
         humanSide: HumanAiSideSelection;
         corpAiVariant?: CorpAiVariant;
+        hideAiDeck?: true;
         hostSide: HumanSideSelection;
       }
     | { mode: "ai_vs_ai"; hostSide: "runner"; corpAiVariant: CorpAiVariant };
@@ -86,6 +87,7 @@ export function canPlayAgainstCorpAi(
 export function deriveMatchStart(input: {
   matchFormat?: MatchFormatSelection;
   corpAiVariant?: CorpAiVariant;
+  hideAiDeck?: boolean;
   playMode: PlayMode;
   humanSideSelection: HumanSideSelection;
   humanAiSideSelection: HumanAiSideSelection;
@@ -116,6 +118,7 @@ export function deriveMatchStart(input: {
       createRequest: {
         playMode: "human_vs_ai",
         humanSide: input.humanAiSideSelection,
+        ...(input.hideAiDeck && { hideAiDeck: true as const }),
         ...(canPlayAgainstCorpAi(
           input.playMode,
           input.humanAiSideSelection,
@@ -142,8 +145,8 @@ export function deriveMatchStart(input: {
 
 export function playModeLabel(mode: PlayMode): string {
   if (mode === "human_vs_human") return "Mensch gegen Mensch · privater Link";
-  if (mode === "human_vs_ai") return "Mensch gegen KI";
-  return "KI gegen KI · Simulation";
+  if (mode === "human_vs_ai") return "Mensch gegen Computer";
+  return "Computer gegen Computer · Simulation";
 }
 
 export function playModeCardLabel(mode: PlayMode): {
@@ -151,15 +154,15 @@ export function playModeCardLabel(mode: PlayMode): {
   description: string;
 } {
   if (mode === "human_vs_human")
-    return { title: "Privates Duell", description: "Zwei Menschen per Link" };
+    return { title: "Mensch gegen Mensch", description: "Zwei Menschen per Link" };
   if (mode === "human_vs_ai")
     return {
-      title: "Gegen KI",
-      description: "Schnelles Spiel gegen eine KI-Seite",
+      title: "Mensch gegen Computer",
+      description: "Schnelles Spiel gegen einen Computergegner",
     };
   return {
-    title: "Simulation",
-    description: "KI gegen KI zum Beobachten und Testen",
+    title: "Computer gegen Computer",
+    description: "Computer gegen Computer zum Beobachten und Testen",
   };
 }
 
@@ -245,7 +248,7 @@ export function matchStartSummary(input: {
         ? input.humanAiSideSelection === "random"
           ? "Deine Seite wird ausgelost"
           : `Du spielst ${input.humanAiSideSelection === "runner" ? "Runner" : "Korp"}`
-        : "KI gegen KI";
+        : "Computer gegen Computer";
   const deckPolicy =
     input.playMode === "human_vs_human"
       ? input.testSetupMode
@@ -253,12 +256,12 @@ export function matchStartSummary(input: {
         : "Teilnehmer B wählt Decks beim Beitritt"
       : input.playMode === "human_vs_ai"
         ? input.aiDeckPolicy === "fixed"
-          ? "KI-Decks: Standard"
+          ? "Computer-Decks: Standard"
           : input.aiDeckPolicy === "seeded_random"
-            ? "KI-Decks: deterministisch zufällig"
+            ? "Computer-Decks: deterministisch zufällig"
             : input.aiDeckPolicy === "same_as_participant_a"
-              ? "Die KI nutzt dieselben Decks wie du."
-              : "KI-Decks: ausgewählt"
+              ? "Der Computer nutzt dieselben Decks wie du."
+              : "Computer-Decks: ausgewählt"
         : input.aiDeckPolicy === "seeded_random"
           ? "Simulationsdecks: deterministisch zufällig"
           : input.aiDeckPolicy === "fixed"

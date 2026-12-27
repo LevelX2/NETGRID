@@ -195,16 +195,16 @@
         "en": "Executive Wiretaps"
       },
       "file": "onr_v1_085_executive-wiretaps.png",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Delicate graphite and technical pen cross-section on faded tracing paper. Double-exposure, exact engraved shadows and thin leaking watercolour. Dreamlike. A delicate listening beetle clings under the rim of a conference table. Above, an executive's mouth projected inside its wing. Walnut, green pencil. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Use case: illustration-story. Produce ONE standalone original full-bleed illustration. The eclectic printed art of 1996 Netrunner Limited and Proteus is the era reference only, imagine a new cyberpunk future as seen in 1995. All original compositions, no copied imagery. Make this legible at thumbnail size. Absolutely no letters, text, glyphs, numbers, logos, interface overlays, signature, watermark, border or card frame. Wide landscape 16:9. Final window is a center crop 676 by 528 with top fifth behind a title, so keep essential faces, gestures and details within x=24–76%, y=27–83%. Continue the setting naturally to every edge including the top quarter. Realistic 1990s espionage photomontage, true macro photograph. An ordinary heavy black vintage office telephone handset lying on glossy mahogany, near the bottom center the round mouthpiece with tiny holes looks at us. One impossibly delicate bright metallic BLUE JEWEL BEETLE crouches directly on that mouthpiece, with a matching tiny silver telescoping radio aerial instead of one of its antennae, tiny rivets and amber camera lens in the bright wing cases. In the background very blurry, two blurred suited executives talking, pale bone window shades. Muted sepia/olive, brilliantly saturated beetle picked out in hard flash. Tight, unsettling and very tactile.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2026-12-27"
       },
-      "scene": "A delicate listening beetle clings under the rim of a conference table. Above, an executive's mouth projected inside its wing. Walnut, green pencil.",
-      "sha256": "88f6de22fc8b8fa47c391cce2f97b71d77575dea74b7462def8132ab4643c4e4",
-      "width": 1672,
-      "height": 941
+      "scene": "Ein blauer Käfer hört direkt am Telefon mit. Die eigentliche Besprechung findet unscharf hinter ihm statt.",
+      "sha256": "77db08d4c36ab08f6e112a58f1fe290346d976c468b5f5c6c0dc27d0dd367ec8",
+      "width": 1419,
+      "height": 1109
     },
     {
       "cardId": 298,
@@ -555,14 +555,14 @@
         "en": "Organ Donor"
       },
       "file": "onr_v1_103_organ-donor.png",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Delicate graphite and technical pen cross-section on faded tracing paper. Double-exposure, exact engraved shadows and thin leaking watercolour. Dreamlike. A mechanical pink heart in a transparent picnic cooler on the vinyl seat of a taxi. Beautiful arterial coils terminate in gold sockets. No gore. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Use case: illustration-story. Produce ONE standalone original full-bleed illustration. The eclectic printed art of 1996 Netrunner Limited and Proteus is the era reference only, imagine a new cyberpunk future as seen in 1995. All original compositions, no copied imagery. Make this legible at thumbnail size. Absolutely no letters, text, glyphs, numbers, logos, interface overlays, signature, watermark, border or card frame. Wide landscape 16:9. Final window is a center crop 676 by 528 with top fifth behind a title, so keep essential faces, gestures and details within x=24–76%, y=27–83%. Continue the setting naturally to every edge including the top quarter. Black humor in a back alley cybernetic parts pawnshop. Seen sideways and close through the shop grille: a chunky artificial red enamel mechanical HEART with two fat corrugated brass pipe bends and rivets IN ONE PAN of a battered black tabletop balance, outweighing the other pan full of bright gold coins. The red artificial heart is by far the largest shape, right in the middle; the coins to its immediate right. An indifferent, bespectacled old pawnbroker in the bottle green shadows behind. Blunt acrylic knife painting, thick broken strokes, poster-like red against verdigris green and ochre. No gore or organic tissue.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2026-12-27"
       },
-      "scene": "A mechanical pink heart in a transparent picnic cooler on the vinyl seat of a taxi. Beautiful arterial coils terminate in gold sockets. No gore.",
-      "sha256": "258539e203b7ddcd5169a72df6b55519eab03053515972989c607a1f954775ab",
+      "scene": "Ein mechanisches Herz auf der Pfandleiherwaage gibt der Karte ihren schwarzen Humor.",
+      "sha256": "5eb796d7ad505fec5ab2eebc61fdf23e1abe00a03b1d8d54c25e15292c3a1dc6",
       "width": 1672,
       "height": 941
     },
@@ -815,14 +815,14 @@
         "en": "Total Genetic Retrofit"
       },
       "file": "onr_v1_116_total-genetic-retrofit.png",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Delicate graphite and technical pen cross-section on faded tracing paper. Double-exposure, exact engraved shadows and thin leaking watercolour. Dreamlike. Translucent head underlaid with a different facial structure. A sequence of toothlike silver fasteners along their shared brow, subtle ochre and cyan. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Create one original full-bleed piece of visual art for the eclectic 1996 cyberpunk Netrunner Limited and Proteus card illustration tradition, invent everything, no copying. Match the exact medium specified below. Wide landscape 16:9. The sides and top fifth will be cropped for a 676x528 window. Keep key shapes in x=22-78%, y=26-86%. Continue environment to all edges. No words, lettering, numerals, logos, interface, frame, signature or border. Literal handmade photographic collage, two macro photographic adult passport portraits ripped and spliced together along a dramatic diagonal torn edge to form ONE anatomically coherent face, their eyes at exactly same height halfway down the image. Left half a smiling elderly man in a grainy black and white vintage ID PHOTO, right half a fierce young adult woman in a high saturation hot pink and blue slide PHOTO. Both halves front-on, seam follows nose, same scale, no hands. Torn white paper fibers clearly visible but narrow. Muted torn grainy black and white photostat scraps of obsolete mainframe tape reels on outer edges. Cut paper and actual skin textures, no illustration or paint.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2026-12-27"
       },
-      "scene": "Translucent head underlaid with a different facial structure. A sequence of toothlike silver fasteners along their shared brow, subtle ochre and cyan.",
-      "sha256": "c0e55e85376b4a82551fc5300d5f8ee8308753f127362ea74229c74416c882a2",
+      "scene": "Zwei Passbilder, ein Blick. Die Schnittkante zwischen den Gesichtern trennt die alte Identität von der neuen.",
+      "sha256": "450aa31864ba6dbde2686838d26f75407e21a50023d5caa7a651d373aa2798f3",
       "width": 1672,
       "height": 941
     },

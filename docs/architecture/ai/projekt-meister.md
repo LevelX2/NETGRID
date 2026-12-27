@@ -431,7 +431,7 @@ Meister sind drei Fragen entscheidend.
   erreichten Teilbetrag bis zum Folgeauftrag verfolgen.
 - Welcher Unterschied bleibt beim Maestro Bot nach der gemeinsamen
   Korrektur übrig? Die [Liquiditätsbewertung](../../../packages/ai/src/simulation/corp-linear-comparison.ts#L80)
-  und die [Wahl bei Gleichstand](../../../packages/ai/src/simulation/corp-plan-ranking.ts#L162)
+  und die [Wahl bei Gleichstand](../../../packages/ai/src/simulation/corp-plan-ranking.ts)
   getrennt vom Angebot prüfen. Den Helix-Fall und den
   [Planwechsel bei Corporate War](#finanzierung-und-planwechsel-in-3213) danach erneut
   einordnen. Mehr frei verfügbare Credits belegen nur dann einen eindeutig
@@ -981,8 +981,11 @@ erfolgen in veränderten Stellungen.
 **Gleichstände und freie Credits.** Bei 308 von 311 Gleichständen lag die
 Vorauswahl mit vorn. In den Starts 5, 45 und 62 lag sie jeweils einmal
 hinter mehreren gleich bewerteten Spitzenangeboten. Die
-[Gleichstandsregel](../../../packages/ai/src/simulation/corp-plan-ranking.ts#L162)
-erlaubte dann keinen Wechsel. Das allein belegt keinen Fehler.
+damalige Gleichstandsregel erlaubte dann keinen Wechsel. Das allein
+belegt keinen Fehler. Für mehrere gleichwertige ICE vor derselben
+anderen Zentrale gilt die [gesonderte Regel für Ziel und Kartenbindung](corp-plan-contracts.md#verteidigung-der-zentralen-und-früher-fortbau).
+Die [Eröffnungsprobe](corp-decision-diagnostics.md#gleichstand-und-wiederverwendung)
+trennt dabei die Reihenfolge der Vorschau von der Wahl des Maestro Bots.
 
 Bei 294 Gleichständen waren sämtliche ausgewiesenen Wertbeiträge der
 führenden Wege gleich. In 114 davon aus 44 Starts unterschieden sich

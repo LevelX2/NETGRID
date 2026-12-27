@@ -66,11 +66,11 @@
       "collectorNumber": "P005",
       "title": "Comptes surveillés",
       "art": "data/card-assets/localized/de/art/onr_proteus_005_marked-accounts.png",
-      "artSHA256": "3840a5dc5a41b0fbec1ec78f45b36e47ef76ebd599d76ccd3df3456028c1ee55",
+      "artSHA256": "eb734ceaf2cfa7a893961ea5f2414ac5373257d29f2fc63793ac0a1412dea223",
       "frenchRulesSHA256": "9262694fa03e333ebddd36768759e0a0bdf54c4a82d2802eeccb74ac50fc914e",
-      "printedSpecSHA256": "b37d20b461ed4f37fb1ee0b792bbe7c793dd6deec24e48d79395183e7d03090c",
+      "printedSpecSHA256": "42081be9b5f9df60320a7b6db576601c7a4d73702f9b128277a02dcdf084bd32",
       "file": "onr_proteus_005_marked-accounts-fr-sans-titre.webp",
-      "sha256": "242848dd290ef420cdd783747939fe0bab83449f6415be2c6a8a5f91f245c7b0",
+      "sha256": "593e6881c1aa53445a6279f54358aeee43088339e02c795ec18bee6b89ccced4",
       "ruleFont": 36
     },
     {
@@ -313,11 +313,11 @@
       "collectorNumber": "P024",
       "title": "Gardien du seuil",
       "art": "data/card-assets/localized/de/art/onr_proteus_024_gatekeeper.png",
-      "artSHA256": "a440dad5f29b52c5fa36404f530d02695fb564099cdcb7c57ad4c5c66672fdfa",
+      "artSHA256": "9e6c8d8a224dca236775fabef6fedfd0544ae0451da58bb93f2dc9b70db8966f",
       "frenchRulesSHA256": "6f08a08917af93ce3910fbfd90bb2b52014ad929e8b87079cf64e753e8e2ddd6",
-      "printedSpecSHA256": "2f21ba9ba1f011292df493cf4a7ae66921a1a86c373069a22343f611379b9e46",
+      "printedSpecSHA256": "dd012c2477a950fb0f0481ae396cf21e0b7ea3a1cf5a58c16b003a3c8288b40e",
       "file": "onr_proteus_024_gatekeeper-fr-sans-titre.webp",
-      "sha256": "eaeaff0ab251ddba072ea866286ac69dfc8c37334bf2218ef63579524acf5930",
+      "sha256": "1cb8c76a0ef7ee40773fe1bb41574e75caedaba4f94ca584069685b4e1ba3bab",
       "ruleFont": 36
     },
     {
@@ -586,11 +586,11 @@
       "collectorNumber": "P045",
       "title": "Réplique d’un solo déchu",
       "art": "data/card-assets/localized/de/art/onr_proteus_045_washed-up-solo-construct.png",
-      "artSHA256": "3d128f2fcf3e22b7896ccee19beb669ab569f355a46613f514d2dafa27209db3",
+      "artSHA256": "52670f5442c45fe7d5416a23c771c09b1939ca3f888f0131759c7be401d5b0b0",
       "frenchRulesSHA256": "c586168285f5469f01e4786c9312fc1e6255127f0201a5bcbf19dc4dcb3c0859",
-      "printedSpecSHA256": "aab51f29f418d544cda17800ee5cf50d50b99e90d37bfe8eac5fcfa272b9326a",
+      "printedSpecSHA256": "cadf3b0ef42447eb035f0a0d55e4eca33c69ba4c17668e002b6b1999c303b8da",
       "file": "onr_proteus_045_washed-up-solo-construct-fr-sans-titre.webp",
-      "sha256": "02a858633bc4ed31fe3836ae5886b3638fedea2152fd8958e0874287058badfa",
+      "sha256": "174a2a42d39e41f8099266886e6904aa66f95aeb38ec29ed24097ef11b96664b",
       "ruleFont": 36
     },
     {
@@ -625,11 +625,11 @@
       "collectorNumber": "P048",
       "title": "Tamiseurs de données",
       "art": "data/card-assets/localized/de/art/onr_proteus_048_data-sifters.png",
-      "artSHA256": "4f3e44ccb0cc32b71de0e823a7223d045e00a1887841d99fb5a7ecd528c188a9",
+      "artSHA256": "813df7a2bf2cb5e90d06462bb074dd7dc8e10021a3428bdf5a084d8b16807d9d",
       "frenchRulesSHA256": "31e0a2cf40933ac3148d2921471d0119d5ff87b0c9956821b82fefc93a425885",
-      "printedSpecSHA256": "a8e329129300e1ef8968289bfab0cb5afd450450fb801bab096d0792d3994990",
+      "printedSpecSHA256": "ceb4bcf4660bf64d8cc03d4af597f23776089a2d7de98fb5e103abf502edc1c9",
       "file": "onr_proteus_048_data-sifters-fr-sans-titre.webp",
-      "sha256": "6c69eb398b0e321be7d037a7006ee5c8847246ccc7ab7a5a70880f0192330b9a",
+      "sha256": "2255a6f33833af21535b96ec9bba46802a3eb97a8a6435f665d5f809d9626143",
       "ruleFont": 36
     },
     {
@@ -1743,11 +1743,11 @@
       "collectorNumber": "P134",
       "title": "Cybermodem cortical",
       "art": "data/card-assets/runner-hardware/art/onr_proteus_134_cortical-cybermodem.png",
-      "artSHA256": "750ac13d4ab1c7a63c21ef5b2a2c0dc1ebd40170f0b96135de84133941d79e45",
+      "artSHA256": "989797c3c4ecea04f06e5ee7bf15ac89705f88aaf5074cd1a4c9fd0c84b1000a",
       "frenchRulesSHA256": "ca9978f995bd90cee3f2280319bf0a24707ab335c2030ab6b5f46ebf1f460ffa",
       "printedSpecSHA256": "edc7b3208837acba026ddbb4042ba3cac104637f5706e3a85620cfda257fb8b2",
       "file": "onr_proteus_134_cortical-cybermodem-fr-sans-titre.webp",
-      "sha256": "0cf4d2f5715a4248d7d78e076cd913953196edec5bcf4f9168f0d1deb3abfa7d",
+      "sha256": "1cc345d2a47ea308de36f63d7548a7874a2cb423150e85f8c63daf29210e655c",
       "ruleFont": 33.5
     },
     {

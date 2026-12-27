@@ -6,7 +6,7 @@ dem Webcode. Bereits installierte Builds ändern sich dadurch nicht.
 
 Angemeldete Spieler speichern Spielablauf und Automatik, Spielfeld und Hand,
 Kartenansicht und -größen, Tooltips, Kartensprache und Bildquelle, Farbschema,
-Hinweise, Ton und Mischung, KI-Tempo sowie Chronik im Spielerprofil.
+Hinweise, Ton und Mischung, Bot-Tempo sowie Chronik im Spielerprofil.
 Spiel und Replay laden die zugehörigen Darstellungswerte. Gäste speichern
 weiterhin im Browser pro Origin. Ein Login übernimmt keine Browserwerte,
 da sich mehrere Spieler ein Gerät teilen können. Fensterpositionen, private
@@ -27,7 +27,7 @@ Ein gemeinsamer Reset könnte ungewollt automatische Spielaktionen aktivieren.
 
 | Bereich | Einstellungen und Abhängigkeiten |
 | --- | --- |
-| Spielablauf | Pflichtkarte ziehen und Zug beenden greifen nur bei eindeutiger Aktion. Abwurf bestätigen greift nach der eigenen vollständigen Auswahl. KI-Tempo, Detailgrad der Spielchronik und Aktionshinweise stehen daneben. Ohne Hinweise bleiben die zugehörigen Werte erhalten und die Regler gesperrt. |
+| Spielablauf | Pflichtkarte ziehen und Zug beenden greifen nur bei eindeutiger Aktion. Abwurf bestätigen greift nach der eigenen vollständigen Auswahl. Bot-Tempo, Detailgrad der Spielchronik und Aktionshinweise stehen daneben. Ohne Hinweise bleiben die zugehörigen Werte erhalten und die Regler gesperrt. |
 | Darstellung | Farbschema, Hintergrund, Kopfzeile, Handposition, Markierungen, Spielfeld, ICE-Überdeckung, Spielerleisten, Spielstandsstreifen und Aktionsfenster. Der Prozentregler erscheint nur für feste ICE-Überdeckung. |
 | Karten | Karten im Spiel und Kartenvorschau haben getrennte Modi und Sprachen. Unter der Bildquelle lässt sich die [lokale Paketverwaltung](../card-images/personal-card-image-import.md) aufklappen. Die Bildwahl folgt dem Profil, die Pakete bleiben im Browser. Set-Symbole, Vorschauverzögerung und Größen stehen hier zusammen. |
 | Audio | Gesamtlautstärke, Stummschaltung, Hintergrundverhalten, Menümusik und drei Gruppen von Spielsignalen. |
@@ -67,23 +67,35 @@ Signal nutzt den Regler „Beitritt, Spielbeginn, Züge und Ergebnis“ und
 respektiert die Stummschalter.
 Ein Tabwechsel oder eine Wiederverbindung in derselben Phase bleibt stumm.
 
-### KI bei Spielstart
+<a id="ki-bei-spielstart"></a>
 
-Wenn die KI die Corporation spielen kann, erscheint beim Spielstart unter
-„Erweiterte Optionen“ neben „KI-Decks“ die Auswahl „Corporation-KI“.
-Zur Wahl stehen **OldBoy 0.9** (Vorauswahl) und **Maestro 0.1** (experimentell).
-Das gilt auch bei Seitenlosung, Seitenwechsel und KI gegen KI. Die Wahl bleibt für die Serie
+### Computer bei Spielstart
+
+Bei „Mensch gegen Computer“ ist „Name und Symbol des gegnerischen Decks ausblenden“ unter
+„Erweiterte Optionen“ standardmäßig aus. Eingeschaltet hält die Option
+das gegnerische Deck in der Startmeldung, den Spielerleisten und den
+Partiedetails verborgen. Das gilt auch für zufällige Decks. Die manuelle
+Deckauswahl und die Ergebnisliste nach Spielende bleiben unverändert.
+Der Server speichert `hideAiDeck` an der Partie und übernimmt es bei
+Serienfortsetzung und Revanche. Ein neu geladenes Startformular beginnt
+mit der Vorgabe.
+
+Wenn ein Computer die Korp spielen kann, erscheint beim Spielstart unter
+„Erweiterte Optionen“ neben „Computer-Decks“ die Auswahl „Korp-Bot“. Die
+Versionswerte stammen aus der bestehenden Profilquelle.
+Zur Wahl stehen **Oldboy 0.9** (Vorauswahl) und **Maestro 0.1** (experimentell).
+Das gilt auch bei Seitenlosung, Seitenwechsel und Computer gegen Computer. Die Wahl bleibt für die Serie
 und bei einer Revanche erhalten. Ein neu geladenes Startformular beginnt
-mit OldBoy. [Die Planer](../ai/controller-contract.md#corporation-ki) ändern
-die Runner-KI nicht.
+mit Oldboy. [Die Planer](../ai/controller-contract.md#corporation-ki) ändern
+den Runner-Bot nicht.
 
 Für neue Partien über die Weboberfläche setzt `WEB_AI_LEVELS` die KI
 für Runner und Korp auf `hard`, auch bei älteren gespeicherten Startwerten.
 Die Stufen beeinflussen die Starthand und bei `easy` einzelne Gebote und
 geheime Entscheidungen. Eine durchgehend abgestufte Planung ist daraus
 nicht ableitbar. Die technischen Stufen für Tests, Training und Analyse
-bleiben verfügbar. „KI-Tempo“ steuert den Ablauf unabhängig von der
-Spielstärke. Die persönliche Wahl bleibt auch beim Start von KI gegen KI erhalten.
+bleiben verfügbar. „Bot-Tempo“ steuert den Ablauf unabhängig von der
+Spielstärke. Die persönliche Wahl bleibt auch beim Start von Computer gegen Computer erhalten.
 
 ## Spielerporträt
 
@@ -113,7 +125,7 @@ KI-gesteuerte Seiten zeigen in der Spielerleiste die fest zugeordnete
 Robotermaske `AiPortrait`. Der Modus der laufenden Partie steuert die
 Anzeige, auch beim Zuschauen einer KI-Partie. Die Maske belegt keinen
 Profilplatz. Das [Decksymbol](../deck-library/local-file-deck-library-2026-05-07.md#decksymbole)
-bleibt daneben sichtbar.
+steht nur bei sichtbarem Deck daneben.
 
 ## Profilspeicherung
 
@@ -184,7 +196,7 @@ Webclient wirksam und erfordert keine Änderung der Datenbank.
   weg. Bei „Auto“ oder „Ein“ erscheinen die Spielerleisten automatisch.
   Die Navigation darunter öffnet Hand, Rig, Chronik und die aktuelle Entscheidung. Beim
   Wechsel ins Querformat gelten wieder die gespeicherten Einstellungen.
-- KI-Tempo `paced`, private KI-Debuganzeige und KI-Detailinformationen aus.
+- Bot-Tempo `paced`, private KI-Debuganzeige und KI-Detailinformationen aus.
 
 Die Einstellungshooks und `apps/web/features/settings/settings-model.ts`
 legen die weiteren Vorgaben fest. Spiel, Replay und Zuschaueransicht verwenden

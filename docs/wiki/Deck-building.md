@@ -30,6 +30,37 @@ Both sides need at least 45 cards in the [classic formats](Card-sets-and-formats
 
 For example, adding one ICE to a legal 45-card Corp deck with 18 agenda points raises the minimum to 20. Swapping an existing non-agenda card for that ICE keeps the deck at 45 and the minimum at 18.
 
+## Deck strategy support
+
+In match setup, **Deck strategy support** evaluates each leading route to
+victory for the selected bot and deck separately. The deck's technical
+playability checks card and format requirements; this is not the same as
+being able to pursue a particular strategy. Strategy advice does not block
+an otherwise playable match and remains visible with diagnostics disabled.
+
+| Status | Meaning |
+| --- | --- |
+| **Supported** | The bot can independently carry out the essential steps of this strategy and relevant counter-cases have been checked. |
+| **Limited** | At least one complete execution and a specific limitation have been demonstrated; the advice names that limitation. |
+| **Unsupported** | An essential step is known to fail across all material alternatives. The game may still be playable. |
+| **Unverified** | There is insufficient, missing or conflicting evidence about the overall strategy. |
+
+For **TRQ 14 – Faked Hit – Alpha / 14 Mantis**, the Faked Hit route is
+**Unverified**: “Whether the Runner bot can prepare and execute the required sequence of
+Faked Hits is unverified.” Under **What has been demonstrated so far?**:
+“In prepared positions, the bot was able to win immediately with a single
+Faked Hit. Building up to the strategy was not tested.”
+
+![The Runner bot’s Faked Hit route is Unverified. The expanded evidence describes the immediate win in a prepared position.](https://raw.githubusercontent.com/LevelX2/NETGRID/main/docs/screenshots/en-strategy.jpg)
+
+The six successful prepared decisions across two difficulty levels are
+profile observations, not proof of a complete run with Alpha. Acquiring,
+funding and transitioning to the required sequence of hits are still open.
+Other leading routes, such as agenda points in a mixed deck, are assessed
+separately. A technical fetch error is shown separately, without a strategy
+status. Match setup does not reveal the identity or strategy of a concealed
+random deck, and does not request advice for wholly human-controlled slots.
+
 ## Test one change at a time
 
 **Runner.** Can you earn credits early, install the programs you need within your memory limit and still pay for a run? Watch for breakers that sit unused in your hand.

@@ -1,4 +1,24 @@
+import type { AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
+import { decisionDerivedValue } from "../decision-derived-cache";
+
+/** A candidate and its quotes are immutable inside a single decision frame.
+ * Plan-specific reserves and priorities must be evaluated outside this cache. */
+export function currentCandidateFact<T>(
+  input: AiDecisionInput,
+  candidate: ActionSemanticCandidate,
+  derive: (input: AiDecisionInput, candidate: ActionSemanticCandidate) => T,
+): T {
+  const values = decisionDerivedValue(
+    input,
+    derive,
+    () => new Map<ActionSemanticCandidate, T>(),
+  );
+  if (values.has(candidate)) return values.get(candidate)!;
+  const value = derive(input, candidate);
+  values.set(candidate, value);
+  return value;
+}
 
 /** A known zone-count change is independent of whether an action gains credits. */
 export function exactImmediateHandDelta(

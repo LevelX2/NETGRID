@@ -4,7 +4,25 @@ import {
 } from "@netgrid/runtime-data/product-default-decks";
 import { describe, expect, it } from "vitest";
 
-import { InMemoryMatchStorage, MultiplayerService } from "./multiplayer";
+import {
+  type CreateMatchResult,
+  InMemoryMatchStorage,
+  MultiplayerService,
+} from "./multiplayer";
+
+function expectOnlyOwnDeck(
+  payload: Pick<CreateMatchResult, "playerView" | "deckIcons">,
+  side: "runner" | "corp",
+) {
+  expect(payload.playerView?.side).toBe(side);
+  expect(payload.deckIcons).toEqual({ [side]: expect.any(String) });
+  expect(payload.playerView?.deckMetadata?.own.deckName).toBeTruthy();
+  expect(payload.playerView?.ownDeckGuideRef?.standardDeckId).toBeTruthy();
+  expect(payload.playerView?.deckMetadata?.opponent).not.toHaveProperty(
+    "deckName",
+  );
+  expect(payload.playerView).not.toHaveProperty("aiOpponentStandardDeckId");
+}
 
 describe("standard deck guide match projection", () => {
   it("keeps each standard guide reference own-only across join and reconnect", async () => {
@@ -41,7 +59,7 @@ describe("standard deck guide match projection", () => {
       standardDeckId: "standard_corp_chrome_rush_bureau",
     });
     expect(joined.playerView).not.toHaveProperty("opponentDeckGuideRef");
-    expect(joined.playerView).not.toHaveProperty("aiOpponentStandardDeckId");
+    expectOnlyOwnDeck(joined, "corp");
     expect(joined.playerView.deckMetadata?.opponent).not.toHaveProperty(
       "standardDeckId",
     );
@@ -57,9 +75,7 @@ describe("standard deck guide match projection", () => {
       standardDeckId: "standard_runner_rent_i_con_shellspiel_2026_07_17",
     });
     expect(reconnected.playerView).not.toHaveProperty("opponentDeckGuideRef");
-    expect(reconnected.playerView).not.toHaveProperty(
-      "aiOpponentStandardDeckId",
-    );
+    expectOnlyOwnDeck(reconnected, "runner");
     expect(reconnected.playerView.deckMetadata?.opponent).not.toHaveProperty(
       "standardDeckId",
     );
@@ -67,6 +83,47 @@ describe("standard deck guide match projection", () => {
       "contentByLocale",
     );
   });
+  it("keeps a random AI deck hidden across reconnect, side swap and rematch", async () => {
+    const service = new MultiplayerService(new InMemoryMatchStorage(), {
+      tokenSalt: "hidden-ai-deck",
+    });
+    const first = await service.createMatch({
+      hostSide: "corp",
+      playMode: "human_vs_ai",
+      humanSide: "corp",
+      aiDeckPolicy: "seeded_random",
+      hideAiDeck: true,
+      seed: "hidden-ai-deck",
+      settings: { matchFormat: "two_game_side_swap" },
+    });
+    expectOnlyOwnDeck(first, "corp");
+    const seat = { side: first.hostSide, sessionToken: first.hostSessionToken };
+    const reconnected = await service.reconnectMatch(first.matchId, {
+      ...seat,
+      reconnectToken: first.hostReconnectToken,
+    });
+    if ("error" in reconnected) throw new Error(reconnected.error.message);
+    expectOnlyOwnDeck(reconnected, "corp");
+
+    expect(
+      (await service.forfeitMatch({ ...seat, matchId: first.matchId })).ok,
+    ).toBe(true);
+    const next = await service.startNextSeriesGame(first.matchId, seat);
+    if ("error" in next) throw new Error(next.error.message);
+    expectOnlyOwnDeck(next, "runner");
+
+    const swapped = {
+      side: next.hostSide,
+      sessionToken: next.hostSessionToken,
+    };
+    expect(
+      (await service.forfeitMatch({ ...swapped, matchId: next.matchId })).ok,
+    ).toBe(true);
+    const rematch = await service.recreateMatch(next.matchId, swapped);
+    if (!rematch.ok || !rematch.newMatch) throw new Error("Missing rematch");
+    expectOnlyOwnDeck(rematch.newMatch, "runner");
+  });
+
   it("binds only the played standard decks for AI display and completed results", async () => {
     const service = new MultiplayerService(new InMemoryMatchStorage(), {
       tokenSalt: "standard-name-projection",

@@ -86,6 +86,10 @@
   max-width: 12ch;
 }
 
+.playerBar .playerIdentity .aiPortrait + bdi {
+  max-width: none;
+}
+
 .portraitLayout {
   display: grid;
   align-items: start;

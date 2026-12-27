@@ -1,8 +1,16 @@
+import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
+import { readCorpAgendaInstallTiming } from "../../actions/corp-agenda-install-score-horizon";
+import { corpGeneralCredits } from "../../plans/corp-credit-obligation";
+import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
+import { visibleHqAgendas } from "../../runtime/visible-agenda-facts";
 import { visibleRunnerHeapBreakerPreparations } from "../../runtime/corp-public-heap-breaker-preparation";
 import { isRemoteServerId } from "@netgrid/shared";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { corpRemoteHasEngineQuotedFundableScoreFriction } from "./corp-score-defense-continuity";
-import { readCorpCentralAgendaPointTotal } from "../defense/corp-central-defense-facts-adapter";
+import {
+  knownCorpRdDefinitionCounts,
+  readCorpCentralAgendaPointTotal,
+} from "../defense/corp-central-defense-facts-adapter";
 import { reusableScoreFort, termBudget } from "../../corp-deck-playbook";
 import { corpFastAdvanceRace } from "../defense/visible-free-break";
 import type { CorpCentralDefenseAllocation } from "../defense/corp-central-defense-allocation";
@@ -31,10 +39,34 @@ export function scoreAgendaSearchNeed(
   central: number,
   allocation: CorpCentralDefenseAllocation | undefined,
   inHq: boolean,
+  projects?: readonly CorpScoreProjectSignal[],
 ) {
   const block = currentAgendaBlock(input, inHq);
-  if (block) return { kind: block } as const;
+  if (block && block !== "hq_agenda") return { kind: block } as const;
   const window = cheapestAgendaSearchStop(input, central);
+  if (block === "hq_agenda") {
+    if (
+      !window ||
+      !projects ||
+      projects.some(
+        (p) => p.feasible && (p.sameTurnCloseout || p.continuationReserve),
+      )
+    )
+      return { kind: block } as const;
+    const slow = allHqInstallsTooSlow(input, window.serverId);
+    if (slow === undefined) return { kind: "unknown_hq_timing" } as const;
+    if (!slow) return { kind: block } as const;
+    // Search only if an earlier replacement is actually in the remaining pool.
+    const { own } = input.playerView;
+    const faster = possibleRdScoreAfterSearch(
+      input,
+      own.clicks - 1,
+      corpGeneralCredits(own) - central - window.rez,
+      false,
+    );
+    if (faster === undefined) return { kind: "unknown_rd" } as const;
+    if (!faster) return { kind: block } as const;
+  }
   if (window)
     return {
       kind: "funded_fort",
@@ -57,6 +89,65 @@ export function scoreAgendaSearchNeed(
   return {
     kind: corpFastAdvanceRace(input) ? "race" : "check_transfer",
   } as const;
+}
+
+function allHqInstallsTooSlow(input: AiDecisionInput, site: string) {
+  const agendas = visibleHqAgendas(input);
+  const remaining = new Set(agendas.map((c) => c.instanceId));
+  for (const action of input.legalActions) {
+    if (
+      action.payload?.serverId !== site ||
+      action.type !== "install_card" ||
+      action.payload.placement !== "root" ||
+      !remaining.has(action.source)
+    )
+      continue;
+    const timing = readCorpAgendaInstallTiming(input, action);
+    if (!timing) return undefined;
+    if (
+      timing.advancementRequirement <=
+      timing.maximumCurrentTurnAdvances + timing.nextCorpTurnFlexibleClicks
+    )
+      return false;
+    remaining.delete(action.source);
+  }
+  return agendas.length && !remaining.size ? true : undefined;
+}
+
+// A possibility from the unordered own deck, never a promise about the next
+// card. Reserve the install now and count only ordinary, already funded advances.
+export function possibleRdScoreAfterSearch(
+  input: AiDecisionInput,
+  clicksAfterDraw: number,
+  creditsAfterDraw: number,
+  matchpointOnly: boolean,
+) {
+  const { own, agendaPointsToWin } = input.playerView;
+  const next = own.corpFutureFlexibleClicks?.[0];
+  if (next === undefined || clicksAfterDraw < 1) return undefined;
+  const remaining = knownCorpRdDefinitionCounts(input);
+  if (!remaining) return undefined;
+  const budget = Math.min(
+    clicksAfterDraw - 1 + next,
+    creditsAfterDraw - (own.corpEndTurnCreditObligation?.creditsDue ?? 0),
+  );
+  for (const [id, quantity] of remaining) {
+    if (!quantity) continue;
+    const card = planningCardFactsByDefinitionId(id);
+    if (
+      card?.type !== "agenda" ||
+      card.advancementRequirement === undefined ||
+      card.advancementRequirement > budget ||
+      !card.agendaPoints
+    )
+      continue;
+    if (
+      !matchpointOnly ||
+      own.agendaPoints + card.agendaPoints >= agendaPointsToWin
+    )
+      return true;
+  }
+  return false;
 }
 
 // Only a previously certified empty fort can be reused. Do not promise

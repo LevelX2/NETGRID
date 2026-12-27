@@ -14,6 +14,7 @@ import {
   type ApiSpectatorResponse,
   type ApiSidePayload,
   type CardDefinitionId,
+  type ReplaySharing,
 } from "@netgrid/shared";
 import {
   mkdtemp,
@@ -969,7 +970,7 @@ describe("recent match results", () => {
         identityKind: "account",
         matchPoints: 10,
       },
-      corp: { displayName: "Korp-KI", identityKind: "ai", matchPoints: 0 },
+      corp: { displayName: "Oldboy 0.9", identityKind: "ai", matchPoints: 0 },
     });
     const serialized = JSON.stringify(results[0]);
     expect(serialized).not.toContain("sessionToken");
@@ -1171,7 +1172,7 @@ describe("recent match results", () => {
           wins: 2,
         },
         player_b: {
-          displayName: "Runner-KI",
+          displayName: "Runner-Bot",
           matchPoints: 5,
           agendaPoints: 5,
           wins: 0,
@@ -17131,7 +17132,7 @@ async function joinedMatch(
   settings?: Partial<MatchSettings>,
   serviceOptions?: ConstructorParameters<typeof MultiplayerService>[1],
   prepare?: (state: GameState) => void,
-  consent?: [import("@netgrid/shared").ReplaySharing, import("@netgrid/shared").ReplaySharing],
+  consent?: [ReplaySharing, ReplaySharing],
 ) {
   const service = new MultiplayerService(new InMemoryMatchStorage(), {
     tokenSalt: `test-salt-${scenario}`,

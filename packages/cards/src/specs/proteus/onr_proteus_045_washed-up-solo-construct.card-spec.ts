@@ -10,16 +10,22 @@ export const cardSpec = {
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
+    flavorText:
+      "“Used to take some convincing.\nNow it just takes a little change.”",
     rulesText:
       "*Trash a program unless Runner pays [1].\n\nGain [3] when you rez Washed-Up Solo Construct.",
     localizations: {
       fr: {
         title: "Réplique d’un solo déchu",
+        flavorText:
+          "« Avant, il fallait me convaincre.\nMaintenant, il suffit d’une pièce. »",
         rulesText:
           "*Effacez un programme, sauf si le Runner paie [1].\n\nGagnez [3] lorsque vous rezzez Réplique d’un solo déchu.",
       },
       de: {
         title: "Ausgedientes Solo-Konstrukt",
+        flavorText:
+          "„Früher musste man mich überreden.\nHeute reicht Kleingeld.“",
         rulesText:
           "*Trashe ein Programm, außer der Runner zahlt [1].\n\nBeim Rezzen von Washed-Up Solo Construct erhältst du [3].",
       },

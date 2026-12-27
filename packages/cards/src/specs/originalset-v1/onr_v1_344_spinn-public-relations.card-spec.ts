@@ -10,6 +10,7 @@ export const cardSpec = {
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
+    flavorText: "“See? The air’s pink now.”",
     rulesText:
       "Take [1] from Spinn(R) Public Relations, if it has any bits, at the start of each of your turns.\nA: Put [3] from the bank on Spinn(R) Public Relations.",
     capabilityText: [
@@ -23,6 +24,7 @@ export const cardSpec = {
     localizations: {
       fr: {
         title: "Relations publiques Spinn®",
+        flavorText: "« Vous voyez ? L’air est rose, maintenant. »",
         rulesText:
           "Au début de chacun de vos tours, prenez [1] sur Relations publiques Spinn® s’il reste des crédits sur cette carte.\n\nA: Placez [3] de la banque sur Relations publiques Spinn®.",
         capabilityText: [
@@ -36,6 +38,7 @@ export const cardSpec = {
       },
       de: {
         title: "Spinn®-PR-Agentur",
+        flavorText: "„Sehen Sie? Die Luft ist jetzt rosa.“",
         rulesText:
           "Nimm zu Beginn jedes deiner Züge [1] von Spinn(R) Public Relations, falls Credits darauf liegen.\n\nA: Lege [3] von der Bank auf Spinn(R) Public Relations.",
         capabilityText: [

@@ -8,7 +8,7 @@ and no-pack recipes are available; a recipe warning indicates a genuine risk
 of not being able to build a legal deck. Pools are never rerolled to improve
 their quality.
 
-Choose Solo or Human versus Human. For two players, share the proposed
+Choose Solo (Human vs Computer) or Human vs Human. In Solo, the Sealed deck-building bot builds a legal deck from its own separately assigned pool. Oldboy or Maestro plays the Corp side; the Runner-Bot plays the Runner side. The selected playing bot does not build the human player’s deck, and the human never receives the opposing pool. For two players, share the proposed
 invitation code with the other account and confirm exactly the same setup.
 Both players can find their preparation again in My Games. For synchronous
 building, both players agree to start together, before either can view
@@ -22,6 +22,23 @@ as needed without spending personal library slots. Register your selected
 legal deck for each required side. A selected legal version can be
 registered at the end of the agreed build time. An incomplete selection
 blocks play until you agree to extend or cancel.
+
+The deck editor's **My decks** and **Sealed** navigation lets you return to
+any available preparation without changing its pool. Each preparation keeps
+its selected draft, list/table view and filters for the current account
+session. If a draft has unsaved changes, choose Save and switch, Discard, or
+Stay. A failed save keeps the draft open. A running build timer continues
+while you are elsewhere; return through the editor or My Games.
+
+The compact Sealed status bar shows your pool, side, series/build phase,
+remaining synchronous build time, deck size and (for Corporation) agenda
+points. Saving a draft is not registration: the separate action selects a
+version for the deadline, while the single registration action locks a
+legal version. You may withdraw a registration while its build phase still
+allows it. A personal library copy is created only on explicit request.
+Registration reasons and errors appear beside the action in both list and
+table views. An existing personal-library draft cannot prevent an otherwise
+ready Sealed encounter from starting.
 
 While the initial decks are still being built, choose **Cancel preparation**
 to free the storage slot. In a two-player encounter both players must

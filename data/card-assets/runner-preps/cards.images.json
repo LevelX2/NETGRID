@@ -5,8 +5,8 @@
   "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "assetDirectory": "generated-runner-preps",
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
-  "frameSHA256": "d7ca8d459a9993c650e1a7d56f40d03a7326cae1e48a00617a7d71d7da64b9c6",
-  "rendererSHA256": "445b3e113b9235fd47435822f2863a4d5894d9829a2bb1183d665bae1ea0aebe",
+  "frameSHA256": "09f1e7bf439e1b7037402b9d0391597694aa267fd63e2b1fe94b9b628b1e4a41",
+  "rendererSHA256": "17b565c71506638019cfbf29ae7eb6f4fc83d15ce446e4659c7602b6c1efac00",
   "cards": [
     {
       "cardId": 288,
@@ -436,7 +436,7 @@
       "printingId": "onr_v1_085_executive-wiretaps",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "085",
-      "printedSpecSHA256": "8f0bcb1223325e53875610b92a9415944d7176cab35f93b7f3a7142edf4a37fa",
+      "printedSpecSHA256": "6225b689299d6ff89123354ad949aa325ff57423484584b1fb39c595e384aa84",
       "title": {
         "de": "Wanzen in der Chefetage",
         "en": "Executive Wiretaps",
@@ -444,11 +444,11 @@
       },
       "artwork": {
         "file": "art/onr_v1_085_executive-wiretaps.png",
-        "sha256": "88f6de22fc8b8fa47c391cce2f97b71d77575dea74b7462def8132ab4643c4e4"
+        "sha256": "77db08d4c36ab08f6e112a58f1fe290346d976c468b5f5c6c0dc27d0dd367ec8"
       },
       "de": {
-        "file": "generated-runner-preps/onr_v1_085_executive-wiretaps-de-a45d47a77e4f1186.webp",
-        "sha256": "a45d47a77e4f1186c386124efb11f22b73c875c182ec5915cb94be79eb9379a4",
+        "file": "generated-runner-preps/onr_v1_085_executive-wiretaps-de-18ba5e4415f30c7d.webp",
+        "sha256": "18ba5e4415f30c7d966bca172507f2c5a1de7cbb00f85a89e422f884463e67bc",
         "layout": {
           "ruleFont": 36,
           "titleFont": 50.5,
@@ -457,11 +457,11 @@
           "limit": 977,
           "lineCount": 3
         },
-        "byteSize": 547016
+        "byteSize": 424370
       },
       "en": {
-        "file": "generated-runner-preps/onr_v1_085_executive-wiretaps-en-9d322795fc6c0b3f.webp",
-        "sha256": "9d322795fc6c0b3f5f5d4b8e0339e9395cea4c94ffb44d04b17e6ff34c9be593",
+        "file": "generated-runner-preps/onr_v1_085_executive-wiretaps-en-d719d4b53fcf170d.webp",
+        "sha256": "d719d4b53fcf170d1bcd4fbc597a40d30db1638cece030cedc49e8eed12530a9",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -470,12 +470,12 @@
           "limit": 977,
           "lineCount": 3
         },
-        "byteSize": 544576
+        "byteSize": 423760
       },
       "fr": {
-        "file": "generated-runner-preps/onr_v1_085_executive-wiretaps-fr-f26217be01a76d5b.webp",
-        "sha256": "f26217be01a76d5bebc45807fa70f1bd38f70e8dcd02086aa27791a0350e448a",
-        "byteSize": 537300
+        "file": "generated-runner-preps/onr_v1_085_executive-wiretaps-fr-1f7bfb91052cc4fe.webp",
+        "sha256": "1f7bfb91052cc4fec682a6849f0f082ac218e112e80c13db4f5c01f871004b33",
+        "byteSize": 423874
       }
     },
     {
@@ -1282,7 +1282,7 @@
       "printingId": "onr_v1_103_organ-donor",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "103",
-      "printedSpecSHA256": "06c446fa7815cc251f45cd8f47821a44546e57852d2196098a0a6cf1f95407fb",
+      "printedSpecSHA256": "a894691256cd40e9ff3a324717c6a906ee9b392e35f75bee760ba434bbb70cfc",
       "title": {
         "de": "Organspender",
         "en": "Organ Donor",
@@ -1290,11 +1290,11 @@
       },
       "artwork": {
         "file": "art/onr_v1_103_organ-donor.png",
-        "sha256": "258539e203b7ddcd5169a72df6b55519eab03053515972989c607a1f954775ab"
+        "sha256": "5eb796d7ad505fec5ab2eebc61fdf23e1abe00a03b1d8d54c25e15292c3a1dc6"
       },
       "de": {
-        "file": "generated-runner-preps/onr_v1_103_organ-donor-de-f6f4e0aff2fb66a6.webp",
-        "sha256": "f6f4e0aff2fb66a6e187a344e1d5d0d9dae70c9bf04d72e194edb4f3535784cb",
+        "file": "generated-runner-preps/onr_v1_103_organ-donor-de-8baf74358eeec0f0.webp",
+        "sha256": "8baf74358eeec0f076bb6c1de5d12f2d8c245a322c48b86df49aac99bbad2e28",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1303,11 +1303,11 @@
           "limit": 977,
           "lineCount": 4
         },
-        "byteSize": 512290
+        "byteSize": 560560
       },
       "en": {
-        "file": "generated-runner-preps/onr_v1_103_organ-donor-en-df31bdaa485fd2b9.webp",
-        "sha256": "df31bdaa485fd2b91db066e1f54b5b489f694cedde8537ba22d3b7ddb0f3bd7b",
+        "file": "generated-runner-preps/onr_v1_103_organ-donor-en-dae6824e3138ab4d.webp",
+        "sha256": "dae6824e3138ab4d42b4beffa2516f317f1c8bbcae99bb31cf0b2a155c4d6ab9",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1316,12 +1316,12 @@
           "limit": 977,
           "lineCount": 4
         },
-        "byteSize": 510478
+        "byteSize": 558776
       },
       "fr": {
-        "file": "generated-runner-preps/onr_v1_103_organ-donor-fr-f0c951aa1be4e24d.webp",
-        "sha256": "f0c951aa1be4e24dc0c71412c3f3bd427b5af8c770d9781a9655f6f9fbb95d35",
-        "byteSize": 501268
+        "file": "generated-runner-preps/onr_v1_103_organ-donor-fr-37354f42445d75f7.webp",
+        "sha256": "37354f42445d75f72ab7ec7de54b9ec5accc3aa4691d53bdda75582817f9d51f",
+        "byteSize": 555506
       }
     },
     {
@@ -1893,7 +1893,7 @@
       "printingId": "onr_v1_116_total-genetic-retrofit",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "116",
-      "printedSpecSHA256": "41a5781668c90da03dfdaabf2284392ed77636cce29cba791ef05a2f90ecaaca",
+      "printedSpecSHA256": "c26999cdb79d3fde7122f170b2597f220dc59f6f6867fbfa0354ad6cf1666e22",
       "title": {
         "de": "Genetische Rundumerneuerung",
         "en": "Total Genetic Retrofit",
@@ -1901,11 +1901,11 @@
       },
       "artwork": {
         "file": "art/onr_v1_116_total-genetic-retrofit.png",
-        "sha256": "c0e55e85376b4a82551fc5300d5f8ee8308753f127362ea74229c74416c882a2"
+        "sha256": "450aa31864ba6dbde2686838d26f75407e21a50023d5caa7a651d373aa2798f3"
       },
       "de": {
-        "file": "generated-runner-preps/onr_v1_116_total-genetic-retrofit-de-47c6336003ea23c6.webp",
-        "sha256": "47c6336003ea23c64b83957a4c75c1b36070e488545fa4ee1306d8c7e177149a",
+        "file": "generated-runner-preps/onr_v1_116_total-genetic-retrofit-de-e29a8e17196542ad.webp",
+        "sha256": "e29a8e17196542adf8c65b90a339140b4833bbc7d06b5558775dacbeb9443ed3",
         "layout": {
           "ruleFont": 36,
           "titleFont": 39,
@@ -1914,11 +1914,11 @@
           "limit": 977,
           "lineCount": 3
         },
-        "byteSize": 507372
+        "byteSize": 529886
       },
       "en": {
-        "file": "generated-runner-preps/onr_v1_116_total-genetic-retrofit-en-f27030a4214734fc.webp",
-        "sha256": "f27030a4214734fc655ae0af8ef3ecfb1601e3fa72f0297b0dcdd4d68a49218e",
+        "file": "generated-runner-preps/onr_v1_116_total-genetic-retrofit-en-42ee7e2828f2f471.webp",
+        "sha256": "42ee7e2828f2f47159c3fc6d2527117fe9d7143d90b4d2e507ab3edb517e1861",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1927,12 +1927,12 @@
           "limit": 977,
           "lineCount": 3
         },
-        "byteSize": 507372
+        "byteSize": 528568
       },
       "fr": {
-        "file": "generated-runner-preps/onr_v1_116_total-genetic-retrofit-fr-1f1cb4b2105dd4e9.webp",
-        "sha256": "1f1cb4b2105dd4e91cff9ec888cdd4297c05c1ccba357151fe700222cbd234b9",
-        "byteSize": 510020
+        "file": "generated-runner-preps/onr_v1_116_total-genetic-retrofit-fr-9b92e0f2f149096f.webp",
+        "sha256": "9b92e0f2f149096fa69205b3b257501605e00c3e335cde35f6e7d46f745a86ed",
+        "byteSize": 528436
       }
     },
     {

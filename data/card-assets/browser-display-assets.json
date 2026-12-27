@@ -339,8 +339,8 @@
         "localizedTitle": "Zweigniederlassung",
         "rendered": {
           "full": "rendered/full/onr_v1_218_subsidiary-branch.webp",
-          "fullByteSize": 515914,
-          "fullSha256": "67d69b4722b8d852d153397cfcd12f7067cca4549115ec9f0a37419a338f4e37"
+          "fullByteSize": 533472,
+          "fullSha256": "aa49b976626722a20e816352db1b80ed30acd6132426e82017f53312a568c49a"
         }
       },
       {
@@ -460,8 +460,8 @@
         "localizedTitle": "Codeleiche",
         "rendered": {
           "full": "rendered/full/onr_v1_229_code-corpse.webp",
-          "fullByteSize": 506570,
-          "fullSha256": "b0109f8e3825663241bebd4b723b7e7f53ed72abaa579a1675a7fc93442029ec"
+          "fullByteSize": 582540,
+          "fullSha256": "f7107aadd3836a84bc8fd9adcd45b82cf0805f1546c0c058c04da65d77544012"
         }
       },
       {
@@ -526,8 +526,8 @@
         "localizedTitle": "Daten-Naga",
         "rendered": {
           "full": "rendered/full/onr_v1_235_data-naga.webp",
-          "fullByteSize": 570040,
-          "fullSha256": "0e0d1900cb65122f0e1d49ef4bb021fcfec9ae8338556a638b2a7575f215c9cd"
+          "fullByteSize": 335264,
+          "fullSha256": "7cc4274114f231966c2c0ca04c04882eab82b5edfda6d15b887efa5ad549936c"
         }
       },
       {
@@ -1439,8 +1439,8 @@
         "localizedTitle": "Wahrheitsoptimierung",
         "rendered": {
           "full": "rendered/full/onr_v1_318_department-of-truth-enhancement.webp",
-          "fullByteSize": 543412,
-          "fullSha256": "f812378852a1b64dcf3535e6b811d48ce0cc6861adff0b8f4243b492f4885223"
+          "fullByteSize": 591228,
+          "fullSha256": "8f1670c43f1b30df1c38a8a293cdc53c89281536c294e2615458bccf6f0d7c40"
         }
       },
       {
@@ -1538,8 +1538,8 @@
         "localizedTitle": "Ich hab einen Stein",
         "rendered": {
           "full": "rendered/full/onr_v1_327_i-got-a-rock.webp",
-          "fullByteSize": 564744,
-          "fullSha256": "c44edb3e26e52537487e8c08ad69a7839d0f4bbba21ceaa0afb512cab0363432"
+          "fullByteSize": 435294,
+          "fullSha256": "8f7fa300c924ec2b88a30e10d5b89ff743085156a7f39986749591cd7bc6e7ec"
         }
       },
       {
@@ -1560,8 +1560,8 @@
         "localizedTitle": "Investmentgesellschaft",
         "rendered": {
           "full": "rendered/full/onr_v1_329_investment-firm.webp",
-          "fullByteSize": 453862,
-          "fullSha256": "1372e36542fa43daeea1b26f1412ac969fac5156c616c156c99db487ce658c32"
+          "fullByteSize": 567278,
+          "fullSha256": "c1ba85f24731128b6e71ca257398f6e627dee99fb405df8449e39ac6dc2a18a0"
         }
       },
       {
@@ -1725,8 +1725,8 @@
         "localizedTitle": "Spinn®-PR-Agentur",
         "rendered": {
           "full": "rendered/full/onr_v1_344_spinn-public-relations.webp",
-          "fullByteSize": 539646,
-          "fullSha256": "94d5313711661acc6a2819e19df5a9f84c2950360c89eaca3533b033d9c5ed36"
+          "fullByteSize": 569626,
+          "fullSha256": "dbcc101c9f4f5e0d384aeaa2c28af43fed17590588ac6df002800f9abd9c9496"
         }
       },
       {
@@ -1791,8 +1791,8 @@
         "localizedTitle": "Veraltete Schnittstellenroutinen",
         "rendered": {
           "full": "rendered/full/onr_v1_350_antiquated-interface-routines.webp",
-          "fullByteSize": 605674,
-          "fullSha256": "36d94aea12b35030ac99c682ee8e9b9ee6878dc6584860bf91ead9b6feb1fdd4"
+          "fullByteSize": 653024,
+          "fullSha256": "c678a0b22f5bc61dc6a3befa50401c92d86ffa7575b127b90ce4cfd90662a59a"
         }
       },
       {
@@ -2110,8 +2110,8 @@
         "localizedTitle": "Markierte Konten",
         "rendered": {
           "full": "rendered/full/onr_proteus_005_marked-accounts.webp",
-          "fullByteSize": 561592,
-          "fullSha256": "4526f3bfce8096fdf70f4080ee947431369adc50a1c5eb54ba4a6eaa3e033e94"
+          "fullByteSize": 605248,
+          "fullSha256": "28ad2b2eab1c9d97f447e840ee1352175ec74268d25a02a7fdb5752747148f57"
         }
       },
       {
@@ -2319,8 +2319,8 @@
         "localizedTitle": "Torhüter",
         "rendered": {
           "full": "rendered/full/onr_proteus_024_gatekeeper.webp",
-          "fullByteSize": 410372,
-          "fullSha256": "b75919bb0d8993bc2380074ac4d02832a4f0a61225ba8ec02d6f0243d4543b2a"
+          "fullByteSize": 548958,
+          "fullSha256": "c485bd47461a854166d477e1a56191dc9909ead26b0d1a0d5478c5d53b4bcfbe"
         }
       },
       {
@@ -2550,8 +2550,8 @@
         "localizedTitle": "Ausgedientes Solo-Konstrukt",
         "rendered": {
           "full": "rendered/full/onr_proteus_045_washed-up-solo-construct.webp",
-          "fullByteSize": 526494,
-          "fullSha256": "bc4dacdd323eaa0bace5a920f6c5708069323d82afec511a5c7e3acf4bd77bfc"
+          "fullByteSize": 633008,
+          "fullSha256": "609b98ab7f2dad6c73dd477a66cb0d0965450dbaa8a4fd7ad15f983879ce2704"
         }
       },
       {
@@ -2583,8 +2583,8 @@
         "localizedTitle": "Datensieber",
         "rendered": {
           "full": "rendered/full/onr_proteus_048_data-sifters.webp",
-          "fullByteSize": 576636,
-          "fullSha256": "d94e940b57f855f0fa2164382f0b575351eb5e86372a37cc46bbe684d3666688"
+          "fullByteSize": 651870,
+          "fullSha256": "45b964e15c888714f6fd40a35ff4b190e5e63698b6fa4864b21c6b3d716addca"
         }
       },
       {
@@ -3742,19 +3742,19 @@
               "fr": "Émetteur fantôme"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r16-en-c605682794b80bb8.webp",
-              "sha256": "c605682794b80bb8bcf7591f877aa814772406f568b0499f7848f5f49143d110",
-              "byteSize": 522326
+              "file": "generated-maintenance-window/maintenance_window_mw-r16-en-f0da83f839166588.webp",
+              "sha256": "f0da83f839166588e27fb01404b87788e0a0b96cbb853cf3d88591845e9469b9",
+              "byteSize": 541240
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r16-de-fba474ad4da3f03c.webp",
-              "sha256": "fba474ad4da3f03c73dc26e8bf4306b97159bfbf50aad9a5e732fd24c6d54fa1",
-              "byteSize": 517572
+              "file": "generated-maintenance-window/maintenance_window_mw-r16-de-f58472e7804ac43b.webp",
+              "sha256": "f58472e7804ac43b7ee67014473d58601338450f0cbd9bb679ea1f0d3a023ec1",
+              "byteSize": 534902
             },
             "fr": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r16-fr-92ac33bb3ac7e432.webp",
-              "sha256": "92ac33bb3ac7e4323e4ee64d371adefd8942bb27ac377ff8dd78e33b048923ab",
-              "byteSize": 509452
+              "file": "generated-maintenance-window/maintenance_window_mw-r16-fr-18c5d558660b9cd3.webp",
+              "sha256": "18c5d558660b9cd3ff1be04e966b1bc7f4157ff3387923d54d8b54dee2bd009e",
+              "byteSize": 534944
             }
           },
           {
@@ -4726,19 +4726,19 @@
               "fr": "Dans cet ordre"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r31-en-b9de2722a8329cc9.webp",
-              "sha256": "b9de2722a8329cc9041c7503376f6fadad0a7464678275d515bca43532031031",
-              "byteSize": 557314
+              "file": "generated-maintenance-window/maintenance_window_mw-r31-en-7a18e6f644aaf3bd.webp",
+              "sha256": "7a18e6f644aaf3bdb458985fb4caab14d8bc81ebb3d48164a83ee04a61fbd187",
+              "byteSize": 541866
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r31-de-2e70b0455fb12b58.webp",
-              "sha256": "2e70b0455fb12b58a08750fbe5221c2b0dd53a9bf29804bb7493fceb330de216",
-              "byteSize": 556596
+              "file": "generated-maintenance-window/maintenance_window_mw-r31-de-a07ab4b1da8ff7e0.webp",
+              "sha256": "a07ab4b1da8ff7e01f690d99c760cbae0d321bf76709cc4615ffee4274c1f5f7",
+              "byteSize": 541356
             },
             "fr": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r31-fr-1f7b963e1c99ffe0.webp",
-              "sha256": "1f7b963e1c99ffe05eb761de4c30cc985fd4fa9cb287bd67f11f79645dcbd339",
-              "byteSize": 558916
+              "file": "generated-maintenance-window/maintenance_window_mw-r31-fr-c070802c5544abd4.webp",
+              "sha256": "c070802c5544abd4d6c5c788dd0317593ad3f5aa2d029a29b71687198d0b1dff",
+              "byteSize": 540172
             }
           },
           {
@@ -4990,19 +4990,19 @@
               "fr": "Tant qu’on y est"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c37-en-0f977141f481a47f.webp",
-              "sha256": "0f977141f481a47fc9277ecafb57ca1d8da0996b8e2e1d308be47aa3d38911d5",
-              "byteSize": 657348
+              "file": "generated-maintenance-window/maintenance_window_mw-c37-en-5dbbec3342adcc5a.webp",
+              "sha256": "5dbbec3342adcc5adbef5cf9f2289e98d72dd018adb1bb4c751a466a983f8682",
+              "byteSize": 622130
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c37-de-ca4ceaa228934d3f.webp",
-              "sha256": "ca4ceaa228934d3fac00a0219fddc79c9306b5994d62e90ebb5c3db7c8ecc8bd",
-              "byteSize": 660246
+              "file": "generated-maintenance-window/maintenance_window_mw-c37-de-e7ba367ffe6cfff3.webp",
+              "sha256": "e7ba367ffe6cfff31fa6bc7d476ab0aa0372f7526f9dff35b5b7cf7de064afa1",
+              "byteSize": 625054
             },
             "fr": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c37-fr-a494e028c5b47ad6.webp",
-              "sha256": "a494e028c5b47ad6a3dffba257002b350ba84c2dc21808ce2b1d5ee5c97829c2",
-              "byteSize": 681308
+              "file": "generated-maintenance-window/maintenance_window_mw-c37-fr-ac3c724e24626334.webp",
+              "sha256": "ac3c724e246263345c08a5f076557751769d1d9c78c5a3b3b246a180a18f0559",
+              "byteSize": 639038
             }
           },
           {
@@ -5518,19 +5518,19 @@
               "fr": "Juste un petit service"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r48-en-b4be2064a2d5e90d.webp",
-              "sha256": "b4be2064a2d5e90db605aed74b31cccf32cdd4dee0c652317c5234b5172afae0",
-              "byteSize": 606602
+              "file": "generated-maintenance-window/maintenance_window_mw-r48-en-8a68dfff92177e36.webp",
+              "sha256": "8a68dfff92177e3617606aa64a96d2ba8c5b44607e99d9deff769b26c432a1c3",
+              "byteSize": 578986
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r48-de-5fe66c071abd1371.webp",
-              "sha256": "5fe66c071abd137186d3aa645766f8a7a186dfd723638c597a38c6b8f6043567",
-              "byteSize": 604616
+              "file": "generated-maintenance-window/maintenance_window_mw-r48-de-29389a69a0e1ad28.webp",
+              "sha256": "29389a69a0e1ad28470b4386610925185a6bd864bab32d505c647d304d0c9012",
+              "byteSize": 577216
             },
             "fr": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r48-fr-16e64d8d780b80e9.webp",
-              "sha256": "16e64d8d780b80e91fbef44596988b0d616a4649600f04996be7b896cdf1c06b",
-              "byteSize": 611852
+              "file": "generated-maintenance-window/maintenance_window_mw-r48-fr-c4dd8f483f6ded19.webp",
+              "sha256": "c4dd8f483f6ded19cf022cf6ad6c181214f3200ba2c7a8bfc1fd94c9eaf9cf83",
+              "byteSize": 580776
             }
           },
           {
@@ -6694,19 +6694,19 @@
               "fr": "Où est la livraison ?"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r74-en-8c9ff5dfb5d6ef23.webp",
-              "sha256": "8c9ff5dfb5d6ef23d81c2aa0bfad87f6a702e132f0f4f9e93f234aaa4eda5785",
-              "byteSize": 543986
+              "file": "generated-maintenance-window/maintenance_window_mw-r74-en-69204d7482185593.webp",
+              "sha256": "69204d74821855934bc90c609c3376322349ad3af4bf7dbe116042689b11e0e6",
+              "byteSize": 623214
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r74-de-5289388746e29f2d.webp",
-              "sha256": "5289388746e29f2d328bd1439026dcb5fc25c4dafffb00c1ac44eceb7034fa23",
-              "byteSize": 551680
+              "file": "generated-maintenance-window/maintenance_window_mw-r74-de-1b8a499d1e3e5f46.webp",
+              "sha256": "1b8a499d1e3e5f46b7726e00388c80bcaec2babc34b69129c0c917b89b6c7e30",
+              "byteSize": 636654
             },
             "fr": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r74-fr-f3759470bf53c979.webp",
-              "sha256": "f3759470bf53c9795a734291f22d2bf3efa98f9114f4ae2a1de99713794f48ec",
-              "byteSize": 551970
+              "file": "generated-maintenance-window/maintenance_window_mw-r74-fr-947a32eb62bf6001.webp",
+              "sha256": "947a32eb62bf600138e6f3dcb80e639027e30f5a63db6adae4472f5b96b56323",
+              "byteSize": 633160
             }
           },
           {
@@ -7054,19 +7054,19 @@
               "fr": "Bourse de liquidation"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c83-en-fdb8005989912c74.webp",
-              "sha256": "fdb8005989912c7489011a9285071b03c3380f57bb4ff2256a3b542d3afa7a65",
-              "byteSize": 523308
+              "file": "generated-maintenance-window/maintenance_window_mw-c83-en-72d17e22e2dd3c22.webp",
+              "sha256": "72d17e22e2dd3c22ed338ee7504b5ddf70863077cec0982870df133d238dd962",
+              "byteSize": 635376
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c83-de-001c5a14f02b806e.webp",
-              "sha256": "001c5a14f02b806efa66a3b1e3c0de82842f6b4d85073c267871b30eff5b3ebd",
-              "byteSize": 521514
+              "file": "generated-maintenance-window/maintenance_window_mw-c83-de-43276fb8664e6154.webp",
+              "sha256": "43276fb8664e6154b6067530101c9227ecb6d870061d7e4b2cb76171dd1cfc29",
+              "byteSize": 633228
             },
             "fr": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c83-fr-570cae6be1d932dc.webp",
-              "sha256": "570cae6be1d932dc696a8296d0c24140e33c257271da0a1a1461edfb7cce30cf",
-              "byteSize": 523424
+              "file": "generated-maintenance-window/maintenance_window_mw-c83-fr-5fdd4e29a1b68322.webp",
+              "sha256": "5fdd4e29a1b683227cf40ca0fbb4f6c8660f577842498991f36ded1425bfc09c",
+              "byteSize": 629712
             }
           },
           {
@@ -7150,19 +7150,19 @@
               "fr": "Lazarus IX"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r81-en-378f38aa5f0308e9.webp",
-              "sha256": "378f38aa5f0308e926d61365f162d98e4507380d171cd54a59a7ab84c89c5649",
-              "byteSize": 605188
+              "file": "generated-maintenance-window/maintenance_window_mw-r81-en-5fe9f983709db2cf.webp",
+              "sha256": "5fe9f983709db2cf3b8760bac3d1c37ab6fd911a644f2bf1a81145498cc856cc",
+              "byteSize": 645832
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r81-de-00d52f73565e3866.webp",
-              "sha256": "00d52f73565e3866a273a30679eef338084f48d257f6364001ae43d92efccc9c",
-              "byteSize": 603232
+              "file": "generated-maintenance-window/maintenance_window_mw-r81-de-9f27695c0568b621.webp",
+              "sha256": "9f27695c0568b62148e02e276fe89d996b4d725fcecf1a2178f0f7f81d95b353",
+              "byteSize": 642848
             },
             "fr": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r81-fr-9655f47e02e89367.webp",
-              "sha256": "9655f47e02e8936759d3557dd2284ad5db9af8e3f3262005130d7252342cf8a5",
-              "byteSize": 610558
+              "file": "generated-maintenance-window/maintenance_window_mw-r81-fr-8141d71cbf46bc8d.webp",
+              "sha256": "8141d71cbf46bc8de68ef9511dd15fbb5e67b3c1b9436a252e1853ce7a86ed37",
+              "byteSize": 643424
             }
           },
           {
@@ -7976,19 +7976,19 @@
               "fr": "Palissade"
             },
             "en": {
-              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c034-en-6f7def0b1cb6a035.webp",
-              "sha256": "6f7def0b1cb6a0358569d5217635f527236993b38dc80ea224290a1a17314e19",
-              "byteSize": 664930
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c034-en-f2cbfadd38d33bb7.webp",
+              "sha256": "f2cbfadd38d33bb794ebab482a10db3fce0085dd982621a508d008734d5f7cb7",
+              "byteSize": 301998
             },
             "de": {
-              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c034-de-b2a1d16fade9d5cd.webp",
-              "sha256": "b2a1d16fade9d5cd8bc4850272f5773d2e86ca7999335ece35ad61a6a2708b61",
-              "byteSize": 665452
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c034-de-e03326376cdfc127.webp",
+              "sha256": "e03326376cdfc127c5712fef5af164cd9e97f3d5be112dec442545dd34c366d9",
+              "byteSize": 301586
             },
             "fr": {
-              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c034-fr-9f3720e9f282a7c1.webp",
-              "sha256": "9f3720e9f282a7c16bb951c4d404ab5737026d23196f652f8f7b83540f446ed6",
-              "byteSize": 661918
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c034-fr-0acbb50a0e3f83f4.webp",
+              "sha256": "0acbb50a0e3f83f48324edaf29a41af8d3af9b96f45b4310eacbca7294e8e4a5",
+              "byteSize": 302438
             }
           },
           {
@@ -8336,19 +8336,19 @@
               "fr": "Analyse statistique"
             },
             "en": {
-              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c054-en-a99e916b787051e6.webp",
-              "sha256": "a99e916b787051e60b64339d1a33b0cbfb7966d393bf651cc73834d009fd9398",
-              "byteSize": 586138
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c054-en-a99b623ad0874794.webp",
+              "sha256": "a99b623ad0874794062e7e8377294ff57c7d95803c7ffe13e995560e39e2f77c",
+              "byteSize": 627624
             },
             "de": {
-              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c054-de-131ad796362601c2.webp",
-              "sha256": "131ad796362601c2bef9c482a095a318a2ac3c587317c7bc7c87881128ec1c7a",
-              "byteSize": 589042
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c054-de-de49d0b1d1c86830.webp",
+              "sha256": "de49d0b1d1c86830be28e44eceb82c19292b7b7597795f1d554910d64edf7d7d",
+              "byteSize": 630320
             },
             "fr": {
-              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c054-fr-b9ccd6c2abf3ebdb.webp",
-              "sha256": "b9ccd6c2abf3ebdbf02945721ff4441ae01c179e069ec5d71df0313dba518af1",
-              "byteSize": 588468
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c054-fr-3d2a21b716ff600e.webp",
+              "sha256": "3d2a21b716ff600ea1e9e19792a1ca90abd251a96c87425bcc5e01fb546b15f8",
+              "byteSize": 626042
             }
           },
           {
@@ -9008,19 +9008,19 @@
               "fr": "Ninja"
             },
             "en": {
-              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r012-en-380843c99dc6eb50.webp",
-              "sha256": "380843c99dc6eb50f0bf9f7c84167f4fa3a5779c07f9b4c9c2d117f309bdf162",
-              "byteSize": 474706
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r012-en-cce67a670024d0df.webp",
+              "sha256": "cce67a670024d0dfb4ca6894651112d3c64d08177f5b782f222c488b10277f6c",
+              "byteSize": 453586
             },
             "de": {
-              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r012-de-7aad0b061f34fa8b.webp",
-              "sha256": "7aad0b061f34fa8bb3ec6ec7018febeffd4087b3df32b6b15b5be05c515b396e",
-              "byteSize": 479074
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r012-de-0e8a5ef249ba40d9.webp",
+              "sha256": "0e8a5ef249ba40d9dd5d08f1aa49d2eaab6d25b7b11da83e56cc51fd31511777",
+              "byteSize": 458804
             },
             "fr": {
-              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r012-fr-03bdb68d37625b2f.webp",
-              "sha256": "03bdb68d37625b2f7e4d1bed323879e6c0a1ef0cbb355480f09d66c6e9f94ca5",
-              "byteSize": 468350
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r012-fr-c615b6f4069b575c.webp",
+              "sha256": "c615b6f4069b575c2a92efc1705035846201a6cd3bbdbd7146665b8d5add731b",
+              "byteSize": 453560
             }
           },
           {
@@ -9248,19 +9248,19 @@
               "fr": "Enregistrement électronique"
             },
             "en": {
-              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r024-en-1ac8592e61c8bc6d.webp",
-              "sha256": "1ac8592e61c8bc6d485d8b2b42da9f4352ff584bb1e991c1aafda661621ec049",
-              "byteSize": 579012
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r024-en-fb7c3a0e8b478196.webp",
+              "sha256": "fb7c3a0e8b478196771e2dc24a797b58abaa5de37d840499edc6bc1c8b9195a8",
+              "byteSize": 485358
             },
             "de": {
-              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r024-de-7424da3a64fe2baa.webp",
-              "sha256": "7424da3a64fe2baad5cbee38cef235197e1e166d66e29dacdcb29fbcc4ba9652",
-              "byteSize": 579742
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r024-de-af87acc35e689570.webp",
+              "sha256": "af87acc35e6895708146b0cde0fc528c58565dfe35a82141a0bb7c9460e64ac8",
+              "byteSize": 485628
             },
             "fr": {
-              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r024-fr-ee1f7686a007a56c.webp",
-              "sha256": "ee1f7686a007a56cfc8bbb85ca5606cff77bae7b8a14f8cd744dd40da0f565a3",
-              "byteSize": 578112
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r024-fr-af94388aa3b3cabd.webp",
+              "sha256": "af94388aa3b3cabdf9f2920ffc2c8ba515656d46c81d4c102a08f5451239539f",
+              "byteSize": 483872
             }
           },
           {
@@ -9368,19 +9368,19 @@
               "fr": "Redémarrage à chaud"
             },
             "en": {
-              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r032-en-417267d3bed50ad2.webp",
-              "sha256": "417267d3bed50ad284a0fd1eb1804b18850fd9fee42b6136f3c12b27d85cb883",
-              "byteSize": 570584
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r032-en-2f664fb9372f9432.webp",
+              "sha256": "2f664fb9372f9432029a4f6df49f14d7b568850d15bef68c32f8854a8d80e0ec",
+              "byteSize": 485422
             },
             "de": {
-              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r032-de-4ff7fb93ea5fc1e2.webp",
-              "sha256": "4ff7fb93ea5fc1e2e441888fecf60e8db944901c91224532d67708e756d97fb8",
-              "byteSize": 574594
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r032-de-aa8b62ff0a75e0d9.webp",
+              "sha256": "aa8b62ff0a75e0d9366209ff677075ea67c11228f5e6758b82d620c0f034b858",
+              "byteSize": 489578
             },
             "fr": {
-              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r032-fr-66497096f1f06c29.webp",
-              "sha256": "66497096f1f06c29b3d1d292436080e3dc2c591ced500f6782a9d48b11f6625e",
-              "byteSize": 564984
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r032-fr-59f56563088ead4f.webp",
+              "sha256": "59f56563088ead4fa846e7d7ee7ba9e93bbc4fbc6043a77ec832eb0a0c7b3c77",
+              "byteSize": 488056
             }
           },
           {
@@ -9944,19 +9944,19 @@
               "fr": "Wu, journaliste de la rédaction"
             },
             "en": {
-              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r077-en-0f6f42e6ac2f8194.webp",
-              "sha256": "0f6f42e6ac2f81945776935522913e69a12d0b07c6830653a7e258831dfb778c",
-              "byteSize": 614164
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r077-en-511760ffc7f6d4ad.webp",
+              "sha256": "511760ffc7f6d4ad0c76cb986391e68a4aef4383d329acfae97a32b9eaa7d386",
+              "byteSize": 609118
             },
             "de": {
-              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r077-de-1da33a6c4b86cb04.webp",
-              "sha256": "1da33a6c4b86cb0410ac281b175016778cd54bb978d9ac425579b96ba69fa75b",
-              "byteSize": 617788
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r077-de-2df728730445785d.webp",
+              "sha256": "2df728730445785d24560debc404a2d3f4c132e9cf5a4c571f6fd4dbb8168f7a",
+              "byteSize": 613388
             },
             "fr": {
-              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r077-fr-9ac0627c13703ecb.webp",
-              "sha256": "9ac0627c13703ecb372bbe35da748aa9199f9241dd228aecc0982eec5874da6d",
-              "byteSize": 607600
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r077-fr-f455024e335fe3bb.webp",
+              "sha256": "f455024e335fe3bb3ccb0f2b87fc1f1213d3a69d1d4afcfd6333ec60214921e5",
+              "byteSize": 610316
             }
           },
           {
@@ -10376,19 +10376,19 @@
               "fr": "Victoire illusoire"
             },
             "en": {
-              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r058-en-c8e355bbbd626a73.webp",
-              "sha256": "c8e355bbbd626a731c12b246a13424a51882ab4926c363ba912e4e4a14c1677a",
-              "byteSize": 567768
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r058-en-649915981627f233.webp",
+              "sha256": "649915981627f233b314fd99909c593445183a73a41c27982627eefa7c1695ec",
+              "byteSize": 691248
             },
             "de": {
-              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r058-de-8b52fa07ce1bb379.webp",
-              "sha256": "8b52fa07ce1bb3791eff2d155ba36ba7fc9b130b0c5dcc4ec0f89d52c221b392",
-              "byteSize": 570280
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r058-de-b22d9379d5aa6aa4.webp",
+              "sha256": "b22d9379d5aa6aa47a6356c054e92d1c1cf6616a75d39b2b804d99bcc73cfbdc",
+              "byteSize": 693510
             },
             "fr": {
-              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r058-fr-fb50daf791a1d58b.webp",
-              "sha256": "fb50daf791a1d58bdc9c8c5a982780a2581b644ad8f9151b5c13ebc3a7182fd9",
-              "byteSize": 556386
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r058-fr-96794c4231faae02.webp",
+              "sha256": "96794c4231faae02b8a03da82dd07da2ca1752539c37dd8313bda395245f3c1e",
+              "byteSize": 688636
             }
           },
           {
@@ -11562,19 +11562,19 @@
               "fr": "Petit voyant clignotant"
             },
             "en": {
-              "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c027-en-dc15a4f4867f2d27.webp",
-              "sha256": "dc15a4f4867f2d27dbacc6eca25499c4f2dc9b98a5d963a81c758a1db310d7ab",
-              "byteSize": 484708
+              "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c027-en-a4d72f70ae8c2bdc.webp",
+              "sha256": "a4d72f70ae8c2bdc089f7809e6709122c8008d2dd81565657060a6a7a4690589",
+              "byteSize": 554996
             },
             "de": {
-              "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c027-de-2207083b39e91b1c.webp",
-              "sha256": "2207083b39e91b1c29d661a00d37a7b21f1161f715fe379e8cbd2512beeb945d",
-              "byteSize": 487776
+              "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c027-de-0e3412079e7468ab.webp",
+              "sha256": "0e3412079e7468ab9302d1f958e576cde2073192645a747d50fb4ef583fc8861",
+              "byteSize": 557088
             },
             "fr": {
-              "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c027-fr-3fd57a77f03f77bf.webp",
-              "sha256": "3fd57a77f03f77bf649750bbdb1f5e3915da6558ff9e469fe9d980cd27c89ba9",
-              "byteSize": 481750
+              "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c027-fr-c4b464bbc9ca7123.webp",
+              "sha256": "c4b464bbc9ca7123cc0768b422233d8c82d88b6cc8d8ab985eb54fabee19f18b",
+              "byteSize": 560170
             }
           },
           {
@@ -11706,19 +11706,19 @@
               "fr": "Partitionnement isolé"
             },
             "en": {
-              "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c033-en-c2b61c50afe428a8.webp",
-              "sha256": "c2b61c50afe428a80b9f7fd58d815a465cbe2967d88dd56e59042feba9f2c852",
-              "byteSize": 490496
+              "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c033-en-4e88163193a5287c.webp",
+              "sha256": "4e88163193a5287cb6653f4c92ff9ffe5193d825b63ae1d74e0a97f8c0fff2fb",
+              "byteSize": 595044
             },
             "de": {
-              "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c033-de-804387a184bc4310.webp",
-              "sha256": "804387a184bc4310a9c5ac1a1419f2f60b484afdfa0d220423f2d3abaab4c077",
-              "byteSize": 498134
+              "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c033-de-922b3c6575069a74.webp",
+              "sha256": "922b3c6575069a74a08909bb71aefb791e38b4956cb2fbd9cb0597aa1034d43e",
+              "byteSize": 602300
             },
             "fr": {
-              "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c033-fr-3576ba2e28530e12.webp",
-              "sha256": "3576ba2e28530e12508fccdc3a01a9038cb321c6bf79a86b83fe5fd34733d054",
-              "byteSize": 495162
+              "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c033-fr-bf36f120b8935463.webp",
+              "sha256": "bf36f120b893546344b0c0cd8525305c0d99b6d0e37634c00066c8a4514b8e5a",
+              "byteSize": 593978
             }
           },
           {
@@ -11970,19 +11970,19 @@
               "fr": "Boule de neige en bêta"
             },
             "en": {
-              "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r007-en-18506c064e064795.webp",
-              "sha256": "18506c064e0647954410a362c2df43e8f61bdb9abb46e4301019626545e471b6",
-              "byteSize": 537546
+              "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r007-en-ce283142e0c5f167.webp",
+              "sha256": "ce283142e0c5f1670a09f5575ba819c3a2c85e9ab785bc991ceb14d5d3a8d486",
+              "byteSize": 696138
             },
             "de": {
-              "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r007-de-cce0ce21bb083439.webp",
-              "sha256": "cce0ce21bb08343959c14bdfd9e9ceffaae075214e1b82d2bdeda730febd5238",
-              "byteSize": 539548
+              "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r007-de-0c3bb0b31cbf41bf.webp",
+              "sha256": "0c3bb0b31cbf41bf5a8c544fa451128bd843a96a08c9a8caee057f7c59c737da",
+              "byteSize": 698584
             },
             "fr": {
-              "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r007-fr-eede919915c8b07b.webp",
-              "sha256": "eede919915c8b07b0c088f62038d56d00049bec23527dc3a723b7ec89e941357",
-              "byteSize": 529734
+              "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r007-fr-ff14500d519a8dee.webp",
+              "sha256": "ff14500d519a8dee37b23b2add81e16d4c8c01a10cb109ac6e27642aae12595a",
+              "byteSize": 693166
             }
           },
           {
@@ -12940,19 +12940,19 @@
               "fr": "Dirigeants sur écoute"
             },
             "en": {
-              "file": "generated-runner-preps/onr_v1_085_executive-wiretaps-en-9d322795fc6c0b3f.webp",
-              "sha256": "9d322795fc6c0b3f5f5d4b8e0339e9395cea4c94ffb44d04b17e6ff34c9be593",
-              "byteSize": 544576
+              "file": "generated-runner-preps/onr_v1_085_executive-wiretaps-en-d719d4b53fcf170d.webp",
+              "sha256": "d719d4b53fcf170d1bcd4fbc597a40d30db1638cece030cedc49e8eed12530a9",
+              "byteSize": 423760
             },
             "de": {
-              "file": "generated-runner-preps/onr_v1_085_executive-wiretaps-de-a45d47a77e4f1186.webp",
-              "sha256": "a45d47a77e4f1186c386124efb11f22b73c875c182ec5915cb94be79eb9379a4",
-              "byteSize": 547016
+              "file": "generated-runner-preps/onr_v1_085_executive-wiretaps-de-18ba5e4415f30c7d.webp",
+              "sha256": "18ba5e4415f30c7d966bca172507f2c5a1de7cbb00f85a89e422f884463e67bc",
+              "byteSize": 424370
             },
             "fr": {
-              "file": "generated-runner-preps/onr_v1_085_executive-wiretaps-fr-f26217be01a76d5b.webp",
-              "sha256": "f26217be01a76d5bebc45807fa70f1bd38f70e8dcd02086aa27791a0350e448a",
-              "byteSize": 537300
+              "file": "generated-runner-preps/onr_v1_085_executive-wiretaps-fr-1f7bfb91052cc4fe.webp",
+              "sha256": "1f7bfb91052cc4fec682a6849f0f082ac218e112e80c13db4f5c01f871004b33",
+              "byteSize": 423874
             }
           },
           {
@@ -13372,19 +13372,19 @@
               "fr": "Donneur d’organes"
             },
             "en": {
-              "file": "generated-runner-preps/onr_v1_103_organ-donor-en-df31bdaa485fd2b9.webp",
-              "sha256": "df31bdaa485fd2b91db066e1f54b5b489f694cedde8537ba22d3b7ddb0f3bd7b",
-              "byteSize": 510478
+              "file": "generated-runner-preps/onr_v1_103_organ-donor-en-dae6824e3138ab4d.webp",
+              "sha256": "dae6824e3138ab4d42b4beffa2516f317f1c8bbcae99bb31cf0b2a155c4d6ab9",
+              "byteSize": 558776
             },
             "de": {
-              "file": "generated-runner-preps/onr_v1_103_organ-donor-de-f6f4e0aff2fb66a6.webp",
-              "sha256": "f6f4e0aff2fb66a6e187a344e1d5d0d9dae70c9bf04d72e194edb4f3535784cb",
-              "byteSize": 512290
+              "file": "generated-runner-preps/onr_v1_103_organ-donor-de-8baf74358eeec0f0.webp",
+              "sha256": "8baf74358eeec0f076bb6c1de5d12f2d8c245a322c48b86df49aac99bbad2e28",
+              "byteSize": 560560
             },
             "fr": {
-              "file": "generated-runner-preps/onr_v1_103_organ-donor-fr-f0c951aa1be4e24d.webp",
-              "sha256": "f0c951aa1be4e24dc0c71412c3f3bd427b5af8c770d9781a9655f6f9fbb95d35",
-              "byteSize": 501268
+              "file": "generated-runner-preps/onr_v1_103_organ-donor-fr-37354f42445d75f7.webp",
+              "sha256": "37354f42445d75f72ab7ec7de54b9ec5accc3aa4691d53bdda75582817f9d51f",
+              "byteSize": 555506
             }
           },
           {
@@ -13684,19 +13684,19 @@
               "fr": "Refonte génétique intégrale"
             },
             "en": {
-              "file": "generated-runner-preps/onr_v1_116_total-genetic-retrofit-en-f27030a4214734fc.webp",
-              "sha256": "f27030a4214734fc655ae0af8ef3ecfb1601e3fa72f0297b0dcdd4d68a49218e",
-              "byteSize": 507372
+              "file": "generated-runner-preps/onr_v1_116_total-genetic-retrofit-en-42ee7e2828f2f471.webp",
+              "sha256": "42ee7e2828f2f47159c3fc6d2527117fe9d7143d90b4d2e507ab3edb517e1861",
+              "byteSize": 528568
             },
             "de": {
-              "file": "generated-runner-preps/onr_v1_116_total-genetic-retrofit-de-47c6336003ea23c6.webp",
-              "sha256": "47c6336003ea23c64b83957a4c75c1b36070e488545fa4ee1306d8c7e177149a",
-              "byteSize": 507372
+              "file": "generated-runner-preps/onr_v1_116_total-genetic-retrofit-de-e29a8e17196542ad.webp",
+              "sha256": "e29a8e17196542adf8c65b90a339140b4833bbc7d06b5558775dacbeb9443ed3",
+              "byteSize": 529886
             },
             "fr": {
-              "file": "generated-runner-preps/onr_v1_116_total-genetic-retrofit-fr-1f1cb4b2105dd4e9.webp",
-              "sha256": "1f1cb4b2105dd4e91cff9ec888cdd4297c05c1ccba357151fe700222cbd234b9",
-              "byteSize": 510020
+              "file": "generated-runner-preps/onr_v1_116_total-genetic-retrofit-fr-9b92e0f2f149096f.webp",
+              "sha256": "9b92e0f2f149096fa69205b3b257501605e00c3e335cde35f6e7d46f745a86ed",
+              "byteSize": 528436
             }
           },
           {
@@ -14942,19 +14942,19 @@
               "fr": "Cafard"
             },
             "en": {
-              "file": "generated-runner-programs/onr_v1_013_cockroach-en-b48e1cfe145567fd.webp",
-              "sha256": "b48e1cfe145567fd2efdf3650275a026bde042c89d5de73dae5eb8c348fc223d",
-              "byteSize": 579538
+              "file": "generated-runner-programs/onr_v1_013_cockroach-en-da2aac19d07d1b57.webp",
+              "sha256": "da2aac19d07d1b5722eb3740e1f0c59d46ec3910b9dc29525d46edd9ec92b5df",
+              "byteSize": 375392
             },
             "de": {
-              "file": "generated-runner-programs/onr_v1_013_cockroach-de-0d8c30a5b06a3d97.webp",
-              "sha256": "0d8c30a5b06a3d9704f99145f469ccea4facaaf1e6d1c9433eed3749b10bafb3",
-              "byteSize": 582218
+              "file": "generated-runner-programs/onr_v1_013_cockroach-de-87a9b2d449900283.webp",
+              "sha256": "87a9b2d4499002839a811fa00b9552ccb42f5bea7fae7b65ec1ff4d8791a171a",
+              "byteSize": 376962
             },
             "fr": {
-              "file": "generated-runner-programs/onr_v1_013_cockroach-fr-2b3e61db36e96cb5.webp",
-              "sha256": "2b3e61db36e96cb575afb9d4e7c58928855011e30e6494df7e77ff2f2177dbff",
-              "byteSize": 581182
+              "file": "generated-runner-programs/onr_v1_013_cockroach-fr-70c6a1e0f9dd22e9.webp",
+              "sha256": "70c6a1e0f9dd22e9b8972d456cefe8face60e6c9dc7f98d7e14af0f2a3ccb0bb",
+              "byteSize": 369910
             }
           },
           {
@@ -15086,19 +15086,19 @@
               "fr": "Dropp™"
             },
             "en": {
-              "file": "generated-runner-programs/onr_v1_019_dropp-en-ad55786eb06aa659.webp",
-              "sha256": "ad55786eb06aa6599254c2faa4e77b5430902a4408d415706fe998f196ab5b7b",
-              "byteSize": 288754
+              "file": "generated-runner-programs/onr_v1_019_dropp-en-c5424d3cf84fccd9.webp",
+              "sha256": "c5424d3cf84fccd962fcf8025e14ea571d450c24ebb3328ec08b099a05de9b53",
+              "byteSize": 314020
             },
             "de": {
-              "file": "generated-runner-programs/onr_v1_019_dropp-de-447a199b5478b4b0.webp",
-              "sha256": "447a199b5478b4b0cc9a06ab720dbe12b245c430177a404581fe67fb6d14f46e",
-              "byteSize": 289702
+              "file": "generated-runner-programs/onr_v1_019_dropp-de-6d2c86eb4ed2fd9e.webp",
+              "sha256": "6d2c86eb4ed2fd9e223f287af14a530755863f6c167907bd1017d2992b809855",
+              "byteSize": 316544
             },
             "fr": {
-              "file": "generated-runner-programs/onr_v1_019_dropp-fr-e6eb278de2a0a088.webp",
-              "sha256": "e6eb278de2a0a0884734177948696f8e341a10538c83ee7433c69d36fe97a4cf",
-              "byteSize": 316892
+              "file": "generated-runner-programs/onr_v1_019_dropp-fr-a126cc33261b598e.webp",
+              "sha256": "a126cc33261b598e46c5f607f9e02c5b78bb85f030c41d021cb1ea15091c95eb",
+              "byteSize": 312100
             }
           },
           {
@@ -15494,19 +15494,19 @@
               "fr": "Marteau-piqueur"
             },
             "en": {
-              "file": "generated-runner-programs/onr_v1_036_jackhammer-en-ccb38079a6e202df.webp",
-              "sha256": "ccb38079a6e202df48cc0ac772dbf86bef7ba17bebbe9de1cf50ca9c9696e6a1",
-              "byteSize": 616430
+              "file": "generated-runner-programs/onr_v1_036_jackhammer-en-1bebd676ef846bb9.webp",
+              "sha256": "1bebd676ef846bb9210754dbbf672bcdd97424a887b2641055d619f27fde2cf9",
+              "byteSize": 559614
             },
             "de": {
-              "file": "generated-runner-programs/onr_v1_036_jackhammer-de-6eef3cbe49bed2b5.webp",
-              "sha256": "6eef3cbe49bed2b55b90c3ead1591d3b6c2e7c4654c6ee8e00041970638a292b",
-              "byteSize": 619784
+              "file": "generated-runner-programs/onr_v1_036_jackhammer-de-ed22ff37fb65961a.webp",
+              "sha256": "ed22ff37fb65961aff7b75c47899da0dbc2339496ceba51c4e6a3540a615ca44",
+              "byteSize": 562658
             },
             "fr": {
-              "file": "generated-runner-programs/onr_v1_036_jackhammer-fr-b37f81911b8a33c6.webp",
-              "sha256": "b37f81911b8a33c6715c03aacb7783bef3e286928aa2b9dee74cc112f6933edb",
-              "byteSize": 610432
+              "file": "generated-runner-programs/onr_v1_036_jackhammer-fr-120192ac407e70e6.webp",
+              "sha256": "120192ac407e70e6c4d17362d89aa5e94c1e9afa5b795231eca495ee6fb473ef",
+              "byteSize": 558622
             }
           },
           {
@@ -15782,19 +15782,19 @@
               "fr": "Poltergeist"
             },
             "en": {
-              "file": "generated-runner-programs/onr_v1_048_poltergeist-en-e18d8c4fe7714668.webp",
-              "sha256": "e18d8c4fe77146683e63c26a8e871117aad0d947dda0249479a7e9a117f7efdf",
-              "byteSize": 473388
+              "file": "generated-runner-programs/onr_v1_048_poltergeist-en-87785c153b103da1.webp",
+              "sha256": "87785c153b103da1100c0ee4813f57dcea0ef631b477d36fe16950799cb1ff4c",
+              "byteSize": 501010
             },
             "de": {
-              "file": "generated-runner-programs/onr_v1_048_poltergeist-de-9f8ca849a37132e6.webp",
-              "sha256": "9f8ca849a37132e63b943a0e67cdda835c68513f0809deb101549714741a8395",
-              "byteSize": 472584
+              "file": "generated-runner-programs/onr_v1_048_poltergeist-de-50f226dc7a238dc6.webp",
+              "sha256": "50f226dc7a238dc63d2d051d165eedb708b7b854b71c8110024ecde80654b630",
+              "byteSize": 501184
             },
             "fr": {
-              "file": "generated-runner-programs/onr_v1_048_poltergeist-fr-17212add79585fc4.webp",
-              "sha256": "17212add79585fc4040c8998c6d031d218e9693d906e0455a5430567855c9d9f",
-              "byteSize": 468520
+              "file": "generated-runner-programs/onr_v1_048_poltergeist-fr-49accb21e60f2176.webp",
+              "sha256": "49accb21e60f217611000d20dd64dc2dd5e7b5675743ef328ec86eac6ad28825",
+              "byteSize": 502490
             }
           },
           {
@@ -16382,19 +16382,19 @@
               "fr": "Grimoire du sorcier"
             },
             "en": {
-              "file": "generated-runner-programs/onr_v1_073_wizards-book-en-3b8ba9517a7e356c.webp",
-              "sha256": "3b8ba9517a7e356c60a819228c5619912eeeda1606c7102ada171ce30b7e17a5",
-              "byteSize": 525250
+              "file": "generated-runner-programs/onr_v1_073_wizards-book-en-e560afffae43d5f4.webp",
+              "sha256": "e560afffae43d5f496026eecbec752156faaf93e6337afe19561d105b9a4ad0f",
+              "byteSize": 612358
             },
             "de": {
-              "file": "generated-runner-programs/onr_v1_073_wizards-book-de-898f3f66f8fed1e9.webp",
-              "sha256": "898f3f66f8fed1e98f0853aea791a1000d6db7416eac52eae419d9e69f8f046d",
-              "byteSize": 524502
+              "file": "generated-runner-programs/onr_v1_073_wizards-book-de-49debcf0adf2d1da.webp",
+              "sha256": "49debcf0adf2d1daae84898208ce70f626625169154050c05d6b26c64d395aab",
+              "byteSize": 611650
             },
             "fr": {
-              "file": "generated-runner-programs/onr_v1_073_wizards-book-fr-72ae18f6f993c9cd.webp",
-              "sha256": "72ae18f6f993c9cd0f4185373cb5fc121de088e65c7506b22a4488b81c9ecb10",
-              "byteSize": 520050
+              "file": "generated-runner-programs/onr_v1_073_wizards-book-fr-27ea6043d1f22d57.webp",
+              "sha256": "27ea6043d1f22d57e10e94e069c9728badaf80dd5d852705ba1452bdde98328d",
+              "byteSize": 611988
             }
           },
           {
@@ -16406,19 +16406,19 @@
               "fr": "Ver"
             },
             "en": {
-              "file": "generated-runner-programs/onr_v1_074_worm-en-a1bee28cd65b9f86.webp",
-              "sha256": "a1bee28cd65b9f8612a2b2cfdc970413ee389b4527d793878145d4a0f1021a56",
-              "byteSize": 400558
+              "file": "generated-runner-programs/onr_v1_074_worm-en-8a94fb44329d6fdb.webp",
+              "sha256": "8a94fb44329d6fdb4479531564c2466cd0c6bb9c1a11fe31f9da3fe1bd2bbf9b",
+              "byteSize": 375696
             },
             "de": {
-              "file": "generated-runner-programs/onr_v1_074_worm-de-054aa261b96480fc.webp",
-              "sha256": "054aa261b96480fc043a2248ba24819a776461396268c5eb4eacfb018accd5fb",
-              "byteSize": 401240
+              "file": "generated-runner-programs/onr_v1_074_worm-de-b44de807e78932f3.webp",
+              "sha256": "b44de807e78932f362b55aef235f8b52573e7028c790224e1861a3a76945dc18",
+              "byteSize": 377120
             },
             "fr": {
-              "file": "generated-runner-programs/onr_v1_074_worm-fr-1da3b5201cd63a59.webp",
-              "sha256": "1da3b5201cd63a595e813389fcae9b94b13c59232bbee807f97ce6b554b59c7f",
-              "byteSize": 419916
+              "file": "generated-runner-programs/onr_v1_074_worm-fr-194400d8a20b7aa5.webp",
+              "sha256": "194400d8a20b7aa56b90dee1449ae0f6738394836cfc2bf43053e8465b55d72d",
+              "byteSize": 373560
             }
           },
           {
@@ -17808,19 +17808,19 @@
               "fr": "Puce mémoire WuTech"
             },
             "en": {
-              "file": "generated-runner-hardware/onr_v1_145_wutech-mem-chip-en-f38b4d1c04a191d1.webp",
-              "sha256": "f38b4d1c04a191d19e473cf45c3f9226cbc98f6af64f997608aa12d1d15d5e17",
-              "byteSize": 527770
+              "file": "generated-runner-hardware/onr_v1_145_wutech-mem-chip-en-1b45ae550dafe6d3.webp",
+              "sha256": "1b45ae550dafe6d32226ed3d5e56190cd9f114899d352ab3a6a5ae06045f9a76",
+              "byteSize": 373656
             },
             "de": {
-              "file": "generated-runner-hardware/onr_v1_145_wutech-mem-chip-de-254f7abaccbcb35b.webp",
-              "sha256": "254f7abaccbcb35b066d9f46ba8c80352eaf21c046890389cfcb13145c118924",
-              "byteSize": 526766
+              "file": "generated-runner-hardware/onr_v1_145_wutech-mem-chip-de-e95570a0ccfd2cc7.webp",
+              "sha256": "e95570a0ccfd2cc7933670217f58792d6ad965742ce97f928e794607bf83852f",
+              "byteSize": 372704
             },
             "fr": {
-              "file": "generated-runner-hardware/onr_v1_145_wutech-mem-chip-fr-1265bf89998aa3e1.webp",
-              "sha256": "1265bf89998aa3e1fdc14c80a22e7e72abb47b459ea95febc24926c970a947fc",
-              "byteSize": 526108
+              "file": "generated-runner-hardware/onr_v1_145_wutech-mem-chip-fr-6f6a824c1d97377c.webp",
+              "sha256": "6f6a824c1d97377c576bf4ac28fb97951655ffcc80459ca4a245855ba3c42740",
+              "byteSize": 371006
             }
           },
           {
@@ -17880,19 +17880,19 @@
               "fr": "Cybermodem cortical"
             },
             "en": {
-              "file": "generated-runner-hardware/onr_proteus_134_cortical-cybermodem-en-b08740f8876041f0.webp",
-              "sha256": "b08740f8876041f0512ca5ff0a60f0726cdfbef56900c85c05465cbbbb8312f9",
-              "byteSize": 519780
+              "file": "generated-runner-hardware/onr_proteus_134_cortical-cybermodem-en-80f1b79480a15e34.webp",
+              "sha256": "80f1b79480a15e34a45bee8c1c7429b8e49a802eaf7fd757ccf1e98b57fcbbb8",
+              "byteSize": 503230
             },
             "de": {
-              "file": "generated-runner-hardware/onr_proteus_134_cortical-cybermodem-de-8cd85cb872cde70c.webp",
-              "sha256": "8cd85cb872cde70c563a7ff51207b4d3d35074cb9842de3aa64e6cf6fe8d312b",
-              "byteSize": 517174
+              "file": "generated-runner-hardware/onr_proteus_134_cortical-cybermodem-de-3cf70df412113478.webp",
+              "sha256": "3cf70df4121134781d2122567cdae0c102fac40bd875b5235ecc0afaa530e905",
+              "byteSize": 501522
             },
             "fr": {
-              "file": "generated-runner-hardware/onr_proteus_134_cortical-cybermodem-fr-3935391bcb9fe184.webp",
-              "sha256": "3935391bcb9fe184bbf369025d47cd76e8e6b6709b7bd487180a4e03051b1e66",
-              "byteSize": 511610
+              "file": "generated-runner-hardware/onr_proteus_134_cortical-cybermodem-fr-ce78c07cb0fdcaf6.webp",
+              "sha256": "ce78c07cb0fdcaf6783177c1d92610ef9993a7623d2bd6c0368c9492b7480203",
+              "byteSize": 500180
             }
           },
           {
@@ -18658,19 +18658,19 @@
               "fr": "N.E.T.O."
             },
             "en": {
-              "file": "generated-runner-resources/onr_v1_169_n-e-t-o-en-700ab5847ddc9e0d.webp",
-              "sha256": "700ab5847ddc9e0dc068c6f56ce5c2aea3e5e467ef3cf76eb34d42a0b3d3555c",
-              "byteSize": 640494
+              "file": "generated-runner-resources/onr_v1_169_n-e-t-o-en-79f9cf7ccf0e7f85.webp",
+              "sha256": "79f9cf7ccf0e7f85a733ab7ec8b8904280c089ec59d4d8e91aef33384f21d627",
+              "byteSize": 538368
             },
             "de": {
-              "file": "generated-runner-resources/onr_v1_169_n-e-t-o-de-28f08ddb96f041f2.webp",
-              "sha256": "28f08ddb96f041f2c4a58bceb5cf171c4662728322ba4bc3b17b64463b525ef4",
-              "byteSize": 636266
+              "file": "generated-runner-resources/onr_v1_169_n-e-t-o-de-6b9dff3425d9d480.webp",
+              "sha256": "6b9dff3425d9d480ee399c874bc09eed44041834f96df6d825791af4745c49da",
+              "byteSize": 533954
             },
             "fr": {
-              "file": "generated-runner-resources/onr_v1_169_n-e-t-o-fr-52f3af082c32076f.webp",
-              "sha256": "52f3af082c32076fcd0d1798736ebfcd844b7dd26200aa6d20f53eb2cb33e7fe",
-              "byteSize": 638940
+              "file": "generated-runner-resources/onr_v1_169_n-e-t-o-fr-d5a6e833a1d6d1dd.webp",
+              "sha256": "d5a6e833a1d6d1dd011b0f6335cdf355d9ff4eb67a690908a9cc030427c71d5f",
+              "byteSize": 531928
             }
           },
           {
@@ -19018,19 +19018,19 @@
               "fr": "Conférence des meilleurs Runners"
             },
             "en": {
-              "file": "generated-runner-resources/onr_v1_184_top-runners-conference-en-0b32e30302dd28a1.webp",
-              "sha256": "0b32e30302dd28a16db47842399029781a9234c12eddd9053dc06045d54ad860",
-              "byteSize": 577440
+              "file": "generated-runner-resources/onr_v1_184_top-runners-conference-en-bf597352c25ae842.webp",
+              "sha256": "bf597352c25ae8428d52615677cf635eafa0848fd5d9ab08eed59d1c9e235ded",
+              "byteSize": 612912
             },
             "de": {
-              "file": "generated-runner-resources/onr_v1_184_top-runners-conference-de-c41dcdccf00883f5.webp",
-              "sha256": "c41dcdccf00883f531f0ad4bf4dcbfce4091ef21683c5970ffcdcee77bb165b3",
-              "byteSize": 574768
+              "file": "generated-runner-resources/onr_v1_184_top-runners-conference-de-b49079fa23b3834a.webp",
+              "sha256": "b49079fa23b3834a86c653c8475b11867267fe7a750833d3b380dd3804085ba5",
+              "byteSize": 613498
             },
             "fr": {
-              "file": "generated-runner-resources/onr_v1_184_top-runners-conference-fr-0a4938883cab4bc0.webp",
-              "sha256": "0a4938883cab4bc0814d4d1ec550770b813e08755d9107fb6e27465ca4e0fd4d",
-              "byteSize": 578938
+              "file": "generated-runner-resources/onr_v1_184_top-runners-conference-fr-bb58d56ae2b1c644.webp",
+              "sha256": "bb58d56ae2b1c64450ec262229f19f8b2cbdddc6d3fe3fde95db0f2acb7e63db",
+              "byteSize": 612902
             }
           },
           {
@@ -19900,14 +19900,14 @@
               "fr": "Cadavre de code"
             },
             "en": {
-              "file": "generated-corporation-ice/onr_v1_229_code-corpse-en-651d4196e8f177cd.webp",
-              "sha256": "651d4196e8f177cd37eaab05da662ae2ab873a0b69048a98f1ca37cf1b9bb728",
-              "byteSize": 504722
+              "file": "generated-corporation-ice/onr_v1_229_code-corpse-en-4adda88e81d21ee4.webp",
+              "sha256": "4adda88e81d21ee45c19a48c2a15d54ec96ee20e9e947768cc713d7c3278d39d",
+              "byteSize": 578616
             },
             "fr": {
-              "file": "generated-corporation-ice/onr_v1_229_code-corpse-fr-aa7ccb5fff8f47aa.webp",
-              "sha256": "aa7ccb5fff8f47aa6497049edddeec3ccf1e22ade5475378cef833b96460c24f",
-              "byteSize": 511602
+              "file": "generated-corporation-ice/onr_v1_229_code-corpse-fr-9a1680d6723709cc.webp",
+              "sha256": "9a1680d6723709ccd14ee5c83d01587bd3176ace820e669319de973aeee953b9",
+              "byteSize": 582842
             }
           },
           {
@@ -20014,14 +20014,14 @@
               "fr": "Naga de données"
             },
             "en": {
-              "file": "generated-corporation-ice/onr_v1_235_data-naga-en-eb5dccd9aea7f985.webp",
-              "sha256": "eb5dccd9aea7f985431c1c7573054e102c37b39fbba28c41add9fd1513c93dc0",
-              "byteSize": 567426
+              "file": "generated-corporation-ice/onr_v1_235_data-naga-en-aeb59e8fe6dce842.webp",
+              "sha256": "aeb59e8fe6dce8421c6e319d35479656c72628d5a860ea8af0d8e5dafae3203a",
+              "byteSize": 329300
             },
             "fr": {
-              "file": "generated-corporation-ice/onr_v1_235_data-naga-fr-8e3fc57cf2585ea6.webp",
-              "sha256": "8e3fc57cf2585ea6f14c6da2e49b852ea7b17d80e1080d3447e776b632ec58ec",
-              "byteSize": 573778
+              "file": "generated-corporation-ice/onr_v1_235_data-naga-fr-8ee83d849a2eb3f5.webp",
+              "sha256": "8ee83d849a2eb3f563ea4a3e2415d467574129cfde414c6d14b3b8b34fadfd34",
+              "byteSize": 334926
             }
           },
           {
@@ -21135,14 +21135,14 @@
               "fr": "Gardien du seuil"
             },
             "en": {
-              "file": "generated-corporation-ice/onr_proteus_024_gatekeeper-en-1c1c5c2cb78142c4.webp",
-              "sha256": "1c1c5c2cb78142c4d2419328522d894fa7236441a4fa698a1d0fbe50c835c975",
-              "byteSize": 413450
+              "file": "generated-corporation-ice/onr_proteus_024_gatekeeper-en-63bd5bf4633a0755.webp",
+              "sha256": "63bd5bf4633a0755547d057a6a920235d6bb4b3bf63396eb03da3533dbf993c3",
+              "byteSize": 549476
             },
             "fr": {
-              "file": "generated-corporation-ice/onr_proteus_024_gatekeeper-fr-692a92c65e6507ac.webp",
-              "sha256": "692a92c65e6507ac958229797d6d2bce627e8abd232cc7ef57374b2ccf36c62c",
-              "byteSize": 406632
+              "file": "generated-corporation-ice/onr_proteus_024_gatekeeper-fr-af04d2e33d99ae3d.webp",
+              "sha256": "af04d2e33d99ae3d1962eb8fb81da8b27cb1abff44c01a5cd744c6323711b475",
+              "byteSize": 556492
             }
           },
           {
@@ -21534,14 +21534,14 @@
               "fr": "Réplique d’un solo déchu"
             },
             "en": {
-              "file": "generated-corporation-ice/onr_proteus_045_washed-up-solo-construct-en-992c0b3759ada4c5.webp",
-              "sha256": "992c0b3759ada4c5e15d7a055965acdcd5aa47f8bbef6fa30e57baddf3bc3a87",
-              "byteSize": 523346
+              "file": "generated-corporation-ice/onr_proteus_045_washed-up-solo-construct-en-2568dd632a60677c.webp",
+              "sha256": "2568dd632a60677c17a7f152493767de31d7127387785297a353957a5d06ff7b",
+              "byteSize": 629490
             },
             "fr": {
-              "file": "generated-corporation-ice/onr_proteus_045_washed-up-solo-construct-fr-0421165daccc7ec7.webp",
-              "sha256": "0421165daccc7ec7d98612d830e772ae66906a2ac491de45a5ae84f78881b996",
-              "byteSize": 524752
+              "file": "generated-corporation-ice/onr_proteus_045_washed-up-solo-construct-fr-14a836fd9e67ac50.webp",
+              "sha256": "14a836fd9e67ac50ca8bd3eae92e12254d7afad46dcfef0032b64392eae84f31",
+              "byteSize": 630278
             }
           },
           {
@@ -21962,14 +21962,14 @@
               "fr": "Service d’amélioration de la vérité"
             },
             "en": {
-              "file": "generated-corporation-nodes/onr_v1_318_department-of-truth-enhancement-en-188e99f08abc1d7c.webp",
-              "sha256": "188e99f08abc1d7ccc34848a0481574bf510a86014a28f9c2cfa8e982f504ac0",
-              "byteSize": 539198
+              "file": "generated-corporation-nodes/onr_v1_318_department-of-truth-enhancement-en-92672cf9f3d43fda.webp",
+              "sha256": "92672cf9f3d43fda0cc51889010d1efcfbd08c711c48e384aa32795844849a2a",
+              "byteSize": 587696
             },
             "fr": {
-              "file": "generated-corporation-nodes/onr_v1_318_department-of-truth-enhancement-fr-2dab9d7f5f0390ab.webp",
-              "sha256": "2dab9d7f5f0390abd420648602630d6f57b706a4c636bcde8727971836c1fb18",
-              "byteSize": 534566
+              "file": "generated-corporation-nodes/onr_v1_318_department-of-truth-enhancement-fr-5edaaf211b8ac040.webp",
+              "sha256": "5edaaf211b8ac040694ab60e2e0aa62f5f6214deddca8bd52d6edccc4034b29d",
+              "byteSize": 588342
             }
           },
           {
@@ -22133,14 +22133,14 @@
               "fr": "J’ai eu un caillou"
             },
             "en": {
-              "file": "generated-corporation-nodes/onr_v1_327_i-got-a-rock-en-bede1f5948c3fef5.webp",
-              "sha256": "bede1f5948c3fef544ca2084f0c101d6802230eef0038bd6dbb108c374498fa2",
-              "byteSize": 558010
+              "file": "generated-corporation-nodes/onr_v1_327_i-got-a-rock-en-cc60d025f31531d3.webp",
+              "sha256": "cc60d025f31531d3e9ecab3b7185336a8a2706d4f4c4f8f676c018ef3ab1953b",
+              "byteSize": 428936
             },
             "fr": {
-              "file": "generated-corporation-nodes/onr_v1_327_i-got-a-rock-fr-5d36ad3092db6b3b.webp",
-              "sha256": "5d36ad3092db6b3b2bac468e9af88733d957b9acd654df914933536e02d49815",
-              "byteSize": 561450
+              "file": "generated-corporation-nodes/onr_v1_327_i-got-a-rock-fr-496007ae2dd05f95.webp",
+              "sha256": "496007ae2dd05f9578198f3712afc5843f470391d7186233d5bc9696561bd90a",
+              "byteSize": 430052
             }
           },
           {
@@ -22171,14 +22171,14 @@
               "fr": "Société d’investissement"
             },
             "en": {
-              "file": "generated-corporation-nodes/onr_v1_329_investment-firm-en-2c31da1445de9684.webp",
-              "sha256": "2c31da1445de9684fddb862fb448122821c6462aa1873204df9d61341ce79cc3",
-              "byteSize": 451222
+              "file": "generated-corporation-nodes/onr_v1_329_investment-firm-en-dd81cefffb6485a9.webp",
+              "sha256": "dd81cefffb6485a90ee93d6e43559302627b9c9de460423437e228f5c91a1588",
+              "byteSize": 563778
             },
             "fr": {
-              "file": "generated-corporation-nodes/onr_v1_329_investment-firm-fr-c4102fbeb4ad06ee.webp",
-              "sha256": "c4102fbeb4ad06ee9c7871a9248d8c485de38e8660af58d2a6eb99100719e9e0",
-              "byteSize": 455682
+              "file": "generated-corporation-nodes/onr_v1_329_investment-firm-fr-00f776f3cfe833bc.webp",
+              "sha256": "00f776f3cfe833bcc081af214fd32a8fe4853f8d200ab6d08b4318d68749695a",
+              "byteSize": 564178
             }
           },
           {
@@ -22456,14 +22456,14 @@
               "fr": "Relations publiques Spinn®"
             },
             "en": {
-              "file": "generated-corporation-nodes/onr_v1_344_spinn-public-relations-en-f7738341b9f91eee.webp",
-              "sha256": "f7738341b9f91eee7f2685080e94ea222885920143bdf397619957af742f8819",
-              "byteSize": 537650
+              "file": "generated-corporation-nodes/onr_v1_344_spinn-public-relations-en-d9bc09ad26f52026.webp",
+              "sha256": "d9bc09ad26f52026e8e024b4377f62126e49e275c03995981dc10a9c8be90fe6",
+              "byteSize": 566276
             },
             "fr": {
-              "file": "generated-corporation-nodes/onr_v1_344_spinn-public-relations-fr-a87121c827d8b1b5.webp",
-              "sha256": "a87121c827d8b1b5a50713db55b4de3f42ffa97b5a3793d156dc3b54854dc37b",
-              "byteSize": 531356
+              "file": "generated-corporation-nodes/onr_v1_344_spinn-public-relations-fr-f8675232a9c684d5.webp",
+              "sha256": "f8675232a9c684d53aa77750935b200730597cfbd8c70b3d6c147d7d2d949e46",
+              "byteSize": 565394
             }
           },
           {
@@ -23416,14 +23416,14 @@
               "fr": "Succursale"
             },
             "en": {
-              "file": "generated-corporation-agendas/onr_v1_218_subsidiary-branch-en-11c6b20a6c608d65.webp",
-              "sha256": "11c6b20a6c608d6560f389bdc1222f6167b5679f171275616a9be19972e05e77",
-              "byteSize": 512634
+              "file": "generated-corporation-agendas/onr_v1_218_subsidiary-branch-en-25daaf5617832b82.webp",
+              "sha256": "25daaf5617832b82874767a6c5bfa634df1c5ae02b2cd1efd67f55c563a00e76",
+              "byteSize": 528280
             },
             "fr": {
-              "file": "generated-corporation-agendas/onr_v1_218_subsidiary-branch-fr-8f828225e70fefe1.webp",
-              "sha256": "8f828225e70fefe1a076c9a13c74d71730b1fe67eb3c4c618d9232632e3256e1",
-              "byteSize": 495426
+              "file": "generated-corporation-agendas/onr_v1_218_subsidiary-branch-fr-73b24127f1219272.webp",
+              "sha256": "73b24127f121927292751a4aeba97d27dc5f1dafb96fdc61c1e888daf867bacf",
+              "byteSize": 530728
             }
           },
           {
@@ -23549,14 +23549,14 @@
               "fr": "Comptes surveillés"
             },
             "en": {
-              "file": "generated-corporation-agendas/onr_proteus_005_marked-accounts-en-8d8cf054a0ada71d.webp",
-              "sha256": "8d8cf054a0ada71dc01dc0ab243bb10ebac356517cb26a80a824a44072d87834",
-              "byteSize": 566828
+              "file": "generated-corporation-agendas/onr_proteus_005_marked-accounts-en-de256ca6cdbb1220.webp",
+              "sha256": "de256ca6cdbb1220f9dc470981a6c14442ac1309dfaeb398e022c4a5bfe85598",
+              "byteSize": 606698
             },
             "fr": {
-              "file": "generated-corporation-agendas/onr_proteus_005_marked-accounts-fr-d4f6fa0b18814627.webp",
-              "sha256": "d4f6fa0b18814627d9bb214b033917f34565dae6d1c3564efe77b448022b2ca6",
-              "byteSize": 562556
+              "file": "generated-corporation-agendas/onr_proteus_005_marked-accounts-fr-165a80077d34161d.webp",
+              "sha256": "165a80077d34161db4c7f8b1a89278cc1c72109fc5f0ba23efd9cb37d173bb48",
+              "byteSize": 600370
             }
           },
           {
@@ -23768,14 +23768,14 @@
               "fr": "Routines d’interface vétustes"
             },
             "en": {
-              "file": "generated-corporation-upgrades/onr_v1_350_antiquated-interface-routines-en-bf042c49bd5f4c0a.webp",
-              "sha256": "bf042c49bd5f4c0a083e1c661bdfcb7f4a9aa8d4225814af5998e9adcc4f7684",
-              "byteSize": 604560
+              "file": "generated-corporation-upgrades/onr_v1_350_antiquated-interface-routines-en-8da8cb3db806a6c1.webp",
+              "sha256": "8da8cb3db806a6c1be8658e62730cd4b37b468a2acf2aa9b099c893141653533",
+              "byteSize": 650622
             },
             "fr": {
-              "file": "generated-corporation-upgrades/onr_v1_350_antiquated-interface-routines-fr-3d8a1c09e03df5bb.webp",
-              "sha256": "3d8a1c09e03df5bbd4f3c1fcd2d0dd13fa70773cf5a1b0417334a47a640b50a1",
-              "byteSize": 596552
+              "file": "generated-corporation-upgrades/onr_v1_350_antiquated-interface-routines-fr-b0d0bc8c13a23938.webp",
+              "sha256": "b0d0bc8c13a23938bc74b49c4ef997096a2b2047bf3d0e8e944574bfc80940c6",
+              "byteSize": 653022
             }
           },
           {
@@ -25146,14 +25146,14 @@
               "fr": "Tamiseurs de données"
             },
             "en": {
-              "file": "generated-corporation-operations/onr_proteus_048_data-sifters-en-3a74109d11bb0160.webp",
-              "sha256": "3a74109d11bb0160a354ef06056091faf5720a5099f253ae44f58bae7b2f6f77",
-              "byteSize": 565594
+              "file": "generated-corporation-operations/onr_proteus_048_data-sifters-en-dea33f71fd082414.webp",
+              "sha256": "dea33f71fd08241489189032a701ed8b2ca79e04194d26b9631b6445252aca9f",
+              "byteSize": 638528
             },
             "fr": {
-              "file": "generated-corporation-operations/onr_proteus_048_data-sifters-fr-3ecf6375af315bae.webp",
-              "sha256": "3ecf6375af315bae352416a62b4d5be4b662a978f6d377b541d3ca2b10e12db6",
-              "byteSize": 571126
+              "file": "generated-corporation-operations/onr_proteus_048_data-sifters-fr-36aaf9de1ff9ca5f.webp",
+              "sha256": "36aaf9de1ff9ca5fbe3def067c8546d91d0e1450ea807d6bcdd44cc8901c32cc",
+              "byteSize": 641444
             }
           },
           {

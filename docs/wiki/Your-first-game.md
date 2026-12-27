@@ -1,6 +1,6 @@
 # Your first game
 
-**New to Netrunner?** Read Mateui’s [How to Play Netrunner](https://boardgamegeek.com/thread/736406/guide-how-to-play-netrunner) on BoardGameGeek for the basics of the original card game. To learn by playing, [start a practice game against the AI](#set-up-a-practice-game).
+**New to Netrunner?** Read Mateui’s [How to Play Netrunner](https://boardgamegeek.com/thread/736406/guide-how-to-play-netrunner) on BoardGameGeek for the basics of the original card game. To learn by playing, [start a practice game against the computer](#set-up-a-practice-game).
 
 The Runner steals agendas from the Corp. The Corp installs agendas in remote forts, advances them and scores them. In a standard game, the first side to reach seven agenda points wins. Keep an eye on the cards in your hand as well. If the Runner takes more damage than they have cards to discard, the Corp wins.
 
@@ -8,13 +8,15 @@ The Runner steals agendas from the Corp. The Corp installs agendas in remote for
 
 ## Set up a practice game
 
-1. Open **Play**, choose **Human vs AI** and pick **Runner**. The Corp goes first, so you can see what it protects before you act.
+1. Open **Play**, choose **Human vs Computer** and pick **Runner**. The Corp goes first, so you can see what it protects before you act.
 2. Choose a single game, the **Original Set** and **Unlimited**. Use the suggested standard decks. Open **Deck guide** if available to see what your deck does well.
 3. Select **Create match** and review your opening hand. Look for a way to earn credits and a program that can break ICE. Decide whether to keep the hand.
 
-![Local setup with Human vs AI, Runner, Unlimited and the Original Set selected](https://raw.githubusercontent.com/LevelX2/NETGRID/main/docs/screenshots/en-setup.jpg)
+![Local setup with Human vs Computer, Runner, Unlimited and the Original Set selected](https://raw.githubusercontent.com/LevelX2/NETGRID/main/docs/screenshots/en-setup.jpg)
 
-This example uses a local installation. The public beta requires an account and leaves **AI vs AI** off. You can still practise against the AI on either side.
+This example uses a local installation. The public beta requires an account and leaves **Computer vs Computer** off. You can still practise against the computer on either side.
+
+For a surprise opponent, open **Advanced options**, set **Computer decks** to **Deterministically random** and select **Hide the opposing deck’s name and icon**. You can still check your own deck in the player bar and match details. Oldboy 0.9 is the default Corp bot; Maestro 0.1 is experimental. The Runner-Bot plays the Runner side. For the selected deck, [Deck strategy support](Deck-building.md#deck-strategy-support) distinguishes verified strategy from card playability.
 
 ## Phones, tablets and desktops
 
@@ -60,7 +62,7 @@ second copy of this control in Options.
 | Level         | What happens                                                                                                                                                      |
 | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Off (default) | Play follows the usual automatic flow. Windows with no available action can be skipped.                                                                           |
-| Normal        | Automatic AI advancement pauses. This is the previous window-hold behaviour; it does not conceal whether a response is available.                                 |
+| Normal        | Automatic computer advancement pauses. This is the previous window-hold behaviour; it does not conceal whether a response is available.                                 |
 | Reinforced    | You also explicitly pass or continue at protected reaction windows when there is no other legal action. This helps conceal which hidden responses you could make. |
 
 As the Runner, choose **Go to end of turn** to give up your remaining actions
@@ -99,7 +101,7 @@ Enabling Reinforced also cancels an already selected run auto-pass. Switching
 back does not restart it. Reloading or reconnecting preserves your setting and
 open decisions. Undo restores game actions, while your current preference stays
 in place. Replays use the settings recorded when the actions were played.
-AI-controlled sides and simulations continue using automatic passing.
+Computer-controlled sides and simulations continue using automatic passing.
 
 ## Try the Corp
 
@@ -109,7 +111,9 @@ On your next game, switch sides. Try protecting a central fort and saving enough
 
 ## Invite a friend
 
-Open **Play → Human vs human**. Under **Access**, choose who can join before you click **Create lobby**.
+Open **Play → Human vs Human**. Under **Access**, choose who can join before you click **Create lobby**.
+
+During play, each of you sees only your own deck name and icon. The other player can still see the cards you reveal.
 
 | Access               | Who can join?                                                    | Who can watch?                                            |
 | -------------------- | ---------------------------------------------------------------- | --------------------------------------------------------- |
@@ -121,10 +125,10 @@ New players start with public games, live spectators and replay downloads enable
 
 For public and PIN games, both players choose **Replay for others**. The more restrictive choice applies to the whole series. For example, if you choose **Allow viewing only** and your friend chooses **Allow viewing and downloads**, others can [watch the replay](AI-and-replays.md#review-a-finished-game) but cannot download the gamebook. Your friend’s own preference stays the same for the next game.
 
-![Human vs human setup with Private selected under Access and Create lobby below the deck choices](https://raw.githubusercontent.com/LevelX2/NETGRID/main/docs/screenshots/en-private.jpg)
+![Human vs Human setup with Private selected under Access and Create lobby below the deck choices](https://raw.githubusercontent.com/LevelX2/NETGRID/main/docs/screenshots/en-private.jpg)
 
 On the public beta, both players need an account and a player slot. An invitation link to a game does not create an account. If you want to find an opponent instead, open **Games → Open**. Look for game tags such as **Beginners welcome**.
 
 Check the sides and decks in the lobby. Once both players are ready, the game starts after the countdown. For LAN play, use the [host’s network address](Installation.md#a-home-network).
 
-[Build a deck](Deck-building.md) · [Replays and AI games](AI-and-replays.md) · [Contents](Home.md)
+[Build a deck](Deck-building.md) · [Replays and computer games](AI-and-replays.md) · [Contents](Home.md)

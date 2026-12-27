@@ -27,22 +27,22 @@ Jedes Deck wird als eigene JSON-Datei gespeichert. Der Dateiname basiert auf der
 
 ## Produktverhalten
 
-- Ein Einzelspiel gegen die KI mit expliziter Deckwahl verwendet genau die
+- Ein Einzelspiel gegen den Computer mit expliziter Deckwahl verwendet genau die
   beiden sichtbaren Runner-/Korp-Deckfelder für das Spiel, unabhängig von der
   menschlichen Seite. `features/match-start/deck-selection-payload.ts` bindet
   dieselben validierten Snapshots an beide Teilnehmer. Eine zusätzliche,
-  eingeklappte KI-Deckwahl beeinflusst diesen Einzelspielstart nicht.
-- Bei Mensch gegen KI gilt standardmäßig „Gleiche Decks wie du“. Ein bisheriges
+  eingeklappte Computer-Deckwahl beeinflusst diesen Einzelspielstart nicht.
+- Bei Mensch gegen Computer gilt standardmäßig „Gleiche Decks wie du“. Ein bisheriges
   `selected` ohne eigenes `aiDecks`-Paar gilt ebenfalls als gemeinsame Auswahl.
   Beide Seiten verwenden beim Seitenwechsel dieselben gebundenen Snapshots.
-  Die Deckfelder und die Startprüfung verlangen dafür KI-Spielbarkeit auf
+  Die Deckfelder und die Startprüfung verlangen dafür technische Bot-Spielbarkeit (`aiPlayable`) auf
   beiden Seiten.
-- „Explizit gewählte KI-Decks“ legt beim ersten Auswählen eine getrennte
+- „Explizit gewählte Computer-Decks“ legt beim ersten Auswählen eine getrennte
   Kopie der beiden Deckreferenzen an. Gastprofil und Konto speichern das
-  KI-Paar unabhängig von den Beitrittsfeldern. Bei Serien stehen seine
+  Computer-Deckpaar unabhängig von den Beitrittsfeldern. Bei Serien stehen seine
   Felder direkt unter den eigenen Decks. Eine fehlende oder ungültige Seite
   eines angelegten Paars blockiert den Start mit diesem Paar.
-  Feste und zufällige KI-Richtlinien, KI-Simulationen und menschliche
+  Feste und zufällige Computer-Deckwahl, Computersimulationen und menschliche
   Testkonstellationen bleiben eigene Auswahlen.
 - Eine konkrete Deckwahl wird nach einem Lade-, Kartenpool- oder
   Verfügbarkeitsproblem nicht durch ein anderes persönliches oder ein
@@ -92,12 +92,19 @@ in Listen- und Tischansicht übernimmt Änderungen in den Entwurf. Speichern
 schreibt `iconId` in das lokale Deck oder das Kontodeck. JSON-Export und
 Import erhalten die Wahl. Nur bekannte Motiv-IDs sind gültig.
 
-Die private Momentaufnahme hält die Auswahl beim Start fest. Das Feld
-`deckIcons` der Spielantwort enthält für beide Seiten nur das jeweils
-gespielte Symbol. Ein Standarddeck ist daran unter Umständen erkennbar.
-Die übrigen Decks eines Spielers bleiben privat. Bei einem Seitenwechsel
-folgt das Symbol dem zugewiesenen Deck, das Porträt der Person. Die
-Symbolwahl fließt weder in `deckHash` noch in den Engine-Zustand ein.
+Die private Momentaufnahme hält die Auswahl beim Start fest. Da das Motiv
+ein Standarddeck verraten kann, enthält `ApiSidePayload.deckIcons` nur die
+für den Empfänger sichtbaren Seiten. Jeder Spieler erhält sein eigenes
+Symbol. Für ein menschliches Gegenüber fehlen Symbol, Deckname und
+Standarddeck-ID. Bei einem Computergegner entscheidet die
+[Startoption](../ui/options-defaults.md#ki-bei-spielstart) gemeinsam über
+das Symbol, `deckMetadata.opponent.deckName` und `aiOpponentStandardDeckId`.
+Bei Computer gegen Computer bleiben beide gespielten Decks sichtbar.
+
+Die Projektion in `buildSidePayload` gilt auch bei Wiederverbindung.
+Bei einem Seitenwechsel folgt das Symbol dem zugewiesenen Deck, das Porträt
+der Person. Die Symbolwahl fließt weder in `deckHash` noch in den
+Engine-Zustand ein.
 
 ## Bearbeitungsstände im Browser
 

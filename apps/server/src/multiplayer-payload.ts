@@ -68,15 +68,21 @@ export function playerSlotForSession(
     : "player_b";
 }
 
-// Project only the motif of each assigned snapshot, never the unused deck pair.
-function matchDeckIcons(record: StoredMatch): Pick<SidePayload, "deckIcons"> {
-  const runner = assignedDeckSnapshot(record,"runner");
-  const corp = assignedDeckSnapshot(record,"corp");
-  if (!runner || !corp) return {};
+// Standard motifs identify decks just as their names do.
+function matchDeckIcons(
+  record: StoredMatch,
+  side: Side,
+  visibleOpponent: Side | undefined,
+): Pick<SidePayload, "deckIcons"> {
+  const own = assignedDeckSnapshot(record, side);
+  if (!own) return {};
+  const opponent = visibleOpponent && assignedDeckSnapshot(record, visibleOpponent);
   return {
     deckIcons: {
-      runner: deckIconFor(runner.sourceDeckId, runner.iconId),
-      corp: deckIconFor(corp.sourceDeckId, corp.iconId),
+      [side]: deckIconFor(own.sourceDeckId, own.iconId),
+      ...(visibleOpponent && opponent && {
+        [visibleOpponent]: deckIconFor(opponent.sourceDeckId, opponent.iconId),
+      }),
     },
   };
 }
@@ -138,6 +144,7 @@ export function buildSidePayload(
   if (!record.gameState) throw new Error("match_not_active");
   const opponentSide = opposite(side);
   const opponentIsAi = deps.isAiSide(opponentSide);
+  const showOpponentDeck = opponentIsAi && !record.match.hideAiDeck;
   const eventTail = visibleEventTail(record, (event) =>
     chronicleEventWithoutAiDebug(redactPublicEventForSide(event, side)),
   );
@@ -151,23 +158,18 @@ export function buildSidePayload(
     ...(deps.ownDeckGuideRef
       ? { ownDeckGuideRef: { ...deps.ownDeckGuideRef } }
       : {}),
-    ...(engineView.deckMetadata
+    ...(showOpponentDeck && engineView.deckMetadata && record.gameState.deckMetadata
       ? {
           deckMetadata: {
             ...engineView.deckMetadata,
             opponent: {
               ...engineView.deckMetadata.opponent,
-              ...(opponentIsAi && record.gameState.deckMetadata
-                ? {
-                    deckName:
-                      record.gameState.deckMetadata[opponentSide].deckName,
-                  }
-                : {}),
+              deckName: record.gameState.deckMetadata[opponentSide].deckName,
             },
           },
         }
       : {}),
-    ...(deps.aiOpponentStandardDeckId && opponentIsAi
+    ...(showOpponentDeck && deps.aiOpponentStandardDeckId
       ? { aiOpponentStandardDeckId: deps.aiOpponentStandardDeckId }
       : {}),
     publicEvents: eventTail,
@@ -224,7 +226,7 @@ export function buildSidePayload(
     side,
     playerView,
     ...(cardOrders && Object.keys(cardOrders).length > 0 ? { cardOrders } : {}),
-    ...matchDeckIcons(record),
+    ...matchDeckIcons(record, side, showOpponentDeck ? opponentSide : undefined),
     ...(ownPortraitId && ownName && {
       ownPortrait: { portraitId: ownPortraitId, displayName: ownName },
     }),

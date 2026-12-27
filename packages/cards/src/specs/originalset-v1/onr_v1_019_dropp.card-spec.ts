@@ -12,16 +12,19 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "[0]: Break all subroutines of a piece of ice, and end the run.\n\n[1]: +1 strength.",
+    flavorText: "Halfway down,\nI remembered the password.",
     localizations: {
       fr: {
         title: "Dropp™",
         rulesText:
           "[0]: Neutralisez toutes les routines d’une glace et mettez fin au piratage.\n\n[1]: +1 en force.",
+        flavorText: "À mi-chemin, le mot de passe m’est revenu.",
       },
       de: {
         title: "Absprung",
         rulesText:
           "[0]: Breche alle Subroutinen eines ICE und beende den Run.\n\n[1]: +1 Stärke.",
+        flavorText: "Im freien Fall fiel mir\ndas Passwort wieder ein.",
       },
     },
   },

@@ -79,9 +79,14 @@ it.each(["de", "en", "fr"] as const)(
             (item) =>
               item.cardDefinitionId === LEASING && item.category === "economy",
           );
-          expect(income).toHaveLength(1);
-          expect(income[0]!.title).toContain(title);
-          expect(income[0]!.title).toContain(String(amount));
+          expect(income).toHaveLength(state === final ? 2 : 1);
+          const payout = income.at(-1)!;
+          expect(payout.title).toContain(title);
+          expect(payout.title).toContain(String(amount));
+          if (state === final)
+            expect(income[0]!.title).toContain(
+              translate("details.hostedWithdrawalEmpty", { source: title }),
+            );
         }
         for (const detailMode of ["simple", "full"] as const) {
           const html = renderToStaticMarkup(

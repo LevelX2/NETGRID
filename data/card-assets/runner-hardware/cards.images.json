@@ -6,7 +6,7 @@
   "assetDirectory": "generated-runner-hardware",
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
   "frameSHA256": "09f1e7bf439e1b7037402b9d0391597694aa267fd63e2b1fe94b9b628b1e4a41",
-  "rendererSHA256": "4599145daf7656c8a4694cbf507425982a77e8888fd0d395d14b870a23ada67c",
+  "rendererSHA256": "0bf102eb8358bc592c62dd52b54269984f1f87d35f89e43e8d6cec92f343888d",
   "cards": [
     {
       "cardId": 331,
@@ -1339,7 +1339,7 @@
       "printingId": "onr_v1_145_wutech-mem-chip",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "145",
-      "printedSpecSHA256": "41318411eca40edf3c928f15b495ff38c4bc54f00c2ef5a8c63aed4581c4ce2d",
+      "printedSpecSHA256": "ff4228786990d0ae707c398c249b6a94b2a2765cf7a1cc1a6f00e584a03fa4b4",
       "title": {
         "de": "WuTech-Speicherchip",
         "en": "WuTech Mem Chip",
@@ -1351,11 +1351,11 @@
       },
       "artwork": {
         "file": "art/onr_v1_145_wutech-mem-chip.png",
-        "sha256": "57b83289dd87a9d19362cfae6f308b9ca663526deb76c04ba14c3c8d6cab4e77"
+        "sha256": "b77fd541da9f2caffa5e541b16e5e135e2323e53c7e66b4a2fba49d0e8bb97af"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_v1_145_wutech-mem-chip-de-254f7abaccbcb35b.webp",
-        "sha256": "254f7abaccbcb35b066d9f46ba8c80352eaf21c046890389cfcb13145c118924",
+        "file": "generated-runner-hardware/onr_v1_145_wutech-mem-chip-de-e95570a0ccfd2cc7.webp",
+        "sha256": "e95570a0ccfd2cc7933670217f58792d6ad965742ce97f928e794607bf83852f",
         "layout": {
           "ruleFont": 36,
           "titleFont": 56,
@@ -1364,11 +1364,11 @@
           "limit": 977,
           "lineCount": 1
         },
-        "byteSize": 526766
+        "byteSize": 372704
       },
       "en": {
-        "file": "generated-runner-hardware/onr_v1_145_wutech-mem-chip-en-f38b4d1c04a191d1.webp",
-        "sha256": "f38b4d1c04a191d19e473cf45c3f9226cbc98f6af64f997608aa12d1d15d5e17",
+        "file": "generated-runner-hardware/onr_v1_145_wutech-mem-chip-en-1b45ae550dafe6d3.webp",
+        "sha256": "1b45ae550dafe6d32226ed3d5e56190cd9f114899d352ab3a6a5ae06045f9a76",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1377,12 +1377,12 @@
           "limit": 977,
           "lineCount": 1
         },
-        "byteSize": 527770
+        "byteSize": 373656
       },
       "fr": {
-        "file": "generated-runner-hardware/onr_v1_145_wutech-mem-chip-fr-1265bf89998aa3e1.webp",
-        "sha256": "1265bf89998aa3e1fdc14c80a22e7e72abb47b459ea95febc24926c970a947fc",
-        "byteSize": 526108
+        "file": "generated-runner-hardware/onr_v1_145_wutech-mem-chip-fr-6f6a824c1d97377c.webp",
+        "sha256": "6f6a824c1d97377c576bf4ac28fb97951655ffcc80459ca4a245855ba3c42740",
+        "byteSize": 371006
       }
     },
     {
@@ -1504,11 +1504,11 @@
       },
       "artwork": {
         "file": "art/onr_proteus_134_cortical-cybermodem.png",
-        "sha256": "750ac13d4ab1c7a63c21ef5b2a2c0dc1ebd40170f0b96135de84133941d79e45"
+        "sha256": "989797c3c4ecea04f06e5ee7bf15ac89705f88aaf5074cd1a4c9fd0c84b1000a"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_proteus_134_cortical-cybermodem-de-8cd85cb872cde70c.webp",
-        "sha256": "8cd85cb872cde70c563a7ff51207b4d3d35074cb9842de3aa64e6cf6fe8d312b",
+        "file": "generated-runner-hardware/onr_proteus_134_cortical-cybermodem-de-3cf70df412113478.webp",
+        "sha256": "3cf70df4121134781d2122567cdae0c102fac40bd875b5235ecc0afaa530e905",
         "layout": {
           "ruleFont": 31,
           "titleFont": 51.5,
@@ -1517,11 +1517,11 @@
           "limit": 977,
           "lineCount": 6
         },
-        "byteSize": 517174
+        "byteSize": 501522
       },
       "en": {
-        "file": "generated-runner-hardware/onr_proteus_134_cortical-cybermodem-en-b08740f8876041f0.webp",
-        "sha256": "b08740f8876041f0512ca5ff0a60f0726cdfbef56900c85c05465cbbbb8312f9",
+        "file": "generated-runner-hardware/onr_proteus_134_cortical-cybermodem-en-80f1b79480a15e34.webp",
+        "sha256": "80f1b79480a15e34a45bee8c1c7429b8e49a802eaf7fd757ccf1e98b57fcbbb8",
         "layout": {
           "ruleFont": 30,
           "titleFont": 57,
@@ -1530,12 +1530,12 @@
           "limit": 977,
           "lineCount": 6
         },
-        "byteSize": 519780
+        "byteSize": 503230
       },
       "fr": {
-        "file": "generated-runner-hardware/onr_proteus_134_cortical-cybermodem-fr-3935391bcb9fe184.webp",
-        "sha256": "3935391bcb9fe184bbf369025d47cd76e8e6b6709b7bd487180a4e03051b1e66",
-        "byteSize": 511610
+        "file": "generated-runner-hardware/onr_proteus_134_cortical-cybermodem-fr-ce78c07cb0fdcaf6.webp",
+        "sha256": "ce78c07cb0fdcaf6783177c1d92610ef9993a7623d2bd6c0368c9492b7480203",
+        "byteSize": 500180
       }
     },
     {

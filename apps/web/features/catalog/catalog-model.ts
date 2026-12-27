@@ -129,7 +129,7 @@ export const CATALOG_STATUS_LABELS: Record<CatalogStatusKey, string> = {
   engine_supported: "Engine",
   playable: "Runtime spielbar",
   human_playable: "Für Menschen spielbar",
-  ai_supported: "KI geeignet",
+  ai_supported: "Für Bots spielbar",
   deck_legal: "Deckbau erlaubt",
   format_legal: "Im lokalen Format",
   blocked: "Blockiert",
@@ -172,10 +172,10 @@ export const CATALOG_AI_HINT_FILTERS: Array<{
   key: CatalogAiHintFilterKey;
   label: string;
 }> = [
-  { key: "all", label: "Alle KI-Hinweise" },
+  { key: "all", label: "Alle Bot-Hinweise" },
   { key: "new_facts", label: "Neu versorgt" },
   { key: "warnings", label: "Warnings" },
-  { key: "missing", label: "Ohne KI-Hinweise" },
+  { key: "missing", label: "Ohne Bot-Hinweise" },
 ];
 
 export const CATALOG_BLOCK_STATUS_FILTERS: Array<{

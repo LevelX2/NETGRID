@@ -46,11 +46,13 @@ The sender’s domain should permit your mail server through SPF or DKIM. Otherw
 
 Use **Player seats** to set how many people can play at once. When the server is full, new players can still register if registration is open. They [wait for a slot](FAQ-and-troubleshooting.md#what-if-the-beta-server-is-full) before playing. **Allow player admission** and **Allow new matches** control entry and game starts separately.
 
-### Limit AI games
+<a id="limit-ai-games"></a>
 
-In **Server controls**, turn off **Allow AI vs AI** if you want to keep AI opponents available for human players without running simulations. Games already in progress can finish.
+### Limit computer games
 
-**Simultaneous AI matches** sets a shared limit for **Human vs AI** and **AI vs AI**. Leave it blank for no limit or enter **0** to block new starts. This limit still lets players reconnect and finish a series they have already started. Games between two people do not count towards it.
+In **Server controls**, turn off **Allow Computer vs Computer** if you want to keep computer opponents available for human players without running simulations. Games already in progress can finish.
+
+**Simultaneous computer matches** sets a shared limit for **Human vs Computer** and **Computer vs Computer**. Leave it blank for no limit or enter **0** to block new starts. This limit still lets players reconnect and finish a series they have already started. Games between two people do not count towards it.
 
 ## Invite players
 

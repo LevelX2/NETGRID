@@ -363,12 +363,12 @@ test("maintenance loads on demand and reports status timeout without losing usab
     "Maintenance data is loaded.",
     "Backend and database status",
     "Match list from the database",
-    "AI trace status",
+    "Decision log status",
     "Cleanup policy",
   ])
     await expect(loadStatus).toContainText(text);
   await expect(loadStatus).not.toContainText(
-    /Wartungsdaten|Datenbank|KI-Trace|Cleanup-Policy/,
+    /Wartungsdaten|Datenbank|Entscheidungsprotokolle|Cleanup-Policy/,
   );
   await expect(
     page.getByRole("columnheader", { name: "Age", exact: true }),
@@ -393,7 +393,7 @@ test("maintenance loads on demand and reports status timeout without losing usab
   await expect(loadStatus).toContainText(
     "Les données de maintenance sont chargées.",
   );
-  await expect(loadStatus).toContainText("État des traces IA");
+  await expect(loadStatus).toContainText("État des journaux des décisions");
   await expect(
     page.getByRole("cell", { name: "États de jeu actuels" }),
   ).toBeVisible();

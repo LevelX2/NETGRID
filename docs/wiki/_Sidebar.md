@@ -9,9 +9,10 @@
 
 - [Card sets and formats](Card-sets-and-formats.md)
 - [Deck building](Deck-building.md)
+- [Sealed](Sealed.md)
 - [Personal card images](Personal-card-images.md)
-- [AI and replays](AI-and-replays.md)
-- [How the AI makes decisions](How-the-AI-makes-decisions.md)
+- [Computer play and replays](AI-and-replays.md)
+- [How the bots make decisions](How-the-AI-makes-decisions.md)
 
 **Hosting and help**
 

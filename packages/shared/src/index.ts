@@ -344,6 +344,7 @@ export type {
 } from "./game-setup";
 export {
   CORP_AI_VARIANTS,
+  corpBotDisplayName,
   isCorpAiVariant,
   opponentDeckPublicMetadata,
 } from "./game-setup";

@@ -44,6 +44,7 @@ describe("corp defense domain signals", () => {
         postInstallRezQuoteComplete: true,
         postInstallRezQuoteCardId: "ice-1",
         postInstallRezQuoteTargetServerId: "hq",
+        postInstallRezQuoteProjectedServerId: "hq",
         postInstallRezQuoteExpiresAtStateVersion: 12,
         postInstallRezQuoteFinalCredits: 4,
       },
@@ -52,6 +53,17 @@ describe("corp defense domain signals", () => {
     expect(
       corpIceInstallHasCurrentCompleteRezQuote(input, action, "ice-1", "hq"),
     ).toBe(true);
+    expect(
+      corpIceInstallHasCurrentCompleteRezQuote(
+        input,
+        {
+          ...action,
+          payload: { ...action.payload, postInstallRezQuoteProjectedServerId: "rd" },
+        },
+        "ice-1",
+        "hq",
+      ),
+    ).toBe(false);
     expect(
       corpIceInstallHasCurrentCompleteRezQuote(
         {

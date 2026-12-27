@@ -13,9 +13,9 @@ import { parseMatchStartSettingsFromStorage } from "./match-start-storage";
 
 describe("match start play modes", () => {
   it.each([
-    ["de", de, "Corporation-KI", "experimentell"],
-    ["en", en, "Corporation AI", "experimental"],
-    ["fr", fr, "IA de la Corporation", "expérimental"],
+    ["de", de, "Korp-Bot", "experimentell"],
+    ["en", en, "Corp bot", "experimental"],
+    ["fr", fr, "Bot de la Corpo", "expérimental"],
   ] as const)(
     "offers precisely the two playable Corp planners in %s",
     (locale, messages, label, badge) => {
@@ -26,12 +26,80 @@ describe("match start play modes", () => {
       );
       expect(html).toContain(label);
       expect(html.match(/<option /g)).toHaveLength(2);
-      expect(html).toContain('value="oldboy">OldBoy 0.9');
+      expect(html).toContain('value="oldboy">Oldboy 0.9');
       expect(html).toContain(
         `value="maestro" selected="">Maestro 0.1 · ${badge}`,
       );
     },
   );
+  it.each([
+    [
+      "de",
+      de,
+      [
+        "Mensch gegen Mensch",
+        "Mensch gegen Computer",
+        "Computer gegen Computer",
+      ],
+    ],
+    ["en", en, ["Human vs Human", "Human vs Computer", "Computer vs Computer"]],
+    [
+      "fr",
+      fr,
+      [
+        "Humain contre humain",
+        "Humain contre ordinateur",
+        "Ordinateur contre ordinateur",
+      ],
+    ],
+  ] as const)(
+    "uses the same mode names in the selection and summary (%s)",
+    (locale, messages, labels) => {
+      const modes = ["human_vs_human", "human_vs_ai", "ai_vs_ai"] as const;
+      for (const mode of modes) {
+        const html = renderToStaticMarkup(
+          <IntlProvider locale={locale} messages={messages} timeZone="UTC">
+            <MatchStartChoiceSections
+              aiVsAiOpen
+              rulesFormatId={DEFAULT_RULES_FORMAT}
+              onRulesFormat={vi.fn()}
+              playMode={mode}
+              matchFormat="two_game_side_swap"
+              seriesGamesPlanned={2}
+              matchCardPool="originalset"
+              onPlayMode={vi.fn()}
+              onMatchFormat={vi.fn()}
+              onSeriesGamesPlanned={vi.fn()}
+              onMatchCardPool={vi.fn()}
+            >
+              {null}
+            </MatchStartChoiceSections>
+          </IntlProvider>,
+        );
+        for (const [i, label] of labels.entries()) {
+          expect(html).toContain(label);
+          expect(messages.MatchStart.host.summary.playMode[modes[i]!]).toBe(
+            label,
+          );
+        }
+      }
+    },
+  );
+  it("limits the option to hide a deck to human vs AI, including random sides", () => {
+    const settings = {
+      humanSideSelection: "random",
+      humanAiSideSelection: "random",
+      hideAiDeck: true,
+    } as const;
+    expect(
+      deriveMatchStart({ ...settings, playMode: "human_vs_ai" }).createRequest,
+    ).toHaveProperty("hideAiDeck", true);
+    for (const playMode of ["human_vs_human", "ai_vs_ai"] as const) {
+      expect(
+        deriveMatchStart({ ...settings, playMode }).createRequest,
+      ).not.toHaveProperty("hideAiDeck");
+    }
+  });
   it("only sends the selected planner when the Corporation can be AI-controlled", () => {
     const start = {
       humanSideSelection: "runner",
@@ -66,27 +134,30 @@ describe("match start play modes", () => {
     }
   });
 
-  it.each(["corp", "runner"] as const)("uses human side %s for a saved AI-vs-AI start when the server closes that mode", (side) => {
-    const stored = guestMatchSetupSettings(
-      parseMatchStartSettingsFromStorage(
-        JSON.stringify({
-          v: 1,
-          playMode: "ai_vs_ai",
-          humanAiSideSelection: side,
-        }),
-      ),
-    );
-    expect(availablePlayMode(stored.playMode, true)).toBe("ai_vs_ai");
-    const playMode = availablePlayMode(stored.playMode, false);
-    expect(playMode).toBe("human_vs_ai");
-    expect(deriveMatchStart({ ...stored, playMode }).createRequest).toEqual({
-      playMode: "human_vs_ai",
-      hostSide: side,
-      humanSide: side,
-      ...(side === "runner" ? { corpAiVariant: "oldboy" } : {}),
-    });
-    expect(availablePlayMode("human_vs_human", false)).toBe("human_vs_human");
-  });
+  it.each(["corp", "runner"] as const)(
+    "uses human side %s for a saved AI-vs-AI start when the server closes that mode",
+    (side) => {
+      const stored = guestMatchSetupSettings(
+        parseMatchStartSettingsFromStorage(
+          JSON.stringify({
+            v: 1,
+            playMode: "ai_vs_ai",
+            humanAiSideSelection: side,
+          }),
+        ),
+      );
+      expect(availablePlayMode(stored.playMode, true)).toBe("ai_vs_ai");
+      const playMode = availablePlayMode(stored.playMode, false);
+      expect(playMode).toBe("human_vs_ai");
+      expect(deriveMatchStart({ ...stored, playMode }).createRequest).toEqual({
+        playMode: "human_vs_ai",
+        hostSide: side,
+        humanSide: side,
+        ...(side === "runner" ? { corpAiVariant: "oldboy" } : {}),
+      });
+      expect(availablePlayMode("human_vs_human", false)).toBe("human_vs_human");
+    },
+  );
 
   it.each([true, false])(
     "offers AI vs AI only while the server allows it (%s)",

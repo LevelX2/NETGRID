@@ -255,14 +255,14 @@
         "en": "Cockroach"
       },
       "file": "onr_v1_013_cockroach.png",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Delicate graphite and technical pen cross-section on faded tracing paper. Double-exposure, exact engraved shadows and thin leaking watercolour. Dreamlike. A giant roach under a magnifier. Its wing case is a mapped-out office floor with tiny clerks still working. Sick amber and soot. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
-      "scene": "A giant roach under a magnifier. Its wing case is a mapped-out office floor with tiny clerks still working. Sick amber and soot.",
+      "artPrompt": "Use case: illustration-story. Produce ONE standalone original full-bleed illustration. The eclectic printed art of 1996 Netrunner Limited and Proteus is the era reference only, imagine a new cyberpunk future as seen in 1995. All original compositions, no copied imagery. Make this legible at thumbnail size. Absolutely no letters, text, glyphs, numbers, logos, interface overlays, signature, watermark, border or card frame. Wide landscape 16:9. Final window is a center crop 676 by 528 with top fifth behind a title, so keep essential faces, gestures and details within x=24–76%, y=27–83%. Continue the setting naturally to every edge including the top quarter. Authentic VERY EARLY ray-traced computer demo, 1980s Amiga or SGI look. One shiny metallic copper cockroach with six simple angular jointed legs and two long antennae dwarfs a city of tiny white rectangular office towers. It rears on the facade of a building, seen from below, its mirror-smooth segmented back reflects a perfectly checkerboard turquoise ground. Low polygon geometry, hard black shadows, simple Phong highlights, flat lavender background grading to wine at horizon. Absolutely minimal; surreal scale and graphic silhouette. One red sphere as sun. No painted marks, no textures, no modern realistic lighting.",
+      "scene": "Ein riesiger kupferner Käfer klettert am HQ hoch. Im Rücken des Virus spiegeln sich die Farben der Stadt.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2026-12-27"
       },
-      "sha256": "31eb10b86f08b5c60dfbf6ebc74ec04355d9721bbf84ffa84ac195f165e8ab12",
+      "sha256": "702deffa8b2f952d96241b856735b2bc4fbf733432c8f131179c57ac0bee4971",
       "width": 1672,
       "height": 941
     },
@@ -375,14 +375,14 @@
         "en": "Dropp™"
       },
       "file": "onr_v1_019_dropp.png",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Minimal optical video art circa 1994. A single vivid phosphor image, harsh line breakup and analogue feedback in great expanses of black. No room or TV casing. One white drop falls out of the bottom of a blue wireframe maze, pulling its own tiny running shadow down with it. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
-      "scene": "One white drop falls out of the bottom of a blue wireframe maze, pulling its own tiny running shadow down with it.",
+      "artPrompt": "Create one original full-bleed piece of visual art for the eclectic 1996 cyberpunk Netrunner Limited and Proteus card illustration tradition, invent everything, no copying. Match the exact medium specified below. Wide landscape 16:9. The sides and top fifth will be cropped for a 676x528 window. Keep key shapes in x=22-78%, y=26-86%. Continue environment to all edges. No words, lettering, numerals, logos, interface, frame, signature or border. Authentic 1970s phosphor VECTOR COMPUTER GRAPHICS on pure black, image itself full bleed, no monitor casing. Bright green hair-thin perfectly straight glowing lines describe a perspective ground of rectangular wire mesh rupturing like a big geometric trapdoor, a large faceted outline of a human falling feet first through it with arms thrown up, viewed from the side above. The human is luminous and bold at exact center, repeated twice in successively fainter line echoes higher up due to phosphor persistence. The lower legs vanish into the black abyss. Minimal early research laboratory line display, restrained bloom, slight analog jitter, green monochrome, no solid fills or surface shading, no horizon sun or 1980s colors.",
+      "scene": "Auf der grünen Drahtgitterfläche reißt ein Loch auf. Im Sprung verliert die Figur bereits ihre Konturen.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2026-12-27"
       },
-      "sha256": "38518e161e58e192e5e94f69759d68210da26b785e974858a3765b311d8f4a82",
+      "sha256": "5b360c56510349b9bba5bb4279d76c85527176bbc008c9caab25fbe6feb997b9",
       "width": 1672,
       "height": 941
     },
@@ -715,14 +715,14 @@
         "en": "Jackhammer"
       },
       "file": "onr_v1_036_jackhammer.png",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Expressionist gouache and broken drybrush with gritty scumbles, extreme close perspective, coloured shadows, single hard edge at the point of action. A construction worker made of hard angles and elbows vibrates into several ghost shapes round a vertical pneumatic chisel, fractured ochre floor receding upward. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
-      "scene": "A construction worker made of hard angles and elbows vibrates into several ghost shapes round a vertical pneumatic chisel, fractured ochre floor receding upward.",
+      "artPrompt": "Use case: illustration-story. Produce ONE standalone original full-bleed illustration. The eclectic printed art of 1996 Netrunner Limited and Proteus is the era reference only, imagine a new cyberpunk future as seen in 1995. All original compositions, no copied imagery. Make this legible at thumbnail size. Absolutely no letters, text, glyphs, numbers, logos, interface overlays, signature, watermark, border or card frame. Wide landscape 16:9. Final window is a center crop 676 by 528 with top fifth behind a title, so keep essential faces, gestures and details within x=24–76%, y=27–83%. Continue the setting naturally to every edge including the top quarter. Extreme comic close-up low angle. A furious mechanical pile-driving WOODPECKER, saturated red crest, riveting black and white zigzag plumage, whose long pointed steel beak IS the chisel of a gigantic pneumatic jackhammer with a sliding piston neck. Diagonally drilling into a lavender brick wall that cracks open and sprays chips at us. Chunky gold compressor hose arcs behind bird. Giant sharp triangular wedges of sound erupt behind it in brilliant yellow. Fast thick black brush lines and dry-brush speed strokes, violent graphic movement and almost no shading, underground 1990s American comic book. Precise mechanical action clearly centered. No literal words or sound lettering.",
+      "scene": "Ein mechanischer Specht hämmert die Mauer auf. Schon die gezackten Linien verraten, warum dieser Icebreaker die Tarnung kostet.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2026-12-27"
       },
-      "sha256": "d1133a9f9c0ff2a0541588302ebf5a6758a7c2865395d882ad9b2a60926ff1bc",
+      "sha256": "eadafea0c86bc169dcd8f86cb12ad717d2f1f4ae0e280edf649d70a796e29589",
       "width": 1672,
       "height": 941
     },
@@ -955,14 +955,14 @@
         "en": "Poltergeist"
       },
       "file": "onr_v1_048_poltergeist.png",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Low-key neo-noir lithograph with ink wash. Chiaroscuro, heavy velvet shadows and shafts of dull light, restraint and unease. Empty office lit by a cold midnight copier. Telephone, chair and porcelain cup hover about a foot above their own shadows. Low perspective. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
-      "scene": "Empty office lit by a cold midnight copier. Telephone, chair and porcelain cup hover about a foot above their own shadows. Low perspective.",
+      "artPrompt": "Use case: illustration-story. Produce ONE standalone original full-bleed illustration. The eclectic printed art of 1996 Netrunner Limited and Proteus is the era reference only, imagine a new cyberpunk future as seen in 1995. All original compositions, no copied imagery. Make this legible at thumbnail size. Absolutely no letters, text, glyphs, numbers, logos, interface overlays, signature, watermark, border or card frame. Wide landscape 16:9. Final window is a center crop 676 by 528 with top fifth behind a title, so keep essential faces, gestures and details within x=24–76%, y=27–83%. Continue the setting naturally to every edge including the top quarter. Quiet after-hours mid-1990s corporate office. A pale beige bulky CRT computer, telephone handset, an office swivel chair and a keyboard levitating sideways in a single curling spiral all BY THEMSELVES, the cords trailing as if in water. The CRT and its long tail of shattered glass dominate mid-frame. A tiny coffee cup on the desk below is still perfectly level. A slanted band of harsh green fluorescent light crosses the pale floating objects, dark purple filing cabinets behind. No people, no ghost figures. Uncanny stillness, wide view from ground, Dutch tilt. Painterly restrained nocturnal oil over dark gesso, scumbled thick ivory light.",
+      "scene": "Monitor, Hörer und Stuhl schweben frei im Raum. Der unsichtbare Störenfried verrät sich durch seine Wirkung.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2026-12-27"
       },
-      "sha256": "4c94eff5d058f9c4dce38e87e030f945f21c77e7183c0e684118b1aaa5dd831f",
+      "sha256": "91c7c3bca424d03379b60019397cb7f5353d4cebc3b39ff205a75ca3e972ed7e",
       "width": 1672,
       "height": 941
     },
@@ -1455,14 +1455,14 @@
         "en": "Wizard’s Book"
       },
       "file": "onr_v1_073_wizards-book.png",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Delicate graphite and technical pen cross-section on faded tracing paper. Double-exposure, exact engraved shadows and thin leaking watercolour. Dreamlike. A book bound in frayed copper wire opens to reveal an entire little clockwork door with a face in the keyhole. Red stains on ivory. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
-      "scene": "A book bound in frayed copper wire opens to reveal an entire little clockwork door with a face in the keyhole. Red stains on ivory.",
+      "artPrompt": "Use case: illustration-story. Produce ONE standalone original full-bleed illustration. The eclectic printed art of 1996 Netrunner Limited and Proteus is the era reference only, imagine a new cyberpunk future as seen in 1995. All original compositions, no copied imagery. Make this legible at thumbnail size. Absolutely no letters, text, glyphs, numbers, logos, interface overlays, signature, watermark, border or card frame. Wide landscape 16:9. Final window is a center crop 676 by 528 with top fifth behind a title, so keep essential faces, gestures and details within x=24–76%, y=27–83%. Continue the setting naturally to every edge including the top quarter. An iconic crisp 1980s fantasy gadget illustration in saturated gouache, deep violet and luminous chartreuse with pure black shadows. A single battered emerald antique spellbook open on a lectern. BOTH pages are really hinged green computer circuit boards edged in gold. From the center seam emerges an enormous blazing golden skeleton key, rising out of the green light as if summoned, sharply silhouetted, shot from low angle. Strong pyramid composition. Its teeth are the pins of an electronic chip. Key bow at center rather than near top, key diagonal. No printed marks or runes. Thick brush accents and theatrical cast shadows.\nSurgical edit to this beautiful painted 1990s cyberpunk image. Preserve the illustration exactly, with the same female punk's face and earrings on the left looking up, the same enormous golden key, the same green printed circuit board spellbook and same vivid ink and gouache palette. Remove the entire foreground hand and forearm along with the black wrist cuff, replacing just this area with folds of her dark violet jacket and green light rays shining out of the spellbook. The key is magically levitating on its own. No visible hands or fingers anywhere. Preserve her facial expression and the crisp exciting style, no letters or words. Same landscape aspect ratio.",
+      "scene": "Die Seiten sind Platinen und der beschworene Schlüssel hat Kontaktstifte. Das Programm öffnet Code Gates.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2026-12-27"
       },
-      "sha256": "917c732bdf75fb3a844c7b979469c37a2742ca495592069a023310d56233e128",
+      "sha256": "c20f9d005d02e49565bfb2f4d1454ab0bdaac7b6ca0e822b138925ca1024c8bd",
       "width": 1672,
       "height": 941
     },
@@ -1475,14 +1475,14 @@
         "en": "Worm"
       },
       "file": "onr_v1_074_worm.png",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Minimal optical video art circa 1994. A single vivid phosphor image, harsh line breakup and analogue feedback in great expanses of black. No room or TV casing. A single writhing line of gold pixels neatly eating a dark passage into a dense blue grid. Tiny square crumbs float free. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
-      "scene": "A single writhing line of gold pixels neatly eating a dark passage into a dense blue grid. Tiny square crumbs float free.",
+      "artPrompt": "Create one original full-bleed piece of visual art for the eclectic 1996 cyberpunk Netrunner Limited and Proteus card illustration tradition, invent everything, no copying. Match the exact medium specified below. Wide landscape 16:9. The sides and top fifth will be cropped for a 676x528 window. Keep key shapes in x=22-78%, y=26-86%. Continue environment to all edges. No words, lettering, numerals, logos, interface, frame, signature or border. 1970s experimental computer graphics lab animation still as printed in an old 1977 computing periodical. A single enormous coiling tubular worm composed of distinct offset rings of decreasing diameter, large flaring open circular head toward viewer at center right. It bursts through a perforated flat wall of small perfect square tiles, with tiles displaced around it. Each ring is a perfectly clean flat disc with the next smaller black circle removed, like a stack of thin hoops. Simple algorithmic repetition, rigid geometry. Strictly only flat tangerine, lemon yellow, warm white and pure black on black field. Deep graphic depth by repetition alone. Slight film aliasing, no smooth gradients, no textured paint, no glow, no shadows.",
+      "scene": "Aus lauter versetzten Kreisen entsteht ein Wurm. Die regelmäßige Rasterwand bricht dort auf, wo er sie durchstößt.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2026-12-27"
       },
-      "sha256": "796f1f2547d676ec9216e7cd1f53e32ead05f1f00582ac3c0157b367616110be",
+      "sha256": "cf4610a03bf75e600eb542313c8d78f8bb837d54e55f245be003e1678f3574c0",
       "width": 1672,
       "height": 941
     },

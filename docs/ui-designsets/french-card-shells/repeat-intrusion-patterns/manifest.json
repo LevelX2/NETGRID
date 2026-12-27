@@ -443,11 +443,11 @@
       "collectorNumber": "RIP-C034",
       "title": "Palissade",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-c034.png",
-      "artSHA256": "fb668e6ee4e0cc1f20bfffd01f9da75f39972754cef8f7b7e7be87871d700416",
+      "artSHA256": "e7b9ff7e7a821003c9d3b2fd099e13327b4b163cddd0d1d8e45ed69c44ebc518",
       "frenchRulesSHA256": "8b2437cf27957d19b4b06118bb52877227b148464020711bb06afe2fe9b890c6",
       "printedSpecSHA256": "ca58f74f86714980dad63f25c2c7dbfb35d236341263dc1859ce87444f3595c6",
       "file": "repeat_intrusion_patterns_rip-c034-fr-sans-titre.webp",
-      "sha256": "6ff71ffd8d0431dacc207f05f2db80768e119a4b9cf9a6c4c4b2600b51a12768",
+      "sha256": "323d16c5bf9d0e3964d7f609146ddc5662791c77e30b679a8d4375efacf2f235",
       "ruleFont": 36
     },
     {
@@ -703,11 +703,11 @@
       "collectorNumber": "RIP-C054",
       "title": "Analyse statistique",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-c054.png",
-      "artSHA256": "daa5407cc6dfaa629fb58c17d1a9f2c6e909b0ae42a6c2cd00ffd43bef27a403",
+      "artSHA256": "2d13e77713f77f472b7e27a3d5ed144d256d779a4c6d308c0f72cf07172b8c29",
       "frenchRulesSHA256": "293731e8d778a934e82bc15052d2c179b7ac1ec946dd6a8f5e4d4453c5f142d4",
-      "printedSpecSHA256": "486e6c83c9503bbc4fe6f3d7c5e21a82d23559bb486bdd86639be159982195e2",
+      "printedSpecSHA256": "166d135b0e661eb5b558b9dc35f31c2b31ea47cf344cfbb78948e4eae5435b72",
       "file": "repeat_intrusion_patterns_rip-c054-fr-sans-titre.webp",
-      "sha256": "5ef07cc865b1a561962617feb93f39c9397cb1c4306b2b16b59ce573aa1f1a46",
+      "sha256": "5f2969a0e068b70045872b73c4ad3f21b5cc64471ed6931b170b7eab36f25dc2",
       "ruleFont": 36
     },
     {
@@ -1158,11 +1158,11 @@
       "collectorNumber": "RIP-R012",
       "title": "Ninja",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-r012.png",
-      "artSHA256": "c81e29cdc1ee6e1721b553d688b37126f404f453c9d217914ec7299eccd2266b",
+      "artSHA256": "18a904c0b1b752b957f4760fe3bbcb26221ea0f2238c099b6f1f0eedc70e404a",
       "frenchRulesSHA256": "47d32cb8338fb62c956e356c4cf23dfc594117a7de61bd179ec479d9bed53d39",
       "printedSpecSHA256": "8ea6138d3344e7d634160cd8e1cd2f710bafd9da05e6962aacd44918f15703d5",
       "file": "repeat_intrusion_patterns_rip-r012-fr-sans-titre.webp",
-      "sha256": "310c19ac29597315cb639f1bb329741bb41c2ed7c9cdcee46ae44b208c132fa4",
+      "sha256": "6941a4a4e208d07167cbb6438b90286f80dcf549aae849a07af04591768ee7a8",
       "ruleFont": 36
     },
     {
@@ -1314,11 +1314,11 @@
       "collectorNumber": "RIP-R024",
       "title": "Enregistrement électronique",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-r024.png",
-      "artSHA256": "b6fc2126277c4dfd168b2b828c8255bc1595f457cb1f1c2bd7ac39e496cbe149",
+      "artSHA256": "c1d420d3b329badafae0f5430eae4a0d52b210ca6c5695230d94286d54ea11ee",
       "frenchRulesSHA256": "e37329e08a0461a8051351e19223c72bd4909a2d654c733d927f5fa7d0336dff",
-      "printedSpecSHA256": "ee775717f465e752bfbd49055566df16507f80c02317ed2196306f906c2dd5aa",
+      "printedSpecSHA256": "5dd2689967afe948ee05fa3994d8ef2c51bbcb4905f525f2588b344db429b0ec",
       "file": "repeat_intrusion_patterns_rip-r024-fr-sans-titre.webp",
-      "sha256": "655012e0d227bcd6f9b765201f3652e9b7a1b03d5955b0d7260f81e359d508d1",
+      "sha256": "37d2eadf8b870d48dcc26f1d4f98eb9c28634c33e01b5159cd3fc8920c8da16b",
       "ruleFont": 36
     },
     {
@@ -1418,11 +1418,11 @@
       "collectorNumber": "RIP-R032",
       "title": "Redémarrage à chaud",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-r032.png",
-      "artSHA256": "97d4a3e3f7a3e802187e1f60360769962f01f4718a10a846be4880271d2dd304",
+      "artSHA256": "4760a0eddaaa81bb0475d18ef9f46d2a3efa3391ce94b70368365bb503539133",
       "frenchRulesSHA256": "d7d2864aaff0ec25b3ba0b902a24c2b73387a5f652a48d964588afefdefa4722",
-      "printedSpecSHA256": "7efe9a6e7ae0b87b1c5db53b816e212a7f5b7d8804937def5d9f2ec3c6e0909b",
+      "printedSpecSHA256": "dc3b965f37d21943f2f1226968c40251340ee062772d81b30d7794e81fdf2ae0",
       "file": "repeat_intrusion_patterns_rip-r032-fr-sans-titre.webp",
-      "sha256": "1321b59b7b30137570062ac9dc1477ff7c77bf9eca18b9c181f99e17d54ca37d",
+      "sha256": "d6660106b060e8cce99f4887166c5814259a93c668d0ace6688c39354a306bc3",
       "ruleFont": 36
     },
     {
@@ -1756,11 +1756,11 @@
       "collectorNumber": "RIP-R058",
       "title": "Victoire illusoire",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-r058.png",
-      "artSHA256": "79599e4acd69740b4f23d82c0cf06ed8574967ff34f072f18fd795fdf02a4100",
+      "artSHA256": "2fd061b711e8a369d270c8e33954e6a4091bcb95021e781dc0a60ebe8a1d40db",
       "frenchRulesSHA256": "4e8b2ef8b74c84b708aad883cf02bc1a7dd80066a180156e3f09cae704a77c88",
       "printedSpecSHA256": "f0535f988e7cfb54cb9d324864356a67a5830bce8b50ef9dab2053c3d8a1d150",
       "file": "repeat_intrusion_patterns_rip-r058-fr-sans-titre.webp",
-      "sha256": "16a180886c3a8fc8af44e106365a8673317634aae6371162cfd3167a5fefcf59",
+      "sha256": "e1ec3972aa854307772b197aa18b43fd7c754edc9024407c559c518b50c41c62",
       "ruleFont": 36
     },
     {
@@ -2003,11 +2003,11 @@
       "collectorNumber": "RIP-R077",
       "title": "Wu, journaliste de la rédaction",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-r077.png",
-      "artSHA256": "0840966b1b033ee2b9e1bc092bee8160b610c8d49bc53fa1d239bec2ed6286b4",
+      "artSHA256": "99bdb6fc717f9846e29b19c3fdc5b7e6ecf416e737586266c1d409ac712b0294",
       "frenchRulesSHA256": "3794f699cbdf3a2e47ba19f80c663d3b30ccf99fb727898d83dd0d86af20f0d5",
       "printedSpecSHA256": "fc16a8f269335363f021a0e162f43276e59250dfce409d0377e8c398d54001fa",
       "file": "repeat_intrusion_patterns_rip-r077-fr-sans-titre.webp",
-      "sha256": "72b66085dcd3289609c6e155e85e24cbf8ee1c58ed09e5e2968a1bc74cdb03b9",
+      "sha256": "a9c658364f66c6f47191b9b7661e8066d07838a90351a7c9ca79f05943061b56",
       "ruleFont": 36
     }
   ]

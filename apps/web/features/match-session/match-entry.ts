@@ -347,12 +347,14 @@ export function matchEntry({
       const view = transitions.openHost(created, displayName);
       if (!("playerView" in view) || (host.practice && !traceRequested)) return;
       const aiTraceNotice = traceRequested ? noticeT("aiTraceActive") : "";
-      const resolvedDeckNotice = created.playerView?.deckMetadata
-        ? noticeT("deckInfo", {
-            own: matchDeckName(created.playerView, "own", locale)!,
-            opponent: matchDeckName(created.playerView, "opponent", locale)!,
-          })
-        : "";
+      let resolvedDeckNotice = "";
+      if (created.playerView?.deckMetadata) {
+        const own = matchDeckName(created.playerView, "own", locale)!;
+        const opponent = matchDeckName(created.playerView, "opponent", locale);
+        resolvedDeckNotice = opponent
+          ? noticeT("deckInfo", { own, opponent })
+          : noticeT("ownDeckInfo", { own });
+      }
       onMatchStartNotice(
         created.matchId,
         created.mode === "ai_vs_ai"

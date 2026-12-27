@@ -60,11 +60,7 @@ export function scoreReserve(p: Claim) {
 
 export function scoreOffers(d: CorpOfferDomain) {
   const rows: OfferRow[] = [];
-  function add(
-    p: Claim,
-    actionId: string | null,
-    origin: number | null,
-  ) {
+  function add(p: Claim, actionId: string | null, origin: number | null) {
     const { project, agenda, fort, protection } = p;
     const selection = origin === null ? null : d.discovered[origin]!.selection;
     const cut = selection?.cut ?? null;
@@ -160,8 +156,7 @@ export function scoreOffers(d: CorpOfferDomain) {
     });
   }
   d.discovered.forEach((p, i) => {
-    for (const id of p.actions.length ? p.actions : [null])
-      add(p, id, i);
+    for (const id of p.actions.length ? p.actions : [null]) add(p, id, i);
   });
   // Reconciliation can also introduce a distinct continuation or custody.
   for (const p of d.reconciled)
@@ -207,6 +202,8 @@ export function remoteOffers(d: CorpOfferDomain): OfferRow[] {
               (p) => p.project === project && p.fort === s.server,
             )
           : null;
+        const pending =
+          project !== null && s.competingProjects?.includes(project);
         const selected = s.server === sites.target && project === sites.lease;
         return {
           binding: {
@@ -266,9 +263,10 @@ export function remoteOffers(d: CorpOfferDomain): OfferRow[] {
           },
           trace: {
             stage: "remote_site",
-            outcome: selected ? "retained" : "removed",
-            reason:
-              !selected && s.server === sites.target
+            outcome: pending ? "waiting" : selected ? "retained" : "removed",
+            reason: pending
+              ? "competing_score_projects"
+              : !selected && s.server === sites.target
                 ? "lease_consumer_selection"
                 : !selected &&
                     (s.placement === "occupied" ||
@@ -278,9 +276,10 @@ export function remoteOffers(d: CorpOfferDomain): OfferRow[] {
                     ? sites.policy
                     : sites.policy === "retained"
                       ? "existing_site_binding"
-                      : sites.policy === "lease" && s.placement === "lease"
-                        ? "lease_server_order"
-                        : sites.policy === "lease"
+                      : s.placement === "lease"
+                        ? "score_site_comparison"
+                        : sites.policy === "lease" ||
+                            sites.policy === "competing"
                           ? "leased_site_first"
                           : "reusable_site_first",
           },

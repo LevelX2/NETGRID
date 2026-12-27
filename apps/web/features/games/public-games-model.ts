@@ -5,6 +5,8 @@ import type {
   Side,
 } from "@netgrid/shared";
 
+import { CORP_AI_VARIANTS, corpBotDisplayName, type CorpAiVariant } from "@netgrid/shared";
+
 import { parsePreferenceObject } from "../settings/preference-storage";
 
 export const PUBLIC_GAMES_FILTERS = [
@@ -194,19 +196,43 @@ export function publicMatchConclusion(
   return conclusions[result.reason];
 }
 
+/** Display-only normalization of an already authenticated computer role.
+ * Do not infer identity or invent a version from a participant's name. */
+export function computerParticipantName(
+  side: Side,
+  fallback: string,
+  provided?: string,
+): string {
+  const name = provided?.trim();
+  if (side === "corp" && name) {
+    for (const id of Object.keys(CORP_AI_VARIANTS) as CorpAiVariant[]) {
+      const variant = CORP_AI_VARIANTS[id];
+      const display = corpBotDisplayName(id);
+      // The unversioned label stays unversioned; never invent historic metadata.
+      const displayName = display.slice(0, -(variant.version.length + 1));
+      if (name === variant.name || name === displayName) return displayName;
+      if (name === display || name === `${variant.name} ${variant.version}`) return display;
+    }
+  }
+  return fallback;
+}
+
 export function aiParticipantNames(
   mode: ApiMatchMode,
   labels: Record<Side, string>,
+  provided: Partial<Record<Side, string>> = {},
 ): Partial<Record<Side, string>> {
+  const corp = () => computerParticipantName("corp", labels.corp, provided.corp);
+  const runner = () => computerParticipantName("runner", labels.runner, provided.runner);
   switch (mode) {
     case "human_vs_human":
       return {};
     case "human_runner_vs_corp_ai":
-      return { corp: labels.corp };
+      return { corp: corp() };
     case "human_corp_vs_runner_ai":
-      return { runner: labels.runner };
+      return { runner: runner() };
     case "ai_vs_ai":
-      return labels;
+      return { corp: corp(), runner: runner() };
   }
 }
 

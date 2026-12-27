@@ -9,7 +9,10 @@ import type {
   describeStrategyLine,
   Frozen,
 } from "./corp-strategic-offers";
-import { singleAgendaOpening } from "./corp-strategic-offers";
+import {
+  isMaterialCentralInstall,
+  singleAgendaOpening,
+} from "./corp-strategic-offers";
 import {
   positionBoard,
   positionDelta,
@@ -394,6 +397,29 @@ export function positionOutlooks(
         reason: project.move ? "already_ranked" : "not_projected",
       });
     }
+    let agendaWindow: AgendaWindowObservation | undefined;
+    const after = positionBoard(
+      input,
+      view,
+      q.runnerWindow,
+      opening,
+      goalPressure,
+      observation
+        ? (w) => {
+            agendaWindow = w;
+          }
+        : undefined,
+      collection === "competition",
+    );
+    // Spend the shared branch on the still exposed central first. Only the
+    // projected owner review can admit the move. Its own endpoint prices
+    // the joint reserve and access after both installations.
+    const centralRisk =
+      collection === "competition" &&
+      !n.path.length &&
+      isMaterialCentralInstall(offers[n.root]!)
+        ? after.attack
+        : null;
     const chain =
       forecast.openingFort &&
       planCheck &&
@@ -601,12 +627,19 @@ export function positionOutlooks(
           }
           return [];
         }
-        if (rank === null) skipped(move, "no_continuation_rank");
-        return rank === null
-          ? []
-          : [{ move, rank, financed, provider, slots, build }];
+        if (rank === null) {
+          skipped(move, "no_continuation_rank");
+          return [];
+        }
+        const exposed =
+          centralRisk !== null &&
+          (server === "hq" || server === "rd") &&
+          centralRisk[server] > 0 &&
+          offered >= 0 &&
+          isMaterialCentralInstall(offers[offered]!) === true;
+        return [{ move, rank, financed, provider, slots, build, exposed }];
       })
-      .sort((a, b) => a.rank - b.rank);
+      .sort((a, b) => a.rank - b.rank || Number(b.exposed) - Number(a.exposed));
     // A refused sibling cannot occupy the only branch of its class.
     const branches: typeof options = [];
     const skippedReasons = observation
@@ -619,8 +652,14 @@ export function positionOutlooks(
             skippedReasons.set(rest, "branch_limit");
         break;
       }
-      if (branches.some((x) => x.rank === option.rank)) {
-        skippedReasons?.set(option, "same_rank");
+      const admitted = branches.find((x) => x.rank === option.rank);
+      if (admitted) {
+        skippedReasons?.set(
+          option,
+          admitted.exposed && !option.exposed
+            ? "exposed_central_first"
+            : "same_rank",
+        );
         continue;
       }
       const { move } = option;
@@ -728,20 +767,6 @@ export function positionOutlooks(
           : branches.length
             ? "expanded"
             : "no_successor";
-    let agendaWindow: AgendaWindowObservation | undefined;
-    const after = positionBoard(
-      input,
-      view,
-      q.runnerWindow,
-      opening,
-      goalPressure,
-      observation
-        ? (w) => {
-            agendaWindow = w;
-          }
-        : undefined,
-      collection === "competition",
-    );
     if (stop === "turn_complete") forecast.windows?.set(after, q.runnerWindow);
     // A closed turn takes precedence over an unresolved prefix. Never
     // use paid income as if it still remained in the treasury.

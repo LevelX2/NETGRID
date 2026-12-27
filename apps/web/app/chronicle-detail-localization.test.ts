@@ -4,7 +4,7 @@ import { corpBoard } from "../../../tests/maintenance-window/extension-fixture";
 import { fixture as blueprint } from "../../../tests/maintenance-window/made-to-measure-blueprint/fixture";
 import { fixture as supplies } from "../../../tests/maintenance-window/neutral-operations/fixture";
 import { scoredIceReserveFixture, scoreReserve, nextReserveTurn } from "../../../packages/engine/src/test-fixtures/scored-ice-reserve-fixture";
-import { markerAccess } from "../test-utils/access-payment";
+import { markerAccess } from "../../../tests/fixtures/access-payment";
 import { deriveOpponentActionCues } from "./action-cues";
 import { createGameAfterSetup, getPlayerView, hashState, replayEvents } from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
@@ -458,6 +458,7 @@ it.each([0, 1, 2, 3])("reports only actual mandatory cards with %i left in R&D",
   checkPublicSequence(ready, [end], ([event], view, locale, side) => {
     const { translate: t } = view;
     const subject = t(side === "corp" ? "actor.you" : "actor.corp");
+    const possessive = t(side === "corp" ? "actor.possessiveYou" : "actor.possessiveCorp");
     const panel = view.render([event!], "full");
     expect(event!.publicPayload.corpRdDrawnToHqCount).toBe(count);
     if (n < 3) {
@@ -465,12 +466,12 @@ it.each([0, 1, 2, 3])("reports only actual mandatory cards with %i left in R&D",
       for (const mode of ["simple", "medium", "full"] as const) {
         const shown = view.render([event!], mode);
         expect(shown).toContain(t("details.mandatoryDeckEmpty", { subject, count }));
-        expect(shown).not.toContain(t("event.mandatoryDraw", { subject }));
+        expect(shown).not.toContain(t("event.mandatoryDraw", { subject, possessive }));
         expect(shown).toContain(testCardTitle(411, locale));
         if (n === 2) expect(shown).toContain(testCardTitle(29, locale));
       }
     } else {
-      expect(panel).toContain(t("event.mandatoryDraw", { subject }));
+      expect(panel).toContain(t("event.mandatoryDraw", { subject, possessive }));
       expect(panel).toContain(t("effect.cardsDrawn", { subject, count: 1, source: testCardTitle(411, locale) }));
     }
     if (locale === "de")
@@ -490,9 +491,10 @@ it.each([false, true])("counts the extra draw only once after the base card is s
   checkPublicSequence(ready, [draw, done], ([first, last], view, locale, side) => {
     const { translate: t } = view;
     const subject = t(side === "corp" ? "actor.you" : "actor.corp");
+    const possessive = t(side === "corp" ? "actor.possessiveYou" : "actor.possessiveCorp");
     const open = view.render([first!], "full");
     expect(open).not.toContain(t("event.cardsDrawn", { subject, count: 1 }));
-    expect(open).not.toContain(t("event.mandatoryDraw", { subject }));
+    expect(open).not.toContain(t("event.mandatoryDraw", { subject, possessive }));
     const extra = t("effect.cardsDrawn", { subject, count: 1, source: testCardTitle(411, locale) });
     expect(open.split(extra), open).toHaveLength(2);
     if (replace) {
@@ -1542,14 +1544,17 @@ describe.each(Object.keys(locales) as Locale[])(
     });
 
     it("shows the prevention source and its trash once", () => {
-      const [item] = render(261, locale, { trashedCardTitle: "Fall Guy" });
+      const source = testCardTitle(373, locale);
+      const cause = testCardTitle(525, locale);
+      const [item] = render(261, locale);
       expect(item).toMatchObject({
         cardDefinitionId: 373,
-        cardTitle: "Fall Guy",
+        cardTitle: source,
       });
-      expect(item!.title).toContain("Fall Guy");
-      expect(item!.title).not.toContain("City Surveillance");
-      expect(item!.description?.match(/Fall Guy/g)).toHaveLength(1);
+      expect(item!.title.split(cause)).toHaveLength(2);
+      expect(item!.title.split(source)).toHaveLength(3);
+      const trash = translator(locale)("details.sourceTrashed", { source });
+      expect(item!.title.split(trash)).toHaveLength(2);
     });
 
     it("shows the stack shuffle once", () => {

@@ -10,15 +10,18 @@ export const cardSpec = {
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
+    flavorText: "Before the bite, the cube had seven sides.",
     rulesText: "[Subroutine] Trash a program.\n[Subroutine] End the run.",
     localizations: {
       fr: {
         title: "Naga de données",
+        flavorText: "Avant la morsure, le cube avait sept faces.",
         rulesText:
           "[Subroutine] Effacez un programme.\n[Subroutine] Mettez fin au piratage.",
       },
       de: {
         title: "Daten-Naga",
+        flavorText: "Vor dem Biss hatte dieser Würfel\nnoch sieben Seiten.",
         rulesText:
           "[Subroutine] Trashe ein Programm.\n[Subroutine] Beende den Run.",
       },

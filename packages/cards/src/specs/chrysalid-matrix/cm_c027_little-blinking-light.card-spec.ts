@@ -12,16 +12,20 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "→ Put 1 −1 strength counter on an installed icebreaker.\n→ End the run.",
+    flavorText: "“It blinks in time with my pulse.”\n“Other way around.”",
     localizations: {
       fr: {
         title: "Petit voyant clignotant",
         rulesText:
           "→ Placez 1 pion −1 en force sur un brise-glace installé.\n→ Mettez fin au piratage.",
+        flavorText:
+          "« Ça clignote au rythme de mon pouls. »\n« C’est l’inverse. »",
       },
       de: {
         title: "Kleines Blinklicht",
         rulesText:
           "→ Lege 1 −1-Stärkemarker auf einen installierten Icebreaker.\n→ Beende den Run.",
+        flavorText: "„Es blinkt im Takt meines Pulses.“\n„Andersrum.“",
       },
     },
   },

@@ -2191,3 +2191,497 @@
 .deckMini span {
   color: var(--text);
 }
+
+/* Context remains visible in both list and table, below the measured menu. */
+.sealedEditorWorkspace {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 8px;
+}
+
+.sealedStatusBar {
+  position: sticky;
+  top: var(--sealed-nav-bottom, 0px);
+  z-index: 19;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  min-width: 0;
+  gap: 4px 14px;
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid color-mix(in srgb, var(--focus) 42%, var(--line));
+  border-radius: 9px;
+  background: linear-gradient(
+    105deg,
+    color-mix(in srgb, var(--focus) 10%, var(--panel)),
+    var(--panel) 46%
+  );
+  font-size: 13px;
+  line-height: 1.3;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.18);
+  font-variant-numeric: tabular-nums;
+}
+
+.sealedStatusBar[data-collapsed="false"] {
+  border-radius: 9px 9px 0 0;
+  padding-block: 4px;
+  box-shadow: none;
+}
+
+.sealedStatusBar[data-collapsed="true"]
+  :is(
+    .sealedStatusExtra,
+    .sealedStatusPool,
+    .sealedStatusDeckName,
+    .sealedDraftSaved
+  ) {
+  display: none;
+}
+
+.sealedStatusBar > p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.sealedEditorWorkspace [role="alert"] {
+  color: var(--danger);
+}
+
+.sealedControlToggle,
+.sealedStatusBar > strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.sealedControlToggle {
+  margin-inline-start: auto;
+  padding: 0;
+  min-height: 36px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  color: var(--focus);
+}
+.sealedControlToggle::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+}
+.sealedControlToggle:hover::after {
+  background: color-mix(in srgb, var(--focus) 6%, transparent);
+}
+.sealedControlToggle:focus-visible::after {
+  outline: 2px solid var(--focus);
+}
+.sealedControlBody:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin-top: -8px;
+  padding: 12px;
+  border: 1px solid color-mix(in srgb, var(--focus) 42%, var(--line));
+  border-top: 0;
+  border-radius: 0 0 9px 9px;
+  background: var(--panel);
+  scroll-margin-top: var(--sealed-status-bottom, 0px);
+  font-size: 13px;
+}
+.sealedControlBody .deckWorkspaceNavigation {
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+.sealedControlBody .deckWorkspaceNavigation > label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sealedControlBody :is(.button, select) {
+  font-size: 13px;
+}
+.sealedControlGroups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  gap: 10px;
+}
+.sealedControlGroups > .matchStartSection {
+  padding: 10px 12px;
+  background: color-mix(in srgb, var(--focus) 5%, var(--panel));
+  border-radius: 6px;
+  align-content: space-between;
+}
+.sealedControlBody .sealedPlaySection {
+  border-top: 1px solid var(--line);
+  padding: 10px 0 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+.sealedControlBody .sealedPlaySection > label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+.sealedControlBody .sealedPlaySection > p {
+  max-width: 100%;
+  flex-shrink: 1;
+}
+.sealedControlBody .sealedPlaySection > p[role="status"] {
+  flex: 0 1 14rem;
+}
+.sealedControlBody .sealedMatchSection h3,
+.sealedPoolDetails summary {
+  color: var(--focus);
+  font-size: 14px;
+}
+.sealedControlBody .sealedPlaySection .sealedInlineHelp {
+  flex: 1 1 18rem;
+}
+.sealedControlBody .sealedPlaySection .button {
+  width: auto;
+  margin-inline-start: auto;
+}
+
+.sealedStatusBar > strong,
+.sealedStatusClock {
+  color: var(--focus);
+  font-weight: 800;
+}
+
+.sealedStatusBar > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.sealedStatusProgress {
+  font-weight: 600;
+}
+
+.sealedStatusDeckName {
+  max-width: 19rem;
+  font-weight: 700;
+}
+
+.sealedPoolDetails {
+  padding: 4px 0;
+}
+
+.sealedPoolDetails > summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.sealedInlineHelp {
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+/* Keep the table's local card stacking order below the sticky status. */
+.panel.sealedDeckPanel {
+  /* Clip the panel corners without making it the sticky columns' scroll container. */
+  overflow: clip;
+  isolation: isolate;
+}
+
+/* Keep save and export below the list so they cannot cover card controls. */
+.sealedDeckPanel .deckControlsPanel {
+  position: static;
+}
+
+.sealedDeckPanel :is(button, input, select, summary, [tabindex]):focus-visible {
+  scroll-margin-top: calc(var(--sealed-status-bottom, 0px) + 10px);
+  outline-offset: 3px;
+}
+
+.sealedDeckPanel .deckPreviewColumn,
+.sealedDeckPanel .deckTableLibraryPanel {
+  top: calc(var(--sealed-status-bottom, 0px) + 6px);
+  max-height: max(
+    180px,
+    calc(100dvh - var(--sealed-status-bottom, 0px) - 16px)
+  );
+}
+
+.sealedDeckPanel .deckBuilderGridTableMode .deckListColumn {
+  height: max(320px, calc(100dvh - var(--sealed-status-bottom, 0px) - 100px));
+}
+
+.sealedDeckPanel .deckQuantityControls {
+  grid-template-columns: 34px minmax(4.5rem, auto) 34px;
+  gap: 4px;
+}
+
+.sealedDeckPanel .deckListCard .deckQuantityControls {
+  grid-template-columns: 34px minmax(4.5rem, auto) 34px 34px;
+}
+
+.sealedDeckPanel .deckQuantityControls output.sealedQuantityOutput {
+  width: auto;
+  padding-inline: 5px;
+  white-space: nowrap;
+  font-size: 12px;
+}
+
+.sealedDeckPanel .deckQtyButton {
+  width: 34px;
+  height: 34px;
+}
+
+.sealedPoolCount {
+  font-size: inherit;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.deckTableLibraryCard .sealedPoolCount {
+  position: absolute;
+  inset-inline-end: 1px;
+  bottom: 1px;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  font-size: 11px;
+  padding: 2px 3px;
+  pointer-events: none;
+}
+
+.sealedOriginDetails {
+  color: var(--text);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1180px) {
+  .sealedDeckPanel .deckPreviewColumn,
+  .sealedDeckPanel .deckTableLibraryPanel {
+    max-height: none;
+    position: static;
+  }
+
+  .sealedDeckPanel .deckBuilderGridTableMode .deckListColumn {
+    height: auto;
+    overflow: visible;
+  }
+}
+
+@media (max-width: 720px) {
+  .sealedStatusBar {
+    font-size: 12px;
+    gap: 2px 8px;
+    padding: 0 8px;
+  }
+  .sealedControlToggle {
+    min-height: 44px;
+  }
+  .sealedControlToggle span,
+  .sealedStatusBar[data-collapsed="true"] > strong svg {
+    display: none;
+  }
+  .sealedStatusBar[data-collapsed="true"] .sealedStatusClock span {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .sealedControlBody .sealedPlaySection > p[role="status"] {
+    flex-basis: 100%;
+  }
+  .sealedControlBody .sealedPlaySection .button {
+    width: 100%;
+  }
+  .sealedControlBody :is(.button, select) {
+    min-height: 44px;
+  }
+  .sealedControlBody .deckWorkspaceNavigation .button {
+    flex-grow: 1;
+  }
+
+  .sealedStatusDeckName {
+    max-width: 100%;
+  }
+
+  .sealedDeckPanel .deckQtyButton {
+    width: 44px;
+    height: 44px;
+  }
+
+  .sealedDeckPanel .deckQuantityControls {
+    grid-template-columns: 44px minmax(4.5rem, auto) 44px;
+  }
+
+  .sealedDeckPanel .deckListCard .deckQuantityControls {
+    grid-template-columns: 44px minmax(4.5rem, auto) 44px 44px;
+  }
+}
+
+.deckWorkspaceNavigation {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  width: 100%;
+  min-width: 0;
+  gap: 6px 8px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+}
+
+.deckWorkspaceNavigation .button {
+  min-height: 36px;
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.deckWorkspaceNavigation > label[aria-current="page"] > select {
+  border-color: var(--focus);
+  background: var(--active-control-bg);
+  color: var(--active-control-text);
+  font-weight: 800;
+}
+
+.deckWorkspaceNavigation > label {
+  flex: 1 1 16rem;
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.deckWorkspaceNavigation > label > select {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  min-height: 36px;
+}
+
+.deckSwitchDialog {
+  width: min(35rem, calc(100vw - 28px));
+  max-height: calc(100dvh - 28px);
+  margin: auto;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: var(--panel-shadow);
+  overflow: auto;
+}
+
+.deckSwitchDialog::backdrop {
+  background: rgb(0 0 0 / 0.65);
+}
+
+.deckSwitchDialog :is(h2, p) {
+  margin: 0 0 12px;
+  overflow-wrap: anywhere;
+}
+
+.deckSwitchDialog .deckActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.deckSwitchDialog .button {
+  min-height: 40px;
+  min-width: 0;
+  white-space: normal;
+}
+
+.sealedStatusActions {
+  display: flex;
+  flex: 1 1 100%;
+  align-items: center;
+  flex-wrap: wrap;
+  min-width: 0;
+  gap: 5px 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.sealedStatusActions :is(p, ul) {
+  margin: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.sealedStatusActions > details {
+  max-width: 100%;
+}
+
+.sealedStatusActions .button {
+  min-height: 36px;
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 720px) {
+  .deckWorkspaceNavigation {
+    align-items: center;
+  }
+
+  .deckWorkspaceNavigation > label {
+    order: 2;
+    flex-basis: 100%;
+  }
+
+  .deckWorkspaceNavigation :is(.button, select),
+  .deckSwitchDialog .button,
+  .sealedStatusActions .button {
+    min-height: 44px;
+  }
+}
+
+.sealedRegistrationActions {
+  display: flex;
+  flex: 1 1 100%;
+  align-items: center;
+  flex-wrap: wrap;
+  min-width: 0;
+  gap: 5px 10px;
+}
+
+.sealedRegistrationActions > [role="status"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-width: 0;
+  gap: 4px 8px;
+  overflow-wrap: anywhere;
+}
+
+.sealedRegistrationActions > :is([role="alert"], [role="status"]) {
+  max-width: 100%;
+}
+
+/* Keep long card labels readable when the two deck columns are tighter. */
+@media (max-width: 1350px) {
+  .sealedDeckPanel :is(.deckLibraryCard, .deckListCard) {
+    grid-template-columns: 44px minmax(0, 1fr);
+  }
+  .sealedDeckPanel :is(.deckLibraryCard, .deckListCard) .deckQuantityControls {
+    grid-column: 1 / -1;
+    justify-content: start;
+  }
+}

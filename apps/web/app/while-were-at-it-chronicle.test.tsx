@@ -11,7 +11,11 @@ import {
 import de from "../messages/de.json";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
-import { formatChronicleEvent, type ChronicleTranslate } from "./chronicle";
+import {
+  formatChronicleEffectItems,
+  formatChronicleEvent,
+  type ChronicleTranslate,
+} from "./chronicle";
 import { accessibleCreditText } from "../test-utils/markup";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import { publicChronicleCardDefinitionIds } from "../features/chronicle/chronicle-public-card-ids";
@@ -203,6 +207,19 @@ it.each(["de", "en", "fr"] as const)(
         </IntlProvider>,
       );
       expect(html.match(/class="chronicleEntry /g)).toHaveLength(2);
+      expect(accessibleCreditText(html).split(markerName)).toHaveLength(2);
+      // Only the mutation named in the decision belongs to its summary.
+      const repair = end.publicPayload.resolvedEffects!.find(
+        (effect) => effect.counterMutation?.counterType === "strain",
+      )!;
+      const other = { ...repair, sourceDefinitionId: 671, effectId: repair.effectId + 1 };
+      const concurrent = {
+        ...end,
+        publicPayload: { ...end.publicPayload, resolvedEffects: [repair, other] },
+      };
+      const separate = formatChronicleEffectItems(concurrent, side, presentations, translate);
+      expect(separate).toHaveLength(1);
+      expect(separate[0]!.title).toContain(presentations[671].title);
       expect(html).not.toMatch(/gezogen|drawn|piochée/u);
       expect(html).not.toContain("Strategic Planning Group");
     }

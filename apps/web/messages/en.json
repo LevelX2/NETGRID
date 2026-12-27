@@ -55,7 +55,7 @@
         "registrationOpen": "Allows new registrations without changing existing accounts.",
         "admissionOpen": "Allows new play seats if the maintenance mode permits it.",
         "newMatchesOpen": "Allows new matches if the maintenance mode permits it.",
-        "aiVsAiOpen": "Allows AI vs AI matches in the start menu. Matches in progress continue."
+        "aiVsAiOpen": "Allows Computer vs Computer matches in the start menu. Matches in progress continue."
       },
       "emailFixed": {
         "off": "This server has no email delivery set up for accounts, so registration never asks for an email address.",
@@ -69,7 +69,7 @@
       "timerGroups": {
         "connection": "Connection and seat offer",
         "menu": "Inactivity in the menu",
-        "ai": "Inactivity in AI matches"
+        "ai": "Inactivity in computer matches"
       },
       "seconds": "Seconds",
       "positiveDuration": "Enter a duration greater than zero seconds.",
@@ -103,12 +103,12 @@
     "utilization": "Server utilization",
     "serverControls": "Server controls",
     "settingsHelp": "Reducing capacity does not evict existing players. Players can register even when all seats are taken.",
-    "aiMatchLimitHelp": "Maximum number of running matches with an AI, including AI vs AI. Empty means unlimited, 0 allows no new ones. Matches in progress, series already started and returning to a match always remain possible.",
+    "aiMatchLimitHelp": "Maximum number of running matches with computer players, including Computer vs Computer. Empty means unlimited, 0 allows no new ones. Matches in progress, series already started and returning to a match always remain possible.",
     "aiMatchLimitUnlimited": "Unlimited",
     "accessControls": "Admission and operations",
     "maintenance": "Maintenance mode",
     "timers": "Time limits in seconds",
-    "invalidSettings": "Player seats and AI matches must be whole numbers of 0 or more. Time limits must be positive, and warnings must precede their deadlines.",
+    "invalidSettings": "Player seats and computer matches must be whole numbers of 0 or more. Time limits must be positive, and warnings must precede their deadlines.",
     "saveSettings": "Save settings",
     "players": "Player accounts",
     "search": "Search",
@@ -127,14 +127,14 @@
       "registrationOpen": "Allow registration",
       "admissionOpen": "Allow player admission",
       "newMatchesOpen": "Allow new matches",
-      "aiVsAiOpen": "Allow AI vs AI",
-      "aiMatchLimit": "Simultaneous AI matches",
+      "aiVsAiOpen": "Allow Computer vs Computer",
+      "aiMatchLimit": "Simultaneous computer matches",
       "disconnectGraceMs": "Seat reservation after disconnect",
       "offerMs": "Seat offer",
       "menuWarningMs": "Menu: warn after",
       "menuIdleMs": "Menu: release after",
-      "aiWarningMs": "AI match: warn after",
-      "aiIdleMs": "AI match: release after"
+      "aiWarningMs": "Computer match: warn after",
+      "aiIdleMs": "Computer match: release after"
     },
     "modes": {
       "off": "Off",
@@ -150,8 +150,8 @@
       "offeredSeats": "Pending seat offers",
       "playing": "Accounts playing",
       "waiting": "Waiting accounts",
-      "aiMatches": "AI matches in progress",
-      "aiMatchesInUse": "Of which count toward the AI limit",
+      "aiMatches": "Computer matches in progress",
+      "aiMatchesInUse": "Of which count toward the computer match limit",
       "humanMatches": "Human matches in progress"
     },
     "metrics": {
@@ -195,7 +195,7 @@
       "collection": "Card collection",
       "deck_editor": "Deck editor",
       "lobby": "Lobby",
-      "ai": "AI match",
+      "ai": "Computer match",
       "human": "Human match",
       "watching": "Watching"
     },
@@ -248,15 +248,15 @@
       "title": "Match interruptions",
       "help": "Changes apply only to new interruptions or saves; existing deadlines stay fixed. Technical durations are in seconds, deliberate retention in days.",
       "matchInterruptVisibilityMs": "Hide public listing and spectators after",
-      "humanAiPreparationTimeoutMs": "Human/AI: deadline before the first regular action",
-      "humanAiRegularTimeoutMs": "Human/AI: deadline after the first regular action",
+      "humanAiPreparationTimeoutMs": "Human/Computer: deadline before the first regular action",
+      "humanAiRegularTimeoutMs": "Human/Computer: deadline after the first regular action",
       "humanHumanAbortAfterMs": "Human/human: unrated abort after",
       "humanHumanPauseTimeoutMs": "Human/human: resumption deadline",
       "matchInactivityWarningMs": "Inactivity warning after",
       "matchInactivityTimeoutMs": "Inactivity interruption after",
       "maxActiveMatchesPerAccount": "Active matches per account",
       "maxStoredHumanMatchesPerHost": "Shared storage slots per account",
-      "maxStoredAiMatchesPerAccount": "Saved AI matches per account",
+      "maxStoredAiMatchesPerAccount": "Saved computer matches per account",
       "order": "Visibility threshold before abort and resumption deadlines; warning before interruption.",
       "fullStorageReconnectGraceMs": "Reconnect deadline when saved capacity is full",
       "consciousStorageDays": "Retention for deliberately saved encounters (days)",
@@ -298,7 +298,7 @@
     "retry": "Retry"
   },
   "AiFailure": {
-    "title": "The AI ran into an error",
+    "title": "The bot ran into an error",
     "message": "Unfortunately, the game cannot continue. If you end it, it is not scored and does not count as a loss.",
     "seriesMessage": "Unfortunately, this game cannot continue and will not be scored. You can restart it with the same sides or end the series without an overall winner. Games already finished keep their result.",
     "report": {
@@ -313,7 +313,7 @@
     "end": "End game",
     "endSeries": "End series",
     "showBoard": "View board",
-    "reopen": "AI error: show options"
+    "reopen": "Bot error: show options"
   },
   "IssueReport": {
     "kind": "Report type",
@@ -407,7 +407,7 @@
     "common": {
       "storageMaintenance": "Storage maintenance",
       "cardImages": "Manage card images",
-      "aiTrace": "AI trace maintenance"
+      "aiTrace": "Decision log maintenance"
     },
     "auth": {
       "backToGame": "Back to game",
@@ -579,8 +579,8 @@
         "help": "Pin the hand on large screens. On portrait phones, expand it from the bottom bar."
       },
       "floatingActions": "Movable action window",
-      "aiDebug": "AI decisions during play",
-      "aiDetails": "AI card and deck analysis",
+      "aiDebug": "Bot decisions during play",
+      "aiDetails": "Bot analysis of cards and decks",
       "highlightExposed": "Highlight exposed cards",
       "highlightPlayableHandCards": "Highlight playable cards in hand",
       "resourceStrip": "Game status strip",
@@ -593,34 +593,34 @@
         "corpDraw": "The Corp draws at the start of its turn when no other action is available.",
         "autoEndTurn": "Your turn ends when this is the only action left.",
         "autoDiscard": "You choose the cards. They are discarded as soon as you select the required number.",
-        "aiDetails": "Show card traits in the catalogue and the AI profile in the deck editor.",
+        "aiDetails": "Show card traits in the catalogue and the bot profile in the deck editor.",
         "highlightExposed": "Cards revealed briefly stay highlighted after exposure.",
-        "aiDebug": "Open an extra panel showing how the AI plans its turn."
+        "aiDebug": "Open an extra panel showing how the bot plans its turn."
       },
       "highlights": "Highlights",
       "stripHelp": "Without player bars, Auto shows the strip when the counters scroll out of view.",
-      "diagnostics": "AI diagnostics on this device"
+      "diagnostics": "Bot diagnostics on this device"
     },
     "aiPacing": {
       "simulationControls": "Simulation controls",
-      "aiControls": "AI controls",
+      "aiControls": "Bot controls",
       "simulationSpeed": "Simulation speed",
       "pause": "Pause",
       "resume": "Resume",
-      "aiStep": "AI step",
-      "resumeAi": "Resume AI",
+      "aiStep": "Next action",
+      "resumeAi": "Resume bot",
       "hint": {
         "manual": "Paused. The last game state remains visible.",
-        "paced": "The simulation pauses briefly between AI actions.",
-        "fast": "Fast mode still shows one AI action at a time."
+        "paced": "Paced mode shows each bot action separately.",
+        "fast": "Fast mode still shows one bot action at a time."
       },
-      "title": "AI speed",
+      "title": "Bot speed",
       "manual": "Single step",
       "paced": "Paced",
       "fast": "Fast",
       "help": {
-        "manual": "Use the AI step button to advance one action at a time.",
-        "paced": "The AI pauses briefly between actions so you can follow along.",
+        "manual": "Use “Next action” to advance one action at a time.",
+        "paced": "The bot pauses briefly between actions so you can follow along.",
         "fast": "Shorter pauses between actions. Alerts keep their display duration."
       }
     },
@@ -680,7 +680,7 @@
         "profile": "Player profile",
         "gameplay": "Gameplay",
         "actionPanelPosition": "Action panel position",
-        "debugPosition": "AI diagnostics position",
+        "debugPosition": "Bot diagnostics position",
         "cardImages": "Card display",
         "cardTooltips": "Card preview",
         "chronicle": "Chronicle",
@@ -689,12 +689,12 @@
         "cuePosition": "Cue position",
         "cardSize": "Card sizes",
         "appearance": "Colour scheme",
-        "pacing": "AI pacing",
+        "pacing": "Bot speed",
         "matchRail": "Side panel",
         "matchSetup": "Match setup",
         "displayName": "Display name",
         "other": "Settings",
-        "debug": "AI diagnostics"
+        "debug": "Bot diagnostics"
       },
       "reset": "Reset to defaults",
       "resetHint": "Invalid settings can be explicitly replaced with the default values."
@@ -818,7 +818,7 @@
       "startScreen": "Start screen",
       "forfeitTitle": "Forfeit game",
       "forfeit": "Forfeit",
-      "cancelSimulationTitle": "Cancel AI-vs-AI simulation",
+      "cancelSimulationTitle": "Cancel simulation",
       "abortMatch": "Abort game",
       "abortMatchTitle": "Abort game without rating",
       "cancelSimulation": "Cancel simulation"
@@ -1140,12 +1140,12 @@
       "opponent": "Opponent",
       "allOpponents": "All opponents",
       "guest": "Guest",
-      "ai": "AI",
+      "ai": "Computer",
       "mode": "Mode",
       "allModes": "All modes",
-      "humanVsHuman": "Human vs human",
-      "runnerVsCorpAi": "Runner vs Corp AI",
-      "corpVsRunnerAi": "Corp vs Runner AI",
+      "humanVsHuman": "Human vs Human",
+      "runnerVsCorpAi": "Runner vs Corp bot",
+      "corpVsRunnerAi": "Corp vs Runner bot",
       "loading": "Loading match statistics …",
       "games": "Games",
       "wins": "Wins",
@@ -1162,7 +1162,7 @@
       "byOpponent": "By opponent type",
       "againstAccount": "Against account",
       "againstGuest": "Against guest",
-      "againstAi": "Against AI",
+      "againstAi": "Against Computer",
       "history": "Your match history",
       "historyPrivacy": "Redacted result data only; no opposing account IDs or deck lists.",
       "noResults": "There are no results for this selection yet.",
@@ -1179,13 +1179,13 @@
       "opponentKind": {
         "account": "Account",
         "guest": "Guest",
-        "ai": "AI"
+        "ai": "Computer"
       },
       "matchMode": {
-        "human_vs_human": "Human vs human",
-        "human_runner_vs_corp_ai": "Runner vs Corp AI",
-        "human_corp_vs_runner_ai": "Corp vs Runner AI",
-        "ai_vs_ai": "AI vs AI"
+        "human_vs_human": "Human vs Human",
+        "human_runner_vs_corp_ai": "Runner vs Corp bot",
+        "human_corp_vs_runner_ai": "Corp vs Runner bot",
+        "ai_vs_ai": "Computer vs Computer"
       },
       "versus": "{side} vs {opponent}",
       "agenda": "Agenda {for}:{against}",
@@ -1235,10 +1235,10 @@
       "versus": "versus",
       "participantsPreparing": "Preparing participants",
       "matchMode": {
-        "human_vs_human": "Human vs human",
-        "human_runner_vs_corp_ai": "Human vs AI",
-        "human_corp_vs_runner_ai": "Human vs AI",
-        "ai_vs_ai": "AI vs AI"
+        "human_vs_human": "Human vs Human",
+        "human_runner_vs_corp_ai": "Human vs Computer",
+        "human_corp_vs_runner_ai": "Human vs Computer",
+        "ai_vs_ai": "Computer vs Computer"
       },
       "matchFormat": {
         "single_game": "Single game",
@@ -1301,10 +1301,10 @@
       "corp": "Corp",
       "versus": "versus",
       "matchMode": {
-        "human_vs_human": "Human vs human",
-        "human_runner_vs_corp_ai": "Runner vs Corp AI",
-        "human_corp_vs_runner_ai": "Corp vs Runner AI",
-        "ai_vs_ai": "AI vs AI"
+        "human_vs_human": "Human vs Human",
+        "human_runner_vs_corp_ai": "Runner vs Corp bot",
+        "human_corp_vs_runner_ai": "Corp vs Runner bot",
+        "ai_vs_ai": "Computer vs Computer"
       },
       "matchFormat": {
         "single_game": "Single game",
@@ -1357,13 +1357,13 @@
       "missingMatchId": "missing – result data incomplete",
       "identity": {
         "account": "Account",
-        "ai": "AI",
+        "ai": "Computer",
         "guest": "Guest"
       },
       "identityAria": "Identity: {label}",
       "identityTitle": {
         "account": "Signed-in account",
-        "ai": "AI player",
+        "ai": "Computer player",
         "guest": "Guest without an account"
       },
       "reason": {
@@ -1399,13 +1399,17 @@
       "waitingForPlayer": "Waiting for a player",
       "openLobby": "Go to lobby",
       "openingLobby": "Opening lobby…",
-      "allMine": "All my games"
+      "allMine": "All my games",
+      "corpBot": "Corp bot",
+      "runnerBot": "Runner bot",
+      "computerA": "Computer A",
+      "computerB": "Computer B"
     }
   },
   "MatchStart": {
     "practice": {
-      "open": "Play against AI",
-      "help": "Open a private AI game in a second tab while the lobby stays open.",
+      "open": "Against Computer",
+      "help": "Open a private game against the computer in a second tab while the lobby stays open.",
       "blocked": "Allow NETGRID to open a second tab.",
       "waiting": "Waiting for opponent",
       "joined": "Someone has joined",
@@ -1414,10 +1418,10 @@
       "tab": "NETGRID · Lobby",
       "cancel": "Cancel lobby",
       "cancelling": "Cancelling lobby…",
-      "confirm": "Cancel the lobby for the two-player game? Your AI game will be unaffected.",
+      "confirm": "Cancel the lobby for the two-player game? Your game against the computer will be unaffected.",
       "failed": "Cancellation was not confirmed. Check the lobby in the first tab.",
-      "exit": "Leave AI mode",
-      "manual": "Close this AI tab using your browser’s tab bar.",
+      "exit": "Leave practice game",
+      "manual": "Close this practice-game tab using your browser’s tab bar.",
       "instructions": "For chat and ready checks, select “{tab}” in your browser’s tab bar."
     },
     "access": {
@@ -1506,15 +1510,15 @@
       "formatTitle": "Format",
       "playMode": {
         "human_vs_human": {
-          "title": "Human vs human",
+          "title": "Human vs Human",
           "description": "Lobby for two players"
         },
         "human_vs_ai": {
-          "title": "Human vs AI",
-          "description": "Play one side against the AI"
+          "title": "Human vs Computer",
+          "description": "Play one side against a computer opponent"
         },
         "ai_vs_ai": {
-          "title": "AI vs AI",
+          "title": "Computer vs Computer",
           "description": "Watch a complete simulation"
         }
       },
@@ -1584,7 +1588,7 @@
       "joining": "Joining match …"
     },
     "host": {
-      "aiMatchesFull": "All places for AI matches are currently taken. You can start here as soon as one becomes available.",
+      "aiMatchesFull": "All places for computer matches are currently taken. You can start here as soon as one becomes available.",
       "creating": "Preparing match …",
       "observerProfile": "Observer profile",
       "playerProfile": "Player profile",
@@ -1595,13 +1599,13 @@
       "name": "Name",
       "observerNameHelp": "Identifies your local observer session.",
       "guestNameHelp": "The guest name you choose appears in the lobby, game, and result.",
-      "corpAiPlanner": "Corporation AI",
+      "corpAiPlanner": "Corp bot",
       "experimental": "experimental",
       "startingSide": "Your starting side",
       "yourSide": "Your side",
-      "runnerAi": "Runner AI",
-      "corpAi": "Corp AI",
-      "aiA": "AI A",
+      "runnerAi": "Runner bot",
+      "corpAi": "Corp bot",
+      "aiA": "Computer A",
       "aiRunnerDeck": "{ai} · Runner deck",
       "aiCorpDeck": "{ai} · Corp deck",
       "matchRunnerDeck": "Runner deck for this game",
@@ -1620,9 +1624,9 @@
       "corp": "Corp",
       "summary": {
         "playMode": {
-          "human_vs_human": "Human vs human",
-          "human_vs_ai": "Human vs AI",
-          "ai_vs_ai": "AI vs AI"
+          "human_vs_human": "Human vs Human",
+          "human_vs_ai": "Human vs Computer",
+          "ai_vs_ai": "Computer vs Computer"
         },
         "side": {
           "runner": "Runner",
@@ -1632,17 +1636,17 @@
         "startsAs": "You start as {side}",
         "yourSideRandom": "Your side will be randomized",
         "playsAs": "You play {side}",
-        "aiVsAi": "AI vs AI",
+        "aiVsAi": "Computer vs Computer",
         "series": "{count} games with side swaps",
         "fixedPairingRepeat": "{count} games with the same sides and decks",
         "rulesMatch": "Single game to 7 agenda points",
         "testSetup": "Test setup with both deck pairs",
         "joinerDecks": "Participant B chooses decks when joining",
         "aiPolicy": {
-          "fixed": "AI decks: standard",
-          "selected": "AI decks: selected",
-          "seeded_random": "AI decks: deterministically random",
-          "same_as_participant_a": "AI decks: same as yours"
+          "fixed": "Computer decks: standard",
+          "selected": "Computer decks: selected",
+          "seeded_random": "Computer decks: deterministically random",
+          "same_as_participant_a": "The computer uses the same decks as you."
         },
         "simulationPolicy": {
           "fixed": "Simulation decks: standard",
@@ -1653,7 +1657,7 @@
         "cardPoolLabel": "Card pool: {sets}"
       },
       "deckSelectionInvalid": "The selected decks do not yet meet the rules format or playability requirements.",
-      "aiSeriesSeats": "AI A starts as the Runner and AI B as the Corp."
+      "aiSeriesSeats": "Computer A starts as Runner, Computer B as Corp."
     },
     "advanced": {
       "title": "Advanced options",
@@ -1675,29 +1679,30 @@
       "playerTime": "Player time",
       "noTimeLimit": "No time limit",
       "timeLimitActive": "Time limit active",
-      "aiNoPlayerTime": "Observed AI simulations run without player time until a regular game ending.",
+      "aiNoPlayerTime": "Observed simulations run without player time until a regular game ending.",
       "timePerSide": "Time per side",
       "testSetupHelp": "You choose a Runner deck and a Corp deck for each player. Your guest plays with the decks you choose.",
       "countdown": "Countdown",
       "countdownHelp": "The countdown starts when both players are ready. The game begins when it ends.",
       "gracePerDecisionHelp": "You get this many free seconds for each new decision. Only then does your clock start ticking.",
       "gracePerDecision": "Grace per decision",
-      "saveAiTrace": "Save AI trace",
+      "saveAiTrace": "Save decision log",
+      "hideAiDeck": "Hide the opposing deck’s name and icon",
       "testSetup": "Test setup · configure both participants",
-      "aiDecks": "AI decks",
+      "aiDecks": "Computer decks",
       "aiPolicy": {
-        "selected": "Explicitly selected AI decks",
+        "selected": "Explicitly selected computer decks",
         "same": "Same decks as you",
         "fixed": "Fixed standard decks",
         "random": "Deterministically random"
       },
-      "aiDeckUnavailable": "This AI deck selection is unavailable for the selected card pool.",
-      "aiDeckPairHelp": "Choose both AI decks above, directly below your own decks.",
-      "aiBRunnerDeck": "AI B · Runner deck",
-      "aiRunnerDeck": "AI · Runner deck",
+      "aiDeckUnavailable": "This computer deck selection is unavailable for the selected card pool.",
+      "aiDeckPairHelp": "Choose both computer decks above, directly below your own decks.",
+      "aiBRunnerDeck": "Computer B · Runner deck",
+      "aiRunnerDeck": "Computer · Runner deck",
       "participantBRunnerDeck": "Participant B · Runner deck",
-      "aiBCorpDeck": "AI B · Corp deck",
-      "aiCorpDeck": "AI · Corp deck",
+      "aiBCorpDeck": "Computer B · Corp deck",
+      "aiCorpDeck": "Computer · Corp deck",
       "participantBCorpDeck": "Participant B · Corp deck"
     },
     "lobby": {
@@ -1737,7 +1742,7 @@
         "abandonedMessage": "The other player left the lobby.",
         "forfeitMessage": "The match ended by forfeit.",
         "timeExpiredMessage": "The match ended when player time expired.",
-        "aiFailureMessage": "The game ended without a result because of an AI error.",
+        "aiFailureMessage": "The game ended without a result because of a bot error.",
         "inactiveMessage": "This match state cannot be resumed."
       },
       "reason": {
@@ -1801,31 +1806,35 @@
   },
   "Decks": {
     "advice": {
-      "support": "AI support",
+      "support": "Deck strategy support",
       "supported": "Supported",
       "partial": "Limited",
       "unsupported": "Unsupported",
       "unverified": "Unverified",
-      "immediateHit": "The Runner AI can spot a guaranteed immediate win with Faked Hit. Don’t count on it to set up that win over several turns.",
-      "publicityUnknown": "Whether the Runner AI can pursue a Bad Publicity win this way is unverified.",
-      "blocked": "The AI cannot carry out a required step on this path.",
-      "limited": "The AI can carry out only some of the options on this path.",
-      "experimental": "You can still start the game. This path to victory is experimental for the AI.",
-      "unknown": "There isn’t enough evidence for a reliable assessment.",
+      "immediateHit": "In prepared positions, the bot was able to win immediately with a single Faked Hit. Building up to the strategy was not tested.",
+      "publicityUnknown": "Whether the Runner bot can deliberately pursue a Bad Publicity win this way is unverified.",
+      "blocked": "The bot cannot currently carry out essential steps of this strategy. You can still start the game.",
+      "limited": "The bot can carry out this strategy only under certain conditions.",
+      "unknown": "Whether the bot can deliberately carry out this strategy has not yet been sufficiently verified.",
       "analysis": "Identified plan",
       "draft": "Draft plan · Incomplete list",
-      "runner": "Runner AI",
-      "oldboy": "OldBoy",
+      "runner": "Runner bot",
+      "oldboy": "Oldboy",
       "maestro": "Maestro",
       "ifAssigned": "If {name} plays this deck",
-      "pair": "AI {pair} · {name}",
-      "missedHit": "The AI can miss an immediate win with Faked Hit. In testing, the Corp had six points of Bad Publicity and no response. The Runner had five credits and one click. Setup over multiple turns is untested.",
-      "setup": "The AI missed a setup step in a tested position.",
-      "transition": "The AI missed the transition to the finish in a tested position.",
-      "finish": "The AI missed the finish in a tested position.",
-      "pivot": "The AI missed an alternative in a tested position.",
+      "pair": "Computer {pair} · {name}",
+      "missedHit": "In the tested earlier build, the bot missed an immediate win with Faked Hit: the Corp had six points of Bad Publicity and no response; the Runner had five credits and one click. Building up to the strategy remains unverified.",
+      "setup": "The bot missed a setup step in a tested position.",
+      "transition": "The bot missed the transition to the finish in a tested position.",
+      "finish": "The bot missed the finish in a tested position.",
+      "pivot": "The bot missed an alternative in a tested position.",
       "secondary": "Secondary strategy",
-      "unavailable": "AI support could not be checked."
+      "unavailable": "Deck strategy advice could not be retrieved.",
+      "supportedExplanation": "The bot can carry out the essential steps of this strategy independently.",
+      "immediateHitUnknown": "Whether the Runner bot can prepare and execute the required sequence of Faked Hits is unverified.",
+      "evidence": "What has been demonstrated so far?",
+      "technical": "Technically playable",
+      "immediateHitScope": "This was a test of the Runner bot. Whether it can gather the cards and credits for a full sequence of hits is still unknown."
     },
     "purpose": {
       "filter": "Filter by deck class",
@@ -1936,7 +1945,7 @@
       "error": "Could not load results.",
       "retry": "Try again",
       "human": "Human",
-      "ai": "AI",
+      "ai": "Computer",
       "games": "{count, plural, one {# game} other {# games}}",
       "opponents": "{count, plural, one {# opposing deck} other {# opposing decks}}",
       "controller": "Who played this deck?",
@@ -1945,7 +1954,7 @@
       "unavailable": "Not measurable",
       "turn": "Turn {value}",
       "empty": "No results yet",
-      "noAi": "No eligible games with this deck list played by AI.",
+      "noAi": "No eligible games with this deck list played by a computer player.",
       "noHuman": "No eligible games with this deck list played by a human.",
       "result": {
         "title": "End-of-game comparison",
@@ -2179,7 +2188,7 @@
       "showNonMatching": "Show non-matching decks",
       "showNonMatchingShort": "Non-matching",
       "checkingFormats": "Format validation is pending or unavailable",
-      "notAiSupported": "This deck is not fully supported by the AI."
+      "notAiSupported": "This deck is not fully playable by the bot."
     },
     "agendaStatus": {
       "loading": "loading",
@@ -2323,7 +2332,7 @@
       "copy": "Copy",
       "cancel": "Cancel",
       "display": "Display",
-      "decksInSelection": "{count} decks in this selection",
+      "decksInSelection": "{count, plural, one {# deck} other {# decks}} in this selection",
       "showDeckSide": "Show deck side",
       "all": "All",
       "showDeck": "Show deck",
@@ -2366,7 +2375,7 @@
       "changeDeckName": "Change deck name",
       "note": "Note",
       "deckList": "Deck list",
-      "draftCards": "{count} cards in the current draft",
+      "draftCards": "{count, plural, one {# card} other {# cards}} in the current draft",
       "editOnTable": "Edit on table",
       "deckEmpty": "This deck is still empty.",
       "save": "Save",
@@ -2417,7 +2426,7 @@
       "card_banned": "Card {cardId} is banned in this format.",
       "identity_in_deck": "Technical side anchor {cardId} is not a deck card.",
       "card_outside_pool": "Card {cardId} is outside the selected card pool.",
-      "card_not_ai_supported": "Card {cardId} is not supported by the AI yet.",
+      "card_not_ai_supported": "Card {cardId} is not yet enabled for the bot.",
       "snapshot_metadata_mismatch": "The public deck metadata does not match the bound deck snapshot."
     },
     "formats": {
@@ -2484,7 +2493,7 @@
       "engine_supported": "Engine",
       "playable": "Runtime playable",
       "human_playable": "Human-playable",
-      "ai_supported": "AI-suitable",
+      "ai_supported": "Playable by bots",
       "deck_legal": "Deckbuilding allowed",
       "format_legal": "In local format",
       "blocked": "Blocked"
@@ -2495,12 +2504,12 @@
       "not_blocked": "Not blocked",
       "blocked": "Blocked"
     },
-    "aiHints": "AI hints",
+    "aiHints": "Bot hints",
     "aiFilter": {
-      "all": "All AI hints",
+      "all": "All bot hints",
       "new_facts": "New facts",
       "warnings": "Warnings",
-      "missing": "Without AI hints"
+      "missing": "Without bot hints"
     },
     "numeric": {
       "cost": "Cost",
@@ -2555,7 +2564,7 @@
       },
       "windowHoldHelp": {
         "off": "Window hold off: Play proceeds as usual. Windows without an available action are skipped automatically. Click: Normal.",
-        "normal": "Normal: Stop automatic AI advancement. Only existing windows are held; this does not conceal whether a hidden response is available. Click: Reinforced.",
+        "normal": "Normal: Stop automatic bot advancement. Only existing windows are held; this does not conceal whether a hidden response is available. Click: Reinforced.",
         "reinforced": "Reinforced: Also explicitly pass or continue in protected response windows without another action. Auto-pass for this run is disabled. Click: Off."
       },
       "holdHelp": "Three window hold levels: Off, Normal and Reinforced.",
@@ -2576,8 +2585,8 @@
         "corp": "Corp"
       },
       "sideAi": {
-        "runner": "Runner AI",
-        "corp": "Corp AI"
+        "runner": "Runner bot",
+        "corp": "Corp bot"
       },
       "sideDecision": "{side} decision",
       "newRemote": "New remote",
@@ -2974,10 +2983,10 @@
       },
       "simulationDraw": "Simulation ends in a draw",
       "simulationWin": "{side} wins",
-      "runnerAi": "Runner AI",
-      "corpAi": "Corp AI",
-      "aiA": "AI A",
-      "aiB": "AI B",
+      "runnerAi": "Runner bot",
+      "corpAi": "Corp bot",
+      "aiA": "Computer A",
+      "aiB": "Computer B",
       "lastGame": "Last game: {outcome} {reason}",
       "forfeitSeriesTitle": "Forfeit the match series?",
       "seriesInactiveBy": "Your opponent left the waiting lobby. If it stays empty until {time}, the series will end without a winner.",
@@ -3094,7 +3103,7 @@
         "runner": "Runner",
         "corp": "Corp"
       },
-      "ai": "{side} AI",
+      "ai": "{side} · Computer",
       "opponent": "Opponent",
       "you": "You",
       "actions": "Actions",
@@ -3256,17 +3265,17 @@
       "match": "Match",
       "opponent": "Opponent",
       "ownDeck": "Your deck",
-      "aiDeck": "AI deck",
+      "aiDeck": "Opposing deck",
       "version": "Version",
       "state": "State",
-      "aiPlayerTitle": "Runner AI · {side}",
+      "aiPlayerTitle": "{bot} · {side}",
       "youTitle": "You · {side}",
       "clockArea": "Clock area",
       "matchClock": "Clock for this match",
       "runnerArea": "Runner area",
       "winner": "{winner} wins.",
-      "runnerAi": "Runner AI",
-      "corpAi": "Corp AI",
+      "runnerAi": "Runner bot",
+      "corpAi": "Corp bot",
       "viewCard": "View card",
       "markSelection": "Mark for selection",
       "markSelectionCount": "Mark for selection ({selected}/{total})",
@@ -3279,17 +3288,17 @@
       "retryPreferences": "Try again",
       "preferencesLoading": "Loading match preferences …",
       "deckLabel": {
-        "aiARunner": "AI A · Runner",
-        "runnerAi": "Runner AI",
-        "aiACorp": "AI A · Corp",
-        "corpAi": "Corp AI",
-        "aiBRunner": "AI B · Runner",
-        "aiBCorp": "AI B · Corp",
+        "aiARunner": "Computer A · Runner",
+        "runnerAi": "Runner bot",
+        "aiACorp": "Computer A · Corp",
+        "corpAi": "Corp bot",
+        "aiBRunner": "Computer B · Runner",
+        "aiBCorp": "Computer B · Corp",
         "yourRunner": "Your Runner deck",
         "yourCorp": "Your Corp deck",
-        "aiRunner": "AI Runner",
+        "aiRunner": "Computer · Runner",
         "bRunner": "B Runner",
-        "aiCorp": "AI Corp",
+        "aiCorp": "Computer · Corp",
         "bCorp": "B Corp"
       },
       "signedIn": "Signed in",
@@ -3477,10 +3486,11 @@
     "preferencesSaveBeforeStartFailed": "Your account presets could not be saved before the start. The match will start anyway.",
     "deckNotReady": "The selected deck is unavailable or invalid. Please check the card pool and deck selection.",
     "matchCreateFailed": "The match could not be created.",
-    "simulationReady": "Simulation ready. Both AI sides are visible; it starts at the selected pace and can be paused, advanced step by step, or cancelled at any time.{deckInfo}{traceInfo}",
+    "simulationReady": "Simulation ready. Both computer players are visible; it starts at the selected pace and can be paused, advanced step by step, or cancelled at any time.{deckInfo}{traceInfo}",
     "matchCreated": "Match created. You start as {side}.{deckInfo}{traceInfo}",
     "deckInfo": " Decks: {own} versus {opponent}.",
-    "aiTraceActive": " AI trace is active from the start.",
+    "ownDeckInfo": " You’re playing “{own}”.",
+    "aiTraceActive": " Decision logging is active from the start.",
     "nextSeriesCreatedShare": "Next series game created. Share the new join link.",
     "nextSeriesCreated": "Next series game created.",
     "nextSeriesFailed": "The next series game could not be created.",
@@ -3516,7 +3526,7 @@
     "matchAbortUnavailable": "Aborting without rating is no longer available. The game state has changed.",
     "matchCancelFailed": "The match could not be cancelled.",
     "simulationCancelled": "Simulation cancelled. The last real game state remains visible; no winner was created.",
-    "aiFailureEnded": "The game ended without a result because of an AI error.",
+    "aiFailureEnded": "The game ended without a result because of a bot error.",
     "aiFailureReplayed": "The game restarts with the same sides. The cancelled game does not count.",
     "aiFailureEndFailed": "The game could not be ended. Please try again.",
     "lobbyCancelled": "Lobby cancelled.",
@@ -3540,8 +3550,8 @@
     "recreateUnavailable": "This match cannot be recreated right now.",
     "recreatedShare": "New match created. Share the new join link.",
     "recreated": "New match created.",
-    "aiPreparing": "The next AI decision is still being prepared for the debug view.",
-    "aiStepFailed": "The AI step could not be sent. Reconnect or try the AI step again.",
+    "aiPreparing": "The next bot decision is still being prepared for the debug view.",
+    "aiStepFailed": "The next action could not be sent. Reconnect or try again.",
     "joinLinkCopied": "Invitation link copied.",
     "renewJoinLinkFailed": "Could not retrieve the new invitation link. Please try again.",
     "reconnectLinkCopied": "Reconnect link copied.",
@@ -3598,11 +3608,12 @@
     "forfeitSeriesTitle": "Forfeit the entire series?",
     "forfeitSeriesMessage": "Your opponent wins this game and the entire series, even if you are ahead on points. Unplayed games do not count.",
     "cancelSimulationTitle": "Cancel simulation?",
-    "cancelSimulationMessage": "The AI-versus-AI simulation ends without a winner. The last real engine state remains visible on the board.",
+    "cancelSimulationMessage": "The simulation ends without a winner. The last real engine state remains visible on the board.",
     "cancelSimulationConfirm": "Cancel simulation",
     "sessionStorageReadFailed": "The saved session could not be read. Check browser storage and try again.",
     "sessionExpired": "The saved connection is no longer valid. Resume active account games under My games.",
-    "resumeAwaitingPeer": "Your resume confirmation is recorded. The other participant must also explicitly resume. The match stays saved until then."
+    "resumeAwaitingPeer": "Your resume confirmation is recorded. The other participant must also explicitly resume. The match stays saved until then.",
+    "aiPreparationFailed": "The next bot decision could not be prepared."
   },
   "ReplaySharing": {
     "label": "Replay for others",
@@ -3675,7 +3686,7 @@
     "handCount": "Hand: {count} of {limit}",
     "openReplay": "Watch replay",
     "closedHands": "You see what both players see. Hands and face-down cards stay secret. The players can see that you are watching.",
-    "openHands": "AI vs AI: you see the hand of the selected side."
+    "openHands": "Computer vs Computer: you see the hand of the selected side."
   },
   "Chronicle": {
     "panel": {
@@ -3702,9 +3713,13 @@
       "you": "You",
       "corp": "The Corp",
       "runner": "The Runner",
-      "corpAi": "The Corp AI",
-      "runnerAi": "The Runner AI",
-      "game": "The game"
+      "corpAi": "The Corp bot",
+      "runnerAi": "The Runner bot",
+      "game": "The game",
+      "possessiveYou": "your",
+      "possessiveCorp": "its",
+      "possessiveRunner": "their",
+      "possessiveBot": "its"
     },
     "category": {
       "turn": "Turn",
@@ -3827,7 +3842,6 @@
       "cardAdvancedInRoot": "{subject}: advanced {card} in the root of {server}.",
       "corpRootAdvanced": "{subject}: advanced a face-down card in the root of {server}.",
       "gameCreated": "The game was created.",
-      "mandatoryDraw": "{subject}: drew the mandatory card.",
       "mandatoryDrawStarted": "{subject}: mandatory draw.",
       "timeExpired": "{subject}: player clock expired.",
       "cardsDrawn": "{subject}: drew {count} {count, select, 1 {card} other {cards}}.",
@@ -3968,7 +3982,8 @@
       "runnerTurnEndStarted": "{subject}: {count, plural, =0 {moved to the end of the turn} one {moved to the end of the turn and gave up # action} other {moved to the end of the turn and gave up # actions}}.",
       "turnEnded": "{subject}: ended the turn.",
       "actionForgone": "{subject}: skipped an action.",
-      "actionResolved": "{subject}: performed an action."
+      "actionResolved": "{subject}: performed an action.",
+      "mandatoryDraw": "{subject}: drew {possessive} mandatory card."
     },
     "effect": {
       "fortRunDestinationLocked": "{source}: Jar counter on {server}. The Runner can only run on this fort until a successful run there.",
@@ -4449,7 +4464,7 @@
       "fortSequenceDebt": "The runner loses their next action.",
       "bonusRunReceipt": "Bonus run from {source} without spending an action.",
       "limitedRunOnlyReceipt": "Used the extra action from {source}. Limit of {limit, plural, one {# credit} other {# credits}} in total for icebreakers and Link increases.",
-      "aiChip": "AI",
+      "aiChip": "Computer",
       "mandatoryRunOnlyReceipt": "Used the required run action from {source}.",
       "selectiveVirusRemovalStart": "{source}: paid {credits} credits before the mandatory draw, without using an action. Choose up to two Virus counters.",
       "selectiveVirusRemovalMain": "{source}: paid {credits} credits and used one action. Choose up to two Virus counters.",
@@ -5429,16 +5444,16 @@
     "invalidTarget": "The selected target is no longer valid.",
     "cannotPay": "The cost of this action cannot be paid.",
     "invalidChoice": "This choice is no longer valid.",
-    "aiActionForbidden": "The observer session cannot submit an action for an AI side.",
-    "aiFailed": "The AI decision failed.",
-    "aiInvalidAction": "The AI could not execute its selected action.",
-    "aiFailureNotCurrent": "There is no longer an AI error at this position. The game continues.",
-    "aiDeckInvalid": "The AI deck is not valid for this match.",
-    "aiForfeitForbidden": "An AI side cannot forfeit through this session.",
-    "aiMatchLimitReached": "The server is already running as many AI matches as it allows. Please try again later.",
-    "aiNoAction": "The AI cannot currently perform an action.",
-    "aiNotActive": "No AI side is currently active.",
-    "aiSessionForbidden": "Only a human session may advance the AI.",
+    "aiActionForbidden": "The observer session cannot submit an action for a computer player.",
+    "aiFailed": "The bot decision failed.",
+    "aiInvalidAction": "The bot could not execute its selected action.",
+    "aiFailureNotCurrent": "There is no longer a bot error at this position. The game continues.",
+    "aiDeckInvalid": "The computer deck is not valid for this match.",
+    "aiForfeitForbidden": "A computer player cannot forfeit through this session.",
+    "aiMatchLimitReached": "The server is already running as many computer matches as it allows. Please try again later.",
+    "aiNoAction": "The bot cannot currently perform an action.",
+    "aiNotActive": "No computer player is currently active.",
+    "aiSessionForbidden": "Only a human session may advance the bot.",
     "badMessage": "The server message could not be processed.",
     "badRequest": "The request is invalid.",
     "chatEmpty": "Please enter a message.",
@@ -5564,7 +5579,7 @@
     "decline": "Decline",
     "inactivityWarning": "You have a pending decision. Interruption in",
     "stillHere": "I am still here",
-    "capacity": "Active {active}/{activeLimit} · Saved as host {human}/{humanLimit} · Against AI {ai}/{aiLimit}",
+    "capacity": "Active {active}/{activeLimit} · Saved as host {human}/{humanLimit} · Against Computer {ai}/{aiLimit}",
     "resuming": "Resuming …",
     "resume": "Resume",
     "resumedByOpponent": "{name} resumed the match.",
@@ -5594,7 +5609,18 @@
     "constructed": "Constructed",
     "sealed": "Sealed",
     "recipeTitle": "Sealed preparation",
-    "preparationOnly": "Allocate your card pool, build and register your deck, then play against a bot or another person.",
+    "poolTitle": "Card pool",
+    "packSize": "{count} cards",
+    "lessBooster": "Remove one {set} booster",
+    "moreBooster": "Add one {set} booster",
+    "poolHelp": "How is my card pool built?",
+    "bothSidesHint": "Build a Runner deck and a Corp deck to swap sides.",
+    "minuteValue": "{count} min",
+    "keepDecks": "Fixed decks",
+    "changeDecks": "Changes allowed",
+    "initialTime": "Initial build time",
+    "betweenTime": "Rebuild time",
+    "preparationOnly": "Each player receives a random pool from the chosen boosters and optional Vital pack. Build your deck from that pool and register it before playing.",
     "accountRequired": "Sign in for private Sealed preparation.",
     "soloOnly": "Preparation is currently unavailable.",
     "unlimitedOnly": "Sealed has been verified only for Unlimited so far.",
@@ -5603,19 +5629,26 @@
     "noVital": "No additional pack",
     "originalVital": "Original Vital (Original Set)",
     "extendedVital": "Extended Vital (Maintenance Window + RIP)",
-    "boosterTotal": "Per participant: {count} booster cards + {extra} extra cards",
+    "extendedVitalShort": "Extended Vital",
+    "fixedHint": "You play the same side in every game.",
+    "boosterTotal": "{count} booster cards + {extra} extra cards per player",
     "cardRange": "Choose 120 to 240 booster cards per participant.",
     "vitalRoles": "14 extra cards: 8 agendas (18 points) and 2 breakers each for Walls, Code Gates and Sentries.",
-    "noVitalRisk": "Without a supplementary pack, the randomly drawn pool may be insufficient.",
+    "boostersOnly": "All cards come from the selected boosters.",
     "recommendedMix": "Recommended: 10 Original boosters and 2 Chrysalid boosters.",
     "requestFailed": "The request failed. Check your connection or selection and try again.",
-    "impossible": "Recipe not feasible",
+    "impossible": "Booster mix not feasible",
     "risk": "Draw risk",
     "secured": "Agenda points secured",
     "agendaBounds": "Agenda points: {required} required, at least {lower} and at most {upper} per participant; at most {combined} combined.",
     "boundIssue": "Bound {bound}, required {required}.",
-    "deckQuality": "This does not guarantee deck quality or playability.",
-    "preview": "Check recipe",
+    "deckQuality": "The check covers card counts and agenda points. How well the decks play depends on the draw and how they are built.",
+    "preview": "Check booster mix",
+    "checkDetails": "Details",
+    "showControls": "Open Sealed controls",
+    "hideControls": "Collapse Sealed controls",
+    "controls": "Controls",
+    "toRegistration": "Go to registration",
     "createPreparation": "Allocate fixed card pool",
     "savedPreparations": "Saved Sealed preparations",
     "reopen": "{date} · {side} · {status}",
@@ -5630,6 +5663,24 @@
     "missingDeck": "Your pool cannot supply at least one required legal deck. No cards will be redrawn.",
     "privateDraftHelp": "Every draft independently uses the same fixed pool. Only an explicit personal copy uses a personal library slot.",
     "poolExceeded": "This selection exceeds your own pool or belongs to the wrong side.",
+    "workspaceNavigation": "Deck editor workspace",
+    "myDecks": "My decks",
+    "workspaceSealed": "Sealed",
+    "prepareSealed": "Set up Sealed",
+    "choosePreparation": "Choose preparation",
+    "switchDraftTitle": "Switch draft?",
+    "switchDraftBody": "Unsaved changes to ‘{name}’.",
+    "switchClockContinues": "The active build timer continues when you switch.",
+    "saveAndSwitch": "Save and switch",
+    "stayHere": "Stay here",
+    "chooseDraftToRegister": "Choose a draft before registering.",
+    "registerMissingCards": "{count, plural, one {# more card} other {# more cards}} required.",
+    "registerMissingAgenda": "{count, plural, one {# more agenda point} other {# more agenda points}} required.",
+    "registeredDraftVersion": "Registered: {name}, version {version}",
+    "validationDetails": "Validation details",
+    "startAccessBlocked": "Match start is blocked by access or capacity rules.",
+    "startActiveMatch": "Finish the active match first.",
+    "startAiFull": "All slots for games with computer players are currently occupied.",
     "draftUnsaved": "Save or discard your unsaved changes first.",
     "draftSaved": "Draft saved.",
     "copied": "Personal copy saved.",
@@ -5640,51 +5691,77 @@
     "registerDeck": "Register fixed deck",
     "discardChanges": "Discard changes",
     "copyName": "{name} (copy)",
+    "ownQuantity": "{count} of {total}",
+    "ownOrigin": "Origin: Booster {booster}, Vital {vital}",
+    "statusLabel": "Current Sealed preparation",
+    "statusMode": "Sealed",
+    "statusPool": "Pool {id}",
+    "statusRound": "Game {round} of {total}",
+    "statusNextRound": "Next game · series {total}",
+    "statusClock": "Build time",
+    "statusAsync": "No build clock",
+    "statusProgress": "{count} / {minimum} cards",
+    "statusAgenda": "{points} / {minimum} agenda points",
+    "statusAgendaUnknown": "Loading agenda points",
+    "statusDrafts": "Sealed drafts",
+    "statusSaveDraft": "Save draft",
+    "statusPhase": {
+      "initial": "Initial build",
+      "between": "Between games"
+    },
+    "statusState": {
+      "waiting": "Waiting to begin",
+      "building": "Open",
+      "expired": "Deadline expired",
+      "frozen": "Registered",
+      "cancelled": "Cancelled"
+    },
     "ownCount": "{count} / {total} in pool · Booster {booster}, Vital {vital}",
     "agendaImpossible": "At most {bound} agenda points available; at least {required} required.",
     "agendaRisk": "A poor draw may give only {bound} agenda points; {required} required.",
     "sideCardsInsufficient": "At least {bound} side cards available; {required} required.",
     "invalidDeck": "This deck is not legal. At least 45 cards are required, plus the required agenda points for Corp.",
     "registrationLocked": "A fixed deck has already been registered for this side.",
+    "versionConflictDirty": "This draft changed elsewhere. Note your edits before discarding them and refreshing the pool.",
     "versionConflict": "This draft has changed since opening. Refresh the pool before saving again.",
     "initialSideLabel": "Fixed initial side: {side}",
-    "soloMode": "Human versus bot",
+    "soloMode": "Human vs Computer",
     "soloSingle": "Single game with fixed initial side · Unlimited",
     "playTitle": "Play Sealed",
     "soloSingleOnly": "This side-swap preparation belongs to the later series feature. This stage supports single games with a fixed side.",
-    "corpBot": "Corporation bot",
+    "corpBot": "Corp bot",
     "experimentalBot": "experimental",
     "runnerBot": "Opponent: Runner bot",
-    "botBuildHelp": "The deck-building bot builds solely from its own pool. The selected play bot then takes over the match.",
+    "botBuildHelp": "The Sealed deck-building bot builds solely from its own pool. The selected play bot then takes over the match.",
     "registerBeforeStart": "Register all required decks first.",
     "startUnavailable": "Starting is currently unavailable. Save or discard draft changes and check available match capacity.",
     "starting": "Building bot deck …",
     "startMatch": "Start Sealed game",
     "startRequestInvalid": "This preparation or start request is not allowed.",
     "startRegistrationInvalid": "A valid registered deck for each required side is missing.",
-    "botDeckUnavailable": "The deck-building bot cannot build a legal playable deck from its own pool. No cards will be redrawn.",
+    "botDeckUnavailable": "The Sealed deck-building bot cannot build a legal playable deck from its own pool. No cards will be redrawn.",
     "startAlreadyCreated": "This Sealed game already exists. Open it from your games; no second game will be created.",
     "startFailed": "The Sealed game could not be started. Check your connection and try again.",
     "soloSingleAvailable": "Single games and series · Unlimited",
     "preparationSides": "Required decks",
     "fixedPreparation": "Fixed sides",
     "swapPreparation": "Side swap (build both sides)",
-    "preparationModeTitle": "Sealed: human or bot",
+    "preparationModeTitle": "Sealed: human or computer",
     "opponentMode": "Opponent",
-    "soloPreparation": "Human versus bot",
-    "pvpPreparation": "Human versus human",
+    "soloPreparation": "Human vs Computer",
+    "pvpPreparation": "Human vs Human",
     "quotaFull": "Shared storage or the solo sublimit is full. Free a slot first.",
     "createInvitation": "Prepare invitation",
-    "shareInvitation": "Share this invitation code yourself. Only acceptance of the recipe reserves both slots and allocates pools.",
+    "shareInvitation": "Share this invitation code with your opponent. Both slots are reserved and pools allocated once the booster mix is accepted.",
     "invitationCode": "Invitation code",
     "enterInvitationCode": "Enter Sealed invitation code",
-    "viewInvitation": "View invitation recipe",
+    "viewInvitation": "View invitation booster mix",
     "yourInvitation": "Your pending Sealed invitation",
     "receivedInvitation": "Received Sealed invitation",
     "invitationWaiting": "Waiting for explicit acceptance. No cards are allocated before then.",
     "inviterSide": "Inviter’s requested starting side: {side}",
     "randomSide": "Random",
-    "acceptRecipe": "Accept fixed recipe",
+    "acceptRecipe": "Accept booster mix",
     "openPreparation": "Open deck builder",
     "prepIndependent": "Asynchronous construction can be done independently. Synchronous construction requires a joint start and does not renew its deadline on refresh.",
     "peerReady": "Opponent registered",
@@ -5697,9 +5774,9 @@
     "startLiveUnavailable": "A current game connection is missing. Wait briefly and confirm again.",
     "pvpCommonSettings": "Shared settings: Unlimited, modern open trace, no player clock. The game starts directly after both confirmations.",
     "seriesGames": "Games in encounter",
-    "buildMode": "Deck-building schedule",
+    "buildMode": "Deck building",
     "sync": "Synchronous (joint start)",
-    "async": "Asynchronous (no construction clock)",
+    "async": "Asynchronous (no timer)",
     "buildMinutes": "Initial construction time (minutes)",
     "deckSwitch": "Decks between games",
     "fixedDecks": "Fixed decks for the entire series",
@@ -5738,5 +5815,8 @@
     },
     "consentRecorded": "Consent recorded. In a two-human encounter the other participant must agree too.",
     "buildExpired": "Construction time expired. Refresh the preparation and review the available options."
+  },
+  "Tutorial": {
+    "botSuggestion": "Show the bot’s practice suggestion"
   }
 }
