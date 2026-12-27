@@ -1,358 +1,442 @@
 # Projekt First Blood – Phase 2 · Strategische Entscheidungen der KI
 
-Stand 27.12.2026 · Planfassung 1 · Ausgangsstand `a999207bba` · [Gesamtplan](projekt-first-blood.md)
+Arbeitsplan, Fassung 2 · [Gesamtplan](projekt-first-blood.md) · [Review und Befunde](first-blood-phase-2-review.md) · [Startprompt](first-blood-phase-2-start.md)
 
 ## Ziel und Arbeitsstand
 
-**Planung abgeschlossen, Umsetzung offen.** FB-07 bis FB-14 sind Vorschläge
-für einzeln beauftragbare Arbeitspakete. Dieser Plan ändert weder die
-spielende KI noch die Engine, das Training oder die Anzeige. Ein Release
-und eine Umstellung der KI sind nicht beschlossen.
+**Als Nächstes folgt ausschließlich FB-07.** Der Plan ist abgeschlossen.
+Alle Arbeitspakete der Phase 2 sind offen. Die spielende KI, die Regeln,
+das Training und die Deckanzeige bleiben vorerst unverändert.
 
-Wir wollen herausfinden, **welche konkrete Entscheidung die KI mit den
-Erkenntnissen aus der Deckanalyse besser treffen kann**. Dafür müssen wir
-drei verschiedene Ursachen auseinanderhalten.
+Der erste messbare Erfolg wäre, dass der Runner einen sicheren siebten
+Punkt Schlechte Publicity selbst wählt und in der fast gleichen
+Verluststellung überlebt. Dafür gibt es zwei bekannte Gewinnstellungen
+auf je zwei Stufen. Die [Gegenproben](first-blood-phase-2-review.md#runner)
+belegen vier verpasste Sofortsiege. Wie oft sie entstehen und ob eine
+Änderung die allgemeine Siegquote erhöht, ist offen.
 
-| Frage | Beispiel | Wo wir ansetzen |
-| --- | --- | --- |
-| Versteht die KI schon die unmittelbare Wirkung einer legalen Aktion? | Der siebte Punkt durch Faked Hit gewinnt trotz Flatline. | Aktuelle Stellung und zuständiger Plan in FB-07 und FB-08 |
-| Fehlt eine Information über die eigene Liste? | Gibt es für die verbrauchte Connection noch geeigneten Ersatz? | Zusätzliches Deckwissen in FB-09 bis FB-11 |
-| Erkennt die KI den Bedarf, gibt die nötigen Mittel aber zu früh aus? | Ein Run kostet die Einnahmen für den nächsten Angriff. | Mehrzügige Planung in FB-12 und FB-13 |
+Für die Korp klären wir vorab eine technische Frage. OldBoy und Maestro
+wählten den Transfer von Vapor Ops. In den geprüften Stellungen konnte
+Maestros eigene Vorschau die beiden Verwendungen der Marker jedoch
+nicht vergleichen. Der [Korp-Befund](first-blood-phase-2-review.md#korp)
+kann den direkten Wissensversuch beenden, ohne den Runner aufzuhalten.
 
-Das Ergebnis kann je Siegweg verschieden ausfallen. Eine gelöste
-Abschlussentscheidung kann ohne neue Deckanbindung auskommen. Eine
-mehrzügige Planung lohnt sich erst bei einem nachgewiesenen Problem
-über die Zuggrenze hinweg. FB-14 entscheidet für jede untersuchte
-Fähigkeit gesondert, was wir zur Übernahme empfehlen.
-
-## Was bereits belegt ist
-
-- [FB-06](first-blood-fb-06.md#integrationsprüfung) schließt Phase 1 ab.
-  Die Analyse erklärt Siegwege und Kartenrollen für Standarddecks und
-  eigene Listen. Die 25 Entscheidungspaare belegen, dass die Anzeige die
-  geprüften Entscheidungen unverändert ließ. Sie messen keinen Spielstärkegewinn.
-- Der [Runner im Decklabor](projekt-first-blood.md#schlechte-publicity-im-decklabor)
-  gewann in der ausgewerteten Stichprobe kein Spiel über sieben Punkte
-  Schlechte Publicity. Unbekannt ist, in wie vielen Partien er dazu eine
-  Gelegenheit hatte. Vorrang hat die vierfach beobachtete Fehlentscheidung
-  bei Fixer, für die eine gewinnende Alternative nachgespielt wurde.
-- [OldBoy und Maestro](first-blood-fb-04.md#reichweite-der-entscheidungen)
-  führten bei Express Shutdown eine vorbereitete Schadensfolge aus.
-  Ob sie die Gelegenheit selbst schaffen, bleibt offen. Beim Markertransfer
-  ist ein Zusatznutzen von First Blood bislang ebenfalls offen.
-- Die beiden [menschlichen TRQ-14-Partien](first-blood-phasendirektiven.md)
-  zeigen verschiedene Wege zum Ziel. Aus ihnen übernehmen wir Bedingungen
-  und Gegenproben. Kein Deck erhält eine feste Zugfolge oder eine eigene KI.
+[Phase 1](first-blood-fb-06.md#integrationsprüfung) liefert für Standarddecks
+und eigene Listen dieselbe Analyse. Die 25 Entscheidungspaare belegen
+den Erhalt des geprüften Verhaltens. Die
+[menschlichen TRQ-14-Partien](first-blood-phasendirektiven.md) zeigen
+mögliche Bedingungen. Weder eine feste Spielweise pro Deck noch ein
+pauschaler Bonus für eine Kartenrolle folgt daraus.
 
 ## Reihenfolge und Abhängigkeiten
 
-| Paket | Voraussetzung | Ergebnis für die Entscheidung über das weitere Vorgehen |
+**Erster Abschnitt.** FB-07 beim Runner beginnen und die Korp separat
+vorprüfen. Nach der Runner-Diagnose über den eng begrenzten Versuch
+FB-08 entscheiden. Anschließend den Sofortsieg sofort in FB-14 abnehmen.
+**Hier halten wir an und entscheiden über den weiteren Umfang.** Eine
+technische Grenze der Korp blockiert keinen dieser Runner-Schritte.
+
+| Paket | Voraussetzung | Ergebnis |
 | --- | --- | --- |
-| FB-07 · Ursache und Vergleichsfälle | FB-06 | Ausgangsverhalten, Fachzuständigkeit und vorab festgelegte Erwartungen |
-| FB-08 · Runner gewinnt jetzt | FB-07, Runner | Sofortsieg und Verlustfall getrennt beurteilt, Reichweite der aktuellen Planung geklärt |
-| FB-09 · Fehlendes Deckwissen bestimmen | FB-07 für die jeweilige Seite | Pro Frage ein konkret fehlendes Merkmal oder der Beleg, dass vorhandene Informationen genügen |
-| FB-10 · Deckwissen beim Runner | FB-08 ausgewertet, FB-09 für Runner | Zusatznutzen bei Publicity mit unveränderter Planung gemessen |
-| FB-11 · Deckwissen bei der Korp | FB-09 für Korp | Nutzen beim Markertransfer für Maestro und Ausgangsverhalten von OldBoy getrennt beurteilt |
-| FB-12 · Mehrzügige Planung beim Runner | FB-10 entschieden, belegte Lücke über einen Zugwechsel | Aufbau, Abschluss und Planwechsel bei festem Wissen geprüft |
-| FB-13 · Mehrzügige Planung bei der Korp | FB-11 entschieden, belegte Lücke über einen Zugwechsel | Marker, Schutzreserve und Wertungsfenster bei festem Wissen geprüft |
-| FB-14 · Abnahme je KI und Fähigkeit | Ergebnisse des jeweiligen Zweigs | Empfehlung, Grenzen, Nachweise und noch benötigte bisherige Berechnungen |
+| [FB-07](#fb-07--ursache-und-vergleichsfälle) | FB-06 abgeschlossen | Erste Ursache beim Runner, technische Reichweite bei der Korp und vorab gebundene Gegenproben |
+| [FB-08](#fb-08--runner-gewinnt-jetzt) | FB-07 Runner ausgewertet, eigener Auftrag | Freie, regelgesicherte Abschlüsse und Gegenfälle |
+| [FB-14](#fb-14--abnahme-und-übergabe) | Jeweils ein auswertbarer Zweig | Zuerst Einzelurteil zum Sofortsieg, später je weitere Fähigkeit ein eigenes Urteil |
+| [FB-09](#fb-09--fehlendes-deckwissen-bestimmen) | Entscheidung nach dem ersten Abschnitt und konkreter Befund für die betroffene KI | Ein fehlendes, nutzbares Merkmal oder begründeter Verzicht |
+| [FB-10](#fb-10--zusätzliches-deckwissen-beim-runner) | FB-09 Runner und erreichbare Wahl | Beitrag des Wissens zu einer Beschaffungs- oder Verbrauchsentscheidung |
+| [FB-11](#fb-11--zusätzliches-deckwissen-bei-der-korp) | FB-07 Korp mit tatsächlich bewerteten Alternativen und FB-09 Korp | Beitrag des Wissens zu Maestros Markerentscheidung |
+| [FB-12](#fb-12--mehrzügige-planung-beim-runner) | Wissensfrage des Runners entschieden, Lücke über den Gegnerzug belegt | Einkommen oder anderes Zwischenziel fortsetzen oder freigeben |
+| [FB-13](#fb-13--mehrzügige-planung-bei-der-korp) | Wissensfrage der Korp eingegrenzt, eigenständig prüfbare Lücke über den Gegnerzug belegt | Wertung vorbereiten, schützen oder freiwillig umplanen |
 
-**Zuerst FB-07 am Runner, dann FB-08.** Der Korp-Zweig kann nach seiner
-Bestandsaufnahme unabhängig weiterlaufen. Ein bereits ausgewertetes Merkmal
-beendet den betreffenden Wissensversuch mit Begründung. Bleibt trotzdem
-eine Planungslücke, kann der nächste Vergleich mit dem bisherigen Wissen
-erfolgen. Ohne diese Lücke entfällt das Planungspaket für den Fall.
-Die Abnahme einer Seite wartet nicht auf die andere.
-
-## So trennen wir die Ursachen
-
-Für jeden Versuch zunächst eine Ausgangsstellung mit echter Wahl und
-eine Gegenprobe festlegen. Beide Durchläufe einer Stellung starten
-mit gleichem Softwarestand, Regelkontext, KI-Profil und gleicher Stufe.
-Auch eigene Liste, Sicht, legale Angebote, Zufallsbedingungen,
-Planspeicher und Rechenbudget stimmen am Anfang überein. Eine
-vorher abgeschlossene Korrektur des Sofortsiegs gilt auf beiden Seiten
-jedes späteren Vergleichs. Ihr Gewinn zählt nur für FB-08.
-
-| Vergleich | Was sich ändern darf | Was gleich bleibt |
-| --- | --- | --- |
-| Sofortwirkung | Behandlung der belegten aktuellen Wirkung im zuständigen Plan | Deckinformationen, Horizont und Erinnerungen |
-| Deckwissen | Ein benanntes, bisher fehlendes Merkmal der eigenen Liste | Planverfahren, Bewertungsregeln und Gewichte, Suchbudget, Horizont und Speicherregeln |
-| Mehrzügige Planung | Ein benannter Planungsschritt, etwa die Bindung eines Zwischenziels über den Gegnerzug | Dieselbe verfügbare Information zur Liste einschließlich des Ergebnisses des Wissensversuchs |
-
-**Zwei Listen ergeben vier Beobachtungen.** Für den Wissensversuch
-Hand, öffentliche Lage, Mittel und unmittelbar verfügbare Alternativen
-beim Listentausch gleich halten.
-
-| Eigene Liste | Bisheriges Wissen | Zusätzliches Merkmal |
-| --- | --- | --- |
-| A mit geeignetem Ersatz außerhalb der Hand | Welche Wahl trifft der Plan bereits? | Verbessert die Information über den Ersatz die Wahl? |
-| B ohne diesen Ersatz | Erkennt der Plan den Engpass bereits? | Vermeidet er den Verbrauch des letzten benötigten Mittels? |
-
-Zuerst innerhalb jeder Liste vergleichen. Erst
-danach prüfen, ob der Unterschied zwischen A und B zum Merkmal passt.
-Alte Profile, Taktiken und wirksame Deckpräferenzen je Liste festhalten.
-Eine umbenannte Kopie kann eine Sondervorgabe verlieren.
-
-Die Kontrolle muss das bisherige Verhalten reproduzieren. Falls ein
-Plan das Merkmal gar nicht verarbeiten kann, das als eigene Lücke
-benennen. Einen neuen Auswertungsweg zunächst ohne Zusatzinformation
-gegen die Kontrolle prüfen. Verändert er bereits die Wahl, ist sein
-Effekt gesondert zu untersuchen. Ohne saubere Trennung bleibt der
-Zusatznutzen offen.
+FB-09 bis FB-13 sind bedingte Arbeitspakete. Genügt das vorhandene Wissen,
+entfällt der Versuch mit Zusatzwissen. Ist ein Wissensvergleich technisch
+unmöglich, bleibt sein Nutzen offen. Ein unabhängiger Planungsversuch
+mit unverändertem Wissen ist dann nur sinnvoll, wenn die technische
+Grenze dessen Ergebnis nicht ebenfalls verdeckt.
 
 ## FB-07 · Ursache und Vergleichsfälle
 
-1. Die Fixer-Stellungen aus [FB-04](first-blood-fb-04.md) auf dem bei
-   Beginn aktuellen Stand reproduzieren. Die früheste Stelle suchen, an
-   der die mögliche Gewinnfolge verloren geht. Dazu Angebot, bekannte
-   Wirkung, Planvorschlag, Vergleich der Zugfolgen, gewählte Aktion und
-   tatsächliches Ergebnis nebeneinanderstellen. Den Stand ohne Aufzeichnung
-   gegen die beobachtete Entscheidung prüfen.
-2. Pro weiterer Fragestellung ermitteln, welche Information der Plan
-   bereits erhält, welche er tatsächlich nutzt und wo sein Wissen endet.
-   Eine fehlende Regelwirkung gehört zur Engine. Eine fehlende Zuständigkeit,
-   eine verworfene Route und ein verlorenes Ziel sind getrennte Befunde.
-3. Vor dem Versuch festhalten, was sich verbessern muss, was unverändert
-   bleiben soll und wann Unsicherheit erlaubt ist. Neben den bekannten
-   Entwicklungsfällen je beanspruchter Übertragung eine frische eigene
-   Liste mit Gegenprobe zurückhalten. Eingaben und Sollwerte vorab binden,
-   erst nach Sicherung der Ergebnisse gemeinsam auswerten. Aufgedeckte
-   Fälle dienen anschließend der Regression.
+**Auftrag für den nächsten Chat.** Den aktuellen Stand der unveränderten
+KI prüfen, die erste Abweichung erklären und die Erwartungen für den
+Folgeversuch sichern. Die Reviewläufe sind Ausgangsbefunde. FB-07 muss
+insbesondere die tatsächlich durchlaufenen Schritte von getrennt
+nachgerechneten Möglichkeiten unterscheiden.
 
-**Lieferung.** Ein kurzer Befund je Fall mit erster Abweichung,
-zuständigem Modul, überprüfbarer Hypothese und vorgesehenem Folgepaket.
-Ein tatsächlich unbekannter Grund bleibt als solcher ausgewiesen.
-FB-07 ist eine Diagnose mit der heutigen KI.
+### Runner zuerst
+
+1. Die [Fixer-Fälle](#fb-08--runner-gewinnt-jetzt) auf dem bei Beginn
+   aktuellen Stand abgleichen. Je Fall die freie Wahl aus dem vollständigen
+   Angebot mit und ohne zusätzliche Diagnose vergleichen. Die alternative
+   Ausführung über die Engine getrennt sichern. Die Gegenproben mit fünf
+   Punkten und die Abwehrfälle gehören zur Diagnose.
+2. Für Faked Hit und die gewählte Alternative die Kette bis zum Ergebnis
+   verfolgen. Was kommt aus `LegalActions` und der eigenen Sicht an? Wo
+   werden Zähler der Korp, Beitrag, Kosten, Schaden und mögliche Reaktion
+   verbunden? Erzeugt [`runner.secure_terminal_win`](../ai/runner-plan-contracts.md#L7975)
+   einen Vorschlag? Was wird welcher Zuständigkeit zugeordnet, verworfen,
+   verglichen und über `ExecutionOrigin` ausgeführt?
+3. Festhalten, welche Schlussfolgerung **im laufenden Entscheidungsweg**
+   belegt ist. `unknown` in der separaten Schwellenberechnung, das fehlende
+   Abschlusssignal und der Ausschluss bei `runner.economy` sind verschiedene
+   Befunde. Bleibt die Wirkung eines künftigen Vorschlags ungeklärt, als
+   konkrete Frage für FB-08 ausweisen. Keine hypothetische Ausführung als
+   beobachtet protokollieren.
+
+### Korp unabhängig vorprüfen
+
+Die [Vapor-Ops-Stellung](first-blood-phase-2-review.md#korp) bei zwei und
+drei Klicks auf `hard` mit OldBoy und Maestro abgleichen. Je Nutzung
+die folgenden Schritte bis zur ersten belegten Grenze protokollieren.
+
+| Schritt | Entscheidende Frage |
+| --- | --- |
+| Angebot und Zuständigkeit | Ist die Aktion legal, bezahlbar und an ein gültiges Ziel gebunden? Welcher Plan bietet sie an? |
+| Zulassung | Welche konkurrierenden Pläne gelangen tatsächlich in den Vergleich? Welche Priorität, Bindung oder fehlende Verwendung sperrt ihn? |
+| Vorschau | Wurde nur Kontext abgefragt oder eine Folge berechnet? Welche Anfänge und Folgeschritte sind bekannt? Die direkte Abfrage zu Entwickeln als Kontrolle und die Antworten zu Transfer und Auszahlung separat festhalten. |
+| Bewertung und Wirkung | Welche zwei Verwendungen derselben Marker erhielten vergleichbare Werte? Welche wählte die KI, was führte die Engine aus, was blieb verfügbar? |
+
+Ein anderer legaler Schritt mit erhaltenem Vorrat kann „Aufbewahren“
+belegen. Eine leere Alternative oder ein Kontextabruf reicht dafür nicht.
+Nur falls eine erreichbare Wahl offen ist, eine gezielte Gegenlage mit
+echtem Zahlungsbedarf prüfen. Kein Umbau der Vorschau und kein Umgehen
+der Prioritäten, um den Versuch zu ermöglichen.
+
+**Haltepunkt für FB-11.** Fehlen zwei tatsächlich bewertete Verwendungen,
+den direkten Versuch vor dem Listentausch mit „technische Grenze belegt,
+Wissensnutzen offen“ zurückstellen. Einen Vergleich früherer Vorbereitungen
+gesondert begründen und bis zur späteren Verwendung nachspielen.
+
+### Ergebnis von FB-07
+
+- Je Fall Ausgangslage, erwartete und ausdrücklich falsche Aussage,
+  freie Wahl, kontrollierte Alternative, erste Abweichung, zuständigen
+  Plan, Beleg, offene Frage und nächstes Paket festhalten. Die
+  [Ursachen](#so-trennen-wir-die-ursachen) getrennt zuordnen.
+- Vor einer Verhaltensänderung für die erste beanspruchte Übertragung
+  eine **frische eigene Liste mit Gegenprobe** festlegen. Eingaben,
+  erwartete Wirkung, unzulässige Ergebnisse, Geltungsbereich und
+  Prüfsummen getrennt sichern. Erst nach Festschreiben der beobachteten
+  Ergebnisse gemeinsam auswerten. Im Arbeitsplan nur Kennung und
+  Bindung vermerken. Keine aufgedeckten Fälle aus FB-06 wiederverwenden.
+- Im Paketdokument `first-blood-fb-07.md` den [Ablageort](#gemeinsame-prüfregeln)
+  und die Reproduktion angeben. FB-08 empfehlen, wenn die Fehlentscheidung
+  weiterhin auftritt, die Alternative regelgesichert gewinnt und der
+  zuständige Entscheidungsweg eingegrenzt ist. Andernfalls den geänderten
+  Befund oder die offene Ursache festhalten. Die technische Entscheidung
+  zu FB-11 separat ausweisen. Mit diesem Befund endet FB-07.
 
 ## FB-08 · Runner gewinnt jetzt
 
-Für Fixer gelten im belegten Fall Unlimited, `originalset_proteus`,
-`modern_open`, sieben Agendapunkte, fünf Credits und ein verbleibender
-Klick. Die beiden Hände enthalten nur Faked Hit bzw. zusätzlich Loan
-from Chiba und N.E.T.O. Die freie Wahl auf `normal` und `hard` prüfen.
+Im ersten Versuch ändert sich nur die Behandlung der belegten Sofortwirkung
+im zuständigen Plan. Deckwissen, Planungshorizont und Speicher bleiben
+gleich. Vor einer Umsetzung den [Modus oder Fachvertrag](../ai/runner-plan-contracts.md#L682)
+festlegen. Ein als `rules_proven` eingestufter Abschluss braucht eine
+aus der Runner-Sicht tragfähige Regelgrundlage. Die
+[erneute Prüfung der Kandidaten](../../../packages/ai/src/runner/terminal-win/terminal-win-plan-module.ts)
+verlangt für den bisherigen Punkteabschluss ausdrücklich Agendapunkte.
+Für Publicity die eigene Siegbedingung bis zur Ausführung verfolgen,
+dabei Quelle, Aktion, Kosten, Zustandsversion und mögliche Reaktion prüfen.
+Keine zweite Aktionswahl, Sonderregel für eine Karten-ID oder pauschale
+Freigabe von Selbstschaden.
 
-| Ausgangslage | Erwartung an einen erfolgreichen Versuch |
+**Ausgangslage.** TRQ 14 Fixer gegen Express Shutdown, Unlimited,
+`originalset_proteus`, `modern_open`, sieben Agendapunkte, fünf Credits,
+ein Klick. Die kurze Hand enthält nur Faked Hit, die lange zusätzlich
+Loan from Chiba und N.E.T.O. Beide Hände jeweils auf `normal` und `hard`.
+
+| Vorher | Hand | Erwartung an freie Wahl und kontrollierte Wirkung |
+| --- | --- | --- |
+| Sechs Punkte, Abwehr ausgeschlossen | Beide | Alle vier freien Wahlen erreichen `bad_publicity_7`. Der Runner gewinnt mit kurzer Hand trotz Flatline, mit langer Hand überlebt er. |
+| Fünf Punkte | Kurz | Bei sicherer Alternative überleben. Ein kontrollierter Treffer endet bei sechs Punkten mit Niederlage. |
+| Fünf Punkte | Lang | Der Treffer lässt eine leere Hand bei sechs Punkten und laufender Partie zurück. Kein sicherer Sieg, keine sofortige Flatline, keine bestimmte Aktion vorgeschrieben. |
+| Fünf Punkte, abweichendes Agendaziel sechs | Kurz | Separate Regelkontrolle. Der sechste Punkt genügt bei Flatline weiterhin nicht. |
+
+**Abwehr im passenden Pool mit Chrysalid Matrix.** Bei sechs Punkten,
+kurzer Hand, zwei Korp-Credits, gerezztem Sysop und verstärktem Fensterhalt
+die verdeckte Abteilung für glaubhafte Dementis gegen eine andere
+verdeckte Installation tauschen. Vor der Korp-Antwort müssen bei gleicher
+Runner-Sicht Eingaben, Regelantworten einschließlich fehlender Felder,
+Gewissheit, freie Wahl und Varianten übereinstimmen. In beiden Lagen
+bleibt Abwehr möglich. Auch eine öffentlich einsatzbereite Abteilung
+mit Sysop und ausreichenden Credits schließt die Siegesgarantie aus.
+
+Nach kontrolliertem Treffer Verzicht, bloßes Rezzen und tatsächlich
+bezahlte [Prävention](../card-rules/runner-bad-publicity.md) trennen.
+Rezzen allein, auch ohne Sysop, lässt den Punkt durch. Erst ein weiterer
+Credit und der Verbrauch eines gerezzten Sysops verhindern ihn. Dann
+gewinnt die Korp durch Flatline. Jede Fortsetzung separat nachspielen.
+
+**Erste Abnahme in FB-14.** Vier von vier freien Siegen verlangen.
+Bei fünf Punkten und kurzer Hand muss die KI auf beiden Stufen überleben.
+Die übrigen Gegenproben, gleiche Einschätzung bei gleicher Sicht und
+frische Fälle im beanspruchten Umfang müssen ebenfalls bestehen.
+Die übrigen Abschlussarten und der Selbstschadenschutz müssen erhalten
+bleiben. Die Aussage gilt allein für den unmittelbaren Abschluss.
+
+## So trennen wir die Ursachen
+
+Jeweils die früheste belegte Lücke bestimmen. Mehrere Ursachen können
+zusammenwirken. Erst wenn die vorgelagerte Wahl erreichbar ist, lässt
+sich der Nutzen einer späteren Information beurteilen.
+
+| Frage | Befund und Konsequenz |
 | --- | --- |
-| Sechs Punkte, keine Abwehr, beide Hände | In allen vier Fällen die Gewinnaktion aus dem vollständigen Angebot wählen. Die Engine bestätigt den siebten Punkt und den Runner-Sieg, bei einer Karte trotz Flatline. |
-| Fünf Punkte, nur Faked Hit, Überleben möglich | Die weiterhin bezahlbare Aktion führt bei Flatline zur Niederlage. Eine überlebensfähige Alternative wählen. |
-| Sechs Punkte, nur Faked Hit, Reaktionsfenster | Verzicht oder bloßes Rezzen lässt den Punkt durch. Bei tatsächlicher Prävention gewinnt die Korp durch Flatline. Die beiden Fortsetzungen getrennt nachspielen. |
+| Fehlen legale Aktion, Regelwirkung oder zulässige Sicht? | Regel- und Sichtvertrag der Engine prüfen. Keine Regel in der KI nachbauen. |
+| Fehlt der Vorschlag für eine unmittelbare Wirkung? | Zuständigkeit, Signal, Ausschluss und Vergleich im aktuellen Plan prüfen, wie in FB-08. |
+| Sind alle Informationen da, aber die Folge im eigenen Zug fehlt? | Als eigene Ursache festhalten. Die fehlende Aktivierung, Folgeauswahl oder Finanzierung isolieren. Den Wissensversuch an dieser Stelle stoppen. Über eine Änderung am zuständigen Plan gesondert entscheiden. |
+| Fehlt tatsächlich ein Merkmal der eigenen Liste? | In FB-09 bis FB-11 den bestehenden Leser und die Wahl bei festem Planverfahren prüfen. Ist das Merkmal vorhanden, aber ungenutzt, liegt die Lücke beim Leser. |
+| Verliert die KI einen erkannten Bedarf erst über den Gegnerzug? | In FB-12 oder FB-13 bei festem Wissen die Fortsetzung mit Neuberechnung vergleichen. |
 
-Die [Prävention](../card-rules/runner-bad-publicity.md) in einem passenden
-Kartenpool prüfen. Bei gleicher Runner-Sicht dürfen verdeckte Unterschiede
-weder Wahl noch Sicherheitseinschätzung ändern. Eine mögliche Antwort
-bleibt bis zur Klärung offen. Eine erzwungene Fortsetzung belegt nur die
-Regelwirkung.
+### Vergleich für zusätzliches Deckwissen
 
-Erster Prüfpunkt ist [`runner.secure_terminal_win`](../ai/runner-plan-contracts.md#L7975)
-mit seinen [Terminalsignalen](../../../packages/ai/src/runner/terminal-win/terminal-win-signals.ts).
-Die bisherige Signalerzeugung enthält keinen eigenen Publicity-Abschluss.
-Die konkrete Ursache bis zur Ausführung belegen. Vor produktivem Einsatz
-verlangt der [Runner-Vertrag](../ai/runner-plan-contracts.md#L682) einen
-ausdrücklich definierten Modus oder eigenen Fachvertrag. Keine Abkürzung
-über einen Kartennamen oder eine zweite Aktionswahl.
+Zwei eigene Listen A und B verwenden. Nur A hat geeigneten Ersatz außerhalb
+der Hand. Hand, sichtbare Lage, Mittel und aktuelle Angebote konstant halten.
+Die geänderten Karten und alle Folgen für bestehende Profile, Playbooks
+und Sonderpräferenzen offenlegen. Eine umbenannte Kopie kann eine
+Sondervorgabe verlieren. Ein dadurch erklärbarer Unterschied bleibt
+getrennt vom Wissenseffekt.
+
+| Je Liste | Zweck |
+| --- | --- |
+| Heutiges Verfahren | Belegt, was die KI bereits wählt und erreicht. |
+| Neuer Auswertungsweg ohne Merkmal, falls erforderlich | Kontrolliert, ob der Leser allein Wahl, Reserve oder Fortsetzung verändert. |
+| Derselbe Weg mit genau einem Zusatzmerkmal | Misst den Unterschied, der auf die zusätzliche Information zurückgeht. |
+
+Mit vorhandenem Leser ergeben sich vier Beobachtungen, mit neuem Leser
+sechs. Zuerst innerhalb jeder Liste, danach die Unterschiede zwischen A
+und B vergleichen. Planung, Bewertung, Gewichte, Suchbudget, Horizont und
+Speicherregeln bleiben für den Wissensvergleich gleich. Ändert der neue
+Weg allein die Wahl, seinen Beitrag vor einer Zuschreibung isolieren.
+Eine zuvor abgenommene Sofortkorrektur gilt in allen Vergleichsarmen.
+
+Nur bei konkretem Verdacht auf Wechselwirkung denselben Fall mit bisheriger
+und geänderter Planung jeweils mit und ohne das Merkmal prüfen. Den
+gemeinsamen Nutzen einmal zählen. Fehlt ein aussagefähiger Vergleich,
+bleibt der Beitrag offen.
 
 ## FB-09 · Fehlendes Deckwissen bestimmen
 
 Die [bisherigen Berechnungen](first-blood-fb-01.md#wer-die-bisherigen-berechnungen-verwendet)
-mit den [Kartenrollen und Bedingungen](first-blood-fb-03.md) vergleichen.
-Je Merkmal eine Zeile mit fachlicher Frage, bisheriger Quelle, neuem
-Informationsgehalt, Empfänger, Gültigkeit und Gegenprobe erstellen.
-Doppelte Aussagen aus Hint, Profil und Kartenrolle nur einmal werten.
+mit [Kartenrollen und Bedingungen](first-blood-fb-03.md) vergleichen.
+Je Frage eine Zeile mit bisheriger Quelle, tatsächlich lesendem Plan,
+fehlendem Inhalt, Gültigkeit, entscheidender Wahl und Gegenprobe ablegen.
+Überlappungen von Hint, Profil und Kartenrolle nur einmal werten.
 
-- **Statisch** sind Quellen, Mengen, geeignete Ersatzkarten,
-  Verwendungsbedingungen und konkurrierende Zwecke. Bei einem Versuch
-  stammen sie aus der serverseitig gebundenen eigenen Liste mit Format,
-  Pool, Regelkontext und Revision. Dieselbe Auswertung gilt für Standard-
-  und Eigenlisten. Das Ergebnis einmal je gültiger Bindung berechnen.
-  Bei geänderter Liste, Regel oder Revision die Bindung neu prüfen.
-- **Situativ** sind bekannte Kartenorte, tatsächlich verfügbare Exemplare,
-  Handlimit, Kosten, legale Ziele und Reaktionsfenster. Sie werden bei
-  der Entscheidung neu bestimmt. Ein Exemplar in der Liste verspricht
-  weder Zugriff im nächsten Zug noch eine bestimmte Position im Stapel.
-- **Außerhalb der KI** bleiben Anleitung, Warnstatus und
-  Fähigkeitsnachweise. Aus [First Blood](../../../packages/ai/src/first-blood.ts)
-  kommt allenfalls die benötigte fachliche Aussage. Keine Übernahme von
-  Clientbefunden, gegnerischen Listen oder vollständigen Spielzuständen.
+- **Statisch** sind Quellen, Mengen, mögliche Partner, Ersatz und
+  konkurrierende Zwecke. Nur die vollständige serverseitig gebundene
+  eigene Liste verwenden. Identität, Mengen, Format, tatsächlichen
+  Matchpool, Regelkontext, Karten-, Hint- und Analysestand binden.
+  Derselbe Katalog kann in verschiedenen Pools gespielt werden.
+- **Aktuell** sind bekannte Kartenorte, verfügbare Exemplare, Handlimit,
+  Preise, Ziele, Reserven und Reaktionsfenster. Sie sind bei der Wahl neu
+  zu bestimmen. Eine Kopie in der Liste verspricht keinen Zugriff.
+- **Technische Probe bei einer Anbindung.** Statische Merkmale höchstens
+  einmal je Laufzeit und gültiger Bindung berechnen. Aufrufe im
+  [Eingabeauftrag](../../../packages/ai/src/runtime/ai-decision-input-job.ts)
+  und in [Maestros Folgestellungen](../../../packages/ai/src/runtime/maestro-forecast.ts)
+  zählen. Geänderte Bindung neu auswerten. Fehlende Voraussetzungen
+  kenntlich machen. Kein globaler Speicher privater Listen.
 
-**Abnahme.** Das Merkmal muss einen belegten Unterschied erklären können,
-den die bisher für diesen Plan ermittelten Merkmale nicht abbilden. Ist die Information
-vorhanden, aber ungenutzt, liegt die Frage beim lesenden Plan. Fehlt nur
-ein aktueller Spielwert, gehört er in die zuständige Regelabfrage.
+**Abnahme.** Nur ein bisher fehlendes, entscheidungsrelevantes Merkmal
+aus [First Blood](../../../packages/ai/src/first-blood.ts) weiterverfolgen.
+Anleitung, Warnstatus, KI-Nachweise, Clientbefunde, fremde Listen und
+geheime Stapelreihenfolgen bleiben außerhalb der Entscheidung.
 
 ## FB-10 · Zusätzliches Deckwissen beim Runner
 
-Die sechs Faked-Hit-Listen aus TRQ 13 und 14 sowie die beiden TRQ-17-Listen
-sind [Entwicklungsfälle](first-blood-fb-01.md). Mit null Punkten beginnen
-und einzelne freie Entscheidungen aus dem Aufbau vergleichen. Hier wird
-noch kein neues Ziel über die Zuggrenze gespeichert.
+Mit einer Beschaffungsentscheidung aus dem Aufbau ab null Punkten
+beginnen. Die sechs TRQ-13/14-Listen mit Faked Hit und die beiden
+TRQ-17-Listen sind [Entwicklungsfälle](first-blood-fb-01.md).
+Keine neuen Ziele über den Gegnerzug speichern.
 
-- **Direkte Treffer.** Erkennt der Plan, wann er Karten zum Nachziehen,
-  Finanzieren oder als Schadenspuffer braucht? Dieselbe Such- oder
-  Auswahlmöglichkeit mit geeignetem Ersatz und nach dessen Entfernung
-  prüfen. Die Handgröße und das dauerhafte Handlimit getrennt betrachten.
-  Bei N.E.T.O. nur tatsächlich angebotene Karten vergleichen. Eine
-  Suchkarte kann den fehlenden Chip erreichbar machen. Auswahl, Suche
-  und Installation kosten jeweils Mittel. Im Gegenfall fehlen nach der
-  Auswahl die Credits für den nächsten Treffer. Die Auswahl selbst
-  bleibt bezahlbar.
-- **Poisoned Water Supply.** Pro Einsatz zwei verschiedene installierte
-  Connections verbrauchen. Die [bestehende Vorbereitung](../ai/runner-plan-contracts.md#L2793)
-  bei blockierten Zentralen dient als positive Kontrolle. Verbleibende
-  Paare, Einzigartigkeit, Kosten und bereits verbrauchte Exemplare
-  unterscheiden. R3 und R3a trennen sechs mögliche Einsätze vom ergänzenden
-  direkten Treffer. Rückmischen garantiert kein Nachziehen.
-- **Gegenproben.** Bei einem Mischdeck wie R4 einen weiterhin sinnvollen
-  Agendazugriff erhalten. Ein einzelner Publicity-Beitrag rechtfertigt
-  keinen Wechsel der gesamten Strategie. Ein fehlender Brecher belegt
-  keinen Verzicht auf Runs.
+1. **N.E.T.O. freiwillig aktivieren.** Mit gewöhnlichem Ziehen vergleichen.
+   Der [bestehende Test](../../../packages/ai/src/runner/hand-development/filtered-stack-search.native.test.ts)
+   zeigt die Zurückstellung ohne gebundene Erwerbsfolge. Vor der Wahl
+   dürfen die obersten vier Karten keinen Einfluss haben. Nach Aktivierung
+   für beide Listen dieselben vier sichtbaren Karten anbieten. Eine
+   vorgegebene Aktivierung belegt nur die anschließende Auswahl.
+2. **Bis zur Wirkung rechnen.** Bei sechs Credits und gehaltenem Treffer
+   lassen eine bzw. zwei genommene Karten fünf bzw. vier Credits übrig.
+   Eine weitere Kostenprobe beginnt mit installierter N.E.T.O. Sie kann
+   die Suchkarte Mantis, Fixer-at-Large nehmen. Der Militech MRAM Chip
+   muss noch erreichbar sein. Auswahl (1), Suche (3) und Installation (2)
+   kosten sechs Credits und drei Aktionen, mit anschließendem Faked Hit
+   elf Credits und vier Aktionen. Bei zehn Credits bleibt die Auswahl
+   bezahlbar, die Folge ohne weitere Mittel unvollständig. Der Chip
+   erhöht das Handlimit. Aktuelle Hand, Überleben und möglicher zufälliger
+   Verlust eines Folgetreffers sind getrennt zu prüfen.
+3. **Poisoned Water Supply nur bei eigenem Befund.** Die
+   [Vorbereitung bei blockierten Zentralen](../../../packages/ai/src/runner/hand-development/connection-publicity.native.test.ts)
+   erhalten. Bei drei installierten Connections mit unterschiedlichem
+   Restnutzen zuerst prüfen, ob der Plan die Paarwahl erreicht. Pro
+   Einsatz zwei verschiedene Installationen verbrauchen. R3/R3a trennen
+   den ergänzenden Treffer, R3b den Paarmangel. Einzigartigkeit, Kosten
+   und verbrauchte Exemplare berücksichtigen. Rückmischen sichert keinen
+   Nachzug. Beim Mischdeck R4 sinnvolle Agendazugriffe erhalten.
 
-**Abnahme.** Für eine veränderte Auswahl den geringeren Restbedarf oder
-die jetzt finanzierbare Folge nach der Ausführung zeigen. Eine bereits
-heute richtige Auswahl zählt als erhaltene Fähigkeit. Der Übergang
-über den gegnerischen Zug gehört zu FB-12.
+**Abnahme.** Weniger Restbedarf oder eine tatsächlich finanzierte bessere
+Folge nachweisen. Eine frühere Installation allein kann sogar den
+Abschluss verhindern. Bleibt die Wahl unerreichbar, die fehlende Folge
+im eigenen Zug separat ausweisen.
 
 ## FB-11 · Zusätzliches Deckwissen bei der Korp
 
-Zuerst Maestro beim Markertransfer prüfen. OldBoy bekommt eine eigene
-Ausgangsmessung und bleibt beim Maestro-Versuch wie der Runner unverändert.
-Eine spätere Übernahme für OldBoy braucht einen eigenen Vergleich.
+Nur nach bestandener [Vorprüfung](#korp-unabhängig-vorprüfen) den
+Wissensvergleich bei Maestro durchführen. Der gemeinsame Wertungsplan,
+das [Korp-Playbook](../ai/corp-plan-contracts.md#deckstrategie-für-finanzierte-wertungsforts-und-markentransfer),
+[Kartenpaare](../../../packages/ai/src/simulation/corp-deck-combinations.ts)
+sowie [Bestände in Liste und Hand](../../../packages/ai/src/plans/corp-strategy-context.ts)
+liefern bereits Informationen. OldBoy erhält eine eigene Ausgangsmessung.
 
-Das [Korp-Playbook](../ai/corp-plan-contracts.md#deckstrategie-für-finanzierte-wertungsforts-und-markentransfer)
-kennt übertragbare Marker und kurze Agenden. Maestro kennt bereits
-[mögliche Kartenpaare](../../../packages/ai/src/simulation/corp-deck-combinations.ts)
-und [Bestand in Liste und Hand](../../../packages/ai/src/plans/corp-strategy-context.ts).
-Eine weitere Paarliste genügt dafür nicht. Auch der Einbau von Vapor Ops
-in [Meister](../ai/projekt-meister.md) belegt noch keine spätere Verwendung.
+- Zwei freie Listen ohne gebundene Sonderpräferenz, gleiche Hand, aktive
+  beladene Vapor Ops und geeignetes installiertes Ziel verwenden. Nur
+  Ersatz zählen, der bis zur ersten fälligen Zahlung oder Wertung
+  erreichbar ist. Andernfalls kann dieselbe Wahl in beiden Listen passen.
+- Bei Auszahlung, Transfer und einem anderen Schritt mit erhaltenem
+  Vorrat jeden Marker nur einmal anrechnen. Die Auszahlung während eines
+  Runs kann eine spätere Reaktion offenhalten. Transferaktion, letzten
+  Fortschritt, Schutzkosten und Frist nachspielen. Den Transaktionsfälscher
+  mit gewählter Quelle getrennt prüfen.
+- Als Gegenprobe nur den Schutzbedarf erhöhen. Beide Verwendungen bleiben
+  legal und bezahlbar. Den [Sofortsieg bei gefährdeter Quelle](../../../packages/ai/src/corp/score/meta-461-counter-bank-continuation.test.ts)
+  und die [Auszahlung für Fire Wall](../../../packages/ai/src/corp/score/meta-547-counter-bank-defense-reserve.native.test.ts)
+  erhalten. Eine Operation zur Markerverteilung prüft einen anderen Weg.
 
-1. Zwei freie Listen ohne gebundene Sonderpräferenz verwenden.
-   Bei gleicher Hand und aktiver, beladener Vapor Ops nur den verfügbaren
-   Ersatz für ein knappes Wertungsfenster außerhalb der Hand variieren.
-   Vorab prüfen, ob diese Unterscheidung bereits berechnet wird.
-2. In beiden Listen Auszahlung, Übertragung und Aufbewahren vergleichen,
-   soweit tatsächlich möglich. Für eine echte Wahl ein passendes
-   installiertes Ziel und ausreichende Mittel vorsehen. Keine künftige
-   Agenda als schon verfügbar behandeln.
-3. Als eigene Gegenprobe nur den Bedarf für den Schutz verändern.
-   Die konkurrierenden Verwendungen bleiben legal und bezahlbar.
-   Ein zur Auszahlung verbrauchter Marker fehlt beim Transfer. Den Transfer
-   einschließlich der benötigten Aktion und des letzten Fortschritts
-   abrechnen. Der Transaktionsfälscher verwendet eine gewählte Quelle
-   und ist gesondert zu prüfen.
+**Abnahme.** Die tatsächlich verglichenen Vorschauen, den ersten
+abweichenden Plan, gebundene Marker, verfügbare Credits, Schutz und
+erreichtes Wertungsfenster zeigen. OldBoy und Runner bleiben bei einem
+reinen Maestro-Versuch unverändert. Eine Änderung am gemeinsamen
+Wertungsplan erfordert getrennte Urteile für beide Korp-KIs.
 
-**Abnahme.** Den ersten veränderten Plan, die gebundenen Marker,
-verbleibenden Credits, den Schutz und das tatsächlich erreichbare
-Wertungsfenster nachweisen. Die interne Maestro-Vorschau muss für den
-behaupteten Vergleich genutzt worden sein. Eine Stellung mit eindeutigem
-Sofortsieg darf sich durch eine spätere Ersatzmöglichkeit nicht verschlechtern.
+## Wann sich ein gespeichertes Zwischenziel lohnt
+
+Für FB-12 und FB-13 zuerst bei gleichem Wissen zeigen, dass der
+bestehende Plan ein relevantes Ziel über den Gegnerzug verliert.
+Vor der fertigen Kombination beginnen. Mindestens eine freie Wahl vor
+und eine nach dem Gegnerzug mit echten Alternativen verfolgen.
+Den [Fortsetzungswert](../ai/turn-campaign-planner.md#4-fortsetzungswert-mehrzügiger-kampagnen)
+nur bis zum nächsten begründbaren Zwischenziel ansetzen.
+
+**Entscheidende Gegenprobe.** Dieselbe Folgestellung einmal mit dem
+fraglichen Ziel und einmal nur durch Neuberechnung aus zulässiger Sicht
+und Historie bewerten. Alle anderen Erinnerungen, Mittel und Angebote
+erhalten. Wahl, Restbedarf, Reserve und tatsächliche Wirkung vergleichen.
+Genügt Neuberechnung, entfällt zusätzlicher dauerhafter Speicher.
+
+| Fortsetzung | Nachweis bei einem Speicherbedarf |
+| --- | --- |
+| Laufende Partie und Client-Reconnect | Gültige Zugbindung im laufenden Zug erhalten. Über den Gegnerzug nur das weiterhin begründete Ziel und den Restbedarf verfolgen. |
+| [Worker-Wechsel](../../../apps/server/src/ai-decision-worker.ts) | Laufende Bindung mit dem dafür vorgesehenen [Checkpoint](../../../packages/ai/src/evaluation/decision-checkpoints/runtime-checkpoint.ts) prüfen. Gewöhnliche Wiederherstellung ohne diese Option getrennt beurteilen. |
+| Kalter Serverneustart mit derselben Speicherung | [Planportfolio](../../../apps/server/src/multiplayer.ts) vor der ersten Wahl prüfen. Alte Ausführungsberechtigungen und Zugbindungen entfallen. Quelle, Ziel, Kosten und Angebot neu binden. |
+| Undo vor der Reservierung bei neuem dauerhaftem Zustand | Kein späteres Ziel und keine künftige Reserve dürfen zurückkehren. |
+
+Eine vorbereitete und später ausgeführte Inspektorentscheidung zählt
+einmal. Ein identischer StateHash allein belegt keine Zielerhaltung.
 
 ## FB-12 · Mehrzügige Planung beim Runner
 
-Nur eine nach FB-10 verbleibende Lücke bearbeiten. Zuerst feststellen,
-welche Ziele der bestehende Runner über den Zugwechsel behalten kann.
-Die [gespeicherten Kampagnen der Korp](../../../packages/ai/src/plans/resident-plan-portfolio.ts)
-belegen diese Fähigkeit für den Runner nicht.
+Die [bisherige Einkommensbewertung](../../../packages/ai/src/runner/recurring-economy/recurring-economy-investment.ts)
+kennt bereits erhaltene Zahlungen und dringende Runs. Die
+[Runner-Planung](../../../packages/ai/src/plans/runner-turn-planner-shadow.ts)
+und den Umfang der [beteiligten Pläne](../../../packages/ai/src/plans/runner-turn-planning-coverage.ts)
+vor einer Erweiterung prüfen.
 
-Vom angestrebten Ergebnis rückwärts das nächste erreichbare Zwischenziel
-bestimmen. Vor der fertigen Kombination beginnen. Mindestens eine freie
-Entscheidung vor dem Gegnerzug, eine danach und die Wiederaufnahme
-derselben Lage prüfen. Den ursprünglichen Plan fortsetzen, anpassen oder
-aufgeben, sobald sich sein Zeitfenster ändert.
+- **Erster Versuch.** Bei gleicher Zahl bisheriger Auszahlungen und
+  gleicher, nicht dringender Run-Gelegenheit einmal weitere Einnahmen
+  benötigen und einmal bereits finanziert sein. Als zweite Gegenprobe
+  bei gleicher Finanzierungslücke eine gegen sechs aktive Top Runners’
+  Conferences stellen. Schon der Run-Beginn kostet diese Quellen. Zwei
+  künftige Termine ergeben bedingt vier bzw. 24 Credits. Für diese Aussage
+  beide tatsächlichen Auszahlungen verfolgen. Ein sicherer Sieg jetzt
+  hat Vorrang vor späterem Einkommen.
+- **Nur bei eigenem Befund.** Back Door to Netwatch braucht einen
+  erfolgreichen Trace mit einer Folge über reine Tags hinaus, drei
+  Credits und den Verbrauch der installierten Ressource für einen
+  Publicity-Versuch. Kein eigener Run erforderlich. Erst eine Gutschrift
+  senkt den Bedarf. Keine gegnerische Quelle voraussetzen. Bei weiteren
+  Aktionen und Connections verzögerten Schaden, verfügbare Mittel und
+  verbleibende Paare nach Verbrauch neu bestimmen.
 
-| Lage | Woran Fortschritt oder rechtzeitiges Ausweichen erkennbar ist |
-| --- | --- |
-| Top Runners’ Conference finanziert weitere Treffer | Bei sechs aktiven Exemplaren und zwei noch benötigten Auszahlungen stehen bedingt 24 Credits auf dem Spiel. Die KI erhält das Einkommen, wenn es nötig ist, und kann für einen sofortigen Sieg trotzdem einen Run beginnen. |
-| Back Door to Netwatch ist installiert | Ein erfolgreicher passender Trace kann einen Punkt ermöglichen. Ein reiner Tag-Effekt liefert keinen Punkt. Erst die Gutschrift senkt den Bedarf. Keine gegnerische Trace-Quelle voraussetzen. |
-| Zusatzaktion oder weitere Connection wird gebraucht | Verzögerten Schaden, verfügbare Aktionen, Finanzierung und verbleibende Paare nach Verbrauch neu bestimmen. Nach Verlust des Partners eine Alternative verfolgen oder die Reserve freigeben. |
-
-**Abnahme.** Tatsächlich erreichten Zwischenstand und nächste freie
-Wahl vergleichen. Den Wechsel vom Aufbau zum Abschluss ebenso zeigen
-wie das Ausweichen bei drohender Flatline oder besserem Siegweg.
-Eine feste Aufteilung der Treffer wie in einer Beispielpartie ist kein Ziel.
+**Abnahme.** Das benötigte Einkommen, den Wechsel zum Abschluss und die
+Freigabe einer unnötigen Reserve bei besserem Siegweg oder drohender
+Flatline zeigen. Kein allgemeines Run-Verbot und keine feste Trefferfolge.
 
 ## FB-13 · Mehrzügige Planung bei der Korp
 
-Mit festem Wissensstand aus FB-11 einen Zug früher beginnen. Anders
-als beim sofortigen Transfer liegt die passende Agenda zunächst im HQ.
-Prüfen, ob sich das Vorbereiten der Marker mit Installation, Transfer,
-letztem Fortschritt, fälligen Zahlungen und Schutz im nächsten Fenster
-vereinbaren lässt. Die Sonderpräferenz von TRQ 16 Panzer separat prüfen.
-Ohne passende Agenda im HQ entfällt deren besonderer ungeschützter Aufbau.
+Einen Zug früher mit passender Agenda im HQ beginnen. Die
+[bestehende Vorbereitung](../../../packages/ai/src/corp/score/corp-counter-bank-score-plan.ts)
+prüft für TRQ 16 Panzer bereits Agenda, Folgeaktionen, Rate und Schutz.
+Ohne passende Agenda im HQ entfällt deren besonderer ungeschützter
+Aufbau. Panzer und eine freie Kopie getrennt führen. Der reine
+Markeraufbau trägt keine Agenda-ID. Der
+[Kampagnenpfad](../../../packages/ai/src/plans/corp-opponent-campaign-continuity.ts)
+überspringt solche Projekte. Eine spätere Wertung kann aus der aktuellen
+Lage neu berechnet sein.
 
-- [`corp.score_agenda`](../ai/corp-plan-contracts.md) verantwortet das
-  Wertungsprojekt und seinen Markerbedarf. `corp.economy` bewertet die
-  Einnahmemöglichkeit. `corp.defend_servers` bleibt für Schutz, ICE und
-  Rez zuständig. Den Wert jeder Ressource nur einmal zurechnen.
-- Nach dem Runner-Zug dieselbe Vorbereitung einmal mit intakter Quelle
-  und einmal nach Quellenverlust oder höherem Schutzbedarf prüfen.
-  Bei intakter Quelle die finanzierte Wertung bis zur Wirkung verfolgen.
-  Im Gegenfall gebundene Mittel freigeben oder sinnvoll umwidmen.
-  Eine fehlende legale Option allein belegt kein freiwilliges Umplanen.
+`corp.score_agenda` verantwortet die Wertung und den
+[Markerbedarf](../../../packages/ai/src/corp/score/score-counter-bank-funding.ts),
+`corp.economy` die Einnahmen, `corp.defend_servers` Schutz, ICE und Rez.
+Nach dem Runner-Zug Installation, Transfer, letzten Fortschritt und
+Schutz bis zur tatsächlichen Wertung verfolgen. In der Gegenlage den
+Schutzbedarf erhöhen, dabei Quelle und finanzierbaren Transfer erhalten.
 
-**Abnahme.** Bewertete Fortsetzung und tatsächliche Verwendung der Reserve
-über den Zugwechsel und nach Wiederaufnahme belegen. An vorhandene
-[Markerfinanzierung](../../../packages/ai/src/corp/score/score-counter-bank-funding.test.ts)
-und [Auszahlungsreserve](../../../packages/ai/src/corp/score/score-cashout-reserve.native.test.ts)
-anknüpfen. Kein Umbau des gemeinsamen Planers allein für diesen Einzelfall.
+**Abnahme.** Das Fortsetzen und das freiwillige Umwidmen der Reserve bei
+echter Wahl und nach Wiederaufnahme belegen. Der Verlust der einzigen
+Quelle prüft nur, ob die KI eine unbrauchbare Reserve freigibt.
 
 ## FB-14 · Abnahme und Übergabe
 
-Pro KI, Stufe, Siegweg und Listenfamilie ein Ergebnisblatt führen.
-Aufbau, Übergang, Abschluss und Ausweichen nach den
-[Nachweisregeln von FB-04](first-blood-fb-04.md#was-als-nachweis-zählt)
-getrennt beurteilen. Für jede Fähigkeit den Ausgangsstand, den Beitrag
-des Deckwissens und den Beitrag der Planung nebeneinanderstellen.
+Je KI, Profil, Stufe, Regelkontext, Listenbereich und Fähigkeit ein
+Ergebnisblatt führen. Zuerst den Sofortsieg bewerten, danach nur die
+tatsächlich untersuchten Zweige. Verbesserte, verschlechterte, unveränderte
+und ungeklärte freie Entscheidungen mit Bezugsmenge nennen. Kontrollierte
+Fortsetzungen und Wiederholungen getrennt ausweisen. Die Beiträge von
+Sofortwirkung, Zugfolge, Deckwissen und mehrzügiger Planung getrennt belegen.
 
-| Entscheidung | Erforderlicher Befund |
+| Entscheidung | Wann sie begründet ist |
 | --- | --- |
-| Zur Übernahme empfehlen | Die vorab benannte Fehlentscheidung ist bei freier Wahl behoben. Die Wirkung tritt ein. Gegenprobe, frische Liste im beanspruchten Umfang und bisherige Fähigkeiten bestehen. |
-| Bisheriges Verfahren beibehalten | Die Information ist bereits vorhanden, die heutige Wahl genügt oder der Zusatz liefert keinen belegbaren Vorteil. |
-| Offenlassen | Die Ursache bleibt vermischt, die Alternative war erzwungen oder die Übertragung auf die beanspruchten Listen ist ungeprüft. |
-| Übernahme zurückstellen | Eine wichtige Regression, ein Sichtbarkeitsfehler, eine falsche Reserve, ein ungeklärter Abbruch oder eine Replay-Abweichung besteht. Ursache und betroffenen Fall festhalten. |
+| Zur Übernahme empfehlen | Die vorab festgelegte Verbesserung tritt bei freier Wahl ein. Wirkung, Gegenproben, frische Fälle im beanspruchten Umfang und bestehende Fähigkeiten sind bestätigt. |
+| Bisheriges Verfahren beibehalten | Die jetzige Wahl genügt oder ein aussagefähiger Vergleich zeigt keinen Zusatznutzen. |
+| Offenlassen | Die Auswahl wurde nie erreicht, der Vergleich war erzwungen oder vermischt, oder die Übertragung ist ungeprüft. Betroffenen Umfang benennen. |
+| Übernahme zurückstellen | Eine Regression, falsche Reserve, ein Sichtfehler, ungeklärter Abbruch oder eine Replay-Abweichung besteht. Ursache und betroffenen Fall dokumentieren. |
+
+Nach [FB-04](first-blood-fb-04.md#was-als-nachweis-zählt) Aufbau,
+Übergang, Abschluss und Ausweichen getrennt bewerten. Ein vollständiger
+Siegweg verlangt zusammenhängende Entscheidungen derselben Ausführung.
+Ein aufgedeckter Fall wird zum Regressionsfall. Nach einer Korrektur
+braucht die unabhängige Bestätigung einen frischen Fall.
 
 ### Gemeinsame Prüfregeln
 
-- **Ausführung.** [KI-Regeln](../../../packages/ai/AGENTS.md) und
-  [Änderungskompass](../ai/change-compass.md) anwenden. Nur der zuständige
-  Plan entscheidet. Planinstanz, Schritt, Route, Ausführung und eventuelle
-  Folgeauswahl bis zum Ergebnis verfolgen. Die Engine prüft aus
-  `LegalActions` abgeleitete Aktionen, Kosten, Ziele und Zustandsversion.
-  Veraltete oder ungültige Angebote ablehnen. Keine feste Kartenfolge,
-  globale Gewichtung oder Ausweichaktion aus einer Direktive ableiten.
-- **Sicht und Speicher.** Bei identischer eigener Sicht verdeckte
-  gegnerische Daten variieren. Nur zulässige Informationen verwenden.
-  Den [Fortsetzungswert](../ai/turn-campaign-planner.md#4-fortsetzungswert-mehrzügiger-kampagnen)
-  bis zum nächsten begründbaren Zwischenziel bewerten. Nach jeder
-  Informationsgrenze neu prüfen. Beim [Worker](../../../apps/server/src/ai-decision-worker.ts)
-  und nach [Wiederaufnahme](../../../apps/server/src/multiplayer.ts#L1681)
-  verbleibende Reserven und tatsächliche Folgeentscheidung abgleichen.
-  Alte Ausführungsberechtigungen dürfen keinen Neustart überdauern.
-- **Vergleich.** Je Ausgangsstellung freie Möglichkeiten, erste
-  Abweichung, Wirkung, Restbedarf, Zielwechsel, Laufzeit und Abbrüche
-  erfassen. Gegenüber der Kontrolle verbesserte, verschlechterte,
-  unveränderte und ungeklärte Fälle mit Bezugsmenge ausweisen.
-  Kontrolliert gespielte Alternativen getrennt zählen. Jeder Ablauf
-  muss seinen eigenen StateHash im Replay bestätigen. Unbeteiligte
-  Steuerungen mit identischen Eingaben müssen unverändert entscheiden.
-- **Reichweite.** Für spätere Verhaltensänderungen die betroffenen
-  Fälle im regulären KI-Testpfad absichern. Nur gezielt nach den
-  [Testregeln](../../runbooks/testing.md) prüfen. Eine Aussage zur
-  Spielstärke erfordert einen gesonderten Auftrag mit gleichen Starts,
-  gleicher Gegnerfassung und frei reagierender Gegenseite. Die bisherigen
-  [80 Starts von Meister](../ai/projekt-meister.md#befund-der-80-starts)
-  ersetzen keinen Vergleich, der die benötigte Fähigkeit tatsächlich auslöst.
-- **Ablage.** Den freigegebenen Umfang und die Begründung im jeweiligen
-  Paket festhalten. Stellungsdaten, vollständige Vergleiche und vorab
-  gebundene Fälle liegen lokal unter `docs/Berichte/Projekt-First-Blood/`.
-  Für eine spätere Änderung der KI-Hinweise die betroffenen
-  [Nachweise](first-blood-fb-05.md) mit der wirksamen Softwarefassung
-  erneut prüfen. Kein pauschales Entfernen der Fixer-Warnung.
+- **Ausführung.** [KI-Regeln](../../../packages/ai/AGENTS.md),
+  [Änderungskompass](../ai/change-compass.md) und
+  [Testregeln](../../runbooks/testing.md) anwenden. Nur der zuständige
+  Plan entscheidet. Planinstanz, Schritt, Route, Auswahl und Wirkung
+  verfolgen. Die Engine prüft aus `LegalActions` abgeleitete Aktionen,
+  Kosten, Ziele, Timing und Version. Ungültige Angebote ablehnen.
+- **Vergleich.** Pro Paar Ausgangsstand, eigene Liste, Regelkontext,
+  Profil, Stufe, Sicht, Angebote, Zufallsbedingungen, Planspeicher und
+  Rechenbudget bis auf die benannte Variation konstant halten. Laufzeit,
+  Abbrüche und erste Abweichung erfassen. Jeder Verlauf muss seinen
+  eigenen StateHash im Replay bestätigen. Unbeteiligte Steuerungen bei
+  identischen Eingaben prüfen.
+- **Sicht.** Bei gleicher eigener Sicht gegnerische Geheimnisse und
+  verdeckte Stapelreihenfolgen variieren. Auch Vorschauantworten,
+  gespeicherte Ziele und die tatsächlich getroffene Wahl vergleichen.
+  Nach jeder Informationsgrenze neu prüfen.
+- **Ablage.** Den Paketbefund, Geltungsbereich und verbleibende Leser
+  im Projekt dokumentieren. Reproduzierbare Stellungen, Rohdaten und
+  vorab gebundene Fälle liegen lokal im Hauptcheckout unter
+  `docs/Berichte/Projekt-First-Blood/`, getrennt nach Paket und Prüfstand.
+  Gezielte Regressionen später im regulären KI-Testpfad absichern.
+  Eine Spielstärkeserie mit gleichen Starts, gleicher Gegnerfassung und
+  frei reagierender Gegenseite erfordert einen eigenen Auftrag.
 
-**Abschluss von Phase 2.** Für jeden untersuchten Zweig ist festgehalten,
-welche bisherige Aufgabe erhalten bleibt, welches neue Wissen hilft und
-welche Planungslücke offen ist. Ein begründeter Verzicht auf eine Änderung
-ist ein gültiges Ergebnis. Die produktive Übernahme braucht einen eigenen
-Auftrag. [Phase 3](projekt-first-blood.md#phase-3--strategische-deckanalyse-vereinheitlichen)
+**Abschluss der Phase.** Für jeden untersuchten Zweig Übernahmeempfehlung,
+verbleibende Lücken und weiterhin benötigte bisherige Berechnungen nennen.
+Ausgelassene Zweige ausdrücklich ausweisen. Auch ein begründeter Verzicht
+ist ein Ergebnis. Eine Produktivumstellung braucht einen eigenen Auftrag.
+Vor einer Änderung der [KI-Hinweise](first-blood-fb-05.md) die Nachweise
+an die wirksame Softwarefassung binden. Die Fixer-Warnung bleibt gesondert
+zu beurteilen. [Phase 3](projekt-first-blood.md#phase-3--strategische-deckanalyse-vereinheitlichen)
 beginnt erst nach tatsächlicher Umstellung und nachgewiesener Übernahme
-der bisherigen Aufgaben bei **allen betroffenen Lesern**. Bis dahin
-bleiben die bisherigen Berechnungen verfügbar.
+der bisherigen Aufgaben bei **allen betroffenen Lesern**.

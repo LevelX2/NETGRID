@@ -82,12 +82,14 @@ Der Vergleich aller 139 Anleitungen grenzt verbleibende Lücken ein.
 278 Profilvergleiche und 25 Entscheidungspaare einschließlich Wiederaufnahme
 und Vorschau zeigen keine Verhaltensänderung.
 
-Der [eigene Projektplan für Phase 2](../architecture/deck-library/projekt-first-blood-phase-2.md)
-liegt vor. FB-07 und FB-08 beginnen mit dem übersehenen Sofortsieg bei
-Fixer. FB-09 bis FB-11 untersuchen zusätzliches Deckwissen. FB-12 und
-FB-13 prüfen bei verbleibendem Bedarf die mehrzügige Planung. FB-14
-wertet je KI und Fähigkeit aus. Alle Pakete sind offen. Die spielende
-KI nutzt die neuen Befunde weiterhin nicht.
+Der [Arbeitsplan für Phase 2](../architecture/deck-library/projekt-first-blood-phase-2.md)
+ist nach dem [Review](../architecture/deck-library/first-blood-phase-2-review.md)
+festgelegt. Alle Pakete sind offen. Der [Startauftrag für FB-07](../architecture/deck-library/first-blood-phase-2-start.md)
+umfasst die Diagnose des verpassten Runner-Siegs und eine unabhängige
+Prüfung von Maestros Vorschau bei Vapor Ops. Nach FB-08 folgt die erste
+Einzelabnahme in FB-14. Erst dann über zusätzliches Deckwissen (FB-09
+bis FB-11) und mehrzügige Planung (FB-12 und FB-13) entscheiden.
+Die spielende KI bleibt unverändert.
 
 ## Deckleistung
 
