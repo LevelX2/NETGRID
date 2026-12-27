@@ -1,10 +1,6 @@
 # NETGRID-Bildbestand sichern und prüfen
 
-Stand 27.12.2026 · Paketbetrieb ab `731101ae40`
-
-Der Umstellungsplan ist abgeschlossen und aus der aktiven Planung genommen.
-Der geprüfte Ausgangsstand von Schritt 10 ist `943923de29`. Für den laufenden Betrieb
-gelten die [Bildverwaltung](../architecture/card-images/netgrid-asset-management.md),
+Für den laufenden Betrieb gelten die [Bildverwaltung](../architecture/card-images/netgrid-asset-management.md),
 die [Arbeitsprofile](card-asset-workspaces.md) und die
 [Auslieferung](card-asset-delivery.md).
 
@@ -34,22 +30,13 @@ MW-C72 stehen ausschließlich im Produktionsindex.
    offline prüfen. Keine alte Git-Datei als Ersatz verwenden. Bei einer
    Abweichung die Quelle, Bildzuordnung oder Paketerzeugung berichtigen.
 
-Nach Schritt 10 blieben 4.195 weitere Rasterdateien in Git. Davon wurden
-anschließend 2.631 ersetzte Vollkarten ohne aktuelle Verweise aus dem
-aktuellen Bestand entfernt. Diese Fassungen sind im früheren Git-Stand
-und im geprüften Archiv `outputs.zip` der ersten OneDrive-Sicherung
-enthalten. Anschließend wurden die 976 französischen Titelrohlinge aus
-dem aktuellen Git-Bestand entfernt. Das Archiv `design-lf.zip` derselben
-Sicherung enthält die damaligen WebP-Dateien. Die sieben französischen
-Manifeste bleiben für den Bezug der Originalmotive in Git.
+Zur Wiederherstellung älterer Quellen enthält `outputs.zip` der ersten
+Sicherung 2.631 ersetzte Vollkarten und 279 frühere Galeriebilder.
+`design-lf.zip` enthält die 976 französischen Titelrohlinge. Die sieben
+französischen Manifeste in Git binden die Originalmotive. Die
+[Galerievorschau](card-asset-workspaces.md#statische-bildverweise-und-galerien)
+zeigt aktuelle Paketbilder.
 
-Die [Galerievorschau](card-asset-workspaces.md#statische-bildverweise-und-galerien)
-zeigt aktuelle Paketbilder. Nach der Umstellung von 409 Verweisen in
-26 Dokumenten konnten die 279 historischen Galeriebilder entfallen.
-Ihre ursprünglichen Fassungen sind im Archiv `outputs.zip` der ersten
-Sicherung enthalten. Damit blieben 309 Rasterdateien in Git.
-
-Die lokale Pfadliste aus Schritt 9 gilt nur für die damalige Umstellung.
 Eine spätere Bereinigung erfordert ein neues Inventar, eine unabhängige
 Wiederherstellungsprobe, den Abgleich aller betroffenen Worktrees und
 eine ausdrückliche Freigabe. Frühere Commits und Tags bleiben erhalten.
@@ -160,10 +147,17 @@ stehen im [Veröffentlichungs-Runbook](card-asset-publication.md).
 
 Die lokalen Belege liegen unter `docs/Berichte/` in
 `NETGRID-Bildverwaltung-Schritt9-20261226` und
-`NETGRID-Bildverwaltung-Schritt10`. Für den Softwarestand von
+`NETGRID-Bildverwaltung-Schritt10`. Die Paketumstellung ab `731101ae40`
+wurde gegen den Ausgangsstand `943923de29` geprüft. Für den Softwarestand von
 [CI #432](https://github.com/LevelX2/NETGRID/actions/runs/51875778536)
 wurden die Bindungen, die unabhängige Wiederherstellung, der Betrieb ohne
 Netz und die Rückwege mit Build 1.0.12954 als Vorgänger geprüft.
+Der Lauf auf `24073d97e1` bestätigt alle 15 Jobs einschließlich der
+983 Produktions- und 2.930 Spielbindungen. Der anonyme Erstbezug beider
+Bestände gelang in [CI #430](https://github.com/LevelX2/NETGRID/actions/runs/51867412504)
+und [CI #431](https://github.com/LevelX2/NETGRID/actions/runs/51869311699).
+Die frühere HTTP-403-Ursache ist ungeklärt. Ein grüner Lauf belegt keine
+Installation auf dem VPS.
 
 - **Windows.** Neuinstallation, MSI-Update und direkte MSI-Rücknahme
   gelangen. Nach erfolgreichem MSI-Commit erforderte die Startstörung mit

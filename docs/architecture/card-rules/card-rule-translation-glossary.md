@@ -236,7 +236,7 @@ Technische IDs und ausführbare Mechanik bleiben sprachneutral.
 Oberflächen-, Karten- und Tooltip-Sprache sind unabhängig. Ein Wechsel der
 Oberfläche ändert die beiden Kartenpräferenzen nicht. Fehlende Sprachfassungen
 zeigen gemäß Produktvertrag Englisch. Der vollständige Auswahlvertrag steht
-in [Übersetzbare Oberfläche](../localization/translatable-ui.md#karten--und-tooltip-sprache).
+in [Übersetzbare Oberfläche](../localization/translatable-ui.md#card-and-tooltip-languages).
 
 `apps/web/i18n/trash-terminology.test.ts` prüft die Produkttexte aller vier Sets,
 Zonennamen, Aktionslabels und Kostenanzeigen in DE/EN/FR. Die Regression

@@ -53,14 +53,9 @@ Die Hüllen gehören zu keiner Kartendruckfassung und ändern keine Spielregeln.
 
 ## Bildquellen, Komprimierung und Aufräumen
 
-Vor der Bildproduktion für Chrysalid Matrix umfasste der reguläre Bestand
-**710 Karten** mit deutscher und englischer Vollkarte sowie einer französischen
-Argus-Fassung. Diese **1421 WebP-Vollkarten** haben **756 × 1056 px** und
-belegen **744051398 Byte**.
-
 Die zwölf aktiven Bildfamilien umfassen **976 Karten** mit je einer deutschen,
 englischen und französischen Fassung. Das ergibt **2928 WebP-Vollkarten**.
-Die französische Argus-Fassung bleibt erhalten.
+Die französische Argus-Fassung gehört zum regulären Bestand.
 
 ### Französischer Titelsatz
 
@@ -288,21 +283,25 @@ CM-C035, CM-R023, CM-R024, CM-R026, CM-R035 und CM-R036 steht der vollständige 
 zwei Zeilen im Standardfeld. Hekates Rahmen folgt dem Grundtyp Code Gate
 aus der CardSpec. Der gedruckte Typ bleibt X / Zufall.
 
-Die englischen Originale der bisherigen 15 Karten sind lokal über die
+Die englischen Originale aller 74 Karten sind lokal über die
 [persönliche Bildsammlung](card-images/personal-card-image-import.md#bevorzugte-bildquelle)
 verfügbar.
 
 ## Wartungsfenster
 
-Das Set umfasst 166 Karten. Für die 74 neu gesetzten Drucke sind 20 neue
-und 54 wiederverwendete Illustrationen im
+Die [166 Karten](../set-design/sets/maintenance-window/brief.md) verwenden das
 [Studiomanifest](../ui-designsets/maintenance-window-studio/art/manifest.json)
-nachgewiesen. Die [Renderübergabe](../ui-designsets/maintenance-window-studio/maintenance-window-166-render-handoff.md)
-benennt fünf unveränderte Drucke ohne gebundenes Original im Rohbildmanifest.
-Das zusätzliche Manifest unter `type-variants/` bleibt für den gemeinsamen
-Renderer vorhanden und enthält derzeit keine weiteren Varianten.
-Karte, Fassungsbindung, Motiv, Bilddatei, Prüfsumme und tatsächlich
-verwendeter Prompt gehören zusammen.
+und die [Motivauswahl](../ui-designsets/maintenance-window-studio/art/maintenance-window-166-image-choices.json).
+Die Bindung eines Motivs umfasst Druckkennung, Fassung, Datei, Prüfsumme
+und tatsächlichen Prompt. Beim Wiederverwenden führt der Rohbildhash oder
+die eindeutige Studiofassung mit passendem Titel. Bei R75 bleibt die
+bestehende Linkchip-Illustration erhalten.
+
+Für C69, C71, C72, C74 und R73 ist im Studio kein eigenständiges Original
+gebunden. Die [fünf Ausschnittquellen](../ui-designsets/french-card-shells/maintenance-window/crop-provenance.json)
+und die zusätzlichen [Produktionsquellen für C69 und C72](../runbooks/netgrid-asset-migration.md#bestand-und-änderungen)
+bleiben geschützt. Bei einem Neusatz die Zuordnung vorab prüfen.
+Die Typvarianten unter `type-variants/` gehören ebenfalls zum Renderer.
 
 Der [gemeinsame Satz](../ui-designsets/maintenance-window-studio/type-card-previews.md#erzeugung-und-studioanzeige)
 verwendet `--normal-card-images` und die regulären CardSpecs. Das
@@ -359,41 +358,11 @@ Die Vollkarten und die Aktivierung erst als abgeschlossen melden, wenn
 eine Agenda, ein Sentry, ein Code-Gate sowie eine Runner-Karte als Probe
 und anschließend beide Sprachfassungen jedes Titels sichtbar geprüft wurden.
 
-Für die [Nacharbeit am 124er-Bestand](../set-design/repeat-intrusion-patterns-124-nacharbeit/README.md)
-wurden alle 248 Vollkarten aus den Quellen mit Impact neu erzeugt und
-nach Sichtprüfung über `corepack pnpm assets:activate` eingebunden. Die
-früheren Teilrender und ihre Adapter sind damit im aktuellen RIP-Manifest
-abgelöst.
-
-### Frühere Teilrender
-
-Die sechs DE/EN-Fassungen von Remote Research Center, Long Island City Grid
-und Teamwork wurden mit den gemeinsamen Layout-/SVG-Rahmen in Headless
-Chromium 158.0.8127.0 erzeugt. Der Renderlauf mit `--only-new` bindet die
-bereits vorliegenden, unveränderten Kartenbilder weiter an ihre verifizierten
-Hashes. Der damalige Familiencheck umfasste 42 Fassungen.
-
-AutoCyph™ Prototype ergänzt eine neue Illustration und zwei nach denselben
-Layouts gerenderte Decoder-Vollkarten, jeweils mit eigenem SHA-256. Der
-`--only-new`-Render prüft die bisherigen 42 Dateien, statt sie neu zu schreiben.
-
-Die je sechs Fassungen von Synthetic Intelligence, Arena Champion und Magnetic
-Grapple sowie Charity Work, Data Fort Technical Readouts und Derek wurden über
-die unveränderten Layout-/SVG-Rahmen mit nativer Canvas-Textmessung und
-SVG-Rasterung erstellt, weil der Browser des regulären Renderers in der
-Arbeitsumgebung nicht verfügbar war. Zwei getrennte Manifesteinträge halten
-diese Erzeugung einschließlich Versionen, Fontauflösung und Adapterhash fest.
-Beim langen deutschen Titel von Data Fort Technical Readouts bildet der
-Rasteradapter die kanonisch berechnete SVG-Textbreite durch eine gleichwertige
-horizontale Skalierung ab. Der Titel bleibt vollständig; die gemeinsame
-Layoutberechnung wird nicht geändert.
-
-Der Quellen- und Hashcheck dieser früheren Ergänzung umfasste 84 Fassungen.
-Die gemeinsame Aktivierung prüft alle registrierten Familien einschließlich
-vollständiger Bilddekodierung. Bei der Runner-Ergänzung blieben die bisherigen
-30 Bilder und der erste Erzeugungsnachweis unverändert.
-
-Gladiator 2.0 verwendet die unveränderte native ImageGen-PNG-Ausgabe (SHA-256 im Illustrationsmanifest) und den gemeinsamen Sentry-Rahmen. Beide Sprachfassungen wurden für Lesbarkeit, Kartenwerte und Motivbeschnitt geprüft.
+Die [gemeinsame Galerie](../set-design/expansion-gallery.md) zeigt für
+Chrysalid Matrix und Repeat Intrusion Patterns die Illustration und alle
+drei Vollkarten je Druck. Nach einer Aktivierung die
+[lokale Vorschau](../runbooks/card-asset-workspaces.md#statische-bildverweise-und-galerien)
+neu erzeugen.
 
 ## Vollkarten und Renderprozess
 

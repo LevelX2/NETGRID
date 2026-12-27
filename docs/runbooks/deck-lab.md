@@ -3,7 +3,7 @@
 Das Decklabor rechnet feste KI-Versuchspläne ohne Browser, Spielserver und Modellaufrufe. Die CLI antwortet mit JSON. Laufende Etappen bleiben isoliert. Nach Abschluss gelangen geprüfte KI-Partien in die lokale Deckwertung und beim nächsten VPS-Update in die Netzversion. Für alle Beispiele aus dem NETGRID-Checkout arbeiten. Nur der Start eines beauftragten Laufs, ein Wiederholungsauftrag und die dokumentierten Gegenproben lösen Simulationen aus.
 
 Für den Vergleich von Deckvarianten zuerst die
-[Fragestellung und Gegenprobe](../architecture/deck-library/deckbuilding-plan.md#von-der-kartenverteilung-zur-gegenprobe)
+[Fragestellung und Gegenprobe](../architecture/deck-library/deckbuilding.md#from-card-distribution-to-a-comparison)
 festlegen. Dort sind auch die bisherigen Deckklassen und die offenen
 Fragen zur weiteren Auswertung verlinkt.
 

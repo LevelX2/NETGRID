@@ -114,7 +114,7 @@ mit der aktuellen Deckversion, Kartenmenge und Anleitung abgleichen. Der
 [Deckbau-Skill](../../../.agents/skills/netgrid-deckbau/SKILL.md) beschreibt
 die Prüfung und die Auswertung nach der [Methode](deck-purpose-method.md).
 
-[Deckbau und Decklabor](deckbuilding-plan.md) verbindet die Klassifikation
+[Deckbau und Decklabor](deckbuilding.md) verbindet die Klassifikation
 mit der Prüfung an konkreten Partien und beschreibt den Klassenfilter.
 
 ### Neues Standarddeck anlegen
@@ -123,7 +123,7 @@ Lege für jedes neue Standarddeck bei der Aufnahme in den aktiven Katalog
 unter seiner `standardDeckId` im [Namenskatalog](../../../apps/web/i18n/standard-deck-names.json)
 einen Namen auf Deutsch (`de`), Englisch (`en`) und Französisch (`fr`) fest.
 Übersetze redaktionelle Zusätze und behalte historische Originaltitel und
-Personennamen gemäß dem [Sprachvertrag](../localization/translatable-ui.md#namen-der-standarddecks) bei.
+Personennamen gemäß dem [Sprachvertrag](../localization/translatable-ui.md#standard-deck-names) bei.
 
 Der [Katalogtest](../../../apps/web/i18n/standard-deck-names.test.ts) prüft
 für alle aktiven Standarddecks, ob die drei Namen vorhanden und nicht leer sind.

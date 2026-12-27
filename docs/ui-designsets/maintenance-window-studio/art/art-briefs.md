@@ -1,6 +1,6 @@
 # Wartungsfenster · Illustrationen
 
-Die [Bildvorgaben](../../../set-design/knowledge/set-design-defaults.md#bildsprache-des-klassischen-netrunner) und der [Setbrief](../../../set-design/sets/maintenance-window/brief.md#namen-und-bildsprache) bestimmen die gemeinsame Richtung. Die [Typfenster](../type-card-previews.md#typen-und-bildfenster) zeigen den nutzbaren Ausschnitt. Die Bilder sind eigene Illustrationen. Rahmen, Symbole und Text setzt der Kartenrenderer separat.
+Die [Bildvorgaben](../../../set-design/knowledge/set-design-defaults.md#bildsprache-des-klassischen-netrunner) und der [Setbrief](../../../set-design/sets/maintenance-window/brief.md#names-and-art-direction) bestimmen die gemeinsame Richtung. Die [Typfenster](../type-card-previews.md#typen-und-bildfenster) zeigen den nutzbaren Ausschnitt. Die Bilder sind eigene Illustrationen. Rahmen, Symbole und Text setzt der Kartenrenderer separat.
 
 Verlinkte Kartennamen öffnen die Illustration in der
 [lokalen Paketvorschau](../../../runbooks/card-asset-workspaces.md#statische-bildverweise-und-galerien).

@@ -1,20 +1,15 @@
-# Kartenbildpakete zur getrennten Veröffentlichung vorbereiten (Schritt 7)
+# Kartenbildpakete veröffentlichen und unabhängig prüfen
 
-Dieser Ablauf ist **keine Veröffentlichungsfreigabe**. Dot/Codex dürfen
-die lokale Vorbereitung und synthetische Abrufprüfung durchführen. Die
-nachstehenden Konto-, Upload- und Veröffentlichungsschritte sind ausschließlich
-für Codex nach den jeweils ausdrücklich erteilten Freigaben dokumentiert.
-Kein Push von NETGRID, kein Auslieferungswechsel, keine CI-/MSI-/Linux-Anbindung,
-kein VPS-Zugriff und keine Git-Bildlöschung in Schritt 7.
+Lokale Vorbereitung und synthetische Abrufprüfung sind getrennt von
+Kontoänderungen, Upload und Veröffentlichung. Jede externe Änderung
+erfordert die ausdrückliche Freigabe für ihren Umfang. Dieser Ablauf
+erteilt keine Freigabe. Die [Auslieferung](card-asset-delivery.md)
+bindet einen geprüften Stand an eine Softwareversion.
 
 ## Veröffentlichter und anonym geprüfter Bestand
 
-Der Betreiber hat am 25.12.2026 die Integration von Schritt 7, die öffentliche
-Repositoryanlage, die Veröffentlichung des geprüften Plans, die zusätzliche
-private Indexsicherung und die anonyme Abrufprüfung ausdrücklich freigegeben.
-Der Code ist mit `c32a7470e8` in `main` integriert. Die 39 gezielten lokalen
-Prüfungen bleiben gültig. Das öffentliche Repository ist
-[LevelX2/NETGRID-Assets](https://github.com/LevelX2/NETGRID-Assets).
+Die folgende Referenz gilt für die Erstveröffentlichung vom 25.12.2026
+in [LevelX2/NETGRID-Assets](https://github.com/LevelX2/NETGRID-Assets).
 
 | Bestand           | Festes Release                                                                                      | Bindungen | Assets | Vollständiger Download |
 | ----------------- | --------------------------------------------------------------------------------------------------- | --------: | -----: | ---------------------: |
@@ -279,7 +274,7 @@ keine erneuten Uploads. Für die vollständige lokale `verifyPackageIndex`-
 Prüfung zusätzlich diese exakt vermessenen vorhandenen ZIPs unter ihren
 unveränderten Namen in das separate Prüfverzeichnis legen (nicht in
 `$UploadDir`); dann erst den gesamten aktuellen Bezug prüfen. Ablauf und
-unabhängige Fortschreibung je Bestand siehe [Schritt 8a](card-asset-delivery.md).
+unabhängige Fortschreibung je Bestand siehe [Auslieferung](card-asset-delivery.md).
 
 Den vollständigen Draft-Readback zudem lokal mit dem gemeinsamen
 `verifyPackageIndex` prüfen (siehe unten). Zulässiger Umfang,
@@ -413,7 +408,7 @@ und Release-Metadaten, freigegebene Dateiliste, alle gemessenen Downloads,
 ZIP- und Offline-Nachweis, Bindungs-/Hashanzahlen und bestätigte externe
 private Sicherung samt Rücksicherung. Erst danach kann eine neue
 Softwarebasis zur jeweiligen späteren Auslieferung freigegeben werden.
-Schritt 7 ändert weder aktive Auswahl noch Web-Bildroute, CI,
+Die Veröffentlichung ändert weder aktive Auswahl noch Web-Bildroute, CI,
 Installer oder Linux-/VPS-Auslieferung.
 
 ## Synthetische Prüfung (ohne Live-Veröffentlichung)

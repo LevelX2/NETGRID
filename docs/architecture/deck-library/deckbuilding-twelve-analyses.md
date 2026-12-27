@@ -1,6 +1,6 @@
 # Zwölf Deckanalysen: Zweck, Engpass, Gegenprobe
 
-Basis `d825dbc6e1e888e3162a9d901cc6430244a5fb78`, Katalog 1.0.0, Guide 2.0.0 und [Zweckklassifikation](deck-purpose-classification.md). Erprobt wird die Methode, nicht die Spielstärke der Liste: **6 Korp, 6 Runner**, fünf belegte Hauptklassen in der Stichprobe und alle drei bevorzugten Formate, historische Originalvarianten, eigene Listen und Modellcup. Die Auswahl ist absichtlich nicht repräsentativ. Nach N1 gibt es keine belegte Einsteiger-Hauptklasse im Katalog; Stealth Interface Starter ist ein offener Kandidat. Kein Runner-Fundeck in der Stichprobe. Toughest-Walls 1/15 ist als offener Zweck mit Fundekandidatur aufgenommen. Die ursprüngliche Zwölferauswahl bleibt vergleichbar.
+Basis `d825dbc6e1e888e3162a9d901cc6430244a5fb78`, Katalog 1.0.0, Guide 2.0.0 und [Zweckklassifikation](deck-purpose-classification.md). Erprobt wird die Methode, nicht die Spielstärke der Liste: **6 Korp, 6 Runner**, fünf belegte Hauptklassen in der Stichprobe und alle drei bevorzugten Formate, historische Originalvarianten, eigene Listen und Modellcup. Die Auswahl ist absichtlich nicht repräsentativ. Für den untersuchten Bestand ist keine Einsteiger-Hauptklasse belegt; Stealth Interface Starter ist ein offener Kandidat. Kein Runner-Fundeck in der Stichprobe. Toughest-Walls 1/15 ist als offener Zweck mit Fundekandidatur aufgenommen. Die ursprüngliche Zwölferauswahl bleibt vergleichbar.
 
 Die gemeinsamen Formatprüfungen bestätigen für alle zwölf die bevorzugte Formatbindung bei Revision `classic-2026-12-06`. „Gültig“ bedeutet nicht, dass die KI einen Plan zuverlässig spielt. Die Typanteile beziehen sich stets auf die tatsächliche Kartenanzahl **ohne Identität**, nicht pauschal auf 45. Rollen haben denselben Nenner, dürfen sich aber überschneiden; eine ICE-Kopie ist nicht gleichzeitig vor HQ und F&E installiert. Die angegebenen Wahrscheinlichkeiten gelten für zufällige Ziehung aus der unveränderten Liste ohne Zurücklegen, Suche, Mulligan, Extrazug oder Spielkosten. Die 5/10/15 Karten sind gezogene Karten, keine Zugzahlen. Einzelkartenwerte stammen aus der Werkzeugausgabe; Regelbedeutung und zusätzliche Bedingungen stammen aus aktuellen CardSpecs und Guides. Ein Rollenwert ist ein Kandidatenhinweis, keine Zusage, dass eine Aktion in der konkreten Spielsituation legal, finanzierbar oder zweckmäßig ist.
 
@@ -114,7 +114,7 @@ Die gemeinsamen Formatprüfungen bestätigen für alle zwölf die bevorzugte For
 
 ## Reproduktion der zwölf Profile
 
-Vom Repo-Root auf der genannten Basis mit dem geprüften Patch:
+Im Projektverzeichnis mit dem zu prüfenden Katalog:
 
 ```sh
 node --import tsx scripts/score-standard-decks.ts /tmp/deckbau-scoring.html --details-json /tmp/deckbau-details.json --draw-counts=5,10,15
@@ -146,7 +146,7 @@ JS
 
 Der vollständige JSON-Bericht bietet alle Rollen-Kartenbeiträge, Nenner, gedruckte Kostenstufen (Installation, Play, Rez, Advancement) und Starthand-/weitere Ziehwerte; diese Lesefassung fasst nur die zweckrelevanten Unterschiede zusammen. Aus dieser Stichprobe wird keine Reihenfolge der 139 Decks erzeugt.
 
-## N1 technische Kontrollpunkte außerhalb der zwölf Profile
+## Einzigartigkeit und Finanzierung in weiteren Decks
 
 Sieben Runnerdecks im bevorzugten Unlimited enthalten acht wiederholte
 Scaldan-/Viral-Pipeline-Fälle, deren Einzigartigkeitsprüfung nur für Revised

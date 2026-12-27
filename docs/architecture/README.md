@@ -11,6 +11,12 @@ zwischen Engine, Mensch und KI. Die [Stapelverarbeitung](engine/execution-stack.
 regelt die Reihenfolge innerhalb der Engine, wenn eine Entscheidung eine
 laufende Aktion unterbricht.
 
+## Fachliche Leitfäden
+
+Die [fünf technischen Leitfäden](../README.md#technische-leitfäden) erklären
+Sprachwahl, Deckbau, beide importierten Erweiterungen, Wartungsfenster und
+die Verwaltung der Kartenbilder.
+
 ## Spielchronik
 
 Das [Projektblatt zum Chronik-Rework](localization/chronik-rework/Projektblatt.md)

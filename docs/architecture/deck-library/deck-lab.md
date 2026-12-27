@@ -5,7 +5,7 @@ Das Decklabor führt lokale KI-Messreihen über eine Kommandozeile aus.
 stehen im Runbook. Für die Interpretation der Ergebnisse gilt
 [Deckleistung messen und beurteilen](deck-performance.md).
 Wie sich Kartenanteile, Spielplan und Messwerte für eine konkrete Liste
-verbinden lassen, beschreibt [Deckbau und Decklabor](deckbuilding-plan.md).
+verbinden lassen, beschreibt [Deckbau und Decklabor](deckbuilding.md).
 
 ## Was während eines Laufs gleich bleibt
 

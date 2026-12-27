@@ -12,7 +12,7 @@ geprüften ZIP-Bytes unverändert; Draft-Bezugsorte bleiben lokale Platzhalter.
 Standardmäßig bereitet das Werkzeug die **aktiven eigenen WebP-Vollkarten und
 Systemidentitäten** für eine spätere separate Freigabe vor. Der getrennte
 Produktionsbestand wird nur mit `--kind production` ausgewählt; siehe
-[Schritt 5](card-asset-sync-local.md). Der
+[lokale Prüfung](card-asset-sync-local.md). Der
 [Bildvertrag](../architecture/card-asset-retention-2026-07-10.md) bleibt
 führend. Es werden weder Bilder aktiviert, neu gerendert, aus Git entfernt oder
 ersetzt. Der Paketbau schreibt weder einen Download noch einen Release, Upload,

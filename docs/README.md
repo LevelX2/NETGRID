@@ -13,8 +13,25 @@ Die technischen Grundlagen von Project Lion sind in zwei Dokumenten beschrieben.
 - [Spielerisolation – was Mensch und KI sehen und entscheiden dürfen](architecture/engine/player-contract.md)
 - [Stapelverarbeitung – wie die Engine unterbrochene Aktionen fortsetzt](architecture/engine/execution-stack.md)
 
+## Technische Leitfäden
+
+Den [aktuellen Stand und die nächsten Entscheidungen](codex/CODEX_STATUS.md)
+ergänzen fünf englische Leitfäden.
+
+| Thema | Inhalt |
+| --- | --- |
+| [Oberfläche, Karten und Tooltips](architecture/localization/translatable-ui.md) | Sprachwahl, sichtbare Informationen, Aktionsmenüs und Decknamen |
+| [Deckbau und Decklabor](architecture/deck-library/deckbuilding.md) | Deckzweck, Kosten, Erfolgsbeobachtung und Vergleich |
+| [Chrysalid Matrix und Repeat Intrusion Patterns](runbooks/imported-expansion-cards.md) | Quellen, Kartenkennungen, Regelauslegung und [Galerie](set-design/expansion-gallery.md) |
+| [Maintenance Window · Wartungsfenster](set-design/sets/maintenance-window/brief.md) | Setidee, Spielmechaniken, Grenzen und Bildsprache |
+| [Kartenbildverwaltung](architecture/card-images/README.md) | Bildquellen, Produktion und [Paketverwaltung](architecture/card-images/netgrid-asset-management.md) einschließlich Wiederherstellung |
+
 ## Aktive Projekte
 
+- [First Blood – Strategische Deckanalyse](architecture/deck-library/projekt-first-blood-phase-2.md)
+  führt die offenen Untersuchungen zur Entscheidungsqualität der KI.
+- [Chronik-Rework](architecture/localization/chronik-rework/Projektblatt.md)
+  beschreibt die geplante gemeinsame Darstellung für Live-Spiel und Replay.
 - [Projekt Meister – Bessere Entscheidungen für die Corp-KI](architecture/ai/projekt-meister.md)
   legt die Schritte und Abnahmekriterien für Diagnose, Planwahl und Spielstärkenvergleich fest.
 
@@ -36,7 +53,7 @@ Releasepläne, Final Reviews, Audits, Benchmarks und Migrationsnachweise bleiben
 
 Neue größere Release- oder Migrationsvorhaben dürfen für ihre Laufzeit einen expliziten Plan erhalten. Ein dauerhaftes Releasearchiv oder eine parallele Statuschronik wird daraus nicht aufgebaut.
 
-Große generierte Rohreports und lokale Analyseausgaben gehören nach `data/local/` oder werden reproduzierbar neu erzeugt.
+Paarungs-, Metaserien- und Selbstspielberichte sowie zugehörige Korrekturberichte liegen lokal unter `docs/Berichte/`. Für große generierte Rohdaten gelten die jeweiligen Runbooks.
 
 ## Current-State-Regel
 
