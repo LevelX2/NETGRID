@@ -11,6 +11,7 @@ import type {
   AdviceRequest,
   AdviceResult,
   DeckWarning,
+  RouteSupport,
 } from "../../../../features/match-start/first-blood-selection";
 import { isEditableDeckLike } from "./strategy-profile-data";
 import { projectPlan } from "./first-blood-plan";
@@ -53,6 +54,37 @@ export function warningDetails(
     }
   }
   return warnings;
+}
+
+// A reviewed route verdict has priority. The current Runner also has a
+// narrower product capability (FB-08). It covers only the immediate finish,
+// never a whole deck, a Connection conversion or a run for Publicity.
+export function routeSupport(
+  plan: ReturnType<typeof projectPlan>,
+  profileId: string,
+  assessments: readonly Pick<
+    Ready["assessments"][number]["paths"][number],
+    "path" | "status"
+  >[],
+): RouteSupport[] {
+  return plan.goals.flatMap(({ goal, methods }) =>
+    methods.map((method): RouteSupport => {
+      const assessment = assessments.find(
+        (a) => a.path.replace(".", "_") === method,
+      );
+      // Even an inconclusive verdict for a bound build stays inconclusive.
+      if (assessment) return { goal, method, level: assessment.status };
+      if (
+        method === "runner_direct_publicity" &&
+        plan.directSource?.cardId === 166 &&
+        (profileId === "runner-ai-v0.9-normal" ||
+          profileId === "runner-ai-v0.9-hard")
+      ) {
+        return { goal, method, level: "partial", scope: "immediateHit" };
+      }
+      return { goal, method, level: "unverified" };
+    }),
+  );
 }
 
 function selectedDeck(list: AdviceRequest["list"]): EditableDeck | undefined {
@@ -131,12 +163,13 @@ export function matchAdvice(
       : [],
   );
   if (report.status !== "ready") return unavailable;
+  const plan = projectPlan(report.analysis);
+  const paths = report.assessments[0]?.paths ?? [];
+  const warnings = warningDetails(report.analysis.strategy.paths, paths);
   return {
     status: "ready",
-    plan: projectPlan(report.analysis),
-    warnings: warningDetails(
-      report.analysis.strategy.paths,
-      report.assessments[0]?.paths ?? [],
-    ),
+    plan,
+    support: routeSupport(plan, profileId, paths),
+    warnings,
   };
 }

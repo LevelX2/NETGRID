@@ -1799,6 +1799,17 @@
   },
   "Decks": {
     "advice": {
+      "support": "AI support",
+      "supported": "Supported",
+      "partial": "Limited",
+      "unsupported": "Unsupported",
+      "unverified": "Unverified",
+      "immediateHit": "The Runner AI can spot a guaranteed immediate win with Faked Hit. Don’t count on it to set up that win over several turns.",
+      "publicityUnknown": "Whether the Runner AI can pursue a Bad Publicity win this way is unverified.",
+      "blocked": "The AI cannot carry out a required step on this path.",
+      "limited": "The AI can carry out only some of the options on this path.",
+      "experimental": "You can still start the game. This path to victory is experimental for the AI.",
+      "unknown": "There isn’t enough evidence for a reliable assessment.",
       "analysis": "Identified plan",
       "draft": "Draft plan · Incomplete list",
       "runner": "Runner AI",
