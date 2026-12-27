@@ -1,6 +1,6 @@
 # NETGRID – Sealed: Mindestkonzept v0.5
 
-**Stand 27.12.2026 · Umsetzung zurückgestellt.** Diese Fassung aktualisiert das [fachlich freigegebene Konzept v0.4](https://github.com/LevelX2/NETGRID/blob/a50e16668670640dbcbab22fd48ae758258efb02/docs/architecture/deck-library/sealed-mvp.md). Für die Umsetzung ist ein gesonderter Auftrag erforderlich.
+**Stand 27.12.2026 · Umsetzung als Projekt SEALD 1 freigegeben.** Diese Fassung aktualisiert das [fachlich freigegebene Konzept v0.4](https://github.com/LevelX2/NETGRID/blob/a50e16668670640dbcbab22fd48ae758258efb02/docs/architecture/deck-library/sealed-mvp.md). Die Freigabe umfasst die fünf Arbeitspakete S1 bis S5.
 
 **Ziel** ist eine erste spielbare Limited-Funktion innerhalb der bestehenden Matchvorbereitung. Schon im ersten spielbaren Stand kann eine Person als Runner oder Corp gegen einen Bot antreten. Der Deckbau-Bot stellt das gegnerische Deck zusammen. Der ausgewählte Spielbot übernimmt anschließend die Partie.
 
@@ -364,6 +364,8 @@ Speicherbedarf: Pooldaten bestehen im Wesentlichen aus IDs, Mengen, Profil-/Prod
 
 ## 7. Technische Umsetzung und Wiederverwendung
 
+Die technische Dokumentation erläutert [Generator und Profile (S1)](sealed-generator-s1.md) sowie [private Vorbereitung, Deckeditor und Registrierung (S2)](sealed-session-s2.md).
+
 | Vorhandene Komponente (Referenzcommit) | Wiederverwendung / Änderung |
 |---|---|
 | `packages/cards/src/server/index.ts`, `projections.ts`, `sets/` | `listPublicCardViews()` liefert `printings[].setId/rarity/printingId`, ID, Seite, Kartentyp, numerische Werte. Registry-Supportstatus heranziehen. Keine zweite Kartendatenbank. |
@@ -460,7 +462,7 @@ S2 liefert die für S3 nötige dauerhafte Pool- und Deckbindung. S4 vervollstän
 | D3 – Produkte | Alle sechs; Original-Muster A–D und vorgeschlagene seitenspezifische Slots anderer Sets; tatsächliche Rarities aus CardSpecs; Classic 52 für Booster. |
 | D4 – Poolumfang | Standard 150 zufällige Karten (10 × 15), kompakt 120, groß 180; mindestens 120, vorläufig maximal 240. Optional zusätzliches Vital Pack. Default-Vorschlag 10 Originalbooster + Original Vital. |
 | D5 – Spielfluss | Vorhandene Startmaske, ein unveränderlicher Pool pro Teilnehmer. Die zufällige Anfangsseite steht vor dem Deckbau fest. Die erste spielbare Fassung enthält Solo auf beiden Seiten. Danach folgen PvP, Serien und Wechsel. |
-| D6 – Stand | Mindestkonzept v0.5 vom 27.12.2026. Die Umsetzung bleibt bis zu einem gesonderten Auftrag zurückgestellt. Keine Release- oder Deploymentfreigabe. |
+| D6 – Stand | Mindestkonzept v0.5 vom 27.12.2026. Die Umsetzung ist als Projekt SEALD 1 beauftragt. Keine Release- oder Deploymentfreigabe. |
 | D7 – Deckbautiming | Synchron mit gemeinsam startender Frist oder asynchron ohne Frist. Fertigstatus getrennt vom Live-Spielstart; vorhandene Uhren erst beim Match. Fristablauf und gemeinsame Verlängerung gemäß 6.2. |
 | D8 – Matchgebundener Editor | Mehrere private Entwürfe im normalen Deckformat. Nur eine ausdrücklich angelegte persönliche Kopie belegt einen Bibliotheksplatz. Der Server prüft jede Registrierung und jeden Partiestart. |
 | D9 – Serien-Deckwechsel & Pausen | Vor Zuteilung feste Decks oder Wechsel erlauben (Default-Vorschlag fest). Bei Wechsel nur zwischen Partien aus demselben Pool, kurze Zwischenbauzeit (Vorschlag 10 Min). Beiderseitige Vertagung möglich, auch über Nacht; asynchrones Bauen bei erlaubtem Wechsel. Bei Fristablauf transparent auf zuletzt gültiges Deck derselben Seite zurückgreifen, wenn vereinbart, sonst blockieren. Diese Zeit-/Default-/Fallback-Details sind Vorschläge zur Freigabe. |

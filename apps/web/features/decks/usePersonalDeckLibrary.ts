@@ -571,6 +571,7 @@ export function usePersonalDeckLibrary({
     setDeckImportText,
     deckExportText,
     copyStandardToAccount,
+    copyToAccount: accountDeckWrites.create,
     createEmptyDeck,
     updateSelectedDeck,
     saveSelectedDeck,

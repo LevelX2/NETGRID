@@ -1,0 +1,278 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { IntlProvider } from "use-intl/react";
+import { describe, expect, it, vi } from "vitest";
+import { DEFAULT_SEALED_RECIPE, type SealedSessionView } from "@netgrid/decks";
+import de from "../../messages/de.json";
+import en from "../../messages/en.json";
+import fr from "../../messages/fr.json";
+import { SealedStartPanel } from "./SealedStartPanel";
+import {
+  deckFitsSealedPool,
+  sealedBoosterTotal,
+  sealedCardOrigins,
+  sealedPendingRequestKey,
+  readOrCreateSealedRequest,
+  confirmSealedRequest,
+  sealedRecipeForSetup,
+} from "./sealed-ui-model";
+import {
+  createSealed,
+  registerSealedDraft,
+  saveSealedDraft,
+} from "./sealed-client";
+import { SealedDeckEditor } from "../decks/SealedDeckEditor";
+import type { CatalogDeckCard } from "../catalog/catalog-types";
+
+const ownCard: CatalogDeckCard = {
+  catalogCardId: 404,
+  side: "corp",
+  title: "OwnAgendaExample",
+  type: "agenda",
+  subtypes: [],
+  unique: false,
+  faction: "neutral",
+  setId: "originalset-v1",
+  setName: "Original",
+  collectorNumber: "192",
+  numeric: { agendaPoints: 2 },
+  text: "",
+  statuses: { catalog_ready: true, playable: true, deck_legal: true },
+};
+const foreignCard: CatalogDeckCard = {
+  ...ownCard,
+  catalogCardId: 405,
+  title: "ForeignAgendaShouldNotRender",
+};
+const drawn = {
+  cardId: 404,
+  printingId: "onr_v1_192_corporate-boon",
+  setId: "originalset-v1",
+  side: "corp",
+  rarity: "vital",
+} as const;
+const pool: SealedSessionView = {
+  sessionId: "synthetic-session",
+  poolId: "synthetic-pool",
+  createdAt: "2026-12-27T00:00:00Z",
+  initialSide: "corp",
+  status: "building",
+  recipe: DEFAULT_SEALED_RECIPE,
+  participant: 0,
+  requiredSides: ["corp"],
+  matchCardPool: "originalset",
+  possession: [{ cardId: 404, quantity: 2 }],
+  boosterCards: [
+    {
+      packId: "p",
+      setId: "originalset-v1",
+      profileRevision: "v1",
+      patternId: "A",
+      cards: [drawn],
+    },
+  ],
+  vitalPack: {
+    packId: "v",
+    profileId: "original-vital",
+    profileRevision: "v1",
+    cards: [{ role: "agenda-2", card: drawn }],
+  },
+  diagnostics: {
+    corpCards: 2,
+    runnerCards: 0,
+    agendaPoints: 4,
+    requiredSides: ["corp"],
+    missingRequiredDeck: true,
+    reviewedBreakerCopies: { wall: 0, "code-gate": 0, sentry: 0 },
+  },
+  registrations: [],
+  drafts: [
+    {
+      draftId: "private-draft",
+      version: 1,
+      deck: {
+        deckId: "private-draft",
+        deckVersion: "1",
+        name: "Private deck",
+        side: "corp",
+        identityCardId: 3,
+        cardPoolSnapshotId: "card-snapshot-0.8",
+        formatProfileId: "unlimited",
+        cards: [{ cardId: 404, quantity: 2 }],
+        createdAt: "2026-12-27T00:00:00Z",
+        updatedAt: "2026-12-27T00:00:00Z",
+      },
+    },
+  ],
+};
+
+describe("Sealed preparation UI", () => {
+  it.each([
+    ["de", de, "150 Boosterkarten", "Kartenpool"],
+    ["en", en, "150 booster cards", "card pool"],
+    ["fr", fr, "150 cartes de boosters", "lot"],
+  ] as const)(
+    "shows the S1 defaults and real Classic quantity in %s",
+    (locale, messages, total, word) => {
+      const html = renderToStaticMarkup(
+        <IntlProvider locale={locale} messages={messages} timeZone="UTC">
+          <SealedStartPanel
+            csrf="synthetic"
+            accountId="synthetic-account"
+            allowed
+            initialSide="random"
+            swap={false}
+            format="unlimited"
+            onOpen={vi.fn()}
+          />
+        </IntlProvider>,
+      );
+      expect(html).toContain(total);
+      expect(html).toContain(word);
+      expect(html).toContain('data-testid="sealed-booster-classic"');
+      expect(html).toMatch(
+        /<button(?=[^>]*data-testid="sealed-create")(?=[^>]*disabled="")[^>]*>/,
+      ); // no create until the server has previewed the recipe
+    },
+  );
+  it("uses literal booster cardinality and preserves random selection for the server", () => {
+    expect(sealedBoosterTotal({ classic: 15 })).toBe(120);
+    expect(
+      sealedBoosterTotal({ "originalset-v1": 10, "chrysalid-matrix": 2 }),
+    ).toBe(180);
+    const recipe = sealedRecipeForSetup(
+      { classic: 15 },
+      "none",
+      "runner",
+      true,
+    );
+    expect(recipe.boosters).toEqual([
+      { setId: "classic", revision: "v1", count: 15 },
+    ]);
+    expect(recipe.vital).toBeNull();
+    expect(recipe.sides).toBe("side-swap");
+    expect(recipe.corpParticipant).toBe(1);
+  });
+  it("caps aggregate quantities and required sides and shows only own titles with origin counts", () => {
+    const origins = sealedCardOrigins(pool);
+    expect(origins[404]).toEqual({ quantity: 2, booster: 1, vital: 1 });
+    const sides = { 404: { side: "corp" }, 405: { side: "corp" } };
+    const fit = (
+      cards: { cardId: number; quantity: number }[],
+      side: "corp" | "runner" = "corp",
+    ) => deckFitsSealedPool({ cards, side }, origins, ["corp"], sides);
+    expect(
+      fit([
+        { cardId: 404, quantity: 1 },
+        { cardId: 404, quantity: 1 },
+      ]),
+    ).toBe(true);
+    expect(
+      fit([
+        { cardId: 404, quantity: 2 },
+        { cardId: 404, quantity: 1 },
+      ]),
+    ).toBe(false);
+    expect(fit([{ cardId: 405, quantity: 1 }])).toBe(false);
+    expect(fit([{ cardId: 404, quantity: 1 }], "runner")).toBe(false);
+    const html = renderToStaticMarkup(
+      <IntlProvider locale="en" messages={en} timeZone="UTC">
+        <SealedDeckEditor
+          initial={pool}
+          onCopyToPersonal={vi.fn()}
+          csrf="synthetic"
+          playableCards={[ownCard, foreignCard]}
+          cardDetailsById={{ 404: ownCard, 405: foreignCard }}
+          catalogStatus="ready"
+          onRetryCatalog={vi.fn()}
+          onReturn={vi.fn()}
+        />
+      </IntlProvider>,
+    );
+    expect(html).toContain("OwnAgendaExample");
+    expect(html).not.toContain("ForeignAgendaShouldNotRender");
+    expect(html).toContain("2 / 2 in pool");
+    expect(html).toContain("Booster 1, Vital 1");
+    expect(html).toContain("Private deck");
+    expect(html).toContain("Walls 0, Code Gates 0, Sentries 0");
+    expect(html).toContain('data-testid="sealed-register"');
+  });
+  it("keeps a pending allocation ID across reopening, scoped to one account and recipe", () => {
+    const values = new Map<string, string>();
+    const storage = {
+      getItem: (key: string) => values.get(key) ?? null,
+      setItem: (key: string, value: string) => {
+        values.set(key, value);
+      },
+      removeItem: (key: string) => {
+        values.delete(key);
+      },
+    };
+    const key = sealedPendingRequestKey("account-a", "recipe-x");
+    expect(readOrCreateSealedRequest(storage, key, () => "request-a")).toBe(
+      "request-a",
+    );
+    expect(
+      readOrCreateSealedRequest(storage, key, () => "would-mint-new"),
+    ).toBe("request-a");
+    const other = sealedPendingRequestKey("account-b", "recipe-x");
+    expect(readOrCreateSealedRequest(storage, other, () => "request-b")).toBe(
+      "request-b",
+    );
+    confirmSealedRequest(storage, key, "wrong");
+    expect(storage.getItem(key)).toBe("request-a");
+    confirmSealedRequest(storage, key, "request-a");
+    expect(storage.getItem(key)).toBeNull();
+    expect(storage.getItem(other)).toBe("request-b");
+    expect(readOrCreateSealedRequest(storage, key, () => "request-new")).toBe(
+      "request-new",
+    );
+  });
+  it("writes no claimed owner, possession, private seed or snapshot to the server", async () => {
+    const f = vi
+      .fn<typeof fetch>()
+      .mockImplementation(
+        async () =>
+          new Response(JSON.stringify({ session: pool }), { status: 200 }),
+      );
+    await createSealed(
+      {
+        recipe: DEFAULT_SEALED_RECIPE,
+        initialSide: "random",
+        requestId: "stable-request",
+      },
+      "csrf",
+      f,
+    );
+    await saveSealedDraft(
+      pool.sessionId,
+      "private-draft",
+      { name: "A", side: "corp", cards: [{ cardId: 404, quantity: 2 }] },
+      1,
+      "csrf",
+      f,
+    );
+    await registerSealedDraft(pool.sessionId, "private-draft", 2, "csrf", f);
+    expect(
+      f.mock.calls.map((call) => JSON.parse(String(call[1]?.body))),
+    ).toEqual([
+      {
+        recipe: DEFAULT_SEALED_RECIPE,
+        initialSide: "random",
+        requestId: "stable-request",
+      },
+      {
+        draft: {
+          name: "A",
+          side: "corp",
+          cards: [{ cardId: 404, quantity: 2 }],
+        },
+        expectedVersion: 1,
+      },
+      { draftId: "private-draft", expectedVersion: 2 },
+    ]);
+    for (const call of f.mock.calls) {
+      expect(call[1]?.credentials).toBe("include");
+      expect(new Headers(call[1]?.headers).get("x-netgrid-csrf")).toBe("csrf");
+    }
+  });
+});

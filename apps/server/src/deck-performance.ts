@@ -1,3 +1,4 @@
+import { assignedDeckSnapshot } from "./sealed-solo-decks";
 import {
   createPerformanceObserver,
   deckListHash,
@@ -41,9 +42,7 @@ export function captureDeckVersions(
     throw Error("performance_snapshot_mismatch");
   const bind = (side: Side) => {
     const slot = record.match.deckSetup.assignment?.[`${side}Player`];
-    const snapshot = slot
-      ? record.privateDeckSnapshots?.participants[slot][side]
-      : undefined;
+    const snapshot = slot ? assignedDeckSnapshot(record,side) : undefined;
     if (!snapshot) throw Error("performance_decks_missing");
     const listHash = deckListHash(state, side);
     const id = snapshot.sourceDeckId;
@@ -99,9 +98,7 @@ export function measureStoredGame(
   const player = (side: Side): PerformancePlayer => {
     const ai = match.aiControllers?.[side];
     const slot = match.deckSetup.assignment?.[`${side}Player`];
-    const snapshot = slot
-      ? record.privateDeckSnapshots?.participants[slot][side]
-      : undefined;
+    const snapshot = slot ? assignedDeckSnapshot(record,side) : undefined;
     if (
       !snapshot ||
       snapshot.deckSnapshotId !== match.deckSetup[`${side}SnapshotId`] ||

@@ -13,6 +13,7 @@ import type { ApiAccountMatchCapacity } from "@netgrid/shared";
 import type { RulesFormatId } from "@netgrid/shared";
 
 import { Bot, Building2, Dices, Play, UserRound, Zap } from "lucide-react";
+import type { ReactNode } from "react";
 import { useTranslations } from "use-intl/react";
 
 import {
@@ -61,6 +62,9 @@ const FIREFOX_DISABLED_STATE_RESET_PROPS = { autoComplete: "off" } as const;
 
 export function MatchHostConsole({
   entryPending,
+  acquisition,
+  onAcquisition,
+  sealedPanel,
   deckSelectionInvalid,
   decksLoaded,
   savedFingerprints,
@@ -153,6 +157,9 @@ export function MatchHostConsole({
   onSelectedParticipantBCorpLocalDeckId,
 }: {
   entryPending: MatchEntryKind | null;
+  acquisition?: "constructed" | "sealed";
+  onAcquisition?(value: "constructed" | "sealed"): void;
+  sealedPanel?: ReactNode;
   deckSelectionInvalid: boolean;
   decksLoaded: boolean;
   playAccessBlocked?: boolean;
@@ -245,6 +252,8 @@ export function MatchHostConsole({
   onSelectedParticipantBCorpLocalDeckId(deckId: string): void;
 }) {
   const t = useTranslations("MatchStart.host");
+  const sealedT = useTranslations("Sealed");
+  const sealed = acquisition === "sealed" && !practice;
   const advanced = useTranslations("MatchStart.advanced");
   const separate = usesSecondaryDeckSelection({
     playMode,
@@ -262,7 +271,7 @@ export function MatchHostConsole({
     );
   const isAiVsAiSeries =
     gameMode === "ai_vs_ai" && matchFormat === "two_game_side_swap";
-  const isObserver = gameMode === "ai_vs_ai";
+  const isObserver = !sealed && gameMode === "ai_vs_ai";
   const profileLabel = isObserver ? t("observerProfile") : t("playerProfile");
   const setupNote =
     playMode === "human_vs_human"
@@ -308,7 +317,27 @@ export function MatchHostConsole({
           </label>
         </section>
       )}
+      {!practice && onAcquisition ? (
+        <label>
+          {sealedT("acquisition")}
+          <select
+            data-testid="acquisition-mode"
+            value={sealed ? "sealed" : "constructed"}
+            onChange={(event) =>
+              onAcquisition(
+                event.currentTarget.value === "sealed"
+                  ? "sealed"
+                  : "constructed",
+              )
+            }
+          >
+            <option value="constructed">{sealedT("constructed")}</option>
+            <option value="sealed">{sealedT("sealed")}</option>
+          </select>
+        </label>
+      ) : null}
       <MatchStartChoiceSections
+        sealed={sealed}
         practice={practice}
         aiVsAiOpen={aiVsAiOpen}
         rulesFormatId={rulesFormatId}
@@ -322,282 +351,303 @@ export function MatchHostConsole({
         onSeriesGamesPlanned={onSeriesGamesPlanned}
         onMatchCardPool={onMatchCardPool}
       >
-        {isHumanVsHuman || isHumanVsAi ? (
+        {sealed || isHumanVsHuman || isHumanVsAi ? (
           <SideSelectionField
-            label={isHumanVsHuman ? t("startingSide") : t("yourSide")}
-            value={isHumanVsHuman ? humanSideSelection : humanAiSideSelection}
+            label={
+              !sealed && isHumanVsHuman ? t("startingSide") : t("yourSide")
+            }
+            value={
+              !sealed && isHumanVsHuman
+                ? humanSideSelection
+                : humanAiSideSelection
+            }
             onChange={(selection) => {
-              if (isHumanVsHuman) onHumanSideSelection(selection);
+              if (!sealed && isHumanVsHuman) onHumanSideSelection(selection);
               else onHumanAiSideSelection(selection);
             }}
           />
         ) : null}
       </MatchStartChoiceSections>
-      {isHumanVsHuman && <LobbyControls {...lobbySetup} />}
-      {gameMode !== "ai_vs_ai" || aiDeckPolicyUsesPrimaryDeckSlots ? (
-        <div className="deckSlotGrid matchStartDecks">
-          <StandardDeckCatalogStatus
-            state={standardDeckCatalogState}
-            onRetry={onReloadStandardDeckCatalog}
-          />
-          <DeckSlotSelect
-            rulesFormatId={rulesFormatId}
-            requireAiSupported={needsAi("runner")}
-            loaded={decksLoaded}
-            label={
-              gameMode === "ai_vs_ai"
-                ? t("aiRunnerDeck", {
-                    ai: isAiVsAiSeries ? t("aiA") : t("runnerAi"),
-                  })
-                : isHumanVsAi && matchFormat === "rules_match"
-                  ? t("matchRunnerDeck")
-                  : t("yourRunnerDeck")
-            }
-            side="runner"
-            snapshots={runnerSnapshots}
-            localDecks={localDecks.filter((deck) => deck.side === "runner")}
-            source={runnerDeckSource}
-            selectedSnapshotId={selectedRunnerSnapshotId}
-            selectedLocalDeckId={selectedRunnerLocalDeckId}
-            onSource={onRunnerDeckSource}
-            onSnapshot={onSelectedRunnerSnapshotId}
-            onLocalDeck={onSelectedRunnerLocalDeckId}
-            onOpenStandardDeck={onOpenStandardDeck}
-            onOpenLocalDeck={onOpenLocalDeck}
-          />
-          <DeckSlotSelect
-            rulesFormatId={rulesFormatId}
-            requireAiSupported={needsAi("corp")}
-            loaded={decksLoaded}
-            label={
-              gameMode === "ai_vs_ai"
-                ? t("aiCorpDeck", {
-                    ai: isAiVsAiSeries ? t("aiA") : t("corpAi"),
-                  })
-                : isHumanVsAi && matchFormat === "rules_match"
-                  ? t("matchCorpDeck")
-                  : t("yourCorpDeck")
-            }
-            side="corp"
-            snapshots={corpSnapshots}
-            localDecks={localDecks.filter((deck) => deck.side === "corp")}
-            source={corpDeckSource}
-            selectedSnapshotId={selectedCorpSnapshotId}
-            selectedLocalDeckId={selectedCorpLocalDeckId}
-            onSource={onCorpDeckSource}
-            onSnapshot={onSelectedCorpSnapshotId}
-            onLocalDeck={onSelectedCorpLocalDeckId}
-            onOpenStandardDeck={onOpenStandardDeck}
-            onOpenLocalDeck={onOpenLocalDeck}
-          />
-          {isHumanVsHuman && !testSetupMode ? (
-            <p className="deckHandshakeHint">{t("participantBDeckHelp")}</p>
-          ) : null}
-        </div>
-      ) : null}
-      {isHumanVsAi && separate ? (
-        <div
-          className="deckSlotGrid matchStartDecks"
-          data-testid="ai-deck-pair"
-        >
-          {(["runner", "corp"] as const).map((side) => {
-            const snapshots =
-              side === "runner" ? runnerSnapshots : corpSnapshots;
-            return (
+      {sealed ? (
+        sealedPanel
+      ) : (
+        <>
+          {isHumanVsHuman && <LobbyControls {...lobbySetup} />}
+          {gameMode !== "ai_vs_ai" || aiDeckPolicyUsesPrimaryDeckSlots ? (
+            <div className="deckSlotGrid matchStartDecks">
+              <StandardDeckCatalogStatus
+                state={standardDeckCatalogState}
+                onRetry={onReloadStandardDeckCatalog}
+              />
               <DeckSlotSelect
-                key={side}
-                side={side}
-                label={advanced(
-                  side === "runner" ? "aiRunnerDeck" : "aiCorpDeck",
-                )}
                 rulesFormatId={rulesFormatId}
-                requireAiSupported
+                requireAiSupported={needsAi("runner")}
                 loaded={decksLoaded}
-                snapshots={snapshots}
-                localDecks={localDecks.filter((deck) => deck.side === side)}
-                {...secondaryDeckSlots[side]}
-                onSource={(source) => {
-                  if (source === "random_standard")
-                    onAiDeck(side, { kind: source });
-                }}
-                onSnapshot={(id) => {
-                  const standardDeckId = snapshots.find(
-                    (entry) => entry.deckSnapshotId === id,
-                  )?.sourceDeckId;
-                  if (!standardDeckId)
-                    throw new Error("match_start_standard_deck_id_missing");
-                  onAiDeck(side, { kind: "standard", standardDeckId });
-                }}
-                onLocalDeck={(cloudDeckId) =>
-                  onAiDeck(side, { kind: "account", cloudDeckId })
+                label={
+                  gameMode === "ai_vs_ai"
+                    ? t("aiRunnerDeck", {
+                        ai: isAiVsAiSeries ? t("aiA") : t("runnerAi"),
+                      })
+                    : isHumanVsAi && matchFormat === "rules_match"
+                      ? t("matchRunnerDeck")
+                      : t("yourRunnerDeck")
                 }
+                side="runner"
+                snapshots={runnerSnapshots}
+                localDecks={localDecks.filter((deck) => deck.side === "runner")}
+                source={runnerDeckSource}
+                selectedSnapshotId={selectedRunnerSnapshotId}
+                selectedLocalDeckId={selectedRunnerLocalDeckId}
+                onSource={onRunnerDeckSource}
+                onSnapshot={onSelectedRunnerSnapshotId}
+                onLocalDeck={onSelectedRunnerLocalDeckId}
                 onOpenStandardDeck={onOpenStandardDeck}
                 onOpenLocalDeck={onOpenLocalDeck}
               />
-            );
-          })}
-        </div>
-      ) : setupNote ? (
-        <p className="matchStartNote">
-          {setupNote}
-          {isAiVsAiSeries && <> · {t("aiSeriesSeats")}</>}
-        </p>
-      ) : null}
-      {decksLoaded && !standardDeckCatalogBlocksStart && hasAiOpponent && (
-        <DeckAdvice
-          playMode={playMode}
-          matchFormat={matchFormat}
-          aiDeckPolicy={aiDeckPolicy}
-          humanSide={humanAiSideSelection}
-          corpAiVariant={corpAiVariant}
-          rules={{
-            format: rulesFormatId,
-            pool: matchCardPool,
-            traceRules: traceRulesProfile,
-            agendaPointsToWin,
-          }}
-          primary={{
-            runner: {
-              source: runnerDeckSource,
-              selectedSnapshotId: selectedRunnerSnapshotId,
-              selectedLocalDeckId: selectedRunnerLocalDeckId,
-            },
-            corp: {
-              source: corpDeckSource,
-              selectedSnapshotId: selectedCorpSnapshotId,
-              selectedLocalDeckId: selectedCorpLocalDeckId,
-            },
-          }}
-          secondary={secondaryDeckSlots}
-          snapshots={{ runner: runnerSnapshots, corp: corpSnapshots }}
-          localDecks={localDecks}
-          savedFingerprints={savedFingerprints}
-        />
+              <DeckSlotSelect
+                rulesFormatId={rulesFormatId}
+                requireAiSupported={needsAi("corp")}
+                loaded={decksLoaded}
+                label={
+                  gameMode === "ai_vs_ai"
+                    ? t("aiCorpDeck", {
+                        ai: isAiVsAiSeries ? t("aiA") : t("corpAi"),
+                      })
+                    : isHumanVsAi && matchFormat === "rules_match"
+                      ? t("matchCorpDeck")
+                      : t("yourCorpDeck")
+                }
+                side="corp"
+                snapshots={corpSnapshots}
+                localDecks={localDecks.filter((deck) => deck.side === "corp")}
+                source={corpDeckSource}
+                selectedSnapshotId={selectedCorpSnapshotId}
+                selectedLocalDeckId={selectedCorpLocalDeckId}
+                onSource={onCorpDeckSource}
+                onSnapshot={onSelectedCorpSnapshotId}
+                onLocalDeck={onSelectedCorpLocalDeckId}
+                onOpenStandardDeck={onOpenStandardDeck}
+                onOpenLocalDeck={onOpenLocalDeck}
+              />
+              {isHumanVsHuman && !testSetupMode ? (
+                <p className="deckHandshakeHint">{t("participantBDeckHelp")}</p>
+              ) : null}
+            </div>
+          ) : null}
+          {isHumanVsAi && separate ? (
+            <div
+              className="deckSlotGrid matchStartDecks"
+              data-testid="ai-deck-pair"
+            >
+              {(["runner", "corp"] as const).map((side) => {
+                const snapshots =
+                  side === "runner" ? runnerSnapshots : corpSnapshots;
+                return (
+                  <DeckSlotSelect
+                    key={side}
+                    side={side}
+                    label={advanced(
+                      side === "runner" ? "aiRunnerDeck" : "aiCorpDeck",
+                    )}
+                    rulesFormatId={rulesFormatId}
+                    requireAiSupported
+                    loaded={decksLoaded}
+                    snapshots={snapshots}
+                    localDecks={localDecks.filter((deck) => deck.side === side)}
+                    {...secondaryDeckSlots[side]}
+                    onSource={(source) => {
+                      if (source === "random_standard")
+                        onAiDeck(side, { kind: source });
+                    }}
+                    onSnapshot={(id) => {
+                      const standardDeckId = snapshots.find(
+                        (entry) => entry.deckSnapshotId === id,
+                      )?.sourceDeckId;
+                      if (!standardDeckId)
+                        throw new Error("match_start_standard_deck_id_missing");
+                      onAiDeck(side, { kind: "standard", standardDeckId });
+                    }}
+                    onLocalDeck={(cloudDeckId) =>
+                      onAiDeck(side, { kind: "account", cloudDeckId })
+                    }
+                    onOpenStandardDeck={onOpenStandardDeck}
+                    onOpenLocalDeck={onOpenLocalDeck}
+                  />
+                );
+              })}
+            </div>
+          ) : setupNote ? (
+            <p className="matchStartNote">
+              {setupNote}
+              {isAiVsAiSeries && <> · {t("aiSeriesSeats")}</>}
+            </p>
+          ) : null}
+          {decksLoaded && !standardDeckCatalogBlocksStart && hasAiOpponent && (
+            <DeckAdvice
+              playMode={playMode}
+              matchFormat={matchFormat}
+              aiDeckPolicy={aiDeckPolicy}
+              humanSide={humanAiSideSelection}
+              corpAiVariant={corpAiVariant}
+              rules={{
+                format: rulesFormatId,
+                pool: matchCardPool,
+                traceRules: traceRulesProfile,
+                agendaPointsToWin,
+              }}
+              primary={{
+                runner: {
+                  source: runnerDeckSource,
+                  selectedSnapshotId: selectedRunnerSnapshotId,
+                  selectedLocalDeckId: selectedRunnerLocalDeckId,
+                },
+                corp: {
+                  source: corpDeckSource,
+                  selectedSnapshotId: selectedCorpSnapshotId,
+                  selectedLocalDeckId: selectedCorpLocalDeckId,
+                },
+              }}
+              secondary={secondaryDeckSlots}
+              snapshots={{ runner: runnerSnapshots, corp: corpSnapshots }}
+              localDecks={localDecks}
+              savedFingerprints={savedFingerprints}
+            />
+          )}
+          {aiMatchesFull && !isHumanVsHuman && (
+            <p className="matchStartNote" role="status">
+              {t("aiMatchesFull")}
+            </p>
+          )}
+          {isHumanVsHuman && identityKind === "account" && !practice && (
+            <FullStorageWarning capacity={storageCapacity} />
+          )}
+          <button
+            className="button primary wide"
+            onClick={onCreateMatch}
+            data-testid="create-match"
+            {...FIREFOX_DISABLED_STATE_RESET_PROPS}
+            aria-busy={entryPending === "create"}
+            disabled={
+              playAccessBlocked === true ||
+              (aiMatchesFull && !isHumanVsHuman) ||
+              entryPending !== null ||
+              (isHumanVsHuman &&
+                lobbySetup.options.access === "pin" &&
+                !isLobbyPin(lobbySetup.pin)) ||
+              preferencesLoading ||
+              preferencesLoadFailed ||
+              standardDeckCatalogBlocksStart ||
+              deckSelectionInvalid
+            }
+            title={
+              standardDeckCatalogBlocksStart
+                ? t("catalogBlocksStart")
+                : deckSelectionInvalid
+                  ? t("deckSelectionInvalid")
+                  : undefined
+            }
+          >
+            {gameMode === "ai_vs_ai" ? (
+              <Bot size={16} />
+            ) : (
+              <Play size={17} fill="currentColor" aria-hidden="true" />
+            )}
+            {entryPending === "create"
+              ? t("creating")
+              : gameMode === "ai_vs_ai"
+                ? t("watchSimulation")
+                : isHumanVsHuman
+                  ? t("createLobby")
+                  : t("createMatch")}
+          </button>
+          <MatchStartAdvancedOptions
+            practice={practice}
+            rulesFormatId={rulesFormatId}
+            showAiDeckPair={isHumanVsAi && separate}
+            useSecondaryDeckSlots={!isHumanVsAi && separate}
+            isHumanVsHuman={isHumanVsHuman}
+            isAiVsAi={gameMode === "ai_vs_ai"}
+            isAiVsAiSeries={isAiVsAiSeries}
+            hasAiOpponent={hasAiOpponent}
+            corpAiChoice={
+              canPlayAgainstCorpAi(
+                playMode,
+                humanAiSideSelection,
+                matchFormat,
+              ) && (
+                <CorpAiChoice
+                  value={corpAiVariant}
+                  onChange={onCorpAiVariant}
+                />
+              )
+            }
+            matchCardPool={matchCardPool}
+            traceRulesProfile={traceRulesProfile}
+            countdownSeconds={countdownSeconds}
+            isPublic={
+              isHumanVsHuman
+                ? lobbySetup.options.access !== "private"
+                : isPublic
+            }
+            replayChoice={replayChoice}
+            spectatorsAllowed={spectatorsAllowed}
+            playerClockMode={playerClockMode}
+            playerClockMinutes={playerClockMinutes}
+            playerClockGraceSeconds={playerClockGraceSeconds}
+            seed={seed}
+            canStartAiTrace={canStartAiTrace}
+            aiTraceStartMode={aiTraceStartMode}
+            testSetupMode={testSetupMode}
+            aiDeckPolicy={aiDeckPolicy}
+            runnerSnapshots={runnerSnapshots}
+            corpSnapshots={corpSnapshots}
+            localDecks={localDecks}
+            decksLoaded={decksLoaded}
+            participantBRunnerDeckSource={secondaryDeckSlots.runner.source}
+            participantBCorpDeckSource={secondaryDeckSlots.corp.source}
+            selectedParticipantBRunnerSnapshotId={
+              secondaryDeckSlots.runner.selectedSnapshotId
+            }
+            selectedParticipantBCorpSnapshotId={
+              secondaryDeckSlots.corp.selectedSnapshotId
+            }
+            selectedParticipantBRunnerLocalDeckId={
+              secondaryDeckSlots.runner.selectedLocalDeckId
+            }
+            selectedParticipantBCorpLocalDeckId={
+              secondaryDeckSlots.corp.selectedLocalDeckId
+            }
+            aiSlotDisabled={aiSlotDisabled}
+            onCountdownSeconds={onCountdownSeconds}
+            onIsPublic={onIsPublic}
+            onSpectatorsAllowed={onSpectatorsAllowed}
+            onTraceRulesProfile={onTraceRulesProfile}
+            onPlayerClockMode={onPlayerClockMode}
+            onPlayerClockMinutes={onPlayerClockMinutes}
+            onPlayerClockGraceSeconds={onPlayerClockGraceSeconds}
+            onSeed={onSeed}
+            onAiTraceStartMode={onAiTraceStartMode}
+            onTestSetupMode={onTestSetupMode}
+            onAiDeckPolicy={onAiDeckPolicy}
+            onParticipantBRunnerDeckSource={onParticipantBRunnerDeckSource}
+            onParticipantBCorpDeckSource={onParticipantBCorpDeckSource}
+            onSelectedParticipantBRunnerSnapshotId={
+              onSelectedParticipantBRunnerSnapshotId
+            }
+            onSelectedParticipantBCorpSnapshotId={
+              onSelectedParticipantBCorpSnapshotId
+            }
+            onSelectedParticipantBRunnerLocalDeckId={
+              onSelectedParticipantBRunnerLocalDeckId
+            }
+            onSelectedParticipantBCorpLocalDeckId={
+              onSelectedParticipantBCorpLocalDeckId
+            }
+            onOpenStandardDeck={onOpenStandardDeck}
+            onOpenLocalDeck={onOpenLocalDeck}
+          />
+        </>
       )}
-      {aiMatchesFull && !isHumanVsHuman && (
-        <p className="matchStartNote" role="status">
-          {t("aiMatchesFull")}
-        </p>
-      )}
-      {isHumanVsHuman && identityKind === "account" && !practice && (
-        <FullStorageWarning capacity={storageCapacity} />
-      )}
-      <button
-        className="button primary wide"
-        onClick={onCreateMatch}
-        data-testid="create-match"
-        {...FIREFOX_DISABLED_STATE_RESET_PROPS}
-        aria-busy={entryPending === "create"}
-        disabled={
-          playAccessBlocked === true ||
-          (aiMatchesFull && !isHumanVsHuman) ||
-          entryPending !== null ||
-          (isHumanVsHuman &&
-            lobbySetup.options.access === "pin" &&
-            !isLobbyPin(lobbySetup.pin)) ||
-          preferencesLoading ||
-          preferencesLoadFailed ||
-          standardDeckCatalogBlocksStart ||
-          deckSelectionInvalid
-        }
-        title={
-          standardDeckCatalogBlocksStart
-            ? t("catalogBlocksStart")
-            : deckSelectionInvalid
-              ? t("deckSelectionInvalid")
-              : undefined
-        }
-      >
-        {gameMode === "ai_vs_ai" ? (
-          <Bot size={16} />
-        ) : (
-          <Play size={17} fill="currentColor" aria-hidden="true" />
-        )}
-        {entryPending === "create"
-          ? t("creating")
-          : gameMode === "ai_vs_ai"
-            ? t("watchSimulation")
-            : isHumanVsHuman
-              ? t("createLobby")
-              : t("createMatch")}
-      </button>
-      <MatchStartAdvancedOptions
-        practice={practice}
-        rulesFormatId={rulesFormatId}
-        showAiDeckPair={isHumanVsAi && separate}
-        useSecondaryDeckSlots={!isHumanVsAi && separate}
-        isHumanVsHuman={isHumanVsHuman}
-        isAiVsAi={gameMode === "ai_vs_ai"}
-        isAiVsAiSeries={isAiVsAiSeries}
-        hasAiOpponent={hasAiOpponent}
-        corpAiChoice={
-          canPlayAgainstCorpAi(playMode, humanAiSideSelection, matchFormat) && (
-            <CorpAiChoice value={corpAiVariant} onChange={onCorpAiVariant} />
-          )
-        }
-        matchCardPool={matchCardPool}
-        traceRulesProfile={traceRulesProfile}
-        countdownSeconds={countdownSeconds}
-        isPublic={
-          isHumanVsHuman ? lobbySetup.options.access !== "private" : isPublic
-        }
-        replayChoice={replayChoice}
-        spectatorsAllowed={spectatorsAllowed}
-        playerClockMode={playerClockMode}
-        playerClockMinutes={playerClockMinutes}
-        playerClockGraceSeconds={playerClockGraceSeconds}
-        seed={seed}
-        canStartAiTrace={canStartAiTrace}
-        aiTraceStartMode={aiTraceStartMode}
-        testSetupMode={testSetupMode}
-        aiDeckPolicy={aiDeckPolicy}
-        runnerSnapshots={runnerSnapshots}
-        corpSnapshots={corpSnapshots}
-        localDecks={localDecks}
-        decksLoaded={decksLoaded}
-        participantBRunnerDeckSource={secondaryDeckSlots.runner.source}
-        participantBCorpDeckSource={secondaryDeckSlots.corp.source}
-        selectedParticipantBRunnerSnapshotId={
-          secondaryDeckSlots.runner.selectedSnapshotId
-        }
-        selectedParticipantBCorpSnapshotId={
-          secondaryDeckSlots.corp.selectedSnapshotId
-        }
-        selectedParticipantBRunnerLocalDeckId={
-          secondaryDeckSlots.runner.selectedLocalDeckId
-        }
-        selectedParticipantBCorpLocalDeckId={
-          secondaryDeckSlots.corp.selectedLocalDeckId
-        }
-        aiSlotDisabled={aiSlotDisabled}
-        onCountdownSeconds={onCountdownSeconds}
-        onIsPublic={onIsPublic}
-        onSpectatorsAllowed={onSpectatorsAllowed}
-        onTraceRulesProfile={onTraceRulesProfile}
-        onPlayerClockMode={onPlayerClockMode}
-        onPlayerClockMinutes={onPlayerClockMinutes}
-        onPlayerClockGraceSeconds={onPlayerClockGraceSeconds}
-        onSeed={onSeed}
-        onAiTraceStartMode={onAiTraceStartMode}
-        onTestSetupMode={onTestSetupMode}
-        onAiDeckPolicy={onAiDeckPolicy}
-        onParticipantBRunnerDeckSource={onParticipantBRunnerDeckSource}
-        onParticipantBCorpDeckSource={onParticipantBCorpDeckSource}
-        onSelectedParticipantBRunnerSnapshotId={
-          onSelectedParticipantBRunnerSnapshotId
-        }
-        onSelectedParticipantBCorpSnapshotId={
-          onSelectedParticipantBCorpSnapshotId
-        }
-        onSelectedParticipantBRunnerLocalDeckId={
-          onSelectedParticipantBRunnerLocalDeckId
-        }
-        onSelectedParticipantBCorpLocalDeckId={
-          onSelectedParticipantBCorpLocalDeckId
-        }
-        onOpenStandardDeck={onOpenStandardDeck}
-        onOpenLocalDeck={onOpenLocalDeck}
-      />
     </div>
   );
 }

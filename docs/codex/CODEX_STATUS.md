@@ -34,7 +34,11 @@ through [FB-06](../architecture/deck-library/first-blood-fb-06.md).
 The analysis covers 139 standard decks, 65 Runner and 74 Corp. The editor
 uses the same card facts for account, guest and imported lists. It shows
 victory paths, competing approaches and constraints in German, English
-and French. The analysis did not change AI decisions.
+and French. [Match setup](../architecture/deck-library/first-blood-fb-05.md)
+shows four levels of AI support for each leading route of a selected AI
+deck. The limited Faked Hit hint covers only the immediate win. Publicity
+through runs or Connections remains unverified. These experimental routes
+stay playable. The display does not change AI decisions.
 
 The first section of [Phase 2](../architecture/deck-library/projekt-first-blood-phase-2.md)
 is integrated locally. [FB-07](../architecture/deck-library/first-blood-fb-07.md)

@@ -1,3 +1,4 @@
+import { assignedDeckSnapshot } from "./sealed-solo-decks";
 import {
   getPlayerView,
   hashState,
@@ -65,11 +66,9 @@ export function playerSlotForSession(
 
 // Project only the motif of each assigned snapshot, never the unused deck pair.
 function matchDeckIcons(record: StoredMatch): Pick<SidePayload, "deckIcons"> {
-  const assignment = record.match.deckSetup.assignment;
-  const pairs = record.privateDeckSnapshots?.participants;
-  if (!assignment || !pairs) return {};
-  const runner = pairs[assignment.runnerPlayer].runner;
-  const corp = pairs[assignment.corpPlayer].corp;
+  const runner = assignedDeckSnapshot(record,"runner");
+  const corp = assignedDeckSnapshot(record,"corp");
+  if (!runner || !corp) return {};
   return {
     deckIcons: {
       runner: deckIconFor(runner.sourceDeckId, runner.iconId),

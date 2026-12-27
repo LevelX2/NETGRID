@@ -1,4 +1,10 @@
 import { fullStorageQuote } from "./MatchInterruptionNotice";
+import {
+  sealedSoloReady,
+  sealedSoloStartPayload,
+  type SealedSoloPreparation,
+} from "../match-start/sealed-play-model";
+import type { CorpAiVariant } from "@netgrid/shared";
 import type { ApiAccountMatchCapacity } from "@netgrid/shared";
 import type { AppLocale } from "../../i18n/locale";
 import { matchDeckName } from "../../i18n/standard-deck-names";
@@ -362,6 +368,76 @@ export function matchEntry({
     }
   };
 
+  /** Sealed uses the same admission request and host transition, never the
+   * Constructed deck selector or preference-saving path. */
+  const createSealedMatch = async (
+    view: SealedSoloPreparation,
+    corpBot: CorpAiVariant,
+    onError: (code: string) => void,
+  ): Promise<boolean> => {
+    const request = requests.begin({ kind: "create" }, entryBinding);
+    if (!request) return false;
+    try {
+      setNotice("");
+      if (
+        !accountSession.account ||
+        !accountSession.csrfToken ||
+        host.practice ||
+        !sealedSoloReady(view)
+      ) {
+        onError("sealed_registration_invalid");
+        return false;
+      }
+      let created: CreateMatchResponse;
+      try {
+        created = await postJson<CreateMatchResponse>(
+          "/api/matches",
+          sealedSoloStartPayload(
+            view,
+            corpBot,
+            displayName,
+            traceRulesProfile,
+            { playerClockMode, playerClockMinutes, playerClockGraceSeconds },
+          ),
+          accountSession.csrfToken,
+        );
+      } catch {
+        if (request.isCurrent()) onError("sealed_start_failed");
+        return false;
+      }
+      if (!request.isCurrent()) return false;
+      if (created.error) {
+        onError(created.error.code);
+        return false;
+      }
+      if (
+        !created.matchId ||
+        created.hostSide !== view.initialSide ||
+        created.mode !==
+          (view.initialSide === "runner"
+            ? "human_runner_vs_corp_ai"
+            : "human_corp_vs_runner_ai") ||
+        !created.hostSessionToken
+      ) {
+        onError("sealed_start_failed");
+        return false;
+      }
+      if (displayName.trim()) rememberDisplayName(displayName.trim());
+      transitions.openHost(created, displayName);
+      onMatchStartNotice(
+        created.matchId,
+        noticeT("matchCreated", {
+          side: gameT(`side.${created.hostSide}`),
+          deckInfo: "",
+          traceInfo: "",
+        }),
+      );
+      return true;
+    } finally {
+      request.finish();
+    }
+  };
+
   const rejoinAccountGame = async (
     entry: Pick<
       PublicMatchEntry | ApiAccountActiveMatch,
@@ -501,5 +577,5 @@ export function matchEntry({
     }
   };
 
-  return { createMatch, joinMatch, rejoinAccountGame };
+  return { createMatch, createSealedMatch, joinMatch, rejoinAccountGame };
 }
