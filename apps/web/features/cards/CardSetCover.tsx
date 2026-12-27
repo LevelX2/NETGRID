@@ -239,10 +239,31 @@ export function CardSetCover({ set }: { set: CardSetMetadata }) {
       },
       { signal },
     );
-    trigger.addEventListener(
+    // A booster quantity can sit beside its explicit label.
+    const control =
+      trigger instanceof HTMLLabelElement && trigger.htmlFor
+        ? trigger.control
+        : null;
+    const focusTarget = control ?? trigger;
+    let pointerFocus = false;
+    if (control) {
+      const byPointer = () => {
+        pointerFocus = true;
+      };
+      const reset = () => {
+        pointerFocus = false;
+      };
+      for (const element of [trigger, control]) {
+        element.addEventListener("pointerdown", byPointer, { signal });
+        element.addEventListener("pointercancel", reset, { signal });
+      }
+      window.addEventListener("keydown", reset, { signal });
+    }
+    focusTarget.addEventListener(
       "focusin",
       (event) => {
         if (
+          !pointerFocus &&
           event.target instanceof HTMLElement &&
           event.target.matches(":focus-visible")
         )
@@ -251,7 +272,7 @@ export function CardSetCover({ set }: { set: CardSetMetadata }) {
       { signal },
     );
     trigger.addEventListener("pointerleave", hide, { signal });
-    trigger.addEventListener("focusout", hide, { signal });
+    focusTarget.addEventListener("focusout", hide, { signal });
 
     return () => {
       controller.abort();

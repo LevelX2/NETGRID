@@ -483,3 +483,325 @@
   line-height: 1.35;
   white-space: normal;
 }
+
+/* Match setup uses the same mode switch for personal and Sealed decks. */
+.matchStartProfileRow,
+.sealedPoolHeading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+}
+.matchStartProfileRow > .guest {
+  flex: 1 1 20rem;
+  min-width: 0;
+}
+.matchDeckMode,
+.sealedPair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.matchDeckMode {
+  width: min(100%, 20rem);
+}
+.matchStartConsole:has(> .sealedSetup) {
+  gap: 10px;
+  padding-block: 14px;
+}
+.matchStartConsole .formGrid.sealedSettings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.sealedSetup {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  min-width: 0;
+  container: sealed-setup / inline-size;
+}
+.sealedSetup :is(p, h3) {
+  margin: 0;
+}
+.sealedTiming,
+.sealedVital,
+.sealedStartActions,
+.sealedInviteEntry {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 12px;
+  align-items: end;
+  min-width: 0;
+}
+.sealedTiming > label,
+.sealedVital > label,
+.sealedInviteEntry > label {
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.sealedTiming select,
+.sealedVital select,
+.sealedInviteEntry input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+}
+.sealedTiming .sealedFallback {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--text);
+  grid-column: 1/-1;
+}
+.sealedFallback input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--start-accent);
+}
+.sealedProducts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  border-block: 1px solid var(--line);
+  padding-block: 10px;
+}
+.sealedPoolHeading h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+}
+.sealedPoolHeading svg,
+.sealedPoolHeading p {
+  color: var(--start-accent);
+}
+.sealedPoolHeading p {
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.sealedPacks {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+.sealedPack {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-width: 0;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--start-control);
+  overflow: hidden;
+}
+.sealedPack[data-selected="true"] {
+  border-color: var(--start-accent);
+  background: linear-gradient(
+    155deg,
+    var(--start-highlight),
+    var(--start-control)
+  );
+}
+.sealedPack:focus-within {
+  outline: 2px solid var(--start-accent);
+  outline-offset: 2px;
+}
+.sealedPack label {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  align-items: center;
+  justify-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 9px 3px 6px;
+  cursor: pointer;
+  text-align: center;
+}
+.sealedPack .cardSetPack {
+  width: 42px;
+}
+.sealedPack strong {
+  font-size: 12px;
+  line-height: 1.22;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  color: var(--text);
+}
+.sealedPack small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.sealedStepper {
+  display: grid;
+  grid-template-columns: 1fr 2.25rem 1fr;
+  border-top: 1px solid var(--line);
+  background: var(--field-bg);
+}
+.sealedStepper button,
+.sealedStepper input[type="number"] {
+  width: 100%;
+  min-width: 0;
+  min-height: 36px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  padding: 0;
+  text-align: center;
+  font-weight: 750;
+  color: var(--text);
+  appearance: textfield;
+  font-variant-numeric: tabular-nums;
+}
+.sealedStepper input::-webkit-inner-spin-button,
+.sealedStepper input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+.sealedStepper button {
+  display: grid;
+  place-items: center;
+  color: var(--start-accent);
+  cursor: pointer;
+}
+.sealedStepper button:enabled:hover,
+.sealedStepper :focus-visible {
+  background: var(--start-highlight);
+  outline-offset: -2px;
+}
+.sealedStepper button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.sealedVital {
+  align-items: center;
+}
+.sealedVitalInfo {
+  display: grid;
+  gap: 4px;
+}
+.sealedTiming > label:only-child {
+  grid-column: 1/-1;
+}
+.sealedVital .meta,
+.sealedPoolHelp,
+.sealedResult,
+.sealedSetup [role="alert"] {
+  font-size: 13px;
+  line-height: 1.45;
+}
+.sealedPoolHelp summary {
+  color: var(--muted);
+  cursor: pointer;
+  font-weight: 600;
+}
+.sealedPoolHelp p {
+  margin-top: 5px;
+}
+.sealedResult,
+.sealedSetup [role="alert"] {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--start-control);
+  border-inline-start: 3px solid var(--start-accent);
+}
+.sealedResult[data-status="with-risk"] {
+  border-color: var(--credit);
+}
+.sealedResult[data-status="impossible"],
+.sealedSetup [role="alert"] {
+  border-color: var(--danger);
+}
+.sealedStartActions {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: stretch;
+}
+.sealedStartActions .button,
+.sealedInviteEntry .button,
+.sealedSetup .continueGame .button {
+  min-height: 44px;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  font-weight: 700;
+  justify-content: center;
+}
+.sealedStartActions .button {
+  min-height: 48px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.sealedStartActions .button:enabled {
+  background: var(--start-action);
+  color: var(--start-action-text);
+  border-color: transparent;
+}
+.sealedStartActions:has(.primary:enabled) .button:not(.primary) {
+  background: var(--start-control);
+  color: var(--text);
+  border-color: var(--line);
+}
+.sealedStartActions .button:enabled:hover {
+  filter: brightness(1.1);
+  border-color: var(--start-accent);
+}
+.sealedInviteEntry > :nth-child(n + 3) {
+  grid-column: 1/-1;
+}
+.sealedInviteEntry > *,
+.sealedSetup .continueGames,
+.sealedSetup .continueGame > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@container sealed-setup (max-width: 680px) {
+  .sealedPacks {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .sealedVital,
+  .sealedTiming,
+  .sealedStartActions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sealedStepper button,
+  .sealedStepper input[type="number"] {
+    min-height: 44px;
+  }
+  .sealedStepper {
+    grid-template-columns: 1fr 1.8rem 1fr;
+  }
+  .sealedSetup .continueGame {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .sealedPack .cardSetPack {
+    width: 35px;
+  }
+}
+@container sealed-setup (max-width: 364px) {
+  .sealedPacks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 379px) {
+  .matchStartConsole .formGrid.sealedSettings {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 720px) {
+  .matchDeckMode {
+    width: 100%;
+  }
+  .sealedInviteEntry {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

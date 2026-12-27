@@ -318,7 +318,7 @@ export function SealedAccountPreparations({
           </div>
         ))}
       {pending.map(showProposal)}
-      <section className="matchStartSection">
+      <section className="sealedInviteEntry">
         <label>
           {t("enterInvitationCode")}
           <input
