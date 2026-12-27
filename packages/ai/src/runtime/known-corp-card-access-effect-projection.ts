@@ -1,4 +1,9 @@
 import {
+  activeAccessEffects,
+  accessEffectsInZone,
+  installedAccessActivation,
+} from "./corp-access-effects";
+import {
   planningCardByDefinitionId,
   planningCardFactsByDefinitionId,
 } from "@netgrid/cards/planning";
@@ -43,43 +48,36 @@ export function projectKnownCorpCardAccessEffect(params: {
   input: AiDecisionInput;
   sourceDefinitionId: number;
   sourceCard?: VisibleCard;
+  zone?: "installed" | "hq";
 }): KnownCorpCardAccessEffectProjection {
-  const card = planningCardByDefinitionId(params.sourceDefinitionId);
-  const accessEffects = card?.engine.accessEffects ?? [];
-  const installedEffects = accessEffects.filter(
-    (effect) =>
-      effect.kind === "on_access" &&
-      effect.sourceZones.includes("installed") &&
-      !effect.ignoreIfAccessedFrom?.includes("installed"),
-  );
-  if (installedEffects.length === 0) {
+  const zone = params.zone ?? "installed";
+  const effects = accessEffectsInZone(params.sourceDefinitionId, zone);
+  if (effects.length === 0) {
     return result(params.sourceDefinitionId, "not_applicable", 0, [
       "known_corp_card_access_effect_not_applicable",
     ]);
   }
 
   const evidence = ["known_corp_card_access_effect_structured_card_spec"];
-  const activation = (effect: (typeof installedEffects)[number]) =>
-    effect.installedSourceActivation ??
-    (card?.cardType === "agenda" ? "any_rez_state" : "requires_rezzed");
+  const agenda =
+    planningCardByDefinitionId(params.sourceDefinitionId)?.cardType ===
+    "agenda";
   if (
+    zone === "installed" &&
     params.sourceCard?.rezzed === undefined &&
-    installedEffects.some((effect) => activation(effect) !== "any_rez_state")
+    effects.some(
+      (effect) => installedAccessActivation(effect, agenda) !== "any_rez_state",
+    )
   ) {
     return result(params.sourceDefinitionId, "unknown", 0, [
       ...evidence,
       "known_access_effect_source_rez_state_unknown",
     ]);
   }
-  const activeEffects = installedEffects.filter((effect) => {
-    const requiredState = activation(effect);
-    return (
-      requiredState === "any_rez_state" ||
-      (requiredState === "requires_rezzed" &&
-        params.sourceCard?.rezzed === true) ||
-      (requiredState === "unrezzed_only" && params.sourceCard?.rezzed === false)
-    );
-  });
+  const activeEffects =
+    zone === "hq"
+      ? effects
+      : activeAccessEffects(effects, agenda, params.sourceCard?.rezzed);
   if (activeEffects.length !== 1) {
     return result(
       params.sourceDefinitionId,
@@ -421,13 +419,9 @@ export function projectKnownCorpCardProspectiveAccessEffect(params: {
   if (
     !card ||
     (card.cardType !== "asset" && card.cardType !== "upgrade") ||
-    !card.engine.accessEffects?.some(
+    !accessEffectsInZone(params.sourceDefinitionId, "installed").some(
       (effect) =>
-        effect.kind === "on_access" &&
-        effect.sourceZones.includes("installed") &&
-        !effect.ignoreIfAccessedFrom?.includes("installed") &&
-        (effect.installedSourceActivation ?? "requires_rezzed") ===
-          "requires_rezzed",
+        installedAccessActivation(effect, false) === "requires_rezzed",
     )
   )
     return current;

@@ -43,7 +43,15 @@ export function buildCorpScoringRemoteDiscovery({
         : [],
     ),
     ...ambushes.flatMap((ambush) =>
-      ambush.serverId && ambush.serverId !== "new_remote"
+      // Hand offers are mutually exclusive. Only the installed source occupies a site.
+      ambush.phase !== "install" &&
+      ambush.serverId &&
+      ambush.serverId !== "new_remote" &&
+      input.playerView.servers.some(
+        (s) =>
+          s.id === ambush.serverId &&
+          s.root.some((c) => c.instanceId === ambush.sourceInstanceId),
+      )
         ? [
             {
               serverId: ambush.serverId,

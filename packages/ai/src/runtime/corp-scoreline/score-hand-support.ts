@@ -98,14 +98,23 @@ export function corpCampaignSlotJustCleared(
   );
 }
 
+/** A possible follow-up alone does not commit its site against another proposal. */
+export function corpScoreProjectNeedsSlot(
+  project: CorpScoreProjectSignal,
+): boolean {
+  return (
+    project.feasible ||
+    project.sameTurnCloseout === true ||
+    project.deadlinePressure === true
+  );
+}
+
 export function corpScoreProjectReservesSlotAfterCampaign(
   input: AiDecisionInput,
   project: CorpScoreProjectSignal,
 ): boolean {
   return (
-    project.feasible ||
-    project.sameTurnCloseout ||
-    project.deadlinePressure === true ||
+    corpScoreProjectNeedsSlot(project) ||
     !project.serverId ||
     !corpCampaignSlotJustCleared(input, project.serverId)
   );

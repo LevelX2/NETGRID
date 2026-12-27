@@ -333,6 +333,7 @@ function details(
             plannedAdvances: trap.plannedAdvancementTarget,
             known: trap.runnerKnowledgeState ?? null,
             compromised: trap.bluffCompromised ?? null,
+            ...(trap.installExposure && { access: trap.installExposure }),
           }
         : null,
       virus: virus

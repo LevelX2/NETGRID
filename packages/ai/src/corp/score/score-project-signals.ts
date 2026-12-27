@@ -81,7 +81,7 @@ import {
   requireVisibleCardDefinition,
   visibleHqAgendas,
 } from "../../runtime/visible-agenda-facts";
-import { corpCandidateIsAmbushInstall } from "../ambush/corp-ambush-plan-signals";
+import { corpCandidateIsAmbushInstall } from "../ambush/ambush-install-facts";
 import {
   corpExactCurrentBasicLiquidCreditAction,
   corpExactCurrentBasicLiquidCreditCandidate,
@@ -753,7 +753,7 @@ export function scoreProjectForCandidate(
       !sameTurnCloseout &&
       serverId === "new_remote" &&
       certifiedNearTermScoreHorizon &&
-      corpCandidateIsAmbushInstall(candidate) &&
+      corpCandidateIsAmbushInstall(input, candidate) &&
       corpAgendaAccessPunishPreventsSteal(input, agenda) &&
       input.playerView.opponent.agendaPoints + agendaPoints <
         input.playerView.agendaPointsToWin &&

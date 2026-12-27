@@ -37,7 +37,7 @@ import type { ActionSemanticCandidate } from "../../action-semantic-candidate-ty
 import { AI_HINTS_BY_CARD } from "../../ai-hints";
 
 import { type ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
-import { corpCandidateIsAmbushInstall } from "../ambush/corp-ambush-plan-signals";
+import { corpCandidateIsAmbushInstall } from "../ambush/ambush-install-facts";
 import { buildBoundedCorpPunishRouteRequests } from "./punish-route-quote-input";
 import { type CorpScorelineFeasibility } from "../../runtime/corp-scoreline-feasibility";
 import {
@@ -816,7 +816,7 @@ function preparationAndResourceTrashSignals(
       corpDefinitionIsTraceSource(definitionId),
   );
   return candidates.flatMap((candidate): CorpPunishCampaignSignal[] => {
-    if (corpCandidateIsAmbushInstall(candidate)) return [];
+    if (corpCandidateIsAmbushInstall(input, candidate)) return [];
     const legalAction = input.legalActions.find(
       (action) => action.actionId === candidate.actionId,
     );

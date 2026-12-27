@@ -1910,7 +1910,14 @@ function selectedDirectDefenseRoute(
     if (taxRez.length > 0) return taxRez;
   }
   if (exactRezRoutes[0]) {
+    const access = signals.find(
+      (s) =>
+        s.phase === "decline_rez" &&
+        s.rezWindowVerdict === "productive" &&
+        s.serverId === exactRezRoutes[0]!.projection.targetServerId,
+    );
     return [
+      ...(access ? defenseCandidates(context, access) : []),
       {
         candidate: exactRezRoutes[0].candidate,
         stepValue: exactRezRoutes[0].stepValue,
@@ -3177,7 +3184,11 @@ function exactRezWindowAlternatives(
     ) {
       return false;
     }
-    if (signal.phase === "decline_rez" && productiveRezExists) {
+    if (
+      signal.phase === "decline_rez" &&
+      productiveRezExists &&
+      signal.rezWindowVerdict !== "productive"
+    ) {
       return false;
     }
     return true;

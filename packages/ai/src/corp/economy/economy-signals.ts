@@ -1,3 +1,4 @@
+import { ambushFundingNeedId } from "../ambush/ambush-install-facts";
 import { currentLegalActionsById } from "../../actions/current-legal-action";
 import { punishCampaignPriority } from "../punish/punish-priority";
 import { corpGeneralCredits } from "../../plans/corp-credit-obligation";
@@ -1924,7 +1925,7 @@ export function corpRequiredEconomyNeeds(
     ) {
       return [];
     }
-    const needId = `${defenseFunding ? "ambush-defense-funding" : "ambush-funding"}:${ambush.sourceInstanceId}`;
+    const needId = ambushFundingNeedId(ambush);
     return [
       {
         kind: "parent_funding" as const,
