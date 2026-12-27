@@ -1,4 +1,7 @@
 import { expect, it } from "vitest";
+import { captureRigTrash, publicAccessRigTrash } from "../../../packages/engine/src/game/access/rig-trash-receipt";
+import { trashRunnerInstalledCardToHeap } from "../../../packages/engine/src/game/damage/damage-runtime-context";
+import { deckHostDepartures } from "../../../packages/engine/src/mechanics/runner-deck-host-state";
 import { publicInstallationOf } from "../../../packages/engine/src/game/state/public-installation";
 import {
   applyAction,
@@ -163,6 +166,25 @@ it("when a Corp ambush trashes the host, both owned Decks leave and no parked id
     }]);
   }
   assertReplay(f.initial, s);
+});
+
+it("keeps a directly trashed Deck separate from its parked copy at host removal", () => {
+  const f = roundhouseStart({ removal: true });
+  const active = install(installHost(f), f.second, f.source);
+  const state = choose(switchDeck(active, f.source), `install:${f.third}`);
+  const finish = captureRigTrash(state, { sourceDefinitionId: 27, serverId: "r1" }, [f.third, f.source]);
+  trashRunnerInstalledCardToHeap(state, f.third);
+  trashRunnerInstalledCardToHeap(state, f.source);
+  finish();
+  expect(deckHostDepartures(state)).toEqual([{
+    sourceDefinitionId: 1051, decks: [{ cardDefinitionId: 1054, destination: "heap" }],
+  }]);
+  expect(publicAccessRigTrash(state)?.accessRigTrash).toEqual({
+    sourceDefinitionId: 27, serverId: "r1", step: "resolved", lost: [
+      { type: "hardware", cardDefinitionId: 1051, destination: "heap" },
+      { type: "hardware", cardDefinitionId: 1054, destination: "heap" },
+    ],
+  });
 });
 
 it("distinguishes multiple owners: global active Deck replacement does not trash another host's parked Deck", () => {

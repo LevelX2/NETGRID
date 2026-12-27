@@ -518,7 +518,11 @@ die Auflösung verlorenen Karten nach Typ und Zielzone. Die Reihenfolge
 folgt öffentlichen Merkmalen, verdeckte Identitäten bleiben leer. Eine
 Rückgabe und ein verhinderter direkter Verlust zählen nicht mit. Verliert
 der Runner bei 27 trotz Schutz des aktiven Decks den Halter, meldet
-`deckHostDepartures` den dadurch bedingten Verlust. Gegenproben mit 0
+`deckHostDepartures` den dadurch bedingten Verlust. Bei Hardware steht
+`hostDefinitionId` im Verlustbeleg genau dann, wenn dieselbe physische
+Karte bereits beim Abgang ihres Halters gemeldet wird. Bei Schutz des
+Halters bleibt der direkte Verlust des aktiven Decks eigenständig.
+Die Instanzzuordnung bleibt in der Engine. Gegenproben mit 0
 bis 3 installierten Programmen, einem verdeckten Testziel und Schutz durch
 398, 1296 und 1298 in `rigTrashAccess`.
 

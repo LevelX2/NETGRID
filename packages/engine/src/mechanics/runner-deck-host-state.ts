@@ -75,7 +75,10 @@ export function decksInHost(state: GameState, hostId: CardInstanceId) {
 }
 
 type Departures = NonNullable<PublicEventPayload["deckHostDepartures"]>;
-const departures = new WeakMap<GameState, Departures>();
+const departures = new WeakMap<GameState, {
+  rows: Departures;
+  hosts: Map<CardInstanceId, CardDefinitionId>;
+}>();
 const returns = new WeakMap<GameState, Map<CardInstanceId, CardDefinitionId>>();
 
 // An active Deck is removed through the installed-card lifecycle without its
@@ -105,13 +108,21 @@ export function noteDeckHostDeparture(
       return { cardDefinitionId, destination: "grip", replacementSourceDefinitionId: source };
     throw Error("deck_host_departure_destination_unbound");
   });
-  const rows = departures.get(state) ?? [];
-  rows.push({ sourceDefinitionId: state.cardInstances[hostId]!.definitionId, decks });
-  departures.set(state, rows);
+  const sourceDefinitionId = state.cardInstances[hostId]!.definitionId;
+  const entry = departures.get(state) ?? { rows: [] as Departures, hosts: new Map() };
+  entry.rows.push({ sourceDefinitionId, decks });
+  for (const id of members) entry.hosts.set(id, sourceDefinitionId);
+  departures.set(state, entry);
 }
 
 export function deckHostDepartures(state: GameState) {
-  return departures.get(state);
+  return departures.get(state)?.rows;
+}
+
+// Only the actual members of a departure share its public result. A Deck
+// removed independently may have the same definition as a parked copy.
+export function departedDeckHost(state: GameState, id: CardInstanceId) {
+  return departures.get(state)?.hosts.get(id);
 }
 
 export function deckHostHasRoom(state: GameState, hostId: CardInstanceId) {

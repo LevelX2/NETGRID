@@ -2,6 +2,7 @@ import type {
   AccessRigTrashOrigin, CardInstanceId, GameState, PublicEventPayload,
 } from "@netgrid/shared";
 
+import { departedDeckHost } from "../../mechanics/runner-deck-host-state";
 import { isPublicTrashTarget, programsOnTargets } from "../state/hosted-programs";
 
 type Receipt = NonNullable<PublicEventPayload["accessRigTrash"]>;
@@ -53,8 +54,10 @@ export function captureRigTrash(
     const lost: Result["lost"] = [];
     for (const { id, ...target } of targets) {
       const zone = state.cardInstances[id]!.zone;
-      if (zone.zone === "heap" || (zone.zone === "removed_from_game" && zone.visibility === "public"))
-        lost.push({ ...target, destination: zone.zone });
+      if (zone.zone === "heap" || (zone.zone === "removed_from_game" && zone.visibility === "public")) {
+        const host = target.type === "hardware" ? departedDeckHost(state, id) : undefined;
+        lost.push({ ...target, ...(host === undefined ? {} : { hostDefinitionId: host }), destination: zone.zone });
+      }
     }
     // Never publish the physical ordering of targets in a rig.
     lost.sort((a, b) => Number(a.type === "program") - Number(b.type === "program") ||

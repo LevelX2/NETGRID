@@ -284,11 +284,19 @@ const accessSource = { sourceDefinitionId: 27, serverId: "r1" };
 const lostOnAccess = (type: "hardware" | "program", cardDefinitionId: number | null) =>
   ({ type, cardDefinitionId, destination: "heap" });
 
+function lostDeckHardware(protectedId?: number) {
+  const host = lostOnAccess("hardware", 1051);
+  const deck = lostOnAccess("hardware", 1054);
+  if (protectedId === 1051) return [deck];
+  if (protectedId === 1054) return [host];
+  return [host, { ...deck, hostDefinitionId: 1051 }];
+}
+
 it.each([0, 1, 2, 3])("identifies hardware and program losses separately with %i installed programs", n => {
   for (const decks of [false, true]) {
     const { initial, result } = rigTrashAccess(n, decks);
     const lost = [
-      ...(decks ? [1051, 1054].map(id => lostOnAccess("hardware", id)) : []),
+      ...(decks ? lostDeckHardware() : []),
       ...(n === 3 ? [257, 274] : [257, 271].slice(0, n)).map(id => lostOnAccess("program", id)),
     ];
     for (const { events, end } of repaymentViews(initial, result)) {
@@ -315,7 +323,7 @@ it.each([1296, 1298, 398] as const)("keeps the accessed source through hardware 
   for (const n of [1, 3]) {
     const { initial, result } = rigTrashAccess(n, true, protection);
     const lost = [
-      ...(protection === 398 ? [1051, 1054].map(id => lostOnAccess("hardware", id)) : []),
+      ...(protection === 398 ? lostDeckHardware() : []),
       ...(n === 3 ? [257, 274] : [257]).map(id => lostOnAccess("program", id)),
     ];
     for (const { events, end } of repaymentViews(initial, result)) {
@@ -338,7 +346,7 @@ it.each([1051, 1054, 257])("keeps the protection of %i distinct from losses due 
   const id = picking.pendingChoice!.options.find(o => picking.cardInstances[o.id]?.definitionId === target)!.id;
   const result = choose(picking, id);
   const lost = [
-    ...[1051, 1054].filter(d => d !== target).map(d => lostOnAccess("hardware", d)),
+    ...lostDeckHardware(target),
     ...[257, 274].filter(d => d !== target).map(d => lostOnAccess("program", d)),
   ];
   for (const { events, end } of repaymentViews(initial, result)) {
@@ -350,8 +358,9 @@ it.each([1051, 1054, 257])("keeps the protection of %i distinct from losses due 
     expect(end.publicPayload).toMatchObject({
       sourceDefinitionId: 398, sourceTrashed: true, trashPreventionCauseDefinitionId: 27,
       preventedPublicCardDefinitionIds: String(target),
-      accessRigTrash: { ...accessSource, step: "resolved", lost },
     });
+    expect(end.publicPayload.accessRigTrash).toEqual({ ...accessSource, step: "resolved", lost });
+    if (target === 1051) expect(end.publicPayload.deckHostDepartures).toBeUndefined();
     if (target === 1054) {
       expect(result.runner.heap).toContain(id);
       expect(end.publicPayload.deckHostDepartures![0]!.decks).toContainEqual({
