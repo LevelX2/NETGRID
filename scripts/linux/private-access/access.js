@@ -26,6 +26,12 @@ const messages = {
     "BoardGameGeek (opens in a new tab)",
     "BoardGameGeek (s’ouvre dans un nouvel onglet)",
   ],
+  whatsNew: ["Was ist neu?", "What’s new?", "Quoi de neuf ?"],
+  updatesTarget: [
+    "GitHub-Wiki (öffnet in einem neuen Tab)",
+    "GitHub Wiki (opens in a new tab)",
+    "Wiki GitHub (s’ouvre dans un nouvel onglet)",
+  ],
   project: [
     "NETGRID-Projekt auf GitHub",
     "NETGRID project on GitHub",

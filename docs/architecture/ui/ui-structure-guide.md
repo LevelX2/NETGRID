@@ -27,6 +27,12 @@ veröffentlichte GitHub-Release zum laufenden Build. Administratoren können die
 Anzeige für diesen Build übersteuern. Solange der Stand nicht ermittelt ist,
 entfällt die Kennzeichnung.
 
+„Was ist neu?“ öffnet die englische
+[Update History](https://github.com/LevelX2/NETGRID/wiki/Update-History)
+in einem neuen Tab. Anmeldung und Warteraum zeigen den Link in der Fußzeile
+beim GitHub-Projekt. Startseite, Lobby und Partie verwenden dafür die
+gemeinsame Versionsanzeige. Pro Ansicht erscheint der Link einmal.
+
 Beim Kontowechsel wird die Spieloberfläche für das neue Konto aufgebaut.
 Eine gespeicherte Partie wird bei angemeldeten Konten erst gegen die
 serverseitige Liste eigener Partien geprüft und anschließend über den

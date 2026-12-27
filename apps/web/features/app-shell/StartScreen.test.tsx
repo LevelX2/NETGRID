@@ -88,6 +88,21 @@ const buttonsNamed = (html: string, label: string) =>
 
 describe("start screen", () => {
   it.each(["de", "en", "fr"] as const)(
+    "links to the English update history once from the lobby in %s",
+    (locale) => {
+      const links = elements(screen({ lobbyProps: lobby }, locale), (node) =>
+        node.tagName === "a" &&
+        attr(node, "href") === "https://github.com/LevelX2/NETGRID/wiki/Update-History",
+      );
+      expect(links).toHaveLength(1);
+      const link = links[0]!;
+      expect(textOf(link)).toContain(messages[locale].Settings.whatsNew);
+      expect(attr(link, "hreflang")).toBe("en");
+      expect(attr(link, "target")).toBe("_blank");
+      expect(attr(link, "rel")).toBe("noopener noreferrer");
+    },
+  );
+  it.each(["de", "en", "fr"] as const)(
     "offers a new invitation only when the private host has no link in %s",
     (locale) => {
       const t = messages[locale].MatchStart.lobby;
