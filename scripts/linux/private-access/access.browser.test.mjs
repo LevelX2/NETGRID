@@ -5,6 +5,7 @@ import { test } from "node:test";
 import { chromium, firefox } from "@playwright/test";
 
 const directory = new URL("./", import.meta.url);
+const updatesUrl = "https://github.com/LevelX2/NETGRID/wiki/Update-History";
 const guideUrl =
   "https://boardgamegeek.com/thread/736406/guide-how-to-play-netrunner";
 const html = await readFile(new URL("_netgrid_login.html", directory), "utf8");
@@ -165,7 +166,7 @@ async function exerciseAccess(t, browserType) {
     await page.locator("#submit:enabled").waitFor();
     assert.equal(await page.locator("html").getAttribute("lang"), locale);
     assert.equal(await heading(page), title);
-    const { BetaPlayerAccess } = JSON.parse(
+    const { BetaPlayerAccess, Settings } = JSON.parse(
       await readFile(
         new URL(`../../../apps/web/messages/${locale}.json`, directory),
         "utf8",
@@ -180,7 +181,17 @@ async function exerciseAccess(t, browserType) {
     assert.equal(await guide.getAttribute("hreflang"), "en");
     assert.equal(await guide.getAttribute("target"), "_blank");
     assert.equal(await guide.getAttribute("rel"), "noopener noreferrer");
-    const project = page.locator("footer a");
+    const updates = page.locator(`footer a[href="${updatesUrl}"]`);
+    assert.equal(await updates.count(), 1);
+    assert.ok(await updates.isVisible());
+    assert.equal(
+      await updates.locator("[data-text]").textContent(),
+      Settings.whatsNew,
+    );
+    assert.equal(await updates.getAttribute("hreflang"), "en");
+    assert.equal(await updates.getAttribute("target"), "_blank");
+    assert.equal(await updates.getAttribute("rel"), "noopener noreferrer");
+    const project = page.getByRole("link", { name: projectLabel });
     assert.ok(await project.isVisible());
     assert.match(await project.textContent(), projectLabel);
     assert.equal(

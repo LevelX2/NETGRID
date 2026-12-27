@@ -9,7 +9,7 @@ und verlinkt auf die Releaseinfo und Downloads.
 
 | Kanal | Darstellung auf GitHub | Grundlage der Releaseinfo |
 | --- | --- | --- |
-| Entwicklung | Temporäre CI-Pakete | Git-Historie. Kein eigener Release- oder Wiki-Eintrag, auch beim Einsatz auf einem Server. |
+| Entwicklung | Temporäre CI-Pakete | Git-Historie und tägliche Update History. Kein Eintrag in der Release History. |
 | Beta | Pre-release | Änderungen seit der letzten veröffentlichten Beta. |
 | Stable | Reguläres Release | Änderungen seit der letzten veröffentlichten Stable einschließlich der zwischenzeitlichen Betas. Die erste Stable beschreibt den gesamten verfügbaren Funktionsumfang. |
 
@@ -17,6 +17,28 @@ Die Vergleichsversion aus den veröffentlichten NETGRID-Releases ermitteln.
 Entwürfe und alleinstehende Tags zählen nicht. Änderungen zwischen dem
 Vergleichstag und dem ausgewählten CI-Commit anhand der tatsächlichen
 Produktänderungen prüfen. Spätere Änderungen auf `main` gehören nicht dazu.
+
+## Tägliche Update History
+
+Die [Update History](https://github.com/LevelX2/NETGRID/wiki/Update-History)
+fasst seit der ersten öffentlichen Beta am 24.12.2026 (Build 12913)
+Änderungen für Spielende auf Englisch zusammen. Der laufende Server kann
+einen älteren Stand haben. Die Seite wird direkt im separaten Wiki-Repository
+gepflegt. Bei einem Abgleich mit `docs/wiki/` die Tagesseite erhalten.
+
+Die lokale Codex-Automatisierung „NETGRID · Tägliche Update History im Wiki“
+läuft um 03:00 Uhr (Europe/Berlin) und holt fehlende abgeschlossene Tage nach.
+Grundlage ist jeweils der letzte Commit vor Mitternacht entlang der ersten
+Eltern von `main`. Die neue Spanne reicht vom letzten Build des Vortags plus
+eins bis einschließlich `git rev-list --count <Tagesendstand>`. Für den Inhalt
+zählen alle neu erreichbaren Commits einschließlich der gemergten Zweige
+und die tatsächliche Änderung gegenüber dem Vortag.
+
+Pro Tag einen Abschnitt wie `## December 26, 2026 · Builds 13068–13326`
+voranstellen. Zusammengehöriges in möglichst drei bis zehn Punkten bündeln.
+Tage ohne Änderungen für Spielende auslassen. Nur `Update-History.md` im
+Wiki aktualisieren und die öffentliche Seite prüfen. Die Freigabe für diese
+Routine umfasst keine anderen Seiten, Releases oder Deployments.
 
 ## Tag und Entwurf vorbereiten
 

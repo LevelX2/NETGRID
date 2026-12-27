@@ -448,6 +448,7 @@
   },
   "Settings": {
     "wiki": "GitHub Wiki",
+    "whatsNew": "What’s new?",
     "wikiNewTab": "(opens in a new tab)",
     "matchRules": {
       "fixedForMatch": "Chosen at match start. Remains unchanged for the entire game.",
