@@ -1,3 +1,6 @@
+import type { AiDecisionInput } from "@netgrid/shared";
+import { readCorpActionRiskProjection } from "../corp/defense/corp-action-risk-projection";
+import { actionMatchesCurrentDecision } from "../actions/current-legal-action";
 import type { CorpFundingOrder } from "./corp-funding-orders";
 import type { CorpProtectionDecision } from "./corp-protection-allocation";
 import type { CorpDefenseSignal } from "./corp-defense-contracts";
@@ -86,6 +89,80 @@ export function selectedIceDestinationLine(
       compareTurnLinePriorities(first, l) === 0 &&
       samePlanObligations(first, l, true),
   );
+}
+
+/** Compare only two already admitted, equally urgent closes. The Engine
+ * has re-offered and projected the other free score in each branch. Bind
+ * only the first step, preserving the normal result for equal balances. */
+export function compareFreeScoreOrders(
+  input: AiDecisionInput,
+  search: TurnRemainderSearchResult,
+  heads: readonly TurnPlanningHeadCandidate[],
+) {
+  const base = search.lines.find((l) => l.lineId === search.selectedLineId);
+  if (base?.priorityClass !== "P3" || base.steps.length !== 1) return;
+  const actions = input.legalActions.filter((a) => a.type === "score_agenda");
+  if (actions.length !== 2) return;
+  const [first, second] = actions.map((action) => {
+    if (
+      !actionMatchesCurrentDecision(input, action) ||
+      action.costs.length ||
+      action.targetRequirements.length ||
+      action.choiceRequirements?.length ||
+      action.payload?.corpScoreCreditOutcomeQuoteComplete !== true
+    )
+      return;
+    const head = heads.find(
+      (h) =>
+        h.currentBinding.actionId === action.actionId &&
+        h.currentBinding.stateVersion === input.playerView.stateVersion &&
+        h.moduleId === "corp.score_agenda" &&
+        h.rootPlanModuleId === h.moduleId &&
+        h.executorPlanInstanceId === h.rootPlanInstanceId &&
+        h.invocation.sourceCardInstanceId === action.source,
+    );
+    if (!head) return;
+    const line = search.lines.find(
+      (l) =>
+        l.steps.length === 1 && l.steps[0]?.candidateId === head.candidateId,
+    );
+    if (
+      !line ||
+      compareTurnLinePriorities(line, base) !== 0 ||
+      !samePlanObligations(line, base, true)
+    )
+      return;
+    const q = readCorpActionRiskProjection(input, action);
+    if (
+      !q.complete ||
+      q.projectedView.own.credits !==
+        action.payload.corpScoreCreditOutcomeQuoteCreditsAfter ||
+      !q.projectedView.own.scoreArea.some((c) => c.instanceId === action.source)
+    )
+      return;
+    const other = actions.find((a) => a.source !== action.source);
+    const outcome = q.freeScoreOutcomes?.find(
+      (x) => x.agendaCardId === other?.source,
+    );
+    if (!outcome) return;
+    return {
+      line,
+      result: {
+        first: action.source,
+        second: outcome.agendaCardId,
+        credits: outcome.creditsAfter,
+      },
+    };
+  });
+  if (!first || !second || (base !== first.line && base !== second.line))
+    return;
+  const preferred =
+    first.result.credits === second.result.credits
+      ? base
+      : first.result.credits > second.result.credits
+        ? first.line
+        : second.line;
+  return { lineId: preferred.lineId, orders: [first.result, second.result] };
 }
 
 // Resolve the first competing purpose in the existing order, before

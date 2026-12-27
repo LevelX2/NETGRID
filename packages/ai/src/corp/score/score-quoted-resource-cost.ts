@@ -2,6 +2,12 @@ import type { AiDecisionInput } from "@netgrid/shared";
 import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 
+/** Only the conversion of already established costs is common. The caller
+ * determines whether preparation, conversion or the whole route is priced. */
+export function scoreResourceBurden(clicks: number, credits: number): number {
+  return clicks * 8 + credits * 2;
+}
+
 /** Fixed complete Engine paths publish costs for the whole remaining score.
  * Action-generating paths publish separate whole-path comparison facts.
  * Conditional income paths intentionally omit fixed costs;

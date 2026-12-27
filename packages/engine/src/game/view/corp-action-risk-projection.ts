@@ -391,6 +391,9 @@ function projectCorpActionRisk(
       );
     }
   }
+  const freeScoreOutcomes = includeAgendaContinuations
+    ? projectFreeScoreOutcomes(action, after, _actions, knownAfter)
+    : undefined;
   collect?.(after, _actions, knownAfter);
   return {
     ...binding,
@@ -398,7 +401,68 @@ function projectCorpActionRisk(
     projectedView,
     runnerWindow,
     ...(includeAgendaContinuations ? { agendaInstallContinuations } : {}),
+    ...(freeScoreOutcomes ? { freeScoreOutcomes } : {}),
   };
+}
+
+/** Only re-offered, free scores can extend a private agenda projection.
+ * A follow-up is an outcome of the exact transition, never a command. */
+function projectFreeScoreOutcomes(
+  action: LegalAction,
+  after: GameState,
+  actions: readonly LegalAction[],
+  known: ReadonlyMap<string, VisibleCard["definitionId"]>,
+) {
+  const pair = action.type === "score_agenda";
+  if (
+    after.winner ||
+    after.activeSide !== "corp" ||
+    after.timingPoint !== "corp_action.main" ||
+    (pair
+      ? action.payload?.corpScoreCreditOutcomeQuoteComplete !== true
+      : action.type !== "gain_credit" &&
+        action.type !== "play_operation" &&
+        action.type !== "activated_card_ability")
+  )
+    return;
+  const scores = actions.filter((next) => next.type === "score_agenda");
+  // Never branch into a permutation search for three or more scores.
+  if (!scores.length || (pair && scores.length !== 1)) return;
+  const outcomes = scores.flatMap((next) => {
+    const p = next.payload;
+    if (
+      next.costs.length ||
+      next.choiceRequirements?.length ||
+      next.targetRequirements.length ||
+      next.side !== "corp" ||
+      next.timingPoint !== "corp_action.main" ||
+      !known.has(next.source) ||
+      p?.corpScoreCreditOutcomeQuoteComplete !== true ||
+      typeof p.corpScoreCreditOutcomeQuoteCreditsAfter !== "number"
+    )
+      return [];
+    if (pair) {
+      // Check both native transitions for an intervening response, private
+      // information or an interrupted resolution. Recursion ends here.
+      const end = projectCorpActionRisk(after, next, false, known);
+      if (
+        !end?.complete ||
+        end.projectedView.own.credits !==
+          p.corpScoreCreditOutcomeQuoteCreditsAfter ||
+        !end.projectedView.own.scoreArea.some(
+          (c) => c.instanceId === next.source,
+        )
+      )
+        return [];
+    }
+    return [
+      {
+        agendaCardId: next.source,
+        creditsAfter: p.corpScoreCreditOutcomeQuoteCreditsAfter,
+      },
+    ];
+  });
+  return outcomes.length ? outcomes : undefined;
 }
 
 /** Only the location of one already known non-agenda may vary. Evaluate

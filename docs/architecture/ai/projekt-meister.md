@@ -405,6 +405,16 @@ Aktion die Engine ausführt und welche Berechnungen mehrere Module teilen
 könnten. Die folgenden Fragen gelten auch für die spätere Prüfung der
 Korrekturen am Diff.
 
+**Wertung und Übergabe an die Verteidigung.** Die [Gegenproben beider Bots](../../../packages/ai/src/corp/score/score-credit-order.native.test.ts)
+decken die [Finanzierung einer jetzt kostenlosen Wertung](../../../packages/ai/src/corp/score/score-conditional-credit-funding.ts)
+und die [Reihenfolge zweier Wertungen](turn-campaign-planner.md#reihenfolge-zweier-kostenloser-wertungen)
+ab. Beide Vergleiche setzen eine bereits wertbare Agenda voraus. In
+[3/213](#finanzierung-und-planwechsel-in-3213) steht erst der Einbau an.
+Für die Prüfung von `corp.defend_servers` die gespeicherten Vorhaben aus
+212 erhalten und den zusätzlichen Schutz von *Filter* je Einbauort mit
+dem Verlust der erreichbaren Auszahlung abgleichen. Auch den Ersatz von
+*City Surveillance*, die verbleibende Hand und die Runner-Antwort erfassen.
+
 **Abgleich mit dem Wirtschaftsmodul.** Der Prüfbericht im separaten
 Worktree `corp-economy-pruefung` (Dokumentationsstand `0404158d796`,
 Prüfbasis `83934ebca4e`) betrifft insbesondere A8 und die freie Wahl.
@@ -487,6 +497,18 @@ Gegenproben blieben nach der Wertung beim Direkteinbau 24 Credits und
 ein Klick, beim Geldweg 25 Credits und kein Klick. Die Gegenrechnung
 und der vorgeschlagene Versuch stehen im Meister-Worktree unter
 `docs/architecture/ai/meister-planwechsel.md` auf Stand `d3b53cd9452`.
+
+**Kontrolle des Angriffs auf r2.** Bei 15 Credits kostet *Filter* vor
+*Wall of Ice* einen Credit für den Einbau. Im aufgezeichneten Angriff
+beendete der Runner die Begegnung ohne Brechen. Die Aktivierung von
+*Filter* war kostenlos, der Corp blieben 14 Credits. In der kontrollierten
+Gegenprobe konnte der Runner die Subroutine mit *Krash* für zwei seiner
+fünf Credits brechen. Setzte er den Run fort und aktivierte die Corp dann
+*Wall of Ice* für 13 Credits, blieb ihr ein Credit. Ohne *Filter* kostete
+dieselbe Aktivierung ebenfalls 13 Credits. Der Einbau kann also eine teure
+Aktivierung ersparen. Wie viel Schutz er bietet, hängt von der Antwort des
+Runners ab. Die Prüfung der Verteidigung muss getrennt klären, wie sich das
+alternative Ziel r1 gegen denselben Runner behauptet.
 
 ### Prüfaufträge zu First Blood
 
