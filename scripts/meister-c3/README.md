@@ -51,3 +51,42 @@ Kennungen akzeptiert `screen.mts run` die Startnummern als Argumente.
 Jede Partie prüft Sicht und tatsächliche Aktion, Eingabe- und
 Ausführungsbindung, Replay und Endhash. Der Serienbericht zählt nur
 regelgerecht beendete Partien und weist die Ausfälle mit Kennung aus.
+
+## 2. Den Verlauf ab einem einzigen Klick prüfen
+
+`node --import tsx scripts/meister-c3/pair.mts 5/38` untersucht beispielsweise
+den neuen Start 5 bei Befehl 38 (ab null). Im ersten Lauf muss die
+unveränderte Kontrolle die archivierten Befehle und Bindungen bis zum
+Endhash bestätigen. Im zweiten setzt der Simulator nur für diesen Klick
+den H-Vergleich aus. Der reguläre Planer muss seine zuvor gebundene
+Vorauswahl tatsächlich ausführen. Bis dahin müssen Eingaben, Befehle
+und Planbindungen übereinstimmen. Ab dem nächsten Befehl reagieren
+beide Seiten frei. Eine abweichende Vorauswahl macht die Probe ungültig.
+
+Am tatsächlichen ersten Hauptfenster des Runners erstellt die Simulation
+eine neue Corp-Sicht. Die Verteidigung beurteilt das Zugriffsrisiko mit
+`assessCorpAgendaWindowRisk` (A6/A7). Vom allgemeinen Guthaben nach
+Pflichtzahlungen und Verfall zweckgebundener Credits wird das gemeinsame
+Rez-Budget einmal abgezogen. Es ist eine kalkulierte Reserve. Tatsächliche
+Zahlungen, Veränderungen der Hand und Agendaeintritte erscheinen in den
+Befehlsbelegen (A9). Ein offener oder fehlender Vergleich bleibt offen.
+
+Eine bessere Finanzierung bei gleichem Schutz verlangt mindestens einen
+zusätzlichen freien Credit ohne höhere Exposition, höheres Maximum oder
+neu mögliche Niederlage durch Zugriff, bei erhaltener Wertung und Abwehr
+bis zum Ende des nächsten Corp-Zugs. Die Wertung der ursprünglichen
+Agenda bis zum zweiten folgenden Corp-Zug und der Sieger werden gesondert
+betrachtet. Nur die damalige Corp-Sicht darf später die Wahl beeinflussen.
+
+`node --import tsx scripts/meister-c3/compare.mts 80 --check-swaps`
+prüft die Paare für die erste passende Wahl je vollständigem Start
+sowie die erste Agenda-Gegenprobe. Bei unterschiedlichen Geldständen
+muss der Tausch der beiden Runner-Messungen in beide Richtungen
+scheitern. Die Ereignisse zeigen jede Installation getrennt von einer
+Aktivierung. Das Zahlungsjournal und der Stand vor und nach dem Befehl
+sind getrennte Angaben. Öffnet die Aktivierung eine Auswahl, gehört
+erst die bestätigte Zahlung zur ursprünglichen Aktion. Die Messung
+endet für Abwehr und Zahlung nach dem folgenden Corp-Zug. Die getrennte
+Liste der Zugänge zur Punktezone umfasst einen weiteren Corp-Zug.
+Sie enthält die Karteninstanz und vermerkt, ob sie beim ersten Vergleich
+im HQ der Corp lag.
