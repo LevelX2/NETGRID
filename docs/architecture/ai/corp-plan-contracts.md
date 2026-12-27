@@ -6591,6 +6591,93 @@ keinen mehrzügigen Economy-Parent, setzt kein erreichtes Ziel zurück,
 behauptet keinen Fortschritt für Score, Remote oder Defense und darf keinen
 blockierten Vordergrundplan oder fehlenden Provider verdecken.
 
+### Bekannte Grenzen bei der Wahl der Geldquelle
+
+Die folgenden kontrollierten Stellungen auf `83934ebca4e` zeigen, welche
+Angebote `corp.economy` weitergibt und wie der Zugplaner sie vergleicht.
+Die Replays bestätigen die Engine-Ergebnisse. Die Häufigkeit im
+Selbstspiel ist offen. Ausgangsdecks sind *Cheap Bag of Tricks* und *R&D Express*
+im Format Unlimited mit dem Seed `review-corp-economy`. Für Helix und
+Syd Meyer ersetzen jeweils drei Kopien der geprüften Karte die drei
+BBS-Flüsterkampagnen.
+
+**Operationsvorbereitung.** Vier Credits, zwei Klicks, nur Forderungseinzug
+in HQ und eine aktive Helix R-4. Beide Einstiege erreichen die Suche.
+Nur der [Grundcredit](../../../packages/ai/src/corp/economy/economy-signals.ts#L1637)
+erhält den Zweck „Operation vorbereiten“. Der
+[Geldauftrag](../../../packages/ai/src/plans/corp-funding-orders.ts#L68)
+verlangt, dass der Kontostand nach dem Geldklick dem Preis exakt
+entspricht. Oldboy und Maestro nehmen
+den Grundcredit und spielen die Operation (4 → 5 → 9). Helix erlaubt
+4 → 7 → 11 bei gleichem Klickverbrauch, gleicher Hand und unveränderter
+aktiver Quelle. Maestro sieht beide Endbeträge. Der
+[Liquiditätswert](../../../packages/ai/src/simulation/corp-linear-comparison.ts#L80)
+ist nach oben begrenzt und der [Gleichstand](../../../packages/ai/src/simulation/corp-plan-ranking.ts#L162)
+belässt die Vorauswahl. Ohne die Operation oder bei drei Startcredits
+wählten beide Helix.
+
+**Pfändung.** Wird der nächste Credit gepfändet, setzt dieselbe
+Vorbereitung weiterhin fünf Credits an. Der Grundcredit tilgt nur die Schuld.
+Der [Geldauftrag](../../../packages/ai/src/plans/corp-funding-orders.ts#L32)
+erkennt den fehlenden Zufluss. Die Vorbereitung erhält trotzdem Punkte.
+Beide Bots spielen Grundcredit und Helix (4 → 4 → 7). Nach Helix wäre
+Forderungseinzug ausführbar (4 → 6 → 10). Die Hand unterscheidet sich hier.
+Auch beim [Teilziel der Reserve](../../../packages/ai/src/corp/economy/economy-routes.ts#L563)
+fehlt der Abzug. Mit null Credits, einem Klick und derselben Pfändung fehlen
+drei Credits für Rauschwall vor F&E. Nachtschicht liefert einen Credit
+und eine Karte. Die Suche prüft ein Teilziel von zwei Credits.
+Der Schutzbedarf bleibt `uncovered`, obwohl ein Credit sicher ist.
+Die Operation selbst bleibt separat wählbar.
+
+**Verkauf von ICE.** Bei null Credits und einem Klick fehlen vier Credits
+für Hüter vor F&E. Vor dem Außenfort mit den aktiven Syd-Meyer-Megamärkten
+liegen Zwickmühle und Rauschwall. Die Verteidigung bestätigt für beide ICE
+jeweils einzeln `preserved`. Beide Verkäufe bringen vier Credits. Die
+[Zulassung](../../../packages/ai/src/corp/economy/economy-routes.ts#L388)
+behält das erste Ziel. Eine Umkehr der Kandidatenliste ändert, welches
+ICE der Planer verkaufen kann. Für diesen Fall und die Teilreserve stand
+der Runner bei vier von fünf Punkten.
+
+**Gleicher Geldklick für verschiedene Zwecke.** Der Runner hat vier von
+sieben Punkten. Die Corp hat drei Klicks, null Credits, die Karte *Leerer
+Seelenkiller* in HQ und einen ungerezzten Rauschwall vor F&E. Beide Bots
+erhalten zunächst die Verteidigung (P2) und die Falle (P5). Nach dem
+ersten Grundcredit bleibt nur P2. Der [Filter](../../../packages/ai/src/corp/economy/economy-discovery.ts#L375)
+behandelt die beiden leeren Felder `delegatedPriorityClass` als
+Gleichstand und übersieht die
+[wirksame Priorität](../../../packages/ai/src/corp/economy/economy-plan-module.ts#L644)
+in `parentPriorityClass`. In einer Gegenprobe mit Zwickmühle vor F&E
+und einem gezielt über den Zugwechsel beibehaltenen P5-Auftrag entfiel
+umgekehrt P2. Beim regulären Zugwechsel ersetzte der Zugabschluss diesen
+Auftrag und beide Zwecke blieben verfügbar.
+
+**Prüfkriterien für Änderungen.** Für jeden Geldweg den
+[verfügbaren Betrag nach Tilgung](../../../packages/ai/src/plans/turn-projection.ts#L1646)
+und die verbleibenden Klicks bestimmen. Eine bezahlbare Folge darf auch
+mit Überschuss ihren Zweck behalten. Teilfortschritt und Restlücke getrennt
+ausweisen. Je Verkaufsvariante höchstens ein ICE binden und nach der
+Ausführung den Schutz neu prüfen. Unterschiedliche Zwecke, Ziele und
+Verbrauchsfolgen bis zum [gemeinsamen Vergleich](corp-linear-evaluation.md#wann-darf-ein-weg-entfallen)
+erhalten. Mehr freie Credits entscheiden nur dann allein, wenn alle
+übrigen relevanten Folgen nachweislich gleichwertig sind.
+
+**Gemeinsam genutzte Berechnungen.** Bei der Operationsvorbereitung bauten
+[Aufbau](../../../packages/ai/src/corp/economy/economy-signals.ts#L256),
+[Operation](../../../packages/ai/src/corp/economy/economy-signals.ts#L1175),
+[Auszahlung](../../../packages/ai/src/corp/economy/economy-signals.ts#L1336)
+und [Ausführungsprüfung](../../../packages/ai/src/corp/economy/economy-routes.ts#L774)
+jeweils denselben Index der legalen Aktionen auf. Der letzte Pfad nutzt
+bereits `decisionDerivedValue`. Ein gemeinsamer Zugriff pro Entscheidung
+würde alle vier abdecken. Den Wert der Vorbereitung berechnen
+[Planmodul](../../../packages/ai/src/corp/economy/economy-plan-module.ts#L712),
+[Route](../../../packages/ai/src/corp/economy/economy-routes.ts#L1047) und
+[Handplanung](../../../packages/ai/src/corp/hand-management/hand-draw-arbitration.ts#L467)
+mit derselben Formel. Diese Berechnung gehört zur Wirtschaft. Die
+[Priorität einer Bestrafung](../../../packages/ai/src/corp/punish/punish-campaign-plan-module.ts#L82)
+gehört zur Kampagne und wird bei der
+[Finanzierung](../../../packages/ai/src/corp/economy/economy-signals.ts#L1966)
+erneut berechnet.
+
 ## 7. `corp.punish_campaign`
 
 Eine optionale Root-Rez-Vorbereitung bei null Klicks ist ausdrücklich nicht
