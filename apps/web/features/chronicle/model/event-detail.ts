@@ -32,7 +32,8 @@ import {
   completionDrawDetail,
   corpDrawAndRecoveryDetail,
   groupDrawReplacementDetail,
-  optionalAndReplacementDrawDetail,
+  scoredAgendaDrawDecisionDetail,
+  replacementDrawDetail,
 } from "./event-details/draws";
 import {
   installedIcePositionDetail,
@@ -222,7 +223,7 @@ const BASE_DETAIL_PRESENTERS: readonly ((
   storedAndVirusCountersDetail,
   accessReplacementDecisionDetail,
   privateAccessLookDetail,
-  optionalAndReplacementDrawDetail,
+  replacementDrawDetail,
   drawTaxDetail,
   securityPurgeDetail,
   accessPaymentDetail,
@@ -461,8 +462,8 @@ export function chronicleEventDetail(
     runnerRunQuotaDetail(facts) ??
     corpHardwareThenDamageDetail(facts) ??
     baseEventDetail(facts);
-  const pass = passIceProgramTrashDetail(facts);
-  const action = pass ? appendEventDetail(pass, outcome) : outcome;
+  const decision = passIceProgramTrashDetail(facts) ?? scoredAgendaDrawDecisionDetail(facts);
+  const action = decision ? appendEventDetail(decision, outcome) : outcome;
   const primary = appendEventDetail(
     appendEventDetail(action, creditDecisionDetail(facts)),
     automaticDamagePreventionDetail(facts),

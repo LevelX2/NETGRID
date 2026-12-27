@@ -774,8 +774,8 @@ export function createTurnCorpStartRuntimeResolvers(
           };
           legalAction.payload = {
             ...(legalAction.payload ?? {}),
-            satelliteMonitorsChoiceOpened: true,
-            sourceDefinitionId: definitionId,
+            // The new offer can follow another source's decision in this same action.
+            turnStartTagRollOpenedSourceDefinitionId: definitionId,
             runAttemptsLastTurn: runCount,
           };
           return true;

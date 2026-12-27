@@ -1,7 +1,6 @@
 import type { EventFacts, EventDraft } from "./event-facts";
 import { describeCardChoice } from "./choice-card";
 import { describeSetupAndBidChoice } from "./choice-setup-and-bid";
-import { describeProgramAndAccessChoice } from "./choice-program-and-access";
 import { describeTraceChoice } from "./choice-trace";
 import { describePreventionAndRezChoice } from "./choice-prevention-and-rez";
 import { describeSearchChoice } from "./choice-search";
@@ -57,7 +56,6 @@ import {
 export function describeChoice(facts: EventFacts, item: EventDraft): boolean {
   if (describeCardChoice(facts, item)) return true;
   if (describeSetupAndBidChoice(facts, item)) return true;
-  if (describeProgramAndAccessChoice(facts, item)) return true;
   if (describeTraceChoice(facts, item)) return true;
   if (describePreventionAndRezChoice(facts, item)) return true;
   if (describeSearchChoice(facts, item)) return true;

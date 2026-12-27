@@ -66,6 +66,9 @@ export function chronicleChoiceProgressProjection(
       eventOverridesById[previous.eventId] = { ...current, publicPayload };
     };
 
+    const draw = progress.scoredAgendaStartDrawOpened;
+    if (draw && answersScoredAgendaDraw(draw, result)) removePrompt("scoredAgendaStartDrawOpened");
+
     // Borrow display context from the question, never its independent outcomes.
     const combine = (publicPayload: PublicEventPayload) => {
       eventOverridesById[result.eventId] = { ...result, publicPayload, ownPayload: outcome };
@@ -542,6 +545,24 @@ export function chronicleChoiceProgressProjection(
       removePrompt("runStartExposeChoice");
   }
   return { eventOverridesById, supersededByEventId };
+}
+
+function answersScoredAgendaDraw(
+  opened: NonNullable<PublicEventPayload["scoredAgendaStartDrawOpened"]>,
+  { publicPayload: p, type }: PublicGameEvent,
+) {
+  if ((p.actionType ?? type) !== "resolve_choice" || p.actor !== "corp" || p.sourceDefinitionId !== opened.sourceDefinitionId)
+    return false;
+  if ("amount" in opened)
+    return (p.scoredAgendaStartDrawDecision === "skip" && p.selectedAdditionalDrawCount === 0) ||
+      (p.scoredAgendaStartDrawDecision === "draw" && p.selectedAdditionalDrawCount === opened.amount);
+  return p.resolvedEffects?.some(e => {
+    if (e.kind !== "counter_change" || e.visibility !== "public" || e.side !== "corp" ||
+        e.sourceDefinitionId !== opened.sourceDefinitionId || e.counterType !== "franchise") return false;
+    const spent = e.reason === "mandatory_draw_skipped" ? 1 : e.reason === "mandatory_draw_skip_declined" ? 0 : undefined;
+    return spent !== undefined && e.amount === spent && e.removedCounterAmount === spent &&
+      e.remainingCounters === opened.franchiseCounters - spent;
+  });
 }
 
 function cumulativeAmount(

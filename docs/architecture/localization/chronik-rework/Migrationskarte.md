@@ -1093,7 +1093,31 @@ die Wahl die handelnde Seite. Mit Zugkopf entfällt das eigene Präfix.
   Entscheidung das angegriffene Fort, sofern die Runüberschrift es
   nicht bereits nennt. Beim Abbruch gilt weiter die getrennte Angabe
   `jackOutAvoidedProgramTrashDefinitionIds`.
-- **12.9c.5b.4 offen** · Die übrigen direkten Wahlpfade verwenden in
+- **12.9c.5b.4** · Bei gewerteten Agenden bindet
+  `public-choice-context.ts` das öffentliche Angebot an die offene
+  Karte im Punktebereich und die Zugvorschau. Die Antwort über
+  `scoredAgendaStartDrawDecision` und `selectedAdditionalDrawCount`
+  steht für die Wahl einer zusätzlichen Ziehung oder den Verzicht.
+  Beim Auslassen der Pflichtkarte trägt die öffentliche Markeränderung
+  die Entscheidung. Der private Wahlschlüssel entfällt. Der sichtbare
+  Eintrag nutzt in allen Sprachen den Kartentitel aus dem Katalog.
+  `chronicle-detail-localization.test.ts` prüft die tatsächlichen
+  Spielabläufe von 411, auch mit einer zweiten Kopie, der Auszahlung
+  von 410 und dem getrennten Markereinsatz von 1104, in Liveansicht
+  und Replay. Auch vor dem Reserveangebot von 1243 bleibt die
+  Entscheidung sichtbar. Das Würfelangebot von 25 hat eine eigene
+  Quelle und überschreibt die laufende Antwort nicht. Bei abweichendem
+  Zug, Markerbestand oder abweichender Menge bleibt die Frage erhalten.
+  Die spätere Kartenaktion von 411 bleibt eigenständig.
+- **11c · Würfelangebot offen** · Die Anzeige von 25 aus
+  `turnStartTagRollOpenedSourceDefinitionId`, Verzicht, Würfelserie
+  und Schutz samt möglicher Folgequelle getrennt prüfen.
+- **09a · Pflichtziehen offen** · Nach dem Einsatz des Franchisemarkers
+  von 1104 und Zustimmung bei 411 gelangt eine Karte ins HQ. Die
+  pauschale Hauptmeldung zählt sie zusätzlich zur Ziehwirkung. Basis,
+  Zusatzkarten und tatsächlich erfolgte Ziehungen auch bei leerem
+  F&E und unterbrochenem Ziehen prüfen.
+- **12.9c.5b.5 offen** · Die übrigen direkten Wahlpfade verwenden in
   `projection.ts` noch `prepareEvent` und `describeChoice`. Die Erkennung
   der öffentlichen Ergebnisse schrittweise bei der jeweiligen Familie
   bündeln. Auch den Effektfilter und den Tonpfad in `useActionCueEvents.ts`

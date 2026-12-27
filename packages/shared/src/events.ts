@@ -632,6 +632,13 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   /** Public progress of a turn-start ordering; contains no private source identities. */
   turnStartOrderOpened?: { side: Side; stateVersion: number };
   turnStartOrderResolved?: { side: Side; stateVersion: number };
+  /** A scored agenda offers a change to the upcoming mandatory draw. No cards moved yet. */
+  scoredAgendaStartDrawOpened?:
+    | { sourceDefinitionId: CardDefinitionId; amount: number }
+    | { sourceDefinitionId: CardDefinitionId; franchiseCounters: number };
+  scoredAgendaStartDrawDecision?: "draw" | "skip";
+  selectedAdditionalDrawCount?: number;
+  turnStartTagRollOpenedSourceDefinitionId?: CardDefinitionId;
   /** Actual HQ discards made publicly face up by a shared Corp virus pool.
    * Never populated for undisclosed selections or other moves to Archives. */
   faceupCorpHqDiscards?: Array<{

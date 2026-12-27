@@ -498,10 +498,11 @@ export function buildEventWithHost(
   }
   const priorChoice = previousState.pendingChoice;
   // These private command keys embed physical card IDs. Their public
-  // receipts carry the allocation or withdrawal independently.
+  // receipts identify the affected sources independently.
   if (
     legalAction.type === "resolve_choice" &&
     (isChoiceSourceOf(priorChoice?.source, "trace_runner_bid_payment") ||
+      isChoiceSourceOf(priorChoice?.source, "scored_agenda.start_draw_choice") ||
       publicPayload.hostedCreditWithdrawal?.resolved !== undefined)
   )
     delete publicPayload.choiceId;

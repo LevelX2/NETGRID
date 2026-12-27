@@ -771,17 +771,22 @@ export function groupDrawReplacementDetail(
   }
 }
 
-export function optionalAndReplacementDrawDetail(
-  facts: EventDetailContext,
-): ChronicleDetail | undefined {
-  const { action, n, s, d, name, known, say } = facts;
-  if (s("employeeEmpowermentStartDrawDecision"))
-    return say(
-      s("employeeEmpowermentStartDrawDecision") === "draw"
-        ? "employeeDraw"
-        : "employeeSkip",
-      { amount: known(n("drawnCards")) },
-    );
+export function scoredAgendaDrawDecisionDetail(facts: EventDetailContext): ChronicleDetail | undefined {
+  const { action, d, p, name, say } = facts;
+  const decision = p.scoredAgendaStartDrawDecision;
+  if (decision !== undefined) {
+    const amount = p.selectedAdditionalDrawCount;
+    if (action === "resolve_choice" && p.actor === "corp" && name(d("sourceDefinitionId"))) {
+      if (decision === "skip" && amount === 0) return say("extraDrawDeclined");
+      if (decision === "draw" && amount !== undefined && Number.isSafeInteger(amount) && amount > 0)
+        return say("extraDrawSelected", { amount });
+    }
+    throw Error("chronicle_scored_agenda_draw_decision_invalid");
+  }
+}
+
+export function replacementDrawDetail(facts: EventDetailContext): ChronicleDetail | undefined {
+  const { action, s, d, name, say } = facts;
   if (action === "resolve_choice" && s("crashEverettDisposition")) {
     const replacement =
       name(d("drawReplacementSourceDefinitionId", "sourceDefinitionId")) ??

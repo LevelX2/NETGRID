@@ -1,12 +1,15 @@
 import { chronicleCorpusTitles, testCardTitle } from "../../../tests/fixtures/card-title";
+import { franchisePosition } from "../../../tests/cards/employee-owned-franchise/fixture";
+import { scoredIceReserveFixture, scoreReserve, nextReserveTurn } from "../../../packages/engine/src/test-fixtures/scored-ice-reserve-fixture";
 import { markerAccess } from "../test-utils/access-payment";
 import { deriveOpponentActionCues } from "./action-cues";
 import { createGameAfterSetup, getPlayerView, hashState, replayEvents } from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { DEMO_DECKS } from "@netgrid/shared";
 import {
-  MECHANIC_SMOKE_DECKS, putCorpIceCopyOnServer,
-  apply, applyChoice, installRunnerProgramForTest, moveRunnerCardCopyToGrip, putCorpIceOnServer, putCorpRootInRemote,
+  MECHANIC_SMOKE_DECKS, MECHANIC_SMOKE_GAMES, putCorpIceCopyOnServer,
+  scoreCorpAgendaForTest, setCardCounterForTest, sourceDefinition,
+  apply, applyChoice, applyChoices, installRunnerProgramForTest, moveRunnerCardCopyToGrip, putCorpIceOnServer, putCorpRootInRemote,
   toRunnerTurn, toRunnerTurnFromCorpMain, v193CardReleaseGame,
 } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { addRezzedCorpRootForTest, passRootRezWindowBeforeAccessIfOpen } from "../../../packages/engine/src/test-fixtures/index-test-helpers";
@@ -302,6 +305,138 @@ function checkPublicSequence(
       check(events, presentation(cards, locale, side), locale, side);
   }
 }
+
+it("keeps a base draw decision separate from the next extra draw offer", () => {
+  const { beforeStart, offered, id } = franchisePosition({ optionalExtra: true });
+  const base = applyChoice(offered, "corp", offered.pendingChoice!.options.find(o => o.value === id)!.id);
+  const spend = applyChoice(base, "corp", "skip");
+  const keep = applyChoice(base, "corp", "draw");
+  const extra = applyChoice(spend, "corp", "draw");
+  checkPublicSequence(beforeStart, [base, spend, keep, extra], ([open, spent, kept, selected], view, locale) => {
+    const source = testCardTitle(1104, locale);
+    const skip = view.translate("details.baseDrawSkipOpened", { source, count: 6 });
+    const draw = view.translate("details.extraDrawOpened", { source: testCardTitle(411, locale), amount: 1 });
+    expect(view.render([open!], "full")).toContain(skip);
+    for (const result of [spent!, kept!]) {
+      expect(result.publicPayload).not.toHaveProperty("choiceId");
+      const panel = view.render([open!, result], "full");
+      expect(panel).not.toContain(skip);
+      expect(panel).toContain(source);
+      expect(panel.split(draw)).toHaveLength(2);
+      const wrongOffer = { ...open!, publicPayload: {
+        ...open!.publicPayload, scoredAgendaStartDrawOpened: { sourceDefinitionId: 1104, franchiseCounters: 5 },
+      } };
+      expect(view.render([wrongOffer, result], "full")).toContain(view.translate("details.baseDrawSkipOpened", { source, count: 5 }));
+    }
+    const panel = view.render([open!, spent!, selected!], "full");
+    expect(panel).not.toContain(draw);
+    expect(panel).toContain(source);
+    expect(panel).toContain(view.show(selected!).title);
+  });
+});
+
+function scoredAgendaStart(other?: number) {
+  const state = apply(MECHANIC_SMOKE_GAMES.counterRecurring("spotcheck-employee-empowerment"), "corp", a => a.type === "mandatory_draw");
+  state.corp.maxHandSize = 100;
+  const id = scoreCorpAgendaForTest(state, 411);
+  if (other) {
+    const next = scoreCorpAgendaForTest(state, other);
+    if (other === 410) setCardCounterForTest(state, next, "bit", 2);
+  }
+  return { start: apply(state, "corp", a => a.type === "end_turn"), id };
+}
+
+it.each([undefined, 410, 411])("separates the scored agenda draw offer, decision and receipt with %s", other => {
+  const { start, id } = scoredAgendaStart(other);
+  const order = apply(start, "runner", a => a.type === "end_turn");
+  const offer = other ? applyChoice(order, "corp", order.pendingChoice!.options.find(o => o.value === id)!.id) : order;
+  const yes = applyChoice(offer, "corp", "draw");
+  const no = applyChoice(offer, "corp", "skip");
+  const ready = other === 411 ? applyChoice(yes, "corp", "skip") : yes;
+  expect(ready.corp.hq).toEqual(offer.corp.hq);
+  const draw = apply(ready, "corp", a => a.type === "mandatory_draw");
+  const action = apply(draw, "corp", a => a.type === "activated_card_ability" && sourceDefinition(draw, a) === 411);
+  expect(draw.corp.hq.length).toBe(ready.corp.hq.length + 2);
+  expect(action.corp.hq.length).toBe(draw.corp.hq.length + 2);
+  checkPublicSequence(start, [offer, yes, no, ready, draw, action], ([open, accepted, skipped, last, drawn, used], view, locale, side) => {
+    const { translate: t, render, show } = view;
+    const source = testCardTitle(411, locale), subject = t(side === "corp" ? "actor.you" : "actor.corp");
+    const prompt = t("details.extraDrawOpened", { source, amount: 1 });
+    const answer = t("details.extraDrawSelected", { subject, source, amount: 1 });
+    const decline = t("details.extraDrawDeclined", { subject, source });
+    expect(publicChronicleCardDefinitionIds(open!)).toContain(411);
+    expect(open!.publicPayload.scoredAgendaStartDrawOpened).toEqual({ sourceDefinitionId: 411, amount: 1 });
+    expect(render([open!], "full").split(prompt)).toHaveLength(2);
+    expect(show(accepted!).title).toBe(answer);
+    expect(show(skipped!).title).toBe(decline);
+    for (const result of [accepted!, skipped!]) {
+      expect(result.publicPayload).not.toHaveProperty("choiceId");
+      expect(result.publicPayload).not.toHaveProperty("drawnCards");
+      const panel = render([open!, result], "full");
+      expect(panel.split(prompt), panel).toHaveLength(other === 411 ? 2 : 1);
+      if (other === 410) expect(panel).toContain(testCardTitle(410, locale));
+    }
+    const sequence = other === 411 ? [open!, accepted!, last!] : [open!, accepted!];
+    const panel = render(sequence, "full");
+    expect(panel).not.toContain(prompt);
+    expect(panel).toContain(source);
+    const receipt = t("effect.cardsDrawn", { subject, count: 1, source });
+    expect(render([drawn!], "full").split(receipt)).toHaveLength(2);
+    expect(show(used!).title).toContain(source);
+    expect(show(used!).title).toContain("2");
+    expect(render([open!, { ...accepted!, stateVersionBefore: 99 }], "full")).toContain(prompt);
+    expect(render([open!, { ...accepted!, turnSerial: 99 }], "full")).toContain(prompt);
+    if (!other) {
+      const wrongOffer = { ...open!, publicPayload: {
+        ...open!.publicPayload, scoredAgendaStartDrawOpened: { sourceDefinitionId: 411, amount: 2 },
+      } };
+      expect(render([wrongOffer, accepted!], "full")).toContain(t("details.extraDrawOpened", { source, amount: 2 }));
+      expect(() => show({ ...accepted!, publicPayload: { ...accepted!.publicPayload, selectedAdditionalDrawCount: 0 } }))
+        .toThrow("chronicle_scored_agenda_draw_decision_invalid");
+    }
+  });
+});
+
+it("retains the scored agenda decision before the ICE reserve opens", () => {
+  const f = scoredIceReserveFixture(491, [411]);
+  const start = applyChoices(scoreReserve(f.state, f.source), "corp", f.targets.slice(0, 2));
+  const id = scoreCorpAgendaForTest(start, 411);
+  const order = nextReserveTurn(start);
+  const offer = applyChoice(order, "corp", order.pendingChoice!.options.find(o => o.value === id)!.id);
+  const yes = applyChoice(offer, "corp", "draw"), no = applyChoice(offer, "corp", "skip");
+  checkPublicSequence(start, [offer, yes, no], ([open, accepted, skipped], view, locale, side) => {
+    const source = testCardTitle(411, locale), subject = view.translate(side === "corp" ? "actor.you" : "actor.corp");
+    const next = view.translate("details.iceReserve_turn_opened", { source: testCardTitle(1243, locale) });
+    for (const result of [accepted!, skipped!]) {
+      const decision = view.translate(result === accepted ? "details.extraDrawSelected" : "details.extraDrawDeclined", { subject, source, amount: 1 });
+      const panel = view.render([open!, result], "full");
+      expect(panel).toContain(decision);
+      expect(panel).toContain(next);
+      expect(panel).not.toContain(view.translate("details.extraDrawOpened", { source, amount: 1 }));
+    }
+  });
+});
+
+it.each([411, 1104])("preserves the scored agenda source %i before a tag roll offer", id => {
+  const start = id === 1104 ? franchisePosition().beforeStart : scoredAgendaStart().start;
+  addRezzedCorpRootForTest(start, 25, "r1", "satellite");
+  start.runnerTurnFlags!.runAttemptsThisTurn = 4;
+  const offer = apply(start, "runner", a => a.type === "end_turn");
+  const yes = applyChoice(offer, "corp", "draw"), no = applyChoice(offer, "corp", "skip");
+  expect(yes.pendingChoice?.source).toBe("corp.start_turn_tag_roll");
+  checkPublicSequence(start, [offer, yes, no], ([open, accepted, skipped], view, locale) => {
+    const source = testCardTitle(id, locale);
+    const question = id === 411 ? view.translate("details.extraDrawOpened", { source, amount: 1 })
+      : view.translate("details.baseDrawSkipOpened", { source, count: 6 });
+    for (const result of [accepted!, skipped!]) {
+      expect(result.publicPayload).toMatchObject({ sourceDefinitionId: id, turnStartTagRollOpenedSourceDefinitionId: 25 });
+      const panel = view.render([open!, result], "full");
+      expect(panel).not.toContain(question);
+      expect(panel).toContain(source);
+      if (id === 411) expect(view.show(result).cardDefinitionId).toBe(id);
+    }
+  });
+});
 
 function firstProgramPass(n: number, hosted?: "host" | "guest" | "concealed", reaction?: 698 | 734 | 1324) {
   const decks = MECHANIC_SMOKE_DECKS.globalModifiers;
@@ -843,7 +978,7 @@ it.each(["de", "en", "fr"] as const)("keeps the same visible choice results in %
   expect(hidden).toEqual([55, 137, 159, 182]);
 });
 
-it.each([78, 79, 129, 130, 131, 132, 133, 134, 135, 192])("uses the same German choice receipt directly and in the panel for %i", id => {
+it.each([78, 79, 129, 130, 131, 132, 133, 134, 135, 192, 270, 271, 272])("uses the same German choice receipt directly and in the panel for %i", id => {
   const { event, row } = example(id);
   const cardPresentationsById = { ...chronicleCorpusTitles("de"), ...catalogs[row.catalog] };
   for (const side of ["corp", "runner", "observer"] as const) {

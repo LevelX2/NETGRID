@@ -660,6 +660,7 @@ export function publicContextForAction(
     "corpMandatoryAdditionalSourceCount",
     "corpMandatoryAdditionalSourceDefinitionIds",
     "selectedAdditionalDrawCount",
+    "turnStartTagRollOpenedSourceDefinitionId",
     "crashEverettChoiceOpened",
     "crashEverettDisposition",
     "crashEverettDrawnCardCount",

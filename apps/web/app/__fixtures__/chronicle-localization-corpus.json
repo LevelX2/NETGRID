@@ -6057,20 +6057,8 @@
         "actionType": "resolve_choice",
         "sourceDefinitionId": 411,
         "cardDefinitionId": 411,
-        "employeeEmpowermentStartDrawDecision": "draw",
-        "drawnCards": 1,
-        "resolvedEffects": [
-          {
-            "effectId": 0,
-            "kind": "draw_cards",
-            "visibility": "public",
-            "side": "corp",
-            "amount": 1,
-            "sourceDefinitionId": 411,
-            "sourceTitle": "Employee Empowerment",
-            "reason": "start_of_turn"
-          }
-        ]
+        "scoredAgendaStartDrawDecision": "draw",
+        "selectedAdditionalDrawCount": 1
       },
       "context": {},
       "catalog": 0
@@ -6085,20 +6073,9 @@
         "actionType": "resolve_choice",
         "sourceDefinitionId": 411,
         "cardDefinitionId": 411,
-        "employeeEmpowermentStartDrawDecision": "draw",
-        "drawnCards": 1,
-        "resolvedEffects": [
-          {
-            "effectId": 0,
-            "kind": "draw_cards",
-            "visibility": "public",
-            "side": "corp",
-            "amount": 1,
-            "sourceDefinitionId": 411,
-            "sourceTitle": "Employee Empowerment",
-            "reason": "start_of_turn"
-          }
-        ]
+        "scoredAgendaStartDrawDecision": "draw",
+        "selectedAdditionalDrawCount": 1,
+        "scoredAgendaStartDrawOpened": { "sourceDefinitionId": 411, "amount": 1 }
       },
       "context": {},
       "catalog": 0
@@ -6113,7 +6090,8 @@
         "actionType": "resolve_choice",
         "sourceDefinitionId": 411,
         "cardDefinitionId": 411,
-        "employeeEmpowermentStartDrawDecision": "skip"
+        "scoredAgendaStartDrawDecision": "skip",
+        "selectedAdditionalDrawCount": 0
       },
       "context": {},
       "catalog": 0

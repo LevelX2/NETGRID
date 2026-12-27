@@ -43,6 +43,26 @@ export function applyPublicChoiceContext(
   context: Record<string, unknown>,
 ): void {
   const startOrder = state.pendingChoice;
+  if (isChoiceSourceOf(startOrder?.source, "scored_agenda.start_draw_choice")) {
+    const quote = startOrder.corpStartDrawQuote;
+    const id = quote?.sourceCardInstanceId;
+    const card = id ? state.cardInstances[id] : undefined;
+    if (
+      !quote || !id || !card?.faceup ||
+      startOrder.side !== "corp" || startOrder.visibility !== "public" ||
+      startOrder.stateVersion !== state.stateVersion ||
+      quote.observedAtStateVersion !== state.stateVersion ||
+      startOrder.source !== bindChoiceSource("scored_agenda.start_draw_choice", {
+        sourceCardId: id, stateVersion: state.stateVersion,
+      }) ||
+      card.zone.side !== "corp" || card.zone.zone !== "scoreArea" ||
+      !state.corp.scoreArea.includes(id)
+    )
+      throw Error("public_scored_agenda_start_draw_binding_invalid");
+    context.scoredAgendaStartDrawOpened = quote.franchiseCounters === undefined
+      ? { sourceDefinitionId: card.definitionId, amount: quote.additionalDrawCount }
+      : { sourceDefinitionId: card.definitionId, franchiseCounters: quote.franchiseCounters };
+  }
   if (isChoiceSourceOf(startOrder?.source, "runner_start.order")) {
     if (
       startOrder.side !== "runner" ||

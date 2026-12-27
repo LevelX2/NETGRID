@@ -942,6 +942,13 @@ weder Zahlungen und andere Wirkungen noch Zug- oder Ereignislücken. Zwischen
 zwei Ereignissen ist zusätzlich die aktuelle gebundene Reihenfolgeauflösung
 erforderlich. Die normale Pflichtziehung bleibt ein eigener Eintrag.
 
+`scoredAgendaStartDrawOpened` bindet die Frage einer gewerteten Agenda
+an die öffentliche Quelle. Sie betrifft entweder zusätzliche Karten
+oder den Einsatz eines Franchisemarkers für das Auslassen der Pflichtkarte.
+Die unmittelbar folgende passende Entscheidung ersetzt nur diese Frage.
+Weitere Angebote und Auszahlungen im selben Ereignis bleiben sichtbar.
+Eine gewählte Zusatzkarte gilt erst bei der tatsächlichen Ziehung als gezogen.
+
 ## Semantische Chronikdetails und Regressionen
 
 Der öffentliche Modelleinstieg liegt in `apps/web/features/chronicle/chronicle.ts`.

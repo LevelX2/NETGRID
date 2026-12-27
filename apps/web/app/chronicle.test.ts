@@ -32,6 +32,7 @@ const TEST_CARD_PRESENTATIONS = {
   306: { title: "Inside Job", type: "event" },
   373: { title: "Fall Guy", type: "resource" },
   374: { title: "Field Reporter for Ice and Data", type: "resource" },
+  411: { title: "Stärkung der Belegschaft", type: "agenda" },
   525: { title: "City Surveillance", type: "asset" },
   434: { title: "Ball and Chain", type: "ice" },
   440: { title: "Aschenputtel", type: "ice" },
@@ -5704,26 +5705,15 @@ describe("formatChronicleEvent", () => {
       actor: "corp",
       sourceDefinitionId: 411,
       cardDefinitionId: 411,
-      employeeEmpowermentStartDrawDecision: "draw",
-      drawnCards: 1,
-      resolvedEffects: [
-        {
-          effectId: 0,
-          kind: "draw_cards",
-          visibility: "public",
-          side: "corp",
-          amount: 1,
-          sourceDefinitionId: 411,
-          sourceTitle: "Employee Empowerment",
-          reason: "start_of_turn",
-        },
-      ],
+      scoredAgendaStartDrawDecision: "draw",
+      selectedAdditionalDrawCount: 1,
     });
     const skip = makeEvent("resolve_choice", {
       actor: "corp",
       sourceDefinitionId: 411,
       cardDefinitionId: 411,
-      employeeEmpowermentStartDrawDecision: "skip",
+      scoredAgendaStartDrawDecision: "skip",
+      selectedAdditionalDrawCount: 0,
     });
     const action = makeEvent("activated_card_ability", {
       actor: "corp",
@@ -5746,13 +5736,10 @@ describe("formatChronicleEvent", () => {
     });
 
     expect(formatChronicleEvent(optionalDraw, "runner").title).toBe(
-      "Die Korp hat Employee Empowerment genutzt und eine Karte zusätzlich gezogen.",
-    );
-    expect(formatChronicleEvent(optionalDraw, "runner").chips).toEqual(
-      expect.arrayContaining(["Start-of-turn", "Zusatzkarte"]),
+      "Die Korp: für das Pflichtziehen mit Stärkung der Belegschaft 1 zusätzliche Karte gewählt.",
     );
     expect(formatChronicleEvent(skip, "runner").title).toBe(
-      "Die Korp hat Employee Empowerment übersprungen.",
+      "Die Korp: auf das zusätzliche Ziehen durch Stärkung der Belegschaft verzichtet.",
     );
     expect(formatChronicleEvent(action, "runner").title).toBe(
       "Die Korp hat Employee Empowerment genutzt und 2 Karten gezogen.",
