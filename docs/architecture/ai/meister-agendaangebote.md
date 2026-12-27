@@ -216,3 +216,71 @@ node --import tsx scripts/meister-angebot/d1a.mts check early-2
 
 Zum erneuten Aufzeichnen `run` mit einem freien Namen verwenden.
 Die ursprünglichen elf H-Kontrollen aus 8.1 bleiben die Grundlage.
+
+## 8.5 · Wann verdrängt der Schutz von HQ eine Agenda?
+
+**Entscheidung.** P3 bleibt bestehen. In 7/4 sperrt die Priorität den
+direkten Vergleich des ersten Klicks. Die Corp baut dieselbe Agenda
+im selben Zug in dasselbe Fort ein. Eine entgangene Nutzung des zweiten
+Klicks ist plausibel. Das ist der einzige solche Fall der acht Starts.
+Ob eine andere Wahl die Partie verbessert, bleibt offen.
+
+Die [Gegenprobe](../../../scripts/meister-angebot/central.mts) spielt die
+ersten sieben Befehle mit Replay nach. Beide P3-Wege erfüllen die einzige
+Pflicht. Die vorausgewählte Linie sieht nach dem ICE-Einbau Geld vor.
+Beim nächsten Klick prüft H neu und baut stattdessen die Agenda ein.
+Genau diese beiden Entscheidungen sind auch mit D1a identisch.
+Im Gegenfall 2/132 bleibt die unmittelbare Verlustgefahr
+(`terminal_central`, P2) maßgeblich. Die Corp zieht für den HQ-Schutz.
+Die native Gegenprobe in 8.2 trennt den möglichen Sieg des Runners von
+der gewöhnlichen Sicherung.
+
+### Schutz und entgangene Handlung
+
+*Entrapment* kostet zwei Credits für Rez. Es kann einen Run für zwei
+weitere Credits umlenken. Die Engine-Auskunft weist keinen direkten
+Stopp aus. C2 lässt den Zugriff auf HQ bei 1. Das alleinige Auslegen des
+ICE lässt anteilig mehr Agenden in HQ zurück. Die bedingte Exposition
+steigt gegenüber Abwarten von 5,6 auf 7. Mit der Agenda in r1 werden
+zwei Credits für deren Schutz benötigt. Der Zugriff auf r1 fällt dort
+auf 0. Die Obergrenze von zehn zugänglichen Punkten lässt in allen
+vier verglichenen Endstellungen einen Diebstahlsieg zu. Sie sagt
+weder einen Sieg noch die Wahl eines bestimmten Runs voraus.
+
+| Erster und zweiter Klick | Guthaben | Für Fortschritt gebunden | Gemeinsame Rez-Kosten | Exposition | Linearer Wert |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| ICE vor HQ, Agenda in r1 wie gespielt | 5 | 3 | 2 | 5,33 | +17,47 |
+| Agenda in r1, ICE vor HQ | 5 | 3 | 2 | 5,33 | +17,47 |
+| Agenda in r1, Grundgeld | 6 | 3 | 2 | 5 | +21,80 |
+| Agenda in r1, Fortschritt | 4 | 2 | 2 | 5 | +21,80 |
+
+Der Versuch bewertet nur die von der Engine projizierten Endstellungen
+mit dieser Agenda in r1 und unverändertem Ziel des HQ-Schutzes, soweit
+ICE hinzukommt. Die beiden Rechnungen mit früher und später Prüfung
+der Fortschrittsreserve stimmen bei Rez, Exposition, Obergrenze und
+Sieggefahr überein. Alle vier erlauben die Wertung im nächsten Zug.
+Ein anderes Ziel illustriert die Grenze. Nach zusätzlichem ICE vor r1
+bleiben vier Credits bei drei gebundenen. Der gemeinsame Schutz entfällt,
+die Exposition steigt auf 7. Dieser Weg hat keinen belegten Wertungszeitplan
+und erhält keinen Preis.
+
+Die umgekehrte Reihenfolge allein bringt keinen Vorteil. Je Erstbefehl
+zählt nur das beste vergleichbare Ende. Der Vorsprung von 4,33 Einheiten
+für den sofortigen Einbau mit Geld oder Fortschritt stammt aus der
+geringeren Exposition. Die Werte stammen aus der getrennten Gegenrechnung.
+Der laufende Planer vergleicht diese Enden bei 7/4 nicht. Seine
+Restzugsuche aus 8.1 setzt am Einbau eine Beobachtungsgrenze.
+Eine freie Wahl zweier von H bewerteter Befehle wie in
+[9.1](meister-gegenwege.md) fehlt damit. Für eine Änderung von D2 oder
+eine kombinierte Spielvariante mit D1a fehlt ein weiterer Fall mit
+nachgewiesenem Schutz und tatsächlich entfallendem Einbau. Ein ICE
+in der First-Blood-Liste belegt weder seine Finanzierung noch seinen
+Nutzen an diesem Ort.
+
+Der private Beleg `Angebot/protection-1.json` bindet die H-Kontrollen
+für 7 und 2 und die D1a-Probe `early-2-7`. Für eine erneute Berechnung
+ohne neue Datei genügt der folgende Aufruf.
+
+```powershell
+node --import tsx scripts/meister-angebot/central.mts
+```
