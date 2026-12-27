@@ -30,7 +30,7 @@ import {
   knownInstallRouteHasUsefulEffectBlockedByFunding,
 } from "./corp-defense-domain-signals";
 import {
-  corpIceInstallHasCurrentCompleteRezQuote,
+  currentCorpIceStagingQuote,
   readCorpIceInstallFacts,
 } from "./ice-install-facts";
 import type { CorpCorePlanDomain } from "../../plans/corp-core-plan-contracts";
@@ -313,7 +313,13 @@ export function corpScoreProtectionStagingInstallSignal(
   allCandidates: readonly ActionSemanticCandidate[],
   centralAllocation: CorpCorePlanDomain["centralDefenseAllocation"],
 ):
-  | Extract<CorpDefenseSignal, { kind: "score_protection_staging_install" }>
+  | {
+      signal: Extract<
+        CorpDefenseSignal,
+        { kind: "score_protection_staging_install" }
+      >;
+      totalCredits: number;
+    }
   | undefined {
   const need = project.protectionNeed;
   const serverId = project.serverId;
@@ -360,9 +366,9 @@ export function corpScoreProtectionStagingInstallSignal(
   const definition = planningCardFactsByDefinitionId(
     candidate.sourceDefinitionId,
   );
-  const action = input.legalActions.find(
-    (a) => a.actionId === candidate.actionId,
-  );
+  const quote = currentCorpIceStagingQuote(input, candidate, serverId);
+  if (!quote) return undefined;
+  const { action, installCredits, installClicks } = quote;
   const concealedRig = scan.boundedInstallPreparations.some(
     (entry) => entry.actionId === candidate.actionId && entry.concealedRig,
   );
@@ -438,37 +444,6 @@ export function corpScoreProtectionStagingInstallSignal(
       return undefined;
     }
   }
-  if (
-    !actionMatchesCurrentDecision(input, action) ||
-    action.type !== "install_card" ||
-    action.source !== candidate.sourceCardInstanceId ||
-    action.payload?.placement !== "ice" ||
-    action.payload.serverId !== serverId ||
-    action.targetRequirements.length > 0 ||
-    (action.choiceRequirements?.length ?? 0) > 0 ||
-    (concealedRig &&
-      !corpIceInstallHasCurrentCompleteRezQuote(
-        input,
-        action,
-        candidate.sourceCardInstanceId,
-        serverId,
-      ))
-  ) {
-    return undefined;
-  }
-  const totalClicks = actionClickCost(action);
-  const totalCredits = actionCreditCost(action);
-  if (
-    totalClicks !== 1 ||
-    !Number.isSafeInteger(totalCredits) ||
-    totalCredits < 0 ||
-    totalCredits > input.playerView.own.credits ||
-    candidate.costProfile.clickCost !== totalClicks ||
-    candidate.costProfile.creditCost !== totalCredits ||
-    candidate.costProfile.additionalCosts.length > 0
-  ) {
-    return undefined;
-  }
   if (!corpScoreProtectionStagingPairFitsCurrentTurn(input, project, action)) {
     return undefined;
   }
@@ -478,8 +453,8 @@ export function corpScoreProtectionStagingInstallSignal(
     corpSpendConsumesKnownCentralRezReserve(
       input,
       centralAllocation,
-      input.playerView.own.credits - totalCredits,
-      input.playerView.own.clicks - totalClicks,
+      input.playerView.own.credits - installCredits,
+      input.playerView.own.clicks - installClicks,
     )
   ) {
     return undefined;
@@ -545,22 +520,25 @@ export function corpScoreProtectionStagingInstallSignal(
         remainingAdvancementClicks,
       });
   return {
-    kind: "score_protection_staging_install",
-    defenseId: `score-protection-staging-install:${project.projectId}:${candidate.actionId}`,
-    serverId,
-    phase: "install_ice",
-    parentProjectId: project.projectId,
-    parentNeedId: need.needId,
-    delegatedPriorityClass: corpScorePriorityClass(project),
-    actionId: candidate.actionId,
-    sourceCardInstanceId: candidate.sourceCardInstanceId,
-    sourceDefinitionId: candidate.sourceDefinitionId,
-    ...(!rushRisk || rushRisk.reason === "unmodeled_access_path"
-      ? { developmentRisk: "unmodeled_access_path" as const }
-      : {}),
-    evidenceCode: rushRisk
-      ? `score_protection_staging_install:${project.projectId}:${serverId}:development_risk_${rushRisk.reason}`
-      : `score_protection_staging_install:${project.projectId}:${serverId}:concealed_rig_access_unknown`,
+    totalCredits: quote.totalCredits,
+    signal: {
+      kind: "score_protection_staging_install",
+      defenseId: `score-protection-staging-install:${project.projectId}:${candidate.actionId}`,
+      serverId,
+      phase: "install_ice",
+      parentProjectId: project.projectId,
+      parentNeedId: need.needId,
+      delegatedPriorityClass: corpScorePriorityClass(project),
+      actionId: candidate.actionId,
+      sourceCardInstanceId: candidate.sourceCardInstanceId,
+      sourceDefinitionId: candidate.sourceDefinitionId,
+      ...(!rushRisk || rushRisk.reason === "unmodeled_access_path"
+        ? { developmentRisk: "unmodeled_access_path" as const }
+        : {}),
+      evidenceCode: rushRisk
+        ? `score_protection_staging_install:${project.projectId}:${serverId}:development_risk_${rushRisk.reason}`
+        : `score_protection_staging_install:${project.projectId}:${serverId}:concealed_rig_access_unknown`,
+    },
   };
 }
 

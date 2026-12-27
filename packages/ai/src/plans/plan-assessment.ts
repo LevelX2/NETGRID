@@ -143,7 +143,7 @@ export type ValidatedPlanAssessment = PlanAssessment & {
   };
 };
 
-const PRIORITY_RANK: Record<PriorityClass, number> = {
+export const PLAN_PRIORITY_RANK: Readonly<Record<PriorityClass, number>> = {
   P1: 1,
   P2: 2,
   P3: 3,
@@ -397,8 +397,8 @@ export function compareValidatedPlanAssessments(
   right: ValidatedPlanAssessment,
 ): number {
   return (
-    PRIORITY_RANK[left.priorityValidation.effectiveClass] -
-      PRIORITY_RANK[right.priorityValidation.effectiveClass] ||
+    PLAN_PRIORITY_RANK[left.priorityValidation.effectiveClass] -
+      PLAN_PRIORITY_RANK[right.priorityValidation.effectiveClass] ||
     right.withinClassValue - left.withinClassValue ||
     continuityValue(right.continuity) - continuityValue(left.continuity)
   );

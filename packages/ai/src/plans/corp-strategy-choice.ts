@@ -1,3 +1,5 @@
+import { currentLegalActionsById } from "../actions/current-legal-action";
+import { visibleOwnCardByInstanceId } from "../runtime/runner-action-source-facts";
 import { centralCover } from "./corp-position-tie";
 import { basicCreditPurpose, fundedCard } from "./corp-funding-orders";
 import { observeHead, observeLine } from "./corp-decision-observation";
@@ -224,6 +226,7 @@ function strategicPurpose(x: ReturnType<typeof describeStrategyLine>) {
       : null,
     o.hand?.phase,
     o.defense?.phase,
+    o.provider === "defense" && o.installation ? x.binding.action : null,
     o.economy,
     o.remote?.phase,
     o.funding?.target,
@@ -528,6 +531,7 @@ export function compareCorpStrategies(
     }
   >();
   const distinct = new Map<string, typeof reference>();
+  const layers = new Map<string, (number | undefined)[]>();
   for (const item of alternatives.values()) {
     let key = JSON.stringify(item.option);
     if (portfolio && !restriction && alternatives.size > 1) {
@@ -539,6 +543,24 @@ export function compareCorpStrategies(
       };
       known.set(item, extra);
       key = JSON.stringify({ ...item.option, ...extra });
+    }
+    // Same price does not establish interchangeable ICE. Compare known HQ
+    // copies privately. Never add card IDs to strategic features or sort by ID.
+    if (item.option.provider === "defense" && item.option.installation) {
+      const source = currentLegalActionsById(input).get(
+        item.binding.action,
+      )?.source;
+      const definition = source
+        ? visibleOwnCardByInstanceId(input, source)?.definitionId
+        : undefined;
+      const group = layers.get(key) ?? [];
+      const copy = definition === undefined ? -1 : group.indexOf(definition);
+      if (copy === -1) {
+        group.push(definition);
+        layers.set(key, group);
+      }
+      const index = copy === -1 ? group.length - 1 : copy;
+      if (index > 0) key += "#layer" + index;
     }
     // Keep an exact requested binding when two different physical cards
     // have identical public strategy features. No identifier reaches facts.

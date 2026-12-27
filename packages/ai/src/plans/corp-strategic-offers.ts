@@ -270,6 +270,15 @@ function details(
         ? {
             phase: defense.phase,
             kind: defense.kind,
+            ...(defense.kind === "generic" && defense.centralPair
+              ? {
+                  centralPair: {
+                    reserved: defense.centralPair.credits,
+                    target: defense.centralPair.target,
+                    gap: defense.centralPair.gap,
+                  },
+                }
+              : {}),
             pressure:
               defense.kind === "generic"
                 ? (defense.centralPressure ?? null)

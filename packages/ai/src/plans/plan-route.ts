@@ -72,6 +72,8 @@ export type PlanRouteCandidate = {
   candidate: ActionSemanticCandidate;
   sourceRoles?: readonly string[];
   stepValue: number;
+  /** Owner order within equal steps. Never added to turn utility. */
+  bindingPreference?: number;
 };
 
 export type BindPlanRouteParams = {
@@ -357,6 +359,9 @@ export function comparePlanRouteCandidates(
 ): number {
   const valueComparison = right.stepValue - left.stepValue;
   if (valueComparison !== 0) return valueComparison;
+  const preference =
+    (right.bindingPreference ?? 0) - (left.bindingPreference ?? 0);
+  if (preference !== 0) return preference;
   if (semanticallyEquivalentCardCopies(left.candidate, right.candidate)) {
     const sourceComparison = left.candidate.sourceCardInstanceId!.localeCompare(
       right.candidate.sourceCardInstanceId!,

@@ -26,6 +26,14 @@ export function exactCostDimension(
   return { status: "known", value, explicit };
 }
 
+export function legalActionResourceCost(
+  action: LegalAction,
+  resource: "credits" | "clicks",
+): number | undefined {
+  const quote = exactCostDimension(action, resource);
+  return quote.status === "known" ? quote.value : undefined;
+}
+
 export function actionClickCost(action: LegalAction): number {
   return literalActionCost(action, "clicks");
 }

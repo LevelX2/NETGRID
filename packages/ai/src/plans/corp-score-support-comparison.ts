@@ -1,6 +1,12 @@
 import type { AiDecisionInput } from "@netgrid/shared";
+import type { CorpScoreProjectSignal } from "./corp-score-contracts";
+import { protectedScoreWindowBeforeStaging } from "./corp-score-install-timing";
+import { actionClickCost, actionCreditCost } from "../runtime/action-cost";
 import { readCorpActionRiskProjection } from "../corp/defense/corp-action-risk-projection";
-import { actionMatchesCurrentDecision } from "../actions/current-legal-action";
+import {
+  actionMatchesCurrentDecision,
+  currentLegalActionsById,
+} from "../actions/current-legal-action";
 import type { CorpFundingOrder } from "./corp-funding-orders";
 import type { CorpProtectionDecision } from "./corp-protection-allocation";
 import type { CorpDefenseSignal } from "./corp-defense-contracts";
@@ -174,6 +180,8 @@ export function compareCorpScoreSupport(
   heads: readonly TurnPlanningHeadCandidate[],
   funding: ReadonlyMap<string, CorpFundingOrder>,
   defenses: readonly CorpDefenseSignal[],
+  input: AiDecisionInput,
+  projects: readonly CorpScoreProjectSignal[],
 ) {
   const first = search.lines.find((l) => l.lineId === search.selectedLineId);
   if (
@@ -208,12 +216,61 @@ export function compareCorpScoreSupport(
     const other = heads.find(
       (h) => h.candidateId === line.steps[0]?.candidateId,
     );
-    if (!other || compareTurnLinePriorities(first, line) !== 0) return;
+    if (!other) return;
     if (
       other.rootPlanInstanceId === head.rootPlanInstanceId &&
-      other.currentBinding.actionId === stage.actionId
+      other.executorParentNeedId === stage.parentNeedId &&
+      other.moduleId === "corp.defend_servers"
     )
       continue;
+    if (compareTurnLinePriorities(first, line) !== 0) return;
+    if (
+      other.moduleId === "corp.score_agenda" &&
+      other.rootPlanModuleId === "corp.score_agenda" &&
+      other.priorityClass === "P4" &&
+      other.currentBinding.stateVersion === input.playerView.stateVersion &&
+      head.currentBinding.stateVersion === other.currentBinding.stateVersion &&
+      samePlanObligations(first, line, true)
+    ) {
+      const project = projects.find(
+        (p) => p.projectId === other.rootPlanDedupeKey,
+      );
+      const parent = projects.find(
+        (p) => p.projectId === stage.parentProjectId,
+      );
+      const ice = currentLegalActionsById(input).get(stage.actionId);
+      if (
+        !project ||
+        !parent ||
+        project.agendaInstanceId === parent.agendaInstanceId ||
+        !ice ||
+        ice.source !== stage.sourceCardInstanceId ||
+        ice.payload?.serverId !== stage.serverId
+      )
+        return;
+      const installCredits = actionCreditCost(ice);
+      const window = protectedScoreWindowBeforeStaging(
+        input,
+        project,
+        other.currentBinding.actionId,
+        { installClicks: actionClickCost(ice), installCredits },
+      );
+      if (!window) return;
+      return {
+        lineId: line.lineId,
+        comparison: {
+          reason: "protected_score_reserve_before_staging" as const,
+          proposed: head.candidateId,
+          stagedProject: stage.parentProjectId,
+          stagedNeed: stage.parentNeedId,
+          ice: stage.sourceCardInstanceId,
+          fort: stage.serverId,
+          selected: other.candidateId,
+          installCredits,
+          ...window,
+        },
+      };
+    }
     const order = funding.get(other.candidateId);
     if (
       other.moduleId !== "corp.economy" ||

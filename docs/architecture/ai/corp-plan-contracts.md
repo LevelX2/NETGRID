@@ -3020,18 +3020,49 @@ fremde oder veraltete Bindungen bleiben strenge Fehler. Die nativen
 Rez-Varianten und ihre Known-/Unknown-Gegenfälle liegen in
 `runtime/corp-exact-ice-rez-route.test.ts`.
 
+### Schutzvarianten und Wechsel des Wertungsprojekts
+
+Für den gewählten Schutzauftrag liefert die Verteidigung alle ausführbaren
+wirksamen Einbauten an diesem Ort. Fehlt ein solcher Einbau, bleiben die
+zulässigen Vorbereitungen vergleichbar. Die Summe aus Einbau und eigener
+Aktivierung ordnet diese Vorbereitungen. Sie sagt noch nichts darüber aus,
+welche weiteren Schichten der Runner durchbrechen kann. Die Zugplanung
+bindet jede Alternative an Elternplan, Bedarf, Karte und tatsächliches Fort.
+Derselbe Ort steht in den Konfliktschlüsseln und im Entscheidungsnachweis.
+Die Strategie darf gleiche Befehle und gleichwertige Kopien zusammenfassen.
+Verschiedene ICE mit demselben Preis können sich in ihrer Wirkung unterscheiden.
+
+Nach einer Vorbereitung prüft die Corp den Auftrag erneut. Beim Vergleich
+gleichrangiger P4-Wege berücksichtigt die
+[gemeinsame Planung](../../../packages/ai/src/plans/corp-score-support-comparison.ts)
+den direkten, geschützten Einbau einer anderen Agenda, wenn die Vorbereitung
+deren bedingte Wertungsreserve unterschreiten würde und bis zur nächsten
+Wertung kein freier Klick bleibt. Maßgeblich sind die aktuellen Kosten,
+der Schutz und das Zeitfenster der jeweils betrachteten Agenda.
+Ein später dringender Schutz vor Diebstahl behält seinen Vorrang.
+
+H vergleicht bei vollständiger Zugvorschau die in den Varianten tatsächlich
+erreichten Agenda-Einbauten. Von den im jeweiligen Endzustand noch in HQ
+gehaltenen Agenda-Kopien zählt nur die beste einzelne Wertungschance.
+Unvollständige Runner-Fenster bleiben offen. Die
+[nativen Gegenproben](../../../packages/ai/src/simulation/corp-defense-alternatives.native.test.ts)
+prüfen den Weg bis in die Strategieangebote von Oldboy und H.
+
 ### Gemeinsames Budget für zwei Zentralen
 
-Bei freier P3-Deckung der noch leeren Zentrale ohne eigenen Druck kann
+Beim Einbau vor einer leeren Zentrale kann
 [Defense](../../../packages/ai/src/corp/defense/corp-defense-domain-signals.ts)
-einen aktuellen Anspruch für die andere, materiell gefährdete Zentrale
-mitführen. Das erfordert eine konkrete unrezzte Kopie mit festem, voll
+einen aktuellen Anspruch der anderen, materiell gefährdeten Zentrale
+mitführen. Das gilt bei freier P3-Deckung ohne eigenen Druck und bei
+materiellem Druck auf beide Zentralen, auch wenn der bevorzugte Ort wechselt.
+Das erfordert eine konkrete unrezzte Kopie mit festem, voll
 belegtem Preis und einen einzeln finanzierbaren, wirksamen Einbau. Der
 zusätzliche Bedarf ergibt sich aus Einbau, Rez, geschützter Reserve und
 dem bereits gebundenen Preis der ersten Zentrale. Die individuellen
 Engine-Projektionen verwenden den tatsächlichen Kontostand. Die gemeinsame
-Rechnung beschreibt die verfügbare Liquidität vor den Runs. Jeder Rez
-wird in seinem eigenen Fenster erneut geprüft.
+Rechnung weist den Bedarf beider Orte und die verbleibende Lücke aus.
+Bei einer Lücke bleibt der Anspruch für die erste Zentrale erkennbar.
+Jede Aktivierung wird in ihrem eigenen Zeitfenster erneut geprüft.
 
 Nur ein garantierter, frei nutzbarer Ertrag ohne Ziehen, der nach Schulden
 den Fehlbetrag schließt und die Einbauzeit lässt, kann diesen gemeinsamen

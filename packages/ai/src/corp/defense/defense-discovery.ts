@@ -1,3 +1,4 @@
+import { knownExactInstallRouteCreditCost } from "./ice-install-facts";
 import { markerOrderSignals } from "./marker-order";
 import {
   visibleCorpIceDefenseProfile,
@@ -1451,53 +1452,36 @@ export function buildCorpDefenseProtectionSignals({
           runnerAccessSuccessProbability:
             projection.after.protection.runnerAccessSuccessProbability,
           totalInstallAndRezCredits:
-            projection.installCredits +
-            projection.selectedRezCosts.reduce(
-              (sum, selected) => sum + selected.credits,
-              0,
-            ),
+            knownExactInstallRouteCreditCost(projection),
           projection,
           evidenceCode: `score_protection_${projection.effect}:${project.projectId}:${projection.targetServerId}`,
         })),
       );
       break;
     }
-    const stagingInstallSignal = candidates
-      .flatMap((candidate) => {
-        const signal = corpScoreProtectionStagingInstallSignal(
-          input,
-          candidate,
-          project,
-          scan,
-          candidates,
-          centralDefenseAllocation,
-        );
-        if (!signal) return [];
-        const action = input.legalActions.find(
-          (legalAction) => legalAction.actionId === signal.actionId,
-        );
-        const installCreditCost =
-          action?.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0) ??
-          Number.MAX_SAFE_INTEGER;
-        const rezCreditCost =
-          action?.payload?.postInstallRezQuoteComplete === true &&
-          typeof action.payload.postInstallRezQuoteFinalCredits === "number"
-            ? action.payload.postInstallRezQuoteFinalCredits
-            : Number.MAX_SAFE_INTEGER;
-        return [
-          {
-            signal,
-            totalStagingCreditCost: installCreditCost + rezCreditCost,
-          },
-        ];
-      })
+    // Rank within this one delegated need. Price cannot prove that two ICE
+    // have interchangeable effects on the runner or future scoring windows.
+    const staging = candidates
+      .flatMap(
+        (candidate) =>
+          corpScoreProtectionStagingInstallSignal(
+            input,
+            candidate,
+            project,
+            scan,
+            candidates,
+            centralDefenseAllocation,
+          ) ?? [],
+      )
       .sort(
         (left, right) =>
-          left.totalStagingCreditCost - right.totalStagingCreditCost ||
+          left.totalCredits - right.totalCredits ||
           technicalIdCompare(left.signal.actionId, right.signal.actionId),
-      )[0]?.signal;
-    if (stagingInstallSignal) {
-      selectedScoreProtectionSignals.push(stagingInstallSignal);
+      );
+    if (staging.length > 0) {
+      selectedScoreProtectionSignals.push(
+        ...staging.map(({ signal }) => signal),
+      );
       break;
     }
     const protectionNeed = project.protectionNeed;
