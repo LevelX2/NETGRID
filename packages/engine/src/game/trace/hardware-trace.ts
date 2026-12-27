@@ -1,14 +1,13 @@
 import type {
   CardDefinitionId, CardInstanceId, GameState, LegalAction, PublicEventPayload,
 } from "@netgrid/shared";
-import { definitionFor } from "../state/card-server-lookup";
+import { programsOnTargets, type HostedProgram } from "../state/hosted-programs";
 
 type Continuation = NonNullable<GameState["pendingTraceHardwareWreckerContinuation"]>;
 type Receipt = NonNullable<PublicEventPayload["traceHardware"]>;
 
 // The action can be resumed on a different choice. Only the resolving
 // transition receives a result. An outstanding hit travels on its packet.
-type HostedProgram = { id: CardInstanceId; cardDefinitionId: CardDefinitionId | null };
 type HardwareTransition = {
   receipt?: Receipt;
   programs?: HostedProgram[];
@@ -21,17 +20,7 @@ const receipts = new WeakMap<GameState, HardwareTransition>();
 export function beginTraceHardwareTrash(state: GameState) {
   const pending = state.pendingTraceHardwareWreckerContinuation;
   if (pending?.stage !== "trash_prevention") return;
-  const programs: HostedProgram[] = [];
-  for (const card of Object.values(state.cardInstances)) {
-    if (!card.hostedOn) continue;
-    const zone = card.zone;
-    if (zone.zone !== "rig" && !(zone.zone === "set_aside" && zone.visibility === "public")) continue;
-    let host: CardInstanceId | undefined = card.hostedOn;
-    while (host && host !== pending.targetHardwareId) host = state.cardInstances[host]!.hostedOn;
-    if (host !== pending.targetHardwareId) continue;
-    if (!card.installedAsRunnerProgram && definitionFor(state, card.instanceId).type !== "program") continue;
-    programs.push({ id: card.instanceId, cardDefinitionId: card.faceup ? card.definitionId : null });
-  }
+  const programs = programsOnTargets(state, new Set([pending.targetHardwareId]));
   receipts.set(state, { programs });
 }
 

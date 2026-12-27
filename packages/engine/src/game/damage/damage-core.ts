@@ -1,3 +1,4 @@
+import { accessRigProtection } from "../access/rig-trash-receipt";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import { openRemainingDamageWindows } from "./after-replacement";
 import { runnerHardwareTrashReplacement } from "../install/runner-hardware-trash-replacement";
@@ -185,6 +186,15 @@ export function openRunnerInstalledTrashPreventionWindow(
       : undefined,
   );
   if (typeof source === "object") event.traceHardwareOrigin = source;
+  if (typeof source === "number") {
+    const origin = accessRigProtection(state, source);
+    if (origin) {
+      event.accessRigTrashOrigin = origin;
+      const hidden = [...installedTargets, ...simultaneousProgramTargets]
+        .filter(id => !state.cardInstances[id]!.faceup);
+      if (hidden.length) event.concealedRigTrashTargets = [...new Set(hidden)];
+    }
+  }
   if (typeof legalAction.payload?.accessTrashUsesAdvancement === "boolean")
     event.payload.accessTrashUsesAdvancement =
       legalAction.payload.accessTrashUsesAdvancement;

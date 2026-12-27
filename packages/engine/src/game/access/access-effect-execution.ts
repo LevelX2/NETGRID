@@ -1,3 +1,4 @@
+import { accessRigOrigin, captureRigTrash, recordAccessRigTrash } from "./rig-trash-receipt";
 import { accessSourceActive } from "./access-source-activation";
 import { suspendDamageCaller } from "../../mechanics/suspend-damage-caller";
 import { isCapturingDamageForQuote } from "../action-quote-projection";
@@ -1207,6 +1208,7 @@ export function executeCardImplementationAccessEffectStep(
       }
       trashInstalledRunnerHardwareAndProgramsForAccessEffect(
         host,
+        cardId,
         definition,
         step.hardwareAmount,
         step.programAmount,
@@ -1464,10 +1466,15 @@ export function startInstalledRunnerHardwareAndProgramTrashChoice(
     shockTreatmentProgramChoiceOpened: true,
     eligibleProgramCount: programCandidates.length,
   };
+  recordAccessRigTrash(host.state, {
+    ...accessRigOrigin(host.state, cardId), step: "choosePrograms", count: selections,
+    hardwareCount: runnerInstalledTrashCandidatesForAccessEffect(host, "hardware").length,
+  });
 }
 
 export function trashInstalledRunnerHardwareAndProgramsForAccessEffect(
   host: AccessEffectHandlerHost,
+  sourceId: CardInstanceId,
   sourceDefinition: CardDefinition,
   hardwareAmount: "all",
   programAmount: number,
@@ -1486,7 +1493,9 @@ export function trashInstalledRunnerHardwareAndProgramsForAccessEffect(
       Math.max(0, Math.floor(programAmount)),
     )) as readonly CardInstanceId[];
   const selectedTargetIds = [...hardwareTargets, ...programTargets];
+  const origin = accessRigOrigin(host.state, sourceId);
   if (selectedTargetIds.length === 0) {
+    recordAccessRigTrash(host.state, { ...origin, step: "resolved", lost: [] });
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       hiddenZoneAction: "v1919_access_ambush_no_target",
@@ -1497,6 +1506,7 @@ export function trashInstalledRunnerHardwareAndProgramsForAccessEffect(
     };
     return;
   }
+  recordAccessRigTrash(host.state, { ...origin, step: "protection" });
   if (
     host.trash.openRunnerInstalledTrashPreventionWindow(
       selectedTargetIds,
@@ -1504,9 +1514,11 @@ export function trashInstalledRunnerHardwareAndProgramsForAccessEffect(
     )
   )
     return;
+  const recordLosses = captureRigTrash(host.state, origin, selectedTargetIds);
   for (const targetId of selectedTargetIds) {
     host.trash.trashRunnerInstalledCardToHeap(targetId);
   }
+  recordLosses();
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
     targetTrashCount: selectedTargetIds.length,

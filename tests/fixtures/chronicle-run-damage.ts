@@ -1,10 +1,11 @@
 import {
-  MECHANIC_SMOKE_GAMES, toRunnerTurn, installRunnerHardwareForTest, installRunnerResourceForTest,
+  MECHANIC_SMOKE_GAMES, toRunnerTurn, installRunnerHardwareForTest, installRunnerProgramForTest, installRunnerResourceForTest,
   putCorpIceOnServer, setCardCounterForTest, applyChoice, applyChoices, apply, toCorpTurnFromRunnerMain,
 } from "../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { addCorpCardToHqForTest, addRezzedCorpRootForTest } from "../../packages/engine/src/test-fixtures/index-test-helpers";
 import { removeFromAllZones } from "../../packages/engine/src/game/state/zone-mutation";
-import { dualDecks } from "../chrysalid-matrix/tenebrum-roundhouse/fixture";
+import { getLegalActions } from "../../packages/engine/src/index";
+import { dualDecks, roundhouseStart } from "../chrysalid-matrix/tenebrum-roundhouse/fixture";
 import { addRunnerHandCard } from "../cards/electronic-interference/fixture";
 import { boostRun } from "../cards/celeritine-booster/fixture";
 import { basicInjectionRun, celeritineAutoInjectFixture } from "../cards/celeritine-auto-inject/fixture";
@@ -89,6 +90,92 @@ export function jukeboxTrace(
   const paid = applyChoice(selecting, "runner", "imp");
   const result = insured ? applyChoice(paid, "runner", "pass") : paid;
   return { initial, chosen, paid, result };
+}
+
+function accessRig(initial: ReturnType<typeof roundhouseStart>["state"]) {
+  let state = apply(initial, "runner", a => a.type === "start_run" && a.payload?.serverId === "r1");
+  while (!state.pendingChoice && getLegalActions(state, state.activeSide).some(a =>
+      a.type === "continue_run" || a.type === "decline_rez"))
+    state = apply(state, state.activeSide, a => a.type === "continue_run" || a.type === "decline_rez");
+  return apply(state, "runner", a => a.type === "access_card");
+}
+
+export function rigTrashJukebox(concealed: boolean) {
+  const { state } = roundhouseStart({ removal: true });
+  state.runner.credits = 40;
+  addRunnerHandCard(state, "jukebox", 1052);
+  const host = installRunnerHardwareForTest(state, 1052);
+  addRunnerHandCard(state, "guest", 257);
+  const initial = apply(state, "runner", a => a.type === "install_card" && a.source === "guest" &&
+    a.payload?.hostOnCardId === host);
+  if (concealed) initial.cardInstances.guest!.faceup = false;
+  return { initial, result: accessRig(initial) };
+}
+
+export function rigTrashBackupWithChild(concealed: boolean) {
+  const { state } = roundhouseStart({ removal: true });
+  state.runner.credits = 40;
+  addRunnerHandCard(state, "drive", 343);
+  installRunnerHardwareForTest(state, 343);
+  addRunnerHandCard(state, "imp", 245);
+  addRunnerHandCard(state, "child", 257);
+  const imp = apply(state, "runner", a => a.type === "install_card" && a.source === "imp" && !a.payload?.hostOnCardId);
+  const initial = apply(imp, "runner", a => a.type === "install_card" && a.source === "child" &&
+    a.payload?.hostOnCardId === "imp");
+  if (concealed) initial.cardInstances.imp!.faceup = false;
+  const accessed = accessRig(initial);
+  const using = accessed.pendingChoice!.options.find(o => o.id !== "pass")!;
+  const choosing = applyChoice(accessed, "runner", using.id);
+  return { initial, result: applyChoice(choosing, "runner", "imp") };
+}
+
+export function rigTrashHostedProgram(mode: "direct" | "pass" | "protected" | "backup", concealed = false) {
+  const { state: initial } = roundhouseStart({ removal: true });
+  initial.runner.credits = 40;
+  const one = installRunnerProgramForTest(initial, 257);
+  const drive = mode === "backup";
+  addRunnerHandCard(initial, "host", drive ? 343 : 197);
+  const host = installRunnerHardwareForTest(initial, drive ? 343 : 197);
+  const programs = [one];
+  let ready = initial;
+  if (!drive) {
+    programs.push(installRunnerProgramForTest(initial, 271));
+    if (mode !== "direct") {
+      addRunnerHandCard(initial, "policy", 398);
+      installRunnerResourceForTest(initial, 398);
+    }
+    addRunnerHandCard(initial, "guest", 248);
+    ready = apply(initial, "runner", a => a.type === "install_card" && a.source === "guest" &&
+      a.payload?.hostOnCardId === host);
+  }
+  if (concealed) ready.cardInstances[drive ? one : "guest"]!.faceup = false;
+  const accessed = accessRig(ready);
+  const selected = drive ? accessed : applyChoices(accessed, "corp",
+    programs.map(id => accessed.pendingChoice!.options.find(o => o.value === id)!.id));
+  if (mode === "direct") return { initial, result: selected };
+  if (mode === "pass") return { initial, result: applyChoice(selected, "runner", "pass") };
+  const using = selected.pendingChoice!.options.find(o => o.id !== "pass")!;
+  const choosing = applyChoice(selected, "runner", using.id);
+  return { initial: concealed ? ready : initial, result: applyChoice(choosing, "runner", drive ? one : "guest") };
+}
+
+export function rigTrashAccess(
+  programs: number, decks: boolean, protection?: 1296 | 1298 | 398, tags = 4, concealed = false,
+) {
+  const { state: initial } = decks ? dualDecks(true) : roundhouseStart({ removal: true });
+  initial.runner.tags = tags;
+  const installed = [257, 271, 274].slice(0, programs).map(id => installRunnerProgramForTest(initial, id));
+  if (concealed) initial.cardInstances[installed[0]!]!.faceup = false;
+  if (protection) {
+    addRunnerHandCard(initial, "protection", protection);
+    installRunnerResourceForTest(initial, protection);
+  }
+  const accessed = accessRig(initial);
+  const selected = programs > 2 && tags >= 4 ? applyChoices(accessed, "corp",
+    [installed[2], installed[0]].map(id => accessed.pendingChoice!.options.find(o => o.value === id)!.id),
+  ) : accessed;
+  const result = protection === 398 ? applyChoice(selected, "runner", "pass") : selected;
+  return { initial, accessed, selected, result };
 }
 
 export function sharedDeckTargets(hostFirst: boolean, insured: boolean, copies: boolean) {

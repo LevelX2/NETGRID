@@ -220,6 +220,7 @@ export type {
   ReplacementEventType,
   ImminentEvent,
   TraceHardwareOrigin,
+  AccessRigTrashOrigin,
   EventModificationCandidate,
   EventModificationWindow,
   ReplacementCandidate,

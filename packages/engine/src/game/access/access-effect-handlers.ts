@@ -668,6 +668,7 @@ export function resolveShockTreatmentProgramChoice(
   delete host.state.pendingChoice;
   trashInstalledRunnerHardwareAndProgramsForAccessEffect(
     host,
+    sourceId,
     definition,
     step.hardwareAmount,
     step.programAmount,

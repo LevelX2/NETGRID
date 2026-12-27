@@ -4,7 +4,7 @@ import type { GameState } from "@netgrid/shared";
 import { expect, it } from "vitest";
 import { spendLimitSetup } from "../../../../tests/fixtures/chronicle-run-spend-limit";
 import { chronicleServerLabel } from "./model/chronicle-public-location";
-import { coreRunEnd, deckHostTrace, hardwareTrace, jukeboxTrace, mixedRepaymentDamage, programLostOnLaterRun, prototypeTrace, sharedDeckTargets, spinChipSelection, spinChipTrace } from "../../../../tests/fixtures/chronicle-run-damage";
+import { coreRunEnd, deckHostTrace, hardwareTrace, jukeboxTrace, mixedRepaymentDamage, programLostOnLaterRun, prototypeTrace, rigTrashAccess, rigTrashBackupWithChild, rigTrashHostedProgram, rigTrashJukebox, sharedDeckTargets, spinChipSelection, spinChipTrace } from "../../../../tests/fixtures/chronicle-run-damage";
 import { basicInjectionRun, celeritineAutoInjectFixture } from "../../../../tests/cards/celeritine-auto-inject/fixture";
 import { boostRun, celeritineBoosterFixture } from "../../../../tests/cards/celeritine-booster/fixture";
 import { apply, choose, offer } from "../../../../tests/maintenance-window/switchyard/fixture";
@@ -277,6 +277,155 @@ it("separates damage from each public source even when the advances settle in a 
     expect(rest).toEqual([impacts[1]]);
     expect(dismissDamageImpact(rest, impacts[0])).toBe(rest);
     expect(dismissDamageImpact(rest, impacts[1])).toEqual([]);
+  }
+});
+
+const accessSource = { sourceDefinitionId: 27, serverId: "r1" };
+const lostOnAccess = (type: "hardware" | "program", cardDefinitionId: number | null) =>
+  ({ type, cardDefinitionId, destination: "heap" });
+
+it.each([0, 1, 2, 3])("identifies hardware and program losses separately with %i installed programs", n => {
+  for (const decks of [false, true]) {
+    const { initial, result } = rigTrashAccess(n, decks);
+    const lost = [
+      ...(decks ? [1051, 1054].map(id => lostOnAccess("hardware", id)) : []),
+      ...(n === 3 ? [257, 274] : [257, 271].slice(0, n)).map(id => lostOnAccess("program", id)),
+    ];
+    for (const { events, end } of repaymentViews(initial, result)) {
+      if (n === 3) {
+        expect(events.at(-2)!.publicPayload.accessRigTrash).toEqual({
+          ...accessSource, step: "choosePrograms", count: 2, hardwareCount: decks ? 2 : 0,
+        });
+        expect(publicChronicleCardDefinitionIds(end)).not.toContain(271);
+      }
+      expect(end.publicPayload.accessRigTrash).toEqual({ ...accessSource, step: "resolved", lost });
+      expect(end.publicPayload.advancementCounterCount).toBeUndefined();
+    }
+  }
+});
+
+it("does not claim the rig was threatened below the tag threshold", () => {
+  const { initial, result } = rigTrashAccess(1, true, undefined, 3);
+  expect(result.runner.rig).toEqual(initial.runner.rig);
+  for (const { end } of repaymentViews(initial, result))
+    expect(end.publicPayload.accessRigTrash).toBeUndefined();
+});
+
+it.each([1296, 1298, 398] as const)("keeps the accessed source through hardware protection %i", protection => {
+  for (const n of [1, 3]) {
+    const { initial, result } = rigTrashAccess(n, true, protection);
+    const lost = [
+      ...(protection === 398 ? [1051, 1054].map(id => lostOnAccess("hardware", id)) : []),
+      ...(n === 3 ? [257, 274] : [257]).map(id => lostOnAccess("program", id)),
+    ];
+    for (const { events, end } of repaymentViews(initial, result)) {
+      if (protection === 398) {
+        expect(events.at(-2)!.publicPayload).toMatchObject({
+          trashPreventionCauseDefinitionId: 27,
+          accessRigTrash: { ...accessSource, step: "protection" },
+        });
+        expect(end.publicPayload.trashPreventionCauseDefinitionId).toBe(27);
+      }
+      expect(end.publicPayload.accessRigTrash).toEqual({ ...accessSource, step: "resolved", lost });
+    }
+  }
+});
+
+it.each([1051, 1054, 257])("keeps the protection of %i distinct from losses due to the accessed card", target => {
+  const { initial, selected } = rigTrashAccess(3, true, 398);
+  const option = selected.pendingChoice!.options.find(o => o.id !== "pass")!;
+  const picking = choose(selected, option.id);
+  const id = picking.pendingChoice!.options.find(o => picking.cardInstances[o.id]?.definitionId === target)!.id;
+  const result = choose(picking, id);
+  const lost = [
+    ...[1051, 1054].filter(d => d !== target).map(d => lostOnAccess("hardware", d)),
+    ...[257, 274].filter(d => d !== target).map(d => lostOnAccess("program", d)),
+  ];
+  for (const { events, end } of repaymentViews(initial, result)) {
+    expect(events.at(-2)!.publicPayload).toMatchObject({
+      accessRigTrash: { ...accessSource, step: "protection" },
+      eventModificationDecision: "select_targets", sourceDefinitionId: 398,
+      trashPreventionCauseDefinitionId: 27,
+    });
+    expect(end.publicPayload).toMatchObject({
+      sourceDefinitionId: 398, sourceTrashed: true, trashPreventionCauseDefinitionId: 27,
+      preventedPublicCardDefinitionIds: String(target),
+      accessRigTrash: { ...accessSource, step: "resolved", lost },
+    });
+    if (target === 1054) {
+      expect(result.runner.heap).toContain(id);
+      expect(end.publicPayload.deckHostDepartures![0]!.decks).toContainEqual({
+        cardDefinitionId: 1054, destination: "heap",
+      });
+    }
+  }
+});
+
+it.each(["direct", "pass", "protected", "backup"] as const)("tracks the lost hosted program on access (%s)", mode => {
+  const { initial, result } = rigTrashHostedProgram(mode);
+  const drive = mode === "backup";
+  const host = drive ? 343 : 197;
+  const guest = drive ? 257 : 248;
+  const lost = [lostOnAccess("hardware", host), {
+    ...lostOnAccess("program", guest), hostDefinitionId: host,
+  }, ...(drive ? [] : [257, 271].map(id => lostOnAccess("program", id)))];
+  expect(result.runner.heap.map(id => result.cardInstances[id]!.definitionId)).toContain(guest);
+  for (const { end } of repaymentViews(initial, result)) {
+    if (mode === "protected") expect(end.publicPayload.preventedPublicCardDefinitionIds).toBe("248");
+    if (drive) expect(end.publicPayload).toMatchObject({
+      sourceDefinitionId: 343, replacementDecision: "apply", replacementOutcome: "trash_destination_replaced",
+    });
+    expect(end.publicPayload.accessRigTrash).toEqual({ ...accessSource, step: "resolved", lost });
+  }
+});
+
+it.each([true, false])("keeps the visibility of the ordered program in every access effect (concealed %s)", concealed => {
+  const { initial, result } = rigTrashJukebox(concealed);
+  expect(result.runner.heap).toContain("guest");
+  for (const { end } of repaymentViews(initial, result)) {
+    expect(end.publicPayload.accessRigTrash).toEqual({ ...accessSource, step: "resolved", lost: [
+      lostOnAccess("hardware", 1052),
+      { ...lostOnAccess("program", concealed ? null : 257), hostDefinitionId: 1052 },
+    ] });
+    const named = end.publicPayload.resolvedEffects!.filter(e => e.reason === "ordered_program_trashed_with_host");
+    expect(named.map(e => e.cardDefinitionId)).toEqual(concealed ? [] : [257]);
+    if (concealed) expect(publicChronicleCardDefinitionIds(end)).not.toContain(257);
+  }
+});
+
+it.each([true, false])("binds the parent identity before backup of a nested program (concealed %s)", concealed => {
+  const { initial, result } = rigTrashBackupWithChild(concealed);
+  const host = concealed ? null : 245;
+  for (const { end } of repaymentViews(initial, result)) {
+    expect(end.publicPayload.accessRigTrash).toEqual({ ...accessSource, step: "resolved", lost: [
+      lostOnAccess("hardware", 343),
+      { ...lostOnAccess("program", host), hostDefinitionId: 343 },
+      { ...lostOnAccess("program", 257), hostDefinitionId: host },
+    ] });
+  }
+});
+
+it.each(["protected", "backup"] as const)("keeps a hidden hosted program out of all earlier identity fields (%s)", mode => {
+  const { initial, result } = rigTrashHostedProgram(mode, true);
+  const guest = mode === "backup" ? 257 : 248;
+  for (const { end, events } of repaymentViews(initial, result)) {
+    for (const event of events) expect(publicChronicleCardDefinitionIds(event)).not.toContain(guest);
+    expect(end.publicPayload.accessRigTrash).toMatchObject({
+      lost: expect.arrayContaining([expect.objectContaining({ type: "program", cardDefinitionId: null })]),
+    });
+    expect(end.publicPayload.preventedPublicCardDefinitionIds).not.toBe(String(guest));
+  }
+});
+
+it.each([undefined, 398, 1296, 1298] as const)("keeps the previous program identity hidden after access (protection %s)", protection => {
+  const { initial, result } = rigTrashAccess(1, protection === 1296 || protection === 1298, protection, 4, true);
+  for (const { end } of repaymentViews(initial, result)) {
+    expect(end.publicPayload.accessRigTrash).toEqual({ ...accessSource, step: "resolved",
+      lost: [{ type: "program", destination: "heap", cardDefinitionId: null }],
+    });
+    expect(publicChronicleCardDefinitionIds(end)).not.toContain(257);
+    expect(end.publicPayload.trashedCardDefinitionId).toBeUndefined();
+    expect(end.publicPayload.trashedCardDefinitionIds).toBeUndefined();
   }
 });
 

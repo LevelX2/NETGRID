@@ -1,4 +1,5 @@
 import type { RunPaymentAction } from "../payment/run-credit-receipt";
+import { publicAccessRigTrash } from "../access/rig-trash-receipt";
 import { publicHardwareTrace } from "../trace/hardware-trace";
 import { publicRunEndOutcome } from "../run/run-end-damage";
 import { publicRunSpendLimitReceipts } from "../run/run-spend-limit-receipt";
@@ -435,6 +436,7 @@ export function buildEventWithHost(
     ...publicRunSpendLimitReceipts(state),
     ...runEndOutcome,
     ...publicHardwareTrace(previousState, state, legalAction),
+    ...publicAccessRigTrash(state),
     ...strengthMarkerRunPublicResult(legalAction),
     ...publicResourceSacrificeRemoteRunResult(legalAction),
     ...storedAccessTrashPublicContext(legalAction),

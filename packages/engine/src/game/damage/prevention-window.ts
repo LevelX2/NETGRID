@@ -1,3 +1,4 @@
+import { recordAccessRigTrash } from "../access/rig-trash-receipt";
 import { queueRunEndAfterPrevention } from "../run/run-end-after-prevention";
 import { beginTraceHardwareTrash, recordTraceHardwarePrevention } from "../trace/hardware-trace";
 import { awaitingRunnerPass, modificationWindow, type ModificationStage } from "./prevention-stages";
@@ -37,6 +38,7 @@ import {
   openPdcaDamageReplacementChoice,
   resolveAddTagImminentEvent,
   resolveDamageImminentEvent,
+  publicTrashTargetDefinitionIds,
   resolveRunnerInstalledTrashImminentEvent,
   setDamagePayload,
 } from "./damage-event-resolution";
@@ -120,16 +122,13 @@ function eventModificationPublicContext(
         }
       : {};
   const ids = String(event.payload.targetCardIds).split(",").filter(Boolean);
-  const cause = event.traceHardwareOrigin?.sourceDefinitionId ??
+  const cause = event.traceHardwareOrigin?.sourceDefinitionId ?? event.accessRigTrashOrigin?.sourceDefinitionId ??
     (source?.faceup === true && event.source.definitionId === source.definitionId
       ? source.definitionId : undefined);
   return {
     ...(cause !== undefined ? { trashPreventionCauseDefinitionId: cause } : {}),
     trashPreventionTargetCount: ids.length,
-    trashPreventionTargetDefinitionIds: ids
-      .filter((id) => state.cardInstances[id]?.faceup === true)
-      .map((id) => definitionFor(state, id).id)
-      .join(","),
+    trashPreventionTargetDefinitionIds: publicTrashTargetDefinitionIds(state, event, ids),
   };
 }
 
@@ -600,6 +599,8 @@ export function resolveEventModificationChoice(
     throw new Error("Es wurde keine Event-Modification-Option gewählt.");
   if (event.eventType === "runner_installed_trash" && event.traceHardwareOrigin)
     beginTraceHardwareTrash(state);
+  if (event.eventType === "runner_installed_trash" && event.accessRigTrashOrigin)
+    recordAccessRigTrash(state, { ...event.accessRigTrashOrigin, step: "protection" });
   const basePayload = {
     ...(legalAction.payload ?? {}),
     ...addTagPublicContextFromPayload(event.payload),
@@ -1146,10 +1147,7 @@ export function resolveEventModificationChoice(
         sourceDefinitionId: candidate.sourceRef.definitionId!,
         trashPreventionPaymentCredits: payment.amountDue,
         trashPreventionTargetCount: preventedTrashTargetIds.length,
-        trashPreventionTargetDefinitionIds: preventedTrashTargetIds
-          .filter((id) => state.cardInstances[id]?.faceup === true)
-          .map((id) => definitionFor(state, id).id)
-          .join(","),
+        trashPreventionTargetDefinitionIds: publicTrashTargetDefinitionIds(state, event, preventedTrashTargetIds),
       };
       return;
     }
@@ -1197,10 +1195,7 @@ export function resolveEventModificationChoice(
           eventModificationOutcome: "next_window_opened",
           sourceDefinitionId: candidate.sourceRef.definitionId!,
           preventedTrashCount: preventedTrashTargetIds.length,
-          preventedPublicCardDefinitionIds: preventedTrashTargetIds
-            .filter((id) => state.cardInstances[id]?.faceup === true)
-            .map((id) => definitionFor(state, id).id)
-            .join(","),
+          preventedPublicCardDefinitionIds: publicTrashTargetDefinitionIds(state, event, preventedTrashTargetIds),
           trashedCount: 0,
           ...preventionCostPayload,
         },

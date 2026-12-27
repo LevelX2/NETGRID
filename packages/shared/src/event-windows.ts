@@ -44,7 +44,15 @@ export type TraceHardwareOrigin = {
   printedDamageAmount: number;
 };
 
+export type AccessRigTrashOrigin = {
+  sourceDefinitionId: CardDefinitionId;
+  serverId: Exclude<ServerId, "new_remote">;
+};
+
 export type ImminentEvent = {
+  accessRigTrashOrigin?: AccessRigTrashOrigin;
+  /** Private physical targets that were concealed when protection opened. */
+  concealedRigTrashTargets?: CardInstanceId[];
   traceHardwareOrigin?: TraceHardwareOrigin;
   /** Repayment is ordinary preventable damage but cannot itself be deferred. */
   deferredDamageRepayment?: true;

@@ -500,6 +500,53 @@ bei diesem. In umgekehrter Reihenfolge hat die Lizenz das Deck schon
 direkt zurückgegeben. `sharedDeckTargets` prüft beide Reihenfolgen mit
 und ohne Schutzfenster sowie mit einer zweiten Kopie des Halters.
 
+**Separate Regelfrage zu Deck 52.** Mit 511 und X gleich 2, einem Tag
+und 1298 scheitert die Auswahl zuerst von 1051 und dann dem aktiven
+Deck 52 mit `lifecycle_damage_action_missing`. Der Fehler tritt sowohl
+ohne Schutzfenster als auch bei Verzicht mit 398 auf. In umgekehrter
+Reihenfolge treten einmal zwei Kernschaden ein. Beim Entfernen des
+Halters ruft `zone-mutation.ts` den Abgang des Decks ohne auslösende
+Aktion auf. Die Schadensausführung benötigt sie. Die Regelverarbeitung
+bleibt unverändert.
+
+**Gemischter Verlust beim Zugriff.** `accessRigTrash` bindet das
+installierte Zugriffsziel mit Fort an die Programmwahl und gegebenenfalls
+an das folgende Schutzfenster. `choosePrograms` meldet die Anzahl der
+auszuwählenden Programme und der bedrohten Hardwarekarten, `protection`
+die noch offene Reaktion. Erst `resolved` enthält die tatsächlich durch
+die Auflösung verlorenen Karten nach Typ und Zielzone. Die Reihenfolge
+folgt öffentlichen Merkmalen, verdeckte Identitäten bleiben leer. Eine
+Rückgabe und ein verhinderter direkter Verlust zählen nicht mit. Verliert
+der Runner bei 27 trotz Schutz des aktiven Decks den Halter, meldet
+`deckHostDepartures` den dadurch bedingten Verlust. Gegenproben mit 0
+bis 3 installierten Programmen, einem verdeckten Testziel und Schutz durch
+398, 1296 und 1298 in `rigTrashAccess`.
+
+Der Zugriff und der Hardwareverlust nach einem Trace verwenden denselben
+Bestand der auf den Zielen liegenden Programme. Die Zuordnung erfolgt
+nach der Schutzentscheidung und vor dem eigentlichen Verlust. Der
+Presslufthammer 248 geht mit dem Spin-Chip 197 auch bei Schutz nur des
+Programms verloren. Das auf 343 gesicherte Programm 257 geht mit dem
+Laufwerk verloren. `rigTrashHostedProgram` prüft die tatsächliche Folge
+mit und ohne Schutzfenster. Die alten Felder für die Trash-IDs entfallen
+bei dieser gemischten Auflösung. Der öffentliche Eintrag identifiziert
+ein vorher verdecktes Programm auch dann nicht, wenn es anschließend
+offen in der Ablage liegt. Der private Zustand des Schutzfensters merkt
+sich zuvor verdeckte Ziele auch über eine zwischenzeitliche Sicherung
+auf 343 hinweg. Die öffentlichen Angaben zum gewährten Schutz und zum
+Verlust verwenden beide diese Sichtgrenze. Das schließt die Angabe des
+Halters eines Programms ein. `rigTrashBackupWithChild` prüft 245 mit
+257 auf 343 einmal mit offenem und einmal mit künstlich verdecktem
+Halter. Eine regulär verdeckte Installation von 245 ist nicht belegt.
+`rigTrashJukebox` deckt zusätzlich das gemeinsame Verschwinden von
+1052 und 257 ab. Die gesonderte Meldung für ein namentlich bekanntes
+Paar aus Halter und Programm setzt zwei sichtbare Karten voraus. Auch
+ohne Namen bleibt der tatsächliche Programmverlust im Ergebnis erhalten.
+
+Die bisherige Zugriffszeile
+verwechselt die Anzahl der Ziele mit Entwicklungsmarkern und nennt nur
+Programme. Die Anzeige folgt in 04a.12.4g.4e.2c.2a.3.
+
 **Separate Regelfrage zu automatischem Hardwareschutz.** Bei 1296
 (Lylewood) und 1298 (EBM License) erledigt
 `openRunnerInstalledTrashPreventionWindow` den Schutz oder die Rückgabe

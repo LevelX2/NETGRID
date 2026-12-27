@@ -1,5 +1,5 @@
 import type { PublicChroniclePart } from "./chronicle-sequence";
-import type { EventVisibilityClass, TraceHardwareOrigin } from "./event-windows";
+import type { AccessRigTrashOrigin, EventVisibilityClass, TraceHardwareOrigin } from "./event-windows";
 import type { Side, CounterType, DamageType, Winner } from "./game-types";
 import type {
   CardInstanceId,
@@ -373,6 +373,22 @@ export type PublicEventPayload = Partial<AccessProgress> & {
         targetDefinitionId: CardDefinitionId | null;
         protectionSourceDefinitionId: CardDefinitionId;
         damagePending: boolean;
+      }
+  );
+  /** Installed hardware and programs affected by one access. A choice and
+   * a pending protection have no confirmed losses yet. */
+  accessRigTrash?: AccessRigTrashOrigin & (
+    | { step: "choosePrograms"; count: number; hardwareCount: number }
+    | { step: "protection" }
+    | {
+        step: "resolved";
+        lost: {
+          type: "hardware" | "program";
+          cardDefinitionId: CardDefinitionId | null;
+          /** Public host at resolution, including storage during a replacement. */
+          hostDefinitionId?: CardDefinitionId | null;
+          destination: "heap" | "removed_from_game";
+        }[];
       }
   );
   /** Destinations at host removal, before any subsequent damage discard. */

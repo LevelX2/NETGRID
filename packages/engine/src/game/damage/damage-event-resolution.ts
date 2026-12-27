@@ -1,3 +1,5 @@
+import { isPublicTrashTarget } from "../state/hosted-programs";
+import { captureRigTrash } from "../access/rig-trash-receipt";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import { publicCounterMutation } from "../../mechanics/public-counter-mutations";
 import { recordMarkerResult } from "./marker-result";
@@ -811,6 +813,16 @@ export function trashTargetIdsFromEvent(
   return raw.split(",").filter((cardId) => cardId.length > 0);
 }
 
+/** A previously concealed target stays anonymous in every protection stage. */
+export function publicTrashTargetDefinitionIds(
+  state: GameState, event: ImminentEvent, ids: readonly CardInstanceId[],
+) {
+  return ids
+    .filter(id => isPublicTrashTarget(state, id, event.concealedRigTrashTargets))
+    .map(id => definitionFor(state, id).id)
+    .join(",");
+}
+
 export function createRunnerInstalledTrashImminentEvent(
   state: GameState,
   targetCardIds: CardInstanceId[],
@@ -874,6 +886,9 @@ export function resolveRunnerInstalledTrashImminentEvent(
       !prevented.has(targetId) &&
       runnerInstalledCardIds(state).includes(targetId),
   );
+  const recordLosses = event.accessRigTrashOrigin
+    ? captureRigTrash(state, event.accessRigTrashOrigin, resolvedTargetIds, event.concealedRigTrashTargets)
+    : undefined;
   if (stringPayload(event, "resolutionMode") === "ordered_batch")
     trashRunnerInstalledCardsToHeapBatch(
       state,
@@ -889,6 +904,7 @@ export function resolveRunnerInstalledTrashImminentEvent(
         legalAction,
         event.controller,
       );
+  recordLosses?.();
   const returnedTargets = new Set(
     resolvedTargetIds.filter((id) => state.runner.grip.includes(id)),
   );
@@ -982,13 +998,14 @@ export function resolveRunnerInstalledTrashImminentEvent(
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
     preventedTrashCount: prevented.size,
-    preventedPublicCardDefinitionIds: [...prevented]
-      .filter((id) => state.cardInstances[id]?.faceup === true)
-      .map((id) => definitionFor(state, id).id)
-      .join(","),
+    preventedPublicCardDefinitionIds: publicTrashTargetDefinitionIds(state, event, [...prevented]),
     trashedCount,
-    trashedCardDefinitionId: trashedDefinitionIds[0] ?? "",
-    trashedCardDefinitionIds: trashedDefinitionIds.join(","),
+    // Mixed access losses use the public identities captured before the
+    // move. A card being face up in the heap cannot disclose its former ID.
+    ...(event.accessRigTrashOrigin ? {} : {
+      trashedCardDefinitionId: trashedDefinitionIds[0] ?? "",
+      trashedCardDefinitionIds: trashedDefinitionIds.join(","),
+    }),
     ...(effectKind === "runner_hardware_trash_collateral" &&
     event.source.definitionId
       ? {
