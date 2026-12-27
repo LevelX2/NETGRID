@@ -281,3 +281,71 @@ konkreter Handlungsfolgen bleibt eine eigene Frage.
 Die privaten Tabellen nach Spielphase und Familie, die Sperrgründe
 und Kalibrierungsbereiche stehen in `E6-Auswertung.md` und `final.json`
 unter `docs/Berichte/Projekt-Meister/Prognose/e5-01/`.
+
+## E7 · Zusatzinformation aus First Blood
+
+Die [Deckauskunft](../../../scripts/meister-prognose/first-blood.mts)
+verwendet `analyzeFirstBlood` für die gebundene eigene Liste. Im
+[Profil](../../../packages/ai/src/first-blood-facts.ts) liefert
+[`stopsRun`](../../../packages/ai/src/first-blood-mechanics.ts) die
+gedruckte Eigenschaft. [`copies`](../../../packages/ai/src/first-blood-paths.ts)
+zählt genau einmal je ICE-Kopie mit mindestens einer solchen Subroutine.
+Der Nenner umfasst die gesamte Liste. Der Anteil ist vor Spielbeginn
+bekannt und bleibt über alle Stellungen einer Liste unverändert.
+Aktuelle Kosten, Mittelbindung und mögliche Antworten des Runners
+müsste weiterhin der jeweilige Plan prüfen.
+
+Nach der abgeschlossenen E6-Messung mit derselben Serie ausführen.
+
+```powershell
+node --import tsx --test scripts/meister-prognose/first-blood.test.mts
+python -B scripts/meister-prognose/test_knowledge.py
+node --import tsx scripts/meister-prognose/knowledge.mjs e5-neu
+```
+
+Der [Vergleich](../../../scripts/meister-prognose/knowledge.mjs)
+prüft die Liste anhand des Deckstands und der Inhaltsprüfsumme sowie
+die Start- und Ergebnisbelege gegen `final.json`.
+Die [beiden Regressionen](../../../scripts/meister-prognose/knowledge.py)
+teilen sich Trainingsfälle, Ziel, Gewichtung und Optimierungsverfahren.
+Die einzige Erweiterung ist die numerische Spalte für den ICE-Anteil.
+Das Referenzmodell muss genau die Parameter der vollständigen linearen
+Regression aus E6 ergeben. Pro Gruppe die Abdeckung und Kennzahlen
+der Referenz erneut mit E6 abgleichen. `knowledge.json` enthält die
+gebundenen Listenfakten, Prüfsummen und Ergebnisse des Vergleichs.
+Die Tests prüfen unter anderem eine andere Kartenreihenfolge,
+veränderte Listen und einen gegenläufigen Zusammenhang nur in der
+Schlussgruppe.
+
+### Befund für den Anteil von ICE mit gedrucktem Run-Ende
+
+**Kein belastbarer Zusatznutzen dieses Listenmerkmals.** Die Serie
+`e5-01` verwendete in E7 dieselben 200 Starts und dieselben
+Trainingsstellungen wie E6. First Blood lieferte für sämtliche zwölf
+Corp-Listen gebundene Fakten aus `fb02-facts-v5`. Der Anteil variierte
+auf den sechs Trainingslisten zwischen 13,33 % und 34,62 %.
+
+| Freie erste Wahl | Brier linear | Mit Listenmerkmal | Vorteil mit 95-%-Intervall | ECE ohne / mit | AUC ohne / mit |
+| --- | ---: | ---: | --- | --- | --- |
+| Validierung | 0,2150 | 0,2123 | +0,0027 [−0,0047 bis +0,0102] | 0,1028 / 0,0986 | 0,6479 / 0,6637 |
+| Bekannte Paarungen | 0,2116 | 0,2139 | −0,0023 [−0,0103 bis +0,0045] | 0,1018 / 0,0757 | 0,7423 / 0,7350 |
+| Fremde Familien | 0,1651 | 0,1688 | −0,0037 [−0,0085 bis +0,0008] | 0,0563 / 0,0520 | 0,7379 / 0,7195 |
+
+Der kleine Vorteil auf der Validierung lag unter der Mindestverbesserung
+von 0,005. In der Schlussgruppe war die Kalibrierung etwas besser.
+Der Brier-Fehler stieg dort in allen drei Phasen, die AUC sank.
+Nach Weglassen jeder einzelnen Corp- oder Runner-Familie blieb der
+geschätzte Unterschied im Brier-Fehler zugunsten der Referenz.
+
+Die 230 freien ersten Fenster in 37 Partien der Schlussgruppe verteilen
+sich auf **nur drei fremde Corp-Listen**. Die Anteile betragen 6/45,
+8/48 und 16/45. Auch in der Validierung gab es nur drei weitere
+Corp-Listen. Wiederholungen mit neuen Seeds liefern keine zusätzlichen
+Ausprägungen des Listenmerkmals. Das Intervall gilt für Partien innerhalb
+dieser Auswahl. Ob andere Listenmerkmale oder ihr Einsatz in konkreten
+Plänen helfen, bleibt offen. Der Versuch endet ohne weitere Starts,
+Aktivierung oder Änderung an First Blood.
+
+Der lokale Bericht `E7-Auswertung.md` in derselben Serie enthält
+die Kopienzahlen, Ergebnisse nach Phase und Familie sowie die
+Kalibrierungsbereiche.

@@ -19,6 +19,26 @@ tatsächlichen Eingriffen der Variante wechselte der Sieger je einmal
 zugunsten der Corp und des Runners. Es folgt keine große
 Bestätigungsserie für diese Änderung.
 
+**Stellungsprognose, Schritte 5 bis 7.** Nach 200 Entwicklungsstarts
+endet die Messung. Vor freien ersten Wahlen auf fremden Deckfamilien
+hatte das einfache Modell aus Punkten, Credits und Zugnummer den
+kleinsten Fehler. Früh im Spiel war seine Trennschärfe gering.
+Der von First Blood ermittelte Anteil an ICE mit einem gedruckten
+`end_the_run`-Unterprogramm brachte der vollständigen linearen
+Prognose auf denselben Fällen keinen belastbaren Zusatznutzen.
+Kein Modell greift in die Auswahl ein. Das Ziel besserer
+Spielentscheidungen bleibt offen.
+
+**Abnahme.** Alle sieben Schritte wurden einzeln unabhängig geprüft.
+Die Gegenproben und die Grenzen der Aussagen sind im
+[Geldvergleich](meister-geldzuege.md) und in der
+[Stellungsprognose](meister-stellungsprognose.md) dokumentiert.
+Die vollständigen privaten Belege liegen im Versuchsworktree unter
+`docs/Berichte/Projekt-Meister/C3/` und
+`docs/Berichte/Projekt-Meister/Prognose/e5-01/`. Die Bewertung
+konkreter Handlungsfolgen, eine Änderung der Planwahl und ein
+Spielstärkenachweis sind weiterhin offen.
+
 Die [Zusammenarbeit mit First Blood](#zusammenarbeit-mit-first-blood)
 betrifft die Herkunft des Deckwissens, die Vorschau und die Planung über
 den Gegnerzug hinweg. Die beiden Versuche kommen mit den vorhandenen
@@ -82,7 +102,7 @@ verpasster Gelegenheiten.
 | [Paket 1 · A0, A2 bis A5](#paket-1--entscheidungen-sichtbar-machen) | Gründe für fehlende und verworfene Angebote lassen sich bis zur ausgeführten Aktion verfolgen. | A0 und A2 bis A5 abgeschlossen |
 | [Paket 1 · B1 und B2](#phase-b--ursachen-messen) | Bericht über sechs Fragen und Vergleich von Oldboy und Maestro H auf denselben Starts. | B1 und B2 ausgewertet, 79 von 80 Paaren vollständig |
 | [C3 · Geldzüge](#geldzug-und-schutz-von-hq) | Rechtzeitige Wertung und bezahlbaren Schutz am selben Zeitpunkt vergleichen. | [Geldversuch abgeschlossen](meister-geldzuege.md), keine Übernahme |
-| [E · Stellungsprognose](#stellungsprognose-ohne-eingriff) | Zusätzlichen Prognosewert vor freien Entscheidungen auf fremden Deckfamilien messen. | [Eigener Versuch](meister-stellungsprognose.md) ohne Eingriff in Spielzüge |
+| [E · Stellungsprognose](#stellungsprognose-ohne-eingriff) | Zusätzlichen Prognosewert vor freien Entscheidungen auf fremden Deckfamilien messen. | [200 Starts ausgewertet](meister-stellungsprognose.md), keine Aktivierung |
 | [Paket 2](#paket-2--gemeinsame-berechnungen-und-ausführung) und [weitere Schritte C und D](#phasen-c-und-d--maestro-schrittweise-ändern) | Gemeinsame Rechnungen, fehlende Angebote oder fehlerhaften Vollzug am konkreten Fall prüfen. | Nach Bedarf, D6 zuletzt |
 | [E · Planwahl](#gelernte-bewertung-von-angeboten) und [Spielstärkenachweis](#spielstärkenvergleich-und-entscheidung) | Für jede tragfähige Änderung einen eigenen Vergleich gegen die bisherige Fassung führen. | Haupttraining und Einsatz bleiben offen |
 
@@ -1023,11 +1043,17 @@ Bestätigung der Maestro-Schritte getrennt.
 
 ### Stellungsprognose ohne Eingriff
 
-**Die Frage aus [Schritt 3a](learned-evaluation.md#3a-optionale-stellungsbewertung)
-jetzt parallel zu C3 untersuchen.** Wie gut lässt sich vor der Entscheidung
+**[Schritt 3a](learned-evaluation.md#3a-optionale-stellungsbewertung) ist
+für diesen Versuch ausgewertet.** Wie gut lässt sich vor der Entscheidung
 aus Corp-Sicht vorhersagen, welche Seite bei bisheriger Spielweise gewinnt?
-Dieser Versuch verändert keine Aktion. Er ist unabhängig vom Abschluss
-des Geldvergleichs und von First Blood.
+Die [Messung an 200 Starts](meister-stellungsprognose.md) beantwortet
+das unabhängig vom Geldvergleich. In der Schlussgruppe lieferten 37
+von 40 Partien insgesamt 230 freie erste Wahlen. Der Brier-Fehler
+betrug 0,1448 für die Grundwerte, 0,1651 für die vollständige lineare
+Prognose und 0,1638 für die Bäume. Der isolierte Zusatz aus First Blood
+erhöhte den Fehler der linearen Prognose auf 0,1688. Die Unsicherheit
+umfasst auch einen kleinen Vorteil. Die Schlussgruppe enthält nur
+drei Corp-Familien. Weitere Merkmale von First Blood bleiben ungeprüft.
 
 Claude berichtet für Entscheidungsbäume auf unbekannten Listen beider
 Seiten eine Trennschärfe (AUC) von 0,78 bis 0,81, früh im Spiel rund 0,65.
