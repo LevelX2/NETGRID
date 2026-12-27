@@ -15,6 +15,8 @@ import { chooseCorpAction } from "../index";
 import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfolio-memory";
 import { buildAiDecisionInput } from "./ai-decision-input";
 import { buildAiDecisionInputDto } from "../input-dto";
+import { buildActionSemanticCandidates } from "../action-semantic-candidate";
+import { projectExactCorpIceRezRoute } from "./corp-exact-ice-rez-route";
 
 const RASMIN = 128;
 const HOMING = 83;
@@ -332,12 +334,25 @@ it("does not certify a stop from a stale trace receipt and counts bad-publicity 
     .currentTraceIceRezQuotes!)
     q.stateVersion--;
   const decision = chooseCorpAction(trace);
-  expect(
-    decision.evidence?.some((entry) => entry.includes("trace_access_block")),
-  ).toBe(false);
-  expect(
-    trace.legalActions.find((a) => a.actionId === decision.actionId)?.type,
-  ).toBe("rez_ice");
+  const selected = trace.legalActions.find((a) => a.actionId === decision.actionId)!;
+  expect(selected.type).toBe("rez_ice");
+  const sourceCard = trace.playerView.servers.find((s) => s.id === "hq")!.ice.find(
+    (ice) => ice.instanceId === selected.source,
+  )!;
+  const candidate = buildActionSemanticCandidates({
+    legalActions: trace.legalActions,
+    observerSide: "corp",
+    stateVersion: trace.playerView.stateVersion,
+    visibleSourceDefinitionsByInstanceId: {
+      [sourceCard.instanceId]: sourceCard.definitionId!,
+    },
+  }).find((entry) => entry.actionId === selected.actionId)!;
+  expect(projectExactCorpIceRezRoute({
+    input: trace,
+    candidate,
+    sourceCard,
+    targetServerId: "hq",
+  })?.routeKind).not.toBe("trace_access_block");
   const s = fixture("pass_tax", 2);
   s.corp.credits = 4;
   s.run!.badPublicityCredits = 2;

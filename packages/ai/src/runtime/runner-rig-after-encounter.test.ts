@@ -25,9 +25,10 @@ describe("public random breaker facts across an encounter", () => {
     const random = { status: "unresolved" as const };
     const unresolved = boon({ randomRunStrengthState: random });
     const ordinary = { instanceId: "ordinary", known: true };
+    const before = structuredClone(ordinary);
     const result = runnerRigAfterEncounter([unresolved, ordinary]);
     expect(result[0]?.randomRunStrengthState).toEqual(random);
-    expect(result[1]).toBe(ordinary);
+    expect(result[1]).toEqual(before);
   });
   it.each([NaN, Infinity, 1.5])("fails closed on invalid Engine boundary %s", (value) => {
     expect(() => runnerRigAfterEncounter([boon({ strengthAfterEncounter: value })])).toThrow(

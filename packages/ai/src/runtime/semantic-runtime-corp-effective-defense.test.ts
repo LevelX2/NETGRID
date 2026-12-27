@@ -415,12 +415,10 @@ describe("semanticRuntimeCorpEffectiveDefenseContext", () => {
 
     expect(context).toMatchObject({
       isRezzableNow: true,
+      visibleBreakerCoverage: true,
       hasImmediateStopPotential: false,
       zeroEffectRisk: true,
     });
-    expect(context?.evidence).toContain(
-      "effective_defense_visible_breaker_coverage:true",
-    );
   });
 
   it("treats Credit Blocks sentry mode as a stop against wall-only coverage", () => {
@@ -496,12 +494,10 @@ describe("semanticRuntimeCorpEffectiveDefenseContext", () => {
 
     expect(context).toMatchObject({
       isRezzableNow: true,
+      visibleBreakerCoverage: false,
       hasImmediateStopPotential: true,
       zeroEffectRisk: false,
     });
-    expect(context?.evidence).toContain(
-      "effective_defense_visible_breaker_coverage:false",
-    );
   });
 
   it("treats breakable wall ETR as visible tax instead of zero-effect defense", () => {
@@ -534,12 +530,6 @@ describe("semanticRuntimeCorpEffectiveDefenseContext", () => {
       hasMeaningfulTaxOrDamage: true,
       zeroEffectRisk: false,
     });
-    expect(context?.evidence).toEqual(
-      expect.arrayContaining([
-        "effective_defense_visible_break_cost:1",
-        "effective_defense_visible_breaker_tax:true",
-      ]),
-    );
   });
 
   it("treats covered wall ETR as a stop when the runner cannot afford the visible break", () => {

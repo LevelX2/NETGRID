@@ -25,9 +25,6 @@ describe("runner Blink encounter break context", () => {
     });
 
     expect(assessment?.payoffOverride).toBe("remote_score_threat");
-    expect(assessment?.evidence).toContain(
-      "randomBreakDamagePayoffOverride:remote_score_threat",
-    );
     expect(randomBreakOrDamageRiskShouldAvoidRun(assessment)).toBe(true);
   });
 

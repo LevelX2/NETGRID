@@ -166,7 +166,10 @@ it("executes an Engine-quoted Archives recovery and exact choice under the termi
         const option = input.playerView.pendingChoice!.options.find(
           (o) => o.value === quote.options[0]!.cardId,
         )!;
-        expect(JSON.stringify(decision.selectedChoices)).toContain(option.id);
+        expect(decision.selectedChoices).toMatchObject({
+          choiceId: input.playerView.pendingChoice!.choiceId,
+          selectedOptionIds: [option.id],
+        });
       }
     }
     actionTypes.push(action.type);

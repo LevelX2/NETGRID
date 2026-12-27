@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { isRemoteServerId } from "@netgrid/shared";
 import {
   evaluateDoctrineQualityGate,
   formatAiSelfplayTraceMiningReport,
@@ -74,23 +75,42 @@ describe("benchmark report formatting", () => {
     expect(benchmark.seeds).toEqual(["match-progression-seed-001"]);
     expect(benchmark.baseline.games).toBe(benchmark.seeds.length);
     expect(benchmark.candidate.games).toBe(benchmark.seeds.length);
-    expect(benchmark.baseline.actionLimitRate).toBeGreaterThanOrEqual(0);
-    expect(benchmark.candidate.actionLimitRate).toBeLessThanOrEqual(1);
+    const baselineTrace = benchmark.baselineRun.summaries[0]!;
+    const candidateTrace = benchmark.candidateRun.summaries[0]!;
+    expect(benchmark.baseline.actionLimitRate).toBe(
+      Number(baselineTrace.terminationKind === "action_limit"),
+    );
+    expect(benchmark.candidate.actionLimitRate).toBe(
+      Number(candidateTrace.terminationKind === "action_limit"),
+    );
     expect(benchmark.delta.actionLimitRate).toBe(
       benchmark.candidate.actionLimitRate - benchmark.baseline.actionLimitRate,
     );
-    expect(benchmark.candidate.averageTurns).toBeGreaterThanOrEqual(0);
-    expect(
-      benchmark.candidate.scoreOrStealActionsPerMatch,
-    ).toBeGreaterThanOrEqual(0);
+    expect(benchmark.candidate.averageTurns).toBe(candidateTrace.turns);
+    const scoreOrSteal = candidateTrace.actionSequence.filter(
+      ({ side, actionType }) =>
+        (side === "corp" && actionType === "score_agenda") ||
+        (side === "runner" && actionType === "steal_agenda"),
+    ).length;
+    expect(benchmark.candidate.scoreOrStealActionsPerMatch).toBe(scoreOrSteal);
     expect(benchmark.profileComparisons.map((entry) => entry.profile)).toEqual([
       "current_candidate",
       "random_legal_bot",
     ]);
-    expect(
-      benchmark.candidate.centralPressureRuns +
-        benchmark.candidate.remotePressureRuns,
-    ).toBeGreaterThanOrEqual(0);
+    const runnerStartTargets = (
+      entries: AiSimulationSummary["actionSequence"],
+    ) =>
+      entries
+        .filter(({ side, actionType }) => side === "runner" && actionType === "start_run")
+        .map(({ targetServerId }) => targetServerId);
+    const targets = runnerStartTargets(candidateTrace.actionSequence);
+    expect([
+      benchmark.candidate.centralPressureRuns,
+      benchmark.candidate.remotePressureRuns,
+    ]).toEqual([
+      targets.filter((id) => id === "hq" || id === "rd" || id === "archives").length,
+      targets.filter((id) => id === "new_remote" || isRemoteServerId(id) === true).length,
+    ]);
     expect(benchmark.candidate.illegalActions).toBe(0);
     expect(benchmark.candidate.replayFailures).toBe(0);
     expect(report).toContain("# AI Match Progression Benchmark Report");
@@ -509,11 +529,26 @@ describe("benchmark report formatting", () => {
     expect(result.aggregate.decisions).toBeGreaterThan(0);
     expect(result.aggregate.redactionSafe).toBe(true);
     expect(result.aggregate.allRedactionSafe).toBe(true);
-    expect(result.aggregate.averageGameLength).toBeGreaterThan(0);
-    expect(result.aggregate.corpAgendaScores).toBeGreaterThanOrEqual(0);
-    expect(result.aggregate.runnerAgendaSteals).toBeGreaterThanOrEqual(0);
-    expect(result.aggregate.corpFlatlines).toBeGreaterThanOrEqual(0);
-    expect(result.aggregate.scoreWindowMissed).toBeGreaterThanOrEqual(0);
+    const trace = result.summaries[0]!;
+    const traceTotals = (summary: AiSimulationSummary) => ({
+      averageGameLength: summary.actions,
+      corpAgendaScores: summary.actionSequence.filter(
+        ({ side, actionType }) => side === "corp" && actionType === "score_agenda",
+      ).length,
+      runnerAgendaSteals: summary.actionSequence.filter(
+        ({ side, actionType }) => side === "runner" && actionType === "steal_agenda",
+      ).length,
+      corpFlatlines: Number(
+        summary.winner === "corp" && summary.gameEndReason === "flatline",
+      ),
+      scoreWindowMissed: summary.actionSequence.filter(
+        ({ side, actionType, scoreActionsAvailable }) =>
+          side === "corp" &&
+          (scoreActionsAvailable ?? 0) > 0 &&
+          actionType !== "score_agenda",
+      ).length,
+    });
+    expect(result.aggregate).toMatchObject(traceTotals(trace));
     expect(
       Object.values(result.aggregate.actionLimitClusters).reduce(
         (sum, count) => sum + count,

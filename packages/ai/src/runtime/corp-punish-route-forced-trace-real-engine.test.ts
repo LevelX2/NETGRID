@@ -108,13 +108,13 @@ it.each([
       selectedOptionIds: [`bid_${bid}`],
     });
     expect(commit.fallbackUsed).toBe(false);
-    const originEvidence = head.evidence?.filter(
-      (entry) =>
-        entry.startsWith("plan_first_root:") ||
-        entry.startsWith("plan_first_executor:"),
-    );
-    expect(originEvidence).toHaveLength(2);
-    expect(commit.evidence).toEqual(expect.arrayContaining(originEvidence!));
+    const origin = head.decisionDebug!.planFirstDecision!;
+    const originEvidence = [
+      `plan_first_root:${origin.rootPlanInstanceId}`,
+      `plan_first_executor:${origin.leafExecutorInstanceId}`,
+    ];
+    expect(head.evidence).toEqual(expect.arrayContaining(originEvidence));
+    expect(commit.evidence).toEqual(expect.arrayContaining(originEvidence));
     current = applySelected(
       current,
       "corp",
@@ -258,17 +258,16 @@ it.each(["modern_open", "classic_blind", "classic_blind_corp_ties"] as const)(
     });
     expect(decision.actionId).toBe(action.actionId);
     expect(decision.fallbackUsed).toBe(false);
-    expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-      rootPlanInstanceId:
-        "pp3zys3mvrb02r0muk2126s52",
-      selectedStep: {
-        parentInstanceId:
-          "pp3zys3mvrb02r0muk2126s52",
-      },
+    const plan = decision.decisionDebug!.planFirstDecision!;
+    expect({
+      rootModuleId: plan.portfolio.find((instance) => instance.instanceId === plan.rootPlanInstanceId)?.moduleId,
+      parentInstanceId: plan.selectedStep.parentInstanceId,
+      executorModuleId: plan.portfolio.find((instance) => instance.instanceId === plan.leafExecutorInstanceId)?.moduleId,
+    }).toEqual({
+      rootModuleId: "corp.punish_campaign",
+      parentInstanceId: plan.rootPlanInstanceId,
+      executorModuleId: "corp.execute_punish_sequence",
     });
-    expect(JSON.stringify(decision.decisionDebug)).toContain(
-      "module:corp.execute_punish_sequence",
-    );
 
     let current = state;
     function applySelected(

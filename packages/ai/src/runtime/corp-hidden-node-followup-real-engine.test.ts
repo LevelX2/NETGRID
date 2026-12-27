@@ -22,6 +22,7 @@ import {
   residentPlanPortfolioSnapshot,
 } from "../plans/resident-plan-portfolio-memory";
 import { boundCorpPunishTraceChoices } from "../corp/punish/punish-trace-binding";
+import type { ScoreState } from "../plans/corp-core-plan-contracts";
 import { buildAiDecisionInput } from "./ai-decision-input";
 import { withDecisionLocalCorpPunishRouteQuotes } from "../corp/punish/punish-route-quote-input";
 
@@ -119,7 +120,11 @@ it("keeps an all-agenda overflow concealed through a Score-owned last-click inst
     selectedPlan: { moduleId: "corp.score_agenda" },
     selectedStep: { stepId: expect.stringContaining(":install_agenda") },
   });
-  expect(JSON.stringify(decision.decisionDebug)).toContain(
+  const selectedScore = residentPlanPortfolioSnapshot(input(state))!.instances.find(
+    (instance) =>
+      instance.instanceId === decision.decisionDebug?.planFirstDecision?.selectedPlan?.instanceId,
+  )!;
+  expect((selectedScore.moduleState as ScoreState).signal.routeAssessment).toBe(
     "corp_forced_agenda_discard_score_attempt",
   );
   expect(hashState(state)).toBe(before);
@@ -138,9 +143,12 @@ it("does not use the forced-discard exception for an ordinary hand", () => {
   const state = fixture();
   RealEngineFixtureBuilder.forState(state).withCorpCardInHq(MARKED);
   state.corp.clicks = 1;
-  expect(JSON.stringify(choose(state).decisionDebug)).not.toContain(
-    "corp_forced_agenda_discard_score_attempt",
-  );
+  choose(state);
+  expect(
+    residentPlanPortfolioSnapshot(input(state))!.instances
+      .filter((instance) => instance.moduleId === "corp.score_agenda")
+      .map((instance) => (instance.moduleState as ScoreState).signal.routeAssessment),
+  ).not.toContain("corp_forced_agenda_discard_score_attempt");
 });
 
 it("prices Manhunt, binds its zero-credit bid and then trashes a visible resource", () => {

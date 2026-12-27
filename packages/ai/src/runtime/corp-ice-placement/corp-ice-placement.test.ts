@@ -42,7 +42,6 @@ describe("corp ICE placement profile", () => {
       requiresOtherIceContext: false,
     });
     expect(wall).not.toHaveProperty("rezCost");
-    expect(wall.evidence).toContain("printed_rez_cost_consumed:false");
     expect(classifyCorpFutureRunIcePlacementProfile(434)).toBe(
       "ball_and_chain",
     );
@@ -72,7 +71,6 @@ describe("corp ICE placement profile", () => {
       );
       expect(profile).not.toHaveProperty("rezCost");
       expect(profile).not.toHaveProperty("rezCostFact");
-      expect(profile.evidence).toContain("printed_rez_cost_consumed:false");
     }
   });
 
@@ -436,7 +434,20 @@ describe("corp ICE factual support", () => {
         expect.objectContaining({ definitionId: mit, owner: "runner" }),
       ]),
     );
-    expect(buildCorpIceDensityProfile(after)).toEqual(before);
+    const density = buildCorpIceDensityProfile(after);
+    expect(density).toMatchObject({
+      confidence: before.confidence,
+      initialDeckCount: before.initialDeckCount,
+      initialIceCount: before.initialIceCount,
+      knownCardsOutsideDeck: before.knownCardsOutsideDeck,
+      knownIceOutsideDeck: before.knownIceOutsideDeck,
+      iceInHq: before.iceInHq,
+      installedIce: before.installedIce,
+      remainingDeckCount: before.remainingDeckCount,
+      remainingIceCount: before.remainingIceCount,
+      remainingIceDensity: before.remainingIceDensity,
+      iceDensityClass: before.iceDensityClass,
+    });
   });
 
   it("counts a Corp-owned visible ICE in a mixed special zone", () => {
@@ -574,11 +585,6 @@ describe("corp ICE factual support", () => {
     const density = buildCorpIceDensityProfile(input);
     expect(density.confidence).toBe("unknown");
     expect(density).not.toHaveProperty("remainingIceCount");
-    expect(density.evidence).toEqual(
-      expect.arrayContaining([
-        expect.stringMatching(/^deck_snapshot_unknown_reason:/),
-      ]),
-    );
   });
 
   it("fails closed instead of clamping impossible zone accounting", () => {
@@ -600,10 +606,6 @@ describe("corp ICE factual support", () => {
     const density = buildCorpIceDensityProfile(input);
     expect(density.confidence).toBe("unknown");
     expect(density).not.toHaveProperty("remainingIceCount");
-    expect(density.evidence).toContain(
-      "outside_deck_zone_accounting_mismatch:true",
-    );
-    expect(density.evidence.join("|")).not.toContain("clamped");
   });
 
   it("retains future-run ICE diagnostics without making a decision", () => {

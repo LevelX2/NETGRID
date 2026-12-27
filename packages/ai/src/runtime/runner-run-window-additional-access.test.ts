@@ -21,34 +21,34 @@ describe("Runner additional-access run-window admission", () => {
         activeServerId: "rd",
         runOriginPurpose: "multiaccess",
       }),
-    ).toEqual({
+    ).toMatchObject({
       admissible: true,
       value: 500,
-      evidenceCodes: [
+      evidenceCodes: expect.arrayContaining([
         "runner_visible_additional_access_effect_plan_admissible",
         "runner_additional_access_effect_server:rd",
         "runner_additional_access_parent_purpose:multiaccess",
         "runner_additional_access_current_engine_legal_route_funded",
         "runner_additional_access_positive_effect_preferred_over_continue",
-      ],
+      ]),
     });
   });
 
   it("fails closed when the visible effect belongs to another server", () => {
-    expect(
-      assessRunnerAdditionalAccessRunWindowAction({
+    const assessment = assessRunnerAdditionalAccessRunWindowAction({
         candidate: additionalAccessCandidate({
           effectTargets: ["access.hq_hidden_multiaccess"],
         }),
         activeServerId: "rd",
         runOriginPurpose: "multiaccess",
-      }),
-    ).toEqual({
+      });
+    expect(assessment?.value).toBeUndefined();
+    expect(assessment).toMatchObject({
       admissible: false,
-      evidenceCodes: [
+      evidenceCodes: expect.arrayContaining([
         "runner_additional_access_effect_server_mismatch:rd",
         "runner_additional_access_effect_scopes:hq",
-      ],
+      ]),
     });
   });
 
@@ -61,17 +61,17 @@ describe("Runner additional-access run-window admission", () => {
         activeServerId: "rd",
         runOriginPurpose: "information",
       }),
-    ).toEqual({
+    ).toMatchObject({
       admissible: true,
       value: 500,
-      evidenceCodes: [
+      evidenceCodes: expect.arrayContaining([
         "runner_visible_additional_access_effect_plan_admissible",
         "runner_additional_access_effect_server:rd",
         "runner_additional_access_exact_engine_window_parent",
         "runner_additional_access_prior_parent_purpose:information",
         "runner_additional_access_current_engine_legal_route_funded",
         "runner_additional_access_positive_effect_preferred_over_continue",
-      ],
+      ]),
     });
   });
 

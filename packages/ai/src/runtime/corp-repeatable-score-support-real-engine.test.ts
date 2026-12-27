@@ -87,6 +87,10 @@ beforeEach(() => resetResidentPlanPortfolioMemory());
 
 it("executes two native activations with one rez and exact choices under the same Score executor", () => {
   let state = fixture();
+  const support = state.corp.servers
+    .find((s) => s.id === "r1")!
+    .root.find((id) => state.cardInstances[id]?.definitionId === SUPPORT)!;
+  expect(support).toBeDefined();
   const path = corpSameTurnScoreConversionPaths(inputFor(state)).find(
     (p) => p.targetServerId === "new_remote",
   )!;
@@ -152,7 +156,7 @@ it("executes two native activations with one rez and exact choices under the sam
   expect(state.corp.clicks).toBe(0);
   expect(
     state.corp.servers.find((s) => s.id === "r1")!.root,
-  ).toHaveLength(1);
+  ).toContain(support);
 });
 
 it.each([

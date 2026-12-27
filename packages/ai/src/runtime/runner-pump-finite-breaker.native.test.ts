@@ -124,7 +124,7 @@ it("breaks both stops with one funded overload even when a pump is offered", () 
   const first = aiStep(state, fixture.ownDeckSnapshot);
   expect(fixture.knownPath).toMatchObject({ canReachAccess: true, visibleBreakCost: 1 });
   expect(first.action.type).toBe("break_subroutine");
-  expect(first.action.subroutineIndexes).toEqual([0, 1]);
+  expect([...(first.action.subroutineIndexes ?? [])].sort((a, b) => a - b)).toEqual([0, 1]);
   expectRunWindowRoute(first, fixture.runParentId);
   state = execute(state, first.action, first.decision.selectedChoices);
   expect(state.run?.brokenSubroutineIndexes).toEqual([0, 1]);

@@ -201,7 +201,7 @@ describe("runner run funding admission", () => {
       admitted: false,
       reasonCode: "nonurgent_funding_yields_to_direct_run",
       concreteFundingGap: 5,
-      alternativeDirectlyConvertibleActionIds: ["run-hq"],
+      alternativeDirectlyConvertibleActionIds: [direct.actionId],
     });
   });
 
@@ -266,7 +266,7 @@ describe("runner run funding admission", () => {
           ? "concrete_funding_gap_admitted"
           : "nonurgent_funding_yields_to_direct_run",
       alternativeDirectlyConvertibleActionIds:
-        kind === "unqualified" ? [] : ["run-archives"],
+        kind === "unqualified" ? [] : [direct.actionId],
     });
   });
 
@@ -299,7 +299,7 @@ describe("runner run funding admission", () => {
       admitted: true,
       reasonCode: "concrete_funding_gap_admitted",
       urgentScoreThreat: true,
-      alternativeDirectlyConvertibleActionIds: ["run-hq"],
+      alternativeDirectlyConvertibleActionIds: [direct.actionId],
     });
   });
 
@@ -336,7 +336,7 @@ describe("runner run funding admission", () => {
       admitted: false,
       reasonCode: "same_server_direct_route_blocks_funding",
       urgentScoreThreat: true,
-      sameServerDirectlyConvertibleActionIds: ["basic-rd"],
+      sameServerDirectlyConvertibleActionIds: [direct.actionId],
     });
   });
 
@@ -503,7 +503,7 @@ describe("runner run funding admission", () => {
     ).toMatchObject({
       admitted: true,
       urgentScoreThreat: true,
-      alternativeDirectlyConvertibleActionIds: ["run-rd-direct"],
+      alternativeDirectlyConvertibleActionIds: [direct.actionId],
     });
     expect(target.scoreThreat).toBe(false);
   });

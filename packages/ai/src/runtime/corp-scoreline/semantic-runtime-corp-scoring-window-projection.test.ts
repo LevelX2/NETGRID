@@ -217,7 +217,6 @@ describe("scoringWindowRezBudget", () => {
         corpCanRezFullPath: false,
         affordableIceCount: 0,
         evidence: expect.arrayContaining([
-          "remote_rez_budget:knowledge:unknown",
           "remote_rez_budget:unknown_installed_rez_quote:remote-wall",
         ]),
       });
@@ -253,7 +252,6 @@ describe("scoringWindowRezBudget", () => {
       corpCanRezRelevantIce: false,
       corpCanRezFullPath: false,
       evidence: expect.arrayContaining([
-        "remote_rez_budget:knowledge:unknown",
         "remote_rez_budget:invalid_credit_input",
       ]),
     });

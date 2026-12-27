@@ -194,9 +194,18 @@ describe("Corp series evidence", () => {
 
   it("includes later confirmed Corp decisions and rejects incomplete or corrupted series", () => {
     const report = mergeCorpStudySeries([start], [record]);
-    expect(report.games[0]!.mainWindows).toBeGreaterThan(
-      report.games[0]!.positions,
-    );
+    const expectedMainWindows = summary.actionSequence.filter(
+      (action) =>
+        action.side === "corp" &&
+        action.timingPoint === "corp_action.main" &&
+        action.actionType !== "resolve_choice",
+    ).length;
+    const expectedPositions = batch.positions.length;
+    expect(expectedMainWindows).toBeGreaterThan(expectedPositions);
+    expect(report.games[0]).toMatchObject({
+      mainWindows: expectedMainWindows,
+      positions: expectedPositions,
+    });
     expect(report.labeledPositions).toBe(0);
     expect(report.completed).toBe(0);
     expect(report.games[0]!.groups.estimates!.values).toBe(

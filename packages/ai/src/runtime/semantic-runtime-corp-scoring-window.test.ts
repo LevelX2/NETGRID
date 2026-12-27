@@ -241,12 +241,12 @@ describe("semanticRuntimeCorpScoringWindowAssessment", () => {
 
     expect(assessment?.evidence).toEqual(
       expect.arrayContaining([
-        "runner_exposure_credit_actions:3",
         "runner_exposure_credits:6",
         "visible_runner_exposure_contest_credits:6",
       ]),
     );
     expect(assessment).toMatchObject({
+      runnerExposureCreditActions: 3,
       windowKind: "unsafe",
       recommendedNextStep: "build_remote_ice",
     });
@@ -687,6 +687,7 @@ describe("semanticRuntimeCorpScoringWindowAssessment", () => {
     );
 
     expect(assessment).toMatchObject({
+      runnerExposureCreditActions: 3,
       windowKind: "unsafe",
       scoreHorizon: "next_turn",
       runnerCanContestNow: false,
@@ -697,7 +698,6 @@ describe("semanticRuntimeCorpScoringWindowAssessment", () => {
     });
     expect(assessment?.evidence).toEqual(
       expect.arrayContaining([
-        "runner_exposure_credit_actions:3",
         "visible_runner_contest_credits:2",
         "visible_runner_exposure_contest_credits:5",
       ]),
@@ -763,6 +763,7 @@ describe("semanticRuntimeCorpScoringWindowAssessment", () => {
 
     expect(agenda.advancementRequirement).toBeUndefined();
     expect(assessment).toMatchObject({
+      runnerExposureCreditActions: 3,
       windowKind: "unsafe",
       scoreHorizon: "next_turn",
       runnerCanReachAccessNow: false,
@@ -773,10 +774,8 @@ describe("semanticRuntimeCorpScoringWindowAssessment", () => {
     });
     expect(assessment?.evidence).toEqual(
       expect.arrayContaining([
-        "runner_exposure_credit_actions:3",
         "visible_runner_contest_credits:2",
         "visible_runner_exposure_contest_credits:5",
-        "agenda_points_at_risk:2",
       ]),
     );
   });
@@ -817,6 +816,7 @@ describe("semanticRuntimeCorpScoringWindowAssessment", () => {
     );
 
     expect(assessment).toMatchObject({
+      runnerExposureCreditActions: 3,
       windowKind: "unsafe",
       scoreHorizon: "next_turn",
       missingVisibleBreakerCoverage: false,
@@ -827,7 +827,6 @@ describe("semanticRuntimeCorpScoringWindowAssessment", () => {
     });
     expect(assessment?.evidence).toEqual(
       expect.arrayContaining([
-        "runner_exposure_credit_actions:3",
         "visible_runner_exposure_contest_credits:3",
         "exposure_remote_access:visible_break_cost:3",
       ]),

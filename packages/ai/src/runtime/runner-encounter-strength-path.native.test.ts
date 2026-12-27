@@ -143,7 +143,7 @@ it.each([1, 2])(
   },
 );
 it("never spends a single adapter twice, never budgets the die and preserves the current rig", () => {
-  const { input, fort, path } = attack(1, 2);
+  const { input, fort, path, f } = attack(1, 2);
   expect(path.canReachAccess).toBe(false);
   expect(
     assessVisibleRunnerServerPath(input, fort, { liquidCredits: 4 }),
@@ -152,6 +152,19 @@ it("never spends a single adapter twice, never budgets the die and preserves the
     visibleBreakCost: 4,
     creditsAfterPath: 0,
   });
-  expect(assessVisibleRunnerServerPath(input, fort)).toEqual(path);
+  const remaining = assessVisibleRunnerServerPath(input, fort);
+  expect(remaining).toMatchObject({
+    canReachAccess: path.canReachAccess,
+    creditsAfterPath: path.creditsAfterPath,
+    creditsSpentBeforeUnpayableIce: path.creditsSpentBeforeUnpayableIce,
+  });
+  expect(remaining.unpayableIceIndex).toBe(path.unpayableIceIndex);
+  expect(input.playerView.own.rig!.find((card) => card.instanceId === f.ids[0])?.runnerEncounterStrength).toMatchObject({
+    sourceId: f.ids[0],
+    targetIds: [f.target],
+    amount: 1,
+    stateVersion: input.playerView.stateVersion,
+    runId: null,
+  });
   expect(attack(2, 2).path.canReachAccess).toBe(false);
 });

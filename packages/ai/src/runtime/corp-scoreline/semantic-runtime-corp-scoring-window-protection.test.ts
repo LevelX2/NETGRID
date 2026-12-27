@@ -1088,15 +1088,12 @@ describe("semanticRuntimeCorpScoringWindowAssessment protection", () => {
       runnerAgendaPointsAfterSteal: 7,
       agendaStealSeverity: "game_ending",
       recommendedNextStep: "build_remote_ice",
+      dynamicProtectionWeaknessCount: 0,
+      dynamicProtectionReserve: 0,
+      corpCanRezFullPathWithDynamicReserve: false,
     });
-    expect(assessment?.evidence).toEqual(
-      expect.arrayContaining([
-        "agenda_steal_severity:game_ending",
-        "remote_dynamic_protection_weakness_count:0",
-        "remote_dynamic_protection_reserve:0",
-        "post_rez_remote_access:unmodeled_ice_count:2",
-        "corp_can_rez_full_path_with_dynamic_reserve:false",
-      ]),
+    expect(assessment?.evidence).toContain(
+      "post_rez_remote_access:unmodeled_ice_count:2",
     );
   });
 
@@ -1133,10 +1130,8 @@ describe("semanticRuntimeCorpScoringWindowAssessment protection", () => {
       missingVisibleBreakerCoverage: true,
       agendaStealSeverity: "game_ending",
       recommendedNextStep: "install_agenda",
+      dynamicProtectionWeaknessCount: 0,
     });
-    expect(assessment?.evidence).toContain(
-      "remote_dynamic_protection_weakness_count:0",
-    );
   });
 
   it("does not count reachable trace ICE as durable scoring protection", () => {

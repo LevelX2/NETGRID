@@ -3,22 +3,24 @@ import { describe, expect, it } from "vitest";
 
 import {
   runnerRunLockReleaseScoreComponent,
+  runnerRunLockReleaseProjection,
   runnerSpeculativeRunLockReleaseScoreComponent,
 } from "./runner-run-lock-release-score";
+import { runnerTerminalContestThreat } from "./runner-terminal-contest-threat";
 import { withEffectiveRunQuote } from "../effective-run-quote.test-support";
 
 describe("runnerRunLockReleaseScoreComponent", () => {
   it("converts a payable matchpoint lock into a plausible HQ follow-up", () => {
-    const component = runnerRunLockReleaseScoreComponent(
-      input(),
-      releaseAction(),
-    );
+    const current = input();
+    const action = releaseAction();
+    const component = runnerRunLockReleaseScoreComponent(current, action);
 
     expect(component).toMatchObject({
       key: "runner_matchpoint_run_lock_release",
       value: 4100,
     });
-    expect(component?.reason).toContain("follow_up_server:hq");
+    const projection = runnerRunLockReleaseProjection(current, action);
+    expect(projection?.serverId).toBe("hq");
   });
 
   it("does not pay to unlock a follow-up that its target already prohibits", () => {
@@ -132,8 +134,8 @@ describe("runnerRunLockReleaseScoreComponent", () => {
       key: "runner_viable_followup_run_lock_release",
       value: 1800,
     });
-    expect(component?.reason).toContain("release_context:viable_followup");
-    expect(component?.reason).toContain("reserve_after_probe:10");
+    const projection = runnerRunLockReleaseProjection(current, releaseAction(1));
+    expect(projection).toMatchObject({ terminal: false, reserveAfterProbe: 10 });
   });
 
   it("pays a two-credit lock when the concrete path still preserves the required reserve", () => {
@@ -163,8 +165,8 @@ describe("runnerRunLockReleaseScoreComponent", () => {
       key: "runner_viable_followup_run_lock_release",
       value: 1800,
     });
-    expect(component?.reason).toContain("run_lock_release_target_credits:7");
-    expect(component?.reason).not.toContain("high_liquidity_release");
+    const projection = runnerRunLockReleaseProjection(current, releaseAction(2));
+    expect(projection?.targetCredits).toBe(7);
   });
 
   it("releases for a reachable public two-point terminal remote", () => {
@@ -194,10 +196,9 @@ describe("runnerRunLockReleaseScoreComponent", () => {
       key: "runner_matchpoint_run_lock_release",
       value: 4100,
     });
-    expect(component?.reason).toContain(
-      "terminal_contest_kind:visible_two_point_remote",
-    );
-    expect(component?.reason).toContain("follow_up_server:r1");
+    expect(runnerTerminalContestThreat(current)?.kind).toBe("visible_two_point_remote");
+    const projection = runnerRunLockReleaseProjection(current, releaseAction());
+    expect(projection?.serverId).toBe("r1");
   });
 
   it("does not release at five points for an unadvanced unknown remote", () => {

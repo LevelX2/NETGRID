@@ -47,9 +47,24 @@ const occurrences = (source: string, pattern: RegExp): number =>
 
 describe("plan-first live authority structure", () => {
   it("keeps extracted owners independent from runtime dispatchers and plan registries", () => {
-    expect(extractedOwnerSources).not.toMatch(
-      /from\s+["'][^"']*(?:plan-first-live-runtime|runtime\/plan-first\/[^"\x27]+|selected-choices-for-decision|(?:corp|runner)-(?:core|tactical)-plan-modules)["']/,
-    );
+    const forbiddenOwnerDependency =
+      /(?:plan-first-live-runtime|runtime\/plan-first\/[^"']+|selected-choices-for-decision|(?:corp|runner)-(?:core|tactical)-plan-modules)/;
+    const ownerDependencies = (text: string) =>
+      ts
+        .createSourceFile("owners.ts", text, ts.ScriptTarget.Latest, true)
+        .statements.flatMap((statement) =>
+          (ts.isImportDeclaration(statement) ||
+            ts.isExportDeclaration(statement)) &&
+          statement.moduleSpecifier &&
+          ts.isStringLiteral(statement.moduleSpecifier)
+            ? [statement.moduleSpecifier.text]
+            : [],
+        );
+    expect(
+      ownerDependencies(extractedOwnerSources).filter((dependency) =>
+        forbiddenOwnerDependency.test(dependency),
+      ),
+    ).toEqual([]);
   });
 
   it("locks the public live action boundary to the plan-first scheduler", () => {

@@ -73,16 +73,15 @@ describe("direct additional-tag punish routes", () => {
     });
     expect(decision.actionId).toBe(action.actionId);
     expect(decision.fallbackUsed).toBe(false);
-    expect(JSON.stringify(decision.decisionDebug)).toContain(
-      "module:corp.execute_punish_sequence",
-    );
-    expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-      rootPlanInstanceId:
-        "pp3zys3mvrb02r0muk2126s52",
-      selectedStep: {
-        parentInstanceId:
-          "pp3zys3mvrb02r0muk2126s52",
-      },
+    const plan = decision.decisionDebug!.planFirstDecision!;
+    expect({
+      rootModuleId: plan.portfolio.find((instance) => instance.instanceId === plan.rootPlanInstanceId)?.moduleId,
+      parentInstanceId: plan.selectedStep.parentInstanceId,
+      executorModuleId: plan.portfolio.find((instance) => instance.instanceId === plan.leafExecutorInstanceId)?.moduleId,
+    }).toEqual({
+      rootModuleId: "corp.punish_campaign",
+      parentInstanceId: plan.rootPlanInstanceId,
+      executorModuleId: "corp.execute_punish_sequence",
     });
   });
 
@@ -138,16 +137,15 @@ describe("direct additional-tag punish routes", () => {
     });
     expect(decision.actionId).toBe(action.actionId);
     expect(decision.fallbackUsed).toBe(false);
-    expect(JSON.stringify(decision.decisionDebug)).toContain(
-      "module:corp.execute_punish_sequence",
-    );
-    expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-      rootPlanInstanceId:
-        "pp3zys3mvrb02r0muk2126s52",
-      selectedStep: {
-        parentInstanceId:
-          "pp3zys3mvrb02r0muk2126s52",
-      },
+    const plan = decision.decisionDebug!.planFirstDecision!;
+    expect({
+      rootModuleId: plan.portfolio.find((instance) => instance.instanceId === plan.rootPlanInstanceId)?.moduleId,
+      parentInstanceId: plan.selectedStep.parentInstanceId,
+      executorModuleId: plan.portfolio.find((instance) => instance.instanceId === plan.leafExecutorInstanceId)?.moduleId,
+    }).toEqual({
+      rootModuleId: "corp.punish_campaign",
+      parentInstanceId: plan.rootPlanInstanceId,
+      executorModuleId: "corp.execute_punish_sequence",
     });
     if (!decision.actionId) throw new Error("Missing selected Voucher action.");
 
@@ -180,9 +178,10 @@ describe("direct additional-tag punish routes", () => {
 
     expect(decision.actionId).toBe(scorchedEarth.actionId);
     expect(decision.fallbackUsed).toBe(false);
-    expect(JSON.stringify(decision.decisionDebug)).toContain(
-      "module:corp.execute_punish_sequence",
-    );
+    const plan = decision.decisionDebug!.planFirstDecision!;
+    expect(
+      plan.portfolio.find((instance) => instance.instanceId === plan.leafExecutorInstanceId),
+    ).toMatchObject({ moduleId: "corp.execute_punish_sequence" });
     expect(decision.decisionDebug?.planFirstDecision?.priority).toMatchObject({
       effectiveClass: "P1",
     });
@@ -247,9 +246,11 @@ describe("direct additional-tag punish routes", () => {
         ).not.toBe("P1");
         return;
       }
-      expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-        rootPlanInstanceId:
-          "pp3zys3mvrb02r0muk2126s52",
+      const plan = decision.decisionDebug!.planFirstDecision!;
+      expect(
+        plan.portfolio.find((instance) => instance.instanceId === plan.rootPlanInstanceId),
+      ).toMatchObject({ moduleId: "corp.punish_campaign" });
+      expect(plan).toMatchObject({
         priority: { effectiveClass: "P1" },
         route: {
           actionId: decision.actionId,
@@ -288,8 +289,7 @@ describe("direct additional-tag punish routes", () => {
         persistTacticalPlanMemory: false,
       });
       expect(followup.decisionDebug?.planFirstDecision).toMatchObject({
-        rootPlanInstanceId:
-          "pp3zys3mvrb02r0muk2126s52",
+        rootPlanInstanceId: plan.rootPlanInstanceId,
         priority: { effectiveClass: "P1" },
       });
       const resolved = applyAction(state, {

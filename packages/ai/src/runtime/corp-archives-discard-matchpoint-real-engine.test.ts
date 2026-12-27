@@ -1,6 +1,7 @@
 import { beforeEach, expect, it } from "vitest";
 import {
   applyAction,
+  CARD_DEFINITIONS_BY_ID,
   createGameAfterSetup,
   getLegalActions,
   getPlayerView,
@@ -206,9 +207,7 @@ it("binds a nonagenda discard through the existing hand owner and replays the na
     (o) => o.id === options[0],
   )!;
   const card = state.cardInstances[String(selected.value)]!;
-  expect(card.definitionId).not.toBe(409);
-  expect(card.definitionId).not.toBe(428);
-  expect(card.definitionId).not.toBe(65);
+  expect(CARD_DEFINITIONS_BY_ID[card.definitionId]!.type).not.toBe("agenda");
   expect(hashState(state)).toBe(before);
   const result = applyAction(state, {
     matchId: state.matchId,
@@ -471,9 +470,9 @@ it.each([
         )?.rezzed,
       ).toBe(true);
     if (scenario.winsWithAgenda)
-      expect([409, 65, 428]).not.toContain(
-        state.cardInstances[String(selected.value)]?.definitionId,
-      );
+      expect(
+        CARD_DEFINITIONS_BY_ID[state.cardInstances[String(selected.value)]!.definitionId]!.type,
+      ).not.toBe("agenda");
     assertReplay(state, actual.state);
 
     const alternative = applyDiscardAndRun({

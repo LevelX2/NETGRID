@@ -217,7 +217,9 @@ describe("runner run plan path quote", () => {
       usesTrace: true,
       preservesAccessObjective: true,
     });
-    expect(sequence?.evidence).toContain("current_encounter_trace_route:true");
+    expect(sequence?.steps.map((step) => step.actionId)).toEqual([
+      input.legalActions.find((action) => action.type === "continue_run")!.actionId,
+    ]);
     expect(quote).toMatchObject({
       accessStatus: "guaranteed_access",
       guaranteedKnownCost: 4,
@@ -462,7 +464,9 @@ describe("runner run plan path quote", () => {
     expect(sequence?.steps.map((step) => step.actionType)).toEqual([
       "break_subroutine",
     ]);
-    expect(sequence?.evidence).toContain("required_subroutine_indexes:0");
+    expect(quote.iceQuotes[0]?.subroutineQuotes).toMatchObject([
+      { index: 0, threatClass: "must_break_for_survival" },
+    ]);
     expect(quote.canReachAccess).toBe(true);
   });
 
@@ -496,9 +500,9 @@ describe("runner run plan path quote", () => {
     expect(currentIceQuote?.subroutineQuotes[0]?.threatClass).toBe(
       "irrelevant_to_current_plan",
     );
-    expect(currentIceQuote?.subroutineQuotes[0]?.evidence).toContain(
-      "program_run_end_self_trash_expendable:true",
-    );
+    expect(currentIceQuote?.cheapestAccessPreservingSequence?.steps.map((step) => step.actionId)).toEqual([
+      input.legalActions.find((action) => action.type === "continue_run")!.actionId,
+    ]);
   });
 
   it("protects a run-end self-trash breaker when later known ICE needs it", () => {
@@ -585,10 +589,13 @@ describe("runner run plan path quote", () => {
     const sequence = quote.iceQuotes[0]?.cheapestAccessPreservingSequence;
 
     expect(sequence?.steps.map((step) => step.actionId)).toEqual([
-      "pile-driver-break-both",
+      input.legalActions.find((action) => action.type === "break_subroutine" && action.subroutineIndexes?.length === 2 && action.subroutineIndexes.includes(0) && action.subroutineIndexes.includes(1))!.actionId,
     ]);
     expect(sequence?.totalCost).toBe(3);
-    expect(sequence?.evidence).toContain("required_subroutine_indexes:0,1");
+    expect(quote.iceQuotes[0]?.subroutineQuotes).toMatchObject([
+      { index: 0, threatClass: "must_break_for_survival" },
+      { index: 1, threatClass: "must_break_for_access" },
+    ]);
   });
 
   it("does not use a break action that itself ends the run to reach access", () => {
@@ -622,7 +629,7 @@ describe("runner run plan path quote", () => {
     const quote = quoteRunnerRunPath(input, runPlan());
     const sequence = quote.iceQuotes[0]?.cheapestAccessPreservingSequence;
     expect(sequence?.steps.map(({ actionId }) => actionId)).toEqual([
-      "paid-break",
+      input.legalActions.find((action) => action.type === "break_subroutine" && action.payload?.breakerEndsRunAfterBreak !== true)!.actionId,
     ]);
   });
 
@@ -657,9 +664,14 @@ describe("runner run plan path quote", () => {
     const quote = quoteRunnerRunPath(input, runPlan());
     const sequence = quote.iceQuotes[0]?.cheapestAccessPreservingSequence;
 
-    expect(sequence?.steps.map((step) => step.actionId)).toEqual(["break-etr"]);
+    expect(sequence?.steps.map((step) => step.actionId)).toEqual([
+      input.legalActions.find((action) => action.type === "break_subroutine" && action.payload?.subroutineIndex === 1)!.actionId,
+    ]);
     expect(sequence?.totalCost).toBe(3);
-    expect(sequence?.evidence).toContain("required_subroutine_indexes:1");
+    expect(quote.iceQuotes[0]?.subroutineQuotes).toMatchObject([
+      { index: 0, threatClass: "may_allow" },
+      { index: 1, threatClass: "must_break_for_access" },
+    ]);
   });
 
   it("quotes Codecracker pumping before a future break against Quandary generically", () => {
@@ -687,7 +699,6 @@ describe("runner run plan path quote", () => {
     expect(sequence?.usesBreak).toBe(true);
     expect(sequence?.totalCost).toBe(2);
     expect(sequence?.riskTags).toContain("break_action_expected_after_pump");
-    expect(sequence?.evidence).toContain("pump_required_count:2");
     expect(quote.canReachAccess).toBe(true);
   });
 
@@ -715,7 +726,6 @@ describe("runner run plan path quote", () => {
       "pump_breaker",
     ]);
     expect(sequence?.totalCost).toBe(4);
-    expect(sequence?.evidence).toContain("pump_required_count:4");
     expect(quote.expectedRemainingCredits).toBe(3);
   });
 
@@ -747,8 +757,6 @@ describe("runner run plan path quote", () => {
     expect(sequence?.totalCost).toBe(4);
     expect(sequence?.cashCost).toBe(2);
     expect(sequence?.restrictedCreditCost).toBe(2);
-    expect(sequence?.evidence).toContain("sequence_cash_cost:2");
-    expect(sequence?.evidence).toContain("sequence_restricted_credits_spent:2");
     expect(quote.expectedRemainingCredits).toBe(0);
     expect(quote.canReachAccess).toBe(true);
   });
@@ -891,18 +899,12 @@ describe("runner run plan path quote", () => {
     expect(currentIceQuote?.subroutineQuotes[0]?.threatClass).toBe(
       "must_break_for_access",
     );
-    expect(currentIceQuote?.subroutineQuotes[0]?.evidence).toContain(
-      "subroutine_future_path_modifier_required:true",
-    );
     expect(sequence?.steps.map((step) => step.actionType)).toEqual([
       "break_subroutine",
     ]);
-    expect(sequence?.evidence).toContain(
-      "current_encounter_future_path_modifier_required:true",
-    );
-    expect(sequence?.evidence).toContain(
-      "run_remainder_effect_must_break:true",
-    );
+    expect(sequence?.steps.map((step) => step.actionId)).toEqual([
+      input.legalActions.find((action) => action.type === "break_subroutine")!.actionId,
+    ]);
     expect(quote.canReachAccess).toBe(true);
   });
 

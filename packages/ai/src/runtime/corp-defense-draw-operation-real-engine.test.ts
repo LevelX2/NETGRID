@@ -420,11 +420,12 @@ it("does not consume the mandatory-draw reserve through the multi-draw operation
       expect.objectContaining({
         actionId: operationFor(state, i.legalActions, DAY).actionId,
         disposition: "explicitly_nonproductive",
-        evidenceCode: expect.stringContaining(
-          "corp_voluntary_draw_blocked_deckout_horizon",
-        ),
       }),
     ]),
+  );
+  const after = apply(state, decision.actionId!, decision.selectedChoices);
+  expect(after.corp.rd.length).toBeGreaterThanOrEqual(
+    i.playerView.corpMandatoryGrossDrawCount!,
   );
 });
 

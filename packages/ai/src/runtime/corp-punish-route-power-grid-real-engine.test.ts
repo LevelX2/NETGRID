@@ -288,12 +288,13 @@ describe("Power Grid decision-local real-Engine punish quote", () => {
       persistTacticalPlanMemory: false,
     });
     expect(decisionActionType(state, fundingDecision)).toBe("gain_credit");
+    const plan = fundingDecision.decisionDebug!.planFirstDecision!;
     expect(fundingDecision.evidence).toContain(
-      "plan_priority_delegated_from:pp3zys3mvrb02r0muk2126s52",
+      `plan_priority_delegated_from:${plan.rootPlanInstanceId}`,
     );
-    expect(JSON.stringify(fundingDecision.decisionDebug)).toContain(
-      "|module:corp.punish_campaign|phase:fund",
-    );
+    expect(
+      plan.portfolio.find((instance) => instance.instanceId === plan.rootPlanInstanceId),
+    ).toMatchObject({ moduleId: "corp.punish_campaign", phase: "fund" });
     state = applyDecision(state, fundingDecision);
 
     const fundedInput = decisionInput(state);

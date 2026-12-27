@@ -96,9 +96,9 @@ it("keeps useful same-fort preparation eligible while Score owns the actual agen
     (c) => c.instanceId === source,
   )!;
   const remote = input.playerView.servers.find((s) => s.id === "r1")!;
-  expect(corpLocalAdvanceSupportPlacement(input, supportCard, remote)).toEqual({
-    eligibleTargetIds: [agenda],
-  });
+  expect(
+    corpLocalAdvanceSupportPlacement(input, supportCard, remote)?.eligibleTargetIds,
+  ).toEqual([agenda]);
   const decision = chooseAiAction(input);
   const action = input.legalActions.find(
     (a) => a.actionId === decision.actionId,

@@ -205,10 +205,6 @@ describe("assessBestFundedCorpScoreProtection", () => {
         runnerAccessSuccessProbability: HALF,
       },
     });
-    expect(assessment.evidence).toContain("unknownSubsetCount:1");
-    expect(assessment.evidence).toContain(
-      "unknownSubsetReason:unsupported_access_relevant_ice_effect",
-    );
     expect(
       fundedAssessment({ ...params, requireCompleteRezAssessment: true }),
     ).toMatchObject({
@@ -838,11 +834,12 @@ describe("projectCorpFundedIceInstallRoute", () => {
           runnerCreditsRemainingOnBestAccessPath: 0,
         },
       },
-      evidence: expect.arrayContaining([
-        "runnerCreditsRemainingBefore:1",
-        "runnerCreditsRemainingAfter:0",
-        "runnerCreditTaxProgress:true",
-      ]),
+      before: {
+        protection: {
+          runnerAccessSuccessProbability: { numerator: 1, denominator: 1 },
+          runnerCreditsRemainingOnBestAccessPath: 1,
+        },
+      },
     });
   });
 
@@ -1202,12 +1199,14 @@ describe("projectCorpFundedIceInstallRoute", () => {
         corpCredits: 20,
         corpAgendaPoints,
       });
-      expect(projectCorpFundedIceInstallRoute(setup)).toMatchObject({
+      const route = projectCorpFundedIceInstallRoute(setup);
+      expect(route).toMatchObject({
         knowledge: "unknown",
         unknownReason: "post_install_source_rez_branches_incomplete",
-        evidence: expect.arrayContaining([
-          "postInstallSourceRezEngineReason:mandatory_rez_cost_projection_required",
-        ]),
+        quoteFailure: {
+          source: "engine",
+          reason: "mandatory_rez_cost_projection_required",
+        },
       });
     },
   );
@@ -1361,19 +1360,14 @@ describe("projectCorpFundedIceInstallRoute", () => {
       homingMissileRezParameter(),
     );
 
-    expect(
-      projectCorpFundedIceInstallRoute({
-        ...setup,
-        action,
-      }),
-    ).toMatchObject({
+    const route = projectCorpFundedIceInstallRoute({
+      ...setup,
+      action,
+    });
+    expect(route).toMatchObject({
       knowledge: "known",
       effect: "no_progress",
       funded: false,
-      evidence: expect.arrayContaining([
-        "fundedIceInstallRouteKnown:true",
-        "routeEffect:no_progress",
-      ]),
     });
   });
 
