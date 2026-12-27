@@ -88,6 +88,8 @@ export type AiSimulationConfig = {
         earlyFort?: true;
         /** Price own funding clicks and the visible attack after saving. */
         scoreHorizon?: true;
+        /** C3 only. Keep the prior income plan across a shared planned draw. */
+        plannedHqDraw?: true;
       };
   /** Reviewed hypotheses for the private offer observation only. */
   corpStrategyAdvice?: import("./corp-offer-deck").CorpReviewedDeckAdvice;

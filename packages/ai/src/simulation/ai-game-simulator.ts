@@ -76,7 +76,7 @@ import {
   selfplayTraceFactsForSimulationDecision,
 } from "./selfplay-trace-facts-adapter";
 import { simulationSafeSelectedActionId } from "./selected-action-id";
-import { bindPlanForecast } from "../runtime/maestro";
+import { bindPlanForecast, maestroPlanCompetition } from "../runtime/maestro";
 import { createForecastQuote } from "../runtime/maestro-forecast";
 import {
   bindSimulationDecks,
@@ -451,6 +451,11 @@ export function createAiGameSimulator(
       corpOrderTrial &&
       (!corpStrategyCapture ||
         (chooseIce && config.corpControllerMode === "random_legal_bot") ||
+        ("plannedHqDraw" in corpOrderTrial &&
+          (corpOrderTrial.plannedHqDraw !== true ||
+            Object.entries(maestroPlanCompetition).some(
+              ([key, value]) => Reflect.get(corpOrderTrial, key) !== value,
+            ))) ||
         ("scoreHorizon" in corpOrderTrial &&
           (!choosePlans || corpOrderTrial.scoreHorizon !== true || corpOrderTrial.hqHold !== true)) ||
         ("earlyFort" in corpOrderTrial &&

@@ -90,3 +90,48 @@ endet für Abwehr und Zahlung nach dem folgenden Corp-Zug. Die getrennte
 Liste der Zugänge zur Punktezone umfasst einen weiteren Corp-Zug.
 Sie enthält die Karteninstanz und vermerkt, ob sie beim ersten Vergleich
 im HQ der Corp lag.
+
+## 3. Ein einzelner Versuch in Maestro H
+
+Vorab festgelegt anhand der Einzelproben. Beide freien Geldpläne
+sehen nach dem ersten Schritt eine Ziehaktion vor. Der Vergleich
+bewertet für beide stattdessen einen Zugabschluss ausschließlich
+mit weiteren Basiscredits. Der Wechsel zum Basiscredit gewinnt
+allein durch den geringeren geschätzten Punktverlust. An dieser
+Stelle kann der geplante Nachzug die Annahme eines dauerhaft
+volleren HQ entkräften. Ein Nachzug ist weder sicher noch kostenlos.
+Er verändert auch F&E.
+
+Nur im Versuch unterbleibt dieser Wechsel. Voraussetzung sind
+allgemeines, sofortiges und höheres Einkommen durch die Operation,
+ein ungebundener Basiscredit für Restkapazität, eine eigene Agenda
+im angreifbaren HQ sowie gleiches Maximum und gleicher Rez-Bedarf.
+Ein Zugriffssieg muss in beiden Fällen möglich oder in beiden
+ausgeschlossen sein. Weitere
+Wertbeiträge müssen übereinstimmen. Fortsetzungen, gebundene
+Finanzierung, der letzte Klick, Einbau und tatsächliche Ziehkarten
+sind keine Grundlage für einen Eingriff. Es entsteht keine
+zusätzliche Vorschau. Die bisherige Vorauswahl bleibt bestehen.
+
+## 4. Reichweite vor einem Spielstärkevergleich
+
+Die erste Abweichung kann nur an einem dokumentierten Wechsel von H
+liegen. Alle Wechsel der Ausgangspartien durchsuchen, auch nach der
+ersten Gelegenheit. Auf den betroffenen Starts den Schalter für die
+ganze Partie einschalten und die Übereinstimmung bis zur ersten
+Abweichung prüfen. Zusätzlich mindestens den letzten Klick, den
+Agendaeinbau und die Folgelinie mit Installation gegenprüfen.
+
+Für die Übertragung auf weitere Listen acht separate Entwicklungsstarts
+mit zwei neuen Corp- und zwei neuen Runnerlisten des öffentlichen
+Entwicklungspiloten. Zwei neue Seedpaare je Kombination von
+Superserum Control Grid und Chrome Rush Bureau mit Blink Pressure Rig
+und Deep Market Engine. H und Versuch jeweils vollständig spielen.
+Keine Wiederverwendung einer Stellung oder eines Spielausgangs aus
+der Stellungsprognose. Keine Erweiterung nach Sichtung der Ergebnisse.
+
+Nur wiederholbarer Nutzen auf mindestens zwei Corp-Listen bei erhaltenen
+Gegenfällen und ausreichender Häufigkeit rechtfertigt eine weitere
+Prüfung. Bei einem negativen oder offenen Ergebnis bleibt der Schalter
+aus. Weder Siege der Einzelproben noch die acht zusätzlichen Paare
+liefern eine Schätzung des künftigen Spielstärkegewinns.

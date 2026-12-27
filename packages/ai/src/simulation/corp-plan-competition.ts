@@ -21,6 +21,7 @@ import { forecastScoreWindows } from "./corp-score-windows";
 import { scoringTurns, accessBound } from "./corp-score-schedule";
 import { rankCorpPlans, type Hold, type Price } from "./corp-plan-ranking";
 import { inspectIceSupply } from "./corp-ice-supply";
+import { unconfirmedHqCover } from "./corp-planned-hq-draw";
 import { earlyFortRefusal } from "./corp-early-fort";
 import { fortOpportunity, transferReceipt } from "./corp-fort-opportunity";
 import { isScoreFortLayer, isFortReuse } from "../plans/corp-strategic-offers";
@@ -369,6 +370,7 @@ export function preparePlanCompetition(
     centralDefense,
     earlyFort,
     scoreHorizon,
+    plannedHqDraw,
   } = options;
   const roots = new Map<string, CorpTurnStep>();
   const windows: HoldWindows | undefined =
@@ -587,6 +589,18 @@ export function preparePlanCompetition(
             : {}),
         };
       });
+      const ranked = rankCorpPlans(
+        rows,
+        reference,
+        facts.context.pointsToWin - v.opponent.agendaPoints,
+        central && centralDefense ? options : undefined,
+      );
+      if (
+        plannedHqDraw &&
+        unconfirmedHqCover(ranked, reference, options, entries) &&
+        v.own.gripOrHq.some((card) => card.known && card.type === "agenda")
+      )
+        ranked.reason = "unconfirmed_hq_cover";
       return {
         receipt: {
           basis: priced.origin ? "delta" : "turn",
@@ -598,12 +612,7 @@ export function preparePlanCompetition(
           ...(priced.origin?.development
             ? { originDevelopment: priced.origin.development }
             : {}),
-          ...rankCorpPlans(
-            rows,
-            reference,
-            facts.context.pointsToWin - v.opponent.agendaPoints,
-            central && centralDefense ? options : undefined,
-          ),
+          ...ranked,
         },
         options,
         ...(extra.length && !hidden.length
