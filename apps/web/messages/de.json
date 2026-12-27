@@ -4576,7 +4576,7 @@
       "rdReorderStarted": "{subject}: mit {source} die Neuordnung der F&E-Spitze vorbereitet.",
       "rdReorderDrawPending": "{subject}: mit {source} {count, plural, one {# Karte} other {# Karten}} an der F&E-Spitze angeordnet und den Ziehvorgang begonnen.",
       "rdReorderCompleted": "{source} – {count, plural, one {# Karte} other {# Karten}} an der F&E-Spitze angeordnet.",
-      "rdReorderDrawResolved": "{subject}: mit {source} {count, plural, one {# Karte} other {# Karten}} an der F&E-Spitze angeordnet und {drawn, plural, one {# Karte} other {# Karten}} gezogen.",
+      "rdReorderDrawResolved": "{subject}: mit {source} {count, plural, =0 {} =1 {} other {# Karten an der F&E-Spitze angeordnet und }}{drawn, plural, =0 {keine Karte} one {# Karte} other {# Karten}} gezogen.",
       "successfulRunCreditChoice": "{subject}: mit {source} auf {server} die Wahl zwischen sämtlichen Zugriffen und {amount, plural, one {# Credit} other {# Credits}} erreicht.",
       "successfulRunCreditAccess": "{subject}: mit {source} auf {server} die regulären Zugriffe gewählt.",
       "successfulRunCreditTaken": "{subject}: mit {source} auf {server} auf sämtliche Zugriffe verzichtet und {amount, plural, one {# Credit} other {# Credits}} erhalten.",

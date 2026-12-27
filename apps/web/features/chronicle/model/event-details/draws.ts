@@ -121,6 +121,8 @@ export function corpRdReorderDrawDetail(
       chips: [title],
     };
   }
+  if (facts.hidden === "rd_reorder_draw" && facts.action === "activated_card_ability")
+    return say("rdReorderStarted");
 }
 
 export function handDiscardDetail(
@@ -638,8 +640,6 @@ export function corpDrawAndRecoveryDetail(
     known,
     say,
   } = facts;
-  if (hidden === "rd_reorder_draw" && action === "activated_card_ability")
-    return say("rdReorderStarted");
   if (b("corpHqBottomSelectionStarted") === true) {
     if (!sourceId) throw new Error("chronicle_hq_bottom_source_missing");
     return say(

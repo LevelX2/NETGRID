@@ -30,7 +30,6 @@ import { describeGainCredit, describeDrawCard } from "./action-economy";
 import {
   describeInstallCard,
   describePlayOperation,
-  describeRepairCard,
   describeAdvanceCard,
   describeScoreAgenda,
 } from "./action-cards";
@@ -87,9 +86,6 @@ export function describeAction(facts: EventFacts, item: EventDraft): boolean | v
     case "play_event":
     case "play_operation":
       describePlayOperation(facts, item);
-      break;
-    case "repair_card":
-      describeRepairCard(facts, item);
       break;
     case "advance_card":
       describeAdvanceCard(facts, item);

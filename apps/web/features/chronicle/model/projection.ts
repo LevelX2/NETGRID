@@ -194,13 +194,10 @@ export function shouldSuppressChronicleEventItem(
     payload.nextApproachRezDiscountChanges !== undefined ||
     payload.iceMeasurementChanges !== undefined ||
     payload.programReserveChanges !== undefined ||
-    payload.maintenanceCompletionChanges !== undefined ||
     payload.iceReserveChanges !== undefined ||
     payload.strengthCounterTransferStage !== undefined ||
     payload.strengthCounterSelfTrashed === true ||
     isAccessInstalledTrashPayload(payload) ||
-    payload.corpRdReorderDrawResolved === true ||
-    payload.corpRdReorderDrawPending === true ||
     payload.creditAccessReplacementChoiceOpened === true ||
     payload.creditAccessReplacementDeclined === true ||
     (payload.accessReplacement === "optional_runner_gain_credits" &&
@@ -219,13 +216,7 @@ export function shouldSuppressChronicleEventItem(
     payload.traceLinkCreditPayments !== undefined ||
     ((payload.traceStep === "runner_bid" || payload.traceStep === "post_bid_link") &&
       typeof payload.runnerCreditsSpent === "number") ||
-    typeof payload.upgradeBuildStatus === "string" ||
-    typeof payload.scoreBuildStatus === "string" ||
     hasChoiceSummary(event) ||
-    payload.normalMaintenanceDrawOpenedSourceDefinitionId !== undefined ||
-    payload.normalMaintenanceDrawStatus !== undefined ||
-    payload.normalMaintenanceRunSourceDefinitionId !== undefined ||
-    payload.normalMaintenanceWearAccepted !== undefined ||
     payload.runTagReceiptRemovalAccepted !== undefined ||
     payload.runnerInstallationDrawOpenedSourceDefinitionId !== undefined ||
     payload.runnerInstallationDrawStatus !== undefined ||

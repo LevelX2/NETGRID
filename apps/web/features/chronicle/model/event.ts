@@ -29,11 +29,12 @@ export function formatChronicleEvent(
   if (rig) return rig;
   const hardware = traceHardwareSelection(event, context);
   if (hardware) return hardware;
+  const action = event.publicPayload.actionType ?? event.type;
   const opening = context.translate ? undefined : cardRunOpening(event);
   if (
     context.translate || hasCreditDecision(event) || hasChoiceSummary(event) ||
-    (event.publicPayload.actionType ?? event.type) === "mandatory_draw" ||
-    ((event.publicPayload.actionType ?? event.type) === "break_subroutine" &&
+    action === "mandatory_draw" || action === "repair_card" ||
+    (action === "break_subroutine" &&
       event.publicPayload.breakerCreditsPaid !== undefined) ||
     isAccessInstalledTrashPayload(event.publicPayload) ||
     hasRunPaymentContext(event) ||
@@ -45,7 +46,6 @@ export function formatChronicleEvent(
     event.publicPayload.fortSequenceStart !== undefined ||
     event.publicPayload.fortSequenceResult?.stage === "unavailable" ||
     event.publicPayload.bonusRunDecline !== undefined ||
-    event.publicPayload.normalMaintenanceRunSourceDefinitionId !== undefined ||
     event.publicPayload.requiredInstallRun === "start" ||
     event.publicPayload.runnerEndRunPairReceipt !== undefined ||
     event.publicPayload.runnerEndRunPairCompleted === true ||
@@ -60,7 +60,7 @@ export function formatChronicleEvent(
     event.publicPayload.runStartStrength !== undefined ||
     event.publicPayload.runStartRedirectRunId !== undefined ||
     event.publicPayload.encounterTaxServerId !== undefined ||
-    ((event.publicPayload.actionType ?? event.type) === "jack_out" &&
+    (action === "jack_out" &&
       (event.publicPayload.jackOutIcePosition !== undefined ||
         event.publicPayload.jackOutBeforeAccess === true)) ||
     event.publicPayload.runStartLossApplied !== undefined ||
@@ -76,10 +76,7 @@ export function formatChronicleEvent(
     event.publicPayload.hiddenZoneAction === "aardvark_rez_trash_worm" ||
     (event.publicPayload.imminentEventType === "runner_installed_trash" &&
       event.publicPayload.trashPreventionCauseDefinitionId !== undefined) ||
-    breakerPause(
-      event.publicPayload.actionType ?? event.type,
-      event.publicPayload,
-    )
+    breakerPause(action, event.publicPayload)
   )
     return formatSemanticChronicleEvent(event, side, {
       ...context,

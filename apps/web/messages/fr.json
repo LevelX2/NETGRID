@@ -4576,7 +4576,7 @@
       "rdReorderStarted": "{subject} : réorganisation du sommet de R&D commencée avec {source}.",
       "rdReorderDrawPending": "{subject} : {count, plural, one {# carte réorganisée} other {# cartes réorganisées}} au sommet de R&D avec {source}, puis pioche commencée.",
       "rdReorderCompleted": "{source} – {count, plural, one {# carte réorganisée} other {# cartes réorganisées}} au sommet de R&D.",
-      "rdReorderDrawResolved": "{subject} : {count, plural, one {# carte réorganisée} other {# cartes réorganisées}} au sommet de R&D avec {source}, puis {drawn, plural, one {# carte piochée} other {# cartes piochées}}.",
+      "rdReorderDrawResolved": "{subject} : avec {source}, {count, plural, =0 {} =1 {} other {# cartes réorganisées au sommet de R&D, puis }}{drawn, plural, =0 {aucune carte piochée} one {# carte piochée} other {# cartes piochées}}.",
       "successfulRunCreditChoice": "{subject} : choix atteint avec {source} entre tous les accès à {server} et {amount, plural, one {# crédit} other {# crédits}}.",
       "successfulRunCreditAccess": "{subject} : accès normaux à {server} choisis avec {source}.",
       "successfulRunCreditTaken": "{subject} : tous les accès à {server} abandonnés avec {source} pour gagner {amount, plural, one {# crédit} other {# crédits}}.",

@@ -188,11 +188,8 @@ describe("Maintenance Window ability chronicle", () => {
               side === "corp" ? "actor.you" : "actor.corp",
             ),
             source = ctx.cardPresentationsById[674]!.title;
-          const opened = formatChronicleEvent(
-            getPlayerView(state, side).publicEvents.at(-1)!,
-            side,
-            ctx,
-          );
+          const first = getPlayerView(state, side).publicEvents.at(-1)!;
+          const opened = ctx.show(first);
           expect(opened.title).toBe(
             ctx.translate("details.hqBottomStarted", { subject, source }),
           );
@@ -203,6 +200,9 @@ describe("Maintenance Window ability chronicle", () => {
             corpHqBottomUsed: count !== "pass",
             corpHqBottomDrawPending: count === "pending",
           });
+          if (locale === "de") for (const event of [first, publicResult])
+            expect(formatChronicleEvent(event, side, { cardPresentationsById: ctx.cardPresentationsById }))
+              .toEqual(ctx.show(event));
           const result = ctx.show(publicResult);
           const movement = ctx.translate(`details.${key}`, { subject, source, count: moved });
           if (done) {

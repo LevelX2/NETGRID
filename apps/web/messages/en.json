@@ -4576,7 +4576,7 @@
       "rdReorderStarted": "{subject}: started rearranging the top of R&D with {source}.",
       "rdReorderDrawPending": "{subject}: arranged {count, plural, one {# card} other {# cards}} on top of R&D with {source} and started drawing.",
       "rdReorderCompleted": "{source} – Arranged {count, plural, one {# card} other {# cards}} on top of R&D.",
-      "rdReorderDrawResolved": "{subject}: arranged {count, plural, one {# card} other {# cards}} on top of R&D with {source} and drew {drawn, plural, one {# card} other {# cards}}.",
+      "rdReorderDrawResolved": "{subject}: {count, plural, =0 {} =1 {} other {arranged # cards on top of R&D and }}drew {drawn, plural, =0 {no cards} one {# card} other {# cards}} with {source}.",
       "successfulRunCreditChoice": "{subject}: reached the choice between all accesses on {server} and {amount, plural, one {# credit} other {# credits}} with {source}.",
       "successfulRunCreditAccess": "{subject}: chose normal accesses on {server} with {source}.",
       "successfulRunCreditTaken": "{subject}: gave up all accesses on {server} with {source} and gained {amount, plural, one {# credit} other {# credits}}.",

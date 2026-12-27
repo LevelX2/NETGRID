@@ -9,6 +9,7 @@ import {
   apply,
   choose,
   chooseCards,
+  trimRd,
 } from "../../../tests/maintenance-window/shift-planner/fixture";
 import {
   apply as execute,
@@ -16,7 +17,7 @@ import {
   onrV1Game,
   toRunnerTurn,
 } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
-import { shouldSuppressChronicleEventItem } from "./chronicle";
+import { formatChronicleEvent, shouldSuppressChronicleEventItem } from "./chronicle";
 import { cardSpec as planner } from "../../../packages/cards/src/specs/maintenance-window/mw_c31_shift-planner.card-spec";
 import { cardSpec as cashout } from "../../../packages/cards/src/specs/maintenance-window/mw_r24_cashout.card-spec";
 
@@ -26,6 +27,33 @@ const reward =
 function event(state: GameState, viewer: Side) {
   return toPublicEventForSide(state.eventLog.at(-1)!, viewer);
 }
+it.each([0, 1])("reports the immediate draw with %i cards left without opening a reorder", size => {
+  const cards = listPublicCardViews();
+  for (const replacement of [false, true]) {
+    const f = fixture(replacement);
+    trimRd(f.state, size);
+    const done = apply(f.state, activation(f.state, f.source));
+    const drawn = done.corp.hq.length - f.state.corp.hq.length;
+    expect(drawn).toBe(size);
+    expect(done.pendingChoice).toBeUndefined();
+    for (const side of ["corp", "runner"] as const) {
+      const result = event(done, side);
+      for (const locale of ["de", "en", "fr"] as const) {
+        const view = presentation(cards, locale, side);
+        const item = view.show(result);
+        expect(item.title).toBe(view.translate("details.rdReorderDrawResolved", {
+          subject: view.translate(side === "corp" ? "actor.you" : "actor.corp"),
+          source: view.cardPresentationsById[683]!.title, count: size, drawn,
+        }));
+        expect(item.title).not.toMatch(/angeordnet|arrang|réorganis/iu);
+        expect(view.render([result], "simple")).toContain(item.title);
+        if (locale === "de")
+          expect(formatChronicleEvent(result, side, { cardPresentationsById: view.cardPresentationsById })).toEqual(item);
+      }
+    }
+  }
+});
+
 it.each(["de", "en", "fr"] as const)(
   "shows the actual private reorder and draw, including replacement continuation, in %s",
   (locale) => {

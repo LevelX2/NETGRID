@@ -278,6 +278,7 @@ export function formatSemanticChronicleEvent(
   );
   const support = paymentSupport(event, side);
   const pause = breakerPause(actionType, payload);
+  const hiddenRepair = actionType === "repair_card" && (cardDefinitionId === undefined || !!payload.redactedKind);
   let titleKey = semanticChronicleTitleKey(actionType);
   if (payload.requiredInstallRun === "start" && actionType === "start_run")
     titleKey = "event.requiredInstallRunStarted";
@@ -632,7 +633,7 @@ export function formatSemanticChronicleEvent(
       : "event.hostedCreditsReleased";
     titleCount = remaining;
   } else if (actionType === "repair_card") {
-    if (cardDefinitionId === undefined || payload.redactedKind) {
+    if (hiddenRepair) {
       const placement = stringValue(payload.installPlacement);
       titleKey =
         placement === "ice"
@@ -640,7 +641,7 @@ export function formatSemanticChronicleEvent(
           : placement === "root"
             ? "event.hiddenRootMaintained"
             : "event.hiddenCardMaintained";
-    }
+    } else if (!boundCardTitle) throw Error("chronicle_maintenance_source_missing");
   } else if (
     actionType === "install_card" &&
     actor === "runner" &&
@@ -984,7 +985,7 @@ export function formatSemanticChronicleEvent(
           temporaryEncounterChosen ||
           temporaryEncounterDeclined
         ? "public"
-        : stringValue(payload.redactedKind) ||
+        : hiddenRepair || stringValue(payload.redactedKind) ||
             payload.hiddenZoneBarrier === true
           ? "redacted"
           : "public";

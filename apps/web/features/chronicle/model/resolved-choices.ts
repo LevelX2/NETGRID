@@ -57,6 +57,13 @@ export function hasChoiceSummary(event: PublicGameEvent) {
   const p = event.publicPayload;
   if (hasProgramOrAccessChoice(event) || p.scoredAgendaStartDrawDecision !== undefined ||
       p.corpDrawChoiceOpened || p.strategicPlanningGroupChoiceResolved === true) return true;
+  if (p.maintenanceCompletionChanges !== undefined || p.normalMaintenanceDrawOpenedSourceDefinitionId !== undefined ||
+      p.normalMaintenanceDrawStatus !== undefined || p.normalMaintenanceRunSourceDefinitionId !== undefined ||
+      p.normalMaintenanceWearAccepted !== undefined || p.corpHqBottomSelectionStarted === true ||
+      p.hiddenZoneAction === "hq_before_access" || typeof p.upgradeBuildStatus === "string" ||
+      typeof p.scoreBuildStatus === "string" || p.corpRdReorderDrawResolved === true ||
+      p.corpRdReorderDrawPending === true ||
+      (p.hiddenZoneAction === "rd_reorder_draw" && (p.actionType ?? event.type) === "activated_card_ability")) return true;
   return p.handDiscardStatus !== undefined || p.tagRemovalStatus !== undefined ||
     p.upgradeExchangeStatus !== undefined || p.advancementCounterChoiceOpened === true ||
     p.advancementCounterChoiceResolved === true || p.corpStartOverloadAdvancePaid === true ||
