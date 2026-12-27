@@ -95,14 +95,14 @@
         "en": "Core Command: Jettison Ice"
       },
       "file": "onr_v1_080_core-command-jettison-ice.png",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Experimental retro computer print. Radial tessellation, wireframe and dithered gradients, flat graphic geometry and mathematical rhythms. Stark, artificial, no paint. An enormous translucent blue checkered cube drops out of a square trapdoor in a circuit sky, leaving a stark hole above. Low view. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Use case: illustration-story. One finished full bleed ORIGINAL illustration only, for a 1996 cyberpunk strategy card. Draw the future as imagined in 1995, in the eclectic visual language of classic Netrunner Limited and Proteus, but wholly original imagery and composition. No lettering, numbers, UI, logos, icons, frames, titles, borders, signatures or card design. Strong and instantly legible at postage stamp size, analog color separations, no glossy modern concept art. Wide landscape aspect ratio 16:9. The sides will be cropped to a central 676 by 528 window and a title laid over the top, so keep ALL focal details inside x=23–77%, y=26–85%. Continue the environment naturally to every edge including the top quarter, no empty stripe. A malicious eject command seen in cyberspace: an ivory corporate gloved finger presses a little scarlet mechanical eject button in the foreground. Right behind it a gaping black horizontal slot spits out a massive snarling, translucent cyan ice wolf head-first, still trapped in a clear cartridge, shattering into hard polygon shards as it flies toward the viewer. Keep wolf muzzle, slot and red button readable together in the center, one diagonal burst. Pure vintage 1994 workstation graphics, flat shaded low-poly solids, impossible scale, long sharp shadows over a dark indigo tiled void and a thin orange horizon line. Bizarre and gleeful.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2026-12-27"
       },
-      "scene": "An enormous translucent blue checkered cube drops out of a square trapdoor in a circuit sky, leaving a stark hole above. Low view.",
-      "sha256": "eca334fba10647134e885cf7ad75f4b1b89d6ef43da95eda2633852d4bcf99c8",
+      "scene": "Eine mechanische Auswurftaste katapultiert ein bereits aktives Wachprogramm aus seinem Schacht. Frühe 3D-Grafik macht die absurde Größenordnung glaubhaft.",
+      "sha256": "f0a3b6482a0f96a0f1207c730e308eadd8c5892536f83e9a84087e58ded4e668",
       "width": 1672,
       "height": 941
     },

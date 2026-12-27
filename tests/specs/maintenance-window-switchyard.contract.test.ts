@@ -33,11 +33,13 @@ it("keeps definition and printing IDs and the approved bilingual nonunique Rare 
     setId: "maintenance-window",
     rarity: "rare",
   });
-  expect(cardSpec.rules.references).toContainEqual({
-    source: "project_ruling",
-    reference:
-      "studio:card:mw-c23:2c10a5e54e0bbc1b06554b99742daeaf626c6e2a0c73e13e4679cb3a14b0fb11",
-  });
+  expect(cardSpec.rules.references).toContainEqual(
+    expect.objectContaining({
+      source: "project_ruling",
+      reference:
+        "studio:card:mw-c23:2c10a5e54e0bbc1b06554b99742daeaf626c6e2a0c73e13e4679cb3a14b0fb11",
+    }),
+  );
   expect(getPublicCardView(652)?.title).toBe("Switchyard");
   expect(() => assertCardSpecContract(cardSpec)).not.toThrow();
 });

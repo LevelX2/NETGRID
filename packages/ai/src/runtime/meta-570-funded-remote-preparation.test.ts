@@ -106,9 +106,9 @@ it("funds and installs the decoder and wins the terminal remote contest in the s
             ownDeckSnapshot: deckSnapshots[side],
           });
     current.planningStateIdentity = buildPlanningStateIdentity(current);
-    const before = JSON.stringify(current);
+    const before: unknown = JSON.parse(JSON.stringify(current));
     const decision = chooseAiAction(current);
-    expect(JSON.stringify(current)).toBe(before);
+    expect(JSON.parse(JSON.stringify(current))).toEqual(before);
     expect(decision.fallbackUsed).toBe(false);
     expect(decision.timeoutUsed).toBe(false);
     const action = current.legalActions.find(

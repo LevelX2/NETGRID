@@ -6,12 +6,14 @@ import { runWindowModule } from "../runner/run-window/run-window-plan-module";
 import { createRunnerTerminalWinModule } from "../runner/terminal-win/terminal-win-plan-module";
 import type { PlanModule } from "./plan-scheduler";
 
-export function createRunnerTacticalPlanModules(): PlanModule[] {
+export function createRunnerTacticalPlanModules(
+  probe?: Parameters<typeof developmentModule>[0],
+): PlanModule[] {
   return [
     createRunnerTerminalWinModule(),
     centralPressureModule(),
     remoteContestModule(),
-    developmentModule(),
+    developmentModule(probe),
     createRunnerExposeInformationModule(),
     runWindowModule(),
   ];

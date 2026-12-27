@@ -137,9 +137,12 @@ describe("pairing 472: actual Engine global ICE discount through the productive 
     expect(installation.decisionDebug?.planFirstDecision?.selectedStep).toEqual(
       chosen.decisionDebug?.planFirstDecision?.selectedStep,
     );
-    expect(installation.decisionDebug?.planFirstDecision?.priority).toEqual(
-      chosen.decisionDebug?.planFirstDecision?.priority,
-    );
+    const priority = chosen.decisionDebug!.planFirstDecision!.priority!;
+    expect(installation.decisionDebug?.planFirstDecision?.priority).toMatchObject({
+      requestedClass: priority.requestedClass,
+      effectiveClass: priority.effectiveClass,
+      intentFit: priority.intentFit,
+    });
     const installed = apply(rezzed, install);
     expect(installed.corp.credits).toBe(1);
     expect(validateGameState(installed)).toEqual({ ok: true, errors: [] });

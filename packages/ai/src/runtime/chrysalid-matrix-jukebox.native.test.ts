@@ -30,7 +30,7 @@ it.each([true, false])(
       difficulty: "hard",
       decisionId: "jukebox-upkeep-native",
     });
-    expect(input.playerView.pendingChoice?.options.map((o) => o.id)).toEqual([
+    expect(input.playerView.pendingChoice?.options.map((o) => o.id).sort()).toEqual([
       "keep",
       "rotate",
     ]);

@@ -90,8 +90,19 @@ it("replaces the acceptable redundant program, funds and wins the original remot
       expect(action.payload.runnerProgramTrashBeforeInstall).toBe(true);
       expect(referencesDefaultDeckCard(action.source, 226)).toBe(true);
     }
-    if (action.type === "resolve_choice" && !heads.includes("start_run"))
-      expect(decision.selectedChoices?.selectedOptionIds).toEqual(["card_cyp"]);
+    if (action.type === "resolve_choice" && !heads.includes("start_run")) {
+      const choice = input.playerView.pendingChoice!;
+      const selected = decision.selectedChoices?.selectedOptionIds;
+      expect(
+        Array.isArray(selected)
+          ? selected.map((id: unknown) =>
+              choice.options.find(
+                (option: { id: string; value?: unknown }) => option.id === id,
+              )?.value,
+            )
+          : undefined,
+      ).toEqual(["cyp"]);
+    }
     const result = applyAction(state, {
       matchId: state.matchId,
       side,

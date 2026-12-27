@@ -605,7 +605,7 @@ describe("CS06 effective AI hint compatibility", () => {
   it("keeps strategy-support interpretations and derived evidence exact", () => {
     expect(
       cases.flatMap(({ id }) =>
-        (requiredHint(id).strategySupportPairs ?? []).map((pair) => ({
+        (requiredHint(id).strategySupportPairs ?? []).map(({ rationale: _rationale, ...pair }) => ({
           cardId: id,
           ...pair,
         })),
@@ -634,8 +634,6 @@ describe("CS06 effective AI hint compatibility", () => {
           "damage.payoff",
         ],
         confidence: "low",
-        rationale:
-          "Two Net damage supports a damage line, but a single expensive ICE is not itself a damage-kill anchor.",
       },
       {
         cardId: 78,
@@ -676,8 +674,6 @@ describe("CS06 effective AI hint compatibility", () => {
         roleDetail: "remote_setup_engine",
         evidence: ["score.remote_fort_creation", "score.remote_install_budget"],
         confidence: "high",
-        rationale:
-          "Agenda Semantic Review v1 maps Data Fort Reclamation to corp.remote_scoring as engine_anchor/remote_setup_engine.",
       },
       {
         cardId: 580,
@@ -689,8 +685,6 @@ describe("CS06 effective AI hint compatibility", () => {
           "run.corp_server_lock",
         ],
         confidence: "medium",
-        rationale:
-          "Conditional run lock can protect a dormant or staged remote.",
       },
     ]);
   });

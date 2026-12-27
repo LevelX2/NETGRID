@@ -879,15 +879,15 @@
       },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_299_power-grid-overload.png",
-        "sha256": "d62e5b68bf705a31757dabe0d25cdb575ec5665998420f8ca4d99819ea0daeb4"
+        "sha256": "9e64564e15319804a5154520ac82a7c2510f3be5fb49df16cf7579f1e11ddc7e"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_299_power-grid-overload.webp",
-        "sha256": "637bf005c349b1533044e597fc691807fb0345999b72e6d1a4c62edcc6203796"
+        "sha256": "bfc4afac51ef3e33e62f9e8a2b13de63376be2dd902f2923ba301d02a14e7124"
       },
       "en": {
-        "file": "generated-corporation-operations/onr_v1_299_power-grid-overload-en-e71e2fa640a90b47.webp",
-        "sha256": "e71e2fa640a90b47bce2d81522b97279e94da590c758d07bb02ea67ba5505a72",
+        "file": "generated-corporation-operations/onr_v1_299_power-grid-overload-en-35a6d6af72985012.webp",
+        "sha256": "35a6d6af729850125302aac3b5afaa21421bc6750399f854a8be8981bda16015",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -896,12 +896,12 @@
           "limit": 957,
           "lineCount": 3
         },
-        "byteSize": 508788
+        "byteSize": 703698
       },
       "fr": {
-        "file": "generated-corporation-operations/onr_v1_299_power-grid-overload-fr-70b7757b26c24cef.webp",
-        "sha256": "70b7757b26c24cefadfee8038612d011cddf18de07429af1ccbcfa450d4a5698",
-        "byteSize": 512670
+        "file": "generated-corporation-operations/onr_v1_299_power-grid-overload-fr-fffa091ab014409a.webp",
+        "sha256": "fffa091ab014409a7bdadeb822876b3f455a0eac486841947bc965ccbf98db16",
+        "byteSize": 708246
       }
     },
     {

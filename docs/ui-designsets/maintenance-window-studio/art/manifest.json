@@ -2309,6 +2309,86 @@
         "sha256": "70578b60e2c0b493e93a4326df10c542094c30b4c116e0f4361b2dbc6390d806",
         "promptFile": "mw-r74-wheres-the-shipment-166.prompt.txt",
         "brief": "Where’s the Shipment?"
+      },
+      {
+        "id": "mw-c27-d1e69baf43fc",
+        "cardId": "card:mw-c27",
+        "source": "card-spec",
+        "printingId": "maintenance_window_628",
+        "artifactHash": "d1e69baf43fcbbee63eac18ea75cff940883c76b851c5e3fb07fdb6295a5b87e",
+        "status": "draft",
+        "file": "mw-c27-d1e69baf43fc.png",
+        "sha256": "d1e69baf43fcbbee63eac18ea75cff940883c76b851c5e3fb07fdb6295a5b87e",
+        "promptFile": "mw-c27-d1e69baf43fc.prompt.txt",
+        "brief": "Dem überforderten Techniker greifen zwei mechanische Arme aus der Kiste an die Schultern. Ob diese Verstärkung wirklich hilft, bleibt offen.",
+        "title": {
+          "de": "Wir brauchen Verstärkung",
+          "en": "Send Backup"
+        }
+      },
+      {
+        "id": "mw-r65-0e21859cda3a",
+        "cardId": "card:mw-r65",
+        "source": "card-spec",
+        "printingId": "maintenance_window_mw-r65",
+        "artifactHash": "0e21859cda3aa55e46614d40fec2e6828edd50396fb9e4f7d94834daa62086f8",
+        "status": "draft",
+        "file": "mw-r65-0e21859cda3a.png",
+        "sha256": "0e21859cda3aa55e46614d40fec2e6828edd50396fb9e4f7d94834daa62086f8",
+        "promptFile": "mw-r65-0e21859cda3a.prompt.txt",
+        "brief": "Ein sichtbar beschädigter Chip hängt über eine improvisierte Brücke am intakten Modul. Der zweite Speicher kommt sprichwörtlich aus dem Schrott.",
+        "title": {
+          "de": "Sockeladapter K-2",
+          "en": "K-2 Socket Adapter"
+        }
+      },
+      {
+        "id": "mw-c66-975eefcd183c",
+        "cardId": "card:mw-c66",
+        "source": "card-spec",
+        "printingId": "maintenance_window_mw-c66",
+        "artifactHash": "975eefcd183c0306ef831398e28ec7eb1b69b62cdd7b5c6ccdaefd9bda45e532",
+        "status": "draft",
+        "file": "mw-c66-975eefcd183c.png",
+        "sha256": "975eefcd183c0306ef831398e28ec7eb1b69b62cdd7b5c6ccdaefd9bda45e532",
+        "promptFile": "mw-c66-975eefcd183c.prompt.txt",
+        "brief": "Wir stehen hinter der letzten Tür und sehen, wie sich zwei Streben gegen den Einschlag stemmen. Die Figur darunter liefert den Maßstab.",
+        "title": {
+          "de": "Gegenlager",
+          "en": "Backstop"
+        }
+      },
+      {
+        "id": "mw-c80-c9ea323b7c0b",
+        "cardId": "card:mw-c80",
+        "source": "card-spec",
+        "printingId": "maintenance_window_mw-c80",
+        "artifactHash": "c9ea323b7c0b6af7f46d69ef30b17a7eb5da75ac49b1dffa2def495d0b5e8a34",
+        "status": "draft",
+        "file": "mw-c80-c9ea323b7c0b.png",
+        "sha256": "c9ea323b7c0b6af7f46d69ef30b17a7eb5da75ac49b1dffa2def495d0b5e8a34",
+        "promptFile": "mw-c80-c9ea323b7c0b.prompt.txt",
+        "brief": "Die Laufbewegung setzt sich kopfüber auf dem gelochten Band fort. Zwei Münzen fallen heraus. Die bisherige Acht bleibt in sehr kleiner Ansicht klarer.",
+        "title": {
+          "de": "Möbius",
+          "en": "Möbius"
+        }
+      },
+      {
+        "id": "mw-r66-6333aa2f17e5",
+        "cardId": "card:mw-r66",
+        "source": "card-spec",
+        "printingId": "maintenance_window_mw-r66",
+        "artifactHash": "6333aa2f17e5a1f079cf2e5215d8314abf2febaff8b7d9e76ed41eea7df87d7b",
+        "status": "draft",
+        "file": "mw-r66-6333aa2f17e5.png",
+        "sha256": "6333aa2f17e5a1f079cf2e5215d8314abf2febaff8b7d9e76ed41eea7df87d7b",
+        "promptFile": "mw-r66-6333aa2f17e5.prompt.txt",
+        "brief": "Wir sehen durch das Glas des Messgeräts. Im Auge hinter dem Schirm verrät eine Abweichung der grünen Spur die verborgene Gestalt.",
+        "title": {
+          "de": "Puls L-2, Logikanalysator",
+          "en": "Pulse L-2 Logic Analyzer"
+        }
       }
   ]
 }

@@ -296,7 +296,19 @@ const subtypeLabels = {
   deck: "Deck",
   stealth: { de: "Tarnung", en: "Stealth" },
 };
+const frenchSubtypes = JSON.parse(
+  await readFile(
+    path.join(snapshot.sourceRepository, "apps/web/messages/fr.json"),
+    "utf8",
+  ),
+).Cards.classification.subtype;
 const subtypeLabel = (value, locale) => {
+  if (locale === "fr") {
+    const key = value.toLowerCase().replace(/[ -]/gu, "_");
+    if (!Object.hasOwn(frenchSubtypes, key) || !frenchSubtypes[key])
+      throw Error(`Missing explicit subtype label: ${value}/fr`);
+    return frenchSubtypes[key];
+  }
   if (value === "gray-ops" || value === "gray ops") value = "gray_ops";
   if (setId === "chrysalid-matrix" && locale === "de") {
     if (value === "detection") return "Erkennung";

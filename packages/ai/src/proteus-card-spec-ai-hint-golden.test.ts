@@ -1,3 +1,4 @@
+import { PROTEUS_CARD_IDS } from "@netgrid/catalog";
 import { listPlanningCardsWithFacts, planningCards } from "@netgrid/cards/planning";
 import { describe, expect, it } from "vitest";
 
@@ -64,8 +65,11 @@ describe("Proteus CardSpec AI hint reviewed semantic golden", () => {
       }))
       .sort((left, right) => (left.cardId - right.cardId));
 
-    expect(reviewedGolden.cards).toHaveLength(151);
-    expect(reviewedIds.size).toBe(151);
+    const priorReviewed = new Set<number>(PRE_CLASSIC_AI_HINT_REVIEWED_CARD_IDS);
+    const expected = PROTEUS_CARD_IDS.filter((id) => !priorReviewed.has(id));
+    expect(reviewedGolden.cards.map((record) => record.cardId).sort((a, b) => a - b)).toEqual(
+      [...expected].sort((a, b) => a - b),
+    );
     expect(compiled).toEqual(reviewedGolden.cards);
     expect(
       generatedArtifact.cards
@@ -89,7 +93,9 @@ describe("Proteus CardSpec AI hint reviewed semantic golden", () => {
       reviewedIds.has(entry.facts.id),
     );
 
-    expect(compatibility).toHaveLength(151);
+    expect(compatibility.map((entry) => entry.facts.id).sort((a, b) => a - b)).toEqual(
+      [...reviewedIds].sort((a, b) => a - b),
+    );
     for (const entry of compatibility) {
       const production = productionById.get(entry.facts.id);
       expect(production, String(entry.facts.id)).toBeDefined();
@@ -130,7 +136,9 @@ describe("Proteus CardSpec AI hint reviewed semantic golden", () => {
       };
     });
 
-    expect(priorGeneratedCards).toHaveLength(100);
+    expect(priorGeneratedCards.map((record) => record.cardId).sort((a, b) => a - b)).toEqual(
+      [...priorReviewedIds].sort((a, b) => a - b),
+    );
     expect(compiled).toEqual(priorGeneratedCards);
   });
 
@@ -148,10 +156,13 @@ describe("Proteus CardSpec AI hint reviewed semantic golden", () => {
       })),
     );
 
-    expect(actionCapacity).toHaveLength(16);
-    expect(new Set(actionCapacity.map(({ cardId }) => cardId)).size).toBe(15);
-    expect(actionPairs).toHaveLength(22);
-    expect(new Set(actionPairs.map(({ cardId }) => cardId)).size).toBe(12);
+    expect(actionCapacity.map(({ cardId }) => cardId).sort((a, b) => a - b)).toEqual([
+      59, 64, 65, 83, 104, 136, 142, 147, 148, 152, 155, 156, 157, 157, 189, 202,
+    ]);
+    expect(actionPairs.map(({ cardId }) => cardId).sort((a, b) => a - b)).toEqual([
+      61, 61, 63, 106, 108, 108, 110, 110, 111, 111, 148, 148, 156, 156,
+      159, 159, 180, 180, 200, 200, 205, 205,
+    ]);
     for (const cardId of [
       163,
       165,

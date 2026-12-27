@@ -49,10 +49,6 @@ const access = cardAssetRenderAccess(root, {
   write: !process.argv.includes("--check"),
 });
 const assetRoot = path.join(root, "data/card-assets", setId);
-const imageRoot =
-  access.workspace.mode === "draft"
-    ? access.output("data/local-assets/card-images")
-    : path.join(root, "data/local-assets/card-images");
 const imageDirectory = `generated-${setId}`;
 const manifestPath = access.textOutput(
   "data/card-assets/" + setId + "/cards.images.json",
@@ -488,7 +484,7 @@ if (checkOnly) {
       0,
       `RULE_TEXT_EXCEEDS_FRAME: ${overflows.join(", ")}`,
     );
-    let destination = imageRoot;
+    let destination;
     if (preview) {
       if (access.workspace.mode === "draft") {
         const parent = access.output(

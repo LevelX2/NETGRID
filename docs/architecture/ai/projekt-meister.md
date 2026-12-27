@@ -121,13 +121,23 @@ darf nur einmal in die Bewertung eingehen.
 
 **Neue Berechnungen.** Vor jeder Ergänzung die Quelle und den Plan benennen,
 der die Information tatsächlich nutzt. Fehlt eine Eigenschaft der eigenen
-Liste, ihre Ableitung mit [FB-09](../deck-library/projekt-first-blood-phase-2.md#fb-09--fehlendes-deckwissen-bestimmen)
-abstimmen. Ist das Wissen vorhanden und fehlt trotzdem eine Wahl, die erste
-Lücke vom Angebot über die Vorschau bis zur Ausführung belegen. Ein Beispiel
+Liste, ihre Ableitung nach [FB-09](../deck-library/projekt-first-blood-phase-2.md#fb-09--fehlendes-deckwissen-bestimmen)
+mit First Blood abstimmen. Ist das Wissen vorhanden und fehlt trotzdem
+eine Wahl, die erste Lücke vom Angebot über die Vorschau bis zur
+Ausführung belegen. Ein Beispiel
 ist [Vapor Ops](#vapor-ops-als-referenzfall-für-die-vorschau).
 
-**Mehrzügige Planung.** Für [FB-12 und FB-13](../deck-library/projekt-first-blood-phase-2.md#wann-sich-ein-gespeichertes-zwischenziel-lohnt)
-und Meister gilt dieselbe [Zug- und Kampagnenplanung](turn-campaign-planner.md#4-fortsetzungswert-mehrzügiger-kampagnen).
+**Zuständigkeit.** [First Blood, Phase 2](../deck-library/projekt-first-blood-phase-2.md)
+liefert belegte Informationen aus der eigenen Liste. FB-10 und FB-11
+prüfen ihre Nutzbarkeit für die jeweilige KI. Bei der Korp untersuchen
+die bestehenden Planmodule und Meister die Zulassung und Finanzierung
+von Angeboten, Vorschau, Bewertung und freie Wahl. Die Runner-KI
+verantwortet diese Fragen für ihre Seite. Stellungsprognose und Training
+der Korp gehören zu Meister.
+
+**Mehrzügige Planung.** Die [bisherigen Fragen aus FB-12 und FB-13](../deck-library/projekt-first-blood-phase-2.md#zuständigkeit-für-die-mehrzügige-planung)
+liegen bei der jeweiligen [Zug- und Kampagnenplanung](turn-campaign-planner.md#4-fortsetzungswert-mehrzügiger-kampagnen).
+Die Zuordnung startet kein weiteres Arbeitspaket.
 Vor einer Erweiterung gemeinsam klären, welches Planmodul Ziel, Restbedarf
 und Reserve verantwortet. Bei gleichem Deckwissen eine freie Wahl vor
 und nach dem Gegnerzug verfolgen. Dieselbe Folgestellung mit gespeichertem
@@ -188,7 +198,7 @@ gelten, sobald das Paket den jeweiligen Bereich berührt.
 | Gemeinsame Informationsfunktionen | Welche Auskunft nutzen die Module gemeinsam? Bleiben Listenbestand und aktuelle Nutzbarkeit getrennt, etwa wenn ein Ersatz zu spät erreichbar ist? |
 | [Vapor Ops](#vapor-ops-als-referenzfall-für-die-vorschau) | Welche Verwendungen lässt der Planer zu, welche kann die Vorschau berechnen und welche hat Maestro tatsächlich verglichen? Den ersten Ausschluss und die ausgeführte Verwendung getrennt belegen. |
 | [Stellungsprognose](#stellungsprognose-ohne-eingriff) | Was ändert allein das zusätzliche Deckwissen auf denselben Stellungen fremder Deckfamilien? Merkmale, Datentrennung und Fehlerunterschied vor freien Entscheidungen prüfen. |
-| [Mehrzügige Planung](../deck-library/projekt-first-blood-phase-2.md#wann-sich-ein-gespeichertes-zwischenziel-lohnt) | Geht bei Neuberechnung ein Ziel verloren? Fortsetzung und Freigabe der Reserve über den Gegnerzug prüfen. Wer verwaltet das Ziel nach der Wiederaufnahme? |
+| [Mehrzügige Planung](turn-campaign-planner.md#4-fortsetzungswert-mehrzügiger-kampagnen) | Geht bei Neuberechnung ein Ziel verloren? Fortsetzung und Freigabe der Reserve über den Gegnerzug prüfen. Wer verwaltet das Ziel nach der Wiederaufnahme? |
 
 ### Informationsfunktionen aus den Planmodulen lösen
 
@@ -866,6 +876,15 @@ Gewichtung und geben keine allgemeinen Zugriffsschwellen vor.
 
 #### Vapor Ops als Referenzfall für die Vorschau
 
+[FB-09](../deck-library/first-blood-fb-09.md#korp) belegt die vorhandenen
+Partner, Quellen und den Handbestand. Oldboy und Maestro lesen das
+Playbook. Maestro erhält außerdem die möglichen Kombinationen. Bei nur
+einer zugelassenen Option blieb die Prüfung der konkurrierenden Nutzung
+aus. Diese Listeninformationen wiederverwenden. Die [Gegenprobe mit zwei eigenen Listen](../deck-library/first-blood-fb-14-deckwissen.md#eigene-listen-und-gegenproben)
+bestätigt den Unterschied zwischen Reservekopie und aktuellem Vorrat.
+Die offene Frage betrifft die Zulassung der Auszahlung und die Bewertung
+beider Angebote.
+
 Bei Änderungen an Maestros Vorschau den [gemeinsamen Fall mit First Blood](../deck-library/first-blood-phase-2-review.md#korp)
 mit zwei und drei Klicks prüfen. Im Befund von FB-07 (`f719253225`)
 übertrugen Oldboy und Maestro beide Marker auf *Corporate War*. Maestros
@@ -877,10 +896,14 @@ Je Verwendung das legale Angebot, die Zulassung, die direkte Vorschau und
 den tatsächlichen Vergleich bis zur ausgeführten Aktion unterscheiden.
 Die verbrauchten Marker und verbleibenden Mittel nachweisen. Eine
 Kontextabfrage oder ein ausgeführter Transfer belegt keinen Wertvergleich.
-Für den [Wissensversuch FB-11](../deck-library/projekt-first-blood-phase-2.md#fb-11--zusätzliches-deckwissen-bei-der-korp)
-muss Maestro mindestens zwei Verwendungen derselben Marker tatsächlich
-bewertet haben. Bis dahin bleibt der Wissensnutzen offen. Für die
-Referenzprüfung weder Vorrang noch Zahlungsbedarf künstlich ändern.
+Für einen Vergleich der freien Wahl mit und ohne ein
+[zusätzliches Deckmerkmal](../deck-library/projekt-first-blood-phase-2.md#fb-11--zusätzliches-deckwissen-bei-der-korp)
+muss Maestro mindestens zwei Verwendungen
+derselben Marker tatsächlich bewertet haben. Diesen Nachweis führt
+Meister und gibt ihn an FB-14 weiter. Die fachliche Prüfung der
+Listeninformation kann vorher erfolgen. Bis zum Vergleich bleibt
+ihr Nutzen für die Wahl offen. Vorrang und Zahlungsbedarf bei der
+Referenzprüfung unverändert lassen.
 
 ### D · Auswahl nach dem Befund aus B2
 
@@ -1139,7 +1162,7 @@ ist eine strategische Entscheidung. Diese Abwägung wird nur in Maestro erprobt.
   Wirkung auf die Planwahl getrennt beurteilen. Für die [Wahl mit und
   ohne Zusatzwissen](../deck-library/projekt-first-blood-phase-2.md#vergleich-für-zusätzliches-deckwissen)
   bei gleichem Planverfahren nur ein Merkmal über Partner oder Ersatz
-  variieren. Bei Vapor Ops gilt die [Voraussetzung für FB-11](#vapor-ops-als-referenzfall-für-die-vorschau).
+  variieren. Bei Vapor Ops gilt die [Voraussetzung für den Entscheidungsvergleich](#vapor-ops-als-referenzfall-für-die-vorschau).
 - Beim [Decklabor](../../../scripts/deck-lab/capture-worker.mjs#L11) ist die
   Aufzeichnung ausgeführter Aktionen belegt. Ob sich dort auch verworfene
   Angebote erfassen lassen, separat klären. Der Simulator trägt die Messung.

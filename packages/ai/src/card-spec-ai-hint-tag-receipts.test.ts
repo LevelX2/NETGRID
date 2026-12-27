@@ -32,7 +32,9 @@ it.each([
         },
       },
     };
-    const rule = entry.planning.engine.successfulRunFollowups![0]!;
+    const rule = entry.planning.engine.successfulRunFollowups!.find(
+      (followup) => followup.kind === "runner_pay_or_take_tags",
+    )!;
     if (rule.kind !== "runner_pay_or_take_tags")
       throw Error("fixture_rule_mismatch");
     const hint = deriveCardSpecAiHint(entry);

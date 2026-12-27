@@ -1,6 +1,6 @@
 # Aktionspersistenz in SQLite
 
-Stand: 2026-12-26
+Stand: 2026-12-27
 Status: aktueller Implementierungsvertrag
 
 ## Zuständigkeit und Ladepfad
@@ -114,8 +114,12 @@ enthalten; eine neue Entscheidung baut die Chronologie erneut auf.
 Die private Fensterhalteinstellung verwendet `StoredMatch.windowHoldModes`.
 `saveWindowHoldModes` schreibt ausschließlich dieses Metadatenfeld aus einer
 gebundenen Connection-Baseline; Spielversion, Zeit, Snapshots und Journal bleiben
-unverändert. Vor der nächsten Spielaktion bindet der Service die für beide
-Controller geltende Ausführungsregel. Nur das private Engine-Journal speichert
+unverändert. Bei einer Lobby mit ausstehender Deckwahl fehlt die Zustandsversion.
+Der SQLite-Versionsvergleich verwendet deshalb auch für diesen Metadatensave
+NULL-sichere Gleichheit. MatchVersion und vollständiger gespeicherter Record
+bleiben Teil der Schreibbindung; eine veraltete Baseline wird weiter abgelehnt.
+Vor der nächsten Spielaktion bindet der Service die für beide Controller
+geltende Ausführungsregel. Nur das private Engine-Journal speichert
 deren Replay-Bindung. Undo übernimmt keine frühere persönliche Einstellung.
 Der [Fenstervertrag](../engine/hidden-information-architecture.md#persönlicher-fensterhalt)
 führt die Sichtbarkeits- und Wiederaufnahmegrenzen.

@@ -32,7 +32,9 @@ it.each([1, 2, 4])(
     );
     expect(hint.functionSignals).not.toContain("risk.self_trash");
     expect(hint.riskTags).not.toContain("self_trash");
-    const rule = entry.planning.engine.successfulRunFollowups![0]!;
+    const rule = entry.planning.engine.successfulRunFollowups!.find(
+      (followup) => followup.kind === "corp_stored_access_limit",
+    )!;
     expect(hint.effects).toContainEqual({
       kind: "remote_protection",
       scope: "fort",

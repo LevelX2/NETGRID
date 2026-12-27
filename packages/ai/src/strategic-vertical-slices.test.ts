@@ -63,8 +63,12 @@ describe("Deck strategy runtime vertical slices", () => {
 
       expect(score).toBeDefined();
       expect(
-        (score?.anchorScore ?? 0) + (score?.supportScore ?? 0),
-      ).toBeGreaterThan(0);
+        [...score!.anchorEvidence, ...score!.supportEvidence].some((evidence) =>
+          snapshot.cards.some(
+            (card) => card.cardId === evidence.cardId && evidence.quantity > 0,
+          ),
+        ),
+      ).toBe(true);
     }
   });
 

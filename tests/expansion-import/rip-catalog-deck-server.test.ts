@@ -1268,13 +1268,19 @@ describe("RIP expansion import: catalog, deck and server integration", () => {
       });
       expect(validation.ok).toBe(false);
       expect(
-        validation.issues.filter((issue) => issue.code === "card_outside_pool"),
+        validation.issues
+          .filter((issue) => issue.code === "card_outside_pool")
+          .sort(
+            (left, right) => Number(left.params.cardId) - Number(right.params.cardId),
+          ),
       ).toEqual(
-        entries.map(({ cardId }) => ({
-          code: "card_outside_pool",
-          params: { cardId },
-          severity: "error",
-        })),
+        entries
+          .map(({ cardId }) => ({
+            code: "card_outside_pool",
+            params: { cardId },
+            severity: "error",
+          }))
+          .sort((left, right) => left.params.cardId - right.params.cardId),
       );
       expect(() =>
         resolveParticipantDeckPair(snapshots(), {

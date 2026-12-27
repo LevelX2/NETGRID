@@ -218,7 +218,31 @@ describe("deck strategy completeness gate", () => {
   });
 
   it("keeps all 21 versioned snapshots deterministic and taxonomy-complete", () => {
-    expect(versionedSnapshots).toHaveLength(21);
+    expect(
+      versionedSnapshots.map((snapshot) => snapshot.deckSnapshotId).sort(),
+    ).toEqual([
+      "classic_corp_ai_snapshot_v1",
+      "classic_runner_ai_snapshot_v1",
+      "demo_corp_001_snapshot_v0_6",
+      "demo_corp_004_snapshot_v0_6",
+      "demo_corp_008_snapshot_v0_8",
+      "demo_corp_123_snapshot_v1_2_3",
+      "demo_corp_130_snapshot_v1_3_0",
+      "demo_runner_001_snapshot_v0_6",
+      "demo_runner_004_snapshot_v0_6",
+      "demo_runner_008_snapshot_v0_8",
+      "demo_runner_123_snapshot_v1_2_3",
+      "demo_runner_130_snapshot_v1_3_0",
+      "king_of_the_road_runner_ai_snapshot_v1",
+      "onr_origin_corp_ai_snapshot_v1",
+      "onr_origin_corp_ai_tag_ops_snapshot_v1",
+      "onr_origin_runner_ai_event_pressure_snapshot_v1",
+      "onr_origin_runner_ai_snapshot_v1",
+      "proteus_corp_antibody_tax_snapshot_v2026_05_25",
+      "proteus_corp_region_fast_score_snapshot_v2026_05_25",
+      "proteus_runner_hq_virus_derez_snapshot_v2026_05_25",
+      "proteus_runner_rd_bad_publicity_snapshot_v2026_05_25",
+    ]);
     for (const { side, publicMetadata, ...source } of versionedSnapshots) {
       if (side !== "runner" && side !== "corp")
         throw new Error(`Invalid deck side ${side}`);

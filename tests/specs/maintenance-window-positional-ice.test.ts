@@ -45,8 +45,18 @@ it.each([
       rarity,
     });
     expect(spec.publication.status).toBe("active");
-    expect(spec.rules.references[0]!.note).toContain(revision);
-    expect(spec.rules.references[1]!.reference).toContain(hash);
+    expect(spec.rules.references).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          source: "card_text",
+          note: expect.stringContaining(revision),
+        }),
+        expect.objectContaining({
+          source: "project_ruling",
+          reference: expect.stringContaining(hash),
+        }),
+      ]),
+    );
     expect(JSON.stringify(spec.text)).not.toContain("\uFFFD");
     const hint = deriveCardSpecAiHint(planningCardWithFactsByDefinitionId(id)!);
     expect(

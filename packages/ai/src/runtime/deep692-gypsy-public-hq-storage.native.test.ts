@@ -56,8 +56,11 @@ it("lets the existing belief owner learn the agenda that the Engine publicly mov
   const memory =
     reconstructBeliefState(project()).runnerOpponentModel?.hqHandMemory;
   expect(memory?.knownDefinitions).toContain(424);
-  expect(memory?.invalidationReasons).toContain(
-    `gypsy_known_agenda_stored_in_hq:${saved.enginePublicEvent.eventId}`,
+  expect(memory?.ledger.safeDefinitions).toContainEqual(
+    expect.objectContaining({
+      definitionId: 424,
+      sourceEventIds: expect.arrayContaining([saved.enginePublicEvent.eventId]),
+    }),
   );
 });
 it.each(["not_stored", "no_identity"] as const)(

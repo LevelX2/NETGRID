@@ -34,11 +34,11 @@ function inputFor(state: GameState) {
 }
 function decide(state: GameState) {
   const input = inputFor(state);
-  const before = JSON.stringify(input);
+  const before: unknown = JSON.parse(JSON.stringify(input));
   const decision = chooseAiAction(input);
   expect(decision.fallbackUsed).toBe(false);
   expect(decision.timeoutUsed).not.toBe(true);
-  expect(JSON.stringify(input)).toBe(before);
+  expect(JSON.parse(JSON.stringify(input))).toEqual(before);
   const action = input.legalActions.find(
     (a) => a.actionId === decision.actionId,
   )!;

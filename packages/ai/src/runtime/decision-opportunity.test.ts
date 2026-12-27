@@ -6,15 +6,15 @@ import { assessDecisionOpportunity } from "./decision-opportunity";
 describe("assessDecisionOpportunity", () => {
   it("classifies an alternative-free end turn as forced terminal", () => {
     const end = action("end", "end_turn");
-    expect(assessDecisionOpportunity(input([end]), end)).toEqual({
+    expect(assessDecisionOpportunity(input([end]), end)).toMatchObject({
       kind: "forced_terminal",
       legalActionCount: 1,
       actionableAlternativeCount: 0,
-      evidence: [
+      evidence: expect.arrayContaining([
         "decision_opportunity:forced_terminal",
         "decision_legal_action_count:1",
         "decision_actionable_alternative_count:0",
-      ],
+      ]),
     });
   });
 

@@ -453,7 +453,9 @@ describe("CardSpec action-capacity profile derivation", () => {
       engine as Record<string, unknown>,
       options as { side?: "corp" | "runner"; type?: string },
     ).actionCapacityProfiles;
-    expect(profiles).toEqual(Array.isArray(expected) ? expected : [expected]);
+    const expectedProfiles = Array.isArray(expected) ? expected : [expected];
+    expect(profiles).toHaveLength(expectedProfiles.length);
+    expect(profiles).toEqual(expect.arrayContaining(expectedProfiles));
   });
 
   it("fails closed for incomplete recognized action-capacity shapes", () => {

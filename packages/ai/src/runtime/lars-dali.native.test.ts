@@ -112,8 +112,8 @@ it("Runner uses ordinary legal turn closure, resolving the mandatory trash witho
   expect(result.action.type).toBe("end_turn");
   expect(result.action.abilityRef).toBeUndefined();
   expect(result.next.runner.heap).toContain(f.source);
-  expect(result.next.pendingChoice?.presentationKey ?? "").not.toMatch(
-    /prevent/,
+  expect(result.next.eventModificationWindow?.eventType).not.toBe(
+    "runner_installed_trash",
   );
   assertReplay(state, result.next);
 

@@ -13,13 +13,19 @@ import {
   state,
 } from "../../plans/runner-tactical-module-support";
 import { DevelopmentState, RunnerDevelopmentSignal } from "./development-types";
+import { inspectHandLimitAccess, type HandLimitProbe } from "./hand-limit-access";
 
-export function developmentModule(): PlanModule {
+export function developmentModule(probe?: HandLimitProbe): PlanModule {
   return {
     moduleId: "runner.develop_board_and_hand",
     side: "runner",
-    discover: (context) =>
-      domain(context).developments.flatMap((signal) => {
+    discover: (context) => {
+      if (probe) {
+        probe.observations.push(
+          inspectHandLimitAccess(context, probe.read(context.input)),
+        );
+      }
+      return domain(context).developments.flatMap((signal) => {
         const admission = runnerDevelopmentCardAdmission({
           assignedDomainPlanIds: signal.assignedDomainPlanIds,
           ...(signal.purposeCode
@@ -58,7 +64,8 @@ export function developmentModule(): PlanModule {
             },
           ),
         ];
-      }),
+      });
+    },
     assess: (instance, context, portfolio) => {
       const current = state<DevelopmentState>(instance);
       const routeExists =

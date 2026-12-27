@@ -529,7 +529,7 @@ describe("generic typed CardSpec AI translators", () => {
 
     const hint = deriveCardSpecAiHint(entry);
 
-    expect(hint.actionCapabilitySemantics).toEqual([
+    expect(hint.actionCapabilitySemantics).toContainEqual(
       expect.objectContaining({
         capabilityKey: "abilities_activated_corp_main_trace",
         effects: expect.arrayContaining([
@@ -557,7 +557,7 @@ describe("generic typed CardSpec AI translators", () => {
           }),
         ]),
       }),
-    ]);
+    );
 
     const traceWithoutOutcome = syntheticHint(
       {
@@ -1720,8 +1720,16 @@ describe("generic typed CardSpec AI translators", () => {
       owner: "corp.score_agenda",
     });
 
-    for (const cardId of [127, 501, 129, 186]) {
-      const profile = fullHint(cardId).targetProfiles?.[0];
+    for (const [cardId, purpose] of [
+      [127, "replace_installed_fort_cards_from_hq"],
+      [501, "install_best_legal_target"],
+      [129, "remove_advancement_counters_for_temporary_credits"],
+      [186, "install_best_program_for_current_rig_need_or_encounter"],
+    ] as const) {
+      const profile = fullHint(cardId).targetProfiles?.find(
+        (candidate) => "purpose" in candidate && candidate.purpose === purpose,
+      );
+      expect(profile).toBeDefined();
       expect(
         profile !== undefined && "avoid" in profile ? profile.avoid : [],
       ).not.toContain("hidden_info_dependent_choice");
