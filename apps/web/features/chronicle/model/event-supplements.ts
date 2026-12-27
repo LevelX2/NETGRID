@@ -28,7 +28,7 @@ import { resourceControlChronicleText } from "./resource-control-receipt";
 import { murphyChronicleText } from "./murphy-receipt";
 import { softwareMarkerChronicleText } from "./software-marker-receipt";
 import { ripCounterSinkChronicleText } from "./rip-counter-sink-receipt";
-import { choiceReportsTags, type ChoiceEvent } from "./resolved-choices";
+import { choiceTagGain, type ChoiceEvent } from "./resolved-choices";
 import { trashProtectionOutcomes } from "./chronicle-trash-protection";
 import {
   firstDamageDrawPresentation,
@@ -75,6 +75,7 @@ export function chronicleEventSupplement(
     runStartRoll?: PublicResolvedGameEffect;
     runStartTollOffer?: string;
     reportedTraceTrash?: boolean;
+    reportedDrawTax?: boolean;
   },
 ): ChronicleItem {
   const t = context.translate!;
@@ -86,7 +87,7 @@ export function chronicleEventSupplement(
   const name = (id: CardDefinitionId | undefined) =>
     publicCardTitle(id, context.cardPresentationsById);
   const lines: string[] = [];
-  if (typeof p.runnerTagsAfter === "number" && choiceReportsTags(p))
+  if (typeof p.runnerTagsAfter === "number" && choiceTagGain(p))
     lines.push(
       t(
         presentation.viewerSide === "runner"
@@ -1603,26 +1604,15 @@ export function chronicleEventSupplement(
     boolean(p, "freeAccessTrash") === true
   )
     add("freeAccessTrash", {});
-  if (
-    n("citySurveillanceCreditsPaid", "drawTaxCreditsPaid") !== undefined ||
-    n(
-      "citySurveillanceTagsAdded",
-      "citySurveillanceTags",
-      "drawTaxTagsAdded",
-      "drawTaxTags",
-    ) !== undefined
-  )
-    add("citySurveillance", {
-      credits: known(n("citySurveillanceCreditsPaid", "drawTaxCreditsPaid")),
-      tags: known(
-        n(
-          "citySurveillanceTagsAdded",
-          "citySurveillanceTags",
-          "drawTaxTagsAdded",
-          "drawTaxTags",
-        ),
-      ),
-    });
+  if (!presentation.reportedDrawTax) {
+    const credits = n("citySurveillanceCreditsPaid", "drawTaxCreditsPaid");
+    const tags = n(
+      "citySurveillanceTagsAdded", "citySurveillanceTags",
+      "drawTaxTagsAdded", "drawTaxTags",
+    );
+    if (credits !== undefined || tags !== undefined)
+      add("citySurveillance", { credits: known(credits), tags: known(tags) });
+  }
   if (action === "advance_card" && s("serverLabel"))
     add("selectedServer", { server: s("serverLabel")! });
   if (n("passedIcePosition") !== undefined)

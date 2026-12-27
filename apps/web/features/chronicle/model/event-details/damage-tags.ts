@@ -185,20 +185,21 @@ export function tagThresholdDamageDetail(
   }
 }
 
-export function drawTaxDetail(
-  facts: EventDetailContext,
-): ChronicleDetail | undefined {
-  const { action, n, s, known, say } = facts;
-  if (action === "resolve_choice" && s("drawTaxDecision"))
-    return say(
-      "drawTaxChoice",
-      {
-        credits: known(n("drawTaxCreditsPaid")),
-        tags: known(n("drawTaxTagsAdded")),
-      },
-      undefined,
-      "danger",
-    );
+export function drawTaxDetail(facts: EventDetailContext) {
+  if (facts.action === "resolve_choice") return drawTaxReceipt(facts);
+}
+
+export function drawTaxReceipt(facts: EventDetailContext, source = facts.source) {
+  const { n, s, known, say } = facts;
+  if (!s("drawTaxDecision")) return;
+  return {
+    ...say("drawTaxChoice", {
+      source,
+      credits: known(n("drawTaxCreditsPaid")),
+      tags: known(n("drawTaxTagsAdded")),
+    }, undefined, "danger"),
+    reportedDrawTax: true as const,
+  };
 }
 
 export function damageForCreditsDetail(

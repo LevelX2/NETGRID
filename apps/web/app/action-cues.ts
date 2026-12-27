@@ -1,3 +1,4 @@
+import { publicAccessConsequence } from "../features/chronicle/model/effect-outcomes";
 import { runStartDecision } from "../features/chronicle/model/run-start-movement";
 import { isEventFollowup, eventFollowups } from "../features/chronicle/model/event-followups";
 import { runStartFunding } from "../features/chronicle/model/run-credit-payment";
@@ -39,7 +40,6 @@ import {
   type ChronicleActionUse,
   type ChronicleContext,
   type ChronicleImportance,
-  type ChronicleItem,
   type ChronicleTranslate,
   type ChronicleVisibility,
 } from "../features/chronicle/chronicle";
@@ -78,7 +78,7 @@ export type OpponentActionCue = {
   soundCount?: number;
   aiExplanation?: string;
   iconBadge?: string;
-  presentationKind?: "trace_bid" | "trace_result";
+  presentationKind?: "trace_bid" | "trace_result" | "tag_gain";
   presentationLabel?: string;
   traceTagOutcome?: TraceTagOutcome;
 };
@@ -263,15 +263,16 @@ export function deriveOpponentActionCues(
       : undefined;
     const automaticDeflection = deflection !== undefined && actionType === "continue_run";
     const forcedPublicEffectCue = isForcedPublicEffectCue(actionType, payload) || automaticDeflection;
-    const forcedEffectCueEntries = localizedForcedEffectCueItems(
-      event,
-      input.viewerSide,
+    const forcedEffectCueItems = formatChronicleEffectItems(
+      event, input.viewerSide,
       input.contextByEventId?.[event.eventId]?.cardPresentationsById,
       input.translate,
-    );
-    const forcedEffectCueItems = forcedEffectCueEntries.map(
-      (entry) => entry.item,
-    );
+    ).filter(item => item.visibility === "public" &&
+      (item.impact !== undefined || item.encounterTaxStatus !== undefined));
+    // A public tag result belongs either to its own effect or to the action.
+    const actionTags = forcedEffectCueItems.some(item => item.impact?.kind === "tag_gain")
+      ? 0
+      : tagGainAmountFromPublicPayload(payload);
     const systemCue =
       !actor &&
       actionType !== "game_created" &&
@@ -290,6 +291,7 @@ export function deriveOpponentActionCues(
     const effectsOnly =
       !input.includeOwnActions &&
       !ownCreditCue &&
+      !actionTags &&
       !opponent &&
       !systemCue &&
       !forcedPublicEffectCue &&
@@ -338,9 +340,7 @@ export function deriveOpponentActionCues(
     const relatedCardPositionBadge = relatedCard
       ? relatedIcePositionBadge(input.playerView, relatedCard)
       : undefined;
-    const hasDedicatedImpactEffect = forcedEffectCueEntries.some(
-      (entry) => entry.tagGain || entry.damage,
-    );
+    const hasDedicatedImpactEffect = forcedEffectCueItems.some(item => item.impact);
     const eventSound = actionSoundForActionType(
       actionType,
       visibility,
@@ -348,7 +348,7 @@ export function deriveOpponentActionCues(
       event.stateVersionAfter,
     );
     const sound =
-      hasDedicatedImpactEffect ||
+      (hasDedicatedImpactEffect && !actionTags) ||
       traceTagOutcome?.pending === false ||
       (input.locallySoundedEventIds?.has(event.eventId) &&
         eventSound === actionSoundForActionType(actionType, visibility))
@@ -391,6 +391,8 @@ export function deriveOpponentActionCues(
       ...(sound ? { sound } : {}),
       ...(sound && soundCount > 1 ? { soundCount } : {}),
       ...(aiExplanation ? { aiExplanation } : {}),
+      ...(actionTags && visibility === "public" && !tracePresentation
+        ? tagPresentation(actionTags) : {}),
       ...(tracePresentation
         ? {
             presentationKind: tracePresentation.kind,
@@ -404,11 +406,9 @@ export function deriveOpponentActionCues(
     };
     const omitActionCue =
       entryOnly || item.coveredByEncounterTax || technicalRezPassEvent(actionType, payload);
-    const effectCues = forcedEffectCueEntries.map(
-      ({ item: effectItem, tagGain, damage }): OpponentActionCue => {
-        const tagGainAmount = tagGain
-          ? tagGainAmountFromPublicPayload(payload)
-          : 0;
+    const effectCues = forcedEffectCueItems.map(
+      (effectItem): OpponentActionCue => {
+        const tags = effectItem.impact?.kind === "tag_gain" ? effectItem.impact.amount : 0;
         // A run-wide surcharge identifies the causing definition only.
         // The current board cannot identify the original physical ICE.
         const relatedCard = effectItem.cardDefinitionId && !effectItem.encounterTaxStatus
@@ -422,11 +422,7 @@ export function deriveOpponentActionCues(
             (sound !== "run_stopped" || omitActionCue)
             ? "run_stopped"
             : undefined
-          : tagGain
-            ? "gain_tag"
-            : damage
-              ? undefined
-              : "tag_or_damage";
+          : tags ? "gain_tag" : undefined;
         return {
           cueId: `${cueKey(input.viewerSide, event)}:effect:${effectItem.id}`,
           eventId: event.eventId,
@@ -471,7 +467,7 @@ export function deriveOpponentActionCues(
           importance: effectItem.importance,
           ...(relatedCard ? { relatedCard } : {}),
           ...(relatedCardPositionBadge ? { relatedCardPositionBadge } : {}),
-          ...(tagGainAmount > 0 ? { iconBadge: `+${tagGainAmount}` } : {}),
+          ...(tags ? tagPresentation(tags) : {}),
           ...(effectSound ? { sound: effectSound } : {}),
         };
       },
@@ -719,14 +715,17 @@ export function deriveDamageImpactCues(
   const visibleCards = visibleCardsByDefinition(input.playerView);
   return eventsAfter(input.events, input.lastPresentedEventId).flatMap(event =>
     damageHits(event.publicPayload).map(({ key, ...hit }): DamageImpactCue => {
-      const source = hit.sourceDefinitionId !== undefined
+      const payload = event.publicPayload;
+      const cause = hit.sourceDefinitionId ?? (payload.imminentEventType === "damage"
+        ? cardDefinitionIdValue(payload.eventModificationCauseDefinitionId) : undefined);
+      const source = cause !== undefined
         ? {
-            sourceDefinitionId: hit.sourceDefinitionId,
+            sourceDefinitionId: cause,
             sourceLabel: requirePublicCardTitle(
-              hit.sourceDefinitionId, input.contextByEventId?.[event.eventId]?.cardPresentationsById,
+              cause, input.contextByEventId?.[event.eventId]?.cardPresentationsById,
             ),
           }
-        : actionDamageSource(event.publicPayload);
+        : actionDamageSource(event);
       const runnerMaxHandSizeAfter = hit.runnerMaxHandSizeAfter ??
         (hit.sourceDefinitionId === undefined
           ? currentRunnerMaxHandSize(input.playerView, input.viewerSide) : undefined);
@@ -741,15 +740,15 @@ export function deriveDamageImpactCues(
     }),
   );
 
-  function actionDamageSource(payload: PublicEventPayload) {
-    const resolvedDamageEffect = Array.isArray(payload.resolvedEffects)
-      ? (payload.resolvedEffects.find(
-          (effect) =>
-            effect !== null &&
-            typeof effect === "object" &&
-            (effect as Record<string, unknown>).kind === "damage",
-        ) as Record<string, unknown> | undefined)
-      : undefined;
+  function actionDamageSource(event: PublicGameEvent) {
+    const payload = event.publicPayload;
+    const unnamedSource = () => input.translate?.("effect.corpEffect") ?? "Korp-Effekt";
+    // In a prevention window the acting card is the shield, not the cause.
+    if (payload.imminentEventType === "damage") return { sourceLabel: unnamedSource() };
+    const resolvedDamageEffect = resolvedEffectsFromPayload(payload.resolvedEffects).find(
+      effect => effect.kind === "damage" &&
+        (effect.visibility === "public" || publicAccessConsequence(event, effect)),
+    );
     const sourceDefinitionId =
       cardDefinitionIdValue(payload.sourceDefinitionId) ??
       cardDefinitionIdValue(payload.cardDefinitionId) ??
@@ -766,8 +765,7 @@ export function deriveDamageImpactCues(
       visibleSource?.title ??
       publicTitle ??
       resolvedSourceTitle ??
-      input.translate?.("effect.corpEffect") ??
-      "Korp-Effekt";
+      unnamedSource();
     // An ID alone does not make a damage source public. Keep the identity
     // bound to the same visible/public branch that supplied its name.
     const displaySourceDefinitionId = visibleSource
@@ -1250,68 +1248,8 @@ function isForcedPublicEffectCue(
   );
 }
 
-function isForcedEffectCueItem(item: ChronicleItem): boolean {
-  return (
-    item.visibility === "public" &&
-    (item.encounterTaxStatus !== undefined ||
-      (item.category === "danger" &&
-        (item.chips.includes("Access-Effekt") ||
-          item.chips.includes("Tag erhalten"))))
-  );
-}
-
-function localizedForcedEffectCueItems(
-  event: PublicGameEvent,
-  side: Side,
-  cardPresentationsById: ChronicleContext["cardPresentationsById"],
-  translate?: ChronicleTranslate,
-): Array<{ item: ChronicleItem; tagGain: boolean; damage: boolean }> {
-  const legacyItems = formatChronicleEffectItems(
-    event,
-    side,
-    cardPresentationsById,
-  ).filter(isForcedEffectCueItem);
-  if (!translate)
-    return legacyItems.map((item) => ({
-      item,
-      tagGain: isTagGainEffectCueItem(item),
-      damage: isDamageEffectCueItem(item),
-    }));
-
-  const localizedById = new Map(
-    formatChronicleEffectItems(
-      event,
-      side,
-      cardPresentationsById,
-      translate,
-    ).map((item) => [item.id, item]),
-  );
-  return legacyItems.map((legacyItem) => {
-    const localizedItem = localizedById.get(legacyItem.id);
-    if (!localizedItem)
-      throw new Error(
-        `Missing localized opponent effect cue for ${legacyItem.id}.`,
-      );
-    return {
-      item: localizedItem,
-      tagGain: isTagGainEffectCueItem(legacyItem),
-      damage: isDamageEffectCueItem(legacyItem),
-    };
-  });
-}
-
-function isTagGainEffectCueItem(item: { chips: string[] }): boolean {
-  return item.chips.includes("Tag erhalten");
-}
-
-function isDamageEffectCueItem(item: { chips: string[] }): boolean {
-  return item.chips.some(
-    (chip) =>
-      chip === "Schaden" ||
-      chip === "Net Damage" ||
-      chip === "Meat Damage" ||
-      chip === "Core Damage",
-  );
+function tagPresentation(amount: number) {
+  return { presentationKind: "tag_gain" as const, iconBadge: `+${amount}` };
 }
 
 function turnPhaseSide(phase: PlayerView["phase"]): Side | null {

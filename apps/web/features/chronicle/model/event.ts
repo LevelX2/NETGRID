@@ -1,3 +1,4 @@
+import { choiceTagGain } from "./resolved-choices";
 import { traceHardwareSelection } from "./trace-hardware";
 import { cardRunOpening } from "./card-run-opening";
 import { isNegativeBreakerTrash } from "./accessed-ice-installation";
@@ -27,7 +28,7 @@ export function formatChronicleEvent(
   if (hardware) return hardware;
   const opening = context.translate ? undefined : cardRunOpening(event);
   if (
-    context.translate ||
+    context.translate || choiceTagGain(event.publicPayload) ||
     hasRunPaymentContext(event) ||
     opening?.reserved || opening?.runOnly || opening?.bonus || opening?.roll || opening?.ended ||
     (opening && event.publicPayload.amounts?.temporaryRunCredits !== undefined) ||

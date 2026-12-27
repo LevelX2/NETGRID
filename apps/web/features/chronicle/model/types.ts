@@ -71,6 +71,8 @@ export type ChronicleItem = {
   visibility: ChronicleVisibility;
   icon?: ChronicleIcon;
   encounterTaxStatus?: "pending" | "paid" | "unpaid";
+  /** Public result attached to this entry, independent of translated chips. */
+  impact?: { kind: "tag_gain"; amount: number } | { kind: "access_damage" };
   /** A bare continuation has no separate outcome beside its entry effect. */
   coveredByEncounterTax?: boolean;
   actor?: Side;

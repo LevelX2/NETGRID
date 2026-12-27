@@ -3966,7 +3966,7 @@
       "damage": "{subject} : a subi des dommages {amount} de la part de {source}.",
       "damageTyped": "{subject} : a subi {amount} {damageType} de la part de {source}.",
       "damageFlatline": "{subject} : a subi {amount} {damageType} de la part de {source} et a été flatliné.",
-      "tagsGained": "{subject} : obtention des balises {amount} par rapport à {source}.",
+      "tagsGained": "{subject} : {amount, plural, one {# balise reçue} other {# balises reçues}} suite à {source}.",
       "tagsRemoved": "{subject} : suppression des balises {amount} en raison de {source}.",
       "tagGainTitleYou": "{subject} : {amount, plural, one {# balise reçue} other {# balises reçues}}.",
       "tagGainTitleRunner": "{subject} : {amount, plural, one {# balise reçue} other {# balises reçues}}.",

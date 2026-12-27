@@ -111,14 +111,12 @@ export function hasIndependentDecision(p: PublicEventPayload) {
   );
 }
 
-export function choiceReportsTags(p: PublicEventPayload) {
-  return (
-    quantity(p.tagsAdded) &&
-    p.tagsAdded > 0 &&
-    ((p.tagTollStatus === "tag" && p.tagTollTagsAdded === p.tagsAdded) ||
-      (p.tagCreditStatus === "received" &&
-        p.tagCreditReceivedTags === p.tagsAdded))
-  );
+export function choiceTagGain(p: PublicEventPayload): number | undefined {
+  const count = p.tagsAdded;
+  if (!quantity(count) || count === 0) return;
+  if ((p.tagTollStatus === "tag" && p.tagTollTagsAdded === count) ||
+      (p.tagCreditStatus === "received" && p.tagCreditReceivedTags === count))
+    return count;
 }
 
 function choicePair(

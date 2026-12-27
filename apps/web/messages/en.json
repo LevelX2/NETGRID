@@ -3966,7 +3966,7 @@
       "damage": "{subject}: suffered {amount} damage from {source}.",
       "damageTyped": "{subject}: suffered {amount} {damageType} from {source}.",
       "damageFlatline": "{subject}: suffered {amount} {damageType} from {source} and flatlined.",
-      "tagsGained": "{subject}: gained {amount} tags from {source}.",
+      "tagsGained": "{subject}: gained {amount, plural, one {# tag} other {# tags}} from {source}.",
       "tagsRemoved": "{subject}: removed {amount} tags because of {source}.",
       "tagGainTitleYou": "{subject}: gained {amount, plural, one {# tag} other {# tags}}.",
       "tagGainTitleRunner": "{subject}: gained {amount, plural, one {# tag} other {# tags}}.",

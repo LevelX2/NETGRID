@@ -9,6 +9,7 @@ export type ChronicleDetail = Partial<ChronicleItem> & {
   runStartEncounter?: string;
   /** This result already states the actual rez payment. */
   reportedRezPayment?: true;
+  reportedDrawTax?: true;
   /** The receipt supplies its own card, which may have no public identity. */
   replaceCardContext?: true;
   /** A separate public action happened alongside this receipt. */

@@ -21,6 +21,7 @@ import {
   choicePromptPresentationLabel,
 } from "./action-board-ui";
 import { formatChronicleEvent, type ChronicleTranslate } from "./chronicle";
+import { deriveOpponentActionCues } from "./action-cues";
 import de from "../messages/de.json";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
@@ -116,6 +117,15 @@ it.each(["de", "en", "fr"] as const)(
               cardPresentationsById: presentations,
             });
             expect(item.title).toContain(title);
+            const cues = deriveOpponentActionCues({
+              viewerSide: side, playerView: view, events: [event], translate,
+              contextByEventId: { [event.eventId]: { cardPresentationsById: presentations } },
+            });
+            const tag = cues.filter(cue => cue.presentationKind === "tag_gain");
+            if (event.publicPayload.tagTollTagsAdded === 1) {
+              expect(cues).toHaveLength(1);
+              expect(tag).toMatchObject([{ title: item.title, sound: "gain_tag", iconBadge: "+1" }]);
+            } else expect(tag).toEqual([]);
           }
           const html = renderToStaticMarkup(
             <IntlProvider

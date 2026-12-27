@@ -16,6 +16,7 @@ import {
   installRunnerProgramForTest,
 } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
+import { deriveDamageImpactCues } from "./action-cues";
 import {
   boardCardActionLabel,
   choiceOptionPresentationLabel,
@@ -47,6 +48,20 @@ it.each(["de", "en", "fr"] as const)(
       "runner",
     ).pendingChoice!.options.find((option) => option.value === 2)!;
     const prevented = applyChoice(preventing, "runner", preventTwo.id);
+    const unprevented = applyChoice(preventing, "runner", "pass");
+    for (const [state, amount] of [[prevented, 1], [unprevented, 3]] as const) {
+      for (const side of ["runner", "corp"] as const) {
+        const playerView = getPlayerView(state, side);
+        const event = playerView.publicEvents.at(-1)!;
+        expect(event.publicPayload.eventModificationCauseDefinitionId).toBe(CARD);
+        expect(deriveDamageImpactCues({
+          viewerSide: side, playerView, events: [event],
+          contextByEventId: { [event.eventId]: { cardPresentationsById: presentations } },
+        })).toMatchObject([{
+          sourceDefinitionId: CARD, sourceLabel: presentations[CARD]!.title, amount,
+        }]);
+      }
+    }
     const paid = applyChoice(pending, "corp", "pay");
     const declined = applyChoice(pending, "corp", "decline");
     const drawn = draw(own.state, own.source);

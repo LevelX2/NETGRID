@@ -32,7 +32,7 @@ import {
   baseChips,
 } from "./wording";
 import { groupLabelFor } from "./grouping";
-import { choiceReportsTags } from "./resolved-choices";
+import { choiceTagGain } from "./resolved-choices";
 import { INSIDE_JOB_ID } from "./card-ids";
 import { encounterTax } from "./run-credit-payment";
 import { runnerReservePaymentText } from "./credit-payment";
@@ -416,12 +416,7 @@ export function tagGainChronicleItem(
   const payload = event.publicPayload ?? {};
   const tagsAdded = tagGainAmountFromPublicPayload(payload);
   if (tagsAdded <= 0) return undefined;
-  if (
-    translate &&
-    payload.tagsAdded === tagsAdded &&
-    choiceReportsTags(payload)
-  )
-    return undefined;
+  if (choiceTagGain(payload) === tagsAdded) return;
   const actionType = stringValue(payload.actionType) ?? event.type;
   if (
     actionType === "resolve_choice" &&
@@ -499,6 +494,7 @@ export function tagGainChronicleItem(
   return {
     id: `${event.eventId}:tag-gain`,
     category: "danger",
+    impact: { kind: "tag_gain", amount: tagsAdded },
     importance: "important",
     visibility: "public",
     actor,

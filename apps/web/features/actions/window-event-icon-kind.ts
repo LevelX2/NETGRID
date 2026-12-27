@@ -32,22 +32,12 @@ export type WindowEventIconKind =
 export function windowEventIconKindForActionCue(input: {
   actionType: string;
   ambience: InteractionAmbienceKind | null | undefined;
-  title?: string;
   serverId?: string;
   serverLabel?: string;
-  presentationKind?: "trace_bid" | "trace_result";
+  presentationKind?: "trace_bid" | "trace_result" | "tag_gain";
 }): WindowEventIconKind {
   if (input.presentationKind?.startsWith("trace_")) return "trace";
-  const signal = `${input.actionType} ${input.title ?? ""}`.toLowerCase();
-  if (
-    signal.includes("tag") &&
-    (signal.includes("erhalten") ||
-      signal.includes("bekommen") ||
-      signal.includes("hinzugefügt")) &&
-    !signal.includes("entfernt")
-  ) {
-    return "gain-tag";
-  }
+  if (input.presentationKind === "tag_gain") return "gain-tag";
   if (input.actionType !== "start_run") {
     const ambienceKind = windowEventIconKindForAmbience(input.ambience);
     if (ambienceKind) return ambienceKind;

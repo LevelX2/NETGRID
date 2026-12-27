@@ -75,14 +75,13 @@ describe("windowEventIconKindForActionCue", () => {
       windowEventIconKindForActionCue({
         actionType: "resolve_choice",
         ambience: null,
-        title: "Du hast 6 Tags erhalten.",
+        presentationKind: "tag_gain",
       }),
     ).toBe("gain-tag");
     expect(
       windowEventIconKindForActionCue({
         actionType: "remove_tag",
         ambience: null,
-        title: "Du hast 1 Tag entfernt.",
       }),
     ).toBe("remove-tag");
   });
@@ -92,7 +91,6 @@ describe("windowEventIconKindForActionCue", () => {
       windowEventIconKindForActionCue({
         actionType: "resolve_choice",
         ambience: null,
-        title: "Résultat disponible.",
         presentationKind: "trace_result",
       }),
     ).toBe("trace");
