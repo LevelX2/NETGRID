@@ -38,7 +38,6 @@ import {
   installedIcePositionDetail,
   revealedStackInstallationDetail,
   heapInstallationAndProgramSwapDetail,
-  rootToHqReturnDetail,
   upgradeAndScoreBuildDetail,
   archivesRootInstallationDetail,
   archivesAccessReturnDetail,
@@ -64,7 +63,7 @@ import {
 } from "./event-details/payments";
 import {
   creditAccessReplacementDetail,
-  storedAccessLimitDetail,
+  beforeAccessDetail,
   agendaSearchAccessReplacementDetail,
   accessReplacementDecisionDetail,
   privateAccessLookDetail,
@@ -91,9 +90,7 @@ import {
   advancementPlacementDetail,
 } from "./event-details/advancement";
 import {
-  tagTollDetail,
   tagRemovalDetail,
-  tagCreditDetail,
   postMeatDamageDetail,
   tagThresholdDamageDetail,
   drawTaxDetail,
@@ -163,9 +160,7 @@ const BASE_DETAIL_PRESENTERS: readonly ((
   standaloneAdvanceDiscountDetail,
   advancementChoiceOpenedDetail,
   heapInstallationAndProgramSwapDetail,
-  tagTollDetail,
-  storedAccessLimitDetail,
-  rootToHqReturnDetail,
+  beforeAccessDetail,
   prepaidRunDetail,
   upgradeAndScoreBuildDetail,
   rezStateCostsDetail,
@@ -177,7 +172,6 @@ const BASE_DETAIL_PRESENTERS: readonly ((
   tagRemovalDetail,
   drawAndInstallDetail,
   normalAdvanceDetail,
-  tagCreditDetail,
   completionDrawDetail,
   // A rez can trigger an encounter alongside its own independent outcome.
   (facts) =>

@@ -116,6 +116,13 @@ export function hasIndependentDecision(p: PublicEventPayload) {
   );
 }
 
+export function hasBeforeAccessDecision(p: PublicEventPayload): boolean {
+  return p.tagCreditStatus !== undefined || p.tagTollStatus !== undefined ||
+    p.tagCreditOpenedSourceDefinitionId !== undefined || p.tagTollOpenedDefinitionId !== undefined ||
+    typeof p.corpRootToHqReturned === "boolean" || p.corpRootToHqOpenedDefinitionId !== undefined ||
+    p.storedAccessLimitSourceDefinitionId !== undefined;
+}
+
 export function choiceTagGain(p: PublicEventPayload): number | undefined {
   const count = p.tagsAdded;
   if (!quantity(count) || count === 0) return;

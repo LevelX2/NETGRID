@@ -302,9 +302,11 @@ export function chronicleChoiceProgressProjection(
         "corpRootToHqOpenedDefinitionId",
         "corpRootToHqSourceDefinitionId",
       ) &&
+      typeof progress.corpRootToHqOpenedServerId === "string" &&
+      progress.corpRootToHqOpenedServerId === outcome.corpRootToHqServerId &&
       typeof outcome.corpRootToHqReturned === "boolean"
     )
-      removePrompt("corpRootToHqOpenedDefinitionId");
+      removePrompt("corpRootToHqOpenedDefinitionId", "corpRootToHqOpenedServerId");
 
     if (
       progress.encounterAugmentationOpened === true &&
