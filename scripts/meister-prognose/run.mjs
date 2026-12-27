@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
-import { mkdirSync, readFileSync, existsSync } from "node:fs";
+import { mkdirSync, existsSync } from "node:fs";
 import { join } from "node:path";
+import { verifyDecision } from "./decision.mjs";
 import { folder, evidence } from "./evidence.mjs";
 import { execFileSync, spawn } from "node:child_process";
 import { buildSync } from "esbuild";
@@ -40,12 +41,7 @@ if (step === "freeze") {
   assert.match(step, /^(check|(final-)?(200|500|1000))$/);
   assert.match(concurrency, /^[1-4]$/);
   if (step !== "check") evidence(out, "check");
-  if (step.startsWith("final-")) {
-    const decision = JSON.parse(
-      readFileSync(join(out, "decision.json"), "utf8"),
-    );
-    assert.equal("final-" + decision.limit, step);
-  }
+  if (step !== "check") verifyDecision(out, step);
   const n =
     step === "check" ? Math.min(Number(concurrency), 2) : Number(concurrency);
   const statuses = await Promise.all(

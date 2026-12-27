@@ -161,3 +161,123 @@ Wahlen werden separat geführt. Die [Aufnahme](../../../scripts/meister-prognose
 hält Identität der ersten Stellung über Zug, Index, Version und
 Merkmale fest. Die [Sichtkontrollen](../../../packages/ai/src/simulation/corp-position-recorder.test.ts)
 prüfen unter anderem verborgene Handkarten, Reihenfolge und sichtbare Änderungen.
+
+**Wiederholung nach Änderungen der KI.** `freeze` verlangt unveränderte
+Pakete, Decks und Abhängigkeiten gegenüber `644be6a61c`. Bei einem
+neueren Arbeitsstand für die Erfassung die Fassung `a389613b6e` von
+E5 verwenden. Sie ergänzt die Aufnahme, ohne die Spielpakete zu ändern.
+Dafür vom Hauptcheckout aus einen eigenen, frischen
+[KI-Worktree](../../runbooks/netgrid-cleanup.md#worktree-profile)
+anlegen.
+
+```powershell
+./scripts/new-netgrid-worktree.ps1 -Name meister-erfassung -Profile AI -Base a389613b6e
+```
+
+Dort mit Node 24.22.3 und den zum Lockfile passenden Abhängigkeiten
+nur `node scripts/meister-prognose/run.mjs e5-neu freeze` ausführen.
+Den dabei erzeugten frischen Ordner `e5-neu` mit `capture.cjs`,
+`manifest.json` und dem noch leeren Ordner `results` unter demselben
+relativen Pfad in einen Worktree mit diesem Auswertungsstand kopieren.
+Dort darf der Zielordner noch nicht existieren. Ab `check` alle Aufrufe
+im Auswertungs-Worktree ausführen. Die Spielberechnung verwendet weiterhin
+das geprüfte, eingefrorene Simulatorpaket. Für die spätere Prüfung
+einer vorhandenen Serie die ursprünglichen Belege und den dazugehörigen
+Auswertungscode verwenden. Bei einer kompletten Wiederholung können
+Laufzeiten, Speicherbedarf und damit die Prüfsummen der Einzelbelege
+abweichen. Für den fachlichen Vergleich zählen die Befehle, Endstände,
+Merkmale, Modelle und Kennzahlen.
+
+## E6 · Reproduktion und Auswertung
+
+Die [Auswertung](../../../scripts/meister-prognose/evaluate.mjs)
+verwendet Python 3.11.9 und NumPy 2.4.6 über `python` im Suchpfad.
+Die Anzahl der Rechenthreads wird für die lineare Algebra auf eins
+begrenzt. Die [Modelle](../../../scripts/meister-prognose/models.py)
+werden deterministisch aus den ersten Hauptstellungen der Trainingspartien
+gebildet. Beide logistischen Regressionen verwenden eine L2-Strafe von
+0,01 auf die Koeffizienten der standardisierten Werte. Die Konstante
+bleibt frei. Bei unbekanntem `remoteEventShare` tragen eine Null und
+ein eigenes Kennzeichen die Information. Die Bäume lernen den verbleibenden
+Fehler der bisherigen Prognose in 40 Schritten mit Lernrate 0,1. Jeder
+Baum hat höchstens zwei Verzweigungsebenen. Beide Teile einer Verzweigung
+brauchen jeweils das Gewicht von mindestens drei vollständigen Partien.
+Für diesen Vergleich wurde kein zusätzliches Netz festgelegt.
+
+```powershell
+python -B scripts/meister-prognose/test_forecast.py
+node scripts/meister-prognose/evaluate.mjs e5-neu 200
+```
+
+Der [Modellentscheid](../../../scripts/meister-prognose/decision.mjs)
+schreibt je Prüfpunkt `validation-<Umfang>.json` im privaten Serienordner.
+Nur bei einer vorgesehenen Erweiterung zuerst `run.mjs`, dann
+`evaluate.mjs` mit dem genannten neuen Umfang starten. Sobald
+`decision.json` vorliegt, ist die Wahl festgelegt. Die Schlussmessung
+verwendet denselben Umfang mit dem Präfix `final-`, zum Beispiel
+
+```powershell
+node scripts/meister-prognose/run.mjs e5-neu final-200 4
+node scripts/meister-prognose/evaluate.mjs e5-neu final-200
+```
+
+Bei jeder Fortsetzung werden die Bindungen der Kontrollstarts erneut
+geprüft. Vor dem Übergang zum nächsten Umfang oder zur Schlussmessung
+müssen die ursprünglichen Belege, die Analysequellen, alle Modellparameter
+und die berechnete Validierung dieselben Prüfsummen liefern. Die
+Schlussmessung speichert die Wahl und sämtliche Kennzahlen in `final.json`.
+Kein Modell verlässt die Auswertung.
+
+Die [Kennzahlen](../../../scripts/meister-prognose/metrics.py) werden je
+Gruppe neu gewichtet. Die AUC zählt Gleichstände halb und bleibt bei
+nur einer Siegerseite unbestimmt. Für den mittleren absoluten
+Kalibrierfehler (ECE) vergleichen wir Prognose und tatsächlichen Sieganteil
+in sechs Bereichen mit Grenzen bei 10, 30, 50, 70 und 90 Prozent.
+Die Grenze gehört jeweils zum oberen Bereich. Der Bericht enthält
+je belegtem Bereich die Grenzen, die Zahl der Stellungen, den
+Gewichtsanteil, die mittlere Prognose und den tatsächlichen Sieganteil.
+Die gepaarten Ziehungen verwenden den Startwert `20261227`.
+
+## E6 · Ergebnis auf der Spielbasis 644be6a61c
+
+**Versuch nach 200 Starts beendet.** In der Serie `e5-01` bestätigte
+das Replay alle 200 Partien mit insgesamt 52.123 Aktionen.
+Ein Trainingsstart erreichte das Limit von 600 Aktionen. Die übrigen
+199 Partien ergaben 64 Corp- und 135 Runner-Siege. Von 3.417 ersten
+Hauptstellungen erfüllten 1.284 in 187 Partien die Bedingung für eine
+freie Wahl im beobachteten Portfolio. 1.463 spätere freie Fenster
+blieben getrennt. Das Training verwendete die 1.651 ersten Hauptstellungen
+der 99 Trainingspartien mit Sieg.
+
+Auf der Validierung hatten die Bäume von den beiden erweiterten Modellen
+den kleineren Brier-Fehler. Er lag um 0,0175 über dem der Grundwerte.
+Damit fehlte der vorab geforderte Hinweis für mehr Partien. Erst danach
+wurden die letzten 60 Starts mit festgeschriebener Wahl gespielt.
+
+| Freie erste Wahl | Partien | Stellungen | Brier Quote | Grundwerte | Linear | Bäume | Vorteil Bäume mit 95-%-Intervall |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Validierung | 39 | 261 | 0,2063 | 0,1854 | 0,2150 | 0,2029 | −0,0175 [−0,0422 bis +0,0081] |
+| Bekannte Paarungen | 20 | 155 | 0,2589 | 0,1657 | 0,2116 | 0,1892 | −0,0236 [−0,0649 bis +0,0185] |
+| Fremde Familien | 37 | 230 | 0,1941 | 0,1448 | 0,1651 | 0,1638 | −0,0190 [−0,0398 bis +0,0024] |
+
+**Die Grundwerte bleiben die Referenz.** Auf den drei fremden Corp-
+und zwei fremden Runner-Familien blieb der geschätzte Vorteil der Bäume
+auch nach Weglassen jeder einzelnen Familie negativ. Beide Richtungen
+sind im Intervall möglich. Das vollständige lineare Modell war hier
+besser kalibriert (ECE 0,0563 gegenüber 0,0907 bei den Grundwerten und
+0,0930 bei den Bäumen). Dennoch lagen Brier-Fehler und Trennschärfe
+hinter den Grundwerten. Die AUC betrug 0,7379 für das vollständige
+lineare Modell, 0,8222 für die Grundwerte und 0,7132 für die Bäume.
+
+Früh im Spiel erreichten die Grundwerte auf den fremden Familien nur
+0,5651 AUC, ab Zug 20 dagegen 0,8732. Die frühe Gruppe umfasste 41
+Stellungen in 28 Partien. Ein guter Gesamtwert bedeutet daher wenig
+für frühe Entscheidungen. Auch in den späteren freien Fenstern der
+Schlussgruppe war der Brier-Fehler der Grundwerte mit 0,1124 kleiner
+als bei der vollständigen Regression (0,1393) und den Bäumen (0,1431).
+Aus diesen Ergebnissen folgt keine neue Wahlregel. Eine Bewertung
+konkreter Handlungsfolgen bleibt eine eigene Frage.
+
+Die privaten Tabellen nach Spielphase und Familie, die Sperrgründe
+und Kalibrierungsbereiche stehen in `E6-Auswertung.md` und `final.json`
+unter `docs/Berichte/Projekt-Meister/Prognose/e5-01/`.

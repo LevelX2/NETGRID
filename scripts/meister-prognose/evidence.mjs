@@ -61,7 +61,7 @@ export function verifyStart(manifest, binding, start, record) {
   }
 }
 
-export function evidence(out, step) {
+export function evidence(out, step, priorStage = false) {
   const manifest = read(join(out, "manifest.json"));
   const binding = hash(manifest);
   assert.equal(
@@ -89,7 +89,11 @@ export function evidence(out, step) {
     const ids = new Set(selected.map((s) => s.id + ".json"));
     assert.equal(ids.size, selected.length);
     for (const name of readdirSync(results).filter((f) => f.endsWith(".json")))
-      assert(ids.has(name), "out-of-stage record: " + name);
+      assert(
+        ids.has(name) ||
+          (priorStage && manifest.starts.some((s) => s.id + ".json" === name)),
+        "out-of-stage record: " + name,
+      );
   }
   return {
     binding,
