@@ -14,19 +14,28 @@ export function tagShieldAndConnectionPreventionDetail(
       throw Error(`chronicle_tag_shield_invalid_number:${key}`);
     return value;
   };
-  if (shield !== undefined)
-    return say("tagShieldResolved", {
-      source: name(shield) ?? source,
-      paid: integer("tagShieldCreditsPaid"),
-      passed: integer("tagShieldPassed"),
-      avoided: integer("tagShieldAvoided"),
-    });
-  if (opened !== undefined)
-    return say("tagShieldOpened", {
-      source: name(opened) ?? source,
-      incoming: integer("tagShieldIncoming"),
-      price: integer("tagShieldCostPerTag"),
-    });
+  if (shield !== undefined || opened !== undefined) {
+    const outcome = shield !== undefined
+      ? say("tagShieldResolved", {
+          source: name(shield) ?? source,
+          paid: integer("tagShieldCreditsPaid"),
+          passed: integer("tagShieldPassed"),
+          avoided: integer("tagShieldAvoided"),
+        })
+      : say("tagShieldOpened", {
+          source: name(opened) ?? source,
+          incoming: integer("tagShieldIncoming"),
+          price: integer("tagShieldCostPerTag"),
+        });
+    // Only the Runner's subsequent tag offer already names the cause.
+    const nextWindow = f.b("eventModificationWindowOpened") && f.s("imminentEventType");
+    if (shield !== undefined && nextWindow === "add_tag") return outcome;
+    // A follow-up damage window owns its own cause. The paid draw tax has a separate receipt.
+    const tax = f.s("drawTaxDecision") === "tag";
+    if (!tax && nextWindow && nextWindow !== "add_tag") return outcome;
+    const cause = name(d(tax ? "sourceDefinitionId" : "eventModificationCauseDefinitionId"));
+    return cause ? { ...outcome, title: `${cause} · ${outcome.title}` } : outcome;
+  }
   if (tap !== undefined) {
     const target = d("damagePreventionCostTargetDefinitionId");
     if (target === undefined)

@@ -285,7 +285,10 @@ export function preventionDetail(
       consequences.push(detail("preventionMaintenance", { source: title }));
     if (b("sourceTrashed"))
       consequences.push(detail("sourceTrashed", { source: title }));
-    return { ...entry, title: [entry.title, ...consequences].join(" ") };
+    return {
+      ...entry, title: [entry.title, ...consequences].join(" "),
+      ...(b("sourceTrashed") && { reportedSourceTrash: true as const }),
+    };
   };
   if (
     s("imminentEventType") === "damage" &&
@@ -309,17 +312,19 @@ export function preventionDetail(
     );
   }
   if (s("imminentEventType") === "add_tag" && s("eventModificationDecision")) {
-    if (s("eventModificationDecision") === "pass")
-      return say(
-        "tagPreventionDeclined",
-        {
-          source: name(s("drawTaxDecision") === "tag"
-            ? d("sourceDefinitionId") : d("eventModificationCauseDefinitionId")) ?? t("card.unknown"),
-          final: known(n("finalAmount", "tagsAdded")),
-        },
-        undefined,
-        "danger",
-      );
+    const causeId = d("eventModificationCauseDefinitionId");
+    const cause = name(causeId);
+    if (s("eventModificationDecision") === "pass") {
+      const final = n("finalAmount", "tagsAdded");
+      // The public end-turn receipt carries the actual gain and its impact.
+      if (causeId && final && p.resolvedEffects?.some(e =>
+        e.kind === "add_tags" && e.reason === "end_of_turn" && e.visibility === "public" &&
+        e.side === "runner" && e.sourceDefinitionId === causeId && e.amount === final))
+        return say("tagPreventionPassed", {}, undefined, "danger");
+      return say("tagPreventionDeclined", {
+        source: cause ?? t("card.unknown"), final: known(final),
+      }, undefined, "danger");
+    }
     const preventionId =
       (b("sourceTrashed") ? d("trashedCardDefinitionId") : undefined) ??
       sourceId;
@@ -327,23 +332,18 @@ export function preventionDetail(
       name(preventionId) ??
       (b("sourceTrashed") ? s("trashedCardTitle") : undefined) ??
       (preventionId === sourceId ? source : t("card.unknown"));
+    const result = preventionResult(
+      say("tagPrevention", {
+        source: preventionTitle,
+        prevented: known(n("preventedTags")),
+        final: known(n("finalAmount", "tagsAdded")),
+        decision: detail(s("eventModificationDecision") === "apply" ? "used" : "declined"),
+      }, undefined, "danger"),
+      preventionTitle,
+    );
     return {
-      ...preventionResult(
-        say(
-          "tagPrevention",
-          {
-            source: preventionTitle,
-            prevented: known(n("preventedTags")),
-            final: known(n("finalAmount", "tagsAdded")),
-            decision: detail(
-              s("eventModificationDecision") === "apply" ? "used" : "declined",
-            ),
-          },
-          undefined,
-          "danger",
-        ),
-        preventionTitle,
-      ),
+      ...result,
+      title: cause ? `${cause} · ${result.title}` : result.title,
       chips: [preventionTitle],
       ...(preventionId === undefined ? {} : { cardDefinitionId: preventionId }),
       cardTitle: preventionTitle,

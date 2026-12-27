@@ -4927,6 +4927,7 @@
       "damagePreventionDeclined": "{subject}: Auf Schadensverhinderung verzichtet; durch {source} {amount} {damage} erhalten.",
       "damagePreventionDeclinedWithSources": "{subject}: Auf Prävention durch {sources} verzichtet; durch {source} {amount} {damage} erhalten.",
       "tagPreventionOpened": "{source}: Der Runner würde {amount} {amount, plural, one {Tag} other {Tags}} erhalten und wählt, ob er Tags vermeidet.",
+      "tagPreventionPassed": "{subject}: Auf Tag-Vermeidung verzichtet.",
       "tagPreventionDeclined": "{subject}: Auf Tag-Vermeidung verzichtet; durch {source} {final} {final, select, 1 {Tag} other {Tags}} erhalten.",
       "subroutineDamageWindow": "{source}: Subroutine {number} eröffnet ein Schadensfenster für {amount} {damage}.",
       "counter_bug": "{amount, plural, one {Bugmarker} other {Bugmarker}}",

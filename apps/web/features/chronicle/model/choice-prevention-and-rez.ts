@@ -83,6 +83,7 @@ export function describePreventionAndRezChoice(
       sourceTitle ??
       item.cardTitle;
     const tagSourceDefinitionId =
+      cardDefinitionIdValue(payload.eventModificationCauseDefinitionId) ??
       cardDefinitionIdValue(payload.accessEffectSourceDefinitionId) ??
       cardDefinitionIdValue(payload.ambushDefinitionId) ??
       (sourceDefinitionId !== preventionSourceDefinitionId

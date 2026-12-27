@@ -557,6 +557,20 @@ export function addTagPublicContextFromPayload(
   return context;
 }
 
+/** These continuations are issued by a specific, already rezzed installation. */
+export function tagContinuationCause(state: GameState, event: ImminentEvent) {
+  const pending = state.pendingAddTagContinuation;
+  if (event.eventType !== "add_tag" || !pending ||
+      (pending.kind !== "runner_draw_tax" && pending.kind !== "end_turn_tag")) return;
+  const id = pending.kind === "runner_draw_tax"
+    ? pending.sourceCardId
+    : pending.sourceCardIds[pending.nextSourceIndex - 1];
+  const source = id && state.cardInstances[id];
+  if (!source || !source.rezzed || String(source.definitionId) !== event.payload.source)
+    throw Error("tag_continuation_cause_unbound");
+  return source.definitionId;
+}
+
 export function resolveAddTagImminentEvent(
   state: GameState,
   event: ImminentEvent,
@@ -568,10 +582,7 @@ export function resolveAddTagImminentEvent(
   const amount = numberPayload(event, "amount");
   const tagsAdded = Math.max(0, amount - preventedTags);
   const pending = state.pendingAddTagContinuation;
-  const source = pending?.kind === "end_turn_tag" && pending.sourceCardIds[pending.nextSourceIndex - 1];
-  const endTurnSource = source && state.cardInstances[source]?.definitionId;
-  if (pending?.kind === "end_turn_tag" && (!endTurnSource || String(endTurnSource) !== event.payload.source))
-    throw Error("end_turn_tag_source_unbound");
+  const endTurnSource = pending?.kind === "end_turn_tag" ? tagContinuationCause(state, event) : undefined;
   state.runner.tags += tagsAdded;
   if (tagsAdded && endTurnSource && pending?.kind === "end_turn_tag") {
     (legalAction.resolvedEffects ??= []).push({

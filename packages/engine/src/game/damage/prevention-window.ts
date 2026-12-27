@@ -36,6 +36,7 @@ import {
 } from "./damage-runtime-context";
 import {
   addTagPublicContextFromPayload,
+  tagContinuationCause,
   bindDamageWindowAmount,
   openPdcaDamageReplacementChoice,
   resolveAddTagImminentEvent,
@@ -87,7 +88,9 @@ const SELECTABLE_TRASH_TARGET_CHOICE_PREFIX =
 function eventModificationPublicContext(
   state: GameState,
   event: ImminentEvent,
-): Record<string, unknown> {
+): Record<string, string | number | boolean> {
+  const tagCause = tagContinuationCause(state, event);
+  if (tagCause !== undefined) return { eventModificationCauseDefinitionId: tagCause };
   const source = event.source.instanceId
     ? state.cardInstances[event.source.instanceId]
     : undefined;
@@ -198,6 +201,7 @@ export function openEventModificationWindow(
   ) {
     legalAction.payload = {
       ...legalAction.payload,
+      ...eventModificationPublicContext(state, event),
       ...automaticTagAvoidanceReceipt(event, tagShield, 0),
       preventedTags: numberPayload(event, "amount"),
     };
@@ -579,6 +583,7 @@ export function resolveEventModificationChoice(
       legalAction,
       playerAction,
     );
+    legalAction.payload = { ...legalAction.payload, ...eventModificationPublicContext(state, event) };
     clearEventModificationState(state);
     if (
       numberPayload(remaining, "amount") > 0 &&

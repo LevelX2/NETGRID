@@ -952,13 +952,20 @@ Panel an denselben Leser. `localized-effect.ts` bildet den Eintrag,
   den Wurf in `dieRoll`. `turn-start-order-chronicle.test.tsx` prüft für
   384 alle sechs Ergebnisse, beide Spielersichten, Beobachter, DE/EN/FR,
   drei Detailstufen und Replay. Der tödliche Wurf liegt im neuen Zug.
-- **11 und 12.9 offen** · Mit 374, 545 und 373 nennt das Reaktionsfenster
-  derzeit 374. Nach Verzicht meldet die Aktion nur eine Karte, der
-  getrennte Tagbeleg nennt richtig 545. In `prevention-window.ts` die
-  öffentliche Ursache an die Tagfortsetzung binden und bis
-  `event-supplements.ts` und `event-details/prevention.ts` verfolgen.
-  Beim direkten Zugwechsel mit 374 und 545 fehlt in `action-cues.ts`
-  der Hinweis für die Korp. Vermeidung, Verzicht und Ton getrennt prüfen.
+- **11a** · Bei 525 und 545 hält die Chronik die [öffentliche Ursache](../engine-presentation-boundaries.md#tagvermeidung-bei-ziehen-und-zugende)
+  vom Schutz und von gleichzeitigen Zahlungen getrennt. Bei 525 sind 347,
+  373, 1054 und das erneute Öffnen nach der Korp-Zahlung geprüft, auch mit
+  unterbrochenem Ziehen bei 719. Bei 374 und 545 bleiben Einnahme, Wahl,
+  Verzicht mit tatsächlichem Tagbeleg oder Vermeidung mit 373 erkennbar.
+  `chronicle-navigation.test.tsx` und `chronicle-detail-localization.test.ts`
+  prüfen beide Seiten und Replay. Bei 525 mit 1054 und 724 bleibt die
+  Ziehquittung auch beim folgenden Schadensfenster mit 273 erhalten.
+- **11b offen** · Nach Verzicht auf die Vermeidung des ersten Tags bei
+  zwei aktiven Kopien von 545 fehlt die neue öffentliche Frage. Antwort,
+  tatsächlichen Tag und weiteres Fenster getrennt belegen.
+- **12.9 offen** · Beim direkten Zugwechsel mit 374 und 545 fehlt in
+  `action-cues.ts` der Hinweis für die Korp. Vermeidung, Verzicht und Ton
+  auch am Zugwechsel prüfen.
 
 **12.9c.4 · Entscheidungen und Zuggrenze.** `effects.ts` wählt die
 sichtbaren Effekte unabhängig von der Sprache aus. `turnStartSideFor`

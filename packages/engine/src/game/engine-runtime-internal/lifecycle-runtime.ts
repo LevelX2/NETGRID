@@ -1251,8 +1251,10 @@ export function createLifecycleRuntime(
     const continuationSummary = continueRunnerDrawSequence(state);
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
-      sourceDefinitionId: deps.definitionFor(state, continuation.sourceCardId)
-        .id,
+      // Applying prevention already names the paid source. The tax is its public cause.
+      ...(legalAction.payload?.eventModificationDecision !== "apply" && {
+        sourceDefinitionId: deps.definitionFor(state, continuation.sourceCardId).id,
+      }),
       drawTaxDecision: "tag",
       drawTaxSourceCount: sequence.currentDrawTaxSourceIds.length,
       drawTaxCreditsPaid: 0,

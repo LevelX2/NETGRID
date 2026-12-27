@@ -57,6 +57,10 @@ export function applyPublicDamageContext(
     if (typeof legalAction.payload.cerberusCounterCount === "number")
       context.cerberusCounterCount = legalAction.payload.cerberusCounterCount;
   }
+  if ((legalAction.payload?.imminentEventType === "add_tag" ||
+       legalAction.payload?.tagShieldDefinitionId !== undefined) &&
+      legalAction.payload.eventModificationCauseDefinitionId !== undefined)
+    context.eventModificationCauseDefinitionId = legalAction.payload.eventModificationCauseDefinitionId;
   if (legalAction.payload?.eventModificationWindowOpened === true) {
     context.eventModificationWindowOpened = true;
     context.eventModificationKind = legalAction.payload.eventModificationKind;

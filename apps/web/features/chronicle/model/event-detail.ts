@@ -238,14 +238,9 @@ function drawTaxReactionDetail(facts: EventDetailContext): ChronicleDetail | und
   const reaction = tagShieldAndConnectionPreventionDetail(facts) ?? preventionDetail(facts);
   // A pending Runner window is announced once alongside the other public outcomes.
   if (!reaction?.title) return { ...draw, reportedDrawTax: true };
-  const cause = facts.name(facts.d("sourceDefinitionId"));
-  if (!cause) throw Error("chronicle_draw_tax_reaction_source_missing");
-  const title = facts.p.eventModificationDecision === "pass"
-    ? reaction.title
-    : `${cause} · ${reaction.title}`;
   return {
     ...reaction, ...draw, reportedDrawTax: true,
-    title: [title, draw?.title].filter(Boolean).join(" "),
+    title: [reaction.title, draw?.title].filter(Boolean).join(" "),
   };
 }
 

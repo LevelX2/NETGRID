@@ -1339,6 +1339,28 @@ Verzicht, unterbrochenen Nachschub und normale Nachschuboperationen in DE/EN/FR
 aus beiden Spielersichten. Die AI-Paketregression prüft außerdem unveränderte
 Vorgängerzustände, die Fortschrittsinvariante und Replay/StateHash.
 
+### Tagvermeidung bei Ziehen und Zugende
+
+Bei einer Tagfolge durch eine gerezzte Installation bindet
+`tagContinuationCause` die aktuelle Quelle der Zieh- oder Zugendfolge an das
+ausstehende Tagereignis. Das Fenster veröffentlicht sie als
+`eventModificationCauseDefinitionId`. Das gilt auch beim Wechsel von der
+Korp-Zahlung zur Runner-Vermeidung. Die Wahl veröffentlicht erst bei Nutzung
+die eingesetzte Schutzkarte in `sourceDefinitionId`. Ihre Kosten und ein
+eventueller Trash bleiben von der Ziehfolge getrennt. Das Öffnen einer Wahl
+belegt weder eine Zahlung noch eine Tagvergabe. Folgt auf die Korp-Zahlung
+ein Schadensfenster, gehört dessen Ursache zum Schaden. Die vorherige
+Ziehquittung benennt weiterhin die Karte, die beim Ziehen den Tag ausgelöst hat, in
+`sourceDefinitionId`.
+
+Am Zugende kann `sourceDefinitionId` beim Öffnen noch die gleichzeitige
+Einnahme bezeichnen. Der Verzicht meldet die Entscheidung. Der passende
+öffentliche `add_tags`-Beleg nennt einmal den tatsächlichen Gewinn und
+seine Ursache. `chronicle-navigation.test.tsx` prüft die unterbrochene
+Ziehfolge und den Übergang zwischen Spielseiten.
+`chronicle-detail-localization.test.ts` prüft die gleichzeitige Auszahlung
+und Tagfolge einschließlich der Beobachtersicht.
+
 ### Quellenbindung bei Zugriffsschaden und Verhinderung
 
 Ein regelkonform veröffentlichter Zugriffseffekt bindet seine tatsächliche

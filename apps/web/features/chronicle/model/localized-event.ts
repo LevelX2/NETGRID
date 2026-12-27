@@ -1102,6 +1102,7 @@ export function formatSemanticChronicleEvent(
     runStartEncounter,
     reportedRezPayment,
     reportedDrawTax,
+    reportedSourceTrash,
     ...fields
   } = detail ?? {};
   if (
@@ -1232,7 +1233,7 @@ export function formatSemanticChronicleEvent(
     {
       viewerSide: side,
       actorSubject: subject,
-      reportedTraceTrash: tracePayment?.reportsSourceTrash === true,
+      reportedSourceTrash: reportedSourceTrash || tracePayment?.reportsSourceTrash === true,
       reportedDrawTax: reportedDrawTax === true,
       rezPaymentPresentedInTitle: reportedRezPayment || runRezSurcharge !== undefined,
       ...(reportedInstallCost !== undefined ? { reportedInstallCost } : {}),

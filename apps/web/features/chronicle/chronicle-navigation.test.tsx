@@ -1,5 +1,6 @@
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { add, choose, play, taxedFixture } from "../../../../tests/maintenance-window/look-what-turned-up/fixture";
+import { fixture as mandate } from "../../../../tests/maintenance-window/emergency-mandate/fixture";
 import { testCardTitle } from "../../../../tests/fixtures/card-title";
 import { presentation } from "../../test-utils/chronicle-run-start";
 import { freeBankSupport } from "../../test-utils/chronicle-support";
@@ -206,8 +207,83 @@ it.each([true, false])(
     }
   },
 );
+it("keeps the paid tag and its draw source beside the next damage window", () => {
+  const start = mandate(1, true);
+  addRezzedCorpRootForTest(start, 525, "r1", "tax");
+  add(start, 1054, "shield");
+  installRunnerHardwareForTest(start, 1054);
+  const drawn = apply(start, "runner", a => a.type === "draw_card");
+  const tax = choose(drawn, ["take_tag"]);
+  const damage = choose(tax, ["buy_through_1"]);
+  expect(damage.corp.credits).toBe(tax.corp.credits - 1);
+  expect(damage.runner.tags).toBe(1);
+  const prevent = damage.pendingChoice!.options.find(o => o.id.endsWith("__prevent_amount_2"))!.id;
+  const avoided = choose(damage, [prevent]);
+  const passed = choose(damage, ["pass"]);
+  expect(avoided.runner.grip.length).toBe(damage.runner.grip.length);
+  expect(passed.runner.grip.length).toBe(damage.runner.grip.length - 2);
+  for (const end of [passed, avoided]) assertReplay(start, end);
+  for (const side of ["corp", "runner"] as const) {
+    const event = getPlayerView(damage, side).publicEvents.at(-1)!;
+    expect(event.publicPayload).toMatchObject({
+      drawTaxDecision: "tag", drawTaxTagsAdded: 1, sourceDefinitionId: 525,
+      tagShieldDefinitionId: 1054, tagShieldCreditsPaid: 1,
+      imminentEventType: "damage", eventModificationCauseDefinitionId: 724,
+    });
+    for (const locale of ["de", "en", "fr"] as const) {
+      const view = presentation(listPublicCardViews(), locale, side);
+      const text = view.render([event], "simple");
+      const source = testCardTitle(525, locale);
+      expect(text.split(source)).toHaveLength(2);
+      expect(text.split(testCardTitle(724, locale))).toHaveLength(2);
+      expect(text).toContain(view.translate("details.tagShieldResolved", {
+        source: testCardTitle(1054, locale), paid: 1, passed: 1, avoided: 0,
+      }));
+      expect(text).not.toContain(view.translate("details.tagPreventionOpened", { source, amount: 1 }));
+    }
+  }
+});
 
-it.each([373, 1054])("keeps the actual draw-tax question and its result with %i", protection => {
+it("keeps the original cause when a paid tag passes from Corp to Runner prevention", () => {
+  const start = taxedFixture();
+  add(start, 1054, "shield");
+  add(start, 373, "protection");
+  installRunnerHardwareForTest(start, 1054);
+  const protector = installRunnerResourceForTest(start, 373);
+  const draw = apply(start, "runner", a => a.type === "draw_card");
+  const offer = choose(draw, ["take_tag"]);
+  const second = choose(offer, ["buy_through_1"]);
+  expect(second.corp.credits).toBe(offer.corp.credits - 1);
+  expect(second.runner.tags).toBe(0);
+  expect(second.pendingChoice!.side).toBe("runner");
+  const use = choose(second, [second.pendingChoice!.options.find(o => o.id.includes(protector))!.id]);
+  const pass = choose(second, ["pass"]);
+  expect(pass.runner.tags).toBe(1);
+  expect(use.runner.tags).toBe(0);
+  for (const end of [use, pass]) assertReplay(start, end);
+  for (const viewer of ["corp", "runner"] as const) {
+    const event = getPlayerView(second, viewer).publicEvents.at(-1)!;
+    expect(event.publicPayload).toMatchObject({
+      eventModificationCauseDefinitionId: 525, tagShieldDefinitionId: 1054,
+      tagShieldCreditsPaid: 1, eventModificationWindowOpened: true, imminentTagAmount: 1,
+    });
+    expect(event.publicPayload.sourceDefinitionId).toBeUndefined();
+    for (const locale of ["de", "en", "fr"] as const) {
+      const view = presentation(listPublicCardViews(), locale, viewer);
+      const text = view.render([event], "simple");
+      expect(text).toContain(view.translate("details.tagShieldResolved", {
+        source: testCardTitle(1054, locale), paid: 1, passed: 1, avoided: 0,
+      }));
+      expect(text).toContain(view.translate("details.tagPreventionOpened", {
+        source: testCardTitle(525, locale), amount: 1,
+      }));
+      expect(text).not.toContain(testCardTitle(373, locale));
+    }
+  }
+});
+
+
+it.each([347, 373, 1054])("keeps the actual draw-tax question and its result with %i", protection => {
   for (const drawing of [false, true]) {
     const start = taxedFixture();
     add(start, protection, "protection");
@@ -216,15 +292,16 @@ it.each([373, 1054])("keeps the actual draw-tax question and its result with %i"
     const drawn = drawing ? play(start) : apply(start, "runner", a => a.type === "draw_card");
     const pending = choose(drawn, ["take_tag"]);
     expect(pending.runner.tags).toBe(0);
-    expect(pending.pendingChoice!.side).toBe(protection === 373 ? "runner" : "corp");
-    const avoid = protection === 373
+    expect(pending.pendingChoice!.side).toBe(protection === 1054 ? "corp" : "runner");
+    const avoid = protection !== 1054
       ? pending.pendingChoice!.options.find(option => option.id.includes(id))!.id
       : "buy_through_0";
     const avoided = choose(pending, [avoid]);
-    const tagged = choose(pending, [protection === 373 ? "pass" : "buy_through_1"]);
+    const tagged = choose(pending, [protection === 1054 ? "buy_through_1" : "pass"]);
     expect(avoided.runner.tags).toBe(0);
     expect(tagged.runner.tags).toBe(1);
     if (protection === 373) expect(avoided.runner.heap).toContain(id);
+    else if (protection === 347) expect(avoided.runner.credits).toBe(pending.runner.credits - 3);
     else expect(tagged.corp.credits).toBe(pending.corp.credits - 1);
     for (const end of [avoided, tagged]) assertReplay(start, end);
     for (const locale of ["de", "en", "fr"] as const) {
@@ -236,6 +313,9 @@ it.each([373, 1054])("keeps the actual draw-tax question and its result with %i"
         const subject = t(viewer === "runner" ? "actor.you" : "actor.runner");
         const visible = (state: typeof start) => {
           const events = getPlayerView(state, viewer).publicEvents.slice(-1);
+          expect(events[0]!.publicPayload.eventModificationCauseDefinitionId).toBe(525);
+          if (state === avoided && protection !== 1054)
+            expect(events[0]!.publicPayload.sourceDefinitionId).toBe(protection);
           const text = view.render(events, "simple");
           expect(text).toContain(tax);
           expect(text).not.toContain(t("event.choiceResolved", { subject }));
@@ -246,13 +326,15 @@ it.each([373, 1054])("keeps the actual draw-tax question and its result with %i"
         };
         const open = visible(pending);
         const runnerQuestion = t("details.tagPreventionOpened", { source: tax, amount: 1 });
-        expect(open.split(runnerQuestion)).toHaveLength(protection === 373 ? 2 : 1);
+        expect(open.split(runnerQuestion)).toHaveLength(protection === 1054 ? 1 : 2);
         expect(open).not.toContain(t("details.drawTaxChoice", { subject, source: tax, credits: 0, tags: 0 }));
         const paid = visible(tagged);
         const prevented = visible(avoided);
-        if (protection === 373) {
+        if (protection !== 1054) {
           expect(paid).toContain(t("details.tagPreventionDeclined", { subject, source: tax, final: 1 }));
-          expect(prevented.split(t("details.sourceTrashed", { source: defender }))).toHaveLength(2);
+          if (protection === 373)
+            expect(prevented.split(t("details.sourceTrashed", { source: defender }))).toHaveLength(2);
+          else expect(prevented).toContain(t("details.preventionCreditsPaid", { amount: 3 }));
           expect(prevented).toContain(t("details.tagPrevention", {
             subject, source: defender, decision: t("details.used"), prevented: 1, final: 0,
           }));

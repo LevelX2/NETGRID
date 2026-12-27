@@ -4927,6 +4927,7 @@
       "damagePreventionDeclined": "{subject}: declined damage prevention; took {amount} {damage} from {source}.",
       "damagePreventionDeclinedWithSources": "{subject}: declined prevention from {sources}; took {amount} {damage} from {source}.",
       "tagPreventionOpened": "{source}: The Runner is about to receive {amount} {amount, plural, one {tag} other {tags}} and chooses whether to avoid tags.",
+      "tagPreventionPassed": "{subject} declined tag avoidance.",
       "tagPreventionDeclined": "{subject}: declined tag avoidance; received {final} {final, select, 1 {tag} other {tags}} from {source}.",
       "subroutineDamageWindow": "{source}: subroutine {number} opens a damage window for {amount} {damage}.",
       "counter_bug": "{amount, plural, one {Bug counter} other {Bug counters}}",

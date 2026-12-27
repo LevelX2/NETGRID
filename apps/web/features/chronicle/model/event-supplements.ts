@@ -1,5 +1,4 @@
 import { actionWithOutcomes } from "./wording";
-import { drawTaxPrevention } from "./event-details/damage-tags";
 import { scorePayoutText } from "./effect-outcomes";
 import { publicityTradeItem } from "./chronicle-runner-bad-publicity";
 import { accessPositionFromPayload } from "../../actions/access-progress";
@@ -76,7 +75,7 @@ export function chronicleEventSupplement(
     runStartServerId?: string;
     runStartRoll?: PublicResolvedGameEffect;
     runStartTollOffer?: string;
-    reportedTraceTrash?: boolean;
+    reportedSourceTrash?: boolean;
     reportedDrawTax?: boolean;
   },
 ): ChronicleItem {
@@ -1372,11 +1371,10 @@ export function chronicleEventSupplement(
     add("recurringLoaded", { amount: n("recurringCreditsLoaded")! });
   if (
     boolean(p, "sourceTrashed") === true &&
-    !drawTaxPrevention(p) &&
     !activation?.trashed &&
     !endTurnSourceTrash(p) &&
     !isPaymentSupport(event) &&
-    !presentation.reportedTraceTrash &&
+    !presentation.reportedSourceTrash &&
     p.damageProtectionDefinitionId === undefined &&
     p.hiddenResourcePostMeatDamageDecision !== "apply" &&
     !mergedEffects.some(

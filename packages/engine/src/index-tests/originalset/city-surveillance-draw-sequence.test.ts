@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { tagContinuationCause } from "../../game/damage/damage-event-resolution";
 import {
   applyAction,
   createGameAfterSetup,
@@ -158,6 +159,22 @@ describe("City Surveillance per-draw decisions", () => {
     expect(JSON.stringify(getPlayerView(state, "runner"))).not.toContain(
       "pendingAddTagContinuation",
     );
+    // The pending choice may reference the protection. The public question cannot.
+    for (const side of ["corp", "runner"] as const) {
+      const offer = getPlayerView(state, side).publicEvents.at(-1)!.publicPayload;
+      expect(offer.eventModificationCauseDefinitionId).toBe(CITY_SURVEILLANCE_ID);
+      expect(offer.sourceDefinitionId).toBe(CITY_SURVEILLANCE_ID);
+      expect(offer.trashedCardDefinitionId).toBeUndefined();
+      expect(offer.candidateCount).toBeUndefined();
+    }
+    const concealed = structuredClone(state);
+    Object.assign(concealed.cardInstances[cityId]!, { faceup: false, rezzed: false });
+    expect(() => tagContinuationCause(concealed, concealed.imminentEvent!))
+      .toThrow("tag_continuation_cause_unbound");
+    const wrongCause = structuredClone(state.imminentEvent!);
+    wrongCause.payload.source = String(FALL_GUY_ID);
+    expect(() => tagContinuationCause(state, wrongCause))
+      .toThrow("tag_continuation_cause_unbound");
 
     const passState = applyChoice(structuredClone(state), "runner", "pass");
     expect(passState.runner.tags).toBe(1);

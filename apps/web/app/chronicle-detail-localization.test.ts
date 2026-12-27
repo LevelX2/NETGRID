@@ -86,7 +86,7 @@ function runWithRig(ids: number[]) {
     },
     runnerDeck: {
       ...DEMO_DECKS.demo_runner_001,
-      cards: [...DEMO_DECKS.demo_runner_001.cards, ...[145, 214, 306, 374, 383, 1279].map(id => ({ id, quantity: 2 }))],
+      cards: [...DEMO_DECKS.demo_runner_001.cards, ...[145, 214, 306, 374, 383, 1279, ...(ids.includes(373) ? [373] : [])].map(id => ({ id, quantity: 2 }))],
     },
   });
   const corp = apply(initial, "corp", a => a.type === "mandatory_draw");
@@ -198,9 +198,10 @@ it("places the run roll before the immediate bypass of an already rezzed ICE", (
   }
 });
 
-it.each([1, 2].flatMap(copies => [false, true].map(tag => ({ copies, tag }))))(
-  "keeps the run roll, the exact bypass and the end-turn payout on their own events (copies $copies, tag $tag)", ({ copies, tag }) => {
-  let start = runWithRig(copies === 1 ? [374, 214] : [374, 383, 214, 374]);
+function endWithReporters(copies: number, tag: boolean, protection = false) {
+  const rig = copies === 1 ? [374, 214] : [374, 383, 214, 374];
+  if (protection) rig.push(373);
+  let start = runWithRig(rig);
   if (tag) {
     const asset = putCorpRootInRemote(start, 545);
     Object.assign(start.cardInstances[asset]!, { faceup: true, rezzed: true });
@@ -216,6 +217,60 @@ it.each([1, 2].flatMap(copies => [false, true].map(tag => ({ copies, tag }))))(
   const rez = apply(approach, "corp", a => a.type === "rez_ice");
   const ended = apply(rez, "runner", a => a.type === "continue_run");
   const after = apply(ended, "runner", a => a.type === "end_turn");
+  return { start, run, passed, ended, after };
+}
+
+it("separates the end-turn tag cause from the simultaneous ICE payout and its prevention", () => {
+  const { start, ended: state, after: offered } = endWithReporters(1, true, true);
+  const pass = applyChoice(offered, "runner", "pass");
+  const use = applyChoice(offered, "runner", offered.pendingChoice!.options.find(o => o.id !== "pass")!.id);
+  expect(offered.runner.credits - state.runner.credits).toBe(2);
+  expect(pass.runner.tags).toBe(2);
+  expect(use.runner.tags).toBe(1);
+  for (const end of [pass, use]) {
+    const replay = replayEvents(start, end.eventLog.slice(start.eventLog.length));
+    expect(replay.ok).toBe(true);
+    expect(replay.actualFinalStateHash).toBe(hashState(end));
+  }
+  const cards = listPublicCardViews();
+  for (const side of ["corp", "runner", "observer"] as const) {
+    const last = (s: typeof start) => side === "observer"
+      ? spectatorEvent(projectEngineEventToPublicEvent(s.eventLog.at(-1)!))
+      : getPlayerView(s, side).publicEvents.at(-1)!;
+    const window = last(offered), declined = last(pass), protectedEvent = last(use);
+    expect(window.publicPayload).toMatchObject({
+      sourceDefinitionId: 374, eventModificationCauseDefinitionId: 545, imminentTagAmount: 1,
+    });
+    expect(declined.publicPayload).toMatchObject({
+      eventModificationCauseDefinitionId: 545,
+      resolvedEffects: [{ kind: "add_tags", sourceDefinitionId: 545, amount: 1, runnerTagsAfter: 2 }],
+    });
+    expect(protectedEvent.publicPayload).toMatchObject({
+      eventModificationCauseDefinitionId: 545, sourceDefinitionId: 373, preventedTags: 1,
+    });
+    for (const locale of ["de", "en", "fr"] as const) {
+      const view = presentation(cards, locale, side);
+      const name = (id: number) => testCardTitle(id, locale);
+      const t = view.translate;
+      const open = view.render([window], "simple");
+      expect(open).toContain(name(374));
+      expect(open).toContain(t("details.tagPreventionOpened", { source: name(545), amount: 1 }));
+      expect(open).not.toContain(name(373));
+      const subject = t(side === "runner" ? "actor.you" : "actor.runner");
+      const received = view.render([declined], "simple");
+      expect(received).toContain(t("details.tagPreventionPassed", { subject }));
+      expect(received.split(name(545))).toHaveLength(2);
+      expect(received).not.toContain(name(374));
+      const avoided = view.render([protectedEvent], "full");
+      expect(avoided).toContain(name(545));
+      expect(avoided.split(t("details.sourceTrashed", { source: name(373) }))).toHaveLength(2);
+    }
+  }
+});
+
+it.each([1, 2].flatMap(copies => [false, true].map(tag => ({ copies, tag }))))(
+  "keeps the run roll, the exact bypass and the end-turn payout on their own events (copies $copies, tag $tag)", ({ copies, tag }) => {
+  const { start, run, passed, ended, after } = endWithReporters(copies, tag);
   const roll = Math.floor(run.randomDrawRecords.at(-1)!.value * 6) + 1;
   expect(run.run?.runStartRandomStrength).toBe(roll);
   expect(after.runner.credits - ended.runner.credits).toBe(2 * copies);
