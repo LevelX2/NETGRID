@@ -10,12 +10,17 @@ Informationen über ihre jeweilige Liste nutzen können wie die Deckanalyse.
 Die spielende KI entscheidet, welcher Weg in der aktuellen Stellung
 sinnvoll ist. Eine erkannte Strategie verpflichtet sie zu keiner Aktion.
 
-**Als Nächstes ist FB-09 vorgesehen.** Dort klären wir, welche
-Information den bestehenden Plänen tatsächlich fehlt. Die erste
-Untersuchung betrifft die Beschaffung beim Runner. Die Korp erhält
-einen eigenen Abgleich mit Meister. Der vorgeschlagene Versuch, mit
-vier Credits und zwei Klicks zuerst einen Credit für Faked Hit zu holen,
-bleibt zurückgestellt. Er betrifft die Zugplanung.
+**[FB-09 ist abgeschlossen](first-blood-fb-09.md).** Als nächster
+Schritt bietet sich für FB-10 die Verbindung von N.E.T.O. über Mantis
+zum Chip an. Zu prüfen ist, ob der Aufbauplan die möglichen Ziele
+derselben Suche unterscheiden kann. Die Entscheidung über eine
+Erwerbsfolge bleibt bei der Runner-KI. Der Finanzierungsversuch für
+Faked Hit bleibt zurückgestellt.
+
+Für Vapor Ops ist kein zusätzlicher Listenbefund in FB-11 erforderlich.
+Die vorhandenen Informationen können in FB-14 eingehen. Ob Maestro
+beide Verwendungen der Marker bewerten kann, untersucht Meister bei
+einem gesonderten Auftrag.
 
 [Phase 1](first-blood-fb-06.md) hat die gemeinsame Auswertung für
 Standarddecks und eigene Listen geschaffen. Die
@@ -30,9 +35,9 @@ First-Blood-Informationen ist eine offene Aufgabe.
 | Paket | Stand und Zuständigkeit | Ergebnis |
 | --- | --- | --- |
 | [FB-07](#fb-07--ursache-und-vergleichsfälle) und [FB-08](#fb-08--runner-gewinnt-jetzt) | Mit erster Einzelabnahme in FB-14 abgeschlossen und integriert | Diagnose beider Seiten und eng begrenzter Sofortsieg |
-| [FB-09](#fb-09--fehlendes-deckwissen-bestimmen) | Nächster Schritt von First Blood | Je Frage vorhandene Quelle, tatsächlicher Nutzer, Lücke oder begründeter Verzicht |
-| [FB-10](#fb-10--zusätzliches-deckwissen-beim-runner) | Nur für einen belegten Bedarf des Runners | Information für einen benannten Runner-Plan bereitstellen und ihre Nutzbarkeit prüfen |
-| [FB-11](#fb-11--zusätzliches-deckwissen-bei-der-korp) | Nur für einen belegten Bedarf der Korp, mit Meister abstimmen | Information für Oldboy und Maestro getrennt nachweisen. Der Vergleich bei Vapor Ops bleibt zurückgestellt. |
+| [FB-09](#fb-09--fehlendes-deckwissen-bestimmen) | [Abgeschlossen](first-blood-fb-09.md) | Indirekte Suche beim Runner als Bedarf, vorhandene Quellen für Vapor Ops bestätigt |
+| [FB-10](#fb-10--zusätzliches-deckwissen-beim-runner) | [Vorgeschlagen, noch offen](first-blood-fb-09.md#kleinster-beitrag-für-fb-10) | Mögliche Suche über Mantis und konkurrierende Ziele für den Aufbauplan ausweisen |
+| [FB-11](#fb-11--zusätzliches-deckwissen-bei-der-korp) | Für Vapor Ops entfällt eine neue Berechnung | Weiteren Bedarf mit Meister abstimmen und für Oldboy und Maestro getrennt nachweisen. Der Vergleich bleibt zurückgestellt. |
 | [Ehemals FB-12 und FB-13](#zuständigkeit-für-die-mehrzügige-planung) | Aus First Blood herausgelöst | Runner-Planung bzw. Korp-Planung und Meister entscheiden über eigene Vorhaben |
 | [FB-14](#fb-14--abnahme-und-übergabe) | Je untersuchter Information, auch bei negativem Ergebnis | Fachliche Qualität, Nutzbarkeit und nachgewiesenen Zusatznutzen getrennt beurteilen |
 
@@ -92,6 +97,9 @@ legale Aktionen und ihre tatsächliche Wirkung zuständig.
   dieselbe Wirkung zusammen nur einmal beitragen.
 
 ## FB-09 · Fehlendes Deckwissen bestimmen
+
+Das [Ergebnisblatt mit Gegenproben](first-blood-fb-09.md) beantwortet
+die ersten Prüffragen. Das folgende Vorgehen gilt auch bei weiterem Bedarf.
 
 **Arbeitsfrage.** Was müsste ein bestimmter Plan über die eigene Liste
 wissen, das ihm heute fehlt? Zuerst den Weg eines Merkmals von der

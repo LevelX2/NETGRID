@@ -43,10 +43,12 @@ comparison. In [FB-08 and the first FB-14 assessment](../architecture/deck-libra
 the Runner took the immediate victory in all six winning cases across
 two difficulty levels. R07-U1 is now a regression case.
 
-[FB-09](../architecture/deck-library/projekt-first-blood-phase-2.md#fb-09--fehlendes-deckwissen-bestimmen)
-is next under revision 3. Identify which facts about the player's own deck
-are missing from the plans that use them. FB-10 and FB-11 cover delivery
-and usability only. FB-14 assesses accuracy and additional value separately.
+[FB-09](../architecture/deck-library/first-blood-fb-09.md) is complete.
+The Runner knows both search providers. FB-10 could link N.E.T.O. to
+the MRAM Chip through Mantis and identify competing targets for a single
+search. The Corp already has the relevant deck facts for Vapor Ops.
+No additional FB-11 calculation is warranted for this case. Meister owns
+admission and forecasting. FB-14 assesses accuracy and added value separately.
 Turn funding and campaign planning belong to the Runner and Corp planners.
 FB-12 and FB-13 are outside First Blood. The funding trial and Maestro's
 Vapor Ops comparison remain deferred.

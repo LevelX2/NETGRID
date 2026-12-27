@@ -3,8 +3,8 @@
 [Arbeitsplan](projekt-first-blood-phase-2.md) · [Reviewentscheidungen](first-blood-phase-2-review.md) · [Gesamtplan](projekt-first-blood.md)
 
 **Ausgeführt unter Fassung 2.** Der folgende Wortlaut gehört zur
-[abgeschlossenen Diagnose](first-blood-fb-07.md). Der nächste Schritt
-steht in [FB-09 der aktuellen Planung](projekt-first-blood-phase-2.md#fb-09--fehlendes-deckwissen-bestimmen).
+[abgeschlossenen Diagnose](first-blood-fb-07.md). Den aktuellen Stand nach
+[FB-09](first-blood-fb-09.md) führt der [Arbeitsplan](projekt-first-blood-phase-2.md#reihenfolge-und-abhängigkeiten).
 
 ```text
 Beginne Projekt First Blood, Phase 2, in C:\Projekte\NETGRID.

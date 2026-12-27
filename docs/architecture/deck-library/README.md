@@ -93,9 +93,9 @@ Anleitungen bleiben Standarddecks vorbehalten.
 [FB-07](first-blood-fb-07.md) und [FB-08 mit der ersten Abnahme in
 FB-14](first-blood-fb-08-fb-14.md) sind abgeschlossen. Der
 [Arbeitsplan für Phase 2, Fassung 3](projekt-first-blood-phase-2.md)
-sieht als Nächstes FB-09 vor. Dabei klären wir, welches Deckwissen
-den heutigen Plänen fehlt. First Blood liefert gemeinsame Auskünfte zur
-eigenen Liste. Die Runner-KI und die Korp-Planung mit [Meister](../ai/projekt-meister.md#zusammenarbeit-mit-first-blood)
+grenzt die Aufgaben der Deckanalyse ein. [FB-09](first-blood-fb-09.md)
+belegt den Bedarf des Runners bei der indirekten Suche und zeigt,
+welche Informationen zur Korp bereits vorliegen. Die Runner-KI und die Korp-Planung mit [Meister](../ai/projekt-meister.md#zusammenarbeit-mit-first-blood)
 verantworten deren Einsatz im Spiel.
 
 Die [interne Übersicht](deck-purpose-classification.md) unterscheidet Turnier-,

@@ -37,9 +37,10 @@ sich auf die strategische Auskunft über die eigene Liste zum Spielbeginn.
 [FB-07](first-blood-fb-07.md) und [FB-08 mit der ersten Einzelabnahme
 in FB-14](first-blood-fb-08-fb-14.md) sind in `main` integriert.
 
-Als Nächstes untersucht [FB-09](projekt-first-blood-phase-2.md#fb-09--fehlendes-deckwissen-bestimmen),
-welches Wissen den bestehenden Plänen tatsächlich fehlt. FB-10 und FB-11
-betreffen nur die Bereitstellung und Nutzbarkeit belegter Informationen.
+[FB-09](first-blood-fb-09.md) zeigt beim Runner eine Lücke zwischen
+zwei bekannten Suchschritten. FB-10 kann diese Verbindung für den
+Aufbauplan bereitstellen. Für die Korp reichen die vorhandenen
+Listeninformationen zu Vapor Ops aus.
 FB-14 trennt deren Qualität vom Nutzen für die freie Entscheidung.
 Die bisherigen Auswertungen bleiben verfügbar.
 
@@ -952,9 +953,8 @@ Die erste [Einzelabnahme](projekt-first-blood-phase-2.md#fb-14--abnahme-und-übe
 betrifft allein den Sofortsieg. Aufbau und Übergang bleiben offen.
 
 Der vorgeschlagene Finanzierungsversuch mit vier Credits und zwei
-Klicks bleibt zurückgestellt. Der nächste Abgleich betrifft den
-indirekten Zugang zum Chip über N.E.T.O. und Mantis, Fixer-at-Large.
-Er soll zeigen, was der Runner-Plan darüber schon weiß. Erst bei
-belegtem Bedarf lohnt sich ein [Vergleich bei gleichem Planverfahren](projekt-first-blood-phase-2.md#vergleich-für-zusätzliches-deckwissen).
-Eine unterlassene Aktivierung oder Finanzierung trotz vorhandener
-Information gehört zur Runner-Planung.
+Klicks bleibt zurückgestellt. Der [Befund zum Chip](first-blood-fb-09.md#runner)
+trennt die mögliche Suche über N.E.T.O. und Mantis, Fixer-at-Large
+von der Entscheidung, sie zu beginnen. Erst wenn der Aufbauplan die
+Auskunft nutzt, lohnt sich ein [Vergleich bei gleichem Planverfahren](projekt-first-blood-phase-2.md#vergleich-für-zusätzliches-deckwissen).
+Zulassung und Finanzierung der Folge gehören zur Runner-Planung.

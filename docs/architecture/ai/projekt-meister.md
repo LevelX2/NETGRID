@@ -121,9 +121,10 @@ darf nur einmal in die Bewertung eingehen.
 
 **Neue Berechnungen.** Vor jeder Ergänzung die Quelle und den Plan benennen,
 der die Information tatsächlich nutzt. Fehlt eine Eigenschaft der eigenen
-Liste, ihre Ableitung mit [FB-09](../deck-library/projekt-first-blood-phase-2.md#fb-09--fehlendes-deckwissen-bestimmen)
-abstimmen. Ist das Wissen vorhanden und fehlt trotzdem eine Wahl, die erste
-Lücke vom Angebot über die Vorschau bis zur Ausführung belegen. Ein Beispiel
+Liste, ihre Ableitung nach [FB-09](../deck-library/projekt-first-blood-phase-2.md#fb-09--fehlendes-deckwissen-bestimmen)
+mit First Blood abstimmen. Ist das Wissen vorhanden und fehlt trotzdem
+eine Wahl, die erste Lücke vom Angebot über die Vorschau bis zur
+Ausführung belegen. Ein Beispiel
 ist [Vapor Ops](#vapor-ops-als-referenzfall-für-die-vorschau).
 
 **Zuständigkeit.** [First Blood, Phase 2](../deck-library/projekt-first-blood-phase-2.md)
@@ -875,6 +876,13 @@ Gewichtung und geben keine allgemeinen Zugriffsschwellen vor.
 
 #### Vapor Ops als Referenzfall für die Vorschau
 
+[FB-09](../deck-library/first-blood-fb-09.md#korp) belegt die vorhandenen
+Partner, Quellen und den Handbestand. Oldboy und Maestro lesen das
+Playbook. Maestro erhält außerdem die möglichen Kombinationen. Bei nur
+einer zugelassenen Option blieb die Prüfung der konkurrierenden Nutzung
+aus. Diese Listeninformationen wiederverwenden. Die offene Frage
+betrifft die Zulassung der Auszahlung und die Bewertung beider Angebote.
+
 Bei Änderungen an Maestros Vorschau den [gemeinsamen Fall mit First Blood](../deck-library/first-blood-phase-2-review.md#korp)
 mit zwei und drei Klicks prüfen. Im Befund von FB-07 (`f719253225`)
 übertrugen Oldboy und Maestro beide Marker auf *Corporate War*. Maestros
@@ -886,9 +894,9 @@ Je Verwendung das legale Angebot, die Zulassung, die direkte Vorschau und
 den tatsächlichen Vergleich bis zur ausgeführten Aktion unterscheiden.
 Die verbrauchten Marker und verbleibenden Mittel nachweisen. Eine
 Kontextabfrage oder ein ausgeführter Transfer belegt keinen Wertvergleich.
-Für einen Vergleich der freien Wahl mit und ohne das in
-[FB-11](../deck-library/projekt-first-blood-phase-2.md#fb-11--zusätzliches-deckwissen-bei-der-korp)
-bereitgestellte Merkmal muss Maestro mindestens zwei Verwendungen
+Für einen Vergleich der freien Wahl mit und ohne ein
+[zusätzliches Deckmerkmal](../deck-library/projekt-first-blood-phase-2.md#fb-11--zusätzliches-deckwissen-bei-der-korp)
+muss Maestro mindestens zwei Verwendungen
 derselben Marker tatsächlich bewertet haben. Diesen Nachweis führt
 Meister und gibt ihn an FB-14 weiter. Die fachliche Prüfung der
 Listeninformation kann vorher erfolgen. Bis zum Vergleich bleibt
