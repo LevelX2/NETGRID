@@ -10,6 +10,7 @@ export function isAccessInstalledTrashPayload(
   p: Record<string, unknown>,
 ): boolean {
   return (
+    p.selfDestructTrashedCount !== undefined ||
     p.hiddenZoneAction === "v1919_access_ambush_trash_installed" ||
     p.hiddenZoneAction === "v1919_access_ambush_no_target"
   );
@@ -18,7 +19,8 @@ export function isAccessInstalledTrashPayload(
 export function hasAccessInstalledTrashResult(
   p: Record<string, unknown>,
 ): boolean {
-  return isAccessInstalledTrashPayload(p) && p.trashedCount !== undefined;
+  return isAccessInstalledTrashPayload(p) &&
+    (p.trashedCount !== undefined || p.selfDestructTrashedCount !== undefined);
 }
 
 /** Use the native public result, including choice completions without resolvedEffects. */
@@ -47,6 +49,18 @@ export function accessInstalledTrashDetail(
     groupLabel: t("group.run", { server }),
     chips: [source],
   };
+  // This access reports only the number of *other* Corp cards archived.
+  // No target identity is part of the public result.
+  const archived = p.selfDestructTrashedCount;
+  if (archived !== undefined) {
+    if (typeof archived !== "number" || !Number.isSafeInteger(archived) || archived < 0)
+      throw Error("chronicle_access_archive_count_invalid");
+    return {
+      ...result,
+      importance: "important",
+      title: t("details.accessCorpCardsArchived", { source, count: archived }),
+    };
+  }
   if (opened) {
     const count = p.runnerInstalledMultiTrashMinimumTargets;
     if (

@@ -230,7 +230,7 @@ export function preventionDetail(
     )
       throw Error("chronicle_damage_window_binding_missing");
     const damageSource =
-      name(d("eventModificationCauseDefinitionId")) ?? source;
+      name(d("damagePreventionCauseDefinitionId", "eventModificationCauseDefinitionId")) ?? source;
     const sources = titles("damagePreventionSourceDefinitionIds").join(", ");
     const opening =
       s("eventModificationKind") === "prevent" && sources

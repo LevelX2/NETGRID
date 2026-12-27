@@ -19,7 +19,6 @@ import { HACKER_TRACKER_CENTRAL_ID } from "./card-ids";
 import { chronicleResourceSacrificeRemoteRun } from "./resource-sacrifice-remote-run";
 import { chronicleAccessedIceInstallation } from "./accessed-ice-installation";
 import { chronicleFaceupCorpHqDiscards } from "./faceup-corp-hq-discards";
-import { chronicleOrderedProgramHostOutcome } from "./ordered-program-host-outcome";
 import { encounterRdExchangeChronicleText } from "./encounter-rd-exchange-receipt";
 import { fortTrashProtectionChronicleText } from "./fort-trash-protection-receipt";
 import { fortLastIceLoopChronicleText } from "./fort-last-ice-loop-receipt";
@@ -185,35 +184,6 @@ export function chronicleEventSupplement(
       outcomes.push(t("details." + key, { source, fort: chronicleServerLabel(serverId, t), amount }));
     }
   }
-  for (const effect of p.resolvedEffects ?? []) {
-    const ordered = chronicleOrderedProgramHostOutcome(
-      effect,
-      t,
-      context.cardPresentationsById,
-    );
-    if (ordered) outcomes.push(ordered);
-  }
-  for (const effect of p.resolvedEffects ?? []) {
-    const key =
-      effect.reason === "damage_deferred_until_turn_end"
-        ? "deferredRunnerDamage"
-        : effect.reason === "deferred_damage_due"
-          ? "deferredRunnerDamageDue"
-          : effect.reason === "deferred_damage_settled"
-            ? "deferredRunnerDamageSettled"
-            : undefined;
-    if (!key || effect.amount === undefined || !effect.damageType) continue;
-    const source = name(effect.sourceDefinitionId) ?? effect.sourceTitle;
-    if (!source) throw Error("chronicle_deferred_damage_source_missing");
-    outcomes.push(
-      t(`details.${key}`, {
-        source,
-        amount: effect.amount,
-        damageType: effect.damageType,
-      }),
-    );
-  }
-
   const discardOutcomes = chronicleFaceupCorpHqDiscards(p, context);
   const sacrificeRunOutcomes = p.resourceSacrificeRemoteRun?.stage === "banked"
     ? chronicleResourceSacrificeRemoteRun(p, context) : [];

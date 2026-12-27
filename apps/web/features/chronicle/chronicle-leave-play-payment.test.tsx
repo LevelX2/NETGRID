@@ -143,9 +143,12 @@ it.each([9, 10])(
       const cards = { 380: { title: source } };
       const plain = formatChronicleEffectItems(event, side, cards);
       expect(plain).toHaveLength(1);
-      expect(plain[0]!.title).toContain(
-        lost ? "kann 10 Credits nicht zahlen" : "zahlt 10 Credits",
-      );
+      expect(plain[0]).toMatchObject({
+        title: expect.stringContaining(lost
+          ? "Zahlung von 10 Credits nicht möglich. Spiel verloren."
+          : "10 Credits bezahlt."),
+        cardDefinitionId: 380, category: lost ? "danger" : "economy",
+      });
       expect(
         formatChronicleEvent(event, side, { cardPresentationsById: cards })
           .title,

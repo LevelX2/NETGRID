@@ -3,9 +3,10 @@ import { createGameAfterSetup, getPlayerView, hashState, replayEvents } from "@n
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { DEMO_DECKS } from "@netgrid/shared";
 import {
-  apply, applyChoice, moveRunnerCardCopyToGrip, putCorpIceOnServer, putCorpRootInRemote,
+  apply, applyChoice, installRunnerProgramForTest, moveRunnerCardCopyToGrip, putCorpIceOnServer, putCorpRootInRemote,
   toRunnerTurn, toRunnerTurnFromCorpMain, v193CardReleaseGame,
 } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { passRootRezWindowBeforeAccessIfOpen } from "../../../packages/engine/src/test-fixtures/index-test-helpers";
 import { projectEngineEventToPublicEvent } from "../../server/src/event-projection";
 import { spectatorEvent } from "../../server/src/spectator-view";
 import { presentation } from "../test-utils/chronicle-run-start";
@@ -73,14 +74,6 @@ function render(id: number, locale: Locale, override?: Record<string, unknown>) 
   expect(event).toEqual(before);
   return items;
 }
-
-it("uses the same German run, income and tag supplements for direct callers and the panel", () => {
-  for (const id of [48, 49, 50, 51, 70, 71, 92, 231, 233, 255, 330, 352, 353, 375, 390, 401, 408, 409]) {
-    const { row, event } = example(id);
-    const cards = { ...chronicleCorpusTitles("de"), ...catalogs[row.catalog] };
-    expect(formatChronicleEffectItems(event, row.side as Side, cards), row.name).toEqual(render(id, "de"));
-  }
-});
 
 function runWithRig(ids: number[]) {
   const initial = createGameAfterSetup({
@@ -285,17 +278,76 @@ it.each([1, 2].flatMap(copies => [false, true].map(tag => ({ copies, tag }))))(
   }
 });
 
-it("uses the same German results for subroutines with and without a translator", () => {
+it.each([
+  { count: 0, shield: false }, { count: 1, shield: false },
+  { count: 2, shield: false }, { count: 2, shield: true },
+])("distinguishes the archived source from $count other Corp cards on access (shield $shield)", ({ count, shield }) => {
+  const deck = DEMO_DECKS.demo_corp_001;
+  const runner = DEMO_DECKS.demo_runner_001;
+  const setup = createGameAfterSetup({
+    seed: "classic-08-self-destruct",
+    corpDeck: { ...deck, cards: [...deck.cards, ...[26, 606, 561].map(id => ({ id, quantity: 1 }))] },
+    runnerDeck: { ...runner, cards: [...runner.cards, { id: 273, quantity: 1 }] },
+  });
+  const start = toRunnerTurnFromCorpMain(apply(setup, "corp", a => a.type === "mandatory_draw"));
+  if (shield) installRunnerProgramForTest(start, 273);
+  const self = putCorpRootInRemote(start, 26);
+  Object.assign(start.cardInstances[self]!, { faceup: true, rezzed: true });
+  const others = [606, 561].slice(0, count).map(id => putCorpRootInRemote(start, id));
+  const run = apply(start, "runner", a => a.type === "start_run" && a.payload?.serverId === "r1");
+  const access = apply(passRootRezWindowBeforeAccessIfOpen(run), "runner", a => a.type === "access_card");
+  const after = applyChoice(access, "corp", "use");
+  expect(after.corp.archives).toEqual(expect.arrayContaining([self, ...others]));
+  expect(start.runner.grip.length - after.runner.grip.length).toBe(shield ? 0 : count);
+  const replay = replayEvents(start, after.eventLog.slice(start.eventLog.length));
+  expect(replay.ok).toBe(true);
+  expect(replay.actualFinalStateHash).toBe(hashState(after));
+  const cards = listPublicCardViews();
+  for (const side of ["corp", "runner", "observer"] as const) {
+    const event = side === "observer"
+      ? spectatorEvent(projectEngineEventToPublicEvent(after.eventLog.at(-1)!))
+      : getPlayerView(after, side).publicEvents.at(-1)!;
+    expect(event.publicPayload).toMatchObject({ selfDestructTrashedCount: count, damageAmount: count });
+    for (const locale of ["de", "en", "fr"] as const) {
+      const ui = presentation(cards, locale, side);
+      const source = ui.cardPresentationsById[26]!.title;
+      const archived = ui.translate("details.accessCorpCardsArchived", { source, count });
+      const prompt = ui.translate("details.damagePreventionOpened", {
+        source, amount: count, damage: ui.translate("damageType.net"), sources: ui.cardPresentationsById[273]!.title,
+      });
+      const title = shield ? `${archived} · ${prompt}` : archived;
+      const main = ui.show(event);
+      expect(main).toMatchObject({ visibility: "public", cardDefinitionId: 26, title });
+      const items = formatChronicleEffectItems(event, side, ui.cardPresentationsById, ui.translate);
+      expect(items).toHaveLength(count && !shield ? 1 : 0);
+      if (count && !shield) expect(items[0]).toMatchObject({
+        impact: { kind: "access_damage" }, cardDefinitionId: 26,
+        description: ui.translate("details.damageCardsTrashed", { count }),
+      });
+      if (locale === "de")
+        expect(formatChronicleEvent(event, side, { cardPresentationsById: ui.cardPresentationsById })).toEqual(main);
+      for (const mode of ["simple", "medium", "full"] as const) {
+        const panel = ui.render([event], mode);
+        expect(panel.split(title), panel).toHaveLength(2);
+        for (const id of [606, 561]) expect(panel).not.toContain(ui.cardPresentationsById[id]!.title);
+        if (count) expect(panel.split(ui.translate("damageType.net")), panel).toHaveLength(2);
+      }
+    }
+  }
+});
+
+it("uses the same German effects for direct callers and the panel", () => {
   const ids: number[] = [];
   for (const row of corpus.cases) {
     if (row.kind !== "effects") continue;
     const { event } = example(row.id);
-    if (!event.publicPayload.resolvedEffects?.some(e => e.kind === "resolve_subroutine")) continue;
     ids.push(row.id);
     const cards = { ...chronicleCorpusTitles("de"), ...catalogs[row.catalog] };
     expect(formatChronicleEffectItems(event, row.side as Side, cards), row.name).toEqual(render(row.id, "de"));
   }
-  expect(ids).toEqual(expect.arrayContaining([61, 164, 171, 208]));
+  expect(ids).toEqual(expect.arrayContaining([
+    48, 61, 138, 139, 164, 171, 191, 208, 231, 330, 390, 391, 404, 408, 409, 416, 421,
+  ]));
 });
 
 it("keeps Spot Check damage open until Fragment Catcher has been resolved", () => {
@@ -670,6 +722,55 @@ describe.each(Object.keys(locales) as Locale[])(
         expect(items[0]?.cardDefinitionId).toBeUndefined();
         expect(JSON.stringify(items)).not.toContain("Bel-Digmo");
       }
+    });
+
+    it("keeps a private consequence private even if its source was revealed", () => {
+      const { event } = example(416, {
+        actionType: "access_card", title: "Bel-Digmo Antibody", cardDefinitionId: 112,
+        ambushDefinitionId: 112, publicRevealKind: "reveal", damageResolved: true,
+      });
+      const effect = event.publicPayload.resolvedEffects![0]!;
+      for (const viewer of ["corp", "observer"] as const) {
+        for (const translate of locale === "de" ? [undefined, translator(locale)] : [translator(locale)]) {
+          const results = [1, 7].map(amount => {
+            event.publicPayload.resolvedEffects = [{
+              ...effect, visibility: "private_to_side", amount, cardsTrashed: amount,
+              damageType: amount === 1 ? "net" : "core",
+            }];
+            return formatChronicleEffectItems(event, viewer, {}, translate);
+          });
+          expect(results[0]).toEqual(results[1]);
+          expect(results[0]).toMatchObject([{ visibility: "redacted", chips: [] }]);
+          expect(JSON.stringify(results[0])).not.toContain("Bel-Digmo");
+        }
+      }
+    });
+
+    it("binds the counter amount to the affected breakers and the public source", () => {
+      const { event } = example(421);
+      const effect = { ...event.publicPayload.resolvedEffects![0]!, addedCounterAmount: 6,
+        sourceDefinitionId: 535, sourceTitle: "Experimental AI" };
+      const [item] = render(421, locale, { resolvedEffects: [effect] });
+      expect(item!.title).toContain("Experimental AI");
+      expect(item!.title).toContain("2");
+      expect(item!.title).toContain("3");
+      expect(item!.title).not.toContain("Pattel");
+      expect(() => render(421, locale, { targetCount: 3 }))
+        .toThrow("chronicle_breaker_counter_targets_incomplete");
+      expect(render(422, locale)[0]!.title).toMatch(/Keine Icebrecher|No icebreakers|Aucun brise-glace/);
+    });
+
+    it("requires a real roll and distinguishes a fixed central from a free remote", () => {
+      const { event } = example(406);
+      const effect = event.publicPayload.resolvedEffects![0]!;
+      const fixed = { ...effect, restrictedActionFamily: "start_run", dieRoll: 3 };
+      expect(() => render(406, locale, { resolvedEffects: [{ ...effect, dieRoll: 0 }] }))
+        .toThrow("chronicle_start_turn_roll_invalid");
+      expect(() => render(406, locale, { resolvedEffects: [fixed] }))
+        .toThrow("chronicle_forced_run_target_missing");
+      const rd = translator(locale)("server.rd");
+      expect(render(406, locale, { resolvedEffects: [{ ...fixed, serverId: "rd" }] })[0]!.title).toContain(rd);
+      expect(render(406, locale)[0]!.title).not.toContain(rd);
     });
 
     it("does not turn hidden card identities into public prose", () => {

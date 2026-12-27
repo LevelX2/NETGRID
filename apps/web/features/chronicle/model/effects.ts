@@ -2,13 +2,13 @@ import { reportedRigEffect } from "./access-rig-trash";
 import { eventFollowups } from "./event-followups";
 import { publicityTradeItem } from "./chronicle-runner-bad-publicity";
 import { activatedRun } from "./activated-run";
-import { isNegativeBreakerTrash, negativeBreakerTrashText } from "./accessed-ice-installation";
+import { isNegativeBreakerTrash } from "./accessed-ice-installation";
 import { shouldSuppressChronicleEventItem } from "./projection";
 import { germanChronicleTranslate } from "./german-chronicle";
 import { runStartLoss } from "./run-credit-payment";
 import { paymentSupport } from "./payment-support";
 import { endTurnSourceTrash } from "./leave-play-payment";
-import type { PublicGameEvent, PublicResolvedGameEffect } from "@netgrid/shared";
+import type { PublicGameEvent } from "@netgrid/shared";
 import type { PublicCardPresentationsById } from "../../cards/public-card-presentation";
 import type {
   ChronicleTranslate,
@@ -29,14 +29,12 @@ import {
   terminalFlatlineChronicleItem,
 } from "./effect-details";
 import { hasAccessInstalledTrashResult } from "./chronicle-access-trash";
+import { accessDamageItem } from "./effect-outcomes";
 import { isAdvancementPlacementEffect } from "./chronicle-advancement-placement";
 import { shouldMergeCardResolverEffect } from "./card-summary";
 import { turnStartOrderChronicleItem, turnStartWithdrawal } from "./chronicle-turn-start-order";
-import { formatSemanticChronicleEffect } from "./localized-effect";
-import { chronicleEffectDetail } from "./effect-detail";
 import { chronicleTurnNarration } from "./chronicle-narration";
 import { formatChronicleEffect } from "./effect";
-import { deflectionItem } from "./deflection";
 import { maintenancePaymentParts } from "./maintenance-payment-chronicle";
 import { breakerPayment, pumpPayment } from "./breaker-payment";
 import { hasCreditDecision, reportedChoiceEffect } from "./resolved-choices";
@@ -87,6 +85,16 @@ export function formatChronicleEffectItems(
   const supportId = paymentSupport(event, side)?.effectId;
   const runLossId = runStartLoss(event)?.effectId;
   const activation = activatedRun(event);
+  const accessSource = payload.ambushDefinitionId ?? payload.accessEffectSourceDefinitionId;
+  // Only the event's public summary survives the spectator filter for this access.
+  // Read the same resolved damage for everyone, never the number of cards archived.
+  const corpTrash = payload.selfDestructTrashedCount !== undefined;
+  const accessDamage = corpTrash && payload.damageResolved === true
+    ? accessDamageItem(`${event.eventId}:access-damage`, side, t, cardPresentationsById, {
+        sourceDefinitionId: accessSource, amount: payload.damageAmount,
+        damageType: payload.damageType, cardsTrashed: payload.cardsTrashed,
+      })
+    : undefined;
   const displayedEffects = effects.filter(
     (effect) =>
       effect.effectId !== endTurnTrashId &&
@@ -106,11 +114,10 @@ export function formatChronicleEffectItems(
         effect.sourceDefinitionId === (payload.eventModificationCauseDefinitionId ?? payload.sourceDefinitionId)
       ) &&
       !(
-        translate &&
-        hasAccessInstalledTrashResult(payload) &&
-        effect.kind === "trash_card" &&
-        effect.reason === "access_effect" &&
-        effect.sourceDefinitionId === payload.ambushDefinitionId
+        effect.reason === "access_effect" && effect.sourceDefinitionId === accessSource &&
+        ((effect.kind === "trash_card" && hasAccessInstalledTrashResult(payload) &&
+          effect.side === (corpTrash ? "corp" : "runner")) ||
+         (effect.kind === "damage" && accessDamage && effect.side === "runner"))
       ) &&
       !(
         translate &&
@@ -140,36 +147,10 @@ export function formatChronicleEffectItems(
       effect.effectId !== runLossId &&
       effect.effectId !== supportId,
   );
-  function breakerTrashItem(effect: PublicResolvedGameEffect): ChronicleItem {
-    return {
-      id: `${event.eventId}:effect:${effect.effectId}`,
-      category: "card", importance: "normal", visibility: "public",
-      ...negativeBreakerTrashText(effect, cardPresentationsById, t),
-      chips: [], cardDetailLines: [], groupLabel: t("group.card"),
-    };
-  }
-  function presentEffect(effect: PublicResolvedGameEffect): ChronicleItem {
-    if (isNegativeBreakerTrash(effect)) return breakerTrashItem(effect);
-    if (!translate && effect.kind !== "gain_credits" && effect.kind !== "add_tags" &&
-        effect.kind !== "icebreaker_strength_change")
-      return formatChronicleEffect(event, effect, side, cardPresentationsById);
-    if (effect.kind === "resolve_subroutine" && effect.subroutineType === "deflect_run" &&
-        effect.visibility === "public")
-      return deflectionItem(event, effect, side, cardPresentationsById, t, context.runGroupServerId);
-    const item = formatSemanticChronicleEffect(
-      event, effect, side, t, cardPresentationsById, context.runGroupServerId,
-    );
-    return {
-      ...item,
-      ...chronicleEffectDetail(
-        event, effect, item, side, t, cardPresentationsById, context.runGroupServerId,
-      ),
-    };
-  }
   const effectItems: ChronicleItem[] = [];
   let afterRunStart = 0;
   for (const effect of displayedEffects) {
-    const item = presentEffect(effect);
+    const item = formatChronicleEffect(event, effect, side, t, cardPresentationsById, context.runGroupServerId);
     if (item.visibility === "public") {
       if (effect.kind === "add_tags" && effect.amount && effect.amount > 0)
         item.impact = { kind: "tag_gain", amount: effect.amount };
@@ -188,8 +169,8 @@ export function formatChronicleEffectItems(
   const tax = encounterTaxChronicleItem(event, side, cards, t, context);
   const pass = insideJobAutoPassChronicleItem(event, side, cards, t, context.runGroupServerId);
   const tags = tagGainChronicleItem(event, side, effects, cards, t);
-  if (tax || pass || tags)
-    effectItems.splice(afterRunStart, 0, ...[tax, pass, tags].filter((i): i is ChronicleItem => !!i));
+  if (tax || pass || tags || accessDamage)
+    effectItems.splice(afterRunStart, 0, ...[tax, pass, tags, accessDamage].filter((i): i is ChronicleItem => !!i));
   const terminal = terminalFlatlineChronicleItem(event, side, t);
   const after = translate && turnStartOrderChronicleItem(event, side, translate, cards);
   const withdrawal = translate && payload.nextTurnSide === "corp"

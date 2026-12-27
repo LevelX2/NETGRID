@@ -2839,6 +2839,7 @@
         "actor": "runner",
         "actionType": "access_card",
         "hiddenZoneAction": "v1919_access_ambush_trash_installed",
+        "trashedCardType": "program",
         "ambushDefinitionId": 535,
         "advancementCounterCount": 1,
         "targetTrashCount": 1,
@@ -2870,6 +2871,7 @@
         "actor": "runner",
         "actionType": "access_card",
         "hiddenZoneAction": "v1919_access_ambush_trash_installed",
+        "trashedCardType": "program",
         "ambushDefinitionId": 535,
         "advancementCounterCount": 1,
         "targetTrashCount": 1,
@@ -3968,7 +3970,7 @@
             "counterType": "cockroach",
             "addedCounterAmount": 1,
             "remainingCounters": 2,
-            "reason": "cockroach_successful_hq_run",
+            "reason": "runner_virus_successful_run",
             "sourceDefinitionId": 225,
             "sourceTitle": "Cockroach"
           }
@@ -9128,7 +9130,7 @@
             "reason": "start_of_turn",
             "sourceDefinitionId": 384,
             "sourceTitle": "Quest for Cattekin",
-            "v1921DieRoll": 4,
+            "dieRoll": 4,
             "randomEffectOutcome": "no_effect"
           },
           {
@@ -9140,7 +9142,7 @@
             "reason": "start_of_turn",
             "sourceDefinitionId": 384,
             "sourceTitle": "Quest for Cattekin",
-            "v1921DieRoll": 1,
+            "dieRoll": 1,
             "randomEffectOutcome": "core_damage",
             "damageCannotBePrevented": true,
             "damageType": "core"
@@ -9154,7 +9156,7 @@
             "reason": "start_of_turn",
             "sourceDefinitionId": 384,
             "sourceTitle": "Quest for Cattekin",
-            "v1921DieRoll": 2,
+            "dieRoll": 2,
             "randomEffectOutcome": "net_damage",
             "damageCannotBePrevented": true,
             "damageType": "net"
@@ -9168,7 +9170,7 @@
             "reason": "start_of_turn",
             "sourceDefinitionId": 384,
             "sourceTitle": "Quest for Cattekin",
-            "v1921DieRoll": 6,
+            "dieRoll": 6,
             "randomEffectOutcome": "permanent_action",
             "sourceTrashed": true,
             "permanentActionGain": true
@@ -9196,7 +9198,7 @@
             "reason": "start_of_turn",
             "sourceDefinitionId": 52,
             "sourceTitle": "Omnitech \"Spinal Tap\" Cybermodem",
-            "v1921DieRoll": 1,
+            "dieRoll": 1,
             "randomEffectOutcome": "core_damage",
             "damageCannotBePrevented": true,
             "damageType": "core"
@@ -9224,7 +9226,7 @@
             "reason": "start_of_turn",
             "sourceDefinitionId": 52,
             "sourceTitle": "Omnitech \"Spinal Tap\" Cybermodem",
-            "v1921DieRoll": 4,
+            "dieRoll": 4,
             "randomEffectOutcome": "no_effect"
           }
         ]
@@ -9979,7 +9981,7 @@
             "counterType": "highlighter",
             "addedCounterAmount": 1,
             "remainingCounters": 1,
-            "reason": "proteus_runner_virus_successful_run",
+            "reason": "runner_virus_successful_run",
             "sourceDefinitionId": 148,
             "sourceTitle": "Highlighter"
           },
@@ -9992,7 +9994,7 @@
             "counterType": "socket_rd",
             "addedCounterAmount": 1,
             "remainingCounters": 1,
-            "reason": "proteus_runner_virus_successful_run",
+            "reason": "runner_virus_successful_run",
             "sourceDefinitionId": 157,
             "sourceTitle": "Viral Pipeline",
             "serverLabel": "R&D"
@@ -10006,7 +10008,7 @@
             "counterType": "cascade",
             "addedCounterAmount": 1,
             "remainingCounters": 1,
-            "reason": "proteus_runner_virus_successful_run",
+            "reason": "runner_virus_successful_run",
             "sourceDefinitionId": 222,
             "sourceTitle": "Cascade",
             "serverLabel": "R&D"

@@ -1,4 +1,5 @@
 import { hasCreditDecision, hasBeforeAccessDecision, ownOutcomes, type ChoiceEvent } from "./resolved-choices";
+import { isAccessInstalledTrashPayload } from "./chronicle-access-trash";
 import { accessRigItem } from "./access-rig-trash";
 import { traceHardwareSelection } from "./trace-hardware";
 import { cardRunOpening } from "./card-run-opening";
@@ -31,6 +32,7 @@ export function formatChronicleEvent(
   const opening = context.translate ? undefined : cardRunOpening(event);
   if (
     context.translate || hasCreditDecision(event) || hasBeforeAccessDecision(event.publicPayload) ||
+    isAccessInstalledTrashPayload(event.publicPayload) ||
     hasRunPaymentContext(event) ||
     opening?.reserved || opening?.runOnly || opening?.bonus || opening?.roll || opening?.ended ||
     (opening && event.publicPayload.amounts?.temporaryRunCredits !== undefined) ||

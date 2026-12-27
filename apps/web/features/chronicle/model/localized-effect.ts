@@ -38,12 +38,6 @@ export function formatSemanticChronicleEffect(
   runGroupServerId?: string | null,
 ): ChronicleItem {
   const actor = sideValue(effect.side);
-  const amount = numberValue(effect.amount) ?? 0;
-  const sourceDefinitionId = cardDefinitionIdValue(effect.sourceDefinitionId);
-  const knownSourceTitle =
-    publicCardTitle(sourceDefinitionId, cardPresentationsById) ??
-    stringValue(effect.sourceTitle);
-  const sourceTitle = knownSourceTitle ?? translate("card.unknown");
   const isAi = Boolean(
     stringValue(event.publicPayload.aiExplanation) ||
     stringValue(event.publicPayload.aiReasonCode),
@@ -58,10 +52,33 @@ export function formatSemanticChronicleEffect(
     numberValue(event.publicPayload.tagsAdded) !== undefined &&
     revealedEffectSource(event, effect);
   const visibility =
-    publiclyRevealedDamage || publiclyRevealedAccessTags
+    effect.visibility !== "private_to_side" && (publiclyRevealedDamage || publiclyRevealedAccessTags)
       ? "public"
       : chronicleEffectVisibility(effect, side);
-  const subroutineType = kind === "resolve_subroutine" && visibility !== "redacted"
+  if (visibility === "redacted") {
+    const damage = kind === "damage";
+    const category = damage ? "danger" : "hidden";
+    let title = translate("effect.redacted");
+    if (kind === "trash_card")
+      title = translate(effect.redactedKind === "region_replacement"
+        ? "details.hiddenRegionReplaced" : "details.hiddenTrash", { side: actor ?? "" });
+    if ((damage || kind === "draw_cards") && effect.visibility === "hidden_info_barrier" &&
+        effect.amount !== undefined)
+      title = translate(damage ? "details.hiddenDamage" : "details.hiddenDraw", { subject, amount: effect.amount });
+    return {
+      id: `${event.eventId}:effect:${effect.effectId}`,
+      category, visibility, ...(actor ? { actor } : {}),
+      importance: damage ? "critical" : kind === "trash_card" ? "important" : "normal",
+      title, chips: [], cardDetailLines: [], groupLabel: translate(`group.${category}`),
+    };
+  }
+  const amount = numberValue(effect.amount) ?? 0;
+  const sourceDefinitionId = cardDefinitionIdValue(effect.sourceDefinitionId);
+  const knownSourceTitle =
+    publicCardTitle(sourceDefinitionId, cardPresentationsById) ??
+    stringValue(effect.sourceTitle);
+  const sourceTitle = knownSourceTitle ?? translate("card.unknown");
+  const subroutineType = kind === "resolve_subroutine"
     ? stringValue(effect.subroutineType) : undefined;
   const subroutineIndex = numberValue(effect.subroutineIndex);
   const subroutineNumber = subroutineIndex !== undefined ? subroutineIndex + 1 : undefined;
@@ -360,7 +377,6 @@ export function formatSemanticChronicleEffect(
     effect.removedCounterAmount,
   );
   if (
-    visibility !== "redacted" &&
     kind === "counter_change" &&
     effect.counterType === "shell" &&
     removedShellCounters !== undefined
@@ -422,13 +438,26 @@ export function formatSemanticChronicleEffect(
     kind === "trash_card";
   const targetDefinitionId = cardDefinitionIdValue(effect.cardDefinitionId);
   const targetTitle =
-    hasCardTarget && visibility !== "redacted"
+    hasCardTarget && !effect.redactedKind
       ? (publicCardTitle(targetDefinitionId, cardPresentationsById) ??
         stringValue(effect.cardTitle))
       : undefined;
-  const displayedDefinitionId = targetTitle
-    ? targetDefinitionId
-    : sourceDefinitionId;
+  const displayedDefinitionId = targetTitle ? targetDefinitionId : sourceDefinitionId;
+  if (kind === "trash_card" && effect.reason === "region_limit") {
+    const hidden = effect.redactedKind === "installed_card";
+    if (!knownSourceTitle || !sourceDefinitionId || (!hidden && !targetTitle))
+      throw Error("chronicle_region_replacement_unbound");
+    return {
+      id: `${event.eventId}:effect:${effect.effectId}`,
+      category: "card", visibility, importance: "important", ...(actor ? { actor } : {}),
+      title: translate(hidden ? "details.hiddenRegionArchived" : "details.regionArchived", {
+        source: knownSourceTitle, card: targetTitle ?? "",
+      }),
+      chips: [translate("details.regionChip"), knownSourceTitle],
+      ...(displayedDefinitionId ? { cardDefinitionId: displayedDefinitionId } : {}),
+      cardTitle: targetTitle ?? knownSourceTitle, cardDetailLines: [], groupLabel: translate("group.card"),
+    };
+  }
   const category: ChronicleCategory =
     endRunSubroutine ||
     payOrEndRun ||
@@ -443,9 +472,8 @@ export function formatSemanticChronicleEffect(
           ? "danger"
           : kind === "score_agenda" || kind === "steal_agenda"
             ? "agenda"
-            : kind === "draw_cards" ||
-                kind === "trash_card" ||
-                kind === "rez_card"
+            : kind === "draw_cards" || kind === "trash_card" || kind === "rez_card" ||
+                kind === "trash_source" || kind === "counter_change" || kind === "purge_counters"
               ? "card"
               : "system";
   if (runLockSubroutine) {
@@ -519,36 +547,33 @@ export function formatSemanticChronicleEffect(
       groupLabel: translate("group.run", { server: runServer }),
     };
   }
-  let key =
-    visibility === "redacted"
-      ? "effect.redacted"
-      : endRunSubroutine
-        ? subroutineNumber !== undefined
-          ? "effect.numberedEndRunSubroutine"
-          : "effect.endRunSubroutine"
-        : payOrEndRun
-          ? paidCredits > 0
-            ? "effect.runnerPaidToPassIce"
-            : "effect.runnerDidNotPayToPassIce"
-          : kind === "gain_credits"
-            ? "effect.creditsGained"
-            : kind === "take_hosted_credits"
-              ? "effect.hostedCreditsTaken"
-              : kind === "lose_credits"
-                ? "effect.creditsLost"
-                : kind === "draw_cards"
-                  ? "effect.cardsDrawn"
-                  : kind === "trash_card"
-                    ? "effect.cardTrashed"
-                    : kind === "damage"
-                      ? flatline
-                        ? "effect.damageFlatline"
-                        : "effect.damageTyped"
-                      : kind === "add_tags"
-                        ? "effect.tagsGained"
-                        : kind === "remove_tags"
-                          ? "effect.tagsRemoved"
-                          : "effect.resolved";
+  let key = endRunSubroutine
+      ? subroutineNumber !== undefined
+        ? "effect.numberedEndRunSubroutine"
+        : "effect.endRunSubroutine"
+      : payOrEndRun
+        ? paidCredits > 0
+          ? "effect.runnerPaidToPassIce"
+          : "effect.runnerDidNotPayToPassIce"
+        : kind === "gain_credits"
+          ? "effect.creditsGained"
+          : kind === "take_hosted_credits"
+            ? "effect.hostedCreditsTaken"
+            : kind === "lose_credits"
+              ? "effect.creditsLost"
+              : kind === "draw_cards"
+                ? "effect.cardsDrawn"
+                : kind === "trash_card"
+                  ? "effect.cardTrashed"
+                  : kind === "damage"
+                    ? flatline
+                      ? "effect.damageFlatline"
+                      : "effect.damageTyped"
+                    : kind === "add_tags"
+                      ? "effect.tagsGained"
+                      : kind === "remove_tags"
+                        ? "effect.tagsRemoved"
+                        : "effect.resolved";
   const payout = scorePayoutText(effect, translate);
   if (payout && (!knownSourceTitle || !sourceDefinitionId || !actor))
     throw Error("chronicle_score_payout_source_missing");
@@ -579,7 +604,6 @@ export function formatSemanticChronicleEffect(
         count: amount,
         source:
           endRunSubroutine &&
-          visibility !== "redacted" &&
           targetDefinitionId !== undefined &&
           targetDefinitionId !== sourceDefinitionId
             ? translate("details.subroutineExternalSource", {
@@ -623,12 +647,8 @@ export function formatSemanticChronicleEffect(
       ...(kind === "damage" ? [`${amount} ${damageType}`] : []),
       ...(flatline ? [translate("effect.flatline")] : []),
     ],
-    ...(visibility !== "redacted" && displayedDefinitionId
-      ? { cardDefinitionId: displayedDefinitionId }
-      : {}),
-    ...(visibility !== "redacted"
-      ? { cardTitle: targetTitle ?? sourceTitle }
-      : {}),
+    ...(displayedDefinitionId ? { cardDefinitionId: displayedDefinitionId } : {}),
+    cardTitle: targetTitle ?? sourceTitle,
     cardDetailLines: [],
     groupLabel:
       category === "run"

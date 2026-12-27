@@ -3,7 +3,6 @@ import { cardRunOpening } from "./card-run-opening";
 import type {
   PublicGameEvent,
   Side,
-  PublicResolvedGameEffect,
 } from "@netgrid/shared";
 import {
   stringValue,
@@ -55,26 +54,6 @@ export function chronicleStartTurnEffectGroupFromEvent(
     ),
     kind: nextTurnSide,
   };
-}
-
-export function startTurnRandomEffectOutcome(
-  effect: PublicResolvedGameEffect,
-): string | undefined {
-  const outcome = stringValue(effect.randomEffectOutcome);
-  if (
-    outcome === "no_effect" ||
-    outcome === "permanent_action" ||
-    startTurnRandomEffectDamageType(outcome) !== undefined
-  )
-    return outcome;
-  return undefined;
-}
-
-export function startTurnRandomEffectDamageType(
-  outcome: string | undefined,
-): string | undefined {
-  const match = outcome?.match(/^(net|meat|core)_damage$/);
-  return match?.[1];
 }
 
 export function groupLabelFor(
