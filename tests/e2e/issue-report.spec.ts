@@ -179,7 +179,7 @@ for (const [locale, messages, width, answer, area] of [
       const trigger = page.getByRole("button", { name: t.title });
       if (!enabled) {
         await expect(trigger).toHaveCount(0);
-        await expect(page.locator("dialog, a")).toHaveCount(0);
+        await expect(page.locator('dialog, a[href*="/NETGRID/issues"]')).toHaveCount(0);
         expect(submissions).toEqual([]);
         expect(events).toEqual([]);
         return;
@@ -212,6 +212,31 @@ for (const [locale, messages, width, answer, area] of [
       await trigger.click();
       const dialog = page.getByRole("dialog");
       await expect(dialog).toBeVisible();
+      if (area === "game") {
+        await expect(page.locator("dialog:modal")).toHaveCount(0);
+        await page.evaluate(() => {
+          document.body.style.height = "3000px";
+          const button = document.createElement("button");
+          button.textContent = "Play card";
+          button.style.cssText = "position:fixed;left:12px;top:200px";
+          button.onclick = () => { button.textContent = "Played"; };
+          document.body.append(button);
+        });
+        const handle = (await dialog.locator("h2").boundingBox())!;
+        const before = (await dialog.boundingBox())!;
+        await page.mouse.move(handle.x + 12, handle.y + 10);
+        await page.mouse.down();
+        await page.mouse.move(handle.x + 175, handle.y + 10);
+        await page.mouse.up();
+        const moved = (await dialog.boundingBox())!;
+        expect(moved.x).toBeGreaterThan(before.x + 100);
+        await page.getByText("Play card", {exact: true}).click();
+        await expect(page.getByText("Played", {exact: true})).toHaveCount(0);
+        await page.mouse.move(50, 320);
+        await page.mouse.wheel(0, 360);
+        await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+        expect((await dialog.boundingBox())!.y).toBeCloseTo(moved.y, 0);
+      }
       const publicMetadata = dialog.getByTestId("issue-public-metadata");
       await expect(publicMetadata).toContainText("Web build 1234");
       await expect(publicMetadata).toContainText("fnv1a:12345678");

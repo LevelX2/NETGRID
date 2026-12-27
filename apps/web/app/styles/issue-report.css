@@ -1,4 +1,9 @@
 .issueReport {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  box-sizing: border-box;
+  overscroll-behavior: contain;
   width: min(34rem, 94vw);
   max-height: 92dvh;
   overflow: auto;
@@ -15,8 +20,21 @@
     normal 15px/1.45 system-ui,
     sans-serif;
 }
-.issueReport::backdrop {
-  background: #010a12c9;
+.issueReport header h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.issueReport header h2:active {
+  cursor: grabbing;
+}
+.issueReport header h2 svg {
+  flex: none;
 }
 .issueReport .issueReportContent {
   display: grid;
@@ -36,6 +54,10 @@
   flex-wrap: wrap;
 }
 .issueReport header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #102430;
   justify-content: space-between;
 }
 .issueReport small {
