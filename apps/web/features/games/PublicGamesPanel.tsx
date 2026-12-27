@@ -2,27 +2,25 @@
 import { isPortraitId } from "@netgrid/shared";
 import { PlayerIdentity } from "../account/PlayerPortrait";
 import { matchStartPlayerClockLabel } from "../match-start/match-start";
-import { LobbyBadges } from "../match-start/LobbyControls";
 import { PinCheck } from "../match-start/PinCheck";
 import { LockKeyhole } from "lucide-react";
 
 import {
+  ChevronDown,
   Crown,
   Download,
   Eye,
-  EyeOff,
   Gamepad2,
   History,
   LogIn,
   RotateCcw,
-  Users,
 } from "lucide-react";
 import Link from "next/link";
 import {
   matchCardPoolDisplayName,
   RULES_FORMAT_PRESENTATION,
 } from "@netgrid/shared";
-import { Fragment, useMemo, useState } from "react";
+import { Fragment, useId, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "use-intl/react";
 
 import type { PublicMatchEntry } from "../../lib/client-api";
@@ -41,9 +39,9 @@ import {
   publicMatchParticipants,
   publicMatchResultScore,
   PUBLIC_GAMES_FILTERS,
-  PUBLIC_GAMES_VIEW_MODES,
+  PUBLIC_GAMES_STATUSES,
+  type PublicGamesStatus,
   type PublicGamesSettings,
-  type PublicGamesViewMode,
 } from "./public-games-model";
 
 export function PublicGamesPanel({
@@ -78,12 +76,32 @@ export function PublicGamesPanel({
   const locale = useLocale();
   const t = useTranslations("Games.public");
   const joinT = useTranslations("MatchStart.join");
-  const { kind, filter, viewMode } = settings;
+  const { kind, filter, collapsedStatuses } = settings;
+  const groupId = useId();
   const [pinMatch, setPinMatch] = useState<string | null>(null);
-  const visibleMatches = useMemo(
-    () => filterAndSortPublicMatches(matches, filter, kind),
-    [filter, matches, kind],
-  );
+  const groups = useMemo(() => {
+    const sorted = filterAndSortPublicMatches(matches, "all", kind);
+    return PUBLIC_GAMES_STATUSES.map((status) => ({
+      status, entries: sorted.filter((entry) => entry.status === status),
+    }));
+  }, [matches, kind]);
+  const total = groups.reduce((count, group) => count + group.entries.length, 0);
+  const visibleGroups = groups.filter((group) => filter === "all" || group.status === filter);
+  const visibleCount = visibleGroups.reduce((count, group) => count + group.entries.length, 0);
+  function chooseFilter(candidate: PublicGamesSettings["filter"]) {
+    onSettings({
+      ...settings, filter: candidate,
+      collapsedStatuses: collapsedStatuses.filter((status) => status !== candidate),
+    });
+  }
+  function toggleGroup(status: PublicGamesStatus) {
+    onSettings({
+      ...settings,
+      collapsedStatuses: collapsedStatuses.includes(status)
+        ? collapsedStatuses.filter((value) => value !== status)
+        : [...collapsedStatuses, status],
+    });
+  }
   const rejoinableMatchIdSet = useMemo(
     () => new Set(rejoinableMatchIds),
     [rejoinableMatchIds],
@@ -98,8 +116,7 @@ export function PublicGamesPanel({
       <div className="publicGamesHeader">
         <div className="entryTitle">
           <Gamepad2 aria-hidden="true" size={22} />
-          <p className="eyebrow">{t("title")}</p>
-          <h2>{t("subtitle")}</h2>
+          <h2>{t("title")}</h2>
         </div>
         <button
           className="button"
@@ -149,28 +166,13 @@ export function PublicGamesPanel({
             <button
               className={`button ${filter === candidate ? "active" : ""}`}
               key={candidate}
-              onClick={() => onSettings({ ...settings, filter: candidate })}
+              onClick={() => chooseFilter(candidate)}
               type="button"
+              data-testid={`public-games-filter-${candidate}`}
               aria-pressed={filter === candidate}
             >
-              {t(`filter.${candidate}`)}
-            </button>
-          ))}
-        </div>
-        <div
-          className="publicGamesViewToggle"
-          role="group"
-          aria-label={t("viewAriaLabel")}
-        >
-          {PUBLIC_GAMES_VIEW_MODES.map((candidate) => (
-            <button
-              className={`button ${viewMode === candidate ? "active" : ""}`}
-              key={candidate}
-              onClick={() => onSettings({ ...settings, viewMode: candidate })}
-              type="button"
-              aria-pressed={viewMode === candidate}
-            >
-              {t(`view.${candidate}`)}
+              {t(`filter.${candidate}`)}{" "}
+              <span className="publicGamesCount">{candidate === "all" ? total : groups.find((group) => group.status === candidate)?.entries.length ?? 0}</span>
             </button>
           ))}
         </div>
@@ -181,43 +183,59 @@ export function PublicGamesPanel({
           {error}
         </p>
       ) : null}
-      {visibleMatches.length === 0 ? !error && (
+      {!error && visibleCount === 0 && (
         <p className="publicGamesEmpty">
           {loading ? t("loading") : t(`empty.${filter}`)}
         </p>
-      ) : (
-        <ol className={`publicGamesList ${viewMode}`}>
-          {visibleMatches.map((entry) => (
-            <li key={entry.matchId}>
-              <PublicGameCard
-                entry={entry}
-                canJoinOpen={canJoinOpen}
-                canRejoin={canRejoinPublicMatch(entry, rejoinableMatchIdSet)}
-                rejoining={rejoiningMatchId === entry.matchId}
-                viewMode={viewMode}
-                locale={locale}
-                onJoinOpen={(match) => {
-                  if (match.lobbyOptions?.access === "pin")
-                    setPinMatch((current) =>
-                      current === match.matchId ? null : match.matchId,
-                    );
-                  else onJoinOpen(match);
-                }}
-                onRejoin={onRejoin}
-              />
-              {canJoinOpen &&
-                entry.status === "open" &&
-                entry.lobbyOptions?.access === "pin" &&
-                pinMatch === entry.matchId && (
-                  <PinCheck
-                    matchId={entry.matchId}
-                    onVerified={(pin) => onJoinOpen(entry, pin)}
-                  />
-                )}
-            </li>
-          ))}
-        </ol>
       )}
+      {(!error || visibleCount > 0) && visibleGroups.map(({ status, entries }) => {
+        const expanded = !collapsedStatuses.includes(status);
+        const id = `${groupId}-${status}`;
+        return (
+          <section className={`publicGamesGroup ${status}`} key={status} aria-labelledby={`${id}-heading`}>
+            <h3 id={`${id}-heading`}>
+              <button
+                type="button"
+                className="button publicGamesGroupToggle"
+                data-testid={`public-games-group-${status}`}
+                aria-expanded={expanded}
+                aria-controls={id}
+                onClick={() => toggleGroup(status)}
+              >
+                <span className="publicGamesGroupMarker" aria-hidden="true" />
+                {t(`group.${status}`)} <span className="publicGamesCount">{entries.length}</span>
+                <ChevronDown size={16} aria-hidden="true" />
+              </button>
+            </h3>
+            <ol className="publicGamesList" id={id} hidden={!expanded}>
+              {entries.map((entry) => (
+                <li key={entry.matchId}>
+                  <PublicGameCard
+                    entry={entry}
+                    canJoinOpen={canJoinOpen}
+                    canRejoin={canRejoinPublicMatch(entry, rejoinableMatchIdSet)}
+                    rejoining={rejoiningMatchId === entry.matchId}
+                    locale={locale}
+                    onJoinOpen={(match) => {
+                      if (match.lobbyOptions?.access === "pin")
+                        setPinMatch((current) =>
+                          current === match.matchId ? null : match.matchId,
+                        );
+                      else onJoinOpen(match);
+                    }}
+                    onRejoin={onRejoin}
+                  />
+                  {canJoinOpen && entry.status === "open" &&
+                    entry.lobbyOptions?.access === "pin" && pinMatch === entry.matchId && (
+                      <PinCheck matchId={entry.matchId}
+                        onVerified={(pin) => onJoinOpen(entry, pin)} />
+                    )}
+                </li>
+              ))}
+            </ol>
+          </section>
+        );
+      })}
       {updatedAt && !error ? (
         <p className="publicGamesTimestamp">
           {t("lastUpdated", { date: formatTime(updatedAt, locale) })}
@@ -232,7 +250,6 @@ function PublicGameCard({
   canJoinOpen,
   canRejoin,
   rejoining,
-  viewMode,
   locale,
   onJoinOpen,
   onRejoin,
@@ -241,12 +258,13 @@ function PublicGameCard({
   canJoinOpen: boolean;
   canRejoin: boolean;
   rejoining: boolean;
-  viewMode: PublicGamesViewMode;
   locale: AppLocale;
   onJoinOpen(entry: PublicMatchEntry): void;
   onRejoin(entry: PublicMatchEntry): void;
 }) {
   const t = useTranslations("Games.public");
+  const [expanded, setExpanded] = useState(false);
+  const detailsId = useId();
   const target = publicMatchTarget(entry);
   const gamebookTarget = publicGamebookTarget(entry, locale);
   const resultScore = publicMatchResultScore(entry);
@@ -287,43 +305,38 @@ function PublicGameCard({
   const needsPin =
     entry.status === "open" && entry.lobbyOptions?.access === "pin";
   const joinLabel = needsPin ? accessT("joinPin") : t("action.open");
-  const ActionIcon =
-    entry.status === "open"
-      ? needsPin
-        ? LockKeyhole
-        : LogIn
-      : entry.status === "active"
-        ? Eye
-        : History;
+  const ActionIcon = needsPin ? LockKeyhole : LogIn;
+  const cardPool = matchCardPoolDisplayName(entry.cardPool, locale as AppLocale);
+  const matchFormat = t(`matchFormat.${entry.matchFormat}`);
+  const gameCount = entry.seriesGamesPlanned
+    ? t("gameCount", { count: entry.seriesGamesPlanned }) : undefined;
+  const formatLabel = rules ? RULES_FORMAT_PRESENTATION[rules.rulesFormatId].name : undefined;
+  const hostName = entry.hostDisplayName ?? (entry.hostSide ? names[entry.hostSide] : undefined) ?? t("participantA");
+  const availableSide = entry.availableSide
+    ? `${t(`side.${entry.availableSide}`)} ${t("available")}`
+    : lobbyT("sideRandomized");
+  const lobbyLabels = entry.lobbyOptions
+    ? [accessT(entry.lobbyOptions.access), ...entry.lobbyOptions.tags.map((tag) => accessT(tag))]
+    : [];
+  const score = resultScore?.matchPoints ?? resultScore?.agendaPoints;
+  const scoreLabel = resultScore?.matchPoints ? t("matchPoints") : t("agendaPoints");
+  const timestamp = formatTime(entry.updatedAt, locale);
+  const participantNames = [names.runner, names.corp].filter(Boolean).join(" vs ") || t("participantsPreparing");
   if (entry.recoveryError) return (
-    <article className={`publicGameCard ${viewMode}`}>
-      <div className="publicGameMain">
-        <strong>{[names.runner, names.corp].filter(Boolean).join(` ${t("versus")} `)}</strong>
+    <article className={`publicGameCard ${entry.status}`}>
+      <div className="publicGameDetails">
+        <strong>{participantNames}</strong>
         <p role="status">{t("recoveryUnavailable")}</p>
-        <code>{entry.matchId}</code>
+        <code title={entry.matchId}>{entry.matchId}</code>
       </div>
     </article>
   );
   return (
-    <article
-      className={`publicGameCard ${entry.status} ${viewMode}`}
-      title={
-        rules && viewMode === "compact"
-          ? [
-              matchCardPoolDisplayName(entry.cardPool, locale as AppLocale),
-              ...ruleLabels,
-            ].join(" · ")
-          : undefined
-      }
-    >
-      <div className="publicGameMain">
-        <div>
-          <div className="publicGameTitle">
-            <span className={`publicGameStatus ${entry.status}`}>
-              {t(`status.${entry.status}`)}
-            </span>
-            {entry.status === "finished" ? (
-              <strong
+    <article className={`publicGameCard ${entry.status}`}>
+      <div className="publicGameRow">
+        <div className="publicGameTitle">
+          {entry.status === "finished" ? (
+            <strong
                 className="publicGameParticipants"
                 aria-label={participants
                   .map(
@@ -366,184 +379,108 @@ function PublicGameCard({
                   </Fragment>
                 ))}
               </strong>
-            ) : (
+          ) : entry.status === "open" ? (
+            <>
               <strong>
-                {[names.runner, names.corp]
-                  .filter(Boolean)
-                  .join(" vs ") || t("participantsPreparing")}
+                <PlayerIdentity name={hostName}
+                  portraitId={isPortraitId(entry.hostPortraitId) ? entry.hostPortraitId : undefined} />
               </strong>
-            )}
-          </div>
-          <p className="publicGameMeta">
-            {t(`matchMode.${entry.matchMode}`)} ·{" "}
-            {t(`matchFormat.${entry.matchFormat}`)}
-            {entry.seriesGamesPlanned
-              ? ` · ${t("gameCount", { count: entry.seriesGamesPlanned })}`
-              : ""}
-            {` · ${matchCardPoolDisplayName(entry.cardPool, locale as AppLocale)}`}
-          </p>
-          {rules && (
-            <p className="publicGameRules">
-              {viewMode === "compact"
-                ? RULES_FORMAT_PRESENTATION[rules.rulesFormatId].symbol
-                : ruleLabels.join(" · ")}
-            </p>
+              <span className="publicGameAvailable">{availableSide}</span>
+            </>
+          ) : (
+            <>
+              <strong>{participantNames}</strong>
+              {canRejoin && <span className="publicGameOwn">{t("ownMatch")}</span>}
+            </>
           )}
-          {entry.status === "open" ? (
-            <p className="publicGameJoinInfo">
-              <Users size={14} />
-              <span className="publicGameJoinDetails">
-                {t("host")}:{" "}
-                <PlayerIdentity
-                  name={entry.hostDisplayName ?? t("participantA")}
-                  portraitId={isPortraitId(entry.hostPortraitId) ? entry.hostPortraitId : undefined}
-                />{" "}·{" "}
-                {entry.hostSide && (
-                  <>{t("occupied")}: {t(`side.${entry.hostSide}`)} ·{" "}</>
-                )}
-              </span>
-              <span>
-                {entry.availableSide
-                  ? `${t("available")}: ${t(`side.${entry.availableSide}`)}`
-                  : lobbyT("sideRandomized")}
-              </span>
-            </p>
-          ) : null}
-          {entry.status === "open" && entry.lobbyOptions && (
-            <LobbyBadges
-              options={entry.lobbyOptions}
-              hideAccess={!needsPin}
-              spectatorsAllowed={entry.spectatorsAllowed}
-            />
-          )}
-          {resultScore ? (
-            <p className="publicGameResult">
-              <span className="publicGameResultScores">
-                {resultScore.matchPoints ? (
-                  <strong>
-                    {t("matchPoints")} {resultScore.matchPoints}
-                  </strong>
-                ) : null}
-                <span>
-                  {t("agendaPoints")} {resultScore.agendaPoints}
-                </span>
-              </span>
-              <span className="publicGameResultSeparator" aria-hidden="true">
-                {" "}
-                ·{" "}
-              </span>
-              <span className="publicGameWinner">
-                {t(winnerMessageKey(entry))}
-              </span>
-              {conclusion ? (
-                <>
-                  <span
-                    className="publicGameConclusionSeparator"
-                    aria-hidden="true"
-                  >
-                    {" "}
-                    ·{" "}
-                  </span>
-                  <span
-                    className={`publicGameConclusion ${conclusion.kind}`}
-                    title={t(`conclusion.${conclusion.kind}`)}
-                  >
-                    {viewMode === "compact"
-                      ? t(`conclusionCompact.${conclusion.kind}`)
-                      : t(`conclusion.${conclusion.kind}`)}
-                  </span>
-                </>
-              ) : null}
-            </p>
-          ) : null}
         </div>
-        <code title={entry.matchId}>{entry.matchId}</code>
-      </div>
-      <div className="publicGameFooter">
-        <span>
-          {t("updated", { date: formatTime(entry.updatedAt, locale) })}
-        </span>
-        {entry.status === "active" && entry.spectatorsAllowed === false ? (
-          <button
-            className="button"
-            type="button"
-            disabled
-            aria-label={accessT("noSpectators")}
-            title={accessT("noSpectators")}
-          >
-            <EyeOff size={15} />
-            <span className="publicGameActionLabel">
-              {accessT("noSpectators")}
-            </span>
-          </button>
-        ) : null}
         {entry.status === "open" ? (
-          <button
-            className="button primary"
-            onClick={() => onJoinOpen(entry)}
-            type="button"
-            disabled={!canJoinOpen}
-            aria-label={joinLabel}
-            title={canJoinOpen ? joinLabel : t("finishCurrentFirst")}
-          >
-            <ActionIcon size={15} />
-            <span className="publicGameActionLabel">{joinLabel}</span>
-          </button>
-        ) : canRejoin ? (
-          <>
-            <button
-              className="button primary"
-              onClick={() => onRejoin(entry)}
-              type="button"
-              disabled={rejoining}
-              aria-label={rejoining ? t("rejoining") : t("rejoin")}
-              title={rejoining ? t("rejoining") : t("rejoin")}
-            >
-              <LogIn size={15} />
-              <span className="publicGameActionLabel">
+          <div className="publicGameOpenSummary">
+            {/* Sealed preparations and matches are private by contract. A public
+                open lobby uses the constructed deck-selection flow. */}
+            <span className="publicGameAcquisition">{t("constructed")}</span>
+            {formatLabel && <span>{formatLabel}</span>}
+            <span>{matchFormat}{gameCount ? ` · ${gameCount}` : ""}</span>
+            {lobbyLabels.map((label, index) => <span key={index}>{label}</span>)}
+            {clock && <span>{matchStartPlayerClockLabel(clock, lobbyT)}</span>}
+            <span className="publicGamePoolLabel" title={cardPool}>{cardPool}</span>
+          </div>
+        ) : entry.status === "finished" ? (
+          <span className="publicGameScore" aria-label={score ? `${scoreLabel} ${score}` : undefined}
+            title={score ? `${scoreLabel} ${score}` : undefined}>{score ?? ""}</span>
+        ) : null}
+        {entry.status !== "open" && (
+          <span className="publicGameDate">{timestamp}</span>
+        )}
+        {entry.status !== "finished" && (
+          <div className="publicGameActions">
+            {entry.status === "open" ? (
+              <button className="button primary" onClick={() => onJoinOpen(entry)}
+                type="button" disabled={!canJoinOpen} aria-label={joinLabel}
+                title={canJoinOpen ? joinLabel : t("finishCurrentFirst")}>
+                <ActionIcon size={15} aria-hidden="true" />{joinLabel}
+              </button>
+            ) : canRejoin ? (
+              <button className="button primary" onClick={() => onRejoin(entry)}
+                type="button" disabled={rejoining}
+                aria-label={rejoining ? t("rejoining") : t("rejoin")}>
+                <LogIn size={15} aria-hidden="true" />
                 {rejoining ? t("rejoining") : t("rejoin")}
-              </span>
-            </button>
-            {target ? (
-              <Link
-                className="button"
-                href={target}
-                aria-label={t("action.active")}
-                title={t("action.active")}
-              >
-                <Eye size={15} />
-                <span className="publicGameActionLabel">
-                  {t("action.active")}
-                </span>
+              </button>
+            ) : target ? (
+              <Link className="button" href={target} aria-label={t("action.active")}>
+                <Eye size={15} aria-hidden="true" />{t("action.active")}
               </Link>
+            ) : entry.spectatorsAllowed === false ? (
+              <span className="publicGameNoSpectators">{accessT("noSpectators")}</span>
             ) : null}
-          </>
-        ) : target ? (
-          <Link
-            className="button primary"
-            href={target}
-            aria-label={t(`action.${entry.status}`)}
-            title={t(`action.${entry.status}`)}
-          >
-            <ActionIcon size={15} />
-            <span className="publicGameActionLabel">
-              {t(`action.${entry.status}`)}
-            </span>
-          </Link>
-        ) : null}
-        {gamebookTarget ? (
-          <a
-            className="button"
-            href={gamebookTarget}
-            aria-label={t("downloadGamebook")}
-            title={t("downloadGamebook")}
-          >
-            <Download size={15} />
-            <span className="publicGameActionLabel">
-              {t("downloadGamebook")}
-            </span>
-          </a>
-        ) : null}
+          </div>
+        )}
+        <button type="button" className="button publicGameDetailsToggle"
+          aria-label={t("details")} title={t("details")} aria-expanded={expanded}
+          aria-controls={detailsId} onClick={() => setExpanded((value) => !value)}>
+          <ChevronDown size={16} aria-hidden="true" />
+        </button>
+      </div>
+      <div className="publicGameDetails" id={detailsId} hidden={!expanded}>
+        <p className="publicGameMeta">
+          {entry.status !== "open" && <>{t(`matchMode.${entry.matchMode}`)} · </>}
+          {matchFormat}{gameCount ? ` · ${gameCount}` : ""} · {cardPool}
+        </p>
+        {entry.status === "open" && (
+          <p className="publicGameMeta">
+            {t("host")}: {hostName}
+            {entry.hostSide ? ` · ${t("occupied")}: ${t(`side.${entry.hostSide}`)}` : ""}
+            {" · "}{availableSide}
+            {lobbyLabels.length > 0 ? ` · ${lobbyLabels.join(" · ")}` : ""}
+            {entry.spectatorsAllowed === false ? ` · ${accessT("noSpectators")}` : ""}
+          </p>
+        )}
+        {rules && <p className="publicGameRules">{ruleLabels.join(" · ")}</p>}
+        {resultScore && (
+          <p className="publicGameResult">
+            <span className="publicGameResultScores">
+              {resultScore.matchPoints && <strong>{t("matchPoints")} {resultScore.matchPoints}</strong>}
+              <span>{t("agendaPoints")} {resultScore.agendaPoints}</span>
+            </span>{" · "}
+            <span className="publicGameWinner">{t(winnerMessageKey(entry))}</span>
+            {conclusion && <>{" · "}<span className={`publicGameConclusion ${conclusion.kind}`}>{t(`conclusion.${conclusion.kind}`)}</span></>}
+          </p>
+        )}
+        <div className="publicGameDetailsFooter">
+          <span>{t("updated", { date: timestamp })}</span>
+          <code title={entry.matchId}>{entry.matchId}</code>
+          {entry.status === "finished" && target && (
+            <Link className="button primary" href={target} aria-label={t("action.finished")}>
+              <History size={15} aria-hidden="true" />{t("action.finished")}
+            </Link>
+          )}
+          {gamebookTarget && (
+            <a className="button" href={gamebookTarget} aria-label={t("downloadGamebook")}>
+              <Download size={15} aria-hidden="true" />{t("downloadGamebook")}
+            </a>
+          )}
+        </div>
       </div>
     </article>
   );

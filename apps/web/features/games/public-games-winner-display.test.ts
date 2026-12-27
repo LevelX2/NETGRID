@@ -23,7 +23,7 @@ function elements(node: DefaultTreeAdapterTypes.Node): DefaultTreeAdapterTypes.E
 function render(entry = finished) {
   return elements(parseFragment(renderToStaticMarkup(createElement(IntlProvider, {
     messages: de, locale: "de", timeZone: "UTC", children: createElement(PublicGamesPanel, {
-      settings: { kind: "all", filter: "all", viewMode: "detailed" }, onSettings: () => {}, matches: [entry],
+      settings: { kind: "all", filter: "all", collapsedStatuses: [] }, onSettings: () => {}, matches: [entry],
       loading: false, error: "", updatedAt: null, canJoinOpen: true,
       rejoinableMatchIds: [], rejoiningMatchId: null, onRefresh: () => {}, onJoinOpen: () => {}, onRejoin: () => {},
     }),
@@ -49,22 +49,10 @@ describe("public games winner display contract", () => {
     expect(segments[1]).toContain(de.Games.public.winner);
   });
 
-  it("keeps a static winner signal while respecting reduced motion", () => {
-    // Static styling evidence only: the accessible winner text is checked above.
+  it("keeps a static winner signal rather than animating compact result rows", () => {
     const winner = globalStyles.match(/\.publicGameParticipant\.winner\s*\{([^}]*)\}/s)?.[1];
     expect(winner).toMatch(/(?:border-color|background(?:-color)?|box-shadow|outline(?:-color)?):\s*[^;]+;/);
-    const reduced = globalStyles.match(/@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.publicGameParticipant\.winner::after\s*\{([^}]*)\}/s)?.[1];
-    expect(reduced).toMatch(/display:\s*none;/);
-    expect(reduced).toMatch(/animation:\s*none;/);
-  });
-
-  it("keeps compact rows height-stable without the winner animation", () => {
-    const card = globalStyles.match(/\.publicGameCard\.compact\s*\{([^}]*)\}/s)?.[1];
-    expect(card).toMatch(/(?:^|;)\s*height:\s*38px;/);
-    expect(card).toMatch(/max-height:\s*38px;/);
-    expect(card).toMatch(/overflow:\s*hidden;/);
-    const animation = globalStyles.match(/\.publicGameCard\.compact \.publicGameParticipant\.winner::after\s*\{([^}]*)\}/s)?.[1];
-    expect(animation).toMatch(/display:\s*none;/);
-    expect(animation).toMatch(/animation:\s*none;/);
+    expect(winner).not.toMatch(/animation:/);
+    expect(globalStyles).not.toMatch(/@keyframes publicGameWinnerShine/);
   });
 });

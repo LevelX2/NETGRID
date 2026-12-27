@@ -4,7 +4,7 @@ import en from "../../apps/web/messages/en.json" with { type: "json" };
 import fr from "../../apps/web/messages/fr.json" with { type: "json" };
 import { BASE_URL, openApp } from "./helpers/match-flow";
 
-test("Spieleliste behält Spielart, Status und Ansicht beim Aktualisieren und Reiterwechsel", async ({
+test("Spieleliste behält Teilnehmerfilter, Status und eingeklappte Gruppen beim Aktualisieren und Reiterwechsel", async ({
   page,
 }) => {
   await openApp(page);
@@ -14,21 +14,17 @@ test("Spieleliste behält Spielart, Status und Ansicht beim Aktualisieren und Re
   });
   const panel = page.getByTestId("public-games-panel");
   const kind = panel.getByRole("combobox");
-  const active = panel.getByRole("button", {
-    name: de.Games.public.filter.active,
-  });
-  const compact = panel.getByRole("button", {
-    name: de.Games.public.view.compact,
-  });
+  const active = panel.getByTestId("public-games-filter-active");
+  const activeGroup = panel.getByTestId("public-games-group-active");
   await games.click();
-  await expect(kind).toHaveValue("human_vs_human");
-  await kind.selectOption("all");
+  await expect(kind).toHaveValue("all");
+  await kind.selectOption("mixed");
   await active.click();
-  await compact.click();
+  await activeGroup.click();
   const checkSelection = async () => {
-    await expect(kind).toHaveValue("all");
+    await expect(kind).toHaveValue("mixed");
     await expect(active).toHaveAttribute("aria-pressed", "true");
-    await expect(compact).toHaveAttribute("aria-pressed", "true");
+    await expect(activeGroup).toHaveAttribute("aria-expanded", "false");
   };
   for (let i = 0; i < 2; i++) {
     const refreshed = page.waitForResponse((response) => {
@@ -118,8 +114,34 @@ test("PIN before deck choice, matching standard decks and lobby reconnect", asyn
     const card = guest
       .locator(".publicGameCard.open")
       .filter({ hasText: "Revised Constructed" });
-    await expect(card).toContainText(de.MatchStart.lobby.trace.classic);
-    await expect(card).toContainText("Kulanz je Aktion");
+    await guest.setViewportSize({ width: 1600, height: 900 });
+    const details = card.locator(".publicGameDetails");
+    const toggle = card.getByRole("button", { name: de.Games.public.details });
+    await expect(details).toBeHidden();
+    await expect(card.locator(".publicGameOpenSummary")).toContainText("Revised Constructed");
+    await expect(card.locator(".publicGameOpenSummary")).toContainText("Kulanz je Aktion");
+    const dimensions = await card.evaluate((element) => {
+      const row = element.querySelector(".publicGameRow")!;
+      const action = element.querySelector(".publicGameActions .button")!;
+      const summary = element.querySelector(".publicGameOpenSummary")!;
+      return {
+        row: row.getBoundingClientRect().height,
+        action: action.getBoundingClientRect().height,
+        sameLine: Math.abs(action.getBoundingClientRect().top + action.getBoundingClientRect().height / 2 -
+          (summary.getBoundingClientRect().top + summary.getBoundingClientRect().height / 2)) <= 2,
+      };
+    });
+    expect(dimensions.sameLine).toBe(true);
+    expect(dimensions.row).toBeLessThanOrEqual(dimensions.action + 6);
+    await guest.setViewportSize({ width: 390, height: 844 });
+    await expect(card.locator(".publicGameOpenSummary")).toBeVisible();
+    await expect(card.getByRole("button", { name: de.MatchStart.access.joinPin })).toBeVisible();
+    expect(await card.evaluate((element) => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
+    await toggle.click();
+    await expect(details).toBeVisible();
+    await expect(details).toContainText(de.MatchStart.lobby.trace.classic);
+    await expect(details).toContainText("Kulanz je Aktion");
+    await guest.setViewportSize({ width: 1280, height: 900 });
     await card
       .getByRole("button", { name: de.MatchStart.access.joinPin })
       .click();

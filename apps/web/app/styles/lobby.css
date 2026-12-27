@@ -392,10 +392,6 @@
   .lobbyCountdownDigit {
     animation: none;
   }
-  .publicGameParticipant.winner::after {
-    display: none;
-    animation: none;
-  }
 }
 
 .matchStartLogoOverlay {

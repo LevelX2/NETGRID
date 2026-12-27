@@ -1286,7 +1286,15 @@
       "rejoining": "Reprise du jeu…",
       "rejoin": "Reprendre le jeu",
       "downloadGamebook": "Télécharger le livre de jeu",
-      "kind": "Type de partie"
+      "kind": "Participants",
+      "group": {
+        "open": "Parties ouvertes",
+        "active": "Parties en cours",
+        "finished": "Parties terminées"
+      },
+      "details": "Détails de la partie",
+      "ownMatch": "Votre partie",
+      "constructed": "Constructed"
     },
     "recent": {
       "title": "Mes parties",

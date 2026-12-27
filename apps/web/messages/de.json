@@ -1286,7 +1286,15 @@
       "rejoining": "Spiel wird fortgesetzt …",
       "rejoin": "Spiel fortsetzen",
       "downloadGamebook": "Spielprotokoll herunterladen",
-      "kind": "Spielart"
+      "kind": "Teilnehmer",
+      "group": {
+        "open": "Offene Spiele",
+        "active": "Laufende Spiele",
+        "finished": "Abgeschlossene Spiele"
+      },
+      "details": "Spieldetails",
+      "ownMatch": "Deine Partie",
+      "constructed": "Constructed"
     },
     "recent": {
       "title": "Meine Spiele",

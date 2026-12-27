@@ -394,28 +394,6 @@
     width: 100%;
   }
 
-  .publicGamesHeader,
-  .publicGameMain,
-  .publicGameFooter {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-  .publicGameFooter .button {
-    justify-content: center;
-    width: 100%;
-  }
-
-  .publicGameCard.compact .publicGameMain,
-  .publicGameCard.compact .publicGameFooter {
-    align-items: center;
-    flex-direction: row;
-  }
-
-  .publicGameCard.compact .publicGameFooter .button {
-    width: 28px;
-  }
-
   .setup.v07Entry::before {
     background-position: 64% center;
   }

@@ -18,7 +18,7 @@ describe.each([{ locale: "de", messages: de }, { locale: "en", messages: en }, {
   function publicPanel(error: string, matches: Parameters<typeof PublicGamesPanel>[0]["matches"] = []) {
     return renderToStaticMarkup(createElement(IntlProvider, {
       locale, messages, timeZone: "UTC", children: createElement(PublicGamesPanel, {
-        settings: { kind: "all", filter: "all", viewMode: "detailed" }, onSettings() {},
+        settings: { kind: "all", filter: "all", collapsedStatuses: [] }, onSettings() {},
         matches, loading: false, error, updatedAt: "2026-12-25T18:00:00Z",
         canJoinOpen: true, rejoinableMatchIds: matches.map(m => m.matchId), rejoiningMatchId: null,
         onRefresh() {}, onJoinOpen() {}, onRejoin() {},
