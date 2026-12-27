@@ -746,6 +746,19 @@ describe.each(Object.keys(locales) as Locale[])(
       }
     });
 
+    it("shows the localized Pattel Antibody source with and without installed breakers", () => {
+      const cards = listPublicCardViews();
+      const source = testCardTitle(126, locale);
+      for (const side of ["corp", "runner"] as const) {
+        const ui = presentation(cards, locale, side);
+        for (const id of [421, 422]) {
+          const { event } = example(id);
+          const items = formatChronicleEffectItems(event, side, ui.cardPresentationsById, ui.translate);
+          expect(items).toMatchObject([{ title: expect.stringContaining(source) }]);
+        }
+      }
+    });
+
     it("binds the counter amount to the affected breakers and the public source", () => {
       const { event } = example(421);
       const effect = { ...event.publicPayload.resolvedEffects![0]!, addedCounterAmount: 6,

@@ -114,7 +114,6 @@ describe("Proteus French presentation", () => {
       [196, [fr[259], fr[260]]],
       [206, [fr[268], fr[269]]],
       [210, [fr[272], fr[273]]],
-      [126, [details.pattelTargets]],
       [147, [details.freeAccessTrash]],
       [148, [details.highlighterAccess]],
       [144, [formats.rules.revised_constructed]],
