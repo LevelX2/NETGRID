@@ -50,12 +50,12 @@ export function nativeRunnerAuditState() {
   expect(validateGameState(state).ok).toBe(true);
   return state;
 }
-export function nativeRunnerAuditFrame(state = nativeRunnerAuditState()) {
+export function nativeRunnerAuditFrame(state = nativeRunnerAuditState(), deck = auditRunnerDeck) {
   const input = buildAiDecisionInput(state, "runner", {
     ownDeckSnapshot: {
       side: "runner",
       deckSnapshotId: "runner-plan-audit",
-      cards: auditRunnerDeck.cards.map((c) => ({
+      cards: deck.cards.map((c) => ({
         cardId: c.id,
         quantity: c.quantity,
       })),

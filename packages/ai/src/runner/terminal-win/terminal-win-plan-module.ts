@@ -1,3 +1,4 @@
+import { matchesPublicityProof } from "./terminal-win-publicity";
 import { runnerCanForceEmptyCorpDraw } from "./terminal-win-mandatory-draw";
 import { currentRunnerLicenseEncounterVictory } from "../../actions/runner-license-encounter-break-facts";
 import { currentRunnerLicenseRdDeckPressure } from "../../actions/runner-license-rd-deck-pressure-facts";
@@ -52,11 +53,14 @@ export function createRunnerTerminalWinModule(): PlanModule {
     },
     materialize: (instance, _assessment, context) => {
       const current = instance.moduleState as TerminalWinState;
+      const publicity =
+        current.signal.terminalCondition === "runner_immediate_bad_publicity";
       const forcesCorpMandatoryDraw =
         current.signal.terminalCondition === "corp_empty_rd_mandatory_draw";
       return {
         step: {
           stepId: `${instance.instanceId}:force_terminal`,
+          ...(publicity ? { endsGame: true } : {}),
           capability: {
             capabilityId: forcesCorpMandatoryDraw
               ? "force_corp_mandatory_draw_deckout"
@@ -65,7 +69,9 @@ export function createRunnerTerminalWinModule(): PlanModule {
                 : current.signal.terminalCondition ===
                     "licensed_encounter_victory"
                   ? "licensed_encounter_victory"
-                  : "convert_immediate_runner_agenda_point",
+                  : publicity
+                    ? "convert_immediate_runner_bad_publicity"
+                    : "convert_immediate_runner_agenda_point",
             semanticActionTypes: current.signal.semanticActionTypes,
           },
           purpose: forcesCorpMandatoryDraw
@@ -75,7 +81,9 @@ export function createRunnerTerminalWinModule(): PlanModule {
               : current.signal.terminalCondition ===
                   "licensed_encounter_victory"
                 ? "Trade the exact future action for a witnessed current-turn agenda victory."
-                : "Resolve the exact legal action that immediately reaches the Runner agenda-point threshold.",
+                : publicity
+                  ? "Reach the Corp Bad Publicity loss threshold before simultaneous flatline."
+                  : "Resolve the exact legal action that immediately reaches the Runner agenda-point threshold.",
         },
         candidates: terminalWinCandidates(context, current.signal),
         ...(forcesCorpMandatoryDraw
@@ -111,6 +119,8 @@ function terminalWinCandidates(
         )
       )
         return false;
+      if (signal.terminalCondition === "runner_immediate_bad_publicity")
+        return matchesPublicityProof(context.input, candidate, signal.proof);
       if (signal.terminalCondition === "corp_empty_rd_mandatory_draw") {
         return (
           runnerCanForceEmptyCorpDraw(context.input) &&
@@ -148,7 +158,8 @@ function terminalWinCandidates(
     .map((candidate) => ({
       candidate,
       stepValue:
-        signal.terminalCondition === "runner_immediate_agenda_point"
+        signal.terminalCondition === "runner_immediate_agenda_point" ||
+        signal.terminalCondition === "runner_immediate_bad_publicity"
           ? 10_000
           : signal.terminalCondition === "licensed_rd_last_card"
             ? 9_000

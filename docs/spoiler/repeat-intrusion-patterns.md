@@ -4,7 +4,7 @@
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
-**Spielbar** kennzeichnet die NETGRID-Fassung mit CardSpec. **Nur Quelle** kennzeichnet die [noch nicht umgesetzten Karten](../runbooks/imported-expansion-cards.md). Ihre deutschen Titel und Regeln sind Übersetzungen für diese Liste. Die englischen Texte und Werte stammen aus den Original-PDFs.
+Alle 154 Karten sind [spielbar](../runbooks/imported-expansion-cards.md). Die verlinkten CardSpecs führen die NETGRID-Regeltexte. Die PDF-Angaben bezeichnen die Position im Original.
 
 **[Korp (77)](#korp)** · [Agenda (11)](#agenda) · [ICE (33)](#ice) · [Operation (12)](#operation) · [Node (13)](#node) · [Upgrade (8)](#upgrade)
 

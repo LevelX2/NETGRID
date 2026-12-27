@@ -7,6 +7,7 @@ Wiederholbare lokale Betriebs-, Diagnose-, Wartungs- und Arbeitsabläufe.
 - [Account-Alpha betreiben](account-alpha-operations.md)
 - [Vorlagen für Impressum, Datenschutzerklärung und Nutzungsbedingungen](datenschutz-vorlage.md)
 - [Lokale NETGRID-Daten übertragen](netgrid-local-transfer.md)
+- [Chrysalid Matrix und Repeat Intrusion Patterns](imported-expansion-cards.md) – Kartenquellen, Regelanschlüsse und Bildzuordnung.
 - [NETGRID-Bilder im Arbeitsbereich bereitstellen](card-asset-workspaces.md) – Spiel, Studio und Bildproduktion.
 - [NETGRID-Bildbestand sichern und prüfen](netgrid-asset-migration.md) – Rücksicherung und Abnahme der Paketumstellung.
 - [Kartenbild-Veröffentlichung vorbereiten und unabhängig abrufen](card-asset-publication.md) – lokale Kandidaten und getrennte, freigabepflichtige Kontoschritte.

@@ -444,6 +444,11 @@ export function runnerActionDispositions(
       continue;
     }
     if (runnerStrategicExchangeRequiresBoundParent(candidate)) {
+      // Only a current terminal proof can own this damage outside funding.
+      if (domain.terminalWins?.some(
+        (signal) => signal.terminalCondition === "runner_immediate_bad_publicity" &&
+          signal.proof.actionId === candidate.actionId,
+      )) continue;
       if (!boundStrategicExchangeFundingActionIds.has(candidate.actionId)) {
         add(
           candidate.actionId,

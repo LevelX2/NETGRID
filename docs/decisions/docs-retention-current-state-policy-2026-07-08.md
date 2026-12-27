@@ -2,7 +2,7 @@
 
 Status: `accepted_current`
 Ursprüngliche Entscheidung: 2026-07-08
-Fortgeschriebener Stand: 2026-12-02
+Fortgeschriebener Stand: 2026-12-27
 Primärer Agent: `release-implementation-agent`
 
 ## Zweck
@@ -19,6 +19,34 @@ Der Arbeitsbaum dokumentiert den aktuellen Projektzustand, nicht seine vollstän
 4. Erledigte Activities sind kein dauerhaftes Archiv. Nach Ergebnisübertragung und Referenzprüfung dürfen sie gelöscht werden.
 5. Reviews bleiben nur solange versioniert, wie sie eine konkrete aktuelle Gate-, Contract-, Decision-, Removal-Condition- oder Statusfunktion besitzen.
 6. Große generierte Rohreports bleiben nur im Repository, wenn Code, Tests, Gates oder Scripts sie tatsächlich konsumieren.
+
+## Fachliche Abschlussdokumentation
+
+Beim Abschluss eines größeren Bereichs, eines Moduls oder einer Funktion
+entsteht eine zusammenhängende Beschreibung des erreichten Zustands.
+Bei einem vorläufigen Abschluss kenntlich machen, welche Grenzen noch gelten
+und welche Entscheidungen offen sind. Bei der nächsten Änderung dieselbe
+Seite fortschreiben. Eine geeignete bestehende Seite hat Vorrang vor einem
+zusätzlichen Abschlussdokument. Die Beschreibung darf auf Englisch stehen.
+
+Leserinnen und Leser sollen danach drei Fragen beantworten können.
+
+- Welches Problem löst der Bereich und warum folgt er diesem Entwurf?
+  Die tragenden Prinzipien und die wichtigsten Abwägungen erklären.
+- Wie greifen die Teile zusammen? Einen typischen Anwendungsfall von der
+  Eingabe bis zum Ergebnis verfolgen und Zuständigkeiten sowie Schnittstellen
+  an den entscheidenden Stellen zeigen.
+- Was muss bei Betrieb und Änderungen erhalten bleiben? Verlässliche
+  Erkenntnisse, Fehlerverhalten und fachliche Grenzen festhalten. Für
+  konkrete Befehle und verbindliche Einzelheiten auf die zuständigen
+  Runbooks, Verträge und ausführbaren Prüfungen verweisen.
+
+Die Beschreibung muss ohne alte Aufgabenlisten, Chatverläufe oder
+Prüfprotokolle verständlich sein. Was aus einer Untersuchung dauerhaft
+wichtig ist, als Erkenntnis einarbeiten. Zeitliche Abläufe und Zwischenstände
+bleiben in Git. Benötigte Freigabe- und Wiederherstellungsnachweise bleiben
+an ihrem vorgesehenen Ort. Die Regeln für ihre Aufbewahrung und die
+Freigabe einer Löschung gelten weiterhin.
 
 ## `keep`
 

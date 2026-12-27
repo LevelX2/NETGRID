@@ -1,6 +1,6 @@
-# Kartenbilder lokal synchronisieren und unabhängig prüfen (Schritt 5)
+# Kartenbilder lokal synchronisieren und unabhängig prüfen
 
-Der gewöhnliche, versioniert gebundene [Bezug in Schritt 8a](card-asset-delivery.md)
+Der gewöhnliche, versioniert gebundene [Bezug](card-asset-delivery.md)
 fordert nur fehlende Archive an. Die hier beschriebenen direkten
 Sync-/Verify-Aufrufe bleiben ausdrücklich lokal und netzfrei.
 
@@ -46,7 +46,7 @@ automatische Ersatzquelle. Mit `verifyFiles:false` ist ein reiner
 Manifestabgleich möglich; nicht deklarierte Größen/Maße bleiben dort
 unbekannt, bis die Originalbytes gemessen sind.
 
-Der [Paketbau Schritt 4](card-asset-packages.md) bleibt für Spielbilder
+Der [Paketbau](card-asset-packages.md) bleibt für Spielbilder
 (`--kind game`, Standard) unverändert. Produktionspakete haben das
 eigene Schema `netgrid-card-production-package-index-v1`, eigene Draft-Tags
 und Vorgängerindizes. Inhaltseinträge heißen `sha256/<hash>.asset`; Format,

@@ -883,7 +883,10 @@ function offersForHeads(params: {
         params.input,
         record.route.instance.moduleState,
       ) ??
-      boundCurrentStepProjection(params.input, candidate);
+      boundCurrentStepProjection(params.input, candidate, undefined, {
+        terminalWin: record.route.step.endsGame === true &&
+          record.route.instance.moduleId === "runner.secure_terminal_win",
+      });
     const dependencyVariants =
       record.dependencyCandidateIds.length > 0
         ? [record.dependencyCandidateIds]

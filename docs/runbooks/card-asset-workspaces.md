@@ -60,8 +60,10 @@ Paketbezug
 `corepack pnpm assets:prepare full` und dann `corepack pnpm assets:docs`
 ausführen. Die verknüpften Markdown-Dateien und Galerien unter
 `output/card-asset-docs/` am gleichen relativen Pfad öffnen, etwa
-`docs/ui-designsets/corporation-agendas/gallery.html`. Nach einem
-Bildwechsel die Vorschau neu erzeugen.
+`docs/ui-designsets/corporation-agendas/gallery.html` oder die
+[Erweiterungsgalerie](../set-design/expansion-gallery.md) unter
+`docs/set-design/expansion-gallery.md`. Nach einem Bildwechsel die Vorschau
+neu erzeugen.
 
 Es entstehen nur lokale Textkopien. Die HTML-Galerien und die Verweise auf
 generierte Vollkarten in den Setdesign-Dokumenten zeigen die aktuelle

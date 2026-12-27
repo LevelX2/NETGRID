@@ -119,6 +119,10 @@ describe("match ECFE3CE Broker portfolio checkpoints", () => {
       costs: [],
     });
     expect(before.runnerTurnFlags?.bonusRunPending).toBe(true);
+    expect(applied.event.publicPayload.bonusRunDecline).toEqual({
+      sourceDefinitionId: 288,
+      afterRun: true,
+    });
     expect(after.runnerTurnFlags?.bonusRunPending).toBe(false);
     expect(after.runner.clicks).toBe(before.runner.clicks);
     expect(after.runner.credits).toBe(before.runner.credits);

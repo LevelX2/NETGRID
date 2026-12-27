@@ -32,14 +32,18 @@ Entscheidungen.
 
 ### Phase 2 – Strategische Informationen in der KI nutzen
 
-Für Runner und Korp prüfen wir je Siegweg, wo der heutigen KI Wissen über
-die Liste fehlt und wo sie Schwierigkeiten mit der Zugentscheidung oder
-der mehrzügigen Planung hat. Wir erproben zunächst, was die bestehende
-Planung mit den zusätzlichen Informationen erreicht. Eine Erweiterung der
-Planung braucht einen eigenen Auftrag und einen gesonderten Nutzennachweis.
-Die Umstellung kann für jede KI unabhängig erfolgen. Vergleiche an gleichen
-Spielsituationen müssen zeigen, ob bisherige Fähigkeiten erhalten bleiben.
-Die bisherigen Auswertungen bleiben während der Umstellung verfügbar.
+Der [Arbeitsplan für Phase 2](projekt-first-blood-phase-2.md) führt
+FB-07 bis FB-14 mit Voraussetzungen und Abnahmekriterien. Der erste
+Abschnitt behandelt den sofortigen Sieg des Runners. Die getrennte
+[Diagnose in FB-07](first-blood-fb-07.md) ist abgeschlossen.
+[FB-08 und die erste Abnahme in FB-14](first-blood-fb-08-fb-14.md)
+sind lokal in `main` integriert. Hier halten wir an.
+
+Je Siegweg unterscheiden wir unmittelbare Wirkung, Aktionsfolge im
+laufenden Zug, fehlendes Wissen über die eigene Liste und Planung über
+den Gegnerzug. Über jede Erweiterung entscheiden wir anhand ihres
+zusätzlichen Nutzens. Die Umstellung kann je KI getrennt erfolgen.
+Die bisherigen Auswertungen bleiben währenddessen verfügbar.
 
 ### Phase 3 – Strategische Deckanalyse vereinheitlichen
 
@@ -99,7 +103,7 @@ sie jetzt für die Verteidigung ausgibt, hängt vom erwarteten Zeitfenster
 und der aktuellen Bedrohung ab. Ein bereits vorhandener Tag kann die
 Vorbereitung verkürzen.
 
-Als ersten Ansatz für Phase 2 prüfen wir, ob die KI vom angestrebten
+Bei einer belegten Lücke über den Gegnerzug prüfen wir, ob die KI vom angestrebten
 Zustand aus rückwärts den nächsten erreichbaren Zwischenschritt ableiten
 und nach jeder relevanten Änderung neu bewerten kann. Das soll auch mit
 veränderten Listen funktionieren, ohne für jedes Deck eine Zugfolge
@@ -138,13 +142,14 @@ Listen erfüllen mit ihren Gegenproben alle 18 Pflichtgruppen.
 278 Profilvergleiche und 25 Entscheidungspaare einschließlich
 Wiederaufnahme und Replay zeigen keine Verhaltensänderung.
 Der [Abgleich der Anleitungen](first-blood-fb-06.md#abgleich-mit-den-139-anleitungen)
-grenzt offene Muster wie Schlaghund ein. Die spielende KI verwendet
-weiterhin ihre bisherige Planung. Phase 2 beginnt mit einem eigenen Auftrag.
+grenzt offene Muster wie Schlaghund ein. Der [Plan für Phase 2](projekt-first-blood-phase-2.md)
+trennt den geprüften Sofortsieg von der noch offenen Frage nach
+zusätzlichem Deckwissen.
 
-Der [Runner-Versuch zu Schlechter Publicity](#erster-runner-versuch)
-ist die erste Empfehlung für einen eigenen Folgeauftrag. Weder er noch
-die [Stellungsbewertung von Meister](../ai/projekt-meister.md#phase-e--lernen)
-sind Voraussetzungen für die Abnahme.
+[FB-07](first-blood-fb-07.md) belegt den fehlenden Gewinnvorschlag
+beim Runner und die technische Grenze von Maestros Vergleich bei der Korp.
+Beide Befunde sind unabhängig von der
+[Stellungsbewertung von Meister](../ai/projekt-meister.md#phase-e--lernen).
 
 Die Reviews zu Spielstärke sowie Architektur und Abschluss liegen mit den
 Gegenproben und dem Abgleich mit Claude lokal unter
@@ -918,97 +923,38 @@ spielenden KI, eine eigene Steuerung pro Deck, automatische Deckumbauten,
 Spielstärkenoten und neue Messreihen. Die Entscheidung über spätere
 Verhaltensänderungen folgt erst aus den Ergebnissen.
 
-### Möglicher Einstieg in Phase 2
+### Erster Abschnitt von Phase 2
 
-Den [unmittelbaren Publicity-Sieg des Runners](#erster-runner-versuch)
-zuerst untersuchen. Für die Korp bietet sich ein getrennter Versuch mit
-dem Markertransfer an. Die Ergebnisse beider Seiten unabhängig beurteilen.
-
-Ausgangspunkt ist eine konkrete Fehlentscheidung. Zuerst klären, ob der
-zuständige Plan eine legale Möglichkeit auslässt, ihre Wirkung falsch
-bewertet oder eine Information aus der Liste benötigt. Der übersehene
-Sieg mit Faked Hit belegt für sich noch keinen Bedarf an Deckwissen.
-Genügen die Fakten der Stellung, ist die Ursache im zuständigen Plan zu
-untersuchen.
-
-Für längerfristige Ziele zuerst die vorhandene
-[Zug- und Kampagnenplanung](../ai/turn-campaign-planner.md#4-fortsetzungswert-mehrzügiger-kampagnen)
-prüfen. Welche Zwischenziele und Reserven kann sie bereits über einen
-Zugwechsel verfolgen? Welche Spielweise deckt der zuständige Plan ab?
-Für Bad Publicity verlangt der
-[Runner-Planungsvertrag](../ai/runner-plan-contracts.md#L682) vor einer
-produktiven Freigabe einen eigenen Vertrag oder einen ausdrücklich
-definierten Modus. Eine Direktive aus FB-03 schließt diese Lücke allein
-nicht.
-
-Den Nutzen in zwei getrennten Vergleichen ermitteln.
-
-1. **Zusätzliches Deckwissen.** Bei gleicher Planung nur die Information
-   aus der eigenen Liste variieren. Festhalten, welche Entscheidung sich
-   dadurch verbessert und wo die bisherige Planung bereits ausreicht.
-2. **Mehrzügige Planung.** Bleibt ein belegtes Problem beim Aufbau
-   bestehen, in einem gesonderten Versuch das Deckwissen konstant halten
-   und nur die Planung ändern. Vor der fertigen Kombination beginnen.
-   Prüfen, ob die KI bei echter Wahl heute Mittel bindet, sie nach dem
-   Gegnerzug und bei Wiederaufnahme sinnvoll einsetzt und im Gegenfall
-   wieder freigibt. Fortschritt am verbleibenden Bedarf und an der
-   erreichten Wirkung messen. Das Befolgen einer Direktive genügt dafür
-   allein nicht.
-
-**Beispiel für den ersten Vergleich mit Maestro**
-
-Zwei Lagen mit gleicher Hand, gleichen Mitteln und denselben legalen
-Angeboten wählen. Nur eine der beiden eigenen Listen enthält einen
-relevanten Partner oder Ersatz außerhalb der Hand. Zum
-Beispiel kann ein Marker auf Vapor Ops je nach späterem Transferziel
-unterschiedlich wertvoll sein. Zuerst prüfen, was Maestro bereits erkennt.
-Dann jede Lage mit und ohne das fehlende Merkmal aus der serverseitig
-gebundenen eigenen Liste vergleichen. Anzeige und Warnstatus bleiben
-außerhalb der KI. Im Gegenfall muss die Übertragung oder Auszahlung legal
-bleiben, während eine knappe Reserve die Abwägung verändert.
-
-Den ersten abweichenden Plan, die Mittelbindung und die tatsächliche
-Wirkung festhalten. Oldboy und Runner dienen bei einem reinen
-Maestro-Versuch als unveränderte Kontrollen. Ohne nachgewiesenen
-Zusatznutzen bleibt die bisherige Bewertung bestehen.
+Die [Reviewentscheidungen](first-blood-phase-2-review.md) begründen
+den [ersten Abschnitt](projekt-first-blood-phase-2.md#reihenfolge-und-abhängigkeiten).
+[FB-07](first-blood-fb-07.md) grenzt beim [Runner](#erster-runner-versuch)
+den verpassten Abschluss ein und stellt den direkten Versuch FB-11 zurück.
+Der gemeinsame Wertungsplan wählte bei Vapor Ops den Transfer. In den
+geprüften Lagen erhielt Maestros eigener Vergleich nur eine Option.
+Die direkte Vorschau deckte weder Auszahlung noch Transfer ab. Ohne
+zwei bewertete Möglichkeiten bleibt der Nutzen zusätzlichen Deckwissens
+für diesen Vergleich offen.
 
 Die [B2-Partien von Meister](../ai/projekt-meister.md#befund-der-80-starts)
 eignen sich nur eingeschränkt für diese Frage. Erst die nachträgliche
 Analyse mit FB-03 ergab Phasenhinweise für zwei von acht Korp-Listen
 und keine der vier Runner-Listen. Alle fünf Siegerwechsel lagen auf
-anderen Listen. Für eine spätere Prüfung die passende Fähigkeit und
-einen unterscheidenden Gegenfall gezielt auswählen.
-
-Die Engine liefert weiterhin die legalen Aktionen. Ein belegter Zweck
-könnte der Planung helfen, eine Verwendung überhaupt in Betracht zu ziehen.
-Welchen Wert sie jetzt hat, entscheidet die KI im Vergleich mit den
-Alternativen. Dabei dürfen Karten-Hint und Deckrolle denselben Vorteil
-nur einmal einbringen. Eine als nützlich erkannte Karte erhält weder
-einen pauschalen Bonus noch den Auftrag, sie immer auszuspielen.
+anderen Listen.
 
 ### Erster Runner-Versuch
 
-Den [Publicity-Befund](#schlechte-publicity-im-decklabor)
-in drei getrennten Schritten prüfen. Die acht bekannten Listen sind
-Entwicklungsfälle. Sie ersetzen keine unabhängige Abnahme.
+Die [acht bekannten Publicity-Listen](#schlechte-publicity-im-decklabor)
+dienen der Entwicklung. Die [Abschlussfälle in FB-08](projekt-first-blood-phase-2.md#fb-08--runner-gewinnt-jetzt)
+prüfen den siebten Punkt, die drohende Flatline und mögliche Prävention.
+Die erste [Einzelabnahme](projekt-first-blood-phase-2.md#fb-14--abnahme-und-übergabe)
+betrifft allein den Sofortsieg. Aufbau und Übergang bleiben offen.
 
-1. **Sofortigen Sieg wählen.** Die Fixer-Stellungen mit sechs Punkten,
-   fünf Credits, einem Klick, einer oder drei Handkarten und ohne Abwehr
-   auf beiden geprüften Stufen nachstellen. Erst das legale Angebot, dann
-   die freie Wahl und die tatsächliche Gutschrift prüfen. Bei fünf Punkten
-   und nur Faked Hit auf der Hand muss die KI die drohende Flatline
-   erkennen. Bei [Department of Plausible Deniability](../card-rules/runner-bad-publicity.md)
-   Rezzen und tatsächliche Prävention getrennt prüfen. Identische
-   Runner-Sichten dürfen keine verdeckte Abwehr verraten.
-2. **Zusatzwissen prüfen.** Für den Aufbau ab null die Planung unverändert lassen
-   und nur Wissen über Quellen, Kosten, Partner und Ersatz aus der eigenen
-   Liste variieren. Die sechs Faked-Hit-Listen gegen die beiden TRQ-17-Wege
-   abgrenzen. Festhalten, welche Reserven und Zwischenziele sich dadurch
-   verbessern. Ohne Zusatznutzen bleibt die Anbindung aus.
-3. **Planung nur bei verbleibender Lücke erweitern.** Bei gleichem
-   Deckwissen die Wahl vor und nach einem Gegnerzug und nach Wiederaufnahme
-   vergleichen. Auf verbrauchte Connections, fehlende Finanzierung,
-   drohende Flatline und einen besseren alternativen Siegweg reagieren.
-   Den tatsächlichen Beitrag zum Siegweg und die rechtzeitige Freigabe
-   unnötiger Reserven prüfen. Für den produktiven Einsatz gilt der
-   [Runner-Planungsvertrag](../ai/runner-plan-contracts.md#L682).
+Erst danach entscheiden wir für jede weitere Fähigkeit, ob der
+zuständige Plan schon im eigenen Zug eine Aktionsfolge auslässt, ein
+Merkmal der Liste benötigt oder ein Ziel über den Gegnerzug verliert.
+Der [Vergleich bei gleichem Planverfahren](projekt-first-blood-phase-2.md#vergleich-für-zusätzliches-deckwissen)
+isoliert den Nutzen des Wissens. Bei festem Wissen prüfen wir, ob das
+[Zwischenziel](projekt-first-blood-phase-2.md#wann-sich-ein-gespeichertes-zwischenziel-lohnt)
+neu berechnet werden kann. Eine Karte kann zu einem belegten Zweck
+nützlich sein. Die Wahl bleibt beim zuständigen Plan, der Nutzen aus
+Karten-Hint und Deckrolle zählt nur einmal.

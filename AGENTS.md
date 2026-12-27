@@ -38,11 +38,23 @@ Bei Konflikten führen aktuelle Verträge, Code und ausführbare Gates.
   `docs/architecture/card-rules/card-authoring-sources.json`. Die zur Phase
   passenden Originalquellen lesen; Regeln und Werte führen die aktuellen
   CardSpecs, Rahmen und Satz die dort benannten gemeinsamen Renderquellen.
+- Für Bildverwaltung und Paketgrenzen die [Übersicht der Kartenbilder](docs/architecture/card-images/README.md) verwenden.
 - Neue Bildfamilien in `scripts/card-image-manifests.json` deklarieren und
   gemäß [Bildvertrag](docs/architecture/card-asset-retention-2026-07-10.md)
   mit `corepack pnpm assets:render <Bildfamilie>` erzeugen, prüfen und einbinden.
   Nach separater Produktion `corepack pnpm assets:activate` verwenden.
   Keine manuellen Bildmanifest-Importe ergänzen.
+
+### Abschluss größerer Bereiche
+
+Wenn ein Modul, ein Bereich oder eine größere Funktion einen nutzbaren
+Abschluss erreicht, die [führende Beschreibung](docs/decisions/docs-retention-current-state-policy-2026-07-08.md#fachliche-abschlussdokumentation)
+erstellen oder aktualisieren. Das gilt auch für einen vorläufigen Abschluss.
+Die Seite darf auf Englisch verfasst sein. Sie erklärt Zweck, Leitgedanken,
+Funktionsweise, Grenzen und das Wissen, das für Betrieb und Weiterentwicklung
+wichtig bleibt. Sie muss ohne Kenntnis der Entstehungsgeschichte verständlich
+sein. Prüfberichte und Zwischenstände nur verlinken, wenn sie weiterhin
+eine konkrete Aufgabe erfüllen.
 
 ### Wiki und technische Dokumentation
 

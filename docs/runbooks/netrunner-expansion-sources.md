@@ -154,10 +154,9 @@ liegen daneben.
 | Chrysalid Matrix | 1 | 52 | 21 |
 | Repeat Intrusion Patterns | 12 | 123 | 19 |
 
-Der Abgleich ist eine statische, regelgetreue Einordnung. Die anschließende
-[Übernahme mit vorhandenen Mechaniken](imported-expansion-cards.md) bindet beide
-Sets ein. Die Übernahmeliste führt inzwischen 17 nativ geprüfte CardSpecs,
-ihre persönliche Bildbindung und die verbleibenden 211 Karten.
+Der Abgleich beschreibt den damaligen Stand der Engine. Heute sind alle
+[228 Karten spielbar](imported-expansion-cards.md). Die verlinkten
+Spoilerlisten ordnen jedem Original die aktuelle CardSpec zu.
 Der ursprüngliche Abgleich selbst ist keine
 Partien- oder Balanceprüfung. Bereits ein fehlender Ziel- oder Zeitparameter führt
 zur mittleren Klasse; viele dieser Karten verwenden ansonsten vorhandene

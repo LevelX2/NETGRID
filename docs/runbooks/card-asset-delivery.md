@@ -1,4 +1,4 @@
-# Gebundene Bildauswahl für Auslieferung und CI (Schritt 8a)
+# Gebundene Bildauswahl für Auslieferung und CI
 
 Das versionierte [Bezugsmanifest](../../data/card-assets/delivery-selection.json)
 ist die einzige explizite Verbindung des Software-/Textstands zu zwei
@@ -157,7 +157,7 @@ verweigerter Abruf sperrt die Prüfung. Für einen neuen Cache müssen alle
 Archive starke Kennungen liefern. Die unabhängige Frischprobe über
 `assets:fetch` und die lokale Offline-Nutzung bleiben unverändert.
 
-Windows benötigt seit 8b vor dem Release-Build (auch für Audit und Smoke
+Windows benötigt vor dem Release-Build (auch für Audit und Smoke
 eines vorhandenen Builds) eine geprüfte Spielauswahl im Modus `packages`.
 Lokal vor dem Build z.B. die oben beschriebene `assets:delivery --kind game
 --configure-workspace web`-Vorbereitung ausführen. Die Windows-CI führt

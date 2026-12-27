@@ -6,29 +6,8 @@ Dieser Ordner enthält nur die aktuell relevanten Architektur- und Strukturvertr
 
 ## Project Lion
 
-[Project Lion 3](project-lion-3.md#abschlussbericht-lion-22) ist unabhängig
-abgenommen und [lokal integriert](project-lion-3.md#lokale-übernahme).
-Im Fall M7 warten vier Aufrufer bei zwei Stapeleinträgen. Die
-[Grenzen der Verschachtelung](execution-stack.md#grenzen-der-verschachtelung)
-zeigen, wie zusätzliche Ziehungen über den separaten Tag-Stapel zurückkehren.
-Der bestehende Stapel bleibt erhalten. Die [Korrekturen ab LION-23](project-lion-3-korrekturen.md)
-regeln Abgänge, Erlös und Schadensbelege. Der [Persistenzvertrag](../maintenance/action-persistence-contract.md#unterbrochene-aktionen)
-beschreibt die Bindung der unterbrochenen Aktionen an das Journal.
-Die [Nacharbeiten bis LION-33](project-lion-3-korrekturen.md#lion-33--gesamtabnahme-der-nacharbeiten)
-präzisieren die Korp-Vorschau, die Publicity-Prävention, den Rückweg
-nach dem Erstschaden und die [Nachspielansicht](player-contract.md#wiedergabe-und-nachspielansicht).
-
-Project Lion 2 ist [vollständig lokal integriert](project-lion-2.md#übernahme-des-restprogramms).
-Die Engine wartet beim Run-Beginn auf die
-Reaktionen zum jeweiligen Marker. Die [Gesamtabnahme](project-lion-2.md#lion-18--gesamtabnahme)
-dokumentiert die Folgearbeiten zu Tag-Schaden, ausgesetzten Entscheidungen,
-Schadensersatz und Reihenfolge der Marker.
-
-Der [Spielervertrag](player-contract.md) beschreibt Wissen, Angebot, Eingabe
-und Rückfragen für Mensch, KI und Testspieler. Der
-[Ausführungsstapel](execution-stack.md) hält unterbrochene Aktionen innerhalb
-der Engine fest. Die [Abnahme](project-lion.md#lion-11--gesamtprojekt-abnehmen)
-belegt beide Verträge und verlinkt die Entscheidung über den Umfang.
+- **Wer darf was sehen und entscheiden?** Die [Spielerisolation](player-contract.md) trennt Anzeige, Bedienung und KI von der Regelprüfung. Auch eine Vorschau darf keine verdeckte Reaktion verraten.
+- **Was läuft nach einer Antwort weiter?** Die [Stapelverarbeitung](execution-stack.md) beschreibt die Rückkehr zur unterbrochenen Aktion, die [Grenzen der Verschachtelung](execution-stack.md#grenzen-der-verschachtelung) und den Unterschied zu Warteschlangen und Spielphasen.
 
 ## Führende Architektur
 

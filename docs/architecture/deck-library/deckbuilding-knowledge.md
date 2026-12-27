@@ -75,7 +75,7 @@ keine kombinierte Einsatzquote behaupten.
 - Der allgemeine Ansatz Kartenverteilung, Ziehchance und Finanzierung ist
   auf Kartenspiele übertragbar; keine mechanische Android-Regel verwendet.
 
-## Präzisierung aus der N1-Gegenprüfung
+## Historische Belege und Grenzen der Kostenmodelle
 
 Eine Strategie, deren Kostenmodell oder Kartenkombination ungewöhnlich ist,
 ist noch kein Experiment. Nur eine konkrete offene Frage mit kontrolliertem

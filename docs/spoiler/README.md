@@ -52,14 +52,14 @@ erfasst. Für beide Sets steht am Anfang jeder Spielerseite ein Link zum
 [lokalen Original-PDF](../runbooks/netrunner-expansion-sources.md).
 Seite, Zeile und Spalte zählen ab 1, beginnend oben links. Die Schreibweise
 von Subroutinen, Trace-Werten, Satzzeichen und Zeilenumbrüchen ist für die
-Textansicht vereinheitlicht. Die [Übernahmeliste](../runbooks/imported-expansion-cards.md)
-beschreibt den technischen Stand je Karte. Interne System- und Testkarten
+Textansicht vereinheitlicht. Der [Leitfaden zu beiden Erweiterungen](../runbooks/imported-expansion-cards.md)
+erklärt die Zuordnung zu CardSpecs, Regelentscheidungen und Bildern. Interne System- und Testkarten
 gehören zu keinem der sechs Spielsets.
 
 Die technische Fraktionskennung `faction` bezieht sich nur auf spielbare Karten.
 Das Originalset und Repeat Intrusion Patterns verwenden `onr1996_neutral`,
 Proteus `onr_proteus`, Classic `onr_classic` und Wartungsfenster `neutral_demo`.
-Bei Chrysalid Matrix führen 44 Karten `onr1996_neutral` und nur Berlin City
+Bei Chrysalid Matrix führen 73 Karten `onr1996_neutral` und nur Berlin City
 Grid (CM-C018) `neutral_demo`.
 
 ## Aktualisierung

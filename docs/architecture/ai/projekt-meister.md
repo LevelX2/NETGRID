@@ -1,8 +1,27 @@
 # Projekt Meister – Bessere Entscheidungen für die Corp-KI
 
-Stand 26.12.2026 · Führender Projektplan · Ausgangsstand `073a5fd7fd`
+Stand 27.12.2026 · Führender Projektplan · Ausgangsstand `073a5fd7fd`
 
 ## Arbeitsstand
+
+**Nächste Entscheidung nach B2.** Oldboy bleibt die Voreinstellung,
+Maestro H die Versuchsvariante. Wir prüfen, ob H beim
+[Vergleich zweier Geldzüge](#geldzug-und-schutz-von-hq) einen
+Schutzvorteil annimmt, der bis zum nächsten Angriff wieder entfällt.
+Parallel dazu ziehen wir den [Versuch zur Stellungsprognose](#stellungsprognose-ohne-eingriff)
+vor. Beide Untersuchungen können mit einem negativen Ergebnis enden.
+Für eine Übernahme zählt eine bessere Wahl in frei gespielten Partien.
+
+Die [Zusammenarbeit mit First Blood](#zusammenarbeit-mit-first-blood)
+betrifft die Herkunft des Deckwissens, die Vorschau und die Planung über
+den Gegnerzug hinweg. C3 und die erste Stellungsprognose können unabhängig
+von weiteren First-Blood-Paketen beginnen.
+
+Die beiden Fachreviews vom 27.12.2026 prüfen Spielstärke sowie Architektur
+und Abschluss. Ihre Gegenproben und der Abgleich mit Claude liegen lokal
+unter `docs/Berichte/Meister-und-First-Blood/Strategiereview-a83c3969fd/`
+in `A-Spielstaerke.md`, `B-Architektur-und-Abschluss.md`,
+`Gegenproben.md`, `Auswertung.md` und `Claude-Abgleich.md`.
 
 **A0 ist abgeschlossen und mit Lion auf `main` geprüft.**
 Der [Entscheidungsbericht](corp-decision-diagnostics.md)
@@ -55,9 +74,10 @@ verpasster Gelegenheiten.
 | --- | --- | --- |
 | [Paket 1 · A0, A2 bis A5](#paket-1--entscheidungen-sichtbar-machen) | Gründe für fehlende und verworfene Angebote lassen sich bis zur ausgeführten Aktion verfolgen. | A0 und A2 bis A5 abgeschlossen |
 | [Paket 1 · B1 und B2](#phase-b--ursachen-messen) | Bericht über sechs Fragen und Vergleich von Oldboy und Maestro H auf denselben Starts. | B1 und B2 ausgewertet, 79 von 80 Paaren vollständig |
-| [Paket 2 · A1, A6 bis A9](#paket-2--gemeinsame-berechnungen-und-ausführung) | Rechnungen und Ausführung sind klar zugeordnet. | Unabhängig von B, einzeln einbringen |
-| [C und D](#phasen-c-und-d--maestro-schrittweise-ändern) | Die Messung bestimmt, welche Bewertung und welche zusätzliche Wahl zuerst zu prüfen sind. | Auswahl nach B2, D6 zuletzt |
-| [E](#phase-e--lernen) | Der Lernplan prüft den Nutzen einer gelernten Bewertung. | Nach den relevanten Schritten aus C und D |
+| [C3 · Geldzüge](#geldzug-und-schutz-von-hq) | Rechtzeitige Wertung und bezahlbaren Schutz am selben Zeitpunkt vergleichen. | Drei von neun betroffenen Starts gezielt nachgespielt, Verallgemeinerung offen |
+| [E · Stellungsprognose](#stellungsprognose-ohne-eingriff) | Zusätzlichen Prognosewert vor freien Entscheidungen auf fremden Deckfamilien messen. | Parallel zu C3 geplant, ohne Einfluss auf Spielzüge |
+| [Paket 2](#paket-2--gemeinsame-berechnungen-und-ausführung) und [weitere Schritte C und D](#phasen-c-und-d--maestro-schrittweise-ändern) | Gemeinsame Rechnungen, fehlende Angebote oder fehlerhaften Vollzug am konkreten Fall prüfen. | Nach Bedarf, D6 zuletzt |
+| [E · Planwahl](#gelernte-bewertung-von-angeboten) und [Spielstärkenachweis](#spielstärkenvergleich-und-entscheidung) | Für jede tragfähige Änderung einen eigenen Vergleich gegen die bisherige Fassung führen. | Haupttraining und Einsatz bleiben offen |
 
 Diese Arbeitsfassung führt Reihenfolge, Zuständigkeiten und Abnahmekriterien.
 Die [eingereichten Vorlagen](#eingereichte-vorlagen) dokumentieren die
@@ -87,6 +107,35 @@ Wie oft eine Alternative heute besser wäre, ist offen.
   Seine Entscheidungslogik bleibt unverändert. [Korrekturen gemeinsamer
   Planmodule](#fehler-in-gemeinsamen-planmodulen) dürfen seine Spielzüge ändern.
 
+## Zusammenarbeit mit First Blood
+
+**Gemeinsame Informationsfunktionen.** Für Kartenrollen, Kombinationen,
+mögliche Partner, Ersatz und Siegwege zuerst die [Deckanalyse von First Blood](../deck-library/first-blood-fb-03.md#was-aus-der-liste-hervorgeht)
+mit den [bisherigen Berechnungen und ihren Nutzern](../deck-library/first-blood-fb-01.md#wer-die-bisherigen-berechnungen-verwendet)
+abgleichen. Bei gleicher fachlicher Frage dieselbe Auskunft nutzen.
+Ob ein Ersatz in der eigenen Liste vorkommt, kann die Deckanalyse klären.
+Ob die Corp ihn vor der Wertungsfrist erreichen und bezahlen kann, prüft
+das zuständige Planmodul in der aktuellen Stellung. Eine offene Rolle
+bleibt unbekannt. Dieselbe Wirkung aus Kartenhinweis, Profil und Rolle
+darf nur einmal in die Bewertung eingehen.
+
+**Neue Berechnungen.** Vor jeder Ergänzung die Quelle und den Plan benennen,
+der die Information tatsächlich nutzt. Fehlt eine Eigenschaft der eigenen
+Liste, ihre Ableitung mit [FB-09](../deck-library/projekt-first-blood-phase-2.md#fb-09--fehlendes-deckwissen-bestimmen)
+abstimmen. Ist das Wissen vorhanden und fehlt trotzdem eine Wahl, die erste
+Lücke vom Angebot über die Vorschau bis zur Ausführung belegen. Ein Beispiel
+ist [Vapor Ops](#vapor-ops-als-referenzfall-für-die-vorschau).
+
+**Mehrzügige Planung.** Für [FB-12 und FB-13](../deck-library/projekt-first-blood-phase-2.md#wann-sich-ein-gespeichertes-zwischenziel-lohnt)
+und Meister gilt dieselbe [Zug- und Kampagnenplanung](turn-campaign-planner.md#4-fortsetzungswert-mehrzügiger-kampagnen).
+Vor einer Erweiterung gemeinsam klären, welches Planmodul Ziel, Restbedarf
+und Reserve verantwortet. Bei gleichem Deckwissen eine freie Wahl vor
+und nach dem Gegnerzug verfolgen. Dieselbe Folgestellung mit gespeichertem
+Ziel und mit Neuberechnung aus zulässiger Sicht und Historie vergleichen.
+Bei erhöhtem Schutzbedarf auch die freiwillige Umwidmung der Reserve prüfen.
+Genügt die Neuberechnung, entfällt zusätzlicher Speicher. Andernfalls
+das Zwischenziel ausschließlich in der bestehenden Kampagnenplanung führen.
+
 ## Modulprüfung und Reviewauftrag
 
 **A0.0.** Zuerst die Handplanung, Wertung und Verteidigung entlang einer
@@ -98,8 +147,8 @@ genaue Schätzungen können verschiedenen Zwecken dienen. Vor einer
 Zusammenführung Eingaben, Zeithorizont und fachliche Bedeutung prüfen.
 
 Für jedes später berührte Corp-Modul dieselbe Prüfung fortführen. Ein
-unabhängiger Reviewer beantwortet je Paket die folgenden Fragen am Diff
-und belegt kritische Einwände mit einer Fundstelle und einem Gegenfall.
+unabhängiger Reviewer prüft je Paket die folgenden Fragen am Diff und die
+anwendbaren [Prüfaufträge zu First Blood](#prüfaufträge-zu-first-blood).
 
 1. Wer berechnet denselben Sachverhalt bereits? Stimmen Sicht, Zeitpunkt,
    Ressourcen und Bindung überein?
@@ -113,9 +162,10 @@ und belegt kritische Einwände mit einer Fundstelle und einem Gegenfall.
    Bei geänderter Fähigkeitserkennung eine gleichwirkende Variante und
    eine abweichende Wirkung oder fehlende Voraussetzung gegenprüfen.
 
-Je Befund Zuständigkeit, Beleg, Gegenprobe und Entscheidung festhalten.
-Wirkungsgleiche Vereinfachungen mit Vorher-Nachher-Vergleich separat
-umsetzen. Sachfehler [an der Quelle korrigieren](#fehler-in-gemeinsamen-planmodulen).
+Je Befund die geprüfte Fassung, Zuständigkeit, Fundstelle, Gegenprobe
+und Entscheidung festhalten. Wirkungsgleiche Vereinfachungen mit
+Vorher-Nachher-Vergleich separat umsetzen. Sachfehler
+[an der Quelle korrigieren](#fehler-in-gemeinsamen-planmodulen).
 Neue strategische Gewichtungen erst in C oder D prüfen. Maßstab sind
 weniger unabhängig gepflegte Entscheidungen und belegte Wiederverwendung.
 Es gibt keine Zielzahl für entfernte Zeilen und keinen zweiten Bewerter
@@ -126,6 +176,19 @@ allein für die Diagnose.
 derzeit nur im freien Corp-Fenster. Gemeinsame Schnittstellen für Fakten,
 Vorschau und Bindung offenhalten. Runner-Angebote, Pflichten und Bewertungen
 vor einer eigenen Maestro-Variante gesondert untersuchen.
+
+### Prüfaufträge zu First Blood
+
+Bei jeder neuen Berechnung die Herkunft prüfen. Die weiteren Fragen
+gelten, sobald das Paket den jeweiligen Bereich berührt.
+
+| Bereich | Was der unabhängige Reviewer belegen soll |
+| --- | --- |
+| Herkunft jeder neuen Berechnung | Liefert First Blood die Information bereits oder sollte die Deckanalyse sie künftig liefern? Quelle und nutzenden Plan benennen. Prüfen, ob ein Hinweis und eine Rolle dieselbe Wirkung doppelt werten. |
+| Gemeinsame Informationsfunktionen | Welche Auskunft nutzen die Module gemeinsam? Bleiben Listenbestand und aktuelle Nutzbarkeit getrennt, etwa wenn ein Ersatz zu spät erreichbar ist? |
+| [Vapor Ops](#vapor-ops-als-referenzfall-für-die-vorschau) | Welche Verwendungen lässt der Planer zu, welche kann die Vorschau berechnen und welche hat Maestro tatsächlich verglichen? Den ersten Ausschluss und die ausgeführte Verwendung getrennt belegen. |
+| [Stellungsprognose](#stellungsprognose-ohne-eingriff) | Was ändert allein das zusätzliche Deckwissen auf denselben Stellungen fremder Deckfamilien? Merkmale, Datentrennung und Fehlerunterschied vor freien Entscheidungen prüfen. |
+| [Mehrzügige Planung](../deck-library/projekt-first-blood-phase-2.md#wann-sich-ein-gespeichertes-zwischenziel-lohnt) | Geht bei Neuberechnung ein Ziel verloren? Fortsetzung und Freigabe der Reserve über den Gegnerzug prüfen. Wer verwaltet das Ziel nach der Wiederaufnahme? |
 
 ### Informationsfunktionen aus den Planmodulen lösen
 
@@ -197,6 +260,19 @@ Fassung prüfen. Ändert eine Engine-Korrektur eine Folge, betroffene
 Messungen erneuern. Der [Ausführungsstapel](../engine/execution-stack.md)
 bleibt Sache der Engine.
 
+**Sichtgrenze beim Spielstärkenachweis.** Die
+[Korp-Vorschau](../engine/hidden-information-architecture.md#korp-vorschau-vor-einer-verdeckten-reaktion)
+endet vor einer möglichen privaten Reaktion. Bei gleicher Korp-Sicht
+dürfen weder die Vorschau zu Trojan Horse noch der Ablehnungsgrund bei
+Scorched Earth verraten, ob beim Runner 190 oder 198 verdeckt liegt.
+Die [Engine-Prüfung](../../../packages/engine/src/game/view/corp-forecast-twins.test.ts)
+vergleicht auch Zugende, Maestro und die echte Runner-Wahl. Der
+[KI-Test](../../../packages/ai/src/runtime/ai-decision-input-hidden-state.native.test.ts)
+vergleicht die vollständigen Eingaben samt Planungsfingerabdruck.
+Für Lern- und Bestätigungsnachweise nur Daten verwenden, die diese Grenze
+einhalten. Keine B2-Runnerliste enthielt eine der beiden Karten. Der
+Befund erklärt die fünf Siegerwechsel daher nicht.
+
 ## Paket 1 · Entscheidungen sichtbar machen
 
 ### A0 · Handplanung und Beobachtung beider Varianten
@@ -251,8 +327,8 @@ jeweils gegen einen gewöhnlichen Run mit und ohne Programm prüfen.
 Gemeinsame Bestände und einmalige Mittel über mehrere Runs nur einmal zählen.
 Die reale Ausführung belegt den möglichen Verlauf, keine Eintrittswahrscheinlichkeit.
 
-Für die gezielte Prüfung die [Beobachtung der Referenzwahl](../../../packages/ai/src/simulation/corp-strategy-choice.native.test.ts#L560),
-die [ausgelagerte Diagnoseprüfung](../../../packages/ai/src/simulation/corp-strategy-choice-review.native.test.ts#L605)
+Für die gezielte Prüfung die [Beobachtung der Referenzwahl](../../../packages/ai/src/simulation/corp-strategy-choice-routes.native.test.ts#L264),
+die [ausgelagerte Diagnoseprüfung](../../../packages/ai/src/simulation/corp-strategy-choice-review-followup.native.test.ts#L22)
 und den [Vergleich mit Maestro](../../../packages/ai/src/simulation/corp-early-fort.native.test.ts#L571)
 heranziehen. Weitere Fälle nach dem betroffenen Modul und den
 [Testregeln](../../runbooks/testing.md#prüftiefe-wählen) auswählen.
@@ -519,10 +595,14 @@ Partien bestätigten beide Replays. Bei Start 63 erreichte Oldboy wie
 zuvor nach 600 Befehlen das Limit. Das reguläre Ergebnis von Maestro H
 bleibt ebenfalls außerhalb der Wertung. Alle 24 zuvor bestätigten
 Oldboy-Einzelergebnisse und der begrenzte Verlauf von Start 63 behielten
-dieselben Befehle, Planbindungen und Endzustände. Die aktualisierte lokale
-Auswertung mit Zeiten je Messstand, Decktabellen und Einzelbelegen liegt
-im Meister-Worktree unter
+dieselben Befehle, Planbindungen und Endzustände. Der damalige Meister-Worktree
+enthielt die Abnahme unter
 `docs/Berichte/Projekt-Meister/Phase-2/B2-20261226-Nachlauf/Abnahme.md`.
+Die lokale Zusammenfassung steht in
+`docs/Berichte/Projekt-Meister/Review-51e5d93614.md`. Für eine exakte
+Wiederholung werden zusätzlich der ursprüngliche Versuchsplan, die
+Startdaten und die Einzelprotokolle benötigt. Sie waren beim Planabgleich
+am alten Worktree-Pfad nicht mehr verfügbar.
 
 | Merkmal in den 79 Paaren | Oldboy | Maestro H |
 | --- | ---: | ---: |
@@ -565,7 +645,7 @@ geänderte erste Befehle in 25 Starts. Bei allen 25 stimmte die Vorauswahl
 am ersten abweichenden Befehl mit Oldboys Aktion überein. Spätere Wechsel
 erfolgen in veränderten Stellungen.
 
-**Prüffrage vor C1 und D3.** Bei 308 von 311 Gleichständen lag die
+**Gleichstände und freie Credits.** Bei 308 von 311 Gleichständen lag die
 Vorauswahl mit vorn. In den Starts 5, 45 und 62 lag sie jeweils einmal
 hinter mehreren gleich bewerteten Spitzenangeboten. Die
 [Gleichstandsregel](../../../packages/ai/src/simulation/corp-plan-ranking.ts#L162)
@@ -580,6 +660,13 @@ lassen die Kampagne und Grundgeld neun beziehungsweise acht freie
 Credits bei jeweils −9 Bewertungseinheiten. Vor einer Gewichtungsänderung
 prüfen, ob ein zusätzlicher Credit eine konkrete, rechtzeitige Folge
 ermöglicht. Einen Fall ohne solchen Nutzen als Gegenprobe heranziehen.
+
+Die Nachzählung zu den beiden Reviews spricht gegen einen pauschalen
+Creditbonus. In 59 der 114 Fälle wählte H bereits einen der Wege mit
+dem meisten freien Geld. In 51 Fällen gab es eine eindeutig geldreichste
+Alternative zur Wahl. 47-mal wäre das der Basiscredit gewesen. Auf dem
+letzten Klick hätte er in 14 Fällen eine Entwicklung verdrängt. Die
+Gleichstandsregel und den Puffer vorerst beibehalten.
 
 Zur Nachzählung je H-Hauptentscheidung `competition.reason` und `scope`
 auswerten. Bei `tie` alle `leaders` über ihren ursprünglichen Index an
@@ -618,10 +705,72 @@ die private Aufzeichnung und ihre Prüfung. Die Regeln und die Entscheidungslogi
    erkennt neben dem Ziehen den zusätzlich vom spezialisierten Plan
    vorgelegten ICE-Einbau. Beide Verfahren wählen Ziehen.
 
+### Geldzug und Schutz von HQ
+
+**Warum hier beginnen?** 67 der 73 Wechsel führten zum Basiscredit.
+In 24 Fällen aus neun Starts und vier Corp-Listen versprach eine bereits
+angebotene Geldoperation mehr freie Credits. Nur die Bewertung des
+bedingten Agendaverlusts sprach in der Rechnung für den Basiscredit.
+Eine vollere Hand kann eine Agenda schützen. Baut die Corp danach eine
+andere Karte ein, kann dieser Vorteil vor dem nächsten Zugriff entfallen.
+
+**Gegenproben auf `838b2790f0`.** 13 abgeschlossene Simulationen mit
+Replay betreffen vier ausgewählte Entwicklungsstarts. In Start 50 setzte
+jeweils nur ein Befehl den zusätzlichen Vergleich von H aus. Die
+Vorauswahl spielte *Efficiency Experts*. Danach spielten beide Seiten
+frei weiter. Die Punkte in der letzten Spalte sind die Endstände.
+
+| Start 50 | Credits / Karten in HQ am Zugende | Geschätzte zugängliche Punkte | Corporate War | Corp zu Runner |
+| --- | ---: | ---: | --- | ---: |
+| H durchgehend | 3 / 4 | 3,00 | In Zug 9 gestohlen | 4 zu 8 |
+| Vorauswahl bei Befehl 29 | 4 / 4 | 3,00 | In Zug 8 gewertet | 8 zu 2 |
+| Vorauswahl bei Befehl 30 | 5 / 3 | 3,41 | In Zug 8 gewertet | 7 zu 0 |
+
+Bei 50/29 treffen die Kriterien beider Reviews zusammen. Die Corp wertete
+rechtzeitig und behielt bei gleicher geschätzter Gefahr einen Credit mehr.
+50/30 gewann trotz höherer Gefahr. In 59/34 drehte umgekehrt ein einzelner
+H-Geldklick anstelle des Agendaeinbaus das Ergebnis von Oldboy von 1 zu 7
+auf 7 zu 4. In 66/4 blieb der Schutzvorteil des Basiscredits bestehen.
+Bei 66 und 76 blieb der Sieger beim Austausch gleich. Ein einzelner
+Gewinn rechtfertigt daher keine allgemeine Bevorzugung der Operation.
+
+**Nächster Versuch mit [C3](#c--zuerst-die-nötige-bewertung-prüfen)**
+
+1. Jeweils die erste passende Wahl in den Starts 22, 30, 34, 39, 47, 50,
+   66, 70 und 76 prüfen. Für 50, 66 und 76 liegen die Einzelproben vor.
+   Auf dem gewählten Stand zunächst Vorgeschichte, Sicht, Angebote und
+   Bindungen abgleichen. Nicht reproduzierbare Fälle historisch ausweisen.
+   Bei fehlenden Originaldaten das Muster auf frischen Entwicklungsstarts
+   suchen und diese getrennt auswerten.
+2. Aus damaliger Corp-Sicht feststellen, ob der geschätzte Schutz bis zum
+   ersten Runner-Fenster bestehen bleibt. Bereits geplante Handbewegungen,
+   freie Klicks, fällige Zahlungen, finanzierbare Abwehr und Wertungsfrist
+   einbeziehen. Den späteren Einbau und die Identität einer Ziehkarte
+   ausschließlich zur nachträglichen Kontrolle verwenden.
+3. Eine einzige abschaltbare Änderung in H prüfen. Am ersten Runner-Fenster
+   den Geldvorteil, den erwarteten Verlust, die Obergrenze und eine mögliche
+   Niederlage neu bestimmen. Bis zum Ende des nächsten Corp-Zugs tatsächliche
+   Wertung und Abwehr prüfen. Sieger gesondert berichten. Bei 59 und 66
+   muss die begründete vorsichtige Wahl erhalten bleiben.
+4. Nur bei wiederholbarem Nutzen auf mindestens zwei Corp-Listen, intakten
+   Gegenfällen und ausreichender Häufigkeit einen unabhängigen Vergleich
+   vorbereiten. Erklärt die Änderung nur Start 50 oder reichen selbst alle
+   betroffenen Niederlagen kaum für den Zielvorsprung, endet der Versuch
+   ohne Übernahme. Die Etappe ist mit dokumentierter Entscheidung beendet.
+   Das Spielstärkeziel bleibt bei negativem oder offenem Ergebnis unerreicht.
+
+Review B schätzte für die ersten Gegenproben zwei bis vier Personentage.
+Ein Teil davon ist erledigt. Für eine allgemeine Variante einschließlich
+gezielter Prüfungen und Auswertung veranschlagte es bei positivem Befund
+weitere sechs bis zwölf Personentage. Beschaffung fehlender Ausgangsdaten,
+Prognoseversuch und Rechenzeit der Schlussserie sind separat zu planen.
+
 ## Paket 2 · Gemeinsame Berechnungen und Ausführung
 
-Diese Schritte können während der Messung einzeln vorbereitet werden.
-Sie sind keine Voraussetzung für B1 oder B2. Für jeden Schritt gilt die
+Für den Geldvergleich aus A6 und A7 nur die benötigten gemeinsamen
+Rechnungen und aus A9 den Nachweis der tatsächlichen Verwendung heranziehen.
+A1, gemischte Zahlungen aus A8 und weitere Umbauten der Ausführung nur bei
+belegtem Bedarf verfolgen. Für jeden Schritt gilt die
 [Abnahme aus A0](#a0--handplanung-und-beobachtung-beider-varianten).
 Belegte Modulfehler getrennt korrigieren. Eine neue Gewichtung von Nutzen
 und Risiko als eigenen Versuch für Maestro in C untersuchen.
@@ -685,7 +834,9 @@ und die Wahl zwischen mehreren Zahlungswegen gesondert nachweisen.
 
 ### C · Zuerst die nötige Bewertung prüfen
 
-Nur die für den ausgewählten Versuch benötigten Bausteine vorziehen.
+Mit C3 beginnen. Auch eine gelernte Prognose muss vergleichbare Zeiträume
+und Unsicherheit ausweisen. Die Werte aus C1, C2 und C4 bei Bedarf als
+erklärbare Merkmale prüfen. Weitere von Hand gesetzte Gewichte zurückstellen.
 Verändert ein Baustein selbst eine Wahl, erhält er einen eigenen
 [Spielstärkenvergleich](#spielstärkenvergleich-und-entscheidung).
 
@@ -713,7 +864,34 @@ bleiben. Die erste Rechnung betrachtet die Änderung gegenüber dem Warten,
 die zweite das Risiko am Ende. Die Quotienten dienen der Prüfung der
 Gewichtung und geben keine allgemeinen Zugriffsschwellen vor.
 
+#### Vapor Ops als Referenzfall für die Vorschau
+
+Bei Änderungen an Maestros Vorschau den [gemeinsamen Fall mit First Blood](../deck-library/first-blood-phase-2-review.md#korp)
+mit zwei und drei Klicks prüfen. Im Befund von FB-07 (`f719253225`)
+übertrugen Oldboy und Maestro beide Marker auf *Corporate War*. Maestros
+Vergleich meldete `priority` mit einer Option ohne Wert. In der separaten
+Vorschau war Entwickeln bekannt, Auszahlung und Transfer lieferten
+`outside_forecast`.
+
+Je Verwendung das legale Angebot, die Zulassung, die direkte Vorschau und
+den tatsächlichen Vergleich bis zur ausgeführten Aktion unterscheiden.
+Die verbrauchten Marker und verbleibenden Mittel nachweisen. Eine
+Kontextabfrage oder ein ausgeführter Transfer belegt keinen Wertvergleich.
+Für den [Wissensversuch FB-11](../deck-library/projekt-first-blood-phase-2.md#fb-11--zusätzliches-deckwissen-bei-der-korp)
+muss Maestro mindestens zwei Verwendungen derselben Marker tatsächlich
+bewertet haben. Bis dahin bleibt der Wissensnutzen offen. Für die
+Referenzprüfung weder Vorrang noch Zahlungsbedarf künstlich ändern.
+
 ### D · Auswahl nach dem Befund aus B2
+
+**Den ersten wirksamen Ausschluss finden.** 461 bewertete Fälle entsprechen
+12,2 % der 3.783 Fenster ohne reine Zugabschlüsse und 44,6 % der 1.034
+tatsächlichen Vergleiche. Berechtigte Bindungen bleiben bestehen.
+Eine feste Zielquote entfällt. Nur 20 der 573 offenen Vergleiche melden ausdrücklich
+eine Suchgrenze. In 437 von 473 P3-Kollisionen bei H war der Einbau bereits
+vorher ausgeschieden. Vorrang und Suchtiefe daher nur am belegten Engpass
+ändern. Ein zusätzlicher Einstieg aus den legalen Aktionen braucht einen
+ausführbaren Plan mit Ort, Finanzierung und Fortsetzung.
 
 Jede strategische Öffnung nur für Maestro vorsehen und einzeln abschaltbar machen. Vorher
 festhalten, welche Entscheidung sich ändern soll und in welchem Gegenfall
@@ -722,9 +900,9 @@ die bisherige Wahl richtig bleibt. Die Reihenfolge folgt der Messung.
 
 | Schritt | Wann und was ändern | Woran die Wirkung erkennbar ist |
 | --- | --- | --- |
-| D1a · Angebot | Nach C4 bei vorzeitig verworfenen Einbauten ausführbare, bislang nicht empfohlene Wege anbieten. Alle späteren Risikogrenzen bleiben gleich. | Der Einbau erreicht den Vergleich. Bericht zeigt, ob er gewinnt oder an welcher späteren Prüfung er scheitert. |
+| D1a · Angebot | Bei vorzeitig verworfenen Einbauten ausführbare Wege versuchsweise anbieten. Für einen Wertvergleich die benötigte gemeinsame Skala aus C4 sichern. Alle späteren Risikogrenzen bleiben gleich. | Der Einbau erreicht den Vergleich. Bericht zeigt, ob er gewinnt oder an welcher späteren Prüfung er scheitert. |
 | D1b · Risikogrenze | Nur bei belegter Sperre mit demselben Angebot wie in D1a prüfen, ob ein höheres Maximum als Kosten berücksichtigt werden kann. | Nur die Behandlung von [`higher_maximum`](../../../packages/ai/src/simulation/corp-plan-ranking.ts#L63) ändert sich. Schutz vor siegbringendem Diebstahl, neu eröffneter Sieggefahr und ungedeckter Finanzierung bleibt erhalten. |
-| D2 · Zentralenschutz | Nach C2 bei belegter Verdrängung gewöhnlichen Schutz von HQ und F&E gegen einen Agendaeinbau abwägen. | Ohne echte Frist kann die Wertung gewinnen. Erforderliche Abwehr einer unmittelbar drohenden Niederlage bleibt bindend. |
+| D2 · Zentralenschutz | Bei belegter Verdrängung den gewöhnlichen Schutz von HQ und F&E gegen einen Agendaeinbau abwägen. Die dafür benötigte Schutzwirkung aus C2 belegen. | Ohne echte Frist kann die Wertung gewinnen. Erforderliche Abwehr einer unmittelbar drohenden Niederlage bleibt bindend. |
 | D3 · Wirtschaft | Nach C1 bei verlorenen Einnahmewegen die freiwillige Reserve als Kosten bewerten und gefährdete Quellen anbieten. | Unterschiedlich große Lücken beeinflussen den Vergleich. Fällige Zahlungen bleiben gedeckt. |
 | D4 · Fort | Bei nachgewiesenem Ausbaubedarf mehrere Orte und weitere Ausbauschritte vergleichen. | Der alternative Ort oder Folgeschritt wird tatsächlich nutzbar. Laufende Zusagen an eine Agenda bleiben erhalten. |
 | D5 · Hand | Bei unterlassener Suche eine passendere Agenda auch mit unbrauchbarer Agenda in HQ suchen lassen. Überbestand an die Wertung melden. Bei geänderter Schutzbewertung zuvor C5. | Wertbarkeit und Zweck der Suche sind belegt. Pflichtziehen und Handgrenze bleiben gewahrt. |
@@ -760,26 +938,66 @@ für Oldboy und Runner bleiben unverändert.
 
 ### Spielstärkenvergleich und Entscheidung
 
+**Erst nach positiver Vorprüfung.** Die 79 B2-Paare und die gezielten
+Gegenproben sind Entwicklungsdaten. Die Reviews schlugen 240 Starts für
+eine begrenzte Entscheidung oder 400 für einen breiteren Familienvergleich
+vor. Claude weist zu Recht auf die geringe Nachweischance kleiner Effekte
+hin. Den Umfang an der tatsächlichen Wechselrate zwischen Kandidat und
+bisherigem H sowie der angestrebten Aussage ausrichten.
+
+| Rechenbeispiel bei einem wahren Plus von 3 Prozentpunkten | Positiver Unterschied nachweisbar | Zusätzlich mindestens 3 Punkte beobachtet |
+| --- | ---: | ---: |
+| 240 Starts, Wechselrate 5/79 | 36,8 % | 36,1 % |
+| 550 Starts, Wechselrate 5/79 | 76,7 % | 49,6 % |
+| 1.300 Starts, Wechselrate 15 % | 78,1 % | 51,4 % |
+
+Die Rechnung verwendet unabhängige Paare und den exakten zweiseitigen
+Vorzeichentest bei 5 % Fehlerniveau. Die Wechselrate 5/79 stammt aus
+H gegen Oldboy. Die künftige Rate ist offen. Die letzte Spalte verlangt
+zusätzlich einen beobachteten Mindestgewinn. Familienabhängigkeiten und
+weitere Abnahmekriterien sind in beiden Spalten unberücksichtigt.
+Die Zahlen dienen der Planung. 240 Starts können eine kleine Verbesserung
+leicht übersehen. 1.300 Starts mit drei Fassungen ergeben allein für die
+Schlussprüfung 3.900 Partien.
+
 1. **Vorab festlegen.** Die bisherige Maestro-Fassung als Referenz sichern.
-   Vor dem ersten Vergleich festlegen, welche Decks wie oft antreten, wie
-   groß der Vorsprung bei der Siegquote sein muss und wie die Unsicherheit
-   ausgewertet wird. Für die Startzahl und das Vorgehen bei unklarem Ausgang
-   die in B2 beobachteten Unterschiede zwischen Paarungen nutzen.
+   Deckfamilien beider Seiten, Paarungen, Startzahl, Mindestgewinn,
+   Unsicherheitsmaß, Zeitbudget und allenfalls eine geplante Verlängerung
+   mit zugehöriger Entscheidungsregel festlegen. Ähnliche Listen gemeinsam
+   behandeln. Möglichst viele von der Entwicklung getrennte Familien
+   beider Seiten einbeziehen. Die unabhängigen Prüfsätze für Lernen
+   und FB-06 schützen.
 2. **Frei spielen.** Die neue und die bisherige Maestro-Fassung sowie
    Oldboy von Beginn an frei auf denselben frischen Starts gegen dieselbe
    Runner-Fassung spielen lassen. Alle drei Partien je Start zusammen
-   auswerten. Ausfälle und unvollständige Dreier separat erklären.
+   auswerten. Reihenfolge der Varianten wechseln. Ausfälle ohne Ersatz
+   und unvollständige Dreier separat erklären. Replay und StateHash gemäß
+   den jeweiligen Prüfverträgen erhalten. Detaildiagnosen gezielt zuschalten.
 3. **Wirkung beurteilen.** Maßgeblich ist die Änderung der Corp-Siegquote
    gegenüber dem bisherigen Maestro. Zusätzliche Siege und Niederlagen
    getrennt zählen, den Vergleich zu Oldboy ebenfalls ausweisen. Nach
    Deckfamilien auf Rückschritte prüfen. Eigene und gestohlene Punkte sowie
-   Entscheidungszeit helfen bei der Erklärung. Mehr gestohlene Punkte sind
-   bei belastbar höherer Siegquote vertretbar.
+   Entscheidungszeit helfen bei der Erklärung. Grenzen der Aussage nach
+   Weglassen einzelner Familien und nach Runner-Siegweg ausweisen. In B2
+   lagen selbst bei 54 identischen Befehlsfolgen die 95. Perzentile der
+   Entscheidungszeiten bei 163 ms für Oldboy und 651 ms für H. Unter
+   gleicher Last erneut messen. Als Vorschlag höchstens 10 % Mehrzeit
+   am 95. Perzentil gegenüber bisherigem H einplanen.
 4. **Entscheiden.** Einen Vorteil nach dem vorab festgelegten Maßstab auf
    frischen Starts bestätigen. Bei Nachteil die Änderung zurückstellen
    und die Ursache prüfen. Bei unklarem Ergebnis nur nach dem vorab
    festgelegten Verfahren erweitern, andernfalls bleibt der bisherige
-   Stand bestehen. Nach bestätigter Verbesserung die Ursachen neu messen.
+   Stand bestehen. Ungeklärte Ausfälle und kritische Rückschritte bei
+   Sicht, Legalität, Fristen, Bindungen oder Replay schließen die Übernahme
+   aus. Ein Wechsel der Voreinstellung braucht eine eigene Entscheidung
+   auf Grundlage des Vergleichs mit Oldboy.
+
+**Warum der Gegner zählt.** In der [gemeinsamen Auswertung mit First Blood](../deck-library/projekt-first-blood.md#schlechte-publicity-im-decklabor)
+gewann die Corp 42,3 % von 17.499 KI-Partien. Ohne die sechs Runner-Listen
+mit besonders vielen Faked Hit lag der Anteil bei 37,8 %. Schon die
+Zusammensetzung der Stichprobe verschiebt den Wert um 4,5 Prozentpunkte.
+Deshalb die Vergleiche paaren und die zusätzliche Prüfung gegen eine
+verbesserte Runner-KI gesondert berichten.
 
 Bei 80 vollständigen Paaren entspricht ein zusätzlicher Sieg 1,25
 Prozentpunkten. Ein einzelner Siegerwechsel genügt für eine Übernahme
@@ -790,12 +1008,89 @@ Bestätigung der Maestro-Schritte getrennt.
 
 ## Phase E · Lernen
 
-Erst wenn Maestro die wichtigen Alternativen erhält und ihre Folgen
-vergleichbar sind, den [neuen Pilotversuch](corp-learning-plan.md#3-einen-neuen-pilotversuch-vorbereiten)
-prüfen. Zuerst die lineare Bewertung lernen. Ein [neuronales Netz](corp-learning-plan.md#6-netz-und-runner-nach-dem-corp-vergleich)
-erst bei wiederkehrenden, belegten Fehlern des linearen Modells erproben.
-Das Modell bewertet die Angebote. Der Zugplaner wahrt Pflichten, wählt
-den Weg und bindet die Ausführung. Die Engine prüft jede reale Aktion.
+### Stellungsprognose ohne Eingriff
+
+**Die Frage aus [Schritt 3a](learned-evaluation.md#3a-optionale-stellungsbewertung)
+jetzt parallel zu C3 untersuchen.** Wie gut lässt sich vor der Entscheidung
+aus Corp-Sicht vorhersagen, welche Seite bei bisheriger Spielweise gewinnt?
+Dieser Versuch verändert keine Aktion. Er ist unabhängig vom Abschluss
+des Geldvergleichs und von First Blood.
+
+Claude berichtet für Entscheidungsbäume auf unbekannten Listen beider
+Seiten eine Trennschärfe (AUC) von 0,78 bis 0,81, früh im Spiel rund 0,65.
+Die genauen Aufteilungen und der Auswertungscode fehlten im Review.
+Unsere eigene Gegenrechnung zählt die Differenz der [Züge mit Agendaerfolg](../../../packages/ai/src/deck-performance.ts#L173)
+für Corp und Runner. Ohne Training erreicht sie nach acht Einzelzügen
+0,622 bei 16.328 noch laufenden Partien und nach 28 Einzelzügen 0,780 bei
+10.719 Partien. Diese Stichproben sind mit Claudes Gesamtwert nicht direkt
+vergleichbar. Maßgeblich ist der Zusatznutzen **vor einer strittigen Wahl**.
+
+1. **Erfassen.** Im Simulator mit [`corpPositionCapture`](learned-evaluation.md#1a-ein-beispiel-eindeutig-definieren)
+   zunächst die erste reguläre Corp-Hauptentscheidung je Zug ohne offene
+   Auswahl verwenden. Der [Beobachter](../../../packages/ai/src/simulation/corp-position-recorder.ts#L132)
+   überspringt weitere Entscheidungen desselben Zugs. Ergänzende Messungen
+   vor späteren freien Wahlen gesondert kennzeichnen. Sieger erst nach
+   Abschluss zuordnen. Historische Zugsummen separat auswerten.
+2. **Trennen.** Alle Zeitpunkte, Wiederholungen und Verzweigungen eines
+   Ursprungs zusammenhalten. Deckfamilien beider Seiten zurückhalten.
+   Training, Modellwahl und letzte Prüfung trennen. Keine Listenkennungen,
+   Seeds, für die Corp verborgenen Informationen oder späteren Aktionen
+   als Merkmale.
+3. **Vergleichen.** Als mögliche Prüfpunkte 200, 500 und 1.000 frische
+   Entwicklungspartien vorsehen. Auf identischen Stellungen die Prognose
+   aus Punkten, Credits und Zugnummer mit einem linearen Modell über alle
+   [Stellungsmerkmale](../../../packages/ai/src/simulation/corp-position-features.ts#L71),
+   Entscheidungsbäumen und optional einem kleinen Netz vergleichen. Die
+   heutige Formel nur auf vergleichbaren Stellungen und nach Kalibrierung
+   auf Trainingsdaten als Gewinnwahrscheinlichkeit heranziehen.
+4. **Zusatznutzen von First Blood messen.** Zwei Varianten desselben
+   Modelltyps auf identischen Trainingsdaten anlernen und auf denselben
+   zurückgehaltenen Stellungen prüfen. Nur eine Variante erhält ein
+   zusätzliches Merkmal, etwa ob die gebundene eigene Liste Ersatz für
+   eine Markerquelle enthält. Decks, übrige Merkmale, Trainingsbudget und
+   Gewichtung bleiben gleich. Auf unbekannten Deckfamilien vor freien
+   Entscheidungen den Unterschied in Brier-Score, Kalibrierung und AUC
+   ausweisen. Fehlt ein belastbares Zusatzmerkmal, bleibt dieser Vergleich
+   offen. Die Grundprognose kann separat abgeschlossen werden.
+5. **Entscheiden.** Prognosefehler (Brier-Score), Kalibrierung und AUC
+   nach Spielphase und Familie ausweisen. Jede Partie gleich gewichten.
+   Vorab den erforderlichen Zusatznutzen bestimmen. Ohne stabilen Vorteil
+   auf fremden Familien vor relevanten Entscheidungen endet der Versuch.
+   Bei Gleichstand das einfachere Modell wählen. Zusätzliche Daten nur
+   bei erkennbarem Erkenntnisgewinn einplanen.
+
+### Gelernte Bewertung von Angeboten
+
+Eine gute Siegerprognose lässt die bessere Handlung offen. Vor einer
+Wahl ist der Stellungsvektor für alle Angebote derselbe. Erst vergleichbare
+Folgestellungen oder eine eigene Schätzung je Handlung unterscheiden
+beispielsweise Ziehen und Grundgeld. C3 bleibt dafür maßgeblich.
+
+- **Angebot und Bewertung trennen.** Dieselbe Stellung mit bisherigem und
+  erweitertem Angebot jeweils mit bisheriger und neuer Bewertung prüfen.
+  Diese vier Kombinationen zeigen, ob ein Weg fehlt, falsch bewertet wird
+  oder erst beide Änderungen gemeinsam helfen. D1a und D2 einzeln schalten.
+  Die tatsächliche Ausführung und Mittelbindung gesondert kontrollieren.
+- **Gegenproben paaren.** Nur eine freie Entscheidung variieren, danach
+  beide Seiten frei spielen lassen. Für jeden Weg dieselben zulässigen
+  verdeckten Ausgangslagen verwenden. Bekannte Karten, bisherige Ereignisse,
+  Corp-Sicht und legale Angebote müssen zusammenpassen. Vorher belegen,
+  dass sich solche Varianten regelgerecht erzeugen und wiederholen lassen.
+  20 Paare je Stellung sind eine Vorprobe. Ein Nettosieg verschiebt die
+  Differenz bereits um fünf Prozentpunkte. Unklare Fälle offenlassen.
+  100 bis 200 Stellungen mit je zwei Wegen und 20 Paaren erfordern bereits
+  4.000 bis 8.000 Teilpartien. Vor einer Ausweitung den Aufwand messen.
+- **Training getrennt entscheiden.** Die Sammlung von G2-Paaren bleibt
+  zurückgestellt. Bei DOT-001 standen 75 gültigen Ursprüngen 91 Gegenwege
+  und sieben Ursprünge mit Siegerwechsel gegenüber. Erst bei ausreichenden
+  ausführbaren Alternativen und vergleichbaren Folgen den
+  [neuen Pilotversuch](corp-learning-plan.md#3-einen-neuen-pilotversuch-vorbereiten)
+  prüfen. Für die gelernte Planwahl gilt weiter der lineare Einstieg.
+  Ein [Netz zur Planwahl](corp-learning-plan.md#6-netz-und-runner-nach-dem-corp-vergleich)
+  braucht wiederkehrende, belegte Fehler des linearen Modells.
+
+Der Zugplaner wahrt Pflichten, wählt den Weg und bindet die Ausführung.
+Die Engine prüft jede reale Aktion.
 
 **Austauschbare Bewertung.** Der [vorhandene Bewerter](../../../packages/ai/src/plans/corp-strategy-choice.ts#L153)
 erhält die Stellung aus Corp-Sicht und die angebotenen Wege. Er liefert
@@ -832,12 +1127,24 @@ ist eine strategische Entscheidung. Diese Abwägung wird nur in Maestro erprobt.
 
 ## Offene Entscheidungen
 
+- **Wiederholung der Geldzüge.** Verfügbarkeit der ursprünglichen
+  B2-Daten und vergleichbare Entscheidungen auf aktuellem Stand klären.
+- **Mehrwert von Deckwissen.** Die nachträgliche Auswertung mit FB-03
+  ergab Phasenhinweise für zwei der acht Corp-Listen aus B2 und keine
+  der vier Runner-Listen. Die KI nutzte diese Hinweise nicht. Alle fünf
+  Siegerwechsel lagen außerhalb dieser beiden Corp-Listen. Bei C7 und C8
+  verloren beide Verfahren alle 19 vollständigen Paare. In 15 blieben
+  beide ohne Punkt. Deckstärke, Paarung und gemeinsamer Planungsfehler
+  bleiben mögliche Erklärungen. Den Prognosegewinn aus Phase E und die
+  Wirkung auf die Planwahl getrennt beurteilen. Für die [Wahl mit und
+  ohne Zusatzwissen](../deck-library/projekt-first-blood-phase-2.md#vergleich-für-zusätzliches-deckwissen)
+  bei gleichem Planverfahren nur ein Merkmal über Partner oder Ersatz
+  variieren. Bei Vapor Ops gilt die [Voraussetzung für FB-11](#vapor-ops-als-referenzfall-für-die-vorschau).
 - Beim [Decklabor](../../../scripts/deck-lab/capture-worker.mjs#L11) ist die
   Aufzeichnung ausgeführter Aktionen belegt. Ob sich dort auch verworfene
   Angebote erfassen lassen, separat klären. Der Simulator trägt die Messung.
-- **Vor dem ersten Verhaltensvergleich** die Zahl der Starts und die
-  Entscheidungskriterien anhand von B2 festlegen. Die vorgeschlagenen 80 Starts
-  legen den Umfang des Wirkungsnachweises nicht fest.
+- **Vor der Schlussmessung** die erreichte Wechselrate und die Kosten der
+  Variante erheben. Davon hängen Zahl der Starts, Familien und Zeitbudget ab.
 
 Für die Umsetzung gelten die [KI-Paketregeln](../../../packages/ai/AGENTS.md)
 und die [lokalen Projektregeln](../../../AGENTS.md#git-und-lokale-artefakte).

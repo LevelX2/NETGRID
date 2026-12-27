@@ -87,8 +87,17 @@ Kartenrollen ein. [FB-04](first-blood-fb-04.md) prüft, welche Teile
 eines Siegwegs für eine bestimmte KI belegt sind. [FB-05](first-blood-fb-05.md)
 beschreibt die Anzeige in Standardanleitung und Editor sowie den KI-Hinweis vor dem Start.
 Die [Abnahme in FB-06](first-blood-fb-06.md) schließt Phase 1 ab.
-Zugriffsersatz und ICE-Unterstützung sind korrigiert. Die KI bleibt unverändert.
+Zugriffsersatz und ICE-Unterstützung sind korrigiert. Phase 1 ließ die KI unverändert.
 Anleitungen bleiben Standarddecks vorbehalten.
+
+Der [Arbeitsplan für Phase 2](projekt-first-blood-phase-2.md) beginnt mit
+dem übersehenen Publicity-Sieg des Runners und einer getrennten Prüfung
+von Maestros Vorschau. Die [Reviewentscheidungen](first-blood-phase-2-review.md)
+begründen die erste Abnahme nach FB-08. Über zusätzliches Deckwissen und
+mehrzügige Planung entscheiden wir danach je Fähigkeit.
+Nach [FB-07](first-blood-fb-07.md) sind [FB-08 und die erste Abnahme
+in FB-14](first-blood-fb-08-fb-14.md) lokal in `main` integriert.
+Der direkte Versuch FB-11 bleibt zurückgestellt.
 
 Die [interne Übersicht](deck-purpose-classification.md) unterscheidet Turnier-,
 Allround-, Einsteiger-, Fun-, Experimental- und Kartentestdecks. Bei unklarer
@@ -107,7 +116,7 @@ mit der aktuellen Deckversion, Kartenmenge und Anleitung abgleichen. Der
 [Deckbau-Skill](../../../.agents/skills/netgrid-deckbau/SKILL.md) beschreibt
 die Prüfung und die Auswertung nach der [Methode](deck-purpose-method.md).
 
-[Deckbau und Decklabor](deckbuilding-plan.md) verbindet die Klassifikation
+[Deckbau und Decklabor](deckbuilding.md) verbindet die Klassifikation
 mit der Prüfung an konkreten Partien und beschreibt den Klassenfilter.
 
 ### Neues Standarddeck anlegen
@@ -116,7 +125,7 @@ Lege für jedes neue Standarddeck bei der Aufnahme in den aktiven Katalog
 unter seiner `standardDeckId` im [Namenskatalog](../../../apps/web/i18n/standard-deck-names.json)
 einen Namen auf Deutsch (`de`), Englisch (`en`) und Französisch (`fr`) fest.
 Übersetze redaktionelle Zusätze und behalte historische Originaltitel und
-Personennamen gemäß dem [Sprachvertrag](../localization/translatable-ui.md#namen-der-standarddecks) bei.
+Personennamen gemäß dem [Sprachvertrag](../localization/translatable-ui.md#standard-deck-names) bei.
 
 Der [Katalogtest](../../../apps/web/i18n/standard-deck-names.test.ts) prüft
 für alle aktiven Standarddecks, ob die drei Namen vorhanden und nicht leer sind.
