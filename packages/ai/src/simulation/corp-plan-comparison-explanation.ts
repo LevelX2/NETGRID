@@ -242,6 +242,7 @@ export function explainPlanCompetition(
               "open_reference",
               "single_known",
               "conditional_access",
+              "unpriced_punish_effect",
             ].includes(reason))) ||
     (reason === "conditional_reference" && !rows) ||
     (rows &&

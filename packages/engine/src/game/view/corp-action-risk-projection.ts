@@ -179,24 +179,31 @@ function turnExitMayTriggerResponse(state: GameState) {
 // A private response and even the absence of one are unknown before play.
 // Classify the public trigger, never the capabilities of a concealed card.
 function privateResponsePossible(state: GameState, action: LegalAction) {
+  // Special activations can use other LegalAction types (e.g. gain_credit).
+  const runnerDamage = action.payload?.damageRecipient === "runner";
   if (
+    !runnerDamage &&
     action.type !== "end_turn" &&
     action.type !== "play_operation" &&
     action.type !== "activated_card_ability"
   )
     return false;
-  if (
-    !state.runner.rig.resources.some((id) =>
-      isConcealedRunnerResource(state, id),
-    )
-  )
-    return false;
-  if (action.type === "end_turn") return turnExitMayTriggerResponse(state);
+  const concealed = state.runner.rig.resources.some((id) =>
+    isConcealedRunnerResource(state, id),
+  );
+  // Damage can also open a reaction from the grip. Only its size is public.
+  if (!concealed && state.runner.grip.length === 0) return false;
+  if (runnerDamage) return true;
+  if (action.type === "end_turn")
+    return concealed
+      ? turnExitMayTriggerResponse(state)
+      : !!state.deferredRunnerDamage?.debts.length;
   const card = state.cardInstances[action.source];
   if (!card || card.controller !== "corp") return true;
   const rule = engineCardByDefinitionId(card.definitionId)?.engine;
   if (
     action.type === "play_operation" &&
+    concealed &&
     rule?.corpUtility?.kind === "encounter_tag"
   )
     return true;
@@ -216,8 +223,9 @@ function privateResponsePossible(state: GameState, action: LegalAction) {
     return a.effects.some(
       (e) =>
         e.kind === "damage" ||
-        e.kind === "add_tags" ||
-        e.kind === "expose_concealed_runner_resource",
+        (concealed &&
+          (e.kind === "add_tags" ||
+            e.kind === "expose_concealed_runner_resource")),
     );
   });
 }
