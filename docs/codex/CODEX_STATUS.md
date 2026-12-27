@@ -60,10 +60,13 @@ Oldboy and 21 with Maestro H. The winner changed five times. Start 63
 hit the 600-command limit with Oldboy. Both sides of that comparison
 remain excluded. The sample does not establish a strength difference.
 
-The next questions concern a possible short-lived HQ protection advantage
-when comparing income moves and the accuracy of position forecasts made
-without influencing play. A change to the default requires better choices
-in freely played games. Follow the project plan for its current scope.
+The [income comparison](../architecture/ai/meister-geldzuege.md) produced
+one additional win and one additional loss. The variant stays off.
+In the [200-start forecast](../architecture/ai/meister-stellungsprognose.md)
+the simple baseline had the lowest Brier error on unseen families.
+[Steps 8–10](../architecture/ai/projekt-meister.md#schritte-8-bis-10--vom-angebot-zur-besseren-wahl)
+trace lost agenda offers and compare executable actions from the same
+position. Changing the default requires evidence from freely played games.
 
 ### Chronik-Rework
 

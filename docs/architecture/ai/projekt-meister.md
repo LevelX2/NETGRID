@@ -4,6 +4,10 @@ Stand 27.12.2026 · Führender Projektplan · Ausgangsstand `073a5fd7fd`
 
 ## Arbeitsstand
 
+**Aktuell.** [Schritte 8 bis 10](#schritte-8-bis-10--vom-angebot-zur-besseren-wahl)
+prüfen in zwei parallelen Arbeitsrichtungen, welche ausführbaren Wege
+Maestro erreichen und wie sich ihre Folgen vergleichen lassen.
+
 **Zwischenentscheidung nach B2.** Oldboy bleibt die Voreinstellung,
 Maestro H die Versuchsvariante. Der [Versuch zum Geldzug](meister-geldzuege.md)
 prüft, ob der geschätzte Schutz von HQ bis zum ersten Runner-Fenster
@@ -109,6 +113,91 @@ verpasster Gelegenheiten.
 Diese Arbeitsfassung führt Reihenfolge, Zuständigkeiten und Abnahmekriterien.
 Die [eingereichten Vorlagen](#eingereichte-vorlagen) dokumentieren die
 Ausgangslage. Bei Abweichungen gilt die Arbeitsfassung.
+
+## Schritte 8 bis 10 · Vom Angebot zur besseren Wahl
+
+Ausgangspunkt ist `7f853c4afb` mit Main `24ad8fdd2f` und dem
+[abgeschlossenen Geldversuch](meister-geldzuege.md). Eine zusätzliche
+Geldregel brachte in 79 beendeten Partien einen Sieg und eine Niederlage
+mehr. Die [Stellungsprognose](meister-stellungsprognose.md) liefert vor
+dem ersten Klick dieselben Eingaben für alle Angebote. Ihre gute
+Trennschärfe in späten Zügen lässt die Rangfolge der Handlungen offen.
+
+**Ziel.** An derselben freien Wahl unterscheiden, ob ein finanzierbarer
+Weg fehlt, ob die Bewertung ihn verkennt oder ob beim Vollzug etwas
+anderes geschieht. Zuerst vergleichen wir Wertung und Zentralenschutz.
+In B2 war bei Maestro H in 437 von 473 P3-Kollisionen der Einbau bereits
+vor der Wahl ausgeschieden. Dazu gehören auch begründete Ausschlüsse.
+Ein legaler Einbaubefehl
+allein ist kein vollständiger Plan.
+
+**Ablauf.** Die Arbeitsrichtungen 8 und 9 laufen parallel. Innerhalb
+jeder Richtung baut jedes Paket auf dem abgenommenen Vorgänger auf.
+Pro Paket den Stand, Quellen, Gegenprobe, Ergebnis und offene Grenzen
+festhalten, unabhängig am Diff prüfen und separat committen. Dabei
+gelten der [Modulreview](#modulprüfung-und-reviewauftrag), die
+[Prüfaufträge zu First Blood](#prüfaufträge-zu-first-blood) und die
+[Testregeln](../../runbooks/testing.md). Änderungen an produktiven
+Planmodulen, private Varianten und Messungen getrennt halten.
+Bei jeder Abnahme auch die andere Richtung gegenprüfen. Welchen
+ausführbaren Weg liefert 8 für 9? Welche Annahme über Angebot, Bindung
+oder Vollzug bestätigt oder widerlegt 9 für 8? Jeweils Gegenfall und
+noch fehlende Grundlage nennen. Der gemeinsame Fall ist zunächst
+38/121 aus der frischen C3-Serie.
+Die ursprünglichen A- und B-Nummern bleiben erhalten. Die folgenden
+Nummern bezeichnen nur diese Etappe.
+
+### 8 · Angebot und Architektur
+
+| Paket | Auftrag | Unabhängige Prüfung und Abschluss |
+| --- | --- | --- |
+| 8.1 · Ersten Ausschluss finden | Die erste wirksame Sperre eines Agendaeinbaus vom legalen Angebot über Planung, Priorität und Vergleich bis zum Befehl lokalisieren. Bekannte Entwicklungsfälle und eine Verteilung über mehrere Listen verwenden. | Nach derselben Agenda, Ziel, Eingabe, Zweck und Route abgleichen. Wer kann nach früher Ablehnung doch einbauen? Mehrere Orte und Gründe je Wahl nicht als mehrere verpasste Siege zählen. Einen tatsächlich ausgeführten und einen gesperrten Weg zeigen. |
+| 8.2 · Zuständigkeiten | An den betroffenen Planmodulen prüfen, wo eine Regel, eine Pflicht, eine fehlende Vorschau oder eine strategische Vorauswahl wirkt. | Am konkreten Zweig zeigen, ob die Entscheidung vor Maestro gerechtfertigt ist. Mit geänderter Frist, Finanzierung oder Gefahr gegenprüfen. Ein gemeinsamer Sachfehler erhält eine eigene Korrektur. |
+| 8.3 · Gemeinsame Informationen | Doppelte Abfragen mit gleicher Sicht, Bindung und gleichem Zeitpunkt bündeln. Wo die Fragen abweichen, die Trennung anhand von Aufrufern begründen. | Zeigen, welche Berechnung entfällt. Belege vor und nach einer Auslagerung für Oldboy und H einschließlich Befehlen, Bindungen und Replay vergleichen. Keine zusätzliche Deckanalyse oder Kartenliste. |
+| 8.4 · Agendaangebot | [D1a](#d--auswahl-nach-dem-befund-aus-b2) an belegten Ausschlüssen einzeln schaltbar erproben. Ort, Kosten, Fortsetzung, zulässige Neuplanung und Schutz erhalten. | Kontrollieren, dass die zusätzliche Route den Vergleich erreicht. Entgangene bisherige Alternativen, unbekannte Folgen und spätere Vetos mitführen. C4 nur soweit für vergleichbare Enden nötig. D1b bleibt aus. |
+| 8.5 · Zentralenschutz | Gewöhnlichen Schutz und zwingende Abwehr unterscheiden. D2 nur am nachgewiesenen Engpass und mit belegter Schutzwirkung aus C2 einzeln untersuchen. Bei beiden Befunden zusätzlich D1a und D2 zusammen prüfen. | Gegenprobe mit unmittelbar drohendem Verlust. Eine bloße P3-Kollision genügt nicht. Bei fehlender Verdrängung Ursache belegen und die Priorität erhalten. |
+
+### 9 · Handlungen vergleichen und Lernfähigkeit prüfen
+
+| Paket | Auftrag | Unabhängige Prüfung und Abschluss |
+| --- | --- | --- |
+| 9.1 · Gegenwege erzeugen | Vor Kenntnis des Ergebnisses je Ursprung eine freie Wahl mit zwei verschiedenen ausführbaren Befehlen binden. Bestehende Simulator- und G2-Funktionen prüfen und wiederverwenden. | Gleiche Vorgeschichte, damalige Corp-Sicht und legale Angebote nachweisen. Nur die erste Wahl variieren, anschließend beide Seiten frei spielen lassen. Keine eigene Regelkopie. |
+| 9.2 · Vergleichbarkeit | Für beide Wege dieselben zulässigen verdeckten Ausgangslagen verwenden. Bekannte Positionen, frühere Beobachtungen, Zufall und Deckbestand wahren. | Veränderte Sicht, versetzte Handlung und ungültige Zuordnung gezielt verwerfen. Kontrolle ohne Eingriff, Replay und Endhash je Lauf. Identische Wiederholung liefert keinen zusätzlichen unabhängigen Fall. |
+| 9.3 · Wirkung messen | Mit einer begrenzten Vorprobe auf unterschiedlichen Listen beginnen. Pro geeigneter Stellung bis zu 20 gepaarte Fortsetzungen nach [Versuchsplan](#gelernte-bewertung-von-angeboten). | Vorab Umfang, Kosten und Stopps festhalten. Zusätzliche Siege und Niederlagen, Wertung, Diebstahl, Abwehr, Zeit und Ausfälle je Ursprung zählen. Ungeeignete Fälle ausweisen. |
+| 9.4 · Lernsignal beurteilen | Prüfen, wie häufig fachlich verschiedene, bewertbare Wege tatsächlich unterschiedliche Folgen haben. Gleiche Erstbefehle, übergroße Wertabstände und offene Folgen trennen. | Lässt sich mit den damals bekannten Merkmalen zwischen den Angeboten unterscheiden? Beide Richtungen, Aufwand und Familienabdeckung mit den [Pilotgrenzen](corp-learning-plan.md#3-einen-neuen-pilotversuch-vorbereiten) abgleichen. Kleinstichproben erlauben keine Trainingsfreigabe. |
+| 9.5 · Linearen Bewerter entscheiden | Nur bei tragfähigem Befund einen linearen Bewerter ohne Eingriff an identischen Angeboten erproben. Sonst den fehlenden Nachweis und die kleinste sinnvolle Gegenprobe festhalten. | Ursprünge und verwandte Listen zusammenhalten. Gegen H prüfen, welche Rangfolge sich vor dem Klick ändert. Keine Aktivierung. Bäume oder ein Netz brauchen wiederkehrende Schwächen der einfacheren Bewertung. |
+
+Für 9.5 gelten die [Trainingsgrenzen](corp-learning-plan.md#4-linear-trainieren-und-empfehlungen-ohne-eingriff-prüfen).
+Unter 40 informativen Ursprüngen, zehn Gewinnen, zehn Verlusten oder
+zwei Familien je Seite bleibt es bei der Diagnose. Mehrere
+Fortsetzungen derselben Wahl zählen als ein Ursprung.
+
+### 10 · Gemeinsame Entscheidung
+
+An mindestens einem gemeinsamen Fall Angebot, Bewertung und Ausführung
+zusammenführen. Sind beide Varianten tragfähig, bisheriges und erweitertes
+Angebot jeweils mit bisheriger und neuer Bewertung vergleichen. Fehlende
+Vergleichsmöglichkeiten als offen ausweisen. Ein ausgeschiedener Weg
+erhält keinen künstlichen Wert. Ein geplanter Schritt ist keine Zahlung.
+
+**Vor einer Bestätigungsserie** müssen ein reproduzierbarer Nutzen auf
+mindestens zwei Corp-Listen, intakte vorsichtige Fälle und genügend
+beeinflussbare Niederlagen für einen relevanten Effekt vorliegen.
+Die unabhängige Schlussprüfung fordert den stärksten Gegenfall, prüft
+Ausfälle und fragt, ob eine einzelne Paarung das Urteil trägt.
+Bei positiver Vorprüfung Startzahl, Effektmaß, Unsicherheit und
+Zeitbudget gemäß [Spielstärkenvergleich](#spielstärkenvergleich-und-entscheidung)
+vorab festlegen. Neuer Kandidat, bisheriges H und Oldboy spielen auf
+denselben frischen Starts gegen denselben Runner. Ein offener oder
+negativer Befund beendet die betreffende Hypothese ohne Großserie.
+Die künftige Planwahl und der Nutzen des Lernens erhalten getrennte Urteile.
+
+Alle Versuche bleiben im Meister-Worktree. Lokale Rohdaten liegen unter
+`docs/Berichte/Projekt-Meister/`. Die unabhängigen Lerntests und FB-06
+bleiben unberührt. Keine Änderung der Oldboy-Auswahl, keine pauschale
+Änderung von P3 oder Suchbudget, kein Haupttraining, keine automatische
+Übernahme in den Spielbetrieb. Bei fehlendem Beleg die unabhängige
+Arbeit fortsetzen und die betroffene Aussage eingrenzen.
 
 ## Ziel und Grenzen
 
@@ -1166,8 +1255,8 @@ ist eine strategische Entscheidung. Diese Abwägung wird nur in Maestro erprobt.
 
 ## Offene Entscheidungen
 
-- **Wiederholung der Geldzüge.** Verfügbarkeit der ursprünglichen
-  B2-Daten und vergleichbare Entscheidungen auf aktuellem Stand klären.
+- **Verlorene Agendaangebote.** Den ersten belegten Ausschluss und
+  die Folgen einer zusätzlichen zulässigen Wahl zusammen bewerten.
 - **Mehrwert von Deckwissen.** Die nachträgliche Auswertung mit FB-03
   ergab Phasenhinweise für zwei der acht Corp-Listen aus B2 und keine
   der vier Runner-Listen. Die KI nutzte diese Hinweise nicht. Alle fünf
