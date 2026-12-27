@@ -7,6 +7,7 @@ import {
   offered,
 } from "../../../../tests/maintenance-window/final-support/fixture";
 import { assertReplay } from "../../../../tests/maintenance-window/repair-reactive-group/fixture";
+import { beginCorpDevelopmentTurn } from "../../../engine/src/mechanics/corp-development";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
 import { RealEngineFixtureBuilder } from "../evaluation/real-engine-fixture-builder";
 import type { CorpAgendaProbe } from "../plans/corp-agenda-probe";
@@ -44,6 +45,16 @@ function opening(snapshot: typeof corp, credits: number, hand: number[]) {
   return { state, board };
 }
 
+// The fixture builder addresses the first copy. Take additional physical
+// copies from R&D so the occupied slots and their prices stay distinct.
+function takeFromRd(state: GameState, id: number) {
+  const index = state.corp.rd.findIndex(
+    (c) => state.cardInstances[c]?.definitionId === id,
+  );
+  expect(index).toBeGreaterThanOrEqual(0);
+  return state.corp.rd.splice(index, 1)[0]!;
+}
+
 function alternatives(points: boolean) {
   const { state, board } = opening(corp, 15, [434, 491, 406, 408, 456, 521]);
   board
@@ -59,21 +70,12 @@ function alternatives(points: boolean) {
     .withRunnerResourceInstalled(373)
     .withRunnerResourceInstalled(385);
   state.runner.memoryUsed = 1;
-  // The fixture builder addresses the first copy. Take additional physical
-  // copies from R&D so the occupied slots and their prices stay distinct.
-  function take(id: number) {
-    const index = state.corp.rd.findIndex(
-      (c) => state.cardInstances[c]?.definitionId === id,
-    );
-    expect(index).toBeGreaterThanOrEqual(0);
-    return state.corp.rd.splice(index, 1)[0]!;
-  }
   for (const [serverId, id, rezzed] of [
     ["rd", 449, true],
     ["hq", 449, false],
     ["r1", 490, true],
   ] as const) {
-    const ice = take(id);
+    const ice = takeFromRd(state, id);
     state.corp.servers.find((s) => s.id === serverId)!.ice.unshift(ice);
     Object.assign(state.cardInstances[ice]!, {
       zone: { side: "corp", zone: "serverIce", serverId },
@@ -83,7 +85,7 @@ function alternatives(points: boolean) {
   }
   if (points)
     for (const id of [415, 420]) {
-      const agenda = take(id);
+      const agenda = takeFromRd(state, id);
       state.runner.scoreArea.push(agenda);
       Object.assign(state.cardInstances[agenda]!, {
         controller: "runner",
@@ -224,6 +226,11 @@ it.each(["Oldboy", "H"] as const)(
       const action = input.legalActions.find(
         (a) => a.source === war.instanceId && a.payload?.serverId === "r1",
       )!;
+      // A rezzed asset still needs a fresh assessment of its departure effects.
+      expect(action.corpScoreDevelopmentQuote).toMatchObject({
+        complete: false,
+        reason: "unsupported_installation",
+      });
       // Inspect the admitted project, using exactly the normalized input of that
       // comparison. The preview and execution may have separate input objects.
       const comparison = windows.mock.calls.find(
@@ -310,6 +317,141 @@ it.each(["Oldboy", "H"] as const)(
           }),
         }),
       );
+    }
+  },
+);
+
+it.each(["Oldboy", "H"] as const)(
+  "preserves a dormant asset for %s only when another equally protected site is available",
+  (player) => {
+    for (const other of [true, false]) {
+      const { state, board } = opening(cheap, 7, [432]);
+      state.turnSerial = 6;
+      state.corp.clicks = 3;
+      board
+        .withRezzedCorpIceOnServer("hq", 449)
+        .withRezzedCorpIceOnServer("rd", 491)
+        .withCorpIceOnServer("r1", 456)
+        .withCorpRemoteRoot("r1", 552);
+      const oldRoot = state.corp.servers.find((s) => s.id === "r1")!.root[0]!;
+      if (other) {
+        board.ensureServer("r2");
+        const second = takeFromRd(state, 456);
+        state.corp.servers.find((s) => s.id === "r2")!.ice.push(second);
+        Object.assign(state.cardInstances[second]!, {
+          zone: { side: "corp", zone: "serverIce", serverId: "r2" },
+          faceup: false,
+          rezzed: false,
+        });
+      }
+      beginCorpDevelopmentTurn(state);
+      const { input, action, probe } = inspect(state, cheap, player);
+      const target = other ? "r2" : "r1";
+      expect(probe.strategy!.sites).toMatchObject({ target, policy: "lease" });
+      expect(action).toMatchObject({
+        type: "install_card",
+        source: state.corp.hq[0],
+        payload: { placement: "root", serverId: target },
+      });
+      // Both quotes must match execution, including the unselected replacement.
+      for (const serverId of other ? ["r1", "r2"] : ["r1"]) {
+        const head = input.legalActions.find(
+          (a) =>
+            a.type === "install_card" &&
+            a.source === action.source &&
+            a.payload?.serverId === serverId,
+        )!;
+        expect(head.payload?.rootReplacement).toBe(
+          serverId === "r1" ? "asset_to_agenda" : undefined,
+        );
+        let after = apply(state, head);
+        for (let i = 0; i < 2; i++)
+          after = apply(
+            after,
+            offered(
+              after,
+              "corp",
+              (a) => a.type === "advance_card" && a.source === head.source,
+            ),
+          );
+        expect(
+          after.corp.servers.find((s) => s.id === "r1")!.root.includes(oldRoot),
+        ).toBe(serverId !== "r1");
+        expect(head.corpScoreDevelopmentQuote).toMatchObject({
+          complete: true,
+          serverId,
+          after: {
+            clicks: after.corp.clicks,
+            liquidCredits: after.corp.credits,
+            advancement: after.cardInstances[head.source]!.advancementCounters,
+          },
+          outcome: { kind: "conditional_next_corp_turn" },
+        });
+        expect(validateGameState(after).ok).toBe(true);
+        assertReplay(state, after);
+      }
+    }
+  },
+);
+
+it.each(["Oldboy", "H"] as const)(
+  "reuses an already funded fort for %s before drawing a payload and permits building when unfunded",
+  (player) => {
+    for (const active of [true, false]) {
+      const { state, board } = opening(corp, 4, [456]);
+      state.turnSerial = 6;
+      state.corp.clicks = 1;
+      board
+        .withRezzedCorpIceOnServer("hq", 449)
+        .withRezzedCorpIceOnServer("rd", 491);
+      if (active) board.withRezzedCorpIceOnServer("r1", 490);
+      else board.withCorpIceOnServer("r1", 490);
+      beginCorpDevelopmentTurn(state);
+      const { action, probe } = inspect(state, corp, player);
+      expect(probe.strategy!.sites).toMatchObject(
+        active
+          ? { target: "r1", policy: "reuse", need: null }
+          : {
+              target: "new_remote",
+              policy: "new",
+              capability: "improve_remote_protection_path",
+            },
+      );
+      expect(action).toMatchObject(
+        active
+          ? { type: "gain_credit" }
+          : {
+              type: "install_card",
+              payload: { placement: "ice", serverId: "new_remote" },
+            },
+      );
+    }
+  },
+);
+
+it.each(["Oldboy", "H"] as const)(
+  "binds the lease to the executable protected site regardless of the server id for %s",
+  (player) => {
+    for (const target of ["r1", "r2"] as const) {
+      const { state, board } = opening(corp, 5, [415, 434]);
+      state.turnSerial = 6;
+      board
+        .withRezzedCorpIceOnServer("hq", 449)
+        .withRezzedCorpIceOnServer("rd", 491)
+        .withCorpIceOnServer(target === "r1" ? "r2" : "r1", 490)
+        .withRezzedCorpIceOnServer(target, 456);
+      beginCorpDevelopmentTurn(state);
+      const { action, probe } = inspect(state, corp, player);
+      expect(probe.strategy!.sites).toMatchObject({
+        target,
+        policy: "lease",
+        need: null,
+      });
+      expect(action).toMatchObject({
+        type: "install_card",
+        source: state.corp.hq[0],
+        payload: { placement: "root", serverId: target },
+      });
     }
   },
 );

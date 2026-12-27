@@ -471,20 +471,24 @@ entscheiden Deckvorgabe und Bedarf zunächst, ob überhaupt ein Aufbauprojekt
 entsteht. Vorrang hat ein weiter gültiger oder neu zugeordneter bisheriger
 Ort. Danach folgen ein schon für Wertung beanspruchter Ort, ein
 wiederverwendbares Fort und schließlich ein neues Fort. Unter mehreren
-zulässigen Wertungsorten setzt `scoreLeaseServerId` die erste sortierte
-Server-ID ein. `preferredReusableRemote` wägt dagegen vorhandenen Schutz
-und Finanzierung ab.
+Wertungsprojekten bleibt eine passende Bindung an Agenda, Ort und Bedarf
+erhalten. Sonst zählen Ausführbarkeit, Schutz, Finanzierung und ein
+möglicher Verlust der bisherigen Installation. Gleichrangige Empfänger
+bleiben offen. Ohne Agenda in HQ genügt für den Vorbau ein bereits
+finanziertes Fort mit gültiger Platzierungsauskunft.
 
-**Übergabe.** Höchstens ein solches Aufbauziel. Das
+**Übergabe.** Höchstens ein gebundenes Aufbauziel. Das
 [Fortmodul](../../../packages/ai/src/corp/scoring-remote/scoring-remote-plan-module.ts)
 meldet es mit P6, Zustand, Aktionsbudget und Bedarf. Es liefert selbst
 keine ausführbaren Kartenaktionen. Ein fehlender eigener Schritt in der
 Suche ist hier erwartbar.
 
-**Gemeinsam prüfen.** Ein vorhandenes Fort weiter nutzen, ein zweites
-aufbauen oder den Platz für einen anderen Zweck freihalten. Eine echte
-laufende Bindung zuerst respektieren. Bei freier Wahl darf die technische
-ID keinen wirtschaftlich oder strategisch anderen Ort verdecken.
+**Gemeinsam prüfen.** Die [Wertung](corp-plan-contracts.md#wertungsorte-für-dieselbe-agenda)
+vergleicht den Zeitbedarf und den möglichen Verlust eines Assets. Der
+[Schutzauftrag](corp-plan-contracts.md#3-corpestablish_scoring_remote)
+muss bei getauschter Reihenfolge und vertauschten Ortskennungen weiterhin
+zum richtigen Vorhaben gehören. Auch den Neubau bei unzureichendem Schutz
+und den Austausch am einzigen geeigneten Ort prüfen.
 
 ### 3. Verteidigung · `corp.defend_servers`
 

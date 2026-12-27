@@ -1,5 +1,6 @@
 import { isRemoteServerId } from "@netgrid/shared";
 import { type AiDecisionInput } from "@netgrid/shared";
+import { decisionDerivedValue } from "../../decision-derived-cache";
 import { type CorpCorePlanDomain } from "../../plans/corp-core-plan-contracts";
 import { type CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
 import { type CorpPlanDomain } from "../../plans/corp-tactical-plan-contracts";
@@ -54,6 +55,21 @@ export function buildCorpScoringRemoteDiscovery({
     ),
   ];
   const { playerView } = input;
+  // Alternate planning contexts on the same input share the visible board.
+  // A projected board has its own input, even at the same state version.
+  const facts = decisionDerivedValue(
+    input,
+    buildCorpScoringRemoteDiscovery,
+    () => ({
+      runnerBudget: undefined as
+        | ReturnType<typeof runnerRunPathCreditBudgetWithVisiblePools>
+        | undefined,
+      assessments: new Map<
+        string,
+        ReturnType<typeof assessCorpRemoteMaturityFromVisibleServer>
+      >(),
+    }),
+  );
   return buildCorpScoringRemoteProjectSignals({
     input,
     ...(previous ? { previous } : {}),
@@ -63,6 +79,9 @@ export function buildCorpScoringRemoteDiscovery({
     ...(earlyFort ? { earlyFort } : {}),
     ...(observeSites ? { observeSites } : {}),
     assessMaturityForServer: (serverId, targetBand) => {
+      const key = `${serverId}:${targetBand}:${availableRemoteRezCredits}`;
+      const known = facts.assessments.get(key);
+      if (known) return known;
       const server =
         serverId === "new_remote"
           ? { ice: [], root: [] }
@@ -72,12 +91,12 @@ export function buildCorpScoringRemoteDiscovery({
       if (!server) return undefined;
 
       const runnerRig = playerView.opponent.rig ?? [];
-      const runnerCreditBudget = runnerRunPathCreditBudgetWithVisiblePools(
+      facts.runnerBudget ??= runnerRunPathCreditBudgetWithVisiblePools(
         playerView.opponent.credits,
         runnerRig,
       );
       const { traceRulesProfile } = playerView;
-      return assessCorpRemoteMaturityFromVisibleServer({
+      const maturity = assessCorpRemoteMaturityFromVisibleServer({
         observedAtStateVersion: playerView.stateVersion,
         targetServerId: serverId,
         targetBand,
@@ -87,11 +106,13 @@ export function buildCorpScoringRemoteDiscovery({
           ? { rezPlanning: server.corpRemoteRezPlanning }
           : {}),
         runnerRig,
-        runnerCreditBudget,
+        runnerCreditBudget: facts.runnerBudget,
         availableCorpRezCredits: availableRemoteRezCredits,
         visibleCorpBidCapacity: playerView.own.credits,
         ...(traceRulesProfile !== undefined ? { traceRulesProfile } : {}),
       });
+      facts.assessments.set(key, maturity);
+      return maturity;
     },
   });
 }

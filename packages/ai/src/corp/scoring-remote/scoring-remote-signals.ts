@@ -1,5 +1,5 @@
 import { isRemoteServerId } from "@netgrid/shared";
-import type { AiDecisionInput, VisibleCard } from "@netgrid/shared";
+import type { AiDecisionInput } from "@netgrid/shared";
 import {
   CorpRemoteOccupancyClaim,
   CorpRemoteProjectNeed,
@@ -20,11 +20,13 @@ import {
 import type { RemoteDoctrineProfile } from "../../remote-doctrine-profile";
 
 import { isCorpOpeningTurnSerial } from "../../runtime/corp-opening-rush";
-import { visibleAgendaInstallTargets } from "../../runtime/visible-agenda-facts";
+import { visibleAgendaInstallations } from "../../runtime/visible-agenda-facts";
 
 import { planInstanceIdForProposal } from "../../plans/plan-instance";
 
 import type { ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
+
+type ScoreSite = NonNullable<CorpRemoteProjectSignal["scoreSites"]>[number];
 
 export function buildCorpScoringRemoteProjectSignals(
   params: Readonly<{
@@ -65,15 +67,33 @@ export function buildCorpScoringRemoteProjectSignals(
     params.observeSites?.({ gate: "no_demand" });
     return [];
   }
-  const supportEligibleScoreProjects = scoreConsumers
-    .filter(({ support }) => support.kind !== "replan_required")
-    .map(({ project }) => project);
   const previousSignal = previousRemoteSignal(params.previous);
   const claims = params.remoteOccupancyClaims ?? [];
-  const reboundServerId = reboundServerAfterNewRemoteIceInstall(
-    params.input,
-    params.previous,
+  const scoreSites: ScoreSite[] = scoreConsumers.flatMap(
+    ({ project, support }) => {
+      const { serverId, agendaInstanceId } = project;
+      if (
+        !serverId ||
+        !agendaInstanceId ||
+        !isRemoteServerId(serverId) ||
+        support.kind === "replan_required" ||
+        !params.input.playerView.servers.some((s) => s.id === serverId) ||
+        claims.some((c) => c.serverId === serverId && c.owner !== "score")
+      )
+        return [];
+      return [
+        {
+          project: project.projectId,
+          agenda: agendaInstanceId,
+          server: serverId,
+          version: params.input.playerView.stateVersion,
+          support,
+        },
+      ];
+    },
   );
+  const receipt = appliedRemoteSupportReceipt(params.input, params.previous);
+  const reboundServerId = reboundServerAfterNewRemoteIceInstall(receipt);
   const previousServerId =
     previousSignal?.target.status === "bound"
       ? previousSignal.target.serverId
@@ -84,44 +104,12 @@ export function buildCorpScoringRemoteProjectSignals(
           params.input,
           previousServerId,
           claims,
-          supportEligibleScoreProjects,
+          scoreSites,
         )
       : "unavailable";
   const retainedServerId =
     reboundServerId ??
     (previousAvailability === "unavailable" ? undefined : previousServerId);
-  const scoreSites = scoreConsumers.flatMap(({ project, support }) => {
-    const { serverId, agendaInstanceId } = project;
-    if (
-      !serverId ||
-      !agendaInstanceId ||
-      !isRemoteServerId(serverId) ||
-      support.kind === "replan_required" ||
-      !params.input.playerView.servers.some((s) => s.id === serverId) ||
-      claims.some((c) => c.serverId === serverId && c.owner !== "score")
-    )
-      return [];
-    return [
-      {
-        project: project.projectId,
-        agenda: agendaInstanceId,
-        server: serverId,
-        version: params.input.playerView.stateVersion,
-        support,
-      },
-    ];
-  });
-  const scoreLeaseServerId = supportEligibleScoreProjects
-    .map((project) => project.serverId)
-    .filter(
-      (serverId): serverId is string =>
-        serverId !== undefined &&
-        serverId !== "new_remote" &&
-        params.input.playerView.servers.some(
-          (server) => server.id === serverId && isRemoteServerId(serverId),
-        ),
-    )
-    .sort()[0];
   const maturityByServer = new Map<string, CorpRemoteMaturityAssessment>();
   const maturityFor = (serverId: string): CorpRemoteMaturityAssessment => {
     const cached = maturityByServer.get(serverId);
@@ -137,35 +125,39 @@ export function buildCorpScoringRemoteProjectSignals(
     maturityByServer.set(serverId, maturity);
     return maturity;
   };
+  const selection = selectScoreSite(
+    scoreSites,
+    retainedServerId,
+    previousSignal,
+    params.input,
+    maturityFor,
+  );
+  const scoreLeaseServerId = selection?.server;
+  const leasedConsumer = selection?.consumer;
   // A new comparison can reconsider an idle site, never a lease,
   // unresolved placement, or the fort just created by the previous ICE.
   const site = params.alternativeSite;
   if (
     site !== undefined &&
     (reboundServerId ||
-      scoreLeaseServerId ||
+      scoreSites.length ||
       previousAvailability === "unknown" ||
       (site !== "new_remote" &&
-        targetServerAvailability(
-          params.input,
-          site,
-          claims,
-          supportEligibleScoreProjects,
-        ) !== "available"))
+        targetServerAvailability(params.input, site, claims, scoreSites) !==
+          "available"))
   )
     return [];
   const targetServerId =
     site ??
     retainedServerId ??
     scoreLeaseServerId ??
-    preferredReusableRemote(
-      params.input,
-      claims,
-      supportEligibleScoreProjects,
-      maturityFor,
-    ) ??
+    preferredReusableRemote(params.input, claims, maturityFor) ??
     "new_remote";
-  const targetStatus = targetServerId === "new_remote" ? "unbound" : "bound";
+  const targetStatus =
+    targetServerId === "new_remote" ||
+    selection?.competing?.some((s) => s.server !== targetServerId)
+      ? "unbound"
+      : "bound";
   const bindingChanged =
     previousSignal !== undefined &&
     (previousSignal.target.status !== targetStatus ||
@@ -181,37 +173,25 @@ export function buildCorpScoringRemoteProjectSignals(
         unknownReasons: ["agenda_root_placement_quote_missing_or_invalid"],
       }
     : maturityFor(targetServerId);
-  const leasedConsumer = scoreConsumers.find(
-    ({ project, support }) =>
-      support.kind !== "replan_required" &&
-      targetServerId !== "new_remote" &&
-      project.serverId === targetServerId &&
-      (project.agendaInstanceId !== undefined ||
-        project.protectionNeed !== undefined),
-  );
-  const leased = leasedConsumer !== undefined;
   const scoreLeaseId = leasedConsumer
-    ? scoreLeaseIdentity(
-        leasedConsumer.project,
-        leasedConsumer.support,
-        targetServerId,
-        targetBindingRevision,
-      )
+    ? scoreLeaseIdentity(leasedConsumer, targetBindingRevision)
     : undefined;
-  const phase = leased
+  const phase = leasedConsumer
     ? "leased_to_score_project"
-    : maturity.knowledge === "unknown"
-      ? "assessment_unknown"
-      : maturity.fundedTargetReached
-        ? "payload_ready"
-        : maturity.rezSearchIncomplete
-          ? "assessment_unknown"
-          : maturity.stagedTargetReached
-            ? "fund_rez_path"
-            : "harden_to_protection_target";
+    : selection
+      ? "competing_score_projects"
+      : maturity.knowledge === "unknown"
+        ? "assessment_unknown"
+        : maturity.fundedTargetReached
+          ? "payload_ready"
+          : maturity.rezSearchIncomplete
+            ? "assessment_unknown"
+            : maturity.stagedTargetReached
+              ? "fund_rez_path"
+              : "harden_to_protection_target";
   const cadence = remoteCadence(
     params.input,
-    params.previous,
+    receipt,
     previousSignal,
     doctrine.investmentBudget.backgroundActionsPerTurn,
   );
@@ -222,6 +202,7 @@ export function buildCorpScoringRemoteProjectSignals(
         targetBindingRevision,
         observedAtStateVersion: params.input.playerView.stateVersion,
         maturity,
+        ...(scoreLeaseId ? { scoreLeaseId } : {}),
         ...(leasedConsumer ? { consumerSupport: leasedConsumer.support } : {}),
       })
     : undefined;
@@ -235,22 +216,24 @@ export function buildCorpScoringRemoteProjectSignals(
     params.observeSites({
       gate: "open",
       target: targetServerId,
-      lease: leasedConsumer?.project.projectId ?? null,
+      lease: leasedConsumer?.project ?? null,
       need: need?.needId ?? null,
       capability: need?.capability ?? null,
-      policy: retainedServerId
-        ? "retained"
-        : scoreLeaseServerId
-          ? "lease"
-          : targetServerId === "new_remote"
-            ? "new"
-            : "reuse",
+      policy: selection?.competing
+        ? "competing"
+        : retainedServerId
+          ? "retained"
+          : scoreLeaseServerId
+            ? "lease"
+            : targetServerId === "new_remote"
+              ? "new"
+              : "reuse",
       cadenceOpen: cadence.open,
       band: doctrine.protectionTarget,
       sites: [...remotes.map((s) => s.id), "new_remote"].map((server) => {
-        const leaseProjects = supportEligibleScoreProjects
-          .filter((p) => p.serverId === server && server !== "new_remote")
-          .map((p) => p.projectId);
+        const leaseProjects = scoreSites
+          .filter((p) => p.server === server)
+          .map((p) => p.project);
         const placement =
           server === "new_remote"
             ? "new"
@@ -262,13 +245,20 @@ export function buildCorpScoringRemoteProjectSignals(
                       params.input,
                       server,
                       claims,
-                      supportEligibleScoreProjects,
+                      scoreSites,
                     ) === "available"
                   ? "reusable"
                   : "uncertified";
         return {
           server,
           leaseProjects,
+          ...(selection?.competing
+            ? {
+                competingProjects: selection.competing
+                  .filter((s) => s.server === server)
+                  .map((s) => s.project),
+              }
+            : {}),
           retained: server === retainedServerId,
           placement,
           maturity:
@@ -303,7 +293,7 @@ export function buildCorpScoringRemoteProjectSignals(
       ...(scoreSites.length ? { scoreSites } : {}),
       cadence,
       feasible,
-      value: remoteOptionsValue(doctrine!, phase, targetServerId),
+      value: remoteOptionsValue(doctrine, phase, targetServerId),
       evidenceCode:
         phase === "harden_to_protection_target"
           ? `remote_protection_below_target:${targetServerId}`
@@ -313,7 +303,9 @@ export function buildCorpScoringRemoteProjectSignals(
               ? `remote_payload_ready:${targetServerId}`
               : phase === "leased_to_score_project"
                 ? `remote_leased_to_score_project:${targetServerId}`
-                : `remote_protection_assessment_unknown:${targetServerId}`,
+                : phase === "competing_score_projects"
+                  ? `remote_competing_score_projects:${targetServerId}`
+                  : `remote_protection_assessment_unknown:${targetServerId}`,
     },
   ];
 }
@@ -387,12 +379,9 @@ export function scoreConsumerSupportState(
 }
 
 function scoreLeaseIdentity(
-  project: ScoreConsumer,
-  support: ScoreConsumerSupportState,
-  targetServerId: string,
+  { agenda, server, support }: ScoreSite,
   targetBindingRevision: number,
-): string | undefined {
-  if (!project.agendaInstanceId) return undefined;
+): string {
   const requirement =
     support.kind === "awaiting_remote_protection"
       ? support.protectionNeedId
@@ -401,8 +390,8 @@ function scoreLeaseIdentity(
         : support.kind;
   return [
     "score-remote-lease",
-    project.agendaInstanceId,
-    targetServerId,
+    agenda,
+    server,
     targetBindingRevision,
     requirement,
   ].join(":");
@@ -415,6 +404,7 @@ function remoteNeed(
     targetBindingRevision: number;
     observedAtStateVersion: number;
     maturity: CorpRemoteMaturityAssessment;
+    scoreLeaseId?: string;
     consumerSupport?: ScoreConsumerSupportState;
   }>,
 ): CorpRemoteProjectNeed | undefined {
@@ -425,7 +415,9 @@ function remoteNeed(
       params.consumerSupport?.kind === "awaiting_remote_protection")
   ) {
     return {
-      needId: prefix,
+      needId: params.scoreLeaseId
+        ? `remote-hardening:${STRATEGIC_SCORE_REMOTE_PROJECT_ID}:${params.scoreLeaseId}`
+        : prefix,
       parentProjectId: STRATEGIC_SCORE_REMOTE_PROJECT_ID,
       targetServerId: params.serverId,
       observedAtStateVersion: params.observedAtStateVersion,
@@ -451,95 +443,148 @@ function remoteNeed(
   return undefined;
 }
 
+type MaturityFor = (server: string) => CorpRemoteMaturityAssessment;
+
+function compareMaturity(
+  a: CorpRemoteMaturityAssessment,
+  b: CorpRemoteMaturityAssessment,
+) {
+  if (a.knowledge !== "known" || b.knowledge !== "known")
+    return Number(b.knowledge === "known") - Number(a.knowledge === "known");
+  return (
+    Number(b.fundedTargetReached) - Number(a.fundedTargetReached) ||
+    compareRemoteProtectionPaths(a.fundedPath, b.fundedPath) ||
+    Number(b.stagedTargetReached) - Number(a.stagedTargetReached) ||
+    Number(b.minimumRezFundingGap !== undefined) -
+      Number(a.minimumRezFundingGap !== undefined) ||
+    (a.minimumRezFundingGap !== undefined &&
+    b.minimumRezFundingGap !== undefined
+      ? a.minimumRezFundingGap - b.minimumRezFundingGap
+      : 0) ||
+    compareRemoteProtectionPaths(a.stagedPath, b.stagedPath)
+  );
+}
+
+// Score keeps all its alternatives. Only an unambiguous consumer can request
+// exclusive background protection. A previous lease must still match in full.
+function selectScoreSite(
+  sites: readonly ScoreSite[],
+  retained: string | undefined,
+  previous: CorpRemoteProjectSignal | undefined,
+  input: AiDecisionInput,
+  maturityFor: MaturityFor,
+):
+  | { server: string; consumer?: ScoreSite; competing?: readonly ScoreSite[] }
+  | undefined {
+  const options = retained ? sites.filter((s) => s.server === retained) : sites;
+  if (!options.length) return;
+  if (retained && previous?.scoreLeaseId) {
+    const active = options.find(
+      (s) =>
+        scoreLeaseIdentity(s, previous.target.targetBindingRevision) ===
+        previous.scoreLeaseId,
+    );
+    if (active) return { server: active.server, consumer: active };
+  }
+  if (options.length === 1)
+    return { server: options[0]!.server, consumer: options[0]! };
+  const { replacements } = visibleAgendaInstallations(input);
+  const compare = (a: ScoreSite, b: ScoreSite) =>
+    Number(b.support.kind === "executable") -
+      Number(a.support.kind === "executable") ||
+    (a.server === b.server
+      ? 0
+      : compareMaturity(maturityFor(a.server), maturityFor(b.server)) ||
+        Number(replacements.has(a.server)) -
+          Number(replacements.has(b.server)));
+  const ranked = [...options].sort(
+    (a, b) => compare(a, b) || a.server.localeCompare(b.server),
+  );
+  const top = ranked[0]!;
+  // A tie across sites has a display order but no binding. If only the
+  // recipient is open, the physical fort can still be retained.
+  const competing = ranked.filter((s) => compare(top, s) === 0);
+  return competing.length > 1
+    ? { server: top.server, competing }
+    : { server: top.server, consumer: top };
+}
+
 function preferredReusableRemote(
   input: AiDecisionInput,
   claims: readonly CorpRemoteOccupancyClaim[],
-  scoreProjects: readonly Readonly<{ serverId?: string }>[],
-  maturityFor: (serverId: string) => CorpRemoteMaturityAssessment,
+  maturityFor: MaturityFor,
 ): string | undefined {
-  const claimed = new Set(claims.map((claim) => claim.serverId));
-  const scoreTargets = new Set(
-    scoreProjects.flatMap((project) =>
-      project.serverId && project.serverId !== "new_remote"
-        ? [project.serverId]
-        : [],
-    ),
-  );
-  const servers = input.playerView.servers.filter(
-    (server) =>
-      isRemoteServerId(server.id) &&
-      visibleAgendaInstallTargets(input).has(server.id) &&
-      !claimed.has(server.id) &&
-      !scoreTargets.has(server.id),
-  );
-  const ranked = servers.map((server) => ({
-    server,
-    maturity: maturityFor(server.id),
-  }));
-  return ranked.sort((left, right) => {
-    const a = left.maturity;
-    const b = right.maturity;
-    if (a.knowledge === "known" && b.knowledge === "known") {
-      const comparison =
-        Number(b.fundedTargetReached) - Number(a.fundedTargetReached) ||
-        compareRemoteProtectionPaths(a.fundedPath, b.fundedPath) ||
-        Number(b.stagedTargetReached) - Number(a.stagedTargetReached) ||
-        Number(b.minimumRezFundingGap !== undefined) -
-          Number(a.minimumRezFundingGap !== undefined) ||
-        (a.minimumRezFundingGap !== undefined &&
-        b.minimumRezFundingGap !== undefined
-          ? a.minimumRezFundingGap - b.minimumRezFundingGap
-          : 0) ||
-        compareRemoteProtectionPaths(a.stagedPath, b.stagedPath);
-      if (comparison) return comparison;
-    } else if (a.knowledge !== b.knowledge) {
-      return a.knowledge === "known" ? -1 : 1;
-    }
-    return (
-      right.server.ice.length - left.server.ice.length ||
-      left.server.id.localeCompare(right.server.id)
-    );
-  })[0]?.server.id;
+  const { hasAgenda, targets, replacements } =
+    visibleAgendaInstallations(input);
+  const ranked = input.playerView.servers.flatMap((server) => {
+    if (
+      !isRemoteServerId(server.id) ||
+      claims.some((c) => c.serverId === server.id) ||
+      !(hasAgenda ? targets.has(server.id) : quotedPlacement(input, server))
+    )
+      return [];
+    const maturity = maturityFor(server.id);
+    // Without a payload, a funded fort can wait. Do not commit to paying for
+    // an unfunded layer just because a later installation might be possible.
+    if (
+      !hasAgenda &&
+      !(maturity.knowledge === "known" && maturity.fundedTargetReached)
+    )
+      return [];
+    return [{ server, maturity }];
+  });
+  return ranked.sort(
+    (a, b) =>
+      compareMaturity(a.maturity, b.maturity) ||
+      Number(replacements.has(a.server.id)) -
+        Number(replacements.has(b.server.id)) ||
+      b.server.ice.length - a.server.ice.length ||
+      a.server.id.localeCompare(b.server.id),
+  )[0]?.server.id;
+}
+
+function quotedPlacement(
+  input: AiDecisionInput,
+  server: AiDecisionInput["playerView"]["servers"][number],
+): boolean | undefined {
+  const placement = server.corpAgendaRootPlacement;
+  if (
+    placement?.serverId === server.id &&
+    placement.stateVersion === input.playerView.stateVersion &&
+    typeof placement.canReceiveAgenda === "boolean"
+  )
+    return placement.canReceiveAgenda;
 }
 
 function targetServerAvailability(
   input: AiDecisionInput,
   serverId: string,
   claims: readonly CorpRemoteOccupancyClaim[],
-  scoreProjects: readonly Readonly<{ serverId?: string }>[],
+  scoreSites: readonly ScoreSite[],
 ): "available" | "unavailable" | "unknown" {
   const server = input.playerView.servers.find(
     (entry) => entry.id === serverId,
   );
   if (!server || !isRemoteServerId(server.id)) return "unavailable";
-  if (scoreProjects.some((project) => project.serverId === serverId))
-    return "available";
+  if (scoreSites.some((site) => site.server === serverId)) return "available";
   if (claims.some((claim) => claim.serverId === serverId)) return "unavailable";
 
-  const placement = server.corpAgendaRootPlacement;
-  if (
-    placement?.serverId === serverId &&
-    placement.stateVersion === input.playerView.stateVersion &&
-    typeof placement.canReceiveAgenda === "boolean"
-  ) {
-    return placement.canReceiveAgenda ? "available" : "unavailable";
-  }
+  const placement = quotedPlacement(input, server);
+  if (placement !== undefined) return placement ? "available" : "unavailable";
 
-  return visibleAgendaInstallTargets(input).has(serverId)
+  return visibleAgendaInstallations(input).targets.has(serverId)
     ? "available"
     : "unknown";
 }
 
+type RemoteSupportReceipt = ReturnType<typeof appliedRemoteSupportReceipt>;
+
 function reboundServerAfterNewRemoteIceInstall(
-  input: AiDecisionInput,
-  previous: ResidentPlanPortfolio | undefined,
+  receipt: RemoteSupportReceipt,
 ): string | undefined {
-  const receipt = appliedRemoteSupportReceipt(input, previous);
   if (
-    !receipt ||
-    receipt.lease.actionType !== "install_card" ||
-    receipt.provider.moduleId !== "corp.defend_servers" ||
-    receipt.event.publicPayload?.installPlacement !== "ice"
+    !receipt?.installedAt ||
+    receipt.provider.moduleId !== "corp.defend_servers"
   )
     return undefined;
   const { provider } = receipt;
@@ -565,19 +610,14 @@ function reboundServerAfterNewRemoteIceInstall(
     signal.sourceCardInstanceId !== receipt.node.invocation.sourceCardInstanceId
   )
     return undefined;
-  return input.playerView.servers.find(
-    (server) =>
-      isRemoteServerId(server.id) &&
-      server.id === receipt.event.publicPayload?.serverId &&
-      server.ice.some(
-        (ice: VisibleCard) => ice.instanceId === signal.sourceCardInstanceId,
-      ),
-  )?.id;
+  return isRemoteServerId(receipt.installedAt)
+    ? receipt.installedAt
+    : undefined;
 }
 
 function remoteCadence(
   input: AiDecisionInput,
-  previous: ResidentPlanPortfolio | undefined,
+  receipt: RemoteSupportReceipt,
   previousSignal: CorpRemoteProjectSignal | undefined,
   maximumActions: number,
 ): CorpRemoteProjectSignal["cadence"] {
@@ -586,22 +626,7 @@ function remoteCadence(
     previousSignal?.cadence.turnKey === turnKey
       ? previousSignal.cadence.actionsUsed
       : 0;
-  const receipt = appliedRemoteSupportReceipt(input, previous);
-  if (
-    receipt &&
-    (receipt.lease.actionType !== "install_card" ||
-      receipt.event.publicPayload?.installPlacement !== "ice" ||
-      input.playerView.servers.some(
-        (server) =>
-          server.id === receipt.event.publicPayload?.serverId &&
-          server.ice.some(
-            (ice) =>
-              ice.instanceId === receipt.node.invocation.sourceCardInstanceId,
-          ),
-      ))
-  ) {
-    actionsUsed += 1;
-  }
+  if (receipt) actionsUsed += 1;
   return {
     turnKey,
     maximumActions,
@@ -653,7 +678,24 @@ function appliedRemoteSupportReceipt(
       event.publicPayload?.actor === "corp" &&
       event.publicPayload.actionType === lease.actionType,
   );
-  return event ? { lease, node, provider, event } : undefined;
+  if (!event) return;
+  let installedAt: string | undefined;
+  if (
+    lease.actionType === "install_card" &&
+    event.publicPayload?.installPlacement === "ice"
+  ) {
+    const server = input.playerView.servers.find(
+      (s) => s.id === event.publicPayload?.serverId,
+    );
+    if (
+      !server?.ice.some(
+        (ice) => ice.instanceId === node.invocation.sourceCardInstanceId,
+      )
+    )
+      return;
+    installedAt = server.id;
+  }
+  return { lease, node, provider, installedAt };
 }
 
 function previousRemoteSignal(
@@ -685,7 +727,8 @@ function remoteOptionsValue(
   const phaseValue =
     phase === "payload_ready"
       ? 6
-      : phase === "leased_to_score_project"
+      : phase === "leased_to_score_project" ||
+          phase === "competing_score_projects"
         ? 0
         : phase === "assessment_unknown"
           ? 0

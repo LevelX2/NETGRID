@@ -20,7 +20,7 @@ import { RealEngineFixtureBuilder } from "../evaluation/real-engine-fixture-buil
 import { buildAiDecisionInputDto } from "../input-dto";
 import { buildAiDecisionInput } from "../runtime/ai-decision-input";
 import { withDecisionDerivedCache } from "../decision-derived-cache";
-import { visibleAgendaInstallTargets } from "../runtime/visible-agenda-facts";
+import { visibleAgendaInstallations } from "../runtime/visible-agenda-facts";
 import { buildCorpScoringRemoteDiscovery } from "../corp/scoring-remote/scoring-remote-discovery";
 import type { RemoteDoctrineProfile } from "../remote-doctrine-profile";
 import { buildCorpScoringRemoteProjectSignals } from "../corp/scoring-remote/scoring-remote-signals";
@@ -157,9 +157,9 @@ describe("resident Corp scoring remote project", () => {
       }).servers.find((server) => server.id === "r1")?.corpAgendaRootPlacement,
     ).toBeUndefined();
     expect(
-      buildMatchPlayerOffer(after.nativeInput.playerView as PlayerView).servers.find(
-        (server) => server.id === "r1",
-      ),
+      buildMatchPlayerOffer(
+        after.nativeInput.playerView as PlayerView,
+      ).servers.find((server) => server.id === "r1"),
     ).not.toHaveProperty("corpAgendaRootPlacement");
 
     const runnerTurn = basicAction(spent, "corp", "end_turn");
@@ -552,18 +552,32 @@ describe("resident Corp scoring remote project", () => {
         },
       ],
     });
-    const discover = (availableRemoteRezCredits: number) =>
+    const discover = (
+      availableRemoteRezCredits: number,
+      input = currentInput,
+    ) =>
       buildCorpScoringRemoteDiscovery({
-        input: currentInput,
+        input,
         previous: undefined,
         scoreProjects: [],
         ambushes: [],
         availableRemoteRezCredits,
       })[0];
-    expect(discover(3)?.phase).toBe("payload_ready");
-    const reserved = discover(2);
-    expect(reserved?.maturity).toMatchObject({ fundedTargetReached: false });
-    expect(reserved?.phase).not.toBe("payload_ready");
+    const paid = withDecisionDerivedCache(() => {
+      const first = discover(3)!;
+      expect(first.phase).toBe("payload_ready");
+      expect(discover(3)?.maturity).toBe(first.maturity);
+      const reserved = discover(2);
+      expect(reserved?.maturity).toMatchObject({ fundedTargetReached: false });
+      expect(reserved?.phase).not.toBe("payload_ready");
+      expect(discover(3, { ...currentInput })?.maturity).not.toBe(
+        first.maturity,
+      );
+      return first;
+    });
+    expect(withDecisionDerivedCache(() => discover(3)?.maturity)).not.toBe(
+      paid.maturity,
+    );
   });
 
   it("shares only current root offers for visible HQ agendas in one input", () => {
@@ -606,13 +620,13 @@ describe("resident Corp scoring remote project", () => {
       { instanceId: install.source, known: false },
     ];
     withDecisionDerivedCache(() => {
-      const current = visibleAgendaInstallTargets(original);
+      const current = visibleAgendaInstallations(original).targets;
       expect([...current]).toEqual(["r2", "r1"]);
-      expect(visibleAgendaInstallTargets(original)).toBe(current);
-      expect(visibleAgendaInstallTargets(projected).size).toBe(0);
+      expect(visibleAgendaInstallations(original).targets).toBe(current);
+      expect(visibleAgendaInstallations(projected).targets.size).toBe(0);
     });
     original.playerView.stateVersion++;
-    expect(visibleAgendaInstallTargets(original).size).toBe(0);
+    expect(visibleAgendaInstallations(original).targets.size).toBe(0);
   });
 
   it("prefers known funded protection over a larger fort", () => {
@@ -794,7 +808,8 @@ describe("resident Corp scoring remote project", () => {
       serverId: "r2",
       phase: "leased_to_score_project",
       need: {
-        needId: "remote-hardening:strategic-score-remote:0",
+        needId:
+          "remote-hardening:strategic-score-remote:score-remote-lease:agenda-in-hq:r2:0:score-protection:score-agenda-1:r2:revision-4",
         capability: "improve_remote_protection_path",
         targetServerId: "r2",
       },
@@ -805,6 +820,128 @@ describe("resident Corp scoring remote project", () => {
         protectionNeedId: "score-protection:score-agenda-1:r2:revision-4",
       },
     });
+  });
+
+  it("binds a support need to the actual recipient and never elects the first agenda by order", () => {
+    const blocked = (agenda: string, serverId: "r1" | "r2" = "r2") => {
+      const projectId = `agenda:${agenda}:${serverId}`;
+      return {
+        projectId,
+        serverId,
+        agendaInstanceId: agenda,
+        feasible: false,
+        protectionNeed: {
+          parentProjectId: projectId,
+          targetServerId: serverId,
+          needId: `protect:${projectId}`,
+          observedAtStateVersion: 10,
+        },
+      };
+    };
+    const a = blocked("first"),
+      b = blocked("second");
+    const build = (
+      scoreProjects: ReturnType<typeof blocked>[],
+      previous?: CorpRemoteProjectSignal,
+    ) =>
+      buildCorpScoringRemoteProjectSignals({
+        input: input(),
+        remoteDoctrine: doctrine(),
+        scoreProjects,
+        ...(previous ? { previous: previousPortfolio(previous) } : {}),
+        assessMaturityForServer: () => undefined,
+      })[0]!;
+    const held = build([b]);
+    for (const pair of [
+      [a, b],
+      [b, a],
+    ]) {
+      const open = build(pair);
+      expect(open.phase).toBe("competing_score_projects");
+      expect(open.target.status).toBe("bound");
+      expect(open.scoreSites?.map((site) => site.agenda).sort()).toEqual([
+        "first",
+        "second",
+      ]);
+      expect(open.scoreLeaseId).toBeUndefined();
+      expect(open.need).toBeUndefined();
+      const retained = build(pair, held);
+      expect(retained.scoreLeaseId).toBe(held.scoreLeaseId);
+      expect(retained.need).toEqual(held.need);
+      const ready = build(
+        pair.map((p) => (p === a ? { ...a, feasible: true } : p)),
+      );
+      expect(ready.consumerSupport?.kind).toBe("executable");
+      expect(ready.need).toBeUndefined();
+      expect(ready.scoreLeaseId).toContain(":first:r2:");
+    }
+    const changed = build([a], held);
+    expect(changed.target).toEqual(held.target);
+    expect(changed.need?.needId).not.toBe(held.need?.needId);
+    expect(changed.need?.needId).toContain(a.protectionNeed.needId);
+    const updated = build(
+      [
+        {
+          ...b,
+          protectionNeed: { ...b.protectionNeed, needId: "updated" },
+        },
+      ],
+      held,
+    );
+    expect(updated.need?.needId).not.toBe(held.need?.needId);
+    const unresolved = build([blocked("first", "r1"), a]);
+    expect(unresolved.target.status).toBe("unbound");
+    expect(unresolved.need).toBeUndefined();
+    expect(unresolved.scoreSites).toHaveLength(2);
+    expect(
+      build([blocked("first", "r1"), { ...a, feasible: true }], unresolved)
+        .serverId,
+    ).toBe("r2");
+  });
+
+  it("admits a prebuilt site only with current placement and funded protection, and requires a real offer for a visible agenda", () => {
+    const view = input();
+    view.playerView.own.gripOrHq = [];
+    view.legalActions = [];
+    const site = view.playerView.servers.find((s) => s.id === "r2")!;
+    const build = (funded: boolean) =>
+      buildCorpScoringRemoteProjectSignals({
+        input: view,
+        remoteDoctrine: doctrine(),
+        scoreProjects: [],
+        assessMaturityForServer: () => ({
+          knowledge: "known",
+          observedAtStateVersion: 10,
+          policyVersion: "corp-remote-protection-v1",
+          targetBand: "taxing",
+          fundedPath: pathQuote(),
+          stagedPath: pathQuote(),
+          fundedTargetReached: funded,
+          stagedTargetReached: true,
+          selectedFundedRezIceIds: [],
+          minimumSatisfyingStagedIceIds: [],
+        }),
+      })[0]!;
+    const placement = {
+      serverId: "r2" as const,
+      stateVersion: 10,
+      canReceiveAgenda: true,
+    };
+    expect(build(true).serverId).toBe("new_remote");
+    site.corpAgendaRootPlacement = { ...placement, stateVersion: 9 };
+    expect(build(true).serverId).toBe("new_remote");
+    site.corpAgendaRootPlacement = { ...placement, canReceiveAgenda: false };
+    expect(build(true).serverId).toBe("new_remote");
+    site.corpAgendaRootPlacement = placement;
+    expect(build(false).serverId).toBe("new_remote");
+    const ready = build(true);
+    expect(ready.serverId).toBe("r2");
+    expect(ready.phase).toBe("payload_ready");
+    expect(ready.need).toBeUndefined();
+    view.playerView.own.gripOrHq = input().playerView.own.gripOrHq;
+    expect(build(true).serverId).toBe("new_remote");
+    view.legalActions = input().legalActions;
+    expect(build(true).serverId).toBe("r2");
   });
 
   it("keeps the score lease identity stable across a turn-only state change", () => {
