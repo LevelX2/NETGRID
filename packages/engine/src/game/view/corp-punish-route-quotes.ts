@@ -335,7 +335,9 @@ export function quoteCorpPunishRoute(
   const maximumDamage =
     maximumMeatDamage + maximumNetDamage + maximumCoreDamage;
   const hasTagDamage = reactionSequences.some((packets) => packets.length > 0);
-  const hasAutomaticShield =
+  // A credit may fund only one use. Resolve payment and the option to pass
+  // on the same public branches as the real damage packets.
+  const needsPreventionSequence =
     maximumMeatDamage > 0 &&
     runnerInstalledCardIds(state).some((id) => {
       const installed = state.cardInstances[id];
@@ -345,8 +347,9 @@ export function quoteCorpPunishRoute(
           installed.definitionId,
         )?.damagePreventionSources?.some(
           (source) =>
-            source.application === "automatic" &&
-            source.damageTypes.includes("meat"),
+            source.damageTypes.includes("meat") &&
+            (source.application === "automatic" ||
+              (source.visibility === "public" && source.cost.kind === "credit")),
         )
       );
     });
@@ -356,7 +359,7 @@ export function quoteCorpPunishRoute(
     ),
   );
   const tagDamageBounds =
-    hasTagDamage || hasAutomaticShield || hasUnpreventableDamage
+    hasTagDamage || needsPreventionSequence || hasUnpreventableDamage
       ? tagOutcomes.map((outcome, i) => {
           const later = certifiedSteps.flatMap((step) => {
             if (
@@ -384,7 +387,9 @@ export function quoteCorpPunishRoute(
             });
           });
           return quoteDamagePacketSequence(
-            outcome,
+            outcome === state
+              ? publicTraceSimulationState(outcome).state
+              : outcome,
             [...reactionSequences[i]!, ...later],
             "corp",
           );
@@ -1381,7 +1386,6 @@ function certifyActivatedStep(
   if (
     !definition ||
     (!scored && !installed) ||
-    (installed && request.kind !== "meat_damage") ||
     !["trace_tag", "meat_damage"].includes(request.kind) ||
     (request.kind === "trace_tag" && request.order !== 0)
   )
@@ -1390,7 +1394,11 @@ function certifyActivatedStep(
     return { ok: false, reason: "source_capability_missing" };
   const cardEngine = engineCardByDefinitionId(definition.id)?.engine;
   const directDamage = cardEngine?.uniqueDirectLongtail;
-  if (installed && directDamage?.kind === "tagged_meat_damage") {
+  if (
+    installed &&
+    request.kind === "meat_damage" &&
+    directDamage?.kind === "tagged_meat_damage"
+  ) {
     if (
       request.sourceCapabilityId !==
       canonicalCapabilityId(definition.id, directDamage.capabilityKey)

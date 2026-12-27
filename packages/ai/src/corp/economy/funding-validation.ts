@@ -1,3 +1,4 @@
+import { ambushFundingNeedId } from "../ambush/ambush-install-facts";
 import { corpTacticalPlanDomain } from "../../plans/corp-tactical-module-support";
 import type { CorpPlanDomain } from "../../plans/corp-tactical-plan-contracts";
 import { domain } from "../../plans/corp-core-module-support";
@@ -198,14 +199,12 @@ function invalidAmbushParent(
     signal.parentPlanModuleId === "corp.ambush_and_bluff";
   if (!ambushFundingShape) return false;
   const defenseFunding = signal.needId.startsWith("ambush-defense-funding:");
-  const sourceInstanceId = signal.needId.slice(
-    (defenseFunding ? "ambush-defense-funding:" : "ambush-funding:").length,
-  );
+
   const ambush = currentDomain.ambushes?.find(
     (candidate) =>
       (candidate.phase === "install" ||
         (defenseFunding && candidate.phase === "recycle_rd")) &&
-      candidate.sourceInstanceId === sourceInstanceId,
+      ambushFundingNeedId(candidate) === signal.needId,
   );
   const expectedParent = ambush
     ? planInstanceIdForProposal({
@@ -221,7 +220,7 @@ function invalidAmbushParent(
     (defenseFunding &&
       (ambush.defenseNeed?.observedAtStateVersion !==
         context.input.playerView.stateVersion ||
-        ambush.defenseNeed.sourceInstanceId !== sourceInstanceId ||
+        ambush.defenseNeed.sourceInstanceId !== ambush.sourceInstanceId ||
         context.input.playerView.run !== undefined)) ||
     signal.parentPlanInstanceId !== expectedParent ||
     signal.parentNeedId !== signal.needId ||

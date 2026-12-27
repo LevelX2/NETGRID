@@ -28,7 +28,7 @@ import {
   corpArchivesRootRecoverySignal,
   corpArchivesRootRezChoiceSignal,
 } from "./archives-root-recovery";
-import { buildCorpRezDefenseSignals } from "./defense-rez-discovery";
+import { accessInsteadOfIce, buildCorpRezDefenseSignals } from "./defense-rez-discovery";
 import { candidateTargetIds } from "../../actions/action-candidate-facts";
 import { corpProgramTrashDefenseSignals } from "./program-trash-signal";
 import { corpInstalledBreakerCounterSignals } from "./installed-breaker-counter";
@@ -1126,30 +1126,38 @@ export function buildCorpDefenseNeeds({
         (signal.phase === "rez_response" &&
           signal.rezWindowVerdict === "productive")),
   );
+  const preserve = genuineCurrentDefenseThreat
+    ? accessInsteadOfIce(input, mergedDefenseNeeds)
+    : undefined;
   const defenseNeeds: CorpCorePlanDomain["defenseNeeds"] =
     mergedDefenseNeeds.map((signal) =>
       signal.kind === "generic" && signal.phase === "decline_rez"
         ? {
             ...signal,
             urgent: genuineCurrentDefenseThreat,
-            evidenceCode: genuineCurrentDefenseThreat
-              ? "visible_rez_window_decline_with_genuine_defense_threat"
-              : [
-                  "visible_rez_window_decline_without_defense_threat",
-                  ...mergedDefenseNeeds.flatMap((need) =>
-                    need.kind === "generic" &&
-                    need.phase === "rez_response" &&
-                    need.rezWindowVerdict === "nonproductive" &&
-                    (need.rezReserveAssessment?.opportunity.reason ===
-                      "funded_alternative_protection" ||
-                      need.rezReserveAssessment?.opportunity.reason ===
-                        "assessment_unknown" ||
-                      need.rezReserveAssessment?.opportunity.reason ===
-                        "terminal_access_unchanged")
-                      ? [need.evidenceCode]
-                      : [],
-                  ),
-                ].join(";"),
+            ...(preserve
+              ? { rezWindowVerdict: "productive" as const, value: 2 }
+              : {}),
+            evidenceCode: preserve
+              ? `corp_preserve_conditional_access:${preserve.source}:credits_${preserve.price}`
+              : genuineCurrentDefenseThreat
+                ? "visible_rez_window_decline_with_genuine_defense_threat"
+                : [
+                    "visible_rez_window_decline_without_defense_threat",
+                    ...mergedDefenseNeeds.flatMap((need) =>
+                      need.kind === "generic" &&
+                      need.phase === "rez_response" &&
+                      need.rezWindowVerdict === "nonproductive" &&
+                      (need.rezReserveAssessment?.opportunity.reason ===
+                        "funded_alternative_protection" ||
+                        need.rezReserveAssessment?.opportunity.reason ===
+                          "assessment_unknown" ||
+                        need.rezReserveAssessment?.opportunity.reason ===
+                          "terminal_access_unchanged")
+                        ? [need.evidenceCode]
+                        : [],
+                    ),
+                  ].join(";"),
           }
         : signal,
     );

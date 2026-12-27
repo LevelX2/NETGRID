@@ -21,7 +21,7 @@ import { visibleInstalledRoot, type RootProjection } from "../visible-installed-
 import { protectedInTime } from "./corp-agenda-last-click";
 import { forecastScoreWindows } from "./corp-score-windows";
 import { scoringTurns, accessBound } from "./corp-score-schedule";
-import { rankCorpPlans, type Hold, type Price } from "./corp-plan-ranking";
+import { rankCorpPlans, leadingPlanPrices, type Hold, type Price } from "./corp-plan-ranking";
 import { inspectIceSupply } from "./corp-ice-supply";
 import { unconfirmedHqCover } from "./corp-planned-hq-draw";
 import { earlyFortRefusal } from "./corp-early-fort";
@@ -357,21 +357,35 @@ export function planPriceSlots(
   options: CorpStrategicInput["alternatives"],
   reference: number,
 ) {
-  const hidden = options.flatMap(({ outlook, forecast, hand }, i) =>
-    outlook?.stop === "information_boundary" &&
-    !outlook.steps.length &&
-    (forecast.steps[0]!.use === "draw_card" || hand?.search !== undefined)
-      ? [i]
-      : [],
-  );
-  const slots = options.flatMap((_, i) => (hidden.includes(i) ? [] : [i]));
-  const boundary = options.some((o) => o.outlook?.limited)
+  const hidden: number[] = [];
+  const slots: number[] = [];
+  let limited = false;
+  let conditional = false;
+  options.forEach(({ outlook, forecast, hand, role, provider }, index) => {
+    // A voluntary access has no unconditional end price. Preserve its binding
+    // and still compare the other, measured starts at their original indices.
+    if (role === "ambush" || provider === "ambush") {
+      conditional = true;
+      return;
+    }
+    if (outlook?.limited) limited = true;
+    if (
+      outlook?.stop === "information_boundary" &&
+      !outlook.steps.length &&
+      (forecast.steps[0]!.use === "draw_card" || hand?.search !== undefined)
+    )
+      hidden.push(index);
+    else slots.push(index);
+  });
+  const boundary = limited
     ? "limited"
     : hidden.includes(reference)
       ? "open_reference"
-      : slots.length < 2
-        ? "single_known"
-        : null;
+      : slots.length >= 2
+        ? null
+        : conditional
+          ? "conditional_access"
+          : "single_known";
   return { hidden, slots, boundary };
 }
 
@@ -456,19 +470,22 @@ export function preparePlanCompetition(
       // the sole generic HQ obligation. A site name alone cannot do so.
       if (transfer && (!earlyFort || !windows))
         throw Error("corp_competition:missing_transfer_windows");
-      const final = finalClick(
-        s,
-        slots.map((i) => entries[i]!),
-        roots,
-        reference,
-        slots,
-        sourceFor,
-        discount,
-        hqHold,
-        contestedInstall,
-        transfer,
-        scoreHorizon,
-      );
+      const pricedReference = slots.includes(reference);
+      const final =
+        pricedReference &&
+        finalClick(
+          s,
+          slots.map((i) => entries[i]!),
+          roots,
+          reference,
+          slots,
+          sourceFor,
+          discount,
+          hqHold,
+          contestedInstall,
+          transfer,
+          scoreHorizon,
+        );
       if (final) return { receipt: { basis: "agenda", hidden, ...final } };
       // Compare all measured continuations already admitted for each start.
       // One executable first step still owns exactly one vote.
@@ -649,16 +666,26 @@ export function preparePlanCompetition(
             : {}),
         };
       });
-      const ranked = rankCorpPlans(
-        rows,
-        reference,
-        facts.context.pointsToWin - v.opponent.agendaPoints,
-        central && centralDefense ? options : undefined,
-        (index) =>
-          currentLegalActionsById(s.input).get(entries[index]!.binding.action)
-            ?.source,
-      );
+      // Show measured siblings even when their incumbent is conditional.
+      // No risk comparison or switch can be certified against an unpriced path.
+      const ranked = !pricedReference
+        ? {
+            rows,
+            leaders: leadingPlanPrices(rows).map((row) => row.index),
+            reason: "conditional_reference",
+          }
+        : rankCorpPlans(
+            rows,
+            reference,
+            facts.context.pointsToWin - v.opponent.agendaPoints,
+            central && centralDefense ? options : undefined,
+            (index) =>
+              currentLegalActionsById(s.input).get(
+                entries[index]!.binding.action,
+              )?.source,
+          );
       if (
+        pricedReference &&
         plannedHqDraw &&
         unconfirmedHqCover(ranked, reference, options, entries) &&
         v.own.gripOrHq.some((card) => card.known && card.type === "agenda")
@@ -678,7 +705,7 @@ export function preparePlanCompetition(
           ...ranked,
         },
         options,
-        ...(extra.length && !hidden.length
+        ...(extra.length && slots.length === entries.length
           ? { paths: { original: outlooks, extra, selected, scores } }
           : {}),
       };

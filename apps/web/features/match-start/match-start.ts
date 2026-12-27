@@ -1,3 +1,4 @@
+import type { useTranslations } from "use-intl/react";
 import {
   matchCardPoolIncludes,
   matchCardPoolSetIds,
@@ -5,7 +6,7 @@ import {
   type ApiMatchCardPool,
   type CorpAiVariant,
   type ApiMatchStatus,
-  type ApiPlayerClockSnapshot,
+  type ApiPlayerClockConfig,
 } from "@netgrid/shared";
 export {
   matchCardPoolIncludes,
@@ -286,20 +287,16 @@ export function matchStartLobbyBlocksSetup(
 }
 
 export function matchStartPlayerClockLabel(
-  snapshot: ApiPlayerClockSnapshot | undefined,
+  clock: ApiPlayerClockConfig | undefined,
+  t: ReturnType<typeof useTranslations<"MatchStart.lobby">>,
 ): string {
-  if (!snapshot || snapshot.mode === "none") return "Ohne Spielerzeit";
-  const minutes = snapshot.startingTimeMs
-    ? Math.round(snapshot.startingTimeMs / 60_000)
-    : null;
-  const graceSeconds =
-    snapshot.gracePeriodMs !== undefined
-      ? Math.round(snapshot.gracePeriodMs / 1000)
-      : null;
-  if (minutes && graceSeconds !== null)
-    return `Spielerzeit ${minutes} Min · ${graceSeconds} s Kulanz`;
-  if (minutes) return `Spielerzeit ${minutes} Min`;
-  return "Spielerzeit aktiv";
+  if (!clock || clock.mode === "none") return t("noPlayerTime");
+  if (!clock.startingTimeMs) return t("playerTimeActive");
+  const minutes = Math.round(clock.startingTimeMs / 60_000);
+  if (!clock.gracePeriodMs) return t("playerTimeMinutes", { minutes });
+  const key =
+    clock.graceReset === "action" ? "playerTimePerAction" : "playerTimeOnChange";
+  return t(key, { minutes, seconds: Math.round(clock.gracePeriodMs / 1000) });
 }
 
 export function sideSelectionLabel(selection: HumanSideSelection): string {

@@ -46,7 +46,8 @@ export function corpGenericDefensePriorityClass(
           signal.phase === "activate_run_defense" ||
           signal.phase === "recover_exposed_agenda" ||
           signal.phase === "pass_encounter" ||
-          (signal.phase === "rez_response" &&
+          ((signal.phase === "rez_response" ||
+            signal.phase === "decline_rez") &&
             signal.rezWindowVerdict === "productive")),
     )
   )
@@ -220,6 +221,7 @@ export function genericDefenseFundingRequirementIsCurrent(
     quote.complete === true &&
     quote.mandatoryAdditionalCosts.agendaPoints === 0 &&
     quote.finalCredits === reserve.requiredCredits &&
-    (reserve.storedRestrictedCredits ?? 0) === storedCorpRestrictedRezCredits(context.input)
+    (reserve.storedRestrictedCredits ?? 0) ===
+      storedCorpRestrictedRezCredits(context.input)
   );
 }

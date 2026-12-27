@@ -73,6 +73,21 @@ describe("account match-start preferences", () => {
     });
   });
 
+  it("defaults the clock to player changes and persists only valid reset modes", async () => {
+    const service = new AccountMatchStartPreferenceService(
+      new InMemoryAccountMatchStartPreferenceStorage(),
+      new AccountDeckService(new InMemoryAccountDeckStorage()),
+    );
+    const settings = preference({ playerClockMode: "player_clock" });
+    await service.save("owner", { ...settings, playerClockGraceReset: undefined });
+    expect((await service.load("owner")).preferences?.playerClockGraceReset).toBe("player_change");
+    await service.save("owner", settings);
+    await expect(
+      service.save("owner", { ...settings, playerClockGraceReset: "turn" }),
+    ).rejects.toMatchObject({ code: "account_match_start_preferences_invalid" });
+    expect((await service.load("owner")).preferences?.playerClockGraceReset).toBe("action");
+  });
+
   it("saves and restores a pool without the Original Set", async () => {
     const service = new AccountMatchStartPreferenceService(
       new InMemoryAccountMatchStartPreferenceStorage(),
@@ -308,6 +323,7 @@ function preference(
     playerClockMode: "none",
     playerClockMinutes: 10,
     playerClockGraceSeconds: 10,
+    playerClockGraceReset: "action",
     ...overrides,
   };
 }

@@ -40,8 +40,8 @@ import {
 } from "../corp/defense/defense-plan-module";
 import {
   corpAmbushAdvanceDispositionEvidence,
-  corpCandidateIsAmbushInstall,
 } from "../corp/ambush/corp-ambush-plan-signals";
+import { corpCandidateIsAmbushInstall } from "../corp/ambush/ambush-install-facts";
 
 import {
   corpExactCurrentBasicLiquidCreditCandidate,
@@ -1253,7 +1253,7 @@ function contributeCorpActionDispositionForCandidate(
     return;
   }
   if (
-    corpCandidateIsAmbushInstall(candidate) &&
+    corpCandidateIsAmbushInstall(input, candidate) &&
     !domain.ambushes.some((signal) =>
       signal.actionIds.includes(candidate.actionId),
     )

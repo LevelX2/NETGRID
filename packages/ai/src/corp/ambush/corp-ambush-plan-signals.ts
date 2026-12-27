@@ -1,8 +1,19 @@
 import { deckTactic } from "../../deck-tactics";
+import { planningCardByDefinitionId } from "@netgrid/cards/planning";
+import { accessEffectsInZone } from "../../runtime/corp-access-effects";
 import {
-  planningCardByDefinitionId,
-  type PlanningCardView,
-} from "@netgrid/cards/planning";
+  currentInstalledAccess,
+  accessInstallPreparation,
+  ambushInstallExposure,
+  projectedAccessAfterRez,
+} from "./ambush-access-facts";
+import {
+  ambushSiteAccess,
+  ambushInstallInventory,
+  ambushSiteKey,
+  definitionSupportsAmbushPlan,
+} from "./ambush-install-facts";
+import { legalActionResourceCost } from "../../runtime/action-cost";
 import {
   isRemoteServerId,
   isChoiceSourceOf,
@@ -12,7 +23,7 @@ import {
   hasFreeAccessRunProhibition,
   accessRunProhibitionInstallValue,
 } from "./access-run-prohibition-preparation";
-import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
+import { currentLegalActionsById } from "../../actions/current-legal-action";
 import { exactCurrentChoiceAction } from "../../runtime/plan-bound-choice-contract";
 import { selectableChoiceOptions } from "../../runtime/choice-option";
 import { corpFundedCentralProtectionReserve } from "../defense/corp-server-protection-reserve";
@@ -33,7 +44,7 @@ import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import type { ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import { assessBestFundedCorpScoreProtection } from "../../runtime/corp-funded-score-protection";
-import { assessCorpScoreProtection } from "../../runtime/corp-score-protection-assessment";
+
 import { reconstructBeliefState } from "../../belief-state";
 import { projectKnownCorpCardAccessEffect } from "../../runtime/known-corp-card-access-effect-projection";
 
@@ -45,7 +56,7 @@ const COMPROMISED_AMBUSH_REUSE_VALUE = 120;
 const PREPARED_REMOTE_FOLLOWUP_VALUE = 40;
 const ADVANCEMENT_INVESTMENT_VALUE_PER_COUNTER = 20;
 const RECYCLING_CLICK_COST_VALUE = 40;
-const RECYCLING_CREDIT_COST_VALUE = 10;
+const CREDIT_COST_VALUE = 10;
 
 export function buildCorpAmbushPlanSignals(params: {
   observe?: import("../../plans/corp-decision-observation").CorpOwnerObservation[];
@@ -71,12 +82,18 @@ export function buildCorpAmbushPlanSignals(params: {
     params.input,
     params.candidates,
   );
-  const continued = continuedAmbushSignals(params).filter(
+  const reactions = [
+    maintenanceAccess,
+    accessPayment,
+    accessProgramBounce,
+    accessInstalledTrash,
+  ].filter((signal): signal is CorpAmbushSignal => signal !== undefined);
+  const inventory = ambushInstallInventory(params.input, params.candidates);
+  const continued = continuedAmbushSignals(params, inventory).filter(
     (signal) =>
-      signal.sourceInstanceId !== accessProgramBounce?.sourceInstanceId &&
-      signal.sourceInstanceId !== maintenanceAccess?.sourceInstanceId &&
-      signal.sourceInstanceId !== accessPayment?.sourceInstanceId &&
-      signal.sourceInstanceId !== accessInstalledTrash?.sourceInstanceId,
+      !reactions.some(
+        (current) => current.sourceInstanceId === signal.sourceInstanceId,
+      ),
   );
   const continuedSourceIds = new Set(
     continued.map((signal) => signal.sourceInstanceId),
@@ -85,6 +102,7 @@ export function buildCorpAmbushPlanSignals(params: {
     params,
     continuedSourceIds,
   );
+  const current = [...reactions, ...continued, ...currentAccessRez];
   const strategicIntent = (params.input as AiDecisionInputWithDeckCapabilities)
     .ownCorpStrategicIntent;
   if (!strategicIntent || !corpIntentSupportsAmbush(strategicIntent)) {
@@ -95,14 +113,7 @@ export function buildCorpAmbushPlanSignals(params: {
       reason: "intent_excludes_new_ambush",
       retained: false,
     });
-    return [
-      ...(maintenanceAccess ? [maintenanceAccess] : []),
-      ...(accessPayment ? [accessPayment] : []),
-      ...(accessProgramBounce ? [accessProgramBounce] : []),
-      ...(accessInstalledTrash ? [accessInstalledTrash] : []),
-      ...continued,
-      ...currentAccessRez,
-    ];
+    return current;
   }
   const recycling = corpRdRecyclingSignals(
     params.input,
@@ -121,49 +132,28 @@ export function buildCorpAmbushPlanSignals(params: {
         continuedSourceIds.has(source.instanceId) ||
         source.known !== true ||
         !source.definitionId ||
-        !definitionSupportsAmbushPlan(source.definitionId)
+        !definitionSupportsAmbushPlan(params.input, source.definitionId)
       ) {
         return [];
       }
-      if (
-        params.input.playerView.servers.some(
-          (server) =>
-            isRemoteServerId(server.id) &&
-            server.root.some(
-              (card) => card.definitionId === source.definitionId,
-            ),
-        )
-      ) {
-        return [];
-      }
+      if (inventory.duplicates(source)) return [];
       if (!ambushVisibleConditionsSatisfied(params.input, source.definitionId))
         return [];
       if (!agendaAmbushInstallHasDecisivePayoff(params.input, source))
         return [];
-      const signal = visibleGripAmbushSignal(
+      return visibleGripAmbushSignals(
         params.input,
-        params.candidates,
+        inventory.forSource(source.instanceId),
         source,
         undefined,
         params.reservedScoreServerIds,
         params.reservedScoreCredits ?? 0,
         params.observe,
       );
-      return signal ? [signal] : [];
     },
   );
 
-  return [
-    ...(maintenanceAccess ? [maintenanceAccess] : []),
-    ...(accessPayment ? [accessPayment] : []),
-    ...(accessProgramBounce ? [accessProgramBounce] : []),
-    ...(accessInstalledTrash ? [accessInstalledTrash] : []),
-    ...continued,
-    ...currentAccessRez,
-    ...plannedDecoys,
-    ...recycling,
-    ...planned,
-  ];
+  return [...current, ...plannedDecoys, ...recycling, ...planned];
 }
 
 function accessProgramTargetChoiceSignal(
@@ -393,17 +383,16 @@ function scoreDecoySignals(params: {
           const server = params.input.playerView.servers.find(
             (entry) => entry.id === serverId,
           );
-          const action = params.input.legalActions.find(
-            (legalAction) =>
-              legalAction.actionId === candidate.actionId &&
-              legalAction.side === "corp" &&
-              legalAction.type === "install_card" &&
-              legalAction.payload?.placement === "root" &&
-              legalAction.payload.serverId === serverId,
+          const action = currentLegalActionsById(params.input).get(
+            candidate.actionId,
           );
-          const creditCost = action
-            ? exactLegalActionCreditCost(action)
-            : undefined;
+          const creditCost =
+            action?.type === "install_card" &&
+            action.source === source.instanceId &&
+            action.payload?.placement === "root" &&
+            action.payload.serverId === serverId
+              ? legalActionResourceCost(action, "credits")
+              : undefined;
           if (
             !serverId ||
             !server ||
@@ -469,7 +458,7 @@ function scoreDecoySignals(params: {
             left.serverId.localeCompare(right.serverId) ||
             left.candidate.actionId.localeCompare(right.candidate.actionId),
         );
-      const selected = routes[0];
+
       if (params.observe)
         for (const route of routes)
           params.observe.push({
@@ -478,14 +467,13 @@ function scoreDecoySignals(params: {
             action: route.candidate.actionId,
             site: route.serverId,
             reason: "decoy_site_rank",
-            retained: route === selected,
+            retained: true,
           });
-      if (!selected) return [];
-      return [
-        {
+      return routes.map(
+        (selected): CorpAmbushSignal => ({
           commitmentVersion: CORP_AMBUSH_COMMITMENT_VERSION,
           ambushId: `score-decoy:${source.instanceId}:${selected.serverId}:${followupAgenda.instanceId}`,
-          sourceDefinitionId: source.definitionId,
+          sourceDefinitionId: source.definitionId!,
           sourceInstanceId: source.instanceId,
           actionIds: [selected.candidate.actionId],
           serverId: selected.serverId,
@@ -507,13 +495,13 @@ function scoreDecoySignals(params: {
             fundingGap: 0,
             costSource: "legal_action",
           },
-        },
-      ];
+        }),
+      );
     },
   );
 }
 
-function visibleGripAmbushSignal(
+function visibleGripAmbushSignals(
   input: AiDecisionInput,
   candidates: readonly ActionSemanticCandidate[],
   source: VisibleCard,
@@ -521,25 +509,14 @@ function visibleGripAmbushSignal(
   reservedScoreServerIds: ReadonlySet<string> | undefined,
   reservedScoreCredits: number,
   observe?: import("../../plans/corp-decision-observation").CorpOwnerObservation[],
-): CorpAmbushSignal | undefined {
-  const accessEffects =
-    planningCardByDefinitionId(
-      source.definitionId!,
-    )?.engine.accessEffects?.filter(
-      (effect) =>
-        effect.sourceZones.includes("installed") &&
-        !effect.ignoreIfAccessedFrom?.includes("installed"),
-    ) ?? [];
+): CorpAmbushSignal[] {
+  const accessEffects = accessEffectsInZone(source.definitionId!, "installed");
   const runProhibition = hasFreeAccessRunProhibition(source.definitionId!);
   const occupiesScoreSlot = source.type === "asset" || source.type === "agenda";
   const reservesScoreSlot = (serverId: string) =>
     occupiesScoreSlot && reservedScoreServerIds?.has(serverId) === true;
+  const actionsById = currentLegalActionsById(input);
   const ranked = candidates
-    .filter(
-      (candidate) =>
-        corpCandidateIsAmbushInstall(candidate) &&
-        candidate.sourceCardInstanceId === source.instanceId,
-    )
     .flatMap((candidate) => {
       const serverId = candidateTargetIds(candidate).find(
         (id) =>
@@ -547,14 +524,15 @@ function visibleGripAmbushSignal(
           (runProhibition && (id === "hq" || id === "rd")),
       );
       if (!serverId || reservesScoreSlot(serverId)) return [];
-      const legalAction = input.legalActions.find(
-        (action) =>
-          action.actionId === candidate.actionId &&
-          action.side === "corp" &&
-          action.type === "install_card",
-      );
-      if (!legalAction) return [];
-      const creditCost = exactLegalActionCreditCost(legalAction);
+      const legalAction = actionsById.get(candidate.actionId);
+      if (
+        legalAction?.type !== "install_card" ||
+        legalAction.source !== source.instanceId ||
+        legalAction.payload?.serverId !== serverId ||
+        legalAction.payload.placement !== "root"
+      )
+        return [];
+      const creditCost = legalActionResourceCost(legalAction, "credits");
       if (creditCost === undefined) return [];
       const accessPreparation =
         accessEffects.length > 0
@@ -624,7 +602,6 @@ function visibleGripAmbushSignal(
         left.serverId.localeCompare(right.serverId) ||
         left.candidate.actionId.localeCompare(right.candidate.actionId),
     );
-  const selected = ranked[0];
   if (observe)
     for (const route of ranked)
       observe.push({
@@ -633,170 +610,126 @@ function visibleGripAmbushSignal(
         action: route.candidate.actionId,
         site: route.serverId,
         reason: "ambush_site_rank",
-        retained: route === selected,
+        retained: true,
       });
   if (
-    !selected &&
+    !ranked.length &&
     (runProhibition || (previous && reservesScoreSlot(previous.serverId)))
   )
-    return undefined;
-  const serverId = selected?.serverId ?? previous?.serverId ?? "new_remote";
+    return [];
   const plannedAtStateVersion =
     previous?.plannedAtStateVersion ?? input.playerView.stateVersion;
   const plannedAdvancementTarget = Math.max(
     previous?.plannedAdvancementTarget ?? 0,
     ambushAdvancementTarget(input, source.definitionId!),
   );
-  const accessPreparation = selected?.accessPreparation;
-  const requiredCredits = selected
-    ? selected.creditCost +
-      (accessPreparation
-        ? accessPreparation.rezCredits +
-          accessPreparation.paymentCredits +
-          accessPreparation.reservedScoreCredits
-        : 0)
-    : undefined;
-  // A later access payment competes with the funded central protection.
-  // Install/rez-only credits can cover setup, never the access payment.
-  const paidAccess = accessPreparation && accessPreparation.paymentCredits > 0;
-  const centralReserve = paidAccess
+  // A blocked goal survives a missing quote without borrowing another site's action.
+  const routes = ranked.length ? ranked : [undefined];
+  const centralReserve = ranked.some(
+    (route) => (route.accessPreparation?.paymentCredits ?? 0) > 0,
+  )
     ? corpFundedCentralProtectionReserve(input, source.instanceId)
     : 0;
-  const unavailableCredits =
-    paidAccess && selected
-      ? Math.max(
-          0,
-          (input.playerView.own.installRezOnlyCredits ?? 0) -
-            selected.creditCost -
-            accessPreparation.rezCredits,
-        )
-      : 0;
-  const fundingGap =
-    requiredCredits === undefined
-      ? undefined
-      : Math.max(
-          0,
-          requiredCredits +
-            centralReserve +
-            unavailableCredits -
-            input.playerView.own.credits,
-        );
-  return {
-    commitmentVersion: CORP_AMBUSH_COMMITMENT_VERSION,
-    ambushId: `ambush:${source.instanceId}`,
-    sourceDefinitionId: source.definitionId!,
-    sourceInstanceId: source.instanceId,
-    actionIds: selected ? [selected.candidate.actionId] : [],
-    serverId,
-    phase: "install",
-    purposeCode: `establish_ambush:${source.definitionId}:${serverId}`,
-    assignedDomainPlanIds: ["corp.ambush_bluff"],
-    duplicateAlreadyInstalled: false,
-    affordableOrSupportable: true,
-    plannedAtStateVersion,
-    plannedAdvancementTarget,
-    value: selected ? 100 + selected.serverValue : 100,
-    evidenceCode: selected
-      ? `corp_ambush_preplanned_exact_install:${source.definitionId}:${serverId}`
-      : `corp_ambush_visible_root_route_unknown:${source.definitionId}:${serverId}`,
-    ...(selected && fundingGap !== undefined
-      ? {
-          installRoute: {
-            actionId: selected.candidate.actionId,
-            creditCost: selected.creditCost,
-            fundingGap,
-            costSource: "legal_action" as const,
-            ...(accessPreparation ? { accessPreparation } : {}),
-          },
-        }
-      : {}),
-  };
+  const exposureFor =
+    accessEffects.length && ranked.length
+      ? ambushInstallExposure(input, source)
+      : undefined;
+  return routes.map((selected): CorpAmbushSignal => {
+    const serverId = selected?.serverId ?? previous?.serverId ?? "new_remote";
+    const accessPreparation = selected?.accessPreparation;
+    const requiredCredits = selected
+      ? selected.creditCost +
+        (accessPreparation
+          ? accessPreparation.rezCredits +
+            accessPreparation.paymentCredits +
+            accessPreparation.reservedScoreCredits
+          : 0)
+      : undefined;
+    // A later access payment competes with the funded central protection.
+    // Install/rez-only credits can cover setup, never the access payment.
+    const paidAccess =
+      accessPreparation && accessPreparation.paymentCredits > 0;
+
+    const unavailableCredits =
+      paidAccess && selected
+        ? Math.max(
+            0,
+            (input.playerView.own.installRezOnlyCredits ?? 0) -
+              selected.creditCost -
+              accessPreparation.rezCredits,
+          )
+        : 0;
+    const fundingGap =
+      requiredCredits === undefined
+        ? undefined
+        : Math.max(
+            0,
+            requiredCredits +
+              (paidAccess ? centralReserve : 0) +
+              unavailableCredits -
+              input.playerView.own.credits,
+          );
+    const installExposure =
+      accessPreparation && selected
+        ? exposureFor?.(selected.creditCost, accessPreparation)
+        : undefined;
+    return {
+      commitmentVersion: CORP_AMBUSH_COMMITMENT_VERSION,
+      ambushId: `ambush:${ambushSiteKey(source.instanceId, serverId)}`,
+      ...(installExposure ? { installExposure } : {}),
+      sourceDefinitionId: source.definitionId!,
+      sourceInstanceId: source.instanceId,
+      actionIds: selected ? [selected.candidate.actionId] : [],
+      serverId,
+      phase: "install",
+      purposeCode: `establish_ambush:${source.definitionId}:${serverId}`,
+      assignedDomainPlanIds: ["corp.ambush_bluff"],
+      duplicateAlreadyInstalled: false,
+      affordableOrSupportable: true,
+      plannedAtStateVersion,
+      plannedAdvancementTarget,
+      value: selected
+        ? 100 +
+          selected.serverValue +
+          (fundingGap === 0 && installExposure
+            ? accessSetupValue(
+                installExposure,
+                input.playerView.own.gripOrHq.length,
+              )
+            : 0)
+        : 100,
+      evidenceCode: selected
+        ? `corp_ambush_preplanned_exact_install:${source.definitionId}:${serverId}`
+        : `corp_ambush_visible_root_route_unknown:${source.definitionId}:${serverId}`,
+      ...(selected && fundingGap !== undefined
+        ? {
+            installRoute: {
+              actionId: selected.candidate.actionId,
+              creditCost: selected.creditCost,
+              fundingGap,
+              costSource: "legal_action" as const,
+              ...(accessPreparation ? { accessPreparation } : {}),
+            },
+          }
+        : {}),
+    };
+  });
 }
 
-function accessInstallPreparation(
-  input: AiDecisionInput,
-  source: VisibleCard,
-  action: AiDecisionInput["legalActions"][number],
-  serverId: string,
-  effects: NonNullable<PlanningCardView["engine"]["accessEffects"]>,
-  installCredits: number,
-  reservedScoreCredits: number,
-):
-  | NonNullable<
-      NonNullable<CorpAmbushSignal["installRoute"]>["accessPreparation"]
-    >
-  | undefined {
-  if (
-    !actionMatchesCurrentDecision(input, action) ||
-    action.source !== source.instanceId ||
-    action.payload?.cardId !== source.instanceId ||
-    action.payload.serverId !== serverId ||
-    action.payload.placement !== "root" ||
-    !Number.isSafeInteger(reservedScoreCredits) ||
-    reservedScoreCredits < 0
-  )
-    return undefined;
-
-  const { payload } = action;
-  const finalCredits = payload.postInstallRezQuoteFinalCredits;
-  const projectedServerId = payload.postInstallRezQuoteProjectedServerId;
-  const rezQuoteMatches =
-    payload.postInstallRezQuoteComplete === true &&
-    payload.postInstallRezQuoteCardId === source.instanceId &&
-    payload.postInstallRezQuoteTargetServerId === serverId &&
-    (serverId === "new_remote"
-      ? typeof projectedServerId === "string" &&
-        isRemoteServerId(projectedServerId)
-      : projectedServerId === serverId) &&
-    payload.postInstallRezQuoteExpiresAtStateVersion ===
-      input.playerView.stateVersion &&
-    payload.postInstallRezQuoteCostKind === "fixed" &&
-    payload.postInstallRezQuoteMandatoryAgendaPointCost === 0;
-  const quotedRezCredits =
-    rezQuoteMatches &&
-    typeof finalCredits === "number" &&
-    Number.isSafeInteger(finalCredits) &&
-    finalCredits >= 0
-      ? finalCredits
-      : undefined;
-
-  const activation = (effect: (typeof effects)[number]) =>
-    effect.installedSourceActivation ??
-    (source.type === "agenda" ? "any_rez_state" : "requires_rezzed");
-  const prices = [false, true].flatMap((rezzed) => {
-    const activeEffects = effects.filter((effect) => {
-      const mode = activation(effect);
-      return (
-        mode === "any_rez_state" ||
-        mode === (rezzed ? "requires_rezzed" : "unrezzed_only")
-      );
-    });
-    if (activeEffects.length !== 1) return [];
-    const effect = activeEffects[0]!;
-    const paymentCredits =
-      effect.cost?.kind === "corp_may_pay_credits" ? effect.cost.amount : 0;
-    if (!Number.isSafeInteger(paymentCredits) || paymentCredits < 0) return [];
-    const rezCredits = rezzed ? quotedRezCredits : 0;
-    return rezCredits === undefined
-      ? []
-      : [
-          {
-            rezCredits,
-            paymentCredits,
-            reservedScoreCredits:
-              installCredits + rezCredits + paymentCredits > 0
-                ? reservedScoreCredits
-                : 0,
-          },
-        ];
-  });
-  return prices.sort(
-    (left, right) =>
-      left.rezCredits +
-      left.paymentCredits -
-      right.rezCredits -
-      right.paymentCredits,
-  )[0];
+// Compare conditional pressure, not projected damage dealt. The displaced HQ
+// effect matters most when this is the only card left in HQ.
+function accessSetupValue(
+  exposure: NonNullable<CorpAmbushSignal["installExposure"]>,
+  hand: number,
+) {
+  const { installed, forgoneInHq, paymentCredits, rezCredits } = exposure;
+  if (installed.threat === null || forgoneInHq.status === "unknown") return 0;
+  const foregone = (forgoneInHq.threat ?? 0) / hand;
+  return (
+    Math.round((installed.threat - foregone) / CREDIT_COST_VALUE) -
+    paymentCredits -
+    rezCredits
+  );
 }
 
 function ordinaryAmbushServerValue(
@@ -805,21 +738,7 @@ function ordinaryAmbushServerValue(
   pairedToll: boolean,
 ): number {
   const view = input.playerView;
-  const access = assessCorpScoreProtection({
-    serverIce: server.ice,
-    runnerRig: view.opponent.rig ?? [],
-    runnerSetAside: view.specialZones?.setAside ?? [],
-    ...(view.opponent.memoryUsed !== undefined
-      ? { runnerMemoryUsed: view.opponent.memoryUsed }
-      : {}),
-    ...(view.opponent.memoryLimit !== undefined
-      ? { runnerMemoryLimit: view.opponent.memoryLimit }
-      : {}),
-    runnerCredits: view.opponent.credits,
-    runnerRunOnlyCredits: view.runnerNextRunBadPublicityCredits ?? 0,
-    runnerCreditPoolHorizon: "next_runner_turn",
-    maximumRunnerAccessSuccessProbability: { numerator: 1, denominator: 2 },
-  });
+  const access = ambushSiteAccess(input, server);
   // A known accessible fort can lure the Runner. A visible stop and an
   // unquoted path both rank below an open new remote.
   if (access.knowledge === "unknown") return 70;
@@ -827,41 +746,6 @@ function ordinaryAmbushServerValue(
   const tax =
     view.opponent.credits - access.runnerCreditsRemainingOnBestAccessPath;
   return 100 + Number(pairedToll) + Math.min(20, tax);
-}
-
-export function corpCandidateIsAmbushInstall(
-  candidate: ActionSemanticCandidate,
-): boolean {
-  if (
-    candidate.semanticActionType !== "install.card" ||
-    !candidate.sourceDefinitionId ||
-    !candidate.sourceCardInstanceId
-  ) {
-    return false;
-  }
-  const hint = AI_HINTS_BY_CARD.get(candidate.sourceDefinitionId);
-  const strategyBound =
-    hint?.strategyAnchors?.includes("corp.ambush_bluff") === true ||
-    hint?.lineSupport?.includes("corp.ambush_bluff") === true ||
-    candidate.strategySupport.some(
-      (support) => support.strategyId === "corp.ambush_bluff",
-    );
-  const accessEffect =
-    hint?.conditions?.some(
-      (condition) => condition.kind === "requires_accessed_card",
-    ) === true &&
-    hint?.effects?.some(
-      (effect) =>
-        effect.timing === "on_access" &&
-        [
-          "ambush",
-          "access_punish",
-          "damage",
-          "hardware_trash",
-          "program_trash",
-        ].includes(effect.kind),
-    ) === true;
-  return strategyBound && accessEffect;
 }
 
 export function corpAmbushAdvanceDispositionEvidence(
@@ -978,17 +862,15 @@ function accessWindowRezRoutes(
       candidate.semanticActionType !== "corp_window.rez"
     )
       return [];
-    const action = input.legalActions.find(
-      (a) => a.actionId === candidate.actionId,
-    );
+    const action = currentLegalActionsById(input).get(candidate.actionId);
     if (
-      !actionMatchesCurrentDecision(input, action) ||
+      !action ||
       action.type !== "rez_card" ||
       action.source !== location.card.instanceId ||
       action.payload?.serverId !== location.serverId
     )
       return [];
-    const rezCredits = exactLegalActionCreditCost(action);
+    const rezCredits = legalActionResourceCost(action, "credits");
     const reservedCredits = params.reservedScoreCredits ?? 0;
     if (
       rezCredits === undefined ||
@@ -1002,20 +884,12 @@ function accessWindowRezRoutes(
       sourceDefinitionId,
       sourceCard: location.card,
     });
-    const afterRez = projectKnownCorpCardAccessEffect({
-      input: {
-        ...input,
-        playerView: {
-          ...input.playerView,
-          own: {
-            ...input.playerView.own,
-            credits: input.playerView.own.credits - rezCredits,
-          },
-        },
-      },
-      sourceDefinitionId,
-      sourceCard: { ...location.card, rezzed: true },
-    });
+    const afterRez = projectedAccessAfterRez(
+      input,
+      location.card,
+      rezCredits,
+      true,
+    );
     return beforeRez.status !== "unknown" &&
       afterRez.status === "complete" &&
       afterRez.corpCanPayActivation !== false &&
@@ -1027,14 +901,35 @@ function accessWindowRezRoutes(
   });
 }
 
-function continuedAmbushSignals(params: {
-  reservedScoreServerIds?: ReadonlySet<string>;
-  reservedScoreCredits?: number;
-  input: AiDecisionInput;
-  candidates: readonly ActionSemanticCandidate[];
-  previous: ResidentPlanPortfolio | undefined;
-}): CorpAmbushSignal[] {
+function continuedAmbushSignals(
+  params: {
+    observe?: import("../../plans/corp-decision-observation").CorpOwnerObservation[];
+    reservedScoreServerIds?: ReadonlySet<string>;
+    reservedScoreCredits?: number;
+    input: AiDecisionInput;
+    candidates: readonly ActionSemanticCandidate[];
+    previous: ResidentPlanPortfolio | undefined;
+  },
+  inventory: ReturnType<typeof ambushInstallInventory>,
+): CorpAmbushSignal[] {
   if (!params.previous) return [];
+  const processedHand = new Set<string>();
+  const exactSites = new Set<string>();
+  for (const previous of params.previous.instances) {
+    if (previous.moduleId !== "corp.ambush_and_bluff") continue;
+    const state = previous.moduleState as {
+      kind?: string;
+      signal?: CorpAmbushSignal;
+    };
+    if (
+      state.kind === "ambush" &&
+      state.signal?.phase === "install" &&
+      state.signal.serverId !== "new_remote"
+    )
+      exactSites.add(
+        ambushSiteKey(state.signal.sourceInstanceId, state.signal.serverId),
+      );
+  }
   return params.previous.instances.flatMap((instance): CorpAmbushSignal[] => {
     if (instance.moduleId !== "corp.ambush_and_bluff") return [];
     const moduleState = instance.moduleState as {
@@ -1057,35 +952,50 @@ function continuedAmbushSignals(params: {
         `Resident ambush plan ${instance.instanceId} has an incomplete sequence commitment.`,
       );
     }
-    // Current access-payment and advancement choices have separate discovery.
-    // Once their exact window closes they cannot become a persistent HQ install.
-    if (signal.normalAdvanceChoice || signal.accessPaymentChoiceBinding)
-      return [];
+    if (signal.normalAdvanceChoice) return [];
     if (signal.patternKind === "rd_recycle") return []; // Rediscover the exact current source/zone and legal route.
     const sourceInstanceId = signal.sourceInstanceId;
     const sourceDefinitionId = signal.sourceDefinitionId;
     const plannedAdvancementTarget = signal.plannedAdvancementTarget!;
     const visibleGripSource = visibleGripCard(params.input, sourceInstanceId);
     if (visibleGripSource) {
+      if (signal.patternKind === "score_decoy") return [];
       if (
+        signal.accessPaymentChoiceBinding ||
+        processedHand.has(sourceInstanceId) ||
+        inventory.duplicates(visibleGripSource) ||
+        !ambushVisibleConditionsSatisfied(params.input, sourceDefinitionId) ||
         visibleGripSource.known !== true ||
         visibleGripSource.definitionId !== signal.sourceDefinitionId ||
         !agendaAmbushInstallHasDecisivePayoff(params.input, visibleGripSource)
-      ) {
+      )
         return [];
-      }
-      const next = visibleGripAmbushSignal(
+      processedHand.add(sourceInstanceId);
+      return visibleGripAmbushSignals(
         params.input,
-        params.candidates,
+        inventory.forSource(sourceInstanceId),
         visibleGripSource,
         signal as CorpAmbushSignal,
         params.reservedScoreServerIds,
         params.reservedScoreCredits ?? 0,
+        params.observe,
       );
-      return next ? [next] : [];
     }
     const location = installedCardLocation(params.input, sourceInstanceId);
-    if (!location) return [];
+    if (!location || location.card.definitionId !== sourceDefinitionId)
+      return [];
+    if (
+      signal.serverId === "new_remote" &&
+      exactSites.has(ambushSiteKey(sourceInstanceId, location.serverId))
+    )
+      return [];
+    if (
+      signal.accessPaymentChoiceBinding &&
+      (!isRemoteServerId(location.serverId) ||
+        location.serverId !== signal.serverId ||
+        !accessEffectsInZone(sourceDefinitionId, "installed").length)
+    )
+      return [];
     if (location.serverId === "archives") return [];
     if (
       signal.serverId !== "new_remote" &&
@@ -1150,11 +1060,7 @@ function continuedAmbushSignals(params: {
       (entry) => entry.cardInstanceId === sourceInstanceId,
     );
     const accessThreatProjection = runnerKnowledge
-      ? projectKnownCorpCardAccessEffect({
-          input: params.input,
-          sourceDefinitionId: signal.sourceDefinitionId,
-          sourceCard: location.card,
-        })
+      ? currentInstalledAccess(params.input, location.card)
       : undefined;
     const recycleCandidates = params.candidates
       .filter(
@@ -1257,11 +1163,24 @@ function continuedAmbushSignals(params: {
                   : ("trigger" as const);
     const {
       advancementSupportRoute: _previousAdvancementSupportRoute,
+      accessPaymentChoiceBinding: _expiredPayment,
+      installRoute: _completedInstall,
+      installExposure: _oldExposure,
+      recycleRoute: _oldRecycle,
+      accessThreatProjection: _oldThreat,
+      compromisedDisposition: _oldDisposition,
       ...retainedSignal
     } = signal as CorpAmbushSignal;
     return [
       {
         ...retainedSignal,
+        ...(signal.accessPaymentChoiceBinding
+          ? {
+              ambushId: `ambush:${ambushSiteKey(sourceInstanceId, location.serverId)}`,
+              plannedAtStateVersion: params.input.playerView.stateVersion,
+              plannedAdvancementTarget: currentCounters,
+            }
+          : {}),
         serverId: location.serverId,
         phase,
         actionIds: selected ? [selected.actionId] : [],
@@ -1392,8 +1311,7 @@ function recyclingActionCostValue(candidate: ActionSemanticCandidate): number {
   return (
     Math.max(0, candidate.costProfile.clickCost ?? 0) *
       RECYCLING_CLICK_COST_VALUE +
-    Math.max(0, candidate.costProfile.creditCost ?? 0) *
-      RECYCLING_CREDIT_COST_VALUE
+    Math.max(0, candidate.costProfile.creditCost ?? 0) * CREDIT_COST_VALUE
   );
 }
 
@@ -1432,29 +1350,6 @@ function corpIntentSupportsAmbush(intent: CorpStrategicIntentProfile): boolean {
     !intent.rejectedIntents.includes("corp.ambush_bluff_blocked") &&
     intent.confidence !== "low"
   );
-}
-
-function definitionSupportsAmbushPlan(definitionId: number): boolean {
-  const hint = AI_HINTS_BY_CARD.get(definitionId);
-  const strategyBound =
-    hint?.strategyAnchors?.includes("corp.ambush_bluff") === true ||
-    hint?.lineSupport?.includes("corp.ambush_bluff") === true;
-  const accessEffect =
-    hint?.conditions?.some(
-      (condition) => condition.kind === "requires_accessed_card",
-    ) === true &&
-    hint?.effects?.some(
-      (effect) =>
-        effect.timing === "on_access" &&
-        [
-          "ambush",
-          "access_punish",
-          "damage",
-          "hardware_trash",
-          "program_trash",
-        ].includes(effect.kind),
-    ) === true;
-  return strategyBound && accessEffect;
 }
 
 function ambushVisibleConditionsSatisfied(
@@ -1594,8 +1489,8 @@ function ambushAdvancementSupportRoute(params: {
       ) {
         return false;
       }
-      const action = params.input.legalActions.find(
-        (legalAction) => legalAction.actionId === candidate.actionId,
+      const action = currentLegalActionsById(params.input).get(
+        candidate.actionId,
       );
       return (
         action?.payload?.fortRunWindowAbility ===
@@ -1659,11 +1554,11 @@ function ambushAdvancementSupportRoute(params: {
         candidateTargetIds(candidate).includes(params.serverId),
     )
     .flatMap((candidate) => {
-      const action = params.input.legalActions.find(
-        (legalAction) => legalAction.actionId === candidate.actionId,
+      const action = currentLegalActionsById(params.input).get(
+        candidate.actionId,
       );
       const creditCost = action
-        ? exactLegalActionCreditCost(action)
+        ? legalActionResourceCost(action, "credits")
         : undefined;
       if (
         creditCost === undefined ||
@@ -1698,21 +1593,6 @@ function visibleGripCard(
   return input.playerView.own.gripOrHq.find(
     (card) => card.instanceId === instanceId,
   );
-}
-
-function exactLegalActionCreditCost(
-  action: AiDecisionInput["legalActions"][number],
-): number | undefined {
-  let total = 0;
-  for (const cost of action.costs) {
-    if (cost.credits === undefined) continue;
-    if (!Number.isSafeInteger(cost.credits) || cost.credits < 0) {
-      return undefined;
-    }
-    total += cost.credits;
-    if (!Number.isSafeInteger(total)) return undefined;
-  }
-  return total;
 }
 
 function installedCardLocation(

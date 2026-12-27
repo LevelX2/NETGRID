@@ -59,7 +59,7 @@ export function sealedSoloStartPayload(
   traceRulesProfile: TraceRulesProfile,
   clock: Pick<
     MatchStartStorageSettings,
-    "playerClockMode" | "playerClockMinutes" | "playerClockGraceSeconds"
+    "playerClockMode" | "playerClockMinutes" | "playerClockGraceSeconds" | "playerClockGraceReset"
   >,
 ) {
   if (!sealedSoloReady(view)) throw new Error("sealed_registration_invalid");
@@ -92,6 +92,7 @@ export function sealedSoloStartPayload(
               mode: "player_clock" as const,
               startingTimeMs: clock.playerClockMinutes * 60_000,
               gracePeriodMs: clock.playerClockGraceSeconds * 1000,
+              graceReset: clock.playerClockGraceReset,
             }
           : { mode: "none" as const },
     },

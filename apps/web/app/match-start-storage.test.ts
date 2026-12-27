@@ -34,6 +34,7 @@ const settings: MatchStartStorageSettings = {
   playerClockMode: "player_clock",
   playerClockMinutes: 20,
   playerClockGraceSeconds: 15,
+  playerClockGraceReset: "action",
   runnerDeckSource: "local",
   corpDeckSource: "snapshot",
   participantBRunnerDeckSource: "random_standard",

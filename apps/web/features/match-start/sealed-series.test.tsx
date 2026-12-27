@@ -160,12 +160,14 @@ describe("S5 series and time-bounded building UI", () => {
       "Name",
       "modern_open",
       {
-        playerClockMode: "none",
+        playerClockMode: "player_clock",
         playerClockMinutes: 15,
-        playerClockGraceSeconds: 0,
+        playerClockGraceSeconds: 5,
+        playerClockGraceReset: "action",
       },
     );
     expect(body.settings).toMatchObject({
+      playerClock: { mode: "player_clock", graceReset: "action", gracePeriodMs: 5000 },
       matchFormat: "two_game_side_swap",
       seriesGamesPlanned: 4,
     });

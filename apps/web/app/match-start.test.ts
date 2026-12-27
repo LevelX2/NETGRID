@@ -1,3 +1,5 @@
+import { createTranslator } from "use-intl/core";
+import de from "../messages/de.json";
 import { describe, expect, it } from "vitest";
 import {
   MATCH_FORMAT_OPTIONS,
@@ -302,30 +304,27 @@ describe("V1.0.4 match start derivation", () => {
     expect(matchStartLobbyBlocksSetup("forfeited")).toBe(false);
   });
 
-  it("labels player-clock settings for the start lobby", () => {
-    expect(matchStartPlayerClockLabel(undefined)).toBe("Ohne Spielerzeit");
-    expect(
-      matchStartPlayerClockLabel({
-        schemaVersion: "player-clock-v1",
-        matchStartedAtMs: 0,
-        serverNowMs: 0,
-        mode: "none",
-        consumedMs: { runner: 0, corp: 0 },
-        warningLevel: "none",
-      }),
-    ).toBe("Ohne Spielerzeit");
-    expect(
-      matchStartPlayerClockLabel({
-        schemaVersion: "player-clock-v1",
-        matchStartedAtMs: 0,
-        serverNowMs: 0,
-        mode: "player_clock",
-        startingTimeMs: 20 * 60_000,
-        gracePeriodMs: 15_000,
-        remainingMs: { runner: 20 * 60_000, corp: 20 * 60_000 },
-        consumedMs: { runner: 0, corp: 0 },
-        warningLevel: "none",
-      }),
-    ).toBe("Spielerzeit 20 Min · 15 s Kulanz");
+  it("labels the grace reset rule only for active clocks with a grace period", () => {
+    const t = createTranslator({
+      locale: "de",
+      messages: de,
+      namespace: "MatchStart.lobby",
+    });
+    const clock = {
+      mode: "player_clock",
+      startingTimeMs: 20 * 60_000,
+      gracePeriodMs: 15_000,
+    } as const;
+    expect(matchStartPlayerClockLabel(undefined, t)).toBe("Ohne Spielerzeit");
+    expect(matchStartPlayerClockLabel({ mode: "none" }, t)).toBe("Ohne Spielerzeit");
+    expect(matchStartPlayerClockLabel(clock, t)).toBe(
+      "Spielerzeit 20 Min · 15 s Kulanz bei Spielerwechsel",
+    );
+    expect(matchStartPlayerClockLabel({ ...clock, graceReset: "action" }, t)).toBe(
+      "Spielerzeit 20 Min · 15 s Kulanz je Aktion",
+    );
+    expect(matchStartPlayerClockLabel({ ...clock, gracePeriodMs: 0 }, t)).toBe(
+      "Spielerzeit 20 Min",
+    );
   });
 });

@@ -139,7 +139,7 @@ import {
   reconcileCorpScoreProjects,
 } from "../../corp/score/score-discovery";
 import { buildCorpAmbushPlanSignals } from "../../corp/ambush/corp-ambush-plan-signals";
-import { corpScoreProjectReservesSlotAfterCampaign } from "../corp-scoreline/score-hand-support";
+import { corpScoreProjectNeedsSlot } from "../corp-scoreline/score-hand-support";
 import { corpStartRunRedirectDefenseChoiceSignal } from "../../corp/defense/start-run-redirect-choice";
 import { corpClassicDeflectorDefenseChoiceSignal } from "../../corp/defense/defense-choice-signals";
 import { buildCorpScoringRemoteDiscovery } from "../../corp/scoring-remote/scoring-remote-discovery";
@@ -660,7 +660,7 @@ function buildCorpDomain(
       directScoreProjects.flatMap((project) =>
         project.serverId &&
         project.serverId !== "new_remote" &&
-        corpScoreProjectReservesSlotAfterCampaign(input, project)
+        corpScoreProjectNeedsSlot(project)
           ? [project.serverId]
           : [],
       ),

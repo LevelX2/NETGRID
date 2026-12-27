@@ -6847,6 +6847,16 @@ Schadensrolle aus einer Zugriffsreaktion allein liefert diese Vorbereitung
 nicht. Reine Zugriffsfallen bleiben bis zu ihrem Zugriffspfad beim Ambush-Owner.
 
 Der Normalzustand dieser Kampagne ist ein lauerndes `watch_window`.
+Bei einer vollständigen Route zieht die Kampagne zuerst alle nötigen
+Routenklicks von den noch verfügbaren Klicks ab. Die Wirtschaft ermittelt
+für jedes aktuelle Angebot den gesicherten freien Ertrag in der verbleibenden
+Zeit. Eine wiederholbare Grundgeldaktion darf die Lücke in mehreren Schritten
+schließen. Die Berechnung berücksichtigt den noch offenen Einbehalt auf
+Einnahmen über die gesamte Folge. Für Karten zählt in dieser Prüfung nur
+der erste belegte Ertrag. Der Geldbedarf bleibt an Kampagne, Route und
+wirksame Priorität gebunden. Nach jeder Aktion werden Restlücke und Frist
+mit der aktuellen Spielersicht erneut geprüft.
+
 Ein einzelner fehlender Tag- oder Schadensbaustein darf im selben Root als
 `assemble_components` genau einen P5-Draw-Bedarf öffnen. Voraussetzung sind
 bekannte HQ-Komponenten und genügend passende Karten im abgeglichenen R&D
@@ -6856,6 +6866,10 @@ mehr Schaden als den aktuellen Grip und das aktuelle Handlimit erlauben.
 Erfüllte künftige Auslöser, verdeckte Karten und garantierte Flatlines werden
 daraus nicht abgeleitet. Eine bereits vollständige Hand oder eine aktuelle
 ausführbare bzw. finanzierbare Punish-Route erzeugt keinen Suchbedarf.
+Die private Diagnose nennt für jede passende Kartendefinition die Credits
+und Klicks derselben bedingten Folge. Der aktuelle Suchklick kommt gesondert
+hinzu. Der günstigste und der kürzeste Weg können verschiedene Karten
+voraussetzen.
 
 Der bestehende Hand-Owner bindet den Bedarf an genau einen aktuellen
 Basisdraw. Die Draw-Arbitration sperrt ihn bei einer konkreten ausführbaren
@@ -6869,20 +6883,27 @@ Runnerzug kann ihn verändern. Die Spezialroute für Draw-Ersetzung bleibt
 getrennt. Nach dem Ziehen wird mit der beobachteten Karte neu geplant, auch
 bei einem Fehlschlag gibt es keinen zweiten Versuch im selben Corp-Zug.
 
-Trace-Tag-Routen entdecken neben Operationen in HQ auch kanonisch deklarierte
-Corp-Main-Aktivierungen gescorter Agendas. Die Engine zertifiziert dafür die
-Score-Zone, exakte Capability, aktuellen LegalAction-Head und Kosten; sie
-verwendet denselben side-sicheren Trace-/Präventionsvertrag wie für Operationen.
-Eine Agenda in HQ ist keine aktivierbare Quelle. Verdeckte Runnerreaktionen
-bleiben unbekannt und werden nicht durch den Quelltypwechsel aufgewertet.
+Trace-Tag-Routen nutzen Operationen in HQ, gewertete Agenden und bereits
+aktive Assets oder Upgrades mit passender Aktivierung im Corp-Hauptfenster.
+Die gemeinsame Erkennung prüft die Tagwirkung bei Erfolg. Die Engine
+bestätigt Kontrolle, Zone, Aufdeckung, Fähigkeit, aktuelle Aktion und Kosten.
+Für installierte Quellen unterstützt die Vorschau unbedingte Aktivierungen
+ohne Nutzungslimit mit Aktions- und Creditkosten. Die Gebotsgrenze folgt
+aus dem aktuellen Trace-Profil und den sichtbaren Antworten. Eine Agenda
+in HQ oder ein inaktives Asset liefert keine aktuelle Aktivierung.
+Verdeckte Runnerreaktionen bleiben unbekannt.
 
 Die Engine-Schadensquote erhält die öffentlichen Zustände nach dem
 Tagfenster eines einzelnen direkten Tag- oder Trace-Heads. In jedem Zweig
 kann eine sichtbare, durch Trash bezahlte Vollprävention einen passenden
 Schadenstreffer abfangen. Eine im Tagfenster geopferte Instanz entfällt,
 eine erhaltene darf bewusst für einen späteren, größeren Treffer warten.
-Die Vorschau verwendet die kanonischen Präventionskandidaten der Engine
-und veröffentlicht nur aggregierte Grenzen. Der bestehende Punish-Owner
+Bei sichtbarer, mit Credits bezahlter Prävention von Fleischschaden prüft
+die Engine in der Trefferfolge die tatsächlich bezahlbaren Antworten samt
+Verzicht und verbleibendem Guthaben. Ein ausgegebener Credit steht für
+den nächsten Treffer nicht mehr zur Verfügung. Die Vorschau verwendet
+die Präventionskandidaten und Zahlungen der Engine und veröffentlicht
+nur aggregierte Grenzen. Der bestehende Punish-Owner
 bewertet dieselbe Quote und bindet nach der tatsächlichen Antwort erneut.
 Kombinationen mit zusätzlichen Tagquellen, gekoppelten Präventions- oder
 Ersatzwirkungen behalten ihre ausdrückliche Quote-Grenze.
@@ -7300,14 +7321,40 @@ Credits und zwei Credits Zugriffskosten bleibt die Installation mit fünf
 Credits legal, der Plan benötigt aber erst Finanzierung. Mit sechs Credits
 ist die gesamte Linie bezahlbar.
 
-Bei der gewöhnlichen Installation aus HQ berücksichtigt Ambush die vom
-Score-Owner reservierten Agenda-/Asset-Slots bereits bei der Zielwahl.
-Legale Upgrades belegen diesen Slot nicht. Der Zugriff auf bestehende Forts wird anhand der
-aktiven, Engine-gequoteten ICE und des sichtbaren Runner-Rigs bewertet.
-Ein belegter bezahlbarer Zugriff bietet einen Köder. Ein sichtbarer Stop
-oder eine unbekannte Zugriffsfolge rangiert unter einem offenen neuen
-Remote. Der native Test installiert TRAP! außerhalb des reservierten
-beziehungsweise aktuell nicht erreichbaren Forts.
+Für eine gewöhnliche Installation aus HQ, einen Wertungsköder oder eine
+F&E-Rückmischung bleibt jedes geeignete Fort als eigener Weg erhalten.
+Der Rang eines Forts beeinflusst die Bewertung. Auch ein niedrigerer Rang
+erreicht die Zugrestsuche, wenn Finanzierung und aktuelle Priorität es
+zulassen. Bei gleichem Ort und gleicher Wirkung können Kopien in Maestro H
+eine Vergleichsoption teilen. Die Aktionsbindung bleibt instanzgenau.
+
+Ambush hält einen Agenda-/Asset-Platz für eine finanzierbare Wertung,
+einen Abschluss im laufenden Zug oder eine konkrete Frist frei. Legale
+Upgrades belegen diesen Platz nicht. Angebote aus HQ schließen kein Fort
+für andere Pläne. Erst die installierte Quelle belegt ihren tatsächlichen
+Ort. Bei jeder erneuten Planung gilt derselbe Abgleich auf bereits
+installierte Kopien in Remotes. Zentralen bleiben davon ausgenommen.
+
+Die sichtbare Zugriffsroute berücksichtigt aktives ICE und das bekannte
+Runner-Rig. Eine erreichbare Strecke kann als Köder dienen. Der Wert einer
+sichtbaren Sperre oder einer unbekannten Strecke liegt unter dem eines
+offenen neuen Forts. Die Schutzbewertung eines Orts wird nur innerhalb
+derselben Entscheidung und für dieselbe Eingabe geteilt.
+
+Zu jeder vorbereiteten Zugriffswirkung gehören die Kosten für Rez und
+Zahlung, der mögliche Schaden relativ zur Handgröße, Markierungen,
+sichtbare Ziele und die Wirkung, die der Abgang aus HQ aufgibt. Die
+Wertung gewichtet die entfallende HQ-Wirkung mit dem Kehrwert der
+Handgröße. Sie ist eine Heuristik. Sichtbare Schadensverhinderung oder
+eine unvollständige Projektion verhindern einen sicheren Schadensschluss.
+Ein Runner kann ganz auf den Run verzichten oder ihn abbrechen.
+
+Maestro H lässt die bedingten Wege bei der Endabrechnung offen. Die
+übrigen bewertbaren Wege behalten ihre ursprünglichen Indizes. Bleiben
+weniger als zwei davon übrig, meldet H `conditional_access`. Ist die
+Referenz selbst eine Falle, zeigt `conditional_reference` die verfügbaren
+Vergleichswerte ohne Wechsel. Unbekannte Ziehfolgen und begrenzte
+Vorschauen behalten ihre eigenen Vergleichsgrenzen.
 
 Für eine Installation wegen ihres Zugriffseffekts enthält der
 Finanzierungsbedarf die gebundenen Installationskosten, einen gegebenenfalls
@@ -7328,6 +7375,25 @@ Geschwisteraktion. Install-, Advance- und Trigger-Phasen behalten dieselbe
 Instanzidentität. Nach jedem State-Wechsel werden nur die dann legalen
 Action-IDs neu entdeckt; eine fehlende kartenspezifische Phasensemantik darf
 nicht durch Definition-, Server- oder Rollenfallbacks ersetzt werden.
+
+Am letzten ICE eines angegriffenen Remotes vergleicht Defense die
+aktivierbare Abwehr mit dem Verzicht auf Rez. Das kommt infrage, wenn
+die einzige Karte im Fort eine aktuell wirksame, bezahlbare Falle ist,
+ihr Schaden die sichtbare Hand übersteigt und keine sichtbare oder
+unbekannte Verhinderung entgegensteht. Der Rez müsste den Zugriff
+blockieren oder die spätere Zahlung gefährden. Dafür zählt die aktuelle
+Karte im Fort auch nach einem Neustart der Planung. Eine weitere zu
+schützende Karte, ein überlebbarer Zugriff oder eine noch ausstehende
+Aktivierung begründen diesen Vorrang nicht.
+
+Eine Zugriffszahlung bindet nur das aktuelle Auswahlfenster. Bleibt
+die Quelle an ihrem Ort liegen, prüft die nächste freie Planung ihre
+Wirkung, das Wissen des Runners, die verfügbare Finanzierung und mögliche
+Folgen erneut. Eine alte Zahlungswahl und die abgeschlossene Installation
+verfallen. Zerstörung, Ersatz oder Ortswechsel beenden diesen Anspruch.
+Ein neuer Zugriff braucht wieder eine aktuelle Engine-Auswahl.
+`simulation/corp-ambush-alternatives.native.test.ts` prüft die Übergaben
+für Oldboy und Maestro H mit Engine-Aktionen und Replay.
 
 Ein vorbereiteter installierter Access-Effekt kann den Rez seiner Quelle
 benötigen. Am exakt erreichten Quellserver bindet der residente Ambush-Owner
@@ -7456,7 +7522,9 @@ scheitern fail-closed. Hardware-Trash-Operations bleiben beim bisherigen Owner.
 
 Der Owner liegt unter `packages/ai/src/corp/ambush/`:
 
-- `ambush-plan-module.ts`: Parent, Setup-Step, Priorität, Needs und aktuelle Routen;
+- `ambush-plan-module.ts` bindet Parent, Vorbereitung, Priorität, Bedarf und aktuelle Route.
+- `ambush-install-facts.ts` gruppiert Kandidaten nach Quelle und liefert Ortsbindung, Finanzierungsschlüssel und sichtbare Zugriffswege.
+- `ambush-access-facts.ts` liefert Aktivierungspreise und Wirkungen für Planung und Defense. `runtime/corp-access-effects.ts` ordnet die CardSpec-Effekte den Zonen und Aktivierungszuständen zu.
 - `corp-ambush-plan-signals.ts`: Intent- und Quellenbindung, Köder, Fortsetzung und Disposition;
 - `corp-access-zone-preparation.ts`: begrenzte Install-/Halte-/Rückmischfolge und Zugriffszonenwert;
 - `corp-access-payment-choice.ts` prüft und bindet den indexierten Engine-Zugriffseffekt samt Zone, Quelle, Kosten und Version. Diese Bindung wird bei der Payload-Auflösung erneut geprüft.

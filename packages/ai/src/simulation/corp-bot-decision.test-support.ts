@@ -1,0 +1,70 @@
+import type { DeckSnapshot } from "@netgrid/decks";
+import type { GameState } from "@netgrid/shared";
+import { expect } from "vitest";
+import { actions } from "./corp-fort.test-support";
+import { chooseAiAction } from "../ai-runtime-public-entrypoints";
+import { buildAiDecisionInput } from "../runtime/ai-decision-input";
+import { isMaestroWindow, maestroDecisionOptions } from "../runtime/maestro";
+import { createMaestroQuote } from "../runtime/maestro-forecast";
+import type { ObservedCorpProbe } from "../plans/corp-decision-observation";
+import { simulationEngineRuntimeOptions } from "./engine-selection";
+
+export type CorpBot = "Oldboy" | "H";
+
+export function decideCorp(
+  scene: { game: { state: GameState }; deck: DeckSnapshot },
+  player: CorpBot,
+  probe?: ObservedCorpProbe,
+  referenceComparison = false,
+) {
+  const { game, deck } = scene;
+  const state = game.state;
+  const input = buildAiDecisionInput(state, "corp", {
+    difficulty: "hard",
+    ownDeckSnapshot: deck,
+    actionNumber: state.stateVersion,
+    decisionId: state.matchId + ":" + state.stateVersion + ":corp",
+  });
+  const options = simulationEngineRuntimeOptions(state, "corp");
+  const quote = createMaestroQuote(state, input, deck);
+  const mode =
+    player === "H" && isMaestroWindow(input)
+      ? maestroDecisionOptions(input, quote, (corpAgendaProbe) =>
+          chooseAiAction(input, {
+            ...options,
+            persistTacticalPlanMemory: false,
+            corpAgendaProbe,
+          }),
+        )
+      : undefined;
+  const context = referenceComparison ? quote({ kind: "context" }) : undefined;
+  if (referenceComparison && context?.kind !== "context")
+    throw Error("missing agenda search comparison");
+  const decision = chooseAiAction(input, {
+    ...options,
+    ...mode,
+    ...(probe && { corpAgendaProbe: { strategy: probe } }),
+    ...(context?.kind === "context" && { corpStrategyRequest: context.value }),
+  });
+  expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
+  const plan = decision.decisionDebug!.planFirstDecision!;
+  const offered = input.legalActions.find(
+    (a) => a.actionId === decision.actionId,
+  )!;
+  if (offered.type === "mandatory_draw") {
+    expect(plan.leafExecutorInstanceId).toBe("rules.window_resolution");
+    expect(input.legalActions).toHaveLength(1);
+  } else {
+    expect(plan.route).toMatchObject({
+      actionId: decision.actionId,
+      stateVersion: state.stateVersion,
+      planInstanceId: plan.leafExecutorInstanceId,
+      stepId: plan.selectedStep!.stepId,
+    });
+  }
+  const action = actions(state, "corp", offered.type, offered.source).find(
+    (a) => a.actionId === decision.actionId,
+  )!;
+  expect(action.expiresAtStateVersion).toBe(state.stateVersion);
+  return { input, action, plan, choices: decision.selectedChoices };
+}

@@ -1,4 +1,7 @@
 import {
+  DEFAULT_PLAYER_CLOCK_GRACE_RESET,
+  isPlayerClockGraceReset,
+  type PlayerClockGraceReset,
   isRulesFormatId,
   isMatchVisibilityPreferences,
   type MatchVisibilityPreferences,
@@ -54,6 +57,7 @@ export type AccountMatchStartPreferences = Readonly<{
   playerClockMode: "none" | "player_clock";
   playerClockMinutes: 5 | 10 | 15 | 20 | 30 | 45;
   playerClockGraceSeconds: 0 | 5 | 10 | 15 | 30;
+  playerClockGraceReset: PlayerClockGraceReset;
   runnerDeck?: AccountMatchStartDeckSelection;
   corpDeck?: AccountMatchStartDeckSelection;
   aiDecks?: {
@@ -323,7 +327,9 @@ export function parseAccountMatchStartPreferences(
     !isCountdownSeconds(record.countdownSeconds) ||
     !isPlayerClockMode(record.playerClockMode) ||
     !isPlayerClockMinutes(record.playerClockMinutes) ||
-    !isPlayerClockGraceSeconds(record.playerClockGraceSeconds)
+    !isPlayerClockGraceSeconds(record.playerClockGraceSeconds) ||
+    (record.playerClockGraceReset !== undefined &&
+      !isPlayerClockGraceReset(record.playerClockGraceReset))
   ) {
     throw new AccountMatchStartPreferencesError(
       "account_match_start_preferences_invalid",
@@ -355,6 +361,7 @@ export function parseAccountMatchStartPreferences(
     playerClockMode: record.playerClockMode,
     playerClockMinutes: record.playerClockMinutes,
     playerClockGraceSeconds: record.playerClockGraceSeconds,
+    playerClockGraceReset: record.playerClockGraceReset ?? DEFAULT_PLAYER_CLOCK_GRACE_RESET,
     ...(runnerDeck ? { runnerDeck } : {}),
     ...(corpDeck ? { corpDeck } : {}),
     ...(aiDecks

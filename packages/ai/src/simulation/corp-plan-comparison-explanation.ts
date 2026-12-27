@@ -237,11 +237,17 @@ export function explainPlanCompetition(
       : JSON.stringify(hidden) !== JSON.stringify(expectedHidden) ||
         (boundary
           ? reason !== boundary || !!rows
-          : ["limited", "open_reference", "single_known"].includes(reason))) ||
+          : [
+              "limited",
+              "open_reference",
+              "single_known",
+              "conditional_access",
+            ].includes(reason))) ||
+    (reason === "conditional_reference" && !rows) ||
     (rows &&
       (rows.length < 2 ||
         rows.length !== slots.length ||
-        !slots.includes(c.reference) ||
+        slots.includes(c.reference) === (reason === "conditional_reference") ||
         rows.some((row, j) => {
           const sum = Object.values(row.components).reduce((a, b) => a + b, 0);
           return (
@@ -277,7 +283,9 @@ export function explainPlanCompetition(
     !!w.observation?.plannedFollowUps !== decided ||
     (rows === null
       ? leaders.length || decided || reason === "tie"
-      : !leaders.length || (reason === "tie") !== leaders.length > 1) ||
+      : !leaders.length ||
+        (reason !== "conditional_reference" &&
+          (reason === "tie") !== leaders.length > 1)) ||
     (reason === "change"
       ? c.selected === c.reference || c.selected !== leaders[0]
       : c.selected !== c.reference) ||
@@ -289,7 +297,7 @@ export function explainPlanCompetition(
     ...receipt,
     scope: !rows
       ? ("open" as const)
-      : hidden.length
+      : rows.length < c.options.length
         ? ("partial" as const)
         : ("complete" as const),
     execution: records[0] ? executionOf(batch, c, records[0]) : null,

@@ -1,4 +1,4 @@
-import { projectKnownCorpCardAccessEffect } from "../../runtime/known-corp-card-access-effect-projection";
+import { ambushFundingNeedId } from "./ambush-install-facts";
 import { deckTactic } from "../../deck-tactics";
 import { publicRunnerTurnObservations } from "../../runtime/corp-fixed-tag-damage-operation-facts";
 import {
@@ -107,16 +107,18 @@ export function ambushModule(): PlanModule {
         );
       }
       const resourceGaps = ambushRootResourceGaps(current.signal);
+      const executable =
+        current.signal.phase !== "install" &&
+        ambushCandidates(context, current.signal).length > 0;
       const exactCurrentTrigger =
+        executable &&
         (current.signal.phase === "trigger" ||
           current.signal.phase === "trigger_support" ||
-          current.signal.phase === "rez_support") &&
-        ambushCandidates(context, current.signal).length > 0;
+          current.signal.phase === "rez_support");
       return assessment(
         instance,
         ambushPriority(current.signal, context),
-        current.signal.phase !== "install" &&
-          ambushCandidates(context, current.signal).length > 0,
+        executable,
         current.signal.value,
         portfolio.executorInstanceId,
         exactCurrentTrigger || currentEmptyRdRecovery(current.signal, context)
@@ -216,22 +218,6 @@ function currentEmptyRdRecovery(
   );
 }
 
-function visibleTrapTarget(
-  context: PlanSchedulerContext,
-  signal: CorpAmbushSignal,
-) {
-  const card = context.input.playerView.own.gripOrHq.find(
-    (c) => c.instanceId === signal.sourceInstanceId,
-  );
-  if (!card?.known || !card.definitionId) return false;
-  const effect = projectKnownCorpCardAccessEffect({
-    input: context.input,
-    sourceDefinitionId: card.definitionId,
-    sourceCard: card,
-  });
-  return effect.status === "complete" && effect.threatValue > 0;
-}
-
 function fundedAccessTrap(
   signal: CorpAmbushSignal,
   context: PlanSchedulerContext,
@@ -245,7 +231,7 @@ function fundedAccessTrap(
     turn !== undefined &&
     deckTactic(context.input) === "access_traps" &&
     publicRunnerTurnObservations(context.input, turn - 1).runs > 0 &&
-    visibleTrapTarget(context, signal)
+    (signal.installExposure?.installed.threat ?? 0) > 0
   );
 }
 
@@ -279,7 +265,7 @@ function ambushRootResourceGaps(signal: CorpAmbushSignal): ResourceGap[] {
   if (signal.defenseNeed && signal.defenseNeed.fundingGap > 0) {
     return [
       {
-        needId: `ambush-defense-funding:${signal.sourceInstanceId}`,
+        needId: ambushFundingNeedId(signal),
         capability: "credits",
         minimum: signal.defenseNeed.fundingGap,
         available: 0,
@@ -291,7 +277,7 @@ function ambushRootResourceGaps(signal: CorpAmbushSignal): ResourceGap[] {
   if (signal.installRoute.fundingGap > 0) {
     return [
       {
-        needId: `ambush-funding:${signal.sourceInstanceId}`,
+        needId: ambushFundingNeedId(signal),
         capability: "credits",
         minimum: signal.installRoute.fundingGap,
         available: 0,
@@ -334,9 +320,10 @@ function ambushCandidates(
   signal: CorpAmbushSignal,
 ): PlanMaterialization["candidates"] {
   if (
-    signal.phase === "install" &&
-    ((signal.installRoute?.fundingGap ?? 0) > 0 ||
-      (signal.defenseNeed?.fundingGap ?? 0) > 0)
+    !signal.actionIds.length ||
+    (signal.phase === "install" &&
+      ((signal.installRoute?.fundingGap ?? 0) > 0 ||
+        (signal.defenseNeed?.fundingGap ?? 0) > 0))
   )
     return [];
   return context.actionCandidates

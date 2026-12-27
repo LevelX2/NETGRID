@@ -5,7 +5,6 @@ import {
   corpInstalledHardwareTrashOperationProfile,
   corpTaggedCreditDenialOperationProfile,
   corpTraceTagSourceProfile,
-  corpScoredTraceTagSourceProfile,
   corpTaggedMeatDamageOperationProfile,
   corpScoredTaggedMeatDamageProfile,
   corpInstalledTaggedMeatDamageProfile,
@@ -43,9 +42,7 @@ export function structuredPunishComponentAdapter(
 function structuredTraceTagAdapter(
   definitionId: number,
 ): PunishComponentAdapter | undefined {
-  const profile =
-    corpTraceTagSourceProfile(definitionId) ??
-    corpScoredTraceTagSourceProfile(definitionId);
+  const profile = corpTraceTagSourceProfile(definitionId);
   if (!profile) return undefined;
   return {
     kind: "trace_tag",

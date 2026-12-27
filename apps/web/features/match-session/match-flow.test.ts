@@ -358,6 +358,7 @@ describe("entering a match", () => {
       playerClockMode: "player_clock",
       playerClockMinutes: 10,
       playerClockGraceSeconds: 5,
+      playerClockGraceReset: "action",
     } as const;
     const deckPairPayload = vi.fn(async () => ({
       runnerDeckSnapshotId: "runner-deck",
@@ -436,6 +437,7 @@ describe("entering a match", () => {
             mode: "player_clock",
             startingTimeMs: 600000,
             gracePeriodMs: 5000,
+            graceReset: "action",
           },
         }),
       }),

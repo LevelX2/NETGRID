@@ -82,6 +82,9 @@ test("PIN before deck choice, matching standard decks and lobby reconnect", asyn
       })
       .selectOption("player_clock");
     await advanced
+      .getByRole("combobox", { name: de.MatchStart.advanced.graceReset, exact: true })
+      .selectOption("action");
+    await advanced
       .getByTestId("trace-rules-profile")
       .selectOption("classic_blind");
     const counts: number[] = [];
@@ -116,7 +119,7 @@ test("PIN before deck choice, matching standard decks and lobby reconnect", asyn
       .locator(".publicGameCard.open")
       .filter({ hasText: "Revised Constructed" });
     await expect(card).toContainText(de.MatchStart.lobby.trace.classic);
-    await expect(card).toContainText("Kulanz");
+    await expect(card).toContainText("Kulanz je Aktion");
     await card
       .getByRole("button", { name: de.MatchStart.access.joinPin })
       .click();
@@ -250,13 +253,25 @@ for (const [locale, messages] of Object.entries({ de, en, fr })) {
       if ((await advanced.getAttribute("open")) === null)
         await advanced.locator("summary").click();
       const t = messages.MatchStart.advanced;
+      const reset = advanced.getByRole("combobox", { name: t.graceReset, exact: true });
+      await expect(reset).toHaveCount(0);
       await advanced
         .getByRole("combobox", { name: t.playerTime, exact: true })
         .selectOption("player_clock");
+      const seconds = advanced.getByRole("combobox", { name: t.gracePeriod, exact: true });
+      await expect(reset).toHaveValue("player_change");
+      await seconds.selectOption("0");
+      await expect(reset).toHaveCount(0);
+      await seconds.selectOption("10");
+      await advanced
+        .getByRole("combobox", { name: t.timePerSide, exact: true })
+        .selectOption("15");
+      await expect(reset).toHaveValue("player_change");
       for (const [label, help] of [
         [t.testSetup, t.testSetupHelp],
         [t.countdown, t.countdownHelp],
-        [t.gracePerDecision, t.gracePerDecisionHelp],
+        [t.gracePeriod, t.gracePeriodHelp],
+        [t.graceReset, t.onPlayerChangeHelp],
       ] as const) {
         const field = advanced.getByRole(
           label === t.testSetup ? "checkbox" : "combobox",
@@ -278,6 +293,11 @@ for (const [locale, messages] of Object.entries({ de, en, fr })) {
       await page.getByTestId("create-match").click();
       const lobby = page.getByTestId("start-lobby");
       await expect(lobby).toContainText(messages.MatchStart.lobby.rulesFormat);
+      await expect(lobby).toContainText(
+        messages.MatchStart.lobby.playerTimeOnChange
+          .replace("{minutes}", "15")
+          .replace("{seconds}", "10"),
+      );
       await expect(
         lobby.getByRole("combobox", {
           name: messages.MatchStart.lobby.rulesFormat,

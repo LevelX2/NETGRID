@@ -573,6 +573,10 @@ Zeithorizont und dem Vergleich von Wert, Klicks, Credits und Schaden.
 Ist bereits eine solche Folge finanzierbar oder ausführbar, entfällt die
 zusätzliche Suche nach einer fehlenden Komponente. Eigenständige
 Vorbereitungen und das Entfernen von Ressourcen können parallel bestehen.
+Für die Zuordnung weiterer Aktionen belegt bereits eine gültige Antwort,
+dass eine Anfrage vorlag. Eine unvollständige Auskunft bleibt als solche
+erkennbar. Ohne Antwort wird die Existenz einer Anfrage für dieselbe
+Eingabe innerhalb der Entscheidung nur einmal bestimmt.
 
 **Übergabe.** [`punishCampaignModule`](../../../packages/ai/src/corp/punish/punish-campaign-plan-module.ts)
 hält Ziel und Bedarf. Bei einer gebundenen Folge oder einem Ziehbedarf
@@ -606,20 +610,24 @@ Wechsel zur nächstbesten Kampagne stattfinden.
 **Heute.** [`buildCorpAmbushPlanSignals`](../../../packages/ai/src/corp/ambush/corp-ambush-plan-signals.ts)
 berücksichtigt die aktuelle Absicht. Ohne passende Ausrichtung verbleiben
 insbesondere laufende Vorhaben und konkrete Zugriffsfälle.
-`scoreDecoySignals` wählt eine Folgeagenda und einen bevorzugten Weg.
-`visibleGripAmbushSignal` bewertet zulässige Orte einer Handkarte und
-ordnet sie nach Ortswert, Kontinuität, Kosten und stabilen Kennungen.
-Ein anderer lohnender Ort kann damit schon entfallen.
+`visibleGripAmbushSignals` und `scoreDecoySignals` liefern die geeigneten
+Orte getrennt. Auch bei einer F&E-Rückmischung bleibt die Wahl des Forts
+offen. Eine finanzierbare oder fristgebundene Wertung darf einen Platz
+beanspruchen. Ein bloß vorgeschlagener Einbau belegt ihn noch nicht.
 
-**Übergabe.** [`ambushModule`](../../../packages/ai/src/corp/ambush/ambush-plan-module.ts)
-kann mehrere Vorhaben und zugehörige Vorbereitungen anbieten. Eine
-dringende Wiederherstellung von F&E, ein aktueller Zugriff und ein
-freiwilliger Aufbau bekommen unterschiedliche Priorität.
+**Übergabe.** [Das Planmodul](../../../packages/ai/src/corp/ambush/ambush-plan-module.ts)
+bindet Quelle, Ort, Kosten und aktuelle Aktion. Oldboys Zugrestsuche
+vergleicht die ausführbaren Anfänge. Maestro H behält auch gleich bewertete
+Forts und unterschiedliche Zugriffswirkungen auseinander. Gleiche
+Handkopien mit gleicher Folge am selben Ort können eine gemeinsame
+Vergleichsoption bilden. Die ausführende Aktion bleibt eindeutig.
 
-**Gemeinsam prüfen.** Einen wertvollen Platz mit einer Falle belegen,
-für eine Agenda freihalten oder die Falle anderswo platzieren. Die
-Vergleichsstelle liegt vor der Reservierung des Orts. Ausgelöste
-Zugriffseffekte und exakt gebundene Ziele bleiben im Fachpfad.
+Ein möglicher Zugriff hat keinen sicheren Endwert. H kann die übrigen
+berechenbaren Wege vergleichen. Ist die Referenz selbst eine Falle, bleibt
+sie bei diesem Teilvergleich erhalten. Über das letzte ICE entscheidet
+Defense anhand der aktuellen Wirkung und der verfügbaren Credits.
+[Der Fachvertrag](corp-plan-contracts.md#9-corpambush_and_bluff) beschreibt
+die Grenzen und das erneute Prüfen einer liegen gebliebenen Falle.
 
 ### 9. Hand und Agenda-Bestand · `corp.hand_and_agenda_management`
 

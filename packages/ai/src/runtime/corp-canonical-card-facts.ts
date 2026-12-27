@@ -600,42 +600,17 @@ export function corpTraceTagSourceProfile(
   definitionId: number | undefined,
 ): CorpTraceTagSourceProfile | undefined {
   const planning = planningCard(definitionId);
-  if (planning?.side !== "corp" || planning.cardType !== "operation") {
-    return undefined;
-  }
+  if (planning?.side !== "corp") return undefined;
+  const installed =
+    planning.cardType === "asset" || planning.cardType === "upgrade";
   const ability = (planning.engine.abilities ?? []).find(
     (candidate) =>
-      candidate.kind === "on_play" &&
-      mechanicalRecordsByKind(candidate.effects, "trace").some(
-        (trace) =>
-          containsMechanicalKind(trace.onSuccess, "add_tags") ||
-          containsMechanicalKind(
-            trace.onSuccess,
-            "add_tags_by_trace_margin_over_runner_link",
-          ),
-      ),
-  );
-  return ability
-    ? {
-        capabilityKey: ability.capabilityKey,
-        sourceCapabilityId: canonicalCapabilityId(
-          planning.cardDefinitionId,
-          ability.capabilityKey,
-        ),
-      }
-    : undefined;
-}
-
-export function corpScoredTraceTagSourceProfile(
-  definitionId: number | undefined,
-): CorpTraceTagSourceProfile | undefined {
-  const planning = planningCard(definitionId);
-  if (planning?.side !== "corp" || planning.cardType !== "agenda")
-    return undefined;
-  const ability = (planning.engine.abilities ?? []).find(
-    (candidate) =>
-      candidate.kind === "activated" &&
-      candidate.timing === "corp_main" &&
+      (planning.cardType === "operation"
+        ? candidate.kind === "on_play"
+        : (planning.cardType === "agenda" || installed) &&
+          candidate.kind === "activated" &&
+          candidate.timing === "corp_main" &&
+          (!installed || (!candidate.condition && !candidate.limit))) &&
       mechanicalRecordsByKind(candidate.effects, "trace").some(
         (trace) =>
           containsMechanicalKind(trace.onSuccess, "add_tags") ||

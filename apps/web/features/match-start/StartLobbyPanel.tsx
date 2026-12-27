@@ -1,3 +1,4 @@
+import { matchStartPlayerClockLabel } from "./match-start";
 import { LobbyBadges } from "./LobbyControls";
 import { ChatAuthor } from "../account/ChatAuthor";
 import { PlayerPortrait } from "../account/PlayerPortrait";
@@ -132,21 +133,6 @@ export function StartLobbyPanel({
     if (status === "expired") return t("terminal.expiredMessage");
     if (status === "abandoned") return t("terminal.abandonedMessage");
     return t("terminal.inactiveMessage");
-  };
-  const playerClockLabel = (): string => {
-    const clock = lobby.playerClock;
-    if (!clock || clock.mode === "none") return t("noPlayerTime");
-    const minutes = clock.startingTimeMs
-      ? Math.round(clock.startingTimeMs / 60_000)
-      : null;
-    const grace =
-      clock.gracePeriodMs !== undefined
-        ? Math.round(clock.gracePeriodMs / 1000)
-        : null;
-    if (minutes && grace !== null)
-      return t("playerTimeWithGrace", { minutes, seconds: grace });
-    if (minutes) return t("playerTimeMinutes", { minutes });
-    return t("playerTimeActive");
   };
   const start = lobby.startLobby;
   const selfPlayer = start ? playerSlotForSide(start, lobby.side) : "player_a";
@@ -420,7 +406,9 @@ export function StartLobbyPanel({
             <span title={t("agendaTargetHelp")}>
               {t("agendaTarget", { count: start.agendaPointsToWin })}
             </span>
-            <span title={t("playerTimeHelp")}>{playerClockLabel()}</span>
+            <span title={t("playerTimeHelp")}>
+              {matchStartPlayerClockLabel(lobby.playerClock, t)}
+            </span>
             <span title={t("traceHelp")}>
               {start.traceRulesProfile === "modern_open"
                 ? t("trace.modern")
