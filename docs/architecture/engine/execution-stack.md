@@ -45,6 +45,80 @@ Keine Funktion oder Referenz auf eine laufende Partie wird gespeichert.
    erzeugt weiterhin genau einen Versionsschritt und ein Ereignis, unabhängig
    von der Zahl der inneren Rückgaben.
 
+## Grenzen der Verschachtelung
+
+Für den gemeinsamen Schadensstapel sind höchstens **zwei Einträge** gültig.
+Die [Bindungsprüfung](../../../packages/engine/src/game/damage/damage-execution-binding.ts)
+legt fest, welche Rückwege zusammengehören. Die Schleife in
+`advanceExecutionStack` gibt keine allgemeine Höchsttiefe für Spielvorgänge vor.
+
+- Außen kann eine ausgespielte Karte, ein Zugriff, ein Run-Start-Marker
+  oder das Trashing der Schadensquelle warten. Solange das Schadensergebnis
+  selbst aussteht (`finish_damage`), bleibt der Aufrufer allein.
+- Als innerer Eintrag ist nur `first_damage_draw` mit derselben
+  Schadenskennung zulässig. Diese Ziehung kann auch allein stehen.
+- Die Engine verwaltet weitere Abhängigkeiten gesondert. Dazu gehören die
+  [Tag-Reaktionen](../../../packages/engine/src/game/damage/tag-damage-reactions.ts)
+  und die [Ziehungen nach Tag-Vermeidung](../../../packages/engine/src/game/damage/tag-avoidance-followup.ts).
+  Gleichrangige Marker und Belohnungen folgen nacheinander. Ihre Anzahl
+  sagt wenig darüber aus, wie viele Aufrufer gleichzeitig warten.
+
+### Gegenproben auf `a999207bba`
+
+Die Versuche liefen im Speicher ab [vorbereiteten Stellungen](../../../tests/project-lion/marker-fixture.ts).
+Geprüft wurden die angebotenen Aktionen ab dieser Stellung, die Zustände
+und der Vergleich des Endhashs mit dem Replay. Die Versuche belegen keine
+vollständige Partie ab Deckaufbau.
+
+| Versuch | Beobachtung |
+| --- | --- |
+| 32 Cerberus-Marker, fünf Handkarten, Agenda 64, keine Apotheke | Die Korp ersetzte jedes Paket von zwei Netzschaden vollständig. 32 Entscheidungen ergaben 64 PDCA-Marker. Alle fünf Handkarten blieben erhalten. Höchstens ein gemeinsamer Eintrag. |
+| [M7 aus Lion 3](project-lion-3.md#abschlussbericht-lion-22) mit unveränderten Karten und Spielziel sieben | Cerberus → Nachtapotheke → Ziehsteuer der Stadtüberwachung → Notfallvollmacht → Ersatzentscheidung der Korp. Vier Aufrufer warteten bei zwei gemeinsamen Einträgen. Nach den übrigen Markern erreichte der Runner mit einer Handkarte und einem Tag die ICE-Annäherung. |
+| Zusätzliche Ziehung nach Tag-Vermeidung, nur im Test | Bei drei verschachtelten Vermeidungen warteten drei Ziehungen auf die vierte. Der gemeinsame Stapel hielt zwei Einträge, der gesonderte Tag-Stapel drei. Nach der letzten Zahlung waren beide leer. Der Run ging mit neun Handkarten und einem Tag weiter. |
+
+Für den dritten Versuch erhielt Fall Guy (373) nur im Test die
+[Zusatzwirkung](../../../tests/maintenance-window/repair-reactive-group/avoidance-draw-fixture.ts),
+während eines Runs nach einer Tag-Vermeidung zwei Karten zu ziehen.
+Diese Fähigkeit gehört nicht zur gedruckten Karte. Ausgangslage waren
+ein Cerberus-Marker, fünf Handkarten, eine Nachtapotheke, drei Kopien
+von 373, eine aktive Stadtüberwachung und die gewerteten Agenden 64 und 724.
+Nach dem unersetzten Cerberus-Schaden zog der Runner über die Apotheke.
+Bei den ersten drei Steuerfragen wählte er jeweils den Tag und vermied
+ihn mit einer Kopie. Den vierten Tag erhielt er. Die Korp ersetzte einen
+der beiden Schadenspunkte von 724. Für die jeweils zweite Karte der
+drei Zusatzziehungen zahlte der Runner von innen nach außen je einen Credit.
+Auch die Varianten mit einer und zwei Kopien erreichten die ICE-Annäherung.
+
+### Abgewiesene Rückwege
+
+In Kopien von M7 vor der Ersatzwahl für 724 führte ein zusätzlicher
+Zieh- oder Elterneintrag bei der Zustandsprüfung und bei der nächsten
+Antwort zu `execution_return_order_invalid`. Der Ausgangszustand blieb
+unverändert. Zwei direkte Aufrufe der internen Stapeloperationen prüften
+weitere Grenzen. Ein fremder Schadensauftrag aus dem bezahlten Stresstest
+scheiterte an `damage_caller_reward_mismatch`, ein weiterer Run-Start am
+bereits belegten Stapel an `run_start_damage_stack_invalid`.
+Diese Eingriffe waren künstlich. Bei den geprüften Spieleraktionen mit
+unveränderten Karten trat kein Überlauf auf.
+
+### Entscheidung für neue Karten
+
+Der bestehende Stapel bleibt erhalten. Vor einer Erweiterung ist zu prüfen,
+welche Arbeit tatsächlich unterbrochen wird und was nach der inneren
+Entscheidung genau einmal weiterlaufen muss. Drei hypothetische
+Karteneffekte zeigen unterschiedliche Anforderungen.
+
+| Kartenidee | Vor der Umsetzung zu klären |
+| --- | --- |
+| Während einer Schadensreaktion eine Vorbereitung mit eigenem Schaden ausspielen | Können beide unabhängigen Schadensquellen, Zahlungen und Folgeeffekte über die innere Prävention hinweg gebunden bleiben? |
+| Während einer ICE-Begegnung einen zweiten Run beginnen | Wie ruhen Fort, ICE-Position, temporäre Credits und Zugriffsrechte des ersten Runs bis zur Rückkehr? |
+| Nach jeder Ziehung eine Karte abwerfen, um zwei weitere zu ziehen | Welche Ressource begrenzt die Folge, wenn eine weitere Wirkung abgelegte Karten zurückmischt? |
+
+Diese Entwürfe wurden nicht als vollständige Karten ausgeführt. Eine neue
+Architekturuntersuchung lohnt sich, sobald ein legaler Ablauf einen
+Rückweg verliert oder verdoppelt oder mehrere Mechaniken dieselbe
+Fortsetzung getrennt implementieren müssten.
+
 ## Bindungen der beiden Piloten
 
 | Eintrag | Gebundene Arbeit und Ergebnis | Abbruch und Rest |

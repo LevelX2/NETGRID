@@ -4,6 +4,13 @@ Stand: 2026-12-27
 
 ## Project Lion 3
 
+Das Lion-Programm ist abgeschlossen. Die [Publicity-Prävention](../architecture/card-rules/runner-bad-publicity.md)
+und der verstärkte Korp-Halt sind mit `40c863633e` lokal integriert.
+Die [Stapelanalyse](../architecture/engine/execution-stack.md#grenzen-der-verschachtelung)
+unterscheidet die zwei zulässigen Einträge im gemeinsamen Schadensstapel
+von der Tiefe der gesamten Spielabfolge. Ein weiterer Umbau ist derzeit
+nicht vorgesehen.
+
 Die [Nacharbeiten LION-29 bis LION-33](../architecture/engine/project-lion-3-korrekturen.md#lion-33--gesamtabnahme-der-nacharbeiten)
 sind unabhängig abgenommen und mit `d4526d4e2b` lokal integriert.
 Die Korp-Vorschau
