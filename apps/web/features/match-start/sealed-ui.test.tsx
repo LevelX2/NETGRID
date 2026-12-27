@@ -129,6 +129,7 @@ describe("Sealed preparation UI", () => {
       );
       expect(html).toContain(total);
       expect(html).toContain(word);
+      expect(html).toContain(messages.Sealed.preview);
       expect(html).toContain('data-testid="sealed-booster-classic"');
       expect(html.match(/class="sealedPack"/g)).toHaveLength(6);
       expect(html.match(/class="sealedStepper"/g)).toHaveLength(6);
@@ -348,6 +349,8 @@ it("does not render a pool or editor before the authoritative synchronous start,
     );
   const hidden = rendered(waiting);
   expect(hidden).toContain('data-testid="sealed-build-begin"');
+  expect(hidden).not.toContain('data-testid="sealed-controls-toggle"');
+  expect(hidden).not.toMatch(/class="sealedControlBody"[^>]*hidden/);
   expect(hidden).not.toContain(en.Sealed.expirySelectionHelp);
   const between = rendered({
     ...pool,
@@ -471,6 +474,10 @@ describe("S6 one registration and adjacent own-deck feedback", () => {
     "shows exactly one registration with local runner and corp deficits in %s",
     (mode) => {
       const runner = renderEditor(sample("runner", 1, 45), mode);
+      expect(runner).toMatch(
+        /data-testid="sealed-controls-toggle"[^>]*aria-expanded="false"/,
+      );
+      expect(runner).toMatch(/class="sealedControlBody"[^>]*hidden=""/);
       expect(runner.match(/data-testid="sealed-register"/g)).toHaveLength(1);
       expect(runner).toMatch(
         /<button(?=[^>]*data-testid="sealed-register")(?=[^>]*disabled="")[^>]*>/,
@@ -490,6 +497,7 @@ describe("S6 one registration and adjacent own-deck feedback", () => {
         /<button[^>]*data-testid="sealed-register"[^>]*>/,
       )?.[0];
       expect(button).toBeTruthy();
+      expect(valid).toContain(en.Sealed.toRegistration);
       expect(button).not.toContain('disabled=""');
       const over = renderEditor(sample("runner", 46, 45), mode);
       expect(over).toMatch(
@@ -501,6 +509,10 @@ describe("S6 one registration and adjacent own-deck feedback", () => {
         /<button(?=[^>]*data-testid="sealed-register")(?=[^>]*disabled="")[^>]*>/,
       );
       expect(frozen).toContain("Registered: Private deck, version 1");
+      expect(frozen).toMatch(
+        /data-testid="sealed-controls-toggle"[^>]*aria-expanded="true"/,
+      );
+      expect(frozen).not.toMatch(/class="sealedControlBody"[^>]*hidden/);
       expect(frozen).not.toContain(en.Sealed.buildStatus.frozen);
       expect(frozen).not.toContain(en.Sealed.unregisterDeck);
       expect(frozen).not.toContain("ForeignAgendaShouldNotRender");

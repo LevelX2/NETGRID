@@ -3032,6 +3032,30 @@ function GamePage({
       setDeckSwitchBusy(false);
     }
   }
+  const deckWorkspaceNavigation = (
+    <DeckWorkspaceNavigation
+      key={workspaceScope ?? "guest"}
+      accountId={accountId}
+      current={ownSealedEditor?.session}
+      onPersonal={() => {
+        if (ownSealedEditor) leaveSealedWorkspace("decks");
+        else setStandardDeckTablePreviewId(null);
+      }}
+      onOpen={openSealedWorkspace}
+      onPreparation={() => {
+        if (ownSealedEditor) leaveSealedWorkspace("play", true);
+        else {
+          setDeckAcquisition("sealed");
+          setEntryTab("play");
+        }
+      }}
+      onGames={() => {
+        if (ownSealedEditor) leaveSealedWorkspace("recent");
+        else setEntryTab("recent");
+      }}
+    />
+  );
+
   function openSealedWorkspace(view: SealedSessionView) {
     if (!accountId || ownSealedEditor?.session.sessionId === view.sessionId)
       return;
@@ -3905,31 +3929,12 @@ function GamePage({
           ),
           decks: (
             <>
-              <DeckWorkspaceNavigation
-                key={workspaceScope ?? "guest"}
-                accountId={accountId}
-                current={ownSealedEditor?.session}
-                onPersonal={() => {
-                  if (ownSealedEditor) leaveSealedWorkspace("decks");
-                  else setStandardDeckTablePreviewId(null);
-                }}
-                onOpen={openSealedWorkspace}
-                onPreparation={() => {
-                  if (ownSealedEditor) leaveSealedWorkspace("play", true);
-                  else {
-                    setDeckAcquisition("sealed");
-                    setEntryTab("play");
-                  }
-                }}
-                onGames={() => {
-                  if (ownSealedEditor) leaveSealedWorkspace("recent");
-                  else setEntryTab("recent");
-                }}
-              />
+              {!ownSealedEditor ? deckWorkspaceNavigation : null}
               {ownSealedEditor ? (
                 <SealedDeckEditor
                   key={`${ownSealedEditor.accountId}/${ownSealedEditor.session.sessionId}`}
                   initial={ownSealedEditor.session}
+                  navigation={deckWorkspaceNavigation}
                   editorRef={sealedEditorHandle}
                   workspaceState={workspaceBinding.states.get(
                     ownSealedEditor.session.sessionId,
