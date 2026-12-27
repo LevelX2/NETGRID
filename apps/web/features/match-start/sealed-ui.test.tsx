@@ -282,6 +282,7 @@ it("does not offer deck editing again after a normal match has been created", ()
     <IntlProvider locale="en" messages={en} timeZone="UTC">
       <SealedDeckEditor
         initial={{ ...pool, matchId: "started-match" }}
+        onCopyToPersonal={vi.fn()}
         csrf="synthetic"
         playableCards={[ownCard, foreignCard]}
         cardDetailsById={{ 404: ownCard, 405: foreignCard }}

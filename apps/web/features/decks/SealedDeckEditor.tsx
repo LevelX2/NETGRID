@@ -56,7 +56,9 @@ export function SealedDeckEditor({
   catalogStatus: CatalogLoadStatus;
   onRetryCatalog(): void;
   onReturn(): void;
-  onCopyToPersonal: ((deck: EditableDeck) => Promise<EditableDeck | null>) | undefined;
+  onCopyToPersonal:
+    | ((deck: EditableDeck) => Promise<EditableDeck | null>)
+    | undefined;
   onSessionChange?(session: SealedSessionView): void;
   onDirtyChange?(dirty: boolean): void;
   play?: {
@@ -76,6 +78,7 @@ export function SealedDeckEditor({
   const [edited, setEdited] = useState<EditableDeck>();
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<
+    | "startRegistrationInvalid"
     | "requestFailed"
     | "poolExceeded"
     | "draftUnsaved"
@@ -177,6 +180,13 @@ export function SealedDeckEditor({
       after?.(result.session);
       setNotice(success);
     } catch (error) {
+      if (
+        error instanceof AccountClientError &&
+        error.code === "sealed_registration_invalid"
+      ) {
+        setNotice("startRegistrationInvalid");
+        return;
+      }
       setNotice(
         error instanceof AccountClientError &&
           error.code === "sealed_deck_invalid"
@@ -249,7 +259,8 @@ export function SealedDeckEditor({
     );
   }
   function copyToPersonal() {
-    if (!onCopyToPersonal || !selected || busy || pending.current || dirty) return;
+    if (!onCopyToPersonal || !selected || busy || pending.current || dirty)
+      return;
     pending.current = true;
     setBusy(true);
     setNotice(undefined);
@@ -333,6 +344,7 @@ export function SealedDeckEditor({
         {notice ? (
           <p
             role={
+              notice === "startRegistrationInvalid" ||
               notice === "requestFailed" ||
               notice === "poolExceeded" ||
               notice === "draftUnsaved" ||

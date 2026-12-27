@@ -16,6 +16,8 @@ import {
   isDeckTableLayout,
   ownSealedCards,
   prepareSealedCatalog,
+  SealedOwnershipError,
+  SealedValidationError,
   validateDeckSnapshot,
   validateEditableDeck,
   validateSealedOwnership,
@@ -1274,9 +1276,17 @@ export class SealedSessionService {
     session: OwnedSession,
     row: RegistrationRow,
   ): DeckSnapshot {
-    const snapshot = JSON.parse(row.snapshot_json) as DeckSnapshot;
+    let snapshot: DeckSnapshot;
+    try {
+      snapshot = JSON.parse(row.snapshot_json) as DeckSnapshot;
+    } catch (error) {
+      if (error instanceof SyntaxError)
+        return fail("sealed_registration_invalid");
+      throw error;
+    }
     this.requireSide(session, row.side);
     if (
+      !snapshot ||
       row.pool_id !== session.production.pools[session.participant].poolId ||
       snapshot.side !== row.side ||
       snapshot.sourceDeckId !== row.draft_id ||
@@ -1316,14 +1326,12 @@ export class SealedSessionService {
     const required =
       session.production.pools[session.participant].diagnostics.requiredSides;
     const rows = this.registrations(session);
-    try {
-      return required.every((side) => {
-        const row = rows.find((r) => r.side === side);
-        return Boolean(row && this.validateRegistration(session, row));
-      });
-    } catch {
-      return false;
-    }
+    return required.every((side) => {
+      const row = rows.find((r) => r.side === side);
+      if (!row) return false;
+      this.validateRegistration(session, row);
+      return true;
+    });
   }
   private summary(session: OwnedSession): SealedSessionSummary {
     const pvp = session.encounter.kind === "pvp";
@@ -1332,14 +1340,23 @@ export class SealedSessionService {
       const other = this.accountParticipants(session.production.sessionId).find(
         (row) => row.slot !== session.participant,
       );
-      if (other) {
-        try {
-          opponentReady = this.ready(
-            this.owned(other.account_id, session.production.sessionId),
-          );
-        } catch {
-          opponentReady = false;
-        }
+      if (!other) return fail("sealed_registration_invalid");
+      try {
+        opponentReady = this.ready(
+          this.owned(other.account_id, session.production.sessionId),
+        );
+      } catch (error) {
+        // An inactive peer cannot be ready. Keep their account status private.
+        // Storage and registration failures must never look like pending work.
+        if (
+          error instanceof SealedOwnershipError ||
+          error instanceof SealedValidationError
+        )
+          return fail("sealed_registration_invalid");
+        if (!(error instanceof SealedSessionError)) throw error;
+        if (error.code === "encounter_expired") throw error;
+        if (error.code !== "sealed_session_not_found")
+          return fail("sealed_registration_invalid");
       }
     }
     return {

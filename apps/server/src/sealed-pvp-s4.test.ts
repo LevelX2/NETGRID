@@ -374,6 +374,42 @@ describe("S4 Sealed two-account preparation", () => {
     }
   });
 
+  it("distinguishes a missing peer deck from an invalid frozen registration", async () => {
+    const f = await fixture();
+    try {
+      const proposal = f.first.proposePvp(
+        f.a,
+        "s4-invalid-peer",
+        recipe,
+        "corp",
+      );
+      const id = proposal.proposalId;
+      const guest = f.second.acceptPvp(f.b, id, proposal.recipe, "corp");
+      expect(f.first.get(f.a, id).opponentReady).toBe(false);
+      registerOwn(f.second, f.b, guest, "Private guest draft");
+      expect(f.first.get(f.a, id).opponentReady).toBe(true);
+      const db = new DatabaseSync(f.dbPath);
+      try {
+        for (const invalid of ["{}", "{", "null"]) {
+          db.prepare(
+            "UPDATE sealed_registrations SET snapshot_json=? WHERE session_id=? AND slot=?",
+          ).run(invalid, id, guest.participant);
+          for (const read of [
+            () => f.first.get(f.a, id),
+            () => f.second.get(f.b, id),
+            () => f.first.list(f.a),
+          ]) {
+            expect(read).toThrow(/^sealed_registration_invalid$/);
+          }
+        }
+      } finally {
+        db.close();
+      }
+    } finally {
+      f.close();
+    }
+  });
+
   it("refuses a shared allocation atomically when one account is full, accepts once after a slot frees, and does not let a third account claim the pool", async () => {
     const f = await fixture();
     try {

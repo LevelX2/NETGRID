@@ -19,7 +19,14 @@ import {
   type SealedProposalView,
 } from "./sealed-client";
 
-function sameScopeError(error: unknown) {
+function sameScopeError(
+  error: unknown,
+): "startRegistrationInvalid" | "quotaFull" | "requestFailed" {
+  if (
+    error instanceof AccountClientError &&
+    error.code === "sealed_registration_invalid"
+  )
+    return "startRegistrationInvalid";
   return error instanceof AccountClientError &&
     (error.code === "encounter_storage_full" ||
       error.code === "encounter_solo_storage_full")
@@ -142,7 +149,7 @@ export function SealedAccountPreparations({
   const [code, setCode] = useState("");
   const [preview, setPreview] = useState<SealedProposalView>();
   const [refresh, setRefresh] = useState(0);
-  const [error, setError] = useState<"quotaFull" | "requestFailed">();
+  const [error, setError] = useState<ReturnType<typeof sameScopeError>>();
   const [busy, setBusy] = useState(false);
   const current = useRef(true),
     locked = useRef(false);

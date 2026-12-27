@@ -5,6 +5,7 @@ import { DEFAULT_SEALED_RECIPE } from "@netgrid/decks";
 import { SealedPlayControls } from "./SealedPlayControls";
 import {
   sealedSoloReady,
+  sealedStartBlocked,
   sealedStartErrorKey,
   type SealedSoloPreparation,
 } from "./sealed-play-model";
@@ -27,6 +28,17 @@ function view(side: "corp" | "runner"): SealedSoloPreparation {
 const button =
   /<button(?=[^>]*data-testid="sealed-start-match")(?=[^>]*disabled="")[^>]*>/;
 describe("Sealed play controls", () => {
+  it("applies full bot capacity only to solo starts and global blocks to both", () => {
+    const full = { newMatchBlocked: false, aiMatchesFull: true };
+    const blocked = { newMatchBlocked: true, aiMatchesFull: false };
+    const solo = view("runner");
+    const pvp = { ...solo, pvp: true as const };
+    expect(sealedStartBlocked(solo, full)).toBe(true);
+    expect(sealedStartBlocked(pvp, full)).toBe(false);
+    expect(sealedStartBlocked(solo, blocked)).toBe(true);
+    expect(sealedStartBlocked(pvp, blocked)).toBe(true);
+  });
+
   it.each([
     ["de", de, "Corporation-Bot", "Gegner: Runner-Bot"],
     ["en", en, "Corporation bot", "Opponent: Runner bot"],

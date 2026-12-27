@@ -57,7 +57,10 @@ import { useMatchPresentation } from "../features/match-session/useMatchPresenta
 import { openSeatReplay } from "../features/replay/replay-seat";
 import { usePlayerSession } from "../features/match-session/usePlayerSession";
 import { SessionStorageNotice } from "../features/match-session/SessionStorageNotice";
-import { sealedStartErrorKey } from "../features/match-start/sealed-play-model";
+import {
+  sealedStartBlocked,
+  sealedStartErrorKey,
+} from "../features/match-start/sealed-play-model";
 import { SealedAccountPreparations } from "../features/match-start/SealedAccountPreparations";
 import { SealedStartPanel } from "../features/match-start/SealedStartPanel";
 import { SealedDeckEditor } from "../features/decks/SealedDeckEditor";
@@ -3751,8 +3754,7 @@ function GamePage({
               play={{
                 initialCorpBot: corpAiVariant,
                 blocked:
-                  betaAccess.newMatchBlocked ||
-                  betaAccess.aiMatchesFull ||
+                  sealedStartBlocked(ownSealedEditor.session, betaAccess) ||
                   selectedDeckDirty ||
                   Boolean(session),
                 busy: matchEntryPending !== null,

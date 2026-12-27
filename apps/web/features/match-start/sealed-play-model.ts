@@ -13,6 +13,13 @@ export type SealedSoloPreparation = Pick<
   | "requiredSides"
   | "registrations"
 > & { pvp?: true; opponentReady?: boolean; matchId?: string };
+export function sealedStartBlocked(
+  view: Pick<SealedSoloPreparation, "pvp">,
+  access: { newMatchBlocked: boolean; aiMatchesFull: boolean },
+): boolean {
+  return access.newMatchBlocked || (!view.pvp && access.aiMatchesFull);
+}
+
 export function sealedSoloReady(view: SealedSoloPreparation): boolean {
   return (
     !view.pvp &&
