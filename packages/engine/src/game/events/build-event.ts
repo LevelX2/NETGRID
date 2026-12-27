@@ -1,5 +1,5 @@
 import type { RunPaymentAction } from "../payment/run-credit-receipt";
-import { publicRunCreditRepayment } from "../run/run-end-credit-repayment";
+import { publicRunEndOutcome } from "../run/run-end-damage";
 import { publicRunSpendLimitReceipts } from "../run/run-spend-limit-receipt";
 import { publicFortSequenceResult } from "../run/fort-sequence-result";
 import { bindPublicEventCards } from "./public-card-bindings";
@@ -130,8 +130,8 @@ export function buildEventWithHost(
     legalAction,
     host.publicContext.deps,
   );
-  const runCreditRepayment = publicRunCreditRepayment(state, actionContext);
-  const visibilityClass = eventVisibilityForAction(legalAction, runCreditRepayment?.damagePosition !== undefined);
+  const runEndOutcome = publicRunEndOutcome(state, actionContext);
+  const visibilityClass = eventVisibilityForAction(legalAction, runEndOutcome?.runEndDamagePosition !== undefined);
   // A later public allocation may repeat the draw receipt without drawing.
   if (
     typeof actionContext.firstDamageDrawnCount === "number" &&
@@ -432,7 +432,7 @@ export function buildEventWithHost(
     ...archiveServicePublicEvent(previousState, state, legalAction),
     ...publicCorpHqDiscardReceipts(state),
     ...publicRunSpendLimitReceipts(state),
-    ...(runCreditRepayment ? { runCreditRepayment } : {}),
+    ...runEndOutcome,
     ...strengthMarkerRunPublicResult(legalAction),
     ...publicResourceSacrificeRemoteRunResult(legalAction),
     ...storedAccessTrashPublicContext(legalAction),
@@ -698,7 +698,7 @@ function publicEventTypeForAction(
 
 export function eventVisibilityForAction(
   legalAction: LegalAction,
-  repaymentDamage = false,
+  runEndDamage = false,
 ): EventVisibilityClass {
   if (
     legalAction.payload?.corpIceRezPaymentChoiceOpened === true &&
@@ -733,7 +733,7 @@ export function eventVisibilityForAction(
       : "private_to_side";
   }
   if (legalAction.payload?.traceStarted === true) return "public";
-  if (repaymentDamage || legalAction.payload?.damageResolved === true)
+  if (runEndDamage || legalAction.payload?.damageResolved === true)
     return "hidden_info_barrier";
   if (legalAction.payload?.hiddenZoneBarrier === true)
     return "hidden_info_barrier";

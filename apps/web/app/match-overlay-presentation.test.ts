@@ -30,6 +30,25 @@ describe("match overlay presentation", () => {
     ).toBe(false);
   });
 
+  it("keeps a lethal steal out of observer auto-dismiss until the agenda is confirmed", () => {
+    const input = winningAgendaInput({
+      runnerWonByAgendaPoints: false,
+      terminalAccessFlatline: true,
+    });
+    for (const damagePresentationPending of [true, false]) {
+      expect(matchOverlayPresentation({ ...input, damagePresentationPending })).toMatchObject({
+        concludingAgendaAccessAwaitingConfirmation: true,
+        showAccessReveal: true,
+        showResultModal: false,
+      });
+    }
+    expect(matchOverlayPresentation({ ...input, accessRevealDismissed: true })).toMatchObject({
+      concludingAgendaAccessAwaitingConfirmation: false,
+      showAccessReveal: false,
+      showResultModal: true,
+    });
+  });
+
   it("shows a terminal damage window before the result modal", () => {
     expect(
       matchOverlayPresentation(

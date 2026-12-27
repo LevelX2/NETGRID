@@ -3,6 +3,7 @@ import { releaseRunDestinationLockOnSuccess } from "./run-destination-lock";
 import { recordRunnerEndRunPairResult } from "./runner-end-run-pair";
 import { addRunnerCausedBadPublicity } from "../../mechanics/runner-bad-publicity";
 import { settleRunnerRunCreditRepayments } from "./run-end-credit-repayment";
+import { recordRunEndOutcome } from "./run-end-damage";
 import { queueHackCounterDecayForRunEnd } from "./hack-counter-run-end";
 import { markUsedIcebreakersAfterEncounter } from "../../mechanics/encounter-icebreaker-counter";
 import { ripCounterSinkRunEndThreshold } from "../../mechanics/runner-program-rip-counter-sink";
@@ -944,6 +945,22 @@ export function applyRunnerRunTemporaryCreditCleanupAndDamage(
       unpreventableCoreDamage.sourceDefinitionId,
       unpreventableCoreDamage.amount,
     );
+    const { sourceDefinitionId } = unpreventableCoreDamage;
+    const { amount, cardsTrashed, flatline, runnerGripBefore, runnerGripAfter,
+      coreDamageAfter, runnerMaxHandSizeAfter } = damageSummary;
+    recordRunEndOutcome(host.state, legalAction, {
+      runEndCoreDamage: {
+        runId: run.runId,
+        serverId: run.attackedServerId,
+        sourceDefinitionId, amount, cardsTrashed, flatline,
+        ...(runnerGripBefore !== undefined ? { runnerGripBefore } : {}),
+        ...(runnerGripAfter !== undefined ? { runnerGripAfter } : {}),
+        ...(coreDamageAfter !== undefined ? { coreDamageAfter } : {}),
+        ...(runnerMaxHandSizeAfter !== undefined ? { runnerMaxHandSizeAfter } : {}),
+        ...(runTemporaryCredits?.sourceDefinitionId === sourceDefinitionId
+          ? { returnedCredits: unusedTemporaryCredits } : {}),
+      },
+    });
   }
   if (legalAction) {
     legalAction.payload = {
@@ -959,22 +976,6 @@ export function applyRunnerRunTemporaryCreditCleanupAndDamage(
             corpTemporaryRunCreditsReturned: unusedCorpTemporaryCredits,
             corpTemporaryRunCreditsRemaining: 0,
             corpCreditsAfter: host.state.corp.credits,
-          }
-        : {}),
-      ...(damageSummary
-        ? {
-            damageCannotBePrevented: true,
-            damageResolved: true,
-            damageType: damageSummary.damageType,
-            damageAmount: damageSummary.amount,
-            cardsTrashed: damageSummary.cardsTrashed,
-            flatline: damageSummary.flatline,
-            ...(damageSummary.coreDamageAfter !== undefined
-              ? { coreDamageAfter: damageSummary.coreDamageAfter }
-              : {}),
-            ...(damageSummary.runnerMaxHandSizeAfter !== undefined
-              ? { runnerMaxHandSizeAfter: damageSummary.runnerMaxHandSizeAfter }
-              : {}),
           }
         : {}),
     };

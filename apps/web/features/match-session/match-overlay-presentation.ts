@@ -22,7 +22,7 @@ export function matchOverlayPresentation(input: {
     input.accessRevealAvailable && !input.accessRevealDismissed;
   const concludingAgendaAccessAwaitingConfirmation =
     input.matchEnded &&
-    input.runnerWonByAgendaPoints &&
+    (input.runnerWonByAgendaPoints || input.terminalAccessFlatline) &&
     accessAwaitingConfirmation &&
     input.accessRevealKind === "access" &&
     input.accessOutcomeKind === "stolen";

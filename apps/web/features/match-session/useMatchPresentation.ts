@@ -144,10 +144,14 @@ export function useMatchPresentation({
     resultSummary?.winner === "runner" &&
     resultSummary.reason === "agenda_points",
   );
+  // A run-end hit can end the game on the steal itself. Only that final
+  // event owns the damage and confirmation, even with a redacted access.
   const concludingAgendaStealEvent =
-    matchEnded && runnerWonByAgendaPoints && payload
+    matchEnded && payload
       ? latestStolenAgendaEvent(
-          payload.playerView.publicEvents,
+          runnerWonByAgendaPoints
+            ? payload.playerView.publicEvents
+            : payload.playerView.publicEvents.slice(-1),
           dismissedAccessEventIds,
         )
       : null;
@@ -264,7 +268,7 @@ export function useMatchPresentation({
       )
     : null;
   const accessReveal =
-    matchEnded && runnerWonByAgendaPoints
+    matchEnded && (runnerWonByAgendaPoints || concludingAgendaReveal?.status?.kind === "damage")
       ? concludingAgendaReveal
       : (gypsyReveal ??
         hqAgendaReveal ??

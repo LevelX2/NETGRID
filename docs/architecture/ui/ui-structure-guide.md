@@ -1537,6 +1537,13 @@ auch wenn der vorherige R&D-Zugriff für die Korp redigiert war. Das
 Ergebnisfenster erscheint erst nach dieser Bestätigung. Die Spielformat-ID
 `rules_match` heißt dort Standardspiel / Standard game / Partie standard.
 
+Endet die Partie während des abschließenden öffentlichen Diebstahls
+durch eine Flatline, gilt dieselbe Bestätigung für dieses Ereignis.
+Im Zugriffsfenster werden zuerst die einzelnen Treffer und anschließend
+die erbeutete Agenda bestätigt. Auch bei KI gegen KI bleibt das Fenster
+bis dahin offen. Eine spätere Flatline bei einer anderen Aktion öffnet
+keinen früheren Diebstahl erneut.
+
 In der eigenen klassischen Runner-Ansicht sammeln sich eingeklappte Zonen
 vor den geöffneten Zonen. Bei ausreichender Breite stehen sie zusammen in
 der ersten Zeile. Geöffnete Zonen behalten die Reihenfolge Hand → Stack →

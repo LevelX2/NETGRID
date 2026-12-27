@@ -9,6 +9,7 @@ import type {
   LegalAction,
 } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
+import { publicRunEndOutcome } from "./run-end-damage";
 import { captureUnsuccessfulRunCreditRewards } from "./run-end-counter-triggers";
 import { resolveRunEndCreditRewards } from "../economy/run-end-credit-rewards";
 import {
@@ -643,6 +644,17 @@ describe("run end cleanup", () => {
     expect(fixture.legalAction.payload).toMatchObject({
       temporaryRunCreditsReturned: 4,
       temporaryRunCreditsRemaining: 0,
+    });
+    expect(fixture.legalAction.payload).not.toHaveProperty("damageResolved");
+    const context = {};
+    expect(publicRunEndOutcome(fixture.state, context)).toMatchObject({
+      runEndDamagePosition: "only",
+      runEndCoreDamage: {
+        sourceDefinitionId: 932235382, runId: 428980, serverId: "r1",
+        amount: 1, cardsTrashed: 0, coreDamageAfter: 1, runnerMaxHandSizeAfter: 4, returnedCredits: 4,
+      },
+    });
+    expect(context).toMatchObject({
       damageCannotBePrevented: true,
       damageResolved: true,
       damageType: "core",

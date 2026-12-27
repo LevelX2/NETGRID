@@ -2,7 +2,7 @@ import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView, hashState, replayEvents } from "@netgrid/engine";
 import type { GameState } from "@netgrid/shared";
 import { expect, it } from "vitest";
-import { hardwareTrace, mixedRepaymentDamage } from "../../../../tests/fixtures/chronicle-run-damage";
+import { coreRunEnd, hardwareTrace, mixedRepaymentDamage } from "../../../../tests/fixtures/chronicle-run-damage";
 import { basicInjectionRun, celeritineAutoInjectFixture } from "../../../../tests/cards/celeritine-auto-inject/fixture";
 import { boostRun, celeritineBoosterFixture } from "../../../../tests/cards/celeritine-booster/fixture";
 import { apply, choose, offer } from "../../../../tests/maintenance-window/switchyard/fixture";
@@ -81,10 +81,10 @@ it.each([false, true])("charges the limit before repayment and a possible bonus 
     const sources = booster ? [124, 1197, 1277, 335] : [124, 1277];
     expect(grouped.map(item => item.cardDefinitionId)).toEqual(sources);
     expect(publicChronicleCardDefinitionIds(end)).toEqual(expect.arrayContaining(sources));
+    expect(end.publicPayload.runEndDamagePosition).toBe(booster ? "only" : undefined);
     const receipt = end.publicPayload.runCreditRepayment!;
     const last = { sourceDefinitionId: 1277, incident: Number(booster), due: 3, paid: 0, meatDamage: null };
     expect(receipt).toEqual({ runId: start.run!.runId, serverId: "r1",
-      ...(booster ? { damagePosition: "only" } : {}),
       entries: booster ? [{ sourceDefinitionId: 1197, incident: 0, due: 6, paid: 6, meatDamage: {
         amount: 1, cardsTrashed: 1, flatline: false,
         runnerGripBefore: ended.runner.grip.length + 1, runnerGripAfter: ended.runner.grip.length,
@@ -309,7 +309,7 @@ it.each([false, true])("keeps a preceding core hit and the repayment in order (f
     a.source === "run-with-core-damage" && a.payload?.serverId === "archives"));
   expect(result.winner === "corp").toBe(lethal);
   for (const { impacts, end, t, effects, side } of repaymentViews(initial, result)) {
-    expect(end.publicPayload.runCreditRepayment?.damagePosition).toBe("afterActionDamage");
+    expect(end.publicPayload.runEndDamagePosition).toBe("only");
     expect(damageAudioCuesForEvent(end.publicPayload)).toEqual(lethal
       ? [{ sound: "flatline", soundCount: 1 }]
       : [{ sound: "damage_core", soundCount: 1 }, { sound: "damage_meat", soundCount: 1 }]);
@@ -334,7 +334,7 @@ for (const id of [440, 460] as const)
     expect(hit.pendingChoice).toBeUndefined();
     for (const { impacts, end, t, effects } of repaymentViews(initial, hit)) {
       expect(end.publicPayload).toMatchObject({
-        damageAmount: 1, cardsTrashed: 0, flatline: true, runCreditRepayment: { damagePosition: "only" },
+        damageAmount: 1, cardsTrashed: 0, flatline: true, runEndDamagePosition: "only",
       });
       if (impacts) expect(impacts).toMatchObject([
         { sourceDefinitionId: 1197, amount: 1, cardsTrashed: 0, flatline: true, runnerGripBefore: 0 },
@@ -352,7 +352,7 @@ it.each([
   setCardCounterForTest(initial, initial.runner.identity, counter, 1);
   const result = boostRun(initial, boosterId, "archives");
   for (const { impacts, titles, end } of repaymentViews(initial, result)) {
-    expect(end.publicPayload.runCreditRepayment?.damagePosition).toBe("afterActionDamage");
+    expect(end.publicPayload.runEndDamagePosition).toBe("afterActionDamage");
     if (impacts) expect(impacts).toMatchObject([
       { sourceDefinitionId: id, sourceLabel: titles[id]!.title, amount, damageType },
       { sourceDefinitionId: 1197, amount: 1, damageType: "meat" },
@@ -372,7 +372,7 @@ it.each(["none", "mastiff", "cerberus"] as const)("keeps public marker and first
   const result = apply(first, offer(first, "runner", a => a.type === "play_event" &&
     a.source === "tag-run" && a.payload?.serverId === "archives"));
   for (const { impacts, titles, end } of repaymentViews(first, result)) {
-    expect(end.publicPayload.runCreditRepayment?.damagePosition).toBe("afterActionDamage");
+    expect(end.publicPayload.runEndDamagePosition).toBe("afterActionDamage");
     expect(damageAudioCuesForEvent(end.publicPayload)).toEqual([
       ...(counter === "mastiff" ? [{ sound: "damage_core", soundCount: 1 }] : []),
       { sound: "damage_net", soundCount: counter === "cerberus" ? 3 : 2 },
@@ -406,3 +406,47 @@ it("keeps the intermediate grip and hand limit of each Mastiff hit before collec
     }]);
   }
 });
+
+it.each(["access", "accessFlatline", "marker", "markerFlatline", "trace"] as const)(
+  "preserves the independent Lucidrine hit at run end (%s)", kind => {
+    const { initial, result } = coreRunEnd(kind);
+    expect(result.run).toBeUndefined();
+    const marker = kind === "marker" || kind === "markerFlatline";
+    const fatal = kind === "markerFlatline" || kind === "accessFlatline";
+    expect(result.winner === "corp").toBe(fatal);
+    for (const { impacts, end, titles, side } of repaymentViews(initial, result)) {
+      const p = end.publicPayload;
+      const expected = [
+        ...(marker ? [{ sourceDefinitionId: 467, damageType: "core", coreDamageAfter: 1, flatline: false }] : []),
+        { sourceDefinitionId: 310, sourceLabel: titles[310]!.title, damageType: "core", amount: 1, flatline: fatal,
+          ...(fatal ? { cardsTrashed: 0 } : { coreDamageAfter: marker ? 2 : 1, runnerMaxHandSizeAfter: marker ? 3 : 4 }) },
+        ...(kind === "trace" ? [{ sourceDefinitionId: 440, damageType: "meat", amount: 2 }]
+          : fatal ? [] : [{ sourceDefinitionId: 1277, damageType: "meat", amount: 1 }]),
+      ];
+      if (impacts) expect(impacts).toMatchObject(expected);
+      expect(p.runEndCoreDamage).toMatchObject({
+        sourceDefinitionId: 310, amount: 1, flatline: fatal,
+        serverId: marker ? "archives" : "rd", returnedCredits: 9,
+      });
+      expect(publicChronicleCardDefinitionIds(end)).toContain(310);
+      expect(JSON.stringify(p.runEndCoreDamage)).not.toContain("private-source");
+      expect(p.runEndDamagePosition).toBe(marker ? "afterActionDamage" : kind === "trace" ? "beforeActionDamage" : "only");
+      if (kind === "access" || kind === "accessFlatline") {
+        expect(p).toMatchObject({ cardDefinitionId: 1101, actionType: "steal_agenda" });
+        if (side !== "observer") {
+          const access = accessRevealFromLatestEvent(end, {}, [], side);
+          expect(access?.outcome?.kind).toBe("stolen");
+          expect(access?.status?.kind === "damage").toBe(fatal);
+          if (fatal) expect(access?.status).toMatchObject({
+            damageType: "core", amount: 1, gripBefore: 0, own: side === "runner",
+          });
+        }
+      }
+      if (kind === "trace") expect(p).toMatchObject({ sourceDefinitionId: 440, damageAmount: 2, damageType: "meat" });
+      expect(damageAudioCuesForEvent(p)).toEqual(fatal ? [{ sound: "flatline", soundCount: 1 }] : [
+        { sound: "damage_core", soundCount: marker ? 2 : 1 },
+        { sound: "damage_meat", soundCount: kind === "trace" ? 2 : 1 },
+      ]);
+    }
+  },
+);

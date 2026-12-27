@@ -382,10 +382,12 @@ und 0 von 3 zurückgezahlt.
 
 **Schadensanzeige (04a.12.4g.4e.1, 10a).** Jeder Einzug enthält die
 tatsächliche Wirkung mit Kartenverlust und möglicher Flatline oder
-`meatDamage: null`. Die öffentlichen Schadensfelder beschreiben bei
-`damagePosition: "only"` die Summe. Gibt es weiteren Schaden, gehören
-sie dieser anderen Quelle. Der Einzug liegt dann ausdrücklich vor oder
-nach ihr. Die Hinweise im Zugriffsfenster und im eigenen Schadensfenster
+`meatDamage: null`. Das Ereignis führt den Hirnschaden am Runende
+vor den Einzügen getrennt unter `runEndCoreDamage`. Bei
+`runEndDamagePosition: "only"` beschreiben die allgemeinen Felder
+diesen Hirnschaden oder bei reinen Einzügen deren Summe. Gibt es
+zusätzlich Aktionsschaden, gehören sie der Aktion. Die Schäden am
+Runende liegen dann vor oder nach ihr. Die Hinweise im Zugriffsfenster
 verwenden je Treffer die öffentliche Quelle, die Kartensprache und eine
 eigene Bestätigung. Zwei gleiche Einzüge bleiben getrennt. Geprüft mit
 1197, 1277, der vorherigen Wirkung von 310 im leeren Archiv und einem
@@ -408,10 +410,19 @@ wird ein weiterer Treffer berechnet, mit Hardware eine Auswahl vorbereitet,
 die am Spielende entfällt. Öffentlich endet die Schadensfolge beim ersten
 tödlichen Treffer. Die Regelverarbeitung bleibt unverändert.
 
-**Anschlussfälle.** Bei 310 mit späterem Zugriff auf F&E steht im
-Schadenshinweis noch der Titel des Zugriffsziels 1101 für den ersten
-Treffer. Auch das Zusammenfallen von Mastiff, 310 und 1277 prüfen,
-da der Marker den Hirnschaden am Ende überdecken kann.
+**Lucidrine (04a.12.4g.4e.1b).** Beim Zugriff auf F&E bleibt 1101
+das Ziel des Agendadiebstahls. Der Hirnschaden gehört zur Quelle 310
+und behält die tatsächliche Handgröße und das neue Handlimit.
+Die Folge Mastiff, 310 und 1277 bleibt auch bei sofortigem Runende
+getrennt. Eine Flatline durch 310 beendet diese Folge. Beim tödlichen
+Agendadiebstahl bleibt die Bestätigung an den öffentlichen Diebstahl
+gebunden, auch bei zuvor verdecktem Zugriff oder tödlichem Einzug
+durch 1277. Zuerst wird jeder Treffer bestätigt, dann die Agenda.
+Erst danach erscheint das Ergebnis. Bei erfolgreichem Trace ohne
+Hardwareziel folgt der ICE-Schaden erst nach 310.
+
+**Anschlussfälle.** Für 310 den Chroniktext mit temporären Credits
+und der tatsächlichen Rückgabe prüfen.
 Bei 440 und 460 die offene Hardwarewahl im Chroniktext vom
 bereits eingetretenen Rückzahlungsschaden unterscheiden und das Ergebnis
 einer späteren Wahl zeigen. Gegenprobe aus `per-card-followups.test.ts`.

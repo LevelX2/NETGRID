@@ -650,16 +650,24 @@ type DamageHit = Pick<DamageImpactCue,
 /** Both presentation channels follow actual hit order. An event-level total
  * cannot describe simultaneous markers, tag reactions and repayments. */
 function damageHits(payload: PublicEventPayload): DamageHit[] {
-  const receipt = payload.runCreditRepayment;
-  const repayments: DamageHit[] = [];
-  if (receipt?.damagePosition) {
-    for (const { incident, sourceDefinitionId, meatDamage } of receipt.entries) {
-      if (!meatDamage) continue;
-      repayments.push({ key: `repayment:${incident}`, damageType: "meat", sourceDefinitionId, ...meatDamage });
-    }
-    if (receipt.damagePosition === "only") return repayments;
+  const endHits: DamageHit[] = [];
+  const core = payload.runEndCoreDamage;
+  if (core) {
+    const { sourceDefinitionId, amount, cardsTrashed, flatline, runnerGripBefore,
+      runnerGripAfter, coreDamageAfter, runnerMaxHandSizeAfter } = core;
+    endHits.push({
+      key: "run-end-core", damageType: "core", sourceDefinitionId, amount, cardsTrashed, flatline,
+      ...(runnerGripBefore !== undefined ? { runnerGripBefore } : {}),
+      ...(runnerGripAfter !== undefined ? { runnerGripAfter } : {}),
+      ...(coreDamageAfter !== undefined ? { coreDamageAfter } : {}),
+      ...(runnerMaxHandSizeAfter !== undefined ? { runnerMaxHandSizeAfter } : {}),
+    });
   }
-  if (payload.damageResolved !== true) return repayments;
+  for (const { incident, sourceDefinitionId, meatDamage } of payload.runCreditRepayment?.entries ?? []) {
+    if (!meatDamage) continue;
+    endHits.push({ key: `repayment:${incident}`, damageType: "meat", sourceDefinitionId, ...meatDamage });
+  }
+  if (payload.runEndDamagePosition === "only" || payload.damageResolved !== true) return endHits;
   const packets = resolvedEffectsFromPayload(payload.resolvedEffects).filter(isPublicDamagePacket);
   const hits: DamageHit[] = [];
   if (packets.length > 1) {
@@ -694,7 +702,7 @@ function damageHits(payload: PublicEventPayload): DamageHit[] {
       hits.push(hit);
     }
   }
-  return receipt?.damagePosition === "beforeActionDamage" ? [...repayments, ...hits] : [...hits, ...repayments];
+  return payload.runEndDamagePosition === "beforeActionDamage" ? [...endHits, ...hits] : [...hits, ...endHits];
 }
 
 export function deriveDamageImpactCues(
@@ -777,7 +785,7 @@ export function deriveDamageImpactCues(
 
 /** Consecutive hits of the same kind share the existing three-sound limit. */
 export function damageAudioCuesForEvent(payload: PublicEventPayload): DamageImpactAudioCue[] {
-  if (!payload.runCreditRepayment?.damagePosition && !payload.resolvedEffects?.some(isPublicDamagePacket)) {
+  if (!payload.runEndDamagePosition && !payload.resolvedEffects?.some(isPublicDamagePacket)) {
     const action = damageAudioCueFromPublicPayload(payload);
     return action ? [action] : [];
   }

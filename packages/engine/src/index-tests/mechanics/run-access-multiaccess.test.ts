@@ -338,6 +338,11 @@ describe("V1.9.15 Run/Access/Multiaccess WIP", () => {
     expect(state.runner.credits).toBe(0);
     expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
       damageType: "core",
+      runEndCoreDamage: {
+        sourceDefinitionId: 310, serverId: "rd", amount: 1, cardsTrashed: 1,
+        coreDamageAfter: 1, flatline: false, returnedCredits: 9,
+      },
+      runEndDamagePosition: "only",
       amounts: {
         temporaryRunCreditsReturned: 9,
         damageAmount: 1,

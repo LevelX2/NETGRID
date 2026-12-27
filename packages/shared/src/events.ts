@@ -475,12 +475,23 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   runSpendLimitRequest?: PublicRunLocation & PublicRunRootSource &
     ({ kind: "automatic" | "enforce" } | { kind: "rez"; rezCost: number });
   runSpendLimitDeclaration?: PublicRunLocation & PublicRunRootSource & { amount: number };
+  /** Run-end core damage, then repayment hits. With another damage source
+   * the general fields belong to the separate action in the specified order. */
+  runEndDamagePosition?: "only" | "beforeActionDamage" | "afterActionDamage";
+  runEndCoreDamage?: PublicRunLocation & {
+    sourceDefinitionId: CardDefinitionId;
+    amount: number;
+    cardsTrashed: number;
+    flatline: boolean;
+    runnerGripBefore?: number;
+    runnerGripAfter?: number;
+    coreDamageAfter?: number;
+    runnerMaxHandSizeAfter?: number;
+    returnedCredits?: number;
+  };
   /** One entry per public advance, in actual collection order. The incident
    * identifies the payment within the run without naming a physical copy. */
   runCreditRepayment?: PublicRunLocation & {
-    /** "only" means the event's general damage fields summarize these entries.
-     * With another damage source those fields belong to the separate action. */
-    damagePosition?: "only" | "beforeActionDamage" | "afterActionDamage";
     entries: {
       incident: number;
       sourceDefinitionId: CardDefinitionId;

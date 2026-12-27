@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { createGameAfterSetup, getPlayerView } from "@netgrid/engine";
-import type { CardDefinitionId, PublicGameEvent } from "@netgrid/shared";
+import { buildMatchPlayerOffer, createGameAfterSetup, getPlayerView, hashState } from "@netgrid/engine";
+import type { ApiSidePayload, CardDefinitionId, PublicGameEvent } from "@netgrid/shared";
 import { IntlProvider } from "use-intl/react";
 import { createTranslator } from "use-intl";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { AppLocale } from "../../i18n/locale";
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
@@ -34,7 +34,8 @@ import {
   hqAgendaRevealFromLatestEvent,
   securityPurgeRevealFromLatestEvent,
 } from "./access-review-derivation";
-import { mixedRepaymentDamage } from "../../../../tests/fixtures/chronicle-run-damage";
+import { useMatchPresentation } from "../match-session/useMatchPresentation";
+import { coreRunEnd, mixedRepaymentDamage } from "../../../../tests/fixtures/chronicle-run-damage";
 import { DamageImpactOverlay } from "./DamageImpactOverlay";
 import { OpponentActionOverlay } from "./OpponentActionOverlay";
 import { SuccessfulRunOutcomeModal } from "./SuccessfulRunOutcomeModal";
@@ -47,6 +48,8 @@ const view = getPlayerView(
 const noop = () => undefined;
 // Distinct FR source titles exercise the binding even for cards without a FR printing.
 const titles = {
+  310: { de: "Lucidrin", en: "Lucidrine", fr: "Lucidrine stimulante" },
+  1101: { de: "Geständnis", en: "Confession", fr: "Aveu" },
   1197: { de: "Aufputschmittel", en: "Booster", fr: "Stimulant" },
   1277: { de: "Injektor", en: "Injector", fr: "Injecteur" },
   637: { de: "Börse am Südring", en: "South Ring Exchange", fr: "Bourse réseau" },
@@ -173,6 +176,81 @@ function cueNode(cue: OpponentActionCue) {
     />
   );
 }
+
+it.each(["accessFlatline", "repaymentFlatline"] as const)(
+  "keeps the terminal agenda after the last damage stage (%s)", kind => {
+    const { initial, result } = coreRunEnd(kind);
+    expect(result.winner).toBe("corp");
+    // Native engine history with a synthetic match envelope and no persisted dismissals.
+    vi.stubGlobal("window", { localStorage: { getItem: () => null } });
+    try {
+      for (const side of ["corp", "runner"] as const) {
+        const view = getPlayerView(result, side);
+        const end = view.publicEvents.at(-1)!;
+        const hits = deriveDamageImpactCues({
+          viewerSide: side, playerView: view, events: [end],
+          contextByEventId: chronicleContextByEventId([end], details, {
+            cardLanguage: "en", cardPresentationsById: presentations,
+          }),
+        });
+        expect(hits.map(hit => hit.sourceDefinitionId)).toEqual(kind === "accessFlatline" ? [310] : [310, 1277]);
+        expect(hits.at(-1)?.flatline).toBe(true);
+        for (const publicEvents of [view.publicEvents, [end]]) {
+          const payload: ApiSidePayload = {
+            matchStatus: "finished", matchId: "terminal-steal", matchVersion: result.stateVersion,
+            side, isPublic: false, winner: "corp",
+            opponentStatus: { side: side === "runner" ? "corp" : "runner", connected: true },
+            playerView: buildMatchPlayerOffer({ ...view, publicEvents }),
+            resultSummary: {
+              winner: "corp", viewerOutcome: side === "runner" ? "lost" : "won",
+              reason: "flatline", matchFormat: "single_game", agendaPointsToWin: 7,
+              runnerAgendaPoints: (side === "runner" ? view.own : view.opponent).agendaPoints,
+              corpAgendaPoints: (side === "corp" ? view.own : view.opponent).agendaPoints,
+              actionCount: result.eventLog.length - initial.eventLog.length, runCount: 2,
+              successfulRunCount: 2, stolenAgendaCount: 1, scoredAgendaCount: 0,
+              startedAt: "2026-01-01T10:00:00Z", finishedAt: "2026-01-01T10:02:00Z",
+              finalStateHash: hashState(result),
+            },
+          };
+          function Probe({ stage }: { stage: number }) {
+            const model = useMatchPresentation({
+              payload, locale: "en", activeMatchIsGame: true, catalogDetailsById: {},
+              pendingAccessContinuationRef: { current: null },
+            });
+            if (stage < hits.length && !model.currentDamageImpact) {
+              model.setDamageImpactQueue(hits.slice(stage));
+              return null;
+            }
+            expect(model.showAccessReveal).toBe(true);
+            expect(model.overlayPresentation.concludingAgendaAccessAwaitingConfirmation).toBe(true);
+            expect(model.showResultModal).toBe(false);
+            expect(model.accessReveal).toMatchObject({
+              eventId: end.eventId, outcome: { kind: "stolen" }, card: { definitionId: 1101 },
+              status: { kind: "damage", damageType: kind === "accessFlatline" ? "core" : "meat" },
+            });
+            expect(model.accessDamageImpact).toEqual(hits[stage] ?? null);
+            expect(model.standaloneDamageImpact).toBeNull();
+            return <AccessRevealModal reveal={model.accessReveal!} damageImpact={model.accessDamageImpact}
+              displayMode="placeholder" disabled onAction={noop} onDamageDismiss={noop} onDismiss={noop} />;
+          }
+          for (const language of ["de", "en", "fr"] as const) {
+            for (const [stage, hit] of hits.entries()) {
+              const markup = renderWindow(<Probe stage={stage} />, language, language);
+              expect(markup).toContain(titles[hit.sourceDefinitionId === 310 ? 310 : 1277][language]);
+              expect(markup).not.toContain(messages[language].Actions.access.confirmAgenda);
+            }
+            const agenda = renderWindow(<Probe stage={hits.length} />, language, language);
+            expect(agenda).toContain(titles[1101][language]);
+            expect(agenda).toContain(messages[language].Actions.access.confirmAgenda);
+            expect(agenda).not.toContain("access-damage-stage");
+          }
+        }
+      }
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  },
+);
 
 describe("event-window card names follow the card language", () => {
   for (const locale of ["de", "en", "fr"] as const) {
