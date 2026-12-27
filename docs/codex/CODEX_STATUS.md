@@ -94,6 +94,14 @@ copy stopped a run in the alternative game. The two Corporate War
 scores fell on opposite sides of its 12-credit threshold. One pair
 does not establish a general site preference.
 
+The [Corporate War follow-up](../architecture/ai/meister-gegenwege.md#finanzierung-von-corporate-war)
+kept the new site at 138. Selecting either other offer at 213 left the
+Corp with 24 or 25 credits after scoring in the same Corp turn as the
+original zero-credit outcome. Passing at 228 let the Runner steal the
+agenda and win immediately. All four replays matched. The next question
+is how a change of agenda or purpose affects a funded scoring plan.
+Bot behavior is unchanged.
+
 ### Chronik-Rework
 
 The [history redesign](../architecture/localization/chronik-rework/Projektblatt.md)

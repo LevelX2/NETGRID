@@ -22,6 +22,10 @@ export type Setup = NonNullable<Parameters<typeof createAiGameSimulator>[1]>;
 export function instrument(
   compete: (native: Compete) => Compete,
   setup?: Setup,
+  intervention?: {
+    index: number;
+    evaluate: NonNullable<CorpStrategyRequest["evaluate"]>;
+  },
 ) {
   const d = {
     ...aiLiveRuntimeDependencies,
@@ -40,6 +44,19 @@ export function instrument(
         chooseAiAction(input, options) {
           const request = options?.corpStrategyRequest;
           if (!request?.compete) return chooseAiAction(input, options);
+          if (intervention && request.index === intervention.index) {
+            // A controlled selection is a separate experiment, never a price
+            // for projects the ordinary comparison left incomparable.
+            const { compete: _compete, ...base } = request;
+            return chooseAiAction(input, {
+              ...options,
+              corpStrategyRequest: {
+                ...base,
+                scope: "portfolio",
+                evaluate: intervention.evaluate,
+              },
+            });
+          }
           return chooseAiAction(input, {
             ...options,
             corpStrategyRequest: {

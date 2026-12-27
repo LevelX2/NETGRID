@@ -571,9 +571,8 @@ des Aktivierungsverzichts ableiten. Die Differenz von 25 Credits bei
 der Wertung entsteht in unterschiedlichen Zügen nach weiteren freien
 Entscheidungen. Ein zusätzliches Deckmerkmal aus First Blood würde die
 damalige Finanzierung und die konkrete Begegnung nicht belegen.
-Als nächste Diagnose bietet sich an, bei der Einbauentscheidung für
-*Corporate War* den erwarteten Kassenstand **nach** den nötigen
-Fortschrittskosten mit der späteren Auszahlung zu vergleichen.
+Die [Finanzierungsprobe](#finanzierung-von-corporate-war) hält die
+Ortswahl bei 138 fest und trennt die späteren Entscheidungen.
 
 ### Nachweis und Wiederholung
 
@@ -602,4 +601,111 @@ und nach bestätigter Kontrolle einmal `switch` aufrufen.
 
 ```powershell
 node --import tsx scripts/meister-gegenwege/site.mts check ort-3-138-1
+```
+
+## Finanzierung von Corporate War
+
+**Der Verlust war bei Befehl 213 vermeidbar.** Beide anderen Angebote
+des Maestro Bots (H) brachten dieselbe Agenda `c2iu` im nächsten
+Corp-Zug zur Wertung mit mindestens zwölf Credits.
+Bei Befehl 228 hätte ein Aufschub den Runner unmittelbar
+gewinnen lassen.
+
+Ausgangspunkt ist ausschließlich der Verlauf mit *Wall of Ice* vor dem
+neuen Fort aus der [Ortsprobe](#ortsprobe-3138). Die frühere Wahl bei
+138 bleibt in allen folgenden Versuchen gleich. Die 25 Credits aus
+der ursprünglichen Partie mit anderem Einbauort und *Project Consultants*
+sind ein eigener Fall.
+
+| Wahl bei 213 mit 15 Credits und zwei Klicks | Freie Fortsetzung bis zur ersten Wertung | Credits vor und nach Wertung | Endstand Corp zu Runner |
+| --- | --- | --- | --- |
+| *Filter* vor r2 für 1 Credit, ursprüngliche Wahl | *Corporate War* bei 214 nach r2. Alle drei Marker im nächsten Zug. | 11 → 0 bei 228 | 3 zu 8 |
+| *Corporate War* sofort nach r1 | Ein Marker bei 214, zwei im nächsten Zug. Ein Klick bleibt. | 12 → 24 bei 224 | 8 zu 4 |
+| Ein weiteres Mal Grundgeld | Der Bot wählt bei 214 selbst r1. Alle drei Marker im nächsten Zug. | 13 → 25 bei 225 | 9 zu 4 |
+
+In allen drei Fällen bekam die Corp für diese Agenda drei Punkte.
+In r1 musste sie *City Surveillance* aufgeben. Die dort bereits aktive
+*Wall of Ice* brauchte keine weitere Zahlung. In beiden Gegenläufen
+nahm der Runner im Zwischenzug Geld und griff nicht an. Beim Direkteinbau
+blieb nach den Fortschrittskosten kein Puffer über zwölf. Der Geldweg
+bot einen Credit Spielraum und verbrauchte im Wertungszug alle Klicks.
+In der Partie mit Direkteinbau kostete eine **zweite**
+*Corporate War* später die verbliebenen sieben Credits. Diese Wertung
+beendete das Spiel mit dem achten Punkt.
+
+### Wo die Finanzierung verloren ging
+
+1. **212 · Ziel erreicht.** Die Corp lag 0 zu 4 zurück. Der Runner
+   brauchte noch drei Punkte. Der Bot nahm gezielt Grundgeld für
+   *Corporate War* in r1. Die 15 Credits deckten drei Marker zu je einem
+   Credit und die zwölf Credits für die Auszahlung. Die Schutzprüfung
+   für dieses Angebot verlangte keine zusätzliche Aktivierung.
+2. **213 · Wechsel der Agenda.** Der Vergleich lieferte für die
+   verschiedenen Vorhaben keine gemeinsame Bewertung
+   (`different_projects`). Die Vorauswahl blieb bestehen. *Filter*
+   sollte **Corporate Downsizing** in r2 schützen. Die Vorschau dieses
+   Wegs enthielt als letzten Klick Grundgeld und endete bei 15 Credits
+   mit beiden Agenden in HQ. Für den direkten Einbau in r1 zeigte die
+   Vorschau bereits den ersten Marker und 14 verbleibende Credits.
+3. **214 · Wechsel des Zwecks.** Der reguläre Wertungsplan für
+   *Corporate War* in r2 verlangte 15 Credits zuzüglich 13 für eine
+   mögliche Aktivierung der inneren Mauer. Er wurde zurückgestellt.
+   Die [vorsorgliche Sicherung](../../../packages/ai/src/corp/score/agenda-safekeeping.ts)
+   sah einen geringeren Zugriff als in HQ und erhielt Vorrang (P2).
+   Sie [reserviert](../../../packages/ai/src/corp/score/score-protection-needs.ts)
+   hier null Credits für die spätere Wertung. Dieser Einbau verdrängte
+   das erwartete Grundgeld. Der Schutz wirkte. Der Runner scheiterte
+   beim ersten Angriff schon am kostenlos aktivierten *Filter*. Die
+   13 Credits für die Mauer wurden nie bezahlt.
+4. **225 bis 228 · Wertung.** Drei Klicks und 14 Credits reichten für
+   drei Marker. Selbst ohne weitere Verteidigungskosten blieben nur elf.
+   Die [Finanzierung vor der Wertung](../../../packages/ai/src/corp/score/score-conditional-credit-funding.ts)
+   erfordert einen verfügbaren Klick für den fehlenden Credit. Die
+   Engine sagte elf auf null voraus und rechnete genau das ab.
+
+**Gegenprobe bei 228.** Nur Werten und Zugende waren legal. Nach dem
+vorgegebenen Zugende griff der Runner r2 an. *Krash* überwand *Filter*
+für zwei Credits. Bei elf Credits war die Aktivierung der inneren
+*Wall of Ice* für 13 ausgeschlossen. Der Corp blieb nur
+`decline_rez`. Bei 236 stahl der Runner die Agenda und gewann 7 zu 0.
+Diese Reaktion war im Versuch beobachtbar. Bei 213 konnte der Bot sie
+nicht sicher vorhersehen.
+
+### Konsequenz für Meister
+
+Der Planer kannte die Schwelle und hatte einen finanzierten Weg im
+Angebot. Bei der nächsten Untersuchung sollte der freie Planvergleich
+für jede Agenda und jedes Fort zeigen, ob nach einem Wechsel noch genug
+Geld und Klicks für die Auszahlung bleiben. Die Kosten einer möglichen
+Verteidigung sind getrennt auszuweisen. Den erwarteten letzten Klick
+mit dem tatsächlichen nächsten Plan abgleichen. Als Gegenfälle dienen
+die sofort nötige Sicherung bei Verlustgefahr und die eigene siegbringende
+Wertung. Ein pauschaler Mindestbestand von zwölf würde beide Fälle
+gefährden. Die zwei Siege aus einer Stellung begründen keine allgemeine
+Stärkeaussage oder Änderung der Gewichte.
+
+### Nachweis der Finanzierungsprobe
+
+Der [private Versuch](../../../scripts/meister-gegenwege/war.mts)
+verwendet `ort-3-138-1/switch.json` auf dem Stand `b43920dfa7`.
+Die Kontrolle bestätigt alle 229 Befehle bis einschließlich Wertung mit
+dem Zustand `fnv1a:6e8eb6d9`. Für den Aufschub verwendet sie die Kopie
+unmittelbar davor und den freien Runner im selben Spiel. Dessen Sieg
+endet mit `fnv1a:70b24196`. Beide frühen Gegenläufe bestätigen den
+Verlauf bis 212, den Zustand und die Eingabe bei 213 sowie alle drei
+Angebotsbindungen. Nur bei 213 wählt ein privater Auswerter einmal das
+jeweilige Angebot. Seine Markierungen 0 und 1 dienen nur der Auswahl.
+Danach entscheiden beide Bots frei. Die Endzustände sind
+`fnv1a:8649832d` für den Direkteinbau und `fnv1a:440bfac9` für
+Grundgeld. Alle vier Replays stimmen.
+
+Die lokalen Daten liegen unter
+`docs/Berichte/Projekt-Meister/Gegenwege/corporate-war-3-138/`.
+Für eine Wiederholung eine gemeinsame freie Nummer wählen und zuerst
+die Kontrolle ausführen. Die dokumentierten Läufe tragen die Nummer 4.
+
+```powershell
+node --import tsx scripts/meister-gegenwege/war.mts probe-5
+node --import tsx scripts/meister-gegenwege/war.mts r1-5
+node --import tsx scripts/meister-gegenwege/war.mts credit-5
 ```

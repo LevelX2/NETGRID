@@ -14,8 +14,15 @@ Technische Kennungen und die eingereichten Vorlagen behalten ihre Namen.
 Bot verlor mit dem bisherigen Einbauort 6 zu 7, mit dem neuen Ort
 3 zu 8. Nur die erste Wahl wurde geändert. Die untersuchte *Wall of Ice*
 blieb beide Male inaktiv. Eine zweite Kopie stoppte im Gegenlauf einen
-Run. Die Finanzierung der späteren Wertung von *Corporate War* verdient
-eine eigene Prüfung.
+Run.
+
+**[Finanzierung von Corporate War](meister-gegenwege.md#finanzierung-von-corporate-war).**
+Bei 213 waren zwei Wege zur Auszahlung bereits im Angebot. Der Einbau
+in r1 und zusätzliches Grundgeld führten nach der Wertung zu 24 bzw.
+25 Credits. Die ursprüngliche Wahl ließ die Corp mit null Credits
+zurück. Warten bei 228 führte zum sofortigen Verlust der Partie.
+Der nächste Prüfpunkt ist der Wechsel zwischen finanziertem Wertungsplan
+und vorsorglicher Sicherung. Die Gewichte bleiben unverändert.
 
 **Entscheidung nach [Schritt 10](#10--gemeinsame-entscheidung).**
 Oldboy Bot bleibt die Voreinstellung. Maestro Bot behält in Variante H seine bisherige Wahl.
@@ -274,6 +281,15 @@ Aktivierungskosten auslösen. In einem Verlauf brachte *Corporate War*
 die Auszahlung von zwölf Credits, im anderen fehlte ein Credit für
 die Auszahlung und die Corp verlor das gesamte Guthaben. Ein Paar
 rechtfertigt keine allgemeine Ortspräferenz.
+
+**Prüfauftrag zum Planwechsel bei 213 und 214.** Für denselben
+Ausgangszustand die [drei Angebote](meister-gegenwege.md#finanzierung-von-corporate-war)
+nach Agenda, Ort und Zweck zuordnen. Vergleichen, welche Klicks und
+Credits nach dem erwarteten und dem tatsächlich gewählten Folgeschritt
+für die Wertung bleiben. Bezahlte und mögliche Aktivierungskosten
+trennen. Die Sicherung einer bedrohten Agenda darf weiterhin Vorrang
+erhalten. Als Gegenprobe die sofort spielentscheidende eigene Wertung
+unterhalb der Auszahlungsschwelle beibehalten.
 
 **First Blood.** Die [Übergabe aus FB-14](../deck-library/first-blood-fb-14-deckwissen.md)
 bestätigt die Zuständigkeit. Listenwissen liefert weder den tatsächlichen
