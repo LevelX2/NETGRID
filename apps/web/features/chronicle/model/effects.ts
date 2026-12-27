@@ -1,5 +1,4 @@
-import { fortSequenceOutcome } from "./fort-sequence";
-import { runEndBonusOffer } from "./reserved-run-start";
+import { runEndFollowups } from "./run-end-followups";
 import { activatedRun } from "./activated-run";
 import { isNegativeBreakerTrash, negativeBreakerTrashText } from "./accessed-ice-installation";
 import { shouldSuppressChronicleEventItem } from "./projection";
@@ -57,8 +56,20 @@ export function formatChronicleEffectItems(
   const payload = event.publicPayload;
   const actionType = stringValue(payload.actionType) ?? event.type;
   const opening = cardRunOpening(event);
-  const sequence = fortSequenceOutcome(event, cardPresentationsById, translate, context.runGroupServerId);
-  const bonusOffer = runEndBonusOffer(event, cardPresentationsById, translate);
+  const followups = runEndFollowups(event, cardPresentationsById, translate, context.runGroupServerId)
+    .map(({ item }) => item);
+  // A run can close the Runner's turn and start the Corp's in one event.
+  // Keep the order within each turn, including simultaneous income and choices.
+  function inTurnOrder(items: ChronicleItem[]): ChronicleItem[] {
+    if (!followups.length || !payload.nextTurnSide) return items;
+    const current: ChronicleItem[] = [];
+    const next: ChronicleItem[] = [];
+    for (const item of items) {
+      const group = chronicleStartTurnEffectGroupFromEvent(event, context.turnNumber, item, translate);
+      (group ? next : current).push(item);
+    }
+    return [...current, ...next];
+  }
   const turnEndTrashItems = endTurnTrashChronicleItems(
     event,
     cardPresentationsById,
@@ -208,7 +219,7 @@ export function formatChronicleEffectItems(
       translate,
     );
     const terminalItem = terminalFlatlineChronicleItem(event, side, translate);
-    return [
+    return inTurnOrder([
       ...extraItems,
       ...(insideJobAutoPassItem ? [insideJobAutoPassItem] : []),
       ...(successfulRunCreditItem ? [successfulRunCreditItem] : []),
@@ -216,10 +227,9 @@ export function formatChronicleEffectItems(
       ...effectItems,
       ...turnEndTrashItems,
       ...(turnStartOrderItem ? [turnStartOrderItem] : []),
-      ...(sequence ? [sequence] : []),
-      ...(bonusOffer ? [bonusOffer] : []),
+      ...followups,
       ...(terminalItem ? [terminalItem] : []),
-    ].map((item) => {
+    ]).map((item) => {
       const startTurnGroup = chronicleStartTurnEffectGroupFromEvent(
         event,
         context.turnNumber,
@@ -269,7 +279,7 @@ export function formatChronicleEffectItems(
     effects,
   );
   const terminalItem = terminalFlatlineChronicleItem(event, side);
-  return [
+  return inTurnOrder([
     ...(aiBoonRunStrengthItem ? [aiBoonRunStrengthItem] : []),
     ...(insideJobAutoPassItem ? [insideJobAutoPassItem] : []),
     ...(encounterTaxItem ? [encounterTaxItem] : []),
@@ -280,8 +290,7 @@ export function formatChronicleEffectItems(
     ...effectItems,
     ...turnEndTrashItems,
     ...(runnerForgoneActionItem ? [runnerForgoneActionItem] : []),
-    ...(sequence ? [sequence] : []),
-    ...(bonusOffer ? [bonusOffer] : []),
+    ...followups,
     ...(terminalItem ? [terminalItem] : []),
-  ];
+  ]);
 }

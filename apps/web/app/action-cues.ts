@@ -1,6 +1,5 @@
 import { runStartDecision } from "../features/chronicle/model/run-start-movement";
-import { fortSequenceOutcome } from "../features/chronicle/model/fort-sequence";
-import { runEndBonusOffer } from "../features/chronicle/model/reserved-run-start";
+import { isRunEndFollowup, runEndFollowups } from "../features/chronicle/model/run-end-followups";
 import { runStartFunding } from "../features/chronicle/model/run-credit-payment";
 import { deflectionItem } from "../features/chronicle/model/deflection";
 import { breakerPause } from "../features/chronicle/model/breaker-payment";
@@ -96,10 +95,8 @@ export type ActionCuePresentation = {
   queue: OpponentActionCue[];
 };
 
-/** Public follow-ups share their event with the action they follow.
- * Neither replaces its sound or belongs to the access modal. */
 export function cueOwnsAction(cue: OpponentActionCue): boolean {
-  return cue.actionType !== "bonus_run_offer" && cue.actionType !== "fort_sequence_result";
+  return !isRunEndFollowup(cue.actionType);
 }
 
 export function filterActionCues(
@@ -487,13 +484,7 @@ export function deriveOpponentActionCues(
     if (input.lastPresentedEventId != null && event.eventId <= input.lastPresentedEventId)
       return cues;
     const cards = input.contextByEventId?.[event.eventId]?.cardPresentationsById;
-    const outcome = fortSequenceOutcome(event, cards, input.translate);
-    const offer = runEndBonusOffer(event, cards, input.translate);
-    for (const [item, key, actionType] of [
-      [outcome, "fort-sequence-result", "fort_sequence_result"],
-      [offer, "bonus-offer", "bonus_run_offer"],
-    ] as const) {
-      if (!item) continue;
+    for (const { item, key, actionType } of runEndFollowups(event, cards, input.translate)) {
       cues.push({
         cueId: `${cueKey(input.viewerSide, event)}:${key}`,
         eventId: event.eventId, viewerSide: input.viewerSide, source: "system",

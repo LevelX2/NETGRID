@@ -2,12 +2,19 @@ import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView, hashState, replayEvents } from "@netgrid/engine";
 import type { GameState, PublicGameEvent } from "@netgrid/shared";
 import { expect, it } from "vitest";
-import { selectRunOption, spendLimitSetup } from "../../../../tests/fixtures/chronicle-run-spend-limit";
-import { choose, movement } from "../../../../tests/maintenance-window/switchyard/fixture";
-import { deriveOpponentActionCues } from "../../app/action-cues";
+import { runWithAccess, runWithBreaker, selectRunOption, spendLimitSetup } from "../../../../tests/fixtures/chronicle-run-spend-limit";
+import { apply, choose, movement, offer } from "../../../../tests/maintenance-window/switchyard/fixture";
+import { aubreyFixture, aubreyActivate, aubreyLaunch, driveAubreyRun } from "../../../../tests/chrysalid-matrix/aubrey-apprentice-cowboy/fixture";
+import { addCardCounter } from "../../../../packages/engine/src/game/state/turn-flags-counters";
+import { addRunnerHandCard } from "../../../../tests/cards/electronic-interference/fixture";
+import { addRezzedCorpRootForTest } from "../../../../packages/engine/src/test-fixtures/index-test-helpers";
+import { installRunnerHardwareForTest, toRunnerTurn, v192CardReleaseGame } from "../../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { accessPresentationOwnsActionCue } from "../actions/access-presentation";
+import { publicChronicleCardDefinitionIds } from "./chronicle-public-card-ids";
+import { coalesceActionCues, cueOwnsAction, deriveOpponentActionCues, filterActionCues } from "../../app/action-cues";
 import { presentation } from "../../test-utils/chronicle-run-start";
 import { chronicleChoiceProgressProjection } from "./model/chronicle-choice-progress";
-import { formatChronicleEvent } from "./chronicle";
+import { formatChronicleEffectItems, formatChronicleEvent } from "./chronicle";
 
 const cards = listPublicCardViews();
 const modes = ["simple", "medium", "full"] as const;
@@ -35,7 +42,7 @@ function* views(initial: GameState, result: GameState) {
         viewerSide: side, playerView: view, events: [event], translate: t, includeOwnActions: true,
         contextByEventId: { [event.eventId]: { cardPresentationsById: titles, translate: t } },
       });
-      yield { ...ui, events, side, locale, cues, titles, t, source, slot, fort };
+      yield { ...ui, events, view, side, locale, cues, titles, t, source, slot, fort };
     }
   }
 }
@@ -230,4 +237,153 @@ it("does not settle a prompt against a different copy, run, actor, action or win
   }
   expect(chronicleChoiceProgressProjection([prompt!, result!]).eventOverridesById[prompt!.eventId]!.publicPayload)
     .not.toHaveProperty("runSpendLimitRequest");
+});
+
+function finishAtIce(ice: 622 | 14, amount: number) {
+  const { initial, opened } = spendLimitSetup({ ice, credits: ice === 622 ? Math.max(2, amount) : 8 });
+  const declared = choose(opened, "spend_" + amount);
+  const resolved = apply(declared, offer(declared, "runner", a => a.type === "continue_run"));
+  if (ice === 622) return { initial, result: resolved };
+  const redirected = choose(resolved, "server_archives");
+  return { initial, result: apply(redirected, offer(redirected, "runner", a => a.type === "jack_out")) };
+}
+
+it.each([
+  ["zero", 0, 0, 0],
+  ["trash source", 3, 0, 3],
+  ["fully spent", 3, 3, 0],
+  ["partly spent", 4, 3, 1],
+  ["partial loss", 6, 0, 4],
+  ["empty pool", 1, 0, 0],
+  ["empty pool", 2, 0, 0],
+  ["redirect", 3, 0, 3],
+] as const)("settles the run spending limit exactly once (%s)", (kind, announced, spent, lost) => {
+  const redirected = kind === "redirect";
+  const stopped = kind === "partial loss" || kind === "empty pool";
+  const { initial, result } = redirected ? finishAtIce(14, announced)
+    : stopped ? finishAtIce(622, announced)
+    : spent ? runWithBreaker(announced) : runWithAccess(announced);
+  const serverId = redirected ? "archives" : "r1";
+  const shortfall = announced - spent;
+  expect(result.runner.credits).toBe(initial.runner.credits - spent - lost - (stopped ? 2 : 0));
+  for (const { events, side, titles, cues, view, t, source, fort, locale, render } of views(initial, result)) {
+    const end = events.at(-1)!;
+    expect(end.publicPayload.runSpendLimitSettlement).toMatchObject({
+      serverId, sourceDefinitionId: 124, announced, spent, lostCredits: lost, shortfall,
+    });
+    expect(publicChronicleCardDefinitionIds(end)).toContain(124);
+    const target = redirected ? t("server.archives") : fort;
+    const items = (group?: string) => formatChronicleEffectItems(end, side, titles, t,
+      { runGroupServerId: group ?? null }).filter(i => i.id.endsWith(":run-spend-limit"));
+    const full = items();
+    expect(full).toHaveLength(1);
+    const single = full[0]!;
+    expect(single).toMatchObject({ visibility: "public", cardTitle: source, cardDefinitionId: 124 });
+    expect(single.title).toContain(target);
+    if (redirected) expect(single.title).not.toContain(fort);
+    if (locale === "fr" && redirected) expect(single.title).toContain("après le piratage (Archives)");
+    expect(items("hq")[0]!.title).toBe(single.title);
+    const grouped = items(serverId)[0]!.title;
+    expect(grouped).not.toContain(target);
+    const outcome = !shortfall ? t("details.spendLimitNoLoss")
+      : !lost ? t("details.spendLimitExhausted", { shortfall })
+      : shortfall > lost ? t("details.spendLimitPartialLoss", { shortfall, lost })
+      : t("details.spendLimitLoss", { lost });
+    expect(grouped).toBe(t("details.spendLimitSummary", { source, announced, spent, outcome }));
+    expect(grouped).toMatch(amount(announced));
+    expect(grouped).toMatch(amount(spent));
+    if (shortfall > 0) expect(grouped).toMatch(amount(shortfall));
+    if (locale === "de" && kind === "empty pool")
+      expect(grouped).toContain(announced === 1 ? "Es fehlt 1 Credit." : "Es fehlen 2 Credits.");
+    if (lost > 0) expect(grouped).toMatch(amount(lost));
+    if (locale === "de")
+      expect(formatChronicleEffectItems(end, side, titles).filter(i => i.title === single.title)).toHaveLength(1);
+    const visible = filterActionCues(coalesceActionCues(null, [], cues(end)),
+      cue => !accessPresentationOwnsActionCue(cue.actionType)).queue;
+    const receipts = visible.filter(cue => cue.title === single.title);
+    expect(receipts).toHaveLength(1);
+    expect(cueOwnsAction(receipts[0]!)).toBe(false);
+    expect(receipts[0]).toMatchObject({ source: "system", cardDefinitionId: 124, cardTitle: source });
+    expect(receipts[0]!.relatedCard).toBeUndefined();
+    expect(deriveOpponentActionCues({
+      viewerSide: side, events: [end], playerView: view, lastPresentedEventId: end.eventId,
+      translate: t, contextByEventId: { [end.eventId]: { cardPresentationsById: titles, translate: t } },
+    })).toEqual([]);
+    for (const mode of modes) {
+      const text = render(events, mode);
+      expect(text.split(grouped), text).toHaveLength(2);
+      expect(text.split(target), text).toHaveLength(2);
+      expect(render([end], mode)).toContain(single.title);
+      if (stopped) expect(text).toContain(titles[622]!.title);
+      if (redirected) expect(text).toContain(titles[14]!.title);
+      if (spent) expect(text).toContain(titles[629]!.title);
+    }
+  }
+});
+
+it("keeps the fort result, settlement and bonus offer after the same HQ access", () => {
+  const initial = toRunnerTurn(v192CardReleaseGame("native-chronicle-sequence"));
+  initial.runner.credits = 12;
+  addRezzedCorpRootForTest(initial, 124, "hq", "limit");
+  addRunnerHandCard(initial, "private-pirate", 174);
+  addRunnerHandCard(initial, "extra-run-source", 335);
+  installRunnerHardwareForTest(initial, 335);
+  const start = apply(initial, offer(initial, "runner", a => a.type === "play_event" && a.source === "private-pirate"));
+  let state = choose(start, "spend_3");
+  for (const type of ["access_card", "decline_trash", "access_card"] as const)
+    state = apply(state, offer(state, "runner", a => a.type === type));
+  for (const { events, side, titles, cues, t, render } of views(initial, state)) {
+    const end = events.at(-1)!;
+    const items = (group?: string) => formatChronicleEffectItems(end, side, titles, t,
+      { runGroupServerId: group ?? null }).filter(i => i.category === "run");
+    const standalone = items();
+    expect(standalone.map(item => item.cardDefinitionId)).toEqual([174, 124, 335]);
+    const visible = filterActionCues(coalesceActionCues(null, [], cues(end)),
+      cue => !accessPresentationOwnsActionCue(cue.actionType)).queue;
+    expect(visible.filter(c => !cueOwnsAction(c)).map(c => c.title)).toEqual(standalone.map(i => i.title));
+    for (const mode of modes) {
+      const text = render(events, mode);
+      let previous = -1;
+      // The panel displays the newest entry first, unlike the live cue queue.
+      for (const item of items("hq").reverse()) {
+        expect(text.split(item.title), text).toHaveLength(2);
+        expect(text.indexOf(item.title), text).toBeGreaterThan(previous);
+        previous = text.indexOf(item.title);
+      }
+    }
+  }
+});
+
+it("settles the second Aubrey run before the next Corp turn starts in the same event", () => {
+  const f = aubreyFixture();
+  const income = addRezzedCorpRootForTest(f.state, 706, "r2", "income");
+  f.state.corp.servers.find(s => s.id === "r2")!.label = "Remote 2";
+  addCardCounter(f.state, income, "bit", 2);
+  addRezzedCorpRootForTest(f.state, 124, "r1", "limit");
+  const first = driveAubreyRun(aubreyLaunch(aubreyActivate(f)));
+  const second = aubreyLaunch(first, "r1");
+  const result = driveAubreyRun(choose(second, "spend_1"));
+  expect(result.activeSide).toBe("corp");
+  for (const { events, side, titles, render, locale, t, fort } of views(f.state, result)) {
+    const end = events.at(-1)!;
+    expect(end.publicPayload.nextTurnSide).toBe("corp");
+    const start = end.publicPayload.resolvedEffects!.find(e => e.atTurnStart && e.sourceDefinitionId === 706)!;
+    const settlementId = end.eventId + ":run-spend-limit";
+    const incomeId = end.eventId + ":effect:" + start.effectId;
+    for (const translate of locale === "de" ? [t, undefined] : [t]) {
+      const items = formatChronicleEffectItems(end, side, titles, translate, { runGroupServerId: "r1" });
+      const ids = items.map(i => i.id);
+      expect(ids).toContain(settlementId);
+      expect(ids.indexOf(incomeId)).toBeGreaterThan(ids.indexOf(settlementId));
+    }
+    const items = formatChronicleEffectItems(end, side, titles, t, { runGroupServerId: "r1" });
+    const bill = items.find(i => i.id === settlementId)!.title;
+    for (const mode of modes) {
+      const text = render(events, mode);
+      expect(text.split(fort), text).toHaveLength(2);
+      expect(text.split(bill), text).toHaveLength(2);
+      expect(text, text).toContain(titles[706]!.title);
+      expect(text.indexOf(titles[706]!.title), text).toBeLessThan(text.indexOf(bill));
+    }
+  }
 });

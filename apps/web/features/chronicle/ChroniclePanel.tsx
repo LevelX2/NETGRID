@@ -866,6 +866,7 @@ function chronicleEventBelongsToActiveRun(
   if (actionType === "end_turn" || actionType === "mandatory_draw")
     return false;
   if (
+    payload.runSpendLimitSettlement !== undefined ||
     (payload.fortSequenceResult !== undefined && payload.fortSequenceResult.stage !== "unavailable") ||
     payload.encounterTaxServerId !== undefined ||
     chronicleActionTypeBelongsToRunContext(actionType) ||
@@ -920,6 +921,7 @@ function chronicleActionCompletesRun(
   event: PublicGameEvent,
   actionType: string,
 ): boolean {
+  if (event.publicPayload.runSpendLimitSettlement) return true;
   const outcome = event.publicPayload.fortSequenceResult;
   if (outcome && outcome.stage !== "unavailable") return true;
   if (event.publicPayload.resolvedEffects?.some(

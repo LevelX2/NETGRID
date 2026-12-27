@@ -1,8 +1,10 @@
-import type { CardDefinitionId, PublicEventPayload } from "@netgrid/shared";
+import type { CardDefinitionId, PublicEventPayload, PublicGameEvent } from "@netgrid/shared";
+import { requirePublicCardTitle } from "../../cards/public-card-presentation";
+import { germanChronicleTranslate } from "./german-chronicle";
 import { chronicleServerLabel } from "./chronicle-public-location";
 import type { ChronicleDetail } from "./detail-types";
 import type { EventDetailContext } from "./event-detail-context";
-import type { ChronicleTranslate } from "./types";
+import type { ChronicleContext, ChronicleTranslate } from "./types";
 
 type Source = NonNullable<PublicEventPayload["runSpendLimitOffer"]>["sources"][number];
 
@@ -73,5 +75,32 @@ export function runStartWindowPass(facts: EventDetailContext): ChronicleDetail |
       ? "groupedRunStartWindowPassed" : "runStartWindowPassed", { fort }, undefined, "run"),
     groupLabel: facts.t("group.run", { server: fort }),
     replaceCardContext: true, chips: [],
+  };
+}
+
+// The final fort belongs to the run. The upgrade may have been trashed or
+// left behind on a different fort, so no current position can represent it.
+export function runSpendLimitSettlement(
+  event: PublicGameEvent,
+  cards: ChronicleContext["cardPresentationsById"],
+  t: ChronicleTranslate = germanChronicleTranslate,
+  groupServerId?: string | null,
+) {
+  const settlement = event.publicPayload.runSpendLimitSettlement;
+  if (!settlement) return;
+  const { sourceDefinitionId, serverId, announced, spent, shortfall, lostCredits: lost } = settlement;
+  const cardTitle = requirePublicCardTitle(sourceDefinitionId, cards);
+  const source = serverId === groupServerId ? cardTitle
+    : t("details.spendLimitAtRunEnd", { source: cardTitle, fort: chronicleServerLabel(serverId, t) });
+  const outcome = shortfall === 0 ? t("details.spendLimitNoLoss")
+    : lost === 0 ? t("details.spendLimitExhausted", { shortfall })
+    : lost < shortfall ? t("details.spendLimitPartialLoss", { shortfall, lost })
+    : t("details.spendLimitLoss", { lost });
+  return {
+    id: `${event.eventId}:run-spend-limit`,
+    category: "run" as const, importance: "normal" as const, visibility: "public" as const,
+    title: t("details.spendLimitSummary", { source, announced, spent, outcome }),
+    cardTitle, cardDefinitionId: sourceDefinitionId,
+    chips: [], cardDetailLines: [], groupLabel: t("category.run"),
   };
 }

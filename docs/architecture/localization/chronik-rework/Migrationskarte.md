@@ -340,8 +340,29 @@ ICE-Stärke oder der Runerfolg folgen der Ansage. Nach dem Passen
 zeigt die Chronik nur einen von der Engine gemeldeten Erfolg. Bei
 weiterer Rez-Möglichkeit kann der Runner noch ausstöpseln. Einzelhinweise nennen
 das Fort, die Gruppe übernimmt es im Kopf. Gegenproben in
-`chronicle-run-spend-limit.test.tsx`. Die Abrechnung am Runende folgt in
-04a.12.4g.4c.
+`chronicle-run-spend-limit.test.tsx`.
+
+**Abrechnung am Runende (04a.12.4g.4c).** Chronik und Hinweise zeigen
+die Ansage, den angerechneten Betrag und den tatsächlichen Verlust
+getrennt an. Bei unzureichendem Guthaben ist auch die offene Differenz
+sichtbar. Einzelhinweise nennen das letzte Runziel, die Gruppe übernimmt
+es nur bei Übereinstimmung. Die Quelle bleibt nach ihrem Trash oder einer
+Umlenkung erkennbar. `run-end-followups.ts` ordnet das Ergebnis der
+Fortfolge, die Abrechnung und das Angebot eines zusätzlichen Runs auch bei
+einem gemeinsamen Zugriff. Diese Hinweise bleiben beim Öffnen der
+Zugriffsauswahl erhalten. Gegenproben mit 14, 622, 473 und 629 sowie
+174 und 335 im selben Ereignis in `chronicle-run-spend-limit.test.tsx`. Auch
+wenn Aubreys zweiter Run den Zug abschließt, gehört die Abrechnung
+noch vor die erste Auszahlung der Korp (706).
+
+**Abhängigkeit zu 12.1, nächster Schritt 04a.12.4g.4d.** Bei 1277 und
+124 zuerst den Verlust aus der Ansage und danach die Rückzahlung des
+Vorschusses zeigen. `celeritineAutoInjectFixture` mit einem installierten
+Exemplar, 0 Credits, 0 Tags und `scored: false`, offenem 124 in Remote 1,
+Ansage 3 und Verzicht auf Trash ergibt im selben Ereignis 3 verlorene
+Credits und 0 von 3 zurückgezahlt. `event-supplements.ts` hängt die
+Rückzahlung bisher schon an die Hauptaktion, die ein Zugriffsfenster
+übernehmen kann. Zusammen mit 1197 und dem möglichen Schaden prüfen.
 
 **Separate Regelfragen zu 124.** Bei Stellwerk mit einem möglichen
 ICE-Transfer zuerst die Ansage erzwingen. Nach der Ansage öffnet die
