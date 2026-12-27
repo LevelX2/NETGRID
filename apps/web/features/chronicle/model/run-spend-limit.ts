@@ -91,7 +91,7 @@ export function runSpendLimitSettlement(
   const { sourceDefinitionId, serverId, announced, spent, shortfall, lostCredits: lost } = settlement;
   const cardTitle = requirePublicCardTitle(sourceDefinitionId, cards);
   const source = serverId === groupServerId ? cardTitle
-    : t("details.spendLimitAtRunEnd", { source: cardTitle, fort: chronicleServerLabel(serverId, t) });
+    : t("details.sourceAtRunEnd", { source: cardTitle, fort: chronicleServerLabel(serverId, t) });
   const outcome = shortfall === 0 ? t("details.spendLimitNoLoss")
     : lost === 0 ? t("details.spendLimitExhausted", { shortfall })
     : lost < shortfall ? t("details.spendLimitPartialLoss", { shortfall, lost })

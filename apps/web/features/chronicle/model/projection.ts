@@ -331,7 +331,6 @@ export function shouldSuppressChronicleEventItem(
     isCardDefinitionId(payload.counterReserveDecayDefinitionId)
   )
     return false;
-  if (typeof payload.runRepaymentCreditsDue === "number") return false;
   if (payload.accessReplacementDecision === "offered") return true;
   if (
     payload.accessReplacement === "private_look" &&

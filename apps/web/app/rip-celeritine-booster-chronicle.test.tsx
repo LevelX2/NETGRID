@@ -37,7 +37,7 @@ it.each([
     "Celeritine™ Booster",
     "4 remboursés sur les 6 dus",
     "2 n’étaient pas disponibles",
-    "1 dégât(s) physique(s) impossible(s) à prévenir",
+    "1 dégât physique impossible à prévenir",
   ],
 ] as const)(
   "shows the selected run and the actual shortfall and mandatory damage in %s",
@@ -72,11 +72,9 @@ it.each([
     for (const side of ["runner", "corp"] as const) {
       const events = getPlayerView(ended, side).publicEvents.slice(-3);
       expect(events.at(-1)?.publicPayload).toMatchObject({
-        runRepaymentSourceDefinitionIds: "1197",
-        runRepaymentCreditsDue: 6,
-        runRepaymentCreditsPaid: 4,
-        runRepaymentCreditsShortfall: 2,
-        runRepaymentMeatDamage: 1,
+        runCreditRepayment: {
+          entries: [{ incident: 0, sourceDefinitionId: 1197, due: 6, paid: 4, meatDamage: 1 }],
+        },
         damageCannotBePrevented: true,
       });
       const markup = renderToStaticMarkup(

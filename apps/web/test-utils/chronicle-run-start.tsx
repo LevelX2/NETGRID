@@ -15,7 +15,7 @@ export const messages = { de, en, fr };
 export function presentation(
   cards: readonly Pick<PublicCardView, "cardDefinitionId" | "title" | "localizations">[],
   locale: keyof typeof messages,
-  side: "corp" | "runner",
+  side: "corp" | "runner" | "observer",
 ) {
   const translate = createTranslator({
     locale, messages: messages[locale], namespace: "Chronicle", onError(e) { throw e; },

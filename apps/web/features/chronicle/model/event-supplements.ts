@@ -620,7 +620,7 @@ export function chronicleEventSupplement(
       );
     hasCompactOutcomes = true;
   }
-  if (loss?.afterAdvance)
+  if (loss?.afterAdvance && !loss.afterRepayment)
     runStartOutcomes.push(runStartLossText(loss, name, t));
   if (presentation.runStartTollOffer) {
     runStartOutcomes.push(presentation.runStartTollOffer);
@@ -890,32 +890,6 @@ export function chronicleEventSupplement(
         { amount: ignoredRunDamage },
       ),
     );
-    hasCompactOutcomes = true;
-  }
-  const repaymentSources = s("runRepaymentSourceDefinitionIds");
-  if (repaymentSources) {
-    const sourceIds = cardDefinitionIdsFromCsv(repaymentSources);
-    const source = sourceIds.map((id) => name(id)).join(" + ");
-    const due = n("runRepaymentCreditsDue");
-    const paid = n("runRepaymentCreditsPaid");
-    const short = n("runRepaymentCreditsShortfall");
-    const meat = n("runRepaymentMeatDamage");
-    if (
-      !source ||
-      due === undefined ||
-      paid === undefined ||
-      short === undefined ||
-      meat === undefined ||
-      [due, paid, short, meat].some((x) => !Number.isSafeInteger(x) || x < 0) ||
-      due <= 0 ||
-      paid + short !== due
-    )
-      throw Error("chronicle_run_repayment_receipt_invalid");
-    outcomes.push(t("details.runCreditRepayment", { source, due, paid }));
-    if (short > 0)
-      outcomes.push(t("details.runCreditRepaymentShort", { amount: short }));
-    if (meat > 0)
-      outcomes.push(t("details.runCreditRepaymentDamage", { amount: meat }));
     hasCompactOutcomes = true;
   }
   const reserveRollSource = firstDefinitionId(p, [
@@ -1392,7 +1366,19 @@ export function chronicleEventSupplement(
       p.unpreventableDamage === true && effect.kind === "damage" &&
       effect.preventable === false && effect.side === "runner" &&
       effect.sourceDefinitionId === p.cardDefinitionId;
-    const destination = prepaidIncome || damagePrice ? beforeRun : outcomes;
+    // Only income resolved before this run is available for its start.
+    const playIncome = action === "play_event" && p.runnerEventRun === true &&
+      effect.kind === "gain_credits" && effect.side === "runner" &&
+      effect.sourceDefinitionId === p.cardDefinitionId;
+    let advance = false;
+    if (playIncome && p.resolvedEffects) {
+      const income = p.resolvedEffects.findIndex(e => e.effectId === effect.effectId);
+      const start = p.resolvedEffects.findIndex(e =>
+        e.kind === "start_run" && e.runId === event.stateVersionAfter && e.visibility === "public",
+      );
+      advance = income >= 0 && income < start;
+    }
+    const destination = prepaidIncome || damagePrice || advance ? beforeRun : outcomes;
     if (compactKey) {
       const result = t(`details.${compactKey}`, {
         amount: known(amount),

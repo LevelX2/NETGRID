@@ -466,6 +466,17 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   runSpendLimitRequest?: PublicRunLocation & PublicRunRootSource &
     ({ kind: "automatic" | "enforce" } | { kind: "rez"; rezCost: number });
   runSpendLimitDeclaration?: PublicRunLocation & PublicRunRootSource & { amount: number };
+  /** One entry per public advance, in actual collection order. The incident
+   * identifies the payment within the run without naming a physical copy. */
+  runCreditRepayment?: PublicRunLocation & {
+    entries: {
+      incident: number;
+      sourceDefinitionId: CardDefinitionId;
+      due: number;
+      paid: number;
+      meatDamage: number;
+    }[];
+  };
   /** Credits charged against the limit and the final loss are distinct.
    * serverId is the final run target, even after redirection. The upgrade
    * may already have left play by this point. */

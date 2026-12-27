@@ -1,0 +1,245 @@
+import { listPublicCardViews } from "@netgrid/cards/server";
+import { getPlayerView, hashState, replayEvents } from "@netgrid/engine";
+import type { GameState } from "@netgrid/shared";
+import { expect, it } from "vitest";
+import { basicInjectionRun, celeritineAutoInjectFixture } from "../../../../tests/cards/celeritine-auto-inject/fixture";
+import { boostRun } from "../../../../tests/cards/celeritine-booster/fixture";
+import { apply, choose, offer } from "../../../../tests/maintenance-window/switchyard/fixture";
+import { addRunnerHandCard } from "../../../../tests/cards/electronic-interference/fixture";
+import { addRezzedCorpRootForTest } from "../../../../packages/engine/src/test-fixtures/index-test-helpers";
+import { aubreyFixture, aubreyActivate, aubreyLaunch } from "../../../../tests/chrysalid-matrix/aubrey-apprentice-cowboy/fixture";
+import {
+  installRunnerHardwareForTest, installRunnerResourceForTest, keepOnlyCorpArchivesCards,
+  putCorpCardOnTopOfRd, toRunnerTurn, v192CardReleaseGame,
+} from "../../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { accessPresentationOwnsActionCue } from "../actions/access-presentation";
+import { publicChronicleCardDefinitionIds } from "./chronicle-public-card-ids";
+import { coalesceActionCues, cueOwnsAction, deriveEventPresentation, filterActionCues } from "../../app/action-cues";
+import { presentation } from "../../test-utils/chronicle-run-start";
+import { projectEngineEventToPublicEvent } from "../../../server/src/event-projection";
+import { spectatorEvent } from "../../../server/src/spectator-view";
+import { formatChronicleEffectItems } from "./chronicle";
+
+const cards = listPublicCardViews();
+const modes = ["simple", "medium", "full"] as const;
+
+function* repaymentViews(initial: GameState, result: GameState) {
+  const steps = result.eventLog.slice(initial.eventLog.length);
+  const replay = replayEvents(initial, steps);
+  expect(replay.ok).toBe(true);
+  expect(replay.actualFinalStateHash).toBe(hashState(result));
+  for (const side of ["corp", "runner", "observer"] as const) {
+    const read = (s: GameState) => side === "observer"
+      ? s.eventLog.slice(-steps.length).map(e => spectatorEvent(projectEngineEventToPublicEvent(e)))
+      : getPlayerView(s, side).publicEvents.slice(-steps.length);
+    const events = read(result);
+    expect(read(replay.state)).toEqual(events);
+    const end = events.at(-1)!;
+    for (const locale of ["de", "en", "fr"] as const) {
+      const ui = presentation(cards, locale, side);
+      const { cardPresentationsById: titles, translate: t } = ui;
+      function effects(group?: string) {
+        return formatChronicleEffectItems(end, side, titles, t,
+          { runGroupServerId: group ?? null }).filter(i => i.category === "run");
+      }
+      const cues = side === "observer" ? undefined : deriveEventPresentation({
+        viewerSide: side, events: [end], playerView: getPlayerView(result, side),
+        includeOwnCreditChanges: false, includeAutomaticEffectCues: true,
+        translate: t, contextByEventId: { [end.eventId]: { cardPresentationsById: titles, translate: t } },
+      }, { matchEnded: false, actionCuesEnabled: true }).cues;
+      const visible = cues && filterActionCues(coalesceActionCues(null, [], cues),
+        cue => !accessPresentationOwnsActionCue(cue.actionType)).queue.filter(cue => !cueOwnsAction(cue));
+      yield { ...ui, side, locale, events, end, titles, t, effects, visible };
+    }
+  }
+}
+
+it.each([false, true])("charges the limit before repayment and a possible bonus (booster %s)", booster => {
+  const f = celeritineAutoInjectFixture({ credits: 0, tags: 0, scored: false, installedCopies: 1 });
+  const initial = f.state;
+  addRezzedCorpRootForTest(initial, 124, "r1", "limit");
+  if (booster) {
+    addRunnerHandCard(initial, "extra-run-source", 335);
+    installRunnerHardwareForTest(initial, 335);
+  }
+  const start = booster ? boostRun(initial, f.boosterId, "r1") : basicInjectionRun(initial, "r1");
+  const declared = choose(start, "spend_3");
+  const accessed = apply(declared, offer(declared, "runner", a => a.type === "access_card"));
+  const ended = apply(accessed, offer(accessed, "runner", a => a.type === "decline_trash"));
+  expect(ended.runner.credits).toBe(0);
+  expect(ended.runner.grip.length).toBe(initial.runner.grip.length - (booster ? 2 : 0));
+  for (const { events, end, titles, t, effects, visible, render, show, side, locale } of repaymentViews(initial, ended)) {
+    const grouped = effects("r1");
+    const standalone = effects();
+    const sources = booster ? [124, 1197, 1277, 335] : [124, 1277];
+    expect(grouped.map(item => item.cardDefinitionId)).toEqual(sources);
+    expect(publicChronicleCardDefinitionIds(end)).toEqual(expect.arrayContaining(sources));
+    const receipt = end.publicPayload.runCreditRepayment!;
+    const last = { sourceDefinitionId: 1277, incident: Number(booster), due: 3, paid: 0, meatDamage: 0 };
+    expect(receipt).toEqual({ runId: start.run!.runId, serverId: "r1",
+      entries: booster ? [{ sourceDefinitionId: 1197, incident: 0, due: 6, paid: 6, meatDamage: 1 }, last] : [last] });
+    expect(end.publicPayload.runSpendLimitSettlement?.lostCredits).toBe(3);
+    const fort = t("server.remote") + " 1";
+    const payment = t("details.runCreditRepayment", { source: titles[1277]!.title, paid: 0, due: 3 });
+    expect(grouped[booster ? 2 : 1]!.title).toContain(payment);
+    expect(grouped[booster ? 2 : 1]!.title).toContain(t("details.runCreditRepaymentShort", { amount: 3 }));
+    expect(show(end).title).not.toContain(payment);
+    if (booster) expect(grouped[1]!.title).toContain(t("details.runCreditRepaymentDamage", { amount: 1 }));
+    expect(standalone[1]!.title).toContain(fort);
+    expect(effects("rd")).toEqual(standalone);
+    if (locale === "de")
+      expect(formatChronicleEffectItems(end, side, titles).filter(i => i.category === "run")).toEqual(standalone);
+    if (visible) {
+      expect(visible.map(c => c.title)).toEqual(standalone.map(item => item.title));
+      expect(visible.map(c => c.cardDefinitionId)).toEqual(sources);
+      expect(visible.every(c => !c.relatedCard && !c.sound)).toBe(true);
+    }
+    for (const mode of modes) {
+      const text = render(events, mode);
+      expect(text.split(fort), text).toHaveLength(2);
+      let before = text.length;
+      for (const item of grouped) {
+        expect(text.split(item.title), text).toHaveLength(2);
+        expect(text.indexOf(item.title), text).toBeLessThan(before);
+        before = text.indexOf(item.title);
+      }
+      expect(render([end], mode)).toContain(standalone[1]!.title);
+    }
+  }
+});
+
+it("keeps the payments of two copies distinct even if both payments look the same", () => {
+  const { state: initial, boosterId } = celeritineAutoInjectFixture({
+    credits: 2, tags: 3, copies: 2, installedCopies: 2,
+  });
+  const paid = choose(boostRun(initial, boosterId), "pay");
+  const first = choose(paid, "end");
+  const second = choose(basicInjectionRun(first), "end");
+  for (const { events, t, titles, visible, effects, render, locale } of repaymentViews(initial, first)) {
+    const items = effects("rd");
+    expect(items.map(i => i.cardDefinitionId)).toEqual([1197, 1277, 1277]);
+    expect(items[2]!.title).toContain(t("details.runCreditRepayment", { source: titles[1277]!.title, due: 3, paid: 2 }));
+    expect(items[2]!.title).toContain(t("details.runCreditRepaymentShort", { amount: 1 }));
+    if (locale === "de") expect(items[2]!.title).toContain("1 Credit war nicht verfügbar");
+    if (visible) expect(visible.map(c => c.title)).toEqual(effects().map(i => i.title));
+    for (const mode of modes) expect(render(events, mode)).toContain(items[2]!.title);
+  }
+  for (const { events, effects, visible, render } of repaymentViews(first, second)) {
+    const items = effects("rd");
+    expect(items).toHaveLength(2);
+    expect(items[0]!.title).toBe(items[1]!.title);
+    expect(items[0]!.id).not.toBe(items[1]!.id);
+    if (visible) expect(new Set(visible.map(c => c.cueId)).size).toBe(2);
+    for (const mode of modes) expect(render(events, mode).split(items[0]!.title)).toHaveLength(3);
+  }
+});
+
+it.each([false, true])("reports an immediate Archives repayment even to the acting player (booster %s)", booster => {
+  const { state, boosterId } = celeritineAutoInjectFixture({
+    credits: 0, tags: 0, scored: false, installedCopies: 1,
+  });
+  const result = booster ? boostRun(state, boosterId, "archives") : basicInjectionRun(state, "archives");
+  expect(result.run).toBeUndefined();
+  for (const { events, end, t, titles, render, show, effects, visible } of repaymentViews(state, result)) {
+    const source = titles[1277]!.title;
+    const advance = t("details.runCreditAdvance", { source, runNumber: 1, granted: 3, due: 3 }).replace(/\.$/u, "");
+    const payment = t("details.runCreditRepayment", { source, paid: 3, due: 3 }).replace(/\.$/u, "");
+    const title = show(end).title;
+    expect(title).toContain(advance);
+    expect(title).not.toContain(payment);
+    const paid = effects();
+    expect(paid.map(i => i.cardDefinitionId)).toEqual(booster ? [1197, 1277] : [1277]);
+    if (visible) expect(visible.map(c => c.title)).toEqual(paid.map(i => i.title));
+    for (const mode of modes) {
+      const text = render(events, mode);
+      expect(text.split(payment), text).toHaveLength(2);
+      expect(text.split(t("server.archives")), text).toHaveLength(2);
+      if (booster) {
+        const gain = t("details.compactGain", { amount: 6 });
+        expect(text, text).toContain(gain);
+        expect(text.indexOf(advance), text).toBeGreaterThan(text.indexOf(gain));
+        const first = t("details.runCreditRepayment", { source: titles[1197]!.title, paid: 6, due: 6 }).replace(/\.$/u, "");
+        expect(text.indexOf(first), text).toBeLessThan(text.indexOf(advance));
+        expect(text.indexOf(payment), text).toBeLessThan(text.indexOf(first));
+      }
+    }
+  }
+});
+
+it.each(["sequence", "pair"] as const)("finishes the %s before collecting the immediate Archives debt", kind => {
+  const aubrey = aubreyFixture();
+  const initial = kind === "sequence" ? toRunnerTurn(v192CardReleaseGame("native-chronicle-sequence")) : aubrey.state;
+  if (kind === "sequence") {
+    initial.runner.credits = 12;
+    addRunnerHandCard(initial, "private-pirate", 174);
+    keepOnlyCorpArchivesCards(initial, []);
+    putCorpCardOnTopOfRd(initial, 596);
+  }
+  addRunnerHandCard(initial, "extra", 1277);
+  installRunnerHardwareForTest(initial, 1277);
+  let result: GameState;
+  if (kind === "pair") {
+    const first = aubreyLaunch(aubreyActivate(aubrey));
+    result = aubreyLaunch(first);
+  } else {
+    result = apply(initial, offer(initial, "runner", a => a.type === "play_event" && a.source === "private-pirate"));
+    for (let i = 0; i < 24 && (result.run || result.runnerTurnFlags?.pendingSequences?.length); i++) {
+      result = apply(result, offer(result, result.activeSide, a =>
+        a.payload?.multiServerSuccessSequenceRun === true ||
+        ["steal_agenda", "access_card", "decline_rez", "decline_trash", "continue_run"].includes(a.type),
+      ));
+    }
+  }
+  for (const { events, end, t, titles, render, show, effects, visible } of repaymentViews(initial, result)) {
+    const p = end.publicPayload;
+    expect(p.runCreditRepayment?.runId).toBe(end.stateVersionAfter);
+    if (kind === "sequence") expect(p.fortSequenceResult?.stage).toBe("scored");
+    else expect(p.runnerEndRunPairCompleted).toBe(true);
+    const grouped = effects("archives");
+    const sources = kind === "sequence" ? [174, 1277] : [1277];
+    expect(grouped.map(item => item.cardDefinitionId)).toEqual(sources);
+    const paid = grouped.at(-1)!.title;
+    expect(paid).toContain(t("details.runCreditRepaymentDamage", { amount: 1 }));
+    expect(show(end).title).not.toContain(paid);
+    if (visible) expect(visible.map(c => c.title)).toEqual(effects().map(i => i.title));
+    for (const mode of modes) {
+      const text = render(events, mode);
+      // The second and third runs of the sequence have identical receipts.
+      expect(text.split(paid), text).toHaveLength(kind === "sequence" ? 3 : 2);
+      expect(render([end], mode).split(paid)).toHaveLength(2);
+      const outcome = kind === "sequence" ? grouped[0]!.title : titles[1058]!.title;
+      expect(text.indexOf(outcome), text).toBeGreaterThan(text.indexOf(paid));
+      expect(render([end], mode).split(t("server.archives")), text).toHaveLength(2);
+    }
+  }
+});
+
+it.each(["loss", "income"])("orders the immediate payment with a separate %s", kind => {
+  const { state } = celeritineAutoInjectFixture({
+    credits: 0, tags: kind === "loss" ? 1 : 0, scored: false, installedCopies: 1,
+  });
+  if (kind === "loss") addRezzedCorpRootForTest(state, 30, "archives", "street");
+  else {
+    addRunnerHandCard(state, "income", 378);
+    installRunnerResourceForTest(state, 378);
+  }
+  const result = basicInjectionRun(state, "archives");
+  expect(result.run).toBeUndefined();
+  expect(result.runner.credits).toBe(kind === "loss" ? 0 : 1);
+  for (const { events, end, t, titles, render, visible } of repaymentViews(state, result)) {
+    const payment = t("details.runCreditRepayment", { source: titles[1277]!.title, paid: 3, due: 3 });
+    const loss = t("event.runStartLoss", { source: titles[30]!.title, amount: 0 });
+    if (kind === "loss") {
+      expect(end.publicPayload.runStartLossApplied).toBe(0);
+      if (visible) expect(visible.map(c => c.cardDefinitionId)).toEqual([1277, 30]);
+    }
+    for (const mode of modes) {
+      const text = render(events, mode);
+      expect(text.split(payment), text).toHaveLength(2);
+      const other = kind === "loss" ? loss : titles[378]!.title;
+      expect(text.split(other), text).toHaveLength(2);
+      if (kind === "loss") expect(text.indexOf(other), text).toBeLessThan(text.indexOf(payment));
+      else expect(text.indexOf(other), text).toBeGreaterThan(text.indexOf(payment));
+    }
+  }
+});

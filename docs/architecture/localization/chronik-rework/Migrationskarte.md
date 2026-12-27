@@ -355,14 +355,39 @@ Zugriffsauswahl erhalten. Gegenproben mit 14, 622, 473 und 629 sowie
 wenn Aubreys zweiter Run den Zug abschließt, gehört die Abrechnung
 noch vor die erste Auszahlung der Korp (706).
 
-**Abhängigkeit zu 12.1, nächster Schritt 04a.12.4g.4d.** Bei 1277 und
-124 zuerst den Verlust aus der Ansage und danach die Rückzahlung des
-Vorschusses zeigen. `celeritineAutoInjectFixture` mit einem installierten
-Exemplar, 0 Credits, 0 Tags und `scored: false`, offenem 124 in Remote 1,
-Ansage 3 und Verzicht auf Trash ergibt im selben Ereignis 3 verlorene
-Credits und 0 von 3 zurückgezahlt. `event-supplements.ts` hängt die
-Rückzahlung bisher schon an die Hauptaktion, die ein Zugriffsfenster
-übernehmen kann. Zusammen mit 1197 und dem möglichen Schaden prüfen.
+**Vorschüsse am Runende (04a.12.4g.4d, 12.1).** Der Einzug in
+`run-end-credit-repayment.ts` meldet mit `runCreditRepayment` das
+abschließende Fort und für jeden Vorgang Quelle, fälligen und gezahlten
+Betrag sowie den tatsächlich ausgelösten Fleischschaden. Die Nummer
+`incident` stammt aus der Abrechnung vor der Sichtfilterung. Sie
+unterscheidet auch zwei gleich hohe Rückzahlungen derselben Karte.
+Private Instanzkennungen bleiben im Spielzustand. Die alte gemeinsame
+Summe und die kommaseparierte Quellenliste entfallen.
+
+In der Chronik und den Einzelhinweisen folgen die Zahlungen auf die
+Abrechnung einer Ausgabenansage und stehen vor einem Bonusangebot.
+Auch bei sofortigem Ende bleibt jede Rückzahlung ein eigener Hinweis,
+selbst wenn die eigene Hauptaktion ausgeblendet ist. Ergebnis der
+Fortfolge (174), Runpaar (1058) und Einkommen bei Erfolg (378) kommen
+vor dem Einzug. Bei einem sofort beendeten Run kann der startbedingte
+Verlust durch 30 erst danach verbucht werden. Das belegt die nach
+dem Vorschuss aufgelöste Abbuchung im selben Start- und Endereignis.
+Ein Gewinn aus dem ausgespielten Ereignis steht vor dem Vorschuss der
+Hardware, sofern der öffentliche Effekt vor dem zugehörigen Runstart lag.
+`chronicle-run-credit-repayment.test.tsx` prüft die Kombinationen aus
+1197, 1277, 124 und 335, ein leeres Archiv und zwei gleichartige Einzüge.
+Bei 0 Credits und einem installierten 1277 stehen nach der Ansage von 3
+und Verzicht auf Trash von 124 im selben Ereignis 3 verlorene Credits
+und 0 von 3 zurückgezahlt.
+
+**Schadensanzeige (04a.12.4g.4e, 10a).** Der gesonderte Schadenshinweis
+in `deriveDamageImpactCues` nennt beim selben Zugriff mit zusätzlichem
+Booster 1197 derzeit „Korp-Effekt“. Die Chronik weist den Schaden
+bereits der Rückzahlung zu. Den Hinweis und die Darstellung im
+Zugriffsfenster gegen eine und mehrere Quellen prüfen. Bei einem
+erfolgreichen Trace durch 440 oder 460 zusätzlich die noch offene
+Hardwarewahl von einem bereits eingetretenen Rückzahlungsschaden
+unterscheiden (Gegenprobe aus `per-card-followups.test.ts`).
 
 **Separate Regelfragen zu 124.** Bei Stellwerk mit einem möglichen
 ICE-Transfer zuerst die Ansage erzwingen. Nach der Ansage öffnet die

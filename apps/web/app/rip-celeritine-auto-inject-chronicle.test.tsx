@@ -91,14 +91,16 @@ it.each([
       expect(
         getPlayerView(once, side).publicEvents.at(-1)!.publicPayload,
       ).toMatchObject({
-        runRepaymentCreditsPaid: 3,
-        runRepaymentMeatDamage: 0,
+        runCreditRepayment: {
+          entries: [{ incident: 0, sourceDefinitionId: celeritineAutoInject, due: 3, paid: 3, meatDamage: 0 }],
+        },
       });
       expect(
         getPlayerView(ended, side).publicEvents.at(-1)!.publicPayload,
       ).toMatchObject({
-        runRepaymentCreditsPaid: 3,
-        runRepaymentMeatDamage: 1,
+        runCreditRepayment: {
+          entries: [{ incident: 0, sourceDefinitionId: celeritineAutoInject, due: 3, paid: 3, meatDamage: 1 }],
+        },
         damageCannotBePrevented: true,
       });
       const markup = renderToStaticMarkup(

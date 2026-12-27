@@ -172,9 +172,9 @@ it.each([
         expect(p).toMatchObject({
           runStartAdvanceGrantedCredits: 3,
           runStartAdvanceRepaymentDue: 3,
-          runRepaymentCreditsPaid: 3,
-          runRepaymentCreditsDue: 3,
-          runRepaymentCreditsShortfall: 0,
+          runCreditRepayment: {
+            entries: [{ incident: 0, sourceDefinitionId: 1277, due: 3, paid: 3, meatDamage: 0 }],
+          },
         });
       expect(start).toMatchObject({
         paidCredits: paid,
@@ -280,11 +280,6 @@ it.each([
                   granted: 3,
                   due: 3,
                 }),
-                phrase("runCreditRepayment", {
-                  source: cardPresentationsById[1277]!.title,
-                  due: 3,
-                  paid: 3,
-                }),
               ]
             : []),
           ...(archive ? [phrase("activatedRunCompleted")] : []),
@@ -307,14 +302,12 @@ it.each([
         });
         expect(normalize(otherGroup.title)).toBe(item);
         if (die === 3) expect(item).not.toContain(effect);
-        expect(
-          formatChronicleEffectItems(
-            final,
-            side,
-            cardPresentationsById,
-            translate,
-          ),
-        ).toEqual([]);
+        const followups = formatChronicleEffectItems(final, side, cardPresentationsById, translate);
+        expect(followups.map(i => i.cardDefinitionId)).toEqual(mode === "empty" ? [1277] : []);
+        if (mode === "empty") {
+          expect(followups[0]!.title).toContain(headingTarget);
+          expect(item).not.toContain(normalize(followups[0]!.title));
+        }
         if (locale === "de")
           verify(
             normalize(
@@ -323,14 +316,16 @@ it.each([
             ),
           );
         if (side !== "observer") {
-          const cue = deriveOpponentActionCues({
+          const cues = deriveOpponentActionCues({
             viewerSide: side,
             playerView: getPlayerView(after, side),
             events: [final],
             includeOwnActions: true,
             translate,
             contextByEventId: { [final.eventId]: ctx },
-          })[0]!;
+          });
+          const cue = cues[0]!;
+          if (mode === "empty") expect(cues.slice(1).map(c => c.title)).toEqual([followups[0]!.title]);
           verify(normalize(cue.title));
           expect(cue.title.split(headingTarget), cue.title).toHaveLength(2);
           expect(cue.sound).toBe(
@@ -379,6 +374,10 @@ it.each([
                   : "groupedCyberPsychosisContinues",
               { source: cardPresentationsById[1308]!.title, die },
             );
+          if (mode === "empty")
+            grouped.unshift(phrase("runCreditRepayment", {
+              source: cardPresentationsById[1277]!.title, due: 3, paid: 3,
+            }));
           verify(text, grouped);
         }
       }

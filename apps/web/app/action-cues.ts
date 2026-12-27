@@ -201,9 +201,9 @@ export type TurnStartAudioCue = {
   sound: ActionSoundKind;
 };
 
-function cueKey(side: Side, event: PublicGameEvent) {
+function cueKey(side: Side, event: PublicGameEvent, itemId?: string) {
   const { historyRevision, eventId } = publicEventIdentity(event);
-  return `${side}:${historyRevision}:${eventId}`;
+  return `${side}:${historyRevision}:${itemId ?? eventId}`;
 }
 
 export type CueDerivationInput = {
@@ -484,13 +484,15 @@ export function deriveOpponentActionCues(
     if (input.lastPresentedEventId != null && event.eventId <= input.lastPresentedEventId)
       return cues;
     const cards = input.contextByEventId?.[event.eventId]?.cardPresentationsById;
-    for (const { item, key, actionType } of runEndFollowups(event, cards, input.translate)) {
+    for (const { item, actionType } of runEndFollowups(event, cards, input.translate)) {
       cues.push({
-        cueId: `${cueKey(input.viewerSide, event)}:${key}`,
+        cueId: cueKey(input.viewerSide, event, item.id),
         eventId: event.eventId, viewerSide: input.viewerSide, source: "system",
         actorLabel: actorLabel(undefined, "system", input.translate), opponent: false,
         actionType, visibility: item.visibility, importance: item.importance,
-        title: item.title, cardDefinitionId: item.cardDefinitionId, cardTitle: item.cardTitle,
+        title: item.title,
+        ...(item.cardDefinitionId !== undefined ? { cardDefinitionId: item.cardDefinitionId } : {}),
+        ...(item.cardTitle !== undefined ? { cardTitle: item.cardTitle } : {}),
       });
     }
     return cues;

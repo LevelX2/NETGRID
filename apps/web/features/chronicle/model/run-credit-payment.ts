@@ -323,6 +323,8 @@ export function runStartLoss(event: PublicGameEvent) {
     sources,
     amount: lost,
     afterAdvance: p.runStartLossAfterAdvance === true,
+    afterRepayment: p.runStartLossAfterAdvance === true &&
+      p.runCreditRepayment?.runId === event.stateVersionAfter,
   };
 }
 

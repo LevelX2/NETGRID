@@ -1276,16 +1276,6 @@ export function applyPublicCardAbilityContext(
     ] as const)
       if (legalAction.payload[key] !== undefined)
         context[key] = legalAction.payload[key];
-  if (typeof legalAction.payload?.runRepaymentSourceDefinitionIds === "string")
-    for (const key of [
-      "runRepaymentSourceDefinitionIds",
-      "runRepaymentCreditsDue",
-      "runRepaymentCreditsPaid",
-      "runRepaymentCreditsShortfall",
-      "runRepaymentMeatDamage",
-    ] as const)
-      if (legalAction.payload[key] !== undefined)
-        context[key] = legalAction.payload[key];
   if (
     typeof legalAction.payload?.runnerHardwareCollateralSourceDefinitionId ===
       "number" &&

@@ -1,15 +1,18 @@
 import type { PublicGameEvent } from "@netgrid/shared";
 import { fortSequenceOutcome } from "./fort-sequence";
 import { runEndBonusOffer } from "./reserved-run-start";
+import { lossAfterRepayment, repaymentItems } from "./run-credit-repayment";
 import { runSpendLimitSettlement } from "./run-spend-limit";
 import type { ChronicleContext, ChronicleTranslate } from "./types";
 
 // One ordering for the timeline and live notices. A follow-up never owns
 // the underlying action, its sound or the decision shown in the access modal.
 const followups = [
-  ["fort_sequence_result", "fort-sequence-result", fortSequenceOutcome],
-  ["run_spend_limit_settlement", "run-spend-limit", runSpendLimitSettlement],
-  ["bonus_run_offer", "bonus-offer", runEndBonusOffer],
+  ["fort_sequence_result", fortSequenceOutcome],
+  ["run_spend_limit_settlement", runSpendLimitSettlement],
+  ["run_credit_repayment", repaymentItems],
+  ["run_start_loss_after_repayment", lossAfterRepayment],
+  ["bonus_run_offer", runEndBonusOffer],
 ] as const;
 
 export function isRunEndFollowup(actionType: string) {
@@ -22,8 +25,9 @@ export function runEndFollowups(
   translate?: ChronicleTranslate,
   groupServerId?: string | null,
 ) {
-  return followups.flatMap(([actionType, key, present]) => {
-    const item = present(event, cards, translate, groupServerId);
-    return item ? [{ actionType, key, item }] : [];
+  return followups.flatMap(([actionType, present]) => {
+    const result = present(event, cards, translate, groupServerId);
+    const items = !result ? [] : Array.isArray(result) ? result : [result];
+    return items.map(item => ({ actionType, item }));
   });
 }

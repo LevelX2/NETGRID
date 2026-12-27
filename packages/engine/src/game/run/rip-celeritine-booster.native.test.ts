@@ -69,11 +69,9 @@ it("puts six normal credits in the bank and collects all six even when immediate
   expect(ended.runner.coreDamage).toBe(f.state.runner.coreDamage);
   for (const side of ["runner", "corp"] as const)
     expect(receipt(ended, side)).toMatchObject({
-      runRepaymentSourceDefinitionIds: String(celeritineBooster),
-      runRepaymentCreditsDue: 6,
-      runRepaymentCreditsPaid: 6,
-      runRepaymentCreditsShortfall: 0,
-      runRepaymentMeatDamage: 1,
+      runCreditRepayment: {
+        entries: [{ incident: 0, sourceDefinitionId: celeritineBooster, due: 6, paid: 6, meatDamage: 1 }],
+      },
       damageCannotBePrevented: true,
     });
   verify(f.state, ended);
@@ -97,10 +95,12 @@ it.each([
     expect(ended.runner.credits).toBe(balance);
     expect(ended.runner.grip.length).toBe(first.runner.grip.length - 1);
     expect(receipt(ended, "corp")).toMatchObject({
-      runRepaymentCreditsDue: 6,
-      runRepaymentCreditsPaid: paid,
-      runRepaymentCreditsShortfall: short,
+      runCreditRepayment: {
+        entries: [{ incident: 0, sourceDefinitionId: celeritineBooster, due: 6, paid, meatDamage: 1 }],
+      },
     });
+    const [payment] = receipt(ended, "corp").runCreditRepayment!.entries;
+    expect(payment!.due - payment!.paid).toBe(short);
     const subsequent = apply(ended, "runner", (a) => a.type === "gain_credit");
     expect(subsequent.runner.credits).toBe(balance + 1);
     verify(f.state, subsequent);
@@ -114,9 +114,9 @@ it("also settles a genuinely successful Archives run with no card to access", ()
   expect(ended.runner.credits).toBe(2);
   expect(ended.runner.grip.length).toBe(f.state.runner.grip.length - 2);
   expect(receipt(ended, "runner")).toMatchObject({
-    runRepaymentCreditsDue: 6,
-    runRepaymentCreditsPaid: 6,
-    runRepaymentMeatDamage: 1,
+    runCreditRepayment: {
+      entries: [{ incident: 0, sourceDefinitionId: celeritineBooster, due: 6, paid: 6, meatDamage: 1 }],
+    },
   });
   verify(f.state, ended);
 });
@@ -132,8 +132,9 @@ it("still collects the six credits before unavoidable damage flatlines an empty 
   expect(ended.runner.credits).toBe(0);
   expect(ended.winner).toBe("corp");
   expect(receipt(ended, "corp")).toMatchObject({
-    runRepaymentCreditsPaid: 6,
-    runRepaymentMeatDamage: 1,
+    runCreditRepayment: {
+      entries: [{ incident: 0, sourceDefinitionId: celeritineBooster, due: 6, paid: 6, meatDamage: 1 }],
+    },
     flatline: true,
   });
   verify(f.state, ended);

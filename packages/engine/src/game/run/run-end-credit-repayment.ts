@@ -1,6 +1,16 @@
-import type { LegalAction } from "@netgrid/shared";
+import type { GameState, LegalAction, PublicEventPayload } from "@netgrid/shared";
 import { loseRunnerCredits } from "../state/economy-mutation";
 import type { ActiveRun, RunEndCleanupHost } from "./run-end-cleanup-contracts";
+
+type Receipt = NonNullable<PublicEventPayload["runCreditRepayment"]>;
+
+// Some run endings resume on a different action. Bind the receipt to
+// the same transition state that buildEvent projects, including those exits.
+const repayments = new WeakMap<GameState, Receipt>();
+export function publicRunCreditRepayment(state: GameState) {
+  const receipt = repayments.get(state);
+  return receipt && { runCreditRepayment: receipt };
+}
 
 /** Repay the printed debt out of liquid credits after the run, never from a run-restricted pool. */
 export function settleRunnerRunCreditRepayments(
@@ -11,8 +21,7 @@ export function settleRunnerRunCreditRepayments(
   const obligations = run.runnerCreditRepaymentsAtRunEnd;
   if (!obligations?.length) return;
   delete run.runnerCreditRepaymentsAtRunEnd;
-  let due = 0;
-  let repaid = 0;
+  const entries: Receipt["entries"] = [];
   let damage = 0;
   let discarded = 0;
   let flatline = false;
@@ -30,8 +39,8 @@ export function settleRunnerRunCreditRepayments(
 
     const available = host.state.runner.credits;
     loseRunnerCredits(host.state, entry.credits);
-    due += entry.credits;
-    repaid += available - host.state.runner.credits;
+    const paid = available - host.state.runner.credits;
+    let meatDamage = 0;
     if (entry.unpreventableMeatDamage && !host.state.winner) {
       if (!host.damage.dealUnpreventableRunRepaymentMeatDamage)
         throw Error("run_end_repayment_damage_owner_missing");
@@ -41,21 +50,17 @@ export function settleRunnerRunCreditRepayments(
         incident,
         entry.unpreventableMeatDamage,
       );
-      damage += summary.amount;
+      meatDamage = summary.amount;
+      damage += meatDamage;
       discarded += summary.cardsTrashed;
       flatline ||= summary.flatline;
     }
+    entries.push({ incident, sourceDefinitionId: entry.sourceDefinitionId, due: entry.credits, paid, meatDamage });
   }
+  repayments.set(host.state, { runId: run.runId, serverId: run.attackedServerId, entries });
   if (action) {
     action.payload = {
       ...action.payload,
-      runRepaymentSourceDefinitionIds: obligations
-        .map((entry) => entry.sourceDefinitionId)
-        .join(","),
-      runRepaymentCreditsDue: due,
-      runRepaymentCreditsPaid: repaid,
-      runRepaymentCreditsShortfall: due - repaid,
-      runRepaymentMeatDamage: damage,
       runnerCreditsAfter: host.state.runner.credits,
       ...(damage > 0
         ? {
