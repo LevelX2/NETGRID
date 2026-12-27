@@ -364,6 +364,8 @@ Speicherbedarf: Pooldaten bestehen im Wesentlichen aus IDs, Mengen, Profil-/Prod
 
 ## 7. Technische Umsetzung und Wiederverwendung
 
+Der gesondert freigegebene Implementierungsschnitt S1 ist in [Sealed-Generator und Profilvertrag](sealed-generator-s1.md) beschrieben. Die weiteren Schnittstellen hier bleiben Konzept für S2–S5.
+
 | Vorhandene Komponente (Referenzcommit) | Wiederverwendung / Änderung |
 |---|---|
 | `packages/cards/src/server/index.ts`, `projections.ts`, `sets/` | `listPublicCardViews()` liefert `printings[].setId/rarity/printingId`, ID, Seite, Kartentyp, numerische Werte. Registry-Supportstatus heranziehen. Keine zweite Kartendatenbank. |

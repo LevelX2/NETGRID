@@ -95,6 +95,7 @@ const PLAY_MODES: readonly PlayMode[] = [
 
 export function MatchStartChoiceSections({
   practice = false,
+  sealed = false,
   aiVsAiOpen = true,
   rulesFormatId,
   onRulesFormat,
@@ -112,6 +113,7 @@ export function MatchStartChoiceSections({
   onRulesFormat(format: RulesFormatId): void;
   playMode: PlayMode;
   practice?: boolean;
+  sealed?: boolean;
   aiVsAiOpen?: boolean;
   matchFormat: MatchFormatSelection;
   seriesGamesPlanned: MatchStartSeriesGames;
@@ -244,7 +246,12 @@ export function MatchStartChoiceSections({
             }
             data-testid="rules-format-select"
           >
-            {RULES_FORMAT_IDS.map((id) => (
+            {(sealed
+              ? RULES_FORMAT_IDS.filter(
+                  (id) => id === "unlimited" || id === rulesFormatId,
+                )
+              : RULES_FORMAT_IDS
+            ).map((id) => (
               <option key={id} value={id}>
                 {RULES_FORMAT_PRESENTATION[id].symbol ===
                 RULES_FORMAT_PRESENTATION[id].name
@@ -254,19 +261,21 @@ export function MatchStartChoiceSections({
             ))}
           </select>
         </label>
-        <section className="matchStartCardPool" aria-label={t("cardPool")}>
-          <p>{t("cardPool")}</p>
-          <CardSetPicker
-            variant="compact"
-            selection={Object.fromEntries(
-              matchCardPoolSetIds(matchCardPool).map((id) => [id, true]),
-            )}
-            testIdPrefix="match-card-pool"
-            onSelectionChange={(selection) =>
-              onMatchCardPool(matchCardPoolFromSelection(selection))
-            }
-          />
-        </section>
+        {!sealed ? (
+          <section className="matchStartCardPool" aria-label={t("cardPool")}>
+            <p>{t("cardPool")}</p>
+            <CardSetPicker
+              variant="compact"
+              selection={Object.fromEntries(
+                matchCardPoolSetIds(matchCardPool).map((id) => [id, true]),
+              )}
+              testIdPrefix="match-card-pool"
+              onSelectionChange={(selection) =>
+                onMatchCardPool(matchCardPoolFromSelection(selection))
+              }
+            />
+          </section>
+        ) : null}
       </div>
     </>
   );

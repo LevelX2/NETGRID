@@ -202,6 +202,7 @@ export function DeckEditorPanel({
   onExport,
   onImportText,
   onImport,
+  sealedContext,
   standardDecks = [],
   standardDeckCatalogPhase = "ready",
   standardDeckCatalogRefreshing = false,
@@ -245,6 +246,14 @@ export function DeckEditorPanel({
   onExport(): void;
   onImportText(value: string): void;
   onImport(): void;
+  sealedContext?: {
+    requiredSides: readonly Side[];
+    origins: Readonly<
+      Record<number, { quantity: number; booster: number; vital: number }>
+    >;
+    registerDisabled: boolean;
+    deleteDisabled?: boolean;
+  };
   standardDecks?: StandardDeck[];
   standardDeckCatalogPhase?: "loading" | "ready" | "error";
   standardDeckCatalogRefreshing?: boolean;
@@ -337,18 +346,22 @@ export function DeckEditorPanel({
   const selectedDeck = standardPreviewActive
     ? standardPreviewDraft
     : personalSelectedDeck;
-  const previewName = standardPreviewActive && standardDeckPreview
-    ? standardDeckName(standardDeckPreview.standardDeckId, locale)
-    : undefined;
-  const formatComparison = useDeckFormatReports([
-    ...localDecks,
-    ...(selectedDeck ? [selectedDeck] : []),
-  ]);
+  const previewName =
+    standardPreviewActive && standardDeckPreview
+      ? standardDeckName(standardDeckPreview.standardDeckId, locale)
+      : undefined;
+  const formatComparison = useDeckFormatReports(
+    sealedContext
+      ? []
+      : [...localDecks, ...(selectedDeck ? [selectedDeck] : [])],
+  );
   const selectedFormatReports = selectedDeck
     ? formatComparison.reportsFor(selectedDeck)
     : undefined;
   const copyFillTarget =
-    selectedDeck && isRulesFormatId(selectedDeck.formatProfileId)
+    !sealedContext &&
+    selectedDeck &&
+    isRulesFormatId(selectedDeck.formatProfileId)
       ? deckCopyLimit(
           classicFormatProfile(selectedDeck.formatProfileId),
           selectedDeck.cards.reduce((sum, entry) => sum + entry.quantity, 0),
@@ -365,7 +378,12 @@ export function DeckEditorPanel({
     onUpdatePersonalDeck(deck);
   };
   const onUpdateQuantity = (cardId: CardDefinitionId, quantity: number) => {
-    if (standardPreviewActive) return;
+    if (
+      standardPreviewActive ||
+      (sealedContext &&
+        quantity > (sealedContext.origins[cardId]?.quantity ?? 0))
+    )
+      return;
     onUpdatePersonalQuantity(cardId, quantity);
   };
   const totalCards =
@@ -474,7 +492,9 @@ export function DeckEditorPanel({
       : purposeT(`shortClasses.${selectedPurpose.primaryClass}`)
     : undefined;
   const copySuggestion = (deck: StandardDeck) =>
-    t("copySuggestion", { name: standardDeckName(deck.standardDeckId, locale) });
+    t("copySuggestion", {
+      name: standardDeckName(deck.standardDeckId, locale),
+    });
   const standardCopyName =
     editedCopyName ??
     (selectedStandardCopy ? copySuggestion(selectedStandardCopy) : "");
@@ -846,6 +866,7 @@ export function DeckEditorPanel({
     onSelectDeck(candidates[0]?.deckId ?? "");
   };
   const createBlankDeck = (side: Side) => {
+    if (sealedContext && !sealedContext.requiredSides.includes(side)) return;
     changeFilters({ deckSide: side });
     onCreateEmpty(side);
   };
@@ -1450,9 +1471,13 @@ export function DeckEditorPanel({
       return;
     }
   };
-  const deckSets = selectedDeck && catalogStatus === "ready" ? (
-    <DeckSetSummary cards={selectedDeck.cards} cardDetailsById={cardDetailsById} />
-  ) : null;
+  const deckSets =
+    selectedDeck && catalogStatus === "ready" ? (
+      <DeckSetSummary
+        cards={selectedDeck.cards}
+        cardDetailsById={cardDetailsById}
+      />
+    ) : null;
   const deckIconPicker =
     selectedDeck && !standardPreviewActive ? (
       <DeckIconPicker
@@ -1502,7 +1527,11 @@ export function DeckEditorPanel({
             <button
               className="button deckRunner"
               onClick={() => createBlankDeck("runner")}
-              disabled={!libraryReady}
+              disabled={
+                !libraryReady ||
+                (sealedContext !== undefined &&
+                  !sealedContext.requiredSides.includes("runner"))
+              }
             >
               <Plus size={15} />
               {t("newRunnerDeck")}
@@ -1510,7 +1539,11 @@ export function DeckEditorPanel({
             <button
               className="button deckCorp"
               onClick={() => createBlankDeck("corp")}
-              disabled={!libraryReady}
+              disabled={
+                !libraryReady ||
+                (sealedContext !== undefined &&
+                  !sealedContext.requiredSides.includes("corp"))
+              }
             >
               <Plus size={15} />
               {t("newCorpDeck")}
@@ -1622,9 +1655,7 @@ export function DeckEditorPanel({
                   {t("copyName")}
                   <input
                     value={standardCopyName}
-                    onChange={(event) =>
-                      setEditedCopyName(event.target.value)
-                    }
+                    onChange={(event) => setEditedCopyName(event.target.value)}
                   />
                 </label>
               </div>
@@ -1820,6 +1851,9 @@ export function DeckEditorPanel({
                         card={previewCard}
                         detail={previewCard}
                         quantity={previewQuantity}
+                        poolOrigin={
+                          sealedContext?.origins[previewCard.catalogCardId]
+                        }
                         onAdd={() =>
                           onUpdateQuantity(
                             previewCard.catalogCardId,
@@ -2060,10 +2094,19 @@ export function DeckEditorPanel({
                           key={card.catalogCardId}
                           overlapped={index >= tableLibraryColumnCount}
                           quantity={deckQuantities.get(card.catalogCardId) ?? 0}
+                          poolOrigin={
+                            sealedContext?.origins[card.catalogCardId]
+                          }
                           selected={
                             previewCard?.catalogCardId === card.catalogCardId
                           }
-                          readOnly={standardPreviewActive}
+                          readOnly={
+                            standardPreviewActive ||
+                            (sealedContext !== undefined &&
+                              (deckQuantities.get(card.catalogCardId) ?? 0) >=
+                                (sealedContext.origins[card.catalogCardId]
+                                  ?.quantity ?? 0))
+                          }
                           stackIndex={index + 1}
                           onSelect={() => setPreviewCardId(card.catalogCardId)}
                         />
@@ -2073,6 +2116,9 @@ export function DeckEditorPanel({
                           detail={card}
                           key={card.catalogCardId}
                           quantity={deckQuantities.get(card.catalogCardId) ?? 0}
+                          poolOrigin={
+                            sealedContext?.origins[card.catalogCardId]
+                          }
                           selected={
                             previewCard?.catalogCardId === card.catalogCardId
                           }
@@ -2183,36 +2229,40 @@ export function DeckEditorPanel({
                       ) : null}
                     </section>
                   )}
-                  <DeckFormatReview
-                    {...(selectedFormatReports
-                      ? { reports: selectedFormatReports }
-                      : {})}
-                    preferred={selectedDeck.formatProfileId}
-                    {...(formatComparison.error
-                      ? { error: formatComparison.error }
-                      : {})}
-                    {...(!standardPreviewActive
-                      ? {
-                          onPreferred: (
-                            id: import("@netgrid/shared").RulesFormatId,
-                          ) =>
-                            onUpdateDeck({
-                              ...selectedDeck,
-                              ...classicDeckPreference(id),
-                            }),
-                        }
-                      : {})}
-                  />
-                  {!standardPreviewActive ? (
+                  {!sealedContext ? (
+                    <DeckFormatReview
+                      {...(selectedFormatReports
+                        ? { reports: selectedFormatReports }
+                        : {})}
+                      preferred={selectedDeck.formatProfileId}
+                      {...(formatComparison.error
+                        ? { error: formatComparison.error }
+                        : {})}
+                      {...(!standardPreviewActive
+                        ? {
+                            onPreferred: (
+                              id: import("@netgrid/shared").RulesFormatId,
+                            ) =>
+                              onUpdateDeck({
+                                ...selectedDeck,
+                                ...classicDeckPreference(id),
+                              }),
+                          }
+                        : {})}
+                    />
+                  ) : null}
+                  {!standardPreviewActive && !sealedContext ? (
                     <DeckPerformanceButton
                       id={selectedDeck.deckId}
                       key={selectedDeck.deckId}
                     />
                   ) : null}
-                  <DeckStrategyProfilePanel
-                    deck={selectedDeck}
-                    cardCount={totalCards}
-                  />
+                  {!sealedContext ? (
+                    <DeckStrategyProfilePanel
+                      deck={selectedDeck}
+                      cardCount={totalCards}
+                    />
+                  ) : null}
                   {deckEditorMode === "table" && tableLayout ? (
                     <DeckTableBoard
                       copyFillTarget={copyFillTarget}
@@ -2313,6 +2363,9 @@ export function DeckEditorPanel({
                                     : undefined
                                 }
                                 quantity={row.entry.quantity}
+                                poolOrigin={
+                                  sealedContext?.origins[row.entry.cardId]
+                                }
                                 selected={
                                   previewCard?.catalogCardId ===
                                   row.entry.cardId
@@ -2359,20 +2412,27 @@ export function DeckEditorPanel({
                           <Save size={15} />
                           {t("save")}
                         </button>
-                        <button className="button primary" onClick={onValidate}>
-                          <Check size={15} />
-                          {t("validate")}
-                        </button>
+                        {!sealedContext ? (
+                          <button
+                            className="button primary"
+                            onClick={onValidate}
+                          >
+                            <Check size={15} />
+                            {t("validate")}
+                          </button>
+                        ) : null}
                         <button
                           className="button"
                           onClick={onUseForMatch}
                           disabled={
-                            !selectedFormatReports?.some(
-                              (report) =>
-                                report.rulesFormatId ===
-                                  selectedDeck.formatProfileId &&
-                                report.playable,
-                            )
+                            sealedContext
+                              ? sealedContext.registerDisabled
+                              : !selectedFormatReports?.some(
+                                  (report) =>
+                                    report.rulesFormatId ===
+                                      selectedDeck.formatProfileId &&
+                                    report.playable,
+                                )
                           }
                         >
                           <Play size={15} />
@@ -2393,7 +2453,9 @@ export function DeckEditorPanel({
                         <button
                           className="button"
                           onClick={onDelete}
-                          disabled={!libraryReady}
+                          disabled={
+                            !libraryReady || sealedContext?.deleteDisabled
+                          }
                         >
                           <Trash2 size={15} />
                           {t("delete")}

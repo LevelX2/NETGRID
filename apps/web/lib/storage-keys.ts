@@ -30,3 +30,6 @@ export const AI_DECISION_DEBUG_DISCLOSURE_STORAGE_KEY =
 export const COLOR_SCHEME_STORAGE_KEY = "netgrid-color-scheme";
 export const DISPLAY_NAME_STORAGE_KEY = "netgrid.displayName";
 export const PROFILE_SECTIONS_STORAGE_KEY = "netgrid.profileSections.v1";
+
+export const SEALED_PENDING_REQUEST_STORAGE_KEY =
+  "netgrid.sealedPendingRequest.v1";

@@ -41,7 +41,10 @@ import { useBoardCardStyles } from "../features/game-board/useBoardCardStyles";
 import { useBoardChoices } from "../features/game-board/useBoardChoices";
 import { useMatchLists } from "../features/games/useMatchLists";
 import { matchEntry } from "../features/match-session/match-entry";
-import { bindHumanAction, humanOfferKey } from "../features/match-session/human-action";
+import {
+  bindHumanAction,
+  humanOfferKey,
+} from "../features/match-session/human-action";
 import { matchLifecycle } from "../features/match-session/match-lifecycle";
 import { applyMatchMessage } from "../features/match-session/match-messages";
 import { AiFailureDialog } from "../features/match-session/AiFailureDialog";
@@ -54,6 +57,9 @@ import { useMatchPresentation } from "../features/match-session/useMatchPresenta
 import { openSeatReplay } from "../features/replay/replay-seat";
 import { usePlayerSession } from "../features/match-session/usePlayerSession";
 import { SessionStorageNotice } from "../features/match-session/SessionStorageNotice";
+import { SealedStartPanel } from "../features/match-start/SealedStartPanel";
+import { SealedDeckEditor } from "../features/decks/SealedDeckEditor";
+import type { SealedSessionView } from "@netgrid/decks";
 import { MatchSetup } from "../features/match-start/MatchSetup";
 import { useMatchSetup } from "../features/match-start/useMatchSetup";
 import { useMatchSetupPreferences } from "../features/match-start/useMatchSetupPreferences";
@@ -130,7 +136,11 @@ import {
   splitLegalActions,
   type ActionContext,
 } from "./action-board-ui";
-import { cueOwnsAction, filterActionCues, type ActionCuePresentation } from "./action-cues";
+import {
+  cueOwnsAction,
+  filterActionCues,
+  type ActionCuePresentation,
+} from "./action-cues";
 
 import { isHumanVsAiMatchMode } from "./match-deck-details";
 import { boardOverlayVisibility } from "./match-overlay-presentation";
@@ -404,6 +414,7 @@ function GamePage({
   const errorT = useTranslations("Errors");
   const noticeT = useTranslations("Notices");
   const deckIssueT = useTranslations("Decks.issues");
+  const sealedT = useTranslations("Sealed");
   const deckValidationT = useTranslations("Decks.validation");
 
   const chronicleT = useTranslations("Chronicle");
@@ -417,6 +428,22 @@ function GamePage({
     );
   const [selectedEntryTab, setEntryTab] = useState<EntryTab>();
   const accountId = accountSession.account?.accountId;
+  const [deckAcquisition, setDeckAcquisition] = useState<
+    "constructed" | "sealed"
+  >("constructed");
+  const [sealedDirty, setSealedDirty] = useState(false);
+  const [sealedEditor, setSealedEditor] = useState<{
+    accountId: string;
+    session: SealedSessionView;
+  }>();
+  const ownSealedEditor =
+    sealedEditor?.accountId === accountId && accountId
+      ? sealedEditor
+      : undefined;
+  useEffect(() => {
+    setSealedEditor(undefined);
+    setSealedDirty(false);
+  }, [accountId]);
   useEffect(() => {
     if (accountId) {
       setEntryTab((tab) => (tab === "account" ? undefined : tab));
@@ -2110,7 +2137,8 @@ function GamePage({
       filterActionCues(
         presentation,
         (cue) =>
-          !cueOwnsAction(cue) || Boolean(cue.traceTagOutcome) ||
+          !cueOwnsAction(cue) ||
+          Boolean(cue.traceTagOutcome) ||
           (cue.eventId !== outcomeEventId &&
             cue.cardDefinitionId !== sourceDefinitionId),
       ),
@@ -3047,10 +3075,12 @@ function GamePage({
     return (
       <WorkspaceReloadContext.Provider
         value={{
-          hasUnsavedDecks: localDecks.some(
-            (deck) =>
-              savedDeckFingerprints[deck.deckId] !== deckFingerprint(deck),
-          ),
+          hasUnsavedDecks:
+            (Boolean(ownSealedEditor) && sealedDirty) ||
+            localDecks.some(
+              (deck) =>
+                savedDeckFingerprints[deck.deckId] !== deckFingerprint(deck),
+            ),
         }}
       >
         <BoardLayoutContext.Provider value={{ ...boardLayout, playerBars }}>
@@ -3361,7 +3391,18 @@ function GamePage({
         backgroundStyle={backgroundStyle}
         practiceStatus={practiceStatus}
         entryTab={entryTab}
-        onTab={setEntryTab}
+        onTab={(tab) => {
+          if (
+            ownSealedEditor &&
+            sealedDirty &&
+            entryTab === "decks" &&
+            tab !== "decks"
+          ) {
+            setNotice(sealedT("draftUnsaved"));
+            return;
+          }
+          setEntryTab(tab);
+        }}
         accountActive={Boolean(accountSession.account)}
         accountName={accountSession.account?.displayName}
         menuLogout={
@@ -3452,6 +3493,30 @@ function GamePage({
               }
               host={
                 <MatchHostConsole
+                  acquisition={deckAcquisition}
+                  onAcquisition={(value) => {
+                    setDeckAcquisition(value);
+                    if (value === "sealed") setRulesFormatId("unlimited");
+                  }}
+                  sealedPanel={
+                    <SealedStartPanel
+                      key={accountId ?? "guest"}
+                      accountId={accountId}
+                      csrf={accountSession.csrfToken}
+                      allowed={
+                        playMode === "human_vs_ai" &&
+                        !betaAccess.newMatchBlocked
+                      }
+                      format={rulesFormatId}
+                      initialSide={humanAiSideSelection}
+                      swap={effectiveStartMatchFormat === "two_game_side_swap"}
+                      onOpen={(view) => {
+                        if (!accountId) return;
+                        setSealedEditor({ accountId, session: view });
+                        setEntryTab("decks");
+                      }}
+                    />
+                  }
                   practice={practice}
                   {...participantProps}
                   entryPending={matchEntryPending?.kind ?? null}
@@ -3611,7 +3676,35 @@ function GamePage({
               deckUsageStatus={catalogDeckUsageStatus}
             />
           ),
-          decks: (
+          decks: ownSealedEditor ? (
+            <SealedDeckEditor
+              key={`${ownSealedEditor.accountId}/${ownSealedEditor.session.sessionId}`}
+              initial={ownSealedEditor.session}
+              csrf={accountSession.csrfToken}
+              playableCards={deckCatalogCards.filter((card) =>
+                catalogCardAllowedForDeckEditor(card, null),
+              )}
+              cardDetailsById={deckCatalogDetailsById}
+              catalogStatus={deckCatalogStatus}
+              onRetryCatalog={retryDeckCatalog}
+              onDirtyChange={setSealedDirty}
+              onSessionChange={(view) =>
+                setSealedEditor((previous) =>
+                  previous &&
+                  previous.accountId === accountId &&
+                  previous.session.sessionId === view.sessionId
+                    ? { ...previous, session: view }
+                    : previous,
+                )
+              }
+              onReturn={() => {
+                setSealedDirty(false);
+                setSealedEditor(undefined);
+                setDeckAcquisition("sealed");
+                setEntryTab("play");
+              }}
+            />
+          ) : (
             <DeckEditorPanel
               {...deckEditorPanelProps}
               onUseForMatch={useValidatedDeckForMatch}
