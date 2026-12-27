@@ -58,7 +58,9 @@ export function corpStrategy(facts: Facts, damage: FlatlinePaths) {
         (cost) =>
           cost.kind === "advancement_counter" && cost.source === "source",
       ) &&
-      transfer.some((t) => t.cardId === s.cardId),
+      transfer.some(
+        (t) => t.cardId === s.cardId && t.effect.source === "source_card",
+      ),
   );
   const obligations = cards.flatMap((c) =>
     c.mechanics.debt
@@ -142,19 +144,27 @@ export function corpStrategy(facts: Facts, damage: FlatlinePaths) {
     role(stops, "protect_scoring_fort", "install", "reserve_rez_credits");
     for (const m of markers)
       role([m], "add_markers", m.window.use, "pay_cost", "eligible_target");
-    role(
-      transfer,
-      "reserve_markers",
-      "reserve",
-      "do_not_cash_out_same_counter",
-    );
-    role(
-      transfer,
-      "move_stored_markers",
-      "activate",
-      "available_counters",
-      "eligible_target",
-    );
+    for (const t of transfer) {
+      // An operation selects a donor. Only a bank that actually pays out
+      // its own counters has a competing use for those same counters.
+      if (t.effect.source === "source_card")
+        role(
+          [t],
+          "reserve_markers",
+          "reserve",
+          cashOut.some((c) => c.cardId === t.cardId)
+            ? "do_not_cash_out_same_counter"
+            : "retain_source_counters",
+        );
+      role(
+        [t],
+        "move_stored_markers",
+        t.window.use,
+        t.effect.source === "source_card" ? "source_counters" : "choose_donor",
+        "available_counters",
+        "eligible_target",
+      );
+    }
     role(actions, "accelerate_scoring", "play", "net_gain_after_play");
   }
   role(

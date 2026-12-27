@@ -94,6 +94,75 @@ function corp(id: string) {
 }
 
 describe("FB-03 open controls", () => {
+  it("binds transfer use, donor, destination and payout to the actual source, including copies", () => {
+    const groups = { operation: 0, bank: 0, both: 0 };
+    for (const d of catalog.decks) {
+      if (d.status !== "active" || d.side !== "corp") continue;
+      const operation = d.cards.some((c) => c.cardId === 503);
+      const bank = d.cards.some((c) => c.cardId === 559);
+      if (!operation && !bank) continue;
+      groups[operation && bank ? "both" : operation ? "operation" : "bank"]++;
+      const format = d.formatProfileId;
+      if (!isRulesFormatId(format)) throw Error(format);
+      const deck: EditableDeck = {
+        ...d,
+        side: d.side,
+        deckVersion: d.version,
+        deckId: d.standardDeckId,
+        createdAt: catalog.curatedAt,
+        updatedAt: catalog.curatedAt,
+      };
+      function analyze(list: EditableDeck, context: FirstBloodRules) {
+        const result = analyzeFirstBlood(list, context);
+        if (result.status !== "ready") throw Error(list.name);
+        const r = deriveFirstBloodPaths(result.profile);
+        if (r.side !== "corp") throw Error("expected corp");
+        return r;
+      }
+      const context = {
+        format,
+        pool: null,
+        traceRules: null,
+        agendaPointsToWin: 7,
+      };
+      const r = analyze(deck, context);
+      expect(
+        analyze(
+          {
+            ...deck,
+            deckId: "own",
+            name: "My copy",
+            cards: [...deck.cards].reverse(),
+          },
+          context,
+        ),
+      ).toEqual(r);
+      for (const id of [503, 559]) {
+        if (!deck.cards.some((c) => c.cardId === id)) continue;
+        const source = id === 503 ? "chosen_card" : "source_card";
+        const use = id === 503 ? "play" : "activate";
+        expect(r.scoring.transfer.find((t) => t.cardId === id)).toMatchObject({
+          window: { use },
+          effect: {
+            source,
+            target: "chosen_installed_advanceable_card",
+            maxAmount: id === 503 ? 3 : "all",
+          },
+        });
+        const uses = r.strategy.cards.find((c) => c.cardId === id)!.uses;
+        expect(
+          uses.filter((u) => u.purpose === "move_stored_markers"),
+        ).toMatchObject([{ use }]);
+        expect(uses.some((u) => u.purpose === "cash_out_marker")).toBe(
+          id === 559,
+        );
+        expect(
+          uses.some((u) => u.needs.includes("do_not_cash_out_same_counter")),
+        ).toBe(id === 559);
+      }
+    }
+    expect(groups).toEqual({ operation: 2, bank: 8, both: 3 });
+  });
   it("binds every open list, keeps copies identical and allows unresolved uses", () => {
     expect(refs.cases).toHaveLength(39);
     for (const { id } of refs.cases) {

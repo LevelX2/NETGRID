@@ -114,8 +114,9 @@ Standarddecks und eigene Listen nutzen dieselbe Auswertung der Kartenfakten.
 **[FB-03 ist abgeschlossen](first-blood-fb-03.md).** Die Analyse ordnet
 Siegwege, Alternativen und Kartenrollen für beide Seiten ein. Die
 [phasenabhängigen Kartendirektiven](first-blood-phasendirektiven.md)
-erklären ausgewählte Verwendungen. FB-04 wird die vorhandenen Nachweise
-zur KI-Unterstützung getrennt zuordnen.
+erklären ausgewählte Verwendungen. **[FB-04 ist abgeschlossen](first-blood-fb-04.md).**
+Der separate Befund zur KI-Unterstützung unterscheidet Fähigkeiten,
+konkrete Ausführungen und die Abdeckung eines ganzen Siegwegs.
 Ein Release ist nicht festgelegt.
 
 **Ausführliche Deckbeschreibungen bleiben Standarddecks vorbehalten.**
@@ -125,12 +126,11 @@ Für beide Listenarten soll die Deckauswahl vor dem Einsatz durch eine KI
 auf belegte Einschränkungen hinweisen. Automatisch verfasste Spielanleitungen
 für eigene Decks sind eine mögliche spätere Erweiterung.
 
-**Nächster Schritt nach den Fachreviews vom 27.12.2026.** FB-03
-(`6b7cc57565`) ist lokal in `main` integriert. Die Prüfung aller 139
-Standardprofile bestätigt den Befund der Reviews. Vor FB-04 die
-[Verwendungsart beim Markertransfer](#korrektur-vor-fb-04)
-korrigieren. Danach die vorhandenen KI-Belege zuordnen, die Hinweise
-anzeigen und Phase 1 mit dem bisherigen Musterumfang in FB-06 abnehmen.
+**Nächster Schritt nach den Fachreviews vom 27.12.2026.** Die
+[Verwendungsart beim Markertransfer](#korrektur-vor-fb-04) ist korrigiert.
+In FB-05 die [Hinweise](#hinweis-vor-dem-ki-spiel) an die aktuelle,
+sichtbare Deckwahl und den wirksamen Spielkontext binden. Danach Phase 1
+mit dem bisherigen Musterumfang in FB-06 unabhängig abnehmen.
 Der [Runner-Versuch zu Schlechter Publicity](#erster-runner-versuch)
 ist die erste Empfehlung für einen eigenen Folgeauftrag. Weder er noch
 die [Stellungsbewertung von Meister](../ai/projekt-meister.md#phase-e--lernen)
@@ -531,7 +531,7 @@ belegt keine KI-Fähigkeit.
 ### Erste Muster in FB-03
 
 [Die Ableitung](../../../packages/ai/src/first-blood.ts)
-mit Revision `fb03-paths-v4` liest die Fakten aus FB-02. Sie ist separat
+mit Revision `fb03-paths-v5` liest die Fakten aus FB-02. Sie ist separat
 aufrufbar und bekommt weder Decknamen noch Anleitung oder KI-Profil.
 Die [Gegenproben](../../../packages/ai/src/first-blood.test.ts) prüfen
 auch umbenannte und importierte Listen. Der Editor und die spielende KI
@@ -779,27 +779,22 @@ synthetischen Testdaten prüfen. Daraus entsteht keine ausgelieferte Warnung.
 | FB-01 · Bestand und Referenzfälle | Katalog, Anleitungen, Profile und CardSpecs | [Abgeschlossen](first-blood-fb-01.md). Alle 24 Ziele, Mehrfachbezüge, fehlenden Wirkungen und Leser eingeordnet. Offene und unabhängige Gegenproben vor FB-02 festgelegt. |
 | FB-02 · Gemeinsame Auswertung | FB-01 | [Abgeschlossen](#erster-auswertungsschritt). Kartenfakten und Rollensignale für beide Seiten getrennt von der spielenden KI ausgewertet. Vorberechnung, Gleichheit und Wiederverwendung über Konto, Gastliste und Import geprüft. |
 | FB-03 · Strategie und Kartenrollen | FB-02 | [Abgeschlossen](first-blood-fb-03.md). Die ersten sechs Bereiche des Befunds für beide Seiten erklären. Hauptweg, Nebenweg, fehlende Voraussetzungen, Mehrfachrollen, gewünschte Zustände und Zielkonflikte mit Gegenproben abdecken. Austausch, Verbrauch und Rückholung prüfen. |
-| FB-04 · KI-Nachweise zuordnen | FB-03 | Als siebten Bereich die Unterstützung je Weg, Fähigkeit und KI-Variante aus vorhandenen Nachweisen ableiten. Beleg oder Grund für „Ungeprüft“ angeben. Fassungsgebundene Präferenzen an Kopien gegenprüfen. |
+| FB-04 · KI-Nachweise zuordnen | FB-03 | [Abgeschlossen](first-blood-fb-04.md). Der siebte Bereich ordnet die Unterstützung je Weg, Fähigkeit und KI-Variante zu. Einzelbelege, offene Fragen und fassungsgebundene Präferenzen sind getrennt geprüft. |
 | FB-05 · KI-Hinweis und Standardanleitung | FB-03 und FB-04 | Warnung für beide Seiten mit Standardlisten und eigenen Listen prüfen. Verdeckte Zufallswahl, Seiten- und Steuerungswechsel, Stufen und Mischdecks abdecken. Standarddialog, Auswahl und Editor auf gleichen Befund prüfen. Keine Anleitung für eigene Decks erzeugen. |
 | FB-06 · Unabhängige Abnahme | FB-01 bis FB-05 | Zurückgehaltene Listen aufdecken, Abweichungen erklären und gegen die Ausgangslage berichten. Alle festgelegten Gegenproben bestehen. Unveränderte KI-Entscheidungen nachweisen und bekannte Grenzen dokumentieren. |
 
 ### Korrektur vor FB-04
 
-Die Kartenfakten auf `6b7cc57565` unterscheiden Ausspielen und Aktivieren.
-In `packages/ai/src/first-blood-corp.ts` setzt die Rollenbildung für
-`move_stored_markers` jedoch pauschal `activate`. Das ist in allen fünf
-Listen mit dem [Transaktionsfälscher](../../../packages/cards/src/specs/originalset-v1/onr_v1_291_falsified-transactions-expert.card-spec.ts)
-(503) falsch. Bei [Vapor Ops](../../../packages/cards/src/specs/originalset-v1/onr_v1_347_vapor-ops.card-spec.ts)
-(559) stimmt die Aktivierung in allen elf Listen. Drei Listen enthalten
-beide Karten. Die Abweichung betrifft die Analyse, die spielende KI
-verwendet diese Rollen bisher nicht.
-
-Die Verwendungsart aus den Kartenfakten übernehmen. Die Operation muss
-`play`, die aktivierte Fähigkeit `activate` ergeben. Beide Karten einzeln,
-gemeinsam und in umbenannten Kopien prüfen. Quelle, Ziel und gemeinsam
-verbrauchte Marker müssen stimmen. Eine eigene Auszahlung nur bei
-belegter Alternative zuordnen. Ein Nachweis für eine Aktivierung darf
-keine Aussage über das Ausspielen bestätigen.
+**Erledigt.** Die [Rollenbildung](../../../packages/ai/src/first-blood-corp.ts)
+übernimmt die Verwendungsart aus den Kartenfakten. Der
+[Transaktionsfälscher](../../../packages/cards/src/specs/originalset-v1/onr_v1_291_falsified-transactions-expert.card-spec.ts)
+wird ausgespielt und nimmt Marker von einer gewählten Karte. Die Fähigkeit
+von [Vapor Ops](../../../packages/cards/src/specs/originalset-v1/onr_v1_347_vapor-ops.card-spec.ts)
+wird aktiviert und überträgt eigene Marker, die dann für eine Auszahlung
+fehlen. Die [Gegenproben](../../../packages/ai/src/first-blood-references.test.ts)
+decken zwei Listen allein mit der Operation, acht allein mit Vapor Ops,
+drei Mischlisten und alle 13 umbenannten Kopien ab. Ein Beleg für das
+Aktivieren kann das Ausspielen nicht bestätigen.
 
 ### Was FB-04 bis FB-06 liefern müssen
 
