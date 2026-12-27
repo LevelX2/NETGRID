@@ -349,3 +349,126 @@ Das Programm speichert die Registrierung vor dem ersten Spiel.
 node --import tsx scripts/meister-gegenwege/measure.mts vorprobe-2
 node --import tsx scripts/meister-gegenwege/pilot.mts run vorprobe-neu
 ```
+
+## 9.4 · Was lässt sich aus den Angeboten lernen?
+
+**Im diagnostischen Einflussbereich bleibt ein einziger Ursprung mit
+Siegerwechsel.** Beim Beibehalten der Vorauswahl gewinnt die Corp dort
+einmal zusätzlich. Der gegenläufige Fall liegt außerhalb der Reichweite.
+In beiden Fällen wechselt der Sieger nur in einer von drei Lagen.
+
+Die [Auswertung](../../../scripts/meister-gegenwege/signal.mts) liest
+zuerst die damaligen Angebote und die vor Ausführung gebundene Wahl.
+Erst danach ordnet sie die Ergebnisse aus 9.3 zu. Diese Nachanalyse
+liefert keine unabhängige Bestätigung. Sie untersucht die Serie
+`meister-pilot-9-3-v1` ohne neue Partien oder Training.
+
+### Wo eine andere Bewertung eingreifen könnte
+
+Von 591 Fenstern entfallen 153 auf Vorrang, 140 auf Abschluss, 91 auf
+beibehaltene Pläne und 64 auf einen einzelnen Zweck. Die 71 P3-Wahlen
+innerhalb des Vorrangs zeigen keine Zahl verhinderter Agendaeinbauten.
+Der [Schutzfall C3 7/4](meister-agendaangebote.md#85--wann-verdrängt-der-schutz-von-hq-eine-agenda)
+aus 8.5 liegt vor dem freien Vergleich. Eine Änderung am Bewerter würde
+die fehlende Wahl dort nicht herstellen.
+
+In den 143 Vergleichen stehen 402 Angebote mit je Fenster verschiedenen
+gebundenen Erstbefehlen. Vorher wurden dort 13 Kandidaten wegen desselben
+Befehls und 33 wegen gleichwertiger Fakten verworfen. Ein neuer Name
+für dieselbe Handlung reicht als Gegenweg nicht aus.
+
+Die [G2-Projektion](../../../scripts/corp-paired-model.mts) ist in
+79 Fenstern vollständig, der Preis von H nur in 60. Von 237 fehlenden
+Preisen betreffen 139 vollständige Projektionen. Bei 62 fehlt trotz
+Zugende die Angriffsprojektion, 28 erreichen eine Informationsgrenze,
+acht die Suchgrenze. Alle offenen Angebote bleiben im Fenster.
+
+Pro Gegenbefehl prüft die Auswertung den günstigsten rechnerischen
+Abstand bei **±12 je Angebot**. Sie erhöht seinen Wert um zwölf und
+senkt alle anderen um zwölf. Die [native Rangprüfung](../../../packages/ai/src/simulation/corp-plan-ranking.ts)
+behält ihre Schutzbedingungen. Das beschreibt eine Obergrenze.
+Eine gelernte Korrektur oder ein ausführbarer Wechsel ist damit nicht
+nachgewiesen.
+
+- **17 eindeutige Spitzen** mit neun Wechseln und acht Bestätigungen
+  liefern 27 Gegenbefehle zur Wahl von H. Zwei liegen 31,1 zurück,
+  keiner genau 24. Bei allen 25 näheren Paarungen kommt Grundgeld vor.
+  In 6/19 reichen 22,4 Abstand rechnerisch. Das Grundgeld steigert die
+  Exposition von 3 auf 4,8 und scheitert an `increased_risk`. Damit
+  bleiben 24 Gegenbefehle in 15 Fenstern von fünf Starts.
+- **43 vollständig bewertete Gleichstände** enthalten jeweils die
+  Vorauswahl unter den Spitzen. 63 der 68 anderen Befehle teilen ihren
+  Wert. Fünf liegen darunter. 58 der 63 unterscheiden sich in Rolle,
+  sofortigen Creditkosten oder voraussichtlich freien Credits am Zugende.
+  Sieben dieser 58 kommen paarweise ohne Grundgeld aus, verteilt auf
+  fünf Fenster der Starts 3, 5 und 7. Alle sieben passieren die
+  Rangprüfung bei hypothetischer Alleinführung. Drei weitere
+  Gleichstände mit offenen Angeboten bleiben getrennt.
+
+**Gleiche Merkmale gleich behandeln.** Die drei Merkmale aus den
+damaligen Optionen unterscheiden alle 25 näheren Gegenbefehle von der
+Wahl von H. Manche Gegenbefehle unterscheiden sich untereinander dadurch
+nicht. Bei gleichem Ausschlag für alle Angebote mit identischem Profil
+bleiben von den 24 rechnerisch erreichbaren nur 13 als eindeutige
+Spitzen in zehn Fenstern von fünf Starts. Bei den 63 gleichauf liegenden
+Gegenbefehlen bleiben 34. Das ist weiterhin eine theoretische Obergrenze.
+Der vollständige G2-Eingabevektor liegt nicht vor.
+
+In **allen fünf Fenstern mit einem unterscheidbaren Paar ohne Grundgeld**
+teilt Grundgeld die Spitze. In 5/225 und 5/226 haben die beiden ICE
+jeweils identische Merkmale, in 7/102 die Operation und das Grundgeld.
+Damit bleiben von sieben Gegenbefehlen nur zwei eindeutig an die Spitze
+zu bringen. In 3/138 und 3/256 haben alle drei Angebote verschiedene
+Profile. Diese beiden Fenster gehören zu derselben Partie.
+
+Angaben zum eigenen [ICE-Vorrat](../../../packages/ai/src/simulation/corp-ice-supply.ts)
+betreffen die Ausgangslage. Der in [E7](meister-stellungsprognose.md#e7--zusatzinformation-aus-first-blood)
+untersuchte Anteil aus First Blood wäre für beide Wege identisch.
+Erst ein Bezug zum konkreten Ziel könnte die Wahl unterscheiden.
+Ein zusätzlicher Nutzen dieses Deckwissens ist hier ungeprüft.
+
+### Welche Folgen tatsächlich belegt sind
+
+Das [Versuchswerkzeug](../../../scripts/meister-gegenwege/paired.mts)
+bindet ausschließlich den ersten geeigneten H-Wechsel gegen die
+Vorauswahl. Gleichstände haben keinen vollständigen Auswahlvektor
+`values`. In 7/102 stehen ICE für eine mehrzügige Wertung, eine Operation
+im aktuellen Zug und Grundgeld sämtlich bei −9. H behält das ICE.
+Die Operation und das ICE lassen neun bzw. sieben freie Credits erwarten.
+Der gespeicherte Vergleich belegt diese Wahl. Für Start 7 fehlt ein
+Ausführungsprotokoll am Index 102. Weder der Vollzug noch eine Wirkung
+des Gegenwegs ist hier belegt.
+
+| Start / Index | Abstand H zur Vorauswahl | Gültige Paare | Zusätzliche Corp-Siege / Niederlagen durch Beibehalten |
+| --- | ---: | ---: | ---: |
+| 2/5 | 5,67 | 3 | 1 / 0 |
+| 4/3 | 31,10 | 3 | 0 / 1 |
+| 5/180 | 1 | 1 | 0 / 0 |
+| 8/131 | 1 | 3 | 0 / 0 |
+
+Die [G2-Ähnlichkeitsprüfung](../../../scripts/corp-g2-design.mts)
+findet unter den acht Corp- und vier Runnerlisten keine nahen Paare.
+Die höchste Überlappung liegt bei 13 von 45 bzw. 26 von 45 Kopien.
+Dem zweiten Paar fehlen gemeinsame Schlüsselkarten. Beide Richtungen
+zusammen stammen aus zwei Corp- und zwei Runnerfamilien. In Reichweite
+bleibt als informativer Ursprung allein Universal Fast Advance gegen
+Bit Denial Lock. Es gab keine getrennte Familienprüfung.
+
+**Abgleich mit dem [Pilotplan](corp-learning-plan.md#3-einen-neuen-pilotversuch-vorbereiten).**
+Vier von acht Starts liefern Paare, drei davon im untersuchten Bereich.
+Die beiden Gruppen beanspruchten zusammen rund 1.036 Worker-Sekunden
+einschließlich des Abbruchs in 5/1. Das ergibt rechnerisch 6,95 Ursprünge
+mit Siegerwechsel je Worker-Stunde, in Reichweite 3,48. Der Vergleich
+mit der Mindestzahl zwei stützt sich dort auf nur einen Fall. Eine
+Hochrechnung auf beide Richtungen wäre unbegründet. Es fehlen 80 planmäßig
+verteilte Starts mit mindestens 56 gültigen und acht informativen
+Ursprüngen. Den Fehlergrenzen von höchstens vier technischen Ausschlüssen
+und keiner Integritätsverletzung steht eine erkannte, ausgeschlossene
+Sichtabweichung gegenüber. Weitere Lagen sind keine zweiten Gegenwege.
+Der Zusatznutzen einer zweiten Alternative wurde nicht gemessen.
+
+Nach der Journalprüfung aus 9.3 lässt sich der Vergleich lokal wiederholen.
+
+```powershell
+node --import tsx scripts/meister-gegenwege/signal.mts vorprobe-2
+```

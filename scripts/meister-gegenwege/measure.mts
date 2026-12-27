@@ -331,6 +331,7 @@ const summary = {
   groups,
   origins,
 };
+export type Summary = typeof summary;
 const output = dir + "/measurements.json";
 if (existsSync(output)) assert.deepEqual(read(output), summary);
 else save(output, summary);
