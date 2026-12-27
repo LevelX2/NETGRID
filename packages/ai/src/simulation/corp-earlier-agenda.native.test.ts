@@ -46,10 +46,12 @@ function sample(earlier: boolean) {
       frames.push(b);
     },
     diagnosticAppliedActionCapture(d) {
-      if (d.actionIndex === 132) {
+      if (earlier && d.actionIndex === 132) {
         const { servers } = d.input.playerView;
-        const r2 = servers.find((s) => s.id === "r2")!;
-        const card = r2.root.find((c) => c.instanceId === "c2hb")!;
+        const card = servers
+          .find((s) => s.id === "r2")
+          ?.root.find((c) => c.instanceId === "c2hb");
+        assert(card);
         assert(soleAgendaAtTarget(servers, servers, "c2hb", "r2"));
         assert(!soleAgendaAtTarget(servers, servers, "c2hb", "r1"));
         assert(!soleAgendaAtTarget(servers, servers, "c2hb", "new_remote"));
@@ -70,20 +72,21 @@ function sample(earlier: boolean) {
   assert.equal(frames.length, 1);
   return {
     commands,
-    hash: game.finalStateHash,
     windows: explainCorpDecisions(frames[0]!),
   };
 }
 
-test("D1a prices the bound earlier install without replacing an incumbent or borrowing the safer fort", () => {
+test("D1a retains the original paths and prices the earlier install without borrowing the safer fort", () => {
   const base = sample(false),
     trial = sample(true);
-  assert.deepEqual(trial.commands, base.commands);
-  assert.equal(trial.hash, base.hash);
+  // The added ending changes the comparison at 120. Later turns no longer
+  // have the same starting position, even when the action number matches.
+  assert.deepEqual(trial.commands.slice(0, 120), base.commands.slice(0, 120));
+  assert.notEqual(trial.commands[120], base.commands[120]);
+  assert.equal(trial.commands.length, 133);
   for (const index of [120, 131]) {
     const w = trial.windows.find((w) => w.index === index)!;
-    const d = w.decision!,
-      old = base.windows.find((w) => w.index === index)!.decision!;
+    const d = w.decision!;
     assert.equal(w.clicks, 3);
     const extra = w.candidates.filter((c) => c.score?.additional);
     assert.equal(extra.length, 1);
@@ -105,6 +108,24 @@ test("D1a prices the bound earlier install without replacing an incumbent or bor
         (e) => e.path.length === 3 && e.path[0] === "install_card",
       ),
     );
+    const rows = d.competition!.rows!;
+    assert.equal(d.competition!.reason, "tie");
+    assert.equal(d.selected, d.reference);
+    assert.equal(w.execution.action, d.options[d.reference]!.binding.action);
+    for (const other of rows.filter((p) => p !== price))
+      assert(other.total > price.total);
+    if (index === 131) {
+      const protectedSite = d.options.find(
+        (o) => o.binding.action === "cc.c2hb.r2.c2hb",
+      )!;
+      assert.equal(d.selected, protectedSite.index);
+      const selected = rows.find((p) => p.index === protectedSite.index)!;
+      assert.equal(selected.schedule?.access, 0);
+      continue;
+    }
+
+    const old = base.windows.find((w) => w.index === index)!.decision!;
+    assert.equal(old.competition!.reason, "change");
     assert.equal(d.options.length, old.options.length + 1);
     for (const o of old.options) {
       const retained = d.options.find(
@@ -112,39 +133,29 @@ test("D1a prices the bound earlier install without replacing an incumbent or bor
       )!;
       assert.deepEqual(retained.binding, o.binding);
       const original = old.competition!.rows!.find((p) => p.index === o.index)!;
-      const current = d.competition!.rows!.find(
-        (p) => p.index === retained.index,
-      )!;
-      const expected = { ...original, index: retained.index };
-      if (index === 120) {
-        // The extra install makes keeping this very agenda priceable. Its
-        // four points of option value cancel between start and each end.
-        const receipt = d.competition!;
-        assert("originHold" in receipt && receipt.originHold);
-        const origin = receipt.originHold;
-        assert.equal(origin.counted, true);
-        assert.equal(origin.credited, 4);
-        const { hold, endings, ...rest } = current;
-        assert(hold && hold.counted);
-        assert.equal(hold.credited, origin.credited);
-        assert.deepEqual(
-          {
-            ...rest,
-            endings: endings!.map(({ hold, ...end }) => {
-              assert(hold && hold.counted);
-              assert.equal(hold.credited, origin.credited);
-              return end;
-            }),
-          },
-          expected,
+      const current = rows.find((p) => p.index === retained.index)!;
+      for (const ending of original.endings!) {
+        const same = current.endings!.find(
+          (e) => e.path.join() === ending.path.join(),
         );
-      } else {
-        assert.deepEqual(current, expected);
+        assert.deepEqual(same, ending);
       }
-      assert(current.total > price.total);
+      if (o.binding.action === "cb") {
+        const newPath = current.endings!.find(
+          (e) => e.path.join() === "gain_credit,install_card,install_card",
+        );
+        assert(newPath);
+        assert.equal(newPath.schedule?.access, 0);
+        assert.equal(newPath.total, current.total);
+        assert(current.total > original.total);
+        const previousBest = old.competition!.rows!.find(
+          (p) => p.index === old.selected,
+        )!;
+        assert.equal(current.total, previousBest.total);
+      } else {
+        assert.equal(current.total, original.total);
+      }
     }
-    assert.equal(d.competition!.reason, "tie");
-    assert.equal(w.execution.action, old.options[old.selected]!.binding.action);
   }
 }, 120_000);
 

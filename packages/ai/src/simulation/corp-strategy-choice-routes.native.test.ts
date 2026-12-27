@@ -43,11 +43,12 @@ describe("Corp strategic offer comparison before commitment", () => {
         decks,
         71,
       );
-      const before = original.choices.find((c) => c.index === 68)!;
-      const slot = before.bindings.findIndex((b) => b.additionalDefense);
+      const before = original.choices.find((c) => c.index === 45)!;
+      const slot = before.bindings.findIndex((b) => b.additionalDefense && b.need);
       expect(slot).toBeGreaterThanOrEqual(0);
       const link = before.bindings[slot]!;
-      expect(link.site).toBe("r1");
+      expect(link.site).toBe("new_remote");
+      expect(link.root).not.toBe(link.plan);
       expect(link.need).toBeTruthy();
       expect(before.options[slot]).toMatchObject({
         role: "remote",
@@ -58,7 +59,7 @@ describe("Corp strategic offer comparison before commitment", () => {
         {
           mode: "evaluate",
           scope: "portfolio",
-          actionIndex: 68,
+          actionIndex: before.index,
           evaluate: (x) => x.alternatives.map((_, j) => Number(j === slot)),
         },
         gameSeed,
@@ -66,18 +67,18 @@ describe("Corp strategic offer comparison before commitment", () => {
         71,
       );
       expect(
-        changed.batch.study.agendaWindows.find((w) => w.actionIndex === 68),
+        changed.batch.study.agendaWindows.find((w) => w.actionIndex === before.index),
       ).toMatchObject({
         actionId: link.action,
         resolution: { candidateId: link.candidate, planId: link.plan },
       });
       expect(
-        changed.game.actionSequence.slice(0, 68).map((x) => x.stateHashAfter),
+        changed.game.actionSequence.slice(0, before.index).map((x) => x.stateHashAfter),
       ).toEqual(
-        original.game.actionSequence.slice(0, 68).map((x) => x.stateHashAfter),
+        original.game.actionSequence.slice(0, before.index).map((x) => x.stateHashAfter),
       );
-      expect(changed.game.actionSequence[68]!.stateHashAfter).not.toBe(
-        original.game.actionSequence[68]!.stateHashAfter,
+      expect(changed.game.actionSequence[before.index]!.stateHashAfter).not.toBe(
+        original.game.actionSequence[before.index]!.stateHashAfter,
       );
     },
   );

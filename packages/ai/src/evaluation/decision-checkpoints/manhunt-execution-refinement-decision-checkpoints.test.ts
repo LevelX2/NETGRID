@@ -126,6 +126,8 @@ describe("Manhunt execution refinement exact decision checkpoints", () => {
   it("does not invent an unmeasurable HQ layer for a restored matchpoint agenda", () => {
     const liveAgendaInventory = mutateFixture(cp05Json, (current) => {
       restoreCorpScoredAgendaToHq(current);
+      // Start before installation, with one click to install and three to advance.
+      current.engine.testOnlyGameState.corp.clicks = 4;
       current.expectation = {
         acceptableActions: [
           {
@@ -286,6 +288,7 @@ function restoreCorpScoredAgendaToHq(current: AiDecisionCheckpointV1): void {
   state.cardInstances[agendaId] = {
     ...state.cardInstances[agendaId]!,
     zone: { side: "corp", zone: "hq" },
+    advancementCounters: 0,
     faceup: false,
     rezzed: false,
   };
@@ -299,6 +302,7 @@ function restoreCorpScoredAgendaToRd(current: AiDecisionCheckpointV1): void {
   state.cardInstances[agendaId] = {
     ...state.cardInstances[agendaId]!,
     zone: { side: "corp", zone: "rd" },
+    advancementCounters: 0,
     faceup: false,
     rezzed: false,
   };

@@ -5,6 +5,7 @@ import {
   validateGameState,
 } from "@netgrid/engine";
 import { buildEngineDeck } from "@netgrid/decks";
+import { moveCorpCardCopyToHq } from "../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import type { GameState } from "@netgrid/shared";
 import { expect, it } from "vitest";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
@@ -81,7 +82,11 @@ function position(
     builder
       .withRezzedCorpIceOnServer("rd", 491)
       .withRezzedCorpIceOnServer("archives", 450);
-  for (const id of extra) builder.withCorpCardInHq(id);
+  for (const id of extra) {
+    if (s.corp.hq.some((ref) => s.cardInstances[ref]!.definitionId === id))
+      moveCorpCardCopyToHq(s, id);
+    else builder.withCorpCardInHq(id);
+  }
   s.corp.clicks = clicks;
   expect(validateGameState(s).ok).toBe(true);
   return { s, snapshot };
@@ -449,6 +454,32 @@ it("retains the reference when the tie lacks comparable evidence or the incumben
   );
 });
 
+it.each([13, 10])(
+  "retains HQ when two distinct ICE tie for the best R&D line at %i credits",
+  (credits) => {
+    const opening = position(credits, [451, 405], false, 3, false);
+    const { choice, action } = observe(opening, true);
+    const result = choice.competition!;
+    expect(result.reason).toBe("tie");
+    const rows = result.rows!;
+    const best = Math.max(...rows.map((row) => row.total));
+    const leaders = rows.filter((row) => best - row.total <= 1e-9);
+    expect(leaders).toHaveLength(2);
+    const actions = getLegalActions(opening.s, "corp");
+    const ice = leaders.map((row) => {
+      expect(row.centralTarget).toBe("rd");
+      expect(row.attack).toMatchObject({ maximum: 0, exposure: 0, rez: 8 });
+      const id = choice.bindings[row.index]!.action;
+      const source = actions.find((a) => a.actionId === id)!.source!;
+      return opening.s.cardInstances[source]!.definitionId;
+    });
+    expect(ice.sort()).toEqual([444, 451]);
+    expect(choice.selected).toBe(choice.reference);
+    expect(action.payload).toMatchObject({ placement: "ice", serverId: "hq" });
+  },
+);
+
+// Two copies of one ICE leave a single comparable offer at each central.
 // These openings have a safe, funded alternative. Check the actual prices
 // independently of the ordering of candidates and the planner's initial pick.
 function expectOpeningChoice(
@@ -482,7 +513,7 @@ function expectOpeningChoice(
 it.each([13, 10])(
   "compares the two centrals with building and using a scoring fort at %i credits",
   (credits) => {
-    const opening = position(credits, [451, 405], false, 3, false);
+    const opening = position(credits, [444, 405], false, 3, false);
     const { action, choice, next, third } = observe(opening, true, 3);
     const selected = expectOpeningChoice(choice, action);
     const rows = choice.competition!.rows!;
@@ -571,7 +602,7 @@ it.each([
   "Maestro agrees with the H comparison at $credits credits (both centrals open: $bothOpen)",
   ({ credits, bothOpen }) => {
     const fixture = bothOpen
-      ? position(credits, [451, 405], false, 3, false)
+      ? position(credits, [444, 405], false, 3, false)
       : position(credits, [], false);
     const reference = observe(fixture, true, 1, true);
     const { s, snapshot } = fixture;

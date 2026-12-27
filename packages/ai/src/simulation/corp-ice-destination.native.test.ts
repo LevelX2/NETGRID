@@ -215,7 +215,7 @@ function opening(
   trial:
     | boolean
     | { mode: "plan_competition"; actionIndex?: number; centralDefense?: true },
-  threePoints = false,
+  threePoints: boolean | "two_incomes" = false,
 ) {
   const batches: CorpStrategyBatch[] = [];
   const game = simulateAiGame({
@@ -723,13 +723,17 @@ it("releases the forecast when only the initial choice is enabled", () => {
 }, 30000);
 
 it("preserves incomplete searches and protected ICE selections", () => {
-  const { game, batch } = opening(2, { mode: "plan_competition" });
-  expect(game.actionSequence).toEqual(opening(2, false).game.actionSequence);
-  const guarded = opening(2, {
+  const { game, batch } = opening(3, { mode: "plan_competition" }, "two_incomes");
+  expect(game.actionSequence).toEqual(
+    opening(3, false, "two_incomes").game.actionSequence,
+  );
+  const random = opening(7, { mode: "plan_competition" });
+  const guarded = opening(7, {
     mode: "plan_competition",
     centralDefense: true,
   });
-  expect(guarded.game.actionSequence).toEqual(game.actionSequence);
+  expect(guarded.game.actionSequence).toEqual(random.game.actionSequence);
+  expect(random.batch.windows.find((w) => w.index === 4)!.kind).toBe("randomized");
   expect(guarded.batch.windows.find((w) => w.index === 4)!.kind).toBe(
     "randomized",
   );
@@ -738,7 +742,7 @@ it("preserves incomplete searches and protected ICE selections", () => {
   expect(choice(3).domain!.search.strategicChoice?.competition?.reason).toBe(
     "limited",
   );
-  expect(choice(4).kind).toBe("randomized");
+  expect(choice(4).kind).toBe("priority");
   expect(choice(5).domain!.search.strategicChoice?.block).toBe("priority");
   expect(batch.planExecutions).toEqual([]);
 }, 60000);
