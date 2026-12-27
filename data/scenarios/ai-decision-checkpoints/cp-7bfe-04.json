@@ -11474,9 +11474,6 @@
       ],
       "acceptableCapabilities": [
         "develop_or_convert_corp_economy"
-      ],
-      "requiredAssessmentEvidence": [
-        "corp_engine_certified_basic_liquidity_development"
       ]
     }
   },

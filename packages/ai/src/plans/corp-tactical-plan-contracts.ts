@@ -100,12 +100,14 @@ export type CorpAmbushSignal = {
     serverId: string;
     creditCost: number;
   };
+  installExposure?: import("../corp/ambush/ambush-access-facts").AmbushInstallExposure;
   installRoute?: {
     actionId: string;
     creditCost: number;
     fundingGap: number;
     costSource: "legal_action";
     accessPreparation?: {
+      rezzed: boolean;
       rezCredits: number;
       paymentCredits: number;
       reservedScoreCredits: number;

@@ -5737,6 +5737,13 @@ Hardwarezerstörung nach einem erfolgreichen ICE-Trace bleibt auch nach dem
 Run-Ende bei `corp.defend_servers`. `trace-hardware-trash-choice-facts.ts`
 prüft den nativen Trace-Ursprung, den expliziten aktuellen Rezstatus, das
 öffentliche Runner-Bid-Event und den vollständigen legalen Hardware-Zielsatz.
+Die Korp-KI übernimmt aus `traceHardware` im Schritt `choose` nur die
+öffentlichen Angaben zu Trace, Run, Fort, ICE-Definition, Subroutine und
+Schadensbetrag. Defense gleicht sie mit dem Auswahlfenster, dem eigenen
+ICE und der aktuellen Engine-Quote ab. Bei gleichzeitiger Gutschrift durch
+Tokyo-Chiba Infighting kann die allgemeine `sourceDefinitionId` zum
+Geldgewinn gehören. Für die Hardware-Auswahl ist der eigene Trace-Beleg
+erforderlich.
 Weiterhin gerezztes Quell-ICE benötigt seine aktuelle `effectiveRunQuote`;
 bereits durch Olivia derezztes Quell-ICE benötigt die vollständige aktuelle,
 an Quelle, Fort und StateVersion gebundene Post-Rez-Engine-Quote. Eine
@@ -7321,14 +7328,40 @@ Credits und zwei Credits Zugriffskosten bleibt die Installation mit fünf
 Credits legal, der Plan benötigt aber erst Finanzierung. Mit sechs Credits
 ist die gesamte Linie bezahlbar.
 
-Bei der gewöhnlichen Installation aus HQ berücksichtigt Ambush die vom
-Score-Owner reservierten Agenda-/Asset-Slots bereits bei der Zielwahl.
-Legale Upgrades belegen diesen Slot nicht. Der Zugriff auf bestehende Forts wird anhand der
-aktiven, Engine-gequoteten ICE und des sichtbaren Runner-Rigs bewertet.
-Ein belegter bezahlbarer Zugriff bietet einen Köder. Ein sichtbarer Stop
-oder eine unbekannte Zugriffsfolge rangiert unter einem offenen neuen
-Remote. Der native Test installiert TRAP! außerhalb des reservierten
-beziehungsweise aktuell nicht erreichbaren Forts.
+Für eine gewöhnliche Installation aus HQ, einen Wertungsköder oder eine
+F&E-Rückmischung bleibt jedes geeignete Fort als eigener Weg erhalten.
+Der Rang eines Forts beeinflusst die Bewertung. Auch ein niedrigerer Rang
+erreicht die Zugrestsuche, wenn Finanzierung und aktuelle Priorität es
+zulassen. Bei gleichem Ort und gleicher Wirkung können Kopien in Maestro H
+eine Vergleichsoption teilen. Die Aktionsbindung bleibt instanzgenau.
+
+Ambush hält einen Agenda-/Asset-Platz für eine finanzierbare Wertung,
+einen Abschluss im laufenden Zug oder eine konkrete Frist frei. Legale
+Upgrades belegen diesen Platz nicht. Angebote aus HQ schließen kein Fort
+für andere Pläne. Erst die installierte Quelle belegt ihren tatsächlichen
+Ort. Bei jeder erneuten Planung gilt derselbe Abgleich auf bereits
+installierte Kopien in Remotes. Zentralen bleiben davon ausgenommen.
+
+Die sichtbare Zugriffsroute berücksichtigt aktives ICE und das bekannte
+Runner-Rig. Eine erreichbare Strecke kann als Köder dienen. Der Wert einer
+sichtbaren Sperre oder einer unbekannten Strecke liegt unter dem eines
+offenen neuen Forts. Die Schutzbewertung eines Orts wird nur innerhalb
+derselben Entscheidung und für dieselbe Eingabe geteilt.
+
+Zu jeder vorbereiteten Zugriffswirkung gehören die Kosten für Rez und
+Zahlung, der mögliche Schaden relativ zur Handgröße, Markierungen,
+sichtbare Ziele und die Wirkung, die der Abgang aus HQ aufgibt. Die
+Wertung gewichtet die entfallende HQ-Wirkung mit dem Kehrwert der
+Handgröße. Sie ist eine Heuristik. Sichtbare Schadensverhinderung oder
+eine unvollständige Projektion verhindern einen sicheren Schadensschluss.
+Ein Runner kann ganz auf den Run verzichten oder ihn abbrechen.
+
+Maestro H lässt die bedingten Wege bei der Endabrechnung offen. Die
+übrigen bewertbaren Wege behalten ihre ursprünglichen Indizes. Bleiben
+weniger als zwei davon übrig, meldet H `conditional_access`. Ist die
+Referenz selbst eine Falle, zeigt `conditional_reference` die verfügbaren
+Vergleichswerte ohne Wechsel. Unbekannte Ziehfolgen und begrenzte
+Vorschauen behalten ihre eigenen Vergleichsgrenzen.
 
 Für eine Installation wegen ihres Zugriffseffekts enthält der
 Finanzierungsbedarf die gebundenen Installationskosten, einen gegebenenfalls
@@ -7349,6 +7382,25 @@ Geschwisteraktion. Install-, Advance- und Trigger-Phasen behalten dieselbe
 Instanzidentität. Nach jedem State-Wechsel werden nur die dann legalen
 Action-IDs neu entdeckt; eine fehlende kartenspezifische Phasensemantik darf
 nicht durch Definition-, Server- oder Rollenfallbacks ersetzt werden.
+
+Am letzten ICE eines angegriffenen Remotes vergleicht Defense die
+aktivierbare Abwehr mit dem Verzicht auf Rez. Das kommt infrage, wenn
+die einzige Karte im Fort eine aktuell wirksame, bezahlbare Falle ist,
+ihr Schaden die sichtbare Hand übersteigt und keine sichtbare oder
+unbekannte Verhinderung entgegensteht. Der Rez müsste den Zugriff
+blockieren oder die spätere Zahlung gefährden. Dafür zählt die aktuelle
+Karte im Fort auch nach einem Neustart der Planung. Eine weitere zu
+schützende Karte, ein überlebbarer Zugriff oder eine noch ausstehende
+Aktivierung begründen diesen Vorrang nicht.
+
+Eine Zugriffszahlung bindet nur das aktuelle Auswahlfenster. Bleibt
+die Quelle an ihrem Ort liegen, prüft die nächste freie Planung ihre
+Wirkung, das Wissen des Runners, die verfügbare Finanzierung und mögliche
+Folgen erneut. Eine alte Zahlungswahl und die abgeschlossene Installation
+verfallen. Zerstörung, Ersatz oder Ortswechsel beenden diesen Anspruch.
+Ein neuer Zugriff braucht wieder eine aktuelle Engine-Auswahl.
+`simulation/corp-ambush-alternatives.native.test.ts` prüft die Übergaben
+für Oldboy und Maestro H mit Engine-Aktionen und Replay.
 
 Ein vorbereiteter installierter Access-Effekt kann den Rez seiner Quelle
 benötigen. Am exakt erreichten Quellserver bindet der residente Ambush-Owner
@@ -7477,7 +7529,9 @@ scheitern fail-closed. Hardware-Trash-Operations bleiben beim bisherigen Owner.
 
 Der Owner liegt unter `packages/ai/src/corp/ambush/`:
 
-- `ambush-plan-module.ts`: Parent, Setup-Step, Priorität, Needs und aktuelle Routen;
+- `ambush-plan-module.ts` bindet Parent, Vorbereitung, Priorität, Bedarf und aktuelle Route.
+- `ambush-install-facts.ts` gruppiert Kandidaten nach Quelle und liefert Ortsbindung, Finanzierungsschlüssel und sichtbare Zugriffswege.
+- `ambush-access-facts.ts` liefert Aktivierungspreise und Wirkungen für Planung und Defense. `runtime/corp-access-effects.ts` ordnet die CardSpec-Effekte den Zonen und Aktivierungszuständen zu.
 - `corp-ambush-plan-signals.ts`: Intent- und Quellenbindung, Köder, Fortsetzung und Disposition;
 - `corp-access-zone-preparation.ts`: begrenzte Install-/Halte-/Rückmischfolge und Zugriffszonenwert;
 - `corp-access-payment-choice.ts` prüft und bindet den indexierten Engine-Zugriffseffekt samt Zone, Quelle, Kosten und Version. Diese Bindung wird bei der Payload-Auflösung erneut geprüft.

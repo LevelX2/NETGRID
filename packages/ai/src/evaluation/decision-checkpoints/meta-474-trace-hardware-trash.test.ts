@@ -1,6 +1,5 @@
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
-import { syntheticCardDefinitionId } from "@netgrid/engine/test-fixtures/synthetic-card-definition-id";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -34,6 +33,47 @@ function checkpoint(file = "cp-meta-474-r8-g4-d299.json") {
     validation: Record<string, boolean>;
   };
   assertReplayFacts(cp.validation);
+  // These two frozen decision fixtures predate traceHardware. Model today's
+  // receipt using the original trace origin plus its exact current ICE quote;
+  // no production compatibility reader and no modification of recorded facts.
+  const event = cp.input.eventTail.at(-1)!;
+  const p = event.publicPayload;
+  const location = cp.input.playerView.servers.flatMap((server) =>
+    server.ice
+      .filter((ice) => ice.instanceId === p.traceSourceCardInstanceId)
+      .map((ice) => ({ server, ice })),
+  );
+  expect(location).toHaveLength(1);
+  const { server, ice } = location[0]!;
+  const current = ice.rezzed
+    ? ice.effectiveRunQuote
+    : ice.effectivePostRezRunQuote?.complete
+      ? ice.effectivePostRezRunQuote.effectiveRunQuote
+      : undefined;
+  const trace =
+    current?.subroutines[p.traceSourceSubroutineIndex!]?.traceSuccessEffect;
+  if (
+    trace?.type !== "end_run_trash_hardware_and_unpreventable_meat_damage" ||
+    typeof p.traceId !== "number" ||
+    typeof p.traceSourceRunId !== "number" ||
+    typeof p.traceSourceSubroutineIndex !== "number" ||
+    !ice.definitionId ||
+    p.sourceDefinitionId !== ice.definitionId ||
+    event.stateVersionAfter !== cp.input.playerView.stateVersion ||
+    p.traceSuccessful !== true
+  )
+    throw Error(
+      "Recorded trace facts do not certify the fixture's current hardware origin",
+    );
+  p.traceHardware = {
+    step: "choose",
+    traceId: p.traceId,
+    runId: p.traceSourceRunId,
+    serverId: server.id,
+    sourceDefinitionId: ice.definitionId,
+    subroutineIndex: p.traceSourceSubroutineIndex,
+    printedDamageAmount: trace.amount,
+  };
   const input = { ...cp.input, ...buildAiDecisionInputDto(cp.input) };
   restoreAiRuntimeCheckpoint(
     input,
@@ -278,8 +318,7 @@ describe("SP-473: a Trace completed after the Runner's link window", () => {
       const event = input.eventTail.at(-1)!;
       if (kind === "trace") event.publicPayload.traceId!++;
       if (kind === "source")
-        event.publicPayload.sourceDefinitionId =
-          syntheticCardDefinitionId("different-ice");
+        event.publicPayload.traceHardware!.sourceDefinitionId = 441;
       if (kind === "version") event.stateVersionAfter--;
       if (kind === "outcome") event.publicPayload.traceSuccessful = false;
       expect(() => chooseAiAction(input)).toThrow(PlanResolutionFailure);

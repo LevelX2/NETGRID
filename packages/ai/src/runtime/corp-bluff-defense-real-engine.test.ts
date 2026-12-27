@@ -362,11 +362,14 @@ it("prefers an available taxing remote over naked placement and preserves Score'
       i.playerView.own.gripOrHq.map((c) => [c.instanceId, c.definitionId!]),
     ),
   });
-  const signal = corpRdRecyclingSignals(i, candidates).find(
+  const routes = corpRdRecyclingSignals(i, candidates).filter(
     (s) => s.phase === "install",
-  )!;
-  expect(signal.serverId).toBe("r1");
-  expect(signal.defenseNeed?.outcome).toBe("access_cost");
+  );
+  expect(routes.map((s) => s.serverId)).toEqual(["r1", "new_remote"]);
+  expect(routes[0]!.defenseNeed?.outcome).toBe("access_cost");
+  expect(routes[1]!.defenseNeed).toBeUndefined();
+  expect(routes[0]!.ambushId).not.toBe(routes[1]!.ambushId);
+  expect(routes[0]!.actionIds).not.toEqual(routes[1]!.actionIds);
   expect(
     corpRdRecyclingSignals(
       i,

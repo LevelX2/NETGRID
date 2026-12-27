@@ -1,3 +1,5 @@
+import { ambushSiteKey } from "./ambush-install-facts";
+import { currentLegalActionsById } from "../../actions/current-legal-action";
 import { isRemoteServerId } from "@netgrid/shared";
 import type { CorpAmbushSignal } from "../../plans/corp-tactical-plan-contracts";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
@@ -67,9 +69,7 @@ export function corpRdRecyclingSignals(
   reservedScoreCredits = 0,
 ): CorpAmbushSignal[] {
   if (input.side !== "corp") return [];
-  const actionsById = new Map(
-    input.legalActions.map((action) => [action.actionId, action]),
-  );
+  const actionsById = currentLegalActionsById(input);
   const locations = [
     ...input.playerView.own.gripOrHq.map((card) => ({
       card,
@@ -206,96 +206,101 @@ export function corpRdRecyclingSignals(
         left.actionId.localeCompare(right.actionId)
       );
     });
-    const selected = actions[0];
-    if (!selected && !server) return [];
-    const target =
-      server?.id ??
-      (selected && actionsById.get(selected.actionId)?.payload?.serverId);
-    if (typeof target !== "string") return [];
-    const run = input.playerView.run;
-    // Preserve an unknown protected remote through its ICE toll. There is no
-    // damage at this remote, and no claim that the Runner will take the bait.
-    const holdBluff =
-      !!server &&
-      (server.ice.length > 0 || !!fastAgenda) &&
-      deckCount > 1 &&
-      !knownSources.has(card.instanceId) &&
-      run?.attackedServerId !== server.id &&
-      bluffUntil !== undefined &&
-      input.playerView.turnSerial !== undefined &&
-      input.playerView.turnSerial < bluffUntil;
-    const beforeIceToll =
-      !!server &&
-      run?.attackedServerId === server.id &&
-      run.position?.kind === "ice";
-    const execute = !holdBluff && !beforeIceToll;
-    const defenseNeed =
-      deckCount > 1 &&
-      !knownSources.has(card.instanceId) &&
-      (!server || holdBluff || beforeIceToll)
-        ? defenseByServer.get(target)
-        : undefined;
-    return [
-      {
-        commitmentVersion: "corp_ambush_commitment_v1",
-        ambushId: `ambush:${card.instanceId}`,
-        sourceDefinitionId: card.definitionId!,
-        sourceInstanceId: card.instanceId,
-        serverId: target,
-        phase: server ? "recycle_rd" : "install",
-        patternKind: "rd_recycle",
-        ...(deckCount === 0 && selected && execute
-          ? {
-              emptyRdRecovery: {
-                observedAtStateVersion: input.playerView.stateVersion,
-              },
-            }
-          : {}),
-        ...(defenseNeed ? { defenseNeed } : {}),
-        actionIds: selected && execute ? [selected.actionId] : [],
-        purposeCode: server
-          ? "recycle_access_source_into_rd"
-          : "prepare_rd_recycling_and_optional_remote_bluff",
-        assignedDomainPlanIds: ["corp.ambush_bluff"],
-        duplicateAlreadyInstalled: false,
-        affordableOrSupportable: true,
-        plannedAtStateVersion:
-          prior?.plannedAtStateVersion ?? input.playerView.stateVersion,
-        ...(bluffUntil !== undefined
-          ? { recycleBluffUntilTurnSerial: bluffUntil }
-          : {}),
-        plannedAdvancementTarget: 0,
-        ...(fastAgenda
-          ? { followupAgendaInstanceId: fastAgenda.instanceId }
-          : {}),
-        value:
-          160 +
-          profile.damage * 30 +
-          Math.min(handRelief, 1) * 40 +
-          (deckCount <= 1 ? 300 : deckCount <= 5 ? 80 : 0),
-        evidenceCode:
-          deckCount === 0 && selected && execute
-            ? "corp_empty_rd_exact_recycling_before_mandatory_draw"
-            : execute
-              ? "corp_rd_recycling_exact_source_route"
-              : "corp_rd_recycling_hold_remote_bluff_without_remote_damage",
-        decisionEvidenceCodes: [
-          "corp_rd_recycling_adds_one_deck_card",
-          "corp_rd_recycling_dilutes_agenda_density",
-          "corp_rd_recycling_access_damage_is_conditional",
-        ],
-        ...(!server && selected
-          ? {
-              installRoute: {
-                actionId: selected.actionId,
-                creditCost: 0,
-                fundingGap: 0,
-                costSource: "legal_action" as const,
-              },
-            }
-          : {}),
-      },
-    ];
+    // An installed card has only its current rez route. In HQ each legal
+    // installation has its own site, defense quote and funding request.
+    const routes = server ? [actions[0]] : actions;
+    return routes.flatMap((selected): CorpAmbushSignal[] => {
+      const target =
+        server?.id ??
+        (selected && actionsById.get(selected.actionId)?.payload?.serverId);
+      if (typeof target !== "string") return [];
+      const run = input.playerView.run;
+      // Preserve an unknown protected remote through its ICE toll. There is no
+      // damage at this remote, and no claim that the Runner will take the bait.
+      const holdBluff =
+        !!server &&
+        (server.ice.length > 0 || !!fastAgenda) &&
+        deckCount > 1 &&
+        !knownSources.has(card.instanceId) &&
+        run?.attackedServerId !== server.id &&
+        bluffUntil !== undefined &&
+        input.playerView.turnSerial !== undefined &&
+        input.playerView.turnSerial < bluffUntil;
+      const beforeIceToll =
+        !!server &&
+        run?.attackedServerId === server.id &&
+        run.position?.kind === "ice";
+      const execute = !holdBluff && !beforeIceToll;
+      const defenseNeed =
+        deckCount > 1 &&
+        !knownSources.has(card.instanceId) &&
+        (!server || holdBluff || beforeIceToll)
+          ? defenseByServer.get(target)
+          : undefined;
+      return [
+        {
+          commitmentVersion: "corp_ambush_commitment_v1",
+          ambushId: `ambush:${ambushSiteKey(card.instanceId, target)}`,
+          sourceDefinitionId: card.definitionId!,
+          sourceInstanceId: card.instanceId,
+          serverId: target,
+          phase: server ? "recycle_rd" : "install",
+          patternKind: "rd_recycle",
+          ...(deckCount === 0 && selected && execute
+            ? {
+                emptyRdRecovery: {
+                  observedAtStateVersion: input.playerView.stateVersion,
+                },
+              }
+            : {}),
+          ...(defenseNeed ? { defenseNeed } : {}),
+          actionIds: selected && execute ? [selected.actionId] : [],
+          purposeCode: server
+            ? "recycle_access_source_into_rd"
+            : "prepare_rd_recycling_and_optional_remote_bluff",
+          assignedDomainPlanIds: ["corp.ambush_bluff"],
+          duplicateAlreadyInstalled: false,
+          affordableOrSupportable: true,
+          plannedAtStateVersion:
+            prior?.plannedAtStateVersion ?? input.playerView.stateVersion,
+          ...(bluffUntil !== undefined
+            ? { recycleBluffUntilTurnSerial: bluffUntil }
+            : {}),
+          plannedAdvancementTarget: 0,
+          ...(fastAgenda
+            ? { followupAgendaInstanceId: fastAgenda.instanceId }
+            : {}),
+          value:
+            160 +
+            Number(!!defenseNeed) +
+            Number(defenseNeed?.outcome === "access_cost") +
+            profile.damage * 30 +
+            Math.min(handRelief, 1) * 40 +
+            (deckCount <= 1 ? 300 : deckCount <= 5 ? 80 : 0),
+          evidenceCode:
+            deckCount === 0 && selected && execute
+              ? "corp_empty_rd_exact_recycling_before_mandatory_draw"
+              : execute
+                ? "corp_rd_recycling_exact_source_route"
+                : "corp_rd_recycling_hold_remote_bluff_without_remote_damage",
+          decisionEvidenceCodes: [
+            "corp_rd_recycling_adds_one_deck_card",
+            "corp_rd_recycling_dilutes_agenda_density",
+            "corp_rd_recycling_access_damage_is_conditional",
+          ],
+          ...(!server && selected
+            ? {
+                installRoute: {
+                  actionId: selected.actionId,
+                  creditCost: 0,
+                  fundingGap: 0,
+                  costSource: "legal_action" as const,
+                },
+              }
+            : {}),
+        },
+      ];
+    });
   });
 }
 

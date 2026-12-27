@@ -1,3 +1,9 @@
+import { isRemoteServerId } from "@netgrid/shared";
+import { corpCurrentRunAccessServerId } from "./corp-central-defense-facts-adapter";
+import {
+  accessExposure,
+  currentInstalledAccess,
+} from "../ambush/ambush-access-facts";
 import { currentRunBypassesIce } from "../../run-analysis/current-run-bypass";
 import type { AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -19,6 +25,51 @@ import {
   corpFutureEncounterRezSupportAssessment,
   corpRezEstablishesPersistentDefenseSupport,
 } from "./defense-run-response";
+
+// At the last ICE, declining keeps the payment available and the Runner
+// can still jack out. Do not trade away a separate protected payload.
+export function accessInsteadOfIce(
+  input: AiDecisionInput,
+  needs: readonly CorpDefenseSignal[],
+) {
+  const view = input.playerView;
+  const run = view.run;
+  if (
+    !run ||
+    run.position?.kind !== "ice" ||
+    run.position.iceIndex !== 0 ||
+    !isRemoteServerId(run.attackedServerId) ||
+    corpCurrentRunAccessServerId(input) !== run.attackedServerId
+  )
+    return;
+  const server = view.servers.find((s) => s.id === run.attackedServerId);
+  if (!server || server.root.length !== 1) return;
+  const source = server.root[0]!;
+  if (source.type !== "asset" || source.maintenance || !source.known) return;
+  const effect = currentInstalledAccess(input, source);
+  if (
+    !effect ||
+    effect.status !== "complete" ||
+    !effect.damage ||
+    effect.corpCanPayActivation === false
+  )
+    return;
+  const price = effect.activationCreditCost ?? 0;
+  if (price > view.own.credits - (view.own.installRezOnlyCredits ?? 0)) return;
+  const exposure = accessExposure(input, effect);
+  if (exposure.threat === null || !exposure.damage?.exceedsGrip) return;
+  const conflict = needs.some(
+    (n) =>
+      n.kind === "generic" &&
+      n.rezRoute &&
+      n.rezRoute.targetServerId === server.id &&
+      n.rezRoute.sourceCardInstanceId === server.ice[0]?.instanceId &&
+      (n.rezRoute.routeKind === "access_reduction" ||
+        n.rezRoute.routeKind === "trace_access_block" ||
+        n.rezRoute.totalRezCredits + price > view.own.credits),
+  );
+  if (conflict) return { source: source.instanceId, price };
+}
 
 export function buildCorpRezDefenseSignals(
   input: AiDecisionInput,

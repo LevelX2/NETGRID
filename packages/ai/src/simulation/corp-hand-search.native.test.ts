@@ -1,79 +1,18 @@
 import { afterEach, expect, it } from "vitest";
 import { hashState, validateGameState } from "@netgrid/engine";
-import { chooseAiAction } from "../ai-runtime-public-entrypoints";
+import {
+  decideCorp as decide,
+  type CorpBot as Player,
+} from "./corp-bot-decision.test-support";
 import { releaseAiMatchRuntime } from "../runtime/match-runtime-memory";
 import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfolio-memory";
-import { buildAiDecisionInput } from "../runtime/ai-decision-input";
-import { isMaestroWindow, maestroDecisionOptions } from "../runtime/maestro";
-import { createMaestroQuote } from "../runtime/maestro-forecast";
 import type { ObservedCorpProbe } from "../plans/corp-decision-observation";
-import { simulationEngineRuntimeOptions } from "./engine-selection";
-import { actions, verifyReplay } from "./corp-fort.test-support";
+import { verifyReplay } from "./corp-fort.test-support";
 import { position, slow, drawTarget } from "./corp-agenda-search.test-support";
 
 afterEach(resetResidentPlanPortfolioMemory);
 
 type Scene = ReturnType<typeof position>;
-type Player = "Oldboy" | "H";
-
-function decide(
-  scene: Scene,
-  player: Player,
-  probe?: ObservedCorpProbe,
-  referenceComparison = false,
-) {
-  const { game, deck } = scene;
-  const state = game.state;
-  const input = buildAiDecisionInput(state, "corp", {
-    difficulty: "hard",
-    ownDeckSnapshot: deck,
-    actionNumber: state.stateVersion,
-    decisionId: state.matchId + ":" + state.stateVersion + ":corp",
-  });
-  const options = simulationEngineRuntimeOptions(state, "corp");
-  const quote = createMaestroQuote(state, input, deck);
-  const mode =
-    player === "H" && isMaestroWindow(input)
-      ? maestroDecisionOptions(input, quote, (corpAgendaProbe) =>
-          chooseAiAction(input, {
-            ...options,
-            persistTacticalPlanMemory: false,
-            corpAgendaProbe,
-          }),
-        )
-      : undefined;
-  const context = referenceComparison ? quote({ kind: "context" }) : undefined;
-  if (referenceComparison && context?.kind !== "context")
-    throw Error("missing agenda search comparison");
-  const decision = chooseAiAction(input, {
-    ...options,
-    ...mode,
-    ...(probe && { corpAgendaProbe: { strategy: probe } }),
-    ...(context?.kind === "context" && { corpStrategyRequest: context.value }),
-  });
-  expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
-  const plan = decision.decisionDebug!.planFirstDecision!;
-  const offered = input.legalActions.find(
-    (a) => a.actionId === decision.actionId,
-  )!;
-  if (offered.type === "mandatory_draw") {
-    expect(plan.leafExecutorInstanceId).toBe("rules.window_resolution");
-    expect(input.legalActions).toHaveLength(1);
-  } else {
-    expect(plan.route).toMatchObject({
-      actionId: decision.actionId,
-      stateVersion: state.stateVersion,
-      planInstanceId: plan.leafExecutorInstanceId,
-      stepId: plan.selectedStep!.stepId,
-    });
-  }
-  const action = actions(state, "corp", offered.type, offered.source).find(
-    (a) => a.actionId === decision.actionId,
-  )!;
-  expect(action.expiresAtStateVersion).toBe(state.stateVersion);
-  return { action, plan, choices: decision.selectedChoices };
-}
-
 function observe(scene: Scene, player: Player) {
   const { state, input } = scene;
   const hash = hashState(state);

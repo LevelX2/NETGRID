@@ -1,5 +1,7 @@
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import type { ScoreState } from "../../plans/corp-core-plan-contracts";
+import type { PunishState } from "../../corp/punish/punish-types";
 import { isRemoteServerId } from "@netgrid/shared";
 import { applyAction, hashGameState } from "@netgrid/engine";
 import { describe, expect, it } from "vitest";
@@ -140,20 +142,65 @@ describe("match 7BFE exact decision checkpoints", () => {
     expectCheckpointToPass(checkpoint);
   });
 
-  it("funds development with a reusable fort when Closed Accounts would remove zero credits", () => {
+  it("funds Scorched Earth when Closed Accounts would remove zero credits", () => {
     const checkpoint = fixture(cp04Json);
-    expect(checkpoint.engine.testOnlyGameState.runner.credits).toBe(0);
+    const state = checkpoint.engine.testOnlyGameState;
+    expect(state.runner).toMatchObject({ credits: 0, tags: 1 });
+    expect(state.corp).toMatchObject({ credits: 1, clicks: 3 });
+    const result = expectCheckpointToPass(checkpoint);
+    const { action, root, executor } = expectCurrentPlanBinding(
+      result.input,
+      result.decision!,
+      { root: "corp.punish_campaign", executor: "corp.economy" },
+    );
+    expect(action).toBe(currentOffer(result.input, "gain_credit"));
+    expect(
+      result.input.legalActions.some(
+        (offer) =>
+          offer.type === "play_operation" &&
+          state.cardInstances[offer.source]?.definitionId === 497,
+      ),
+    ).toBe(true);
+    const signal = (root.moduleState as PunishState).signal;
+    expect(signal.sourceDefinitionIds).toEqual([514]);
+    expect(signal.visibleTerminalProjection).toBe(false);
+    const route = signal.routeContract!;
+    expect(route).toMatchObject({
+      quoteStateVersion: state.stateVersion,
+      horizon: "fund",
+      totalClicks: 1,
+      totalCorpCredits: 3,
+      fundingGap: 2,
+      fundingActionIds: [action.actionId],
+    });
+    expect(executor).toMatchObject({
+      parentInstanceId: root.instanceId,
+      parentNeedId: route.fundingNeedId,
+    });
+    expect(result.decision!.evidence).toContain(
+      `plan_assessment_evidence:corp_punish_route_selected:${route.routeId}`,
+    );
+  });
+
+  it("funds development with a reusable fort when two clicks cannot cover Scorched Earth", () => {
+    const checkpoint = mutateFixture(cp04Json, (current) => {
+      current.engine.testOnlyGameState.corp.clicks = 2;
+      current.expectation.planExecution!.requiredAssessmentEvidence = [
+        "corp_engine_certified_basic_liquidity_development",
+      ];
+    });
     const result = expectCheckpointToPass(checkpoint);
     const { action } = expectCurrentPlanBinding(result.input, result.decision!, {
       root: "corp.economy",
       executor: "corp.economy",
     });
-    expect(action.type).toBe("gain_credit");
+    expect(action).toBe(currentOffer(result.input, "gain_credit"));
   });
 
-  it("stages ICE for the scoring remote when no fort can be reused", () => {
+  it("stages ICE with two clicks when no fort can be reused", () => {
     const checkpoint = mutateFixture(cp04Json, (current) => {
       const state = current.engine.testOnlyGameState;
+      state.corp.clicks = 2;
       const fort = state.corp.servers.find((s) => s.id === "r1")!;
       const archives = state.corp.servers.find((s) => s.id === "archives")!;
       expect(fort.root).toHaveLength(0);

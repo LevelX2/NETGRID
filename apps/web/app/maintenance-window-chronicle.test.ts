@@ -460,18 +460,21 @@ describe("Maintenance Window ability chronicle", () => {
         faceup: true,
       });
       const activated = execute(state, "corp", source);
-      const opened = formatChronicleEvent(
-        activated.event,
-        "corp",
-        context("de"),
-      );
+      const ctx = context("de");
+      const opened = formatChronicleEvent(activated.event, "corp", ctx);
       if (definitionId === exchange.identity.cardDefinitionId) {
-        expect(opened.title).toContain("Restpostenbörse");
         expect(activated.state.corp.hq).toEqual(state.corp.hq);
         expect(activated.state.corp.credits).toBe(state.corp.credits);
         expect(opened.title).not.toMatch(/gezogen|erhalten/);
-        expect(opened.title).toContain(
-          "1 Karte aus HQ zum verdeckten Abwerfen",
+        const prompt = ctx.translate("details.corpDiscardStarted", {
+          source: "Restpostenbörse",
+          draw: "",
+          count: 1,
+        });
+        expect(opened.title).toBe(prompt);
+        const runnerEvent = getPlayerView(activated.state, "runner").publicEvents.at(-1)!;
+        expect(formatChronicleEvent(runnerEvent, "runner", ctx).title).toBe(
+          prompt,
         );
       } else
         expect(opened.title).toBe(
@@ -497,10 +500,10 @@ describe("Maintenance Window ability chronicle", () => {
       if (!result.ok) throw new Error(result.error.message);
       const completed =
         result.state.eventLog[result.state.eventLog.length - 1]!;
-      expect(formatChronicleEvent(completed, "corp", context("de")).title).toBe(
+      expect(formatChronicleEvent(completed, "corp", ctx).title).toBe(
         definitionId === exchange.identity.cardDefinitionId
           ? `Du: mit Restpostenbörse 1 Karte aus HQ verdeckt ins Archiv abgeworfen und ${payout.gainCredits} Credits erhalten. Korp: durch Restpostenbörse ${payout.drawCount} Karte gezogen.`
-          : `Du: mit Kaltarchiv ${context("de").cardPresentationsById[28]!.title} offen aus dem Archiv unter F&E gelegt.`,
+          : `Du: mit Kaltarchiv ${ctx.cardPresentationsById[28]!.title} offen aus dem Archiv unter F&E gelegt.`,
       );
       if (definitionId === exchange.identity.cardDefinitionId) {
         expect(result.state.corp.credits).toBe(
@@ -512,6 +515,10 @@ describe("Maintenance Window ability chronicle", () => {
         expect(result.state.corp.archives).toHaveLength(
           state.corp.archives.length + 1,
         );
+        const discarded = choice.options[0]!.value;
+        expect(result.state.corp.archives).toContain(discarded);
+        const runnerEvent = getPlayerView(result.state, "runner").publicEvents.at(-1)!;
+        expect(JSON.stringify(runnerEvent)).not.toContain(discarded);
       } else {
         expect(result.state.corp.archives).toHaveLength(
           state.corp.archives.length - 1,
