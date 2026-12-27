@@ -1,4 +1,4 @@
-import { DEFAULT_MATCH_VISIBILITY, DEFAULT_RULES_FORMAT } from "@netgrid/shared";
+import { DEFAULT_MATCH_VISIBILITY, DEFAULT_PLAYER_CLOCK_GRACE_RESET, DEFAULT_RULES_FORMAT } from "@netgrid/shared";
 import {
   DEFAULT_CORP_SNAPSHOT_ID,
   DEFAULT_RUNNER_SNAPSHOT_ID,
@@ -39,6 +39,7 @@ export function guestMatchSetupSettings(
     playerClockMode: "none",
     playerClockMinutes: 10,
     playerClockGraceSeconds: 10,
+    playerClockGraceReset: DEFAULT_PLAYER_CLOCK_GRACE_RESET,
     runnerDeckSource: "snapshot",
     corpDeckSource: "snapshot",
     participantBRunnerDeckSource: "snapshot",

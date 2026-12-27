@@ -29,6 +29,7 @@ describe("account match-start preference projection", () => {
       playerClockMode: "player_clock",
       playerClockMinutes: 20,
       playerClockGraceSeconds: 10,
+      playerClockGraceReset: "action",
       runnerDeckSource: "local",
       corpDeckSource: "snapshot",
       selectedRunnerSnapshotId: "ignored",
@@ -57,6 +58,7 @@ describe("account match-start preference projection", () => {
     });
 
     expect(preferences).toMatchObject({
+      playerClockGraceReset: "action",
       visibility: {
         lobbyAccess: "pin",
         aiGamePublic: false,

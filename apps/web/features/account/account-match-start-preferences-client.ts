@@ -1,4 +1,5 @@
 import {
+  isPlayerClockGraceReset,
   isRulesFormatId,
   isMatchVisibilityPreferences,
   type MatchVisibilityPreferences,
@@ -9,7 +10,7 @@ import {
   type AccountFetch,
 } from "./account-client";
 import { isApiMatchCardPool } from "@netgrid/shared";
-import type { ApiMatchCardPool, TraceRulesProfile } from "@netgrid/shared";
+import type { ApiMatchCardPool, PlayerClockGraceReset, TraceRulesProfile } from "@netgrid/shared";
 
 export const ACCOUNT_MATCH_START_PREFERENCES_SCHEMA_VERSION =
   "netgrid-account-match-start-preferences-v1" as const;
@@ -41,6 +42,7 @@ export type AccountMatchStartPreferences = {
   playerClockMode: "none" | "player_clock";
   playerClockMinutes: 5 | 10 | 15 | 20 | 30 | 45;
   playerClockGraceSeconds: 0 | 5 | 10 | 15 | 30;
+  playerClockGraceReset: PlayerClockGraceReset;
   runnerDeck?: AccountMatchStartDeckSelection;
   corpDeck?: AccountMatchStartDeckSelection;
   aiDecks?: {
@@ -115,6 +117,8 @@ function parsePreferencesResponse(
         ACCOUNT_MATCH_START_PREFERENCES_SCHEMA_VERSION ||
       !("matchCardPool" in preferences) ||
       !isApiMatchCardPool(preferences.matchCardPool) ||
+      !("playerClockGraceReset" in preferences) ||
+      !isPlayerClockGraceReset(preferences.playerClockGraceReset) ||
       !("rulesFormatId" in preferences) ||
       !isRulesFormatId(preferences.rulesFormatId))
   ) {

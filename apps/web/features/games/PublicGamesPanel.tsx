@@ -1,6 +1,7 @@
 "use client";
 import { isPortraitId } from "@netgrid/shared";
 import { PlayerIdentity } from "../account/PlayerPortrait";
+import { matchStartPlayerClockLabel } from "../match-start/match-start";
 import { LobbyBadges } from "../match-start/LobbyControls";
 import { PinCheck } from "../match-start/PinCheck";
 import { LockKeyhole } from "lucide-react";
@@ -272,12 +273,7 @@ function PublicGameCard({
     rules && clock
       ? [
           RULES_FORMAT_PRESENTATION[rules.rulesFormatId].name,
-          clock.mode === "none"
-            ? lobbyT("noPlayerTime")
-            : lobbyT("playerTimeWithGrace", {
-                minutes: clock.startingTimeMs! / 60000,
-                seconds: clock.gracePeriodMs! / 1000,
-              }),
+          matchStartPlayerClockLabel(clock, lobbyT),
           lobbyT(
             `trace.${rules.traceRulesProfile === "modern_open" ? "modern" : rules.traceRulesProfile === "classic_blind" ? "classic" : "classicCorpTies"}`,
           ),

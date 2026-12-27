@@ -29,6 +29,7 @@ const preferences: AccountMatchStartPreferences = {
   playerClockMode: "player_clock",
   playerClockMinutes: 20,
   playerClockGraceSeconds: 10,
+  playerClockGraceReset: "action",
   runnerDeck: { kind: "account", cloudDeckId: "cloud_runner" },
   corpDeck: { kind: "random_standard" },
 };

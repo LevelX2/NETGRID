@@ -557,7 +557,9 @@ function GamePage({
     playerClockMinutes,
     setPlayerClockMinutes,
     playerClockGraceSeconds,
+    playerClockGraceReset,
     setPlayerClockGraceSeconds,
+    setPlayerClockGraceReset,
     setAiDeckPolicy,
     aiDecks,
     setAiDecks,
@@ -2349,6 +2351,7 @@ function GamePage({
         playerClockMode,
         playerClockMinutes,
         playerClockGraceSeconds,
+        playerClockGraceReset,
         aiDeckPolicyUsesPrimaryDeckSlots,
         aiDeckPolicy,
         playMode,
@@ -3813,6 +3816,7 @@ function GamePage({
                   playerClockMode={playerClockMode}
                   playerClockMinutes={playerClockMinutes}
                   playerClockGraceSeconds={playerClockGraceSeconds}
+                  playerClockGraceReset={playerClockGraceReset}
                   seed={seed}
                   canStartAiTrace={accountSession.account?.role === "admin"}
                   corpAiVariant={corpAiVariant}
@@ -3853,6 +3857,7 @@ function GamePage({
                   onPlayerClockMode={setPlayerClockMode}
                   onPlayerClockMinutes={setPlayerClockMinutes}
                   onPlayerClockGraceSeconds={setPlayerClockGraceSeconds}
+                  onPlayerClockGraceReset={setPlayerClockGraceReset}
                   onSeed={setSeed}
                   onAiTraceStartMode={setAiTraceStartMode}
                   onTestSetupMode={setTestSetupMode}
