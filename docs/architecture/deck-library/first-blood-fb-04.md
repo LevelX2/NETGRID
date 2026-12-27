@@ -2,8 +2,13 @@
 
 Stand 27.12.2026 · Fakten `fb02-facts-v5` · Analyse `fb03-paths-v6` · Nachweise `fb04-evidence-v4`
 
-**Ergebnis.** Für Fixer ist eine konkrete Schwäche beim sofortigen Sieg
-belegt. Für Express Shutdown ist die Ausführung einer vorbereiteten
+**Geltungsbereich.** Der Befund zu Fixer bezieht sich auf den Stand
+vor der [Korrektur des Sofortsiegs](first-blood-fb-08-fb-14.md). Die
+[Abnahme des Deckwissens](first-blood-fb-14-deckwissen.md#was-offen-bleibt)
+ordnet den aktuellen Nachweis nach Fähigkeiten ein.
+
+**Ergebnis der damaligen Prüfung.** Für Fixer war eine konkrete Schwäche
+beim sofortigen Sieg belegt. Für Express Shutdown ist die Ausführung einer vorbereiteten
 Schadensfolge belegt. Bei beiden bleibt offen, ob die jeweilige KI den
 gesamten Weg selbst aufbauen und gegen Störungen verfolgen kann.
 [FB-04](projekt-first-blood.md#was-fb-04-bis-fb-06-liefern-müssen)

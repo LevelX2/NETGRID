@@ -42,8 +42,10 @@ zwei bekannten Suchschritten. [FB-10](first-blood-fb-10.md) hat die
 Verbindung für den Aufbauplan im Versuch bereitgestellt und seinen
 Zugriff nachgewiesen. Für die Korp reichen die vorhandenen
 Listeninformationen zu Vapor Ops aus.
-FB-14 trennt deren Qualität vom Nutzen für die freie Entscheidung.
-Die bisherigen Auswertungen bleiben verfügbar.
+Die [Abnahme in FB-14](first-blood-fb-14-deckwissen.md) schließt diese
+Fragen ab. Ein Spielvorteil durch zusätzliches Deckwissen bleibt offen.
+Die bisherigen Auswertungen werden weiterhin gebraucht. Die Voraussetzungen
+für Phase 3 sind noch nicht erfüllt.
 
 Die Runner-KI und die Korp-Planmodule verantworten Aktionsfolgen,
 Finanzierung und mehrzügige Ziele. [Meister](../ai/projekt-meister.md#zusammenarbeit-mit-first-blood)
@@ -958,5 +960,7 @@ Klicks bleibt zurückgestellt. Der [Befund zum Chip](first-blood-fb-09.md#runner
 trennt die mögliche Suche über N.E.T.O. und Mantis, Fixer-at-Large
 von der Entscheidung, sie zu beginnen. [FB-10](first-blood-fb-10.md#übergabe-an-die-runner-planung)
 endet vor der Zulassung und Finanzierung einer solchen Folge. Beides
-gehört zur Runner-Planung. Der [Vergleich bei gleichem Planverfahren](projekt-first-blood-phase-2.md#vergleich-für-zusätzliches-deckwissen)
+gehört zur Runner-Planung. [FB-14](first-blood-fb-14-deckwissen.md#eigene-listen-und-gegenproben)
+bestätigt die Unterscheidung der Reservekopien. Die Wirkung einer
+geänderten Bewertung im [Vergleich bei gleichem Planverfahren](projekt-first-blood-phase-2.md#vergleich-für-zusätzliches-deckwissen)
 bleibt offen.

@@ -50,7 +50,11 @@ Development read the indirect path to the MRAM Chip and the competing
 uses of one search. The Runner still lacks a bound acquisition route.
 Live play is unchanged. The Corp already has the relevant deck facts for Vapor Ops.
 No additional FB-11 calculation is warranted for this case. Meister owns
-admission and forecasting. FB-14 assesses accuracy and added value separately.
+admission and forecasting. [FB-14](../architecture/deck-library/first-blood-fb-14-deckwissen.md)
+closed the scoped assessment with two new pairs of custom lists. The
+Runner distinguished a possible spare chip. Maestro received the correct
+stock but only one unvalued option. The impact of additional deck facts
+on play remains open. Phase 3 has not started.
 Turn funding and campaign planning belong to the Runner and Corp planners.
 FB-12 and FB-13 are outside First Blood. The funding trial and Maestro's
 Vapor Ops comparison remain deferred.

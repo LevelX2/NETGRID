@@ -10,17 +10,18 @@ Informationen über ihre jeweilige Liste nutzen können wie die Deckanalyse.
 Die spielende KI entscheidet, welcher Weg in der aktuellen Stellung
 sinnvoll ist. Eine erkannte Strategie verpflichtet sie zu keiner Aktion.
 
-**[FB-10 ist abgeschlossen](first-blood-fb-10.md).** Der Aufbauplan
-liest im privaten Versuch die Verbindung von N.E.T.O. über Mantis
-zum Chip und die konkurrierenden Ziele der Suche. Die Aktivierung
-bleibt ohne gebundene Erwerbsfolge ausgeschlossen. Ob der Runner sie
-beginnen sollte, ist eine [offene Frage der Runner-Planung](first-blood-fb-10.md#übergabe-an-die-runner-planung).
+**[FB-14 schließt die untersuchten Fragen ab](first-blood-fb-14-deckwissen.md).**
+Der Runner erkennt im privaten Versuch, ob nach dem Verlust eines
+Chips noch ein zweiter erreichbar sein könnte. Ihm fehlt weiterhin
+eine [gebundene Erwerbsfolge](first-blood-fb-10.md#übergabe-an-die-runner-planung).
 Der Finanzierungsversuch für Faked Hit bleibt zurückgestellt.
 
-Für Vapor Ops ist kein zusätzlicher Listenbefund in FB-11 erforderlich.
-Die vorhandenen Informationen können in FB-14 eingehen. Ob Maestro
-beide Verwendungen der Marker bewerten kann, untersucht Meister bei
-einem gesonderten Auftrag.
+Für Vapor Ops entfällt eine zusätzliche Berechnung in FB-11. Die
+Korp kennt den Listenbestand. Maestro erhielt auch bei den eigenen
+Vergleichslisten nur eine Option ohne Vergleichswert. Die Prüfung
+der Alternativen liegt bei [Meister](../ai/projekt-meister.md#vapor-ops-als-referenzfall-für-die-vorschau).
+Der Spielnutzen zusätzlichen Deckwissens bleibt auf beiden Seiten
+offen. Die bisherige KI und ihre Auswertungen bleiben in Gebrauch.
 
 [Phase 1](first-blood-fb-06.md) hat die gemeinsame Auswertung für
 Standarddecks und eigene Listen geschaffen. Die
@@ -39,7 +40,7 @@ nur bei ausdrücklich eingeschalteter Beobachtung gelesen.
 | [FB-10](#fb-10--zusätzliches-deckwissen-beim-runner) | [Abgeschlossen mit Übergabe](first-blood-fb-10.md) | Zugriff im Aufbauplan belegt. Keine neue Erwerbsfolge und kein Nachweis eines Spielvorteils |
 | [FB-11](#fb-11--zusätzliches-deckwissen-bei-der-korp) | Für Vapor Ops entfällt eine neue Berechnung | Weiteren Bedarf mit Meister abstimmen und für Oldboy und Maestro getrennt nachweisen. Der Vergleich bleibt zurückgestellt. |
 | [Ehemals FB-12 und FB-13](#zuständigkeit-für-die-mehrzügige-planung) | Aus First Blood herausgelöst | Runner-Planung bzw. Korp-Planung und Meister entscheiden über eigene Vorhaben |
-| [FB-14](#fb-14--abnahme-und-übergabe) | Je untersuchter Information, auch bei negativem Ergebnis | Fachliche Qualität, Nutzbarkeit und nachgewiesenen Zusatznutzen getrennt beurteilen |
+| [FB-14](#fb-14--abnahme-und-übergabe) | [Abnahme des Deckwissens abgeschlossen](first-blood-fb-14-deckwissen.md) | Auskunft und Leser geprüft. Die Wirkung einer anderen Bewertung auf die freie Wahl bleibt offen. |
 
 FB-10 und FB-11 sind voneinander unabhängig. Fehlt auf einer Seite
 kein Merkmal, kann FB-09 für diese Seite direkt in FB-14 münden.
@@ -229,7 +230,10 @@ regeln die Abstimmung. First Blood führt keinen zweiten Planspeicher.
 
 ## FB-14 · Abnahme und Übergabe
 
-Je Merkmal und betroffenem Leser drei Fragen getrennt beantworten.
+Die [Einzelabnahme des Sofortsiegs](first-blood-fb-08-fb-14.md) und
+die [Abnahme des Deckwissens](first-blood-fb-14-deckwissen.md) haben
+unterschiedliche Reichweiten. Je Merkmal und betroffenem Leser drei
+Fragen getrennt beantworten.
 
 | Frage | Erforderlicher Nachweis | Zulässiges Urteil |
 | --- | --- | --- |

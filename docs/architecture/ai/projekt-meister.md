@@ -880,8 +880,10 @@ Gewichtung und geben keine allgemeinen Zugriffsschwellen vor.
 Partner, Quellen und den Handbestand. Oldboy und Maestro lesen das
 Playbook. Maestro erhält außerdem die möglichen Kombinationen. Bei nur
 einer zugelassenen Option blieb die Prüfung der konkurrierenden Nutzung
-aus. Diese Listeninformationen wiederverwenden. Die offene Frage
-betrifft die Zulassung der Auszahlung und die Bewertung beider Angebote.
+aus. Diese Listeninformationen wiederverwenden. Die [Gegenprobe mit zwei eigenen Listen](../deck-library/first-blood-fb-14-deckwissen.md#eigene-listen-und-gegenproben)
+bestätigt den Unterschied zwischen Reservekopie und aktuellem Vorrat.
+Die offene Frage betrifft die Zulassung der Auszahlung und die Bewertung
+beider Angebote.
 
 Bei Änderungen an Maestros Vorschau den [gemeinsamen Fall mit First Blood](../deck-library/first-blood-phase-2-review.md#korp)
 mit zwei und drei Klicks prüfen. Im Befund von FB-07 (`f719253225`)

@@ -97,7 +97,9 @@ grenzt die Aufgaben der Deckanalyse ein. [FB-09](first-blood-fb-09.md)
 belegt den Bedarf des Runners bei der indirekten Suche und zeigt,
 welche Informationen zur Korp bereits vorliegen. [FB-10](first-blood-fb-10.md)
 zeigt, wie die Handentwicklung den möglichen Zugang zum Chip im Versuch
-liest. Den Einsatz im Spiel verantworten die Runner-KI und die
+liest. Die [Abnahme des Deckwissens](first-blood-fb-14-deckwissen.md)
+führt die Gegenproben und die offenen Fragen zur Spielwirkung zusammen.
+Den Einsatz im Spiel verantworten die Runner-KI und die
 Korp-Planung mit [Meister](../ai/projekt-meister.md#zusammenarbeit-mit-first-blood).
 
 Die [interne Übersicht](deck-purpose-classification.md) unterscheidet Turnier-,
