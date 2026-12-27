@@ -8,6 +8,7 @@ import { buildEngineDeck } from "../../packages/decks/src/index";
 import type {
   GameState,
   GameEvent,
+  PlayerView,
   Side,
 } from "../../packages/shared/src/index";
 import type { AiSimulationAppliedActionCapture as Capture } from "../../packages/ai/src/simulation/ai-simulation-config";
@@ -20,14 +21,33 @@ export type Order = Record<Side, number[]>;
 export type Lock = { start: Start; choice: Choice };
 const piles = (s: GameState) => ({ corp: s.corp.rd, runner: s.runner.stack });
 
-function frame(d: Capture, at: number) {
+// A card can stay in its pile even after access, preview or search. Protect
+// its row independently of zone movement. View equality remains mandatory.
+export function observeCards(view: PlayerView, touched: Set<number>) {
+  for (const card of [
+    view.run?.accessedCard,
+    ...(view.own.runnerRdPreview ?? []),
+    ...(view.own.runnerStackPreview ?? []),
+    ...(view.pendingChoice?.options.map((option) => option.card) ?? []),
+  ]) {
+    if (card?.known && card.definitionId !== undefined)
+      touched.add(card.definitionId);
+  }
+  for (const event of view.publicEvents) {
+    const id = event.publicPayload.cardDefinitionId;
+    if (typeof id === "number") touched.add(id);
+  }
+  return hash(view);
+}
+
+function frame(d: Capture, at: number, touched: Set<number>) {
   const s = d.stateBefore;
   return {
     index: d.actionIndex,
     side: d.side,
     version: s.stateVersion,
-    corp: hash(getPlayerView(s, "corp")),
-    runner: hash(getPlayerView(s, "runner")),
+    corp: observeCards(getPlayerView(s, "corp"), touched),
+    runner: observeCards(getPlayerView(s, "runner"), touched),
     input: hash(d.input),
     random: hash([
       s.randomCounter,
@@ -41,7 +61,12 @@ function frame(d: Capture, at: number) {
 
 // A fresh game for each side of the pair, including setup and all earlier
 // choices. The observer receives only defensive copies after application.
-export function runWorld(lock: Lock, setup: Order, keep: boolean) {
+export function runWorld(
+  lock: Lock,
+  setup: Order,
+  keep: boolean,
+  afterChoice?: (d: Capture) => void,
+) {
   const { start, choice } = lock;
   const prefix: ReturnType<typeof frame>[] = [];
   let initial: GameState | undefined, events: GameEvent[] | undefined;
@@ -63,9 +88,10 @@ export function runWorld(lock: Lock, setup: Order, keep: boolean) {
       observe(d) {
         if (d.actionIndex === 0) initial = d.stateBefore;
         events = d.stateAfter.eventLog;
+        if (d.actionIndex >= choice.index) afterChoice?.(d);
         if (d.actionIndex > choice.index) return;
         const s = d.stateBefore;
-        prefix.push(frame(d, choice.index));
+        prefix.push(frame(d, choice.index, touched));
         for (const card of Object.values(s.cardInstances))
           if (card.zone.zone !== "rd" && card.zone.zone !== "stack")
             touched.add(card.definitionId);
@@ -153,17 +179,10 @@ export function verifyOrder(
   return { corp: ordered("corp"), runner: ordered("runner") };
 }
 
-export function restore(lock: Lock, order: Order, run: Run) {
-  const { game, initial, events } = run;
-  assert.equal(
-    hash({ start: game.start, choice: game.choice }),
-    hash(lock),
-    "world:lock",
-  );
-  assert.equal(hash(run.setup), hash(order), "world:assignment");
+export function initialFor(lock: Lock, order: Order, touched: Run["touched"]) {
   const config = settings(lock.start);
-  const decks = verifyOrder(lock.start, order, run.touched);
-  const regenerated = createGame({
+  const decks = verifyOrder(lock.start, order, touched);
+  return createGame({
     matchId: config.matchId,
     seed: config.seed,
     rulesFormatId: config.rulesFormatId,
@@ -173,6 +192,17 @@ export function restore(lock: Lock, order: Order, run: Run) {
     corpDeckMetadata: config.deckSnapshots.corp.publicMetadata,
     runnerDeckMetadata: config.deckSnapshots.runner.publicMetadata,
   });
+}
+
+export function restore(lock: Lock, order: Order, run: Run) {
+  const { game, initial, events } = run;
+  assert.equal(
+    hash({ start: game.start, choice: game.choice }),
+    hash(lock),
+    "world:lock",
+  );
+  assert.equal(hash(run.setup), hash(order), "world:assignment");
+  const regenerated = initialFor(lock, order, run.touched);
   assert.equal(hash(regenerated), hash(initial), "world:initial");
   const prefix = replayEvents(
     regenerated,

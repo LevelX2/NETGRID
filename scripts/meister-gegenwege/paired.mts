@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { hashState } from "../../packages/engine/src/index";
+import { hashState, playerRuleQueries } from "../../packages/engine/src/index";
+import { withDecisionLocalCorpPunishRouteQuotes } from "../../packages/ai/src/corp/punish/punish-route-quote-input";
 import {
   assertAiInputIsSideSafe,
   maestroPlanCompetition,
@@ -54,7 +55,12 @@ function nominate(args: Parameters<Compete>, native: ReturnType<Compete>) {
 
 export type Choice = NonNullable<ReturnType<typeof nominate>>;
 export type Selection =
-  | { kind: "discover"; at?: number; lock: (choice: Choice) => void }
+  | {
+      kind: "discover";
+      at?: number;
+      lock: (choice: Choice) => void;
+      observeBatch?: (batch: CorpStrategyBatch) => void;
+    }
   | { kind: "retain"; expected: Choice };
 
 export function play(
@@ -112,7 +118,18 @@ export function play(
       if (choice?.index === d.actionIndex) {
         assert.equal(command.side, "corp");
         assert.equal(command.selection, "direct");
-        assert.equal(hash(d.input.playerView), choice.view);
+        // The live planner enriches its own view with decision-local Engine
+        // quotes. Rebuild that exact stage from the pre-action state.
+        const quoted = withDecisionLocalCorpPunishRouteQuotes(
+          d.input,
+          playerRuleQueries(d.stateBefore, d.side).quoteCorpPunishRoute,
+        );
+        assert(assertAiInputIsSideSafe(quoted));
+        assert.equal(
+          hash(quoted.playerView),
+          choice.view,
+          "origin:planner_view",
+        );
         assert.equal(hash(d.input.legalActions), choice.legal);
         assert.equal(hashState(d.stateBefore), commands.at(-1)?.stateHashAfter);
       }
@@ -127,6 +144,7 @@ export function play(
   assert.equal(batches.length, 1);
   const batch = batches[0]!;
   const audit = decisionControl(batch, commands);
+  if (trial.kind === "discover") trial.observeBatch?.(batch);
   const result = {
     kind: game.terminationKind,
     winner: game.winner,

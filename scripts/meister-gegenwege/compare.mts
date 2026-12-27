@@ -45,15 +45,15 @@ if (mode === "run") {
       "identity + 2 fixed permutations of untouched rows by multiplicity, no replacements",
   });
   const control = screen(lock.start);
-  assert.equal(
-    hash(control.audit),
-    hash(read(base + "-H.json").audit),
-    "world:control_drift",
-  );
   save(out + "/control.json", control);
 }
 assert.equal(hash(read(out + "/manifest.json").lock), hash(lock));
 const control = read(out + "/control.json");
+assert.equal(
+  hash(control.audit),
+  hash(read(base + "-H.json").audit),
+  "world:control_drift",
+);
 const identity = original(lock.start);
 const seen = new Set<string>();
 let baseline: Run | undefined;

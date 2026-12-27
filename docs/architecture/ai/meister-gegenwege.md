@@ -183,3 +183,169 @@ node --import tsx scripts/meister-gegenwege/compare.mts check erstwahl-2 meister
 node --import tsx scripts/meister-gegenwege/compare.mts run anker-2 meister-c3-v1-038 lagen-38
 node --import tsx scripts/meister-gegenwege/compare.mts check anker-2 meister-c3-v1-038 lagen-38
 ```
+
+## 9.3 · Begrenzte Vorprobe
+
+### Versuchsplan vor dem ersten Start
+
+Der [Pilot](../../../scripts/meister-gegenwege/pilot.mts) verwendet die
+ersten acht Paarungen des C3-Entwicklungspools mit neuen Seeds. Jede Corp-
+Liste tritt einmal an, jede Runnerliste zweimal. Die beiden bekannten
+Stellungen aus 9.2 zählen hier nicht. Vorab werden das Programm, die Seeds,
+Deckbindungen und die regulären H-Einstellungen gespeichert. Pro Start
+zählt der erste freie Wechsel nach 9.1. Die Entscheidung wird vor
+Ausführung des ersten Befehls festgehalten. Kein Ersatzstart.
+
+Erst alle acht Starts sichten. Dann in beiden Gruppen zunächst die
+Originalstellung für jeden geeigneten Ursprung spielen, danach
+Umordnung 1 und 2 gemäß 9.2. Höchstens 24 Paare. Nach den bisherigen
+Kosten von 26 bis 43 Sekunden je Paar sind bei drei geeigneten Stellungen
+rund vier bis sieben Minuten reine Paarlaufzeit zu erwarten. Hinzu kommen
+die acht Sichtungen, Speicherung und erneute Replays.
+
+Die ungeraden und geraden Startnummern bilden zwei feste Gruppen. Zwei
+Prozesse bei wenigstens 6 GiB verfügbarem Speicher. Je Gruppe beginnt
+die Zeitmessung mit der Sichtung. Nach zehn Minuten keine weiteren Paare
+beginnen. Eine laufende Gegenprobe zu Ende spielen. Bei technischem oder
+Integritätsfehler abbrechen. Doppelte Lagen nur einmal zählen, Partien am
+Limit von 600 Befehlen separat ausweisen. Die Abdeckung umfasst alle acht
+Starts einschließlich fehlender Wechsel, offener Werte und Ausfälle.
+
+Vom Entscheidungsbefehl bis zum Ende je Weg die tatsächlichen
+Wertungs- und Diebstahlereignisse, ICE-Einbauten und beobachteten
+erfolgreichen und erfolglosen Runs zählen. Ein erfolgloser Run umfasst
+auch einen freiwilligen Abbruch und beweist für sich keinen Abwehrerfolg
+durch ein bestimmtes ICE. Die nächste Planentscheidung, Punkte, Sieger,
+zusätzlichen Siege und Niederlagen durch Beibehalten der Vorauswahl sowie
+Laufzeiten je Ursprung ausweisen.
+
+### Kontrolle der Planersicht
+
+Der erste technische Lauf `vorprobe-1` hielt während der Sichtung an.
+Beim vierten Start sah der Planer an Index 3 zusätzlich die
+`corpPunishRouteQuoteSet`. Der
+[Live-Controller](../../../packages/ai/src/runtime/plan-first-live-runtime.ts)
+ergänzt diese Abfrage unmittelbar vor der Planwahl. Die Prüfung verglich
+fälschlich das Ergebnis mit der früheren Simulatoreingabe.
+
+Die Prüfung bildet die Planersicht jetzt mit
+[`withDecisionLocalCorpPunishRouteQuotes`](../../../packages/ai/src/corp/punish/punish-route-quote-input.ts)
+aus dem Zustand vor dem Befehl und der regulären Engine-Abfrage nach.
+Im vier Befehle langen Präfix stimmte die vollständige Sicht dadurch
+wieder mit der Vorauswahl überein. Die frühere Eingabe einschließlich
+aller legalen Angebote bleibt zusätzlich gebunden.
+
+Der technische Lauf lieferte kein vollständiges Vergleichspaar.
+`vorprobe-2` verwendet dieselbe Registrierung auf `38e3c6c963` mit
+identischer Prüfsumme der laufenden KI-Änderungen. Die lokal bereits
+vorhandene Versuchsoption aus 8.4 blieb aus. Die Angebote und Ergebnisse
+der beiden zuvor gespeicherten Sichtungen sowie die frühe Bindung von
+Start 4 stimmten bei der Wiederholung überein. Die Laufzeit der
+Fehlerdiagnose und der unvollständigen Sichtung ist in den folgenden
+Zeiten der Vorprobe nicht enthalten.
+
+### Ergebnisse der Serie `meister-pilot-9-3-v1`
+
+Die [Auswertung](../../../scripts/meister-gegenwege/measure.mts) umfasst
+591 Corp-Fenster. Bei 143 Vergleichen sind 60 vollständig, vier teilweise
+und 79 ganz ohne Gesamtwerte von H. In Summe bleiben 237 Einzelangebote
+ohne Gesamtwert. Alle acht Sichtungen gehören in diese Rechnung.
+
+| Start | Erster geeigneter Wechsel bei Index | Vollständig | Teilweise | Ganz offen | Ohne Gesamtwert | Sichtung in s |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | keiner | 0 | 0 | 1 | 2 | 8,8 |
+| 2 | 5 | 9 | 2 | 13 | 36 | 24,7 |
+| 3 | keiner | 21 | 0 | 10 | 34 | 45,0 |
+| 4 | 3 | 2 | 0 | 3 | 6 | 6,3 |
+| 5 | 180 | 16 | 0 | 26 | 98 | 129,2 |
+| 6 | keiner | 2 | 0 | 9 | 19 | 8,7 |
+| 7 | keiner | 6 | 2 | 9 | 26 | 37,9 |
+| 8 | 131 | 4 | 0 | 8 | 16 | 46,8 |
+
+Zehn von zwölf angesetzten Paaren waren vergleichbar. Alle 20 gewerteten
+Partien endeten regulär. Die Tabelle summiert je Ursprung ab der Wahl
+die Ereignisse der gültigen Paare. Jede Zelle mit zwei Werten nennt
+zuerst H, danach die beibehaltene Vorauswahl. Einbau zählt tatsächlich
+neu installiertes Corp-ICE. Bei Runs zählen nur abgeschlossene Runs.
+Die Laufzeit umfasst beide vollständigen Partien je Paar samt Vorgeschichte.
+
+| Start | Paare | Corp-Siege | Wertungen | Diebstähle | Einbau | Runs erfolgreich | Runs erfolglos | Paarzeit in s |
+| --- | ---: | --- | --- | --- | --- | --- | --- | ---: |
+| 2 | 3 | 2 / 3 | 8 / 9 | 6 / 3 | 18 / 8 | 35 / 30 | 10 / 4 | 129,4 |
+| 4 | 3 | 1 / 0 | 4 / 3 | 12 / 13 | 12 / 7 | 29 / 22 | 6 / 4 | 30,0 |
+| 5 | 1 | 0 / 0 | 1 / 1 | 3 / 3 | 10 / 9 | 8 / 9 | 0 / 5 | 216,7 |
+| 8 | 3 | 0 / 0 | 0 / 0 | 4 / 3 | 8 / 9 | 40 / 15 | 0 / 0 | 112,7 |
+
+- **2, Universal Fast Advance.** Auf Grundgeld oder *Accounts Receivable*
+  folgt jeweils das Zugende. In Variante 1 bringt die Operation einen
+  zusätzlichen Sieg mit 8 zu 3 gegenüber 5 zu 8.
+- **4, Shadoe Tag Bag.** H installiert ICE und danach eine Agenda im
+  ersten Außenfort. Nach *Accounts Receivable* folgt zunächst das ICE.
+  In Variante 2 verliert die Vorauswahl mit 2 zu 7, während H bei
+  2 zu 5 durch *Punitive Counterstrike* gewinnt. Der Unterschied liegt
+  hier außerhalb des bloßen Punktevergleichs.
+- **5, Ivory Bastion.** Nach Grundgeld oder einem Fortschrittsmarker
+  folgt das Zugende. Beide Wege der ursprünglichen Lage enden 3 zu 9.
+- **8, Hidden Node Control.** Auf Grundgeld oder ICE am HQ folgt
+  jeweils Grundgeld. In der ursprünglichen Lage gelingen dem Runner
+  32 beziehungsweise sieben Runs. Er gewinnt auf beiden Wegen.
+
+Der Saldo von einem zusätzlichen Sieg und einer zusätzlichen Niederlage
+verdeckt die gegenläufigen Verläufe. Bei acht Paaren wechselt der Sieger
+nicht. Die zehn Paare gehören zu vier Ursprüngen. Mehrere Umordnungen
+derselben Wahl liefern keine unabhängigen Entscheidungen. Die Zahlen
+erlauben keine Aussage zur Spielstärke oder zum Training.
+
+### Integritätsabbruch bei Start 5
+
+Nach 220,8 Sekunden begann das erste Paar der ungeraden Gruppe. Um
+441,2 Sekunden war es abgeschlossen. Für Variante 1 fehlte im H-Lauf
+die erwartete Wahl an Index 180. Der Prozess brach mit
+`origin:missing_decision` ab. Der Gegenlauf und Variante 2 wurden nicht
+begonnen. Es gab keinen Ersatz. Die andere Gruppe hatte ihre neun Paare
+bereits abgeschlossen.
+
+Die [Diagnose](../../../scripts/meister-gegenwege/diagnose.mts) legt
+der Engine aus beiden Anfangslagen dieselben gespeicherten Befehle
+bis zum ersten Unterschied vor. Bis einschließlich Index 162 stimmen
+beide Sichten und die Zufallsbelege. Der fünfte Zugriff auf F&E zeigt
+dem Runner *BBS Whispering Campaign* im Original und *Tycho Extension*
+in Variante 1. Vor Befehl 163 weicht nur die Runner-Sicht ab. Die
+Karte blieb in F&E und entging daher der Vorauswahl nach Zonen.
+Diese Umordnung ist für die Wahl an Index 180 unzulässig.
+
+Die Vorauswahl für künftige Versuche schützt zusätzlich die Karten
+aus beiden Sichten bei Zugriff, Stapelvorschau und sichtbaren
+Auswahloptionen sowie im Ereignisfeld `cardDefinitionId`. Der Vergleich
+der vollständigen Sichtfolgen bleibt erforderlich. Die Gegenprobe
+verwirft die gespeicherte Umordnung und prüft die Zeilenbindung bei
+der korrigierten Erzeugung. Es wurde keine Ersatzpartie gespielt.
+
+Die Sichtungen kosteten zusammen 307,3 Sekunden, die gültigen Paare
+488,9 Sekunden Simulatorzeit. Die Prozesse liefen parallel. Einschließlich
+Wartezeit, Prüfungen und Fehlversuch benötigte die ungerade Gruppe rund
+533,7 Sekunden bis zum Abbruch, die gerade 501,9 Sekunden bis zum Ende.
+Das separate Teilprotokoll `partial-0.json` enthält die Konsolenzeiten
+des fertigen Paares. Beginn und Abbruch der Variante sind anhand der
+Dateizeiten von `1-order.json` und `failed-0.json` relativ zu
+`ready-0.json` geschätzt. Die Teilabrechnung verlangt sowohl den
+Fehlerbeleg als auch die passende Erstabweichung beim Nachspielen.
+Das ursprüngliche Fehlerprotokoll bleibt erhalten.
+
+Die Journalprüfung bestätigt bei jedem Schritt den Einbau einschließlich
+seines Ausbleibens und den Zustand des Runs vor und nach dem Befehl.
+Gegenproben entfernen einen beobachteten Einbau, unterschlagen ein
+Run-Ende oder kehren den Erfolg um. Alle drei Änderungen werden abgewiesen.
+
+### Lokale Ausführung
+
+Der erste Befehl prüft die gespeicherte Vorprobe samt Abbruch erneut
+und vergleicht die bestehende Auswertung. Der zweite Befehl zeigt den
+Start eines gesonderten neuen Versuchs mit korrigierter Vorauswahl.
+Er verlangt einen neuen Ordnernamen unter dem gemeinsamen privaten Pfad.
+Das Programm speichert die Registrierung vor dem ersten Spiel.
+
+```powershell
+node --import tsx scripts/meister-gegenwege/measure.mts vorprobe-2
+node --import tsx scripts/meister-gegenwege/pilot.mts run vorprobe-neu
+```
