@@ -18,31 +18,38 @@ export type Compete = NonNullable<CorpStrategyRequest["compete"]>;
 
 // Interpose only at the simulator's free comparison, before the planner
 // selects a line. Keep the live controller for both players and all choices.
-export function instrument(compete: (native: Compete) => Compete) {
+export type Setup = NonNullable<Parameters<typeof createAiGameSimulator>[1]>;
+export function instrument(
+  compete: (native: Compete) => Compete,
+  setup?: Setup,
+) {
   const d = {
     ...aiLiveRuntimeDependencies,
     ...aiContextDiagnosticDependencies(
       createAiContextDiagnosticsComposition(aiLiveRuntimeDependencies),
     ),
   };
-  return createAiGameSimulator({
-    ...d,
-    ...createCorpTagPunishWindowComposition(d),
-    qualityTagsForAction: createQualityTagsForAction(d),
-    ...createSimulationDecisionContext({
-      chooseRunnerAction,
-      chooseCorpAction,
-      chooseAiAction(input, options) {
-        const request = options?.corpStrategyRequest;
-        if (!request?.compete) return chooseAiAction(input, options);
-        return chooseAiAction(input, {
-          ...options,
-          corpStrategyRequest: {
-            ...request,
-            compete: compete(request.compete),
-          },
-        });
-      },
-    }),
-  });
+  return createAiGameSimulator(
+    {
+      ...d,
+      ...createCorpTagPunishWindowComposition(d),
+      qualityTagsForAction: createQualityTagsForAction(d),
+      ...createSimulationDecisionContext({
+        chooseRunnerAction,
+        chooseCorpAction,
+        chooseAiAction(input, options) {
+          const request = options?.corpStrategyRequest;
+          if (!request?.compete) return chooseAiAction(input, options);
+          return chooseAiAction(input, {
+            ...options,
+            corpStrategyRequest: {
+              ...request,
+              compete: compete(request.compete),
+            },
+          });
+        },
+      }),
+    },
+    setup,
+  );
 }

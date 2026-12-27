@@ -5,7 +5,8 @@ import {
   maestroPlanCompetition,
   type CorpStrategyBatch,
 } from "../../packages/ai/src/simulation";
-import { instrument, type Compete } from "./instrument.mts";
+import { instrument, type Compete, type Setup } from "./instrument.mts";
+import type { AiSimulationAppliedActionCapture as Capture } from "../../packages/ai/src/simulation/ai-simulation-config";
 import { hash } from "../corp-paired-decks.mts";
 import { observeComparedOffers } from "../corp-g2-observation.mts";
 import { settings, type Start } from "../meister-c3/development.mts";
@@ -56,33 +57,41 @@ export type Selection =
   | { kind: "discover"; at?: number; lock: (choice: Choice) => void }
   | { kind: "retain"; expected: Choice };
 
-export function play(start: Start, trial: Selection) {
+export function play(
+  start: Start,
+  trial: Selection,
+  world?: { setup: Setup; observe: (capture: Capture) => void },
+) {
   const commands: Command[] = [],
     batches: CorpStrategyBatch[] = [];
   let choice: Choice | undefined;
   const at = trial.kind === "discover" ? trial.at : trial.expected.index;
-  const { simulateAiGame } = instrument((native) => (...args) => {
-    const result = native(...args);
-    const index = args[0].input.actionNumber;
-    if (choice || (at !== undefined && at !== index)) return result;
-    choice = nominate(args, result);
-    if (!choice) return result;
-    assert.equal(choice.index, commands.length, "origin:decision_clock");
-    if (trial.kind === "discover") {
-      // Synchronous persistence before the selected action is even applied.
-      trial.lock(choice);
-      return result;
-    }
-    assert.equal(
-      hash(choice),
-      hash(trial.expected),
-      "origin:changed_comparison",
-    );
-    // Like C3, withhold this change once. Keep H's native scores and
-    // leaders intact, never supply a command or alter another window.
-    result.receipt.reason = retained;
-    return result;
-  });
+  const { simulateAiGame } = instrument(
+    (native) =>
+      (...args) => {
+        const result = native(...args);
+        const index = args[0].input.actionNumber;
+        if (choice || (at !== undefined && at !== index)) return result;
+        choice = nominate(args, result);
+        if (!choice) return result;
+        assert.equal(choice.index, commands.length, "origin:decision_clock");
+        if (trial.kind === "discover") {
+          // Synchronous persistence before the selected action is even applied.
+          trial.lock(choice);
+          return result;
+        }
+        assert.equal(
+          hash(choice),
+          hash(trial.expected),
+          "origin:changed_comparison",
+        );
+        // Like C3, withhold this change once. Keep H's native scores and
+        // leaders intact, never supply a command or alter another window.
+        result.receipt.reason = retained;
+        return result;
+      },
+    world?.setup,
+  );
   const began = performance.now();
   const game = simulateAiGame({
     ...settings(start),
@@ -107,6 +116,7 @@ export function play(start: Start, trial: Selection) {
         assert.equal(hash(d.input.legalActions), choice.legal);
         assert.equal(hashState(d.stateBefore), commands.at(-1)?.stateHashAfter);
       }
+      world?.observe(d);
       commands.push(command);
     },
   });
