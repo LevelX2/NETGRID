@@ -1,4 +1,4 @@
-import type { PublicResolvedGameEffect } from "@netgrid/shared";
+import type { PublicEventPayload, PublicResolvedGameEffect } from "@netgrid/shared";
 import type { ChronicleTranslate } from "./types";
 import { chronicleServerLabel } from "./chronicle-public-location";
 import {
@@ -15,6 +15,27 @@ export function isAdvancementPlacementEffect(
     effect.counterMutation?.counterType === "advancement" &&
     effect.counterMutation.operation === "add"
   );
+}
+
+// Normal advancement binds each paid placement by its event-local ID.
+// A distribution and its optional first-action cost share the choice source.
+export function reportedAdvancementEffect(p: PublicEventPayload, effect: PublicResolvedGameEffect) {
+  if (effect.visibility !== "public" || effect.side !== "corp" || !effect.sourceDefinitionId)
+    return false;
+  const overload = p.corpStartOverloadAdvancePaid === true;
+  if (overload || p.advancementCounterChoiceResolved === true)
+    return effect.sourceDefinitionId === p.sourceDefinitionId &&
+      (isAdvancementPlacementEffect(effect) ||
+        (overload && effect.kind === "lose_actions" && effect.amount === 1));
+  return isAdvancementPlacementEffect(effect) && Array.isArray(p.normalAdvanceOutcomes) &&
+    p.normalAdvanceOutcomes.some(outcome => isPaidPlacement(effect, outcome));
+}
+
+export function isPaidPlacement(effect: PublicResolvedGameEffect, outcome: unknown) {
+  return !!outcome && typeof outcome === "object" &&
+    "status" in outcome && outcome.status === "paid" &&
+    "sourceDefinitionId" in outcome && outcome.sourceDefinitionId === effect.sourceDefinitionId &&
+    "placementEffectId" in outcome && outcome.placementEffectId === effect.effectId;
 }
 
 /** Shared result presentation for distributed counters and a fixed paid target. */

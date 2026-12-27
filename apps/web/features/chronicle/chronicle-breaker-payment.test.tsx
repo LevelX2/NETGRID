@@ -1,3 +1,4 @@
+import { expectDirectDecision } from "../../test-utils/chronicle-direct";
 import {
   addCorpCardToHqForTest,
   addRezzedCorpRootForTest,
@@ -99,6 +100,7 @@ it.each(["de", "en", "fr"] as const)(
       for (const side of ["corp", "runner"] as const) {
         const event = getPlayerView(after, side).publicEvents.at(-1)!;
         const p = event.publicPayload;
+        if (locale === "de") expectDirectDecision(event, side, cards);
         expect(p.breakerCreditsPaid).toBe(2);
         const debits =
           p.resolvedEffects?.filter((e) => e.reason === "icebreaker_payment") ??

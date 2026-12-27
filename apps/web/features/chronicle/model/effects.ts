@@ -18,7 +18,7 @@ import type {
 } from "./types";
 import { resolvedEffectsFromPayload, stringValue } from "./payload";
 import { cardRunOpening } from "./card-run-opening";
-import { chronicleStartTurnEffectGroupFromEvent } from "./grouping";
+import { turnStartSideFor } from "./grouping";
 import {
   endTurnTrashChronicleItems,
   recurringCreditPayoutCounterEffects,
@@ -30,20 +30,20 @@ import {
 } from "./effect-details";
 import { hasAccessInstalledTrashResult } from "./chronicle-access-trash";
 import { accessDamageItem } from "./effect-outcomes";
-import { isAdvancementPlacementEffect } from "./chronicle-advancement-placement";
+import { reportedAdvancementEffect } from "./chronicle-advancement-placement";
 import { shouldMergeCardResolverEffect } from "./card-summary";
 import { turnStartOrderChronicleItem, turnStartWithdrawal } from "./chronicle-turn-start-order";
 import { chronicleTurnNarration } from "./chronicle-narration";
 import { formatChronicleEffect } from "./effect";
 import { maintenancePaymentParts } from "./maintenance-payment-chronicle";
 import { breakerPayment, pumpPayment } from "./breaker-payment";
-import { hasCreditDecision, reportedChoiceEffect } from "./resolved-choices";
+import { reportedChoiceEffect } from "./resolved-choices";
 
 export function formatChronicleEffectItems(
   event: PublicGameEvent,
   side: ChronicleViewer,
   cardPresentationsById?: PublicCardPresentationsById,
-  translate?: ChronicleTranslate,
+  t: ChronicleTranslate = germanChronicleTranslate,
   context: Omit<ChronicleContext, "side"> & {
     eventItemSuppressed?: boolean;
     nextEvent?: PublicGameEvent | undefined;
@@ -52,32 +52,13 @@ export function formatChronicleEffectItems(
   const effects = resolvedEffectsFromPayload(
     event.publicPayload.resolvedEffects,
   );
-  if (hasCreditDecision(event) || effects.some(effect => effect.kind === "resolve_subroutine"))
-    translate ??= germanChronicleTranslate;
   const payload = event.publicPayload;
   const actionType = stringValue(payload.actionType) ?? event.type;
   const opening = cardRunOpening(event);
-  const followups: ChronicleItem[] = eventFollowups(
-    event, cardPresentationsById, translate, context.runGroupServerId, context.nextEvent,
-  ).map(({ item }) => item);
-  // A run can close the Runner's turn and start the Corp's in one event.
-  // Keep the order within each turn, including simultaneous income and choices.
-  function inTurnOrder(items: ChronicleItem[]): ChronicleItem[] {
-    if (!followups.length || !payload.nextTurnSide) return items;
-    const current: ChronicleItem[] = [];
-    const next: ChronicleItem[] = [];
-    for (const item of items) {
-      const group = chronicleStartTurnEffectGroupFromEvent(event, context.turnNumber, item, translate);
-      (group ? next : current).push(item);
-    }
-    return [...current, ...next];
-  }
-  const t = translate ?? germanChronicleTranslate;
   const turnEndTrashItems = endTurnTrashChronicleItems(event, cardPresentationsById, t);
   const mergedRecurringCreditPayoutCounters =
     recurringCreditPayoutCounterEffects(effects);
-  const paidReserves = pumpPayment(event)?.reserves ??
-    (translate ? breakerPayment(event)?.reserves : undefined);
+  const paidReserves = (pumpPayment(event) ?? breakerPayment(event))?.reserves;
   const reserveEffectId = actionType === "repair_card"
     ? maintenancePaymentParts(payload)?.reserve?.effectId
     : undefined;
@@ -101,7 +82,7 @@ export function formatChronicleEffectItems(
       effect.effectId !== reserveEffectId &&
       !paidReserves?.some((source) => source.effectId === effect.effectId) &&
       !reportedRigEffect(payload, effect) &&
-      !(translate && reportedChoiceEffect(event, effect)) &&
+      !reportedChoiceEffect(event, effect) &&
       !(
         payload.eventModificationWindowOpened === true &&
         payload.imminentEventType === "damage" &&
@@ -119,12 +100,7 @@ export function formatChronicleEffectItems(
           effect.side === (corpTrash ? "corp" : "runner")) ||
          (effect.kind === "damage" && accessDamage && effect.side === "runner"))
       ) &&
-      !(
-        translate &&
-        isAdvancementPlacementEffect(effect) &&
-        (payload.advancementCounterChoiceResolved === true ||
-          payload.normalAdvanceOutcomes !== undefined)
-      ) &&
+      !reportedAdvancementEffect(payload, effect) &&
       effect.effectId !== opening?.start?.effectId &&
       effect.effectId !== opening?.restriction?.effectId &&
       // Only a visible action can own the loss. A choice rendered entirely
@@ -134,7 +110,6 @@ export function formatChronicleEffectItems(
       effect.effectId !== opening?.roll?.effectId &&
       !mergedRecurringCreditPayoutCounters.has(effect) &&
       !(
-        translate &&
         typeof payload.subroutineModeSelected === "string" &&
         effect.kind === "resolve_subroutine" &&
         effect.visibility === "public" &&
@@ -172,22 +147,24 @@ export function formatChronicleEffectItems(
   if (tax || pass || tags || accessDamage)
     effectItems.splice(afterRunStart, 0, ...[tax, pass, tags, accessDamage].filter((i): i is ChronicleItem => !!i));
   const terminal = terminalFlatlineChronicleItem(event, side, t);
-  const after = translate && turnStartOrderChronicleItem(event, side, translate, cards);
-  const withdrawal = translate && payload.nextTurnSide === "corp"
-    ? turnStartWithdrawal(event, translate, cards) : undefined;
-  const items = inTurnOrder([
-    ...effectItems, trade, ...turnEndTrashItems,
-    after, withdrawal, ...followups, terminal,
-  ].filter((item): item is ChronicleItem => item !== undefined));
-  if (!translate) return items;
-  return items.map((item) => {
-    const startTurnGroup = chronicleStartTurnEffectGroupFromEvent(
-      event, context.turnNumber, item, translate,
-    );
-    return chronicleTurnNarration(item, side, {
-      ...context,
-      ...(cards ? { cardPresentationsById: cards } : {}),
-      ...(startTurnGroup ? { turnSide: startTurnGroup.kind } : {}),
-    }, translate);
-  });
+  const order = turnStartOrderChronicleItem(event, side, t, cards);
+  const withdrawal = payload.nextTurnSide === "corp" ? turnStartWithdrawal(event, t, cards) : undefined;
+  const followups = eventFollowups(event, cards, t, context.runGroupServerId, context.nextEvent);
+
+  // The same run can close the Runner's turn and start the Corp's.
+  // Partition by the recorded boundary, preserving order within each turn.
+  const current: ChronicleItem[] = [];
+  const next: ChronicleItem[] = [];
+  const narration = { ...context, ...(cards ? { cardPresentationsById: cards } : {}) };
+  for (const item of [
+    ...effectItems, trade, ...turnEndTrashItems, order, withdrawal,
+    ...followups.map(f => f.item), terminal,
+  ]) {
+    if (!item) continue;
+    const turnSide = turnStartSideFor(event, item);
+    (turnSide ? next : current).push(chronicleTurnNarration(
+      item, side, turnSide ? { ...narration, turnSide } : narration, t,
+    ));
+  }
+  return current.concat(next);
 }

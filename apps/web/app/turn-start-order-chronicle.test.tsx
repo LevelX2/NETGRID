@@ -155,25 +155,34 @@ it.each(["de", "en", "fr"] as const)(
         expect(opening.publicPayload.actionType).toBe(
           scenario.discard ? "resolve_choice" : "end_turn",
         );
+        const previousSide = scenario.side === "corp" ? "runner" as const : "corp" as const;
+        const effects = formatChronicleEffectItems(opening, viewer, presentations, translate);
+        if (locale === "de")
+          expect(formatChronicleEffectItems(opening, viewer, presentations)).toEqual(effects);
         const prompts = [
           formatChronicleEvent(opening, viewer, {
             cardPresentationsById: presentations,
             translate,
           }),
-          ...formatChronicleEffectItems(
-            opening,
-            viewer,
-            presentations,
-            translate,
-          ),
-        ].filter((item) => /wählt|chooses|choisit/u.test(item.title));
+          ...effects,
+        ].filter((item) => /Nächsten Effekt|Choose the next effect|Choisir le prochain effet/u.test(item.title));
         expect(prompts).toHaveLength(1);
+        const prompt = prompts[0]!;
+        expect(prompt.turnStartSide).toBe(scenario.side);
+        expect(prompt.groupLabel).toBe(chronicleTurnGroupLabel(scenario.side, undefined, translate));
+        const subject = translate(viewer === scenario.side ? "actor.you" : `actor.${scenario.side}`);
+        expect(prompt.title.startsWith(subject)).toBe(true);
+        const question = prompt.title.slice(subject.length).replace(/^[\s:]+/u, "");
+        const context = { omitTurnActorPrefix: true, turnSide: previousSide };
+        const grouped = formatChronicleEffectItems(opening, viewer, presentations, translate, context);
+        expect(grouped.find(item => item.id === prompt.id)?.title).toBe(question);
+        if (locale === "de")
+          expect(formatChronicleEffectItems(opening, viewer, presentations, undefined, context)).toEqual(grouped);
         const nextLabel = chronicleTurnGroupLabel(
           scenario.side,
           scenario.turn,
           translate,
         );
-        const previousSide = scenario.side === "corp" ? "runner" : "corp";
         const previousLabel = chronicleTurnGroupLabel(
           previousSide,
           scenario.turn - 1,
@@ -224,12 +233,14 @@ it.each(["de", "en", "fr"] as const)(
           const stillOpen =
             events.at(-1)!.publicPayload.turnStartOrderOpened?.stateVersion ===
             opening.stateVersionAfter;
-          if (stillOpen) expect(nextGroup).toContain(prompts[0]!.title);
-          else expect(nextGroup).not.toContain(prompts[0]!.title);
+          if (stillOpen) {
+            expect(nextGroup).toContain(question);
+            expect(nextGroup).not.toContain(prompt.title);
+          } else expect(nextGroup).not.toContain(question);
           expect(previousGroup).toBeDefined();
-          expect(previousGroup).not.toContain(prompts[0]!.title);
+          expect(previousGroup).not.toContain(question);
           expect(
-            groups.filter((group) => group.includes(prompts[0]!.title)),
+            groups.filter((group) => group.includes(question)),
           ).toHaveLength(stillOpen ? 1 : 0);
           expect(groups.indexOf(nextGroup!)).toBeLessThan(
             groups.indexOf(previousGroup!),

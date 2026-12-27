@@ -28,7 +28,7 @@ import {
 import { accessPositionFromPayload } from "../../actions/access-progress";
 import { cardDefinitionIdValue } from "../../cards/card-definition-id";
 import { corpDrawPublicProgress } from "./chronicle-corp-draw";
-import { hasBeforeAccessDecision, ownOutcomes } from "./resolved-choices";
+import { hasChoiceSummary, ownOutcomes } from "./resolved-choices";
 import { prepareEvent } from "./event-facts";
 import { describeChoice } from "./actions";
 import { successfulRunCreditLossChronicleSummary } from "./access";
@@ -216,11 +216,8 @@ export function shouldSuppressChronicleEventItem(
     ((payload.traceStep === "runner_bid" || payload.traceStep === "post_bid_link") &&
       typeof payload.runnerCreditsSpent === "number") ||
     typeof payload.upgradeBuildStatus === "string" ||
-    typeof payload.upgradeExchangeStatus === "string" ||
     typeof payload.scoreBuildStatus === "string" ||
-    payload.normalAdvanceOpenedSourceDefinitionId !== undefined ||
-    payload.normalAdvanceOutcomes !== undefined ||
-    hasBeforeAccessDecision(payload) ||
+    hasChoiceSummary(payload) ||
     payload.normalMaintenanceDrawOpenedSourceDefinitionId !== undefined ||
     payload.normalMaintenanceDrawStatus !== undefined ||
     payload.normalMaintenanceRunSourceDefinitionId !== undefined ||
@@ -230,13 +227,11 @@ export function shouldSuppressChronicleEventItem(
     payload.runnerInstallationDrawStatus !== undefined ||
     payload.firstDamageDrawOpenedSourceDefinitionId !== undefined ||
     payload.firstDamageDrawStatus !== undefined ||
-    payload.handDiscardStatus !== undefined ||
     (payload.crashEverettDisposition !== undefined &&
       payload.discardZone === "heap" &&
       payload.drawReplacementSourceDefinitionId !== undefined) ||
     payload.corpDiscardSelectionStarted === true ||
     payload.hiddenZoneAction === "draw_discard" ||
-    payload.tagRemovalStatus !== undefined ||
     payload.gripHardwareRevealStatus !== undefined ||
     payload.preventionRunEndSourceDefinitionId !== undefined ||
     payload.freeMaintenanceOpened === true ||
@@ -360,9 +355,6 @@ export function shouldSuppressChronicleEventItem(
   }
   if (actionType === "resolve_choice") {
     if (hasProjectedOutcome) return false;
-    // The chosen card remains private; only the paid cost and public counter
-    // placement are shown. Do not hide this outcome as a generic choice.
-    if (payload.corpStartOverloadAdvancePaid === true) return false;
     if (payload.traceHardware?.step === "trashed" && payload.eventModificationDecision === undefined)
       return false;
     if (payload.traceStep === "program_trash") return false;

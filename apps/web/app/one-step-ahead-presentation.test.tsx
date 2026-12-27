@@ -1,3 +1,4 @@
+import { expectDirectDecision } from "../test-utils/chronicle-direct";
 import { markupText } from "../test-utils/markup";
 import { createTranslator } from "use-intl/core";
 import { listPublicCardViews } from "@netgrid/cards/server";
@@ -124,6 +125,8 @@ it.each(
           const events = getPlayerView(snapshot, side).publicEvents.slice(
             state.eventLog.length,
           );
+          if (locale === "de" && events.at(-1)?.publicPayload.tagRemovalStatus)
+            expectDirectDecision(events.at(-1)!, side, titles);
           const html = renderToStaticMarkup(
             <IntlProvider
               locale={locale}

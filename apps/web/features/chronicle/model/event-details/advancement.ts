@@ -5,6 +5,8 @@ import { chronicleServerLabel } from "../chronicle-public-location";
 import {
   advancementPlacementDetails,
   isAdvancementPlacementEffect,
+  isPaidPlacement,
+  reportedAdvancementEffect,
 } from "../chronicle-advancement-placement";
 import { publicTitles } from "../detail-payload";
 
@@ -142,13 +144,7 @@ export function normalAdvanceDetail(
         const source = name(outcome.sourceDefinitionId),
           cost = outcome.paidCredits,
           status = outcome.status;
-        const effectId =
-          "placementEffectId" in outcome
-            ? outcome.placementEffectId
-            : undefined;
-        const effects = step.resolvedEffects?.filter(
-          (effect) => effect.effectId === effectId,
-        );
+        const effects = step.resolvedEffects?.filter(effect => isPaidPlacement(effect, outcome));
         const placements = advancementPlacementDetails(
           effects,
           context.cardPresentationsById,
@@ -327,42 +323,6 @@ export function advancementPlacementDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {
   const { context, t, p, ability, n, s, b, known, titles, say, detail } = facts;
-  if (
-    facts.action === "resolve_choice" &&
-    b("corpStartOverloadAdvancePaid") === true
-  ) {
-    const effects = p.resolvedEffects?.filter(
-      (effect) => effect.sourceDefinitionId === facts.sourceId,
-    );
-    const forgo = effects?.filter(
-      (effect) =>
-        effect.kind === "lose_actions" &&
-        effect.visibility === "public" &&
-        effect.side === "corp" &&
-        effect.amount === 1,
-    );
-    const placements = advancementPlacementDetails(
-      effects,
-      context.cardPresentationsById,
-      t,
-    );
-    const credits = n("paidCredits");
-    if (
-      !facts.sourceId ||
-      placements.length !== 1 ||
-      forgo?.length !== 1 ||
-      credits === undefined ||
-      !Number.isSafeInteger(credits) ||
-      credits < 0
-    )
-      throw Error("chronicle_corp_start_overload_result_invalid");
-    return say(
-      "corpStartAdvancementOverload",
-      { placements: placements[0]!, credits },
-      undefined,
-      "agenda",
-    );
-  }
   if (b("advancementCounterChoiceOpened") === true)
     return say(
       "advancementDistributionOpened",
@@ -372,12 +332,29 @@ export function advancementPlacementDetail(
       undefined,
       "agenda",
     );
-  if (b("advancementCounterChoiceResolved") === true) {
-    const placements = advancementPlacementDetails(
-      p.resolvedEffects,
-      context.cardPresentationsById,
-      t,
-    );
+  const overload = facts.action === "resolve_choice" && b("corpStartOverloadAdvancePaid") === true;
+  if (overload || b("advancementCounterChoiceResolved") === true) {
+    const effects = p.resolvedEffects?.filter(effect => reportedAdvancementEffect(p, effect));
+    const placements = advancementPlacementDetails(effects, context.cardPresentationsById, t);
+    if (overload) {
+      const forgo = effects?.filter(effect => effect.kind === "lose_actions");
+      const credits = n("paidCredits");
+      if (
+        !facts.sourceId ||
+        placements.length !== 1 ||
+        forgo?.length !== 1 ||
+        credits === undefined ||
+        !Number.isSafeInteger(credits) ||
+        credits < 0
+      )
+        throw Error("chronicle_corp_start_overload_result_invalid");
+      return say(
+        "corpStartAdvancementOverload",
+        { placements: placements[0]!, credits },
+        undefined,
+        "agenda",
+      );
+    }
     if (!placements.length) {
       if (n("addedAdvancementCounters") !== 0)
         throw Error("chronicle_advancement_result_missing");

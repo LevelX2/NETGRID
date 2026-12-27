@@ -51,6 +51,15 @@ export function hasCreditDecision({ publicPayload: p, receiptOrder, creditGainSt
   return !!(receiptOrder || creditGainState || p.hostedCreditWithdrawal || p.creditGainReplacement);
 }
 
+// The action presents the decision together with its bound result.
+export function hasChoiceSummary(p: PublicEventPayload) {
+  return p.handDiscardStatus !== undefined || p.tagRemovalStatus !== undefined ||
+    p.upgradeExchangeStatus !== undefined || p.advancementCounterChoiceOpened === true ||
+    p.advancementCounterChoiceResolved === true || p.corpStartOverloadAdvancePaid === true ||
+    p.normalAdvanceOutcomes !== undefined ||
+    p.normalAdvanceOpenedSourceDefinitionId !== undefined || hasBeforeAccessDecision(p);
+}
+
 export function reportedChoiceEffect(
   event: ChoiceEvent,
   e: PublicResolvedGameEffect,

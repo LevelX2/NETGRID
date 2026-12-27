@@ -68,6 +68,11 @@ export function windowTurns(events: readonly PublicGameEvent[]) {
       cursor = next.cursor;
       if (next.context) turns[event.eventId] = next.context;
     } else {
+      // A clipped window may start with the next choice of an ongoing turn.
+      // An opening on the closing event still belongs to the following turn.
+      const order = payload.turnStartOrderOpened;
+      if (!knownSide && !payload.nextTurnSide && order && order.stateVersion === event.stateVersionAfter)
+        knownSide = order.side;
       if (knownSide && payload.actor)
         turns[event.eventId] = { turnSide: knownSide };
       if (payload.nextTurnSide) knownSide = payload.nextTurnSide;

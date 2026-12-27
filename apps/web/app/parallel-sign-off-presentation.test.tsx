@@ -1,3 +1,4 @@
+import { expectDirectDecision, expectIndependentPlacement } from "../test-utils/chronicle-direct";
 import { createTranslator } from "use-intl/core";
 import { markupText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
@@ -139,6 +140,10 @@ it.each(["de", "en", "fr"] as const)(
             const events = getPlayerView(snapshot, side).publicEvents.slice(
               start,
             );
+            if (locale === "de") {
+              expectDirectDecision(events.at(-1)!, side, cards);
+              if (snapshot === done) expectIndependentPlacement(events.at(-1)!, side, cards, 721);
+            }
             const html = renderToStaticMarkup(
               <IntlProvider
                 locale={locale}

@@ -3,6 +3,7 @@ import {
   markupElementTexts,
   markupAttributes,
 } from "../../test-utils/markup";
+import { presentation } from "../../test-utils/chronicle-run-start";
 import { publicInstallationOf } from "../../../../packages/engine/src/game/state/public-installation";
 import { getPlayerView } from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
@@ -166,7 +167,7 @@ it.each(["de", "en", "fr"] as const)(
           expect(details[0]).not.toContain(summary);
           for (const item of effects) expect(details[0]).toContain(item.title);
           expect(html).not.toMatch(
-            /wählt den nächsten|chooses the next|choisit le prochain/u,
+            /Nächsten Effekt|Choose the next effect|Choisir le prochain effet/u,
           );
           expect(visible).toContain(
             formatChronicleEvent(events[1]!, side, {
@@ -189,6 +190,12 @@ it("keeps only the currently open ordering and retains every result when it is s
   for (const side of ["corp", "runner"] as const) {
     const events = getPlayerView(complete, side).publicEvents.slice(-3);
     freeze(events);
+    const view = presentation(listPublicCardViews(), "de", side);
+    const tail = getPlayerView(partial, side).publicEvents.slice(-1);
+    const text = view.render(tail, "simple");
+    expect(text).toContain(view.translate("group.partialTurn", { side: view.translate("side.corp") }));
+    expect(text).toContain("Nächsten Effekt bei Zugbeginn wählen");
+    expect(text).not.toMatch(/(?:Du|Die Korp): Nächsten Effekt/u);
     const partialPlan = chronicleEventProjectionPlan(events.slice(0, 2));
     expect(
       partialPlan.eventOverridesById[events[0]!.eventId]?.publicPayload

@@ -122,9 +122,6 @@ export function turnStartOrderChronicleItem(
     }),
     chips: [translate(`side.${actor}`), translate("category.turn")],
     cardDetailLines: [],
-    groupLabel: translate("group.turn", {
-      side: translate(`side.${actor}`),
-      number: "",
-    }),
+    groupLabel: translate("group.partialTurn", { side: translate(`side.${actor}`) }),
   };
 }

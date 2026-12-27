@@ -1,4 +1,4 @@
-import { hasCreditDecision, hasBeforeAccessDecision, ownOutcomes, type ChoiceEvent } from "./resolved-choices";
+import { hasCreditDecision, hasChoiceSummary, ownOutcomes, type ChoiceEvent } from "./resolved-choices";
 import { isAccessInstalledTrashPayload } from "./chronicle-access-trash";
 import { accessRigItem } from "./access-rig-trash";
 import { traceHardwareSelection } from "./trace-hardware";
@@ -31,7 +31,9 @@ export function formatChronicleEvent(
   if (hardware) return hardware;
   const opening = context.translate ? undefined : cardRunOpening(event);
   if (
-    context.translate || hasCreditDecision(event) || hasBeforeAccessDecision(event.publicPayload) ||
+    context.translate || hasCreditDecision(event) || hasChoiceSummary(event.publicPayload) ||
+    ((event.publicPayload.actionType ?? event.type) === "break_subroutine" &&
+      event.publicPayload.breakerCreditsPaid !== undefined) ||
     isAccessInstalledTrashPayload(event.publicPayload) ||
     hasRunPaymentContext(event) ||
     opening?.reserved || opening?.runOnly || opening?.bonus || opening?.roll || opening?.ended ||

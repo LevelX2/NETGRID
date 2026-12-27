@@ -916,10 +916,6 @@ Tagmeldungen mit den Hinweisen in `action-cues.test.ts` vergleichen.
   `add_tags`. Im selben Zugende folgen die Belege bei 374, 383 und 545
   in der Reihenfolge Auszahlung, Schaden, Tag. Eine offene Reaktion
   und ein verhinderter Tag erzeugen keinen Erhalt.
-- **12.9c** · Auswahlfilter und Reihenfolge zum Zugbeginn sind gesondert
-  abzugleichen. Bei 1244 trägt der Auswahltitel den Gewinn.
-  `hand-discard-presentation.test.tsx` und `turn-start-order-chronicle.test.tsx`
-  prüfen die Zuordnung.
 - **09b** · Nach dem Runende durch 17 wechselt das ICE am Zugende vom
   Server ins Archiv. `turn-end-runtime-resolvers.ts` hält die Definitionen
   fest, im öffentlichen `end_turn` fehlen sie. `chronicle-localization.test.ts`
@@ -930,8 +926,6 @@ Tagmeldungen mit den Hinweisen in `action-cues.test.ts` vergleichen.
 Panel an denselben Leser. `localized-effect.ts` bildet den Eintrag,
 `effect-detail.ts` ergänzt belegte Folgen. Der Korpusvergleich in
 `chronicle-detail-localization.test.ts` umfasst sämtliche Effektgruppen.
-Auswahl, Zusammenführung und Reihenfolge in `effects.ts` bleiben der
-nächste Abgleich (12.9c.4).
 
 - **07c und 10b** · Beim Ersetzen einer Region bleibt das Archiv sichtbar.
   `redactedKind` schützt das Ziel auch bei öffentlicher Quelle. Bei
@@ -965,6 +959,34 @@ nächste Abgleich (12.9c.4).
   `event-supplements.ts` und `event-details/prevention.ts` verfolgen.
   Beim direkten Zugwechsel mit 374 und 545 fehlt in `action-cues.ts`
   der Hinweis für die Korp. Vermeidung, Verzicht und Ton getrennt prüfen.
+
+**12.9c.4 · Entscheidungen und Zuggrenze.** `effects.ts` wählt die
+sichtbaren Effekte unabhängig von der Sprache aus. `turnStartSideFor`
+ordnet Entnahmen, offene Reihenfolge und markierte Effekte demselben Zug
+zu wie die Überschrift. Folgen des alten Zugs stehen vor denen des neuen.
+Innerhalb jedes Zugs gilt die Reihenfolge der Belege. Ohne Zugkopf nennt
+die Wahl die handelnde Seite. Mit Zugkopf entfällt das eigene Präfix.
+- `turn-start-order-chronicle.test.tsx` und `turn-start-income.test.tsx`
+  prüfen den Wechsel mit und ohne Abwurf, offene und beantwortete Fragen,
+  gleiche Quellen und Ausschnitte. Beginnt das Fenster erst mit der
+  nächsten Reihenfolgewahl, belegt `turnStartOrderOpened` mit passender
+  Zustandsversion die Zugseite. Am Zugwechsel selbst bleibt die Aktion
+  im bisherigen Zug. `chronicle-withdrawal-window.test.tsx` prüft Entnahme,
+  anschließende Einnahmen und unabhängige Zahlungen.
+- Bei 1244 trägt die Entscheidung den Gewinn. Bei Tagentfernung,
+  Upgradetausch, Entwicklungsmarkern und dem Brechen einer Subroutine
+  stehen die zugeordneten Folgen an der Aktion. Die jeweiligen nativen
+  Paneltests vergleichen über `expectDirectDecision` auch Direktaufrufe.
+- Bei 720 und 721 bindet `chronicle-advancement-placement.ts` die
+  Platzierungen an die Quelle. Bei 721 belegt `corpStartOverloadAdvancePaid`
+  zusammen mit dem öffentlichen Aktionsverlust den Verzicht auf die
+  erste Aktion. Bei 722 zählt pro bezahlter Platzierung zusätzlich die
+  lokale Effektnummer. `expectIndependentPlacement` prüft mit zusätzlichen
+  Belegen, dass fremde Marker und Aktionsverluste getrennt bleiben.
+- **12.9c.5 offen** · Die Erkennung weiterer sichtbarer Entscheidungen in
+  `projection.ts` verwendet noch `prepareEvent` und `describeChoice`.
+  Ihre Ablösung und der Tonpfad in `useActionCueEvents.ts` sind für
+  den Rückbau des zweiten Ereignisformatters erforderlich.
 
 ## Zuordnung der aufgelösten Effekte
 

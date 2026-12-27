@@ -15,6 +15,7 @@ import {
   applyChoice,
   applyChoices,
 } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { expectDirectDecision } from "../test-utils/chronicle-direct";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import {
   choicePromptPresentationLabel,
@@ -209,6 +210,9 @@ it.each(["de", "en", "fr"] as const)(
           const events = getPlayerView(snapshot, side).publicEvents.slice(
             state.eventLog.length,
           );
+          if (locale === "de")
+            for (const event of events)
+              if (event.publicPayload.handDiscardStatus) expectDirectDecision(event, side, titles);
           const html = renderToStaticMarkup(
             <IntlProvider
               locale={locale}

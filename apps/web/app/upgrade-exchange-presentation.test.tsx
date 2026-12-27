@@ -1,3 +1,4 @@
+import { expectDirectDecision } from "../test-utils/chronicle-direct";
 import { expect, it } from "vitest";
 import {
   applyMatchActionOffer,
@@ -167,6 +168,7 @@ it.each(["de", "en", "fr"] as const)(
         for (const side of ["corp", "runner"] as const) {
           const event = getPlayerView(state, side).publicEvents.at(-1)!;
           expect(shouldSuppressChronicleEventItem(event)).toBe(false);
+          if (locale === "de") expectDirectDecision(event, side, cards);
           const item = formatChronicleEvent(event, side, {
             translate,
             cardPresentationsById: cards,

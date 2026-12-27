@@ -1,3 +1,4 @@
+import { expectDirectDecision, expectIndependentPlacement } from "../test-utils/chronicle-direct";
 import { accessibleCreditText, markupAttributes } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView } from "@netgrid/engine";
@@ -142,6 +143,8 @@ it.each([
           const shown = shownEvents[0]!;
           const actionUse = plan.actionUseByEventId[shown.eventId]!;
           expect(actionUse?.clicks).toBe(1);
+          if (locale === "de")
+            expectDirectDecision(plan.eventOverridesById[shown.eventId] ?? shown, side, cards);
           const summary = formatChronicleEvent(
             plan.eventOverridesById[shown.eventId] ?? shown,
             side,
@@ -315,6 +318,7 @@ it("uses actual placement amounts and payments and rejects a different or repeat
       cardPresentationsById: cards,
       translate,
     });
+  expectIndependentPlacement(event, "corp", cards, 721);
   const modified = structuredClone(event);
   const outcomes = modified.publicPayload.normalAdvanceOutcomes as Array<{
     paidCredits: number;

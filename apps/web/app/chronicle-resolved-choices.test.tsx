@@ -1,3 +1,4 @@
+import { expectDirectDecision, expectIndependentPlacement } from "../test-utils/chronicle-direct";
 import { accessibleCreditText, markupText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView } from "@netgrid/engine";
@@ -329,6 +330,10 @@ it.each([
       }
 
       for (const lang of languages) {
+        if (lang.locale === "de") {
+          expectDirectDecision(event, side, lang.cards);
+          expectIndependentPlacement(event, side, lang.cards, 722);
+        }
         const namedFort = new RegExp(
           `(?:Remote|Serveur distant|Außenfort) ${slot}\\b`,
           "u",
@@ -347,6 +352,7 @@ it.each([
               /erste Aktion|first action|première action/.test(title),
           );
           expect(overloads).toHaveLength(1);
+          expect(titles).toEqual(overloads);
           expect(overloads[0]).toContain(lang.cards[721]!.title);
           expect(overloads[0]).toMatch(namedFort);
           expect(overloads[0]).toMatch(counterWords);

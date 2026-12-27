@@ -27,12 +27,7 @@ export function chronicleItemBelongsToSystemSetup(
   return item.visibility === "system";
 }
 
-export function chronicleStartTurnEffectGroupFromEvent(
-  event: PublicGameEvent,
-  eventTurnNumber: number | null | undefined,
-  item: ChronicleItem,
-  translate?: ChronicleTranslate,
-): { label: string; kind: Side } | null {
+export function turnStartSideFor(event: PublicGameEvent, item: ChronicleItem): Side | null {
   const { nextTurnSide, resolvedEffects } = event.publicPayload;
   if (!nextTurnSide) return null;
   const atTurnStart =
@@ -45,7 +40,17 @@ export function chronicleStartTurnEffectGroupFromEvent(
         effect.atTurnStart &&
         item.id === `${event.eventId}:effect:${effect.effectId}`,
     );
-  if (!atTurnStart) return null;
+  return atTurnStart ? nextTurnSide : null;
+}
+
+export function chronicleStartTurnEffectGroupFromEvent(
+  event: PublicGameEvent,
+  eventTurnNumber: number | null | undefined,
+  item: ChronicleItem,
+  translate?: ChronicleTranslate,
+): { label: string; kind: Side } | null {
+  const nextTurnSide = turnStartSideFor(event, item);
+  if (!nextTurnSide) return null;
   return {
     label: chronicleTurnGroupLabel(
       nextTurnSide,
