@@ -19,6 +19,7 @@ import {
   boardCardActionLabel,
 } from "./action-board-ui";
 import {
+  formatChronicleEffectItems,
   formatChronicleEvent,
   shouldSuppressChronicleEventItem,
   type ChronicleTranslate,
@@ -85,10 +86,24 @@ it.each(["de", "en", "fr"] as const)(
       ]) {
         const event = getPlayerView(state, side).publicEvents.at(-1)!;
         expect(shouldSuppressChronicleEventItem(event)).toBe(false);
-        const item = formatChronicleEvent(event, side, {
+        const primary = formatChronicleEvent(event, side, {
           translate,
           cardPresentationsById: cards,
         });
+        let item = primary;
+        if (state === pending) {
+          expect(event.type).toBe("end_turn");
+          expect(event.publicPayload.hostedCreditWithdrawal?.opened).toBeDefined();
+          expect(primary.title).toBe(
+            translate("event.turnEnded", {
+              subject: translate(side === "runner" ? "actor.you" : "actor.runner"),
+            }),
+          );
+          const openings = formatChronicleEffectItems(event, side, cards, translate)
+            .filter((entry) => entry.turnStartSide === "corp" && entry.cardDefinitionId === 1016);
+          expect(openings).toHaveLength(1);
+          item = openings[0]!;
+        }
         expect(item.title).toContain(cards[1016].title);
         expect(item.title).not.toMatch(
           /Aktion ausgeführt|Auswahl aufgelöst|choice resolved|missing/i,

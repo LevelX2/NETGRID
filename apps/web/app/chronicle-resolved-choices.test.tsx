@@ -100,7 +100,21 @@ function singleResult(
         if (action)
           expect(html.match(/class="turnActionBadge /g)).toHaveLength(1);
         check(titles[0]!, lang);
-        expect(panel(events, side, lang, mode, true).titles).toEqual(titles);
+        const tail = panel(events, side, lang, mode, true);
+        if (source === toll.IDENTIFICATION) {
+          // The run header supplies the fort only in the grouped view.
+          const card = lang.cards[source]!.title;
+          const { server, details } = lang.messages.Chronicle;
+          const remote = `${server.remote} 1`;
+          const atFort = details.cardAtFort
+            .replace("{card}", card)
+            .replace("{server}", remote);
+          expect(markupText(html)).toContain(remote);
+          expect(titles[0]).not.toContain(atFort);
+          expect(tail.titles).toEqual([titles[0]!.replace(card, atFort)]);
+        } else {
+          expect(tail.titles).toEqual(titles);
+        }
       }
     expect(events).toEqual(original);
   }
