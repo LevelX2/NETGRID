@@ -23,7 +23,6 @@ import {
 } from "../../plans/runner-central-access-variation";
 import { boundRulesRunnerTraceStartChoices } from "../../runner/run-window/run-window-trace-continuation";
 import { boundCorpSubroutineModeTraceChoices } from "../../corp/defense/subroutine-mode-trace-binding";
-import { boundCorpPunishTraceChoices } from "../../corp/punish/punish-trace-binding";
 import { assessTraceBidCandidates } from "../trace-bid-assessment";
 import { latestTraceContext } from "../trace-context";
 import { assessSecretGuessCandidates } from "../secret-guess-assessment";
@@ -76,12 +75,7 @@ export function decisionFromScheduler(
           result.origin,
           result.portfolio,
         ) ??
-        boundCorpPunishTraceChoices(
-          input,
-          action,
-          result.origin,
-          result.portfolio,
-        ))
+        result.boundChoices)
       : undefined;
   const traceBidAssessment =
     pendingChoice && !boundTraceChoices

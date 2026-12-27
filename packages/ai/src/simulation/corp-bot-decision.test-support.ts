@@ -51,7 +51,15 @@ export function decideCorp(
   const offered = input.legalActions.find(
     (a) => a.actionId === decision.actionId,
   )!;
-  if (offered.type === "mandatory_draw") {
+  if (
+    offered.type === "mandatory_draw" ||
+    (offered.type === "resolve_choice" &&
+      plan.leafExecutorInstanceId === "rules.window_resolution")
+  ) {
+    if (offered.type === "resolve_choice")
+      expect(decision.selectedChoices?.choiceId).toBe(
+        input.playerView.pendingChoice!.choiceId,
+      );
     expect(plan.leafExecutorInstanceId).toBe("rules.window_resolution");
     expect(input.legalActions).toHaveLength(1);
   } else {

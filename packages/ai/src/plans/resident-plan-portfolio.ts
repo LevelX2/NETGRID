@@ -1081,7 +1081,7 @@ function retentionDecision(
   | {
       retain: false;
       code: string;
-      reason: "stale_ttl_expired" | "target_disappeared";
+      reason: "stale_ttl_expired" | "target_disappeared" | "invalidated";
     } {
   if (
     (instance.openNeedIds.length > 0 &&
@@ -1091,6 +1091,12 @@ function retentionDecision(
     return { retain: true, code: "retention_protected" };
   }
   if (instance.target && instance.retentionPolicy.abandonWhenTargetMissing) {
+    if (instance.target.kind === "player")
+      return {
+        retain: false,
+        code: "proposal_not_renewed",
+        reason: "invalidated",
+      };
     return {
       retain: false,
       code: "proposal_missing_target_contract",

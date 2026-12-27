@@ -24,7 +24,9 @@ export function punishSequenceModule(): PlanModule {
           return [];
         const executionProposal = proposal(
           "corp.execute_punish_sequence",
-          `${signal.campaignId}:${route.routeId}`,
+          signal.executionAlternatives
+            ? route.executionNeedId
+            : `${signal.campaignId}:${route.routeId}`,
           { kind: "punish_sequence", signal } satisfies PunishState,
           "P5",
           punishCandidates(context, signal),

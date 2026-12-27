@@ -3,6 +3,7 @@ import type { EngineRandomizedIceInstallCandidate } from "@netgrid/shared";
 import { actionMatchesCurrentDecision } from "../actions/current-legal-action";
 import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
 import {
+  PLAN_PRIORITY_RANK,
   compareValidatedPlanAssessments,
   requireValidatedPlanAssessment,
   type PlanAssessment,
@@ -90,6 +91,7 @@ export type SidePlanRegistry = {
 export type EngineWindowResolution = {
   actionId: string;
   origin: PlanExecutionOrigin;
+  boundChoices?: { choiceId: string; selectedOptionIds: string[] };
   reasonCode: string;
 };
 
@@ -117,6 +119,7 @@ export type PlanSchedulerResult =
       lane: "engine_window";
       actionId: string;
       origin: PlanExecutionOrigin;
+      boundChoices?: EngineWindowResolution["boundChoices"];
       portfolio?: ResidentPlanPortfolio;
       diagnostics: SchedulerDiagnosticEvent[];
     }
@@ -171,6 +174,7 @@ export function runPlanScheduler(
       lane: "engine_window",
       actionId: window.actionId,
       origin: structuredClone(window.origin),
+      ...(window.boundChoices && { boundChoices: window.boundChoices }),
       ...(params.previousPortfolio
         ? { portfolio: structuredClone(params.previousPortfolio) }
         : {}),
@@ -284,12 +288,19 @@ export function runPlanScheduler(
     instance.instanceId,
   );
   assertEarlyEndTurnRoute(context, route, materialized, module.moduleId);
+  const previousId = params.previousPortfolio?.executorInstanceId;
+  const previous =
+    previousId && previousId !== instance.instanceId
+      ? assessments.find((assessment) => assessment.instanceId === previousId)
+      : undefined;
   const selectedPortfolio = assignCurrentExecutor(
     instance.instanceId,
-    params.previousPortfolio?.executorInstanceId &&
-      params.previousPortfolio.executorInstanceId !== instance.instanceId
-      ? "preempted_by_higher_class"
-      : "executor_selected",
+    !previous
+      ? "executor_selected"
+      : PLAN_PRIORITY_RANK[selected.priorityValidation.effectiveClass] <
+          PLAN_PRIORITY_RANK[previous.priorityValidation.effectiveClass]
+        ? "preempted_by_higher_class"
+        : "preempted_by_validated_value",
   );
   diagnostics.push({
     stage: "route",

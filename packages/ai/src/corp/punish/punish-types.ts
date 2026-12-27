@@ -28,7 +28,13 @@ export type CorpPunishDrawNeed = Readonly<{
   nextMandatoryDrawCount: number | undefined;
 }>;
 
-export type CorpPunishCampaignSignal = {
+export type CorpPunishCampaignSignal = PunishSignal & {
+  /** Equally urgent heads under the same execution need, before selection only. */
+  executionAlternatives?: PunishSignal[];
+  displacedActionIds?: string[];
+};
+
+type PunishSignal = {
   campaignId: string;
   identity: CampaignIdentity;
   phase:
@@ -106,6 +112,15 @@ export type CorpPunishCampaignSignal = {
     fundingNeedId: string;
     currentHeadStepId?: string;
     currentHeadActionId?: string;
+    currentSourceInstanceId?: string;
+    currentSourceDefinitionId?: number;
+    outcome?: {
+      damage: number;
+      tags: number;
+      creditsLost: number;
+      hardwareLost: number;
+      hardwareInstallCost: number;
+    };
     traceBidBinding?: {
       sourceCardInstanceId: string;
       sourceDefinitionId: number;

@@ -68,11 +68,15 @@ export function corpTacticalProposal(
     resumeConditions: [{ code: "route_becomes_available" }],
     completionConditions: [{ code: "domain_goal_satisfied" }],
     abandonmentConditions: [{ code: "domain_invalidated" }],
-    evidenceRefs: (typeof evidenceCode === "string"
-      ? [evidenceCode]
-      : evidenceCode
-    ).map((code) => ({ code, source: "visible_state" as const })),
+    evidenceRefs: tacticalEvidenceRefs(evidenceCode),
   };
+}
+
+export function tacticalEvidenceRefs(evidence: string | readonly string[]) {
+  return (typeof evidence === "string" ? [evidence] : evidence).map((code) => ({
+    code,
+    source: "visible_state" as const,
+  }));
 }
 
 export function corpTacticalAssessment(
