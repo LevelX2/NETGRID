@@ -29,13 +29,15 @@ Check the current contract and code before acting on a snapshot.
 
 ### Enemy
 
-[Enemy](../architecture/ai/projekt-enemy.md) is a first proposal for both
-sides. It asks which opposing strategies, threats and responses a player
-can infer from observed cards and actions, including opportunities the
-opponent passed up. First Blood covers the player's own deck. Meister
-and the Corp planners own Corp decisions. Runner decisions stay with
-the Runner planners. EN-01 would check what each side already knows
-before a decision. No gameplay changes or new trials have started.
+[Enemy](../architecture/ai/projekt-enemy.md) is at revision 2 after
+independent review. EN-01 is proposed for both sides. It would reconstruct
+the Fixer game, an exposed scoring opportunity and a Runner choice between
+defense and attacking a scoring remote. The first questions concern attacks
+on a specific remote and damage if the Runner keeps a tag. Each prediction
+will be assessed separately against current knowledge and a simple count
+of comparable opportunities. First Blood covers the player's own deck.
+Meister and the Corp planners own Corp decisions. Runner decisions stay
+with the Runner planners. No trials or gameplay changes have started.
 
 ### First Blood
 
