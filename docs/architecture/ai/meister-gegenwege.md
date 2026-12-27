@@ -472,3 +472,51 @@ Nach der Journalprüfung aus 9.3 lässt sich der Vergleich lokal wiederholen.
 ```powershell
 node --import tsx scripts/meister-gegenwege/signal.mts vorprobe-2
 ```
+
+## 9.5 · Entscheidung zum linearen Bewerter
+
+**Kein Training und kein Probelauf mit einem gelernten Bewerter.**
+Die [Mindestgrenzen](corp-learning-plan.md#4-linear-trainieren-und-empfehlungen-ohne-eingriff-prüfen)
+verlangen 40 informative Ursprünge, je zehn Gewinne und Verluste sowie
+zwei Familien je Seite. Im geprüften Einflussbereich liefert 9.4 einen
+informativen Ursprung mit einem Gewinn, keinem Verlust und einer Familie
+je Seite. Selbst ohne Einflussgrenze wären es nur zwei Ursprünge.
+Damit fehlt auch eine Grundlage für Bäume oder ein Netz. H bleibt unverändert.
+
+### Kleinste Anschlussprobe ohne Training
+
+Für einen gesonderten Versuch genügt zunächst **eine Wahl mit einem
+Gegenweg in der ursprünglichen Lage** von `meister-pilot-9-3-v1-3`.
+In 3/138 hat die Corp noch einen Klick. H wählt dasselbe ICE `c311`
+für das bestehende Fort r1, das sie auch an ein neues Fort legen könnte.
+Der Einbau kostet einen bzw. keinen Credit. Die Vorschau lässt 13 bzw.
+14 Credits frei. Die gemessene Exposition ist bei beiden null. Grundgeld
+mit 15 freien Credits bleibt das dritte Angebot. Alle drei Werte sind −3.
+Die Frage ist, ob der günstigere neue Ort die spätere Verwendung des ICE
+und damit Wertung, Diebstahl oder Sieger verändert.
+
+1. Den privaten Aufzeichner für genau diesen Gleichstand erweitern.
+   Die drei Angebote einschließlich ihrer Bindungen, die Rechnung von H
+   und die Wahl von r1 vor dem Klick bestätigen. Der frühere Start 3
+   enthält an diesem Index keinen Vollzugsbeleg. Deshalb zuerst im
+   unveränderten Kontrolllauf die tatsächliche Installation an r1
+   nachweisen und den gespeicherten Endhash bestätigen.
+2. Erst dann denselben Start bis zur identischen Wahl wiederholen.
+   Nur dort den angebotenen Befehl für das neue Fort binden. Beide Seiten
+   danach frei entscheiden lassen. Sichten, Zufall, legale Aktionen,
+   Ausführung und Replays wie in 9.1 und 9.2 prüfen. Bei Abweichung
+   abbrechen, ohne Ersatz. Bei 600 Befehlen ohne Sieger bleibt der
+   Ausgang offen. Ein Paar prüft die Methode und liefert keine Siegquote.
+
+**Gegenfall 3/256.** Im ursprünglichen Verlauf konkurrieren ein
+Wirtschaftseinbau, Grundgeld und ein ICE am neuen Fort bei −407,2.
+Die Angriffsprojektion weist jetzt eine mögliche siegbringende Beute aus.
+Die drei Profile sind verschieden. Der Preisgleichstand allein belegt
+keine sichere Verteidigung. Dieses Fenster bleibt ein Vergleich aus
+derselben Partie. Der Gegenlauf muss es nicht erreichen.
+
+Beide Einbauorte in 3/138 lagen H bereits vor. Das unterscheidet den
+Fall vom fehlenden Vergleich in [8.5](meister-agendaangebote.md#85--wann-verdrängt-der-schutz-von-hq-eine-agenda).
+First Blood kennt in beiden Wegen dieselbe eigene Liste. Ort, aktueller
+Preis, verbleibende Mittel und ausgeführter Schutz brauchen die konkrete
+Planung und den Engine-Beleg. Eine zusätzliche Deckbewertung entfällt.
