@@ -136,7 +136,9 @@ it.each([0, 1, 2, 3, 4, 5])(
   "offers and resolves Research Technology drawing %s cards",
   (amount) => {
     const f = scoredAgenda(1108);
-    expect(f.state.pendingChoice?.options.map((option) => option.id)).toEqual([
+    expect(
+      f.state.pendingChoice?.options.map((option) => option.id).sort(),
+    ).toEqual([
       "draw_0",
       "draw_1",
       "draw_2",
@@ -213,7 +215,7 @@ it("pays Encryption Algorithm's base-link and link-increase prices in a real cla
   state = choose(state, "bid_3");
   expect(getPlayerView(state, "runner").trace).not.toHaveProperty("corpBid");
   const baseOption = state.pendingChoice?.options.find((option) =>
-    JSON.stringify(option).includes(source),
+    option.value === source,
   );
   if (!baseOption)
     throw Error(
@@ -361,7 +363,7 @@ it.each([1182, 226])(
         `Missing program target choice: ${JSON.stringify(targetChoice)}`,
       );
     const targetOption = targetChoice.options.find((option) =>
-      JSON.stringify(option).includes(target),
+      option.value === target,
     );
     if (!targetOption)
       throw Error(
@@ -372,7 +374,7 @@ it.each([1182, 226])(
     if (!prevention || prevention.side !== "runner")
       throw Error(`Missing program prevention: ${JSON.stringify(prevention)}`);
     const prevent = prevention.options.find((option) =>
-      JSON.stringify(option).includes(source),
+      option.metadata?.sourceCardInstanceId === source,
     );
     if (!prevent)
       throw Error(

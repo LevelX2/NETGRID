@@ -338,12 +338,7 @@ describe("runnerDamageThreatAssessment", () => {
       },
     });
     expect(assessment.flatlineRisk.riskyRunServerIds).toEqual(["rd"]);
-    expect(assessment.evidence).toEqual(
-      expect.arrayContaining([
-        "runner_flatline_risk_level:critical",
-        "runner_flatline_risk_risky_servers:rd",
-      ]),
-    );
+    expect(assessment.flatlineRisk.recentResolvedCorpDamageAmount).toBe(2);
   });
 
   it("decays stale one-off damage evidence below confirmed pressure", () => {
@@ -365,13 +360,10 @@ describe("runnerDamageThreatAssessment", () => {
     expect(assessment.flatlineRisk.level).toBe("suspected");
     expect(assessment.flatlineRisk.recommendedHandFloor).toBe(2);
     expect(assessment.flatlineRisk.criticalRunSuppression).toBe(false);
-    expect(assessment.evidence).toEqual(
-      expect.arrayContaining([
-        "runner_damage_deck_belief_level:confirmed",
-        "runner_flatline_risk_level:suspected",
-        "runner_flatline_risk_legacy_state_distance:38",
-      ]),
-    );
+    expect(assessment.deckBelief.level).toBe("confirmed");
+    expect(
+      assessment.flatlineRisk.legacyStateDistanceSinceLatestResolvedCorpDamage,
+    ).toBe(38);
   });
 
   it("penalizes continuing into the sole known advanced access-damage ambush", () => {

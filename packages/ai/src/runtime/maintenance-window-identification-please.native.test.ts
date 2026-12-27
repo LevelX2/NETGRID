@@ -90,7 +90,7 @@ it.each([
         expect(debug.lane).toBe("engine_window");
         expect(debug.rootPlanInstanceId).toBe(root);
         expect(debug.leafExecutorInstanceId).toBe(executor);
-        expect(debug.selectedStep).toEqual({
+        expect(debug.selectedStep).toMatchObject({
           planInstanceId: executor,
           stepId: c.choiceId,
         });

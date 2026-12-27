@@ -126,9 +126,10 @@ describe("Security Pays native Economy continuation", () => {
           .moduleState as EconomyState
       ).liquidGainContinuation!;
       {
-        expect(state.pendingChoice?.presentationKey).toBe(
-          "investment_firm_redirect",
-        );
+        expect(state.pendingChoice).toMatchObject({
+          source: `investment_firm.credit_gain:${state.stateVersion}`,
+          resolutionKind: "corp_credit_gain_allocation",
+        });
         const input = inputFor(state);
         const action = input.legalActions.find(
           (a) => a.type === "resolve_choice",

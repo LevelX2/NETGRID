@@ -26,7 +26,8 @@ describe("RIP early card hint fidelity", () => {
       expect.objectContaining({ kind: "future_run_effect", scope: "remote" }),
     );
     const gains = hint?.effects?.filter((effect) => effect.kind === "economy");
-    expect(gains).toEqual([
+    expect(gains).toHaveLength(2);
+    expect(gains).toEqual(expect.arrayContaining([
       expect.objectContaining({
         timing: "encounter",
         target: "economy.credit_on_ap_ice_encounter_per_eligible_crew",
@@ -37,7 +38,7 @@ describe("RIP early card hint fidelity", () => {
         target: "economy.credit_on_ambush_access_per_eligible_crew",
         amountKind: "dynamic",
       }),
-    ]);
+    ]));
     expect(gains?.every((effect) => effect.amount === undefined)).toBe(true);
   });
 
@@ -64,10 +65,22 @@ describe("RIP early card hint fidelity", () => {
     expect(hint?.functionSignals).toContain("corp_ice.end_run");
     expect(
       hint?.effects?.filter((effect) => effect.kind === "damage"),
-    ).toHaveLength(3);
+    ).toEqual(Array(3).fill(expect.objectContaining({
+      kind: "damage",
+      scope: "runner",
+      timing: "encounter_resolution",
+      resource: "brain_damage",
+      amount: 1,
+      target: "corp_ice.brain_damage",
+    })));
     expect(
       hint?.effects?.filter((effect) => effect.kind === "etr"),
-    ).toHaveLength(1);
+    ).toEqual([expect.objectContaining({
+      kind: "etr",
+      scope: "run_path",
+      timing: "encounter_resolution",
+      target: "corp_ice.end_run",
+    })]);
   });
 
   it("uses a dynamic end-of-turn hint for Surveillance, not an unconditional credit", () => {

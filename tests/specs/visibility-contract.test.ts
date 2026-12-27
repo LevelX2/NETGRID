@@ -34,27 +34,26 @@ describe("active card support visibility contract", () => {
     for (const { support: supportSet } of loadCardSets()) {
       for (const entry of supportSet.cards) {
         if (entry.statuses.deck_legal)
-          expect(entry.statuses.human_playable, entry.cardId).toBe(true);
+          expect(entry.statuses.human_playable, String(entry.cardId)).toBe(true);
         if (entry.statuses.format_legal)
-          expect(entry.statuses.deck_legal, entry.cardId).toBe(true);
+          expect(entry.statuses.deck_legal, String(entry.cardId)).toBe(true);
         if (entry.statuses.ai_supported) {
-          expect(entry.statuses.human_playable, entry.cardId).toBe(true);
-          expect(entry.statuses.deck_legal, entry.cardId).toBe(true);
+          expect(entry.statuses.human_playable, String(entry.cardId)).toBe(true);
+          expect(entry.statuses.deck_legal, String(entry.cardId)).toBe(true);
           expect(
-            entry.support.aiHintRef !== null ||
-              entry.support.coverage.includes("card_spec_registry"),
-            entry.cardId,
+            entry.support.coverage.includes("card_spec_registry"),
+            String(entry.cardId),
           ).toBe(true);
           expect(
             entry.support.scenarioRefs.length,
-            entry.cardId,
+            String(entry.cardId),
           ).toBeGreaterThan(0);
         }
         if (entry.statuses.blocked) {
-          expect(entry.statuses.deck_legal, entry.cardId).toBe(false);
-          expect(entry.statuses.format_legal, entry.cardId).toBe(false);
-          expect(entry.statuses.ai_supported, entry.cardId).toBe(false);
-          expect(entry.blockReasons?.length, entry.cardId).toBeGreaterThan(0);
+          expect(entry.statuses.deck_legal, String(entry.cardId)).toBe(false);
+          expect(entry.statuses.format_legal, String(entry.cardId)).toBe(false);
+          expect(entry.statuses.ai_supported, String(entry.cardId)).toBe(false);
+          expect(entry.blockReasons?.length, String(entry.cardId)).toBeGreaterThan(0);
         }
       }
     }

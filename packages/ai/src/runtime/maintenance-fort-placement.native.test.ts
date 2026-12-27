@@ -662,8 +662,8 @@ it.each([false, true])(
       expect(next.corp.servers.find((s) => s.id === "r1")!.root).toEqual([
         action.source,
       ]);
-      expect(next.corp.hq).toEqual(
-        state.corp.hq.filter((id) => id !== action.source),
+      expect([...next.corp.hq].sort()).toEqual(
+        state.corp.hq.filter((id) => id !== action.source).sort(),
       );
     } else {
       expect(plan.selectedPlan).toMatchObject({

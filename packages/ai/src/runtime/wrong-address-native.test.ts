@@ -57,7 +57,11 @@ it("uses the existing native Runner plan to play the fully funded transfer and a
     )?.moduleId,
   ).toBe("runner.develop_board_and_hand");
   expect(decision.reasonCode).toBe("plan_first.runner.develop_board_and_hand");
-  expect(decision.evidence).toContain("plan_step_capability:develop_693");
+  expect(decision.decisionDebug?.planFirstDecision?.route).toMatchObject({
+    capabilityId: "develop_693",
+    actionId: action.actionId,
+    stateVersion: state.stateVersion,
+  });
   expect(JSON.stringify(input)).toBe(before);
   expect(JSON.stringify(input)).not.toContain("Boreas");
   const result = applyAction(state, {

@@ -23,6 +23,12 @@ import {
 } from "../../../../tests/maintenance-window/modal-ice/fixture";
 
 afterEach(resetResidentPlanPortfolioMemory);
+function payOption<T extends { id: string }>(options: readonly T[]): T {
+  const option = options.find((entry) => entry.id === "pay");
+  if (!option) throw Error("missing printed-subroutine pay option");
+  return option;
+}
+
 function nativeInput(state: GameState, side: Side) {
   const counts = new Map<number, number>();
   for (const instance of Object.values(state.cardInstances).filter(
@@ -78,7 +84,7 @@ it.each([
       optionId === "maintenance",
     );
     expect(after.pendingChoice?.side).toBe("runner");
-    expect(after.pendingChoice?.options[0]?.metadata?.creditCost).toBe(
+    expect(payOption(after.pendingChoice!.options).metadata?.creditCost).toBe(
       optionId === "maintenance" ? 4 : 1,
     );
     const replay = replayEvents(
@@ -189,7 +195,7 @@ it.each([
       "resolve_choice",
     ]);
     expect(
-      input.playerView.pendingChoice!.options[0]!.subroutineModeQuote!
+      payOption(input.playerView.pendingChoice!.options).subroutineModeQuote!
         .encounterRemainingSubroutineIds,
     ).toEqual([]);
     expect(currentEncounterCompleteSubroutineIndexes(input)).toEqual(new Set());
@@ -227,34 +233,34 @@ const paymentMutations: [string, (input: AiDecisionInput) => void][] = [
   [
     "missing remaining packet",
     (input) => {
-      delete input.playerView.pendingChoice!.options[0]!.subroutineModeQuote!
+      delete payOption(input.playerView.pendingChoice!.options).subroutineModeQuote!
         .encounterRemainingSubroutineIds;
     },
   ],
   [
     "foreign remaining subroutine",
     (input) => {
-      input.playerView.pendingChoice!.options[0]!.subroutineModeQuote!.encounterRemainingSubroutineIds =
+      payOption(input.playerView.pendingChoice!.options).subroutineModeQuote!.encounterRemainingSubroutineIds =
         ["foreign"];
     },
   ],
   [
     "stale quote",
     (input) => {
-      input.playerView.pendingChoice!.options[0]!.subroutineModeQuote!
+      payOption(input.playerView.pendingChoice!.options).subroutineModeQuote!
         .stateVersion++;
     },
   ],
   [
     "foreign run",
     (input) => {
-      input.playerView.pendingChoice!.options[0]!.subroutineModeQuote!.runId++;
+      payOption(input.playerView.pendingChoice!.options).subroutineModeQuote!.runId++;
     },
   ],
   [
     "foreign source",
     (input) => {
-      input.playerView.pendingChoice!.options[0]!.subroutineModeQuote!.sourceCardInstanceId =
+      payOption(input.playerView.pendingChoice!.options).subroutineModeQuote!.sourceCardInstanceId =
         "foreign";
     },
   ],
@@ -289,14 +295,14 @@ it("keeps Encoder's still-open subroutine after Iris payment and rejects a dupli
   ]);
   const remainingId = packet[1]!.id;
   expect(
-    input.playerView.pendingChoice!.options[0]!.subroutineModeQuote!
+    payOption(input.playerView.pendingChoice!.options).subroutineModeQuote!
       .encounterRemainingSubroutineIds,
   ).toEqual([remainingId]);
   expect(currentEncounterCompleteSubroutineIndexes(input)).toEqual(
     new Set([1]),
   );
   const duplicate = structuredClone(input);
-  duplicate.playerView.pendingChoice!.options[0]!.subroutineModeQuote!.encounterRemainingSubroutineIds =
+  payOption(duplicate.playerView.pendingChoice!.options).subroutineModeQuote!.encounterRemainingSubroutineIds =
     [remainingId, remainingId];
   expect(() => currentEncounterCompleteSubroutineIndexes(duplicate)).toThrow(
     expect.objectContaining({ code: "window_origin_missing" }),

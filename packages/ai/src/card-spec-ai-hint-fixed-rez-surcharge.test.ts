@@ -40,14 +40,19 @@ it.each([0, 1, 3])(
       finite: true,
     };
     expect(hint.effects).toContainEqual(tax);
-    expect(hint.actionCapabilitySemantics?.[0]?.effects).toContainEqual(tax);
+    const runCapability = entry.planning.engine.abilities!.find((ability) =>
+      ability.effects.some((effect) => effect.kind === "make_run"),
+    )!.capabilityKey;
+    expect(hint.actionCapabilitySemantics?.find(
+      (capability) => capability.capabilityKey === runCapability,
+    )?.effects).toContainEqual(tax);
     expect(
       validateAiHintActionCapabilitySemantics(hint.actionCapabilitySemantics)
         .valid,
     ).toBe(true);
     if (amount === 1)
-      expect(AI_HINTS_BY_CARD.get(1199)?.actionCapabilitySemantics).toEqual(
-        hint.actionCapabilitySemantics,
-      );
+      expect(AI_HINTS_BY_CARD.get(1199)?.actionCapabilitySemantics?.find(
+        (capability) => capability.capabilityKey === runCapability,
+      )?.effects).toContainEqual(tax);
   },
 );

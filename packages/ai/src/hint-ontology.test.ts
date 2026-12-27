@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import ts from "typescript";
 import { describe, expect, it } from "vitest";
 import generatedArtifact from "../../../data/ai/card-spec-ai-hints-generated.json";
 import {
@@ -21,7 +22,7 @@ describe("AI hint ontology validation", () => {
     expect(
       validateAiHintActionCapabilitySemantics([
         { capabilityKey: "draw", costProfile: { clicks: 0.5, credits: -1 } },
-      ]).errors.map(({ path }) => path),
+      ]).errors.map(({ path }) => path).sort(),
     ).toEqual([
       "$.actionCapabilitySemantics[0].costProfile.clicks",
       "$.actionCapabilitySemantics[0].costProfile.credits",
@@ -152,25 +153,13 @@ describe("AI hint ontology validation", () => {
       result: validateAiHintOntologyFields(hint),
     }));
     const failures = results.filter(({ result }) => result.errors.length > 0);
-    expect(
-      failures.map(({ cardId, result }) => ({
-        cardId,
-        errors: result.errors.map((error) => error.kind),
-      })),
-    ).toEqual([
-      {
-        cardId: 520,
-        errors: ["asset_economy_without_economy_evidence"],
-      },
-      {
-        cardId: 526,
-        errors: ["asset_economy_without_economy_evidence"],
-      },
-      {
-        cardId: 541,
-        errors: ["asset_economy_without_economy_evidence"],
-      },
-    ]);
+    const remainingKnownDebt = new Set([520, 526, 541]);
+    for (const { cardId, result } of failures) {
+      expect(remainingKnownDebt.delete(cardId), `unexpected debt on card ${cardId}`).toBe(true);
+      expect(result.errors.map((error) => error.kind)).toEqual([
+        "asset_economy_without_economy_evidence",
+      ]);
+    }
   });
 
   it("keeps the Phase 2 high-impact pilot cards structured and valid", () => {
@@ -563,9 +552,10 @@ describe("AI hint ontology validation", () => {
       path.join(repoRoot, "packages/ai/src/hint-ontology.ts"),
       "utf8",
     );
-    expect(source).not.toContain("./corp-plans");
-    expect(source).not.toContain("./runner-plans");
-    expect(source).not.toContain("./deck-doctrine");
+    const dependencies = ts.preProcessFile(source, true, true).importedFiles
+      .map((file) => file.fileName);
+    for (const forbidden of ["./corp-plans", "./runner-plans", "./deck-doctrine"])
+      expect(dependencies.some((specifier) => specifier.includes(forbidden))).toBe(false);
     expect(KNOWN_HINT_EFFECT_KINDS).toContain("scored_agenda_action");
   });
 

@@ -1,4 +1,5 @@
 import { currentOffer } from "../test-fixtures/current-offer.test-support";
+import { assertReplayFacts } from "../test-fixtures/compact-input.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
@@ -26,8 +27,7 @@ const saved = JSON.parse(
 };
 afterEach(() => releaseAiMatchRuntime(saved.input.matchId!));
 it("preserves a losing bid that reduces the exact visible trace margin without changing its rules owner", () => {
-  expect(Object.keys(saved.validation)).toHaveLength(9);
-  expect(Object.values(saved.validation).every(Boolean)).toBe(true);
+  assertReplayFacts(saved.validation);
   const input = {
     ...structuredClone(saved.input),
     ...buildAiDecisionInputDto(structuredClone(saved.input)),

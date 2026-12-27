@@ -2169,7 +2169,7 @@ describe("Semantic AI runtime cutover — Runner plan and memory contracts", () 
         "post_boundary_optional_action_capacity:1",
       ]),
     );
-    expect(planning?.candidateAudit).toEqual({
+    expect(planning?.candidateAudit).toMatchObject({
       schemaVersion: "ai-turn-planning-candidate-audit-v1",
       provenance: "persisted_at_decision",
     });

@@ -195,7 +195,7 @@ it("keeps a current score that wins before the otherwise lethal future draw", ()
   );
   const result = chooseAiAction(input);
   expect(result.actionId).toBe(score.actionId);
-  expect(apply(state, result.actionId!).phase).toBe("game_over");
+  expect(apply(state, result.actionId!).winner).toBe("corp");
 });
 it("keeps an exact zero-cost score sequence that wins in the same turn", () => {
   const { state, input, candidate, agenda, score, sibling } = fixture(
@@ -218,7 +218,7 @@ it("keeps an exact zero-cost score sequence that wins in the same turn", () => {
       (a) => a.actionId === sibling!.actionId,
     ),
   ).toBe(true);
-  expect(apply(afterLab, sibling!.actionId).phase).toBe("game_over");
+  expect(apply(afterLab, sibling!.actionId).winner).toBe("corp");
 });
 it("counts previously scored mandatory sources in the actual LegalAction fact", () => {
   const { input, candidate, agenda, score } = fixture([lab], 2);

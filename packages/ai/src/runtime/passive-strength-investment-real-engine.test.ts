@@ -597,14 +597,15 @@ describe("canonical passive strength investment", () => {
     const decision = chooseAiAction(input);
     expect(decision.actionId).toBe(evaluation.legalActionId);
     expect(decision.fallbackUsed).toBe(false);
-    expect(decision.evidence).toContain("plan_first_runtime:true");
-    expect(decision.evidence?.some((e) => e.startsWith("plan_step_id:"))).toBe(
-      true,
-    );
-    expect(
-      decision.evidence?.some((e) => e.startsWith("plan_scheduler:route:")),
-    ).toBe(true);
     const plan = decision.decisionDebug?.planFirstDecision;
+    expect(plan?.lane).toBe("plan");
+    expect(plan?.selectedStep.planInstanceId).toBe(plan?.leafExecutorInstanceId);
+    expect(plan?.route).toMatchObject({
+      actionId: evaluation.legalActionId,
+      stateVersion: input.playerView.stateVersion,
+      planInstanceId: plan?.leafExecutorInstanceId,
+      stepId: plan?.selectedStep.stepId,
+    });
     expect(plan?.portfolio.find((instance) =>
       instance.instanceId === plan.executionOrigin?.leafPlanInstanceId,
     )?.moduleId).toBe("runner.develop_board_and_hand");

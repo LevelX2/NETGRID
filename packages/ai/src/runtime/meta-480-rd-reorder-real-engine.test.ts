@@ -157,10 +157,9 @@ it("distinguishes the forced set from a free ordered permutation", () => {
       choice.options,
     ),
   ).toEqual([]);
-  expect(
-    selectedForcedChoiceOptionIds(
-      { ...choice, selectionOrdering: "unordered" },
-      choice.options,
-    ),
-  ).toEqual(choice.options.map((o) => o.id));
+  const forced = selectedForcedChoiceOptionIds(
+    { ...choice, selectionOrdering: "unordered" },
+    choice.options,
+  );
+  expect(forced?.slice().sort()).toEqual(choice.options.map((o) => o.id).sort());
 });

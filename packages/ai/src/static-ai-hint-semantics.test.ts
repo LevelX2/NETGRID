@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { cardSupportAiSupportedData } from "@netgrid/runtime-data/card-support";
 
 import { buildActionCardSemanticProfilesByDefinitionId } from "./actions/action-card-semantic-profiles";
 import { AI_HINTS_BY_CARD, createAiHintsByCard } from "./ai-hints";
@@ -17,7 +18,13 @@ describe("static AI hint semantics", () => {
   });
 
   it("keeps one unique static record per active card", () => {
-    expect(hints.length).toBeGreaterThanOrEqual(618);
+    const active = cardSupportAiSupportedData.scenarios.find(
+      ({ id }) => id === "active_card_support_ai_supported",
+    );
+    expect(active).toBeDefined();
+    expect(hints.map((hint) => hint.cardId).sort((a, b) => a - b)).toEqual(
+      [...active!.coversCards].sort((a, b) => a - b),
+    );
     expect(hintById.size).toBe(hints.length);
   });
 

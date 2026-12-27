@@ -115,11 +115,12 @@ it("binds and applies the native optional credit-source choice at the discounted
   expect(
     payment.after.eventLog.at(-1)!.publicPayload.nextApproachRezDiscountChanges,
   ).toMatchObject([{ status: "consumed", applied: 2 }]);
-  expect(
-    2 -
-      payment.after.corp.credits +
-      (5 - payment.after.cardInstances[pool]!.counters!.bit!),
-  ).toBe(4);
+  expect({
+    regularCreditsSpent: state.corp.credits - payment.after.corp.credits,
+    restrictedCreditsSpent:
+      state.cardInstances[pool]!.counters!.bit! -
+      payment.after.cardInstances[pool]!.counters!.bit!,
+  }).toEqual({ regularCreditsSpent: 0, restrictedCreditsSpent: 4 });
   assertReplay(before, payment.after);
 });
 it("declines an affordable discounted rez when maintenance leaves no active defense", () => {

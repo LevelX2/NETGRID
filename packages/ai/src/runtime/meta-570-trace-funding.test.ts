@@ -197,25 +197,27 @@ it.each([
           decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId,
         ).toBe(root);
       }
-      const choiceId = input.playerView.pendingChoice?.choiceId;
+      const pendingChoice = input.playerView.pendingChoice;
+      let choices = decision.selectedChoices;
       if (
         maximumCorpBid &&
         side === "corp" &&
-        choiceId?.includes(".corp.bid.")
+        pendingChoice?.kind === "bid_amount" &&
+        input.playerView.trace?.phase === "corp_bid"
       ) {
-        expect(
-          Math.max(
-            ...input.playerView.pendingChoice!.options.map((option) =>
-              Number(option.value),
-            ),
-          ),
-        ).toBe(6);
+        const maximum = Math.max(
+          ...pendingChoice.options.map((option) => Number(option.value)),
+        );
+        expect(maximum).toBe(6);
+        const option = pendingChoice.options.find(
+          (entry) => Number(entry.value) === maximum,
+        )!;
+        choices = {
+          choiceId: pendingChoice.choiceId,
+          selectedOptionIds: [option.id],
+        };
         forcedCorpBids++;
       }
-      const choices =
-        maximumCorpBid && side === "corp" && choiceId?.includes(".corp.bid.")
-          ? { choiceId, selectedOptionIds: ["bid_6"] }
-          : decision.selectedChoices;
       const applied = applyAction(state, {
         matchId: state.matchId,
         side,

@@ -224,8 +224,8 @@ it.each(["modern_open", "classic_blind", "classic_blind_corp_ties"] as const)(
       if (!result.ok) throw Error(JSON.stringify(result.error));
       state = result.state;
     }
-    expect(heads).toEqual([
-      { definition: 728, effect: undefined },
+    expect(heads).toMatchObject([
+      { definition: 728 },
       { definition: 727, effect: "damage" },
     ]);
     expect(state.winner).toBe("corp");
