@@ -9,6 +9,7 @@ import type {
   BetaAdminAction,
   BetaAdminSnapshot,
 } from "../../apps/web/features/account/beta-administration-client";
+import { betaAdminSettings } from "./helpers/beta-admin-settings";
 
 const bundle = build({
   stdin: {
@@ -72,35 +73,7 @@ function snapshot(): BetaAdminSnapshot {
       termsEn: "",
       termsFr: "",
     },
-    settings: {
-      limit: 20,
-      registrationOpen: true,
-      selfRegistrationOpen: false,
-      registrationWithoutEmailOpen: true,
-      admissionOpen: true,
-      newMatchesOpen: true,
-      aiVsAiOpen: true,
-      aiMatchLimit: null,
-      maintenance: "off",
-      announcement: null,
-      disconnectGraceMs: 300000,
-      offerMs: 90000,
-      menuWarningMs: 780000,
-      menuIdleMs: 900000,
-      aiWarningMs: 1200000,
-      aiIdleMs: 1500000,
-      matchInterruptVisibilityMs: 30_000,
-      humanAiPreparationTimeoutMs: 300_000,
-      humanAiRegularTimeoutMs: 86_400_000,
-      humanHumanAbortAfterMs: 300_000,
-      humanHumanPauseTimeoutMs: 172_800_000,
-      fullStorageReconnectGraceMs: 300_000,
-      matchInactivityWarningMs: 1_500_000,
-      matchInactivityTimeoutMs: 1_800_000,
-      maxActiveMatchesPerAccount: 1,
-      maxStoredHumanMatchesPerHost: 5,
-      maxStoredAiMatchesPerAccount: 1,
-    },
+    settings: betaAdminSettings(),
     accounts: [
       {
         accountId: "fixture-private-account",

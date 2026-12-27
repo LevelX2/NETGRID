@@ -57,9 +57,15 @@ it.each(["de", "en", "fr"] as const)(
     );
     const original = printed.printedSubroutinesForCardImplementation;
     for (const amount of [1, 2]) {
-      const engine = structuredClone(cardSpec.engine);
-      engine.printedSubroutines[0]!.amount = amount;
-      const subroutines = projectPrintedSubroutines(engine);
+      const subroutines = projectPrintedSubroutines({
+        ...cardSpec.engine,
+        printedSubroutines: cardSpec.engine.printedSubroutines.map(
+          (subroutine) =>
+            subroutine.kind === "add_icebreaker_strength_penalty"
+              ? { ...subroutine, amount }
+              : subroutine,
+        ),
+      });
       const spy = vi
         .spyOn(printed, "printedSubroutinesForCardImplementation")
         .mockImplementation((definition) =>
