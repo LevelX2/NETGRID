@@ -15,7 +15,7 @@ einen ausdrücklichen Nutzerauftrag.
 | Paketnah  | `corepack pnpm --filter <paket> exec vitest run <Testdatei>`           | Direkt betroffene Unit- und Regressionstests             |
 | Verträge  | `corepack pnpm test:contracts`                                         | Shared-Verträge sowie Phase-1- und Sichtbarkeitsverträge |
 | AI-Shards | `corepack pnpm test:ai:shards`                                         | Vollständige AI-Suite in drei stabilen Vitest-Shards     |
-| Full Gate | `corepack pnpm typecheck`, `corepack pnpm test`, `corepack pnpm build` | Ausdrücklich beauftragte Gesamtprüfung                   |
+| Full Gate | [Typprüfung](../runbooks/testing.md#typescript-prüfungen), `corepack pnpm test`, `corepack pnpm build` | Ausdrücklich beauftragte Gesamtprüfung                   |
 
 Der Sammelbefehl startet die drei festen AI-Shards im lokalen Normalfall
 parallel. Jeder lokale Shard bleibt intern auf genau einen Vitest-Worker begrenzt.
@@ -409,8 +409,9 @@ akzeptiert `Asset checks` als gemeinsamen Bildjob nur in älteren Vergleichsläu
 Pakets. `Typecheck (workspace and E2E)` prüft die übrigen Pakete einschließlich
 `next typegen` im Webpaket und anschließend separat `typecheck:e2e`. Der
 Filter schließt auch `netgrid-app` aus, damit der Root-Befehl die Workspace-Prüfung
-nicht nochmals startet. Der lokale Aufruf `corepack pnpm typecheck` bleibt
-unverändert.
+nicht nochmals startet. Die beiden GitHub-Jobs laufen auf getrennten
+Runnern. Für lokale Ausnahmen gilt die [serielle Ausführung](../runbooks/testing.md#typescript-prüfungen)
+über alle Worktrees und Pakete hinweg, auch bei impliziten Typprüfungen.
 
 Unabhängige Schritte laufen nach erfolgreicher
 Installation auch bei vorherigen Fehlern weiter, sofern der Lauf nicht abgebrochen

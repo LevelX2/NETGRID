@@ -75,9 +75,11 @@ Danach prüfen und starten:
 
 ```powershell
 corepack pnpm storage:inspect
-corepack pnpm typecheck
 powershell -ExecutionPolicy Bypass -File .\scripts\start-netgrid.ps1
 ```
+
+Für zusätzliche [TypeScript-Prüfungen](testing.md#typescript-prüfungen)
+gelten die projektweiten Testregeln.
 
 ## Neuer Partial Clone mit Profilen
 

@@ -18,15 +18,9 @@ nur für das betroffene Prüfthema gelesen; unveränderten Kontext wiederverwend
   wiederverwenden. Nur fehlende Nachweise und die durch die Zusammenführung
   geänderten Abläufe gezielt nachprüfen. Sind alle direkt betroffenen Pfade
   bereits abgedeckt, entfällt ein weiterer Testlauf.
-- Paket-Typechecks und Strukturgates werden ausgeführt, wenn Typoberflächen,
-  Paketgrenzen, gemeinsame Verträge oder die betreffende Struktur geändert
-  wurden, nicht automatisch nach jedem lokalen Verhaltensfix.
-- Einen erforderlichen vollständigen Web-Typecheck
-  (`corepack pnpm --filter @netgrid/web typecheck`) nach zusammengehörigen
-  Änderungen bündeln. Während der Umsetzung die direkt betroffenen
-  Funktionen, Schnittstellen und Fehlerfälle gezielt prüfen. Den vollständigen
-  Web-Typecheck nicht nach jeder kleinen Teiländerung wiederholen; gültige
-  Ergebnisse für unveränderte Pfade weiterverwenden.
+- Bei geänderten Typoberflächen, Paketgrenzen oder gemeinsamen Verträgen
+  die [TypeScript-Prüfungen](#typescript-prüfungen) gezielt auswählen.
+  Die betroffenen Struktur- und Vertragsprüfungen weiter ausführen.
 - Den vorhandenen inkrementellen TypeScript- und Next.js-Cache im jeweiligen
   Checkout oder Worktree bei weiteren Prüfungen weiterverwenden. Vor einer
   Prüfung keinen routinemäßigen Cache-Neuaufbau oder Clean-Schritt einplanen.
@@ -55,6 +49,64 @@ nur für das betroffene Prüfthema gelesen; unveränderten Kontext wiederverwend
   noch durch vorschnelles Zurücknehmen oder Abschwächen kaschiert. Bereits
   bekannte, unabhängige Baseline-Fehler werden getrennt ausgewiesen und nicht
   nebenbei in den aktuellen Scope gezogen.
+
+## TypeScript-Prüfungen
+
+**Lokal gezielt prüfen.** Bei Verhaltensänderungen die betroffenen Tests
+ausführen. Besteht eine konkrete Typfrage, nur die geänderten Dateien und
+betroffenen Aufrufer als Einstiegspunkte mit ihren Importen prüfen. Dafür
+die strikten Optionen der Paket-`tsconfig.json` beibehalten, etwa mit einer
+lokalen abgeleiteten Konfiguration mit `files`, `include: []` und `noEmit`.
+Auch `pnpm --filter <Paket> typecheck` prüft das gesamte gewählte Paket.
+Prüfumfang und offene Nachweise im Ergebnis benennen.
+
+**Vollständige Prüfungen auf GitHub bündeln.** Die [CI](../../.github/workflows/ci.yml)
+prüft KI, übrige Pakete und E2E bei Pull Requests nach `main` und im
+[regulären Nachtlauf](../../.github/workflows/nightly.yml). Bei ausdrücklich
+beauftragtem manuellem Prüflauf `package_mode: checks` wählen. Ergebnisse
+nur dem geprüften Commit zuordnen. Ein lokaler Commit oder direkter Push
+auf `main` löst diese Prüfung nicht aus. Fehlende CI-Ergebnisse offen
+ausweisen. Daraus folgt keine Freigabe für Push, PR oder Workflowstart.
+
+**Lokal höchstens eine vollständige Typprüfung gleichzeitig.** Nur bei
+ausdrücklichem Auftrag zur lokalen Vollprüfung. Das gilt für alle Chats,
+Worktrees und Hintergrundjobs auf demselben Rechner, auch bei verschiedenen
+Paketen. Vorher die aufgerufenen Skripte prüfen. Auch `lint`, `build`,
+`tsc -p`, inkrementelle Paketprüfungen und der E2E-Starter können vollständige
+Prüfungen enthalten. Vorgeschriebene Vorprüfungen nicht umgehen.
+
+Unter Windows dieselbe Sperre wie [NETGRID Studio](../../studio/app/src/production-tools.ts)
+über die gesamte Laufzeit halten. Vor dem Start auch nach laufenden
+Prüfungen außerhalb der Sperre sehen. Bei Belegung warten und danach
+prüfen, ob der Nachweis für denselben Stand schon vorliegt. Keine fremden
+Prozesse beenden. Ist die Koordination nicht möglich, keinen weiteren
+vollständigen Typecheck lokal starten.
+
+Beispiel für ein ausdrücklich beauftragtes einzelnes Paket in PowerShell
+
+```powershell
+$gate = [System.Threading.Mutex]::new($false, 'Local\NETGRID-Studio-TypeScript')
+$held = $false
+try {
+  try { $held = $gate.WaitOne(0) }
+  catch [System.Threading.AbandonedMutexException] { $held = $true }
+  if (-not $held) { throw 'Typprüfung belegt. Nach Abschluss erneut abgleichen.' }
+  $running = Get-CimInstance Win32_Process -Filter "Name='node.exe'" -ErrorAction Stop |
+    Where-Object { $_.CommandLine -match '[\\/]tsc(?:\.js)?(?:["\s]|$)' }
+  if ($running) { throw 'TypeScript läuft bereits. Umfang und Ergebnis prüfen.' }
+  corepack pnpm --filter @netgrid/ai --fail-if-no-match typecheck
+  if ($LASTEXITCODE -ne 0) { throw 'KI-Typecheck fehlgeschlagen' }
+} finally {
+  if ($held) { $gate.ReleaseMutex() }
+  $gate.Dispose()
+}
+```
+
+Auch innerhalb eines Befehls Pakete seriell prüfen. Für einen ausdrücklich
+beauftragten lokalen Workspace-Lauf im selben Sperrblock anstelle des
+Paketbefehls `corepack pnpm -r --workspace-concurrency=1 --filter "!netgrid-app" --if-present typecheck`
+und nach Erfolg `corepack pnpm typecheck:e2e` ausführen. Den Exitcode jedes
+Schritts prüfen. Der gewöhnliche Root-Befehl kann Pakete parallel starten.
 
 ## Kartentests vor der Integration
 

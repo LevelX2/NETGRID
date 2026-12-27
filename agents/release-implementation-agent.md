@@ -56,9 +56,7 @@ Freigegebene Aufgaben aus Planung, Kartenanalysen und Reviews anhand konkreter A
   - Visibility-, Replay-, StateHash-, stale-action- und illegal-action-Tests bestehen,
   - Build- und Testbefehle bestehen,
   - bekannte Abweichungen und offene Fragen sind dokumentiert.
-- Typische Prüfbefehle:
-  - `pnpm install`
-  - `pnpm lint`
-  - `pnpm typecheck`
-  - `pnpm test`
-  - `pnpm build`
+- Lokal die direkt betroffenen Pfade prüfen. Vollständige Typprüfungen
+  über GitHub bündeln. Für lokale Ausnahmen einschließlich `lint` und
+  `build` die [TypeScript-Regeln](../docs/runbooks/testing.md#typescript-prüfungen)
+  anwenden.
