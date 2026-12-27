@@ -23,6 +23,7 @@ import { counterTitle } from "./counter-detail";
 import { semanticChronicleSubject } from "./wording";
 import {
   chronicleEffectVisibility,
+  revealedEffectSource,
   isSelfStrengthChange,
 } from "./effect-outcomes";
 import { chronicleServerLabel as semanticServerLabel } from "./chronicle-public-location";
@@ -74,29 +75,13 @@ export function formatSemanticChronicleEffect(
     kind === "resolve_subroutine" &&
     subroutineType === "set_runner_run_lock_actions";
   const paidCredits = numberValue(effect.paidCredits) ?? 0;
-  const sourcePubliclyNamedByAccess =
-    stringValue(event.publicPayload.actionType) === "access_card" &&
-    sourceDefinitionId !== undefined &&
-    sourceDefinitionId ===
-      cardDefinitionIdValue(event.publicPayload.cardDefinitionId) &&
-    stringValue(event.publicPayload.title) !== undefined;
-  const sourceExplicitlyRevealed =
-    event.publicPayload.publicRevealKind === "reveal" &&
-    sourceDefinitionId !== undefined &&
-    [
-      cardDefinitionIdValue(event.publicPayload.publicRevealDefinitionId),
-      cardDefinitionIdValue(event.publicPayload.cardDefinitionId),
-      cardDefinitionIdValue(event.publicPayload.ambushDefinitionId),
-    ].includes(sourceDefinitionId);
   const publiclyRevealedDamage =
-    kind === "damage" &&
-    event.publicPayload.damageResolved === true &&
-    (sourceExplicitlyRevealed || sourcePubliclyNamedByAccess);
+    kind === "damage" && event.publicPayload.damageResolved === true &&
+    revealedEffectSource(event, effect);
   const publiclyRevealedAccessTags =
-    kind === "add_tags" &&
-    effect.reason === "access_effect" &&
+    kind === "add_tags" && effect.reason === "access_effect" &&
     numberValue(event.publicPayload.tagsAdded) !== undefined &&
-    (sourceExplicitlyRevealed || sourcePubliclyNamedByAccess);
+    revealedEffectSource(event, effect);
   const visibility =
     publiclyRevealedDamage || publiclyRevealedAccessTags
       ? "public"

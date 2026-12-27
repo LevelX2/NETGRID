@@ -220,6 +220,7 @@ describe("deriveOpponentActionCues", () => {
         event(108, "decline_rez", {
           actor: "corp",
           runApproachRootRezPass: true,
+          ambushDefinitionId: 9119,
           resolvedEffects: [
             {
               effectId: 0,
@@ -579,6 +580,7 @@ describe("deriveOpponentActionCues", () => {
   it("shows access-effect damage cues for both players", () => {
     const accessDamageEvent = event(117, "resolve_choice", {
       actor: "corp",
+      ambushDefinitionId: 9111,
       resolvedEffects: [
         {
           effectId: 0,
@@ -1891,6 +1893,7 @@ describe("deriveOpponentActionCues", () => {
         actionCostClicks: 2,
         turnActionOrdinalStart: 3,
         turnActionOrdinalEnd: 4,
+        ambushDefinitionId: 9119,
         resolvedEffects: [
           {
             effectId: 0,

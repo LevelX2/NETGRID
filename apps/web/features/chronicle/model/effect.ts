@@ -31,7 +31,7 @@ import { cardDefinitionIdValue } from "../../cards/card-definition-id";
 import {
   chronicleEffectVisibility,
   isSelfStrengthChange,
-  accessEffectDamageChronicleItem,
+  publicAccessConsequence,
   accessAmbushTrashInstalledChronicleItem,
   redactedAccessAmbushCounterChronicleItem,
   redactedChronicleEffectItem,
@@ -75,7 +75,11 @@ export function formatChronicleEffect(
   const chips = [...baseChips(actor, false)];
   let category: ChronicleCategory = "system";
   let importance: ChronicleImportance = "normal";
-  let visibility: ChronicleVisibility = chronicleEffectVisibility(effect, side);
+  const publicAccess = publicAccessConsequence(event, effect);
+  const accessDamage = publicAccess && effect.kind === "damage";
+  const visibility: ChronicleVisibility = accessDamage
+    ? "public"
+    : chronicleEffectVisibility(effect, side);
   let title = "Ein automatischer Effekt wurde aufgelöst";
   let description: string | undefined;
   let groupServerLabel = displayServerLabel(effect.serverLabel);
@@ -83,33 +87,12 @@ export function formatChronicleEffect(
     sourceTitle && sourceTitle !== cardTitle ? ` durch ${sourceTitle}` : "";
 
   if (visibility === "redacted") {
-    const accessDamage = accessEffectDamageChronicleItem(
-      event,
-      effect,
-      actor,
-      subject,
-      sourceTitle,
-      sourceDefinitionId,
-      amount,
-      cardPresentationsById,
-    );
-    if (accessDamage) return accessDamage;
-    const accessAmbushTrash = accessAmbushTrashInstalledChronicleItem(
-      event,
-      effect,
-      actor,
-      cardPresentationsById,
-    );
-    if (accessAmbushTrash) return accessAmbushTrash;
-    const redactedAccessAmbushCounter =
-      redactedAccessAmbushCounterChronicleItem(
-        event,
-        effect,
-        actor,
-        subject,
-        cardPresentationsById,
-      );
-    if (redactedAccessAmbushCounter) return redactedAccessAmbushCounter;
+    if (publicAccess) {
+      const item = effect.kind === "trash_card"
+        ? accessAmbushTrashInstalledChronicleItem(event, effect, actor, cardPresentationsById)
+        : redactedAccessAmbushCounterChronicleItem(event, effect, actor, subject, cardPresentationsById);
+      if (item) return item;
+    }
     return redactedChronicleEffectItem(event, effect, actor, subject, amount);
   }
 
@@ -812,7 +795,7 @@ export function formatChronicleEffect(
     ...(displayCardTitle ? { cardTitle: displayCardTitle } : {}),
     cardDetailLines: [],
     groupLabel: groupLabelFor(
-      category,
+      accessDamage ? "run" : category,
       actor,
       undefined,
       groupServerLabel,
