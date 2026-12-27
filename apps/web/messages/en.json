@@ -4000,6 +4000,14 @@
       }
     },
     "details": {
+      "spendLimitAt": "{source} at {fort}",
+      "spendLimitOffered": "The Corp can use {source} to require a spending declaration now.",
+      "spendLimitRequired": "{source} requires a declaration. How many credits will the Runner spend on this run?",
+      "spendLimitEnforced": "{subject} used {source} to require the Runner to declare spending for this run.",
+      "spendLimitRezzed": "{subject} rezzed {source} for {amount, plural, one {# credit} other {# credits}} and asked the Runner to declare spending.",
+      "spendLimitDeclared": "{subject} declared {amount, plural, one {# credit} other {# credits}} for {source}. The Runner cannot spend more on this run.",
+      "runStartWindowPassed": "{subject} closed the start-of-run window for {fort}.",
+      "groupedRunStartWindowPassed": "{subject} closed the start-of-run window.",
       "groupedRunRedirectOffered": "The Corp may redirect the run with {source}. The decision is pending.",
       "groupedRunRedirectApplied": "{subject} redirected the run from {origin} with {source}, paying {amount, plural, one {# credit} other {# credits}}.",
       "groupedRunRedirectDeclined": "{subject} declined to redirect the run with {source}.",

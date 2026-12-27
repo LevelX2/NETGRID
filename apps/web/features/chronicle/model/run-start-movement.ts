@@ -113,6 +113,9 @@ export function runStartMoveWindow(
 // A paid action or joint pass belongs to the event's fort. The current
 // board cannot identify the original physical copy by definition alone.
 export function runStartDecision(p: PublicEventPayload) {
+  if (p.runSpendLimitDeclaration) return p.runSpendLimitDeclaration;
+  if (p.runSpendLimitRequest && p.runSpendLimitRequest.kind !== "automatic") return p.runSpendLimitRequest;
+  if (p.runStartWindowPassed) return p.runStartWindowPassed;
   if (p.startOfRunRedirectDecision === "apply" || p.startOfRunRedirectDecision === "pass") {
     const serverId = p.startOfRunRedirectDecision === "apply" ? p.selectedServerId : p.originalServerId;
     if (typeof serverId !== "string" || p.runStartRedirectRunId === undefined)

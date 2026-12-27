@@ -34,6 +34,7 @@ import {
   runnerInstallationDrawPresentation,
 } from "./chronicle-first-damage-draw";
 import { cardDefinitionIdsFromCsv } from "../../cards/card-definition-id";
+import { spendLimitWindow } from "./run-spend-limit";
 import { runStartMoveWindow, runStartReorderWindow } from "./run-start-movement";
 import { chronicleServerLabel, runStartStrengthSources } from "./chronicle-public-location";
 import {
@@ -1162,6 +1163,7 @@ export function chronicleEventSupplement(
   const namedStartFort = (server: string) => context.runGroupServerId === server ||
     presentation.runStartServerId === server || activation?.server === server || paidStrengthFort === server ||
     p.runStartReorder?.serverId === server ||
+    p.runSpendLimitDeclaration?.serverId === server || p.runStartWindowPassed?.serverId === server ||
     (p.runStartIceMovement?.payment !== undefined && p.runStartIceMovement.serverId === server);
   if (boolean(p, "startOfRunRedirectWindowOpened") === true) {
     const ids = cardDefinitionIdsFromCsv(p.redirectSourceDefinitionIds);
@@ -1232,6 +1234,9 @@ export function chronicleEventSupplement(
       outcomes.push(runStartReorderWindow(reorderWindow, name, t, presentation.actorSubject,
         namedStartFort(serverId) || prior).title);
   }
+  const limit = spendLimitWindow(p, id => namedStartFort(id) || redirectAt(id) || strengthAt(id) ||
+    (movementShown && server === id) || reorderWindow?.serverId === id, name, t);
+  if (limit) outcomes.push(limit);
   if (
     boolean(p, "replacementWindowOpened") === true &&
     p.damagePreventionCauseDefinitionId !== undefined

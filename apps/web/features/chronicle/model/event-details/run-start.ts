@@ -1,3 +1,4 @@
+import { runStartWindowPass, spendLimitDecision } from "../run-spend-limit";
 import type { EventDetailContext } from "../event-detail-context";
 import { type ChronicleDetail } from "../detail-types";
 import { cardDefinitionIdsFromCsv } from "../../../cards/card-definition-id";
@@ -210,5 +211,5 @@ export function fortRunWindowDetail(
       chips: [],
     };
   }
-  return runStartReorderDetail(facts);
+  return runStartReorderDetail(facts) ?? spendLimitDecision(facts) ?? runStartWindowPass(facts);
 }

@@ -442,6 +442,47 @@ export function chronicleChoiceProgressProjection(
     // use only the renewed offers, even if a different upgrade was paid.
     const window = progress.runStartIceMovement;
     const moved = outcome.runStartIceMovement;
+    const request = progress.runSpendLimitRequest;
+    const declaration = outcome.runSpendLimitDeclaration;
+    if (request?.kind === "automatic" && declaration &&
+        (outcome.actionType ?? result.type) === "resolve_choice" && outcome.actor === "runner" &&
+        request.runId === declaration.runId && request.serverId === declaration.serverId &&
+        request.sourceDefinitionId === declaration.sourceDefinitionId &&
+        request.sourceRootPosition === declaration.sourceRootPosition)
+      removePrompt("runSpendLimitRequest");
+
+    // Requiring the declaration ends this Corp window. Its answer can
+    // renew it, so remove only the preceding event's matching offers.
+    const limit = progress.runSpendLimitOffer;
+    const required = outcome.runSpendLimitRequest;
+    const matchesLimit = (runId: unknown, serverId: unknown) =>
+      limit && limit.runId === runId && limit.serverId === serverId;
+    const requested = corpChoice && required && (
+      required.kind === "rez" ||
+      (limit && matchesLimit(required.runId, required.serverId) && limit.sources.some(source =>
+        source.sourceDefinitionId === required.sourceDefinitionId &&
+        source.sourceRootPosition === required.sourceRootPosition)));
+    if (requested) {
+      if (matchesLimit(required.runId, required.serverId)) removePrompt("runSpendLimitOffer");
+      if (required.kind !== "automatic") {
+        if (progress.startOfRunRedirectWindowOpened && progress.runStartRedirectRunId === required.runId &&
+            progress.originalServerId === required.serverId)
+          removePrompt("startOfRunRedirectWindowOpened");
+        if (progress.runStartStrengthDecision === "offered" && pending?.runId === required.runId &&
+            pending.serverId === required.serverId)
+          removePrompt("runStartStrengthDecision");
+        if (matchesOffer(required.runId, required.serverId)) removePrompt("runStartReorderWindow");
+        if (window?.runId === required.runId && window.serverId === required.serverId) {
+          if (progress.runStartIceMoveDecision === "offered") removePrompt("runStartIceMoveDecision");
+          if (progress.runStartIceSwapDecision === "offered") removePrompt("runStartIceSwapDecision");
+        }
+      }
+    }
+    if ((redirected && matchesLimit(outcome.runStartRedirectRunId, outcome.originalServerId)) ||
+        (reorderChosen && matchesLimit(offer.runId, offer.serverId)) ||
+        (strengthPaid && matchesLimit(pending?.runId, pending?.serverId)))
+      removePrompt("runSpendLimitOffer");
+
     if (corpChoice && window?.sources?.length) {
       const payment = moved?.payment;
       const sameWindow = moved?.runId === window.runId && moved.serverId === window.serverId;
@@ -457,6 +498,8 @@ export function chronicleChoiceProgressProjection(
       if (paid && progress.startOfRunRedirectWindowOpened === true &&
           progress.runStartRedirectRunId === window.runId && progress.originalServerId === window.serverId)
         removePrompt("startOfRunRedirectWindowOpened");
+      if (paid && matchesLimit(window.runId, window.serverId))
+        removePrompt("runSpendLimitOffer");
       const sameStrength = pending?.serverId === window.serverId && pending.runId === window.runId;
       if (paid && sameStrength && progress.runStartStrengthDecision === "offered")
         removePrompt("runStartStrengthDecision");

@@ -4000,6 +4000,14 @@
       }
     },
     "details": {
+      "spendLimitAt": "{source} auf {fort}",
+      "spendLimitOffered": "Die Korp kann mit {source} jetzt eine Ausgabenansage verlangen.",
+      "spendLimitRequired": "{source} verlangt eine Ansage. Wie viele Credits wird der Runner in diesem Run ausgeben?",
+      "spendLimitEnforced": "{subject} – Mit {source} den Runner zur Ausgabenansage aufgefordert.",
+      "spendLimitRezzed": "{subject} – {source} für {amount, plural, one {# Credit} other {# Credits}} gerezzt und den Runner zur Ausgabenansage aufgefordert.",
+      "spendLimitDeclared": "{subject} – {amount, plural, one {# Credit} other {# Credits}} für diesen Run angesagt. {source} begrenzt die Ausgaben auf diesen Betrag.",
+      "runStartWindowPassed": "{subject} – Startfenster für den Run auf {fort} geschlossen.",
+      "groupedRunStartWindowPassed": "{subject} – Startfenster für den Run geschlossen.",
       "groupedRunRedirectOffered": "Die Korp kann den Run mit {source} umlenken. Die Entscheidung steht noch aus.",
       "groupedRunRedirectApplied": "{subject} – {source} lenkt den Run von {origin} hierher um. Kosten von {amount, plural, one {# Credit} other {# Credits}} bezahlt.",
       "groupedRunRedirectDeclined": "{subject} – Umlenkung mit {source} abgelehnt.",

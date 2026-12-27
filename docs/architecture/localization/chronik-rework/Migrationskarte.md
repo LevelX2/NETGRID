@@ -329,7 +329,19 @@ bezeichnet das Runziel bei Abschluss, auch nach einer Umlenkung. Die Quelle
 bleibt auch nach ihrem Trash bekannt. Sie ersetzt weder die auslösende
 Karte noch eine gleichzeitige Subroutine. Gegenproben mit 473 und 629
 sowie 622 in `tests/maintenance-window/switchyard/obfuscated-fortress.test.ts`.
-Sichtbare Texte, Abfolge und Gruppierung in 04a.12.4g.4b prüfen.
+**Ansage der Ausgaben (04a.12.4g.4b).** Die Chronik nennt die
+öffentlichen Root-Positionen und unterscheidet den Verzicht ohne
+Enthüllung vom Rez, der Aufforderung und der eigentlichen Ansage.
+Bei übereinstimmendem Run, Fort, Quelle und Platz ersetzt die Ansage die
+offene Frage. Der vorangehende Rez oder eine bewusste Aufforderung
+bleiben sichtbar. Die erneute Auswahl nach einer Ansage gehört zum neuen
+Ereignis. Ein unmittelbarer Würfelwurf, eine Entscheidung über die
+ICE-Stärke oder der Runerfolg folgen der Ansage. Nach dem Passen
+zeigt die Chronik nur einen von der Engine gemeldeten Erfolg. Bei
+weiterer Rez-Möglichkeit kann der Runner noch ausstöpseln. Einzelhinweise nennen
+das Fort, die Gruppe übernimmt es im Kopf. Gegenproben in
+`chronicle-run-spend-limit.test.tsx`. Die Abrechnung am Runende folgt in
+04a.12.4g.4c.
 
 **Separate Regelfragen zu 124.** Bei Stellwerk mit einem möglichen
 ICE-Transfer zuerst die Ansage erzwingen. Nach der Ansage öffnet die

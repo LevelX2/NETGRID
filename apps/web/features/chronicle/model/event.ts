@@ -36,6 +36,10 @@ export function formatChronicleEvent(
     event.publicPayload.runnerEndRunPairReceipt !== undefined ||
     event.publicPayload.runnerEndRunPairCompleted === true ||
     event.publicPayload.runStartSelfIceMoved === true ||
+    event.publicPayload.runSpendLimitOffer !== undefined ||
+    event.publicPayload.runSpendLimitRequest !== undefined ||
+    event.publicPayload.runSpendLimitDeclaration !== undefined ||
+    event.publicPayload.runStartWindowPassed !== undefined ||
     event.publicPayload.runStartReorder !== undefined ||
     event.publicPayload.runStartReorderWindow !== undefined ||
     event.publicPayload.runStartIceMovement !== undefined ||

@@ -4000,6 +4000,14 @@
       }
     },
     "details": {
+      "spendLimitAt": "{source} sur {fort}",
+      "spendLimitOffered": "La Corporation peut utiliser {source} pour exiger une annonce de dépenses dès maintenant.",
+      "spendLimitRequired": "{source} exige une annonce. Combien de crédits le Runner dépensera-t-il pendant ce piratage ?",
+      "spendLimitEnforced": "{subject} – Demande d’annonce des dépenses au Runner avec {source}.",
+      "spendLimitRezzed": "{subject} – Activation de {source} pour {amount, plural, one {# crédit} other {# crédits}} et demande d’annonce des dépenses au Runner.",
+      "spendLimitDeclared": "{subject} – Annonce de {amount, plural, one {# crédit} other {# crédits}} pour {source}. Le Runner ne peut pas dépenser davantage pendant ce piratage.",
+      "runStartWindowPassed": "{subject} – Fin de la fenêtre de début du piratage de {fort}.",
+      "groupedRunStartWindowPassed": "{subject} – Fin de la fenêtre de début du piratage.",
       "groupedRunRedirectOffered": "La Corporation peut rediriger le piratage avec {source}. La décision est en attente.",
       "groupedRunRedirectApplied": "{subject} – {source} a redirigé le piratage de {origin} pour {amount, plural, one {# crédit} other {# crédits}}.",
       "groupedRunRedirectDeclined": "{subject} – Redirection avec {source} refusée.",

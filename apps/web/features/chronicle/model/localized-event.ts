@@ -1,3 +1,4 @@
+import { runStartDecision } from "./run-start-movement";
 import { cardRunOpening } from "./card-run-opening";
 import { reservedRunActionReceipt, additionalRunActionReceipt } from "./reserved-run-start";
 import { runStartFunding } from "./run-credit-payment";
@@ -1231,6 +1232,8 @@ export function formatSemanticChronicleEvent(
         (titleKey === "event.abilityUsed" ||
           (titleKey === "event.choiceResolved" &&
             (payload.runStartSelfIceMoved === true ||
+              payload.runSpendLimitOffer !== undefined ||
+              payload.runSpendLimitRequest?.kind === "automatic" ||
               payload.runStartReorderWindow?.decision === "offered" ||
               payload.runStartIceMoveDecision === "offered" ||
               payload.runStartIceSwapDecision === "offered" ||
@@ -1244,6 +1247,8 @@ export function formatSemanticChronicleEvent(
     },
   );
   if (runStartEncounter) supplemented.title += " " + runStartEncounter;
+  if (payload.runBecameSuccessful && !pair && !payload.fortSequenceResult && runStartDecision(payload))
+    supplemented.title += " " + translate("details.fortSequenceSuccess");
   if (payload.corpDrawFromBottom === true)
     supplemented.title = `${supplemented.title} ${translate("details.corpDrawFromBottom")}`;
   if (actionType === "rez_card" || actionType === "rez_ice") {

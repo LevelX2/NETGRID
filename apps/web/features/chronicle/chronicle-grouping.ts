@@ -149,6 +149,10 @@ export function chronicleResolveChoiceBelongsToRunPayload(
   payload: Record<string, unknown>,
 ): boolean {
   if (
+    payload.runSpendLimitOffer !== undefined ||
+    payload.runSpendLimitRequest !== undefined ||
+    payload.runSpendLimitDeclaration !== undefined ||
+    payload.runStartWindowPassed !== undefined ||
     payload.runStartReorder !== undefined ||
     payload.runStartReorderWindow !== undefined ||
     payload.runStartIceMovement !== undefined ||
