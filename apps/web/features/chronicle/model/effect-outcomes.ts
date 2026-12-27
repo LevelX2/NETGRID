@@ -6,19 +6,14 @@ import type {
 import {
   numberValue,
   stringValue,
-  sideValue,
-  numberValueFromRecord,
 } from "./payload";
 import {
-  creditText,
   ensurePeriod,
   phrase,
   cardCountText,
   uniqueChips,
   baseChips,
   joinChronicleParts,
-  subjectFor,
-  creditLabel,
 } from "./wording";
 import type { PublicCardPresentationsById } from "../../cards/public-card-presentation";
 import type {
@@ -211,68 +206,6 @@ export function pattelAccessCounterChronicleText(
       targetCount === 1 ? "1 Icebrecher" : `${targetCount} Icebrecher`,
       ...targetTitles,
     ],
-  };
-}
-
-export function endTurnCreditPayoutChronicleItem(
-  event: PublicGameEvent,
-  side: ChronicleViewer,
-  cardPresentationsById?: PublicCardPresentationsById,
-  translate?: ChronicleTranslate,
-): ChronicleItem | undefined {
-  const payload = event.publicPayload ?? {};
-  const actionType = stringValue(payload.actionType) ?? event.type;
-  if (actionType !== "end_turn") return undefined;
-  const gainedCredits =
-    numberValue(payload.gainedCredits) ??
-    numberValue(payload.gainCreditsAmount);
-  if (gainedCredits === undefined || gainedCredits <= 0) return undefined;
-  const sourceDefinitionId = cardDefinitionIdValue(payload.sourceDefinitionId);
-  const sourceTitle =
-    titleForDefinitionId(sourceDefinitionId, cardPresentationsById) ??
-    stringValue(payload.sourceTitle) ??
-    stringValue(payload.title);
-  const actor = sideValue(payload.actor);
-  const recipient = subjectFor(actor, side, false);
-  const rezzedIceCount =
-    numberValue(payload.corpRezzedIceThisTurnCount) ??
-    numberValueFromRecord(payload.amounts, "corpRezzedIceThisTurnCount");
-  const iceClause =
-    rezzedIceCount !== undefined && rezzedIceCount > 0
-      ? `Die Korp hat in diesem Zug ${rezzedIceCount} ICE gerezzt. `
-      : "Die Korp hat in diesem Zug ICE gerezzt. ";
-  const recipientClause =
-    recipient === "Du" ? "Du erhältst" : `${recipient} erhält`;
-  const sourceClause = sourceTitle ? ` durch ${sourceTitle}` : "";
-  return {
-    id: `${event.eventId}:end-turn-credit-payout`,
-    category: "economy",
-    importance: "important",
-    visibility: "public",
-    ...(actor ? { actor } : {}),
-    title: translate
-      ? translate("details.endTurnPayout", {
-          source: sourceTitle ?? translate("card.unknown"),
-          amount: gainedCredits,
-          count: rezzedIceCount ?? translate("details.unknown"),
-        })
-      : `${iceClause}${recipientClause}${sourceClause} ${creditText(gainedCredits)}.`,
-    chips: translate
-      ? [translate("details.endTurn"), ...(sourceTitle ? [sourceTitle] : [])]
-      : uniqueChips([
-          "Zugende",
-          `+${gainedCredits} ${creditLabel(gainedCredits)}`,
-          ...(rezzedIceCount !== undefined && rezzedIceCount > 0
-            ? [`${rezzedIceCount} ICE gerezzt`]
-            : []),
-          ...(sourceTitle ? [sourceTitle] : []),
-        ]),
-    ...(sourceDefinitionId ? { cardDefinitionId: sourceDefinitionId } : {}),
-    ...(sourceTitle ? { cardTitle: sourceTitle } : {}),
-    cardDetailLines: [],
-    groupLabel: translate
-      ? translate("group.economy", { server: translate("server.newRemote") })
-      : groupLabelFor("economy", actor, undefined, undefined, undefined),
   };
 }
 

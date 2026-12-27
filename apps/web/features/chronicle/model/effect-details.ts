@@ -1,11 +1,11 @@
 import type {
   PublicGameEvent,
-  Side,
   PublicResolvedGameEffect,
 } from "@netgrid/shared";
 import {
   type PublicCardPresentationsById,
   publicCardTitle,
+  requirePublicCardTitle,
 } from "../../cards/public-card-presentation";
 import type {
   ChronicleTranslate,
@@ -17,49 +17,31 @@ import {
   stringValue,
   positiveIntegerValue,
   numberValue,
-  sideValue,
 } from "./payload";
 import {
   cardDefinitionIdsFromCsv,
   cardDefinitionIdValue,
 } from "../../cards/card-definition-id";
-import {
-  semanticChronicleSubject,
-  subjectFor,
-  creditText,
-  ensurePeriod,
-  uniqueChips,
-  baseChips,
-} from "./wording";
-import { groupLabelFor } from "./grouping";
+import { semanticChronicleSubject, ensurePeriod, uniqueChips } from "./wording";
 import { choiceTagGain } from "./resolved-choices";
 import { INSIDE_JOB_ID } from "./card-ids";
 import { encounterTax } from "./run-credit-payment";
 import { runnerReservePaymentText } from "./credit-payment";
-import { chronicleServerLabel } from "./chronicle-public-location";
-import { germanChronicleTranslate } from "./german-chronicle";
-import { displayServerLabel } from "./locations";
-import {
-  payloadRandomRoll,
-  payloadAbilityId,
-} from "../../actions/action-payload";
+import { chronicleServerLabel, runTargetInHeading } from "./chronicle-public-location";
 import {
   tagGainAmountFromPublicPayload,
   nonNegativePayloadCount,
   runnerTagsAfterTagGain,
-  tagCountText,
-  runnerTagGainOutcomeText,
 } from "./damage-and-tags";
 import {
-  citySurveillanceChronicleDetails,
+  citySurveillanceOutcome,
   shouldMergeCardResolverEffect,
 } from "./card-summary";
-import { titleForDefinitionId } from "./card-titles";
 
 export function endTurnTrashChronicleItems(
   event: PublicGameEvent,
-  cardPresentationsById?: PublicCardPresentationsById,
-  translate?: ChronicleTranslate,
+  cards: PublicCardPresentationsById | undefined,
+  t: ChronicleTranslate,
 ): ChronicleItem[] {
   const payload = event.publicPayload;
   if ((stringValue(payload.actionType) ?? event.type) !== "end_turn") return [];
@@ -67,9 +49,7 @@ export function endTurnTrashChronicleItems(
     stringValue(payload.corpInstalledCardTrashAtTurnEndDefinitionIds),
   );
   return definitionIds.map((cardDefinitionId, index) => {
-    const cardTitle = publicCardTitle(cardDefinitionId, cardPresentationsById);
-    const card =
-      cardTitle ?? (translate ? translate("card.unknown") : "Eine Karte");
+    const card = requirePublicCardTitle(cardDefinitionId, cards);
     return {
       id: `${event.eventId}:end-turn-trash:${index}`,
       category: "card",
@@ -77,71 +57,13 @@ export function endTurnTrashChronicleItems(
       visibility: "public",
       icon: "discard",
       actor: "corp",
-      title: translate
-        ? translate("effect.cardTrashedAtTurnEnd", { card })
-        : `${card} wurde am Ende des Zuges getrasht.`,
-      chips: [
-        translate ? translate("effect.trashAtTurnEndChip") : "Trash am Zugende",
-      ],
-      cardDefinitionId,
-      ...(cardTitle ? { cardTitle } : {}),
+      title: t("effect.cardTrashedAtTurnEnd", { card }),
+      chips: [t("effect.trashAtTurnEndChip")],
+      cardDefinitionId, cardTitle: card,
       cardDetailLines: [],
-      groupLabel: translate ? translate("group.card") : "Karten",
+      groupLabel: t("group.card"),
     };
   });
-}
-
-export function successfulRunCreditGainChronicleItem(
-  event: PublicGameEvent,
-  side: ChronicleViewer,
-  cardPresentationsById?: PublicCardPresentationsById,
-  translate?: ChronicleTranslate,
-): ChronicleItem | undefined {
-  const payload = event.publicPayload ?? {};
-  const amount = positiveIntegerValue(payload.karlSuccessfulRunCreditGain);
-  const sourceDefinitionId = cardDefinitionIdsFromCsv(
-    stringValue(payload.karlSuccessfulRunSourceDefinitionIds),
-  )[0];
-  if (!amount || !sourceDefinitionId) return undefined;
-
-  const sourceTitle =
-    publicCardTitle(sourceDefinitionId, cardPresentationsById) ??
-    "Karl de Veres, Corporate Stooge";
-  const isAi = Boolean(
-    stringValue(payload.aiExplanation) || stringValue(payload.aiReasonCode),
-  );
-  const subject = translate
-    ? semanticChronicleSubject("runner", side, isAi, translate)
-    : subjectFor("runner", side, isAi);
-  const title = translate
-    ? translate("effect.creditsGained", {
-        subject,
-        amount,
-        source: sourceTitle,
-      })
-    : `${sourceTitle} gibt ${side === "runner" ? "dir" : "dem Runner"} ${creditText(amount)}.`;
-
-  return {
-    id: `${event.eventId}:successful-run-credit`,
-    category: "economy",
-    importance: "important",
-    visibility: "public",
-    actor: "runner",
-    title: ensurePeriod(title),
-    chips: uniqueChips([
-      ...(translate
-        ? [translate("side.runner"), translate("category.economy")]
-        : baseChips("runner", isAi)),
-      sourceTitle,
-      `+${creditText(amount)}`,
-    ]),
-    cardDefinitionId: sourceDefinitionId,
-    cardTitle: sourceTitle,
-    cardDetailLines: [],
-    groupLabel: translate
-      ? translate("group.economy")
-      : groupLabelFor("economy", "runner", undefined, undefined, undefined),
-  };
 }
 
 export function recurringCreditPayoutCounterEffects(
@@ -188,7 +110,7 @@ export function recurringCreditPayoutCounterEffects(
 export function terminalFlatlineChronicleItem(
   event: PublicGameEvent,
   side: ChronicleViewer,
-  translate?: ChronicleTranslate,
+  translate: ChronicleTranslate,
 ): ChronicleItem | undefined {
   if (event.publicPayload.gameEndReason !== "flatline") return undefined;
   const outcome =
@@ -203,23 +125,17 @@ export function terminalFlatlineChronicleItem(
     importance: "critical",
     visibility: "public",
     actor: "runner",
-    title: translate
-      ? translate(`outcome.${outcome}`)
-      : {
-          flatlineObserved: "Die Korp gewinnt durch Flatline des Runners.",
-          flatlineLost: "Du hast das Spiel durch Flatline verloren.",
-          flatlineWon: "Du hast das Spiel durch Flatline des Runners gewonnen.",
-        }[outcome],
-    chips: ["Spielende", "Flatline"],
+    title: translate(`outcome.${outcome}`),
+    chips: [translate("effect.flatline")],
     cardDetailLines: [],
-    groupLabel: translate ? translate("group.danger") : "Spielende",
+    groupLabel: translate("group.danger"),
   };
 }
 
 export function withForgoneAction(
   item: ChronicleItem,
   effect: PublicResolvedGameEffect,
-  t: ChronicleTranslate = germanChronicleTranslate,
+  t: ChronicleTranslate,
 ): ChronicleItem | ChronicleItem[] {
   const number = positiveIntegerValue(effect.runnerForgoneActionOrdinal);
   if (item.visibility === "redacted" ||
@@ -242,7 +158,7 @@ export function encounterTaxChronicleItem(
   event: PublicGameEvent,
   side: ChronicleViewer,
   cardPresentationsById: PublicCardPresentationsById | undefined,
-  translate: ChronicleTranslate = germanChronicleTranslate,
+  translate: ChronicleTranslate,
   context: Omit<ChronicleContext, "side"> = {},
 ): ChronicleItem | undefined {
   const tax = encounterTax(event);
@@ -298,90 +214,32 @@ export function encounterTaxChronicleItem(
 export function insideJobAutoPassChronicleItem(
   event: PublicGameEvent,
   side: ChronicleViewer,
-  cardPresentationsById?: PublicCardPresentationsById,
-  translate?: ChronicleTranslate,
+  cards: PublicCardPresentationsById | undefined,
+  t: ChronicleTranslate,
+  groupServerId?: string | null,
 ): ChronicleItem | undefined {
-  const payload = event.publicPayload ?? {};
-  if (payload.runStartBypassAutoPassedIce !== true) return undefined;
-  const passedIceDefinitionId = cardDefinitionIdValue(
-    payload.runStartBypassPassedIceDefinitionId,
-  );
-  const passedIcePosition = positiveIntegerValue(payload.passedIcePosition);
-  const passedIceTitle =
-    publicCardTitle(passedIceDefinitionId, cardPresentationsById) ??
-    "ein gerezztes ICE";
-  const serverLabel = displayServerLabel(stringValue(payload.serverLabel));
-  const subject = side === "runner" ? "Du hast" : "Der Runner hat";
-
+  const p = event.publicPayload;
+  if (p.runStartBypassAutoPassedIce !== true) return;
+  const source = requirePublicCardTitle(INSIDE_JOB_ID, cards);
+  const target = requirePublicCardTitle(cardDefinitionIdValue(p.runStartBypassPassedIceDefinitionId), cards);
+  const number = positiveIntegerValue(p.passedIcePosition);
+  const server = chronicleServerLabel(stringValue(p.serverId) ?? stringValue(p.serverLabel), t);
+  const grouped = runTargetInHeading(groupServerId, p);
+  const ice = number
+    ? grouped || !(p.serverId ?? p.serverLabel)
+      ? t("details.numberedNamedIce", { number, ice: target })
+      : t("details.namedIcePosition", { card: target, server, position: number })
+    : target;
   return {
     id: `${event.eventId}:inside-job-auto-pass`,
-    category: "run",
-    importance: "important",
-    visibility: "public",
-    actor: "runner",
-    title: translate
-      ? translate("event.iceBypassedByInsideJob", {
-          subject: semanticChronicleSubject("runner", side, false, translate),
-          ice: passedIceTitle,
-        })
-      : `${subject}${passedIcePosition ? ` ICE ${passedIcePosition} (${passedIceTitle})` : ` ${passedIceTitle}`} durch Inside Job automatisch passiert.`,
-    description: translate
-      ? translate("event.insideJobBypassDescription")
-      : "Das war das erste gerezzte ICE, dem der Runner in diesem Run begegnet ist; seine Subroutinen wurden nicht abgearbeitet.",
-    chips: uniqueChips([
-      ...baseChips("runner", false),
-      "Inside Job",
-      "Auto-Pass",
-      passedIceTitle,
-      ...(passedIcePosition ? [`ICE ${passedIcePosition}`] : []),
-      ...(serverLabel ? [serverLabel] : []),
-    ]),
-    cardDefinitionId: INSIDE_JOB_ID,
-    cardTitle: "Inside Job",
-    cardDetailLines: [],
-    groupLabel: groupLabelFor("run", "runner", undefined, serverLabel),
-  };
-}
-
-export function aiBoonRunStrengthChronicleItem(
-  event: PublicGameEvent,
-  translate?: ChronicleTranslate,
-): ChronicleItem | undefined {
-  const payload = event.publicPayload ?? {};
-  const dieRoll = payloadRandomRoll(payload);
-  const runStrength = numberValue(payload.runStartRandomStrength);
-  if (
-    payloadAbilityId(payload) !== "run_start_random_strength_bonus" ||
-    cardDefinitionIdValue(payload.sourceDefinitionId) !== 214 ||
-    dieRoll === undefined ||
-    runStrength === undefined
-  )
-    return undefined;
-  const serverLabel = displayServerLabel(stringValue(payload.serverLabel));
-
-  return {
-    id: `${event.eventId}:ai-boon-run-strength`,
-    category: "run",
-    importance: "important",
-    visibility: "public",
-    actor: "runner",
-    title: translate
-      ? translate("details.aiBoon", { roll: dieRoll, strength: runStrength })
-      : `AI Boon würfelt eine ${dieRoll} und hat für diesen Run Grundstärke ${runStrength}.`,
-    chips: translate
-      ? ["AI Boon", translate("details.dieResult", { roll: dieRoll })]
-      : uniqueChips([
-          ...baseChips("runner", false),
-          "AI Boon",
-          `Wurf ${dieRoll}`,
-          `Grundstärke ${runStrength}`,
-        ]),
-    cardDefinitionId: 214,
-    cardTitle: "AI Boon",
-    cardDetailLines: [],
-    groupLabel: translate
-      ? translate("group.run", { server: translate("server.newRemote") })
-      : groupLabelFor("run", "runner", undefined, serverLabel),
+    category: "run", importance: "important", visibility: "public", actor: "runner",
+    title: t("event.iceBypassedByInsideJob", {
+      subject: semanticChronicleSubject("runner", side, false, t), ice, source,
+    }),
+    description: t("event.insideJobBypassDescription"),
+    chips: [source, ice],
+    cardDefinitionId: INSIDE_JOB_ID, cardTitle: source, cardDetailLines: [],
+    groupLabel: t("group.run", { server }),
   };
 }
 
@@ -389,19 +247,15 @@ export function tagGainChronicleItem(
   event: PublicGameEvent,
   side: ChronicleViewer,
   effects: PublicResolvedGameEffect[],
-  cardPresentationsById?: PublicCardPresentationsById,
-  translate?: ChronicleTranslate,
+  cards: PublicCardPresentationsById | undefined,
+  t: ChronicleTranslate,
 ): ChronicleItem | undefined {
   const payload = event.publicPayload ?? {};
   const tagsAdded = tagGainAmountFromPublicPayload(payload);
   if (tagsAdded <= 0) return undefined;
   if (choiceTagGain(payload) === tagsAdded) return;
   const actionType = stringValue(payload.actionType) ?? event.type;
-  if (
-    actionType === "resolve_choice" &&
-    citySurveillanceChronicleDetails(payload, side)
-  )
-    return undefined;
+  if (actionType === "resolve_choice" && citySurveillanceOutcome(payload)?.tagsAdded === tagsAdded) return;
   const hasSeparateResolvedTagItem = effects.some(
     (effect) =>
       effect.kind === "add_tags" &&
@@ -410,7 +264,6 @@ export function tagGainChronicleItem(
   );
   if (hasSeparateResolvedTagItem) return undefined;
 
-  const actor: Side = "runner";
   const drawTaxTagsAdded = Math.max(
     nonNegativePayloadCount(payload.drawTaxTagsAdded) ?? 0,
     nonNegativePayloadCount(payload.citySurveillanceTagsAdded) ?? 0,
@@ -420,56 +273,23 @@ export function tagGainChronicleItem(
     nonNegativePayloadCount(payload.tagsAdded) === undefined &&
     drawTaxTagsAdded > 0;
   const sourceDefinitionId = drawTaxOnly
-    ? undefined
+    ? 525
     : (payload.runEndTagSourceDefinitionId ??
       cardDefinitionIdValue(payload.sourceDefinitionId) ??
       cardDefinitionIdValue(payload.cardDefinitionId) ??
       cardDefinitionIdValue(payload.traceAutoSuccessSourceDefinitionId));
   const primarySourceTitle = drawTaxOnly
-    ? "City Surveillance"
-    : (titleForDefinitionId(sourceDefinitionId, cardPresentationsById) ??
-      stringValue(payload.sourceTitle) ??
-      stringValue(payload.title));
-  const additionalSourceDefinitionId = cardDefinitionIdValue(
-    payload.traceAutoSuccessSourceDefinitionId,
-  );
-  const additionalSourceTitle = titleForDefinitionId(
-    additionalSourceDefinitionId,
-    cardPresentationsById,
-  );
-  const sourceTitles = Array.from(
-    new Set(
-      [primarySourceTitle, additionalSourceTitle].filter(
-        (value): value is string => Boolean(value),
-      ),
-    ),
-  );
+    ? requirePublicCardTitle(sourceDefinitionId, cards)
+    : publicCardTitle(sourceDefinitionId, cards) ?? stringValue(payload.sourceTitle) ?? stringValue(payload.title);
+  const otherSource = publicCardTitle(cardDefinitionIdValue(payload.traceAutoSuccessSourceDefinitionId), cards);
+  const sourceTitles = uniqueChips([primarySourceTitle, otherSource].filter((v): v is string => !!v));
   const runnerTagsAfter = runnerTagsAfterTagGain(payload);
-  const subject = side === "runner" ? "Du" : "Der Runner";
-  const descriptionParts = translate
-    ? [
-        sourceTitles.length > 0
-          ? translate("effect.tagGainSource", {
-              sources: sourceTitles.join(" / "),
-            })
-          : undefined,
-        runnerTagsAfter !== undefined
-          ? translate(
-              side === "runner"
-                ? "effect.tagGainCurrentYou"
-                : "effect.tagGainCurrentRunner",
-              { amount: runnerTagsAfter },
-            )
-          : undefined,
-      ].filter((value): value is string => Boolean(value))
-    : [
-        sourceTitles.length > 0
-          ? `Auslöser: ${sourceTitles.join(" und ")}`
-          : undefined,
-        runnerTagsAfter !== undefined
-          ? `${subject} ${subject === "Du" ? "hast" : "hat"} jetzt ${tagCountText(runnerTagsAfter)}`
-          : undefined,
-      ].filter((value): value is string => Boolean(value));
+  const you = side === "runner";
+  const parts: string[] = [];
+  if (sourceTitles.length)
+    parts.push(t("effect.tagGainSource", { sources: sourceTitles.join(" / ") }));
+  if (runnerTagsAfter !== undefined)
+    parts.push(t(you ? "effect.tagGainCurrentYou" : "effect.tagGainCurrentRunner", { amount: runnerTagsAfter }));
 
   return {
     id: `${event.eventId}:tag-gain`,
@@ -477,55 +297,19 @@ export function tagGainChronicleItem(
     impact: { kind: "tag_gain", amount: tagsAdded },
     importance: "important",
     visibility: "public",
-    actor,
-    title: translate
-      ? translate(
-          side === "runner"
-            ? "effect.tagGainTitleYou"
-            : "effect.tagGainTitleRunner",
-          {
-            subject: translate(
-              side === "runner" ? "actor.you" : "actor.runner",
-            ),
-            amount: tagsAdded,
-          },
-        )
-      : ensurePeriod(runnerTagGainOutcomeText(side, tagsAdded)),
-    ...(descriptionParts.length > 0
-      ? { description: ensurePeriod(descriptionParts.join(". ")) }
-      : {}),
-    chips: uniqueChips(
-      translate
-        ? [
-            translate("side.runner"),
-            translate("effect.tagGainedChip"),
-            translate("effect.tagsAddedChip", { amount: tagsAdded }),
-            ...(runnerTagsAfter !== undefined
-              ? [
-                  translate("effect.tagsCurrentChip", {
-                    amount: runnerTagsAfter,
-                  }),
-                ]
-              : []),
-            ...sourceTitles,
-          ]
-        : [
-            ...baseChips(actor, false),
-            "Tag erhalten",
-            `+${tagsAdded} Tag${tagsAdded === 1 ? "" : "s"}`,
-            ...(runnerTagsAfter !== undefined
-              ? [
-                  `Jetzt ${runnerTagsAfter} Tag${runnerTagsAfter === 1 ? "" : "s"}`,
-                ]
-              : []),
-            ...sourceTitles,
-          ],
-    ),
+    actor: "runner",
+    title: t(you ? "effect.tagGainTitleYou" : "effect.tagGainTitleRunner", {
+      subject: t(you ? "actor.you" : "actor.runner"), amount: tagsAdded,
+    }),
+    ...(parts.length ? { description: ensurePeriod(parts.join(". ")) } : {}),
+    chips: uniqueChips([
+      t("side.runner"), t("effect.tagGainedChip"), t("effect.tagsAddedChip", { amount: tagsAdded }),
+      ...(runnerTagsAfter === undefined ? [] : [t("effect.tagsCurrentChip", { amount: runnerTagsAfter })]),
+      ...sourceTitles,
+    ]),
     ...(sourceDefinitionId ? { cardDefinitionId: sourceDefinitionId } : {}),
     ...(primarySourceTitle ? { cardTitle: primarySourceTitle } : {}),
     cardDetailLines: [],
-    groupLabel: translate
-      ? translate("group.danger")
-      : groupLabelFor("danger", actor, undefined, undefined),
+    groupLabel: t("group.danger"),
   };
 }

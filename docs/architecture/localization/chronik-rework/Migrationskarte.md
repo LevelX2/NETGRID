@@ -892,6 +892,40 @@ Ergebnis. `chronicle-sibyl-payment.test.ts` prüft die Nummer der Subroutine
 und auch bei Verzicht die Forderung aus `amount` getrennt von `paidCredits`.
 Die spätere Einlösung der Aktionsschuld bleibt in 12.8.
 
+**12.9c.2 · Ergänzungen und Creditgewinne.** Beide Aufrufe verwenden
+dieselben Texte für automatische ICE-Passagen, Begegnungskosten,
+zusätzliche Tags, Zugendtrash, Flatline und einzelne Creditgewinne.
+Die passende Runüberschrift trägt das Fort. Für 11 und 12.9 die
+Tagmeldungen mit den Hinweisen in `action-cues.test.ts` vergleichen.
+
+- **04b** · `successful-run-followups.ts` schreibt für 378 den Ertrag
+  pro Quelle als `gain_credits`. Die Summen lösen keine weitere Gutschrift
+  aus. Bei 374 gehören Anzahl der Rezzes und auszahlenden Quellen als
+  `rezzedIcePayout` zum tatsächlichen Gewinn. Späterer Schaden durch 383
+  kann Quelle und Anzahl des Gewinns so nicht verändern.
+- **12.2** · `run-flow-runtime-hosts.ts` hält jeden Wurf als eigenen
+  `icebreaker_strength_change` mit Quelle, Run, Fort, Wurf, Stärke und
+  Zufallsnachweis fest. Das gilt auch bei freier Reihenfolge für 214/145
+  oder zwei gleiche Programme. Der auslösende Run von 1279 behält seine
+  Quelle. `chronicle-detail-localization.test.ts` prüft diese Fälle und
+  die Kombination mit 306 bis ins Panel und zum Replay. Passiert der
+  Runner bereits gerezztes ICE sofort, gehen alle Runbeginneffekte
+  der Passage voraus. Ihre gewählte Reihenfolge bleibt erhalten.
+- **11** · Bei 545 veröffentlicht `resolveAddTagImminentEvent` jeden
+  tatsächlich erhaltenen Tag mit Quelle und damaligem Bestand als
+  `add_tags`. Im selben Zugende folgen die Belege bei 374, 383 und 545
+  in der Reihenfolge Auszahlung, Schaden, Tag. Eine offene Reaktion
+  und ein verhinderter Tag erzeugen keinen Erhalt.
+- **12.9c** · Auswahlfilter und Reihenfolge zum Zugbeginn sind gesondert
+  abzugleichen. Bei 1244 trägt der Auswahltitel den Gewinn.
+  `hand-discard-presentation.test.tsx` und `turn-start-order-chronicle.test.tsx`
+  prüfen die Zuordnung.
+- **09b** · Nach dem Runende durch 17 wechselt das ICE am Zugende vom
+  Server ins Archiv. `turn-end-runtime-resolvers.ts` hält die Definitionen
+  fest, im öffentlichen `end_turn` fehlen sie. `chronicle-localization.test.ts`
+  prüft zwei gleiche Definitionen kontrolliert. Den tatsächlichen Wechsel
+  bis zu beiden Sichten und im Replay belegen.
+
 ## Zuordnung der aufgelösten Effekte
 
 Der Ereignisbau vergibt lokale Nummern vor dem Sichtfilter. `chronicleEffectVisibility` unterscheidet öffentlich, eigene Seite und redigiert. Die Tabelle ordnet den gesamten Typ `ResolvedGameEffectKind` den Proben oben zu. Die Dateinamen nennen Einstiegspunkte unter `packages/engine/src`. Nicht jede Karte erzeugt eine eigene Effektzeile. Der Leser kann einen Beleg an eine bestehende Handlung binden.
@@ -899,7 +933,7 @@ Der Ereignisbau vergibt lokale Nummern vor dem Sichtfilter. `chronicleEffectVisi
 | Schritt | Effektarten | Beispiele für Erzeuger |
 |---|---|---|
 | 04a | `add_hosted_credits`, `take_hosted_credits`, `pay_credits_or_lose_game` | `ability-engine/hosted-credit-addition.ts`, `ability-engine/effect-families/hosted-credit-effects.ts`, `ability-engine/effect-families/credit-effects.ts` |
-| 04b | `gain_credits`, `lose_credits` | `ability-engine/effect-families/credit-effects.ts` |
+| 04b | `gain_credits`, `lose_credits` | `ability-engine/effect-families/credit-effects.ts`, `game/engine-runtime-internal/turn-end-runtime-resolvers.ts` |
 | 06a | `look_top_stack_take_matching`, `runner_stack_recall` | `ability-engine/card-implementation-runtime-lifecycle-immediate.ts`, `game/state/runner-stack-recall.ts` |
 | 07a | `corp_hq_install_sequence` | `game/install/corp-hq-install-sequence.ts` |
 | 07b | `ordered_runner_program_host` | `game/turn/runner-ordered-program-host.ts` |
@@ -913,14 +947,14 @@ Der Ereignisbau vergibt lokale Nummern vor dem Sichtfilter. `chronicleEffectVisi
 | 11 | `add_tags`, `remove_tags` | `ability-engine/effect-families/tag-effects.ts` |
 | 12 | `add_bad_publicity`, `remove_bad_publicity`, `bad_publicity` | `ability-engine/effect-families/bad-publicity-effects.ts`, `game/corp/damage-control-reactions.ts` |
 | 12.1 | `prohibit_server_run`, `required_install_run_pending`, `start_run` | `game/access/access-effect-execution.ts`, `ability-engine/card-implementation-runtime-lifecycle-immediate.ts`, `game/run/hardware-trash-restricted-run.ts` |
-| 12.2 | `rez_card`, `icebreaker_strength_change`, `ice_strength_copy`, `runner_strength_bound_bypass`, `runner_breaker_stealth_drain`, `runner_strength_bound_ice_trash`, `runner_run_ice_rez_lock`, `bypass_ice`, `prevent_ice_subroutine`, `resolve_subroutine` | `game/install/install-card.ts`, `game/events/public-icebreaker-strength-changes.ts`, `game/run/encounter-strength-copy.ts`, `game/run/strength-bound-bypass.ts`, `game/engine-runtime-internal/card-runtime-deps-hosts.ts`, `game/run/strength-bound-stealth-trash.ts`, `game/card-implementation/card-implementation-run-deps.ts`, `game/run/next-approach-bypass.ts`, `game/run/hidden-subroutine-prevention.ts`, `game/run/encounter-resolution.ts` |
+| 12.2 | `rez_card`, `icebreaker_strength_change`, `ice_strength_copy`, `runner_strength_bound_bypass`, `runner_breaker_stealth_drain`, `runner_strength_bound_ice_trash`, `runner_run_ice_rez_lock`, `bypass_ice`, `prevent_ice_subroutine`, `resolve_subroutine` | `game/install/install-card.ts`, `game/events/public-icebreaker-strength-changes.ts`, `game/engine-runtime-internal/run-flow-runtime-hosts.ts`, `game/run/encounter-strength-copy.ts`, `game/run/strength-bound-bypass.ts`, `game/engine-runtime-internal/card-runtime-deps-hosts.ts`, `game/run/strength-bound-stealth-trash.ts`, `game/card-implementation/card-implementation-run-deps.ts`, `game/run/next-approach-bypass.ts`, `game/run/hidden-subroutine-prevention.ts`, `game/run/encounter-resolution.ts` |
 | 12.4 | `score_agenda`, `prevent_scored_agenda_bonus`, `steal_agenda` | `game/engine-runtime-internal/turn-effect-runtime-resolvers.ts`, `game/corp/scored-agenda/runner-score-bonus-interrupt.ts` |
 | 12.7 | `negotiated_exchange` | `game/choices/negotiated-exchange.ts` |
 | 12.8 | `lose_actions`, `gain_actions` | `game/turn/corp-start-overload-advance.ts`, `ability-engine/effect-families/resource-cost-link-effects.ts` |
 
 Für `purge_counters`, `steal_agenda` und `bad_publicity` gibt es Leser in `effect-detail.ts`. Die Suche nach literalen kind-Zuweisungen in der Engine belegt für diese drei keinen eigenen Erzeuger. Die Fachprobe prüft die tatsächliche Mutation bzw. Aktion (Säuberung, `access/access-resolution-actions.ts`, Publicity-Zu-/Abgang) und trennt kontrollierte Effektproben davon. `negotiated_exchange` mit Punkten bzw. Publicity gehört zusätzlich in 12.4 bzw. 12, `resolve_subroutine` mit Trace in 12.6.
 
-Zusätzliche Zeilen aus `effects.ts` außerhalb der Abbildung einzelner Effekte mitprüfen. 12.2 übernimmt AI Boon, Begegnungssteuer und automatisches Passieren. 04b übernimmt Erfolgsgewinn und Zugendauszahlung, 12.6 den Hardwareverlust nach Trace, 11 den Tagbestand, 09b den Zugendtrash, 12.5 die Reihenfolgewahl, 12.8 das Aussetzen und 10a Flatline. Auch bei entfallender Hauptmeldung müssen eigenständige Folgen sichtbar bleiben.
+Zusätzliche Zeilen aus `effects.ts` außerhalb der Abbildung einzelner Effekte mitprüfen. 12.2 übernimmt Begegnungssteuer und automatisches Passieren. 12.6 den Hardwareverlust nach Trace, 11 den Tagbestand, 09b den Zugendtrash, 12.5 die Reihenfolgewahl, 12.8 das Aussetzen und 10a Flatline. Auch bei entfallender Hauptmeldung müssen eigenständige Folgen sichtbar bleiben.
 
 ## Drei durchgehende Proben
 

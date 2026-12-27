@@ -87,15 +87,15 @@ describe("AI Boon run strength", () => {
         action.type === "start_run" && action.payload?.serverId === "rd",
     );
 
-    const dieRoll = Number(state.eventLog.at(-1)?.publicPayload.v1921DieRoll);
+    const [result] = state.eventLog.at(-1)!.publicPayload.resolvedEffects!;
+    expect(result).toMatchObject({ kind: "icebreaker_strength_change", sourceDefinitionId: AI_BOON });
+    const dieRoll = result!.dieRoll!;
     expect(dieRoll).toBeGreaterThanOrEqual(1);
     expect(dieRoll).toBeLessThanOrEqual(6);
     expect(state.run?.runStartRandomStrengthByBreaker?.[breakerId]).toBe(
       dieRoll,
     );
-    expect(state.eventLog.at(-1)?.publicPayload.runStartRandomStrength).toBe(
-      dieRoll,
-    );
+    expect(result!.amount).toBe(dieRoll);
     expect(
       getPlayerView(state, "runner").own.rig?.find(
         (card) => card.instanceId === breakerId,

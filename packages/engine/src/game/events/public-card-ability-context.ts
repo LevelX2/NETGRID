@@ -1642,9 +1642,6 @@ export function applyPublicCardAbilityContext(
       legalAction.payload.v1921RunnerProgramAbility;
     if (typeof legalAction.payload.v1921DieRoll === "number")
       context.v1921DieRoll = legalAction.payload.v1921DieRoll;
-    if (typeof legalAction.payload.runStartRandomStrength === "number")
-      context.runStartRandomStrength =
-        legalAction.payload.runStartRandomStrength;
     if (typeof legalAction.payload.sourceDefinitionId === "number")
       context.sourceDefinitionId = legalAction.payload.sourceDefinitionId;
     if (typeof legalAction.payload.randomCounterAfter === "number")

@@ -212,7 +212,6 @@ export function createRunFlowRuntimeHosts(
       ? [onlySourceCardId]
       : runnerRunStartRandomStrengthSourceIds(state);
     if (sourceCardIds.length === 0 || !state.run) return;
-    const outcomes: string[] = [];
     for (const sourceCardId of sourceCardIds) {
       const definition = definitionFor(state, sourceCardId);
       const randomPurpose: RandomPurpose = [29, definition.id];
@@ -224,27 +223,17 @@ export function createRunFlowRuntimeHosts(
       };
       state.run.runStartRandomStrengthSourceCardId = sourceCardId;
       state.run.runStartRandomStrength = runStrength;
-      outcomes.push(`${sourceCardId}:${dieRoll}:${runStrength}`);
       if (legalAction) {
-        legalAction.payload = {
-          ...(legalAction.payload ?? {}),
-          v1921RunnerProgramAbility: "run_start_random_strength_bonus",
+        (legalAction.resolvedEffects ??= []).push({
+          effectId: `runner.start.strength.${state.randomCounter}`,
+          kind: "icebreaker_strength_change", side: "runner", visibility: "public",
+          reason: "run_start_random_strength_bonus",
+          runId: state.run.runId, serverId: state.run.attackedServerId,
           sourceDefinitionId: definition.id,
-          runStartRandomStrengthSourceCardId: sourceCardId,
-          randomPurpose: randomPurpose[0],
-          v1921DieRoll: dieRoll,
-          runStartRandomStrength: runStrength,
-          randomCounterAfter: state.randomCounter,
-        };
+          dieRoll, amount: runStrength,
+          randomPurpose: randomPurpose[0], randomCounterAfter: state.randomCounter,
+        });
       }
-    }
-    if (legalAction && outcomes.length > 1) {
-      legalAction.payload = {
-        ...(legalAction.payload ?? {}),
-        v1921RunnerProgramAbility: "run_start_random_strength_bonus",
-        runStartRandomStrengthOutcomes: outcomes.join(","),
-        randomCounterAfter: state.randomCounter,
-      };
     }
   }
 

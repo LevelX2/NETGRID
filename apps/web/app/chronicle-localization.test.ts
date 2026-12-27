@@ -844,6 +844,7 @@ describe("semantic chronicle localization", () => {
         bypass,
         "corp",
         {
+          306: { title: locale === "fr" ? "Coup de l’intérieur" : "Inside Job", type: "event" },
           473: { title: "Quandary", type: "ice" },
         },
         translate(locale),
@@ -1029,14 +1030,14 @@ describe("semantic chronicle localization", () => {
   });
 
   it("shows Karl de Veres' public credit after a successful run", () => {
-    const runEnd = event("continue_run", {
-      actor: "runner",
-      runSuccessful: true,
-      serverLabel: "R&D",
-      successfulRunRunnerCreditGain: 1,
-      gainedCredits: 1,
-      karlSuccessfulRunCreditGain: 1,
-      karlSuccessfulRunSourceDefinitionIds: "378",
+    const runEnd = event("access_card", {
+      actor: "runner", serverId: "rd", gainedCredits: 1,
+      amounts: { karlSuccessfulRunCreditGain: 1 },
+      targets: { karlSuccessfulRunSourceDefinitionIds: "378" },
+      resolvedEffects: [{
+        effectId: 0, kind: "gain_credits", side: "runner", visibility: "public",
+        reason: "successful_run_end_credit_resource", sourceDefinitionId: 378, amount: 1,
+      }],
       runnerCreditsAfter: 6,
       aiReasonCode: "plan_first.runner.pressure_central",
     });

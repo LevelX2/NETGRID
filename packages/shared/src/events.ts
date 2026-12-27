@@ -85,6 +85,8 @@ export type ResolvedGameEffect<Id extends string | number = string> = {
   lastCorpScoredPoints?: number;
   /** Number of runs that funded this public turn-end credit receipt. */
   runCount?: number;
+  /** Counts at payout, independent of other sources resolving in the same action. */
+  rezzedIcePayout?: { iceCount: number; sourceCount: number };
   /** Current matching resources at an AP encounter or Ambush access. */
   crewResourceCount?: number;
   reason?: string;

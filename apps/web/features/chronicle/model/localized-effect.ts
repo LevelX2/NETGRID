@@ -82,6 +82,22 @@ export function formatSemanticChronicleEffect(
   const paidCredits = numberValue(effect.paidCredits) ?? 0;
   if (payOrEndRun && !paidCredits && !positiveIntegerValue(effect.amount))
     throw Error("chronicle_unpaid_subroutine_cost_missing");
+  if (visibility === "public" && kind === "gain_credits" && effect.reason === "field_reporter_end_turn_payout") {
+    const count = positiveIntegerValue(effect.rezzedIcePayout?.iceCount);
+    const copies = positiveIntegerValue(effect.rezzedIcePayout?.sourceCount);
+    if (!count || !copies || !sourceDefinitionId || !knownSourceTitle || !positiveIntegerValue(amount))
+      throw Error("chronicle_rezzed_ice_payout_unbound");
+    return {
+      id: `${event.eventId}:effect:${effect.effectId}`,
+      category: "economy", importance: "important", visibility, actor: "runner",
+      title: translate("details.endTurnPayout", {
+        source: copies > 1 ? `${sourceTitle} (×${copies})` : sourceTitle, amount, count,
+      }),
+      chips: [translate("details.endTurn"), translate("effect.creditsAddedChip", { amount }), sourceTitle],
+      cardDefinitionId: sourceDefinitionId, cardTitle: sourceTitle, cardDetailLines: [],
+      groupLabel: translate("group.economy"),
+    };
+  }
   if (visibility === "public" && effect.reason === "central_run_credit_bank_filled") {
     const fort = semanticServerLabel(effect.serverId, translate);
     return {
@@ -237,6 +253,20 @@ export function formatSemanticChronicleEffect(
       chips: [translate("effect.automatic")],
       cardDetailLines: [],
       groupLabel: translate("group.run", { server }),
+    };
+  }
+  if (visibility === "public" && kind === "icebreaker_strength_change" &&
+      effect.reason === "run_start_random_strength_bonus") {
+    const roll = positiveIntegerValue(effect.dieRoll);
+    if (!sourceDefinitionId || !knownSourceTitle || !roll || !positiveIntegerValue(amount) || !effect.serverId)
+      throw Error("chronicle_run_strength_roll_missing");
+    return {
+      id: `${event.eventId}:effect:${effect.effectId}`,
+      category: "run", importance: "important", visibility, actor: "runner",
+      title: translate("details.runStrengthRoll", { source: sourceTitle, roll, strength: amount }),
+      chips: [sourceTitle, translate("details.dieResult", { roll })],
+      cardDefinitionId: sourceDefinitionId, cardTitle: sourceTitle, cardDetailLines: [],
+      groupLabel: translate("group.run", { server: semanticServerLabel(effect.serverId, translate) }),
     };
   }
   if (visibility === "public" && kind === "icebreaker_strength_change") {
@@ -532,7 +562,8 @@ export function formatSemanticChronicleEffect(
     category,
     importance: flatline
       ? "critical"
-      : endRunSubroutine || (payOrEndRun && paidCredits === 0)
+      : endRunSubroutine || (payOrEndRun && paidCredits === 0) ||
+          (visibility === "public" && effect.reason === "successful_run_end_credit_resource")
         ? "important"
         : category === "danger"
           ? "important"
@@ -585,6 +616,10 @@ export function formatSemanticChronicleEffect(
                 : translate("effect.notPaidChip"),
             ]
           : [translate("effect.automatic")]),
+      ...(kind === "gain_credits" && visibility === "public"
+        ? [translate("effect.creditsAddedChip", { amount })] : []),
+      ...(kind === "add_tags" && visibility === "public" && effect.runnerTagsAfter !== undefined
+        ? [translate("effect.tagsCurrentChip", { amount: effect.runnerTagsAfter })] : []),
       ...(kind === "damage" ? [`${amount} ${damageType}`] : []),
       ...(flatline ? [translate("effect.flatline")] : []),
     ],

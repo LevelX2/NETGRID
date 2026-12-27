@@ -714,7 +714,7 @@ describe("deriveOpponentActionCues", () => {
       cueId: `runner:0:${tagEvent.eventId}:effect:${tagEvent.eventId}:tag-gain`,
       actor: "runner",
       source: "system",
-      title: "Du hast 6 Tags erhalten.",
+      title: "Du: 6 Tags erhalten.",
       description: "Du hast jetzt 6 Tags.",
       cardDefinitionId: 108,
       iconBadge: "+6",
@@ -726,7 +726,7 @@ describe("deriveOpponentActionCues", () => {
         tagsAdded: 6,
       }),
     ).toBe("gain_tag");
-    expect(corpTagCue?.title).toBe("Der Runner hat 6 Tags erhalten.");
+    expect(corpTagCue?.title).toBe("Der Runner: 6 Tags erhalten.");
     expect(cueHasHiddenLeak(runnerTagCue!)).toBe(false);
     expect(cueHasHiddenLeak(corpTagCue!)).toBe(false);
 

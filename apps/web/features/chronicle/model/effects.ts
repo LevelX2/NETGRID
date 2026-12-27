@@ -22,8 +22,6 @@ import { chronicleStartTurnEffectGroupFromEvent } from "./grouping";
 import {
   endTurnTrashChronicleItems,
   recurringCreditPayoutCounterEffects,
-  successfulRunCreditGainChronicleItem,
-  aiBoonRunStrengthChronicleItem,
   encounterTaxChronicleItem,
   withForgoneAction,
   insideJobAutoPassChronicleItem,
@@ -34,7 +32,6 @@ import { hasAccessInstalledTrashResult } from "./chronicle-access-trash";
 import { isAdvancementPlacementEffect } from "./chronicle-advancement-placement";
 import { shouldMergeCardResolverEffect } from "./card-summary";
 import { turnStartOrderChronicleItem, turnStartWithdrawal } from "./chronicle-turn-start-order";
-import { endTurnCreditPayoutChronicleItem } from "./effect-outcomes";
 import { formatSemanticChronicleEffect } from "./localized-effect";
 import { chronicleEffectDetail } from "./effect-detail";
 import { chronicleTurnNarration } from "./chronicle-narration";
@@ -77,11 +74,8 @@ export function formatChronicleEffectItems(
     }
     return [...current, ...next];
   }
-  const turnEndTrashItems = endTurnTrashChronicleItems(
-    event,
-    cardPresentationsById,
-    translate,
-  );
+  const t = translate ?? germanChronicleTranslate;
+  const turnEndTrashItems = endTurnTrashChronicleItems(event, cardPresentationsById, t);
   const mergedRecurringCreditPayoutCounters =
     recurringCreditPayoutCounterEffects(effects);
   const paidReserves = pumpPayment(event)?.reserves ??
@@ -147,7 +141,6 @@ export function formatChronicleEffectItems(
       effect.effectId !== supportId,
   );
   function breakerTrashItem(effect: PublicResolvedGameEffect): ChronicleItem {
-    const t = translate ?? germanChronicleTranslate;
     return {
       id: `${event.eventId}:effect:${effect.effectId}`,
       category: "card", importance: "normal", visibility: "public",
@@ -157,24 +150,25 @@ export function formatChronicleEffectItems(
   }
   function presentEffect(effect: PublicResolvedGameEffect): ChronicleItem {
     if (isNegativeBreakerTrash(effect)) return breakerTrashItem(effect);
-    if (!translate && effect.lastCorpScoredPoints !== undefined)
-      return formatSemanticChronicleEffect(event, effect, side, germanChronicleTranslate, cardPresentationsById);
-    if (!translate)
+    if (!translate && effect.kind !== "gain_credits" && effect.kind !== "add_tags" &&
+        effect.kind !== "icebreaker_strength_change")
       return formatChronicleEffect(event, effect, side, cardPresentationsById);
     if (effect.kind === "resolve_subroutine" && effect.subroutineType === "deflect_run" &&
         effect.visibility === "public")
-      return deflectionItem(event, effect, side, cardPresentationsById, translate, context.runGroupServerId);
+      return deflectionItem(event, effect, side, cardPresentationsById, t, context.runGroupServerId);
     const item = formatSemanticChronicleEffect(
-      event, effect, side, translate, cardPresentationsById, context.runGroupServerId,
+      event, effect, side, t, cardPresentationsById, context.runGroupServerId,
     );
     return {
       ...item,
       ...chronicleEffectDetail(
-        event, effect, item, side, translate, cardPresentationsById, context.runGroupServerId,
+        event, effect, item, side, t, cardPresentationsById, context.runGroupServerId,
       ),
     };
   }
-  const effectItems = displayedEffects.flatMap((effect) => {
+  const effectItems: ChronicleItem[] = [];
+  let afterRunStart = 0;
+  for (const effect of displayedEffects) {
     const item = presentEffect(effect);
     if (item.visibility === "public") {
       if (effect.kind === "add_tags" && effect.amount && effect.amount > 0)
@@ -182,29 +176,27 @@ export function formatChronicleEffectItems(
       if (effect.kind === "damage" && effect.reason === "access_effect")
         item.impact = { kind: "access_damage" };
     }
-    return effect.kind === "resolve_subroutine"
-      ? withForgoneAction(item, effect, translate) : item;
-  });
+    const result = effect.kind === "resolve_subroutine" ? withForgoneAction(item, effect, t) : item;
+    if (Array.isArray(result)) effectItems.push(...result);
+    else effectItems.push(result);
+    // An immediate encounter can share the action with ordered run-start effects.
+    if (effect.reason === "run_start" || effect.reason === "run_start_random_strength_bonus")
+      afterRunStart = effectItems.length;
+  }
   const cards = cardPresentationsById;
-  const trade = context.eventItemSuppressed
-    ? publicityTradeItem(event, cards, translate ?? germanChronicleTranslate) : undefined;
-  const gain = successfulRunCreditGainChronicleItem(event, side, cards, translate);
-  const tax = encounterTaxChronicleItem(event, side, cards, translate, context);
-  const strength = aiBoonRunStrengthChronicleItem(event, translate);
-  const payout = endTurnCreditPayoutChronicleItem(event, side, cards, translate);
-  const pass = insideJobAutoPassChronicleItem(event, side, cards, translate);
-  const tags = tagGainChronicleItem(event, side, effects, cards, translate);
-  const terminal = terminalFlatlineChronicleItem(event, side, translate);
-  // Preserve the order of the two existing presentations while they share
-  // the same effects and public attribution.
-  const before = translate
-    ? [strength, tax, payout, pass, gain, tags]
-    : [strength, pass, tax, gain, payout, tags];
+  const trade = context.eventItemSuppressed ? publicityTradeItem(event, cards, t) : undefined;
+  const tax = encounterTaxChronicleItem(event, side, cards, t, context);
+  const pass = insideJobAutoPassChronicleItem(event, side, cards, t, context.runGroupServerId);
+  const tags = tagGainChronicleItem(event, side, effects, cards, t);
+  if (tax || pass || tags)
+    effectItems.splice(afterRunStart, 0, ...[tax, pass, tags].filter((i): i is ChronicleItem => !!i));
+  const terminal = terminalFlatlineChronicleItem(event, side, t);
   const after = translate && turnStartOrderChronicleItem(event, side, translate, cards);
   const withdrawal = translate && payload.nextTurnSide === "corp"
     ? turnStartWithdrawal(event, translate, cards) : undefined;
   const items = inTurnOrder([
-    ...before, ...effectItems, trade, ...turnEndTrashItems, after, withdrawal, ...followups, terminal,
+    ...effectItems, trade, ...turnEndTrashItems,
+    after, withdrawal, ...followups, terminal,
   ].filter((item): item is ChronicleItem => item !== undefined));
   if (!translate) return items;
   return items.map((item) => {

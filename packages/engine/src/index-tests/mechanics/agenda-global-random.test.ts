@@ -3671,14 +3671,14 @@ describe("V1.9.21 Deterministic Random WIP", () => {
     const roll = Math.floor(state.randomDrawRecords.at(-1)!.value * 6) + 1;
     expect(state.run?.runStartRandomStrength).toBe(roll);
     expect(state.run?.runStartRandomStrengthByBreaker?.[aiBoonId]).toBe(roll);
-    expect(state.eventLog.at(-1)?.publicPayload.runStartRandomStrength).toBe(roll);
-    expect(state.eventLog.at(-1)?.publicPayload.v1921DieRoll).toBe(roll);
     expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
       actionType: "start_run",
-      abilityId: "run_start_random_strength_bonus",
-      sourceDefinitionId: 214,
-      randomPurpose: 29,
-      randomCounterAfter: randomBefore + 1,
+      resolvedEffects: [{
+        effectId: 0, kind: "icebreaker_strength_change", visibility: "public",
+        reason: "run_start_random_strength_bonus", sourceDefinitionId: 214,
+        runId: state.run!.runId, serverId: "rd", dieRoll: roll, amount: roll,
+        randomPurpose: 29, randomCounterAfter: randomBefore + 1,
+      }],
     });
     expect(JSON.stringify(state.eventLog.at(-1)?.publicPayload)).not.toMatch(
       /"privatePayload"|"cardInstances"|"hq"\s*:|"rd"\s*:|"Simple Agenda"|"Simple Economy Operation"/,
@@ -3710,6 +3710,9 @@ describe("V1.9.21 Deterministic Random WIP", () => {
     );
     expect(withoutAiBoon.randomDrawRecords).toHaveLength(noSourceRandomBefore);
     expect(withoutAiBoon.run?.runStartRandomStrength).toBeUndefined();
+    expect(withoutAiBoon.eventLog.at(-1)?.publicPayload.resolvedEffects?.some(
+      effect => effect.reason === "run_start_random_strength_bonus",
+    ) ?? false).toBe(false);
   });
 
   it("ends Playful AI without a choice or credits on a high roll", () => {

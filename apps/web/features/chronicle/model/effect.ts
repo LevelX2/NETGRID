@@ -30,7 +30,6 @@ import {
 import { cardDefinitionIdValue } from "../../cards/card-definition-id";
 import {
   chronicleEffectVisibility,
-  isSelfStrengthChange,
   publicAccessConsequence,
   accessAmbushTrashInstalledChronicleItem,
   redactedAccessAmbushCounterChronicleItem,
@@ -176,17 +175,6 @@ export function formatChronicleEffect(
   }
 
   switch (effect.kind) {
-    case "gain_credits": {
-      category = "economy";
-      title =
-        effect.reason === "installed_economy_start_of_corp_turn" && sourceTitle
-          ? `${sourceTitle} gibt ${actor === side ? "dir" : actor === "corp" ? "der Korp" : "dem Runner"} ${creditText(amount)}`
-          : effect.reason === "start_of_turn" && sourceTitle
-            ? `${sourceTitle} gibt ${sideLabel(actor)} ${creditText(amount)}`
-            : phrase(subject, `${creditText(amount)}${through} erhalten`);
-      chips.push(`+${amount} Credit${amount === 1 ? "" : "s"}`, "Automatisch");
-      break;
-    }
     case "lose_credits":
       category = "danger";
       title = phrase(subject, `${creditText(amount)}${through} verloren`);
@@ -298,27 +286,6 @@ export function formatChronicleEffect(
       category = "run";
       importance = "important";
       title = `${sourceTitle}: Bis Zugende keine neuen Runs auf ${displayServerLabel(effect.serverId)}; der laufende Run geht weiter`;
-      break;
-    case "icebreaker_strength_change":
-      if (
-        !sourceTitle ||
-        !cardTitle ||
-        !Number.isSafeInteger(amount) ||
-        !amount
-      )
-        throw new Error("chronicle_icebreaker_strength_change_incomplete");
-      category = "run";
-      if (isSelfStrengthChange(effect)) {
-        title =
-          amount > 0
-            ? `${cardTitle} erhält +${amount} Stärke`
-            : `${cardTitle} verliert ihren Stärkebonus (−${Math.abs(amount)})`;
-        break;
-      }
-      title =
-        amount > 0
-          ? `Stärkebeitrag von ${sourceTitle} für ${cardTitle}: +${amount}`
-          : `Stärkebeitrag von ${sourceTitle} für ${cardTitle} endet (−${Math.abs(amount)})`;
       break;
     case "counter_change":
       if (
@@ -535,15 +502,6 @@ export function formatChronicleEffect(
           chips.push(`+${amount} Aktion${amount === 1 ? "" : "en"}`);
         }
       }
-      break;
-    case "add_tags":
-      category = "danger";
-      importance = "important";
-      title = phrase(
-        subject,
-        `${amount} Tag${amount === 1 ? "" : "s"}${through} erhalten`,
-      );
-      chips.push("Tag erhalten", `+${amount} Tag${amount === 1 ? "" : "s"}`);
       break;
     case "remove_tags":
       category = "danger";

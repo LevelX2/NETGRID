@@ -1543,6 +1543,12 @@ describe("V1.2.3 Mechanic Unlock Card Release 1", () => {
       corpRezzedIceThisTurnCount: 1,
       damageType: "core",
       damageAmount: 2,
+      resolvedEffects: [
+        { kind: "gain_credits", side: "runner", amount: 1, sourceDefinitionId: 374,
+          rezzedIcePayout: { sourceCount: 1, iceCount: 1 } },
+        { kind: "damage", sourceDefinitionId: 383 },
+        { kind: "damage", sourceDefinitionId: 383 },
+      ],
     });
     expect(
       state.eventLog
@@ -2300,6 +2306,8 @@ describe("V1.2.3 Mechanic Unlock Card Release 1", () => {
     expect(omniPassState.runner.rig.resources).toContain(omniFallGuyId);
     expect(omniPassState.eventLog.at(-1)?.publicPayload).toMatchObject({
       runnerTagsAfter: 2,
+      resolvedEffects: [{ kind: "add_tags", side: "runner", visibility: "public",
+        sourceDefinitionId: 545, amount: 1, runnerTagsAfter: 2 }],
     });
 
     const omniFallGuyOption = omni.pendingChoice?.options.find((option) =>
@@ -2313,6 +2321,9 @@ describe("V1.2.3 Mechanic Unlock Card Release 1", () => {
     expect(omniAvoidState.runner.tags).toBe(1);
     expect(omniAvoidState.runner.heap).toContain(omniFallGuyId);
     expect(omniAvoidState.pendingAddTagContinuation).toBeUndefined();
+    for (const step of [omni, omniAvoidState]) {
+      expect(step.eventLog.at(-1)?.publicPayload.resolvedEffects?.some(e => e.kind === "add_tags") ?? false).toBe(false);
+    }
 
     for (const branch of [omniPassState, omniAvoidState]) {
       const replay = replayEvents(
