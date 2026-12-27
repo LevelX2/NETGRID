@@ -19,16 +19,34 @@ import {
 type Command = ReturnType<typeof recordCommand>;
 const retained = "meister_keep_preselection";
 
-function nominate(args: Parameters<Compete>, native: ReturnType<Compete>) {
+function nominate(
+  args: Parameters<Compete>,
+  native: ReturnType<Compete>,
+  tiedAlternative?: number,
+) {
   const [{ input }, entries, facts, reference, , , { central, transfer }] =
     args;
   const { receipt } = native;
-  if (central || transfer || receipt.reason !== "change") return;
-  const selected = receipt.leaders[0]!;
-  assert(receipt.leaders.length === 1 && selected !== reference);
+  if (central || transfer) return;
+  if (tiedAlternative === undefined) {
+    if (receipt.reason !== "change") return;
+    assert(receipt.leaders.length === 1 && receipt.leaders[0] !== reference);
+  } else {
+    assert(
+      receipt.reason === "tie" &&
+        receipt.leaders.some((i) => i === reference) &&
+        receipt.leaders.some((i) => i === tiedAlternative) &&
+        tiedAlternative !== reference &&
+        receipt.rows?.length === entries.length,
+      "origin:not_a_tied_pair",
+    );
+  }
+  const selected =
+    tiedAlternative === undefined ? receipt.leaders[0]! : reference;
+  const other = tiedAlternative ?? reference;
   const bindings = entries.map((e) => e.binding);
-  if (bindings[selected]!.action === bindings[reference]!.action) return;
-  for (const i of [selected, reference]) {
+  if (bindings[selected]!.action === bindings[other]!.action) return;
+  for (const i of [selected, other]) {
     const legal = input.legalActions.filter(
       (a) => a.actionId === bindings[i]!.action,
     );
@@ -50,6 +68,7 @@ function nominate(args: Parameters<Compete>, native: ReturnType<Compete>) {
     receipt: { ...receipt },
     selected,
     reference,
+    ...(tiedAlternative !== undefined ? { tiedAlternative } : {}),
   };
 }
 
@@ -61,7 +80,18 @@ export type Selection =
       lock: (choice: Choice) => void;
       observeBatch?: (batch: CorpStrategyBatch) => void;
     }
-  | { kind: "retain"; expected: Choice };
+  | { kind: "retain"; expected: Choice }
+  | ({
+      kind: "tie";
+      at: number;
+      inspect: (
+        args: Parameters<Compete>,
+        native: ReturnType<Compete>,
+      ) => number;
+    } & (
+      | { mode: "control"; lock: (choice: Choice) => void }
+      | { mode: "switch"; expected: Choice }
+    ));
 
 export function play(
   start: Start,
@@ -71,17 +101,22 @@ export function play(
   const commands: Command[] = [],
     batches: CorpStrategyBatch[] = [];
   let choice: Choice | undefined;
-  const at = trial.kind === "discover" ? trial.at : trial.expected.index;
+  const at = trial.kind === "retain" ? trial.expected.index : trial.at;
+  const control =
+    trial.kind === "discover" ||
+    (trial.kind === "tie" && trial.mode === "control");
   const { simulateAiGame } = instrument(
     (native) =>
       (...args) => {
         const result = native(...args);
         const index = args[0].input.actionNumber;
         if (choice || (at !== undefined && at !== index)) return result;
-        choice = nominate(args, result);
+        const alternative =
+          trial.kind === "tie" ? trial.inspect(args, result) : undefined;
+        choice = nominate(args, result, alternative);
         if (!choice) return result;
         assert.equal(choice.index, commands.length, "origin:decision_clock");
-        if (trial.kind === "discover") {
+        if ("lock" in trial) {
           // Synchronous persistence before the selected action is even applied.
           trial.lock(choice);
           return result;
@@ -91,6 +126,14 @@ export function play(
           hash(trial.expected),
           "origin:changed_comparison",
         );
+        if (trial.kind === "tie") {
+          // The planner's switch signal is private to this experiment.
+          // Preserve the full native tie in choice, including the third offer.
+          assert(alternative !== undefined);
+          result.receipt.reason = "change";
+          result.receipt.leaders = [alternative];
+          return result;
+        }
         // Like C3, withhold this change once. Keep H's native scores and
         // leaders intact, never supply a command or alter another window.
         result.receipt.reason = retained;
@@ -162,7 +205,7 @@ export function play(
     return { start, result, choice: null } as const;
   }
   const { index, reference, selected } = choice;
-  const expected = trial.kind === "discover" ? selected : reference;
+  const expected = control ? selected : (choice.tiedAlternative ?? reference);
   const window = batch.windows.find((w) => w.index === index);
   const r = window?.domain?.search.strategicChoice;
   assert(
@@ -179,7 +222,13 @@ export function play(
   assert.equal(r.version, choice.version);
   assert.equal(
     r.competition?.reason,
-    trial.kind === "discover" ? "change" : retained,
+    trial.kind === "discover"
+      ? "change"
+      : trial.kind === "retain"
+        ? retained
+        : control
+          ? "tie"
+          : "change",
   );
   const executed = audit.windows.find((w) => w.index === index)!;
   const binding = choice.bindings[expected]!;
@@ -215,6 +264,18 @@ export function verifyPair(a: Played, b: Played) {
     "origin:different_offers",
   );
   const { index, bindings, selected, reference } = a.choice;
+  const other = a.choice.tiedAlternative ?? reference;
+  if (a.choice.tiedAlternative !== undefined) {
+    const { receipt } = a.choice;
+    assert(
+      selected === reference &&
+        receipt.reason === "tie" &&
+        receipt.leaders.some((i) => i === selected) &&
+        receipt.leaders.some((i) => i === other) &&
+        other !== selected,
+      "origin:tie_mismatch",
+    );
+  }
   assert.equal(
     a.executed.executed.input,
     b.executed.executed.input,
@@ -222,7 +283,7 @@ export function verifyPair(a: Played, b: Played) {
   );
   for (const [g, slot] of [
     [a, selected],
-    [b, reference],
+    [b, other],
   ] as const) {
     assert.equal(g.executed.index, index, "origin:displaced");
     assert.equal(g.executed.executed.index, index, "origin:displaced");
@@ -274,6 +335,6 @@ export function verifyPair(a: Played, b: Played) {
   assert.equal(hash(earlier(a)), hash(earlier(b)), "origin:different_history");
 
   assert.equal(a.executed.executed.action, bindings[selected]!.action);
-  assert.equal(b.executed.executed.action, bindings[reference]!.action);
+  assert.equal(b.executed.executed.action, bindings[other]!.action);
   assert.notEqual(a.executed.executed.action, b.executed.executed.action);
 }

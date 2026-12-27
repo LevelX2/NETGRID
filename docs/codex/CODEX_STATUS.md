@@ -66,7 +66,7 @@ answer different questions.
 ### Meister
 
 [Meister](../architecture/ai/projekt-meister.md#arbeitsstand) examines Corp
-decisions. **Oldboy is the default. Maestro H is experimental.** The
+decisions. **Oldboy Bot is the default. Maestro Bot (H) is experimental.** The
 [decision report](../architecture/ai/corp-decision-diagnostics.md) traces
 offers, exclusions, plan selection and the executed command.
 
@@ -87,8 +87,12 @@ of H's choice gained one win and lost one. An altered Runner observation
 invalidated one ordering. The following pair was never started.
 [Step 10](../architecture/ai/projekt-meister.md#10--gemeinsame-entscheidung)
 keeps the existing choice. Training and a strength trial remain deferred.
-The next diagnostic case is a tie between installing the same ICE at two
-sites.
+In the [site comparison](../architecture/ai/meister-gegenwege.md#ortsprobe-3138)
+the Corp lost 6–7 at the original site and 3–8 at the new site.
+The first copy of Wall of Ice stayed unrezzed in both games. A second
+copy stopped a run in the alternative game. The two Corporate War
+scores fell on opposite sides of its 12-credit threshold. One pair
+does not establish a general site preference.
 
 ### Chronik-Rework
 

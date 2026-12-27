@@ -8,7 +8,7 @@
 
 **Frage.** Können zwei tatsächlich angebotene Pläne aus derselben freien
 Wahl hervorgehen, wenn sich ausschließlich diese Wahl ändert?
-Die erste Probe untersucht Wechsel von Maestro H gegenüber der Vorauswahl
+Die erste Probe untersucht Wechsel des Maestro Bots (H) gegenüber der Vorauswahl
 der Restzugsuche. Das begrenzt die Aussage auf bereits vorhandene,
 bewertete Alternativen. Es fehlen insbesondere Fälle, in denen H bei
 seiner Vorauswahl bleibt oder ein Weg schon vor dem Vergleich entfällt.
@@ -104,7 +104,7 @@ Stapelreihenfolge zählt nur einmal.
 **Erzeugung.** Der [interne Simulator](../../../packages/ai/src/simulation/ai-game-simulator.ts)
 kann ganze Zeilen beider Decklisten für die Übergabe an `createGame`
 umsortieren. Eine vollständige Permutation erhält jede Zeile und ihre
-Kopienzahl. Beide KIs und die Deckanalyse erhalten weiter exakt ihre
+Kopienzahl. Beide Bots und die Deckanalyse erhalten weiter exakt ihre
 ursprünglichen Deckdaten. Die Engine erzeugt die Partie neu, mischt und
 zieht mit demselben Spielseed. Der Simulationsseed bleibt ebenfalls gleich.
 Die private Reihenfolge steht außerhalb der öffentlichen
@@ -122,7 +122,7 @@ Eine Gleichverteilung über alle denkbaren verdeckten Lagen lässt sich
 damit nicht begründen.
 
 **Prüfung.** Für jeden früheren Zustand und die Wahl stimmen beide
-Spielersichten, die Eingabe der handelnden KI und die Zufallsprotokolle
+Spielersichten, die Eingabe des handelnden Bots und die Zufallsprotokolle
 mit der ursprünglichen Partie überein. Alle früheren Befehle und
 Planauflösungen sowie das gesamte Vergleichsangebot müssen gleich sein.
 Je Paar kommen die identische verdeckte Lage und derselbe Start hinzu.
@@ -143,7 +143,7 @@ Der Simulator weist die doppelte Zeile auch ohne Versuchsprüfung zurück.
 
 Die sechs Paare gehören zu zwei Entwicklungsentscheidungen. Die
 Simulatordatei war identisch. Wegen der parallelen Arbeiten an 8.3
-unterscheiden sich die Prüfsummen der lokalen KI-Änderungen zwischen
+unterscheiden sich die Prüfsummen der lokalen Bot-Änderungen zwischen
 den beiden Serien. Innerhalb jeder Serie liefen beide Seiten und alle
 Varianten im selben Prozess. Die unveränderten Kontrollen reproduzierten
 beide Verläufe aus 9.1.
@@ -175,7 +175,7 @@ je Ursprung ausdrücklich begrenzen.
 Die lokalen Belege aus 9.1 bleiben Voraussetzung. `run` schreibt in
 einen neuen Ordner, `check` prüft die gespeicherten Varianten erneut.
 Die Manifeste nennen Git-Revision und Prüfsummen der lokalen
-KI-Änderungen und der Simulatordatei.
+Bot-Änderungen und der Simulatordatei.
 
 ```powershell
 node --import tsx scripts/meister-gegenwege/compare.mts run erstwahl-2 meister-pairs-v1-7 lagen-1
@@ -237,7 +237,7 @@ aller legalen Angebote bleibt zusätzlich gebunden.
 
 Der technische Lauf lieferte kein vollständiges Vergleichspaar.
 `vorprobe-2` verwendet dieselbe Registrierung auf `38e3c6c963` mit
-identischer Prüfsumme der laufenden KI-Änderungen. Die lokal bereits
+identischer Prüfsumme der laufenden Bot-Änderungen. Die lokal bereits
 vorhandene Versuchsoption aus 8.4 blieb aus. Die Angebote und Ergebnisse
 der beiden zuvor gespeicherten Sichtungen sowie die frühe Bindung von
 Start 4 stimmten bei der Wiederholung überein. Die Laufzeit der
@@ -483,7 +483,7 @@ informativen Ursprung mit einem Gewinn, keinem Verlust und einer Familie
 je Seite. Selbst ohne Einflussgrenze wären es nur zwei Ursprünge.
 Damit fehlt auch eine Grundlage für Bäume oder ein Netz. H bleibt unverändert.
 
-### Kleinste Anschlussprobe ohne Training
+### Versuchsplan der [Ortsprobe 3/138](#ortsprobe-3138) ohne Training
 
 Für einen gesonderten Versuch genügt zunächst **eine Wahl mit einem
 Gegenweg in der ursprünglichen Lage** von `meister-pilot-9-3-v1-3`.
@@ -520,3 +520,86 @@ Fall vom fehlenden Vergleich in [8.5](meister-agendaangebote.md#85--wann-verdrä
 First Blood kennt in beiden Wegen dieselbe eigene Liste. Ort, aktueller
 Preis, verbleibende Mittel und ausgeführter Schutz brauchen die konkrete
 Planung und den Engine-Beleg. Eine zusätzliche Deckbewertung entfällt.
+
+## Ortsprobe 3/138
+
+Der **Maestro Bot (Variante H)** verlor als Corp beide Partien gegen
+denselben Runner Bot. Beim Einbau in das bestehende Fort r1 holte die
+Corp sechs Punkte, beim Einbau vor dem neuen Fort r2 drei. Die
+ursprüngliche *Wall of Ice* blieb in beiden Verläufen bis zum Ende
+inaktiv. In der zweiten Partie kam eine weitere Kopie zum Einsatz.
+
+| Ab Befehl 138 | Bisherige Wahl · r1 | Einmalig geänderte Wahl · neues Fort r2 |
+| --- | --- | --- |
+| Einbau derselben Karte `c311` bei 14 Credits | 1 Credit bezahlt, 13 übrig | Kostenlos, 14 übrig |
+| Nächster eigener Zug, Befehl 147 | Grundgeld, danach 15 Credits | Zweite *Wall of Ice* (`c312`) für 1 Credit vor r1, danach 14 Credits |
+| Erster Run auf r1 | Aktivierung für 13 Credits legal, bei 19 Credits abgelehnt. Der Runner entsorgt *City Surveillance*. | Zweite Kopie für 13 Credits aktiviert, 5 übrig. Der Runner erleidet zwei Punkte Netzschaden und der Run endet. |
+| Wertungen der Corp | *Corporate Downsizing*, *Hostile Takeover* und *Corporate War* in r1 | *Corporate War* in r2 |
+| Entscheidender Diebstahl | *Corporate War* aus F&E | *Tycho Extension* aus HQ |
+| Ergebnis Corp zu Runner | 6 zu 7 nach 285 Befehlen | 3 zu 8 nach 400 Befehlen |
+
+**Was die Corp wusste.** In HQ lagen vor der Wahl beide Exemplare
+von *Wall of Ice*. In r1 lagen bereits ein ICE und *City Surveillance*.
+Für den letzten Klick standen drei gleich bewertete Befehle zur Wahl.
+Auch Grundgeld mit 15 verbleibenden Credits blieb im Vergleich. Die
+spätere *Corporate War* war noch nicht auf der Hand. Bei der Beurteilung
+des Klicks bleiben die verdeckten Runner-Karten und die späteren
+Ziehfolgen außen vor.
+
+**Wirkung des Schutzes.** Die Befehle 139 bis 146 waren gleich. Mit
+dem zweiten Einbau bei 147 verbraucht die Corp den zunächst gesparten
+Credit und verzichtet auf das Grundgeld. Der Runner gibt beim ersten
+Angriff auf r1 alle 14 Credits für *Krash* aus. Die zweite Mauer
+beendet den Run bei 172. Beim späteren Angriff ab 277 überwindet er
+sie und entsorgt *City Surveillance* bei 297. Vor r2 installiert die
+Corp bei 213 zusätzlich *Filter*. Der Runner scheitert dort bei 221
+schon an diesem äußeren ICE. Er erreicht die erste Mauer nicht.
+Ein möglicher Abschreckungseffekt bleibt ungemessen.
+
+**Die Auszahlung von Corporate War.** In r1 setzt die Corp bei 271
+*Project Consultants* ein. Nach den Kosten von zwölf Credits bleiben
+13. Bei der Wertung von `c2iu` steigt das Guthaben auf 25.
+Vor dem Einbau in r2 stehen nach *Filter* 14 Credits zur Verfügung.
+Im nächsten Corp-Zug kosten die drei Fortschrittsmarker je einen Credit.
+Bei der Wertung derselben Karte bleiben elf Credits, einer unter der
+Schwelle von zwölf. Die Corp verliert das gesamte Guthaben. Beide
+Verläufe bringen für diese Agenda drei Punkte.
+
+Die erste Ortswahl verändert die weitere Nutzung der Forts. Aus diesem
+einen Paar lässt sich weder die allgemein bessere Wahl noch die Ursache
+des Aktivierungsverzichts ableiten. Die Differenz von 25 Credits bei
+der Wertung entsteht in unterschiedlichen Zügen nach weiteren freien
+Entscheidungen. Ein zusätzliches Deckmerkmal aus First Blood würde die
+damalige Finanzierung und die konkrete Begegnung nicht belegen.
+Als nächste Diagnose bietet sich an, bei der Einbauentscheidung für
+*Corporate War* den erwarteten Kassenstand **nach** den nötigen
+Fortschrittskosten mit der späteren Auszahlung zu vergleichen.
+
+### Nachweis und Wiederholung
+
+Der [private Aufzeichner](../../../scripts/meister-gegenwege/site.mts)
+verwendet `meister-pilot-9-3-v1-3` aus `vorprobe-2` auf dem
+Meister-Stand `01fd03b4bc`. Er prüft vor der Ausführung die drei
+Angebote, Bindungen und Preise gegen die gespeicherte Wahl. Der
+Kontrolllauf bestätigt erstmals auch den Einbau in r1 und reproduziert
+den früheren Endhash `fnv1a:e8253f1d`. Im Gegenlauf erhält der Planer
+bei 138 einmalig das Wechselsignal für den angebotenen neuen Ort.
+Das ursprüngliche Urteil mit drei Spitzenwerten von −3 bleibt separat
+erhalten. Danach entscheiden beide Bots frei. Der Endhash des Gegenlaufs
+ist `fnv1a:c3ec6f6b`.
+
+Ausgangsdecks, verdeckte Reihenfolge, Zufallsbelege, frühere Befehle,
+Sichten, Eingaben und Angebote stimmen bis zur Wahl überein. Beide
+Replays und die Zuordnung der Kosten zum ausgeführten Befehl sind
+bestätigt. Eine absichtlich falsche Zuordnung zum Grundgeld wird
+zurückgewiesen. Die Probe zählt separat von 9.3 und 9.4.
+
+Die Belege liegen privat unter
+`docs/Berichte/Projekt-Meister/Gegenwege/ort-3-138-1/`. Der folgende
+Befehl prüft die gespeicherten Spiele einschließlich der Fortsetzungen.
+Bei einer Wiederholung mit einem freien Ordnernamen zuerst `control`
+und nach bestätigter Kontrolle einmal `switch` aufrufen.
+
+```powershell
+node --import tsx scripts/meister-gegenwege/site.mts check ort-3-138-1
+```

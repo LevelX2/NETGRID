@@ -14,7 +14,7 @@ import type {
 import type { AiSimulationAppliedActionCapture as Capture } from "../../packages/ai/src/simulation/ai-simulation-config";
 import { hash } from "../corp-paired-decks.mts";
 import { settings, type Start } from "../meister-c3/development.mts";
-import { play, verifyPair, type Choice } from "./paired.mts";
+import { play, verifyPair, type Choice, type Selection } from "./paired.mts";
 
 const sides = ["corp", "runner"] as const;
 export type Order = Record<Side, number[]>;
@@ -68,12 +68,9 @@ export function runWorld(
   afterChoice?: (d: Capture) => void,
 ) {
   const { start, choice } = lock;
-  const prefix: ReturnType<typeof frame>[] = [];
-  let initial: GameState | undefined, events: GameEvent[] | undefined;
-  let before: ReturnType<typeof piles> | undefined;
-  const touched = new Set<number>();
-  const game = play(
+  return recordWorld(
     start,
+    setup,
     keep
       ? { kind: "retain", expected: choice }
       : {
@@ -83,22 +80,37 @@ export function runWorld(
             assert.equal(hash(found), hash(choice), "world:different_choice");
           },
         },
-    {
-      setup,
-      observe(d) {
-        if (d.actionIndex === 0) initial = d.stateBefore;
-        events = d.stateAfter.eventLog;
-        if (d.actionIndex >= choice.index) afterChoice?.(d);
-        if (d.actionIndex > choice.index) return;
-        const s = d.stateBefore;
-        prefix.push(frame(d, choice.index, touched));
-        for (const card of Object.values(s.cardInstances))
-          if (card.zone.zone !== "rd" && card.zone.zone !== "stack")
-            touched.add(card.definitionId);
-        if (d.actionIndex === choice.index) before = piles(s);
-      },
-    },
+    afterChoice,
   );
+}
+
+export function recordWorld(
+  start: Start,
+  setup: Order,
+  trial: Selection,
+  afterChoice?: (d: Capture) => void,
+) {
+  const at = trial.kind === "retain" ? trial.expected.index : trial.at;
+  assert(at !== undefined, "world:missing_index");
+  const prefix: ReturnType<typeof frame>[] = [];
+  let initial: GameState | undefined, events: GameEvent[] | undefined;
+  let before: ReturnType<typeof piles> | undefined;
+  const touched = new Set<number>();
+  const game = play(start, trial, {
+    setup,
+    observe(d) {
+      if (d.actionIndex === 0) initial = d.stateBefore;
+      events = d.stateAfter.eventLog;
+      if (d.actionIndex >= at) afterChoice?.(d);
+      if (d.actionIndex > at) return;
+      const s = d.stateBefore;
+      prefix.push(frame(d, at, touched));
+      for (const card of Object.values(s.cardInstances))
+        if (card.zone.zone !== "rd" && card.zone.zone !== "stack")
+          touched.add(card.definitionId);
+      if (d.actionIndex === at) before = piles(s);
+    },
+  });
   assert(initial && events && before && game.choice);
   return {
     game,
