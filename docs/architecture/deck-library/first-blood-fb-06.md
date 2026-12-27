@@ -237,6 +237,19 @@ zwei konkrete Abschlüsse auf `hard`. **Fixer** warnt im geprüften
 Unlimited-Kontext auf `normal` und `hard`. Im Katalogformat Revised
 Constructed fehlt der passende Nachweis. Die Warnung bleibt dort aus.
 
+## Integrationsprüfung
+
+Auf `main` hatten sich seit der Abnahme unter anderem die Verarbeitung
+von Publicity und die Korp-Vorschau geändert. Beim Abgleich mit
+`18bf364bb5` lieferten alle 30 Entscheidungen und 24 Replays aus
+FB-04 wieder dieselben Ergebnisse. Die 25 Entscheidungspaare auf dem
+zusammengeführten Stand blieben mit und ohne Analyse gleich, auch bei
+Wiederaufnahme und bei den acht projizierten Maestro-Positionen.
+`fb04-evidence-v3` ergänzt die geprüfte Softwarefassung. Die Bedingungen
+für die KI-Hinweise und die spielende KI bleiben unverändert.
+Die lokalen Nachweise liegen unter
+`docs/Berichte/Projekt-First-Blood/FB-06/integration-18bf364bb5/`.
+
 ## Reproduktion
 
 Die lokalen Dateien liegen in

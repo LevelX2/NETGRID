@@ -86,8 +86,8 @@ Kriterien aus. [FB-03](first-blood-fb-03.md) ordnet Siegwege und
 Kartenrollen ein. [FB-04](first-blood-fb-04.md) prüft, welche Teile
 eines Siegwegs für eine bestimmte KI belegt sind. [FB-05](first-blood-fb-05.md)
 beschreibt die Anzeige in Standardanleitung und Editor sowie den KI-Hinweis vor dem Start.
-Die [erste unabhängige Prüfung in FB-06](first-blood-fb-06.md) zeigt
-Lücken bei Zugriffsersatz und ICE-Unterstützung. Die KI bleibt unverändert.
+Die [Abnahme in FB-06](first-blood-fb-06.md) schließt Phase 1 ab.
+Zugriffsersatz und ICE-Unterstützung sind korrigiert. Die KI bleibt unverändert.
 Anleitungen bleiben Standarddecks vorbehalten.
 
 Die [interne Übersicht](deck-purpose-classification.md) unterscheidet Turnier-,

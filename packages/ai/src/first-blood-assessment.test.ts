@@ -24,7 +24,7 @@ import {
   type Step,
 } from "./first-blood-capabilities";
 
-const softwareRevision = "e78fdd3f6a876d83c00ea143f56a5d9943bcc0d3";
+const softwareRevision = "18bf364bb5ec92280c9126149168920d99024108";
 const rules: FirstBloodRules = {
   format: "unlimited",
   pool: "originalset_proteus",

@@ -76,12 +76,13 @@ nur ein bedingter Weg erkennbar. Editor und Deckauswahl verwenden dieselbe
 Kurzfassung. Für sichtbare Standardlisten und gespeicherte eigene Listen
 steht der KI-Hinweis bei passendem Nachweis vor dem Startknopf. Die
 Zufallswahl bleibt verdeckt. [FB-06](../architecture/deck-library/first-blood-fb-06.md)
-ist in Arbeit. Die Analyse erkennt die Siegziele aller vier unabhängig
-geprüften Listenfassungen. Lücken bestehen bei Zugriffsersatz, Aktivierung
-und ICE-Unterstützung.
-Alle 278 Vorher-Nachher-Vergleiche der bisherigen Profile bestanden.
-Phase 1 bleibt offen. Der Abgleich mit den Anleitungen und der Vergleich
-konkreter KI-Entscheidungen einschließlich Wiederaufnahme stehen aus.
+schließt Phase 1 ab. Nach Korrekturen bei Zugriffsersatz, Aktivierung und
+ICE-Unterstützung bestanden alle 18 Pflichtgruppen der neuen freien Listen.
+Der Vergleich aller 139 Anleitungen grenzt verbleibende Lücken ein.
+278 Profilvergleiche und 25 Entscheidungspaare einschließlich Wiederaufnahme
+und Vorschau zeigen keine Verhaltensänderung. Der
+[Einstieg in Phase 2](../architecture/deck-library/projekt-first-blood.md#möglicher-einstieg-in-phase-2)
+ist geplant. Die spielende KI nutzt die neuen Befunde weiterhin nicht.
 
 ## Deckleistung
 

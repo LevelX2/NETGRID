@@ -5,12 +5,13 @@ import type {
   Step,
 } from "./first-blood-capabilities";
 
-// Review 1, sections 2–3. The same fixture and decisions were verified on
-// the second revision. No automatic transfer to another software baseline.
-export const FIRST_BLOOD_EVIDENCE_REVISION = "fb04-evidence-v2";
+// Review 1, sections 2–3. The same fixtures and decisions were verified
+// on each listed revision, including the Lion changes at FB-06 integration.
+export const FIRST_BLOOD_EVIDENCE_REVISION = "fb04-evidence-v3";
 const verified = [
   "e3f043fc5a831b1d7a09cf6a764ee9021add7e2b",
   "e78fdd3f6a876d83c00ea143f56a5d9943bcc0d3",
+  "18bf364bb5ec92280c9126149168920d99024108",
 ];
 // SHA-256 of the full FB-02 binding, including normalized quantities, rules,
 // card and hint revisions. It excludes titles, guide IDs and list order.
@@ -115,7 +116,7 @@ function finish(
       ...controller,
       factsKey,
       analysisRevision: "fb03-paths-v6",
-      evidenceRevision: "fb04-evidence-v2",
+      evidenceRevision: "fb04-evidence-v3",
       preferenceKey: null,
     },
     path,
