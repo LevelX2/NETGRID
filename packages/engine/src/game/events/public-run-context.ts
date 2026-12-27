@@ -82,6 +82,9 @@ export function applyPublicRunStartAndAccessContext(
     ])
       if (p[key] !== undefined) context[key] = p[key];
     if (p.startOfRunRedirectDecision === "apply") {
+      if (!isCardDefinitionId(p.runStartRedirectSourceDefinitionId))
+        throw Error("public_run_redirect_source_missing");
+      context.runStartRedirectSourceDefinitionId = p.runStartRedirectSourceDefinitionId;
       context.sourceDefinitionId = p.sourceDefinitionId;
       context.selectedServerId = p.redirectedServerId;
       context.selectedServerLabel = publicServerLabel(state, p.redirectedServerId);

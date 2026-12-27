@@ -1,3 +1,4 @@
+import { runStartDecision } from "../features/chronicle/model/run-start-movement";
 import { fortSequenceOutcome } from "../features/chronicle/model/fort-sequence";
 import { runEndBonusOffer } from "../features/chronicle/model/reserved-run-start";
 import { runStartFunding } from "../features/chronicle/model/run-credit-payment";
@@ -324,16 +325,17 @@ export function deriveOpponentActionCues(
           ? "system"
           : "human";
     const visibility = item.visibility;
-    const deflectionServer = payload.deflectedRun === true
-      ? payload.selectedServerId : payload.serverId;
-    const highlight = deflection
+    // A redirect or another run-start decision can also enter a new ICE.
+    // Highlight the public fort, never a current copy of either card.
+    const decision = runStartDecision(payload);
+    const runServer = decision ? decision.serverId :
+      payload.deflectedRun === true ? payload.selectedServerId : payload.serverId;
+    const highlight = deflection || decision
       ? { kind: "run" as const,
-          ...(typeof deflectionServer === "string" ? { serverId: deflectionServer } : {}),
+          ...(typeof runServer === "string" ? { serverId: runServer } : {}),
           ...(typeof payload.runPhase === "string" ? { phase: payload.runPhase } : {}) }
       : deriveHighlight(actionType, payload, actor, visibility, visibleCards);
-    // A redirect identifies the source definition and the destination.
-    // The current board may already show a different copy at that destination.
-    const relatedCard = deflection ? undefined : deriveRelatedCard(payload, visibility, visibleCards);
+    const relatedCard = deflection || decision ? undefined : deriveRelatedCard(payload, visibility, visibleCards);
     const relatedCardPositionBadge = relatedCard
       ? relatedIcePositionBadge(input.playerView, relatedCard)
       : undefined;

@@ -18,40 +18,55 @@ export function runStartRedirectDetail(
     const sources = ids.map(name);
     if (!ids.length || sources.some((source) => !source))
       throw Error("chronicle_run_redirect_sources_missing");
-    return say(
-      p.originalServerId && p.originalServerId === facts.context.runGroupServerId
-        ? "groupedRunRedirectDeclined" : "runRedirectDeclined",
-      {
-        source: sources.join(", "),
-        origin: chronicleServerLabel(origin, t),
-      },
-      undefined,
-      "run",
-    );
+    const id = ids[0];
+    const cardTitle = id && ids.every(other => other === id) ? name(id) : undefined;
+    return {
+      ...say(
+        p.originalServerId && p.originalServerId === facts.context.runGroupServerId
+          ? "groupedRunRedirectDeclined" : "runRedirectDeclined",
+        {
+          source: sources.join(", "),
+          origin: chronicleServerLabel(origin, t),
+        },
+        undefined,
+        "run",
+      ),
+      replaceCardContext: true,
+      ...(id && cardTitle ? { cardDefinitionId: id, cardTitle } : {}),
+      chips: [],
+    };
   }
   const destination = s("selectedServerLabel");
   const amount = n("paidCredits");
-  const sourceId = facts.d("sourceDefinitionId");
+  const sourceId = p.runStartRedirectSourceDefinitionId;
+  const source = name(sourceId);
   if (
     !sourceId ||
-    !name(sourceId) ||
+    !source ||
     !destination ||
     amount === undefined ||
     !Number.isSafeInteger(amount) ||
     amount < 0
   )
     throw Error("chronicle_run_redirect_result_missing");
-  return say(
-    p.selectedServerId && p.selectedServerId === facts.context.runGroupServerId
-      ? "groupedRunRedirectApplied" : "runRedirectApplied",
-    {
-      origin: chronicleServerLabel(origin, t),
-      destination: chronicleServerLabel(destination, t),
-      amount,
-    },
-    undefined,
-    "run",
-  );
+  return {
+    ...say(
+      p.selectedServerId && p.selectedServerId === facts.context.runGroupServerId
+        ? "groupedRunRedirectApplied" : "runRedirectApplied",
+      {
+        source,
+        origin: chronicleServerLabel(origin, t),
+        destination: chronicleServerLabel(destination, t),
+        amount,
+      },
+      undefined,
+      "run",
+    ),
+    replaceCardContext: true,
+    cardDefinitionId: sourceId,
+    cardTitle: source,
+    chips: [],
+  };
 }
 
 export function prepaidRunDetail(
@@ -112,12 +127,13 @@ export function conditionalAccessAndExposeDetail(
 export function fortRunWindowDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {
-  const { t, p, n, s, sourceId, name, say } = facts;
+  const { t, p, n, s, name, say } = facts;
   if (p.fortRunWindowAbility === "swap_rezzed_ice_between_forts_at_run_start" ||
       p.fortRunWindowAbility === "move_rezzed_ice_from_other_fort_to_outermost_at_run_start")
     return paidRunStartMove(facts);
   if (s("fortRunWindowAbility") === "boost_other_fort_ice_at_run_start") {
     const strength = p.runStartStrength;
+    const sourceId = strength?.sourceDefinitionId;
     const slot = strength?.sourceIcePosition;
     const source = name(sourceId);
     const count = n("runStartStrengthTargetCount");
@@ -153,6 +169,10 @@ export function fortRunWindowDetail(
         "run",
       ),
       groupLabel: t("group.run", { server: destination }),
+      replaceCardContext: true,
+      cardDefinitionId: sourceId,
+      cardTitle: source,
+      chips: [],
     };
   }
   if (s("runStartStrengthDecision") === "declined") {

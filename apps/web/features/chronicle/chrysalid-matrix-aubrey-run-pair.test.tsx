@@ -521,7 +521,7 @@ it.each([
       function check(text: string, grouped: boolean) {
         const outcome = t("details." + (grouped || siren ? "groupedAubrey" : "aubrey") +
           (success ? "Succeeded" : "Failed"), { source, ordinal, server });
-        if (siren) expect(text).toMatch(/abgelehnt|declined to redirect|renoncé à rediriger/u);
+        if (siren) expect(text).toMatch(/abgelehnt|declined to redirect|Redirection .* refusée/u);
         else expect(text).toContain(t(success ? "details.scoredRunStartTagTollPaid" : "details.scoredRunStartTagTollEnded",
           { source: cards[effect]!.title, credits: 2, remaining: 0 }));
         // The panel shows the latest action first. The earlier offer names the same source.

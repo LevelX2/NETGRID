@@ -114,7 +114,7 @@ it("keeps an Atlas prompt if the next decision belongs to another run, fort or c
     ];
     if (binding.sourceIcePosition !== undefined) {
       patches.push(
-        { sourceDefinitionId: 652 },
+        { runStartStrength: { ...binding, sourceDefinitionId: 652 } },
         { runStartStrength: { ...binding, sourceIcePosition: 0 } },
       );
     } else {
@@ -368,7 +368,7 @@ it.each(["de", "en", "fr"] as const)(
           );
         }
         if (kind === "declined" || kind === "both_declined")
-          expect(item.title).toMatch(/verzichtet|declined|renoncé/);
+          expect(item.title).toMatch(/verzichtet|declined|refusée/);
         if (kind === "both_declined") {
           expect(item.title).toContain("Switchyard");
           expect(item.title).toMatch(

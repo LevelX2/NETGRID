@@ -174,7 +174,7 @@ it("stacks independent copies without restoring their subroutines, including an 
     const second = { sourceDefinitionId: 699, icePosition: 2 };
     expect(opened!.publicPayload.runStartStrength).toEqual({ ...origin, sources: [first, second] });
     expect(paid!.publicPayload.runStartStrength).toEqual({
-      ...origin, sourceIcePosition: 1, sources: [second],
+      ...origin, sourceDefinitionId: 699, sourceIcePosition: 1, sources: [second],
     });
   }
   state = overload(state, f.sources[1]);

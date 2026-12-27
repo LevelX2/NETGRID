@@ -351,9 +351,18 @@ Forts entfallen. `cross-coupling-chronicle.test.tsx` prüft Rücktausch,
 gemeinsamen Verzicht, letzte Credits, aufeinanderfolgende Verschiebung
 und Tausch sowie die sofortige Begegnung mit 93 und 703.
 
-Die unmittelbare Begegnung mit 93 und 703
-nach bezahltem Atlas und nach einer Siren-Umlenkung gesondert prüfen.
-In beiden Fällen kann die Begegnungsquelle die vorherige Quelle ersetzen.
+**Atlas und Siren bei sofortiger Begegnung (04a.12.4g.3b).**
+Für die bezahlte Überlastung gilt `runStartStrength.sourceDefinitionId`,
+für die Umlenkung `runStartRedirectSourceDefinitionId`. Die spätere
+Begegnung darf die allgemeine Ereignisquelle belegen. Die Chronik
+ordnet das Ergebnis der angebotenen Karte zu und zeigt nach Annahme
+oder Verzicht den Wurf von 93 oder das Angebot von 703 genau einmal.
+`chronicle-atlas-siren-encounter.test.tsx` prüft beide Würfelausgänge,
+die anschließende Entscheidung, Aktionshinweise, Gruppierung und Replay.
+Die Hinweise zu den Entscheidungen im gemeinsamen Runbeginnfenster
+markieren das damalige Fort. Ein heutiges Exemplar derselben Definition
+oder das angetroffene ICE wäre als Vorschau der Quelle nicht verlässlich.
+
 Bei 124 auch die Ansage vor einer möglichen Verschiebung prüfen.
 
 **Neuordnung vor oder nach Stellwerk (04a.12.4g.2c).** `runStartReorderWindow`

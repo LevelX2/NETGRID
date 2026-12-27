@@ -599,6 +599,7 @@ export function createPendingChoiceRuntimeHosts(
       legalAction.payload = {
         ...(legalAction.payload ?? {}),
         startOfRunRedirectDecision: "apply",
+        runStartRedirectSourceDefinitionId: source.definitionId,
         runStartRedirectRunId: run.runId,
         sourceCardId,
         sourceDefinitionId: source.definitionId,

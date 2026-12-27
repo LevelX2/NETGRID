@@ -380,8 +380,8 @@ export function chronicleChoiceProgressProjection(
       progress.originalServerId !== undefined && progress.originalServerId === outcome.originalServerId &&
       typeof redirects === "string" && redirects.length > 0;
     const redirected = sameRedirect && outcome.startOfRunRedirectDecision === "apply" &&
-      isCardDefinitionId(outcome.sourceDefinitionId) &&
-      redirects.split(",").includes(String(outcome.sourceDefinitionId));
+      isCardDefinitionId(outcome.runStartRedirectSourceDefinitionId) &&
+      redirects.split(",").includes(String(outcome.runStartRedirectSourceDefinitionId));
     if (redirected || (sameRedirect && redirects === outcome.redirectSourceDefinitionIds &&
         (outcome.startOfRunRedirectDecision === "pass" || outcome.startOfRunRedirectWindowOpened === true)))
       removePrompt("startOfRunRedirectWindowOpened");
@@ -395,7 +395,7 @@ export function chronicleChoiceProgressProjection(
     if (progress.runStartStrengthDecision === "offered" && pending?.sources?.length && corpChoice &&
         resolved && pending.serverId === resolved.serverId && pending.runId === resolved.runId) {
       const used = outcome.fortRunWindowAbility === "boost_other_fort_ice_at_run_start" &&
-        pending.sources.some(source => source.sourceDefinitionId === outcome.sourceDefinitionId &&
+        pending.sources.some(source => source.sourceDefinitionId === resolved.sourceDefinitionId &&
           source.icePosition === resolved.sourceIcePosition);
       const declined = outcome.runStartStrengthDecision === "declined" &&
         pending.sources.length === resolved.sources?.length &&

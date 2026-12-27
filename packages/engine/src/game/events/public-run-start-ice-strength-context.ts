@@ -20,7 +20,7 @@ export function applyPublicRunStartIceStrengthContext(
   const strength: NonNullable<PublicEventPayload["runStartStrength"]> = { serverId, runId };
   if (paid) {
     if (
-      !isCardDefinitionId(p.sourceDefinitionId) ||
+      !isCardDefinitionId(p.runStartStrengthSourceDefinitionId) ||
       typeof p.runStartStrengthTargetCount !== "number" ||
       !Number.isSafeInteger(p.runStartStrengthTargetCount) ||
       p.runStartStrengthTargetCount < 0 ||
@@ -38,6 +38,7 @@ export function applyPublicRunStartIceStrengthContext(
       p.runStartStrengthSourcePosition < 0
     )
       throw Error("public_run_start_strength_result_binding_missing");
+    strength.sourceDefinitionId = p.runStartStrengthSourceDefinitionId;
     strength.sourceIcePosition = p.runStartStrengthSourcePosition;
     for (const key of [
       "fortRunWindowAbility",

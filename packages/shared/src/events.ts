@@ -447,11 +447,14 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   };
   /** Binds a redirect offer, renewal or decision to the originating run. */
   runStartRedirectRunId?: RunId;
+  /** A redirect can enter an ICE which supplies its own source in this event. */
+  runStartRedirectSourceDefinitionId?: CardDefinitionId;
   /** Public ICE slots, counted from the inside starting at zero. A paid
    * overload can open a fresh choice on other copies in the same event. */
   runStartStrength?: {
     serverId: Exclude<ServerId, "new_remote">;
     runId: RunId;
+    sourceDefinitionId?: CardDefinitionId;
     sourceIcePosition?: number;
     sources?: { sourceDefinitionId: CardDefinitionId; icePosition: number }[];
   };

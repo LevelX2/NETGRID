@@ -238,6 +238,7 @@ export function resolveRunStartIceStrength(
       .join(","),
     runStartStrengthServerId: event.serverId,
     runStartStrengthRunId: run.runId,
+    runStartStrengthSourceDefinitionId: binding.sourceDefinitionId,
     runStartStrengthSourcePosition: current.metadata.sourceIcePosition!,
     runId: run.runId,
   };

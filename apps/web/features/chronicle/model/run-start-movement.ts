@@ -110,22 +110,34 @@ export function runStartMoveWindow(
     sourceId: sources.every(s => s.sourceDefinitionId === first) ? first : undefined };
 }
 
-// The new outermost ICE may trigger before a second action is recorded.
-// Its own definition can therefore be the event's primary source.
+// A paid action or joint pass belongs to the event's fort. The current
+// board cannot identify the original physical copy by definition alone.
+export function runStartDecision(p: PublicEventPayload) {
+  if (p.startOfRunRedirectDecision === "apply" || p.startOfRunRedirectDecision === "pass") {
+    const serverId = p.startOfRunRedirectDecision === "apply" ? p.selectedServerId : p.originalServerId;
+    if (typeof serverId !== "string" || p.runStartRedirectRunId === undefined)
+      throw Error("chronicle_run_redirect_location_missing");
+    return { runId: p.runStartRedirectRunId, serverId };
+  }
+  if (p.fortRunWindowAbility === "boost_other_fort_ice_at_run_start" || p.runStartStrengthDecision === "declined")
+    return p.runStartStrength;
+  if (p.runStartReorder) return p.runStartReorder;
+  if (p.runStartReorderWindow?.decision === "declined") return p.runStartReorderWindow;
+  if (p.runStartIceMovement?.payment || p.runStartIceMoveDecision === "declined" ||
+      p.runStartIceSwapDecision === "declined") return p.runStartIceMovement;
+}
+
+// Multiple declines can share the same event. Present the encounter
+// once, after all decisions, whichever one supplied the main title.
 export function runStartEncounter(facts: EventDetailContext): string | undefined {
   const { p, name, t } = facts;
-  // Multiple declines can share the same event. Present the encounter
-  // once, after all decisions, whichever one supplied the main title.
-  const runId = p.runStartReorder?.runId ??
-    (p.runStartReorderWindow?.decision === "declined" ? p.runStartReorderWindow.runId : undefined) ??
-    (p.runStartIceMovement?.payment || p.runStartIceMoveDecision === "declined" ||
-      p.runStartIceSwapDecision === "declined" ? p.runStartIceMovement?.runId : undefined);
-  if (runId === undefined) return;
+  const decision = runStartDecision(p);
+  if (!decision) return;
   const roll = p.encounterStrengthRoll;
   let rollText: string | undefined;
   if (roll) {
     const source = name(roll.sourceDefinitionId);
-    if (!source || roll.runId !== runId)
+    if (!source || roll.runId !== decision.runId)
       throw Error("chronicle_movement_encounter_roll_unbound");
     rollText = roll.outcome.kind === "strength"
       ? t("details.iceRollStrength", { source, roll: roll.roll, amount: roll.outcome.amount })

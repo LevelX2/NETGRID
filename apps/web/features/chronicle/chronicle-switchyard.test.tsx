@@ -113,6 +113,9 @@ it.each([[93, false, 4], [93, true, 6], [703, false, undefined]] as const)(
           contextByEventId: { [event.eventId]: { cardPresentationsById, translate } },
         })[0]!;
         expect(cue.title).toBe(item.title);
+        expect(cue.relatedCard).toBeUndefined();
+        expect(cue.relatedCardPositionBadge).toBeUndefined();
+        expect(cue.highlight).toMatchObject({ kind: "run", serverId: "r1" });
         if (locale === "de")
           expect(formatChronicleEvent(event, side, { cardPresentationsById }).title).toBe(item.title);
         for (const mode of ["simple", "medium", "full"] as const) {

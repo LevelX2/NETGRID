@@ -162,6 +162,9 @@ it.each([93, 703])("keeps the immediate encounter with %i after declining Switch
         contextByEventId: { [last.eventId]: { cardPresentationsById, translate } },
       });
       check(cue!.title);
+      expect(cue!.relatedCard).toBeUndefined();
+      expect(cue!.relatedCardPositionBadge).toBeUndefined();
+      expect(cue!.highlight).toMatchObject({ kind: "run", serverId: "r1" });
       for (const mode of modes) check(render(events, mode));
     }
   }

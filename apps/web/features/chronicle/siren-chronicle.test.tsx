@@ -126,7 +126,7 @@ it.each(["pass", "redirect", "overload"] as const)(
       if (decision === "redirect") {
         for (const patch of [
           { runStartRedirectRunId: opened.run!.runId + 1 },
-          { originalServerId: "rd" }, { sourceDefinitionId: 124 },
+          { originalServerId: "rd" }, { runStartRedirectSourceDefinitionId: 124 },
         ]) {
           const plan = chronicleChoiceProgressProjection([
             offer!, { ...result!, publicPayload: { ...result!.publicPayload, ...patch } },
@@ -226,7 +226,7 @@ it.each(["apply", "pass"] as const)(
             );
           } else {
             expect(visible).toMatch(
-              /abgelehnt|declined to redirect|renoncé à rediriger/u,
+              /abgelehnt|declined to redirect|Redirection .* refusée/u,
             );
           }
           expect(visible).not.toContain(cards[491]!.title);

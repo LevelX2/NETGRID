@@ -80,6 +80,9 @@ it.each([[93, false, 2], [93, true, 6], [703, false, undefined]] as const)(
         });
         expect(cue!.title).toBe(item.title);
         expect(cue!.cardDefinitionId).toBe(709);
+        expect(cue!.relatedCard).toBeUndefined();
+        expect(cue!.relatedCardPositionBadge).toBeUndefined();
+        expect(cue!.highlight).toMatchObject({ kind: "run", serverId: "r1" });
         if (locale === "de")
           expect(formatChronicleEvent(event, side, { cardPresentationsById }).title).toBe(item.title);
         for (const mode of modes) {
