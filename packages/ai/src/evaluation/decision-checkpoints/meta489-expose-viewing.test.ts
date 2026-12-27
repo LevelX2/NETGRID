@@ -270,19 +270,19 @@ describe("native expose-viewing continuation (SP-472)", () => {
   it("preserves both actual Engine window facts and drops unrelated payload data", () => {
     const native = read("meta489-g4-d92");
     expect(
-      native.input.legalActions[0].payload.approachIceExposeViewDecision,
+      native.input.legalActions.find((a: { type: string }) => a.type === "trigger_ability")!.payload.approachIceExposeViewDecision,
     ).toBeUndefined();
     const { input } = checkpoint();
-    input.legalActions[0]!.payload!.untrustedHiddenHand = "secret";
+    input.legalActions.find(a => a.type === "trigger_ability")!.payload!.untrustedHiddenHand = "secret";
     const projected = buildAiDecisionInputDto(input);
-    expect(projected.legalActions[0]!.payload).toMatchObject({
+    expect(projected.legalActions.find(a => a.type === "trigger_ability")!.payload).toMatchObject({
       approachIceExposeViewDecision: "finish",
     });
-    expect(projected.legalActions[1]!.payload).toMatchObject({
+    expect(projected.legalActions.find(a => a.type === "jack_out")!.payload).toMatchObject({
       approachIceExposeJackOut: true,
     });
     expect(
-      projected.legalActions[0]!.payload!.untrustedHiddenHand,
+      projected.legalActions.find(a => a.type === "trigger_ability")!.payload!.untrustedHiddenHand,
     ).toBeUndefined();
   });
 
@@ -290,7 +290,7 @@ describe("native expose-viewing continuation (SP-472)", () => {
     const { input, runtime, deckSnapshotId, leaf } = checkpoint();
     restoreAiRuntimeCheckpoint(input, deckSnapshotId, runtime);
     const selected = chooseAiAction(input);
-    expect(selected.actionId).toBe(input.legalActions[0]!.actionId);
+    expect(selected.actionId).toBe(input.legalActions.find(a => a.type === "trigger_ability" && a.payload?.approachIceExposeViewDecision === "finish")!.actionId);
     expect(selected.decisionDebug?.planFirstDecision).toMatchObject({
       rootPlanInstanceId: root,
       leafExecutorInstanceId: leaf,
@@ -379,7 +379,7 @@ describe("native expose-viewing continuation (SP-472)", () => {
     input.playerView.opponent.credits = 10;
     restoreAiRuntimeCheckpoint(input, deckSnapshotId, runtime);
     const selected = chooseAiAction(input);
-    expect(selected.actionId).toBe(input.legalActions[1]!.actionId);
+    expect(selected.actionId).toBe(input.legalActions.find(a => a.type === "jack_out" && a.payload?.approachIceExposeJackOut === true)!.actionId);
     expect(
       selected.decisionDebug?.planFirstDecision?.assessmentEvidenceCodes.join(
         "|",

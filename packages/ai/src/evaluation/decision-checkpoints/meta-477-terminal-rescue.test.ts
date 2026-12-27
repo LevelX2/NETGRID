@@ -50,9 +50,16 @@ beforeEach(resetResidentPlanPortfolioMemory);
 it("binds the native lethal damage replacement to the defense owner", () => {
   const input = native(),
     decision = chooseAiAction(input);
+  const rescueCard = input.playerView.own.gripOrHq.find(
+    (card: { definitionId?: number }) => card.definitionId === 290,
+  )!;
+  const replacement = input.playerView.pendingChoice!.options.find(
+    (option: { id: string }) =>
+      option.id === `flatline_tag_replacement_from_grip_${rescueCard.instanceId}`,
+  )!;
   expect(decision.selectedChoices).toEqual({
     choiceId: input.playerView.pendingChoice!.choiceId,
-    selectedOptionIds: ["flatline_tag_replacement_from_grip_c1sh"],
+    selectedOptionIds: [replacement.id],
   });
   expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
     selectedPlan: { moduleId: "runner.defense_and_recovery" },

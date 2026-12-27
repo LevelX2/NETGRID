@@ -37,7 +37,16 @@ it("preserves the nonterminal score owner while funding equal-cost exposure alte
     moduleId: "corp.economy",
     dedupeKey: `score-support:agenda:${agenda}:r1`,
   });
-  const fundingAction = "ci.c33r.c33r.616";
+  const fundingOffers = capture.input.legalActions.filter(
+    (action) =>
+      action.type === "play_operation" &&
+      action.payload?.gainCreditsAmount === 3 &&
+      capture.input.playerView.own.gripOrHq.some(
+        (card) => card.instanceId === action.source && card.definitionId === 502,
+      ),
+  );
+  expect(fundingOffers).toHaveLength(1);
+  const fundingAction = fundingOffers[0]!.actionId;
   expect(decision).toMatchObject({
     actionId: fundingAction,
     fallbackUsed: false,

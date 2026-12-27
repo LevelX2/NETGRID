@@ -32,6 +32,8 @@ it("finishes the cheaper installed agenda before the prospective equal-point sib
     runtime.residentPlanPortfolio!,
   );
   const paths = corpSameTurnScoreConversionPaths(input);
+  const installed = input.playerView.servers.find(s => s.id === "r1")!.root.find(c => c.definitionId === 415)!;
+  const held = input.playerView.own.gripOrHq.find(c => c.definitionId === 415)!;
   expect(
     paths.map((p) => [
       p.agendaCardId,
@@ -40,31 +42,31 @@ it("finishes the cheaper installed agenda before the prospective equal-point sib
       p.clicksGenerated,
     ]),
   ).toEqual([
-    ["c2kd", 3, 3, 0],
+    [installed.instanceId, 3, 3, 0],
     // The visible rezzed support is discarded in Archives, so this sibling
     // still requires the real extra-action operation and its full costs.
-    ["c2ke", 7, 5, 2],
+    [held.instanceId, 7, 5, 2],
   ]);
   const decision = chooseAiAction(input);
   const action = input.legalActions.find(
     (a) => a.actionId === decision.actionId,
   )!;
   expect(action.type).toBe("advance_card");
-  expect(action.source).toBe("c2kd");
+  expect(action.source).toBe(installed.instanceId);
   const parent =
-    expectedPlanId("corp.score_agenda", "agenda:c2kd:r1");
+    expectedPlanId("corp.score_agenda", `agenda:${installed.instanceId}:r1`);
   const plan = decision.decisionDebug?.planFirstDecision;
   expect(plan?.rootPlanInstanceId).toBe(parent);
   expect(plan?.leafExecutorInstanceId).toBe(parent);
   expect(plan?.route).toMatchObject({
     actionId: action.actionId,
-    stateVersion: 189,
+    stateVersion: input.playerView.stateVersion,
   });
   expect(plan?.route?.stepId).toContain(parent);
   expect(decision.fallbackUsed).toBe(false);
   const other = residentPlanPortfolioSnapshot(input)!.instances.find(
     (p) =>
-      p.dedupeKey === "agenda:c2ke:new_remote",
+      p.dedupeKey === `agenda:${held.instanceId}:new_remote`,
   )!;
   expect(other.moduleState).toMatchObject({
     signal: {

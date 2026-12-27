@@ -1,6 +1,5 @@
 import { currentStoredAiInputs } from "./stored-ai-input.test-support";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
-import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -45,9 +44,10 @@ it.each([14, 16])(
   "preserves safe direct conversion without underquoted debt at %i credits",
   (credits) => {
     const input = load(33, 241, credits);
+    const loanCard = input.playerView.own.gripOrHq.find(c => c.definitionId === 380)!;
     const loan = input.legalActions.find(
       (a) =>
-        a.type === "install_card" && referencesDefaultDeckCard(a.source, 380),
+        a.type === "install_card" && a.source === loanCard.instanceId,
     )!;
     const result = chooseAiAction(input);
     expect(result.actionId).not.toBe(loan.actionId);

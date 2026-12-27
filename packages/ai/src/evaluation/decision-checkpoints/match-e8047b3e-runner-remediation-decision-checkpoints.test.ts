@@ -38,8 +38,12 @@ describe("match e8047b3e Runner remediation checkpoints", () => {
   it("does not prepare a second copy already waiting on Shell Traders", () => {
     const { input, decision } = replayDecision(shellDuplicateJson);
     const duplicatePreparation = input.legalActions.find((action) =>
-      action.actionId.includes(
-        "c1o9.set_aside_from_grip",
+      action.payload?.delayedInstallAbility === "set_aside_from_grip" &&
+      input.playerView.own.gripOrHq.some(card =>
+        card.instanceId === action.payload?.targetCardId &&
+        input.playerView.specialZones?.setAside.some(pending =>
+          pending.definitionId === card.definitionId && pending.instanceId !== card.instanceId &&
+          (pending.counters?.shell ?? 0) > 0),
       ),
     );
     expect(duplicatePreparation).toBeDefined();
@@ -83,7 +87,9 @@ describe("match e8047b3e Runner remediation checkpoints", () => {
   it("lets Score! compete while Top Runners' Conference only defers runs", () => {
     const { input, decision } = replayDecision(conferenceHoldJson);
     const score = input.legalActions.find(
-      (action) => action.label === "Score! spielen",
+      (action) => action.type === "play_event" &&
+        input.playerView.own.gripOrHq.some(card =>
+          card.instanceId === action.source && card.definitionId === 320),
     );
     const selectedAction = input.legalActions.find(
       (action) => action.actionId === decision.actionId,
@@ -118,7 +124,9 @@ describe("match e8047b3e Runner remediation checkpoints", () => {
     const { input, decision } = replayDecision(encounterBudgetJson);
     const snowballPump = input.legalActions.find(
       (action) =>
-        action.type === "pump_breaker" && action.label.startsWith("Snowball:"),
+        action.type === "pump_breaker" &&
+        input.playerView.own.rig?.some(card =>
+          card.instanceId === action.source && card.definitionId === 278),
     );
     expect(snowballPump).toBeDefined();
     const currentPlan = decision.decisionDebug?.planFirstDecision;

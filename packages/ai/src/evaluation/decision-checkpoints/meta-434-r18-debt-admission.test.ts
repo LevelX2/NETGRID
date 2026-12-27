@@ -1,4 +1,3 @@
-import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -39,7 +38,8 @@ it.each([
       (a) => a.actionId === result.actionId,
     )!;
     expect(selected).toBeDefined();
-    expect(selected.source).not.toSatisfy((reference: string | undefined) => referencesDefaultDeckCard(reference, 380));
+    expect([...input.playerView.own.gripOrHq, ...(input.playerView.own.rig ?? [])]
+      .find(card => card.instanceId === selected.source)?.definitionId).not.toBe(380);
     expect(result.fallbackUsed).toBe(false);
     expect(result.decisionDebug?.planFirstDecision?.route).toMatchObject({
       actionId: selected.actionId,
@@ -61,7 +61,8 @@ it.each(["runner.grip", "runner.heap"])(
       ),
     ) as { input: AiDecisionInputWithDeckCapabilities };
     const action = input.legalActions.find(
-      (a) => a.type === "install_card" && referencesDefaultDeckCard(a.source, 380),
+      (a) => a.type === "install_card" &&
+        input.playerView.own.gripOrHq.some(card => card.instanceId === a.source && card.definitionId === 380),
     )!;
     action.targetRequirements[0]!.zoneScope = [zone];
     const [candidate] = buildActionSemanticCandidates({

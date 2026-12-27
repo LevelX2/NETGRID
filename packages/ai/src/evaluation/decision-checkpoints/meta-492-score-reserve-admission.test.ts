@@ -1,5 +1,4 @@
 import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
-import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
 import { expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { corpFundedCentralProtectionReserve } from "../../corp/defense/corp-server-protection-reserve";
@@ -23,9 +22,10 @@ it("rejects original R3 G2 D102 before exposing Tycho across the already funded 
     input.ownDeckSnapshot!.deckSnapshotId,
     checkpoint.runtime,
   );
+  const tycho = input.playerView.own.gripOrHq.find(c => c.definitionId === 432)!;
   const path = corpSameTurnScoreConversionPaths(input).find(
     (p) =>
-      referencesDefaultDeckCard(p.agendaCardId, 432) &&
+      p.agendaCardId === tycho.instanceId &&
       p.targetServerId === "new_remote",
   )!;
   expect(path).toMatchObject({ creditsRequired: 8, clicksRequired: 3 });
@@ -35,7 +35,8 @@ it("rejects original R3 G2 D102 before exposing Tycho across the already funded 
   const before = JSON.stringify(input),
     decision = chooseAiAction(input),
     action = input.legalActions.find((a) => a.actionId === decision.actionId)!;
-  expect(action.source).not.toSatisfy((reference: string | undefined) => referencesDefaultDeckCard(reference, 432));
+  expect(action.source).not.toBe(tycho.instanceId);
+
   expect(decision.fallbackUsed).toBe(false);
   expect(JSON.stringify(input)).toBe(before);
 });

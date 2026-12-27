@@ -23,23 +23,22 @@ it("SP-297 does not spend seven credits on a central agenda discount to clear HQ
     input.ownDeckSnapshot!.deckSnapshotId,
     runtime,
   );
-  const actionId =
-    "cc.c3md.hq.c3md";
-  expect(input.legalActions.some((a) => a.actionId === actionId)).toBe(true);
+  const grid = input.playerView.own.gripOrHq.find(c => c.definitionId === 586)!;
+  const hqInstall = input.legalActions.find(a => a.type === "install_card" && a.source === grid.instanceId && a.payload?.serverId === "hq")!;
   const decision = chooseAiAction(input);
   expect(decision.actionId).toBe(currentOffer(input, "gain_credit").actionId);
   expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
     rootPlanInstanceId:
-      expectedPlanId("corp.economy", "economy-residual-capacity:corp:16"),
+      expectedPlanId("corp.economy", `economy-residual-capacity:corp:${input.playerView.turnSerial}`),
     leafExecutorInstanceId:
-      expectedPlanId("corp.economy", "economy-residual-capacity:corp:16"),
+      expectedPlanId("corp.economy", `economy-residual-capacity:corp:${input.playerView.turnSerial}`),
     route: {
       actionId: decision.actionId,
       stateVersion: input.playerView.stateVersion,
     },
     dispositions: expect.arrayContaining([
       expect.objectContaining({
-        actionId,
+        actionId: hqInstall.actionId,
         disposition: "explicitly_nonproductive",
         ownerModuleId: "corp.defend_servers",
       }),

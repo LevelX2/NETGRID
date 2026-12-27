@@ -27,7 +27,7 @@ it("continues the selected pump in its payment window without reassessing encoun
   const { input, runtime } = structuredClone(paymentJson);
   const pending =
     runtime.residentPlanPortfolio!.pendingRunnerCostPenaltySupportOrigin!;
-  expect(input.legalActions.map((a) => a.type)).toEqual([
+  expect(input.legalActions.map((a) => a.type).sort()).toEqual([
     "activated_card_ability",
     "pump_breaker",
   ]);

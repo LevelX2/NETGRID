@@ -4,7 +4,6 @@ import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-bindi
 import storedP926ExposeGrip from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta926-g31-expose-grip.json";
 import { canonicalCapabilityId, capabilityKey } from "@netgrid/cards";
 import { cardInstanceIdForCopy } from "../../../../engine/src/game/state/card-instance-id";
-import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
 import storedJettison from "../../../../../data/scenarios/ai-decision-checkpoints/cp-p745-g18-d72.json";
 import storedBypass from "../../../../../data/scenarios/ai-decision-checkpoints/cp-p745-g31-d61.json";
 import storedSearch from "../../../../../data/scenarios/ai-decision-checkpoints/cp-p745-g39-d69.json";
@@ -31,6 +30,24 @@ const boundSearch = currentStoredAiInputs(storedBoundSearch);
 
 afterEach(resetResidentPlanPortfolioMemory);
 
+function eventOffer(
+  input: AiDecisionInputWithDeckCapabilities,
+  definitionId: number,
+  requiredCapability?: string,
+) {
+  const offers = input.legalActions.filter(
+    (action) =>
+      action.type === "play_event" &&
+      input.playerView.own.gripOrHq.some(
+        (card) => card.instanceId === action.source && card.definitionId === definitionId,
+      ) &&
+      (requiredCapability === undefined ||
+        action.payload?.cardImplementationAbilityKey === requiredCapability),
+  );
+  expect(offers).toHaveLength(1);
+  return offers[0]!;
+}
+
 function decide(
   checkpoint:
     | typeof jettison
@@ -47,13 +64,7 @@ function decide(
   expect(input.playerView.opponent).not.toHaveProperty("gripOrHq");
   expect(input.playerView.own.clicks).toBe(1);
   if (extraClick) input.playerView.own.clicks += 1;
-  const eventAction = input.legalActions.find(
-    (action) =>
-      action.type === "play_event" &&
-      referencesDefaultDeckCard(action.source, event),
-  );
-  expect(eventAction).toBeDefined();
-  const actionId = eventAction!.actionId;
+  const actionId = eventOffer(input, event).actionId;
   restoreAiRuntimeCheckpoint(
     input,
     input.ownDeckSnapshot!.deckSnapshotId,
@@ -166,8 +177,9 @@ it("executes a bound mandatory search that returns the spent card count to Grip"
     actionId: ready.actionId,
     stateVersion: boundSearch.input.playerView.stateVersion,
   });
-  const guardedRemoval = ready.plan.dispositions.find((entry) =>
-    referencesDefaultDeckCard(entry.actionId, 292),
+  const removal = eventOffer(ready.input, 292);
+  const guardedRemoval = ready.plan.dispositions.find(
+    (entry) => entry.actionId === removal.actionId,
   );
   expect(guardedRemoval).toMatchObject(protection);
 });
@@ -257,9 +269,11 @@ it("P926 expose uses the current Grip disposition without blocking the turn", ()
   ) as unknown as AiDecisionInputWithDeckCapabilities;
   expect(input.playerView.stateVersion).toBe(43);
   expect(input.playerView.own.clicks).toBe(1);
-  const expose = input.legalActions.find(
-    (action) => action.actionId === "rh.c1vd.c1vd.387",
-  )!;
+  const expose = eventOffer(
+    input,
+    303,
+    "abilities_on_play_expose_installed_cards",
+  );
   const decide = () => {
     restoreAiRuntimeCheckpoint(
       input,

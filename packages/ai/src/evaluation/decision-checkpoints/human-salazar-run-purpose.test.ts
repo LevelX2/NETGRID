@@ -1,3 +1,4 @@
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { expectBoundTerminalCashPreparation } from "../../test-fixtures/terminal-remote-liquidity.test-support";
 import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
 import { currentRunnerResourceModel } from "../../test-fixtures/current-runner-resource-model.test-support";
@@ -31,9 +32,7 @@ function fixture(name: string): Replay {
       "utf8",
     ),
   ) as Replay;
-  expect(
-    Object.values(replay.validation).every((value) => value === true),
-  ).toBe(true);
+  assertReplayFacts(replay.validation);
   expect(replay.input.playerView.opponent).not.toHaveProperty("gripOrHq");
   replay.input = currentRunnerResourceModel(replay.input);
   return replay;

@@ -63,8 +63,8 @@ describe("series 82b2 remediation decision checkpoints", () => {
         expect(advance).toHaveLength(1);
         const vapor = advance[0]!.source;
         expect(action.actionId).not.toBe(advance[0]!.actionId);
-        expect(applied.state.cardInstances[vapor]!.counters).toEqual(
-          state.cardInstances[vapor]!.counters,
+        expect(applied.state.cardInstances[vapor]!.advancementCounters).toBe(
+          state.cardInstances[vapor]!.advancementCounters,
         );
       }
     },

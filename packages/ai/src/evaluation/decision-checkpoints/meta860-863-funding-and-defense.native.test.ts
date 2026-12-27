@@ -133,18 +133,20 @@ it("revalidates the profitable bank cycle that fully funds the HQ ICE installati
     (p) => p.moduleId === "corp.defend_servers",
   );
   expect(defense).toBeDefined();
+  const ice = input.playerView.own.gripOrHq.find(c => c.definitionId === 466)!;
+  const hqInstall = input.legalActions.find(a => a.type === "install_card" && a.source === ice.instanceId && a.payload?.serverId === "hq")!;
   expect(plan.portfolio).toContainEqual(
     expect.objectContaining({
       moduleId: "corp.economy",
       parentInstanceId: defense!.instanceId,
-      parentNeedId: "install:hq:cc.c2vq.hq.c2vq.0",
+      parentNeedId: `install:hq:${hqInstall.actionId}`,
       viability: "ready",
       milestone: "admitted",
     }),
   );
   expect(plan.route).toMatchObject({
     actionId: action.actionId,
-    stateVersion: 129,
+    stateVersion: input.playerView.stateVersion,
   });
 });
 
@@ -168,7 +170,7 @@ it("retains proactive hand capacity when there is time to refill or the basic ac
     (a) =>
       a.source ===
       input.playerView.own.gripOrHq.find(
-        (c) => c.title === "Militech MRAM Chip",
+        (c) => c.definitionId === 345,
       )!.instanceId,
   )!;
   input.playerView.own.clicks = 2;

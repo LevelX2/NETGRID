@@ -1,4 +1,5 @@
 import { currentStoredAiInputs } from "./stored-ai-input.test-support";
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { readFileSync } from "node:fs";
@@ -34,7 +35,7 @@ function capture(index: number, preserveLiveCommitment = true) {
     provenance: "reconstructed_from_persisted_decision_sources",
     actor: "runner",
   });
-  expect(Object.values(checkpoint.validation)).toEqual(Array(9).fill(true));
+  assertReplayFacts(checkpoint.validation);
   const input = checkpoint.input;
   expect(input.matchId).toBe("match_c0b46c4beb8850a5");
   const deckId = input.ownDeckSnapshot?.deckSnapshotId;
@@ -139,10 +140,10 @@ describe("human match c0b46: funded Runner development", () => {
           (c) => c.instanceId === option.value,
         )!;
       });
-      expect(discarded.map((c) => c.title)).toEqual(["Fall Guy"]);
+      expect(discarded.map((c) => c.definitionId)).toEqual([373]);
       expect(
         input.playerView.own.gripOrHq.filter(
-          (c) => !discarded.includes(c) && c.title === "Score!",
+          (c) => !discarded.includes(c) && c.definitionId === 320,
         ),
       ).toHaveLength(2);
       expect(

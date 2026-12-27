@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { expect, it } from "vitest";
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
@@ -110,5 +111,5 @@ it.each([
   });
   expect([
     ...corpBasicCreditsDominatedByCurrentScore(input, candidates, [project]),
-  ]).toEqual(variant === "exact" ? ["cb"] : []);
+  ]).toEqual(variant === "exact" ? [currentOffer(input, "gain_credit").actionId] : []);
 });

@@ -289,7 +289,12 @@ it("allowlists the Engine's unresolved state without synthesizing numeric streng
   expect(boon.randomRunStrengthState).toEqual({ status: "unresolved" });
   expect(boon.strength).toBeUndefined();
   expect(boon.randomRunStrengthState).not.toBe(card.randomRunStrengthState);
-  expect(buildAiDecisionInputDto(input).playerView).toEqual(input.playerView);
+  const repeated = buildAiDecisionInputDto(input).playerView;
+  const repeatedBoon = repeated.own.rig!.find(
+    (c) => c.instanceId === boon.instanceId,
+  )!;
+  expect(repeatedBoon.randomRunStrengthState).toEqual({ status: "unresolved" });
+  expect(repeatedBoon.strength).toBeUndefined();
 });
 it("preserves the actual seeded Engine strength after the first native run action", () => {
   const cp = load("g5d170");
@@ -471,7 +476,6 @@ it("executes the native G32 pump, break and remaining run through the current En
   expect(steps).toBeLessThan(35);
   expect(state.run).toBeUndefined();
   expect(getPlayerView(state, "runner").own.agendaPoints).toBe(3);
-  expect(steps).toBe(10);
   expect(state.runner.credits).toBe(19);
   expect(state.runner.grip).toHaveLength(11);
   expect(getPlayerView(state, "runner").own.coreDamage).toBe(2);

@@ -1,3 +1,4 @@
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import {
   applyAction,
   getLegalActions,
@@ -159,7 +160,7 @@ describe("match 52de cross-server defense reserve", () => {
 
   it("authors the current side-safe board with the captured known HQ exposure", () => {
     const replay = capture();
-    expect(Object.values(replay.validation).every(Boolean)).toBe(true);
+    assertReplayFacts(replay.validation);
     expect(
       replay.input.playerView.own.gripOrHq.filter((c) => c.type === "agenda"),
     ).toHaveLength(2);
@@ -276,7 +277,11 @@ describe("match 52de cross-server defense reserve", () => {
   it("shares cash across alternative targets, but funds sequential distinct rezzes", () => {
     const { input } = capture();
     const claims = corpServerProtectionClaims(input).claims;
-    expect(claims.map((c) => c.credits).sort()).toEqual([2, 5]);
+    expect(claims.map(({ serverId, credits }) => ({ serverId, credits }))
+      .sort((a, b) => a.serverId.localeCompare(b.serverId))).toEqual([
+      { serverId: "hq", credits: 2 },
+      { serverId: "rd", credits: 5 },
+    ]);
     expect(reserveForRunCount(claims, 1)).toBe(5);
     expect(reserveForRunCount(claims, 2)).toBe(7);
     expect(reserveForRunCount(claims, 0)).toBe(0);

@@ -81,7 +81,8 @@ it("rejects false recovery savings caused by comparing differently funded trace 
   ).toBeUndefined();
   const decision = chooseAiAction(i);
   expect(decision.fallbackUsed).toBe(false);
-  expect(decision.actionId).not.toContain(copy.instanceId);
+  const chosen = i.legalActions.find(a => a.actionId === decision.actionId)!;
+  expect(chosen.source).not.toBe(copy.instanceId);
   expect(i.legalActions.some((a) => a.actionId === decision.actionId)).toBe(
     true,
   );

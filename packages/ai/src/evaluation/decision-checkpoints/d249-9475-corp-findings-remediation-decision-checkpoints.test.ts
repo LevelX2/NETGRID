@@ -42,7 +42,7 @@ describe("d249 and 9475 Corp remediation checkpoints", () => {
     if (json === overtimeScoreD9Json) {
       checkpoint.expectation.acceptableActions = [
         {
-          actionId: "ci.c34t.c34t.621",
+          type: "play_operation", sourceDefinitionId: 507,
         },
       ];
     }

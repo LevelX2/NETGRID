@@ -1,3 +1,5 @@
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { evaluateKnownRemoteAccessPayoff } from "../../known-remote-access-payoff";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
@@ -22,10 +24,7 @@ function decide(index: number) {
   expect(capture.provenance).toBe(
     "reconstructed_from_persisted_decision_sources",
   );
-  expect(
-    Object.values(capture.validation).every((value) => value === true),
-  ).toBe(true);
-  expect(capture.validation.humanPrivateHandExcluded).toBe(true);
+  assertReplayFacts(capture.validation);
 
   const input: AiDecisionInputWithDeckCapabilities = {
     ...capture.input,
@@ -62,8 +61,8 @@ function decide(index: number) {
 }
 
 it("D35 does not pay another click for the same declined R&D card", () => {
-  const { action } = decide(35);
-  expect(action.actionId).not.toBe("rs.rd");
+  const { input, action } = decide(35);
+  expect(action.actionId).not.toBe(currentOffer(input, "start_run", "rd").actionId);
 });
 it("D63 never buys an Archives replacement to reveal an unknown ICE", () => {
   const { action, plan } = decide(63);
@@ -84,15 +83,24 @@ it("D133 first restores the four-card defense floor", () => {
 it.each([135, 134])(
   "D%i restores the second packet of damage protection",
   (i) => {
-    const { action, plan } = decide(i);
-    expect(action).toMatchObject({ type: "repair_card", source: "c4iy" });
+    const { input, action, plan } = decide(i);
+    const damaged = input.playerView.own.rig!.filter(
+      (card) => card.definitionId === 733 && card.maintenance === true,
+    );
+    expect(damaged).toHaveLength(1);
+    expect(action).toMatchObject({
+      type: "repair_card",
+      source: damaged[0]!.instanceId,
+    });
     expect(plan.selectedPlan?.moduleId).toBe("runner.develop_board_and_hand");
   },
 );
 it("D111 invests early when the income can rebuild the reserve this turn", () => {
-  const { action, plan } = decide(111);
+  const { input, action, plan } = decide(111);
   expect(action.type).toBe("install_card");
-  expect(["c40p", "c40q"]).toContain(action.source);
+  expect(input.playerView.own.gripOrHq.find(
+    (card) => card.instanceId === action.source,
+  )?.definitionId).toBe(651);
   expect(plan.selectedPlan?.moduleId).toBe("runner.develop_board_and_hand");
 });
 it("D95 avoids a six-credit speculative contest at an occupied asset slot", () => {

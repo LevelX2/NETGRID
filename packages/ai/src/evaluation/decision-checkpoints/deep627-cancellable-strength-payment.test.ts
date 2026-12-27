@@ -49,7 +49,7 @@ describe("native cancellable encounter effect payment", () => {
       expect(completeCancellableEncounterPayment(input, action)).toMatchObject({
         cost,
         cashCost: cost,
-        liquidCreditsAfterPayment: 15 - cost,
+        liquidCreditsAfterPayment: input.playerView.own.credits - cost,
         runEndTrashSourceIds: [],
       });
       expect(action.costs).toEqual([]);

@@ -39,19 +39,19 @@ describe("match e676 exact decision checkpoints", () => {
     checkpoint.expectation = {
       acceptableActions: [
         {
-          actionId: "cc.c2ta.rd.c2ta.2",
+          type: "install_card", sourceDefinitionId: 455, targetServerId: "rd",
         },
       ],
       forbiddenActions: [{ type: "rez_card", sourceDefinitionId: CHESTER_MIX }],
       planExecution: {
         acceptablePlanKinds: ["corp.defend_servers"],
         acceptableCapabilities: ["allocate_server_defense"],
-        requiredAssessmentEvidence: [
-          "corp_terminal_central_additional_layer_staging:rd:cc.c2ta.rd.c2ta.2:rez_gap_0",
-        ],
       },
     };
     const result = expectCheckpointToPass(checkpoint);
+    expect(result.decision?.evidence).toContain(
+      `plan_assessment_evidence:corp_terminal_central_additional_layer_staging:rd:${result.selectedAction!.actionId}:rez_gap_0`,
+    );
     expect(result.selectedAction?.payload?.postInstallRezQuoteComplete).toBe(
       true,
     );

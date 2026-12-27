@@ -76,7 +76,7 @@ describe("SP-286 prospective payment setup for the exact run", () => {
         instanceId: execution.leafExecutorInstanceId,
         moduleId: executor,
       });
-      if (index === 1) expect(action.source).toBe("c16h");
+      if (index === 1) expect(action.source).toBe(input.playerView.own.gripOrHq.find(card => card.definitionId === 191)!.instanceId);
       if (index === 2) expect(action.actionId).toBe(currentOffer(input, "start_run", "r1").actionId);
     },
   );

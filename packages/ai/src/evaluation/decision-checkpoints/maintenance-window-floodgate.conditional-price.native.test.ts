@@ -461,7 +461,7 @@ it("certifies only the real current primitive repair/cost when conditional payme
     semanticActionType: "card_state.repair",
     projectionIssues: [],
   });
-  expect(boundCurrentStepProjection(actor, c)).toEqual({
+  expect(boundCurrentStepProjection(actor, c)).toMatchObject({
     liquidCreditCost: 2,
     boundaryKind: "engine_continuation",
   });

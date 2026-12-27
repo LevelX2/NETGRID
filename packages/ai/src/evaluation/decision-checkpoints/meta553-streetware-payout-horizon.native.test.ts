@@ -55,8 +55,8 @@ describe("pairing 553 native automatic bank payout horizon", () => {
       (c) => c.definitionId === 208,
     );
     expect(source).toBeDefined();
-    // The Engine omits counters on an empty source; it does not emit bit: 0.
-    expect(source!.counters?.bit).toBe(stored === 0 ? undefined : stored);
+    // Missing and explicitly zero bits both represent the same bank balance.
+    expect(source!.counters?.bit ?? 0).toBe(stored);
     const action = recorded.input.legalActions.find(
       (a) =>
         a.type === "activated_card_ability" && a.source === source?.instanceId,

@@ -1,6 +1,5 @@
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it, vi } from "vitest";
-import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildAiDecisionInputDto } from "../../input-dto";
@@ -86,16 +85,16 @@ it.each([
       (gap) => gap.requiredRole === "breaker_wall",
     )!;
     expect(gap.handAnswerDefinitionId).toBe(286);
-    expect(
-      gap.installActionIds?.every((action) => referencesDefaultDeckCard(action, 286)),
-    ).toBe(true);
+    const sourceDefinition = (actionId: string) => {
+      const offer = input.legalActions.find(action => action.actionId === actionId);
+      return input.playerView.own.gripOrHq.find(card => card.instanceId === offer?.source)?.definitionId;
+    };
+    expect(new Set(gap.installActionIds?.map(sourceDefinition))).toEqual(new Set([286]));
     const dwarf = domain.developments.find(
       (signal) => signal.definitionId === 233,
     )!;
     expect(dwarf.assignedDomainPlanIds).toEqual([]);
-    expect(dwarf.actionIds.some((action) => referencesDefaultDeckCard(action, 233))).toBe(
-      true,
-    );
+    expect(dwarf.actionIds.some(action => sourceDefinition(action) === 233)).toBe(true);
   } else {
     const gap = domain.coverageGaps.find(
       (gap) => gap.requesterModuleId === "runner.contest_remote",

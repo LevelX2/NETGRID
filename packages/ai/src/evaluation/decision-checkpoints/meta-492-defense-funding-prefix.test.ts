@@ -1,6 +1,5 @@
 import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
-import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
 import { expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
@@ -22,22 +21,23 @@ it("preserves the financing threshold while known central reserve protection sus
   );
   expect(cp.input.playerView.own.credits).toBe(5);
   expect(cp.input.playerView.own.clicks).toBe(2);
+  const accountCard = cp.input.playerView.own.gripOrHq.find(c => c.definitionId === 493)!;
   const account = cp.input.legalActions.find(
-      (a) =>
-        a.type === "play_operation" && referencesDefaultDeckCard(a.source, 493),
+      (a) => a.type === "play_operation" && a.source === accountCard.instanceId,
     )!,
     before = JSON.stringify(cp.input),
     decision = chooseAiAction(cp.input);
   expect(decision.actionId).toBe(account.actionId);
   expect(decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
-    expectedPlanId("corp.economy", "economy-immediate-operation:c31p"),
+    expectedPlanId("corp.economy", `economy-immediate-operation:${account.source}`),
   );
   const plan = decision.decisionDebug!.planFirstDecision!;
+  const ice = cp.input.playerView.own.gripOrHq.find(c => c.definitionId === 445)!;
+  const hqInstall = cp.input.legalActions.find(a => a.type === "install_card" && a.source === ice.instanceId && a.payload?.serverId === "hq")!;
   expect(
     plan.dispositions.some(
       (disposition) =>
-        referencesDefaultDeckCard(disposition.actionId, 445) &&
-        disposition.actionId.includes(".hq.") &&
+        disposition.actionId === hqInstall.actionId &&
         disposition.disposition === "explicitly_nonproductive" &&
         disposition.ownerModuleId === "corp.defend_servers",
     ),

@@ -67,9 +67,9 @@ it.each([
 it("binds the current tag-defense installation to its exact visible source", () => {
   const input = fixture("g11d289");
   const decision = chooseAiAction(input);
-  expect(decision.actionId).toBe(
-    "rc.c256.c256",
-  );
+  const offer = input.legalActions.find(a => a.actionId === decision.actionId);
+  expect(offer?.type).toBe("install_card");
+  expect(input.playerView.own.gripOrHq.find(card => card.instanceId === offer?.source)?.definitionId).toBe(347);
   expect(decision.fallbackUsed).toBe(false);
   expect(
     decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
