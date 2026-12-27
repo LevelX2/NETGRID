@@ -1,3 +1,4 @@
+import { corpGeneralCredits } from "../../plans/corp-credit-obligation";
 import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import {
   planningCardByDefinitionId,
@@ -44,8 +45,7 @@ export function fixedCorpScoreActionBurst(definitionId: number) {
 export function prepareCorpScoreHandRetention(input: AiDecisionInput) {
   const { own, servers, agendaPointsToWin } = input.playerView;
   const credits =
-    own.credits -
-    (own.installRezOnlyCredits ?? 0) -
+    corpGeneralCredits(own) -
     (own.corpEndTurnCreditObligation?.creditsDue ?? 0);
   const installed = servers
     .flatMap(visibleInstalledRoot);

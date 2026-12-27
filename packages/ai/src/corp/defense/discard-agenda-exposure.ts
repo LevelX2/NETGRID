@@ -1,3 +1,4 @@
+import { corpGeneralCredits } from "../../plans/corp-credit-obligation";
 import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import { quoteAgendaDefinitionSelfStealCreditCost } from "@netgrid/engine";
@@ -76,8 +77,7 @@ export function prepareDiscardAgendaExposure(
       serverRoot: visibleInstalledRoot(server),
       targetServerId: id,
       observedAtStateVersion: view.stateVersion,
-      availableCorpCredits:
-        view.own.credits - (view.own.installRezOnlyCredits ?? 0),
+      availableCorpCredits: corpGeneralCredits(view.own),
       availableCorpClicks: 0,
       availableCorpAgendaPoints: view.own.agendaPoints,
       scoreReserve: { creditBreakdown: [], hardClickReserve: 0 },

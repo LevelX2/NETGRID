@@ -1,3 +1,4 @@
+import { corpGeneralCredits } from "../../plans/corp-credit-obligation";
 import type { AiDecisionInput, VisibleCard } from "@netgrid/shared";
 import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
 import { deckTactic } from "../../deck-tactics";
@@ -41,7 +42,7 @@ export function preferConcealedAccessEffect(
     effect.threatValue > 0 &&
     effect.corpCanPayActivation === true &&
     effect.activationCreditCost !== undefined &&
-    own.credits - (own.installRezOnlyCredits ?? 0) >=
+    corpGeneralCredits(own) >=
       effect.activationCreditCost + corpFundedCentralProtectionReserve(input)
   );
 }

@@ -189,7 +189,7 @@ function validatedEconomyNeeds(
       signal.mandatoryCreditObligation.stateVersion !==
         context.input.playerView.stateVersion ||
       signal.targetCredits !== requiredCredits ||
-      signal.gap !== requiredCredits - corpGeneralCredits(context.input) ||
+      signal.gap !== requiredCredits - corpGeneralCredits(context.input.playerView.own) ||
       signal.gap <= 0 ||
       signal.actionIds.some(
         (id) =>

@@ -76,7 +76,7 @@ import {
   selfplayTraceFactsForSimulationDecision,
 } from "./selfplay-trace-facts-adapter";
 import { simulationSafeSelectedActionId } from "./selected-action-id";
-import { bindPlanForecast } from "../runtime/maestro";
+import { bindPlanForecast, maestroPlanCompetition } from "../runtime/maestro";
 import { createForecastQuote } from "../runtime/maestro-forecast";
 import {
   bindSimulationDecks,
@@ -177,8 +177,22 @@ function inReplaySample(seed: string, matchId: string, rngSeed?: string) {
   return Number.parseInt(fnv1a(key), 16) < 0x100000000 / 100;
 }
 
+// Private paired studies may permute entire rows before the Engine shuffles.
+// Keep the original validated snapshot for each actor and every diagnostic.
+function setupDeck(deck: DeckDefinition, rows: readonly number[] | undefined) {
+  if (rows === undefined) return deck;
+  if (
+    rows.length !== deck.cards.length ||
+    new Set(rows).size !== rows.length ||
+    Array.from(rows).some((i) => !Number.isSafeInteger(i) || i < 0 || i >= rows.length)
+  )
+    throw Error("simulation:invalid_setup_permutation");
+  return { ...deck, cards: rows.map((i) => deck.cards[i]!) };
+}
+
 export function createAiGameSimulator(
   dependencies: AiGameSimulatorDependencies,
+  setupRows?: Partial<Record<Side, readonly number[]>>,
 ): {
   simulateAiGame: (config?: AiSimulationConfig) => AiSimulationSummary;
 } {
@@ -451,6 +465,14 @@ export function createAiGameSimulator(
       corpOrderTrial &&
       (!corpStrategyCapture ||
         (chooseIce && config.corpControllerMode === "random_legal_bot") ||
+        (("plannedHqDraw" in corpOrderTrial || "earlierAgenda" in corpOrderTrial) &&
+          (("plannedHqDraw" in corpOrderTrial && "earlierAgenda" in corpOrderTrial) ||
+            ("plannedHqDraw" in corpOrderTrial
+              ? corpOrderTrial.plannedHqDraw !== true
+              : corpOrderTrial.earlierAgenda !== true) ||
+            Object.entries(maestroPlanCompetition).some(
+              ([key, value]) => Reflect.get(corpOrderTrial, key) !== value,
+            ))) ||
         ("scoreHorizon" in corpOrderTrial &&
           (!choosePlans || corpOrderTrial.scoreHorizon !== true || corpOrderTrial.hqHold !== true)) ||
         ("earlyFort" in corpOrderTrial &&
@@ -566,8 +588,8 @@ export function createAiGameSimulator(
         : {}),
       seed,
       agendaPointsToWin: config.agendaPointsToWin ?? 7,
-      runnerDeck: runnerDeckDefinition,
-      corpDeck: corpDeckDefinition,
+      runnerDeck: setupDeck(runnerDeckDefinition, setupRows?.runner),
+      corpDeck: setupDeck(corpDeckDefinition, setupRows?.corp),
       ...(config.runnerDeckMetadata
         ? { runnerDeckMetadata: config.runnerDeckMetadata }
         : {}),

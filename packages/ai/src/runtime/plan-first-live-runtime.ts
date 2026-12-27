@@ -488,6 +488,7 @@ export function choosePlanFirstLiveAction(
             for (const binding of contestedInstallCandidates(
               input,
               domain.scoreProjects,
+              request.contestedInstall === "earlier",
             )) {
               const frame = contestedScoreFrame(
                 input,

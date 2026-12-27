@@ -1,3 +1,4 @@
+import { corpGeneralCredits } from "../../plans/corp-credit-obligation";
 import { visibleCorpOperationSource, visibleCorpOperationSources } from "../../runtime/corp-operation-origin";
 import {
   currentCorpRenewableCounterPayout,
@@ -727,8 +728,7 @@ export function corpEconomyDevelopmentCampaigns(
         : quote
           ? quote.consumer.generalCreditsRemainingAfterConsumer
           : Math.min(
-              input.playerView.own.credits -
-                (input.playerView.own.installRezOnlyCredits ?? 0),
+              corpGeneralCredits(input.playerView.own),
               input.playerView.own.credits - setupCreditCost,
             );
       centralReserve ??= corpFundedCentralProtectionReserve(input);

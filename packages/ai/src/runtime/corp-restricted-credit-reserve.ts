@@ -1,3 +1,4 @@
+import { corpGeneralCredits } from "../plans/corp-credit-obligation";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import { basicCorpPoolGain, corpBasicCreditOffers } from "./corp-basic-credit-facts";
 import { decisionDerivedValue } from "../decision-derived-cache";
@@ -50,7 +51,7 @@ function activeRestrictedCreditBanks(
           quote.expiresAtStateVersion === input.playerView.stateVersion &&
           quote.advancementCounters === card.advancementCounters &&
           quote.generalCreditsAvailable ===
-            input.playerView.own.credits - (input.playerView.own.installRezOnlyCredits ?? 0)
+            corpGeneralCredits(input.playerView.own)
           ? [quote]
           : [];
       }),

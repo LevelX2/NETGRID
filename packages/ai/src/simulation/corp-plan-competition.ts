@@ -16,11 +16,13 @@ import {
   completedSiblings,
   type CorpPositionOutlook,
 } from "../plans/corp-position-search";
+import { visibleInstalledRoot, type RootProjection } from "../visible-installed-root";
 import { protectedInTime } from "./corp-agenda-last-click";
 import { forecastScoreWindows } from "./corp-score-windows";
 import { scoringTurns, accessBound } from "./corp-score-schedule";
 import { rankCorpPlans, type Hold, type Price } from "./corp-plan-ranking";
 import { inspectIceSupply } from "./corp-ice-supply";
+import { unconfirmedHqCover } from "./corp-planned-hq-draw";
 import { earlyFortRefusal } from "./corp-early-fort";
 import { fortOpportunity, transferReceipt } from "./corp-fort-opportunity";
 import { isScoreFortLayer, isFortReuse } from "../plans/corp-strategic-offers";
@@ -45,6 +47,26 @@ import {
 export { rankCorpPlans } from "./corp-plan-ranking";
 
 type Entry = ReturnType<typeof describeStrategyLine>;
+
+// The linear price uses the best installed project. D1a may only
+// attribute it to this offer when every endpoint has exactly its agenda.
+export function soleAgendaAtTarget(
+  before: readonly RootProjection[],
+  after: readonly RootProjection[],
+  agenda: string | undefined,
+  target: string | undefined,
+) {
+  const installed = after.flatMap((server) =>
+    visibleInstalledRoot(server)
+      .filter((card) => card.known && card.type === "agenda")
+      .map((card) => ({ id: card.instanceId, site: server.id })),
+  );
+  return installed.length === 1 &&
+    installed[0]!.id === agenda &&
+    (target === "new_remote"
+      ? !before.some((s) => s.id === installed[0]!.site)
+      : target === installed[0]!.site);
+}
 
 function open(reason: string) {
   return { reason, rows: null, leaders: [] };
@@ -369,6 +391,8 @@ export function preparePlanCompetition(
     centralDefense,
     earlyFort,
     scoreHorizon,
+    plannedHqDraw,
+    earlierAgenda,
   } = options;
   const roots = new Map<string, CorpTurnStep>();
   const windows: HoldWindows | undefined =
@@ -387,7 +411,9 @@ export function preparePlanCompetition(
     },
   };
   return {
-    ...(contestedInstall ? { contestedInstall: true as const } : {}),
+    ...(contestedInstall
+      ? { contestedInstall: earlierAgenda ? ("earlier" as const) : (true as const) }
+      : {}),
     ...(centralDefense ? { centralDefense: true as const } : {}),
     ...(earlyFort ? { earlyFort: earlyFortRefusal } : {}),
     ...(centralDefense || earlyFort ? { inspectIceSupply } : {}),
@@ -454,6 +480,24 @@ export function preparePlanCompetition(
         ...first,
         ...extra.map(({ option, outlook }) => ({ ...first[option]!, outlook })),
       ];
+      const earlier = earlierAgenda && v.own.clicks > 1 ? new Set<number>() : undefined;
+      if (earlier) {
+        for (const [k, offer] of offers.entries()) {
+          const sibling = extra[k - first.length];
+          const index = slots[sibling ? sibling.option : k]!;
+          const entry = entries[index]!;
+          const project = sourceFor(entry).domain.scoreProjects.find((p) =>
+            p.routeAssessment === "corp_contested_install_trial" &&
+            p.actionIds?.includes(entry.binding.action));
+          if (!project) continue;
+          const endpoint = windows!.get(offer.outlook!.after);
+          if (!endpoint?.complete ||
+              !soleAgendaAtTarget(v.servers, endpoint.projectedView.servers,
+                project.agendaInstanceId, project.serverId))
+            return { receipt: { basis: "turn", hidden, ...open("unbound_early_agenda") } };
+          earlier.add(index);
+        }
+      }
       const holding =
         hqHold && windows && discount !== undefined
           ? compareHolding(
@@ -525,6 +569,8 @@ export function preparePlanCompetition(
           throw Error("corp_competition:unbound_transfer");
         const site = options[index]!.site;
         const end = options[index]!.outlook!.after;
+        const early = earlier?.has(index);
+        const exact = early ? schedule : undefined;
         const window = move ? windows!.get(end) : undefined;
         // The transferred HQ card must itself be affordable and defended.
         // A more attractive agenda elsewhere cannot supply that receipt.
@@ -581,12 +627,39 @@ export function preparePlanCompetition(
           ...(development ? { development } : {}),
           ...(schedule ? { schedule } : {}),
           ...(hold ? { hold } : {}),
+          ...(early
+            ? {
+                protected: !!exact && exact.kind !== "none" && accessBound(exact) === 0,
+                ...(exact
+                  ? {
+                      contested: {
+                        next: exact.kind === "next",
+                        funded: exact.kind !== "none",
+                        theftWins:
+                          v.opponent.agendaPoints + exact.points >= v.agendaPointsToWin,
+                      },
+                    }
+                  : {}),
+              }
+            : {}),
           attack: options[index]!.outlook!.after.attack!,
           ...(central && centralDefense && (site === "hq" || site === "rd")
             ? { centralTarget: site }
             : {}),
         };
       });
+      const ranked = rankCorpPlans(
+        rows,
+        reference,
+        facts.context.pointsToWin - v.opponent.agendaPoints,
+        central && centralDefense ? options : undefined,
+      );
+      if (
+        plannedHqDraw &&
+        unconfirmedHqCover(ranked, reference, options, entries) &&
+        v.own.gripOrHq.some((card) => card.known && card.type === "agenda")
+      )
+        ranked.reason = "unconfirmed_hq_cover";
       return {
         receipt: {
           basis: priced.origin ? "delta" : "turn",
@@ -598,12 +671,7 @@ export function preparePlanCompetition(
           ...(priced.origin?.development
             ? { originDevelopment: priced.origin.development }
             : {}),
-          ...rankCorpPlans(
-            rows,
-            reference,
-            facts.context.pointsToWin - v.opponent.agendaPoints,
-            central && centralDefense ? options : undefined,
-          ),
+          ...ranked,
         },
         options,
         ...(extra.length && !hidden.length

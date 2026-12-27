@@ -127,7 +127,7 @@ export type CorpStrategyRequest = {
   earlyDefense?: true;
   defenseVariants?: true;
   /** Only the private competition may add a separately scheduled score offer. */
-  contestedInstall?: true;
+  contestedInstall?: true | "earlier";
   centralDefense?: true;
   earlyFort?: typeof import("../simulation/corp-early-fort").earlyFortRefusal;
   inspectIceSupply?: typeof import("../simulation/corp-ice-supply").inspectIceSupply;

@@ -58,6 +58,7 @@ const labels: Record<string, string> = {
   tie: "Gleichstand",
   increased_risk: "Erhöhtes Risiko verhindert den Wechsel",
   hq_transfer_unproved: "Wechsel aus HQ nicht abgesichert",
+  unconfirmed_hq_cover: "HQ-Vorteil bei geplantem Nachzug offen",
   unfunded: "Finanzierung nicht gesichert",
   limited: "Suchgrenze erreicht",
   single_known: "Weniger als zwei bewertbare Wege",

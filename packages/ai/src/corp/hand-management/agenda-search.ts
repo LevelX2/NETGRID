@@ -1,3 +1,4 @@
+import { corpGeneralCredits } from "../../plans/corp-credit-obligation";
 import type { AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import {
@@ -138,8 +139,7 @@ function evaluateSearch(
       (termBudget(input, own.credits).creditsAfter > central ||
         !drewThenSavedLastTurn(input, last)));
   const spendable =
-    own.credits -
-    (own.installRezOnlyCredits ?? 0) -
+    corpGeneralCredits(own) -
     central -
     (window?.rez ?? 0);
   if (!race && !prepared && spendable < 1)

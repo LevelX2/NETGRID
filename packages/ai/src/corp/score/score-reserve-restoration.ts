@@ -1,3 +1,4 @@
+import { corpGeneralCredits } from "../../plans/corp-credit-obligation";
 import type { AiDecisionInput, VisibleCard } from "@netgrid/shared";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
@@ -229,7 +230,7 @@ export function corpScoreRestoresRezReserveBeforeRunnerTurn(
     restrictedCredits > currentCredits
   )
     return false;
-  const generalCredits = currentCredits - restrictedCredits;
+  const generalCredits = corpGeneralCredits(input.playerView.own);
   return projects.some((project) => {
     const cost = project.sameTurnConversionResourceCost;
     if (

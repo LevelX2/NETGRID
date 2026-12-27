@@ -2,7 +2,7 @@ import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
-import { currentCorpCreditObligation } from "../../plans/corp-credit-obligation";
+import { corpGeneralCredits, currentCorpCreditObligation } from "../../plans/corp-credit-obligation";
 import type { ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
 import {
   exactCurrentChoiceAction,
@@ -92,7 +92,7 @@ export function startOverloadAdvanceScoreSignals(
     currentCorpCreditObligation(input) ?? 0,
     corpFundedCentralProtectionReserve(input),
   );
-  const free = f.view.own.credits - (f.view.own.installRezOnlyCredits ?? 0);
+  const free = corpGeneralCredits(f.view.own);
   const ranked = f.targets
     .flatMap((target) => {
       const { card, server } = target;
