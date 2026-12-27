@@ -8,13 +8,17 @@ import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
 import { PublicGamesPanel } from "./PublicGamesPanel";
 import type { PublicMatchEntry } from "../../lib/client-api";
+import type { AppLocale } from "../../i18n/locale";
 import type { PublicGamesSettings } from "./public-games-model";
 
 const matchId = "synthetic-finished-0123456789";
-const finished: PublicMatchEntry = {
-  matchId, replayAccess: "download", status: "finished", matchMode: "human_vs_human",
+const matchDefaults = {
+  matchMode: "human_vs_human",
   matchFormat: "single_game", cardPool: "originalset",
   createdAt: "2026-07-18T10:00:00Z", updatedAt: "2026-07-18T10:00:00Z",
+} as const;
+const finished: PublicMatchEntry = {
+  ...matchDefaults, matchId, replayAccess: "download", status: "finished",
   participantNames: { runner: "Ada", corp: "Grace" },
   result: {
     schemaVersion: "netgrid-match-result-v1", matchId, matchStatus: "finished",
@@ -27,14 +31,16 @@ const finished: PublicMatchEntry = {
   },
 };
 const open: PublicMatchEntry = {
-  ...finished, result: undefined, replayAccess: undefined, matchId: "open", status: "open",
+  ...matchDefaults, matchId: "open", status: "open",
+  participantNames: { corp: "Host" },
   hostDisplayName: "Host", hostSide: "corp", availableSide: "runner",
   lobbyOptions: { access: "pin", tags: ["leisurely", "beginner"] },
   lobbyRules: { rulesFormatId: "revised_constructed", playerClock: { mode: "none" },
     traceRulesProfile: "classic_blind", agendaPointsToWin: 7, preselectedDecks: false },
 };
 const active: PublicMatchEntry = {
-  ...finished, result: undefined, replayAccess: undefined, status: "active", matchId: "active",
+  ...matchDefaults, status: "active", matchId: "active",
+  participantNames: { runner: "Ada", corp: "Grace" },
 };
 type Node = DefaultTreeAdapterTypes.Node;
 type Element = DefaultTreeAdapterTypes.Element;
@@ -57,7 +63,7 @@ function render(
   matches: PublicMatchEntry[],
   settings: PublicGamesSettings = { kind: "all", filter: "all", collapsedStatuses: ["finished"] },
   rejoinableMatchIds: string[] = [],
-  locale = "de",
+  locale: AppLocale = "de",
   messages = de,
 ) {
   return elements(parseFragment(renderToStaticMarkup(createElement(IntlProvider, {
@@ -87,6 +93,7 @@ describe("grouped public games list", () => {
     expect(groups.map(node => attr(node, "aria-expanded"))).toEqual(["true", "true", "false"]);
     expect(groups.map(node => text(find(elements(node), "publicGamesCount")))).toEqual(["1", "1", "1"]);
     const control = groups[2];
+    if (!control) throw new Error("Missing finished games group");
     const list = nodes.find(node => attr(node, "id") === attr(control, "aria-controls"));
     expect(attr(list!, "hidden")).toBe("");
     expect(text(find(nodes.filter(node => attr(node, "data-testid") === "public-games-filter-all").flatMap(elements), "publicGamesCount"))).toBe("3");
@@ -141,7 +148,7 @@ describe("grouped public games list", () => {
     expect(links(render([{...active, spectatorsAllowed: false}]))).not.toContain("/spectate?matchId=active");
   });
 
-  it.each([{locale: "de", messages: de}, {locale: "en", messages: en}, {locale: "fr", messages: fr}])(
+  it.each([{locale: "de", messages: de}, {locale: "en", messages: en}, {locale: "fr", messages: fr}] as const)(
     "localizes the groups and details control in $locale", ({ locale, messages }) => {
       const nodes = render([open, active, finished], undefined, [], locale, messages);
       expect(text(find(nodes, "publicGamesGroupToggle"))).toContain(messages.Games.public.group.open);

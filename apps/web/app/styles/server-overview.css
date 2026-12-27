@@ -308,7 +308,13 @@
   }
 }
 
+.entryContent:has(> .serverOverviewGamesLayout) {
+  width: min(1640px, 100%);
+  grid-template-columns: minmax(0, 1fr);
+}
 .serverOverviewGamesLayout {
+  justify-self: stretch;
+  min-width: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(15rem, 26%);
   grid-template-areas: "players history" "games history";

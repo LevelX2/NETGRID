@@ -137,6 +137,13 @@ test("PIN before deck choice, matching standard decks and lobby reconnect", asyn
     await expect(card.locator(".publicGameOpenSummary")).toBeVisible();
     await expect(card.getByRole("button", { name: de.MatchStart.access.joinPin })).toBeVisible();
     expect(await card.evaluate((element) => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
+    const panel = guest.getByTestId("public-games-panel");
+    await expect(panel).toBeInViewport();
+    expect(await panel.evaluate((element) => {
+      const bounds = element.getBoundingClientRect();
+      return bounds.left >= 0 && bounds.right <= document.documentElement.clientWidth + 1 &&
+        element.scrollWidth <= element.clientWidth + 1;
+    })).toBe(true);
     await toggle.click();
     await expect(details).toBeVisible();
     await expect(details).toContainText(de.MatchStart.lobby.trace.classic);
