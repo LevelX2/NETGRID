@@ -52,6 +52,7 @@ test("Eine ungültige Account-Setauswahl gelangt nicht in den Seitenzustand", as
     playerClockMode: "none",
     playerClockMinutes: 15,
     playerClockGraceSeconds: 5,
+    playerClockGraceReset: "player_change",
   } satisfies AccountMatchStartPreferences;
   await page.route("**/api/account/match-start-preferences", (route) => {
     if (route.request().method() !== "GET") return route.continue();

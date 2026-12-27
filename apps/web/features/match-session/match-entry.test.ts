@@ -170,6 +170,7 @@ function setup(useAccount = false) {
     playerClockMode: "none",
     playerClockMinutes: 10,
     playerClockGraceSeconds: 5,
+    playerClockGraceReset: "action",
   } as const;
   const deckPairPayload = vi.fn(async () => deckPair);
   const options: Parameters<typeof matchEntry>[0] = {

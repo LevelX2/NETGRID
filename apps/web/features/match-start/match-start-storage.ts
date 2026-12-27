@@ -1,6 +1,8 @@
 import {
   isMatchVisibilityPreferences,
   type MatchVisibilityPreferences,
+  isPlayerClockGraceReset,
+  type PlayerClockGraceReset,
   isRulesFormatId,
   type RulesFormatId,
   isApiMatchCardPool,
@@ -47,6 +49,7 @@ export type MatchStartStorageSettings = {
   playerClockMode: MatchStartPlayerClockMode;
   playerClockMinutes: MatchStartPlayerClockMinutes;
   playerClockGraceSeconds: MatchStartPlayerClockGraceSeconds;
+  playerClockGraceReset: PlayerClockGraceReset;
   runnerDeckSource: MatchStartDeckSource;
   corpDeckSource: MatchStartDeckSource;
   participantBRunnerDeckSource: MatchStartDeckSource;
@@ -138,6 +141,8 @@ export function parseMatchStartSettingsFromStorage(
       next.playerClockMinutes = parsed.playerClockMinutes;
     if (isMatchStartPlayerClockGraceSeconds(parsed.playerClockGraceSeconds))
       next.playerClockGraceSeconds = parsed.playerClockGraceSeconds;
+    if (isPlayerClockGraceReset(parsed.playerClockGraceReset))
+      next.playerClockGraceReset = parsed.playerClockGraceReset;
     if (isMatchStartDeckSource(parsed.runnerDeckSource))
       next.runnerDeckSource = parsed.runnerDeckSource;
     if (isMatchStartDeckSource(parsed.corpDeckSource))

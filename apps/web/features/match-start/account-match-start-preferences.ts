@@ -18,7 +18,7 @@ import type {
   MatchStartPlayerClockMinutes,
   MatchStartPlayerClockMode,
 } from "../../app/match-start-storage";
-import type { MatchVisibilityPreferences, TraceRulesProfile } from "@netgrid/shared";
+import type { MatchVisibilityPreferences, PlayerClockGraceReset, TraceRulesProfile } from "@netgrid/shared";
 
 export function accountMatchStartPreferencesFromUi(input: {
   visibility: MatchVisibilityPreferences;
@@ -41,6 +41,7 @@ export function accountMatchStartPreferencesFromUi(input: {
   playerClockMode: MatchStartPlayerClockMode;
   playerClockMinutes: MatchStartPlayerClockMinutes;
   playerClockGraceSeconds: MatchStartPlayerClockGraceSeconds;
+  playerClockGraceReset: PlayerClockGraceReset;
   runnerDeckSource: DeckSlotSource;
   aiDecks?: NonNullable<AccountMatchStartPreferences["aiDecks"]>;
   corpDeckSource: DeckSlotSource;
@@ -81,6 +82,7 @@ export function accountMatchStartPreferencesFromUi(input: {
     playerClockMode: input.playerClockMode,
     playerClockMinutes: input.playerClockMinutes,
     playerClockGraceSeconds: input.playerClockGraceSeconds,
+    playerClockGraceReset: input.playerClockGraceReset,
     ...(runnerDeck ? { runnerDeck } : {}),
     ...(corpDeck ? { corpDeck } : {}),
     ...(input.aiDecks ? { aiDecks: input.aiDecks } : {}),

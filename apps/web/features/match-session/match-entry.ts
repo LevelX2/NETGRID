@@ -78,6 +78,7 @@ type EntryOptions = {
     | "playerClockMode"
     | "playerClockMinutes"
     | "playerClockGraceSeconds"
+    | "playerClockGraceReset"
     | "aiDeckPolicy"
     | "playMode"
     | "testSetupMode"
@@ -156,6 +157,7 @@ export function matchEntry({
     playerClockMode,
     playerClockMinutes,
     playerClockGraceSeconds,
+    playerClockGraceReset,
     aiDeckPolicyUsesPrimaryDeckSlots,
     aiDeckPolicy,
     playMode,
@@ -318,6 +320,7 @@ export function matchEntry({
                     mode: "player_clock",
                     startingTimeMs: playerClockMinutes * 60_000,
                     gracePeriodMs: playerClockGraceSeconds * 1000,
+                    graceReset: playerClockGraceReset,
                   }
                 : { mode: "none" },
           },
@@ -429,6 +432,7 @@ export function matchEntry({
                     playerClockMode,
                     playerClockMinutes,
                     playerClockGraceSeconds,
+                    playerClockGraceReset,
                   },
                 ),
           accountSession.csrfToken,

@@ -1,6 +1,6 @@
 "use client";
 import { ReplaySharingChoice, type ReplayChoice } from "./ReplaySharingChoice";
-import type { RulesFormatId } from "@netgrid/shared";
+import type { PlayerClockGraceReset, RulesFormatId } from "@netgrid/shared";
 
 import { ChevronDown, SlidersHorizontal } from "lucide-react";
 import { useId, type ReactNode } from "react";
@@ -56,6 +56,7 @@ export function MatchStartAdvancedOptions({
   playerClockMode,
   playerClockMinutes,
   playerClockGraceSeconds,
+  playerClockGraceReset,
   seed,
   canStartAiTrace,
   aiTraceStartMode,
@@ -80,6 +81,7 @@ export function MatchStartAdvancedOptions({
   onPlayerClockMode,
   onPlayerClockMinutes,
   onPlayerClockGraceSeconds,
+  onPlayerClockGraceReset,
   onSeed,
   onAiTraceStartMode,
   onTestSetupMode,
@@ -113,6 +115,7 @@ export function MatchStartAdvancedOptions({
   playerClockMode: MatchStartPlayerClockMode;
   playerClockMinutes: MatchStartPlayerClockMinutes;
   playerClockGraceSeconds: MatchStartPlayerClockGraceSeconds;
+  playerClockGraceReset: PlayerClockGraceReset;
   seed: string;
   canStartAiTrace: boolean;
   aiTraceStartMode: AiTraceStartMode;
@@ -137,6 +140,7 @@ export function MatchStartAdvancedOptions({
   onPlayerClockMode(mode: MatchStartPlayerClockMode): void;
   onPlayerClockMinutes(minutes: MatchStartPlayerClockMinutes): void;
   onPlayerClockGraceSeconds(seconds: MatchStartPlayerClockGraceSeconds): void;
+  onPlayerClockGraceReset(reset: PlayerClockGraceReset): void;
   onSeed(seed: string): void;
   onAiTraceStartMode(mode: AiTraceStartMode): void;
   onTestSetupMode(enabled: boolean): void;
@@ -155,6 +159,7 @@ export function MatchStartAdvancedOptions({
   const spectatorsHelp = useId();
   const countdownHelp = useId();
   const graceHelp = useId();
+  const resetHelp = useId();
   return (
     <details
       className="advancedMatchOptions"
@@ -339,7 +344,7 @@ export function MatchStartAdvancedOptions({
               </select>
             </label>
             <label className="advancedOptionHelp">
-              {t("gracePerDecision")}
+              {t("gracePeriod")}
               <select
                 aria-describedby={graceHelp}
                 value={playerClockGraceSeconds}
@@ -363,9 +368,38 @@ export function MatchStartAdvancedOptions({
                 id={graceHelp}
                 aria-hidden="true"
               >
-                {t("gracePerDecisionHelp")}
+                {t("gracePeriodHelp")}
               </span>
             </label>
+            {playerClockGraceSeconds > 0 && (
+              <label className="advancedOptionHelp">
+                {t("graceReset")}
+                <select
+                  aria-describedby={resetHelp}
+                  value={playerClockGraceReset}
+                  onChange={(event) =>
+                    onPlayerClockGraceReset(
+                      event.target.value as PlayerClockGraceReset,
+                    )
+                  }
+                >
+                  <option value="player_change">{t("onPlayerChange")}</option>
+                  <option value="action">{t("afterAction")}</option>
+                </select>
+                <span
+                  className="matchStartChoiceTooltip"
+                  role="tooltip"
+                  id={resetHelp}
+                  aria-hidden="true"
+                >
+                  {t(
+                    playerClockGraceReset === "action"
+                      ? "afterActionHelp"
+                      : "onPlayerChangeHelp",
+                  )}
+                </span>
+              </label>
+            )}
           </>
         ) : null}
       </div>

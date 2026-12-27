@@ -139,6 +139,8 @@ import {
   type ApiSeriesStatus,
   type ApiSidePayload,
   type ApiPlayerClockConfig,
+  type PlayerClockGraceReset,
+  DEFAULT_PLAYER_CLOCK_GRACE_RESET,
   type ApiPlayerClockSnapshot,
   type ApiPlayerClockUpdate,
   PLAYER_CLOCK_VISIBILITY_LEASE_MS,
@@ -447,6 +449,7 @@ export type PlayerClockState = PlayerClockBaseState &
         mode: "player_clock";
         startingTimeMs: number;
         gracePeriodMs: number;
+        graceReset: PlayerClockGraceReset;
         remainingMs: { runner: number; corp: number };
         expiredSide?: Side;
       }
@@ -8338,11 +8341,10 @@ export class MultiplayerService {
       return false;
     }
     const owner = currentDecision.side;
-    const key = this.playerClockActivityKey(
-      record.gameState,
-      owner,
-      currentDecision.legalActions,
-    );
+    const key =
+      clock.mode === "player_clock" && clock.graceReset === "player_change"
+        ? owner
+        : this.playerClockActivityKey(record.gameState, owner, currentDecision.legalActions);
     const usesVisibility = humanPlayerClockSide(record.match.mode) === owner;
     const visibilityExpired =
       usesVisibility &&
@@ -8550,6 +8552,7 @@ export class MultiplayerService {
       consumedMs: timeSpentFromBudget(clock.startingTimeMs, effectiveRemaining),
       startingTimeMs: clock.startingTimeMs,
       gracePeriodMs: clock.gracePeriodMs,
+      graceReset: clock.graceReset,
       ...activityProjection,
       ...(graceRemainingMs !== undefined ? { graceRemainingMs } : {}),
       ...(chargeableElapsedMs !== undefined ? { chargeableElapsedMs } : {}),
@@ -10015,7 +10018,8 @@ function normalizePlayerClockConfig(
     0,
     60_000,
   );
-  return { mode: "player_clock", startingTimeMs, gracePeriodMs };
+  const graceReset = config.graceReset ?? DEFAULT_PLAYER_CLOCK_GRACE_RESET;
+  return { mode: "player_clock", startingTimeMs, gracePeriodMs, graceReset };
 }
 
 function normalizeAiDecisionTraceMode(value: unknown): AiDecisionTraceMode {
@@ -10105,6 +10109,7 @@ function initialPlayerClockState(
     mode: "player_clock",
     startingTimeMs: config.startingTimeMs ?? 5 * 60_000,
     gracePeriodMs: config.gracePeriodMs ?? 10_000,
+    graceReset: config.graceReset ?? DEFAULT_PLAYER_CLOCK_GRACE_RESET,
     remainingMs: {
       runner: config.startingTimeMs ?? 5 * 60_000,
       corp: config.startingTimeMs ?? 5 * 60_000,

@@ -193,6 +193,12 @@ export type ApiGameResultReason =
 
 export type ApiPlayerClockMode = "none" | "player_clock";
 
+export type PlayerClockGraceReset = "player_change" | "action";
+export const DEFAULT_PLAYER_CLOCK_GRACE_RESET = "player_change";
+export function isPlayerClockGraceReset(value: unknown): value is PlayerClockGraceReset {
+  return value === "player_change" || value === "action";
+}
+
 export const PLAYER_CLOCK_VISIBILITY_RENEW_MS = 5_000;
 export const PLAYER_CLOCK_VISIBILITY_LEASE_MS = 15_000;
 
@@ -200,6 +206,7 @@ export type ApiPlayerClockConfig = {
   mode: ApiPlayerClockMode;
   startingTimeMs?: number;
   gracePeriodMs?: number;
+  graceReset?: PlayerClockGraceReset;
 };
 
 export type ApiPlayerClockSnapshot = {
@@ -212,6 +219,7 @@ export type ApiPlayerClockSnapshot = {
   consumedMs?: { runner: number; corp: number };
   startingTimeMs?: number;
   gracePeriodMs?: number;
+  graceReset?: PlayerClockGraceReset;
   decisionOwnerSide?: Side;
   activityStartedAtMs?: number;
   elapsedActivityMs?: number;

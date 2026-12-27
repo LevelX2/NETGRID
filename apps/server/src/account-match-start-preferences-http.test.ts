@@ -274,6 +274,7 @@ function preferencesFor(
     playerClockMode: "player_clock",
     playerClockMinutes: 20,
     playerClockGraceSeconds: 10,
+    playerClockGraceReset: "action",
     ...overrides,
   };
 }

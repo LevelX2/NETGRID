@@ -67,6 +67,7 @@ import {
   isLobbyOptions,
   isReplaySharing,
   isLobbyPin,
+  isPlayerClockGraceReset,
   isRulesFormatId,
 } from "@netgrid/shared";
 import {
@@ -6787,7 +6788,16 @@ async function routeHttp(
           nextSettings.traceRulesProfile = settings.traceRulesProfile;
         if (settings.playerClock && typeof settings.playerClock === "object") {
           const playerClock = settings.playerClock as Record<string, unknown>;
+          const { graceReset } = playerClock;
+          if (graceReset !== undefined && !isPlayerClockGraceReset(graceReset)) {
+            sendJson(response, 400, apiUserErrorPayload({
+              code: "bad_request",
+              diagnosticCode: "player_clock_grace_reset_invalid",
+            }));
+            return;
+          }
           nextSettings.playerClock = {
+            ...(graceReset !== undefined ? { graceReset } : {}),
             mode: playerClock.mode === "player_clock" ? "player_clock" : "none",
             ...(typeof playerClock.startingTimeMs === "number"
               ? { startingTimeMs: playerClock.startingTimeMs }

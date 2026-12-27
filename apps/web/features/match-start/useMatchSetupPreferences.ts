@@ -2,6 +2,7 @@
 import {
   DEFAULT_MATCH_VISIBILITY,
   DEFAULT_RULES_FORMAT,
+  DEFAULT_PLAYER_CLOCK_GRACE_RESET,
 } from "@netgrid/shared";
 import { WEB_AI_LEVELS } from "./match-setup-form";
 import { useMatchSetup } from "../match-start/useMatchSetup";
@@ -73,7 +74,9 @@ export function useMatchSetupPreferences({
     playerClockMinutes,
     setPlayerClockMinutes,
     playerClockGraceSeconds,
+    playerClockGraceReset,
     setPlayerClockGraceSeconds,
+    setPlayerClockGraceReset,
     setAiDeckPolicy,
     aiDecks,
     setAiDecks,
@@ -150,6 +153,7 @@ export function useMatchSetupPreferences({
       playerClockMode,
       playerClockMinutes,
       playerClockGraceSeconds,
+      playerClockGraceReset,
       ...WEB_AI_LEVELS,
       aiDeckPolicy,
       ...(aiDecks ? { aiDecks } : {}),
@@ -184,6 +188,7 @@ export function useMatchSetupPreferences({
     playerClockMode,
     playerClockMinutes,
     playerClockGraceSeconds,
+    playerClockGraceReset,
     aiDeckPolicy,
     aiDecks,
     testSetupMode,
@@ -224,6 +229,7 @@ export function useMatchSetupPreferences({
       playerClockMode,
       playerClockMinutes,
       playerClockGraceSeconds,
+      playerClockGraceReset,
       runnerDeckSource,
       corpDeckSource,
       selectedRunnerSnapshotId,
@@ -254,6 +260,7 @@ export function useMatchSetupPreferences({
     setPlayerClockMode("none");
     setPlayerClockMinutes(10);
     setPlayerClockGraceSeconds(10);
+    setPlayerClockGraceReset(DEFAULT_PLAYER_CLOCK_GRACE_RESET);
     setRunnerDeckSource("snapshot");
     setCorpDeckSource("snapshot");
     setSelectedRunnerSnapshotId(DEFAULT_RUNNER_SNAPSHOT_ID);
@@ -310,6 +317,7 @@ export function useMatchSetupPreferences({
     setPlayerClockMode(preferences.playerClockMode);
     setPlayerClockMinutes(preferences.playerClockMinutes);
     setPlayerClockGraceSeconds(preferences.playerClockGraceSeconds);
+    setPlayerClockGraceReset(preferences.playerClockGraceReset);
     applyAccountMatchStartDeckSelection("runner", preferences.runnerDeck);
     applyAccountMatchStartDeckSelection("corp", preferences.corpDeck);
   }

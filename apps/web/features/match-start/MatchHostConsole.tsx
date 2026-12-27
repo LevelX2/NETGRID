@@ -11,7 +11,7 @@ import {
 
 import { FullStorageWarning } from "../match-session/MatchInterruptionNotice";
 import type { ApiAccountMatchCapacity } from "@netgrid/shared";
-import type { RulesFormatId } from "@netgrid/shared";
+import type { PlayerClockGraceReset, RulesFormatId } from "@netgrid/shared";
 
 import {
   Bot,
@@ -119,6 +119,7 @@ export function MatchHostConsole({
   playerClockMode,
   playerClockMinutes,
   playerClockGraceSeconds,
+  playerClockGraceReset,
   preferencesLoading,
   preferencesLoadFailed,
   seed,
@@ -157,6 +158,7 @@ export function MatchHostConsole({
   onPlayerClockMode,
   onPlayerClockMinutes,
   onPlayerClockGraceSeconds,
+  onPlayerClockGraceReset,
   onSeed,
   onAiTraceStartMode,
   onTestSetupMode,
@@ -216,6 +218,7 @@ export function MatchHostConsole({
   playerClockMode: MatchStartPlayerClockMode;
   playerClockMinutes: MatchStartPlayerClockMinutes;
   playerClockGraceSeconds: MatchStartPlayerClockGraceSeconds;
+  playerClockGraceReset: PlayerClockGraceReset;
   preferencesLoading: boolean;
   preferencesLoadFailed: boolean;
   seed: string;
@@ -254,6 +257,7 @@ export function MatchHostConsole({
   onPlayerClockMode(mode: MatchStartPlayerClockMode): void;
   onPlayerClockMinutes(minutes: MatchStartPlayerClockMinutes): void;
   onPlayerClockGraceSeconds(seconds: MatchStartPlayerClockGraceSeconds): void;
+  onPlayerClockGraceReset(reset: PlayerClockGraceReset): void;
   onSeed(seed: string): void;
   onAiTraceStartMode(mode: AiTraceStartMode): void;
   onTestSetupMode(enabled: boolean): void;
@@ -630,6 +634,7 @@ export function MatchHostConsole({
             playerClockMode={playerClockMode}
             playerClockMinutes={playerClockMinutes}
             playerClockGraceSeconds={playerClockGraceSeconds}
+            playerClockGraceReset={playerClockGraceReset}
             seed={seed}
             canStartAiTrace={canStartAiTrace}
             aiTraceStartMode={aiTraceStartMode}
@@ -661,6 +666,7 @@ export function MatchHostConsole({
             onPlayerClockMode={onPlayerClockMode}
             onPlayerClockMinutes={onPlayerClockMinutes}
             onPlayerClockGraceSeconds={onPlayerClockGraceSeconds}
+            onPlayerClockGraceReset={onPlayerClockGraceReset}
             onSeed={onSeed}
             onAiTraceStartMode={onAiTraceStartMode}
             onTestSetupMode={onTestSetupMode}

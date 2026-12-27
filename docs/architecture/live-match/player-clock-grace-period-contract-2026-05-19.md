@@ -1,12 +1,12 @@
 # Spielerzeit mit Grundfrist
 
-Stand: 2026-05-19
+Stand: 2026-12-27
 Status: Produkt-, Server- und Engine-Vertrag für optionale private Spielerzeit
 Quelle: `docs/architecture/live-match/visible-match-timer-system-concept-2026-05-17.md`, `docs/architecture/live-match/timer-server-sync-contract-2026-05-17.md`
 
 ## Zweck
 
-Dieser Vertrag gibt ein optionales Spielerzeitmodell für private Matches frei. Beide Seiten können ein eigenes Zeitkonto erhalten. Jede neue zugewiesene Entscheidung bekommt zuerst eine kostenfreie Grundfrist. Nur die Zeit oberhalb dieser Grundfrist wird vom Zeitkonto der Seite abgezogen, die gerade entscheiden muss. Fällt ein aktiviertes Zeitkonto auf 0, endet die Partie regulär durch Zeitablauf und die Gegenseite gewinnt.
+Dieser Vertrag gibt ein optionales Spielerzeitmodell für private Matches frei. Beide Seiten können ein eigenes Zeitkonto erhalten. Standardmäßig beginnt die kostenfreie Grundfrist beim Wechsel der entscheidenden Seite. Alternativ kann sie nach jeder Spielaktion neu beginnen. Nur die Zeit oberhalb dieser Grundfrist wird vom Zeitkonto der Seite abgezogen, die gerade entscheiden muss. Fällt ein aktiviertes Zeitkonto auf 0, endet die Partie regulär durch Zeitablauf und die Gegenseite gewinnt.
 
 Das Modell ersetzt nicht den bestehenden UI-only-Timer. Es baut auf dessen Server-Snapshot-Idee auf, ergänzt aber erstmals eine regelwirksame Match-Lifecycle-Folge. Diese Folge ist nur aktiv, wenn beim Matchstart ausdrücklich Zeitbegrenzung gewählt wurde.
 
@@ -19,7 +19,7 @@ Erlaubte Modi:
 | Modus          | Wirkung                                                                                                                                                                                     |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `none`         | Keine Zeitbegrenzung, kein Abzug und keine Niederlage durch Zeitablauf. Die UI darf zusätzlich zur Matchlaufzeit die kumulierte verbrauchte Entscheidungszeit je Side hochzählend anzeigen. |
-| `player_clock` | Runner und Korp starten mit gleichem Zeitkonto und gleicher Grundfrist je Entscheidung.                                                                                                     |
+| `player_clock` | Runner und Korp starten mit gleichem Zeitkonto und gleicher Grundfrist und derselben Regel für ihre Erneuerung.                                                                                                     |
 
 Freigegebene Zeitkonto-Presets:
 
@@ -107,14 +107,12 @@ Nicht zeitbelastete Kontexte:
 - Serverbroadcasts, Timer-Snapshots und Reconnect-Token-Rotation,
 - bereits beendete Matches.
 
-Bei jeder neuen Aktivitätszuweisung startet die Grundfrist neu. Eine neue Aktivitätszuweisung liegt vor, wenn sich mindestens eines dieser Merkmale ändert:
+Bei der ersten Entscheidung jeder Partie beginnt die volle Grundfrist. Für beide Seiten gilt die beim Start gewählte Einstellung `graceReset`.
 
-- entscheidende Side,
-- `stateVersion`,
-- `timingPoint`,
-- PendingChoice-Identität,
-- relevanter Run-/Encounter-/Access-Kontext,
-- Match-Lifecycle von Lobby zu Spiel oder Spiel zu terminal.
+- **Bei Spielerwechsel** (`player_change`, Standard) teilen sich alle aufeinanderfolgenden Entscheidungen derselben Seite eine Grundfrist. Auch eine neue Phase oder Auswahl verlängert sie nicht. Sobald die Gegenseite entscheiden muss, beginnt deren volle Frist. Geht die Entscheidung zurück, beginnt erneut eine volle Frist, auch innerhalb desselben Zugs.
+- **Nach jeder Spielaktion** (`action`) beginnt für die nächste Entscheidung nach einer ausgeführten Aktion eine neue Grundfrist, auch für dieselbe Seite. Der Server unterscheidet die Entscheidungen über Spielversion, Seite, Phase, Timingpunkt, offene Auswahl und Aktionsangebot.
+
+Menüs, lokale Auswahlen, abgelehnte Aktionen und das erneute Abrufen des Spielstands erneuern die Frist in keinem Modus. Ungenutzte Sekunden werden nicht angespart.
 
 Abzug:
 
@@ -184,12 +182,14 @@ Der bestehende Timer-Snapshot-Vertrag wird additiv erweitert. Für `player_clock
 Pflichtfelder:
 
 ```ts
+export type PlayerClockGraceReset = "player_change" | "action";
 export type ApiPlayerClockMode = "none" | "player_clock";
 
 export type ApiPlayerClockConfig = {
   mode: ApiPlayerClockMode;
   startingTimeMs?: number;
   gracePeriodMs?: number;
+  graceReset?: PlayerClockGraceReset;
 };
 
 export type ApiPlayerClockSnapshot = {
@@ -202,6 +202,7 @@ export type ApiPlayerClockSnapshot = {
   consumedMs?: { runner: number; corp: number };
   startingTimeMs?: number;
   gracePeriodMs?: number;
+  graceReset?: PlayerClockGraceReset;
   decisionOwnerSide?: Side;
   activityStartedAtMs?: number;
   elapsedActivityMs?: number;
@@ -257,6 +258,7 @@ Matchstart:
 
 - Zeitbegrenzung aus/an klar anbieten.
 - Presets für Zeitkonto und Grundfrist sichtbar machen.
+- „Grundfrist erneuern“ nur bei aktiver Spielerzeit und positiver Grundfrist anzeigen. Gäste und Konten speichern die Wahl mit den Starteinstellungen. Lobby und Spieleliste zeigen die gewählte Regel bei positiver Grundfrist an.
 - Bei ausgeschalteter Zeitbegrenzung die Grundfristauswahl deaktivieren oder ausblenden.
 
 ## Chronik und Ergebnis
@@ -359,7 +361,7 @@ Der Umsetzungsslice muss injizierbare Serverzeit oder Fake-Timer nutzen. Tests d
 | PC-T004 | Decision Owner     | Zeit läuft für `decisionOwnerSide`, nicht pauschal für `activeSide`.                                       |
 | PC-T005 | Grace              | Entscheidung innerhalb der Grundfrist zieht 0 ms ab.                                                       |
 | PC-T006 | Charge             | Nach Grundfrist wird nur die Überschreitung abgezogen.                                                     |
-| PC-T007 | Activity Reset     | Neue Aktivitätszuweisung startet Grundfrist neu.                                                           |
+| PC-T007 | Activity Reset     | Eigene Folgeaktionen teilen die Frist nur bei `player_change`. Ein Seitenwechsel erneuert sie in beiden Modi.                                                           |
 | PC-T008 | Automatic Effects  | Automatische Effekte und reine Anzeigezeiten verbrauchen keine Spielerzeit.                                |
 | PC-T009 | Time Expired       | Zeitkonto 0 beendet das Match mit Gewinner Gegenseite und `time_expired`.                                  |
 | PC-T010 | Already Finished   | Bereits terminales Match erhält kein zweites Zeitablauf-Ende.                                              |

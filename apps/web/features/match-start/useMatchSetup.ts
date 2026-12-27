@@ -1,6 +1,8 @@
 "use client";
 import {
   DEFAULT_RULES_FORMAT,
+  DEFAULT_PLAYER_CLOCK_GRACE_RESET,
+  type PlayerClockGraceReset,
   type RulesFormatId,
   DEFAULT_MATCH_VISIBILITY,
   type MatchVisibilityPreferences,
@@ -103,6 +105,8 @@ export function useMatchSetup({
     useState<MatchStartPlayerClockMinutes>(10);
   const [playerClockGraceSeconds, setPlayerClockGraceSeconds] =
     useState<MatchStartPlayerClockGraceSeconds>(10);
+  const [playerClockGraceReset, setPlayerClockGraceReset] =
+    useState<PlayerClockGraceReset>(DEFAULT_PLAYER_CLOCK_GRACE_RESET);
   const [storedAiPolicy, setAiDeckPolicy] = useState<AiDeckPolicy>("selected");
   const [aiDecks, setAiDecks] = useState<AiDeckPair>();
   const aiDeckPolicy = matchAiDeckPolicy(playMode, storedAiPolicy, aiDecks);
@@ -285,6 +289,7 @@ export function useMatchSetup({
     setPlayerClockMode(settings.playerClockMode);
     setPlayerClockMinutes(settings.playerClockMinutes);
     setPlayerClockGraceSeconds(settings.playerClockGraceSeconds);
+    setPlayerClockGraceReset(settings.playerClockGraceReset);
     setRunnerDeckSource(settings.runnerDeckSource);
     setCorpDeckSource(settings.corpDeckSource);
     setParticipantBRunnerDeckSource(settings.participantBRunnerDeckSource);
@@ -412,7 +417,9 @@ export function useMatchSetup({
     playerClockMinutes,
     setPlayerClockMinutes,
     playerClockGraceSeconds,
+    playerClockGraceReset,
     setPlayerClockGraceSeconds,
+    setPlayerClockGraceReset,
     setAiDeckPolicy,
     aiDecks,
     setAiDecks,

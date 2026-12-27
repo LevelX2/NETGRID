@@ -592,6 +592,8 @@ export {
 export {
   ACCOUNT_MATCH_STATUSES,
   isAccountMatchStatus,
+  DEFAULT_PLAYER_CLOCK_GRACE_RESET,
+  isPlayerClockGraceReset,
   PLAYER_CLOCK_VISIBILITY_LEASE_MS,
   PLAYER_CLOCK_VISIBILITY_RENEW_MS,
   MATCH_LEAVE_CLOSE_CODE,
@@ -650,6 +652,7 @@ export type {
   ApiPendingUndoRequest,
   ApiPlayerIdentityKind,
   ApiPlayerClockConfig,
+  PlayerClockGraceReset,
   ApiPlayerClockMode,
   ApiPlayerClockSnapshot,
   ApiPlayerClockUpdate,

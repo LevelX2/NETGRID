@@ -7813,6 +7813,51 @@ describe("MVP 0.2 multiplayer service", () => {
     expect(advanceAfterForfeit.error.code).toBe("match_not_active");
   });
 
+  it.each([undefined, "action"] as const)(
+    "applies player clock grace across actions and handovers with reset %s",
+    async (graceReset) => {
+      let nowMs = Date.parse("2026-12-27T10:00:00Z");
+      const { service, matchId, corp, runner } = await joinedMatch(
+        "clock-reset",
+        {
+          playerClock: {
+            mode: "player_clock",
+            startingTimeMs: 120_000,
+            gracePeriodMs: 5_000,
+            ...(graceReset && { graceReset }),
+          },
+        },
+        { now: () => new Date(nowMs).toISOString() },
+      );
+      const before = await bootstrap(service, matchId, corp);
+      expect(before.playerClock).toMatchObject({
+        graceReset: graceReset ?? "player_change",
+        graceRemainingMs: 5_000,
+      });
+      nowMs += 3_000;
+      const draw = await submit(service, matchId, corp, (a) => a.type === "mandatory_draw", "draw");
+      expect(draw.actorPayload.playerClock).toMatchObject({
+        decisionOwnerSide: "corp",
+        graceRemainingMs: graceReset === "action" ? 5_000 : 2_000,
+      });
+      nowMs += 4_000;
+      const credit = await submit(service, matchId, corp, (a) => a.type === "gain_credit", "credit");
+      expect(credit.actorPayload.playerClock).toMatchObject({
+        decisionOwnerSide: "corp",
+        graceRemainingMs: graceReset === "action" ? 5_000 : 0,
+        remainingMs: { corp: graceReset === "action" ? 120_000 : 118_000 },
+      });
+      nowMs += 1_000;
+      await submit(service, matchId, corp, (a) => a.type === "end_turn", "end");
+      await resolveCorpDiscardIfPending(service, matchId, corp, "discard");
+      expect((await bootstrap(service, matchId, runner)).playerClock).toMatchObject({
+        decisionOwnerSide: "runner",
+        graceRemainingMs: 5_000,
+        remainingMs: { runner: 120_000, corp: graceReset === "action" ? 120_000 : 117_000 },
+      });
+    },
+  );
+
   it("tracks player clock grace, reconnect snapshots and terminal time expiry without changing Engine win state", async () => {
     const startMs = Date.parse("2026-05-19T08:00:00.000Z");
     let nowMs = startMs;
