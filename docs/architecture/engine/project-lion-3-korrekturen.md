@@ -425,6 +425,34 @@ SQLite sowie 18 Chronikfälle zu Kredit, Mateo, Umleitungen von Erträgen
 und ICE-Umleitungen. Die Typprüfung der acht beteiligten Dateien von
 den Ereignistypen bis zum Chronikpanel ergab keine Diagnose.
 
+## Nacharbeiten aus der Programmprüfung vom 27.12.2026
+
+Die Nachprüfung auf `51e5d93614` hat über die bisherigen Abnahmefälle
+hinaus ein Informationsleck bei legalen Aktionen und zwei Fehler bei
+beschädigten Kopien nachgewiesen. Die Nacharbeiten beginnen auf
+`a84b4b5358` mit der Korp-Vorschau. Es folgen die Prävention schlechter
+Publicity, die Rückkehr nach Erstschaden, die Tiefenmessung samt
+Replay-Abgrenzung und die unabhängige Schlussprüfung. Die Regelfrage zu
+Faked Hit bleibt beim [First-Blood-Beispiel](../deck-library/projekt-first-blood.md).
+
+### LION-29 – Vorschau und verdeckte Reaktionen
+
+Die [Zwillinge](../../../packages/engine/src/test-fixtures/corp-forecast-twins.ts)
+installieren aus derselben Eröffnung verdeckt 190 oder 198. Die Korp
+erhielt bei gleicher Sicht unterschiedliche Auskünfte über 518, 514
+und den Zugwechsel. Auch der Grund einer unvollständigen Prognose
+konnte die Abwehr verraten.
+
+Die Engine begrenzt die Prognose vor der möglichen privaten Reaktion.
+Die reale Antwort bleibt beim Runner. Die unabhängige Review erweiterte
+die Prüfung auf aktivierte Fähigkeiten, die Einkommensvariante von
+727 und einen öffentlichen Tag-Marker beim nächsten Runner-Zugbeginn.
+Die [Wissensgrenze](hidden-information-architecture.md#korp-vorschau-vor-einer-verdeckten-reaktion)
+gilt auch für Maestro und das indirekt prognostizierte Zugende.
+Neun Engine-Fälle, zwei KI-Fälle und die Typprüfung der vier Dateien
+bestanden. Die Gegenprobe aus der Programmprüfung bestätigte sechs
+identische Korp-Sichten und vier Replays. Nachprüfung freigegeben.
+
 ## Startprompt für einen neuen Chat
 
 ```text

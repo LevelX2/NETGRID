@@ -1,3 +1,4 @@
+import { forecastTwins, traceTagAtTurnExit } from "../../../engine/src/test-fixtures/corp-forecast-twins";
 import {
   applyAction,
   applyRandomizedIceInstallSelection,
@@ -256,3 +257,27 @@ it("distinguishes entering Runner turn end from the final pass with an unpayable
     releaseAiMatchRuntime(s.matchId);
   }
 });
+
+it.each([545, 1007] as const)(
+  "LION-29 gives identical complete planning inputs before a hidden defense is used (%i)",
+  (asset) => {
+    const { left, right } = forecastTwins(asset);
+    for (const key of ["before", "passed", "final"] as const) {
+      function input(state: GameState) {
+        releaseAiMatchRuntime(state.matchId);
+        return structuredClone(nativeInput(state, "corp"));
+      }
+      const a = input(left[key]),
+        b = input(right[key]);
+      expect(
+        a.legalActions.some((x) => x.payload?.corpActionRiskProjectionJson),
+      ).toBe(true);
+      expect(a).toEqual(b);
+      if (key === "before")
+        expect(input(traceTagAtTurnExit(left.before))).toEqual(
+          input(traceTagAtTurnExit(right.before)),
+        );
+    }
+    releaseAiMatchRuntime(left.before.matchId);
+  },
+);
