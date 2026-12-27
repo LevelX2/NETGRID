@@ -318,13 +318,21 @@ describe("Corp tactical plan modules", () => {
 
     expect(plans).toHaveLength(2);
     expect(
-      plans.map((proposal) => {
-        const instance = instantiatePlanProposal(proposal, 10);
-        return module
-          .materialize(instance, {} as never, corpContext)
-          .candidates.map((entry) => entry.candidate.actionId);
-      }),
-    ).toEqual([["install-a"], ["install-b"]]);
+      Object.fromEntries(
+        plans.map((proposal) => {
+          const instance = instantiatePlanProposal(proposal, 10);
+          return [
+            proposal.dedupeKey,
+            module
+              .materialize(instance, {} as never, corpContext)
+              .candidates.map((entry) => entry.candidate.actionId),
+          ];
+        }),
+      ),
+    ).toEqual({
+      "ambush:ambush-a": ["install-a"],
+      "ambush:ambush-b": ["install-b"],
+    });
   });
 
   it("materializes recycling from the recycler source to the exact Ambush target", () => {
@@ -623,18 +631,24 @@ describe("Corp tactical plan modules", () => {
     });
     const proposals = module.discover(moduleContext);
 
-    expect(proposals.map((proposal) => proposal.dedupeKey)).toEqual([
+    expect(proposals.map((proposal) => proposal.dedupeKey).sort()).toEqual([
       "bound-card-support",
       "resolve-hq-overflow:corp:1",
     ]);
-    expect(proposals[0]).toMatchObject({
+    const boundSupport = proposals.find(
+      (proposal) => proposal.dedupeKey === "bound-card-support",
+    )!;
+    const overflow = proposals.find(
+      (proposal) => proposal.dedupeKey === "resolve-hq-overflow:corp:1",
+    )!;
+    expect(boundSupport).toMatchObject({
       persistencePolicy: "flexible_support",
       moduleId: "corp.hand_and_agenda_management",
       parentInstanceId,
       parentNeedId: "score-setup:agenda:score-support",
       target: { kind: "card", id: String(develop.sourceDefinitionId) },
     });
-    const support = instantiatePlanProposal(proposals[0]!, 10);
+    const support = instantiatePlanProposal(boundSupport, 10);
     const materialized = module.materialize(support, {} as never, moduleContext);
     expect(materialized.step.capability).toMatchObject({
       capabilityId: "develop_card",
@@ -642,11 +656,11 @@ describe("Corp tactical plan modules", () => {
     });
     expect(materialized.candidates.map((entry) => entry.candidate.actionId))
       .toEqual([develop.actionId]);
-    expect(proposals[1]).toMatchObject({
+    expect(overflow).toMatchObject({
       persistencePolicy: "sticky_goal",
     });
-    expect(proposals[1]).not.toHaveProperty("parentInstanceId");
-    expect(proposals[1]).not.toHaveProperty("parentNeedId");
+    expect(overflow).not.toHaveProperty("parentInstanceId");
+    expect(overflow).not.toHaveProperty("parentNeedId");
   });
 
   it("leaves an unneeded purge ownerless so coverage failure is visible", () => {

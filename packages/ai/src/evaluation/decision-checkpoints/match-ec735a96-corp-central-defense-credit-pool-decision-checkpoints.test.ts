@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
 
 import rdInstallJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-ec735a96-01-rd-ice-with-unbound-credit-pool-d23.json";
 import hqRezJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-ec735a96-02-rez-filter-with-unbound-credit-pool-d28.json";
@@ -76,7 +75,9 @@ function expectKnownDefenseSearch(checkpoint: AiDecisionCheckpointV1): void {
         (action) =>
           action.type === "install_card" &&
           action.payload?.serverId === "rd" &&
-          referencesDefaultDeckCard(action.source, 480),
+          result.input.playerView.own.gripOrHq.some(
+            (card) => card.instanceId === action.source && card.definitionId === 480,
+          ),
       )
       .map((action) => action.actionId),
   );

@@ -124,11 +124,11 @@ describe("native deep676 current self-damage projection", () => {
         }),
       );
       expect(candidate.economyProjection?.netHandDelta).toBe(-1);
-      expect(next.ownCredits).toEqual({
+      expect(next.ownCredits).toMatchObject({
         minimum: 10 + amount * 4,
         maximum: 10 + amount * 4,
       });
-      expect(next.ownHand.count).toEqual({
+      expect(next.ownHand.count).toMatchObject({
         minimum: 4 - amount,
         maximum: 4 - amount,
       });

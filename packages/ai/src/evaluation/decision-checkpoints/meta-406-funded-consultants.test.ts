@@ -1,5 +1,4 @@
 import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
-import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
 import { expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
@@ -18,6 +17,18 @@ const checkpoint = readCompactReplay(
   ),
 );
 
+function accountsOffer(input: typeof checkpoint.input) {
+  const offers = input.legalActions.filter(
+    (action) =>
+      action.type === "play_operation" &&
+      input.playerView.own.gripOrHq.some(
+        (card) => card.instanceId === action.source && card.definitionId === 493,
+      ),
+  );
+  expect(offers).toHaveLength(1);
+  return offers[0]!;
+}
+
 it("SP-301 funds the exact Accounts → Tycho → Consultants terminal score through Economy support", () => {
   const { input, runtime } = structuredClone(checkpoint);
   resetResidentPlanPortfolioMemory();
@@ -26,9 +37,7 @@ it("SP-301 funds the exact Accounts → Tycho → Consultants terminal score thr
     input.ownDeckSnapshot!.deckSnapshotId,
     runtime,
   );
-  const funding = input.legalActions.find((a) =>
-    referencesDefaultDeckCard(a.source, 493),
-  )!;
+  const funding = accountsOffer(input);
   const decision = chooseAiAction(input);
   expect(decision.actionId).toBe(funding.actionId);
   const plan = decision.decisionDebug?.planFirstDecision;
@@ -56,9 +65,7 @@ it.each([
   "contingent",
 ])("certifies only executable burst funding: %s", (variant) => {
   const input = structuredClone(checkpoint.input);
-  const action = input.legalActions.find((a) =>
-    referencesDefaultDeckCard(a.source, 493),
-  )!;
+  const action = accountsOffer(input);
   if (variant === "insufficient_clicks") input.playerView.own.clicks = 2;
   if (variant === "unaffordable_upfront") input.playerView.own.credits = 4;
   if (variant === "missing_gain") delete action.payload!.gainCreditsAmount;

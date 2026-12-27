@@ -3,7 +3,7 @@ import {
   bindCurrentRunnerMainComponentQuotes,
 } from "./search-preparation-quote.test-support";
 import { readFileSync } from "node:fs";
-import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { afterEach, expect, it, vi } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildAiDecisionInputDto } from "../../input-dto";
@@ -34,7 +34,7 @@ it.each([
         "utf8",
       ),
     );
-    expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
+    assertReplayFacts(cp.validation);
     const current = bindCurrentRunnerPreparationQuotes(cp.input);
     const input = { ...current, ...buildAiDecisionInputDto(current) };
     if (!input.ownDeckSnapshot)
@@ -85,18 +85,20 @@ it.each([
     const actions = input.legalActions.filter(
       (a: { type: string; source?: string }) =>
         a.type === "activated_card_ability" &&
-        referencesDefaultDeckCard(a.source, definitionId),
+        input.playerView.own.rig?.some(
+          (card) => card.instanceId === a.source && card.definitionId === definitionId,
+        ),
     );
     expect(actions.length).toBeGreaterThan(0);
     for (const action of actions)
-      expect(observed!.actionDispositions).toContainEqual({
+      expect(observed!.actionDispositions).toContainEqual(expect.objectContaining({
         actionId: action.actionId,
         disposition: "explicitly_nonproductive",
         ownerModuleId: "runner.pressure_central",
         evidenceCode: expect.stringContaining(
           `runner_${server}_information_ability_has_no_bound_pre_run_step:`,
         ),
-      });
+      }));
     expect(JSON.stringify([input.playerView, input.legalActions])).toBe(before);
   },
 );

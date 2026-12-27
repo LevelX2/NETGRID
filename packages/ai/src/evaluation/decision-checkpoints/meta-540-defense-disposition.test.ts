@@ -1,3 +1,4 @@
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { expect, it } from "vitest";
 import checkpoint from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-540-r1-g38-d98-defense-disposition.json";
 import engineActions from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-540-r1-g38-d98-engine-legal-actions.json";
@@ -20,7 +21,7 @@ import {
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
 
 it("uses the captured Prep-only credit pool for an otherwise unaffordable tag-clear event", () => {
-  expect(Object.values(checkpoint.validation).every(Boolean)).toBe(true);
+  assertReplayFacts(checkpoint.validation);
   const { input, runtime } = structuredClone(checkpoint) as unknown as {
     input: AiDecisionInputWithDeckCapabilities;
     runtime: AiRuntimeCheckpointV1;

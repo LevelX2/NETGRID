@@ -62,7 +62,11 @@ it("allocates the fully funded HQ stop before ordinary empty-remote prebuild in 
     structuredClone(checkpoint.runtime) as unknown as AiRuntimeCheckpointV1,
   );
   const decision = chooseAiAction(input);
-  expect(decision.actionId).toBe(hq.actionIds![0]);
+  const wall = input.playerView.own.gripOrHq.find((card) => card.definitionId === 450)!;
+  expect(input.legalActions.find((a) => a.actionId === decision.actionId)).toMatchObject({
+    type: "install_card", source: wall.instanceId, payload: { serverId: "hq" },
+    expiresAtStateVersion: input.playerView.stateVersion,
+  });
   expect(decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
     expectedPlanId("corp.defend_servers", "server-defense-portfolio"),
   );

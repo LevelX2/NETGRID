@@ -1,3 +1,4 @@
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
@@ -17,7 +18,7 @@ it("executes the exact bound funding provider before the currently unfunded urge
       "utf8",
     ),
   );
-  expect(Object.values(capture.validation).every((v) => v === true)).toBe(true);
+  assertReplayFacts(capture.validation);
   const input = capture.input as AiDecisionInputWithDeckCapabilities;
   // The native eight-credit state already covers the current five-credit
   // deckout milestone. Keep this provider test genuinely underfunded.

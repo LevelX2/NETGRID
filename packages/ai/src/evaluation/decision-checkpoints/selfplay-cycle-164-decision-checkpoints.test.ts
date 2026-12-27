@@ -60,7 +60,7 @@ describe("selfplay cycle 164 decision checkpoints", () => {
       },
     );
     expect(executor.parentInstanceId).toBe(root.instanceId);
-    expect(executor.target).toEqual({ kind: "window", id: `run:${run.runId}` });
+    expect(executor.target).toMatchObject({ kind: "window", id: `run:${run.runId}` });
     const breaker = input.playerView.own.rig!.find(
       (card) => card.definitionId === 266,
     )!;

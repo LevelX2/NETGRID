@@ -108,13 +108,15 @@ describe("ReplayDecisionCaseExtraction", () => {
     expect(report.productiveUseAllowed).toBe(false);
     expect(report.noRuntimeEffect).toBe(true);
     expect(report.redactionStatus).toBe("passed");
-    expect(report.cases[0]?.split).toBe("discovery");
-    expect(report.cases[1]?.split).toBe("holdout");
-    expect(report.cases[0]?.observables.facts).toContain("[redacted]");
-    expect(report.cases[0]?.observables.rankedAlternatives[1]?.summary).toBe(
+    const discovery = report.cases.find((entry) => entry.source.matchId === "match_00ff5d28ba6a855e");
+    const holdout = report.cases.find((entry) => entry.source.matchId === "match_6812fb0eff800ba2");
+    expect(discovery?.split).toBe("discovery");
+    expect(holdout?.split).toBe("holdout");
+    expect(discovery?.observables.facts).toContain("[redacted]");
+    expect(discovery?.observables.rankedAlternatives[1]?.summary).toBe(
       "[redacted]",
     );
-    expect(report.cases[0]?.observables.actionAlternatives).toEqual([
+    expect(discovery?.observables.actionAlternatives).toEqual([
       {
         rank: 1,
         actionType: "start_run",

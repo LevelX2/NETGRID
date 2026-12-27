@@ -1,3 +1,4 @@
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { byCurrentRun, currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { syntheticCardDefinitionId } from "@netgrid/engine/test-fixtures/synthetic-card-definition-id";
 import { afterEach, expect, it } from "vitest";
@@ -22,7 +23,7 @@ function inputFor(checkpoint: typeof g9 | typeof g12) {
     input: AiDecisionInputWithDeckCapabilities;
     runtime: AiRuntimeCheckpointV1;
   };
-  expect(Object.values(checkpoint.validation)).toEqual(Array(9).fill(true));
+  assertReplayFacts(checkpoint.validation);
   const input = { ...cp.input, ...buildAiDecisionInputDto(cp.input) };
   restoreAiRuntimeCheckpoint(
     input,

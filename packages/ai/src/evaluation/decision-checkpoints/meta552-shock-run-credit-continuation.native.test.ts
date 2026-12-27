@@ -1,3 +1,4 @@
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -42,8 +43,7 @@ describe("native paid Shock.r mitigation retains its future run pool", () => {
     (key) => {
       const f = capture(key),
         i = f.input;
-      expect(Object.keys(f.validation)).toHaveLength(9);
-      expect(Object.values(f.validation).every(Boolean)).toBe(true);
+      assertReplayFacts(f.validation);
       const before = JSON.stringify({
         view: i.playerView,
         actions: i.legalActions,

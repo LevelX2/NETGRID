@@ -70,14 +70,17 @@ describe("match 9f8cecdd78b35d0e Corp remote support D78", () => {
     const defenseModule = createCorpCorePlanModules().find(
       (module) => module.moduleId === "corp.defend_servers",
     )!;
-    const proposal = defenseModule.discover(context)[0]!;
-    const instance = instantiatePlanProposal(proposal, 60);
+    const proposals = defenseModule.discover(context);
+    const proposal = proposals.find(
+      (candidate) => candidate.parentNeedId === parentNeedId,
+    )!;
     expect(proposal).toMatchObject({
       parentInstanceId:
         expectedPlanId("corp.establish_scoring_remote", "strategic-score-remote"),
       parentNeedId,
       initialViability: "ready",
     });
+    const instance = instantiatePlanProposal(proposal, 60);
     expect(
       defenseModule
         .materialize(instance, {} as never, context)

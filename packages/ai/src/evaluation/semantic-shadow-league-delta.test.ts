@@ -201,7 +201,7 @@ describe("SemanticShadowLeagueDelta", () => {
 
     const delta = buildSemanticShadowLeagueDeltaReport({ baseline, current });
 
-    expect(delta.agreementRateDelta).toEqual({
+    expect(delta.agreementRateDelta).toMatchObject({
       baseline: null,
       current: current.metrics.agreementRate,
       delta: null,

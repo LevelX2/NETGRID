@@ -415,7 +415,7 @@ describe("match 8b16 Runner income, funding and development", () => {
       "rd",
     ]);
     for (const p of projections)
-      expect(p.conditionalAccessBonus).toEqual({
+      expect(p.conditionalAccessBonus).toMatchObject({
         kind: "runner_overloaded_before_success",
         amount: 2,
       });

@@ -1,3 +1,4 @@
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { expectBoundTerminalCashPreparation } from "../../test-fixtures/terminal-remote-liquidity.test-support";
 import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
@@ -51,9 +52,7 @@ function replay(
       "utf8",
     ),
   );
-  expect(Object.values(cp.validation).every((value) => value === true)).toBe(
-    true,
-  );
+  assertReplayFacts(cp.validation);
   let input = { ...cp.input, ...buildAiDecisionInputDto(cp.input) };
   if (currentRuleCountermodel) {
     // The stored snapshot predates the quantity-preserving DTO. Keep it

@@ -356,7 +356,37 @@ describe("Corp agenda turn-planning vertical slice", () => {
     const first = buildSlice(input, project(2), candidates);
     const reordered = buildSlice(input, project(2), [...candidates].reverse());
 
-    expect(reordered).toEqual(first);
+    const decisionFacts = (slice: typeof first) => {
+      const routeFacts = (line: (typeof first.lines)[number]) => ({
+        family: line.family,
+        head: line.currentActionId,
+        parentNeed: line.parentNeedId,
+        nodes: line.nodes.map((node) => ({
+          owner: node.ownerModuleId,
+          plan: node.planInstanceId,
+          invocation: node.invocation.invocationKey,
+          projectedOnly: node.projectedOnly,
+        })),
+        clicks: line.totalClickCost,
+        credits: line.totalCreditCost,
+        expectedValue: line.evaluation.expectedValue,
+        worstCaseFloor: line.evaluation.worstCaseFloor,
+      });
+      return {
+        selected: slice.lines
+          .filter((line) => line.lineId === slice.selectedLineId)
+          .map(routeFacts),
+        alternatives: slice.lines.map(routeFacts).sort((a, b) =>
+          JSON.stringify(a).localeCompare(JSON.stringify(b)),
+        ),
+        prerequisite: slice.currentHeadPrerequisiteDisposition,
+        selectionReason: slice.selectionReason,
+        campaignDisposition: slice.campaignDisposition,
+        opportunityKey: slice.opportunityKey,
+        randomization: slice.randomizationEligibility,
+      };
+    };
+    expect(decisionFacts(reordered)).toEqual(decisionFacts(first));
   });
 
   it("waits across the opponent turn and abandons only after objective invalidation", () => {

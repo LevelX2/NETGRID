@@ -259,10 +259,10 @@ describe("type-bound prevention development", () => {
       )?.currentNeed,
     ).toBe("none");
     expect(
-      runnerEffectsDamagePreventionTypes(AI_HINTS_BY_CARD.get(240)?.effects),
+      runnerEffectsDamagePreventionTypes(AI_HINTS_BY_CARD.get(240)?.effects).sort(),
     ).toEqual(["core", "net"]);
     expect(
-      runnerEffectsDamagePreventionTypes(AI_HINTS_BY_CARD.get(676)?.effects),
+      runnerEffectsDamagePreventionTypes(AI_HINTS_BY_CARD.get(676)?.effects).sort(),
     ).toEqual(["meat", "net"]);
     for (const hint of AI_HINTS_BY_CARD.values())
       expect(() =>

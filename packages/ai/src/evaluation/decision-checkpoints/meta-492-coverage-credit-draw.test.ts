@@ -1,6 +1,5 @@
 import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { currentRunnerResourceModel } from "../../test-fixtures/current-runner-resource-model.test-support";
-import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
 import { expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
@@ -23,7 +22,9 @@ it("uses the current hybrid draw route under the original missing-Codegate Cover
   const hybrid = c.input.legalActions.find(
     (a) =>
       a.type === "activated_card_ability" &&
-      referencesDefaultDeckCard(a.source, 391),
+      c.input.playerView.own.rig!.some(
+        (card) => card.instanceId === a.source && card.definitionId === 391,
+      ),
   )!;
   expect(hybrid).toBeDefined();
   const before = JSON.stringify(c.input);

@@ -1,3 +1,4 @@
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
@@ -29,11 +30,19 @@ function checkpoint() {
     runtime: AiRuntimeCheckpointV1;
     validation: Record<string, boolean>;
   };
-  expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
+  assertReplayFacts(cp.validation);
   return {
     input: { ...cp.input, ...buildAiDecisionInputDto(cp.input) },
     runtime: cp.runtime,
   };
+}
+
+function requiredBidOption(input: AiDecisionInputWithDeckCapabilities) {
+  const options = input.playerView.pendingChoice!.options.filter(
+    (option) => option.value === 2 && option.selectable !== false,
+  );
+  expect(options).toHaveLength(1);
+  return options[0]!.id;
 }
 
 describe("pairing 474: open Trace base strength is already funded", () => {
@@ -63,7 +72,7 @@ describe("pairing 474: open Trace base strength is already funded", () => {
         input.playerView.pendingChoice!,
         context,
       ),
-    ).toBe("bid_2");
+    ).toBe(requiredBidOption(input));
   });
 
   it("keeps the original current Choice, action, root and mandatory executor", () => {
@@ -80,13 +89,13 @@ describe("pairing 474: open Trace base strength is already funded", () => {
       timeoutUsed: false,
       selectedChoices: {
         choiceId: input.playerView.pendingChoice!.choiceId,
-        selectedOptionIds: ["bid_2"],
+        selectedOptionIds: [requiredBidOption(input)],
       },
     });
     expect(input.legalActions[0]!.expiresAtStateVersion).toBe(249);
     expect(
       input.playerView.pendingChoice!.options.some(
-        (o) => o.id === "bid_2" && o.value === 2,
+        (o) => o.id === requiredBidOption(input) && o.value === 2,
       ),
     ).toBe(true);
     const plan = decision.decisionDebug!.planFirstDecision!;

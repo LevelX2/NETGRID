@@ -77,10 +77,13 @@ it("D7 yields after the first nonterminal Coverage draw to a held economic actio
 
 it("D12 converts the successful unprotected run into affordable recurring-income denial", () => {
   const { input, action, plan } = decide(12);
+  expect(input.playerView.run!.accessedCard).toMatchObject({
+    definitionId: 706,
+    instanceId: action.source,
+  });
   expect(input.playerView.own.credits).toBe(5);
   expect(action).toMatchObject({
     type: "trash_accessed_card",
-    source: "c4d2",
     costs: [{ credits: 3 }],
   });
   expect(plan.selectedPlan!.moduleId).toBe("runner.convert_run_window");

@@ -73,7 +73,7 @@ describe("Corp turn planning coverage", () => {
     expect(() =>
       assertCorpTurnPlanningModuleRegistry(registered),
     ).not.toThrow();
-    expect(CORP_TURN_PLANNING_MODULE_COVERAGE).toHaveLength(10);
+    expect(CORP_TURN_PLANNING_MODULE_COVERAGE).toHaveLength(registered.length);
     expect(
       CORP_TURN_PLANNING_MODULE_COVERAGE.map((entry) => entry.moduleId).sort(),
     ).toEqual([...registered].sort());
