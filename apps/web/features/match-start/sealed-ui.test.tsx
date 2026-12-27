@@ -20,6 +20,7 @@ import {
   registerSealedDraft,
   saveSealedDraft,
 } from "./sealed-client";
+import { initialDeckLibraryFilters } from "../decks/deck-library-filters";
 import { SealedDeckEditor } from "../decks/SealedDeckEditor";
 import type { CatalogDeckCard } from "../catalog/catalog-types";
 
@@ -190,8 +191,8 @@ describe("Sealed preparation UI", () => {
     );
     expect(html).toContain("OwnAgendaExample");
     expect(html).not.toContain("ForeignAgendaShouldNotRender");
-    expect(html).toContain("2 / 2 in pool");
-    expect(html).toContain("Booster 1, Vital 1");
+    expect(html).toContain("2 of 2");
+    expect(html).toContain("Origin: Booster 1, Vital 1");
     expect(html).toContain("Private deck");
     expect(html).toContain("Walls 0, Code Gates 0, Sentries 0");
     expect(html).toContain('data-testid="sealed-register"');
@@ -357,4 +358,127 @@ it("does not render a pool or editor before the authoritative synchronous start,
   expect(fixed).toContain(en.Sealed.postponeSeries);
   expect(fixed).not.toContain(en.Decks.editor.newCorpDeck);
   expect(fixed).not.toContain("OwnAgendaExample");
+});
+
+describe("S6 one registration and adjacent own-deck feedback", () => {
+  const runnerCard: CatalogDeckCard = {
+    ...ownCard,
+    side: "runner",
+    type: "program",
+    catalogCardId: 7,
+    title: "OwnRunnerProgram",
+  };
+  const settings = {
+    timing: "async",
+    initialMinutes: 30,
+    deckChange: true,
+    betweenMinutes: 10,
+    allowFallback: false,
+    matchFormat: "rules_match",
+  } as const;
+  function sample(
+    side: "corp" | "runner",
+    quantity: number,
+    owned: number,
+    frozen = false,
+  ): SealedSessionView {
+    const card = side === "corp" ? ownCard : runnerCard;
+    return {
+      ...pool,
+      initialSide: side,
+      requiredSides: [side],
+      possession: [{ cardId: card.catalogCardId, quantity: owned }],
+      boosterCards: [],
+      vitalPack: null,
+      diagnostics: {
+        ...pool.diagnostics,
+        corpCards: side === "corp" ? owned : 0,
+        runnerCards: side === "runner" ? owned : 0,
+        missingRequiredDeck: false,
+      },
+      drafts: [
+        {
+          ...pool.drafts[0]!,
+          deck: {
+            ...pool.drafts[0]!.deck,
+            side,
+            cards: [{ cardId: card.catalogCardId, quantity }],
+            validationStatus: quantity >= 45 ? "valid" : "invalid",
+          },
+        },
+      ],
+      status: frozen ? "registered" : "building",
+      registrations: frozen
+        ? [{ side, draftId: "private-draft", draftVersion: 1 }]
+        : [],
+      build: {
+        settings,
+        phase: "initial",
+        state: frozen ? "frozen" : "building",
+        poolVisible: true,
+        ownReady: frozen,
+        ownStarted: true,
+        selectedDrafts: [],
+      },
+    };
+  }
+  function renderEditor(view: SealedSessionView, mode: "list" | "table") {
+    return renderToStaticMarkup(
+      <IntlProvider locale="en" messages={en} timeZone="UTC">
+        <SealedDeckEditor
+          initial={view}
+          workspaceState={{
+            mode,
+            selectedId: "private-draft",
+            filters: initialDeckLibraryFilters(),
+          }}
+          onCopyToPersonal={vi.fn()}
+          csrf="synthetic"
+          playableCards={[ownCard, runnerCard, foreignCard]}
+          cardDetailsById={{ 404: ownCard, 7: runnerCard, 405: foreignCard }}
+          catalogStatus="ready"
+          onRetryCatalog={vi.fn()}
+          onReturn={vi.fn()}
+        />
+      </IntlProvider>,
+    );
+  }
+  it.each(["list", "table"] as const)(
+    "shows exactly one registration with local runner and corp deficits in %s",
+    (mode) => {
+      const runner = renderEditor(sample("runner", 1, 45), mode);
+      expect(runner.match(/data-testid="sealed-register"/g)).toHaveLength(1);
+      expect(runner).toMatch(
+        /<button(?=[^>]*data-testid="sealed-register")(?=[^>]*disabled="")[^>]*>/,
+      );
+      expect(runner).toContain("44 more cards required.");
+      const corp = renderEditor(sample("corp", 1, 45), mode);
+      expect(corp.match(/data-testid="sealed-register"/g)).toHaveLength(1);
+      expect(corp).toContain("44 more cards required.");
+      expect(corp).toContain("16 more agenda points required.");
+    },
+  );
+  it.each(["list", "table"] as const)(
+    "keeps valid saved drafts registerable but rejects own pool overage and frozen deck mutation in %s",
+    (mode) => {
+      const valid = renderEditor(sample("runner", 45, 45), mode);
+      const button = valid.match(
+        /<button[^>]*data-testid="sealed-register"[^>]*>/,
+      )?.[0];
+      expect(button).toBeTruthy();
+      expect(button).not.toContain('disabled=""');
+      const over = renderEditor(sample("runner", 46, 45), mode);
+      expect(over).toMatch(
+        /<button(?=[^>]*data-testid="sealed-register")(?=[^>]*disabled="")[^>]*>/,
+      );
+      expect(over).toContain(en.Sealed.poolExceeded);
+      const frozen = renderEditor(sample("runner", 45, 45, true), mode);
+      expect(frozen).toMatch(
+        /<button(?=[^>]*data-testid="sealed-register")(?=[^>]*disabled="")[^>]*>/,
+      );
+      expect(frozen).toContain("Registered: Private deck, version 1");
+      expect(frozen).not.toContain(en.Sealed.unregisterDeck);
+      expect(frozen).not.toContain("ForeignAgendaShouldNotRender");
+    },
+  );
 });

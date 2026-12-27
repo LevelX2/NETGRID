@@ -11,11 +11,13 @@ export function SealedBuildControls({
   busy,
   onAction,
   onRefresh,
+  compact = false,
 }: {
   view: SealedSessionView;
   busy: boolean;
   onAction(input: SealedBuildAction): void;
   onRefresh(): void;
+  compact?: boolean;
 }) {
   const t = useTranslations("Sealed");
   const [minutes, setMinutes] = useState(
@@ -25,17 +27,30 @@ export function SealedBuildControls({
   if (!build) return null;
   const cancelled = build.state === "cancelled" || build.consumed;
   return (
-    <section className="matchStartSection" aria-label={t("buildPhase")}>
-      <h3>{t(build.phase === "between" ? "betweenPhase" : "buildPhase")}</h3>
-      <p>
-        {t("seriesGames")}: {build.settings.gamesPlanned ?? 1} ·{" "}
-        {t(build.settings.deckChange ? "switchDecks" : "fixedDecks")}
-      </p>
-      {build.nextSide ? (
+    <section
+      className="matchStartSection sealedMatchSection"
+      aria-label={t("buildPhase")}
+    >
+      <h3 className={compact ? "sealedVisuallyHidden" : undefined}>
+        {t(build.phase === "between" ? "betweenPhase" : "buildPhase")}
+      </h3>
+      {!compact ? (
+        <p>
+          {t("seriesGames")}: {build.settings.gamesPlanned ?? 1} ·{" "}
+          {t(build.settings.deckChange ? "switchDecks" : "fixedDecks")}
+        </p>
+      ) : null}
+      {!compact && build.nextSide ? (
         <p>{t("nextSide", { side: t(build.nextSide) })}</p>
       ) : null}
-      <p role="status">{t(`buildStatus.${build.state}`)}</p>
-      {build.deadlineAt && view.serverTime && build.state === "building" ? (
+      {!compact || build.state !== "building" ? (
+        <p role="status">{t(`buildStatus.${build.state}`)}</p>
+      ) : null}
+      {!compact &&
+      build.settings.timing === "sync" &&
+      build.deadlineAt &&
+      view.serverTime &&
+      build.state === "building" ? (
         <p>
           {t("buildRemaining")}:{" "}
           <ServerCountdown
@@ -46,7 +61,15 @@ export function SealedBuildControls({
       ) : null}
       {build.settings.timing === "sync" &&
       (build.phase === "initial" || build.settings.deckChange) ? (
-        <p>{t("expirySelectionHelp")}</p>
+        <p
+          className={
+            compact && build.state === "building"
+              ? "sealedInlineHelp"
+              : undefined
+          }
+        >
+          {t("expirySelectionHelp")}
+        </p>
       ) : null}
       {build.phase === "between" && build.settings.deckChange ? (
         <p>

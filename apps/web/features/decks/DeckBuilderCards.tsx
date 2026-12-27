@@ -21,14 +21,18 @@ function PoolCount({
 }) {
   const t = useTranslations("Sealed");
   return (
-    <small className="meta" data-testid="sealed-pool-origin">
-      {t("ownCount", {
-        count: quantity,
-        total: origin.quantity,
-        booster: origin.booster,
-        vital: origin.vital,
-      })}
+    <small className="sealedPoolCount" data-testid="sealed-pool-origin">
+      {t("ownQuantity", { count: quantity, total: origin.quantity })}
     </small>
+  );
+}
+
+function PoolDetails({ origin }: { origin: PoolOrigin }) {
+  const t = useTranslations("Sealed");
+  return (
+    <p className="sealedOriginDetails">
+      {t("ownOrigin", { booster: origin.booster, vital: origin.vital })}
+    </p>
   );
 }
 
@@ -81,6 +85,7 @@ export function DeckTableLibraryCard({
       card={card}
       detail={detail}
       cardId={card.catalogCardId}
+      poolOrigin={poolOrigin}
       className={`deckTableLibraryCard ${overlapped ? "overlapped" : ""} ${quantity > 0 ? "inDeck" : ""} ${selected ? "selected" : ""}`}
       onSelect={onSelect}
       style={{ "--deck-table-card-z": stackIndex } as CSSProperties}
@@ -135,6 +140,7 @@ export function DeckLibraryCard({
   detail,
   quantity,
   poolOrigin,
+  readOnly = false,
   selected,
   onAdd,
   onRemove,
@@ -144,6 +150,7 @@ export function DeckLibraryCard({
   detail: DeckBuilderDetail | undefined;
   quantity: number;
   poolOrigin?: PoolOrigin | undefined;
+  readOnly?: boolean;
   selected: boolean;
   onAdd(): void;
   onRemove(): void;
@@ -164,6 +171,7 @@ export function DeckLibraryCard({
       card={card}
       detail={detail}
       cardId={card.catalogCardId}
+      poolOrigin={poolOrigin}
       className={`deckLibraryCard ${quantity > 0 ? "inDeck" : ""} ${selected ? "selected" : ""}`}
       onSelect={onSelect}
     >
@@ -200,23 +208,29 @@ export function DeckLibraryCard({
             event.stopPropagation();
             onRemove();
           }}
-          disabled={quantity <= 0}
+          disabled={readOnly || quantity <= 0}
           type="button"
           aria-label={t("remove", { title })}
         >
           -
         </button>
-        <output>{quantity}</output>
-        {poolOrigin ? (
-          <PoolCount quantity={quantity} origin={poolOrigin} />
-        ) : null}
+        <output className={poolOrigin ? "sealedQuantityOutput" : undefined}>
+          {poolOrigin ? (
+            <PoolCount quantity={quantity} origin={poolOrigin} />
+          ) : (
+            quantity
+          )}
+        </output>
         <button
           className="deckQtyButton"
           onClick={(event) => {
             event.stopPropagation();
             onAdd();
           }}
-          disabled={poolOrigin !== undefined && quantity >= poolOrigin.quantity}
+          disabled={
+            readOnly ||
+            (poolOrigin !== undefined && quantity >= poolOrigin.quantity)
+          }
           type="button"
           aria-label={t("add", { title })}
         >
@@ -232,6 +246,7 @@ export function DeckBuilderPreview({
   detail,
   quantity,
   poolOrigin,
+  readOnly = false,
   onAdd,
   onRemove,
 }: {
@@ -239,6 +254,7 @@ export function DeckBuilderPreview({
   detail: DeckBuilderDetail | undefined;
   quantity: number;
   poolOrigin?: PoolOrigin | undefined;
+  readOnly?: boolean;
   onAdd(): void;
   onRemove(): void;
 }) {
@@ -277,25 +293,32 @@ export function DeckBuilderPreview({
         <small>{typeLine}</small>
         {metrics ? <small>{metrics}</small> : null}
         <p>{detail ? rulesText : t("textLoading")}</p>
+        {poolOrigin ? <PoolDetails origin={poolOrigin} /> : null}
       </div>
       <div className="deckQuantityControls preview">
         <button
           className="deckQtyButton"
           onClick={onRemove}
-          disabled={quantity <= 0}
+          disabled={readOnly || quantity <= 0}
           type="button"
           aria-label={t("remove", { title })}
         >
           -
         </button>
-        <output>{quantity}</output>
-        {poolOrigin ? (
-          <PoolCount quantity={quantity} origin={poolOrigin} />
-        ) : null}
+        <output className={poolOrigin ? "sealedQuantityOutput" : undefined}>
+          {poolOrigin ? (
+            <PoolCount quantity={quantity} origin={poolOrigin} />
+          ) : (
+            quantity
+          )}
+        </output>
         <button
           className="deckQtyButton"
           onClick={onAdd}
-          disabled={poolOrigin !== undefined && quantity >= poolOrigin.quantity}
+          disabled={
+            readOnly ||
+            (poolOrigin !== undefined && quantity >= poolOrigin.quantity)
+          }
           type="button"
           aria-label={t("add", { title })}
         >
@@ -312,6 +335,7 @@ export function DeckListCard({
   detail,
   quantity,
   poolOrigin,
+  readOnly = false,
   selected,
   onIncrement,
   onDecrement,
@@ -323,6 +347,7 @@ export function DeckListCard({
   detail: DeckBuilderDetail | undefined;
   quantity: number;
   poolOrigin?: PoolOrigin | undefined;
+  readOnly?: boolean;
   selected: boolean;
   onIncrement(): void;
   onDecrement(): void;
@@ -346,6 +371,7 @@ export function DeckListCard({
       card={card}
       detail={detail}
       cardId={cardId}
+      poolOrigin={poolOrigin}
       className={`deckListCard ${selected ? "selected" : ""}`}
       onSelect={onSelect}
     >
@@ -379,21 +405,28 @@ export function DeckListCard({
             onDecrement();
           }}
           type="button"
+          disabled={readOnly}
           aria-label={t("decrease", { title })}
         >
           -
         </button>
-        <output>{quantity}</output>
-        {poolOrigin ? (
-          <PoolCount quantity={quantity} origin={poolOrigin} />
-        ) : null}
+        <output className={poolOrigin ? "sealedQuantityOutput" : undefined}>
+          {poolOrigin ? (
+            <PoolCount quantity={quantity} origin={poolOrigin} />
+          ) : (
+            quantity
+          )}
+        </output>
         <button
           className="deckQtyButton"
           onClick={(event) => {
             event.stopPropagation();
             onIncrement();
           }}
-          disabled={poolOrigin !== undefined && quantity >= poolOrigin.quantity}
+          disabled={
+            readOnly ||
+            (poolOrigin !== undefined && quantity >= poolOrigin.quantity)
+          }
           type="button"
           aria-label={t("increase", { title })}
         >
@@ -401,6 +434,7 @@ export function DeckListCard({
         </button>
         <button
           className="deckQtyButton remove"
+          disabled={readOnly}
           onClick={(event) => {
             event.stopPropagation();
             onRemove();

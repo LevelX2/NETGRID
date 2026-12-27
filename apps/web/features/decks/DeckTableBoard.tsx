@@ -77,6 +77,9 @@ export function DeckTableBoard({
   dirty,
   saveBusy = false,
   libraryReady = true,
+  readOnly = false,
+  sealed = false,
+  poolOrigins,
   selectedCardIndexes,
   selectedCardKeys,
   selectedCards,
@@ -120,6 +123,13 @@ export function DeckTableBoard({
   dirty: boolean;
   saveBusy?: boolean;
   libraryReady?: boolean;
+  readOnly?: boolean;
+  sealed?: boolean;
+  poolOrigins?:
+    | Readonly<
+        Record<number, { quantity: number; booster: number; vital: number }>
+      >
+    | undefined;
   selectedCardIndexes: Map<string, number>;
   selectedCardKeys: Set<string>;
   selectedCards: DeckTableSelectionEntry[];
@@ -164,6 +174,7 @@ export function DeckTableBoard({
   onToggleSelectionMode(): void;
 }) {
   const t = useTranslations("Decks.table");
+  const sealedT = useTranslations("Sealed");
   const totalCards = layout.piles.reduce(
     (sum, pile) =>
       sum +
@@ -220,11 +231,11 @@ export function DeckTableBoard({
             className="button primary deckTableSaveButton"
             type="button"
             onClick={onSave}
-            disabled={!libraryReady || !dirty || saveBusy}
+            disabled={!libraryReady || !dirty || saveBusy || readOnly}
             aria-busy={saveBusy}
           >
             <Save size={15} />
-            {t("save")}
+            {sealed ? sealedT("statusSaveDraft") : t("save")}
           </button>
           <button
             className={`button deckTableViewButton ${controlsOpen ? "active" : ""}`}
@@ -285,6 +296,7 @@ export function DeckTableBoard({
               step={1}
               type="range"
               value={layout.piles.length}
+              disabled={readOnly}
               onChange={(event) => onSetPileCount(Number(event.target.value))}
             />
             <b>{layout.piles.length}</b>
@@ -294,6 +306,7 @@ export function DeckTableBoard({
           >
             <input
               checked={layout.showPileNames}
+              disabled={readOnly}
               onChange={(event) => onShowPileNames(event.target.checked)}
               type="checkbox"
             />
@@ -303,6 +316,7 @@ export function DeckTableBoard({
             <span>{t("arrange")}</span>
             <select
               defaultValue=""
+              disabled={readOnly}
               onChange={(event) => {
                 const mode = event.currentTarget.value as
                   | ""
@@ -342,6 +356,8 @@ export function DeckTableBoard({
       <div className="deckTableGrid">
         {layout.piles.map((pile) => (
           <DeckTablePileView
+            readOnly={readOnly}
+            poolOrigins={poolOrigins}
             copyFillTarget={copyFillTarget}
             copiesToFill={(cardId) =>
               copyFillTarget === null
@@ -362,7 +378,7 @@ export function DeckTableBoard({
                       ),
                   )
             }
-            activeMenuKey={activeMenuKey}
+            activeMenuKey={readOnly ? null : activeMenuKey}
             cardDetailsById={cardDetailsById}
             cardLookup={cardLookup}
             deckSide={deckSide}
@@ -404,6 +420,8 @@ function DeckTablePileView({
   selectedCards,
   selectionMode,
   canInsertPile,
+  readOnly,
+  poolOrigins,
   onCardClick,
   onDuplicateCard,
   onMenu,
@@ -427,6 +445,12 @@ function DeckTablePileView({
   selectedCards: DeckTableSelectionEntry[];
   selectionMode: boolean;
   canInsertPile: boolean;
+  readOnly: boolean;
+  poolOrigins?:
+    | Readonly<
+        Record<number, { quantity: number; booster: number; vital: number }>
+      >
+    | undefined;
   onCardClick(
     event: ReactMouseEvent<HTMLElement>,
     pileId: string,
@@ -477,8 +501,8 @@ function DeckTablePileView({
   return (
     <section
       className="deckTablePile"
-      onDragOver={(event) => event.preventDefault()}
-      onDrop={(event) => onDropCard(event, pile.id)}
+      onDragOver={readOnly ? undefined : (event) => event.preventDefault()}
+      onDrop={readOnly ? undefined : (event) => onDropCard(event, pile.id)}
       aria-label={t("pileAria", {
         name: pile.name || t("pile"),
         count: cardCount,
@@ -491,7 +515,8 @@ function DeckTablePileView({
               name: pile.name || t("pileNumber", { number: pile.order + 1 }),
             })}
             className="deckTablePileMoveHandle"
-            draggable
+            draggable={!readOnly}
+            disabled={readOnly}
             onDragStart={(event) => {
               event.dataTransfer.setData(
                 "application/x-netgrid-pile",
@@ -508,7 +533,7 @@ function DeckTablePileView({
               name: pile.name || t("pileNumber", { number: pile.order + 1 }),
             })}
             className="deckTablePileInsertButton"
-            disabled={!canInsertPile}
+            disabled={!canInsertPile || readOnly}
             onClick={() => onInsertPileAt(pile.id)}
             title={canInsertPile ? t("insertHere") : t("maxPiles")}
             type="button"
@@ -518,6 +543,7 @@ function DeckTablePileView({
           {showName ? (
             <input
               value={pile.name ?? ""}
+              readOnly={readOnly}
               onChange={(event) => onRenamePile(pile.id, event.target.value)}
               aria-label={t("pileName")}
             />
@@ -540,6 +566,7 @@ function DeckTablePileView({
           })}
           aria-describedby={numericSortWaiting ? sortStatusId : undefined}
           value={pile.sortMode}
+          disabled={readOnly}
           onChange={(event) => {
             const sortMode = event.currentTarget.value as DeckTablePileSortMode;
             onSetPileSortMode(pile.id, sortMode);
@@ -596,6 +623,7 @@ function DeckTablePileView({
               card={card}
               detail={detail}
               cardId={entry.cardId}
+              poolOrigin={poolOrigins?.[entry.cardId]}
               className={`deckTableCard ${selected ? "selected" : ""}`}
               key={menuKey}
               onSelect={() => undefined}
@@ -603,9 +631,11 @@ function DeckTablePileView({
             >
               <div
                 className="deckTableCardInner"
-                draggable
+                draggable={!readOnly}
                 onClick={(event) => onCardClick(event, pile.id, entry)}
-                onDragOver={(event) => event.preventDefault()}
+                onDragOver={
+                  readOnly ? undefined : (event) => event.preventDefault()
+                }
                 onDragStart={(event) => {
                   event.dataTransfer.setData(
                     "application/x-netgrid-card",
@@ -621,11 +651,12 @@ function DeckTablePileView({
                 }}
                 onDrop={(event) => {
                   event.stopPropagation();
-                  onDropCard(event, pile.id, entry.order);
+                  if (!readOnly) onDropCard(event, pile.id, entry.order);
                 }}
                 onContextMenu={(event) => {
                   event.preventDefault();
-                  onMenu(activeMenuKey === menuKey ? null : menuKey);
+                  if (!readOnly)
+                    onMenu(activeMenuKey === menuKey ? null : menuKey);
                 }}
               >
                 {card ? (
@@ -714,7 +745,7 @@ function DeckTablePileView({
             </DeckCardTooltipTrigger>
           );
         })}
-        {pile.entries.length === 0 ? (
+        {!readOnly && pile.entries.length === 0 ? (
           <p className="meta deckTablePileEmpty">{t("dropCard")}</p>
         ) : null}
       </div>
