@@ -21,8 +21,14 @@ Bei 213 waren zwei Wege zur Auszahlung bereits im Angebot. Der Einbau
 in r1 und zusätzliches Grundgeld führten nach der Wertung zu 24 bzw.
 25 Credits. Die ursprüngliche Wahl ließ die Corp mit null Credits
 zurück. Warten bei 228 führte zum sofortigen Verlust der Partie.
-Der nächste Prüfpunkt ist der Wechsel zwischen finanziertem Wertungsplan
-und vorsorglicher Sicherung. Die Gewichte bleiben unverändert.
+
+**[Planwechsel bei finanzierten Vorhaben](meister-planwechsel.md).**
+Die Prüfung von 27 Zugenden in vier Entscheidungen ist abgeschlossen.
+Die getrennte Rechnung für mehrere Agenden lässt bei 213 zwei Wege
+gleichauf vorn liegen. Die vorgeschlagene Wechselregel würde dort
+den Direkteinbau wählen und in den drei weiteren Entscheidungen die
+Vorauswahl erhalten. Ein privater Versuch mit weiteren Stellungen ist
+vorgeschlagen. Die Gewichte und die produktive Wahl bleiben unverändert.
 
 **Entscheidung nach [Schritt 10](#10--gemeinsame-entscheidung).**
 Oldboy Bot bleibt die Voreinstellung. Maestro Bot behält in Variante H seine bisherige Wahl.
@@ -282,14 +288,16 @@ die Auszahlung von zwölf Credits, im anderen fehlte ein Credit für
 die Auszahlung und die Corp verlor das gesamte Guthaben. Ein Paar
 rechtfertigt keine allgemeine Ortspräferenz.
 
-**Prüfauftrag zum Planwechsel bei 213 und 214.** Für denselben
-Ausgangszustand die [drei Angebote](meister-gegenwege.md#finanzierung-von-corporate-war)
-nach Agenda, Ort und Zweck zuordnen. Vergleichen, welche Klicks und
-Credits nach dem erwarteten und dem tatsächlich gewählten Folgeschritt
-für die Wertung bleiben. Bezahlte und mögliche Aktivierungskosten
-trennen. Die Sicherung einer bedrohten Agenda darf weiterhin Vorrang
-erhalten. Als Gegenprobe die sofort spielentscheidende eigene Wertung
-unterhalb der Auszahlungsschwelle beibehalten.
+**Prüfauftrag für einen Versuch zum [Planwechsel](meister-planwechsel.md#umsetzung-und-prüfung).**
+Die getrennte Rechnung je Agenda und die zusätzliche Wechselprüfung
+einzeln beurteilen. Prüfen, ob mehrere Wege dieselben Klicks, denselben
+Schutz oder dieselbe Auszahlung mehrfach beanspruchen. Ist ein Wechsel
+schon nach dem ersten Schritt vorteilhaft oder setzt er eine ungebundene
+Fortsetzung voraus? Bei 6/4 die tatsächlich ausgeführte Folge mit der
+bepreisten vergleichen. Bei 7/264 den Nettoertrag und die verbleibende
+Zeit getrennt prüfen. Dringende Sicherung, sofortiger Sieg und berechtigte
+Umwidmung bleiben möglich. Der Reviewer prüft außerdem, welche guten
+Wechsel das vorsichtige Verfahren verpasst.
 
 **First Blood.** Die [Übergabe aus FB-14](../deck-library/first-blood-fb-14-deckwissen.md)
 bestätigt die Zuständigkeit. Listenwissen liefert weder den tatsächlichen

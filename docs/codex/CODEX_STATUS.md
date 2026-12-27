@@ -98,9 +98,15 @@ The [Corporate War follow-up](../architecture/ai/meister-gegenwege.md#finanzieru
 kept the new site at 138. Selecting either other offer at 213 left the
 Corp with 24 or 25 credits after scoring in the same Corp turn as the
 original zero-credit outcome. Passing at 228 let the Runner steal the
-agenda and win immediately. All four replays matched. The next question
-is how a change of agenda or purpose affects a funded scoring plan.
-Bot behavior is unchanged.
+agenda and win immediately. All four replays matched.
+
+The [funded plan review](../architecture/ai/meister-planwechsel.md)
+examined 27 projected endings across four decisions. Pricing each agenda
+separately put two alternatives ahead of the initial choice at 213.
+Only immediate installation preserved the funded scoring opportunity
+in both of its examined continuations. A proposed switch rule would
+change this choice alone among the four. The rule was derived from these
+cases and still needs independent validation. Bot behavior is unchanged.
 
 ### Chronik-Rework
 

@@ -674,11 +674,10 @@ nicht sicher vorhersehen.
 ### Konsequenz für Meister
 
 Der Planer kannte die Schwelle und hatte einen finanzierten Weg im
-Angebot. Bei der nächsten Untersuchung sollte der freie Planvergleich
-für jede Agenda und jedes Fort zeigen, ob nach einem Wechsel noch genug
-Geld und Klicks für die Auszahlung bleiben. Die Kosten einer möglichen
-Verteidigung sind getrennt auszuweisen. Den erwarteten letzten Klick
-mit dem tatsächlichen nächsten Plan abgleichen. Als Gegenfälle dienen
+Angebot. Die [Untersuchung zum Planwechsel](meister-planwechsel.md)
+zeigt, warum beide besseren Wege in der zusätzlichen Rechnung gleichauf
+liegen. Der Direkteinbau hält die Auszahlung in beiden geprüften
+Fortsetzungen erreichbar. Als Gegenfälle dienen
 die sofort nötige Sicherung bei Verlustgefahr und die eigene siegbringende
 Wertung. Ein pauschaler Mindestbestand von zwölf würde beide Fälle
 gefährden. Die zwei Siege aus einer Stellung begründen keine allgemeine
