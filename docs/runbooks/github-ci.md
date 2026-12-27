@@ -94,7 +94,12 @@ prüft sie die vollständige Dekodierung. Identitäten behalten ihre eigene
 Prüfung. Bei mehreren Dekodierfehlern führt die Manifestreihenfolge.
 Der zweite Job prüft die Produktionsbindungen und die Quellen. Für die
 [Prüfung der Produktionspakete](card-asset-delivery.md#ci-plattformgrenzen-und-nachweis)
-gelten weiter die PR-Pfadauswahl und `verify_production`.
+gelten weiter die PR-Pfadauswahl und `verify_production`. Erst nach
+dieser Auswahl wird der Cache der Produktionsarchive angefordert.
+`cachedArchives` zählt die vom Server als unverändert bestätigten ZIPs
+auf. `downloadedImageBytes` misst den Bezug vom Release, `archiveBytes`
+die tatsächlich geprüften Archivbytes. Für den Zeitvergleich den
+Cachetransfer und beim ersten Lauf auch das Speichern berücksichtigen.
 
 Beim Updatebau verwendet Linux ausschließlich die unter dem gebundenen
 Namen gefundene Indexdatei mit `--index`. Das Werkzeug prüft Pfad, Name,

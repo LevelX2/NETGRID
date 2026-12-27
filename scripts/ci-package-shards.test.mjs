@@ -56,6 +56,42 @@ test("both image jobs run independently and gate comparison and signing", () => 
   );
   assert.ok(production.includes("git diff --quiet --no-renames HEAD^1 HEAD"));
   assert.ok(production.includes("--kind production"));
+  // Keep the PR diff filter ahead of any restore. A hit can only supply
+  // ZIP inputs, never the downloaded index or the verified output tree.
+  const plan = production.indexOf("git diff --quiet");
+  const restore = production.indexOf("uses: actions/cache/restore@v4");
+  const verify = production.indexOf("--kind production");
+  const save = production.indexOf("uses: actions/cache/save@v4");
+  assert.ok(plan < restore && restore < verify && verify < save);
+  assert.ok(production.includes("production.indexSha256"));
+  assert.equal(
+    production.split("steps.production-plan.outputs.index_sha256 != ''").length,
+    3,
+  );
+  assert.ok(
+    production.includes("steps.production-cache.outputs.cache-primary-key"),
+  );
+  assert.ok(
+    production.includes(
+      "github.ref == 'refs/heads/main' && github.ref_protected",
+    ),
+  );
+  assert.ok(
+    production.includes("steps.production-verify.outputs.cacheable == 'true'"),
+  );
+  assert.ok(
+    production.includes("steps.production-cache.outputs.cache-hit != 'true'"),
+  );
+  assert.doesNotMatch(production, /restore-keys:/);
+  const paths = production
+    .split("\n")
+    .filter(
+      (line) =>
+        line.includes("runner.temp") && line.includes("netgrid-production"),
+    );
+  assert.equal(paths.length, 4);
+  for (const entry of paths)
+    assert.match(entry, /\/packages\/\*\.zip(?:\.etag)?$/);
   const linux = job("linux");
   const shared = readFileSync(
     path.join(repo, ".github/actions/game-assets/action.yml"),
