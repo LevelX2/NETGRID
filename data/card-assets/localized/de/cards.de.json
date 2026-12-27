@@ -6102,12 +6102,12 @@
       "trashCost": 2,
       "sourceText": "Take [1] from Investment Firm, if it has any bits, at the start of each of your turns. Whenever [1] or more bits are added to your pool, you may put [2] from the bank on Investment Firm for each [1] you choose not to add to your pool. Effects that give you bits at the start of your turn cannot be used this way.",
       "localizedRulesText": "Nimm zu Beginn jedes deiner Züge [1] von Investment Firm, falls Credits darauf liegen. Immer wenn [1] oder mehr Credits deinem Pool hinzugefügt werden, darfst du für jeden [1], den du nicht deinem Pool hinzufügst, [2] von der Bank auf Investment Firm legen. Effekte, die dir zu Beginn deines Zuges Credits geben, können nicht auf diese Weise verwendet werden.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Low-key neo-noir lithograph with ink wash. Chiaroscuro, heavy velvet shadows and shafts of dull light, restraint and unease. A lone investor in an immaculate suit looks up through the green glass floor of a vault at the shadow of a huge gilded statue. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Use case: illustration-story. Produce ONE standalone original full-bleed illustration. The eclectic printed art of 1996 Netrunner Limited and Proteus is the era reference only, imagine a new cyberpunk future as seen in 1995. All original compositions, no copied imagery. Make this legible at thumbnail size. Absolutely no letters, text, glyphs, numbers, logos, interface overlays, signature, watermark, border or card frame. Wide landscape 16:9. Final window is a center crop 676 by 528 with top fifth behind a title, so keep essential faces, gestures and details within x=24–76%, y=27–83%. Continue the setting naturally to every edge including the top quarter. A sleek absurd corporate banker in suspenders with round smoked spectacles and a long satisfied nose cultivating a money tree in his miniature desktop greenhouse. His enormous careful tweezers are planting one gold coin in a little mound of black soil. A second sapling alongside already bears paired gold coins as leaves on its sinuous green branches. Camera at soil level, profile face to right bent very low beside the shining leaves right at center, miniature brutalist skyline beyond orange office window, out of focus. 1990s caricature in soft waxy colored pencils and sharp litho pen hatching, apricot light, olive, gold and ink blue.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-12",
-        "sha256": "049fed073c1dbd7c790b1666cd65180e172ee76760af5ae2f456e3f27a396f00",
+        "generatedOn": "2026-12-27",
+        "sha256": "e28a663392e9b2471224eac5aa7efee31d597206d9db0ad9c5f657526d79e9c9",
         "constraints": [
           "no official artwork",
           "no official frame",
@@ -6120,8 +6120,8 @@
       "art": "art/onr_v1_329_investment-firm.png",
       "rendered": {
         "full": "rendered/full/onr_v1_329_investment-firm.webp",
-        "fullSha256": "1372e36542fa43daeea1b26f1412ac969fac5156c616c156c99db487ce658c32",
-        "fullByteSize": 453862
+        "fullSha256": "c1ba85f24731128b6e71ca257398f6e627dee99fb405df8449e39ac6dc2a18a0",
+        "fullByteSize": 567278
       }
     },
     {
@@ -8102,12 +8102,12 @@
       "trashCost": null,
       "sourceText": "When Runner accesses Marked Accounts, give Runner a tag, even if it is not installed. If Marked Accounts is accessed from R&D, Runner must show it to you.",
       "localizedRulesText": "Greift der Runner auf Markierte Konten zu, gib ihm einen Tag, auch wenn die Karte nicht installiert ist. Bei Zugriff aus F&E muss der Runner sie dir zeigen.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Experimental retro computer print. Radial tessellation, wireframe and dithered gradients, flat graphic geometry and mathematical rhythms. Stark, artificial, no paint. A wall of gold discs in black cyberspace, one disc has a scarlet fingerprint on it and it infects the whole row. Oblique view. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Create one original full-bleed piece of visual art for the eclectic 1996 cyberpunk Netrunner Limited and Proteus card illustration tradition, invent everything, no copying. Match the exact medium specified below. Wide landscape 16:9. The sides and top fifth will be cropped for a 676x528 window. Keep key shapes in x=22-78%, y=26-86%. Continue environment to all edges. No words, lettering, numerals, logos, interface, frame, signature or border. Distinct ANALOG PHOTOMONTAGE, black-and-white gelatin silver photo clippings plus one intense red overprint. A grainy bank surveillance photograph of a suited adult man wearing dark sunglasses, captured from above, walks briskly toward the viewer through a marble banking lobby carrying a metal case. His entire silhouette is cut out of the picture with rough white paper edges and pasted back ever so slightly offset. One enormous vivid red INK FINGERPRINT oval is stamped exactly across his head and chest, those curving fingerprint ridges ARE the composition, monumental, face visible between the red lines. Diagonal sunlight, crisp black shadows. Visible scissor edges and photographic halftone. No typography or readable marks.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-12",
-        "sha256": "3840a5dc5a41b0fbec1ec78f45b36e47ef76ebd599d76ccd3df3456028c1ee55",
+        "generatedOn": "2026-12-27",
+        "sha256": "eb734ceaf2cfa7a893961ea5f2414ac5373257d29f2fc63793ac0a1412dea223",
         "constraints": [
           "no official artwork",
           "no official frame",
@@ -8120,9 +8120,10 @@
       "art": "art/onr_proteus_005_marked-accounts.png",
       "rendered": {
         "full": "rendered/full/onr_proteus_005_marked-accounts.webp",
-        "fullSha256": "4526f3bfce8096fdf70f4080ee947431369adc50a1c5eb54ba4a6eaa3e033e94",
-        "fullByteSize": 561592
-      }
+        "fullSha256": "28ad2b2eab1c9d97f447e840ee1352175ec74268d25a02a7fdb5752747148f57",
+        "fullByteSize": 605248
+      },
+      "localizedFlavorText": "„Dürfen wir Ihnen nach Hause folgen?“"
     },
     {
       "cardId": 64,
@@ -8947,12 +8948,12 @@
       "trashCost": null,
       "sourceText": "Gatekeeper has one \"*End the run\" subroutine for every [2] you pay, above the rez cost, when you rez it.",
       "localizedRulesText": "Gatekeeper erhält beim Rezzen für je zusätzlich bezahlte [2] eine „*Beende den Run“-Subroutine.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Low-key neo-noir lithograph with ink wash. Chiaroscuro, heavy velvet shadows and shafts of dull light, restraint and unease. A narrow elevator filled by the impossible figure of one oak-panelled doorman. Hand open below his face, thin light seeping through the seam behind him. Tall narrow portrait 1:3. Stack essentials inside the central 45% of width from 26% to 82% down. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Use case: illustration-story. Produce ONE standalone original full-bleed illustration. The eclectic printed art of 1996 Netrunner Limited and Proteus is the era reference only, imagine a new cyberpunk future as seen in 1995. All original compositions, no copied imagery. Make this legible at thumbnail size. Absolutely no letters, text, glyphs, numbers, logos, interface overlays, signature, watermark, border or card frame. VERY TALL portrait 1:3 aspect ratio, for a 350 by 964 vertical slot, all visual action in the middle strip of 55% width and y=23–86%, extend environment to every edge. A colossal very formal old hotel doorman with an elongated coal-black uniform and stern moustached ivory face stands facing us rigidly in a tall art deco elevator doorway. Surreal gag: across his torso are four pairs of solid brass arms folded tightly one above another like successive bars blocking entry. A brass pillbox hat. Low angle looking up. Frontal, stacked, instantly iconic. Brilliant pool of cadmium yellow elevator light behind near-black silhouette, oxblood red carpet, blue steel jambs, theatrical hard edges. Gouache with cut-paper constructivist shapes and angular anatomy.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-12",
-        "sha256": "a440dad5f29b52c5fa36404f530d02695fb564099cdcb7c57ad4c5c66672fdfa",
+        "generatedOn": "2026-12-27",
+        "sha256": "9e6c8d8a224dca236775fabef6fedfd0544ae0451da58bb93f2dc9b70db8966f",
         "constraints": [
           "no official artwork",
           "no official frame",
@@ -8965,9 +8966,10 @@
       "art": "art/onr_proteus_024_gatekeeper.png",
       "rendered": {
         "full": "rendered/full/onr_proteus_024_gatekeeper.webp",
-        "fullSha256": "b75919bb0d8993bc2380074ac4d02832a4f0a61225ba8ec02d6f0243d4543b2a",
-        "fullByteSize": 410372
-      }
+        "fullSha256": "c485bd47461a854166d477e1a56191dc9909ead26b0d1a0d5478c5d53b4bcfbe",
+        "fullByteSize": 548958
+      },
+      "localizedFlavorText": "„Ich stehe auf\nder Liste.“\n„Auf meiner auch.“"
     },
     {
       "cardId": 83,
@@ -10037,12 +10039,12 @@
       "playCost": 4,
       "sourceText": "Play only if Runner trashed any nodes during his or her last turn. Give Runner a tag.",
       "localizedRulesText": "Spiele diese Karte nur, falls der Runner während seines letzten Zuges mindestens einen Node getrasht hat. Gib dem Runner einen Tag.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Delicate graphite and technical pen cross-section on faded tracing paper. Double-exposure, exact engraved shadows and thin leaking watercolour. Dreamlike. A lab worker sifting translucent squares through nested brass meshes, beautiful mathematical shapes fall into a pale blue tray. Delicate near overhead. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Use case: illustration-story. Produce ONE standalone original full-bleed illustration. The eclectic printed art of 1996 Netrunner Limited and Proteus is the era reference only, imagine a new cyberpunk future as seen in 1995. All original compositions, no copied imagery. Make this legible at thumbnail size. Absolutely no letters, text, glyphs, numbers, logos, interface overlays, signature, watermark, border or card frame. Wide landscape 16:9. Final window is a center crop 676 by 528 with top fifth behind a title, so keep essential faces, gestures and details within x=24–76%, y=27–83%. Continue the setting naturally to every edge including the top quarter. Direct overhead view through a battered circular steel sieve into a deep black void. A lone shocking orange miniature running human figure is trapped spread-eagled ON the fine graphite mesh at dead center, while hundreds of squares and fragments of broken pale cyan computer circuits fall through it, receding and shrinking far below. A pair of colossal work gloves grip the rim at the edges. Strong concentric vortex depth, sharp contrast. Experimental 1990s photocopy collage, real woven metal grain, cut paper orange runner, hard punched-out shadows.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-12",
-        "sha256": "4f3e44ccb0cc32b71de0e823a7223d045e00a1887841d99fb5a7ecd528c188a9",
+        "generatedOn": "2026-12-27",
+        "sha256": "813df7a2bf2cb5e90d06462bb074dd7dc8e10021a3428bdf5a084d8b16807d9d",
         "constraints": [
           "no official artwork",
           "no official frame",
@@ -10055,9 +10057,10 @@
       "art": "art/onr_proteus_048_data-sifters.png",
       "rendered": {
         "full": "rendered/full/onr_proteus_048_data-sifters.webp",
-        "fullSha256": "d94e940b57f855f0fa2164382f0b575351eb5e86372a37cc46bbe684d3666688",
-        "fullByteSize": 576636
-      }
+        "fullSha256": "45b964e15c888714f6fd40a35ff4b190e5e63698b6fa4864b21c6b3d716addca",
+        "fullByteSize": 651870
+      },
+      "localizedFlavorText": "„Fingerabdrücke. Auf dem Radiergummi.“"
     },
     {
       "cardId": 107,

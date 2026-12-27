@@ -7,7 +7,7 @@
   "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
   "frameSHA256": "3628e66049a18aab0d87e1769708f911047f5839d8b98a1ea8358d5ee11a89d1",
-  "rendererSHA256": "67ecf90d0fb8ad31573f1f7f99f77f3aefe6778ac7affbd4675b76c099d9c07d",
+  "rendererSHA256": "14abfd03ffc59738b6b6c57dc711ceb1fe24c1f59bf79f236d6ae10177f98686",
   "cards": [
     {
       "cardId": 433,
@@ -3889,7 +3889,7 @@
         "de": "Torhüter",
         "fr": "Gardien du seuil"
       },
-      "printedSpecSHA256": "2f21ba9ba1f011292df493cf4a7ae66921a1a86c373069a22343f611379b9e46",
+      "printedSpecSHA256": "dd012c2477a950fb0f0481ae396cf21e0b7ea3a1cf5a58c16b003a3c8288b40e",
       "rulesTextSHA256": "18a5042b72378fc082d1b22a5692acba430cf322914e36bfc68220728650a212",
       "subtypes": ["code_gate"],
       "frame": {
@@ -3907,15 +3907,15 @@
       },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_proteus_024_gatekeeper.png",
-        "sha256": "a440dad5f29b52c5fa36404f530d02695fb564099cdcb7c57ad4c5c66672fdfa"
+        "sha256": "9e6c8d8a224dca236775fabef6fedfd0544ae0451da58bb93f2dc9b70db8966f"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_024_gatekeeper.webp",
-        "sha256": "b75919bb0d8993bc2380074ac4d02832a4f0a61225ba8ec02d6f0243d4543b2a"
+        "sha256": "c485bd47461a854166d477e1a56191dc9909ead26b0d1a0d5478c5d53b4bcfbe"
       },
       "en": {
-        "file": "generated-corporation-ice/onr_proteus_024_gatekeeper-en-1c1c5c2cb78142c4.webp",
-        "sha256": "1c1c5c2cb78142c4d2419328522d894fa7236441a4fa698a1d0fbe50c835c975",
+        "file": "generated-corporation-ice/onr_proteus_024_gatekeeper-en-63bd5bf4633a0755.webp",
+        "sha256": "63bd5bf4633a0755547d057a6a920235d6bb4b3bf63396eb03da3533dbf993c3",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -3924,13 +3924,15 @@
           "limit": 746,
           "lineCount": 6
         },
-        "byteSize": 413450
+        "byteSize": 549476
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_proteus_024_gatekeeper-fr-692a92c65e6507ac.webp",
-        "sha256": "692a92c65e6507ac958229797d6d2bce627e8abd232cc7ef57374b2ccf36c62c",
-        "byteSize": 406632
-      }
+        "file": "generated-corporation-ice/onr_proteus_024_gatekeeper-fr-af04d2e33d99ae3d.webp",
+        "sha256": "af04d2e33d99ae3d1962eb8fb81da8b27cb1abff44c01a5cd744c6323711b475",
+        "byteSize": 556492
+      },
+      "flavorText": "“I’m on the list.”\n“Mine too.”",
+      "flavorTextSHA256": "4ad57fce1fe737be814835836201d558f1cdd675aba50ff590d962c8ae85dd78"
     },
     {
       "cardId": 83,

@@ -11,15 +11,20 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "[0]: Break wall subroutine.\n\n[3]: +1 strength.",
+    flavorText: "The wall was ten feet thick.\nSo was the next audit report.",
     localizations: {
       fr: {
         title: "Ver",
         rulesText:
           "[0]: Neutralisez une routine d’un Mur.\n\n[3]: +1 en force.",
+        flavorText:
+          "Le mur faisait trois mètres d’épaisseur.\nLe rapport d’audit aussi.",
       },
       de: {
         title: "Wurm",
         rulesText: "[0]: Breche eine Wall-Subroutine.\n\n[3]: +1 Stärke.",
+        flavorText:
+          "Die Mauer war drei Meter dick.\nDer nächste Prüfbericht auch.",
       },
     },
   },

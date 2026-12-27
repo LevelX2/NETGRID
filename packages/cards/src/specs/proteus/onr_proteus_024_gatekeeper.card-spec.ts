@@ -12,16 +12,19 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       'Gatekeeper has one "*End the run" subroutine for every [2] you pay, above the rez cost, when you rez it.',
+    flavorText: "“I’m on the list.”\n“Mine too.”",
     localizations: {
       fr: {
         title: "Gardien du seuil",
         rulesText:
           "Lorsque vous rezzez « Gardien du seuil », cette glace a une routine « *Mettez fin au piratage » pour chaque tranche de [2] que vous payez en plus de son coût de rez.",
+        flavorText: "« Je suis sur la liste. »\n« Sur la mienne aussi. »",
       },
       de: {
         title: "Torhüter",
         rulesText:
           "Gatekeeper erhält beim Rezzen für je zusätzlich bezahlte [2] eine „*Beende den Run“-Subroutine.",
+        flavorText: "„Ich stehe auf\nder Liste.“\n„Auf meiner auch.“",
       },
     },
   },

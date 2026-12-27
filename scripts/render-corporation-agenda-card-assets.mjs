@@ -8,6 +8,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
 import { format } from "prettier";
+import { getPublicCardView } from "../packages/cards/src/server/index.ts";
 import { createRuntimeCardsById } from "../packages/catalog/src/index.ts";
 import {
   AGENDA_FRAME_ID,
@@ -138,6 +139,7 @@ for (const card of catalog) {
       `packages/cards/src/specs/${card.setId}/${card.printingId}.card-spec.ts`,
     ),
   );
+  const flavorText = getPublicCardView(card.catalogCardId).flavorText;
   const record = {
     cardId: card.catalogCardId,
     printingId: card.printingId,
@@ -146,6 +148,9 @@ for (const card of catalog) {
     title: { en: card.title, de: card.localizations.de.title },
     printedSpecSHA256: hash(spec),
     rulesTextSHA256: hash(card.text),
+    ...(flavorText === undefined
+      ? {}
+      : { flavorText, flavorTextSHA256: hash(flavorText) }),
     subtypes: card.subtypes,
     frame: { id: AGENDA_FRAME_ID },
     typeLabel,
@@ -162,6 +167,7 @@ for (const card of catalog) {
       id: `${card.printingId}-en`,
       title: card.title,
       rulesText: card.text,
+      flavorText,
       typeLabel,
       sourceSubtypes: card.subtypes,
       advancementRequirement: card.numeric.advancementRequirement,

@@ -2453,6 +2453,86 @@
           "de": "Kern & Söhne",
           "en": "Kern & Sons"
         }
+      },
+      {
+        "id": "mw-c83-f7fbe03929a9",
+        "cardId": "card:mw-c83",
+        "source": "card-spec",
+        "printingId": "maintenance_window_mw-c83",
+        "artifactHash": "f7fbe03929a93eaffd667bd3df7754f852462261a13ac173bd76aec82ced91ce",
+        "status": "draft",
+        "file": "mw-c83-f7fbe03929a9.png",
+        "sha256": "f7fbe03929a93eaffd667bd3df7754f852462261a13ac173bd76aec82ced91ce",
+        "promptFile": "mw-c83-f7fbe03929a9.prompt.txt",
+        "brief": "Die Händlerin füttert einen mechanischen Raubfisch mit einer ausrangierten Diskette. In der Schale landen Münzen und ein neuer Datenträger.",
+        "title": {
+          "de": "Restpostenbörse",
+          "en": "Clearance Exchange"
+        }
+      },
+      {
+        "id": "mw-r81-c15b1b23b1e7",
+        "cardId": "card:mw-r81",
+        "source": "card-spec",
+        "printingId": "maintenance_window_mw-r81",
+        "artifactHash": "c15b1b23b1e7e631252848567cfa0219c47da9e040c58f89a017a2fd4a70b51c",
+        "status": "draft",
+        "file": "mw-r81-c15b1b23b1e7.png",
+        "sha256": "c15b1b23b1e7e631252848567cfa0219c47da9e040c58f89a017a2fd4a70b51c",
+        "promptFile": "mw-r81-c15b1b23b1e7.prompt.txt",
+        "brief": "Eine Technikerin belebt das Deck mit zwei Paddeln wieder. Die drei Notstromzellen greifen die begrenzten Rettungsversuche auf.",
+        "title": {
+          "de": "Lazarus IX",
+          "en": "Lazarus IX"
+        }
+      },
+      {
+        "id": "mw-r16-55dcf11d7bba",
+        "cardId": "card:mw-r16",
+        "source": "card-spec",
+        "printingId": "maintenance_window_mw-r16",
+        "artifactHash": "55dcf11d7bbaabb74ef8ecd1b526285130b3ef02dc9e54431dffb400b2478ced",
+        "status": "draft",
+        "file": "mw-r16-55dcf11d7bba.png",
+        "sha256": "55dcf11d7bbaabb74ef8ecd1b526285130b3ef02dc9e54431dffb400b2478ced",
+        "promptFile": "mw-r16-55dcf11d7bba.prompt.txt",
+        "brief": "Ein durchscheinender Pendler sitzt vor dem leeren Platz. Die doppelte Belichtung macht den falschen Fahrgast sichtbar.",
+        "title": {
+          "de": "Phantomsender",
+          "en": "Phantom Transmitter"
+        }
+      },
+      {
+        "id": "mw-r31-ca7fff80d723",
+        "cardId": "card:mw-r31",
+        "source": "card-spec",
+        "printingId": "maintenance_window_mw-r31",
+        "artifactHash": "ca7fff80d7236e6eead276623df9474d2df1e08da2d9888d4f64a7741fea3968",
+        "status": "draft",
+        "file": "mw-r31-ca7fff80d723.png",
+        "sha256": "ca7fff80d7236e6eead276623df9474d2df1e08da2d9888d4f64a7741fea3968",
+        "promptFile": "mw-r31-ca7fff80d723.prompt.txt",
+        "brief": "Die Disketten liegen wie Spielkarten in einer Hand. Nur der Daumen liegt vorn, die übrigen Finger stützen den Fächer von hinten.",
+        "title": {
+          "de": "In dieser Reihenfolge",
+          "en": "In This Order"
+        }
+      },
+      {
+        "id": "mw-r48-243d9f145c14",
+        "cardId": "card:mw-r48",
+        "source": "card-spec",
+        "printingId": "maintenance_window_mw-r48",
+        "artifactHash": "243d9f145c14d120d2f7db34e9aee3beb6f3bccce12b424f86a1c283cd9feb8e",
+        "status": "draft",
+        "file": "mw-r48-243d9f145c14.png",
+        "sha256": "243d9f145c14d120d2f7db34e9aee3beb6f3bccce12b424f86a1c283cd9feb8e",
+        "promptFile": "mw-r48-243d9f145c14.prompt.txt",
+        "brief": "Der Mechaniker hält das winzige Bauteil mit einer Pinzette. Seine Hand bleibt näher an der Schürze und der angewinkelte Arm ist besser nachvollziehbar.",
+        "title": {
+          "de": "Nur eine Kleinigkeit",
+          "en": "Just a Small Favor"
+        }
       }
   ]
 }

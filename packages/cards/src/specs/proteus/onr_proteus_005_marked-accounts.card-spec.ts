@@ -12,16 +12,19 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "When Runner accesses Marked Accounts, give Runner a tag, even if it is not installed. If Marked Accounts is accessed from R&D, Runner must show it to you.",
+    flavorText: "“May we follow you home?”",
     localizations: {
       fr: {
         title: "Comptes surveillés",
         rulesText:
           "Lorsque le Runner accède à « Comptes surveillés », donnez-lui un tag, même si cette carte n’est pas installée. S’il y accède depuis la R&D, il doit vous montrer cette carte.",
+        flavorText: "« On vous raccompagne ? »",
       },
       de: {
         title: "Markierte Konten",
         rulesText:
           "Greift der Runner auf Markierte Konten zu, gib ihm einen Tag, auch wenn die Karte nicht installiert ist. Bei Zugriff aus F&E muss der Runner sie dir zeigen.",
+        flavorText: "„Dürfen wir Ihnen nach Hause folgen?“",
       },
     },
   },

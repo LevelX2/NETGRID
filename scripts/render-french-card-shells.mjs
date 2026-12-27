@@ -623,7 +623,39 @@ if (mode !== "--render") {
       viewport: { width: WIDTH, height: HEIGHT },
       deviceScaleFactor: 1,
     });
-    await page.setContent("<html><body></body></html>");
+    // The measurement page and each standalone SVG need the same faces.
+    const fontDirectory = process.env.NETGRID_BARLOW_FONT_DIR;
+    const faces = [
+      ["Regular", "normal", 400],
+      ["Bold", "normal", 700],
+      ["Italic", "italic", 400],
+      ["BoldItalic", "italic", 700],
+    ];
+    const styles = [];
+    for (const [name, style, weight] of faces) {
+      const file = "BarlowCondensed-" + name;
+      const source = fontDirectory
+        ? "url(data:font/ttf;base64," +
+          (await readFile(path.join(fontDirectory, file + ".ttf"))).toString(
+            "base64",
+          ) +
+          ")"
+        : 'local("' + file + '")';
+      styles.push(
+        '@font-face{font-family:"Barlow Condensed";font-style:' +
+          style +
+          ";font-weight:" +
+          weight +
+          ";src:" +
+          source +
+          "}",
+      );
+    }
+    const fontStyle = "<style>" + styles.join("") + "</style>";
+    await page.setContent("<html>" + fontStyle + "<body></body></html>");
+    await page.evaluate(async () => {
+      for (const face of document.fonts) await face.load();
+    });
     const layouts = await layoutCardFaces(
       page,
       targets.map(({ card }) => card),
@@ -677,6 +709,7 @@ if (mode !== "--render") {
           `Missing ${field}: ${record.printingId}`,
         );
       const file = outputFile(record.file);
+      svg = svg.replace(/(<svg[^>]*>)/u, "$1" + fontStyle);
       await writeCardFace(page, { svg, width: WIDTH, height: HEIGHT }, file);
       const overlaps = await page.evaluate(() => {
         const group = document.querySelector('g[id$="-field-rules"]');

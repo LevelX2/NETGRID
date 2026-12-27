@@ -688,23 +688,23 @@
         "en": "Little Blinking Light",
         "fr": "Petit voyant clignotant"
       },
-      "artifactHash": "e89b54e2804b27fabf943dc9aeb063872bdd155dd813083df2104b6396fbb8d1",
-      "printedSpecSHA256": "6af4de8f206931141c58c9bb1480305ef8cabeee03fca0421a64a329b7b7b48c",
+      "printedSpecSHA256": "0212b835ee3b6ef00d2ebc2dc6de68c60d05e1efdefacfff09bc2947f004a366",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c027-de-2207083b39e91b1c.webp",
-        "sha256": "2207083b39e91b1c29d661a00d37a7b21f1161f715fe379e8cbd2512beeb945d",
-        "byteSize": 487776
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c027-de-0e3412079e7468ab.webp",
+        "sha256": "0e3412079e7468ab9302d1f958e576cde2073192645a747d50fb4ef583fc8861",
+        "byteSize": 557088
       },
       "en": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c027-en-dc15a4f4867f2d27.webp",
-        "sha256": "dc15a4f4867f2d27dbacc6eca25499c4f2dc9b98a5d963a81c758a1db310d7ab",
-        "byteSize": 484708
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c027-en-a4d72f70ae8c2bdc.webp",
+        "sha256": "a4d72f70ae8c2bdc089f7809e6709122c8008d2dd81565657060a6a7a4690589",
+        "byteSize": 554996
       },
       "fr": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c027-fr-3fd57a77f03f77bf.webp",
-        "sha256": "3fd57a77f03f77bf649750bbdb1f5e3915da6558ff9e469fe9d980cd27c89ba9",
-        "byteSize": 481750
-      }
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c027-fr-c4b464bbc9ca7123.webp",
+        "sha256": "c4b464bbc9ca7123cc0768b422233d8c82d88b6cc8d8ab985eb54fabee19f18b",
+        "byteSize": 560170
+      },
+      "artworkSHA256": "070c8627763ffd9a4bd76a8c1dcc5536718250ddd1ac1790954d5a98fabc6f6d"
     },
     {
       "cardId": 1028,
@@ -1130,23 +1130,23 @@
         "en": "Snowball in Beta",
         "fr": "Boule de neige en bêta"
       },
-      "artifactHash": "eb8bbf3cddc5d1cec5029ae970f4da5e467153c240e494bff8cc7d9faad43989",
       "printedSpecSHA256": "de529606ee3cfb0d6c04eefecd41dc10577ed329df717c213f053db9a388713c",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r007-de-cce0ce21bb083439.webp",
-        "sha256": "cce0ce21bb08343959c14bdfd9e9ceffaae075214e1b82d2bdeda730febd5238",
-        "byteSize": 539548
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r007-de-0c3bb0b31cbf41bf.webp",
+        "sha256": "0c3bb0b31cbf41bf5a8c544fa451128bd843a96a08c9a8caee057f7c59c737da",
+        "byteSize": 698584
       },
       "en": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r007-en-18506c064e064795.webp",
-        "sha256": "18506c064e0647954410a362c2df43e8f61bdb9abb46e4301019626545e471b6",
-        "byteSize": 537546
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r007-en-ce283142e0c5f167.webp",
+        "sha256": "ce283142e0c5f1670a09f5575ba819c3a2c85e9ab785bc991ceb14d5d3a8d486",
+        "byteSize": 696138
       },
       "fr": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r007-fr-eede919915c8b07b.webp",
-        "sha256": "eede919915c8b07b0c088f62038d56d00049bec23527dc3a723b7ec89e941357",
-        "byteSize": 529734
-      }
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r007-fr-ff14500d519a8dee.webp",
+        "sha256": "ff14500d519a8dee37b23b2add81e16d4c8c01a10cb109ac6e27642aae12595a",
+        "byteSize": 693166
+      },
+      "artworkSHA256": "e0b52466326cc81b3a533ce545fb6819f5236a0229ff8ce5fe6c8c550df06db2"
     },
     {
       "cardId": 1045,

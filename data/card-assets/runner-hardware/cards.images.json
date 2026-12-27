@@ -1504,11 +1504,11 @@
       },
       "artwork": {
         "file": "art/onr_proteus_134_cortical-cybermodem.png",
-        "sha256": "750ac13d4ab1c7a63c21ef5b2a2c0dc1ebd40170f0b96135de84133941d79e45"
+        "sha256": "989797c3c4ecea04f06e5ee7bf15ac89705f88aaf5074cd1a4c9fd0c84b1000a"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_proteus_134_cortical-cybermodem-de-8cd85cb872cde70c.webp",
-        "sha256": "8cd85cb872cde70c563a7ff51207b4d3d35074cb9842de3aa64e6cf6fe8d312b",
+        "file": "generated-runner-hardware/onr_proteus_134_cortical-cybermodem-de-3cf70df412113478.webp",
+        "sha256": "3cf70df4121134781d2122567cdae0c102fac40bd875b5235ecc0afaa530e905",
         "layout": {
           "ruleFont": 31,
           "titleFont": 51.5,
@@ -1517,11 +1517,11 @@
           "limit": 977,
           "lineCount": 6
         },
-        "byteSize": 517174
+        "byteSize": 501522
       },
       "en": {
-        "file": "generated-runner-hardware/onr_proteus_134_cortical-cybermodem-en-b08740f8876041f0.webp",
-        "sha256": "b08740f8876041f0512ca5ff0a60f0726cdfbef56900c85c05465cbbbb8312f9",
+        "file": "generated-runner-hardware/onr_proteus_134_cortical-cybermodem-en-80f1b79480a15e34.webp",
+        "sha256": "80f1b79480a15e34a45bee8c1c7429b8e49a802eaf7fd757ccf1e98b57fcbbb8",
         "layout": {
           "ruleFont": 30,
           "titleFont": 57,
@@ -1530,12 +1530,12 @@
           "limit": 977,
           "lineCount": 6
         },
-        "byteSize": 519780
+        "byteSize": 503230
       },
       "fr": {
-        "file": "generated-runner-hardware/onr_proteus_134_cortical-cybermodem-fr-3935391bcb9fe184.webp",
-        "sha256": "3935391bcb9fe184bbf369025d47cd76e8e6b6709b7bd487180a4e03051b1e66",
-        "byteSize": 511610
+        "file": "generated-runner-hardware/onr_proteus_134_cortical-cybermodem-fr-ce78c07cb0fdcaf6.webp",
+        "sha256": "ce78c07cb0fdcaf6783177c1d92610ef9993a7623d2bd6c0368c9492b7480203",
+        "byteSize": 500180
       }
     },
     {

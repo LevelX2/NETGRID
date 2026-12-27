@@ -12,16 +12,22 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Draw three cards. Place two cards stored in HQ on top of R&D in any order you choose.",
+    flavorText:
+      "“Two out of three experts agree with us.\nWe’re recalculating the third.”",
     localizations: {
       de: {
         title: "Statistische Auswertung",
         rulesText:
           "Ziehe drei Karten. Lege zwei im HQ gespeicherte Karten in beliebiger Reihenfolge oben auf F&E.",
+        flavorText:
+          "„Zwei von drei Gutachtern sind dafür.\nDen dritten berechnen wir neu.“",
       },
       fr: {
         title: "Analyse statistique",
         rulesText:
           "Piochez trois cartes. Placez deux cartes stockées dans le HQ au sommet de la R&D, dans l’ordre de votre choix.",
+        flavorText:
+          "« Deux experts sur trois sont d’accord.\nOn recalcule le troisième. »",
       },
     },
   },

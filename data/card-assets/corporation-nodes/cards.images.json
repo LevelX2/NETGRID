@@ -1062,15 +1062,15 @@
       },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_329_investment-firm.png",
-        "sha256": "049fed073c1dbd7c790b1666cd65180e172ee76760af5ae2f456e3f27a396f00"
+        "sha256": "e28a663392e9b2471224eac5aa7efee31d597206d9db0ad9c5f657526d79e9c9"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_329_investment-firm.webp",
-        "sha256": "1372e36542fa43daeea1b26f1412ac969fac5156c616c156c99db487ce658c32"
+        "sha256": "c1ba85f24731128b6e71ca257398f6e627dee99fb405df8449e39ac6dc2a18a0"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_v1_329_investment-firm-en-2c31da1445de9684.webp",
-        "sha256": "2c31da1445de9684fddb862fb448122821c6462aa1873204df9d61341ce79cc3",
+        "file": "generated-corporation-nodes/onr_v1_329_investment-firm-en-dd81cefffb6485a9.webp",
+        "sha256": "dd81cefffb6485a90ee93d6e43559302627b9c9de460423437e228f5c91a1588",
         "layout": {
           "ruleFont": 32,
           "titleFont": 57,
@@ -1079,12 +1079,12 @@
           "limit": 977,
           "lineCount": 8
         },
-        "byteSize": 451222
+        "byteSize": 563778
       },
       "fr": {
-        "file": "generated-corporation-nodes/onr_v1_329_investment-firm-fr-c4102fbeb4ad06ee.webp",
-        "sha256": "c4102fbeb4ad06ee9c7871a9248d8c485de38e8660af58d2a6eb99100719e9e0",
-        "byteSize": 455682
+        "file": "generated-corporation-nodes/onr_v1_329_investment-firm-fr-00f776f3cfe833bc.webp",
+        "sha256": "00f776f3cfe833bcc081af214fd32a8fe4853f8d200ab6d08b4318d68749695a",
+        "byteSize": 564178
       }
     },
     {

@@ -12,16 +12,19 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Play only if Runner trashed any nodes during his or her last turn. Give Runner a tag.",
+    flavorText: "“The eraser has fingerprints on it.”",
     localizations: {
       fr: {
         title: "Tamiseurs de données",
         rulesText:
           "Ne jouez cette carte que si le Runner a effacé au moins un nœud lors de son dernier tour. Donnez un tag au Runner.",
+        flavorText: "« Il y a des empreintes sur la gomme. »",
       },
       de: {
         title: "Datensieber",
         rulesText:
           "Spiele diese Karte nur, falls der Runner während seines letzten Zuges mindestens einen Node getrasht hat. Gib dem Runner einen Tag.",
+        flavorText: "„Fingerabdrücke. Auf dem Radiergummi.“",
       },
     },
   },
