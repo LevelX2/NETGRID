@@ -21,9 +21,9 @@ import { loadVersionedAccountActiveMatches } from "../account/account-client";
 import { usePersistentPreference } from "../settings/usePersistentPreference";
 
 const defaultSettings: PublicGamesSettings = {
-  kind: "human_vs_human",
+  kind: "all",
   filter: "all",
-  viewMode: "detailed",
+  collapsedStatuses: ["finished"],
 };
 
 export function useMatchLists({

@@ -15,27 +15,32 @@ export const PUBLIC_GAMES_FILTERS = [
   "active",
   "finished",
 ] as const;
-export const PUBLIC_GAMES_VIEW_MODES = ["detailed", "compact"] as const;
+export const PUBLIC_GAMES_STATUSES = ["open", "active", "finished"] as const;
+export type PublicGamesStatus = (typeof PUBLIC_GAMES_STATUSES)[number];
 const GAME_KINDS = ["all", "human_vs_human", "mixed", "ai_vs_ai"] as const;
 export type PublicGamesFilter = (typeof PUBLIC_GAMES_FILTERS)[number];
 export type GameKind = (typeof GAME_KINDS)[number];
-export type PublicGamesViewMode = (typeof PUBLIC_GAMES_VIEW_MODES)[number];
 export type PublicGamesSettings = {
   kind: GameKind;
   filter: PublicGamesFilter;
-  viewMode: PublicGamesViewMode;
+  collapsedStatuses: PublicGamesStatus[];
 };
 
 export function parsePublicGamesSettings(raw: string): PublicGamesSettings {
   const value = parsePreferenceObject(raw);
   const kind = GAME_KINDS.find((item) => item === value.kind);
   const filter = PUBLIC_GAMES_FILTERS.find((item) => item === value.filter);
-  const viewMode = PUBLIC_GAMES_VIEW_MODES.find(
-    (item) => item === value.viewMode,
-  );
-  if (!kind || !filter || !viewMode)
+  const collapsed = value.collapsedStatuses;
+  if (!kind || !filter) throw new TypeError("invalid_public_games_settings");
+  // Convert the previous session preference once; the compact/detailed choice
+  // is superseded by status groups and per-entry details.
+  if (collapsed === undefined && (value.viewMode === "compact" || value.viewMode === "detailed"))
+    return { kind, filter, collapsedStatuses: filter === "finished" ? [] : ["finished"] };
+  if (!Array.isArray(collapsed) ||
+      collapsed.some((status) => !PUBLIC_GAMES_STATUSES.some((candidate) => candidate === status)) ||
+      new Set(collapsed).size !== collapsed.length)
     throw new TypeError("invalid_public_games_settings");
-  return { kind, filter, viewMode };
+  return { kind, filter, collapsedStatuses: PUBLIC_GAMES_STATUSES.filter((status) => collapsed.includes(status)) };
 }
 
 export type PublicMatchResultScore = {
@@ -90,10 +95,6 @@ export function publicGamesFilterLabel(filter: PublicGamesFilter): string {
   if (filter === "active") return "Laufend";
   if (filter === "finished") return "Abgeschlossen";
   return "Alle";
-}
-
-export function publicGamesViewModeLabel(mode: PublicGamesViewMode): string {
-  return mode === "compact" ? "Kompakt" : "Ausführlich";
 }
 
 export function publicMatchResultScore(

@@ -1286,7 +1286,15 @@
       "rejoining": "Resuming game …",
       "rejoin": "Resume game",
       "downloadGamebook": "Download gamebook",
-      "kind": "Game type"
+      "kind": "Participants",
+      "group": {
+        "open": "Open games",
+        "active": "Active games",
+        "finished": "Completed games"
+      },
+      "details": "Game details",
+      "ownMatch": "Your game",
+      "constructed": "Constructed"
     },
     "recent": {
       "title": "My games",

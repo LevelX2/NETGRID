@@ -26,7 +26,7 @@ function visibleText(node: DefaultTreeAdapterTypes.Node): string {
 function render(entry = active) {
   return parseFragment(renderToStaticMarkup(createElement(IntlProvider, {
     messages: de, locale: "de", timeZone: "UTC", children: createElement(PublicGamesPanel, {
-      settings: { kind: "all", filter: "all", viewMode: "detailed" }, onSettings: () => {}, matches: [entry],
+      settings: { kind: "all", filter: "all", collapsedStatuses: [] }, onSettings: () => {}, matches: [entry],
       loading: false, error: "", updatedAt: null, canJoinOpen: true,
       rejoinableMatchIds: [], rejoiningMatchId: null, onRefresh: () => {}, onJoinOpen: () => {}, onRejoin: () => {},
     }),
@@ -48,7 +48,7 @@ describe("public games match ID contract", () => {
   });
 
   it("wraps long match IDs without hiding characters", () => {
-    const value = globalStyles.match(/\.publicGameMain code\s*\{([^}]*)\}/s)?.[1];
+    const value = globalStyles.match(/\.publicGameDetails code\s*\{([^}]*)\}/s)?.[1];
     expect(value).toMatch(/min-width:\s*0;/);
     expect(value).toMatch(/max-width:\s*100%;/);
     expect(value).toMatch(/overflow-wrap:\s*anywhere;/);

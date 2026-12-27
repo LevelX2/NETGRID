@@ -10,13 +10,11 @@ import {
   filterAndSortPublicMatches,
   parsePublicGamesSettings,
   publicGamesFilterLabel,
-  publicGamesViewModeLabel,
   publicMatchConclusion,
   publicMatchParticipants,
   publicMatchResultScore,
   shouldRefreshPublicGames,
   type PublicGamesFilter,
-  type PublicGamesViewMode,
 } from "./public-games-model";
 
 describe("AI names in public games and replays", () => {
@@ -60,15 +58,24 @@ function entry(
 
 describe("public games model", () => {
   it("restores only complete, valid list settings from the session", () => {
-    const selection = { kind: "all", filter: "active", viewMode: "compact" };
-    expect(parsePublicGamesSettings(JSON.stringify(selection))).toMatchObject(selection);
+    const selection = { kind: "all", filter: "active", collapsedStatuses: ["open", "finished"] };
+    expect(parsePublicGamesSettings(JSON.stringify(selection))).toEqual(selection);
     for (const field of Object.keys(selection)) {
       expect(() =>
-        parsePublicGamesSettings(
-          JSON.stringify({ ...selection, [field]: "unknown" }),
-        ),
+        parsePublicGamesSettings(JSON.stringify({ ...selection, [field]: "unknown" })),
       ).toThrow("invalid_public_games_settings");
     }
+    for (const collapsedStatuses of [["typo"], ["active", "active"], [1], undefined]) {
+      expect(() => parsePublicGamesSettings(JSON.stringify({ ...selection, collapsedStatuses })))
+        .toThrow("invalid_public_games_settings");
+    }
+  });
+
+  it("migrates the previous valid view preference without losing the filters", () => {
+    expect(parsePublicGamesSettings(JSON.stringify({ kind: "mixed", filter: "active", viewMode: "compact" })))
+      .toEqual({ kind: "mixed", filter: "active", collapsedStatuses: ["finished"] });
+    expect(parsePublicGamesSettings(JSON.stringify({ kind: "all", filter: "finished", viewMode: "detailed" })))
+      .toEqual({ kind: "all", filter: "finished", collapsedStatuses: [] });
   });
 
   it("orders open before active before finished and uses newest update within each group", () => {
@@ -106,13 +113,6 @@ describe("public games model", () => {
     expect(publicGamesFilterLabel(filter)).toBe(label);
     expect(result).toHaveLength(filter === "all" ? 3 : 1);
     if (filter !== "all") expect(result[0]?.status).toBe(filter);
-  });
-
-  it.each<[PublicGamesViewMode, string]>([
-    ["detailed", "Ausführlich"],
-    ["compact", "Kompakt"],
-  ])("labels the %s view mode", (mode, label) => {
-    expect(publicGamesViewModeLabel(mode)).toBe(label);
   });
 
   it("keeps match points and agenda points as distinct result scores", () => {
