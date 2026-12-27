@@ -107,14 +107,12 @@ it.each(["de", "en", "fr"] as const)(
           if (viewer === "runner")
             for (const id of rd) expect(JSON.stringify(completed)).not.toContain(id);
           expect(shouldSuppressChronicleEventItem(completed)).toBe(false);
-          expect(formatChronicleEvent(completed, viewer, c).title).toBe(
-            c.translate("details.rdReorderDrawResolved", {
-              subject,
-              source,
-              count: rd.length,
-              drawn: reorder.drawCount,
-            }),
-          );
+          const extra = c.translate("details.drawFromSource", { amount: 1, source: c.cardPresentationsById[29]!.title });
+          const arranged = c.translate("details.rdReorderCompleted", { source, count: rd.length });
+          const draw = c.translate("details.strategicPlanning", {
+            subject, count: 2, base: reorder.drawCount, extra, net: reorder.drawCount,
+          });
+          expect(formatChronicleEvent(completed, viewer, c).title).toBe(`${arranged} · ${draw}`);
         } else {
           expect(state.corp.hq.at(-1)).toBe(order[0]);
           expect(state.corp.rd.slice(0, order.length - 1)).toEqual(order.slice(1));

@@ -311,12 +311,8 @@ export function corpHiddenZoneMovementDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {
   const { hidden, n, s, known, titles, say, detail } = facts;
-  if (hidden === "classic_corporate_shuffle_hq_to_rd")
-    return say(
-      "corporateShuffle",
-      { count: known(n("movedCount")) },
-      detail("privateHq"),
-    );
+  if (hidden === "classic_corporate_shuffle_hq_to_rd" && n("movedCount") !== undefined)
+    return say("corporateShuffle", { count: n("movedCount")! }, detail("privateHq"));
   if (
     hidden === "v1922_corp_archives_to_hq" &&
     n("archivesRevealCount") !== undefined

@@ -12,7 +12,7 @@ import {
   apply, applyChoice, applyChoices, installRunnerProgramForTest, moveRunnerCardCopyToGrip, putCorpIceOnServer, putCorpRootInRemote,
   toRunnerTurn, toRunnerTurnFromCorpMain, v193CardReleaseGame,
 } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
-import { addRezzedCorpRootForTest, passRootRezWindowBeforeAccessIfOpen } from "../../../packages/engine/src/test-fixtures/index-test-helpers";
+import { addCorpCardToHqForTest, addRezzedCorpRootForTest, passRootRezWindowBeforeAccessIfOpen } from "../../../packages/engine/src/test-fixtures/index-test-helpers";
 import { projectEngineEventToPublicEvent } from "../../server/src/event-projection";
 import { spectatorEvent } from "../../server/src/spectator-view";
 import { publicChronicleCardDefinitionIds } from "../features/chronicle/chronicle-public-card-ids";
@@ -502,6 +502,7 @@ it.each([false, true])("counts the extra draw only once after the base card is s
       for (const invalid of [
         { strategicPlanningGroupNetDrawCount: 2 }, { bottomedCardCount: 0 },
         { strategicPlanningGroupBaseDrawCount: 2 }, { strategicPlanningGroupAdditionalDrawCount: 2 },
+        { drawReplacementSourceDefinitionId: 411 }, { sourceDefinitionId: 411 },
         { destinationZone: "archives" }, { corpHqCountAfter: ready.corp.hq.length + 2 },
       ]) {
         const wrong = { ...last!, publicPayload: { ...last!.publicPayload, ...invalid } };
@@ -514,6 +515,51 @@ it.each([false, true])("counts the extra draw only once after the base card is s
     }
   });
 });
+
+it.each(["mandatory_draw", "draw_card", "activated_card_ability", 500, 1154] as const)(
+  "keeps the replacement draw alongside independent outcomes for %s", kind => {
+    const { start } = scoredAgendaStart();
+    const ready = applyChoice(apply(start, "runner", a => a.type === "end_turn"), "corp", "draw");
+    const initial = kind === "mandatory_draw" ? ready : apply(ready, "corp", a => a.type === "mandatory_draw");
+    addRezzedCorpRootForTest(initial, 29, "r1", "extra");
+    const operation = typeof kind === "number" && addCorpCardToHqForTest(initial, kind, "draw");
+    const pending = apply(initial, "corp", a => operation
+      ? a.type === "play_operation" && a.source === operation
+      : a.type === kind && (kind !== "activated_card_ability" || sourceDefinition(initial, a) === 411));
+    const drawn = pending.pendingCorpDraw!.drawnCardIds;
+    const end = applyChoice(pending, "corp", pending.pendingChoice!.options[0]!.id);
+    const net = end.corp.hq.length - pending.corp.hq.length;
+    expect(net).toBe(kind === "draw_card" ? 1 : kind === 1154 ? 3 : 2);
+    expect(drawn).toHaveLength(net + 1);
+    expect(end.corp.rd.at(-1)).toBe(drawn[0]);
+    checkPublicSequence(initial, [pending, end], ([open, result], view, locale, side) => {
+      const t = view.translate, source = testCardTitle(29, locale);
+      expect(result!.publicPayload.drawReplacementSourceDefinitionId).toBe(29);
+      expect(publicChronicleCardDefinitionIds(result!)).toContain(29);
+      const text = t("details.strategicPlanning", {
+        subject: t(side === "corp" ? "actor.you" : "actor.corp"), count: drawn.length, net, base: net,
+        extra: t("details.drawFromSource", { source, amount: 1 }),
+      });
+      const receipt = view.show(result!);
+      expect(receipt.title).toContain(text);
+      if (locale === "de")
+        expect(formatChronicleEvent(result!, side, { cardPresentationsById: view.cardPresentationsById })).toEqual(receipt);
+      for (const mode of ["simple", "medium", "full"] as const) {
+        const panel = view.render([open!, result!], mode);
+        expect(panel.split(text), panel).toHaveLength(2);
+        if (kind === 1154) {
+          expect(panel).toContain(t("details.orderedHqOnRdOffered", { source: testCardTitle(kind, locale), draw: "", count: 2 }));
+          expect(() => view.show({ ...result!, publicPayload: {
+            ...result!.publicPayload, orderedHqOnRdDrawnCount: 7,
+          } })).toThrow("chronicle_draw_replacement_result_missing");
+          expect(panel).not.toContain(t("details.compactDraw", { amount: drawn.length }) + ".");
+        }
+        if (kind === 500) expect(view.render([result!], mode)).toContain(testCardTitle(kind, locale));
+      }
+      for (const id of drawn) expect(JSON.stringify(result)).not.toContain(id);
+    });
+  },
+);
 
 function firstProgramPass(n: number, hosted?: "host" | "guest" | "concealed", reaction?: 698 | 734 | 1324) {
   const decks = MECHANIC_SMOKE_DECKS.globalModifiers;
@@ -1055,7 +1101,7 @@ it.each(["de", "en", "fr"] as const)("keeps the same visible choice results in %
   expect(hidden).toEqual([55, 137, 159, 182]);
 });
 
-it.each([78, 79, 129, 130, 131, 132, 133, 134, 135, 192, 270, 271, 272])("uses the same German choice receipt directly and in the panel for %i", id => {
+it.each([39, 40, 41, 42, 78, 79, 129, 130, 131, 132, 133, 134, 135, 192, 270, 271, 272])("uses the same German choice receipt directly and in the panel for %i", id => {
   const { event, row } = example(id);
   const cardPresentationsById = { ...chronicleCorpusTitles("de"), ...catalogs[row.catalog] };
   for (const side of ["corp", "runner", "observer"] as const) {
@@ -1407,7 +1453,6 @@ describe.each(Object.keys(locales) as Locale[])(
 
     it("names cards from the public outcome even without a catalog entry", () => {
       for (const [id, title] of [
-        [41, "Strategic Planning Group"],
         [98, "Bioweapons Engineering"],
         [112, "Worm"],
         [113, "Worm"],

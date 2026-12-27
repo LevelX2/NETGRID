@@ -16,6 +16,7 @@ import {
   applyChoice,
 } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
+import { formatChronicleEvent } from "./chronicle";
 import { choicePromptPresentationLabel } from "./action-board-ui";
 import { localizedCardCapabilityActionLabel } from "../i18n/card-capability-action-translations";
 import de from "../messages/de.json";
@@ -108,6 +109,12 @@ it.each(["de", "en", "fr"] as const)(
           "corp",
           pending.pendingChoice!.options[0]!.id,
         );
+      if (spg) {
+        const receipt = getPlayerView(pending, "runner").publicEvents.at(-1)!;
+        expect(() => formatChronicleEvent({ ...receipt, publicPayload: {
+          ...receipt.publicPayload, corpDiscardDrawnCount: drawn + 1,
+        } }, "runner", { cardPresentationsById: titles })).toThrow("chronicle_draw_replacement_result_missing");
+      }
       for (const view of [
         getPlayerView(pending, "corp"),
         buildMatchPlayerOffer(getPlayerView(pending, "corp")),
@@ -175,11 +182,12 @@ it.each(["de", "en", "fr"] as const)(
             expect(text).not.toMatch(
               /Aktion ausgeführt|Auswahl aufgelöst|Action executed|Choice resolved|undefined|missing/,
             );
+            if (spg) expect(text).toContain(titles[29]!.title);
             if (snapshot === pending) {
               expect(text).toContain(
                 t("details.corpDiscardStarted", {
                   source: titles[source]!.title,
-                  drawn,
+                  draw: spg ? "" : t("details.compactDraw", { amount: drawn }) + ". ",
                   count,
                 }).slice(0, -1),
               );

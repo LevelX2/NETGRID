@@ -1,3 +1,4 @@
+import { corpDrawResultEffect } from "./chronicle-corp-draw";
 import { hasProgramOrAccessChoice } from "./choice-program-and-access";
 export { brokenIceVirusStep, programMemoryStep } from "./choice-program-and-access";
 import { accessPaymentDecision } from "./access-payment";
@@ -54,7 +55,8 @@ export function hasCreditDecision({ publicPayload: p, receiptOrder, creditGainSt
 // The action presents the decision together with its bound result.
 export function hasChoiceSummary(event: PublicGameEvent) {
   const p = event.publicPayload;
-  if (hasProgramOrAccessChoice(event) || p.scoredAgendaStartDrawDecision !== undefined) return true;
+  if (hasProgramOrAccessChoice(event) || p.scoredAgendaStartDrawDecision !== undefined ||
+      p.strategicPlanningGroupChoiceResolved === true) return true;
   return p.handDiscardStatus !== undefined || p.tagRemovalStatus !== undefined ||
     p.upgradeExchangeStatus !== undefined || p.advancementCounterChoiceOpened === true ||
     p.advancementCounterChoiceResolved === true || p.corpStartOverloadAdvancePaid === true ||
@@ -69,6 +71,8 @@ export function reportedChoiceEffect(
   const p = event.publicPayload;
   if (e.visibility !== "public" || !isCardDefinitionId(e.sourceDefinitionId))
     return false;
+  if (e.kind === "draw_cards" && p.corpDrawResultEffectId !== undefined)
+    return corpDrawResultEffect(p)?.effectId === e.effectId;
   if (e.reason === "access_effect" && p.accessAdvancementCost !== undefined) {
     const payment = accessPaymentDecision(p);
     if (payment?.kind === "accessAdvancementPaid")

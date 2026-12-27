@@ -1124,10 +1124,22 @@ die Wahl die handelnde Seite. Mit Zugkopf entfällt das eigene Präfix.
   allen drei Sichten, Sprachen und Replay in
   `chronicle-detail-localization.test.ts`. Direkter und lokalisierter
   Aufruf verwenden denselben Pfad.
-- **09a.2 offen** · Die Auflösung von 29 verwendet im deutschen
-  Direktaufruf noch `choice-card.ts`. Den Doppelpfad abbauen und den
-  Katalogtitel sowie Gesamtzahl, Rücklage und HQ-Zugang auch jenseits
-  der Pflichtziehung prüfen.
+- **09a.2** · `corpDrawReplacement` und `groupDrawReplacementDetail`
+  verbinden Entnahme, Rücklage und HQ-Zugang der Strategieplanungsgruppe
+  für alle drei Sprachen und den deutschen Direktaufruf. Die bisherige
+  Schätzung in `choice-card.ts` ist entfallen. `chronicle-detail-localization.test.ts`
+  prüft Pflichtziehung, Basisaktion, 411, 500 und 1154 mit Liveansicht,
+  Beobachtersicht und Replay. Bei 21 bleibt die spätere HQ-Bewegung
+  getrennt. Bei 648 und dem Abwurfprotokoll nennt ein gemeinsamer Eintrag
+  beide Quellen. Über `corpDrawResultEffectId` bleibt eine weitere
+  gleich große Ziehung derselben Quelle erhalten. Auch beim gleichzeitigen
+  Creditgewinn erscheint die Ziehung einmal. Bei 683 steht die Neuordnung
+  vor der Ziehung.
+  Belege in `chronicle.test.ts`, `optional-score-draw-presentation.test.tsx`,
+  `corp-hand-discard-presentation.test.tsx` und `draw-run-alternatives-chronicle.test.ts`.
+- **09a offen** · Die Eröffnung der Ersatzauswahl außerhalb der Pflichtziehung,
+  weitere unterbrochene Ziehungen und die Zuordnung von Aktionen und Tönen
+  zu tatsächlichen Mengen mit 12.9c weiterprüfen.
 - **12.9c.5b.5 offen** · Die übrigen direkten Wahlpfade verwenden in
   `projection.ts` noch `prepareEvent` und `describeChoice`. Die Erkennung
   der öffentlichen Ergebnisse schrittweise bei der jeweiligen Familie

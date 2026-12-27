@@ -1,4 +1,4 @@
-import { mandatoryDrawReturned } from "./chronicle-corp-draw";
+import { corpDrawReplacement } from "./chronicle-corp-draw";
 import {
   isCardDefinitionId,
   type MatchEventId,
@@ -70,12 +70,11 @@ export function chronicleChoiceProgressProjection(
     const draw = progress.scoredAgendaStartDrawOpened;
     if (draw && answersScoredAgendaDraw(draw, result)) removePrompt("scoredAgendaStartDrawOpened");
     if ((progress.actionType ?? previous.type) === "mandatory_draw" && progress.corpRdDrawOrderUnresolved &&
-        isCardDefinitionId(progress.drawReplacementSourceDefinitionId) &&
         (outcome.actionType ?? result.type) === "resolve_choice" && sameActor &&
-        mandatoryDrawReturned(outcome) &&
+        outcome.corpMandatoryDraw === true && corpDrawReplacement(outcome) &&
         outcome.corpMandatoryCardCount === progress.corpMandatoryCardCount &&
         outcome.corpMandatoryTotalBaseDrawCount === progress.corpMandatoryTotalBaseDrawCount &&
-        outcome.sourceDefinitionId === progress.drawReplacementSourceDefinitionId &&
+        sameSource("drawReplacementSourceDefinitionId") &&
         outcome.strategicPlanningGroupDrawnCardCount === progress.strategicPlanningGroupDrawnCardCount)
       supersededByEventId[previous.eventId] = result.eventId;
 

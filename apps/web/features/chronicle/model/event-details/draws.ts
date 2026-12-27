@@ -3,7 +3,7 @@ import { drawTaxReceipt } from "./damage-tags";
 import { type ChronicleDetail } from "../detail-types";
 import { publicCardTitle, requirePublicCardTitle } from "../../../cards/public-card-presentation";
 import { cardDefinitionIdsFromCsv } from "../../../cards/card-definition-id";
-import { corpDrawPublicProgress, mandatoryDrawReturned } from "../chronicle-corp-draw";
+import { corpDrawPublicProgress, corpDrawReplacement, corpDrawResultEffect } from "../chronicle-corp-draw";
 import { firstDamageDrawPresentation } from "../chronicle-first-damage-draw";
 import { firstDefinitionId, firstNumber } from "../detail-payload";
 
@@ -140,12 +140,10 @@ export function corpRdReorderDrawDetail(
       ![count, drawn].every((v) => Number.isSafeInteger(v) && v >= 0)
     )
       throw Error("chronicle_rd_reorder_draw_result_unbound");
+    const key = pending ? "rdReorderDrawPending"
+      : facts.p.strategicPlanningGroupChoiceResolved ? "rdReorderCompleted" : "rdReorderDrawResolved";
     return {
-      ...say(pending ? "rdReorderDrawPending" : "rdReorderDrawResolved", {
-        source: title,
-        count,
-        drawn,
-      }),
+      ...say(key, { source: title, count, drawn }),
       cardDefinitionId: id,
       cardTitle: title,
       chips: [title],
@@ -176,6 +174,13 @@ export function handDiscardDetail(
         " " + detail("compactGain", { amount: n("gainedCredits")! }) + ".";
     return discard;
   }
+}
+
+function drawBeforeChoice(facts: EventDetailContext, amount: number | undefined) {
+  if (amount === undefined || !Number.isSafeInteger(amount) || amount < 0)
+    throw Error("chronicle_corp_draw_progress_unbound");
+  return amount && !facts.p.strategicPlanningGroupChoiceResolved
+    ? facts.detail("compactDraw", { amount }) + ". " : "";
 }
 
 export function drawAndInstallDetail(
@@ -330,7 +335,7 @@ export function drawAndInstallDetail(
       return say("orderedHqOnRdDrawing", { drawn: drawn! });
     if (status === "game_over")
       return say("orderedHqOnRdExhausted", { drawn: drawn! });
-    return say("orderedHqOnRdOffered", { count, drawn: drawn! });
+    return say("orderedHqOnRdOffered", { count, draw: drawBeforeChoice(facts, drawn) });
   }
   const departures = (facts.event.publicPayload.resolvedEffects ?? []).filter(
     (effect) =>
@@ -674,7 +679,7 @@ export function corpDrawAndRecoveryDetail(
   }
   if (b("corpDiscardSelectionStarted") === true)
     return say("corpDiscardStarted", {
-      drawn: known(n("corpDiscardDrawnCount")),
+      draw: drawBeforeChoice(facts, n("corpDiscardDrawnCount")),
       count: known(n("corpDiscardSelectionCount")),
     });
   if (
@@ -793,16 +798,23 @@ export function corpDrawAndRecoveryDetail(
 export function groupDrawReplacementDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {
-  const { n, s, b, source, known, say } = facts;
-  if (b("strategicPlanningGroupChoiceResolved") === true) {
-    if (facts.p.corpMandatoryDraw && !mandatoryDrawReturned(facts.p))
-      throw Error("chronicle_mandatory_draw_result_unbound");
-    return say("strategicPlanning", {
-      source: s("drawReplacementSourceTitle") ?? source,
-      count: known(n("strategicPlanningGroupDrawnCardCount")),
-      net: known(n("strategicPlanningGroupNetDrawCount")),
-    });
-  }
+  const { action, context, p, say } = facts;
+  if (p.strategicPlanningGroupChoiceResolved !== true) return;
+  const result = corpDrawReplacement(p);
+  if (!result || action !== "resolve_choice")
+    throw Error(p.corpMandatoryDraw ? "chronicle_mandatory_draw_result_unbound" : "chronicle_draw_replacement_result_missing");
+  const { id, base, extra, count, net } = result;
+  const source = requirePublicCardTitle(id, context.cardPresentationsById);
+  const from = (amount: number, title: string) => facts.detail("drawFromSource", { amount, source: title });
+  const origin = corpDrawResultEffect(p)?.sourceDefinitionId;
+  return {
+    ...say("strategicPlanning", {
+      count, net, extra: from(extra, source),
+      base: origin ? from(base, requirePublicCardTitle(origin, context.cardPresentationsById)) : base,
+    }),
+    cardTitle: source, cardDefinitionId: id, replaceCardContext: true,
+    importance: "important", chips: [source],
+  };
 }
 
 export function scoredAgendaDrawDecisionDetail(facts: EventDetailContext): ChronicleDetail | undefined {

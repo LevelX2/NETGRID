@@ -1316,6 +1316,14 @@ Kartentitel auf. Ein englischer Quelltitel ist kein Ersatz für diese Bindung.
 Die native Regression für Das lag hier noch prüft die Darstellung in
 DE/EN/FR aus beiden Sichten auch nach der Ersatzwahl.
 
+Beim Zurücklegen einer gezogenen Karte unter F&E enthält das Ergebnis
+die Grundmenge, Zusatzmenge, Gesamtmenge und den Zugang im HQ.
+`corpDrawResultEffectId` bindet eine bereits enthaltene öffentliche
+Ziehwirkung an ihre lokale Nummer vor dem Sichtfilter. Die Quelle und
+Menge stammen aus diesem Beleg. Weitere gleich große Ziehungen derselben
+Quelle bleiben eigenständig. Das gilt auch für die Neuordnung vor dem
+Ziehen, die anschließende Auswahl und unabhängige Wirkungen.
+
 Zugriffsfallen mit installiertem Runner-Trash veröffentlichen tatsächliche
 Zieldefinitionen, Anzahl und Kartentyp sowohl bei automatischer Auflösung
 als auch nach einer Korp-Auswahl. `chronicle-access-trash.ts` zeigt Quelle,

@@ -135,8 +135,11 @@ export function resolveStrategicPlanningGroupDrawChoice(
   const transaction = state.pendingCorpDraw;
   if (!transaction) throw new Error("Der Strategic-Planning-Group-Draw fehlt.");
   const sourceId = choice.sourceCardInstanceId;
+  const sourceDefinitionId = transaction.replacementSourceDefinitionId;
   if (
     sourceId === undefined ||
+    sourceDefinitionId === undefined ||
+    state.cardInstances[sourceId]?.definitionId !== sourceDefinitionId ||
     transaction.replacementSourceCardInstanceId !== sourceId ||
     choice.source !==
       bindChoiceSource("card_implementation.strategic_planning_group_draw", {
@@ -165,10 +168,8 @@ export function resolveStrategicPlanningGroupDrawChoice(
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
     choiceVisibility: "hidden_info_barrier",
-    drawReplacementSourceTitle: "Strategic Planning Group",
-    ...(choice.sourceCardDefinitionId
-      ? { sourceDefinitionId: choice.sourceCardDefinitionId }
-      : {}),
+    sourceDefinitionId,
+    drawReplacementSourceDefinitionId: sourceDefinitionId,
     strategicPlanningGroupChoiceResolved: true,
     strategicPlanningGroupBaseDrawCount: transaction.baseDrawCount,
     strategicPlanningGroupAdditionalDrawCount: transaction.replacementDrawCount,

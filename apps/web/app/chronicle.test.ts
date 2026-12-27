@@ -26,6 +26,7 @@ import {
 } from "./chronicle";
 
 const TEST_CARD_PRESENTATIONS = {
+  29: { title: "Strategieplanungsgruppe", type: "asset" },
   214: { title: "AI Boon", type: "program" },
   219: { title: "Blink", type: "program" },
   535: { title: "Experimental AI", type: "asset" },
@@ -300,7 +301,7 @@ describe("formatChronicleEvent", () => {
       actor: "corp",
       choiceVisibility: "hidden_info_barrier",
       sourceDefinitionId: 29,
-      drawReplacementSourceTitle: "Strategic Planning Group",
+      drawReplacementSourceDefinitionId: 29,
       strategicPlanningGroupChoiceResolved: true,
       strategicPlanningGroupBaseDrawCount: 1,
       strategicPlanningGroupAdditionalDrawCount: 1,
@@ -314,7 +315,7 @@ describe("formatChronicleEvent", () => {
     const runnerItem = formatChronicleEvent(event, "runner");
 
     expect(mandatoryDraw.title).toContain("Pflichtkarte gezogen");
-    expect(mandatoryDraw.title).not.toContain("Strategic Planning Group");
+    expect(mandatoryDraw.title).not.toContain("Strategieplanungsgruppe");
     for (const [item, subject] of [
       [corpItem, "Du"],
       [runnerItem, "Die Korp"],
@@ -323,19 +324,10 @@ describe("formatChronicleEvent", () => {
         visibility: "public",
         cardDefinitionId: 29,
       });
-      expect(item.title).toContain(subject);
-      expect(item.title).toContain("Strategic Planning Group");
-      expect(item.title).toContain("eine zusätzliche Karte gezogen");
-      expect(item.title).toContain("eine der beiden gezogenen Karten unter F&E");
-      expect(item.chips).toEqual(
-        expect.arrayContaining([
-          "1 Basiskarte",
-          "+1 durch Strategic Planning Group",
-          "2 gezogen",
-          "1 nach HQ",
-          "1 unter F&E",
-        ]),
+      expect(item.title).toBe(
+        `${subject} – 2 Karten gezogen (1 + 1 durch Strategieplanungsgruppe). Eine unter F&E gelegt und 1 Karte ins HQ genommen.`,
       );
+      expect(item.chips).toEqual(["Strategieplanungsgruppe"]);
       expect(JSON.stringify(item)).not.toContain("must-not-appear");
     }
     expect(shouldSuppressChronicleEventItem(event)).toBe(false);
@@ -345,7 +337,8 @@ describe("formatChronicleEvent", () => {
     const item = formatChronicleEvent(
       makeEvent("resolve_choice", {
         actor: "corp",
-        drawReplacementSourceTitle: "Strategic Planning Group",
+        sourceDefinitionId: 29,
+        drawReplacementSourceDefinitionId: 29,
         strategicPlanningGroupChoiceResolved: true,
         strategicPlanningGroupBaseDrawCount: 3,
         strategicPlanningGroupAdditionalDrawCount: 1,
@@ -358,17 +351,9 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(item.title).toBe(
-      "Die Korp hat mit Strategic Planning Group eine zusätzliche Karte gezogen und eine der 4 gezogenen Karten unter F&E gelegt.",
+      "Die Korp – 4 Karten gezogen (3 + 1 durch Strategieplanungsgruppe). Eine unter F&E gelegt und 3 Karten ins HQ genommen.",
     );
-    expect(item.chips).toEqual(
-      expect.arrayContaining([
-        "3 Basiskarten",
-        "+1 durch Strategic Planning Group",
-        "4 gezogen",
-        "3 nach HQ",
-        "1 unter F&E",
-      ]),
-    );
+    expect(item.cardTitle).toBe("Strategieplanungsgruppe");
   });
 
   it("formats the real Corporate Shuffle sequence as separate SPG and HQ-shuffle entries", () => {
@@ -377,17 +362,9 @@ describe("formatChronicleEvent", () => {
     const hqShuffleItem = formatChronicleEvent(hqShuffleEvent, "runner");
 
     expect(spgItem.title).toBe(
-      "Die Korp hat mit Strategic Planning Group eine zusätzliche Karte gezogen und eine der 6 gezogenen Karten unter F&E gelegt.",
+      "Die Korp – 6 Karten gezogen (5 + 1 durch Strategieplanungsgruppe). Eine unter F&E gelegt und 5 Karten ins HQ genommen.",
     );
-    expect(spgItem.chips).toEqual(
-      expect.arrayContaining([
-        "5 Basiskarten",
-        "+1 durch Strategic Planning Group",
-        "6 gezogen",
-        "5 nach HQ",
-        "1 unter F&E",
-      ]),
-    );
+    expect(spgItem.cardTitle).toBe("Strategieplanungsgruppe");
     expect(hqShuffleItem.title).toBe(
       "Die Korp hat mit Corporate Shuffle eine verdeckte HQ-Karte in F&E gemischt.",
     );

@@ -161,7 +161,6 @@ const BASE_DETAIL_PRESENTERS: readonly ((
   corpDrawProgressDetail,
   revealedStackInstallationDetail,
   creditAccessReplacementDetail,
-  corpRdReorderDrawDetail,
   agendaPointRezDetail,
   postPassDerezDetail,
   traceBoostDetail,
@@ -194,7 +193,6 @@ const BASE_DETAIL_PRESENTERS: readonly ((
   diceChoiceDetail,
   agendaSearchAccessReplacementDetail,
   secretSpendDetail,
-  groupDrawReplacementDetail,
   cardSaleDetail,
   archivesAccessReturnDetail,
   tagThresholdDamageDetail,
@@ -462,7 +460,8 @@ export function chronicleEventDetail(
     runnerRunQuotaDetail(facts) ??
     corpHardwareThenDamageDetail(facts) ??
     baseEventDetail(facts);
-  const decision = passIceProgramTrashDetail(facts) ?? scoredAgendaDrawDecisionDetail(facts);
+  const decision = passIceProgramTrashDetail(facts) ?? scoredAgendaDrawDecisionDetail(facts) ??
+    appendEventDetail(corpRdReorderDrawDetail(facts), groupDrawReplacementDetail(facts));
   const action = decision ? appendEventDetail(decision, outcome) : outcome;
   const primary = appendEventDetail(
     appendEventDetail(action, creditDecisionDetail(facts)),

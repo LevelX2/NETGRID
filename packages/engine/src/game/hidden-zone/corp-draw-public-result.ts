@@ -19,6 +19,8 @@ export function appendCorpDrawResult(
   const definition = definitionFor(state, result.sourceCardId);
   if (definition.id !== result.sourceDefinitionId)
     throw Error("corp_draw_result_source_unbound");
+  if (action.payload?.strategicPlanningGroupChoiceResolved || state.corpHandArchiveSequence?.kind === "draw_discard")
+    action.payload = { ...action.payload, corpDrawResultEffectId: action.resolvedEffects?.length ?? 0 };
   action.resolvedEffects = [
     ...(action.resolvedEffects ?? []),
     resolvedDrawCardsEffect({
