@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { chromium } from "@playwright/test";
 
-const source = `import React,{useState} from 'react'; import {createRoot} from 'react-dom/client';import {IntlProvider} from 'use-intl/react';import messages from './messages/en.json';import {SealedStartPanel} from './features/match-start/SealedStartPanel';import {SealedDeckEditor} from './features/decks/SealedDeckEditor';
+const source = `import React,{useState} from 'react'; import {createRoot} from 'react-dom/client';import {IntlProvider} from 'use-intl/react';import messages from './messages/en.json';import {SealedStartPanel} from './features/match-start/SealedStartPanel';import {SealedDeckEditor} from './features/decks/SealedDeckEditor';import {DeckWorkspaceNavigation} from './features/decks/DeckWorkspaceNavigation';
 const ownCard={catalogCardId:404,side:'corp',title:'OwnAgendaExample',type:'agenda',subtypes:[],unique:false,faction:'neutral',setId:'originalset-v1',setName:'Original',collectorNumber:'192',numeric:{agendaPoints:2},text:'',statuses:{catalog_ready:true,playable:true,deck_legal:true}};const foreignCard={...ownCard,catalogCardId:405,title:'ForeignAgendaShouldNotRender'};
 import {createAccountDeckWrites} from './features/decks/account-deck-writes';
 const copies = [{name:'Unsaved local draft'}];
@@ -19,7 +19,7 @@ const writes = createAccountDeckWrites({
 });
 writes.loadRecords([]);
 const copyToPersonal=writes.create;
-function App(){let [view,setView]=useState(null);return <IntlProvider locale='en' messages={messages} timeZone='UTC'>{view?<SealedDeckEditor initial={view} onCopyToPersonal={copyToPersonal} csrf='synthetic' playableCards={[ownCard,foreignCard]} cardDetailsById={{404:ownCard,405:foreignCard}} catalogStatus='ready' onRetryCatalog={()=>{}} onReturn={()=>setView(null)}/>:<SealedStartPanel csrf='synthetic' accountId='synthetic-account' allowed initialSide='random' swap={false} format='unlimited' onOpen={setView}/>}</IntlProvider>}createRoot(document.getElementById('root')).render(<App/>);window.testCopies=copies;window.fingerprints=fingerprints;`;
+function App(){let [view,setView]=useState(null);return <IntlProvider locale='en' messages={messages} timeZone='UTC'>{view?<SealedDeckEditor initial={view} onCopyToPersonal={copyToPersonal} csrf='synthetic' playableCards={[ownCard,foreignCard]} cardDetailsById={{404:ownCard,405:foreignCard}} catalogStatus='ready' onRetryCatalog={()=>{}} navigation={<DeckWorkspaceNavigation accountId='synthetic-account' current={view} onPreparation={()=>setView(null)} onOpen={setView} />}/>:<SealedStartPanel csrf='synthetic' accountId='synthetic-account' allowed initialSide='random' swap={false} format='unlimited' onOpen={setView}/>}</IntlProvider>}createRoot(document.getElementById('root')).render(<App/>);window.testCopies=copies;window.fingerprints=fingerprints;`;
 const result = await build({
   stdin: {
     contents: source,
@@ -77,6 +77,7 @@ const session = {
   drafts: [],
   registrations: [],
 };
+let previewStatus = "agenda-secured";
 let created = false,
   nextId = 0;
 const requests = [];
@@ -155,7 +156,7 @@ const server = createServer(async (req, res) => {
   if (req.method === "POST" && url.endsWith("/preview"))
     return json({
       feasibility: {
-        status: "agenda-secured",
+        status: previewStatus,
         boosterCardsPerParticipant: 150,
         minimumBoosterCardsPerSide: 75,
         requiredCorpDecks: 1,
@@ -238,16 +239,39 @@ try {
   page.on("pageerror", (error) => errors.push(String(error)));
   await page.goto(`http://127.0.0.1:${server.address().port}/`);
   await page
-    .getByText("Per participant: 150 booster cards + 14 extra cards")
+    .getByText("150 booster cards + 14 extra cards per player")
     .waitFor();
   assert.equal(await page.getByTestId("sealed-create").isDisabled(), true);
-  await page.getByRole("button", { name: "Check recipe" }).click();
+  const checkMix = page.getByRole("button", { name: "Check booster mix" });
+  for (const status of ["impossible", "with-risk"]) {
+    previewStatus = status;
+    await checkMix.click();
+    const warning = page.locator(
+      `[data-testid="sealed-feasibility"][data-status="${status}"]`,
+    );
+    await warning.locator("strong").waitFor();
+    assert(await warning.locator("p").first().isVisible());
+    assert.equal(
+      await page.getByTestId("sealed-create").isDisabled(),
+      status === "impossible",
+    );
+  }
+  previewStatus = "agenda-secured";
+  await checkMix.click();
   await page.getByText("Agenda points secured", { exact: true }).waitFor();
+  const result = page.getByTestId("sealed-feasibility");
+  assert(await result.locator("p").first().isHidden());
+  await result.locator("summary").click();
+  assert(await result.locator("p").first().isVisible());
   await page.getByTestId("sealed-create").click();
   await page.getByTestId("sealed-build-begin").waitFor();
   assert.equal(await page.getByText("OwnAgendaExample").count(), 0);
+  const toggle = page.getByTestId("sealed-controls-toggle");
+  assert.equal(await toggle.count(), 0);
   await page.getByTestId("sealed-build-begin").click();
-  await page.getByRole("heading", { name: "My private Sealed pool" }).waitFor();
+  await toggle.waitFor();
+  assert.equal(await toggle.getAttribute("aria-expanded"), "false");
+  assert(await page.getByTestId("sealed-register").isHidden());
   assert.equal(
     await page.getByRole("button", { name: "New Runner deck" }).isDisabled(),
     true,
@@ -268,7 +292,16 @@ try {
   await add.click();
   await add.click();
   assert.equal(await add.isDisabled(), true);
-  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await toggle.press("Enter");
+  await page.getByTestId("sealed-register").waitFor();
+  assert.equal(await toggle.getAttribute("aria-expanded"), "true");
+  await toggle.press("Space");
+  assert(await page.getByTestId("sealed-register").isHidden());
+  await toggle.click();
+  await page
+    .getByRole("button", { name: "Save draft", exact: true })
+    .first()
+    .click();
   await page.getByText("Draft saved.", { exact: true }).waitFor();
   assert.deepEqual(session.drafts[0].deck.cards, [
     { cardId: 404, quantity: 2 },
@@ -286,7 +319,11 @@ try {
     .getByRole("heading", { name: "Saved Sealed preparations" })
     .waitFor();
   await page.getByRole("button", { name: "Open deck builder" }).click();
-  await page.getByRole("heading", { name: "My private Sealed pool" }).waitFor();
+  await toggle.click();
+  await page
+    .getByText("My private Sealed pool", { exact: true })
+    .first()
+    .waitFor();
   assert.equal(session.drafts.length, 2);
   assert.equal(
     requests.filter(

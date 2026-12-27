@@ -114,6 +114,36 @@ export function SealedStartPanel({
   const key = JSON.stringify([recipe, initialSide, opponent, buildSettings]);
   const total = sealedBoosterTotal(products);
   const feasibility = preview?.key === key ? preview.result : undefined;
+  const checkDetails = feasibility ? (
+    <>
+      <p>
+        {t("agendaBounds", {
+          required: feasibility.minimumAgendaPointsPerCorpDeck,
+          lower: feasibility.individualAgendaLowerBound,
+          upper: feasibility.individualAgendaUpperBound,
+          combined: feasibility.combinedAgendaUpperBound,
+        })}
+      </p>
+      {feasibility.issues.map((issue, index) => (
+        <p key={index}>
+          {t(
+            issue.code === "agenda_impossible"
+              ? "agendaImpossible"
+              : issue.code === "agenda_risk"
+                ? "agendaRisk"
+                : issue.code === "required_side_cards"
+                  ? "sideCardsInsufficient"
+                  : "boundIssue",
+            {
+              bound: issue.bound,
+              required: issue.required,
+            },
+          )}
+        </p>
+      ))}
+      <p>{t("deckQuality")}</p>
+    </>
+  ) : null;
   const valid = total >= 120 && total <= 240 && format === "unlimited";
   const storageFull = capacity?.storedEncounters
     ? capacity.storedEncounters.used >= capacity.storedEncounters.limit
@@ -470,41 +500,21 @@ export function SealedStartPanel({
           data-status={feasibility.status}
           data-testid="sealed-feasibility"
         >
-          <strong>
-            {t(
-              feasibility.status === "impossible"
-                ? "impossible"
-                : feasibility.status === "with-risk"
-                  ? "risk"
-                  : "secured",
-            )}
-          </strong>
-          <p>
-            {t("agendaBounds", {
-              required: feasibility.minimumAgendaPointsPerCorpDeck,
-              lower: feasibility.individualAgendaLowerBound,
-              upper: feasibility.individualAgendaUpperBound,
-              combined: feasibility.combinedAgendaUpperBound,
-            })}
-          </p>
-          {feasibility.issues.map((issue, index) => (
-            <p key={index}>
-              {t(
-                issue.code === "agenda_impossible"
-                  ? "agendaImpossible"
-                  : issue.code === "agenda_risk"
-                    ? "agendaRisk"
-                    : issue.code === "required_side_cards"
-                      ? "sideCardsInsufficient"
-                      : "boundIssue",
-                {
-                  bound: issue.bound,
-                  required: issue.required,
-                },
-              )}
-            </p>
-          ))}
-          <p>{t("deckQuality")}</p>
+          {feasibility.status === "agenda-secured" ? (
+            <details>
+              <summary>
+                <span>{t("secured")}</span> · {t("checkDetails")}
+              </summary>
+              {checkDetails}
+            </details>
+          ) : (
+            <>
+              <strong>
+                {t(feasibility.status === "impossible" ? "impossible" : "risk")}
+              </strong>
+              {checkDetails}
+            </>
+          )}
         </div>
       ) : null}
       <div className="sealedStartActions">
@@ -520,7 +530,7 @@ export function SealedStartPanel({
             })
           }
         >
-          <ScanLine size={18} aria-hidden="true" />
+          <ScanLine size={16} aria-hidden="true" />
           {t("preview")}
         </button>
         <button

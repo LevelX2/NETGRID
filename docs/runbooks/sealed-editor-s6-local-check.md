@@ -33,6 +33,8 @@ auf DE, EN und FR setzen.
 ## Klickwege und Nachweise
 
 1. **Wartephase und synchroner Bau:** Spiel → Sealed → Solo, synchron,
+   „Boostermischung prüfen“ wählen, Details auf- und zuklappen. Nach
+   Mengenänderung muss vor der Zuteilung erneut geprüft werden.
    Vorbereitung erzeugen. Vor Baubeginn die Seite mit „Bestand aktualisieren“
    und „Baubeginn bestätigen“ erfassen; beide Aktionen vollständig lesbar und
    ohne Überdeckung. Beginn bestätigen; eigener Pool und Bauuhr erscheinen.
@@ -56,13 +58,17 @@ auf DE, EN und FR setzen.
 3. **Status und Mengen:** In Liste und Tisch je eine Karte auswählen, über
    Plus/Minus und per Tastatur die Menge ändern. Keine Menge größer als
    Besitz, keine fremden Karten; Herkunft in Detailvorschau und Kartentooltip
-   mit Fokus sowie Touch prüfen. Beim Scrollen zeigt die Leiste den aktuellen
-   Pool, Seite, Deckname, Phase, Bauzeit und Fortschritt, bei Corp auch Agenda.
-   Asynchronen Pool prüfen: keine Bauuhr. Serie/Seitenwechsel in der erlaubten
+   mit Fokus sowie Touch prüfen. Beim Scrollen bleibt die eingeklappte
+   Leiste mit Seite, Bauzeit und Fortschritt, bei Corp auch Agenda, sichtbar.
+   Mit Klick und Tastatur öffnen. Pool, Phase, Deckname, Bereichswechsel
+   und Aktionen müssen gemeinsam im Rahmen erreichbar sein. Wieder schließen
+   und prüfen, dass ungespeicherte Karten, Filter und Bot-Auswahl erhalten
+   bleiben. Asynchronen Pool ohne Bauuhr prüfen. Serie/Seitenwechsel in der erlaubten
    Zwischenbauphase prüfen; feste/frozen Runde bleibt nicht editierbar.
 4. **Registrierung:** Entwurf mit einer Runner-Karte und unvollständiges
-   Corp-Deck speichern; nur eine Registrierung sichtbar, konkrete fehlende
-   Karten/Agendapunkte unmittelbar daneben. Auswahl für Fristablauf getrennt
+   Corp-Deck speichern. Steuerung aufklappen und genau eine Registrierung
+   prüfen. Fehlende Karten und Agendapunkte stehen unmittelbar neben der
+   Registrierung. Auswahl für Fristablauf getrennt
    von Registrierung und persönlicher Kopie prüfen. Bei legalem Runner-Deck
    mit 45 Karten und legalem Corp-Deck (45 Karten / mindestens 18 Punkte)
    jeweils speichern und die Registrierung aufrufen; keine zweite

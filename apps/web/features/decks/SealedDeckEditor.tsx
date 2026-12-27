@@ -5,6 +5,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type ReactNode,
   type Ref,
 } from "react";
 import { useTranslations } from "use-intl/react";
@@ -72,6 +73,7 @@ export type SealedEditorHandle = {
 
 export function SealedDeckEditor({
   initial,
+  navigation,
   workspaceState,
   onWorkspaceChange,
   editorRef,
@@ -87,6 +89,7 @@ export function SealedDeckEditor({
   play,
 }: {
   initial: SealedSessionView;
+  navigation?: ReactNode;
   workspaceState?: SealedEditorWorkspaceState | undefined;
   onWorkspaceChange?(state: SealedEditorWorkspaceState): void;
   editorRef?: Ref<SealedEditorHandle>;
@@ -563,14 +566,13 @@ export function SealedDeckEditor({
   }));
   function register() {
     if (registerDisabled || !selectedRecord) return;
-    void mutate(
-      () =>
-        registerSealedDraft(
-          view.sessionId,
-          selectedRecord.draftId,
-          selectedRecord.version,
-          csrf,
-        ),
+    void mutate(() =>
+      registerSealedDraft(
+        view.sessionId,
+        selectedRecord.draftId,
+        selectedRecord.version,
+        csrf,
+      ),
     );
   }
   function copyToPersonal() {
@@ -595,6 +597,7 @@ export function SealedDeckEditor({
   )
     return (
       <section className="sealedEditorWorkspace" aria-label={t("privatePool")}>
+        {navigation}
         <h2>{t("privatePool")}</h2>
         <p role="status">
           {t(closed ? "preparationClosed" : "startAlreadyCreated")}
@@ -642,16 +645,19 @@ export function SealedDeckEditor({
           view={view}
           selected={null}
           cardDetailsById={ownDetails}
-        />
-        {buildControls}
-        {refreshError ? <p role="alert">{t(refreshError)}</p> : null}
-        {notice ? <p role="alert">{t(notice)}</p> : null}
+          navigation={navigation}
+        >
+          {buildControls}
+          {refreshError ? <p role="alert">{t(refreshError)}</p> : null}
+          {notice ? <p role="alert">{t(notice)}</p> : null}
+        </SealedEditorStatus>
       </section>
     );
   const actionFeedback = (
     <>
       {notice ? (
         <p
+          className={notice === "draftSaved" ? "sealedDraftSaved" : undefined}
           role={
             (
               [
@@ -665,7 +671,11 @@ export function SealedDeckEditor({
               : "alert"
           }
         >
-          {t(notice === "versionConflict" && dirty ? "versionConflictDirty" : notice)}
+          {t(
+            notice === "versionConflict" && dirty
+              ? "versionConflictDirty"
+              : notice,
+          )}
         </p>
       ) : null}
       {refreshError ? <p role="alert">{t(refreshError)}</p> : null}
@@ -725,7 +735,6 @@ export function SealedDeckEditor({
           </details>
         ) : null}
       </div>
-      {actionFeedback}
     </div>
   );
   const playControls = play ? (
@@ -756,9 +765,175 @@ export function SealedDeckEditor({
         view={view}
         selected={fixedRoundReady ? null : selected}
         cardDetailsById={ownDetails}
-        actions={fixedRoundReady ? actionFeedback : registrationActions}
-      />
-      {buildControls}
+        navigation={navigation}
+        mode={
+          fixedRoundReady
+            ? "waiting"
+            : editingAllowed && view.status !== "registered"
+              ? "building"
+              : "review"
+        }
+        readyToRegister={!registerDisabled}
+        actions={fixedRoundReady ? null : registrationActions}
+        feedback={
+          <>
+            {actionFeedback}
+            {view.diagnostics.missingRequiredDeck ? (
+              <p role="alert">{t("missingDeck")}</p>
+            ) : null}
+          </>
+        }
+      >
+        <div className="sealedControlGroups">
+          {buildControls}
+          <header className="matchStartSection sealedEditorHeader">
+            <details className="sealedPoolDetails">
+              <summary>{t("privatePool")}</summary>
+              <p>{t("initialSideLabel", { side: t(view.initialSide) })}</p>
+              {view.expiresAt ? (
+                <p>
+                  <SavedEncounterDeadline
+                    expiresAt={view.expiresAt}
+                    serverTime={view.serverTime}
+                  />
+                </p>
+              ) : null}
+              {view.pvp ? (
+                <p role="status">
+                  {t(view.opponentReady ? "peerReady" : "peerBuilding")}
+                </p>
+              ) : null}
+              <p>
+                {t("poolTotals", {
+                  runner: view.diagnostics.runnerCards,
+                  corp: view.diagnostics.corpCards,
+                  points: view.diagnostics.agendaPoints,
+                })}
+              </p>
+              <p>
+                {t("reviewedBreakers", {
+                  wall: view.diagnostics.reviewedBreakerCopies.wall,
+                  gate: view.diagnostics.reviewedBreakerCopies["code-gate"],
+                  sentry: view.diagnostics.reviewedBreakerCopies.sentry,
+                })}
+              </p>
+              <p className="meta">{t("privateDraftHelp")}</p>
+            </details>
+            {fixedRoundReady ? <p>{t("fixedDecks")}</p> : null}
+            <p>
+              {t("registeredSides", {
+                count: fixedRoundReady
+                  ? view.requiredSides.length
+                  : view.registrations.length,
+                total: view.requiredSides.length,
+              })}{" "}
+              ·{" "}
+              {view.requiredSides
+                .map(
+                  (side) =>
+                    `${t(side)}: ${t(fixedRoundReady || view.registrations.some((reg) => reg.side === side) ? "registered" : "building")}`,
+                )
+                .join(" · ")}
+            </p>
+            <div className="deckActions">
+              {!build ? (
+                <button
+                  type="button"
+                  className="button"
+                  disabled={busy || dirty}
+                  onClick={() => void mutate(() => loadSealed(view.sessionId))}
+                >
+                  {t("refresh")}
+                </button>
+              ) : null}
+              <button
+                type="button"
+                className="button"
+                disabled={!onCopyToPersonal || busy || !selected || dirty}
+                onClick={copyToPersonal}
+              >
+                {t("copyToPersonal")}
+              </button>
+              {build?.deadlineAt &&
+              editingAllowed &&
+              selectedRecord &&
+              phaseSides.includes(selectedRecord.deck.side) ? (
+                <button
+                  type="button"
+                  className="button"
+                  disabled={busy || dirty || Boolean(registered)}
+                  onClick={() =>
+                    void mutate(() =>
+                      updateSealedBuild(
+                        view.sessionId,
+                        {
+                          action: "select",
+                          draftId: selectedRecord.draftId,
+                          expectedVersion: selectedRecord.version,
+                        },
+                        csrf,
+                      ),
+                    )
+                  }
+                >
+                  {t("selectExpiryDraft")}
+                </button>
+              ) : null}
+              {build &&
+              editingAllowed &&
+              registered &&
+              selectedRecord &&
+              phaseSides.includes(selectedRecord.deck.side) ? (
+                <button
+                  type="button"
+                  className="button"
+                  disabled={busy || dirty}
+                  onClick={() =>
+                    void mutate(() =>
+                      updateSealedBuild(
+                        view.sessionId,
+                        {
+                          action: "unregister",
+                          side: selectedRecord.deck.side,
+                        },
+                        csrf,
+                      ),
+                    )
+                  }
+                >
+                  {t("unregisterDeck")}
+                </button>
+              ) : null}
+              {dirty ? (
+                <button
+                  type="button"
+                  className="button"
+                  disabled={busy}
+                  onClick={() => {
+                    setEdited(undefined);
+                    setNotice(undefined);
+                    setStartError(undefined);
+                  }}
+                >
+                  {t("discardChanges")}
+                </button>
+              ) : null}
+            </div>
+            {build?.selectedDrafts.map((chosen) => (
+              <p key={chosen.side}>
+                {t("expiryDraftSelected", {
+                  side: t(chosen.side),
+                  name:
+                    view.drafts.find(
+                      (draft) => draft.draftId === chosen.draftId,
+                    )?.deck.name ?? "—",
+                })}
+              </p>
+            ))}
+          </header>
+        </div>
+        {playControls}
+      </SealedEditorStatus>
       {draftSwitch !== undefined ? (
         <DeckSwitchDialog
           name={selected?.name ?? t("privatePool")}
@@ -767,151 +942,6 @@ export function SealedDeckEditor({
           onResolve={(choice) => void resolveDraftSelection(choice)}
         />
       ) : null}
-      <header className="matchStartSection sealedEditorHeader">
-        <details className="sealedPoolDetails">
-          <summary>{t("privatePool")}</summary>
-          <p>{t("initialSideLabel", { side: t(view.initialSide) })}</p>
-          {view.expiresAt ? (
-            <p>
-              <SavedEncounterDeadline
-                expiresAt={view.expiresAt}
-                serverTime={view.serverTime}
-              />
-            </p>
-          ) : null}
-          {view.pvp ? (
-            <p role="status">
-              {t(view.opponentReady ? "peerReady" : "peerBuilding")}
-            </p>
-          ) : null}
-          <p>
-            {t("poolTotals", {
-              runner: view.diagnostics.runnerCards,
-              corp: view.diagnostics.corpCards,
-              points: view.diagnostics.agendaPoints,
-            })}
-          </p>
-          <p>
-            {t("reviewedBreakers", {
-              wall: view.diagnostics.reviewedBreakerCopies.wall,
-              gate: view.diagnostics.reviewedBreakerCopies["code-gate"],
-              sentry: view.diagnostics.reviewedBreakerCopies.sentry,
-            })}
-          </p>
-          <p className="meta">{t("privateDraftHelp")}</p>
-        </details>
-        {fixedRoundReady ? <p>{t("fixedDecks")}</p> : null}
-        <p>
-          {t("registeredSides", {
-            count: fixedRoundReady
-              ? view.requiredSides.length
-              : view.registrations.length,
-            total: view.requiredSides.length,
-          })}{" "}
-          ·{" "}
-          {view.requiredSides
-            .map(
-              (side) =>
-                `${t(side)}: ${t(fixedRoundReady || view.registrations.some((reg) => reg.side === side) ? "registered" : "building")}`,
-            )
-            .join(" · ")}
-        </p>
-        {view.diagnostics.missingRequiredDeck ? (
-          <p role="alert">{t("missingDeck")}</p>
-        ) : null}
-        <div className="deckActions">
-          {!build ? (
-            <button
-              type="button"
-              className="button"
-              disabled={busy || dirty}
-              onClick={() => void mutate(() => loadSealed(view.sessionId))}
-            >
-              {t("refresh")}
-            </button>
-          ) : null}
-          <button
-            type="button"
-            className="button"
-            disabled={!onCopyToPersonal || busy || !selected || dirty}
-            onClick={copyToPersonal}
-          >
-            {t("copyToPersonal")}
-          </button>
-          {build?.deadlineAt &&
-          editingAllowed &&
-          selectedRecord &&
-          phaseSides.includes(selectedRecord.deck.side) ? (
-            <button
-              type="button"
-              className="button"
-              disabled={busy || dirty || Boolean(registered)}
-              onClick={() =>
-                void mutate(() =>
-                  updateSealedBuild(
-                    view.sessionId,
-                    {
-                      action: "select",
-                      draftId: selectedRecord.draftId,
-                      expectedVersion: selectedRecord.version,
-                    },
-                    csrf,
-                  ),
-                )
-              }
-            >
-              {t("selectExpiryDraft")}
-            </button>
-          ) : null}
-          {build &&
-          editingAllowed &&
-          registered &&
-          selectedRecord &&
-          phaseSides.includes(selectedRecord.deck.side) ? (
-            <button
-              type="button"
-              className="button"
-              disabled={busy || dirty}
-              onClick={() =>
-                void mutate(() =>
-                  updateSealedBuild(
-                    view.sessionId,
-                    { action: "unregister", side: selectedRecord.deck.side },
-                    csrf,
-                  ),
-                )
-              }
-            >
-              {t("unregisterDeck")}
-            </button>
-          ) : null}
-          {dirty ? (
-            <button
-              type="button"
-              className="button"
-              disabled={busy}
-              onClick={() => {
-                setEdited(undefined);
-                setNotice(undefined);
-                setStartError(undefined);
-              }}
-            >
-              {t("discardChanges")}
-            </button>
-          ) : null}
-        </div>
-        {build?.selectedDrafts.map((chosen) => (
-          <p key={chosen.side}>
-            {t("expiryDraftSelected", {
-              side: t(chosen.side),
-              name:
-                view.drafts.find((draft) => draft.draftId === chosen.draftId)
-                  ?.deck.name ?? "—",
-            })}
-          </p>
-        ))}
-      </header>
-      {!editingAllowed || view.status === "registered" ? playControls : null}
       {build?.poolVisible !== false && !fixedRoundReady ? (
         <DeckEditorPanel
           mode={mode}
@@ -1012,7 +1042,6 @@ export function SealedDeckEditor({
           }}
         />
       ) : null}
-      {editingAllowed && view.status !== "registered" ? playControls : null}
     </section>
   );
 }

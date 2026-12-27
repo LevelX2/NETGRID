@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { ChevronDown, ChevronUp, Package } from "lucide-react";
 import { useTranslations } from "use-intl/react";
 import { classicFormatProfile, type SealedSessionView } from "@netgrid/decks";
 import type { CatalogDeckCard } from "../catalog/catalog-types";
@@ -15,15 +16,52 @@ export function SealedEditorStatus({
   selected,
   cardDetailsById,
   roundNumber,
+  navigation,
   actions,
+  feedback,
+  mode = "waiting",
+  readyToRegister = false,
+  children,
 }: {
   view: SealedSessionView;
   selected: EditableDeck | null;
   cardDetailsById: Record<string, CatalogDeckCard>;
   roundNumber?: number;
+  navigation?: ReactNode;
   actions?: ReactNode;
+  feedback?: ReactNode;
+  mode?: "waiting" | "building" | "review";
+  readyToRegister?: boolean;
+  children?: ReactNode;
 }) {
   const t = useTranslations("Sealed");
+  const controlsId = useId();
+  // Start compact while editing, but reveal the next action on registration or timeout.
+  const [foldedFor, setFoldedFor] = useState<"building" | "review" | null>(
+    "building",
+  );
+  const collapsed = foldedFor === mode;
+  const controlsRef = useRef<HTMLDivElement>(null);
+
+  function toggleControls() {
+    if (mode === "waiting") return;
+    setFoldedFor(collapsed ? null : mode);
+    if (collapsed) {
+      // The sticky bar may already be far below the start of the editor.
+      requestAnimationFrame(() => {
+        const controls = controlsRef.current;
+        const bar = barRef.current;
+        if (
+          controls &&
+          bar &&
+          controls.getBoundingClientRect().top <
+            bar.getBoundingClientRect().bottom
+        ) {
+          controls.scrollIntoView({ block: "start" });
+        }
+      });
+    }
+  }
   const barRef = useRef<HTMLDivElement>(null);
 
   // The navigation wraps at narrow viewports and is optionally non-sticky.
@@ -89,66 +127,110 @@ export function SealedEditorStatus({
     build.deadlineAt &&
     view.serverTime;
   return (
-    <div
-      className="sealedStatusBar"
-      role="group"
-      ref={barRef}
-      aria-label={t("statusLabel")}
-      data-testid="sealed-editor-status"
-    >
-      <strong>{t("statusMode")}</strong>
-      {poolVisible && view.poolId ? (
-        <span className="sealedStatusPool">
-          {t("statusPool", { id: view.sessionId.slice(-8) })}
-        </span>
-      ) : null}
-      <span>{t(side)}</span>
-      <span>
-        {round !== undefined
-          ? t("statusRound", { round, total: planned })
-          : t("statusNextRound", { total: planned })}
-      </span>
-      <span>
-        {build
-          ? t(`statusPhase.${build.phase}`) +
-            " · " +
-            t(`statusState.${build.state}`)
-          : t(view.status)}
-      </span>
-      {activeClock ? (
-        <span
-          className="sealedStatusClock"
-          data-testid="sealed-build-remaining"
-        >
-          {t("statusClock")}:{" "}
-          <ServerCountdown
-            deadline={build.deadlineAt!}
-            serverTime={view.serverTime!}
-          />
-        </span>
-      ) : build?.settings.timing === "async" ? (
-        <span>{t("statusAsync")}</span>
-      ) : null}
-      {draft ? (
-        <>
-          <span className="sealedStatusDeckName" title={draft.name}>
-            {draft.name}
+    <>
+      <div
+        className="sealedStatusBar"
+        data-collapsed={collapsed}
+        role="group"
+        ref={barRef}
+        aria-label={t("statusLabel")}
+        data-testid="sealed-editor-status"
+      >
+        <strong>
+          <Package size={16} aria-hidden="true" />
+          {t("statusMode")}
+        </strong>
+        {poolVisible && view.poolId ? (
+          <span className="sealedStatusPool">
+            {t("statusPool", { id: view.sessionId.slice(-8) })}
           </span>
-          <span>{t("statusProgress", { count, minimum })}</span>
-          {agenda ? (
-            <span>
-              {agenda.agendaPoints === null ||
-              agenda.minimumAgendaPoints === null
-                ? t("statusAgendaUnknown")
-                : t("statusAgenda", {
-                    points: agenda.agendaPoints,
-                    minimum: agenda.minimumAgendaPoints,
-                  })}
+        ) : null}
+        <span>{t(side)}</span>
+        <span className="sealedStatusExtra">
+          {round !== undefined
+            ? t("statusRound", { round, total: planned })
+            : t("statusNextRound", { total: planned })}
+        </span>
+        <span className="sealedStatusExtra">
+          {build
+            ? t(`statusPhase.${build.phase}`) +
+              " · " +
+              t(`statusState.${build.state}`)
+            : t(view.status)}
+        </span>
+        {activeClock ? (
+          <span
+            className="sealedStatusClock"
+            data-testid="sealed-build-remaining"
+          >
+            <span>{t("statusClock")}: </span>
+            <ServerCountdown
+              deadline={build.deadlineAt!}
+              serverTime={view.serverTime!}
+            />
+          </span>
+        ) : build?.settings.timing === "async" ? (
+          <span className="sealedStatusExtra">{t("statusAsync")}</span>
+        ) : null}
+        {draft ? (
+          <>
+            {draft.name !== t(side) ? (
+              <span className="sealedStatusDeckName" title={draft.name}>
+                {draft.name}
+              </span>
+            ) : null}
+            <span className="sealedStatusProgress">
+              {t("statusProgress", { count, minimum })}
             </span>
-          ) : null}
-        </>
-      ) : null}
-      {actions ? <div className="sealedStatusActions">{actions}</div> : null}
-    </div>
+            {agenda ? (
+              <span>
+                {agenda.agendaPoints === null ||
+                agenda.minimumAgendaPoints === null
+                  ? t("statusAgendaUnknown")
+                  : t("statusAgenda", {
+                      points: agenda.agendaPoints,
+                      minimum: agenda.minimumAgendaPoints,
+                    })}
+              </span>
+            ) : null}
+          </>
+        ) : null}
+        {feedback}
+        {mode !== "waiting" ? (
+          <button
+            type="button"
+            className="sealedControlToggle"
+            data-testid="sealed-controls-toggle"
+            aria-label={
+              collapsed && readyToRegister
+                ? t("toRegistration")
+                : t(collapsed ? "showControls" : "hideControls")
+            }
+            aria-expanded={!collapsed}
+            aria-controls={controlsId}
+            onClick={toggleControls}
+          >
+            <span>
+              {t(collapsed && readyToRegister ? "toRegistration" : "controls")}
+            </span>
+            {collapsed ? (
+              <ChevronDown size={18} aria-hidden="true" />
+            ) : (
+              <ChevronUp size={18} aria-hidden="true" />
+            )}
+          </button>
+        ) : null}
+      </div>
+      <div
+        className="sealedControlBody"
+        id={controlsId}
+        ref={controlsRef}
+        hidden={collapsed}
+      >
+        {navigation}
+        {actions ? <div className="sealedStatusActions">{actions}</div> : null}
+        {children}
+      </div>
+    </>
   );
 }

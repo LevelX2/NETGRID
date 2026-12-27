@@ -1968,8 +1968,11 @@ Auswahl an. Im Trainingsmodus entfällt die Wahl. In Sealed stehen Spielart
 und Format in denselben Auswahlleisten wie in Constructed. Die sechs
 Booster-Sets zeigen Hülle, Karten je Booster und die Menge. Die Summe pro
 Person aktualisiert sich beim Ändern der Mengen oder des Vital-Pakets.
-Die verbindliche Zuteilung bzw. Einladung setzt die Prüfung der aktuellen
-Zusammenstellung voraus. Gespeicherte Vorbereitungen und Einladungscodes
+Die verbindliche Zuteilung bzw. Einladung setzt „Boostermischung prüfen“
+für die aktuelle Auswahl voraus. Die Nebenaktion bleibt dezent. Bei
+gesicherten Agendapunkten lassen sich die Grenzen und der Hinweis zur
+Spielbarkeit aufklappen. Risiken und Sperren bleiben direkt sichtbar.
+Gespeicherte Vorbereitungen und Einladungscodes
 bleiben separat zugänglich. Die Startmaske nutzt das zweispaltige Raster
 von `.matchStartSection` nur für Zeilen mit eigener Beschriftung.
 Bei der Sichtprüfung den Weg von „Spiel“ bis zur Zuteilung einschließlich
@@ -2084,11 +2087,15 @@ Die Bereitschaft eines Sealed-Spiels hängt nicht von einem persönlichen
 Entwurf ab, sondern von dessen eigener Vorbereitung und den unveränderten
 Zugangs-, Speicher- und Bereitschaftsbedingungen.
 
-Im Sealed-Bereich ist der Kopf ein eigenes breites Raster. Eine kompakte
-Sticky-Leiste unterhalb der vorhandenen Navigation zeigt Seite, eigene
-Poolbindung, Serienphase, gegebenenfalls laufende serverseitige Bauzeit,
-Deckname, Kartenanzahl und bei Corp Agendapunkte. Asynchron läuft keine
-Bauuhr. Im Zwischenbau ohne autoritative Rundennummer steht „Folgepartie“
+Im Sealed-Editor bilden Bereichswechsel, Registrierung, Vorbereitung,
+privater Pool und Spielstart einen gemeinsamen Rahmen. Beim Deckbau ist
+er zunächst eingeklappt. Die schmale Leiste bleibt unter der Navigation
+erreichbar und zeigt Seite, Kartenanzahl, bei Corp die Agendapunkte und
+gegebenenfalls die serverseitige Bauzeit. Fehler bleiben sichtbar.
+Aufklappen zeigt auch Poolbindung, Serienphase und Decknamen. Einklappen
+erhält Auswahlen, Entwurf und Editoransicht. Vor Baubeginn und nach
+abgeschlossener Registrierung sind die nächsten Aktionen unmittelbar
+sichtbar. Asynchron läuft keine Bauuhr. Im Zwischenbau ohne autoritative Rundennummer steht „Folgepartie“
 mit der Serienlänge, nicht eine aus der Seite abgeleitete Rundennummer.
 Aufbewahrung und Spieluhr sind davon unabhängig. Die Aktionszeile enthält
 genau eine Registrierung und den unmittelbar zugehörigen Status/Fehler.
