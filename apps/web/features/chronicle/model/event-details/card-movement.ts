@@ -184,50 +184,6 @@ export function heapInstallationAndProgramSwapDetail(
   }
 }
 
-export function rootToHqReturnDetail(
-  facts: EventDetailContext,
-): ChronicleDetail | undefined {
-  const { t, n, s, d, b, name, detail } = facts;
-  if (
-    d("corpRootToHqOpenedDefinitionId") ||
-    b("corpRootToHqReturned") !== undefined
-  ) {
-    const opened = d("corpRootToHqOpenedDefinitionId");
-    const result = d("corpRootToHqSourceDefinitionId");
-    const parts: string[] = [];
-    if (b("corpRootToHqReturned") !== undefined) {
-      if (!name(result) || n("corpRootToHqCreditsPaid") === undefined)
-        throw Error("chronicle_root_to_hq_result_missing");
-      const returned = b("corpRootToHqReturned") === true;
-      if (returned && n("corpRootToHqTargetPosition") === undefined)
-        throw Error("chronicle_root_to_hq_target_position_missing");
-      parts.push(
-        detail(returned ? "corpRootToHqReturned" : "corpRootToHqDeclined", {
-          source: name(result)!,
-          target:
-            name(d("corpRootToHqTargetDefinitionId")) ?? t("card.unknown"),
-          position: n("corpRootToHqTargetPosition") ?? "",
-          server: chronicleServerLabel(s("corpRootToHqServerId"), t),
-          credits: n("corpRootToHqCreditsPaid")!,
-        }),
-      );
-    }
-    if (opened) {
-      if (!name(opened)) throw Error("chronicle_root_to_hq_source_missing");
-      parts.push(detail("corpRootToHqOpened", { source: name(opened)! }));
-    }
-    const cardDefinitionId = result ?? opened!;
-    return {
-      title: parts.join(" "),
-      category: "run",
-      visibility: "public",
-      cardDefinitionId,
-      cardTitle: name(cardDefinitionId)!,
-      chips: [name(cardDefinitionId)!],
-    };
-  }
-}
-
 export function upgradeAndScoreBuildDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {

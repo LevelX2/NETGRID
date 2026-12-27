@@ -225,6 +225,19 @@ describe.each(Object.keys(locales) as Locale[])(
       );
     });
 
+    it("keeps damage visible without disclosing an unconfirmed access source", () => {
+      const { event } = example(416);
+      const formats = [render(416, locale)];
+      if (locale === "de") formats.push(formatChronicleEffectItems(event, "runner"));
+      for (const items of formats) {
+        expect(items).toHaveLength(1);
+        expect(items[0]).toMatchObject({ visibility: "redacted", category: "danger" });
+        expect(items[0]?.title).toContain("1");
+        expect(items[0]?.cardDefinitionId).toBeUndefined();
+        expect(JSON.stringify(items)).not.toContain("Bel-Digmo");
+      }
+    });
+
     it("does not turn hidden card identities into public prose", () => {
       for (const id of [399, 400]) {
         const text = JSON.stringify(render(id, locale));

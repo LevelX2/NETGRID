@@ -38,7 +38,6 @@ import {
   installedIcePositionDetail,
   revealedStackInstallationDetail,
   heapInstallationAndProgramSwapDetail,
-  rootToHqReturnDetail,
   upgradeAndScoreBuildDetail,
   archivesRootInstallationDetail,
   archivesAccessReturnDetail,
@@ -51,10 +50,9 @@ import {
   publicZoneTransitionDetail,
 } from "./event-details/card-movement";
 import {
-  hostedCreditWithdrawalDetail,
+  creditDecisionDetail,
   agendaPointRezDetail,
   rezStateCostsDetail,
-  creditGainReplacementDetail,
   diceChoiceDetail,
   secretSpendDetail,
   cardSaleDetail,
@@ -65,7 +63,7 @@ import {
 } from "./event-details/payments";
 import {
   creditAccessReplacementDetail,
-  storedAccessLimitDetail,
+  beforeAccessDetail,
   agendaSearchAccessReplacementDetail,
   accessReplacementDecisionDetail,
   privateAccessLookDetail,
@@ -92,9 +90,7 @@ import {
   advancementPlacementDetail,
 } from "./event-details/advancement";
 import {
-  tagTollDetail,
   tagRemovalDetail,
-  tagCreditDetail,
   postMeatDamageDetail,
   tagThresholdDamageDetail,
   drawTaxDetail,
@@ -153,15 +149,6 @@ const BASE_DETAIL_PRESENTERS: readonly ((
   ({ event, context, server }) =>
     accessInstalledTrashDetail(event, context, server),
   corpResourceTrashDetail,
-  (facts) => {
-    const withdrawal = hostedCreditWithdrawalDetail(facts);
-    if (!withdrawal) return;
-    // A credit decision can settle while the other one is just opening.
-    const gain = creditGainReplacementDetail(facts);
-    return facts.p.creditGainReplacement?.resolved
-      ? appendEventDetail(gain, withdrawal)
-      : appendEventDetail(withdrawal, gain);
-  },
   firstDamageDrawDecisionDetail,
   corpDrawProgressDetail,
   revealedStackInstallationDetail,
@@ -173,14 +160,11 @@ const BASE_DETAIL_PRESENTERS: readonly ((
   standaloneAdvanceDiscountDetail,
   advancementChoiceOpenedDetail,
   heapInstallationAndProgramSwapDetail,
-  tagTollDetail,
-  storedAccessLimitDetail,
-  rootToHqReturnDetail,
+  beforeAccessDetail,
   prepaidRunDetail,
   upgradeAndScoreBuildDetail,
   rezStateCostsDetail,
   conditionalAccessAndExposeDetail,
-  creditGainReplacementDetail,
   fortRunWindowDetail,
   archivesRootInstallationDetail,
   rezSubtypeDetail,
@@ -188,7 +172,6 @@ const BASE_DETAIL_PRESENTERS: readonly ((
   tagRemovalDetail,
   drawAndInstallDetail,
   normalAdvanceDetail,
-  tagCreditDetail,
   completionDrawDetail,
   // A rez can trigger an encounter alongside its own independent outcome.
   (facts) =>
@@ -245,11 +228,7 @@ const BASE_DETAIL_PRESENTERS: readonly ((
 function baseEventDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {
-  if (facts.action === "jack_out")
-    return appendEventDetail(
-      passAndRunContinuationDetail(facts),
-      creditGainReplacementDetail(facts),
-    );
+  if (facts.action === "jack_out") return passAndRunContinuationDetail(facts);
   for (const present of BASE_DETAIL_PRESENTERS) {
     const detail = present(facts);
     if (detail !== undefined) return detail;
@@ -263,6 +242,7 @@ function appendEventDetail(
   addition: ChronicleDetail | undefined,
 ): ChronicleDetail | undefined {
   if (!addition) return base;
+  if (!addition.title) return { ...base, ...addition };
   return {
     ...base,
     ...addition,
@@ -453,12 +433,13 @@ export function chronicleEventDetail(
   const discount = nextApproachRezDiscountDetail(event, context);
   const measurement = iceMeasurementDetail(event, context);
   const facts = createEventDetailContext(event, side, context, subject, server);
+  const action = ldlRunStartRezDetail(facts) ??
+    qualityCounterCashoutDetail(facts) ??
+    runnerRunQuotaDetail(facts) ??
+    corpHardwareThenDamageDetail(facts) ??
+    baseEventDetail(facts);
   const primary = appendEventDetail(
-    ldlRunStartRezDetail(facts) ??
-      qualityCounterCashoutDetail(facts) ??
-      runnerRunQuotaDetail(facts) ??
-      corpHardwareThenDamageDetail(facts) ??
-      baseEventDetail(facts),
+    appendEventDetail(action, creditDecisionDetail(facts)),
     automaticDamagePreventionDetail(facts),
   );
   const onRez =

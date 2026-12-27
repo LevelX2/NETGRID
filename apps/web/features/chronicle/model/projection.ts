@@ -28,6 +28,7 @@ import {
 import { accessPositionFromPayload } from "../../actions/access-progress";
 import { cardDefinitionIdValue } from "../../cards/card-definition-id";
 import { corpDrawPublicProgress } from "./chronicle-corp-draw";
+import { hasBeforeAccessDecision } from "./resolved-choices";
 import { prepareEvent } from "./event-facts";
 import { describeChoice } from "./actions";
 import { successfulRunCreditLossChronicleSummary } from "./access";
@@ -117,6 +118,7 @@ function accessOutcomeMatches(
 export function shouldSuppressChronicleEventItem(
   event: PublicGameEvent,
   projectionSuppressedEventIds: ReadonlySet<MatchEventId> = EMPTY_EVENT_ID_SET,
+  hasProjectedOutcome = false,
 ): boolean {
   const payload = event.publicPayload ?? {};
   if (isCardDefinitionId(payload.discardPriceHqSource))
@@ -218,8 +220,7 @@ export function shouldSuppressChronicleEventItem(
     typeof payload.scoreBuildStatus === "string" ||
     payload.normalAdvanceOpenedSourceDefinitionId !== undefined ||
     payload.normalAdvanceOutcomes !== undefined ||
-    payload.tagCreditOpenedSourceDefinitionId !== undefined ||
-    payload.tagCreditStatus !== undefined ||
+    hasBeforeAccessDecision(payload) ||
     payload.normalMaintenanceDrawOpenedSourceDefinitionId !== undefined ||
     payload.normalMaintenanceDrawStatus !== undefined ||
     payload.normalMaintenanceRunSourceDefinitionId !== undefined ||
@@ -266,11 +267,6 @@ export function shouldSuppressChronicleEventItem(
     payload.hardwareInstallBundleStatus !== undefined ||
     payload.hardwareInstallDiscountAmount !== undefined ||
     payload.drawInstallStatus !== undefined ||
-    payload.tagTollOpenedDefinitionId !== undefined ||
-    payload.tagTollStatus !== undefined ||
-    payload.storedAccessLimitSourceDefinitionId !== undefined ||
-    payload.corpRootToHqOpenedDefinitionId !== undefined ||
-    typeof payload.corpRootToHqReturned === "boolean" ||
     typeof payload.encounterAgendaSubroutineCount === "number" ||
     typeof payload.encounterInstalledCardValue === "number" ||
     payload.encounterAugmentationOpened === true ||
@@ -363,6 +359,7 @@ export function shouldSuppressChronicleEventItem(
     return payload.accessReplacement !== "private_look";
   }
   if (actionType === "resolve_choice") {
+    if (hasProjectedOutcome) return false;
     // The chosen card remains private; only the paid cost and public counter
     // placement are shown. Do not hide this outcome as a generic choice.
     if (payload.corpStartOverloadAdvancePaid === true) return false;

@@ -1,4 +1,5 @@
 import type { EventDetailContext } from "../event-detail-context";
+import { drawTaxReceipt } from "./damage-tags";
 import { type ChronicleDetail } from "../detail-types";
 import { publicCardTitle } from "../../../cards/public-card-presentation";
 import { corpDrawPublicProgress } from "../chronicle-corp-draw";
@@ -148,7 +149,7 @@ export function handDiscardDetail(
 export function drawAndInstallDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {
-  const { subject, t, n, s, d, b, name, known, titles } = facts;
+  const { subject, t, n, s, d, b, name, titles } = facts;
   const upkeep = s("territoryUpkeepResult");
   if (upkeep) {
     const source = name(d("sourceDefinitionId"));
@@ -442,18 +443,11 @@ export function drawAndInstallDetail(
         }),
       );
     }
-    if (s("drawTaxDecision")) {
-      const taxSource = name(d("sourceDefinitionId", "cardDefinitionId"));
-      if (!taxSource) throw Error("chronicle_draw_install_tax_source_missing");
-      parts.push(
-        t("details.drawTaxChoice", {
-          subject,
-          source: taxSource,
-          credits: known(n("drawTaxCreditsPaid")),
-          tags: known(n("drawTaxTagsAdded")),
-        }),
-      );
-    }
+    const taxSource = name(d("sourceDefinitionId", "cardDefinitionId"));
+    if (s("drawTaxDecision") && !taxSource)
+      throw Error("chronicle_draw_install_tax_source_missing");
+    const tax = drawTaxReceipt(facts, taxSource);
+    if (tax) parts.push(tax.title);
     if (n("rezCostPaid") !== undefined) {
       const rezzed = name(d("sourceDefinitionId", "cardDefinitionId"));
       if (!rezzed) throw Error("chronicle_draw_install_rez_source_missing");
@@ -504,6 +498,7 @@ export function drawAndInstallDetail(
       ),
     );
     return {
+      ...(tax && { reportedDrawTax: tax.reportedDrawTax }),
       ...(n("rezCostPaid") !== undefined ? { reportedRezPayment: true } : {}),
       ...(status === "installed" && credits !== undefined
         ? { reportedInstallCost: credits }
@@ -521,7 +516,7 @@ export function drawAndInstallDetail(
 export function completionDrawDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {
-  const { subject, t, n, s, d, b, sourceId, name, source, known } = facts;
+  const { subject, t, n, s, d, b, sourceId, name } = facts;
   const completionPrefix =
     d("runnerInstallationDrawOpenedSourceDefinitionId") ||
     s("runnerInstallationDrawStatus")
@@ -539,15 +534,8 @@ export function completionDrawDetail(
     const resultId = d(completionPrefix + "DrawSourceDefinitionId");
     const parts: string[] = [];
     // Keep the child draw owner's actual costs and dispositions visible.
-    if (s("drawTaxDecision"))
-      parts.push(
-        t("details.drawTaxChoice", {
-          subject,
-          source,
-          credits: known(n("drawTaxCreditsPaid")),
-          tags: known(n("drawTaxTagsAdded")),
-        }),
-      );
+    const tax = drawTaxReceipt(facts);
+    if (tax) parts.push(tax.title);
     if (n("rezCostPaid") !== undefined) {
       if (!name(sourceId))
         throw Error("chronicle_normal_maintenance_rez_source_missing");
@@ -608,6 +596,7 @@ export function completionDrawDetail(
     }
     const cardDefinitionId = resultId ?? openedId!;
     return {
+      ...(tax && { reportedDrawTax: tax.reportedDrawTax }),
       ...(n("rezCostPaid") !== undefined ? { reportedRezPayment: true } : {}),
       ...(facts.event.publicPayload.actionType === "repair_card"
         ? { includeActionTitle: true }
@@ -661,9 +650,11 @@ export function corpDrawAndRecoveryDetail(
     action === "resolve_choice"
   )
     return say(
-      b("corpDiscardCreditGainPending") === true
-        ? "corpDiscardGainPending"
-        : "corpDiscardCompleted",
+      facts.event.creditGainState
+        ? "corpDiscardAllocated"
+        : b("corpDiscardCreditGainPending") === true
+          ? "corpDiscardGainPending"
+          : "corpDiscardCompleted",
       {
         count: known(n("movedCount")),
         gain: known(n("corpDiscardCreditsGained")),

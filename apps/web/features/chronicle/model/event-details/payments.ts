@@ -1,43 +1,11 @@
 import { actionWithOutcomes } from "../wording";
-import type { PublicCreditGainWindow } from "@netgrid/shared";
+import type { ChronicleReceipt, PublicCreditGainWindow } from "@netgrid/shared";
 import { INVESTMENT_FIRM_ID } from "../card-ids";
 import type { EventDetailContext } from "../event-detail-context";
 import { type ChronicleDetail } from "../detail-types";
 import { publicCardTitle } from "../../../cards/public-card-presentation";
 import { chronicleServerLabel } from "../chronicle-public-location";
-
-export function hostedCreditWithdrawalDetail(
-  facts: EventDetailContext,
-): ChronicleDetail | undefined {
-  const { context, t, p } = facts;
-  if (p.hostedCreditWithdrawal) {
-    const { opened, resolved } = p.hostedCreditWithdrawal;
-    const sourceName = (id: number) => {
-      const title = publicCardTitle(id, context.cardPresentationsById);
-      if (!title) throw Error("chronicle_withdrawal_source_missing");
-      return title;
-    };
-    const parts: string[] = [];
-    if (resolved)
-      parts.push(
-        t("details.hostedWithdrawalResolved", {
-          source: sourceName(resolved.sourceDefinitionId),
-          amount: resolved.amount,
-          stored: resolved.storedCredits,
-          pool: resolved.poolCredits,
-        }),
-      );
-    if (opened)
-      parts.push(
-        t("details.hostedWithdrawalOpened", {
-          source: sourceName(opened.sourceDefinitionId),
-          maximum: opened.maximum,
-          stored: opened.storedCredits,
-        }),
-      );
-    return { title: parts.join(" "), category: "card", visibility: "public" };
-  }
-}
+import { withdrawalQuestion } from "../chronicle-turn-start-order";
 
 export function agendaPointRezDetail(
   facts: EventDetailContext,
@@ -123,128 +91,92 @@ export function rezStateCostsDetail(
   }
 }
 
-export function creditGainReplacementDetail(
-  facts: EventDetailContext,
-): ChronicleDetail | undefined {
-  const { subject, t, p, action, hidden, n, name, known, say, detail } = facts;
-  if (
-    facts.event.invalidCreditGain &&
-    (action === "resolve_choice" ||
-      action === "gain_credit" ||
-      action === "gain_credits" ||
-      action === "corp_gain_credit")
-  )
-    return {
-      title: t("panel.receiptInvalid"),
-      category: "system",
-      visibility: "system",
-      chips: [],
-      replaceCardContext: true,
-    };
-  const replacement = p.creditGainReplacement;
-  if (replacement) {
-    const { resolved } = replacement;
-    const opened = facts.event.settledCreditGain
-      ? undefined
-      : replacement.opened;
-    if (!opened && !resolved && facts.event.settledCreditGain) {
-      if (hidden === "draw_discard")
-        return say("corpDiscardAllocated", { count: known(n("movedCount")) });
-      if (
-        action === "gain_credit" ||
-        action === "corp_gain_credit" ||
-        action === "gain_credits"
-      )
-        return say("creditAllocationAction", {}, undefined, "economy");
-      return;
+/** Same-event receipts keep their published order. A slot supplies text only
+ * from its own public facts. The first payout retains its own card context. */
+export function creditDecisionDetail(facts: EventDetailContext): ChronicleDetail | undefined {
+  const { event, subject, t, p, action, name, say, detail } = facts;
+  const gain = p.creditGainReplacement;
+  const withdrawal = p.hostedCreditWithdrawal;
+  if (!gain && !withdrawal && !event.creditGainState) return;
+
+  const titles = new Map<ChronicleReceipt["kind"], string>();
+  let fields: ChronicleDetail = { category: "card", visibility: "public" };
+  if (withdrawal) {
+    const { resolved } = withdrawal;
+    if (resolved) {
+      const source = publicCardTitle(resolved.sourceDefinitionId, facts.context.cardPresentationsById);
+      if (!source) throw Error("chronicle_withdrawal_source_missing");
+      titles.set("withdrawalResolved", detail("hostedWithdrawalResolved", {
+        source, amount: resolved.amount, stored: resolved.storedCredits, pool: resolved.poolCredits,
+      }));
     }
-    const describeSource = (gain: PublicCreditGainWindow) => {
-      const card = name(gain.sourceDefinitionId);
-      if (gain.sourceDefinitionId !== undefined && !card?.trim())
+    if (p.nextTurnSide !== "corp") {
+      const question = withdrawalQuestion(event, t, facts.context.cardPresentationsById);
+      if (question) titles.set("withdrawalOpened", question.title);
+    }
+  }
+  const creditAction = action === "gain_credit" || action === "gain_credits" || action === "corp_gain_credit";
+  if (event.creditGainState === "invalid" && (creditAction || action === "resolve_choice")) {
+    titles.set("creditGainResolved", t("panel.receiptInvalid"));
+    if (!withdrawal) fields = { category: "system", visibility: "system", chips: [], replaceCardContext: true };
+  } else if (event.creditGainState === "settled" && creditAction) {
+    titles.set("creditGainOpened", say("creditAllocationAction", {}, undefined, "economy").title);
+    fields.category = "economy";
+  }
+  if (gain) {
+    const { opened, resolved } = gain;
+    if (!opened && !resolved) throw Error("chronicle_credit_gain_window_missing");
+    const describeSource = (receipt: PublicCreditGainWindow) => {
+      const card = name(receipt.sourceDefinitionId);
+      if (receipt.sourceDefinitionId !== undefined && !card?.trim())
         throw Error("chronicle_credit_gain_source_unbound");
-      const fort = gain.serverId ?? gain.serverLabel;
-      const source = [card, fort ? chronicleServerLabel(fort, t) : undefined]
-        .filter(Boolean)
-        .join(" · ");
+      const fort = receipt.serverId ?? receipt.serverLabel;
+      const source = [card, fort ? chronicleServerLabel(fort, t) : undefined].filter(Boolean).join(" · ");
       return { source, sourceKnown: source ? "yes" : "no" };
     };
-    const primary = resolved ?? opened;
-    const gainSourceId = primary?.sourceDefinitionId;
-    const gainTitle = name(gainSourceId);
-    let opening: string | undefined;
+    if (resolved) {
+      const target = name(resolved.redirectedCredits === 0 ? INVESTMENT_FIRM_ID : resolved.targetDefinitionId);
+      if (!target?.trim()) throw Error("chronicle_credit_gain_target_unbound");
+      const receipt = detail(resolved.redirectedCredits > 0 ? "creditGainRedirected" : "creditGainKept", {
+        subject: p.actor === "corp" ? subject : t("side.corp"),
+        ...describeSource(resolved), target, pool: resolved.poolCredits,
+        redirected: resolved.redirectedCredits, hosted: resolved.hostedCredits,
+      });
+      titles.set("creditGainResolved", resolved.interceptedCredits
+        ? receipt + " · " + detail("creditGainIntercepted", { amount: resolved.interceptedCredits })
+        : receipt);
+    }
     if (opened) {
       const target = name(INVESTMENT_FIRM_ID);
       if (!target?.trim()) throw Error("chronicle_credit_gain_target_unbound");
-      opening = detail(
-        action === "play_operation" && opened.sourceDefinitionId !== undefined
-          ? "creditGainChoicePlayed"
-          : "creditGainChoiceOpened",
-        {
-          subject:
-            p.actor === "corp" && opened.reason !== "unsuccessful_run"
-              ? subject
-              : t("side.corp"),
-          ...describeSource(opened),
-          target,
-          amount: opened.requestedCredits,
-        },
-      );
+      const amount = opened.requestedCredits;
+      const subjectName = p.actor === "corp" && opened.reason !== "unsuccessful_run" ? subject : t("side.corp");
+      const source = describeSource(opened);
+      const played = action === "play_operation" && opened.sourceDefinitionId !== undefined &&
+        opened.sourceDefinitionId === p.cardDefinitionId;
+      const question = event.choiceSummary?.kind === "discard"
+        ? detail("discardAllocation", { target, amount })
+        : detail("creditGainChoiceOpened", {
+            subject: subjectName, ...source, ...(played && { sourceKnown: "no" }), target, amount,
+          });
+      if (played) fields.operationAllocation = question;
+      else titles.set("creditGainOpened", question);
     }
-    const destination =
-      resolved &&
-      name(
-        resolved.redirectedCredits === 0
-          ? INVESTMENT_FIRM_ID
-          : resolved.targetDefinitionId,
-      );
-    if (resolved && !destination?.trim())
-      throw Error("chronicle_credit_gain_target_unbound");
-    const completion = resolved
-      ? detail(
-          resolved.redirectedCredits > 0
-            ? "creditGainRedirected"
-            : "creditGainKept",
-          {
-            subject: p.actor === "corp" ? subject : t("side.corp"),
-            ...describeSource(resolved),
-            pool: resolved.poolCredits,
-            redirected: resolved.redirectedCredits,
-            hosted: resolved.hostedCredits,
-            ...(destination ? { target: destination } : {}),
-          },
-        )
-      : undefined;
-    if (!opening && !completion)
-      throw Error("chronicle_credit_gain_window_missing");
-    return {
-      visibility: "public",
-      groupLabel: t("group.economy"),
-      title: [
-        opened && hidden === "draw_discard"
-          ? say("corpDiscardGainPending", { count: known(n("movedCount")) })
-              .title
-          : undefined,
-        completion,
-        resolved?.interceptedCredits
-          ? detail("creditGainIntercepted", {
-              amount: resolved.interceptedCredits,
-            })
-          : undefined,
-        opening,
-      ]
-        .filter(Boolean)
-        .join(" · "),
-      category: "economy",
-      replaceCardContext: true,
-      ...(action === "score_agenda"
-        ? { includeActionTitle: true as const }
-        : {}),
-      chips: gainTitle ? [gainTitle] : [],
-      ...(gainSourceId && gainTitle
-        ? { cardDefinitionId: gainSourceId, cardTitle: gainTitle }
-        : {}),
+    const id = (resolved ?? opened)!.sourceDefinitionId;
+    const card = name(id);
+    fields = {
+      ...fields,
+      visibility: "public", category: "economy", groupLabel: t("group.economy"),
+      replaceCardContext: true, chips: card ? [card] : [],
+      ...(action === "score_agenda" ? { includeActionTitle: true as const } : {}),
+      ...(id && card ? { cardDefinitionId: id, cardTitle: card } : {}),
     };
   }
+  if (!titles.size) return fields.operationAllocation ? fields : undefined;
+  const order = event.receiptOrder ?? (Array.isArray(p.chronicleParts)
+    ? p.chronicleParts.map(part => part?.receipt?.kind) : []);
+  const slots = new Set([...order, ...titles.keys()]);
+  return { ...fields, title: [...slots].map(kind => titles.get(kind)).filter(Boolean).join(" · ") };
 }
 
 export function diceChoiceDetail(

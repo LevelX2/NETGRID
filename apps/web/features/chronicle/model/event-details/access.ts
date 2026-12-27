@@ -1,5 +1,7 @@
+import type { CardDefinitionId } from "@netgrid/shared";
 import type { EventDetailContext } from "../event-detail-context";
-import { type ChronicleDetail } from "../detail-types";
+import { hasBeforeAccessDecision } from "../resolved-choices";
+import type { ChronicleDetail } from "../detail-types";
 import { cardDefinitionIdsFromCsv } from "../../../cards/card-definition-id";
 import { cardRunOpening } from "../card-run-opening";
 import { chronicleServerLabel } from "../chronicle-public-location";
@@ -44,33 +46,91 @@ export function creditAccessReplacementDetail(
   }
 }
 
-export function storedAccessLimitDetail(
-  facts: EventDetailContext,
-): ChronicleDetail | undefined {
-  const { t, n, s, d, name, detail } = facts;
-  const limitSource = d("storedAccessLimitSourceDefinitionId");
-  if (limitSource) {
-    const cardDefinitionId = limitSource;
-    if (
-      !name(cardDefinitionId) ||
-      !s("storedAccessLimitServerId") ||
-      n("storedAccessLimitMaximum") === undefined
-    )
-      throw Error("chronicle_stored_access_limit_result_invalid");
-    const title = detail("storedAccessLimitApplied", {
-      source: name(cardDefinitionId)!,
-      server: chronicleServerLabel(s("storedAccessLimitServerId"), t),
-      maximum: n("storedAccessLimitMaximum")!,
-    });
-    return {
-      title,
-      category: "run",
-      visibility: "public",
-      cardDefinitionId,
-      cardTitle: name(cardDefinitionId)!,
-      chips: [name(cardDefinitionId)!],
-    };
+export function beforeAccessDetail(facts: EventDetailContext): ChronicleDetail | undefined {
+  if (!hasBeforeAccessDecision(facts.p)) return;
+  const { t, n, s, d, b, name, detail, context } = facts;
+  const tollStatus = s("tagTollStatus"), creditStatus = s("tagCreditStatus");
+  const tollOffer = d("tagTollOpenedDefinitionId");
+  const creditOffer = d("tagCreditOpenedSourceDefinitionId");
+
+  // The settled choice owns the cue even when it opens another question.
+  const parts: string[] = [];
+  let primary: ChronicleDetail | undefined;
+  function add(id: CardDefinitionId, card: string, category: "run" | "card", title: string) {
+    primary ??= { cardDefinitionId: id, cardTitle: card, chips: [card], category, visibility: "public" };
+    parts.push(title);
   }
+  const atFort = (card: string, server: string) => server === context.runGroupServerId
+    ? card : detail("cardAtFort", { card, server: chronicleServerLabel(server, t) });
+
+  if (tollStatus) {
+    const id = d("tagTollSourceDefinitionId"), card = name(id), server = s("tagTollServerId");
+    const credits = n("tagTollCreditsPaid"), requested = n("tagTollTagsRequested");
+    const tags = n("tagTollTagsAdded");
+    if (!id || !card || !server || !["pay", "tag_pending", "tag"].includes(tollStatus) ||
+        credits === undefined || requested === undefined || tags === undefined)
+      throw Error("chronicle_tag_toll_result_missing");
+    const key = tollStatus === "pay" ? "tagTollPaid"
+      : tollStatus === "tag_pending" ? "tagTollPending" : "tagTollTags";
+    add(id, card, "run", detail(key, {
+      source: atFort(card, server), credits, tags, requested, avoided: requested - tags,
+    }));
+  }
+  if (creditStatus) {
+    const id = d("tagCreditSourceDefinitionId"), source = name(id);
+    if (!id || !source || !["declined", "pending", "received", "avoided"].includes(creditStatus))
+      throw Error("chronicle_tag_credit_result_missing");
+    const key = `tagCredit_${creditStatus}`;
+    if (creditStatus === "received" || creditStatus === "avoided") {
+      const tags = n("tagCreditReceivedTags"), credits = n("tagCreditGainedCredits");
+      if (tags === undefined || credits === undefined) throw Error("chronicle_tag_credit_amount_missing");
+      add(id, source, "card", detail(key, { source, tags, credits }));
+    } else add(id, source, "card", detail(key, { source }));
+  }
+  if (tollOffer) {
+    const card = name(tollOffer), server = s("tagTollOpenedServerId");
+    const credits = n("tagTollCreditCost"), tags = n("tagTollTagAmount");
+    if (!card || !server || credits === undefined || tags === undefined)
+      throw Error("chronicle_tag_toll_offer_missing");
+    add(tollOffer, card, "run", detail("tagTollOpened", { source: atFort(card, server), credits, tags }));
+  }
+  if (creditOffer) {
+    const source = name(creditOffer);
+    const tags = n("tagCreditOfferedTags"), credits = n("tagCreditOfferedCredits");
+    if (!source || tags === undefined || credits === undefined)
+      throw Error("chronicle_tag_credit_offer_missing");
+    add(creditOffer, source, "card", detail("tagCredit_opened", { source, tags, credits }));
+  }
+  const returned = b("corpRootToHqReturned");
+  if (returned !== undefined) {
+    const id = d("corpRootToHqSourceDefinitionId"), card = name(id);
+    const credits = n("corpRootToHqCreditsPaid"), server = s("corpRootToHqServerId");
+    const position = n("corpRootToHqTargetPosition");
+    if (!id || !card || !server || credits === undefined) throw Error("chronicle_root_to_hq_result_missing");
+    const source = atFort(card, server);
+    if (returned) {
+      if (position === undefined) throw Error("chronicle_root_to_hq_target_position_missing");
+      add(id, card, "run", detail("corpRootToHqReturned", {
+        source, position, credits, target: name(d("corpRootToHqTargetDefinitionId")) ?? t("card.unknown"),
+      }));
+    } else add(id, card, "run", detail("corpRootToHqDeclined", { source }));
+  }
+  const returnOffer = d("corpRootToHqOpenedDefinitionId");
+  if (returnOffer) {
+    const card = name(returnOffer), server = s("corpRootToHqOpenedServerId");
+    if (!card || !server) throw Error("chronicle_root_to_hq_source_missing");
+    add(returnOffer, card, "run", detail("corpRootToHqOpened", { source: atFort(card, server) }));
+  }
+  const limit = d("storedAccessLimitSourceDefinitionId");
+  if (limit) {
+    const card = name(limit), server = s("storedAccessLimitServerId");
+    const maximum = n("storedAccessLimitMaximum");
+    if (!card || !server || maximum === undefined)
+      throw Error("chronicle_stored_access_limit_result_invalid");
+    add(limit, card, "run", detail("storedAccessLimitApplied", { source: atFort(card, server), maximum }));
+  }
+  if (!primary) throw Error("chronicle_pre_access_decision_missing");
+  return { ...primary, title: parts.join(" ") };
 }
 
 export function agendaSearchAccessReplacementDetail(

@@ -601,9 +601,13 @@ Spielersichten; die Karte selbst besitzt nur ihre gebundenen DE-/EN-Texte.
 
 `corp_root_to_hq` zeigt der Korp ihre legalen eigenen Kartenziele und den
 vollständigen Überlastungs-/Creditpreis; eine leere Auswahl ist kostenfreier
-Verzicht. Öffentliche Ereignisse unterscheiden Auswahlbeginn, Rücknahme und
-Verzicht. Die Chronik nennt Quelle, Fort, Root-Position, tatsächlich bezahlte
-Credits und die fortgesetzten Zugriffe. Unbekannte Zielnamen, Typen und interne
+Verzicht. Für die offene Rücknahme veröffentlicht die Engine mit
+`corpRootToHqOpenedServerId` das Fort des Angebots. Die Antwort trägt
+ihr eigenes `corpRootToHqServerId`. Nur bei gleicher Quelle und gleichem
+Fort entfällt die Frage. Beim Verzicht bleibt das Fort sichtbar, sofern es
+nicht schon die Rungruppe bezeichnet. Die Chronik nennt bei Rücknahme
+Quelle, Fort, Root-Position, tatsächlich bezahlte Credits und die
+fortgesetzten Zugriffe. Unbekannte Zielnamen, Typen und interne
 Instanz-IDs werden nicht veröffentlicht. Mehrere Entscheidungen im selben
 Übergang behalten getrennte Quellenbindungen. Die gerenderte Regression in
 `apps/web/app/back-exit-chronicle.test.ts` deckt DE/EN/FR und beide Sichten ab.
@@ -625,8 +629,20 @@ prüft `chronicleSequencePresentation` das sichtbare Fenster vor der
 Verdichtung. Nur eine durchgehend belegte Auflösung entfernt die zugehörige
 Frage. Die auslösende Handlung und die Abrechnung bleiben sichtbar, auch
 wenn dieselbe Aktion eine neue Frage eröffnet. Beim Verzicht bleibt das
-Anlageziel erkennbar. Siehe [Ablaufvertrag](chronik-rework/Ablaufvertrag.md)
-und `apps/web/features/chronicle/chronicle-credit-gain-window.test.tsx`.
+Anlageziel erkennbar. Beim Ausspielen einer Operation erscheinen zuerst
+die Handlung und die abgeschlossenen Effekte, dann die Verteilungsfrage.
+Die Frage wiederholt die bereits genannte Quelle nicht. Der Tresor nennt
+Herkunft und Aktionskosten auch bei einer Operation mit eigener
+Kostenaufteilung. Die Zahlung erscheint einmal.
+`chrysalid-matrix-vault-operations.test.tsx` prüft Kartenzug, Verteilung,
+beide Auszahlungen und den Erzwungenen Rückruf.
+Für Gewinn und Entnahme gilt dieselbe
+[Reihenfolge der Belege](chronik-rework/Ablaufvertrag.md#umsetzung-im-sichtbaren-fenster).
+Die gemeinsame Verarbeitung umfasst diese beiden Entscheidungen. Für
+weitere Zahlungen und Folgeentscheidungen gelten die jeweiligen
+fachlichen Leser. Die Gegenproben stehen in
+`apps/web/features/chronicle/chronicle-credit-gain-window.test.tsx` und
+`apps/web/features/chronicle/chronicle-withdrawal-window.test.tsx`.
 Die native Regression liegt in
 `apps/web/app/maintenance-window-security-pays-chronicle.test.ts`.
 
@@ -677,6 +693,33 @@ Anzeige ausschließlich Ereignisse aus neueren Revisionen. So bleibt der
 gültige Anfang als Kontext für eine spätere Auflösung verfügbar. Eine
 Rücknahme allein spielt keine früheren Aktionen erneut ab.
 
+Chronik und Aktionshinweise verwenden dieselben öffentlichen Folgen.
+`formatChronicleEffectItems` kennzeichnet Taggewinne mit ihrer Menge
+und Zugriffsschaden mit seiner Art. Begegnungskosten tragen ihren
+Zahlungsstatus. Damit kann `deriveOpponentActionCues` Symbol, Zahl
+und Ton unabhängig von der Sprache auswählen. Bei „Offene Rechnung“
+trägt die bestätigte Wahl den Taggewinn, wenn sie die Folge bereits
+beschreibt. Öffnet die Antwort zugleich eine weitere Frage wie bei
+„Bitte ausweisen“, bleibt die Antwort die Quelle von Symbol und Ton.
+`beforeAccessDetail` zeigt im selben Eintrag auch eine folgende Frage,
+die Rücknahme nach HQ und die Zugriffsgrenze, soweit öffentlich belegt.
+Nur die zugehörige Antwort entfernt die offene Frage. Ein passender
+Runkopf übernimmt das Fort. Das prüft
+`app/identification-please-chronicle.test.tsx` für Annahme und Verzicht.
+Eigenständige Taggewinne behalten jeweils ihre eigene Menge.
+Die Ziehgebühr erscheint bei einer Installation oder Wartung
+ebenfalls nur einmal. Das prüfen `app/action-cues.test.ts` und
+`app/an-open-tab-presentation.test.tsx` im Webpaket.
+
+Nach einer Schadensverhinderung nennt die Schadensanzeige die
+veröffentlichte Ursache aus `eventModificationCauseDefinitionId`.
+Die benutzte Schutzkarte führt die Abwehr aus. Bei Zugriffsschaden
+mit geschützter Quelle genügt der Zugriffsgrund allein nicht, um
+den Kartennamen anzuzeigen. Ohne öffentliche Zuordnung bleiben
+zulässige Schadensangaben sichtbar und die Quelle anonym. Die
+Gegenproben stehen in `app/sealed-shipment-presentation.test.tsx`
+und `app/chronicle-access-source-visibility.test.ts`.
+
 Die Revision gehört zum Hinweisschlüssel. Eine eigenständige Folge
 verwendet zusätzlich die ID ihres Chronikeintrags. Eine Schadensbestätigung
 und ihre Zuordnung zu einem Zugriff gelten nur bei gleicher öffentlicher
@@ -701,6 +744,9 @@ Cursor in `packages/shared/src/chronicle-turn-context.ts`. Die Korp beginnt
 mit Zug 1. Der Cursor rückt nach dem markierten Ereignis einmal weiter.
 Im Ereignis selbst gehören die markierten Wirkungen und die geöffnete
 Zugbeginnwahl bereits zum nächsten Zug, auch innerhalb eines Runabschlusses.
+Das gilt auch für eine einzelne Entnahme ohne vorgelagerte Reihenfolgewahl.
+`turnStartSide` ordnet diese Frage und die Frage nach der Reihenfolge dem
+neuen Zug zu. Der Abwurf oder das Zugende bleibt bei der bisherigen Seite.
 `chrysalid-matrix-aubrey-run-pair.test.tsx` prüft beide Archiv-Runs im
 Runner-Zug 2 einschließlich Wiedereinstieg ab dem ersten Run und Pflichtzug
 der Korp. Die Tests für Zugbeginnreihenfolge und Einkommen prüfen den

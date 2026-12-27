@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { hiddenTwin, playerOutput } from "../../../packages/engine/src/test-fixtures/hidden-information-twin";
 import {
   applyAction,
   getPlayerView,
@@ -132,6 +133,29 @@ it.each([
     assertReplay(before, s);
   },
 );
+it("binds the offer to its fort without distinguishing hidden Back Exit targets", () => {
+  const f = fixture(674, false, 2);
+  const other = [...f.state.corp.hq, ...f.state.corp.rd].find(
+    id => f.state.cardInstances[id]!.definitionId === 675,
+  )!;
+  const twin = { ...f, target: other, state: hiddenTwin(f.state, f.target, other) };
+  function sequence(input: typeof f) {
+    const first = run(input);
+    const second = chooseCards(first, []);
+    const done = chooseCards(second, [input.target]);
+    assertReplay(input.state, done);
+    for (const state of [first, second]) {
+      for (const side of ["corp", "runner"] as const) {
+        expect(getPlayerView(state, side).publicEvents.at(-1)!.publicPayload).toMatchObject({
+          corpRootToHqOpenedDefinitionId: 700, corpRootToHqOpenedServerId: input.serverId,
+        });
+      }
+    }
+    return [input.state, first, second, done].map(state => playerOutput(state, "runner"));
+  }
+  expect(sequence(twin)).toEqual(sequence(f));
+});
+
 it("declines for free; independent copies recheck targets instead of sharing a limit", () => {
   const f = fixture(599, false, 2),
     before = structuredClone(f.state);

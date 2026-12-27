@@ -9810,7 +9810,7 @@
     },
     {
       "id": 416,
-      "name": "names access-effect damage with source and discarded cards",
+      "name": "hides an unconfirmed source of access damage",
       "kind": "effects",
       "side": "runner",
       "payload": {

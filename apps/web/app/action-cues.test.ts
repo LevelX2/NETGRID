@@ -1,7 +1,9 @@
 import { poolPump } from "../test-utils/chronicle-pump";
 import { describe, expect, it } from "vitest";
 import { createTranslator } from "use-intl/core";
+import deMessages from "../messages/de.json";
 import enMessages from "../messages/en.json";
+import frMessages from "../messages/fr.json";
 import { pendingInHistory } from "../features/actions/action-cue-window";
 import { localActionSoundKind } from "../features/actions/local-action-sounds";
 import type { PlayerView, PublicGameEvent, Side } from "@netgrid/shared";
@@ -28,6 +30,7 @@ import {
 
 const TEST_CARD_PRESENTATIONS = {
   433: { title: "Asp", type: "ice" },
+  525: { title: "City Surveillance" },
   588: { title: "Simple Agenda", type: "agenda" },
   589: { title: "Simple Barrier ICE", type: "ice" },
   591: { title: "Simple Decoder", type: "program" },
@@ -220,6 +223,7 @@ describe("deriveOpponentActionCues", () => {
         event(108, "decline_rez", {
           actor: "corp",
           runApproachRootRezPass: true,
+          ambushDefinitionId: 9119,
           resolvedEffects: [
             {
               effectId: 0,
@@ -334,38 +338,87 @@ describe("deriveOpponentActionCues", () => {
   });
 
   it("shows each resolved City Surveillance choice exactly once", () => {
+    const events = [
+      event(110, "resolve_choice", {
+        actor: "runner",
+        aiReasonCode: "plan_first.engine_window",
+        sourceDefinitionId: 525,
+        drawTaxSourceCount: 1,
+        drawTaxDecision: "pay",
+        drawTaxCreditsPaid: 1,
+        drawTaxTagsAdded: 0,
+      }),
+      event(111, "resolve_choice", {
+        actor: "runner",
+        aiReasonCode: "plan_first.engine_window",
+        sourceDefinitionId: 525,
+        tagsAdded: 1,
+        runnerTagsAfter: 1,
+        drawTaxSourceCount: 1,
+        drawTaxDecision: "tag",
+        drawTaxCreditsPaid: 0,
+        drawTaxTagsAdded: 1,
+        drawTaxTags: 1,
+      }),
+    ];
     const cues = deriveOpponentActionCues({
-      viewerSide: "corp",
-      playerView: view("corp"),
-      events: [
-        event(110, "resolve_choice", {
-          actor: "runner",
-          aiReasonCode: "plan_first.engine_window",
-          sourceDefinitionId: 525,
-          drawTaxSourceCount: 1,
-          drawTaxDecision: "pay",
-          drawTaxCreditsPaid: 1,
-          drawTaxTagsAdded: 0,
-        }),
-        event(111, "resolve_choice", {
-          actor: "runner",
-          aiReasonCode: "plan_first.engine_window",
-          sourceDefinitionId: 525,
-          tagsAdded: 1,
-          runnerTagsAfter: 1,
-          drawTaxSourceCount: 1,
-          drawTaxDecision: "tag",
-          drawTaxCreditsPaid: 0,
-          drawTaxTagsAdded: 1,
-          drawTaxTags: 1,
-        }),
-      ],
+      viewerSide: "corp", playerView: view("corp"), events,
     });
 
     expect(cues.map((cue) => cue.title)).toEqual([
       "Die Runner-KI hat 1 Credit für City Surveillance bezahlt.",
       "Die Runner-KI hat durch City Surveillance 1 Tag erhalten.",
     ]);
+    expect(cues[0]?.presentationKind).toBeUndefined();
+    expect(cues[1]).toMatchObject({
+      presentationKind: "tag_gain", iconBadge: "+1", sound: "gain_tag",
+    });
+    for (const includeOwnCreditChanges of [true, false]) {
+      const own = deriveOpponentActionCues({
+        viewerSide: "runner", playerView: view("runner"), events,
+        includeOwnCreditChanges, includeAutomaticEffectCues: true,
+      });
+      expect(own).toMatchObject([{
+        eventId: 111, iconBadge: "+1", sound: "gain_tag", presentationKind: "tag_gain",
+      }]);
+    }
+    for (const [locale, messages] of [
+      ["de", deMessages], ["en", enMessages], ["fr", frMessages],
+    ] as const) {
+      const translate = createTranslator({
+        locale, messages, namespace: "Chronicle",
+      }) as unknown as ChronicleTranslate;
+      const tax = translate("details.citySurveillance", { credits: 0, tags: 1 });
+      for (const viewerSide of ["runner", "corp"] as const) {
+        const input = { viewerSide, playerView: view(viewerSide), translate, includeOwnActions: true };
+        const choices = deriveOpponentActionCues({ ...input, events });
+        expect(choices).toHaveLength(2);
+        for (const [index, cue] of choices.entries()) {
+          expect(cue.title).toContain("City Surveillance");
+          expect(cue.title).toMatch(index === 1 ? /1 tag\b/iu : /1 (credit|crédit)\b/iu);
+          expect(cue.description ?? "").not.toContain(
+            translate("details.citySurveillance", { credits: 1 - index, tags: index }),
+          );
+        }
+        for (const extra of [
+          { drawInstallStatus: "drawing", drawInstallSourceDefinitionId: 591, drawInstallDrawnCount: 1 },
+          { normalMaintenanceDrawStatus: "pending", normalMaintenanceDrawSourceDefinitionId: 591,
+            normalMaintenanceDrawnCount: 1 },
+        ]) {
+          const child = event(111, "resolve_choice", { ...events[1]!.publicPayload, ...extra });
+          const nested = deriveOpponentActionCues({ ...input, events: [child] });
+          expect(nested).toHaveLength(1);
+          expect(nested[0]?.title).toContain("Simple Decoder");
+          expect(nested[0]?.title).toContain("City Surveillance");
+          expect(nested[0]?.description ?? "").not.toContain(tax);
+          expect(nested[0]?.iconBadge).toBe("+1");
+        }
+        const draw = event(112, "draw_card", {
+          actor: "runner", drawTaxCreditsPaid: 0, drawTaxTagsAdded: 1,
+        });
+        expect(deriveOpponentActionCues({ ...input, events: [draw] })[0]?.description).toContain(tax);
+      }
+    }
   });
 
   it("redacts hidden Corp installs and keeps the highlight abstract", () => {
@@ -579,6 +632,7 @@ describe("deriveOpponentActionCues", () => {
   it("shows access-effect damage cues for both players", () => {
     const accessDamageEvent = event(117, "resolve_choice", {
       actor: "corp",
+      ambushDefinitionId: 9111,
       resolvedEffects: [
         {
           effectId: 0,
@@ -915,6 +969,65 @@ describe("deriveOpponentActionCues", () => {
     });
     expect(cues[0]).not.toHaveProperty("iconBadge");
     expect(cues[0]?.title).not.toMatch(/\b0\b/);
+  });
+
+  it("protects the source of unbound damage after prevention", () => {
+    const prevented = event(124, "resolve_choice", {
+      actor: "runner", imminentEventType: "damage",
+      sourceDefinitionId: 240, title: "Force Shield",
+      damageResolved: true, damageType: "net", damageAmount: 1, preventedAmount: 2,
+    });
+    for (const side of ["corp", "runner"] as const) {
+      const impacts = deriveDamageImpactCues({
+        viewerSide: side, playerView: view(side), events: [prevented],
+      });
+      expect(impacts).toMatchObject([{ amount: 1, sourceLabel: "Korp-Effekt" }]);
+      expect(impacts[0]?.sourceDefinitionId).toBeUndefined();
+    }
+  });
+
+  it("protects the source of unbound damage in both live channels", () => {
+    const hidden = event(125, "decline_rez", {
+      actor: "corp", runApproachRootRezPass: true,
+      damageResolved: true, damageType: "net", damageAmount: 1,
+      resolvedEffects: [{
+        effectId: 0, kind: "damage", visibility: "hidden_info_barrier", side: "runner",
+        amount: 1, damageType: "net", reason: "access_effect",
+        sourceDefinitionId: 9119, sourceTitle: "Secret source",
+      }],
+    });
+    for (const side of ["corp", "runner"] as const) {
+      const result = deriveEventPresentation(
+        { viewerSide: side, playerView: view(side), events: [hidden] },
+        { matchEnded: false, actionCuesEnabled: true },
+      );
+      expect(result.cues).toEqual([]);
+      expect(result.damageImpacts).toMatchObject([{ amount: 1, damageType: "net" }]);
+      expect(JSON.stringify(result)).not.toMatch(/Secret source|9119/);
+    }
+  });
+
+  it.each([
+    ["de", deMessages, /2 Tags\b/u, /1 Tag\b/u],
+    ["en", enMessages, /2 tags\b/u, /1 tag\b/u],
+    ["fr", frMessages, /2 balises\b/u, /1 balise\b/u],
+  ] as const)("binds each public tag badge to its own effect in %s", (locale, messages, plural, singular) => {
+    const effects = [2, 1].map((amount, effectId) => ({
+      effectId, kind: "add_tags", visibility: "public", side: "runner", amount,
+    }));
+    const gained = event(121, "resolve_choice", {
+      actor: "corp", tagsAdded: 3, resolvedEffects: effects,
+    });
+    const translate = createTranslator({
+      locale, messages, namespace: "Chronicle",
+    }) as unknown as ChronicleTranslate;
+    const cues = deriveOpponentActionCues({
+      viewerSide: "runner", playerView: view("runner"), events: [gained], translate,
+    });
+    const tags = cues.filter(cue => cue.sound === "gain_tag");
+    expect(tags.map(cue => cue.iconBadge)).toEqual(["+2", "+1"]);
+    expect(tags[0]?.title).toMatch(plural);
+    expect(tags[1]?.title).toMatch(singular);
   });
 
   it("derives damage impact cues from public counts without leaking hidden source ids", () => {
@@ -1891,6 +2004,7 @@ describe("deriveOpponentActionCues", () => {
         actionCostClicks: 2,
         turnActionOrdinalStart: 3,
         turnActionOrdinalEnd: 4,
+        ambushDefinitionId: 9119,
         resolvedEffects: [
           {
             effectId: 0,

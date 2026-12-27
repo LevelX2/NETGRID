@@ -6,154 +6,95 @@ import {
   publicEventIdentity,
   type MatchEventId,
   type PublicGameEvent,
-  type PublicEventPayload,
 } from "@netgrid/shared";
 import type { ChoiceEvent } from "./resolved-choices";
 
-/** Use only the selected window. Extra turn context cannot supply a missing
- * receipt, or settle a choice with a result outside the displayed prefix. */
-export function chronicleSequencePresentation(
-  events: readonly PublicGameEvent[],
-) {
-  const { sequences, diagnostics, byEventId } =
-    projectChronicleSequences(events);
-  const settledWithdrawals = new Set<MatchEventId>();
-  const completed = new Set<MatchEventId>();
-  for (const sequence of sequences) {
-    if (sequence.condition !== "continuous") continue;
-    const status = sequence.steps.at(-1)?.part.status;
-    const start = sequence.steps[0]!;
-    if (
-      start.part.receipt.kind === "withdrawalOpened" &&
-      (status === "completed" || status === "declined")
-    )
-      settledWithdrawals.add(start.event.eventId);
-    if (
-      start.part.receipt.kind === "creditGainOpened" &&
-      status === "completed"
-    )
-      completed.add(start.event.eventId);
+type Kind = ChronicleReceipt["kind"];
+
+/** Receipt slots are local to one event in the accepted delivery. */
+export function chronicleSequencePresentation(events: readonly PublicGameEvent[]) {
+  const { sequences, diagnostics, byEventId } = projectChronicleSequences(events);
+  const settled = new Map<MatchEventId, Set<Kind>>();
+  for (const { condition, steps } of sequences) {
+    if (condition !== "continuous") continue;
+    const first = steps[0]!;
+    const end = steps.at(-1)!.part.status;
+    if (first.part.receipt.kind === "effect" || first.part.status !== "open" ||
+        (end !== "completed" && end !== "declined")) continue;
+    const id = first.event.eventId;
+    const slots = settled.get(id) ?? new Set<Kind>();
+    slots.add(first.part.receipt.kind);
+    settled.set(id, slots);
   }
-  const clean = new Map<
-    MatchEventId,
-    PublicEventPayload["creditGainReplacement"]
-  >();
-  const withdrawals = new Map<
-    MatchEventId,
-    PublicEventPayload["hostedCreditWithdrawal"]
-  >();
+
+  const projections = new Map<MatchEventId, (event: ChoiceEvent) => ChoiceEvent>();
   for (const event of events) {
     const { eventId, publicPayload: p } = event;
     const gain = p.creditGainReplacement;
     const withdrawal = p.hostedCreditWithdrawal;
-    if (!gain && !withdrawal && p.chronicleParts === undefined) continue;
-    const hasClaim = (kind: ChronicleReceipt["kind"]) =>
-      Array.isArray(p.chronicleParts) &&
-      p.chronicleParts.some((part) => part?.receipt?.kind === kind);
-    const steps = byEventId.get(eventId);
+    if (!gain && !withdrawal && !p.chronicleParts) continue;
+    const order = byEventId.get(eventId)?.map(step => step.part.receipt.kind) ?? [];
+    const claims = Array.isArray(p.chronicleParts)
+      ? p.chronicleParts.map(part => part?.receipt?.kind) : [];
+    const hidden = settled.get(eventId);
     const diagnose = (code: "invalid_receipt" | "invalid_part") => {
-      if (!diagnostics.some((d) => d.eventId === eventId && d.code === code))
+      if (!diagnostics.some(d => d.eventId === eventId && d.code === code))
         diagnostics.push({ ...publicEventIdentity(event), code });
     };
-    const valid = (kind: Exclude<ChronicleReceipt["kind"], "effect">) => {
-      if (steps?.some((s) => s.part.receipt.kind === kind)) return true;
-      // Preserve separately valid receipts when their association was rejected.
-      if (!hasClaim(kind)) diagnose("invalid_part");
-      const validReceipt =
-        kind === "withdrawalOpened" || kind === "withdrawalResolved"
-          ? isValidWithdrawalReceipt(p, kind)
-          : isValidCreditGainReceipt(gain, kind);
-      if (!validReceipt) diagnose("invalid_receipt");
-      return validReceipt;
-    };
-    if (
-      withdrawal ||
-      hasClaim("withdrawalOpened") ||
-      hasClaim("withdrawalResolved")
-    ) {
-      const opened =
-        withdrawal?.opened && valid("withdrawalOpened")
-          ? withdrawal.opened
-          : undefined;
-      const resolved =
-        withdrawal?.resolved && valid("withdrawalResolved")
-          ? withdrawal.resolved
-          : undefined;
-      if (!opened && !resolved) diagnose("invalid_receipt");
-      const showOpening = opened && !settledWithdrawals.has(eventId);
-      if (
-        (!opened && !resolved) ||
-        !!withdrawal?.opened !== !!showOpening ||
-        resolved !== withdrawal?.resolved
-      )
-        withdrawals.set(
-          eventId,
-          showOpening || resolved
-            ? {
-                ...(showOpening ? { opened } : {}),
-                ...(resolved ? { resolved } : {}),
-              }
-            : undefined,
-        );
-    }
-    if (
-      !gain &&
-      !hasClaim("creditGainOpened") &&
-      !hasClaim("creditGainResolved")
-    )
-      continue;
-    const opened =
-      gain?.opened && valid("creditGainOpened") ? gain.opened : undefined;
-    const resolved =
-      gain?.resolved && valid("creditGainResolved") ? gain.resolved : undefined;
-    if (!opened && !resolved) {
-      diagnose("invalid_receipt");
-      clean.set(eventId, undefined);
-    } else if (
-      opened !== gain?.opened ||
-      resolved !== gain?.resolved ||
-      (!resolved && hasClaim("creditGainResolved"))
-    )
-      clean.set(eventId, {
-        ...(opened ? { opened } : {}),
-        ...(resolved ? { resolved } : {}),
-      });
-  }
-  function present(event: ChoiceEvent): ChoiceEvent {
-    const id = event.eventId;
-    if (!clean.has(id) && !completed.has(id) && !withdrawals.has(id))
-      return event;
-    const result = { ...event, publicPayload: { ...event.publicPayload } };
-    if (withdrawals.has(id)) {
-      const receipt = withdrawals.get(id);
-      const rejected = event.publicPayload.hostedCreditWithdrawal?.resolved;
-      if (
-        rejected &&
-        !receipt?.resolved &&
-        Array.isArray(event.publicPayload.resolvedEffects)
-      ) {
-        // A contradictory debit cannot become a standalone success through
-        // the effect renderer. Other slots remain visible, even for one title.
-        result.publicPayload.resolvedEffects =
-          event.publicPayload.resolvedEffects.filter(
-            (effect) =>
-              effect.effectId !== rejected.effectId ||
-              effect.kind !== "take_hosted_credits" ||
-              effect.sourceDefinitionId !== rejected.sourceDefinitionId,
-          );
+    // Broken associations cannot settle a question. An independently valid
+    // receipt still describes its own event, even at a cut or after a conflict.
+    const read = <T>(kind: Exclude<Kind, "effect">, value: T | undefined) => {
+      if (!order.includes(kind)) {
+        if (!claims.includes(kind)) {
+          if (value === undefined) return;
+          diagnose("invalid_part");
+        }
+        const valid = kind === "withdrawalOpened" || kind === "withdrawalResolved"
+          ? isValidWithdrawalReceipt(p, kind) : isValidCreditGainReceipt(gain, kind);
+        if (!valid) {
+          diagnose("invalid_receipt");
+          return;
+        }
       }
-      if (receipt) result.publicPayload.hostedCreditWithdrawal = receipt;
-      else delete result.publicPayload.hostedCreditWithdrawal;
-    }
-    if (clean.has(id)) {
-      const receipt = clean.get(id);
-      if (receipt) result.publicPayload.creditGainReplacement = receipt;
-      else delete result.publicPayload.creditGainReplacement;
-      if (!receipt || (!receipt.resolved && completed.has(id)))
-        result.invalidCreditGain = true;
-    }
-    if (completed.has(id)) result.settledCreditGain = true;
-    return result;
+      return hidden?.has(kind) ? undefined : value;
+    };
+    const visibleWindow = <A, B>(opened: A | undefined, resolved: B | undefined) =>
+      opened || resolved ? { ...(opened && { opened }), ...(resolved && { resolved }) } : undefined;
+    const visibleGain = visibleWindow(
+      read("creditGainOpened", gain?.opened), read("creditGainResolved", gain?.resolved),
+    );
+    const visibleWithdrawal = visibleWindow(
+      read("withdrawalOpened", withdrawal?.opened), read("withdrawalResolved", withdrawal?.resolved),
+    );
+    const hasGain = !!gain || claims.includes("creditGainOpened") || claims.includes("creditGainResolved");
+    const hasWithdrawal = !!withdrawal || claims.includes("withdrawalOpened") || claims.includes("withdrawalResolved");
+    if (!hasGain && !hasWithdrawal) continue;
+    const closedGain = hidden?.has("creditGainOpened") && !gain?.resolved && !claims.includes("creditGainResolved");
+    if ((hasGain && !visibleGain && !closedGain) ||
+        (hasWithdrawal && !visibleWithdrawal && !hidden?.has("withdrawalOpened")))
+      diagnose("invalid_receipt");
+
+    projections.set(eventId, current => {
+      const publicPayload = { ...current.publicPayload };
+      if (visibleGain) publicPayload.creditGainReplacement = visibleGain;
+      else delete publicPayload.creditGainReplacement;
+      if (visibleWithdrawal) publicPayload.hostedCreditWithdrawal = visibleWithdrawal;
+      else delete publicPayload.hostedCreditWithdrawal;
+      const rejected = withdrawal?.resolved;
+      if (rejected && !visibleWithdrawal?.resolved && Array.isArray(publicPayload.resolvedEffects)) {
+        // Do not announce a rejected debit through the standalone effect path.
+        publicPayload.resolvedEffects = publicPayload.resolvedEffects.filter(effect =>
+          effect.effectId !== rejected.effectId || effect.kind !== "take_hosted_credits" ||
+          effect.sourceDefinitionId !== rejected.sourceDefinitionId);
+      }
+      return {
+        ...current, publicPayload,
+        // Keep individually checked receipts in place even if their links failed.
+        receiptOrder: order.length === claims.length ? order : claims,
+        ...(hasGain && !visibleGain ? { creditGainState: closedGain ? "settled" : "invalid" } : {}),
+      };
+    });
   }
+  const present = (event: ChoiceEvent) => projections.get(event.eventId)?.(event) ?? event;
   return { present, diagnostics };
 }

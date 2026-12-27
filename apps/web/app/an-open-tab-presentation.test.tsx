@@ -11,8 +11,10 @@ import {
   start,
   advance,
   choose,
+  assertReplay,
 } from "../../../tests/maintenance-window/an-open-tab/fixture";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
+import { deriveEventPresentation } from "./action-cues";
 import { CardChoicePanel } from "../features/actions/CardChoicePanel";
 import { CatalogCardPresentationsProvider } from "../features/catalog/catalog-card-presentations";
 import { CardImagePreferenceContext } from "../features/cards/card-display-settings";
@@ -157,11 +159,11 @@ it.each(["de", "en", "fr"] as const)(
       cases.push({ before: reactionBefore, state, reaction: true });
     }
     for (const { before, state, reaction } of cases) {
+      if (locale === "de") assertReplay(before, state);
       const p = state.eventLog.at(-1)!.publicPayload;
       for (const side of ["runner", "corp"] as const) {
-        const events = getPlayerView(state, side).publicEvents.slice(
-          before.eventLog.length,
-        );
+        const view = getPlayerView(state, side);
+        const events = view.publicEvents.slice(before.eventLog.length);
         const event = events.at(-1)!;
         const payload = event.publicPayload;
         expect(payload.tagCreditSourceDefinitionId ?? payload.tagCreditOpenedSourceDefinitionId).toBe(734);
@@ -190,6 +192,45 @@ it.each(["de", "en", "fr"] as const)(
           ),
         });
         expect(title).toContain(expected);
+        const input = {
+          viewerSide: side, playerView: view, events: view.publicEvents, translate,
+          lastPresentedEventId: view.publicEvents.at(-2)!.eventId,
+          contextByEventId: { [event.eventId]: { cardPresentationsById: cards } },
+        };
+        const options = { matchEnded: !!state.winner, actionCuesEnabled: true };
+        for (const includeOwnCreditChanges of [true, false]) {
+          const { cues, damageImpacts } = deriveEventPresentation(
+            { ...input, includeOwnCreditChanges }, options,
+          );
+          const tags = cues.filter(cue => cue.sound === "gain_tag");
+          expect(tags).toHaveLength(payload.tagsAdded && !state.winner ? 1 : 0);
+          if (tags.length) {
+            expect(tags[0]).toMatchObject({
+              presentationKind: "tag_gain", iconBadge: "+1", visibility: "public",
+            });
+            if (status === "received") {
+              expect(cues).toHaveLength(1);
+              expect(tags[0]!.title).toContain(expected);
+              expect(tags[0]!.cardDefinitionId).toBe(734);
+            }
+          }
+          if (state === received && locale === "de") {
+            const result = deriveEventPresentation({
+              viewerSide: side, playerView: view, events: [event], includeOwnCreditChanges,
+              contextByEventId: input.contextByEventId,
+            }, options);
+            expect(result.cues).toMatchObject([{
+              sound: "gain_tag", iconBadge: "+1", cardDefinitionId: 734,
+            }]);
+            expect(result.cues[0]?.title).toContain(expected);
+          }
+          if (reaction && !state.replacementWindow)
+            expect(damageImpacts).toMatchObject([{ sourceDefinitionId: 724, amount: 2 }]);
+          if (state.replacementWindow) expect(damageImpacts).toEqual([]);
+        }
+        expect(deriveEventPresentation(
+          { ...input, lastPresentedEventId: event.eventId }, options,
+        )).toEqual({ cues: [], damageImpacts: [] });
         const html = renderToStaticMarkup(
           <IntlProvider
             locale={locale}

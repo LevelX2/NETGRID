@@ -60,11 +60,12 @@ it.each([
   ["de", de],
   ["en", en],
   ["fr", fr],
+  ["direct", undefined],
 ] as const)(
   "keeps native public access damage bound to its revealed source in %s",
   (locale, messages) => {
     const state = accessDamage();
-    const t = createTranslator({
+    const t = messages && createTranslator({
       locale,
       messages,
       namespace: "Chronicle",

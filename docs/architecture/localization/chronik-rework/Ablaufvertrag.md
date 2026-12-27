@@ -195,11 +195,21 @@ und Phasenvergleiche aus D gehören in die jeweiligen fachlichen Leser.
 
 `ChroniclePanel` gibt den abgeglichenen Ausschnitt vor der ersten
 Zusammenfassung an `chronicleSequencePresentation`. Ein längerer
-Zugkontext liefert keine zusätzlichen Belege. Ein vollständiger Ablauf
-kennzeichnet die ersetzte offene Frage in der Anzeigekopie. Die Zuordnung
-der Auszahlung bleibt beim erzeugenden Ereignis. Eine andere, dort neu
-eröffnete Frage hat ihren eigenen Ursprung. Die vorherige Sonderprüfung
-für direkt benachbarte Abwurf- und Gewinnentscheidungen entfällt.
+Zugkontext liefert keine zusätzlichen Belege. Für Entnahmen und Gewinne
+bestimmt `projectChronicleSequences` je Ereignis die geordneten Bezüge.
+Nur eine durchgehend belegte Auflösung entfernt genau die zugehörige
+Frage aus der Anzeigekopie. Bei null entnommenen Credits schließt auch
+der Verzicht die Frage ab.
+
+`creditDecisionDetail` gibt jeden vorhandenen Beleg einmal in dieser
+Reihenfolge aus. Gleiche Quelle und gleicher Betrag begründen keine
+Zusammenfassung. Eine neue Frage und weitere Ergebnisse behalten ihren
+eigenen Platz. Wenn eine erledigte Frage wegfällt, bleiben eine weitere
+öffentliche Folge und die Aktionsmarke bei der auslösenden Handlung.
+Die Gegenproben in `chronicle-withdrawal-window.test.tsx` vertauschen
+zwei Abschlüsse und kombinieren sie mit einem neuen Angebot und weiteren
+öffentlichen Folgen. Bei einem neuen Verlauf nach Undo entscheidet nur
+dessen sichtbarer Ausschnitt.
 
 Die öffentliche Herkunft einer Diagnose besteht aus Revision und
 Ereignisnummer. Das Panel unterscheidet einen fehlenden Anfang, eine Lücke

@@ -34,15 +34,13 @@ export function chronicleStartTurnEffectGroupFromEvent(
   item: ChronicleItem,
   translate?: ChronicleTranslate,
 ): { label: string; kind: Side } | null {
-  const { nextTurnSide, turnStartOrderOpened, resolvedEffects } =
-    event.publicPayload;
+  const { nextTurnSide, resolvedEffects } = event.publicPayload;
   if (!nextTurnSide) return null;
   const atTurnStart =
     // A flatline before the switch ends play without ever opening the next turn.
     (item.id === `${event.eventId}:game-end:flatline` &&
       event.publicPayload.gameEndReason === "flatline") ||
-    (item.id === `${event.eventId}:turn-start-order` &&
-      turnStartOrderOpened?.side === nextTurnSide) ||
+    item.turnStartSide === nextTurnSide ||
     resolvedEffectsFromPayload(resolvedEffects).some(
       (effect) =>
         effect.atTurnStart &&

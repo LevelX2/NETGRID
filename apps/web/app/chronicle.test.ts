@@ -8870,6 +8870,7 @@ describe("formatChronicleEvent", () => {
     const items = formatChronicleEffectItems(
       makeEvent("resolve_choice", {
         actor: "corp",
+        ambushDefinitionId: 11034,
         resolvedEffects: [
           {
             effectId: 0,

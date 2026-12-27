@@ -28,7 +28,7 @@ import { resourceControlChronicleText } from "./resource-control-receipt";
 import { murphyChronicleText } from "./murphy-receipt";
 import { softwareMarkerChronicleText } from "./software-marker-receipt";
 import { ripCounterSinkChronicleText } from "./rip-counter-sink-receipt";
-import { choiceReportsTags, type ChoiceEvent } from "./resolved-choices";
+import { choiceTagGain, hasCreditDecision, type ChoiceEvent } from "./resolved-choices";
 import { trashProtectionOutcomes } from "./chronicle-trash-protection";
 import {
   firstDamageDrawPresentation,
@@ -75,6 +75,7 @@ export function chronicleEventSupplement(
     runStartRoll?: PublicResolvedGameEffect;
     runStartTollOffer?: string;
     reportedTraceTrash?: boolean;
+    reportedDrawTax?: boolean;
   },
 ): ChronicleItem {
   const t = context.translate!;
@@ -86,7 +87,7 @@ export function chronicleEventSupplement(
   const name = (id: CardDefinitionId | undefined) =>
     publicCardTitle(id, context.cardPresentationsById);
   const lines: string[] = [];
-  if (typeof p.runnerTagsAfter === "number" && choiceReportsTags(p))
+  if (typeof p.runnerTagsAfter === "number" && choiceTagGain(p))
     lines.push(
       t(
         presentation.viewerSide === "runner"
@@ -229,9 +230,13 @@ export function chronicleEventSupplement(
             : t("details.hiddenTemporaryConnectionReturned", { source }),
         );
     }
-    if (returned.length)
+    if (returned.length && !hasCreditDecision(event))
       return { ...item, title: [item.title, ...returned].join(" ") };
+    outcomes.push(...returned);
   }
+  // These results can supply the main title on their own. When a credit
+  // decision already owns the title they are independent public outcomes.
+  const headlines: string[] = [];
   if (p.runnerTemporaryConnectionInstallResolved === true) {
     const source = name(
       firstDefinitionId(p, ["runnerTemporaryConnectionSourceDefinitionId"]),
@@ -240,15 +245,11 @@ export function chronicleEventSupplement(
       firstDefinitionId(p, ["runnerTemporaryConnectionDefinitionId"]),
     );
     if (source)
-      return {
-        ...item,
-        title:
-          p.runnerTemporaryConnectionInstalled === true
-            ? card
-              ? t("details.temporaryConnectionInstalled", { source, card })
-              : t("details.hiddenTemporaryConnectionInstalled", { source })
-            : t("details.temporaryConnectionNotFound", { source }),
-      };
+      headlines.push(p.runnerTemporaryConnectionInstalled === true
+          ? card
+            ? t("details.temporaryConnectionInstalled", { source, card })
+            : t("details.hiddenTemporaryConnectionInstalled", { source })
+          : t("details.temporaryConnectionNotFound", { source }));
   }
   if (p.runnerRecombinedInstallResolved === true) {
     const source = name(
@@ -258,34 +259,26 @@ export function chronicleEventSupplement(
     const used = n("runnerRecombinedReserveSpent");
     const returned = n("runnerRecombinedReserveReturned");
     if (source && p.runnerRecombinedInstalled === false)
-      return {
-        ...item,
-        title: t("details.runnerRecombinedNotInstalled", { source }),
-      };
-    if (source && card && used !== undefined && returned !== undefined)
-      return {
-        ...item,
-        title: t("details.runnerRecombinedInstalled", {
-          source,
-          card,
-          used,
-          returned,
-        }),
-      };
+      headlines.push(t("details.runnerRecombinedNotInstalled", { source }));
+    else if (p.runnerRecombinedInstalled === true && source && card &&
+             used !== undefined && returned !== undefined)
+      headlines.push(t("details.runnerRecombinedInstalled", {
+        source,
+        card,
+        used,
+        returned,
+      }));
   }
   if (p.runnerLastCorpScorePayout === true) {
     const source = name(firstDefinitionId(p, ["cardDefinitionId"]));
     const points = n("runnerLastCorpScoredPoints");
     const gained = n("runnerLastCorpScorePayoutCredits");
     if (source && points !== undefined && gained !== undefined)
-      return {
-        ...item,
-        title: t("details.runnerLastCorpScorePayout", {
-          source,
-          points,
-          gained,
-        }),
-      };
+      headlines.push(t("details.runnerLastCorpScorePayout", {
+        source,
+        points,
+        gained,
+      }));
   }
   if (p.badPublicityTradeResolved === true) {
     const source = name(
@@ -300,17 +293,13 @@ export function chronicleEventSupplement(
       paid !== undefined &&
       gained !== undefined
     )
-      return {
-        ...item,
-        title:
-          p.badPublicityTradeMode === "corp_agenda_points"
-            ? t("details.corpBadPublicityPointSwap", { source, amount, paid })
-            : t("details.runnerBadPublicityCreditSwap", {
-                source,
-                amount,
-                gained,
-              }),
-      };
+      headlines.push(p.badPublicityTradeMode === "corp_agenda_points"
+          ? t("details.corpBadPublicityPointSwap", { source, amount, paid })
+          : t("details.runnerBadPublicityCreditSwap", {
+              source,
+              amount,
+              gained,
+            }));
   }
   if (typeof p.runnerEndProgramRollReceiptsJson === "string") {
     const rows = JSON.parse(p.runnerEndProgramRollReceiptsJson) as {
@@ -361,15 +350,9 @@ export function chronicleEventSupplement(
     const roll = n("runnerHardwareReserveRollDie"),
       amount = n("runnerHardwareReserveCreditsLoaded");
     if (source && p.runnerHardwareReserveRollDeclined === true)
-      return {
-        ...item,
-        title: t("details.hardwareReserveRollDeclined", { source }),
-      };
-    if (source && roll !== undefined && amount !== undefined)
-      return {
-        ...item,
-        title: t("details.hardwareReserveRoll", { source, roll, amount }),
-      };
+      headlines.push(t("details.hardwareReserveRollDeclined", { source }));
+    else if (source && roll !== undefined && amount !== undefined)
+      headlines.push(t("details.hardwareReserveRoll", { source, roll, amount }));
   }
   if (p.concealedRunnerResourceExposed === true) {
     const source = name(
@@ -379,10 +362,12 @@ export function chronicleEventSupplement(
     );
     const target = name(firstDefinitionId(p, ["publicRevealDefinitionId"]));
     if (source && target)
-      return {
-        ...item,
-        title: t("details.concealedRunnerResourceExposed", { source, target }),
-      };
+      headlines.push(t("details.concealedRunnerResourceExposed", { source, target }));
+  }
+  if (headlines.length) {
+    // A standalone result already accounts for its own resolver effects.
+    if (!hasCreditDecision(event)) return { ...item, title: headlines.join(" ") };
+    outcomes.push(...headlines);
   }
   if (p.scopedFortExposureResolved === true) {
     const source = name(
@@ -1603,26 +1588,15 @@ export function chronicleEventSupplement(
     boolean(p, "freeAccessTrash") === true
   )
     add("freeAccessTrash", {});
-  if (
-    n("citySurveillanceCreditsPaid", "drawTaxCreditsPaid") !== undefined ||
-    n(
-      "citySurveillanceTagsAdded",
-      "citySurveillanceTags",
-      "drawTaxTagsAdded",
-      "drawTaxTags",
-    ) !== undefined
-  )
-    add("citySurveillance", {
-      credits: known(n("citySurveillanceCreditsPaid", "drawTaxCreditsPaid")),
-      tags: known(
-        n(
-          "citySurveillanceTagsAdded",
-          "citySurveillanceTags",
-          "drawTaxTagsAdded",
-          "drawTaxTags",
-        ),
-      ),
-    });
+  if (!presentation.reportedDrawTax) {
+    const credits = n("citySurveillanceCreditsPaid", "drawTaxCreditsPaid");
+    const tags = n(
+      "citySurveillanceTagsAdded", "citySurveillanceTags",
+      "drawTaxTagsAdded", "drawTaxTags",
+    );
+    if (credits !== undefined || tags !== undefined)
+      add("citySurveillance", { credits: known(credits), tags: known(tags) });
+  }
   if (action === "advance_card" && s("serverLabel"))
     add("selectedServer", { server: s("serverLabel")! });
   if (n("passedIcePosition") !== undefined)
@@ -1694,6 +1668,7 @@ export function chronicleEventSupplement(
   if (!lines.length && !outcomes.length) return item;
   return {
     ...item,
+    ...(event.receiptOrder && { hasProjectedOutcome: true as const }),
     title:
       presentation.replaceGenericTitle && hasCompactOutcomes
         ? t("details.abilityWithOutcomes", {

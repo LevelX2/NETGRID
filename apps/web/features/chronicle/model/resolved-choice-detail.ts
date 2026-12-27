@@ -1,4 +1,3 @@
-import { INVESTMENT_FIRM_ID } from "./card-ids";
 import { publicCardTitle } from "../../cards/public-card-presentation";
 import { cardDefinitionIdsFromCsv } from "../../cards/card-definition-id";
 import type { ChronicleDetail } from "./detail-types";
@@ -128,13 +127,6 @@ export function resolvedChoiceDetail({
       );
       if (summary.gain > 0)
         parts.push(t("details.compactGain", { amount: summary.gain }));
-      if (p.creditGainReplacement?.opened && !event.settledCreditGain)
-        parts.push(
-          t("details.discardAllocation", {
-            target: title(INVESTMENT_FIRM_ID),
-            amount: p.creditGainReplacement.opened.requestedCredits,
-          }),
-        );
     } else {
       if (
         typeof p.removedTags !== "number" ||

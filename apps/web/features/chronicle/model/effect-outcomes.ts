@@ -2,7 +2,6 @@ import type {
   PublicResolvedGameEffect,
   PublicGameEvent,
   Side,
-  CardDefinitionId,
 } from "@netgrid/shared";
 import {
   numberValue,
@@ -12,7 +11,6 @@ import {
 } from "./payload";
 import {
   creditText,
-  damageTypeLabel,
   ensurePeriod,
   phrase,
   cardCountText,
@@ -136,58 +134,36 @@ export function resolvedSubroutineOutcomeText(
   }
 }
 
-export function accessEffectDamageChronicleItem(
+export function revealedEffectSource(
+  { publicPayload: p }: PublicGameEvent,
+  { sourceDefinitionId }: PublicResolvedGameEffect,
+) {
+  const source = cardDefinitionIdValue(sourceDefinitionId);
+  return source !== undefined && (
+    (p.actionType === "access_card" && p.cardDefinitionId === source &&
+      stringValue(p.title) !== undefined) ||
+    (p.publicRevealKind === "reveal" &&
+      (p.publicRevealDefinitionId === source || p.cardDefinitionId === source ||
+       p.ambushDefinitionId === source))
+  );
+}
+
+// A hidden effect's reason alone never authorizes its source.
+export function publicAccessConsequence(
   event: PublicGameEvent,
   effect: PublicResolvedGameEffect,
-  actor: Side | undefined,
-  subject: string,
-  sourceTitle: string | undefined,
-  sourceDefinitionId: CardDefinitionId | undefined,
-  amount: number,
-  cardPresentationsById?: PublicCardPresentationsById,
-): ChronicleItem | null {
-  if (effect.kind !== "damage" || effect.reason !== "access_effect")
-    return null;
-  const source =
-    sourceTitle ??
-    titleForDefinitionId(sourceDefinitionId, cardPresentationsById) ??
-    "Access-Effekt";
-  const damageType = damageTypeLabel(stringValue(effect.damageType));
-  const cardsTrashed = numberValue(effect.cardsTrashed) ?? 0;
-  return {
-    id: `${event.eventId}:effect:${effect.effectId}`,
-    category: "danger",
-    importance: "critical",
-    visibility: "public",
-    ...(actor ? { actor } : {}),
-    title: ensurePeriod(
-      phrase(subject, `${amount} ${damageType} durch ${source} erlitten`),
-    ),
-    ...(cardsTrashed > 0
-      ? {
-          description: ensurePeriod(
-            `${cardCountText(cardsTrashed)} ${cardsTrashed === 1 ? "wurde" : "wurden"} dadurch in die Ablage bewegt`,
-          ),
-        }
-      : {}),
-    chips: uniqueChips([
-      ...baseChips(actor, false),
-      "Access-Effekt",
-      source,
-      damageType,
-      ...(cardsTrashed > 0 ? [`${cardsTrashed} Ablage`] : []),
-    ]),
-    ...(sourceDefinitionId ? { cardDefinitionId: sourceDefinitionId } : {}),
-    cardTitle: source,
-    cardDetailLines: [],
-    groupLabel: groupLabelFor(
-      "run",
-      actor,
-      undefined,
-      displayServerLabel(effect.serverLabel),
-      undefined,
-    ),
-  };
+) {
+  if (effect.visibility !== "hidden_info_barrier") return false;
+  const source = cardDefinitionIdValue(effect.sourceDefinitionId);
+  if (source === undefined) return false;
+  const p = event.publicPayload;
+  const ambush = cardDefinitionIdValue(p.ambushDefinitionId) ??
+    cardDefinitionIdValue(p.accessEffectSourceDefinitionId);
+  if (effect.kind === "counter_change") return source === ambush;
+  if (effect.reason !== "access_effect") return false;
+  if (effect.kind === "trash_card") return source === ambush;
+  return effect.kind === "damage" && (source === ambush ||
+    (p.damageResolved === true && revealedEffectSource(event, effect)));
 }
 
 export function accessAmbushTrashInstalledChronicleItem(

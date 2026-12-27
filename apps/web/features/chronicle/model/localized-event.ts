@@ -29,7 +29,7 @@ import type {
   ChronicleVisibility,
   ChronicleViewer,
 } from "./types";
-import type { PublicGameEvent } from "@netgrid/shared";
+import type { ChoiceEvent } from "./resolved-choices";
 import {
   stringValue,
   sideValue,
@@ -174,7 +174,7 @@ function semanticChronicleTitleKey(actionType: string): string {
 }
 
 export function formatSemanticChronicleEvent(
-  event: PublicGameEvent,
+  event: ChoiceEvent,
   side: ChronicleViewer,
   context: Omit<ChronicleContext, "side"> & { translate: ChronicleTranslate },
 ): ChronicleItem {
@@ -1098,8 +1098,10 @@ export function formatSemanticChronicleEvent(
     includeActionTitle,
     reportedInstallCost,
     runStartTollOffer,
+    operationAllocation,
     runStartEncounter,
     reportedRezPayment,
+    reportedDrawTax,
     ...fields
   } = detail ?? {};
   if (
@@ -1113,10 +1115,9 @@ export function formatSemanticChronicleEvent(
   }
   const additionalRun = opening && (opening.runOnly || opening.bonus || payload.fortSequenceStart)
     ? additionalRunActionReceipt(payload, context) : undefined;
-  const result = {
-    ...item,
-    ...fields,
-  };
+  const result: ChronicleItem = { ...item, ...fields };
+  if (event.receiptOrder && (detail || explicitTitle || actionUse))
+    result.hasProjectedOutcome = true;
   if (includeActionTitle && fields.title)
     result.title = `${item.title} ${fields.title}`;
   if (result.visibility === "redacted") {
@@ -1182,13 +1183,14 @@ export function formatSemanticChronicleEvent(
   if (pair?.title) result.title = pair.title;
   const sabotageTitle = counterSabotageChronicle(event, context);
   if (sabotageTitle) result.title = sabotageTitle;
-  const recallTitle = runnerTitleRecallChronicle(event, context);
-  if (recallTitle) result.title = recallTitle;
+  const hostedOperation = hostedOperationChronicle(event, context);
+  const recallTitle = runnerTitleRecallChronicle(event, context, hostedOperation.play);
   const countertrace = paidBreakCountertraceChronicle(event, context);
   if (countertrace.title) result.title = countertrace.title;
   if (countertrace.cleanup) result.title += " " + countertrace.cleanup;
-  const hostedOperation = hostedOperationChronicle(event, context);
-  if (hostedOperation.title) result.title = hostedOperation.title;
+  const operationTitle = recallTitle ?? hostedOperation.title ??
+    (hostedOperation.play && translate("details.scoreHostOperationsPlayed", hostedOperation.play));
+  if (operationTitle) result.title = operationTitle;
   if (hostedOperation.cleanup.length)
     result.title += " " + hostedOperation.cleanup.join(" ");
 
@@ -1234,6 +1236,7 @@ export function formatSemanticChronicleEvent(
       viewerSide: side,
       actorSubject: subject,
       reportedTraceTrash: tracePayment?.reportsSourceTrash === true,
+      reportedDrawTax: reportedDrawTax === true,
       rezPaymentPresentedInTitle: reportedRezPayment || runRezSurcharge !== undefined,
       ...(reportedInstallCost !== undefined ? { reportedInstallCost } : {}),
       ...(runAction ? { runActionReceipt: runAction } : {}),
@@ -1244,7 +1247,8 @@ export function formatSemanticChronicleEvent(
       replaceGenericTitle:
         (titleKey === "event.abilityUsed" ||
           (titleKey === "event.choiceResolved" &&
-            (payload.runStartSelfIceMoved === true ||
+            (event.receiptOrder !== undefined ||
+              payload.runStartSelfIceMoved === true ||
               payload.runSpendLimitOffer !== undefined ||
               payload.runSpendLimitRequest?.kind === "automatic" ||
               payload.runStartReorderWindow?.decision === "offered" ||
@@ -1259,15 +1263,20 @@ export function formatSemanticChronicleEvent(
         !detail?.title,
     },
   );
+  function appendOutcome(text: string) {
+    if (event.receiptOrder && !supplemented.hasProjectedOutcome && titleKey === "event.choiceResolved")
+      supplemented.title = text;
+    else supplemented.title += " " + text;
+    if (event.receiptOrder) supplemented.hasProjectedOutcome = true;
+  }
   if (payload.traceHardware?.step === "stopped")
-    supplemented.title += " " + hardwareRunEnd(
+    appendOutcome(hardwareRunEnd(
       payload.traceHardware, context.cardPresentationsById, translate, context.runGroupServerId,
-    );
-  if (runStartEncounter) supplemented.title += " " + runStartEncounter;
+    ));
+  if (runStartEncounter) appendOutcome(runStartEncounter);
   if (payload.runBecameSuccessful && !pair && !payload.fortSequenceResult && runStartDecision(payload))
-    supplemented.title += " " + translate("details.fortSequenceSuccess");
-  if (payload.corpDrawFromBottom === true)
-    supplemented.title = `${supplemented.title} ${translate("details.corpDrawFromBottom")}`;
+    appendOutcome(translate("details.fortSequenceSuccess"));
+  if (payload.corpDrawFromBottom === true) appendOutcome(translate("details.corpDrawFromBottom"));
   if (actionType === "rez_card" || actionType === "rez_ice") {
     const reduction = positiveIntegerValue(payload.rezCostReductionAmount);
     const rawSources = stringValue(payload.rezCostReductionSourceDefinitionIds);
@@ -1306,6 +1315,7 @@ export function formatSemanticChronicleEvent(
     supplemented.title += " " + translate(
       payload.runBecameSuccessful ? "details.activatedRunCompleted" : "details.runEnded",
     );
+  if (operationAllocation) appendOutcome(operationAllocation);
   const storedAccessTrash = storedAccessTrashChronicle(event,context);
   if (storedAccessTrash) supplemented.title += ` ${storedAccessTrash}`;
   const programmeDetails = runnerConnectionProgrammeChronicle(event, context);

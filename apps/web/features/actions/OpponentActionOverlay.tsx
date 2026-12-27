@@ -330,7 +330,6 @@ export function OpponentActionOverlay({
             kind={windowEventIconKindForActionCue({
               actionType: cue.actionType,
               ambience,
-              title: cue.title,
               ...(runHighlight?.serverId
                 ? { serverId: runHighlight.serverId }
                 : {}),

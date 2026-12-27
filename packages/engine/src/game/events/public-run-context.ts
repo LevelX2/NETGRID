@@ -580,9 +580,11 @@ export function applyPublicRunContinuationContext(
     rootChoice?.source === "successful_run.corp_root_to_hq" &&
     rootChoice.stateVersion === state.stateVersion
   ) {
-    if (!isCardDefinitionId(rootChoice.sourceCardDefinitionId))
+    const server = rootChoice.options[0]?.metadata?.targetServerId;
+    if (!isCardDefinitionId(rootChoice.sourceCardDefinitionId) || typeof server !== "string" || !server)
       throw Error("public_root_to_hq_source_missing");
     context.corpRootToHqOpenedDefinitionId = rootChoice.sourceCardDefinitionId;
+    context.corpRootToHqOpenedServerId = server;
   }
   if (typeof payload?.corpRootToHqReturned === "boolean") {
     if (!isCardDefinitionId(payload.corpRootToHqSourceDefinitionId))

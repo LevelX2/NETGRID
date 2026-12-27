@@ -1,3 +1,4 @@
+import { hasCreditDecision, hasBeforeAccessDecision, type ChoiceEvent } from "./resolved-choices";
 import { traceHardwareSelection } from "./trace-hardware";
 import { cardRunOpening } from "./card-run-opening";
 import { isNegativeBreakerTrash } from "./accessed-ice-installation";
@@ -6,7 +7,6 @@ import { isPaymentSupport } from "./payment-support";
 import { breakerPause, hasPumpDebt } from "./breaker-payment";
 import { germanChronicleTranslate } from "./german-chronicle";
 import { visibleCardFields } from "./card-details";
-import type { PublicGameEvent } from "@netgrid/shared";
 import type { ChronicleContext, ChronicleItem, ChronicleViewer } from "./types";
 import { formatSemanticChronicleEvent } from "./localized-event";
 import { prepareEvent, type EventFacts, type EventDraft } from "./event-facts";
@@ -19,7 +19,7 @@ import { applyInstallationDetails } from "./installation";
 import { citySurveillanceChronicleDetails } from "./card-summary";
 
 export function formatChronicleEvent(
-  event: PublicGameEvent,
+  event: ChoiceEvent,
   side: ChronicleViewer,
   context: Omit<ChronicleContext, "side"> = {},
 ): ChronicleItem {
@@ -27,7 +27,7 @@ export function formatChronicleEvent(
   if (hardware) return hardware;
   const opening = context.translate ? undefined : cardRunOpening(event);
   if (
-    context.translate ||
+    context.translate || hasCreditDecision(event) || hasBeforeAccessDecision(event.publicPayload) ||
     hasRunPaymentContext(event) ||
     opening?.reserved || opening?.runOnly || opening?.bonus || opening?.roll || opening?.ended ||
     (opening && event.publicPayload.amounts?.temporaryRunCredits !== undefined) ||
