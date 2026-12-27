@@ -1,408 +1,77 @@
 "use client";
 
-import type { ApiReplayAnalysisFrame, PublicGameEvent, Side, VisibleCard } from "@netgrid/shared";
-import type { LegalAction } from "../../lib/presented-player-view";
-import { Sparkles } from "lucide-react";
-import { useMemo, useState } from "react";
-import { useTranslations } from "use-intl/react";
-import { useBoardCardStyles } from "../game-board/useBoardCardStyles";
-
-import {
-  attachedSpareParts,
-  groupRunnerRigCards,
-} from "../../app/action-board-ui";
-import { ReadOnlyTurnActionPanel } from "../actions/LegalActionsPanel";
-import { CardPreviewPanel } from "../cards/CardPreviewPanel";
-import {
-  useCardImagePreference,
-  useCardScaleSettings,
-} from "../cards/card-display-settings";
-import {
-  enrichVisibleCard,
-  type DisplayVisibleCard,
-} from "../cards/card-view-model";
-import { ActiveRunnerZoneBoard } from "../game-board/ActiveRunnerZoneBoard";
-import { ActiveServerGrid } from "../game-board/ActiveServerGrid";
-import {
-  RunnerOpponentZonesStrip,
-  RunnerRigStrip,
-  type FieldChoiceCardProps,
-} from "../game-board/RunnerBoardStrips";
-import { RunTimelineOverlay } from "../game-board/RunTimelineOverlay";
-import { OpponentPanel, PlayerPanel } from "../game-board/SideStatusPanels";
-import { SpecialZonesStrip } from "../game-board/SpecialZonesStrip";
-import { ScoredAgendaOverlay } from "../game-board/ScoredAgendaOverlay";
-import { ChroniclePanel } from "../chronicle/ChroniclePanel";
-import type { ChronicleCardDetailRequests } from "../chronicle/chronicle-card-detail-context";
-import {
-  type CardDisplayMode,
-  type ChronicleDetailMode,
-} from "../settings/settings-model";
-import type { OverlayPositionPreference } from "../../lib/overlay-position";
-import type { PublicCardPresentationsById } from "../../app/public-card-presentation";
 import type {
-  CatalogCardDetail,
-  CatalogLoadStatus,
-} from "../catalog/catalog-types";
-
-const EMPTY_ACTIONS: LegalAction[] = [];
-const EMPTY_IDS = new Set<string>();
+  ApiReplayAnalysisFrame,
+  ApiMatchMode,
+  PublicGameEvent,
+  Side,
+} from "@netgrid/shared";
+import { useMemo, type ComponentProps } from "react";
+import { useTranslations } from "use-intl/react";
+import { aiParticipantNames } from "../games/public-games-model";
+import { SpectatorTable } from "../spectate/SpectatorTable";
 
 export function ReplayBoard({
   frame,
-  perspective,
+  matchId,
+  mode,
   displayNames,
   publicEvents,
-  actionCapacities,
-  showResourceStats,
-  cardPresentationsById,
-  cardPresentationStatus,
-  cardDetailsById,
-  cardDetailRequests,
-  cardDisplayMode,
-  chronicleDetailMode,
-}: {
+  ...table
+}: Omit<
+  ComponentProps<typeof SpectatorTable>,
+  "match" | "chronicleSide" | "statePanel"
+> & {
   frame: ApiReplayAnalysisFrame;
-  perspective: Side;
+  matchId: string;
+  mode: ApiMatchMode;
   displayNames: Partial<Record<Side, string>>;
   publicEvents: PublicGameEvent[];
-  actionCapacities: Record<Side, number>;
-  showResourceStats: boolean;
-  cardPresentationsById: PublicCardPresentationsById;
-  cardPresentationStatus: CatalogLoadStatus;
-  cardDetailsById: Record<string, CatalogCardDetail>;
-  cardDetailRequests?: ChronicleCardDetailRequests;
-  cardDisplayMode: CardDisplayMode;
-  chronicleDetailMode: ChronicleDetailMode;
 }) {
   const t = useTranslations("Replay.board");
-  const baseView = frame.playerViews[perspective];
-  const view = useMemo(
-    () => ({ ...baseView, publicEvents }),
-    [baseView, publicEvents],
+  const { perspective } = table;
+  const playerViews = useMemo(
+    () => ({
+      runner: { ...frame.playerViews.runner, publicEvents },
+      corp: { ...frame.playerViews.corp, publicEvents },
+    }),
+    [frame, publicEvents],
   );
-  const [collapsedZones, setCollapsedZones] = useState<Record<string, boolean>>(
-    {},
-  );
-  const [scoreAreaOpen, setScoreAreaOpen] = useState<Record<Side, boolean>>({
-    runner: false,
-    corp: false,
-  });
-  const [scoreAreaPositions, setScoreAreaPositions] = useState<
-    Record<Side, OverlayPositionPreference>
-  >({
-    runner: { kind: "default" },
-    corp: { kind: "default" },
-  });
-  const [focusedCard, setFocusedCard] = useState<{
-    card: DisplayVisibleCard;
-    hiddenSide?: Side;
-  } | null>(null);
-  const [cardPreviewCollapsed, setCardPreviewCollapsed] = useState(false);
-  const cardScaleSettings = useCardScaleSettings();
-  const { cardLanguage } = useCardImagePreference();
-  const { handCardsStyle, ownRigCardsStyle, zoneCardsStyle, boardLaneStyle } =
-    useBoardCardStyles({
-      cardHandScalePercent: cardScaleSettings.handPercent,
-      cardRigScalePercent: cardScaleSettings.rigPercent,
-      cardZoneScalePercent: cardScaleSettings.zonePercent,
-      cardBoardScalePercent: cardScaleSettings.boardPercent,
-    });
-
-  const enrichCard = (card: VisibleCard): DisplayVisibleCard =>
-    enrichVisibleCard(card, cardDetailsById, view);
-  const focusCard = (card: DisplayVisibleCard, hiddenSide?: Side) =>
-    setFocusedCard({ card, ...(hiddenSide ? { hiddenSide } : {}) });
-  const scoreAreaCardsBySide = (side: Side): VisibleCard[] =>
-    side === view.side ? view.own.scoreArea : view.opponent.scoreArea;
-  const agendaPointsBySide = (side: Side): number =>
-    side === view.side ? view.own.agendaPoints : view.opponent.agendaPoints;
-  const ownRigGroups = useMemo(
-    () =>
-      groupRunnerRigCards(view.own.rig ?? [], {
-        includeEmptyProgramGroup:
-          view.side === "runner" && typeof view.own.memoryLimit === "number",
-      }),
-    [view],
-  );
-  const activeRunIceId =
-    view.run?.encounteredIce?.instanceId ??
-    view.run?.approachedIce?.instanceId ??
-    null;
-  const noAction = (_action: LegalAction) => undefined;
-  const noFocusAction = (_card: DisplayVisibleCard, _hiddenSide?: Side) =>
-    undefined;
-  const noFieldChoice = (_card: VisibleCard): FieldChoiceCardProps => ({});
-
+  const view = playerViews[perspective];
+  const aiSides = Object.keys(
+    aiParticipantNames(mode, { runner: "runner", corp: "corp" }),
+  ) as Side[];
   return (
-    <>
-      {(["corp", "runner"] as const).map((side) => (
-        <ScoredAgendaOverlay
-          key={side}
-          side={side}
-          cards={scoreAreaCardsBySide(side)}
-          spareParts={attachedSpareParts(view)}
-          agendaPoints={agendaPointsBySide(side)}
-          agendaPointsToWin={view.agendaPointsToWin}
-          open={scoreAreaOpen[side]}
-          position={scoreAreaPositions[side]}
-          cardDisplayMode={cardDisplayMode}
-          enrichCard={enrichCard}
-          cardActionsFor={() => EMPTY_ACTIONS}
-          actionDisabled
-          selectedContext={null}
-          onAction={noAction}
-          onFocus={focusCard}
-          onActionContextSelect={noFocusAction}
-          onClose={() =>
-            setScoreAreaOpen((current) => ({ ...current, [side]: false }))
-          }
-          onPosition={(position) =>
-            setScoreAreaPositions((current) => ({
-              ...current,
-              [side]: position,
-            }))
-          }
-        />
-      ))}
-
-      {view.run ? (
-        <RunTimelineOverlay
-          view={view}
-          legalActions={EMPTY_ACTIONS}
-          runActions={EMPTY_ACTIONS}
-          cardDetailsById={cardDetailsById}
-          actionDisabled
-          corpRunAutoPassActive={false}
-          onAction={noAction}
-          onChoiceOption={() => undefined}
-          onCorpRunAutoPassEnabled={() => undefined}
-        />
-      ) : null}
-
-      <div className="main" data-testid="replay-normal-game-surface">
-        <aside className="column panel sidePanel">
-          <OpponentPanel
-            view={view}
-            showResourceStats={showResourceStats}
-            {...(displayNames[opponentSide(view.side)]
-              ? {
-                  displayName:
-                    displayNames[opponentSide(view.side)] ??
-                    t(`side.${opponentSide(view.side)}`),
-                }
-              : {})}
-            scoreAreaCards={scoreAreaCardsBySide(opponentSide(view.side))}
-            scoreAreaOpen={scoreAreaOpen[opponentSide(view.side)]}
-            agendaPointsToWin={view.agendaPointsToWin}
-            scoreAreaHighlighted={false}
-            onToggleScoreArea={() =>
-              setScoreAreaOpen((current) => ({
-                ...current,
-                [opponentSide(view.side)]: !current[opponentSide(view.side)],
-              }))
-            }
-          />
-          <ReadOnlyTurnActionPanel
-            view={view}
-            actionCapacities={actionCapacities}
-          />
-          <PlayerPanel
-            view={view}
-            showResourceStats={showResourceStats}
-            title={`${displayNames[view.side] ?? t(`side.${view.side}`)} · ${t(`side.${view.side}`)}`}
-            scoreAreaCards={scoreAreaCardsBySide(view.side)}
-            agendaPointsToWin={view.agendaPointsToWin}
-            scoreAreaOpen={scoreAreaOpen[view.side]}
-            scoreAreaHighlighted={false}
-            onToggleScoreArea={() =>
-              setScoreAreaOpen((current) => ({
-                ...current,
-                [view.side]: !current[view.side],
-              }))
-            }
-          />
-          <SpecialZonesStrip
-            view={view}
-            cardDetailsById={cardDetailsById}
-            displayMode={cardDisplayMode}
-            compact
-            onFocus={focusCard}
-          />
-        </aside>
-
-        <section className="board boardPanel" data-testid="active-board">
-          {view.side === "corp" ? (
-            <section
-              className="opponentRunnerBoardStrip"
-              aria-label={t("runnerArea")}
-            >
-              <RunnerOpponentZonesStrip
-                view={view}
-                cardDetailsById={cardDetailsById}
-                displayMode={cardDisplayMode}
-                selectedContext={null}
-                contextualActions={EMPTY_ACTIONS}
-                actionDisabled
-                highlightedZone={null}
-                onFocus={focusCard}
-                onActionContext={noFocusAction}
-                onAction={noAction}
-              />
-              <RunnerRigStrip
-                view={view}
-                cardDetailsById={cardDetailsById}
-                displayMode={cardDisplayMode}
-                selectedContext={null}
-                contextualActions={EMPTY_ACTIONS}
-                actionDisabled
-                highlightedZone={null}
-                onFocus={focusCard}
-                onActionContext={noFocusAction}
-                onAction={noAction}
-              />
-            </section>
-          ) : (
-            <RunnerRigStrip
-              view={view}
-              cardDetailsById={cardDetailsById}
-              displayMode={cardDisplayMode}
-              selectedContext={null}
-              contextualActions={EMPTY_ACTIONS}
-              actionDisabled
-              onFocus={focusCard}
-              onActionContext={noFocusAction}
-              onAction={noAction}
-            />
-          )}
-
-          {view.winner ? (
-            <div className="runBar">
-              <Sparkles size={18} />
-              <span className="winner">
-                {view.winner === "runner"
-                  ? t("side.runner")
-                  : view.winner === "corp"
-                    ? t("side.corp")
-                    : t("side.draw")}{" "}
-                {t("wins")}
-              </span>
-            </div>
-          ) : null}
-
-          <ActiveServerGrid
-            view={view}
-            actionDisabled
-            activeHighlight={null}
-            activeRunTargetIds={view.run ? [view.run.attackedServerId] : []}
-            activeRunIceId={activeRunIceId}
-            viewedApproachIceId={view.run?.approachedIce?.instanceId ?? null}
-            viewedInstalledExposeCardId={null}
-            exposedCardHighlightIds={EMPTY_IDS}
-            selectedActionContext={null}
-            selectedDiscardOptionIdSet={EMPTY_IDS}
-            boardLaneStyle={boardLaneStyle}
-            handCardsStyle={handCardsStyle}
-            zoneCardsStyle={zoneCardsStyle}
-            cardDisplayMode={cardDisplayMode}
-            boardZoneCollapsedFor={(key) => Boolean(collapsedZones[key])}
-            toggleBoardZoneCollapsed={(key) =>
-              setCollapsedZones((current) => ({
-                ...current,
-                [key]: !current[key],
-              }))
-            }
-            cardActionsFor={() => EMPTY_ACTIONS}
-            enrichCard={enrichCard}
-            scoreAreaCardsBySide={scoreAreaCardsBySide}
-            discardOptionForCard={() => null}
-            toggleDiscardOption={() => undefined}
-            fieldChoiceCardProps={noFieldChoice}
-            onAction={noAction}
-            onFocus={focusCard}
-            onActionContextSelect={noFocusAction}
-            onSelectActionContext={() => undefined}
-          />
-
-          <section className="section panel boardSection zoneBoardSection">
-            <ActiveRunnerZoneBoard
-              view={view}
-              actionDisabled
-              activeHighlight={null}
-              selectedActionContext={null}
-              selectedDiscardOptionIdSet={EMPTY_IDS}
-              ownRigGroups={ownRigGroups}
-              ownRigCardsStyle={ownRigCardsStyle}
-              handCardsStyle={handCardsStyle}
-              zoneCardsStyle={zoneCardsStyle}
-              cardDisplayMode={cardDisplayMode}
-              boardZoneCollapsedFor={(key) => Boolean(collapsedZones[key])}
-              toggleBoardZoneCollapsed={(key) =>
-                setCollapsedZones((current) => ({
-                  ...current,
-                  [key]: !current[key],
-                }))
-              }
-              cardActionsFor={() => EMPTY_ACTIONS}
-              enrichCard={enrichCard}
-              discardOptionForCard={() => null}
-              toggleDiscardOption={() => undefined}
-              fieldChoiceCardProps={noFieldChoice}
-              paymentSupportPreselection={null}
-              onAction={noAction}
-              onFocus={focusCard}
-              onActionContextSelect={noFocusAction}
-              onTogglePaymentSupportAbility={() => undefined}
-            />
-          </section>
+    <SpectatorTable
+      {...table}
+      match={{
+        matchId,
+        playerViews,
+        participantNames: displayNames,
+        aiSides,
+        publicEvents,
+        openHands: true,
+      }}
+      chronicleSide={perspective}
+      statePanel={
+        <section className="section replayStatePanel">
+          <h2>{t("stateTitle")}</h2>
+          <p>
+            {t("activeTurn", {
+              side: t(`side.${view.activeSide}`),
+              phase: t(`phase.${view.phase}`),
+            })}
+          </p>
+          <small>
+            {t("stateHash", {
+              version: frame.stateVersion,
+              status: frame.stateHashVerified
+                ? t("hashVerified")
+                : t("hashMismatch"),
+            })}
+          </small>
         </section>
-
-        <aside className="log panel rightRail">
-          <CardPreviewPanel
-            card={focusedCard?.card ?? null}
-            displayMode={cardDisplayMode}
-            {...(focusedCard?.hiddenSide
-              ? { hiddenSide: focusedCard.hiddenSide }
-              : {})}
-            collapsed={cardPreviewCollapsed}
-            onCollapsed={setCardPreviewCollapsed}
-          />
-          <ChroniclePanel
-            events={publicEvents}
-            turnContextEvents={publicEvents}
-            side={view.side}
-            cardDetailsById={cardDetailsById}
-            {...(cardDetailRequests ? { cardDetailRequests } : {})}
-            cardPresentationsById={cardPresentationsById}
-            cardPresentationStatus={cardPresentationStatus}
-            displayMode={cardDisplayMode}
-            detailMode={chronicleDetailMode}
-            cardLanguage={cardLanguage}
-            onFocusCard={focusCard}
-          />
-          <section className="section replayStatePanel">
-            <h2>{t("stateTitle")}</h2>
-            <p>
-              {t("activeTurn", {
-                side: t(`side.${view.activeSide}`),
-                phase: t(`phase.${view.phase}`),
-              })}
-            </p>
-            <small>
-              {t("stateHash", {
-                version: frame.stateVersion,
-                status: frame.stateHashVerified
-                  ? t("hashVerified")
-                  : t("hashMismatch"),
-              })}
-            </small>
-          </section>
-        </aside>
-      </div>
-    </>
+      }
+    />
   );
-}
-
-function opponentSide(side: Side): Side {
-  return side === "runner" ? "corp" : "runner";
 }

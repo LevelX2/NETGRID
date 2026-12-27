@@ -601,6 +601,12 @@ Bestätigung. Der Rig-Knopf springt zu den installierten Runnerkarten.
 Die Chronik enthält die Kartenvorschau. Replay und KI gegen KI erhalten
 keine private Leiste.
 
+Beim Zuschauen und im Replay gilt der eigene Spieltisch. Beide Ansichten
+nutzen `SpectatorTable` mit der persönlichen Anordnung von Spielerleisten,
+Hand, Vorschau und Chronik. Das Replay behält Zeitleiste, Perspektivwahl
+und Zustandsprüfung. Die Chronik folgt der gewählten Seite und dem
+aktuellen Wiedergabeschritt.
+
 Beim Zuschauen (`features/spectate/`) gilt der eigene Spieltisch. Die Ansicht
 liest dieselben Einstellungen wie das Spiel, darunter Spielerleisten,
 Handposition, Aktionsfenster, Fortanordnung, Kartengrößen, Chronikbreite und
