@@ -4,7 +4,6 @@ import type { EventFacts, EventDraft } from "./event-facts";
 import {
   sideLabel,
   phrase,
-  possessiveFor,
   actionCountText,
   joinChronicleParts,
   cardCountText,
@@ -29,19 +28,6 @@ export function describeGameCreated(item: EventDraft): void {
   item.visibility = "system";
   item.title = "Das Spiel wurde erstellt.";
   item.chips.push("Spielstart");
-}
-
-export function describeMandatoryDraw(
-  facts: EventFacts,
-  item: EventDraft,
-): void {
-  const { subject, turnChip } = facts;
-  item.category = "turn";
-  item.title = phrase(
-    subject,
-    `${possessiveFor(subject)} Pflichtkarte gezogen`,
-  );
-  item.chips.push("Pflichtkarte", ...(turnChip ? [turnChip] : []));
 }
 
 export function describeTrashResource(

@@ -117,7 +117,8 @@ function semanticChronicleCategory(actionType: string): ChronicleCategory {
 function semanticChronicleTitleKey(actionType: string): string {
   if (actionType === "game_created") return "event.gameCreated";
   if (actionType === "time_expired") return "event.timeExpired";
-  if (["mandatory_draw", "draw_card", "draw_cards"].includes(actionType))
+  if (actionType === "mandatory_draw") return "event.mandatoryDrawStarted";
+  if (actionType === "draw_card" || actionType === "draw_cards")
     return "event.cardsDrawn";
   if (["gain_credit", "gain_credits", "corp_gain_credit"].includes(actionType))
     return "event.creditsGained";
@@ -1077,6 +1078,7 @@ export function formatSemanticChronicleEvent(
     chips: [
       ...(actor ? [translate(`side.${actor}`)] : []),
       translate(`category.${category}`),
+      ...(actionType === "mandatory_draw" && turnNumber ? [groupLabel] : []),
       ...detailChips,
     ],
     ...visibleCardFields(visibility, {

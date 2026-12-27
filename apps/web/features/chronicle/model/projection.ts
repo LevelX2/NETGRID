@@ -182,6 +182,11 @@ export function shouldSuppressChronicleEventItem(
   )
     return true;
   const actionType = stringValue(payload.actionType) ?? event.type;
+  // With the base card waived, each actual draw already has its own public source.
+  if (actionType === "mandatory_draw" && payload.corpMandatoryDrawCompleted && payload.corpMandatoryCardCount === 0 &&
+      payload.resolvedEffects?.some(e => e.kind === "draw_cards" && e.side === "corp" &&
+        e.visibility === "public" && e.reason === "start_of_turn"))
+    return true;
   if (
     payload.subroutineModeChoiceOpened === true ||
     payload.hiddenZoneAction === "expose_installed_card_finish" ||

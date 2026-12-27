@@ -304,6 +304,8 @@ describe("deriveOpponentActionCues", () => {
       events: [
         event(2, "mandatory_draw", {
           actor: "corp",
+          corpMandatoryDraw: true, corpMandatoryDrawCompleted: true,
+          corpMandatoryCardCount: 1, corpMandatoryTotalBaseDrawCount: 1, corpRdDrawnToHqCount: 1,
           aiReasonCode: "corp.mandatory_draw",
           aiExplanation: "Die Korp braucht ihre Pflichtkarte.",
         }),
@@ -313,7 +315,7 @@ describe("deriveOpponentActionCues", () => {
     expect(cues).toHaveLength(1);
     expect(cues[0]?.cueId).toBe("runner:0:2");
     expect(cues[0]?.source).toBe("ai");
-    expect(cues[0]?.title).toBe("Die Korp-KI hat ihre Pflichtkarte gezogen.");
+    expect(cues[0]?.title).toBe("Die Korp-KI: Pflichtkarte gezogen.");
     expect(cues[0]?.description).toBeUndefined();
     expect(cues[0]?.aiExplanation).toBe("Die Korp braucht ihre Pflichtkarte.");
     expect(cues[0]).not.toHaveProperty("aiReasonCode");

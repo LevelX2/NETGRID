@@ -1,8 +1,9 @@
 import type { EventDetailContext } from "../event-detail-context";
 import { drawTaxReceipt } from "./damage-tags";
 import { type ChronicleDetail } from "../detail-types";
-import { publicCardTitle } from "../../../cards/public-card-presentation";
-import { corpDrawPublicProgress } from "../chronicle-corp-draw";
+import { publicCardTitle, requirePublicCardTitle } from "../../../cards/public-card-presentation";
+import { cardDefinitionIdsFromCsv } from "../../../cards/card-definition-id";
+import { corpDrawPublicProgress, mandatoryDrawReturned } from "../chronicle-corp-draw";
 import { firstDamageDrawPresentation } from "../chronicle-first-damage-draw";
 import { firstDefinitionId, firstNumber } from "../detail-payload";
 
@@ -66,10 +67,41 @@ export function firstDamageDrawDecisionDetail(
   }
 }
 
+function mandatoryDrawDetail({ p, context, subject, t }: EventDetailContext): ChronicleDetail {
+  const count = p.corpRdDrawnToHqCount;
+  const title = (id: number) => requirePublicCardTitle(id, context.cardPresentationsById);
+  if (p.gameEndReason === "corp_deck_empty" && count !== undefined) {
+    const ids = cardDefinitionIdsFromCsv(p.corpMandatoryAdditionalSourceDefinitionIds);
+    if (p.drawReplacementSourceDefinitionId) ids.push(p.drawReplacementSourceDefinitionId);
+    const sources = ids.map(title);
+    const result = t("details.mandatoryDeckEmpty", { subject, count });
+    return {
+      title: sources.length ? result + " " + t("details.mandatoryDrawSources", { sources: sources.join(", ") }) : result,
+      importance: "critical",
+    };
+  }
+  if (p.corpRdDrawOrderUnresolved && p.drawReplacementSourceDefinitionId) {
+    const source = title(p.drawReplacementSourceDefinitionId);
+    const drawn = p.strategicPlanningGroupDrawnCardCount;
+    if (drawn !== undefined && drawn > 0)
+      return {
+        title: t("details.mandatoryDrawPending", { source, count: drawn }),
+        cardDefinitionId: p.drawReplacementSourceDefinitionId, cardTitle: source,
+      };
+  }
+  if (p.corpMandatoryDrawCompleted && (p.corpMandatoryCardCount === 0 || p.corpMandatoryCardCount === 1) &&
+      count !== undefined && count === p.corpMandatoryTotalBaseDrawCount && count >= p.corpMandatoryCardCount)
+    return { title: p.corpMandatoryCardCount === 1
+      ? t("event.mandatoryDraw", { subject })
+      : t("event.cardsDrawn", { subject, count }) };
+  throw Error("chronicle_mandatory_draw_unbound");
+}
+
 export function corpDrawProgressDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {
   const { subject, t, p, name } = facts;
+  if (facts.action === "mandatory_draw" && p.corpMandatoryDraw === true) return mandatoryDrawDetail(facts);
   const drawProgress = corpDrawPublicProgress(p);
   if (drawProgress) {
     const drawSource = name(drawProgress.sourceDefinitionId);
@@ -763,6 +795,8 @@ export function groupDrawReplacementDetail(
 ): ChronicleDetail | undefined {
   const { n, s, b, source, known, say } = facts;
   if (b("strategicPlanningGroupChoiceResolved") === true) {
+    if (facts.p.corpMandatoryDraw && !mandatoryDrawReturned(facts.p))
+      throw Error("chronicle_mandatory_draw_result_unbound");
     return say("strategicPlanning", {
       source: s("drawReplacementSourceTitle") ?? source,
       count: known(n("strategicPlanningGroupDrawnCardCount")),

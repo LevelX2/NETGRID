@@ -309,40 +309,43 @@ export function createTurnCorpStartRuntimeResolvers(
       throw new Error("Der Korp-Pflichtzug ist jetzt nicht zulässig.");
     const summary = corpMandatoryDrawSummary(state);
     const continuation = mandatoryDrawContinuation(summary);
-    const effects: ResolvedGameEffect[] = [
-      ...summary.mandatoryAgendaSources.map((source) =>
-        links.automaticDrawCardsEffect(
-          `corp.start.scored_agenda.mandatory_draw.${source.cardId}`,
-          "corp",
-          source.count,
-          source.definitionId,
-        ),
-      ),
-      ...summary.optionalAgendaSources.map((source) =>
-        links.automaticDrawCardsEffect(
-          `corp.start.scored_agenda.optional_draw.${source.cardId}`,
-          "corp",
-          source.count,
-          source.definitionId,
-        ),
-      ),
-      ...(summary.skivvissCardCount > 0
-        ? [
-            links.automaticDrawCardsEffect(
-              "corp.start.skivviss",
-              "corp",
-              summary.skivvissCardCount,
-              uniqueVirusCounterOwnerDefinitionId(
-                "draw_extra_cards_per_counter",
-              ),
-            ),
-          ]
-        : []),
-    ];
+    const hqBefore = state.corp.hq.length;
+    const replacement = drawCorpCards(state, summary.totalBaseDrawCount, continuation);
     applyMandatoryDrawPayload(legalAction, continuation);
+    if (state.winner) {
+      // A partial aggregate has no individual draw receipts. Only HQ arrivals are certain.
+      legalAction.payload = {
+        ...legalAction.payload, drawnCards: state.corp.hq.length - hqBefore,
+        ...(replacement !== undefined && { drawReplacementSourceDefinitionId: replacement }),
+      };
+      return;
+    }
+    const effects: ResolvedGameEffect[] = [];
+    for (const [kind, sources] of [
+      ["mandatory", summary.mandatoryAgendaSources],
+      ["optional", summary.optionalAgendaSources],
+    ] as const)
+      for (const source of sources)
+        effects.push(links.automaticDrawCardsEffect(
+          `corp.start.scored_agenda.${kind}_draw.${source.cardId}`,
+          "corp", source.count, source.definitionId,
+        ));
+    if (summary.skivvissCardCount > 0)
+      effects.push(links.automaticDrawCardsEffect(
+        "corp.start.skivviss", "corp", summary.skivvissCardCount,
+        uniqueVirusCounterOwnerDefinitionId("draw_extra_cards_per_counter"),
+      ));
     links.appendResolvedEffectsToPayload(legalAction, effects);
-    drawCorpCards(state, summary.totalBaseDrawCount, continuation);
-    if (state.winner || state.pendingCorpDraw) return;
+    const pending = state.pendingCorpDraw;
+    if (pending) {
+      if (replacement === undefined) throw Error("mandatory_draw_replacement_source_missing");
+      legalAction.payload = {
+        ...legalAction.payload,
+        drawReplacementSourceDefinitionId: replacement,
+        strategicPlanningGroupDrawnCardCount: pending.drawnCardIds.length,
+      };
+      return;
+    }
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       corpMandatoryDrawCompleted: true,

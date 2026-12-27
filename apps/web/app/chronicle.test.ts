@@ -290,7 +290,10 @@ describe("formatChronicleEvent", () => {
 
   it("shows Strategic Planning Group as a separate public draw-resolution entry", () => {
     const mandatoryDraw = formatChronicleEvent(
-      makeEvent("mandatory_draw", { actor: "corp" }),
+      makeEvent("mandatory_draw", {
+        actor: "corp", corpMandatoryDraw: true, corpMandatoryDrawCompleted: true,
+        corpMandatoryCardCount: 1, corpMandatoryTotalBaseDrawCount: 1, corpRdDrawnToHqCount: 1,
+      }),
       "corp",
     );
     const event = makeEvent("resolve_choice", {

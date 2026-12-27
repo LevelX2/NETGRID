@@ -25,6 +25,7 @@ import en from "../messages/en.json";
 import fr from "../messages/fr.json";
 import corpus from "./__fixtures__/chronicle-localization-corpus.json";
 import {
+  chronicleEventProjectionPlan,
   shouldSuppressChronicleEventItem,
   formatChronicleEvent,
   formatChronicleEffectItems,
@@ -434,6 +435,82 @@ it.each([411, 1104])("preserves the scored agenda source %i before a tag roll of
       expect(panel).not.toContain(question);
       expect(panel).toContain(source);
       if (id === 411) expect(view.show(result).cardDefinitionId).toBe(id);
+    }
+  });
+});
+
+it.each([0, 1, 2, 3])("reports only actual mandatory cards with %i left in R&D", n => {
+  const { start } = scoredAgendaStart();
+  const offer = apply(start, "runner", a => a.type === "end_turn");
+  const ready = applyChoice(offer, "corp", "draw");
+  if (n === 2) addRezzedCorpRootForTest(ready, 29, "r1", "extra");
+  for (const id of ready.corp.rd.splice(n)) {
+    ready.corp.archives.push(id);
+    ready.cardInstances[id]!.zone = { side: "corp", zone: "archives" };
+  }
+  const end = apply(ready, "corp", a => a.type === "mandatory_draw");
+  const count = end.corp.hq.length - ready.corp.hq.length;
+  expect(count).toBe(Math.min(n, 2));
+  expect(end.winner).toBe(n < 3 ? "runner" : null);
+  checkPublicSequence(ready, [end], ([event], view, locale, side) => {
+    const { translate: t } = view;
+    const subject = t(side === "corp" ? "actor.you" : "actor.corp");
+    const panel = view.render([event!], "full");
+    expect(event!.publicPayload.corpRdDrawnToHqCount).toBe(count);
+    if (n < 3) {
+      expect(event!.publicPayload.resolvedEffects?.some(e => e.kind === "draw_cards")).not.toBe(true);
+      for (const mode of ["simple", "medium", "full"] as const) {
+        const shown = view.render([event!], mode);
+        expect(shown).toContain(t("details.mandatoryDeckEmpty", { subject, count }));
+        expect(shown).not.toContain(t("event.mandatoryDraw", { subject }));
+        expect(shown).toContain(testCardTitle(411, locale));
+        if (n === 2) expect(shown).toContain(testCardTitle(29, locale));
+      }
+    } else {
+      expect(panel).toContain(t("event.mandatoryDraw", { subject }));
+      expect(panel).toContain(t("effect.cardsDrawn", { subject, count: 1, source: testCardTitle(411, locale) }));
+    }
+    if (locale === "de")
+      expect(formatChronicleEvent(event!, side, { cardPresentationsById: view.cardPresentationsById })).toEqual(view.show(event!));
+  });
+});
+
+it.each([false, true])("counts the extra draw only once after the base card is skipped, replacement %s", replace => {
+  const { offered, id } = franchisePosition({ optionalExtra: true });
+  const first = applyChoice(offered, "corp", offered.pendingChoice!.options.find(o => o.value === id)!.id);
+  const ready = applyChoice(applyChoice(first, "corp", "skip"), "corp", "draw");
+  if (replace) addRezzedCorpRootForTest(ready, 29, "r1", "extra");
+  const draw = apply(ready, "corp", a => a.type === "mandatory_draw");
+  const done = replace ? applyChoice(draw, "corp", draw.pendingChoice!.options[0]!.id) : draw;
+  expect(draw.corp.hq.length - ready.corp.hq.length).toBe(replace ? 0 : 1);
+  expect(done.corp.hq.length - ready.corp.hq.length).toBe(1);
+  checkPublicSequence(ready, [draw, done], ([first, last], view, locale, side) => {
+    const { translate: t } = view;
+    const subject = t(side === "corp" ? "actor.you" : "actor.corp");
+    const open = view.render([first!], "full");
+    expect(open).not.toContain(t("event.cardsDrawn", { subject, count: 1 }));
+    expect(open).not.toContain(t("event.mandatoryDraw", { subject }));
+    const extra = t("effect.cardsDrawn", { subject, count: 1, source: testCardTitle(411, locale) });
+    expect(open.split(extra), open).toHaveLength(2);
+    if (replace) {
+      const question = t("details.mandatoryDrawPending", { source: testCardTitle(29, locale), count: 2 });
+      expect(open).toContain(question);
+      const full = view.render([first!, last!], "full");
+      expect(full).not.toContain(question);
+      expect(full).toContain(extra);
+      expect(view.render([first!, { ...last!, stateVersionBefore: 99 }], "full")).toContain(question);
+      for (const invalid of [
+        { strategicPlanningGroupNetDrawCount: 2 }, { bottomedCardCount: 0 },
+        { strategicPlanningGroupBaseDrawCount: 2 }, { strategicPlanningGroupAdditionalDrawCount: 2 },
+        { destinationZone: "archives" }, { corpHqCountAfter: ready.corp.hq.length + 2 },
+      ]) {
+        const wrong = { ...last!, publicPayload: { ...last!.publicPayload, ...invalid } };
+        expect(chronicleEventProjectionPlan([first!, wrong]).suppressedEventIds.has(first!.eventId)).toBe(false);
+        expect(() => view.show(wrong)).toThrow("chronicle_mandatory_draw_result_unbound");
+      }
+      expect(publicChronicleCardDefinitionIds(first!).sort()).toEqual([29, 411]);
+      for (const card of draw.pendingCorpDraw!.drawnCardIds)
+        expect(JSON.stringify([first, last])).not.toContain(card);
     }
   });
 });

@@ -1,4 +1,16 @@
-import { isCardDefinitionId } from "@netgrid/shared";
+import { isCardDefinitionId, type PublicEventPayload } from "@netgrid/shared";
+
+export function mandatoryDrawReturned(p: PublicEventPayload): boolean {
+  const count = p.strategicPlanningGroupDrawnCardCount;
+  const base = p.corpMandatoryTotalBaseDrawCount;
+  return p.corpMandatoryDrawCompleted === true && p.strategicPlanningGroupChoiceResolved === true &&
+    base !== undefined && count !== undefined && count >= base &&
+    p.strategicPlanningGroupBaseDrawCount === base &&
+    p.strategicPlanningGroupAdditionalDrawCount === count - base &&
+    p.bottomedCardCount === 1 && p.destinationZone === "rd_bottom" &&
+    p.strategicPlanningGroupNetDrawCount === count - 1 &&
+    p.corpHqCountBefore !== undefined && p.corpHqCountAfter === p.corpHqCountBefore + count - 1;
+}
 
 /** Shared by the result formatter and event visibility; never infer meaning from text. */
 export function corpDrawPublicProgress(payload: Record<string, unknown>) {

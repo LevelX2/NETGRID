@@ -1112,11 +1112,22 @@ die Wahl die handelnde Seite. Mit Zugkopf entfällt das eigene Präfix.
 - **11c · Würfelangebot offen** · Die Anzeige von 25 aus
   `turnStartTagRollOpenedSourceDefinitionId`, Verzicht, Würfelserie
   und Schutz samt möglicher Folgequelle getrennt prüfen.
-- **09a · Pflichtziehen offen** · Nach dem Einsatz des Franchisemarkers
-  von 1104 und Zustimmung bei 411 gelangt eine Karte ins HQ. Die
-  pauschale Hauptmeldung zählt sie zusätzlich zur Ziehwirkung. Basis,
-  Zusatzkarten und tatsächlich erfolgte Ziehungen auch bei leerem
-  F&E und unterbrochenem Ziehen prüfen.
+- **09a.1** · `resolveCorpMandatoryDraw` führt zuerst die Ziehung aus.
+  Die Pflichtkarte und vollständig gezogene Zusatzkarten haben jeweils
+  eigene Belege. Beim Einsatz des Franchisemarkers von 1104 und Zustimmung
+  bei 411 gelangt eine Karte ins HQ. Im Panel steht nur die Wirkung von
+  411. Eine Auswahl von 29 hält Karten zunächst zurück. Die passende
+  Antwort entfernt die offene Frage. Basis, Zusatzmenge, Rücklage und
+  tatsächlicher HQ-Zugang müssen dabei zusammenpassen. Beim Scheitern
+  nennt `mandatoryDrawDetail` in allen Detailstufen die erreichte Menge,
+  den Ausgang und die Zusatzquellen. Native Proben mit 0 bis 3 Restkarten,
+  allen drei Sichten, Sprachen und Replay in
+  `chronicle-detail-localization.test.ts`. Direkter und lokalisierter
+  Aufruf verwenden denselben Pfad.
+- **09a.2 offen** · Die Auflösung von 29 verwendet im deutschen
+  Direktaufruf noch `choice-card.ts`. Den Doppelpfad abbauen und den
+  Katalogtitel sowie Gesamtzahl, Rücklage und HQ-Zugang auch jenseits
+  der Pflichtziehung prüfen.
 - **12.9c.5b.5 offen** · Die übrigen direkten Wahlpfade verwenden in
   `projection.ts` noch `prepareEvent` und `describeChoice`. Die Erkennung
   der öffentlichen Ergebnisse schrittweise bei der jeweiligen Familie

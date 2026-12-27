@@ -9,7 +9,6 @@ import { describeRemainingChoice } from "./choice-remaining";
 import {
   describeTimeExpired,
   describeGameCreated,
-  describeMandatoryDraw,
   describeTrashResource,
   describeDeclineTrash,
   describeRemoveTag,
@@ -73,9 +72,6 @@ export function describeAction(facts: EventFacts, item: EventDraft): boolean | v
       break;
     case "resolve_choice":
       return describeChoice(facts, item);
-    case "mandatory_draw":
-      describeMandatoryDraw(facts, item);
-      break;
     case "activated_card_ability":
       describeActivatedCardAbility(facts, item);
       break;

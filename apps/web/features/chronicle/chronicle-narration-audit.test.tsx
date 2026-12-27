@@ -278,11 +278,16 @@ describe.each(["de", "en", "fr"] as const)(
       expect(card.title).toContain("e3 Feedback Filter");
       expect(card.title).not.toContain("E3 Feedback Filter");
       const draw = formatChronicleEvent(
-        event({ actor: "corp", actionType: "mandatory_draw", count: 1 }),
+        event({ actor: "corp", actionType: "draw_card", count: 1 }),
         "runner",
         context,
       );
       if (locale === "de") expect(draw.title).toBe("1 Karte gezogen.");
+      const mandatory = formatChronicleEvent(event({
+        actor: "corp", actionType: "mandatory_draw", corpMandatoryDraw: true, corpMandatoryDrawCompleted: true,
+        corpMandatoryCardCount: 1, corpMandatoryTotalBaseDrawCount: 1, corpRdDrawnToHqCount: 1,
+      }), "runner", context);
+      if (locale === "de") expect(mandatory.title).toBe("Pflichtkarte gezogen.");
     });
 
     it("keeps the public location of a real hidden advancement in the main title", () => {

@@ -949,6 +949,14 @@ Die unmittelbar folgende passende Entscheidung ersetzt nur diese Frage.
 Weitere Angebote und Auszahlungen im selben Ereignis bleiben sichtbar.
 Eine gewählte Zusatzkarte gilt erst bei der tatsächlichen Ziehung als gezogen.
 
+Bei `mandatory_draw` bezeichnet `corpMandatoryCardCount` den Grundanteil
+der Ziehung. Ohne Pflichtkarte tragen die Zusatzwirkungen das Ergebnis.
+Wenn F&E nicht ausreicht, belegt nur `corpRdDrawnToHqCount` die tatsächlich
+angekommene Menge. Der Gesamtauftrag hat dann keine auf einzelne Quellen
+verteilbaren Ziehergebnisse. Eine noch offene Rücklage unter F&E veröffentlicht
+die Ersatzquelle und die Auswahlgröße. Die gezogenen Karten und die Auswahl
+bleiben privat.
+
 ## Semantische Chronikdetails und Regressionen
 
 Der öffentliche Modelleinstieg liegt in `apps/web/features/chronicle/chronicle.ts`.

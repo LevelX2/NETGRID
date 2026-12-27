@@ -32,6 +32,7 @@ export function formatChronicleEvent(
   const opening = context.translate ? undefined : cardRunOpening(event);
   if (
     context.translate || hasCreditDecision(event) || hasChoiceSummary(event) ||
+    (event.publicPayload.actionType ?? event.type) === "mandatory_draw" ||
     ((event.publicPayload.actionType ?? event.type) === "break_subroutine" &&
       event.publicPayload.breakerCreditsPaid !== undefined) ||
     isAccessInstalledTrashPayload(event.publicPayload) ||

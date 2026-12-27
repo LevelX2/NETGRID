@@ -783,6 +783,13 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   /** Public HQ sizes at the boundaries of this event, with no hand identities. */
   corpHqCountBefore?: number;
   corpHqCountAfter?: number;
+  /** Base entitlement is separate from effects and from observed HQ arrivals. */
+  corpMandatoryDraw?: boolean;
+  corpMandatoryDrawCompleted?: boolean;
+  corpMandatoryCardCount?: number;
+  corpMandatoryTotalBaseDrawCount?: number;
+  drawReplacementSourceDefinitionId?: CardDefinitionId;
+  strategicPlanningGroupDrawnCardCount?: number;
   /** Proven movement of a top R&D prefix into HQ by this completed draw. */
   corpRdDrawnToHqCount?: number;
   /** A draw opened a choice or did not certify movement of a contiguous prefix. */

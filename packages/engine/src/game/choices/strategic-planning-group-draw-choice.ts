@@ -23,6 +23,8 @@ export function applyCorpDrawReplacementAfterDraw(
   const replacement = currentCorpDrawReplacement(state);
   if (!replacement) return false;
   const { sourceId, sourceDefinitionId, extraDraw } = replacement;
+  // A failed extra draw still has a public cause even though no choice opens.
+  transaction.replacementSourceDefinitionId = sourceDefinitionId;
   for (let index = 0; index < extraDraw; index += 1) {
     const extraCardId = drawAdditionalCorpCard(state);
     if (!extraCardId || state.winner) return false;
@@ -31,7 +33,6 @@ export function applyCorpDrawReplacementAfterDraw(
   }
   if (state.pendingChoice) throw new Error("Es ist bereits eine Choice offen.");
   transaction.replacementSourceCardInstanceId = sourceId;
-  transaction.replacementSourceDefinitionId = sourceDefinitionId;
   state.pendingChoice = {
     choiceId: `classic_spg_draw_${state.stateVersion + 1}`,
     side: "corp",
