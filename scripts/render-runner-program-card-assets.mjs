@@ -406,7 +406,7 @@ try {
     }
     if (requestedCard === null) {
       const manifestFile = access.textOutput(
-        "data/card-assets/runner-program/cards.images.json",
+        "data/card-assets/runner-programs/cards.images.json",
       );
       await writeFile(
         `${manifestFile}.next`,

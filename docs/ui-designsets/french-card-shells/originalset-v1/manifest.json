@@ -768,11 +768,11 @@
       "collectorNumber": "059",
       "title": "Code auto-modifiable",
       "art": "data/card-assets/runner-programs/art/onr_v1_059_self-modifying-code.png",
-      "artSHA256": "fc247d7cbdf44682df45885453cfe69938d5b0d3a601ff883190a4ea142498fc",
+      "artSHA256": "751d2e88f612911e2dcffb158c89a7837f415d412875415c4bc7cd1b45cb9e5b",
       "frenchRulesSHA256": "d2c7058105e58a2fa4da7dc1b56947a7fb8330b07f5e17e0f3e726f58595c0a6",
       "printedSpecSHA256": "f64db8314a3b3dc72254d5b8139302621a564511524d71fdbc6cf239e8d793f3",
       "file": "onr_v1_059_self-modifying-code-fr-sans-titre.webp",
-      "sha256": "d2f4ffc437af209d1d99096f06ef0483c44300317d2f1d4125993b1bfba8dec5",
+      "sha256": "96daa4a7fa541bcbd2b68b2757f9978347c467bb74683c0c0fd5cb5a57ad8f73",
       "ruleFont": 36
     },
     {
@@ -1626,11 +1626,11 @@
       "collectorNumber": "125",
       "title": "Blindage corporel Dermatech",
       "art": "data/card-assets/runner-hardware/art/onr_v1_125_dermatech-bodyplating.png",
-      "artSHA256": "97c754f5d794c9c80c5d3674a33b82d86af67e5eb0b82b38d932f7e013cba286",
+      "artSHA256": "7c721e25996a424f6225b32aed5a7e05760e38c6407986fb68a6288bdea83b3e",
       "frenchRulesSHA256": "b8a90624e5c19921b5231acfdba3cbb8ab40c3bd7841e60b76af29f8a51cb310",
       "printedSpecSHA256": "27dd56e82d724d0976070b484a26c8bc3387a1ff20e946e50274ee989ba1e817",
       "file": "onr_v1_125_dermatech-bodyplating-fr-sans-titre.webp",
-      "sha256": "a882ff87fde023d6e22fb12c583baf1c995860210a8d645a2c0e16ff943df98d",
+      "sha256": "b4ad67e20142a1a3fa3cc2bc2231e233d668172b044c2a0e3ca602670b0748d0",
       "ruleFont": 36
     },
     {
@@ -3082,11 +3082,11 @@
       "collectorNumber": "237",
       "title": "Mur de données",
       "art": "data/card-assets/localized/de/art/onr_v1_237_data-wall.png",
-      "artSHA256": "56557a02ffeadb593d0180849171f2af113e03b4622a8fe24ecb7020b76cc55a",
+      "artSHA256": "0b4fe00f60ba83a0a0d134c6ea501861c542bb3aab023b2c213c02baaa2a6514",
       "frenchRulesSHA256": "1d4ef6e4cb3f737781144e94015295762e70b4c222451b67fbaa72fd147b6176",
       "printedSpecSHA256": "790d307f744716b120be7ae2bc21e9f2264f480f04cf1d6bf1f9d313c5d64481",
       "file": "onr_v1_237_data-wall-fr-sans-titre.webp",
-      "sha256": "af637bba2eb83bf6542553168c4e14f115149836af3835a960e86be424925a6d",
+      "sha256": "ed0b76dab94b5eddcbdd40e9465da1869043f625b008f0f83c729c77a8954671",
       "ruleFont": 36
     },
     {
@@ -3771,11 +3771,11 @@
       "collectorNumber": "290",
       "title": "Experts en efficacité",
       "art": "data/card-assets/localized/de/art/onr_v1_290_efficiency-experts.png",
-      "artSHA256": "5c6b5bc018980f1a37870a73e5ed483bdd6fb91baa47b04bf1c57008502f6a5e",
+      "artSHA256": "3c0a72ae8c6eca3fd9ec1338468284baea14e7a54ea0271db0cd8e48b313e4fd",
       "frenchRulesSHA256": "9b313975c9ca2f9212e82c419491931bf8d56ef1a485965695af35ab32d4c279",
       "printedSpecSHA256": "a1392d126ef5e2a272b2ac5d53fb3d750fdb60b43861edb5f39b25bc67bbf82e",
       "file": "onr_v1_290_efficiency-experts-fr-sans-titre.webp",
-      "sha256": "d8041e54ada06efb7fe5393ee9c0063c6788bb19afc125824350baf14a6f7808",
+      "sha256": "d6b69ae5fb6840fd56bd404a59a39530f0f305e54581d7e3284fa194c127c01a",
       "ruleFont": 36
     },
     {
@@ -3836,11 +3836,11 @@
       "collectorNumber": "295",
       "title": "Équipe de nuit",
       "art": "data/card-assets/localized/de/art/onr_v1_295_night-shift.png",
-      "artSHA256": "fd541ec08cb4934bc32dbb402f1cb9189704c14dce95190058b16ad195a446db",
+      "artSHA256": "a33c21475471f713775e1a80a033a1ed5ac07b57b8ef748dcbd13108d032b138",
       "frenchRulesSHA256": "b16718efd2244979eb54bf74df7ad596855bceba86a0d1d174f7bd0eb7e69d2c",
       "printedSpecSHA256": "6d20b809671aefddd657a9dd0f1047248216a3ff5ba51aa7dc1fa58c1d24c977",
       "file": "onr_v1_295_night-shift-fr-sans-titre.webp",
-      "sha256": "86fb6940faa8a1a312f66676e3e408bba0cd3cd18103035a1e0039795e63eb99",
+      "sha256": "e2ec5b14445f7f1deca92e5daaa12ba56e175586488366d0cb3c288e0810aff1",
       "ruleFont": 36
     },
     {
@@ -4083,11 +4083,11 @@
       "collectorNumber": "314",
       "title": "Centre de négociation de la Corpo",
       "art": "data/card-assets/localized/de/art/onr_v1_314_corporate-negotiating-center.png",
-      "artSHA256": "ff977acf29c8b2aadea12c29578ade2ad56c3b0bee8f389e449bdbaa5ea1626b",
+      "artSHA256": "4c636258b3f1ea59452b26aef9bb0f51f802121c52b610ce521b766ad1afd555",
       "frenchRulesSHA256": "3714b8698c4d9eacc67983897b82b73df290ccd0d8d237857a01b03318177ed8",
       "printedSpecSHA256": "beb36153d65cfee9444fc347fc77c38e867cc337fc1169437356dbc2d1be4b00",
       "file": "onr_v1_314_corporate-negotiating-center-fr-sans-titre.webp",
-      "sha256": "49bac9ae185aa2e4d3b8f60d9257299e359398feea5c2682c9c41781704e4b21",
+      "sha256": "62d50b00d1b702675a3a95095b8eb4cc32976712913b29e25fd00d6f686a030e",
       "ruleFont": 36
     },
     {
@@ -4512,11 +4512,11 @@
       "collectorNumber": "347",
       "title": "Opérations Vapeur",
       "art": "data/card-assets/localized/de/art/onr_v1_347_vapor-ops.png",
-      "artSHA256": "1032bb015e53897fd08c96bdb8bae53d49bd4c635fe346b8dd2c709ae27b1617",
+      "artSHA256": "d3212a9593052870ea0c73d2b02e9022e2d3debb90d89841b1c68c12c66e71b0",
       "frenchRulesSHA256": "bf52bba21b1a2c5b1ffbef79194db96e894e5e27ccbb5df2da4c70d60acd1ef0",
       "printedSpecSHA256": "ffdc89977cca45a38b80a53d4f51697b686a5a19cb12aa2570370d32ff53e40f",
       "file": "onr_v1_347_vapor-ops-fr-sans-titre.webp",
-      "sha256": "2cd5b02a2064a15014968db4de996100c0c062b70bfc5ce6a8a8591658c3194d",
+      "sha256": "82b60929507661e78ccc9585351f130f699b5fd9b3640b05f92b78c1da4f75d0",
       "ruleFont": 33.5
     },
     {

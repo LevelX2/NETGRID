@@ -5,8 +5,8 @@
   "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "assetDirectory": "generated-runner-hardware",
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
-  "frameSHA256": "d7ca8d459a9993c650e1a7d56f40d03a7326cae1e48a00617a7d71d7da64b9c6",
-  "rendererSHA256": "9a3760a12671d3ba7f24d0e2ff4f7e59e4441f24fd70376c048933ee3723ef30",
+  "frameSHA256": "09f1e7bf439e1b7037402b9d0391597694aa267fd63e2b1fe94b9b628b1e4a41",
+  "rendererSHA256": "4599145daf7656c8a4694cbf507425982a77e8888fd0d395d14b870a23ada67c",
   "cards": [
     {
       "cardId": 331,
@@ -331,11 +331,12 @@
       },
       "artwork": {
         "file": "art/onr_v1_125_dermatech-bodyplating.png",
-        "sha256": "97c754f5d794c9c80c5d3674a33b82d86af67e5eb0b82b38d932f7e013cba286"
+        "sha256": "7c721e25996a424f6225b32aed5a7e05760e38c6407986fb68a6288bdea83b3e"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_v1_125_dermatech-bodyplating-de-b83db1b823dc8e1f.webp",
-        "sha256": "b83db1b823dc8e1f215f3cfc22b43c711ea165b4ad00f0b28cc504ac3a7b4dfc",
+        "file": "generated-runner-hardware/onr_v1_125_dermatech-bodyplating-de-efe43d6ee11dffe6.webp",
+        "sha256": "efe43d6ee11dffe658f2b1e47b68e38d506f0ff7e5b7682037f46b3a6a14b846",
+        "byteSize": 535346,
         "layout": {
           "ruleFont": 36,
           "titleFont": 43,
@@ -343,12 +344,12 @@
           "bottom": 746.92,
           "limit": 977,
           "lineCount": 2
-        },
-        "byteSize": 488274
+        }
       },
       "en": {
-        "file": "generated-runner-hardware/onr_v1_125_dermatech-bodyplating-en-ac63be948f3f113f.webp",
-        "sha256": "ac63be948f3f113f3cb644de481335e4b916ae31c05636ecd88672fc272d1ec8",
+        "file": "generated-runner-hardware/onr_v1_125_dermatech-bodyplating-en-d93b664321a58351.webp",
+        "sha256": "d93b664321a5835171af35ac208264ccbe720654c40552583ffcb527010ec599",
+        "byteSize": 534144,
         "layout": {
           "ruleFont": 36,
           "titleFont": 53,
@@ -356,13 +357,12 @@
           "bottom": 746.92,
           "limit": 977,
           "lineCount": 2
-        },
-        "byteSize": 487856
+        }
       },
       "fr": {
-        "file": "generated-runner-hardware/onr_v1_125_dermatech-bodyplating-fr-ccba560462b4014f.webp",
-        "sha256": "ccba560462b4014fb1679ad8429d9e586379f60fe288c90064a441b4c7349461",
-        "byteSize": 487094
+        "file": "generated-runner-hardware/onr_v1_125_dermatech-bodyplating-fr-766d8f5e39fca98e.webp",
+        "sha256": "766d8f5e39fca98e52ad4ab2248075298bca445a57bec237e498efb8da915bb5",
+        "byteSize": 535536
       }
     },
     {

@@ -428,22 +428,22 @@
         "en": "Remote Retinal Scan",
         "fr": "Scan rétinien à distance"
       },
-      "artworkSHA256": "018d6564d423bed6462587744cfa2325aecd7e54aa25b3fec6a8ebae1aefdeed",
+      "artworkSHA256": "5fc4d52cb472db33eb14f339b7752aac83a4d684ac8390c5772c86240efb738f",
       "printedSpecSHA256": "2dc29d4af045f874131e195574bac765681aa5b1f7d72074b2a4d95ccdea05ca",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c017-de-fe82d45c9140ca34.webp",
-        "sha256": "fe82d45c9140ca340482e78214c676e9523560009a9198a6a8bf714fd6e61d3c",
-        "byteSize": 511336
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c017-de-a7073aaba08aa1ea.webp",
+        "sha256": "a7073aaba08aa1ea0630021638b371b9b9bdcc2925fd4b46d5ca1604614506ad",
+        "byteSize": 605694
       },
       "en": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c017-en-6a4e83cf3947a556.webp",
-        "sha256": "6a4e83cf3947a556dc5cd91b0505f03e8484f9290d04652b18bb13faac39e131",
-        "byteSize": 506650
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c017-en-10914b4cbd229a08.webp",
+        "sha256": "10914b4cbd229a088cca934034f9665ceda655164ba53952f716a99bc25567dd",
+        "byteSize": 602058
       },
       "fr": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c017-fr-5badec464b90d3d5.webp",
-        "sha256": "5badec464b90d3d5c8e7170b1871cbb2a5ef260458ec60d94af4b85b472765c2",
-        "byteSize": 510198
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c017-fr-3ffba7a25f143a50.webp",
+        "sha256": "3ffba7a25f143a50f9172df43f937986d591d2f85e6f6bcf6f295c0e004be687",
+        "byteSize": 606380
       }
     },
     {
@@ -1651,7 +1651,7 @@
         "fr": "Mateo, apprenti incapable"
       },
       "artworkSHA256": "7f77c5c3d60c7423ad9699c3eed3f02fcc20292642f0fcfab6b02794358f801c",
-      "printedSpecSHA256": "a02a9998d3bcd2186fe3f37ac697f664b3820a354be4e01c8778668397b7d911",
+      "printedSpecSHA256": "602976e1a36a2b2f169944d98e0e9141498551fa168a23dbe53fff25c80f8858",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r027-de-a00a9d487b66fe65.webp",
         "sha256": "a00a9d487b66fe65783323e233df1c5e4a9f472b1db07f699c94767dfc193a1d",
@@ -1806,22 +1806,22 @@
         "en": "Sympathetic Vibrations",
         "fr": "Vibrations de résonance"
       },
-      "artworkSHA256": "18a080fba8074783354c9ced6f2696a7cd3dcbd51c4546d91bf786892e2f9905",
+      "artworkSHA256": "451caa54776c71715be694512d14748496fc2d3f754b34a1babe1ed0ed44b530",
       "printedSpecSHA256": "465740448bdc4c6ed8201ef15a513a2505ad7137884a6bdbf7d8aeca3018f66f",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r033-de-8b28ac4d243e4dcd.webp",
-        "sha256": "8b28ac4d243e4dcda2b5e3eb627ec325cb86a645104caab3ae3995cc21989dda",
-        "byteSize": 553156
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r033-de-719c71ff4082583d.webp",
+        "sha256": "719c71ff4082583d6390c94c9c8f77e24a383921ede4e9f0c85e2abcdf63d446",
+        "byteSize": 639798
       },
       "en": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r033-en-7e99b2f73744f012.webp",
-        "sha256": "7e99b2f73744f012fa791436239c8dea30663a90a689632e98111eedbb090787",
-        "byteSize": 550576
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r033-en-19562f2620e9f702.webp",
+        "sha256": "19562f2620e9f702871f6263e68fd71f36b3e7bd5bd4cbde328c6dde7b41a0ac",
+        "byteSize": 636028
       },
       "fr": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r033-fr-963f15acf727e084.webp",
-        "sha256": "963f15acf727e08434b77459c1c5d6bbdcbe37efb4c502468d1f31d1fb6ec09d",
-        "byteSize": 549836
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r033-fr-948504bb7a5daded.webp",
+        "sha256": "948504bb7a5daded37958971161818c418dcdbd8b1ef3a7bd8c9bf57d44b1be7",
+        "byteSize": 628440
       }
     },
     {

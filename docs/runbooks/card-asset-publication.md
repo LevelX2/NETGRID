@@ -8,6 +8,23 @@ bindet einen geprüften Stand an eine Softwareversion.
 
 ## Veröffentlichter und anonym geprüfter Bestand
 
+### Dritte Auswahl vom 27.12.2026
+
+[Spielbilder v3](https://github.com/LevelX2/NETGRID-Assets/releases/tag/assets-game-v3) und [Produktionsbilder v3](https://github.com/LevelX2/NETGRID-Assets/releases/tag/assets-production-v3) ersetzen gegenüber v2 genau 20 freigegebene Illustrationen und deren 60 Ansichten in DE, EN und FR. Die fünf ZIPs aus v1 und v2 bleiben erforderlich. Die beiden neuen ZIPs enthalten nur diese 80 geänderten Dateien.
+
+| Datei | Byte | SHA-256 |
+| --- | ---: | --- |
+| `assets-game-v3.index.json` | 2.353.289 | `d3fe405b3a2c566cdb91c7d7b98032d6e6c631007b3fb9a1fa90f02fb21598c4` |
+| `assets-game-v3-part-0001.zip` | 35.994.318 | `dcef6babe49c05f8ec38df7f15abb6ec8a4e8ef3cb707781e86c3324a96201e4` |
+| `assets-production-v3.index.json` | 1.100.630 | `da5e1cb25301faeb141d33d889728176ed051e8ff6f3f81723db94d9e6085099` |
+| `assets-production-v3-part-0001.zip` | 61.445.651 | `c36883d1533bdc49ab7d37c1945d6cf4b5c0d6dca1d882860c16b730fc709a1d` |
+
+Bildbasis in NETGRID ist `2c4b4275d4d409820b693e439a151d35e7a96336`. Der Plan hat SHA-256 `2d9ad321e214a646bf57f8a07d453bfe99a203d1161a593c122e33acfe7f49e0`. Beide unveränderlichen Tags zeigen auf den Asset-Commit `5f71e274a58f2b06aa16bd21da0c0001bfad4ff1`. GitHub veröffentlichte die Releases 499779614 und 499780057 am 2026-12-27T16:53:24Z bzw. 2026-12-27T16:53:28Z. Beide Entwürfe wurden vor der Veröffentlichung zurückgeladen und einschließlich der älteren Archive geprüft. Beide Release-Attestierungen sind bestätigt.
+
+Die anonyme Erstinstallation ohne vorhandene Bilddateien lud 1.675.542.121 Byte für das Spiel und 2.859.128.293 Byte für die Produktion. Die ZIP-Prüfung, die Rekonstruktion und die Offline-Prüfung bestätigten 2.930 Spielbilder und 983 Produktionsquellen. Die Aktualisierung aus v2 übertrug einschließlich beider Indizes 100.893.888 Byte. Der erneute Bezug übertrug 0 Byte.
+
+Die private inkrementelle OneDrive-Sicherung hat sechs Dateien mit 101.238.951 Byte hinzugefügt. Die fünf älteren Archive bleiben an ihren bisherigen Orten. Der automatische Speicherabgleich, die Synchronisierungsprüfung aller elf Dateien und die Wiederherstellung aus dem synchronisierten Ordner in leere Speicher waren erfolgreich. Es wurde kein neuer Cloud-Download erzwungen. Für die Wiederholungsprüfung mit `assets:backup --verify-only` gilt der oben angegebene Planhash und die SHA-256 der Sicherungsliste `c38e6e87cbad7bf8b8ec9bfaf8de49e90ea6c4af7e452aa55b180a97d0da0bd6`.
+
 ### Zweite Auswahl vom 27.12.2026
 
 [Spielbilder v2](https://github.com/LevelX2/NETGRID-Assets/releases/tag/assets-game-v2)

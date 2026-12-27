@@ -1562,22 +1562,22 @@
         "en": "In This Order",
         "fr": "Dans cet ordre"
       },
-      "artifactHash": "02629ec19cd6f4325dbd29f18879bb3820f6ad4569e36910608e6500818d6c2a",
       "en": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r31-en-0af684fc28a6293d.webp",
-        "sha256": "0af684fc28a6293db4267234dc66144e1f4ca12374baf5256bf8aa9d3c6474a4",
-        "byteSize": 374710
+        "file": "generated-maintenance-window/maintenance_window_mw-r31-en-b9de2722a8329cc9.webp",
+        "sha256": "b9de2722a8329cc9041c7503376f6fadad0a7464678275d515bca43532031031",
+        "byteSize": 557314
       },
       "de": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r31-de-0d6ee7fadc1bc8e0.webp",
-        "sha256": "0d6ee7fadc1bc8e070811339a9b0e52d67849461a414eecf8923c9000684bd9a",
-        "byteSize": 374416
+        "file": "generated-maintenance-window/maintenance_window_mw-r31-de-2e70b0455fb12b58.webp",
+        "sha256": "2e70b0455fb12b58a08750fbe5221c2b0dd53a9bf29804bb7493fceb330de216",
+        "byteSize": 556596
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r31-fr-93b90c4a4fa124e3.webp",
-        "sha256": "93b90c4a4fa124e3052e5d2d8b88749907a5474052e52fc416900f77135ac3be",
-        "byteSize": 378204
-      }
+        "file": "generated-maintenance-window/maintenance_window_mw-r31-fr-1f7b963e1c99ffe0.webp",
+        "sha256": "1f7b963e1c99ffe05eb761de4c30cc985fd4fa9cb287bd67f11f79645dcbd339",
+        "byteSize": 558916
+      },
+      "artworkSHA256": "3c87a4718f04a4a4d1e07c2dd3d59b9a6718c9f616abcdb473454e11a8898220"
     },
     {
       "cardId": 686,
@@ -2462,21 +2462,21 @@
         "en": "Kern & Sons",
         "fr": "Kern & Sons"
       },
-      "artworkSHA256": "1221b685d6b00d0df4a0dd078d729f40df1cb5def4be77b9208f5e3dd35ecec8",
+      "artworkSHA256": "4702cc5f5a31041f4060c98f357bf92796b71530fc2b1559ce56a760b970f574",
       "en": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c50-en-b8d36c5be2664b62.webp",
-        "sha256": "b8d36c5be2664b6205bb07b8c3fae6cc5195718f252eba83b801e4d80e40f719",
-        "byteSize": 468046
+        "file": "generated-maintenance-window/maintenance_window_mw-c50-en-aa2863a4c1871051.webp",
+        "sha256": "aa2863a4c187105193204827c730f858654e842268d4601c6798d5bdee321561",
+        "byteSize": 597782
       },
       "de": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c50-de-b08e82ecedf59d2f.webp",
-        "sha256": "b08e82ecedf59d2f7be048a62f7c0fd0e69316d7cf2f3ac29038eb7b263f85e4",
-        "byteSize": 468388
+        "file": "generated-maintenance-window/maintenance_window_mw-c50-de-1c6e02562633b089.webp",
+        "sha256": "1c6e02562633b0892da4a14706e9a0803620e37297c9edbaa17b6a721c46167a",
+        "byteSize": 597682
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c50-fr-df9eeb3ad2d70d07.webp",
-        "sha256": "df9eeb3ad2d70d07fc79afc69c4024e4c32e491dc79557e8a50d69cdac8c7a45",
-        "byteSize": 467004
+        "file": "generated-maintenance-window/maintenance_window_mw-c50-fr-b561c51031b3dbfb.webp",
+        "sha256": "b561c51031b3dbfbceb7963c1c328331e55fcacd95a94247ede34991b4fb94a9",
+        "byteSize": 596222
       }
     },
     {
@@ -3362,22 +3362,22 @@
         "en": "Ring Road Grey Market",
         "fr": "Marché gris du périphérique"
       },
-      "artifactHash": "010b32354250a2b50984e5723022559d189203230f24946e975a74c60ad0510f",
       "en": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r69-en-e7fa87be307cb700.webp",
-        "sha256": "e7fa87be307cb70073d20681e62543c289d26723cf832fe0397e939dd845b28c",
-        "byteSize": 622200
+        "file": "generated-maintenance-window/maintenance_window_mw-r69-en-5386a9dba5bf7996.webp",
+        "sha256": "5386a9dba5bf79966e26ed73d71f0df8ba170a7279094d44fcfb0d937aa897c9",
+        "byteSize": 734986
       },
       "de": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r69-de-0cd60b28225a2298.webp",
-        "sha256": "0cd60b28225a2298f07fec89d4f9f1be843a9bb8aa0d81bc4abf652e21413597",
-        "byteSize": 622714
+        "file": "generated-maintenance-window/maintenance_window_mw-r69-de-36a237f9bb7d54c0.webp",
+        "sha256": "36a237f9bb7d54c007e065ff690a01080bcffda3e351f39616c55c0c399128fe",
+        "byteSize": 735550
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r69-fr-29e98c15c6527c63.webp",
-        "sha256": "29e98c15c6527c63d53d90ec93d05fec6053113cd8f854ec838f25083b56647e",
-        "byteSize": 633556
-      }
+        "file": "generated-maintenance-window/maintenance_window_mw-r69-fr-c5cb0a2beccb5fb3.webp",
+        "sha256": "c5cb0a2beccb5fb3b9d366de3a60fb4c946eb13e039cdd153aa7c7859d207017",
+        "byteSize": 746564
+      },
+      "artworkSHA256": "f363173ba3ed7469425cceb6b8e0da627cc61a7dba4d56495082567a6e089888"
     },
     {
       "cardId": 1239,
@@ -3412,21 +3412,21 @@
         "en": "Freshly Rigged",
         "fr": "Montage de dernière minute"
       },
-      "artworkSHA256": "6690a5d9274120a02df26816c921a6334184cbe1fd035f9c315bc51d9da543f0",
+      "artworkSHA256": "dadf4f0db6b7196135909ccb7fc99fb2da709db2bf687c601d5887cf79b9674d",
       "en": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r70-en-cc20f12940565543.webp",
-        "sha256": "cc20f12940565543bc19a3274e1ea5ee4d6e9fd3a6d2c9fc62e6c2b2b10259c3",
-        "byteSize": 508548
+        "file": "generated-maintenance-window/maintenance_window_mw-r70-en-dc06784e2bf9c595.webp",
+        "sha256": "dc06784e2bf9c5959ec7b9205d334cdab606cf61ff8137e77cdc7d9ac4a40383",
+        "byteSize": 664040
       },
       "de": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r70-de-6deab975b6c18f4a.webp",
-        "sha256": "6deab975b6c18f4a589ce0255ba13250857dc482e9ce2599aa6f8009f8b86280",
-        "byteSize": 506550
+        "file": "generated-maintenance-window/maintenance_window_mw-r70-de-dfc4a5feb25debff.webp",
+        "sha256": "dfc4a5feb25debff0ea0386a7a19c55dd2d266b0cd7db5e85b57ce7ce0d66832",
+        "byteSize": 661424
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r70-fr-fafc5ff9ca28c0af.webp",
-        "sha256": "fafc5ff9ca28c0afec524b2978445de6e62ec2d59986beca484d6fac316dac3d",
-        "byteSize": 509162
+        "file": "generated-maintenance-window/maintenance_window_mw-r70-fr-847637720311d2b2.webp",
+        "sha256": "847637720311d2b2343542d36341e8cf76f0c02b24764f15c3e7739a8d383a93",
+        "byteSize": 662684
       }
     },
     {

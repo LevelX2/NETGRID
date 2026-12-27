@@ -135,14 +135,14 @@
         "en": "Dermatech Bodyplating"
       },
       "file": "onr_v1_125_dermatech-bodyplating.png",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Delicate graphite and technical pen cross-section on faded tracing paper. Double-exposure, exact engraved shadows and thin leaking watercolour. Dreamlike. Life-sized tailor's dummy with scalloped graphite body plating pinned like a paper pattern to its shoulder. Fine plum threads, old prosthetics lab. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
-      "scene": "Life-sized tailor's dummy with scalloped graphite body plating pinned like a paper pattern to its shoulder. Fine plum threads, old prosthetics lab.",
+      "artPrompt": "Create one original finished full-bleed illustration for a 1996 cyberpunk strategy card, the gritty eclectic future imagined in 1995, reminiscent of the classic Limited and Proteus card illustration era. Invent the entire picture. Legible instantly when tiny. No lettering, no numbers, no text, no marks or signs, no logos, no HUD or interface graphics, no signatures, watermarks, borders, frame or card layout. Wide landscape 16:9. The sides will be trimmed to a central 676 by 522 window, title overlays the top fifth. Keep ALL key details inside the middle half of the width and y=27–84%, ample natural background above and to both sides, paint to every edge. A vivid close crop of an adult muscular Black female courier in a sleeveless indigo racing vest looking coolly back across her own shoulder. A bullet has just bounced off the gleaming overlapping gold hexagonal subdermal plates covering her rounded upper arm like scales, a sharp sideways flare and a single flattened copper slug suspended at impact. Unhurt, unperturbed. Keep her eye, the golden armored shoulder and deflection spark close within the center. Diagonal yellow-black tunnel lights streak by behind her. Kinetic brush and pen comic painting from 1995, deep indigo, raw sienna, chalky white edge lights, beautiful expressive hatching, no wounds.",
+      "scene": "Ein Geschoss prallt an goldenen Platten ab. Die Trägerin würdigt den Treffer nur eines Seitenblicks. Das Auge sitzt knapp unter der Titelleiste.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2026-12-27"
       },
-      "sha256": "97c754f5d794c9c80c5d3674a33b82d86af67e5eb0b82b38d932f7e013cba286",
+      "sha256": "7c721e25996a424f6225b32aed5a7e05760e38c6407986fb68a6288bdea83b3e",
       "width": 1672,
       "height": 941
     },
