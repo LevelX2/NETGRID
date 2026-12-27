@@ -47,6 +47,8 @@ import {
   MatchSeedError,
   newMatchSeed,
 } from "./match-seed";
+import { assignedDeckSnapshot, type PrivateSealedSolo } from "./sealed-solo-decks";
+import { SealedSessionError } from "./sealed-sessions";
 import { isDeepStrictEqual } from "node:util";
 import { setTimeout as yieldToEventLoop } from "node:timers/promises";
 import { UpdateAdmission } from "./update-admission";
@@ -545,6 +547,8 @@ export type StoredMatch = {
   lifecycleResult?: LifecycleResultSummary;
   resultSnapshot?: ApiMatchResultSnapshot;
   startLobby?: MatchStartLobbyState;
+  /** The fixed-side Sealed encounter owns precisely its two played snapshots. */
+  privateSealedSolo?: PrivateSealedSolo;
   privateDeckSnapshots?: {
     participants: Record<
       SeriesPlayerSlot,
@@ -1752,6 +1756,7 @@ export class MultiplayerService {
   async createMatch(
     input: {
       hostSide: HostSideSelection;
+      sealedSolo?: PrivateSealedSolo;
       playMode?: "human_vs_ai";
       humanSide?: HostSideSelection;
       displayName?: string;
@@ -1794,7 +1799,9 @@ export class MultiplayerService {
     seriesAccess?: ReplaySharing,
   ): Promise<CreateMatchResult> {
     const seed = newMatchSeed(input);
-    const matchId = randomId("match");
+    const matchId = input.sealedSolo?.matchId ?? randomId("match");
+    if (input.sealedSolo && await this.storage.load(matchId, {includeStateSnapshots:false}))
+      throw new SealedSessionError("sealed_start_already_created");
     const corpAiVariant = input.corpAiVariant === undefined ? "oldboy" : input.corpAiVariant;
     if (!isCorpAiVariant(corpAiVariant)) throw Error("invalid_corp_ai_variant");
     const requestedHumanSide = input.humanSide ?? input.hostSide;
@@ -1874,6 +1881,12 @@ export class MultiplayerService {
       mode === "human_vs_human" && input.hostSide === "random"
         ? "random_pending"
         : "fixed";
+    if (input.sealedSolo && (
+      input.sealedSolo.initialSide !== hostSide || !aiPlayer || mode === "ai_vs_ai" ||
+      matchFormat !== "rules_match" || input.series || input.participantADecks ||
+      input.participantBDecks || input.aiDeckPolicy || input.seed || isPublic ||
+      input.sealedSolo.runner.side !== "runner" || input.sealedSolo.corp.side !== "corp"
+    )) throw new SealedSessionError("sealed_request_invalid");
     const pendingDeckHandshake =
       mode === "human_vs_human" &&
       Boolean(input.participantADecks) &&
@@ -2067,7 +2080,7 @@ export class MultiplayerService {
         : input;
     const deckResolutionPolicy =
       input.series && aiDeckPolicy ? "selected" : aiDeckPolicy;
-    const participantDecks = resolveParticipantDeckSetup(participantDeckInput, {
+    const participantDecks = input.sealedSolo ? undefined : resolveParticipantDeckSetup(participantDeckInput, {
       ...(aiPlayer && matchFormat === "rules_match"
         ? { aiRequiredSides: { [aiPlayer]: [opposite(hostSide)] } }
         : {}),
@@ -2083,10 +2096,14 @@ export class MultiplayerService {
         ? {}
         : { allowTestCards: this.allowTestCards }),
     });
-    const deckSetup = deckSetupForParticipants(participantDecks, {
-      runnerPlayer,
-      corpPlayer,
-    });
+    const deckSetup: ResolvedDeckSetup = input.sealedSolo
+      ? {
+          runnerSnapshot:input.sealedSolo.runner,
+          corpSnapshot:input.sealedSolo.corp,
+          runnerDeck:buildDeckFromSnapshot(input.sealedSolo.runner),
+          corpDeck:buildDeckFromSnapshot(input.sealedSolo.corp),
+        }
+      : deckSetupForParticipants(participantDecks!, {runnerPlayer,corpPlayer});
     const settings: MatchSettings = {
       agendaPointsToWin: agendaPointsToWinFor(
         matchFormat,
@@ -2169,7 +2186,7 @@ export class MultiplayerService {
           runner: deckSetup.runnerSnapshot.publicMetadata,
           corp: deckSetup.corpSnapshot.publicMetadata,
           assignment: { runnerPlayer, corpPlayer },
-          participants: publicParticipantDeckSetup(participantDecks),
+          ...(participantDecks ? {participants: publicParticipantDeckSetup(participantDecks)} : {}),
           ...(aiDeckPolicy ? { aiDeckPolicy } : {}),
         },
         ...(mode === "human_vs_human"
@@ -2243,9 +2260,9 @@ export class MultiplayerService {
           : []),
       ],
       gameState,
-      privateDeckSnapshots: {
-        participants: privateParticipantDeckSetup(participantDecks),
-      },
+      ...(input.sealedSolo ? {privateSealedSolo: clone(input.sealedSolo)} : {
+        privateDeckSnapshots: {participants:privateParticipantDeckSetup(participantDecks!)},
+      }),
       eventLog: gameState.eventLog.map((event) =>
         toEventRecord(matchId, event, false, 0),
       ),
@@ -5047,6 +5064,9 @@ export class MultiplayerService {
         };
       }
 
+      if (record.privateSealedSolo) return {
+        ok:false,error:safeError("sealed_start_already_created","Sealed-Begegnung wurde bereits gestartet."),
+      };
       const recreateInput = this.recreateInputFor(
         record,
         session,
@@ -6654,9 +6674,7 @@ export class MultiplayerService {
       return undefined;
     const controller = this.isAiSide(record, side) ? "ai" : "human";
     const slot = match.deckSetup.assignment?.[`${side}Player`];
-    const snapshot = slot
-      ? record.privateDeckSnapshots?.participants[slot][side]
-      : undefined;
+    const snapshot = slot ? assignedDeckSnapshot(record, side) : undefined;
     if (
       !snapshot ||
       snapshot.side !== side ||
@@ -9436,11 +9454,9 @@ function assignedStandardDeckRef(
   side: Side,
 ): StandardDeckGuideRef | undefined {
   const assignment = record.match.deckSetup.assignment;
-  const participants = record.privateDeckSnapshots?.participants;
-  if (!assignment || !participants) return undefined;
-  const owner =
-    side === "runner" ? assignment.runnerPlayer : assignment.corpPlayer;
-  return standardDeckGuideRefForSnapshot(participants[owner][side]);
+  if (!assignment) return undefined;
+  const snapshot = assignedDeckSnapshot(record, side);
+  return snapshot ? standardDeckGuideRefForSnapshot(snapshot) : undefined;
 }
 
 function matchResponseIdentity(payload: ServicePayload) {
@@ -12486,9 +12502,7 @@ function recordAiDeckSnapshot(
 ): DeckSnapshot {
   const assignment = record.match.deckSetup.assignment;
   if (!assignment) throw new Error("deck_assignment_missing");
-  const player =
-    side === "runner" ? assignment.runnerPlayer : assignment.corpPlayer;
-  const snapshot = record.privateDeckSnapshots?.participants[player][side];
+  const snapshot = assignedDeckSnapshot(record, side);
   // The standard input builder validates the snapshot, including in the worker.
   // A job needs its ID up front. Custom builders have no validation contract.
   if (!snapshot)

@@ -114,6 +114,9 @@ vor einer späteren Spielzulassung.
 
 ## Anschluss für S3
 
+Die tatsächliche S3-Integration und persönliche Testschritte beschreibt
+[Sealed Solo](sealed-solo-s3.md).
+
 In `apps/server/src/sealed-sessions.ts` ist
 `prepareForStart(ownerAccountId, sessionId)` die **private** serverseitige
 Zulassungsquelle. Sie liest alle benötigten registrierten Seiten unter

@@ -1,3 +1,5 @@
+import { assignedDeckSnapshot } from "./sealed-solo-decks";
+import { isDeepStrictEqual } from "node:util";
 import {
   ACCOUNT_MATCH_STATUSES,
   RUNNER_BAD_PUBLICITY_RESPONSE,
@@ -938,7 +940,7 @@ export class SqliteMatchStorage implements MultiplayerStorage {
       .get(matchId);
     if (!decks || typeof decks.snapshots !== "string")
       throw Error("performance_decks_missing");
-    record.privateDeckSnapshots = JSON.parse(decks.snapshots);
+    loadPrivateDeckSnapshots(record,decks.snapshots);
     const binding = this.db
       .prepare("SELECT seed,state_hash,status FROM matches WHERE match_id=?")
       .get(matchId);
@@ -3294,11 +3296,7 @@ export class SqliteMatchStorage implements MultiplayerStorage {
         )
         .get(matchId) as { privateDeckSnapshotsJson?: string } | undefined;
       if (row?.privateDeckSnapshotsJson) {
-        const privateDeckSnapshots = JSON.parse(
-          row.privateDeckSnapshotsJson,
-        ) as StoredMatch["privateDeckSnapshots"];
-        if (privateDeckSnapshots)
-          record.privateDeckSnapshots = privateDeckSnapshots;
+        loadPrivateDeckSnapshots(record,row.privateDeckSnapshotsJson);
       }
     }
 
@@ -3576,12 +3574,13 @@ export class SqliteMatchStorage implements MultiplayerStorage {
           "INSERT INTO pending_undo (match_id, pending_undo_json) VALUES (?, ?)",
         )
         .run(matchId, JSON.stringify(record.pendingUndo));
-    if (record.privateDeckSnapshots)
+    if (record.privateDeckSnapshots || record.privateSealedSolo)
       this.db
         .prepare(
           "INSERT INTO private_deck_snapshots (match_id, private_deck_snapshots_json) VALUES (?, ?)",
         )
-        .run(matchId, JSON.stringify(record.privateDeckSnapshots));
+        .run(matchId, JSON.stringify(record.privateSealedSolo
+          ? {sealedSolo:record.privateSealedSolo} : record.privateDeckSnapshots));
     if (record.startLobby)
       this.db
         .prepare(
@@ -4998,6 +4997,18 @@ function normalizeMatchAnalysisFilters(
   };
 }
 
+function loadPrivateDeckSnapshots(record: StoredMatch, json: string): void {
+  const decoded = JSON.parse(json);
+  if (record.privateSealedSolo) {
+    if (!isDeepStrictEqual(decoded?.sealedSolo,record.privateSealedSolo))
+      throw new StorageError("stored_match_invalid","Sealed deck binding invalid.");
+    return;
+  }
+  if (decoded?.sealedSolo)
+    throw new StorageError("stored_match_invalid","Sealed deck binding invalid.");
+  record.privateDeckSnapshots = decoded;
+}
+
 function projectOwnDeckSnapshotFromStoredJson(params: {
   recordJson: string;
   privateDeckSnapshotsJson?: string | null;
@@ -5005,14 +5016,15 @@ function projectOwnDeckSnapshotFromStoredJson(params: {
   state?: GameState;
   includeZoneBalance?: boolean;
 }): StorageMaintenanceOwnDeckSnapshot {
-  const persisted = JSON.parse(params.recordJson) as Pick<StoredMatch, "match">;
-  const privateDeckSnapshots = params.privateDeckSnapshotsJson
+  const persisted = JSON.parse(params.recordJson) as Pick<StoredMatch, "match" | "privateSealedSolo">;
+  const privateDeckSnapshots = params.privateDeckSnapshotsJson && !persisted.privateSealedSolo
     ? (JSON.parse(
         params.privateDeckSnapshotsJson,
       ) as StoredMatch["privateDeckSnapshots"])
     : undefined;
   return projectMaintenanceOwnDeckSnapshot({
     match: persisted.match,
+    ...(persisted.privateSealedSolo ? {privateSealedSolo:persisted.privateSealedSolo} : {}),
     ...(privateDeckSnapshots ? { privateDeckSnapshots } : {}),
     ...(params.side ? { side: params.side } : {}),
     ...(params.state ? { state: params.state } : {}),
@@ -5031,14 +5043,15 @@ function checkpointReplayContextFromStoredJson(params: {
       StorageMaintenanceDecisionAnalysisSource["checkpointReplayContext"]
     >
   | undefined {
-  const persisted = JSON.parse(params.recordJson) as Pick<StoredMatch, "match">;
-  const privateDeckSnapshots = params.privateDeckSnapshotsJson
+  const persisted = JSON.parse(params.recordJson) as Pick<StoredMatch, "match" | "privateSealedSolo">;
+  const privateDeckSnapshots = params.privateDeckSnapshotsJson && !persisted.privateSealedSolo
     ? (JSON.parse(
         params.privateDeckSnapshotsJson,
       ) as StoredMatch["privateDeckSnapshots"])
     : undefined;
   const projected = projectMaintenanceOwnDeckSnapshot({
     match: persisted.match,
+    ...(persisted.privateSealedSolo ? {privateSealedSolo:persisted.privateSealedSolo} : {}),
     ...(privateDeckSnapshots ? { privateDeckSnapshots } : {}),
     side: params.side,
     state: params.state,
@@ -5049,8 +5062,7 @@ function checkpointReplayContextFromStoredJson(params: {
   if (!assignment) return undefined;
   const player =
     params.side === "runner" ? assignment.runnerPlayer : assignment.corpPlayer;
-  const ownDeckSnapshot =
-    privateDeckSnapshots?.participants?.[player]?.[params.side];
+  const ownDeckSnapshot = assignedDeckSnapshot({...persisted, ...(privateDeckSnapshots ? {privateDeckSnapshots} : {})},params.side);
   if (
     !ownDeckSnapshot ||
     ownDeckSnapshot.deckSnapshotId !== projected.deckSnapshotId ||
@@ -5635,6 +5647,23 @@ export function validateStoredMatch(
       "stored_match_invalid",
       "Match-Record ist strukturell ungültig.",
     );
+  }
+  if (record.privateSealedSolo) {
+    const {initialSide,matchId:sealedMatchId,sessionId,runner,corp} = record.privateSealedSolo;
+    const decks = match.deckSetup;
+    if (record.privateDeckSnapshots || record.startLobby || match.series ||
+        match.isPublic || match.settings?.matchFormat !== "rules_match" ||
+        sealedMatchId !== match.matchId || typeof sessionId !== "string" || !sessionId ||
+        (initialSide !== "runner" && initialSide !== "corp") ||
+        match.mode !== (initialSide === "runner" ? "human_runner_vs_corp_ai" : "human_corp_vs_runner_ai") ||
+        decks?.participants ||
+        decks?.assignment?.runnerPlayer !== (initialSide === "runner" ? "player_a" : "player_b") ||
+        decks?.assignment?.corpPlayer !== (initialSide === "corp" ? "player_a" : "player_b") ||
+        runner?.side !== "runner" || corp?.side !== "corp" ||
+        runner.deckSnapshotId !== decks?.runnerSnapshotId ||
+        corp.deckSnapshotId !== decks?.corpSnapshotId ||
+        runner.deckHash !== decks?.runner?.deckHash || corp.deckHash !== decks?.corp?.deckHash)
+      throw new StorageError("stored_match_invalid","Sealed deck binding invalid.");
   }
   rejectClearTokenKeys(record);
 }

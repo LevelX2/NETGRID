@@ -78,7 +78,7 @@ export async function inspectUpdateCopy(path: string) {
               record.tokens,
               record.pendingUndo,
               record.startLobby,
-              record.privateDeckSnapshots,
+              record.privateSealedSolo ?? record.privateDeckSnapshots,
               record.match.playerClock,
               record.match.matchInterruption,
               record.match.matchResumePending,

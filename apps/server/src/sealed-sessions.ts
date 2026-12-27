@@ -1,4 +1,5 @@
-import { randomBytes, randomInt, randomUUID, createHash } from "node:crypto";
+import { randomBytes, randomInt, randomUUID, createHash, createHmac } from "node:crypto";
+import { buildSealedBotDeck, SEALED_DECKBUILD_REVISION } from "@netgrid/ai";
 import type { DatabaseSync } from "node:sqlite";
 import { createRuntimeCardsById, listSealedCardFacts } from "@netgrid/catalog";
 import {
@@ -24,7 +25,7 @@ import {
   type SealedSessionView,
   type SealedRegistrationView,
 } from "@netgrid/decks";
-import { isDeckIconId } from "@netgrid/shared";
+import { isDeckIconId, type CorpAiVariant } from "@netgrid/shared";
 import {
   openSqliteAccountDatabase,
   runSqliteStorageOperation,
@@ -40,7 +41,9 @@ export type SealedSessionErrorCode =
   | "sealed_side_not_required"
   | "sealed_deck_invalid"
   | "sealed_registration_locked"
-  | "sealed_registration_invalid";
+  | "sealed_registration_invalid"
+  | "sealed_bot_deck_unavailable"
+  | "sealed_start_already_created";
 export class SealedSessionError extends Error {
   constructor(readonly code: SealedSessionErrorCode) {
     super(code);
@@ -84,6 +87,15 @@ CREATE TABLE IF NOT EXISTS sealed_drafts (
  version INTEGER NOT NULL CHECK(version>0),
  deck_json TEXT NOT NULL,
  FOREIGN KEY(session_id,slot) REFERENCES sealed_participants(session_id,slot) ON DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS sealed_bot_registrations (
+ session_id TEXT PRIMARY KEY REFERENCES sealed_sessions(session_id) ON DELETE CASCADE,
+ side TEXT NOT NULL CHECK(side IN ('corp','runner')),
+ pool_id TEXT NOT NULL,
+ builder_version TEXT NOT NULL,
+ snapshot_json TEXT NOT NULL,
+ match_id TEXT NOT NULL UNIQUE,
+ corp_variant TEXT NOT NULL CHECK(corp_variant IN ('oldboy','maestro'))
 );
 CREATE TABLE IF NOT EXISTS sealed_registrations (
  session_id TEXT NOT NULL,
@@ -442,6 +454,71 @@ export class SealedSessionService {
     const session = this.owned(owner, sessionId);
     if (session.participant !== 0) fail("sealed_session_not_found");
     return structuredClone(session.production.pools[1]);
+  }
+
+  /** Only the two required snapshots. A reserved match ID survives a lost
+   * response before or after actual creation; never rebuild a frozen bot deck. */
+  prepareSoloStart(owner: string, sessionId: string, variant: CorpAiVariant) {
+    const human = this.prepareForStart(owner, sessionId);
+    if (human.recipe.sides !== "fixed" || human.participant !== 0)
+      fail("sealed_request_invalid");
+    const humanSnapshot = human.registeredDecks[human.initialSide];
+    if (!humanSnapshot) fail("sealed_registration_invalid");
+    const botSide: DeckSide = human.initialSide === "corp" ? "runner" : "corp";
+    return runSqliteTransaction(this.db, () => {
+      const session = this.owned(owner, sessionId);
+      const pool = this.botPoolForPreparation(owner, sessionId);
+      const botCards = ownSealedCards(session.production, 1);
+      const context = this.context(session.production);
+      const frozen = this.db.prepare(
+        "SELECT side,pool_id,builder_version,snapshot_json,match_id,corp_variant FROM sealed_bot_registrations WHERE session_id=?",
+      ).get(sessionId) as {side:DeckSide;pool_id:string;builder_version:string;snapshot_json:string;match_id:string;corp_variant:CorpAiVariant} | undefined;
+      let snapshot: DeckSnapshot;
+      let matchId: string;
+      if (frozen) {
+        if (frozen.side !== botSide || frozen.pool_id !== pool.poolId || !frozen.builder_version)
+          fail("sealed_registration_invalid");
+        snapshot = JSON.parse(frozen.snapshot_json) as DeckSnapshot;
+        matchId = frozen.match_id;
+        variant = frozen.corp_variant;
+      } else {
+        const seedRow = this.db.prepare("SELECT private_seed FROM sealed_sessions WHERE session_id=?").get(sessionId) as {private_seed:string};
+        const seed = createHmac("sha256", Buffer.from(seedRow.private_seed, "hex"))
+          .update(JSON.stringify(["sealed-deckbuild", SEALED_DECKBUILD_REVISION, sessionId, 1, botSide]))
+          .digest("hex");
+        const result = buildSealedBotDeck({
+          pool:pool.possession, side:botSide, matchCardPool:human.matchCardPool,
+          seed, sessionId, participant:1, buildId: `sealed-${sessionId}-bot-${botSide}`,
+        });
+        if (!result.ok) throw new SealedSessionError("sealed_bot_deck_unavailable");
+        snapshot = createDeckSnapshot(result.deck, context, {
+          snapshotId: randomUUID(),
+          ...(context.profile.rulesBaselineIds[0] ? {rulesBaselineId:context.profile.rulesBaselineIds[0]} : {}),
+        });
+        matchId = "match_" + randomBytes(16).toString("hex");
+      }
+      const selected = new Set(snapshot.cards.map(c => c.cardId));
+      const printingKeys = (this.currentPrintingKeys ??= new Set(listSealedCardFacts().map(card =>
+        JSON.stringify([card.cardId,card.setId,card.printingId,card.side]))));
+      if (snapshot.side !== botSide || snapshot.cardPoolVersion !== human.matchCardPool ||
+          !snapshot.validation.ok || !validateDeckSnapshot(snapshot, context).ok ||
+          botCards.some(c => selected.has(c.cardId) && !printingKeys.has(JSON.stringify([c.cardId,c.setId,c.printingId,c.side]))))
+        fail(frozen ? "sealed_registration_invalid" : "sealed_bot_deck_unavailable");
+      try {
+        validateSealedOwnership(snapshot.cards, botSide, botCards);
+      } catch {
+        fail(frozen ? "sealed_registration_invalid" : "sealed_bot_deck_unavailable");
+      }
+      if (!frozen) this.db.prepare(
+        "INSERT INTO sealed_bot_registrations VALUES (?,?,?,?,?,?,?)",
+      ).run(sessionId,botSide,pool.poolId,SEALED_DECKBUILD_REVISION,JSON.stringify(snapshot),matchId,variant);
+      return {
+        sessionId, matchId, initialSide:human.initialSide, corpAiVariant:variant,
+        recipe:human.recipe, matchCardPool:human.matchCardPool,
+        runner:human.initialSide === "runner" ? humanSnapshot! : snapshot,
+        corp:human.initialSide === "corp" ? humanSnapshot! : snapshot,
+      };
+    });
   }
 
   private decodeOwned(row: SessionRow): OwnedSession {

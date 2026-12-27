@@ -6341,8 +6341,20 @@ async function routeHttp(
       )
         return;
       const body = await readJson(request);
-      if(body.acquisitionMode==="sealed"||body.deckMode==="sealed"||body.sealedSessionId!==undefined)
-        return sendJson(response,409,{error:{code:"sealed_start_not_ready",message:"Sealed-Spielstart ist noch nicht verfügbar."}});
+      const sealedStart = body.acquisitionMode === "sealed" || body.deckMode === "sealed" || body.sealedSessionId !== undefined;
+      if (sealedStart) {
+        response.setHeader("cache-control", "no-store");
+        if (!accountAuth || !sealedSessions)
+          return sendJson(response,503,{error:{code:"sealed_unavailable"}});
+        if (!(await ensureAccountMutationAccess(response,request,deploymentConfig,accountAuth))) return;
+        sealedExactKeys(body, ["acquisitionMode","sealedSessionId","playMode","hostSide","humanSide","corpAiVariant","displayName","runnerDifficulty","corpDifficulty","aiPacingMode","aiTraceMode","countdownSeconds","isPublic","spectatorsAllowed","settings"]);
+        if (body.acquisitionMode !== "sealed" || typeof body.sealedSessionId !== "string" ||
+            body.playMode !== "human_vs_ai" || containsSeed(body) ||
+            body.isPublic === true || body.spectatorsAllowed === true ||
+            (body.settings !== undefined && (!body.settings || typeof body.settings !== "object")))
+          throw new SealedSessionError("sealed_request_invalid");
+        if (body.settings !== undefined) sealedExactKeys(body.settings,["rulesFormatId","matchFormat","cardPool","traceRulesProfile","agendaPointsToWin","playerClock"]);
+      }
       if (isHumanMatch(body) && containsSeed(body)) throw new MatchSeedError();
       const createInput: Parameters<MultiplayerService["createMatch"]>[0] = {
         hostSide:
@@ -6377,7 +6389,7 @@ async function routeHttp(
         releaseAccountOperation=realtime.lockResumeAccounts([accountIdentity.accountId]);
         if(!releaseAccountOperation)return sendJson(response,409,{error:apiUserErrorPayload({code:"match_resume_busy"})});
       }
-      if(!beta&&accountIdentity&&createInput.mode!=="ai_vs_ai"&&await localAccountActiveLimitReached(service,accountStatistics,accountIdentity.accountId))return sendJson(response,409,{error:apiUserErrorPayload({code:"match_active"})});
+      if(!sealedStart&&!beta&&accountIdentity&&createInput.mode!=="ai_vs_ai"&&await localAccountActiveLimitReached(service,accountStatistics,accountIdentity.accountId))return sendJson(response,409,{error:apiUserErrorPayload({code:"match_active"})});
       if (accountIdentity) {
         createInput.displayName = accountIdentity.displayName;
         if (accountIdentity.portraitId)
@@ -6458,7 +6470,7 @@ async function routeHttp(
         }
         createInput.lobbyPin = body.lobbyPin;
       }
-      Object.assign(createInput, deckSelectionFromBody(body));
+      if (!sealedStart) Object.assign(createInput, deckSelectionFromBody(body));
       if (typeof body.settings === "object" && body.settings) {
         const settings = body.settings as Record<string, unknown>;
         const nextSettings: Parameters<
@@ -6523,6 +6535,43 @@ async function routeHttp(
         if (Object.keys(nextSettings).length > 0)
           createInput.settings = nextSettings;
       }
+      if (sealedStart) {
+        if (!accountIdentity || !sealedSessions) throw new SealedSessionError("sealed_request_invalid");
+        const owner = accountIdentity.accountId, id = body.sealedSessionId as string;
+        const prepared = sealedSessions.prepareForStart(owner,id);
+        const requestedSettings = (body.settings ?? {}) as Record<string,unknown>;
+        const matchesSide = (value:unknown) => value === undefined || value === "random" || value === prepared.initialSide;
+        if (prepared.recipe.sides !== "fixed" || !matchesSide(body.hostSide) || !matchesSide(body.humanSide) ||
+          (requestedSettings.matchFormat !== undefined && requestedSettings.matchFormat !== "rules_match") ||
+          (requestedSettings.rulesFormatId !== undefined && requestedSettings.rulesFormatId !== prepared.recipe.rulesFormatId) ||
+          (requestedSettings.cardPool !== undefined && requestedSettings.cardPool !== prepared.matchCardPool) ||
+          (requestedSettings.agendaPointsToWin !== undefined && requestedSettings.agendaPointsToWin !== 7))
+          throw new SealedSessionError("sealed_request_invalid");
+        const solo=sealedSessions.prepareSoloStart(owner,id,createInput.corpAiVariant ?? "oldboy");
+        const existing=await service.overviewMatchRecord(solo.matchId);
+        if(existing) {
+          if(existing.privateSealedSolo?.sessionId !== id ||
+              existing.privateSealedSolo.runner.deckHash !== solo.runner.deckHash ||
+              existing.privateSealedSolo.corp.deckHash !== solo.corp.deckHash)
+            throw new SealedSessionError("sealed_registration_invalid");
+          // Recover the account binding if the first response was interrupted
+          // after match persistence but before normal account binding.
+          if(accountStatistics) await accountStatistics.bindAuthenticatedParticipant({
+            matchId:solo.matchId,participantSlot:"player_a",accountId:owner,bindingSource:"authenticated_create",
+          });
+          return sendJson(response,409,{error:{code:"sealed_start_already_created"},matchId:solo.matchId});
+        }
+        if(!beta&&await localAccountActiveLimitReached(service,accountStatistics,owner))
+          return sendJson(response,409,{error:apiUserErrorPayload({code:"match_active"})});
+        createInput.hostSide=solo.initialSide;
+        createInput.humanSide=solo.initialSide;
+        createInput.playMode="human_vs_ai";
+        createInput.corpAiVariant=solo.corpAiVariant;
+        createInput.isPublic=false;
+        createInput.spectatorsAllowed=false;
+        createInput.settings={...createInput.settings,matchFormat:"rules_match",rulesFormatId:solo.recipe.rulesFormatId,cardPool:solo.matchCardPool,agendaPointsToWin:7};
+        createInput.sealedSolo={sessionId:id,matchId:solo.matchId,initialSide:solo.initialSide,runner:solo.runner,corp:solo.corp};
+      }
       try {
         if (beta && betaAccountId) {
           const practice = createInput.isPublic === false &&
@@ -6563,7 +6612,8 @@ async function routeHttp(
           error instanceof UpdateAdmissionError ||
           error instanceof MatchSeedError ||
           error instanceof StorageError ||
-          error instanceof BetaAccessError
+          error instanceof BetaAccessError ||
+          error instanceof SealedSessionError
         )
           throw error;
         sendJson(response, 400, {
@@ -7556,7 +7606,7 @@ async function routeHttp(
     if(error instanceof SealedSessionError||error instanceof SealedOwnershipError||error instanceof SealedValidationError){
       const code=error.code;
       const status=code==="sealed_session_not_found"||code==="sealed_draft_not_found"?404:
-        code==="sealed_request_conflict"||code==="sealed_version_conflict"||code==="sealed_registration_locked"?409:400;
+        code==="sealed_request_conflict"||code==="sealed_version_conflict"||code==="sealed_registration_locked"||code==="sealed_start_already_created"||code==="sealed_bot_deck_unavailable"?409:400;
       return sendJson(response,status,{error:{code,message:"Sealed-Anfrage abgelehnt."}});
     }
     if (error instanceof AccountDeckError) {

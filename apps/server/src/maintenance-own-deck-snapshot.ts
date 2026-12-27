@@ -59,6 +59,7 @@ export type StorageMaintenanceOwnDeckSnapshot =
 export function projectMaintenanceOwnDeckSnapshot(params: {
   match: Pick<StoredMatch["match"], "deckSetup">;
   privateDeckSnapshots?: StoredMatch["privateDeckSnapshots"];
+  privateSealedSolo?: StoredMatch["privateSealedSolo"];
   side?: Side;
   state?: GameState;
   includeZoneBalance?: boolean;
@@ -70,7 +71,7 @@ export function projectMaintenanceOwnDeckSnapshot(params: {
   const player =
     params.side === "runner" ? assignment.runnerPlayer : assignment.corpPlayer;
   const snapshot =
-    params.privateDeckSnapshots?.participants?.[player]?.[params.side];
+    params.privateSealedSolo?.[params.side] ?? params.privateDeckSnapshots?.participants?.[player]?.[params.side];
   if (!snapshot)
     return unavailable("historical_deck_snapshot_not_persisted", params.side);
   if (

@@ -7,7 +7,8 @@ import {
   type SealedSessionView,
   type SealedDraftInput,
 } from "@netgrid/decks";
-import type { CardDefinitionId, Side } from "@netgrid/shared";
+import { SealedPlayControls } from "../match-start/SealedPlayControls";
+import type { CorpAiVariant, CardDefinitionId, Side } from "@netgrid/shared";
 import { DeckEditorPanel } from "./DeckEditorPanel";
 import { initialDeckLibraryFilters } from "./deck-library-filters";
 import {
@@ -45,6 +46,7 @@ export function SealedDeckEditor({
   onCopyToPersonal,
   onSessionChange,
   onDirtyChange,
+  play,
 }: {
   initial: SealedSessionView;
   csrf: string;
@@ -56,6 +58,12 @@ export function SealedDeckEditor({
   onCopyToPersonal: ((deck: EditableDeck) => Promise<EditableDeck | null>) | undefined;
   onSessionChange?(session: SealedSessionView): void;
   onDirtyChange?(dirty: boolean): void;
+  play?: {
+    initialCorpBot: CorpAiVariant;
+    blocked: boolean;
+    busy: boolean;
+    onStart(view: SealedSessionView, variant: CorpAiVariant): void;
+  };
 }) {
   const t = useTranslations("Sealed");
   const [view, setView] = useState(initial);
@@ -363,6 +371,15 @@ export function SealedDeckEditor({
             </button>
           ) : null}
         </div>
+        {play ? (
+          <SealedPlayControls
+            view={view}
+            initialCorpBot={play.initialCorpBot}
+            blocked={play.blocked || dirty}
+            busy={busy || play.busy}
+            onStart={(variant) => play.onStart(view, variant)}
+          />
+        ) : null}
       </header>
       <DeckEditorPanel
         mode={mode}

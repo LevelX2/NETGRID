@@ -50,6 +50,7 @@ export function SealedStartPanel({
     "originalset-v1": 10,
   });
   const [vital, setVital] = useState<SealedVitalSelection>("original-vital");
+  const [prepareSwap, setPrepareSwap] = useState(swap);
   const [sessions, setSessions] = useState<SealedSessionSummary[]>([]);
   const [preview, setPreview] = useState<{
     key: string;
@@ -60,7 +61,12 @@ export function SealedStartPanel({
   const locked = useRef(false);
   const current = useRef(true);
 
-  const recipe = sealedRecipeForSetup(products, vital, initialSide, swap);
+  const recipe = sealedRecipeForSetup(
+    products,
+    vital,
+    initialSide,
+    prepareSwap,
+  );
   const key = JSON.stringify([recipe, initialSide]);
   const total = sealedBoosterTotal(products);
   const feasibility = preview?.key === key ? preview.result : undefined;
@@ -108,6 +114,20 @@ export function SealedStartPanel({
       {!allowed ? <p role="status">{t("soloOnly")}</p> : null}
       {format !== "unlimited" ? <p role="alert">{t("unlimitedOnly")}</p> : null}
       <div className="formGrid">
+        <label>
+          {t("preparationSides")}
+          <select
+            data-testid="sealed-preparation-sides"
+            value={prepareSwap ? "side-swap" : "fixed"}
+            disabled={busy}
+            onChange={(event) =>
+              setPrepareSwap(event.currentTarget.value === "side-swap")
+            }
+          >
+            <option value="fixed">{t("fixedPreparation")}</option>
+            <option value="side-swap">{t("swapPreparation")}</option>
+          </select>
+        </label>
         {SEALED_BOOSTER_PROFILES.map((profile) => (
           <label key={profile.setId}>
             <span>

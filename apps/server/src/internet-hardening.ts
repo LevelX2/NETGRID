@@ -585,7 +585,7 @@ export function findObservabilityRedactionViolations(
       id: "deck_private",
       label: "Deckliste, Deckhash oder privater Decksnapshot",
       pattern:
-        /\b(?:decklist|privateDeckSnapshots)\b|\b(?:deckHash|cloudDeckId)\b["']?\s*[:=]\s*["']?(?!\[redacted\])[A-Za-z0-9_.:-]{4,}|["']cards["']\s*:/i,
+        /\b(?:decklist|privateDeckSnapshots|privateSealedSolo)\b|\b(?:deckHash|cloudDeckId)\b["']?\s*[:=]\s*["']?(?!\[redacted\])[A-Za-z0-9_.:-]{4,}|["']cards["']\s*:/i,
     },
     {
       id: "hidden_info",
@@ -624,7 +624,7 @@ export function redactSensitiveText(value: unknown): string {
     )
     .replace(/sha256:[a-f0-9]{64}/gi, "sha256:[redacted]")
     .replace(
-      /privateDeckSnapshots|privatePayload|cardInstances|decklist|fullGameState|FullState|AIInput|DecisionDebug|aiDecisionDebug|decisionDebug|cloudDeckId/gi,
+      /privateDeckSnapshots|privateSealedSolo|privatePayload|cardInstances|decklist|fullGameState|FullState|AIInput|DecisionDebug|aiDecisionDebug|decisionDebug|cloudDeckId/gi,
       "[redacted-field]",
     )
     .replace(

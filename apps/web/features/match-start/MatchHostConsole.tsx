@@ -271,7 +271,7 @@ export function MatchHostConsole({
     );
   const isAiVsAiSeries =
     gameMode === "ai_vs_ai" && matchFormat === "two_game_side_swap";
-  const isObserver = gameMode === "ai_vs_ai";
+  const isObserver = !sealed && gameMode === "ai_vs_ai";
   const profileLabel = isObserver ? t("observerProfile") : t("playerProfile");
   const setupNote =
     playMode === "human_vs_human"
@@ -351,12 +351,18 @@ export function MatchHostConsole({
         onSeriesGamesPlanned={onSeriesGamesPlanned}
         onMatchCardPool={onMatchCardPool}
       >
-        {isHumanVsHuman || isHumanVsAi ? (
+        {sealed || isHumanVsHuman || isHumanVsAi ? (
           <SideSelectionField
-            label={isHumanVsHuman ? t("startingSide") : t("yourSide")}
-            value={isHumanVsHuman ? humanSideSelection : humanAiSideSelection}
+            label={
+              !sealed && isHumanVsHuman ? t("startingSide") : t("yourSide")
+            }
+            value={
+              !sealed && isHumanVsHuman
+                ? humanSideSelection
+                : humanAiSideSelection
+            }
             onChange={(selection) => {
-              if (isHumanVsHuman) onHumanSideSelection(selection);
+              if (!sealed && isHumanVsHuman) onHumanSideSelection(selection);
               else onHumanAiSideSelection(selection);
             }}
           />

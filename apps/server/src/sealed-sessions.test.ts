@@ -521,7 +521,7 @@ describe("Sealed S2 server", () => {
         hostSide: "corp",
         sealedSessionId: id,
       });
-      expect(sealedStart.status).toBe(409);
+      expect(sealedStart.status).toBe(400);
       const constructed = await request(
         "/api/matches",
         "POST",

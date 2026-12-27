@@ -125,6 +125,7 @@ export function MatchStartChoiceSections({
   children: ReactNode;
 }) {
   const t = useTranslations("MatchStart.choices");
+  const sealedT = useTranslations("Sealed");
   const seriesHelpId = useId();
   const sideMode =
     matchFormat === "rules_match" ? "fixed_pairing_repeat" : matchFormat;
@@ -147,7 +148,11 @@ export function MatchStartChoiceSections({
   }
   return (
     <>
-      {practice ? (
+      {sealed ? (
+        <section className="matchStartSection" aria-label={t("playModeTitle")}>
+          <p className="eyebrow">{sealedT("soloMode")}</p>
+        </section>
+      ) : practice ? (
         <p className="eyebrow">{t("playMode.human_vs_ai.title")}</p>
       ) : (
         <section className="matchStartSection" aria-label={t("playModeTitle")}>
@@ -178,78 +183,85 @@ export function MatchStartChoiceSections({
           </div>
         </section>
       )}
-      <section className="matchStartSection" aria-label={t("formatTitle")}>
-        <p className="eyebrow">{t("formatTitle")}</p>
-        <div className="matchStartFormatRow">
-          <div className="matchStartChoices">
-            {MATCH_FORMAT_OPTIONS.map((option) => (
-              <MatchStartChoice
-                key={option}
-                onSelect={() => selectFormat(option, games)}
-                selected={sideMode === option}
-                description={
-                  <>
-                    <span>{t(`format.${option}.description`)}</span>
-                    <span>{t("seriesScoring")}</span>
-                  </>
-                }
-                testId={`match-format-${option.replaceAll("_", "-")}`}
-              >
-                <span>{t(`format.${option}.title`)}</span>
-              </MatchStartChoice>
-            ))}
+      {sealed ? (
+        <section className="matchStartSection" aria-label={t("formatTitle")}>
+          <p>{sealedT("soloSingleAvailable")}</p>
+        </section>
+      ) : (
+        <section className="matchStartSection" aria-label={t("formatTitle")}>
+          <p className="eyebrow">{t("formatTitle")}</p>
+          <div className="matchStartFormatRow">
+            <div className="matchStartChoices">
+              {MATCH_FORMAT_OPTIONS.map((option) => (
+                <MatchStartChoice
+                  key={option}
+                  onSelect={() => selectFormat(option, games)}
+                  selected={sideMode === option}
+                  description={
+                    <>
+                      <span>{t(`format.${option}.description`)}</span>
+                      <span>{t("seriesScoring")}</span>
+                    </>
+                  }
+                  testId={`match-format-${option.replaceAll("_", "-")}`}
+                >
+                  <span>{t(`format.${option}.title`)}</span>
+                </MatchStartChoice>
+              ))}
+            </div>
+            <select
+              className="matchStartSeriesLength"
+              aria-label={t("seriesAriaLabel")}
+              aria-describedby={seriesHelpId}
+              value={games}
+              onChange={(event) =>
+                selectFormat(
+                  sideMode,
+                  Number(event.currentTarget.value) as
+                    | 1
+                    | MatchStartSeriesGames,
+                )
+              }
+              data-testid="match-series-games"
+            >
+              {counts.map((count) => (
+                <option key={count} value={count}>
+                  {t("gameCount", { count })}
+                </option>
+              ))}
+            </select>
           </div>
-          <select
-            className="matchStartSeriesLength"
-            aria-label={t("seriesAriaLabel")}
-            aria-describedby={seriesHelpId}
-            value={games}
-            onChange={(event) =>
-              selectFormat(
-                sideMode,
-                Number(event.currentTarget.value) as 1 | MatchStartSeriesGames,
-              )
-            }
-            data-testid="match-series-games"
+          <p
+            className="matchStartNote matchStartSeriesHelp"
+            id={seriesHelpId}
+            aria-live="polite"
           >
-            {counts.map((count) => (
-              <option key={count} value={count}>
-                {t("gameCount", { count })}
-              </option>
-            ))}
-          </select>
-        </div>
-        <p
-          className="matchStartNote matchStartSeriesHelp"
-          id={seriesHelpId}
-          aria-live="polite"
-        >
-          {games === 1
-            ? t("singleHelp")
-            : !swap
-              ? t("repeatHelp")
-              : games === 2
-                ? t("pairHelp")
-                : games % 2 === 0
-                  ? t("seriesHelp", { count: games / 2 })
-                  : t("oddSeriesHelp")}
-        </p>
-      </section>
+            {games === 1
+              ? t("singleHelp")
+              : !swap
+                ? t("repeatHelp")
+                : games === 2
+                  ? t("pairHelp")
+                  : games % 2 === 0
+                    ? t("seriesHelp", { count: games / 2 })
+                    : t("oddSeriesHelp")}
+          </p>
+        </section>
+      )}
       <div className="formGrid matchStartSettings">
         {children}
         <label className="matchStartRulesFormat">
           {t("rulesFormat")}
           <select
-            value={rulesFormatId}
+            value={sealed ? "unlimited" : rulesFormatId}
+            disabled={sealed}
             onChange={(event) =>
               onRulesFormat(event.target.value as RulesFormatId)
             }
             data-testid="rules-format-select"
           >
             {(sealed
-              ? RULES_FORMAT_IDS.filter(
-                  (id) => id === "unlimited" || id === rulesFormatId,
-                )
+              ? RULES_FORMAT_IDS.filter((id) => id === "unlimited")
               : RULES_FORMAT_IDS
             ).map((id) => (
               <option key={id} value={id}>

@@ -57,6 +57,7 @@ import { useMatchPresentation } from "../features/match-session/useMatchPresenta
 import { openSeatReplay } from "../features/replay/replay-seat";
 import { usePlayerSession } from "../features/match-session/usePlayerSession";
 import { SessionStorageNotice } from "../features/match-session/SessionStorageNotice";
+import { sealedStartErrorKey } from "../features/match-start/sealed-play-model";
 import { SealedStartPanel } from "../features/match-start/SealedStartPanel";
 import { SealedDeckEditor } from "../features/decks/SealedDeckEditor";
 import type { SealedSessionView } from "@netgrid/decks";
@@ -2261,72 +2262,73 @@ function GamePage({
     storage: sessionStorage,
     presentMatchStartLogo,
   });
-  const { createMatch, joinMatch, rejoinAccountGame } = matchEntry({
-    feedback,
-    onMatchStartNotice,
-    getAccountResumeReadyId: (matchId) => getResumeReadyId(matchId),
-    transitions,
-    requests: matchEntryRequests,
-    accountSession,
-    gameT,
-    locale,
-    displayName,
-    rememberDisplayName,
-    setupPreferencesStatus: preferencesLoadFailed
-      ? "failed"
-      : preferencesLoading
-        ? "loading"
-        : "ready",
-    seed,
-    setSeed,
-    deckPairPayload,
-    host: {
-      deckSelectionInvalid,
-      storageCapacity: accountMatchCapacity,
-      refreshStorageQuote: () => refreshOwnActiveMatches(true),
-      standardDeckCatalogBlocksStart,
-      accountMatchStartPreferencesLoadedFor,
-      currentAccountMatchStartPreferences,
-      accountMatchStartPreferencesBaselineRef,
-      matchStart,
-      aiTraceStartMode,
-      countdownSeconds,
-      practice,
-      isPublic,
-      spectatorsAllowed,
-      replayChoice,
-      effectiveStartMatchFormat,
-      lobbySetup,
-      seriesGamesPlanned,
-      matchCardPool,
-      rulesFormatId,
-      traceRulesProfile,
-      effectiveAgendaTarget,
-      gameMode,
-      playerClockMode,
-      playerClockMinutes,
-      playerClockGraceSeconds,
-      aiDeckPolicyUsesPrimaryDeckSlots,
-      aiDeckPolicy,
-      playMode,
-      testSetupMode,
-      useSecondaryDeckSlots,
-    },
-    join: {
-      replayChoice,
-      closeSocket,
-      setEntryTab,
-      setActiveMatchWorkspace,
-      refreshOpenLanMatches,
-      joinMatchIdTrimmed,
-      joinTokenTrimmed,
-      canJoinViaOpenLan,
-      preselectedDecks: joinPreselectedDecks,
-      ...(joinLobbyOptions?.access === "pin"
-        ? { lobbyPin: joinPin, clearPin: () => setJoinPin("") }
-        : {}),
-    },
-  });
+  const { createMatch, createSealedMatch, joinMatch, rejoinAccountGame } =
+    matchEntry({
+      feedback,
+      onMatchStartNotice,
+      getAccountResumeReadyId: (matchId) => getResumeReadyId(matchId),
+      transitions,
+      requests: matchEntryRequests,
+      accountSession,
+      gameT,
+      locale,
+      displayName,
+      rememberDisplayName,
+      setupPreferencesStatus: preferencesLoadFailed
+        ? "failed"
+        : preferencesLoading
+          ? "loading"
+          : "ready",
+      seed,
+      setSeed,
+      deckPairPayload,
+      host: {
+        deckSelectionInvalid,
+        storageCapacity: accountMatchCapacity,
+        refreshStorageQuote: () => refreshOwnActiveMatches(true),
+        standardDeckCatalogBlocksStart,
+        accountMatchStartPreferencesLoadedFor,
+        currentAccountMatchStartPreferences,
+        accountMatchStartPreferencesBaselineRef,
+        matchStart,
+        aiTraceStartMode,
+        countdownSeconds,
+        practice,
+        isPublic,
+        spectatorsAllowed,
+        replayChoice,
+        effectiveStartMatchFormat,
+        lobbySetup,
+        seriesGamesPlanned,
+        matchCardPool,
+        rulesFormatId,
+        traceRulesProfile,
+        effectiveAgendaTarget,
+        gameMode,
+        playerClockMode,
+        playerClockMinutes,
+        playerClockGraceSeconds,
+        aiDeckPolicyUsesPrimaryDeckSlots,
+        aiDeckPolicy,
+        playMode,
+        testSetupMode,
+        useSecondaryDeckSlots,
+      },
+      join: {
+        replayChoice,
+        closeSocket,
+        setEntryTab,
+        setActiveMatchWorkspace,
+        refreshOpenLanMatches,
+        joinMatchIdTrimmed,
+        joinTokenTrimmed,
+        canJoinViaOpenLan,
+        preselectedDecks: joinPreselectedDecks,
+        ...(joinLobbyOptions?.access === "pin"
+          ? { lobbyPin: joinPin, clearPin: () => setJoinPin("") }
+          : {}),
+      },
+    });
   const {
     restoreOnStart,
     reconnect,
@@ -3496,20 +3498,16 @@ function GamePage({
                   acquisition={deckAcquisition}
                   onAcquisition={(value) => {
                     setDeckAcquisition(value);
-                    if (value === "sealed") setRulesFormatId("unlimited");
                   }}
                   sealedPanel={
                     <SealedStartPanel
                       key={accountId ?? "guest"}
                       accountId={accountId}
                       csrf={accountSession.csrfToken}
-                      allowed={
-                        playMode === "human_vs_ai" &&
-                        !betaAccess.newMatchBlocked
-                      }
-                      format={rulesFormatId}
+                      allowed={!betaAccess.newMatchBlocked}
+                      format="unlimited"
                       initialSide={humanAiSideSelection}
-                      swap={effectiveStartMatchFormat === "two_game_side_swap"}
+                      swap={false}
                       onOpen={(view) => {
                         if (!accountId) return;
                         setSealedEditor({ accountId, session: view });
@@ -3689,6 +3687,24 @@ function GamePage({
               catalogStatus={deckCatalogStatus}
               onRetryCatalog={retryDeckCatalog}
               onDirtyChange={setSealedDirty}
+              play={{
+                initialCorpBot: corpAiVariant,
+                blocked:
+                  betaAccess.newMatchBlocked ||
+                  betaAccess.aiMatchesFull ||
+                  Boolean(session),
+                busy: matchEntryPending !== null,
+                onStart: (view, bot) => {
+                  void createSealedMatch(view, bot, (code) =>
+                    setNotice(sealedT(sealedStartErrorKey(code))),
+                  ).then((started) => {
+                    if (started) {
+                      setSealedDirty(false);
+                      setSealedEditor(undefined);
+                    }
+                  });
+                },
+              }}
               onSessionChange={(view) =>
                 setSealedEditor((previous) =>
                   previous &&
