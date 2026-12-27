@@ -64,16 +64,20 @@ Die französische Argus-Fassung bleibt erhalten.
 
 ### Französischer Titelsatz
 
-Die [Rohlinge](../ui-designsets/french-card-shells/) der sechs Sets
-enthalten alle Felder außer dem Titel. Ihre Manifeste beschreiben den
-Zwischenstand. Für die aktive Fassung führen die Bildmanifeste unter
+Die französischen Rohlinge enthalten alle Felder außer dem Titel. Die
+[sieben Manifeste](../ui-designsets/french-card-shells/) der sechs Sets
+binden die Originalmotive und beschreiben den damaligen Zwischenstand.
+Die WebP-Rohlinge entstehen im lokalen Entwurf unter
+`output/card-asset-draft/docs/ui-designsets/french-card-shells/`.
+Ein neuer Satz kann vom archivierten Bild abweichen. Für die aktive
+Fassung führen die Bildmanifeste unter
 `data/card-assets/`. Die fünf Ausschnitte im Wartungsfenster sind mit
 [Quellhash und Koordinaten](../ui-designsets/french-card-shells/maintenance-window/crop-provenance.json)
 belegt. Für alle 976 Karten führen die französischen Titel und Regeln in
 `text.localizations.fr` der jeweiligen CardSpec. Die 975 Rohlinge lassen
 die bereits gesetzte französische Argus-Karte (MW-C11) aus. Für deren separaten
-Neusatz führt `french-card-shells/maintenance-window-argus/` den zusätzlichen
-Rohling. Die Modi `--render-argus`, `--check-argus` und `--finish-argus`
+Neusatz führt `french-card-shells/maintenance-window-argus/` ein eigenes
+Manifest. Die Modi `--render-argus`, `--check-argus` und `--finish-argus`
 binden die Illustration und die französische Fassung ausschließlich von Argus.
 Die französischen Webkataloge für Originalset, Classic und Proteus spiegeln
 die 582 Regeltexte dieser Sets. `additional.fr.json` und die ergänzenden
@@ -100,10 +104,12 @@ Pixelzeilen der jeweiligen bisherigen Vollkarte mit Titel und Motiv unverändert
 übernehmen. Den unteren Teil ab Zeile 610 (nullbasiert) aus dem neuen Satz
 mit Untertyp, Regeltext und Punkten übernehmen und verlustfrei kodieren.
 
-1. Mit `node --import tsx scripts/render-french-card-shells.mjs <set> --check`
-   die Zuordnungen, Quellen, Bildmaße und Prüfsummen kontrollieren.
-   Der Setname entspricht dem Verzeichnisnamen.
-2. Mit `--finish` anstelle von `--check` jeweils ein Set lokal setzen.
+1. Im vorbereiteten Entwurf mit
+   `node --import tsx scripts/render-french-card-shells.mjs <set> --render`
+   die Rohlinge erzeugen. Der Setname entspricht dem Verzeichnisnamen.
+   Für Argus `maintenance-window --render-argus` verwenden.
+2. Mit `--check` die Zuordnungen, Quellen, Bildmaße und Prüfsummen
+   kontrollieren. Danach mit `--finish` jeweils ein Set lokal setzen.
    Die drei historischen Sets teilen sich Bildmanifeste und werden nacheinander
    verarbeitet. Der Renderer berücksichtigt beim Einpassen auch den rechten
    Überhang des letzten Zeichens und prüft die tatsächlichen Impact-Glyphen. Lange

@@ -38,7 +38,12 @@ Nach Schritt 10 blieben 4.195 weitere Rasterdateien in Git. Davon wurden
 anschließend 2.631 ersetzte Vollkarten ohne aktuelle Verweise aus dem
 aktuellen Bestand entfernt. Diese Fassungen sind im früheren Git-Stand
 und im geprüften Archiv `outputs.zip` der ersten OneDrive-Sicherung
-enthalten. Die übrigen 1.564 Rasterdateien blieben unverändert.
+enthalten. Anschließend wurden die 976 französischen Titelrohlinge aus
+dem aktuellen Git-Bestand entfernt. Das Archiv `design-lf.zip` derselben
+Sicherung enthält die damaligen WebP-Dateien. Die sieben französischen
+Manifeste bleiben für den Bezug der Originalmotive in Git. Unter den
+588 verbliebenen Rasterdateien sind alle 279 historischen Galeriebilder.
+
 Die lokale Pfadliste aus Schritt 9 gilt nur für die damalige Umstellung.
 Eine spätere Bereinigung erfordert ein neues Inventar, eine unabhängige
 Wiederherstellungsprobe, den Abgleich aller betroffenen Worktrees und

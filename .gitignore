@@ -60,6 +60,7 @@ data/card-assets/localized/de/art/*.png
 data/card-assets/*/art/*.png
 !data/card-assets/set-covers/art/*.png
 data/card-assets/french-card-shells/maintenance-window/art/*.png
+docs/ui-designsets/french-card-shells/*/*-fr-sans-titre.webp
 docs/ui-designsets/maintenance-window-studio/art/*.png
 tmp*/
 *.log
