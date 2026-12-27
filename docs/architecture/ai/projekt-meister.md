@@ -1,18 +1,53 @@
-# Projekt Meister – Bessere Entscheidungen für die Corp-KI
+# Projekt Meister – Bessere Entscheidungen für die Corp-Bots
 
 Stand 27.12.2026 · Führender Projektplan · Ausgangsstand `073a5fd7fd`
 
 ## Arbeitsstand
 
+**Vorrang für [Fehler in den gemeinsamen Planmodulen](#fehler-in-gemeinsamen-planmodulen).**
+Die Prüfung und Überarbeitung von `corp.economy` läuft in einem
+eigenen Auftrag. Für die übrigen neun Module gibt es einen gemeinsamen
+[Prüfauftrag mit Reihenfolge und Gegenproben](meister-modulpruefung.md).
+Für Meister haben belegte Fehler bei Angeboten, Kosten und Auftragsbindung
+Vorrang vor einer Verfeinerung der Wechselregel. Die bisherigen Fälle
+bleiben als Gegenproben erhalten. Betroffene Vergleiche nach einer
+Übernahme auf dem korrigierten Stand wiederholen.
+
+**Bezeichnungen.** Die beiden regelbasierten Spieler heißen **Oldboy Bot**
+und **Maestro Bot**. H bezeichnet die untersuchte Variante des Maestro
+Bots. In Messreihen stehen dafür auch die Kurzformen Oldboy und H. Im
+Projekt Meister ist die Bezeichnung KI für neuronale Netze vorgesehen.
+Technische Kennungen und die eingereichten Vorlagen behalten ihre Namen.
+
+**[Ortsprobe 3/138](#ortsprobe-3138).** Der Maestro
+Bot verlor mit dem bisherigen Einbauort 6 zu 7, mit dem neuen Ort
+3 zu 8. Nur die erste Wahl wurde geändert. Die untersuchte *Wall of Ice*
+blieb beide Male inaktiv. Eine zweite Kopie stoppte im Gegenlauf einen
+Run.
+
+**[Finanzierung von Corporate War](#finanzierung-und-planwechsel-in-3213).**
+Bei 213 waren zwei Wege zur Auszahlung bereits im Angebot. Der Einbau
+in r1 und zusätzliches Grundgeld führten nach der Wertung zu 24 bzw.
+25 Credits. Die ursprüngliche Wahl ließ die Corp mit null Credits
+zurück. Warten bei 228 führte zum sofortigen Verlust der Partie.
+
+**[Planwechsel bei finanzierten Vorhaben](#finanzierung-und-planwechsel-in-3213).**
+Die Prüfung von 27 Zugenden in vier Entscheidungen ist abgeschlossen.
+Die getrennte Rechnung für mehrere Agenden lässt bei 213 zwei Wege
+gleichauf vorn liegen. Die vorgeschlagene Wechselregel würde dort
+den Direkteinbau wählen und in den drei weiteren Entscheidungen die
+Vorauswahl erhalten. Ein privater Versuch mit weiteren Stellungen ist
+vorgeschlagen. Die Gewichte und die produktive Wahl bleiben unverändert.
+
 **Entscheidung nach [Schritt 10](#10--gemeinsame-entscheidung).**
-Oldboy bleibt die Voreinstellung. Maestro H behält seine bisherige Wahl.
+Oldboy Bot bleibt die Voreinstellung. Maestro Bot behält in Variante H seine bisherige Wahl.
 Der [frühere Agendaeinbau](meister-agendaangebote.md#84--früherer-einbau-in-der-privaten-h-variante-d1a)
 erreichte zweimal zusätzlich den Vergleich. In beiden Fällen unterlag er.
 Der [Vergleich von Handlungen](meister-gegenwege.md) funktioniert für
 freie Wechsel. In zehn gültigen Paaren aus vier Ursprüngen brachte das
 Beibehalten der Vorauswahl einen zusätzlichen Sieg und eine zusätzliche
 Niederlage. Die Daten reichen weder für eine Änderung der Spielweise noch
-für das Training eines Bewerters. Für die nächste Gegenprobe eignen sich
+für das Training eines Bewerters. Die anschließende Ortsprobe prüfte
 zwei gleich bewertete Einbauorte für dasselbe ICE.
 
 **Zwischenentscheidung nach B2.** Oldboy bleibt die Voreinstellung,
@@ -253,16 +288,25 @@ Bei Start 5 fiel eine Umordnung wegen der früheren Runner-Sicht aus.
 Die nächste blieb ungespielt. Ein neuer Bewerter fehlt, daher bleiben
 auch die zwei Vergleiche mit neuer Bewertung offen.
 
-**Kleinste Anschlussprobe.** In der Vorprobe 3/138 sind Grundgeld und
-beide Einbauorte für dasselbe ICE gleich bewertet.
-Die bisherige Aufzeichnung setzt einen Wechsel von H voraus und
-übersieht damit solche Gleichstände. Zuerst dieses Fenster für
-beide Ortsbindungen mit unveränderten Angeboten wiederherstellen.
-Das tatsächliche Ende des Corp-Zugs, die 13 Credits für Rez und
-die weitere Verwendung des Forts getrennt beobachten. Die
-[engere Auswahl](meister-gegenwege.md#95--entscheidung-zum-linearen-bewerter) beschreibt die Grenzen.
-Diese Entwicklungsprobe kann die Messmethode prüfen. Die Stellungen
-für einen späteren Leistungsvergleich müssen frisch sein.
+**[Anschlussprobe 3/138](#ortsprobe-3138) abgeschlossen.**
+Der private Aufzeichner kann jetzt eine andere gleich bewertete
+Ortsbindung erproben. Grundgeld bleibt im Vergleich. Bei gleichem
+Angebot kann die anschließende freie Planung unterschiedliche
+Aktivierungskosten auslösen. In einem Verlauf brachte *Corporate War*
+die Auszahlung von zwölf Credits, im anderen fehlte ein Credit für
+die Auszahlung und die Corp verlor das gesamte Guthaben. Ein Paar
+rechtfertigt keine allgemeine Ortspräferenz.
+
+**Prüfauftrag für einen Versuch zum [Planwechsel](#finanzierung-und-planwechsel-in-3213).**
+Die getrennte Rechnung je Agenda und die zusätzliche Wechselprüfung
+einzeln beurteilen. Prüfen, ob mehrere Wege dieselben Klicks, denselben
+Schutz oder dieselbe Auszahlung mehrfach beanspruchen. Ist ein Wechsel
+schon nach dem ersten Schritt vorteilhaft oder setzt er eine ungebundene
+Fortsetzung voraus? Bei 6/4 die tatsächlich ausgeführte Folge mit der
+bepreisten vergleichen. Bei 7/264 den Nettoertrag und die verbleibende
+Zeit getrennt prüfen. Dringende Sicherung, sofortiger Sieg und berechtigte
+Umwidmung bleiben möglich. Der Reviewer prüft außerdem, welche guten
+Wechsel das vorsichtige Verfahren verpasst.
 
 **First Blood.** Die [Übergabe aus FB-14](../deck-library/first-blood-fb-14-deckwissen.md)
 bestätigt die Zuständigkeit. Listenwissen liefert weder den tatsächlichen
@@ -335,9 +379,9 @@ ist [Vapor Ops](#vapor-ops-als-referenzfall-für-die-vorschau).
 
 **Zuständigkeit.** [First Blood, Phase 2](../deck-library/projekt-first-blood-phase-2.md)
 liefert belegte Informationen aus der eigenen Liste. FB-10 und FB-11
-prüfen ihre Nutzbarkeit für die jeweilige KI. Bei der Korp untersuchen
+prüfen ihre Nutzbarkeit für den jeweiligen Bot. Bei der Korp untersuchen
 die bestehenden Planmodule und Meister die Zulassung und Finanzierung
-von Angeboten, Vorschau, Bewertung und freie Wahl. Die Runner-KI
+von Angeboten, Vorschau, Bewertung und freie Wahl. Der Runner-Bot
 verantwortet diese Fragen für ihre Seite. Stellungsprognose und Training
 der Korp gehören zu Meister.
 
@@ -353,6 +397,35 @@ Genügt die Neuberechnung, entfällt zusätzlicher Speicher. Andernfalls
 das Zwischenziel ausschließlich in der bestehenden Kampagnenplanung führen.
 
 ## Modulprüfung und Reviewauftrag
+
+Für die [Einzelprüfungen der neun weiteren Corp-Module](meister-modulpruefung.md)
+zuerst Wertung und Verteidigung an derselben Stellung untersuchen. Für
+jedes Modul getrennt festhalten, welche Wege die Bots erreichen, welche
+Aktion die Engine ausführt und welche Berechnungen mehrere Module teilen
+könnten. Die folgenden Fragen gelten auch für die spätere Prüfung der
+Korrekturen am Diff.
+
+**Abgleich mit dem Wirtschaftsmodul.** Der Prüfbericht im separaten
+Worktree `corp-economy-pruefung` (Dokumentationsstand `0404158d796`,
+Prüfbasis `83934ebca4e`) betrifft insbesondere A8 und die freie Wahl.
+Die Korrektur bleibt bei diesem Auftrag. Für die spätere Abnahme durch
+Meister sind drei Fragen entscheidend.
+
+- Erreichen Grundgeld und Helix R-4 mit dem richtigen Nettozufluss
+  und demselben Operationszweck die Auswahl? Ohne Pfändung ergeben sich
+  bei sonst gleicher Folge neun oder elf Credits. Mit Pfändung die
+  Ausführbarkeit der Operation und die verbleibende Hand getrennt prüfen.
+- Bleiben zwei einzeln zulässige ICE-Verkäufe auch bei vertauschter
+  Angebotsreihenfolge sichtbar? Nach einem Verkauf den Schutz neu prüfen.
+  Bei identischem Geldklick Empfänger, wirksame Priorität und tatsächlich
+  erreichten Teilbetrag bis zum Folgeauftrag verfolgen.
+- Welcher Unterschied bleibt beim Maestro Bot nach der gemeinsamen
+  Korrektur übrig? Die [Liquiditätsbewertung](../../../packages/ai/src/simulation/corp-linear-comparison.ts#L80)
+  und die [Wahl bei Gleichstand](../../../packages/ai/src/simulation/corp-plan-ranking.ts#L162)
+  getrennt vom Angebot prüfen. Den Helix-Fall und den
+  [Planwechsel bei Corporate War](#finanzierung-und-planwechsel-in-3213) danach erneut
+  einordnen. Mehr frei verfügbare Credits belegen nur dann einen eindeutig
+  besseren Weg, wenn alle anderen relevanten Folgen gleich sind.
 
 **A0.0.** Zuerst die Handplanung, Wertung und Verteidigung entlang einer
 konkreten Agendaentscheidung verfolgen. Wer ermittelt den Schutz von HQ
@@ -392,6 +465,28 @@ allein für die Diagnose.
 derzeit nur im freien Corp-Fenster. Gemeinsame Schnittstellen für Fakten,
 Vorschau und Bindung offenhalten. Runner-Angebote, Pflichten und Bewertungen
 vor einer eigenen Maestro-Variante gesondert untersuchen.
+
+### Ortsprobe 3/138
+
+Für den letzten Klick stehen bei 14 Credits drei gleich bewertete Wege
+offen. Der Einbau derselben *Wall of Ice* kostet vor dem bestehenden
+Fort r1 einen Credit, vor dem neuen Fort r2 keinen. Grundgeld führt zu 15 Credits.
+Beide ICE-Kopien sind bereits in HQ. Bei der Gegenprobe den Einbauort
+der ersten Kopie, den späteren Einsatz der zweiten und die tatsächlich
+bezahlten Aktivierungen auseinanderhalten. Die Einzelheiten stehen im
+Meister-Worktree unter `docs/architecture/ai/meister-gegenwege.md`,
+Abschnitt „Ortsprobe 3/138“ auf Stand `d3b53cd9452`.
+
+### Finanzierung und Planwechsel in 3/213
+
+Bei 15 Credits konkurrieren der Einbau von *Corporate War* in r1,
+Grundgeld und *Filter* vor r2. Der Direkteinbau und Grundgeld liegen
+in der nachträglichen Rechnung gleichauf. Nur beim Direkteinbau bleibt
+die Auszahlung in beiden geprüften Fortsetzungen erreichbar. In den gespielten
+Gegenproben blieben nach der Wertung beim Direkteinbau 24 Credits und
+ein Klick, beim Geldweg 25 Credits und kein Klick. Die Gegenrechnung
+und der vorgeschlagene Versuch stehen im Meister-Worktree unter
+`docs/architecture/ai/meister-planwechsel.md` auf Stand `d3b53cd9452`.
 
 ### Prüfaufträge zu First Blood
 
@@ -483,7 +578,7 @@ dürfen weder die Vorschau zu Trojan Horse noch der Ablehnungsgrund bei
 Scorched Earth verraten, ob beim Runner 190 oder 198 verdeckt liegt.
 Die [Engine-Prüfung](../../../packages/engine/src/game/view/corp-forecast-twins.test.ts)
 vergleicht auch Zugende, Maestro und die echte Runner-Wahl. Der
-[KI-Test](../../../packages/ai/src/runtime/ai-decision-input-hidden-state.native.test.ts)
+[Bot-Test](../../../packages/ai/src/runtime/ai-decision-input-hidden-state.native.test.ts)
 vergleicht die vollständigen Eingaben samt Planungsfingerabdruck.
 Für Lern- und Bestätigungsnachweise nur Daten verwenden, die diese Grenze
 einhalten. Keine B2-Runnerliste enthielt eine der beiden Karten. Der
@@ -894,7 +989,7 @@ und Verteidigungsvarianten auf `main` sind darin nicht enthalten.
 Start 37. In Entscheidung 129 zog die Corp über einen anderen Auftrag.
 In Entscheidung 142 entfiel für die Gegenprobe allein die HQ-Sperre
 über [die vorhandene Suchfunktion](../../../packages/ai/src/corp/hand-management/agenda-search.ts#L65).
-Die 142 früheren Befehle und die KI-Eingabe stimmten überein. Beide
+Die 142 früheren Befehle und die Bot-Eingabe stimmten überein. Beide
 Verfahren wählten jetzt Ziehen statt eines Credits und spielten danach
 frei weiter. Die Corp verlor jeweils mit 0 zu 8 statt mit 3 zu 10 Punkten.
 Beide Replays bestätigen dieselben 264 Befehle. Die Sperre änderte diese
@@ -1228,11 +1323,11 @@ Schlussprüfung 3.900 Partien.
    auf Grundlage des Vergleichs mit Oldboy.
 
 **Warum der Gegner zählt.** In der [gemeinsamen Auswertung mit First Blood](../deck-library/projekt-first-blood.md#schlechte-publicity-im-decklabor)
-gewann die Corp 42,3 % von 17.499 KI-Partien. Ohne die sechs Runner-Listen
+gewann die Corp 42,3 % von 17.499 Bot-Partien. Ohne die sechs Runner-Listen
 mit besonders vielen Faked Hit lag der Anteil bei 37,8 %. Schon die
 Zusammensetzung der Stichprobe verschiebt den Wert um 4,5 Prozentpunkte.
-Deshalb die Vergleiche paaren und die zusätzliche Prüfung gegen eine
-verbesserte Runner-KI gesondert berichten.
+Deshalb die Vergleiche paaren und die zusätzliche Prüfung gegen einen
+verbesserten Runner-Bot gesondert berichten.
 
 Bei 80 vollständigen Paaren entspricht ein zusätzlicher Sieg 1,25
 Prozentpunkten. Ein einzelner Siegerwechsel genügt für eine Übernahme
@@ -1372,7 +1467,7 @@ ist eine strategische Entscheidung. Diese Abwägung wird nur in Maestro erprobt.
   die Folgen einer zusätzlichen zulässigen Wahl zusammen bewerten.
 - **Mehrwert von Deckwissen.** Die nachträgliche Auswertung mit FB-03
   ergab Phasenhinweise für zwei der acht Corp-Listen aus B2 und keine
-  der vier Runner-Listen. Die KI nutzte diese Hinweise nicht. Alle fünf
+  der vier Runner-Listen. Der Bot nutzte diese Hinweise nicht. Alle fünf
   Siegerwechsel lagen außerhalb dieser beiden Corp-Listen. Bei C7 und C8
   verloren beide Verfahren alle 19 vollständigen Paare. In 15 blieben
   beide ohne Punkt. Deckstärke, Paarung und gemeinsamer Planungsfehler
