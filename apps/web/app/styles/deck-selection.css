@@ -657,6 +657,18 @@
 .standardDeckGuidePanel:has(.standardDeckGuidePurpose) {
   box-sizing: border-box;
 }
+.deckAdvice {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding: 8px 12px;
+  border-inline-start: 3px solid var(--danger);
+}
+.deckAdvice p {
+  margin: 0 0 4px;
+}
+.deckAdvice summary {
+  cursor: pointer;
+}
 .standardDeckGuidePurpose {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);

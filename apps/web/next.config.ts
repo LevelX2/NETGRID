@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import path from "node:path";
 import type { NextConfig } from "next";
 import shellImages from "./lib/shell-images.json";
+import { reviewedPlayingSoftware } from "./lib/first-blood-build";
 
 function gitValue(args: string[], fallback: string): string {
   try {
@@ -65,6 +66,7 @@ const nextConfig: NextConfig = {
     "@netgrid/runtime-data",
   ],
   env: {
+    NETGRID_FIRST_BLOOD_SOFTWARE: reviewedPlayingSoftware(repositoryRoot),
     NEXT_PUBLIC_NETGRID_BUILD_NUMBER: gitValue(
       ["rev-list", "--count", "HEAD"],
       "lokal",

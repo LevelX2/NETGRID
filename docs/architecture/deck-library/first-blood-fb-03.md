@@ -6,7 +6,8 @@ Stand 27.12.2026 · Kartenfakten `fb02-facts-v4` · Auswertung `fb03-paths-v4`
 Die Auswertung ermittelt für Runner und Korp die ersten sechs Bereiche
 des Befunds. Der [Markertransfer](projekt-first-blood.md#korrektur-vor-fb-04)
 ist seit `fb03-paths-v5` korrigiert. [FB-04](first-blood-fb-04.md)
-bewertet die vorhandenen KI-Nachweise. Die Anzeige folgt in FB-05.
+bewertet die vorhandenen KI-Nachweise. [FB-05](first-blood-fb-05.md)
+zeigt die erkannten Siegwege und belegten KI-Einschränkungen an.
 
 ## Was aus der Liste hervorgeht
 

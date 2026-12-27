@@ -1797,6 +1797,22 @@
     }
   },
   "Decks": {
+    "advice": {
+      "analysis": "Identified plan",
+      "draft": "Draft plan · Incomplete list",
+      "runner": "Runner AI",
+      "oldboy": "OldBoy",
+      "maestro": "Maestro",
+      "ifAssigned": "If {name} plays this deck",
+      "pair": "AI {pair} · {name}",
+      "missedHit": "The AI can miss an immediate win with Faked Hit. In testing, the Corp had six points of Bad Publicity and no response. The Runner had five credits and one click. Setup over multiple turns is untested.",
+      "setup": "The AI missed a setup step in a tested position.",
+      "transition": "The AI missed the transition to the finish in a tested position.",
+      "finish": "The AI missed the finish in a tested position.",
+      "pivot": "The AI missed an alternative in a tested position.",
+      "secondary": "Secondary strategy",
+      "unavailable": "AI support could not be checked."
+    },
     "purpose": {
       "filter": "Filter by deck class",
       "all": "All classes",

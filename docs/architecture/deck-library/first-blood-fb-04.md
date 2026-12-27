@@ -7,8 +7,8 @@ belegt. Für Express Shutdown ist die Ausführung einer vorbereiteten
 Schadensfolge belegt. Bei beiden bleibt offen, ob die jeweilige KI den
 gesamten Weg selbst aufbauen und gegen Störungen verfolgen kann.
 [FB-04](projekt-first-blood.md#was-fb-04-bis-fb-06-liefern-müssen)
-schließt die Zuordnung der vorhandenen Belege ab. Die Anzeige folgt in
-FB-05, die unabhängige Abnahme in FB-06.
+schließt die Zuordnung der vorhandenen Belege ab. [FB-05](first-blood-fb-05.md)
+nutzt diese Belege in der Deckauswahl. Die unabhängige Abnahme folgt in FB-06.
 
 ## Reichweite der Entscheidungen
 

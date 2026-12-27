@@ -3469,6 +3469,8 @@ function GamePage({
                   aiDeckPolicyUsesPrimaryDeckSlots={
                     aiDeckPolicyUsesPrimaryDeckSlots
                   }
+                  agendaPointsToWin={effectiveAgendaTarget}
+                  savedFingerprints={savedDeckFingerprints}
                   standardDeckCatalogState={standardDeckCatalogState}
                   standardDeckCatalogBlocksStart={
                     standardDeckCatalogBlocksStart

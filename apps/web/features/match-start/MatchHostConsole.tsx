@@ -39,6 +39,8 @@ import { MatchStartChoiceSections } from "./MatchStartChoiceSections";
 import { StandardDeckCatalogStatus } from "./StandardDeckCatalogStatus";
 import { usesSecondaryDeckSelection } from "./deck-selection-payload";
 import { primaryDeckNeedsAi } from "./ai-deck-selection";
+import { DeckAdvice } from "./DeckAdvice";
+import type { AdviceContext } from "./first-blood-selection";
 import type { DeckSlotSelection } from "../decks/deck-slot-selection";
 import type { AccountMatchStartDeckSelection } from "../account/account-match-start-preferences-client";
 import type { TraceRulesProfile } from "@netgrid/shared";
@@ -56,17 +58,12 @@ type DeckSlotSource = "snapshot" | "local" | "random_standard";
 // The spread keeps this Firefox-only attribute outside React's button typings.
 const FIREFOX_DISABLED_STATE_RESET_PROPS = { autoComplete: "off" } as const;
 
-type MatchStartLocalDeck = {
-  deckId: string;
-  name: string;
-  formatReports?: import("@netgrid/decks").DeckFormatReport[];
-  side: "runner" | "corp";
-};
-
 export function MatchHostConsole({
   entryPending,
   deckSelectionInvalid,
   decksLoaded,
+  savedFingerprints,
+  agendaPointsToWin,
   playAccessBlocked,
   aiMatchesFull = false,
   aiVsAiOpen = true,
@@ -174,7 +171,9 @@ export function MatchHostConsole({
   aiDeckPolicyUsesPrimaryDeckSlots: boolean;
   runnerSnapshots: DeckSlotSnapshot[];
   corpSnapshots: DeckSlotSnapshot[];
-  localDecks: MatchStartLocalDeck[];
+  localDecks: AdviceContext["localDecks"];
+  savedFingerprints: AdviceContext["savedFingerprints"];
+  agendaPointsToWin: number;
   standardDeckCatalogState: StandardDeckCatalogState;
   standardDeckCatalogBlocksStart: boolean;
   runnerDeckSource: DeckSlotSource;
@@ -441,6 +440,37 @@ export function MatchHostConsole({
           {isAiVsAiSeries && <> · {t("aiSeriesSeats")}</>}
         </p>
       ) : null}
+      {decksLoaded && !standardDeckCatalogBlocksStart && hasAiOpponent && (
+        <DeckAdvice
+          playMode={playMode}
+          matchFormat={matchFormat}
+          aiDeckPolicy={aiDeckPolicy}
+          humanSide={humanAiSideSelection}
+          corpAiVariant={corpAiVariant}
+          rules={{
+            format: rulesFormatId,
+            pool: matchCardPool,
+            traceRules: traceRulesProfile,
+            agendaPointsToWin,
+          }}
+          primary={{
+            runner: {
+              source: runnerDeckSource,
+              selectedSnapshotId: selectedRunnerSnapshotId,
+              selectedLocalDeckId: selectedRunnerLocalDeckId,
+            },
+            corp: {
+              source: corpDeckSource,
+              selectedSnapshotId: selectedCorpSnapshotId,
+              selectedLocalDeckId: selectedCorpLocalDeckId,
+            },
+          }}
+          secondary={secondaryDeckSlots}
+          snapshots={{ runner: runnerSnapshots, corp: corpSnapshots }}
+          localDecks={localDecks}
+          savedFingerprints={savedFingerprints}
+        />
+      )}
       {aiMatchesFull && !isHumanVsHuman && (
         <p className="matchStartNote" role="status">
           {t("aiMatchesFull")}

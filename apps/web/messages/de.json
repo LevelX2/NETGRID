@@ -1797,6 +1797,22 @@
     }
   },
   "Decks": {
+    "advice": {
+      "analysis": "Erkannter Spielplan",
+      "draft": "Spielplan im Entwurf · Liste unvollständig",
+      "runner": "Runner-KI",
+      "oldboy": "OldBoy",
+      "maestro": "Maestro",
+      "ifAssigned": "Falls {name} dieses Deck spielt",
+      "pair": "KI {pair} · {name}",
+      "missedHit": "Die KI kann den Sofortsieg mit Faked Hit übersehen. Im Test hatte die Korp sechs Punkte Schlechte Publicity und keine Abwehr. Der Runner hatte fünf Credits und einen Klick. Der Aufbau über mehrere Züge ist ungeprüft.",
+      "setup": "Die KI hat in einer geprüften Stellung den Aufbau verpasst.",
+      "transition": "Die KI hat in einer geprüften Stellung den Wechsel zum Abschluss verpasst.",
+      "finish": "Die KI hat in einer geprüften Stellung den Abschluss verpasst.",
+      "pivot": "Die KI hat in einer geprüften Stellung den Ausweichplan verpasst.",
+      "secondary": "Nebenstrategie",
+      "unavailable": "Die KI-Unterstützung konnte nicht geprüft werden."
+    },
     "purpose": {
       "filter": "Deckklasse filtern",
       "all": "Alle Klassen",

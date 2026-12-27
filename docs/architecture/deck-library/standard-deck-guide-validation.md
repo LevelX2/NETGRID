@@ -54,8 +54,8 @@ deren Anzahl und Kartennamen, sofern die Anleitung sie als Schlüsselkarte
 führt. Bei TRQ 14 sind das zwölf Faked Hit. Die Möglichkeit, Punkte ohne
 Run zu erzielen, gilt für diesen Weg. Sie sagt nichts darüber aus, ob der
 Runner die Kosten und den Schaden der ganzen Folge tragen kann. Die
-[KI-Hinweise für die konkrete Partie](projekt-first-blood.md#hinweis-vor-dem-ki-spiel)
-sind ein eigener Schritt in FB-05.
+[KI-Hinweise für die konkrete Partie](first-blood-fb-05.md)
+stehen in der Deckauswahl vor dem Startknopf.
 
 ## Pflege-Gate
 

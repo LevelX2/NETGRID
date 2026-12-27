@@ -4,7 +4,7 @@ import {
   resolveStandardDeckGuideContent,
   type StandardDeckGuideEntry,
 } from "@netgrid/decks";
-import { BAD_PUBLICITY_LOSS_THRESHOLD } from "@netgrid/shared";
+import { DeckPlanRows } from "./DeckPlanRows";
 import { BookOpen, Eye, X } from "lucide-react";
 import { useId, useLayoutEffect, useRef, type ReactNode } from "react";
 import { standardDeckName } from "../../i18n/standard-deck-names";
@@ -60,17 +60,6 @@ export function StandardDeckGuideDialog({
   const resolvedGuide = resolveStandardDeckGuideContent(guide, locale);
   const content = resolvedGuide.content;
   const plan = standardDeckPlan(guide, side);
-  const planLabel = () => {
-    if (plan?.identification === "competing")
-      return purposeT(
-        plan.conditional ? "plan.conditionalChoices" : "plan.competing",
-      );
-    return purposeT(plan?.conditional ? "plan.conditional" : "plan.distinct");
-  };
-  const direct = plan?.directSource;
-  const keyCard = content.keyCards.find(
-    (card) => card.cardId === direct?.cardId,
-  );
   const guideText = (text: string): ReactNode => {
     if (!text.includes("{")) return text;
     return text.split(/(\{[^{}]*\})/g).map((part, index) => {
@@ -183,33 +172,7 @@ export function StandardDeckGuideDialog({
                   </dd>
                 </>
               )}
-              {plan && (
-                <>
-                  <dt>{planLabel()}</dt>
-                  <dd>
-                    {plan.identification === "open" && purposeT("plan.open")}
-                    {plan.goals.map(({ goal, methods }) => (
-                      <div key={goal}>
-                        <strong>
-                          {goal === "bad_publicity"
-                            ? purposeT("plan.goals.bad_publicity", {
-                                points: BAD_PUBLICITY_LOSS_THRESHOLD,
-                              })
-                            : purposeT(`plan.goals.${goal}`)}
-                        </strong>
-                        {" · "}
-                        {methods
-                          .map((method) => purposeT(`plan.methods.${method}`))
-                          .join(" · ")}
-                        {goal === "bad_publicity" &&
-                          direct &&
-                          keyCard &&
-                          ` (${direct.copies} × ${displayText(keyCard.cardId, keyCard.title).title})`}
-                      </div>
-                    ))}
-                  </dd>
-                </>
-              )}
+              {plan && <DeckPlanRows plan={plan} keyCards={content.keyCards} />}
               {purpose && (
                 <>
                   {purpose.strategies.length > 0 && (

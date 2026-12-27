@@ -1797,6 +1797,22 @@
     }
   },
   "Decks": {
+    "advice": {
+      "analysis": "Plan identifié",
+      "draft": "Plan provisoire · Liste incomplète",
+      "runner": "IA Runner",
+      "oldboy": "OldBoy",
+      "maestro": "Maestro",
+      "ifAssigned": "Si {name} joue ce deck",
+      "pair": "IA {pair} · {name}",
+      "missedHit": "L’IA peut manquer une victoire immédiate avec Faked Hit. Lors du test, la Corpo avait six points de mauvaise publicité et aucune riposte. Le Runner avait cinq crédits et un clic. La préparation sur plusieurs tours reste à tester.",
+      "setup": "Dans une situation testée, l’IA a manqué une étape de préparation.",
+      "transition": "Dans une situation testée, l’IA a manqué le moment de conclure.",
+      "finish": "Dans une situation testée, l’IA a manqué la victoire.",
+      "pivot": "Dans une situation testée, l’IA a manqué une solution de repli.",
+      "secondary": "Stratégie secondaire",
+      "unavailable": "Impossible de vérifier la prise en charge par l’IA."
+    },
     "purpose": {
       "filter": "Filtrer par classe de deck",
       "all": "Toutes les classes",

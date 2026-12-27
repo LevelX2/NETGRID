@@ -17,30 +17,7 @@ const guideFile = new URL(
 );
 const guideRows: string[] = [];
 
-// Only the leading paths of public standard lists belong in the guide.
-// In particular, competing goals can *all* be conditional.
-function guidePlan(facts: EditorFacts) {
-  const { strategy } = deriveFirstBloodPaths(facts);
-  const paths = strategy.paths.filter(
-    (p) => p.position === "primary" || p.position === "candidate",
-  );
-  const goals = [...new Set(paths.map((p) => p.goal))].map((goal) => ({
-    goal,
-    methods: paths
-      .filter((p) => p.goal === goal)
-      .map((p) => p.id.replace(".", "_")),
-  }));
-  const direct = paths.find((p) => p.id === "runner.direct_publicity");
-  return {
-    side: facts.side,
-    identification: strategy.identification,
-    conditional: paths.some((p) => p.signal === "conditional_route"),
-    goals,
-    ...(direct?.sourceIds.length === 1
-      ? { directSource: { cardId: direct.sourceIds[0], copies: direct.copies } }
-      : {}),
-  };
-}
+import { guidePlan } from "../apps/web/app/api/decks/strategy-profile/first-blood-plan";
 
 const profiles: Record<string, EditorFacts> = {};
 let active = 0;
