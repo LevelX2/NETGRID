@@ -156,6 +156,12 @@ it("quotes only the copies still available after a swap removes the movement bud
   const move = { kind: "move", sourceDefinitionId: 652, sourceRootPosition: 2, creditCost: 2 };
   for (const side of ["corp", "runner"] as const) {
     const [opening, payment, pass] = getPlayerView(closed, side).publicEvents.slice(-3);
+    for (const event of [opening!, payment!, pass!]) {
+      expect(event.publicPayload).not.toHaveProperty("runStartIceSwapSourceDefinitionIds");
+      expect(event.publicPayload).not.toHaveProperty("runStartIceSwapTargetServerLabel");
+      expect(event.publicPayload).not.toHaveProperty("sourceServerLabel");
+      expect(event.publicPayload).not.toHaveProperty("targetServerLabel");
+    }
     expect(opening!.publicPayload.runStartIceMovement?.sources).toEqual([first, second, move]);
     expect(payment!.publicPayload.runStartIceMovement).toEqual({
       serverId: f.targetId, runId: f.state.run!.runId,

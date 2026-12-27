@@ -313,7 +313,7 @@ it.each(["de", "en", "fr"] as const)(
       });
       expect(decline.title).toContain(sourceName);
       expect(decline.title).toContain(targetLabel);
-      expect(decline.title).toMatch(/verzichtet|declined|renoncé/iu);
+      expect(decline.title).toMatch(/verzichtet|declined|refusé/iu);
       expect(declined.corp.credits).toBe(f.state.corp.credits);
       const replacementEvent = getPlayerView(
         replaced.state,

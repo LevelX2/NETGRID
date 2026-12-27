@@ -60,15 +60,10 @@ export function recordRunStartOtherFortIceMoveWindow(
   action.runStartIceMovement = {
     ...action.runStartIceMovement, serverId: server.id, runId: run.runId, sources,
   };
-  const swaps = sources.filter(s => s.kind === "swap");
   action.payload = {
     ...action.payload,
     ...(sources.some(s => s.kind === "move") ? { runStartIceMoveDecision: decision } : {}),
-    ...(swaps.length ? {
-      runStartIceSwapDecision: decision,
-      runStartIceSwapSourceDefinitionIds: [...new Set(swaps.map(s => s.sourceDefinitionId))].join(","),
-      runStartIceSwapTargetServerLabel: server.label,
-    } : {}),
+    ...(sources.some(s => s.kind === "swap") ? { runStartIceSwapDecision: decision } : {}),
   };
 }
 
@@ -348,8 +343,6 @@ export function resolveRunStartOtherFortIceMove(
       ? {
           exchangedDefinitionId: exchanged.definitionId,
           exchangedCardId: exchangedId!,
-          sourceServerLabel: origin.label,
-          targetServerLabel: target.label,
         }
       : {}),
     cardId: sourceId,

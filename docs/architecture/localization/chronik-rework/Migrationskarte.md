@@ -340,9 +340,18 @@ des neuen Fensters. Bei sofortigem Eintritt in Roadblock belegt
 `encounterStrengthRoll` Wurf und tatsächliche Auswirkung. Bei Sheet Pile
 bleiben die Kosten neben der Frage und nach ihrer Beantwortung stehen.
 
-Die Leser für Cross Coupling folgen in 04a.12.4g.3 mit mehreren Kopien,
-frischer Auswahl und Eintritt. Danach die verbliebenen Listen und
-Serverbeschriftungen entfernen. Die unmittelbare Begegnung mit 93 und 703
+**Kreuzkupplung (04a.12.4g.3).** Wie bei Stellwerk folgt der Preis
+aus der Zahlung. Angebot, Tausch und Verzicht nennen die Position des
+Upgrades im Root. Die Namen der beiden gerezzten ICE stehen mit ihrer
+Position vor dem Tausch am jeweiligen Fort. Eine passende Überschrift
+ersetzt nur das angegriffene Fort. Bei mehreren Kopien oder gleichzeitigen
+Angeboten gelten nach Zahlung die neu angebotenen Positionen und Kosten.
+Die zusätzlichen Listen der Definitionen und die Beschriftungen beider
+Forts entfallen. `cross-coupling-chronicle.test.tsx` prüft Rücktausch,
+gemeinsamen Verzicht, letzte Credits, aufeinanderfolgende Verschiebung
+und Tausch sowie die sofortige Begegnung mit 93 und 703.
+
+Die unmittelbare Begegnung mit 93 und 703
 nach bezahltem Atlas und nach einer Siren-Umlenkung gesondert prüfen.
 In beiden Fällen kann die Begegnungsquelle die vorherige Quelle ersetzen.
 Bei 124 auch die Ansage vor einer möglichen Verschiebung prüfen.

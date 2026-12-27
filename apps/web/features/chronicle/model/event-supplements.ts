@@ -1203,53 +1203,34 @@ export function chronicleEventSupplement(
       }),
     );
   }
-  if (p.runStartIceMoveDecision === "offered" ||
-      (p.runStartIceMoveDecision === "declined" &&
-        (p.startOfRunRedirectDecision === "pass" || p.runStartStrengthDecision === "declined"))) {
-    const server = p.runStartIceMovement?.serverId;
+  // A pass declines the entire window. The first refusal supplies the
+  // main title. Later decisions and renewed offers follow in display order.
+  const redirectAt = (server: string) =>
+    (p.startOfRunRedirectWindowOpened === true || p.startOfRunRedirectDecision === "pass") &&
+    p.originalServerId === server;
+  const strengthAt = (server: string) =>
+    p.runStartStrengthDecision !== undefined && p.runStartStrength?.serverId === server;
+  const server = p.runStartIceMovement?.serverId;
+  let movementShown = false;
+  for (const [kind, decision] of [
+    ["move", p.runStartIceMoveDecision], ["swap", p.runStartIceSwapDecision],
+  ] as const) {
+    if (decision !== "offered" && decision !== "declined") continue;
     if (!server) throw Error("chronicle_fort_ice_move_window_missing");
-    const named = namedStartFort(server) ||
-      ((p.startOfRunRedirectWindowOpened === true || p.startOfRunRedirectDecision === "pass") &&
-        p.originalServerId === server) ||
-      (p.runStartStrengthDecision !== undefined && p.runStartStrength?.serverId === server);
-    outcomes.push(runStartMoveWindow(p, name, t, presentation.actorSubject, named).title);
-  }
-  if (
-    s("runStartIceSwapDecision") === "offered" ||
-    (s("runStartIceSwapDecision") === "declined" &&
-      (s("runStartStrengthDecision") === "declined" ||
-        s("runStartIceMoveDecision") === "declined"))
-  ) {
-    const ids = cardDefinitionIdsFromCsv(p.runStartIceSwapSourceDefinitionIds);
-    const sources = ids.map(name),
-      destination = s("runStartIceSwapTargetServerLabel");
-    if (!ids.length || sources.some((source) => !source) || !destination)
-      throw Error("chronicle_fort_ice_swap_window_binding_missing");
-    outcomes.push(
-      t(
-        s("runStartIceSwapDecision") === "offered"
-          ? "details.fortIceSwapOffered"
-          : "details.fortIceSwapDeclined",
-        {
-          subject: presentation.actorSubject,
-          source: sources.join(", "),
-          destination,
-        },
-      ),
-    );
+    const prior = redirectAt(server) || strengthAt(server) || movementShown;
+    if (decision === "offered" || prior)
+      outcomes.push(runStartMoveWindow(
+        p, kind, name, t, presentation.actorSubject, namedStartFort(server) || prior,
+      ).title);
+    movementShown = true;
   }
   const reorderWindow = p.runStartReorderWindow;
   if (reorderWindow) {
     const { serverId } = reorderWindow;
-    const redirect = (p.startOfRunRedirectWindowOpened === true || p.startOfRunRedirectDecision === "pass") &&
-      p.originalServerId === serverId;
-    const strength = p.runStartStrengthDecision !== undefined && p.runStartStrength?.serverId === serverId;
-    const movement = (p.runStartIceMoveDecision !== undefined || p.runStartIceSwapDecision !== undefined) &&
-      p.runStartIceMovement?.serverId === serverId;
-    // A standalone refusal is already the title of the event.
-    if (reorderWindow.decision === "offered" || redirect || strength || movement)
+    const prior = redirectAt(serverId) || strengthAt(serverId) || (movementShown && serverId === server);
+    if (reorderWindow.decision === "offered" || prior)
       outcomes.push(runStartReorderWindow(reorderWindow, name, t, presentation.actorSubject,
-        namedStartFort(serverId) || redirect || strength || movement).title);
+        namedStartFort(serverId) || prior).title);
   }
   if (
     boolean(p, "replacementWindowOpened") === true &&

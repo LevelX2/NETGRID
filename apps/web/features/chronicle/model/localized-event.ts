@@ -1232,6 +1232,8 @@ export function formatSemanticChronicleEvent(
           (titleKey === "event.choiceResolved" &&
             (payload.runStartSelfIceMoved === true ||
               payload.runStartReorderWindow?.decision === "offered" ||
+              payload.runStartIceMoveDecision === "offered" ||
+              payload.runStartIceSwapDecision === "offered" ||
               payload.traceStep === "program_trash" ||
               typeof payload.runTagReceiptRemovalAccepted === "boolean" ||
               (mergedEffects.length > 0 &&

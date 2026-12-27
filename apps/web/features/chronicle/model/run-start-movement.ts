@@ -66,28 +66,48 @@ export function runStartReorderDetail(facts: EventDetailContext): ChronicleDetai
   };
 }
 
+function upgradeTitle(
+  source: string,
+  sourceRootPosition: number,
+  kind: "move" | "swap",
+  t: ChronicleTranslate,
+) {
+  return kind === "swap"
+    ? t("details.namedRootSlot", { card: source, position: sourceRootPosition + 1 })
+    : source;
+}
+
 export function runStartMoveWindow(
   p: PublicEventPayload,
+  kind: "move" | "swap",
   name: (id: CardDefinitionId) => string | undefined,
   t: ChronicleTranslate,
   subject: string,
   grouped: boolean,
 ) {
   const movement = p.runStartIceMovement;
-  const sources = movement?.sources?.filter(source => source.kind === "move");
+  const sources = movement?.sources?.filter(source => source.kind === kind);
   if (!movement || !sources?.length)
     throw Error("chronicle_fort_ice_move_window_missing");
   const destination = chronicleServerLabel(movement.serverId, t);
-  const offered = p.runStartIceMoveDecision === "offered";
-  const key = offered
-    ? grouped ? "groupedFortIceMoveOffered" : "fortIceMoveOffered"
-    : grouped ? "groupedFortIceMoveDeclined" : "fortIceMoveDeclined";
-  const titles = sources.map(({ sourceDefinitionId, creditCost }) => {
-    const source = name(sourceDefinitionId);
-    if (!source) throw Error("chronicle_fort_ice_move_source_missing");
+  const offered = (kind === "move" ? p.runStartIceMoveDecision : p.runStartIceSwapDecision) === "offered";
+  const titles = sources.map(({ sourceDefinitionId, sourceRootPosition, creditCost }, index) => {
+    const title = name(sourceDefinitionId);
+    if (!title) throw Error("chronicle_fort_ice_move_source_missing");
+    const source = upgradeTitle(title, sourceRootPosition, kind, t);
+    const named = grouped || index > 0;
+    const key = kind === "move"
+      ? offered
+        ? named ? "groupedFortIceMoveOffered" : "fortIceMoveOffered"
+        : named ? "groupedFortIceMoveDeclined" : "fortIceMoveDeclined"
+      : offered
+        ? named ? "groupedFortIceSwapOffered" : "fortIceSwapOffered"
+        : named ? "groupedFortIceSwapDeclined" : "fortIceSwapDeclined";
     return t("details." + key, { subject, source, destination, amount: creditCost });
   });
-  return { title: titles.join(" "), destination, sourceId: sources.length === 1 ? sources[0]!.sourceDefinitionId : undefined };
+  const first = sources[0]!.sourceDefinitionId;
+  return { title: titles.join(" "), destination,
+    sourceId: sources.every(s => s.sourceDefinitionId === first) ? first : undefined };
 }
 
 // The new outermost ICE may trigger before a second action is recorded.
@@ -121,16 +141,22 @@ export function paidRunStartMove(facts: EventDetailContext): ChronicleDetail {
   const movement = p.runStartIceMovement;
   const payment = movement?.payment;
   const source = payment && name(payment.sourceDefinitionId);
+  const swap = p.fortRunWindowAbility === "swap_rezzed_ice_between_forts_at_run_start";
   const ice = name(d("targetDefinitionId"));
+  const other = swap ? name(d("exchangedDefinitionId")) : undefined;
   const from = n("sourceIceIndex");
   const to = n("targetIceIndex");
   if (!movement || !payment || !source || !ice || from === undefined || to === undefined ||
-      n("movedIceCount") !== 1)
+      n("movedIceCount") !== (swap ? 2 : 1) || (swap && !other))
     throw Error("chronicle_fort_ice_move_binding_missing");
   const destination = chronicleServerLabel(movement.serverId, t);
   const grouped = facts.context.runGroupServerId === movement.serverId;
-  const detail = say(grouped ? "groupedFortIceMoved" : "fortIceMoved", {
-    source, ice, origin: chronicleServerLabel(payment.originServerId, t), destination,
+  const key = swap
+    ? grouped ? "groupedFortIceSwapped" : "fortIceSwapped"
+    : grouped ? "groupedFortIceMoved" : "fortIceMoved";
+  const detail = say(key, {
+    source: upgradeTitle(source, payment.sourceRootPosition, swap ? "swap" : "move", t),
+    ice, ...(other ? { other } : {}), origin: chronicleServerLabel(payment.originServerId, t), destination,
     firstPosition: from + 1, secondPosition: to + 1, amount: payment.creditCost,
   }, undefined, "run");
   return {
