@@ -260,4 +260,4 @@ der spielenden KI sind erst in den folgenden Paketen abzunehmen.
 strategischem Befund, Nachweisen und Anzeige umsetzen. Vorberechnung,
 frische Berechnung und Umbenennung müssen inhaltlich übereinstimmen.
 Für die Ausweitung folgen die offenen Varianten und freien Listen.
-Die verdeckten Fälle bleiben bis FB-06 geschlossen.
+Die verdeckten Fälle wurden erstmals in [FB-06](first-blood-fb-06.md) ausgewertet.

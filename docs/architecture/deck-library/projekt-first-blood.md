@@ -129,8 +129,15 @@ für eigene Decks sind eine mögliche spätere Erweiterung.
 Deckauswahl und Editor verwenden dieselbe Kurzfassung. Nur die Auswahl
 kennt die Spielregeln und die vorgesehene Steuerung für die KI-Hinweise. Die
 [Verwendungsart beim Markertransfer](#korrektur-vor-fb-04) ist korrigiert.
-Als Nächstes Phase 1 mit dem bisherigen Musterumfang in FB-06 unabhängig
-abnehmen und die [Neutralität](#nachweis-für-unverändertes-ki-verhalten) prüfen.
+
+**[FB-06 ist in Arbeit](first-blood-fb-06.md).** Die vier unabhängigen
+Listenfassungen bestätigen die Ziele. Bei der Begründung fehlen der
+Ausschluss von Zugriffsboni bei Zugriffsersatz sowie Bedingungen für
+ICE-Rabatte und Zusatzkosten. Die Rolle von R&D Mole ist widersprüchlich.
+Die bisherigen Profile und Vorgaben blieben in 278 Vergleichen gleich.
+Die Freigabe bleibt bis zur Klärung der Befunde und zur vollständigen
+[Neutralitätsprüfung](#nachweis-für-unverändertes-ki-verhalten) offen.
+
 Der [Runner-Versuch zu Schlechter Publicity](#erster-runner-versuch)
 ist die erste Empfehlung für einen eigenen Folgeauftrag. Weder er noch
 die [Stellungsbewertung von Meister](../ai/projekt-meister.md#phase-e--lernen)
@@ -588,7 +595,7 @@ Finanzierung, konkurrierende Ziele und die Grenzen der Zuordnung.
 
 Die [39 offenen Fassungen](first-blood-fb-01.md#offene-referenzfälle)
 haben vorab festgelegte Erwartungen. Für die [unabhängige Abnahme](first-blood-fb-01.md#unabhängige-abnahme-in-fb-06)
-bleibt je Seite ein weiterer Fall mit Gegenprobe bis FB-06 zurückgehalten.
+blieb je Seite ein weiterer Fall mit Gegenprobe bis FB-06 zurückgehalten.
 
 Für jede Liste vor Sichtung der Analyseausgaben das Ziel, die Mittel,
 den Engpass und den KI-Hinweis jeweils mit **Pflichtaussage, unzulässiger
@@ -781,7 +788,7 @@ Daraus entsteht keine ausgelieferte Warnung.
 | FB-03 · Strategie und Kartenrollen | FB-02 | [Abgeschlossen](first-blood-fb-03.md). Die ersten sechs Bereiche des Befunds für beide Seiten erklären. Hauptweg, Nebenweg, fehlende Voraussetzungen, Mehrfachrollen, gewünschte Zustände und Zielkonflikte mit Gegenproben abdecken. Austausch, Verbrauch und Rückholung prüfen. |
 | FB-04 · KI-Nachweise zuordnen | FB-03 | [Abgeschlossen](first-blood-fb-04.md). Der siebte Bereich ordnet die Unterstützung je Weg, Fähigkeit und KI-Variante zu. Einzelbelege, offene Fragen und fassungsgebundene Präferenzen sind getrennt geprüft. |
 | FB-05 · KI-Hinweis und Standardanleitung | FB-03 und FB-04 | [Abgeschlossen](first-blood-fb-05.md). Beide Seiten und Listenarten, verdeckte Zufallswahl, Seiten- und Steuerungswechsel, Stufen und Mischdecks geprüft. Gleiche Siegwege in Standarddialog, Auswahl und Editor. Eigene Decks erhalten keine Anleitung. |
-| FB-06 · Unabhängige Abnahme | FB-01 bis FB-05 | Zurückgehaltene Listen aufdecken, Abweichungen erklären und gegen die Ausgangslage berichten. Alle festgelegten Gegenproben bestehen. Unveränderte KI-Entscheidungen nachweisen und bekannte Grenzen dokumentieren. |
+| FB-06 · Unabhängige Abnahme | FB-01 bis FB-05 | [In Arbeit](first-blood-fb-06.md). Erstprüfung und Profilvergleich dokumentiert. Fachliche Lücken klären, Anleitungen abgleichen und unveränderte KI-Entscheidungen einschließlich Wiederaufnahme nachweisen. |
 
 ### Korrektur vor FB-04
 
@@ -884,7 +891,7 @@ Eine richtige Zuordnung mit falschem Grund bleibt ein Begründungsfehler.
 zulässig, wo sie vorab vorgesehen war. Ein als sicher ausgegebener
 unmöglicher Abschluss und jede unbelegte Warnung verhindern die Abnahme.
 
-Die beiden zurückgehaltenen Fälle bleiben bis FB-06 den Entwicklern
+Die beiden zurückgehaltenen Fälle blieben bis zur ersten Prüfung in FB-06
 unbekannt. Nach einer Korrektur anhand eines aufgedeckten Falls dient
 dieser der Regression. Für eine erneute unabhängige Aussage einen
 frischen Fall verwenden.

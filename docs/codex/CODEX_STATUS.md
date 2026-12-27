@@ -47,8 +47,8 @@ Der [Projektplan zur strategischen Deckanalyse](../architecture/deck-library/pro
 enthält die Bestandsaufnahme für 65 Runner- und 74 Korp-Listen sowie die
 Ergebnisse beider Planreviews. [FB-01](../architecture/deck-library/first-blood-fb-01.md)
 ist abgeschlossen. Die 24 Ziele und bisherigen Berechnungen sind zugeordnet.
-39 offene Listenfassungen und je ein zurückgehaltener Fall mit Gegenprobe
-stehen bereit. [FB-02](../architecture/deck-library/projekt-first-blood.md#erster-auswertungsschritt)
+Für 39 offene Listenfassungen und je einen unabhängigen Fall mit Gegenprobe
+liegen Sollwerte vor. [FB-02](../architecture/deck-library/projekt-first-blood.md#erster-auswertungsschritt)
 ist abgeschlossen. Für 139 Standarddecks sind die Kartenfakten vorberechnet.
 Der Editor nutzt dieselbe Auswertung für Konto-, Gast- und Importlisten.
 [FB-03](../architecture/deck-library/first-blood-fb-03.md) ist abgeschlossen.
@@ -68,8 +68,13 @@ steht ein Ziel im Vordergrund, bei 18 konkurrieren mehrere und bei 36 ist
 nur ein bedingter Weg erkennbar. Editor und Deckauswahl verwenden dieselbe
 Kurzfassung. Für sichtbare Standardlisten und gespeicherte eigene Listen
 steht der KI-Hinweis bei passendem Nachweis vor dem Startknopf. Die
-Zufallswahl bleibt verdeckt. In FB-06 folgen die unabhängigen Gegenproben
-und der Vergleich der KI-Entscheidungen einschließlich Wiederaufnahme.
+Zufallswahl bleibt verdeckt. [FB-06](../architecture/deck-library/first-blood-fb-06.md)
+ist in Arbeit. Die Analyse erkennt die Siegziele aller vier unabhängig
+geprüften Listenfassungen. Lücken bestehen bei Zugriffsersatz, Aktivierung
+und ICE-Unterstützung.
+Alle 278 Vorher-Nachher-Vergleiche der bisherigen Profile bestanden.
+Phase 1 bleibt offen. Der Abgleich mit den Anleitungen und der Vergleich
+konkreter KI-Entscheidungen einschließlich Wiederaufnahme stehen aus.
 
 ## Deckleistung
 
