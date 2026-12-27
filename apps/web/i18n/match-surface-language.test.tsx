@@ -1,8 +1,10 @@
 import { spacedMarkupText } from "../test-utils/markup";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
-import { expect, it } from "vitest";
-import { createGameAfterSetup, getPlayerView } from "@netgrid/engine";
+import { expect, it, vi } from "vitest";
+import { createTranslator } from "use-intl/core";
+import { RunTimelineOverlay } from "../features/game-board/RunTimelineOverlay";
+import { buildMatchPlayerOffer, createGameAfterSetup, getPlayerView } from "@netgrid/engine";
 import type {
   LegalAction,
   PublicGameEvent,
@@ -14,7 +16,9 @@ import en from "../messages/en.json";
 import fr from "../messages/fr.json";
 import { AiPacingControls } from "../features/debug/AiPacingControls";
 import { AccessRevealModal } from "../features/actions/AccessReviewModals";
-import { accessRevealFromLatestEvent } from "../features/actions/access-review-derivation";
+import { accessRevealFromCurrentRun, accessRevealFromLatestEvent } from "../features/actions/access-review-derivation";
+import { choiceOptionPresentationLabel } from "../app/action-board-ui";
+import { markerAccess } from "../test-utils/access-payment";
 import { SparePartBoard } from "../features/game-board/spare-part-board.fixture";
 import { CatalogCardPresentationsProvider } from "../features/catalog/catalog-card-presentations";
 
@@ -178,6 +182,102 @@ for (const locale of ["de", "en", "fr"] as const) {
         );
     },
   );
+  it("uses the marker price in the run hint and button in " + locale, () => {
+    const { opened } = markerAccess(3);
+    const native = getPlayerView(opened, "corp");
+    vi.stubGlobal("document", { body: {} });
+    try {
+      for (const view of [native, buildMatchPlayerOffer(native)]) {
+        const html = renderToStaticMarkup(
+          <IntlProvider locale={locale} messages={messages[locale]} timeZone="UTC">
+            <CatalogCardPresentationsProvider value={{}}>
+              <RunTimelineOverlay inline view={view} legalActions={view.legalActions} runActions={view.legalActions}
+                cardDetailsById={{}} actionDisabled={false} corpRunAutoPassActive={false}
+                onAction={noop} onChoiceOption={noop} onCorpRunAutoPassEnabled={noop} />
+            </CatalogCardPresentationsProvider>
+          </IntlProvider>,
+        );
+        const marker = { de: "2 Entwicklungsmarker", en: "2 advancement counters", fr: "2 marqueurs d’avancement" }[locale];
+        expect(spacedMarkupText(html).split(marker)).toHaveLength(3);
+        expect(html).not.toMatch(/0 (?:[Cc]redit|crédit)|data-credit-amount="0"/);
+      }
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("keeps Highlighter and the payment together in " + locale, () => {
+    const access: PublicGameEvent = { ...event, publicPayload: {
+      ...event.publicPayload, cardDefinitionId: 115, title: "Doppelganger Antibody",
+      accessIndex: 1, serverCardsAccessed: 2, serverCardsTotal: 2, effectiveAccessCount: 2,
+      baseAccessCount: 1, highlighterCounterCount: 2, highlighterAccessBonus: 1,
+      ambushPaymentChoiceOpened: true, ambushPaymentAmount: 2,
+    } };
+    const t = createTranslator({ locale, messages: messages[locale], namespace: "Actions.access" });
+    for (const declined of [false, true]) {
+      const answer = { ...event, eventId: 2, publicPayload: {
+        actionType: "resolve_choice", actor: "corp" as const, ambushDefinitionId: 115,
+        ambushPaidCost: declined ? 0 : 2, ambushPaymentDeclined: declined,
+      } };
+      const reveal = accessRevealFromLatestEvent(access, {}, [], "runner", [access, answer])!;
+      const html = render(<AccessRevealModal reveal={reveal} displayMode="text-card"
+        disabled={false} onAction={noop} onDismiss={noop} />);
+      expect(html).toContain(t("review.status.highlighter", { current: 2, total: 2, count: 2 }));
+      expect(html).toContain(declined ? t("review.status.declined") : t("review.status.paid", { amount: 2 }));
+    }
+  });
+
+
+
+  it("quotes the one-marker option without a retained access event in " + locale, () => {
+    const { opened } = markerAccess(3, 1);
+    const view = buildMatchPlayerOffer(getPlayerView(opened, "corp"));
+    const choice = view.pendingChoice!;
+    const quote = choice.options.find(o => o.metadata?.accessAdvancementCost === 1)!;
+    expect(quote.metadata?.creditCost).toBe(0);
+    expect(choiceOptionPresentationLabel(choice, quote, locale, {}, view)).toBe({
+      de: "1 Entwicklungsmarker entfernen", en: "Remove 1 advancement counter", fr: "Retirer 1 marqueur d’avancement",
+    }[locale]);
+    const current = accessRevealFromCurrentRun(view, {}, view.legalActions, "corp", [], null);
+    expect(current?.status).toMatchObject({ kind: "accessAdvancementOffered", own: true, count: 1 });
+  });
+
+  it("keeps the marker offer and its decision in the access window in " + locale, () => {
+    const { opened, declined, paid } = markerAccess(3);
+    const [optionText, pending, skipped, taken] = {
+      de: ["2 Entwicklungsmarker entfernen", "Entwicklungsmarker entfernen", "2 Entwicklungsmarker bleiben", "Der Runner verliert 3 Credits"],
+      en: ["Remove 2 advancement counters", "remove 2 advancement counters", "2 advancement counters stay", "The Runner loses 3 credits"],
+      fr: ["Retirer 2 marqueurs d’avancement", "retirer 2 marqueurs d’avancement", "2 marqueurs d’avancement restent", "Le Runner perd 3 crédits"],
+    }[locale] as [string, string, string, string];
+    for (const [phase, expected] of [[opened, pending], [declined, skipped], [paid, taken]] as const) {
+      for (const side of ["corp", "runner"] as const) {
+        const native = getPlayerView(phase, side);
+        for (const view of [native, buildMatchPlayerOffer(native)]) {
+          const events = view.publicEvents;
+          const access = events.find(e => e.publicPayload.actionType === "access_card")!;
+          const { legalActions, pendingChoice } = view;
+          if (phase === opened && side === "corp") {
+            const labels = pendingChoice!.options.map(o =>
+              choiceOptionPresentationLabel(pendingChoice!, o, locale, {}, view));
+            expect(labels).toContain(optionText);
+            expect(new Set(labels).size).toBe(2);
+          } else expect(pendingChoice).toBeUndefined();
+          for (const reveal of [
+            accessRevealFromCurrentRun(view, {}, legalActions, side, events, access),
+            accessRevealFromLatestEvent(access, {}, legalActions, side, events),
+          ]) {
+            if (phase === opened)
+              expect(reveal?.status).toMatchObject({ kind: "accessAdvancementOffered", count: 2 });
+            else expect(reveal?.status).toBeUndefined();
+            const html = render(<AccessRevealModal reveal={reveal!} displayMode="text-card"
+              disabled={false} onAction={noop} onDismiss={noop} />);
+            expect(html).toContain(expected);
+            if (phase !== opened) expect(html).not.toContain(pending);
+          }
+        }
+      }
+    }
+  });
 
   it(
     "keeps the source, progress and payment text localized in " + locale,

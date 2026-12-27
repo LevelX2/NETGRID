@@ -1,6 +1,10 @@
 import { cardDefinitionIdValue } from "../../cards/card-definition-id";
 import type { CardDefinitionId } from "@netgrid/shared";
 
+export function quantity(n: unknown): n is number {
+  return typeof n === "number" && Number.isSafeInteger(n) && n >= 0;
+}
+
 export function record(value: unknown): Record<string, unknown> | undefined {
   return value !== null && typeof value === "object" && !Array.isArray(value)
     ? (value as Record<string, unknown>)

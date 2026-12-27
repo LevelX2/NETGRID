@@ -106,6 +106,32 @@ describe("Ice and Data’s Guide to the Net presentation", () => {
 });
 
 describe("Access outcome presentation", () => {
+  it("binds a settled payment to this access, including copies and undo", () => {
+    const first = event(100, {
+      actionType: "access_card", actor: "runner", cardDefinitionId: 115,
+      title: "Doppelganger Antibody", serverLabel: "R&D",
+      ambushPaymentChoiceOpened: true, ambushPaymentAmount: 2,
+    });
+    const second = { ...first, eventId: 102 };
+    const decline = event(101, {
+      actionType: "resolve_choice", actor: "corp", ambushDefinitionId: 115,
+      ambushPaymentDeclined: true, ambushPaidCost: 0,
+    });
+    const paid = event(103, {
+      actionType: "resolve_choice", actor: "corp", ambushDefinitionId: 115, ambushPaidCost: 2,
+    });
+    const show = (access: PublicGameEvent, events: PublicGameEvent[]) =>
+      accessRevealFromLatestEvent(access, {}, [], "runner", events)!;
+    const history = [first, decline, second, paid];
+    expect(show(first, history).followupNotices).toEqual([{ kind: "declined" }]);
+    expect(show(second, history).followupNotices).toEqual([{ kind: "paid", amount: 2 }]);
+    expect(show(second, history).status).toBeUndefined();
+    expect(show(first, [first, second, paid]).followupNotices).toEqual([]);
+    expect(show(first, [{ ...first, historyRevision: 1 }, paid]).followupNotices).toEqual([]);
+    const unrelated = { ...paid, publicPayload: { ...paid.publicPayload, ambushDefinitionId: 116 } };
+    expect(show(first, [first, unrelated]).status).toEqual({ kind: "pending", amount: 2, own: false });
+  });
+
   it("explains a lethal Fetal AI access before any steal choice", () => {
     const access = event(100, {
       actionType: "access_card",
@@ -445,8 +471,8 @@ describe("Access outcome presentation", () => {
     };
     expect(
       accessRevealFromLatestEvent(event(106, payload), {}, [], "runner")
-        ?.followupStatus,
-    ).toEqual({ kind: "highlighter", current: 3, total: 3, count: 3 });
+        ?.followupNotices,
+    ).toEqual([{ kind: "highlighter", current: 3, total: 3, count: 3 }]);
     expect(
       accessRevealFromLatestEvent(
         event(107, {
@@ -458,8 +484,8 @@ describe("Access outcome presentation", () => {
         {},
         [],
         "runner",
-      )?.followupStatus,
-    ).toBeUndefined();
+      )?.followupNotices,
+    ).toEqual([]);
   });
 
   it("uses the current PlayerView progress after reconnect without an access event", () => {

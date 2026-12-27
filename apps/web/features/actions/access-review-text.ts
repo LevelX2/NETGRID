@@ -11,6 +11,9 @@ export type AccessNotice =
   | { kind: "highlighter"; current: number; total: number; count: number }
   | { kind: "first" | "agenda" | "noAgenda" | "empty" | "declined" }
   | { kind: "paid"; amount: number }
+  | { kind: "accessAdvancementOffered"; count: number; own: boolean }
+  | { kind: "accessAdvancementDeclined"; count: number }
+  | { kind: "accessAdvancementPaid"; count: number; loss: number }
   | { kind: "pending"; amount: number | null; own: boolean }
   | {
       kind: "damage";
@@ -22,6 +25,10 @@ export type AccessNotice =
 
 export function accessNoticeText(t: Translate, notice: AccessNotice) {
   switch (notice.kind) {
+    case "accessAdvancementOffered":
+      return t("review.status.accessAdvancementOffered", {
+        own: notice.own ? "yes" : "no", count: notice.count,
+      });
     case "pending":
       return t("review.status.pending", {
         own: notice.own ? "yes" : "no",

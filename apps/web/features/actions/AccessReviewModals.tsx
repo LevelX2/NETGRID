@@ -81,7 +81,7 @@ export type AccessReveal = {
   revealedCards?: DisplayVisibleCard[];
   actions: LegalAction[];
   status?: AccessNotice | undefined;
-  followupStatus?: AccessNotice;
+  followupNotices?: AccessNotice[];
   outcome?: AccessPresentationOutcome;
   sourceCardDisposition?: "revealed" | "trashed";
   dismissLabel?: "finishViewing" | "seen";
@@ -399,11 +399,11 @@ export function AccessRevealModal({
                         : "access"
                   }
                 />
-                {reveal.followupStatus ? (
-                  <p className="accessRevealStatus">
-                    {accessNoticeText(t, reveal.followupStatus)}
+                {reveal.followupNotices?.map(notice => (
+                  <p key={notice.kind} className="accessRevealStatus">
+                    {accessNoticeText(t, notice)}
                   </p>
-                ) : null}
+                ))}
                 <p className="accessRevealStatus">{statusText}</p>
                 <div className="accessRevealActions">
                   {choiceOptions.length > 0

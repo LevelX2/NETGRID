@@ -1,4 +1,5 @@
 import type { AccessNotice } from "./access-review-text";
+import { accessPaymentDecision, pendingAccessPayment } from "../chronicle/model/access-payment";
 import { optionPresentation } from "../../lib/presented-player-view";
 import type { AccessPresentationId } from "../../app/access-reveal-ui";
 import {
@@ -7,6 +8,7 @@ import {
 } from "../../app/card-definition-id";
 import {
   isChoiceSourceOf,
+  samePublicEvent,
   type AccessProgress,
   type CardDefinitionId,
   type MatchEventId,
@@ -104,19 +106,8 @@ export function accessRevealFromLatestEvent(
           "decline_trash",
         ].includes(action.type),
       );
-  const pendingAmbushStatus = accessAmbushPendingStatus(
-    viewerSide,
-    event,
-    undefined,
-    events,
-  );
-  const terminalDamageStatus = terminalAccessDamageStatus(event, viewerSide);
   const accessProgress = accessProgressFromPayload(event.publicPayload);
   const position = accessSequencePosition(accessProgress);
-  const highlighterStatus = accessHighlighterStatus(
-    event.publicPayload,
-    accessProgress,
-  );
   const outcome = agendaStolen
     ? {
         eventId: event.eventId,
@@ -139,8 +130,7 @@ export function accessRevealFromLatestEvent(
         : {}),
     card,
     actions,
-    status: terminalDamageStatus ?? pendingAmbushStatus,
-    ...(highlighterStatus ? { followupStatus: highlighterStatus } : {}),
+    ...accessNotices(events, event, cardId, accessProgress, viewerSide),
     ...(outcome ? { outcome } : {}),
   };
 }
@@ -179,24 +169,6 @@ export function accessRevealFromCurrentRun(
     ].includes(action.type),
   );
   const card = enrichVisibleCard(accessedCard, detailsById);
-  const followupStatus = latestAccessAmbushPaymentStatus(
-    events,
-    accessEvent,
-    card.definitionId,
-  );
-  const pendingAmbushStatus = accessAmbushPendingStatus(
-    viewerSide,
-    accessEvent,
-    view,
-    events,
-  );
-  const terminalDamageStatus = accessEvent
-    ? terminalAccessDamageStatus(accessEvent, viewerSide)
-    : undefined;
-  const highlighterStatus = accessEvent
-    ? accessHighlighterStatus(accessEvent.publicPayload, accessProgress)
-    : null;
-  const accessFollowupStatus = highlighterStatus ?? followupStatus;
   const outcome = accessEvent
     ? accessPresentationOutcomeAfter(events, accessEvent)
     : null;
@@ -216,8 +188,7 @@ export function accessRevealFromCurrentRun(
       : {}),
     card,
     actions,
-    status: terminalDamageStatus ?? pendingAmbushStatus,
-    ...(accessFollowupStatus ? { followupStatus: accessFollowupStatus } : {}),
+    ...accessNotices(events, accessEvent, card.definitionId, accessProgress, viewerSide, view),
     ...(outcome ? { outcome } : {}),
   };
 }
@@ -851,65 +822,37 @@ function payloadAccessOrigin(
     : null;
 }
 
-function latestAccessAmbushPaymentStatus(
+function accessNotices(
   events: PublicGameEvent[],
-  accessEvent: PublicGameEvent | null,
-  cardDefinitionId?: CardDefinitionId,
-): AccessNotice | undefined {
-  if (!accessEvent || !cardDefinitionId) return undefined;
-  const accessIndex = events.findIndex(
-    (event) => event.eventId === accessEvent.eventId,
-  );
-  if (accessIndex < 0) return undefined;
-  for (let index = events.length - 1; index > accessIndex; index -= 1) {
-    const payload = events[index]?.publicPayload;
-    if (!payload || payload.actionType !== "resolve_choice") continue;
-    const ambushDefinitionId =
-      cardDefinitionIdValue(payload["ambushDefinitionId"]) ??
-      cardDefinitionIdValue(payload["accessEffectSourceDefinitionId"]);
-    if (ambushDefinitionId !== cardDefinitionId) continue;
-    const paidCost = payloadPositiveInteger(payload, "ambushPaidCost");
-    if (paidCost) return { kind: "paid", amount: paidCost };
-    if (payload.ambushPaymentDeclined === true) return { kind: "declined" };
-  }
-  return undefined;
-}
-
-function accessAmbushPendingStatus(
-  viewerSide: Side,
-  accessEvent: PublicGameEvent | null | undefined,
+  access: PublicGameEvent | null,
+  card: CardDefinitionId | undefined,
+  progress: AccessProgress | undefined,
+  viewer: Side,
   view?: PlayerView,
-  events: PublicGameEvent[] = [],
-): AccessNotice | undefined {
-  const eventChoiceResolved = accessEvent
-    ? accessAmbushPaymentChoiceResolved(events, accessEvent)
-    : false;
-  const eventChoiceOpened =
-    !eventChoiceResolved &&
-    accessEvent?.publicPayload.ambushPaymentChoiceOpened === true;
-  const eventAmount = eventChoiceOpened
-    ? payloadPositiveInteger(accessEvent.publicPayload, "ambushPaymentAmount")
-    : null;
-  const choiceAmount = isChoiceSourceOf(
-    view?.pendingChoice?.source,
-    "p3_35.access_payment",
-  )
-    ? accessAmbushChoiceAmount(view.pendingChoice)
-    : null;
-  const amount = eventAmount ?? choiceAmount;
-  const pending = Boolean(
-    amount ||
-    eventChoiceOpened ||
-    isChoiceSourceOf(view?.pendingChoice?.source, "p3_35.access_payment"),
-  );
-  if (!pending) return undefined;
-  return {
-    kind: "pending",
-    amount,
-    own:
-      viewerSide === "corp" &&
-      !!isChoiceSourceOf(view?.pendingChoice?.source, "p3_35.access_payment"),
-  };
+) {
+  const damage = access && terminalAccessDamageStatus(access, viewer);
+  const bonus = access && accessHighlighterStatus(access.publicPayload, progress);
+  const followupNotices: AccessNotice[] = bonus ? [bonus] : [];
+  if (!card || (access && access.publicPayload.actionType !== "access_card"))
+    return { status: damage ?? undefined, followupNotices };
+  const start = access ? events.findIndex(e => samePublicEvent(e, access)) : -1;
+  if (start >= 0) {
+    for (let i = start + 1; i < events.length; i++) {
+      const p = events[i]!.publicPayload;
+      if (p.actionType === "access_card" || p.actionType === "start_run") break;
+      if (p.actionType !== "resolve_choice" ||
+          (p.ambushDefinitionId ?? p.accessEffectSourceDefinitionId) !== card) continue;
+      const decision = accessPaymentDecision(p);
+      if (decision && decision.kind !== "accessAdvancementOffered") {
+        followupNotices.push(decision);
+        return { status: damage ?? undefined, followupNotices };
+      }
+    }
+  }
+  const choice = view?.pendingChoice;
+  const pending = pendingAccessPayment(viewer,
+    choice?.sourceCardDefinitionId === card ? choice : undefined, access?.publicPayload);
+  return { status: damage ?? pending, followupNotices };
 }
 
 function terminalAccessDamageStatus(
@@ -949,44 +892,4 @@ function terminalAccessDamageStatus(
     own: viewerSide === "runner",
     gripBefore: payloadNumber(payload, "runnerGripBefore"),
   };
-}
-
-function accessAmbushPaymentChoiceResolved(
-  events: PublicGameEvent[],
-  accessEvent: PublicGameEvent,
-): boolean {
-  const accessIndex = events.findIndex(
-    (event) => event.eventId === accessEvent.eventId,
-  );
-  if (accessIndex < 0) return false;
-  const accessDefinitionId = cardDefinitionIdValue(
-    accessEvent.publicPayload["cardDefinitionId"],
-  );
-  for (let index = accessIndex + 1; index < events.length; index += 1) {
-    const payload = events[index]?.publicPayload;
-    if (!payload || payload.actionType !== "resolve_choice") continue;
-    const ambushDefinitionId =
-      cardDefinitionIdValue(payload["ambushDefinitionId"]) ??
-      cardDefinitionIdValue(payload["accessEffectSourceDefinitionId"]);
-    if (
-      accessDefinitionId &&
-      ambushDefinitionId &&
-      ambushDefinitionId !== accessDefinitionId
-    )
-      continue;
-    if (payload.ambushPaymentDeclined === true) return true;
-    if (payloadPositiveInteger(payload, "ambushPaidCost")) return true;
-  }
-  return false;
-}
-
-function accessAmbushChoiceAmount(
-  choice: NonNullable<PlayerView["pendingChoice"]>,
-): number | null {
-  for (const option of choice.options) {
-    const amount = option.metadata?.creditCost;
-    if (typeof amount === "number" && Number.isFinite(amount) && amount >= 0)
-      return amount;
-  }
-  return null;
 }

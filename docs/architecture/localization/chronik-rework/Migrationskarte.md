@@ -1034,11 +1034,16 @@ die Wahl die handelnde Seite. Mit Zugkopf entfällt das eigene Präfix.
   prüft Angebot, Verzicht und Nutzung mit Replay und beiden Spielseiten
   sowie der Zuschauersicht. Im bekannten Runnerzug entfällt das eigene
   Akteurspräfix, die Korp-Antwort und der Hinweis bleiben zugeordnet.
-- **12.3a offen** · Beim Zugriff auf 1245 wertet das Zugriffsfenster in
-  `access-review-derivation.ts` nur einen positiven Kreditpreis als
-  Zahlung. Die Markerentscheidung bis zur anschließenden Trashwahl mit
-  demselben öffentlichen Beleg wie in der Chronik ausgeben. Die
-  Kostenanzeige der gebundenen Wahl in `option-run.ts` mitprüfen.
+- **12.3a** · Bei 1245 unterschieden sich zuvor Chronik, Zugriffsfenster
+  und Preisanzeige der Wahl. Der gemeinsame Leser `access-payment.ts`
+  ordnet Marker und Kreditpreis getrennt zu. `access-review-derivation.ts`
+  prüft die Antwort ab dem gebundenen Zugriff nur bis zum nächsten Zugriff
+  oder Run. Der Markerpreis der Korp-Option folgt derselben Quote wie die
+  öffentliche Eröffnung. `match-surface-language.test.tsx` prüft beide
+  Sichten, native und nummerierte Wahl, Nutzung, Verzicht, Ableitung ohne
+  gespeicherten Zugriff und den Hinweis samt Schaltfläche im Runfenster.
+  `access-review-derivation.test.ts` trennt gleichnamige Kopien und Undo.
+  Ein Highlighter-Zusatzzugriff behält den Zahlungsbeleg neben dem Hinweis.
 - **12.9c.5b.2 offen** · Die übrigen direkten Wahlpfade verwenden in
   `projection.ts` noch `prepareEvent` und `describeChoice`. Die Erkennung
   der öffentlichen Ergebnisse schrittweise bei der jeweiligen Familie

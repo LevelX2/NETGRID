@@ -1737,6 +1737,12 @@ Installations- oder Zugendeereignisse. Bestätigte Ereignisidentitäten gehören
 zum jeweiligen Match und zur Spielerseite; redigierte Zugriffe offenbaren keine Karten.
 `access-presentation.test.ts` und `access-presentation-queue.test.ts` prüfen
 diese Präsentationsgrenzen.
+Chronik und Zugriffsfenster lesen die öffentliche Zahlungsentscheidung
+gemeinsam aus `access-payment.ts`. Die Antwort gehört zum Zugriff
+mit passender Ereignisnummer und Revision vor der nächsten Karte.
+Die Korp-Wahl zeigt bei `accessAdvancementCost` die Zahl der zu entfernenden
+Entwicklungsmarker. Nach der Entscheidung stehen Verzicht oder tatsächliche
+Entfernung und Kreditverlust auch während der folgenden Trashwahl im Fenster.
 
 Bestätigte Zugriffs-, Anzeige-/Expose- und Run-Ergebnisfenster werden über
 `useMatchPresentationDismissals` im lokalen Browserspeicher pro Match und

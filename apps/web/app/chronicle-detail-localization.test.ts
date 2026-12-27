@@ -1,5 +1,5 @@
 import { chronicleCorpusTitles, testCardTitle } from "../../../tests/fixtures/card-title";
-import { access, corpDeck, runnerDeck } from "../../../tests/maintenance-window/recall-container/fixture";
+import { markerAccess } from "../test-utils/access-payment";
 import { deriveOpponentActionCues } from "./action-cues";
 import { createGameAfterSetup, getPlayerView, hashState, replayEvents } from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
@@ -303,20 +303,7 @@ function checkPublicSequence(
 }
 
 it.each([0, 1, 3, 8])("reports an access paid in markers with %i runner credits", credits => {
-  let state = createGameAfterSetup({
-    seed: "mika-noll-repo",
-    corpDeck: { ...corpDeck, cards: [...corpDeck.cards, { id: 1245, quantity: 1 }] },
-    runnerDeck,
-  });
-  state = apply(state, "corp", a => a.type === "mandatory_draw");
-  const source = putCorpRootInRemote(state, 1245);
-  for (let i = 0; i < 2; i++)
-    state = apply(state, "corp", a => a.type === "advance_card" && a.source === source);
-  state = toRunnerTurnFromCorpMain(state);
-  state.runner.credits = credits;
-  const opened = access(state);
-  const declined = applyChoice(opened, "corp", "decline");
-  const paid = applyChoice(opened, "corp", "pay");
+  const { state, opened, declined, paid } = markerAccess(credits);
   checkPublicSequence(state, [opened, declined, paid], (events, view, locale, side) => {
     const source = testCardTitle(1245, locale);
     const loss = credits - paid.runner.credits;

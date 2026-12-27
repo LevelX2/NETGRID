@@ -1,5 +1,6 @@
 import { payloadAbilityId } from "../../actions/action-payload";
-import { boolean, firstNumber } from "./detail-payload";
+import { accessPaymentDecision } from "./access-payment";
+import { quantity } from "./detail-payload";
 import {
   isCardDefinitionId,
   type ChronicleReceipt,
@@ -45,10 +46,6 @@ export function ownOutcomes(event: ChoiceEvent): PublicEventPayload {
   return event.ownPayload ?? event.publicPayload;
 }
 
-function quantity(n: unknown): n is number {
-  return typeof n === "number" && Number.isSafeInteger(n) && n >= 0;
-}
-
 export function hasCreditDecision({ publicPayload: p, receiptOrder, creditGainState }: ChoiceEvent) {
   return !!(receiptOrder || creditGainState || p.hostedCreditWithdrawal || p.creditGainReplacement);
 }
@@ -56,41 +53,6 @@ export function hasCreditDecision({ publicPayload: p, receiptOrder, creditGainSt
 export function brokenIceVirusStep(ability: string | null) {
   if (ability === "broken_ice_virus_counter_choice") return "choice";
   if (ability === "broken_ice_virus_counter") return "result";
-}
-
-// A counter or an access source alone says nothing about a credit decision.
-export function accessPaymentDecision(p: PublicEventPayload) {
-  if (boolean(p, "ambushPaymentDeclined") === true) return "declined";
-  return firstNumber(p, ["ambushPaidCost"]);
-}
-
-// The credit quote is zero when all advancement counters are the cost.
-// Only the two public effects of this payment belong to its receipt.
-export function advancementAccessPayment(p: PublicEventPayload) {
-  const count = p.accessAdvancementCost;
-  if (count === undefined) return;
-  const source = p.ambushDefinitionId;
-  if (!quantity(count) || count === 0 || !isCardDefinitionId(source) ||
-      p.ambushPaymentAmount !== 0 ||
-      (p.accessEffectSourceDefinitionId !== undefined && p.accessEffectSourceDefinitionId !== source))
-    throw Error("chronicle_access_advancement_cost_unbound");
-  if (p.actionType === "access_card" && p.ambushPaymentChoiceOpened === true)
-    return { step: "Offered", count, source } as const;
-  if (p.actionType !== "resolve_choice" || p.ambushPaidCost !== 0)
-    throw Error("chronicle_access_advancement_decision_unbound");
-  if (p.ambushPaymentDeclined === true)
-    return { step: "Declined", count, source } as const;
-  const effects = p.resolvedEffects ?? [];
-  const index = effects.findIndex(e => e.kind === "counter_change" &&
-    e.visibility === "public" && e.side === "corp" && e.reason === "access_effect" &&
-    e.sourceDefinitionId === source && e.counterType === "advancement" &&
-    e.removedCounterAmount === count && e.remainingCounters === 0);
-  const removal = effects[index], loss = effects[index + 1];
-  if (!removal || loss?.kind !== "lose_credits" || loss.visibility !== "public" ||
-      loss.side !== "runner" || loss.reason !== "access_effect" ||
-      loss.sourceDefinitionId !== source || !quantity(loss.amount))
-    throw Error("chronicle_access_advancement_result_unbound");
-  return { step: "Paid", count, source, loss: loss.amount, removalId: removal.effectId, lossId: loss.effectId } as const;
 }
 
 // The action presents the decision together with its bound result.
@@ -113,8 +75,9 @@ export function reportedChoiceEffect(
   if (e.visibility !== "public" || !isCardDefinitionId(e.sourceDefinitionId))
     return false;
   if (e.reason === "access_effect" && p.accessAdvancementCost !== undefined) {
-    const payment = advancementAccessPayment(p);
-    if (payment?.step === "Paid") return e.effectId === payment.removalId || e.effectId === payment.lossId;
+    const payment = accessPaymentDecision(p);
+    if (payment?.kind === "accessAdvancementPaid")
+      return e.effectId === payment.removalId || e.effectId === payment.lossId;
   }
   if (
     p.traceStep === "program_trash" &&

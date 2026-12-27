@@ -165,6 +165,7 @@ export function choiceOptionCostChips(
   option: Pick<VisibleChoiceOption, "metadata">,
   locale: AppLocale | string = "de",
 ): CostChipView[] {
+  if (option.metadata?.accessAdvancementCost !== undefined) return [];
   const creditCost = option.metadata?.creditCost;
   if (
     typeof creditCost !== "number" ||

@@ -21,7 +21,9 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
-import { isChoiceSourceOf, type Side } from "@netgrid/shared";
+import { pendingAccessPayment } from "../chronicle/model/access-payment";
+import { accessNoticeText } from "../actions/access-review-text";
+import { useWindowHoldControls } from "../settings/WindowHoldControls";
 import type { LegalAction, PlayerView } from "../../lib/presented-player-view";
 import { useLocale, useTranslations } from "use-intl/react";
 
@@ -121,6 +123,7 @@ export function RunTimelineOverlay({
   onCorpRunAutoPassEnabled(enabled: boolean): void;
 }) {
   const t = useTranslations("Board.run");
+  const accessText = useTranslations("Actions.access");
   const windowHold = useWindowHoldControls();
   const reinforcedHold = windowHold?.mode === "reinforced";
   const cardPresentationsById = useCardDisplayPresentations();
@@ -259,23 +262,13 @@ export function RunTimelineOverlay({
           locale,
         )
       : undefined;
-  const runChoiceStatus = runChoice
-    ? runChoiceStatusLabel(view, runChoice, {
-        prompt: choicePromptPresentationLabel(
-          runChoice,
-          locale,
-          cardPresentationsById,
-        ),
-        own: (amount) => t("ambushOwn", { amount }),
-        other: (side, amount) =>
-          t(side === "corp" ? "ambushCorp" : "ambushRunner", {
-            side: t(`side.${side}`),
-            amount,
-          }),
-        credits: (amount) =>
-          amount ? t("creditCount", { count: amount }) : t("credits"),
-      })
-    : null;
+  const runChoicePrompt = runChoice
+    ? choicePromptPresentationLabel(runChoice, locale, cardPresentationsById)
+    : "";
+  const payment = pendingAccessPayment(view.side, runChoice);
+  const runChoiceStatus = payment
+    ? accessNoticeText(accessText, payment)
+    : runChoiceStatusLabel(runChoicePrompt);
   const overlay = (
     <div
       ref={overlayRef}
@@ -357,11 +350,7 @@ export function RunTimelineOverlay({
           <div
             className={`runActionBar${numericChoice ? " amountRunChoice" : ""}${runChoice.presentationKey === "printed_subroutine_mode" ? " subroutineModeChoice" : ""}`}
             role="group"
-            aria-label={choicePromptPresentationLabel(
-              runChoice,
-              locale,
-              cardPresentationsById,
-            )}
+            aria-label={runChoicePrompt}
             data-testid="run-choice-action-bar"
           >
             {choiceSource && <strong>{choiceSource}</strong>}
@@ -693,36 +682,8 @@ const RUN_PHASE_OPPORTUNITY_META: Record<
   pass: { icon: Check },
 };
 
-function runChoiceStatusLabel(
-  view: PlayerView,
-  choice: NonNullable<PlayerView["pendingChoice"]>,
-  labels: {
-    prompt: string;
-    own(amount: string): string;
-    other(side: Side, amount: string): string;
-    credits(amount: number | null): string;
-  },
-): string | null {
-  if (isChoiceSourceOf(choice.source, "p3_35.access_payment")) {
-    const amount = accessAmbushChoiceAmount(choice);
-    const amountText = labels.credits(amount);
-    return choice.side === view.side
-      ? labels.own(amountText)
-      : labels.other(choice.side, amountText);
-  }
-  const prompt = normalizeVisibleTerms(labels.prompt.trim());
+function runChoiceStatusLabel(label: string): string | null {
+  const prompt = normalizeVisibleTerms(label.trim());
   if (!prompt) return null;
   return /[.!?…]$/u.test(prompt) ? prompt : `${prompt}.`;
 }
-
-function accessAmbushChoiceAmount(
-  choice: NonNullable<PlayerView["pendingChoice"]>,
-): number | null {
-  for (const option of choice.options) {
-    const amount = option.metadata?.creditCost;
-    if (typeof amount === "number" && Number.isFinite(amount) && amount >= 0)
-      return amount;
-  }
-  return null;
-}
-import { useWindowHoldControls } from "../settings/WindowHoldControls";

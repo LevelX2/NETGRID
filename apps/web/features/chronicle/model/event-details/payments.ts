@@ -1,4 +1,4 @@
-import { accessPaymentDecision, advancementAccessPayment } from "../resolved-choices";
+import { accessPaymentDecision } from "../access-payment";
 import { actionWithOutcomes } from "../wording";
 import type { ChronicleReceipt, PublicCreditGainWindow } from "@netgrid/shared";
 import { INVESTMENT_FIRM_ID } from "../card-ids";
@@ -296,12 +296,12 @@ export function accessPaymentDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {
   const { t, action, n, d, b, name, source, known, say } = facts;
-  const markers = advancementAccessPayment(facts.p);
-  if (markers)
-    return say(`accessAdvancement${markers.step}`, {
-      source: name(markers.source) ?? source,
-      count: markers.count,
-      ...(markers.step === "Paid" ? { loss: markers.loss } : {}),
+  const payment = accessPaymentDecision(facts.p);
+  if (payment && "count" in payment)
+    return say(payment.kind, {
+      source: name(payment.source) ?? source,
+      count: payment.count,
+      ...(payment.kind === "accessAdvancementPaid" ? { loss: payment.loss } : {}),
     }, undefined, "run");
   if (
     action === "access_card" &&
@@ -331,10 +331,9 @@ export function accessPaymentDetail(
     );
   }
   if (action !== "resolve_choice") return;
-  const payment = accessPaymentDecision(facts.p);
-  if (payment !== undefined)
+  if (payment)
     return say(
-      payment === "declined"
+      payment.kind === "declined"
         ? "ambushDeclined"
         : n("ambushPaidDamage") !== undefined
           ? "ambushDamagePackagesPaid"
@@ -343,7 +342,7 @@ export function accessPaymentDetail(
         source:
           name(d("ambushDefinitionId", "accessEffectSourceDefinitionId")) ??
           source,
-        amount: payment === "declined" ? 0 : payment,
+        amount: payment.kind === "declined" ? 0 : payment.amount,
         damage: known(n("ambushPaidDamage")),
       },
       undefined,

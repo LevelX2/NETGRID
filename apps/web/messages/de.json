@@ -2814,6 +2814,9 @@
           "noAgenda": "Keine Agenda in F&E gefunden. Bestätige, um die aufgedeckten Karten in F&E zu mischen.",
           "empty": "F&E ist leer. Bestätige, um den Effekt abzuschließen.",
           "highlighter": "Zusätzlicher F&E-Zugriff {current} von {total}: Die Korp hat {count} Highlighter-Counter.",
+          "accessAdvancementOffered": "{own, select, yes {Möchtest du {count} Entwicklungsmarker entfernen?} other {Die Korp entscheidet, ob sie {count} Entwicklungsmarker entfernen will.}}",
+          "accessAdvancementDeclined": "{count, plural, one {# Entwicklungsmarker bleibt} other {# Entwicklungsmarker bleiben}} auf der Karte.",
+          "accessAdvancementPaid": "Die Korp hat {count} Entwicklungsmarker entfernt. Der Runner verliert {loss, plural, one {# Credit} other {# Credits}}.",
           "paid": "Die Korp hat {amount, plural, one {# Credit} other {# Credits}} für den Access-Ambush bezahlt.",
           "declined": "Die Korp hat den Access-Ambush nicht bezahlt.",
           "pending": "{own, select, yes {Du entscheidest jetzt, ob du {price} für den Access-Ambush zahlst.} other {Die Korp entscheidet jetzt, ob sie {price} für den Access-Ambush zahlt.}}",
@@ -3198,12 +3201,7 @@
       "autoPassActive": "Auto-Pass für diesen Run aktiv",
       "stop": "Stoppen",
       "autoPassRest": "Restlichen Run automatisch passen",
-      "autoPassBlockedByWindowHold": "Bei verstärktem Fensterhalt gesperrt: Jedes geschützte Fenster wird ausdrücklich bestätigt.",
-      "creditCount": "{count, plural, one {# Credit} other {# Credits}}",
-      "credits": "Credits",
-      "ambushOwn": "Du entscheidest jetzt, ob du {amount} für den Access-Ambush zahlst.",
-      "ambushCorp": "{side} entscheidet jetzt, ob sie {amount} für den Access-Ambush zahlt.",
-      "ambushRunner": "{side} entscheidet jetzt, ob er {amount} für den Access-Ambush zahlt."
+      "autoPassBlockedByWindowHold": "Bei verstärktem Fensterhalt gesperrt: Jedes geschützte Fenster wird ausdrücklich bestätigt."
     },
     "servers": {
       "lane": {

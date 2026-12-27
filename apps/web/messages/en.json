@@ -2814,6 +2814,9 @@
           "noAgenda": "No agenda found in R&D. Confirm to shuffle the revealed cards back into R&D.",
           "empty": "R&D is empty. Confirm to finish resolving the effect.",
           "highlighter": "Additional R&D access {current} of {total}. The Corp has {count} Highlighter counters.",
+          "accessAdvancementOffered": "{own, select, yes {You decide} other {The Corp decides}} whether to remove {count, plural, one {# advancement counter} other {# advancement counters}}.",
+          "accessAdvancementDeclined": "{count, plural, one {# advancement counter stays} other {# advancement counters stay}} on the card.",
+          "accessAdvancementPaid": "The Corp removed {count, plural, one {# advancement counter} other {# advancement counters}}. The Runner loses {loss, plural, one {# credit} other {# credits}}.",
           "paid": "The Corp paid {amount, plural, one {# credit} other {# credits}} for the ambush.",
           "declined": "The Corp declined to pay for the ambush.",
           "pending": "{own, select, yes {You decide} other {The Corp decides}} whether to pay {price} for the ambush.",
@@ -3198,12 +3201,7 @@
       "autoPassActive": "Auto-pass active for this run",
       "stop": "Stop",
       "autoPassRest": "Auto-pass the rest of the run",
-      "autoPassBlockedByWindowHold": "Disabled during reinforced window hold: confirm each protected window explicitly.",
-      "creditCount": "{count, plural, one {# credit} other {# credits}}",
-      "credits": "Credits",
-      "ambushOwn": "You now decide whether to pay {amount} for the access ambush.",
-      "ambushCorp": "{side} now decides whether to pay {amount} for the access ambush.",
-      "ambushRunner": "{side} now decides whether to pay {amount} for the access ambush."
+      "autoPassBlockedByWindowHold": "Disabled during reinforced window hold: confirm each protected window explicitly."
     },
     "servers": {
       "lane": {

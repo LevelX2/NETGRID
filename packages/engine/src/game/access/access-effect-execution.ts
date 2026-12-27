@@ -425,6 +425,9 @@ export function startCardImplementationAccessPaymentChoice(
     throw new Error("Es ist bereits eine Choice offen.");
   const definition = host.cards.definitionFor(cardId);
   const advancementCost = cost.kind === "remove_all_source_advancement";
+  const markerCost = advancementCost
+    ? { accessAdvancementCost: host.cards.mustInstance(cardId).advancementCounters }
+    : {};
   const paymentChoice = advancementCost || cost.kind === "corp_may_pay_credits";
   host.state.pendingChoice = {
     choiceId: `p3_35_${paymentChoice ? "access_payment" : "access_activation"}_${host.state.stateVersion + 1}`,
@@ -467,7 +470,7 @@ export function startCardImplementationAccessPaymentChoice(
               value: paymentChoice ? "pay" : "use",
               metadata:
                 advancementCost
-                  ? { creditCost: 0, optionKind: "pay_credits", accessPaymentNoOpCertified: host.state.runner.credits === 0 }
+                  ? { ...markerCost, creditCost: 0, optionKind: "pay_credits", accessPaymentNoOpCertified: host.state.runner.credits === 0 }
                   : cost.kind === "corp_may_pay_credits"
                     ? {
                       creditCost: cost.amount,
@@ -505,9 +508,7 @@ export function startCardImplementationAccessPaymentChoice(
     ...(legalAction.payload ?? {}),
     ambushPaymentAvailable: true,
     ambushPaymentChoiceOpened: true,
-    ...(advancementCost
-      ? { accessAdvancementCost: host.cards.mustInstance(cardId).advancementCounters }
-      : {}),
+    ...markerCost,
     ...(cost.kind === "corp_may_pay_credits" && cost.repeat
       ? { ambushPaymentScaled: true }
       : {}),

@@ -2814,6 +2814,9 @@
           "noAgenda": "Aucun projet trouvé dans la R&D. Confirmez pour mélanger les cartes révélées dans la R&D.",
           "empty": "La R&D est vide. Confirmez pour terminer la résolution de l’effet.",
           "highlighter": "Accès supplémentaire à R&D {current} sur {total}. La Corpo a {count} pions Highlighter.",
+          "accessAdvancementOffered": "{own, select, yes {Vous décidez} other {La Corpo décide}} de retirer {count, plural, one {# marqueur d’avancement ou de le laisser} other {# marqueurs d’avancement ou de les laisser}} sur la carte.",
+          "accessAdvancementDeclined": "{count, plural, one {# marqueur d’avancement reste} other {# marqueurs d’avancement restent}} sur la carte.",
+          "accessAdvancementPaid": "La Corpo a retiré {count, plural, one {# marqueur d’avancement} other {# marqueurs d’avancement}}. Le Runner perd {loss, plural, one {# crédit} other {# crédits}}.",
           "paid": "La Corpo a payé {amount, plural, one {# crédit} other {# crédits}} pour l’embuscade.",
           "declined": "La Corpo n’a pas payé pour l’embuscade.",
           "pending": "{own, select, yes {Vous décidez} other {La Corpo décide}} de payer ou non {price} pour l’embuscade.",
@@ -3198,12 +3201,7 @@
       "autoPassActive": "Passe automatique actif pour cette course",
       "stop": "Arrêter",
       "autoPassRest": "Passer automatiquement le reste du piratage",
-      "autoPassBlockedByWindowHold": "Désactivé avec l’arrêt renforcé : confirmez explicitement chaque fenêtre protégée.",
-      "creditCount": "{count, plural, one {# crédit} other {# crédits}}",
-      "credits": "Crédits",
-      "ambushOwn": "Vous décidez maintenant si vous devez payer {amount} pour l'embuscade d'accès.",
-      "ambushCorp": "{side} décide maintenant s'il doit payer {amount} pour l'embuscade d'accès.",
-      "ambushRunner": "{side} décide maintenant s'il doit payer {amount} pour l'embuscade d'accès."
+      "autoPassBlockedByWindowHold": "Désactivé avec l’arrêt renforcé : confirmez explicitement chaque fenêtre protégée."
     },
     "servers": {
       "lane": {

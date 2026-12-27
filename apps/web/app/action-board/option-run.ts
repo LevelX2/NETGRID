@@ -101,6 +101,10 @@ export function accessAbilityOption({
     });
   }
   if (optionPresentation(option) === "pay") {
+    const count = metadata?.accessAdvancementCost;
+    if (count !== undefined)
+      return actionPresentationText(locale,
+        count === 1 ? "choiceAccessRemoveMarker" : "choiceAccessRemoveMarkers", { count });
     const amount = Number(metadata?.creditCost);
     if (Number.isFinite(amount))
       return actionPresentationText(locale, "choicePayCredits", {

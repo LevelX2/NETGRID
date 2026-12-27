@@ -371,6 +371,8 @@ export type ChoiceOption = {
     licenseFreeHardwarePrintedCost?: number;
     discardCreditGainUnknown?: true;
     creditCost?: number;
+    /** Number of advancement counters removed by this access option. */
+    accessAdvancementCost?: number;
     /** Exact public same-encounter stopping alternative to this Corp payment. */
     corpPaidRunDeclineOutcome?:
       | "free_stop"
