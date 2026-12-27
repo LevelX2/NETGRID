@@ -48,6 +48,7 @@ import {
   openRunnerCostPenaltySupportWindow,
 } from "../payment/runner-payment-support";
 import type { RunFortTriggerExecutionResult } from "./run-fort-trigger-execution";
+import { recordFortSequenceResult } from "../run/fort-sequence-result";
 import { corpGeneralCreditAvailability } from "../payment/corp-general-credit-availability";
 import type { RunnerSpecialTriggerExecutionResult } from "./runner-special-trigger-execution";
 import type { CounterUtilityTriggerExecutionResult } from "./counter-utility-trigger-execution";
@@ -540,6 +541,12 @@ export function handleTriggerAbilityExecution(
     );
     if (!pendingSequence)
       throw new Error("Es ist keine passende Run-Sequenz offen.");
+    recordFortSequenceResult(state, {
+      sourceDefinitionId: pendingSequence.sourceDefinitionId,
+      attemptedServerId: pendingSequence.pendingServerIds[0]!,
+      stage: "unavailable",
+      actionDebtAdded: 1,
+    });
     const remainingSequences = (flags.pendingSequences ?? []).filter(
       (sequence) => sequence !== pendingSequence,
     );

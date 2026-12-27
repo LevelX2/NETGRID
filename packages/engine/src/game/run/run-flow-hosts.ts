@@ -1073,16 +1073,13 @@ export function createRunFlowAdapters(host: RunFlowHost): RunFlowAdapters {
         ) => {
           if (!legalAction)
             throw new Error("Runner-Agenda-Punkt braucht eine LegalAction.");
-          legalAction.payload = {
-            ...(legalAction.payload ?? {}),
-            cardId: sourceCardId,
-          };
           if (!host.callbacks.awardRunnerEventAgendaPoint)
             throw new Error("Runner-Agenda-Punkt-Callback fehlt.");
           host.callbacks.awardRunnerEventAgendaPoint(
             state,
             legalAction,
             sourceDefinitionId,
+            sourceCardId,
           );
         },
         addFutureActionDebt: (amount) => {

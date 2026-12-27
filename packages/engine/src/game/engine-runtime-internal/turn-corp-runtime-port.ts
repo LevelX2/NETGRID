@@ -70,5 +70,6 @@ export type TurnCorpRuntimePort = {
     state: GameState,
     legalAction: LegalAction,
     sourceDefinitionId: CardDefinitionId,
+    sequenceCardId?: CardInstanceId,
   ) => void;
 };

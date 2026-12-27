@@ -373,6 +373,34 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   /** A new offer can coexist with the start of a different (even optional) run. */
   runEndBonusRunOfferDefinitionId?: CardDefinitionId;
   bonusRunDecline?: { sourceDefinitionId: CardDefinitionId; afterRun: boolean };
+  /** The attempt belongs to the announced fort, even after redirection. */
+  fortSequenceStart?: {
+    sourceDefinitionId: CardDefinitionId;
+    runId: RunId;
+    attemptedServerId: Exclude<ServerId, "new_remote">;
+    first: boolean;
+    remaining: number;
+  };
+  fortSequenceResult?: {
+    sourceDefinitionId: CardDefinitionId;
+    attemptedServerId: Exclude<ServerId, "new_remote">;
+  } & (
+    | { stage: "unavailable"; actionDebtAdded: 1 }
+    | ({
+        runId: RunId;
+        attackedServerId: Exclude<ServerId, "new_remote">;
+        runSuccessful: boolean;
+      } & (
+        | {
+            stage: "pending";
+            remaining: number;
+            nextServerId: Exclude<ServerId, "new_remote">;
+            anyUnsuccessful: boolean;
+          }
+        | { stage: "scored"; agendaPoints: 1 }
+        | { stage: "failed"; actionDebtAdded: 1 }
+      ))
+  );
   /** A Corp rez that triggers entry can be in a different fort. */
   encounterTaxServerId?: Exclude<ServerId, "new_remote">;
   /** Quoted by a public ICE subroutine, separately from any actual payment. */

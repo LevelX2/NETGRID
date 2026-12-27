@@ -243,6 +243,19 @@ Bei den Startgebühren (04a.12.4f.8) auch die Reihenfolge der
 reservierten Zahlungen von Markus, Rusty, Mateo und Jayne gegenüber
 dem Aufpreis aus `start-run-action-execution.ts` nachprüfen.
 
+**Fortfolge (04a.12.4f.7a).** `agenda-suite.test.ts` belegt für Pirate
+Broadcast den Sofortabschluss im leeren HQ, die erzwungenen Starts,
+die separate Wertung neben Marked Accounts und den ausgefallenen
+Folgeversuch. `pirate-broadcast-redirect.native.test.ts` prüft die
+Umleitung durch Trapdoor mit Erfolg und Abbruch am neuen Ziel. Der
+ursprüngliche Versuch zählt in beiden Fällen als verfehlt. Das neue
+Ziel bleibt für seinen eigenen Versuch eingeplant. Die Engine liefert
+`fortSequenceStart` und `fortSequenceResult` auch bei gleichzeitigem
+Zugriff. Nach der gesonderten Rez-Zahlung und dem Verzicht auf den
+Gegen-Trace bei Dropp belegen `maintenance-window-rez-reserves.test.ts`
+und `agenda-suite.test.ts` den Ausgang an der auflösenden Aktion.
+Anzeige, Aktionshinweise und Gruppierung folgen in 04a.12.4f.7b.
+
 Weitere Prüfpfade sind Run-Sequenzen, Zugriffe,
 Fortwechsel und eigenständige Karteneffekte. Bei den ICE-Angeboten
 (04a.12.4g und 12.2) auch Atlas aus `chronicle-run-start-tax.test.tsx`

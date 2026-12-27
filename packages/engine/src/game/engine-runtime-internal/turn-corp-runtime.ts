@@ -503,8 +503,9 @@ export function createTurnCorpRuntime(
     state: GameState,
     legalAction: LegalAction,
     sourceDefinitionId: CardDefinitionId,
+    sequenceCardId?: CardInstanceId,
   ): void {
-    const cardId = String(legalAction.payload?.cardId ?? "");
+    const cardId = sequenceCardId ?? String(legalAction.payload?.cardId ?? "");
     if (!cardId || !state.cardInstances[cardId])
       throw new Error("Die Event-Karte fuer Agenda-Punkt-Gewinn fehlt.");
     deps.removeFromAllZones(state, cardId);
@@ -517,6 +518,9 @@ export function createTurnCorpRuntime(
     };
     deps.setCardCounter(state, cardId, "agenda", 1);
     applyRunnerScoreLicense(state, cardId, legalAction);
+    // Sequence scoring is additional to the action that finished the run.
+    // Its receipt must not replace the accessed agenda or its source.
+    if (sequenceCardId !== undefined) return;
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       scoredAsAgenda: true,

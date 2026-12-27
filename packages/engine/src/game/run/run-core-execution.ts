@@ -424,7 +424,17 @@ export function startRun(
     ...(pendingSuccessBonusCredits ? { pendingSuccessBonusCredits } : {}),
   };
   if (legalAction) {
+    const sequence = options?.activeSequence;
+    if (sequence)
+      legalAction.fortSequenceStart = {
+        sourceDefinitionId: sequence.sourceDefinitionId,
+        runId: state.run.runId,
+        attemptedServerId: serverId,
+        first: legalAction.type === "play_event",
+        remaining: sequence.pendingServerIds.filter((id) => id !== serverId).length,
+      };
     if (
+      sequence ||
       (legalAction.type === "activated_card_ability" &&
         (legalAction.runEncounterProjectionQuote || legalAction.runnerPrepaidRunQuote)) ||
       (legalAction.type === "play_event" && legalAction.payload?.runnerEventRun === true) ||

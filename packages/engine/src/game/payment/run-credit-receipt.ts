@@ -8,7 +8,7 @@ import type {
 // Only an execution result. It cannot change an offer, a payment option or
 // the scalar parameters that identify a legal action.
 export type RunPaymentAction = LegalAction &
-  Pick<PublicEventPayload, "runCreditPayments"> & {
+  Pick<PublicEventPayload, "runCreditPayments" | "fortSequenceStart"> & {
     /** Created before any encounter, access or immediate run cleanup. */
     cardRunStart?: Pick<
       RunState,

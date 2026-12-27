@@ -13,6 +13,7 @@ import { CARD_DEFINITIONS } from "../../card-definitions";
 import { addCorpCardToHqForTest } from "../../test-fixtures/index-test-helpers";
 import {
   apply,
+  putCorpIceOnServer,
   putCorpRootInRemote,
   toRunnerTurnFromCorpMain,
 } from "../../test-fixtures/mechanic-smoke-fixtures";
@@ -32,6 +33,50 @@ import {
   moveRunnerCardToGrip,
 } from "../../test-fixtures/mechanic-smoke-fixtures";
 describe("finite hosted ICE rez reserves", () => {
+  it("reports the failed Pirate Broadcast attempt only when the chosen ICE payment ends the run", () => {
+    const f = reserveFixture({
+      main: true, agendas: 0, station: true, cash: 20,
+      iceTitle: "Simple Barrier ICE", extraCorpIds: [434], extraRunnerIds: [174],
+    });
+    const outer = putCorpIceOnServer(f.state, "hq", 434);
+    const initial = toRunnerTurnFromCorpMain(f.state);
+    initial.runner.credits = 2;
+    const pirate = moveRunnerCardToGrip(initial, 174);
+    const start = apply(initial, "runner", a => a.type === "play_event" && a.source === pirate);
+    const rez = apply(start, "corp", a => a.type === "rez_ice" && a.source === outer);
+    const paid = reservePayment(rez, []);
+    if (!paid.ok) throw Error(paid.error.message);
+    const passed = apply(paid.state, "runner", a => a.type === "continue_run");
+    const approach = apply(passed, "runner", a => a.type === "continue_run");
+    const choice = apply(approach, "corp", a => a.type === "rez_ice" && a.source === f.ice);
+    const result = reservePayment(choice, [[f.station!, 1]]);
+    if (!result.ok) throw Error(result.error.message);
+    expect(choice.run?.runId).toBe(start.run!.runId);
+    expect(result.state.run).toBeUndefined();
+    for (const side of ["runner", "corp"] as const) {
+      const events = getPlayerView(result.state, side).publicEvents;
+      expect(events.at(-2)!.publicPayload.fortSequenceResult).toBeUndefined();
+      expect(events.at(-1)!.publicPayload).toMatchObject({
+        actionType: "rez_ice",
+        cardDefinitionId: 589,
+        encounterTaxPaid: 0,
+        fortSequenceResult: {
+          sourceDefinitionId: 174, runId: start.run!.runId,
+          attemptedServerId: "hq", attackedServerId: "hq", runSuccessful: false,
+          stage: "pending", nextServerId: "rd", remaining: 3, anyUnsuccessful: true,
+        },
+      });
+    }
+    const replay = replayEvents(
+      initial,
+      result.state.eventLog.slice(initial.eventLog.length),
+    );
+    expect(replay.ok).toBe(true);
+    expect(replay.actualFinalStateHash).toBe(hashState(result.state));
+    expect(replay.state.eventLog.at(-1)!.publicPayload.fortSequenceResult).toEqual(
+      result.state.eventLog.at(-1)!.publicPayload.fortSequenceResult,
+    );
+  });
   it("round-trips freely chosen source amounts through the normal numeric player offer and replays", () => {
     const f = reserveFixture({ agendas: 0, station: true, cash: 2 }),
       initial = structuredClone(f.state);

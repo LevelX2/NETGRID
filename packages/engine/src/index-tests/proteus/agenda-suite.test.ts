@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
+  addCorpCardToHqForTest,
+  addInstalledRunnerProgramForTest,
+  addRezzedCorpIceForTest,
+  addRezzedCorpRootForTest,
+} from "../../test-fixtures/index-test-helpers";
+import {
   applyAction,
   createGameAfterSetup,
   getLegalActions,
@@ -902,6 +908,80 @@ describe("Proteus PRO013 agenda suite behavior", () => {
     expect(remotePlay).toBeUndefined();
   });
 
+  it("keeps the Pirate Broadcast result when the Corp lets Dropp finish its paid break", () => {
+    const before = baseState("pirate-paid-break");
+    before.traceRulesProfile = "modern_open";
+    const pirate = addRunnerGripCard(before, PIRATE_BROADCAST, "pirate");
+    addCorpCardToHqForTest(before, 1037, "spike");
+    addRezzedCorpRootForTest(before, 567, "hq", "crystal");
+    addRezzedCorpIceForTest(before, 451, "hq", "ice");
+    const breaker = addInstalledRunnerProgramForTest(before, 231, "dropp");
+    const start = apply(before, "runner", a => a.type === "play_event" && a.source === pirate);
+    const paid = apply(start, "runner", a => a.type === "break_subroutine" && a.source === breaker);
+    expect(paid.pendingChoice?.presentationKey).toBe("paid_break_countertrace");
+    const after = applyChoice(paid, "corp", "decline");
+    expect(after.run).toBeUndefined();
+    expect(after.runnerTurnFlags?.pendingSequences?.[0]?.anyUnsuccessful).toBe(true);
+    const replay = replayEvents(before, after.eventLog.slice(before.eventLog.length));
+    expect(replay.ok).toBe(true);
+    expect(hashState(replay.state)).toBe(hashState(after));
+    expect(replay.state.eventLog.at(-1)!.publicPayload.fortSequenceResult).toEqual(
+      after.eventLog.at(-1)!.publicPayload.fortSequenceResult,
+    );
+    for (const side of ["runner", "corp"] as const) {
+      const events = getPlayerView(after, side).publicEvents;
+      expect(events.at(-2)!.publicPayload.fortSequenceResult).toBeUndefined();
+      expect(events.at(-1)!.publicPayload.fortSequenceResult).toEqual({
+        sourceDefinitionId: PIRATE_BROADCAST, runId: start.run!.runId,
+        attemptedServerId: "hq", attackedServerId: "hq", runSuccessful: false,
+        stage: "pending", nextServerId: "rd", remaining: 2, anyUnsuccessful: true,
+      });
+    }
+  });
+
+  it("Pirate Broadcast scores its own point without replacing the final stolen agenda", () => {
+    const before = baseState("pirate-stolen-agenda");
+    for (const zone of ["hq", "rd", "archives"] as const) clearCorpCentralZone(before, zone);
+    const pirate = addRunnerGripCard(before, PIRATE_BROADCAST, "private_event_key");
+    const agenda = addCorpCard(before, MARKED_ACCOUNTS, "private_agenda_key", "r1");
+    let state = apply(before, "runner", a => a.type === "play_event" && a.source === pirate);
+    for (const fort of ["rd", "archives", "r1"]) {
+      state = apply(state, "runner", a => a.type === "start_run" && a.payload?.serverId === fort);
+    }
+    state = apply(state, "runner", a => a.type === "access_card");
+    const after = apply(state, "runner", a => a.type === "steal_agenda");
+    expectReplayStable(before, after);
+    expect(after.runner.scoreArea).toEqual(expect.arrayContaining([agenda, pirate]));
+    expect(after.cardInstances[pirate]!.counters?.agenda).toBe(1);
+    for (const side of ["runner", "corp"] as const) {
+      const events = getPlayerView(after, side).publicEvents.slice(-6);
+      expect(events.at(-2)!.publicPayload.fortSequenceResult).toBeUndefined();
+      const result = events.at(-1)!.publicPayload;
+      expect(result.cardDefinitionId).toBe(MARKED_ACCOUNTS);
+      expect(result.title).toBe("Marked Accounts");
+      expect(result.fortSequenceResult).toEqual({
+        sourceDefinitionId: PIRATE_BROADCAST, attemptedServerId: "r1", attackedServerId: "r1",
+        runId: state.run!.runId, runSuccessful: true, stage: "scored", agendaPoints: 1,
+      });
+      expect(events.flatMap(e => e.publicPayload.fortSequenceStart ?? [])).toEqual(
+        ["hq", "rd", "archives", "r1"].map((fort, index) => ({
+          sourceDefinitionId: PIRATE_BROADCAST, attemptedServerId: fort, runId: events[index]!.stateVersionAfter,
+          first: index === 0, remaining: 3 - index,
+        })),
+      );
+      expect(events[0]!.publicPayload.runnerEventRun).toBe(true);
+      expect(events[0]!.publicPayload.resolvedEffects).toContainEqual(expect.objectContaining({
+        kind: "start_run", serverId: "hq", endedRun: true, runId: events[0]!.stateVersionAfter,
+      }));
+      for (let i = 0; i < 3; i++)
+        expect(events[i]!.publicPayload.fortSequenceResult).toMatchObject({
+          stage: "pending", remaining: 3 - i, nextServerId: ["rd", "archives", "r1"][i],
+          anyUnsuccessful: false, runSuccessful: true,
+        });
+      expect(JSON.stringify(events.map(e => e.publicPayload))).not.toMatch(/private_(event|agenda)_key/u);
+    }
+  });
+
   it("Pirate Broadcast starts a deterministic data-fort sequence, forces follow-up runs, awards one point on completion, and defers action debt on failure", () => {
     let state = baseState("pro013-pirate");
     clearCorpCentralZone(state, "hq");
@@ -998,6 +1078,10 @@ describe("Proteus PRO013 agenda suite behavior", () => {
     expect(failed.eventLog.at(-1)?.publicPayload).toMatchObject({
       abilityId: "multi_server_success_sequence_failed",
       amounts: { actionDebtAdded: 1 },
+      fortSequenceResult: {
+        sourceDefinitionId: PIRATE_BROADCAST, attemptedServerId: "r99",
+        stage: "unavailable", actionDebtAdded: 1,
+      },
     });
   });
 

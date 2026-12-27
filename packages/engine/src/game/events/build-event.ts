@@ -1,4 +1,5 @@
 import type { RunPaymentAction } from "../payment/run-credit-receipt";
+import { publicFortSequenceResult } from "../run/fort-sequence-result";
 import { bindPublicEventCards } from "./public-card-bindings";
 import { concealedReferenceProjection } from "../view/concealed-references";
 import { SUCCESSFUL_RUN_TAG_TOLL } from "../run/successful-run-tag-toll";
@@ -279,6 +280,12 @@ export function buildEventWithHost(
     (state.run && state.run.runId !== previousState.run?.runId
       ? state.run
       : undefined);
+  if (legalAction.fortSequenceStart) {
+    actionContext.fortSequenceStart = legalAction.fortSequenceStart;
+    if (legalAction.fortSequenceStart.first) actionContext.runnerEventRun = true;
+  }
+  const sequenceResult = publicFortSequenceResult(state);
+  if (sequenceResult) actionContext.fortSequenceResult = sequenceResult;
   const offer = state.runnerTurnFlags?.runEndBonusRun;
   if (offer?.openedAtStateVersion === after)
     actionContext.runEndBonusRunOfferDefinitionId = offer.sourceDefinitionId;

@@ -91,6 +91,11 @@ describe("Pirate Broadcast attempt identity on a genuine Trapdoor redirect", () 
       });
       state = finishRun(state, !endTheRun);
       expect(state.runner.clicks).toBe(clicks);
+      expect(state.eventLog.at(-1)!.publicPayload.fortSequenceResult).toMatchObject({
+        sourceDefinitionId: PIRATE, attemptedServerId: "rd", attackedServerId: "r1",
+        runSuccessful: !endTheRun, stage: "pending", anyUnsuccessful: true,
+        nextServerId: "archives", remaining: 2,
+      });
       expect(state.runnerTurnFlags?.pendingSequences?.[0]).toMatchObject({
         pendingServerIds: ["archives", "r1"],
         successfulServerIds: ["hq"],
@@ -112,6 +117,9 @@ describe("Pirate Broadcast attempt identity on a genuine Trapdoor redirect", () 
       expect(state.runner.clicks).toBe(clicks);
       expect(state.runnerTurnFlags?.pendingSequences).toBeUndefined();
       expect(state.runnerTurnFlags?.forgoNextActionsPending).toBe(1);
+      expect(state.eventLog.at(-1)!.publicPayload.fortSequenceResult).toMatchObject({
+        stage: "failed", attemptedServerId: "r1", actionDebtAdded: 1,
+      });
       const replay = replayEvents(
         before,
         state.eventLog.slice(before.eventLog.length),

@@ -379,6 +379,7 @@ export type RunFlowHost = {
       state: GameState,
       legalAction: LegalAction,
       sourceDefinitionId: CardDefinitionId,
+      sequenceCardId?: CardInstanceId,
     ) => void;
     activeObligationCount: (state: GameState) => number;
     addActiveObligation: (state: GameState, amount: number) => void;

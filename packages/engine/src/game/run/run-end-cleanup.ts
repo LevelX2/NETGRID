@@ -46,6 +46,7 @@ import { cleanupEncounterIceStrength } from "./encounter-ice-strength-cleanup";
 
 import { settleDamagePreventionRunEndBreakerPenalties } from "./run-end-breaker-prevention-penalties";
 import { resolveRunEndBreakerCreditAwards } from "./run-end-breaker-credit-awards";
+import { recordFortSequenceResult } from "./fort-sequence-result";
 import { returnRunScopedHostedCredits } from "../payment/run-scoped-hosted-credits";
 import { cleanupCurrentAccessProtection } from "../state/maintenance-state";
 import { clearRunTrashCostModifiers } from "../../ability-engine/trash-cost-lifecycle";
@@ -669,6 +670,13 @@ export function applyMultiServerSuccessSequenceRunResult(
   // at whichever fort a redirect leaves. Keep the two identities separate.
   const attemptedServerId =
     run.activeSequenceRedirectedFromServerId ?? run.attackedServerId;
+  const result = {
+    sourceDefinitionId: sequence.sourceDefinitionId,
+    attemptedServerId,
+    attackedServerId: run.attackedServerId,
+    runId: run.runId,
+    runSuccessful: successful,
+  };
   const attemptedFortSucceeded =
     successful && attemptedServerId === run.attackedServerId;
   const successfulServerIds = attemptedFortSucceeded
@@ -685,6 +693,13 @@ export function applyMultiServerSuccessSequenceRunResult(
       successfulServerIds,
       anyUnsuccessful,
     });
+    recordFortSequenceResult(host.state, {
+      ...result,
+      stage: "pending",
+      remaining: remainingPendingServerIds.length,
+      nextServerId: remainingPendingServerIds[0]!,
+      anyUnsuccessful,
+    });
     if (legalAction) {
       legalAction.payload = {
         ...(legalAction.payload ?? {}),
@@ -692,7 +707,6 @@ export function applyMultiServerSuccessSequenceRunResult(
         multiServerSuccessSequenceAnyUnsuccessful: anyUnsuccessful,
         multiServerSuccessSequencePendingServerCount:
           remainingPendingServerIds.length,
-        sourceDefinitionId: sequence.sourceDefinitionId,
       };
     }
     return { handled: true, deferActionDebtConsumption: true };
@@ -706,6 +720,7 @@ export function applyMultiServerSuccessSequenceRunResult(
       flags.forgoNextActionsPending =
         Math.max(0, Math.floor(flags.forgoNextActionsPending ?? 0)) + 1;
     }
+    recordFortSequenceResult(host.state, { ...result, stage: "failed", actionDebtAdded: 1 });
     if (legalAction) {
       legalAction.payload = {
         ...(legalAction.payload ?? {}),
@@ -713,7 +728,6 @@ export function applyMultiServerSuccessSequenceRunResult(
         multiServerSuccessSequenceFailed: true,
         multiServerSuccessSequenceAnyUnsuccessful: true,
         actionDebtAdded: 1,
-        sourceDefinitionId: sequence.sourceDefinitionId,
       };
     }
     return { handled: true, deferActionDebtConsumption: true };
@@ -725,13 +739,13 @@ export function applyMultiServerSuccessSequenceRunResult(
     sequence.sourceDefinitionId,
     legalAction,
   );
+  recordFortSequenceResult(host.state, { ...result, stage: "scored", agendaPoints: 1 });
   if (legalAction) {
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       multiServerSuccessSequenceComplete: true,
       multiServerSuccessSequenceSuccessfulServerCount:
         successfulServerIds.length,
-      sourceDefinitionId: sequence.sourceDefinitionId,
     };
   }
   return { handled: true };

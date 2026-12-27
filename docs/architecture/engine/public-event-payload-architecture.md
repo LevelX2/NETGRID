@@ -446,6 +446,27 @@ das Angebot. Auch bei einer Run-Sperre kann ein Verzicht erforderlich sein.
 `afterRun` unterscheidet den Run-Abschluss von einer Wartung. Start und
 Verzicht lösen die Bindung. Instanzkennungen sind dafür nicht erforderlich.
 
+### Runs auf alle Forts
+
+`fortSequenceStart` nennt die öffentliche Quelle, Run-ID, das vorgesehene
+Fort, den ersten oder einen weiteren Start und die Anzahl noch ausstehender
+Versuche. Auch bei sofortigem Ende bleibt der erste Start ein Karten-Run.
+`fortSequenceResult` trennt den Erfolg am tatsächlich angegriffenen Fort
+vom Versuch für die Folge. Nach einer Umleitung auf ein anderes Fort
+bleibt das ursprüngliche Ziel verfehlt. Bei `pending` stehen das nächste
+Ziel, die verbleibende Anzahl und ein bisheriger Fehlschlag fest.
+`unavailable` bezeichnet einen ausgefallenen Versuch ohne Run-ID.
+Erst der Abschluss belegt den zusätzlichen Agendapunkt (`scored`) oder
+den Verzicht auf eine künftige Aktion (`failed` oder `unavailable`).
+Die separat gewertete Ereigniskarte behält ihre eigene Bindung. Sie
+überschreibt weder die gestohlene Agenda noch die Quelle der Aktion,
+die den Run beendet. Beide Belege enthalten keine Instanzkennungen.
+Bei einer gesonderten Rez-Zahlung oder einem Gegen-Trace wird die
+ursprüngliche Aktion intern fortgesetzt. Den Ausgang hält die Engine
+deshalb am eigenen Zustandsobjekt dieses Übergangs bis zur Ereignisbildung
+fest (`fort-sequence-result.ts`). Der Beleg bleibt außerhalb von
+Spielstand und Hash. Das Replay erzeugt ihn beim tatsächlichen Ende neu.
+
 ### Zwei aufeinanderfolgende Runs am Zugende
 
 Bei einem Run-Paar hält die direkte Starthandlung das angegriffene Fort
