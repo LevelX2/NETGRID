@@ -90,6 +90,12 @@ Die [Abnahme in FB-06](first-blood-fb-06.md) schließt Phase 1 ab.
 Zugriffsersatz und ICE-Unterstützung sind korrigiert. Die KI bleibt unverändert.
 Anleitungen bleiben Standarddecks vorbehalten.
 
+Der [Projektplan für Phase 2](projekt-first-blood-phase-2.md) trennt
+die Prüfung des sofortigen Runner-Siegs von zwei weiteren Fragen.
+Was verbessert zusätzliches Wissen über die eigene Liste? Wann braucht
+die KI eine Planung über den Gegnerzug hinweg? Beide Fragen werden für
+Runner und Korp getrennt untersucht. Die Umsetzung steht aus.
+
 Die [interne Übersicht](deck-purpose-classification.md) unterscheidet Turnier-,
 Allround-, Einsteiger-, Fun-, Experimental- und Kartentestdecks. Bei unklarer
 Absicht bleibt der Zweck offen. Deckauswahl und Editor zeigen die Hauptklasse,

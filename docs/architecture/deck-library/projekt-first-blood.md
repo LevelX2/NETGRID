@@ -32,6 +32,10 @@ Entscheidungen.
 
 ### Phase 2 – Strategische Informationen in der KI nutzen
 
+Der [eigene Projektplan für Phase 2](projekt-first-blood-phase-2.md)
+führt die Arbeitspakete FB-07 bis FB-14, ihre Abhängigkeiten und die
+Abnahmekriterien. Die Umsetzung ist offen.
+
 Für Runner und Korp prüfen wir je Siegweg, wo der heutigen KI Wissen über
 die Liste fehlt und wo sie Schwierigkeiten mit der Zugentscheidung oder
 der mehrzügigen Planung hat. Wir erproben zunächst, was die bestehende
@@ -139,12 +143,12 @@ Listen erfüllen mit ihren Gegenproben alle 18 Pflichtgruppen.
 Wiederaufnahme und Replay zeigen keine Verhaltensänderung.
 Der [Abgleich der Anleitungen](first-blood-fb-06.md#abgleich-mit-den-139-anleitungen)
 grenzt offene Muster wie Schlaghund ein. Die spielende KI verwendet
-weiterhin ihre bisherige Planung. Phase 2 beginnt mit einem eigenen Auftrag.
+weiterhin ihre bisherige Planung. Der [Plan für Phase 2](projekt-first-blood-phase-2.md)
+liegt vor. Ein Umsetzungsauftrag steht aus.
 
-Der [Runner-Versuch zu Schlechter Publicity](#erster-runner-versuch)
-ist die erste Empfehlung für einen eigenen Folgeauftrag. Weder er noch
-die [Stellungsbewertung von Meister](../ai/projekt-meister.md#phase-e--lernen)
-sind Voraussetzungen für die Abnahme.
+Als Nächstes ist die [Ursachenprüfung beim Runner](projekt-first-blood-phase-2.md#fb-07--ursache-und-vergleichsfälle)
+vorgesehen. Sie ist unabhängig von der
+[Stellungsbewertung von Meister](../ai/projekt-meister.md#phase-e--lernen).
 
 Die Reviews zu Spielstärke sowie Architektur und Abschluss liegen mit den
 Gegenproben und dem Abgleich mit Claude lokal unter
@@ -919,6 +923,10 @@ Spielstärkenoten und neue Messreihen. Die Entscheidung über spätere
 Verhaltensänderungen folgt erst aus den Ergebnissen.
 
 ### Möglicher Einstieg in Phase 2
+
+Die folgenden Überlegungen begründen die Versuchsauswahl.
+Für Reihenfolge und Arbeitsstand gilt der
+[Phase-2-Plan](projekt-first-blood-phase-2.md#reihenfolge-und-abhängigkeiten).
 
 Den [unmittelbaren Publicity-Sieg des Runners](#erster-runner-versuch)
 zuerst untersuchen. Für die Korp bietet sich ein getrennter Versuch mit

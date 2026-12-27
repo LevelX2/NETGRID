@@ -80,9 +80,14 @@ schließt Phase 1 ab. Nach Korrekturen bei Zugriffsersatz, Aktivierung und
 ICE-Unterstützung bestanden alle 18 Pflichtgruppen der neuen freien Listen.
 Der Vergleich aller 139 Anleitungen grenzt verbleibende Lücken ein.
 278 Profilvergleiche und 25 Entscheidungspaare einschließlich Wiederaufnahme
-und Vorschau zeigen keine Verhaltensänderung. Der
-[Einstieg in Phase 2](../architecture/deck-library/projekt-first-blood.md#möglicher-einstieg-in-phase-2)
-ist geplant. Die spielende KI nutzt die neuen Befunde weiterhin nicht.
+und Vorschau zeigen keine Verhaltensänderung.
+
+Der [eigene Projektplan für Phase 2](../architecture/deck-library/projekt-first-blood-phase-2.md)
+liegt vor. FB-07 und FB-08 beginnen mit dem übersehenen Sofortsieg bei
+Fixer. FB-09 bis FB-11 untersuchen zusätzliches Deckwissen. FB-12 und
+FB-13 prüfen bei verbleibendem Bedarf die mehrzügige Planung. FB-14
+wertet je KI und Fähigkeit aus. Alle Pakete sind offen. Die spielende
+KI nutzt die neuen Befunde weiterhin nicht.
 
 ## Deckleistung
 
