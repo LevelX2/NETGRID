@@ -20,12 +20,12 @@ function elements(node: DefaultTreeAdapterTypes.Node): DefaultTreeAdapterTypes.E
     ...("childNodes" in node ? node.childNodes.flatMap(elements) : []),
   ];
 }
-function render(viewMode: "compact" | "detailed", entry = finished) {
+function render(viewMode: "compact" | "detailed", entry = finished, rejoinableMatchIds: string[] = []) {
   return elements(parseFragment(renderToStaticMarkup(createElement(IntlProvider, {
     messages: de, locale: "de", timeZone: "UTC", children: createElement(PublicGamesPanel, {
       settings: { kind: "all", filter: "all", viewMode }, onSettings: () => {}, matches: [entry],
       loading: false, error: "", updatedAt: null, canJoinOpen: true,
-      rejoinableMatchIds: [], rejoiningMatchId: null, onRefresh: () => {}, onJoinOpen: () => {}, onRejoin: () => {},
+      rejoinableMatchIds, rejoiningMatchId: null, onRefresh: () => {}, onJoinOpen: () => {}, onRejoin: () => {},
     }),
   }))));
 }
@@ -51,6 +51,24 @@ describe("public games compact view contract", () => {
       .flatMap(node => node.attrs.filter(attr => attr.name === "href" && attr.value.includes("/replays")).map(attr => attr.value));
     expect(links("private")).toEqual([]);
     expect(links("view")).toEqual(["/replays?matchId=" + matchId]);
+  });
+
+  it.each(["compact", "detailed"] as const)("offers rejoining instead of spectating one's own active match in %s view", mode => {
+    const active: PublicMatchEntry = {
+      ...finished, status: "active", spectatorsAllowed: true,
+    };
+    const own = render(mode, active, [matchId]);
+    const other = render(mode, active);
+    const hasRejoin = (nodes: ReturnType<typeof render>) => nodes.some(node =>
+      node.tagName === "button" &&
+      node.attrs.some(attr => attr.name === "aria-label" && attr.value === de.Games.public.rejoin));
+    const hasSpectate = (nodes: ReturnType<typeof render>) => nodes.some(node =>
+      node.tagName === "a" &&
+      node.attrs.some(attr => attr.name === "href" && attr.value.startsWith("/spectate?")));
+    expect(hasRejoin(own)).toBe(true);
+    expect(hasSpectate(own)).toBe(false);
+    expect(hasRejoin(other)).toBe(false);
+    expect(hasSpectate(other)).toBe(true);
   });
 
   it("uses icon-only compact actions with accessible tooltip text", () => {
