@@ -7,6 +7,7 @@ import {
   type SealedSessionView,
   type SealedDraftInput,
 } from "@netgrid/decks";
+import { SavedEncounterDeadline } from "../match-session/MatchInterruptionNotice";
 import { SealedPlayControls } from "../match-start/SealedPlayControls";
 import type { CorpAiVariant, CardDefinitionId, Side } from "@netgrid/shared";
 import { DeckEditorPanel } from "./DeckEditorPanel";
@@ -55,7 +56,9 @@ export function SealedDeckEditor({
   catalogStatus: CatalogLoadStatus;
   onRetryCatalog(): void;
   onReturn(): void;
-  onCopyToPersonal: ((deck: EditableDeck) => Promise<EditableDeck | null>) | undefined;
+  onCopyToPersonal:
+    | ((deck: EditableDeck) => Promise<EditableDeck | null>)
+    | undefined;
   onSessionChange?(session: SealedSessionView): void;
   onDirtyChange?(dirty: boolean): void;
   play?: {
@@ -75,6 +78,7 @@ export function SealedDeckEditor({
   const [edited, setEdited] = useState<EditableDeck>();
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<
+    | "startRegistrationInvalid"
     | "requestFailed"
     | "poolExceeded"
     | "draftUnsaved"
@@ -176,6 +180,13 @@ export function SealedDeckEditor({
       after?.(result.session);
       setNotice(success);
     } catch (error) {
+      if (
+        error instanceof AccountClientError &&
+        error.code === "sealed_registration_invalid"
+      ) {
+        setNotice("startRegistrationInvalid");
+        return;
+      }
       setNotice(
         error instanceof AccountClientError &&
           error.code === "sealed_deck_invalid"
@@ -248,7 +259,8 @@ export function SealedDeckEditor({
     );
   }
   function copyToPersonal() {
-    if (!onCopyToPersonal || !selected || busy || pending.current || dirty) return;
+    if (!onCopyToPersonal || !selected || busy || pending.current || dirty)
+      return;
     pending.current = true;
     setBusy(true);
     setNotice(undefined);
@@ -269,11 +281,34 @@ export function SealedDeckEditor({
     }
     onReturn();
   };
+  if (view.matchId)
+    return (
+      <section aria-label={t("privatePool")}>
+        <h2>{t("privatePool")}</h2>
+        <p role="status">{t("startAlreadyCreated")}</p>
+        <button type="button" className="button" onClick={onReturn}>
+          {t("returnToPreparation")}
+        </button>
+      </section>
+    );
   return (
     <section aria-label={t("privatePool")}>
       <header className="matchStartSection">
         <h2>{t("privatePool")}</h2>
         <p>{t("initialSideLabel", { side: t(view.initialSide) })}</p>
+        {view.expiresAt ? (
+          <p>
+            <SavedEncounterDeadline
+              expiresAt={view.expiresAt}
+              serverTime={view.serverTime}
+            />
+          </p>
+        ) : null}
+        {view.pvp ? (
+          <p role="status">
+            {t(view.opponentReady ? "peerReady" : "peerBuilding")}
+          </p>
+        ) : null}
         <p>
           {t("poolTotals", {
             runner: view.diagnostics.runnerCards,
@@ -309,6 +344,7 @@ export function SealedDeckEditor({
         {notice ? (
           <p
             role={
+              notice === "startRegistrationInvalid" ||
               notice === "requestFailed" ||
               notice === "poolExceeded" ||
               notice === "draftUnsaved" ||

@@ -66,6 +66,7 @@ export function ActiveMatchTopbar({
   canReturnToStart,
   canForfeit,
   canRequestPause,
+  soloPause = false,
   onRequestPause,
   canAbortWithoutRating,
   canCancelSimulation,
@@ -118,6 +119,7 @@ export function ActiveMatchTopbar({
   canReturnToStart: boolean;
   canForfeit: boolean;
   canRequestPause?: boolean;
+  soloPause?: boolean;
   onRequestPause?: () => void;
   canAbortWithoutRating: boolean;
   canCancelSimulation: boolean;
@@ -300,7 +302,9 @@ export function ActiveMatchTopbar({
                       onRequestPause();
                     }}
                   >
-                    {interruptionT("requestPause")}
+                    {interruptionT(
+                      soloPause ? "saveConscious" : "requestPause",
+                    )}
                   </button>
                   <button
                     type="button"

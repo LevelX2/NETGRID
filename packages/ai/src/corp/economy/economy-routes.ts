@@ -1,3 +1,4 @@
+import { readCorpActionRiskProjection } from "../defense/corp-action-risk-projection";
 import { exactCreditDelta } from "../../plans/turn-projection";
 import { corpExactCurrentBasicLiquidCreditCandidate } from "./economy-domain-signals";
 import {
@@ -828,6 +829,94 @@ function currentTerminalDefenseBankFunding(
         debt,
       ).poolGain,
   };
+}
+
+/** Guaranteed income which leaves this free score available. A credit
+ * operation can consume a card, a payout can consume a pool. Keep their
+ * identities separate and let the existing funding search price each route. */
+export function incomeBeforeFreeScore(
+  input: AiDecisionInput,
+  candidates: readonly ActionSemanticCandidate[],
+  agenda: string,
+  projectId: string,
+  target: number,
+): string[] {
+  const own = input.playerView.own;
+  const actions = currentLegalActionsById(input);
+  const sources = candidates.filter((candidate) => {
+    const p = candidate.economyProjection;
+    const a = actions.get(candidate.actionId);
+    if (
+      !a ||
+      !corpEconomyActionIsOwned(candidate) ||
+      (a.type !== "gain_credit" &&
+        a.type !== "play_operation" &&
+        a.type !== "activated_card_ability") ||
+      p?.reliability !== "guaranteed" ||
+      p.cardsDrawn !== 0 ||
+      p.clickCost > own.clicks ||
+      p.creditCost > own.credits ||
+      candidate.costProfile.costKnownStatus !== "known" ||
+      candidate.costProfile.additionalCosts.length ||
+      candidate.hardGates.some((g) => g.status === "block") ||
+      candidate.projectionIssues.length ||
+      a.choiceRequirements?.length ||
+      a.targetRequirements.length ||
+      corpEconomyExecutableAssessment(input, candidate)?.status !==
+        "not_applicable"
+    )
+      return false;
+    const q = readCorpActionRiskProjection(input, a);
+    if (!q.complete) return false;
+    const balance =
+      own.credits +
+      immediateCorpLiquidCreditGain(candidate, own.corpCreditGainDebt);
+    const outcome = q.freeScoreOutcomes?.find((x) => x.agendaCardId === agenda);
+    return (
+      outcome !== undefined &&
+      q.projectedView.own.credits === balance &&
+      q.projectedView.own.clicks === own.clicks - p.clickCost &&
+      (balance < target || outcome.creditsAfter >= balance)
+    );
+  });
+  if (!sources.length) return [];
+
+  // Most windows close in one action. No second route search is needed.
+  const direct = sources.filter(
+    (c) =>
+      own.credits + immediateCorpLiquidCreditGain(c, own.corpCreditGainDebt) >=
+      target,
+  );
+  if (
+    direct.length &&
+    direct.every((c) => c.economyProjection!.clickCost <= 1) &&
+    sources.every((c) => c.economyProjection!.clickCost > 0)
+  )
+    return direct.map((c) => c.actionId);
+
+  const search = searchFundingRoutes({
+    demand: createCreditDemand({
+      demandId: "score-support:" + projectId,
+      side: "corp",
+      purpose: "current_score_window",
+      priority: "current_foreground_plan",
+      hardness: "hard",
+      deadline: "end_of_current_turn",
+      currentCredits: own.credits,
+      targetCredits: target,
+    }),
+    candidates: sources,
+    currentCorpCreditGainDebt: own.corpCreditGainDebt ?? 0,
+    remainingClicks: own.clicks,
+  });
+  // Supply every step of the covered paths. Economy rebinds the actual head
+  // to the current parent and need. No future action is committed here.
+  const ids = new Set<string>();
+  for (const route of search.routes) {
+    if (route.status !== "covered_guaranteed") continue;
+    for (const step of route.steps) if (step.actionId) ids.add(step.actionId);
+  }
+  return [...ids];
 }
 
 export function immediateCorpLiquidCreditGain(

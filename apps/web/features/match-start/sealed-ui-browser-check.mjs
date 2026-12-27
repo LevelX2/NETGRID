@@ -137,6 +137,8 @@ const server = createServer(async (req, res) => {
       },
     };
   }
+  if (req.method === "GET" && url === "/api/account/sealed/proposals")
+    return json({ proposals: [] });
   if (req.method === "GET" && url === "/api/account/sealed")
     return json({
       sessions: created
@@ -245,7 +247,7 @@ try {
   await page
     .getByRole("heading", { name: "Saved Sealed preparations" })
     .waitFor();
-  await page.getByRole("button", { name: /Corp.*Building decks/ }).click();
+  await page.getByRole("button", { name: "Open deck builder" }).click();
   await page.getByRole("heading", { name: "My private Sealed pool" }).waitFor();
   assert.equal(session.drafts.length, 2);
   assert.equal(

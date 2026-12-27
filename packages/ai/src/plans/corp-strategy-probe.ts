@@ -446,6 +446,11 @@ export function observeStrategySearch(
       typeof import("./corp-strategic-offers").strategicOrigins
     >;
   },
+  freeScoreOrders?: NonNullable<
+    ReturnType<
+      typeof import("./corp-score-support-comparison").compareFreeScoreOrders
+    >
+  >["orders"],
 ) {
   const version = input.playerView.stateVersion;
   if (!scoreSites) throw Error("corp_strategy:missing_site_comparison");
@@ -554,6 +559,7 @@ export function observeStrategySearch(
     scoreSites,
     ...(retainedBy ? { retainedBy } : {}),
     ...(scoreSupport ? { scoreSupport } : {}),
+    ...(freeScoreOrders ? { freeScoreOrders } : {}),
     ...(projectTrial ? { projectTrial } : {}),
     ...(sequence ? { sequence } : {}),
     ...(strategicChoice ? { strategicChoice } : {}),

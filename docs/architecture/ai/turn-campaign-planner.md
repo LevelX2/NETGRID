@@ -1364,6 +1364,29 @@ Zusätzlich sind Linien vor jeder weichen Bewertung ungültig, wenn sie:
 - einen ungeplanten Rootwechsel ohne Phasenübergang oder Replan-Grund
   enthalten.
 
+#### Reihenfolge zweier kostenloser Wertungen
+
+Sind genau zwei Wertungen legal, prüft die [gemeinsame Zugplanung](../../../packages/ai/src/plans/corp-score-support-comparison.ts)
+die Reihenfolge vor der Bindung. Der Vergleich gilt für zwei bereits
+zugelassene, eigenständige P3-Wertungen mit derselben Priorität, denselben
+Pflichten und denselben Aufschüben. Die bisherige Wahl muss eine der beiden
+sein. Eine laufende feste Folge und ein sofortiger Sieg haben Vorrang.
+
+Für beide Wege führt die [Engine](../../../packages/engine/src/game/view/corp-action-risk-projection.ts)
+den ersten Schritt in der Vorschau aus. Sie prüft die jeweils andere
+Wertung am Folgezustand anhand eines neuen legalen Angebots und des
+tatsächlichen Abschlusses. Die private Auskunft `freeScoreOutcomes` enthält
+nur die bekannte Agendainstanz und den resultierenden Kontostand.
+Fehlt eine sichere Folge, etwa wegen einer Zahlungsentscheidung, bleibt
+die bisherige Auswahl bestehen. Sind beide Wege belegt, entscheidet der
+höhere Kontostand nach beiden Wertungen. Bei Gleichstand bleibt die
+bisherige Reihenfolge erhalten. Gebunden wird nur der erste Schritt.
+Die zweite Wertung benötigt eine neue Entscheidung im echten Folgezustand.
+
+Die private Diagnose `freeScoreOrders` zeigt beide Reihenfolgen und ihre
+Endbeträge. Die [Gegenproben mit beiden Bots](../../../packages/ai/src/corp/score/score-credit-order.native.test.ts)
+prüfen auch Schulden, Zahlungsersatz, Gleichstand und sofortigen Sieg.
+
 #### Gemeinsame Planwahl der Corporation im Simulator
 
 Der private Versuch `corpStrategyExperiment` benutzt dieselben

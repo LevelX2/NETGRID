@@ -2133,14 +2133,37 @@ Optionale Draws aus früheren Zügen fließen in diese Quote nicht ein. Der
 Runner-Virus-Purge bewertet verbleibende Corp-Züge nach Wegfall der gequoteten
 Virus-Draws. So verwenden Score-Owner und Purge-Bewertung denselben Engine-Stand.
 
-Vor einem nichtterminalen Same-Turn-Score berücksichtigt der Score-Owner bedingte
-Creditwirkungen aus dem kanonischen strukturierten Scoreprofil. Ist die Agenda
-bereits kostenlos scorebar und ihre Bonusschwelle mit den verbleibenden,
-exakt gequoteten Basiscredit-Aktionen erreichbar, bindet derselbe Parent
-zuerst Economy-Support bis zur Schwelle. Jeder Schritt wird neu geprüft;
-der Score folgt weiterhin im selben Corp-Zug. Terminale Scores und aktuell
-unerreichbare Schwellen warten nicht auf diesen Bonus. Die Umsetzung liegt
-in `score-conditional-credit-funding.ts`; es entsteht kein eigener Chooser.
+**Finanzierung vor einer kostenlosen Wertung.** Bei einer bereits legalen,
+nicht spielentscheidenden Wertung ermittelt
+[das Wertungsmodul](../../../packages/ai/src/corp/score/score-conditional-credit-funding.ts)
+die fehlenden Credits bis zur Auszahlungsschwelle aus dem strukturierten
+Agendaprofil. [Die Wirtschaft](../../../packages/ai/src/corp/economy/economy-routes.ts)
+prüft Grundgeld, Operationen und aktivierbare Fähigkeiten. Es zählen nur
+eindeutig ausführbare, sofortige und frei verfügbare Einnahmen. Die Rechnung
+berücksichtigt Kosten, Pfändung, verbleibende Klicks und Nutzungslimits.
+Die private Engine-Auskunft muss die kostenlose Wertung derselben Agenda
+nach dem jeweiligen Einstieg erneut anbieten und den Kontostand belegen.
+Eine offene Auswahl, unbekannte Folgekosten oder ein erforderlicher
+ICE-Verkauf liefern hier keine gesicherte Einnahme.
+
+Nur wenn mindestens ein Weg die Schwelle im aktuellen Zug sicher erreicht,
+erhält `corp.economy` den Finanzierungsauftrag des Wertungsprojekts.
+Bei mehreren Schritten prüft die bestehende Finanzierungssuche die Deckung.
+Die tatsächlich ausführbare Folge wird nach jedem Schritt neu bestimmt.
+Verschiedene Geldquellen bleiben bis zum Vergleich demselben Bedarf
+zugeordnet. Eine Operation kann eine Handkarte verbrauchen, ein
+Auszahlungseffekt einen Vorrat. Sofortiger Sieg, bereits erreichte und
+unerreichbare Schwellen lösen keinen solchen Aufschub aus. Für zwei
+freie Wertungen gilt der [Vergleich der Reihenfolgen](turn-campaign-planner.md#reihenfolge-zweier-kostenloser-wertungen).
+
+Innerhalb einer Entscheidung teilen sich Entdeckung, Beurteilung und
+Ausführung in [`scoreModule`](../../../packages/ai/src/corp/score/score-plan-module.ts)
+die passenden Aktionen, die benötigte Fähigkeit und den Ressourcenbedarf
+nur bei identischem Projektsignal, identischer Kandidatenmenge und
+identischem Planungskontext. Bei neuer Sicht, neuem Auftrag oder anderer
+Bindung wird neu ermittelt. Projekt- und Zugbewertung bestimmen ihre
+jeweils relevanten Kosten selbst. Die [gemeinsame Umrechnung](../../../packages/ai/src/corp/score/score-quoted-resource-cost.ts)
+zieht acht Einheiten je Klick und zwei je Credit ab.
 
 Bei genau einem verbleibenden Klick darf ein Basiscredit keine Defense-Reserve
 vortäuschen, wenn der einzige aktuelle kostenlose Same-Turn-Score diesen

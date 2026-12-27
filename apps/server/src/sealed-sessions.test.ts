@@ -97,6 +97,12 @@ function runnerDeck(session: SealedSessionView): DeckCardEntry[] {
   return [...m].map(([cardId, quantity]) => ({ cardId, quantity }));
 }
 
+function stablePreparation(view:SealedSessionView) {
+  const {serverTime,...stable}=view;
+  expect(Number.isFinite(Date.parse(serverTime??""))).toBe(true);
+  return stable;
+}
+
 describe("Sealed S2 server", () => {
   it("persists one atomic production, resolves random side once, reopens across DB connections and isolates owner and Bot", async () => {
     const f = await setup();
@@ -105,9 +111,7 @@ describe("Sealed S2 server", () => {
       const first = service.create(f.a, "request-one", fixed, "random");
       expect(first.participant).toBe(0);
       expect(first.requiredSides).toEqual([first.initialSide]);
-      expect(service.create(f.a, "request-one", fixed, "random")).toEqual(
-        first,
-      );
+      expect(stablePreparation(service.create(f.a, "request-one", fixed, "random"))).toEqual(stablePreparation(first));
       expect(() => service.create(f.a, "request-one", both, "random")).toThrow(
         "sealed_request_conflict",
       );
@@ -146,7 +150,7 @@ describe("Sealed S2 server", () => {
       db.close();
       service.close();
       service = new SealedSessionService(f);
-      expect(service.get(f.a, first.sessionId)).toEqual(first);
+      expect(stablePreparation(service.get(f.a, first.sessionId))).toEqual(stablePreparation(first));
       const secondOwner = service.create(f.b, "request-one", fixed, "runner");
       expect(secondOwner.sessionId).not.toBe(first.sessionId);
       expect(() => service.get(f.a, secondOwner.sessionId)).toThrow(
@@ -458,16 +462,14 @@ describe("Sealed S2 server", () => {
       const [first, again] = await Promise.all(
         pair.map((r) => r.json() as Promise<{ session: SealedSessionView }>),
       );
-      expect(first!.session).toEqual(again!.session);
+      expect(stablePreparation(first!.session)).toEqual(stablePreparation(again!.session));
       const id = first!.session.sessionId,
         ownPath = path + "/" + id;
       expect((await request(ownPath, "GET", b)).status).toBe(404);
       const opened = await request(ownPath, "GET", a);
       expect(opened.status).toBe(200);
       expect(opened.headers.get("cache-control")).toContain("no-store");
-      expect(
-        ((await opened.json()) as { session: SealedSessionView }).session,
-      ).toEqual(first!.session);
+      expect(stablePreparation(((await opened.json()) as { session: SealedSessionView }).session)).toEqual(stablePreparation(first!.session));
       expect(
         (await request(path, "POST", a, { ...body, ownerAccountId: f.b }))
           .status,

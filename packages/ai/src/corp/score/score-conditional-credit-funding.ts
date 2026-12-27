@@ -11,7 +11,10 @@ import {
   corpScoreHostedCreditPayoutProfile,
 } from "../../runtime/corp-canonical-credit-facts";
 import { corpExactCurrentBasicLiquidCreditCandidate } from "../economy/economy-domain-signals";
-import { immediateCorpLiquidCreditGain } from "../economy/economy-routes";
+import {
+  immediateCorpLiquidCreditGain,
+  incomeBeforeFreeScore,
+} from "../economy/economy-routes";
 
 /** A free current score can dominate a basic credit's resource ordering.
  * Keep other funding routes and real current-window defense independent.
@@ -222,7 +225,7 @@ export function corpConditionalScoreCreditFunding(
   const profile = corpConditionalScoreCreditProfile(project.agendaDefinitionId);
   if (!profile) return project;
   const gap = profile.threshold - input.playerView.own.credits;
-  if (gap <= 0 || gap > input.playerView.own.clicks) return project;
+  if (gap <= 0) return project;
   const score = input.legalActions.find(
     (action) =>
       project.actionIds?.includes(action.actionId) &&
@@ -230,17 +233,24 @@ export function corpConditionalScoreCreditFunding(
       action.side === "corp" &&
       action.source === project.agendaInstanceId &&
       actionMatchesCurrentDecision(input, action) &&
+      action.payload?.corpScoreCreditOutcomeQuoteComplete === true &&
+      !action.choiceRequirements?.length &&
+      !action.targetRequirements.length &&
       action.costs.length === 0,
   );
   if (!score) return project;
-  const funding = candidates.filter((candidate) =>
-    corpExactCurrentBasicLiquidCreditCandidate(input, candidate),
+  const funding = incomeBeforeFreeScore(
+    input,
+    candidates,
+    project.agendaInstanceId,
+    project.projectId,
+    profile.threshold,
   );
-  if (funding.length !== 1) return project;
+  if (!funding.length) return project;
   return {
     ...project,
     fundingGap: gap,
-    sameTurnFundingActionIds: [funding[0]!.actionId],
+    sameTurnFundingActionIds: funding,
     sameTurnCloseout: true,
     evidenceCode: `corp_conditional_score_credit_funding:${profile.threshold}:${gap}`,
   };

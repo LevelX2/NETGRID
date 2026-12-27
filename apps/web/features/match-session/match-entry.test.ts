@@ -1005,3 +1005,106 @@ describe("registered Sealed solo admission", () => {
     expect(error).not.toHaveBeenCalled();
   });
 });
+
+describe("explicit S4 peer confirmation", () => {
+  it("keeps a conscious PvP pause saved after the first explicit resume confirmation", async () => {
+    const ui = setup(true);
+    ui.options.getAccountResumeReadyId = () => "fresh-ready";
+    const interruption = {
+      status: "interrupted",
+      reason: "agreed_pause",
+      startedAt: "2026-12-27T00:00:00Z",
+      resumeDeadline: "2027-04-06T00:00:00Z",
+      storage: "saved",
+      clockFrozen: true,
+      serverTime: "2026-12-27T00:00:00Z",
+    } as const;
+    io.resume.mockResolvedValueOnce({ awaitingPeer: true });
+    const entry = {
+      matchId: "consciously-saved",
+      status: "active",
+      matchInterruption: interruption,
+      matchVersion: 9,
+    } as const;
+    await matchEntry(ui.options).rejoinAccountGame(entry);
+    expect(io.resume).toHaveBeenCalledWith({
+      matchId: entry.matchId,
+      knownMatchVersion: 9,
+      readyId: "fresh-ready",
+      csrfToken: "csrf-a",
+    });
+    expect(ui.setNotice).toHaveBeenLastCalledWith(
+      de.Notices.resumeAwaitingPeer,
+    );
+    expect(ui.sessionState.getSnapshot().session).toBeNull();
+    expect(io.persistSession).not.toHaveBeenCalled();
+    expect(io.rejoin).not.toHaveBeenCalled();
+  });
+  it("waits for a fresh live ready lease and both Sealed participants' explicit start", async () => {
+    const ui = setup(true),
+      failure = vi.fn();
+    const view = {
+      ...readySealed("corp"),
+      pvp: true,
+      opponentReady: true,
+    } as const;
+    expect(
+      await matchEntry(ui.options).createSealedMatch(view, "maestro", failure),
+    ).toBe(false);
+    expect(io.postJson).not.toHaveBeenCalled();
+    expect(failure).toHaveBeenCalledWith("sealed_start_offline");
+    ui.options.getAccountResumeReadyId = () => "ready-pvp";
+    expect(
+      await matchEntry(ui.options).createSealedMatch(
+        { ...view, opponentReady: false },
+        "maestro",
+        failure,
+      ),
+    ).toBe(false);
+    expect(io.postJson).not.toHaveBeenCalled();
+    io.postJson.mockResolvedValueOnce({ awaitingPeer: true });
+    expect(
+      await matchEntry(ui.options).createSealedMatch(view, "maestro", failure),
+    ).toBe(false);
+    expect(io.postJson).toHaveBeenCalledWith(
+      "/api/matches",
+      expect.objectContaining({
+        acquisitionMode: "sealed",
+        sealedSessionId: view.sessionId,
+        playMode: "human_vs_human",
+        readyId: "ready-pvp",
+        hostSide: "corp",
+      }),
+      "csrf-a",
+    );
+    const body = io.postJson.mock.calls[0]?.[1];
+    expect(body).not.toHaveProperty("corpAiVariant");
+    expect(body).not.toHaveProperty("lobbyOptions");
+    expect(body).toMatchObject({
+      countdownSeconds: 5,
+      settings: {
+        traceRulesProfile: "modern_open",
+        playerClock: { mode: "none" },
+      },
+    });
+    expect(body).not.toHaveProperty("seed");
+    expect(body).not.toHaveProperty("runnerDeckSnapshotId");
+    expect(failure).toHaveBeenLastCalledWith("sealed_start_awaiting_peer");
+    expect(io.persistSession).not.toHaveBeenCalled();
+    expect(ui.sessionState.getSnapshot().session).toBeNull();
+    expect(ui.pending()).toBeNull();
+    io.postJson.mockResolvedValueOnce({
+      ...sealedCreated("corp"),
+      mode: "human_vs_human",
+    });
+    expect(
+      await matchEntry(ui.options).createSealedMatch(view, "maestro", failure),
+    ).toBe(true);
+    expect(ui.sessionState.getSnapshot().session).toMatchObject({
+      matchId: created.matchId,
+      side: "corp",
+      mode: "human_vs_human",
+    });
+    expect(ui.deckPairPayload).not.toHaveBeenCalled();
+  });
+});

@@ -395,6 +395,48 @@ describe("internet beta player admission policy", () => {
     expect(beta.reserveAiMatch("two")).toBeDefined();
   });
 
+  it("defaults older saved settings to 100 conscious-storage days independently of technical policies", () => {
+    const { beta, restore } = fixture({
+      humanHumanPauseTimeoutMs: 3 * 24 * 60 * minute,
+      maxStoredHumanMatchesPerHost: 4,
+      maxStoredAiMatchesPerAccount: 2,
+    });
+    const snapshot = beta.snapshot();
+    const { consciousStorageDays: _, ...settings } = snapshot.settings;
+    const existing = new BetaPlayerAdmission({
+      snapshot: { ...snapshot, settings: settings as BetaAdmissionSettings },
+    });
+    expect(existing.settings()).toMatchObject({
+      consciousStorageDays: 100,
+      humanHumanPauseTimeoutMs: 3 * 24 * 60 * minute,
+      maxStoredHumanMatchesPerHost: 4,
+      maxStoredAiMatchesPerAccount: 2,
+    });
+    expect(restore().settings().consciousStorageDays).toBe(100);
+    expect(existing.configure({ consciousStorageDays: 37 }).consciousStorageDays).toBe(37);
+    const restarted = new BetaPlayerAdmission({
+      snapshot: JSON.parse(JSON.stringify(existing.snapshot())),
+    });
+    expect(restarted.settings().consciousStorageDays).toBe(37);
+    for (const invalid of [0, -1, 1.5, 3651, Number.NaN, Number.POSITIVE_INFINITY, "100", null]) {
+      expect(() => restarted.configure({
+        consciousStorageDays: invalid as number,
+        maxActiveMatchesPerAccount: 2,
+      })).toThrow(RangeError);
+      expect(restarted.settings()).toMatchObject({
+        consciousStorageDays: 37,
+        maxActiveMatchesPerAccount: 1,
+      });
+    }
+    expect(restarted.configure({ consciousStorageDays: 1 }).consciousStorageDays).toBe(1);
+    expect(restarted.configure({ consciousStorageDays: 3650 }).consciousStorageDays).toBe(3650);
+    expect(restarted.settings()).toMatchObject({
+      humanHumanPauseTimeoutMs: 3 * 24 * 60 * minute,
+      maxStoredHumanMatchesPerHost: 4,
+      maxStoredAiMatchesPerAccount: 2,
+    });
+  });
+
   it("keeps AI games unlimited by default and validates the limit", () => {
     const { beta } = fixture();
     const snapshot = beta.snapshot();

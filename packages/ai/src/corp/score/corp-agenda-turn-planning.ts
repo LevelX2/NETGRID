@@ -8,7 +8,10 @@ import {
   scoreRouteExposure,
   scoreAgendaWindowRiskCost,
 } from "./score-route-risk";
-import { scoreQuotedResourceCost } from "./score-quoted-resource-cost";
+import {
+  scoreQuotedResourceCost,
+  scoreResourceBurden,
+} from "./score-quoted-resource-cost";
 import { deckTactic } from "../../deck-tactics";
 import { planningCardByDefinitionId as planningAgenda } from "@netgrid/cards/planning";
 import { deckAgendaPreference } from "../../corp-deck-playbook";
@@ -577,16 +580,21 @@ function createLine(
                 params.project.agendaDefinitionId,
               )) +
           (preparation
-            ? clickCost(line.current) * 8 + creditCost(line.current) * 2
+            ? scoreResourceBurden(
+                clickCost(line.current),
+                creditCost(line.current),
+              )
             : 0) -
           // Compare complete fixed score paths on the same horizon. A new
           // install's projected advance is not extra payoff on top of the
           // same completed score; every remaining action/credit is a cost.
           (quotedCost
-            ? quotedCost.clicks * 8 + quotedCost.credits * 2
+            ? scoreResourceBurden(quotedCost.clicks, quotedCost.credits)
             : params.project.terminalScore && params.project.conversion
-              ? params.project.conversion.remainingAdvancementClicks * 8 +
-                params.project.conversion.remainingScoreCredits * 2
+              ? scoreResourceBurden(
+                  params.project.conversion.remainingAdvancementClicks,
+                  params.project.conversion.remainingScoreCredits,
+                )
               : 0);
   // Only a bound Defense provider contributes protection. An agenda head
   // supplies score progress and exposure facts, never incremental defense.
@@ -1086,10 +1094,11 @@ function lineDominates(
   left: CorpAgendaTurnPlanningLine,
   right: CorpAgendaTurnPlanningLine,
 ): boolean {
-  // The aggregate line value cannot establish equivalence of different ICE.
+  // Equal totals do not establish that different ICE or funding sources
+  // are interchangeable. Keep each command bound to its agenda comparison.
   if (
-    left.family === "safe_setup" &&
-    right.family === "safe_setup" &&
+    (left.family === "safe_setup" || left.family === "fund_setup") &&
+    left.family === right.family &&
     left.currentActionId !== right.currentActionId
   )
     return false;

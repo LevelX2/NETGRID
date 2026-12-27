@@ -1172,7 +1172,7 @@ describe("B human-human native lifecycle", () => {
       expect(both.matches.map(m=>m.id).sort()).toEqual([matchId,live.matchId].sort());
       expect(both.matches.every(m=>m.compatible)).toBe(true);
       const saved=(await service.loadForTest(matchId))!;
-      expect(saved.match.matchInterruption).toMatchObject({clockFrozen:true,resumeDeadline:new Date(start+4_000+48*60*60_000).toISOString()});
+      expect(saved.match.matchInterruption).toMatchObject({clockFrozen:true,resumeDeadline:new Date(start+4_000+100*24*60*60_000).toISOString()});
       expect(hashState(saved.gameState)).toBe(hashState(before.gameState));
     }finally{storage.close();await rm(dir,{recursive:true,force:true});}
   });

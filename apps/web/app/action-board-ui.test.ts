@@ -5815,7 +5815,7 @@ describe("V1.0.6 resource and card-display helpers", () => {
     ]);
   });
 
-  it("keeps scoring as the last agenda card-context action", () => {
+  it("keeps scoring nearest the trigger without reversing the other actions", () => {
     const score = legalAction(
       "corp",
       "score_agenda",
@@ -5838,7 +5838,13 @@ describe("V1.0.6 resource and card-display helpers", () => {
       { cardId: "agenda_1" },
     );
 
-    expect(orderedCardContextActions([score, advance, ability])).toEqual([
+    const actions = [advance, score, ability];
+    expect(orderedCardContextActions(actions, "below")).toEqual([
+      score,
+      advance,
+      ability,
+    ]);
+    expect(orderedCardContextActions(actions, "above")).toEqual([
       advance,
       ability,
       score,

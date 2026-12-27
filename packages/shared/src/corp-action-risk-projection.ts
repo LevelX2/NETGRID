@@ -14,6 +14,11 @@ export type CorpActionRiskProjection = Readonly<{
         projectedView: Omit<PlayerView, "legalActions" | "publicEvents">;
         runnerWindow: CorpRunnerWindowRiskProjection;
         agendaInstallContinuations?: readonly CorpAgendaRiskContinuation[];
+        /** Exact general credits after a newly offered, free score in projectedView. */
+        freeScoreOutcomes?: readonly Readonly<{
+          agendaCardId: string;
+          creditsAfter: number;
+        }>[];
       }>
     | Readonly<{
         complete: false;

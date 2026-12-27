@@ -2,6 +2,7 @@ import type { ApiMatchInterruptionPolicy } from "@netgrid/shared";
 
 const minute = 60_000;
 const day = 24 * 60 * minute;
+export const MAX_CONSCIOUS_STORAGE_DAYS = 3650;
 export const DEFAULT_MATCH_INTERRUPTION_POLICY: Readonly<ApiMatchInterruptionPolicy> = Object.freeze({
   matchInterruptVisibilityMs: 30_000,
   humanAiPreparationTimeoutMs: 5 * minute,
@@ -9,6 +10,7 @@ export const DEFAULT_MATCH_INTERRUPTION_POLICY: Readonly<ApiMatchInterruptionPol
   humanHumanAbortAfterMs: 5 * minute,
   fullStorageReconnectGraceMs: 5 * minute,
   humanHumanPauseTimeoutMs: 2 * day,
+  consciousStorageDays: 100,
   matchInactivityWarningMs: 25 * minute,
   matchInactivityTimeoutMs: 30 * minute,
   maxActiveMatchesPerAccount: 1,
@@ -20,7 +22,9 @@ export function validateMatchInterruptionPolicy(policy: ApiMatchInterruptionPoli
   const keys = Object.keys(DEFAULT_MATCH_INTERRUPTION_POLICY) as (keyof ApiMatchInterruptionPolicy)[];
   for (const key of keys) {
     const value = policy[key];
-    const max = key.startsWith("max") ? 100 : 7 * day;
+    const max = key === "consciousStorageDays"
+      ? MAX_CONSCIOUS_STORAGE_DAYS
+      : key.startsWith("max") ? 100 : 7 * day;
     if (!Number.isSafeInteger(value) || value <= 0 || value > max)
       throw new RangeError("Invalid match interruption policy: " + key);
   }

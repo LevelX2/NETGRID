@@ -59,23 +59,27 @@ export function durationLabel(ms: number, locale: string) {
 export function fullStorageQuote(
   capacity: ApiAccountMatchCapacity | undefined,
 ) {
+  const stored = capacity?.storedEncounters ?? capacity?.storedHuman;
   if (
     !capacity ||
-    capacity.storedHuman.used < capacity.storedHuman.limit ||
+    !stored ||
+    stored.used < stored.limit ||
     !Number.isSafeInteger(capacity.fullStorageReconnectGraceMs) ||
     capacity.fullStorageReconnectGraceMs <= 0
   )
     return null;
   return {
-    saved: capacity.storedHuman.used,
+    saved: stored.used,
     graceMs: capacity.fullStorageReconnectGraceMs,
   };
 }
 
 export function FullStorageWarning({
   capacity,
+  technicalHuman = true,
 }: {
   capacity: ApiAccountMatchCapacity | undefined;
+  technicalHuman?: boolean;
 }) {
   const t = useTranslations("MatchInterruption");
   const locale = useLocale();
@@ -90,7 +94,20 @@ export function FullStorageWarning({
   }).format(quote.graceMs / (wholeMinutes ? 60000 : 1000));
   return (
     <p className="matchStartNote" role="status">
-      {t("fullStorageWarning", { count: quote.saved, duration })}
+      {technicalHuman
+        ? capacity?.storedEncounters
+          ? t("fullSharedTechnicalWarning", { duration })
+          : t("fullStorageWarning", { count: quote.saved, duration })
+        : null}
+      {capacity?.storedEncounters ? (
+        <>
+          {" "}
+          {t("fullSharedStorageWarn", {
+            count: capacity.storedEncounters.used,
+            limit: capacity.storedEncounters.limit,
+          })}
+        </>
+      ) : null}
     </p>
   );
 }
@@ -107,6 +124,32 @@ export function ServerCountdown({
   return <>{remaining !== null ? durationLabel(remaining, locale) : "—"}</>;
 }
 
+export function SavedEncounterDeadline({
+  expiresAt,
+  serverTime,
+}: {
+  expiresAt: string;
+  serverTime?: string | undefined;
+}) {
+  const t = useTranslations("MatchInterruption");
+  const locale = normalizeAppLocale(useLocale());
+  const [sampledTime] = useState(() => new Date().toISOString());
+  const remaining = useServerRemaining(expiresAt, serverTime ?? sampledTime);
+  return (
+    <span>
+      {t("resumeUntil", {
+        date: formatAppDateTime(expiresAt, locale, {
+          dateStyle: "short",
+          timeStyle: "short",
+        }),
+      })}
+      {remaining !== null ? (
+        <> · {t("daysRemaining", { count: Math.ceil(remaining / 86400000) })}</>
+      ) : null}
+    </span>
+  );
+}
+
 export function InterruptionDetails({
   interruption,
 }: {
@@ -120,22 +163,31 @@ export function InterruptionDetails({
         {t(`reason.${interruption.reason}`)} ·{" "}
         {t(interruption.clockFrozen ? "clockFrozen" : "clockRuns")}
       </div>
-      <div>
-        {t("resumeUntil", {
-          date: formatAppDateTime(interruption.resumeDeadline, locale, {
-            dateStyle: "short",
-            timeStyle: "short",
-          }),
-        })}{" "}
-        (
-        {
-          <ServerCountdown
-            deadline={interruption.resumeDeadline}
+      {interruption.reason === "agreed_pause" ? (
+        <div>
+          <SavedEncounterDeadline
+            expiresAt={interruption.resumeDeadline}
             serverTime={interruption.serverTime}
           />
-        }
-        )
-      </div>
+        </div>
+      ) : (
+        <div>
+          {t("resumeUntil", {
+            date: formatAppDateTime(interruption.resumeDeadline, locale, {
+              dateStyle: "short",
+              timeStyle: "short",
+            }),
+          })}{" "}
+          (
+          {
+            <ServerCountdown
+              deadline={interruption.resumeDeadline}
+              serverTime={interruption.serverTime}
+            />
+          }
+          )
+        </div>
+      )}
       {interruption.fullStorage === true && (
         <p className="muted">{t("activeHold")}</p>
       )}
@@ -231,7 +283,16 @@ export function MatchInterruptionNotice({
               request.requestedBy === payload.side
                 ? "pauseRequested"
                 : "pauseOffered",
-              { duration: durationLabel(request.durationMs, locale) },
+              {
+                duration:
+                  request.durationMs >= 86400000
+                    ? new Intl.NumberFormat(locale, {
+                        style: "unit",
+                        unit: "day",
+                        unitDisplay: "long",
+                      }).format(Math.ceil(request.durationMs / 86400000))
+                    : durationLabel(request.durationMs, locale),
+              },
             )}
           </p>
           <p>{t("pauseClockHelp")}</p>

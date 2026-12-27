@@ -7,6 +7,40 @@ import {
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 
+/** Keep only the conditional result linked to a visible, still installed
+ * agenda in this particular after-frame. Used at both input boundaries. */
+export function freeScoreOutcomes(
+  quote: Extract<CorpActionRiskProjection, { complete: true }>,
+  fail: () => never = () => {
+    throw Error("corp_free_score_binding_invalid");
+  },
+) {
+  const outcomes = quote.freeScoreOutcomes;
+  if (outcomes === undefined) return;
+  if (!Array.isArray(outcomes) || !outcomes.length) return fail();
+  const seen = new Set<string>();
+  return outcomes.map((outcome) => {
+    if (!outcome) return fail();
+    const { agendaCardId, creditsAfter } = outcome;
+    if (
+      typeof agendaCardId !== "string" ||
+      seen.has(agendaCardId) ||
+      typeof creditsAfter !== "number" ||
+      !Number.isSafeInteger(creditsAfter) ||
+      creditsAfter < 0 ||
+      !quote.projectedView.servers.some((s) =>
+        s.root.some(
+          (c) =>
+            c.known && c.type === "agenda" && c.instanceId === agendaCardId,
+        ),
+      )
+    )
+      return fail();
+    seen.add(agendaCardId);
+    return { agendaCardId, creditsAfter };
+  });
+}
+
 export function readCorpActionRiskProjection(
   input: AiDecisionInput,
   action: LegalAction,
@@ -74,6 +108,10 @@ export function readCorpActionRiskProjection(
     )
   )
     return fail();
+  if (quote.complete) {
+    const outcomes = freeScoreOutcomes(quote, fail);
+    if (outcomes) return { ...quote, freeScoreOutcomes: outcomes };
+  }
   return quote;
 }
 

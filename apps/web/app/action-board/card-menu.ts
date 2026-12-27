@@ -490,21 +490,16 @@ export function contextualCardActionLabel(
 
 export function orderedCardContextActions(
   actions: LegalAction[],
+  placement: "above" | "below" = "below",
 ): LegalAction[] {
-  return normalAdvancePresentationActions(actions)
-    .map((action, index) => ({ action, index }))
-    .sort((left, right) => {
-      const leftPriority = cardContextActionOrderPriority(left.action);
-      const rightPriority = cardContextActionOrderPriority(right.action);
-      return leftPriority - rightPriority || left.index - right.index;
-    })
-    .map(({ action }) => action);
-}
-
-function cardContextActionOrderPriority(action: LegalAction): number {
-  if (action.type === "score_agenda") return 2;
-  if (isNewRemoteInstallAction(action)) return 1;
-  return 0;
+  function priority(action: LegalAction): number {
+    if (action.type === "score_agenda") return placement === "above" ? 2 : -1;
+    if (isNewRemoteInstallAction(action)) return 1;
+    return 0;
+  }
+  return normalAdvancePresentationActions(actions).sort(
+    (left, right) => priority(left) - priority(right),
+  );
 }
 
 function playEventContextLabel(action: LegalAction): string {

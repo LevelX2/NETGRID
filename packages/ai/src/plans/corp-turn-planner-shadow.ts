@@ -21,6 +21,7 @@ import {
 import { compareCorpScoreFollowUp } from "./corp-project-sequence";
 import {
   compareCorpScoreSupport,
+  compareFreeScoreOrders,
   selectedIceDestinationLine,
 } from "./corp-score-support-comparison";
 import { observeDefenseBand, observeStrategySearch } from "./corp-strategy-probe";
@@ -947,8 +948,13 @@ export function prepareCorpTurnPlanner(params: {
               domain.scoreProjects,
             )
           : undefined;
-      const ordinary = scoreSupport
-        ? { ...ranked, selectedLineId: scoreSupport.lineId }
+      const scoreOrder =
+        !currentStep && !scoreSupport
+          ? compareFreeScoreOrders(input, ranked, heads)
+          : undefined;
+      const comparisonBeforeBinding = scoreOrder ?? scoreSupport;
+      const ordinary = comparisonBeforeBinding
+        ? { ...ranked, selectedLineId: comparisonBeforeBinding.lineId }
         : ranked;
       const boundedSingleStepSearch =
         !currentStep && params.authorityMode !== "cutover"
@@ -1199,6 +1205,7 @@ export function prepareCorpTurnPlanner(params: {
                   }),
                 }
               : undefined,
+            scoreOrder?.orders,
           );
         const branch =
           strategicChange &&

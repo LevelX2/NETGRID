@@ -362,6 +362,8 @@ export type MatchRecord = {
   humanAiInterrupted?: true;
   humanAiRegularActionStarted?: boolean;
   matchInterruption?: StoredMatchInterruption;
+  /** Private durable evidence of the actual last saved-match resumption. */
+  lastStorageResumeAt?: string;
   matchPauseRequest?: ApiMatchPauseRequest;
   matchResumePending?: { deadline: string; expectedSides: Side[] };
   matchDecisionActivity?: StoredMatchDecisionActivity;
@@ -1334,9 +1336,11 @@ export class MultiplayerService {
     return matchInterruptionPolicy(this.matchInterruptionPolicyProvider());
   }
 
+  serverTime(): string { return this.now(); }
+
   private beginHumanAiOffline(record: StoredMatch, now: string): void {
     const { match } = record;
-    if (match.humanAiOfflineSince) return;
+    if (match.humanAiOfflineSince || match.matchInterruption?.reason === "agreed_pause") return;
     this.noteHumanAiProgress(record);
     const policy = this.interruptionPolicy();
     const at = Date.parse(now);
@@ -1348,10 +1352,33 @@ export class MultiplayerService {
     delete match.matchDecisionActivity;
   }
 
-  private matchStorageQuota: (match: MatchRecord) => Promise<boolean> = async () => true;
+  private matchStorageQuota: (match: MatchRecord, options?: { reserve?: boolean; deadline?: string }) => Promise<boolean> = async () => true;
+  private consciousStorage: {
+    durationMs: () => number;
+    reserve: (record: StoredMatch, deadline: string) => Promise<boolean>;
+    release: (record: StoredMatch) => Promise<void>;
+    markActive: (record: StoredMatch) => Promise<void>;
+    rollback: (record: StoredMatch) => Promise<void>;
+  } = {
+    durationMs: () => this.interruptionPolicy().consciousStorageDays * 86_400_000,
+    reserve: async () => true,
+    release: async () => {},
+    markActive: async () => {},
+    rollback: async () => {},
+  };
+
+  configureConsciousStorage(storage: typeof this.consciousStorage): void {
+    this.consciousStorage = storage;
+  }
+
+  private async releaseEncounterIfTerminal(record: StoredMatch): Promise<void> {
+    if (isTerminalStatus(record.match.status) &&
+      (!record.match.series || record.match.series.status === "finished" || record.match.series.status === "abandoned"))
+      await this.consciousStorage.release(record);
+  }
   private storageQuotaTail: Promise<void> = Promise.resolve();
 
-  configureMatchStorageQuota(check: (match: MatchRecord) => Promise<boolean>): void {
+  configureMatchStorageQuota(check: (match: MatchRecord, options?: { reserve?: boolean; deadline?: string }) => Promise<boolean>): void {
     this.matchStorageQuota = check;
   }
 
@@ -1548,6 +1575,7 @@ export class MultiplayerService {
     ensureMatchResultSnapshot(record);
     await this.storage.save(record);
     this.trackStorageAssignment(record.match);
+    await this.releaseEncounterIfTerminal(record);
     if (options.rewound) this.releaseAiRuntimeFor(record.match.matchId);
     else this.releaseTerminalAiRuntime(record);
     for (const observer of this.persistenceObservers) await observer(record);
@@ -1562,6 +1590,7 @@ export class MultiplayerService {
     } else {
       await this.storage.save(record);
     }
+    await this.releaseEncounterIfTerminal(record);
     this.releaseTerminalAiRuntime(record);
     for (const observer of this.persistenceObservers) await observer(record);
   }
@@ -1577,6 +1606,7 @@ export class MultiplayerService {
     ensureMatchResultSnapshot(record);
     await this.storage.saveConnection(record, input);
     this.trackStorageAssignment(record.match);
+    await this.releaseEncounterIfTerminal(record);
     this.releaseTerminalAiRuntime(record);
     for (const observer of this.persistenceObservers) await observer(record);
   }
@@ -1757,6 +1787,8 @@ export class MultiplayerService {
     input: {
       hostSide: HostSideSelection;
       sealedSolo?: PrivateSealedSolo;
+      sealedPvp?: PrivateSealedSolo & {pvp: true};
+      sealedPvpGuest?: {displayName: string; portraitId?: PortraitId};
       playMode?: "human_vs_ai";
       humanSide?: HostSideSelection;
       displayName?: string;
@@ -1792,8 +1824,9 @@ export class MultiplayerService {
   ): Promise<CreateMatchResult> {
     // Concurrent tabs share one reserved Sealed ID. Keep the existence check
     // and the initial save under the same lock as later match transitions.
-    if (input.sealedSolo)
-      return this.withMatchLock(input.sealedSolo.matchId, () =>
+    const reserved = input.sealedPvp ?? input.sealedSolo;
+    if (reserved)
+      return this.withMatchLock(reserved.matchId, () =>
         this.createAdmittedMatch(input),
       );
     return this.updateAdmission.run(() => this.createAdmittedMatch(input));
@@ -1805,12 +1838,18 @@ export class MultiplayerService {
     seriesAccess?: ReplaySharing,
   ): Promise<CreateMatchResult> {
     if (
-      input.sealedSolo &&
-      await this.storage.load(input.sealedSolo.matchId, { includeStateSnapshots: false })
+      (input.sealedSolo && input.sealedPvp) ||
+      (input.sealedPvpGuest && !input.sealedPvp)
+    )
+      throw new SealedSessionError("sealed_request_invalid");
+    const sealed = input.sealedPvp ?? input.sealedSolo;
+    if (
+      sealed &&
+      (await this.storage.load(sealed.matchId, { includeStateSnapshots: false }))
     )
       throw new SealedSessionError("sealed_start_already_created");
     const seed = newMatchSeed(input);
-    const matchId = input.sealedSolo?.matchId ?? randomId("match");
+    const matchId = sealed?.matchId ?? randomId("match");
     const corpAiVariant = input.corpAiVariant === undefined ? "oldboy" : input.corpAiVariant;
     if (!isCorpAiVariant(corpAiVariant)) throw Error("invalid_corp_ai_variant");
     const requestedHumanSide = input.humanSide ?? input.hostSide;
@@ -1868,7 +1907,7 @@ export class MultiplayerService {
     const now = this.now();
     const hostSessionToken = generateToken();
     const hostReconnectToken = generateToken();
-    const joinToken = mode === "human_vs_human" ? generateToken() : undefined;
+    const joinToken = mode === "human_vs_human" && !input.sealedPvp ? generateToken() : undefined;
     const matchFormat = normalizeMatchFormat(input.settings?.matchFormat);
     const seriesGamesPlanned = isSeriesMatchFormat(matchFormat)
       ? normalizeSeriesGamesPlanned(
@@ -1890,11 +1929,15 @@ export class MultiplayerService {
       mode === "human_vs_human" && input.hostSide === "random"
         ? "random_pending"
         : "fixed";
-    if (input.sealedSolo && (
-      input.sealedSolo.initialSide !== hostSide || !aiPlayer || mode === "ai_vs_ai" ||
+    if (sealed && (
+      sealed.initialSide !== hostSide || input.hostSide === "random" ||
+      (input.sealedPvp
+        ? mode !== "human_vs_human" || input.sealedPvp.pvp !== true || !input.sealedPvpGuest ||
+          input.participantIdentities?.player_a !== "account" || input.participantIdentities?.player_b !== "account"
+        : !aiPlayer || mode === "ai_vs_ai" || (sealed as {pvp?:boolean}).pvp === true) ||
       matchFormat !== "rules_match" || input.series || input.participantADecks ||
       input.participantBDecks || input.aiDeckPolicy || input.seed || isPublic ||
-      input.sealedSolo.runner.side !== "runner" || input.sealedSolo.corp.side !== "corp"
+      sealed.runner.side !== "runner" || sealed.corp.side !== "corp"
     )) throw new SealedSessionError("sealed_request_invalid");
     const pendingDeckHandshake =
       mode === "human_vs_human" &&
@@ -2089,7 +2132,7 @@ export class MultiplayerService {
         : input;
     const deckResolutionPolicy =
       input.series && aiDeckPolicy ? "selected" : aiDeckPolicy;
-    const participantDecks = input.sealedSolo ? undefined : resolveParticipantDeckSetup(participantDeckInput, {
+    const participantDecks = sealed ? undefined : resolveParticipantDeckSetup(participantDeckInput, {
       ...(aiPlayer && matchFormat === "rules_match"
         ? { aiRequiredSides: { [aiPlayer]: [opposite(hostSide)] } }
         : {}),
@@ -2105,12 +2148,12 @@ export class MultiplayerService {
         ? {}
         : { allowTestCards: this.allowTestCards }),
     });
-    const deckSetup: ResolvedDeckSetup = input.sealedSolo
+    const deckSetup: ResolvedDeckSetup = sealed
       ? {
-          runnerSnapshot:input.sealedSolo.runner,
-          corpSnapshot:input.sealedSolo.corp,
-          runnerDeck:buildDeckFromSnapshot(input.sealedSolo.runner),
-          corpDeck:buildDeckFromSnapshot(input.sealedSolo.corp),
+          runnerSnapshot:sealed.runner,
+          corpSnapshot:sealed.corp,
+          runnerDeck:buildDeckFromSnapshot(sealed.runner),
+          corpDeck:buildDeckFromSnapshot(sealed.corp),
         }
       : deckSetupForParticipants(participantDecks!, {runnerPlayer,corpPlayer});
     const settings: MatchSettings = {
@@ -2169,11 +2212,20 @@ export class MultiplayerService {
       lastSeenAt: now,
     };
 
+    const guestSessionToken = input.sealedPvp ? generateToken() : undefined;
+    const guestReconnectToken = input.sealedPvp ? generateToken() : undefined;
+    const guestSession: SessionRecord | undefined = input.sealedPvp && guestSessionToken && guestReconnectToken ? {
+      sessionId: randomId("session"), matchId, side: joinSide,
+      displayName: input.sealedPvpGuest!.displayName.trim() || "Teilnehmer B",
+      sessionTokenHash: this.hashToken(guestSessionToken),
+      reconnectTokenHash: this.hashToken(guestReconnectToken),
+      connected: false, createdAt: now, lastSeenAt: now,
+    } : undefined;
     const record: StoredMatch = {
       ...(lobbyPinVerifier ? { lobbyPinVerifier } : {}),
       match: {
         matchId,
-        status: mode === "human_vs_human" ? "pending" : "active",
+        status: mode === "human_vs_human" && !input.sealedPvp ? "pending" : "active",
         ...(mode === "human_vs_human" && input.series?.previousMatchId
           ? {
               seriesJoinDeadline: new Date(
@@ -2205,8 +2257,11 @@ export class MultiplayerService {
         ...(aiTraceMode !== "off" ? { aiTraceMode } : {}),
         ...(mode !== "ai_vs_ai"
           ? {
-              ...(input.portraitId && {
-                participantPortraits: { player_a: input.portraitId },
+              ...((input.portraitId || input.sealedPvpGuest?.portraitId) && {
+                participantPortraits: {
+                  ...(input.portraitId ? {player_a:input.portraitId} : {}),
+                  ...(input.sealedPvpGuest?.portraitId ? {player_b:input.sealedPvpGuest.portraitId} : {}),
+                },
               }),
               participantIdentities: {
                 ...(input.participantIdentities ?? {}),
@@ -2254,8 +2309,12 @@ export class MultiplayerService {
         createdAt: now,
         updatedAt: now,
       },
-      sessions: [session],
+      sessions: [session, ...(guestSession ? [guestSession] : [])],
       tokens: [
+        ...(guestSessionToken && guestReconnectToken ? [
+          this.tokenRecord(matchId, joinSide, "session", guestSessionToken, now),
+          this.tokenRecord(matchId, joinSide, "reconnect", guestReconnectToken, now),
+        ] : []),
         this.tokenRecord(matchId, hostSide, "session", hostSessionToken, now),
         this.tokenRecord(
           matchId,
@@ -2269,7 +2328,7 @@ export class MultiplayerService {
           : []),
       ],
       gameState,
-      ...(input.sealedSolo ? {privateSealedSolo: clone(input.sealedSolo)} : {
+      ...(sealed ? {privateSealedSolo: clone(sealed)} : {
         privateDeckSnapshots: {participants:privateParticipantDeckSetup(participantDecks!)},
       }),
       eventLog: gameState.eventLog.map((event) =>
@@ -3314,7 +3373,7 @@ export class MultiplayerService {
     if (await this.expireHumanAiBeforeOperation(record))
       return { error: safeError("match_terminal", "Die Partie ist abgelaufen.") };
     if (record.match.matchInterruption && (record.match.mode === "human_vs_human" ||
-      record.match.matchInterruption.reason === "inactivity") && matchInterruptionHidden(record.match.matchInterruption, this.now()))
+      (record.match.matchInterruption.reason === "inactivity" || record.match.matchInterruption.reason === "agreed_pause")) && matchInterruptionHidden(record.match.matchInterruption, this.now()))
       return { error: safeError("match_not_active", "Gespeicherte Partie muss gemeinsam fortgesetzt werden.") };
     const side = session.side;
 
@@ -3646,6 +3705,7 @@ export class MultiplayerService {
       const activity = match.matchDecisionActivity;
       return activity ? (activity.warned ? activity.deadline : activity.warningAt) : humanAiNextDeadline(match);
     }
+    if (interruption.reason === "agreed_pause") return match.matchResumePending?.deadline;
     const clock = match.playerClock;
     const clockDeadline = match.mode === "human_vs_human" && !interruption.clockFrozen && clock?.mode === "player_clock" && clock.activity
       ? new Date(clock.activity.startedAtMs + clock.gracePeriodMs + clock.activity.chargedMs + clock.remainingMs[clock.activity.decisionOwnerSide]).toISOString() : undefined;
@@ -3681,7 +3741,7 @@ export class MultiplayerService {
         }
         if (match.matchPauseRequest) { delete match.matchPauseRequest; changed = true; }
         if (match.matchDecisionActivity) { delete match.matchDecisionActivity; changed = true; }
-        if (human && !this.humanConnectionPresent(record, human)) {
+        if (human && !match.matchInterruption && !this.humanConnectionPresent(record, human)) {
           if (!match.humanAiOfflineSince) { this.beginHumanAiOffline(record, now); changed = true; }
           else if (!match.matchInterruption) {
             const startedAt = match.humanAiOfflineSince;
@@ -3742,7 +3802,7 @@ export class MultiplayerService {
       if (current && matchInterruptionHidden(current, now) && !current.hiddenPublished) {
         return this.withStorageQuota(async () => {
           current.hiddenPublished = true;
-          if (await this.matchStorageQuota(match)) { current.storage = "saved"; current.resumeDeadline = current.regularResumeDeadline ?? current.resumeDeadline; }
+          if (await this.matchStorageQuota(match, {reserve:true, deadline: current.regularResumeDeadline ?? current.resumeDeadline})) { delete match.lastStorageResumeAt; current.storage = "saved"; current.resumeDeadline = current.regularResumeDeadline ?? current.resumeDeadline; }
           else {
             if (current.fullStorageDeadline) current.resumeDeadline = current.fullStorageDeadline;
             current.storageRetryAt = dateAfter(now, 1_000);
@@ -3757,7 +3817,8 @@ export class MultiplayerService {
       }
       if (current?.storageRetryAt && (forceQuota || Date.parse(now) >= Date.parse(current.storageRetryAt))) {
         return this.withStorageQuota(async () => {
-          if (await this.matchStorageQuota(match)) {
+          if (await this.matchStorageQuota(match, {reserve:true, deadline: current.regularResumeDeadline ?? current.resumeDeadline})) {
+            delete match.lastStorageResumeAt;
             current.storage = "saved";
             current.resumeDeadline = current.regularResumeDeadline ?? current.resumeDeadline;
             delete current.storageRetryAt;
@@ -3829,6 +3890,13 @@ export class MultiplayerService {
     return true;
   }
 
+  async expireStoredEncounter(matchId: string): Promise<boolean> {
+    return this.withMatchLock(matchId, async () => {
+      const record = await this.mustLoad(matchId);
+      return record ? this.expireHumanAiBeforeOperation(record) : false;
+    });
+  }
+
   async abortHumanAiMatch(input: {
     matchId: string;
     side: Side;
@@ -3873,7 +3941,11 @@ export class MultiplayerService {
         ok: false as const, error: safeError(code, "Die Pause ist nicht verfügbar."), payload: this.safePayloadFor(record, input.side),
       });
       if (input.knownMatchVersion !== match.matchVersion) return deny("stale_match");
-      if (match.mode !== "human_vs_human" || match.status !== "active" || match.matchInterruption || !record.gameState)
+      const human = humanAiPlayerSide(match.mode);
+      const pvp = match.mode === "human_vs_human";
+      if ((!pvp && human !== input.side) || match.status !== "active" || match.matchInterruption || !record.gameState ||
+          match.participantIdentities?.player_a !== "account" ||
+          (pvp && match.participantIdentities?.player_b !== "account"))
         return deny("match_pause_unavailable");
       if (this.syncPlayerClock(record)) {
         await this.persist(record);
@@ -3881,33 +3953,53 @@ export class MultiplayerService {
       }
       const now = this.now();
       const request = match.matchPauseRequest;
+      let savedDeadline: string | undefined;
       if (input.action === "request") {
-        if (request || !this.humanConnectionPresent(record, "runner") ||
-            !this.humanConnectionPresent(record, "corp"))
+        if (request || !this.humanConnectionPresent(record, input.side) ||
+            (pvp && !this.humanConnectionPresent(record, opposite(input.side))))
           return deny("match_pause_unavailable");
         if (!(await this.matchStorageQuota(match))) return deny("match_storage_limit");
-        match.matchPauseRequest = {
+        const durationMs = this.consciousStorage.durationMs();
+        if (pvp) match.matchPauseRequest = {
           requestId: randomId("pause"), requestedBy: input.side, requestedAt: now,
-          durationMs: this.interruptionPolicy().humanHumanPauseTimeoutMs,
+          durationMs,
         };
+        else savedDeadline = dateAfter(now, durationMs);
       } else {
-        if (!request || request.requestId !== input.requestId ||
+        if (!pvp || !request || request.requestId !== input.requestId ||
             (input.action === "withdraw" ? request.requestedBy !== input.side : request.requestedBy === input.side))
           return deny("stale_match");
         if (input.action === "accept") {
           if (!this.humanConnectionPresent(record, "runner") || !this.humanConnectionPresent(record, "corp")) return deny("match_pause_unavailable");
           if (!(await this.matchStorageQuota(match))) return deny("match_storage_limit");
-          const policy = { ...this.interruptionPolicy(), humanHumanPauseTimeoutMs: request.durationMs };
-          match.matchInterruption = beginMatchInterruption(now, "agreed_pause", policy, false);
-          match.matchInterruption.storage = "saved";
-          match.matchInterruption.hiddenPublished = true;
-          delete match.matchDecisionActivity;
-        }
+          savedDeadline = dateAfter(now, request.durationMs);
+        } else delete match.matchPauseRequest;
+      }
+      if (savedDeadline) {
+        if (!(await this.consciousStorage.reserve(record, savedDeadline))) return deny("match_storage_limit");
+        delete match.lastStorageResumeAt;
+        match.matchInterruption = beginMatchInterruption(now, "agreed_pause", this.interruptionPolicy(), !!human,
+          match.humanAiRegularActionStarted !== false, undefined, Date.parse(savedDeadline) - Date.parse(now));
+        match.matchInterruption.storage = "saved";
+        match.matchInterruption.hiddenPublished = true;
+        delete match.matchDecisionActivity;
         delete match.matchPauseRequest;
       }
       match.matchVersion += 1;
       match.updatedAt = now;
-      await this.persist(record);
+      try { await this.persist(record); }
+      catch (error) {
+        // The reservation is made before persistence. Only roll it back if the
+        // persisted match still lacks this save; an observer error after a
+        // successful commit must not release an already accepted promise.
+        if (savedDeadline) {
+          const persisted = await this.storage.load(match.matchId, {includeStateSnapshots:false});
+          if (persisted && persisted.match.matchInterruption?.resumeDeadline !== savedDeadline)
+            await this.consciousStorage.rollback(persisted);
+        }
+        throw error;
+      }
+      if (savedDeadline) this.releaseAiRuntimeFor(match.matchId);
       return this.lifecycleResultFor(record, input.side);
     }));
   }
@@ -3937,6 +4029,7 @@ export class MultiplayerService {
 
   private finishMatchResumption(record: StoredMatch, now: string): void {
     const { match } = record;
+    if (match.matchInterruption?.storage === "saved") match.lastStorageResumeAt = now;
     if (match.matchInterruption?.clockFrozen && match.playerClock?.activity) {
       match.playerClock.activity.startedAtMs += Math.max(0, Date.parse(now) - Date.parse(match.matchInterruption.startedAt));
     }
@@ -4049,7 +4142,7 @@ export class MultiplayerService {
       }
       if (await this.expireHumanAiBeforeOperation(record))
         return { error: safeError("match_terminal", "Die Partie ist abgelaufen.") };
-      if (connected && record.match.matchInterruption && matchInterruptionHidden(record.match.matchInterruption, observedAt) && !record.match.matchResumePending && (record.match.mode === "human_vs_human" || record.match.matchInterruption.reason === "inactivity"))
+      if (connected && record.match.matchInterruption && matchInterruptionHidden(record.match.matchInterruption, observedAt) && !record.match.matchResumePending && (record.match.mode === "human_vs_human" || record.match.matchInterruption.reason === "inactivity" || record.match.matchInterruption.reason === "agreed_pause"))
         return {error:safeError("match_resume_unavailable","Gespeicherte Partie muss gemeinsam fortgesetzt werden.")};
       if (connected && record.match.matchResumePending && Date.parse(observedAt)>=Date.parse(record.match.matchResumePending.deadline))
         return {error:safeError("match_resume_unavailable","Wiederaufnahme ist abgelaufen.")};
@@ -4063,6 +4156,7 @@ export class MultiplayerService {
         pendingId = record.match.series.nextMatchId;
       }
       let humanAiPresenceChanged = false;
+      let resumedStoredEncounter = false;
       if (record.match.mode === "human_vs_human" && !isTerminalStatus(record.match.status)) {
         const { match } = record;
         const key = matchId + ":" + side;
@@ -4114,7 +4208,9 @@ export class MultiplayerService {
           this.liveHumanAiConnections.set(matchId, identity);
           humanAiPresenceChanged = !match.humanAiConnectionEstablished || !!match.humanAiOfflineSince;
           match.humanAiConnectionEstablished = true;
-          if (!match.matchResumePending && match.matchInterruption?.reason !== "inactivity") {
+          if (!match.matchResumePending && match.matchInterruption?.reason !== "inactivity" && match.matchInterruption?.reason !== "agreed_pause") {
+            resumedStoredEncounter = match.matchInterruption?.storage === "saved";
+            if (resumedStoredEncounter) match.lastStorageResumeAt = this.now();
             delete match.humanAiOfflineSince;
             delete match.humanAiHideAt;
             delete match.humanAiExpireAt;
@@ -4128,7 +4224,7 @@ export class MultiplayerService {
             return this.payloadFor(record, side);
           }
           this.liveHumanAiConnections.delete(matchId);
-          if (!match.humanAiOfflineSince) {
+          if (!match.humanAiOfflineSince && match.matchInterruption?.reason !== "agreed_pause") {
             this.beginHumanAiOffline(record, observedAt);
             humanAiPresenceChanged = true;
           }
@@ -4154,6 +4250,7 @@ export class MultiplayerService {
           await this.persist(complete);
           return this.safePayloadFor(complete,side);
         } else if (pending.expectedSides.every(expected => this.humanConnectionPresent(record, expected))) {
+          resumedStoredEncounter = record.match.matchInterruption?.storage === "saved";
           this.finishMatchResumption(record, session.lastSeenAt);
           humanAiPresenceChanged = true;
         }
@@ -4234,6 +4331,8 @@ export class MultiplayerService {
           sessionId: session.sessionId,
           kind,
         });
+        if (resumedStoredEncounter && !isTerminalStatus(record.match.status))
+          await this.consciousStorage.markActive(record);
       }
       if (this.shouldUseLobbyPayload(record))
         return this.lobbyPayloadFor(record, side);

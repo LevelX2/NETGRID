@@ -197,6 +197,8 @@ import {
   type AccountDeckRecord,
 } from "./account-decks";
 import { SealedSessionError, SealedSessionService } from "./sealed-sessions";
+import { EncounterStorageError, type EncounterStorageRecord } from "./encounter-storage";
+import { configureEncounterStorage, syncSealedEncounterPolicy } from "./encounter-match-integration";
 import { SealedOwnershipError, SealedValidationError, type SealedRecipe, type SealedDraftInput } from "@netgrid/decks";
 import {
   AccountMatchStartPreferenceService,
@@ -471,6 +473,34 @@ export class NetgridRealtimeServer {
   private readonly readyAccounts = new Map<string, { socket: WebSocket; readyId:string; waitingMatchId?: string }>();
   private readonly readyProbes = new WeakMap<WebSocket, { nonce: string; matchId: string; ack: () => void }>();
   private readonly resumeAccountOperations = new Set<string>();
+  // An explicit click is not a permanent ready preference. It binds the
+  // current account socket, match/preparation version and a short window.
+  private readonly encounterConsents = new Map<string, {
+    version: string; until: number; accounts: Map<string, {socket: WebSocket; readyId: string}>
+  }>();
+  async confirmEncounter(key:string, version:string, accountId:string, sessionId:string, readyId:unknown, ids:readonly string[], matchId:string): Promise<"pending"|"ready"|"offline"> {
+    if (!this.actorReady(accountId,sessionId,readyId)) return "offline";
+    const ready=this.readyAccounts.get(accountId);
+    if (!ready || !ids.includes(accountId)) return "offline";
+    const now=Date.now();
+    for(const [k,v] of this.encounterConsents) if(v.until<=now) this.encounterConsents.delete(k);
+    let intent=this.encounterConsents.get(key);
+    if(!intent||intent.version!==version) {
+      intent={version,until:now+60_000,accounts:new Map()};
+      this.encounterConsents.set(key,intent);
+    }
+    intent.accounts.set(accountId,{socket:ready.socket,readyId:ready.readyId});
+    for(const [id,consent] of intent.accounts) {
+      const current=this.readyAccounts.get(id);
+      if(!current||current.socket!==consent.socket||current.readyId!==consent.readyId||
+          !await this.readyAccountSocket(id,matchId)) intent.accounts.delete(id);
+    }
+    if(!ids.every(id=>intent!.accounts.has(id)))return "pending";
+    // Consume on a joint attempt. Failure requires both new explicit clicks.
+    this.encounterConsents.delete(key);
+    return "ready";
+  }
+
 
   actorReady(accountId:string,sessionId:string,readyId:unknown): boolean {
     const current=this.readyAccounts.get(accountId);
@@ -1967,7 +1997,8 @@ export function createNetgridHttpServer(
   const accountMatchStartPreferences = options.accountMatchStartPreferences;
   const accountUiPreferences = options.accountUiPreferences;
   const accountStatistics = options.accountStatistics;
-  if (accountStatistics) activeService.configureMatchStorageQuota(async match => {
+  const encounterIntegration=sealedSessions?configureEncounterStorage(activeService,sealedSessions,accountStatistics):undefined;
+  if (accountStatistics && !encounterIntegration) activeService.configureMatchStorageQuota(async match => {
     const host = (await accountStatistics.bindingsForMatch(match.matchId)).find(binding => binding.participantSlot === "player_a");
     if (!host) return true;
     const hostBindings = await accountStatistics.bindingsForAccount(host.accountId);
@@ -2229,12 +2260,14 @@ export function createNetgridHttpServer(
     accountStatistics,
     options.websocketViewCompression,
   );
+  const encounterReady=encounterIntegration?.sweep()??Promise.resolve();
   const server = createServer((request, response) => {
     if (!httpDrain.accept(request, response)) return;
     void slowRequests.measure(
       () => httpRouteLabel(request.method, request.url),
-      () =>
-        routeHttp(
+      async () => {
+        await encounterReady;
+        return routeHttp(
           activeService,
           realtime,
           deploymentConfig,
@@ -2247,6 +2280,7 @@ export function createNetgridHttpServer(
           options.issueReporter,
           accountDecks,
           sealedSessions,
+          encounterIntegration?.finalizeDue,
           accountMatchStartPreferences,
           accountUiPreferences,
           accountStatistics,
@@ -2263,7 +2297,8 @@ export function createNetgridHttpServer(
           publishJoinedOverview,
           request,
           response,
-        ),
+        );
+      },
     );
   });
   const httpDrain = new HttpConnectionDrain(server);
@@ -2273,13 +2308,14 @@ export function createNetgridHttpServer(
     server,
     invalidateRemovedMatchLists,
     updates,
+    encounterIntegration?.sweep,
   );
   return {
     server,
     service: activeService,
     realtime,
     deploymentConfig,
-    accountStatisticsReady,
+    accountStatisticsReady:Promise.all([accountStatisticsReady,encounterReady]).then(()=>{}),
     close: () =>
       new Promise<void>((resolve, reject) => {
         gate?.close();
@@ -2471,10 +2507,14 @@ function startMaintenanceCleanupTimer(
   server: Server,
   onRemoved: (ids: readonly string[]) => void,
   updates?: UpdateChannel,
+  sweepEncounters?: ()=>Promise<void>,
 ): ReturnType<typeof setInterval> | undefined {
-  if (!service.runStorageMaintenanceCleanupPolicy) return undefined;
+  if (!service.runStorageMaintenanceCleanupPolicy && !sweepEncounters) return undefined;
   const run = () => {
-    if (!updates?.held()) runMaintenanceCleanupPolicy(service, onRemoved);
+    if (!updates?.held()) {
+      void sweepEncounters?.().catch(()=>console.warn("encounter_expiry_sweep_failed"));
+      runMaintenanceCleanupPolicy(service, onRemoved);
+    }
   };
   server.once("listening", run);
   const timer = setInterval(run, 60 * 60 * 1000);
@@ -2519,6 +2559,7 @@ async function routeHttp(
   issueReporter: IssueReporter | undefined,
   accountDecks: AccountDeckService | undefined,
   sealedSessions: SealedSessionService | undefined,
+  finalizeDueEncounters: (()=>Promise<void>)|undefined,
   accountMatchStartPreferences: AccountMatchStartPreferenceService | undefined,
   accountUiPreferences: AccountUiPreferenceService | undefined,
   accountStatistics: AccountMatchStatisticsService | undefined,
@@ -4169,6 +4210,7 @@ async function routeHttp(
         accountAuth,
       );
       if (!auth) return;
+      await finalizeDueEncounters?.();
       await realtime.refreshDueHumanAiPresence();
       const bindings = await accountStatistics.bindingsForAccount(
         auth.account.accountId,
@@ -4176,10 +4218,12 @@ async function routeHttp(
       const accountMatches = realtime.matchRecoveryStatus(await service.listAccountActiveMatches(bindings));
       const policy = service.interruptionPolicy();
       const hostIds = new Set(bindings.filter(b=>b.participantSlot === "player_a").map(b=>b.matchId));
+      const storedEncounters=sealedSessions?.encounters.count(auth.account.accountId,Date.parse(service.serverTime()),policy.maxStoredHumanMatchesPerHost);
       const capacity = {
+        ...(storedEncounters?{storedEncounters:{used:storedEncounters.used,limit:storedEncounters.total}}:{}),
         active:{used:accountMatches.filter(m=>m.status === "active" && (!m.matchInterruption || m.matchResumePending || (m.matchInterruption.storage === "active_hold" && hostIds.has(m.matchId)))).length, limit:policy.maxActiveMatchesPerAccount},
         storedHuman:{used:accountMatches.filter(m=>hostIds.has(m.matchId) && m.matchMode === "human_vs_human" && m.matchInterruption?.storage === "saved").length,limit:policy.maxStoredHumanMatchesPerHost},
-        storedAi:{used:accountMatches.filter(m=>hostIds.has(m.matchId) && m.matchMode !== "human_vs_human" && m.matchInterruption?.storage === "saved").length,limit:policy.maxStoredAiMatchesPerAccount},
+        storedAi:{used:storedEncounters?.savedSolo??accountMatches.filter(m=>hostIds.has(m.matchId) && m.matchMode !== "human_vs_human" && m.matchInterruption?.storage === "saved").length,limit:policy.maxStoredAiMatchesPerAccount},
         fullStorageReconnectGraceMs:policy.fullStorageReconnectGraceMs,
       };
       if (url.searchParams.get("view") === "versioned") {
@@ -4203,7 +4247,7 @@ async function routeHttp(
           result = await cache.read(revision, async () => realtime.matchRecoveryStatus(await service.listAccountActiveMatches(bindings)));
         } while (key() !== revision);
         response.setHeader("cache-control", "no-store");
-        const version = result.version + ":" + [capacity.active.used,capacity.active.limit,capacity.storedHuman.used,capacity.storedHuman.limit,capacity.storedAi.used,capacity.storedAi.limit,capacity.fullStorageReconnectGraceMs].join(".");
+        const version = result.version + ":" + [capacity.active.used,capacity.active.limit,capacity.storedHuman.used,capacity.storedHuman.limit,capacity.storedAi.used,capacity.storedAi.limit,capacity.storedEncounters?.used,capacity.storedEncounters?.limit,capacity.fullStorageReconnectGraceMs].join(".");
         return sendJson(response, 200, version === url.searchParams.get("version")
           ? { version, unchanged: true }
           : { version, matches: result.matches, capacity });
@@ -4226,12 +4270,14 @@ async function routeHttp(
       if (!auth) return;
       const body = await readMatchUpdate(request);
       const matchId=decodeURIComponent(accountResumeRoute[1] ?? "");
+      await finalizeDueEncounters?.();
       const reject = (code:string) => sendJson(response,409,{error:apiUserErrorPayload({code})});
       if(!checkRateLimit(response,rateLimiter,"lifecycle",request,deploymentConfig,`account-resume:${matchId}`))return;
       if (typeof body.knownMatchVersion !== "number" || !Number.isSafeInteger(body.knownMatchVersion)) return reject("bad_request");
       if (!realtime.actorReady(auth.account.accountId,auth.session.sessionId,body.readyId)) return reject("match_resume_offline");
       const bindings = await accountStatistics.bindingsForMatch(matchId);
       const actor = bindings.find(b=>b.accountId===auth.account.accountId);
+      if(actor)await service.expireStoredEncounter(matchId);
       const metadata = await service.betaMatchMetadata(matchId);
       if (!actor || !metadata || metadata.status!=="active") return reject("match_resume_unavailable");
       const other = metadata.mode === "human_vs_human" ? bindings.find(b=>b.participantSlot!==actor.participantSlot && b.accountId!==actor.accountId) : undefined;
@@ -4249,6 +4295,12 @@ async function routeHttp(
           const ownIds=new Set(own.filter(b=>b.participantSlot==="player_a").map(b=>b.matchId));
           const active=await service.listAccountActiveMatches(own);
           if(active.some(m=>m.matchId!==matchId&&(m.status==="countdown"||(m.status==="active"&&(!m.matchInterruption||m.matchResumePending||(m.matchInterruption.storage==="active_hold"&&ownIds.has(m.matchId))))))) return reject("match_resume_busy");
+        }
+        const existing=await service.overviewMatchRecord(matchId);
+        if(existing?.match.matchInterruption?.reason==="agreed_pause"&&other) {
+          const consent=await realtime.confirmEncounter("resume:"+matchId,String(body.knownMatchVersion),auth.account.accountId,auth.session.sessionId,body.readyId,ids,matchId);
+          if(consent==="offline")return reject("match_resume_offline");
+          if(consent==="pending")return sendJson(response,202,{awaitingPeer:true});
         }
         const sockets=await Promise.all(ids.map(id=>realtime.probeAccountSocket(id,matchId)));
         if(sockets.some(socket=>!socket)) return reject("match_resume_offline");
@@ -4638,6 +4690,30 @@ async function routeHttp(
     // Private preparation only: authenticate account and CSRF before parsing
     // or returning any pool content. The existing account cookie is the sole
     // owner binding; request account IDs/participant slots confer no access.
+    const proposalRoute=/^\/api\/account\/sealed\/proposals(?:\/([^/]+))?(?:\/(accept))?$/.exec(url.pathname);
+    if(proposalRoute) {
+      response.setHeader("cache-control","no-store");
+      if(!accountAuth||!sealedSessions) return sendJson(response,503,{error:{code:"sealed_unavailable"}});
+      const auth=request.method==="GET"?await ensureAccountAuthenticated(response,request,accountAuth):
+        await ensureAccountMutationAccess(response,request,deploymentConfig,accountAuth);
+      if(!auth)return;
+      const owner=auth.account.accountId;
+      syncSealedEncounterPolicy(service,sealedSessions);
+      await finalizeDueEncounters?.();
+      const id=proposalRoute[1]?decodeURIComponent(proposalRoute[1]):undefined;
+      if(request.method==="GET"&&!id) return sendJson(response,200,{proposals:sealedSessions.listPvpProposals(owner)});
+      if(request.method==="GET"&&id&&!proposalRoute[2]) return sendJson(response,200,{proposal:sealedSessions.getPvpProposal(owner,id)});
+      if(request.method==="POST") {
+        const body=await readJson(request);
+        sealedExactKeys(body,id?["recipe","initialSide"]:["requestId","recipe","initialSide"]);
+        if(body.initialSide!=="runner"&&body.initialSide!=="corp"&&body.initialSide!=="random")
+          throw new SealedSessionError("sealed_request_invalid");
+        const recipe=sealedRecipeFromBody(body.recipe);
+        if(id&&proposalRoute[2]==="accept") return sendJson(response,201,{session:sealedSessions.acceptPvp(owner,id,recipe,body.initialSide)});
+        if(!id&&typeof body.requestId==="string") return sendJson(response,201,{proposal:sealedSessions.proposePvp(owner,body.requestId,recipe,body.initialSide)});
+      }
+      return sendJson(response,404,{error:{code:"sealed_session_not_found"}});
+    }
     const sealedRoute =
       /^\/api\/account\/sealed(?:\/([^/]+))?(?:\/(drafts|register))?(?:\/([^/]+))?$/.exec(
         url.pathname,
@@ -4662,6 +4738,8 @@ async function routeHttp(
             );
       if (!auth) return;
       const owner = auth.account.accountId;
+      syncSealedEncounterPolicy(service,sealedSessions);
+      await finalizeDueEncounters?.();
       const sessionId = sealedRoute[1]
         ? decodeURIComponent(sealedRoute[1])
         : undefined;
@@ -6342,14 +6420,19 @@ async function routeHttp(
         return;
       const body = await readJson(request);
       const sealedStart = body.acquisitionMode === "sealed" || body.deckMode === "sealed" || body.sealedSessionId !== undefined;
+      let sealedAuth:Awaited<ReturnType<typeof ensureAccountMutationAccess>>;
+      let soloActivation:EncounterStorageRecord|undefined;
       if (sealedStart) {
         response.setHeader("cache-control", "no-store");
         if (!accountAuth || !sealedSessions)
           return sendJson(response,503,{error:{code:"sealed_unavailable"}});
-        if (!(await ensureAccountMutationAccess(response,request,deploymentConfig,accountAuth))) return;
-        sealedExactKeys(body, ["acquisitionMode","sealedSessionId","playMode","hostSide","humanSide","corpAiVariant","displayName","runnerDifficulty","corpDifficulty","aiPacingMode","aiTraceMode","countdownSeconds","isPublic","spectatorsAllowed","settings"]);
+        sealedAuth=await ensureAccountMutationAccess(response,request,deploymentConfig,accountAuth);
+        if(!sealedAuth)return;
+        syncSealedEncounterPolicy(service,sealedSessions);
+        await finalizeDueEncounters?.();
+        sealedExactKeys(body, ["acquisitionMode","sealedSessionId","playMode","hostSide","humanSide","corpAiVariant","displayName","runnerDifficulty","corpDifficulty","aiPacingMode","aiTraceMode","countdownSeconds","isPublic","spectatorsAllowed","settings","readyId"]);
         if (body.acquisitionMode !== "sealed" || typeof body.sealedSessionId !== "string" ||
-            body.playMode !== "human_vs_ai" || containsSeed(body) ||
+            (body.playMode !== "human_vs_ai" && body.playMode !== "human_vs_human") || containsSeed(body) ||
             body.isPublic === true || body.spectatorsAllowed === true ||
             (body.settings !== undefined && (!body.settings || typeof body.settings !== "object")))
           throw new SealedSessionError("sealed_request_invalid");
@@ -6547,6 +6630,95 @@ async function routeHttp(
           (requestedSettings.cardPool !== undefined && requestedSettings.cardPool !== prepared.matchCardPool) ||
           (requestedSettings.agendaPointsToWin !== undefined && requestedSettings.agendaPointsToWin !== 7))
           throw new SealedSessionError("sealed_request_invalid");
+        if(body.playMode==="human_vs_human") {
+          if(!accountStatistics||!accountAuth||!sealedAuth)throw new SealedSessionError("sealed_request_invalid");
+          const pvp=sealedSessions.preparePvpStart(owner,id);
+          const ids=[pvp.ownerAccountId,pvp.guestAccountId].sort();
+          if(!ids.includes(owner)||body.corpAiVariant!==undefined||typeof body.readyId!=="string")
+            throw new SealedSessionError("sealed_request_invalid");
+          // Release the single-account lock obtained by the generic route;
+          // reacquire both in a stable order before consent/admission.
+          releaseAccountOperation?.();releaseAccountOperation=undefined;
+          releaseBetaOperation?.();releaseBetaOperation=undefined;
+          releaseAccountOperation=realtime.lockResumeAccounts(ids);
+          if(!releaseAccountOperation)return sendJson(response,409,{error:apiUserErrorPayload({code:"match_resume_busy"})});
+          if(beta) {
+            const locks:(()=>void)[]=[];
+            releaseBetaOperation=()=>{for(const unlock of locks.reverse())unlock();};
+            for(const account of ids){beta.assertSeat(account,undefined,true);locks.push(beta.lock(account));}
+          }
+          const existing=await service.overviewMatchRecord(pvp.matchId);
+          const bindBoth=async()=>{
+            await accountStatistics.bindAuthenticatedParticipant({matchId:pvp.matchId,participantSlot:"player_a",accountId:pvp.ownerAccountId,bindingSource:"authenticated_create"});
+            await accountStatistics.bindAuthenticatedParticipant({matchId:pvp.matchId,participantSlot:"player_b",accountId:pvp.guestAccountId,bindingSource:"authenticated_join"});
+          };
+          if(existing) {
+            if(!existing.privateSealedSolo?.pvp||existing.privateSealedSolo.sessionId!==id||
+                existing.privateSealedSolo.runner.deckHash!==pvp.runner.deckHash||
+                existing.privateSealedSolo.corp.deckHash!==pvp.corp.deckHash)
+              throw new SealedSessionError("sealed_registration_invalid");
+            await bindBoth();
+            return sendJson(response,409,{error:{code:"sealed_start_already_created"},matchId:pvp.matchId});
+          }
+          for(const account of ids)if(await localAccountActiveLimitReached(service,accountStatistics,account))
+            return sendJson(response,409,{error:apiUserErrorPayload({code:"match_active"})});
+          // Consent must refer to the same exact frozen registrations and
+          // normal match settings, not merely a generic online indication.
+          const version=JSON.stringify([pvp.runner.deckHash,pvp.corp.deckHash,createInput.settings??{},createInput.countdownSeconds??5]);
+          const consent=await realtime.confirmEncounter("sealed-start:"+id,version,owner,sealedAuth.session.sessionId,body.readyId,ids,pvp.matchId);
+          if(consent==="offline")return sendJson(response,409,{error:apiUserErrorPayload({code:"match_resume_offline"})});
+          if(consent==="pending")return sendJson(response,202,{awaitingPeer:true});
+          const sockets=await Promise.all(ids.map(account=>realtime.probeAccountSocket(account,pvp.matchId)));
+          if(sockets.some(socket=>!socket))return sendJson(response,409,{error:apiUserErrorPayload({code:"match_resume_offline"})});
+          const [hostName,guestName]=await Promise.all([accountAuth.activeAccountDisplayName(pvp.ownerAccountId),accountAuth.activeAccountDisplayName(pvp.guestAccountId)]);
+          if(!hostName||!guestName)throw new SealedSessionError("sealed_request_invalid");
+          const hostPortrait=(await accountUiPreferences?.load(pvp.ownerAccountId))?.options?.portrait;
+          const guestPortrait=(await accountUiPreferences?.load(pvp.guestAccountId))?.options?.portrait;
+          const currentSockets=await Promise.all(ids.map(account=>realtime.readyAccountSocket(account,pvp.matchId)));
+          if(!currentSockets.every((socket,index)=>socket!==undefined&&socket===sockets[index]))
+            return sendJson(response,409,{error:apiUserErrorPayload({code:"match_resume_offline"})});
+          const old=sealedSessions.encounters.load(id,Date.parse(service.serverTime()));
+          if(!old)throw new SealedSessionError("sealed_registration_invalid");
+          sealedSessions.encounters.markActive(id,Date.parse(service.serverTime()),pvp.matchId);
+          const newBetaIds=beta?ids.filter(account=>!beta.admission.hasBinding(account,pvp.matchId)):[];
+          let actualCreated=false;
+          try {
+            if(beta&&!beta.admission.resumeMatches(ids,pvp.matchId,"human"))throw new BetaAccessError("beta_play_access_required");
+            beta?.flush();
+            // The account identity of the caller never becomes a second slot.
+            delete createInput.playMode;delete createInput.humanSide;
+            createInput.hostSide=pvp.initialSide;createInput.mode="human_vs_human";
+            createInput.displayName=hostName;createInput.identityKind="account";
+            createInput.participantIdentities={player_a:"account",player_b:"account"};
+            if(hostPortrait)createInput.portraitId=hostPortrait;else delete createInput.portraitId;
+            createInput.sealedPvpGuest={displayName:guestName,...(guestPortrait?{portraitId:guestPortrait}:{})};
+            createInput.isPublic=false;createInput.spectatorsAllowed=false;
+            createInput.settings={...createInput.settings,matchFormat:"rules_match",rulesFormatId:pvp.recipe.rulesFormatId,cardPool:pvp.matchCardPool,agendaPointsToWin:7};
+            createInput.sealedPvp={sessionId:id,matchId:pvp.matchId,initialSide:pvp.initialSide,runner:pvp.runner,corp:pvp.corp,pvp:true};
+            const created=await service.createMatch(createInput);
+            actualCreated=true;await bindBoth();
+            const guest=await service.rejoinBoundAccountMatch(pvp.matchId,async()=>"player_b");
+            if("error" in guest)throw new SealedSessionError("sealed_registration_invalid");
+            const latestHost=await service.bootstrap(pvp.matchId,created.hostSide,created.hostSessionToken);
+            if("error" in latestHost)throw new SealedSessionError("sealed_registration_invalid");
+            const hostResponse={...created,side:created.hostSide,sessionToken:created.hostSessionToken,reconnectToken:created.hostReconnectToken,
+              matchVersion:latestHost.matchVersion,playerView:latestHost.playerView,opponentStatus:latestHost.opponentStatus,
+              ...(latestHost.playerClock?{playerClock:latestHost.playerClock}:{})};
+            const guestResponse={...guest,hostSide:guest.side,hostSessionToken:guest.sessionToken,hostReconnectToken:guest.reconnectToken,baseline:created.baseline,mode:created.mode};
+            // Each token set is delivered only to its authenticated owner.
+            const otherId=owner===pvp.ownerAccountId?pvp.guestAccountId:pvp.ownerAccountId;
+            const otherPayload=owner===pvp.ownerAccountId?guest:hostResponse;
+            realtime.notifyAccountResumed(sockets[ids.indexOf(otherId)]!,localeNeutralServiceResult({...otherPayload,resumedBy:owner===pvp.ownerAccountId?pvp.initialSide:(pvp.initialSide==="runner"?"corp":"runner")}) as Extract<ServerWsMessage,{type:"account_match_resumed"}>["payload"]);
+            await publishJoinedOverview(created.matchId,created.hostSide,undefined);
+            return sendJson(response,201,localeNeutralServiceResult(owner===pvp.ownerAccountId?hostResponse:guestResponse));
+          } catch(error) {
+            if(!actualCreated&&!await service.overviewMatchRecord(pvp.matchId)){
+              sealedSessions.encounters.rollbackActivation(old,Date.parse(service.serverTime()),pvp.matchId);
+              if(beta){for(const account of newBetaIds)beta.admission.endMatch(account,pvp.matchId);beta.flush();}
+            }
+            throw error;
+          }
+        }
         const solo=sealedSessions.prepareSoloStart(owner,id,createInput.corpAiVariant ?? "oldboy");
         const existing=await service.overviewMatchRecord(solo.matchId);
         if(existing) {
@@ -6571,6 +6743,8 @@ async function routeHttp(
         createInput.spectatorsAllowed=false;
         createInput.settings={...createInput.settings,matchFormat:"rules_match",rulesFormatId:solo.recipe.rulesFormatId,cardPool:solo.matchCardPool,agendaPointsToWin:7};
         createInput.sealedSolo={sessionId:id,matchId:solo.matchId,initialSide:solo.initialSide,runner:solo.runner,corp:solo.corp};
+        soloActivation=sealedSessions.encounters.load(id,Date.parse(service.serverTime()));
+        if(!soloActivation)throw new SealedSessionError("sealed_registration_invalid");
       }
       try {
         if (beta && betaAccountId) {
@@ -6586,6 +6760,8 @@ async function routeHttp(
           )
             releaseAiMatch = beta.reserveAiMatch(betaAccountId, true);
         }
+        if(createInput.sealedSolo&&sealedSessions&&soloActivation)
+          sealedSessions.encounters.markActive(soloActivation.encounterId,Date.parse(service.serverTime()),createInput.sealedSolo.matchId);
         const created = await service.createMatch(createInput);
         if (
           accountIdentity &&
@@ -6608,11 +6784,14 @@ async function routeHttp(
         );
         sendJson(response, 201, localeNeutralServiceResult(created));
       } catch (error) {
+        if(createInput.sealedSolo&&sealedSessions&&soloActivation&&!await service.overviewMatchRecord(createInput.sealedSolo.matchId))
+          sealedSessions.encounters.rollbackActivation(soloActivation,Date.parse(service.serverTime()),createInput.sealedSolo.matchId);
         if (
           error instanceof UpdateAdmissionError ||
           error instanceof MatchSeedError ||
           error instanceof StorageError ||
           error instanceof BetaAccessError ||
+          error instanceof EncounterStorageError ||
           error instanceof SealedSessionError
         )
           throw error;
@@ -7129,6 +7308,7 @@ async function routeHttp(
         return;
       }
       if (request.method === "POST" && (action === "pause" || action === "activity")) {
+        if(action==="pause")await finalizeDueEncounters?.();
         if (!checkRateLimit(response, rateLimiter, "lifecycle", request, deploymentConfig, "match-interruption:" + matchId)) return;
         const body = await readMatchUpdate(request);
         if ((body.side !== "corp" && body.side !== "runner") ||
@@ -7602,6 +7782,9 @@ async function routeHttp(
         },
       });
       return;
+    }
+    if(error instanceof EncounterStorageError) {
+      return sendJson(response, error.code==="encounter_not_found"?404:409,{error:{code:error.code}});
     }
     if(error instanceof SealedSessionError||error instanceof SealedOwnershipError||error instanceof SealedValidationError){
       const code=error.code;

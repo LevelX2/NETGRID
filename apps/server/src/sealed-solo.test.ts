@@ -729,7 +729,17 @@ describe("Sealed S3 authenticated solo start", () => {
         expect(replay.actualFinalStateHash).toBe(hashState(after.gameState));
         expect(privateRows(f.dbPath, sessionId, botSide)).toEqual(sealed);
         const reopened = await f.session(await f.request(own, "GET"), 200);
-        expect(reopened).toEqual(view);
+        // The same preparation becomes an active, bound encounter. Time and
+        // active storage status change; actual pool/registration are frozen.
+        const {serverTime:openedAt,matchId:boundMatchId,expiresAt:activeExpiry,...openedPool}=reopened;
+        const {serverTime:createdAt,matchId:unboundMatchId,expiresAt:preparationExpiry,...preparedPool}=view;
+        expect(Number.isFinite(Date.parse(openedAt??""))).toBe(true);
+        expect(Number.isFinite(Date.parse(createdAt??""))).toBe(true);
+        expect(Number.isFinite(Date.parse(preparationExpiry??""))).toBe(true);
+        expect(unboundMatchId).toBeUndefined();
+        expect(boundMatchId).toBe(created.matchId);
+        expect(activeExpiry).toBeUndefined();
+        expect(openedPool).toEqual(preparedPool);
 
         // The persisted reservation permits exactly one game. Retrying the
         // launch neither redeals nor rebuilds nor advances the gameplay PRNG.
