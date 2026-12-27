@@ -92,14 +92,14 @@ it.each([
         getPlayerView(once, side).publicEvents.at(-1)!.publicPayload,
       ).toMatchObject({
         runCreditRepayment: {
-          entries: [{ incident: 0, sourceDefinitionId: celeritineAutoInject, due: 3, paid: 3, meatDamage: 0 }],
+          entries: [{ incident: 0, sourceDefinitionId: celeritineAutoInject, due: 3, paid: 3, meatDamage: null }],
         },
       });
       expect(
         getPlayerView(ended, side).publicEvents.at(-1)!.publicPayload,
       ).toMatchObject({
         runCreditRepayment: {
-          entries: [{ incident: 0, sourceDefinitionId: celeritineAutoInject, due: 3, paid: 3, meatDamage: 1 }],
+          entries: [{ incident: 0, sourceDefinitionId: celeritineAutoInject, due: 3, paid: 3, meatDamage: { amount: 1, cardsTrashed: 1, flatline: false } }],
         },
         damageCannotBePrevented: true,
       });

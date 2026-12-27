@@ -8,12 +8,14 @@ import {
   resolvedEffectsFromPayload,
 } from "../features/chronicle/model/payload";
 import {
+  isPublicDamagePacket,
   publicEventIdentity,
   samePublicEvent,
   type PublicEventIdentity,
 } from "@netgrid/shared";
 export { actionCueWindow } from "../features/actions/action-cue-window";
 import type { ActionClip } from "../lib/audio-manifest";
+import { requirePublicCardTitle } from "../features/cards/public-card-presentation";
 import { cardDefinitionIdValue } from "../features/cards/card-definition-id";
 import type {
   CardDefinitionId,
@@ -640,97 +642,155 @@ function technicalRezPassEvent(
   );
 }
 
+type DamageHit = Pick<DamageImpactCue,
+  "amount" | "damageType" | "flatline" | "runnerGripBefore" | "runnerGripAfter" |
+  "cardsTrashed" | "coreDamageAfter" | "runnerMaxHandSizeAfter" | "sourceDefinitionId"
+> & { key: string };
+
+/** Both presentation channels follow actual hit order. An event-level total
+ * cannot describe simultaneous markers, tag reactions and repayments. */
+function damageHits(payload: PublicEventPayload): DamageHit[] {
+  const receipt = payload.runCreditRepayment;
+  const repayments: DamageHit[] = [];
+  if (receipt?.damagePosition) {
+    for (const { incident, sourceDefinitionId, meatDamage } of receipt.entries) {
+      if (!meatDamage) continue;
+      repayments.push({ key: `repayment:${incident}`, damageType: "meat", sourceDefinitionId, ...meatDamage });
+    }
+    if (receipt.damagePosition === "only") return repayments;
+  }
+  if (payload.damageResolved !== true) return repayments;
+  const packets = resolvedEffectsFromPayload(payload.resolvedEffects).filter(isPublicDamagePacket);
+  const hits: DamageHit[] = [];
+  if (packets.length > 1) {
+    for (const packet of packets) {
+      const { amount, sourceDefinitionId, damageType, cardsTrashed, flatline, effectId } = packet;
+      if (amount === undefined || !sourceDefinitionId || !damageType || cardsTrashed === undefined)
+        throw Error("public_damage_packet_incomplete");
+      if (amount === 0 && !flatline && packet.markerOutcome !== "prevented") continue;
+      hits.push({
+        key: `damage-packet:${effectId}`, sourceDefinitionId, damageType, amount, cardsTrashed,
+        flatline: flatline === true,
+        ...(packet.coreDamageAfter !== undefined ? { coreDamageAfter: packet.coreDamageAfter } : {}),
+        ...(packet.runnerMaxHandSizeAfter !== undefined ? { runnerMaxHandSizeAfter: packet.runnerMaxHandSizeAfter } : {}),
+        ...(packet.runnerGripBefore !== undefined ? { runnerGripBefore: packet.runnerGripBefore } : {}),
+        ...(packet.runnerGripAfter !== undefined ? { runnerGripAfter: packet.runnerGripAfter } : {}),
+      });
+    }
+  } else {
+    const damageType = damageTypeValue(payload.damageType);
+    const amount = nonNegativeIntegerValue(payload.damageAmount) ?? positiveIntegerValue(payload.cardsTrashed) ?? 0;
+    if (damageType && (amount > 0 || payload.flatline === true || positiveIntegerValue(payload.preventedAmount))) {
+      const hit: DamageHit = { key: "damage-impact", damageType, amount, flatline: payload.flatline === true };
+      if (packets.length) {
+        const source = packets[0]!.sourceDefinitionId;
+        if (!source) throw Error("public_damage_packet_source_missing");
+        hit.sourceDefinitionId = source;
+      }
+      for (const field of ["cardsTrashed", "runnerGripBefore", "runnerGripAfter", "coreDamageAfter", "runnerMaxHandSizeAfter"] as const) {
+        const value = nonNegativeIntegerValue(payload[field]);
+        if (value !== undefined) hit[field] = value;
+      }
+      hits.push(hit);
+    }
+  }
+  return receipt?.damagePosition === "beforeActionDamage" ? [...repayments, ...hits] : [...hits, ...repayments];
+}
+
 export function deriveDamageImpactCues(
   input: Pick<
     CueDerivationInput,
-    "viewerSide" | "playerView" | "events" | "lastPresentedEventId"
-  > & { translate?: ChronicleTranslate },
+    "viewerSide" | "playerView" | "events" | "lastPresentedEventId" | "contextByEventId" | "translate"
+  >,
 ): DamageImpactCue[] {
   const visibleCards = visibleCardsByDefinition(input.playerView);
-  return eventsAfter(input.events, input.lastPresentedEventId)
-    .map((event): DamageImpactCue | null => {
-      const payload = event.publicPayload ?? {};
-      if (payload.damageResolved !== true) return null;
-      const damageType = damageTypeValue(payload.damageType);
-      if (!damageType) return null;
-      const amount =
-        nonNegativeIntegerValue(payload.damageAmount) ??
-        positiveIntegerValue(payload.cardsTrashed) ??
-        0;
-      const preventedAmount = positiveIntegerValue(payload.preventedAmount);
-      if (
-        amount <= 0 &&
-        payload.flatline !== true &&
-        preventedAmount === undefined
-      )
-        return null;
-      const cardsTrashed = nonNegativeIntegerValue(payload.cardsTrashed);
-      const runnerGripBefore = nonNegativeIntegerValue(
-        payload.runnerGripBefore,
-      );
-      const runnerGripAfter = nonNegativeIntegerValue(payload.runnerGripAfter);
-      const coreDamageAfter = nonNegativeIntegerValue(payload.coreDamageAfter);
-      const runnerMaxHandSizeAfter =
-        nonNegativeIntegerValue(payload.runnerMaxHandSizeAfter) ??
-        currentRunnerMaxHandSize(input.playerView, input.viewerSide);
-      const resolvedDamageEffect = Array.isArray(payload.resolvedEffects)
-        ? (payload.resolvedEffects.find(
-            (effect) =>
-              effect !== null &&
-              typeof effect === "object" &&
-              (effect as Record<string, unknown>).kind === "damage",
-          ) as Record<string, unknown> | undefined)
-        : undefined;
-      const sourceDefinitionId =
-        cardDefinitionIdValue(payload.sourceDefinitionId) ??
-        cardDefinitionIdValue(payload.cardDefinitionId) ??
-        cardDefinitionIdValue(payload.publicRevealDefinitionId) ??
-        cardDefinitionIdValue(resolvedDamageEffect?.sourceDefinitionId);
-      const visibleSource = sourceDefinitionId
-        ? visibleCards.get(sourceDefinitionId)
-        : undefined;
-      const publicTitle = stringValue(payload.title);
-      const resolvedSourceTitle = stringValue(
-        resolvedDamageEffect?.sourceTitle,
-      );
-      const sourceLabel =
-        visibleSource?.title ??
-        publicTitle ??
-        resolvedSourceTitle ??
-        input.translate?.("effect.corpEffect") ??
-        "Korp-Effekt";
-      // An ID alone does not make a damage source public. Keep the identity
-      // bound to the same visible/public branch that supplied its name.
-      const displaySourceDefinitionId = visibleSource
-        ? sourceDefinitionId
-        : publicTitle
-          ? (cardDefinitionIdValue(payload.cardDefinitionId) ??
-            cardDefinitionIdValue(payload.publicRevealDefinitionId) ??
-            cardDefinitionIdValue(payload.sourceDefinitionId))
-          : resolvedSourceTitle
-            ? cardDefinitionIdValue(resolvedDamageEffect?.sourceDefinitionId)
-            : undefined;
+  return eventsAfter(input.events, input.lastPresentedEventId).flatMap(event =>
+    damageHits(event.publicPayload).map(({ key, ...hit }): DamageImpactCue => {
+      const source = hit.sourceDefinitionId !== undefined
+        ? {
+            sourceDefinitionId: hit.sourceDefinitionId,
+            sourceLabel: requirePublicCardTitle(
+              hit.sourceDefinitionId, input.contextByEventId?.[event.eventId]?.cardPresentationsById,
+            ),
+          }
+        : actionDamageSource(event.publicPayload);
+      const runnerMaxHandSizeAfter = hit.runnerMaxHandSizeAfter ??
+        (hit.sourceDefinitionId === undefined
+          ? currentRunnerMaxHandSize(input.playerView, input.viewerSide) : undefined);
       return {
-        cueId: `${cueKey(input.viewerSide, event)}:damage-impact`,
+        cueId: `${cueKey(input.viewerSide, event)}:${key}`,
         ...publicEventIdentity(event),
         viewerSide: input.viewerSide,
-        damageType,
-        amount,
-        ...(cardsTrashed !== undefined ? { cardsTrashed } : {}),
-        ...(runnerGripBefore !== undefined ? { runnerGripBefore } : {}),
-        ...(runnerGripAfter !== undefined ? { runnerGripAfter } : {}),
-        flatline: payload.flatline === true,
-        ...(coreDamageAfter !== undefined ? { coreDamageAfter } : {}),
-        ...(runnerMaxHandSizeAfter !== undefined
-          ? { runnerMaxHandSizeAfter }
-          : {}),
-        sourceLabel,
-        ...(displaySourceDefinitionId
-          ? { sourceDefinitionId: displaySourceDefinitionId }
-          : {}),
+        ...hit,
+        ...(runnerMaxHandSizeAfter !== undefined ? { runnerMaxHandSizeAfter } : {}),
+        ...source,
       };
-    })
-    .filter((cue): cue is DamageImpactCue => Boolean(cue));
+    }),
+  );
+
+  function actionDamageSource(payload: PublicEventPayload) {
+    const resolvedDamageEffect = Array.isArray(payload.resolvedEffects)
+      ? (payload.resolvedEffects.find(
+          (effect) =>
+            effect !== null &&
+            typeof effect === "object" &&
+            (effect as Record<string, unknown>).kind === "damage",
+        ) as Record<string, unknown> | undefined)
+      : undefined;
+    const sourceDefinitionId =
+      cardDefinitionIdValue(payload.sourceDefinitionId) ??
+      cardDefinitionIdValue(payload.cardDefinitionId) ??
+      cardDefinitionIdValue(payload.publicRevealDefinitionId) ??
+      cardDefinitionIdValue(resolvedDamageEffect?.sourceDefinitionId);
+    const visibleSource = sourceDefinitionId
+      ? visibleCards.get(sourceDefinitionId)
+      : undefined;
+    const publicTitle = stringValue(payload.title);
+    const resolvedSourceTitle = stringValue(
+      resolvedDamageEffect?.sourceTitle,
+    );
+    const sourceLabel =
+      visibleSource?.title ??
+      publicTitle ??
+      resolvedSourceTitle ??
+      input.translate?.("effect.corpEffect") ??
+      "Korp-Effekt";
+    // An ID alone does not make a damage source public. Keep the identity
+    // bound to the same visible/public branch that supplied its name.
+    const displaySourceDefinitionId = visibleSource
+      ? sourceDefinitionId
+      : publicTitle
+        ? (cardDefinitionIdValue(payload.cardDefinitionId) ??
+          cardDefinitionIdValue(payload.publicRevealDefinitionId) ??
+          cardDefinitionIdValue(payload.sourceDefinitionId))
+        : resolvedSourceTitle
+          ? cardDefinitionIdValue(resolvedDamageEffect?.sourceDefinitionId)
+          : undefined;
+    return {
+      sourceLabel,
+      ...(displaySourceDefinitionId
+        ? { sourceDefinitionId: displaySourceDefinitionId }
+        : {}),
+    };
+  }
+}
+
+/** Consecutive hits of the same kind share the existing three-sound limit. */
+export function damageAudioCuesForEvent(payload: PublicEventPayload): DamageImpactAudioCue[] {
+  if (!payload.runCreditRepayment?.damagePosition && !payload.resolvedEffects?.some(isPublicDamagePacket)) {
+    const action = damageAudioCueFromPublicPayload(payload);
+    return action ? [action] : [];
+  }
+  const sounds: DamageImpactAudioCue[] = [];
+  for (const { amount, damageType, flatline } of damageHits(payload)) {
+    if (flatline) return [{ sound: "flatline", soundCount: 1 }];
+    if (!amount) continue;
+    const sound = `damage_${damageType}` as const;
+    const previous = sounds.at(-1);
+    if (previous?.sound === sound) previous.soundCount = Math.min(3, previous.soundCount + amount);
+    else sounds.push({ sound, soundCount: Math.min(3, amount) });
+  }
+  return sounds;
 }
 
 export function damageAudioCueFromPublicPayload(
@@ -1338,7 +1398,8 @@ export function dismissDamageImpact(
   queue: DamageImpactCue[],
   identity: PublicEventIdentity | null | undefined,
 ) {
-  return queue[0] && identity && samePublicEvent(queue[0], identity)
+  return queue[0] && identity && samePublicEvent(queue[0], identity) &&
+    (!("cueId" in identity) || identity.cueId === queue[0].cueId)
     ? queue.slice(1)
     : queue;
 }

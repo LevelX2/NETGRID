@@ -130,6 +130,9 @@ export type ResolvedGameEffect<Id extends string | number = string> = {
   markerSourceDefinitionId?: CardDefinitionId;
   markerOutcome?: "suffered" | "prevented" | "ignored";
   coreDamageAfter?: number;
+  runnerGripBefore?: number;
+  runnerGripAfter?: number;
+  runnerMaxHandSizeAfter?: number;
   flatline?: boolean;
   endedRun?: boolean;
   paidCredits?: number;
@@ -257,6 +260,12 @@ export type PublicCounterThresholdVisibilityTransition = {
 
 /** The effect ID is its zero-based position in the originating public event. */
 export type PublicResolvedGameEffect = ResolvedGameEffect<number>;
+
+/** Individually resolved public hits which also feed the event damage summary. */
+export function isPublicDamagePacket(effect: Pick<ResolvedGameEffect, "kind" | "visibility" | "reason">) {
+  return effect.kind === "damage" && effect.visibility === "public" &&
+    (effect.reason === "runner_counter_run_start_damage" || effect.reason === "first_runner_tag_damage");
+}
 
 export function isPublicResolvedGameEffectId(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
@@ -469,12 +478,21 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   /** One entry per public advance, in actual collection order. The incident
    * identifies the payment within the run without naming a physical copy. */
   runCreditRepayment?: PublicRunLocation & {
+    /** "only" means the event's general damage fields summarize these entries.
+     * With another damage source those fields belong to the separate action. */
+    damagePosition?: "only" | "beforeActionDamage" | "afterActionDamage";
     entries: {
       incident: number;
       sourceDefinitionId: CardDefinitionId;
       due: number;
       paid: number;
-      meatDamage: number;
+      meatDamage: {
+        amount: number;
+        cardsTrashed: number;
+        flatline: boolean;
+        runnerGripBefore?: number;
+        runnerGripAfter?: number;
+      } | null;
     }[];
   };
   /** Credits charged against the limit and the final loss are distinct.

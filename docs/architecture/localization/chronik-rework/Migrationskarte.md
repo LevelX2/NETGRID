@@ -380,14 +380,41 @@ Bei 0 Credits und einem installierten 1277 stehen nach der Ansage von 3
 und Verzicht auf Trash von 124 im selben Ereignis 3 verlorene Credits
 und 0 von 3 zurückgezahlt.
 
-**Schadensanzeige (04a.12.4g.4e, 10a).** Der gesonderte Schadenshinweis
-in `deriveDamageImpactCues` nennt beim selben Zugriff mit zusätzlichem
-Booster 1197 derzeit „Korp-Effekt“. Die Chronik weist den Schaden
-bereits der Rückzahlung zu. Den Hinweis und die Darstellung im
-Zugriffsfenster gegen eine und mehrere Quellen prüfen. Bei einem
-erfolgreichen Trace durch 440 oder 460 zusätzlich die noch offene
-Hardwarewahl von einem bereits eingetretenen Rückzahlungsschaden
-unterscheiden (Gegenprobe aus `per-card-followups.test.ts`).
+**Schadensanzeige (04a.12.4g.4e.1, 10a).** Jeder Einzug enthält die
+tatsächliche Wirkung mit Kartenverlust und möglicher Flatline oder
+`meatDamage: null`. Die öffentlichen Schadensfelder beschreiben bei
+`damagePosition: "only"` die Summe. Gibt es weiteren Schaden, gehören
+sie dieser anderen Quelle. Der Einzug liegt dann ausdrücklich vor oder
+nach ihr. Die Hinweise im Zugriffsfenster und im eigenen Schadensfenster
+verwenden je Treffer die öffentliche Quelle, die Kartensprache und eine
+eigene Bestätigung. Zwei gleiche Einzüge bleiben getrennt. Geprüft mit
+1197, 1277, der vorherigen Wirkung von 310 im leeren Archiv und einem
+erfolgreichen Trace durch 440 oder 460 mit und ohne Hardwareziel.
+Ein bereits aufgelöster Marker von 439 oder 467 und die erste
+Tagreaktion von 724 liefern ihre eigene Quelle vor dem Einzug. Das gilt
+auch, wenn nur der öffentliche Effekt den ersten Treffer belegt.
+Marker und erste Tagreaktion im selben Start behalten jeweils ihre
+Quelle und ihre Schadensart. Bei einer gemeinsamen Schadensart werden
+nur die direkt aufeinanderfolgenden Töne zusammengefasst. Bei zwei
+Mastiff-Markern belegt jeder Treffer den eigenen Hirnschaden und das
+damit erreichte Handlimit. Bei fünf Karten Ausgangslimit folgen vier
+und drei, auch wenn beide Treffer im selben Ereignis liegen.
+
+**Separate Regelfrage zu 440 und 460.** Bei 1197 als letzter Handkarte
+kann der Einzug die Partie bereits beenden. Im erfolgreichen Trace ruft
+`encounter-printed-effects.ts` nach `finishRun` den Handler für
+Hardware und Fleischschaden auch nach Spielende auf. Ohne Hardware
+wird ein weiterer Treffer berechnet, mit Hardware eine Auswahl vorbereitet,
+die am Spielende entfällt. Öffentlich endet die Schadensfolge beim ersten
+tödlichen Treffer. Die Regelverarbeitung bleibt unverändert.
+
+**Anschlussfälle.** Bei 310 mit späterem Zugriff auf F&E steht im
+Schadenshinweis noch der Titel des Zugriffsziels 1101 für den ersten
+Treffer. Auch das Zusammenfallen von Mastiff, 310 und 1277 prüfen,
+da der Marker den Hirnschaden am Ende überdecken kann.
+Bei 440 und 460 die offene Hardwarewahl im Chroniktext vom
+bereits eingetretenen Rückzahlungsschaden unterscheiden und das Ergebnis
+einer späteren Wahl zeigen. Gegenprobe aus `per-card-followups.test.ts`.
 
 **Separate Regelfragen zu 124.** Bei Stellwerk mit einem möglichen
 ICE-Transfer zuerst die Ansage erzwingen. Nach der Ansage öffnet die

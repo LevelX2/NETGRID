@@ -2,19 +2,22 @@ import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView, hashState, replayEvents } from "@netgrid/engine";
 import type { GameState } from "@netgrid/shared";
 import { expect, it } from "vitest";
+import { hardwareTrace, mixedRepaymentDamage } from "../../../../tests/fixtures/chronicle-run-damage";
 import { basicInjectionRun, celeritineAutoInjectFixture } from "../../../../tests/cards/celeritine-auto-inject/fixture";
-import { boostRun } from "../../../../tests/cards/celeritine-booster/fixture";
+import { boostRun, celeritineBoosterFixture } from "../../../../tests/cards/celeritine-booster/fixture";
 import { apply, choose, offer } from "../../../../tests/maintenance-window/switchyard/fixture";
 import { addRunnerHandCard } from "../../../../tests/cards/electronic-interference/fixture";
 import { addRezzedCorpRootForTest } from "../../../../packages/engine/src/test-fixtures/index-test-helpers";
 import { aubreyFixture, aubreyActivate, aubreyLaunch } from "../../../../tests/chrysalid-matrix/aubrey-apprentice-cowboy/fixture";
 import {
   installRunnerHardwareForTest, installRunnerResourceForTest, keepOnlyCorpArchivesCards,
-  putCorpCardOnTopOfRd, toRunnerTurn, v192CardReleaseGame,
+  putCorpCardOnTopOfRd, scoreCorpAgendaForTest, setCardCounterForTest, toRunnerTurn, v192CardReleaseGame,
 } from "../../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { removeFromAllZones } from "../../../../packages/engine/src/game/state/zone-mutation";
+import { accessRevealFromLatestEvent } from "../actions/access-review-derivation";
 import { accessPresentationOwnsActionCue } from "../actions/access-presentation";
 import { publicChronicleCardDefinitionIds } from "./chronicle-public-card-ids";
-import { coalesceActionCues, cueOwnsAction, deriveEventPresentation, filterActionCues } from "../../app/action-cues";
+import { coalesceActionCues, cueOwnsAction, damageAudioCuesForEvent, deriveEventPresentation, dismissDamageImpact, filterActionCues } from "../../app/action-cues";
 import { presentation } from "../../test-utils/chronicle-run-start";
 import { projectEngineEventToPublicEvent } from "../../../server/src/event-projection";
 import { spectatorEvent } from "../../../server/src/spectator-view";
@@ -42,14 +45,15 @@ function* repaymentViews(initial: GameState, result: GameState) {
         return formatChronicleEffectItems(end, side, titles, t,
           { runGroupServerId: group ?? null }).filter(i => i.category === "run");
       }
-      const cues = side === "observer" ? undefined : deriveEventPresentation({
+      const live = side === "observer" ? undefined : deriveEventPresentation({
         viewerSide: side, events: [end], playerView: getPlayerView(result, side),
         includeOwnCreditChanges: false, includeAutomaticEffectCues: true,
         translate: t, contextByEventId: { [end.eventId]: { cardPresentationsById: titles, translate: t } },
-      }, { matchEnded: false, actionCuesEnabled: true }).cues;
+      }, { matchEnded: false, actionCuesEnabled: true });
+      const cues = live?.cues;
       const visible = cues && filterActionCues(coalesceActionCues(null, [], cues),
         cue => !accessPresentationOwnsActionCue(cue.actionType)).queue.filter(cue => !cueOwnsAction(cue));
-      yield { ...ui, side, locale, events, end, titles, t, effects, visible };
+      yield { ...ui, side, locale, events, end, titles, t, effects, visible, impacts: live?.damageImpacts };
     }
   }
 }
@@ -68,16 +72,23 @@ it.each([false, true])("charges the limit before repayment and a possible bonus 
   const ended = apply(accessed, offer(accessed, "runner", a => a.type === "decline_trash"));
   expect(ended.runner.credits).toBe(0);
   expect(ended.runner.grip.length).toBe(initial.runner.grip.length - (booster ? 2 : 0));
-  for (const { events, end, titles, t, effects, visible, render, show, side, locale } of repaymentViews(initial, ended)) {
+  for (const { events, end, titles, t, effects, visible, impacts, render, show, side, locale } of repaymentViews(initial, ended)) {
+    if (impacts) expect(impacts).toMatchObject(booster
+      ? [{ sourceDefinitionId: 1197, sourceLabel: titles[1197]!.title, amount: 1 }]
+      : []);
     const grouped = effects("r1");
     const standalone = effects();
     const sources = booster ? [124, 1197, 1277, 335] : [124, 1277];
     expect(grouped.map(item => item.cardDefinitionId)).toEqual(sources);
     expect(publicChronicleCardDefinitionIds(end)).toEqual(expect.arrayContaining(sources));
     const receipt = end.publicPayload.runCreditRepayment!;
-    const last = { sourceDefinitionId: 1277, incident: Number(booster), due: 3, paid: 0, meatDamage: 0 };
+    const last = { sourceDefinitionId: 1277, incident: Number(booster), due: 3, paid: 0, meatDamage: null };
     expect(receipt).toEqual({ runId: start.run!.runId, serverId: "r1",
-      entries: booster ? [{ sourceDefinitionId: 1197, incident: 0, due: 6, paid: 6, meatDamage: 1 }, last] : [last] });
+      ...(booster ? { damagePosition: "only" } : {}),
+      entries: booster ? [{ sourceDefinitionId: 1197, incident: 0, due: 6, paid: 6, meatDamage: {
+        amount: 1, cardsTrashed: 1, flatline: false,
+        runnerGripBefore: ended.runner.grip.length + 1, runnerGripAfter: ended.runner.grip.length,
+      } }, last] : [last] });
     expect(end.publicPayload.runSpendLimitSettlement?.lostCredits).toBe(3);
     const fort = t("server.remote") + " 1";
     const payment = t("details.runCreditRepayment", { source: titles[1277]!.title, paid: 0, due: 3 });
@@ -124,7 +135,11 @@ it("keeps the payments of two copies distinct even if both payments look the sam
     if (visible) expect(visible.map(c => c.title)).toEqual(effects().map(i => i.title));
     for (const mode of modes) expect(render(events, mode)).toContain(items[2]!.title);
   }
-  for (const { events, effects, visible, render } of repaymentViews(first, second)) {
+  for (const { events, effects, visible, render, impacts } of repaymentViews(first, second)) {
+    if (impacts) {
+      expect(impacts).toMatchObject(Array(2).fill({ sourceDefinitionId: 1277, amount: 1 }));
+      expect(impacts[0]!.cueId).not.toBe(impacts[1]!.cueId);
+    }
     const items = effects("rd");
     expect(items).toHaveLength(2);
     expect(items[0]!.title).toBe(items[1]!.title);
@@ -241,5 +256,153 @@ it.each(["loss", "income"])("orders the immediate payment with a separate %s", k
       if (kind === "loss") expect(text.indexOf(other), text).toBeLessThan(text.indexOf(payment));
       else expect(text.indexOf(other), text).toBeGreaterThan(text.indexOf(payment));
     }
+  }
+});
+
+it("separates damage from each public source even when the advances settle in a single event", () => {
+  const { initial, ended } = mixedRepaymentDamage();
+  for (const { impacts, titles, end } of repaymentViews(initial, ended)) {
+    expect(end.publicPayload).toMatchObject({ damageAmount: 2, cardsTrashed: 2, flatline: false });
+    if (!impacts) continue;
+    expect(impacts).toMatchObject([1197, 1277].map(sourceDefinitionId => ({
+      sourceDefinitionId, sourceLabel: titles[sourceDefinitionId]!.title,
+      amount: 1, cardsTrashed: 1, flatline: false, damageType: "meat",
+    })));
+    expect(impacts[0]!.cueId).not.toEqual(impacts[1]!.cueId);
+    const rest = dismissDamageImpact(impacts, impacts[0]);
+    expect(rest).toEqual([impacts[1]]);
+    expect(dismissDamageImpact(rest, impacts[0])).toBe(rest);
+    expect(dismissDamageImpact(rest, impacts[1])).toEqual([]);
+  }
+});
+
+for (const id of [440, 460] as const)
+  it.each(["mixed", "noDebt", "noTarget"] as const)("separates " + id + " damage and repayment (%s)", mode => {
+    const { initial, hit, result } = hardwareTrace(id, mode);
+    const debt = { sourceDefinitionId: 1197, damageType: "meat", amount: 1, cardsTrashed: 1 };
+    const ice = { sourceDefinitionId: id, damageType: "meat", amount: 2, cardsTrashed: 2 };
+    for (const { impacts, end } of repaymentViews(initial, hit)) {
+      expect(damageAudioCuesForEvent(end.publicPayload)).toEqual(mode === "noDebt" ? []
+        : [{ sound: "damage_meat", soundCount: mode === "mixed" ? 1 : 3 }]);
+      if (impacts) expect(impacts).toMatchObject(mode === "mixed" ? [debt] : mode === "noDebt" ? [] : [debt, ice]);
+    }
+    if (mode !== "noTarget") {
+      for (const { impacts } of repaymentViews(initial, result))
+        if (impacts) expect(impacts).toMatchObject([ice]);
+    }
+  });
+
+it.each([false, true])("keeps a preceding core hit and the repayment in order (flatline %s)", lethal => {
+  const { state: initial } = celeritineAutoInjectFixture({
+    credits: 10, tags: 0, scored: false, installedCopies: 1,
+  });
+  if (lethal) {
+    for (const id of initial.runner.grip.slice(1)) {
+      removeFromAllZones(initial, id);
+      initial.runner.heap.unshift(id);
+      initial.cardInstances[id]!.zone = { side: "runner", zone: "heap" };
+    }
+  }
+  addRunnerHandCard(initial, "run-with-core-damage", 310);
+  const first = basicInjectionRun(initial, "archives");
+  const result = apply(first, offer(first, "runner", a => a.type === "play_event" &&
+    a.source === "run-with-core-damage" && a.payload?.serverId === "archives"));
+  expect(result.winner === "corp").toBe(lethal);
+  for (const { impacts, end, t, effects, side } of repaymentViews(initial, result)) {
+    expect(end.publicPayload.runCreditRepayment?.damagePosition).toBe("afterActionDamage");
+    expect(damageAudioCuesForEvent(end.publicPayload)).toEqual(lethal
+      ? [{ sound: "flatline", soundCount: 1 }]
+      : [{ sound: "damage_core", soundCount: 1 }, { sound: "damage_meat", soundCount: 1 }]);
+    if (lethal) expect(effects().at(-1)?.title).toContain(t("effect.flatline"));
+    if (!impacts || side === "observer") continue;
+    expect(impacts).toMatchObject([
+      { sourceDefinitionId: 310, damageType: "core", amount: 1, cardsTrashed: 1, flatline: false },
+      { sourceDefinitionId: 1277, damageType: "meat", amount: 1, cardsTrashed: lethal ? 0 : 1, flatline: lethal },
+    ]);
+    const access = accessRevealFromLatestEvent({
+      ...end, publicPayload: { ...end.publicPayload, actionType: "access_card" },
+    }, {}, [], side);
+    expect(access?.status?.kind === "damage").toBe(lethal);
+    if (lethal) expect(access?.status).toMatchObject({ damageType: "meat", amount: 1, gripBefore: 0, own: side === "runner" });
+  }
+});
+
+for (const id of [440, 460] as const)
+  it.each(["mixed", "noTarget"] as const)("ends the damage sequence when repayment flatlines before " + id + " (%s)", mode => {
+    const { initial, hit } = hardwareTrace(id, mode, true);
+    expect(hit.winner).toBe("corp");
+    expect(hit.pendingChoice).toBeUndefined();
+    for (const { impacts, end, t, effects } of repaymentViews(initial, hit)) {
+      expect(end.publicPayload).toMatchObject({
+        damageAmount: 1, cardsTrashed: 0, flatline: true, runCreditRepayment: { damagePosition: "only" },
+      });
+      if (impacts) expect(impacts).toMatchObject([
+        { sourceDefinitionId: 1197, amount: 1, cardsTrashed: 0, flatline: true, runnerGripBefore: 0 },
+      ]);
+      expect(damageAudioCuesForEvent(end.publicPayload)).toEqual([{ sound: "flatline", soundCount: 1 }]);
+      expect(effects().filter(item => item.title.includes(t("effect.flatline"))).map(item => item.cardDefinitionId)).toEqual([1197]);
+    }
+  });
+
+it.each([
+  ["mastiff", 467, 1, "core"],
+  ["cerberus", 439, 2, "net"],
+] as const)("identifies the public %s hit before the Booster", (counter, id, amount, damageType) => {
+  const { state: initial, boosterId } = celeritineBoosterFixture({ credits: 2, tags: 0, scored: false });
+  setCardCounterForTest(initial, initial.runner.identity, counter, 1);
+  const result = boostRun(initial, boosterId, "archives");
+  for (const { impacts, titles, end } of repaymentViews(initial, result)) {
+    expect(end.publicPayload.runCreditRepayment?.damagePosition).toBe("afterActionDamage");
+    if (impacts) expect(impacts).toMatchObject([
+      { sourceDefinitionId: id, sourceLabel: titles[id]!.title, amount, damageType },
+      { sourceDefinitionId: 1197, amount: 1, damageType: "meat" },
+    ]);
+  }
+});
+
+it.each(["none", "mastiff", "cerberus"] as const)("keeps public marker and first-tag damage before collection (%s)", counter => {
+  const { state: initial } = celeritineAutoInjectFixture({
+    credits: 10, tags: 0, scored: false, installedCopies: 1,
+  });
+  addRezzedCorpRootForTest(initial, 724, "r1", "tag-reaction");
+  scoreCorpAgendaForTest(initial, 724);
+  addRunnerHandCard(initial, "tag-run", 171);
+  const first = basicInjectionRun(initial, "archives");
+  if (counter !== "none") setCardCounterForTest(first, first.runner.identity, counter, 1);
+  const result = apply(first, offer(first, "runner", a => a.type === "play_event" &&
+    a.source === "tag-run" && a.payload?.serverId === "archives"));
+  for (const { impacts, titles, end } of repaymentViews(first, result)) {
+    expect(end.publicPayload.runCreditRepayment?.damagePosition).toBe("afterActionDamage");
+    expect(damageAudioCuesForEvent(end.publicPayload)).toEqual([
+      ...(counter === "mastiff" ? [{ sound: "damage_core", soundCount: 1 }] : []),
+      { sound: "damage_net", soundCount: counter === "cerberus" ? 3 : 2 },
+      { sound: "damage_meat", soundCount: 1 },
+    ]);
+    if (impacts) {
+      expect(impacts).toMatchObject([
+        ...(counter === "mastiff" ? [{ sourceDefinitionId: 467, amount: 1, damageType: "core" }] : []),
+        ...(counter === "cerberus" ? [{ sourceDefinitionId: 439, amount: 2, damageType: "net" }] : []),
+        { sourceDefinitionId: 724, sourceLabel: titles[724]!.title, amount: 2, damageType: "net" },
+        { sourceDefinitionId: 1277, amount: 1, damageType: "meat" },
+      ]);
+      expect(new Set(impacts.map(hit => hit.cueId)).size).toBe(impacts.length);
+    }
+  }
+});
+
+it("keeps the intermediate grip and hand limit of each Mastiff hit before collection", () => {
+  const { state: initial, boosterId } = celeritineBoosterFixture({ credits: 2, tags: 0, scored: false });
+  setCardCounterForTest(initial, initial.runner.identity, "mastiff", 2);
+  const result = boostRun(initial, boosterId, "archives");
+  const grip = initial.runner.grip.length - 1;
+  for (const { impacts, end } of repaymentViews(initial, result)) {
+    const expected = [1, 2].map(n => ({
+      sourceDefinitionId: 467, coreDamageAfter: n, runnerMaxHandSizeAfter: 5 - n,
+      runnerGripBefore: grip + 1 - n, runnerGripAfter: grip - n,
+    }));
+    expect(end.publicPayload.resolvedEffects?.filter(e => e.kind === "damage")).toMatchObject(expected);
+    if (impacts) expect(impacts).toMatchObject([...expected, {
+      sourceDefinitionId: 1197, runnerGripBefore: grip - 2, runnerGripAfter: grip - 3,
+    }]);
   }
 });

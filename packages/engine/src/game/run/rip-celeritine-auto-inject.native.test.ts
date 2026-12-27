@@ -105,7 +105,7 @@ it("borrows before Net Matrix, repays on an immediate abort, and only the second
   expect(ended.runner.grip).toEqual(f.state.runner.grip);
   expect(receipt(ended, "corp")).toMatchObject({
     runCreditRepayment: {
-      entries: [{ incident: 0, sourceDefinitionId: celeritineAutoInject, due: 3, paid: 3, meatDamage: 0 }],
+      entries: [{ incident: 0, sourceDefinitionId: celeritineAutoInject, due: 3, paid: 3, meatDamage: null }],
     },
   });
   const second = basicInjectionRun(ended);
@@ -118,7 +118,7 @@ it("borrows before Net Matrix, repays on an immediate abort, and only the second
   expect(twice.runner.grip.length).toBe(ended.runner.grip.length - 1);
   expect(receipt(twice, "corp")).toMatchObject({
     runCreditRepayment: {
-      entries: [{ incident: 0, sourceDefinitionId: celeritineAutoInject, due: 3, paid: 3, meatDamage: 1 }],
+      entries: [{ incident: 0, sourceDefinitionId: celeritineAutoInject, due: 3, paid: 3, meatDamage: { amount: 1, cardsTrashed: 1, flatline: false } }],
     },
     damageCannotBePrevented: true,
   });
@@ -147,7 +147,7 @@ it("charges repeat damage after installation midway through the turn, even if th
   expect(ended.runner.grip.length).toBe(installed.runner.grip.length - 1);
   expect(receipt(ended, "runner")).toMatchObject({
     runCreditRepayment: {
-      entries: [{ incident: 0, sourceDefinitionId: celeritineAutoInject, due: 3, paid: 3, meatDamage: 1 }],
+      entries: [{ incident: 0, sourceDefinitionId: celeritineAutoInject, due: 3, paid: 3, meatDamage: { amount: 1, cardsTrashed: 1, flatline: false } }],
     },
   });
   verify(f.state, ended);
@@ -173,9 +173,9 @@ it("repays both hardware copies and the Booster after an aborted run with two se
     runCreditRepayment: {
       runId: initial.run!.runId, serverId: "rd",
       entries: [
-        { incident: 0, sourceDefinitionId: celeritineBooster, due: 6, paid: 6, meatDamage: 1 },
-        { incident: 1, sourceDefinitionId: celeritineAutoInject, due: 3, paid: 3, meatDamage: 0 },
-        { incident: 2, sourceDefinitionId: celeritineAutoInject, due: 3, paid: 2, meatDamage: 0 },
+        { incident: 0, sourceDefinitionId: celeritineBooster, due: 6, paid: 6, meatDamage: { amount: 1, cardsTrashed: 1, flatline: false } },
+        { incident: 1, sourceDefinitionId: celeritineAutoInject, due: 3, paid: 3, meatDamage: null },
+        { incident: 2, sourceDefinitionId: celeritineAutoInject, due: 3, paid: 2, meatDamage: null },
       ],
     },
   });
@@ -184,8 +184,8 @@ it("repays both hardware copies and the Booster after an aborted run with two se
   expect(receipt(next, "runner")).toMatchObject({
     runCreditRepayment: {
       entries: [
-        { incident: 0, sourceDefinitionId: celeritineAutoInject, due: 3, paid: 3, meatDamage: 1 },
-        { incident: 1, sourceDefinitionId: celeritineAutoInject, due: 3, paid: 3, meatDamage: 1 },
+        { incident: 0, sourceDefinitionId: celeritineAutoInject, due: 3, paid: 3, meatDamage: { amount: 1, cardsTrashed: 1, flatline: false } },
+        { incident: 1, sourceDefinitionId: celeritineAutoInject, due: 3, paid: 3, meatDamage: { amount: 1, cardsTrashed: 1, flatline: false } },
       ],
     },
   });

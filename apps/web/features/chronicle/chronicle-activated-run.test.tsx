@@ -173,7 +173,7 @@ it.each([
           runStartAdvanceGrantedCredits: 3,
           runStartAdvanceRepaymentDue: 3,
           runCreditRepayment: {
-            entries: [{ incident: 0, sourceDefinitionId: 1277, due: 3, paid: 3, meatDamage: 0 }],
+            entries: [{ incident: 0, sourceDefinitionId: 1277, due: 3, paid: 3, meatDamage: null }],
           },
         });
       expect(start).toMatchObject({

@@ -229,6 +229,10 @@ function publishPacket(
     damageType: rule.runStart.damageType === "brain" ? "core" : "net",
     amount: result.amount,
     cardsTrashed: result.cardsTrashed,
+    ...(result.coreDamageAfter !== undefined ? { coreDamageAfter: result.coreDamageAfter } : {}),
+    ...(result.runnerMaxHandSizeAfter !== undefined ? { runnerMaxHandSizeAfter: result.runnerMaxHandSizeAfter } : {}),
+    ...(result.runnerGripBefore !== undefined ? { runnerGripBefore: result.runnerGripBefore } : {}),
+    ...(result.runnerGripAfter !== undefined ? { runnerGripAfter: result.runnerGripAfter } : {}),
   });
   payload.counterType = counterType;
 }

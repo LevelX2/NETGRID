@@ -1,4 +1,4 @@
-import type { LegalAction } from "@netgrid/shared";
+import { isPublicDamagePacket, type LegalAction } from "@netgrid/shared";
 
 export function applyPublicDamageContext(
   legalAction: LegalAction,
@@ -108,11 +108,7 @@ export function applyPublicDamageContext(
   }
   if (typeof legalAction.payload?.markerOutcome === "string")
     context.markerOutcome = legalAction.payload.markerOutcome;
-  const packets = legalAction.resolvedEffects?.filter(
-    (e) =>
-      e.reason === "runner_counter_run_start_damage" ||
-      e.reason === "first_runner_tag_damage",
-  );
+  const packets = legalAction.resolvedEffects?.filter(isPublicDamagePacket);
   if (!packets?.length) return;
   const first = packets[0]!;
   let amount = 0,

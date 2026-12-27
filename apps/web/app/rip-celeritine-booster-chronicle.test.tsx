@@ -73,7 +73,7 @@ it.each([
       const events = getPlayerView(ended, side).publicEvents.slice(-3);
       expect(events.at(-1)?.publicPayload).toMatchObject({
         runCreditRepayment: {
-          entries: [{ incident: 0, sourceDefinitionId: 1197, due: 6, paid: 4, meatDamage: 1 }],
+          entries: [{ incident: 0, sourceDefinitionId: 1197, due: 6, paid: 4, meatDamage: { amount: 1, cardsTrashed: 1, flatline: false } }],
         },
         damageCannotBePrevented: true,
       });

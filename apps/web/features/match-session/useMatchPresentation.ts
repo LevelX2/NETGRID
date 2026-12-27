@@ -284,7 +284,7 @@ export function useMatchPresentation({
     resultAvailable: Boolean(resultSummary && resultKey),
     resultDismissed: Boolean(resultKey && dismissedResultKey === resultKey),
     runnerWonByAgendaPoints,
-    terminalAccessFlatline: accessRevealEvent?.publicPayload.flatline === true,
+    terminalAccessFlatline: accessReveal?.status?.kind === "damage",
   });
   const showAccessReveal = overlayPresentation.showAccessReveal;
   const accessId = accessReveal?.eventId;

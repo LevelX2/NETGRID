@@ -34,6 +34,7 @@ import {
   hqAgendaRevealFromLatestEvent,
   securityPurgeRevealFromLatestEvent,
 } from "./access-review-derivation";
+import { mixedRepaymentDamage } from "../../../../tests/fixtures/chronicle-run-damage";
 import { DamageImpactOverlay } from "./DamageImpactOverlay";
 import { OpponentActionOverlay } from "./OpponentActionOverlay";
 import { SuccessfulRunOutcomeModal } from "./SuccessfulRunOutcomeModal";
@@ -46,6 +47,8 @@ const view = getPlayerView(
 const noop = () => undefined;
 // Distinct FR source titles exercise the binding even for cards without a FR printing.
 const titles = {
+  1197: { de: "Aufputschmittel", en: "Booster", fr: "Stimulant" },
+  1277: { de: "Injektor", en: "Injector", fr: "Injecteur" },
   637: { de: "Börse am Südring", en: "South Ring Exchange", fr: "Bourse réseau" },
   330: {
     de: "Wetterleitung",
@@ -237,6 +240,41 @@ describe("event-window card names follow the card language", () => {
             }
           }
           expect(access).toEqual(before);
+        });
+
+        it("labels each repayment hit in the selected card language in both damage windows", () => {
+          const { ended } = mixedRepaymentDamage();
+          for (const viewerSide of ["corp", "runner"] as const) {
+            const playerView = getPlayerView(ended, viewerSide);
+            const events = playerView.publicEvents.slice(-1);
+            const impacts = deriveDamageImpactCues({
+              viewerSide, playerView, events,
+              contextByEventId: chronicleContextByEventId(events, details, {
+                cardLanguage, cardPresentationsById: presentations,
+              }),
+            });
+            const reveal = accessRevealFromLatestEvent(
+              event(4, { actionType: "access_card", cardDefinitionId: 428, title: titles[428].en }),
+              details, [], "runner",
+            )!;
+            expect(impacts).toHaveLength(2);
+            for (const [i, id] of ([1197, 1277] as const).entries()) {
+              const cue = impacts[i]!;
+              expect(cue.sourceDefinitionId).toBe(id);
+              const overlay = renderWindow(
+                <DamageImpactOverlay cue={cue} queued={1 - i} onDismiss={noop} />, locale, cardLanguage,
+              );
+              const access = renderWindow(
+                <AccessRevealModal reveal={reveal} damageImpact={cue} onDamageDismiss={noop}
+                  displayMode="placeholder" disabled={false} onAction={noop} onDismiss={noop} />,
+                locale, cardLanguage,
+              );
+              for (const markup of [overlay, access]) {
+                expect(markup).toContain(titles[id][cardLanguage]);
+                expect(markup).not.toContain(titles[id === 1197 ? 1277 : 1197][cardLanguage]);
+              }
+            }
+          }
         });
 
         it("uses the actual damage source in standalone and access damage stages", () => {

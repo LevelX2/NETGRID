@@ -113,7 +113,6 @@ export function buildEventWithHost(
   const actor = legalAction.side;
   const publicEventType = publicEventTypeForAction(state, legalAction);
   const reveal = revealForPublicEvent(state, legalAction);
-  const visibilityClass = eventVisibilityForAction(legalAction);
   // A prepaid activation has already spent its click. Ordinary and signed
   // starts leave it unspent while the Runner can still activate a bank.
   const awaitingRunCost =
@@ -131,6 +130,8 @@ export function buildEventWithHost(
     legalAction,
     host.publicContext.deps,
   );
+  const runCreditRepayment = publicRunCreditRepayment(state, actionContext);
+  const visibilityClass = eventVisibilityForAction(legalAction, runCreditRepayment?.damagePosition !== undefined);
   // A later public allocation may repeat the draw receipt without drawing.
   if (
     typeof actionContext.firstDamageDrawnCount === "number" &&
@@ -431,7 +432,7 @@ export function buildEventWithHost(
     ...archiveServicePublicEvent(previousState, state, legalAction),
     ...publicCorpHqDiscardReceipts(state),
     ...publicRunSpendLimitReceipts(state),
-    ...publicRunCreditRepayment(state),
+    ...(runCreditRepayment ? { runCreditRepayment } : {}),
     ...strengthMarkerRunPublicResult(legalAction),
     ...publicResourceSacrificeRemoteRunResult(legalAction),
     ...storedAccessTrashPublicContext(legalAction),
@@ -697,6 +698,7 @@ function publicEventTypeForAction(
 
 export function eventVisibilityForAction(
   legalAction: LegalAction,
+  repaymentDamage = false,
 ): EventVisibilityClass {
   if (
     legalAction.payload?.corpIceRezPaymentChoiceOpened === true &&
@@ -731,7 +733,7 @@ export function eventVisibilityForAction(
       : "private_to_side";
   }
   if (legalAction.payload?.traceStarted === true) return "public";
-  if (legalAction.payload?.damageResolved === true)
+  if (repaymentDamage || legalAction.payload?.damageResolved === true)
     return "hidden_info_barrier";
   if (legalAction.payload?.hiddenZoneBarrier === true)
     return "hidden_info_barrier";

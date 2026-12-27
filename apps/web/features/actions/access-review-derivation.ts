@@ -917,6 +917,16 @@ function terminalAccessDamageStatus(
   viewerSide: Side,
 ): AccessNotice | undefined {
   const payload = event.publicPayload;
+  const fatalRepayment = payload.runCreditRepayment?.entries.find(entry => entry.meatDamage?.flatline);
+  if (fatalRepayment?.meatDamage) {
+    return {
+      kind: "damage",
+      amount: fatalRepayment.meatDamage.amount,
+      gripBefore: fatalRepayment.meatDamage.runnerGripBefore ?? null,
+      damageType: "meat",
+      own: viewerSide === "runner",
+    };
+  }
   if (payload.flatline !== true || payload.damageResolved !== true)
     return undefined;
   const amount = payloadPositiveInteger(payload, "damageAmount");

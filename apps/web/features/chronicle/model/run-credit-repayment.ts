@@ -21,7 +21,8 @@ export function repaymentItems(
       : t("details.sourceAtRunEnd", { source: cardTitle, fort: chronicleServerLabel(serverId, t) });
     const text = [t("details.runCreditRepayment", { source, due, paid })];
     if (due > paid) text.push(t("details.runCreditRepaymentShort", { amount: due - paid }));
-    if (meatDamage > 0) text.push(t("details.runCreditRepaymentDamage", { amount: meatDamage }));
+    if (meatDamage) text.push(t("details.runCreditRepaymentDamage", { amount: meatDamage.amount }));
+    if (meatDamage?.flatline) text.push(t("effect.flatline"));
     return {
       id: `${event.eventId}:run-repayment:${incident}`,
       category: "run", importance: "normal", visibility: "public",

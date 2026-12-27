@@ -27,6 +27,8 @@ export type RunEndDamageSummary = {
   amount: number;
   cardsTrashed: number;
   flatline: boolean;
+  runnerGripBefore?: number;
+  runnerGripAfter?: number;
   coreDamageAfter?: number;
   runnerMaxHandSizeAfter?: number;
 };

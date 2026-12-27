@@ -44,6 +44,10 @@ export type MarkerResult =
       kind: "suffered" | "prevented" | "ignored" | "deferred";
       amount: number;
       cardsTrashed: number;
+      coreDamageAfter?: number;
+      runnerGripBefore?: number;
+      runnerGripAfter?: number;
+      runnerMaxHandSizeAfter?: number;
     }
   | { kind: "replaced" };
 

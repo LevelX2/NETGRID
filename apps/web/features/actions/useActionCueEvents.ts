@@ -13,7 +13,7 @@ import {
   actionSoundForActionType,
   coalesceActionCues,
   cueOwnsAction,
-  damageAudioCueFromPublicPayload,
+  damageAudioCuesForEvent,
   deriveEventPresentation,
   turnStartAudioCue,
   type ActionCuePresentation,
@@ -203,15 +203,13 @@ export function useActionCueEvents({
         playActionCueSound(cue.sound, audioVolume, cue.soundCount, { delay });
         delay += 0.14 + (cue.soundCount - 1) * 0.084;
       }
-      const damageAudioCue = damageAudioCueFromPublicPayload(
-        event.publicPayload,
-      );
-      if (damageAudioCue) {
-        playActionCueSound(
-          damageAudioCue.sound,
-          audioVolume,
-          damageAudioCue.soundCount,
-        );
+      const damageSounds = damageAudioCuesForEvent(event.publicPayload);
+      if (damageSounds.length) {
+        let delay = 0;
+        for (const { sound, soundCount } of damageSounds) {
+          playActionCueSound(sound, audioVolume, soundCount, { delay });
+          delay += 0.14 + (soundCount - 1) * 0.084;
+        }
         continue;
       }
       if (overlayEventIds.has(event.eventId)) continue;

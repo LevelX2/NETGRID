@@ -12,6 +12,10 @@ export function markerResult(summary: DamageSummary): MarkerResult {
           : "prevented",
     amount: summary.amount,
     cardsTrashed: summary.cardsTrashed,
+    ...(summary.coreDamageAfter !== undefined ? { coreDamageAfter: summary.coreDamageAfter } : {}),
+    ...(summary.runnerMaxHandSizeAfter !== undefined ? { runnerMaxHandSizeAfter: summary.runnerMaxHandSizeAfter } : {}),
+    ...(summary.runnerGripBefore !== undefined ? { runnerGripBefore: summary.runnerGripBefore } : {}),
+    ...(summary.runnerGripAfter !== undefined ? { runnerGripAfter: summary.runnerGripAfter } : {}),
   };
 }
 

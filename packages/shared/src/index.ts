@@ -266,6 +266,7 @@ export {
   type PublicInstalledCorpCardIdentity,
   type PublicCounterThresholdVisibilityTransition,
   type PublicResolvedGameEffect,
+  isPublicDamagePacket,
   isPublicResolvedGameEffectId,
   type PublicCreditChange,
   type PublicRunCreditPayment,

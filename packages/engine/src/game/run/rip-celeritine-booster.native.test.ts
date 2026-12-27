@@ -70,7 +70,7 @@ it("puts six normal credits in the bank and collects all six even when immediate
   for (const side of ["runner", "corp"] as const)
     expect(receipt(ended, side)).toMatchObject({
       runCreditRepayment: {
-        entries: [{ incident: 0, sourceDefinitionId: celeritineBooster, due: 6, paid: 6, meatDamage: 1 }],
+        entries: [{ incident: 0, sourceDefinitionId: celeritineBooster, due: 6, paid: 6, meatDamage: { amount: 1, cardsTrashed: 1, flatline: false } }],
       },
       damageCannotBePrevented: true,
     });
@@ -96,7 +96,7 @@ it.each([
     expect(ended.runner.grip.length).toBe(first.runner.grip.length - 1);
     expect(receipt(ended, "corp")).toMatchObject({
       runCreditRepayment: {
-        entries: [{ incident: 0, sourceDefinitionId: celeritineBooster, due: 6, paid, meatDamage: 1 }],
+        entries: [{ incident: 0, sourceDefinitionId: celeritineBooster, due: 6, paid, meatDamage: { amount: 1, cardsTrashed: 1, flatline: false } }],
       },
     });
     const [payment] = receipt(ended, "corp").runCreditRepayment!.entries;
@@ -115,7 +115,7 @@ it("also settles a genuinely successful Archives run with no card to access", ()
   expect(ended.runner.grip.length).toBe(f.state.runner.grip.length - 2);
   expect(receipt(ended, "runner")).toMatchObject({
     runCreditRepayment: {
-      entries: [{ incident: 0, sourceDefinitionId: celeritineBooster, due: 6, paid: 6, meatDamage: 1 }],
+      entries: [{ incident: 0, sourceDefinitionId: celeritineBooster, due: 6, paid: 6, meatDamage: { amount: 1, cardsTrashed: 1, flatline: false } }],
     },
   });
   verify(f.state, ended);
@@ -133,7 +133,7 @@ it("still collects the six credits before unavoidable damage flatlines an empty 
   expect(ended.winner).toBe("corp");
   expect(receipt(ended, "corp")).toMatchObject({
     runCreditRepayment: {
-      entries: [{ incident: 0, sourceDefinitionId: celeritineBooster, due: 6, paid: 6, meatDamage: 1 }],
+      entries: [{ incident: 0, sourceDefinitionId: celeritineBooster, due: 6, paid: 6, meatDamage: { amount: 1, cardsTrashed: 0, flatline: true } }],
     },
     flatline: true,
   });
