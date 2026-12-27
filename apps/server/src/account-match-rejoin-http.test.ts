@@ -235,7 +235,24 @@ describe("account-bound active-match rejoin HTTP API", () => {
       expect((await resume(first)).status).toBe(404);
       const resumed = await resume(next);
       expect(resumed.status).toBe(200);
-      expect(await resumed.json()).toMatchObject({ matchId, side: "runner" });
+      const runner = await resumed.json();
+      expect(runner).toMatchObject({ matchId, side: "runner" });
+      expect((await service.forfeitMatch({
+        matchId,
+        side: "runner",
+        sessionToken: runner.sessionToken,
+      })).ok).toBe(true);
+      // The former lobby guest cannot use the replacement's finished game.
+      const replay = (player: typeof host, suffix = "") =>
+        fetch(`${baseUrl}/api/replays/${matchId}${suffix}`, {
+          headers: headers(player),
+        });
+      for (const player of [host, next]) {
+        expect(await (await replay(player)).json()).toMatchObject({ matchId, openHands: true });
+        expect((await replay(player, "/gamebook")).status).toBe(200);
+      }
+      expect((await replay(first, "?participantAccount=true")).status).toBe(404);
+      expect((await replay(first, "/gamebook")).status).toBe(404);
     } finally {
       await handle.close();
     }

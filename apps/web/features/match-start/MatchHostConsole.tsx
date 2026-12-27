@@ -1,4 +1,5 @@
 "use client";
+import { type ReplayChoice } from "./ReplaySharingChoice";
 import { LobbyControls, type LobbySetup } from "./LobbyControls";
 import {
   CORP_AI_VARIANTS,
@@ -97,6 +98,7 @@ export function MatchHostConsole({
   humanSideSelection,
   countdownSeconds,
   isPublic,
+  replayChoice,
   spectatorsAllowed,
   lobbySetup,
   practice = false,
@@ -188,6 +190,7 @@ export function MatchHostConsole({
   humanSideSelection: HumanSideSelection;
   countdownSeconds: 3 | 5 | 10;
   isPublic: boolean;
+  replayChoice: ReplayChoice;
   spectatorsAllowed: boolean;
   lobbySetup: LobbySetup;
   practice?: boolean;
@@ -538,6 +541,7 @@ export function MatchHostConsole({
         isPublic={
           isHumanVsHuman ? lobbySetup.options.access !== "private" : isPublic
         }
+        replayChoice={replayChoice}
         spectatorsAllowed={spectatorsAllowed}
         playerClockMode={playerClockMode}
         playerClockMinutes={playerClockMinutes}

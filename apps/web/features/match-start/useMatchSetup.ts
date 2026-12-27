@@ -2,6 +2,7 @@
 import {
   DEFAULT_RULES_FORMAT,
   type RulesFormatId,
+  type ReplaySharing,
   type LobbyOptions,
   type CorpAiVariant,
 } from "@netgrid/shared";
@@ -147,6 +148,9 @@ export function useMatchSetup({
       ? joinCardPoolState.rulesFormatId
       : undefined;
   const [isPublic, setIsPublic] = useState(true);
+  const [hostSharing, changeHostSharing] = useState<ReplaySharing>("private");
+  const [guestSharing, changeGuestSharing] = useState<ReplaySharing>("private");
+  useEffect(() => changeGuestSharing("private"), [joinMatchId, joinToken, mode]);
   const [spectatorsAllowed, setSpectatorsAllowed] = useState(true);
   const [options, setOptions] = useState<LobbyOptions>({
     access: "public",
@@ -425,6 +429,10 @@ export function useMatchSetup({
     setIsPublic,
     spectatorsAllowed,
     setSpectatorsAllowed,
+    hostReplayChoice: { value: hostSharing, change: changeHostSharing },
+    guestReplayChoice: { value: guestSharing, change: changeGuestSharing },
+    hostLimit: joinCardPool && joinCardPoolState && "cardPool" in joinCardPoolState
+      ? joinCardPoolState.hostReplaySharing : undefined,
     lobbySetup: { options, setOptions, pin, setPin },
     joinLobbyOptions,
     joinPin,

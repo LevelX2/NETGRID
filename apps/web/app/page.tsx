@@ -51,6 +51,7 @@ import type { MatchSessionBinding } from "../features/match-session/match-sessio
 import { matchTransitions } from "../features/match-session/match-transitions";
 import { useMatchEntryRequests } from "../features/match-session/useMatchEntryRequests";
 import { useMatchPresentation } from "../features/match-session/useMatchPresentation";
+import { openSeatReplay } from "../features/replay/replay-seat";
 import { usePlayerSession } from "../features/match-session/usePlayerSession";
 import { SessionStorageNotice } from "../features/match-session/SessionStorageNotice";
 import { MatchSetup } from "../features/match-start/MatchSetup";
@@ -520,6 +521,9 @@ function GamePage({
     setIsPublic,
     spectatorsAllowed,
     setSpectatorsAllowed,
+    hostReplayChoice,
+    guestReplayChoice,
+    hostLimit,
     lobbySetup,
     joinLobbyOptions,
     joinPin,
@@ -2262,6 +2266,7 @@ function GamePage({
       practice,
       isPublic,
       spectatorsAllowed,
+      replayChoice: hostReplayChoice,
       effectiveStartMatchFormat,
       lobbySetup,
       seriesGamesPlanned,
@@ -2280,6 +2285,7 @@ function GamePage({
       useSecondaryDeckSlots,
     },
     join: {
+      replayChoice: guestReplayChoice,
       closeSocket,
       setEntryTab,
       setActiveMatchWorkspace,
@@ -3487,6 +3493,7 @@ function GamePage({
                   humanSideSelection={humanSideSelection}
                   countdownSeconds={countdownSeconds}
                   isPublic={isPublic}
+                  replayChoice={hostReplayChoice}
                   spectatorsAllowed={spectatorsAllowed}
                   lobbySetup={lobbySetup}
                   playerClockMode={playerClockMode}
@@ -3555,6 +3562,8 @@ function GamePage({
               }
               join={
                 <MatchJoinConsole
+                  replayChoice={guestReplayChoice}
+                  hostLimit={hostLimit}
                   key={accountSession.account?.accountId}
                   {...participantProps}
                   cardPool={joinCardPool}
@@ -4488,14 +4497,7 @@ function GamePage({
               }}
               onNewMatch={returnToMatchCreation}
               onForfeitSeries={forfeitBetweenGames}
-              {...(payload?.isPublic
-                ? {
-                    onReplay: () =>
-                      router.push(
-                        `/replays?matchId=${encodeURIComponent(session.matchId)}`,
-                      ),
-                  }
-                : {})}
+              onReplay={() => router.push(openSeatReplay(session))}
               nextSeriesPending={seriesTransitioning}
               retentionProtected={payload?.retentionProtected === true}
               onRetentionProtection={setRetentionProtection}

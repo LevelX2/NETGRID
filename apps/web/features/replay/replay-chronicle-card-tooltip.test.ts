@@ -127,6 +127,7 @@ function renderReplay(
     return createElement(ReplayBoard, {
       rail: { ...rail, host: {} as HTMLElement },
       matchId: "example",
+      openHands: true,
       mode: "human_vs_human",
       playerBars: true,
       inlineRun: false,

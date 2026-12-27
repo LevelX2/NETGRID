@@ -839,7 +839,7 @@ describe("recent match results", () => {
     record.match.winner = "runner";
     await storage.save(record);
 
-    const exported = await service.exportGamebook(created.matchId, {}, "de");
+    const exported = await service.exportGamebook(created.matchId, {side: "runner", sessionToken: created.hostSessionToken}, "de");
 
     expect(exported.ok).toBe(true);
     if (!exported.ok) throw new Error(exported.error.message);
@@ -879,8 +879,8 @@ describe("recent match results", () => {
     record.match.winner = "runner";
     await storage.save(record);
 
-    const english = await service.exportGamebook(created.matchId, {}, "en");
-    const french = await service.exportGamebook(created.matchId, {}, "fr");
+    const english = await service.exportGamebook(created.matchId, {side: "runner", sessionToken: created.hostSessionToken}, "en");
+    const french = await service.exportGamebook(created.matchId, {side: "runner", sessionToken: created.hostSessionToken}, "fr");
 
     expect(english.ok).toBe(true);
     expect(french.ok).toBe(true);
@@ -7227,7 +7227,8 @@ describe("MVP 0.2 multiplayer service", () => {
       expect((await create({ ...aiMatch, spectatorsAllowed: "no" })).status).toBe(
         400,
       );
-      const response = await create({ ...aiMatch, spectatorsAllowed: false });
+      expect((await create({ ...aiMatch, replaySharing: "invalid" })).status).toBe(400);
+      const response = await create({ ...aiMatch, spectatorsAllowed: false, replaySharing: "view" });
       expect(response.status).toBe(201);
       const closed = (await response.json()) as {
         matchId: string;
@@ -7257,6 +7258,15 @@ describe("MVP 0.2 multiplayer service", () => {
       const finished = await listed(closed.matchId);
       expect(finished).toMatchObject({ status: "finished" });
       expect(finished).not.toHaveProperty("spectatorsAllowed");
+      expect(finished?.replayAccess).toBe("view");
+      const replayPath = `${baseUrl}/api/replays/${closed.matchId}`;
+      expect((await fetch(replayPath)).status).toBe(200);
+      for (const suffix of ["/export", "/gamebook"]) {
+        expect((await fetch(replayPath + suffix + "?participantAccount=true")).status).toBe(404);
+        expect((await fetch(replayPath + suffix + "?side=runner", {
+          headers: {authorization: "Bearer " + closed.hostSessionToken},
+        })).status).toBe(200);
+      }
 
       const recreated = await service.recreateMatch(closed.matchId, {
         side: "runner",
@@ -7265,6 +7275,7 @@ describe("MVP 0.2 multiplayer service", () => {
       if (!recreated.ok || !recreated.newMatch)
         throw new Error("Expected recreated match");
       expect((await spectate(recreated.newMatch.matchId)).status).toBe(404);
+      expect((await service.loadForTest(recreated.newMatch.matchId))?.match.replaySharing).toBe("private");
     } finally {
       await handle.close();
     }
@@ -11620,7 +11631,7 @@ describe("MVP 0.2 multiplayer service", () => {
     const match = await joinedMatch("series-side-swap", {
       agendaPointsToWin: 2,
       matchFormat: "two_game_side_swap",
-    });
+    }, undefined, undefined, ["view", "download"]);
     await submit(
       match.service,
       match.matchId,
@@ -11705,6 +11716,7 @@ describe("MVP 0.2 multiplayer service", () => {
     expect(nextRecord?.match.settings.agendaPointsToWin).toBe(2);
     expect(nextRecord?.match.isPublic).toBe(oldRecord?.match.isPublic);
     expect(nextRecord?.match.spectatorsAllowed).toBe(false);
+    expect(nextRecord?.match.replaySharing).toBe("view");
     expect(nextRecord?.match.series).toMatchObject({
       seriesId: oldRecord?.match.series?.seriesId,
       status: "active",
@@ -16575,7 +16587,55 @@ describe("MVP 0.2 multiplayer service", () => {
     }
   });
 
-  it("exposes finished public replay REST endpoints with verified full-information frames", async () => {
+  it.each([
+    ["private", "private", "private"],
+    ["private", "view", "private"],
+    ["view", "private", "private"],
+    ["private", "download", "private"],
+    ["download", "private", "private"],
+    ["view", "download", "view"],
+    ["download", "view", "view"],
+    ["view", "view", "view"],
+    ["download", "download", "download"],
+  ] as const)("limits third-party replay access for %s and %s", async (host, guest, effective) => {
+    const {service, matchId, corp, runner} = await joinedMatch(
+      "sharing", undefined, undefined, undefined, [host, guest],
+    );
+    expect((await service.loadReplayView(matchId, "runner", runner)).ok).toBe(false);
+    expect((await service.forfeitMatch({matchId, ...corp})).ok).toBe(true);
+    const listed = (await service.listPublicMatches()).find(entry => entry.matchId === matchId);
+    expect(listed?.replayAccess).toBe(effective);
+    expect((await service.listPublicReplayIndex()).length).toBe(effective === "private" ? 0 : 1);
+    const view = await service.loadReplayView(matchId, "local_analysis");
+    expect(view.ok).toBe(effective !== "private");
+    if (view.ok) {
+      expect(view.replay.openHands).toBe(false);
+      expect(view.replay.randomDrawRecords).toEqual([]);
+      expect(view.replay.localAnalysis).toBe(false);
+    }
+    expect((await service.exportReplay(matchId, "corp")).ok).toBe(effective === "download");
+    expect((await service.exportGamebook(matchId)).ok).toBe(effective === "download");
+    for (const seat of [corp, runner]) {
+      const own = await service.loadReplayView(matchId, "local_analysis", seat);
+      expect(own.ok && own.replay.openHands).toBe(true);
+      expect((await service.exportGamebook(matchId, seat)).ok).toBe(true);
+    }
+  });
+
+  it("withholds replays without consent, including requests by unrelated accounts", async () => {
+    const {service, matchId, corp} = await joinedMatch("no-consent");
+    expect((await service.forfeitMatch({matchId, ...corp})).ok).toBe(true);
+    expect((await service.listPublicReplayIndex())).toEqual([]);
+    expect((await service.loadReplayView(matchId, "runner", {participantAccount: false})).ok).toBe(false);
+    expect((await service.exportGamebook(matchId)).ok).toBe(false);
+    expect((await service.exportReplay(matchId, "corp")).ok).toBe(false);
+    const participant = await service.loadReplayView(matchId, "runner", {participantAccount: true});
+    expect(participant.ok && participant.replay.openHands).toBe(true);
+    expect((await service.listPersonalRecentGameResults([matchId]))[0]).toMatchObject({replayAccess: "download"});
+    expect((await service.listRecentGameResults())[0]).toMatchObject({replayAccess: "private"});
+  });
+
+  it("exposes authorized finished public replays with verified spectator frames", async () => {
     const match = await joinedMatchForReplayAccess("v150-replay-rest");
     await submit(
       match.service,
@@ -16674,6 +16734,11 @@ describe("MVP 0.2 multiplayer service", () => {
         }>;
       };
       expect(replayResponse.status).toBe(200);
+      for (const frame of replayPayload.frames ?? []) {
+        for (const side of ["runner", "corp"] as const) {
+          expect(frame.playerViews?.[side]?.own?.gripOrHq?.every(card => !card.title)).toBe(true);
+        }
+      }
       expect(replayPayload.perspective).toBe("runner");
       expect(replayPayload.localAnalysis).toBe(false);
       expect(
@@ -16796,8 +16861,8 @@ describe("MVP 0.2 multiplayer service", () => {
           `netgrid-gamebook-${gamebookCase.expectedLocale}-${match.matchId}.md`,
         );
         expect(gamebook).toContain(gamebookCase.title);
-        expect(gamebook).toContain(gamebookCase.setup);
-        expect(gamebook).toContain(gamebookCase.turnHand);
+        expect(gamebook).not.toContain(gamebookCase.setup);
+        expect(gamebook).not.toContain(gamebookCase.turnHand);
         expect(gamebook).not.toMatch(
           /sessionToken|reconnectToken|joinToken|tokenHash|privatePayload|cardInstances|decklist|[A-Za-z]:\\\\/i,
         );
@@ -16821,6 +16886,7 @@ describe("MVP 0.2 multiplayer service", () => {
       mode: "human_runner_vs_corp_ai",
       hostSide: "runner",
       seed: "private-finished-replay",
+      replaySharing: "download",
       isPublic: false,
     });
     const forfeited = await service.forfeitMatch({
@@ -17065,6 +17131,7 @@ async function joinedMatch(
   settings?: Partial<MatchSettings>,
   serviceOptions?: ConstructorParameters<typeof MultiplayerService>[1],
   prepare?: (state: GameState) => void,
+  consent?: [import("@netgrid/shared").ReplaySharing, import("@netgrid/shared").ReplaySharing],
 ) {
   const service = new MultiplayerService(new InMemoryMatchStorage(), {
     tokenSalt: `test-salt-${scenario}`,
@@ -17074,6 +17141,7 @@ async function joinedMatch(
   });
   const created = await service.createMatch({
     hostSide: "corp",
+    ...(consent && { replaySharing: consent[0] }),
     ...(settings ? { settings } : {}),
     participantADecks: {
       runnerDeckSnapshotId: "standard_standard_runner_bit_denial_lock_1.1.0",
@@ -17091,6 +17159,7 @@ async function joinedMatch(
   if (!joinToken) throw new Error("Missing join token");
   const joined = await service.joinMatch(created.matchId, {
     token: joinToken,
+    ...(consent && { replaySharing: consent[1] }),
     displayName: "Runner",
   });
   expect("error" in joined).toBe(false);
@@ -17128,7 +17197,7 @@ async function joinedMatchForReplayAccess(scenario: string) {
     );
     if (!target) throw Error("replay_fixture_agenda_missing");
     agendaId = prepareCorpOpeningCard(state, target.definitionId);
-  });
+  }, ["download", "download"]);
   if (!agendaId) throw Error("replay_fixture_setup_missing");
   return { ...match, agendaId };
 }

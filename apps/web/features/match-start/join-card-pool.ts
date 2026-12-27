@@ -1,5 +1,7 @@
 import {
   isApiMatchCardPool,
+  type ReplaySharing,
+  isReplaySharing,
   isLobbyOptions,
   type LobbyOptions,
   isRulesFormatId,
@@ -26,6 +28,7 @@ export async function fetchJoinCardPool(
   fetcher: typeof fetch = fetch,
 ): Promise<{
   lobbyOptions?: LobbyOptions;
+  hostReplaySharing?: ReplaySharing;
   preselectedDecks?: boolean;
   cardPool: ApiMatchCardPool;
   rulesFormatId: RulesFormatId;
@@ -74,7 +77,12 @@ export async function fetchJoinCardPool(
     "lobbyOptions" in payload ? payload.lobbyOptions : undefined;
   if (lobbyOptions !== undefined && !isLobbyOptions(lobbyOptions))
     throw new JoinCardPoolError("invalid_lobby_options");
+  const hostReplaySharing =
+    "hostReplaySharing" in payload ? payload.hostReplaySharing : undefined;
+  if (hostReplaySharing !== undefined && !isReplaySharing(hostReplaySharing))
+    throw new JoinCardPoolError("join_info_response_invalid");
   return {
+    ...(hostReplaySharing && { hostReplaySharing }),
     cardPool: pool,
     ...("preselectedDecks" in payload && payload.preselectedDecks === true
       ? { preselectedDecks: true }

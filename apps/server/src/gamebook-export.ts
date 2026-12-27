@@ -1,3 +1,5 @@
+import { spectatorEvent } from "./spectator-view";
+import { projectEngineEventToPublicEvent } from "./event-projection";
 import { CARD_DEFINITIONS_BY_ID } from "@netgrid/engine";
 import {
   isCardDefinitionId,
@@ -20,6 +22,7 @@ import {
 } from "./state-snapshot-id";
 
 type GamebookInput = {
+  publicOnly?: boolean;
   gameState: GameState;
   stateSnapshots: readonly {
     snapshotId: StateSnapshotId;
@@ -47,7 +50,7 @@ export function renderGamebook(
   const initial = record.stateSnapshots.find(
     (snapshot) => snapshot.snapshotId === INITIAL_STATE_SNAPSHOT_ID,
   )?.gameState;
-  if (initial) {
+  if (initial && !record.publicOnly) {
     lines.push(`## ${messages.setupHeading}`, "");
     lines.push(
       `**${messages.side("corp")} – ${messages.openingHand}:** ${cardNames(initial, initial.corp.hq).join(", ")}`,
@@ -60,12 +63,16 @@ export function renderGamebook(
   }
   const turns: Record<Side, number> = { corp: 0, runner: 0 };
   let activeSide: Side | undefined;
-  for (const event of record.gameState.eventLog) {
+  for (const original of record.gameState.eventLog) {
+    // Public text must never resolve titles from a private action or a snapshot.
+    const event = record.publicOnly ? publicGamebookEvent(original) : original;
     const payload = event.publicPayload;
     const side = sideValue(payload.actor);
     if (!side) continue;
     const before = gamebookStateBefore(record, event);
-    const after = gamebookStateAfter(record, event);
+    const after = record.publicOnly
+      ? undefined
+      : gamebookStateAfter(record, event);
     if (
       event.type === "resolve_choice" &&
       gamebookRecordValue(payload, "setupStep")
@@ -96,7 +103,11 @@ export function renderGamebook(
         lines.push(
           `## ${messages.turnHeading(side, turns[side])}`,
           "",
-          `**${messages.handAtTurnStart}:** ${cardNames(before, handFor(before, side)).join(", ")}`,
+          ...(record.publicOnly
+            ? []
+            : [
+                `**${messages.handAtTurnStart}:** ${cardNames(before, handFor(before, side)).join(", ")}`,
+              ]),
           gamebookCredits(before, messages),
           "",
         );
@@ -105,14 +116,14 @@ export function renderGamebook(
     if (actionStart !== undefined) {
       const actionLabel = messages.actionLabel(actionStart, actionEnd);
       lines.push(
-        `### ${actionLabel} – ${gamebookActionTitle(event, messages, before)}`,
+        `### ${actionLabel} – ${gamebookActionTitle(event, messages, record.publicOnly ? undefined : before)}`,
         "",
       );
     }
     const description = gamebookEventDescription(
       event,
       messages,
-      before,
+      record.publicOnly ? undefined : before,
       after,
       activeSide,
     );
@@ -130,6 +141,15 @@ export function renderGamebook(
     );
   }
   return `${lines.join("\n")}\n`;
+}
+
+function publicGamebookEvent(event: GameEvent): GameEvent {
+  const { privatePayload: _private, ...fields } = event;
+  return {
+    ...fields,
+    publicPayload: spectatorEvent(projectEngineEventToPublicEvent(event))
+      .publicPayload,
+  };
 }
 
 function cardNames(state: GameState, ids: readonly string[]): string[] {

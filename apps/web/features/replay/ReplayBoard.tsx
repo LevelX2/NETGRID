@@ -13,6 +13,7 @@ import { SpectatorTable } from "../spectate/SpectatorTable";
 
 export function ReplayBoard({
   frame,
+  openHands,
   matchId,
   mode,
   displayNames,
@@ -23,6 +24,7 @@ export function ReplayBoard({
   "match" | "chronicleSide" | "statePanel"
 > & {
   frame: ApiReplayAnalysisFrame;
+  openHands: boolean;
   matchId: string;
   mode: ApiMatchMode;
   displayNames: Partial<Record<Side, string>>;
@@ -50,9 +52,9 @@ export function ReplayBoard({
         participantNames: displayNames,
         aiSides,
         publicEvents,
-        openHands: true,
+        openHands,
       }}
-      chronicleSide={perspective}
+      chronicleSide={openHands ? perspective : "observer"}
       statePanel={
         <section className="section replayStatePanel">
           <h2>{t("stateTitle")}</h2>

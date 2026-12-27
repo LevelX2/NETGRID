@@ -3,6 +3,7 @@ import type { ApiAccountMatchCapacity } from "@netgrid/shared";
 import type { AppLocale } from "../../i18n/locale";
 import { matchDeckName } from "../../i18n/standard-deck-names";
 import { WEB_AI_LEVELS } from "../match-start/match-setup-form";
+import type { ReplayChoice } from "../match-start/ReplaySharingChoice";
 import type { LobbySetup } from "../match-start/LobbyControls";
 import { isAccountMatchStatus } from "@netgrid/shared";
 import type {
@@ -83,6 +84,7 @@ type EntryOptions = {
     aiTraceStartMode: AiTraceStartMode;
     isPublic: boolean;
     spectatorsAllowed: boolean;
+    replayChoice: ReplayChoice;
     practice?: boolean;
     lobbySetup: LobbySetup;
     effectiveStartMatchFormat: MatchFormatSelection;
@@ -96,6 +98,7 @@ type EntryOptions = {
     setEntryTab: (tab: "play") => void;
     setActiveMatchWorkspace: (workspace: "game") => void;
     refreshOpenLanMatches: (silent: boolean) => Promise<void>;
+    replayChoice: ReplayChoice;
     joinMatchIdTrimmed: string;
     joinTokenTrimmed: string;
     lobbyPin?: string;
@@ -290,6 +293,7 @@ export function matchEntry({
               }
             : { isPublic }),
           spectatorsAllowed: host.spectatorsAllowed,
+          replaySharing: host.practice ? "private" : host.replayChoice.value,
           settings: {
             matchFormat: effectiveStartMatchFormat,
             ...(effectiveStartMatchFormat !== "rules_match"
@@ -331,6 +335,7 @@ export function matchEntry({
       if (displayName.trim()) rememberDisplayName(displayName.trim());
       if (!isHumanVsHuman) setSeed(createMatchSeed());
       if (isHumanVsHuman) host.lobbySetup.setPin("");
+      host.replayChoice.change("private");
       const view = transitions.openHost(created, displayName);
       if (!("playerView" in view) || (host.practice && !traceRequested)) return;
       const aiTraceNotice = traceRequested ? noticeT("aiTraceActive") : "";
@@ -458,6 +463,7 @@ export function matchEntry({
           `/api/matches/${encodeURIComponent(joinMatchIdTrimmed)}/join`,
           {
             token: joinTokenTrimmed,
+            replaySharing: join.replayChoice.value,
             ...(join.lobbyPin !== undefined ? { lobbyPin: join.lobbyPin } : {}),
             displayName,
             ...deckPayload,
@@ -487,6 +493,7 @@ export function matchEntry({
         return;
       }
       if (displayName.trim()) rememberDisplayName(displayName.trim());
+      join.replayChoice.change("private");
       join.clearPin?.();
       const view = transitions.openJoined(joined, displayName);
       if ("playerView" in view)

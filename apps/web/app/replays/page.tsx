@@ -14,7 +14,8 @@ import {
   Play,
   RotateCcw,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { takeReplaySeat } from "../../features/replay/replay-seat";
+import { useEffect, useMemo, useState, useRef } from "react";
 import { useFormatter, useTranslations } from "use-intl/react";
 
 import { useAccountSession } from "../../features/account/useAccountSession";
@@ -78,6 +79,7 @@ type ReplayTimelineStep = {
 };
 
 type ReplayView = {
+  openHands: boolean;
   replayId: string;
   matchId: string;
   perspective: Side | "local_analysis";
@@ -107,6 +109,7 @@ function ReplayContent({
   const boardT = useTranslations("Board.page");
   const format = useFormatter();
   const catalogT = useTranslations("Catalog");
+  const replaySeat = useRef<ReturnType<typeof takeReplaySeat>>(undefined);
   const [selectedMatchId, setSelectedMatchId] = useState("");
   const { elementRef: topbarRef, heightPx: topbarHeightPx } =
     useObservedElementHeight<HTMLElement>(selectedMatchId);
@@ -147,8 +150,11 @@ function ReplayContent({
     const requestedMatchId = new URLSearchParams(window.location.search).get(
       "matchId",
     );
-    if (requestedMatchId) setSelectedMatchId(requestedMatchId);
-    else setError(t("noReplaySelected"));
+    if (requestedMatchId) {
+      if (replaySeat.current?.matchId !== requestedMatchId)
+        replaySeat.current = takeReplaySeat(requestedMatchId);
+      setSelectedMatchId(requestedMatchId);
+    } else setError(t("noReplaySelected"));
   }, [t]);
 
   useEffect(() => {
@@ -161,9 +167,18 @@ function ReplayContent({
       setLoading(true);
       setError("");
       try {
+        const seat = replaySeat.current;
+        const params = new URLSearchParams({ perspective: "local_analysis" });
+        if (seat) params.set("side", seat.side);
         const response = await fetch(
-          `${configuredServerHttp()}/api/replays/${encodeURIComponent(selectedMatchId)}?perspective=local_analysis`,
-          { cache: "no-store" },
+          `${configuredServerHttp()}/api/replays/${encodeURIComponent(selectedMatchId)}?${params}`,
+          {
+            cache: "no-store",
+            credentials: "include",
+            ...(seat && {
+              headers: { Authorization: `Bearer ${seat.sessionToken}` },
+            }),
+          },
         );
         const payload = (await response.json()) as
           | ReplayView
@@ -268,7 +283,7 @@ function ReplayContent({
     "activeMatch",
     "replayApp",
     floatingActions ? "actionPanelFloatingMode" : "",
-    boardSettings.topbarStickyEnabled ? "" : "topbarStickyDisabled",
+    boardSettings.topbarStickyEnabled && !phone ? "" : "topbarStickyDisabled",
     `resourceStrip-${gameplay.resourceStripMode}`,
     resourceStripVisible ? "resourceStripVisible" : "",
   ]
@@ -388,9 +403,9 @@ function ReplayContent({
               value={speed}
               onChange={(event) => setSpeed(Number(event.target.value))}
             >
-              <option value={0.5}>{format.number(0.5)}Ã—</option>
-              <option value={1}>1Ã—</option>
-              <option value={2}>2Ã—</option>
+              <option value={0.5}>{format.number(0.5)}×</option>
+              <option value={1}>1×</option>
+              <option value={2}>2×</option>
             </select>
           </label>
         </div>
@@ -446,6 +461,7 @@ function ReplayContent({
         >
           <ReplayBoard
             frame={currentFrame}
+            openHands={replay.openHands}
             perspective={perspective}
             displayNames={displayNames}
             publicEvents={currentPublicEvents}

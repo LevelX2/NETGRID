@@ -155,7 +155,8 @@ Leseweg mit `stored_match_invalid` ab.
   Aktionsload baut den Rohverlauf für die neue Journalgeneration auf.
 - Erfolg und Persistence Observer folgen erst nach erfolgreichem Commit.
   Ein Persistenzfehler erzeugt keinen erfolgreichen Aktionsresponse.
-- Öffentliche Replay-Zufallsnachweise enthalten Domäne, Zähler, numerischen
+- Geteilte Replays enthalten keine Zufallsnachweise. Die Nachweise für
+  Beteiligte und Diagnose enthalten Domäne, Zähler, numerischen
   Zweckcode und den Hash des Zufallswerts. Die Argumente bleiben im
   autoritativen Zustand und in den privilegierten Maintenance-Diagnosen.
 - Öffentliche Tails bleiben side-sicher. Delta-Metadaten, Logs und Fehler

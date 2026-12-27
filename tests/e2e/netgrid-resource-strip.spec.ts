@@ -114,7 +114,8 @@ test("der Spielstandsstreifen bleibt unabhängig von der Kopfzeile fixiert", asy
       localStorage.setItem(key, JSON.stringify({ handInfo: false }));
   }, GAMEPLAY_SETTINGS_STORAGE_KEY);
   await page.setViewportSize({ width: 820, height: 760 });
-  await createHumanVsAiGame(page, "e2e-resource-strip");
+  // The guest reviews both their own result and the shared replay after reload.
+  await createHumanVsAiGame(page, "e2e-resource-strip", "runner", "view");
   await setResourceStrip(page, true, "Ein");
 
   await expectTopbarItemsToFit(page);
@@ -207,11 +208,35 @@ test("der Spielstandsstreifen bleibt unabhängig von der Kopfzeile fixiert", asy
     .getByRole("alertdialog", { name: "Spiel aufgeben?" })
     .getByRole("button", { name: "Aufgeben", exact: true })
     .click();
+  const replayResponse = () =>
+    page.waitForResponse(
+      (response) =>
+        response.request().method() === "GET" &&
+        new URL(response.url()).pathname.startsWith("/api/replays/"),
+    );
+  const participant = replayResponse();
   await page.getByRole("button", { name: "Replay ansehen" }).click();
-  await expect(page.getByTestId("replay-normal-game-surface")).toBeVisible();
+  expect(await (await participant).json()).toMatchObject({ openHands: true });
+  await expect(
+    page.locator(".replayApp").getByTestId("active-board"),
+  ).toBeVisible();
   await expect(page.getByTestId("credit-badge")).toHaveCount(0);
   await expect(page.getByTestId("agenda-points-stat")).toHaveCount(0);
   await page.setViewportSize({ width: 390, height: 640 });
+  await expect(upper).toBeVisible();
+  await expect(strip).toHaveCount(0);
+  await scrollGame(page);
+  await expect
+    .poll(async () => Math.round((await upper.boundingBox())!.y))
+    .toBe(0);
+  await setEmulatedViewportTop(page, 96);
+  await expect
+    .poll(async () => Math.round((await upper.boundingBox())!.y))
+    .toBe(96);
+  await setEmulatedViewportTop(page, null);
+  // Even the short opening position needs enough space to scroll past the header.
+  await page.setViewportSize({ width: 1360, height: 320 });
+  await expect(upper).toHaveCount(0);
   await scrollGame(page);
   await expectStripBelowHeader(page);
   await setEmulatedViewportTop(page, 96);
@@ -225,8 +250,12 @@ test("der Spielstandsstreifen bleibt unabhängig von der Kopfzeile fixiert", asy
       JSON.stringify({ ...JSON.parse(saved), topbarStickyEnabled: false }),
     );
   }, GAMEPLAY_SETTINGS_STORAGE_KEY);
+  const shared = replayResponse();
   await page.reload();
-  await expect(page.getByTestId("replay-normal-game-surface")).toBeVisible();
+  expect(await (await shared).json()).toMatchObject({ openHands: false });
+  await expect(
+    page.locator(".replayApp").getByTestId("active-board"),
+  ).toBeVisible();
   await scrollGame(page);
   await expectStripAtTop(page);
   await setEmulatedViewportTop(page, 96);

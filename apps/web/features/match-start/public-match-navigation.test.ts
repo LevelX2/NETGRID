@@ -12,6 +12,7 @@ function entry(status: PublicMatchEntry["status"]): PublicMatchEntry {
   return {
     matchId: "match mit leerzeichen",
     status,
+    replayAccess: "download",
     matchMode: "human_vs_human",
     matchFormat: "single_game",
     cardPool: "originalset",
@@ -42,6 +43,19 @@ describe("public match navigation", () => {
     expect(
       publicMatchTarget({ ...entry("active"), spectatorsAllowed: false }),
     ).toBeUndefined();
+  });
+
+  it("requires explicit access for viewing and exporting independently", () => {
+    const finished = entry("finished");
+    delete finished.replayAccess;
+    expect(publicMatchTarget(finished)).toBeUndefined();
+    expect(publicGamebookTarget(finished, "de")).toBeUndefined();
+    expect(
+      publicMatchTarget({ ...finished, replayAccess: "private" }),
+    ).toBeUndefined();
+    const view = { ...finished, replayAccess: "view" as const };
+    expect(publicMatchTarget(view)).toContain("/replays?");
+    expect(publicGamebookTarget(view, "de")).toBeUndefined();
   });
 
   it("offers the gamebook only for finished public matches", () => {

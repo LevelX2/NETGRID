@@ -1424,7 +1424,7 @@
       "pin": "Avec code PIN",
       "private": "Privé",
       "publicHint": "Tout le monde peut rejoindre la partie depuis la liste.",
-      "pinHint": "Le code PIN protège l’entrée. Vous pouvez exclure les spectateurs dans les options avancées ; le replay reste public.",
+      "pinHint": "Le PIN protège l’entrée. Les spectateurs et le replay se règlent séparément.",
       "noSpectators": "Sans spectateurs",
       "privateHint": "Par lien uniquement. La partie ne figure sur aucune liste publique.",
       "pinLabel": "Code PIN de la partie · 4 chiffres",
@@ -1659,7 +1659,7 @@
       "minutes": "{count, plural, one {# minute} other {# minutes}}",
       "publicGame": "Jeu public",
       "spectators": "Autoriser les spectateurs",
-      "spectatorsHelp": "Les autres peuvent suivre en direct. Le replay reste public dans tous les cas.",
+      "spectatorsHelp": "Les autres peuvent suivre en direct. Le partage du replay prend effet en fin de partie.",
       "spectatorsPrivateHelp": "Les parties privées n’ont pas de spectateurs.",
       "traceRule": "Règle de trace",
       "trace": {
@@ -3591,6 +3591,15 @@
     "cancelSimulationConfirm": "Annuler la simulation",
     "sessionStorageReadFailed": "Impossible de lire la session enregistrée. Vérifiez le stockage du navigateur et réessayez.",
     "sessionExpired": "La connexion enregistrée a expiré. Reprenez vos parties en cours dans « Mes parties »."
+  },
+  "ReplaySharing": {
+    "label": "Replay pour les autres",
+    "private": "Privé",
+    "view": "Visionnage seul",
+    "download": "Visionnage et téléchargement",
+    "agreement": "Le choix le plus restrictif des deux joueurs vaut pour toute la partie ou la série.",
+    "effective": "Accès après la partie",
+    "detail": "Les autres ne voient que les cartes publiques. Le téléchargement inclut le livre de jeu."
   },
   "Replay": {
     "noReplaySelected": "Aucune rediffusion sélectionnée.",

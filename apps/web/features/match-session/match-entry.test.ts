@@ -204,6 +204,7 @@ function setup(useAccount = false) {
       matchStart: deriveMatchStart(preferences),
       aiTraceStartMode: "off",
       isPublic: false,
+      replayChoice: {value: "private", change: () => {}},
       spectatorsAllowed: true,
       lobbySetup: {
         options: { access: "private", tags: [] },
@@ -223,6 +224,7 @@ function setup(useAccount = false) {
       setEntryTab: vi.fn(),
       setActiveMatchWorkspace: vi.fn(),
       refreshOpenLanMatches: vi.fn(async () => {}),
+      replayChoice: {value: "private", change: () => {}},
       joinMatchIdTrimmed: joined.matchId,
       joinTokenTrimmed: "invite",
       canJoinViaOpenLan: false,
@@ -352,14 +354,17 @@ describe("lobby access requests", () => {
       setOptions: vi.fn(),
     };
     options.host.spectatorsAllowed = false;
+    options.host.replayChoice = { value: "view", change: vi.fn() };
     io.postJson.mockResolvedValue(created);
     await matchEntry(options).createMatch();
     expect(io.postJson.mock.calls[0]?.[1]).toMatchObject({
       lobbyOptions: { access: "pin", tags: ["fast"] },
       isPublic: true,
       spectatorsAllowed: false,
+      replaySharing: "view",
       lobbyPin: "0023",
     });
+    expect(options.host.replayChoice.change).toHaveBeenCalledWith("private");
     expect(setPin).toHaveBeenCalledWith("");
   });
   it("keeps a PIN rejection distinct from a closed public match", async () => {
@@ -367,6 +372,7 @@ describe("lobby access requests", () => {
     options.join.canJoinViaOpenLan = true;
     options.join.joinTokenTrimmed = "";
     options.join.lobbyPin = "0042";
+    options.join.replayChoice = { value: "download", change: vi.fn() };
     options.join.clearPin = vi.fn();
     io.postJson
       .mockResolvedValueOnce({ error: { code: "invalid_lobby_pin" } })
@@ -375,13 +381,14 @@ describe("lobby access requests", () => {
     expect(io.postJson.mock.calls[0]?.[0]).toBe(
       "/api/matches/joined-match/join",
     );
-    expect(io.postJson.mock.calls[0]?.[1]).toMatchObject({ lobbyPin: "0042" });
+    expect(io.postJson.mock.calls[0]?.[1]).toMatchObject({ lobbyPin: "0042", replaySharing: "download" });
     expect(setNotice).toHaveBeenLastCalledWith("rejected");
     expect(options.join.clearPin).not.toHaveBeenCalled();
     expect(sessionState.getSnapshot().session).toBeNull();
     expect(io.persistSession).not.toHaveBeenCalled();
     await matchEntry(options).joinMatch();
     expect(options.join.clearPin).toHaveBeenCalledOnce();
+    expect(options.join.replayChoice.change).toHaveBeenCalledWith("private");
     expect(sessionState.getSnapshot().session).toMatchObject({
       matchId: joined.matchId, side: joined.side, sessionToken: joined.sessionToken,
     });
