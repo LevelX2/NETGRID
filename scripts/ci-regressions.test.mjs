@@ -302,6 +302,29 @@ test("reports the original failed image infrastructure step separately from abse
   );
   assert.deepEqual(logs, [20, 21]);
 });
+test("Actions metadata failures retain quota evidence without disclosing unrelated headers", () => {
+  assert.throws(
+    () =>
+      compareRuns(
+        run(2),
+        [],
+        () => [infraJob(20, job, webAssetStep)],
+        () =>
+          deniedLog(
+            " metadata_requests=1 x-ratelimit-limit=1000 x-ratelimit-remaining=0 x-private=synthetic-secret",
+          ).replace("anonymous_http:", "actions_http:"),
+      ),
+    (error) => {
+      assert.match(
+        error.message,
+        /actions_http:repository:403 metadata_requests=1 x-ratelimit-limit=1000 x-ratelimit-remaining=0/,
+      );
+      assert.doesNotMatch(error.report, /synthetic-secret/);
+      return true;
+    },
+  );
+});
+
 test("reports multiple infrastructure and incomplete-test failures separately, retaining only safe HTTP evidence", () => {
   const extra =
     " metadata_requests=1 x-ratelimit-remaining=0 x-ratelimit-reset=1798218013 retry-after=120 x-unrelated-secret=private-token";

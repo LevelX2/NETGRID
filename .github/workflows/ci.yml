@@ -110,7 +110,9 @@ jobs:
           ${{ !cancelled() && steps.install.outcome == 'success' &&
               steps.game-assets.outputs.cached-index != 'false' &&
               github.repository == 'LevelX2/NETGRID' && github.event_name == 'workflow_dispatch' && !inputs.nightly && github.ref == 'refs/heads/main' && github.ref_protected && (inputs.package_mode == 'linux' || inputs.package_mode == 'full') }}
-        run: node scripts/linux/prepare-game-index.mjs --root "$GITHUB_WORKSPACE" --out "$RUNNER_TEMP/public-game-index"
+        env:
+          NETGRID_ASSET_METADATA_TOKEN: ${{ github.token }}
+        run: node scripts/ci-asset-metadata.mjs index --root "$GITHUB_WORKSPACE" --out "$RUNNER_TEMP/public-game-index"
 
   production-images:
     name: Production image checks
@@ -148,13 +150,15 @@ jobs:
       - name: Verify production image bytes for changed sources or requested builds
         if: ${{ !cancelled() && steps.install.outcome == 'success' && (inputs.verify_production || github.event_name == 'pull_request') }}
         shell: bash
+        env:
+          NETGRID_ASSET_METADATA_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           if [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
             # The first parent of the checked-out merge commit is the PR base.
             if git diff --quiet --no-renames HEAD^1 HEAD -- data/card-assets data/local-assets/card-images \
               docs/ui-designsets/french-card-shells docs/ui-designsets/maintenance-window-studio/art \
-              scripts/card-image-manifests.json 'scripts/*card-asset*' 'scripts/lib/card-*' \
+              scripts/card-image-manifests.json 'scripts/*card-asset*' scripts/ci-asset-metadata.mjs .github/actions/game-assets 'scripts/lib/card-*' \
               'apps/web/app/*-card-images.test.tsx' apps/web/test-utils/bound-card-image.ts .github/workflows/ci.yml; then
               echo "No production image inputs changed."
               exit 0
@@ -163,7 +167,7 @@ jobs:
               [[ "$status" == 1 ]] || exit "$status"
             fi
           fi
-          pnpm assets:delivery --root "$GITHUB_WORKSPACE" --kind production \
+          node scripts/ci-asset-metadata.mjs delivery --root "$GITHUB_WORKSPACE" --kind production \
             --store "$RUNNER_TEMP/netgrid-production/store" \
             --packages "$RUNNER_TEMP/netgrid-production/packages" \
             --target "$GITHUB_WORKSPACE/output/production-asset-selection"
@@ -385,11 +389,9 @@ jobs:
           key: netgrid-game-assets-v1-${{ runner.os }}-${{ steps.linux-game-binding.outputs.index_sha256 }}
           restore-keys: |
             netgrid-game-assets-v1-${{ runner.os }}-
-      - name: Build, unpack and start Linux x64 package
+      - name: Export Linux sources and install dependencies
         shell: bash
         env:
-          GAME_INDEX_NAME: ${{ steps.linux-game-binding.outputs.index_name }}
-          GAME_CACHE_HIT: ${{ steps.linux-game-cache.outputs.cache-hit }}
           NEXT_TELEMETRY_DISABLED: "1"
           NODE_OPTIONS: --max-old-space-size=6200
         run: |
@@ -400,13 +402,32 @@ jobs:
           tar -xzf "$work/source.tar.gz" -C "$work/src"
           cd "$work/src"
           pnpm install --frozen-lockfile
+      - name: Prepare bound Linux game index
+        shell: bash
+        env:
+          GAME_INDEX_NAME: ${{ steps.linux-game-binding.outputs.index_name }}
+          GAME_CACHE_HIT: ${{ steps.linux-game-cache.outputs.cache-hit }}
+          NETGRID_ASSET_METADATA_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/netgrid-linux-update"
+          cd "$work/src"
           index="$RUNNER_TEMP/netgrid-card-assets-game/packages/$GAME_INDEX_NAME"
           args=()
           # A damaged exact hit or a dangling link must fail validation.
           if [[ "$GAME_CACHE_HIT" == true || -e "$index" || -L "$index" ]]; then
             args=(--index "$index")
           fi
-          node scripts/linux/prepare-game-index.mjs --root "$PWD" --out "$work/game-index" "${args[@]}"
+          node "$GITHUB_WORKSPACE/scripts/ci-asset-metadata.mjs" index --root "$PWD" --out "$work/game-index" "${args[@]}"
+      - name: Build, unpack and start Linux x64 package
+        shell: bash
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+          NODE_OPTIONS: --max-old-space-size=6200
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/netgrid-linux-update"
+          cd "$work/src"
           export NETGRID_BUILD_GAME_INDEX="$(find "$work/game-index" -maxdepth 1 -type f -name '*.index.json' -print)"
           test -f "$NETGRID_BUILD_GAME_INDEX"
           pnpm build:linux-release-output

@@ -195,7 +195,7 @@ function cleanLine(raw) {
 }
 function safeMetadataDenial(line) {
   const match = line.match(
-    /^card_asset_public_fetch_invalid:(anonymous_http:(?:repository|release|tag_ref|assets_page_[1-9]\d{0,2}):[1-5]\d{2})(?: (.*))?$/,
+    /^card_asset_public_fetch_invalid:((?:anonymous|actions)_http:(?:repository|release|tag_ref|assets_page_[1-9]\d{0,2}):[1-5]\d{2})(?: (.*))?$/,
   );
   if (!match) return null;
   const known = new Map();

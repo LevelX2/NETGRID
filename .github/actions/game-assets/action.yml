@@ -33,6 +33,7 @@ runs:
       id: delivery
       shell: bash
       env:
+        NETGRID_ASSET_METADATA_TOKEN: ${{ github.token }}
         GAME_INDEX_NAME: ${{ steps.game-binding.outputs.index_name }}
       run: |
         set -euo pipefail
@@ -42,7 +43,7 @@ runs:
         else
           echo "cached-index=false" >> "$GITHUB_OUTPUT"
         fi
-        pnpm assets:delivery --root "$GITHUB_WORKSPACE" --kind game \
+        node scripts/ci-asset-metadata.mjs delivery --root "$GITHUB_WORKSPACE" --kind game \
           --store "$RUNNER_TEMP/netgrid-card-assets-game/store" \
           --packages "$RUNNER_TEMP/netgrid-card-assets-game/packages" \
           --target "$GITHUB_WORKSPACE/output/card-asset-selection" \

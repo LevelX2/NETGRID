@@ -57,12 +57,32 @@ test("both image jobs run independently and gate comparison and signing", () => 
   assert.ok(production.includes("git diff --quiet --no-renames HEAD^1 HEAD"));
   assert.ok(production.includes("--kind production"));
   const linux = job("linux");
+  const shared = readFileSync(
+    path.join(repo, ".github/actions/game-assets/action.yml"),
+    "utf8",
+  );
+  for (const section of [shared, game, production, linux]) {
+    const tokenSteps = section
+      .split(/\n +- (?:name|uses): /)
+      .filter((step) => step.includes("NETGRID_ASSET_METADATA_TOKEN"));
+    assert.equal(tokenSteps.length, 1);
+    assert.ok(
+      tokenSteps[0].includes(
+        "NETGRID_ASSET_METADATA_TOKEN: ${{ github.token }}",
+      ),
+    );
+    assert.match(tokenSteps[0], /ci-asset-metadata\.mjs"? (delivery|index) /);
+    assert.doesNotMatch(
+      tokenSteps[0],
+      /pnpm (install|build|smoke)|runtime\.mjs/,
+    );
+  }
   const releaseCondition = linux.match(/\n    if: (.+)/)[1];
   assert.ok(game.includes(releaseCondition));
   assert.ok(game.includes("steps.game-assets.outputs.cached-index != 'false'"));
   assert.ok(
     game.includes(
-      'node scripts/linux/prepare-game-index.mjs --root "$GITHUB_WORKSPACE"',
+      'node scripts/ci-asset-metadata.mjs index --root "$GITHUB_WORKSPACE"',
     ),
   );
   assert.ok(
@@ -73,7 +93,7 @@ test("both image jobs run independently and gate comparison and signing", () => 
   assert.ok(linux.includes('args=(--index "$index")'));
   assert.ok(
     linux.includes(
-      'node scripts/linux/prepare-game-index.mjs --root "$PWD" --out "$work/game-index" "${args[@]}"',
+      'node "$GITHUB_WORKSPACE/scripts/ci-asset-metadata.mjs" index --root "$PWD" --out "$work/game-index" "${args[@]}"',
     ),
   );
 });

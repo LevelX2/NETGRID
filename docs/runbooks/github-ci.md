@@ -103,14 +103,22 @@ oder ein fehlender Index bei einem exakten Cachetreffer stoppt den Bau.
 Bei einem Cache ohne passenden Eintrag lädt Linux den öffentlichen Index.
 Der HTTP-Smoke prüft weiter das entpackte Paket mit den Spielbildern.
 
-Vor der Signatur muss auch der anonyme Bezug aus dem öffentlichen,
-unveränderlichen Release samt Tag, Dateiliste und Indexbytes gelingen.
-Bei fehlendem Index im Spielbildjob übernimmt das bereits `assets:delivery`.
-Bei vorhandenem Index läuft dort nach der Aktivierung ein separater
-Online-Schritt. Ein abgelehnter Abruf sperrt die Signatur. Bei einem
-API-Limit zeigt der betreffende Job die Zahl der Metadatenanfragen und
-die verbleibende Quote. Der Linux-Cache erspart dem Paketbau diese
-Abfrage, die unabhängige Prüfung der Quelle bleibt bestehen.
+Für die REST-Metadaten von `LevelX2/NETGRID-Assets` übergibt die CI
+`github.token` ausschließlich an die Bildvorbereitung. Der CI-Einstieg
+`scripts/ci-asset-metadata.mjs` authentifiziert die GET-Abfragen zu
+Repository, Release, Tag und Dateiliste. Er folgt keinen API-Weiterleitungen.
+Die Prüfungen auf öffentliche Sichtbarkeit, unveränderlichen Release und
+feste Bindungen bleiben Pflicht. Index, Archive und alle Downloadweiterleitungen
+werden anonym abgerufen. Auch die [Veröffentlichungsprüfung](card-asset-publication.md#4-unabhängiger-anonymer-abruf-nach-veröffentlichung)
+und die installierte Linux-Laufzeit bleiben vollständig anonym.
+
+Bei fehlendem Index im Spielbildjob prüft die Auslieferung die Quelle.
+Bei vorhandenem Index läuft vor der Signatur nach der Aktivierung ein
+separater Online-Schritt. Den vom Server gemeldeten Grenzwert zeigt
+`NETGRID_ASSET_METADATA x-ratelimit-limit` bei erfolgreicher Repositoryabfrage.
+`actions_http` kennzeichnet abgelehnte CI-Metadatenanfragen,
+`anonymous_http` solche ohne Anmeldung. Ablehnungen sperren die Signatur.
+Es gibt keinen zweiten Versuch mit anderen Berechtigungen.
 
 ## Browser-Testaufbau
 

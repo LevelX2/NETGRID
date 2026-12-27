@@ -113,7 +113,7 @@ function metadataHttpEvidence(response, requests) {
     fields.push("x-ratelimit-resource=core");
   return fields.join(" ");
 }
-async function json(fetcher, url, label, requests) {
+async function json(fetcher, url, label, requests, source) {
   let response;
   try {
     response = await fetcher(
@@ -121,12 +121,13 @@ async function json(fetcher, url, label, requests) {
       requestOptions("application/vnd.github+json", 60_000),
     );
   } catch {
-    fail("anonymous_request:" + label + " metadata_requests=" + requests);
+    fail(source + "_request:" + label + " metadata_requests=" + requests);
   }
   if (response.status !== 200 || !response.body) {
     await cancel(response);
     fail(
-      "anonymous_http:" +
+      source +
+        "_http:" +
         label +
         ":" +
         response.status +
@@ -263,13 +264,22 @@ async function releaseAssets(readMetadata, id) {
   }
   fail("asset_page_limit");
 }
-// Shared anonymous preparation reader: lazy repository proof and one immutable
-// metadata lookup per fixed source release, with no global/current tag lookup.
-export function createPublicAssetReader(fetcher = globalThis.fetch) {
+// The CI transport is scoped to the fixed API requests. Index, archive and
+// redirect requests always use the original anonymous fetcher.
+export function createPublicAssetReader(
+  fetcher = globalThis.fetch,
+  fetchMetadata,
+) {
   let repoChecked = false;
   let metadataRequests = 0;
   const readMetadata = (url, label) =>
-    json(fetcher, url, label, ++metadataRequests);
+    json(
+      fetchMetadata ?? fetcher,
+      url,
+      label,
+      ++metadataRequests,
+      fetchMetadata ? "actions" : "anonymous",
+    );
   const releases = new Map();
   async function getRelease(tag, kind) {
     validateTag(tag, kind);

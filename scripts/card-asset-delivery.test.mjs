@@ -24,7 +24,11 @@ import {
 import { productionBindingsSchema } from "./lib/card-production-bindings.mjs";
 import { prepareCardAssetPublication } from "./prepare-card-asset-publication.mjs";
 import { deliverCardAssets } from "./card-asset-delivery.mjs";
-import { fetchCardAssets } from "./fetch-card-assets.mjs";
+import {
+  createPublicAssetReader,
+  fetchCardAssets,
+} from "./fetch-card-assets.mjs";
+import { actionsMetadataFetch } from "./ci-asset-metadata.mjs";
 import { resolveSelection, verifyCardAssets } from "./sync-card-assets.mjs";
 import {
   readCardAssetWorkspace,
@@ -306,6 +310,75 @@ async function initial(f) {
   f.select(g, p);
   return { game, production, g, p };
 }
+
+test("CI metadata is pinned and a denial, redirect or transport failure never retries anonymously", async () => {
+  const token = "synthetic-test-value";
+  let attempts = 0;
+  const anonymous = async () => {
+    attempts++;
+    throw Error("unexpected anonymous request");
+  };
+  assert.throws(() => actionsMetadataFetch(""), /metadata_token_required/);
+  const guarded = actionsMetadataFetch(token, anonymous);
+  const options = {
+    credentials: "omit",
+    redirect: "manual",
+    method: "GET",
+    headers: { Accept: "application/vnd.github+json" },
+  };
+  for (const url of [
+    binary + "tag/game.zip",
+    api + "-other/releases",
+    api + "/../else",
+    api.replace("api.github.com", "example.org"),
+  ])
+    await assert.rejects(guarded(url, options), /metadata_request_invalid/);
+  await assert.rejects(
+    guarded(api, { ...options, redirect: "follow" }),
+    /metadata_request_invalid/,
+  );
+  await assert.rejects(
+    guarded(api, { ...options, method: "POST" }),
+    /metadata_request_invalid/,
+  );
+  assert.equal(attempts, 0);
+  for (const status of [302, 401, 403, 429, 0]) {
+    attempts = 0;
+    const metadata = actionsMetadataFetch(token, async (url, request) => {
+      attempts++;
+      assert.equal(url, api);
+      assert.equal(request.headers.Authorization, "Bearer " + token);
+      if (!status) throw Error(token);
+      return new Response(token, {
+        status,
+        headers: {
+          location: "https://example.org/",
+          "x-ratelimit-remaining": "0",
+          "x-untrusted": token,
+        },
+      });
+    });
+    const reader = createPublicAssetReader(anonymous, metadata);
+    await assert.rejects(
+      reader.getRelease("assets-game-v1", "game"),
+      (error) => {
+        assert.match(
+          error.message,
+          status
+            ? new RegExp(
+                "actions_http:repository:" +
+                  status +
+                  " metadata_requests=1 x-ratelimit-remaining=0$",
+              )
+            : /actions_request:repository metadata_requests=1$/,
+        );
+        assert.ok(!error.message.includes(token));
+        return true;
+      },
+    );
+    assert.equal(attempts, 1);
+  }
+});
 
 test("8a: cold game, warm software-only, one new hash retains older immutable ZIP; mixed cold/fresh read exactly required sources", async (t) => {
   const f = fixture(t),
@@ -885,6 +958,83 @@ globalThis.fetch=async (url,options)=>{
   const production = run("production");
   assert.equal(production.basis, next);
   assert.equal(production.bindings, 1);
+  // Run the two CI entry points against the same fixed responses. Neither
+  // the public URLs nor a redirected asset may receive an Actions token.
+  const ciPreload = path.join(f.parent, "actions-transport.mjs");
+  const ci = path.join(import.meta.dirname, "ci-asset-metadata.mjs");
+  const ciPaths = f.paths("ci");
+  put(
+    ciPreload,
+    `import assert from "node:assert/strict";
+const responses=${JSON.stringify(responses)};
+const cdn="https://release-assets.githubusercontent.com/synthetic/";
+globalThis.fetch=async (url,options)=>{
+  assert.equal(options.credentials,"omit");
+  assert.equal(options.redirect,"manual");
+  assert.equal(options.method,"GET");
+  const headers=new Headers(options.headers);
+  assert.equal(headers.has("Cookie"),false);
+  const apiRequest=url.startsWith("https://api.github.com/");
+  assert.equal(headers.get("Authorization"),apiRequest?"Bearer synthetic-test-value":null);
+  if(url.startsWith("${binary}"))
+    return new Response(null,{status:302,headers:{location:cdn+url.slice("${binary}".length)}});
+  const response=responses[url.replace(cdn,"${binary}")];
+  assert.ok(response);
+  if(apiRequest) return Response.json(response.json);
+  return new Response(Buffer.from(response.bytes,"base64"));
+};`,
+  );
+  const runCI = (operation, args) =>
+    JSON.parse(
+      execFileSync(
+        process.execPath,
+        [
+          "--import",
+          pathToFileURL(ciPreload).href,
+          ci,
+          operation,
+          "--root",
+          f.root,
+          ...args,
+        ],
+        {
+          cwd: path.resolve(import.meta.dirname, ".."),
+          env: {
+            ...process.env,
+            NETGRID_ASSET_METADATA_TOKEN: "synthetic-test-value",
+          },
+          encoding: "utf8",
+        },
+      ),
+    );
+  for (const kind of ["game", "production"]) {
+    const report = runCI("delivery", [
+      "--kind",
+      kind,
+      "--store",
+      ciPaths.store,
+      "--target",
+      ciPaths.target,
+      "--packages",
+      ciPaths.packages,
+    ]);
+    assert.ok(report.downloadedImageBytes > 0);
+    assert.equal(
+      report.indexSha,
+      kind === "game" ? first.indexSha : production.indexSha,
+    );
+  }
+  const indexOut = path.join(f.parent, "ci-public-index");
+  const publicIndex = runCI("index", ["--out", indexOut]);
+  assert.equal(publicIndex.gameAssets.indexSha256, first.indexSha);
+  const offlineIndex = runCI("index", [
+    "--out",
+    path.join(f.parent, "ci-local-index"),
+    "--index",
+    publicIndex.indexFile,
+  ]);
+  assert.deepEqual(offlineIndex.gameAssets, publicIndex.gameAssets);
+
   // No implicit switch when independently preparing production.
   assert.equal(readCardAssetWorkspace({ root: f.root }).profile, "web");
   const configure = path.join(import.meta.dirname, "card-asset-workspace.mjs"),
