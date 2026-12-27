@@ -254,7 +254,7 @@ export function applySuccessfulRunExtraRunFollowup(
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       successfulRunExtraRunPending: true,
-      sourceDefinitionId,
+      successfulRunExtraRunSourceDefinitionId: sourceDefinitionId,
     };
   }
   return {

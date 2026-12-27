@@ -770,6 +770,16 @@ Die Reihenfolge ist Aufpreis, Nutzung der Zusatzaktion, gegebenenfalls
 Wurf. Ein Kartenname im Aktionslabel belegt
 keine Zusatzaktion.
 
+Beim Start eines optionalen Bonus-Runs bezeichnet
+`optionalBonusRunSourceDefinitionId` die Quelle des Runs im Text und
+im Kartenverweis. Der Beleg steht nach einer möglichen Startgebühr
+und vor dem Wurf. Die Meldung nennt den Start ohne Aktionsverbrauch
+auch bei sofortigem Ende. Bei einem gleichzeitig geschützten Zugriff
+bleibt der Eintrag als `redacted` gekennzeichnet. Nur der unabhängig
+belegte Kartentitel der Bonusquelle wird über `publicTitleSource` im
+Titel und im Aktionshinweis verlinkt. Aus dem Zugriff oder dem übrigen
+Kartenkontext stammen weder ein Link noch sichtbare Kartendetails.
+
 Beim Run-Paar am Zugende erhält jeder Start einen eigenen Kopf, auch
 wenn beide Runs dasselbe Fort angreifen. Die Ordnungszahl bleibt beim
 Start und beim getrennten Ergebnis sichtbar. Bei einem sofortigen Ende

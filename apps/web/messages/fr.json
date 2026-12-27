@@ -4310,6 +4310,7 @@
       "iceTrashProtectionPrevented": "{source} a payé {credits} crédits et empêché la destruction de {target}.",
       "iceTrashProtectionTrashed": "La Corpo a laissé {cause} détruire {target}.",
       "iceTrashProtectionRezzedThenTrashed": "{source} activée pour {credits} crédits. {cause} a détruit {target}.",
+      "bonusRunReceipt": "Piratage bonus grâce à {source} sans dépenser d’action.",
       "limitedRunOnlyReceipt": "Une action supplémentaire de {source} a été utilisée. Maximum de {limit, plural, one {# crédit} other {# crédits}} au total pour les brise-glaces et les augmentations de Link.",
       "aiChip": "IA",
       "mandatoryRunOnlyReceipt": "Action de piratage obligatoire de {source} utilisée.",

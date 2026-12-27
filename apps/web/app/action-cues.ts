@@ -370,6 +370,10 @@ export function deriveOpponentActionCues(
         ? { cardDefinitionId: item.cardDefinitionId }
         : {}),
       ...(item.cardTitle ? { cardTitle: item.cardTitle } : {}),
+      ...(item.publicTitleSource ? {
+        cardDefinitionId: item.publicTitleSource.cardDefinitionId,
+        cardTitle: item.publicTitleSource.title,
+      } : {}),
       visibility,
       importance: item.importance,
       ...(highlight ? { highlight } : {}),

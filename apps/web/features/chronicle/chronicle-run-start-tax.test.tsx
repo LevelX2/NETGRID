@@ -1,3 +1,4 @@
+import { normalMaintenanceRewardFixture } from "../../../../packages/engine/src/test-fixtures/normal-maintenance-reward-fixture";
 import { rollDeterministicDie } from "../../../../packages/engine/src/game/state/draw-random";
 import { RandomPurposeCode } from "@netgrid/shared";
 import { resource } from "../../../../tests/chrysalid-matrix/headmaster/fixture";
@@ -140,8 +141,9 @@ function check(
           payment,
         }),
       );
-      const grant = final.publicPayload.abilityId === "gain_run_only_action"
-        ? cardPresentationsById[final.publicPayload.sourceDefinitionId as number]!.title : undefined;
+      const grantId = final.publicPayload.abilityId === "gain_run_only_action"
+        ? final.publicPayload.sourceDefinitionId : final.publicPayload.optionalBonusRunSourceDefinitionId;
+      const grant = grantId !== undefined ? cardPresentationsById[grantId]!.title : undefined;
       const checkGrant = (text: string) => {
         if (!grant) return;
         expect(text.split(grant), text).toHaveLength(2);
@@ -239,11 +241,15 @@ function check(
           expect(final.publicPayload.actionCostClicks).toBeUndefined();
         } else {
           expect(pending.publicPayload.actionCostClicks).toBeUndefined();
-          expect(final.publicPayload.actionCostClicks).toBe(1);
+          if (final.publicPayload.optionalBonusRunSourceDefinitionId !== undefined) {
+            expect(final.publicPayload.actionCostClicks).toBeUndefined();
+            expect(pending.publicPayload.optionalBonusRunSourceDefinitionId).toBeUndefined();
+            expect(title(pending)).not.toMatch(/Bonus-Run|bonus run|piratage bonus/iu);
+          } else expect(final.publicPayload.actionCostClicks).toBe(1);
         }
         expect(title(pending)).not.toContain(payment);
         expect(title(pending)).toMatch(
-          /steht noch aus|pending|reste à effectuer/u,
+          /steht noch aus|\bpending\b|reste à effectuer/u,
         );
         if (side !== "observer") {
           const cue = deriveOpponentActionCues({
@@ -303,7 +309,7 @@ function check(
         // Chiba's activation can cost exactly as much as the subsequent run.
         expect(text.split(taxLine)).toHaveLength(2);
         if (pending) {
-          expect(text).not.toMatch(/steht noch aus|pending|reste à effectuer/u);
+          expect(text).not.toMatch(/steht noch aus|\bpending\b|reste à effectuer/u);
           if (pending.publicPayload.prepaidRunActivationPaid) {
             const activation = normalize(
               translate("details.groupedOverloadedRunActivation", {
@@ -536,6 +542,34 @@ it("charges the run before offering Atlas", () => {
     "offered",
   );
   check(initial, state, 1);
+});
+
+it("binds the maintenance bonus run to the paid start after funding", () => {
+  const f = normalMaintenanceRewardFixture(1);
+  addCorpCardToHqForTest(f.state, 544, "bonus-run-tax");
+  const tax = putCorpRootInRemote(f.state, 544);
+  f.state.cardInstances[tax]!.rezzed = f.state.cardInstances[tax]!.faceup = true;
+  const bank = "bonus-run-chiba";
+  addRunnerHandCard(f.state, bank, 191);
+  const installed = apply(f.state, getLegalActions(f.state, "runner").find(
+    a => a.type === "install_card" && a.source === bank,
+  )!);
+  const before = apply(installed, getLegalActions(installed, "runner").find(
+    a => a.type === "repair_card" && a.source === f.targets[0],
+  )!);
+  before.runner.credits = 1;
+  const action = getLegalActions(before, "runner").find(
+    a => a.payload?.bonusRunSource === 694 && a.payload?.serverId === "hq",
+  )!;
+  const pending = apply(before, action);
+  expect(pending.runnerTurnFlags?.bonusRunPending).toBe(true);
+  expect(pending.eventLog.at(-1)!.publicPayload.optionalBonusRunSourceDefinitionId).toBeUndefined();
+  const funded = apply(pending, getLegalActions(pending, "runner").find(a => a.source === bank)!);
+  const after = apply(funded, getLegalActions(funded, "runner").find(a => a.actionId === action.actionId)!);
+  expect(after.runnerTurnFlags?.bonusRunPending).toBe(false);
+  expect(after.runner.clicks).toBe(before.runner.clicks);
+  expect(after.eventLog.at(-1)!.publicPayload.optionalBonusRunSourceDefinitionId).toBe(694);
+  check(before, after, 1);
 });
 
 it.each([1050, 399].flatMap(id => [false, true].map(roll => ({ id, roll }))))(

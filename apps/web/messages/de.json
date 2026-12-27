@@ -4310,6 +4310,7 @@
       "iceTrashProtectionPrevented": "{source} verhinderte für {credits} Credits den Trash von {target}.",
       "iceTrashProtectionTrashed": "Die Korp ließ zu, dass {cause} {target} trashte.",
       "iceTrashProtectionRezzedThenTrashed": "{source} für {credits} Credits gerezzt. {cause} trashte {target}.",
+      "bonusRunReceipt": "Bonus-Run durch {source} ohne Aktion.",
       "limitedRunOnlyReceipt": "Zusatzaktion von {source} genutzt. Höchstens {limit, plural, one {# Credit} other {# Credits}} für Icebreaker und Link-Erhöhungen zusammen.",
       "aiChip": "KI",
       "mandatoryRunOnlyReceipt": "Pflichtaktion von {source} genutzt.",

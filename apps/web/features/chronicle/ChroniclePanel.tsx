@@ -232,6 +232,7 @@ function payloadPositiveInteger(
 
 function revealedEventCardId(event: PublicGameEvent): CardDefinitionId | null {
   const cardId =
+    event.publicPayload.optionalBonusRunSourceDefinitionId ??
     event.publicPayload.cardDefinitionId ??
     event.publicPayload.sourceDefinitionId ??
     event.publicPayload.targetCardDefinitionId ??

@@ -1,5 +1,5 @@
 import { cardRunOpening } from "./card-run-opening";
-import { reservedRunStartTitle, runOnlyActionReceipt } from "./reserved-run-start";
+import { reservedRunStartTitle, additionalRunActionReceipt } from "./reserved-run-start";
 import { runStartFunding } from "./run-credit-payment";
 import { paymentSupport } from "./payment-support";
 import { breakerPauseTitle, breakerPause } from "./breaker-payment";
@@ -223,6 +223,7 @@ export function formatSemanticChronicleEvent(
   const cardDefinitionId =
     publicStackRevealDefinitionId ??
     publicAccessRevealDefinitionId ??
+    payload.optionalBonusRunSourceDefinitionId ??
     cardDefinitionIdValue(payload.cardDefinitionId) ??
     sourceDefinitionId ??
     cardDefinitionIdValue(payload.targetCardDefinitionId);
@@ -1101,6 +1102,8 @@ export function formatSemanticChronicleEvent(
     delete item.cardText;
     item.cardDetailLines = [];
   }
+  const additionalRun = opening?.runOnly || opening?.bonus
+    ? additionalRunActionReceipt(payload, context) : undefined;
   const result = {
     ...item,
     ...fields,
@@ -1112,6 +1115,9 @@ export function formatSemanticChronicleEvent(
     delete result.cardTitle;
     delete result.cardText;
     result.cardDetailLines = [];
+    // The title can cite a public grant even if the simultaneous access is protected.
+    if (additionalRun?.publicTitleSource)
+      result.publicTitleSource = additionalRun.publicTitleSource;
   }
   const cyberpunk = cyberpunkBreachChronicle(event, context);
   if (cyberpunk) result.title = `${result.title} ${cyberpunk}`;
@@ -1217,7 +1223,7 @@ export function formatSemanticChronicleEvent(
       reportedTraceTrash: tracePayment?.reportsSourceTrash === true,
       rezPaymentPresentedInTitle: reportedRezPayment || runRezSurcharge !== undefined,
       ...(reportedInstallCost !== undefined ? { reportedInstallCost } : {}),
-      ...(opening?.runOnly ? { runActionReceipt: runOnlyActionReceipt(payload, context) } : {}),
+      ...(additionalRun ? { runActionReceipt: additionalRun.text } : {}),
       ...(opening?.roll ? { runStartRoll: opening.roll } : {}),
       ...(runStartTollOffer ? { runStartTollOffer } : {}),
       replaceGenericTitle:

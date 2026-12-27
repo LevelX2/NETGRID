@@ -90,6 +90,14 @@ export function ChronicleEntry({
             : []),
           ...cardReferences,
         ];
+  const publicSource = item.publicTitleSource;
+  const titleReferences: ChronicleEntryCardReference[] = publicSource
+    ? [{
+        ...publicSource,
+        card: card?.catalogCardId === publicSource.cardDefinitionId ? card : null,
+        cardDetailLines: [],
+      }]
+    : references;
   const showSupportingText = detailMode !== "simple";
   const showChips = detailMode !== "simple";
   const showRuleText = detailMode === "full";
@@ -115,7 +123,7 @@ export function ChronicleEntry({
             <ChronicleText
               text={item.title}
               itemId={item.id}
-              cardReferences={references}
+              cardReferences={titleReferences}
               displayMode={displayMode}
               onFocusCard={onFocusCard}
             />

@@ -26,7 +26,7 @@ export function formatChronicleEvent(
   if (
     context.translate ||
     hasRunPaymentContext(event) ||
-    opening?.reserved || opening?.runOnly || opening?.roll || opening?.ended ||
+    opening?.reserved || opening?.runOnly || opening?.bonus || opening?.roll || opening?.ended ||
     event.publicPayload.resolvedEffects?.some(isNegativeBreakerTrash) ||
     event.publicPayload.requiredInstallRun === "start" ||
     event.publicPayload.runnerEndRunPairReceipt !== undefined ||

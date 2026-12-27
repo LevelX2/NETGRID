@@ -989,9 +989,9 @@ describe("successful run interventions", () => {
     });
   });
 
-  it("applies Karl credits and Bodyweight extra-run flags without changing payload fields", () => {
+  it("keeps the run source separate from Karl credits and the Bodyweight offer", () => {
     const fixture = makeHost();
-    const legalAction = { payload: {}, costs: [] } as unknown as LegalAction;
+    const legalAction = { payload: { sourceDefinitionId: 399 }, costs: [] } as unknown as LegalAction;
 
     const karl = applySuccessfulRunEndCreditTriggers(fixture.host, legalAction);
     const bodyweight = applySuccessfulRunExtraRunFollowup(
@@ -1013,7 +1013,8 @@ describe("successful run interventions", () => {
     expect(legalAction.payload).toMatchObject({
       karlSuccessfulRunCreditGain: 1,
       successfulRunExtraRunPending: true,
-      sourceDefinitionId: 335,
+      successfulRunExtraRunSourceDefinitionId: 335,
+      sourceDefinitionId: 399,
     });
   });
 });

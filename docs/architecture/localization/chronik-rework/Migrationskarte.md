@@ -220,7 +220,18 @@ Umlenkung oder Abbruch, die reguläre Aktion und den Soforterfolg.
 `chronicle-run-start-tax.test.tsx` prüft den Verbrauch nach Finanzierung.
 `app/chronicle.test.ts` prüft die Anzeige ohne irreführende Namenszuordnung.
 
-Weitere Prüfpfade sind Bonus-Runs, Run-Sequenzen, Zugriffe,
+**Start eines optionalen Bonus-Runs (04a.12.4f.6).** Der Startbeleg
+in `build-event.ts` nennt die Quelle aus der ausgeführten Aktion.
+`chronicle-reserved-run.test.tsx` prüft All-Nighter, Bodyweight und
+Back Online mit und ohne Wurf. Ein erfolgreicher Wilson-Run mit
+sofortigem Folgeangebot behält Wilson als Quelle. In
+`chronicle-run-start-tax.test.tsx` erfolgt der Verbrauch nach Hilfe
+aus Chiba ohne reguläre Aktion. Beim geschützten Zugriff ins Archiv
+bleibt allein die Bonusquelle im Titel und Hinweis verlinkt.
+Die offene Entscheidung und der
+Verzicht werden in 04a.12.4f.6b gesondert geprüft.
+
+Weitere Prüfpfade sind Run-Sequenzen, Zugriffe,
 Fortwechsel und eigenständige Karteneffekte. Bei den ICE-Angeboten
 (04a.12.4g und 12.2) auch Atlas aus `chronicle-run-start-tax.test.tsx`
 prüfen. `runStartStrengthServerLabel` gelangt bei der offenen Wahl

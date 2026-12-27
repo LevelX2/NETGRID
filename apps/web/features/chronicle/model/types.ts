@@ -4,6 +4,7 @@ import type {
   CardDefinitionId,
   PublicGameEvent,
 } from "@netgrid/shared";
+import type { ChronicleCardTextReference } from "../chronicle-card-references";
 import type { PublicCardPresentationsById } from "../../cards/public-card-presentation";
 
 export type ChronicleCategory =
@@ -77,6 +78,8 @@ export type ChronicleItem = {
   title: string;
   description?: string;
   chips: string[];
+  /** A separately evidenced public source in a title with a protected outcome. */
+  publicTitleSource?: ChronicleCardTextReference;
   cardDefinitionId?: CardDefinitionId;
   cardTitle?: string;
   cardText?: string;

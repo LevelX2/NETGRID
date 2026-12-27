@@ -368,6 +368,8 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   paymentSupport?: { gainEffectId: number; paidCredits: number };
   /** Payment order within this event, independent of the action's actor. */
   runCreditPayments?: PublicRunCreditPayment[];
+  /** Source of the optional no-click action spent on this run, even on an immediate end. */
+  optionalBonusRunSourceDefinitionId?: CardDefinitionId;
   /** A Corp rez that triggers entry can be in a different fort. */
   encounterTaxServerId?: Exclude<ServerId, "new_remote">;
   /** Quoted by a public ICE subroutine, separately from any actual payment. */

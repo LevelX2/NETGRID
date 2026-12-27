@@ -1,4 +1,9 @@
-import { keepOnlyCorpArchivesCards } from "../../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { normalMaintenanceRewardFixture } from "../../../../packages/engine/src/test-fixtures/normal-maintenance-reward-fixture";
+import { addRunnerHandCard } from "../../../../tests/cards/electronic-interference/fixture";
+import {
+  installRunnerHardwareForTest, keepOnlyCorpArchivesCards, moveCorpCardToArchives, moveRunnerCardToGrip,
+  putCorpCardOnTopOfRd, toRunnerTurn, v192CardReleaseGame,
+} from "../../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView } from "@netgrid/engine";
 import type { GameState } from "@netgrid/shared";
@@ -14,6 +19,7 @@ import * as rusty from "../../../../tests/chrysalid-matrix/rusty/fixture";
 import * as mateo from "../../../../tests/chrysalid-matrix/mateo-apprentice-incompetent/fixture";
 import * as jayne from "../../../../tests/chrysalid-matrix/jayne/fixture";
 import { markusFixture, markusRun } from "../../../../tests/chrysalid-matrix/markus-sysop/fixture";
+import { OpponentCueTitle } from "../actions/OpponentCueTitle";
 import { deriveOpponentActionCues } from "../../app/action-cues";
 import { accessibleCreditText } from "../../test-utils/markup";
 import { publicChronicleCardDefinitionIds } from "./chronicle-public-card-ids";
@@ -55,6 +61,11 @@ function check(
     expect(event.type).toBe("start_run");
     expect(p.serverId).toBe(target);
     if (!after.run) expect(p.result).toBe("ended");
+    if (sourceId === 288 || sourceId === 335 || sourceId === 694) {
+      expect(p.optionalBonusRunSourceDefinitionId).toBe(sourceId);
+      expect(p.actionCostClicks).toBeUndefined();
+      expect(p).not.toHaveProperty("bonusRunSource");
+    } else expect(p.optionalBonusRunSourceDefinitionId).toBeUndefined();
     if (sourceId === 399 || sourceId === 1050) {
       expect(p).toMatchObject({ sourceDefinitionId: sourceId, abilityId: "gain_run_only_action" });
       expect(p).not.toHaveProperty("runOnlyActionSourceCardId");
@@ -105,6 +116,11 @@ function check(
             expect(text).not.toMatch(/Wilson|Link/u);
           }
         }
+        if (sourceId === 288 || sourceId === 335 || sourceId === 694) {
+          expect(text.split(source!), text).toHaveLength(2);
+          expect(text).toMatch(/Bonus-Run|bonus run|piratage bonus/iu);
+          expect(text).toMatch(/ohne Aktion|without (?:using |spending )?an action|sans (?:utiliser |dépenser )?d.action/iu);
+        }
         if (sourceId === 1064) expect(text).toMatch(/Trace-Subroutinen sind ausgenommen|except for traces|sauf les routines de Trace/u);
         if (sourceId === 1062) expect(text).toMatch(/Agenden aber gestohlen|agendas can still be stolen|les Agendas peuvent être volés/u);
         if (sourceId === 1059 && p.strengthMarkerCentralRun?.stage === "spent")
@@ -143,6 +159,10 @@ function check(
         contextByEventId: { [event.eventId]: ctx },
       })[0]!;
       expect(cue.title).toBe(title);
+      if (p.optionalBonusRunSourceDefinitionId !== undefined && cue.visibility === "public") {
+        expect(cue.cardDefinitionId).toBe(sourceId);
+        expect(cue.cardTitle).toBe(cards[sourceId!]!.title);
+      }
       expect(cue.sound).toBe(after.run ? "run_start" : p.runBecameSuccessful ? "run_success" : "run_stopped");
       for (const detailMode of ["simple", "medium", "full"] as const) {
         verify(accessibleCreditText(renderToStaticMarkup(
@@ -182,6 +202,106 @@ it("keeps the grant on immediate success but leaves the regular run unbound", ()
     "archives", 399, 0);
   expect(started.run).toBeUndefined();
   expect(started.eventLog.at(-1)!.publicPayload.runBecameSuccessful).toBe(true);
+});
+
+function bonusPosition(id: number) {
+  if (id === 694) {
+    const f = normalMaintenanceRewardFixture(1);
+    return apply(f.state, offer(f.state, "runner", a => a.type === "repair_card" && a.source === f.targets[0]));
+  }
+  const state = toRunnerTurn(v192CardReleaseGame("granted-run-" + id));
+  state.runner.credits = 15;
+  if (id === 335) {
+    addRunnerHandCard(state, "extra-run-source", 335);
+    installRunnerHardwareForTest(state, 335);
+  }
+  const source = id === 288 ? moveRunnerCardToGrip(state, 288) : "basic_action";
+  putCorpCardOnTopOfRd(state, 596);
+  const started = apply(state, offer(state, "runner", a =>
+    a.type === (id === 288 ? "play_event" : "start_run") && a.source === source && a.payload?.serverId === "rd"));
+  const ended = apply(started, offer(started, "runner", a => a.type === "access_card"));
+  assertReplay(state, ended);
+  return ended;
+}
+
+it.each([288, 335, 694].flatMap(id => [0, 1, 3].map(die => ({ id, die }))))(
+  "identifies the optional bonus run from $id before die $die", ({ id, die }) => {
+    const state = bonusPosition(id);
+    expect(state.runnerTurnFlags?.bonusRunPending).toBe(true);
+    keepOnlyCorpArchivesCards(state, []);
+    const after = check(state, s => apply(s, offer(s, "runner", a =>
+      a.type === "start_run" && a.payload?.bonusRunSource === id && a.payload?.optionalBonusRun === true &&
+      a.payload.serverId === "archives")), "archives", id, die);
+    expect(after.runnerTurnFlags?.bonusRunPending).toBe(false);
+    if (id === 335) expect(after.runnerTurnFlags?.successfulRunExtraRunUsedThisTurn).toBe(true);
+  },
+);
+
+it("links only the public grant alongside a protected Archives breach", () => {
+  const state = bonusPosition(288);
+  const hidden = moveCorpCardToArchives(state, 596, false);
+  keepOnlyCorpArchivesCards(state, [hidden]);
+  const after = apply(state, offer(state, "runner", a =>
+    a.type === "start_run" && a.payload?.bonusRunSource === 288 && a.payload.serverId === "archives"));
+  assertReplay(state, after);
+  for (const side of ["corp", "runner"] as const) {
+    const view = getPlayerView(after, side);
+    const event = view.publicEvents.at(-1)!;
+    expect(event.publicPayload).toMatchObject({
+      optionalBonusRunSourceDefinitionId: 288, hiddenZoneBarrier: true,
+    });
+    for (const locale of ["de", "en", "fr"] as const) {
+      const t = createTranslator({
+        locale, messages: messages[locale], namespace: "Chronicle", onError(e) { throw e; },
+      }) as unknown as ChronicleTranslate;
+      const card = catalog.find(c => c.cardDefinitionId === 288)!;
+      const source = card.localizations?.[locale]?.title ?? card.title;
+      const cards = { 288: { title: source }, 596: { title: "PRIVATE" } };
+      const ctx = {
+        translate: t, cardPresentationsById: cards,
+        cardTitle: "PRIVATE", cardText: "PRIVATE", cardDetailLines: ["PRIVATE"],
+      };
+      const item = formatChronicleEvent(event, side, ctx);
+      expect(item.visibility).toBe("redacted");
+      expect(item.title).toContain(source);
+      expect(item.cardDefinitionId).toBeUndefined();
+      expect(JSON.stringify(item)).not.toContain("PRIVATE");
+      const cue = deriveOpponentActionCues({
+        viewerSide: side, playerView: view, events: [event], translate: t, includeOwnActions: true,
+        contextByEventId: { [event.eventId]: ctx },
+      })[0]!;
+      expect(cue.visibility).toBe("redacted");
+      expect(JSON.stringify(cue)).not.toContain("PRIVATE");
+      for (const detailMode of ["simple", "medium", "full"] as const) {
+        const html = renderToStaticMarkup(
+          <IntlProvider locale={locale} messages={messages[locale]} timeZone="UTC" onError={e => { throw e; }}>
+            <ChroniclePanel events={[event]} side={side} displayMode="text-card" detailMode={detailMode}
+              cardLanguage={locale} cardDetailsById={{}} cardPresentationsById={cards} onFocusCard={() => {}} />
+            <OpponentCueTitle cue={cue} card={null} previewCard={null}
+              displayMode="text-card" onFocusCard={() => {}} />
+          </IntlProvider>,
+        );
+        expect(html).not.toContain("PRIVATE");
+        expect(html).not.toContain(hidden);
+        expect(html.match(/class="chronicleCardName/g) ?? []).toHaveLength(2);
+      }
+      expect(cue.cardDefinitionId).toBe(288);
+      expect(cue.cardTitle).toBe(source);
+    }
+  }
+});
+
+it("distinguishes a limited action from the follow-up hardware on immediate success", () => {
+  const { state } = mainPosition("two-grant-sources");
+  addRunnerHandCard(state, "extra-run-source", 335);
+  installRunnerHardwareForTest(state, 335);
+  keepOnlyCorpArchivesCards(state, []);
+  const source = resource(state, 399, "limited");
+  const started = check(state, s => apply(s, offer(s, "runner", a =>
+    a.type === "start_run" && a.source === source && a.payload?.serverId === "archives")),
+    "archives", 399, 0);
+  expect(started.run).toBeUndefined();
+  expect(started.runnerTurnFlags?.successfulRunExtraRunPending).toBe(true);
 });
 
 it("binds the three programme actions to distinct declared forts", () => {

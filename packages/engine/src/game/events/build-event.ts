@@ -22,6 +22,7 @@ import {
   ABILITY_PAYLOAD_DISCRIMINATOR_FIELDS,
   runnerMaintenancePayment,
   isChoiceSourceOf,
+  isCardDefinitionId,
   isRunnerPaymentWindowId,
   type CardDefinition,
   type CardInstanceId,
@@ -284,6 +285,11 @@ export function buildEventWithHost(
     actionContext.effectKind = "run";
     const ended = legalAction.cardRunStart && state.run?.runId !== startedRun.runId;
     if (legalAction.type === "start_run" && ended) actionContext.result = "ended";
+    if (legalAction.type === "start_run" && legalAction.payload?.optionalBonusRun === true) {
+      const source = legalAction.payload.bonusRunSource;
+      if (!isCardDefinitionId(source)) throw Error("public_bonus_run_source_missing");
+      actionContext.optionalBonusRunSourceDefinitionId = source;
+    }
     if (legalAction.type !== "start_run") {
       resolvedEffects ??= [];
       resolvedEffects.push({

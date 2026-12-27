@@ -423,6 +423,16 @@ Hardware-Trash trägt diese Ansage am Effekt
 Wurf und Einschränkung gehören nur bei derselben Run-ID zum Start.
 Vorbereitung und Verbrauch bleiben eigenständige Handlungen.
 
+Für einen tatsächlich gestarteten optionalen Bonus-Run bezeichnet
+`optionalBonusRunSourceDefinitionId` die offene Quelle. Sie stammt
+aus der gebundenen Aktion mit `optionalBonusRun`. Ein Angebot oder eine
+noch offene Finanzierung erhält diesen Beleg nicht. Andere Aktionen
+ohne regulären Aktionsverbrauch, etwa die verpflichtende Sequenz,
+gelten nicht als optionaler Bonus-Run. Die interne Kennung für ein
+neu ausgelöstes Angebot nach einem Erfolg steht gesondert unter
+`successfulRunExtraRunSourceDefinitionId`. Sie darf die Quelle
+der auslösenden Aktion auch beim Soforterfolg nicht überschreiben.
+
 ### Zwei aufeinanderfolgende Runs am Zugende
 
 Bei einem Run-Paar hält die direkte Starthandlung das angegriffene Fort
