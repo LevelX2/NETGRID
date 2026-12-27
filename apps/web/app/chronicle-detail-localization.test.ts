@@ -103,19 +103,6 @@ describe.each(Object.keys(locales) as Locale[])(
       }
     });
 
-    it("keeps damage visible without disclosing an unconfirmed access source", () => {
-      const { event } = example(416);
-      const formats = [render(416, locale)];
-      if (locale === "de") formats.push(formatChronicleEffectItems(event, "runner"));
-      for (const items of formats) {
-        expect(items).toHaveLength(1);
-        expect(items[0]).toMatchObject({ visibility: "redacted", category: "danger" });
-        expect(items[0]?.title).toContain("1");
-        expect(items[0]?.cardDefinitionId).toBeUndefined();
-        expect(JSON.stringify(items)).not.toContain("Bel-Digmo");
-      }
-    });
-
     it("retains the actual choice, rolls and remaining dice", () => {
       const item = render(144, locale)[0]!;
       expect(item.title).toContain("1");
@@ -236,6 +223,19 @@ describe.each(Object.keys(locales) as Locale[])(
       expect(item!.description).toBe(
         locales[locale].Chronicle.details.stackShuffled,
       );
+    });
+
+    it("keeps damage visible without disclosing an unconfirmed access source", () => {
+      const { event } = example(416);
+      const formats = [render(416, locale)];
+      if (locale === "de") formats.push(formatChronicleEffectItems(event, "runner"));
+      for (const items of formats) {
+        expect(items).toHaveLength(1);
+        expect(items[0]).toMatchObject({ visibility: "redacted", category: "danger" });
+        expect(items[0]?.title).toContain("1");
+        expect(items[0]?.cardDefinitionId).toBeUndefined();
+        expect(JSON.stringify(items)).not.toContain("Bel-Digmo");
+      }
     });
 
     it("does not turn hidden card identities into public prose", () => {
