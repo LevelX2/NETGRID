@@ -1154,8 +1154,9 @@ Belege in `chronicle-detail-localization.test.ts`,
 `optional-score-draw-presentation.test.tsx`,
 `draw-run-alternatives-chronicle.test.ts`, `assembly-yard-seven-chronicle.test.ts`,
 `maintenance-window-chronicle.test.ts` und dem Engine-Test zu 1223.
-- **09a offen** · Weitere unterbrochene Ziehungen und die Zuordnung von
-Aktionen und Tönen zu tatsächlichen Mengen mit 12.9c weiterprüfen.
+- **09a.4 offen** · Unterbrochene Ziehungen und die Töne für tatsächlich
+gezogene Karten prüfen. Eine offene Ersatzwahl ist noch kein Kartenzug.
+Bei Abschluss die gewählte Menge und Ziehungen ohne Karte abgleichen.
 - **12.9c.5b.5** · `hasChoiceSummary` verbindet Wartungsfolgen,
 HQ-Auswahl, Neuordnung, Wertung mit Kartenwahl und Upgrade-Einbau mit der
 gemeinsamen Anzeige und Sichtbarkeitsprüfung. Der deutsche Direktaufruf
@@ -1168,12 +1169,16 @@ mit null oder einer verbliebenen Karte zeigt unmittelbar die tatsächliche
 Ziehzahl. Belege in `draw-run-alternatives-chronicle.test.ts`,
 `chronicle-maintenance-payment.test.tsx`, `chronicle-choice-progress.test.tsx`,
 `maintenance-window-state-chronicle.test.ts` und `maintenance-window-chronicle.test.ts`.
-- **12.9c.5b.6 offen** · Den Tonpfad in `useActionCueEvents.ts` vom
-zweiten Ereignisformatter lösen. Tatsächliche Ziehungen, aufeinanderfolgende
-Entscheidungen sowie Bestätigung und eigenes Echo abgleichen. Die übrigen
-direkten Wahlpfade verwenden in `projection.ts` noch `prepareEvent` und
-`describeChoice`. Die Erkennung der öffentlichen Ergebnisse schrittweise
-bei der jeweiligen Familie bündeln und auch den Effektfilter prüfen.
+- **12.9c.5b.6** · `deriveEventPresentation` entscheidet für jede
+bestätigte Aktion über Hinweis und primären Ton. `useActionCueEvents`
+verwendet die Auswertung desselben Ereignisses auch bei ausgeblendetem
+Hinweis. Bereits lokal vertonte Aktionen erzeugen kein zweites Echo.
+Schaden und eigenständige Ressourceneffekte behalten ihren Tonpfad.
+Belege in `action-cues.test.ts` und `action-cue-history.test.ts`.
+- **12.9c.5b.7 offen** · Die übrigen direkten Wahlpfade verwenden in
+`projection.ts` noch `prepareEvent` und `describeChoice`. Die Erkennung
+der öffentlichen Ergebnisse schrittweise bei der jeweiligen Familie
+bündeln und auch den Effektfilter prüfen.
 
 ## Zuordnung der aufgelösten Effekte
 

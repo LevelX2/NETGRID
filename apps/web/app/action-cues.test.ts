@@ -1,5 +1,5 @@
 import { poolPump } from "../test-utils/chronicle-pump";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createTranslator } from "use-intl/core";
 import deMessages from "../messages/de.json";
 import enMessages from "../messages/en.json";
@@ -12,7 +12,6 @@ import {
   actionSoundCountForAction,
   actionSoundForActionType,
   coalesceActionCues,
-  confirmedActionFeedback,
   deriveEventPresentation,
   dismissDamageImpact,
   cueHasHiddenLeak,
@@ -25,7 +24,6 @@ import {
 } from "./action-cues";
 import { actionCueAfterAiAdvanceRequest } from "./access-presentation";
 import {
-  formatChronicleEvent,
   chronicleActionUseByEventId,
   type ChronicleTranslate,
 } from "./chronicle";
@@ -653,16 +651,22 @@ describe("deriveOpponentActionCues", () => {
       viewerSide: "runner" as const, playerView: view("runner"),
       ...(translate ? { translate } : {}),
     };
-    for (const result of [hidden, paid]) {
-      const item = formatChronicleEvent(result, "runner", {
-        cardPresentationsById: TEST_CARD_PRESENTATIONS, ...(translate ? { translate } : {}),
-      });
-      expect(confirmedActionFeedback(result, item).sound).toBe(result === paid ? "choice" : undefined);
+    for (const actionCuesEnabled of [false, true]) {
+      const localized = translate && vi.fn(translate);
+      const shown = deriveEventPresentation({
+        ...input, ...(localized ? { translate: localized } : {}), events: [hidden, paid], contextByEventId: {
+          [hidden.eventId]: { cardPresentationsById: TEST_CARD_PRESENTATIONS },
+          [paid.eventId]: { cardPresentationsById: TEST_CARD_PRESENTATIONS },
+        },
+      }, { matchEnded: false, actionCuesEnabled });
+      expect(shown.cues).toMatchObject(actionCuesEnabled ? [{
+        eventId: 117, sound: "choice", title: expect.stringContaining("Doppelganger Antibody"),
+      }] : []);
+      localized?.mockClear();
+      expect(shown.actionSound(hidden)).toBeUndefined();
+      expect(shown.actionSound(paid)).toEqual(actionCuesEnabled ? undefined : { sound: "choice", soundCount: 1 });
+      if (localized && actionCuesEnabled) expect(localized).not.toHaveBeenCalled();
     }
-    expect(deriveOpponentActionCues({ ...input, events: [hidden] })).toEqual([]);
-    expect(deriveOpponentActionCues({ ...input, events: [paid] })).toMatchObject([{
-      eventId: 117, sound: "choice", title: expect.stringContaining("Doppelganger Antibody"),
-    }]);
   });
 
   it("shows access-effect damage cues for both players", () => {
@@ -1923,6 +1927,14 @@ describe("deriveOpponentActionCues", () => {
     });
     expect(ownCues).toHaveLength(1);
     expect(ownCues[0]?.sound).toBeUndefined();
+    for (const locallyPlayed of [true, false]) {
+      const primary = deriveEventPresentation({
+        viewerSide: "corp", playerView: view("corp"), events,
+        locallySoundedEventIds: new Set(locallyPlayed ? [147] : []),
+      }, { matchEnded: false, actionCuesEnabled: true });
+      expect(primary.cues).toEqual([]);
+      expect(primary.actionSound(events[0]!)).toEqual(locallyPlayed ? undefined : { sound: "advance", soundCount: 1 });
+    }
   });
 
   it("covers non-card system sounds without leaking hidden details", () => {
