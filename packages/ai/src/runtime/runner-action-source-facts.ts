@@ -65,6 +65,24 @@ export function runnerInstallSourceInstanceId(
     : undefined;
 }
 
+/** Optional trash is redundant only beside the same direct install variant. */
+export function sameRunnerInstallVariant(
+  action: LegalAction,
+  other: LegalAction | undefined,
+): boolean {
+  return (
+    other !== undefined &&
+    action.type === "install_card" &&
+    other.type === "install_card" &&
+    action.source === other.source &&
+    action.payload?.cardId === other.payload?.cardId &&
+    action.payload?.selectedSubtype === other.payload?.selectedSubtype &&
+    action.payload?.hostOnCardId === other.payload?.hostOnCardId &&
+    action.payload?.hostCardId === other.payload?.hostCardId &&
+    other.payload?.runnerProgramTrashBeforeInstall !== true
+  );
+}
+
 /** Installation target identity is distinct from an event/grant source. */
 export function runnerInstallTargetDefinitionId(
   input: AiDecisionInput,

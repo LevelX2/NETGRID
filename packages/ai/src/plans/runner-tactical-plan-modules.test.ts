@@ -1606,6 +1606,10 @@ function context(
       legalActions: candidates.map((value) => ({
         actionId: value.actionId,
         type: value.actionType,
+        source: value.sourceCardInstanceId ?? value.sourceKind,
+        side: value.actorSide,
+        timingPoint: "runner_action.main",
+        expiresAtStateVersion: value.stateVersion,
       })),
       playerView: { stateVersion: 10, timingPoint: "runner_action.main" },
     } as unknown as AiDecisionInput,

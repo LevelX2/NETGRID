@@ -29,6 +29,7 @@ import { type AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import { rolesForDeckDoctrineCard } from "../../deck-doctrine-card-roles";
 import { planInstanceIdForProposal } from "../../plans/plan-instance";
+import { currentLegalActionsById } from "../../actions/current-legal-action";
 import { runnerCandidateSourceDefinitionId } from "../../runtime/runner-action-source-facts";
 
 import { runnerInstallDefinitionCoversCoverageGap } from "../rig-coverage/coverage-plan-module";
@@ -222,8 +223,48 @@ export function buildRunnerCardDevelopmentSignals({
       )
       .map((a) => a.actionId),
   );
+  const actions = currentLegalActionsById(input);
+  const delegatedInstalls = new Set([
+    ...specialistOwnedActionIds,
+    ...coverageOwnedActionIds,
+    ...coverageGaps.flatMap((gap) => gap.reserveRejectedInstallActionIds ?? []),
+  ]);
   const handCardDevelopments: RunnerPlanDomain["developments"] =
-    handDevelopment.flatMap((evaluation): RunnerPlanDomain["developments"] => {
+    handDevelopment.flatMap((original): RunnerPlanDomain["developments"] => {
+      // The card evaluation has one representative. Only its concrete subtype
+      // is delegated to Coverage. Other direct modes can have their own use.
+      let evaluation = original;
+      const representative =
+        original.legalActionId && actions.get(original.legalActionId);
+      if (
+        representative &&
+        representative.type === "install_card" &&
+        typeof representative.payload?.selectedSubtype === "string" &&
+        !original.hostedBreakerDevelopment?.admitted &&
+        delegatedInstalls.has(representative.actionId)
+      ) {
+        const independent = candidates.find((candidate) => {
+          if (
+            candidate.sourceCardInstanceId !== original.cardInstanceId ||
+            candidate.sourceDefinitionId !== original.definitionId ||
+            candidate.semanticActionType !== "install.card" ||
+            delegatedInstalls.has(candidate.actionId)
+          )
+            return false;
+          const variant = actions.get(candidate.actionId);
+          return (
+            variant?.type === "install_card" &&
+            variant.source === representative.source &&
+            typeof variant.payload?.selectedSubtype === "string" &&
+            variant.payload.runnerProgramTrashBeforeInstall !== true &&
+            variant.payload.hostOnCardId ===
+              representative.payload?.hostOnCardId &&
+            variant.payload.hostCardId === representative.payload?.hostCardId
+          );
+        });
+        if (!independent) return [];
+        evaluation = { ...original, legalActionId: independent.actionId };
+      }
       const runStrengthStock = assessRunStrengthStock(
         input,
         evaluation,
@@ -312,7 +353,7 @@ export function buildRunnerCardDevelopmentSignals({
       }
       if (
         recurringEconomy.some(
-          (signal) => signal.definitionId === evaluation.definitionId,
+          (signal) => signal.commitmentId === evaluation.cardInstanceId,
         )
       ) {
         return [];
@@ -423,7 +464,7 @@ export function buildRunnerCardDevelopmentSignals({
                 entry.actionType !== candidate.actionType ||
                 entry.semanticActionType !== candidate.semanticActionType ||
                 unpoweredStrengthActions.has(entry.actionId) ||
-                coverageOwnedActionIds.has(entry.actionId)
+                delegatedInstalls.has(entry.actionId)
               ) {
                 return false;
               }

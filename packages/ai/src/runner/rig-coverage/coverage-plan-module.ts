@@ -3,6 +3,7 @@ import { runnerFundingRouteCandidateIsMaterializable } from "../../plans/runner-
 import { currentMaintenanceFundingPreparations } from "../../actions/runner-normal-maintenance-preparation-facts";
 import {
   runnerInstallSourceInstanceId,
+  sameRunnerInstallVariant,
   runnerInstallTargetDefinitionId,
 } from "../../runtime/runner-action-source-facts";
 import {
@@ -452,12 +453,7 @@ function coverageInstallCandidates(
         (other) =>
           other.source === source &&
           source !== undefined &&
-          other.action.payload?.runnerProgramTrashBeforeInstall !== true &&
-          other.action.payload?.selectedSubtype ===
-            action.payload?.selectedSubtype &&
-          other.action.payload?.hostOnCardId === action.payload?.hostOnCardId &&
-          other.action.payload?.hostCardId === action.payload?.hostCardId &&
-          other.action.type === action.type,
+          sameRunnerInstallVariant(action, other.action),
       )
     )
       return [];

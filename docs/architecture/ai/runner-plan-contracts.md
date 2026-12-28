@@ -2969,6 +2969,12 @@ Quellbindung, unveränderte Action/Ownership und exakte Optionszahlen.
 
 ## 5. `runner.develop_board_and_hand`
 
+Bei einer Installation mit wählbarem Untertyp bindet Coverage nur die
+passende native Variante. Die Handentwicklung prüft die übrigen zulässigen
+Untertypen derselben Karte unabhängig von der Angebotsreihenfolge.
+Eine direkte Installation ersetzt den freiwilligen Programmabwurf nur
+bei gleicher Karte, gleichem Untertyp und gleichem Host.
+
 `hand-development/run-access-installation.ts` bewertet eingeschränkte
 Brechercreditquellen und Cyberpunk-Crew als Vorbereitung eines aktuell
 angebotenen Zugriffs. Voraussetzung ist die vollständige, versionsgebundene
