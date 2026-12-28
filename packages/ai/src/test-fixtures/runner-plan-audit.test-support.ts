@@ -50,8 +50,11 @@ export function nativeRunnerAuditState() {
   expect(validateGameState(state).ok).toBe(true);
   return state;
 }
-export function nativeRunnerAuditFrame(state = nativeRunnerAuditState(), deck = auditRunnerDeck) {
-  const input = buildAiDecisionInput(state, "runner", {
+export function nativeRunnerAuditInput(
+  state: GameState,
+  deck = auditRunnerDeck,
+) {
+  return buildAiDecisionInput(state, "runner", {
     ownDeckSnapshot: {
       side: "runner",
       deckSnapshotId: "runner-plan-audit",
@@ -61,6 +64,12 @@ export function nativeRunnerAuditFrame(state = nativeRunnerAuditState(), deck = 
       })),
     },
   });
+}
+export function nativeRunnerAuditFrame(
+  state = nativeRunnerAuditState(),
+  deck = auditRunnerDeck,
+) {
+  const input = nativeRunnerAuditInput(state, deck);
   const actionCandidates = buildActionSemanticCandidates({
     legalActions: input.legalActions,
     observerSide: "runner",

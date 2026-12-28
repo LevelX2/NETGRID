@@ -1,19 +1,16 @@
 import { RealEngineFixtureBuilder } from "../../evaluation/real-engine-fixture-builder";
+import { applyNativeAuditAction as execute } from "../../test-fixtures/runner-plan-audit.test-support";
 import { buildAiDecisionInputDto } from "../../input-dto";
 import { afterEach, expect, it } from "vitest";
 import {
-  applyAction,
   createGameAfterSetup,
   getLegalActions,
-  hashState,
-  replayEvents,
   validateGameState,
 } from "@netgrid/engine";
 import type {
   AiDecisionInput,
   DeckDefinition,
   GameState,
-  LegalAction,
 } from "@netgrid/shared";
 import {
   moveRunnerCardCopyToGrip,
@@ -38,26 +35,6 @@ afterEach(() => {
   for (const id of matches) releaseAiMatchRuntime(id);
   matches.clear();
 });
-
-function execute(state: GameState, action: LegalAction): GameState {
-  expect(action).toBeDefined();
-  const result = applyAction(state, {
-    matchId: state.matchId,
-    side: action.side,
-    actionId: action.actionId,
-    clientKnownStateVersion: state.stateVersion,
-  });
-  expect(result.ok).toBe(true);
-  if (!result.ok) throw Error(result.error.message);
-  expect(validateGameState(result.state)).toEqual({ ok: true, errors: [] });
-  const replay = replayEvents(
-    state,
-    result.state.eventLog.slice(state.eventLog.length),
-  );
-  expect(replay.ok).toBe(true);
-  expect(replay.actualFinalStateHash).toBe(hashState(result.state));
-  return result.state;
-}
 
 function fixture(
   credits: number,
@@ -287,12 +264,14 @@ it.each([
         },
       },
     });
-    expect(plan.dispositions).toContainEqual(expect.objectContaining({
-      actionId: chosen === 1198 ? competitor.actionId : charity.actionId,
-      ownerModuleId: "runner.economy",
-      disposition: "explicitly_nonproductive",
-      evidenceCode: `runner_income_alternative_covered_by_reserve_head:${action.actionId}`,
-    }));
+    expect(plan.dispositions).toContainEqual(
+      expect.objectContaining({
+        actionId: chosen === 1198 ? competitor.actionId : charity.actionId,
+        ownerModuleId: "runner.economy",
+        disposition: "explicitly_nonproductive",
+        evidenceCode: `runner_income_alternative_covered_by_reserve_head:${action.actionId}`,
+      }),
+    );
     expect(plan.route).toMatchObject({
       actionId: action.actionId,
       stateVersion: f.state.stateVersion,
@@ -305,9 +284,9 @@ it.each([
   },
 );
 
-it("keeps equally productive income copies under the same finite reserve instead of reopening acute development", () => {
+it("groups interchangeable income copies for one decision and leaves the other copy playable", () => {
   const f = fixture(3, 309);
-  const { input } = inspect(f);
+  const input = f.input();
   const alternatives = input.legalActions.filter(
     (action) =>
       action.type === "play_event" &&
@@ -332,15 +311,31 @@ it("keeps equally productive income copies under the same finite reserve instead
   const other = alternatives.find(
     (entry) => entry.actionId !== action.actionId,
   )!;
-  expect(plan.dispositions).toContainEqual(expect.objectContaining({
-    actionId: other.actionId,
-    ownerModuleId: "runner.economy",
-    disposition: "explicitly_nonproductive",
-    evidenceCode: `runner_income_alternative_covered_by_reserve_head:${action.actionId}`,
-  }));
+  expect(plan.dispositions).toContainEqual(
+    expect.objectContaining({
+      actionId: other.actionId,
+      ownerModuleId: "runner.economy",
+      disposition: "explicitly_nonproductive",
+      evidenceCode: `runner_income_alternative_covered_by_reserve_head:${action.actionId}`,
+    }),
+  );
   const after = execute(f.state, action);
   expect(after.runner).toMatchObject({ credits: 6, clicks: 1 });
   expect(after.runner.grip).toContain(other.source);
+  expect(after.runner.heap.filter((id) => id === action.source)).toHaveLength(
+    1,
+  );
+  const remaining = getLegalActions(after, "runner").filter(
+    (a) =>
+      a.type === "play_event" &&
+      [other.source, action.source].includes(a.source),
+  );
+  expect(remaining.map((a) => a.source)).toEqual([other.source]);
+  const spent = execute(after, remaining[0]!);
+  expect(spent.runner).toMatchObject({ credits: 9, clicks: 0 });
+  for (const id of [action.source, other.source]) {
+    expect(spent.runner.heap.filter((card) => card === id)).toHaveLength(1);
+  }
 });
 
 it("does not equate an independent draw benefit with a weaker pure-income alternative", () => {
@@ -371,6 +366,23 @@ it("does not equate an independent draw benefit with a weaker pure-income altern
           ?.actionId,
     ),
   ).toBe(true);
+  const planning =
+    chooseAiAction(input).decisionDebug!.planFirstDecision!.turnPlanning!;
+  for (const [offer, owner] of [
+    [selected, "runner.economy"],
+    [drawIncome, "runner.develop_board_and_hand"],
+  ] as const) {
+    const heads = planning.heads.filter(
+      (head) => head.actionId === offer.actionId,
+    );
+    expect(heads.map((head) => head.moduleId)).toEqual([owner]);
+    expect(planning.consideredLines).toContainEqual(
+      expect.objectContaining({
+        firstActionId: offer.actionId,
+        rootPlanInstanceId: heads[0]!.rootPlanInstanceId,
+      }),
+    );
+  }
   // Controlled native continuation verifies the collateral that prevents equivalence.
   const after = execute(f.state, drawIncome);
   expect(after.runner).toMatchObject({ credits: 5, clicks: 1 });
@@ -444,73 +456,75 @@ it("requires a current bound reserve head and preserves an independently owned a
   ).toEqual([]);
 });
 
-it("rejects missing, stale or mismatched formula quotes rather than reusing a fixed payout", () => {
+it("rejects a missing quote or a payout that disagrees with the current offer", () => {
   const f = fixture(2);
-  const { input } = inspect(f);
+  const input = f.input();
   const action = input.legalActions.find(
     (a) => a.type === "play_event" && a.source === f.source,
   )!;
-  const missing = structuredClone(action);
+  expect(currentRunnerDrawTaxQuote(input, action)).toMatchObject({
+    complete: true,
+    projectedCreditsGained: 6,
+  });
+  const missing = { ...action };
   delete missing.runnerDrawTaxQuote;
   expect(() => currentRunnerDrawTaxQuote(input, missing)).toThrow(
     PlanResolutionFailure,
   );
-  const mismatched = structuredClone(action);
-  mismatched.payload!.gainCreditsAmount = 2;
-  expect(() => currentRunnerDrawTaxQuote(input, mismatched)).toThrow(
+  const mismatch = {
+    ...action,
+    payload: { ...action.payload, gainCreditsAmount: 2 },
+  };
+  expect(() => currentRunnerDrawTaxQuote(input, mismatch)).toThrow(
     PlanResolutionFailure,
   );
-  const funded = execute(
+});
+
+it("rejects the stale six-credit quote after gaining one credit and replans for three over two", () => {
+  const f = fixture(2);
+  const input = f.input();
+  const first = chooseAiAction(input);
+  expect(first).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
+  const retained = input.legalActions.find(
+    (a) => a.actionId === first.actionId,
+  )!;
+  expect(retained.source).toBe(f.source);
+  expect(currentRunnerDrawTaxQuote(input, retained)).toMatchObject({
+    complete: true,
+    projectedCreditsGained: 6,
+  });
+
+  // Deliberately take the basic credit, then replan with the existing portfolio.
+  const changed = execute(
     f.state,
-    getLegalActions(f.state, "runner").find((a) => a.type === "gain_credit")!,
+    input.legalActions.find((a) => a.type === "gain_credit")!,
   );
-  expect(() => currentRunnerDrawTaxQuote(f.input(funded), action)).toThrow(
+  expect(changed.runner).toMatchObject({ credits: 3, clicks: 1 });
+  const current = f.input(changed);
+  expect(() => currentRunnerDrawTaxQuote(current, retained)).toThrow(
     PlanResolutionFailure,
   );
-  const fresh = f
-    .input(funded)
-    .legalActions.find(
-      (a) => a.type === "play_event" && a.source === f.source,
-    )!;
-  expect(currentRunnerDrawTaxQuote(f.input(funded), fresh)).toMatchObject({
+  const fresh = current.legalActions.find(
+    (a) => a.type === "play_event" && a.source === f.source,
+  )!;
+  expect(currentRunnerDrawTaxQuote(current, fresh)).toMatchObject({
     complete: true,
     creditsBeforeAction: 3,
     projectedCreditsGained: 2,
   });
-});
-
-it("replans a retained income choice after a native predecessor changes the current branch", () => {
-  const f = fixture(2);
-  const firstInput = f.input();
-  const first = chooseAiAction(firstInput);
-  expect(first).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
-  expect(
-    firstInput.legalActions.find((action) => action.actionId === first.actionId)
-      ?.source,
-  ).toBe(f.source);
-  const changed = execute(
-    f.state,
-    getLegalActions(f.state, "runner").find(
-      (action) => action.type === "gain_credit",
-    )!,
-  );
-  const current = f.input(changed);
-  expect(
-    current.legalActions.find(
-      (action) => action.type === "play_event" && action.source === f.source,
-    )?.payload?.gainCreditsAmount,
-  ).toBe(2);
   const decision = chooseAiAction(current);
   expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
   const chosen = current.legalActions.find(
-    (action) => action.actionId === decision.actionId,
+    (a) => a.actionId === decision.actionId,
   )!;
   expect(chosen).toMatchObject({ type: "play_event", source: f.competitor });
-  expect(
-    decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
-  ).toBe("runner.economy");
+  expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
+    selectedPlan: { moduleId: "runner.economy" },
+    route: { actionId: chosen.actionId, stateVersion: changed.stateVersion },
+  });
   const after = execute(changed, chosen);
   expect(after.runner).toMatchObject({ credits: 6, clicks: 0 });
+  expect(after.runner.grip).toContain(retained.source);
 });
 
 it.each([1, 4])(
@@ -548,9 +562,13 @@ it.each([1, 4])(
   },
 );
 
-it.each([true, false])(
-  "compares grip income with a separately granted top event, variable payout in heap=%s",
-  (variableInHeap) => {
+it.each([
+  { variableInHeap: true, handSize: 4 },
+  { variableInHeap: false, handSize: 4 },
+  { variableInHeap: true, handSize: 3 },
+])(
+  "respects the last-click hand floor with $handSize cards and variable payout in heap=$variableInHeap",
+  ({ variableInHeap, handSize }) => {
     const f = fixture(3, 1300);
     const { state } = f;
     RealEngineFixtureBuilder.forState(state).withRunnerResourceInstalled(1300);
@@ -560,34 +578,55 @@ it.each([true, false])(
     state.runner.heap.push(top);
     state.cardInstances[top]!.zone = { side: "runner", zone: "heap" };
     state.cardInstances[top]!.faceup = true;
-    const spare = state.runner.stack.shift()!;
-    state.runner.grip.push(spare);
-    state.cardInstances[spare]!.zone = { side: "runner", zone: "grip" };
+    if (handSize === 4) {
+      const spare = state.runner.stack.shift()!;
+      state.runner.grip.push(spare);
+      state.cardInstances[spare]!.zone = { side: "runner", zone: "grip" };
+    }
+    expect(state.runner.grip).toHaveLength(handSize);
     state.runner.clicks = 1;
     expect(validateGameState(state).ok).toBe(true);
     const raw = f.input();
     const input = { ...raw, ...buildAiDecisionInputDto(raw) };
     const decision = chooseAiAction(input);
     const planning = decision.decisionDebug!.planFirstDecision!.turnPlanning!;
+    if (handSize === 3) {
+      const chosen = input.legalActions.find(
+        (a) => a.actionId === decision.actionId,
+      )!;
+      expect(chosen).toMatchObject({ type: "play_event", source: top });
+    }
     for (const id of [top, hand]) {
       const offer = input.legalActions.find(
         (a) => a.type === "play_event" && a.source === id,
       )!;
-      expect(planning.consideredLines!.some(
-        (line) => line.firstActionId === offer.actionId,
-      )).toBe(true);
+      expect(offer).toBeDefined();
+      const admitted = id === top || handSize > 3;
+      const heads = planning.heads.filter((h) => h.actionId === offer.actionId);
+      expect(heads).toHaveLength(admitted ? 1 : 0);
+      expect(
+        planning.consideredLines!.some(
+          (line) => line.firstActionId === offer.actionId,
+        ),
+      ).toBe(admitted);
       const after = execute(state, offer);
       expect(after.runner.credits).toBe(id === f.source ? 5 : 6);
-      expect(after.runner.grip).toHaveLength(id === top ? 4 : 3);
+      expect(after.runner.grip).toHaveLength(
+        id === top ? handSize : handSize - 1,
+      );
+      expect(after.runner.clicks).toBe(0);
       expect(after.runner.heap.includes(top)).toBe(id !== top);
       if (id === top && variableInHeap) {
         expect(currentRunnerDrawTaxQuote(input, offer)).toMatchObject({
-          complete: true, projectedCreditsGained: 2,
+          complete: true,
+          projectedCreditsGained: 2,
         });
-        expect(() => currentRunnerDrawTaxQuote(input, {
-          ...offer,
-          payload: { ...offer.payload, runnerHeapTopPlayGrantSourceId: hand },
-        })).toThrow(PlanResolutionFailure);
+        expect(() =>
+          currentRunnerDrawTaxQuote(input, {
+            ...offer,
+            payload: { ...offer.payload, runnerHeapTopPlayGrantSourceId: hand },
+          }),
+        ).toThrow(PlanResolutionFailure);
       }
     }
   },
