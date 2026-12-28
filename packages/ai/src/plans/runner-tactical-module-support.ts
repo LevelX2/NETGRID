@@ -1,3 +1,5 @@
+import type { LegalAction } from "@netgrid/shared";
+import { currentLegalActionsById } from "../actions/current-legal-action";
 import { type RunnerCorePlanDomain } from "./runner-core-plan-contracts";
 import type {
   GuaranteeLevel,
@@ -292,9 +294,49 @@ export function exactRunnerParentSupportResourceGaps(
   ];
 }
 
+/** A bound action can initiate a run without a simple server payload.
+ * Any explicit destination must agree with the route, except for preparatory steps. */
+export function matchesRunnerRoute(
+  action: LegalAction | undefined,
+  candidate: PlanSchedulerContext["actionCandidates"][number],
+  serverId?: string,
+): boolean {
+  const projection = candidate.runProjectionSummary?.serverId;
+  return (
+    !!action &&
+    action.side === "runner" &&
+    candidate.actorSide === action.side &&
+    candidate.actionType === action.type &&
+    candidate.stateVersion === action.expiresAtStateVersion &&
+    (candidate.sourceCardInstanceId === undefined ||
+      candidate.sourceCardInstanceId === action.source) &&
+    (serverId === undefined ||
+      ((projection === undefined || projection === serverId) &&
+        (action.payload?.serverId === undefined ||
+          action.payload.serverId === serverId)))
+  );
+}
+
+export function runnerPreparationCandidates(
+  context: PlanSchedulerContext,
+  actionIds: readonly string[] | undefined,
+  stepValue: number,
+) {
+  if (!actionIds?.length) return [];
+  const actions = currentLegalActionsById(context.input);
+  return runnerTacticalAvailableCandidates(context)
+    .filter(
+      (candidate) =>
+        actionIds.includes(candidate.actionId) &&
+        matchesRunnerRoute(actions.get(candidate.actionId), candidate),
+    )
+    .map((candidate) => ({ candidate, stepValue }));
+}
+
 export function runnerTacticalAvailableCandidates(
   context: PlanSchedulerContext,
 ) {
+  if (!context.actionDispositions?.length) return context.actionCandidates;
   return context.actionCandidates.filter(
     (candidate) =>
       !context.actionDispositions?.some(

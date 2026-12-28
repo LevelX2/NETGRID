@@ -1,3 +1,4 @@
+import { currentLegalActionsById } from "../../actions/current-legal-action";
 import { prepareHardwareTrashRun } from "./prepare-hardware-trash-run";
 import type { AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -14,6 +15,8 @@ import {
   runnerTacticalAssessment as assessment,
   domain,
   exactRunnerParentSupportResourceGaps,
+  matchesRunnerRoute,
+  runnerPreparationCandidates,
   runnerTacticalAvailableCandidates,
   runnerTacticalProposal as proposal,
   state,
@@ -86,10 +89,7 @@ export function centralPressureModule(): PlanModule {
             signal.marginalValue > 0,
           signal.evidenceCode,
           undefined,
-          signal.routePreparation === "develop_payoff" ||
-            signal.routePreparation === "convert_accumulated_pressure" ||
-            signal.routePreparation === "targeted_bypass" ||
-            signal.routePreparation === "targeted_ice_trash"
+          isPressurePreparation(signal)
             ? {
                 phase: "develop_payoff",
                 blockerCode: "central_pressure_payoff_route_unavailable",
@@ -138,10 +138,12 @@ export function centralPressureModule(): PlanModule {
             ) && runnerVisibleArchivesWinningRun(context.input, target),
         ) ||
           (current.signal.routePreparation === "develop_payoff" &&
-            prepareHardwareTrashRun(context.input, runnerTacticalAvailableCandidates(context))
-              ?.preparationActionIds?.some((id) =>
-                candidates.some(({ candidate }) => candidate.actionId === id),
-              )));
+            prepareHardwareTrashRun(
+              context.input,
+              runnerTacticalAvailableCandidates(context),
+            )?.preparationActionIds?.some((id) =>
+              candidates.some(({ candidate }) => candidate.actionId === id),
+            )));
       const result = assessment(
         instance,
         priority,
@@ -176,11 +178,7 @@ export function centralPressureModule(): PlanModule {
           stepId: `${instance.instanceId}:pressure:${current.signal.serverId}`,
           capability: {
             capabilityId:
-              (current.signal.routePreparation === "develop_payoff" ||
-                current.signal.routePreparation ===
-                  "convert_accumulated_pressure" ||
-                current.signal.routePreparation === "targeted_bypass" ||
-                current.signal.routePreparation === "targeted_ice_trash") &&
+              isPressurePreparation(current.signal) &&
               current.signal.sourceDefinitionIds?.[0]
                 ? current.signal.routePreparation ===
                   "convert_accumulated_pressure"
@@ -312,28 +310,28 @@ export function runnerCentralPressureRunTracePurpose(
   return "Execute credit-denial pressure on hq.";
 }
 
+function isPressurePreparation(signal: RunnerPressureSignal) {
+  return (
+    signal.routePreparation !== undefined &&
+    signal.routePreparation !== "release_run_lock"
+  );
+}
+
 function pressureCandidates(
   context: PlanSchedulerContext,
   signal: RunnerPressureSignal,
 ): PlanMaterialization["candidates"] {
-  const availableCandidates = runnerTacticalAvailableCandidates(context);
-  if (
-    signal.routePreparation === "develop_payoff" ||
-    signal.routePreparation === "convert_accumulated_pressure" ||
-    signal.routePreparation === "targeted_bypass" ||
-    signal.routePreparation === "targeted_ice_trash"
-  ) {
-    const preparationActionIds = new Set(signal.preparationActionIds ?? []);
-    return availableCandidates
-      .filter((candidate) => preparationActionIds.has(candidate.actionId))
-      .map((candidate) => ({
-        candidate,
-        stepValue: signal.marginalValue,
-      }));
+  if (isPressurePreparation(signal)) {
+    return runnerPreparationCandidates(
+      context,
+      signal.preparationActionIds,
+      signal.marginalValue,
+    );
   }
+  if (!signal.reachable || signal.marginalValue <= 0) return [];
   return runnerCentralPressureRunCandidates(
     context.input,
-    availableCandidates,
+    runnerTacticalAvailableCandidates(context),
     signal,
     domain(context).runTargetEvaluations,
   );
@@ -347,17 +345,16 @@ export function runnerCentralPressureRunCandidates(
   signal: RunnerPressureSignal,
   runTargets?: readonly RunnerRunTargetEvaluation[],
 ): PlanMaterialization["candidates"] {
-  const exactDifferentialPayoffActionIds = new Set(
-    signal.runActionDifferentialPayoffIds ?? [],
-  );
-  const boundRunActionIds =
-    signal.runActionIds === undefined
+  if (!signal.reachable || signal.marginalValue <= 0) return [];
+  const actions = currentLegalActionsById(input);
+  const target =
+    signal.routePreparation === "release_run_lock"
       ? undefined
-      : new Set(signal.runActionIds);
+      : signal.serverId;
   const runCandidates = actionCandidates.filter(
     (candidate) =>
-      (boundRunActionIds
-        ? boundRunActionIds.has(candidate.actionId)
+      (signal.runActionIds
+        ? signal.runActionIds.includes(candidate.actionId)
         : (candidate.semanticActionType === "run.start" &&
             candidate.runProjectionSummary?.serverId === signal.serverId) ||
           (candidate.semanticActionType === "play.runner_event" &&
@@ -367,8 +364,7 @@ export function runnerCentralPressureRunCandidates(
               candidate.sourceDefinitionId,
             ))) &&
       (signal.runActionExclusions?.[candidate.actionId]?.length ?? 0) === 0 &&
-      signal.reachable &&
-      signal.marginalValue > 0,
+      matchesRunnerRoute(actions.get(candidate.actionId), candidate, target),
   );
   const directRunAvailable = runCandidates.some(
     (candidate) => candidate.semanticActionType === "run.start",
@@ -388,7 +384,7 @@ export function runnerCentralPressureRunCandidates(
       event &&
       directRunAvailable &&
       !differentialPayoff &&
-      !exactDifferentialPayoffActionIds.has(candidate.actionId)
+      !signal.runActionDifferentialPayoffIds?.includes(candidate.actionId)
     )
       return [];
     return [
