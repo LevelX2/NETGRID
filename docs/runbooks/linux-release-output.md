@@ -1649,6 +1649,15 @@ sind keine Linux-Kandidaten. Prüfgrenzen bestehen auch auf der Staging-Seite:
 Der Dienst begrenzt das Entpacken einschließlich Prüfsummenkopie auf vier
 Minuten. Der manuelle Betreiberpfad bleibt unabhängig benutzbar.
 
+Der Spielserver fragt den Fortschritt der bestätigten Vorbereitung
+sekündlich ab. Für das Entpacken, den Bildbezug und die abschließende
+Prüfung sind zusammen höchstens 129 Minuten vorgesehen. Nach sechs
+Zeitüberschreitungen in Folge endet die Abfrage mit `update_prepare_timeout`.
+Die Vorbereitung kann im Updater weiterlaufen. Sobald der Planer genau
+das angeforderte Paket als vorbereitet bestätigt, zeigt die Administration
+es als bereit an. Der Spielserver wiederholt weder die Vorbereitung noch
+einen Terminauftrag. Nach einem Abbruch den Termin separat prüfen.
+
 Der Abruf nutzt die offiziellen GitHub-REST-Schnittstellen für
 [Releases](https://docs.github.com/en/rest/releases/releases),
 [Workflow-Läufe](https://docs.github.com/en/rest/actions/workflow-runs)
