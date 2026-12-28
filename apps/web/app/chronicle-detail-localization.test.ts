@@ -579,6 +579,37 @@ it.each([
   });
 });
 
+it.each(["rez", "pass"] as const)("publishes the actual pre-draw Corp %s decision without a hidden source", decision => {
+  const { state, draw } = runnerDrawPosition("hidden", false);
+  const option = draw.pendingChoice!.options.find(o => decision === "pass" ? o.id === "pass" : o.id.startsWith("rez_"))!;
+  const result = applyChoice(draw, "corp", option.id);
+  expect(result.runner.stack).toEqual(state.runner.stack.slice(1));
+  expect(result.corp.credits).toBe(draw.corp.credits - Number(decision === "rez"));
+  checkPublicSequence(state, [draw, result], ([open, event], view, locale, side) => {
+    expect(publicChronicleCardDefinitionIds(open!)).not.toContain(525);
+    const rez = event!.publicPayload.resolvedEffects?.filter(e => e.kind === "rez_card") ?? [];
+    expect(rez).toMatchObject(decision === "rez"
+      ? [{ side: "corp", visibility: "public", sourceDefinitionId: 525, cardDefinitionId: 525, paidCredits: 1 }]
+      : []);
+    if (decision === "pass") expect(publicChronicleCardDefinitionIds(event!)).not.toContain(525);
+    if (locale === "de")
+      expect(formatChronicleEffectItems(event!, side, view.cardPresentationsById)).toEqual(formatChronicleEffectItems(event!, side, view.cardPresentationsById, view.translate));
+    const subject = view.translate(side === "corp" ? "actor.you" : "actor.corp"), source = testCardTitle(525, locale);
+    const line = view.translate("event.cardRezzed", { subject, card: source });
+    for (const mode of ["simple", "medium", "full"] as const) {
+      const text = view.render([event!], mode);
+      expect(text.split(line)).toHaveLength(decision === "rez" ? 2 : 1);
+      expect(text.split(view.translate("details.rezPaid", { amount: 1 }))).toHaveLength(decision === "rez" ? 2 : 1);
+      if (decision === "pass") expect(text).not.toContain(source);
+      if (decision === "rez") {
+        const shown = formatChronicleEffectItems(event!, side, view.cardPresentationsById, view.translate);
+        expect(shown.find(item => item.cardDefinitionId === 525)?.chips).not.toContain(view.translate("effect.automatic"));
+      }
+    }
+    if (side !== "observer") expect(drawSounds(result, side, view)).toEqual([[1], [1]]);
+  });
+});
+
 function payDrawTaxes(draw: ReturnType<typeof runWithRig>) {
   const steps = [draw];
   let step = draw;

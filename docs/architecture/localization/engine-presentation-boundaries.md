@@ -1420,6 +1420,11 @@ Die bestätigte Ablage beim Ziehersatz nutzt in allen Aufrufen dieselbe
 Darstellung. Trash und Rücklage behalten ihre eigene Meldung, ohne
 die zuvor gezogenen Karten erneut als Ziehung zu zählen.
 
+Rezzen in einer Wahl veröffentlicht den vorhandenen Effekt `rez_card`
+mit öffentlicher Kartenquelle und tatsächlich bezahlten Kosten.
+Der Leser unterscheidet diese bewusste Auswahl von automatischem Rezzen.
+Ein Verzicht liefert keinen Rezbeleg und gibt keine verdeckte Quelle preis.
+
 Ein anschließender Tagvermeidungsdraw erhält den an die tatsächliche
 Ziehsequenz gebundenen Fortschritt, auch bei Steuern, Ziehersatz und
 verschachtelten Reaktionen. Nach Abschluss erzeugt er den gemeinsamen

@@ -1207,7 +1207,13 @@ den gemeinsamen Textpfad auch im deutschen Direktaufruf. Sechs native
 Gegenproben prüfen Trash und Stackanfang mit direkter, unterbrochener und
 kartengebundener Ziehung aus allen Sichten, in allen Modi und im Replay.
 Die zusätzliche Sondererkennung für Heap-Ablage in `projection.ts` entfällt.
-- **09a.6b.2c offen** · Rezzen, Verzicht und die sichtbare offene Ersatzwahl prüfen.
+- **09a.6b.2c.1** · Die tatsächliche Rezentscheidung vor einer Runner-Ziehung
+veröffentlicht den vorhandenen Effekt `rez_card`. Der gemeinsame Leser
+unterscheidet die bewusste Auswahl von automatischem Rezzen und zeigt die
+tatsächlichen Kosten. Bei Verzicht fehlt jeder öffentliche Rezbeleg und
+die verdeckte Quelle bleibt unbekannt. Native Proben prüfen beide Seiten,
+Zuschauer, DE/EN/FR, Replay, alle Detailmodi und die anschließende Ziehung.
+- **09a.6b.2c.2 offen** · Die sichtbare offene Ersatzwahl prüfen.
 - **09a.6c offen** · Getrennte Folgeaktionen bei Ressourcenkontrolle,
 Installation, Wartung und verschachtelten Ziehungen auf Doppelungen oder
 fehlende Ergebnisse prüfen.

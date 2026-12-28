@@ -1304,6 +1304,14 @@ export function createLifecycleRuntime(
       rezCostPaid: rezCost,
       corpCreditsAfter: state.corp.credits,
     };
+    const effects = (legalAction.resolvedEffects ??= []);
+    effects.push({
+      effectId: `choice_rez.${state.stateVersion + 1}.${effects.length}`,
+      kind: "rez_card", visibility: "public", side: "corp", reason: "choice",
+      paidCredits: rezCost,
+      sourceDefinitionId: definition.id, cardDefinitionId: definition.id,
+      sourceTitle: definition.title, cardTitle: definition.title,
+    });
     deps.executeCardImplementationLifecycleEffects(
       deps.cardImplementationRuntimeDeps,
       state,

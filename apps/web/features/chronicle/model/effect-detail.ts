@@ -848,6 +848,16 @@ export function chronicleEffectDetail(
       s("cardTitle") ??
       t("card.unknown");
     if (effect.kind === "rez_card") {
+      if (effect.reason === "choice") {
+        const paid = n("paidCredits");
+        if (!d("cardDefinitionId") || paid === undefined)
+          throw Error("chronicle_chosen_rez_result_missing");
+        return {
+          title: t("event.cardRezzed", { subject, card }) + " " + t("details.rezPaid", { amount: paid }),
+          importance: "important",
+          chips: base.actor ? [t("side." + base.actor)] : [],
+        };
+      }
       if (n("paidCredits") !== undefined) {
         if (!s("serverId")) throw Error("automatic_rez_fort_missing");
         return say("automaticRezPaid", {
