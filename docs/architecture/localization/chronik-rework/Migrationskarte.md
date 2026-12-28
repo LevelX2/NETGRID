@@ -1254,9 +1254,22 @@ fehlenden oder widersprüchlichen Pflichtdaten. Native Proben prüfen den
 unterbrochenen Zugang von einer und anschließend zwei Karten, den
 öffentlichen Abwurf, beide Spielersichten, Zuschauer und Replay in allen
 Sprachen und Detailmodi. Unausgewählte private Karten bleiben unbekannt.
-- **09a.6c.2 offen** · Weitere getrennte Folgeaktionen bei Ressourcenkontrolle
-mit Ziehersatz, Installation, Wartung und verschachtelten Ziehungen auf
-Doppelungen oder fehlende Ergebnisse prüfen.
+- **09a.6c.2** · Acht native Kombinationen verbinden den Abwurf einer alten
+oder frisch gezogenen Karte mit beiden Crash-Antworten und einer optionalen
+Korp-Gutschrift über Investment Firm. Jeder öffentliche Präfix wird gegen
+Replay und StateHash geprüft. Ziehmengen folgen der tatsächlichen
+Stackbewegung, eine Rücklage wird gesondert berücksichtigt. Der tatsächliche
+Abwurf, alle privaten Grenzen, die Entnahme des genau gewählten Ersatzes
+und die gebundene Frage bleiben in allen Sichten, Sprachen und Detailmodi
+erhalten. Weitere Korp-Antworten setzen die Ziehung fort, ohne doppelte
+Ergebnisse. Die privaten Auswahlgrößen von acht beziehungsweise sechs
+Optionen erscheinen nicht im öffentlichen Verlauf. Der Würfelbeleg nennt
+das Auslösen des Creditgewinns, ohne nach dessen Abschluss eine weiterhin
+offene Wahl zu behaupten. Den aktuellen Auswahlstatus führt ausschließlich
+der gemeinsame Gutschriftbeleg.
+- **09a.6c.3 offen** · Weitere getrennte Folgeaktionen bei Installation,
+Wartung und verschachtelten Ziehungen auf Doppelungen oder fehlende
+Ergebnisse prüfen.
 - **12.9c.5b.5** · `hasChoiceSummary` verbindet Wartungsfolgen,
 HQ-Auswahl, Neuordnung, Wertung mit Kartenwahl und Upgrade-Einbau mit der
 gemeinsamen Anzeige und Sichtbarkeitsprüfung. Der deutsche Direktaufruf

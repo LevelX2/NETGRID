@@ -17,7 +17,7 @@ export function resourceControlChronicleText(
     case "credit":
       return t("details.resourceControlCredit", { source, die, credits: effect.amount ?? 0 });
     case "credit_choice":
-      return t("details.resourceControlCreditChoice", { source, die });
+      return t("details.resourceControlCreditTriggered", { source, die });
     case "private_discard":
       return t("details.resourceControlPrivateDiscard", { source, die });
     case "none":

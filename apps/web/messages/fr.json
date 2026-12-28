@@ -5157,7 +5157,7 @@
       "localInstallDieAdvanced": "{source} : la nouvelle carte a reçu un marqueur avancement.",
       "localInstallDieDeclined": "{source} : le marqueur avancement a été refusé.",
       "resourceControlCredit": "{source} fait {die} : la Corpo gagne {credits} crédit(s).",
-      "resourceControlCreditChoice": "{source} fait {die} : le gain de crédit est en attente.",
+      "resourceControlCreditTriggered": "{source} fait {die} : un gain de crédits a été déclenché.",
       "resourceControlPrivateDiscard": "{source} fait {die} : le Runner doit défausser une carte.",
       "resourceControlNone": "{source} fait {die} : aucun effet.",
       "murphySafe": "Murphy fait {dice} : {target} reste installé.",

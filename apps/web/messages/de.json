@@ -5157,7 +5157,7 @@
       "localInstallDieAdvanced": "{source}: Die neue Karte erhielt einen Entwicklungsmarker.",
       "localInstallDieDeclined": "{source}: Der Entwicklungsmarker wurde abgelehnt.",
       "resourceControlCredit": "{source} würfelt eine {die}: Der Kon erhält {credits} Credit(s).",
-      "resourceControlCreditChoice": "{source} würfelt eine {die}: Der Credit-Gewinn ist noch offen.",
+      "resourceControlCreditTriggered": "{source} würfelt eine {die}: Ein Credit-Gewinn wurde ausgelöst.",
       "resourceControlPrivateDiscard": "{source} würfelt eine {die}: Der Runner muss eine Karte abwerfen.",
       "resourceControlNone": "{source} würfelt eine {die}: kein Effekt.",
       "murphySafe": "Murphy würfelt {dice}: {target} bleibt installiert.",

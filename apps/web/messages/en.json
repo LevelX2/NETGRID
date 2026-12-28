@@ -5157,7 +5157,7 @@
       "localInstallDieAdvanced": "{source}: added one advancement counter to the new card.",
       "localInstallDieDeclined": "{source}: declined the advancement counter.",
       "resourceControlCredit": "{source} rolls {die}: the Corp gains {credits} credit(s).",
-      "resourceControlCreditChoice": "{source} rolls {die}: a credit gain is pending.",
+      "resourceControlCreditTriggered": "{source} rolls {die}: a credit gain was triggered.",
       "resourceControlPrivateDiscard": "{source} rolls {die}: the Runner must discard one card.",
       "resourceControlNone": "{source} rolls {die}: no effect.",
       "murphySafe": "Murphy rolls {dice}: {target} remains installed.",

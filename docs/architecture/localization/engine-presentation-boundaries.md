@@ -1448,6 +1448,11 @@ oder eine widersprüchliche Menge scheitern sichtbar. Ressourcenkontrolle
 verwendet diesen Ergebnisweg und behält für ihren Würfel ausschließlich
 den Würfelbeleg. Auswahloptionen und nicht offengelegte Handkarten bleiben
 privat. Fortgesetzte Ziehungen behalten ihre tatsächlichen Teilmengen.
+Ein Würfelbeleg zur Creditverteilung beschreibt das Auslösen des Gewinns.
+Sein Text behauptet keinen aktuellen Offen-Status. Diesen führt der
+gemeinsame Gutschriftablauf und entfernt das Angebot erst bei belegtem
+Abschluss. Der Würfel und die tatsächlich bestätigten Beträge bleiben
+eigenständig erkennbar.
 
 Ein anschließender Tagvermeidungsdraw erhält den an die tatsächliche
 Ziehsequenz gebundenen Fortschritt, auch bei Steuern, Ziehersatz und
