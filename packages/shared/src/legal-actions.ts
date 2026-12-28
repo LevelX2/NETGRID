@@ -1,5 +1,8 @@
-import type { CompletionDrawPhase, CompletionDrawProfile } from "./completion-draw-receipt";
-import type { ChronicleFlowCursor } from "./chronicle-sequence";
+import type {
+  ChronicleFlowCursor,
+  CompletionDrawPhase,
+  CompletionDrawProfile,
+} from "./chronicle-sequence";
 import type { CardInstanceId, CardDefinitionId } from "./identifiers";
 import type { Side, ActionType, TimingPointId } from "./game-types";
 import type { ServerId } from "./server-ids";

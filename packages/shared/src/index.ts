@@ -247,12 +247,15 @@ export {
 export {
   readPublicChroniclePart,
   CHRONICLE_START_SLOTS,
+  COMPLETION_DRAW_PREFIXES,
+  type CompletionDrawPhase,
+  type CompletionDrawProfile,
   type ChronicleFlowCursor,
   type ChronicleSequenceStatus,
   type PublicChroniclePart,
   type ChronicleReceipt,
 } from "./chronicle-sequence";
-export { readCompletionDrawReceipt, COMPLETION_DRAW_PREFIXES, type CompletionDrawProfile, type CompletionDrawPhase } from "./completion-draw-receipt";
+export { readCompletionDrawReceipt } from "./completion-draw-receipt";
 export { chronicleReceiptPresentationRole } from "./chronicle-receipt";
 export { isValidDrawInstallReceipt, isValidCreditGainReceipt, isValidWithdrawalReceipt, isValidDrawReplacementReceipt, drawReplacementTrashEffect } from "./chronicle-receipt";
 export {

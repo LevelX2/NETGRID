@@ -1,6 +1,11 @@
-import type { CompletionDrawPhase, CompletionDrawProfile } from "./completion-draw-receipt";
 import type { Side } from "./game-types";
 import { isCardDefinitionId, type CardDefinitionId } from "./identifiers";
+
+export const COMPLETION_DRAW_PREFIXES = {
+  maintenance: "normalMaintenance", installation: "runnerInstallation",
+} as const;
+export type CompletionDrawProfile = keyof typeof COMPLETION_DRAW_PREFIXES;
+export type CompletionDrawPhase = "opened" | "result";
 
 /** Current producers open at most one Choice and one true draw/install parent per action. */
 export const CHRONICLE_START_SLOTS = { choice: 0, drawInstall: 1 } as const;
