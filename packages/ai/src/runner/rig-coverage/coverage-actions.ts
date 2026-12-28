@@ -1,9 +1,8 @@
-import { runnerInstallTargetDefinitionId } from "../../runtime/runner-action-source-facts";
 import { type AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import { rolesForDeckDoctrineCard } from "../../deck-doctrine-card-roles";
 import {
-  runnerInstallDefinitionCoversCoverageGap,
+  runnerCoverageInstallOffers,
   runnerCoverageAcquisitionPhase,
   runnerCoverageAcquisitionActionIds,
 } from "./coverage-plan-module";
@@ -27,34 +26,13 @@ export function runnerCoverageOwnedActionIds(
         );
       }
       return [
-        ...preparationActionIds,
         ...runnerAffordableCoverageSearchActionIds(input, candidates, gap),
-        ...candidates
-          .filter((candidate) => {
-            if (candidate.semanticActionType !== "install.card") return false;
-            if (
-              gap.installActionIds !== undefined &&
-              !gap.installActionIds.includes(candidate.actionId)
-            ) {
-              return false;
-            }
-            const targetDefinitionId = runnerInstallTargetDefinitionId(
-              input,
-              candidate,
-            );
-            return (
-              targetDefinitionId !== undefined &&
-              runnerInstallDefinitionCoversCoverageGap(
-                targetDefinitionId,
-                rolesForDeckDoctrineCard(targetDefinitionId),
-                gap.requiredRole,
-                input.legalActions.find(
-                  (action) => action.actionId === candidate.actionId,
-                )?.payload?.selectedSubtype,
-              )
-            );
-          })
-          .map((candidate) => candidate.actionId),
+        ...runnerCoverageInstallOffers(
+          input,
+          candidates,
+          gap,
+          rolesForDeckDoctrineCard,
+        ).map(({ candidate }) => candidate.actionId),
       ];
     }),
   );

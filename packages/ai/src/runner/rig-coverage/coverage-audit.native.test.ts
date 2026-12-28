@@ -71,6 +71,36 @@ it("does not inspect acquisition facts after the exact native coverage installat
   );
   expect(applied.runner.rig.programs).toContain(install.sourceCardInstanceId);
 });
+it.each(["version", "source", "absent"])(
+  "drops a stale coverage install for %s",
+  (fault) => {
+    const f = nativeRunnerAuditFrame();
+    const g = gap();
+    const install = f.actionCandidates.find(
+      (c) =>
+        c.sourceDefinitionId === 266 && c.semanticActionType === "install.card",
+    )!;
+    g.installActionIds = [install.actionId];
+    const native = f.input.legalActions.find(
+      (a) => a.actionId === install.actionId,
+    )!;
+    if (fault === "version") native.expiresAtStateVersion--;
+    if (fault === "source") native.source = "different-instance";
+    if (fault === "absent")
+      f.input.legalActions = f.input.legalActions.filter((a) => a !== native);
+    const r = auditMaterialization(
+      createRunnerCoverageModule(rolesForDeckDoctrineCard),
+      runnerAuditContext(f, { coverageGaps: [g] }),
+    );
+    expect(r.materialized.candidates).toHaveLength(0);
+    expect(
+      runnerCoverageOwnedActionIds(f.input, f.actionCandidates, [g]).has(
+        install.actionId,
+      ),
+    ).toBe(false);
+  },
+);
+
 it.each(["guaranteed", "conditional"] as const)(
   "admits only guaranteed immediate native coverage funding (%s)",
   (reliability) => {

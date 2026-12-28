@@ -30,7 +30,10 @@ import {
   runnerPlanDomain,
 } from "../../plans/runner-plan-module-support";
 import type { CoverageState } from "./coverage-types";
-import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
+import {
+  currentLegalActionsById,
+  actionMatchesCurrentDecision,
+} from "../../actions/current-legal-action";
 import { runnerAffordableCoverageSearchActionIds } from "./coverage-search-alternatives";
 import { currentRunnerBreakerRepairFacts } from "../../actions/maintenance-breaker-repair-facts";
 import { currentMaintenanceRepairEffectFacts } from "../../actions/maintenance-repair-effect-facts";
@@ -160,7 +163,6 @@ export function createRunnerCoverageModule(
           gap,
           rolesForDefinitionId,
         );
-        const funding = coverageFundingCandidates(context, gap);
         const phase = coveragePhase(
           context,
           gap,
@@ -168,15 +170,16 @@ export function createRunnerCoverageModule(
           preparations,
           installs,
         );
-        const draws = coverageAcquisitionCandidates(context, gap, phase);
         const routeExists =
-          preparations.length > 0 ||
-          installs.length > 0 ||
-          (phase === "fund_answer" && funding.length > 0) ||
-          draws.length > 0 ||
-          (phase === "fund_answer" &&
-            gap.bankFunding?.stateVersion ===
-              context.input.playerView.stateVersion);
+          phase === "prepare_coverage"
+            ? preparations.length > 0
+            : phase === "install_answer"
+              ? installs.length > 0
+              : phase === "fund_answer"
+                ? gap.bankFunding?.stateVersion ===
+                    context.input.playerView.stateVersion ||
+                  coverageFundingCandidates(context, gap).length > 0
+                : coverageAcquisitionCandidates(context, gap, phase).length > 0;
         return proposal({
           moduleId: "runner.rig_and_coverage",
           dedupeKey: gap.gapId,
@@ -427,70 +430,34 @@ function coverageInstallCandidates(
       | { coveragePaymentInstall?: { actionId: string; gapId: string } }
       | undefined
   )?.coveragePaymentInstall;
-  return context.actionCandidates.flatMap((candidate) => {
-    if (candidate.semanticActionType !== "install.card") return [];
-    // A resumed multi-role breaker is still the exact originally selected
-    // installation, not a fresh candidate for a different role.
-    if (candidate.actionId === bound?.actionId && gap.gapId !== bound.gapId)
-      return [];
-    if (
-      gap.installActionIds !== undefined &&
-      !gap.installActionIds.includes(candidate.actionId)
-    ) {
-      return [];
-    }
-    if (
-      context.actionDispositions?.some(
+  const offers = runnerCoverageInstallOffers(
+    context.input,
+    context.actionCandidates,
+    gap,
+    rolesForDefinitionId,
+  ).filter(
+    ({ candidate }) =>
+      !(candidate.actionId === bound?.actionId && gap.gapId !== bound.gapId) &&
+      !context.actionDispositions?.some(
         (disposition) =>
           disposition.actionId === candidate.actionId &&
           disposition.disposition === "explicitly_nonproductive",
-      )
-    ) {
-      return [];
-    }
-    const action = context.input.legalActions.find(
-      (entry) => entry.actionId === candidate.actionId,
-    );
-    const optionalProgramTrashInstall =
-      action?.payload?.runnerProgramTrashBeforeInstall === true;
-    const sourceCardInstanceId = runnerInstallSourceCardInstanceId(
-      context,
-      candidate,
-    );
+      ),
+  );
+  return offers.flatMap(({ candidate, action, roles, source }) => {
+    // Dropping a program is optional only for the same admitted installation.
     if (
-      optionalProgramTrashInstall &&
-      context.actionCandidates.some((alternative) => {
-        if (
-          alternative.actionId === candidate.actionId ||
-          alternative.semanticActionType !== "install.card" ||
-          runnerInstallSourceCardInstanceId(context, alternative) !==
-            sourceCardInstanceId
-        ) {
-          return false;
-        }
-        const alternativeAction = context.input.legalActions.find(
-          (entry) => entry.actionId === alternative.actionId,
-        );
-        return (
-          alternativeAction !== undefined &&
-          alternativeAction.payload?.runnerProgramTrashBeforeInstall !== true
-        );
-      })
-    ) {
-      return [];
-    }
-    const sourceDefinitionId = runnerInstallSourceDefinitionId(
-      context,
-      candidate,
-    );
-    if (!sourceDefinitionId) return [];
-    const roles = rolesForDefinitionId(sourceDefinitionId);
-    if (
-      !runnerInstallDefinitionCoversCoverageGap(
-        sourceDefinitionId,
-        roles,
-        gap.requiredRole,
-        action?.payload?.selectedSubtype,
+      action.payload?.runnerProgramTrashBeforeInstall === true &&
+      offers.some(
+        (other) =>
+          other.source === source &&
+          source !== undefined &&
+          other.action.payload?.runnerProgramTrashBeforeInstall !== true &&
+          other.action.payload?.selectedSubtype ===
+            action.payload?.selectedSubtype &&
+          other.action.payload?.hostOnCardId === action.payload?.hostOnCardId &&
+          other.action.payload?.hostCardId === action.payload?.hostCardId &&
+          other.action.type === action.type,
       )
     )
       return [];
@@ -544,15 +511,21 @@ function coveragePreparationCandidates(
   context: PlanSchedulerContext,
   gap: RunnerCoverageGapSignal,
 ): PlanMaterialization["candidates"] {
-  const actionIds = new Set(gap.preparationActionIds ?? []);
+  if (!gap.preparationActionIds?.length) return [];
+  const actions = currentLegalActionsById(context.input);
+  const actionIds = new Set(gap.preparationActionIds);
   const memorySupportActionIds = new Set(gap.memorySupportActionIds ?? []);
   return context.actionCandidates
     .filter((candidate) => {
       if (!actionIds.has(candidate.actionId)) return false;
-      const action = context.input.legalActions.find(
-        (entry) => entry.actionId === candidate.actionId,
-      );
-      if (!actionMatchesCurrentDecision(context.input, action)) return false;
+      const action = actions.get(candidate.actionId);
+      if (
+        !action ||
+        candidate.actorSide !== "runner" ||
+        candidate.stateVersion !== context.input.playerView.stateVersion ||
+        action.type !== candidate.actionType
+      )
+        return false;
       const exactMemorySupportInstall =
         memorySupportActionIds.has(candidate.actionId) &&
         (action.type === "install_card" ||
@@ -621,35 +594,49 @@ function coveragePreparationCandidates(
     }));
 }
 
-function runnerInstallSourceCardInstanceId(
-  context: PlanSchedulerContext,
-  candidate: ActionSemanticCandidate,
-): string | undefined {
-  return runnerInstallSourceInstanceId(
-    candidate,
-    context.input.legalActions.find((a) => a.actionId === candidate.actionId),
-  );
-}
-
-function runnerInstallSourceDefinitionId(
-  context: PlanSchedulerContext,
-  candidate: ActionSemanticCandidate,
-): number | undefined {
-  const action = context.input.legalActions.find(
-    (a) => a.actionId === candidate.actionId,
-  );
-  if (action?.runnerProgramSwapQuote !== undefined)
-    return runnerInstallTargetDefinitionId(context.input, candidate);
-  if (candidate.sourceDefinitionId) return candidate.sourceDefinitionId;
-  const sourceCardInstanceId = runnerInstallSourceCardInstanceId(
-    context,
-    candidate,
-  );
-  if (!sourceCardInstanceId) return undefined;
-  return [
-    ...context.input.playerView.own.gripOrHq,
-    ...(context.input.playerView.specialZones?.setAside ?? []),
-  ].find((card) => card.instanceId === sourceCardInstanceId)?.definitionId;
+/** Ownership and execution must agree about the role of each native variant. */
+export function runnerCoverageInstallOffers(
+  input: AiDecisionInput,
+  candidates: readonly ActionSemanticCandidate[],
+  gap: RunnerCoverageGapSignal,
+  rolesForDefinitionId: (definitionId: number) => readonly string[],
+) {
+  const actions = currentLegalActionsById(input);
+  return candidates.flatMap((candidate) => {
+    if (
+      candidate.semanticActionType !== "install.card" ||
+      candidate.actorSide !== "runner" ||
+      candidate.stateVersion !== input.playerView.stateVersion ||
+      (gap.installActionIds !== undefined &&
+        !gap.installActionIds.includes(candidate.actionId))
+    )
+      return [];
+    const action = actions.get(candidate.actionId);
+    if (
+      !action ||
+      action.type !== candidate.actionType ||
+      (action.type === "install_card" &&
+        candidate.sourceCardInstanceId &&
+        candidate.sourceCardInstanceId !== action.source)
+    )
+      return [];
+    const source = runnerInstallSourceInstanceId(candidate, action);
+    const definitionId =
+      action.runnerProgramSwapQuote !== undefined ||
+      !candidate.sourceDefinitionId
+        ? runnerInstallTargetDefinitionId(input, candidate)
+        : candidate.sourceDefinitionId;
+    if (!definitionId) return [];
+    const roles = rolesForDefinitionId(definitionId);
+    return runnerInstallDefinitionCoversCoverageGap(
+      definitionId,
+      roles,
+      gap.requiredRole,
+      action.payload?.selectedSubtype,
+    )
+      ? [{ candidate, action, roles, source }]
+      : [];
+  });
 }
 
 export function runnerInstallDefinitionCoversCoverageGap(
