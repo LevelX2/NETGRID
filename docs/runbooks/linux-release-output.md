@@ -1516,6 +1516,34 @@ gewählte Termin bezeichnet den Beginn des Wechsels. Eine relative Wartezeit
 beginnt nach erfolgreicher Vorprüfung. Ein fester Termin muss dann noch in
 der Zukunft liegen. Die Versionsanzeige nennt die Buildnummer nur einmal.
 
+### Bereitstellung fehlgeschlagen, aber Zielbuild vorbereitet
+
+Bei `update_prepare_timeout` oder einer früheren Meldung
+`update_prepare_rejected` zuerst den Planerstatus prüfen. Die
+[Statusabfrage des Spielservers](../../apps/server/src/web-update.ts) wartet
+acht Sekunden. Während der Updater neue [Spielbilder kopiert und prüft](../../scripts/linux/update-game-assets.mjs),
+kann er länger beschäftigt sein. Ältere Spielserver melden dann bereits
+nach einer einzelnen Zeitüberschreitung einen Fehler. Die aktuelle
+[Statusabfrage](../../apps/server/src/web-update-preparation.ts) erkennt
+auch nachträglich, wenn der Updater genau dieses Paket bestätigt.
+
+```bash
+sudo -u netgrid curl -fsS --unix-socket /run/netgrid-updater/control.sock \
+  -d '{"action":"status"}' http://localhost/
+sudo cat /var/lib/netgrid-updater/incoming/download-status.json
+readlink -f /opt/netgrid/current /opt/netgrid/candidate
+```
+
+Bei `preparing` den Abschluss abwarten. Bei `prepared` ohne Fehler und ohne
+Termin müssen `target` und `candidate` zum gewünschten Build gehören.
+Commit und SHA-256 aus `targetPin` mit der `packageId` des fehlgeschlagenen
+Downloads vergleichen. Nur bei Übereinstimmung gilt die Fehlermeldung
+für die inzwischen abgeschlossene Vorbereitung. Dann unter **Vorbereitetes
+Paket und Updatezeitpunkt** das Ziel kontrollieren und bei gewünschtem
+Wechsel **Prüfen und planen** verwenden. Ein erneuter Download ist unnötig.
+Bei abweichendem Ziel oder fehlgeschlagener Vorbereitung zuerst den
+Planerverlauf und den Fehler des betroffenen Builds prüfen.
+
 ### Prüfungen und Updatepakete manuell starten
 
 Ein Push nach `main` überträgt den Code und startet keinen CI- oder Paketlauf.
