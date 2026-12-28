@@ -309,3 +309,45 @@ Tax, Rez, MU-Verlust, Credit- und Ersatzfolgen stehen unabhängig neben dem
 Parenttext. Die ursprüngliche Aktion und ihre Aktionsmarke bleiben erhalten.
 Lücke, fehlender Anfang oder widersprüchliche Bindung lösen keinen Beitrag ab;
 die bisherige Nachbarunterdrückung greift bei behaupteten neuen Bezügen nicht.
+
+
+## Gemeinsame Folgeziehungen nach Abschlussaktionen
+
+Wartung und Wiederinstallation teilen den bestehenden Completion-Owner.
+Der Cursor entsteht am tatsächlichen öffentlichen Ziehangebot auf dem
+Choice-Startplatz 0. Bei Annahme geht er in den vorhandenen drawing-Zustand
+über; Verzicht schließt ihn ab. Ein späterer Ersatz oder eine Creditwahl
+besitzt einen jüngeren Ursprung und kollidiert damit nicht. Der echte
+Zieh-/Installations-Parent behält Platz 1.
+
+Der geschlossene Beleg `completionDraw` nennt nur das Profil maintenance
+oder installation und die Phase opened oder result. Der gemeinsame
+Shared-Leser ordnet diese Kombination den vorhandenen kanonischen Feldern
+zu. Ergebnis A und neues Angebot B dürfen im selben Ereignis vorkommen,
+auch bei gleicher Kartendefinition. Ihre kanonischen Belegplätze bleiben
+durch Profil und Phase getrennt. `ChronicleStep.slot` übernimmt den bereits
+geprüften Platz aus der Projektion; kein zweiter Identitätsweg entsteht.
+
+Die Anzeige unterscheidet Fragen, kumulativen Fortschritt, eigenständige
+Ergebnisse und Effekte. Eine Frage entfällt nach der ersten kontinuierlich
+gebundenen Antwort, während die Ziehung noch unterbrochen sein kann.
+Frühere kumulative Ergebnisse entfallen erst beim tatsächlichen Abschluss.
+Bei fehlendem Anfang, Lücke oder Widerspruch bleiben die sicheren
+Einzelbelege erhalten. Eine spätere Antwort auf B entfernt niemals das
+Ergebnis A im selben älteren Ereignis. Die Anzeigekopie speichert nur
+Belegplätze; keine Mengen, Ziele oder Preise werden kopiert.
+
+Completion-Fakten werden unabhängig zum primären Ergebnis komponiert.
+Reparatur, Installation, Gebühren, Rez und Credit haben weiterhin ihre
+zuständigen Ergebnisdarsteller. Der zweite Installationsleser und die
+beiden alten Completion-Nachbarregeln sind entfernt, ebenso das nur zur
+Verteilung zwischen den Lesern genutzte Decision-Flag. FirstDamage bleibt
+außerhalb dieses Schritts. Die Wartungsziehung wird mangels einer aktuellen
+Karte mit diesem Effekt ausdrücklich als kontrollierte Regelvariante
+geprüft; ihre Registry-Variante bleibt auch während aller Replays aktiv.
+
+
+Eine abgelöste reine Annahme-Choice erzeugt keine leere Bestätigungszeile.
+Ablaufmetadaten allein gelten nicht als sichtbares Ergebnis. Die vorhandene
+Sichtbarkeitsentscheidung berücksichtigt den tatsächlich formatierten Inhalt;
+ursprüngliche Kosten, Aktionsmarken und unabhängige Folgen bleiben erhalten.

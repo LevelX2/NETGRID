@@ -7,7 +7,7 @@ import {
 import type { ChronicleTranslate } from "./types";
 
 function optionalRewardDrawPresentation(
-  prefix: "firstDamage" | "runnerInstallation",
+  prefix: "firstDamage",
   payload: PublicGameEvent["publicPayload"],
   catalog: PublicCardPresentationsById | undefined,
   t: ChronicleTranslate,
@@ -34,22 +34,12 @@ function optionalRewardDrawPresentation(
       !["opened", "declined", "pending", "completed"].includes(String(status))
     )
       throw Error("chronicle_first_damage_draw_binding_invalid");
-    const target =
-      prefix === "runnerInstallation"
-        ? publicCardTitle(
-            cardDefinitionIdValue(payload.runnerInstallationTargetDefinitionId),
-            catalog,
-          )
-        : undefined;
-    if (prefix === "runnerInstallation" && !target)
-      throw Error("chronicle_installation_draw_target_missing");
     return {
       id,
       source,
       text: t(`details.${prefix}Draw_${status}`, {
         source,
         amount,
-        ...(target ? { target } : {}),
       }),
     };
   };
@@ -62,17 +52,4 @@ export function firstDamageDrawPresentation(
   t: ChronicleTranslate,
 ) {
   return optionalRewardDrawPresentation("firstDamage", payload, catalog, t);
-}
-
-export function runnerInstallationDrawPresentation(
-  payload: PublicGameEvent["publicPayload"],
-  catalog: PublicCardPresentationsById | undefined,
-  t: ChronicleTranslate,
-) {
-  return optionalRewardDrawPresentation(
-    "runnerInstallation",
-    payload,
-    catalog,
-    t,
-  );
 }

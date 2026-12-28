@@ -414,11 +414,13 @@ export type GameState = {
       sourceCardId: CardInstanceId;
       sourceDefinitionId: CardDefinitionId;
       amount: number;
+      chronicle?: ChronicleFlowCursor;
     }>;
     drawing?: {
       sourceCardId: CardInstanceId;
       sourceDefinitionId: CardDefinitionId;
       amount: number;
+      chronicle: ChronicleFlowCursor;
       drawnCount: number;
       drawSequenceId?: number;
     };

@@ -1,3 +1,4 @@
+import type { CompletionDrawPhase, CompletionDrawProfile } from "./completion-draw-receipt";
 import type { ChronicleFlowCursor } from "./chronicle-sequence";
 import type { CardInstanceId, CardDefinitionId } from "./identifiers";
 import type { Side, ActionType, TimingPointId } from "./game-types";
@@ -278,6 +279,7 @@ export type LegalAction = EncounterActionTargets & {
   resolvedEffects?: ResolvedGameEffect[];
   /** Internal result provenance, produced during execution, never an offered payload. */
   drawInstallChronicle?: ChronicleFlowCursor;
+  completionDrawChronicle?: Partial<Record<CompletionDrawProfile, Partial<Record<CompletionDrawPhase, ChronicleFlowCursor>>>>;
   counterMutations?: PublicCounterMutation[];
   publicVisibilityTransitions?: PublicCounterThresholdVisibilityTransition[];
   visibility: "public" | "private_to_actor";

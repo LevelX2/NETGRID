@@ -79,7 +79,7 @@ it.each(["de", "en", "fr"] as const)(
           );
           const text = markupText(html);
           expect(text).toContain(expected);
-          if (event.publicPayload.runnerInstallationDrawDecision !== true) {
+          if ((event.publicPayload.actionType ?? event.type) === "install_card") {
             const originalEffect = {
               ...event,
               publicPayload: Object.fromEntries(

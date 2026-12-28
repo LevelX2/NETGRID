@@ -5,6 +5,7 @@ import type {
   PublicEventPayload,
 } from "@netgrid/shared";
 import { CHRONICLE_START_SLOTS } from "@netgrid/shared";
+import { publicCompletionDrawContext } from "./public-completion-draw-context";
 import { publicRunnerDrawInstallContext } from "./public-runner-draw-install-context";
 import { HOSTED_CREDIT_WITHDRAWAL } from "../../ability-engine/hosted-credit-withdrawal";
 import { publicCreditGainContext } from "./public-credit-gain-context";
@@ -107,10 +108,11 @@ export function publicChoiceContext(
   action: LegalAction,
 ) {
   const install = publicRunnerDrawInstallContext(before, state, action);
+  const completion = publicCompletionDrawContext(before, state, action);
   const gain = publicCreditGainContext(before, state, action);
   const withdrawal = publicHostedCreditWithdrawalContext(before, state, action);
   const replacement = publicRunnerDrawReplacementContext(before, state, action);
-  const parts = [install, gain, withdrawal, replacement].flatMap(context => context.chronicleParts ?? []);
+  const parts = [install, completion, gain, withdrawal, replacement].flatMap(context => context.chronicleParts ?? []);
   return {
     ...gain, ...withdrawal, ...replacement,
     ...(parts.length && {

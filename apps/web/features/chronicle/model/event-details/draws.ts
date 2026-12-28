@@ -1,4 +1,4 @@
-import { drawReplacementTrashEffect } from "@netgrid/shared";
+import { COMPLETION_DRAW_PREFIXES, readCompletionDrawReceipt, type CompletionDrawProfile, drawReplacementTrashEffect } from "@netgrid/shared";
 import type { EventDetailContext } from "../event-detail-context";
 import { drawTaxReceipt } from "./damage-tags";
 import { type ChronicleDetail } from "../detail-types";
@@ -520,83 +520,33 @@ export function drawAndInstallDetail(
   }
 }
 
-export function completionDrawDetail(
-  facts: EventDetailContext,
-): ChronicleDetail | undefined {
-  const { subject, t, n, s, d, b, sourceId, name } = facts;
-  const completionPrefix =
-    d("runnerInstallationDrawOpenedSourceDefinitionId") ||
-    s("runnerInstallationDrawStatus")
-      ? "runnerInstallation"
-      : "normalMaintenance";
-  if (
-    (completionPrefix === "normalMaintenance" ||
-      b("runnerInstallationDrawDecision") === true) &&
-    (d(completionPrefix + "DrawOpenedSourceDefinitionId") ||
-      s(completionPrefix + "DrawStatus"))
-  ) {
-    const target =
-      name(d(completionPrefix + "TargetDefinitionId")) ?? t("card.unknown");
-    const openedId = d(completionPrefix + "DrawOpenedSourceDefinitionId");
-    const resultId = d(completionPrefix + "DrawSourceDefinitionId");
-    const parts: string[] = [];
-    // Keep the child draw owner's actual costs and dispositions visible.
-    const tax = drawTaxReceipt(facts);
-    if (tax) parts.push(tax.title);
-    if (n("rezCostPaid") !== undefined) {
-      if (!name(sourceId))
-        throw Error("chronicle_normal_maintenance_rez_source_missing");
-      parts.push(
-        t("event.cardRezzed", { subject, card: name(sourceId)! }),
-        t("details.rezPaid", { amount: n("rezCostPaid")! }),
-      );
+export function completionDrawDetail(facts: EventDetailContext): ChronicleDetail | undefined {
+  const { event, p, t, name } = facts;
+  const parts: string[] = [], sources: number[] = [];
+  for (const profile of Object.keys(COMPLETION_DRAW_PREFIXES) as CompletionDrawProfile[]) {
+    const prefix = COMPLETION_DRAW_PREFIXES[profile];
+    for (const phase of ["result", "opened"] as const) {
+      const key = prefix + (phase === "opened" ? "DrawOpenedSourceDefinitionId" : "DrawStatus");
+      if (p[key] === undefined) continue;
+      const result = readCompletionDrawReceipt(p, profile, phase);
+      if (!result) throw Error("chronicle_completion_draw_binding_missing");
+      if (event.settledReceipts?.has(`completionDraw:${profile}:${phase}`)) continue;
+      const source = name(result.sourceDefinitionId), target = name(result.targetDefinitionId);
+      if (!source || (profile === "installation" && !target))
+        throw Error("chronicle_completion_draw_title_missing");
+      sources.push(result.sourceDefinitionId);
+      parts.push(t(profile === "maintenance" && phase === "opened" && facts.action === "repair_card"
+        ? "details.maintenanceDrawOffer" : `details.${prefix}Draw_${result.status}`,
+        { source, target: target ?? t("card.unknown"), amount: result.amount }));
     }
-
-    const status = s(completionPrefix + "DrawStatus");
-    if (status) {
-      const amount = n(completionPrefix + "DrawnCount");
-      const source = name(resultId);
-      if (
-        !source ||
-        amount === undefined ||
-        !["declined", "pending", "completed"].includes(status)
-      )
-        throw Error("chronicle_normal_maintenance_result_missing");
-      parts.push(
-        t(`details.${completionPrefix}Draw_${status}`, {
-          source,
-          target,
-          amount,
-        }),
-      );
-    }
-    if (openedId) {
-      const source = name(openedId);
-      const amount = n(completionPrefix + "DrawOfferedAmount");
-      if (!source || amount === undefined)
-        throw Error("chronicle_normal_maintenance_offer_missing");
-      parts.push(
-        completionPrefix === "normalMaintenance" &&
-          facts.event.publicPayload.actionType === "repair_card"
-          ? t("details.maintenanceDrawOffer", { source, amount })
-          : t(`details.${completionPrefix}Draw_opened`, { source, target, amount }),
-      );
-    }
-    const cardDefinitionId = resultId ?? openedId!;
-    return {
-      ...(tax && { reportedDrawTax: tax.reportedDrawTax }),
-      ...(n("rezCostPaid") !== undefined ? { reportedRezPayment: true } : {}),
-      ...(facts.event.publicPayload.actionType === "repair_card"
-        ? { includeActionTitle: true }
-        : {}),
-      title: parts.join(" "),
-      category: "card",
-      visibility: "public",
-      cardDefinitionId,
-      cardTitle: name(cardDefinitionId)!,
-      chips: [name(cardDefinitionId)!],
-    };
   }
+  if (!parts.length) return;
+  const sourceId = sources[0];
+  return {
+    title: parts.join(" "), category: "card", visibility: "public",
+    ...(sourceId !== undefined && { cardDefinitionId: sourceId, cardTitle: name(sourceId)! }),
+    chips: sources.map(id => name(id)!),
+  };
 }
 
 export function corpDrawAndRecoveryDetail(
