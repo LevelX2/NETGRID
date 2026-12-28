@@ -1,4 +1,4 @@
-import { createChronicleFlowCursor, reportCompletionDraw } from "../events/chronicle-flow-cursor";
+import { createChronicleFlowCursor, reportCompletionDraw } from "../../mechanics/chronicle-flow-cursor";
 import {
   currentExecution,
   suspendExecution,
@@ -288,9 +288,16 @@ export function resumeFirstDamageRewards(
     return;
   }
   openFirstDamageReward(state);
-  if (state.pendingChoice?.source === FIRST_DAMAGE_DRAW_SOURCE) {
+  if (state.pendingChoice?.source === FIRST_DAMAGE_DRAW_SOURCE)
     state.activeSide = "runner";
-    const reward = pending.remaining[0]!;
+}
+
+/** Departure damage can open a draw after the regular reward checkpoint.
+ * Bind the offer once, when the action's visible choice is final. */
+export function reportFirstDamageOffer(state: GameState, action: LegalAction): void {
+  if (state.pendingChoice?.source === FIRST_DAMAGE_DRAW_SOURCE) {
+    const reward = state.pendingFirstDamageRewards?.remaining[0];
+    if (!reward) throw Error("first_damage_draw_choice_binding_invalid");
     // Income can rebind this still unanswered choice in a later version.
     // Its original public offer remains open; restoration is not a new offer.
     const reported = reward.chronicle?.lastReportedStateVersion;
@@ -299,9 +306,8 @@ export function resumeFirstDamageRewards(
     reportCompletionDraw(state, action, reward.chronicle, "damage", "opened");
     action.payload = {
       ...action.payload,
-      firstDamageDrawOpenedSourceDefinitionId:
-        pending.remaining[0]!.sourceDefinitionId,
-      firstDamageDrawOfferedAmount: pending.remaining[0]!.amount,
+      firstDamageDrawOpenedSourceDefinitionId: reward.sourceDefinitionId,
+      firstDamageDrawOfferedAmount: reward.amount,
     };
   }
 }

@@ -78,7 +78,7 @@ import {
   runEndCreditBindingError,
 } from "./economy/run-end-credit-rewards";
 import { resumeNormalMaintenanceRewards } from "./turn/normal-maintenance-rewards";
-import { resumeFirstDamageRewards } from "./damage/first-damage-rewards";
+import { reportFirstDamageOffer, resumeFirstDamageRewards } from "./damage/first-damage-rewards";
 import { resumeNormalAdvanceRewards } from "./turn/normal-advance-rewards";
 import { refreshPrintedSubroutinePaymentChoice } from "./run/printed-subroutine-modes";
 import { configureCorpRepairOperationQuoteExecutor } from "./corp-repair-operation-quote-projection";
@@ -421,6 +421,7 @@ function performLegalActionTransition(
   if (!quoteOnly) openTrashedProgramReserveChoice(next, legalAction);
   settleActingSide(next);
   settlePublicInstallations(next);
+  reportFirstDamageOffer(next, legalAction);
   next.stateVersion = before + 1;
   if (next.runnerTurnFlags?.runEndBonusRun) settleRunEndBonusDecision(next);
   const choiceOrigin = next.choiceContinuationOriginAction ?? legalAction;

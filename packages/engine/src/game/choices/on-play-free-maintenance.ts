@@ -1,4 +1,4 @@
-import { reportFreeMaintenance } from "../events/chronicle-flow-cursor";
+import { reportFreeMaintenance } from "../../mechanics/chronicle-flow-cursor";
 import type { GameState, LegalAction, PlayerAction } from "@netgrid/shared";
 import {
   ON_PLAY_FREE_MAINTENANCE_CHOICE,

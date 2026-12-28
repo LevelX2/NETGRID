@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { createChronicleFlowCursor, reportChronicleFlowCursor } from "./chronicle-flow-cursor";
+import { createChronicleFlowCursor, reportChronicleFlowCursor } from "../../mechanics/chronicle-flow-cursor";
 
 it("reports one step per actual transition and skips unreported support transitions", () => {
   const cursor = createChronicleFlowCursor({ stateVersion: 9 }, 1);
