@@ -1,3 +1,5 @@
+import { uniqueBy } from "../../runtime/collection";
+import { actionClickCost, actionCreditCost } from "../../runtime/action-cost";
 import { storedAccessTrashSignal } from "./stored-access-trash";
 import { distinctFortProgrammeSignal } from "./distinct-fort-programme";
 import type { RunnerRunTargetEvaluation } from "../../run-analysis/runner-run-target-types";
@@ -6,7 +8,7 @@ import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import { planInstanceIdForProposal } from "../../plans/plan-instance";
 import { runnerVoluntarySelfTrashLifecycleProfile } from "../../runtime/runner-canonical-card-facts";
-import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
+import { currentLegalActionsById, actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import {
   resourceLifecycleTraceSources,
   type ResourceLifecycleTraceSources,
@@ -23,7 +25,7 @@ export function runnerResourceLifecycleSignals(
   runTargets:readonly RunnerRunTargetEvaluation[] = [],
 ): RunnerResourceLifecycleSignal[] {
   if (input.side !== "runner") return [];
-  const actionsById = new Map(input.legalActions.map((a) => [a.actionId, a]));
+  const actionsById = currentLegalActionsById(input);
   const sourcesById = new Map(
     (input.playerView.own.rig ?? []).map((c) => [c.instanceId, c]),
   );
@@ -45,6 +47,7 @@ export function runnerResourceLifecycleSignals(
     if (
       candidate.sourceKind !== "card" ||
       candidate.actorSide !== "runner" ||
+      candidate.stateVersion !== input.playerView.stateVersion ||
       !sourceCardInstanceId ||
       definitionId === undefined
     )
@@ -61,7 +64,7 @@ export function runnerResourceLifecycleSignals(
     if (
       !visibleSource?.known ||
       visibleSource.definitionId !== definitionId ||
-      !actionMatchesCurrentDecision(input, action) ||
+      !action ||
       action.type !== "activated_card_ability" ||
       action.source !== sourceCardInstanceId ||
       action.payload?.cardId !== sourceCardInstanceId ||
@@ -69,9 +72,9 @@ export function runnerResourceLifecycleSignals(
         "card_spec_capability_key" ||
       action.payload?.cardImplementationAbilityKey !== profile.capabilityKey ||
       action.payload?.cardImplementationTrashesSource !== true ||
-      action.costs.reduce((sum, cost) => sum + (cost.clicks ?? 0), 0) !==
+      actionClickCost(action) !==
         profile.actionCost ||
-      action.costs.some((cost) => (cost.credits ?? 0) !== 0)
+      actionCreditCost(action) !== 0
     ) {
       return [];
     }
@@ -93,11 +96,11 @@ export function runnerResourceLifecycleSignals(
           entry.type === "start_run" &&
           input.playerView.own.clicks >=
             profile.actionCost +
-              entry.costs.reduce((sum, cost) => sum + (cost.clicks ?? 0), 0) &&
+              actionClickCost(entry) &&
           input.playerView.own.credits >=
             profile.leavePlayCreditLoss +
               profile.turnStartCreditGain +
-              entry.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0),
+              actionCreditCost(entry),
       );
     const corpTurnRiskRemovable =
       sources.corpTurnSourceIds.length > 0 &&
@@ -258,24 +261,23 @@ export function runnerResourceLifecycleSignals(
     .filter(
       (signal): signal is RunnerResourceLifecycleSignal => signal !== undefined,
     );
-  const publicRootDiscards = candidates.flatMap((candidate) => {
-    const signal = publicRootDiscardSignal(
-      input,
-      candidate,
-      actionsById.get(candidate.actionId),
-    );
-    return signal ? [signal] : [];
-  });
+  const programmes: RunnerResourceLifecycleSignal[] = [];
+  const publicRootDiscards: RunnerResourceLifecycleSignal[] = [];
+  for (const candidate of candidates) {
+    if (candidate.planOwnerBinding?.owner !== "runner.resource_lifecycle") continue;
+    const action = actionsById.get(candidate.actionId);
+    const programme =
+      distinctFortProgrammeSignal(input, candidate, action, runTargets) ??
+      storedAccessTrashSignal(input, candidate, action, runTargets);
+    if (programme) programmes.push(programme);
+    const discard = publicRootDiscardSignal(input, candidate, action);
+    if (discard) publicRootDiscards.push(discard);
+  }
   return uniqueBy(
     [
       ...leavePlayPaymentSignals,
       ...voluntarySelfTrashSignals,
-      ...candidates.flatMap(candidate=>{
-        const action=actionsById.get(candidate.actionId);
-        const signal=distinctFortProgrammeSignal(input,candidate,action,runTargets)
-          ?? storedAccessTrashSignal(input,candidate,action,runTargets);
-        return signal?[signal]:[];
-      }),
+      ...programmes,
       ...publicRootDiscards,
     ],
     (signal) => signal.lifecycleId,
@@ -288,6 +290,8 @@ function runnerCandidateIsLeavePlayPaymentLifecycleAction(
   actionsById: ReadonlyMap<string, LegalAction>,
 ): boolean {
   if (
+    candidate.actorSide !== input.side ||
+    candidate.stateVersion !== input.playerView.stateVersion ||
     candidate.semanticActionType !== "turn_flow.end_turn" ||
     candidate.sourceKind !== "card" ||
     candidate.sourceCardInstanceId === undefined ||
@@ -297,8 +301,7 @@ function runnerCandidateIsLeavePlayPaymentLifecycleAction(
   }
   const action = actionsById.get(candidate.actionId);
   return (
-    actionMatchesCurrentDecision(input, action) &&
-    action.type === "end_turn" &&
+    action?.type === "end_turn" &&
     action.source === candidate.sourceCardInstanceId &&
     action.payload?.cardId === candidate.sourceCardInstanceId &&
     action.payload?.cardImplementationLifecycleAction === "end_of_runner_turn"
@@ -316,7 +319,7 @@ export function boundRunnerLeavePlayProjection(
     !candidate.sourceCardInstanceId
   )
     return undefined;
-  const actions = new Map(input.legalActions.map((a) => [a.actionId, a]));
+  const actions = currentLegalActionsById(input);
   if (!runnerCandidateIsLeavePlayPaymentLifecycleAction(input, candidate, actions))
     return undefined;
   const quote = runnerLifecycleLeavePlayPaymentQuote(
@@ -376,13 +379,4 @@ function runnerLifecycleLeavePlayPaymentQuote(
     return undefined;
   }
   return first;
-}
-
-function uniqueBy<T>(
-  values: readonly T[],
-  keyForValue: (value: T) => string,
-): T[] {
-  return [
-    ...new Map(values.map((value) => [keyForValue(value), value])).values(),
-  ];
 }

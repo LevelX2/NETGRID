@@ -2832,6 +2832,8 @@ function context(
             actionId: value.actionId,
             type: value.actionType,
             side: value.actorSide,
+            source: value.sourceCardInstanceId,
+            timingPoint: "runner_action.main",
             expiresAtStateVersion: value.stateVersion,
             costs: [
               ...(clickCost === undefined ? [] : [{ clicks: clickCost }]),
