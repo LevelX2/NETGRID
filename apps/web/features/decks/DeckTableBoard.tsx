@@ -17,9 +17,6 @@ import {
   DECK_TABLE_CARD_WIDTH_MAX,
   DECK_TABLE_CARD_WIDTH_MIN,
   DECK_TABLE_CARD_WIDTH_STEP,
-  DECK_TABLE_LIBRARY_WIDTH_MAX,
-  DECK_TABLE_LIBRARY_WIDTH_MIN,
-  DECK_TABLE_LIBRARY_WIDTH_STEP,
   DECK_TABLE_OVERLAP_MAX,
   DECK_TABLE_OVERLAP_MIN,
   DECK_TABLE_OVERLAP_STEP,
@@ -79,7 +76,6 @@ export function DeckTableBoard({
   controlsOpen,
   numericDetailsReady,
   overlapPercent,
-  tableWidth,
   dirty,
   saveBusy = false,
   libraryReady = true,
@@ -103,7 +99,6 @@ export function DeckTableBoard({
   onInsertPileAt,
   onSave,
   onSelectPile,
-  onSetTableWidth,
   onSetCardWidth,
   onSetOverlapPercent,
   onSetPileCount,
@@ -125,7 +120,6 @@ export function DeckTableBoard({
   controlsOpen: boolean;
   numericDetailsReady: boolean;
   overlapPercent: number;
-  tableWidth: number;
   dirty: boolean;
   saveBusy?: boolean;
   libraryReady?: boolean;
@@ -170,7 +164,6 @@ export function DeckTableBoard({
   onInsertPileAt(pileId: string): void;
   onSave(): void;
   onSelectPile(pileId: string): void;
-  onSetTableWidth(value: number): void;
   onSetCardWidth(value: number): void;
   onSetOverlapPercent(value: number): void;
   onSetPileCount(value: number): void;
@@ -262,17 +255,6 @@ export function DeckTableBoard({
       </div>
       {controlsOpen ? (
         <div className="deckTableControls" aria-label={t("tableView")}>
-          <label>
-            <span>{t("tableWidth")}</span>
-            <input
-              min={DECK_TABLE_LIBRARY_WIDTH_MIN}
-              max={DECK_TABLE_LIBRARY_WIDTH_MAX}
-              step={DECK_TABLE_LIBRARY_WIDTH_STEP}
-              type="range"
-              value={tableWidth}
-              onChange={(event) => onSetTableWidth(Number(event.target.value))}
-            />
-          </label>
           <label>
             <span>{t("cardSize")}</span>
             <input

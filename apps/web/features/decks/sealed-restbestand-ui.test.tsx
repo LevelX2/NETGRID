@@ -286,7 +286,6 @@ describe("S7 own Sealed library remaining count", () => {
           controlsOpen={false}
           numericDetailsReady
           overlapPercent={64}
-          tableWidth={250}
           dirty={false}
           sealed
           poolOrigins={origins}
@@ -307,7 +306,6 @@ describe("S7 own Sealed library remaining count", () => {
           onInsertPileAt={noop}
           onSave={noop}
           onSelectPile={noop}
-          onSetTableWidth={noop}
           onSetCardWidth={noop}
           onSetOverlapPercent={noop}
           onSetPileCount={noop}

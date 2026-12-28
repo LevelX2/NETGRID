@@ -257,6 +257,55 @@ test("keeps sorting in view and search visible across list and table", async ({
   await expect(search).toHaveValue("Virus");
 });
 
+test("resizes the table and library together and only saves completed gestures", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openEditor(page);
+  const divider = page.getByRole("separator", {
+    name: /Breite der Kartenbibliothek/,
+  });
+  const library = page.locator(".deckTableLibraryPanel");
+  const table = page.locator(".deckListColumn");
+  const width = (element: typeof library) =>
+    element.evaluate((node) => node.getBoundingClientRect().width);
+  const enter = page.getByRole("button", { name: "Tischansicht", exact: true });
+  await expect(divider).toHaveCount(0);
+  await enter.click();
+  await expect(divider).toHaveAttribute("aria-orientation", "vertical");
+  const initial = await width(library);
+  const tableWidth = await width(table);
+  const drag = async (delta: number) => {
+    const box = (await divider.boundingBox())!;
+    const x = box.x + box.width / 2;
+    const y = box.y + 40;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + delta, y, { steps: 5 });
+  };
+  await drag(-180);
+  await expect.poll(() => width(library)).toBe(initial + 180);
+  expect(await width(table)).toBe(tableWidth - 180);
+  await page.mouse.up();
+  await drag(90);
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+  await expect.poll(() => width(library)).toBe(initial + 180);
+  await divider.press("Shift+ArrowRight");
+  await expect.poll(() => width(library)).toBe(initial + 140);
+  await page.reload();
+  await enter.click();
+  await expect.poll(() => width(library)).toBe(initial + 140);
+  await divider.press("ArrowLeft");
+  await expect.poll(() => width(library)).toBe(initial + 150);
+  await page.locator(".deckTableViewButton").click();
+  await expect(page.locator(".deckTableControls")).toBeVisible();
+  await expect(page.getByText("Tischbreite", { exact: true })).toHaveCount(0);
+  await page.setViewportSize({ width: 900, height: 900 });
+  await expect(page.locator(".deckTableDivider")).toBeHidden();
+  await expect.poll(() => width(library)).toBe(await width(table));
+});
+
 test("preserves columns and accessible empty panels in list and table layouts", async ({
   page,
 }, info) => {

@@ -2278,7 +2278,7 @@
       "view": "Ansicht",
       "back": "Zurück zur Liste",
       "tableView": "Tischdarstellung",
-      "tableWidth": "Tischbreite",
+      "resizeLibrary": "Breite der Kartenbibliothek ändern · Ziehen oder Pfeiltasten verwenden",
       "cardSize": "Kartengröße",
       "overlap": "Überlappung",
       "piles": "Stapel",

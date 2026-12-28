@@ -93,6 +93,7 @@ import { standardDeckGuideControlState } from "./standard-deck-guide-ui";
 import { editableStandardDeckPreview } from "./standard-deck-table-preview";
 import { DeckStrategyProfilePanel } from "./DeckStrategyProfilePanel";
 import { DeckTableBoard } from "./DeckTableBoard";
+import { DeckTableDivider, libraryColumns } from "./DeckTableDivider";
 import {
   unrestrictedCardFilters,
   type DeckLibraryFilters,
@@ -118,9 +119,6 @@ import {
   DECK_TABLE_LIBRARY_OVERLAP_MIN,
   DECK_TABLE_LIBRARY_OVERLAP_STEP,
   DECK_TABLE_LIBRARY_WIDTH_DEFAULT,
-  DECK_TABLE_LIBRARY_WIDTH_MAX,
-  DECK_TABLE_LIBRARY_WIDTH_MIN,
-  DECK_TABLE_LIBRARY_WIDTH_STEP,
   DECK_TABLE_OVERLAP_DEFAULT,
   DECK_TABLE_OVERLAP_MAX,
   DECK_TABLE_OVERLAP_MIN,
@@ -658,12 +656,17 @@ export function DeckEditorPanel({
       ),
     [cardDetailsById, selectedDeck?.cards],
   );
-  const tableLibraryColumnCount = Math.max(
-    1,
-    Math.floor(
-      (tableLibraryWidth - 18) / Math.max(70, tableLibraryCardWidth + 12),
-    ),
-  );
+  const [previewColumns, setPreviewColumns] = useState<number | null>(null);
+  const tableLibraryColumnCount =
+    previewColumns ?? libraryColumns(tableLibraryWidth, tableLibraryCardWidth);
+  const tableDivider = deckEditorMode === "table" ? (
+    <DeckTableDivider
+      width={tableLibraryWidth}
+      cardWidth={tableLibraryCardWidth}
+      onPreviewColumns={setPreviewColumns}
+      onCommit={setTableLibraryWidth}
+    />
+  ) : null;
   const selectedTableCardKeySet = useMemo(
     () => new Set(selectedTableCardKeys),
     [selectedTableCardKeys],
@@ -718,10 +721,6 @@ export function DeckEditorPanel({
       tableOverlapPercent,
     ],
   );
-  const tableWidthControlValue =
-    DECK_TABLE_LIBRARY_WIDTH_MIN +
-    DECK_TABLE_LIBRARY_WIDTH_MAX -
-    tableLibraryWidth;
   const currentTableViewSettings = (): DeckTableViewSettings => ({
     cardWidth: tableCardWidth,
     overlapPercent: tableOverlapPercent,
@@ -763,25 +762,6 @@ export function DeckEditorPanel({
     };
     setTableOverlapPercent(next.overlapPercent);
     rememberTableViewSettings(next);
-  };
-  const updateTableLibraryWidthSetting = (value: number) => {
-    const next = {
-      ...currentTableViewSettings(),
-      libraryWidth: normalizeSteppedNumber(
-        value,
-        DECK_TABLE_LIBRARY_WIDTH_DEFAULT,
-        DECK_TABLE_LIBRARY_WIDTH_MIN,
-        DECK_TABLE_LIBRARY_WIDTH_MAX,
-        DECK_TABLE_LIBRARY_WIDTH_STEP,
-      ),
-    };
-    setTableLibraryWidth(next.libraryWidth);
-    rememberTableViewSettings(next);
-  };
-  const updateTableWidthSetting = (value: number) => {
-    updateTableLibraryWidthSetting(
-      DECK_TABLE_LIBRARY_WIDTH_MIN + DECK_TABLE_LIBRARY_WIDTH_MAX - value,
-    );
   };
   const updateTableLibraryCardWidthSetting = (value: number) => {
     const next = {
@@ -2257,7 +2237,7 @@ export function DeckEditorPanel({
                             Boolean(sealedContext?.readOnly)
                           }
                           stackIndex={index + 1}
-                          onSelect={() => setPreviewCardId(card.catalogCardId)}
+                          onSelect={setPreviewCardId}
                         />
                       ) : (
                         <DeckLibraryCard
@@ -2308,6 +2288,7 @@ export function DeckEditorPanel({
                     ) : null}
                   </div>
                 </section>
+                {tableDivider}
                 <div className="deckListColumn">
                   {deckEditorMode === "table" ? null : (
                     <section
@@ -2435,7 +2416,6 @@ export function DeckEditorPanel({
                       controlsOpen={tableControlsOpen}
                       numericDetailsReady={deckTableNumericDetailsReady}
                       overlapPercent={tableOverlapPercent}
-                      tableWidth={tableWidthControlValue}
                       dirty={selectedDeckDirty}
                       saveBusy={saveBusy}
                       libraryReady={libraryReady}
@@ -2462,7 +2442,6 @@ export function DeckEditorPanel({
                       onInsertPileAt={insertTablePileAt}
                       onSave={onSave}
                       onSelectPile={toggleTablePileSelection}
-                      onSetTableWidth={updateTableWidthSetting}
                       onSetCardWidth={updateTableCardWidthSetting}
                       onToggleControls={() =>
                         setTableControlsOpen((current) => !current)
@@ -2756,6 +2735,7 @@ export function DeckEditorPanel({
                   </section>
                 </div>
               )}
+              {tableDivider}
               <section
                 className={`deckLibraryPanel deckPlaceholderPanel ${deckEditorMode === "table" ? "deckTableLibraryPanel" : ""}`}
               >
