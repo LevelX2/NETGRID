@@ -454,7 +454,8 @@ export function formatSemanticChronicleEffect(
     kind === "rez_card" ||
     kind === "score_agenda" ||
     kind === "steal_agenda" ||
-    kind === "trash_card";
+    kind === "trash_card" ||
+    kind === "discard_cards";
   const targetDefinitionId = cardDefinitionIdValue(effect.cardDefinitionId);
   const targetTitle =
     hasCardTarget && !effect.redactedKind
@@ -491,7 +492,7 @@ export function formatSemanticChronicleEffect(
           ? "danger"
           : kind === "score_agenda" || kind === "steal_agenda"
             ? "agenda"
-            : kind === "draw_cards" || kind === "trash_card" || kind === "rez_card" ||
+            : kind === "draw_cards" || kind === "trash_card" || kind === "discard_cards" || kind === "rez_card" ||
                 kind === "trash_source" || kind === "counter_change" || kind === "purge_counters"
               ? "card"
               : "system";
@@ -597,6 +598,13 @@ export function formatSemanticChronicleEffect(
   const payout = scorePayoutText(effect, translate);
   if (payout && (!knownSourceTitle || !sourceDefinitionId || !actor))
     throw Error("chronicle_score_payout_source_missing");
+  if (kind === "discard_cards") {
+    if (amount !== 1 || !actor || !targetTitle ||
+        !publicCardTitle(sourceDefinitionId, cardPresentationsById) ||
+        !publicCardTitle(targetDefinitionId, cardPresentationsById))
+      throw Error("chronicle_named_discard_result_missing");
+    key = "effect.namedCardDiscardedBySource";
+  }
   if (kind === "trash_card" && targetTitle)
     key =
       knownSourceTitle && knownSourceTitle !== targetTitle

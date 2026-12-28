@@ -1440,6 +1440,15 @@ mit öffentlicher Kartenquelle und tatsächlich bezahlten Kosten.
 Der Leser unterscheidet diese bewusste Auswahl von automatischem Rezzen.
 Ein Verzicht liefert keinen Rezbeleg und gibt keine verdeckte Quelle preis.
 
+Ein öffentlich benannter Abwurf verwendet den vorhandenen
+`discard_cards`-Record mit einer tatsächlich abgelegten Karte,
+`cardDefinitionId`, öffentlicher Quelle und handelnder Seite. Der gemeinsame
+Effektformatter zeigt Quelle und Ziel in DE/EN/FR. Fehlende Pflichtdaten
+oder eine widersprüchliche Menge scheitern sichtbar. Ressourcenkontrolle
+verwendet diesen Ergebnisweg und behält für ihren Würfel ausschließlich
+den Würfelbeleg. Auswahloptionen und nicht offengelegte Handkarten bleiben
+privat. Fortgesetzte Ziehungen behalten ihre tatsächlichen Teilmengen.
+
 Ein anschließender Tagvermeidungsdraw erhält den an die tatsächliche
 Ziehsequenz gebundenen Fortschritt, auch bei Steuern, Ziehersatz und
 verschachtelten Reaktionen. Nach Abschluss erzeugt er den gemeinsamen

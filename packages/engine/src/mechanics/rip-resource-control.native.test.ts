@@ -84,6 +84,8 @@ it("a tagged 2 suspends before the next actual draw and shows no Grip targets to
     selectedChoices: { choiceId: selected.choiceId, selectedOptionIds: [option] },
   }).ok).toBe(false);
   expect(next.runner.heap).toContain(state.runner.grip[0]);
+  const discarded = next.eventLog.at(-1)!.publicPayload.resolvedEffects?.find(e => e.reason === "resource_control_runner_draw_discard");
+  expect(discarded?.cardDefinitionId).toBe(state.cardInstances[state.runner.grip[0]!]!.definitionId);
   expect(next.pendingChoice).toBeUndefined();
   expect(next.runnerDrawSequence).toBeUndefined();
   expect(dice(next).map((e) => e.dieRoll)).toEqual(planned);

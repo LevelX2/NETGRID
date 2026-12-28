@@ -150,6 +150,7 @@ export function resolveResourceControlDiscard(
     effectId: `resource_control_discard:${sequence.sequenceId}:${receipt.drawOrdinal}:${receipt.sourceId}`,
     kind: "discard_cards",
     reason: "resource_control_runner_draw_discard",
+    cardDefinitionId: state.cardInstances[target]!.definitionId,
     side: "runner",
     visibility: "public",
     sourceDefinitionId: receipt.sourceDefinitionId,

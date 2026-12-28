@@ -1245,9 +1245,18 @@ Verweis zwingend. Shared verwirft fehlende oder widersprüchliche Effekte
 und doppelte Ansprüche auf denselben Effektplatz.
 Native Gegenproben prüfen beide Antworten, beide Spielersichten,
 Zuschauer, Replay und zwei private Rücklagen mit gleicher öffentlicher Ausgabe.
-- **09a.6c.1 offen** · Getrennte Folgeaktionen bei Ressourcenkontrolle,
-Installation, Wartung und verschachtelten Ziehungen auf Doppelungen oder
-fehlende Ergebnisse prüfen.
+- **09a.6c.1** · Der tatsächliche öffentliche Abwurf durch
+Ressourcenkontrolle ergänzt die Zieldefinition im vorhandenen
+`discard_cards`-Ergebnis. Der gemeinsame Effektformatter nennt Quelle und
+Ziel. Der eigene Abwurftext aus dem Würfelleser und seinen Katalogschlüsseln
+entfällt. Ein benannter Abwurf bindet genau eine Karte und scheitert bei
+fehlenden oder widersprüchlichen Pflichtdaten. Native Proben prüfen den
+unterbrochenen Zugang von einer und anschließend zwei Karten, den
+öffentlichen Abwurf, beide Spielersichten, Zuschauer und Replay in allen
+Sprachen und Detailmodi. Unausgewählte private Karten bleiben unbekannt.
+- **09a.6c.2 offen** · Weitere getrennte Folgeaktionen bei Ressourcenkontrolle
+mit Ziehersatz, Installation, Wartung und verschachtelten Ziehungen auf
+Doppelungen oder fehlende Ergebnisse prüfen.
 - **12.9c.5b.5** · `hasChoiceSummary` verbindet Wartungsfolgen,
 HQ-Auswahl, Neuordnung, Wertung mit Kartenwahl und Upgrade-Einbau mit der
 gemeinsamen Anzeige und Sichtbarkeitsprüfung. Der deutsche Direktaufruf
