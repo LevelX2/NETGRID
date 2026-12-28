@@ -1,3 +1,5 @@
+import { hasActiveCentralStop } from "../defense/central-installment-budget";
+import { removeFromAllZones } from "../../../../engine/src/game/state/zone-mutation";
 import { getLegalActions } from "@netgrid/engine";
 import { printedRez } from "../../test-fixtures/printed-card.test-support";
 import { apply, toRunnerTurnFromCorpMain } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
@@ -62,17 +64,36 @@ describe("counter-bank preparation preserves current Defense funding", () => {
     },
   );
 
-  it("keeps the exact immediate payout for the terminal central rez reserve", () => {
-    const { state, input } = scoreCheckpoint("cp-meta-547-r1-g5-d315");
-    const { decision, action, root, executor } = scoreCheckpointDecision(input);
+  it.each([true, false])("routes the bank payout with an active R&D stop = %s", (active) => {
+    const { state, input } = scoreCheckpoint("cp-meta-547-r1-g5-d315", {
+      modify(board) {
+        if (active) return;
+        const rd = board.corp.servers.find((s) => s.id === "rd")!;
+        // Leave Fire Wall as the only possible stop in the unfunded case.
+        for (const id of [...rd.ice]) {
+          if (!board.cardInstances[id]!.rezzed) continue;
+          removeFromAllZones(board, id);
+          board.corp.archives.push(id);
+          board.cardInstances[id]!.zone = { side: "corp", zone: "archives" };
+          board.cardInstances[id]!.rezzed = false;
+        }
+      },
+    });
+    expect(hasActiveCentralStop(input, "rd")).toBe(active);
+    const { decision, action, root, executor, plan } = scoreCheckpointDecision(input);
     const bank = input.playerView.servers
       .flatMap((s) => s.root)
       .find((c) => c.instanceId === action.source)!;
     expect(bank.counterBankPreparationQuote).toBeDefined();
     expect(bank.definitionId).toBe(559);
-    expect(root.moduleId).toBe("corp.defend_servers");
-    expect(executor.moduleId).toBe("corp.economy");
-    expect(executor.parentInstanceId).toBe(root.instanceId);
+    if (active) {
+      expect(root.moduleId).toBe("corp.score_agenda");
+      expect(executor.instanceId).toBe(root.instanceId);
+    } else {
+      expect(root.moduleId).toBe("corp.defend_servers");
+      expect(executor.moduleId).toBe("corp.economy");
+      expect(executor.parentInstanceId).toBe(root.instanceId);
+    }
     expect(action).toMatchObject({
       type: "activated_card_ability",
       payload: {
@@ -112,6 +133,10 @@ describe("counter-bank preparation preserves current Defense funding", () => {
       );
     // Independent printed Fire Wall price and actual native Rez at R&D.
     const fireWall = newlyFunded.find((ice) => ice.definitionId === 457)!;
+    if (!active)
+      expect(plan.selectedStep?.needId).toBe(
+        `terminal-central-rez-reserve:rd:${fireWall.instanceId}`,
+      );
     const cost = printedRez(457);
     const quote = fireWall.effectiveRezCostQuote;
     if (!quote?.complete) throw Error("Missing funded native Rez quote");
