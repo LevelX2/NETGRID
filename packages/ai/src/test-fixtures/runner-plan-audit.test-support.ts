@@ -7,6 +7,7 @@ import {
 } from "@netgrid/engine";
 import {
   ORIGINALSET_DEFAULT_DECKS,
+  type AiDecision,
   type GameState,
   type LegalAction,
 } from "@netgrid/shared";
@@ -82,6 +83,37 @@ export function nativeRunnerAuditFrame(
   });
   return { state, input, actionCandidates };
 }
+/** A listed proposal alone does not establish that the planner compared it. */
+export function expectComparedRunnerActions(
+  decision: AiDecision,
+  moduleId: string,
+  actions: readonly LegalAction[],
+) {
+  const planning = decision.decisionDebug!.planFirstDecision!.turnPlanning!;
+  const heads = actions.map(({ actionId }) => {
+    const matches = planning.heads.filter(
+      (head) => head.moduleId === moduleId && head.actionId === actionId,
+    );
+    expect(matches, actionId).toHaveLength(1);
+    const head = matches[0]!;
+    expect(head.witnessValid).toBe(true);
+    expect(
+      planning.consideredLines?.some(
+        (line) =>
+          line.firstActionId === actionId &&
+          line.rootPlanInstanceId === head.rootPlanInstanceId &&
+          line.steps[0]?.candidateId === head.candidateId,
+      ),
+      actionId,
+    ).toBe(true);
+    return head;
+  });
+  expect(new Set(heads.map((head) => head.candidateId)).size).toBe(
+    actions.length,
+  );
+  return heads;
+}
+
 export function runnerAuditContext(
   frame: ReturnType<typeof nativeRunnerAuditFrame>,
   domain: Record<string, unknown>,

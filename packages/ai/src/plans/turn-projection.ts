@@ -62,6 +62,7 @@ import { validatePostPassIceMoveQuote } from "../actions/post-pass-ice-move-quot
 import { currentRunnerPrepaidRunQuote } from "../actions/runner-prepaid-run-facts";
 import { exactImmediateHandDelta } from "../actions/action-candidate-facts";
 import { costProfileForAction } from "../actions/action-cost-timing";
+import { remoteTrashQuotedDedicatedCredits } from "../runtime/remote-trash-cost";
 import { projectRunnerEncounterCashCost } from "../actions/runner-encounter-cost-projection";
 import { randomBreakOrDamageRiskProfileForDefinitionId } from "../actions/risk-action-projection";
 import { boundOperationFreeRezQuote } from "../corp/defense/corp-defense-rez-support-facts";
@@ -353,6 +354,15 @@ export function boundCurrentStepProjection(
     }
   }
 
+  const accessed = input.playerView.run?.accessedCard;
+  const dedicatedTrashCredits =
+    action.type === "trash_accessed_card" &&
+    accessed?.known &&
+    action.timingPoint === input.playerView.timingPoint &&
+    candidate.actorSide === input.side &&
+    candidate.sourceCardInstanceId === action.source
+      ? remoteTrashQuotedDedicatedCredits(action, accessed)
+      : 0;
   const accessPrice = currentAccessPaymentChoicePrice(
     input,
     action,
@@ -465,6 +475,7 @@ export function boundCurrentStepProjection(
     rescue?.action.actionId !== action.actionId &&
     iceReserve?.action.actionId !== action.actionId &&
     !handArchive &&
+    dedicatedTrashCredits === 0 &&
     !runPayment &&
     !breakerPayment &&
     !programInstallPayment &&
@@ -531,6 +542,22 @@ export function boundCurrentStepProjection(
     )
   )
     return undefined;
+
+  // The native price is gross. Only the remainder after this target's
+  // restricted payment must be available as cash in the current frame.
+  if (dedicatedTrashCredits > 0) {
+    if (
+      quoted.trashCost !== quoted.creditCost ||
+      cost.trashCost !== quoted.trashCost ||
+      quoted.clickCost !== 0 ||
+      cost.additionalCosts.length !== 0
+    )
+      return undefined;
+    return {
+      liquidCreditCost: quoted.creditCost - dedicatedTrashCredits,
+      boundaryKind: "engine_continuation",
+    };
+  }
 
   const rootPreparation =
     input.side === "corp" && action.type === "install_card"

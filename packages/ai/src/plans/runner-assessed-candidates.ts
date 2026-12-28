@@ -1,3 +1,4 @@
+import { currentLegalActionsById } from "../actions/current-legal-action";
 import { decisionDerivedValue } from "../decision-derived-cache";
 import type {
   PlanMaterialization,
@@ -8,8 +9,7 @@ type Candidates = PlanMaterialization["candidates"];
 
 type Assessment = {
   context: PlanSchedulerContext;
-  stateVersion: number;
-  legalActions: PlanSchedulerContext["input"]["legalActions"];
+  actions: ReturnType<typeof currentLegalActionsById>;
   actionCandidates: PlanSchedulerContext["actionCandidates"];
   actionDispositions: PlanSchedulerContext["actionDispositions"];
   candidates: Candidates;
@@ -28,32 +28,40 @@ export function runnerAssessedCandidates<Signal extends object>(
       () => new WeakMap<Signal, Assessment>(),
     );
   }
+  function assess(
+    context: PlanSchedulerContext,
+    signal: Signal,
+  ): readonly Readonly<Candidates[number]>[] {
+    const candidates = build(context, signal);
+    const { input, actionCandidates, actionDispositions } = context;
+    const entries = assessments(context);
+    if (input.playerView.pendingChoice) {
+      entries.delete(signal);
+    } else {
+      entries.set(signal, {
+        context,
+        actions: currentLegalActionsById(input),
+        actionCandidates,
+        actionDispositions,
+        candidates,
+      });
+    }
+    return candidates;
+  }
   return {
+    assess,
     hasRoute(context: PlanSchedulerContext, signal: Signal) {
-      const candidates = build(context, signal);
-      const { input, actionCandidates, actionDispositions } = context;
-      if (!input.playerView.pendingChoice) {
-        assessments(context).set(signal, {
-          context,
-          stateVersion: input.playerView.stateVersion,
-          legalActions: input.legalActions,
-          actionCandidates,
-          actionDispositions,
-          candidates,
-        });
-      }
-      return candidates.length > 0;
+      return assess(context, signal).length > 0;
     },
     materialize(context: PlanSchedulerContext, signal: Signal): Candidates {
       const { input } = context;
-      if (input.playerView.pendingChoice) return build(context, signal);
       const entries = assessments(context);
       const prior = entries.get(signal);
       if (prior?.context !== context) return build(context, signal);
       entries.delete(signal);
       if (
-        prior.stateVersion !== input.playerView.stateVersion ||
-        prior.legalActions !== input.legalActions ||
+        input.playerView.pendingChoice ||
+        prior.actions !== currentLegalActionsById(input) ||
         prior.actionCandidates !== context.actionCandidates ||
         prior.actionDispositions !== context.actionDispositions
       )

@@ -29,8 +29,7 @@ import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
 import type { GameState } from "@netgrid/shared";
 
 afterEach(resetResidentPlanPortfolioMemory);
-function decide(s: GameState) {
-  const input = nativeInput(s, "runner");
+function decide(s: GameState, input = nativeInput(s, "runner")) {
   const d = chooseAiAction(input);
   const action = input.legalActions.find((a) => a.actionId === d.actionId)!;
   const p = d.decisionDebug!.planFirstDecision!;
@@ -89,8 +88,8 @@ it.each([
       window,
       offer(window, "runner", (a) => a.type === "access_card"),
     );
-    const score = nativeInput(access, "runner").playerView.run!
-      .agendaImpactQuote!.score!;
+    const atAccess = nativeInput(access, "runner");
+    const score = atAccess.playerView.run!.agendaImpactQuote!.score!;
     if (score.status !== "available") throw Error("missing access forecast");
     for (const lines of [
       remote.runnerScoringRemoteTrashQuote!.alternatives,
@@ -109,11 +108,20 @@ it.each([
           ?.runnerCreditCost,
       ).toBe(3 * copies);
     }
-    const decision = decide(access);
+    const decision = decide(access, atAccess);
     expect(decision.action.type).toBe(
       reserve ? "trash_accessed_card" : "decline_trash",
     );
-    assertReplay(s, decision.next());
+    const result = decision.next();
+    const removed = access.run!.accessedCardId!;
+    expect(result.corp.archives.filter((id) => id === removed)).toHaveLength(
+      reserve ? 1 : 0,
+    );
+    expect(result.runner.credits).toBe(
+      access.runner.credits - (reserve ? 3 : 0),
+    );
+    expect(result.runner.clicks).toBe(access.runner.clicks);
+    assertReplay(s, result);
   },
 );
 
@@ -124,7 +132,7 @@ it("attacks a lone scoring upgrade before matchpoint and pays the live trash pri
     (t) => t.targetServerId === "r1",
   )!;
   expect(t.prerunReserveQuote?.scoringRemoteTrashCredits).toBe(3);
-  const run = decide(s);
+  const run = decide(s, input);
   expect(run.owner).toBe("runner.contest_remote");
   expect(run.action).toMatchObject({
     type: "start_run",
@@ -164,6 +172,8 @@ it("denies the bonus and still steals the following agenda on the same breach", 
     source: publicInstallationOf(state, source),
   });
   state = trash.next();
+  expect(state.corp.archives.filter((id) => id === source)).toHaveLength(1);
+  expect(state.runner.credits).toBe(s.runner.credits - 3);
   state = apply(
     state,
     offer(state, "runner", (a) => a.type === "access_card"),
@@ -245,14 +255,7 @@ it.each([1236, 1237])(
       expect(d.action.payload?.onPlayTrashCardId).not.toBe(target);
       return;
     }
-    expect(
-      d.action.payload?.onPlayTrashCardId,
-      JSON.stringify([
-        d.action.actionId,
-        d.owner,
-        d.p.dispositions.filter((x) => x.actionId.includes("hardware")),
-      ]),
-    ).toBe(target);
+    expect(d.action.payload?.onPlayTrashCardId).toBe(target);
     const result = d.next();
     expect(result.runner.credits).toBe(4);
     expect(result.runner.grip).toHaveLength(s.runner.grip.length);

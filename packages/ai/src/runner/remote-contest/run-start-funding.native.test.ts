@@ -1,7 +1,6 @@
 import {
   applyAction,
   createGameAfterSetup,
-  getLegalActions,
   hashState,
   replayEvents,
 } from "@netgrid/engine";
@@ -16,25 +15,31 @@ import { assertAiInputIsSideSafe } from "../../simulation/side-safe-input";
 
 afterEach(resetResidentPlanPortfolioMemory);
 
+const runnerCards = [
+  { id: 306, quantity: 42 },
+  { id: 191, quantity: 3 },
+];
+
 function decisionInput(state: GameState) {
   const input = buildAiDecisionInput(state, "runner", {
     difficulty: "normal",
     ownDeckSnapshot: {
       deckSnapshotId: "runner",
       side: "runner",
-      cards: [
-        { cardId: 306, quantity: 42 },
-        { cardId: 191, quantity: 3 },
-      ],
+      cards: runnerCards.map(({ id, quantity }) => ({ cardId: id, quantity })),
     },
   });
   expect(assertAiInputIsSideSafe(input)).toBe(true);
   return input;
 }
 
-function applyDecision(state: GameState, type: "gain_credit" | "play_event") {
-  const decision = chooseAiAction(decisionInput(state));
-  const offer = getLegalActions(state, "runner").find(
+function applyDecision(
+  state: GameState,
+  type: "gain_credit" | "play_event",
+  input = decisionInput(state),
+) {
+  const decision = chooseAiAction(input);
+  const offer = input.legalActions.find(
     (action) => action.actionId === decision.actionId,
   )!;
   expect(offer.type).toBe(type);
@@ -76,10 +81,7 @@ it.each([1, 2])(
         name: "Synthetic Runner",
         side: "runner",
         identity: 587,
-        cards: [
-          { id: 306, quantity: 42 },
-          { id: 191, quantity: 3 },
-        ],
+        cards: runnerCards,
       },
       corpDeck: {
         id: "corp",
@@ -130,23 +132,57 @@ it.each([1, 2])(
     );
     expect(run.fundingNeed?.startActionFundingGap ?? 0).toBe(2 - credits);
 
-    let state = initial;
-    if (credits === 1) {
-      const gain = applyDecision(state, "gain_credit");
+    const gain =
+      credits === 1 ? applyDecision(initial, "gain_credit", input) : undefined;
+    if (gain) {
       expect(gain.plan.selectedPlan).toMatchObject({
         moduleId: "runner.economy",
         parentNeedId: "run-support:remote:r1",
       });
-      state = gain.state;
-      expect(state.runner.credits).toBe(2);
+      expect(gain.state.runner.credits).toBe(2);
+      expect(gain.state.runner.clicks).toBe(initial.runner.clicks - 1);
     }
-    const offer = applyDecision(state, "play_event");
+    const funded = gain?.state ?? initial;
+    const offer = applyDecision(
+      funded,
+      "play_event",
+      gain ? decisionInput(funded) : input,
+    );
+    if (gain)
+      expect(offer.plan.rootPlanInstanceId).toBe(gain.plan.rootPlanInstanceId);
+    // The first command opens the payment window. Only its confirmation may spend the event.
+    expect(offer.state.runnerCostPenaltySupportWindow).toMatchObject({
+      kind: "cost",
+      originalActionId: event.actionId,
+      amountDue: 2,
+      createdAtStateVersion: funded.stateVersion,
+    });
+    expect(offer.state.run).toBeUndefined();
+    expect(offer.state.runner.credits).toBe(funded.runner.credits);
+    expect(offer.state.runner.clicks).toBe(funded.runner.clicks);
+    expect(offer.state.runner.grip).toEqual(funded.runner.grip);
+    const stale = applyAction(offer.state, {
+      matchId: funded.matchId,
+      side: "runner",
+      actionId: offer.offer.actionId,
+      clientKnownStateVersion: funded.stateVersion,
+    });
+    expect(stale).toMatchObject({
+      ok: false,
+      error: { code: "ERR_STALE_STATE" },
+    });
     expect(offer.offer.payload?.serverId).toBe("r1");
     expect(offer.plan.selectedPlan?.moduleId).toBe("runner.contest_remote");
     const payment = applyDecision(offer.state, "play_event");
     expect(payment.offer.actionId).toBe(offer.offer.actionId);
+    expect(payment.plan.rootPlanInstanceId).toBe(offer.plan.rootPlanInstanceId);
+    expect(
+      payment.state.runner.heap.filter((id) => id === event.source),
+    ).toHaveLength(1);
+    expect(payment.state.runner.grip).not.toContain(event.source);
     if (credits === 1)
       expect(payment.plan.selectedPlan?.moduleId).toBe("runner.contest_remote");
+    expect(payment.state.runnerCostPenaltySupportWindow).toBeUndefined();
     expect(payment.state.run?.attackedServerId).toBe("r1");
     expect(payment.state.runner.credits).toBe(0);
     expect(payment.state.runner.rig.resources).toContain(bankId);

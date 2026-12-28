@@ -24,15 +24,41 @@ export function boundActionServer(action: LegalAction) {
 
 const legalActionIndex = Symbol("current legal actions");
 
+type CurrentActionIndex = {
+  legalActions: AiDecisionInput["legalActions"];
+  side: AiDecisionInput["side"];
+  stateVersion: number;
+  timingPoint: AiDecisionInput["playerView"]["timingPoint"];
+  byId: ReadonlyMap<string, LegalAction>;
+};
+
 export function currentLegalActionsById(
   input: AiDecisionInput,
 ): ReadonlyMap<string, LegalAction> {
-  return decisionDerivedValue(input, legalActionIndex, () => {
-    const current = new Map<string, LegalAction>();
-    for (const action of input.legalActions) {
-      if (actionMatchesCurrentDecision(input, action))
-        current.set(action.actionId, action);
-    }
-    return current;
-  });
+  const cache = decisionDerivedValue<{ current?: CurrentActionIndex }>(
+    input,
+    legalActionIndex,
+    () => ({}),
+  );
+  const {
+    side,
+    legalActions,
+    playerView: { stateVersion, timingPoint },
+  } = input;
+  const prior = cache.current;
+  if (
+    prior?.legalActions === legalActions &&
+    prior.side === side &&
+    prior.stateVersion === stateVersion &&
+    prior.timingPoint === timingPoint
+  )
+    return prior.byId;
+
+  const byId = new Map<string, LegalAction>();
+  for (const action of legalActions) {
+    if (actionMatchesCurrentDecision(input, action))
+      byId.set(action.actionId, action);
+  }
+  cache.current = { legalActions, side, stateVersion, timingPoint, byId };
+  return byId;
 }
