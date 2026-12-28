@@ -1,3 +1,5 @@
+import { RealEngineFixtureBuilder } from "../../evaluation/real-engine-fixture-builder";
+import { buildAiDecisionInputDto } from "../../input-dto";
 import { afterEach, expect, it } from "vitest";
 import {
   applyAction,
@@ -543,5 +545,50 @@ it.each([1, 4])(
     });
     const result = execute(f.state, chosen);
     expect(result.runner.credits).toBe(2 + Math.max(3, count));
+  },
+);
+
+it.each([true, false])(
+  "compares grip income with a separately granted top event, variable payout in heap=%s",
+  (variableInHeap) => {
+    const f = fixture(3, 1300);
+    const { state } = f;
+    RealEngineFixtureBuilder.forState(state).withRunnerResourceInstalled(1300);
+    const top = variableInHeap ? f.source : f.competitor;
+    const hand = variableInHeap ? f.competitor : f.source;
+    state.runner.grip = state.runner.grip.filter((id) => id !== top);
+    state.runner.heap.push(top);
+    state.cardInstances[top]!.zone = { side: "runner", zone: "heap" };
+    state.cardInstances[top]!.faceup = true;
+    const spare = state.runner.stack.shift()!;
+    state.runner.grip.push(spare);
+    state.cardInstances[spare]!.zone = { side: "runner", zone: "grip" };
+    state.runner.clicks = 1;
+    expect(validateGameState(state).ok).toBe(true);
+    const raw = f.input();
+    const input = { ...raw, ...buildAiDecisionInputDto(raw) };
+    const decision = chooseAiAction(input);
+    const planning = decision.decisionDebug!.planFirstDecision!.turnPlanning!;
+    for (const id of [top, hand]) {
+      const offer = input.legalActions.find(
+        (a) => a.type === "play_event" && a.source === id,
+      )!;
+      expect(planning.consideredLines!.some(
+        (line) => line.firstActionId === offer.actionId,
+      )).toBe(true);
+      const after = execute(state, offer);
+      expect(after.runner.credits).toBe(id === f.source ? 5 : 6);
+      expect(after.runner.grip).toHaveLength(id === top ? 4 : 3);
+      expect(after.runner.heap.includes(top)).toBe(id !== top);
+      if (id === top && variableInHeap) {
+        expect(currentRunnerDrawTaxQuote(input, offer)).toMatchObject({
+          complete: true, projectedCreditsGained: 2,
+        });
+        expect(() => currentRunnerDrawTaxQuote(input, {
+          ...offer,
+          payload: { ...offer.payload, runnerHeapTopPlayGrantSourceId: hand },
+        })).toThrow(PlanResolutionFailure);
+      }
+    }
   },
 );

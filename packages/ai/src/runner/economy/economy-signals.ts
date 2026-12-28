@@ -1,5 +1,5 @@
 import { runnerInstalledCardLiquidationCandidate } from "./installed-card-cost-assessment";
-import { uniqueBy } from "../../runtime/collection";
+import { semanticCandidatesByAction } from "../../actions/semantic-candidate-index";
 import { type AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import type { RunnerHandDevelopmentEvaluation } from "../hand-development/hand-development-evaluation";
@@ -72,14 +72,13 @@ export function buildRunnerEconomySignals(params: {
     input.playerView.own.gripOrHq.length,
     params.minimumHandBuffer,
   );
+  const byAction = semanticCandidatesByAction(input, candidates);
   const handDevelopmentOwnedImmediateEconomyActionIds = new Set(
     handDevelopment.flatMap((evaluation) =>
       evaluation.legalActionId !== undefined &&
-      candidates.some(
-        (candidate) =>
-          candidate.actionId === evaluation.legalActionId &&
-          runnerGenericDevelopmentMayOwnAction(candidate),
-      ) &&
+      byAction
+        .get(evaluation.legalActionId)
+        ?.some(runnerGenericDevelopmentMayOwnAction) &&
       evaluation.availability === "legal_now" &&
       evaluation.deferReason === "none" &&
       evaluation.liquidityTiming === "immediate" &&
@@ -90,47 +89,35 @@ export function buildRunnerEconomySignals(params: {
         : [],
     ),
   );
-  const turnLiquidityActionIds = uniqueBy(
-    candidates
-      .filter(
-        (candidate) =>
-          !handDevelopmentOwnedImmediateEconomyActionIds.has(
-            candidate.actionId,
-          ) &&
-          (runnerTurnLiquidityCandidateIsMaterializable(candidate) ||
-            runnerInstalledCardLiquidationCandidate(input, candidate)) &&
-          input.playerView.own.gripOrHq.length +
-            candidate.economyProjection!.netHandDelta >=
-            preservedHandBuffer &&
-          !runnerStrategicExchangeRequiresBoundParent(candidate),
-      )
-      .map((candidate) => candidate.actionId),
-    (actionId) => actionId,
-  );
+  const reserveDevelopmentOpen =
+    currentCredits < Math.max(10, economy.desiredCreditReserve + 3);
+  const boundedTurnLiquidityActionIds = [
+    ...new Set(
+      candidates
+        .filter(
+          (candidate) =>
+            !handDevelopmentOwnedImmediateEconomyActionIds.has(
+              candidate.actionId,
+            ) &&
+            (runnerTurnLiquidityCandidateIsMaterializable(candidate) ||
+              runnerInstalledCardLiquidationCandidate(input, candidate)) &&
+            input.playerView.own.gripOrHq.length +
+              candidate.economyProjection!.netHandDelta >=
+              preservedHandBuffer &&
+            !runnerStrategicExchangeRequiresBoundParent(candidate) &&
+            (reserveDevelopmentOpen ||
+              (candidate.economyProjection?.cardsConsumed === 0 &&
+                candidate.economyProjection.netHandDelta === 0)),
+        )
+        .map((candidate) => candidate.actionId),
+    ),
+  ];
   const favorableTerminalDeckRace =
     input.playerView.own.clicks > 0 &&
     input.playerView.own.agendaPoints >=
       input.playerView.agendaPointsToWin - 1 &&
     input.playerView.opponent.deckCount > 0 &&
     input.playerView.opponent.deckCount <= input.playerView.own.stackOrRdCount;
-  const reserveDevelopmentOpen =
-    currentCredits < Math.max(10, economy.desiredCreditReserve + 3);
-  // Establish productive liquidity independently before considering a wait.
-  // A favorable deck race cannot erase these routes and then certify their absence.
-  const boundedTurnLiquidityActionIds = reserveDevelopmentOpen
-    ? turnLiquidityActionIds
-    : turnLiquidityActionIds.filter((actionId) => {
-        const candidate = candidates.find(
-          (entry) => entry.actionId === actionId,
-        );
-        // The remaining-click contract may use any exact cost-free liquid
-        // route without spending a hand card or another resource. Requiring
-        // the basic-action identity would discard stronger installed tools.
-        return (
-          candidate?.economyProjection?.cardsConsumed === 0 &&
-          candidate.economyProjection.netHandDelta === 0
-        );
-      });
   const forgoTerminalDeckPressureCapacity =
     favorableTerminalDeckRace && boundedTurnLiquidityActionIds.length === 0;
   const residentTurnLiquidityTarget = runnerResidentTurnLiquidityTarget(

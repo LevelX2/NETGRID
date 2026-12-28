@@ -1,3 +1,6 @@
+import { currentRunnerHeapPlaySource } from "../../actions/runner-heap-play-source";
+import { currentLegalActionsById } from "../../actions/current-legal-action";
+import { decisionDerivedValue } from "../../decision-derived-cache";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -32,10 +35,7 @@ export function runnerReserveIncomeAlternativeDispositions({
     ),
   );
   if (reserveHeads.size === 0) return [];
-  const incomes = candidates.flatMap((candidate) => {
-    const outcome = currentPureIncome(input, candidate);
-    return outcome ? [{ candidate, outcome }] : [];
-  });
+  const incomes = currentIncomeOptions(input, candidates);
   const bound = incomes.filter(({ candidate }) =>
     reserveHeads.has(candidate.actionId),
   );
@@ -47,6 +47,7 @@ export function runnerReserveIncomeAlternativeDispositions({
       return [];
     const selected = bound.find(
       ({ outcome: selectedOutcome }) =>
+        selectedOutcome.fromHeap === outcome.fromHeap &&
         selectedOutcome.clickCost === outcome.clickCost &&
         selectedOutcome.creditCost === outcome.creditCost &&
         selectedOutcome.netLiquidCreditGain >= outcome.netLiquidCreditGain,
@@ -64,35 +65,59 @@ export function runnerReserveIncomeAlternativeDispositions({
   });
 }
 
+const incomeOptions = Symbol("current pure income");
+
+function currentIncomeOptions(
+  input: AiDecisionInput,
+  candidates: readonly ActionSemanticCandidate[],
+) {
+  const index = decisionDerivedValue(
+    input,
+    incomeOptions,
+    () =>
+      new WeakMap<typeof candidates, ReturnType<typeof collectPureIncome>>(),
+  );
+  let options = index.get(candidates);
+  if (!options) {
+    options = collectPureIncome(input, candidates);
+    index.set(candidates, options);
+  }
+  return options;
+}
+
+function collectPureIncome(
+  input: AiDecisionInput,
+  candidates: readonly ActionSemanticCandidate[],
+) {
+  return candidates.flatMap((candidate) => {
+    if (candidate.actionType !== "play_event") return [];
+    const outcome = currentPureIncome(input, candidate);
+    return outcome ? [{ candidate, outcome }] : [];
+  });
+}
+
 function currentPureIncome(
   input: AiDecisionInput,
   candidate: ActionSemanticCandidate,
 ):
-  | { clickCost: number; creditCost: number; netLiquidCreditGain: number }
+  | {
+      fromHeap: boolean;
+      clickCost: number;
+      creditCost: number;
+      netLiquidCreditGain: number;
+    }
   | undefined {
-  const action = input.legalActions.find(
-    (entry) => entry.actionId === candidate.actionId,
-  );
-  const heapSource = input.playerView.own.heapOrArchives.at(-1);
-  const grant = input.playerView.own.rig?.find(
-    (card) =>
-      card.instanceId === action?.payload?.runnerHeapTopPlayGrantSourceId &&
-      card.known &&
-      card.faceup &&
-      !card.maintenance &&
-      card.definitionId === action?.payload?.runnerHeapTopPlayGrantDefinitionId,
-  );
+  const action = currentLegalActionsById(input).get(candidate.actionId);
+  if (
+    action?.type !== "play_event" ||
+    action.source !== candidate.sourceCardInstanceId
+  )
+    return;
+  const top = currentRunnerHeapPlaySource(input, action);
   const fromHeap =
-    grant?.definitionId !== undefined &&
-    planningCardByDefinitionId(grant.definitionId)?.engine
-      .runnerPlayTopOfHeap !== undefined &&
-    !!heapSource?.known &&
-    heapSource.instanceId === action?.source &&
-    heapSource.definitionId === candidate.sourceDefinitionId &&
-    heapSource.controller === "runner";
+    top !== undefined && top.definitionId === candidate.sourceDefinitionId;
   const projection = candidate.economyProjection;
   if (
-    candidate.actionType !== "play_event" ||
     candidate.actorSide !== "runner" ||
     candidate.stateVersion !== input.playerView.stateVersion ||
     candidate.sourceDefinitionId === undefined ||
@@ -111,17 +136,13 @@ function currentPureIncome(
   )
     return;
   if (
-    action?.type !== "play_event" ||
-    action.side !== "runner" ||
-    action.expiresAtStateVersion !== input.playerView.stateVersion ||
-    action.source !== candidate.sourceCardInstanceId ||
-    (!fromHeap &&
-      !input.playerView.own.gripOrHq.some(
-        (card) =>
-          card.instanceId === action.source &&
-          card.definitionId === candidate.sourceDefinitionId &&
-          card.controller === "runner",
-      ))
+    !fromHeap &&
+    !input.playerView.own.gripOrHq.some(
+      (card) =>
+        card.instanceId === action.source &&
+        card.definitionId === candidate.sourceDefinitionId &&
+        card.controller === "runner",
+    )
   )
     return;
   const card = planningCardByDefinitionId(candidate.sourceDefinitionId);
@@ -140,6 +161,7 @@ function currentPureIncome(
   )
     return;
   return {
+    fromHeap,
     clickCost: projection.clickCost,
     creditCost: projection.creditCost,
     netLiquidCreditGain: projection.netLiquidCreditGain!,
