@@ -24,7 +24,7 @@ import { RunTimelineHeading } from "./RunTimelineHeading";
 import { GameScreen } from "./GameScreen";
 import { turnDecisionHost } from "../match-session/match-overlay-presentation";
 import { trioFixture } from "../../../../tests/cards/breaker-trio/fixture";
-import { toRunnerTurn } from "../../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { apply, toRunnerTurn } from "../../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 
 const noop = () => {};
 const render = (locale: AppLocale, children: ReactNode) =>
@@ -41,6 +41,37 @@ const count = (html: string) =>
   html.match(/data-testid="turn-decision-status"/g)?.length ?? 0;
 const initial = () =>
   toRunnerTurn(createGameAfterSetup({ seed: "turn-header" }));
+it.each(APP_LOCALES)(
+  "shows the last-click status to both the player and the bot opponent in %s",
+  (locale) => {
+    const copy = { de, en, fr }[locale].Board.turnDecision;
+    for (const side of ["corp", "runner"] as const) {
+      let state =
+        side === "runner"
+          ? initial()
+          : apply(
+              createGameAfterSetup({ seed: "corp-header" }),
+              "corp",
+              (a) => a.type === "mandatory_draw",
+            );
+      const clicks = state[side].clicks;
+      for (let i = 0; i < clicks; i++)
+        state = apply(state, side, (a) => a.type === "gain_credit");
+      for (const viewer of ["corp", "runner"] as const) {
+        const html = render(
+          locale,
+          <TurnDecisionHeader
+            view={getPlayerView(state, viewer)}
+            audience="botOpponent"
+          />,
+        );
+        expect(html).toContain(copy.phase.action);
+        expect(html).toContain(copy.step.beforeEnd);
+        expect(html).toContain(viewer === side ? copy.you : copy.bot);
+      }
+    }
+  },
+);
 function runView() {
   const state = initial();
   const action = getLegalActions(state, "runner").find(

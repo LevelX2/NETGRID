@@ -620,9 +620,21 @@ Wenn die Seite selbst scrollt, hält `GameScreen` die per Tastatur fokussierte
 Aktion samt Fokusrahmen zwischen dem Statuskopf und der eigenen Spielerleiste
 sichtbar. Bei Tab und Umschalt+Tab verschiebt sich der Ausschnitt nur so weit,
 wie es die aktuellen Positionen der beiden Leisten erfordern.
-Ein fremder, nicht öffentlich belegter Teil des Runner-Zugendes bleibt
-neutral als Aktionsphase bezeichnet, auch wenn die eigene Anzeige den
-Übergang oder Abschluss bereits eindeutig aus dem Angebot erkennt.
+
+In der Aktionsphase zeigen beide Sichten bei null verbleibenden Aktionen
+der Zugseite „Aktionsphase › Vor dem Zugende“. Maßgeblich ist der öffentliche
+Aktionszähler der Zugseite, auch wenn die Gegenseite gerade entscheidet.
+Eine zusätzliche Aktion führt wieder zu „Aktionen“. Ein laufender Run,
+eine eigene Auswahl oder ein konkret belegter Zugende-Schritt haben Vorrang.
+Die Gegenseite erfährt aus der Anzeige keine privaten Zugende-Angebote.
+
+„Vor dem Zugende“ bezeichnet einen Schritt der Anzeige. Das
+[Originalregelbuch](https://www.arasaka.de/content/introduction/playingrules/playingrules.html)
+beschreibt die Aktionen beider Seiten und unter „End of Turn“ das Abwerfen.
+Die [Errata, Gaining Actions](../../source/Netrunner%20Errata%201.70.md)
+erlauben noch nach der letzten Aktion einen Aktionsgewinn. Siehe auch
+[Rez nach der letzten Korp-Aktion](../engine/README.md#asset-upgrade-rez-nach-der-letzten-corp-aktion).
+
 Gleichzeitig verfügbare eigene Reaktionen werden nicht als Ausschluss der
 anderen Seite interpretiert. Setup und Spielende zeigen keine künstliche
 Zugnummer. Die Anzeige besitzt keinen Ausblendschalter und keine neue Aktion.
