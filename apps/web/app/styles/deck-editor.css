@@ -227,6 +227,8 @@
 }
 
 .deckBuilderGridTableMode .deckTableLibraryPanel {
+  display: flex;
+  flex-direction: column;
   position: sticky;
   top: 0;
   order: 2;
@@ -877,6 +879,35 @@
 
 .deckAgendaStatus.complete strong {
   color: var(--ok);
+}
+
+/* Library sort is separate from the table's pile sorting controls. */
+.deckLibraryOptions:not([hidden]) {
+  display: grid;
+  flex: none;
+  gap: 8px;
+  min-width: 0;
+  max-height: 36dvh;
+  overflow: auto;
+  padding: 4px;
+  scroll-padding: 4px;
+}
+
+.deckLibrarySort {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.deckLibrarySort select {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  min-height: 34px;
+}
+
+.deckLibrarySort small {
+  overflow-wrap: anywhere;
 }
 
 .deckBuilderSearch {
@@ -1630,11 +1661,6 @@
 .deckTableLibraryPanel .deckSourceFilter button.active small {
   border-color: color-mix(in srgb, var(--focus), transparent 35%);
   background: rgb(9 158 255 / 0.14);
-}
-
-.deckTableLibraryPanel .deckBuilderTypes {
-  max-height: 40vh;
-  overflow: auto;
 }
 
 .deckTableLibraryCard {
@@ -2400,6 +2426,7 @@
   position: static;
 }
 
+.sealedDeckPanel .deckLibraryPanel,
 .sealedDeckPanel :is(button, input, select, summary, [tabindex]):focus-visible {
   scroll-margin-top: calc(var(--sealed-status-bottom, 0px) + 10px);
   outline-offset: 3px;
@@ -2445,17 +2472,83 @@
   white-space: nowrap;
 }
 
-.deckTableLibraryCard .sealedPoolCount {
+.deckTableLibraryCard .sealedPoolRemaining {
   position: absolute;
-  inset-inline-end: 1px;
-  bottom: 1px;
-  background: var(--panel);
-  color: var(--text);
-  border: 1px solid var(--line);
+  inset-inline-start: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 3;
+  max-width: calc(100% - 4px);
+  background: rgb(12 19 29 / 0.84);
+  color: #fff;
+  border: 1px solid #acc1c7bb;
   border-radius: 5px;
-  font-size: 11px;
+  box-shadow: 0 1px 5px #0007;
+  font-size: clamp(
+    11px,
+    calc(var(--deck-table-library-card-width, 92px) * 0.15),
+    16px
+  );
+  line-height: 1.1;
   padding: 2px 3px;
+  text-align: center;
   pointer-events: none;
+}
+
+.deckTableLibraryCard.sealedPoolExhausted .sealedPoolRemaining {
+  background: #291419ed;
+  color: #ffcfc4;
+  border-color: #e08976;
+}
+
+/* The hatch marks depletion without color dependence, avoiding the card corners. */
+.deckTableLibraryCard.sealedPoolExhausted .deckCardThumb::after {
+  content: "";
+  position: absolute;
+  inset: 20% 5%;
+  z-index: 2;
+  background: repeating-linear-gradient(
+    135deg,
+    rgb(255 255 255 / 0.35) 0 2px,
+    rgb(0 0 0 / 0.22) 2px 6px
+  );
+  pointer-events: none;
+}
+
+.deckLibraryCard.sealedPoolExhausted {
+  background-image: repeating-linear-gradient(
+    135deg,
+    transparent 0 7px,
+    rgb(255 255 255 / 0.1) 7px 9px
+  );
+}
+
+.deckTableLibraryCard.sealedPoolExhausted {
+  cursor: pointer;
+}
+
+.sealedDeckPanel .deckLibraryCard .sealedPoolRemaining {
+  font-size: 13px;
+  pointer-events: none;
+}
+
+.sealedAvailabilityControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-width: 0;
+}
+
+.deckLibraryOptions .deckBuilderToggle input[type="checkbox"] {
+  height: 14px;
+  min-height: 14px;
+}
+
+.sealedRemainingLegend {
+  color: var(--muted);
+  font-weight: normal;
+  overflow-wrap: anywhere;
 }
 
 .sealedOriginDetails {

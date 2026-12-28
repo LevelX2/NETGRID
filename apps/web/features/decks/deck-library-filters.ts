@@ -5,6 +5,7 @@ import {
   type CatalogTypeFilterState,
 } from "../catalog/catalog-model";
 import type { Side } from "@netgrid/shared";
+import type { DeckLibrarySortMode } from "./deck-library-sort";
 
 const ALL_CARD_TYPES: CatalogTypeFilterState = {
   event: true,
@@ -28,8 +29,14 @@ export type DeckLibraryFilters = {
   sets: CatalogProductSetSelection;
   rarity: CatalogRarityFilterKey;
   onlyInDeck: boolean;
-  panelOpen: boolean;
+  /** Sealed only; absent means the default available-only view. */
+  onlyAvailable?: boolean;
+  /** Sealed-only visual preference; must not change the personal library setting. */
+  sealedLibraryOverlapPercent?: number;
+  openPanel: "filters" | "view" | null;
   deckSide: DeckSideFilter;
+  /** Independent of search/filter resets and of deck pile ordering. */
+  librarySort?: DeckLibrarySortMode;
 };
 
 /** The filters that can hide cards matching the search text. */
@@ -49,7 +56,7 @@ export function initialDeckLibraryFilters(): DeckLibraryFilters {
   return {
     ...unrestrictedCardFilters(),
     search: "",
-    panelOpen: false,
+    openPanel: null,
     deckSide: "all",
   };
 }

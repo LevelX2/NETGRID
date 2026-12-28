@@ -2077,6 +2077,22 @@ Verbergen Filter weitere Treffer, nennt die Bibliothek deren Anzahl und bietet
 das Zurücksetzen der Filter an. `page.tsx` hält Ansicht, Suche und Filter
 (`deck-library-filters.ts`), damit sie einen Reiterwechsel überstehen.
 
+In Liste und Tisch bündelt „Filter“ die Suche und die Kartenauswahl,
+im Sealed-Modus auch „Nur verfügbare Karten“. „Ansicht“ enthält die
+Sortierung und am Tisch zusätzlich Kartengröße und Überlappung. Anfangs
+sind beide Bereiche geschlossen. Beim Öffnen schließt sich der andere
+Bereich. Suche, Filter und Sortierung gelten auch bei geschlossenen Bereichen.
+
+Die Bibliothek sortiert standardmäßig nach Typ und Name. Alternativ lassen
+sich die Grundkosten auf- oder absteigend sortieren.
+Kosten sind die gedruckten Katalogwerte: Rez bei ICE, Node und Upgrade,
+Install bei Programm, Hardware und Ressource, Spielkosten bei Prep und
+Operation sowie der Entwicklungsbedarf einer Agenda. Null Credits sind
+numerische Kosten; fehlende oder variable Kosten stehen in beiden Richtungen
+zuletzt. Bei Kosten-Gleichstand zählt der lokal angezeigte Name. Die
+Bibliothekswahl bleibt beim Suchen, Filtern und Bereichswechsel erhalten;
+die Stapelsortierung und Deckzusammensetzung sind davon unabhängig.
+
 Kartenbibliothek und Deckliste verwenden dieselbe Tastaturnavigation wie
 die Katalogliste: Pfeil hoch/runter wechseln den fokussierten Karteneintrag,
 Pos1/Ende wählen den ersten/letzten Eintrag der aktuellen Reihenfolge.
@@ -2122,6 +2138,23 @@ Mengen stehen kompakt bei den Reglern; Herkunft aus Booster/Vital ist in
 Kartendetails und im zugänglichen Kartentooltip sichtbar. Beim Wechsel in
 Liste/Tisch bleibt die Poolbeschränkung bestehen. Registrierte, eingefrorene
 und feste Zwischenstände bearbeiten keine laufenden Matchsnapshots.
+
+In der Sealed-Kartenbibliothek ist „Nur verfügbare Karten“ standardmäßig
+aktiv. Der Restbestand eines eigenen Titels ist die Besitzmenge abzüglich
+aller Exemplare im aktuellen Entwurf, unabhängig von dessen Stapelverteilung.
+Andere Deckentwürfe verbrauchen keine Exemplare. Listen- und Tischbibliothek
+zeigen die Restmenge im Verhältnis zum Gesamtbestand; die Deckliste und
+Detailvorschau behalten die verwendete Menge. Ein ausgeschöpfter Titel
+verschwindet aus der Bibliothek, erscheint bei deaktiviertem Filter als
+schraffierter Titel mit sichtbarer Null und bleibt für Details bzw. Entfernen
+zugänglich. Bibliotheksdrops und Kopien im Tisch dürfen den Bestand nicht
+überschreiten; Verschieben vorhandener Exemplare verbraucht nichts. Die
+Tischbibliothek zeigt ihre Mengenanzeige mittig und halbtransparent ohne
+Zeigereignisse; ihr Überlappungsregler ist im Sealed-Bereich bei 34 Prozent
+begrenzt, um die Mitte bei kleiner Kartendarstellung lesbar zu halten.
+Diese Einstellung wird im Sealed-Bereich getrennt vom persönlichen
+Bibliothekswert gehalten.
+Der Bibliothekszähler verwendet die tatsächlich sichtbaren Titel.
 
 Die lokale sichtbare Abnahme ist in [Sealed-Editor S6](../../runbooks/sealed-editor-s6-local-check.md)
 beschrieben; komponierte SSR- oder Unit-Tests können physische Überlappungen

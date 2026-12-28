@@ -117,7 +117,9 @@ describe("Sealed visible editor context, quantity and origin", () => {
       expect(html).toContain(round);
       expect(html).toContain(cards);
       expect(html).toContain(agenda);
-      expect(html).toContain(messages.Sealed.statusPool.replace("{id}", "abcdef12"));
+      expect(html).toContain(
+        messages.Sealed.statusPool.replace("{id}", "abcdef12"),
+      );
       expect(html).not.toContain("pool&quot;,0]");
       expect(html).toContain(draft.name);
       expect(html).toContain('data-testid="sealed-build-remaining"');
@@ -185,7 +187,11 @@ describe("Sealed visible editor context, quantity and origin", () => {
         onSelect={vi.fn()}
       />,
     );
-    expect(list).toMatch(/<output[^>]*><small[^>]*>2 of 2<\/small><\/output>/);
+    expect(list).toMatch(
+      /<output[^>]*><small[^>]*><span aria-hidden="true">0 of 2<\/span>/,
+    );
+    expect(list).toContain("0 of 2 still available");
+    expect(list).toContain("sealedPoolExhausted");
     expect(list).not.toContain("Booster 1, Vital 1");
     expect(list).toMatch(
       /<button[^>]*disabled=""[^>]*aria-label="Add TestAgenda"/i,

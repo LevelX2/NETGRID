@@ -224,6 +224,37 @@ test("missing decks and failed loads do not select a different deck", async ({
   await expect(selection).toHaveValue(decks[1]!.deckId);
 });
 
+test("keeps sorting in view and search in filters across list and table", async ({
+  page,
+}) => {
+  await openEditor(page);
+  const view = page.getByTestId("deck-library-view-toggle");
+  const filter = page.getByTestId("deck-library-filter-toggle");
+  const sort = page.getByTestId("deck-library-sort");
+  const search = page.getByPlaceholder("Titel, Regeltext, Typ, Subtyp");
+  await expect(view).toBeEnabled();
+  await expect(search).toBeHidden();
+  await expect(sort).toBeHidden();
+  await view.click();
+  await sort.selectOption("cost-desc");
+  await expect(search).toBeHidden();
+  await filter.click();
+  await expect(sort).toBeHidden();
+  await search.fill("Virus");
+  await expect(page.getByTestId("sealed-only-available")).toHaveCount(0);
+  await page.getByRole("button", { name: "Tischansicht", exact: true }).click();
+  await expect(search).toHaveValue("Virus");
+  await view.click();
+  await expect(search).toBeHidden();
+  await expect(sort).toHaveValue("cost-desc");
+  await expect(page.locator(".deckTableLibraryControls")).toBeVisible();
+  await view.click();
+  await expect(sort).toBeHidden();
+  await expect(page.locator(".deckTableLibraryControls")).toBeHidden();
+  await filter.click();
+  await expect(search).toHaveValue("Virus");
+});
+
 test("preserves columns and accessible empty panels in list and table layouts", async ({
   page,
 }, info) => {
@@ -257,9 +288,11 @@ test("preserves columns and accessible empty panels in list and table layouts", 
     page.getByRole("heading", { name: "Kartenbibliothek", exact: true }),
   ).toBeVisible();
   await expect(page.getByLabel("Deckname ändern")).toBeDisabled();
+  await expect(page.getByTestId("deck-library-view-toggle")).toBeDisabled();
+  await expect(page.getByTestId("deck-library-filter-toggle")).toBeDisabled();
   await expect(
     page.getByPlaceholder("Titel, Regeltext, Typ, Subtyp"),
-  ).toBeDisabled();
+  ).toHaveCount(0);
   await expect(
     page.getByRole("button", { name: "Neues Runner-Deck", exact: true }),
   ).toBeEnabled();

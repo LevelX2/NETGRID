@@ -2359,6 +2359,13 @@
       },
       "selectPreviewCard": "Sélectionnez une carte à prévisualiser.",
       "cardLibrary": "Bibliothèque de cartes",
+      "librarySortLabel": "Trier la bibliothèque",
+      "librarySort": {
+        "group-title": "Type et nom (par défaut)",
+        "cost-asc": "Coût croissant",
+        "cost-desc": "Coût décroissant"
+      },
+      "libraryCostSortHelp": "Coût de base imprimé ; valeurs variables ou manquantes à la fin. Pour les projets : avancement requis.",
       "librarySummary": "{side} · {visible} sur {total, plural, =1 {# carte valide affichée} other {# cartes valides affichées}}",
       "view": "Voir",
       "filter": "Filtrer",
@@ -5713,6 +5720,9 @@
     "registerDeck": "Enregistrer le deck définitif",
     "discardChanges": "Abandonner les modifications",
     "copyName": "{name} (copie)",
+    "availableQuantity": "Encore {count} sur {total} disponibles",
+    "availableQuantityLegend": "Quantité : disponibles sur le total",
+    "onlyAvailableCards": "Cartes disponibles uniquement",
     "ownQuantity": "{count} sur {total}",
     "ownOrigin": "Origine : booster {booster}, vital {vital}",
     "statusLabel": "Préparation scellée actuelle",

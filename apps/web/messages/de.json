@@ -2359,6 +2359,13 @@
       },
       "selectPreviewCard": "Wähle eine Karte für die Vorschau.",
       "cardLibrary": "Kartenbibliothek",
+      "librarySortLabel": "Bibliothek sortieren",
+      "librarySort": {
+        "group-title": "Typ und Name (Standard)",
+        "cost-asc": "Kosten aufsteigend",
+        "cost-desc": "Kosten absteigend"
+      },
+      "libraryCostSortHelp": "Grundkosten der Karte; variable oder fehlende Werte zuletzt. Bei Agenda: benötigte Entwicklungen.",
       "librarySummary": "{visible} von {total} sichtbaren gültigen {side}-Karten",
       "view": "Ansicht",
       "filter": "Filter",
@@ -5713,6 +5720,9 @@
     "registerDeck": "Deck verbindlich registrieren",
     "discardChanges": "Änderungen verwerfen",
     "copyName": "{name} (Kopie)",
+    "availableQuantity": "Noch {count} von {total} verfügbar",
+    "availableQuantityLegend": "Menge: noch verfügbar von insgesamt",
+    "onlyAvailableCards": "Nur verfügbare Karten",
     "ownQuantity": "{count} von {total}",
     "ownOrigin": "Herkunft: Booster {booster}, Vital {vital}",
     "statusLabel": "Aktuelle Sealed-Vorbereitung",
