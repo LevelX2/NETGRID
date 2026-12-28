@@ -21,6 +21,7 @@ async function openDeckEditor(page: Page) {
   await page
     .getByRole("button", { name: "Neues Runner-Deck", exact: true })
     .click();
+  await page.getByTestId("deck-library-filter-toggle").click();
   await page.getByPlaceholder("Titel, Regeltext, Typ, Subtyp").fill("Afreet");
   const card = page.locator(".deckLibraryCard").filter({ hasText: "Afreet" });
   await expect(card).toHaveCount(1);

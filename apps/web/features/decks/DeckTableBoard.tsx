@@ -25,6 +25,7 @@ import {
   DECK_TABLE_OVERLAP_STEP,
   MAX_DECK_TABLE_PILE_COUNT,
   MIN_DECK_TABLE_PILE_COUNT,
+  deckCardsFromTableLayout,
   deckTableNumericSortValue,
   deckTableSelectionKey,
   deckTableSortKeysForSide,
@@ -36,6 +37,10 @@ import {
   type DeckTablePileSortMode,
   type DeckTableSelectionEntry,
 } from "./deck-table-model";
+import {
+  sealedAvailableCopies,
+  sealedDeckQuantities,
+} from "./sealed-restbestand";
 import { DeckCardThumb } from "./DeckCardThumb";
 import { DeckCardTooltipTrigger } from "./DeckCardTooltipTrigger";
 import { useCardDisplayTextResolver } from "../cards/card-display-settings";
@@ -43,6 +48,7 @@ import { cardMetricLine, formatCardTypeLine } from "../cards/card-text-lines";
 
 type CatalogCardSummary = {
   setId?: string;
+  rarity?: { code: string };
   catalogCardId: CardDefinitionId;
   title: string;
   type: string;
@@ -181,6 +187,9 @@ export function DeckTableBoard({
       pile.entries.reduce((entrySum, entry) => entrySum + entry.quantity, 0),
     0,
   );
+  const usedPoolCopies = poolOrigins
+    ? sealedDeckQuantities(deckCardsFromTableLayout(layout))
+    : undefined;
   return (
     <section className="deckTableBoardPanel">
       <div className="deckBuilderPanelHeader deckTableBoardHeader">
@@ -359,6 +368,11 @@ export function DeckTableBoard({
             readOnly={readOnly}
             poolOrigins={poolOrigins}
             copyFillTarget={copyFillTarget}
+            canCopyCard={(cardId) =>
+              !poolOrigins ||
+              !usedPoolCopies ||
+              sealedAvailableCopies(poolOrigins, usedPoolCopies, cardId) > 0
+            }
             copiesToFill={(cardId) =>
               copyFillTarget === null
                 ? 0
@@ -408,6 +422,7 @@ export function DeckTableBoard({
 
 function DeckTablePileView({
   copyFillTarget,
+  canCopyCard,
   copiesToFill,
   pile,
   showName,
@@ -434,6 +449,7 @@ function DeckTablePileView({
 }: {
   pile: DeckTablePile;
   copyFillTarget: number | null;
+  canCopyCard(cardId: CardDefinitionId): boolean;
   copiesToFill(cardId: CardDefinitionId): number;
   showName: boolean;
   cardLookup: Map<CardDefinitionId, CatalogCardSummary>;
@@ -483,6 +499,10 @@ function DeckTablePileView({
     (sum, entry) => sum + entry.quantity,
     0,
   );
+  const pileLabel = t("pileAria", {
+    name: pile.name || t("pileNumber", { number: pile.order + 1 }),
+    count: cardCount,
+  });
   const pileSelectionKeys = pile.entries.map((entry) =>
     deckTableSelectionKey(pile.id, entry.cardId, entry.order),
   );
@@ -503,43 +523,10 @@ function DeckTablePileView({
       className="deckTablePile"
       onDragOver={readOnly ? undefined : (event) => event.preventDefault()}
       onDrop={readOnly ? undefined : (event) => onDropCard(event, pile.id)}
-      aria-label={t("pileAria", {
-        name: pile.name || t("pile"),
-        count: cardCount,
-      })}
+      aria-label={pileLabel}
     >
       <div className="deckTablePileHeader">
         <div className="deckTablePileTitleRow">
-          <button
-            aria-label={t("movePile", {
-              name: pile.name || t("pileNumber", { number: pile.order + 1 }),
-            })}
-            className="deckTablePileMoveHandle"
-            draggable={!readOnly}
-            disabled={readOnly}
-            onDragStart={(event) => {
-              event.dataTransfer.setData(
-                "application/x-netgrid-pile",
-                JSON.stringify({ pileId: pile.id }),
-              );
-              event.dataTransfer.effectAllowed = "move";
-            }}
-            type="button"
-          >
-            <Move size={12} />
-          </button>
-          <button
-            aria-label={t("insertBefore", {
-              name: pile.name || t("pileNumber", { number: pile.order + 1 }),
-            })}
-            className="deckTablePileInsertButton"
-            disabled={!canInsertPile || readOnly}
-            onClick={() => onInsertPileAt(pile.id)}
-            title={canInsertPile ? t("insertHere") : t("maxPiles")}
-            type="button"
-          >
-            <Plus size={12} />
-          </button>
           {showName ? (
             <input
               value={pile.name ?? ""}
@@ -550,15 +537,54 @@ function DeckTablePileView({
           ) : (
             <strong>{t("pileNumber", { number: pile.order + 1 })}</strong>
           )}
-          {selectionMode ? (
+          <div className="deckTablePileControls">
             <button
-              className={`deckTableSelectPileButton ${pileSelected ? "active" : ""}`}
-              onClick={() => onSelectPile(pile.id)}
+              aria-label={t("movePile", {
+                name: pile.name || t("pileNumber", { number: pile.order + 1 }),
+              })}
+              className="deckTablePileMoveHandle"
+              draggable={!readOnly}
+              disabled={readOnly}
+              onDragStart={(event) => {
+                event.dataTransfer.setData(
+                  "application/x-netgrid-pile",
+                  JSON.stringify({ pileId: pile.id }),
+                );
+                event.dataTransfer.effectAllowed = "move";
+              }}
               type="button"
             >
-              {t("all")}
+              <Move size={12} />
             </button>
-          ) : null}
+            <button
+              aria-label={t("insertBefore", {
+                name: pile.name || t("pileNumber", { number: pile.order + 1 }),
+              })}
+              className="deckTablePileInsertButton"
+              disabled={!canInsertPile || readOnly}
+              onClick={() => onInsertPileAt(pile.id)}
+              title={canInsertPile ? t("insertHere") : t("maxPiles")}
+              type="button"
+            >
+              <Plus size={12} />
+            </button>
+            <span
+              aria-hidden="true"
+              className="deckTablePileCount"
+              title={pileLabel}
+            >
+              {cardCount}
+            </span>
+            {selectionMode ? (
+              <button
+                className={`deckTableSelectPileButton ${pileSelected ? "active" : ""}`}
+                onClick={() => onSelectPile(pile.id)}
+                type="button"
+              >
+                {t("all")}
+              </button>
+            ) : null}
+          </div>
         </div>
         <select
           aria-label={t("sortingFor", {
@@ -665,6 +691,7 @@ function DeckTablePileView({
                     title={card.title}
                     cardType={card.type}
                     setId={card.setId ?? detail?.setId}
+                    rarity={card.rarity?.code}
                     subtypes={card.subtypes}
                     typeLine={formatCardTypeLine(card, classification, locale)}
                     metricLine={cardMetricLine(detail)}
@@ -713,6 +740,7 @@ function DeckTablePileView({
                       onClick={() =>
                         onDuplicateCard(pile.id, entry.cardId, entry.order, 1)
                       }
+                      disabled={!canCopyCard(entry.cardId)}
                     >
                       {t("copy")}
                     </button>

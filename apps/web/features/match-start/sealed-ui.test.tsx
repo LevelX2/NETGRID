@@ -1,4 +1,5 @@
 import { renderToStaticMarkup } from "react-dom/server";
+import { parseFragment, type DefaultTreeAdapterTypes } from "parse5";
 import { IntlProvider } from "use-intl/react";
 import { describe, expect, it, vi } from "vitest";
 import { DEFAULT_SEALED_RECIPE, type SealedSessionView } from "@netgrid/decks";
@@ -22,6 +23,8 @@ import {
 } from "./sealed-client";
 import { initialDeckLibraryFilters } from "../decks/deck-library-filters";
 import { SealedDeckEditor } from "../decks/SealedDeckEditor";
+import { DeckEditorPanel } from "../decks/DeckEditorPanel";
+import type { EditableDeck } from "../decks/deck-table-model";
 import type { CatalogDeckCard } from "../catalog/catalog-types";
 
 const ownCard: CatalogDeckCard = {
@@ -518,4 +521,150 @@ describe("S6 one registration and adjacent own-deck feedback", () => {
       expect(frozen).not.toContain("ForeignAgendaShouldNotRender");
     },
   );
+});
+
+it("keeps long table piles and library in a separate scrollable editor, outside the folded or expanded Sealed controls", () => {
+  const record = pool.drafts[0]!;
+  const deck: EditableDeck = {
+    ...record.deck,
+    cards: [{ cardId: 404, quantity: 19 }],
+    tableLayout: {
+      schemaVersion: "deck-table-layout-v0.1",
+      showPileNames: true,
+      piles: [
+        {
+          id: "long",
+          name: "Long pile",
+          order: 0,
+          sortMode: "free",
+          entries: [{ cardId: 404, quantity: 13, order: 0 }],
+        },
+        {
+          id: "second",
+          name: "Second pile",
+          order: 1,
+          sortMode: "free",
+          entries: [{ cardId: 404, quantity: 6, order: 0 }],
+        },
+      ],
+    },
+  };
+  type Node = DefaultTreeAdapterTypes.Node;
+  type Element = DefaultTreeAdapterTypes.Element;
+  const attribute = (element: Element, name: string) =>
+    element.attrs.find((attribute) => attribute.name === name)?.value;
+  function byClass(node: Node, name: string): Element[] {
+    const found =
+      "attrs" in node && attribute(node, "class")?.split(/\s+/).includes(name)
+        ? [node]
+        : [];
+    return "childNodes" in node
+      ? [...found, ...node.childNodes.flatMap((child) => byClass(child, name))]
+      : found;
+  }
+  const render = (node: React.ReactNode) =>
+    parseFragment(
+      renderToStaticMarkup(
+        <IntlProvider locale="en" messages={en} timeZone="UTC">
+          {node}
+        </IntlProvider>,
+      ),
+    );
+  function verifyTable(panel: Element) {
+    const grid = byClass(panel, "deckBuilderGridTableMode")[0]!;
+    const column = byClass(grid, "deckListColumn")[0]!;
+    const library = byClass(grid, "deckTableLibraryPanel")[0]!;
+    expect(column.parentNode).toBe(grid);
+    expect(library.parentNode).toBe(grid);
+    const board = byClass(column, "deckTableBoardPanel")[0]!;
+    expect(
+      byClass(board, "deckTablePile").map((pile) =>
+        attribute(pile, "aria-label"),
+      ),
+    ).toEqual(["Long pile with 13 cards", "Second pile with 6 cards"]);
+    expect(byClass(board, "deckTableCard")).toHaveLength(19);
+    expect(byClass(board, "deckTablePileMoveHandle")).toHaveLength(2);
+    expect(byClass(board, "deckTablePileInsertButton")).toHaveLength(2);
+    expect(byClass(library, "deckLibraryList")).toHaveLength(1);
+  }
+  for (const frozen of [false, true]) {
+    const initial: SealedSessionView = {
+      ...pool,
+      possession: [{ cardId: 404, quantity: 20 }],
+      drafts: [{ ...record, deck }],
+      status: frozen ? "registered" : "building",
+      registrations: frozen
+        ? [
+            {
+              side: "corp",
+              draftId: record.draftId,
+              draftVersion: record.version,
+            },
+          ]
+        : [],
+    };
+    const doc = render(
+      <SealedDeckEditor
+        initial={initial}
+        workspaceState={{
+          mode: "table",
+          selectedId: record.draftId,
+          filters: initialDeckLibraryFilters(),
+        }}
+        onCopyToPersonal={vi.fn()}
+        csrf="synthetic"
+        playableCards={[ownCard]}
+        cardDetailsById={{ 404: ownCard }}
+        catalogStatus="ready"
+        onRetryCatalog={vi.fn()}
+      />,
+    );
+    const workspace = byClass(doc, "sealedEditorWorkspace")[0]!;
+    const bar = byClass(workspace, "sealedStatusBar")[0]!;
+    const body = byClass(workspace, "sealedControlBody")[0]!;
+    const panel = byClass(workspace, "sealedDeckPanel")[0]!;
+    expect(bar.parentNode).toBe(workspace);
+    expect(body.parentNode).toBe(workspace);
+    expect(panel.parentNode).toBe(workspace);
+    expect(attribute(bar, "data-collapsed")).toBe(frozen ? "false" : "true");
+    expect(attribute(body, "hidden")).toBe(frozen ? undefined : "");
+    expect(byClass(body, "deckBuilderGridTableMode")).toHaveLength(0);
+    verifyTable(panel);
+  }
+  const noop = () => undefined;
+  const personal = render(
+    <DeckEditorPanel
+      mode="table"
+      onModeChange={noop}
+      filters={initialDeckLibraryFilters()}
+      onFiltersChange={noop}
+      localDecks={[deck]}
+      selectedDeck={deck}
+      selectedDeckDirty={false}
+      storagePath=""
+      validation={null}
+      validatedSnapshot={null}
+      playableCards={[ownCard]}
+      cardDetailsById={{ 404: ownCard }}
+      catalogStatus="ready"
+      onRetryCatalog={noop}
+      importText=""
+      exportText=""
+      onCreateEmpty={noop}
+      onSelectDeck={noop}
+      onUpdateDeck={noop}
+      onSave={noop}
+      onUpdateQuantity={noop}
+      onDuplicate={noop}
+      onDelete={noop}
+      onValidate={noop}
+      onUseForMatch={noop}
+      onExport={noop}
+      onImportText={noop}
+      onImport={noop}
+    />,
+  );
+  expect(byClass(personal, "sealedEditorWorkspace")).toHaveLength(0);
+  expect(byClass(personal, "sealedDeckPanel")).toHaveLength(0);
+  verifyTable(byClass(personal, "deckPanel")[0]!);
 });

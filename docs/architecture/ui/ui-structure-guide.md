@@ -275,16 +275,26 @@ Titel im Inhaltsfluss. Tooltip-Auslöser bleiben bedienbar. Setangaben,
 Instanz-/Lebenszyklusmarkierungen, ICE-Position und Run-/Ansichtsmarker behalten
 ihre eigenen semantischen Plätze.
 
-Der Schalter „Set-Symbole“ steuert pro bekannter Vorderseite ein einzelnes
-SVG in der Farbe der Setpackung. Die Legende in den Kartenoptionen ordnet
-die Formen den lokalisierten Setnamen zu. Auf Kartenbildern sitzt das Zeichen
-rechts unten in der Illustration. Bei Mauern und Code-Toren bestimmt der
-gedruckte Untertyp das hohe Bildfenster. Beim Doppelgänger-Antikörper gilt
-der gemeinsame Bildbereich der drei Sprachfassungen. Die Breite beträgt
-12 % der Karte, höchstens 40 px. Die Mindestgröße von 10 px sinkt auf
-kleinen Karten auf 18 % der Kartenbreite. Spielmarker lassen den Platz frei.
-Text- und Kompaktkarten zeigen das Zeichen unter dem Titel. Unbekannte
-Karten und angezeigte Rückseiten tragen kein Set-Symbol.
+Die Kartenoption „Set-Symbole“ bietet Automatisch, Setfarbe, Raritätsfarbe und
+Ausblenden. „Automatisch“ zeigt im Sealed-Editor Raritätsfarben und sonst
+Setfarben. Diese Voreinstellung lässt sich jederzeit wiederherstellen. Eine gespeicherte ausdrückliche Wahl
+und das bisherige Ausblenden gelten nach Kontextwechsel und Neuladen weiter.
+Die Legende ordnet die sechs unveränderten Formen den lokalisierten Sets und
+die Raritätsfarben den lokalisierten Raritäten zu. Häufig ist Schwarz mit
+hellem Rand, Ungewöhnlich Silber, Selten Gold, Vital Violett; eine fehlende
+Rarität bleibt neutral. Maßgeblich ist die konkrete Katalogausgabe, nicht die
+Herkunft aus einem Booster- oder Vital-Paket. Die bekannte Vorderseite erhält
+auch eine zugängliche Raritätsbezeichnung; unbekannte Karten und angezeigte
+Rückseiten geben weder Set- noch Raritätshinweise preis.
+
+Auf Kartenbildern sitzt das Zeichen rechts unten in der Illustration. Bei
+Mauern und Code-Toren bestimmt der gedruckte Untertyp das hohe Bildfenster.
+Beim Doppelgänger-Antikörper gilt der gemeinsame Bildbereich der drei
+Sprachfassungen. Die Breite beträgt 12 % der Karte, höchstens 40 px. Die
+Mindestgröße von 10 px sinkt auf kleinen Karten auf 18 % der Kartenbreite.
+Die feineren Konturen und Innenformen lassen die Positionen, gedruckten
+Kosten und Spielmarker unverändert. Text- und Kompaktkarten zeigen das Zeichen
+unter dem Titel; die Bibliotheks-Textvorschau integriert es in die Titelzeile.
 
 Credits auf Karten erscheinen zentral als kantige Credit-Chips mit
 Graphitkern, Cyanrand und weißem Creditsymbol. Bis neun Credits sind einzeln
@@ -1855,7 +1865,22 @@ Bewegung, Zugriff, Damage, Trace, Pumpen und Trash erhalten ihre Ambience aus
 dem fachlichen Präsentationszustand, nicht aus dem Kartentyp. Ein Zugriff auf
 ICE bleibt daher eine Zugriffspräsentation. Serien zeigen abgeschlossene
 Wertungen als `Endergebnis`, laufende als `Zwischenstand`; Detailwerte sind
-sekundär. Öffentliche Spielelisten gruppieren offene, laufende und abgeschlossene Partien in dieser Reihenfolge. Die Statusgruppen lassen sich unabhängig ein- und ausklappen; abgeschlossene Gruppen sind standardmäßig eingeklappt. Zähler beziehen sich auf den Teilnehmerfilter. Einzelne Details öffnen sich innerhalb des Eintrags; abgeschlossene Partien belegen geschlossen eine Zeile mit Gewinner, Ergebnis und Datum. Bei laufenden eigenen Partien erscheint Fortsetzen statt Zuschauen. `useMatchLists` hält Teilnehmerfilter,
+sekundär.
+
+Deckmodus und Spielart sind getrennte Angaben. In der geschlossenen
+Ergebniszeile kennzeichnet ein kleines Paket (Sealed) oder ein Kartenstapel
+(Constructed) die belegte Deckherkunft; bei fehlender oder widersprüchlicher
+Herkunft steht Unbekannt. Der zugängliche Symbolname und die ausgeschriebene
+Detailangabe sind lokalisiert. Datum und eigene Aufklappaktion bleiben in
+schmalen Ergebniszeilen erreichbar. Die Serverprojektion enthält nur den
+optionalen Deckmodus aus der gebundenen Sealed-Herkunft bzw. den aufgelösten
+Teilnehmerdeck-Bindungen, keine private Pool-/Decklistenkennung. Für Serien
+gilt der gemeinsame Modus nur bei übereinstimmend belegten einzelnen
+Ergebnissen. Private Sealed-Spiele bleiben aus öffentlichen Listen ausgeschlossen
+und erscheinen ausschließlich im zugelassenen persönlichen Ergebnisabruf.
+Kartensets, Decknamen, Gegnerart und Punkte sind keine Herkunftsmerkmale.
+
+Öffentliche Spielelisten gruppieren offene, laufende und abgeschlossene Partien in dieser Reihenfolge. Die Statusgruppen lassen sich unabhängig ein- und ausklappen; abgeschlossene Gruppen sind standardmäßig eingeklappt. Zähler beziehen sich auf den Teilnehmerfilter. Einzelne Details öffnen sich innerhalb des Eintrags; abgeschlossene Partien belegen geschlossen eine Zeile mit Gewinner, Ergebnis und Datum. Bei laufenden eigenen Partien erscheint Fortsetzen statt Zuschauen. `useMatchLists` hält Teilnehmerfilter,
 Statusfilter und eingeklappte Gruppen für die Startseite und die laufende Partie gemeinsam
 im `sessionStorage` des Browserreiters, getrennt nach Anmeldesitzung und
 Gastzugang. Reiterwechsel, Seitenrückkehr und Listenaktualisierungen behalten
@@ -2071,11 +2096,33 @@ Hinweise erklären die fehlende Auswahl. Deckfelder, Suche und Kartenaktionen
 bleiben inaktiv. Die Tischansicht behält ihre zwei Spalten. Die Deckverwaltung
 bleibt zur Auswahl, Erstellung und zum Import erreichbar.
 
+Der gemeinsame Decktisch zeigt neben den Stapelbedienelementen die Menge
+aller Karteninstanzen des jeweiligen Stapels, auch bei leeren und benannten
+Stapeln. Sichtbare Zahl und zugängliche Stapelbeschriftung nutzen dieselbe
+Mengensumme; die Stapelnummer bleibt davon optisch getrennt. Nur bei Platzmangel
+können Bedienelemente in der Auswahlansicht umbrechen.
+
 Die Kartensuche des Deckeditors vergleicht Titel, Regeltext, Typ und Subtyp
 sowohl mit den angezeigten Begriffen als auch mit den englischen Kartendaten.
 Verbergen Filter weitere Treffer, nennt die Bibliothek deren Anzahl und bietet
 das Zurücksetzen der Filter an. `page.tsx` hält Ansicht, Suche und Filter
 (`deck-library-filters.ts`), damit sie einen Reiterwechsel überstehen.
+
+In Liste und Tisch bündelt „Filter“ die Suche und die Kartenauswahl,
+im Sealed-Modus auch „Nur verfügbare Karten“. „Ansicht“ enthält die
+Sortierung und am Tisch zusätzlich Kartengröße und Überlappung. Anfangs
+sind beide Bereiche geschlossen. Beim Öffnen schließt sich der andere
+Bereich. Suche, Filter und Sortierung gelten auch bei geschlossenen Bereichen.
+
+Die Bibliothek sortiert standardmäßig nach Typ und Name. Alternativ lassen
+sich die Grundkosten auf- oder absteigend sortieren.
+Kosten sind die gedruckten Katalogwerte: Rez bei ICE, Node und Upgrade,
+Install bei Programm, Hardware und Ressource, Spielkosten bei Prep und
+Operation sowie der Entwicklungsbedarf einer Agenda. Null Credits sind
+numerische Kosten; fehlende oder variable Kosten stehen in beiden Richtungen
+zuletzt. Bei Kosten-Gleichstand zählt der lokal angezeigte Name. Die
+Bibliothekswahl bleibt beim Suchen, Filtern und Bereichswechsel erhalten;
+die Stapelsortierung und Deckzusammensetzung sind davon unabhängig.
 
 Kartenbibliothek und Deckliste verwenden dieselbe Tastaturnavigation wie
 die Katalogliste: Pfeil hoch/runter wechseln den fokussierten Karteneintrag,
@@ -2111,6 +2158,12 @@ privater Pool und Spielstart einen gemeinsamen Rahmen. Beim Deckbau ist
 er zunächst eingeklappt. Die schmale Leiste bleibt unter der Navigation
 erreichbar und zeigt Seite, Kartenanzahl, bei Corp die Agendapunkte und
 gegebenenfalls die serverseitige Bauzeit. Fehler bleiben sichtbar.
+Im Desktop-Decktisch liegen beide eigenständig scrollenden Spalten unter
+dieser gemessenen Leistenunterkante. Reicht die verbleibende Fensterhöhe
+nicht für die bisherige Mindesthöhe des inneren Tisches plus Reserve,
+scrollen Tisch und Bibliothek im Dokument statt in zu kleinen Scrollports.
+Die schmale Ansicht behält ihren Dokumentfluss, persönliche Decks bleiben
+von der Sealed-Höhenmessung unberührt.
 Aufklappen zeigt auch Poolbindung, Serienphase und Decknamen. Einklappen
 erhält Auswahlen, Entwurf und Editoransicht. Vor Baubeginn und nach
 abgeschlossener Registrierung sind die nächsten Aktionen unmittelbar
@@ -2122,6 +2175,25 @@ Mengen stehen kompakt bei den Reglern; Herkunft aus Booster/Vital ist in
 Kartendetails und im zugänglichen Kartentooltip sichtbar. Beim Wechsel in
 Liste/Tisch bleibt die Poolbeschränkung bestehen. Registrierte, eingefrorene
 und feste Zwischenstände bearbeiten keine laufenden Matchsnapshots.
+
+In der Sealed-Kartenbibliothek ist „Nur verfügbare Karten“ standardmäßig
+aktiv. Der Restbestand eines eigenen Titels ist die Besitzmenge abzüglich
+aller Exemplare im aktuellen Entwurf, unabhängig von dessen Stapelverteilung.
+Andere Deckentwürfe verbrauchen keine Exemplare. Listen- und Tischbibliothek
+zeigen die Restmenge im Verhältnis zum Gesamtbestand; die Deckliste und
+Detailvorschau behalten die verwendete Menge. Ein ausgeschöpfter Titel
+verschwindet aus der Bibliothek, erscheint bei deaktiviertem Filter als
+schraffierter Titel mit sichtbarer Null und bleibt für Details bzw. Entfernen
+zugänglich. Bibliotheksdrops und Kopien im Tisch dürfen den Bestand nicht
+überschreiten; Verschieben vorhandener Exemplare verbraucht nichts. Die
+Tischbibliothek zeigt den Restbestand kompakt als „1/2“ auf einer halbtransparenten
+Fläche in der Kartenmitte. Längere Angaben rücken bei Bedarf vom Setsymbol ab.
+Der zugängliche Text bleibt ausgeschrieben. Die Anzeige fängt keine Zeigereignisse
+ab. Der Überlappungsregler ist im Sealed-Bereich bei 34 Prozent
+begrenzt, um die Mitte bei kleiner Kartendarstellung lesbar zu halten.
+Diese Einstellung wird im Sealed-Bereich getrennt vom persönlichen
+Bibliothekswert gehalten.
+Der Bibliothekszähler verwendet die tatsächlich sichtbaren Titel.
 
 Die lokale sichtbare Abnahme ist in [Sealed-Editor S6](../../runbooks/sealed-editor-s6-local-check.md)
 beschrieben; komponierte SSR- oder Unit-Tests können physische Überlappungen

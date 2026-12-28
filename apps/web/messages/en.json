@@ -529,7 +529,15 @@
       "imageError": "Unable to process an image. Check format, size and crop.",
       "quota": "Not enough space. Check available browser storage and image sizes.",
       "storageError": "Cannot access local images. Check site data and browser storage.",
-      "showSetBadges": "Set symbols"
+      "showSetBadges": "Set symbols",
+      "badgeMode": {
+        "auto": "Automatic",
+        "set": "Set color",
+        "rarity": "Rarity color",
+        "hidden": "Hide"
+      },
+      "badgeModeHelp": "Automatic shows rarity colors in the Sealed deck editor and set colors elsewhere.",
+      "badgeRarityUnknown": "Unknown rarity"
     },
     "chronicle": {
       "title": "Game log",
@@ -1196,6 +1204,12 @@
     }
   },
   "Games": {
+    "deckMode": {
+      "label": "Deck mode: {mode}",
+      "sealed": "Sealed",
+      "constructed": "Constructed",
+      "unknown": "Unknown"
+    },
     "public": {
       "recoveryUnavailable": "This game could not be restored. Its saved state is retained; the server operator needs to investigate the storage error.",
       "title": "Public games",
@@ -2359,6 +2373,13 @@
       },
       "selectPreviewCard": "Select a card to preview.",
       "cardLibrary": "Card library",
+      "librarySortLabel": "Sort library",
+      "librarySort": {
+        "group-title": "Type and name (default)",
+        "cost-asc": "Cost: low to high",
+        "cost-desc": "Cost: high to low"
+      },
+      "libraryCostSortHelp": "Printed base cost; variable or missing values last. For agendas: required advancement.",
       "librarySummary": "{visible} of {total} visible valid {side} cards",
       "view": "View",
       "filter": "Filter",
@@ -5730,6 +5751,9 @@
     "registerDeck": "Register fixed deck",
     "discardChanges": "Discard changes",
     "copyName": "{name} (copy)",
+    "availableQuantity": "{count} of {total} still available",
+    "availableQuantityLegend": "Quantity: still available out of total",
+    "onlyAvailableCards": "Available cards only",
     "ownQuantity": "{count} of {total}",
     "ownOrigin": "Origin: Booster {booster}, Vital {vital}",
     "statusLabel": "Current Sealed preparation",

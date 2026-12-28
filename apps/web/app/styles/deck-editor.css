@@ -227,6 +227,8 @@
 }
 
 .deckBuilderGridTableMode .deckTableLibraryPanel {
+  display: flex;
+  flex-direction: column;
   position: sticky;
   top: 0;
   order: 2;
@@ -879,6 +881,35 @@
   color: var(--ok);
 }
 
+/* Library sort is separate from the table's pile sorting controls. */
+.deckLibraryOptions:not([hidden]) {
+  display: grid;
+  flex: none;
+  gap: 8px;
+  min-width: 0;
+  max-height: 36dvh;
+  overflow: auto;
+  padding: 4px;
+  scroll-padding: 4px;
+}
+
+.deckLibrarySort {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.deckLibrarySort select {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  min-height: 34px;
+}
+
+.deckLibrarySort small {
+  overflow-wrap: anywhere;
+}
+
 .deckBuilderSearch {
   display: grid;
   gap: 6px;
@@ -1081,6 +1112,18 @@
   align-items: center;
 }
 
+.workspaceSurface .deckBuilderPanelHeader.deckTableBoardHeader > div:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 12px;
+  flex-basis: 16rem;
+}
+
+.deckTableBoardHeader > div:first-child :is(.deckAgendaStatus, .deckSetSummary, .meta) {
+  margin-block: 0;
+}
+
 .deckTableBoardTools {
   display: flex;
   flex-wrap: wrap;
@@ -1280,21 +1323,31 @@
 
 .deckTablePileTitleRow {
   display: grid;
-  grid-template-columns: 24px 24px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 4px;
   align-items: center;
 }
 
-.deckTablePileTitleRow > strong,
-.deckTablePileTitleRow > input {
-  grid-column: 1 / -1;
-  grid-row: 1;
+.deckTablePileControls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  align-items: center;
 }
 
-.deckTablePileTitleRow > .deckTableSelectPileButton {
-  grid-column: 3;
-  grid-row: 2;
-  justify-self: stretch;
+.deckTablePileCount {
+  min-width: 24px;
+  min-height: 20px;
+  margin-inline-start: auto;
+  display: grid;
+  place-items: center;
+  padding: 0 4px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--focus) 14%, var(--panel));
+  color: var(--focus);
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
 }
 
 .deckTablePileHeader strong {
@@ -1325,15 +1378,17 @@
   font-weight: 800;
 }
 
+.deckTablePileMoveHandle,
+.deckTablePileInsertButton {
+  flex: 0 0 24px;
+}
+
 .deckTablePileMoveHandle {
-  grid-column: 1;
-  grid-row: 2;
   cursor: grab;
 }
 
-.deckTablePileInsertButton {
-  grid-column: 2;
-  grid-row: 2;
+.deckTableSelectPileButton {
+  flex: 1 0 auto;
 }
 
 .deckTablePileMoveHandle:active {
@@ -1630,11 +1685,6 @@
 .deckTableLibraryPanel .deckSourceFilter button.active small {
   border-color: color-mix(in srgb, var(--focus), transparent 35%);
   background: rgb(9 158 255 / 0.14);
-}
-
-.deckTableLibraryPanel .deckBuilderTypes {
-  max-height: 40vh;
-  overflow: auto;
 }
 
 .deckTableLibraryCard {
@@ -2400,6 +2450,7 @@
   position: static;
 }
 
+.sealedDeckPanel .deckLibraryPanel,
 .sealedDeckPanel :is(button, input, select, summary, [tabindex]):focus-visible {
   scroll-margin-top: calc(var(--sealed-status-bottom, 0px) + 10px);
   outline-offset: 3px;
@@ -2414,8 +2465,53 @@
   );
 }
 
+/* Both desktop scrollports must stay below the same sticky status stack.
+ * Otherwise document scrolling can cover the table's own scroll origin. */
 .sealedDeckPanel .deckBuilderGridTableMode .deckListColumn {
+  position: sticky;
+  top: calc(var(--sealed-status-bottom, 0px) + 6px);
   height: max(320px, calc(100dvh - var(--sealed-status-bottom, 0px) - 100px));
+}
+
+/* The existing minimum scrollport must fit below the measured header.
+ * At short desktop heights (and before the first measurement), use the
+ * document flow rather than trapping the table or library in tiny scrollports. */
+@media (width > 1180px) {
+  /* At document end the grid stops 55px above the viewport bottom.
+   * Keep clearance for that inset and the 6px gap below the status bar. */
+  .sealedEditorWorkspace[data-table-scroll="contained"]
+    .sealedDeckPanel .deckTableLibraryPanel {
+    max-height: calc(100dvh - var(--sealed-status-bottom) - 64px);
+  }
+
+  .sealedEditorWorkspace[data-table-scroll="contained"]
+    .deckTableLibraryPanel .deckLibraryOptions {
+    max-height: min(36dvh, calc(100dvh - var(--sealed-status-bottom) - 300px));
+  }
+
+  .sealedEditorWorkspace:not([data-table-scroll="contained"])
+    .sealedDeckPanel
+    .deckBuilderGridTableMode
+    .deckListColumn {
+    position: static;
+    height: auto;
+    overflow: visible;
+  }
+
+  .sealedEditorWorkspace:not([data-table-scroll="contained"])
+    .sealedDeckPanel
+    .deckTableLibraryPanel {
+    position: static;
+    max-height: none;
+  }
+
+  .sealedEditorWorkspace:not([data-table-scroll="contained"])
+    .sealedDeckPanel
+    .deckTableLibraryPanel
+    :is(.deckLibraryList, .deckLibraryOptions) {
+    max-height: none;
+    overflow: visible;
+  }
 }
 
 .sealedDeckPanel .deckQuantityControls {
@@ -2445,17 +2541,87 @@
   white-space: nowrap;
 }
 
-.deckTableLibraryCard .sealedPoolCount {
+.deckTableLibraryCard .sealedPoolRemaining {
   position: absolute;
-  inset-inline-end: 1px;
-  bottom: 1px;
-  background: var(--panel);
-  color: var(--text);
-  border: 1px solid var(--line);
+  inset-inline-start: 50%;
+  top: 50%;
+  /* Long counts shift only enough to clear the edition mark on small cards. */
+  transform: translate(
+    min(-50%, calc(var(--deck-table-library-card-width, 92px) * 0.21 - 100%)),
+    -50%
+  );
+  z-index: 3;
+  max-width: calc(100% - 4px);
+  background: rgb(12 19 29 / 0.84);
+  color: #fff;
+  border: 1px solid #acc1c7bb;
   border-radius: 5px;
-  font-size: 11px;
+  box-shadow: 0 1px 5px #0007;
+  font-size: clamp(
+    11px,
+    calc(var(--deck-table-library-card-width, 92px) * 0.16),
+    16px
+  );
+  line-height: 1.1;
   padding: 2px 3px;
+  text-align: center;
   pointer-events: none;
+}
+
+.deckTableLibraryCard.sealedPoolExhausted .sealedPoolRemaining {
+  background: #291419ed;
+  color: #ffcfc4;
+  border-color: #e08976;
+}
+
+/* The hatch marks depletion without color dependence, avoiding the card corners. */
+.deckTableLibraryCard.sealedPoolExhausted .deckCardThumb::after {
+  content: "";
+  position: absolute;
+  inset: 20% 5%;
+  z-index: 2;
+  background: repeating-linear-gradient(
+    135deg,
+    rgb(255 255 255 / 0.35) 0 2px,
+    rgb(0 0 0 / 0.22) 2px 6px
+  );
+  pointer-events: none;
+}
+
+.deckLibraryCard.sealedPoolExhausted {
+  background-image: repeating-linear-gradient(
+    135deg,
+    transparent 0 7px,
+    rgb(255 255 255 / 0.1) 7px 9px
+  );
+}
+
+.deckTableLibraryCard.sealedPoolExhausted {
+  cursor: pointer;
+}
+
+.sealedDeckPanel .deckLibraryCard .sealedPoolRemaining {
+  font-size: 13px;
+  pointer-events: none;
+}
+
+.sealedAvailabilityControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-width: 0;
+}
+
+.deckLibraryOptions .deckBuilderToggle input[type="checkbox"] {
+  height: 14px;
+  min-height: 14px;
+}
+
+.sealedRemainingLegend {
+  color: var(--muted);
+  font-weight: normal;
+  overflow-wrap: anywhere;
 }
 
 .sealedOriginDetails {
@@ -2472,6 +2638,7 @@
   }
 
   .sealedDeckPanel .deckBuilderGridTableMode .deckListColumn {
+    position: static;
     height: auto;
     overflow: visible;
   }

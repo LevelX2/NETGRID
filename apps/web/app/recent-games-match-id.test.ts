@@ -4,7 +4,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { parseFragment, type DefaultTreeAdapterTypes } from "parse5";
-import type { ApiRecentGameResult, ApiRecentSeriesResult } from "@netgrid/shared";
+import type { ApiRecentGameResult, ApiRecentSeriesResult, ApiRecentResultEntry } from "@netgrid/shared";
 import de from "../messages/de.json";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
@@ -36,7 +36,7 @@ const series: ApiRecentSeriesResult = {
     runnerMatchPoints: 2, corpMatchPoints: 0, finalStateHash: "synthetic-hash",
   }],
 };
-function render(results: (ApiRecentGameResult | ApiRecentSeriesResult)[], locale: "de" | "en" | "fr" = "de") {
+function render(results: ApiRecentResultEntry[], locale: "de" | "en" | "fr" = "de") {
   return parseFragment(renderToStaticMarkup(createElement(IntlProvider, {
     messages: {de, en, fr}[locale], locale, timeZone: "UTC", children: createElement(RecentGamesPanel, {
       results, loading: false, error: "", updatedAt: null, accountMode: true, onRefresh: () => {},
@@ -115,4 +115,37 @@ describe("recent game match IDs", () => {
     expect(statusText(missing).some((text) => text.includes(de.Games.recent.missingMatchId))).toBe(true);
     expect(visibleText(missing)).not.toContain(standaloneId);
   });
+});
+
+
+it.each(["de", "en", "fr"] as const)("shows an explicit mode for private singles, series and unknown entries in %s", (locale) => {
+  const messages = { de, en, fr }[locale];
+  expect(messages.Games.deckMode.sealed).toBe(messages.Sealed.sealed);
+  expect(messages.Games.deckMode.constructed).toBe(messages.Sealed.constructed);
+  const doc = render([
+    { ...standalone, deckMode: "sealed" },
+    { ...series, deckMode: "constructed", games: [{ ...series.games[0]!, deckMode: "constructed" as const }] },
+    { ...standalone, matchId: "legacy-unknown", resultId: "legacy-unknown" },
+    { entryType: "unrated", resultId: "synthetic-unrated", matchId: "synthetic-unrated", matchMode: "human_vs_human", matchFormat: "single_game", finishedAt: date, reason: "match_aborted", participantNames: { runner: "Ada", corp: "Grace" }, deckMode: "sealed" },
+  ], locale);
+  type Node = DefaultTreeAdapterTypes.Node;
+  type Element = DefaultTreeAdapterTypes.Element;
+  const attr = (node: Element, name: string) => node.attrs.find(a => a.name === name)?.value;
+  function byClass(node: Node, name: string): Element[] {
+    const found = "attrs" in node && attr(node, "class")?.split(/\s+/).includes(name) ? [node] : [];
+    return "childNodes" in node ? [...found, ...node.childNodes.flatMap(child => byClass(child, name))] : found;
+  }
+  const cards = byClass(doc, "recentGameCard");
+  const badges = cards.map(card => byClass(card, "gameDeckModeBadge")[0]!);
+  expect(badges.map(badge => attr(badge, "data-deck-mode"))).toEqual(["sealed", "constructed", "unknown", "sealed"]);
+  const modes = ["sealed", "constructed", "unknown", "sealed"] as const;
+  for (let i = 0; i < cards.length; i++) {
+    const expected = messages.Games.deckMode.label.replace("{mode}", messages.Games.deckMode[modes[i]!]);
+    expect(attr(badges[i]!, "role")).toBe("img");
+    expect(attr(badges[i]!, "aria-label")).toBe(expected);
+    expect(visibleText(byClass(cards[i]!, "recentGameMeta")[0]!)).toContain(expected);
+  }
+  expect(visibleText(doc)).toContain(standaloneId);
+  expect(visibleText(doc)).toContain(seriesGameId);
+  expect(visibleText(doc)).toContain("legacy-unknown");
 });

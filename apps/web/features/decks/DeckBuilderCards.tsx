@@ -6,7 +6,9 @@ import type { CSSProperties } from "react";
 import { useLocale, useTranslations } from "use-intl/react";
 
 import { cardMetricLine, formatCardTypeLine } from "../cards/card-text-lines";
+import { sealedRemainingCopies } from "./sealed-restbestand";
 import { DeckCardThumb } from "./DeckCardThumb";
+import { useCardSetRarityLabel } from "../cards/CardSetSymbol";
 import { DeckCardTooltipTrigger } from "./DeckCardTooltipTrigger";
 import { useCardDisplayText } from "../cards/card-display-settings";
 
@@ -15,14 +17,36 @@ type PoolOrigin = { quantity: number; booster: number; vital: number };
 function PoolCount({
   quantity,
   origin,
+  remaining = false,
+  compact = false,
 }: {
   quantity: number;
   origin: PoolOrigin;
+  remaining?: boolean;
+  compact?: boolean;
 }) {
   const t = useTranslations("Sealed");
+  const count = remaining
+    ? sealedRemainingCopies(origin.quantity, quantity)
+    : quantity;
+  const label = compact
+    ? `${count}/${origin.quantity}`
+    : t("ownQuantity", { count, total: origin.quantity });
   return (
-    <small className="sealedPoolCount" data-testid="sealed-pool-origin">
-      {t("ownQuantity", { count: quantity, total: origin.quantity })}
+    <small
+      className={`sealedPoolCount${remaining ? " sealedPoolRemaining" : ""}`}
+      data-testid="sealed-pool-origin"
+    >
+      {remaining ? (
+        <>
+          <span aria-hidden="true">{label}</span>
+          <span className="srOnly">
+            {t("availableQuantity", { count, total: origin.quantity })}
+          </span>
+        </>
+      ) : (
+        label
+      )}
     </small>
   );
 }
@@ -38,6 +62,7 @@ function PoolDetails({ origin }: { origin: PoolOrigin }) {
 
 type DeckBuilderCard = {
   setId?: string;
+  rarity?: { code: string };
   catalogCardId: CardDefinitionId;
   title: string;
   type: string;
@@ -62,7 +87,7 @@ export function DeckTableLibraryCard({
   quantity,
   poolOrigin,
   selected,
-  readOnly = false,
+  readOnly: compositionReadOnly = false,
   stackIndex,
   onSelect,
 }: {
@@ -80,13 +105,17 @@ export function DeckTableLibraryCard({
   const classification = useTranslations("Cards.classification");
   const locale = useLocale();
   const typeLine = formatCardTypeLine(card, classification, locale);
+  const exhausted =
+    poolOrigin !== undefined &&
+    sealedRemainingCopies(poolOrigin.quantity, quantity) === 0;
+  const readOnly = compositionReadOnly || exhausted;
   return (
     <DeckCardTooltipTrigger
       card={card}
       detail={detail}
       cardId={card.catalogCardId}
       poolOrigin={poolOrigin}
-      className={`deckTableLibraryCard ${overlapped ? "overlapped" : ""} ${quantity > 0 ? "inDeck" : ""} ${selected ? "selected" : ""}`}
+      className={`deckTableLibraryCard ${overlapped ? "overlapped" : ""} ${quantity > 0 ? "inDeck" : ""} ${selected ? "selected" : ""} ${exhausted ? "sealedPoolExhausted" : ""}`}
       onSelect={onSelect}
       style={{ "--deck-table-card-z": stackIndex } as CSSProperties}
     >
@@ -109,6 +138,7 @@ export function DeckTableLibraryCard({
           title={card.title}
           cardType={card.type}
           setId={card.setId ?? detail?.setId}
+          rarity={card.rarity?.code}
           subtypes={card.subtypes}
           typeLine={typeLine}
           metricLine={cardMetricLine(detail)}
@@ -126,7 +156,7 @@ export function DeckTableLibraryCard({
         <strong>{title}</strong>
         <span>{typeLine}</span>
         {poolOrigin ? (
-          <PoolCount quantity={quantity} origin={poolOrigin} />
+          <PoolCount quantity={quantity} origin={poolOrigin} remaining compact />
         ) : quantity > 0 ? (
           <b>x{quantity}</b>
         ) : null}
@@ -166,13 +196,16 @@ export function DeckLibraryCard({
   const classification = useTranslations("Cards.classification");
   const locale = useLocale();
   const typeLine = formatCardTypeLine(card, classification, locale);
+  const exhausted =
+    poolOrigin !== undefined &&
+    sealedRemainingCopies(poolOrigin.quantity, quantity) === 0;
   return (
     <DeckCardTooltipTrigger
       card={card}
       detail={detail}
       cardId={card.catalogCardId}
       poolOrigin={poolOrigin}
-      className={`deckLibraryCard ${quantity > 0 ? "inDeck" : ""} ${selected ? "selected" : ""}`}
+      className={`deckLibraryCard ${quantity > 0 ? "inDeck" : ""} ${selected ? "selected" : ""} ${exhausted ? "sealedPoolExhausted" : ""}`}
       onSelect={onSelect}
     >
       <DeckCardThumb
@@ -180,6 +213,7 @@ export function DeckLibraryCard({
         title={card.title}
         cardType={card.type}
         setId={card.setId ?? detail?.setId}
+          rarity={card.rarity?.code}
         subtypes={card.subtypes}
         typeLine={typeLine}
         metricLine={metrics}
@@ -216,7 +250,7 @@ export function DeckLibraryCard({
         </button>
         <output className={poolOrigin ? "sealedQuantityOutput" : undefined}>
           {poolOrigin ? (
-            <PoolCount quantity={quantity} origin={poolOrigin} />
+            <PoolCount quantity={quantity} origin={poolOrigin} remaining />
           ) : (
             quantity
           )}
@@ -227,10 +261,7 @@ export function DeckLibraryCard({
             event.stopPropagation();
             onAdd();
           }}
-          disabled={
-            readOnly ||
-            (poolOrigin !== undefined && quantity >= poolOrigin.quantity)
-          }
+          disabled={readOnly || exhausted}
           type="button"
           aria-label={t("add", { title })}
         >
@@ -268,13 +299,15 @@ export function DeckBuilderPreview({
   const classification = useTranslations("Cards.classification");
   const locale = useLocale();
   const typeLine = formatCardTypeLine(card, classification, locale);
+  const rarityLabel = useCardSetRarityLabel(card.catalogCardId, card.setId ?? detail?.setId, card.rarity?.code);
   return (
-    <section className="deckBuilderPreview" aria-label={t("preview")}>
+    <section className="deckBuilderPreview" aria-label={[t("preview"), rarityLabel].filter(Boolean).join(", ")}>
       <DeckCardThumb
         cardId={card.catalogCardId}
         title={card.title}
         cardType={card.type}
         setId={card.setId ?? detail?.setId}
+          rarity={card.rarity?.code}
         subtypes={card.subtypes}
         typeLine={typeLine}
         metricLine={metrics}
@@ -292,6 +325,7 @@ export function DeckBuilderPreview({
         <strong>{title}</strong>
         <small>{typeLine}</small>
         {metrics ? <small>{metrics}</small> : null}
+        {rarityLabel ? <small>{rarityLabel}</small> : null}
         <p>{detail ? rulesText : t("textLoading")}</p>
         {poolOrigin ? <PoolDetails origin={poolOrigin} /> : null}
       </div>
@@ -379,6 +413,8 @@ export function DeckListCard({
         cardId={card?.catalogCardId ?? cardId}
         title={card?.title ?? String(cardId)}
         setId={card?.setId ?? detail?.setId}
+        rarity={card?.rarity?.code}
+        showSetSymbol={Boolean(card)}
         subtypes={card?.subtypes}
         {...(card?.type ? { cardType: card.type } : {})}
         {...(typeLine ? { typeLine } : {})}

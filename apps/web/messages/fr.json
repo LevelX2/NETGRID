@@ -529,7 +529,15 @@
       "imageError": "Impossible de traiter une image. Vérifiez son format, sa taille et son recadrage.",
       "quota": "Espace insuffisant. Vérifiez le stockage du navigateur et la taille des images.",
       "storageError": "Accès aux images locales impossible. Vérifiez les données du site et le stockage du navigateur.",
-      "showSetBadges": "Symboles de série"
+      "showSetBadges": "Symboles de série",
+      "badgeMode": {
+        "auto": "Automatique",
+        "set": "Couleur de série",
+        "rarity": "Couleur de rareté",
+        "hidden": "Masquer"
+      },
+      "badgeModeHelp": "En mode automatique, la couleur indique la rareté dans l’éditeur de decks Scellé et la série ailleurs.",
+      "badgeRarityUnknown": "Rareté inconnue"
     },
     "chronicle": {
       "title": "Journal de partie",
@@ -1196,6 +1204,12 @@
     }
   },
   "Games": {
+    "deckMode": {
+      "label": "Mode de deck : {mode}",
+      "sealed": "Scellé",
+      "constructed": "Construit",
+      "unknown": "Inconnu"
+    },
     "public": {
       "recoveryUnavailable": "Cette partie n’a pas pu être restaurée. Son état reste enregistré ; l’administrateur du serveur doit examiner l’erreur de stockage.",
       "title": "Jeux publics",
@@ -2359,6 +2373,13 @@
       },
       "selectPreviewCard": "Sélectionnez une carte à prévisualiser.",
       "cardLibrary": "Bibliothèque de cartes",
+      "librarySortLabel": "Trier la bibliothèque",
+      "librarySort": {
+        "group-title": "Type et nom (par défaut)",
+        "cost-asc": "Coût croissant",
+        "cost-desc": "Coût décroissant"
+      },
+      "libraryCostSortHelp": "Coût de base imprimé ; valeurs variables ou manquantes à la fin. Pour les projets : avancement requis.",
       "librarySummary": "{side} · {visible} sur {total, plural, =1 {# carte valide affichée} other {# cartes valides affichées}}",
       "view": "Voir",
       "filter": "Filtrer",
@@ -5730,6 +5751,9 @@
     "registerDeck": "Enregistrer le deck définitif",
     "discardChanges": "Abandonner les modifications",
     "copyName": "{name} (copie)",
+    "availableQuantity": "Encore {count} sur {total} disponibles",
+    "availableQuantityLegend": "Quantité : disponibles sur le total",
+    "onlyAvailableCards": "Cartes disponibles uniquement",
     "ownQuantity": "{count} sur {total}",
     "ownOrigin": "Origine : booster {booster}, vital {vital}",
     "statusLabel": "Préparation scellée actuelle",

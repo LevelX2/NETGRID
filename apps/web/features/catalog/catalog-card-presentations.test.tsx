@@ -27,6 +27,7 @@ describe("catalog card presentations", () => {
         title: "Simple Fracter",
         type: "program",
         setId: "maintenance-window",
+        rarity: { code: "rare", sourceId: "private source metadata" },
         engine: { hidden: true },
       },
       {
@@ -44,6 +45,7 @@ describe("catalog card presentations", () => {
       expect(card).not.toHaveProperty("rulesText");
       expect(card).not.toHaveProperty("engine");
       expect(card).not.toHaveProperty("planningAnnotations");
+      expect(card).not.toHaveProperty("rarity");
     }
     expect(presentations).toMatchObject({
       587: {
@@ -55,6 +57,7 @@ describe("catalog card presentations", () => {
         title: "Simple Fracter",
         type: "program",
         setId: "maintenance-window",
+        rarityCode: "rare",
       },
       42: {
         title: "Gypsy™ Schedule Analyzer",

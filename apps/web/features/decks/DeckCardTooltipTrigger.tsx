@@ -7,7 +7,7 @@ import { createPortal } from "react-dom";
 import { useLocale, useTranslations } from "use-intl/react";
 
 import { catalogSetDetailLabel } from "../catalog/catalog-model";
-import { CatalogSetSymbol } from "../cards/CardSetSymbol";
+import { CatalogSetSymbol, useCardSetRarityLabel } from "../cards/CardSetSymbol";
 import { CardImage } from "../cards/card-image-service";
 import {
   HardwareImageOverlay,
@@ -31,6 +31,7 @@ import { CARD_TOOLTIP_PIN_EVENT } from "../settings/settings-model";
 
 type DeckTooltipCard = {
   setId?: string;
+  rarity?: { code: string };
   catalogCardId: CardDefinitionId;
   title: string;
   type: string;
@@ -104,6 +105,7 @@ export function DeckCardTooltipTrigger({
     language,
   );
   const hasRulesLines = rulesText.length > 0;
+  const rarityLabel = useCardSetRarityLabel(card?.catalogCardId, card?.setId ?? detail?.setId, card?.rarity?.code);
   const tooltipText = card
     ? deckBuilderCardTooltip(card, detail, typeLine)
     : String(cardId);
@@ -350,6 +352,7 @@ export function DeckCardTooltipTrigger({
       onClick={onSelect}
       ref={triggerRef}
       title={nativeTitle}
+      aria-label={rarityLabel ? `${tooltipTitle}, ${rarityLabel}` : undefined}
       aria-describedby={tooltipId}
       tabIndex={0}
       onDoubleClick={(event) => {
@@ -444,8 +447,9 @@ export function DeckCardTooltipTrigger({
                       onUnavailable={() => setTooltipImageUnavailable(true)}
                     />
                     <CatalogSetSymbol
-                      cardId={tooltipImageId}
-                      setId={detail?.setId ?? card.setId}
+                      cardId={card.catalogCardId}
+                      setId={card.setId ?? detail?.setId}
+                      rarity={card.rarity?.code}
                       type={card.type}
                       subtypes={card.subtypes}
                     />
@@ -501,6 +505,7 @@ export function DeckCardTooltipTrigger({
                   </span>
                 </>
               )}
+              {rarityLabel ? <span>{rarityLabel}</span> : null}
               {poolOrigin ? <SealedOriginDetails origin={poolOrigin} /> : null}
             </span>,
             document.body,

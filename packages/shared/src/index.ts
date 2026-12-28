@@ -646,6 +646,7 @@ export type {
   ApiMatchCardPool,
   ApiMatchFormat,
   ApiMatchMode,
+  ApiMatchDeckMode,
   ApiMatchResultSnapshot,
   ApiMatchStartLobbyPayload,
   ApiMatchStatus,

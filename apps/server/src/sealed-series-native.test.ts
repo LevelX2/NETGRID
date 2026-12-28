@@ -127,6 +127,24 @@ async function complete(
 }
 
 describe("native Sealed series predecessor", () => {
+  it("projects a private native human Sealed series only in the authorized result scope", async () => {
+    const f = fixture();
+    const service = f.make();
+    const sessionId = "s11-private-series-origin";
+    const { matchId } = await complete(service, "two_game_side_swap", sessionId);
+    const restarted = f.make();
+    const record = (await f.storage.load(matchId))!;
+    expect(record.privateSealedSolo?.pvp).toBe(true);
+    expect(record.match.isPublic).toBe(false);
+    const results = await restarted.listPersonalRecentGameResults([matchId]);
+    expect(results).toEqual([expect.objectContaining({ entryType: "series", deckMode: "sealed", isPublic: false, matchMode: "human_vs_human", games: [expect.objectContaining({ matchId, deckMode: "sealed" })] })]);
+    expect(JSON.stringify(results)).not.toMatch(/"(?:sessionId|sealedSessionId|privateSealedSolo|poolId|sessionToken|reconnectToken|privateDeckSnapshots)"/);
+    expect(await restarted.listPublicMatches()).toEqual([]);
+    expect(await restarted.listRecentGameResults()).toEqual([]);
+    expect(await restarted.listPersonalRecentGameResults([])).toEqual([]);
+    expect((await f.storage.load(matchId))!.resultSnapshot).toEqual(record.resultSnapshot);
+  });
+
   it.each([false, true])(
     "keeps the existing five-minute limit unless consciously postponed (%s)",
     async (postponed) => {

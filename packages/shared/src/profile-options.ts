@@ -70,13 +70,19 @@ const validators = {
   pacing: choice("paced", "manual", "fast"),
   actionCardPreview: choice("true", "false"),
   chronicle: choice("simple", "medium", "full"),
-  images: json(
-    shape({
+  images: json((value) => {
+    const fields = {
       cardLanguage: language,
       cardImageSourcePreference: choice("personal", "netgrid"),
       showSetBadges: bool,
-    }),
-  ),
+    };
+    if (shape(fields)(value)) return true;
+    return (
+      record(value) &&
+      shape({ ...fields, setBadgeMode: choice("set", "rarity", "hidden") })(value) &&
+      value.showSetBadges === (value.setBadgeMode !== "hidden")
+    );
+  }),
   tooltips: json(
     shape({
       hoverOpenDelayMs: choice(300, 500, 750, 1000, 1250, 1500),

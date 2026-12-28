@@ -54,7 +54,9 @@ export type CatalogCardDetail = CatalogCardSummary & {
 export type CatalogPresentationCard = Pick<
   CatalogCardSummary,
   "catalogCardId" | "title" | "type" | "setId" | "localizations"
->;
+> & {
+  rarity?: Pick<NonNullable<CatalogCardSummary["rarity"]>, "code">;
+};
 
 export type CatalogDeckCard = Pick<
   CatalogCardDetail,

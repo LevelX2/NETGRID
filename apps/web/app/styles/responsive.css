@@ -302,10 +302,6 @@
     grid-template-columns: 1fr;
   }
 
-  .deckTableGrid {
-    grid-template-columns: 1fr;
-  }
-
   .deckSourceFilter,
   .deckActions {
     grid-template-columns: 1fr;

@@ -32,6 +32,9 @@ export type ApiMatchMode =
   | "human_corp_vs_runner_ai"
   | "ai_vs_ai";
 
+/** Deck acquisition origin; absence means the saved origin cannot be determined. */
+export type ApiMatchDeckMode = "sealed" | "constructed";
+
 export type ApiPublicMatchStatus = "open" | "active" | "finished";
 
 export type ApiHumanAiInterruption = {
@@ -94,6 +97,7 @@ export type ApiAccountMatchCapacity = {
 };
 
 export type ApiPublicMatchListEntry = {
+  deckMode?: ApiMatchDeckMode;
   replayAccess?: ReplaySharing;
   /** This match failed server-side restoration; opening it remains blocked. */
   recoveryError?: "stored_match_unavailable";
@@ -474,6 +478,7 @@ export type ApiMatchResultSnapshot = {
 };
 
 export type ApiRecentGameResult = ApiMatchResultSnapshot & {
+  deckMode?: ApiMatchDeckMode;
   replayAccess?: ReplaySharing;
   entryType?: "single_game";
   resultId?: string;
@@ -481,6 +486,7 @@ export type ApiRecentGameResult = ApiMatchResultSnapshot & {
 };
 
 export type ApiRecentSeriesGameResult = {
+  deckMode?: ApiMatchDeckMode;
   replayAccess?: ReplaySharing;
   matchId: string;
   isPublic: boolean;
@@ -501,6 +507,7 @@ export type ApiRecentSeriesGameResult = {
 };
 
 export type ApiRecentSeriesResult = {
+  deckMode?: ApiMatchDeckMode;
   entryType: "series";
   resultId: string;
   seriesId: string;
@@ -531,6 +538,7 @@ export type ApiRecentSeriesResult = {
 };
 
 export type ApiRecentUnratedResult = {
+  deckMode?: ApiMatchDeckMode;
   entryType: "unrated";
   resultId: string;
   matchId: string;

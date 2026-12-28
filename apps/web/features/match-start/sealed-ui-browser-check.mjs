@@ -312,13 +312,30 @@ try {
     true,
   );
   await page.getByRole("button", { name: "New Corp deck" }).click();
-  await page
-    .getByPlaceholder("Title, rules text, type, subtype")
-    .fill("ForeignAgenda");
+  const filter = page.getByTestId("deck-library-filter-toggle");
+  const view = page.getByTestId("deck-library-view-toggle");
+  const sort = page.getByTestId("deck-library-sort");
+  const available = page.getByTestId("sealed-only-available");
+  const search = page.getByPlaceholder("Title, rules text, type, subtype");
+  await view.waitFor();
+  assert(await sort.isHidden());
+  assert(await available.isHidden());
+  assert(await search.isHidden());
+  await view.click();
+  await sort.selectOption("cost-asc");
+  assert(await search.isHidden());
+  await filter.click();
+  assert(await sort.isHidden());
+  assert(await available.isChecked());
+  await search.fill("ForeignAgenda");
   await page.getByText("No matching card found.", { exact: true }).waitFor();
-  await page
-    .getByPlaceholder("Title, rules text, type, subtype")
-    .fill("OwnAgendaExample");
+  await search.fill("OwnAgendaExample");
+  await view.click();
+  assert(await search.isHidden());
+  assert(await available.isHidden());
+  assert.equal(await sort.inputValue(), "cost-asc");
+  await view.click();
+  assert(await sort.isHidden());
   const card = page
     .locator(".deckLibraryCard")
     .filter({ hasText: "OwnAgendaExample" });
@@ -326,7 +343,13 @@ try {
   const add = card.getByRole("button", { name: "Add OwnAgendaExample" });
   await add.click();
   await add.click();
+  await card.waitFor({ state: "detached" });
+  await filter.click();
+  assert.equal(await search.inputValue(), "OwnAgendaExample");
+  await available.uncheck();
+  await card.waitFor();
   assert.equal(await add.isDisabled(), true);
+  await filter.click();
   await toggle.press("Enter");
   await page.getByTestId("sealed-register").waitFor();
   assert.equal(await toggle.getAttribute("aria-expanded"), "true");

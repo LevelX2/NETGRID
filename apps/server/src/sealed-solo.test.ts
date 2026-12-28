@@ -23,10 +23,15 @@ import {
   TEST_ACCOUNT_PASSWORD_KDF,
 } from "./account-password";
 import { SqliteAccountStorage } from "./account-session";
+import {
+  AccountMatchStatisticsService,
+  InMemoryAccountStatisticsStorage,
+} from "./account-statistics";
 import { createNetgridHttpServer } from "./http-server";
 import { loadDeploymentConfig } from "./internet-hardening";
 import {
   MultiplayerService,
+  InMemoryMatchStorage,
   type CreateMatchResult,
   type StoredMatch,
 } from "./multiplayer";
@@ -123,7 +128,7 @@ function actualCards(record: StoredMatch, side: Side): DeckCardEntry[] {
   );
 }
 
-async function fixture() {
+async function fixture(withResults = false) {
   const temp = mkdtempSync(join(tmpdir(), "netgrid-sealed-s3-"));
   const dbPath = join(temp, "isolated.sqlite");
   const auth = new AccountAuthService(new SqliteAccountStorage({ dbPath }), {
@@ -167,6 +172,13 @@ async function fixture() {
     deploymentConfig: loadDeploymentConfig({} as NodeJS.ProcessEnv),
     accountAuth: auth,
     sealedSessions: sealed,
+    ...(withResults
+      ? {
+          accountStatistics: new AccountMatchStatisticsService(
+            new InMemoryAccountStatisticsStorage("2026-07-19T00:00:00.000Z"),
+          ),
+        }
+      : {}),
   });
   await new Promise<void>((resolve) =>
     handle.server.listen(0, "127.0.0.1", resolve),
@@ -770,4 +782,189 @@ describe("Sealed S3 authenticated solo start", () => {
     },
     180_000,
   );
+});
+
+it("binds the private Sealed and public Constructed results to their real origins with the same sets", async () => {
+  const f = await fixture(true);
+  try {
+    const path = "/api/account/sealed";
+    let view = await f.session(
+      await f.request(path, "POST", {
+        requestId: "s11-origin",
+        recipe,
+        initialSide: "runner",
+      }),
+      201,
+    );
+    const own = path + "/" + view.sessionId;
+    view = await f.session(
+      await f.request(own + "/drafts", "POST", {
+        draft: {
+          name: "Identical mode-neutral title",
+          side: "runner",
+          cards: humanDeck(view, "runner"),
+        },
+      }),
+      201,
+    );
+    view = await f.session(
+      await f.request(own + "/register", "POST", {
+        draftId: view.drafts[0]!.draftId,
+        expectedVersion: view.drafts[0]!.version,
+      }),
+      200,
+    );
+    const { created: sealed } = await start(f, {
+      acquisitionMode: "sealed",
+      sealedSessionId: view.sessionId,
+      playMode: "human_vs_ai",
+      hostSide: "runner",
+      humanSide: "runner",
+      aiPacingMode: "manual",
+      isPublic: false,
+      settings: { matchFormat: "rules_match" },
+    });
+    const original = (await f.storage.load(sealed.matchId))!;
+    expect(original.privateSealedSolo?.sessionId).toBe(view.sessionId);
+    expect(original.match.isPublic).toBe(false);
+    expect(original.match.deckSetup.participants).toBeUndefined();
+    async function finish(match: CreateMatchResult) {
+      const response = await f.request(
+        `/api/matches/${match.matchId}/forfeit`,
+        "POST",
+        { side: match.hostSide, sessionToken: match.hostSessionToken },
+      );
+      expect(response.status, await response.text()).toBe(200);
+    }
+    await finish(sealed);
+    const { created: constructed } = await start(f, {
+      playMode: "human_vs_ai",
+      hostSide: "runner",
+      humanSide: "runner",
+      aiPacingMode: "manual",
+      isPublic: true,
+      settings: {
+        matchFormat: "rules_match",
+        cardPool: original.match.settings.cardPool,
+      },
+    });
+    const ordinary = (await f.storage.load(constructed.matchId))!;
+    expect(ordinary.match.settings.cardPool).toEqual(
+      original.match.settings.cardPool,
+    );
+    expect(ordinary.privateSealedSolo).toBeUndefined();
+    expect(ordinary.match.deckSetup.participants).toBeDefined();
+    expect(ordinary.privateDeckSnapshots?.participants).toBeDefined();
+    await finish(constructed);
+    const owner = await f.request("/api/account/recent-results", "GET");
+    expect(owner.status).toBe(200);
+    const ownText = await owner.text();
+    const ownResults = JSON.parse(ownText).results;
+    expect(ownResults).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ matchId: sealed.matchId, isPublic: false, deckMode: "sealed" }),
+        expect.objectContaining({
+          matchId: constructed.matchId,
+          isPublic: true,
+          deckMode: "constructed",
+        }),
+      ]),
+    );
+    expect(ownText).not.toContain(view.sessionId);
+    expect(ownText).not.toContain(view.poolId);
+    expect(ownText).not.toMatch(
+      /privateSealedSolo|privateDeckSnapshots|privateSeed|sessionToken|reconnectToken|tokenHash|poolId|inviteToken|cardInstances/,
+    );
+    expect(
+      (await f.request("/api/account/recent-results", "GET", undefined, {}))
+        .status,
+    ).toBe(401);
+    const publicResponse = await f.request(
+      "/api/public/matches",
+      "GET",
+      undefined,
+      {},
+    );
+    expect(publicResponse.status).toBe(200);
+    const publicText = await publicResponse.text();
+    expect(publicText).not.toContain(sealed.matchId);
+    expect(publicText).not.toContain(view.sessionId);
+    expect(JSON.parse(publicText).matches).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          matchId: constructed.matchId,
+          status: "finished",
+          deckMode: "constructed",
+        }),
+      ]),
+    );
+    const publicRecent = await f.request(
+      "/api/matches/recent-results",
+      "GET",
+      undefined,
+      {},
+    );
+    expect(publicRecent.status).toBe(200);
+    const recentText = await publicRecent.text();
+    expect(recentText).not.toContain(sealed.matchId);
+    expect(JSON.parse(recentText).results).toEqual(expect.arrayContaining([expect.objectContaining({ matchId: constructed.matchId, deckMode: "constructed" })]));
+    for (const response of [ownText, publicText, recentText]) {
+      for (const token of [sealed.hostSessionToken, sealed.hostReconnectToken, constructed.hostSessionToken, constructed.hostReconnectToken]) {
+        expect(token.length).toBeGreaterThan(0);
+        expect(response).not.toContain(token);
+      }
+      expect(response).not.toMatch(/privateSealedOrigin|privateSealedSolo|privateDeckSnapshots|privateSeed|sessionToken|reconnectToken|tokenHash|poolId|inviteToken|cardInstances/);
+    }
+    const finishedSealed = (await f.storage.load(sealed.matchId))!;
+    const finishedOrdinary = (await f.storage.load(constructed.matchId))!;
+    expect(finishedSealed.resultSnapshot).not.toHaveProperty("deckMode");
+    expect(finishedOrdinary.resultSnapshot).not.toHaveProperty("deckMode");
+    // Synthetic legacy/contradictory records, only in a separate in-memory
+    // store: absence of provenance is not evidence of Constructed.
+    const legacy = structuredClone(finishedOrdinary);
+    delete legacy.match.deckSetup.participants;
+    delete legacy.privateDeckSnapshots;
+    const invalidPublicSealed = structuredClone(finishedSealed);
+    invalidPublicSealed.match.isPublic = true;
+    const unknownStorage = new InMemoryMatchStorage();
+    await unknownStorage.save(legacy);
+    await unknownStorage.save(invalidPublicSealed);
+    const oldService = new MultiplayerService(unknownStorage);
+    const oldPublic = await oldService.listPublicMatches();
+    expect(oldPublic).toHaveLength(1);
+    expect(oldPublic[0]?.matchId).toBe(constructed.matchId);
+    expect(oldPublic[0]).not.toHaveProperty("deckMode");
+    const oldRecent = await oldService.listRecentGameResults();
+    expect(oldRecent).toHaveLength(1);
+    expect(oldRecent[0]).not.toHaveProperty("deckMode");
+    const unknownOwn = await oldService.listPersonalRecentGameResults([constructed.matchId]);
+    expect(unknownOwn[0]).not.toHaveProperty("deckMode");
+    const corrupted = structuredClone(finishedSealed);
+    corrupted.match.deckSetup.runnerSnapshotId = "not-the-bound-snapshot";
+    await unknownStorage.save(corrupted);
+    const corruptedOwn = await oldService.listPersonalRecentGameResults([sealed.matchId]);
+    expect(corruptedOwn[0]).not.toHaveProperty("deckMode");
+    const reopened = new SqliteMatchStorage({
+      dbPath: f.matchDbPath,
+      backupDir: f.backupDir,
+    });
+    try {
+      const service = new MultiplayerService(reopened);
+      expect(
+        await service.listPersonalRecentGameResults([
+          sealed.matchId,
+          constructed.matchId,
+        ]),
+      ).toEqual(ownResults);
+      expect(await service.listPublicMatches()).toEqual(
+        JSON.parse(publicText).matches,
+      );
+      expect((await reopened.load(sealed.matchId))!.resultSnapshot).toEqual(finishedSealed.resultSnapshot);
+      expect((await reopened.load(constructed.matchId))!.resultSnapshot).toEqual(finishedOrdinary.resultSnapshot);
+    } finally {
+      reopened.close();
+    }
+  } finally {
+    await f.close();
+  }
 });

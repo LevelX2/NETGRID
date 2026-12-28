@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { useTranslations } from "use-intl/react";
 
 import {
@@ -21,6 +21,7 @@ export function CardTextPreview({
   metricLine,
   rulesText,
   density,
+  editionSymbol,
 }: {
   title: string;
   cardType?: string;
@@ -28,6 +29,7 @@ export function CardTextPreview({
   metricLine?: string;
   rulesText?: string;
   density: CardTextPreviewDensity;
+  editionSymbol?: ReactNode;
 }) {
   const t = useTranslations("Cards");
   const previewRef = useRef<HTMLSpanElement | null>(null);
@@ -84,7 +86,7 @@ export function CardTextPreview({
       observer?.disconnect();
       if (animationFrame !== null) cancelAnimationFrame(animationFrame);
     };
-  }, [density, metricLine, rules, title, typeLine]);
+  }, [density, metricLine, rules, title, typeLine, Boolean(editionSymbol)]);
 
   return (
     <span
@@ -94,7 +96,12 @@ export function CardTextPreview({
       style={{ "--card-text-preview-scale": textScale } as CSSProperties}
     >
       <span className="cardTextPreviewContent" ref={contentRef}>
-        <strong className="cardTextPreviewTitle">{title}</strong>
+        {editionSymbol ? (
+          <span className="cardTextPreviewTitleRow">
+            <strong className="cardTextPreviewTitle">{title}</strong>
+            {editionSymbol}
+          </span>
+        ) : <strong className="cardTextPreviewTitle">{title}</strong>}
         {typeLine ? (
           <span className="cardTextPreviewType">{typeLine}</span>
         ) : null}

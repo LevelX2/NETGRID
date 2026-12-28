@@ -81,11 +81,12 @@ export function catalogPresentationResponse() {
   if (!validation.ok) return invalidCatalog();
   return catalogSuccess({
     cards: snapshot.cards.map(
-      ({ catalogCardId, title, type, setId, localizations }) => ({
+      ({ catalogCardId, title, type, setId, localizations, rarity }) => ({
         catalogCardId,
         title,
         type,
         setId,
+        ...(rarity ? { rarity: { code: rarity.code } } : {}),
         ...(localizations ? { localizations } : {}),
       }),
     ),
