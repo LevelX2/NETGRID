@@ -1415,6 +1415,8 @@ vor dieser Karte leer, ist `drawReplacementExtraDrawn` null. Im direkten
 und im unterbrochenen Ziehpfad bleibt die private Kartenauswahl unverändert.
 Die Kartenliste bleibt bei der Ziehfolge und der privaten Wahl, während
 öffentliche Ergebnisse ausschließlich Mengen veröffentlichen.
+Die Zahl der nach Zwischenabwürfen noch auswählbaren Karten bleibt privat.
+Sie darf weder als Ergebnis noch als öffentliche Ablaufbindung erscheinen.
 
 Die bestätigte Ablage beim Ziehersatz nutzt in allen Aufrufen dieselbe
 Darstellung. Trash und Rücklage behalten ihre eigene Meldung, ohne

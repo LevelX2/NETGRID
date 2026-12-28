@@ -1394,7 +1394,6 @@ export function createLifecycleRuntime(
         sourceCardId as CardInstanceId,
       ).id,
       crashEverettDisposition: disposition,
-      crashEverettDrawnCardCount: legalDrawnCardIds.size,
       ...(disposition === "trash"
         ? { trashedCount: 1, destinationZone: "heap" }
         : { returnedToStackTop: true, destinationZone: "stack" }),

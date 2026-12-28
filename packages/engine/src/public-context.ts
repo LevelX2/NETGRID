@@ -665,7 +665,6 @@ export function publicContextForAction(
     "turnStartTagRollOpenedSourceDefinitionId",
     "crashEverettChoiceOpened",
     "crashEverettDisposition",
-    "crashEverettDrawnCardCount",
     "returnedToStackTop",
     "runnerGripAfter",
     "drawTaxSourceCount",

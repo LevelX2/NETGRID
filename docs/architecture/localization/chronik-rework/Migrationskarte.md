@@ -1213,7 +1213,15 @@ unterscheidet die bewusste Auswahl von automatischem Rezzen und zeigt die
 tatsächlichen Kosten. Bei Verzicht fehlt jeder öffentliche Rezbeleg und
 die verdeckte Quelle bleibt unbekannt. Native Proben prüfen beide Seiten,
 Zuschauer, DE/EN/FR, Replay, alle Detailmodi und die anschließende Ziehung.
-- **09a.6b.2c.2 offen** · Die sichtbare offene Ersatzwahl prüfen.
+- **09a.6b.2c.2.0** · Die Zahl der nach Zwischenabwürfen noch
+auswählbaren Crash-Everett-Karten bleibt privat. Der nicht verwendete
+öffentliche Kandidatenzähler entfällt am Erzeuger und im Sichtfilter.
+Die native Ressourcenkontrollprobe unterscheidet den Abwurf einer alten
+von einer gerade gezogenen Karte und prüft beide privaten Auswahlgrößen,
+öffentliche Ergebnisse und Replay.
+- **09a.6b.2c.2.1 offen** · Die offene Ersatzwahl über die vorhandenen
+Chronikabläufe an ihre konkrete Antwort binden. Keine private Anzahl
+als Bindung verwenden.
 - **09a.6c offen** · Getrennte Folgeaktionen bei Ressourcenkontrolle,
 Installation, Wartung und verschachtelten Ziehungen auf Doppelungen oder
 fehlende Ergebnisse prüfen.

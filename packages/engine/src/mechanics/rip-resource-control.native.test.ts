@@ -1,5 +1,6 @@
+import { addRunnerHandCard } from "../../../../tests/cards/electronic-interference/fixture";
 import { addRezzedCorpRootForTest } from "../test-fixtures/index-test-helpers";
-import { applyChoice } from "../test-fixtures/mechanic-smoke-fixtures";
+import { apply, applyChoice } from "../test-fixtures/mechanic-smoke-fixtures";
 import { expect, it } from "vitest";
 import { applyAction, getLegalActions, getPlayerView, hashState, replayEvents, validateGameState } from "../index";
 import { previewResourceControlDice, resourceControlFixture, runResourceControlDraw, taggedResourceControlFixture } from "../../../../tests/cards/resource-control/fixture";
@@ -12,6 +13,41 @@ function replay(before: GameState, end: GameState) {
   expect(validateGameState(end).ok).toBe(true);
   expect(replayEvents(before, end.eventLog.slice(before.eventLog.length)).actualFinalStateHash).toBe(hashState(end));
 }
+it("keeps the remaining Crash candidates private after a Resource Control discard", () => {
+  let selected: ReturnType<typeof resourceControlFixture> | undefined;
+  for (let n = 0; n < 50; n++) {
+    const f = resourceControlFixture({ tagged: true, seed: "crash-" + n });
+    addRunnerHandCard(f.state, "resource-crash", 369);
+    f.state.runner.credits = 10;
+    f.state = apply(f.state, "runner", a => a.type === "install_card" && a.source === "resource-crash");
+    const planned = previewResourceControlDice(f, 4);
+    if (planned[0] === 2 && planned.slice(1).every(die => die !== 2)) {
+      selected = f;
+      break;
+    }
+  }
+  expect(selected).toBeDefined();
+  const f = selected!, offered = runResourceControlDraw(f);
+  const old = f.state.runner.grip.find(id => id !== f.event)!;
+  const fresh = offered.runnerDrawSequence!.drawnCardIds[0]!;
+  const sizes: number[] = [];
+  for (const card of [old, fresh]) {
+    const option = offered.pendingChoice!.options.find(o => o.value === card)!;
+    const pending = applyChoice(offered, "runner", option.id);
+    expect(pending.pendingChoice!.presentationKey).toBe("crash_draw");
+    sizes.push(pending.pendingChoice!.options.length);
+    const top = pending.pendingChoice!.options.find(o => o.id.startsWith("top_"))!;
+    const end = applyChoice(pending, "runner", top.id);
+    for (const side of ["runner", "corp"] as const) {
+      const payload = getPlayerView(end, side).publicEvents.at(-1)!.publicPayload;
+      expect(payload).toMatchObject({ crashEverettDisposition: "top", drawReplacementSourceDefinitionId: 369 });
+      expect(payload).not.toHaveProperty("crashEverettDrawnCardCount");
+    }
+    replay(f.state, end);
+  }
+  expect(sizes).toEqual([8, 6]);
+});
+
 it.each([1, 3])("rolls once per actual draw and each of two active sources, with %i available cards", (remaining) => {
   let selected: ReturnType<typeof resourceControlFixture> | undefined;
   for (let n = 0; n < 50; n++) {
