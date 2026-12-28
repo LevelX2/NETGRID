@@ -1,17 +1,16 @@
 # Projekt Meister – Bessere Entscheidungen für die Corp-Bots
 
-Stand 27.12.2026 · Führender Projektplan · Ausgangsstand `073a5fd7fd`
+Stand 28.12.2026 · Führender Projektplan · Messbasis B2.1 `2c2dd927e92`
 
 ## Arbeitsstand
 
-**Vorrang für [Fehler in den gemeinsamen Planmodulen](#fehler-in-gemeinsamen-planmodulen).**
-Die Prüfung und Überarbeitung von `corp.economy` läuft in einem
-eigenen Auftrag. Für die übrigen neun Module gibt es einen gemeinsamen
-[Prüfauftrag mit Reihenfolge und Gegenproben](meister-modulpruefung.md).
-Für Meister haben belegte Fehler bei Angeboten, Kosten und Auftragsbindung
-Vorrang vor einer Verfeinerung der Wechselregel. Die bisherigen Fälle
-bleiben als Gegenproben erhalten. Betroffene Vergleiche nach einer
-Übernahme auf dem korrigierten Stand wiederholen.
+**Die zehn gemeinsamen Corp-Planmodule sind geprüft und überarbeitet.**
+Der [Prüfauftrag](meister-modulpruefung.md) bleibt für Folgeänderungen gültig.
+Die letzte Übernahme war `41aa364aa10`. Es folgt die
+[Messung B2.1](#b21-nach-der-modulprüfung) mit festem Runner.
+Oldboy Bot bleibt Standard, Maestro Bot H die Vergleichsvariante.
+Die Modulkorrekturen wirken auf beide. Ihre Einzelproben belegen keine
+Verbesserung der allgemeinen Spielstärke.
 
 **Bezeichnungen.** Die beiden regelbasierten Spieler heißen **Oldboy Bot**
 und **Maestro Bot**. H bezeichnet die untersuchte Variante des Maestro
@@ -156,6 +155,46 @@ verpasster Gelegenheiten.
 Diese Arbeitsfassung führt Reihenfolge, Zuständigkeiten und Abnahmekriterien.
 Die [eingereichten Vorlagen](#eingereichte-vorlagen) dokumentieren die
 Ausgangslage. Bei Abweichungen gilt die Arbeitsfassung.
+
+## B2.1 nach der Modulprüfung
+
+Die folgende Reihenfolge gilt für den neuen Auftrag. Die früheren
+Schritte 8 bis 10 und [B2](#befund-der-80-starts) bleiben als Befunde
+ihrer jeweiligen Messstände erhalten.
+
+| Nr. | Aufgabe und Prüfkriterium |
+| --- | --- |
+| 1 | Modulstand und Verantwortlichkeiten gegen Git prüfen. Erledigt auf `2c2dd927e92`. |
+| 2 | Originalplan, beide Seeds, Deckstände und Einzelprotokolle suchen. Bei fehlender Bindung 80 neue Entwicklungsstarts nach dem B2-Schema vorab festlegen. |
+| 3 | Beide Bots am gesonderten Pilotstart von Eingabe bis Serienleser prüfen. Bei Abweichung die Ursache vor der Serie klären. |
+| 4 | Alle 80 Starts paarweise mit demselben Runner ausführen. Kontrollen, Replays, unvollständige Versuche und feste Grenzen gemäß [Messplan](#b2--oldboy-und-maestro-h-vergleichen) dokumentieren. |
+| 5 | Fragen aus B1, Siege, Punktbilanz, Entscheidungszeiten, Angebotsverlust, Wechsel und technische Lücken je Deck auswerten. Nur identische Starts direkt paaren. |
+| 6 | Auffällige Entscheidungen unabhängig prüfen lassen. Nur den strittigen Schritt vorgeben, danach beide Seiten frei spielen lassen. Ursachen und Reichweite getrennt nennen. |
+| 7 | Die wichtigsten belegten gemeinsamen Fehler beim zuständigen Modul korrigieren. Gegenfall, beide Bots und erste abweichende Folge prüfen. |
+| 8 | Bei Planwechseln erreichbare Vorhaben vor und nach dem Schritt mit denselben verfügbaren Mitteln vergleichen. 3/213 und konkurrierende Agenden als Gegenfälle erhalten. |
+| 9 | Einen aus den Befunden abgeleiteten, abschaltbaren Maestro-Versuch mit unverändertem H vergleichen. Keine Änderung der Oldboy-Auswahl. |
+| 10 | Auf vorab gebundenen frischen Starts den Kandidaten gegen H und Oldboy auf gemeinsamem Stand prüfen. Reichweite, Gegenbelege und Entscheidung dokumentieren. |
+
+| Gemeinsames Modul | Integrierter Nachweis |
+| --- | --- |
+| `corp.economy` | `eb111a23ad0` · Ertrag nach Pfändung und Geldalternativen |
+| `corp.score_agenda` | `4f08bcecc04` · Finanzierung und Reihenfolgen |
+| `corp.defend_servers` | `8833a827899` · ICE-Alternativen und Reserven |
+| `corp.establish_scoring_remote` | `5734e3e1c7f` · Bindung von Fort und Agenda |
+| `corp.hand_and_agenda_management` | `af6aa1db76a` · Siegwege und Handalternativen |
+| `corp.ambush_and_bluff` | `35124030019` · Ort, Wirkung und Finanzierung |
+| `corp.punish_campaign` | `732b1db157e` · Finanzierung und Prävention |
+| `corp.execute_punish_sequence` | `9ec6cd3a8c7` · Ausführbarkeit und Zuordnung |
+| `corp.respond_to_virus_pressure` | `d856a95d7ad` · Pflichtziehung und Wertungsweg |
+| `corp.complete_turn` | `41aa364aa10` · Zahlungsfrist, Sieg und Endguthaben |
+
+Lokale Rohdaten und Abnahmen liegen unter
+`docs/Berichte/Projekt-Meister/B2.1/`. Bindende Fakten liefert die Engine.
+First Blood beschreibt die eigenen Deckrollen. Bei jeder Gegenprobe die
+tatsächlich verfügbaren Rollen und die damalige Sicht ausweisen. Bei
+unbelegtem Nutzen bleibt der Versuch inaktiv. Eine breitere
+[Stärkeentscheidung](#spielstärkenvergleich-und-entscheidung) hat eigene
+Nachweisanforderungen. Kein Training oder Wechsel der Voreinstellung in dieser Serie.
 
 ## Schritte 8 bis 10 · Vom Angebot zur besseren Wahl
 

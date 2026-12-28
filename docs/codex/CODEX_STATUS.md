@@ -108,8 +108,11 @@ of H's choice gained one win and lost one. An altered Runner observation
 invalidated one ordering. The following pair was never started.
 [Step 10](../architecture/ai/projekt-meister.md#10--gemeinsame-entscheidung)
 keeps the existing choice. Training and a strength trial remain deferred.
-The next diagnostic case is a tie between installing the same ICE at two
-sites.
+The ICE placement and Corporate War probes are complete. All ten shared
+Corp modules have since been reviewed and updated through `41aa364aa10`.
+[Meister B2.1](../architecture/ai/projekt-meister.md#b21-nach-der-modulprüfung)
+compares both bots with the Runner fixed at `2c2dd927e92`. The original
+B2 results describe an earlier implementation.
 
 ### Chronik-Rework
 
