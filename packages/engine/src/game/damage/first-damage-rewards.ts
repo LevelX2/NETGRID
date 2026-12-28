@@ -288,28 +288,28 @@ export function resumeFirstDamageRewards(
     return;
   }
   openFirstDamageReward(state);
-  if (state.pendingChoice?.source === FIRST_DAMAGE_DRAW_SOURCE)
+  if (state.pendingChoice?.source === FIRST_DAMAGE_DRAW_SOURCE) {
     state.activeSide = "runner";
+    // Run-end income can suspend this public offer later in the same action.
+    reportFirstDamageOffer(state, action);
+  }
 }
 
-/** Departure damage can open a draw after the regular reward checkpoint.
- * Bind the offer once, when the action's visible choice is final. */
+/** Both the regular checkpoint and late departure damage can open a draw.
+ * A suspended and restored choice retains its original opening receipt. */
 export function reportFirstDamageOffer(state: GameState, action: LegalAction): void {
-  if (state.pendingChoice?.source === FIRST_DAMAGE_DRAW_SOURCE) {
-    const reward = state.pendingFirstDamageRewards?.remaining[0];
-    if (!reward) throw Error("first_damage_draw_choice_binding_invalid");
-    // Income can rebind this still unanswered choice in a later version.
-    // Its original public offer remains open; restoration is not a new offer.
-    const reported = reward.chronicle?.lastReportedStateVersion;
-    if (reported !== undefined && reported < state.stateVersion + 1) return;
-    reward.chronicle ??= createChronicleFlowCursor(state, CHRONICLE_START_SLOTS.firstDamage);
-    reportCompletionDraw(state, action, reward.chronicle, "damage", "opened");
-    action.payload = {
-      ...action.payload,
-      firstDamageDrawOpenedSourceDefinitionId: reward.sourceDefinitionId,
-      firstDamageDrawOfferedAmount: reward.amount,
-    };
-  }
+  if (state.pendingChoice?.source !== FIRST_DAMAGE_DRAW_SOURCE) return;
+  const reward = state.pendingFirstDamageRewards?.remaining[0];
+  if (!reward) throw Error("first_damage_draw_choice_binding_invalid");
+  const reported = reward.chronicle?.lastReportedStateVersion;
+  if (reported !== undefined && reported <= state.stateVersion + 1) return;
+  reward.chronicle ??= createChronicleFlowCursor(state, CHRONICLE_START_SLOTS.firstDamage);
+  reportCompletionDraw(state, action, reward.chronicle, "damage", "opened");
+  action.payload = {
+    ...action.payload,
+    firstDamageDrawOpenedSourceDefinitionId: reward.sourceDefinitionId,
+    firstDamageDrawOfferedAmount: reward.amount,
+  };
 }
 
 export function resolveFirstDamageDrawChoice(
