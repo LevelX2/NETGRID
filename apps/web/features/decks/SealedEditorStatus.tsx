@@ -9,6 +9,35 @@ import { ServerCountdown } from "../match-session/MatchInterruptionNotice";
 import { deckAgendaStatusForEditor } from "./deck-editor-model";
 import type { EditableDeck } from "./deck-table-model";
 
+/** The contained desktop table keeps its existing 320px minimum. If the
+ * measured sticky stack leaves less than that plus the existing 100px table
+ * height reserve,
+ * use document scrolling instead of creating an unusably short scrollport. */
+export function sealedEditorScrollLayout({
+  navigationSticky,
+  navigationTop,
+  navigationHeight,
+  statusHeight,
+  viewportHeight,
+}: {
+  navigationSticky: boolean;
+  navigationTop: number;
+  navigationHeight: number;
+  statusHeight: number;
+  viewportHeight: number;
+}) {
+  const navBottom = navigationSticky ? navigationTop + navigationHeight : 0;
+  const statusBottom = navBottom + statusHeight;
+  return {
+    navBottom,
+    statusBottom,
+    tableScroll:
+      viewportHeight - statusBottom >= 320 + 100
+        ? ("contained" as const)
+        : ("document" as const),
+  };
+}
+
 /** Compact participant-only context, shared by list and table.
  * The countdown is the existing server-anchored display, not a local timer authority. */
 export function SealedEditorStatus({
@@ -74,16 +103,22 @@ export function SealedEditorStatus({
     if (!bar || !workspace) return;
     const measure = () => {
       const navStyle = nav && getComputedStyle(nav);
-      const navHeight =
-        nav && navStyle?.position === "sticky"
-          ? (Number.parseFloat(navStyle.top) || 0) +
-            nav.getBoundingClientRect().height
-          : 0;
-      workspace.style.setProperty("--sealed-nav-bottom", `${navHeight}px`);
+      const layout = sealedEditorScrollLayout({
+        navigationSticky: navStyle?.position === "sticky",
+        navigationTop: Number.parseFloat(navStyle?.top ?? "") || 0,
+        navigationHeight: nav?.getBoundingClientRect().height ?? 0,
+        statusHeight: bar.getBoundingClientRect().height,
+        viewportHeight: window.innerHeight,
+      });
+      workspace.style.setProperty(
+        "--sealed-nav-bottom",
+        `${layout.navBottom}px`,
+      );
       workspace.style.setProperty(
         "--sealed-status-bottom",
-        `${navHeight + bar.getBoundingClientRect().height}px`,
+        `${layout.statusBottom}px`,
       );
+      workspace.dataset.tableScroll = layout.tableScroll;
     };
     measure();
     const observer =
@@ -107,6 +142,7 @@ export function SealedEditorStatus({
       window.removeEventListener("resize", measure);
       workspace.style.removeProperty("--sealed-nav-bottom");
       workspace.style.removeProperty("--sealed-status-bottom");
+      delete workspace.dataset.tableScroll;
     };
   }, []);
 

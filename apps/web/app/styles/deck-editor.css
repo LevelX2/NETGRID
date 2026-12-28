@@ -2453,8 +2453,41 @@
   );
 }
 
+/* Both desktop scrollports must stay below the same sticky status stack.
+ * Otherwise document scrolling can cover the table's own scroll origin. */
 .sealedDeckPanel .deckBuilderGridTableMode .deckListColumn {
+  position: sticky;
+  top: calc(var(--sealed-status-bottom, 0px) + 6px);
   height: max(320px, calc(100dvh - var(--sealed-status-bottom, 0px) - 100px));
+}
+
+/* The existing minimum scrollport must fit below the measured header.
+ * At short desktop heights (and before the first measurement), use the
+ * document flow rather than trapping the table or library in tiny scrollports. */
+@media (width > 1180px) {
+  .sealedEditorWorkspace:not([data-table-scroll="contained"])
+    .sealedDeckPanel
+    .deckBuilderGridTableMode
+    .deckListColumn {
+    position: static;
+    height: auto;
+    overflow: visible;
+  }
+
+  .sealedEditorWorkspace:not([data-table-scroll="contained"])
+    .sealedDeckPanel
+    .deckTableLibraryPanel {
+    position: static;
+    max-height: none;
+  }
+
+  .sealedEditorWorkspace:not([data-table-scroll="contained"])
+    .sealedDeckPanel
+    .deckTableLibraryPanel
+    :is(.deckLibraryList, .deckBuilderTypes) {
+    max-height: none;
+    overflow: visible;
+  }
 }
 
 .sealedDeckPanel .deckQuantityControls {
@@ -2577,6 +2610,7 @@
   }
 
   .sealedDeckPanel .deckBuilderGridTableMode .deckListColumn {
+    position: static;
     height: auto;
     overflow: visible;
   }

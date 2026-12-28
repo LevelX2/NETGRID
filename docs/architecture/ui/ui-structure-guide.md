@@ -2133,6 +2133,12 @@ privater Pool und Spielstart einen gemeinsamen Rahmen. Beim Deckbau ist
 er zunächst eingeklappt. Die schmale Leiste bleibt unter der Navigation
 erreichbar und zeigt Seite, Kartenanzahl, bei Corp die Agendapunkte und
 gegebenenfalls die serverseitige Bauzeit. Fehler bleiben sichtbar.
+Im Desktop-Decktisch liegen beide eigenständig scrollenden Spalten unter
+dieser gemessenen Leistenunterkante. Reicht die verbleibende Fensterhöhe
+nicht für die bisherige Mindesthöhe des inneren Tisches plus Reserve,
+scrollen Tisch und Bibliothek im Dokument statt in zu kleinen Scrollports.
+Die schmale Ansicht behält ihren Dokumentfluss, persönliche Decks bleiben
+von der Sealed-Höhenmessung unberührt.
 Aufklappen zeigt auch Poolbindung, Serienphase und Decknamen. Einklappen
 erhält Auswahlen, Entwurf und Editoransicht. Vor Baubeginn und nach
 abgeschlossener Registrierung sind die nächsten Aktionen unmittelbar
