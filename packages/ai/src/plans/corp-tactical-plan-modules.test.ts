@@ -739,6 +739,8 @@ function quotedPunishSignal(
       fundingNeedId: "punish-funding:campaign:route",
       currentHeadStepId: "head",
       currentHeadActionId: phase === "kill" ? "kill" : phase,
+      currentSourceInstanceId: "punish-source",
+      currentSourceDefinitionId: syntheticCardDefinitionId("punish-card"),
     },
   };
 }
@@ -777,6 +779,10 @@ function context(
       legalActions: candidates.map((value) => ({
         actionId: value.actionId,
         type: value.actionType,
+        side: value.actorSide,
+        source: value.sourceCardInstanceId,
+        timingPoint: "corp_action.main",
+        expiresAtStateVersion: value.stateVersion,
       })),
       playerView: {
         rulesFormatId: "unlimited",
@@ -837,6 +843,7 @@ function cardAction(
       : definition;
   return {
     ...candidate(actionId, actionId, semanticActionType),
+    ...(definition === "punish-card" && { sourceCardInstanceId: "punish-source" }),
     sourceKind: "card",
     sourceDefinitionId,
   };

@@ -323,7 +323,7 @@ it("defers the expensive independent reserve without a useful memory milestone d
   const f = tenebrumSetup(449, false);
   let s = nextTurn(f.state);
   RealEngineFixtureBuilder.forState(s).withRunnerGripSize(0);
-  moveRunnerCardToGrip(s, 1053);
+  const reserve = moveRunnerCardToGrip(s, 1053);
   const outcome = choose(s);
   expect(s.runner.credits).toBeGreaterThanOrEqual(6);
   expect(outcome.action.source).not.toBe(f.runabout);
@@ -331,7 +331,7 @@ it("defers the expensive independent reserve without a useful memory milestone d
     expect.arrayContaining([
       expect.objectContaining({
         moduleId: "runner.recurring_economy",
-        target: { kind: "card", id: "1053" },
+        target: { kind: "card", id: reserve },
         phase: "hold",
       }),
     ]),
