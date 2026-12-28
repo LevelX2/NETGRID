@@ -10,16 +10,22 @@ export const cardSpec = {
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
+    flavorText:
+      "The first eye saw who I was.\nThe second, who I am.\nThe third started laughing.",
     rulesText:
       "[Subroutine] Do 1 core damage.\n[Subroutine] Do 1 core damage.\n[Subroutine] Do 1 core damage.\n[Subroutine] End the run.",
     localizations: {
       fr: {
         title: "Liche",
+        flavorText:
+          "Le premier œil a vu qui j’étais.\nLe deuxième, qui je suis.\nLe troisième s’est mis à rire.",
         rulesText:
           "[Subroutine] Infligez 1 dégât au noyau.\n[Subroutine] Infligez 1 dégât au noyau.\n[Subroutine] Infligez 1 dégât au noyau.\n[Subroutine] Mettez fin au piratage.",
       },
       de: {
         title: "Lich",
+        flavorText:
+          "Das erste Auge sah, wer ich war.\nDas zweite, wer ich bin.\nDas dritte fing an zu lachen.",
         rulesText:
           "[Subroutine] Verursache 1 Hirnschaden.\n[Subroutine] Verursache 1 Hirnschaden.\n[Subroutine] Verursache 1 Hirnschaden.\n[Subroutine] Beende den Run.",
       },

@@ -10,16 +10,22 @@ export const cardSpec = {
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
+    flavorText:
+      "“Second place is good, too.”\n“You don’t understand the business model.”",
     rulesText:
       "Play only if you liberated any Gray Ops agendas this turn.\nScore 1 agenda point.",
     localizations: {
       fr: {
         title: "Concurrent désespéré",
+        flavorText:
+          "« Deuxième, c’est bien aussi. »\n« Vous n’avez pas compris notre métier. »",
         rulesText:
           "Ne jouez cette carte que si vous avez libéré au moins un Agenda Opération grise ce tour-ci.\nMarquez 1 point d’Agenda.",
       },
       de: {
         title: "Verzweifelter Konkurrent",
+        flavorText:
+          "„Zweiter ist doch auch gut.“\n„Sie verstehen das Geschäftsmodell nicht.“",
         rulesText:
           "Spiele diese Karte nur, wenn du in diesem Zug eine Gray-Ops-Agenda befreit hast.\nErziele 1 Agendapunkt.",
       },

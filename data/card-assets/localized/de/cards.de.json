@@ -594,12 +594,12 @@
       "trashCost": null,
       "sourceText": "Difficulty of Gray Ops agendas is reduced by 1.",
       "localizedRulesText": "Der Entwicklungsbedarf von Agenden mit dem Untertyp Graue Operation ist um 1 reduziert.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Low-key neo-noir lithograph with ink wash. Chiaroscuro, heavy velvet shadows and shafts of dull light, restraint and unease. An executive in an immaculate ivory coat stepping through a service hatch into a waiting night cab while two umbrellas shield him. High, sodium rain. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Original commissioned illustration, standalone full bleed horizontal 16:9 art for a 1996 cyberpunk strategy card. Pure image, no text, letters, labels with writing, UI, logos, signatures, symbols for the game, borders or card frame. Compose for the visible runner window: entire crucial motif and the action between x=22-78%, y=30-83%, edge areas expendable, especially lower right. Continue the same interesting environment naturally behind the upper quarter where a title will later cover the art, no band or artificial separation. Distinct bold silhouettes and clean high local contrast at a tiny size. No fog, milkiness, muddy low-contrast textures or modern cinematic effects. Executive Extraction. Comical hostage rescue on the 81st floor. Dynamic diagonal wide side view from OUTSIDE a skyscraper at noon, pale blue sky and geometric cobalt office window grid. In the center is a terrified bald executive in black business suit with a red tie whipping sideways, still sitting upright in his wheeled black office chair encircled by thick yellow lifting straps, being hoisted right out of an open window into the air by a taut crane cable running up past the top. Legs in trousers dangle in brown dress shoes, arms secured inside harness, no visible hands. Papers stream after him in wind. Expressive chunky 90s painted satirical magazine cover style, crisp shapes, limited vermilion, sunshine yellow, pale blue. Readable full chair, head at 35%, executive and chair both entirely visible in central square.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-12",
-        "sha256": "3c0264d4320e826b752f7d7b9dff52538a654f2c8f07aa135647e0934a8b7510",
+        "generatedOn": "2026-12-28",
+        "sha256": "aac7a54712971a29db23f4d1e2e27f18c874ea2189d09474bc39267d9ca73114",
         "constraints": [
           "no official artwork",
           "no official frame",
@@ -612,9 +612,10 @@
       "art": "art/onr_v1_201_executive-extraction.png",
       "rendered": {
         "full": "rendered/full/onr_v1_201_executive-extraction.webp",
-        "fullSha256": "17e532b1f03fa604a4497232a88d9b78d9860d43cbfa0d95bfa818f14bc85ced",
-        "fullByteSize": 482566
-      }
+        "fullSha256": "cd0ae6f8194814ecd2478815d4888dabe726a6010c2d7efa6f2761d92df35dea",
+        "fullByteSize": 580802
+      },
+      "localizedFlavorText": "„Den Stuhl darf ich behalten?“"
     },
     {
       "cardId": 414,
@@ -2921,12 +2922,12 @@
       "trashCost": null,
       "sourceText": "[Subroutine] Do 1 core damage.\n[Subroutine] Do 1 core damage.\n[Subroutine] Do 1 core damage.\n[Subroutine] End the run.",
       "localizedRulesText": "[Subroutine] Verursache 1 Hirnschaden.\n[Subroutine] Verursache 1 Hirnschaden.\n[Subroutine] Verursache 1 Hirnschaden.\n[Subroutine] Beende den Run.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Delicate graphite and technical pen cross-section on faded tracing paper. Double-exposure, exact engraved shadows and thin leaking watercolour. Dreamlike. Skeletal medieval scholar suspended inside a glass server tank, every bony finger ends in fine root-like contacts. Deep umber and verdigris. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Original commissioned illustration, standalone full bleed horizontal 16:9 art for a 1996 cyberpunk strategy card. Pure image, no text, letters, labels with writing, UI, logos, signatures, symbols for the game, borders or card frame. Compose for the visible runner window: entire crucial motif and the action between x=22-78%, y=30-83%, edge areas expendable, especially lower right. Continue the same interesting environment naturally behind the upper quarter where a title will later cover the art, no band or artificial separation. Distinct bold silhouettes and clean high local contrast at a tiny size. No fog, milkiness, muddy low-contrast textures or modern cinematic effects. Lich. Dark mythic computer guardian. Dramatic frontal memento mori wood engraving, two ink colors chalk white on black, sparse ruby red. From deep inside an almost black hood an ivory skull grins below three vivid red eyes IN A HORIZONTAL ROW across its forehead like indicator lights, with thin white printed circuit lines leading away like a crown of thorns, three white optic fibers spill from the jaw. Large simplified black and cream shadows, bristly scratchboard accent lines, worn paper only subtly. Hood fills both sides, background receding white circuit cathedral, no robes detail crowding the face. Red eyes at y=43%, jaw at y=76%.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-12",
-        "sha256": "5c4e6d630f706b05becee26e8448eebb12285ea2c4759b2c367d83bafaddcd36",
+        "generatedOn": "2026-12-28",
+        "sha256": "fecfc9cae26321a2624c9f5c91082a71975e5265ba620e21ba671b7f0467736f",
         "constraints": [
           "no official artwork",
           "no official frame",
@@ -2939,9 +2940,10 @@
       "art": "art/onr_v1_254_liche.png",
       "rendered": {
         "full": "rendered/full/onr_v1_254_liche.webp",
-        "fullSha256": "98cc64ecee1cda3e7cb6948893e7a2e93f621bcffe21ae0deccded1b5a1e566e",
-        "fullByteSize": 579658
-      }
+        "fullSha256": "7348085e6f998ae03daa488d13275a63cf796d8052c8e2a59bc9af8992bd8acc",
+        "fullByteSize": 467284
+      },
+      "localizedFlavorText": "Das erste Auge sah, wer ich war.\nDas zweite, wer ich bin.\nDas dritte fing an zu lachen."
     },
     {
       "cardId": 467,
@@ -6627,12 +6629,12 @@
       "trashCost": 3,
       "sourceText": "A: Do 1 meat damage. Use this ability only if Runner is tagged.",
       "localizedRulesText": "A: Verursache 1 Fleischschaden. Verwende diese Fähigkeit nur, falls der Runner getaggt ist.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Hand-painted narrative realism on board. Small observed human details, strange light on skin, rubbed oil paint, crisp foreground, muted distance. No modern concept art. Four mercenary operatives in dark weatherproof jumpsuits eating noodles in silence inside a van, helmets piled between them. Grey-blue rainy dawn. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Original commissioned illustration, standalone full bleed horizontal 16:9 art for a 1996 cyberpunk strategy card. Pure image, no text, letters, labels with writing, UI, logos, signatures, symbols for the game, borders or card frame. Compose for the visible runner window: entire crucial motif and the action between x=22-78%, y=30-83%, edge areas expendable, especially lower right. Continue the same interesting environment naturally behind the upper quarter where a title will later cover the art, no band or artificial separation. Distinct bold silhouettes and clean high local contrast at a tiny size. No fog, milkiness, muddy low-contrast textures or modern cinematic effects. Solo Squad. Unnerving photographic montage at street level. Three tough adult corporate enforcers in matching cheap identical dark olive suits and black ties stride out of an acid yellow fog-free elevator. Each head has been physically replaced with a huge BOX-shaped silver 1990s CCTV surveillance camera aiming directly at the viewer, one big glass black lens in the center of each, red recording lights. Middle goon slightly closer. Wide low angle framing chest up, no arms or hands. Three clear separated heads between y=35 and 58. Analog photo cutouts, mechanical shading, punchy 2-tone lemon yellow, deep blacks. Visually menacing office humor.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-12",
-        "sha256": "7ba59044307135cf2bd20e2972d6149736fc89af77a794c9ed4ffd8e92f2c50f",
+        "generatedOn": "2026-12-28",
+        "sha256": "04ec35ed17b764b14d7a17a8b01fb4e9a3d647fee9d2e46f6b005ea49130f20a",
         "constraints": [
           "no official artwork",
           "no official frame",
@@ -6645,9 +6647,10 @@
       "art": "art/onr_v1_342_solo-squad.png",
       "rendered": {
         "full": "rendered/full/onr_v1_342_solo-squad.webp",
-        "fullSha256": "578f6d39b6329fefb6fdf9524f53d7168dab49c1664ecb21bc8f6ba7f5227aec",
-        "fullByteSize": 450520
-      }
+        "fullSha256": "db663b42dc98996c94031cee6cde2fcee379b9adafe634c102e6e5fca733ed9c",
+        "fullByteSize": 506510
+      },
+      "localizedFlavorText": "„Wir haben Sie im Blick.“\nDas war die freundliche Fassung."
     },
     {
       "cardId": 555,
@@ -7069,12 +7072,13 @@
       "trashCost": 3,
       "sourceText": "When Runner accesses Chimera, trash a daemon.",
       "localizedRulesText": "Wenn der Runner auf Chimäre zugreift, trashe einen installierten Daemon des Runners.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Delicate graphite and technical pen cross-section on faded tracing paper. Double-exposure, exact engraved shadows and thin leaking watercolour. Dreamlike. A single nightmarish cyber chimera made of overlapping lion, ram and serpent anatomy plates, tearing into a tiny orange demon made of smoke. Old sea-green paper. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Original commissioned illustration, standalone full bleed horizontal 16:9 art for a 1996 cyberpunk strategy card. Pure image, no text, letters, labels with writing, UI, logos, signatures, symbols for the game, borders or card frame. Compose for the visible runner window: entire crucial motif and the action between x=22-78%, y=30-83%, edge areas expendable, especially lower right. Continue the same interesting environment naturally behind the upper quarter where a title will later cover the art, no band or artificial separation. Distinct bold silhouettes and clean high local contrast at a tiny size. No fog, milkiness, muddy low-contrast textures or modern cinematic effects. Chimera. Intricate but striking hand-painted surreal zoological illustration with sharp pen and ink key lines, old natural history plate reinvented as Japanese tattoo flash, deep turquoise flat backdrop, big pale ochre disk behind the heads. Side silhouette of one leaping red feline creature with THREE distinct joined heads emerging from its neck: a red lion, a white long-horned goat, a coiled green snake; all snap at a tiny black imp with bat wings escaping on the right. A few dark stylized clouds of circuitry framing the corners. The three heads are stacked diagonally from left to right all in the middle three fifths. Clear bold outline, angular brush swirls. No humans.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-12",
-        "sha256": "ed235def67c4af79b95de1cb03d207446018264cc2ebbe046196dc118610d14a",
+        "generatedOn": "2026-12-28",
+        "artFit": "xMaxYMid slice",
+        "sha256": "8f0582c65a39f4609ec1db7ecb00b78f27f0352ccf079c7fcf63a27fcad81bf1",
         "constraints": [
           "no official artwork",
           "no official frame",
@@ -7087,9 +7091,10 @@
       "art": "art/onr_v1_353_chimera.png",
       "rendered": {
         "full": "rendered/full/onr_v1_353_chimera.webp",
-        "fullSha256": "15de13f6b766e9efdf54ebe9809285578d0167bb61d340254796bcae1ebdb359",
-        "fullByteSize": 528968
-      }
+        "fullSha256": "89b636c4084f3635d21b21bdcc0447a97e5b00d62bbb4520c6ebbb17bc89077e",
+        "fullByteSize": 546144
+      },
+      "localizedFlavorText": "„Drei Köpfe. Ein Passwort.\nUnd jeder kennt nur seinen Teil.“"
     },
     {
       "cardId": 566,
@@ -10089,12 +10094,12 @@
       "playCost": "X",
       "sourceText": "Rez a piece of ice, at no cost. Put X Kludge counters on that piece of ice; X cannot be 0. At the start of each of your turns, remove a Kludge counter. Trash that piece of ice when the last Kludge counter is removed from it.",
       "localizedRulesText": "Rezze ein ICE kostenlos. Lege X Kludge-Marker darauf; X darf nicht 0 sein. Entferne zu Beginn jedes deiner Züge einen Kludge-Marker. Trashe das ICE, sobald der letzte dieser Marker entfernt wird.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Mechanical surrealism. Meticulous 1990s painted paperback illustration, tangible late-20th century plastics and dull worn metal, strange ambient colour, off-kilter perspective. Fragile emergency deck cobbled together in an orange lunchbox, three incompatible industrial connectors, an exhausted operator's hand still clutching its handle. Green stairwell. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Original commissioned illustration, standalone full bleed horizontal 16:9 art for a 1996 cyberpunk strategy card. Pure image, no text, letters, labels with writing, UI, logos, signatures, symbols for the game, borders or card frame. Compose for the visible runner window: entire crucial motif and the action between x=22-78%, y=30-83%, edge areas expendable, especially lower right. Continue the same interesting environment naturally behind the upper quarter where a title will later cover the art, no band or artificial separation. Distinct bold silhouettes and clean high local contrast at a tiny size. No fog, milkiness, muddy low-contrast textures or modern cinematic effects. Emergency Rig. Close up through a maintenance hatch at an absurd improvised repair. A hefty orange plastic spring clothespin clamps a wonky bare circuit board to a smoking relay inside an old battered violet and teal computer. Red and black crooked jumper wires, a single yellow spark like a star and a glowing small green pilot light showing that it works. Center the orange clothespin huge on a diagonal so its steel spring, two halves and pinching jaws with contact point are ICONIC, unmistakable. 1990s American painted pop comics, heavy ink contour, vibrantly colored zipatone dots on select flat shadows. A satisfying readable mess of machines, no humans.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-12",
-        "sha256": "2b1b1df53d2a4a156b95ef2cc5f2bfa545fe20f772ed6882128fa7da89624c74",
+        "generatedOn": "2026-12-28",
+        "sha256": "07183687bbb1018fa2d9162f5a30dc512f21296e05f71408b04fcdc3489c0a7f",
         "constraints": [
           "no official artwork",
           "no official frame",
@@ -10107,8 +10112,8 @@
       "art": "art/onr_proteus_049_emergency-rig.png",
       "rendered": {
         "full": "rendered/full/onr_proteus_049_emergency-rig.webp",
-        "fullSha256": "ad279f6a9333ab242aad7a907148c205e10adbe650c8fa1c2060b19499022c1a",
-        "fullByteSize": 609130
+        "fullSha256": "447ebd4545a37b300b80062c8561cc601db7bba1388f2a2a664c36168e9b0e37",
+        "fullByteSize": 628530
       }
     },
     {
@@ -10253,12 +10258,12 @@
       "playCost": 6,
       "sourceText": "Play only if the Runner installed a resource during their last turn.\n\nTrace 4 – If successful, trash a resource the Runner installed during that turn and give the Runner a tag.",
       "localizedRulesText": "Spiele diese Karte nur, falls der Runner während seines letzten Zuges Ressourcen installiert hat.\n\nTrace 4 – Trashe bei erfolgreichem Trace eine Ressource, die der Runner während seines letzten Zuges installiert hat, und gib ihm einen Tag.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Low-key neo-noir lithograph with ink wash. Chiaroscuro, heavy velvet shadows and shafts of dull light, restraint and unease. A thick-set man in a worn pinstripe suit at a dingy bar. His profile in the smoky mirror has the snout of a mole. Single emerald backlight. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Original commissioned illustration, standalone full bleed horizontal 16:9 art for a 1996 cyberpunk strategy card. Pure image, no text, letters, labels with writing, UI, logos, signatures, symbols for the game, borders or card frame. Compose for the visible runner window: entire crucial motif and the action between x=22-78%, y=30-83%, edge areas expendable, especially lower right. Continue the same interesting environment naturally behind the upper quarter where a title will later cover the art, no band or artificial separation. Distinct bold silhouettes and clean high local contrast at a tiny size. No fog, milkiness, muddy low-contrast textures or modern cinematic effects. Underworld Mole. Cut-paper analogue photographic montage like a subversive punk zine cover. Extreme side view of the head of a very real black velvet fur garden mole in a tiny white shirt collar at a grimy basement bar, listening intently with a shiny pink nose pointing to the right. The mole's ear wears a silver wire earpiece with a crisp corkscrew wire trailing out of the picture. A sharp rim of pale light against a saturated tomato red background. Behind, two very small monochrome human gangsters at a table are unsuspecting. Cropped overhead venetian blinds. Funny deadpan, xerox grain, graphic edges. No hands.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-12",
-        "sha256": "bdd29fadf650ed6494b6940ca9bbacb95588a38737c1724ed094d02be3397146",
+        "generatedOn": "2026-12-28",
+        "sha256": "da592e8feb8d69fbca19746cbe962d9e94c574e9aba9022b4360e62041c41f0a",
         "constraints": [
           "no official artwork",
           "no official frame",
@@ -10271,8 +10276,8 @@
       "art": "art/onr_proteus_053_underworld-mole.png",
       "rendered": {
         "full": "rendered/full/onr_proteus_053_underworld-mole.webp",
-        "fullSha256": "ea3d05bfb0bf52c82afe91b090dbb241356297cf543aa013dea9dcd50681ed3c",
-        "fullByteSize": 521496
+        "fullSha256": "0fa0f5d9f0d5d2a8aa8dda068af317b4594dfc2b1480098c301928b680f9597c",
+        "fullByteSize": 621726
       }
     },
     {

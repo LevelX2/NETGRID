@@ -10,14 +10,19 @@ export const cardSpec = {
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
+    flavorText: "“Three heads. One password.\nEach knows only its own part.”",
     rulesText: "When Runner accesses Chimera, trash a daemon.",
     localizations: {
       fr: {
         title: "Chimère",
+        flavorText:
+          "« Trois têtes. Un mot de passe.\nChacune n’en connaît qu’un bout. »",
         rulesText: "Lorsque le Runner accède à Chimère, effacez un démon.",
       },
       de: {
         title: "Chimäre",
+        flavorText:
+          "„Drei Köpfe. Ein Passwort.\nUnd jeder kennt nur seinen Teil.“",
         rulesText:
           "Wenn der Runner auf Chimäre zugreift, trashe einen installierten Daemon des Runners.",
       },

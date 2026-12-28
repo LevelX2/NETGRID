@@ -10,16 +10,22 @@ export const cardSpec = {
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
+    flavorText:
+      "“There’s no such thing as an impenetrable wall.\nJust bad teeth.”",
     rulesText:
       "[1]: Break wall subroutine.\n\n[2]: +1 strength for the remainder of this run.",
     localizations: {
       fr: {
         title: "Grubb",
+        flavorText:
+          "« Les murs impénétrables, ça n’existe pas.\nLes mauvaises dents, si. »",
         rulesText:
           "[1]: Neutralisez une routine de Mur.\n\n[2]: +1 en force jusqu’à la fin de ce piratage.",
       },
       de: {
         title: "Grubb",
+        flavorText:
+          "„Es gibt keine undurchdringlichen Mauern.\nNur schlechte Zähne.“",
         rulesText:
           "[1]: Breche eine Wall-Subroutine.\n\n[2]: +1 Stärke für den Rest dieses Runs.",
       },

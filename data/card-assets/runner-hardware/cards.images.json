@@ -1900,7 +1900,7 @@
       "printingId": "onr_classic_049_omnitech-wet-drive",
       "sourceSetId": "classic",
       "collectorNumber": "C049",
-      "printedSpecSHA256": "4abe0b889ce2d8d0297f86c6ff4cf1a32d3b52469b9f8f6a2d85e4a89e85dd3c",
+      "printedSpecSHA256": "777b49587c3b5723abcd9235933a78632a932a423de8d342ef3a9b99bec11ad7",
       "title": {
         "de": "Omnitech-Nassspeicher",
         "en": "Omnitech Wet Drive",
@@ -1912,11 +1912,11 @@
       },
       "artwork": {
         "file": "art/onr_classic_049_omnitech-wet-drive.png",
-        "sha256": "805a51e97ad5e5604739517675d8f3b4a89abe5da2d7d06a9bc071cb58f482be"
+        "sha256": "72e58dfeb12031a0bd6b4c998265b808fd7e5ec98fcd8043663281d9ba51ee96"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_classic_049_omnitech-wet-drive-de-eadf15fba6bbf76f.webp",
-        "sha256": "eadf15fba6bbf76f1a7895adbb9bc01538a57c6f93d551733492b66987523e58",
+        "file": "generated-runner-hardware/onr_classic_049_omnitech-wet-drive-de-42cf3538f221fa9b.webp",
+        "sha256": "42cf3538f221fa9bb7c14259ca7f17829dfb701cfdc951b9850bee19bbfab3e2",
         "layout": {
           "ruleFont": 36,
           "titleFont": 51.5,
@@ -1925,11 +1925,11 @@
           "limit": 977,
           "lineCount": 2
         },
-        "byteSize": 512630
+        "byteSize": 594792
       },
       "en": {
-        "file": "generated-runner-hardware/onr_classic_049_omnitech-wet-drive-en-128c51a281e6d2c7.webp",
-        "sha256": "128c51a281e6d2c7ce414d29d692a1493d864d7e77269be3cba39c7e86d43fb3",
+        "file": "generated-runner-hardware/onr_classic_049_omnitech-wet-drive-en-904ec3a0a95a0a9e.webp",
+        "sha256": "904ec3a0a95a0a9ea3c92eafd139529e16ef112bef14fb5c10576297a1e65a41",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1938,12 +1938,12 @@
           "limit": 977,
           "lineCount": 2
         },
-        "byteSize": 514216
+        "byteSize": 596506
       },
       "fr": {
-        "file": "generated-runner-hardware/onr_classic_049_omnitech-wet-drive-fr-db6c0789dc1a60c0.webp",
-        "sha256": "db6c0789dc1a60c069cf568b510cf15bed0f823cd68622e1c6eacd11b473cfb3",
-        "byteSize": 515334
+        "file": "generated-runner-hardware/onr_classic_049_omnitech-wet-drive-fr-ec327cee15890e3e.webp",
+        "sha256": "ec327cee15890e3e22f23d80a2fb2f858a992fe1beea53d9e217d41675df2c8b",
+        "byteSize": 593772
       }
     },
     {

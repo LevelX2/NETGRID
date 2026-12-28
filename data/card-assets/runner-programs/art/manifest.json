@@ -575,14 +575,14 @@
         "en": "Gremlins"
       },
       "file": "onr_v1_029_gremlins.png",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Absurd social satire, faded European comic watercolours, scratchy fine nib, quaint everyday clutter, sardonic and distinctly human, odd proportions. A clutch of tiny green gremlins pulling the keys through the back of a beige terminal, bewildered typist above. Mouse-level, dirty apricot. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
-      "scene": "A clutch of tiny green gremlins pulling the keys through the back of a beige terminal, bewildered typist above. Mouse-level, dirty apricot.",
+      "artPrompt": "Original commissioned illustration, standalone full bleed horizontal 16:9 art for a 1996 cyberpunk strategy card. Pure image, no text, letters, labels with writing, UI, logos, signatures, symbols for the game, borders or card frame. Compose for the visible runner window: entire crucial motif and the action between x=22-78%, y=30-83%, edge areas expendable, especially lower right. Continue the same interesting environment naturally behind the upper quarter where a title will later cover the art, no band or artificial separation. Distinct bold silhouettes and clean high local contrast at a tiny size. No fog, milkiness, muddy low-contrast textures or modern cinematic effects. Gremlins, data virus. Cartoonish 1990s punk underground comic panel seen from INSIDE the casing of a bulky open beige computer. Two mischievous tiny lime green goblin mechanics with big pointy ears and toothy grins, mirrored left and right in the center, pulling the same vivid red ribbon cable taut between them using their TEETH. Frayed strands breaking and a single starburst yellow spark in the middle between mouths. No hands. Huge stylized expressions. Deep purple interior, beige expansion slots framing upper corners. Thick black ink shapes and sharply colored cel shadows. Original angular creature designs.",
+      "scene": "Zwei Gremlins beißen von beiden Seiten in denselben Kabelstrang. Der letzte Funke sitzt genau zwischen ihren Zähnen.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2026-12-28"
       },
-      "sha256": "c01445f61065668d405a52b8d8216e8b40984b3b5b58023226fc0660ecf14b22",
+      "sha256": "b5b666a0e1ac75c796a5f07c7ce6e442ad0deb669a921464b03adb84db3c252e",
       "width": 1672,
       "height": 941
     },
@@ -595,14 +595,14 @@
         "en": "Grubb"
       },
       "file": "onr_v1_030_grubb.png",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Delicate graphite and technical pen cross-section on faded tracing paper. Double-exposure, exact engraved shadows and thin leaking watercolour. Dreamlike. A blind white segmented grub tunnels through a stack of minutely engraved blue banknotes, leaving perfectly round perforations. Strong side view. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
-      "scene": "A blind white segmented grub tunnels through a stack of minutely engraved blue banknotes, leaving perfectly round perforations. Strong side view.",
+      "artPrompt": "Original commissioned illustration, standalone full bleed horizontal 16:9 art for a 1996 cyberpunk strategy card. Pure image, no text, letters, labels with writing, UI, logos, signatures, symbols for the game, borders or card frame. Compose for the visible runner window: entire crucial motif and the action between x=22-78%, y=30-83%, edge areas expendable, especially lower right. Continue the same interesting environment naturally behind the upper quarter where a title will later cover the art, no band or artificial separation. Distinct bold silhouettes and clean high local contrast at a tiny size. No fog, milkiness, muddy low-contrast textures or modern cinematic effects. Grubb, ICE wall breaker. The shock of a broken wall viewed head-on. A short thick funny cybernetic caterpillar with ivory segmented armour, tiny black tread wheels, a comically oversized gleaming orange mechanical set of excavator teeth, and two little stalks with lenses, has just gnawed a circular tunnel through a solid indigo brick wall and peers out at us. Chunky bricks and crumbs, black tunnel behind. Asymmetrical composition. Razor edged hand gouache with bright cel highlights like vintage sci-fi model box art, cobalt blue and burnt orange, charming voracious machine.",
+      "scene": "Die kleine Bohrraupe hat sich durch die Ziegel gefressen. Man blickt durch das Loch direkt in ihr orangefarbenes Maul.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2026-12-28"
       },
-      "sha256": "df26e629c1e4316a6c7c98840b7b1004094d81879be9d3b6677ecde16bae07e2",
+      "sha256": "aec84d1c885703e5f886f57d6d34a97b2acc46fc9955593c5b5ba97a744832b2",
       "width": 1672,
       "height": 941
     },
@@ -1415,14 +1415,14 @@
         "en": "Vewy Vewy Quiet"
       },
       "file": "onr_v1_071_vewy-vewy-quiet.png",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Absurd social satire, faded European comic watercolours, scratchy fine nib, quaint everyday clutter, sardonic and distinctly human, odd proportions. A pair of fuzzy bedroom slippers tiptoeing through a very solemn hall of giant listening ears. Pink and grey, extreme floor perspective. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
-      "scene": "A pair of fuzzy bedroom slippers tiptoeing through a very solemn hall of giant listening ears. Pink and grey, extreme floor perspective.",
+      "artPrompt": "Original commissioned illustration, standalone full bleed horizontal 16:9 art for a 1996 cyberpunk strategy card. Pure image, no text, letters, labels with writing, UI, logos, signatures, symbols for the game, borders or card frame. Compose for the visible runner window: entire crucial motif and the action between x=22-78%, y=30-83%, edge areas expendable, especially lower right. Continue the same interesting environment naturally behind the upper quarter where a title will later cover the art, no band or artificial separation. Distinct bold silhouettes and clean high local contrast at a tiny size. No fog, milkiness, muddy low-contrast textures or modern cinematic effects. Genuinely absurd editorial watercolor and ink cartoon for \"Vewy Vewy Quiet\". Extreme macro side view at floor level. One single immense dark blue lace-up combat boot with a heavy steel heel, carefully tiptoeing to the right with its toe inside a ridiculously small, fluffy PINK RABBIT SLIPPER. Both long pink rabbit ears, beady black eye and pompoms, visual joke instantly readable. One tiny silver alarm bell in the way on the polished ochre floor right below the toe, orange wall, black striped industrial baseboard, wires, the leg continues beyond the top. Crisp varying black brush outlines. Slapstick, ample negative space.",
+      "scene": "Ein schwerer Stiefel im Plüschhasen schleicht auf eine Tischglocke zu. Wie viele Millimeter bleiben noch?",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2026-12-28"
       },
-      "sha256": "78cf0d4582ff4e7febd73aca3c845525c37c2653f9b49b9f88b3937948d8fa2c",
+      "sha256": "9b2d40e96cde2d4d4bad0613b57709288934884b81674c39cb9f52b2e0214f18",
       "width": 1672,
       "height": 941
     },
@@ -1655,14 +1655,14 @@
         "en": "Disintegrator"
       },
       "file": "onr_proteus_085_disintegrator.png",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Minimal optical video art circa 1994. A single vivid phosphor image, harsh line breakup and analogue feedback in great expanses of black. No room or TV casing. A compact ring-shaped machine sweeps a narrow blue beam across a defeated security tower; the tower powers down into dark dust and the tunnel behind it closes peacefully. Wide minimal industrial scene, electric blue and oxidised bronze. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
-      "scene": "A compact ring-shaped machine sweeps a narrow blue beam across a defeated security tower; the tower powers down into dark dust and the tunnel behind it closes peacefully. Wide minimal industrial scene, electric blue and oxidised bronze.",
+      "artPrompt": "Original commissioned illustration, standalone full bleed horizontal 16:9 art for a 1996 cyberpunk strategy card. Pure image, no text, letters, labels with writing, UI, logos, signatures, symbols for the game, borders or card frame. Compose for the visible runner window: entire crucial motif and the action between x=22-78%, y=30-83%, edge areas expendable, especially lower right. Continue the same interesting environment naturally behind the upper quarter where a title will later cover the art, no band or artificial separation. Distinct bold silhouettes and clean high local contrast at a tiny size. No fog, milkiness, muddy low-contrast textures or modern cinematic effects. Disintegrator. A mid 90s early digital 3D demo scene. A giant solid cyan chrome padlock hanging alone in a black void, brutally pulled apart into hundreds of discrete, sharply edged square pixels after a bright magenta diagonal cut. Make the left half still a recognizable complete shackle and keyhole, right half flies apart streaming toward the right. Slightly tilted worm's eye view, a thin purple perspective floor grid and its disintegrating reflection below, sparse stars. Iconic primitive computer graphics, flat facets, no blur, no explosions, no modern glow.",
+      "scene": "Ein schräger Schnitt zerlegt das Vorhängeschloss in Pixel. Die eine Hälfte steht noch, die andere fliegt schon davon.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2026-12-28"
       },
-      "sha256": "27cd8ba2bb89df052b6c4a4d00f003f419e7e77b6c2f2f00e43bf5525c09a5ce",
+      "sha256": "53ad7430949c223a4ad7b5d314f6cf3dea271fc80b9cc98375388ca1277e15d7",
       "width": 1672,
       "height": 941
     },

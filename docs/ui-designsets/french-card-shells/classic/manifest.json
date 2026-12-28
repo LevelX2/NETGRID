@@ -638,11 +638,11 @@
       "collectorNumber": "C049",
       "title": "Mémoire humide Omnitech",
       "art": "data/card-assets/runner-hardware/art/onr_classic_049_omnitech-wet-drive.png",
-      "artSHA256": "805a51e97ad5e5604739517675d8f3b4a89abe5da2d7d06a9bc071cb58f482be",
+      "artSHA256": "72e58dfeb12031a0bd6b4c998265b808fd7e5ec98fcd8043663281d9ba51ee96",
       "frenchRulesSHA256": "ab4246053c138f6ab5a685b47539c8a65f246a608dca7934bcaff1d8d43dfc00",
-      "printedSpecSHA256": "4abe0b889ce2d8d0297f86c6ff4cf1a32d3b52469b9f8f6a2d85e4a89e85dd3c",
+      "printedSpecSHA256": "777b49587c3b5723abcd9235933a78632a932a423de8d342ef3a9b99bec11ad7",
       "file": "onr_classic_049_omnitech-wet-drive-fr-sans-titre.webp",
-      "sha256": "5086753e5c7abc337f3357f966de78e2ed19ac237a5941f06ad585aa3b98974a",
+      "sha256": "398091f356d96f6a5c71f16166f0833a749ea45d412abdcf6c231fb2af417969",
       "ruleFont": 36
     },
     {
