@@ -429,8 +429,10 @@ Dieser Weg verwendet die vorhandenen Match-Zugangsdaten im Browser.
 Für angemeldete Spieler liefert `GET /api/account/active-matches` öffentliche
 und private Lobbys sowie laufende Partien mit eigener Kontobindung.
 `ACCOUNT_MATCH_STATUSES` führt die erlaubten Wartezustände, die Startbereitschaft,
-den Countdown und das laufende Spiel. Die Liste enthält
-nur Match-ID, Modus, Status, Sichtbarkeit, Anzeigenamen und Änderungszeit.
+den Countdown und das laufende Spiel. Neben den Angaben zur Partie liefert
+die Liste dem Gastgeber `waitingForJoiner: true`, wenn seine Mensch-gegen-Mensch-Lobby
+im Status `pending` einen freien Platz hat. Bei einer Serienfortsetzung ist
+der Platz bereits reserviert. Diese Kennzeichnung fehlt dann.
 Beim Fortsetzen über `POST /api/account/matches/:id/rejoin` prüft der Server
 die Kontobindung und den belegten Spielerplatz unter der Match-Sperre.
 Er erneuert nur dessen Sitzung und liefert den aktuellen Lobby- oder

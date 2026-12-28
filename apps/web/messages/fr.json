@@ -1407,8 +1407,7 @@
         "unknown": "Terminé"
       },
       "overview": "Parties en cours et résultats",
-      "latest": "Reprendre la dernière partie",
-      "latestLobby": "Dernier salon",
+      "waitingLobby": "Votre salon attend un autre joueur.",
       "running": "Salons et parties en cours",
       "interrupted": "Interrompue",
       "resumeUntil": "Reprise possible jusqu’au {date}",
@@ -1416,7 +1415,6 @@
       "waitingForPlayer": "En attente d’un adversaire",
       "openLobby": "Rejoindre le salon",
       "openingLobby": "Ouverture du salon…",
-      "allMine": "Toutes mes parties",
       "corpBot": "Bot de la Corpo",
       "runnerBot": "Bot du Runner",
       "computerA": "Ordinateur A",

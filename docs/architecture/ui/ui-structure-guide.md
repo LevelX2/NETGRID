@@ -1947,7 +1947,8 @@ und hält bis dahin die automatische KI-Fortsetzung an.
 - Spielbrett-/Ressourcenanzeige: `features/game-board/`.
 - Action-Buttons, Kostenchips, Floating-/Dock-Controls: `features/actions/`.
 - Kartenbild-Overlays und Regelntext-Segmente: `features/cards/`.
-- Meine Spiele: `features/recent/` zeigt Lobbys und laufende Kontopartien vor den Ergebnissen. `features/games/ContinueGames.tsx` verwendet dafür und für den Schnellzugriff im Startbereich die öffentlichen und privaten Lobbys und Partien mit bestätigter Kontobindung, zuletzt aktualisierte zuerst. Vor Spielbeginn zeigen die Einträge den Lobby-Status und „Zur Lobby“. Nach dem Start lautet die Aktion „Spiel fortsetzen“. Private Partien tragen eine eigene Kennzeichnung. Nur die öffentliche Übersicht filtert standardmäßig auf Mensch gegen Mensch.
+- „Meine Spiele“ zeigt öffentliche und private Lobbys und laufende Kontopartien vor den Ergebnissen, zuletzt aktualisierte zuerst. Vor Spielbeginn zeigen die Einträge den Lobby-Status und „Zur Lobby“. Nach dem Start lautet die Aktion „Spiel fortsetzen“. Private Partien tragen eine eigene Kennzeichnung. Nur die öffentliche Übersicht filtert standardmäßig auf Mensch gegen Mensch.
+- Unter „Spiel“ zeigt `features/games/ContinueGames.tsx` nur für die zuletzt aktualisierte eigene Lobby mit freiem Platz (`waitingForJoiner`) einen kompakten Hinweis mit „Zur Lobby“. Ist keine solche Lobby erreichbar, bleibt die Fläche frei. Die verbundene Lobby behält ihre eigene Ansicht.
 - Storage-Key oder LocalStorage-Legacy-Pfad: `lib/storage-keys.ts` oder `lib/local-storage.ts`.
 - Globale Farben, Z-Index und Theme-Tokens: `app/styles/tokens.css`.
 

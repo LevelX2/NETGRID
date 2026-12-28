@@ -6665,6 +6665,11 @@ export class MultiplayerService {
       const genericInterruption = matchInterruptionFor(match.matchInterruption, this.now(), actorSide);
       matches.push({
         matchVersion: match.matchVersion,
+        ...(slot === "player_a" &&
+          match.mode === "human_vs_human" &&
+          match.status === "pending" &&
+          !isWaitingSeriesGame(match) &&
+          record.sessions.length === 1 && { waitingForJoiner: true as const }),
         ...(genericInterruption && { matchInterruption: genericInterruption }),
         ...(match.matchResumePending && { matchResumePending: true as const }),
         matchId: match.matchId,

@@ -1407,8 +1407,7 @@
         "unknown": "Completed"
       },
       "overview": "Active games and results",
-      "latest": "Resume latest game",
-      "latestLobby": "Latest lobby",
+      "waitingLobby": "Your lobby is waiting for another player.",
       "running": "Lobbies and active games",
       "interrupted": "Interrupted",
       "resumeUntil": "Resume by {date}",
@@ -1416,7 +1415,6 @@
       "waitingForPlayer": "Waiting for a player",
       "openLobby": "Go to lobby",
       "openingLobby": "Opening lobby…",
-      "allMine": "All my games",
       "corpBot": "Corp bot",
       "runnerBot": "Runner bot",
       "computerA": "Computer A",
