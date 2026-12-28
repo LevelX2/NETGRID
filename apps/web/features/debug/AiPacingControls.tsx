@@ -23,14 +23,27 @@ export function AiPacingControls({
 }) {
   const t = useTranslations("Settings.aiPacing");
   if (!presentation?.canAdvanceAi) return null;
+  const advanceButton = (
+    <button
+      className="aiStepButton"
+      data-testid="ai-advance"
+      onClick={onAdvance}
+      disabled={connection !== "online"}
+      type="button"
+    >
+      {observerMode ? <StepForward size={14} /> : <Bot size={14} />}
+      {t(observerMode ? "manual" : mode === "manual" ? "aiStep" : "resumeAi")}
+    </button>
+  );
+  if (!observerMode) return advanceButton;
   return (
     <section className="section aiPacingPanel" data-testid="ai-pacing">
       <div className="sectionTitleLine">
-        <h2>{t(observerMode ? "simulationControls" : "aiControls")}</h2>
+        <h2>{t("simulationControls")}</h2>
         <Bot size={16} />
       </div>
       <p className="aiPacingHint">{t(`hint.${mode}`)}</p>
-      {observerMode && onMode ? (
+      {onMode ? (
         <div
           className="aiPacingModeButtons"
           role="group"
@@ -59,15 +72,7 @@ export function AiPacingControls({
           </button>
         </div>
       ) : null}
-      <button
-        className="aiStepButton"
-        onClick={onAdvance}
-        disabled={!presentation.canAdvanceAi || connection !== "online"}
-        type="button"
-      >
-        {observerMode ? <StepForward size={14} /> : <Bot size={14} />}
-        {t(observerMode ? "manual" : mode === "manual" ? "aiStep" : "resumeAi")}
-      </button>
+      {advanceButton}
     </section>
   );
 }

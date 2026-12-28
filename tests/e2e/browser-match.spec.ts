@@ -191,10 +191,25 @@ test.describe("Spielablauf im Browser", () => {
       .locator('[data-testid="action-button"][data-action-type="end_turn"]')
       .first()
       .click();
-    await expect(
-      page.getByRole("button", { name: "Nächste Aktion" }),
-    ).toBeEnabled();
-    await page.getByRole("button", { name: "Nächste Aktion" }).click();
+    const step = page.getByRole("button", { name: "Nächste Aktion" });
+    await expect(step).toBeEnabled();
+    await expect(page.getByTestId("ai-pacing")).toHaveCount(0);
+    await expect(page.getByTestId("ai-advance")).toHaveCount(1);
+    const floating = page.getByTestId("floating-legal-actions");
+    await expect(floating.getByTestId("ai-advance")).toBeVisible();
+    await floating
+      .getByRole("button", { name: "Aktionsfenster andocken" })
+      .click();
+    const dock = page.locator(".actionDock");
+    await expect(dock.getByTestId("ai-advance")).toBeVisible();
+    await expect(dock).not.toContainText("Keine Aktion in diesem Fenster");
+    await page.setViewportSize(VIEWPORTS.narrow);
+    const phone = page.locator(".phoneBoardBar");
+    await expect(phone.getByTestId("ai-advance")).toBeVisible();
+    await expect(phone.locator(".phoneDecision")).toBeHidden();
+    await expect(page.getByTestId("ai-advance")).toHaveCount(1);
+    await step.click();
+    await page.setViewportSize(VIEWPORTS.desktop);
     await expect(
       page.locator('[data-testid="opponent-cue"].actor-corp'),
     ).toBeVisible();

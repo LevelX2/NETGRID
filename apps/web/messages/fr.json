@@ -606,7 +606,6 @@
     },
     "aiPacing": {
       "simulationControls": "Commandes de simulation",
-      "aiControls": "Commandes du bot",
       "simulationSpeed": "Vitesse de simulation",
       "pause": "Pause",
       "resume": "Reprendre",

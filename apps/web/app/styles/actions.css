@@ -440,6 +440,18 @@
   cursor: pointer;
 }
 
+.actionDock > .aiStepButton,
+.actionPanelFloatingBody > .aiStepButton {
+  width: calc(100% - 20px);
+  margin: 10px;
+}
+
+.phoneBoardBar > .aiStepButton {
+  width: 100%;
+  min-height: 44px;
+  margin-bottom: 6px;
+}
+
 .aiStepButton:disabled {
   opacity: 0.48;
   cursor: not-allowed;
@@ -657,13 +669,30 @@ section[data-testid="legal-actions"].cueHighlight {
   z-index: 3;
   background: var(--section-bg);
 }
+/* The run already has a frame and a fort icon. Only a floating run
+   needs a second column for its drag handle. */
+.runTimelineHead:has(.runTimelineTurnStatus) {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px 8px;
+  background: var(--run-active-bg);
+}
+.runTimelineHead:has(.runTimelineTurnStatus) > svg:last-of-type {
+  grid-column: 2;
+}
 .runTimelineTitle.runTimelineTurnStatus {
   display: block;
+  grid-column: 1;
   min-width: 0;
+}
+.runTimelineTurnStatus + .runTimelineDetail {
+  text-align: start;
 }
 .runTimelineTurnStatus .turnDecisionHeader {
   margin: 0;
-  padding: 4px 5px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  gap: 5px;
 }
 .runTimelineTurnStatus .turnDecisionActor small {
   white-space: normal;
@@ -673,10 +702,13 @@ section[data-testid="legal-actions"].cueHighlight {
   display: inline;
   white-space: normal;
 }
+.turnDecisionPhase > span:has(> .runTimelineServerIcon) {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
 .runTimelineTurnStatus .runTimelineServerIcon {
-  display: inline-block;
-  vertical-align: middle;
-  margin-inline: 3px;
+  margin-inline-start: 4px;
 }
 .phoneBoardBar > .turnDecisionHeader {
   margin: 0 0 5px;

@@ -20,7 +20,11 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
+import type {
+  CSSProperties,
+  PointerEvent as ReactPointerEvent,
+  ReactNode,
+} from "react";
 import { pendingAccessPayment } from "../chronicle/model/access-payment";
 import { accessNoticeText } from "../actions/access-review-text";
 import { useWindowHoldControls } from "../settings/WindowHoldControls";
@@ -96,6 +100,7 @@ export function RunTimelineOverlay({
   inline = false,
   portal = true,
   turnStatusAudience,
+  botControl,
   view,
   legalActions,
   runActions,
@@ -110,6 +115,7 @@ export function RunTimelineOverlay({
   inline?: boolean;
   portal?: boolean;
   turnStatusAudience?: TurnDecisionAudience | undefined;
+  botControl?: ReactNode;
   view: PlayerView;
   legalActions: LegalAction[];
   runActions: LegalAction[];
@@ -294,7 +300,7 @@ export function RunTimelineOverlay({
           title={inline ? undefined : t("moveWindow")}
           aria-label={inline ? undefined : t("moveWindow")}
         >
-          <Route size={18} />
+          {!turnStatusAudience && <Route size={18} />}
           {!inline && <Move size={15} aria-hidden="true" />}
           <RunTimelineHeading
             view={view}
@@ -309,6 +315,7 @@ export function RunTimelineOverlay({
             cardPresentationsById={cardPresentationsById}
           />
         </div>
+        {botControl}
         <div className="runSteps">
           {verticalSteps.map((step) => {
             const current = currentStep === step.id;

@@ -596,8 +596,9 @@ Spielstandsstreifen). `turnDecisionHost` wählt genau einen sichtbaren Träger;
 zusätzlich sichtbare Aktions- oder Runfenster wiederholen den Statuskopf nicht.
 Der zweizeilige Kopf bleibt beim Scrollen im eigenen Bereich sichtbar. Die
 erste Zeile trennt Zugseite und entscheidende Seite, die zweite Phase und
-belegten Schritt; Farben sind nur ergänzend. Fortsymbol und Sprung bleiben
-im Runfenster. `turnDecisionStatus` nutzt bestätigte Phase, Runposition,
+belegten Schritt. Farben ergänzen den Text. Im Run nutzt die Anzeige die
+Breite des bestehenden Kopfes ohne eigenen Rahmen. Fortsymbol und Sprung
+bleiben im Runfenster. `turnDecisionStatus` nutzt bestätigte Phase, Runposition,
 eigene Auswahl und LegalActions statt Buttontext oder Halteeinstellung.
 Der tatsächliche Entscheider kommt aus dem bestehenden `decisionOwnerSide`
 des `MatchClockProvider`, auch im Uhrmodus `none`. Nur für dieselbe Match-ID,
@@ -626,6 +627,14 @@ Gleichzeitig verfügbare eigene Reaktionen werden nicht als Ausschluss der
 anderen Seite interpretiert. Setup und Spielende zeigen keine künstliche
 Zugnummer. Die Anzeige besitzt keinen Ausblendschalter und keine neue Aktion.
 Beobachtende Ansichten verwenden keine persönliche Anrede.
+
+Bei Mensch gegen Bot steht die verfügbare Schaltfläche „Bot fortsetzen“
+(im Einzelschritt „Nächste Aktion“) direkt unter derselben Zuganzeige.
+Im Run liegt sie außerhalb des verschiebbaren Kopfes, am Telefon in der
+festen Leiste auch bei geschlossenem Aktionsmenü. Die Leermeldung entfällt,
+eigene Reaktionen bleiben zugänglich. Die Schaltfläche nutzt die bestehende
+Bot-Steuerung und ist keine LegalAction. Nur Bot gegen Bot behält die
+separate Simulationssteuerung mit Tempowahl.
 
 Beim Loslassen des schwebenden Aktionsfensters bestimmt die nächstgelegene
 Bildschirmecke den Anker. Nur Verschieben ändert die gespeicherten
