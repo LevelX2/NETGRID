@@ -10,6 +10,7 @@ export const cardSpec = {
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
+    flavorText: "“We’re looking out for you.”\nThat was the polite version.",
     rulesText:
       "A: Do 1 meat damage. Use this ability only if Runner is tagged.",
     capabilityText: [
@@ -21,6 +22,7 @@ export const cardSpec = {
     localizations: {
       fr: {
         title: "Escouade solo",
+        flavorText: "« On veille sur vous. »\nC’était la version polie.",
         rulesText:
           "A: Infligez 1 point de dégâts physiques. N’utilisez cette capacité que si le Runner est tagué.",
         capabilityText: [
@@ -34,6 +36,8 @@ export const cardSpec = {
       },
       de: {
         title: "Solo-Trupp",
+        flavorText:
+          "„Wir haben Sie im Blick.“\nDas war die freundliche Fassung.",
         rulesText:
           "A: Verursache 1 Fleischschaden. Verwende diese Fähigkeit nur, falls der Runner getaggt ist.",
         capabilityText: [

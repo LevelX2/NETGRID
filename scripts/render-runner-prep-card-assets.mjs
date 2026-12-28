@@ -268,7 +268,7 @@ try {
         const svg = cardSvg(card, layout, {
           illustration: "generated",
           artDataUrl: `data:image/png;base64,${artBytes.toString("base64")}`,
-          artFit: "xMidYMid slice",
+          artFit: art.artFit,
         });
         const temporary = access.output(
           "data/local-assets/card-images/generated-runner-preps/" +

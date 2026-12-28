@@ -6,7 +6,7 @@
   "languages": ["en", "fr"],
   "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
-  "frameSHA256": "3628e66049a18aab0d87e1769708f911047f5839d8b98a1ea8358d5ee11a89d1",
+  "frameSHA256": "502d221d93e4d06bbfc24770e4ca985bb1cd5ec2f0687cb53b7bec70a9278146",
   "rendererSHA256": "3d7c33608b546f98646f488d575af442d565b191477b04865775e2aef6d0af15",
   "cards": [
     {
@@ -643,7 +643,7 @@
         "de": "Führungskräfte-Extraktion",
         "fr": "Exfiltration de cadres"
       },
-      "printedSpecSHA256": "fbe1887edd736b88073a697e3b0c7fb10660af22966e8795a4e74025bda6776b",
+      "printedSpecSHA256": "3a65eebd324665bd4b2608bf326442f04e3c1e6c66ad554567db87e6c31d4130",
       "rulesTextSHA256": "1395c37a454d25ce0efb098252829d94cc8b0f3973851697f9082a51be6baa3b",
       "subtypes": ["black-ops"],
       "frame": {
@@ -656,15 +656,15 @@
       },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_201_executive-extraction.png",
-        "sha256": "3c0264d4320e826b752f7d7b9dff52538a654f2c8f07aa135647e0934a8b7510"
+        "sha256": "aac7a54712971a29db23f4d1e2e27f18c874ea2189d09474bc39267d9ca73114"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_201_executive-extraction.webp",
-        "sha256": "17e532b1f03fa604a4497232a88d9b78d9860d43cbfa0d95bfa818f14bc85ced"
+        "sha256": "cd0ae6f8194814ecd2478815d4888dabe726a6010c2d7efa6f2761d92df35dea"
       },
       "en": {
-        "file": "generated-corporation-agendas/onr_v1_201_executive-extraction-en-2880eee803250da0.webp",
-        "sha256": "2880eee803250da0702132a68a26c1f8acd128205354908cb1b28cca967b1dcc",
+        "file": "generated-corporation-agendas/onr_v1_201_executive-extraction-en-428fcb740e630c2f.webp",
+        "sha256": "428fcb740e630c2fbf9cb947e8afe46c0145fe7c6b610e9dd992ad5523afc83e",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -673,13 +673,15 @@
           "limit": 977,
           "lineCount": 2
         },
-        "byteSize": 473884
+        "byteSize": 571096
       },
       "fr": {
-        "file": "generated-corporation-agendas/onr_v1_201_executive-extraction-fr-e0a994f98589c740.webp",
-        "sha256": "e0a994f98589c740d08a451b385c2b19bd2c8dbd9f913e39c429ddd7a78971ed",
-        "byteSize": 476194
-      }
+        "file": "generated-corporation-agendas/onr_v1_201_executive-extraction-fr-fed265f6a2189f0b.webp",
+        "sha256": "fed265f6a2189f0b5f97fb114e279165118d660476884441e614ab773665890f",
+        "byteSize": 573506
+      },
+      "flavorText": "“Do I get to keep the chair?”",
+      "flavorTextSHA256": "7a643cb6fc9500c43b411b5a59b3d514b448d1bbae83e247e9b048e6846598ac"
     },
     {
       "cardId": 414,

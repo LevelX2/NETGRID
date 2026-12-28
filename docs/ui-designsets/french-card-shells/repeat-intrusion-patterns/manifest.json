@@ -859,11 +859,11 @@
       "collectorNumber": "RIP-C066",
       "title": "Station de développement à distance",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-c066.png",
-      "artSHA256": "c8f2fc0eb6e3e3523b15ed32e7c8d6e730dca292848ac61c3cfa651a71c30454",
+      "artSHA256": "c45d94255a0942e49bce65cf3fa12a125d83dd265cebca39134cbe2c53ec553e",
       "frenchRulesSHA256": "a5af7ec03abe83a4fbb2234aa5bf28b68076332b696be1be333426e8b0c4f0d6",
       "printedSpecSHA256": "7083111f4a2cd22365ddd18bc0fc542106e21617d942cf6d87e14ca4e42e1af3",
       "file": "repeat_intrusion_patterns_rip-c066-fr-sans-titre.webp",
-      "sha256": "e80412c195204859385e7fcff6f69f1f3524f60b696f0651d6b3b7e02add6953",
+      "sha256": "ffa7081ab7f01d26caabec1e1c7ed97bdb730d025749fa403dc70c3433b73b1a",
       "ruleFont": 36
     },
     {
@@ -924,11 +924,11 @@
       "collectorNumber": "RIP-C071",
       "title": "Fantôme",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-c071.png",
-      "artSHA256": "d9d07844f292fccf1a69f5b88ef4653f5d72ec07d7599efaf1d95a85efb822eb",
+      "artSHA256": "d55d4734d56f769a04b94dd6c8d2e63b3b4fc4f0169babc1df91d8f4d3eef6a2",
       "frenchRulesSHA256": "af8df62a005afa5606fb87897855f2216bdf3ed61e8ca0d1974b65b7479f6bc0",
-      "printedSpecSHA256": "7ee1270601a8c7008053aae10b4668f857ac1cee134f928759efb0c9e22ede91",
+      "printedSpecSHA256": "fdd1f0dbe04dfc0a9f6bb9fedcd767c9a36a983cc39e5fc1737c7218b11f8f34",
       "file": "repeat_intrusion_patterns_rip-c071-fr-sans-titre.webp",
-      "sha256": "9327dc3336bb3cc2d07b3748448486c387d8a57efad1f3f12a476b23b3b78937",
+      "sha256": "49b841a70ac01d2015ccd21bcb676498818741d64efca7a7b89865c1a9563821",
       "ruleFont": 36
     },
     {

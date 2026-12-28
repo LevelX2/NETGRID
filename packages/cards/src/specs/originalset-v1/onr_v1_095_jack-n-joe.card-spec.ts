@@ -10,13 +10,22 @@ export const cardSpec = {
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
+    flavorText:
+      "“The first coffee wakes me up.\nThe second wakes up the Net.\nNobody drinks the third one willingly.”",
     rulesText: "Draw three cards.",
     localizations: {
       fr: {
         title: "Jack ’n’ Joe",
+        flavorText:
+          "« Le premier café me réveille.\nLe deuxième réveille le Réseau.\nLe troisième, personne ne le boit de bon gré. »",
         rulesText: "Piochez trois cartes.",
       },
-      de: { title: "Jack ’n’ Joe", rulesText: "Ziehe drei Karten." },
+      de: {
+        title: "Jack ’n’ Joe",
+        flavorText:
+          "„Der erste Kaffee weckt mich.\nDer zweite weckt das Netz.\nDen dritten trinkt niemand mehr freiwillig.“",
+        rulesText: "Ziehe drei Karten.",
+      },
     },
   },
   rules: {

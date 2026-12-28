@@ -10,16 +10,19 @@ export const cardSpec = {
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
+    flavorText: "“The lock’s gone. So’s the door.”",
     rulesText:
       "[2]: Derez a piece of ice and end your run. Use this ability only when you have just broken all the subroutines of that piece of ice and have successfully passed it.",
     localizations: {
       fr: {
         title: "Désintégrateur",
+        flavorText: "« La serrure a disparu. La porte aussi. »",
         rulesText:
           "[2]: Dérezzez une glace et mettez fin à votre piratage. N’utilisez cette capacité que si vous venez de neutraliser toutes les routines de cette glace et de la franchir avec succès.",
       },
       de: {
         title: "Desintegrator",
+        flavorText: "„Das Schloss ist weg. Die Tür auch.“",
         rulesText:
           "[2]: Derezze ein ICE und beende den Run. Nur unmittelbar nachdem du sämtliche Subroutinen dieses ICE gebrochen und es erfolgreich passiert hast.",
       },

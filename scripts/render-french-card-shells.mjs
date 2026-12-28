@@ -325,7 +325,7 @@ for (const name of (await readdir(workingSpecDir))
     undefined,
     `Unbound printed strength: ${printingId}`,
   );
-  let artPath, artSHA256;
+  let artPath, artSHA256, artFit;
   if (access.workspace.mode === "git") {
     const candidates = argusOnly
       ? artPaths.filter((file) =>
@@ -371,6 +371,7 @@ for (const name of (await readdir(workingSpecDir))
       assert.equal(profile.art, bound.art, "FR_PRODUCTION_PATH:" + printingId);
     artPath = bound.art;
     artSHA256 = bound.artSHA256;
+    artFit = bound.artFit;
     // The existing explicit French manifest binds the exact required source.
     // The selected production index or explicitly changed local draft must
     // supply those exact bytes; no old basename scan is used.
@@ -504,6 +505,7 @@ for (const name of (await readdir(workingSpecDir))
     collectorNumber,
     title: printTitle,
     art: artPath,
+    ...(artFit === undefined ? {} : { artFit }),
     artSHA256,
     frenchRulesSHA256: hash(french),
     printedSpecSHA256: hash(await readFile(specPath)),
@@ -681,6 +683,7 @@ if (mode !== "--render") {
       const layout = layouts[card.id];
       let svg = cardSvg(card, layout, {
         illustration: "generated",
+        artFit: record.artFit,
         artDataUrl: `data:image/png;base64,${art.toString("base64")}`,
       });
       // The Sentry writer currently hard-wires its rule font instead of

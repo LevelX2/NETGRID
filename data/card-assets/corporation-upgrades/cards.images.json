@@ -6,8 +6,8 @@
   "languages": ["en", "fr"],
   "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
-  "frameSHA256": "3628e66049a18aab0d87e1769708f911047f5839d8b98a1ea8358d5ee11a89d1",
-  "rendererSHA256": "aeafb8d35daa5c587a7633298299e85c52c2176b58fe17acfb1827a2ce838924",
+  "frameSHA256": "502d221d93e4d06bbfc24770e4ca985bb1cd5ec2f0687cb53b7bec70a9278146",
+  "rendererSHA256": "8e01c4136e895b76ea7d651a265db01a1c84bcf311cce2cd423effb270efcaf0",
   "cards": [
     {
       "cardId": 561,
@@ -217,7 +217,7 @@
         "de": "Chimäre",
         "fr": "Chimère"
       },
-      "printedSpecSHA256": "47244119e0e257e0649b3ef24fdc34b5b314263471a863f75b1d7b8d080c9319",
+      "printedSpecSHA256": "22650f0c5713d10bc8a7f4e689aaf58116e6179416ca25556d1b20ff3406c008",
       "rulesTextSHA256": "aeac0f042bfb18c356b85045e181a49f38beac93bd842dff7efd8007e0a2013f",
       "subtypes": ["ambush"],
       "frame": {
@@ -231,15 +231,15 @@
       },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_353_chimera.png",
-        "sha256": "ed235def67c4af79b95de1cb03d207446018264cc2ebbe046196dc118610d14a"
+        "sha256": "8f0582c65a39f4609ec1db7ecb00b78f27f0352ccf079c7fcf63a27fcad81bf1"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_353_chimera.webp",
-        "sha256": "15de13f6b766e9efdf54ebe9809285578d0167bb61d340254796bcae1ebdb359"
+        "sha256": "89b636c4084f3635d21b21bdcc0447a97e5b00d62bbb4520c6ebbb17bc89077e"
       },
       "en": {
-        "file": "generated-corporation-upgrades/onr_v1_353_chimera-en-829571efa4c9f7a0.webp",
-        "sha256": "829571efa4c9f7a0d2294a24d1e878292688672295ae64a307f261b715ca3bb7",
+        "file": "generated-corporation-upgrades/onr_v1_353_chimera-en-c757387c97eb15fd.webp",
+        "sha256": "c757387c97eb15fd145954c27ff4a680eba3b78c7c61eb77f7c1e82e72bba57b",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -248,13 +248,15 @@
           "limit": 977,
           "lineCount": 2
         },
-        "byteSize": 525442
+        "byteSize": 543736
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_v1_353_chimera-fr-7aa74f5c7909ff6b.webp",
-        "sha256": "7aa74f5c7909ff6b6041f98b8e728f774c5ae8c0a8b7faa4d7fc70814766aa9b",
-        "byteSize": 517048
-      }
+        "file": "generated-corporation-upgrades/onr_v1_353_chimera-fr-2ecb096476e4b003.webp",
+        "sha256": "2ecb096476e4b0030875b096c51127b0a42f73f5eb07405b52b5f95f75a8ba4a",
+        "byteSize": 543486
+      },
+      "flavorText": "“Three heads. One password.\nEach knows only its own part.”",
+      "flavorTextSHA256": "e633d082b1357a59d18f48e7430b880cf130a9554278c3023ed64417d6c594b0"
     },
     {
       "cardId": 566,

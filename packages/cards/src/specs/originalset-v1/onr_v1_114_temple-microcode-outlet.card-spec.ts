@@ -10,16 +10,19 @@ export const cardSpec = {
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
+    flavorText: "“Admission is free.\nRevelation costs extra.”",
     rulesText:
       "Search your stack for a program.\nShow that program to the Corp, and then bring it into your hand.\nShuffle your stack afterwards.",
     localizations: {
       fr: {
         title: "Magasin de microcode Temple",
+        flavorText: "« Entrée libre.\nRévélation en supplément. »",
         rulesText:
           "Cherchez un programme dans votre pile.\nMontrez-le à la Corpo,\npuis ajoutez-le à votre main.\nMélangez ensuite votre pile.",
       },
       de: {
         title: "Temple-Microcode-Verkauf",
+        flavorText: "„Der Eintritt ist frei.\nDie Offenbarung kostet extra.“",
         rulesText:
           "Durchsuche deinen Stack nach einem Programm.\nZeige dieses Programm der Korp und nimm es dann auf deine Hand.\nMische danach deinen Stack.",
       },

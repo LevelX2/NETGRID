@@ -638,11 +638,11 @@
       "collectorNumber": "P049",
       "title": "Montage de secours",
       "art": "data/card-assets/localized/de/art/onr_proteus_049_emergency-rig.png",
-      "artSHA256": "2b1b1df53d2a4a156b95ef2cc5f2bfa545fe20f772ed6882128fa7da89624c74",
+      "artSHA256": "07183687bbb1018fa2d9162f5a30dc512f21296e05f71408b04fcdc3489c0a7f",
       "frenchRulesSHA256": "f2b9ea263649bbe8bd5290b6ac89dbc4eb4a34ea60fe06ebf67410eeae787782",
       "printedSpecSHA256": "c3230e5d6e2e36d615453db8bb275ef0ebbc984f118af7021f78518d7d463d57",
       "file": "onr_proteus_049_emergency-rig-fr-sans-titre.webp",
-      "sha256": "663cb82b7ae449ff2c57e4583b7d186a7afd317eee4e90bc365106caf90809e4",
+      "sha256": "7deb6b842ecc34a3cf7446dbea47088603216cb9084e6740f6a12473a7dda77d",
       "ruleFont": 36
     },
     {
@@ -690,11 +690,11 @@
       "collectorNumber": "P053",
       "title": "Taupe de la pègre",
       "art": "data/card-assets/localized/de/art/onr_proteus_053_underworld-mole.png",
-      "artSHA256": "bdd29fadf650ed6494b6940ca9bbacb95588a38737c1724ed094d02be3397146",
+      "artSHA256": "da592e8feb8d69fbca19746cbe962d9e94c574e9aba9022b4360e62041c41f0a",
       "frenchRulesSHA256": "868eed9f3ed8bd0877a49a784934806cfd15506b5c1964317e233c22e3cd4b3c",
       "printedSpecSHA256": "96a3edd58e5012bb35a49d210ba52181b6df9459901e04589b8bcb85fbe14842",
       "file": "onr_proteus_053_underworld-mole-fr-sans-titre.webp",
-      "sha256": "2c8633a722f271dd087aabba807708b5dd7969b49a98e43162e74180e81a0dcd",
+      "sha256": "938619a9100c084deb7bf0d175c9fb2ead326b44386a2f2e9c7e7059c8b1d00b",
       "ruleFont": 36
     },
     {
@@ -1106,11 +1106,11 @@
       "collectorNumber": "P085",
       "title": "Désintégrateur",
       "art": "data/card-assets/runner-programs/art/onr_proteus_085_disintegrator.png",
-      "artSHA256": "27cd8ba2bb89df052b6c4a4d00f003f419e7e77b6c2f2f00e43bf5525c09a5ce",
+      "artSHA256": "53ad7430949c223a4ad7b5d314f6cf3dea271fc80b9cc98375388ca1277e15d7",
       "frenchRulesSHA256": "5a7e567e711ff2dd74dc57b1acb6336a90153934b30aa98bcacf6d149504e840",
-      "printedSpecSHA256": "82b4f9d7f321bbf1d8bf1eca97a29f386c019913ae9da141d66f36ef3d89335f",
+      "printedSpecSHA256": "2b0a564f41997563ed28c9a69b29a5fe2eda735ae38b76c5e7979b14f932956c",
       "file": "onr_proteus_085_disintegrator-fr-sans-titre.webp",
-      "sha256": "fa4c94755b5ea2b2e34384aa270886ede1e85b12c3d91f76d235741a059466db",
+      "sha256": "a8ce63729bb00812c9571ff615f650a768ce64c3eeed829196cd53ca3b633a9e",
       "ruleFont": 36
     },
     {
@@ -1821,11 +1821,11 @@
       "collectorNumber": "P140",
       "title": "Parent sacrifiable",
       "art": "data/card-assets/runner-resources/art/onr_proteus_140_expendable-family-member.png",
-      "artSHA256": "dd82391025681eb3cf580f04c671a5b2ec8189c74ff6d59a9446b778b9543851",
+      "artSHA256": "2b79a6eb497c2611634cae3581b7dfd32940cdd3631af945eedae31e9a8d77f2",
       "frenchRulesSHA256": "0e7ce9fb23f010ee8d77943444f89a5d18f827420bee06df6432450ba49e8407",
       "printedSpecSHA256": "bcb74a5d2cbd9abd55cd8f709a691b15aedb61c4cbb163a8782bc5ae518eabd1",
       "file": "onr_proteus_140_expendable-family-member-fr-sans-titre.webp",
-      "sha256": "0412aa1cd9166f61cfffe4f0a0bd6a199ec3497ca3fe9426fedc352fa361fa28",
+      "sha256": "8b1f9e5fbd6eab6255b24d723834235760d77ba748443028fb836fb30fc578fa",
       "ruleFont": 36
     },
     {

@@ -10,15 +10,20 @@ export const cardSpec = {
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
+    flavorText: "“Fifty for the hand.\nTwo hundred for the fingerprints.”",
     rulesText: "Search your heap for a card and bring it into your hand.",
     localizations: {
       fr: {
         title: "Mont-de-piété de Gideon",
+        flavorText:
+          "« Cinquante pour la main.\nDeux cents pour les empreintes. »",
         rulesText:
           "Cherchez une carte dans votre tas et ajoutez-la à votre main.",
       },
       de: {
         title: "Gideons Pfandhaus",
+        flavorText:
+          "„Für die Hand gebe ich dir fünfzig.\nFür die Fingerabdrücke zweihundert.“",
         rulesText:
           "Durchsuche deine Ablage nach einer Karte und nimm sie auf deine Hand.",
       },

@@ -163,6 +163,7 @@ async function renderCorpCardSvg(page, source, artBytes) {
     );
   const svg = cardSvg(card, layout, {
     illustration: "generated",
+    artFit: source.artFit,
     artDataUrl: `data:image/png;base64,${artBytes.toString("base64")}`,
   });
   return { svg, layout, geometry: card.geometry, width: WIDTH, height: HEIGHT };
