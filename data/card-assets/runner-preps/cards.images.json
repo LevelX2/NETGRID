@@ -6,7 +6,7 @@
   "assetDirectory": "generated-runner-preps",
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
   "frameSHA256": "09f1e7bf439e1b7037402b9d0391597694aa267fd63e2b1fe94b9b628b1e4a41",
-  "rendererSHA256": "17b565c71506638019cfbf29ae7eb6f4fc83d15ce446e4659c7602b6c1efac00",
+  "rendererSHA256": "28bad4637c641b0f7c202466b1599d7bbd077a194b0f005b0bbff0586cbb6911",
   "cards": [
     {
       "cardId": 288,
@@ -342,7 +342,7 @@
       "printingId": "onr_v1_083_desperate-competitor",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "083",
-      "printedSpecSHA256": "6fd76dd418209d17025f5ee0c24bd4a0d89199c7a90e6d2360bac3b2c852842c",
+      "printedSpecSHA256": "afd54b302339763398b37e39b2f949c1669e110a407d00f3db483b7e9f0c8b6b",
       "title": {
         "de": "Verzweifelter Konkurrent",
         "en": "Desperate Competitor",
@@ -350,11 +350,11 @@
       },
       "artwork": {
         "file": "art/onr_v1_083_desperate-competitor.png",
-        "sha256": "8ce99c14db58b16c2cd5d59cff7d264c6a26011b7e9bbf6fe9a32881758e70b8"
+        "sha256": "2145daf690822c462d4a771808afe57eb54e4e8270743d15f897ae51b7b2cae2"
       },
       "de": {
-        "file": "generated-runner-preps/onr_v1_083_desperate-competitor-de-98d7cf07f9d78524.webp",
-        "sha256": "98d7cf07f9d78524c6a219ade4487ac680a322166bfb60ac851280ef4cdcccea",
+        "file": "generated-runner-preps/onr_v1_083_desperate-competitor-de-b64542c00c91394d.webp",
+        "sha256": "b64542c00c91394da29d65e1bc7a56381a1f68b6d9cfd1360169876394c70c00",
         "layout": {
           "ruleFont": 36,
           "titleFont": 50,
@@ -363,11 +363,11 @@
           "limit": 977,
           "lineCount": 4
         },
-        "byteSize": 488194
+        "byteSize": 615734
       },
       "en": {
-        "file": "generated-runner-preps/onr_v1_083_desperate-competitor-en-e5f86682b1a84d16.webp",
-        "sha256": "e5f86682b1a84d166524d5851de67bf1e1a510aef7226037b908cd87290b6015",
+        "file": "generated-runner-preps/onr_v1_083_desperate-competitor-en-55003a8bca2d8810.webp",
+        "sha256": "55003a8bca2d8810a1cc59d392d2f13ca6eb751a0b8659344d1459b1fec312bc",
         "layout": {
           "ruleFont": 36,
           "titleFont": 56.5,
@@ -376,12 +376,12 @@
           "limit": 977,
           "lineCount": 3
         },
-        "byteSize": 486060
+        "byteSize": 613322
       },
       "fr": {
-        "file": "generated-runner-preps/onr_v1_083_desperate-competitor-fr-7615a04cc82293fd.webp",
-        "sha256": "7615a04cc82293fd2dff9da98088a3db60c1df5c0c013befa2718015b68a9d1d",
-        "byteSize": 479368
+        "file": "generated-runner-preps/onr_v1_083_desperate-competitor-fr-d515cb24505b9b82.webp",
+        "sha256": "d515cb24505b9b82ca83a54bb87cadb78ca2be7c3186008f9be90987f5be656f",
+        "byteSize": 615726
       }
     },
     {
@@ -624,7 +624,7 @@
       "printingId": "onr_v1_089_gideons-pawnshop",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "089",
-      "printedSpecSHA256": "343ccc408b36ede8dce98e0ea39d3e0b6e387ded3f7295a53e02cdf036232e80",
+      "printedSpecSHA256": "a12cfe49126224ec3ef9dbdb92f4064629c45ed8af80777df2d90acf20e71027",
       "title": {
         "de": "Gideons Pfandhaus",
         "en": "Gideon’s Pawnshop",
@@ -632,11 +632,11 @@
       },
       "artwork": {
         "file": "art/onr_v1_089_gideons-pawnshop.png",
-        "sha256": "fd82b2cc8b782bff49234ce0566f2abcb5c4cfbcfa831e5fcd95e4b96435795a"
+        "sha256": "035b1d5e547ffc50508b0c71dafd895cc16a393a8f5329caedad692d6741f87b"
       },
       "de": {
-        "file": "generated-runner-preps/onr_v1_089_gideons-pawnshop-de-8274776d03c3f62d.webp",
-        "sha256": "8274776d03c3f62d240440e61dfd604d8d458376d4d63b850824275981c064f3",
+        "file": "generated-runner-preps/onr_v1_089_gideons-pawnshop-de-9e78af561db0e8ad.webp",
+        "sha256": "9e78af561db0e8ad0ef4afaa05426e4572191e3b5429e8e24d108cdb22056166",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -645,11 +645,11 @@
           "limit": 977,
           "lineCount": 2
         },
-        "byteSize": 459200
+        "byteSize": 654340
       },
       "en": {
-        "file": "generated-runner-preps/onr_v1_089_gideons-pawnshop-en-6f21489587d73c60.webp",
-        "sha256": "6f21489587d73c605d32a244828c19c53b527fe80d7560fc276d07eaed343553",
+        "file": "generated-runner-preps/onr_v1_089_gideons-pawnshop-en-80d173996d9859ed.webp",
+        "sha256": "80d173996d9859edf8acb6f459eb9319ff511e2acd3cfe7a572cc94a5e6b7cc9",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -658,12 +658,12 @@
           "limit": 977,
           "lineCount": 2
         },
-        "byteSize": 457788
+        "byteSize": 651164
       },
       "fr": {
-        "file": "generated-runner-preps/onr_v1_089_gideons-pawnshop-fr-0e29e90c3f29185a.webp",
-        "sha256": "0e29e90c3f29185aea9ad430a882efacb3b1d566f03a11956a742b754e161859",
-        "byteSize": 459830
+        "file": "generated-runner-preps/onr_v1_089_gideons-pawnshop-fr-ed25ed993b3cf927.webp",
+        "sha256": "ed25ed993b3cf92749ca69346280955bf3b9765e7719d895a9ff79b9cb8e350f",
+        "byteSize": 652370
       }
     },
     {
@@ -906,7 +906,7 @@
       "printingId": "onr_v1_095_jack-n-joe",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "095",
-      "printedSpecSHA256": "66e9ee87b0d38252c04b32303bed67a37ed7b33c26f633291943e7034715d94d",
+      "printedSpecSHA256": "a1e9b5db63787caf1acdc47b98ceff350aa061353f53262c4b9ee738a25e5e48",
       "title": {
         "de": "Jack ’n’ Joe",
         "en": "Jack ’n’ Joe",
@@ -914,11 +914,11 @@
       },
       "artwork": {
         "file": "art/onr_v1_095_jack-n-joe.png",
-        "sha256": "064e10718596f93ce7ff2a02144016a8f72079a109c22c3b2a2c051769a7e4ef"
+        "sha256": "9d98bd435014610295bf9161879f3057e6c9ec0280917cf0c496c74ca9de9dfa"
       },
       "de": {
-        "file": "generated-runner-preps/onr_v1_095_jack-n-joe-de-2b43754014729efb.webp",
-        "sha256": "2b43754014729efba6e287f06e0c97a4e34161455bbc2c6a633fe9f334d9a735",
+        "file": "generated-runner-preps/onr_v1_095_jack-n-joe-de-517ca610ba0c4b78.webp",
+        "sha256": "517ca610ba0c4b78778f184bf589f106afa5b0a8de5e811f45c4a5d78b0ad113",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -927,11 +927,11 @@
           "limit": 977,
           "lineCount": 1
         },
-        "byteSize": 530678
+        "byteSize": 350450
       },
       "en": {
-        "file": "generated-runner-preps/onr_v1_095_jack-n-joe-en-9bf7b525c05e5591.webp",
-        "sha256": "9bf7b525c05e559141417a01c4234f13c221c2329608c864210363790fca1bfa",
+        "file": "generated-runner-preps/onr_v1_095_jack-n-joe-en-a9067ab8c0292d87.webp",
+        "sha256": "a9067ab8c0292d87a4b953ce3316f24e821f1bac14b32b76a1705351b884eca6",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -940,12 +940,12 @@
           "limit": 977,
           "lineCount": 1
         },
-        "byteSize": 531954
+        "byteSize": 350708
       },
       "fr": {
-        "file": "generated-runner-preps/onr_v1_095_jack-n-joe-fr-3e3a5e1d3fbf95b3.webp",
-        "sha256": "3e3a5e1d3fbf95b39f8c658a3ed1e8d932215a5ed24ec6da8b00a7e49a215272",
-        "byteSize": 533232
+        "file": "generated-runner-preps/onr_v1_095_jack-n-joe-fr-1d8dd0239140547f.webp",
+        "sha256": "1d8dd0239140547fba5a835c188982fee6f336965ee5d592a64a4901340fbc4e",
+        "byteSize": 352836
       }
     },
     {
@@ -1423,7 +1423,7 @@
       "printingId": "onr_v1_106_private-ldl-access",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "106",
-      "printedSpecSHA256": "e902d7fd06583e21c96fa08b22d580e86f4b31565498ae2dbf86b3012ceabe5f",
+      "printedSpecSHA256": "be90c84b51028465efcf5842d120c7f7e816a6ad83e692ee634ce8ac90cc601a",
       "title": {
         "de": "Privater LDL-Zugang",
         "en": "Private LDL Access",
@@ -1431,11 +1431,11 @@
       },
       "artwork": {
         "file": "art/onr_v1_106_private-ldl-access.png",
-        "sha256": "e990c4fb1587bbe187ec048c6fe30c3b644a0ae4cb0c51eb6efd93c751f9ea39"
+        "sha256": "614a50d8b6c8416a50b1ac3ea8b1e3cfa2b7cb2bec0d4a440ccb5cb4814d5295"
       },
       "de": {
-        "file": "generated-runner-preps/onr_v1_106_private-ldl-access-de-e4375a5b989427f0.webp",
-        "sha256": "e4375a5b989427f058565d1d61e27c7e3d20e8b8c1fb5a5aa111a16d04447e45",
+        "file": "generated-runner-preps/onr_v1_106_private-ldl-access-de-c3dd141c58744086.webp",
+        "sha256": "c3dd141c58744086032154e1be2aa9da35a6fe9361cc89b59eabc8a2c852977c",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1444,11 +1444,11 @@
           "limit": 977,
           "lineCount": 5
         },
-        "byteSize": 427306
+        "byteSize": 503954
       },
       "en": {
-        "file": "generated-runner-preps/onr_v1_106_private-ldl-access-en-3a9dd8ae3156fc49.webp",
-        "sha256": "3a9dd8ae3156fc49d8afe0e3e8549ce535c3a0f569a70de36be4a78bf8663636",
+        "file": "generated-runner-preps/onr_v1_106_private-ldl-access-en-73713b335fa0225a.webp",
+        "sha256": "73713b335fa0225a47d5840846666e9f22f8f0c5c1d4bdd2450d5ed3ef6afce3",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1457,12 +1457,12 @@
           "limit": 977,
           "lineCount": 4
         },
-        "byteSize": 424586
+        "byteSize": 501632
       },
       "fr": {
-        "file": "generated-runner-preps/onr_v1_106_private-ldl-access-fr-3d1de4a84afa0754.webp",
-        "sha256": "3d1de4a84afa0754ecd617aa0eff5982c909f4987d46e90f29dce0886d8e9544",
-        "byteSize": 418412
+        "file": "generated-runner-preps/onr_v1_106_private-ldl-access-fr-185d334aa67820e1.webp",
+        "sha256": "185d334aa67820e1415432b8f36e724361f9a688a16c7b86658039e0094fb3ab",
+        "byteSize": 500610
       }
     },
     {
@@ -1658,7 +1658,7 @@
       "printingId": "onr_v1_111_social-engineering",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "111",
-      "printedSpecSHA256": "f7158c60d84b0c167cbdc266f99cacada286c7ffd667ef25adef6df8f9a2ad5a",
+      "printedSpecSHA256": "7c4b2ddee4fc00fa1a1466f5df0970a0caad58147236f695504b9f14d4b026f3",
       "title": {
         "de": "Social Engineering",
         "en": "Social Engineering",
@@ -1666,11 +1666,11 @@
       },
       "artwork": {
         "file": "art/onr_v1_111_social-engineering.png",
-        "sha256": "c7408daece438d3b2dcde00fa2dbcb3d3c4dec568460a07c2cb81b2bc510c46a"
+        "sha256": "90fe655d54d3ef302ecbff98ec7a8ec1832667e0b0018a9fb8022f947e959c90"
       },
       "de": {
-        "file": "generated-runner-preps/onr_v1_111_social-engineering-de-945c9e3250454950.webp",
-        "sha256": "945c9e32504549500fe50389b73c0ceb0c8986c6e148ac72c4a0bf52d91a62c6",
+        "file": "generated-runner-preps/onr_v1_111_social-engineering-de-58f5533e82d31dd4.webp",
+        "sha256": "58f5533e82d31dd4c4f40a42a17b5e691fc1dd30390a899ae7b73a44f87a0364",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1679,11 +1679,11 @@
           "limit": 977,
           "lineCount": 6
         },
-        "byteSize": 461242
+        "byteSize": 644078
       },
       "en": {
-        "file": "generated-runner-preps/onr_v1_111_social-engineering-en-67342f45f0555d05.webp",
-        "sha256": "67342f45f0555d05919c2971a8a245fb1d3a6723458f9d1b748f26267e70dd7f",
+        "file": "generated-runner-preps/onr_v1_111_social-engineering-en-ed1b90eb76ea8d54.webp",
+        "sha256": "ed1b90eb76ea8d54629e2a9cc1494a892653dbb9e2906bdf5ad3a20ebff3c3e4",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1692,12 +1692,12 @@
           "limit": 977,
           "lineCount": 6
         },
-        "byteSize": 460206
+        "byteSize": 644642
       },
       "fr": {
-        "file": "generated-runner-preps/onr_v1_111_social-engineering-fr-7605ea15a49a8df4.webp",
-        "sha256": "7605ea15a49a8df4faf8168ef79c8e8bda50e5dabfd76efdf7e74a512e29c953",
-        "byteSize": 451826
+        "file": "generated-runner-preps/onr_v1_111_social-engineering-fr-7c9c147b7385db70.webp",
+        "sha256": "7c9c147b7385db70b6da5d5d32f475b59f2b9525f031e869d04fa8846da9ad26",
+        "byteSize": 642386
       }
     },
     {
@@ -1799,7 +1799,7 @@
       "printingId": "onr_v1_114_temple-microcode-outlet",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "114",
-      "printedSpecSHA256": "de13fa080e3ed5bc8d98774ca2eb7d9f592569f1e5621dd3dd0388c0cae2b99d",
+      "printedSpecSHA256": "32212eea683234c89da62614e976ab1276864531a99b6a4ea5e525968c574979",
       "title": {
         "de": "Temple-Microcode-Verkauf",
         "en": "Temple Microcode Outlet",
@@ -1807,11 +1807,11 @@
       },
       "artwork": {
         "file": "art/onr_v1_114_temple-microcode-outlet.png",
-        "sha256": "1201f13c38abd57ec77113e75b36bc1a527a5639a3f18a73f743b6979ffd20a4"
+        "sha256": "f49934f22fb24e6e249647bc962f187e43f9deb1529b7b710b312b16bfddc1da"
       },
       "de": {
-        "file": "generated-runner-preps/onr_v1_114_temple-microcode-outlet-de-ba492f227c2a44df.webp",
-        "sha256": "ba492f227c2a44dfbf245a3fd9eb1df5050be4e65773b880da119313f4d46545",
+        "file": "generated-runner-preps/onr_v1_114_temple-microcode-outlet-de-84929581766efcbe.webp",
+        "sha256": "84929581766efcbe48f47d33e9739c463ddadf8d28701e080df2a257484dadf4",
         "layout": {
           "ruleFont": 36,
           "titleFont": 46,
@@ -1820,11 +1820,11 @@
           "limit": 977,
           "lineCount": 5
         },
-        "byteSize": 557048
+        "byteSize": 482648
       },
       "en": {
-        "file": "generated-runner-preps/onr_v1_114_temple-microcode-outlet-en-c0993ea32731a842.webp",
-        "sha256": "c0993ea32731a84278dc8bf37876a7f986138e533b0e608d59aebc1c0f20dea7",
+        "file": "generated-runner-preps/onr_v1_114_temple-microcode-outlet-en-e81e034811589696.webp",
+        "sha256": "e81e034811589696144f4d45a1e9180766227ed662c355c66380b3ddee5d342f",
         "layout": {
           "ruleFont": 36,
           "titleFont": 50,
@@ -1833,12 +1833,12 @@
           "limit": 977,
           "lineCount": 4
         },
-        "byteSize": 558174
+        "byteSize": 482952
       },
       "fr": {
-        "file": "generated-runner-preps/onr_v1_114_temple-microcode-outlet-fr-e7804a6aa308af0a.webp",
-        "sha256": "e7804a6aa308af0a550f52fbadc568aafec006ad77fcfa14eadafc5527a48a43",
-        "byteSize": 535170
+        "file": "generated-runner-preps/onr_v1_114_temple-microcode-outlet-fr-c87a42589812d9a4.webp",
+        "sha256": "c87a42589812d9a4fc42da2bf5bf11bc3de3d741287bdf82ffd6abebfb7e99a1",
+        "byteSize": 478172
       }
     },
     {

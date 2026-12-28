@@ -368,6 +368,18 @@ Im Netz dürfen Größenverhältnisse, Körper und Raum der eigenen Logik eines
 Programms folgen. Schwarzer Humor und groteske Übertreibung gehören ebenso
 zur Welt wie nüchterner Arbeitsalltag und Bedrohung.
 
+- **Namensbedeutung vor dem Entwurf.** Lies den Originaltitel zusammen mit
+  Kartentyp, Untertypen, Regeltext und vorhandenem Stimmungstext. Prüfe bei
+  Mehrdeutigkeit die Spielwelt, damaligen Sprachgebrauch, Fachbegriffe,
+  Eigennamen und Wortspiele anhand der verfügbaren Quellen. Halte im
+  Bildauftrag kurz fest, was der Name hier bedeutet und woran man das im
+  Motiv erkennt. Trenne belegte Bedeutung von eigener Deutung. Bleibt die
+  Herkunft offen, orientiere dich an der belegten Funktion der Karte.
+  Bei mehreren Lesarten hat die Bedeutung in der Spielwelt Vorrang.
+  Eine wörtliche Bildidee kann sie als Wortspiel verdeutlichen. Bei
+  „Underworld Mole“ etwa verrät erst das Abhören eines Gesprächs, was der
+  Maulwurf in der Unterwelt macht. Prüfe vor dem Rendern, ob der Bildwitz
+  auch mit dem übersetzten Titel verständlich bleibt.
 - **Bildidee.** Entscheide, was beim ersten Blick auf die kleine Karte
   hängen bleibt. Ein Gesicht, eine Geste, ein Gegenstand, eine erzählte
   Situation oder eine abstrakte Form können die Idee tragen. Eine visuelle
@@ -464,6 +476,23 @@ Details brauchen ausreichend lokale Helligkeit und Kontrast, damit der
 Zusammenhang mit dem Kartennamen auch in kleiner Spielanzeige erkennbar ist.
 Die Prüfung erfolgt am vollständigen Rohbild und mit aufgelegtem Rahmen
 und gesetztem Titel in DE/EN.
+
+**Konturen und Blickfang in Spielgröße.** Decke den Titel der gesetzten
+Karte ab und betrachte sie ohne Zoom in der kleinen Spielanzeige. Was
+siehst du zuerst? Lässt sich die prägende Form oder Handlung auf einen
+Blick beschreiben? Bei abstrakten Bildern zählt etwa der Bruch einer
+Linie oder der Wechsel eines Musters. Der genaue Kartenname darf ein
+Rätsel bleiben.
+
+Prüfe die Kanten dort, wo sie die Bildidee tragen. Bei einem Pfandleiher
+müssen sich etwa Auge und Lupenrand auch im Schatten voneinander abheben.
+Verschmelzen sie mit ihrer Umgebung, trenne die Flächen durch einen
+helleren oder dunkleren Hintergrund, eine klare Kante oder mehr freien Raum.
+Nimm konkurrierende Details zurück. Ein milchiger Schleier, gleichförmige
+Schraffur oder weiche Übergänge über das ganze Bild können den Blickfang
+auch bei kräftigen Farben verdecken. Prüfe den geänderten Ausschnitt erneut
+in Spielgröße. Weiche Malerei, tiefe Schatten und zurückhaltende Farben
+bleiben möglich, solange die entscheidenden Formen lesbar sind.
 
 Für den Bildauftrag zählt die **sichtbare Handlung**. Benenne konkret,
 welche Teile im Fenster zusammenbleiben müssen, etwa Auge und Suchstrahl,

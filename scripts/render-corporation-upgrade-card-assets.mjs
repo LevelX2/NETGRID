@@ -157,6 +157,7 @@ for (const card of catalog) {
   sources.set(record.cardId, {
     presentation: {
       id: `${card.printingId}-en`,
+      artFit: german.artGeneration.artFit,
       title: card.title,
       rulesText: card.text,
       flavorText,

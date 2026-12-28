@@ -10,16 +10,20 @@ export const cardSpec = {
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
+    flavorText: "“I dialed the wrong number.\nPlease don’t transfer me back.”",
     rulesText:
       "Make a run on HQ.\nIf successful, instead of accessing cards from HQ, treat the run as a successful run on R&D.",
     localizations: {
       fr: {
         title: "Accès LDL privé",
+        flavorText: "« Faux numéro.\nNe me repassez surtout pas le standard. »",
         rulesText:
           "Effectuez un piratage sur le HQ.\nS’il réussit, n’accédez à aucune carte du HQ. Traitez plutôt ce piratage comme un piratage réussi sur la R&D.",
       },
       de: {
         title: "Privater LDL-Zugang",
+        flavorText:
+          "„Ich hab mich verwählt.\nBitte stellen Sie mich nicht zurück.“",
         rulesText:
           "Führe einen Run auf HQ durch.\nGreife bei einem erfolgreichen Run nicht auf Karten von HQ zu; behandle den Run stattdessen als erfolgreichen Run auf F&E.",
       },

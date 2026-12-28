@@ -10,15 +10,18 @@ export const cardSpec = {
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
+    flavorText: "“Do I get to keep the chair?”",
     rulesText: "Difficulty of Gray Ops agendas is reduced by 1.",
     localizations: {
       fr: {
         title: "Exfiltration de cadres",
+        flavorText: "« Je peux garder le fauteuil ? »",
         rulesText:
           "La difficulté des Agendas de type Opération grise est réduite de 1.",
       },
       de: {
         title: "Führungskräfte-Extraktion",
+        flavorText: "„Den Stuhl darf ich behalten?“",
         rulesText:
           "Der Entwicklungsbedarf von Agenden mit dem Untertyp Graue Operation ist um 1 reduziert.",
       },

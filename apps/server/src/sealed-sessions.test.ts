@@ -227,6 +227,18 @@ describe("Sealed S2 server", () => {
       expect(a.deck.validationStatus).toBe("valid");
       expect(b.deck.validationStatus).toBe("valid");
       expect((await library.list(f.a)).quota.used).toBe(50);
+      // Actual saved Sealed draft copying uses the normal personal create path.
+      await expect(library.create(f.a, a.deck)).rejects.toMatchObject({
+        code: "account_deck_limit_reached",
+      });
+      expect(service.get(f.a, view.sessionId).drafts).toEqual(view.drafts);
+      const existing = (await library.list(f.a)).decks[0]!;
+      await library.delete(f.a, existing.cloudDeckId);
+      const copy = await library.create(f.a, a.deck);
+      expect(copy.deck.cards).toEqual(a.deck.cards);
+      expect(copy.deck.name).toBe(a.deck.name);
+      expect((await library.list(f.a)).quota.used).toBe(50);
+      expect(service.get(f.a, view.sessionId).drafts).toEqual(view.drafts);
       expect(() =>
         service.createDraft(f.a, view.sessionId, {
           name: "wrong side",
@@ -724,9 +736,21 @@ describe("Sealed S5 persistent build clocks and round snapshots", () => {
       expect(() =>
         service.updateBuild(f.a, id, { action: "extend", minutes: 15 }),
       ).toThrow("sealed_registration_locked");
-      expect(
-        service.updateBuild(f.a, id, { action: "cancel" }).build?.state,
-      ).toBe("building");
+      const requested = service.updateBuild(f.a, id, { action: "cancel" });
+      expect(requested.build).toMatchObject({
+        state: "building",
+        ownCancelRequested: true,
+      });
+      expect(requested.build?.opponentCancelRequested).toBeUndefined();
+      const peer = service.get(f.b, id);
+      expect(peer.build).toMatchObject({
+        state: "building",
+        opponentCancelRequested: true,
+      });
+      expect(peer.build?.ownCancelRequested).toBeUndefined();
+      expect(peer.build?.deadlineAt).toBe(requested.build?.deadlineAt);
+      expect(service.list(f.a)).toHaveLength(1);
+      expect(service.list(f.b)).toHaveLength(1);
       const cancelled = service.updateBuild(f.b, id, { action: "cancel" });
       expect(cancelled.build).toMatchObject({
         state: "cancelled",

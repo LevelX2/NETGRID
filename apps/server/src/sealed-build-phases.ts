@@ -1,7 +1,10 @@
+import { isCorpAiVariant } from "@netgrid/shared";
 import type { DatabaseSync } from "node:sqlite";
 import type {
   DeckSide,
   SealedBuildSettings,
+  SealedBuildSettingsRequest,
+  SealedPlaySettings,
   SealedRegistrationView,
   DeckSnapshot,
 } from "@netgrid/decks";
@@ -52,8 +55,74 @@ export const LEGACY_SEALED_BUILD_SETTINGS: SealedBuildSettings = {
   allowFallback: false,
   matchFormat: "rules_match",
 };
+/** Canonicalize only legal, explicit choices before fingerprinting the proposal. */
+export function normalizeSealedPlaySettings(
+  play: SealedPlaySettings,
+): SealedPlaySettings {
+  const invalid = () => {
+    throw Error("sealed_request_invalid");
+  };
+  if (
+    !play ||
+    typeof play !== "object" ||
+    Array.isArray(play) ||
+    Object.keys(play).some(
+      (k) =>
+        ![
+          "traceRulesProfile",
+          "playerClock",
+          "corpAiVariant",
+          "aiTraceMode",
+        ].includes(k),
+    ) ||
+    !["modern_open", "classic_blind", "classic_blind_corp_ties"].includes(
+      play.traceRulesProfile,
+    ) ||
+    (play.corpAiVariant !== undefined &&
+      !isCorpAiVariant(play.corpAiVariant)) ||
+    (play.aiTraceMode !== undefined &&
+      !["off", "detailed"].includes(play.aiTraceMode))
+  )
+    return invalid();
+  const clock = play.playerClock;
+  if (!clock || typeof clock !== "object" || Array.isArray(clock))
+    return invalid();
+  if (clock.mode === "none") {
+    if (Object.keys(clock).some((k) => k !== "mode")) return invalid();
+  } else if (
+    clock.mode !== "player_clock" ||
+    Object.keys(clock).some(
+      (k) =>
+        !["mode", "startingTimeMs", "gracePeriodMs", "graceReset"].includes(k),
+    ) ||
+    ![5, 10, 15, 20, 30, 45]
+      .map((n) => n * 60_000)
+      .includes(clock.startingTimeMs) ||
+    ![0, 5, 10, 15, 30].map((n) => n * 1000).includes(clock.gracePeriodMs) ||
+    !["action", "player_change"].includes(clock.graceReset)
+  )
+    return invalid();
+  return {
+    traceRulesProfile: play.traceRulesProfile,
+    playerClock:
+      clock.mode === "none"
+        ? { mode: "none" }
+        : {
+            mode: "player_clock",
+            startingTimeMs: clock.startingTimeMs,
+            gracePeriodMs: clock.gracePeriodMs,
+            graceReset: clock.graceReset,
+          },
+    ...(play.corpAiVariant !== undefined
+      ? { corpAiVariant: play.corpAiVariant }
+      : {}),
+    ...(play.aiTraceMode !== undefined
+      ? { aiTraceMode: play.aiTraceMode }
+      : {}),
+  };
+}
 export function normalizeSealedBuildSettings(
-  settings: SealedBuildSettings,
+  settings: SealedBuildSettingsRequest,
 ): SealedBuildSettings {
   if (
     !settings ||
@@ -62,6 +131,7 @@ export function normalizeSealedBuildSettings(
     Object.keys(settings).some(
       (k) =>
         ![
+          "play",
           "timing",
           "initialMinutes",
           "deckChange",
@@ -72,10 +142,25 @@ export function normalizeSealedBuildSettings(
         ].includes(k),
     ) ||
     !["sync", "async"].includes(settings.timing) ||
-    ![15, 30, 45, 60, 90].includes(settings.initialMinutes) ||
-    ![5, 10, 15].includes(settings.betweenMinutes) ||
+    (!(
+      settings.play &&
+      settings.timing === "async" &&
+      settings.initialMinutes === undefined
+    ) &&
+      ![15, 30, 45, 60, 90].includes(settings.initialMinutes ?? -1)) ||
+    (!(
+      settings.play &&
+      (settings.timing === "async" || !settings.deckChange) &&
+      settings.betweenMinutes === undefined
+    ) &&
+      ![5, 10, 15].includes(settings.betweenMinutes ?? -1)) ||
     typeof settings.deckChange !== "boolean" ||
-    typeof settings.allowFallback !== "boolean" ||
+    (!(
+      settings.play &&
+      (settings.timing === "async" || !settings.deckChange) &&
+      settings.allowFallback === undefined
+    ) &&
+      typeof settings.allowFallback !== "boolean") ||
     !["rules_match", "two_game_side_swap", "fixed_pairing_repeat"].includes(
       settings.matchFormat,
     ) ||
@@ -86,11 +171,23 @@ export function normalizeSealedBuildSettings(
   )
     throw Error("sealed_request_invalid");
   return {
+    ...(settings.play !== undefined
+      ? { play: normalizeSealedPlaySettings(settings.play) }
+      : {}),
     timing: settings.timing,
-    initialMinutes: settings.initialMinutes,
+    initialMinutes:
+      settings.play && settings.timing === "async"
+        ? 30
+        : settings.initialMinutes!,
     deckChange: settings.deckChange,
-    betweenMinutes: settings.betweenMinutes,
-    allowFallback: settings.allowFallback,
+    betweenMinutes:
+      settings.play && (settings.timing === "async" || !settings.deckChange)
+        ? 10
+        : settings.betweenMinutes!,
+    allowFallback:
+      settings.play && (settings.timing === "async" || !settings.deckChange)
+        ? false
+        : settings.allowFallback!,
     matchFormat: settings.matchFormat,
     ...(settings.matchFormat !== "rules_match"
       ? { gamesPlanned: settings.gamesPlanned ?? 2 }

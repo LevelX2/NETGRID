@@ -127,23 +127,34 @@ describe("Sealed preparation UI", () => {
             swap={false}
             format="unlimited"
             onOpen={vi.fn()}
+            configuration={
+              <span data-testid="existing-side-rules">Side &amp; rules</span>
+            }
           />
         </IntlProvider>,
       );
       expect(html).toContain(total);
+      expect(html).toContain('data-testid="existing-side-rules"');
       expect(html).toContain(word);
       expect(html).toContain(messages.Sealed.preview);
       expect(html).toContain('data-testid="sealed-booster-classic"');
       expect(html.match(/class="sealedPack"/g)).toHaveLength(6);
       expect(html.match(/class="sealedStepper"/g)).toHaveLength(6);
-      expect(html).toContain('class="sealedInviteEntry"');
+      expect(html).not.toContain('class="sealedInviteEntry"');
+      expect(html).toMatch(
+        /<button(?=[^>]*data-testid="sealed-entry-new")(?=[^>]*aria-pressed="true")/,
+      );
+      expect(html).toContain(messages.Sealed.entryInvite);
+      expect(html).toContain(messages.Sealed.entryResume);
+      expect(html).not.toContain('data-testid="sealed-invitation-code"');
       expect(html).toMatch(
         /<button(?=[^>]*data-testid="sealed-opponent-solo")(?=[^>]*aria-pressed="true")/,
       );
       expect(html).toMatch(
         /<button(?=[^>]*data-testid="sealed-fixed")(?=[^>]*aria-pressed="true")/,
       );
-      expect(html).toContain('value="30" selected=""');
+      expect(html).toContain('value="async" selected=""');
+      expect(html).toContain('value="none" selected=""');
       expect(html).not.toContain(
         'class="matchStartSection sealedMatchSection"',
       );
@@ -386,7 +397,8 @@ it("does not render a pool or editor before the authoritative synchronous start,
     },
   });
   expect(fixed).toContain(en.Sealed.fixedDecks);
-  expect(fixed).toContain(en.Sealed.postponeSeries);
+  expect(fixed).toContain(en.Sealed.soloPostponeSeries);
+  expect(fixed).not.toContain(en.Sealed.postponeSeries);
   expect(fixed).not.toContain(en.Decks.editor.newCorpDeck);
   expect(fixed).not.toContain("OwnAgendaExample");
 });
@@ -449,7 +461,9 @@ describe("S6 one registration and adjacent own-deck feedback", () => {
         poolVisible: true,
         ownReady: frozen,
         ownStarted: true,
-        selectedDrafts: [],
+        selectedDrafts: frozen
+          ? [{ side, draftId: "private-draft", draftVersion: 1 }]
+          : [],
       },
     };
   }
@@ -511,7 +525,9 @@ describe("S6 one registration and adjacent own-deck feedback", () => {
       expect(frozen).toMatch(
         /<button(?=[^>]*data-testid="sealed-register")(?=[^>]*disabled="")[^>]*>/,
       );
-      expect(frozen).toContain("Registered: Private deck, version 1");
+      expect(frozen.match(/Registered: Private deck, version 1/g)).toHaveLength(1);
+      expect(frozen).not.toContain("Selected deadline draft");
+      expect(frozen).not.toContain('class="matchStartSection sealedMatchSection"');
       expect(frozen).toMatch(
         /data-testid="sealed-controls-toggle"[^>]*aria-expanded="true"/,
       );

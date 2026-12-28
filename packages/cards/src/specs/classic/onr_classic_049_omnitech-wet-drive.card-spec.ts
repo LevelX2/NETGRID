@@ -10,16 +10,22 @@ export const cardSpec = {
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
+    flavorText:
+      "“He never forgets a thing.\nHe just meets me for the first time every day.”",
     rulesText:
       "Your base MU is equal to the number of cards in your hand instead of 4.",
     localizations: {
       fr: {
         title: "Mémoire humide Omnitech",
+        flavorText:
+          "« Il n’oublie rien.\nIl fait ma connaissance chaque matin. »",
         rulesText:
           "Vos MU de base correspondent au nombre de cartes dans votre main, au lieu de 4.",
       },
       de: {
         title: "Omnitech-Nassspeicher",
+        flavorText:
+          "„Er vergisst nichts.\nEr erkennt mich bloß jeden Morgen neu.“",
         rulesText:
           "Deine Basis-MU entsprechen deiner Handkartenanzahl statt 4.",
       },

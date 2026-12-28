@@ -112,6 +112,7 @@ try {
       page,
       {
         id: card.printingId,
+        artFit: card.artGeneration.artFit,
         title: card.localizedTitle,
         rulesText: card.localizedRulesText,
         flavorText: card.localizedFlavorText,

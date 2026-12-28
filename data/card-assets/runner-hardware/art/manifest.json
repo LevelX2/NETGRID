@@ -755,14 +755,14 @@
         "en": "Omnitech Wet Drive"
       },
       "file": "onr_classic_049_omnitech-wet-drive.png",
-      "artPrompt": "Single borderless original artwork for a mid-1990s speculative cyberpunk card. Landscape wide 16:9. The sides can bleed away. The top strip is part of the picture but has no crucial detail. No letters, no readable type, no branding or numbers, no captions or card frame. Absolutely no painterly fantasy game look, no modern UI, no neon city. 1993 experimental mixed-media science fiction cover fragment on yellow-grey tracing paper. Severe cropped profile of an exhausted woman leaning low to the left, eyes closed, her hair floating in water. Inside her temple, a delicate technical etching of a pearly nautilus shell doubles as a disk platter. Spirals of small sockets, ghosted repeated contour, soft stain like a tidal waterline crosses the cheek. Fragmented pieces of monochrome photographic skin, medical engraving, fine violet ballpoint and a single translucent wash of oxidized copper. Quiet uneasy poetry. Eye and spiral adjacent, low. No glossy effects, no interface or pipes.",
-      "scene": "1993 experimental mixed-media science fiction cover fragment on yellow-grey tracing paper. Severe cropped profile of an exhausted woman leaning low to the left, eyes closed, her hair floating in water. Inside her temple, a delicate technical etching of a pearly nautilus shell doubles as a disk platter. Spirals of small sockets, ghosted repeated contour, soft stain like a tidal waterline crosses the cheek. Fragmented pieces of monochrome photographic skin, medical engraving, fine violet ballpoint and a single translucent wash of oxidized copper. Quiet uneasy poetry. Eye and spiral adjacent, low. No glossy effects, no interface or pipes.",
+      "artPrompt": "Original commissioned illustration, standalone full bleed horizontal 16:9 art for a 1996 cyberpunk strategy card. Pure image, no text, letters, labels with writing, UI, logos, signatures, symbols for the game, borders or card frame. Compose for the visible runner window: entire crucial motif and the action between x=22-78%, y=30-83%, edge areas expendable, especially lower right. Continue the same interesting environment naturally behind the upper quarter where a title will later cover the art, no band or artificial separation. Distinct bold silhouettes and clean high local contrast at a tiny size. No fog, milkiness, muddy low-contrast textures or modern cinematic effects. Omnitech Wet Drive. Bold scientific visual pun in 1980s editorial airbrush. A single vivid orange goldfish, seen in profile inside a transparent rectangular electronic memory cartridge filled with deep ultramarine blue water. A neat comb of fat gold electrical contacts along the bottom of the cartridge, its glass sides distort the eye, one line of white bubbles. Close up at a strong diagonal, mint green lab tiles behind, cobalt shadow. Place the whole fish and main contact bars in the central square. Utterly convincing chunky retro tech. Saturated clean flat edges, fully painted.",
+      "scene": "Ein Goldfisch schwimmt im durchsichtigen Speichermodul. Die Kontaktleiste darunter macht aus dem Aquarium ein Bauteil.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2026-12-28"
       },
-      "sha256": "805a51e97ad5e5604739517675d8f3b4a89abe5da2d7d06a9bc071cb58f482be",
+      "sha256": "72e58dfeb12031a0bd6b4c998265b808fd7e5ec98fcd8043663281d9ba51ee96",
       "width": 1672,
       "height": 941
     },

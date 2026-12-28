@@ -8,6 +8,15 @@ import {
   DeckLibraryCard,
   DeckTableLibraryCard,
 } from "./DeckBuilderCards";
+import {
+  DeckWorkspaceSelection,
+  DeckWorkspaceNavigation,
+  sealedNavigationSessions,
+} from "./DeckWorkspaceNavigation";
+import { sealedEmptyDraftName } from "./sealed-empty-draft-name";
+import { sealedCopyErrorKey } from "./sealed-editor-feedback";
+import { AccountClientError } from "../account/account-client";
+import { SealedBuildControls } from "../match-start/SealedBuildControls";
 import { SealedEditorStatus } from "./SealedEditorStatus";
 import { SealedPlayControls } from "../match-start/SealedPlayControls";
 import type { EditableDeck } from "./deck-table-model";
@@ -138,7 +147,10 @@ describe("Sealed visible editor context, quantity and origin", () => {
         build: { ...view.build!, poolVisible: false, state: "waiting" },
       }),
     );
-    expect(html).not.toContain("abcdef12");
+    // The participant's own encounter identifier is already known; only the
+    // private pool/draft contents remain hidden until authoritative start.
+    expect(html).toContain("abcdef12");
+    expect(html).not.toContain("pool&quot;,0]");
     expect(html).not.toContain(draft.name);
     expect(html).not.toContain("2 / 45 cards");
     expect(html).not.toContain('data-testid="sealed-build-remaining"');
@@ -174,6 +186,227 @@ describe("Sealed visible editor context, quantity and origin", () => {
     ).toContain("Game 2 of 3");
   });
 
+  it.each([
+    ["de", de, "Korp · Sealed · 27.12.26 · abcdef12"],
+    ["en", en, "Corp · Sealed · 12/27/26 · abcdef12"],
+    ["fr", fr, "Corpo · Sealed · 27/12/26 · abcdef12"],
+  ] as const)(
+    "names new empty drafts and distinguishes the real saved context in %s",
+    (locale, messages, expected) => {
+      const empty = { ...view, drafts: [] };
+      expect(
+        sealedEmptyDraftName(empty, "corp", messages.Sealed.corp, locale),
+      ).toBe(expected);
+      const named = {
+        ...view,
+        drafts: [
+          { ...view.drafts[0]!, deck: { ...draft, name: "Manual name" } },
+        ],
+      };
+      const proposed = sealedEmptyDraftName(
+        named,
+        "corp",
+        messages.Sealed.corp,
+        locale,
+      );
+      expect(proposed).toBe(expected + " · 2");
+      expect(named.drafts[0]?.deck.name).toBe("Manual name");
+      expect(
+        sealedEmptyDraftName(
+          {
+            ...named,
+            drafts: [
+              ...named.drafts,
+              {
+                ...named.drafts[0]!,
+                draftId: "other",
+                deck: { ...draft, name: expected + " · 3" },
+              },
+            ],
+          },
+          "corp",
+          messages.Sealed.corp,
+          locale,
+        ),
+      ).toBe(expected + " · 4");
+      const runner = sealedEmptyDraftName(
+        named,
+        "runner",
+        messages.Sealed.runner,
+        locale,
+      );
+      expect(runner).toContain(messages.Sealed.runner + " · Sealed");
+      expect(runner.endsWith("abcdef12")).toBe(true);
+      const html = render(
+        <SealedEditorStatus
+          view={view}
+          selected={{ ...draft, side: "runner" }}
+          cardDetailsById={{}}
+          draftDirty
+          mode="review"
+        />,
+        locale,
+        messages,
+      );
+      expect(html).toContain(messages.Sealed.statusEditingSide);
+      expect(html).toContain(
+        messages.Sealed.initialSideLabel.replace(
+          "{side}",
+          messages.Sealed.corp,
+        ),
+      );
+      expect(html).toContain(messages.Sealed.statusUnsavedDraft);
+      const saved = render(status(view), locale, messages);
+      expect(saved).toContain(messages.Sealed.statusSavedDraft);
+    },
+  );
+  it.each([1, 2])(
+    "renders exactly the %i real available preparations and placeholder only from personal workspace",
+    (count) => {
+      const other = {
+        ...view,
+        sessionId: "other-1234abcd",
+        initialSide: "runner" as const,
+      };
+      const records = count === 1 ? [view] : [view, other];
+      const closed = {
+        ...view,
+        sessionId: "closed",
+        build: { ...view.build!, state: "cancelled" as const },
+      };
+      const sessions = sealedNavigationSessions([...records, closed], view);
+      expect(sessions.map((s) => s.sessionId)).toEqual(
+        records.map((s) => s.sessionId),
+      );
+      const active = render(
+        <DeckWorkspaceSelection
+          sessions={sessions}
+          currentId={view.sessionId}
+          disabled={false}
+          onOpen={vi.fn()}
+        />,
+      );
+      expect(active).not.toContain(en.Sealed.choosePreparation);
+      expect(active.match(/<option /g)).toHaveLength(count);
+      expect(active).toContain('aria-current="page"');
+      const personal = render(
+        <DeckWorkspaceSelection
+          sessions={sessions}
+          disabled={false}
+          onOpen={vi.fn()}
+        />,
+      );
+      expect(personal).toContain(en.Sealed.choosePreparation);
+      expect(personal.match(/<option /g)).toHaveLength(count + 1);
+      expect(sealedNavigationSessions([closed], closed)).toEqual([]);
+      const nav = render(
+        <DeckWorkspaceNavigation
+          accountId="synthetic"
+          current={view}
+          onOpen={vi.fn()}
+          onPersonal={vi.fn()}
+          onPreparation={vi.fn()}
+        />,
+      );
+      expect(nav).toContain(en.Sealed.returnToPreparation);
+      expect(nav).toContain(en.Sealed.returnPreparationHelp);
+      expect(nav).not.toContain(en.AppShell.navigation.recent);
+    },
+  );
+  it("never resurrects a closed or absent encounter after a fresh successful list, preserving explicit destinations", () => {
+    const closed = {
+      ...view,
+      build: { ...view.build!, state: "cancelled" as const },
+    };
+    const consumed = { ...view, build: { ...view.build!, consumed: true } };
+    const other = { ...view, sessionId: "other-open" };
+    expect(sealedNavigationSessions([closed, other], view, true)).toEqual([
+      other,
+    ]);
+    expect(sealedNavigationSessions([consumed, other], view, true)).toEqual([
+      other,
+    ]);
+    expect(sealedNavigationSessions([other], view, true)).toEqual([other]);
+    // Pending, failed or never loaded list cannot prove closure.
+    expect(sealedNavigationSessions([other], view, false)).toEqual([
+      view,
+      other,
+    ]);
+    const unavailable = render(
+      <DeckWorkspaceSelection
+        currentId={view.sessionId}
+        sessions={[other]}
+        disabled={false}
+        onOpen={vi.fn()}
+      />,
+    );
+    expect(unavailable).toContain(en.Sealed.preparationUnavailableInList);
+    expect(unavailable).toContain(en.Sealed.openPreparation);
+    expect(unavailable).not.toContain("<select");
+    expect(unavailable).not.toContain(en.Sealed.choosePreparation);
+    expect(unavailable).not.toContain("abcdef12");
+    expect(
+      render(
+        <DeckWorkspaceSelection
+          currentId={view.sessionId}
+          sessions={[]}
+          disabled={false}
+          onOpen={vi.fn()}
+        />,
+      ),
+    ).toContain(en.Sealed.preparationUnavailableInList);
+  });
+  it.each([
+    ["de", de],
+    ["en", en],
+    ["fr", fr],
+  ] as const)(
+    "shows own and opposing cancel consent only in PvP and hides automatic Solo refresh (%s)",
+    (locale, messages) => {
+      const controls = (current: SealedSessionView) =>
+        render(
+          <SealedBuildControls
+            view={current}
+            busy={false}
+            onAction={vi.fn()}
+            onRefresh={vi.fn()}
+          />,
+          locale,
+          messages,
+        );
+      expect(controls(view)).not.toContain(messages.Sealed.refresh);
+      const own = {
+        ...view,
+        pvp: true as const,
+        build: { ...view.build!, ownCancelRequested: true },
+      };
+      expect(controls(own)).toContain(messages.Sealed.ownCancelRequested);
+      expect(controls(own)).toContain(messages.Sealed.refresh);
+      const other = {
+        ...view,
+        pvp: true as const,
+        build: { ...view.build!, opponentCancelRequested: true },
+      };
+      expect(controls(other)).toContain(messages.Sealed.peerCancelRequested);
+      expect(controls(other)).toContain(messages.Sealed.agreeCancel);
+      expect(controls(other)).not.toContain(messages.Sealed.ownCancelRequested);
+      expect(controls({ ...view, invitationPending: true })).toContain(
+        messages.Sealed.withdrawInvitation,
+      );
+    },
+  );
+  it("maps only the actual personal library limit to the Sealed copy-specific feedback", () => {
+    expect(
+      sealedCopyErrorKey(
+        new AccountClientError("account_deck_limit_reached", "", 409),
+      ),
+    ).toBe("copyLibraryFull");
+    expect(
+      sealedCopyErrorKey(
+        new AccountClientError("sealed_session_not_found", "", 404),
+      ),
+    ).toBe("requestFailed");
+  });
   it("keeps a compact pool count between real quantity controls and origin in card detail", () => {
     const list = render(
       <DeckLibraryCard

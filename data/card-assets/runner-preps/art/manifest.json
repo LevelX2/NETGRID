@@ -155,14 +155,15 @@
         "en": "Desperate Competitor"
       },
       "file": "onr_v1_083_desperate-competitor.png",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Hand-painted narrative realism on board. Small observed human details, strange light on skin, rubbed oil paint, crisp foreground, muted distance. No modern concept art. A panicked older woman in an expensive suit passing a golden token through a car window at a rival's parking lot. Face in rearview mirror, grey rain. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Original commissioned illustration, standalone full bleed horizontal 16:9 art for a 1996 cyberpunk strategy card. Pure image, no text, letters, labels with writing, UI, logos, signatures, symbols for the game, borders or card frame. Compose for the visible runner window: entire crucial motif and the action between x=22-78%, y=30-83%, edge areas expendable, especially lower right. Continue the same interesting environment naturally behind the upper quarter where a title will later cover the art, no band or artificial separation. Distinct bold silhouettes and clean high local contrast at a tiny size. No fog, milkiness, muddy low-contrast textures or modern cinematic effects. Desperate Competitor. Satirical 1990s advertising painterly caricature, with extreme foreshortening. Street level side view of two middle aged businessmen racing on a vermilion athletics track between skyscrapers. The second executive in electric blue suit is WAY too desperate and has suddenly dropped his black briefcase, diving headfirst horizontally with his enormous pointy NOSE just breaking the white finish tape across frame before the gray suited runner beside him. Frantic face in center, glasses flying off, tongue clenched, tie streaming behind, hands far back lost outside shot. Sharp detailed hand-painted colored-pencil accents over flat gouache forms, pale clear sky against intense blues and oranges, large graphic shapes. Exaggerate the stretched nose comically rather than anatomy of limbs.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2026-12-28"
       },
-      "scene": "A panicked older woman in an expensive suit passing a golden token through a car window at a rival's parking lot. Face in rearview mirror, grey rain.",
-      "sha256": "8ce99c14db58b16c2cd5d59cff7d264c6a26011b7e9bbf6fe9a32881758e70b8",
+      "scene": "Der Mann im blauen Anzug holt den entscheidenden Punkt mit einer Nasenlänge Vorsprung. Am Zielband ist das wörtlich zu nehmen.",
+      "artFit": "xMinYMid slice",
+      "sha256": "2145daf690822c462d4a771808afe57eb54e4e8270743d15f897ae51b7b2cae2",
       "width": 1672,
       "height": 941
     },
@@ -275,14 +276,14 @@
         "en": "Gideon’s Pawnshop"
       },
       "file": "onr_v1_089_gideons-pawnshop.png",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Low-key neo-noir lithograph with ink wash. Chiaroscuro, heavy velvet shadows and shafts of dull light, restraint and unease. A one-eyed pawnbroker's stained loupe reflects a surrendered cyberarm on green baize. Grimy shop in shadow, old shelves, blue-grey. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Original commissioned illustration, standalone full bleed horizontal 16:9 art for a 1996 cyberpunk strategy card. Pure image, no text, letters, labels with writing, UI, logos, signatures, symbols for the game, borders or card frame. Compose for the visible runner window: entire crucial motif and the action between x=22-78%, y=30-83%, edge areas expendable, especially lower right. Continue the same interesting environment naturally behind the upper quarter where a title will later cover the art, no band or artificial separation. Distinct bold silhouettes and clean high local contrast at a tiny size. No fog, milkiness, muddy low-contrast textures or modern cinematic effects. Gideon's Pawnshop. Aggressively graphic hand-inked European underground comic. Countertop viewpoint, diagonally receding fluorescent chartreuse wall of pawn shop shelves with silhouettes of old cameras and transistor radios. At upper center an elderly bald, whiskered appraiser in an oxblood vest squints over a jewelers' round flip-down magnifier attached to his glasses, magnifying one suspicious amber eye to grotesque size at y=44%. His other eye pinched shut. A single lifeless detachable bright chrome robot forearm lies palm down diagonally across the counter below his chin, cut clean at a black socket on left, complete articulated robot hand to right with five fingers together, shining black and white reflections. A single big blank scarlet pawn tag tied to the wrist dangles over the counter. No other hands visible. Comical greed, strong thick blacks, vivid orange skin shadows, tiny litho hatchmarks.\nRecompose this same exact original illustration for a tighter centered card crop. Keep landscape 16:9 full bleed. Preserve its character, linework, palette, materials and details. No lettering or labels, no border. Zoom out by 30 percent. The whole chromed arm must be shorter on the counter, between x=22% and x=76% with all mechanical fingers clearly visible on the right, no other hands. Keep his huge magnified eye at 40% height. Leave the top quarter to his bald crown, shelving and ceiling; extend the pawn shop environment to the edges.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2026-12-28"
       },
-      "scene": "A one-eyed pawnbroker's stained loupe reflects a surrendered cyberarm on green baize. Grimy shop in shadow, old shelves, blue-grey.",
-      "sha256": "fd82b2cc8b782bff49234ce0566f2abcb5c4cfbcfa831e5fcd95e4b96435795a",
+      "scene": "Die Lupe vergrößert ein einziges Auge. Darunter liegt die Chromhand mit rotem Preisschild. Was hat Gideon entdeckt, das so viel wert ist?",
+      "sha256": "035b1d5e547ffc50508b0c71dafd895cc16a393a8f5329caedad692d6741f87b",
       "width": 1672,
       "height": 941
     },
@@ -395,14 +396,14 @@
         "en": "Jack ’n’ Joe"
       },
       "file": "onr_v1_095_jack-n-joe.png",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Expressionist gouache and broken drybrush with gritty scumbles, extreme close perspective, coloured shadows, single hard edge at the point of action. White ceramic coffee mug and a heavy neural plug sit cheek by jowl in an overflowing saucer, steam wraps around a tired hand. Dawn ochre. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Original commissioned illustration, standalone full bleed horizontal 16:9 art for a 1996 cyberpunk strategy card. Pure image, no text, letters, labels with writing, UI, logos, signatures, symbols for the game, borders or card frame. Compose for the visible runner window: entire crucial motif and the action between x=22-78%, y=30-83%, edge areas expendable, especially lower right. Continue the same interesting environment naturally behind the upper quarter where a title will later cover the art, no band or artificial separation. Distinct bold silhouettes and clean high local contrast at a tiny size. No fog, milkiness, muddy low-contrast textures or modern cinematic effects. Jack 'n' Joe. Caffeine overload! A brilliant psychedelic vintage 1970s computer-art screen print. Extreme direct frontal closeup of a single wide awake human eye filling the image, razor black solid graphic eyelid contours, a startling bright cream sclera against electric blue facial topography curves, a radial orange iris. Three unmistakably separate jagged parallel signal streaks, one tangerine, one lemon, one white, burst from the pupil like a data surge diagonally towards the right edge. A tiny but clear flat white silhouette of a steaming coffee mug with a loop handle reflected within the black pupil, exactly at x=46% y=55%. Almost Op Art, retro hardware manual cover, very flat pure block spot color, confident thick shapes alternating with fine vector curves. Do not depict an extra eye or an entire face.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2026-12-28"
       },
-      "scene": "White ceramic coffee mug and a heavy neural plug sit cheek by jowl in an overflowing saucer, steam wraps around a tired hand. Dawn ochre.",
-      "sha256": "064e10718596f93ce7ff2a02144016a8f72079a109c22c3b2a2c051769a7e4ef",
+      "scene": "In der Pupille dampft eine Tasse. Drei Blitze stehen für die drei gezogenen Karten. Der Titel spielt mit „jack in“ fürs Einklinken ins Netz und „a cup of joe“ für eine Tasse Kaffee.",
+      "sha256": "9d98bd435014610295bf9161879f3057e6c9ec0280917cf0c496c74ca9de9dfa",
       "width": 1672,
       "height": 941
     },
@@ -615,14 +616,14 @@
         "en": "Private LDL Access"
       },
       "file": "onr_v1_106_private-ldl-access.png",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Low-key neo-noir lithograph with ink wash. Chiaroscuro, heavy velvet shadows and shafts of dull light, restraint and unease. A key in a tiny humming telecom switchbox beside a deserted first class sleeper berth. Reflected dark hills in the glass. Moon green. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Original commissioned illustration, standalone full bleed horizontal 16:9 art for a 1996 cyberpunk strategy card. Pure image, no text, letters, labels with writing, UI, logos, signatures, symbols for the game, borders or card frame. Compose for the visible runner window: entire crucial motif and the action between x=22-78%, y=30-83%, edge areas expendable, especially lower right. Continue the same interesting environment naturally behind the upper quarter where a title will later cover the art, no band or artificial separation. Distinct bold silhouettes and clean high local contrast at a tiny size. No fog, milkiness, muddy low-contrast textures or modern cinematic effects. Private LDL Access. A visual paradox in very clean, spare 1970s geometric silkscreen design. On a vivid orange plain, an upright, freestanding, OPEN, scarlet public telephone booth with a black old telephone handset hanging by its curly cord on the red left wall. Impossible interior: through the doorway stretches a very long icy cyan lit corporate data archive corridor with many repeating doors narrowing to a white vanishing point; a single tiny black runner silhouette is halfway down it walking away. Strong oblique perspective, frame the booth entirely between x=30 to 70%, door lintel y=26%. Long navy cast shadow. Brilliant hard color fields, cyan, navy, vermilion, paper texture.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2026-12-28"
       },
-      "scene": "A key in a tiny humming telecom switchbox beside a deserted first class sleeper berth. Reflected dark hills in the glass. Moon green.",
-      "sha256": "e990c4fb1587bbe187ec048c6fe30c3b644a0ae4cb0c51eb6efd93c751f9ea39",
+      "scene": "Hinter den Türen der roten Telefonzelle beginnt ein langer, kalter Korridor. Wer hier einwählt, landet ganz woanders.",
+      "sha256": "614a50d8b6c8416a50b1ac3ea8b1e3cfa2b7cb2bec0d4a440ccb5cb4814d5295",
       "width": 1672,
       "height": 941
     },
@@ -715,14 +716,14 @@
         "en": "Social Engineering"
       },
       "file": "onr_v1_111_social-engineering.png",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Hand-painted narrative realism on board. Small observed human details, strange light on skin, rubbed oil paint, crisp foreground, muted distance. No modern concept art. Inside a drab lift, a smiling imposter in a courier cap chatting to an executive with an identical pin, holding the lift for her. Mauve. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Original commissioned illustration, standalone full bleed horizontal 16:9 art for a 1996 cyberpunk strategy card. Pure image, no text, letters, labels with writing, UI, logos, signatures, symbols for the game, borders or card frame. Compose for the visible runner window: entire crucial motif and the action between x=22-78%, y=30-83%, edge areas expendable, especially lower right. Continue the same interesting environment naturally behind the upper quarter where a title will later cover the art, no band or artificial separation. Distinct bold silhouettes and clean high local contrast at a tiny size. No fog, milkiness, muddy low-contrast textures or modern cinematic effects. Social Engineering. Looking as if through a stolen spy photograph: tilted cinematic black and white photo collage with lurid lemon yellow silk screen. A well dressed grown female confidence trickster in dark cat-eye sunglasses in a train station, cropped at the mouth, with the whole smile and sunglasses just below top third; both dark lenses reflect bright gold coins. Right below her chin is a table with THREE INVERTED bright yellow cups in a row for a shell game, the middle one tilting a little to show a sliver of a gold coin. Printed photo textures. Strong cheeky grin. No hands, no text.\nRecompose this same exact original illustration for a tighter centered card crop. Keep landscape 16:9 full bleed. Preserve its character, linework, palette, materials and details. No lettering or labels, no border. Zoom back 25 percent so we see her entire coiffure with the sunglasses much lower, at y=37 percent, and the cups smaller with their lower edge still around y=87 percent. Top 25% of image should contain hair and railway station ceiling only. Preserve the coin reflections in both lenses and little coin under the tipped center cup. This is important: show the whole top of her head.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2026-12-28"
       },
-      "scene": "Inside a drab lift, a smiling imposter in a courier cap chatting to an executive with an identical pin, holding the lift for her. Mauve.",
-      "sha256": "c7408daece438d3b2dcde00fa2dbcb3d3c4dec568460a07c2cb81b2bc510c46a",
+      "scene": "Gelbe Becher locken den Blick auf den Tisch. Wer das Spiegelbild in der Brille bemerkt, ist beim Hütchenspiel schon einen Schritt weiter.",
+      "sha256": "90fe655d54d3ef302ecbff98ec7a8ec1832667e0b0018a9fb8022f947e959c90",
       "width": 1672,
       "height": 941
     },
@@ -775,14 +776,14 @@
         "en": "Temple Microcode Outlet"
       },
       "file": "onr_v1_114_temple-microcode-outlet.png",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Expressionist gouache and broken drybrush with gritty scumbles, extreme close perspective, coloured shadows, single hard edge at the point of action. Beneath a jungle of bundled wires, saffron robed street vendor presides over an altar of software tapes, ribbons and incense. Low warm light. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Original commissioned illustration, standalone full bleed horizontal 16:9 art for a 1996 cyberpunk strategy card. Pure image, no text, letters, labels with writing, UI, logos, signatures, symbols for the game, borders or card frame. Compose for the visible runner window: entire crucial motif and the action between x=22-78%, y=30-83%, edge areas expendable, especially lower right. Continue the same interesting environment naturally behind the upper quarter where a title will later cover the art, no band or artificial separation. Distinct bold silhouettes and clean high local contrast at a tiny size. No fog, milkiness, muddy low-contrast textures or modern cinematic effects. Temple Microcode Outlet. A clandestine software exchange BBS visualized as a strange virtual cathedral of stacked ceramic CPUs. An authentic primitive early 90s raytraced computer artwork with hard polygon shadows and fake reflections. From low on a converging aisle of purple printed circuit traces looking up to a deep violet nave with golden chip towers and arches. A single luminous hot chartreuse 3.5 inch floppy disk floating tilted like a sacred relic just above a squat obsidian altar. Make that disk large, graphic, legible and central at y=52%. A stark white cone of light from a small red surveillance camera mounted on one flanking pillar catches the disk in the act. Bold gold against grape purple, inky black. No people, fantasy mist or modern holograms.\nRecompose this same exact original illustration for a tighter centered card crop. Keep landscape 16:9 full bleed. Preserve its character, linework, palette, materials and details. No lettering or labels, no border. Move the small red surveillance camera down and left on the pillar to x=69% y=36% so its lens is clearly seen and the white wedge lights the disk. Show the top 25 percent as continuing arches and vaulted ceiling only. Keep the disk large with its whole outline below y=38%, tilted just above the altar.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2026-12-28"
       },
-      "scene": "Beneath a jungle of bundled wires, saffron robed street vendor presides over an altar of software tapes, ribbons and incense. Low warm light.",
-      "sha256": "1201f13c38abd57ec77113e75b36bc1a527a5639a3f18a73f743b6979ffd20a4",
+      "scene": "Die Säulen des Tempels bestehen aus Chips. Die einzelne Diskette schwebt im Licht einer Korp-Kamera. Damit bekommt das Vorzeigen des Programms einen eigenen Platz im Bild.",
+      "sha256": "f49934f22fb24e6e249647bc962f187e43f9deb1529b7b710b312b16bfddc1da",
       "width": 1672,
       "height": 941
     },

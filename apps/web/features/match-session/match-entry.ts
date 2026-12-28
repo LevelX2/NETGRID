@@ -423,18 +423,7 @@ export function matchEntry({
               : {}
             : view.pvp
               ? sealedPvpStartPayload(view, readyId!, displayName)
-              : sealedSoloStartPayload(
-                  view,
-                  corpBot,
-                  displayName,
-                  traceRulesProfile,
-                  {
-                    playerClockMode,
-                    playerClockMinutes,
-                    playerClockGraceSeconds,
-                    playerClockGraceReset,
-                  },
-                ),
+              : sealedSoloStartPayload(view, corpBot, displayName),
           accountSession.csrfToken,
         );
       } catch {

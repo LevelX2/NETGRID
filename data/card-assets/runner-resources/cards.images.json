@@ -2522,11 +2522,11 @@
       },
       "artwork": {
         "file": "art/onr_proteus_140_expendable-family-member.png",
-        "sha256": "dd82391025681eb3cf580f04c671a5b2ec8189c74ff6d59a9446b778b9543851"
+        "sha256": "2b79a6eb497c2611634cae3581b7dfd32940cdd3631af945eedae31e9a8d77f2"
       },
       "de": {
-        "file": "generated-runner-resources/onr_proteus_140_expendable-family-member-de-d94a536f186b90fa.webp",
-        "sha256": "d94a536f186b90fac4fa4c0398bc97ae6b689ebd3a52cb203ee3762556706bc4",
+        "file": "generated-runner-resources/onr_proteus_140_expendable-family-member-de-38d2b3a3fecbbe54.webp",
+        "sha256": "38d2b3a3fecbbe542267024e62bfa7ffb09927ad55cb059c3396ed45d04e2c39",
         "layout": {
           "ruleFont": 36,
           "titleFont": 48.5,
@@ -2535,11 +2535,11 @@
           "limit": 977,
           "lineCount": 1
         },
-        "byteSize": 507284
+        "byteSize": 544952
       },
       "en": {
-        "file": "generated-runner-resources/onr_proteus_140_expendable-family-member-en-b04383aeb58a4674.webp",
-        "sha256": "b04383aeb58a467444c9dd36df9cc6f77e2b55e8394b35d5296518f12f2fe559",
+        "file": "generated-runner-resources/onr_proteus_140_expendable-family-member-en-46c0e65190b3c3c6.webp",
+        "sha256": "46c0e65190b3c3c6461f29590a8be2d0909e85f3fb45b2ebe9e621a6abe07494",
         "layout": {
           "ruleFont": 36,
           "titleFont": 46,
@@ -2548,12 +2548,12 @@
           "limit": 977,
           "lineCount": 1
         },
-        "byteSize": 506200
+        "byteSize": 543310
       },
       "fr": {
-        "file": "generated-runner-resources/onr_proteus_140_expendable-family-member-fr-2f6dc2abf85071a5.webp",
-        "sha256": "2f6dc2abf85071a5d3f6a2c21776c2872264db3ad8795c960114d7445190ec63",
-        "byteSize": 506248
+        "file": "generated-runner-resources/onr_proteus_140_expendable-family-member-fr-4f3575511ab18781.webp",
+        "sha256": "4f3575511ab18781b5bc2aabd3765e55ec61aafc3cd93b9ce36988ca6f10a6d9",
+        "byteSize": 542762
       }
     },
     {

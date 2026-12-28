@@ -200,7 +200,8 @@ import {
 import { SealedSessionError, SealedSessionService } from "./sealed-sessions";
 import { EncounterStorageError, type EncounterStorageRecord } from "./encounter-storage";
 import { configureEncounterStorage, syncSealedEncounterPolicy } from "./encounter-match-integration";
-import { SealedOwnershipError, SealedValidationError, type SealedRecipe, type SealedDraftInput, type SealedBuildSettings, type SealedBuildAction } from "@netgrid/decks";
+import { normalizeSealedPlaySettings } from "./sealed-build-phases";
+import { SealedOwnershipError, SealedValidationError, type SealedRecipe, type SealedDraftInput, type SealedBuildSettingsRequest, type SealedBuildAction, DEFAULT_SEALED_PLAY_SETTINGS } from "@netgrid/decks";
 import {
   AccountMatchStartPreferenceService,
   AccountMatchStartPreferencesError,
@@ -4757,8 +4758,8 @@ async function routeHttp(
         if(body.initialSide!=="runner"&&body.initialSide!=="corp"&&body.initialSide!=="random")
           throw new SealedSessionError("sealed_request_invalid");
         const recipe=sealedRecipeFromBody(body.recipe);
-        if(id&&proposalRoute[2]==="accept") return sendJson(response,201,{session:sealedSessions.acceptPvp(owner,id,recipe,body.initialSide,body.buildSettings as SealedBuildSettings|undefined)});
-        if(!id&&typeof body.requestId==="string") return sendJson(response,201,{proposal:sealedSessions.proposePvp(owner,body.requestId,recipe,body.initialSide,body.buildSettings as SealedBuildSettings|undefined)});
+        if(id&&proposalRoute[2]==="accept") return sendJson(response,201,{session:sealedSessions.acceptPvp(owner,id,recipe,body.initialSide,body.buildSettings as SealedBuildSettingsRequest|undefined)});
+        if(!id&&typeof body.requestId==="string") return sendJson(response,201,{proposal:sealedSessions.proposePvp(owner,body.requestId,recipe,body.initialSide,body.buildSettings as SealedBuildSettingsRequest|undefined)});
       }
       return sendJson(response,404,{error:{code:"sealed_session_not_found"}});
     }
@@ -4955,13 +4956,16 @@ async function routeHttp(
             body.initialSide !== "random")
         )
           throw new SealedSessionError("sealed_request_invalid");
+        const build = body.buildSettings as SealedBuildSettingsRequest | undefined;
+        if (build?.play?.aiTraceMode === "detailed" && auth.account.role !== "admin")
+          throw new SealedSessionError("sealed_request_invalid");
         return sendJson(response, 201, {
           session: sealedSessions.create(
             owner,
             body.requestId,
             sealedRecipeFromBody(body.recipe),
             body.initialSide,
-            body.buildSettings as SealedBuildSettings|undefined,
+            body.buildSettings as SealedBuildSettingsRequest|undefined,
           ),
         });
       }
@@ -6830,11 +6834,35 @@ async function routeHttp(
           (requestedSettings.cardPool !== undefined && requestedSettings.cardPool !== prepared.matchCardPool) ||
           (requestedSettings.agendaPointsToWin !== undefined && requestedSettings.agendaPointsToWin !== 7))
           throw new SealedSessionError("sealed_request_invalid");
+        // A newly prepared encounter carries its own immutable options; legacy
+        // PvP preparations had the fixed modern/no-clock contract. Never trust
+        // one caller's unrelated settings as the agreement of both players.
+        const agreed = prepared.buildSettings.play ?? (body.playMode === "human_vs_human" ? DEFAULT_SEALED_PLAY_SETTINGS : undefined);
+        if (agreed) {
+          let requested;
+          try {
+            requested = normalizeSealedPlaySettings({
+              traceRulesProfile: (requestedSettings.traceRulesProfile === undefined ? agreed.traceRulesProfile : requestedSettings.traceRulesProfile) as typeof agreed.traceRulesProfile,
+              playerClock: (requestedSettings.playerClock === undefined ? agreed.playerClock : requestedSettings.playerClock) as typeof agreed.playerClock,
+            });
+          } catch { throw new SealedSessionError("sealed_request_invalid"); }
+          if (requested.traceRulesProfile !== agreed.traceRulesProfile ||
+            JSON.stringify(requested.playerClock) !== JSON.stringify(agreed.playerClock) ||
+            (body.corpAiVariant !== undefined && body.corpAiVariant !== agreed.corpAiVariant) ||
+            (body.aiTraceMode !== undefined && body.aiTraceMode !== (agreed.aiTraceMode ?? "off")) ||
+            (body.countdownSeconds !== undefined) ||
+            (agreed.aiTraceMode === "detailed" && sealedAuth?.account.role !== "admin"))
+            throw new SealedSessionError("sealed_request_invalid");
+          createInput.settings = {...createInput.settings, traceRulesProfile:agreed.traceRulesProfile, playerClock:agreed.playerClock};
+          if (agreed.corpAiVariant) createInput.corpAiVariant = agreed.corpAiVariant;
+          if (agreed.aiTraceMode === "detailed") createInput.aiTraceMode = "detailed";
+          else delete createInput.aiTraceMode;
+        }
         if(body.playMode==="human_vs_human") {
           if(!accountStatistics||!accountAuth||!sealedAuth)throw new SealedSessionError("sealed_request_invalid");
           const pvp=sealedSessions.preparePvpStart(owner,id);
           const ids=[pvp.ownerAccountId,pvp.guestAccountId].sort();
-          if(!ids.includes(owner)||body.corpAiVariant!==undefined||typeof body.readyId!=="string")
+          if(!ids.includes(owner)||body.corpAiVariant!==undefined||body.aiPacingMode!==undefined||body.runnerDifficulty!==undefined||body.corpDifficulty!==undefined||body.aiTraceMode!==undefined||typeof body.readyId!=="string")
             throw new SealedSessionError("sealed_request_invalid");
           // Release the single-account lock obtained by the generic route;
           // reacquire both in a stable order before consent/admission.
