@@ -1,3 +1,4 @@
+import { runnerAssessedCandidates } from "../../plans/runner-assessed-candidates";
 import { isBoundChoiceSource } from "@netgrid/shared";
 import {
   runnerInstalledCardLiquidationCandidate,
@@ -33,6 +34,9 @@ import {
   runnerFundingRouteCandidateIsMaterializable,
   runnerTurnLiquidityCandidateIsMaterializable,
 } from "../../plans/runner-funding-candidates";
+
+const routes = runnerAssessedCandidates(economyCandidates);
+
 export function createRunnerEconomyModule(): PlanModule {
   return {
     moduleId: "runner.economy",
@@ -169,7 +173,7 @@ export function createRunnerEconomyModule(): PlanModule {
         ) &&
         parentIsResidentAndMaterial &&
         supportContractValid &&
-        economyCandidates(context, need).length > 0;
+        routes.hasRoute(context, need);
       const result = assessment(
         instance,
         need.priorityClass,
@@ -236,7 +240,7 @@ export function createRunnerEconomyModule(): PlanModule {
         };
       }
       const need = economyState.need;
-      const candidates = economyCandidates(context, need);
+      const candidates = routes.materialize(context, need);
       return {
         step: {
           stepId: `${instance.instanceId}:fund:${need.needId}`,
