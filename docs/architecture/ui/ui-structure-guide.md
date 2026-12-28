@@ -275,13 +275,13 @@ Titel im Inhaltsfluss. Tooltip-Auslöser bleiben bedienbar. Setangaben,
 Instanz-/Lebenszyklusmarkierungen, ICE-Position und Run-/Ansichtsmarker behalten
 ihre eigenen semantischen Plätze.
 
-Die Kartenoption „Set-Symbole“ bietet Automatisch, Setfarbe, Raritätsfarbe und
-Ausblenden. „Automatisch“ zeigt im Sealed-Editor Raritätsfarben und sonst
-Setfarben. Diese Voreinstellung lässt sich jederzeit wiederherstellen. Eine gespeicherte ausdrückliche Wahl
-und das bisherige Ausblenden gelten nach Kontextwechsel und Neuladen weiter.
-Die Legende ordnet die sechs unveränderten Formen den lokalisierten Sets und
-die Raritätsfarben den lokalisierten Raritäten zu. Häufig ist Schwarz mit
-hellem Rand, Ungewöhnlich Silber, Selten Gold, Vital Violett; eine fehlende
+„Set-Symbole anzeigen“ schaltet die Symbole für alle Kartenansichten gemeinsam
+ein oder aus. Die gespeicherte Sichtbarkeit gilt auch im Replay. Die Form
+kennzeichnet das Set, die Farbe die Rarität. Die Legende zeigt jedes Set
+in allen vier Raritätsfarben. Das Symbol steht ohne Hintergrund auf dem
+Kartenmotiv. Eine schmale Kontrastlinie
+folgt seiner Form. Häufig ist Schwarz mit hellem Rand, Ungewöhnlich Silber,
+Selten Gold, Vital Violett. Eine fehlende
 Rarität bleibt neutral. Maßgeblich ist die konkrete Katalogausgabe, nicht die
 Herkunft aus einem Booster- oder Vital-Paket. Die bekannte Vorderseite erhält
 auch eine zugängliche Raritätsbezeichnung; unbekannte Karten und angezeigte
@@ -1385,7 +1385,10 @@ Katalogdetails keine Vorschau. Die Bildgrößen- und Randfälle prüft ergänzen
 `tests/e2e/card-tooltip-scale.spec.ts`.
 
 Der Deckeditor rendert Karten-Tooltips über ein Portal auf `document.body`,
-damit Stapel und scrollende Listen sie nicht verdecken. Doppelklick oder
+damit Stapel und scrollende Listen sie nicht verdecken. Er nutzt dieselbe
+Platzierung wie die Chronik. Für die Höhe zählen auch die Rarität und die
+Angaben zum Sealed-Pool. Passt die Vorschau weder unter noch über die Karte,
+weicht sie bei genügend Platz nach links oder rechts aus. Doppelklick oder
 doppeltes Antippen heftet die Ansicht an; erneutes Auslösen, ein Klick auf die
 Ansicht oder außerhalb sowie Escape schließen sie. Das gilt auch für die
 Tisch-Bibliothek; Karten werden dort per Drag-and-drop hinzugefügt.
@@ -2108,8 +2111,10 @@ Verbergen Filter weitere Treffer, nennt die Bibliothek deren Anzahl und bietet
 das Zurücksetzen der Filter an. `page.tsx` hält Ansicht, Suche und Filter
 (`deck-library-filters.ts`), damit sie einen Reiterwechsel überstehen.
 
-In Liste und Tisch bündelt „Filter“ die Suche und die Kartenauswahl,
-im Sealed-Modus auch „Nur verfügbare Karten“. „Ansicht“ enthält die
+In Liste und Tisch steht die Suche im Kopf der Kartenbibliothek neben
+„Ansicht“ und „Filter“. Bei wenig Platz rückt sie in eine eigene Zeile
+darunter. In beiden Ansichten enthält „Filter“
+die Kartenauswahl und bei Sealed auch „Nur verfügbare Karten“. „Ansicht“ enthält die
 Sortierung und am Tisch zusätzlich Kartengröße und Überlappung. Anfangs
 sind beide Bereiche geschlossen. Beim Öffnen schließt sich der andere
 Bereich. Suche, Filter und Sortierung gelten auch bei geschlossenen Bereichen.

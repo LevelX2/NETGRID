@@ -565,7 +565,7 @@ export function CardView({
     metaText,
     rulesText,
     setId,
-    setBadge.mode,
+    setBadge.setId,
   ]);
 
   const cardStyle = usesTextCardLayout
@@ -703,18 +703,16 @@ export function CardView({
   const modifierBadgeAriaSuffix = modifierBadgeAria
     ? `, ${modifierBadgeAria}`
     : "";
-  const showSet = setBadge.mode !== "hidden" && !!setBadge.setId;
-  const setSymbol = showSet && setBadge.setId ? (
+  const setSymbol = setBadge.setId ? (
     <CardSetSymbol
       setId={setBadge.setId}
       cardId={symbolCardId}
       type={card.type}
       subtypes={card.printedSubtypes ?? card.subtypes}
-      colorMode={setBadge.mode === "rarity" ? "rarity" : "set"}
       rarity={setBadge.rarity}
     />
   ) : null;
-  const setBadgeTitle = showSet ? card.setDetailLabel : undefined;
+  const setBadgeTitle = setBadge.setId ? card.setDetailLabel : undefined;
   const setBadgeAriaSuffix = [setBadgeTitle ? t("set", { set: setBadgeTitle }) : undefined, rarityAriaLabel]
     .filter(Boolean).map((label) => `, ${label}`).join("");
   const copyMarker = handCopy ? `#${handCopy}` : instanceMarker;

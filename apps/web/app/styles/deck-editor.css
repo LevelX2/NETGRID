@@ -310,6 +310,7 @@
 }
 
 .deckLibraryPanel {
+  container: deck-library / inline-size;
   order: 3;
 }
 
@@ -911,8 +912,33 @@
 }
 
 .deckBuilderSearch {
-  display: grid;
-  gap: 6px;
+  flex: 0 1 clamp(13.5rem, 34%, 16rem);
+  min-width: 0;
+}
+
+.deckLibraryPanel .deckBuilderPanelHeader {
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.workspaceSurface .deckLibraryPanel .deckBuilderPanelHeader > div:first-child {
+  flex-basis: 9rem;
+}
+
+@container deck-library (max-width: 33rem) {
+  .deckBuilderSearch {
+    order: 1;
+    flex-basis: 100%;
+  }
+}
+
+.deckSearchInputWrap > svg {
+  position: absolute;
+  left: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
 }
 
 .deckHiddenMatches {
@@ -943,6 +969,14 @@
 
 .deckSearchInputWrap input {
   width: 100%;
+  min-width: 0;
+  min-height: 34px;
+  padding-left: 29px;
+  padding-right: 8px;
+  font-size: 13px;
+}
+
+.deckSearchInputWrap input:not(:placeholder-shown) {
   padding-right: 34px;
 }
 
@@ -2552,8 +2586,9 @@
   );
   z-index: 3;
   max-width: calc(100% - 4px);
-  background: rgb(12 19 29 / 0.84);
+  background: rgb(12 19 29 / 0.62);
   color: #fff;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.8);
   border: 1px solid #acc1c7bb;
   border-radius: 5px;
   box-shadow: 0 1px 5px #0007;
@@ -2569,7 +2604,7 @@
 }
 
 .deckTableLibraryCard.sealedPoolExhausted .sealedPoolRemaining {
-  background: #291419ed;
+  background: rgb(41 20 25 / 0.76);
   color: #ffcfc4;
   border-color: #e08976;
 }

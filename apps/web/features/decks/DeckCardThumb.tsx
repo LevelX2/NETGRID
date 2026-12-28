@@ -57,8 +57,8 @@ export function DeckCardThumb({
 }) {
   const { cardLanguage } = useCardImagePreference();
   const badge = useCardSetSymbolInfo(showSetSymbol ? cardId : undefined, setId, rarity);
-  const symbol = badge.mode !== "hidden" && badge.setId ? (
-    <CardSetSymbol setId={badge.setId} cardId={cardId} type={cardType} subtypes={subtypes} colorMode={badge.mode} rarity={badge.rarity} />
+  const symbol = badge.setId ? (
+    <CardSetSymbol setId={badge.setId} cardId={cardId} type={cardType} subtypes={subtypes} rarity={badge.rarity} />
   ) : null;
   const { title, rulesText } = useCardDisplayText(
     cardId,

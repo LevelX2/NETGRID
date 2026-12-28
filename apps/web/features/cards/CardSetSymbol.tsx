@@ -2,31 +2,30 @@ import { SELECTABLE_CARD_SETS, type CardDefinitionId } from "@netgrid/shared";
 import { useCatalogCardPresentations } from "../catalog/catalog-card-presentations";
 import { useId } from "react";
 import { useTranslations } from "use-intl/react";
-import { useCardSetBadgeMode } from "./card-display-settings";
+import { useCardImagePreference } from "./card-display-settings";
 
-// Keep each original silhouette and its 32-unit frame; slim the actual
-// filled paths rather than shrinking the whole mark at hand-card size.
+// The motif and its contrast outline share one silhouette on the card art.
 const marks = new Map([
-  ["originalset-v1", "M16 5H23L17 14H23L10 28L15 17H9Z"],
+  ["originalset-v1", "M15 4.5H24L17 13H25L8.5 28L14 17.5H7Z"],
   [
     "proteus",
-    "M5 12Q10 6 17 10.5Q22 13 27 8Q24 16.8 15 13Q10 10.8 5 15ZM5 20Q10 14 17 18.5Q22 21 27 16Q24 24.8 15 21Q10 18.8 5 23Z",
+    "M4 13Q9 4 17 9Q22 12 28 6Q25 16 16 13Q10 10 4 16ZM4 22Q9 13 17 18Q22 21 28 15Q25 25 16 22Q10 19 4 25Z",
   ],
   [
     "classic",
-    "M4 16Q16 0 28 16Q16 32 4 16ZM9.5 16A6.5 6.5 0 1 0 22.5 16A6.5 6.5 0 1 0 9.5 16ZM13.5 16A2.5 2.5 0 1 0 18.5 16A2.5 2.5 0 1 0 13.5 16Z",
+    "M4 16Q16 -1 28 16Q16 33 4 16ZM9.5 16A6.5 6.5 0 1 0 22.5 16A6.5 6.5 0 1 0 9.5 16ZM16 11.5L19 16L16 20.5L13 16Z",
   ],
   [
     "maintenance-window",
-    "M8 6H24V9L18 16L24 23V26H8V23L14 16L8 9ZM11 9L16 15L21 9ZM12 23L16 19L20 23Z",
+    "M6 4.5H26V7H24Q24 12 18 16Q24 20 24 25H26V27.5H6V25H8Q8 20 14 16Q8 12 8 7H6ZM11 7.5Q11 11 16 14Q21 11 21 7.5ZM11 24L16 21L21 24Q21 21 16 18Q11 21 11 24Z",
   ],
   [
     "chrysalid-matrix",
-    "M15.2 13.5L16.8 13.5Q20 8 26 7Q27 14.5 20.5 17Q24 19 21.5 24Q18.5 23 16 18.5Q13.5 23 10.5 24Q8 19 11.5 17Q5 14.5 6 7Q12 8 15.2 13.5Z",
+    "M16 10L19 15L16 25L13 15ZM4.5 6L10 8L13 12L11 17L6 15ZM27.5 6L22 8L19 12L21 17L26 15ZM7 18L11 19L13 23L8 26ZM25 18L21 19L19 23L24 26Z",
   ],
   [
     "repeat-intrusion-patterns",
-    "M5 7H9.5L18 16L9.5 25H5L13.5 16ZM15 7H19.5L28 16L19.5 25H15L23.5 16Z",
+    "M4 6H10L18 16L10 26H4L12 16ZM15 6H20L28 16L20 26H15L23 16ZM5 13L8 16L5 19Z",
   ],
 ]);
 
@@ -44,23 +43,19 @@ export function cardSetSymbolRarity(
 
 const rarityPalette = {
   common: {
-    frame: "#d2d8e0",
     fill: "#08090b",
-    background: "#59646f",
     outline: "#e4e9ef",
   },
   uncommon: {
-    frame: "#c2cbd5",
     fill: "#c2cbd5",
     gradient: ["#edf0f5", "#adb8c5", "#d6dee7"],
   },
   rare: {
-    frame: "#d8ae50",
     fill: "#eac56c",
     gradient: ["#ffe8a3", "#c99a3f", "#f4d57d"],
   },
-  vital: { frame: "#c691ff", fill: "#b67af3" },
-  unknown: { frame: "#81909f", fill: "#81909f" },
+  vital: { fill: "#b67af3" },
+  unknown: { fill: "#81909f" },
 } as const;
 
 type SymbolFrame = {
@@ -73,12 +68,10 @@ export function CardSetSymbol({
   cardId,
   type,
   subtypes,
-  colorMode = "set",
   rarity,
 }: SymbolFrame & {
   setId: string;
   cardId?: CardDefinitionId | undefined;
-  colorMode?: "set" | "rarity";
   rarity?: string | undefined;
 }) {
   const gradientId = `edition-rarity-${useId()}`;
@@ -91,19 +84,15 @@ export function CardSetSymbol({
   // Doppelganger Antibody has a raised rules panel (120 units in EN,
   // 60 in DE). Use the shared illustration area across its editions.
   const shortArt = cardId === 115;
-  const rarityKey =
-    colorMode === "rarity"
-      ? (cardSetSymbolRarity(rarity) ?? "unknown")
-      : undefined;
-  const palette = rarityKey ? rarityPalette[rarityKey] : undefined;
-  const gradient =
-    palette && "gradient" in palette ? palette.gradient : undefined;
-  const outline = palette && "outline" in palette ? palette.outline : undefined;
+  const rarityKey = cardSetSymbolRarity(rarity) ?? "unknown";
+  const palette = rarityPalette[rarityKey];
+  const gradient = "gradient" in palette ? palette.gradient : undefined;
+  const outline = "outline" in palette ? palette.outline : "#060d17";
+  const ink = gradient ? `url(#${gradientId})` : palette.fill;
   return (
     <svg
       className="cardSetSymbol"
       data-set-symbol={setId}
-      data-symbol-color-mode={colorMode}
       data-rarity-symbol={rarityKey}
       data-split-ice={isSplitIceFrame(type, subtypes) || undefined}
       data-short-art={shortArt || undefined}
@@ -120,26 +109,19 @@ export function CardSetSymbol({
           </linearGradient>
         </defs>
       )}
-      <path
-        d="M8 1H24L31 8V24L24 31H8L1 24V8Z"
-        fill={
-          palette && "background" in palette ? palette.background : "#060d17"
-        }
-        fillOpacity=".94"
-        stroke={palette?.frame ?? "currentColor"}
-        strokeWidth="1.15"
-      />
-      <path d="M3 9L9 3H23L29 9V12L3 20Z" fill="#fff" opacity=".06" />
-      <path
-        d={mark}
-        fill={
-          gradient ? `url(#${gradientId})` : (palette?.fill ?? "currentColor")
-        }
-        fillRule="evenodd"
-        stroke={outline}
-        strokeWidth={outline ? ".8" : undefined}
-        strokeLinejoin={outline ? "round" : undefined}
-      />
+      <g
+        transform="translate(16 16) scale(1.12) translate(-16 -16)"
+        strokeLinejoin="round"
+      >
+        <path d={mark} fill="none" stroke={outline} strokeWidth="3.8" />
+        <path
+          d={mark}
+          fill={ink}
+          fillRule="evenodd"
+          stroke={ink}
+          strokeWidth="1.15"
+        />
+      </g>
     </svg>
   );
 }
@@ -160,18 +142,20 @@ export function useCardSetSymbolInfo(
   setId?: string,
   rarity?: string,
 ) {
-  const mode = useCardSetBadgeMode();
+  const { showSetBadges } = useCardImagePreference();
   const presentations = useCatalogCardPresentations();
   const presentation = cardId === undefined ? undefined : presentations[cardId];
   const visibleSetId =
-    cardId === undefined ? undefined : (setId ?? presentation?.setId);
+    !showSetBadges || cardId === undefined
+      ? undefined
+      : (setId ?? presentation?.setId);
   const visibleRarity = cardSetSymbolRarity(
     rarity ??
       (presentation?.setId === visibleSetId
         ? presentation?.rarityCode
         : undefined),
   );
-  return { mode, setId: visibleSetId, rarity: visibleRarity };
+  return { setId: visibleSetId, rarity: visibleRarity };
 }
 
 export function useCardSetRarityLabel(
@@ -182,7 +166,7 @@ export function useCardSetRarityLabel(
   const info = useCardSetSymbolInfo(cardId, setId, rarity);
   const t = useTranslations("Catalog");
   const settings = useTranslations("Settings.cardImages");
-  if (info.mode !== "rarity" || !info.setId || !marks.has(info.setId))
+  if (!info.setId || !marks.has(info.setId))
     return undefined;
   return info.rarity
     ? `${t("rarity")}: ${t(`rarityFilter.${info.rarity}`)}`
@@ -201,13 +185,12 @@ export function CatalogSetSymbol({
   rarity?: string | undefined;
 }) {
   const info = useCardSetSymbolInfo(cardId, setId, rarity);
-  return info.mode !== "hidden" && info.setId ? (
+  return info.setId ? (
     <CardSetSymbol
       setId={info.setId}
       cardId={cardId}
       type={type}
       subtypes={subtypes}
-      colorMode={info.mode}
       rarity={info.rarity}
     />
   ) : null;
