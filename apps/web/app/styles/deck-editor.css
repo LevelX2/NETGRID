@@ -2278,6 +2278,7 @@
 
 /* Context remains visible in both list and table, below the measured menu. */
 .sealedEditorWorkspace {
+  scroll-margin-top: var(--sealed-nav-bottom, 0px);
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
@@ -2324,6 +2325,10 @@
     .sealedStatusDeckName,
     .sealedDraftSaved
   ) {
+  display: none;
+}
+
+.sealedStatusBar:has(> .sealedDraftSaved) > .sealedStatusSaved {
   display: none;
 }
 
@@ -2379,9 +2384,13 @@
   font-size: 13px;
 }
 .sealedControlBody .deckWorkspaceNavigation {
+  align-items: center;
   padding: 0;
   border: none;
   background: transparent;
+}
+.sealedControlBody :is(button, select, summary, input) {
+  scroll-margin-top: calc(var(--sealed-status-bottom, 0px) + 8px);
 }
 .sealedControlBody .deckWorkspaceNavigation > label {
   display: flex;
@@ -2400,7 +2409,23 @@
   padding: 10px 12px;
   background: color-mix(in srgb, var(--focus) 5%, var(--panel));
   border-radius: 6px;
-  align-content: space-between;
+  align-content: start;
+}
+.sealedControlGroups .deckActions:empty {
+  display: none;
+}
+.sealedControlGroups .deckActions:empty + .sealedBuildDestructive {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.sealedControlGroups #sealed-copy-help {
+  flex: 1 1 14rem;
+  overflow-wrap: anywhere;
+}
+.sealedControlBody .sealedPlaySection > .meta {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .sealedControlBody .sealedPlaySection {
   border-top: 1px solid var(--line);
@@ -2755,7 +2780,6 @@
   border-color: var(--focus);
   background: var(--active-control-bg);
   color: var(--active-control-text);
-  font-weight: 800;
 }
 
 .deckWorkspaceNavigation > label {
@@ -2772,6 +2796,43 @@
   width: 100%;
   max-width: 100%;
   min-height: 36px;
+  font-weight: 600;
+}
+.deckWorkspaceNavigation > .button[aria-pressed] {
+  font-weight: 600;
+}
+.deckWorkspaceNavigation > .button[aria-pressed="true"] {
+  border-color: var(--focus);
+  background: var(--active-control-bg);
+  color: var(--active-control-text);
+}
+.sealedWorkspaceUnavailable {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+.sealedWorkspaceUnavailable > p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.sealedStatusUnsaved {
+  color: var(--warning, var(--text));
+  font-weight: 600;
+}
+.sealedBuildDestructive {
+  border-top: 1px solid var(--line);
+  margin-top: 8px;
+  padding-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.sealedBuildDestructive > .button {
+  border-color: var(--danger);
+  color: var(--danger);
 }
 
 .deckSwitchDialog {

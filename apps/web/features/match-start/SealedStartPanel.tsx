@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import {
   Bot,
   Link2,
@@ -8,24 +8,40 @@ import {
   Plus,
   ScanLine,
   ArrowRight,
+  ChevronDown,
+  SlidersHorizontal,
 } from "lucide-react";
 import { MatchStartChoice } from "./MatchStartChoiceSections";
 import { CardSetCover } from "../cards/CardSetCover";
 import { useLocale, useTranslations } from "use-intl/react";
-import { SELECTABLE_CARD_SETS, type RulesFormatId } from "@netgrid/shared";
+import {
+  CORP_AI_VARIANTS,
+  corpBotDisplayName,
+  SELECTABLE_CARD_SETS,
+  type CorpAiVariant,
+  type RulesFormatId,
+  type TraceRulesProfile,
+  type PlayerClockGraceReset,
+} from "@netgrid/shared";
 import {
   SEALED_BOOSTER_PROFILES,
   SEALED_VITAL_PROFILES,
   type SealedFeasibility,
   type SealedSessionView,
   type SealedBuildSettings,
+  type SealedPlaySettings,
 } from "@netgrid/decks";
 import { runtimeRandomId } from "../../lib/runtime-id";
 import { AccountClientError } from "../account/account-client";
 import { SealedAccountPreparations } from "./SealedAccountPreparations";
 import type { ApiAccountMatchCapacity } from "@netgrid/shared";
 import type { AppLocale } from "../../i18n/locale";
-import { createSealed, proposeSealed, previewSealed } from "./sealed-client";
+import {
+  createSealed,
+  proposeSealed,
+  previewSealed,
+  type SealedProposalView,
+} from "./sealed-client";
 import {
   sealedBoosterTotal,
   sealedPendingRequestKey,
@@ -45,6 +61,8 @@ export function SealedStartPanel({
   format,
   onOpen,
   capacity,
+  configuration,
+  canStartAiTrace = false,
 }: {
   csrf: string;
   accountId: string | undefined;
@@ -54,9 +72,12 @@ export function SealedStartPanel({
   format: RulesFormatId;
   onOpen(view: SealedSessionView): void;
   capacity?: ApiAccountMatchCapacity | undefined;
+  configuration?: ReactNode;
+  canStartAiTrace?: boolean;
 }) {
   const t = useTranslations("Sealed");
   const choices = useTranslations("MatchStart.choices");
+  const advanced = useTranslations("MatchStart.advanced");
   const locale = useLocale() as AppLocale;
   const [products, setProducts] = useState<SealedProducts>({
     "originalset-v1": 10,
@@ -64,8 +85,12 @@ export function SealedStartPanel({
   const [vital, setVital] = useState<SealedVitalSelection>("original-vital");
   const [prepareSwap, setPrepareSwap] = useState(swap);
   const [gamesPlanned, setGamesPlanned] = useState(swap ? 2 : 1);
-  const [buildMode, setBuildMode] =
+  const [opponent, setOpponent] = useState<"solo" | "pvp">("solo");
+  const [soloTimed, setSoloTimed] = useState(false);
+  const [pvpBuildMode, setBuildMode] =
     useState<SealedBuildSettings["timing"]>("sync");
+  const buildMode =
+    opponent === "solo" ? (soloTimed ? "sync" : "async") : pvpBuildMode;
   const [buildMinutes, setBuildMinutes] =
     useState<SealedBuildSettings["initialMinutes"]>(30);
   const [allowDeckSwitch, setAllowDeckSwitch] = useState(false);
@@ -73,9 +98,35 @@ export function SealedStartPanel({
   const [betweenBuildMinutes, setBetweenBuildMinutes] =
     useState<SealedBuildSettings["betweenMinutes"]>(10);
   const [allowFallback, setAllowFallback] = useState(false);
+  const [corpBot, setCorpBot] = useState<CorpAiVariant>("oldboy");
+  const [trace, setTrace] = useState<TraceRulesProfile>("modern_open");
+  const [clockEnabled, setClockEnabled] = useState(false);
+  const [clockMinutes, setClockMinutes] = useState(20);
+  const [graceSeconds, setGraceSeconds] = useState(5);
+  const [graceReset, setGraceReset] =
+    useState<PlayerClockGraceReset>("player_change");
+  const [saveBotTrace, setSaveBotTrace] = useState(false);
+  const hasCorpBot =
+    opponent === "solo" && (initialSide !== "corp" || prepareSwap);
+  const play: SealedPlaySettings = {
+    traceRulesProfile: trace,
+    playerClock: clockEnabled
+      ? {
+          mode: "player_clock",
+          startingTimeMs: clockMinutes * 60_000,
+          gracePeriodMs: graceSeconds * 1000,
+          graceReset: graceSeconds ? graceReset : "player_change",
+        }
+      : { mode: "none" },
+    ...(hasCorpBot ? { corpAiVariant: corpBot } : {}),
+    ...(opponent === "solo" && canStartAiTrace
+      ? { aiTraceMode: saveBotTrace ? "detailed" : "off" }
+      : {}),
+  };
   const buildSettings: SealedBuildSettings = {
+    play,
     timing: buildMode,
-    initialMinutes: buildMinutes,
+    initialMinutes: buildMode === "sync" ? buildMinutes : 30,
     matchFormat:
       gamesPlanned === 1
         ? "rules_match"
@@ -86,11 +137,16 @@ export function SealedStartPanel({
       ? { gamesPlanned: gamesPlanned as 2 | 3 | 4 | 5 | 6 }
       : {}),
     deckChange: gamesPlanned > 1 && allowDeckSwitch,
-    betweenMinutes: betweenBuildMinutes,
-    allowFallback: gamesPlanned > 1 && allowDeckSwitch && allowFallback,
+    betweenMinutes:
+      gamesPlanned > 1 && allowDeckSwitch && buildMode === "sync"
+        ? betweenBuildMinutes
+        : 10,
+    allowFallback:
+      gamesPlanned > 1 &&
+      allowDeckSwitch &&
+      buildMode === "sync" &&
+      allowFallback,
   };
-  const [opponent, setOpponent] = useState<"solo" | "pvp">("solo");
-  const [refreshKey, setRefreshKey] = useState(0);
   const [preview, setPreview] = useState<{
     key: string;
     result: SealedFeasibility;
@@ -174,12 +230,13 @@ export function SealedStartPanel({
       if (current.current) setBusy(false);
     }
   }
-  return (
-    <section className="sealedSetup" aria-label={t("recipeTitle")}>
+  const renderSetup = (onCreated: (proposal: SealedProposalView) => void) => (
+    <>
       {!csrf ? <p role="status">{t("accountRequired")}</p> : null}
       {!allowed ? <p role="status">{t("soloOnly")}</p> : null}
       {format !== "unlimited" ? <p role="alert">{t("unlimitedOnly")}</p> : null}
       {storageFull ? <p role="alert">{t("quotaFull")}</p> : null}
+      {configuration}
       <section
         className="matchStartSection"
         aria-label={choices("playModeTitle")}
@@ -269,109 +326,268 @@ export function SealedStartPanel({
           </p>
         ) : null}
       </section>
-      <div className="sealedTiming">
-        <label>
-          {t("buildMode")}
-          <select
-            data-testid="sealed-build-mode"
-            value={buildMode}
-            disabled={busy}
-            onChange={(event) =>
-              setBuildMode(
-                event.currentTarget.value as SealedBuildSettings["timing"],
-              )
-            }
-          >
-            <option value="sync">{t("sync")}</option>
-            <option value="async">{t("async")}</option>
-          </select>
-        </label>
-        {buildMode === "sync" ? (
+      {opponent === "solo" ? (
+        <div className="sealedTiming sealedBots">
+          {hasCorpBot ? (
+            <label>
+              {t("corpBotWhenRunner")}
+              <select
+                value={corpBot}
+                data-testid="sealed-setup-corp-bot"
+                disabled={busy}
+                onChange={(event) =>
+                  setCorpBot(event.currentTarget.value as CorpAiVariant)
+                }
+              >
+                {(Object.keys(CORP_AI_VARIANTS) as CorpAiVariant[]).map(
+                  (id) => (
+                    <option key={id} value={id}>
+                      {corpBotDisplayName(id)}
+                      {id === "maestro" ? ` · ${t("experimentalBot")}` : ""}
+                    </option>
+                  ),
+                )}
+              </select>
+            </label>
+          ) : null}
+          {initialSide !== "runner" || prepareSwap ? (
+            <div className="sealedFixedBot">
+              {t("runnerBotWhenCorp")}
+              <span>
+                <Bot size={16} aria-hidden="true" />
+                {t("fixedRunnerBot")}
+              </span>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+      <details
+        className="advancedMatchOptions"
+        data-testid="sealed-advanced-options"
+      >
+        <summary>
+          <SlidersHorizontal size={15} aria-hidden="true" />
+          {advanced("title")}
+          <ChevronDown size={18} aria-hidden="true" />
+        </summary>
+        <div className="sealedTiming">
           <label>
-            {t("initialTime")}
+            {t(opponent === "solo" ? "soloBuildClock" : "buildMode")}
             <select
-              data-testid="sealed-build-minutes"
-              value={buildMinutes}
+              data-testid="sealed-build-mode"
+              value={buildMode}
               disabled={busy}
               onChange={(event) =>
-                setBuildMinutes(
-                  Number(
-                    event.currentTarget.value,
-                  ) as SealedBuildSettings["initialMinutes"],
-                )
-              }
-            >
-              {[15, 30, 45, 60, 90].map((n) => (
-                <option key={n} value={n}>
-                  {t("minuteValue", { count: n })}
-                </option>
-              ))}
-            </select>
-          </label>
-        ) : null}
-        {gamesPlanned > 1 ? (
-          <label>
-            {t("deckSwitch")}
-            <select
-              data-testid="sealed-deck-switch"
-              aria-describedby={
-                prepareSwap && allowDeckSwitch ? swapHintId : undefined
-              }
-              value={allowDeckSwitch ? "switch" : "fixed"}
-              disabled={busy}
-              onChange={(event) =>
-                setAllowDeckSwitch(event.currentTarget.value === "switch")
-              }
-            >
-              <option value="fixed">{t("keepDecks")}</option>
-              <option value="switch">{t("changeDecks")}</option>
-            </select>
-          </label>
-        ) : null}
-        {gamesPlanned > 1 && allowDeckSwitch ? (
-          <>
-            {buildMode === "sync" ? (
-              <label>
-                {t("betweenTime")}
-                <select
-                  data-testid="sealed-between-minutes"
-                  value={betweenBuildMinutes}
-                  disabled={busy}
-                  onChange={(event) =>
-                    setBetweenBuildMinutes(
-                      Number(
-                        event.currentTarget.value,
-                      ) as SealedBuildSettings["betweenMinutes"],
+                opponent === "solo"
+                  ? setSoloTimed(event.currentTarget.value === "sync")
+                  : setBuildMode(
+                      event.currentTarget
+                        .value as SealedBuildSettings["timing"],
                     )
+              }
+            >
+              <option value="sync">
+                {opponent === "solo" ? advanced("timeLimitActive") : t("sync")}
+              </option>
+              <option value="async">
+                {opponent === "solo" ? advanced("noTimeLimit") : t("async")}
+              </option>
+            </select>
+          </label>
+          {buildMode === "sync" ? (
+            <label>
+              {t("initialTime")}
+              <select
+                data-testid="sealed-build-minutes"
+                value={buildMinutes}
+                disabled={busy}
+                onChange={(event) =>
+                  setBuildMinutes(
+                    Number(
+                      event.currentTarget.value,
+                    ) as SealedBuildSettings["initialMinutes"],
+                  )
+                }
+              >
+                {[15, 30, 45, 60, 90].map((n) => (
+                  <option key={n} value={n}>
+                    {t("minuteValue", { count: n })}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
+          {gamesPlanned > 1 ? (
+            <label>
+              {t("deckSwitch")}
+              <select
+                data-testid="sealed-deck-switch"
+                aria-describedby={
+                  prepareSwap && allowDeckSwitch ? swapHintId : undefined
+                }
+                value={allowDeckSwitch ? "switch" : "fixed"}
+                disabled={busy}
+                onChange={(event) =>
+                  setAllowDeckSwitch(event.currentTarget.value === "switch")
+                }
+              >
+                <option value="fixed">{t("keepDecks")}</option>
+                <option value="switch">{t("changeDecks")}</option>
+              </select>
+            </label>
+          ) : null}
+          {gamesPlanned > 1 && allowDeckSwitch ? (
+            <>
+              {buildMode === "sync" ? (
+                <label>
+                  {t("betweenTime")}
+                  <select
+                    data-testid="sealed-between-minutes"
+                    value={betweenBuildMinutes}
+                    disabled={busy}
+                    onChange={(event) =>
+                      setBetweenBuildMinutes(
+                        Number(
+                          event.currentTarget.value,
+                        ) as SealedBuildSettings["betweenMinutes"],
+                      )
+                    }
+                  >
+                    {[5, 10, 15].map((n) => (
+                      <option key={n} value={n}>
+                        {t("minuteValue", { count: n })}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ) : null}
+              {prepareSwap ? (
+                <p className="matchStartNote" id={swapHintId}>
+                  {t("swapRebuildHint")}
+                </p>
+              ) : null}
+              {buildMode === "sync" ? (
+                <label className="sealedFallback">
+                  <input
+                    type="checkbox"
+                    checked={allowFallback}
+                    disabled={busy}
+                    onChange={(event) =>
+                      setAllowFallback(event.currentTarget.checked)
+                    }
+                  />
+                  <span>{t("fallbackAgreement")}</span>
+                </label>
+              ) : null}
+            </>
+          ) : null}
+        </div>
+        <div className="formGrid advancedMatchGrid">
+          <label>
+            {advanced("traceRule")}
+            <select
+              disabled={busy}
+              data-testid="sealed-trace"
+              value={trace}
+              onChange={(event) =>
+                setTrace(event.currentTarget.value as TraceRulesProfile)
+              }
+            >
+              <option value="modern_open">{advanced("trace.modern")}</option>
+              <option value="classic_blind">{advanced("trace.classic")}</option>
+              <option value="classic_blind_corp_ties">
+                {advanced("trace.classicCorpTies")}
+              </option>
+            </select>
+          </label>
+          <label>
+            {advanced("playerTime")}
+            <select
+              disabled={busy}
+              data-testid="sealed-game-clock"
+              value={clockEnabled ? "player_clock" : "none"}
+              onChange={(event) =>
+                setClockEnabled(event.currentTarget.value === "player_clock")
+              }
+            >
+              <option value="none">{advanced("noTimeLimit")}</option>
+              <option value="player_clock">
+                {advanced("timeLimitActive")}
+              </option>
+            </select>
+          </label>
+          {clockEnabled ? (
+            <>
+              <label>
+                {advanced("timePerSide")}
+                <select
+                  disabled={busy}
+                  value={clockMinutes}
+                  onChange={(event) =>
+                    setClockMinutes(Number(event.currentTarget.value))
                   }
                 >
-                  {[5, 10, 15].map((n) => (
+                  {[5, 10, 15, 20, 30, 45].map((n) => (
                     <option key={n} value={n}>
-                      {t("minuteValue", { count: n })}
+                      {advanced("minutes", { count: n })}
                     </option>
                   ))}
                 </select>
               </label>
-            ) : null}
-            {prepareSwap ? (
-              <p className="matchStartNote" id={swapHintId}>
-                {t("swapRebuildHint")}
-              </p>
-            ) : null}
-            <label className="sealedFallback">
+              <label>
+                {advanced("gracePeriod")}
+                <select
+                  disabled={busy}
+                  value={graceSeconds}
+                  onChange={(event) =>
+                    setGraceSeconds(Number(event.currentTarget.value))
+                  }
+                >
+                  {[0, 5, 10, 15, 30].map((n) => (
+                    <option key={n} value={n}>
+                      {advanced("seconds", { count: n })}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {graceSeconds ? (
+                <label>
+                  {advanced("graceReset")}
+                  <select
+                    disabled={busy}
+                    value={graceReset}
+                    onChange={(event) =>
+                      setGraceReset(
+                        event.currentTarget.value as PlayerClockGraceReset,
+                      )
+                    }
+                  >
+                    <option value="player_change">
+                      {advanced("onPlayerChange")}
+                    </option>
+                    <option value="action">{advanced("afterAction")}</option>
+                  </select>
+                </label>
+              ) : null}
+            </>
+          ) : null}
+        </div>
+        {opponent === "solo" && canStartAiTrace ? (
+          <div className="matchStartSwitches">
+            <label className="matchStartSwitch">
               <input
                 type="checkbox"
-                checked={allowFallback}
                 disabled={busy}
+                checked={saveBotTrace}
                 onChange={(event) =>
-                  setAllowFallback(event.currentTarget.checked)
+                  setSaveBotTrace(event.currentTarget.checked)
                 }
               />
-              <span>{t("fallbackAgreement")}</span>
+              {advanced("saveAiTrace")}
             </label>
-          </>
+          </div>
         ) : null}
-      </div>
+      </details>
       <section className="sealedProducts" aria-label={t("poolTitle")}>
         <div className="sealedPoolHeading">
           <h3>
@@ -565,7 +781,7 @@ export function SealedStartPanel({
                 runtimeRandomId,
               );
               if (opponent === "pvp") {
-                await proposeSealed(
+                const result = await proposeSealed(
                   { requestId, recipe, initialSide, buildSettings },
                   csrf,
                 );
@@ -575,7 +791,7 @@ export function SealedStartPanel({
                   requestId,
                 );
                 if (current.current) {
-                  setRefreshKey((n) => n + 1);
+                  onCreated(result.proposal);
                 }
               } else {
                 const result = await createSealed(
@@ -596,12 +812,16 @@ export function SealedStartPanel({
           <ArrowRight size={18} aria-hidden="true" />
         </button>
       </div>
+    </>
+  );
+  return (
+    <section className="sealedSetup" aria-label={t("recipeTitle")}>
       <SealedAccountPreparations
-        key={accountId ?? "guest"}
         accountId={accountId}
         csrf={csrf}
         onOpen={onOpen}
-        refreshKey={refreshKey}
+        setupBusy={busy}
+        renderSetup={renderSetup}
       />
     </section>
   );

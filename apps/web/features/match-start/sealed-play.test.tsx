@@ -59,7 +59,8 @@ describe("Sealed play controls", () => {
       const runner = markup("runner");
       expect(runner).toContain(corpBot);
       expect(runner).toContain('value="oldboy"');
-      expect(runner).toContain('value="maestro" selected=""');
+      expect(runner).toContain('value="oldboy" selected=""');
+      expect(runner).toContain('value="maestro"');
       expect(runner).not.toMatch(button);
       const corp = markup("corp");
       expect(corp).toContain(runnerBot);

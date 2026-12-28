@@ -1,14 +1,16 @@
 "use client";
-import { useEffect, useId, useRef, useState } from "react";
-import { ChevronDown, Mail, Package, RefreshCw } from "lucide-react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { ChevronDown, Mail, Package, RefreshCw, Plus } from "lucide-react";
 import { useLocale, useTranslations } from "use-intl/react";
 import {
   SEALED_BOOSTER_PROFILES,
+  DEFAULT_SEALED_PLAY_SETTINGS,
   type SealedSessionSummary,
   type SealedSessionView,
 } from "@netgrid/decks";
 import { SELECTABLE_CARD_SETS } from "@netgrid/shared";
 import type { AppLocale } from "../../i18n/locale";
+import { SealedPlaySettingsSummary } from "./SealedPlayControls";
 import { SavedEncounterDeadline } from "../match-session/MatchInterruptionNotice";
 import { AccountClientError } from "../account/account-client";
 import {
@@ -21,20 +23,28 @@ import {
   type SealedProposalView,
 } from "./sealed-client";
 
-function sameScopeError(
+export function sealedPreparationErrorKey(
   error: unknown,
 ):
   | "startRegistrationInvalid"
   | "quotaFull"
   | "requestFailed"
-  | "invitationUnavailable" {
-  if (
-    error instanceof AccountClientError &&
-    (error.code === "sealed_proposal_expired" ||
+  | "invitationUnavailable"
+  | "invitationInvalidOrUsed"
+  | "invitationExpiredOrWithdrawn" {
+  // The backend deliberately does not distinguish an invalid code from a
+  // code occupied by another account, or an expired code from a withdrawn one.
+  if (error instanceof AccountClientError) {
+    if (error.code === "sealed_proposal_expired")
+      return "invitationExpiredOrWithdrawn";
+    if (error.code === "sealed_session_not_found")
+      return "invitationInvalidOrUsed";
+    if (
       error.code === "sealed_request_conflict" ||
-      error.code === "sealed_session_not_found")
-  )
-    return "invitationUnavailable";
+      error.code === "sealed_request_invalid"
+    )
+      return "invitationUnavailable";
+  }
   if (
     error instanceof AccountClientError &&
     error.code === "sealed_registration_invalid"
@@ -162,6 +172,9 @@ export function SealedProposalCard({
           </p>
           <p>Unlimited · {proposal.recipe.rulesFormatRevision}</p>
           <p>{t("pvpCommonSettings")}</p>
+          <SealedPlaySettingsSummary
+            play={proposal.buildSettings?.play ?? DEFAULT_SEALED_PLAY_SETTINGS}
+          />
           {proposal.buildSettings ? (
             <>
               <p>
@@ -188,7 +201,8 @@ export function SealedProposalCard({
                   {t("betweenMinutes")}: {proposal.buildSettings.betweenMinutes}
                 </p>
               ) : null}
-              {proposal.buildSettings.deckChange ? (
+              {proposal.buildSettings.deckChange &&
+              proposal.buildSettings.timing === "sync" ? (
                 <p>
                   {t(
                     proposal.buildSettings.allowFallback
@@ -217,7 +231,7 @@ export function SealedProposalCard({
           </p>
         </details>
       </div>
-      {proposal.role === "invitee" ? (
+      {proposal.role === "invitee" && proposal.status === "proposed" ? (
         <button
           type="button"
           className="button primary"
@@ -231,113 +245,14 @@ export function SealedProposalCard({
   );
 }
 
-export function SealedAccountPreparations({
-  csrf,
-  accountId,
-  onOpen,
-  refreshKey = 0,
-}: {
-  csrf: string;
-  accountId: string | undefined;
-  onOpen(view: SealedSessionView): void;
-  refreshKey?: number;
-}) {
-  const t = useTranslations("Sealed");
-  const [sessions, setSessions] = useState<SealedSessionSummary[]>([]);
-  const [proposals, setProposals] = useState<SealedProposalView[]>([]);
-  const [code, setCode] = useState("");
-  const [preview, setPreview] = useState<SealedProposalView>();
-  const [refresh, setRefresh] = useState(0);
-  const [listState, setListState] = useState<"loading" | "ready" | "failed">(
-    "loading",
-  );
-  const invitationHelpId = useId();
-  const panel = useRef<HTMLDetailsElement>(null);
-  useEffect(() => {
-    if (refreshKey && panel.current) panel.current.open = true;
-  }, [refreshKey]);
-  const [error, setError] = useState<ReturnType<typeof sameScopeError>>();
-  const [busy, setBusy] = useState(false);
-  const current = useRef(true),
-    locked = useRef(false);
-  useEffect(() => {
-    current.current = true;
-    const abort = new AbortController();
-    if (accountId && csrf) {
-      setListState("loading");
-      void Promise.all([
-        listSealed(fetch, abort.signal),
-        listSealedProposals(fetch, abort.signal),
-      ])
-        .then(([existing, invites]) => {
-          if (!abort.signal.aborted) {
-            setSessions(existing.sessions);
-            setProposals(invites.proposals);
-            setListState("ready");
-          }
-        })
-        .catch(() => {
-          if (!abort.signal.aborted) setListState("failed");
-        });
-    }
-    return () => {
-      current.current = false;
-      abort.abort();
-    };
-  }, [accountId, csrf, refresh, refreshKey]);
-  async function run(action: () => Promise<void>) {
-    if (locked.current) return;
-    locked.current = true;
-    setBusy(true);
-    setError(undefined);
-    try {
-      await action();
-    } catch (e) {
-      if (current.current) setError(sameScopeError(e));
-    } finally {
-      locked.current = false;
-      if (current.current) setBusy(false);
-    }
-  }
-  if (!accountId || !csrf) return null;
+/** One row per resumable encounter or pending invitation. A host's early
+ * async pool must not appear as a second row for the same invitation. */
+export function sealedPreparationEntries(
+  sessions: readonly SealedSessionSummary[],
+  proposals: readonly SealedProposalView[],
+) {
   const pending = proposals.filter(
     (proposal) => proposal.status === "proposed",
-  );
-  const showProposal = (proposal: SealedProposalView) => (
-    <SealedProposalCard
-      key={proposal.proposalId}
-      proposal={proposal}
-      busy={busy}
-      onBuild={() =>
-        void run(async () => {
-          const result = await loadSealed(proposal.proposalId);
-          if (current.current) onOpen(result.session);
-        })
-      }
-      onWithdraw={() =>
-        void run(async () => {
-          await withdrawSealedProposal(proposal.proposalId, csrf);
-          if (current.current) {
-            setPreview(undefined);
-            setSessions((previous) =>
-              previous.filter((item) => item.sessionId !== proposal.proposalId),
-            );
-            setProposals((previous) =>
-              previous.filter(
-                (item) => item.proposalId !== proposal.proposalId,
-              ),
-            );
-            setRefresh((value) => value + 1);
-          }
-        })
-      }
-      onAccept={() =>
-        void run(async () => {
-          const result = await acceptSealedProposal(proposal, csrf);
-          if (current.current) onOpen(result.session);
-        })
-      }
-    />
   );
   const available = sessions.filter(
     (session) =>
@@ -346,166 +261,549 @@ export function SealedAccountPreparations({
       session.build?.state !== "cancelled" &&
       !session.build?.consumed,
   );
+  return { pending, available, count: available.length + pending.length };
+}
+
+/** Invalidate synchronously at an authoritative write, not just in the
+ * passive list effect cleanup. A delayed or non-cooperative GET must never
+ * overwrite a freshly accepted/created/withdrawn entry. */
+export function createSealedListRequestGate() {
+  let active: AbortController | undefined;
+  function invalidate() {
+    active?.abort();
+    active = undefined;
+  }
+  return {
+    invalidate,
+    begin() {
+      invalidate();
+      const controller = new AbortController();
+      active = controller;
+      return {
+        signal: controller.signal,
+        isCurrent: () => active === controller && !controller.signal.aborted,
+        abort: () => {
+          controller.abort();
+          if (active === controller) active = undefined;
+        },
+      };
+    },
+  };
+}
+
+type SealedEntryPath = "new" | "invite" | "resume";
+type PreparationsProps = {
+  csrf: string;
+  accountId: string | undefined;
+  onOpen(view: SealedSessionView): void;
+  /** Present only within the Sealed start area. The My Games access uses the
+   * same account-scoped list and invite actions without a new-game form. */
+  renderSetup?(onCreated: (proposal: SealedProposalView) => void): ReactNode;
+  setupBusy?: boolean;
+};
+
+export function SealedAccountPreparations(props: PreparationsProps) {
+  // An account change destroys both the code and preview even for callers
+  // outside the main page's session-scoped workspace.
   return (
-    <details className="sealedPreparations" ref={panel}>
-      <summary>
-        <strong>
-          <Package size={17} aria-hidden="true" />
-          {t("statusMode")}
-        </strong>
-        <span className="sealedListCount" role="status">
-          {listState === "loading" ? (
-            t("listLoading")
-          ) : listState === "failed" ? (
-            t("listFailed")
-          ) : (
-            <>
-              {available.length || !pending.length
-                ? t("preparationCount", { count: available.length })
-                : null}
-              {available.length > 0 && pending.length > 0 ? " · " : null}
-              {pending.length > 0
-                ? t("invitationCount", { count: pending.length })
-                : null}
-            </>
-          )}
-        </span>
-        <span className="sealedCodeHint">
-          <Mail size={15} aria-hidden="true" />
-          {t("invitationCode")}
-        </span>
-        <ChevronDown size={18} aria-hidden="true" />
-      </summary>
-      <section className="continueGames" aria-label={t("savedPreparations")}>
-        <div className="sealedListHeader">
-          <h3>{t("savedPreparations")}</h3>
+    <SealedAccountPreparationsScope
+      key={props.accountId ?? "guest"}
+      {...props}
+    />
+  );
+}
+
+function SealedAccountPreparationsScope({
+  csrf,
+  accountId,
+  onOpen,
+  renderSetup,
+  setupBusy = false,
+}: PreparationsProps) {
+  const t = useTranslations("Sealed");
+  const [path, setPath] = useState<SealedEntryPath>("new");
+  const [sessions, setSessions] = useState<SealedSessionSummary[]>([]);
+  const [proposals, setProposals] = useState<SealedProposalView[]>([]);
+  const [code, setCode] = useState("");
+  const [preview, setPreview] = useState<SealedProposalView>();
+  const [refresh, setRefresh] = useState(0);
+  const [listState, setListState] = useState<"loading" | "ready" | "failed">(
+    "loading",
+  );
+  const [announcement, setAnnouncement] = useState<"invitationCreated">();
+  const invitationHelpId = useId();
+  const panelId = useId();
+  const resumeHeading = useRef<HTMLHeadingElement>(null);
+  const previewHeading = useRef<HTMLHeadingElement>(null);
+  const focusResume = useRef(false);
+  const previewGeneration = useRef(0);
+  const listRequests = useRef(createSealedListRequestGate());
+  const [error, setError] =
+    useState<ReturnType<typeof sealedPreparationErrorKey>>();
+  const [busy, setBusy] = useState(false);
+  const current = useRef(true),
+    locked = useRef(false);
+  const signedIn = Boolean(accountId && csrf);
+  useEffect(() => {
+    current.current = true;
+    return () => {
+      current.current = false;
+    };
+  }, []);
+  useEffect(() => {
+    const request = listRequests.current.begin();
+    if (signedIn) {
+      setListState("loading");
+      void Promise.all([
+        listSealed(fetch, request.signal),
+        listSealedProposals(fetch, request.signal),
+      ])
+        .then(([existing, invites]) => {
+          if (request.isCurrent()) {
+            setSessions(existing.sessions);
+            setProposals(invites.proposals);
+            setListState("ready");
+          }
+        })
+        .catch(() => {
+          if (request.isCurrent()) setListState("failed");
+        });
+    }
+    return request.abort;
+  }, [accountId, csrf, refresh, signedIn]);
+  useEffect(() => {
+    if (path === "resume" && focusResume.current) {
+      focusResume.current = false;
+      resumeHeading.current?.focus();
+    }
+  }, [path, announcement]);
+  useEffect(() => {
+    if (preview) previewHeading.current?.focus();
+  }, [preview]);
+
+  async function run(action: () => Promise<void>, onFailure?: () => void) {
+    if (locked.current) return;
+    locked.current = true;
+    setBusy(true);
+    setError(undefined);
+    try {
+      await action();
+    } catch (e) {
+      if (current.current) {
+        onFailure?.();
+        setError(sealedPreparationErrorKey(e));
+      }
+    } finally {
+      locked.current = false;
+      if (current.current) setBusy(false);
+    }
+  }
+  function clearInvite() {
+    previewGeneration.current += 1;
+    setCode("");
+    setPreview(undefined);
+    setError(undefined);
+  }
+  function selectPath(next: SealedEntryPath) {
+    if (next === path || busy || setupBusy) return;
+    clearInvite();
+    setAnnouncement(undefined);
+    setPath(next);
+  }
+  function refreshList() {
+    listRequests.current.invalidate();
+    setListState("loading");
+    setRefresh((value) => value + 1);
+  }
+  function created(proposal: SealedProposalView) {
+    if (!current.current) return;
+    refreshList();
+    clearInvite();
+    setProposals((previous) => [
+      proposal,
+      ...previous.filter((item) => item.proposalId !== proposal.proposalId),
+    ]);
+    setAnnouncement("invitationCreated");
+    focusResume.current = true;
+    setPath("resume");
+  }
+  if (!signedIn && !renderSetup) return null;
+  const { pending, available, count } = sealedPreparationEntries(
+    sessions,
+    proposals,
+  );
+  const listCount =
+    listState === "loading" ? (
+      t("listLoading")
+    ) : listState === "failed" ? (
+      t("listFailed")
+    ) : (
+      <>
+        {available.length || !pending.length
+          ? t("preparationCount", { count: available.length })
+          : null}
+        {available.length > 0 && pending.length > 0 ? " · " : null}
+        {pending.length > 0
+          ? t("invitationCount", { count: pending.length })
+          : null}
+      </>
+    );
+  const open = (id: string) =>
+    void run(async () => {
+      const result = await loadSealed(id);
+      if (current.current) onOpen(result.session);
+    });
+  const showProposal = (proposal: SealedProposalView) => (
+    <SealedProposalCard
+      key={proposal.proposalId}
+      proposal={proposal}
+      busy={busy}
+      onBuild={() => open(proposal.proposalId)}
+      onWithdraw={() =>
+        void run(async () => {
+          await withdrawSealedProposal(proposal.proposalId, csrf);
+          if (current.current) {
+            refreshList();
+            clearInvite();
+            setAnnouncement(undefined);
+            setSessions((previous) =>
+              previous.filter((item) => item.sessionId !== proposal.proposalId),
+            );
+            setProposals((previous) =>
+              previous.filter(
+                (item) => item.proposalId !== proposal.proposalId,
+              ),
+            );
+          }
+        })
+      }
+      onAccept={() =>
+        void run(
+          async () => {
+            const result = await acceptSealedProposal(proposal, csrf);
+            if (current.current) {
+              refreshList();
+              clearInvite();
+              setProposals((previous) =>
+                previous.filter(
+                  (item) => item.proposalId !== proposal.proposalId,
+                ),
+              );
+              onOpen(result.session);
+            }
+          },
+          () => setPreview(undefined),
+        )
+      }
+    />
+  );
+  const errorMessage = error ? <p role="alert">{t(error)}</p> : null;
+  const notSignedIn = <p role="status">{t("accountRequired")}</p>;
+  const resume = signedIn ? (
+    <section
+      className="continueGames sealedResumeList"
+      aria-labelledby={`${panelId}-resume-title`}
+    >
+      <div className="sealedListHeader">
+        <h3 id={`${panelId}-resume-title`} tabIndex={-1} ref={resumeHeading}>
+          {t("savedPreparations")}
+        </h3>
+        <button
+          type="button"
+          className="button"
+          title={t("refreshListHelp")}
+          aria-description={t("refreshListHelp")}
+          disabled={busy || listState === "loading"}
+          onClick={() => {
+            setError(undefined);
+            refreshList();
+          }}
+        >
+          <RefreshCw size={14} aria-hidden="true" />
+          {t("refreshList")}
+        </button>
+      </div>
+      {announcement ? (
+        <p className="sealedEntryNotice" role="status">
+          {t(announcement)}
+        </p>
+      ) : null}
+      <p className="meta" role="status">
+        {listState === "ready" && refresh > 0 ? t("listUpdated") : listCount}
+      </p>
+      {listState === "ready" && count === 0 ? (
+        <p className="meta">{t("emptyPreparations")}</p>
+      ) : null}
+      {renderSetup ? errorMessage : null}
+      {pending
+        .filter(
+          (proposal) =>
+            renderSetup || preview?.proposalId !== proposal.proposalId,
+        )
+        .map(showProposal)}
+      {available.map((session) => (
+        <div key={session.sessionId} className="continueGame">
+          <div>
+            <strong>
+              {t(session.pvp ? "pvpPreparation" : "soloPreparation")} ·{" "}
+              {t(session.build?.nextSide ?? session.initialSide)}
+            </strong>
+            {session.build ? (
+              <span className="meta">
+                {" "}
+                · {t(session.build.settings.timing)}
+                {session.build.settings.gamesPlanned
+                  ? ` · ${t("seriesGameSummary", { count: session.build.settings.gamesPlanned })}`
+                  : ""}
+              </span>
+            ) : null}
+            <p>
+              {t(session.status === "registered" ? "registered" : "building")}
+              {session.pvp
+                ? ` · ${t(session.opponentReady ? "peerReady" : "peerBuilding")}`
+                : ""}
+            </p>
+            {session.build && session.build.state !== "building" ? (
+              <p>{t(`buildStatus.${session.build.state}`)}</p>
+            ) : null}
+            {session.build?.phase === "between" ? (
+              <p>{t("betweenPhase")}</p>
+            ) : null}
+            {session.expiresAt ? (
+              <SavedEncounterDeadline
+                expiresAt={session.expiresAt}
+                serverTime={session.serverTime}
+              />
+            ) : null}
+          </div>
           <button
             type="button"
-            className="button"
-            title={t("refreshListHelp")}
-            aria-description={t("refreshListHelp")}
-            disabled={busy || listState === "loading"}
-            onClick={() => {
-              setError(undefined);
-              setRefresh((value) => value + 1);
-            }}
+            className="button primary"
+            disabled={busy}
+            onClick={() => open(session.sessionId)}
           >
-            <RefreshCw size={14} aria-hidden="true" />
-            {t("refreshList")}
+            {t("openPreparation")}
           </button>
         </div>
-        {listState === "ready" &&
-        available.length === 0 &&
-        pending.length === 0 ? (
-          <p className="meta">{t("emptyPreparations")}</p>
-        ) : null}
-        {error ? <p role="alert">{t(error)}</p> : null}
-        {pending.map(showProposal)}
-        {available.map((session) => (
-          <div key={session.sessionId} className="continueGame">
-            <div>
-              <strong>
-                {t(session.pvp ? "pvpPreparation" : "soloPreparation")} ·{" "}
-                {t(session.build?.nextSide ?? session.initialSide)}
-              </strong>
-              {session.build ? (
-                <span className="meta">
-                  {" "}
-                  · {t(session.build.settings.timing)}
-                  {session.build.settings.gamesPlanned
-                    ? ` · ${t("seriesGameSummary", { count: session.build.settings.gamesPlanned })}`
-                    : ""}
-                </span>
-              ) : null}
-              <p>
-                {t(session.status === "registered" ? "registered" : "building")}
-                {session.pvp
-                  ? ` · ${t(session.opponentReady ? "peerReady" : "peerBuilding")}`
-                  : ""}
-              </p>
-              {session.build && session.build.state !== "building" ? (
-                <p>{t(`buildStatus.${session.build.state}`)}</p>
-              ) : null}
-              {session.build?.phase === "between" ? (
-                <p>{t("betweenPhase")}</p>
-              ) : null}
-              {session.expiresAt ? (
-                <SavedEncounterDeadline
-                  expiresAt={session.expiresAt}
-                  serverTime={session.serverTime}
-                />
-              ) : null}
-            </div>
-            <button
-              type="button"
-              className="button primary"
-              disabled={busy}
-              onClick={() =>
-                void run(async () => {
-                  const result = await loadSealed(session.sessionId);
-                  if (current.current) onOpen(result.session);
-                })
-              }
-            >
-              {t("openPreparation")}
-            </button>
-          </div>
-        ))}
-        <section className="sealedInviteEntry">
-          <label>
-            {t("enterInvitationCode")}
-            <input
-              value={code}
-              disabled={busy}
-              autoComplete="off"
-              onChange={(event) => {
-                setCode(event.currentTarget.value);
-                setPreview(undefined);
-              }}
-              aria-describedby={invitationHelpId}
-              data-testid="sealed-invitation-code"
-            />
-          </label>
-          <button
-            type="button"
-            className="button"
-            disabled={busy || !code.trim()}
-            onClick={() =>
-              void run(async () => {
-                const result = await getSealedProposal(code.trim());
-                if (current.current) setPreview(result.proposal);
-              })
+      ))}
+    </section>
+  ) : (
+    notSignedIn
+  );
+  const requestPreview = () => {
+    if (busy || !code.trim()) return;
+    const generation = ++previewGeneration.current;
+    void run(async () => {
+      setPreview(undefined);
+      try {
+        const result = await getSealedProposal(code.trim());
+        if (current.current && generation === previewGeneration.current)
+          setPreview(result.proposal);
+      } catch (e) {
+        if (generation === previewGeneration.current) throw e;
+      }
+    });
+  };
+  const invite = signedIn ? (
+    <section
+      className="sealedInviteEntry"
+      aria-labelledby={`${panelId}-invite-title`}
+    >
+      <h3 id={`${panelId}-invite-title`}>{t("entryInvite")}</h3>
+      <label>
+        {t("enterInvitationCode")}
+        <input
+          value={code}
+          disabled={busy}
+          autoComplete="off"
+          spellCheck={false}
+          onChange={(event) => {
+            previewGeneration.current += 1;
+            setCode(event.currentTarget.value);
+            setPreview(undefined);
+            setError(undefined);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") {
+              event.preventDefault();
+              requestPreview();
             }
-          >
-            {t("viewInvitation")}
-          </button>
-          <p className="meta" id={invitationHelpId}>
-            {t("invitationHelp")}
-          </p>
-          {preview &&
-          !pending.some(
-            (proposal) => proposal.proposalId === preview.proposalId,
-          ) ? (
-            preview.status === "accepted" ? (
+          }}
+          aria-describedby={invitationHelpId}
+          data-testid="sealed-invitation-code"
+        />
+      </label>
+      <button
+        type="button"
+        className="button"
+        disabled={busy || !code.trim()}
+        onClick={requestPreview}
+      >
+        {t("viewInvitation")}
+      </button>
+      <p className="meta" id={invitationHelpId}>
+        {t("invitationHelp")}
+      </p>
+      {renderSetup ? errorMessage : null}
+      {preview ? (
+        <div
+          className="sealedInvitePreview"
+          data-testid="sealed-invitation-preview"
+        >
+          <h3 ref={previewHeading} tabIndex={-1}>
+            {t("invitationSettings")}
+          </h3>
+          {preview.status === "accepted" ? (
+            <>
+              <p role="status">{t("invitationAlreadyAccepted")}</p>
               <button
+                type="button"
                 className="button primary"
                 disabled={busy}
-                type="button"
-                onClick={() =>
-                  void run(async () => {
-                    const result = await loadSealed(preview.proposalId);
-                    if (current.current) onOpen(result.session);
-                  })
-                }
+                onClick={() => open(preview.proposalId)}
               >
                 {t("openPreparation")}
               </button>
-            ) : (
-              showProposal(preview)
-            )
-          ) : null}
-        </section>
-      </section>
-    </details>
+            </>
+          ) : (
+            showProposal(preview)
+          )}
+        </div>
+      ) : null}
+    </section>
+  ) : (
+    notSignedIn
+  );
+  if (!renderSetup)
+    return (
+      <details
+        className="sealedPreparations"
+        onToggle={(event) => {
+          if (!event.currentTarget.open) clearInvite();
+        }}
+      >
+        <summary>
+          <strong>
+            <Package size={17} aria-hidden="true" />
+            {t("statusMode")}
+          </strong>
+          <span className="sealedListCount" role="status">
+            {listCount}
+          </span>
+          <ChevronDown size={18} aria-hidden="true" />
+        </summary>
+        <div className="sealedAccountContent">
+          {errorMessage}
+          {resume}
+          {invite}
+        </div>
+      </details>
+    );
+  return (
+    <SealedEntryPaths
+      panelId={panelId}
+      path={path}
+      disabled={busy || setupBusy}
+      onSelect={selectPath}
+      count={signedIn && listState === "ready" ? count : undefined}
+      countStatus={signedIn && listState !== "ready" ? listState : undefined}
+      setup={() => renderSetup(created)}
+      invite={invite}
+      resume={resume}
+    />
+  );
+}
+
+/** Controlled entry surface shared by the rendered navigation and its
+ * structural tests. Inactive content is not mounted, not merely obscured. */
+export function SealedEntryPaths({
+  panelId,
+  path,
+  disabled,
+  onSelect,
+  count,
+  countStatus,
+  setup,
+  invite,
+  resume,
+}: {
+  panelId: string;
+  path: SealedEntryPath;
+  disabled: boolean;
+  onSelect(path: SealedEntryPath): void;
+  count?: number | undefined;
+  countStatus?: "loading" | "failed" | undefined;
+  setup(): ReactNode;
+  invite: ReactNode;
+  resume: ReactNode;
+}) {
+  const t = useTranslations("Sealed");
+  const paths = [
+    { id: "new", Icon: Plus, title: "entryNew" },
+    { id: "invite", Icon: Mail, title: "entryInvite" },
+    { id: "resume", Icon: Package, title: "entryResume" },
+  ] as const;
+  return (
+    <div className="sealedEntryPaths">
+      <div
+        className="sealedEntryChoices"
+        role="group"
+        aria-label={t("entryPaths")}
+      >
+        {paths.map(({ id, Icon, title }) => (
+          <button
+            key={id}
+            type="button"
+            className="sealedEntryChoice"
+            data-testid={`sealed-entry-${id}`}
+            aria-pressed={path === id}
+            aria-controls={`${panelId}-${id}`}
+            disabled={disabled}
+            onClick={() => onSelect(id)}
+          >
+            <Icon size={18} aria-hidden="true" />
+            <span>{t(title)}</span>
+            {id === "resume" && (count !== undefined || countStatus) ? (
+              <span
+                className="sealedEntryCount"
+                role="status"
+                aria-label={
+                  count !== undefined
+                    ? t("entryResumeCount", { count })
+                    : t(
+                        countStatus === "loading"
+                          ? "listLoading"
+                          : "listFailed",
+                      )
+                }
+              >
+                {count ?? (countStatus === "loading" ? "…" : "!")}
+              </span>
+            ) : null}
+          </button>
+        ))}
+      </div>
+      <div
+        id={`${panelId}-new`}
+        hidden={path !== "new"}
+        className="sealedEntryContent"
+      >
+        {path === "new" ? setup() : null}
+      </div>
+      <div
+        id={`${panelId}-invite`}
+        hidden={path !== "invite"}
+        className="sealedEntryContent"
+      >
+        {path === "invite" ? invite : null}
+      </div>
+      <div
+        id={`${panelId}-resume`}
+        hidden={path !== "resume"}
+        className="sealedEntryContent"
+      >
+        {path === "resume" ? resume : null}
+      </div>
+    </div>
   );
 }

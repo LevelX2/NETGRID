@@ -5,7 +5,12 @@ import { DEFAULT_SEALED_RECIPE } from "@netgrid/decks";
 import {
   SealedProposalCard,
   SealedAccountPreparations,
+  SealedEntryPaths,
+  sealedPreparationEntries,
+  sealedPreparationErrorKey,
+  createSealedListRequestGate,
 } from "./SealedAccountPreparations";
+import { AccountClientError } from "../account/account-client";
 import { SealedPlayControls } from "./SealedPlayControls";
 import {
   acceptSealedProposal,
@@ -122,6 +127,139 @@ describe("independent Sealed PvP preparation UI", () => {
       ).toBe("");
     },
   );
+  it.each([
+    ["de", de],
+    ["en", en],
+    ["fr", fr],
+  ] as const)(
+    "mounts only the selected entry, keeping keyboard controls and count in %s",
+    (locale, messages) => {
+      for (const path of ["new", "invite", "resume"] as const) {
+        const setup = vi.fn(() => <span data-testid="new-form">Mix</span>);
+        const html = renderToStaticMarkup(
+          <IntlProvider locale={locale} messages={messages}>
+            <SealedEntryPaths
+              panelId="paths"
+              path={path}
+              disabled={false}
+              onSelect={vi.fn()}
+              count={3}
+              setup={setup}
+              invite={<span data-testid="invite-view">private-code</span>}
+              resume={<span data-testid="resume-view">saved list</span>}
+            />
+          </IntlProvider>,
+        );
+        expect(html).toContain(messages.Sealed.entryNew);
+        expect(html).toContain(messages.Sealed.entryInvite);
+        expect(html).toContain(messages.Sealed.entryResume);
+        for (const id of ["new", "invite", "resume"] as const) {
+          expect(html).toMatch(
+            new RegExp(
+              `<button(?=[^>]*type="button")(?=[^>]*data-testid="sealed-entry-${id}")(?=[^>]*aria-pressed="${id === path}")(?=[^>]*aria-controls="paths-${id}")`,
+            ),
+          );
+        }
+        expect(html).toContain('class="sealedEntryCount"');
+        expect(html).toContain(">3</span>");
+        expect(html.includes('data-testid="new-form"')).toBe(path === "new");
+        expect(html.includes('data-testid="invite-view"')).toBe(
+          path === "invite",
+        );
+        expect(html.includes('data-testid="resume-view"')).toBe(
+          path === "resume",
+        );
+        expect(html.includes("private-code")).toBe(path === "invite");
+        expect(setup).toHaveBeenCalledTimes(path === "new" ? 1 : 0);
+      }
+    },
+  );
+  it("counts pending host invitations once and distinct saved preparations, without occupied or cancelled entries", () => {
+    const summary = (sessionId: string) => ({
+      sessionId,
+      createdAt: proposal.createdAt,
+      initialSide: "corp" as const,
+      status: "building" as const,
+    });
+    expect(sealedPreparationEntries([], [])).toEqual({
+      pending: [],
+      available: [],
+      count: 0,
+    });
+    const result = sealedPreparationEntries(
+      [
+        summary(proposal.proposalId),
+        summary("solo"),
+        summary("accepted-peer"),
+        { ...summary("started"), matchId: "active-game" },
+      ],
+      [
+        proposal,
+        { ...proposal, proposalId: "accepted-peer", status: "accepted" },
+      ],
+    );
+    expect(result.pending.map((p) => p.proposalId)).toEqual([
+      proposal.proposalId,
+    ]);
+    expect(result.available.map((s) => s.sessionId)).toEqual([
+      "solo",
+      "accepted-peer",
+    ]);
+    expect(result.count).toBe(3);
+  });
+  it("invalidates an outstanding list GET before an authoritative create or withdraw updates visible rows", async () => {
+    const gate = createSealedListRequestGate();
+    let rows: SealedProposalView[] = [];
+    const delayedRead = () => {
+      const request = gate.begin();
+      let resolve!: (list: SealedProposalView[]) => void;
+      const promise = new Promise<SealedProposalView[]>((done) => {
+        resolve = done;
+      });
+      const deferred = { promise, resolve };
+      // Deliberately ignore AbortSignal inside the mock transport: the real
+      // owner must still reject the old result even if the network completed.
+      const applied = deferred.promise.then((list) => {
+        if (request.isCurrent()) rows = list;
+      });
+      return { request, deferred, applied };
+    };
+    const staleBeforeCreate = delayedRead();
+    gate.invalidate(); // invoke before authoritative POST response merge
+    rows = [proposal];
+    staleBeforeCreate.deferred.resolve([]);
+    await staleBeforeCreate.applied;
+    expect(staleBeforeCreate.request.signal.aborted).toBe(true);
+    expect(rows[0]?.invitationCode).toBe(proposal.invitationCode);
+    const staleBeforeWithdraw = delayedRead();
+    gate.invalidate(); // invoke before authoritative withdrawal removes row
+    rows = [];
+    staleBeforeWithdraw.deferred.resolve([proposal]);
+    await staleBeforeWithdraw.applied;
+    expect(staleBeforeWithdraw.request.signal.aborted).toBe(true);
+    expect(rows).toEqual([]);
+    const fresh = delayedRead();
+    fresh.deferred.resolve([proposal]);
+    await fresh.applied;
+    expect(rows).toEqual([proposal]);
+  });
+  it("uses the existing privacy-preserving invitation error categories", () => {
+    expect(
+      sealedPreparationErrorKey(
+        new AccountClientError("sealed_session_not_found", "private", 404),
+      ),
+    ).toBe("invitationInvalidOrUsed");
+    expect(
+      sealedPreparationErrorKey(
+        new AccountClientError("sealed_proposal_expired", "private", 400),
+      ),
+    ).toBe("invitationExpiredOrWithdrawn");
+    expect(
+      sealedPreparationErrorKey(
+        new AccountClientError("sealed_request_conflict", "private", 409),
+      ),
+    ).toBe("invitationUnavailable");
+  });
   it("requires both registrations and hides bot choice until actual human start can be confirmed", () => {
     const render = (prepared: SealedSoloPreparation) =>
       renderToStaticMarkup(

@@ -1,4 +1,10 @@
-import type { DeckIconId, ApiMatchCardPool } from "@netgrid/shared";
+import type {
+  DeckIconId,
+  ApiMatchCardPool,
+  CorpAiVariant,
+  TraceRulesProfile,
+  PlayerClockGraceReset,
+} from "@netgrid/shared";
 import type {
   DeckCardEntry,
   DeckSide,
@@ -34,7 +40,26 @@ export type SealedRegistrationView = Readonly<{
   draftId: string;
   draftVersion: number;
 }>;
+/** Immutable pre-allocation choices; absent only on earlier stored preparations. */
+export type SealedPlaySettings = Readonly<{
+  traceRulesProfile: TraceRulesProfile;
+  playerClock:
+    | { mode: "none" }
+    | {
+        mode: "player_clock";
+        startingTimeMs: number;
+        gracePeriodMs: number;
+        graceReset: PlayerClockGraceReset;
+      };
+  corpAiVariant?: CorpAiVariant;
+  aiTraceMode?: "off" | "detailed";
+}>;
+export const DEFAULT_SEALED_PLAY_SETTINGS: SealedPlaySettings = {
+  traceRulesProfile: "modern_open",
+  playerClock: { mode: "none" },
+};
 export type SealedBuildSettings = Readonly<{
+  play?: SealedPlaySettings;
   timing: "sync" | "async";
   initialMinutes: 15 | 30 | 45 | 60 | 90;
   deckChange: boolean;
@@ -43,6 +68,17 @@ export type SealedBuildSettings = Readonly<{
   matchFormat: "rules_match" | "two_game_side_swap" | "fixed_pairing_repeat";
   gamesPlanned?: 2 | 3 | 4 | 5 | 6;
 }>;
+/** New requests omit inactive timing/round parameters. Stored views remain canonical. */
+export type SealedBuildSettingsRequest = Omit<
+  SealedBuildSettings,
+  "initialMinutes" | "betweenMinutes" | "allowFallback"
+> &
+  Partial<
+    Pick<
+      SealedBuildSettings,
+      "initialMinutes" | "betweenMinutes" | "allowFallback"
+    >
+  >;
 export type SealedBuildAction = Readonly<{
   action: "begin" | "select" | "extend" | "cancel" | "postpone" | "unregister";
   draftId?: string;
@@ -67,6 +103,9 @@ export type SealedBuildView = Readonly<{
   postponed?: boolean;
   postponeAgreed?: boolean;
   cancelAgreed?: boolean;
+  /** Consent flags only, scoped to the participant; never expose pool data. */
+  ownCancelRequested?: boolean;
+  opponentCancelRequested?: boolean;
   consumed?: boolean;
   ownExtensionMinutes?: number;
   opponentExtensionMinutes?: number;

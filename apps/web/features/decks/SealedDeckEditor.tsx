@@ -8,7 +8,7 @@ import {
   type ReactNode,
   type Ref,
 } from "react";
-import { useTranslations } from "use-intl/react";
+import { useLocale, useTranslations } from "use-intl/react";
 import {
   exportDeck,
   importDeck,
@@ -16,12 +16,13 @@ import {
   type SealedSessionView,
   type SealedDraftInput,
 } from "@netgrid/decks";
-import { SavedEncounterDeadline } from "../match-session/MatchInterruptionNotice";
 import { SealedBuildControls } from "../match-start/SealedBuildControls";
 import { SealedPlayControls } from "../match-start/SealedPlayControls";
 import type { CorpAiVariant, CardDefinitionId, Side } from "@netgrid/shared";
 import { DeckSwitchDialog } from "./DeckWorkspaceNavigation";
 import { resolveWorkspaceSwitch } from "./deck-workspace-switch";
+import { sealedCopyErrorKey } from "./sealed-editor-feedback";
+import { sealedEmptyDraftName } from "./sealed-empty-draft-name";
 import { SealedEditorStatus } from "./SealedEditorStatus";
 import { sealedRegistrationDeficits } from "./sealed-registration-status";
 import { DeckValidationSummary } from "./DeckValidationSummary";
@@ -85,6 +86,7 @@ export function SealedDeckEditor({
   onRetryCatalog,
   onCopyToPersonal,
   onSessionChange,
+  onClosed,
   onDirtyChange,
   getReadyId,
   play,
@@ -103,6 +105,7 @@ export function SealedDeckEditor({
     | ((deck: EditableDeck) => Promise<EditableDeck | null>)
     | undefined;
   onSessionChange?(session: SealedSessionView): void;
+  onClosed?(outcome: "cancelled" | "withdrawn" | "closed"): void;
   onDirtyChange?(dirty: boolean): void;
   getReadyId?(id: string): string | undefined;
   play?: {
@@ -118,6 +121,7 @@ export function SealedDeckEditor({
   };
 }) {
   const t = useTranslations("Sealed");
+  const locale = useLocale();
   const [view, setView] = useState(initial);
   const [mode, setMode] = useState<DeckEditorMode>(
     workspaceState?.mode ?? "list",
@@ -168,6 +172,10 @@ export function SealedDeckEditor({
     | "beginWaiting"
     | "consentRecorded"
     | "buildExpired"
+    | "refreshConfirmed"
+    | "refreshFailed"
+    | "copyLibraryFull"
+    | "cancelRequested"
   >();
   const [startError, setStartError] =
     useState<ReturnType<typeof sealedStartErrorKey>>();
@@ -178,6 +186,7 @@ export function SealedDeckEditor({
   const [text, setText] = useState("");
   const [exportText, setExportText] = useState("");
   const pending = useRef(false);
+  const refreshEpoch = useRef(0);
   const build = view.build;
   const phaseSides =
     build?.phase === "between" && build.nextSide
@@ -237,6 +246,15 @@ export function SealedDeckEditor({
   useEffect(() => {
     onDirtyChange?.(dirty);
   }, [dirty, onDirtyChange]);
+  useEffect(() => {
+    if (!dirty) return;
+    function preventLoss(event: BeforeUnloadEvent) {
+      event.preventDefault();
+      event.returnValue = "";
+    }
+    window.addEventListener("beforeunload", preventLoss);
+    return () => window.removeEventListener("beforeunload", preventLoss);
+  }, [dirty]);
   // Read-only refresh discovers mutual state and expired server deadlines; never starts a match.
   useEffect(() => {
     if (
@@ -257,22 +275,31 @@ export function SealedDeckEditor({
       )
         return;
       requesting = true;
+      const generation = refreshEpoch.current;
       try {
         const result = await loadSealed(view.sessionId);
-        if (active && !pending.current) {
+        if (active && generation === refreshEpoch.current && !pending.current) {
           setView(result.session);
+          setEdited(undefined);
+          if (result.session.build?.state === "cancelled") {
+            setClosed(true);
+            onClosed?.("cancelled");
+            return;
+          }
           setRefreshError(undefined);
           if (result.session.build?.state !== "waiting")
             setNotice((prev) => (prev === "beginWaiting" ? undefined : prev));
           onSessionChange?.(result.session);
         }
       } catch (error) {
-        if (!active || pending.current) return;
+        if (!active || generation !== refreshEpoch.current || pending.current)
+          return;
         if (
           error instanceof AccountClientError &&
           error.code === "encounter_expired"
         ) {
           setClosed(true);
+          onClosed?.("closed");
         } else {
           setRefreshError(
             error instanceof AccountClientError &&
@@ -382,6 +409,7 @@ export function SealedDeckEditor({
       setNotice("poolExceeded");
       return;
     }
+    refreshEpoch.current++;
     setEdited(deck);
     setNotice(undefined);
     setStartError(undefined);
@@ -421,6 +449,7 @@ export function SealedDeckEditor({
     success?: typeof notice,
   ) {
     if (pending.current) return false;
+    refreshEpoch.current++;
     pending.current = true;
     setBusy(true);
     setNotice(undefined);
@@ -429,20 +458,20 @@ export function SealedDeckEditor({
       const result = await action();
       if ("withdrawn" in result) {
         setClosed(true);
+        onClosed?.("withdrawn");
         return true;
       }
       setView(result.session);
       setRefreshError(undefined);
+      if (result.session.build?.state === "cancelled") {
+        setClosed(true);
+        onClosed?.("cancelled");
+        return true;
+      }
       onSessionChange?.(result.session);
       setEdited(undefined);
       after?.(result.session);
-      setNotice(
-        result.session.build?.state === "cancelled"
-          ? undefined
-          : result.awaitingPeer
-            ? "beginWaiting"
-            : success,
-      );
+      setNotice(result.awaitingPeer ? "beginWaiting" : success);
       return true;
     } catch (error) {
       if (
@@ -450,6 +479,7 @@ export function SealedDeckEditor({
         error.code === "encounter_expired"
       ) {
         setClosed(true);
+        onClosed?.("closed");
         return false;
       }
       if (
@@ -571,6 +601,39 @@ export function SealedDeckEditor({
       return true;
     },
   }));
+  async function refreshManually() {
+    if (pending.current || dirty) return;
+    const generation = ++refreshEpoch.current;
+    pending.current = true;
+    setBusy(true);
+    setNotice(undefined);
+    try {
+      const result = await loadSealed(view.sessionId);
+      if (generation !== refreshEpoch.current) return;
+      if (result.session.build?.state === "cancelled") {
+        setClosed(true);
+        onClosed?.("cancelled");
+        return;
+      }
+      setView(result.session);
+      setEdited(undefined);
+      setRefreshError(undefined);
+      onSessionChange?.(result.session);
+      setNotice("refreshConfirmed");
+    } catch (error) {
+      if (generation !== refreshEpoch.current) return;
+      if (
+        error instanceof AccountClientError &&
+        error.code === "encounter_expired"
+      ) {
+        setClosed(true);
+        onClosed?.("closed");
+      } else setNotice("refreshFailed");
+    } finally {
+      pending.current = false;
+      setBusy(false);
+    }
+  }
   function register() {
     if (registerDisabled || !selectedRecord) return;
     void mutate(() =>
@@ -583,16 +646,17 @@ export function SealedDeckEditor({
     );
   }
   function copyToPersonal() {
-    if (!onCopyToPersonal || !selected || busy || pending.current || dirty)
+    if (!onCopyToPersonal || !selectedSaved || busy || pending.current || dirty)
       return;
+    refreshEpoch.current++;
     pending.current = true;
     setBusy(true);
     setNotice(undefined);
-    void onCopyToPersonal(selected)
+    void onCopyToPersonal(selectedSaved)
       .then((saved) => {
         if (saved) setNotice("copied");
       })
-      .catch(() => setNotice("requestFailed"))
+      .catch((error: unknown) => setNotice(sealedCopyErrorKey(error)))
       .finally(() => {
         pending.current = false;
         setBusy(false);
@@ -616,7 +680,7 @@ export function SealedDeckEditor({
       view={view}
       compact
       busy={busy || dirty}
-      onRefresh={() => void mutate(() => loadSealed(view.sessionId))}
+      onRefresh={() => void refreshManually()}
       onAction={(input) => {
         if (input.action === "cancel" && view.invitationPending) {
           void mutate(() => withdrawSealedProposal(view.sessionId, csrf));
@@ -640,11 +704,11 @@ export function SealedDeckEditor({
             return result;
           },
           undefined,
-          input.action === "postpone" ||
-            input.action === "cancel" ||
-            input.action === "extend"
-            ? "consentRecorded"
-            : undefined,
+          input.action === "cancel" && view.pvp
+            ? "cancelRequested"
+            : input.action === "postpone" || input.action === "extend"
+              ? "consentRecorded"
+              : undefined,
         );
       }}
     />
@@ -660,7 +724,19 @@ export function SealedDeckEditor({
         >
           {buildControls}
           {refreshError ? <p role="alert">{t(refreshError)}</p> : null}
-          {notice ? <p role="alert">{t(notice)}</p> : null}
+          {notice ? (
+            <p
+              role={
+                notice === "refreshConfirmed" ||
+                notice === "cancelRequested" ||
+                notice === "beginWaiting"
+                  ? "status"
+                  : "alert"
+              }
+            >
+              {t(notice)}
+            </p>
+          ) : null}
         </SealedEditorStatus>
       </section>
     );
@@ -676,6 +752,8 @@ export function SealedDeckEditor({
                 "copied",
                 "consentRecorded",
                 "beginWaiting",
+                "refreshConfirmed",
+                "cancelRequested",
               ] as const
             ).some((key) => key === notice)
               ? "status"
@@ -759,7 +837,7 @@ export function SealedDeckEditor({
           dirty
             ? t("draftUnsaved")
             : play.blocked
-              ? t("startAccessBlocked")
+              ? (play.blockedReason ?? t("startAccessBlocked"))
               : undefined
         }
         busy={busy || play.busy}
@@ -786,6 +864,7 @@ export function SealedDeckEditor({
               : "review"
         }
         readyToRegister={!registerDisabled}
+        draftDirty={dirty}
         actions={fixedRoundReady ? null : registrationActions}
         feedback={
           <>
@@ -801,15 +880,6 @@ export function SealedDeckEditor({
           <header className="matchStartSection sealedEditorHeader">
             <details className="sealedPoolDetails">
               <summary>{t("privatePool")}</summary>
-              <p>{t("initialSideLabel", { side: t(view.initialSide) })}</p>
-              {view.expiresAt ? (
-                <p>
-                  <SavedEncounterDeadline
-                    expiresAt={view.expiresAt}
-                    serverTime={view.serverTime}
-                  />
-                </p>
-              ) : null}
               {view.pvp && !view.invitationPending ? (
                 <p role="status">
                   {t(view.opponentReady ? "peerReady" : "peerBuilding")}
@@ -841,10 +911,17 @@ export function SealedDeckEditor({
               })}{" "}
               ·{" "}
               {view.requiredSides
-                .map(
-                  (side) =>
-                    `${t(side)}: ${t(fixedRoundReady || view.registrations.some((reg) => reg.side === side) ? "registered" : "building")}`,
-                )
+                .map((side) => {
+                  const reg = view.registrations.find((r) => r.side === side);
+                  const name =
+                    reg &&
+                    view.drafts.find((d) => d.draftId === reg.draftId)?.deck
+                      .name;
+                  if (reg && name && reg !== registered) {
+                    return `${t(side)} · ${t("registeredDraftVersion", { name, version: reg.draftVersion })}`;
+                  }
+                  return `${t(side)}: ${t(fixedRoundReady || reg ? "registered" : "building")}`;
+                })
                 .join(" · ")}
             </p>
             <div className="deckActions">
@@ -853,7 +930,7 @@ export function SealedDeckEditor({
                   type="button"
                   className="button"
                   disabled={busy || dirty}
-                  onClick={() => void mutate(() => loadSealed(view.sessionId))}
+                  onClick={() => void refreshManually()}
                 >
                   {t("refresh")}
                 </button>
@@ -861,11 +938,17 @@ export function SealedDeckEditor({
               <button
                 type="button"
                 className="button"
-                disabled={!onCopyToPersonal || busy || !selected || dirty}
+                disabled={!onCopyToPersonal || busy || !selectedSaved || dirty}
                 onClick={copyToPersonal}
+                aria-describedby="sealed-copy-help"
               >
                 {t("copyToPersonal")}
               </button>
+              <p id="sealed-copy-help" className="meta">
+                {selectedSaved && !dirty
+                  ? t("copySavedDraftHelp", { name: selectedSaved.name })
+                  : t("copyChooseSavedDraft")}
+              </p>
               {build?.deadlineAt &&
               editingAllowed &&
               selectedRecord &&
@@ -931,17 +1014,19 @@ export function SealedDeckEditor({
                 </button>
               ) : null}
             </div>
-            {build?.selectedDrafts.map((chosen) => (
-              <p key={chosen.side}>
-                {t("expiryDraftSelected", {
-                  side: t(chosen.side),
-                  name:
-                    view.drafts.find(
-                      (draft) => draft.draftId === chosen.draftId,
-                    )?.deck.name ?? "—",
-                })}
-              </p>
-            ))}
+            {build?.deadlineAt && build.state === "building"
+              ? build.selectedDrafts.map((chosen) => (
+                  <p key={chosen.side}>
+                    {t("expiryDraftSelected", {
+                      side: t(chosen.side),
+                      name:
+                        view.drafts.find(
+                          (draft) => draft.draftId === chosen.draftId,
+                        )?.deck.name ?? "—",
+                    })}
+                  </p>
+                ))
+              : null}
           </header>
         </div>
         {playControls}
@@ -987,7 +1072,11 @@ export function SealedDeckEditor({
               setNotice("draftUnsaved");
               return;
             }
-            newDraft({ name: t(side), side, cards: [] });
+            newDraft({
+              name: sealedEmptyDraftName(view, side, t(side), locale),
+              side,
+              cards: [],
+            });
           }}
           onSelectDeck={selectDraft}
           onUpdateDeck={updateDeck}

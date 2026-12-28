@@ -173,7 +173,7 @@ export function MatchHostConsole({
   entryPending: MatchEntryKind | null;
   acquisition?: "constructed" | "sealed";
   onAcquisition?(value: "constructed" | "sealed"): void;
-  sealedPanel?: ReactNode;
+  sealedPanel?(configuration: ReactNode): ReactNode;
   deckSelectionInvalid: boolean;
   decksLoaded: boolean;
   playAccessBlocked?: boolean;
@@ -301,6 +301,40 @@ export function MatchHostConsole({
             `summary.aiPolicy.${aiDeckPolicy === "selected" ? "same_as_participant_a" : aiDeckPolicy}`,
           )
         : t(`summary.simulationPolicy.${aiDeckPolicy}`);
+  // Sealed routes this existing side/rules configuration into the New Game
+  // path. It must not stay visibly above invitation or resume actions.
+  const configuration = (
+    <MatchStartChoiceSections
+      sealed={sealed}
+      practice={practice}
+      aiVsAiOpen={aiVsAiOpen}
+      rulesFormatId={rulesFormatId}
+      onRulesFormat={onRulesFormat}
+      playMode={playMode}
+      matchFormat={matchFormat}
+      seriesGamesPlanned={seriesGamesPlanned}
+      matchCardPool={matchCardPool}
+      onPlayMode={onPlayMode}
+      onMatchFormat={onMatchFormat}
+      onSeriesGamesPlanned={onSeriesGamesPlanned}
+      onMatchCardPool={onMatchCardPool}
+    >
+      {sealed || isHumanVsHuman || isHumanVsAi ? (
+        <SideSelectionField
+          label={!sealed && isHumanVsHuman ? t("startingSide") : t("yourSide")}
+          value={
+            !sealed && isHumanVsHuman
+              ? humanSideSelection
+              : humanAiSideSelection
+          }
+          onChange={(selection) => {
+            if (!sealed && isHumanVsHuman) onHumanSideSelection(selection);
+            else onHumanAiSideSelection(selection);
+          }}
+        />
+      ) : null}
+    </MatchStartChoiceSections>
+  );
   return (
     <div
       className="matchStartConsole"
@@ -369,42 +403,11 @@ export function MatchHostConsole({
           </div>
         ) : null}
       </div>
-      <MatchStartChoiceSections
-        sealed={sealed}
-        practice={practice}
-        aiVsAiOpen={aiVsAiOpen}
-        rulesFormatId={rulesFormatId}
-        onRulesFormat={onRulesFormat}
-        playMode={playMode}
-        matchFormat={matchFormat}
-        seriesGamesPlanned={seriesGamesPlanned}
-        matchCardPool={matchCardPool}
-        onPlayMode={onPlayMode}
-        onMatchFormat={onMatchFormat}
-        onSeriesGamesPlanned={onSeriesGamesPlanned}
-        onMatchCardPool={onMatchCardPool}
-      >
-        {sealed || isHumanVsHuman || isHumanVsAi ? (
-          <SideSelectionField
-            label={
-              !sealed && isHumanVsHuman ? t("startingSide") : t("yourSide")
-            }
-            value={
-              !sealed && isHumanVsHuman
-                ? humanSideSelection
-                : humanAiSideSelection
-            }
-            onChange={(selection) => {
-              if (!sealed && isHumanVsHuman) onHumanSideSelection(selection);
-              else onHumanAiSideSelection(selection);
-            }}
-          />
-        ) : null}
-      </MatchStartChoiceSections>
       {sealed ? (
-        sealedPanel
+        sealedPanel?.(configuration)
       ) : (
         <>
+          {configuration}
           {isHumanVsHuman && <LobbyControls {...lobbySetup} />}
           {gameMode !== "ai_vs_ai" || aiDeckPolicyUsesPrimaryDeckSlots ? (
             <div className="deckSlotGrid matchStartDecks">

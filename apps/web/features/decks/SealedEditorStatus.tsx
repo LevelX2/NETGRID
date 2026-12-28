@@ -5,7 +5,10 @@ import { ChevronDown, ChevronUp, Package } from "lucide-react";
 import { useTranslations } from "use-intl/react";
 import { classicFormatProfile, type SealedSessionView } from "@netgrid/decks";
 import type { CatalogDeckCard } from "../catalog/catalog-types";
-import { ServerCountdown } from "../match-session/MatchInterruptionNotice";
+import {
+  SavedEncounterDeadline,
+  ServerCountdown,
+} from "../match-session/MatchInterruptionNotice";
 import { deckAgendaStatusForEditor } from "./deck-editor-model";
 import type { EditableDeck } from "./deck-table-model";
 
@@ -50,6 +53,7 @@ export function SealedEditorStatus({
   feedback,
   mode = "waiting",
   readyToRegister = false,
+  draftDirty = false,
   children,
 }: {
   view: SealedSessionView;
@@ -61,6 +65,7 @@ export function SealedEditorStatus({
   feedback?: ReactNode;
   mode?: "waiting" | "building" | "review";
   readyToRegister?: boolean;
+  draftDirty?: boolean;
   children?: ReactNode;
 }) {
   const t = useTranslations("Sealed");
@@ -86,7 +91,12 @@ export function SealedEditorStatus({
           controls.getBoundingClientRect().top <
             bar.getBoundingClientRect().bottom
         ) {
-          controls.scrollIntoView({ block: "start" });
+          // The expanded bar may wrap before ResizeObserver has measured it.
+          // Align the workspace itself below the navigation, independently of bar height.
+          bar.closest(".sealedEditorWorkspace")?.scrollIntoView({
+            block: "start",
+            behavior: "instant",
+          });
         }
       });
     }
@@ -177,12 +187,23 @@ export function SealedEditorStatus({
           <Package size={16} aria-hidden="true" />
           {t("statusMode")}
         </strong>
-        {poolVisible && view.poolId ? (
-          <span className="sealedStatusPool">
-            {t("statusPool", { id: view.sessionId.slice(-8) })}
+        <span className="sealedStatusPool">
+          {t("statusPool", { id: view.sessionId.slice(-8) })}
+        </span>
+        {draft ? (
+          <span>
+            <span className="sealedStatusExtra">{t("statusEditingSide")}:</span>{" "}
+            {t(side)}
           </span>
         ) : null}
-        <span>{t(side)}</span>
+        <span className="sealedStatusExtra">
+          {t("initialSideLabel", { side: t(view.initialSide) })}
+        </span>
+        {!draft && build?.nextSide ? (
+          <span className="sealedStatusExtra">
+            {t("nextSide", { side: t(build.nextSide) })}
+          </span>
+        ) : null}
         <span className="sealedStatusExtra">
           {round !== undefined
             ? t("statusRound", { round, total: planned })
@@ -209,13 +230,26 @@ export function SealedEditorStatus({
         ) : build?.settings.timing === "async" ? (
           <span className="sealedStatusExtra">{t("statusAsync")}</span>
         ) : null}
+        {view.expiresAt ? (
+          <span className="sealedStatusExtra">
+            <SavedEncounterDeadline
+              expiresAt={view.expiresAt}
+              serverTime={view.serverTime}
+            />
+          </span>
+        ) : null}
         {draft ? (
           <>
-            {draft.name !== t(side) ? (
-              <span className="sealedStatusDeckName" title={draft.name}>
-                {draft.name}
-              </span>
-            ) : null}
+            <span className="sealedStatusDeckName" title={draft.name}>
+              {draft.name}
+            </span>
+            <span
+              className={
+                draftDirty ? "sealedStatusUnsaved" : "sealedStatusExtra sealedStatusSaved"
+              }
+            >
+              {t(draftDirty ? "statusUnsavedDraft" : "statusSavedDraft")}
+            </span>
             <span className="sealedStatusProgress">
               {t("statusProgress", { count, minimum })}
             </span>
