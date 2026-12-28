@@ -125,8 +125,9 @@ export function SealedEditorStatus({
       typeof ResizeObserver !== "undefined"
         ? new ResizeObserver(measure)
         : undefined;
-    observer?.observe(bar);
-    if (nav) observer?.observe(nav);
+    // Expanding the bar can change only its padding, leaving the content box unchanged.
+    observer?.observe(bar, { box: "border-box" });
+    if (nav) observer?.observe(nav, { box: "border-box" });
     const topbar = shell?.closest(".app")?.querySelector(".topbar");
     if (topbar) observer?.observe(topbar);
     const app = shell?.closest(".app");

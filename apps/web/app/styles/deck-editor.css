@@ -1112,6 +1112,18 @@
   align-items: center;
 }
 
+.workspaceSurface .deckBuilderPanelHeader.deckTableBoardHeader > div:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 12px;
+  flex-basis: 16rem;
+}
+
+.deckTableBoardHeader > div:first-child :is(.deckAgendaStatus, .deckSetSummary, .meta) {
+  margin-block: 0;
+}
+
 .deckTableBoardTools {
   display: flex;
   flex-wrap: wrap;
@@ -1324,15 +1336,15 @@
 }
 
 .deckTablePileCount {
-  flex: 1 0 24px;
-  min-height: 24px;
+  min-width: 24px;
+  min-height: 20px;
+  margin-inline-start: auto;
   display: grid;
   place-items: center;
-  padding: 0 2px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--panel);
-  color: var(--text);
+  padding: 0 4px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--focus) 14%, var(--panel));
+  color: var(--focus);
   font-size: 12px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
@@ -2465,6 +2477,18 @@
  * At short desktop heights (and before the first measurement), use the
  * document flow rather than trapping the table or library in tiny scrollports. */
 @media (width > 1180px) {
+  /* At document end the grid stops 55px above the viewport bottom.
+   * Keep clearance for that inset and the 6px gap below the status bar. */
+  .sealedEditorWorkspace[data-table-scroll="contained"]
+    .sealedDeckPanel .deckTableLibraryPanel {
+    max-height: calc(100dvh - var(--sealed-status-bottom) - 64px);
+  }
+
+  .sealedEditorWorkspace[data-table-scroll="contained"]
+    .deckTableLibraryPanel .deckLibraryOptions {
+    max-height: min(36dvh, calc(100dvh - var(--sealed-status-bottom) - 300px));
+  }
+
   .sealedEditorWorkspace:not([data-table-scroll="contained"])
     .sealedDeckPanel
     .deckBuilderGridTableMode
@@ -2484,7 +2508,7 @@
   .sealedEditorWorkspace:not([data-table-scroll="contained"])
     .sealedDeckPanel
     .deckTableLibraryPanel
-    :is(.deckLibraryList, .deckBuilderTypes) {
+    :is(.deckLibraryList, .deckLibraryOptions) {
     max-height: none;
     overflow: visible;
   }
@@ -2521,7 +2545,11 @@
   position: absolute;
   inset-inline-start: 50%;
   top: 50%;
-  transform: translate(-50%, -50%);
+  /* Long counts shift only enough to clear the edition mark on small cards. */
+  transform: translate(
+    min(-50%, calc(var(--deck-table-library-card-width, 92px) * 0.21 - 100%)),
+    -50%
+  );
   z-index: 3;
   max-width: calc(100% - 4px);
   background: rgb(12 19 29 / 0.84);
@@ -2531,7 +2559,7 @@
   box-shadow: 0 1px 5px #0007;
   font-size: clamp(
     11px,
-    calc(var(--deck-table-library-card-width, 92px) * 0.15),
+    calc(var(--deck-table-library-card-width, 92px) * 0.16),
     16px
   );
   line-height: 1.1;

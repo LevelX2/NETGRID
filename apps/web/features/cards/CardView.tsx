@@ -515,6 +515,7 @@ export function CardView({
     Boolean(metaText) &&
     (!card.known || !compact || displayMode === "compact" || preview);
   const showRulesPreview =
+    !cardBackSide &&
     !visualImageUrl &&
     card.known &&
     hasRulesText &&

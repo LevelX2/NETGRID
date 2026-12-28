@@ -531,11 +531,12 @@
       "storageError": "Fehler beim Zugriff auf lokale Bilder. Prüfe die Website-Daten und den Browserspeicher.",
       "showSetBadges": "Set-Symbole",
       "badgeMode": {
+        "auto": "Automatisch",
         "set": "Setfarbe",
         "rarity": "Raritätsfarbe",
         "hidden": "Ausblenden"
       },
-      "badgeModeHelp": "Ohne ausdrückliche Auswahl gilt die Setfarbe, im Sealed-Deckeditor die Raritätsfarbe. Eine Auswahl gilt überall.",
+      "badgeModeHelp": "Automatisch zeigt im Sealed-Deck-Editor die Rarität und sonst die Setfarbe.",
       "badgeRarityUnknown": "Rarität unbekannt"
     },
     "chronicle": {

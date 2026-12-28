@@ -231,6 +231,8 @@ describe("S7 own Sealed library remaining count", () => {
         fr: "Encore 0 sur 2 disponibles",
       }[locale];
       const count = badge(row)!;
+      const visible = elements(count).find((node) => attr(node, "aria-hidden") === "true");
+      expect(text(visible!)).toBe("0/2");
       expect(text(count)).toContain(amount);
       expect(text(count)).toContain(available);
       expect(attr(row, "tabindex")).toBe("0");

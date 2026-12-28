@@ -531,11 +531,12 @@
       "storageError": "Cannot access local images. Check site data and browser storage.",
       "showSetBadges": "Set symbols",
       "badgeMode": {
+        "auto": "Automatic",
         "set": "Set color",
         "rarity": "Rarity color",
         "hidden": "Hide"
       },
-      "badgeModeHelp": "Until you make an explicit choice, set colors are used except in the Sealed deck editor, which uses rarity colors. A choice applies everywhere.",
+      "badgeModeHelp": "Automatic shows rarity colors in the Sealed deck editor and set colors elsewhere.",
       "badgeRarityUnknown": "Unknown rarity"
     },
     "chronicle": {

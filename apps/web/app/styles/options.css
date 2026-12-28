@@ -355,17 +355,28 @@
   gap: 12px;
   align-items: end;
 }
+.cardImageSkinControls > .cardLanguageControl,
+.cardSetBadgeModeControl {
+  grid-column: 1 / -1;
+}
+
 .cardSetBadgeModeControl {
   display: grid;
   gap: 6px;
   min-width: 0;
 }
+.cardSetBadgeModeControl > span:first-child {
+  font-weight: 700;
+}
+
 .cardSetBadgeModeButtons {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 96px), 1fr));
   gap: 4px;
 }
 .cardSetBadgeModeButtons .button {
+  padding-inline: 5px;
+  justify-content: center;
   white-space: normal;
   min-width: 0;
   overflow-wrap: anywhere;
@@ -382,6 +393,11 @@
   margin: 0;
   padding: 0;
   font-size: 13px;
+}
+
+.cardSetLegend + .cardSetLegend {
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
 }
 
 .cardSetLegend li {

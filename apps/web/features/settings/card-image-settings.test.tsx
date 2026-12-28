@@ -89,6 +89,9 @@ describe("set badge mode preferences", () => {
       const persisted = JSON.stringify(chosen);
       expect(isProfileOptions({ images: persisted })).toBe(true);
       const restored = parseCardImages(persisted);
+      const automatic = JSON.stringify(cardImagesWithBadgeMode(restored, undefined));
+      expect(JSON.parse(automatic)).toEqual(legacy);
+      expect(isProfileOptions({ images: automatic })).toBe(true);
       expect(resolveCardSetBadgeMode(restored.showSetBadges, restored.setBadgeMode, true)).toBe(mode);
       expect(resolveCardSetBadgeMode(restored.showSetBadges, restored.setBadgeMode, false)).toBe(mode);
     }
@@ -115,12 +118,12 @@ describe("set badge mode preferences", () => {
 
   for (const locale of ["de", "en", "fr"] as const) {
     const messages = { de, en, fr }[locale];
-    it.each(["set", "rarity", "hidden"] as const)(`exposes all options, selection, and visible legends in ${locale}: %s`, (mode) => {
+    it.each([undefined, "set", "rarity", "hidden"] as const)(`exposes all options, selection, and visible legends in ${locale}: %s`, (mode) => {
       const html = renderToStaticMarkup(<IntlProvider locale={locale} messages={messages} timeZone="UTC">
         <CardImageSkinSettings cardLanguage="en" cardImageSourcePreference="netgrid" showSetBadges={mode !== "hidden"} setBadgeMode={mode} onCardLanguage={() => {}} onCardImageSourcePreference={() => {}} onSetBadgeMode={() => {}} />
       </IntlProvider>);
-      for (const key of ["set", "rarity", "hidden"] as const) {
-        expect(html).toContain(`aria-pressed="${mode === key}">${messages.Settings.cardImages.badgeMode[key]}</button>`);
+      for (const key of ["auto", "set", "rarity", "hidden"] as const) {
+        expect(html).toContain(`aria-pressed="${(mode ?? "auto") === key}">${messages.Settings.cardImages.badgeMode[key]}</button>`);
       }
       expect(html).toContain(messages.Settings.cardImages.badgeModeHelp);
       if (mode === "hidden") expect(html).not.toContain('class="cardSetLegend"');

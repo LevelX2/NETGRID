@@ -275,9 +275,9 @@ Titel im Inhaltsfluss. Tooltip-Auslöser bleiben bedienbar. Setangaben,
 Instanz-/Lebenszyklusmarkierungen, ICE-Position und Run-/Ansichtsmarker behalten
 ihre eigenen semantischen Plätze.
 
-Die Kartenoption „Editionssymbole“ bietet Setfarben, Raritätsfarben und
-Ausgeblendet. Ohne ausdrückliche Farbwahl zeigt der Sealed-Editor die
-Raritätsfarben, sonst gelten Setfarben. Eine gespeicherte ausdrückliche Wahl
+Die Kartenoption „Set-Symbole“ bietet Automatisch, Setfarbe, Raritätsfarbe und
+Ausblenden. „Automatisch“ zeigt im Sealed-Editor Raritätsfarben und sonst
+Setfarben. Diese Voreinstellung lässt sich jederzeit wiederherstellen. Eine gespeicherte ausdrückliche Wahl
 und das bisherige Ausblenden gelten nach Kontextwechsel und Neuladen weiter.
 Die Legende ordnet die sechs unveränderten Formen den lokalisierten Sets und
 die Raritätsfarben den lokalisierten Raritäten zu. Häufig ist Schwarz mit
@@ -2186,8 +2186,10 @@ verschwindet aus der Bibliothek, erscheint bei deaktiviertem Filter als
 schraffierter Titel mit sichtbarer Null und bleibt für Details bzw. Entfernen
 zugänglich. Bibliotheksdrops und Kopien im Tisch dürfen den Bestand nicht
 überschreiten; Verschieben vorhandener Exemplare verbraucht nichts. Die
-Tischbibliothek zeigt ihre Mengenanzeige mittig und halbtransparent ohne
-Zeigereignisse; ihr Überlappungsregler ist im Sealed-Bereich bei 34 Prozent
+Tischbibliothek zeigt den Restbestand kompakt als „1/2“ auf einer halbtransparenten
+Fläche in der Kartenmitte. Längere Angaben rücken bei Bedarf vom Setsymbol ab.
+Der zugängliche Text bleibt ausgeschrieben. Die Anzeige fängt keine Zeigereignisse
+ab. Der Überlappungsregler ist im Sealed-Bereich bei 34 Prozent
 begrenzt, um die Mitte bei kleiner Kartendarstellung lesbar zu halten.
 Diese Einstellung wird im Sealed-Bereich getrennt vom persönlichen
 Bibliothekswert gehalten.

@@ -60,7 +60,8 @@ describe("actual edition symbols and known rarity", () => {
     expect(shown).toContain('data-short-art="true"');
     expect(shown).toMatch(/aria-label="[^"]*Rarity: Rare/);
     for (const card of [{...visible, known:false, rarityCode:"rare"}, {...visible, rarityCode:"rare"}]) {
-      const hidden = render(<CardView card={card} displayMode={displayMode} {...(card.known ? {forceCardBack:"runner" as const} : {})} />, {mode:"rarity", presentations});
+      const hidden = render(<CardView card={{...card, rulesText:"Example rules"}} displayMode={displayMode} {...(card.known ? {forceCardBack:"runner" as const} : {})} />, {mode:"rarity", presentations});
+      expect(hidden).not.toContain("cardRulesPreview");
       expect(hidden).not.toContain("data-set-symbol");
       expect(hidden).not.toContain("data-rarity-symbol");
       expect(hidden).not.toContain("edition-rarity-");

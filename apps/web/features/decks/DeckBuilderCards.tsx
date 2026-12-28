@@ -18,16 +18,20 @@ function PoolCount({
   quantity,
   origin,
   remaining = false,
+  compact = false,
 }: {
   quantity: number;
   origin: PoolOrigin;
   remaining?: boolean;
+  compact?: boolean;
 }) {
   const t = useTranslations("Sealed");
   const count = remaining
     ? sealedRemainingCopies(origin.quantity, quantity)
     : quantity;
-  const label = t("ownQuantity", { count, total: origin.quantity });
+  const label = compact
+    ? `${count}/${origin.quantity}`
+    : t("ownQuantity", { count, total: origin.quantity });
   return (
     <small
       className={`sealedPoolCount${remaining ? " sealedPoolRemaining" : ""}`}
@@ -152,7 +156,7 @@ export function DeckTableLibraryCard({
         <strong>{title}</strong>
         <span>{typeLine}</span>
         {poolOrigin ? (
-          <PoolCount quantity={quantity} origin={poolOrigin} remaining />
+          <PoolCount quantity={quantity} origin={poolOrigin} remaining compact />
         ) : quantity > 0 ? (
           <b>x{quantity}</b>
         ) : null}

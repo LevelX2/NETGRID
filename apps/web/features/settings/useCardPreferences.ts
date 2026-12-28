@@ -42,7 +42,7 @@ export function parseCardImages(raw: string) {
 
 export function cardImagesWithBadgeMode(
   current: ReturnType<typeof parseCardImages>,
-  setBadgeMode: CardSetBadgeMode,
+  setBadgeMode: CardSetBadgeMode | undefined,
 ): ReturnType<typeof parseCardImages> {
   return { ...current, showSetBadges: setBadgeMode !== "hidden", setBadgeMode };
 }
@@ -113,7 +113,7 @@ export function useCardPreferences() {
     setCardTooltipLanguage: tooltipSetters.language,
     setCardLanguage: imageSetters.cardLanguage,
     setCardImageSourcePreference: imageSetters.cardImageSourcePreference,
-    setSetBadgeMode: (setBadgeMode: CardSetBadgeMode) =>
+    setSetBadgeMode: (setBadgeMode: CardSetBadgeMode | undefined) =>
       images.setValue((current) => cardImagesWithBadgeMode(current, setBadgeMode)),
     setChronicleDetailMode: chronicle.setValue,
     storageIssues: [

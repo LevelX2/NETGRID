@@ -53,7 +53,6 @@ import {
   normalizeCardScalePercent,
   normalizeCardLanguage,
   normalizeCardImageSourcePreference,
-  resolveCardSetBadgeMode,
   normalizeCardTooltipHoverDelayMs,
   normalizeCueAutoDismissMs,
   type ActionPanelMode,
@@ -231,7 +230,7 @@ export function OptionsPanel({
   onCardDisplayMode(value: CardDisplayMode): void;
   onCardLanguage(value: CardLanguage): void;
   onCardImageSourcePreference(value: CardImageSourcePreference): void;
-  onSetBadgeMode(value: CardSetBadgeMode): void;
+  onSetBadgeMode(value: CardSetBadgeMode | undefined): void;
   onChronicleDetailMode(value: ChronicleDetailMode): void;
   onColorScheme(value: ColorScheme): void;
   onCuePosition(value: CuePositionPreference): void;
@@ -818,12 +817,12 @@ export function CardImageSkinSettings({
   setBadgeMode?: CardSetBadgeMode | undefined;
   onCardLanguage(value: CardLanguage): void;
   onCardImageSourcePreference(value: CardImageSourcePreference): void;
-  onSetBadgeMode(value: CardSetBadgeMode): void;
+  onSetBadgeMode(value: CardSetBadgeMode | undefined): void;
 }) {
   const t = useTranslations("Settings.cardImages");
   const catalogT = useTranslations("Catalog");
   const locale = normalizeAppLocale(useLocale());
-  const selectedMode = resolveCardSetBadgeMode(showSetBadges, setBadgeMode, false);
+  const selectedMode = showSetBadges ? (setBadgeMode ?? "auto") : "hidden";
   return (
     <div className="cardImageSkinSettings">
       <div className="cardImageSkinControls">
@@ -835,13 +834,13 @@ export function CardImageSkinSettings({
         <div className="cardSetBadgeModeControl" role="group" aria-label={t("showSetBadges")}>
           <span>{t("showSetBadges")}</span>
           <div className="cardSetBadgeModeButtons">
-            {(["set", "rarity", "hidden"] as const).map((mode) => (
+            {(["auto", "set", "rarity", "hidden"] as const).map((mode) => (
               <button
                 className={`button ${selectedMode === mode ? "active" : ""}`}
                 key={mode}
                 type="button"
                 aria-pressed={selectedMode === mode}
-                onClick={() => onSetBadgeMode(mode)}
+                onClick={() => onSetBadgeMode(mode === "auto" ? undefined : mode)}
               >
                 {t(`badgeMode.${mode}`)}
               </button>

@@ -531,11 +531,12 @@
       "storageError": "Accès aux images locales impossible. Vérifiez les données du site et le stockage du navigateur.",
       "showSetBadges": "Symboles de série",
       "badgeMode": {
+        "auto": "Automatique",
         "set": "Couleur de série",
         "rarity": "Couleur de rareté",
         "hidden": "Masquer"
       },
-      "badgeModeHelp": "Sans choix explicite, les couleurs de série sont utilisées, sauf dans l’éditeur de decks Sealed, qui utilise les couleurs de rareté. Un choix s’applique partout.",
+      "badgeModeHelp": "En mode automatique, la couleur indique la rareté dans l’éditeur de decks Scellé et la série ailleurs.",
       "badgeRarityUnknown": "Rareté inconnue"
     },
     "chronicle": {

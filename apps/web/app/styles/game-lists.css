@@ -131,6 +131,9 @@
   white-space: nowrap;
 }
 .gameDeckModeBadge > svg { flex: 0 0 auto; }
+.gameDeckModeBadge[data-deck-mode="sealed"] > svg { color: var(--focus); }
+.gameDeckModeBadge[data-deck-mode="constructed"] > svg { color: var(--runner); }
+.gameDeckModeBadge[data-deck-mode="unknown"] { color: var(--muted); }
 .gameDeckModeDetails { color: var(--text); font-weight: 700; }
 .publicGameTitle > strong {
   min-width: 0;

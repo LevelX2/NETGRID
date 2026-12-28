@@ -135,6 +135,14 @@ describe("Sealed table scrollport layout contract", () => {
       ),
     ).toContain("top: calc(var(--sealed-status-bottom, 0px) + 6px)");
     const short = styles.indexOf("@media (width > 1180px)");
+    const library = firstRule(
+      '.sealedEditorWorkspace[data-table-scroll="contained"] .sealedDeckPanel .deckTableLibraryPanel',
+      short,
+    );
+    expect(library).toContain("max-height: calc(100dvh - var(--sealed-status-bottom) - 64px)");
+    // The grid bottom constrains sticky children even if the status bar is taller.
+    const inset = Number(library.match(/- (\d+)px\)/)?.[1]);
+    expect(inset).toBeGreaterThanOrEqual(55 + 6);
     const fallback =
       '.sealedEditorWorkspace:not([data-table-scroll="contained"]) .sealedDeckPanel';
     expect(
@@ -145,7 +153,7 @@ describe("Sealed table scrollport layout contract", () => {
     );
     expect(
       firstRule(
-        `${fallback} .deckTableLibraryPanel :is(.deckLibraryList, .deckBuilderTypes)`,
+        `${fallback} .deckTableLibraryPanel :is(.deckLibraryList, .deckLibraryOptions)`,
         short,
       ),
     ).toMatch(/max-height: none; overflow: visible;/);
