@@ -1197,8 +1197,12 @@ Adapter und Basisaktion verwenden denselben Typ. Der interne Schleifenpfad
 überträgt keine Kartenlisten mehr durch jedes Zwischenergebnis.
 Neun Gegenproben in `chronicle-detail-localization.test.ts` sichern
 leere, kurze und vollständige Ziehungen mit und ohne Gebührenunterbrechung.
-- **09a.6b.2 offen** · Rezzen, Verzicht, Ziehgebühr, Prävention und die
-sichtbare Ersatzwahl prüfen.
+- **09a.6b.2a** · Die Ziehgebühr verwendet für Zahlung, Tag und Schutz
+denselben deutschen und lokalisierten Textpfad. Die Erkennung der
+bestätigten Antwort wahrt das offene Vermeidungsfenster. Der eigenständige
+deutsche Zahlungstext aus `choice-card.ts` entfällt. Native Proben prüfen
+die Ursache, Verbrauch der Schutzkarte, Ziehgeräusch und jede Detailstufe.
+- **09a.6b.2b offen** · Rezzen, Verzicht und die sichtbare Ersatzwahl prüfen.
 - **09a.6c offen** · Getrennte Folgeaktionen bei Ressourcenkontrolle,
 Installation, Wartung und verschachtelten Ziehungen auf Doppelungen oder
 fehlende Ergebnisse prüfen.

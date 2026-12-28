@@ -368,8 +368,8 @@ describe("deriveOpponentActionCues", () => {
     });
 
     expect(cues.map((cue) => cue.title)).toEqual([
-      "Der Runner-Bot hat 1 Credit für City Surveillance bezahlt.",
-      "Der Runner-Bot hat durch City Surveillance 1 Tag erhalten.",
+      "City Surveillance: Der Runner-Bot – 1 Credit bezahlt, 0 Tags erhalten.",
+      "City Surveillance: Der Runner-Bot – 0 Credits bezahlt, 1 Tag erhalten.",
     ]);
     expect(cues[0]?.presentationKind).toBeUndefined();
     expect(cues[1]).toMatchObject({

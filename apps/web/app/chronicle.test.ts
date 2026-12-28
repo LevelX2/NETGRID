@@ -5513,7 +5513,8 @@ describe("formatChronicleEvent", () => {
       originalAmount: 1,
       preventedTags: 1,
       finalAmount: 0,
-      sourceDefinitionId: 525,
+      sourceDefinitionId: 373,
+      eventModificationCauseDefinitionId: 525,
       sourceTrashed: true,
       trashedCardDefinitionId: 373,
       drawTaxSourceCount: 1,
@@ -5553,19 +5554,19 @@ describe("formatChronicleEvent", () => {
     expect(initialDraw.description ?? "").not.toContain("City Surveillance");
     expect(formatChronicleEffectItems(bodyweight, "corp")).toEqual([]);
     expect(formatChronicleEvent(paid, "corp")).toMatchObject({
-      title: "Der Runner-Bot hat 1 Credit für City Surveillance bezahlt.",
+      title: "City Surveillance: Der Runner-Bot – 1 Credit bezahlt, 0 Tags erhalten.",
       cardDefinitionId: 525,
       cardTitle: "City Surveillance",
     });
     expect(formatChronicleEffectItems(paid, "corp")).toEqual([]);
     expect(shouldSuppressChronicleEventItem(preventionOpened)).toBe(true);
     expect(formatChronicleEvent(prevented, "corp")).toMatchObject({
-      title: "Der Runner-Bot hat Fall Guy getrasht und 1 Tag durch City Surveillance verhindert.",
+      title: "City Surveillance · Der Runner-Bot: Tag-Prävention mit Fall Guy – genutzt; 1 Tag verhindert, 0 Tags erhalten. Fall Guy wurde getrasht.",
       cardTitle: "Fall Guy",
       cardDefinitionId: 373,
     });
     expect(formatChronicleEvent(tagged, "corp")).toMatchObject({
-      title: "Der Runner-Bot hat durch City Surveillance 1 Tag erhalten.",
+      title: "City Surveillance: Der Runner-Bot – 0 Credits bezahlt, 1 Tag erhalten.",
       cardDefinitionId: 525,
       cardTitle: "City Surveillance",
     });

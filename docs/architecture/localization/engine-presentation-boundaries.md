@@ -1402,6 +1402,10 @@ Die Engine merkt sich bei der Basisaktion und bei gewöhnlichen
 als `draw_cards`, auch wenn die Korp die Fortsetzung ausgelöst hat.
 Die Zahl der Gebührenquellen belegt noch keine Zahlung oder Tagvergabe.
 Für die Entscheidung gelten die separat veröffentlichten Beträge.
+Die Ziehgebühr verwendet die gemeinsame Darstellung auch beim deutschen
+Direktaufruf. Eine noch offene Tagvermeidung zählt weiterhin als offene
+Reaktion. Die Antwort nennt ihre tatsächliche Zahlung oder Tagfolge.
+Der Schutz hat eine eigene Quelle und darf diese Ursache nicht ersetzen.
 Spezialisierte Ziehfolgen mit eigener Ergebnisbindung behalten ihre
 Zuständigkeit. Diese Abgrenzung prüft `chronicle-detail-localization.test.ts`.
 

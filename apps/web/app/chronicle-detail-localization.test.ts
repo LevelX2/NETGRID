@@ -460,14 +460,18 @@ it.each([411, 1104])("preserves the scored agenda source %i before a tag roll of
   });
 });
 
-function runnerDrawPosition(city: "off" | "active" | "hidden", crash: boolean, source?: number, left?: number) {
+function runnerDrawPosition(city: "off" | "active" | "hidden", crash: boolean, source?: number, left?: number, shield = false) {
   let state = toRunnerTurn(createGameAfterSetup({
     seed: "chronicle-09a6",
-    runnerDeck: { ...ONR_V1_RUNNER_DECK, cards: [...ONR_V1_RUNNER_DECK.cards, { id: 369, quantity: 1 }] },
+    runnerDeck: { ...ONR_V1_RUNNER_DECK, cards: [...ONR_V1_RUNNER_DECK.cards, { id: 369, quantity: 1 }, ...(shield ? [{ id: 373, quantity: 1 }] : [])] },
     corpDeck: ONR_V1_9_20_GLOBAL_MODIFIER_CORP_DECK,
     agendaPointsToWin: 7,
   }));
   state.runner.credits = 12;
+  if (shield) {
+    const card = moveRunnerCardToGrip(state, 373);
+    state = apply(state, "runner", a => a.type === "install_card" && a.source === card);
+  }
   if (crash) {
     const card = moveRunnerCardToGrip(state, 369);
     state = apply(state, "runner", a => a.type === "install_card" && a.source === card);
@@ -485,6 +489,64 @@ function runnerDrawPosition(city: "off" | "active" | "hidden", crash: boolean, s
   const draw = apply(state, "runner", a => card ? a.type === "play_event" && a.source === card : a.type === "draw_card");
   return { state, draw };
 }
+
+it.each([
+  ["pay_credit", false], ["take_tag", false], ["pay_credit", true], ["take_tag", true],
+] as const)("uses the shared tax receipt after %s with Crash %s", (option, crash) => {
+  const { draw } = runnerDrawPosition("active", crash);
+  const answer = applyChoice(draw, "runner", option);
+  expect(answer.runner.credits).toBe(draw.runner.credits - Number(option === "pay_credit"));
+  expect(answer.runner.tags).toBe(draw.runner.tags + Number(option === "take_tag"));
+  checkPublicSequence(draw, [answer], ([event], view, locale, side) => {
+    const source = testCardTitle(525, locale);
+    const subject = view.translate(side === "runner" ? "actor.you" : "actor.runner");
+    const tax = view.translate("details.drawTaxChoice", {
+      source, subject, credits: Number(option === "pay_credit"), tags: Number(option === "take_tag"),
+    });
+    const item = view.show(event!);
+    expect(item.title).toBe(tax);
+    expect(shouldSuppressChronicleEventItem(event!, undefined, item.hasProjectedOutcome)).toBe(false);
+    if (locale === "de")
+      expect(formatChronicleEvent(event!, side, { cardPresentationsById: view.cardPresentationsById })).toEqual(item);
+    for (const mode of ["simple", "medium", "full"] as const) {
+      const panel = view.render([event!], mode);
+      expect(panel.split(tax), panel).toHaveLength(2);
+      if (locale !== "en") expect(panel).not.toContain("City Surveillance");
+    }
+    if (side !== "observer") expect(drawSounds(answer, side, view)).toEqual(crash ? [[1], [1]] : [[], []]);
+  });
+});
+
+it("keeps the tax cause and the chosen prevention separate in every viewer", () => {
+  const { draw } = runnerDrawPosition("active", false, undefined, undefined, true);
+  const open = applyChoice(draw, "runner", "take_tag");
+  const pass = applyChoice(open, "runner", "pass");
+  const use = applyChoice(open, "runner", open.pendingChoice!.options.find(o => o.id !== "pass")!.id);
+  expect(pass.runner.tags).toBe(draw.runner.tags + 1);
+  expect(use.runner.tags).toBe(draw.runner.tags);
+  expect(draw.runner.rig.resources).toHaveLength(1);
+  expect(pass.runner.rig.resources).toContain(draw.runner.rig.resources[0]);
+  expect(use.runner.rig.resources).not.toContain(draw.runner.rig.resources[0]);
+  expect(use.runner.heap).toContain(draw.runner.rig.resources[0]);
+  for (const end of [pass, use]) checkPublicSequence(draw, [open, end], (events, view, locale, side) => {
+    if (locale === "de") for (const e of events) {
+      expect(formatChronicleEvent(e, side, { cardPresentationsById: view.cardPresentationsById })).toEqual(view.show(e));
+    }
+    const source = testCardTitle(525, locale), protection = testCardTitle(373, locale);
+    const question = view.translate("details.tagPreventionOpened", { source, amount: 1 });
+    for (const mode of ["simple", "medium", "full"] as const) {
+      const text = view.render([events[0]!], mode);
+      expect(text.split(question)).toHaveLength(2);
+      expect(text).not.toContain(protection);
+      const resolved = view.render([events[1]!], mode);
+      if (end === use) {
+        expect(resolved).toContain(protection);
+        expect(resolved).toContain(source);
+      }
+    }
+    if (side !== "observer") expect(drawSounds(end, side, view)).toEqual([[], []]);
+  });
+});
 
 function payDrawTaxes(draw: ReturnType<typeof runWithRig>) {
   const steps = [draw];

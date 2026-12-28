@@ -6,8 +6,6 @@ import {
 } from "../../actions/action-payload";
 import { numberValue, stringValue, numberArrayValue } from "./payload";
 import { creditText, phrase, joinChronicleParts, creditLabel } from "./wording";
-import { citySurveillanceChronicleDetails } from "./card-summary";
-import { tagCountText } from "./damage-and-tags";
 import { securityPurgeChronicleSummary } from "./purge";
 import {
   dieText,
@@ -54,29 +52,6 @@ export function describeCardChoice(
       `Zugriff durch ${source ?? "eine Karte"} ersetzt${outcome}`,
     );
     return true;
-  }
-  {
-    const citySurveillanceDetails = citySurveillanceChronicleDetails(
-      payload,
-      side,
-    );
-    if (citySurveillanceDetails) {
-      item.category =
-        citySurveillanceDetails.tagsAdded > 0 ? "danger" : "economy";
-      item.importance =
-        citySurveillanceDetails.tagsAdded > 0 ? "important" : "normal";
-      item.visibility = "public";
-      item.cardDefinitionId = 525;
-      item.cardTitle = "City Surveillance";
-      item.title = phrase(
-        subject,
-        citySurveillanceDetails.creditsPaid > 0
-          ? `${creditText(citySurveillanceDetails.creditsPaid)} für City Surveillance bezahlt`
-          : `durch City Surveillance ${tagCountText(citySurveillanceDetails.tagsAdded)} erhalten`,
-      );
-      item.chips.push(...citySurveillanceDetails.chips);
-      return true;
-    }
   }
   if (
     (hiddenZoneAction === "expose_installed_cards_single_fort" ||
