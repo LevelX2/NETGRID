@@ -212,6 +212,15 @@ export function turnDecisionStatus(
     )
       step = "choice";
   }
+  // A reaction can pass the decision to the other side. Only the turn
+  // owner's public clicks describe how many actions remain.
+  if (
+    step === "actions" &&
+    (view.phase === "corp_action_phase" || view.phase === "runner_action_phase")
+  ) {
+    const player = turnSide === view.side ? view.own : view.opponent;
+    if (player.clicks === 0) step = "beforeEnd";
+  }
   return {
     ...base,
     phase,

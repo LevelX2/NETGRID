@@ -1,4 +1,4 @@
-import { createChronicleFlowCursor, reportCompletionDraw } from "../events/chronicle-flow-cursor";
+import { createChronicleFlowCursor, reportCompletionDraw } from "../../mechanics/chronicle-flow-cursor";
 import { returnActingSide } from "../../mechanics/acting-side";
 import type {
   CardInstanceId,

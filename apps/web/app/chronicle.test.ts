@@ -1617,19 +1617,19 @@ describe("formatChronicleEvent", () => {
       label: "menschlicher Runner aus eigener Sicht",
       viewer: "runner" as const,
       aiExplanation: undefined,
-      expectedSubject: "Du hast",
+      expectedSubject: "Du",
     },
     {
       label: "menschlicher Runner aus Korp-Sicht",
       viewer: "corp" as const,
       aiExplanation: undefined,
-      expectedSubject: "Der Runner hat",
+      expectedSubject: "Der Runner",
     },
     {
       label: "Runner-Bot aus Korp-Sicht",
       viewer: "corp" as const,
       aiExplanation: "Expose the selected installed Corp card.",
-      expectedSubject: "Der Runner-Bot hat",
+      expectedSubject: "Der Runner-Bot",
     },
   ])(
     "summarizes Mouse activation and resolved expose once for $label",
@@ -1677,7 +1677,7 @@ describe("formatChronicleEvent", () => {
 
       expect(visibleItems).toHaveLength(1);
       expect(visibleItems[0]).toMatchObject({
-        title: `${expectedSubject} mit Mouse Bioweapons Engineering in Remote 1 · Root 1 vorübergehend offengelegt.`,
+        title: `${expectedSubject}: mit Mouse Bioweapons Engineering bei Remote 1 · Root 1 vorübergehend offengelegt.`,
         cardDefinitionId: 402,
         cardTitle: "Bioweapons Engineering",
         actionUse: {
@@ -1688,7 +1688,7 @@ describe("formatChronicleEvent", () => {
         },
       });
       expect(visibleItems[0]?.chips).toEqual(
-        expect.arrayContaining(["Mouse", "Expose", "Remote 1 · Root 1"]),
+        expect.arrayContaining(["Mouse", "Remote 1 · Root 1"]),
       );
       expect(visibleItems[0]?.title).not.toMatch(
         /angesehen|eingesehen|aufgedeckt/,
@@ -2207,7 +2207,7 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(activated.title).toBe(
-      "Der Runner-Bot hat eine Kartenfähigkeit genutzt, um den Stack nach einem Programm zu durchsuchen.",
+      "Der Runner-Bot hat The Short Circuit genutzt, um den Stack nach einem Programm zu durchsuchen.",
     );
     expect(activated.chips).toEqual(
       expect.arrayContaining(["Stack-Suche", "Programm"]),
@@ -4145,7 +4145,7 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(item.title).toBe(
-      "Du hast Artemis 2020 im Rig installiert; ein älteres Hardware-Deck wurde getrasht, weil nur ein Hardware-Deck installiert sein darf.",
+      "Du hast Artemis 2020 im Rig installiert; Parraline 5750 wurde getrasht, weil nur ein Hardware-Deck installiert sein darf.",
     );
     expect(item.chips).toEqual(
       expect.arrayContaining(["Deck-Einzigartigkeit", "Trashen"]),
@@ -4412,7 +4412,7 @@ describe("formatChronicleEvent", () => {
       "runner",
     );
 
-    expect(item.title).toBe("Du hast das ICE passiert.");
+    expect(item.title).toBe("Du hast das ICE Data Wall 2.0 passiert.");
     expect(item.chips).toContain("ICE passiert");
     expect(JSON.stringify(item)).not.toContain("ungebrochene Subroutinen");
   });

@@ -15,7 +15,7 @@ export function ContinueGames({
   capacity,
   pending,
   onResume,
-  onAll,
+  waitingLobbyOnly = false,
   error,
   loading,
 }: {
@@ -23,7 +23,7 @@ export function ContinueGames({
   capacity?: ApiAccountActiveMatches["capacity"];
   pending: string | null;
   onResume(entry: ApiAccountActiveMatch): void;
-  onAll?: (() => void) | undefined;
+  waitingLobbyOnly?: boolean;
   error?: string | undefined;
   loading: boolean;
 }) {
@@ -34,27 +34,36 @@ export function ContinueGames({
   const board = useTranslations("Board.page");
   const status = useTranslations("MatchStart.resume.status");
   const locale = normalizeAppLocale(useLocale());
-  const visibleMatches = onAll
-    ? matches.filter(
-        (entry) =>
-          !entry.matchInterruption &&
-          !entry.humanAiInterruption &&
-          !entry.matchResumePending,
-      )
-    : matches;
-  if (onAll && !matches.length && !error) return null;
+  if (waitingLobbyOnly) {
+    if (error) return null;
+    const lobby = matches.find(
+      (entry) =>
+        entry.waitingForJoiner &&
+        !entry.recoveryError &&
+        !entry.matchInterruption &&
+        !entry.humanAiInterruption &&
+        !entry.matchResumePending,
+    );
+    if (!lobby) return null;
+    return (
+      <div className="continueGame waitingLobbyHint">
+        <span>{recent("waitingLobby")}</span>
+        <button
+          type="button"
+          className="button primary"
+          disabled={pending !== null}
+          onClick={() => onResume(lobby)}
+        >
+          <DoorOpen size={16} aria-hidden="true" />
+          {recent(pending === lobby.matchId ? "openingLobby" : "openLobby")}
+        </button>
+      </div>
+    );
+  }
   return (
     <section className="continueGames">
-      <h3>
-        {recent(
-          !onAll
-            ? "running"
-            : visibleMatches[0]?.status === "active"
-              ? "latest"
-              : "latestLobby",
-        )}
-      </h3>
-      {capacity && !onAll && (
+      <h3>{recent("running")}</h3>
+      {capacity && (
         <p className="muted">
           {capacity.storedEncounters
             ? interruptionT("sharedCapacity", {
@@ -77,10 +86,10 @@ export function ContinueGames({
       )}
       {error ? (
         <p role="status">{error}</p>
-      ) : !visibleMatches.length ? (
+      ) : !matches.length ? (
         <p>{recent(loading ? "loading" : "noneActive")}</p>
       ) : (
-        (onAll ? visibleMatches.slice(0, 1) : visibleMatches).map((entry) => (
+        matches.map((entry) => (
           <div key={entry.matchId} className="continueGame">
             <div>
               {entry.recoveryError && (
@@ -179,11 +188,6 @@ export function ContinueGames({
             </button>
           </div>
         ))
-      )}
-      {onAll && (
-        <button className="button subtle" type="button" onClick={onAll}>
-          {recent("allMine")}
-        </button>
       )}
     </section>
   );

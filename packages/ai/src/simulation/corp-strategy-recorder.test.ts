@@ -1996,16 +1996,18 @@ describe("same ICE for a central and a scoring remote", () => {
       "cec18e01a972da3018b81706fa5777f9",
       51,
       [3, 1],
+      "standard_runner_inside_forgery_loop",
     ],
     [
       "standard_corp_trq25_p3r_1",
       "98ac7af3e10d12b92b26d53bfa0c8e50",
       106,
       [9, 7],
+      "standard_runner_bit_denial_lock",
     ],
   ] as const)(
     "compares actual score support across projects for %s",
-    (corp, seed, lastSearchIndex, gaps) => {
+    (corp, seed, lastSearchIndex, gaps, runner) => {
       const batches: CorpStrategyBatch[] = [];
       const result = simulateAiGame({
         replayPolicy: "always",
@@ -2014,7 +2016,7 @@ describe("same ICE for a central and a scoring remote", () => {
         seed,
         simulationRngSeed: seed + ":sim-rng",
         maxActions: lastSearchIndex + 3,
-        deckSnapshots: { ...config.deckSnapshots, corp: deck(corp) },
+        deckSnapshots: { runner: deck(runner), corp: deck(corp) },
         corpStrategyCapture: (b) => batches.push(b),
       });
       expect(result.replayOk).toBe(true);

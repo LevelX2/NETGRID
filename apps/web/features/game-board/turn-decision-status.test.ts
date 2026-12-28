@@ -25,7 +25,9 @@ import {
 } from "../../../../tests/maintenance-window/paid-stress-test/fixture";
 import { applyChoice } from "../../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import {
+  MECHANIC_SMOKE_DECKS,
   MECHANIC_SMOKE_GAMES,
+  putCorpRootInRemote,
   scoreCorpAgendaForTest,
   setCardCounterForTest,
 } from "../../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
@@ -88,7 +90,35 @@ function act(
   if (!result.ok) throw Error(result.error.message);
   return result.state;
 }
-it("binds normal and reinforced Runner ending to actual offers, not remaining clicks or text", () => {
+it("tracks the last Corp action and a click regained by rezzing Remote Facility in both views", () => {
+  const opening = createGameAfterSetup({
+    seed: "turn-status-corp",
+    corpDeck: MECHANIC_SMOKE_DECKS.globalModifiers.corp,
+    runnerDeck: MECHANIC_SMOKE_DECKS.globalModifiers.runner,
+  });
+  let state = act(opening, "corp", "mandatory_draw");
+  putCorpRootInRemote(state, 547);
+  const check = (clicks: number, step: "actions" | "beforeEnd") => {
+    expect(state.corp.clicks).toBe(clicks);
+    for (const side of ["corp", "runner"] as const)
+      expect(status(state, side)).toMatchObject({
+        turnSide: "corp",
+        phase: "action",
+        step,
+      });
+  };
+  for (const remaining of [3, 2, 1]) {
+    check(remaining, "actions");
+    state = act(state, "corp", "gain_credit");
+  }
+  check(0, "beforeEnd");
+  state = act(state, "corp", "rez_card");
+  check(1, "actions");
+  state = act(state, "corp", "gain_credit");
+  check(0, "beforeEnd");
+});
+
+it("distinguishes the exhausted Runner action phase from confirmed turn-end offers", () => {
   let opening = toRunnerTurn(createGameAfterSetup({ seed: "turn-status" }));
   const turn = opening.turnSerial! + 1;
   expect(status(opening, "runner")).toMatchObject({
@@ -115,7 +145,7 @@ it("binds normal and reinforced Runner ending to actual offers, not remaining cl
   });
   expect(status(closing, "corp")).toMatchObject({
     phase: "action",
-    step: "actions",
+    step: "beforeEnd",
     turn,
     turnSide: "runner",
     decisionSide: "runner",
@@ -137,14 +167,20 @@ it("binds normal and reinforced Runner ending to actual offers, not remaining cl
   expect(replay.actualFinalStateHash).toBe(hashState(next));
   // Undo/restored confirmed snapshot derives its own status; no cached history.
   expect(status(opening, "runner").step).toBe("beforeEnd");
-  const normal = toRunnerTurn(
+  let normal = toRunnerTurn(
     createGameAfterSetup({ seed: "turn-status-normal" }),
   );
-  normal.runner.clicks = 0;
-  expect(status(normal, "runner")).toMatchObject({
-    phase: "action",
-    step: "actions",
-  });
+  for (let i = 0; i < 4; i++) {
+    for (const side of ["corp", "runner"] as const)
+      expect(status(normal, side).step).toBe("actions");
+    normal = act(normal, "runner", "gain_credit");
+  }
+  for (const side of ["corp", "runner"] as const)
+    expect(status(normal, side)).toMatchObject({
+      turnSide: "runner",
+      phase: "action",
+      step: "beforeEnd",
+    });
   expect(status(act(normal, "runner", "end_turn"), "corp")).toMatchObject({
     phase: "start",
     step: "mandatoryDraw",
@@ -434,7 +470,9 @@ it("separates all four confirmed no-ICE HQ steps in both views without reading o
         serverId: "hq",
       });
   };
+  state.runner.clicks = 1;
   state = act(state, "runner", "start_run", holds, "hq");
+  expect(state.runner.clicks).toBe(0);
   expect(getPlayerView(state, "corp").pendingChoice?.presentationKey).toBe(
     "start_run_redirect",
   );

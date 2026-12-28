@@ -1,5 +1,5 @@
 import { CHRONICLE_START_SLOTS, type ChronicleFlowCursor } from "@netgrid/shared";
-import { createChronicleFlowCursor, reportFreeMaintenance } from "../game/events/chronicle-flow-cursor";
+import { createChronicleFlowCursor, reportFreeMaintenance } from "../mechanics/chronicle-flow-cursor";
 import { suspendDamageCaller } from "../mechanics/suspend-damage-caller";
 import { startMatchedHandDiscard } from "./matched-hand-discard-window";
 import { HAND_DISCARD_SOURCE, startCardEffectDiscard } from "./hand-discard";

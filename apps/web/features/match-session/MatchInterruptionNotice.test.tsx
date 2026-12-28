@@ -225,7 +225,7 @@ it.each(["de", "en", "fr"] as const)(
         storage: "saved",
       },
     };
-    const list = (latest: boolean) =>
+    const list = (waitingLobbyOnly: boolean) =>
       render(
         <ContinueGames
           matches={[entry]}
@@ -238,7 +238,7 @@ it.each(["de", "en", "fr"] as const)(
           pending={null}
           loading={false}
           onResume={() => {}}
-          onAll={latest ? () => {} : undefined}
+          waitingLobbyOnly={waitingLobbyOnly}
         />,
       );
     expect(list(false)).toContain(
@@ -247,7 +247,7 @@ it.each(["de", "en", "fr"] as const)(
     expect(list(false)).toContain(messages.MatchInterruption.clockFrozen);
     expect(list(false)).toContain(messages.MatchInterruption.resume);
     expect(list(false)).toContain("RunnerName");
-    expect(list(true)).not.toContain("RunnerName");
+    expect(list(true)).toBe("");
     const cap = {
       active: { used: 0, limit: 1 },
       storedHuman: { used: 5, limit: 5 },

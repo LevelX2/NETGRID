@@ -90,6 +90,7 @@ export function LegalActionsPanel({
   cardPreview,
   view,
   statusProvided = false,
+  botControlVisible = false,
   primaryActions,
   contextualActions,
   selectedContext,
@@ -117,6 +118,7 @@ export function LegalActionsPanel({
   cardPreview: ChoiceCardPreview;
   view: PlayerView;
   statusProvided?: boolean;
+  botControlVisible?: boolean;
   primaryActions: LegalAction[];
   contextualActions: LegalAction[];
   selectedContext: ActionContext | null;
@@ -156,6 +158,7 @@ export function LegalActionsPanel({
   const cardPresentationsById = useCardDisplayPresentations();
   const windowHold = useWindowHoldControls();
   const iceRepairSelection = useContext(IceCounterRepairSelectionContext);
+  const { playerBars } = useBoardLayout();
   if (iceRepairSelection?.active)
     return (
       <IceCounterRepairSelectionPanel
@@ -555,6 +558,13 @@ export function LegalActionsPanel({
         />
       );
     });
+  const empty = shouldShowEmptyLegalActionMessage({
+    primaryActionCount: primaryActions.length,
+    hasSelectedContext: selectedContext !== null,
+    cardContextActive,
+    hasHiddenContextActions,
+  });
+  if (botControlVisible && empty && playerBars) return null;
   const actionPanelAmbienceClass = interactionAmbienceClassName(
     actionsInteractionAmbience([...primaryActions, ...contextualActions]),
   );
@@ -595,12 +605,7 @@ export function LegalActionsPanel({
         ) : hasHiddenContextActions ? (
           <p className="meta">{hiddenContextHint ?? t("chooseActionHint")}</p>
         ) : null}
-        {shouldShowEmptyLegalActionMessage({
-          primaryActionCount: primaryActions.length,
-          hasSelectedContext: selectedContext !== null,
-          cardContextActive,
-          hasHiddenContextActions,
-        }) ? (
+        {!botControlVisible && empty ? (
           <p className="meta">{t("noAction")}</p>
         ) : null}
       </div>

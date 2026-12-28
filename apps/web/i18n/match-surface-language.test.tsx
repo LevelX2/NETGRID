@@ -78,15 +78,42 @@ const details = {
 };
 
 for (const locale of ["de", "en", "fr"] as const) {
-  const render = (child: ReactNode) =>
-    spacedMarkupText(renderToStaticMarkup(
+  const markup = (child: ReactNode) =>
+    renderToStaticMarkup(
       <IntlProvider locale={locale} messages={messages[locale]} timeZone="UTC">
         <CatalogCardPresentationsProvider value={{}}>
           {child}
         </CatalogCardPresentationsProvider>
       </IntlProvider>,
-    ));
+    );
+  const render = (child: ReactNode) => spacedMarkupText(markup(child));
 
+  it("renders only the available bot action for a player in " + locale, () => {
+    const labels = messages[locale].Settings.aiPacing;
+    for (const mode of ["manual", "paced", "fast"] as const) {
+      const control = (
+        canAdvanceAi: boolean,
+        connection: "online" | "offline",
+      ) =>
+        markup(
+          <AiPacingControls
+            presentation={{ canAdvanceAi, pacingMode: mode }}
+            mode={mode}
+            connection={connection}
+            onAdvance={noop}
+          />,
+        );
+      const html = control(true, "online");
+      expect(html).toContain(
+        mode === "manual" ? labels.aiStep : labels.resumeAi,
+      );
+      expect(html).not.toContain("disabled");
+      expect(html).not.toContain("<section");
+      expect(html).not.toContain(labels.hint[mode]);
+      expect(control(true, "offline")).toContain("disabled");
+      expect(control(false, "online")).not.toContain("<button");
+    }
+  });
   it("renders simulation controls and pacing hints in " + locale, () => {
     const labels = {
       de: ["Einzelschritt", "Pause", "Weiter", "Schnell"],

@@ -1,6 +1,6 @@
 import { engineCardByDefinitionId } from "@netgrid/cards/engine";
 import { CHRONICLE_START_SLOTS } from "@netgrid/shared";
-import { createChronicleFlowCursor } from "../events/chronicle-flow-cursor";
+import { createChronicleFlowCursor } from "../../mechanics/chronicle-flow-cursor";
 import type {
   CardInstanceId,
   GameState,

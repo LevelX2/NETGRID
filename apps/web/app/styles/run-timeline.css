@@ -48,10 +48,14 @@
   font-size: 12px;
 }
 
-.runTimelineServerIcon {
-  flex: 0 0 auto;
+.runTimelineTitle .runTimelineServerIcon {
+  flex: none;
   align-self: center;
-  margin-right: 6px;
+  width: 16px;
+  height: 16px;
+  border: 0;
+  background: transparent;
+  margin-inline-end: 4px;
 }
 
 .runTimelineHead > svg:last-of-type {

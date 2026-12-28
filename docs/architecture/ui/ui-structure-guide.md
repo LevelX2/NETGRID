@@ -596,8 +596,9 @@ Spielstandsstreifen). `turnDecisionHost` wählt genau einen sichtbaren Träger;
 zusätzlich sichtbare Aktions- oder Runfenster wiederholen den Statuskopf nicht.
 Der zweizeilige Kopf bleibt beim Scrollen im eigenen Bereich sichtbar. Die
 erste Zeile trennt Zugseite und entscheidende Seite, die zweite Phase und
-belegten Schritt; Farben sind nur ergänzend. Fortsymbol und Sprung bleiben
-im Runfenster. `turnDecisionStatus` nutzt bestätigte Phase, Runposition,
+belegten Schritt. Farben ergänzen den Text. Im Run nutzt die Anzeige die
+Breite des bestehenden Kopfes ohne eigenen Rahmen. Fortsymbol und Sprung
+bleiben im Runfenster. `turnDecisionStatus` nutzt bestätigte Phase, Runposition,
 eigene Auswahl und LegalActions statt Buttontext oder Halteeinstellung.
 Der tatsächliche Entscheider kommt aus dem bestehenden `decisionOwnerSide`
 des `MatchClockProvider`, auch im Uhrmodus `none`. Nur für dieselbe Match-ID,
@@ -619,13 +620,33 @@ Wenn die Seite selbst scrollt, hält `GameScreen` die per Tastatur fokussierte
 Aktion samt Fokusrahmen zwischen dem Statuskopf und der eigenen Spielerleiste
 sichtbar. Bei Tab und Umschalt+Tab verschiebt sich der Ausschnitt nur so weit,
 wie es die aktuellen Positionen der beiden Leisten erfordern.
-Ein fremder, nicht öffentlich belegter Teil des Runner-Zugendes bleibt
-neutral als Aktionsphase bezeichnet, auch wenn die eigene Anzeige den
-Übergang oder Abschluss bereits eindeutig aus dem Angebot erkennt.
+
+In der Aktionsphase zeigen beide Sichten bei null verbleibenden Aktionen
+der Zugseite „Aktionsphase › Vor dem Zugende“. Maßgeblich ist der öffentliche
+Aktionszähler der Zugseite, auch wenn die Gegenseite gerade entscheidet.
+Eine zusätzliche Aktion führt wieder zu „Aktionen“. Ein laufender Run,
+eine eigene Auswahl oder ein konkret belegter Zugende-Schritt haben Vorrang.
+Die Gegenseite erfährt aus der Anzeige keine privaten Zugende-Angebote.
+
+„Vor dem Zugende“ bezeichnet einen Schritt der Anzeige. Das
+[Originalregelbuch](https://www.arasaka.de/content/introduction/playingrules/playingrules.html)
+beschreibt die Aktionen beider Seiten und unter „End of Turn“ das Abwerfen.
+Die [Errata, Gaining Actions](../../source/Netrunner%20Errata%201.70.md)
+erlauben noch nach der letzten Aktion einen Aktionsgewinn. Siehe auch
+[Rez nach der letzten Korp-Aktion](../engine/README.md#asset-upgrade-rez-nach-der-letzten-corp-aktion).
+
 Gleichzeitig verfügbare eigene Reaktionen werden nicht als Ausschluss der
 anderen Seite interpretiert. Setup und Spielende zeigen keine künstliche
 Zugnummer. Die Anzeige besitzt keinen Ausblendschalter und keine neue Aktion.
 Beobachtende Ansichten verwenden keine persönliche Anrede.
+
+Bei Mensch gegen Bot steht die verfügbare Schaltfläche „Bot fortsetzen“
+(im Einzelschritt „Nächste Aktion“) direkt unter derselben Zuganzeige.
+Im Run liegt sie außerhalb des verschiebbaren Kopfes, am Telefon in der
+festen Leiste auch bei geschlossenem Aktionsmenü. Die Leermeldung entfällt,
+eigene Reaktionen bleiben zugänglich. Die Schaltfläche nutzt die bestehende
+Bot-Steuerung und ist keine LegalAction. Nur Bot gegen Bot behält die
+separate Simulationssteuerung mit Tempowahl.
 
 Beim Loslassen des schwebenden Aktionsfensters bestimmt die nächstgelegene
 Bildschirmecke den Anker. Nur Verschieben ändert die gespeicherten
@@ -1947,7 +1968,8 @@ und hält bis dahin die automatische KI-Fortsetzung an.
 - Spielbrett-/Ressourcenanzeige: `features/game-board/`.
 - Action-Buttons, Kostenchips, Floating-/Dock-Controls: `features/actions/`.
 - Kartenbild-Overlays und Regelntext-Segmente: `features/cards/`.
-- Meine Spiele: `features/recent/` zeigt Lobbys und laufende Kontopartien vor den Ergebnissen. `features/games/ContinueGames.tsx` verwendet dafür und für den Schnellzugriff im Startbereich die öffentlichen und privaten Lobbys und Partien mit bestätigter Kontobindung, zuletzt aktualisierte zuerst. Vor Spielbeginn zeigen die Einträge den Lobby-Status und „Zur Lobby“. Nach dem Start lautet die Aktion „Spiel fortsetzen“. Private Partien tragen eine eigene Kennzeichnung. Nur die öffentliche Übersicht filtert standardmäßig auf Mensch gegen Mensch.
+- „Meine Spiele“ zeigt öffentliche und private Lobbys und laufende Kontopartien vor den Ergebnissen, zuletzt aktualisierte zuerst. Vor Spielbeginn zeigen die Einträge den Lobby-Status und „Zur Lobby“. Nach dem Start lautet die Aktion „Spiel fortsetzen“. Private Partien tragen eine eigene Kennzeichnung. Nur die öffentliche Übersicht filtert standardmäßig auf Mensch gegen Mensch.
+- Unter „Spiel“ zeigt `features/games/ContinueGames.tsx` nur für die zuletzt aktualisierte eigene Lobby mit freiem Platz (`waitingForJoiner`) einen kompakten Hinweis mit „Zur Lobby“. Ist keine solche Lobby erreichbar, bleibt die Fläche frei. Die verbundene Lobby behält ihre eigene Ansicht.
 - Storage-Key oder LocalStorage-Legacy-Pfad: `lib/storage-keys.ts` oder `lib/local-storage.ts`.
 - Globale Farben, Z-Index und Theme-Tokens: `app/styles/tokens.css`.
 

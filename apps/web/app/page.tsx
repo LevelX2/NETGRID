@@ -3483,7 +3483,7 @@ function GamePage({
     onCloseStandardDeckPreview: closeStandardDeckTablePreview,
     onStandardDeckPreviewCopied: finishStandardDeckTablePreviewCopy,
   } satisfies Omit<ComponentProps<typeof DeckEditorPanel>, "onUseForMatch">;
-  const continueGames = (latest: boolean) =>
+  const continueGames = (waitingLobbyOnly: boolean) =>
     accountSession.account && !practice ? (
       <>
         <ContinueGames
@@ -3509,9 +3509,9 @@ function GamePage({
             }
             void rejoinAccountGame(entry);
           }}
-          onAll={latest ? () => setEntryTab("recent") : undefined}
+          waitingLobbyOnly={waitingLobbyOnly}
         />
-        {!latest ? (
+        {!waitingLobbyOnly ? (
           <SealedAccountPreparations
             key={workspaceScope ?? "guest"}
             accountId={accountId}
@@ -3743,7 +3743,7 @@ function GamePage({
               mode={mode}
               recoverySelected={recoveryTabSelected}
               selectStartTab={selectStartTab}
-              latest={continueGames(true)}
+              waitingLobby={continueGames(true)}
               hasRecentSession={Boolean(
                 recentSession &&
                 (!accountSession.account || canResumeRecentSession) &&
@@ -4215,13 +4215,31 @@ function GamePage({
     : humanOpponentIsAi
       ? "botOpponent"
       : "human";
+  const pacingControls = showAiPacingFallbackControls ? (
+    <AiPacingControls
+      presentation={aiTurnPresentation}
+      mode={localAiPacingMode}
+      connection={connection}
+      observerMode={isAiVsAiMatch}
+      onMode={updateLocalAiPacingMode}
+      onAdvance={() => {
+        if (isAiVsAiMatch) updateLocalAiPacingMode("manual");
+        advanceAi(aiAdvanceRequestMode(localAiPacingMode, isAiVsAiMatch));
+      }}
+    />
+  ) : null;
+  const botControl = isAiVsAiMatch ? null : pacingControls;
   const turnStatus = (
-    <TurnDecisionHeader view={activeView} audience={statusAudience} />
+    <>
+      <TurnDecisionHeader view={activeView} audience={statusAudience} />
+      {botControl}
+    </>
   );
   const runWindow = showRunWindow ? (
     <RunTimelineOverlay
       inline={inlineRun}
       turnStatusAudience={statusHost === "run" ? statusAudience : undefined}
+      botControl={statusHost === "run" ? botControl : null}
       view={activeView}
       legalActions={payload.playerView.legalActions}
       runActions={runActions}
@@ -4243,6 +4261,7 @@ function GamePage({
     !iceCounterRepairSelection.active ? null : (
       <LegalActionsPanel
         statusProvided
+        botControlVisible={botControl !== null}
         key={offerKey}
         cardPreview={{
           cardDetailsById: catalogDetailsById,
@@ -4682,6 +4701,7 @@ function GamePage({
               {statusHost === "floating" && turnStatus}
               <LegalActionsPanel
                 statusProvided
+                botControlVisible={botControl !== null}
                 key={offerKey}
                 cardPreview={{
                   cardDetailsById: catalogDetailsById,
@@ -4816,23 +4836,7 @@ function GamePage({
               playerPanel={playerPanel}
               scoredActions={scoredActions}
               matchClock={matchClock}
-              pacing={
-                showAiPacingFallbackControls ? (
-                  <AiPacingControls
-                    presentation={aiTurnPresentation}
-                    mode={localAiPacingMode}
-                    connection={connection}
-                    observerMode={isAiVsAiMatch}
-                    onMode={updateLocalAiPacingMode}
-                    onAdvance={() => {
-                      if (isAiVsAiMatch) updateLocalAiPacingMode("manual");
-                      advanceAi(
-                        aiAdvanceRequestMode(localAiPacingMode, isAiVsAiMatch),
-                      );
-                    }}
-                  />
-                ) : null
-              }
+              pacing={isAiVsAiMatch ? pacingControls : null}
               runWindow={runWindow}
               actionStatus={statusHost === "dock" ? turnStatus : null}
               actions={actionPanelMode === "docked" ? boardActions : null}

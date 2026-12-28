@@ -579,8 +579,19 @@
   background: var(--panel);
   overflow-wrap: anywhere;
 }
-.continueGames > button {
-  justify-self: start;
+.waitingLobbyHint {
+  padding: 8px 12px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--active-control-border);
+  color: var(--text);
+  font-size: 14px;
+}
+.waitingLobbyHint > span {
+  flex: 1;
+}
+.waitingLobbyHint .button {
+  height: 32px;
+  gap: 6px;
 }
 .continueGames h3,
 .continueGames p {

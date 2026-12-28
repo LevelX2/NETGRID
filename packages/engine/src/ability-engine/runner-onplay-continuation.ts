@@ -1,4 +1,4 @@
-import { reportFreeMaintenance } from "../game/events/chronicle-flow-cursor";
+import { reportFreeMaintenance } from "../mechanics/chronicle-flow-cursor";
 import type { GameState, LegalAction } from "@netgrid/shared";
 import type { CardImplementationRuntimeDependencies } from "./card-implementation-runtime-dependency-types";
 import { executeOnPlayCardImplementationAbility } from "./card-implementation-runtime-onplay";

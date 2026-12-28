@@ -234,12 +234,16 @@ describe.each(["de", "en", "fr"] as const)(
           language,
         );
         expect(markup).toContain(title);
-        expect(markup).toContain('class="deckSetSummary"');
-        expect(markup.match(/data-pack="maintenance-window"/g)).toHaveLength(1);
-        if (mode === "table")
+        if (mode === "table") {
+          expect(markup).toContain('class="deckTableSummary"');
+          expect(markup).toContain('data-set-symbol="maintenance-window"');
           expect(markup).toContain(
             `<span class="deckTableCardCaption">${title}</span>`,
           );
+        } else {
+          expect(markup).toContain('class="deckSetSummary"');
+          expect(markup.match(/data-pack="maintenance-window"/g)).toHaveLength(1);
+        }
         expect(deck).toEqual(originalDeck);
         expect(deck.cards).toEqual([{ cardId: 650, quantity: 3 }]);
         expect(card.title).toBe("Hot-Plug Bay");

@@ -1,3 +1,4 @@
+import { CHRONICLE_START_SLOTS } from "@netgrid/shared";
 import type {
   ExecutionFrame,
   GameState,
@@ -13,6 +14,12 @@ import {
 function suspendedDraw(source: string): FirstDamageDrawFrame {
   return {
     kind: "first_damage_draw",
+    chronicle: {
+      originStateVersion: 2,
+      startId: CHRONICLE_START_SLOTS.firstDamage,
+      step: 0,
+      lastReportedStateVersion: 2,
+    },
     damageId: "damage.1.557",
     sourceCardId: source,
     sourceDefinitionId: 732,
