@@ -1,4 +1,6 @@
 import { engineCardByDefinitionId } from "@netgrid/cards/engine";
+import { CHRONICLE_START_SLOTS } from "@netgrid/shared";
+import { createChronicleFlowCursor } from "../events/chronicle-flow-cursor";
 import type {
   CardInstanceId,
   GameState,
@@ -55,6 +57,7 @@ export function startRunnerDrawInstall(
   )
     throw Error("runner_draw_install_window_occupied");
   state.pendingRunnerDrawInstall = {
+    chronicle: createChronicleFlowCursor(state, CHRONICLE_START_SLOTS.drawInstall),
     sourceCardId,
     sourceDefinitionId: state.cardInstances[sourceCardId]!.definitionId,
     originActionId: action.actionId,

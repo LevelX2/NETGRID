@@ -246,6 +246,8 @@ export {
 } from "./turn-state";
 export {
   readPublicChroniclePart,
+  CHRONICLE_START_SLOTS,
+  type ChronicleFlowCursor,
   type ChronicleSequenceStatus,
   type PublicChroniclePart,
   type ChronicleReceipt,

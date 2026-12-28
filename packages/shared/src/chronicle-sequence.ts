@@ -1,6 +1,17 @@
 import type { Side } from "./game-types";
 import { isCardDefinitionId, type CardDefinitionId } from "./identifiers";
 
+/** Current producers open at most one Choice and one true draw/install parent per action. */
+export const CHRONICLE_START_SLOTS = { choice: 0, drawInstall: 1 } as const;
+
+/** Private continuation provenance; its public part contains no report clock. */
+export type ChronicleFlowCursor = {
+  originStateVersion: number;
+  startId: number;
+  step: number;
+  lastReportedStateVersion?: number;
+};
+
 export type ChronicleSequenceStatus =
   | "open"
   | "completed"
@@ -14,7 +25,8 @@ export type ChronicleReceipt =
   | { kind: "withdrawalOpened" }
   | { kind: "withdrawalResolved" }
   | { kind: "drawReplacementOpened" }
-  | { kind: "drawReplacementResolved" };
+  | { kind: "drawReplacementResolved" }
+  | { kind: "drawInstall" };
 
 export type PublicChroniclePart = {
   originStateVersion: number;
@@ -56,7 +68,8 @@ function readReceipt(value: unknown): ChronicleReceipt | undefined {
       kind === "withdrawalOpened" ||
       kind === "withdrawalResolved" ||
       kind === "drawReplacementOpened" ||
-      kind === "drawReplacementResolved") &&
+      kind === "drawReplacementResolved" ||
+      kind === "drawInstall") &&
     fields(value, ["kind"])
   )
     return { kind };

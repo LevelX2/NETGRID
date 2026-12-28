@@ -1,4 +1,5 @@
 import { isPlayedRunnerPrepSource } from "../../mechanics/played-runner-prep-source";
+import { reportChronicleFlowCursor } from "../events/chronicle-flow-cursor";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { activeRunnerStartGripInstallRule } from "./runner-start-grip-install";
 import { engineCardByDefinitionId } from "@netgrid/cards/engine";
@@ -200,7 +201,7 @@ export function reportRunnerDrawInstall(
   action: LegalAction,
   status: string,
 ): void {
-  const { pending } = runnerDrawInstallBinding(state);
+  const { pending, rule } = runnerDrawInstallBinding(state);
   if (pending.hardwareBundle) {
     action.payload = {
       ...action.payload,
@@ -212,8 +213,11 @@ export function reportRunnerDrawInstall(
     };
     return;
   }
+  if (rule.drawCount > 0 && !pending.chronicle)
+    throw Error("runner_draw_install_chronicle_missing");
   action.payload = {
     ...action.payload,
+    ...(pending.chronicle && { drawInstallChronicle: reportChronicleFlowCursor(state, pending.chronicle) }),
     drawInstallSourceDefinitionId: pending.sourceDefinitionId,
     drawInstallStatus: status,
     drawInstallDrawnCount: pending.drawnCount,

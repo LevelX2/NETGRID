@@ -1,4 +1,5 @@
 import type { ExecutionFrame } from "./execution-stack";
+import type { ChronicleFlowCursor } from "./chronicle-sequence";
 import type { MatchRandomAlgorithm } from "./random-algorithm";
 import type { CardToGripSearchFilter } from "./visible-choices";
 import type {
@@ -346,6 +347,8 @@ export type GameState = {
     stage: "installing" | "overload_ready" | "overload_choosing" | "resume";
   };
   pendingRunnerDrawInstall?: {
+    /** Present for the true draw/install profile; other granted-install profiles have their own results. */
+    chronicle?: ChronicleFlowCursor;
     sourceCardId: CardInstanceId;
     sourceDefinitionId: CardDefinitionId;
     originActionId: string;
