@@ -1926,8 +1926,9 @@ describe.each(Object.keys(locales) as Locale[])(
         ],
       );
       const failure = render(217, locale)[0]!;
+      expect(failure.title).toContain(testCardTitle(219, locale));
       expect(failure.title).toContain(
-        ["nicht gebrochen", "failed to break", "échec de Blink"][
+        ["nicht gebrochen", "failed to break", "échec de"][
           Object.keys(locales).indexOf(locale)
         ],
       );
@@ -2108,7 +2109,7 @@ describe.each(Object.keys(locales) as Locale[])(
       const effect = { ...event.publicPayload.resolvedEffects![0]!, addedCounterAmount: 6,
         sourceDefinitionId: 535, sourceTitle: "Experimental AI" };
       const [item] = render(421, locale, { resolvedEffects: [effect] });
-      expect(item!.title).toContain("Experimental AI");
+      expect(item!.title).toContain(testCardTitle(535, locale));
       expect(item!.title).toContain("2");
       expect(item!.title).toContain("3");
       expect(item!.title).not.toContain("Pattel");
