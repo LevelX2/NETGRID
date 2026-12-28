@@ -863,9 +863,23 @@ die abgeschlossene Handlung in eine spätere Zeile wandert.
 Die vollständige Übertragung der Suchfolge bleibt in 05c. Für 12 die
 weiteren Publicity-Änderungen und Reaktionen mit dem Tausch abgleichen.
 
+### CHR-05a.2 · Gebundene Ergebnisliste
+
+Einzel-Expose (Puls L-2), optionale freie Wartung (Nur eine Kleinigkeit)
+und weitere Kombinationen bereits unterstützter Gewinn-/Ziehbelege:
+`chronicle-flow-cursor.ts` und die tatsächlichen Expose-/On-play-Owner
+publizieren die Belegbindung vor Unterbrechung. `chronicle-receipt.ts` und
+`chronicle-sequence-projection.ts` prüfen Phasen, genaue Effekt-/Messplätze,
+Quellen und die kontinuierliche Zielposition. `sequence-presentation.ts`
+und `result-list.ts` nutzen die geprüfte Herkunft und strukturieren die
+Belege für `ChronicleEntry` als sichtbare Liste unabhängig vom Detailmodus.
+Native Engine-/Web-Proben sowie synthetische Misch-/Konfliktgegenproben
+siehe [Ablaufvertrag](Ablaufvertrag.md#chr-05a2--öffentliche-ergebnisliste-für-gebundene-fortsetzungen).
+Andere Chronikfamilien und die vollständige Ein-Ansicht-Migration bleiben offen.
+
 ## Vom Detail in den sichtbaren Eintrag
 
-Heute zeigt `ChronicleEntry` Titel und Aktionsmarke, ab medium auch Beschreibung, Kategorie, Chips und ergänzende Quelle, bei full zusätzlich Kartentext. Bei zusammengefassten Einkünften ist die vorhandene Beschreibung auch in simple außerhalb des Klappbereichs sichtbar. Nur die Einzelposten liegen darin. Für 14a ist je Zeile die Darstellung **ohne Öffnen** gegen die früheren Angaben zu prüfen. Beträge über die zugängliche Münzdarstellung vergleichen. Reine Kategorie, wiederholte Seite, Satzdaten und Regeltext dürfen als Metadaten oder Karteninformation erreichbar bleiben.
+Die gebundenen Ergebnislisten aus CHR-05a.2 zeigt `ChronicleEntry` zusätzlich als Liste in jedem Detailmodus. Sonstige bisherige Einträge zeigen Titel und Aktionsmarke, ab medium auch Beschreibung, Kategorie, Chips und ergänzende Quelle, bei full zusätzlich Kartentext. Bei zusammengefassten Einkünften ist die vorhandene Beschreibung auch in simple außerhalb des Klappbereichs sichtbar. Nur die Einzelposten liegen darin. Für 14a ist je Zeile die Darstellung **ohne Öffnen** gegen die früheren Angaben zu prüfen. Beträge über die zugängliche Münzdarstellung vergleichen. Reine Kategorie, wiederholte Seite, Satzdaten und Regeltext dürfen als Metadaten oder Karteninformation erreichbar bleiben.
 
 | Leser der Basis | Ergebnis und Ziel der Prüfung |
 |---|---|

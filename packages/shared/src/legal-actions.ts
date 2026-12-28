@@ -282,6 +282,8 @@ export type LegalAction = EncounterActionTargets & {
   resolvedEffects?: ResolvedGameEffect[];
   /** Internal result provenance, produced during execution, never an offered payload. */
   drawInstallChronicle?: ChronicleFlowCursor;
+  exposureChronicle?: { cursor: ChronicleFlowCursor; sourceDefinitionId: CardDefinitionId; phase: import("./chronicle-sequence").ExposureReceiptPhase; measurementIndex?: number };
+  freeMaintenanceChronicle?: { cursor: ChronicleFlowCursor; sourceDefinitionId: CardDefinitionId; phase: import("./chronicle-sequence").FreeMaintenanceReceiptPhase; effectIds: number[] };
   completionDrawChronicle?: Partial<Record<CompletionDrawProfile, Partial<Record<CompletionDrawPhase, ChronicleFlowCursor>>>>;
   counterMutations?: PublicCounterMutation[];
   publicVisibilityTransitions?: PublicCounterThresholdVisibilityTransition[];

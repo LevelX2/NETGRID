@@ -251,6 +251,8 @@ export {
   type CompletionDrawPhase,
   type CompletionDrawProfile,
   type ChronicleFlowCursor,
+  type ExposureReceiptPhase,
+  type FreeMaintenanceReceiptPhase,
   type ChronicleSequenceStatus,
   type PublicChroniclePart,
   type ChronicleReceipt,

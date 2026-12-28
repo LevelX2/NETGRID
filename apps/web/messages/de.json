@@ -3719,6 +3719,23 @@
     "openHands": "Computer gegen Computer: Du siehst die Handkarten der gewählten Seite."
   },
   "Chronicle": {
+    "resultList": {
+      "played": "{source} gespielt:",
+      "activated": "{source} aktiviert:",
+      "source": "{source}:",
+      "paid": "{amount, plural, one {# Credit} other {# Credits}} bezahlt",
+      "maintenanceOpen": "Kostenlose Wartung: Auswahl offen",
+      "maintenanceDone": "{target} kostenlos gewartet",
+      "maintenanceDeclined": "Auf die kostenlose Wartung verzichtet",
+      "measurementPrepared": "Messung von {server}, ICE {position} ({target}) gesetzt; {amount} Stärke bei erster Zielbegegnung im nächsten Run",
+      "measurementReplaced": "Messung von {server}, ICE {position} ({target}) ersetzt; {amount} Stärke bei erster Zielbegegnung im nächsten Run",
+      "exposureOpen": "Aufdeckung: Präventionsentscheidung offen",
+      "exposed": "{card} bei {location} vorübergehend offengelegt",
+      "reviewOpen": "Kartenansicht offen",
+      "exposurePrevented": "Aufdeckung verhindert",
+      "preventionRez": "Korp: {source} für {amount, plural, one {# Credit} other {# Credits}} gerezzt",
+      "preventionPaid": "Korp: {amount, plural, one {# Credit} other {# Credits}} an {source} für Prävention bezahlt"
+    },
     "panel": {
       "title": "Spielchronik",
       "entryCount": "{count, plural, one {# Eintrag} other {# Einträge}}",

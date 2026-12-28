@@ -3719,6 +3719,23 @@
     "openHands": "Computer vs Computer: you see the hand of the selected side."
   },
   "Chronicle": {
+    "resultList": {
+      "played": "{source} played:",
+      "activated": "{source} activated:",
+      "source": "{source}:",
+      "paid": "{amount, plural, one {# credit} other {# credits}} paid",
+      "maintenanceOpen": "Free maintenance: choice pending",
+      "maintenanceDone": "{target} repaired for free",
+      "maintenanceDeclined": "Declined free maintenance",
+      "measurementPrepared": "Measurement set on {server}, ice {position} ({target}); {amount} strength on first target encounter during the next run",
+      "measurementReplaced": "Measurement replaced on {server}, ice {position} ({target}); {amount} strength on first target encounter during the next run",
+      "exposureOpen": "Exposure: prevention decision pending",
+      "exposed": "{card} temporarily exposed at {location}",
+      "reviewOpen": "Card review open",
+      "exposurePrevented": "Exposure prevented",
+      "preventionRez": "Corp: {source} rezzed for {amount, plural, one {# credit} other {# credits}}",
+      "preventionPaid": "Corp: {amount, plural, one {# credit} other {# credits}} paid to {source} for prevention"
+    },
     "panel": {
       "title": "Game chronicle",
       "entryCount": "{count, plural, one {# entry} other {# entries}}",

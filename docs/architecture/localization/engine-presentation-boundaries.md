@@ -985,6 +985,15 @@ an diesen Owner weiter.
   verwenden `card-details.ts` für die sichtbaren Kartenfelder. Bei verdeckten
   Einträgen entfallen Kennung, Titel, Text und Detailzeilen der Karte. Nach
   Ergänzung der übersetzten Details wird die Sichtbarkeit erneut geprüft.
+- CHR-05a.2 nutzt nach Lieferabgleich die bestehende
+  `projectChronicleSequences`-Herkunft für öffentliche Einzel-Expose- und
+  freie Wartungsfortsetzungen. `sequence-presentation.ts`/`result-list.ts`
+  beziehen tatsächlich reservierte Ereignis-/Effektplätze, nicht Karten-
+  oder Textgleichheit. Der Renderer zeigt `ChronicleItem.resultLines` in
+  allen Modi. Nur beanspruchte Belege wechseln aus der Anzeigekopie in
+  die Liste, und unabhängige Präventionszahlungen/Rez-Reaktionen bleiben
+  eigenständig. Die Details des geschlossenen Vertrags und native Proben
+  führt [Ablaufvertrag](chronik-rework/Ablaufvertrag.md).
 - `effects.ts` verarbeitet die Folgeeffekte. Die Texte stehen in `effect.ts`
   und `localized-effect.ts`. Die Sichtbarkeit einzelner Effekte prüft
   `chronicleEffectVisibility` in `effect-outcomes.ts`.

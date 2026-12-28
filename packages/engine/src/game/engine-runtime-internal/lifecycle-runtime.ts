@@ -1,3 +1,4 @@
+import { reportFreeMaintenance } from "../events/chronicle-flow-cursor";
 import { resolvedDrawCardsEffect } from "../../ability-engine/effect-families/draw-effects";
 import { orderBatchDepartureDamage } from "../install/runner-departure-journal";
 import { noteTrashedProgramForReserve } from "../install/trashed-program-reserve";
@@ -1209,6 +1210,9 @@ export function createLifecycleRuntime(
     action.payload = { ...action.payload, ...deps.runnerDrawSummaryPublicPayload(state, summary) };
     if (source === undefined || summary.drawnCount === 0) return;
     const effects = (action.resolvedEffects ??= []);
+    const pending = state.pendingRunnerOnPlay;
+    if (pending?.freeMaintenanceChronicle && source === pending.sourceDefinitionId)
+      reportFreeMaintenance(state, action, pending.freeMaintenanceChronicle, pending.sourceDefinitionId, "pending", [effects.length]);
     effects.push(resolvedDrawCardsEffect({
       effectId: `runner_draw.${state.stateVersion + 1}.${effects.length}`,
       side: "runner",

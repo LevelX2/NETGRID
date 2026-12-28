@@ -1,3 +1,4 @@
+import { reportFreeMaintenance } from "../events/chronicle-flow-cursor";
 import type { GameState, LegalAction, PlayerAction } from "@netgrid/shared";
 import {
   ON_PLAY_FREE_MAINTENANCE_CHOICE,
@@ -58,6 +59,7 @@ export function openFreeMaintenanceChoice(state: GameState, action: LegalAction)
       { id: "decline", label: "Verzichten", value: "decline" },
     ],
   };
+  reportFreeMaintenance(state, action, pending.freeMaintenanceChronicle, pending.sourceDefinitionId, "offered");
   action.payload = {
     ...action.payload,
     freeMaintenanceOpened: true,
@@ -113,6 +115,7 @@ export function resolveFreeMaintenanceChoice(
   if (targetId !== "decline") endInstalledMaintenance(state, "runner", targetId);
   delete state.pendingChoice;
   delete state.pendingRunnerOnPlay;
+  reportFreeMaintenance(state, action, pending.freeMaintenanceChronicle, pending.sourceDefinitionId, targetId === "decline" ? "declined" : "repaired");
   const target = targetId === "decline" ? undefined : state.cardInstances[targetId];
   action.payload = {
     ...action.payload,

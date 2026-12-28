@@ -97,7 +97,9 @@ export function ChronicleEntry({
         card: card?.catalogCardId === publicSource.cardDefinitionId ? card : null,
         cardDetailLines: [],
       }]
-    : references;
+    : item.resultLines
+      ? references.filter(reference => reference.cardDefinitionId === item.cardDefinitionId)
+      : references;
   const showSupportingText = detailMode !== "simple";
   const showChips = detailMode !== "simple";
   const showRuleText = detailMode === "full";
@@ -134,6 +136,17 @@ export function ChronicleEntry({
             </span>
           ) : null}
         </div>
+        {item.resultLines?.length ? (
+          <ul className="chronicleResultList">
+            {item.resultLines.map(line=>(
+              <li key={line.key} data-result-status={line.pending ? "open" : "result"}>
+                <ChronicleText text={line.text} itemId={`${item.id}:${line.key}`}
+                  cardReferences={references.filter(reference=>line.cardDefinitionIds.includes(reference.cardDefinitionId))}
+                  displayMode={displayMode} onFocusCard={onFocusCard} />
+              </li>
+            ))}
+          </ul>
+        ) : null}
         {(showSupportingText || details) && item.description ? (
           <p className="chronicleDescription">
             <ChronicleText

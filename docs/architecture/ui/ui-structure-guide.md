@@ -103,6 +103,14 @@ Tabwechsel erhalten bleiben muss, liegt oberhalb der nachgeladenen Panels.
 - `features/chronicle/chronicle.ts` ist der Chronikmodelleinstieg. Die fachlichen
   Ereignisfamilien und die Reihenfolge ihrer Ergänzungen stehen in
   `features/chronicle/model/`; den Änderungspfad erklärt `features/chronicle/README.md`.
+  Gebundene Ergebnislisten (`ChronicleItem.resultLines`) erscheinen über
+  `ChronicleEntry` als semantische Liste, auch in simple: Quelle im Kopf
+  und eine Aktionsmarke, tatsächliche Ergebnisse darunter, offene Punkte
+  mit eigenem Status. Kartenbezüge verwenden weiterhin `ChronicleCardTrigger`;
+  die Liste ist kein separater Filter. Ein technischer Expose-Ansichtsschluss
+  erzeugt bei kontinuierlich gebundenem Verlauf keine neue Zeile.
+  Andere Quellen, echte unabhängige Reaktionen und spätere Verbrauchsfolgen
+  behalten ihre Einträge.
 
 Katalog, Deckeditor, Optionen, Audio-Labor und KI-Diagnose werden über
 `features/app-shell/deferred-workspaces.tsx` erst beim Anzeigen geladen.

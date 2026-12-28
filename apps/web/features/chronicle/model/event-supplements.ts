@@ -1253,8 +1253,8 @@ export function chronicleEventSupplement(
       effect.side === "runner";
     const compactKey =
       (context.omitTurnActorPrefix || prepaidIncome) &&
-      item.cardDefinitionId !== undefined &&
-      effect.sourceDefinitionId === item.cardDefinitionId &&
+      (context.resultListSourceDefinitionId ?? item.cardDefinitionId) !== undefined &&
+      effect.sourceDefinitionId === (context.resultListSourceDefinitionId ?? item.cardDefinitionId) &&
       (sourceCardResult || effect.side !== undefined)
         ? COMPACT_MERGED_EFFECT_KEYS[effect.kind]
         : undefined;
@@ -1592,9 +1592,20 @@ export function chronicleEventSupplement(
   const completed = activation && activatedRunEnd(activation, t);
   if (completed) outcomes.push(completed);
   if (!lines.length && !outcomes.length) return item;
+  if (context.resultListOwnsAction) {
+    // The action's explicit heading/badge already belongs to the validated
+    // list. These are independent, not another activation. Keep even a
+    // description-only public receipt visible in simple, without rebuilding
+    // the source header or inferring its relationship from translated text.
+    const fragments = [
+      ...(item.hasProjectedOutcome === true ? [item.title] : []),
+      ...outcomes, ...lines,
+    ];
+    return { ...item, title:fragments.join(" "), hasProjectedOutcome:fragments.length>0 };
+  }
   return {
     ...item,
-    ...((action === "resolve_choice" && outcomes.length > 0) &&
+    ...(((action === "resolve_choice" || context.resultListOwnsAction) && outcomes.length > 0) &&
       { hasProjectedOutcome: true }),
     title:
       presentation.replaceGenericTitle && hasCompactOutcomes
@@ -1645,3 +1656,10 @@ const COMPACT_MERGED_EFFECT_KEYS: Record<string, string> = {
   trash_source: "compactSourceTrashed",
   trash_source_when_empty: "compactSourceTrashed",
 };
+
+/** Compact, source-free renderings of actual public result facts for structured lists. */
+export function simpleBoundEffectKey(effect: PublicResolvedGameEffect): string | undefined {
+  if (effect.kind !== "gain_credits" && effect.kind !== "draw_cards" &&
+      effect.kind !== "lose_credits" && effect.kind !== "gain_actions") return;
+  return COMPACT_MERGED_EFFECT_KEYS[effect.kind];
+}

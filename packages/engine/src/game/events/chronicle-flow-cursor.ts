@@ -1,4 +1,4 @@
-import type { ChronicleFlowCursor, CompletionDrawPhase, CompletionDrawProfile, GameState, LegalAction } from "@netgrid/shared";
+import type { CardDefinitionId, ExposureReceiptPhase, FreeMaintenanceReceiptPhase, ChronicleFlowCursor, CompletionDrawPhase, CompletionDrawProfile, GameState, LegalAction } from "@netgrid/shared";
 
 /** Source owners reserve their public slot when their continuation is created. */
 export function createChronicleFlowCursor(
@@ -34,4 +34,26 @@ export function reportChronicleFlowCursor(
   }
   cursor.lastReportedStateVersion = version;
   return { ...cursor };
+}
+
+export function reportExposure(
+  state: GameState, action: LegalAction, cursor: ChronicleFlowCursor,
+  sourceDefinitionId: CardDefinitionId, phase: ExposureReceiptPhase,
+): void {
+  action.exposureChronicle = { cursor: reportChronicleFlowCursor(state, cursor), sourceDefinitionId, phase };
+}
+
+export function reportFreeMaintenance(
+  state: GameState, action: LegalAction, cursor: ChronicleFlowCursor | undefined,
+  sourceDefinitionId: CardDefinitionId, phase: FreeMaintenanceReceiptPhase, effectIds: number[] = [],
+): void {
+  if (!cursor) throw Error("free_maintenance_chronicle_missing");
+  const prior = action.freeMaintenanceChronicle;
+  if (prior && (prior.cursor.originStateVersion !== cursor.originStateVersion ||
+    prior.cursor.startId !== cursor.startId || prior.sourceDefinitionId !== sourceDefinitionId))
+    throw Error("free_maintenance_chronicle_conflict");
+  action.freeMaintenanceChronicle = {
+    cursor: reportChronicleFlowCursor(state, cursor), sourceDefinitionId, phase,
+    effectIds: [...(prior?.effectIds ?? []), ...effectIds],
+  };
 }

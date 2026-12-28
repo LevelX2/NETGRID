@@ -468,6 +468,14 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   /** Only on the action that actually started this side's turn. */
   nextTurnSide?: Side;
   resolvedEffects?: PublicResolvedGameEffect[];
+  exposureChronicleSourceDefinitionId?: CardDefinitionId;
+  exposureActivationPaidCredits?: number;
+  exposurePreventionRez?: { sourceDefinitionId: CardDefinitionId; paidCredits: number };
+  freeMaintenancePlayPaidCredits?: number;
+  exposePreventionDecision?: "pass" | "rez" | "use";
+  exposureChroniclePhase?: import("./chronicle-sequence").ExposureReceiptPhase;
+  freeMaintenanceSourceDefinitionId?: CardDefinitionId;
+  freeMaintenanceChroniclePhase?: import("./chronicle-sequence").FreeMaintenanceReceiptPhase;
   /** Paid bank activation. The grant remains in gainedCredits even when the
    * observer does not receive the hidden-info barrier effect itself. */
   paymentSupport?: { gainEffectId: number; paidCredits: number };

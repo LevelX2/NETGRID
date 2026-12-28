@@ -1,3 +1,4 @@
+import { reportFreeMaintenance } from "../game/events/chronicle-flow-cursor";
 import type { GameState, LegalAction } from "@netgrid/shared";
 import type { CardImplementationRuntimeDependencies } from "./card-implementation-runtime-dependency-types";
 import { executeOnPlayCardImplementationAbility } from "./card-implementation-runtime-onplay";
@@ -43,6 +44,7 @@ export function resumeRunnerOnPlay(
     }
     if (pending.stage === "free_maintenance_choice") {
       if (ports.openFreeMaintenanceChoice(state, action)) return;
+      reportFreeMaintenance(state, action, pending.freeMaintenanceChronicle, pending.sourceDefinitionId, "unavailable");
       delete state.pendingRunnerOnPlay;
       continue;
     }
@@ -85,6 +87,7 @@ export function resumeRunnerOnPlay(
     }
     const resumed = structuredClone(pending.originAction);
     delete resumed.resolvedEffects;
+    delete resumed.freeMaintenanceChronicle;
     delete state.pendingRunnerOnPlay;
     executeOnPlayCardImplementationAbility(
       deps,
@@ -96,6 +99,7 @@ export function resumeRunnerOnPlay(
         startEffectIndex: pending.nextEffectIndex,
         creditGainOrdinal: pending.creditGainOrdinal,
         skipLegalityCheck: true,
+        ...(pending.freeMaintenanceChronicle && { freeMaintenanceChronicle: pending.freeMaintenanceChronicle }),
         ...(pending.selectedTagAmount !== undefined
           ? { selectedTagAmount: pending.selectedTagAmount }
           : {}),
@@ -109,6 +113,12 @@ export function resumeRunnerOnPlay(
       ),
     );
     action.payload = { ...action.payload, ...results };
+    if (resumed.freeMaintenanceChronicle) {
+      const report = resumed.freeMaintenanceChronicle as NonNullable<LegalAction["freeMaintenanceChronicle"]>;
+      const offset = action.resolvedEffects?.length ?? 0;
+      reportFreeMaintenance(state, action, pending.freeMaintenanceChronicle, pending.sourceDefinitionId,
+        report.phase, report.effectIds.map(id => id + offset));
+    }
     action.resolvedEffects = [
       ...(action.resolvedEffects ?? []),
       ...(resumed.resolvedEffects ?? []),

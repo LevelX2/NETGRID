@@ -428,6 +428,8 @@ export function payActivatedCardImplementationCosts(
     deps.spendClick(state, side);
   }
   if (creditCost > 0) deps.spendCredits(state, side, creditCost);
+  if (ability.effects.some(effect => effect.kind === "prepare_ice_encounter_strength" || effect.kind === "expose_installed_card"))
+    publicPayload.exposureActivationPaidCredits = creditCost;
   if (legalAction.runEncounterProjectionQuote)
     publicPayload.runActivationCreditsPaid = creditCost;
   if (hasMaintenanceSourceCostForActivatedAbility(ability)) {

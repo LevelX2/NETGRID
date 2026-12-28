@@ -3719,6 +3719,23 @@
     "openHands": "Ordinateur contre ordinateur : vous voyez la main du camp sélectionné."
   },
   "Chronicle": {
+    "resultList": {
+      "played": "{source} joué :",
+      "activated": "{source} activé :",
+      "source": "{source} :",
+      "paid": "{amount, plural, one {# crédit payé} other {# crédits payés}}",
+      "maintenanceOpen": "Réparation gratuite : choix en attente",
+      "maintenanceDone": "{target} réparé gratuitement",
+      "maintenanceDeclined": "Réparation gratuite refusée",
+      "measurementPrepared": "Mesure de {server}, glace {position} ({target}) préparée ; {amount} en force lors de la première rencontre de la cible au prochain piratage",
+      "measurementReplaced": "Mesure de {server}, glace {position} ({target}) remplacée ; {amount} en force lors de la première rencontre de la cible au prochain piratage",
+      "exposureOpen": "Exposition : prévention en attente",
+      "exposed": "{card} temporairement exposé à {location}",
+      "reviewOpen": "Consultation de carte ouverte",
+      "exposurePrevented": "Exposition empêchée",
+      "preventionRez": "Corpo : {source} rezzé pour {amount, plural, one {# crédit} other {# crédits}}",
+      "preventionPaid": "Corpo : {amount, plural, one {# crédit payé} other {# crédits payés}} à {source} pour la prévention"
+    },
     "panel": {
       "title": "Chronique de la partie",
       "entryCount": "{count, plural, one {# entrée} other {# entrées}}",

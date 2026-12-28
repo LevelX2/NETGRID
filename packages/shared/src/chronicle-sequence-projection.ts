@@ -6,6 +6,9 @@ import {
 import {
   chronicleReceiptBinding,
   chronicleReceiptSlot,
+  chronicleReceiptSlots,
+  chronicleReceiptTransitionValid,
+  chronicleOpeningReceiptCompatible,
 } from "./chronicle-receipt";
 import {
   chronicleSequenceKey,
@@ -39,6 +42,7 @@ type Entry = ChronicleStep & {
   version: number;
   segment: number;
   binding: string;
+  payload: PublicGameEvent["publicPayload"];
 };
 
 /**
@@ -83,15 +87,16 @@ export function projectChronicleSequences(events: readonly PublicGameEvent[]) {
     for (const raw of input) {
       const key = chronicleSequenceKey(raw);
       const slot = chronicleReceiptSlot(raw, event.publicPayload);
-      const duplicate = slot !== undefined && claims.has(slot);
-      if (slot !== undefined) {
-        if (duplicate) {
-          const prior = claims.get(slot);
+      let duplicate = false;
+      for (const claimed of chronicleReceiptSlots(raw, event.publicPayload)) {
+        if (claims.has(claimed)) {
+          const prior = claims.get(claimed);
           if (prior) rejected.add(prior);
           if (key) rejected.add(key);
-          diagnostics.push({ ...identity, code: "duplicate_receipt" });
-        } else claims.set(slot, key);
+          duplicate = true;
+        } else claims.set(claimed, key);
       }
+      if (duplicate) diagnostics.push({ ...identity, code: "duplicate_receipt" });
       const part = readPublicChroniclePart(raw);
       if (!part || !key || !slot) {
         if (key) rejected.add(key);
@@ -117,6 +122,7 @@ export function projectChronicleSequences(events: readonly PublicGameEvent[]) {
       group.push({
         ...step,
         binding,
+        payload: event.publicPayload,
         version: event.stateVersionAfter,
         segment,
       });
@@ -156,7 +162,11 @@ export function projectChronicleSequences(events: readonly PublicGameEvent[]) {
           part.step !== prior.part.step + 1
         )
           gap = true;
+        else if (!chronicleReceiptTransitionValid(prior.part, part, prior.payload, entry.payload))
+          code = "binding_mismatch";
       }
+      if (!code && !gap && !missing && !chronicleOpeningReceiptCompatible(first.part, part, first.payload, entry.payload))
+        code = "binding_mismatch";
       if (code) {
         rejected.add(key);
         diagnostics.push({ ...event, code });

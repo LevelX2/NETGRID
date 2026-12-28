@@ -284,7 +284,12 @@ it.each(["de", "en", "fr"] as const)(
             </IntlProvider>,
           ),
         );
-        expect(rendered).toContain(item.title);
+        if (current === prepared) {
+          expect(rendered).toContain(translate("resultList.activated", { source:presentations[1232]!.title }));
+          expect(rendered).toContain(translate("resultList.paid", {amount:1}));
+          expect(rendered).toContain(presentations[12]!.title);
+          expect(rendered).toContain("−2");
+        } else expect(rendered).toContain(item.title);
         for (const id of side === "runner"
           ? [...current.corp.hq, ...current.corp.rd]
           : current.runner.grip)
