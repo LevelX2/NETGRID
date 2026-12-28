@@ -6122,6 +6122,25 @@ verspricht keinen bestimmten Einbau. Bei einer mehrzügigen Wertung
 gilt die aktuelle Bindung des Projekts. Aus dem Geldklick allein folgt
 keine dauerhafte Sperre für andere Ausgaben.
 
+Bei einer endlichen Kampagne mit automatischer Auszahlung zu Zugbeginn
+prüft Economy vor dem tatsächlichen Rez den aktuellen Fortschutz erneut.
+`campaignIceProtection` in Defense verwendet die aktuellen ICE-Kosten,
+das sichtbare Rig, die erkennbaren Vorbereitungsmöglichkeiten des Runners
+und die Schutzreserven der anderen Forts. Nach Abzug des Kampagnenpreises
+muss ein finanzierbarer Weg den Zugriff im betrachteten Modell sicher
+blockieren, ohne Agendapunkte einzusetzen. Erst dann beschreibt `funded_ice`
+einen möglichen späteren ICE-Rez. Die Kampagne bezahlt nur ihren eigenen
+Preis. Künftige Auszahlungen finanzieren diesen Schutz nicht vorab.
+
+Bei bekannter Finanzierungslücke oder überwindbarem ICE prüft Economy
+für einen vollständig inaktiven ICE-Pfad gesondert die ungeschützte
+Investition. Dafür muss die übrige Reserve erhalten bleiben. Der sichtbare
+Aufwand für Zugriff und Trash kann diese Investition rechtfertigen.
+Unbekannte Schutzkosten und Wartung begründen keinen solchen Schluss.
+Der [Controller](turn-campaign-planner.md) kann die Entscheidung bis zum
+letzten bezahlten Runner-Fenster aufschieben. Der tatsächliche ICE-Rez
+bleibt eine eigene Entscheidung im jeweiligen Run.
+
 [Örtliches Einkommen nach erfolglosen Runs](../card-rules/unsuccessful-run-income.md)
 verwendet denselben Aufbauowner mit vollständigen Installations-/Rezkosten und
 begrenzter bedingter Amortisation. Economy prüft den vollständigen Aufbau

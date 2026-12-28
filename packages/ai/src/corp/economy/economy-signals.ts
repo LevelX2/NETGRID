@@ -22,7 +22,10 @@ import { corpUnsuccessfulRunIncomeProfile } from "./unsuccessful-run-income";
 import { isRemoteServerId, isChoiceSourceOf } from "@netgrid/shared";
 import { exactCreditDelta } from "../../plans/turn-projection";
 import { assessCorpSpendAgainstScoreFundingMilestones } from "../score/corp-score-funding";
-import { corpFundedCentralProtectionReserve } from "../defense/corp-server-protection-reserve";
+import {
+  campaignIceProtection,
+  corpFundedCentralProtectionReserve,
+} from "../defense/corp-server-protection-reserve";
 import { type AiDecisionInput, type VisibleCard } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import { rootRezCreditOutcomeProjectionStatus } from "../../actions/action-economy-projection";
@@ -720,6 +723,20 @@ export function corpEconomyDevelopmentCampaigns(
           }
         : undefined;
       if (check) campaignChecks!.push(check);
+      // Only a currently quoted rez can rely on the current fort. Installation
+      // changes the board and must be reconsidered from its own next window.
+      const fort =
+        phase === "rez" && isRemoteServerId(targetServerId)
+          ? input.playerView.servers.find((s) => s.id === targetServerId)
+          : undefined;
+      const iceProtection =
+        fort &&
+        cadence === "automatic_start_of_turn" &&
+        !startRezChoiceBinding &&
+        income.finitePoolCredits > 0
+          ? campaignIceProtection(input, fort, actionCost)
+          : undefined;
+      if (check && iceProtection) check.iceProtection = iceProtection;
       const tryDeferredStart = () => {
         if (
           !candidate ||
@@ -794,6 +811,7 @@ export function corpEconomyDevelopmentCampaigns(
         const deferredStart = deferredStartCampaign({
           input,
           serverId: targetServerId,
+          ...(iceProtection ? { iceProtection } : {}),
           pool: income.finitePoolCredits,
           payout: income.payoutCreditsPerExecution,
           installCredits: phase === "install" ? actionCost : 0,
@@ -920,11 +938,14 @@ export function corpEconomyDevelopmentCampaigns(
         Number.isSafeInteger(definition.trashCost) &&
         !reservedScoreServerIds.has(targetServerId) &&
         !scoreProjects.some((p) => p.sameTurnCloseout || p.deadlinePressure) &&
-        input.playerView.servers.find((s) => s.id === targetServerId)?.ice
-          .length === 0 &&
-        ["full_turn_paid_trash", "readily_paid_trash"].includes(
-          campaignTrashEffort(input, targetServerId, definition.trashCost!)
-            .route,
+        fort?.ice.every((ice) => !ice.rezzed) &&
+        ["full_turn_paid_trash", "readily_paid_trash", "funded_ice"].includes(
+          campaignTrashEffort(
+            input,
+            targetServerId,
+            definition.trashCost!,
+            iceProtection,
+          ).route,
         )
       ) {
         if (check) check.result = "campaign_wait_for_paid_runner_window";

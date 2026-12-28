@@ -27,6 +27,8 @@ import { expect, it } from "vitest";
 import { installRunnerHardwareForTest } from "../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { RealEngineFixtureBuilder } from "../evaluation/real-engine-fixture-builder";
 import { AI_HINTS_BY_CARD } from "../ai-hints";
+import { campaignIceProtection } from "../corp/defense/corp-server-protection-reserve";
+import { lateCorpCampaignRezActions } from "../runtime/plan-first/corp";
 import { readCampaignIncome } from "../corp/economy/campaign-income-facts";
 import { corpUnsuccessfulRunIncomeProfile } from "../corp/economy/unsuccessful-run-income";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
@@ -1489,6 +1491,88 @@ it("C retains the reference among fully measured tied leaders after installation
     releaseAiMatchRuntime(initial.matchId);
   }
 });
+
+it.each([
+  { credits: 12, runnerGain: false, gap: 5, admit: true },
+  { credits: 12, runnerGain: true, gap: 5, admit: false },
+  { credits: 16, runnerGain: true, gap: 1, admit: false },
+  { credits: 17, runnerGain: true, gap: 0, admit: true },
+  { credits: 17, runnerGain: true, breaker: true, admit: false },
+])(
+  "prices a deferred ICE stop and central reserve before a late campaign ($credits/$runnerGain/$breaker)",
+  ({ credits, runnerGain, gap, admit, breaker }) => {
+    const initial = fixture(positions[3]);
+    releaseAiMatchRuntime(initial.matchId);
+    initial.corp.credits = credits;
+    if (breaker) {
+      RealEngineFixtureBuilder.forState(initial).withRunnerProgramInstalled(
+        141,
+      );
+      initial.runner.memoryUsed += 1;
+      expect(validateGameState(initial)).toEqual({ ok: true, errors: [] });
+    }
+    const fromHq = (definitionId: number) =>
+      initial.corp.hq.find(
+        (id) => initial.cardInstances[id]!.definitionId === definitionId,
+      )!;
+    const source = fromHq(523);
+    const ice = fromHq(477);
+    let state = initial;
+    for (const [card, serverId] of [
+      [source, "new_remote"],
+      [ice, "r1"],
+    ] as const) {
+      state = play(
+        state,
+        getLegalActions(state, "corp").find(
+          (a) =>
+            a.type === "install_card" &&
+            a.source === card &&
+            a.payload?.serverId === serverId,
+        )!,
+      );
+    }
+    state = play(
+      state,
+      getLegalActions(state, "corp").find((a) => a.type === "end_turn")!,
+    );
+    for (let i = 0; i < 4; i++) {
+      state = play(
+        state,
+        getLegalActions(state, "runner").find(
+          (a) => a.type === (runnerGain ? "gain_credit" : "draw_card"),
+        )!,
+      );
+    }
+    const input = buildAiDecisionInput(state, "corp", {
+      difficulty: "hard",
+      ownDeckSnapshot: corp,
+      profileId: "corp-maestro-v0.1-hard",
+    });
+    const fort = input.playerView.servers.find((s) => s.id === "r1")!;
+    const rez = getLegalActions(state, "corp").find(
+      (a) => a.type === "rez_card" && a.source === source,
+    )!;
+    const quote = campaignIceProtection(input, fort, 6);
+    expect(quote).toMatchObject({
+      status: breaker ? "contestable" : gap ? "shortfall" : "funded",
+      ...(gap ? { gap } : {}),
+      ...(!breaker ? { iceCredits: 6, reserved: 5 } : {}),
+      campaignCost: 6,
+      available: credits - 6,
+      stateVersion: state.stateVersion,
+    });
+    const eligible = lateCorpCampaignRezActions(input);
+    expect(eligible.includes(rez.actionId)).toBe(admit);
+    if (admit) {
+      state = play(state, rez);
+      expect(state.corp.credits).toBe(credits - 6);
+    }
+    expect(state.cardInstances[ice]!.rezzed).toBe(false);
+    verifyReplay(initial, state);
+    releaseAiMatchRuntime(initial.matchId);
+  },
+);
 
 it("C waits on exposed paid campaign only with the actual scheduled-controller capability", () => {
   const initial = fixture(positions[4]);

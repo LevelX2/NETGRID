@@ -77,7 +77,6 @@ import {
   restoreAiRuntimeCheckpoint,
   restoreResidentPlanPortfolioMemorySnapshot,
   deferredNormalAdvanceActions,
-  selectAiDecisionSideForState,
   withDecisionLocalCorpPunishRouteQuotes,
   type AiDeckSnapshotRuntimeErrorCode,
   type AiDeckSnapshotRuntimeExpectation,
@@ -216,7 +215,11 @@ import {
   spectatorEvent,
 } from "./spectator-view";
 import { chronicleTurnNumberForEvent } from "./chronicle-turn-context";
-import { currentSideOffers, lateCorpCampaignWindowActions } from "./current-side-offers";
+import {
+  currentSideOffers,
+  lateCorpCampaignWindowActions,
+  runnerPaidWindowForPacing,
+} from "./current-side-offers";
 import {
   publicEventHistorySummary,
   type PublicEventHistorySummary,
@@ -576,6 +579,7 @@ export type StoredMatch = {
    * events, replays, or public projections.
    */
   aiPlanRuntime?: {
+    runnerWindowVersion?: number;
     residentPlanPortfolioBySide?: Partial<Record<Side, ResidentPlanPortfolio>>;
   };
   pendingUndo?: PendingUndoRequest;
@@ -1277,6 +1281,8 @@ type AiStepResult =
     };
 
 type PreparedAiDecision = {
+  // A voluntary preview cannot advance memory before the human releases it.
+  lateRuntime?: AiRuntimeCheckpointV1;
   stateVersion: number;
   side: Side;
   decision: AiDecision;
@@ -1669,9 +1675,25 @@ export class MultiplayerService {
   private hasLateCorpCampaignScheduling(record: StoredMatch): boolean {
     return (
       record.match.mode === "human_runner_vs_corp_ai" &&
-      record.match.aiPacingMode === "fast" &&
       record.match.corpAiVariant === "maestro"
     );
+  }
+
+  private pendingRunnerWindow(record: StoredMatch): boolean {
+    return (
+      record.aiPlanRuntime?.runnerWindowVersion === record.gameState.stateVersion &&
+      this.hasLateCorpCampaignScheduling(record) &&
+      runnerPaidWindowForPacing(record.gameState)
+    );
+  }
+
+  private withCampaignScheduling(
+    record: StoredMatch,
+    input: AiDecisionInputWithDeckCapabilities,
+  ): AiDecisionInputWithDeckCapabilities {
+    return input.side === "corp" && this.hasLateCorpCampaignScheduling(record)
+      ? { ...input, corpLateCampaignWindowAvailable: true }
+      : input;
   }
 
   /** Corp inputs project many successive states and can take seconds. The
@@ -1699,21 +1721,17 @@ export class MultiplayerService {
       ownDeckSnapshot,
       expectedDeckSnapshot: aiDeckSnapshotExpectationFor(record, side),
     };
-    const withScheduling = (
-      input: AiDecisionInputWithDeckCapabilities,
-    ): AiDecisionInputWithDeckCapabilities =>
-      side === "corp" && this.hasLateCorpCampaignScheduling(record)
-        ? { ...input, corpLateCampaignWindowAvailable: true }
-        : input;
     if (!this.aiInputInWorker)
-      return withScheduling(
+      return this.withCampaignScheduling(
+        record,
         this.buildAiDecisionInput(state, side, {
           ...options,
           chronicle: this.aiChronicle,
         }),
       );
     try {
-      return withScheduling(
+      return this.withCampaignScheduling(
+        record,
         await this.aiDecisionWorkers!.buildInput(
           createAiDecisionInputJob(state, side, options),
         ),
@@ -5884,14 +5902,21 @@ export class MultiplayerService {
       if (result.state.winner) {
         this.finalizeFinishedMatch(record);
       }
-      // One opportunity after an actually accepted human transition, never
-      // from polling, a declined action, setup, or a duplicate submission.
+      // A new human action supersedes any voluntary reaction to the previous
+      // state. A duplicate receipt returns above and cannot reopen the window.
+      if (record.aiPlanRuntime) delete record.aiPlanRuntime.runnerWindowVersion;
       if (
         input.side === "runner" &&
         this.hasLateCorpCampaignScheduling(record) &&
-        lateCorpCampaignWindowActions(record.gameState).length
-      )
-        await this.runLateCorpCampaignAfterHumanTransition(record);
+        runnerPaidWindowForPacing(record.gameState)
+      ) {
+        if (record.match.aiPacingMode === "fast") {
+          await this.runLateCorpCampaign(record, "apply");
+        } else {
+          record.aiPlanRuntime ??= {};
+          record.aiPlanRuntime.runnerWindowVersion = record.gameState.stateVersion;
+        }
+      }
       await this.maybeRunAiAfterTransition(record);
       this.syncPlayerClock(record);
       await this.persistAction(record);
@@ -6019,11 +6044,29 @@ export class MultiplayerService {
       }
 
       const beforeEventCount = record.eventLog.length;
-      const aiStepResult =
-        (input.mode === "until_human" && record.match.mode !== "ai_vs_ai") ||
-        (input.mode === "batch" && record.match.mode === "ai_vs_ai")
+      const reaction = this.pendingRunnerWindow(record);
+      const aiStepResult = reaction
+        ? await this.runLateCorpCampaign(record, "apply")
+        : (input.mode === "until_human" && record.match.mode !== "ai_vs_ai") ||
+            (input.mode === "batch" && record.match.mode === "ai_vs_ai")
           ? await this.runAiUntilNextHuman(record)
           : await this.runAiStep(record);
+      if (reaction && (aiStepResult.ok || aiStepResult.code === "ai_no_action")) {
+        delete record.aiPlanRuntime!.runnerWindowVersion;
+        if (!aiStepResult.ok) {
+          // A declined opportunity completes the controller step only. There
+          // is no engine command, event, time change of ownership or fake pass.
+          record.match.matchVersion += 1;
+          record.match.updatedAt = this.now();
+          this.syncPlayerClock(record);
+          await this.persistAction(record);
+          return {
+            ok: true,
+            requesterPayload: this.payloadFor(record, input.side),
+            opponentPayload: this.payloadFor(record, opposite(input.side)),
+          };
+        }
+      }
       this.syncPlayerClock(record);
 
       if (!aiStepResult.ok && aiStepResult.code === "ai_decision_failed") {
@@ -6222,9 +6265,42 @@ export class MultiplayerService {
           ),
         };
 
+      const reaction = this.pendingRunnerWindow(record);
       const legalActions = structuredClone(
         currentSideOffers(record.gameState).bySide[activeAiSide],
       );
+      if (reaction) {
+        const ready = this.preparedAiDecisions.get(input.matchId);
+        if (!ready?.lateRuntime || ready.stateVersion !== record.gameState.stateVersion) {
+          const preview = await this.runLateCorpCampaign(record, "prepare");
+          // Preparation and release load separate records. Carry the time
+          // excluded during this calculation across that boundary.
+          if (record.match.playerClock) await this.persist(record);
+          if (record.gameState.winner)
+            return {
+              ok: false,
+              error: safeError(
+                "time_expired",
+                "Die Spielerzeit ist abgelaufen.",
+                record.gameState,
+                input.requesterSide,
+              ),
+            };
+          if (!preview.ok) {
+            return {
+              ok: false,
+              error: safeError(
+                preview.code,
+                preview.code === "ai_no_action"
+                  ? "Die KI verzichtet auf eine Reaktion."
+                  : "Die KI-Reaktion konnte nicht vorbereitet werden.",
+                record.gameState,
+                input.requesterSide,
+              ),
+            };
+          }
+        }
+      }
       if (legalActions.length === 0)
         return {
           ok: false,
@@ -7524,7 +7600,7 @@ export class MultiplayerService {
     });
     if (!record?.gameState) return undefined;
     const state = record.gameState;
-    const side = selectAiDecisionSideForState(state).side;
+    const side = this.aiControllableSide(record);
     const context = {
       schemaVersion: "netgrid-current-ai-input-v1",
       provenance: "current_persisted_state",
@@ -7556,7 +7632,7 @@ export class MultiplayerService {
         ...context,
         status: "available",
         actor: side,
-        input,
+        input: this.withCampaignScheduling(record, input),
         runtime: exportAiRuntimeCheckpoint(
           input,
           requiredCheckpointDeckSnapshotId(input),
@@ -9073,10 +9149,13 @@ export class MultiplayerService {
     return lastResult;
   }
 
-  private async runLateCorpCampaignAfterHumanTransition(record: StoredMatch) {
+  private async runLateCorpCampaign(
+    record: StoredMatch,
+    mode: "prepare" | "apply",
+  ): Promise<AiStepResult> {
     // Settle the actual human decision before the optional bot call. Do not
     // charge the human clock for time during the match-locked bot calculation.
-    if (this.syncPlayerClock(record)) return;
+    if (this.syncPlayerClock(record)) return { ok: true };
     const clock = record.match.playerClock;
     const activity = clock?.activity;
     const pausedAt = Date.parse(this.now());
@@ -9084,7 +9163,7 @@ export class MultiplayerService {
       activity.pausedAtMs === undefined && Number.isFinite(pausedAt);
     if (pausedByCall) activity.pausedAtMs = pausedAt;
     try {
-      await this.runAiStep(record, true);
+      return await this.runAiStep(record, mode);
     } finally {
       const resumedAt = Date.parse(this.now());
       if (pausedByCall && clock?.activity === activity &&
@@ -9100,7 +9179,7 @@ export class MultiplayerService {
 
   private async runAiStep(
     record: StoredMatch,
-    optionalLateCorpRez = false,
+    optionalLateCorpRez?: "prepare" | "apply",
   ): Promise<AiStepResult> {
     const state = record.gameState;
     if (!state || record.match.status !== "active" || state.winner || this.humanAiConnectionClosing(record))
@@ -9129,13 +9208,26 @@ export class MultiplayerService {
     let decision: AiDecision;
     let decisionInput: AiDecisionInputWithDeckCapabilities;
     if (
-      !optionalLateCorpRez && prepared &&
+      prepared &&
       prepared.stateVersion === state.stateVersion &&
-      prepared.side === side
+      prepared.side === side &&
+      (optionalLateCorpRez
+        ? prepared.lateRuntime && lateCorpCampaignWindowActions(state)
+            .some((action) => action.actionId === prepared.decision.actionId)
+        : !prepared.lateRuntime)
     ) {
       // The decision shown in the inspector is the decision applied below.
       decision = prepared.decision;
       decisionInput = structuredClone(prepared.input);
+      if (prepared.lateRuntime) {
+        restoreAiRuntimeCheckpoint(
+          decisionInput,
+          requiredCheckpointDeckSnapshotId(decisionInput),
+          prepared.lateRuntime,
+          { preserveLiveCommitment: true },
+        );
+        this.captureResidentPlanPortfolioFor(record, decisionInput);
+      }
     } else {
       this.preparedAiDecisions.delete(record.match.matchId);
       let input: AiDecisionInputWithDeckCapabilities;
@@ -9224,6 +9316,20 @@ export class MultiplayerService {
           { preserveLiveCommitment: true },
         );
         return { ok: false, code: "ai_no_action" };
+      }
+      if (optionalLateCorpRez === "prepare") {
+        const deckId = requiredCheckpointDeckSnapshotId(input);
+        this.preparedAiDecisions.set(state.matchId, {
+          stateVersion: state.stateVersion,
+          side,
+          decision,
+          input: structuredClone(input),
+          lateRuntime: exportAiRuntimeCheckpoint(input, deckId),
+        });
+        restoreAiRuntimeCheckpoint(input, deckId, optionalCheckpoint!, {
+          preserveLiveCommitment: true,
+        });
+        return { ok: true };
       }
       this.captureResidentPlanPortfolioFor(record, input);
       decisionInput = input;
@@ -9573,6 +9679,7 @@ export class MultiplayerService {
     const activeAiSide = this.aiControllableSide(record);
     return {
       ...(activeAiSide ? { activeAiSide } : {}),
+      ...(this.pendingRunnerWindow(record) ? { optionalRunnerWindow: true as const } : {}),
       canAdvanceAi: Boolean(
         record.match.status === "active" &&
         activeAiSide &&
@@ -9586,6 +9693,7 @@ export class MultiplayerService {
   private aiControllableSide(record: StoredMatch): Side | undefined {
     const state = record.gameState;
     if (!state) return undefined;
+    if (this.pendingRunnerWindow(record)) return "corp";
     const side = currentSideOffers(state).aiDecisionSide;
     return side && this.isAiSide(record, side) ? side : undefined;
   }
