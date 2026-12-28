@@ -35,8 +35,10 @@ Die Prüfung von 27 Zugenden in vier Entscheidungen ist abgeschlossen.
 Die getrennte Rechnung für mehrere Agenden lässt bei 213 zwei Wege
 gleichauf vorn liegen. Die vorgeschlagene Wechselregel würde dort
 den Direkteinbau wählen und in den drei weiteren Entscheidungen die
-Vorauswahl erhalten. Ein privater Versuch mit weiteren Stellungen ist
-vorgeschlagen. Die Gewichte und die produktive Wahl bleiben unverändert.
+Vorauswahl erhalten. Die generische Umsetzung für mehrere Agenden
+bleibt offen. [B2.1](meister-einbauzeitpunkt.md) prüfte die Finanzierung
+und isolierte eine engere Frage zum Einbauzeitpunkt. Die produktive
+Auswahl und die Gewichte bleiben unverändert.
 
 **Entscheidung nach [Schritt 10](#10--gemeinsame-entscheidung).**
 Oldboy Bot bleibt die Voreinstellung. Maestro Bot behält in Variante H seine bisherige Wahl.
@@ -189,7 +191,39 @@ dieselbe andere Agenda. Das Ergebnis belegt weder einen generellen
 Vorteil des Sparens noch einen Zwang zur Fortsetzung. Alle acht Replays,
 Ausgangsbindungen und die unmittelbaren Folgestellungen sind bestätigt.
 
-Die folgende Reihenfolge gilt für den neuen Auftrag. Die früheren
+**Korrekturen und Nachläufe (7).** Auf `a5c17788789` bestätigt die
+[Vorschau](corp-plan-contracts.md#bindung-von-schutz-und-wertungsziel)
+bei zusätzlichem ICE die schon installierte Agenda im selben Fort.
+Die 53 Befehle vor dem Abbruch von H blieben gleich. Eine Fortwahl
+beim Werten bindet jetzt das Effektziel der aktuellen LegalAction.
+In 053/326 trennt der Oldboy Bot alle sieben angebotenen Ziele und
+wählt F&E statt Archives. Seine Auswahlregeln blieben gleich. Die beiden
+zuvor erfolgreichen Vergleichspartien blieben befehlsgleich. Beide Bots
+beendeten 029 und 053 mit Kontrolllauf und Replay.
+
+Damit liegen für alle 80 Starts gültige Paare vor. Als beschreibende
+Summe aus 78 und zwei Paaren ergeben sich 22 Siege für Oldboy und
+24 für H, 259 und 244 Corp-Punkte, 487 und 481 gestohlene Punkte.
+Bei sechs Siegerwechseln gewann H viermal. Die beiden Versionen werden
+getrennt ausgewertet. Für ein belastbares Urteil zur Spielstärke
+reichen die Daten nicht.
+
+**[Planwechsel und Einbauzeitpunkt](meister-einbauzeitpunkt.md) (8–9).**
+In 051/308 und 072/185 fehlten nach einem Wechsel am Zugende je zwei
+Credits für eine vorher finanzierte ICE-Aktivierung. In 013/99 gelang
+die Auffüllung mit dem letzten Klick. Das rechtfertigt eine gemeinsame
+Prüfung der verbleibenden Möglichkeiten. Eine starre Reserve wäre zu
+streng. Der isolierte Maestro-Versuch zum Einbauzeitpunkt reproduzierte
+beide kontrollierten Wege von 045/39.
+
+**Frische Entwicklungsprobe (10).** Alle 96 Partien auf
+`01abd578b55` bestätigten ihr Replay. In 32 Dreiervergleichen gewann
+Oldboy neunmal, H und der Versuch jeweils achtmal. Der Versuch änderte
+keine Wahl und bleibt ausgeschaltet. Nächste Prüfstellen sind
+[15/159 sowie die beiden schwächsten Corp-Listen](meister-einbauzeitpunkt.md#frische-entwicklungsprobe).
+Es gibt keinen Beleg für eine allgemein stärkere Spielweise.
+
+Die zehn Aufgaben sind abgeschlossen. Die früheren
 Schritte 8 bis 10 und [B2](#befund-der-80-starts) bleiben als Befunde
 ihrer jeweiligen Messstände erhalten.
 
