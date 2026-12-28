@@ -1418,6 +1418,11 @@ Die Kartenliste bleibt bei der Ziehfolge und der privaten Wahl, während
 Die Zahl der nach Zwischenabwürfen noch auswählbaren Karten bleibt privat.
 Sie darf weder als Ergebnis noch als öffentliche Ablaufbindung erscheinen.
 
+Löst die Korp nach einem erfolgreichen Run das erneute Ziehen des Runners
+aus, trägt ihre Aktion den Ziehbeleg. Öffnet sich dabei sofort eine
+Ersatzwahl, bindet die Engine sie an diese Aktion und die bestätigte
+Ersatzquelle. Der Runner entscheidet. Der Zugriff wartet auf den Abschluss.
+
 Die bestätigte Ablage beim Ziehersatz nutzt in allen Aufrufen dieselbe
 Darstellung. Trash und Rücklage behalten ihre eigene Meldung, ohne
 die zuvor gezogenen Karten erneut als Ziehung zu zählen.

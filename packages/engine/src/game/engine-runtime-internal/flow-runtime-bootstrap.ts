@@ -1043,7 +1043,11 @@ export function configureFlowRuntimeBootstrap() {
         },
         misc: {
           drawCorpCards,
-          drawRunnerCards: runtimePorts.drawRunnerCards,
+          drawRunnerCards: (state, count, action) => {
+            const summary = runtimePorts.drawRunnerCards(state, count);
+            runtimePorts.applyRunnerDrawSummaryPayload(state, action, summary);
+            return summary;
+          },
           awardRunnerEventAgendaPoint: runtimePorts.awardRunnerEventAgendaPoint,
           activeObligationCount: runtimePorts.activeObligationCount,
           addActiveObligation: runtimePorts.addActiveObligation,

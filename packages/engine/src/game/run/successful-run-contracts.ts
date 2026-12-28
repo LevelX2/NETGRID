@@ -76,7 +76,7 @@ export type SuccessfulRunInterventionHost = {
   };
   runnerCards: {
     shuffleGripIntoStack: (purpose: RandomPurpose) => number;
-    drawCards: (amount: number) => { drawnCount: number };
+    drawCards: (amount: number, action: LegalAction) => { drawnCount: number };
   };
   runner: {
     ensureTurnFlags: () => NonNullable<GameState["runnerTurnFlags"]>;
