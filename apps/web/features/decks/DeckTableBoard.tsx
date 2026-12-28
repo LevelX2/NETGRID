@@ -25,6 +25,7 @@ import {
   DECK_TABLE_OVERLAP_STEP,
   MAX_DECK_TABLE_PILE_COUNT,
   MIN_DECK_TABLE_PILE_COUNT,
+  deckCardsFromTableLayout,
   deckTableNumericSortValue,
   deckTableSelectionKey,
   deckTableSortKeysForSide,
@@ -36,6 +37,10 @@ import {
   type DeckTablePileSortMode,
   type DeckTableSelectionEntry,
 } from "./deck-table-model";
+import {
+  sealedAvailableCopies,
+  sealedDeckQuantities,
+} from "./sealed-restbestand";
 import { DeckCardThumb } from "./DeckCardThumb";
 import { DeckCardTooltipTrigger } from "./DeckCardTooltipTrigger";
 import { useCardDisplayTextResolver } from "../cards/card-display-settings";
@@ -181,6 +186,9 @@ export function DeckTableBoard({
       pile.entries.reduce((entrySum, entry) => entrySum + entry.quantity, 0),
     0,
   );
+  const usedPoolCopies = poolOrigins
+    ? sealedDeckQuantities(deckCardsFromTableLayout(layout))
+    : undefined;
   return (
     <section className="deckTableBoardPanel">
       <div className="deckBuilderPanelHeader deckTableBoardHeader">
@@ -359,6 +367,11 @@ export function DeckTableBoard({
             readOnly={readOnly}
             poolOrigins={poolOrigins}
             copyFillTarget={copyFillTarget}
+            canCopyCard={(cardId) =>
+              !poolOrigins ||
+              !usedPoolCopies ||
+              sealedAvailableCopies(poolOrigins, usedPoolCopies, cardId) > 0
+            }
             copiesToFill={(cardId) =>
               copyFillTarget === null
                 ? 0
@@ -408,6 +421,7 @@ export function DeckTableBoard({
 
 function DeckTablePileView({
   copyFillTarget,
+  canCopyCard,
   copiesToFill,
   pile,
   showName,
@@ -434,6 +448,7 @@ function DeckTablePileView({
 }: {
   pile: DeckTablePile;
   copyFillTarget: number | null;
+  canCopyCard(cardId: CardDefinitionId): boolean;
   copiesToFill(cardId: CardDefinitionId): number;
   showName: boolean;
   cardLookup: Map<CardDefinitionId, CatalogCardSummary>;
@@ -713,6 +728,7 @@ function DeckTablePileView({
                       onClick={() =>
                         onDuplicateCard(pile.id, entry.cardId, entry.order, 1)
                       }
+                      disabled={!canCopyCard(entry.cardId)}
                     >
                       {t("copy")}
                     </button>

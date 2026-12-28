@@ -109,6 +109,7 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
     await page
       .getByRole("button", { name: "Neues Runner-Deck", exact: true })
       .click();
+    await page.getByTestId("deck-library-filter-toggle").click();
     await page
       .getByPlaceholder("Titel, Regeltext, Typ, Subtyp")
       .fill("hosting capacity");

@@ -16,6 +16,11 @@ import { useDeckFormatReports } from "./use-deck-format-reports";
 import { DeckFormatBadges } from "./DeckFormatBadges";
 import { DeckFormatReview } from "./DeckFormatReview";
 import {
+  DECK_LIBRARY_SORT_MODES,
+  deckLibraryComparator,
+  isDeckLibrarySortMode,
+} from "./deck-library-sort";
+import {
   BookOpen,
   Cable,
   Check,
@@ -93,6 +98,11 @@ import {
   type DeckLibraryFilters,
   type DeckSideFilter,
 } from "./deck-library-filters";
+import {
+  sealedAvailableCopies,
+  sealedDeckQuantities,
+  sealedLibraryCardVisible,
+} from "./sealed-restbestand";
 import { DeckValidationSummary } from "./DeckValidationSummary";
 import {
   DECK_TABLE_CARD_WIDTH_DEFAULT,
@@ -283,13 +293,18 @@ export function DeckEditorPanel({
   const displayText = useCardDisplayTextResolver();
   const {
     search: builderSearch,
+    librarySort = "group-title",
     types: builderTypeFilters,
     sets: builderSetAddons,
     rarity: builderRarityFilter,
     onlyInDeck: builderOnlyInDeck,
-    panelOpen: builderFiltersOpen,
+    openPanel,
     deckSide: deckSideFilter,
   } = filters;
+  // With Sealed the central rest badge must stay uncovered even at the smallest library image.
+  const libraryOverlapMax = sealedContext ? 34 : DECK_TABLE_LIBRARY_OVERLAP_MAX;
+  const builderOnlyAvailable =
+    sealedContext !== undefined && filters.onlyAvailable !== false;
   const changeFilters = useCallback(
     (changes: Partial<DeckLibraryFilters>) =>
       onFiltersChange((current) => ({ ...current, ...changes })),
@@ -315,8 +330,7 @@ export function DeckEditorPanel({
   );
   const [tableViewSettingsLoaded, setTableViewSettingsLoaded] = useState(false);
   const [tableControlsOpen, setTableControlsOpen] = useState(false);
-  const [tableLibraryControlsOpen, setTableLibraryControlsOpen] =
-    useState(false);
+
   const [tableSelectionMode, setTableSelectionMode] = useState(false);
   const [selectedTableCardKeys, setSelectedTableCardKeys] = useState<string[]>(
     [],
@@ -394,25 +408,39 @@ export function DeckEditorPanel({
     selectedDeck?.cards.reduce((sum, entry) => sum + entry.quantity, 0) ?? 0;
   const deckQuantities = useMemo(
     () =>
-      new Map(
-        selectedDeck?.cards.map((entry) => [entry.cardId, entry.quantity]) ??
-          [],
-      ),
-    [selectedDeck?.cards],
+      sealedContext
+        ? sealedDeckQuantities(selectedDeck?.cards ?? [])
+        : new Map(
+            selectedDeck?.cards.map((entry) => [
+              entry.cardId,
+              entry.quantity,
+            ]) ?? [],
+          ),
+    [selectedDeck?.cards, sealedContext],
+  );
+  const ownLibraryCards = useMemo(
+    () =>
+      sealedContext
+        ? playableCards.filter(
+            (card) =>
+              (sealedContext.origins[card.catalogCardId]?.quantity ?? 0) > 0,
+          )
+        : playableCards,
+    [playableCards, sealedContext],
   );
   const cardLookup = useMemo(
-    () => new Map(playableCards.map((card) => [card.catalogCardId, card])),
-    [playableCards],
+    () => new Map(ownLibraryCards.map((card) => [card.catalogCardId, card])),
+    [ownLibraryCards],
   );
   const cardSortLookup = useMemo(
     () =>
       new Map(
-        playableCards.map((card) => [
+        ownLibraryCards.map((card) => [
           card.catalogCardId,
           { ...card, title: displayText(card.catalogCardId, card.title).title },
         ]),
       ),
-    [displayText, playableCards],
+    [displayText, ownLibraryCards],
   );
   const agendaStatus = useMemo(
     () => deckAgendaStatusForEditor(selectedDeck, cardDetailsById, cardLookup),
@@ -430,8 +458,8 @@ export function DeckEditorPanel({
     [cardDetailsById, cardSortLookup, selectedDeck],
   );
   const sourceFilteredPlayableCards = useMemo(
-    () => filterCatalogCardsByProductSets(playableCards, builderSetAddons),
-    [builderSetAddons, playableCards],
+    () => filterCatalogCardsByProductSets(ownLibraryCards, builderSetAddons),
+    [builderSetAddons, ownLibraryCards],
   );
   const rarityFilteredPlayableCards = useMemo(
     () =>
@@ -442,8 +470,8 @@ export function DeckEditorPanel({
     [builderRarityFilter, sourceFilteredPlayableCards],
   );
   const builderSetCounts = useMemo(
-    () => summarizeCatalogProductSets(playableCards),
-    [playableCards],
+    () => summarizeCatalogProductSets(ownLibraryCards),
+    [ownLibraryCards],
   );
   const builderRarityCounts = useMemo(
     () => summarizeCatalogRarityFilters(sourceFilteredPlayableCards),
@@ -557,6 +585,16 @@ export function DeckEditorPanel({
   const libraryCards = useMemo(() => {
     return rarityFilteredPlayableCards
       .filter((card) => {
+        if (
+          sealedContext &&
+          !sealedLibraryCardVisible(
+            sealedContext.origins,
+            deckQuantities,
+            card.catalogCardId,
+            builderOnlyAvailable,
+          )
+        )
+          return false;
         if (builderOnlyInDeck && !deckQuantities.has(card.catalogCardId))
           return false;
         if (!catalogCardMatchesTypeFilters(card, builderTypeFilters))
@@ -564,30 +602,33 @@ export function DeckEditorPanel({
         return matchesBuilderSearch(card);
       })
       .sort(
-        (left, right) =>
-          deckBuilderCardGroup(left).localeCompare(
-            deckBuilderCardGroup(right),
-          ) ||
-          displayText(left.catalogCardId, left.title).title.localeCompare(
-            displayText(right.catalogCardId, right.title).title,
-          ),
+        deckLibraryComparator<CatalogDeckCard>(
+          librarySort,
+          deckBuilderCardGroup,
+          (card) => displayText(card.catalogCardId, card.title).title,
+          locale,
+        ),
       );
   }, [
     builderOnlyInDeck,
+    builderOnlyAvailable,
+    sealedContext,
     builderTypeFilters,
     deckBuilderCardGroup,
     deckQuantities,
     displayText,
     matchesBuilderSearch,
     rarityFilteredPlayableCards,
+    librarySort,
+    locale,
   ]);
   const searchMatchesHiddenByFilters = useMemo(
     () =>
       builderSearch.trim()
-        ? playableCards.filter(matchesBuilderSearch).length -
+        ? ownLibraryCards.filter(matchesBuilderSearch).length -
           libraryCards.length
         : 0,
-    [builderSearch, libraryCards.length, matchesBuilderSearch, playableCards],
+    [builderSearch, libraryCards.length, matchesBuilderSearch, ownLibraryCards],
   );
   const deckRows = useMemo(
     () =>
@@ -652,6 +693,12 @@ export function DeckEditorPanel({
           })),
       );
   }, [selectedTableCardKeys, tableLayout]);
+  const effectiveLibraryOverlapPercent = Math.min(
+    sealedContext
+      ? (filters.sealedLibraryOverlapPercent ?? tableLibraryOverlapPercent)
+      : tableLibraryOverlapPercent,
+    libraryOverlapMax,
+  );
   const deckTableStyle = useMemo(
     () =>
       ({
@@ -660,13 +707,13 @@ export function DeckEditorPanel({
         "--deck-table-overlap-offset": `-${Math.round(tableCardWidth * 1.4 * (tableOverlapPercent / 100))}px`,
         "--deck-table-library-card-width": `${tableLibraryCardWidth}px`,
         "--deck-table-library-columns": tableLibraryColumnCount,
-        "--deck-table-library-overlap-offset": `${6 - Math.round(tableLibraryCardWidth * 1.4 * (tableLibraryOverlapPercent / 100))}px`,
+        "--deck-table-library-overlap-offset": `${6 - Math.round(tableLibraryCardWidth * 1.4 * (effectiveLibraryOverlapPercent / 100))}px`,
       }) as CSSProperties,
     [
       tableCardWidth,
       tableLibraryCardWidth,
       tableLibraryColumnCount,
-      tableLibraryOverlapPercent,
+      effectiveLibraryOverlapPercent,
       tableLibraryWidth,
       tableOverlapPercent,
     ],
@@ -751,6 +798,18 @@ export function DeckEditorPanel({
     rememberTableViewSettings(next);
   };
   const updateTableLibraryOverlapSetting = (value: number) => {
+    if (sealedContext) {
+      changeFilters({
+        sealedLibraryOverlapPercent: normalizeSteppedNumber(
+          value,
+          DECK_TABLE_LIBRARY_OVERLAP_DEFAULT,
+          DECK_TABLE_LIBRARY_OVERLAP_MIN,
+          libraryOverlapMax,
+          DECK_TABLE_LIBRARY_OVERLAP_STEP,
+        ),
+      });
+      return;
+    }
     const next = {
       ...currentTableViewSettings(),
       libraryOverlapPercent: normalizeSteppedNumber(
@@ -1021,7 +1080,13 @@ export function DeckEditorPanel({
     pileId: string,
     targetOrder?: number,
   ) => {
-    if (!tableLayout) return;
+    if (
+      !tableLayout ||
+      (sealedContext &&
+        sealedAvailableCopies(sealedContext.origins, deckQuantities, cardId) <
+          1)
+    )
+      return;
     clearTableSelection();
     const nextLayout: DeckTableLayout = {
       ...tableLayout,
@@ -1189,7 +1254,12 @@ export function DeckEditorPanel({
   ) => {
     if (!tableLayout) return;
     const nextCopies = Math.max(0, Math.floor(copiesToAdd));
-    if (nextCopies <= 0) {
+    if (
+      nextCopies <= 0 ||
+      (sealedContext &&
+        sealedAvailableCopies(sealedContext.origins, deckQuantities, cardId) <
+          nextCopies)
+    ) {
       setTableCardMenuKey(null);
       return;
     }
@@ -1795,6 +1865,42 @@ export function DeckEditorPanel({
       ) : null}
     </section>
   );
+  const libraryViewOpen = Boolean(selectedDeck) && openPanel === "view";
+  const builderFiltersOpen = Boolean(selectedDeck) && openPanel === "filters";
+  const libraryActions = (
+    <div className="deckLibraryHeaderActions">
+      <button
+        className={`deckLibraryFilterButton ${libraryViewOpen ? "active" : ""}`}
+        type="button"
+        disabled={!selectedDeck}
+        data-testid="deck-library-view-toggle"
+        onClick={() =>
+          changeFilters({
+            openPanel: libraryViewOpen ? null : "view",
+          })
+        }
+        aria-expanded={libraryViewOpen}
+      >
+        <SlidersHorizontal size={14} />
+        {t("view")}
+      </button>
+      <button
+        className={`deckLibraryFilterButton ${builderFiltersOpen ? "active" : ""}`}
+        type="button"
+        disabled={!selectedDeck}
+        data-testid="deck-library-filter-toggle"
+        onClick={() =>
+          changeFilters({
+            openPanel: builderFiltersOpen ? null : "filters",
+          })
+        }
+        aria-expanded={builderFiltersOpen}
+      >
+        <ListFilter size={14} />
+        {t("filter")}
+      </button>
+    </div>
+  );
   return (
     <section
       className={`deckPanel panel ${sealedContext ? "sealedDeckPanel" : ""}`}
@@ -1893,196 +1999,238 @@ export function DeckEditorPanel({
                         })}
                       </p>
                     </div>
-                    <div className="deckLibraryHeaderActions">
-                      {deckEditorMode === "table" ? (
+                    {libraryActions}
+                  </div>
+                  <div
+                    className="deckLibraryOptions"
+                    role="group"
+                    aria-label={t("libraryView")}
+                    hidden={!libraryViewOpen}
+                  >
+                    <label className="deckLibrarySort">
+                      {t("librarySortLabel")}
+                      <select
+                        data-testid="deck-library-sort"
+                        value={librarySort}
+                        onChange={(event) => {
+                          const value = event.currentTarget.value;
+                          if (isDeckLibrarySortMode(value))
+                            changeFilters({ librarySort: value });
+                        }}
+                      >
+                        {DECK_LIBRARY_SORT_MODES.map((sort) => (
+                          <option value={sort} key={sort}>
+                            {t(`librarySort.${sort}`)}
+                          </option>
+                        ))}
+                      </select>
+                      {librarySort !== "group-title" ? (
+                        <small className="meta">
+                          {t("libraryCostSortHelp")}
+                        </small>
+                      ) : null}
+                    </label>
+                    {deckEditorMode === "table" ? (
+                      <div className="deckTableLibraryControls">
+                        <label>
+                          <span>{t("cardSize")}</span>
+                          <input
+                            min={DECK_TABLE_LIBRARY_CARD_WIDTH_MIN}
+                            max={DECK_TABLE_LIBRARY_CARD_WIDTH_MAX}
+                            step={DECK_TABLE_LIBRARY_CARD_WIDTH_STEP}
+                            type="range"
+                            value={tableLibraryCardWidth}
+                            onChange={(event) =>
+                              updateTableLibraryCardWidthSetting(
+                                Number(event.target.value),
+                              )
+                            }
+                          />
+                        </label>
+                        <label>
+                          <span>{t("overlap")}</span>
+                          <input
+                            min={DECK_TABLE_LIBRARY_OVERLAP_MIN}
+                            max={libraryOverlapMax}
+                            step={DECK_TABLE_LIBRARY_OVERLAP_STEP}
+                            type="range"
+                            value={effectiveLibraryOverlapPercent}
+                            onChange={(event) =>
+                              updateTableLibraryOverlapSetting(
+                                Number(event.target.value),
+                              )
+                            }
+                          />
+                        </label>
+                      </div>
+                    ) : null}
+                  </div>
+                  <div
+                    className="deckLibraryOptions"
+                    role="group"
+                    aria-label={t("filter")}
+                    hidden={!builderFiltersOpen}
+                  >
+                    <label className="deckBuilderSearch">
+                      {t("search")}
+                      <span className="deckSearchInputWrap">
+                        <input
+                          value={builderSearch}
+                          onChange={(event) =>
+                            changeFilters({ search: event.target.value })
+                          }
+                          placeholder={t("searchPlaceholder")}
+                        />
+                        {builderSearch ? (
+                          <button
+                            aria-label={t("clearSearch")}
+                            className="deckSearchClearButton"
+                            onClick={() => changeFilters({ search: "" })}
+                            type="button"
+                          >
+                            <X size={14} />
+                          </button>
+                        ) : null}
+                      </span>
+                    </label>
+                    {searchMatchesHiddenByFilters > 0 ? (
+                      <div className="deckHiddenMatches" role="status">
+                        <span>
+                          {t("hiddenByFilters", {
+                            count: searchMatchesHiddenByFilters,
+                          })}
+                        </span>
                         <button
-                          className={`deckLibraryFilterButton ${tableLibraryControlsOpen ? "active" : ""}`}
                           type="button"
                           onClick={() =>
-                            setTableLibraryControlsOpen((current) => !current)
+                            changeFilters({
+                              ...unrestrictedCardFilters(),
+                              ...(sealedContext
+                                ? { onlyAvailable: false }
+                                : {}),
+                            })
                           }
-                          aria-expanded={tableLibraryControlsOpen}
                         >
-                          <SlidersHorizontal size={14} />
-                          {t("view")}
+                          {t("resetFilters")}
                         </button>
-                      ) : null}
-                      <button
-                        className={`deckLibraryFilterButton ${builderFiltersOpen ? "active" : ""}`}
-                        type="button"
-                        onClick={() =>
-                          changeFilters({ panelOpen: !builderFiltersOpen })
-                        }
-                        aria-expanded={builderFiltersOpen}
-                      >
-                        <ListFilter size={14} />
-                        {t("filter")}
-                      </button>
-                    </div>
-                  </div>
-                  {builderFiltersOpen ? (
-                    <div className="deckBuilderTypes">
-                      <CardSetPicker
-                        selection={builderSetAddons}
-                        counts={builderSetCounts}
-                        testIdPrefix="deck-editor-card-pool"
-                        onSelectionChange={(sets) => changeFilters({ sets })}
-                      />
-                      <div
-                        className="deckSourceFilter deckRarityFilter"
-                        role="group"
-                        aria-label={t("showRarity")}
-                      >
-                        {CATALOG_RARITY_FILTERS.map((filter) => (
+                      </div>
+                    ) : null}
+                    {sealedContext ? (
+                      <div className="sealedAvailabilityControls">
+                        <label
+                          className={`deckBuilderToggle ${builderOnlyAvailable ? "checked" : ""}`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={builderOnlyAvailable}
+                            onChange={(event) =>
+                              changeFilters({
+                                onlyAvailable: event.target.checked,
+                              })
+                            }
+                            data-testid="sealed-only-available"
+                          />
+                          {sealedT("onlyAvailableCards")}
+                        </label>
+                        <small className="sealedRemainingLegend">
+                          {sealedT("availableQuantityLegend")}
+                        </small>
+                      </div>
+                    ) : null}
+                    {builderFiltersOpen ? (
+                      <div className="deckBuilderTypes">
+                        <CardSetPicker
+                          selection={builderSetAddons}
+                          counts={builderSetCounts}
+                          testIdPrefix="deck-editor-card-pool"
+                          onSelectionChange={(sets) => changeFilters({ sets })}
+                        />
+                        <div
+                          className="deckSourceFilter deckRarityFilter"
+                          role="group"
+                          aria-label={t("showRarity")}
+                        >
+                          {CATALOG_RARITY_FILTERS.map((filter) => (
+                            <button
+                              className={
+                                builderRarityFilter === filter.key
+                                  ? "active"
+                                  : ""
+                              }
+                              disabled={builderRarityCounts[filter.key] === 0}
+                              key={filter.key}
+                              onClick={() =>
+                                changeFilters({ rarity: filter.key })
+                              }
+                              type="button"
+                              aria-pressed={builderRarityFilter === filter.key}
+                            >
+                              <span>{t(`rarityFilter.${filter.key}`)}</span>
+                              <small>{builderRarityCounts[filter.key]}</small>
+                            </button>
+                          ))}
+                        </div>
+                        <label
+                          className={`deckBuilderToggle ${builderOnlyInDeck ? "checked" : ""}`}
+                        >
+                          <input
+                            checked={builderOnlyInDeck}
+                            onChange={(event) =>
+                              changeFilters({
+                                onlyInDeck: event.target.checked,
+                              })
+                            }
+                            type="checkbox"
+                          />
+                          {t("onlyInDeck")}
+                        </label>
+                        <div className="deckBuilderTypeActions">
                           <button
-                            className={
-                              builderRarityFilter === filter.key ? "active" : ""
-                            }
-                            disabled={builderRarityCounts[filter.key] === 0}
-                            key={filter.key}
-                            onClick={() =>
-                              changeFilters({ rarity: filter.key })
-                            }
                             type="button"
-                            aria-pressed={builderRarityFilter === filter.key}
+                            onClick={() => setVisibleBuilderTypes(true)}
                           >
-                            <span>{t(`rarityFilter.${filter.key}`)}</span>
-                            <small>{builderRarityCounts[filter.key]}</small>
+                            {t("allTypes")}
                           </button>
+                          <button
+                            type="button"
+                            onClick={() => setVisibleBuilderTypes(false)}
+                          >
+                            {t("noTypes")}
+                          </button>
+                        </div>
+                        {visibleTypeFilterGroups.map((group) => (
+                          <div
+                            className={`typeFilterGroup ${group.side}`}
+                            key={group.side}
+                          >
+                            <div className="typeFilterGrid">
+                              {group.filters.map((type) => (
+                                <label
+                                  className={`typeToggle ${group.side} ${builderTypeFilters[type] ? "checked" : ""}`}
+                                  key={type}
+                                >
+                                  <input
+                                    checked={builderTypeFilters[type]}
+                                    onChange={(event) =>
+                                      changeFilters({
+                                        types: {
+                                          ...builderTypeFilters,
+                                          [type]: event.target.checked,
+                                        },
+                                      })
+                                    }
+                                    type="checkbox"
+                                  />
+                                  <span>{classification(`type.${type}`)}</span>
+                                  <small>{builderTypeCounts[type] ?? 0}</small>
+                                </label>
+                              ))}
+                            </div>
+                          </div>
                         ))}
                       </div>
-                      <label
-                        className={`deckBuilderToggle ${builderOnlyInDeck ? "checked" : ""}`}
-                      >
-                        <input
-                          checked={builderOnlyInDeck}
-                          onChange={(event) =>
-                            changeFilters({ onlyInDeck: event.target.checked })
-                          }
-                          type="checkbox"
-                        />
-                        {t("onlyInDeck")}
-                      </label>
-                      <div className="deckBuilderTypeActions">
-                        <button
-                          type="button"
-                          onClick={() => setVisibleBuilderTypes(true)}
-                        >
-                          {t("allTypes")}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setVisibleBuilderTypes(false)}
-                        >
-                          {t("noTypes")}
-                        </button>
-                      </div>
-                      {visibleTypeFilterGroups.map((group) => (
-                        <div
-                          className={`typeFilterGroup ${group.side}`}
-                          key={group.side}
-                        >
-                          <div className="typeFilterGrid">
-                            {group.filters.map((type) => (
-                              <label
-                                className={`typeToggle ${group.side} ${builderTypeFilters[type] ? "checked" : ""}`}
-                                key={type}
-                              >
-                                <input
-                                  checked={builderTypeFilters[type]}
-                                  onChange={(event) =>
-                                    changeFilters({
-                                      types: {
-                                        ...builderTypeFilters,
-                                        [type]: event.target.checked,
-                                      },
-                                    })
-                                  }
-                                  type="checkbox"
-                                />
-                                <span>{classification(`type.${type}`)}</span>
-                                <small>{builderTypeCounts[type] ?? 0}</small>
-                              </label>
-                            ))}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  ) : null}
-                  <label className="deckBuilderSearch">
-                    {t("search")}
-                    <span className="deckSearchInputWrap">
-                      <input
-                        value={builderSearch}
-                        onChange={(event) =>
-                          changeFilters({ search: event.target.value })
-                        }
-                        placeholder={t("searchPlaceholder")}
-                      />
-                      {builderSearch ? (
-                        <button
-                          aria-label={t("clearSearch")}
-                          className="deckSearchClearButton"
-                          onClick={() => changeFilters({ search: "" })}
-                          type="button"
-                        >
-                          <X size={14} />
-                        </button>
-                      ) : null}
-                    </span>
-                  </label>
-                  {searchMatchesHiddenByFilters > 0 ? (
-                    <div className="deckHiddenMatches" role="status">
-                      <span>
-                        {t("hiddenByFilters", {
-                          count: searchMatchesHiddenByFilters,
-                        })}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => changeFilters(unrestrictedCardFilters())}
-                      >
-                        {t("resetFilters")}
-                      </button>
-                    </div>
-                  ) : null}
-                  {deckEditorMode === "table" && tableLibraryControlsOpen ? (
-                    <div
-                      className="deckTableLibraryControls"
-                      aria-label={t("libraryView")}
-                    >
-                      <label>
-                        <span>{t("cardSize")}</span>
-                        <input
-                          min={DECK_TABLE_LIBRARY_CARD_WIDTH_MIN}
-                          max={DECK_TABLE_LIBRARY_CARD_WIDTH_MAX}
-                          step={DECK_TABLE_LIBRARY_CARD_WIDTH_STEP}
-                          type="range"
-                          value={tableLibraryCardWidth}
-                          onChange={(event) =>
-                            updateTableLibraryCardWidthSetting(
-                              Number(event.target.value),
-                            )
-                          }
-                        />
-                      </label>
-                      <label>
-                        <span>{t("overlap")}</span>
-                        <input
-                          min={DECK_TABLE_LIBRARY_OVERLAP_MIN}
-                          max={DECK_TABLE_LIBRARY_OVERLAP_MAX}
-                          step={DECK_TABLE_LIBRARY_OVERLAP_STEP}
-                          type="range"
-                          value={tableLibraryOverlapPercent}
-                          onChange={(event) =>
-                            updateTableLibraryOverlapSetting(
-                              Number(event.target.value),
-                            )
-                          }
-                        />
-                      </label>
-                    </div>
-                  ) : null}
+                    ) : null}
+                  </div>
                   <div
                     className="deckLibraryList"
                     aria-busy={catalogStatus === "loading"}
@@ -2109,11 +2257,7 @@ export function DeckEditorPanel({
                           }
                           readOnly={
                             standardPreviewActive ||
-                            Boolean(sealedContext?.readOnly) ||
-                            (sealedContext !== undefined &&
-                              (deckQuantities.get(card.catalogCardId) ?? 0) >=
-                                (sealedContext.origins[card.catalogCardId]
-                                  ?.quantity ?? 0))
+                            Boolean(sealedContext?.readOnly)
                           }
                           stackIndex={index + 1}
                           onSelect={() => setPreviewCardId(card.catalogCardId)}
@@ -2620,19 +2764,8 @@ export function DeckEditorPanel({
               >
                 <div className="deckBuilderPanelHeader">
                   <h3>{t("cardLibrary")}</h3>
-                  <button
-                    className="button deckLibraryFilterButton"
-                    type="button"
-                    disabled
-                  >
-                    <ListFilter size={15} />
-                    {t("filter")}
-                  </button>
+                  {libraryActions}
                 </div>
-                <label>
-                  {t("search")}
-                  <input placeholder={t("searchPlaceholder")} disabled />
-                </label>
                 <p className="meta">{t("selectDeckForLibrary")}</p>
                 <div className="deckPlaceholderRows" aria-hidden="true">
                   <div />

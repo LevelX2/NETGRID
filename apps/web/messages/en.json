@@ -2359,6 +2359,13 @@
       },
       "selectPreviewCard": "Select a card to preview.",
       "cardLibrary": "Card library",
+      "librarySortLabel": "Sort library",
+      "librarySort": {
+        "group-title": "Type and name (default)",
+        "cost-asc": "Cost: low to high",
+        "cost-desc": "Cost: high to low"
+      },
+      "libraryCostSortHelp": "Printed base cost; variable or missing values last. For agendas: required advancement.",
       "librarySummary": "{visible} of {total} visible valid {side} cards",
       "view": "View",
       "filter": "Filter",
@@ -5729,6 +5736,9 @@
     "registerDeck": "Register fixed deck",
     "discardChanges": "Discard changes",
     "copyName": "{name} (copy)",
+    "availableQuantity": "{count} of {total} still available",
+    "availableQuantityLegend": "Quantity: still available out of total",
+    "onlyAvailableCards": "Available cards only",
     "ownQuantity": "{count} of {total}",
     "ownOrigin": "Origin: Booster {booster}, Vital {vital}",
     "statusLabel": "Current Sealed preparation",

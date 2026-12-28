@@ -50,6 +50,7 @@ test("card library follows arrow and boundary keys, including filtered results",
   await expectSelected(page, cards.first());
   await expect(page.locator(".deckListCard")).toHaveCount(0);
 
+  await page.getByTestId("deck-library-filter-toggle").click();
   const search = page.getByPlaceholder("Titel, Regeltext, Typ, Subtyp");
   await search.fill("virus");
   await expect.poll(() => cards.count()).toBeLessThan(allCount);

@@ -55,7 +55,7 @@ async function openDeckCard(
   await page
     .getByRole("button", { name: "Neues Runner-Deck", exact: true })
     .click();
-  await page.locator(".deckLibraryFilterButton").click();
+  await page.getByTestId("deck-library-filter-toggle").click();
   await page.getByTestId("deck-editor-card-pool-maintenance-window").check();
   await page
     .getByPlaceholder("Titel, Regeltext, Typ, Subtyp")
