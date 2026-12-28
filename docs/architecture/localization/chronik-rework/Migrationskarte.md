@@ -1368,6 +1368,20 @@ verwenden aktuelle Belege. Neue Gegenfälle stehen in
 `chronicle-card-references.test.tsx`. Dies schließt den Choice-Rückbau,
 nicht die übrigen Fachfamilien oder die spätere Gesamtabnahme.
 
+- **12.9c.6a** · Vor dem verbliebenen primären Ereigniseinstieg werden die
+gemeinsamen Fakten vervollständigt. Bezahlte Runner-Trace-Markerentfernung
+erhält ihre Markerart aus dem bestehenden Counter-Owner und ihre tatsächlich
+bezahlten Credits aus dem gemeinsamen `paidCredits`-Beleg. Der
+Ausführungsowner veröffentlicht ihn erst nach der Zahlung; Angebotskosten
+und Nettoänderungen des Pools dienen nicht als Ersatzbeleg.
+Zeitablauf und Agenda-Raub bleiben kritisch, der Spielstart bleibt in
+der Systemvorbereitung. `chronicle-entry-facts.test.ts` prüft DE/EN/FR
+für beide Spielseiten und Beobachter, ausdrückliche Nullzahlung,
+fehlenden Zahlungsbeleg trotz Angebotswert, verschiedene Markerarten
+sowie native Data-Raven-/Doppelganger-Aktionen durch Sichtprojektion,
+JSON-Transport, Replay und Hash. Dies bereitet den Rückbau vor; der
+verbleibende deutsche Ereigniseinstieg wird erst in 12.9c.6b umgeschaltet.
+
 ## Zuordnung der aufgelösten Effekte
 
 Der Ereignisbau vergibt lokale Nummern vor dem Sichtfilter. `chronicleEffectVisibility` unterscheidet öffentlich, eigene Seite und redigiert. Die Tabelle ordnet den gesamten Typ `ResolvedGameEffectKind` den Proben oben zu. Die Dateinamen nennen Einstiegspunkte unter `packages/engine/src`. Nicht jede Karte erzeugt eine eigene Effektzeile. Der Leser kann einen Beleg an eine bestehende Handlung binden.

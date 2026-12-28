@@ -423,6 +423,7 @@ function resolveRemoveRunnerTraceCounter(
     ...(legalAction.payload ?? {}),
     sourceDefinitionId: counterEffect.sourceDefinitionId,
     counterType: counterEffect.counterType,
+    paidCredits: cost,
     removedCounterAmount: 1,
     remainingCounters: countersAfter,
     runnerCreditsAfter: state.runner.credits,

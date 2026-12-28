@@ -254,6 +254,7 @@ describe("counter utility trigger execution", () => {
       counterType: "trace_tag_counter",
       removedCounterAmount: 1,
       remainingCounters: 0,
+      paidCredits: 2,
       runnerCreditsAfter: 3,
     });
     expect(action.counterMutations).toEqual([

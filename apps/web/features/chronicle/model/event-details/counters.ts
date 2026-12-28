@@ -1,3 +1,4 @@
+import { counterTitle } from "../counter-detail";
 import type { EventDetailContext } from "../event-detail-context";
 import { type ChronicleDetail } from "../detail-types";
 
@@ -48,6 +49,7 @@ export function storedAndVirusCountersDetail(
 ): ChronicleDetail | undefined {
   const {
     context,
+    t,
     server,
     ability,
     n,
@@ -92,11 +94,17 @@ export function storedAndVirusCountersDetail(
           ? detail("muRequired")
           : undefined,
     );
-  if (ability === "remove_runner_trace_counter")
-    return say("traceCounterRemoved", {
-      amount: known(n("removedCounterAmount")),
-      remaining: known(n("remainingCounters")),
-    });
+  if (ability === "remove_runner_trace_counter") {
+    const paid = n("paidCredits");
+    return {
+      ...say("traceCounterRemoved", {
+        amount: known(n("removedCounterAmount")),
+        counter: counterTitle(s("counterType"), t, n("removedCounterAmount")),
+        remaining: known(n("remainingCounters")),
+      }, paid === undefined ? undefined : t("effect.creditsPaidChip", { amount: paid })),
+      importance: "important",
+    };
+  }
   if (ability === "pox_counter")
     return say(
       "virusTarget",

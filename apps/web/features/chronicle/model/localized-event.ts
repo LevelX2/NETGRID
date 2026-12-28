@@ -979,7 +979,8 @@ export function formatSemanticChronicleEvent(
   const visibility: ChronicleVisibility =
     actionType === "resolve_choice" && payload.discardResolved === true && actor === "corp"
       ? "redacted"
-      : actionType === "resolve_choice" && payload.setupStep === "mulligan"
+      : actionType === "game_created" ||
+          (actionType === "resolve_choice" && payload.setupStep === "mulligan")
       ? "system"
       : publiclyIdentifiedCardResult ||
           isCriticalPath ||
@@ -1074,7 +1075,9 @@ export function formatSemanticChronicleEvent(
     id: String(event.eventId),
     category,
     importance:
-      category === "danger" ||
+      actionType === "time_expired" || actionType === "steal_agenda"
+        ? "critical"
+        : category === "danger" ||
       category === "agenda" ||
       publicStackToGripReveal ||
       temporaryEncounterChosen
@@ -1090,6 +1093,7 @@ export function formatSemanticChronicleEvent(
       ...(actor ? [translate(`side.${actor}`)] : []),
       translate(`category.${category}`),
       ...(actionType === "mandatory_draw" && turnNumber ? [groupLabel] : []),
+      ...(actionType === "time_expired" ? [translate("event.playerClockChip")] : []),
       ...detailChips,
     ],
     ...visibleCardFields(visibility, {
