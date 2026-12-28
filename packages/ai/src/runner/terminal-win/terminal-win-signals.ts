@@ -5,8 +5,8 @@ import { currentRunnerLicenseRdDeckPressure } from "../../actions/runner-license
 import type { AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import { runnerImmediateAgendaPointGain } from "../../actions/runner-agenda-point-effect";
-import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
-import { isStandardEndTurnCandidate } from "../../plans/plan-early-end-turn";
+import { currentLegalActionsById } from "../../actions/current-legal-action";
+import { isCurrentStandardEndTurn } from "../../plans/plan-early-end-turn";
 import type { RunnerTerminalWinSignal } from "./terminal-win-types";
 
 export function runnerImmediateAgendaPointTerminalWinSignals(
@@ -40,20 +40,12 @@ export function runnerTerminalWinSignals(
   candidates: readonly ActionSemanticCandidate[],
   immediateAgendaPointTerminalWins: readonly RunnerTerminalWinSignal[],
 ): RunnerTerminalWinSignal[] {
-  const endTurn =
-    runnerCanForceEmptyCorpDraw(input)
-      ? input.legalActions.find(
-          (action) =>
-            actionMatchesCurrentDecision(input, action) &&
-            action.type === "end_turn" &&
-            action.source === "game_rule" &&
-            candidates.some(
-              (candidate) =>
-                candidate.actionId === action.actionId &&
-                isStandardEndTurnCandidate(candidate),
-            ),
-        )
-      : undefined;
+  const actions = currentLegalActionsById(input);
+  const endTurn = runnerCanForceEmptyCorpDraw(input)
+    ? candidates.find((candidate) =>
+        isCurrentStandardEndTurn(input, candidate, actions.get(candidate.actionId)),
+      )
+    : undefined;
   return [
     ...(endTurn
       ? [
@@ -67,9 +59,7 @@ export function runnerTerminalWinSignals(
         ]
       : []),
     ...candidates.flatMap((candidate) => {
-      const action = input.legalActions.find(
-        (a) => a.actionId === candidate.actionId,
-      );
+      const action = actions.get(candidate.actionId);
       const quote = currentRunnerLicenseRdDeckPressure(input, action);
       return quote
         ? [
@@ -84,9 +74,7 @@ export function runnerTerminalWinSignals(
         : [];
     }),
     ...candidates.flatMap((candidate) => {
-      const action = input.legalActions.find(
-        (a) => a.actionId === candidate.actionId,
-      );
+      const action = actions.get(candidate.actionId);
       const q = currentRunnerLicenseEncounterVictory(input, action);
       return q
         ? [

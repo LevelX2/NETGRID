@@ -1,4 +1,3 @@
-import { actionMatchesCurrentDecision } from "../actions/current-legal-action";
 import type { Side } from "@netgrid/shared";
 import type { PlanAssessment, PriorityClaim } from "./plan-assessment";
 import type { PlanInstance, PlanProposal } from "./plan-kernel-types";
@@ -8,7 +7,7 @@ import type {
   PlanSchedulerContext,
 } from "./plan-scheduler";
 import {
-  isStandardEndTurnCandidate,
+  isCurrentStandardEndTurn,
   unresolvedVoluntaryActionIds,
 } from "./plan-early-end-turn";
 
@@ -98,17 +97,8 @@ function admissibleCompletionCandidates(
   const actionsById = new Map(
     context.input.legalActions.map((action) => [action.actionId, action]),
   );
-  const standardOffers = actionCandidates.filter(
-    (candidate) =>
-      isStandardEndTurnCandidate(candidate) &&
-      candidate.actorSide === context.input.side &&
-      candidate.stateVersion === stateVersion &&
-      actionMatchesCurrentDecision(
-        context.input,
-        actionsById.get(candidate.actionId),
-      ) &&
-      actionsById.get(candidate.actionId)?.type === "end_turn" &&
-      actionsById.get(candidate.actionId)?.source === "game_rule",
+  const standardOffers = actionCandidates.filter((candidate) =>
+    isCurrentStandardEndTurn(context.input, candidate, actionsById.get(candidate.actionId)),
   );
   const candidates =
     standardOffers.length > 0 &&

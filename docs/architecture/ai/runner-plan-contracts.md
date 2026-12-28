@@ -8046,6 +8046,15 @@ Bisherige Nachweise sind das sichtbar leere gegnerische Deck mit möglichem
 EndTurn, die beiden Lizenzfälle (letzte F&E-Karte und Begegnungssieg)
 und die legale sofortige Konversion bis zur Agenda-Siegschwelle.
 
+Bei einem unmittelbar siegbringenden Agendapunkt endet die Projektion
+mit der Aktion. Eine nachfolgende Handbereinigung entfällt. Der Sieg
+über einen leeren Stapel erfordert dagegen noch den Pflichtzug der
+Corporation. Der Ausführer prüft bei jedem Aufruf dieselbe aktuelle
+Regelaktion wie der normale Zugabschluss. Die Zugplanung bewertet
+belegte terminale Ziele auch für Run-Owner als `terminal_outcome`.
+Ob bereits der erste Schritt das Spiel beendet, wird getrennt davon
+über `endsGame` bestimmt.
+
 Der Modus `runner_immediate_bad_publicity` bindet genau eine aktuell aus
 der Hand spielbare Vorbereitung mit festen Kosten, direkter öffentlicher
 Publicity und anschließendem unverhinderbarem Hirnschaden. Die Engine

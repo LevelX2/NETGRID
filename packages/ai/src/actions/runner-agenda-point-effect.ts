@@ -1,6 +1,6 @@
 import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
 import type { AiDecisionInput } from "@netgrid/shared";
-import { actionMatchesCurrentDecision } from "./current-legal-action";
+import { currentLegalActionsById } from "./current-legal-action";
 import { PlanResolutionFailure } from "../plans/plan-resolution-failure";
 
 export function runnerImmediateAgendaPointGain(
@@ -25,12 +25,9 @@ export function runnerImmediateAgendaPointGain(
       entry.amount > 0,
   );
   if (!effect) return undefined;
-  const action = input.legalActions.find(
-    (entry) => entry.actionId === candidate.actionId,
-  );
+  const action = currentLegalActionsById(input).get(candidate.actionId);
   const currentSource =
-    actionMatchesCurrentDecision(input, action) &&
-    action.type === "play_event" &&
+    action?.type === "play_event" &&
     typeof candidate.sourceCardInstanceId === "string" &&
     action.source === candidate.sourceCardInstanceId;
   const conditional = candidate.conditions.some(

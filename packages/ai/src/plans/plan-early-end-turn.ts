@@ -1,4 +1,5 @@
-import type { AiDecisionInput } from "@netgrid/shared";
+import { actionMatchesCurrentDecision } from "../actions/current-legal-action";
+import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
 import type { PlanModuleId } from "./plan-kernel-types";
 import { PlanResolutionFailure } from "./plan-resolution-failure";
@@ -18,6 +19,23 @@ export function isStandardEndTurnCandidate(
     candidate.actionType === "end_turn" &&
     candidate.semanticActionType === "turn_flow.end_turn" &&
     candidate.sourceKind === "game_rule"
+  );
+}
+
+/** Shared binding for ordinary completion and a proven early deck-out. */
+export function isCurrentStandardEndTurn(
+  input: AiDecisionInput,
+  candidate: ActionSemanticCandidate,
+  action: LegalAction | undefined,
+): boolean {
+  return (
+    isStandardEndTurnCandidate(candidate) &&
+    candidate.actorSide === input.side &&
+    candidate.stateVersion === input.playerView.stateVersion &&
+    actionMatchesCurrentDecision(input, action) &&
+    action.actionId === candidate.actionId &&
+    action.type === "end_turn" &&
+    action.source === "game_rule"
   );
 }
 

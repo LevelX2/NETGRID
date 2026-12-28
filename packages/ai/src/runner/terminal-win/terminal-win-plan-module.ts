@@ -2,7 +2,8 @@ import { matchesPublicityProof } from "./terminal-win-publicity";
 import { runnerCanForceEmptyCorpDraw } from "./terminal-win-mandatory-draw";
 import { currentRunnerLicenseEncounterVictory } from "../../actions/runner-license-encounter-break-facts";
 import { currentRunnerLicenseRdDeckPressure } from "../../actions/runner-license-rd-deck-pressure-facts";
-import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
+import { isCurrentStandardEndTurn } from "../../plans/plan-early-end-turn";
+import { currentLegalActionsById } from "../../actions/current-legal-action";
 import { runnerImmediateAgendaPointGain } from "../../actions/runner-agenda-point-effect";
 import type {
   PlanModule,
@@ -55,12 +56,15 @@ export function createRunnerTerminalWinModule(): PlanModule {
       const current = instance.moduleState as TerminalWinState;
       const publicity =
         current.signal.terminalCondition === "runner_immediate_bad_publicity";
+      const immediate =
+        publicity ||
+        current.signal.terminalCondition === "runner_immediate_agenda_point";
       const forcesCorpMandatoryDraw =
         current.signal.terminalCondition === "corp_empty_rd_mandatory_draw";
       return {
         step: {
           stepId: `${instance.instanceId}:force_terminal`,
-          ...(publicity ? { endsGame: true } : {}),
+          ...(immediate ? { endsGame: true } : {}),
           capability: {
             capabilityId: forcesCorpMandatoryDraw
               ? "force_corp_mandatory_draw_deckout"
@@ -105,18 +109,13 @@ function terminalWinCandidates(
 ): PlanMaterialization["candidates"] {
   const exactActionIds = new Set(signal.actionIds);
   if (context.input.side !== "runner" || exactActionIds.size === 0) return [];
-  const actionsById = new Map(
-    context.input.legalActions.map((action) => [action.actionId, action]),
-  );
+  const actionsById = currentLegalActionsById(context.input);
   return context.actionCandidates
     .filter((candidate) => {
       if (
         !signal.semanticActionTypes.includes(candidate.semanticActionType) ||
         !exactActionIds.has(candidate.actionId) ||
-        !actionMatchesCurrentDecision(
-          context.input,
-          actionsById.get(candidate.actionId),
-        )
+        !actionsById.has(candidate.actionId)
       )
         return false;
       if (signal.terminalCondition === "runner_immediate_bad_publicity")
@@ -124,8 +123,11 @@ function terminalWinCandidates(
       if (signal.terminalCondition === "corp_empty_rd_mandatory_draw") {
         return (
           runnerCanForceEmptyCorpDraw(context.input) &&
-          candidate.actionType === "end_turn" &&
-          candidate.sourceKind === "game_rule"
+          isCurrentStandardEndTurn(
+            context.input,
+            candidate,
+            actionsById.get(candidate.actionId),
+          )
         );
       }
       if (signal.terminalCondition === "licensed_encounter_victory")
