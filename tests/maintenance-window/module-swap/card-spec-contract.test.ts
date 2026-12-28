@@ -15,10 +15,13 @@ it("is the unchanged bilingual zero-cost Uncommon event in normal Maintenance Wi
     kind: "fixed",
     credits: 0,
   });
-  expect(cardSpec.printings[0]).toMatchObject({
-    rarity: "uncommon",
-    setId: "maintenance-window",
-  });
+  expect(cardSpec.printings).toContainEqual(
+    expect.objectContaining({
+      printingId: "mw_r29_module_swap",
+      rarity: "uncommon",
+      setId: "maintenance-window",
+    }),
+  );
   expect(
     engineCardByDefinitionId(653)?.engine.runnerEventTargetedEffect?.kind,
   ).toBe("return_installed_program_then_install_grip_program");

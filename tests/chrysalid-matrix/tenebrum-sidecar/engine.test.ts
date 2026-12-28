@@ -24,14 +24,20 @@ import {
   tagPacket,
 } from "./fixture";
 
+function buyThroughOption(
+  state: ReturnType<typeof tagPacket>["state"],
+  amount: number,
+) {
+  return state.pendingChoice!.options.find((o) => o.value === amount)!.id;
+}
+
 it("charges 1 printed credit per unavoided tag, never removing existing tags", () => {
   const f = tagPacket(2); // 1 Datapool credit, leaving exactly 1 for the two-tag packet.
   expect(f.state.pendingChoice?.source).toBe(AUTOMATIC_TAG_AVOIDANCE_CHOICE);
   expect(
-    f.state.pendingChoice?.options.map((o) => [
-      o.value,
-      o.metadata?.creditCost,
-    ]),
+    f.state.pendingChoice?.options
+      .map((o) => [o.value, o.metadata?.creditCost])
+      .sort((a, b) => Number(a[0]) - Number(b[0])),
   ).toEqual([
     [0, 0],
     [1, 1],
@@ -51,10 +57,10 @@ it("charges 1 printed credit per unavoided tag, never removing existing tags", (
     }).ok,
   ).toBe(false);
   expect(hashState(f.state)).toBe(hash);
-  const one = choose(f.state, "buy_through_1");
+  const one = choose(f.state, buyThroughOption(f.state, 1));
   expect(one.corp.credits).toBe(0);
   expect(one.runner.tags).toBe(2);
-  const declined = choose(f.state, "buy_through_0");
+  const declined = choose(f.state, buyThroughOption(f.state, 0));
   expect(declined.corp.credits).toBe(1);
   expect(declined.runner.tags).toBe(1);
   assertReplay(f.initial, one);
@@ -68,10 +74,10 @@ it("charges 1 printed credit per unavoided tag, never removing existing tags", (
 
 it("does not consume independent avoidance except on a paid-through residual", () => {
   const f = tagPacket(2, true);
-  const deny = choose(f.state, "buy_through_0");
+  const deny = choose(f.state, buyThroughOption(f.state, 0));
   expect(deny.runner.tags).toBe(1);
   expect(deny.runnerTagAvoidanceCredits).toBe(1);
-  const paid = choose(f.state, "buy_through_1");
+  const paid = choose(f.state, buyThroughOption(f.state, 1));
   expect(paid.runner.tags).toBe(1);
   expect(paid.runnerTagAvoidanceCredits).toBe(0);
   expect(paid.corp.credits).toBe(0);

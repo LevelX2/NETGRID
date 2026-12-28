@@ -5,15 +5,17 @@ it("advances only an eligible same-Fort card after accepting payment, then resum
   const f = perpetual();
   const opened = start(f.s);
   expect(opened.activeSide).toBe("corp");
-  expect(opened.pendingChoice?.options.map((o) => o.id)).toEqual([
-    "decline",
-    f.target,
-  ]);
+  expect(opened.pendingChoice?.options.map((o) => o.value).sort()).toEqual(
+    ["decline", f.target].sort(),
+  );
   expect(opened.corp.credits).toBe(f.s.corp.credits);
   expect(
     getPlayerView(opened, "runner").pendingChoice?.options ?? [],
   ).toHaveLength(0);
-  const after = resolve(opened, f.target);
+  const selected = opened.pendingChoice!.options.find(
+    (o) => o.value === f.target,
+  )!;
+  const after = resolve(opened, selected.id);
   expect(after.corp.credits).toBe(opened.corp.credits - 1);
   expect(after.cardInstances[f.target]!.advancementCounters).toBe(1);
   expect(after.cardInstances[f.wrong]!.advancementCounters).toBe(0);

@@ -156,8 +156,9 @@ it("requires a real successful HQ run in the current turn and inspects every sto
   const done = choose(opened, "done");
   const privateEvent = getPlayerView(done, "runner").publicEvents.at(-1)!;
   const otherEvent = getPlayerView(done, "corp").publicEvents.at(-1)!;
-  expect(privateEvent.publicPayload.knownHqDefinitionIds).toEqual(
-    won.corp.hq.map((id) => won.cardInstances[id]!.definitionId),
+  const knownHq = privateEvent.publicPayload.knownHqDefinitionIds;
+  expect(Array.isArray(knownHq) ? knownHq.slice().sort() : knownHq).toEqual(
+    won.corp.hq.map((id) => won.cardInstances[id]!.definitionId).sort(),
   );
   expect(otherEvent.publicPayload.knownHqDefinitionIds).toBeUndefined();
   expect(JSON.stringify(otherEvent.publicPayload)).not.toContain(

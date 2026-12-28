@@ -3,6 +3,7 @@ import {
   onrV1Game,
 } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { expect, it } from "vitest";
+import type { GameState } from "../../../packages/shared/src/index";
 import {
   applyAction,
   getLegalActions,
@@ -31,6 +32,20 @@ import {
   PROTECTOR,
 } from "./fixture";
 
+function protectionOption(
+  state: GameState,
+  source: string,
+  target: string,
+  kind: "rez_installed_ice_protector" | "prevent_installed_ice_trash",
+) {
+  return state.pendingChoice!.options.find(
+    (o) =>
+      o.metadata?.optionKind === kind &&
+      o.metadata?.sourceCardInstanceId === source &&
+      o.metadata?.targetCardInstanceId === target,
+  )!.id;
+}
+
 it("rests unrezzed until a real attempt, may rez for zero, protects the exact still-installed ICE for three credits", () => {
   const f = protectionPosition();
   let state = attempt(f);
@@ -48,10 +63,16 @@ it("rests unrezzed until a real attempt, may rez for zero, protects the exact st
     },
   });
   expect(premature.ok).toBe(false);
-  state = choose(state, `rez:${f.source}`);
+  state = choose(
+    state,
+    protectionOption(state, f.source, f.target, "rez_installed_ice_protector"),
+  );
   expect(state.corp.credits).toBe(3);
   expect(state.cardInstances[f.source]!.rezzed).toBe(true);
-  state = choose(state, `prevent:${f.source}`);
+  state = choose(
+    state,
+    protectionOption(state, f.source, f.target, "prevent_installed_ice_trash"),
+  );
   expect(state.pendingChoice).toBeUndefined();
   expect(state.corp.credits).toBe(0);
   expect(state.corp.servers.find((s) => s.id === "hq")?.ice).toContain(
@@ -64,7 +85,11 @@ it("rests unrezzed until a real attempt, may rez for zero, protects the exact st
 
 it("denies prevention one credit short even after legal free rez; a declined rezzed window applies actual trash", () => {
   let f = protectionPosition(2);
-  let state = choose(attempt(f), `rez:${f.source}`);
+  let state = attempt(f);
+  state = choose(
+    state,
+    protectionOption(state, f.source, f.target, "rez_installed_ice_protector"),
+  );
   expect(state.corp.credits).toBe(2);
   expect(state.pendingChoice).toBeUndefined();
   expect(state.corp.archives).toContain(f.target);
@@ -160,7 +185,15 @@ it("treats each ICE in a real Remote Detonator as its own attempt, then resumes 
   expect(pending.pendingChoice?.installedIceTrashAttempt?.targetId).toBe(
     f.target,
   );
-  const protectedFirst = choose(pending, `prevent:${f.source}`);
+  const protectedFirst = choose(
+    pending,
+    protectionOption(
+      pending,
+      f.source,
+      f.target,
+      "prevent_installed_ice_trash",
+    ),
+  );
   expect(protectedFirst.pendingChoice).toBeUndefined();
   expect(protectedFirst.runner.tags).toBe(tags + 3);
   expect(protectedFirst.corp.credits).toBe(0);
@@ -236,11 +269,15 @@ it("may rez during an actual Dr. Dreff temporary ICE trash but cannot protect th
     temporary: true,
     targetId: ice,
   });
-  expect(state.pendingChoice?.options.map((o) => o.id)).toEqual([
-    `rez:${source}`,
-    "decline",
-  ]);
-  state = choose(state, `rez:${source}`);
+  expect(
+    state.pendingChoice?.options
+      .map((o) => o.metadata?.optionKind ?? o.value)
+      .sort(),
+  ).toEqual(["decline", "rez_installed_ice_protector"]);
+  state = choose(
+    state,
+    protectionOption(state, source, ice, "rez_installed_ice_protector"),
+  );
   expect(state.cardInstances[source]?.rezzed).toBe(true);
   expect(state.corp.credits).toBe(6);
   expect(state.runner.heap).toContain(cloak);

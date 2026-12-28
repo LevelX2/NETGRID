@@ -33,7 +33,7 @@ it("Runner's native AI compares the tagged resource offer with clearing the tag,
   const a = input.legalActions.find(
     (a) => a.type === "install_card" && a.source === f.resource,
   );
-  expect(a?.costs[0]?.credits).toBe(4);
+  expect(a?.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0)).toBe(4);
   const ai = chooseAiAction(input);
   const chosen = input.legalActions.find((a) => a.actionId === ai.actionId);
   expect(ai.fallbackUsed).toBe(false);
@@ -44,7 +44,12 @@ it("Runner's native AI compares the tagged resource offer with clearing the tag,
     ai.selectedChoices,
   );
   expect(clear.runner.tags).toBe(0);
-  expect(install(clear, f.resource).costs[0]?.credits).toBe(2);
+  expect(
+    install(clear, f.resource).costs.reduce(
+      (sum, cost) => sum + (cost.credits ?? 0),
+      0,
+    ),
+  ).toBe(2);
   const installed = apply(clear, install(clear, f.resource));
   const alternative = apply(f.s, install(f.s, f.resource));
   expect(alternative.runner.tags).toBe(1);

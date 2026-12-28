@@ -16,11 +16,13 @@ it("keeps the approved localized titles and bound production identity in a valid
   expect(cardSpec.rules.references[0]!.reference).toBe(
     "studio:card:f7597447-4637-43d4-9248-9b1f676b4197-idea-615eaec2-ad02-4e75-ac6e-e85bdb01ce2f:36d004f72a77a3b857bb2c58cc58763bb8a8c9b266c66769b14682a809574e13",
   );
-  expect(cardSpec.printings[0]).toMatchObject({
-    printingId: "maintenance_window_mw-r51",
-    collectorNumber: "MW-R51",
-    rarity: "rare",
-  });
+  expect(cardSpec.printings).toContainEqual(
+    expect.objectContaining({
+      printingId: "maintenance_window_mw-r51",
+      collectorNumber: "MW-R51",
+      rarity: "rare",
+    }),
+  );
 });
 it("validates the shared damage price independently of extra actions and rejects invalid amounts", () => {
   const ability = cardSpec.engine.abilities[0]!;

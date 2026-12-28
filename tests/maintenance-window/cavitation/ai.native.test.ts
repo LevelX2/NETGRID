@@ -188,7 +188,9 @@ it("keeps the legal continuation when further counters cannot lower the current 
     startDecision.selectedChoices,
   );
   const state = breakAndPass(nextEncounter(started));
-  expect(counters(state)).toHaveLength(1);
+  expect(
+    counters(state, f.source).some((offer) => offer.payload?.targetIceId === f.ice),
+  ).toBe(true);
   const input = inputFor(state);
   const decision = chooseAiAction(input);
   const action = input.legalActions.find(

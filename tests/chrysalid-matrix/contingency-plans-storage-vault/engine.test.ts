@@ -41,10 +41,12 @@ it("scores four plus two, reveals exactly one selected HQ and Archives Operation
     expect(runner.specialZones?.setAside.every((c) => !c.known)).toBe(true);
     expect(JSON.stringify(runner)).not.toContain(id);
   }
-  expect(
+  const revealed =
     sealed.eventLog.at(-1)?.publicPayload
-      .scoredAgendaHostedOperationDefinitionIds,
-  ).toBe("500,507");
+      .scoredAgendaHostedOperationDefinitionIds;
+  expect(
+    typeof revealed === "string" ? revealed.split(",").sort() : revealed,
+  ).toEqual(["500", "507"]);
   expect(
     getPlayerView(sealed, "corp").specialZones?.setAside.find(
       (c) => c.instanceId === f.hq,

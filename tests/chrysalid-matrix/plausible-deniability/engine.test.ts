@@ -34,7 +34,7 @@ it("reacts to a seventh point with a one-credit rez and a separate paid rezzed S
   const f = impending(2);
   expect(f.after.corp.badPublicity).toBe(6);
   expect(f.after.winner).toBeFalsy();
-  expect(f.after.pendingChoice?.options.map((o) => o.id)).toEqual([
+  expect(f.after.pendingChoice?.options.map((o) => o.id).sort()).toEqual([
     "decline",
     "rez:" + f.source,
   ]);

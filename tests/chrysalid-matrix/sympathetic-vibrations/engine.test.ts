@@ -21,8 +21,11 @@ it("requires a real successful HQ run and binds both same-title offers to separa
   const f = vibrations({ credits: 30 });
   const targets = offers(f.state, f.source);
   expect(
-    targets.filter((a) => a.payload?.targetCardDefinitionId === 1025),
-  ).toHaveLength(2);
+    targets
+      .filter((a) => a.payload?.targetCardDefinitionId === 1025)
+      .map((a) => a.payload?.targetCardId)
+      .sort(),
+  ).toEqual([f.rd, f.archives].sort());
   expect(new Set(targets.map((a) => a.actionId)).size).toBe(targets.length);
   expect(targets.some((a) => a.payload?.targetCardId === f.concealed)).toBe(
     false,
@@ -88,14 +91,16 @@ it("charges printed cost plus target rez cost once, locks both rezzed copies, an
   );
   const corpCreditsBefore = s.corp.credits;
   expect(s.pendingChoice?.side).toBe("corp");
-  expect(s.pendingChoice?.options[0]?.metadata?.targetCardInstanceId).toBe(
-    f.rd,
-  );
+  expect(
+    s.pendingChoice?.options.find((o) => o.id === "rez:fixed")?.metadata
+      ?.targetCardInstanceId,
+  ).toBe(f.rd);
   s = choose(s, "rez:fixed");
   expect(s.cardInstances[f.rd]?.rezzed).toBe(true);
-  expect(s.pendingChoice?.options[0]?.metadata?.targetCardInstanceId).toBe(
-    f.archives,
-  );
+  expect(
+    s.pendingChoice?.options.find((o) => o.id === "rez:fixed")?.metadata
+      ?.targetCardInstanceId,
+  ).toBe(f.archives);
   s = choose(s, "decline");
   expect(s.corp.credits).toBe(corpCreditsBefore);
   expect(s.cardInstances[f.archives]?.rezzed).toBe(false);

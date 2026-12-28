@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import type { GameState } from "../../../packages/shared/src/index";
 import { applyAction, getPlayerView } from "../../../packages/engine/src/index";
 import {
   assertReplay,
@@ -9,18 +10,19 @@ import {
   offer,
   pick,
   ready,
-  roll,
   settle,
   traceOn,
 } from "./fixture";
 
+function baseLinkOption(state: GameState, source: string) {
+  return state.pendingChoice!.options.find((o) => o.value === source)!.id;
+}
+
 it("rolls once only after selecting the real Base-Link source; pays exactly one when the trace fails", () => {
   const f = avoided();
-  expect(f.offered.pendingChoice?.options.map((o) => o.id)).toEqual([
-    "pass",
-    `trace_base_link_roll_${f.source}`,
-    `trace_base_link_${f.fixed}`,
-  ]);
+  expect(
+    f.offered.pendingChoice?.options.map((o) => o.value ?? o.id).sort(),
+  ).toEqual(["pass", f.source, f.fixed].sort());
   expect(f.rolled.randomCounter).toBe(f.offered.randomCounter + 1);
   expect(f.rolled.trace?.baseLinkSourceId).toBe(f.source);
   expect(f.rolled.trace?.baseLinkValue).toBe(f.rolled.trace?.baseLinkDieRoll);
@@ -38,7 +40,7 @@ it("rolls once only after selecting the real Base-Link source; pays exactly one 
     clientKnownStateVersion: f.offered.stateVersion,
     selectedChoices: {
       choiceId: f.offered.pendingChoice!.choiceId,
-      selectedOptionIds: [`trace_base_link_roll_${f.source}`],
+      selectedOptionIds: [baseLinkOption(f.offered, f.source)],
     },
   });
   expect(again.ok).toBe(false);
@@ -53,16 +55,19 @@ it("cannot mix Base-Link cards, pays no reward with the fixed alternative or a s
   const offered = linkChoice(traceOn(f.running, "hq"), 0);
   expect(() =>
     pick(offered, "runner", [
-      `trace_base_link_roll_${f.source}`,
-      `trace_base_link_${f.fixed}`,
+      baseLinkOption(offered, f.source),
+      baseLinkOption(offered, f.fixed),
     ]),
   ).toThrow();
-  const fixed = pick(offered, "runner", [`trace_base_link_${f.fixed}`]);
+  const fixed = pick(offered, "runner", [baseLinkOption(offered, f.fixed)]);
   expect(fixed.randomCounter).toBe(offered.randomCounter);
   expect(settle(fixed, avoidBid(fixed)).runner.credits).toBe(
     fixed.runner.credits - avoidBid(fixed),
   );
-  const losing = roll(linkChoice(traceOn(f.running, "hq"), 6), f.source);
+  const losingChoice = linkChoice(traceOn(f.running, "hq"), 6);
+  const losing = pick(losingChoice, "runner", [
+    baseLinkOption(losingChoice, f.source),
+  ]);
   const after = settle(losing);
   expect(after.runner.credits).toBe(losing.runner.credits);
   expect(
@@ -77,7 +82,7 @@ it("clears the selection between actual traces and allows a distinct second roll
   const f = avoided(),
     finished = finish(f.after);
   const next = linkChoice(traceOn(finished, "rd"), 0);
-  const again = roll(next, f.source);
+  const again = pick(next, "runner", [baseLinkOption(next, f.source)]);
   expect(again.trace?.traceId).not.toBe(f.rolled.trace?.traceId);
   expect(again.randomCounter).toBe(next.randomCounter + 1);
   expect(settle(again, avoidBid(again)).runner.credits).toBe(

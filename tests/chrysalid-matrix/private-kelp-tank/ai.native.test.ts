@@ -48,7 +48,9 @@ it("native Runner prefers an open-fort run to the Tank and the same-state invest
     "runner",
     (a) => a.type === "install_card" && a.source === tank,
   );
-  expect(alternative.costs[0]?.credits).toBe(0);
+  expect(
+    alternative.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0),
+  ).toBe(0);
   const installed = apply(f.s, alternative);
   const credited = nextRunner(nextRunner(installed));
   expect(credited.runner.credits).toBe(f.s.runner.credits + 1);

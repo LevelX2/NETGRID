@@ -60,7 +60,7 @@ it("the real Hand owner activates the installed planner and directly binds the p
   expect(s.decision.selectedChoices?.choiceId).toBe(choice.choiceId);
   const selected = s.decision.selectedChoices!.selectedOptionIds;
   if (!Array.isArray(selected)) throw Error("Expected an ordered option array");
-  expect(new Set(selected)).toEqual(new Set(choice.options.map((o) => o.id)));
+  expect([...selected].sort()).toEqual(choice.options.map((o) => o.id).sort());
   expect(s.after.corp.hq).toEqual([selected[0]]);
   expect(s.after.corp.clicks).toBe(before.corp.clicks - 1);
   assertReplay(before, s.after);
@@ -80,7 +80,7 @@ it.each([2, 3])(
     const selected = s.decision.selectedChoices!.selectedOptionIds;
     if (!Array.isArray(selected))
       throw Error("Expected an ordered option array");
-    expect(new Set(selected)).toEqual(new Set(before.corp.rd));
+    expect([...selected].sort()).toEqual([...before.corp.rd].sort());
     expect(s.after.corp.hq.at(-1)).toBe(selected[0]);
     expect(s.after.corp.rd).toEqual(selected.slice(1));
     expect(s.after.pendingChoice).toBeUndefined();
@@ -96,8 +96,14 @@ it("private prefix facts fail closed for absent cards or stale Actions; the payl
     (a) => a.type === "resolve_choice",
   )!;
   expect(
-    currentCorpHandArchiveChoiceFacts(original, action).cards,
-  ).toHaveLength(3);
+    currentCorpHandArchiveChoiceFacts(original, action).cards.map(
+      ({ option, card }) => [option.id, card.instanceId, card.definitionId],
+    ),
+  ).toEqual(
+    state.corp.rd
+      .slice(0, 3)
+      .map((id) => [id, id, state.cardInstances[id]!.definitionId]),
+  );
   expect(() =>
     selectedCorpHandArchiveOptions(original, action, undefined),
   ).toThrow(expect.objectContaining({ code: "window_origin_missing" }));

@@ -37,14 +37,14 @@ it("charges exactly once to offer Jack-out or a seeded other-fort approach; does
   const f = voicemail({ otherIce: true });
   const encounter = enter(f.s, f.ice);
   const corp = proceed(encounter);
-  expect(corp.pendingChoice?.options.map((o) => o.id)).toEqual([
+  expect(corp.pendingChoice?.options.map((o) => o.id).sort()).toEqual([
     "decline",
     "pay",
   ]);
   expect(corp.corp.credits).toBe(1);
   const runner = choose(corp, "pay");
   expect(runner.corp.credits).toBe(0);
-  expect(runner.pendingChoice?.options.map((o) => o.id)).toEqual([
+  expect(runner.pendingChoice?.options.map((o) => o.id).sort()).toEqual([
     "jack_out",
     "redirect",
   ]);

@@ -31,10 +31,16 @@ it.each([
     expect(() => assertCardSpecContract(spec)).not.toThrow();
     expect(getPublicCardView(id)?.title).toBe(spec.identity.title);
     expect(spec.publication.status).toBe("active");
-    expect(spec.printings[0]).toMatchObject({
-      setId: "maintenance-window",
-      rarity: "uncommon",
-    });
+    expect(spec.printings).toContainEqual(
+      expect.objectContaining({
+        printingId:
+          id === 658
+            ? "maintenance_window_mw-c11"
+            : "maintenance_window_mw-c12",
+        setId: "maintenance-window",
+        rarity: "uncommon",
+      }),
+    );
     expect(spec.engine.characteristics.numeric.rezCost).toBe(rez);
     expect(spec.engine.characteristics.strength).toEqual({
       kind: "fixed",

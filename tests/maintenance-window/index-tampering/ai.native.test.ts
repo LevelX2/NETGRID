@@ -101,7 +101,7 @@ it.each([false, true])(
         const ids = d.selectedChoices!.selectedOptionIds;
         expect(Array.isArray(ids)).toBe(true);
         if (!Array.isArray(ids)) throw Error("Ordered option array required");
-        expect(new Set(ids)).toEqual(new Set(c.options.map((o) => o.id)));
+        expect([...ids].sort()).toEqual(c.options.map((o) => o.id).sort());
         expect(c.options.find((o) => o.id === ids[0])?.card?.type).toBe(
           "agenda",
         );

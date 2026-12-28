@@ -17,16 +17,23 @@ it("can break the actual Sentry subroutine and boost at the printed costs", () =
     "runner",
     (a) => a.type === "pump_breaker" && a.source === f.martyr,
   );
-  expect(a.costs[0]?.credits).toBe(1);
   let s = apply(before, a);
+  expect([
+    a.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0),
+    before.runner.credits - s.runner.credits,
+  ]).toEqual([1, 1]);
   const b = offer(
     s,
     "runner",
     (a) => a.type === "break_subroutine" && a.source === f.martyr,
   );
-  expect(b.costs[0]?.credits).toBe(2);
+  const beforeBreak = s;
   s = apply(s, b);
-  expect(s.run?.brokenSubroutineIndexes).toHaveLength(1);
+  expect([
+    b.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0),
+    beforeBreak.runner.credits - s.runner.credits,
+  ]).toEqual([2, 2]);
+  expect(s.run?.brokenSubroutineIndexes).toEqual([b.payload?.subroutineIndex]);
   assertReplay(before, s);
 });
 

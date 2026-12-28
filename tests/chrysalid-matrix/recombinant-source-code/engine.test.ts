@@ -57,7 +57,9 @@ it("reuses the canonical mandatory MU choice without making the reserve liquid",
   );
   expect(openedMu.runner.credits).toBe(3);
   const after = pick(openedMu, [f.programs[2]!]);
-  expect(after.runner.rig.programs).toEqual([f.host, f.expensive]);
+  expect(after.runner.rig.programs.slice().sort()).toEqual(
+    [f.host, f.expensive].sort(),
+  );
   expect(after.runner.heap).toContain(f.programs[2]);
   expect(after.runner.credits).toBe(0);
   assertReplay(f.s, after);

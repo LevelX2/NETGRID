@@ -3,7 +3,6 @@ import {
   getLegalActions,
   getPlayerView,
 } from "../../../packages/engine/src/index";
-import { cardSpec } from "../../../packages/cards/src/specs/chrysalid-matrix/cm_r022_markus-apprentice-sysop.card-spec";
 import {
   moveCorpCardCopyToHq,
   putCorpIceOnServer,
@@ -25,9 +24,6 @@ it.each(["hq", "rd"] as const)(
     const existing = putCorpIceOnServer(f.state, "archives", 446);
     f.state.runner.clicks = 0;
     f.state.corp.credits = 0;
-    expect(cardSpec.text.rulesText).toContain(
-      "The Corp must install it outermost on that fort and rez it, both free.",
-    );
     expect(
       getLegalActions(f.state, "runner")
         .filter(

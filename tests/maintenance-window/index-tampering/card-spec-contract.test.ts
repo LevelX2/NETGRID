@@ -18,12 +18,14 @@ it("discovers the approved Common through normal registries with its exact Studi
     credits: 2,
   });
   expect(cardSpec.engine.characteristics.subtypes).toEqual([]);
-  expect(cardSpec.printings[0]).toMatchObject({
-    printingId: "maintenance_window_mw-r31",
-    setId: "maintenance-window",
-    collectorNumber: "MW-R31",
-    rarity: "common",
-  });
+  expect(cardSpec.printings).toContainEqual(
+    expect.objectContaining({
+      printingId: "maintenance_window_mw-r31",
+      setId: "maintenance-window",
+      collectorNumber: "MW-R31",
+      rarity: "common",
+    }),
+  );
   expect(cardSpec.rules.references[0]!.reference).toBe(
     "studio:card:mw-r31:02629ec19cd6f4325dbd29f18879bb3820f6ad4569e36910608e6500818d6c2a",
   );

@@ -75,7 +75,7 @@ it("uses the current Hecate roll instead of the default X when applying and comp
     conversions(pass).map((a) => a.payload?.convertedIceSubtypeFrom),
   ).toEqual(["wall"]);
   const changed = apply(pass, conversions(pass)[0]!);
-  expect(effectiveSubtypesForCard(changed, hecate.ice)).toEqual([
+  expect(effectiveSubtypesForCard(changed, hecate.ice).sort()).toEqual([
     "code_gate",
     "random",
   ]);

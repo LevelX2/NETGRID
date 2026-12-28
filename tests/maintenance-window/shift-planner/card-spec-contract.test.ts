@@ -15,12 +15,14 @@ it("registers the approved bilingual nonunique Node and exact Studio revision th
     rezCost: 0,
     trashCost: 3,
   });
-  expect(cardSpec.printings[0]).toMatchObject({
-    printingId: "maintenance_window_mw-c31",
-    setId: "maintenance-window",
-    collectorNumber: "MW-C31",
-    rarity: "uncommon",
-  });
+  expect(cardSpec.printings).toContainEqual(
+    expect.objectContaining({
+      printingId: "maintenance_window_mw-c31",
+      setId: "maintenance-window",
+      collectorNumber: "MW-C31",
+      rarity: "uncommon",
+    }),
+  );
   expect(cardSpec.rules.references[0]!.reference).toBe(
     "studio:card:mw-c31:36677660e06cded30611ddfefd79f0ff4438345569f39ee30fc173593b27dd54",
   );

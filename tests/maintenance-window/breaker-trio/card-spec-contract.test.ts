@@ -9,6 +9,7 @@ const canonical = [
   {
     id: 664,
     artifact: "card:mw-r05",
+    printingId: "maintenance_window_mw-r05",
     hash: "f488c64715cf37bf73930f2ab620f5b42a3c9a4324bf15a44146ef5bf383a4ff",
     revision: "f0d64a16-8f9d-4e05-9815-d13d2a2388b5",
     de: "Tiefenbohrer",
@@ -17,6 +18,7 @@ const canonical = [
   {
     id: 665,
     artifact: "card:mw-r06",
+    printingId: "maintenance_window_mw-r06",
     hash: "80c775550ef9bf5732f8c0d630cd742bcb73328617b8a06d2de3a30dc9b7766a",
     revision: "258ee66d-06af-4711-8bea-d753168f7268",
     de: "Generalschlüssel",
@@ -25,6 +27,7 @@ const canonical = [
   {
     id: 666,
     artifact: "card:mw-r07",
+    printingId: "maintenance_window_mw-r07",
     hash: "18cd4c53c9bc2a9aa5b20eec9f77997c424802a197c8feee1791f68138e848bd",
     revision: "5be9ed70-7f38-483d-bdfd-a861c15c8aa9",
     de: "Bruchlinie",
@@ -49,7 +52,12 @@ describe("canonical ordinary breaker trio", () => {
         source: "project_ruling",
         reference: `studio-revision:${source.revision}`,
       });
-      expect(spec.printings[0]!.setId).toBe("maintenance-window");
+      expect(spec.printings).toContainEqual(
+        expect.objectContaining({
+          printingId: source.printingId,
+          setId: "maintenance-window",
+        }),
+      );
       expect(spec.publication.status).toBe("active");
       const view = getPublicCardView(spec.identity.cardDefinitionId)!;
       expect(view.rulesText).toBe(spec.text.rulesText);

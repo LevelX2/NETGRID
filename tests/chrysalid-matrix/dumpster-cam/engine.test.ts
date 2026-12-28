@@ -40,7 +40,11 @@ it("binds the approved bilingual printing and exact threshold; only declared Arc
     "mindestens drei Kameramarkern",
   );
   expect(cardSpec.text.rulesText).toContain("Three or more Cam counters");
-  expect(cardSpec.printings[0]).toMatchObject({
+  expect(
+    cardSpec.printings.find(
+      (printing) => printing.printingId === "chrysalid_matrix_cm-r011",
+    ),
+  ).toMatchObject({
     printingId: "chrysalid_matrix_cm-r011",
     collectorNumber: "CM-R011",
     rarity: "uncommon",

@@ -84,8 +84,8 @@ it("chooses and executes the complete two-fort repair through the native Defense
   expect(decision.timeoutUsed).toBe(false);
   const debug = decision.decisionDebug!.planFirstDecision!;
   expect(debug.selectedPlan?.moduleId).toBe("corp.defend_servers");
-  expect(debug.selectedStep?.stepId).toMatch(/:allocate$/);
   expect(debug.route).toMatchObject({
+    capabilityId: "allocate_server_defense",
     actionId: decision.actionId,
     stateVersion: f.state.stateVersion,
     planInstanceId: debug.selectedStep!.planInstanceId,

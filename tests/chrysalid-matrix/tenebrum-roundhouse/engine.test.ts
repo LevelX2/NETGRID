@@ -15,6 +15,7 @@ import {
   toCorpTurnFromRunnerMain,
   toRunnerTurnFromCorpMain,
 } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { RandomPurposeCode } from "../../../packages/shared/src/index";
 import {
   apply,
   assertReplay,
@@ -214,11 +215,24 @@ it("leaving play on park executes a Deck's genuine effect before the mandatory d
   const start = f.state;
   let s = install(installHost(f), live, f.source);
   const grip = s.runner.grip.length;
-  const random = s.randomCounter;
+  const random = s.randomDrawRecords.length;
   s = switchDeck(s, f.source);
   expect(s.runner.coreDamage).toBe(2);
   expect(s.runner.grip).toHaveLength(grip - 2);
-  expect(s.randomCounter).toBe(random + 2);
+  expect(
+    s.randomDrawRecords
+      .slice(random)
+      .flatMap(({ purpose }) =>
+        purpose[0] === RandomPurposeCode.DamageSelection &&
+        purpose[2][0] === "c" &&
+        purpose[2][1] === 52
+          ? [[purpose[1], purpose[3], purpose[4]]]
+          : [],
+      ),
+  ).toEqual([
+    [2, 2, 0],
+    [2, 2, 1],
+  ]);
   expect(s.pendingChoice?.source).toBe("runner.deck_host_switch");
   expect(s.specialZones?.setAside).toContain(live);
   const restored = choose(s, `restore:${live}`);
