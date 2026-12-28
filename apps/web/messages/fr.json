@@ -3042,6 +3042,49 @@
     }
   },
   "Board": {
+    "turnDecision": {
+      "turn": "Tour {turn} · {side}",
+      "you": "Vous décidez",
+      "bot": "Le bot décide",
+      "sideDecides": "{side} décide",
+      "pending": "Décision en attente",
+      "youMayReact": "Vous pouvez réagir",
+      "run": "Piratage sur <fort>fort</fort>",
+      "side": {
+        "corp": "Corpo",
+        "runner": "Runner"
+      },
+      "phase": {
+        "setup": "Préparation",
+        "start": "Début du tour",
+        "action": "Phase d’action",
+        "end": "Fin du tour",
+        "run": "Piratage",
+        "finished": "Fin de partie"
+      },
+      "step": {
+        "mulligan": "Choisir la main initiale",
+        "mandatoryDraw": "Pioche obligatoire",
+        "actions": "Actions",
+        "beforeEnd": "Avant la fin du tour",
+        "endConfirm": "Confirmer la fin",
+        "endAbilities": "Capacités de fin de tour",
+        "discard": "Défausse",
+        "checkpoint": "Vérification",
+        "choice": "Choix",
+        "prevention": "Prévention",
+        "replacement": "Remplacer les dégâts",
+        "runStart": "Début du piratage",
+        "fortReaction": "Réaction du fort",
+        "approach": "Approche de la GLACE",
+        "rez": "Fenêtre de rez",
+        "encounter": "Rencontre de GLACE",
+        "movement": "Déplacement",
+        "beforeAccess": "Avant l’accès",
+        "access": "Accès",
+        "finished": "Terminé"
+      }
+    },
     "layout": {
       "layout": "Plateau",
       "classic": "Classique",

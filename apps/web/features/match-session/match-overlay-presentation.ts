@@ -70,3 +70,25 @@ export function boardOverlayVisibility(input: {
       active && input.runActive && !(input.inlineRun && input.pendingChoice),
   };
 }
+
+/** Choose exactly one visible host, not one header per mounted panel. */
+export function turnDecisionHost(input: {
+  phoneBoard: boolean;
+  showRunWindow: boolean;
+  showFloatingActionPanel: boolean;
+  actionPanelMode: "docked" | "floating";
+  floatingPanelNeededDuringRun: boolean;
+  repairActive: boolean;
+}): "phone" | "floating" | "run" | "dock" {
+  if (input.phoneBoard) return "phone";
+  if (input.showFloatingActionPanel) return "floating";
+  if (
+    input.showRunWindow &&
+    !(
+      input.actionPanelMode === "docked" &&
+      (input.floatingPanelNeededDuringRun || input.repairActive)
+    )
+  )
+    return "run";
+  return "dock";
+}

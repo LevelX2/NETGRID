@@ -155,7 +155,10 @@ import {
 } from "./action-cues";
 
 import { isHumanVsAiMatchMode } from "./match-deck-details";
-import { boardOverlayVisibility } from "./match-overlay-presentation";
+import {
+  boardOverlayVisibility,
+  turnDecisionHost,
+} from "./match-overlay-presentation";
 import { deriveMatchStart } from "./match-start";
 import { matchTimerDecisionKey, matchTimerScopeLabel } from "./match-timer-ui";
 import { latestSuccessfulRunOutcomePresentation } from "./successful-run-outcome-presentation";
@@ -308,6 +311,10 @@ import {
   MatchClockCluster,
   MatchClockProvider,
 } from "../features/game-board/MatchClockCluster";
+import {
+  TurnDecisionHeader,
+  type TurnDecisionAudience,
+} from "../features/game-board/TurnDecisionHeader";
 import { PhoneBoardBar } from "../features/game-board/PhoneBoardBar";
 import { ActiveMatchResourceStrip } from "../features/game-board/ResourceStrip";
 import { RunTimelineOverlay } from "../features/game-board/RunTimelineOverlay";
@@ -4168,9 +4175,26 @@ function GamePage({
       onActionContextSelect={selectActionCard}
     />
   );
+  const statusHost = turnDecisionHost({
+    phoneBoard,
+    showRunWindow,
+    showFloatingActionPanel,
+    actionPanelMode,
+    floatingPanelNeededDuringRun,
+    repairActive: iceCounterRepairSelection.active,
+  });
+  const statusAudience: TurnDecisionAudience = isAiVsAiMatch
+    ? "observer"
+    : humanOpponentIsAi
+      ? "botOpponent"
+      : "human";
+  const turnStatus = (
+    <TurnDecisionHeader view={activeView} audience={statusAudience} />
+  );
   const runWindow = showRunWindow ? (
     <RunTimelineOverlay
       inline={inlineRun}
+      turnStatusAudience={statusHost === "run" ? statusAudience : undefined}
       view={activeView}
       legalActions={payload.playerView.legalActions}
       runActions={runActions}
@@ -4191,6 +4215,7 @@ function GamePage({
     !floatingPanelNeededDuringRun &&
     !iceCounterRepairSelection.active ? null : (
       <LegalActionsPanel
+        statusProvided
         key={offerKey}
         cardPreview={{
           cardDetailsById: catalogDetailsById,
@@ -4627,7 +4652,9 @@ function GamePage({
               onPosition={setActionPanelOverlayPosition}
               onDock={() => setActionPanelMode("docked")}
             >
+              {statusHost === "floating" && turnStatus}
               <LegalActionsPanel
+                statusProvided
                 key={offerKey}
                 cardPreview={{
                   cardDetailsById: catalogDetailsById,
@@ -4780,6 +4807,7 @@ function GamePage({
                 ) : null
               }
               runWindow={runWindow}
+              actionStatus={statusHost === "dock" ? turnStatus : null}
               actions={actionPanelMode === "docked" ? boardActions : null}
               specialZones={
                 <SpecialZonesStrip
@@ -4800,6 +4828,7 @@ function GamePage({
                     view={activeView}
                     hand={bottomHand}
                     status={playerBars && statusFor(activeView.side)}
+                    turnStatus={statusHost === "phone" ? turnStatus : null}
                     decision={
                       <>
                         {runWindow}

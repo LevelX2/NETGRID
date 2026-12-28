@@ -246,7 +246,7 @@ test("Corp and Runner can pin their own hand and scroll every board card clear",
   }
 });
 
-async function showActionPanels(page: Page) {
+async function showActionPanels(page: Page, withStatus = false) {
   const web = new URL("../../apps/web/", import.meta.url);
   const css = new URL("app/globals.css", web);
   const stylesheet = readFileSync(css, "utf8").replace(
@@ -267,6 +267,7 @@ async function showActionPanels(page: Page) {
         import {FloatingActionPanelOverlay} from "./features/actions/FloatingActionPanelOverlay";
         import {DesktopHand} from "./features/game-board/DesktopHand";
         import {GameScreen} from "./features/game-board/GameScreen";
+        import {TurnDecisionHeader} from "./features/game-board/TurnDecisionHeader";
         import {PlayerPanel} from "./features/game-board/SideStatusPanels";
         import {RunTimelineOverlay} from "./features/game-board/RunTimelineOverlay";
         import {parseOverlayPositionPreference, serializeOverlayPositionPreference} from "./lib/overlay-position";
@@ -316,6 +317,10 @@ async function showActionPanels(page: Page) {
                 specialZones={zones && <div className="specialZoneStrip">Zone</div>}
                 playerPanel={<PlayerPanel view={view} title="Du" showResourceStats={false} scoreAreaCards={[]} windowControls={controls} />}
                 runWindow={!rows && <RunTimelineOverlay inline view={view} legalActions={[]} runActions={[]} cardDetailsById={{}} />}
+                actionStatus={${withStatus} && <TurnDecisionHeader audience="human" view={{
+                  side:"runner", phase:"runner_action_phase", activeSide:"runner",
+                  turnSerial:1, legalActions:[{type:"gain_credit",side:"runner"}]
+                }} />}
                 actions={rows && mode==="docked" ? actions : null}
                 desktopHand={<DesktopHand side="corp" count={1} limit={5} statusOnly={!handWidth} status={bars && controls}>
                   <div style={{height:155,width:handWidth}} />
@@ -352,6 +357,45 @@ async function showActionPanels(page: Page) {
     else await page.addScriptTag({ content: file.text });
   }
 }
+
+test("docked actions keep keyboard focus between the sticky status and player bar", async ({
+  page,
+}) => {
+  await showActionPanels(page, true);
+  await page.getByRole("button", { name: "Lang", exact: true }).click();
+  await page.setViewportSize({ width: 844, height: 390 });
+  const actions = page.locator(".actionDock .actionButton");
+  const checkFocus = async (index: number) => {
+    const action = actions.nth(index);
+    await expect(action).toBeFocused();
+    await expect
+      .poll(() =>
+        action.evaluate((el) => {
+          const header = document.querySelector(".turnDecisionHeader")!;
+          const footer = document.querySelector(".handValues")!;
+          const rect = el.getBoundingClientRect();
+          const style = getComputedStyle(el);
+          const ring =
+            parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+          return (
+            rect.top - ring >= header.getBoundingClientRect().bottom &&
+            rect.bottom + ring <= footer.getBoundingClientRect().top
+          );
+        }),
+      )
+      .toBe(true);
+  };
+  await actions.first().focus();
+  for (let i = 1; i <= 5; i++) {
+    await page.keyboard.press("Tab");
+    await checkFocus(i);
+  }
+  await page.evaluate(() => window.scrollBy(0, 80));
+  for (let i = 4; i >= 0; i--) {
+    await page.keyboard.press("Shift+Tab");
+    await checkFocus(i);
+  }
+});
 
 test("floating actions keep the dropped corner across content and viewport changes", async ({
   page,

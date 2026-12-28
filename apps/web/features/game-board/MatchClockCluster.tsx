@@ -18,7 +18,10 @@ import {
   playerClockIsPaused,
   playerClockLiveElapsed,
 } from "../../app/match-timer-ui";
-import type { PlayerClockUpdates } from "../match-session/player-clock-updates";
+import {
+  currentPlayerClockObservation,
+  type PlayerClockUpdates,
+} from "../match-session/player-clock-updates";
 import {
   PlayerClockStrip,
   playerClockGraceDisplay,
@@ -28,6 +31,7 @@ import { ClockHelp } from "./ClockHelp";
 
 const ClockContext = createContext<{
   snapshot: ApiPlayerClockSnapshot | undefined;
+  side: Side;
   clockNowMs: number;
   wallMs: number;
 } | null>(null);
@@ -52,12 +56,11 @@ export function MatchClockProvider({
     updates.getSnapshot,
     () => null,
   );
-  const observation =
-    update?.matchId === matchId &&
-    update.side === side &&
-    update.matchVersion === matchVersion
-      ? update
-      : null;
+  const observation = currentPlayerClockObservation(update, {
+    matchId,
+    matchVersion,
+    side,
+  });
   const snapshot = observation?.clock ?? matchSnapshot;
   const receivedAtMs = useMemo(() => performance.now(), [matchSnapshot]);
   const [time, setTime] = useState(readClock);
@@ -78,11 +81,22 @@ export function MatchClockProvider({
     : time.wallMs;
   return (
     <ClockContext.Provider
-      value={{ snapshot, clockNowMs, wallMs: time.wallMs }}
+      value={{ snapshot, side, clockNowMs, wallMs: time.wallMs }}
     >
       {children}
     </ClockContext.Provider>
   );
+}
+
+/** Same authoritative snapshot as the existing clock, also in mode none.
+ * Shared observer/replay components without a matching provider get no owner. */
+export function useConfirmedDecisionOwnerSide(
+  viewingSide: Side,
+): Side | undefined {
+  const clock = useContext(ClockContext);
+  return clock?.side === viewingSide
+    ? clock.snapshot?.decisionOwnerSide
+    : undefined;
 }
 
 function useMatchClock() {

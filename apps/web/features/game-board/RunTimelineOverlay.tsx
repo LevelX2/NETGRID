@@ -81,6 +81,7 @@ import { normalizeAppLocale } from "../../i18n/locale";
 import { actionPresentationText } from "../../i18n/action-presentation";
 import { RUN_OVERLAY_POSITION_STORAGE_KEY } from "../../lib/storage-keys";
 import { readLocalStorage } from "../../lib/local-storage";
+import type { TurnDecisionAudience } from "./TurnDecisionHeader";
 import { RunTimelineHeading } from "./RunTimelineHeading";
 import {
   clampOverlayPosition,
@@ -94,6 +95,7 @@ type CardDetailsById = Parameters<typeof enrichVisibleCard>[1];
 export function RunTimelineOverlay({
   inline = false,
   portal = true,
+  turnStatusAudience,
   view,
   legalActions,
   runActions,
@@ -107,6 +109,7 @@ export function RunTimelineOverlay({
 }: {
   inline?: boolean;
   portal?: boolean;
+  turnStatusAudience?: TurnDecisionAudience | undefined;
   view: PlayerView;
   legalActions: LegalAction[];
   runActions: LegalAction[];
@@ -295,6 +298,7 @@ export function RunTimelineOverlay({
           {!inline && <Move size={15} aria-hidden="true" />}
           <RunTimelineHeading
             view={view}
+            turnStatusAudience={turnStatusAudience}
             serverLabel={localizedServerDisplayLabel(
               run.attackedServerId,
               locale,

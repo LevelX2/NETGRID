@@ -89,6 +89,7 @@ import { ChoiceSourceCard, type ChoiceCardPreview } from "./ChoiceSourceCard";
 export function LegalActionsPanel({
   cardPreview,
   view,
+  statusProvided = false,
   primaryActions,
   contextualActions,
   selectedContext,
@@ -115,6 +116,7 @@ export function LegalActionsPanel({
 }: {
   cardPreview: ChoiceCardPreview;
   view: PlayerView;
+  statusProvided?: boolean;
   primaryActions: LegalAction[];
   contextualActions: LegalAction[];
   selectedContext: ActionContext | null;
@@ -382,6 +384,7 @@ export function LegalActionsPanel({
         {genericChoiceAmbience === "trace" ? (
           <TurnActionHeader
             view={view}
+            showTurnTitle={!statusProvided}
             actionCapacities={actionCapacities}
             priorityWindowHoldEnabled={priorityWindowHoldEnabled}
             activeAiSide={activeAiSide}
@@ -562,6 +565,7 @@ export function LegalActionsPanel({
     >
       <TurnActionHeader
         view={view}
+        showTurnTitle={!statusProvided}
         actionCapacities={actionCapacities}
         priorityWindowHoldEnabled={priorityWindowHoldEnabled}
         activeAiSide={activeAiSide}
@@ -625,6 +629,7 @@ export function ReadOnlyTurnActionPanel({
 
 function TurnActionHeader({
   view,
+  showTurnTitle = true,
   actionCapacities,
   priorityWindowHoldEnabled,
   activeAiSide,
@@ -634,6 +639,7 @@ function TurnActionHeader({
   actionCapacities: Record<Side, number>;
   priorityWindowHoldEnabled: boolean;
   activeAiSide: Side | undefined;
+  showTurnTitle?: boolean;
   onPriorityWindowHoldEnabled?: ((enabled: boolean) => void) | undefined;
 }) {
   const { playerBars } = useBoardLayout();
@@ -641,6 +647,7 @@ function TurnActionHeader({
   return (
     <TurnActionSummary
       view={view}
+      showTurnTitle={showTurnTitle}
       actionCapacities={actionCapacities}
       activeAiSide={activeAiSide}
     >
@@ -656,6 +663,7 @@ function TurnActionHeader({
 
 export function TurnActionSummary({
   view,
+  showTurnTitle = true,
   actionCapacities,
   activeAiSide,
   children,
@@ -663,6 +671,7 @@ export function TurnActionSummary({
   view: PlayerView;
   actionCapacities: Record<Side, number>;
   activeAiSide?: Side | undefined;
+  showTurnTitle?: boolean;
   children?: ReactNode;
 }) {
   const t = useTranslations("Actions.panel");
@@ -680,18 +689,20 @@ export function TurnActionSummary({
 
   return (
     <div className={`turnActionHeader side-${currentTurnSide}`}>
-      {!playerBars && (
+      {!playerBars && (showTurnTitle || children) && (
         <div className="turnActionHeaderTop">
-          <h2>
-            {t("turnActions", {
-              turn: currentTurnNumberForView(view),
-              actor: t(
-                activeAiSide === currentTurnSide
-                  ? `sideAi.${currentTurnSide}`
-                  : `side.${currentTurnSide}`,
-              ),
-            })}
-          </h2>
+          {showTurnTitle && (
+            <h2>
+              {t("turnActions", {
+                turn: currentTurnNumberForView(view),
+                actor: t(
+                  activeAiSide === currentTurnSide
+                    ? `sideAi.${currentTurnSide}`
+                    : `side.${currentTurnSide}`,
+                ),
+              })}
+            </h2>
+          )}
           {children}
         </div>
       )}

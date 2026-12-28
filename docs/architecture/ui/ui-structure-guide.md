@@ -581,6 +581,44 @@ neben dem eigenen Spielernamen in der Seitenleiste. Sie bleiben beim Run,
 in der Startphase und während einer Auswahl erreichbar. Über den Aktionen
 entfällt die eigene Werkzeugzeile, im schwebenden Modus auch der Platzhalter.
 
+Die kompakte Zug- und Entscheidungsanzeige steht im aktuellen Aktionsfenster,
+beim geführten Run in dessen Überschrift und auf dem Telefon stets in der
+festen `PhoneBoardBar` (auch bei geschlossener Hand und Auswahl sowie ausgeschaltetem
+Spielstandsstreifen). `turnDecisionHost` wählt genau einen sichtbaren Träger;
+zusätzlich sichtbare Aktions- oder Runfenster wiederholen den Statuskopf nicht.
+Der zweizeilige Kopf bleibt beim Scrollen im eigenen Bereich sichtbar. Die
+erste Zeile trennt Zugseite und entscheidende Seite, die zweite Phase und
+belegten Schritt; Farben sind nur ergänzend. Fortsymbol und Sprung bleiben
+im Runfenster. `turnDecisionStatus` nutzt bestätigte Phase, Runposition,
+eigene Auswahl und LegalActions statt Buttontext oder Halteeinstellung.
+Der tatsächliche Entscheider kommt aus dem bestehenden `decisionOwnerSide`
+des `MatchClockProvider`, auch im Uhrmodus `none`. Nur für dieselbe Match-ID,
+betrachtete Seite und Matchversion akzeptierte Stream-Beobachtungen dürfen
+den aktuellen Payload ersetzen. Eigene gleichzeitige optionale Angebote
+bleiben als Reaktion erkennbar. Beim Run ohne ICE ist die Fortposition in der
+Annäherungsphase der Runbeginn. Fort-only-Pass und Runner-Entscheidung vor
+dem Zugriff teilen denselben Bewegungs-Timingpunkt; die bestätigte
+Entscheidungsseite trennt sie. Das nachfolgende Movement-Rezfenster ist eine
+Fortreaktion. Ein privates Access-Start-Angebot wird nur vom jeweiligen
+eigenen Angebot näher bezeichnet; sonst bleibt die öffentliche Prüfung
+neutral. Ohne bestätigten Clock-Owner keine ausschließliche gegnerische
+Entscheidung aus fremden Optionen ableiten. Die alte generische
+Serverpositionsbeschreibung ersetzt den neuen Fortschrittstext nicht.
+Bei 821–1180 CSS-Pixel bleibt das angedockte Aktionsfenster mit direktem
+Statuskopf im Seiten-Scrollcontainer (`overflow: visible`), zugleich bleiben
+die eigene Scrollfläche ab 1181 und die schmalere Darstellung unverändert.
+Wenn die Seite selbst scrollt, hält `GameScreen` die per Tastatur fokussierte
+Aktion samt Fokusrahmen zwischen dem Statuskopf und der eigenen Spielerleiste
+sichtbar. Bei Tab und Umschalt+Tab verschiebt sich der Ausschnitt nur so weit,
+wie es die aktuellen Positionen der beiden Leisten erfordern.
+Ein fremder, nicht öffentlich belegter Teil des Runner-Zugendes bleibt
+neutral als Aktionsphase bezeichnet, auch wenn die eigene Anzeige den
+Übergang oder Abschluss bereits eindeutig aus dem Angebot erkennt.
+Gleichzeitig verfügbare eigene Reaktionen werden nicht als Ausschluss der
+anderen Seite interpretiert. Setup und Spielende zeigen keine künstliche
+Zugnummer. Die Anzeige besitzt keinen Ausblendschalter und keine neue Aktion.
+Beobachtende Ansichten verwenden keine persönliche Anrede.
+
 Beim Loslassen des schwebenden Aktionsfensters bestimmt die nächstgelegene
 Bildschirmecke den Anker. Nur Verschieben ändert die gespeicherten
 prozentualen Randabstände. Die Aktionen wachsen von der gewählten Ecke

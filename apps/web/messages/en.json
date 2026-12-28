@@ -3042,6 +3042,49 @@
     }
   },
   "Board": {
+    "turnDecision": {
+      "turn": "Turn {turn} · {side}",
+      "you": "You decide",
+      "bot": "Bot decides",
+      "sideDecides": "{side} decides",
+      "pending": "Decision pending",
+      "youMayReact": "You may react",
+      "run": "Run on <fort>fort</fort>",
+      "side": {
+        "corp": "Corp",
+        "runner": "Runner"
+      },
+      "phase": {
+        "setup": "Setup",
+        "start": "Turn start",
+        "action": "Action phase",
+        "end": "Turn end",
+        "run": "Run",
+        "finished": "Game over"
+      },
+      "step": {
+        "mulligan": "Choose starting hand",
+        "mandatoryDraw": "Mandatory draw",
+        "actions": "Actions",
+        "beforeEnd": "Before turn end",
+        "endConfirm": "Confirm end",
+        "endAbilities": "Turn-end abilities",
+        "discard": "Discard",
+        "checkpoint": "Check",
+        "choice": "Choice",
+        "prevention": "Prevention",
+        "replacement": "Replace damage",
+        "runStart": "Run start",
+        "fortReaction": "Fort reaction",
+        "approach": "Approach ICE",
+        "rez": "Rez window",
+        "encounter": "ICE encounter",
+        "movement": "Movement",
+        "beforeAccess": "Before access",
+        "access": "Access",
+        "finished": "Complete"
+      }
+    },
     "layout": {
       "layout": "Game board",
       "classic": "Classic",

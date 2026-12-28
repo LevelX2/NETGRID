@@ -12,6 +12,7 @@ export function PhoneBoardBar({
   decision,
   handRequired,
   status,
+  turnStatus,
   log,
   logBadge,
   restoreLog,
@@ -25,6 +26,7 @@ export function PhoneBoardBar({
   decision: ReactNode;
   handRequired: boolean;
   status?: ReactNode;
+  turnStatus?: ReactNode;
   log: ReactNode;
   logBadge?: ReactNode;
   restoreLog?: (() => void) | undefined;
@@ -128,6 +130,7 @@ export function PhoneBoardBar({
             {status}
           </div>
         )}
+        {turnStatus}
         <nav aria-label={t("layout")}>
           <button
             type="button"

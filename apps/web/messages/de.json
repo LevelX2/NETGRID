@@ -3042,6 +3042,49 @@
     }
   },
   "Board": {
+    "turnDecision": {
+      "turn": "Zug {turn} · {side}",
+      "you": "Du entscheidest",
+      "bot": "Bot entscheidet",
+      "sideDecides": "{side} entscheidet",
+      "pending": "Entscheidung ausstehend",
+      "youMayReact": "Du kannst reagieren",
+      "run": "Run auf <fort>fort</fort>",
+      "side": {
+        "corp": "Korp",
+        "runner": "Runner"
+      },
+      "phase": {
+        "setup": "Startaufstellung",
+        "start": "Zugbeginn",
+        "action": "Aktionsphase",
+        "end": "Zugende",
+        "run": "Run",
+        "finished": "Spielende"
+      },
+      "step": {
+        "mulligan": "Starthand wählen",
+        "mandatoryDraw": "Pflichtziehen",
+        "actions": "Aktionen",
+        "beforeEnd": "Vor dem Zugende",
+        "endConfirm": "Abschluss bestätigen",
+        "endAbilities": "Zugende-Fähigkeiten",
+        "discard": "Abwerfen",
+        "checkpoint": "Prüfung",
+        "choice": "Auswahl",
+        "prevention": "Prävention",
+        "replacement": "Schaden ersetzen",
+        "runStart": "Runbeginn",
+        "fortReaction": "Fortreaktion",
+        "approach": "ICE annähern",
+        "rez": "Rez-Fenster",
+        "encounter": "ICE-Begegnung",
+        "movement": "Bewegung",
+        "beforeAccess": "Vor dem Zugriff",
+        "access": "Zugriff",
+        "finished": "Abgeschlossen"
+      }
+    },
     "layout": {
       "layout": "Spielfeld",
       "classic": "Klassisch",

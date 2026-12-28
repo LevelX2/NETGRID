@@ -604,3 +604,100 @@ section[data-testid="legal-actions"].cueHighlight {
   overflow-wrap: anywhere;
   text-transform: uppercase;
 }
+
+/* Shared status stays above the actual decision, independent of player bars. */
+.turnDecisionHeader {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  padding: 6px 8px;
+  margin: 0 0 5px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--section-bg);
+  font-size: 13px;
+  line-height: 1.25;
+  font-weight: 600;
+}
+.turnDecisionHeader.side-corp {
+  border-left: 3px solid var(--corp-status-accent);
+}
+.turnDecisionHeader.side-runner {
+  border-left: 3px solid var(--runner-zone-accent);
+}
+.turnDecisionRow {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.turnDecisionActor {
+  margin-inline-start: auto;
+  text-align: end;
+}
+.turnDecisionActor small {
+  font-size: inherit;
+  font-weight: 400;
+}
+.turnDecisionPhase {
+  color: var(--muted);
+  font-weight: 500;
+}
+.turnDecisionPhase strong {
+  color: var(--text);
+  font-weight: 750;
+}
+.actionDock > .turnDecisionHeader,
+.actionPanelFloatingBody > .turnDecisionHeader,
+.runTimelineHead:has(.runTimelineTurnStatus) {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--section-bg);
+}
+.runTimelineTitle.runTimelineTurnStatus {
+  display: block;
+  min-width: 0;
+}
+.runTimelineTurnStatus .turnDecisionHeader {
+  margin: 0;
+  padding: 4px 5px;
+}
+.runTimelineTurnStatus .turnDecisionActor small {
+  white-space: normal;
+  font-size: inherit;
+}
+.runTimelineTurnStatus .runTimelineServerLabel {
+  display: inline;
+  white-space: normal;
+}
+.runTimelineTurnStatus .runTimelineServerIcon {
+  display: inline-block;
+  vertical-align: middle;
+  margin-inline: 3px;
+}
+.phoneBoardBar > .turnDecisionHeader {
+  margin: 0 0 5px;
+}
+
+/* At intermediate widths the dock used display:contents in a three-column
+   sidebar. Keep the new header and its actual controls in one grid item. */
+@media (min-width: 821px) and (max-width: 1180px) {
+  .actionDock:has(> .turnDecisionHeader) {
+    display: block;
+    min-width: 0;
+    /* This dock follows page scrolling here. The generic .panel overflow
+       clips the sticky header and makes it use the wrong scroll container. */
+    overflow: visible;
+  }
+}
+@media (max-width: 1180px) {
+  .app:not(.topbarStickyDisabled) .actionDock > .turnDecisionHeader,
+  .app:not(.topbarStickyDisabled)
+    .actionDock
+    .runTimelineHead:has(.runTimelineTurnStatus) {
+    top: var(--match-chrome-bottom, 0px);
+  }
+}
