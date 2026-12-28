@@ -53,7 +53,10 @@ it.each(["draw", "root", "ice"] as const)(
     expect(hashState(f.state)).toBe(before);
     expect(after.pendingChoice).toBeUndefined();
     expect(after.winner).toBeNull();
-    if (mode === "draw") expect(after.corp.hq).toHaveLength(2);
+    if (mode === "draw")
+      expect([...after.corp.hq].sort()).toEqual(
+        [...f.state.corp.hq, ...f.state.corp.rd.slice(0, 2)].sort(),
+      );
     else
       expect(after.cardInstances[f.cards[0]!]!.zone.zone).toBe(
         mode === "ice" ? "serverIce" : "serverRoot",

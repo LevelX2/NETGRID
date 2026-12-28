@@ -30,12 +30,12 @@ it.each(["pool", "hosted", "bank"] as const)(
             ? [668, 712, 712, 686]
             : [712, 712, 686],
       ),
-      source = f.installed[712]![0]!,
       target = f.installed[686]![0]!;
     if (payment !== "pool") f.state.runner.credits = 1;
     const before = structuredClone(f.state);
     let state = threaten(encounter(f), target);
     let plan: string | undefined;
+    let source: string | undefined;
     for (let step = 0; step < 2; step++) {
       const i = input(state);
       const d = chooseAiAction(i);
@@ -45,8 +45,16 @@ it.each(["pool", "hosted", "bank"] as const)(
       expect(debug.selectedPlan?.moduleId).toBe("runner.convert_run_window");
       expect(debug.selectedStep?.stepId).toBeTruthy();
       expect(debug.route?.actionId).toBe(d.actionId);
-      if (step === 0) plan = debug.selectedPlan!.instanceId;
-      else expect(debug.selectedPlan!.instanceId).toBe(plan);
+      if (step === 0) {
+        plan = debug.selectedPlan!.instanceId;
+        const selectedOptionIds = d.selectedChoices?.selectedOptionIds;
+        source = i.playerView.pendingChoice!.options.find(
+          (option) =>
+            Array.isArray(selectedOptionIds) &&
+            option.id === selectedOptionIds[0],
+        )?.metadata?.sourceCardInstanceId;
+        expect(f.installed[712]).toContain(source);
+      } else expect(debug.selectedPlan!.instanceId).toBe(plan);
       expect(d.selectedChoices).toBeDefined();
       state = apply(
         state,
@@ -87,7 +95,7 @@ it.each(["pool", "hosted", "bank"] as const)(
       }
       expect(state.runnerCostPenaltySupportWindow).toBeUndefined();
     }
-    expect(state.cardInstances[source]!.maintenance).toBe(true);
+    expect(state.cardInstances[source!]!.maintenance).toBe(true);
     expect(state.runner.rig.programs).toContain(target);
     expect(state.pendingChoice).toBeUndefined();
     assertReplay(before, state);

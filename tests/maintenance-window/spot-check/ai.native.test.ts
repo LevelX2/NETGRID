@@ -85,7 +85,9 @@ it.each([
     const before = structuredClone(f.state);
     let state = roll(f.state);
     const choice = getPlayerView(state, "corp").pendingChoice!;
-    expect(choice.options[1]!.corpDrawChoiceQuote).toMatchObject({
+    expect(
+      choice.options.find((option) => option.value === 1)?.corpDrawChoiceQuote,
+    ).toMatchObject({
       baseDrawCount: 1,
       nextMandatoryBaseDrawCount: 1,
       requiredRdCount: replacement ? 3 : 2,

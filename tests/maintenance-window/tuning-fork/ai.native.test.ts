@@ -68,7 +68,9 @@ it.each([
       });
       state = apply(state, action, decision.selectedChoices);
     }
-    expect(state.run?.brokenSubroutineIndexes).toEqual(indexes);
+    expect(
+      state.run?.brokenSubroutineIndexes.slice().sort((a, b) => a - b),
+    ).toEqual(indexes);
     expect(state.runner.credits).toBe(f.state.runner.credits - credits);
     assertReplay(f.beforeRun, state);
   },

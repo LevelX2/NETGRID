@@ -135,7 +135,9 @@ it.each([
           candidate.condition.traceResponseId?.includes("zero") === true),
     );
     // A zero-payment success branch is independently present in the public frontier.
-    const responses = getPlayerView(before, "corp").pendingChoice!.options[1]!
+    const responses = getPlayerView(before, "corp").pendingChoice!.options.find(
+      (option) => option.id === "maintenance",
+    )!
       .subroutineModeQuote!.outcomeQuote!.trace!.publicResponseFrontier!;
     expect(responses.complete).toBe(true);
     if (!responses.complete)
@@ -296,7 +298,9 @@ it("credits the real maintenance reward only once across following mode costs", 
   expect(route!.reserveClaims).toEqual([
     { sourceCardInstanceId: f.reserveSources[0], amount: 4 },
   ]);
-  expect(route!.maintenanceSources).toHaveLength(2);
+  expect(
+    route!.maintenanceSources.map((source) => source.instanceId).sort(),
+  ).toEqual([f.innerSource!, extra].sort());
 });
 
 it("keeps private future identities out of raw choices, opponent views, offers and public events", () => {
@@ -403,8 +407,10 @@ it("matches native optional reserve, cash, Chaos consumption and empty-source tr
   expect(projection.status).toBe("known");
   if (projection.status !== "known") throw Error(projection.reason);
   expect(
-    projection.branches.map((branch) => branch.payment.regularCredits),
-  ).toEqual([4, 3, 2]);
+    projection.branches
+      .map((branch) => branch.payment.regularCredits)
+      .sort((a, b) => a - b),
+  ).toEqual([2, 3, 4]);
   const projected = projection.branches.find(
     (branch) => branch.payment.regularCredits === 2,
   )!;

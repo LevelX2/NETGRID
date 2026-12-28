@@ -206,7 +206,13 @@ it("binds both hand movements and the returned program to the actual current Ste
   const projection = boundCurrentStepProjection(input, candidate);
   expect(projection?.boundaryKind).toBe("engine_continuation");
   expect(projection?.knownZoneMoves).toHaveLength(3);
-  expect(projection?.knownZoneMoves).toEqual(
+  expect(
+    projection?.knownZoneMoves?.map(({ instanceId, fromZoneId, toZoneId }) => ({
+      instanceId,
+      fromZoneId,
+      toZoneId,
+    })),
+  ).toEqual(
     expect.arrayContaining([
       {
         instanceId: f.event,

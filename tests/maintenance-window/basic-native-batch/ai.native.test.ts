@@ -8,6 +8,10 @@ import {
 import { buildAiDecisionInput } from "../../../packages/ai/src/runtime/ai-decision-input";
 import { resetResidentPlanPortfolioMemory } from "../../../packages/ai/src/plans/resident-plan-portfolio-memory";
 import { AI_HINTS_BY_CARD } from "../../../packages/ai/src/ai-hints";
+import {
+  actionClickCost,
+  actionCreditCost,
+} from "../../../packages/ai/src/runtime/action-cost";
 import { costProfileForAction } from "../../../packages/ai/src/actions/action-cost-timing";
 import { selectedCorpScoreDrawOption } from "../../../packages/ai/src/corp/score/score-draw-choice";
 import { corpIceRezSupportOperationHasPositiveCurrentIncome } from "../../../packages/ai/src/corp/defense/corp-defense-rez-support-facts";
@@ -78,7 +82,17 @@ it.each([false, true])(
       0,
       corrosion.engine.characteristics.numeric.installCost - discount,
     );
-    expect(installation.costs).toEqual([{ clicks: 1, credits: price }]);
+    expect(actionClickCost(installation)).toBe(1);
+    expect(actionCreditCost(installation)).toBe(price);
+    expect(
+      installation.costs.some(
+        (cost) =>
+          cost.trashInstalledCardId !== undefined ||
+          cost.derezCardId !== undefined ||
+          cost.maintenanceSourceCardId !== undefined ||
+          cost.returnProgramToGripCardId !== undefined,
+      ),
+    ).toBe(false);
     const plan = decision.decisionDebug!.planFirstDecision!;
     expect(plan.route).toMatchObject({
       actionId: action.actionId,

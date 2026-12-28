@@ -1,9 +1,14 @@
+import { publicInstallationOf } from "../../../packages/engine/src/game/state/public-installation";
 import { afterEach, expect, it } from "vitest";
 import {
   chooseRunnerAction,
   chooseCorpAction,
 } from "../../../packages/ai/src/index";
 import { buildAiDecisionInput } from "../../../packages/ai/src/runtime/ai-decision-input";
+import {
+  actionClickCost,
+  actionCreditCost,
+} from "../../../packages/ai/src/runtime/action-cost";
 import { resetResidentPlanPortfolioMemory } from "../../../packages/ai/src/plans/resident-plan-portfolio-memory";
 import {
   hashState,
@@ -51,7 +56,17 @@ it.each([
         stepId: pf.selectedStep!.stepId,
       });
       expect(selected.payOrTrashProgramSubroutineIndexes).toEqual([0]);
-      expect(selected.costs).toEqual([{ credits: 2 }]);
+      expect(actionClickCost(selected)).toBe(0);
+      expect(actionCreditCost(selected)).toBe(2);
+      expect(
+        selected.costs.some(
+          (cost) =>
+            cost.trashInstalledCardId !== undefined ||
+            cost.derezCardId !== undefined ||
+            cost.maintenanceSourceCardId !== undefined ||
+            cost.returnProgramToGripCardId !== undefined,
+        ),
+      ).toBe(false);
     } else {
       expect(input.legalActions).toHaveLength(1);
       expect(pf.selectionAuthority).toBe("engine_window");
@@ -110,8 +125,20 @@ it("binds the existing Corp choice owner to the actual offered program-trash cho
     planInstanceId: pf.selectedStep!.planInstanceId,
     stepId: pf.selectedStep!.stepId,
   });
+  const selectedIds = decision.selectedChoices?.selectedOptionIds;
+  const publicTarget = input.playerView.pendingChoice!.options.find(
+    (option) => Array.isArray(selectedIds) && option.id === selectedIds[0],
+  )?.value;
+  const target = state.runner.rig.programs.find(
+    (id) => publicInstallationOf(state, id) === publicTarget,
+  );
+  if (typeof target !== "string") throw Error("Missing offered program target");
   const after = apply(state, selected, decision.selectedChoices);
-  expect(after.runner.rig.programs).toHaveLength(1);
-  expect(after.runner.heap).toHaveLength(state.runner.heap.length + 1);
+  expect([...after.runner.rig.programs].sort()).toEqual(
+    state.runner.rig.programs.filter((id) => id !== target).sort(),
+  );
+  expect([...after.runner.heap].sort()).toEqual(
+    [...state.runner.heap, target].sort(),
+  );
   expect(validateGameState(after)).toEqual({ ok: true, errors: [] });
 });
