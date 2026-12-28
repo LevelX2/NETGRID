@@ -1,3 +1,4 @@
+import { expectComparedRunnerActions } from "../../test-fixtures/runner-plan-audit.test-support";
 import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { afterEach, expect, it } from "vitest";
 import {
@@ -48,31 +49,9 @@ it("uses the open Archives run to learn the HQ hand and does not repeat the look
   const start = input.legalActions.find(
     (a) => a.actionId === decision.actionId,
   )!;
-  const targets = evaluateRunnerRunTargets({ input }).map((t) => [
-    t.actionId,
-    t.hqInspection,
-    t.recommendation,
-    t.score,
-    t.routeQuote?.reachability,
-  ]);
-  const trace = decision.decisionDebug?.planFirstDecision;
-  expect(
-    start,
-    JSON.stringify({
-      targets,
-      archives: trace?.dispositions?.filter(
-        (d) =>
-          d.actionId === currentOffer(input, "start_run", "archives").actionId,
-      ),
-      lines: trace?.turnPlanning?.heads
-        ?.filter((h) =>
-          JSON.stringify(h).includes(
-            currentOffer(input, "start_run", "archives").actionId,
-          ),
-        )
-        .map((h) => Object.keys(h)),
-    }),
-  ).toMatchObject({ type: "start_run", payload: { serverId: "archives" } });
+  const archives = currentOffer(input, "start_run", "archives");
+  expect(start.actionId).toBe(archives.actionId);
+  expectComparedRunnerActions(decision, "runner.pressure_central", [archives]);
   expect(
     decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
   ).toBe("runner.pressure_central");
@@ -160,10 +139,9 @@ it.each([
       reconstructBeliefState(input).runnerOpponentModel!.hqHandMemory;
     expect(memory.knownCount).toBe(2);
     expect(memory.handCount - memory.knownCount).toBe(1);
+    const archives = currentOffer(input, "start_run", "archives");
     const target = evaluateRunnerRunTargets({ input }).find(
-      (candidate) =>
-        candidate.actionId ===
-        currentOffer(input, "start_run", "archives").actionId,
+      (candidate) => candidate.actionId === archives.actionId,
     )!;
     if (deferred) {
       expect(target.knownAccessState).toBe("known_no_current_payoff");
