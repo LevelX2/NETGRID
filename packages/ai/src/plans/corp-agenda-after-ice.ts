@@ -9,11 +9,11 @@ type Entry = {
   recipient: Line["recipient"];
   binding: Pick<Line["binding"], "action" | "need">;
   option: Pick<Line["option"], "role" | "provider"> & {
-    defense?: Pick<NonNullable<Line["option"]["defense"]>, "kind">;
+    defense?: Pick<NonNullable<Line["option"]["defense"]>, "kind"> | null;
     score?: Pick<
       NonNullable<Line["option"]["score"]>,
       "phase" | "points" | "afterDefense"
-    >;
+    > | null;
   };
 };
 
