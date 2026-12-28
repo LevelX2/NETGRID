@@ -1,6 +1,12 @@
 import { counterTitle } from "../counter-detail";
 import type { EventDetailContext } from "../event-detail-context";
 import { type ChronicleDetail } from "../detail-types";
+import type { ChronicleTranslate } from "../types";
+import type { PublicEventPayload, PublicResolvedGameEffect } from "@netgrid/shared";
+import { cardDefinitionIdValue, cardDefinitionIdsFromCsv } from "../../../cards/card-definition-id";
+import { quantity, record } from "../detail-payload";
+import { payloadAbilityId } from "../../../actions/action-payload";
+
 
 export function virusPurgeDetail(
   facts: EventDetailContext,
@@ -48,52 +54,16 @@ export function storedAndVirusCountersDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {
   const {
-    context,
     t,
     server,
     ability,
     n,
     s,
-    b,
-    sourceId,
-    target,
     known,
     say,
-    detail,
   } = facts;
-  if (b("delayedInstallChoiceOpened")) return say("shellInstallChoice");
-  const initialMode = s("delayedInstallSubtype");
-  if (initialMode)
-    return say("shellInstallSubtype", {
-      subtype:
-        initialMode === "code_gate"
-          ? "Code Gate"
-          : initialMode[0]!.toUpperCase() + initialMode.slice(1),
-    });
-  if (s("shellTradersAbility") === "set_aside_from_grip")
-    return say("shellSetAside", {
-      card: context.cardTitle ?? s("title") ?? target,
-      counters: known(n("shellCounterAmount")),
-    });
-  if (
-    ["remove_shell_counter", "start_turn_remove_shell_counter"].includes(
-      s("shellTradersAbility") ??
-        (sourceId === 388 ? ability : undefined) ??
-        "",
-    )
-  )
-    return say(
-      "shellRemoved",
-      {
-        card: context.cardTitle ?? target,
-        remaining: known(n("remainingCounters")),
-      },
-      b("installedFromSpecialZone") === true
-        ? detail("freeInstalled")
-        : b("shellAutoInstallPendingMemoryTrash") === true
-          ? detail("muRequired")
-          : undefined,
-    );
+  const delayed = delayedInstallCounterDetail(facts);
+  if (delayed) return delayed;
   if (ability === "remove_runner_trace_counter") {
     const paid = n("paidCredits");
     return {
@@ -112,4 +82,329 @@ export function storedAndVirusCountersDetail(
       undefined,
       "run",
     );
+}
+
+/** Both the action and the automatic turn-start effect describe the same
+ * public counter outcome. Neither may infer an installation from zero alone. */
+export function delayedInstallCounterOutcomeTitle(
+  t: ChronicleTranslate,
+  receipt: {
+    source: string;
+    card: string;
+    removed: unknown;
+    remaining: unknown;
+    opened: unknown;
+    installed: unknown;
+    removedFromGame: unknown;
+    waived: unknown;
+    paid?: number | undefined;
+    requiredPaid?: boolean;
+    agendaCost?: number | undefined;
+    agendaPaid?: number | undefined;
+    subtype?: string | undefined;
+    trashed?: readonly string[];
+    host?: string | undefined;
+  },
+): string {
+  const {
+    source,
+    card,
+    removed,
+    remaining,
+    opened,
+    installed,
+    removedFromGame,
+    waived,
+    paid,
+    requiredPaid,
+    agendaCost,
+    agendaPaid,
+    subtype,
+    trashed,
+    host,
+  } = receipt;
+  if (
+    !quantity(removed) ||
+    !quantity(remaining) ||
+    typeof opened !== "boolean" ||
+    typeof installed !== "boolean" ||
+    typeof removedFromGame !== "boolean" ||
+    (opened
+      ? removed !== 0 || remaining !== 1 || installed || removedFromGame
+      : removed !== 1 ||
+        (remaining === 0
+          ? installed === removedFromGame
+          : installed || removedFromGame)) ||
+    (requiredPaid ? paid !== 1 : paid !== undefined && paid !== 0) ||
+    (installed ? waived !== true : waived === true) ||
+    ((agendaCost !== undefined || agendaPaid !== undefined) &&
+      (!installed ||
+        !quantity(agendaCost) ||
+        !quantity(agendaPaid) ||
+        agendaCost !== agendaPaid ||
+        !agendaPaid)) ||
+    (subtype !== undefined &&
+      (!installed || !["code_gate", "sentry", "wall"].includes(subtype))) ||
+    (trashed?.length && !installed) ||
+    (host !== undefined && !installed)
+  )
+    throw Error("chronicle_delayed_install_outcome_unbound");
+  const text = opened
+    ? t("details.shellInstallChoice", { source, target: card })
+    : t("effect.shellCountersRemoved", { source, card, amount: removed });
+  const parts = [
+    text,
+    t("details.delayedInstallRemaining", { amount: remaining }),
+  ];
+  if (paid !== undefined && paid > 0)
+    parts.push(t("details.delayedInstallPaid", { amount: paid }));
+  if (installed)
+    parts.push(
+      t("details.delayedInstallInstalled", {
+        card: host ? t("details.accessRigHosted", { card, host }) : card,
+      }),
+    );
+  if (removedFromGame) parts.push(t("details.delayedInstallRemoved", { card }));
+  if (agendaPaid)
+    parts.push(t("details.delayedInstallAgendaPaid", { amount: agendaPaid }));
+  if (subtype) parts.push(t("details.delayedInstallSubtype", { subtype }));
+  if (trashed?.length)
+    parts.push(
+      t("details.muTrashed", {
+        count: trashed.length,
+        cards: trashed.join(", "),
+      }),
+    );
+  return parts.join(" ");
+}
+
+/** A published fact can be flat or carried by the existing amounts/targets
+ * contract, but two supplied representations may not disagree. */
+function delayedInstallField(
+  p: PublicEventPayload,
+  group: "amounts" | "targets",
+  key: string,
+  error: string,
+): unknown {
+  const flat = p[key],
+    nested = record(p[group])?.[key];
+  if (flat !== undefined && nested !== undefined && flat !== nested)
+    throw Error(error);
+  return flat !== undefined ? flat : nested;
+}
+function delayedInstallAmount(
+  p: PublicEventPayload,
+  key: string,
+): number | undefined {
+  const value = delayedInstallField(
+    p,
+    "amounts",
+    key,
+    "chronicle_delayed_install_outcome_unbound",
+  );
+  if (value === undefined) return;
+  if (!quantity(value))
+    throw Error("chronicle_delayed_install_outcome_unbound");
+  return value;
+}
+function delayedInstallDefinition(p: PublicEventPayload, key: string) {
+  const value = delayedInstallField(
+    p,
+    "targets",
+    key,
+    "chronicle_delayed_install_target_unbound",
+  );
+  if (value === undefined) return;
+  const id = cardDefinitionIdValue(value);
+  if (!id) throw Error("chronicle_delayed_install_target_unbound");
+  return id;
+}
+function delayedInstallFlag(
+  p: PublicEventPayload,
+  key: string,
+): boolean | undefined {
+  const value = delayedInstallField(
+    p,
+    "targets",
+    key,
+    "chronicle_delayed_install_outcome_unbound",
+  );
+  if (value === undefined) return;
+  if (typeof value !== "boolean")
+    throw Error("chronicle_delayed_install_outcome_unbound");
+  return value;
+}
+
+/** An explicitly bound effect slot is the only counter receipt the primary
+ * choice replaces. A subsequent identical definition is still independent. */
+export function boundDelayedInstallChoiceCounterEffect(
+  p: PublicEventPayload,
+): PublicResolvedGameEffect | undefined {
+  const ability = payloadAbilityId(p);
+  const reason = p.shellCounterRemovalReason;
+  const id = p.delayedInstallCounterEffectId;
+  // The actual producer emits the corresponding effect for all completed
+  // start-turn choices. Opening a further window creates no such duplicate.
+  const required =
+    (ability === "start_turn_remove_shell_counter" ||
+      ([
+        "resolve_delayed_install_destination",
+        "resolve_delayed_install_memory",
+      ].includes(ability ?? "") &&
+        reason === "start_turn")) &&
+    delayedInstallFlag(p, "delayedInstallChoiceOpened") === false;
+  if (id === undefined) {
+    if (required)
+      throw Error("chronicle_delayed_install_counter_effect_unbound");
+    return;
+  }
+  const effect = p.resolvedEffects?.find((e) => e.effectId === id);
+  const sourceId = delayedInstallDefinition(p, "sourceDefinitionId");
+  const targetId = delayedInstallDefinition(p, "targetCardDefinitionId");
+  if (
+    !required ||
+    !quantity(id) ||
+    !effect ||
+    effect.visibility !== "public" ||
+    effect.side !== "runner" ||
+    effect.kind !== "counter_change" ||
+    effect.reason !== "start_of_turn" ||
+    effect.counterType !== "shell" ||
+    effect.sourceDefinitionId !== sourceId ||
+    effect.cardDefinitionId !== targetId ||
+    effect.removedCounterAmount !==
+      delayedInstallAmount(p, "removedCounterAmount") ||
+    effect.remainingCounters !== delayedInstallAmount(p, "remainingCounters") ||
+    effect.delayedInstallChoiceOpened !==
+      delayedInstallFlag(p, "delayedInstallChoiceOpened") ||
+    effect.delayedInstallInstalledTarget !==
+      delayedInstallFlag(p, "delayedInstallInstalledTarget") ||
+    effect.delayedInstallRemovedFromGame !==
+      delayedInstallFlag(p, "delayedInstallRemovedFromGame") ||
+    effect.delayedInstallNormalCreditCostWaived !==
+      delayedInstallFlag(p, "delayedInstallNormalCreditCostWaived") ||
+    effect.installAgendaPointCost !==
+      delayedInstallAmount(p, "installAgendaPointCost") ||
+    effect.agendaPointCostPaid !==
+      delayedInstallAmount(p, "agendaPointCostPaid")
+  )
+    throw Error("chronicle_delayed_install_counter_effect_unbound");
+  return effect;
+}
+
+export function delayedInstallCounterDetail(
+  facts: EventDetailContext,
+): ChronicleDetail | undefined {
+  const { ability, p, s, name, t } = facts;
+  if (
+    ![
+      "set_aside_from_grip",
+      "remove_shell_counter",
+      "start_turn_remove_shell_counter",
+      "resolve_delayed_install_memory",
+      "resolve_delayed_install_destination",
+    ].includes(ability ?? "")
+  )
+    return;
+  const sourceId = delayedInstallDefinition(p, "sourceDefinitionId");
+  const targetId = delayedInstallDefinition(p, "targetCardDefinitionId");
+  const source = name(sourceId) ?? s("sourceTitle");
+  const card = name(targetId) ?? s("targetCardTitle");
+  if (!sourceId || !targetId || !source || !card)
+    throw Error("chronicle_delayed_install_target_unbound");
+  const remaining = delayedInstallAmount(p, "remainingCounters");
+  const base = {
+    category: "card" as const,
+    visibility: "public" as const,
+    groupLabel: t("group.card"),
+    replaceCardContext: true as const,
+    cardDefinitionId: targetId,
+    cardTitle: card,
+    chips: [source, card],
+    importance: "important" as const,
+  };
+  if (ability === "set_aside_from_grip") {
+    const added = delayedInstallAmount(p, "addedCounterAmount");
+    if (!quantity(added) || remaining !== added)
+      throw Error("chronicle_delayed_install_preparation_unbound");
+    return {
+      ...base,
+      title: t("details.shellSetAside", {
+        subject: facts.subject,
+        source,
+        card,
+        counters: added,
+      }),
+    };
+  }
+  const reason = p.shellCounterRemovalReason;
+  if (
+    (ability === "start_turn_remove_shell_counter" &&
+      reason !== "start_turn") ||
+    ([
+      "resolve_delayed_install_destination",
+      "resolve_delayed_install_memory",
+    ].includes(ability ?? "") &&
+      reason !== "paid" &&
+      reason !== "start_turn")
+  )
+    throw Error("chronicle_delayed_install_outcome_unbound");
+  boundDelayedInstallChoiceCounterEffect(p);
+  const installed = delayedInstallFlag(p, "delayedInstallInstalledTarget");
+  const hostId = delayedInstallDefinition(p, "hostDefinitionId");
+  const host = name(hostId);
+  if (hostId && (!installed || !host))
+    throw Error("chronicle_delayed_install_target_unbound");
+  const trashedIds =
+    ability === "resolve_delayed_install_memory"
+      ? cardDefinitionIdsFromCsv(
+          delayedInstallField(
+            p,
+            "targets",
+            "trashedCardDefinitionIds",
+            "chronicle_delayed_install_memory_trash_unbound",
+          ),
+        )
+      : [];
+  const trashed = trashedIds
+    .map(name)
+    .filter((title): title is string => title !== undefined);
+  if (ability === "resolve_delayed_install_memory") {
+    const trashCount = delayedInstallAmount(p, "trashedCount");
+    if (
+      !quantity(trashCount) ||
+      trashCount < 1 ||
+      trashCount !== trashed.length ||
+      trashedIds.length !== trashCount
+    )
+      throw Error("chronicle_delayed_install_memory_trash_unbound");
+  }
+  const subtype = delayedInstallField(
+    p,
+    "targets",
+    "delayedInstallSubtype",
+    "chronicle_delayed_install_outcome_unbound",
+  );
+  if (subtype !== undefined && typeof subtype !== "string")
+    throw Error("chronicle_delayed_install_outcome_unbound");
+  return {
+    ...base,
+    title: delayedInstallCounterOutcomeTitle(t, {
+      source,
+      card,
+      removed: delayedInstallAmount(p, "removedCounterAmount"),
+      remaining,
+      opened: delayedInstallFlag(p, "delayedInstallChoiceOpened"),
+      installed,
+      removedFromGame: delayedInstallFlag(p, "delayedInstallRemovedFromGame"),
+      waived: delayedInstallFlag(p, "delayedInstallNormalCreditCostWaived"),
+      paid: delayedInstallAmount(p, "paidCredits"),
+      requiredPaid: ability === "remove_shell_counter",
+      agendaCost: delayedInstallAmount(p, "installAgendaPointCost"),
+      agendaPaid: delayedInstallAmount(p, "agendaPointCostPaid"),
+      subtype,
+      trashed,
+      host,
+    }),
+  };
 }

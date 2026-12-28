@@ -1755,9 +1755,15 @@
       "payload": {
         "actor": "runner",
         "actionType": "trigger_ability",
-        "title": "Simple Fracter",
-        "shellTradersAbility": "set_aside_from_grip",
-        "shellCounterAmount": 2
+        "sourceDefinitionId": 388,
+        "abilityId": "set_aside_from_grip",
+        "targets": {
+          "targetCardDefinitionId": 597
+        },
+        "amounts": {
+          "addedCounterAmount": 2,
+          "remainingCounters": 2
+        }
       },
       "context": {
         "cardTitle": "Simple Fracter"
@@ -1771,11 +1777,21 @@
       "side": "runner",
       "payload": {
         "actor": "runner",
-        "actionType": "end_turn",
-        "title": "Simple Fracter",
-        "shellTradersAbility": "start_turn_remove_shell_counter",
-        "remainingCounters": 0,
-        "installedFromSpecialZone": true
+        "actionType": "resolve_choice",
+        "sourceDefinitionId": 388,
+        "abilityId": "resolve_delayed_install_destination",
+        "targets": {
+          "targetCardDefinitionId": 597
+        },
+        "amounts": {
+          "removedCounterAmount": 1,
+          "remainingCounters": 0
+        },
+        "delayedInstallChoiceOpened": false,
+        "delayedInstallInstalledTarget": true,
+        "delayedInstallRemovedFromGame": false,
+        "delayedInstallNormalCreditCostWaived": true,
+        "shellCounterRemovalReason": "paid"
       },
       "context": {
         "cardTitle": "Simple Fracter"
@@ -1790,11 +1806,19 @@
       "payload": {
         "actor": "runner",
         "actionType": "trigger_ability",
-        "title": "The Shell Traders",
         "sourceDefinitionId": 388,
         "abilityId": "remove_shell_counter",
-        "targetCardDefinitionId": 597,
-        "remainingCounters": 1
+        "targets": {
+          "targetCardDefinitionId": 597
+        },
+        "amounts": {
+          "removedCounterAmount": 1,
+          "remainingCounters": 1,
+          "paidCredits": 1
+        },
+        "delayedInstallChoiceOpened": false,
+        "delayedInstallInstalledTarget": false,
+        "delayedInstallRemovedFromGame": false
       },
       "context": {},
       "catalog": 0
@@ -1806,12 +1830,40 @@
       "side": "runner",
       "payload": {
         "actor": "runner",
-        "actionType": "end_turn",
-        "title": "The Shell Traders",
-        "shellTradersAbility": "start_turn_remove_shell_counter",
-        "targetCardDefinitionId": 591,
-        "remainingCounters": 0,
-        "installedFromSpecialZone": true
+        "actionType": "resolve_choice",
+        "sourceDefinitionId": 388,
+        "abilityId": "start_turn_remove_shell_counter",
+        "targets": {
+          "targetCardDefinitionId": 591
+        },
+        "amounts": {
+          "removedCounterAmount": 1,
+          "remainingCounters": 0
+        },
+        "delayedInstallChoiceOpened": false,
+        "delayedInstallInstalledTarget": true,
+        "delayedInstallRemovedFromGame": false,
+        "delayedInstallNormalCreditCostWaived": true,
+        "shellCounterRemovalReason": "start_turn",
+        "delayedInstallCounterEffectId": 0,
+        "resolvedEffects": [
+          {
+            "effectId": 0,
+            "kind": "counter_change",
+            "visibility": "public",
+            "side": "runner",
+            "reason": "start_of_turn",
+            "counterType": "shell",
+            "sourceDefinitionId": 388,
+            "cardDefinitionId": 591,
+            "removedCounterAmount": 1,
+            "remainingCounters": 0,
+            "delayedInstallChoiceOpened": false,
+            "delayedInstallInstalledTarget": true,
+            "delayedInstallRemovedFromGame": false,
+            "delayedInstallNormalCreditCostWaived": true
+          }
+        ]
       },
       "context": {},
       "catalog": 0
@@ -9714,6 +9766,9 @@
             "counterType": "shell",
             "removedCounterAmount": 1,
             "remainingCounters": 1,
+            "delayedInstallChoiceOpened": false,
+            "delayedInstallInstalledTarget": false,
+            "delayedInstallRemovedFromGame": false,
             "sourceDefinitionId": 388,
             "sourceTitle": "The Shell Traders",
             "cardDefinitionId": 597,

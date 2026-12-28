@@ -1,3 +1,4 @@
+import { germanChronicleTranslate as delayedInstallTranslate } from "../features/chronicle/model/german-chronicle";
 import { withChroniclePresentationForTest } from "../../../tests/fixtures/chronicle-presentation";
 import { poolPump } from "../test-utils/chronicle-pump";
 import { listPublicCardViews } from "@netgrid/cards/server";
@@ -1443,78 +1444,43 @@ describe("formatChronicleEvent", () => {
   });
 
   it("describes The Shell Traders set-aside and Shell-counter actions", () => {
-    const setAside = formatChronicleEvent(
-      makeEvent("trigger_ability", {
-        actor: "runner",
-        label: "The Shell Traders: Simple Fracter beiseitelegen",
-        title: "Simple Fracter",
-        shellTradersAbility: "set_aside_from_grip",
-        shellCounterAmount: 2,
-      }),
-      "runner",
-      { cardTitle: "Simple Fracter" },
-    );
-    const remove = formatChronicleEvent(
-      makeEvent("end_turn", {
-        actor: "runner",
-        label: "The Shell Traders: 1 Shell-Counter entfernen",
-        title: "Simple Fracter",
-        shellTradersAbility: "start_turn_remove_shell_counter",
-        remainingCounters: 0,
-        installedFromSpecialZone: true,
-      }),
-      "runner",
-      { cardTitle: "Simple Fracter" },
-    );
-
-    expect(setAside.title).toBe(
-      "Du hast Simple Fracter mit 2 Shell-Countern beiseitegelegt.",
-    );
-    expect(setAside.chips).toContain("Set Aside");
-    expect(setAside.chips).toContain("Simple Fracter");
-    expect(setAside.chips).toContain("2 Shell");
-    expect(remove.title).toBe(
-      "Du hast 1 Shell-Counter von Simple Fracter entfernt; Karte kostenlos installiert.",
-    );
-    expect(remove.chips).toContain("Shell -1");
-    expect(remove.chips).toContain("Installiert");
+    const context = { translate: delayedInstallTranslate };
+    const setAside = formatChronicleEvent(makeEvent("trigger_ability", {
+      actor: "runner", abilityId: "set_aside_from_grip", sourceDefinitionId: 388,
+      targets: { targetCardDefinitionId: 597 }, amounts: { addedCounterAmount: 2, remainingCounters: 2 },
+    }), "runner", context);
+    const remove = formatChronicleEvent(makeEvent("resolve_choice", {
+      actor: "runner", abilityId: "resolve_delayed_install_destination", shellCounterRemovalReason:"paid", sourceDefinitionId: 388,
+      targets: { targetCardDefinitionId: 597 }, amounts: { removedCounterAmount: 1, remainingCounters: 0 },
+      delayedInstallChoiceOpened:false, delayedInstallInstalledTarget:true, delayedInstallRemovedFromGame:false, delayedInstallNormalCreditCostWaived:true,
+    }), "runner", context);
+    expect(setAside).toMatchObject({ title: delayedInstallTranslate("details.shellSetAside", {subject:"Du",source:"The Shell Traders",card:"Simple Fracter",counters:2}), cardDefinitionId:597,cardTitle:"Simple Fracter" });
+    expect(setAside.chips).toContain("The Shell Traders");
+    expect(remove).toMatchObject({ cardDefinitionId:597,cardTitle:"Simple Fracter" });
+    expect(remove.title).toContain(delayedInstallTranslate("effect.shellCountersRemoved",{source:"The Shell Traders",amount:1,card:"Simple Fracter"}));
+    expect(remove.title).toContain(delayedInstallTranslate("details.delayedInstallInstalled",{card:"Simple Fracter"}));
   });
 
   it("prefers Shell Traders target card names over the source title for counter removal", () => {
-    const paid = formatChronicleEvent(
-      makeEvent("trigger_ability", {
-        actor: "runner",
-        label: "The Shell Traders: Shell-Counter entfernen",
-        title: "The Shell Traders",
-        sourceDefinitionId: 388,
-        abilityId: "remove_shell_counter",
-        targetCardDefinitionId: 597,
-        remainingCounters: 1,
-      }),
-      "runner",
-    );
-    const startTurn = formatChronicleEvent(
-      makeEvent("end_turn", {
-        actor: "runner",
-        label: "The Shell Traders: 1 Shell-Counter entfernen",
-        title: "The Shell Traders",
-        shellTradersAbility: "start_turn_remove_shell_counter",
-        targetCardDefinitionId: 591,
-        remainingCounters: 0,
-        installedFromSpecialZone: true,
-      }),
-      "runner",
-    );
-
-    expect(paid.title).toBe(
-      "Du hast 1 Shell-Counter von Simple Fracter entfernt.",
-    );
-    expect(startTurn.title).toBe(
-      "Du hast 1 Shell-Counter von Simple Decoder entfernt; Karte kostenlos installiert.",
-    );
-    expect(JSON.stringify([paid, startTurn])).not.toContain(
-      "von The Shell Traders entfernt",
-    );
+    const context = { translate: delayedInstallTranslate };
+    const paid = formatChronicleEvent(makeEvent("trigger_ability", {
+      actor:"runner", title:"The Shell Traders", sourceDefinitionId:388, abilityId:"remove_shell_counter",
+      targets:{targetCardDefinitionId:597}, amounts:{removedCounterAmount:1,remainingCounters:1,paidCredits:1},
+      delayedInstallChoiceOpened:false, delayedInstallInstalledTarget:false, delayedInstallRemovedFromGame:false,
+    }),"runner",context);
+    const startTurn = formatChronicleEvent(makeEvent("resolve_choice", {
+      actor:"runner", title:"The Shell Traders", sourceDefinitionId:388, abilityId:"start_turn_remove_shell_counter", shellCounterRemovalReason:"start_turn", delayedInstallCounterEffectId:0,
+      resolvedEffects:[{ effectId:0,kind:"counter_change",visibility:"public",side:"runner",reason:"start_of_turn",counterType:"shell",sourceDefinitionId:388,cardDefinitionId:591,removedCounterAmount:1,remainingCounters:0,delayedInstallChoiceOpened:false,delayedInstallInstalledTarget:true,delayedInstallRemovedFromGame:false,delayedInstallNormalCreditCostWaived:true }],
+      targets:{targetCardDefinitionId:591},amounts:{removedCounterAmount:1,remainingCounters:0},
+      delayedInstallChoiceOpened:false,delayedInstallInstalledTarget:true,delayedInstallRemovedFromGame:false,delayedInstallNormalCreditCostWaived:true,
+    }),"runner",context);
+    expect(paid).toMatchObject({cardDefinitionId:597,cardTitle:"Simple Fracter"});
+    expect(paid.title).toContain(delayedInstallTranslate("effect.shellCountersRemoved",{source:"The Shell Traders",amount:1,card:"Simple Fracter"}));
+    expect(paid.title).toContain(delayedInstallTranslate("details.delayedInstallPaid",{amount:1}));
+    expect(startTurn).toMatchObject({cardDefinitionId:591,cardTitle:"Simple Decoder"});
+    expect(startTurn.title).toContain(delayedInstallTranslate("details.delayedInstallInstalled",{card:"Simple Decoder"}));
+    expect(startTurn.title).not.toContain(delayedInstallTranslate("details.delayedInstallPaid",{amount:1}));
+    expect(JSON.stringify([paid,startTurn])).not.toContain("von The Shell Traders entfernt");
   });
 
   it("keeps end-turn entries and shows card credit payouts as separate economy entries", () => {
@@ -8264,6 +8230,7 @@ describe("formatChronicleEvent", () => {
             counterType: "shell",
             removedCounterAmount: 1,
             remainingCounters: 1,
+            delayedInstallChoiceOpened:false,delayedInstallInstalledTarget:false,delayedInstallRemovedFromGame:false,
             sourceDefinitionId: 388,
             sourceTitle: "The Shell Traders",
             cardDefinitionId: 597,
@@ -8276,9 +8243,9 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(items[0]).toMatchObject({
-      title: "The Shell Traders: 1 Shell-Counter von Simple Fracter entfernt.",
+      title: "The Shell Traders: 1 Shell-Counter von Simple Fracter entfernt. Noch 1 Shell-Counter.",
       groupLabel: "Karten", cardDefinitionId: 597, cardTitle: "Simple Fracter",
-      chips: ["The Shell Traders", "Noch 1 Shell-Counter"],
+      chips: ["The Shell Traders", "Simple Fracter"],
     });
   });
 

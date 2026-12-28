@@ -1121,7 +1121,7 @@ export function chronicleEffectDetail(
         ...(count && names.every(Boolean) ? { description: names.join(", ") } : {}),
       };
     }
-    if (counterType === "shell" && removed !== undefined && removed > 0) return;
+    if (counterType === "shell" && effect.reason === "start_of_turn") return;
     const target = publicAccess ? undefined : counterType?.startsWith("socket_")
       ? chronicleServerLabel(s("serverId", "serverLabel"), t)
       : publicCardTitle(d("cardDefinitionId"), catalog) ?? s("cardTitle");

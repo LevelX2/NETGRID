@@ -1,3 +1,4 @@
+import { delayedInstallCounterDetail } from "./counters";
 import type { EventDetailContext } from "../event-detail-context";
 import { programMemoryStep } from "../resolved-choices";
 import { type ChronicleDetail } from "../detail-types";
@@ -609,13 +610,8 @@ export function programInstallationMemoryDetail(
 export function automaticStoredInstallationDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {
-  const { context, s, target, say, detail } = facts;
-  if (s("shellTradersAbility") === "auto_install_after_memory_choice")
-    return say(
-      "shellAutoInstalled",
-      { card: context.cardTitle ?? target },
-      detail("freeInstalled"),
-    );
+  if (facts.ability === "resolve_delayed_install_memory")
+    return delayedInstallCounterDetail(facts);
 }
 
 export function publicZoneTransitionDetail(

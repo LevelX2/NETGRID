@@ -1,3 +1,4 @@
+import { boundDelayedInstallChoiceCounterEffect } from "./event-details/counters";
 import { corpDrawResultEffect } from "./chronicle-corp-draw";
 import { hasProgramOrAccessChoice } from "./choice-program-and-access";
 export { brokenIceVirusStep, programMemoryStep } from "./choice-program-and-access";
@@ -99,6 +100,7 @@ export function reportedChoiceEffect(
   const p = event.publicPayload;
   if (e.visibility !== "public" || !isCardDefinitionId(e.sourceDefinitionId))
     return false;
+  if (e.effectId === boundDelayedInstallChoiceCounterEffect(p)?.effectId) return true;
   if (e.kind === "draw_cards" && e.awaitingCorpDrawChoice) return true;
   if (e.kind === "draw_cards" && p.corpDrawResultEffectId !== undefined)
     return corpDrawResultEffect(p)?.effectId === e.effectId;

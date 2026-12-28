@@ -97,6 +97,13 @@ export type ResolvedGameEffect<Id extends string | number = string> = {
   removedCounterAmount?: number;
   advancementCounterCount?: number;
   remainingCounters?: number;
+  /** Actual delayed-install outcome on an automatic Runner turn-start counter receipt. */
+  delayedInstallChoiceOpened?: boolean;
+  delayedInstallInstalledTarget?: boolean;
+  delayedInstallRemovedFromGame?: boolean;
+  delayedInstallNormalCreditCostWaived?: boolean;
+  installAgendaPointCost?: number;
+  agendaPointCostPaid?: number;
   addedCounterAmount?: number;
   counterMutation?: PublicCounterMutation;
   /** Public recipient of a continuous strength contribution change. */

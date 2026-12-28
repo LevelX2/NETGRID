@@ -260,7 +260,6 @@ export function applyDelayedInstallStartOfTurn(
       reason: "start_turn",
       effects: installEffects,
     });
-    if (result.installChoiceOpened) return;
     effects?.push(
       delayedInstallStartTurnCounterEffect(
         host,
@@ -270,6 +269,7 @@ export function applyDelayedInstallStartOfTurn(
       ),
       ...installEffects,
     );
+    if (result.installChoiceOpened) return;
   }
 }
 
@@ -329,19 +329,13 @@ export function resolveDelayedInstallStartTurnChoice(
     reason: "start_turn",
     legalAction,
   });
-  if (!result.installChoiceOpened) {
-    effects?.push(
-      delayedInstallStartTurnCounterEffect(
-        host,
-        sourceCardId,
-        targetCardId,
-        result,
-      ),
-    );
-  }
+  appendDelayedInstallChoiceCounterEffect(
+    host, sourceCardId, targetCardId, result, legalAction, effects,
+  );
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
     delayedInstallAbility: "start_turn_remove_shell_counter",
+    shellCounterRemovalReason: "start_turn",
     abilityFamily: "hosting-counters",
     effectKind: "counter_change",
     sourceDefinitionId: delayedInstallSourceDefinitionId(host, sourceCardId),
@@ -471,7 +465,7 @@ export function resolveDelayedInstallPlacementChoice(
     host.zones.trashRunnerInstalledCardToHeap(state, cardId);
   delete state.pendingChoice;
   host.counters.spendCardCounter(state, targetCardId, "shell", 1);
-  installDelayedPreparedCardForFree(
+  const agendaPointCostPaid = installDelayedPreparedCardForFree(
     host,
     targetCardId,
     legalAction,
@@ -479,17 +473,14 @@ export function resolveDelayedInstallPlacementChoice(
     hostOnCardId,
     selectedSubtype,
   );
-  const result = { remainingCounters: 0, installed: true };
-  if (reason === "start_turn") {
-    effects?.push(
-      delayedInstallStartTurnCounterEffect(
-        host,
-        sourceCardId,
-        targetCardId,
-        result,
-      ),
+  const result: DelayedInstallResult = {
+    remainingCounters: 0, installed: true, installChoiceOpened: false,
+    removedFromGame: false, agendaPointCostPaid,
+  };
+  if (reason === "start_turn")
+    appendDelayedInstallChoiceCounterEffect(
+      host, sourceCardId, targetCardId, result, legalAction, effects,
     );
-  }
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
     delayedInstallAbility: "resolve_delayed_install_memory",
@@ -503,6 +494,8 @@ export function resolveDelayedInstallPlacementChoice(
     removedCounterAmount: 1,
     remainingCounters: 0,
     delayedInstallInstalledTarget: true,
+    delayedInstallChoiceOpened: false,
+    delayedInstallRemovedFromGame: false,
     trashedCount: uniqueCardIds.length,
     trashedCardDefinitionIds: trashedDefinitionIds.join(","),
     shellCounterRemovalReason: reason ?? "paid",
@@ -548,11 +541,39 @@ function startDelayedInstallStartTurnChoice(
   };
 }
 
+type DelayedInstallResult = {
+  remainingCounters: number;
+  installed: boolean;
+  installChoiceOpened: boolean;
+  removedFromGame: boolean;
+  agendaPointCostPaid?: number;
+};
+
+// A start-of-turn choice has both a primary action receipt and the existing
+// counter effect. Bind that precise effect slot before subsequent sources run.
+function appendDelayedInstallChoiceCounterEffect(
+  host: RunnerSpecialTriggerExecutionHost,
+  sourceCardId: CardInstanceId,
+  targetCardId: CardInstanceId,
+  result: DelayedInstallResult,
+  legalAction: LegalAction,
+  effects?: ResolvedGameEffect[],
+): void {
+  if (!effects || result.installChoiceOpened) return;
+  const effectId = (legalAction.resolvedEffects?.length ?? 0) + effects.length;
+  effects.push(
+    delayedInstallStartTurnCounterEffect(host, sourceCardId, targetCardId, result),
+  );
+  legalAction.payload = {
+    ...legalAction.payload, delayedInstallCounterEffectId: effectId,
+  };
+}
+
 function delayedInstallStartTurnCounterEffect(
   host: RunnerSpecialTriggerExecutionHost,
   sourceCardId: CardInstanceId,
   targetCardId: CardInstanceId,
-  result: { remainingCounters: number; installed: boolean },
+  result: DelayedInstallResult,
 ): ResolvedGameEffect {
   const targetDefinition = host.cards.definitionFor(host.state, targetCardId);
   return {
@@ -563,8 +584,16 @@ function delayedInstallStartTurnCounterEffect(
     amount: result.remainingCounters,
     reason: "start_of_turn",
     counterType: "shell",
-    removedCounterAmount: 1,
+    removedCounterAmount: result.installChoiceOpened ? 0 : 1,
     remainingCounters: result.remainingCounters,
+    delayedInstallChoiceOpened: result.installChoiceOpened,
+    delayedInstallInstalledTarget: result.installed,
+    delayedInstallRemovedFromGame: result.removedFromGame,
+    ...(result.installed ? { delayedInstallNormalCreditCostWaived: true } : {}),
+    ...(result.agendaPointCostPaid ? {
+      installAgendaPointCost: result.agendaPointCostPaid,
+      agendaPointCostPaid: result.agendaPointCostPaid,
+    } : {}),
     sourceDefinitionId: delayedInstallSourceDefinitionId(host, sourceCardId),
     sourceTitle: host.cards.publicTitle(
       delayedInstallSourceDefinitionId(host, sourceCardId),
@@ -697,6 +726,7 @@ function resolveDelayedInstallRemoveCounter(
     delayedInstallInstalledTarget: result.installed,
     delayedInstallChoiceOpened: result.installChoiceOpened,
     delayedInstallRemovedFromGame: result.removedFromGame,
+    paidCredits: 1,
     runnerCreditsAfter: state.runner.credits,
   };
 }
@@ -713,12 +743,7 @@ function removeShellCounterAndMaybeInstall(
     selectedSubtype?: string;
     hostOnCardId?: CardInstanceId;
   },
-): {
-  remainingCounters: number;
-  installed: boolean;
-  installChoiceOpened: boolean;
-  removedFromGame: boolean;
-} {
+): DelayedInstallResult {
   // Re-check the prepared target at resolution time because both paid and
   // start-of-turn removal can turn the last counter into an immediate install.
   if (!delayedInstallPreparedTargetIds(host).includes(targetCardId))
@@ -792,7 +817,7 @@ function removeShellCounterAndMaybeInstall(
       installChoiceOpened: false,
       removedFromGame: false,
     };
-  installDelayedPreparedCardForFree(
+  const agendaPointCostPaid = installDelayedPreparedCardForFree(
     host,
     targetCardId,
     context.legalAction,
@@ -805,6 +830,7 @@ function removeShellCounterAndMaybeInstall(
     installed: true,
     installChoiceOpened: false,
     removedFromGame: false,
+    agendaPointCostPaid,
   };
 }
 
@@ -825,9 +851,9 @@ function payDelayedInstallAdditionalCosts(
   host: RunnerSpecialTriggerExecutionHost,
   definition: CardDefinition,
   legalAction?: LegalAction,
-): void {
+): number {
   const cost = host.cards.additionalAgendaPointInstallCost(definition);
-  if (cost <= 0) return;
+  if (cost <= 0) return 0;
   if (cost !== 1)
     throw new Error(
       "Shell Traders unterstützt derzeit nur einen Agenda-Punkt als Zusatzkosten.",
@@ -846,6 +872,7 @@ function payDelayedInstallAdditionalCosts(
       spentAgendaCardId: agendaId,
       delayedInstallNormalCreditCostWaived: true,
     };
+  return cost;
 }
 
 function removeDelayedInstallTargetFromGame(
@@ -1072,19 +1099,15 @@ function resolveDelayedInstallDestinationChoice(
     ...(selectedSubtype ? { selectedSubtype } : {}),
     ...(typeof hostOnCardId === "string" ? { hostOnCardId } : {}),
   });
-  if (!result.installChoiceOpened && reason === "start_turn")
-    effects?.push(
-      delayedInstallStartTurnCounterEffect(
-        host,
-        sourceCardId,
-        targetCardId,
-        result,
-      ),
+  if (reason === "start_turn")
+    appendDelayedInstallChoiceCounterEffect(
+      host, sourceCardId, targetCardId, result, legalAction, effects,
     );
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
     abilityFamily: "hosting-counters",
     abilityId: "resolve_delayed_install_destination",
+    shellCounterRemovalReason: reason,
     delayedInstallChoiceOpened: result.installChoiceOpened,
     effectKind: "counter_change",
     sourceDefinitionId: delayedInstallSourceDefinitionId(host, sourceCardId),
@@ -1169,7 +1192,7 @@ function installDelayedPreparedCardForFree(
   effects?: ResolvedGameEffect[],
   hostOnCardId?: CardInstanceId,
   selectedSubtype?: string,
-): void {
+): number {
   const { state } = host;
   const definition = host.cards.definitionFor(state, cardId);
   const instance = host.cards.mustInstance(state.cardInstances, cardId);
@@ -1209,7 +1232,12 @@ function installDelayedPreparedCardForFree(
       ...legalAction.payload,
       delayedInstallSubtype: selectedSubtype,
     };
-  payDelayedInstallAdditionalCosts(host, definition, legalAction);
+  const agendaPointCostPaid = payDelayedInstallAdditionalCosts(
+    host, definition, legalAction,
+  );
+  if (legalAction) legalAction.payload = {
+    ...legalAction.payload, delayedInstallNormalCreditCostWaived: true,
+  };
 
   const origin = captureRunnerInstallationOrigin(state, cardId);
   host.zones.removeFromAllZones(state, cardId);
@@ -1267,6 +1295,7 @@ function installDelayedPreparedCardForFree(
       hostDefinitionId: host.cards.definitionFor(state, hostOnCardId).id,
     };
   }
+  return agendaPointCostPaid;
 }
 
 function delayedInstallCanInstallPreparedCardForFree(

@@ -1,3 +1,4 @@
+import { delayedInstallCounterOutcomeTitle } from "./event-details/counters";
 import type {
   PublicGameEvent,
   PublicResolvedGameEffect,
@@ -392,45 +393,23 @@ export function formatSemanticChronicleEffect(
       groupLabel: translate("group.card"),
     };
   }
-  const removedShellCounters = positiveIntegerValue(
-    effect.removedCounterAmount,
-  );
-  if (
-    kind === "counter_change" &&
-    effect.counterType === "shell" &&
-    removedShellCounters !== undefined
-  ) {
+  if (kind === "counter_change" && effect.counterType === "shell" && effect.reason === "start_of_turn") {
     const cardDefinitionId = cardDefinitionIdValue(effect.cardDefinitionId);
-    const cardTitle =
-      publicCardTitle(cardDefinitionId, cardPresentationsById) ??
-      stringValue(effect.cardTitle) ??
-      translate("card.unknown");
-    const remainingCounters = numberValue(effect.remainingCounters);
+    const cardTitle = publicCardTitle(cardDefinitionId, cardPresentationsById) ?? stringValue(effect.cardTitle);
+    if (!sourceDefinitionId || !knownSourceTitle || !cardDefinitionId || !cardTitle)
+      throw Error("chronicle_delayed_install_effect_target_unbound");
+    const title = delayedInstallCounterOutcomeTitle(translate, {
+      source: knownSourceTitle, card: cardTitle,
+      removed: effect.removedCounterAmount, remaining: effect.remainingCounters,
+      opened: effect.delayedInstallChoiceOpened, installed: effect.delayedInstallInstalledTarget,
+      removedFromGame: effect.delayedInstallRemovedFromGame, waived: effect.delayedInstallNormalCreditCostWaived,
+      agendaPaid: effect.agendaPointCostPaid, agendaCost: effect.installAgendaPointCost,
+    });
     return {
-      id: `${event.eventId}:effect:${effect.effectId}`,
-      category: "card",
-      importance: "normal",
-      visibility,
-      ...(actor ? { actor } : {}),
-      title: translate("effect.shellCountersRemoved", {
-        source: sourceTitle,
-        amount: removedShellCounters,
-        card: cardTitle,
-      }),
-      chips: [
-        sourceTitle,
-        ...(remainingCounters !== undefined
-          ? [
-              translate("effect.shellCountersRemaining", {
-                amount: remainingCounters,
-              }),
-            ]
-          : []),
-      ],
-      ...(cardDefinitionId ? { cardDefinitionId } : {}),
-      cardTitle,
-      cardDetailLines: [],
-      groupLabel: translate("group.card"),
+      id: `${event.eventId}:effect:${effect.effectId}`, category: "card", importance: "important", visibility,
+      ...(actor ? { actor } : {}), title,
+      chips: [sourceTitle, cardTitle], cardDefinitionId, cardTitle,
+      cardDetailLines: [], groupLabel: translate("group.card"),
     };
   }
   const flatline =

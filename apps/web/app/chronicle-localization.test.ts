@@ -622,6 +622,8 @@ describe("semantic chronicle localization", () => {
         counterType: "shell",
         removedCounterAmount: 1,
         remainingCounters: 1 - index,
+        delayedInstallChoiceOpened:false,delayedInstallInstalledTarget:index===1,delayedInstallRemovedFromGame:false,
+        ...(index===1?{delayedInstallNormalCreditCostWaived:true}:{}),
         sourceDefinitionId: 388,
         sourceTitle: "The Shell Traders",
         cardDefinitionId: targetDefinitionIds[index],
@@ -638,17 +640,13 @@ describe("semantic chronicle localization", () => {
             fr: `The Shell Traders : 1 pion Coquille retiré de ${targets[index]}.`,
           }[locale];
           expect(item).toMatchObject({
-            title: expected,
+            title: [expected, translate(locale)("details.delayedInstallRemaining", { amount: 1-index }), ...(index===1?[translate(locale)("details.delayedInstallInstalled", { card:targets[index]! })]:[])].join(" "),
             category: "card",
             cardDefinitionId: targetDefinitionIds[index],
             cardTitle: targets[index],
             visibility: "public",
           });
-          expect(item.chips).toContain(
-            translate(locale)("effect.shellCountersRemaining", {
-              amount: 1 - index,
-            }),
-          );
+          expect(item.chips).toContain(targets[index]);
         });
       }
       resolvedEffects.forEach((effect) => {

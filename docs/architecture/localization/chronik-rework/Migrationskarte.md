@@ -1382,6 +1382,33 @@ sowie native Data-Raven-/Doppelganger-Aktionen durch Sichtprojektion,
 JSON-Transport, Replay und Hash. Dies bereitet den Rückbau vor; der
 verbleibende deutsche Ereigniseinstieg wird erst in 12.9c.6b umgeschaltet.
 
+- **12.9c.6b.1 · Verzögerte Installation.** Der vorhandene Shell-Counter-Owner
+  meldet die tatsächlich vorbereitete Menge und die aufgrund der validierten
+  Zahlung ausgeführten Entnahmen. Die letzte bezahlte Entnahme mit offener
+  MU- oder Zielwahl meldet 0 entfernt, 1 vorhanden und den bezahlten Credit;
+  erst der tatsächliche Installationsabschluss meldet 1 entfernt, 0 vorhanden.
+  Der Abschluss bindet Quelle und Zieldefinition getrennt, einschließlich der
+  tatsächlich getrashten Programme, der gewählten endgültigen Unterart, des
+  tatsächlich installierten Hosts und gegebenenfalls des bezahlten Agendapunkts. Installiert, entfernte Zielkarte
+  und offenes Fenster sind ausdrückliche Ergebnisse; null Counter allein
+  bedeutet keine Installation. Der automatische Zugstart veröffentlicht dieselben
+  Ergebnisse in seiner vorhandenen Counter-Wirkung, auch bei einer offenen Wahl.
+  Eine öffentliche numerische Bindung an den tatsächlich erzeugten Effektplatz
+  verhindert die doppelte Darstellung desselben Belegs bei einer Startzugwahl,
+  ohne spätere unabhängige Wirkungen gleichartiger Quellen zu unterdrücken.
+  Die tatsächliche Entfernungshandlung (Zugstart oder bezahlt) bleibt auch
+  beim Abschluss einer Ziel-/MU-Wahl gebunden. Der abgeschlossene Zugstart
+  verlangt den Wirkungsslot; Preisfelder und Ziel müssen übereinstimmen.
+  Widersprechen sich doppelt gelieferte flache und verschachtelte Belege,
+  meldet der fachliche Leser den Konflikt. Der gemeinsame Chronikdarsteller verwendet den Zielkartenbezug und nennt die
+  Quelle, Zahlung und gesicherte Folge im Titel für DE/EN/FR und den einfachen
+  Modus. Der normale Installationspreis entfällt, nicht belegte Zusatzkosten
+  werden nicht verschwiegen oder erfunden. Fehlende/widersprüchliche Belege
+  führen zur Diagnose. `chronicle-delayed-install-facts.test.ts` verfolgt echte
+  Aktionen, Sichtgrenzen, beobachtete Zahlungen, JSON und Replay; kontrollierte
+  Eingabefehler sind getrennt markiert. Kein globaler Wechsel des deutschen
+  Primäreinstiegs und keine Migration anderer Mechanikfamilien.
+
 ## Zuordnung der aufgelösten Effekte
 
 Der Ereignisbau vergibt lokale Nummern vor dem Sichtfilter. `chronicleEffectVisibility` unterscheidet öffentlich, eigene Seite und redigiert. Die Tabelle ordnet den gesamten Typ `ResolvedGameEffectKind` den Proben oben zu. Die Dateinamen nennen Einstiegspunkte unter `packages/engine/src`. Nicht jede Karte erzeugt eine eigene Effektzeile. Der Leser kann einen Beleg an eine bestehende Handlung binden.

@@ -31,19 +31,30 @@ export function applyPublicCardAbilityContext(
     isCardDefinitionId(shell.sourceDefinitionId) &&
     isCardDefinitionId(shell.targetCardDefinitionId)
   ) {
-    if (
-      typeof shell.delayedInstallSubtype === "string" &&
-      shell.delayedInstallInstalledTarget === true
-    ) {
-      context.delayedInstallSubtype = shell.delayedInstallSubtype;
-      context.sourceDefinitionId = shell.sourceDefinitionId;
-      context.targetCardDefinitionId = shell.targetCardDefinitionId;
+    context.sourceDefinitionId = shell.sourceDefinitionId;
+    context.targetCardDefinitionId = shell.targetCardDefinitionId;
+    for (const key of [
+      "delayedInstallInstalledTarget",
+      "delayedInstallRemovedFromGame",
+      "delayedInstallChoiceOpened",
+      "delayedInstallNormalCreditCostWaived",
+    ] as const) {
+      if (typeof shell[key] === "boolean") context[key] = shell[key];
     }
-    if (shell.delayedInstallChoiceOpened === true) {
-      context.delayedInstallChoiceOpened = true;
-      context.sourceDefinitionId = shell.sourceDefinitionId;
-      context.targetCardDefinitionId = shell.targetCardDefinitionId;
+    if (shell.delayedInstallInstalledTarget === true) {
+      if (typeof shell.delayedInstallSubtype === "string")
+        context.delayedInstallSubtype = shell.delayedInstallSubtype;
+      if (typeof shell.installAgendaPointCost === "number")
+        context.installAgendaPointCost = shell.installAgendaPointCost;
+      if (typeof shell.agendaPointCostPaid === "number")
+        context.agendaPointCostPaid = shell.agendaPointCostPaid;
     }
+    if (shell.shellCounterRemovalReason === "paid" || shell.shellCounterRemovalReason === "start_turn")
+      context.shellCounterRemovalReason = shell.shellCounterRemovalReason;
+    if (typeof shell.delayedInstallCounterEffectId === "number")
+      context.delayedInstallCounterEffectId = shell.delayedInstallCounterEffectId;
+    if (typeof shell.trashedCardDefinitionIds === "string")
+      context.trashedCardDefinitionIds = shell.trashedCardDefinitionIds;
   }
   if (
     legalAction.payload?.namedIceDerezSourceDefinitionId !== undefined ||
