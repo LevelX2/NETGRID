@@ -28,3 +28,9 @@ Gleichsetzung mit früheren Startnummern oder den C3-Daten.
    erhalten. Unvollständige Paare getrennt zählen. Nur vollständige
    Paare mit der Serienprüfung auswerten. Die ursprüngliche Serie B2
    dient als historische Orientierung, auch der Runner wurde verändert.
+5. Mit `node --import tsx scripts/meister-b21/auswertung.mts Endstand`
+   die Messung lesen. Jede erneute Auswertung benötigt einen neuen Namen.
+   Status, Paarvergleich, Sichtung und B1-Antworten bleiben privat.
+   Die Prüfung bindet jedes Spiel an die Version im Manifest. Der
+   Analysecode kann nach der Messung ergänzt werden. Die Gegenwege in
+   `Auswahl.md` samt isolierten Skripten gehören zum privaten Datensatz.

@@ -6,7 +6,7 @@ Stand 28.12.2026 · Führender Projektplan · Messbasis B2.1 `2c2dd927e92`
 
 **Die zehn gemeinsamen Corp-Planmodule sind geprüft und überarbeitet.**
 Der [Prüfauftrag](meister-modulpruefung.md) bleibt für Folgeänderungen gültig.
-Die letzte Übernahme war `41aa364aa10`. Es folgt die
+Die letzte Übernahme war `41aa364aa10`. Ausgewertet ist die
 [Messung B2.1](#b21-nach-der-modulprüfung) mit festem Runner.
 Oldboy Bot bleibt Standard, Maestro Bot H die Vergleichsvariante.
 Die Modulkorrekturen wirken auf beide. Ihre Einzelproben belegen keine
@@ -157,6 +157,37 @@ Die [eingereichten Vorlagen](#eingereichte-vorlagen) dokumentieren die
 Ausgangslage. Bei Abweichungen gilt die Arbeitsfassung.
 
 ## B2.1 nach der Modulprüfung
+
+**Messung und Gegenproben (2–6).** Das alte B2-Manifest mit den nötigen
+Startbindungen war nicht auffindbar. [Messverfahren](../../../scripts/meister-b21/README.md)
+und privater Pilot auf `68e9fc74c6e` liefen mit der Spiellogik von
+`2c2dd927e92`. Die 80 neuen Entwicklungsstarts bilden 32 Deckpaarungen
+ab. 78 Paare bestätigten beide Kontrollläufe und Replays. Getrennt bleiben
+die abgebrochene Vorschau 029/53 (H) und die mehrdeutige Zuordnung im
+Bericht 053/326 (Oldboy). Keine Befehlsgrenze in den 158 gültigen Spielen.
+
+| 78 Paare | Siege | Corp-Punkte | Gestohlen | Hauptentscheidungen | Median / p95 in ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Oldboy Bot | 21 | 248 | 472 | 4497 | 30,8 / 119,1 |
+| Maestro Bot H | 24 | 241 | 464 | 4439 | 40,6 / 471,2 |
+
+48 Befehlsfolgen sind identisch. Bei fünf Siegerwechseln gewann H viermal
+und Oldboy einmal. B2 hatte auf 79 Paaren 22 bzw. 21 Siege. Andere Starts,
+geänderte gemeinsame Module und ein anderer Runnerstand verhindern eine
+ursächliche Zuschreibung. Auch die Zeiten unter Parallelbetrieb sind
+beschreibend. Die sechs B1-Fragen einschließlich offener Fälle stehen je
+Deck in `Endstand-Vergleich.json`. Auffälligkeiten sind Prüfhinweise.
+
+**Vier unabhängig nachgeprüfte Gegenwege.** Ab der ersten abweichenden
+Wahl von H wurde nur dort die zuvor angebotene Oldboy-Aktion gebunden.
+Die Folge blieb für beide Seiten frei. In 005/4 (P3) brachte dasselbe
+ICE vor F&E 8 zu 2, vor HQ 4 zu 9. In 006/4 gewannen beide Wege (7 zu 4,
+9 zu 6), in 007/144 verloren beide (0 zu 7, 1 zu 8). In 045/39 gewann
+der Geldweg 8 zu 0 gegenüber 4 zu 10 beim Direkteinbau. Er erreichte
+erst neun von zehn angeforderten Credits. Beide Wege werteten später
+dieselbe andere Agenda. Das Ergebnis belegt weder einen generellen
+Vorteil des Sparens noch einen Zwang zur Fortsetzung. Alle acht Replays,
+Ausgangsbindungen und die unmittelbaren Folgestellungen sind bestätigt.
 
 Die folgende Reihenfolge gilt für den neuen Auftrag. Die früheren
 Schritte 8 bis 10 und [B2](#befund-der-80-starts) bleiben als Befunde
