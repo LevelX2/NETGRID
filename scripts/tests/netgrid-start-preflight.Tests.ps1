@@ -256,7 +256,7 @@ Describe "Neustart bei neuer Buildkennung oder geänderter Netzwerkbindung" {
     $serverEnvironment = @{ NETGRID_SERVER_BASE_URL = 'http://192.168.68.58:8787' }
     $targetWebUrl = 'http://192.168.68.58:3100'
   }
-  It "setzt nach OK beide Neustartoptionen und vermeidet einen zweiten Dialog" {
+  It "setzt nach Bestätigung beide Neustartoptionen und vermeidet eine zweite Rückfrage" {
     Invoke-Expression $serverBranch
     $RestartServer | Should Be $true
     $RestartWeb | Should Be $true

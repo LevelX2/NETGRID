@@ -1,6 +1,6 @@
 # Meister · Wo der Agendaeinbau ausscheidet
 
-[Projektauftrag](projekt-meister.md#8--angebot-und-architektur) ·
+[Projekt Meister](projekt-meister.md#alternativen-und-spätere-arbeiten) ·
 [Versuchswerkzeuge](../../../scripts/meister-angebot/) ·
 [H und die Geldzüge](meister-geldzuege.md)
 

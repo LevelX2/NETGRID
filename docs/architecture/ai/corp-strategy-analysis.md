@@ -1,9 +1,13 @@
-# Wie die Corporation heute ihre Strategie wählt
+# Wie die Corporation ihre Strategie wählt – Befunde aus dem Simulator
+
+Die aktuelle [Projektplanung von Meister](projekt-meister.md) ordnet
+die folgenden Versuche ein. Für das heutige Verhalten gelten die
+[Planverträge der Corporation](corp-plan-contracts.md).
 
 Stand 14.12.2026 · Phasen 2b bis 2f der [Umsetzungsstrategie](learned-evaluation.md#2-pilotserie) ·
 Erstanalyse `80461bccc835ebea5db96f9c7d5b5564bb936716` · Versuche 2e `a0c54347c` und `f15039238`
 
-**Aktueller Stand vom 15.12.2026.** Die
+**Befund vom 15.12.2026.** Die
 [gemeinsame Planwahl](corp-plan-decisions.md#gemeinsames-angebot-vor-der-bindung)
 führt die Beiträge der zehn Module im Simulator zusammen. Die
 [Auswertung der 40 Starts](learned-evaluation.md#ergebnis-des-ersten-großen-schritts)

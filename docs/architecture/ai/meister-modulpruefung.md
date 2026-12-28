@@ -1,25 +1,13 @@
 # Projekt Meister · Prüfauftrag für ein Corp-Planmodul
 
-**Auftrag für einen Durchgang.** Prüfe das angegebene Modul fachlich und
-technisch so gründlich wie das Wirtschaftsmodul. Zeige an spielbaren Stellungen,
-welche Möglichkeiten die Corporation hat, was beide Bots davon erfahren und
-was sie tatsächlich tun. Liefere einen Prüfbericht und reproduzierbare
-Gegenproben. Änderungen zur Fehlerbehebung sind ein eigener Auftrag.
+Die erste Prüfung aller zehn Module ist abgeschlossen. Diese Vorlage dient
+gezielten Folgeprüfungen im [Projekt Meister](projekt-meister.md).
+Wähle das Modul und die zu klärende Entscheidung. Zeige an spielbaren
+Stellungen, welche Wege die Corporation hat, was beide Bots davon
+erfahren und was sie tatsächlich tun. Liefere einen Prüfbericht und
+reproduzierbare Gegenproben. Ein Prüfauftrag umfasst keine Korrekturen.
 
-## Starttext zum Kopieren
-
-```text
-Prüfe ausschließlich corp.score_agenda nach dem vollständigen Auftrag in
-C:/Projekte/NETGRID/docs/architecture/ai/meister-modulpruefung.md
-auf Basis des aktuellen lokalen main in einem eigenen Prüf-Worktree.
-Liefere den lokalen Bericht und die reproduzierbaren Gegenproben. Setze keine Korrekturen um.
-```
-
-Für den nächsten Durchgang die Modul-ID austauschen. Der Pfad im Starttext
-bezeichnet die Vorlage. Der Code für die Prüfung kommt vom angegebenen
-Git-Stand. Bei einem bereits zugewiesenen Prüf-Worktree diesen verwenden.
-
-## Empfohlene Reihenfolge
+## Module und Leitfragen
 
 | Nr. | Modul und Einstieg | Leitfrage |
 | --- | --- | --- |
@@ -32,37 +20,24 @@ Git-Stand. Bei einem bereits zugewiesenen Prüf-Worktree diesen verwenden.
 | 7 | [`corp.execute_punish_sequence`](../../../packages/ai/src/corp/punish/punish-sequence-plan-module.ts) | Wird die gewählte Folge korrekt ausgeführt und bei Änderungen neu geprüft? |
 | 8 | [`corp.respond_to_virus_pressure`](../../../packages/ai/src/corp/virus-pressure/virus-pressure-plan-module.ts) | Welchen Schaden verhindert eine Bereinigung jetzt? |
 | 9 | [`corp.complete_turn`](../../../packages/ai/src/plans/turn-completion-plan-module.ts) | Wann darf und wann sollte die Corporation ihren Zug beenden? |
-
-Die Reihenfolge folgt den Abhängigkeiten. In [B2](projekt-meister.md#b2--oldboy-und-maestro-h-vergleichen)
-war der Agendaeinbau bei 409 von 443 P3-Konflikten des Oldboy Bots und
-437 von 473 des Maestro Bots bereits vor der Auswahl ausgeschieden.
-Das schließt begründete Ausschlüsse ein. Deshalb zuerst das Angebot der
-Wertung bis zum ersten Ausschluss verfolgen und dann den Beitrag der
-Verteidigung in derselben Stellung isolieren. Fort, Hand und Falle teilen
-sich anschließend Orte, Karten und Zeit. Bei der Bestrafung zuerst den
-Auftrag klären, dann dessen Vollzug. Virusdruck hat eine engere eigene
-Fragestellung. Den Zugabschluss in jedem Durchgang mitbeobachten und
-zuletzt anhand der gesammelten Fälle gesondert prüfen.
+| 10 | [`corp.economy`](../../../packages/ai/src/corp/economy/economy-plan-module.ts) | Was kann die Corp mit dem Nettoertrag bis zur Frist tatsächlich bezahlen? |
 
 Die [Registrierung](../../../packages/ai/src/runtime/plan-first-live-runtime.ts)
 und die [Zuständigkeiten](../../../packages/ai/src/plans/corp-turn-planning-coverage.ts)
-bestimmen den Umfang. `corp.economy` wird separat bearbeitet. Berücksichtige
-seine Ein- und Ausgaben, soweit das untersuchte Modul davon abhängt.
+bestimmen den Umfang. Die Nummern verknüpfen die Module mit ihren Gegenproben.
 
 ## Vorbereitung und Grenzen
 
 1. Halte den gewählten Commit, Branch und Arbeitsstand vor der Prüfung fest.
    Falls noch kein Prüf-Worktree zugewiesen ist, erstelle ihn vom
    Hauptcheckout aus mit `./scripts/new-netgrid-worktree.ps1 -Name <Arbeitsname> -Profile AI`.
-   Vermerke, ob relevante parallel entwickelte Korrekturen, insbesondere
-   der Wirtschaft, enthalten sind. Wechsle während der Prüfung die Basis
-   nicht. Bei geänderter Basis zwischen zwei Modulen den gemeinsamen Fall
-   auf beiden Ständen einordnen, bevor du Unterschiede zuschreibst.
+   Halte die Basis für die Gegenprobe fest. Bei einem Wechsel den gleichen
+   Fall auf beiden Ständen einordnen, bevor du Unterschiede zuschreibst.
 2. Lies die geltenden Projekt- und Paketregeln einschließlich lokaler Vorgaben,
    [Testregeln](../../runbooks/testing.md) und [Paketregeln für die Bots](../../../packages/ai/AGENTS.md).
    Kläre die Rolle des Moduls mit [Planvertrag](corp-plan-contracts.md),
    [Vorauswahl](corp-plan-decisions.md), [Zugplanung](turn-campaign-planner.md)
-   und [Meister-Prüffragen](projekt-meister.md#modulprüfung-und-reviewauftrag).
+   und [Prüffragen zur Strategie](projekt-meister.md#strategischer-vorschlag-zur-neubewertung).
    Prüfe Aussagen am tatsächlich ausgeführten Code des Prüfstands.
    Nutze die [Architekturprüfung](../../../agents/architecture-review-agent.md)
    und die [Prüfung der Testqualität](../../../agents/test-quality-agent.md)
@@ -240,6 +215,17 @@ Konstellation nach und kennzeichne sie als neue Stellung.
   am realen Zustand getrennt vom prognostizierten Ende. Verfolge ein
   fortbestehendes Vorhaben bis zur Wiederaufnahme nach dem Runner-Zug.
 
+### 10 · Wirtschaft
+
+- Vergleiche Grundgeld, Operation und aktivierte Quelle bei gleicher Frist.
+  Bei vier Credits, zwei Klicks, aktiver Helix R-4 und Forderungseinzug
+  die Folgen bis neun und elf Credits, ihre Bewertung und die tatsächlich
+  gewählte Einnahme getrennt erklären.
+- Variiere eine offene Schuld oder einen gebundenen Folgeklick. Zeige,
+  welcher Betrag dem Empfänger rechtzeitig frei zur Verfügung steht.
+  Prüfe bei einem [Planwechsel](meister-einbauzeitpunkt.md#finanzierung-nach-der-korrektur),
+  ob eine andere Abwehr den ursprünglichen Bedarf bereits deckt.
+
 ## B · Codequalität und Aufwand prüfen
 
 - Ordne die wesentlichen Routinen nach Aufgabe. Wer stellt Fakten bereit,
@@ -295,8 +281,7 @@ Verwende für alle Module denselben Aufbau.
    Tests und Ergebnisse, Status von Zustandsprüfung und Replay je Weg,
    offene Fragen und empfohlene Reihenfolge der Korrekturen. Benenne
    Schnittstellen, die nach parallelen Änderungen erneut zu prüfen sind.
-   Gib für Nr. 1 und 6 einen kopierbaren Pfad zur gemeinsamen Probe für den
-   jeweils nächsten Prüfauftrag an.
+   Für modulübergreifende Fälle die gemeinsame Probe verlinken.
 
 | Fall und Bot | Freie Wahl oder Vorgabe | Angebot oder erster Ausschluss | Ausgeführte Folge | Klicks und Credits vorher → nachher | Hand, Brett, Risiko und Frist | Replay und Beleg |
 | --- | --- | --- | --- | --- | --- | --- |

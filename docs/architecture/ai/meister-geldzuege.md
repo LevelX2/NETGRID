@@ -1,6 +1,6 @@
 # Meister · Geldzüge und Schutz von HQ
 
-[Projektplan](projekt-meister.md#geldzug-und-schutz-von-hq) ·
+[Projekt Meister](projekt-meister.md#alternativen-und-spätere-arbeiten) ·
 [Versuchsaufbau und Befehle](../../../scripts/meister-c3/README.md)
 
 ## 1. Neun neue Entwicklungsfälle

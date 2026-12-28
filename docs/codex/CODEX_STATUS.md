@@ -86,39 +86,14 @@ answer different questions.
 
 ### Meister
 
-[Meister](../architecture/ai/projekt-meister.md#arbeitsstand) examines Corp
-decisions. **Oldboy is the default. Maestro H is experimental.** The
-[decision report](../architecture/ai/corp-decision-diagnostics.md) traces
-offers, exclusions, plan selection and the executed command.
-
-B2 produced 79 complete pairs from 80 starts. Corp wins were 22 with
-Oldboy and 21 with Maestro H. The winner changed five times. Start 63
-hit the 600-command limit with Oldboy. Both sides of that comparison
-remain excluded. The sample does not establish a strength difference.
-
-The [income comparison](../architecture/ai/meister-geldzuege.md) produced
-one additional win and one additional loss. The variant stays off.
-In the [200-start forecast](../architecture/ai/meister-stellungsprognose.md)
-the simple baseline had the lowest Brier error on unseen families.
-The [agenda experiment](../architecture/ai/meister-agendaangebote.md)
-added two priced offers without changing any of the 1,881 commands.
-The [action comparison](../architecture/ai/meister-gegenwege.md) yielded
-ten valid pairs from four origins. Keeping the original selection instead
-of H's choice gained one win and lost one. An altered Runner observation
-invalidated one ordering. The following pair was never started.
-[Step 10](../architecture/ai/projekt-meister.md#10--gemeinsame-entscheidung)
-keeps the existing choice. Training and a strength trial remain deferred.
-The ICE placement and Corporate War probes are complete. All ten shared
-Corp modules have since been reviewed and updated through `41aa364aa10`.
-[Meister B2.1](../architecture/ai/projekt-meister.md#b21-nach-der-modulprüfung)
-used 80 new development starts. Of 78 pairs on the original build,
-Oldboy won 21 and H won 24. After fixing the installed agenda preview
-and the identity of score effect targets, both bots completed the
-remaining two pairs, adding one Oldboy win and no H win. The two
-builds retain separate reports. The private [install timing experiment](../architecture/ai/meister-einbauzeitpunkt.md)
-changed no command in 32 new triples. All 96 replays passed. Oldboy
-won nine, H and the candidate eight each. The candidate stays off.
-The next comparison is start 15, decision 159.
+[Project Meister](../architecture/ai/projekt-meister.md) is the single
+planning reference for Corp bot decisions. All ten shared modules have
+been reviewed and updated, including a subsequent correction to
+[defence funding](../architecture/ai/meister-einbauzeitpunkt.md#finanzierung-nach-der-korrektur).
+Oldboy Bot remains the default. Maestro Bot H is experimental.
+The next decision is whether planning across the Runner's turn is the
+main constraint on play. The [review brief](../architecture/ai/projekt-meister.md#auftrag-für-den-neuen-chat)
+leaves that question open.
 
 ### Chronik-Rework
 

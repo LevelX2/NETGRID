@@ -248,14 +248,13 @@ die unveränderte Historie und weiterhin fehlende historische Blobs mit
 Servers dessen Freigabe für die aktuelle Browser-Origin. Ein erreichbarer
 Webclient muss außerdem die aktuelle Serveradresse im HTML ausliefern.
 Dieselben Prüfungen gelten vor dem abschließenden Öffnen des Browsers.
-Bei einer alten LAN-Freigabe erklärt ein Dialog den anstehenden Neustart.
-Nach **OK** setzt derselbe reguläre Startlauf `RestartServer` und `RestartWeb`
+Bei einer alten LAN-Freigabe erklärt das Startfenster den anstehenden Neustart.
+Nach **Neu starten** setzt derselbe reguläre Startlauf `RestartServer` und `RestartWeb`
 und führt die vorhandenen Stopp-, Start- und Bereitschaftsprüfungen aus.
 Bei ausschließlich veralteter Webbindung wird nur der Webclient neu gestartet.
 Zielseite und Servermodus bleiben erhalten. Ein manueller Shell-Aufruf ist
-nicht erforderlich. **Abbrechen** oder Schließen des Dialogs beendet den
-Startversuch ohne den angekündigten Neustart. Der Dialog weist darauf hin,
-dass beim Serverneustart laufende Verbindungen getrennt werden.
+nicht erforderlich. Das Startfenster weist darauf hin, dass beim
+Serverneustart laufende Verbindungen getrennt werden.
 
 Anschließend bereits offene Browserseiten neu laden. Der Startweg für den
 installierten LAN-Betrieb ist im
@@ -329,8 +328,13 @@ Das kleine Startfenster zeigt bei Start und Neustart die aktuelle Phase und
 die bisherige Laufzeit. Die Desktop-Verknüpfungen „NETGRID starten“,
 „NETGRID Watch starten“ und „NETGRID Maintenance“ verwenden die Einstellung
 „Ausführen“ → „Minimiert“ und die PowerShell-Option `-WindowStyle Hidden`
-vor `-File`. So bleibt die Konsole im Hintergrund. Rückfragen und
-Fehlermeldungen erscheinen in eigenen Dialogen.
+vor `-File`. So bleibt die Konsole im Hintergrund. Bei abweichendem oder
+unbekanntem Serverstand, geänderter LAN-Freigabe oder veralteter Serveradresse
+im Webclient vergrößert sich das Startfenster für die Rückfrage. Nach
+**Neu starten** zeigt es wieder den Fortschrittsbalken in der ursprünglichen
+Fenstergröße. **Abbrechen**, **Esc** oder das Schließen des Fensters beenden
+den Startversuch ohne den angekündigten Neustart. Fehlermeldungen erscheinen
+weiterhin in eigenen Dialogen.
 
 Der gemeinsame Starter wartet vor dem ersten Bereitschaftstest auf das
 sichtbare Startfenster. Er protokolliert die Meldungen mit Zeitstempel in

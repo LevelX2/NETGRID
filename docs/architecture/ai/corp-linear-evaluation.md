@@ -1,6 +1,9 @@
 # Corporation – welche Entscheidungen in den gemeinsamen Vergleich gehören
 
-Architekturprüfung am 19.12.2026 auf `main` bei `ef0efb0f0b` · KI und Versuchslogik unverändert bei `e4d6f6243f`. Ab [Zielbild](#zielbild) folgen der Entwurf und die Versuche bis zum 20.12.2026 im privaten Simulator. Das reguläre Spiel und die G2-Versuchsregeln bleiben unverändert.
+Architekturprüfung vom 19.12.2026 auf `ef0efb0f0b` mit der Spiellogik
+von `e4d6f6243f`. Ab [Zielbild](#zielbild) folgen der Entwurf und die
+Versuche bis zum 20.12.2026 im privaten Simulator. Den späteren Stand
+der zehn Module und die aktuelle Planung beschreibt [Projekt Meister](projekt-meister.md).
 
 ## Wichtigste Befunde
 
@@ -541,11 +544,15 @@ Einen erst später installierten Breaker aus der Hand oder ein gezogenes
 Ereignis darf der Bewerter vorher nicht kennen. Die lokale Auswertung
 liegt unter `docs/Berichte/DOT-001/Fortzugriff/Bericht.md`.
 
-## Empfohlene Reihenfolge
+## Aussagegrenzen der damaligen Versuche
 
-1. **Bestehenden Vergleich erklären.** Die [Diagnose im Simulator](corp-decision-diagnostics.md) verbindet Zulassung, Vorschau, Beiträge und Bindung mit der ausgeführten Folge. B/22 bei Index 80 bestätigt einen beibehaltenen Geldschritt mit drei Punkten Rückstand. B/64 bei Index 206 ist nur historisch verwendbar. Die Neuauflage weicht ab Aktion 7 ab. Auf demselben aktuellen Spielstand müssen die Spielzüge mit und ohne Erfassung übereinstimmen.
-2. **Den gemeinsamen Engpass öffnen.** Für Wertung, Fort, Verteidigung und Wirtschaft pro freiem Zweck die ausführbaren Varianten vor der Festlegung des Empfängers erhalten. Erst unter der heutigen Bewertung messen, welche neuen Entscheidungswege durchkommen. Gleicher Geldklick mit zwei Folgeaufträgen, verschiedene Standorte und knappe gemeinsame Rez-Mittel sind die ersten Gegenproben.
-3. **Vorschau und Wert getrennt prüfen.** Bei den 151 gemischten Fenstern prüfen, welche gemeinsame Grenze belastbar ist. Danach die Gewichte zunächst auf gespeicherten Wegen variieren, anschließend dieselben Stellungen mit neu bewerteten Fortsetzungen prüfen. Geänderte Spitzengruppen, Erstbefehle und ausgeführte Folgen getrennt zählen. Die [Leitfälle 39/258 und 58/382](corp-learning-plan.md#1-die-verlorenen-wahlmöglichkeiten-lokalisieren) sind Kontrollen für Standort, Zeit und Agendawert. Ihre späteren Sieger gehören nie in die Merkmale.
-4. **Übrige Aufgaben ergänzen und erst dann lernen.** Handentlastung und Ziehen, Bereinigung, Bestrafung und Fallen erhalten jeweils eigene Gegenfälle. Änderungen an Vorrangregeln gesondert vergleichen. Für belegte Unsicherheiten gezielte Gegenpartien einsetzen. Danach mit eingefrorener Auswahl, festen Gegnern und getrennten Deckfamilien gemäß [Arbeitsplan](corp-learning-plan.md#3-einen-neuen-pilotversuch-vorbereiten) prüfen.
+Die [Diagnose im Simulator](corp-decision-diagnostics.md) bestätigt für
+B/22 bei Index 80 einen beibehaltenen Geldschritt mit drei Punkten
+Rückstand. B/64 bei Index 206 ist nur historisch verwendbar. Die
+Neuauflage weicht ab Aktion 7 ab. Für einen direkten Vergleich müssen
+die Spielzüge mit und ohne Erfassung auf demselben Stand übereinstimmen.
 
-Ein späteres Netz erhält denselben geprüften Vergleichsrahmen und liefert einen Wert je Weg. Es kann Wechselwirkungen lernen, etwa zwischen Zeitdruck und der Gefahr einer einzelnen großen Agenda. Legale Aktion, Sichtgrenzen, fachliche Ausführung und Neuprüfung bleiben beim bisherigen Eigentümer. Für den Runner sind diese Trennung, die Auswertung von Differenzen und die Kontrollen übertragbar. Seine Merkmale und Gewichte müssen aus Runner-Sicht neu entstehen.
+Die [Leitfälle 39/258 und 58/382](corp-learning-plan.md#1-die-verlorenen-wahlmöglichkeiten-lokalisieren)
+dienen als Kontrollen für Standort, Zeit und Agendawert. Geänderte
+Bewertungen, andere Erstbefehle und tatsächlich ausgeführte Folgen
+getrennt zählen. Spätere Sieger bleiben aus den Merkmalen ausgeschlossen.

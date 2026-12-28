@@ -1,6 +1,6 @@
 # Meister · Geldzug und Schutz von HQ
 
-[Projektplan](../../docs/architecture/ai/projekt-meister.md#geldzug-und-schutz-von-hq) ·
+[Projekt Meister](../../docs/architecture/ai/projekt-meister.md#alternativen-und-spätere-arbeiten) ·
 [Vergleichsregeln der Corp](../../docs/architecture/ai/corp-plan-contracts.md#freie-pläne-gemeinsam-bewerten)
 
 ## 1. Entwicklungsfälle finden
