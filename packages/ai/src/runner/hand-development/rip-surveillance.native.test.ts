@@ -1,4 +1,4 @@
-import { applyAction, hashState, replayEvents } from "@netgrid/engine";
+import { applyNativeAuditAction } from "../../test-fixtures/runner-plan-audit.test-support";
 import { expect, it } from "vitest";
 import {
   finishSurveillanceRun,
@@ -26,22 +26,13 @@ it.each([0, 3])(
     });
     const result = chooseAiAction(input);
     expect(result).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
-    expect(chooseAiAction(input).actionId).toBe(result.actionId);
     const end = input.legalActions.find((a) => a.actionId === result.actionId)!;
     expect(end.type).toBe("end_turn");
-    expect(end.payload?.runnerRunHistoryEndTurnGainQuote ?? 0).toBe(count * 2);
-    const next = applyAction(state, {
-      matchId: state.matchId,
-      side: "runner",
-      actionId: end.actionId,
-      clientKnownStateVersion: state.stateVersion,
-      idempotencyKey: "surveillance-native-end",
-    });
-    if (!next.ok) throw Error(next.error.message);
-    expect(next.state.runner.credits).toBe(count * 2);
-    expect(
-      replayEvents(state, next.state.eventLog.slice(state.eventLog.length))
-        .actualFinalStateHash,
-    ).toBe(hashState(next.state));
+    expect(end.payload?.runnerRunHistoryEndTurnGainQuote).toBe(
+      count === 0 ? undefined : count * 2,
+    );
+    const next = applyNativeAuditAction(state, end, result.selectedChoices);
+    expect(next.runner.credits - state.runner.credits).toBe(count * 2);
+    expect(next.stateVersion).toBe(state.stateVersion + 1);
   },
 );

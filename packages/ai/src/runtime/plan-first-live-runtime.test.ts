@@ -7888,6 +7888,7 @@ describe("authoritative plan-first live runtime", () => {
             economyBankTools: [
               {
                 cardId: 366,
+                sourceCardInstanceId: "broker-card",
                 title: "Broker",
                 ownerSide: "runner",
                 status: "installed",
@@ -8202,6 +8203,7 @@ describe("authoritative plan-first live runtime", () => {
           economyBankTools: [
             {
               cardId: 366,
+              sourceCardInstanceId: "broker-card",
               title: "Broker",
               ownerSide: "runner",
               status: "installed",
@@ -8361,6 +8363,7 @@ describe("authoritative plan-first live runtime", () => {
             economyBankTools: [
               {
                 cardId: 366,
+                sourceCardInstanceId: "broker-card",
                 title: "Broker",
                 ownerSide: "runner",
                 status: "installed",
@@ -8514,6 +8517,7 @@ describe("authoritative plan-first live runtime", () => {
           economyBankTools: [
             {
               cardId: 366,
+              sourceCardInstanceId: "broker-card",
               title: "Broker",
               ownerSide: "runner",
               status: "installed",

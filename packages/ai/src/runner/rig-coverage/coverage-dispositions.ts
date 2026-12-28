@@ -471,27 +471,18 @@ export function runnerCoverageAlternativeCopyDisposition(params: {
   if (candidate.semanticActionType !== "install.card") return undefined;
   const definitionId = runnerCandidateSourceDefinitionId(input, candidate);
   if (!definitionId || !candidate.sourceCardInstanceId) return undefined;
+  // Development omits delegated payment splits. Coverage retains the exact
+  // rejected offer even when no development route remains for that split.
+  if (params.coverageGaps.some((gap) =>
+    gap.reserveRejectedInstallActionIds?.includes(candidate.actionId),
+  ))
+    return "runner_coverage_install_below_credit_reserve";
   const coverageGapsByAssignedPlanId = new Map(
     params.coverageGaps.map((gap) => [
       `runner.rig_and_coverage:${gap.gapId}`,
       gap,
     ]),
   );
-  // A single card can have several Engine payment splits. A delegation
-  // to Coverage must account for the exact split it declined, too.
-  if (
-    params.developments.some(
-      (development) =>
-        development.definitionId === definitionId &&
-        development.assignedDomainPlanIds.length > 0 &&
-        development.assignedDomainPlanIds.every((planId) =>
-          coverageGapsByAssignedPlanId
-            .get(planId)
-            ?.reserveRejectedInstallActionIds?.includes(candidate.actionId),
-        ),
-    )
-  )
-    return "runner_coverage_install_below_credit_reserve";
   const alternativeToBoundCoverageCopy = params.developments.some(
     (development) =>
       development.definitionId === definitionId &&

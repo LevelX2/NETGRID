@@ -36,9 +36,10 @@ Die getrennte Rechnung für mehrere Agenden lässt bei 213 zwei Wege
 gleichauf vorn liegen. Die vorgeschlagene Wechselregel würde dort
 den Direkteinbau wählen und in den drei weiteren Entscheidungen die
 Vorauswahl erhalten. Die generische Umsetzung für mehrere Agenden
-bleibt offen. [B2.1](meister-einbauzeitpunkt.md) prüfte die Finanzierung
-und isolierte eine engere Frage zum Einbauzeitpunkt. Die produktive
-Auswahl und die Gewichte bleiben unverändert.
+bleibt offen. Die [gemeinsame Finanzierungsprüfung](meister-einbauzeitpunkt.md#finanzierung-nach-der-korrektur)
+berücksichtigt inzwischen bezahlte Begegnungen, günstiger verfügbare
+Abwehr und freie Geldklicks. Das ändert die verfügbaren Wege beider
+Bots. Ihre strategischen Gewichte bleiben unverändert.
 
 **Entscheidung nach [Schritt 10](#10--gemeinsame-entscheidung).**
 Oldboy Bot bleibt die Voreinstellung. Maestro Bot behält in Variante H seine bisherige Wahl.
@@ -209,11 +210,12 @@ getrennt ausgewertet. Für ein belastbares Urteil zur Spielstärke
 reichen die Daten nicht.
 
 **[Planwechsel und Einbauzeitpunkt](meister-einbauzeitpunkt.md) (8–9).**
-In 051/308 und 072/185 fehlten nach einem Wechsel am Zugende je zwei
-Credits für eine vorher finanzierte ICE-Aktivierung. In 013/99 gelang
-die Auffüllung mit dem letzten Klick. Das rechtfertigt eine gemeinsame
-Prüfung der verbleibenden Möglichkeiten. Eine starre Reserve wäre zu
-streng. Der isolierte Maestro-Versuch zum Einbauzeitpunkt reproduzierte
+In 051/308 bewahren beide Bots jetzt die wirksame HQ-Reserve. In
+072/185 bleibt die zeitkritische Entsorgung möglich, weil vier Credits
+für eine andere Abwehr genügen. In 013/99 reicht das aktive ICE.
+Sechs feste Entscheidungen und sechs freie Partien bestätigten ihr
+Replay. Zwei Partienpaare weichen schon vor der Prüfstelle ab.
+Der isolierte Maestro-Versuch zum Einbauzeitpunkt reproduzierte
 beide kontrollierten Wege von 045/39.
 
 **Frische Entwicklungsprobe (10).** Alle 96 Partien auf

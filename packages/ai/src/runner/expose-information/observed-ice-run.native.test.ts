@@ -1,9 +1,8 @@
 import { readFileSync } from "node:fs";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, beforeAll, expect, it } from "vitest";
 import {
   createGameAfterSetup,
   DEMO_DECKS,
-  getLegalActions,
   getPlayerView,
   hashState,
   replayEvents,
@@ -43,7 +42,7 @@ const runnerDeck: DeckDefinition = {
     }),
   ),
 };
-function fixture() {
+function exposedPosition() {
   let state = toRunnerTurn(
     createGameAfterSetup({
       seed: "observed-ice-run",
@@ -53,7 +52,7 @@ function fixture() {
   );
   state.runner.credits = 4;
   state.corp.credits = 17;
-  const iceId = putCorpIceOnServer(state, "hq", 589);
+  putCorpIceOnServer(state, "hq", 589);
   const hiddenId = putCorpIceOnServer(state, "rd", 590);
   const source = moveRunnerCardToGrip(state, 303);
   const initial = structuredClone(state);
@@ -67,8 +66,13 @@ function fixture() {
     (s) => s.id === "hq",
   )!.ice[0]!.instanceId;
   state = applyChoices(state, "runner", [`card_${exposedRef}`]);
-  return { state, initial, eventStart, iceId, hiddenId };
+  return { state, initial, eventStart, hiddenId };
 }
+let baseline: ReturnType<typeof exposedPosition>;
+beforeAll(() => {
+  baseline = exposedPosition();
+});
+
 function inputFor(state: GameState) {
   return buildAiDecisionInput(state, "runner", {
     difficulty: "hard",
@@ -82,7 +86,7 @@ function inputFor(state: GameState) {
   });
 }
 it("keeps public exposure and fresh conditional rez facts without revealing another ICE", () => {
-  const f = fixture();
+  const f = baseline;
   const before = hashState(f.state);
   const view = getPlayerView(f.state, "runner");
   expect(view.servers.find((s) => s.id === "hq")!.ice[0]).toMatchObject({
@@ -106,9 +110,8 @@ it("keeps public exposure and fresh conditional rez facts without revealing anot
   expect(replay.ok).toBe(true);
   expect(hashState(replay.state)).toBe(hashState(f.state));
 });
-it("builds instead of probing an exposed, financed Wall without a breaker", () => {
-  const f = fixture(),
-    input = inputFor(f.state);
+it("recommends finding a breaker and avoids HQ while the Corp can rez the observed Wall", () => {
+  const input = inputFor(baseline.state);
   const targets = evaluateRunnerRunTargets({ input });
   expect(targets.find((t) => t.targetServerId === "hq")).toMatchObject({
     recommendation: "find_breaker_first",
@@ -117,26 +120,23 @@ it("builds instead of probing an exposed, financed Wall without a breaker", () =
   const action = input.legalActions.find(
     (a) => a.actionId === decision.actionId,
   )!;
-  expect(action.type !== "start_run" || action.payload?.serverId !== "hq").toBe(
-    true,
-  );
   expect(decision.fallbackUsed).toBe(false);
-  expect(
-    getLegalActions(f.state, "runner").some(
-      (a) => a.actionId === decision.actionId,
-    ),
-  ).toBe(true);
+  expect(action).toBeDefined();
+  expect(action).not.toMatchObject({
+    type: "start_run",
+    payload: { serverId: "hq" },
+  });
 });
 it("allows entry while the Corp cannot fund the known rez", () => {
-  const f = fixture();
-  f.state.corp.credits = 0;
-  const targets = evaluateRunnerRunTargets({ input: inputFor(f.state) });
+  const state = structuredClone(baseline.state);
+  state.corp.credits = 0;
+  const targets = evaluateRunnerRunTargets({ input: inputFor(state) });
   expect(targets.find((t) => t.targetServerId === "hq")?.pathPassability).toBe(
     "reachable",
   );
 });
 it("keeps missing post-rez evidence unknown instead of inventing a free path", () => {
-  const input = inputFor(fixture().state);
+  const input = inputFor(baseline.state);
   delete input.playerView.servers.find((s) => s.id === "hq")!.ice[0]!
     .effectivePostRezRunQuote;
   expect(
@@ -147,8 +147,8 @@ it("keeps missing post-rez evidence unknown instead of inventing a free path", (
   });
 });
 it("forgets the observation when a public board mutation breaks its position binding", () => {
-  const f = fixture();
-  const previous = f.state.eventLog.at(-1)!;
+  const state = structuredClone(baseline.state);
+  const previous = state.eventLog.at(-1)!;
   const event: GameState["eventLog"][number] = {
     ...previous,
     eventId: previous.eventId + 1,
@@ -158,9 +158,9 @@ it("forgets the observation when a public board mutation breaks its position bin
       installPlacement: "ice",
     },
   };
-  f.state.eventLog.push(event);
+  state.eventLog.push(event);
   expect(
-    getPlayerView(f.state, "runner").servers.find((s) => s.id === "hq")!.ice[0]!
+    getPlayerView(state, "runner").servers.find((s) => s.id === "hq")!.ice[0]!
       .known,
   ).toBe(false);
 });

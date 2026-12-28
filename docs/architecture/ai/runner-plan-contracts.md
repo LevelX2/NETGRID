@@ -25,6 +25,16 @@ Konkurrenzgegenproben zwischen den Ownern; reine Summenassertionen ersetzen
 keine fachliche Abnahme. Gleiche Zahlen allein belegen keine doppelt
 beanspruchte fachliche Wirkung.
 
+Für Wirtschaft (Finanzierungsbedarf), Handentwicklung und Informationsgewinn
+übergibt [`runnerAssessedCandidates`](../../../packages/ai/src/plans/runner-assessed-candidates.ts)
+die bei der Bewertung ermittelten Kandidaten einmal an die Ausarbeitung der
+Route. Das gilt innerhalb derselben Bot-Entscheidung für dasselbe Signal
+und denselben Scheduler-Kontext bei unveränderter Zustandsversion und
+unveränderten Listen der LegalActions, Kandidaten und Ausschlüsse. Die
+Entdeckung und jede neue Bewertung prüfen den Vorschlag erneut. In offenen
+Auswahlfenstern prüft das Modul die aktuell wählbaren Optionen auch bei der
+Ausarbeitung der Route.
+
 ## 1. `runner.opening_strategy`
 
 **Klasse:** `bounded_sequence`
@@ -2019,8 +2029,10 @@ Installation einem fremden Plan zuordnen. Der Test
 unveränderten legalen Installationen und einer konkreten Fortbedrohung.
 Auch bei derselben Karteninstanz kann nur ein Teil der angebotenen
 Zahlungen die Reserve wahren. Coverage führt die dabei ausgeschlossenen
-Action-IDs am Bedarf mit. Bei delegierter Handentwicklung erklärt es diese
-Varianten einzeln, sofern kein anderer aktueller Bedarf sie bindet.
+Action-IDs am Bedarf mit. Coverage erklärt jede abgelehnte Zahlung anhand
+dieser IDs, auch wenn die Handentwicklung die delegierte Variante bereits
+aus ihren Vorschlägen entfernt hat. Bindet ein anderer aktueller Bedarf
+dieselbe Aktion, bleibt dessen Route erhalten.
 Die zugelassenen Zahlungen und das optionale Programmopfer bleiben getrennt.
 
 Beim vorab gebundenen MU-Opfer unterscheiden die vorhandenen
@@ -2972,6 +2984,13 @@ Quellbindung, unveränderte Action/Ownership und exakte Optionszahlen.
 Bei einer Installation mit wählbarem Untertyp bindet Coverage nur die
 passende native Variante. Die Handentwicklung prüft die übrigen zulässigen
 Untertypen derselben Karte unabhängig von der Angebotsreihenfolge.
+Bei der Untertypwahl eines Icebreakers deklariert die Engine
+`executionParameters.selectedSubtype` sowohl für die direkte Installation
+als auch für die Variante mit vorherigem Programmabwurf. Der
+[Zugplaner](turn-campaign-planner.md#12-routendefinierende-invocation)
+bindet Untertyp, Zahlungsquellen und Programmabwurf unabhängig voneinander.
+So bleiben verschiedene Untertypen derselben Quelle auch innerhalb eines
+einzigen Plans als eigene Kandidaten vergleichbar.
 Eine direkte Installation ersetzt den freiwilligen Programmabwurf nur
 bei gleicher Karte, gleichem Untertyp und gleichem Host.
 

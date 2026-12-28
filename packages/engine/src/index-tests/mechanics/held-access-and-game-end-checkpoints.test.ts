@@ -1,6 +1,6 @@
 import type { CardInstanceId, GameState } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
-import { createGameAfterSetup, getLegalActions } from "../../index";
+import { createGameAfterSetup, getLegalActions, getPlayerView } from "../../index";
 import { runnerMemoryLimit } from "../../ability-engine/effective-values";
 import { assertCorpDiscardReplay } from "../../test-fixtures/corp-draw-discard-fixture";
 import {
@@ -73,9 +73,11 @@ function responseTeamRun(
 }
 
 describe("access held for a successful-run redraw", () => {
-  it.each([true, false])(
-    "starts after Crash Everett's draw decision (private look: %s)",
-    (privateLook) => {
+  it.each([true, false].flatMap(privateLook =>
+    (["top", "trash"] as const).map(disposition => [privateLook, disposition] as const),
+  ))(
+    "starts after Crash Everett's draw decision (private look: %s, choice: %s)",
+    (privateLook, disposition) => {
       const opened = responseTeamRun([CRASH_EVERETT], privateLook, (state) => {
         installRunnerResourceForTest(state, CRASH_EVERETT);
       });
@@ -83,7 +85,21 @@ describe("access held for a successful-run redraw", () => {
       expect(state.pendingChoice?.source).toContain(CRASH_CHOICE);
       expect(state.run?.accessedCardId).toBe(undefined);
 
-      state = applyChoice(state, "runner", state.pendingChoice!.options[0]!.id);
+      const version = state.stateVersion;
+      const options = state.pendingChoice!.options.filter(o => o.id.startsWith(disposition + "_"));
+      state = applyChoice(opened.state, "runner", options[0]!.id);
+      for (const side of ["corp", "runner"] as const) {
+        const events = getPlayerView(state, side).publicEvents.slice(-2);
+        expect(events.flatMap(event => event.publicPayload.chronicleParts ?? [])).toMatchObject([
+          { originStateVersion: version, sourceDefinitionId: CRASH_EVERETT, step: 0, receipt: { kind: "drawReplacementOpened" } },
+          { originStateVersion: version, sourceDefinitionId: CRASH_EVERETT, step: 1, receipt: { kind: "drawReplacementResolved" } },
+        ]);
+        if (disposition === "top") {
+          const other = applyChoice(opened.state, "runner", options[1]!.id);
+          expect(other.runner.stack[0]).not.toBe(state.runner.stack[0]);
+          expect(getPlayerView(other, side).publicEvents.slice(-2)).toEqual(events);
+        }
+      }
 
       expect(state.run?.accessAwaitsRunnerDraw).toBe(undefined);
       expect(state.run?.phase).toBe("access");

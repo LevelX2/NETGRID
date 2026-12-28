@@ -682,6 +682,13 @@ export function corpSpendConsumesKnownCentralRezReserve(
   clicksAfterInstall: number,
   claimScope?:
     | {
+        kind: "discretionary_head";
+        /** A tax alone can defer optional staging, not a conversion or removal. */
+        protectTax?: boolean;
+        leavingHqCardId?: string;
+        paidIceInstanceId?: string;
+      }
+    | {
         kind: "funded_terminal_score_admission";
         leavingHqCardId?: string;
         securedAgendaPoints?: number;
@@ -721,8 +728,24 @@ export function corpCentralRezShortfall(
   claimScope?: Parameters<typeof corpSpendConsumesKnownCentralRezReserve>[4],
 ): CentralRezShortfall | undefined {
   const { credits } = input.playerView.own;
-  // Keep the currently funded portfolio available throughout this step. Check
-  // additional, reachable reserve separately using the remaining normal clicks.
+  const fundedCredits = (budget: CorpDefensePaymentBudget) =>
+    budget.credits + Math.max(
+      0,
+      ...exactCorpBasicFunding(input).map((offer) =>
+        basicCorpPoolGain(offer, budget.clicks, budget.corpCreditGainDebt),
+      ),
+    );
+  // Only a discretionary head can offer uncommitted clicks for restoration.
+  // Route, installation and scoring proofs still own their future clicks.
+  if (claimScope?.kind === "discretionary_head")
+    return centralProtectionClaimLost(
+      input,
+      centralAllocation,
+      credits - (input.playerView.own.installRezOnlyCredits ?? 0),
+      input.playerView.timingPoint === "corp_action.main" ? fundedCredits(after) : after.credits,
+      claimScope,
+      "current",
+    );
   const currentLoss = centralProtectionClaimLost(
     input,
     centralAllocation,
@@ -733,14 +756,11 @@ export function corpCentralRezShortfall(
   );
   if (currentLoss || claimScope?.kind === "funded_terminal_score_admission")
     return currentLoss;
-  const offers = exactCorpBasicFunding(input);
-  const fundedCredits = (budget: Pick<AiDecisionInput["playerView"]["own"], "credits" | "clicks" | "corpCreditGainDebt">) => budget.credits + Math.max(
-    0,
-    ...offers.map((offer) =>
-      basicCorpPoolGain(offer, budget.clicks, budget.corpCreditGainDebt ?? 0),
-    ),
-  );
-  const availableBefore = fundedCredits(input.playerView.own);
+  const availableBefore = fundedCredits({
+    credits,
+    clicks: input.playerView.own.clicks,
+    corpCreditGainDebt: input.playerView.own.corpCreditGainDebt ?? 0,
+  });
   const availableAfter = fundedCredits(after);
   if (availableBefore === credits && availableAfter === after.credits)
     return undefined;
@@ -767,12 +787,12 @@ function centralProtectionClaimLost(
     claimScope?.kind === "funded_terminal_score_admission";
   const { claims, unknownServerIds } = corpServerProtectionClaims(
     input,
-    liquidTerminalScore ? claimScope.leavingHqCardId : undefined,
+    claimScope?.kind === "bound_fixed_rez_profile" ? undefined : claimScope?.leavingHqCardId,
     {
       centralOnly: true,
       availableCorpCredits: availableBefore,
-      includeMaterialTax: true,
-      terminalOnly: liquidTerminalScore,
+      includeMaterialTax: claimScope?.kind !== "discretionary_head" || !!claimScope.protectTax,
+      terminalOnly: liquidTerminalScore || claimScope?.kind === "discretionary_head",
     },
   );
   const preferredServer =
@@ -813,9 +833,9 @@ function centralProtectionClaimLost(
       return undefined;
     availableBefore -= claim.credits;
     const prepaidIceId =
-      claimScope?.kind === "bound_fixed_rez_profile"
-        ? claimScope.paidIceInstanceId
-        : undefined;
+      claimScope?.kind === "funded_terminal_score_admission"
+        ? undefined
+        : claimScope?.paidIceInstanceId;
     const prepaidCost =
       prepaidIceId !== undefined && claim.iceIds.includes(prepaidIceId)
         ? input.playerView.servers

@@ -56,6 +56,11 @@ export function buildRunnerProgramTrashBeforeInstallAction(
         : {}),
       runnerProgramTrashBeforeInstall: true,
     },
-    { targetRequirements },
+    {
+      targetRequirements,
+      ...(target?.kind === "icebreaker_subtype"
+        ? { executionParameters: { selectedSubtype: target.selectedSubtype } }
+        : {}),
+    },
   );
 }

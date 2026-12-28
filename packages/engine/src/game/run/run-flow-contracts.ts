@@ -365,7 +365,7 @@ export type RunFlowHost = {
       legalAction?: LegalAction,
     ) => void;
     drawCorpCards: (state: GameState, count: number) => void;
-    drawRunnerCards: (state: GameState, count: number) => { drawnCount: number };
+    drawRunnerCards: (state: GameState, count: number, action: LegalAction) => { drawnCount: number };
     awardRunnerEventAgendaPoint?: (
       state: GameState,
       legalAction: LegalAction,

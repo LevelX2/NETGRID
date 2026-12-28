@@ -1,3 +1,4 @@
+import { runnerAssessedCandidates } from "../../plans/runner-assessed-candidates";
 import { currentSourceCandidates } from "../../actions/current-source-candidates";
 import { currentLegalActionsById } from "../../actions/current-legal-action";
 import { semanticCandidatesByAction } from "../../actions/semantic-candidate-index";
@@ -16,6 +17,8 @@ import type {
   RunnerExposeInformationSignal,
   ExposeInformationState,
 } from "./expose-information-types";
+
+const routes = runnerAssessedCandidates(exposeInformationCandidates);
 
 export function createRunnerExposeInformationModule(): PlanModule {
   return {
@@ -52,7 +55,7 @@ export function createRunnerExposeInformationModule(): PlanModule {
       return assessment(
         instance,
         "P3",
-        exposeInformationCandidates(context, current.signal).length > 0,
+        routes.hasRoute(context, current.signal),
         current.signal.phase === "expose_unknown_ice"
           ? 300
           : current.signal.phase === "decline_known_ice"
@@ -92,7 +95,7 @@ export function createRunnerExposeInformationModule(): PlanModule {
                     : "Install an information tool while unknown ICE remains."
                   : "Expose currently unknown installed Corp cards.",
         },
-        candidates: exposeInformationCandidates(context, current.signal),
+        candidates: routes.materialize(context, current.signal),
       };
     },
   };

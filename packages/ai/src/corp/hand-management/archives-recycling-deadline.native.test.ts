@@ -48,14 +48,17 @@ function apply(
   return result.state;
 }
 
-function initial(mode = "funded") {
+function initial(mode = "funded", preserveVirus = false) {
   const matchId = `native-archives-draw-deadline-${mode}`;
   matches.add(matchId);
+  const runnerDeck = fixture.decks.runner as DeckDefinition;
   let state = createGameAfterSetup({
     matchId,
     seed: matchId,
     corpDeck: fixture.decks.corp as DeckDefinition,
-    runnerDeck: fixture.decks.runner as DeckDefinition,
+    runnerDeck: preserveVirus
+      ? { ...runnerDeck, cards: [...runnerDeck.cards, { id: 367, quantity: 1 }] }
+      : runnerDeck,
   });
   state = apply(
     state,
@@ -102,6 +105,8 @@ function initial(mode = "funded") {
   if (mode === "no_function_action") state.corp.clicks = 1;
   if (mode.startsWith("mandatory_two"))
     state.purgeableRunnerVirusCounters = { corp: { skivviss: 1 } };
+  if (preserveVirus)
+    RealEngineFixtureBuilder.forState(state).withRunnerResourceInstalled(367);
   if (mode === "mandatory_two_short_actions") state.corp.clicks = 2;
   if (mode === "mandatory_two_few_targets") {
     const remaining = getPlayerView(state, "corp").own.heapOrArchives.find(
@@ -165,10 +170,14 @@ it("can prepare the free recycling source with an empty pool", () => {
   expect(rezzed.corp.credits).toBe(0);
   expect(rezzed.corp.rd).toHaveLength(0);
 });
-it.each([1, 2])(
-  "recovers, really rezzes and recycles before the quoted %s-card mandatory draw",
-  (requiredDrawCount) => {
-    const f = initial(requiredDrawCount === 1 ? "funded" : "mandatory_two");
+it.each([
+  { requiredDrawCount: 1, preserveVirus: false, recycles: 1 },
+  { requiredDrawCount: 2, preserveVirus: false, recycles: 1 },
+  { requiredDrawCount: 2, preserveVirus: true, recycles: 2 },
+])(
+  "recovers, rezzes and covers $requiredDrawCount mandatory draws (Code Viral Cache: $preserveVirus)",
+  ({ requiredDrawCount, preserveVirus, recycles }) => {
+    const f = initial(requiredDrawCount === 1 ? "funded" : "mandatory_two", preserveVirus);
     let state = f.state;
     const before = structuredClone(state),
       recovery = choose(state);
@@ -217,7 +226,7 @@ it.each([1, 2])(
     expect(state.cardInstances[f.cold]!.rezzed).toBe(true);
     expect(state.cardInstances[f.cold]!.maintenance).not.toBe(true);
     expect(state.corp.rd).toEqual([]);
-    for (let count = 0; count < requiredDrawCount; count++) {
+    for (let count = 0; count < recycles; count++) {
       const recycle = choose(state);
       expect(recycle.action).toMatchObject({
         type: "activated_card_ability",
@@ -237,9 +246,21 @@ it.each([1, 2])(
       state = apply(state, target.action, target.decision.selectedChoices);
       expect(state.corp.rd).toHaveLength(count + 1);
     }
+    if (recycles < requiredDrawCount) {
+      const purge = choose(state);
+      expect(purge.action.type).toBe("purge_runner_virus_counters");
+      expect(purge.decision.decisionDebug?.planFirstDecision).toMatchObject({
+        selectedPlan: { moduleId: "corp.respond_to_virus_pressure" },
+        route: { actionId: purge.action.actionId, stateVersion: state.stateVersion },
+      });
+      state = apply(state, purge.action, purge.decision.selectedChoices);
+      expect(state.corpActionDebt?.forgoActionsPending).toBe(3);
+      expect(state.purgeableRunnerVirusCounters?.corp?.skivviss).toBeUndefined();
+    }
     expect(state.pendingChoice).toBeUndefined();
-    expect(state.corp.rd).toHaveLength(requiredDrawCount);
-    expect(state.corp.clicks).toBe(2 - requiredDrawCount);
+    expect(state.corp.rd).toHaveLength(recycles);
+    expect(getPlayerView(state, "corp").corpMandatoryBaseDrawQuote?.baseCount).toBe(recycles);
+    expect(state.corp.clicks).toBe(2 - recycles);
     expect(state.cardInstances[state.corp.rd[0]!]!.definitionId).not.toBe(675);
     expect(state.cardInstances[state.corp.rd[0]!]!.faceup).toBe(false);
     const replay = replayEvents(

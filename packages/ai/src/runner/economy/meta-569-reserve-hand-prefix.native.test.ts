@@ -1,7 +1,8 @@
 import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, beforeAll, expect, it } from "vitest";
 import {
   applyAction,
+  getLegalActions,
   hashState,
   replayEvents,
   validateGameState,
@@ -42,7 +43,23 @@ function fixture() {
   if (!validation.ok) throw Error(JSON.stringify(validation.errors));
   return saved;
 }
-function current(saved: ReturnType<typeof fixture>, state = saved.engineState) {
+let saved: ReturnType<typeof fixture>;
+beforeAll(() => {
+  saved = fixture();
+  const positive = current(saved.engineState);
+  const route = runnerExactFundingRouteContract(
+    positive,
+    candidatesFor(positive),
+    request(positive),
+  );
+  expect(route.routeAssessment.handPreparation).toMatchObject({ drawCount: 1 });
+  expect(
+    positive.legalActions.find(
+      (a) => a.actionId === route.routeAssessment.firstStepActionId,
+    )?.type,
+  ).toBe("draw_card");
+});
+function current(state: GameState) {
   return buildAiDecisionInput(state, "runner", {
     ownDeckSnapshot: saved.input.ownDeckSnapshot!,
     difficulty: saved.input.difficulty,
@@ -105,10 +122,9 @@ function request(
 
 afterEach(resetResidentPlanPortfolioMemory);
 it("uses the actual draw -> Networking -> credit prefix for 11 credits and the same hand floor", () => {
-  const saved = fixture(),
-    initial = structuredClone(saved.engineState);
+  const initial = structuredClone(saved.engineState);
   let state = initial;
-  const first = current(saved, state);
+  const first = current(state);
   restoreAiRuntimeCheckpoint(
     first,
     first.ownDeckSnapshot!.deckSnapshotId,
@@ -126,7 +142,7 @@ it("uses the actual draw -> Networking -> credit prefix for 11 credits and the s
     "play_event",
     "gain_credit",
   ].entries()) {
-    const input = index === 0 ? first : current(saved, state);
+    const input = index === 0 ? first : current(state);
     const before = JSON.stringify(input),
       decision = chooseAiAction(input);
     expect(JSON.stringify(input)).toBe(before);
@@ -186,14 +202,6 @@ it.each([
   "near_target",
   "already_funded",
 ] as const)("does not certify the prefix with %s", (change) => {
-  const saved = fixture(),
-    positive = current(saved);
-  const positiveRoute = runnerExactFundingRouteContract(
-    positive,
-    candidatesFor(positive),
-    request(positive),
-  );
-  expect(positiveRoute.routeAssessment.handPreparation).toBeDefined();
   const state = structuredClone(saved.engineState);
   if (change === "two_clicks") state.runner.clicks = 2;
   if (change === "empty_stack")
@@ -205,7 +213,7 @@ it.each([
       });
       state.runner.heap.push(id);
     }
-  const input = current(saved, state),
+  const input = current(state),
     demand = request(input);
   const draw = input.legalActions.find((a) => a.type === "draw_card");
   // These two cases deliberately corrupt a previously valid offered fact.
@@ -237,8 +245,7 @@ it.each([
 });
 
 it("quotes two real draws when a larger final hand floor is required", () => {
-  const saved = fixture(),
-    input = current(saved),
+  const input = current(saved.engineState),
     demand = request(input);
   demand.reserveDevelopment = { minimumHandBuffer: 4 };
   const route = runnerExactFundingRouteContract(
@@ -251,12 +258,12 @@ it("quotes two real draws when a larger final hand floor is required", () => {
   let state = saved.engineState;
   const initial = structuredClone(state);
   for (let n = 0; n < preparation.drawCount; n++) {
-    const draw = current(saved, state).legalActions.find(
+    const draw = getLegalActions(state, "runner").find(
       (a) => a.type === "draw_card",
     )!;
     state = apply(state, draw.actionId);
   }
-  const funding = current(saved, state).legalActions.find(
+  const funding = getLegalActions(state, "runner").find(
     (a) => a.type === "play_event" && a.payload?.gainCreditsAmount,
   )!;
   expect(funding).toBeDefined();

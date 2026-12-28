@@ -697,7 +697,11 @@ function choiceContinuation(
     if (
       continuation?.family === "runner_hidden_draw_keep_or_top_replacement" &&
       (continuation.originActionId.length > 0 ||
-        (legalAction.side === "runner" && legalAction.actionId.length > 0)) &&
+        (legalAction.actionId.length > 0 &&
+          (legalAction.side === "runner" ||
+            (legalAction.payload?.crashEverettChoiceOpened === true &&
+              legalAction.payload.drawReplacementSourceDefinitionId ===
+                continuation.sourceCardDefinitionId)))) &&
       continuation.createdAtStateVersion === choice.stateVersion &&
       choice.sourceCardInstanceId === continuation.sourceCardInstanceId &&
       choice.sourceCardDefinitionId === continuation.sourceCardDefinitionId &&
