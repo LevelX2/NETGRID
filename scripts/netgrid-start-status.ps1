@@ -3,6 +3,8 @@
 function Start-NetgridStatusWindow {
   $state = [hashtable]::Synchronized(@{
     Message = 'NETGRID wird vorbereitet …'
+    RestartPrompt = $null
+    RestartApproved = $null
     Clock = [Diagnostics.Stopwatch]::StartNew()
     Shown = $false
     Done = $false
@@ -40,11 +42,65 @@ function Start-NetgridStatusWindow {
       $bar = New-Object System.Windows.Forms.ProgressBar
       $bar.SetBounds(24, 112, 412, 10)
       $bar.Style = 'Marquee'
-      $form.Controls.AddRange(@($heading, $message, $bar))
+      $restart = New-Object System.Windows.Forms.Button
+      $restart.Text = 'Neu starten'
+      $restart.SetBounds(196, 0, 116, 32)
+      $restart.BackColor = $heading.ForeColor
+      $restart.ForeColor = $form.BackColor
+      $cancel = New-Object System.Windows.Forms.Button
+      $cancel.Text = 'Abbrechen'
+      $cancel.SetBounds(322, 0, 116, 32)
+      $cancel.BackColor = [Drawing.Color]::FromArgb(45, 63, 80)
+      foreach ($button in @($restart, $cancel)) {
+        $button.Visible = $false
+        $button.Font = $message.Font
+        $button.FlatStyle = 'Flat'
+        $button.FlatAppearance.BorderSize = 0
+      }
+      $form.Controls.AddRange(@($heading, $message, $bar, $restart, $cancel))
+      $compact = @{}
+      $answer = {
+        param([bool]$approved)
+        $form.CancelButton = $null
+        $form.ControlBox = $false
+        $restart.Visible = $cancel.Visible = $false
+        $message.Height = $compact.MessageHeight
+        $message.Text = $state.Message
+        $form.ClientSize = $compact.Size
+        $bar.Visible = $true
+        $state.RestartPrompt = $null
+        $state.RestartApproved = $approved
+      }
+      $restart.Add_Click({ & $answer $true })
+      $cancel.Add_Click({ & $answer $false })
+      $form.Add_FormClosing({
+        if ($restart.Visible -and -not $state.Done) {
+          $_.Cancel = $true
+          & $answer $false
+        }
+      })
       $refresh = {
         if ($state.Done) { $form.Close(); return }
         $heading.Text = 'NETGRID     ·     {0:mm\:ss}' -f $state.Clock.Elapsed
-        $message.Text = $state.Message
+        if ($restart.Visible) { return }
+        if (-not $state.RestartPrompt) {
+          $message.Text = $state.Message
+          return
+        }
+
+        # Measure after DPI scaling and wrap the full warning above the buttons.
+        $compact.Size = $form.ClientSize
+        $compact.MessageHeight = $message.Height
+        $bar.Visible = $false
+        $message.Text = $state.RestartPrompt
+        $message.Height = $message.GetPreferredSize([Drawing.Size]::new($message.Width, 0)).Height
+        $restart.Top = $cancel.Top = $message.Bottom + $heading.Top
+        $form.ControlBox = $true
+        $form.ClientSize = [Drawing.Size]::new($compact.Size.Width, $cancel.Bottom + $heading.Top)
+        $restart.Visible = $cancel.Visible = $true
+        $form.CancelButton = $cancel
+        $cancel.DialogResult = 'None'
+        [void]$cancel.Focus()
       }
       $timer.Interval = 200
       $timer.Add_Tick($refresh)
@@ -69,6 +125,19 @@ function Start-NetgridStatusWindow {
     Stop-NetgridStatusWindow -Window $window
     throw
   }
+}
+
+function Request-NetgridStartupRestart {
+  param([Parameter(Mandatory = $true)][string]$Message)
+  Write-Host "[NETGRID] $Message"
+  Write-LauncherLog "Launcher restart requested: $Message"
+  $statusWindow.State.RestartApproved = $null
+  $statusWindow.State.RestartPrompt = $Message
+  while ($null -eq $statusWindow.State.RestartApproved) {
+    if ($statusWindow.Task.IsCompleted) { throw 'NETGRID_START_STATUS_CLOSED' }
+    Start-Sleep -Milliseconds 50
+  }
+  return $statusWindow.State.RestartApproved
 }
 
 function Wait-NetgridStatusWindow {

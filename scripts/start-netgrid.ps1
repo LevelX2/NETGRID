@@ -37,14 +37,6 @@ function Test-Endpoint {
   }
 }
 
-function Request-NetgridStartupRestart {
-  param([Parameter(Mandatory = $true)][string]$Message)
-  Write-NetgridStatus "Bitte bestätige den Neustart im Dialog."
-  Write-LauncherLog "Launcher network restart requested: $Message"
-  Add-Type -AssemblyName System.Windows.Forms
-  return [System.Windows.Forms.MessageBox]::Show($Message, "NETGRID starten", [System.Windows.Forms.MessageBoxButtons]::OKCancel, [System.Windows.Forms.MessageBoxIcon]::Information) -eq [System.Windows.Forms.DialogResult]::OK
-}
-
 function Test-EndpointOk {
   param([Parameter(Mandatory = $true)][string]$Url)
 
@@ -423,13 +415,13 @@ function Invoke-NetgridStartup {
   $activeServerBuild = if ($serverReadyLocalBefore) { Get-NetgridServerBuildIdentity -Url $localServerUrl } else { $null }
   $serverCheckoutMismatch = $serverReadyLocalBefore -and $activeServerBuild -cne $checkoutBuild
   if ($serverCheckoutMismatch -and -not $RestartServer) {
-    if (-not (Request-NetgridStartupRestart "Der laufende Server gehört zu einem anderen oder nicht erkennbaren Quellstand als dieser Checkout.`n`nMit OK werden Server und Webclient neu gestartet. Laufende Verbindungen werden dabei getrennt.")) { exit 0 }
+    if (-not (Request-NetgridStartupRestart "Der laufende Server verwendet eine andere oder unbekannte Version von NETGRID.`n`nServer und Webclient neu starten? Dabei werden laufende Verbindungen getrennt.")) { exit 0 }
     $RestartServer = $true
     $RestartWeb = $true
   }
   $browserConnectionReady = $serverReadyLanBefore -and (Test-NetgridBrowserConnection -ServerUrl $serverEnvironment.NETGRID_SERVER_BASE_URL -WebUrl $targetWebUrl)
   if ($serverReadyLanBefore -and -not $browserConnectionReady -and -not $RestartServer) {
-    if (-not (Request-NetgridStartupRestart "Die Netzwerkadresse hat sich geändert oder ist im laufenden Server nicht korrekt freigegeben.`n`nMit OK werden Server und Webclient jetzt neu gestartet und NETGRID anschließend geöffnet. Laufende Verbindungen werden dabei getrennt.")) { exit 0 }
+    if (-not (Request-NetgridStartupRestart "Die Netzwerkadresse hat sich geändert oder ist im laufenden Server nicht korrekt freigegeben.`n`nServer und Webclient neu starten? Dabei werden laufende Verbindungen getrennt.")) { exit 0 }
     $RestartServer = $true
     $RestartWeb = $true
   }
@@ -472,7 +464,7 @@ function Invoke-NetgridStartup {
     if ($buildRetries -eq 0 -and $serverBuild -and $webReadyLanBefore -and -not $RestartWeb) {
       $webStatusBefore = Get-NetgridWebStartupStatus -ServerUrl $serverEnvironment.NETGRID_SERVER_BASE_URL -WebUrl $targetWebUrl
       if (-not $webStatusBefore.BindingMatches) {
-        if (-not (Request-NetgridStartupRestart "Der Webclient verwendet eine veraltete Serveradresse.`n`nMit OK wird der Webclient jetzt neu gestartet und NETGRID anschließend geöffnet.")) { exit 0 }
+        if (-not (Request-NetgridStartupRestart "Der Webclient verwendet eine veraltete Serveradresse.`n`nNur den Webclient neu starten und anschließend NETGRID öffnen?")) { exit 0 }
         $RestartWeb = $true
       } elseif ($webStatusBefore.BuildIdentity -cne $serverBuild) {
         Write-LauncherLog "Restarting web for build change web=$($webStatusBefore.BuildIdentity) server=$serverBuild"
