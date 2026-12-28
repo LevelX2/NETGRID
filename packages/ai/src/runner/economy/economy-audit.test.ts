@@ -1,17 +1,16 @@
 import { readFileSync } from "node:fs";
-import {
-  applyAction,
-  createGameAfterSetup,
-  hashState,
-  replayEvents,
-  validateGameState,
-} from "@netgrid/engine";
+import { createGameAfterSetup, validateGameState } from "@netgrid/engine";
 import { ORIGINALSET_DEFAULT_DECKS } from "@netgrid/shared";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { toRunnerTurn } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
 import { buildActionCardSemanticProfilesByDefinitionId } from "../../actions/action-card-semantic-profiles";
 import { RealEngineFixtureBuilder } from "../../evaluation/real-engine-fixture-builder";
+import { applyNativeAuditAction } from "../../test-fixtures/runner-plan-audit.test-support";
+import {
+  requireValidatedPlanAssessment,
+  RUNNER_PLAN_PRIORITY_POLICY,
+} from "../../plans/plan-assessment";
 import { instantiatePlanProposal } from "../../plans/plan-instance";
 import type { PlanInstance } from "../../plans/plan-kernel-types";
 import type { PlanSchedulerContext } from "../../plans/plan-scheduler";
@@ -106,12 +105,12 @@ function materialization(context: PlanSchedulerContext, parentValue?: number) {
     completionHistory: [],
     transitions: [],
   };
-  const assessment = module.assess(instance, context, portfolio);
-  const materialized = module.materialize(
-    instance,
-    assessment as never,
-    context,
+  const assessment = requireValidatedPlanAssessment(
+    module.assess(instance, context, portfolio),
+    RUNNER_PLAN_PRIORITY_POLICY,
+    context.input.playerView.stateVersion,
   );
+  const materialized = module.materialize(instance, assessment, context);
   return { module, instance, portfolio, assessment, materialized };
 }
 function parentNeed(f: ReturnType<typeof frame>): RunnerFundingNeedSignal {
@@ -213,60 +212,86 @@ describe("Economy audit regressions", () => {
     const action = f.input.legalActions.find(
       (a) => a.actionId === signal.actionId,
     )!;
-    const applied = applyAction(f.state, {
-      matchId: f.state.matchId,
-      side: "runner",
-      actionId: action.actionId,
-      clientKnownStateVersion: f.state.stateVersion,
-    });
-    expect(applied.ok).toBe(true);
-    if (!applied.ok) throw Error(applied.error.message);
-    expect(applied.state.runner.credits).toBe(
+    const after = applyNativeAuditAction(f.state, action);
+    expect(after.runner.credits).toBe(
       action.maintenanceIncomeRepairQuote!.creditsAfterRepair,
     );
-    const replay = replayEvents(
-      f.state,
-      applied.state.eventLog.slice(f.state.eventLog.length),
-    );
-    expect(replay.ok).toBe(true);
-    expect(hashState(replay.state)).toBe(hashState(applied.state));
   });
-  it("counts the bound liquidation utility once", () => {
-    const f = liquidation();
-    const r = materialization(f.context);
-    expect(r.materialized.candidates).toHaveLength(1);
-    expect(
-      runnerEvaluationValues(
-        "runner.economy",
-        r.assessment.withinClassValue + r.materialized.candidates[0]!.stepValue,
-        0,
-      ).economy,
-    ).toBe(f.signal.value);
-  });
-  it.each(["version", "option", "source", "target", "disabled", "quote"])(
-    "does not materialize a liquidation with a drifted %s binding",
-    (fault) => {
-      const f = liquidation();
-      if (fault === "version") f.signal.sourceStateVersion--;
-      if (fault === "option") f.signal.selectedOptionId = "not-offered";
-      if (fault === "source")
-        f.signal.sourceResourceInstanceId = "different-source";
-      if (fault === "target")
-        f.signal.selectedCardInstanceId = "different-target";
-      if (fault === "disabled")
-        f.input.playerView.pendingChoice!.options.find(
-          (o) => o.id === f.signal.selectedOptionId,
-        )!.selectable = false;
-      if (fault === "quote")
-        f.signal.quote = {
-          ...f.signal.quote,
-          netLiquidationValue: f.signal.quote.netLiquidationValue + 1,
-        };
+  describe("installed-card liquidation", () => {
+    let baseline: ReturnType<typeof liquidation>;
+    beforeAll(() => {
+      baseline = liquidation();
+    });
+
+    it("counts the bound liquidation utility once", () => {
+      const f = baseline;
       const r = materialization(f.context);
-      expect(r.assessment.readiness).toBe("blocked");
-      expect(r.materialized.candidates).toHaveLength(0);
-    },
-  );
+      expect(r.materialized.candidates).toHaveLength(1);
+      expect(
+        runnerEvaluationValues(
+          "runner.economy",
+          r.assessment.withinClassValue +
+            r.materialized.candidates[0]!.stepValue,
+          0,
+        ).economy,
+      ).toBe(f.signal.value);
+    });
+    it.each(["version", "option", "source", "target", "quote"])(
+      "does not materialize a liquidation with a drifted %s binding",
+      (fault) => {
+        const signal = structuredClone(baseline.signal);
+        if (fault === "version") signal.sourceStateVersion--;
+        if (fault === "option") signal.selectedOptionId = "not-offered";
+        if (fault === "source")
+          signal.sourceResourceInstanceId = "different-source";
+        if (fault === "target")
+          signal.selectedCardInstanceId = "different-target";
+        if (fault === "quote")
+          signal.quote = {
+            ...signal.quote,
+            netLiquidationValue: signal.quote.netLiquidationValue + 1,
+          };
+        const r = materialization({
+          ...baseline.context,
+          domain: {
+            fundingNeeds: [],
+            installedCardLiquidationChoices: [signal],
+          },
+        });
+        expect(r.assessment.readiness).toBe("blocked");
+        expect(r.materialized.candidates).toHaveLength(0);
+      },
+    );
+    it.each(["disabled option", "withdrawn action"])(
+      "revalidates before materialization after a previously executable plan loses its binding (%s)",
+      (fault) => {
+        const { context, signal } = baseline;
+        const r = materialization(context);
+        expect(r.assessment.readiness).toBe("executable_now");
+        expect(
+          r.materialized.candidates.map((c) => c.candidate.actionId),
+        ).toEqual([signal.actionId]);
+        const input = structuredClone(context.input);
+        if (fault === "disabled option") {
+          input.playerView.pendingChoice!.options.find(
+            (o) => o.id === signal.selectedOptionId,
+          )!.selectable = false;
+        } else {
+          input.legalActions = input.legalActions.filter(
+            (a) => a.actionId !== signal.actionId,
+          );
+          input.playerView.legalActions = input.legalActions;
+        }
+        const changed = { ...context, input };
+        expect(
+          r.module.materialize(r.instance, r.assessment, changed).candidates,
+        ).toHaveLength(0);
+        expect(
+          r.module.assess(r.instance, changed, r.portfolio).readiness,
+        ).toBe("blocked");
+      },
+    );
+  });
   it("does not calculate the damage history when no repair is offered", () => {
     const f = frame();
     expect(

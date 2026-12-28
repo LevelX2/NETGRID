@@ -7,9 +7,8 @@ import {
 } from "./expose-installed-card-choice";
 
 describe("runner installed-card expose choice", () => {
-  it("prefers an unseen remote root over a previously exposed central ICE", () => {
+  it("prefers an advanced remote root when all three positions are unseen", () => {
     const current = input();
-    current.eventTail.push(exposeEvent("hq", "ice", 0));
     const choice = current.playerView.pendingChoice!;
 
     expect(
@@ -41,22 +40,28 @@ describe("runner installed-card expose choice", () => {
       instanceId: "untouched-ice",
       known: false,
     });
-    current.eventTail.push(exposeEvent("r1", "ice", 0), exposeEvent("r1", "ice", 1, 3), {
-      eventId: 5,
-      type: "resolve_choice",
-      stateVersionBefore: 3,
-      stateVersionAfter: 4,
-      publicPayload: {
-        actor: "corp",
-        actionType: "resolve_choice",
-        hiddenZoneAction: "hq_ice_swap_swap",
-        serverId: "r1",
-        iceIndex: 0,
+    current.eventTail.push(
+      exposeEvent("r1", "ice", 0),
+      exposeEvent("r1", "ice", 1, 3),
+      {
+        eventId: 5,
+        type: "resolve_choice",
+        stateVersionBefore: 3,
+        stateVersionAfter: 4,
+        publicPayload: {
+          actor: "corp",
+          actionType: "resolve_choice",
+          hiddenZoneAction: "hq_ice_swap_swap",
+          serverId: "r1",
+          iceIndex: 0,
+        },
       },
-    });
+    );
     expect(
-      runnerExposeInstalledOpportunity(current).unseenPositions
-        .filter((position) => position.serverId === "r1" && position.area === "ice")
+      runnerExposeInstalledOpportunity(current)
+        .unseenPositions.filter(
+          (position) => position.serverId === "r1" && position.area === "ice",
+        )
         .map((position) => position.index),
     ).toEqual([0]);
   });
@@ -73,19 +78,6 @@ describe("runner installed-card expose choice", () => {
         [{ id: "card_unbound", label: "Unbound" }],
       ),
     ).toThrow(expect.objectContaining({ code: "step_target_mismatch" }));
-  });
-
-  it("reports no unseen position after every hidden target was exposed", () => {
-    const current = input();
-    current.eventTail.push(
-      exposeEvent("hq", "ice", 0),
-      exposeEvent("r1", "ice", 0, 3),
-      exposeEvent("r1", "root", 0, 4),
-    );
-
-    expect(runnerExposeInstalledOpportunity(current).unseenPositions).toEqual(
-      [],
-    );
   });
 
   it("remembers the aligned outermost ICE positions exposed by one Guide event", () => {
@@ -150,7 +142,9 @@ describe("runner installed-card expose choice", () => {
     ];
     const choice = current.playerView.pendingChoice!;
     choice.minSelections = 0;
-    choice.options = [{ id: "card_remaining-upgrade", label: "Remote 1 Root 1" }];
+    choice.options = [
+      { id: "card_remaining-upgrade", label: "Remote 1 Root 1" },
+    ];
     current.eventTail.push(exposeEvent("r1", "root", 0), {
       eventId: 4,
       type: "score_agenda",
@@ -166,29 +160,43 @@ describe("runner installed-card expose choice", () => {
       },
     });
 
-    expect(selectedRunnerExposeInstalledCardChoiceOptionIds(
-      current, choice, choice.options,
-    )).toEqual(["card_remaining-upgrade"]);
+    expect(
+      selectedRunnerExposeInstalledCardChoiceOptionIds(
+        current,
+        choice,
+        choice.options,
+      ),
+    ).toEqual(["card_remaining-upgrade"]);
   });
 
-  it.each(["ice", "root"] as const)("offers only the new %s after an additional installation", (area) => {
-    const current = input();
-    const server = current.playerView.servers[1]!;
-    const observed = server[area][0]!;
-    server[area].push({ instanceId: "new-installation", known: false });
-    const choice = current.playerView.pendingChoice!;
-    choice.minSelections = 0;
-    choice.maxSelections = 2;
-    choice.options = [
-      { id: `card_${observed.instanceId}`, label: "Existing installation" },
-      { id: "card_new-installation", label: "New installation" },
-    ];
-    current.eventTail.push(exposeEvent("r1", area, 0), installEvent("r1", area));
+  it.each(["ice", "root"] as const)(
+    "offers only the new %s after an additional installation",
+    (area) => {
+      const current = input();
+      const server = current.playerView.servers[1]!;
+      const observed = server[area][0]!;
+      server[area].push({ instanceId: "new-installation", known: false });
+      const choice = current.playerView.pendingChoice!;
+      choice.minSelections = 0;
+      choice.maxSelections = 2;
+      choice.options = [
+        { id: `card_${observed.instanceId}`, label: "Existing installation" },
+        { id: "card_new-installation", label: "New installation" },
+      ];
+      current.eventTail.push(
+        exposeEvent("r1", area, 0),
+        installEvent("r1", area),
+      );
 
-    expect(selectedRunnerExposeInstalledCardChoiceOptionIds(
-      current, choice, choice.options,
-    )).toEqual(["card_new-installation"]);
-  });
+      expect(
+        selectedRunnerExposeInstalledCardChoiceOptionIds(
+          current,
+          choice,
+          choice.options,
+        ),
+      ).toEqual(["card_new-installation"]);
+    },
+  );
 });
 
 function input(): AiDecisionInput {
@@ -257,7 +265,9 @@ function exposeEvent(
       exposedArea: area,
       exposedIndex: index,
       exposedCardDefinitionId: area === "root" ? 588 : 457,
-      ...(area === "root" ? { installedPositionKey: "installed-position-v2:1" } : {}),
+      ...(area === "root"
+        ? { installedPositionKey: "installed-position-v2:1" }
+        : {}),
     },
   } as AiDecisionInput["eventTail"][number];
 }
@@ -283,29 +293,43 @@ function installEvent(
   } as AiDecisionInput["eventTail"][number];
 }
 
-it("uses every useful allowed exposure slot and permits zero when all positions were already exposed", () => {
-  const current = input(),
-    choice = current.playerView.pendingChoice!;
+it("limits optional exposure to the two best targets even when the central ICE is offered first", () => {
+  const current = input();
+  const choice = current.playerView.pendingChoice!;
+  choice.minSelections = 0;
+  choice.maxSelections = 2;
+  for (const options of [choice.options, [...choice.options].reverse()]) {
+    expect(
+      selectedRunnerExposeInstalledCardChoiceOptionIds(
+        current,
+        choice,
+        options,
+      )?.sort(),
+    ).toEqual(["card_hidden_remote_ice", "card_hidden_remote_root"]);
+  }
+});
+
+it("fills all three optional slots while unseen and selects none once all positions are known", () => {
+  const current = input();
+  const choice = current.playerView.pendingChoice!;
   choice.minSelections = 0;
   choice.maxSelections = 3;
-  const selected = selectedRunnerExposeInstalledCardChoiceOptionIds(
-    current,
-    choice,
-    choice.options,
-  )!;
-  expect([...selected].sort()).toEqual(choice.options.map((option) => option.id).sort());
+  const select = () =>
+    selectedRunnerExposeInstalledCardChoiceOptionIds(
+      current,
+      choice,
+      choice.options,
+    );
+  expect(select()?.sort()).toEqual(
+    choice.options.map((option) => option.id).sort(),
+  );
   current.eventTail.push(
     exposeEvent("r1", "root", 0, 2),
     exposeEvent("r1", "ice", 0, 3),
     exposeEvent("hq", "ice", 0, 4),
   );
-  expect(
-    selectedRunnerExposeInstalledCardChoiceOptionIds(
-      current,
-      choice,
-      choice.options,
-    ),
-  ).toEqual([]);
+  expect(runnerExposeInstalledOpportunity(current).unseenPositions).toEqual([]);
+  expect(select()).toEqual([]);
 });
 
 it("rejects an incomplete optional exposure matrix instead of silently declining it", () => {
