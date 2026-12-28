@@ -12,7 +12,11 @@ import type {
   RunnerInstalledAgendaScoreSignal,
   InstalledAgendaScoreState,
 } from "./installed-agenda-types";
-import { runnerInstalledAgendaScoreActionIsCurrent } from "./installed-agenda-signals";
+import { currentLegalActionsById } from "../../actions/current-legal-action";
+import {
+  installedScoreCandidate,
+  runnerInstalledAgendaScoreActionIsCurrent,
+} from "./installed-agenda-signals";
 
 export function createRunnerInstalledAgendaScoreModule(): PlanModule {
   return {
@@ -100,7 +104,7 @@ function installedAgendaScoreCandidates(
     signal.agendaPoints < 0
   )
     return [];
-  const action = input.legalActions.find((a) => a.actionId === signal.actionId);
+  const action = currentLegalActionsById(input).get(signal.actionId);
   if (
     !action ||
     !runnerInstalledAgendaScoreActionIsCurrent(
@@ -110,15 +114,8 @@ function installedAgendaScoreCandidates(
     )
   )
     return [];
-  const candidate = context.actionCandidates.find(
-    (c) => c.actionId === action.actionId,
-  );
-  if (
-    candidate?.actorSide !== "runner" ||
-    candidate.stateVersion !== signal.observedAtStateVersion ||
-    candidate.sourceCardInstanceId !== signal.sourceCardInstanceId
-  )
-    return [];
+  const candidate = installedScoreCandidate(input, context.actionCandidates, signal);
+  if (!candidate) return [];
   // The assessment already values the conversion.
   return [{ candidate, stepValue: 0 }];
 }
