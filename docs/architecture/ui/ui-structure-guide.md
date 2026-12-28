@@ -2071,6 +2071,12 @@ Hinweise erklären die fehlende Auswahl. Deckfelder, Suche und Kartenaktionen
 bleiben inaktiv. Die Tischansicht behält ihre zwei Spalten. Die Deckverwaltung
 bleibt zur Auswahl, Erstellung und zum Import erreichbar.
 
+Der gemeinsame Decktisch zeigt neben den Stapelbedienelementen die Menge
+aller Karteninstanzen des jeweiligen Stapels, auch bei leeren und benannten
+Stapeln. Sichtbare Zahl und zugängliche Stapelbeschriftung nutzen dieselbe
+Mengensumme; die Stapelnummer bleibt davon optisch getrennt. Nur bei Platzmangel
+können Bedienelemente in der Auswahlansicht umbrechen.
+
 Die Kartensuche des Deckeditors vergleicht Titel, Regeltext, Typ und Subtyp
 sowohl mit den angezeigten Begriffen als auch mit den englischen Kartendaten.
 Verbergen Filter weitere Treffer, nennt die Bibliothek deren Anzahl und bietet

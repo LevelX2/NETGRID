@@ -1311,21 +1311,31 @@
 
 .deckTablePileTitleRow {
   display: grid;
-  grid-template-columns: 24px 24px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 4px;
   align-items: center;
 }
 
-.deckTablePileTitleRow > strong,
-.deckTablePileTitleRow > input {
-  grid-column: 1 / -1;
-  grid-row: 1;
+.deckTablePileControls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  align-items: center;
 }
 
-.deckTablePileTitleRow > .deckTableSelectPileButton {
-  grid-column: 3;
-  grid-row: 2;
-  justify-self: stretch;
+.deckTablePileCount {
+  flex: 1 0 24px;
+  min-height: 24px;
+  display: grid;
+  place-items: center;
+  padding: 0 2px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
 }
 
 .deckTablePileHeader strong {
@@ -1356,15 +1366,17 @@
   font-weight: 800;
 }
 
+.deckTablePileMoveHandle,
+.deckTablePileInsertButton {
+  flex: 0 0 24px;
+}
+
 .deckTablePileMoveHandle {
-  grid-column: 1;
-  grid-row: 2;
   cursor: grab;
 }
 
-.deckTablePileInsertButton {
-  grid-column: 2;
-  grid-row: 2;
+.deckTableSelectPileButton {
+  flex: 1 0 auto;
 }
 
 .deckTablePileMoveHandle:active {

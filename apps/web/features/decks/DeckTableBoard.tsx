@@ -498,6 +498,10 @@ function DeckTablePileView({
     (sum, entry) => sum + entry.quantity,
     0,
   );
+  const pileLabel = t("pileAria", {
+    name: pile.name || t("pileNumber", { number: pile.order + 1 }),
+    count: cardCount,
+  });
   const pileSelectionKeys = pile.entries.map((entry) =>
     deckTableSelectionKey(pile.id, entry.cardId, entry.order),
   );
@@ -518,43 +522,10 @@ function DeckTablePileView({
       className="deckTablePile"
       onDragOver={readOnly ? undefined : (event) => event.preventDefault()}
       onDrop={readOnly ? undefined : (event) => onDropCard(event, pile.id)}
-      aria-label={t("pileAria", {
-        name: pile.name || t("pile"),
-        count: cardCount,
-      })}
+      aria-label={pileLabel}
     >
       <div className="deckTablePileHeader">
         <div className="deckTablePileTitleRow">
-          <button
-            aria-label={t("movePile", {
-              name: pile.name || t("pileNumber", { number: pile.order + 1 }),
-            })}
-            className="deckTablePileMoveHandle"
-            draggable={!readOnly}
-            disabled={readOnly}
-            onDragStart={(event) => {
-              event.dataTransfer.setData(
-                "application/x-netgrid-pile",
-                JSON.stringify({ pileId: pile.id }),
-              );
-              event.dataTransfer.effectAllowed = "move";
-            }}
-            type="button"
-          >
-            <Move size={12} />
-          </button>
-          <button
-            aria-label={t("insertBefore", {
-              name: pile.name || t("pileNumber", { number: pile.order + 1 }),
-            })}
-            className="deckTablePileInsertButton"
-            disabled={!canInsertPile || readOnly}
-            onClick={() => onInsertPileAt(pile.id)}
-            title={canInsertPile ? t("insertHere") : t("maxPiles")}
-            type="button"
-          >
-            <Plus size={12} />
-          </button>
           {showName ? (
             <input
               value={pile.name ?? ""}
@@ -565,15 +536,54 @@ function DeckTablePileView({
           ) : (
             <strong>{t("pileNumber", { number: pile.order + 1 })}</strong>
           )}
-          {selectionMode ? (
+          <div className="deckTablePileControls">
             <button
-              className={`deckTableSelectPileButton ${pileSelected ? "active" : ""}`}
-              onClick={() => onSelectPile(pile.id)}
+              aria-label={t("movePile", {
+                name: pile.name || t("pileNumber", { number: pile.order + 1 }),
+              })}
+              className="deckTablePileMoveHandle"
+              draggable={!readOnly}
+              disabled={readOnly}
+              onDragStart={(event) => {
+                event.dataTransfer.setData(
+                  "application/x-netgrid-pile",
+                  JSON.stringify({ pileId: pile.id }),
+                );
+                event.dataTransfer.effectAllowed = "move";
+              }}
               type="button"
             >
-              {t("all")}
+              <Move size={12} />
             </button>
-          ) : null}
+            <button
+              aria-label={t("insertBefore", {
+                name: pile.name || t("pileNumber", { number: pile.order + 1 }),
+              })}
+              className="deckTablePileInsertButton"
+              disabled={!canInsertPile || readOnly}
+              onClick={() => onInsertPileAt(pile.id)}
+              title={canInsertPile ? t("insertHere") : t("maxPiles")}
+              type="button"
+            >
+              <Plus size={12} />
+            </button>
+            <span
+              aria-hidden="true"
+              className="deckTablePileCount"
+              title={pileLabel}
+            >
+              {cardCount}
+            </span>
+            {selectionMode ? (
+              <button
+                className={`deckTableSelectPileButton ${pileSelected ? "active" : ""}`}
+                onClick={() => onSelectPile(pile.id)}
+                type="button"
+              >
+                {t("all")}
+              </button>
+            ) : null}
+          </div>
         </div>
         <select
           aria-label={t("sortingFor", {
