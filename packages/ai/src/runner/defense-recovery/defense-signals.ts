@@ -572,25 +572,11 @@ export function buildRunnerDefenseSignals(params: {
           damageThreat.flatlineRisk.uncappedRecommendedHandFloor,
       }
     : {};
-  const tagClearFundingActionIds = bankTagClearFunding?.firstStepActionId
-    ? [bankTagClearFunding.firstStepActionId]
-    : services.findFundingRoute({
-        demandId: "runner-defense-tag-clear-funding",
-        sourcePlanId: "runner.defense_and_recovery:runner",
-        purpose: "foreground_plan",
-        priority: "acute_hard_plan_blocker",
-        hardness: "hard",
-        deadline: "end_of_current_turn",
-        targetCredits: tagClearTargetCredits,
-        remainingClicks: Math.max(0, input.playerView.own.clicks - 1),
-        allowIncrementalProgress: true,
-        ...endTurnBuffer,
-        evidence: ["runner_visible_tag_punish_requires_clear_funding"],
-      }).routeActionIds;
   const directTagClearAvailable =
     candidates.some(
       (candidate) =>
         candidate.semanticActionType === "tag.remove" &&
+        currentRunnerTagReduction(candidate, tags) > 0 &&
         !confirmedDamageTaxedDrawActionIdSet.has(candidate.actionId),
     ) || deferredTagRemovalPreparations.length > 0;
   const handCapacityDeferredForTagClear =
@@ -610,10 +596,26 @@ export function buildRunnerDefenseSignals(params: {
     input.playerView.own.tags > 0 &&
     !directTagClearAvailable &&
     input.playerView.own.credits < tagClearTargetCredits &&
-    input.playerView.own.clicks > 1 &&
-    tagClearFundingActionIds.length > 0;
+    input.playerView.own.clicks > 1;
+  const tagClearFundingActionIds = !tagClearFundingOpen
+    ? []
+    : bankTagClearFunding?.firstStepActionId
+      ? [bankTagClearFunding.firstStepActionId]
+      : services.findFundingRoute({
+          demandId: "runner-defense-tag-clear-funding",
+          sourcePlanId: "runner.defense_and_recovery:runner",
+          purpose: "foreground_plan",
+          priority: "acute_hard_plan_blocker",
+          hardness: "hard",
+          deadline: "end_of_current_turn",
+          targetCredits: tagClearTargetCredits,
+          remainingClicks: input.playerView.own.clicks - 1,
+          allowIncrementalProgress: false,
+          ...endTurnBuffer,
+          evidence: ["runner_visible_tag_punish_requires_clear_funding"],
+        }).routeActionIds;
   const tagClearFundingNeed: RunnerDefenseSignals["tagClearFundingNeed"] =
-    tagClearFundingOpen
+    tagClearFundingActionIds.length > 0
       ? {
           needId: "runner-defense-tag-clear-funding",
           parentPlanInstanceId: RUNNER_DEFENSE_PLAN_ID,
@@ -700,19 +702,6 @@ export function buildRunnerDefenseSignals(params: {
           exactCoverageRecoveryActionIds,
         )
       : [];
-  const reactionReserveActionIds = services.findFundingRoute({
-    demandId: "runner-defense-reaction-reserve",
-    sourcePlanId: "runner.defense_and_recovery:runner",
-    purpose: "tactical_reserve",
-    priority: "tactical_reserve",
-    hardness: "soft",
-    deadline: "end_of_current_turn",
-    targetCredits: reactionReserveTargetCredits,
-    remainingClicks: input.playerView.own.clicks,
-    allowIncrementalProgress: true,
-    ...endTurnBuffer,
-    evidence: ["runner_damage_locked_hand_reaction_reserve"],
-  }).routeActionIds;
   const criticalDamageAtHandFloor =
     damageThreat.flatlineRisk.level === "critical" &&
     damageThreat.flatlineRisk.handCount <=
@@ -731,10 +720,22 @@ export function buildRunnerDefenseSignals(params: {
     input.playerView.own.clicks > 0 &&
     input.playerView.own.credits < 10 &&
     !visibleImmediatePayoffRunAvailable &&
-    !directlyConvertibleBypassEventRunAvailable &&
-    reactionReserveActionIds.length > 0;
+    !directlyConvertibleBypassEventRunAvailable;
+  const reactionReserveActionIds = reactionReserveOpen ? services.findFundingRoute({
+    demandId: "runner-defense-reaction-reserve",
+    sourcePlanId: "runner.defense_and_recovery:runner",
+    purpose: "tactical_reserve",
+    priority: "tactical_reserve",
+    hardness: "soft",
+    deadline: "end_of_current_turn",
+    targetCredits: reactionReserveTargetCredits,
+    remainingClicks: input.playerView.own.clicks,
+    allowIncrementalProgress: true,
+    ...endTurnBuffer,
+    evidence: ["runner_damage_locked_hand_reaction_reserve"],
+  }).routeActionIds : [];
   const reactionReserveNeed: RunnerDefenseSignals["reactionReserveNeed"] =
-    reactionReserveOpen
+    reactionReserveActionIds.length > 0
       ? {
           needId: "runner-defense-reaction-reserve",
           parentPlanInstanceId: RUNNER_DEFENSE_PLAN_ID,

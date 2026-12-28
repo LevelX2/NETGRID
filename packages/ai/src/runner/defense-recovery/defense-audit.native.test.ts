@@ -1,5 +1,6 @@
 import { expectedRunnerDefenseId } from "../../test-fixtures/current-plan-binding.test-support";
 import { expect, it } from "vitest";
+import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import type { RunnerDefenseSignals } from "./defense-types";
 import { createRunnerDefenseModule } from "./defense-plan-module";
 import {
@@ -67,3 +68,16 @@ it.each([
     }
   },
 );
+
+it.each([0, 1])("reserves the removal click with %i starting credits", (credits) => {
+  const state = nativeRunnerAuditState();
+  state.runner.tags = 1;
+  state.runner.clicks = 2;
+  state.runner.credits = credits;
+  const { input } = nativeRunnerAuditFrame(state);
+  const gain = input.legalActions.find((a) => a.type === "gain_credit")!;
+  const planner = chooseAiAction(input).decisionDebug!.planFirstDecision!.turnPlanning!;
+  expect(planner.heads.some((head) =>
+    head.moduleId === "runner.defense_and_recovery" && head.actionId === gain.actionId
+  )).toBe(credits === 1);
+});

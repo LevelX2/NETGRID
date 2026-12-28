@@ -4899,6 +4899,12 @@ installiertes ICE bleibt eine aktive Quelle. Ein erhaltenes Rezzustandsfeld
 auf einer abgelegten Karte ändert ihre Zone nicht. Central und Defense
 konsumieren diesen gemeinsamen Fact, ohne ihre Sicherheitszulassung zu umgehen.
 
+Für den akuten Geldbedarf zur Entfernung eines Tags muss die Einnahmefolge
+die vollen zwei Credits erreichen und den Entfernungsklick übrig lassen.
+Ein einzelner Credit ohne ausreichende Folge begründet keinen akuten
+Verteidigungsauftrag. Angebote mit null entfernten Tags ersetzen keine
+wirksame Entfernung.
+
 Vollständige aktuelle Tagentfernung berücksichtigt auch garantierte
 Auszahlungen bereits installierter Banken. Die Quote reserviert einen
 Entfernungsklick und zwei Credits je vorhandenem Tag; jede endliche Quelle
