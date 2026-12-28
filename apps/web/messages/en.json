@@ -529,14 +529,9 @@
       "imageError": "Unable to process an image. Check format, size and crop.",
       "quota": "Not enough space. Check available browser storage and image sizes.",
       "storageError": "Cannot access local images. Check site data and browser storage.",
-      "showSetBadges": "Set symbols",
-      "badgeMode": {
-        "auto": "Automatic",
-        "set": "Set color",
-        "rarity": "Rarity color",
-        "hidden": "Hide"
-      },
-      "badgeModeHelp": "Automatic shows rarity colors in the Sealed deck editor and set colors elsewhere.",
+      "showSetBadges": "Show set symbols",
+      "legendSet": "Set",
+      "badgeModeHelp": "The shape identifies the set and the color shows the card’s rarity.",
       "badgeRarityUnknown": "Unknown rarity"
     },
     "chronicle": {
@@ -5681,8 +5676,9 @@
     "poolHelp": "How is my card pool built?",
     "bothSidesHint": "Build a Runner deck and a Corp deck to swap sides.",
     "minuteValue": "{count} min",
-    "keepDecks": "Fixed decks",
-    "changeDecks": "Changes allowed",
+    "keepDecks": "Keep decks unchanged",
+    "changeDecks": "Allow deck changes",
+    "swapRebuildHint": "Before the next game, you can adjust the deck for your new side.",
     "initialTime": "Initial build time",
     "betweenTime": "Rebuild time",
     "preparationOnly": "Each player receives a random pool from the chosen boosters and optional Vital pack. Build your deck from that pool and register it before playing.",
@@ -5864,7 +5860,7 @@
     "sync": "Synchronous (joint start)",
     "async": "Asynchronous (no timer)",
     "buildMinutes": "Initial construction time (minutes)",
-    "deckSwitch": "Decks between games",
+    "deckSwitch": "Deck changes between games",
     "fixedDecks": "Fixed decks for the entire series",
     "switchDecks": "Deck changes allowed between completed games",
     "betweenMinutes": "Between-game construction time (minutes)",

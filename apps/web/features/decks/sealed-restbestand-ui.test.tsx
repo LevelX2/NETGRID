@@ -413,7 +413,10 @@ describe("S7 own Sealed library remaining count", () => {
     expect(placement).toContain("top: 50%");
     expect(placement).toContain("inset-inline-start: 50%");
     expect(placement).toContain("pointer-events: none");
-    expect(placement).toContain("rgb(12 19 29 / 0.84)");
+    expect(placement).toContain("rgb(12 19 29 / 0.62)");
+    expect(css).toMatch(
+      /\.deckTableLibraryCard\.sealedPoolExhausted \.sealedPoolRemaining\s*\{[^}]*background: rgb\(41 20 25 \/ 0\.76\)/,
+    );
     expect(css).toMatch(
       /\.deckTableLibraryCard\.sealedPoolExhausted \.deckCardThumb::after\s*\{[^}]*repeating-linear-gradient\(/s,
     );

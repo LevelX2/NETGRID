@@ -356,54 +356,74 @@
   align-items: end;
 }
 .cardImageSkinControls > .cardLanguageControl,
-.cardSetBadgeModeControl {
-  grid-column: 1 / -1;
-}
-
-.cardSetBadgeModeControl {
-  display: grid;
-  gap: 6px;
-  min-width: 0;
-}
-.cardSetBadgeModeControl > span:first-child {
-  font-weight: 700;
-}
-
-.cardSetBadgeModeButtons {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 96px), 1fr));
-  gap: 4px;
-}
-.cardSetBadgeModeButtons .button {
-  padding-inline: 5px;
-  justify-content: center;
-  white-space: normal;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.cardSetBadgeModeButtons .button.active {
-  background: var(--runner);
-  color: var(--segmented-active-text);
-}
+.cardImageSkinControls > .optionSwitch,
 .cardSetLegend {
   grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
-  gap: 8px 12px;
-  margin: 0;
-  padding: 0;
+}
+
+.cardSetLegend {
+  min-width: 0;
+  container: symbol-legend / inline-size;
   font-size: 13px;
 }
 
-.cardSetLegend + .cardSetLegend {
-  padding-top: 10px;
-  border-top: 1px solid var(--line);
+.cardSetLegend table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--text);
+  line-height: 1.25;
 }
 
-.cardSetLegend li {
+.cardSetLegend th,
+.cardSetLegend td {
+  padding: 5px 3px;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+  hyphens: auto;
+  text-align: center;
+}
+
+.cardSetLegend th:first-child {
+  text-align: left;
+  padding-left: 0;
+}
+
+.cardSetLegend thead th {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.cardSetLegend tbody th {
+  font-weight: 500;
+}
+
+.cardSetLegend td .cardSetSymbol {
+  width: 26px;
+  margin: auto;
+}
+
+.optionGroup .cardSetLegend > .meta {
   display: flex;
   align-items: center;
   gap: 7px;
+  margin-top: 8px;
+}
+
+@container symbol-legend (max-width: 355px) {
+  .cardSetLegend tr {
+    display: grid;
+    grid-template-columns: 1fr 1.65fr 1fr 1fr;
+  }
+
+  .cardSetLegend thead th:first-child {
+    display: none;
+  }
+
+  .cardSetLegend tbody th {
+    grid-column: 1 / -1;
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
 }
 
 .cardImageSourceControl {

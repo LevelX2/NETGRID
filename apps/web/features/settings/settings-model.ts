@@ -42,7 +42,6 @@ export type CardTooltipHoverDelayMs =
 export type CardTooltipMode = "simple" | "enhanced" | "image";
 export type CardLanguage = AppLocale;
 export type CardImageSourcePreference = "netgrid" | "personal";
-export type CardSetBadgeMode = "set" | "rarity" | "hidden";
 
 export type CardTooltipSettings = {
   hoverOpenDelayMs: CardTooltipHoverDelayMs;
@@ -113,21 +112,6 @@ export function normalizeCardImageSourcePreference(
   value: unknown,
 ): CardImageSourcePreference {
   return value === "personal" ? "personal" : "netgrid";
-}
-
-export function normalizeCardSetBadgeMode(value: unknown): CardSetBadgeMode | undefined {
-  return value === "set" || value === "rarity" || value === "hidden"
-    ? value
-    : undefined;
-}
-
-export function resolveCardSetBadgeMode(
-  showSetBadges: boolean,
-  explicitMode: unknown,
-  sealed: boolean,
-): CardSetBadgeMode {
-  if (!showSetBadges) return "hidden";
-  return normalizeCardSetBadgeMode(explicitMode) ?? (sealed ? "rarity" : "set");
 }
 
 export function normalizeCardDisplayMode(value: unknown): CardDisplayMode {

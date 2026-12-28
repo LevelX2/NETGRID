@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import {
   Bot,
   Link2,
@@ -69,6 +69,7 @@ export function SealedStartPanel({
   const [buildMinutes, setBuildMinutes] =
     useState<SealedBuildSettings["initialMinutes"]>(30);
   const [allowDeckSwitch, setAllowDeckSwitch] = useState(false);
+  const swapHintId = useId();
   const [betweenBuildMinutes, setBetweenBuildMinutes] =
     useState<SealedBuildSettings["betweenMinutes"]>(10);
   const [allowFallback, setAllowFallback] = useState(false);
@@ -313,6 +314,9 @@ export function SealedStartPanel({
             {t("deckSwitch")}
             <select
               data-testid="sealed-deck-switch"
+              aria-describedby={
+                prepareSwap && allowDeckSwitch ? swapHintId : undefined
+              }
               value={allowDeckSwitch ? "switch" : "fixed"}
               disabled={busy}
               onChange={(event) =>
@@ -348,6 +352,11 @@ export function SealedStartPanel({
                   ))}
                 </select>
               </label>
+            ) : null}
+            {prepareSwap ? (
+              <p className="matchStartNote" id={swapHintId}>
+                {t("swapRebuildHint")}
+              </p>
             ) : null}
             <label className="sealedFallback">
               <input

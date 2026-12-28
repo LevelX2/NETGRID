@@ -48,7 +48,6 @@ export function ReplayBoardProviders({
           cardLanguage: settings.cardLanguage,
           cardImageSourcePreference: settings.cardImageSourcePreference,
           showSetBadges: settings.showSetBadges,
-          setBadgeMode: settings.setBadgeMode,
         }}
       >
         <CardTooltipSettingsContext.Provider

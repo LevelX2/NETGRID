@@ -224,7 +224,7 @@ test("missing decks and failed loads do not select a different deck", async ({
   await expect(selection).toHaveValue(decks[1]!.deckId);
 });
 
-test("keeps sorting in view and search in filters across list and table", async ({
+test("keeps sorting in view and search visible across list and table", async ({
   page,
 }) => {
   await openEditor(page);
@@ -233,24 +233,26 @@ test("keeps sorting in view and search in filters across list and table", async 
   const sort = page.getByTestId("deck-library-sort");
   const search = page.getByPlaceholder("Titel, Regeltext, Typ, Subtyp");
   await expect(view).toBeEnabled();
-  await expect(search).toBeHidden();
+  await expect(search).toBeVisible();
+  await search.fill("Virus");
   await expect(sort).toBeHidden();
   await view.click();
   await sort.selectOption("cost-desc");
-  await expect(search).toBeHidden();
+  await expect(search).toBeVisible();
   await filter.click();
   await expect(sort).toBeHidden();
-  await search.fill("Virus");
+  await expect(search).toHaveValue("Virus");
   await expect(page.getByTestId("sealed-only-available")).toHaveCount(0);
   await page.getByRole("button", { name: "Tischansicht", exact: true }).click();
   await expect(search).toHaveValue("Virus");
   await view.click();
-  await expect(search).toBeHidden();
+  await expect(search).toBeVisible();
   await expect(sort).toHaveValue("cost-desc");
   await expect(page.locator(".deckTableLibraryControls")).toBeVisible();
   await view.click();
   await expect(sort).toBeHidden();
   await expect(page.locator(".deckTableLibraryControls")).toBeHidden();
+  await expect(search).toBeVisible();
   await filter.click();
   await expect(search).toHaveValue("Virus");
 });
