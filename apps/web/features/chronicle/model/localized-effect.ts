@@ -1,4 +1,4 @@
-import { delayedInstallCounterOutcomeTitle } from "./event-details/counters";
+import { assertFortVirusCounterEffectKind, delayedInstallCounterOutcomeTitle, fortVirusCounterOutcomeTitle, isFortVirusCounterEffect } from "./event-details/counters";
 import type {
   PublicGameEvent,
   PublicResolvedGameEffect,
@@ -38,6 +38,7 @@ export function formatSemanticChronicleEffect(
   cardPresentationsById?: PublicCardPresentationsById,
   runGroupServerId?: string | null,
 ): ChronicleItem {
+  if (isFortVirusCounterEffect(effect)) assertFortVirusCounterEffectKind(effect);
   const actor = sideValue(effect.side);
   const isAi = computerSourceForActor(event.publicPayload, actor);
   const subject = semanticChronicleSubject(actor, side, isAi, translate);
@@ -76,6 +77,15 @@ export function formatSemanticChronicleEffect(
     publicCardTitle(sourceDefinitionId, cardPresentationsById) ??
     stringValue(effect.sourceTitle);
   const sourceTitle = knownSourceTitle ?? translate("card.unknown");
+  if (isFortVirusCounterEffect(effect)) {
+    const title = fortVirusCounterOutcomeTitle(effect, knownSourceTitle, translate);
+    return {
+      id: `${event.eventId}:effect:${effect.effectId}`, category: "run", importance: "important",
+      visibility, ...(actor ? { actor } : {}), title, chips: [],
+      ...(sourceDefinitionId ? { cardDefinitionId: sourceDefinitionId, cardTitle: sourceTitle } : {}),
+      cardDetailLines: [], groupLabel: translate("group.run", { server: semanticServerLabel(effect.serverId, translate) }),
+    };
+  }
   const subroutineType = kind === "resolve_subroutine"
     ? stringValue(effect.subroutineType) : undefined;
   const subroutineIndex = numberValue(effect.subroutineIndex);

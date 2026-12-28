@@ -7,6 +7,7 @@ import {
   type GameState,
   type LegalAction,
   type PublicCounterMutation,
+  type PublicCounterType,
   type PublicCounterMutationScope,
   type PublicCounterThresholdVisibilityTransition,
   type PublicInstalledCorpCardIdentity,
@@ -16,7 +17,7 @@ import { counterThresholdDeactivated } from "../game/counters/counter-thresholds
 
 export type PublicCounterMutationInput = {
   operation: PublicCounterMutation["operation"];
-  counterType: CounterType;
+  counterType: PublicCounterType;
   scope: PublicCounterMutationScope;
   before: number;
   after: number;

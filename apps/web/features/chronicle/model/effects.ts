@@ -1,3 +1,5 @@
+import { assertFortVirusCounterEffectKind, isFortVirusCounterEffect } from "./event-details/counters";
+import { isPublicResolvedGameEffectId } from "@netgrid/shared";
 import { reportedRigEffect } from "./access-rig-trash";
 import { eventFollowups } from "./event-followups";
 import { publicityTradeItem } from "./chronicle-runner-bad-publicity";
@@ -48,9 +50,19 @@ export function formatChronicleEffectItems(
     nextEvent?: PublicGameEvent | undefined;
   },
 ): ChronicleItem[] {
-  const effects = resolvedEffectsFromPayload(
-    event.publicPayload.resolvedEffects,
-  );
+  // A malformed fort receipt must not silently disappear in the generic
+  // numeric effect parser, or collapse two physical sources by one ID.
+  const rawEffects = event.publicPayload.resolvedEffects;
+  if (Array.isArray(rawEffects)) {
+    for (const effect of rawEffects) {
+      if (!effect || !isFortVirusCounterEffect(effect)) continue;
+      assertFortVirusCounterEffectKind(effect);
+      if (!isPublicResolvedGameEffectId(effect.effectId) ||
+          rawEffects.filter(candidate => candidate?.effectId === effect.effectId).length !== 1)
+        throw Error("chronicle_fort_virus_counter_effect_id_invalid");
+    }
+  }
+  const effects = resolvedEffectsFromPayload(rawEffects);
   const payload = event.publicPayload;
   const actionType = stringValue(payload.actionType) ?? event.type;
   const opening = cardRunOpening(event);

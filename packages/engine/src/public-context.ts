@@ -221,16 +221,11 @@ export function publicContextForAction(
   applyPublicInstallContext(state, legalAction, context, cardId, deps);
   if (
     legalAction.payload?.abilityId === "broken_ice_virus_counter" ||
-    legalAction.payload?.abilityId === "broken_ice_virus_counter_choice" ||
-    legalAction.payload?.abilityId === "pox_counter"
+    legalAction.payload?.abilityId === "broken_ice_virus_counter_choice"
   ) {
     for (const key of [
       "brokenIceVirusCounterCandidateCount",
       "brokenIceVirusCounterAdded",
-      "poxCounterAdded",
-      "poxCountersAfter",
-      "faitCounterAdded",
-      "faitCountersAfter",
       "virusCounterAdded",
       "virusCountersAfter",
       "remainingCounters",

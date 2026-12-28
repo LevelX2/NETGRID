@@ -2,7 +2,8 @@ import { counterTitle } from "../counter-detail";
 import type { EventDetailContext } from "../event-detail-context";
 import { type ChronicleDetail } from "../detail-types";
 import type { ChronicleTranslate } from "../types";
-import type { PublicEventPayload, PublicResolvedGameEffect } from "@netgrid/shared";
+import { PUBLIC_COUNTER_MUTATION_SCHEMA_VERSION, isRunId, isRemoteServerId, isPublicResolvedGameEffectId, type PublicEventPayload, type PublicResolvedGameEffect } from "@netgrid/shared";
+import { chronicleServerLabel } from "../chronicle-public-location";
 import { cardDefinitionIdValue, cardDefinitionIdsFromCsv } from "../../../cards/card-definition-id";
 import { quantity, record } from "../detail-payload";
 import { payloadAbilityId } from "../../../actions/action-payload";
@@ -55,7 +56,6 @@ export function storedAndVirusCountersDetail(
 ): ChronicleDetail | undefined {
   const {
     t,
-    server,
     ability,
     n,
     s,
@@ -76,12 +76,58 @@ export function storedAndVirusCountersDetail(
     };
   }
   if (ability === "pox_counter")
-    return say(
-      "virusTarget",
-      { target: s("targetServerLabel") ?? server, remaining: known(n("remainingCounters", "poxCountersAfter")) },
-      undefined,
-      "run",
-    );
+    throw Error("chronicle_fort_virus_counter_receipt_missing");
+}
+
+/** Fort-counter outcomes are independent effects, not the action's primary
+ * narrative. Use the same receipt for a run end and the later prevention. */
+export function isFortVirusCounterEffect(effect: Partial<PublicResolvedGameEffect>): boolean {
+  return effect.fortVirusCounter !== undefined ||
+    (effect.reason === "runner_virus_successful_run" &&
+      (effect.counterType === "pox" || effect.counterType === "fait"));
+}
+
+/** Validate the recognized receipt before any generic parsing or redaction
+ * can silently discard it. Errors never contain the untrusted payload. */
+export function assertFortVirusCounterEffectKind(effect: Partial<PublicResolvedGameEffect>): void {
+  if (effect.kind !== "counter_change" || effect.visibility !== "public" ||
+      effect.reason !== "runner_virus_successful_run" || effect.side !== "runner" ||
+      (effect.counterType !== "pox" && effect.counterType !== "fait"))
+    throw Error("chronicle_fort_virus_counter_binding_invalid");
+}
+
+export function fortVirusCounterOutcomeTitle(
+  effect: PublicResolvedGameEffect, source: string | undefined, t: ChronicleTranslate,
+): string {
+  const { counterType, runId, serverId, addedCounterAmount: added,
+    remainingCounters: remaining, counterMutation: mutation, fortVirusCounter: receipt } = effect;
+  assertFortVirusCounterEffectKind(effect);
+  if (!isPublicResolvedGameEffectId(effect.effectId) || !isRunId(runId) ||
+      !cardDefinitionIdValue(effect.sourceDefinitionId) || !source ||
+      typeof effect.sourceCardInstanceId !== "string" || !effect.sourceCardInstanceId ||
+      (counterType !== "pox" && counterType !== "fait") ||
+      (!isRemoteServerId(serverId) && !["hq", "rd", "archives"].includes(serverId ?? "")) ||
+      (counterType === "fait" && !isRemoteServerId(serverId)) ||
+      !quantity(added) || !quantity(remaining) || added > remaining || !receipt ||
+      !quantity(receipt.pending) || !quantity(receipt.prevented) ||
+      !quantity(receipt.creditsPaid) || !quantity(receipt.chargesSpent) ||
+      added + receipt.pending + receipt.prevented <= 0 ||
+      receipt.chargesSpent > receipt.prevented ||
+      (receipt.creditsPaid > 0) !== (receipt.prevented > receipt.chargesSpent) ||
+      (added > 0 ? !mutation || mutation.schemaVersion !== PUBLIC_COUNTER_MUTATION_SCHEMA_VERSION ||
+        mutation.operation !== "add" || mutation.counterType !== counterType ||
+        mutation.scope?.kind !== "server" || mutation.scope.serverId !== serverId ||
+        mutation.amount !== added || mutation.after !== remaining || mutation.before !== remaining - added
+        : mutation !== undefined))
+    throw Error("chronicle_fort_virus_counter_binding_invalid");
+  const values = { source, fort: chronicleServerLabel(serverId, t), counter: counterTitle(counterType, t, added), added, remaining };
+  return [
+    t("details.fortVirusCounterResult", values),
+    ...(receipt.pending ? [t("details.fortVirusCounterPending", { amount: receipt.pending })] : []),
+    ...(receipt.prevented ? [t("details.fortVirusCounterPrevented", { amount: receipt.prevented })] : []),
+    ...(receipt.creditsPaid ? [t("details.fortVirusCounterPaid", { amount: receipt.creditsPaid })] : []),
+    ...(receipt.chargesSpent ? [t("details.fortVirusCounterCharges", { amount: receipt.chargesSpent })] : []),
+  ].join(" ");
 }
 
 /** Both the action and the automatic turn-start effect describe the same

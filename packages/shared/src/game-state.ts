@@ -718,12 +718,12 @@ export type GameState = {
           counterType: PurgeableRunnerVirusCounterType;
         }
       | {
-          kind: "pox_server";
+          kind: "pox_server" | "fait_server";
           serverId: Exclude<ServerId, "new_remote">;
-        }
-      | {
-          kind: "fait_server";
-          serverId: Exclude<ServerId, "new_remote">;
+          runId: RunId;
+          sourceCardInstanceId: CardInstanceId;
+          sourceDefinitionId: CardDefinitionId;
+          sourceTitle: string;
         }
     >;
   };

@@ -1,3 +1,4 @@
+import { appendFortVirusCounterEffect, fortVirusCounterRemaining, isAttackedServerVirusCounterTarget } from "../run/run-end-counter-triggers";
 import { beginTraceHardwareTrash, hardwareOutcome, recordHardwareTrace } from "../trace/hardware-trace";
 import { returnActingSide } from "../../mechanics/acting-side";
 import { runnerCorpTrashProhibition } from "../install/runner-corp-trash-prohibition";
@@ -28,6 +29,9 @@ import {
   bindChoiceSource,
   isChoiceSourceOf,
   readChoiceBindings,
+  isRunId,
+  isCardDefinitionId,
+  isRemoteServerId,
 } from "@netgrid/shared";
 import {
   closeRunnerCostPenaltySupportWindowForPayment as closeRunnerCostPenaltySupportWindowForPaymentHelper,
@@ -703,6 +707,41 @@ export function createStateRuntimeResolvers(
     }
   }
 
+  function assertFortVirusCounterPreventionBinding(
+    state: GameState, target: VirusCounterPreventionTarget,
+  ): void {
+    if (!isAttackedServerVirusCounterTarget(target)) return;
+    const source = state.cardInstances[target.sourceCardInstanceId];
+    const counterType = target.kind === "pox_server" ? "pox" : "fait";
+    if (!isRunId(target.runId) || !isCardDefinitionId(target.sourceDefinitionId) ||
+        !source || source.controller !== "runner" ||
+        source.definitionId !== target.sourceDefinitionId ||
+        !["hq", "rd", "archives"].includes(target.serverId) && !isRemoteServerId(target.serverId))
+      throw Error("fort_virus_counter_prevention_binding_invalid");
+    const profile = deps.virusCounterImplementationForCard(state, target.sourceCardInstanceId);
+    if (profile?.counterKind !== counterType || profile.addOnSuccessfulRun?.counterScope.kind !== "attacked_server" ||
+        definitionFor(state, target.sourceCardInstanceId).title !== target.sourceTitle ||
+        (profile.addOnSuccessfulRun.server === "subsidiary_data_fort" && !isRemoteServerId(target.serverId)))
+      throw Error("fort_virus_counter_prevention_binding_invalid");
+  }
+
+  function resolveVirusCounterPreventionTarget(
+    state: GameState, legalAction: LegalAction,
+    target: VirusCounterPreventionTarget, outcome: "add" | "charge" | "pay",
+    creditsPaid = 0,
+  ): void {
+    const fort = isAttackedServerVirusCounterTarget(target) ? target : undefined;
+    const before = fort ? fortVirusCounterRemaining(state, fort) : 0;
+    if (outcome === "add") applyVirusCounterPreventionTarget(state, target);
+    if (fort) appendFortVirusCounterEffect(legalAction, fort, before, {
+      added: outcome === "add" ? 1 : 0,
+      prevented: outcome === "add" ? 0 : 1,
+      deferred: 0,
+      creditsPaid,
+      preventionChargesSpent: outcome === "charge" ? 1 : 0,
+    });
+  }
+
   function resumeVirusCounterPreventionQueue(
     state: GameState,
     legalAction: LegalAction,
@@ -712,8 +751,10 @@ export function createStateRuntimeResolvers(
     let automaticallyPrevented = 0;
     let added = 0;
     while (continuation.targets.length > 0) {
+      assertFortVirusCounterPreventionBinding(state, continuation.targets[0]!);
       if (consumeStoredVirusCounterPreventionCharge(state)) {
-        continuation.targets.shift();
+        const target = continuation.targets.shift()!;
+        resolveVirusCounterPreventionTarget(state, legalAction, target, "charge");
         automaticallyPrevented += 1;
         continue;
       }
@@ -723,7 +764,7 @@ export function createStateRuntimeResolvers(
       }
       const target = continuation.targets.shift();
       if (!target) break;
-      applyVirusCounterPreventionTarget(state, target);
+      resolveVirusCounterPreventionTarget(state, legalAction, target, "add");
       added += 1;
     }
     if (continuation.targets.length === 0)
@@ -762,10 +803,11 @@ export function createStateRuntimeResolvers(
     );
     if (!option || typeof option.value !== "string")
       throw new Error("Die Virus-Counter-Prevention-Auswahl ist ungueltig.");
+    assertFortVirusCounterPreventionBinding(state, target);
     delete state.pendingChoice;
     continuation.targets.shift();
     if (option.value === "pass") {
-      applyVirusCounterPreventionTarget(state, target);
+      resolveVirusCounterPreventionTarget(state, legalAction, target, "add");
       legalAction.payload = {
         ...(legalAction.payload ?? {}),
         virusCounterPreventionDecision: "pass",
@@ -786,6 +828,7 @@ export function createStateRuntimeResolvers(
         flags.counterPreventionUsedSourceIdsThisTurn,
         sourceId,
       );
+      resolveVirusCounterPreventionTarget(state, legalAction, target, "pay", utility.cost.amount);
       legalAction.payload = {
         ...(legalAction.payload ?? {}),
         virusCounterPreventionDecision: "prevent",

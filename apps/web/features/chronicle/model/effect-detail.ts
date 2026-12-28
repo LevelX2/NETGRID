@@ -1,3 +1,4 @@
+import { isFortVirusCounterEffect } from "./event-details/counters";
 import { SKIVVISS_ID } from "./card-ids";
 import { installedTrashProtection } from "./access-rig-trash";
 import { semanticDamageTypeLabel } from "./localized-effect";
@@ -46,6 +47,7 @@ export function chronicleEffectDetail(
   catalog?: PublicCardPresentationsById,
   runGroupServerId?: string | null,
 ): Partial<ChronicleItem> | undefined {
+  if (isFortVirusCounterEffect(effect)) return;
   const publicAccess = publicAccessConsequence(event, effect);
   if (base.visibility === "redacted" && !publicAccess) return;
   if (

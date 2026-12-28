@@ -1117,6 +1117,42 @@ describe("run end cleanup", () => {
     });
   });
 
+  it.each([true, false])("binds attacked-fort marker receipts to only a valid success override (%s)", valid => {
+    // Synthetic narrow owner fixture: real override owner, stubbed prevention
+    // port; not a native full run (covered separately by Web/Engine actions).
+    const fixture = makeHost({
+      run: {
+        runId: 379669,
+        attackedServerId: "archives",
+        successfulRunServerOverride: "r1",
+        successfulRunAllowedServers: [valid ? "archives" : "rd"],
+        phase: "movement",
+        position: { kind: "server", serverId: "archives" },
+        brokenSubroutineIndexes: [], resolvedSubroutineIndexes: [], successful: true,
+      },
+      runnerPrograms: ["pox", "fait"],
+      instances: {
+        pox: instance("pox", 261, { side: "runner", zone: "rig" }, { faceup: true, rezzed: true }),
+        fait: instance("fait", 237, { side: "runner", zone: "rig" }, { faceup: true, rezzed: true }),
+      },
+      definitions: { 261: definition(261, "program"), 237: definition(237, "program") },
+      virusImplementations: {
+        pox: { counterKind: "pox", addOnSuccessfulRun: { server: "any", counterScope: { kind: "attacked_server" }, amount: 1, visibility: "public" } },
+        fait: { counterKind: "fait", addOnSuccessfulRun: { server: "subsidiary_data_fort", counterScope: { kind: "attacked_server" }, amount: 1, visibility: "public" } },
+      },
+    });
+    handleRunEndCleanup(fixture.host, true, fixture.legalAction);
+    const effects = fixture.legalAction.resolvedEffects?.filter(e => e.fortVirusCounter) ?? [];
+    const fort = valid ? "r1" : "archives";
+    expect(fixture.state.poxCountersByServer).toEqual({ [fort]: 1 });
+    expect(fixture.state.serverAgendaCostCountersByServer).toEqual(valid ? { r1: 1 } : undefined);
+    expect(effects).toHaveLength(valid ? 2 : 1);
+    expect(effects).toMatchObject([
+      { sourceDefinitionId: 261, runId: 379669, serverId: fort, counterType: "pox", addedCounterAmount: 1, remainingCounters: 1 },
+      ...(valid ? [{ sourceDefinitionId: 237, runId: 379669, serverId: fort, counterType: "fait", addedCounterAmount: 1, remainingCounters: 1 }] : []),
+    ]);
+  });
+
   it("removes Garbage counters once at run end after one or more free trashes", () => {
     const fixture = makeHost({
       run: {

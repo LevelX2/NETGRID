@@ -270,6 +270,7 @@ export {
   type PublicAbilityFamily,
   type PublicAbilityVisibility,
   PUBLIC_COUNTER_MUTATION_SCHEMA_VERSION,
+  type PublicCounterType,
   type PublicCounterMutationScope,
   type PublicCounterMutation,
   type PublicInstalledCorpCardIdentity,

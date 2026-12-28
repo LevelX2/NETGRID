@@ -404,68 +404,95 @@ export function applyV181SuccessfulRunCounterTriggers(
     }
     if (trigger.counterScope.kind !== "attacked_server")
       throw new Error("Unbekannter Virus-Counter-Scope.");
-    if (implementation.counterKind === "pox") {
-      const current = host.counters.poxCountersForServer(serverId);
-      const counterSummary = applyRunnerVirusCounterPrevention(
-        host,
-        trigger.amount,
-        { kind: "pox_server", serverId },
-        legalAction,
-      );
-      const added = counterSummary.added;
+    if (implementation.counterKind !== "pox" && implementation.counterKind !== "fait")
+      throw new Error("Unbekannter Fort-Virus-Counter.");
+    const target: AttackedServerVirusCounterTarget = {
+      kind: implementation.counterKind === "pox" ? "pox_server" : "fait_server",
+      serverId,
+      runId: run.runId,
+      sourceCardInstanceId: cardId,
+      sourceDefinitionId: definition.id,
+      sourceTitle: definition.title,
+    };
+    const current = implementation.counterKind === "pox"
+      ? host.counters.poxCountersForServer(serverId)
+      : fortVirusCounterRemaining(host.state, target);
+    const counterSummary = applyRunnerVirusCounterPrevention(
+      host, trigger.amount, target, legalAction,
+    );
+    if (target.kind === "pox_server") {
       host.state.poxCountersByServer = {
         ...(host.state.poxCountersByServer ?? {}),
-        [serverId]: current + added,
+        [serverId]: current + counterSummary.added,
       };
-      if (legalAction) {
-        legalAction.payload = {
-          ...(legalAction.payload ?? {}),
-          abilityId: "pox_counter",
-          virusCounterAdded: added,
-          virusCounterType: implementation.counterKind,
-          virusCounterLocation: "server",
-          sourceDefinitionId: definition.id,
-          poxCounterAdded: added,
-          poxCountersAfter: current + added,
-          targetServerLabel:
-            host.servers.publicServerLabel(serverId) ?? serverId,
-        };
-      }
-      continue;
-    }
-    if (implementation.counterKind === "fait") {
-      const current = Math.max(
-        0,
-        Math.floor(
-          host.state.serverAgendaCostCountersByServer?.[serverId] ?? 0,
-        ),
-      );
-      const counterSummary = applyRunnerVirusCounterPrevention(
-        host,
-        trigger.amount,
-        { kind: "fait_server", serverId },
-        legalAction,
-      );
-      const added = counterSummary.added;
+    } else {
       host.state.serverAgendaCostCountersByServer = {
         ...(host.state.serverAgendaCostCountersByServer ?? {}),
-        [serverId]: current + added,
+        [serverId]: current + counterSummary.added,
       };
-      if (legalAction) {
-        legalAction.payload = {
-          ...(legalAction.payload ?? {}),
-          virusCounterAdded: added,
-          virusCounterType: implementation.counterKind,
-          virusCounterLocation: "server",
-          sourceDefinitionId: definition.id,
-          faitCounterAdded: added,
-          faitCountersAfter: current + added,
-          targetServerLabel:
-            host.servers.publicServerLabel(serverId) ?? serverId,
-        };
-      }
     }
+    if (legalAction)
+      appendFortVirusCounterEffect(legalAction, target, current, counterSummary);
   }
+}
+
+export type AttackedServerVirusCounterTarget = Extract<
+  NonNullable<GameState["pendingVirusCounterPrevention"]>["targets"][number],
+  { kind: "pox_server" | "fait_server" }
+>;
+
+export function isAttackedServerVirusCounterTarget(
+  target: NonNullable<GameState["pendingVirusCounterPrevention"]>["targets"][number],
+): target is AttackedServerVirusCounterTarget {
+  return target.kind === "pox_server" || target.kind === "fait_server";
+}
+
+export function fortVirusCounterRemaining(
+  state: GameState, target: AttackedServerVirusCounterTarget,
+): number {
+  return Math.max(0, Math.floor((target.kind === "pox_server"
+    ? state.poxCountersByServer?.[target.serverId]
+    : state.serverAgendaCostCountersByServer?.[target.serverId]) ?? 0));
+}
+
+/** A pending unit is not an avoided counter. Only the mutation/decision owner
+ * can publish the amount added, the amount prevented, and their actual costs. */
+export function appendFortVirusCounterEffect(
+  legalAction: LegalAction,
+  target: AttackedServerVirusCounterTarget,
+  before: number,
+  summary: RunnerVirusCounterPreventionSummary,
+): void {
+  const counterType = target.kind === "pox_server" ? "pox" : "fait";
+  const remaining = before + summary.added;
+  const effects = (legalAction.resolvedEffects ??= []);
+  effects.push({
+    effectId: `${target.runId}.${target.sourceCardInstanceId}.fort_virus.${effects.length}`,
+    kind: "counter_change",
+    visibility: "public",
+    reason: "runner_virus_successful_run",
+    side: "runner",
+    sourceCardInstanceId: target.sourceCardInstanceId,
+    sourceDefinitionId: target.sourceDefinitionId,
+    sourceTitle: target.sourceTitle,
+    runId: target.runId,
+    serverId: target.serverId,
+    counterType,
+    addedCounterAmount: summary.added,
+    remainingCounters: remaining,
+    fortVirusCounter: {
+      pending: summary.deferred,
+      prevented: summary.prevented,
+      creditsPaid: summary.creditsPaid,
+      chargesSpent: summary.preventionChargesSpent,
+    },
+    ...(summary.added > 0 ? {
+      counterMutation: publicCounterMutation({
+        operation: "add", counterType, before, after: remaining,
+        scope: { kind: "server", serverId: target.serverId },
+      }),
+    } : {}),
+  });
 }
 
 export function appendRunnerVirusCounterEffect(

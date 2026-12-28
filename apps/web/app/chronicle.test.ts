@@ -4030,15 +4030,20 @@ describe("formatChronicleEvent", () => {
       "runner",
       { cardTitle: "Wall of Static" },
     );
-    const pox = formatChronicleEvent(
+    const pox = formatChronicleEffectItems(
       makeEvent("access_card", {
         actor: "runner",
-        abilityId: "pox_counter",
-        targetServerLabel: "R&D",
-        poxCountersAfter: 3,
+        resolvedEffects: [{
+          effectId: 0, kind: "counter_change", visibility: "public", side: "runner",
+          reason: "runner_virus_successful_run", sourceDefinitionId: 261,
+          sourceCardInstanceId: "pox-copy", runId: 1, serverId: "rd", counterType: "pox",
+          addedCounterAmount: 1, remainingCounters: 3,
+          fortVirusCounter: { pending: 0, prevented: 0, creditsPaid: 0, chargesSpent: 0 },
+          counterMutation: { schemaVersion: "public-counter-mutation-v1", operation: "add", counterType: "pox", scope: { kind: "server", serverId: "rd" }, before: 2, amount: 1, after: 3 },
+        }],
       }),
       "runner",
-    );
+    )[0]!;
 
     expect(cockroach).toMatchObject({
       title: "Die Korp: durch Cockroach 1 Cockroach-Counter hinzugefügt; insgesamt 2.",
@@ -4049,10 +4054,10 @@ describe("formatChronicleEvent", () => {
       title: "Du: Virus-Counter auf gebrochenem ICE (erstes Ziel Wall of Static) · 1 hinzugefügt, jetzt insgesamt 2.",
       cardDefinitionId: 491, cardTitle: "Wall of Static", category: "run", hasProjectedOutcome: true,
     });
-    expect(pox.title).toBe("Du hast 1 Pox-Counter auf F&E gelegt.");
-    expect(pox.chips).toEqual(
-      expect.arrayContaining(["Pox", "+1 Virus", "F&E", "3 dort"]),
-    );
+    expect(pox).toMatchObject({
+      title: "Pox: 1 Pox-Counter auf F&E hinzugefügt; dort insgesamt 3.",
+      cardDefinitionId: 261, category: "run", visibility: "public",
+    });
   });
 
   it("describes recurring-credit installs and Pox ICE install tax", () => {

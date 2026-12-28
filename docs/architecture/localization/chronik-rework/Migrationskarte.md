@@ -1409,6 +1409,29 @@ verbleibende deutsche Ereigniseinstieg wird erst in 12.9c.6b umgeschaltet.
   Eingabefehler sind getrennt markiert. Kein globaler Wechsel des deutschen
   Primäreinstiegs und keine Migration anderer Mechanikfamilien.
 
+- **12.9c.6b.2 · Fort-Virusmarker nach Erfolgsruns.** Der vorhandene
+  `virus_counter`-Owner mit Scope `attacked_server` bindet die tatsächlich
+  wirkende öffentliche Quelle sowie den über `successfulRunServerId`
+  feststehenden Erfolgsfort. Pox und Fait Accompli liefern je Quelle eine
+  eigene öffentliche numerisch identifizierte Wirkung am tatsächlichen
+  Run-Ende, statt das bisherige flache Aktionsfeld zu überschreiben.
+  Der Beleg nennt Ist-Menge, Fort, Counterart und Rest; ein offenes
+  Präventionsfenster weist die noch offenen Einheiten aus. Die Queue erhält
+  Quelle und Ursprungsrun vor der Unterbrechung und meldet das Ergebnis
+  bei `pass`, bezahltem Verhindern und automatischem Ladungsverbrauch,
+  ohne aus einem späteren Run zu rekonstruieren. Null hinzugefügt ist
+  ein nachgewiesenes Ergebnis, nicht der unterstellte Ausgang einer offenen
+  Wahl. Positive Änderungen tragen die bestehende öffentliche Fortmutation;
+  ihre widersprüchliche Bindung, fehlende Pflichtfelder und ungültige
+  Wirkungsnummern werden diagnostiziert. Die gemeinsame Effektzeile nennt
+  Menge, Rest, Quelle, lokalisiertes Fort und tatsächliche Präventionskosten
+  auch im einfachen Modus. Mehrere gleichartige Quellen bleiben getrennt.
+  `chronicle-fort-virus-counter-facts.test.ts` prüft native Run-/Zugriffs- und
+  Präventionsaktionen, Sichtprojektionen, JSON, Replay-Hash und den echten
+  ChronicleEntry DE/EN/FR; der enge Run-End-Owner-Test deckt die zulässige
+  und unzulässige Erfolgsfort-Umleitung ab. Keine Änderung der Spielregeln,
+  anderer Counter-Scopes oder des globalen deutschen Primäreinstiegs.
+
 ## Zuordnung der aufgelösten Effekte
 
 Der Ereignisbau vergibt lokale Nummern vor dem Sichtfilter. `chronicleEffectVisibility` unterscheidet öffentlich, eigene Seite und redigiert. Die Tabelle ordnet den gesamten Typ `ResolvedGameEffectKind` den Proben oben zu. Die Dateinamen nennen Einstiegspunkte unter `packages/engine/src`. Nicht jede Karte erzeugt eine eigene Effektzeile. Der Leser kann einen Beleg an eine bestehende Handlung binden.

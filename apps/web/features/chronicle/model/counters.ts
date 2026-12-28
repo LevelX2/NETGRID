@@ -1,6 +1,5 @@
 import type { EventFacts, EventDraft } from "./event-facts";
-import { numberValue, stringValue } from "./payload";
-import { displayServerLabel } from "./locations";
+import { numberValue } from "./payload";
 import { creditLabel, phrase } from "./wording";
 export function isPattelAccessCounterType(counterType: unknown): boolean {
   return (
@@ -84,23 +83,6 @@ export function applyCounterDetails(facts: EventFacts, item: EventDraft): void {
     describeTraceCounterRemoval(facts, item);
     return;
   }
-  if (abilityId === "pox_counter") {
-    const countersAfter = numberValue(payload.poxCountersAfter);
-    const targetServerLabel = displayServerLabel(
-      stringValue(payload.targetServerLabel),
-    );
-    item.category = "run";
-    item.importance = "important";
-    item.visibility = "public";
-    item.title = phrase(
-      subject,
-      `1 Pox-Counter auf ${targetServerLabel ?? "den angegriffenen Server"} gelegt`,
-    );
-    item.chips.push(
-      "Pox",
-      "+1 Virus",
-      ...(targetServerLabel ? [targetServerLabel] : []),
-      ...(countersAfter !== undefined ? [`${countersAfter} dort`] : []),
-    );
-  }
+  if (abilityId === "pox_counter")
+    throw Error("chronicle_fort_virus_counter_receipt_missing");
 }

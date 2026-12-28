@@ -20,6 +20,9 @@ import type {
   PublicNextApproachRezDiscountChange,
 } from "./run-state";
 
+/** Public counters include fort-bound markers that are not card counters. */
+export type PublicCounterType = CounterType | "pox" | "fait";
+
 export type ResolvedGameEffectKind =
   | "look_top_stack_take_matching"
   | "prohibit_server_run"
@@ -93,7 +96,7 @@ export type ResolvedGameEffect<Id extends string | number = string> = {
   /** Current matching resources at an AP encounter or Ambush access. */
   crewResourceCount?: number;
   reason?: string;
-  counterType?: CounterType;
+  counterType?: PublicCounterType;
   removedCounterAmount?: number;
   advancementCounterCount?: number;
   remainingCounters?: number;
@@ -106,6 +109,13 @@ export type ResolvedGameEffect<Id extends string | number = string> = {
   agendaPointCostPaid?: number;
   addedCounterAmount?: number;
   counterMutation?: PublicCounterMutation;
+  /** Actual attacked-fort virus receipt for this transition, not the unresolved offer. */
+  fortVirusCounter?: {
+    pending: number;
+    prevented: number;
+    creditsPaid: number;
+    chargesSpent: number;
+  };
   /** Public recipient of a continuous strength contribution change. */
   targetCardInstanceId?: CardInstanceId;
   /** Identity of the counter recipient, only when publicly known. */
@@ -253,7 +263,7 @@ export type PublicCounterMutationScope =
 export type PublicCounterMutation = {
   schemaVersion: typeof PUBLIC_COUNTER_MUTATION_SCHEMA_VERSION;
   operation: "add" | "remove" | "set" | "purge" | "refresh";
-  counterType: CounterType;
+  counterType: PublicCounterType;
   scope: PublicCounterMutationScope;
   before: number;
   amount: number;

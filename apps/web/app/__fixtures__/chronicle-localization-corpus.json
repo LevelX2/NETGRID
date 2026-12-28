@@ -4071,14 +4071,45 @@
     {
       "id": 193,
       "name": "describes V1.8.1 Pattel and Pox run-success counters",
-      "kind": "event",
+      "kind": "effects",
       "side": "runner",
       "payload": {
         "actor": "runner",
         "actionType": "access_card",
-        "abilityId": "pox_counter",
-        "targetServerLabel": "R&D",
-        "poxCountersAfter": 3
+        "resolvedEffects": [
+          {
+            "effectId": 0,
+            "kind": "counter_change",
+            "visibility": "public",
+            "side": "runner",
+            "reason": "runner_virus_successful_run",
+            "sourceDefinitionId": 261,
+            "sourceCardInstanceId": "pox-copy",
+            "runId": 1,
+            "serverId": "rd",
+            "counterType": "pox",
+            "addedCounterAmount": 1,
+            "remainingCounters": 3,
+            "fortVirusCounter": {
+              "pending": 0,
+              "prevented": 0,
+              "creditsPaid": 0,
+              "chargesSpent": 0
+            },
+            "counterMutation": {
+              "schemaVersion": "public-counter-mutation-v1",
+              "operation": "add",
+              "counterType": "pox",
+              "scope": {
+                "kind": "server",
+                "serverId": "rd"
+              },
+              "before": 2,
+              "amount": 1,
+              "after": 3
+            }
+          }
+        ]
       },
       "context": {},
       "catalog": 0
