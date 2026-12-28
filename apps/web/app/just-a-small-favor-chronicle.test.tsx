@@ -98,11 +98,8 @@ it.each(["de", "en", "fr"] as const)(
           );
           const text = accessibleCreditText(html);
           expect(text).toContain(presentations[CARD]!.title);
-          expect(text).toContain(
-            side === "corp"
-              ? "Runner"
-              : { de: "Du:", en: "You:", fr: "Vous" }[locale],
-          );
+          // Both perspectives identify the actor in the turn heading.
+          expect(text).toContain("Runner");
           expect(text).toMatch(/1.*(Credit|credit|crédit)/);
           expect(text).not.toMatch(/3 (Credits|credits|crédits)/);
           if (mode === "empty") {

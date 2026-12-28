@@ -105,6 +105,13 @@ describe("chronicle names follow the displayed card language", () => {
             cardDefinitionId: 650,
             cardTitle: "Hot-Plug Bay",
             counterType: "shell",
+            counterMutation: {
+              schemaVersion: "public-counter-mutation-v1",
+              operation: "remove",
+              counterType: "shell",
+              scope: { kind: "public_card", side: "runner", cardInstanceId: "bay" },
+              before: 3, amount: 1, after: 2,
+            },
             removedCounterAmount: 1,
             remainingCounters: 2,
           },
@@ -123,7 +130,10 @@ describe("chronicle names follow the displayed card language", () => {
     );
     expect(result[1]!.title).toContain("Einmal einschalten, bitte");
     expect(result[1]!.title).toContain("Wechselschacht");
-    expect(result[1]!.cardTitle).toBe("Wechselschacht");
+    expect(result[1]).toMatchObject({
+      cardDefinitionId: 649,
+      cardTitle: "Einmal einschalten, bitte",
+    });
     expect(result[2]!.title).toContain("Personalabbau");
     expect(result[2]!.cardTitle).toBe("Personalabbau");
     expect(result.map(visibleCopy).join(" ")).not.toMatch(

@@ -48,6 +48,9 @@ it.each(["de", "en", "fr"] as const)(
     const offer = buildMatchPlayerOffer(view);
     const choice = offer.pendingChoice!;
     const labels = { code_gate: "Code Gate", sentry: "Sentry", wall: "Wall" } as const;
+    const chronicleLabels = locale === "fr"
+      ? { code_gate: "Porte de code", sentry: "Sentinelle", wall: "Mur" }
+      : labels;
     for (const shown of [view.pendingChoice!, choice]) {
       expect(shown.options.map((o) => o.metadata?.delayedInstallSubtype).sort()).toEqual(Object.keys(labels).sort());
       for (const option of shown.options) {
@@ -111,8 +114,9 @@ it.each(["de", "en", "fr"] as const)(
         expect(titles[0]).toMatch(
           /Installationswahl|installation choice|choix d’installation/,
         );
-        expect(titles[1]).toContain(labels[mode]);
-        for (const other of Object.keys(labels) as Array<keyof typeof labels>) if (other !== mode) expect(titles[1]).not.toContain(labels[other]);
+        expect(titles[1]).toContain(chronicleLabels[mode]);
+        for (const other of Object.keys(labels) as Array<keyof typeof labels>)
+          if (other !== mode) expect(titles[1]).not.toContain(chronicleLabels[other]);
       }
     }
   },

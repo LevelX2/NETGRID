@@ -277,6 +277,7 @@ it.each([0, 2])(
           cardPresentationsById: {
             231: { title: "Dropp" },
             451: { title: "Endless Corridor" },
+            567: { title: "Crystal Palace Station Grid" },
           },
         });
         expect(item.title).toContain("Dropp");

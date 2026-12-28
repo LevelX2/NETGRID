@@ -237,7 +237,7 @@ it.each(["de", "en", "fr"] as const)(
   },
 );
 
-it("keeps the breaker loss when the counter result replaces the choice row", () => {
+it("shows the marker followed by the breaker loss once each", () => {
   const { state } = fixture([266, 226]);
   resource(state, 1059, "markus");
   const target = state.runner.rig.programs.find(id => state.cardInstances[id]!.definitionId === 226)!;
@@ -247,7 +247,7 @@ it("keeps the breaker loss when the counter result replaces the choice row", () 
   assertReplay(state, used);
   for (const side of ["corp", "runner"] as const) {
     const event = getPlayerView(used, side).publicEvents.at(-1)!;
-    expect(withChroniclePresentationForTest(event, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(true);
+    expect(withChroniclePresentationForTest(event, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
     expect(event.publicPayload.resolvedEffects?.map(e => e.reason)).toEqual(expect.arrayContaining([
       "installed_breaker_counter_result", "negative_installed_breaker_trashed",
     ]));
@@ -274,17 +274,21 @@ it("keeps the breaker loss when the counter result replaces the choice row", () 
         ));
         expect(text.split(marker), text).toHaveLength(2);
         expect(text.split(trash), text).toHaveLength(2);
-        // The panel displays the most recent consequence first.
-        expect(text.indexOf(trash), text).toBeLessThan(text.indexOf(marker));
+        expect(text.indexOf(marker), text).toBeLessThan(text.indexOf(trash));
         expect(text).not.toMatch(/aufgefrischt|refreshed|renouvelés/iu);
       }
       const items = withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, cards, t);
-      const titles = items.map(i => i.title);
-      expect(titles).toEqual(expect.arrayContaining([marker, trash]));
-      expect(titles.indexOf(marker)).toBeLessThan(titles.indexOf(trash));
-      expect(items.find(i => i.title === trash)?.cardDefinitionId).toBe(226);
+      expect(items.map(i => i.title)).toEqual([marker]);
       expect(formatChronicleEvent(event, side, { translate: t, cardPresentationsById: cards }).title)
         .toContain(trash);
+      // When the parent row is hidden, the effects must carry both results.
+      const standalone = withChroniclePresentationForTest(
+        event,
+        p => formatChronicleEffectItems(p.event, p.side, p.cards, p.translate, p.context),
+        side, cards, t, { eventItemSuppressed: true },
+      );
+      expect(standalone.map(i => i.title)).toEqual([marker, trash]);
+      expect(standalone[1]?.cardDefinitionId).toBe(226);
     }
   }
 });

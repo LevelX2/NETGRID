@@ -430,9 +430,18 @@ it("distinguishes a concrete public choice from a generic acknowledgement regard
       publicPayload: {
         ...choice.publicPayload,
         strategicPlanningGroupChoiceResolved: true,
-        drawReplacementSourceTitle: "eine Entscheidung beantwortet",
+        drawReplacementSourceDefinitionId: 29,
+        strategicPlanningGroupBaseDrawCount: 1,
+        strategicPlanningGroupAdditionalDrawCount: 1,
+        strategicPlanningGroupDrawnCardCount: 2,
+        strategicPlanningGroupNetDrawCount: 1,
+        bottomedCardCount: 1,
+        destinationZone: "rd_bottom",
       },
-    }, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome)),
+    }, presentation => {
+      expect(presentation.item.title).toContain("eine Entscheidung beantwortet");
+      return shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome);
+    }, "corp", { 29: { title: "eine Entscheidung beantwortet" } }),
   ).toBe(false);
 });
 
