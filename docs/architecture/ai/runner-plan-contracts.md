@@ -8042,6 +8042,16 @@ Quellen-/Ziel-/Kostenbindung; ein Terminalsignal übernimmt keine fremde
 Run- oder Entwicklungsentscheidung. Der Systemowner `runner.complete_turn`
 folgt ausschließlich dem [EndTurn-Vertrag](planning-architecture.md#17-endturn-vertrag).
 
+Beim Runner beendet ausschließlich der regelbasierte Zugabschluss die
+verfügbare Aktionskapazität in der Zugprojektion. Das gilt auch bei
+einem belegten vorzeitigen Abschluss vor dem Pflichtzug der Corporation.
+Die Engine kann während der Abwurfauswahl noch Klicks anzeigen. Die
+Zugplanung berechnet den Abwurf beim Abschluss und übernimmt im
+Auswahlfenster die gebundenen Karten des Verteidigungsplans aus der
+Hand in den Heap. Kartenaktionen mit dem Aktionstyp `end_turn` wie
+eine Kreditrückzahlung bleiben eigene Schritte. Danach prüft der
+Planer erneut die verfügbaren Aktionen.
+
 ### Vertikale Implementierung der installierten Agenda-Konversion
 
 [`createRunnerInstalledAgendaScoreModule`](../../../packages/ai/src/runner/installed-agenda/installed-agenda-plan-module.ts)

@@ -1,3 +1,4 @@
+import { isStandardEndTurnCandidate } from "./plan-early-end-turn";
 import { currentPublicityProof } from "../runner/terminal-win/terminal-win-publicity";
 import { territorySearchFacts } from "../actions/territory-search-facts";
 import { runnerHardwareSalvageFacts } from "../actions/runner-hardware-salvage-facts";
@@ -175,6 +176,7 @@ export type BoundaryActionAssessment = {
 };
 
 export type BoundCurrentStepProjection = {
+  closesRunnerActions?: true;
   liquidCreditCost: number;
   /** A movement may stop at another window before the entry payment. */
   encounterEntryCreditDelta?: ProjectionValueRange;
@@ -1373,6 +1375,8 @@ export type TurnProjectionDelta = {
     | "engine_quote"
     | "plan_module_exact";
   actionCapacityDelta: ProjectionValueRange;
+  /** A closed action phase leaves no usable clicks, even during mandatory discard. */
+  closesRunnerActions?: true;
   restrictedActionCapacityAdds?: ProjectedRestrictedActionToken[];
   restrictedActionCapacityConsumes?: Array<{
     tokenId: string;
@@ -1511,6 +1515,14 @@ export function buildProjectedDecisionFrame(params: {
   return withProjectedFrameKey(frameWithoutKey);
 }
 
+export function closesRunnerActionPhase(
+  candidate: ActionSemanticCandidate,
+  projection?: BoundCurrentStepProjection,
+): boolean {
+  return projection?.closesRunnerActions === true ||
+    (candidate.actorSide === "runner" && isStandardEndTurnCandidate(candidate));
+}
+
 export function certifiedTurnProjectionDeltaFromCandidate(params: {
   frame: ProjectedDecisionFrame;
   candidate: ActionSemanticCandidate;
@@ -1567,6 +1579,9 @@ export function certifiedTurnProjectionDeltaFromCandidate(params: {
     expectedBaseFrameKey: params.frame.projectedFrameKey,
     certification: "legal_action_semantics",
     actionCapacityDelta,
+    ...(closesRunnerActionPhase(candidate, params.currentStepProjection)
+      ? { closesRunnerActions: true as const }
+      : {}),
     creditDelta:
       params.currentStepProjection?.encounterEntryCreditDelta ??
       exactRange(exactCreditDelta(candidate, params.currentStepProjection, debt)),
@@ -1753,17 +1768,21 @@ export function applyCertifiedTurnProjectionDelta(
   const dispositions = frame.ownHand.dispositions.filter((entry) =>
     zones.get("own_hand")?.includes(entry.instanceId),
   );
-  const restrictedTokens = applyRestrictedCapacityDelta(frame, delta);
+  const restrictedTokens = delta.closesRunnerActions
+    ? []
+    : applyRestrictedCapacityDelta(frame, delta);
   const nextWithoutKey: Omit<ProjectedDecisionFrame, "projectedFrameKey"> = {
     ...structuredClone(frame),
     actionCapacityLedger: {
       ...structuredClone(frame.actionCapacityLedger),
-      unrestricted: nonNegativeRange(
-        addRanges(
-          frame.actionCapacityLedger.unrestricted,
-          delta.actionCapacityDelta,
-        ),
-      ),
+      unrestricted: delta.closesRunnerActions
+        ? exactRange(0)
+        : nonNegativeRange(
+            addRanges(
+              frame.actionCapacityLedger.unrestricted,
+              delta.actionCapacityDelta,
+            ),
+          ),
       restrictedTokens,
     },
     ownCredits: nonNegativeRange(

@@ -16,6 +16,7 @@ import {
 } from "./turn-planning-contracts";
 import {
   applyCertifiedTurnProjectionDelta,
+  closesRunnerActionPhase,
   assessTurnObservationBoundary,
   exactCreditDelta,
   installRezPayment,
@@ -576,9 +577,9 @@ function applyOffer(params: {
   }
   const selfDamageOutcome = currentStepProjection?.selfDamageOutcome;
   const handInstall = currentStepProjection?.handInstall;
-  const handDelta = handInstall
-    ? -1
-    : (selfDamageOutcome?.handCountDelta ?? exactHandDelta(frame, candidate));
+  const closesRunnerActions = closesRunnerActionPhase(candidate, currentStepProjection);
+  const handDelta = currentStepProjection?.handCountDelta ??
+    (handInstall ? -1 : (selfDamageOutcome?.handCountDelta ?? exactHandDelta(frame, candidate)));
   const consumedHandCardId =
     handInstall?.cardInstanceId ?? candidate.sourceCardInstanceId;
   const consumesKnownHandCard =
@@ -617,6 +618,7 @@ function applyOffer(params: {
               unrestrictedDelta: development.actionCapacityDelta.minimum,
             }
           : capacity,
+        closesRunnerActions,
       )
     : undefined;
   const delta: TurnProjectionDelta = {
@@ -628,6 +630,7 @@ function applyOffer(params: {
     expectedBaseFrameKey: frame.projectedFrameKey,
     certification: "legal_action_semantics",
     actionCapacityDelta: exactRange(capacity.unrestrictedDelta),
+    ...(closesRunnerActions ? { closesRunnerActions: true as const } : {}),
     ...(capacity.restrictedAdds.length > 0
       ? { restrictedActionCapacityAdds: capacity.restrictedAdds }
       : {}),
@@ -876,7 +879,7 @@ export function assessResponseDeadline(
     );
   // Restricted actions can pay for the response itself, never a hard
   // reserve for a different action or an additional funding step.
-  const clicks =
+  const clicks = closesRunnerActionPhase(candidate, currentStepProjection) ? 0 :
     ledger.unrestricted.minimum +
     capacity.unrestrictedDelta +
     Math.min(restricted, response.costProfile.clickCost ?? 0);
@@ -1003,6 +1006,7 @@ function boundaryAtProjectedCapacity(
   boundary: BoundaryActionAssessment,
   frame: ProjectedDecisionFrame,
   capacity: Extract<CapacityApplication, { ok: true }>,
+  closesRunnerActions: boolean,
 ): BoundaryActionAssessment {
   const restrictedConsumed = new Map(
     capacity.restrictedConsumes.map((entry) => [entry.tokenId, entry.amount]),
@@ -1015,7 +1019,7 @@ function boundaryAtProjectedCapacity(
       0,
     ) +
     capacity.restrictedAdds.reduce((sum, token) => sum + token.remaining, 0);
-  const remainingActionCapacity = {
+  const remainingActionCapacity = closesRunnerActions ? exactRange(0) : {
     minimum: Math.max(
       0,
       frame.actionCapacityLedger.unrestricted.minimum +

@@ -1,3 +1,4 @@
+import { currentLegalActionsById } from "../actions/current-legal-action";
 import type { Side } from "@netgrid/shared";
 import type { PlanAssessment, PriorityClaim } from "./plan-assessment";
 import type { PlanInstance, PlanProposal } from "./plan-kernel-types";
@@ -94,11 +95,13 @@ function admissibleCompletionCandidates(
     return cached.candidates;
   }
 
-  const actionsById = new Map(
-    context.input.legalActions.map((action) => [action.actionId, action]),
-  );
+  const actionsById = currentLegalActionsById(context.input);
   const standardOffers = actionCandidates.filter((candidate) =>
-    isCurrentStandardEndTurn(context.input, candidate, actionsById.get(candidate.actionId)),
+    isCurrentStandardEndTurn(
+      context.input,
+      candidate,
+      actionsById.get(candidate.actionId),
+    ),
   );
   const candidates =
     standardOffers.length > 0 &&
