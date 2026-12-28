@@ -4335,6 +4335,14 @@ Fortschrittswert. Reparatur und Verwertungschoice führen ihren gesamten
 Nutzen einmal im Assessment; ihre Steps erhalten keinen zweiten Vollwert.
 Der inkrementelle P6-Liquiditätsvergleich bleibt davon getrennt.
 
+Eine durch eine aktive Ressource spielbare oberste Ablagekarte hat
+andere Folgen als eine Handkarte. Die gemeinsame [Quellenprüfung](../../../packages/ai/src/actions/runner-heap-play-source.ts)
+bindet die aktuelle Karte und die gewährende Ressource. Sie gilt auch
+für zustandsabhängige Einkünfte und geordnete Ziehkosten. Die Reserve
+vergleicht reine Einnahmen nur bei gleicher Herkunft und gleichen
+Zahlungskosten als austauschbar. Der Schutz des Handpuffers gilt
+weiterhin für die tatsächlich verbrauchten Handkarten.
+
 Die Verwertungsroute revalidiert vor der Materialisierung die aktuelle
 Enginechoice, Quelle, StateVersion und genau die gewählte Option samt
 Zielbindung und typisiertem Verzichts-/Verwertungsnachweis. Der Payloadresolver
