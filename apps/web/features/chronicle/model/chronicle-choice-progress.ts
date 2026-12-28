@@ -302,36 +302,6 @@ export function chronicleChoiceProgressProjection(
 
     if (
       sameSource(
-        "normalMaintenanceDrawOpenedSourceDefinitionId",
-        "normalMaintenanceDrawSourceDefinitionId",
-      ) &&
-      sameSource("normalMaintenanceTargetDefinitionId") &&
-      ["pending", "completed", "declined"].includes(
-        String(outcome.normalMaintenanceDrawStatus),
-      )
-    )
-      removePrompt(
-        "normalMaintenanceDrawOpenedSourceDefinitionId",
-        "normalMaintenanceDrawOfferedAmount",
-      );
-
-    if (
-      sameSource(
-        "runnerInstallationDrawOpenedSourceDefinitionId",
-        "runnerInstallationDrawSourceDefinitionId",
-      ) &&
-      sameSource("runnerInstallationTargetDefinitionId") &&
-      ["pending", "completed", "declined"].includes(
-        String(outcome.runnerInstallationDrawStatus),
-      )
-    )
-      removePrompt(
-        "runnerInstallationDrawOpenedSourceDefinitionId",
-        "runnerInstallationDrawOfferedAmount",
-      );
-
-    if (
-      sameSource(
         "corpRootToHqOpenedDefinitionId",
         "corpRootToHqSourceDefinitionId",
       ) &&

@@ -1279,9 +1279,18 @@ Eltern-/Auswahlstart, Replay, getrennte Nummern, Lücke, abgeschnittenen Anfang,
 Undo, doppelte Lieferung und widersprüchliche Bindung. Der deutsche Direktaufruf
 verwendet denselben Textpfad. `look-what-turned-up.test.tsx` behält Zahlung,
 MU-Verlust, Unterbrechung und die einmalige Aktionsmarke.
-- **09a.6c.3b/c offen** · Getrennte Folgeaktionen bei Wartung und verschachtelten
-Ziehungen auf Doppelungen oder fehlende Ergebnisse prüfen. Die bestehende
-gemeinsame Ablösung wiederverwenden; keine zusätzlichen Paarregeln ergänzen.
+- **09a.6c.3b** · Beide Completion-Profile nach Wartung und Wiederinstallation
+verwenden denselben typisierten Belegleser und den vorhandenen Cursor.
+Die Frage endet bei ihrer Antwort, kumulative Ziehbeiträge beim tatsächlichen
+Abschluss. Ergebnis und nächstes Angebot derselben Quelle behalten getrennte
+Belegplätze. Der zweite Installationsleser und beide Completion-Nachbarregeln
+sind entfernt. Native Gegenproben in `completion-draw-followups-chronicle.test.tsx`
+prüfen beide Ersatzantworten, reale Gebühren, Leerziehung, Verzicht sowie
+unabhängigen Abwurf und Korp-Creditzuteilung. Wartungsziehen bleibt ausdrücklich
+eine kontrollierte Regelvariante; Wiederinstallation verwendet reale Karten.
+- **09a.6c.3c offen** · Verschachtelte FirstDamage-Ziehungen auf Doppelungen
+oder fehlende Ergebnisse prüfen. Die bestehende gemeinsame Ablösung
+wiederverwenden; keine zusätzlichen Paarregeln ergänzen.
 - **12.9c.5b.5** · `hasChoiceSummary` verbindet Wartungsfolgen,
 HQ-Auswahl, Neuordnung, Wertung mit Kartenwahl und Upgrade-Einbau mit der
 gemeinsamen Anzeige und Sichtbarkeitsprüfung. Der deutsche Direktaufruf

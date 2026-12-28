@@ -170,7 +170,7 @@ export function resolveCorpShuffleRunnerGripAfterSuccessfulRunChoice(
       sourceId,
       host.state.stateVersion,
     ]);
-    const drawSummary = host.runnerCards.drawCards(shuffledCount);
+    const drawSummary = host.runnerCards.drawCards(shuffledCount, legalAction);
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       classicIndiscriminateResponseTeam: true,

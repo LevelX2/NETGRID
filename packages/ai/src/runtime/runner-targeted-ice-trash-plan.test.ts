@@ -77,6 +77,16 @@ describe("Runner targeted ICE disruption plan", () => {
                 unrezzedIce("rd-hidden"),
               ],
             });
+      const offer = kind === "rez or trash"
+        ? forgedAction()
+        : {
+            ...legalAction(candidate.actionId, "runner", "play_event", kind,
+              { clicks: 1, credits: 0 }, { source: candidate.sourceCardInstanceId! }),
+            timingPoint: input.playerView.timingPoint,
+            expiresAtStateVersion: input.playerView.stateVersion,
+          };
+      input.legalActions = [offer];
+      input.playerView.legalActions = input.legalActions;
       const commitment = runnerTargetedIceTrashPlanCommitment({
         input,
         candidate,
@@ -680,6 +690,7 @@ describe("Runner targeted ICE disruption plan", () => {
 function targetedTrashCandidate(): ActionSemanticCandidate {
   return {
     actionId: "runner.play.jettison-1",
+    stateVersion: 10,
     actionType: "play_event",
     actorSide: "runner",
     semanticActionType: "play.runner_event",
@@ -719,8 +730,8 @@ function targetedUnrezzedTrashCandidate(): ActionSemanticCandidate {
   } as unknown as ActionSemanticCandidate;
 }
 
-function canonicalForgedCandidate(): ActionSemanticCandidate {
-  const action = {
+function forgedAction(): LegalAction {
+  return {
     actionId:
       "rh.forged-1.forged-1.onr_v1_086_forged-activation-orders:abilities_on_play_corp_choice_rez_or_trash_ice",
     type: "play_event",
@@ -744,6 +755,10 @@ function canonicalForgedCandidate(): ActionSemanticCandidate {
       cardImplementationAbilityId: 382,
     },
   } satisfies LegalAction;
+}
+
+function canonicalForgedCandidate(): ActionSemanticCandidate {
+  const action = forgedAction();
   const [candidate] = buildActionSemanticCandidates({
     legalActions: [action],
     observerSide: "runner",

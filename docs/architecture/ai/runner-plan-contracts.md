@@ -2034,8 +2034,10 @@ Installation einem fremden Plan zuordnen. Der Test
 unveränderten legalen Installationen und einer konkreten Fortbedrohung.
 Auch bei derselben Karteninstanz kann nur ein Teil der angebotenen
 Zahlungen die Reserve wahren. Coverage führt die dabei ausgeschlossenen
-Action-IDs am Bedarf mit. Bei delegierter Handentwicklung erklärt es diese
-Varianten einzeln, sofern kein anderer aktueller Bedarf sie bindet.
+Action-IDs am Bedarf mit. Coverage erklärt jede abgelehnte Zahlung anhand
+dieser IDs, auch wenn die Handentwicklung die delegierte Variante bereits
+aus ihren Vorschlägen entfernt hat. Bindet ein anderer aktueller Bedarf
+dieselbe Aktion, bleibt dessen Route erhalten.
 Die zugelassenen Zahlungen und das optionale Programmopfer bleiben getrennt.
 
 Beim vorab gebundenen MU-Opfer unterscheiden die vorhandenen

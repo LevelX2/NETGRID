@@ -33,12 +33,13 @@ describe("Rent-I-Con versus CODE ROT cycle-seven remediation checkpoints", () =>
     const after = applyNativeDecision(state, current.actor, result.decision!);
     const source = result.selectedAction!.source!;
     if (checkpoint === noNeedSearchJson) {
+      expect(state.cardInstances[source]!.definitionId).toBe(247);
       const { root, executor, action } = expectCurrentPlanBinding(
         result.input,
         result.decision!,
         {
           root: "runner.recurring_economy",
-          target: { kind: "card", id: "247" },
+          target: { kind: "card", id: source },
         },
       );
       expect(root.instanceId).toBe(executor.instanceId);

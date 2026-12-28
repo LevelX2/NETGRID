@@ -1,3 +1,4 @@
+import { chronicleSequencePresentation } from "../features/chronicle/model/sequence-presentation";
 import { accessibleCreditText } from "../test-utils/markup";
 import { createGameAfterSetup, getPlayerView } from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
@@ -84,6 +85,7 @@ type Scenario = {
   create(): { state: GameState; eventCount: number };
   entries: number;
   removedPrompt?: string;
+  settledReceipt?: string;
   parentAction?: string;
   hiddenDefinitions?: number[];
 };
@@ -229,6 +231,7 @@ const scenarios: Scenario[] = [
     },
     entries: 3,
     removedPrompt: "normalMaintenanceDrawOpenedSourceDefinitionId",
+    settledReceipt: "completionDraw:maintenance:opened",
     parentAction: "repair_card",
   },
   {
@@ -246,6 +249,7 @@ const scenarios: Scenario[] = [
     },
     entries: 2,
     removedPrompt: "normalMaintenanceDrawOpenedSourceDefinitionId",
+    settledReceipt: "completionDraw:maintenance:opened",
     parentAction: "repair_card",
   },
   ...[true, false].map(
@@ -400,10 +404,10 @@ it.each(scenarios)(
           );
         }
         const plan = chronicleEventProjectionPlan(events, translate);
+        const sequence = chronicleSequencePresentation(events);
+        const project = (event: PublicGameEvent) => sequence.present(plan.eventOverridesById[event.eventId] ?? event);
         const contexts = chronicleContextByEventId(
-          events.map(
-            (event) => plan.eventOverridesById[event.eventId] ?? event,
-          ),
+          events.map(project),
           {},
           {
             cardLanguage: locale,
@@ -422,11 +426,15 @@ it.each(scenarios)(
           expect(
             events[0]!.publicPayload[scenario.removedPrompt],
           ).toBeDefined();
-          const projected = plan.eventOverridesById[events[0]!.eventId];
-          expect(projected).toBeDefined();
-          expect(
-            projected!.publicPayload[scenario.removedPrompt],
-          ).toBeUndefined();
+          const projected = project(events[0]!);
+          if (scenario.settledReceipt) {
+            expect(projected.settledReceipts?.has(scenario.settledReceipt)).toBe(true);
+            expect(projected.publicPayload[scenario.removedPrompt]).toEqual(events[0]!.publicPayload[scenario.removedPrompt]);
+            expect(chronicleSequencePresentation(events.slice(0, 1)).present(events[0]!).settledReceipts?.has(scenario.settledReceipt)).not.toBe(true);
+          } else {
+            expect(plan.eventOverridesById[events[0]!.eventId]).toBeDefined();
+            expect(projected.publicPayload[scenario.removedPrompt]).toBeUndefined();
+          }
           if (scenario.parentAction === "repair_card") {
             const opening = events[0]!;
             const p = opening.publicPayload;
@@ -485,7 +493,7 @@ it.each(scenarios)(
           }
           for (const event of events) {
             if (plan.suppressedEventIds.has(event.eventId)) continue;
-            const projected = plan.eventOverridesById[event.eventId] ?? event;
+            const projected = project(event);
             const context = {
               ...contexts[event.eventId],
               runGroupServerId: run?.serverId ?? null,

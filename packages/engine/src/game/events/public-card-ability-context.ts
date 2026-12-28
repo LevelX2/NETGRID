@@ -2,6 +2,7 @@ import { applyPublicRezStateCostContext } from "./public-rez-state-cost-context"
 import { applyPublicCorpResourceTrashContext } from "./public-corp-resource-trash-context";
 import {
   isCardDefinitionId,
+  COMPLETION_DRAW_PREFIXES, readCompletionDrawReceipt, type CompletionDrawProfile,
   isRandomPurposeCode,
   type LegalAction,
   type PublicEventPayload,
@@ -810,85 +811,18 @@ export function applyPublicCardAbilityContext(
     const value = legalAction.payload?.[key];
     if (typeof value === "boolean") context[key] = value;
   }
-  const maintenance = legalAction.payload;
-  if (
-    maintenance?.normalMaintenanceDrawOpenedSourceDefinitionId !== undefined ||
-    maintenance?.normalMaintenanceDrawStatus !== undefined
-  ) {
-    for (const key of [
-      "normalMaintenanceDrawOpenedSourceDefinitionId",
-      "normalMaintenanceDrawSourceDefinitionId",
-      "normalMaintenanceTargetDefinitionId",
-    ] as const) {
-      const value = maintenance[key];
-      if (value !== undefined) {
-        if (!isCardDefinitionId(value))
-          throw Error("public_normal_maintenance_identity_invalid");
-        context[key] = value;
-      }
-    }
-    for (const key of [
-      "normalMaintenanceDrawOfferedAmount",
-      "normalMaintenanceDrawnCount",
-    ] as const) {
-      const value = maintenance[key];
-      if (value !== undefined) {
-        if (!Number.isSafeInteger(value) || Number(value) < 0)
-          throw Error("public_normal_maintenance_count_invalid");
-        context[key] = value;
-      }
-    }
-    if (maintenance.normalMaintenanceDrawStatus !== undefined) {
-      if (
-        !["declined", "pending", "completed"].includes(
-          String(maintenance.normalMaintenanceDrawStatus),
-        )
-      )
-        throw Error("public_normal_maintenance_status_invalid");
-      context.normalMaintenanceDrawStatus =
-        maintenance.normalMaintenanceDrawStatus;
-    }
-  }
-  const installation = legalAction.payload;
-  if (
-    installation?.runnerInstallationDrawOpenedSourceDefinitionId !==
-      undefined ||
-    installation?.runnerInstallationDrawStatus !== undefined
-  ) {
-    for (const key of [
-      "runnerInstallationDrawOpenedSourceDefinitionId",
-      "runnerInstallationDrawSourceDefinitionId",
-      "runnerInstallationTargetDefinitionId",
-    ] as const) {
-      const value = installation[key];
-      if (value !== undefined) {
-        if (!isCardDefinitionId(value))
-          throw Error("public_runner_installation_identity_invalid");
-        context[key] = value;
-      }
-    }
-    for (const key of [
-      "runnerInstallationDrawOfferedAmount",
-      "runnerInstallationDrawnCount",
-    ] as const) {
-      const value = installation[key];
-      if (value !== undefined) {
-        if (!Number.isSafeInteger(value) || Number(value) < 0)
-          throw Error("public_runner_installation_count_invalid");
-        context[key] = value;
-      }
-    }
-    if (installation.runnerInstallationDrawStatus !== undefined) {
-      if (
-        !["declined", "pending", "completed"].includes(
-          String(installation.runnerInstallationDrawStatus),
-        )
-      )
-        throw Error("public_runner_installation_status_invalid");
-      context.runnerInstallationDrawStatus =
-        installation.runnerInstallationDrawStatus;
-      if (installation.runnerInstallationDrawDecision === true)
-        context.runnerInstallationDrawDecision = true;
+  const completion = legalAction.payload;
+  if (completion) for (const profile of Object.keys(COMPLETION_DRAW_PREFIXES) as CompletionDrawProfile[]) {
+    const prefix = COMPLETION_DRAW_PREFIXES[profile];
+    for (const phase of ["result", "opened"] as const) {
+      const sourceKey = prefix + (phase === "opened" ? "DrawOpenedSourceDefinitionId" : "DrawSourceDefinitionId");
+      if (completion[phase === "opened" ? sourceKey : prefix + "DrawStatus"] === undefined) continue;
+      const facts = readCompletionDrawReceipt(completion, profile, phase);
+      if (!facts) throw Error("public_completion_draw_receipt_invalid");
+      context[sourceKey] = facts.sourceDefinitionId;
+      context[prefix + (phase === "opened" ? "DrawOfferedAmount" : "DrawnCount")] = facts.amount;
+      if (facts.targetDefinitionId !== undefined) context[prefix + "TargetDefinitionId"] = facts.targetDefinitionId;
+      if (phase === "result") context[prefix + "DrawStatus"] = facts.status;
     }
   }
   if (

@@ -1,5 +1,6 @@
 import {
   isValidCreditGainReceipt,
+  chronicleReceiptPresentationRole, COMPLETION_DRAW_PREFIXES, readCompletionDrawReceipt, readPublicChroniclePart,
   isValidDrawInstallReceipt,
   isValidDrawReplacementReceipt,
   isValidWithdrawalReceipt,
@@ -16,17 +17,17 @@ type Kind = ChronicleReceipt["kind"];
 /** Receipt slots are local to one event in the accepted delivery. */
 export function chronicleSequencePresentation(events: readonly PublicGameEvent[]) {
   const { sequences, diagnostics, byEventId } = projectChronicleSequences(events);
-  const settled = new Map<MatchEventId, Set<Kind>>();
+  const settled = new Map<MatchEventId, Set<string>>();
   for (const { condition, steps } of sequences) {
     if (condition !== "continuous") continue;
-    const first = steps[0]!;
     const end = steps.at(-1)!.part.status;
-    if (first.part.receipt.kind === "effect" || first.part.status !== "open" ||
-        (end !== "completed" && end !== "declined")) continue;
+    const terminal = end === "completed" || end === "declined";
     for (const step of steps.slice(0, -1)) {
+      const role = chronicleReceiptPresentationRole(step.part.receipt);
+      if (step.part.status !== "open" || (role !== "question" && !(terminal && role === "cumulative"))) continue;
       const id = step.event.eventId;
-      const slots = settled.get(id) ?? new Set<Kind>();
-      slots.add(step.part.receipt.kind);
+      const slots = settled.get(id) ?? new Set<string>();
+      slots.add(step.slot);
       settled.set(id, slots);
     }
   }
@@ -47,7 +48,7 @@ export function chronicleSequencePresentation(events: readonly PublicGameEvent[]
     };
     // Broken associations cannot settle a question. An independently valid
     // receipt still describes its own event, even at a cut or after a conflict.
-    const read = <T>(kind: Exclude<Kind, "effect">, value: T | undefined) => {
+    const read = <T>(kind: Exclude<Kind, "effect" | "completionDraw">, value: T | undefined) => {
       if (!order.includes(kind)) {
         if (!claims.includes(kind)) {
           if (value === undefined) return;
@@ -80,7 +81,17 @@ export function chronicleSequencePresentation(events: readonly PublicGameEvent[]
     const hasGain = !!gain || claims.includes("creditGainOpened") || claims.includes("creditGainResolved");
     const hasWithdrawal = !!withdrawal || claims.includes("withdrawalOpened") || claims.includes("withdrawalResolved");
     const hasInstall = claims.includes("drawInstall");
-    if (!hasGain && !hasWithdrawal && !hasReplacement && !hasInstall) continue;
+    const hasCompletion = claims.includes("completionDraw");
+    if (!hasGain && !hasWithdrawal && !hasReplacement && !hasInstall && !hasCompletion) continue;
+    const invalidCompletionKeys: string[] = [];
+    for (const raw of Array.isArray(p.chronicleParts) ? p.chronicleParts : []) {
+      const part = readPublicChroniclePart(raw);
+      if (part?.receipt.kind !== "completionDraw") continue;
+      const { profile, phase } = part.receipt;
+      if (readCompletionDrawReceipt(p, profile, phase)) continue;
+      diagnose("invalid_receipt");
+      invalidCompletionKeys.push(COMPLETION_DRAW_PREFIXES[profile] + (phase === "opened" ? "DrawOpenedSourceDefinitionId" : "DrawStatus"));
+    }
     const visibleInstall = hasInstall ? read("drawInstall", p.drawInstallStatus) : undefined;
     const closedInstall = hidden?.has("drawInstall") === true;
     if (hasInstall && visibleInstall === undefined && !closedInstall) diagnose("invalid_receipt");
@@ -93,6 +104,7 @@ export function chronicleSequencePresentation(events: readonly PublicGameEvent[]
 
     projections.set(eventId, current => {
       const publicPayload = { ...current.publicPayload };
+      for (const key of invalidCompletionKeys) delete publicPayload[key];
       if (hasInstall && visibleInstall === undefined && !closedInstall) delete publicPayload.drawInstallStatus;
       if (visibleGain) publicPayload.creditGainReplacement = visibleGain;
       else delete publicPayload.creditGainReplacement;

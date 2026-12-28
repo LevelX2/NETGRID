@@ -216,10 +216,10 @@ export function shouldSuppressChronicleEventItem(
     payload.traceLinkCreditPayments !== undefined ||
     ((payload.traceStep === "runner_bid" || payload.traceStep === "post_bid_link") &&
       typeof payload.runnerCreditsSpent === "number") ||
-    hasChoiceSummary(event) ||
+    (hasChoiceSummary(event) && hasProjectedOutcome !== false) ||
     payload.runTagReceiptRemovalAccepted !== undefined ||
-    payload.runnerInstallationDrawOpenedSourceDefinitionId !== undefined ||
-    payload.runnerInstallationDrawStatus !== undefined ||
+    ((payload.runnerInstallationDrawOpenedSourceDefinitionId !== undefined ||
+      payload.runnerInstallationDrawStatus !== undefined) && hasProjectedOutcome !== false) ||
     payload.firstDamageDrawOpenedSourceDefinitionId !== undefined ||
     payload.firstDamageDrawStatus !== undefined ||
     payload.corpDiscardSelectionStarted === true ||

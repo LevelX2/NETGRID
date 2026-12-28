@@ -1,3 +1,4 @@
+import { createChronicleFlowCursor, reportChronicleFlowCursor } from "../events/chronicle-flow-cursor";
 import { returnActingSide } from "../../mechanics/acting-side";
 import type {
   CardInstanceId,
@@ -5,7 +6,7 @@ import type {
   LegalAction,
   PlayerAction,
 } from "@netgrid/shared";
-import { RUNNER_DRAW_PROJECTION_SCHEMA_VERSION } from "@netgrid/shared";
+import { CHRONICLE_START_SLOTS, RUNNER_DRAW_PROJECTION_SCHEMA_VERSION, type CompletionDrawPhase, type CompletionDrawProfile } from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { isInstalledRunnerCard } from "../../mechanics/maintenance-state";
 import { runnerDirectDrawProjectionPayload } from "../../ability-engine/runner-draw-projection";
@@ -91,7 +92,14 @@ export function recordNormalMaintenanceCompletion(
   };
 }
 
-type CompletionKind = "maintenance" | "installation";
+type CompletionKind = CompletionDrawProfile;
+
+function reportCompletionDraw(state: GameState, action: LegalAction, reward: Reward, kind: CompletionKind, phase: CompletionDrawPhase) {
+  if (!reward.chronicle) throw Error("completion_draw_chronicle_missing");
+  const reports = action.completionDrawChronicle ??= {};
+  const profile = reports[kind] ??= {};
+  profile[phase] = reportChronicleFlowCursor(state, reward.chronicle);
+}
 
 function contract(kind: CompletionKind) {
   return kind === "maintenance"
@@ -128,6 +136,7 @@ function resultPayload(
   kind: CompletionKind,
 ) {
   const c = contract(kind);
+  reportCompletionDraw(state, action, reward, kind, "result");
   action.payload = {
     ...action.payload,
     ...targetPayload(state, kind),
@@ -226,6 +235,8 @@ function resumeCompletionRewards(
     stateVersion: state.stateVersion + 1,
   };
   state.activeSide = "runner";
+  reward.chronicle = createChronicleFlowCursor(state, CHRONICLE_START_SLOTS.choice);
+  reportCompletionDraw(state, action, reward, kind, "opened");
   action.payload = {
     ...action.payload,
     ...targetPayload(state, kind),
@@ -258,6 +269,8 @@ export function resolveNormalMaintenanceDrawChoice(
     !pending ||
     pending.drawing ||
     !reward ||
+    !reward.chronicle ||
+    reward.chronicle.originStateVersion !== choice.stateVersion ||
     pending.turnSerial !== state.turnSerial ||
     choice.side !== "runner" ||
     action.side !== "runner" ||
@@ -276,15 +289,12 @@ export function resolveNormalMaintenanceDrawChoice(
   action.payload = {
     ...action.payload,
     choiceVisibility: "public",
-    ...(kind === "installation"
-      ? { runnerInstallationDrawDecision: true }
-      : {}),
   };
   if (selected[0] === "decline") {
     resultPayload(state, action, reward, "declined", 0, kind);
     return;
   }
-  pending.drawing = { ...reward, drawnCount: 0 };
+  pending.drawing = { ...reward, chronicle: reward.chronicle, drawnCount: 0 };
   const summary = draw.drawRunnerCards(state, reward.amount);
   pending.drawing.drawnCount = summary.drawnCount;
   if (state.runnerDrawSequence)

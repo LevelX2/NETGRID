@@ -178,7 +178,6 @@ const BASE_DETAIL_PRESENTERS: readonly ((
   tagRemovalDetail,
   drawAndInstallDetail,
   normalAdvanceDetail,
-  completionDrawDetail,
   // A rez can trigger an encounter alongside its own independent outcome.
   (facts) =>
     facts.action === "rez_card" || facts.action === "rez_ice"
@@ -232,7 +231,7 @@ const BASE_DETAIL_PRESENTERS: readonly ((
 // The tag question interrupts the draw. Its resolution may already resume it.
 function drawTaxReactionDetail(facts: EventDetailContext): ChronicleDetail | undefined {
   if (!drawTaxPrevention(facts.p)) return;
-  const draw = drawAndInstallDetail(facts) ?? completionDrawDetail(facts);
+  const draw = drawAndInstallDetail(facts);
   const reaction = tagShieldAndConnectionPreventionDetail(facts) ?? preventionDetail(facts);
   // A pending Runner window is announced once alongside the other public outcomes.
   if (!reaction?.title) return { ...draw, reportedDrawTax: true };
@@ -464,8 +463,13 @@ export function chronicleEventDetail(
   const action = p.upgradeBuildStatus === "complete"
     ? appendEventDetail(outcome, decision)
     : appendEventDetail(decision, outcome);
+  const completionDraw = completionDrawDetail(facts);
+  const withCompletionDraw = appendEventDetail(action, completionDraw && {
+    ...completionDraw,
+    ...(!action?.title && ["repair_card", "install_card"].includes(facts.action) && { includeActionTitle: true }),
+  });
   const primary = appendEventDetail(
-    appendEventDetail(action, creditDecisionDetail(facts)),
+    appendEventDetail(withCompletionDraw, creditDecisionDetail(facts)),
     automaticDamagePreventionDetail(facts),
   );
   const onRez =

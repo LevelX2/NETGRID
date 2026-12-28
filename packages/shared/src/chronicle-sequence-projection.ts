@@ -25,6 +25,7 @@ export type ChronicleSequenceDiagnostic = PublicEventIdentity & {
   code: Problem;
 };
 export type ChronicleStep = {
+  slot: string;
   event: PublicEventIdentity;
   part: PublicChroniclePart;
 };
@@ -111,7 +112,7 @@ export function projectChronicleSequences(events: readonly PublicGameEvent[]) {
         continue;
       }
       const group = groups.get(key) ?? [];
-      const step = { event: identity, part };
+      const step = { event: identity, part, slot };
       order.push({ key, step });
       group.push({
         ...step,
@@ -171,7 +172,7 @@ export function projectChronicleSequences(events: readonly PublicGameEvent[]) {
         code: gap ? "step_gap" : "missing_start",
       });
     sequences.push({
-      steps: group.map(({ event, part }) => ({ event, part })),
+      steps: group.map(({ event, part, slot }) => ({ event, part, slot })),
       condition,
       ...(condition === "continuous" ? { anchor: first.event } : {}),
     });

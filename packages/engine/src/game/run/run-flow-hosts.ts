@@ -752,7 +752,7 @@ export function createRunFlowAdapters(host: RunFlowHost): RunFlowAdapters {
           }
           return gripIds.length;
         },
-        drawCards: (amount) => host.callbacks.drawRunnerCards(state, amount),
+        drawCards: (amount, action) => host.callbacks.drawRunnerCards(state, amount, action),
       },
       runner: {
         ensureTurnFlags: () => host.turn.ensureRunnerTurnFlags(state),

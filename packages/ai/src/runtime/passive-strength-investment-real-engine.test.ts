@@ -820,7 +820,7 @@ describe("canonical passive strength investment", () => {
       ).toContain(action.source);
     } else {
       const targetId =
-        owner === "runner.credit_bank"
+        owner === "runner.credit_bank" || owner === "runner.recurring_economy"
           ? input.playerView.own.gripOrHq.find(
               (c) => c.definitionId === cardId,
             )!.instanceId

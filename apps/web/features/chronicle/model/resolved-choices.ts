@@ -23,7 +23,7 @@ export type ChoiceEvent = PublicGameEvent & {
   ownPayload?: PublicEventPayload;
   receiptOrder?: readonly ChronicleReceipt["kind"][];
   /** Contributions replaced by a continuous, publicly bound terminal receipt. */
-  settledReceipts?: ReadonlySet<ChronicleReceipt["kind"]>;
+  settledReceipts?: ReadonlySet<string>;
   creditGainState?: "settled" | "invalid";
   choiceSummary?:
     | {

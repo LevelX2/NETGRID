@@ -1,3 +1,4 @@
+import { readCompletionDrawReceipt } from "./completion-draw-receipt";
 import { isCardDefinitionId } from "./identifiers";
 import type { PublicEventPayload } from "./events";
 import {
@@ -13,6 +14,10 @@ export function chronicleReceiptSlot(
 ): string | undefined {
   if (!record(value) || !record(value.receipt)) return;
   const { kind, effectId } = value.receipt;
+  if (kind === "completionDraw") {
+    const { profile, phase } = value.receipt;
+    return typeof profile === "string" && typeof phase === "string" ? `${kind}:${profile}:${phase}` : kind;
+  }
   if (kind === "effect" && integer(effectId)) return `effect:${effectId}`;
   if (kind === "drawReplacementResolved" && payload.crashEverettDisposition === "trash") {
     const id = payload.drawReplacementTrashEffectId;
@@ -58,6 +63,13 @@ export function chronicleReceiptBinding(
     )
       return;
     return "effect";
+  }
+  if (receipt.kind === "completionDraw") {
+    const facts = readCompletionDrawReceipt(payload, receipt.profile, receipt.phase);
+    const expected = facts?.status === "completed" ? "completed" : facts?.status === "declined" ? "declined" : "open";
+    if (!facts || owner !== "runner" || sourceDefinitionId !== facts.sourceDefinitionId || status !== expected ||
+        (receipt.phase === "opened" ? step !== 0 : step === 0)) return;
+    return JSON.stringify([receipt.profile, facts.targetDefinitionId]);
   }
   if (receipt.kind === "drawInstall") {
     const phase = payload.drawInstallStatus;
@@ -256,4 +268,17 @@ export function isValidWithdrawalReceipt(
     effect.amount === r.amount &&
     effect.remainingCounters === r.storedCredits
   );
+}
+
+
+/** Questions settle on an answer; cumulative progress settles on completion. */
+export function chronicleReceiptPresentationRole(receipt: PublicChroniclePart["receipt"]) {
+  if (receipt.kind === "completionDraw") return receipt.phase === "opened" ? "question" : "cumulative";
+  const roles = {
+    effect: "effect", drawInstall: "cumulative",
+    creditGainOpened: "question", creditGainResolved: "outcome",
+    withdrawalOpened: "question", withdrawalResolved: "outcome",
+    drawReplacementOpened: "question", drawReplacementResolved: "outcome",
+  } as const;
+  return roles[receipt.kind];
 }

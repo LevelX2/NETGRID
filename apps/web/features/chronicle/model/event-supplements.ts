@@ -34,7 +34,6 @@ import { trashProtectionOutcomes } from "./chronicle-trash-protection";
 import { orderedTagOffer } from "./chronicle-tag-shield";
 import {
   firstDamageDrawPresentation,
-  runnerInstallationDrawPresentation,
 } from "./chronicle-first-damage-draw";
 import { cardDefinitionIdsFromCsv } from "../../cards/card-definition-id";
 import { spendLimitWindow } from "./run-spend-limit";
@@ -937,15 +936,6 @@ export function chronicleEventSupplement(
   if (damageDraw.result && p.firstDamageDrawDecision !== true)
     outcomes.push(damageDraw.result.text);
   if (damageDraw.opened) outcomes.push(damageDraw.opened.text);
-  const installationDraw = runnerInstallationDrawPresentation(
-    p,
-    context.cardPresentationsById,
-    t,
-  );
-  if (p.runnerInstallationDrawDecision !== true) {
-    if (installationDraw.result) outcomes.push(installationDraw.result.text);
-    if (installationDraw.opened) outcomes.push(installationDraw.opened.text);
-  }
   const add = (key: string, values: Record<string, string | number>) =>
     lines.push(t(`details.${key}`, values));
   const known = (v: number | undefined) => v ?? t("details.unknown");
@@ -1615,7 +1605,7 @@ export function chronicleEventSupplement(
   if (!lines.length && !outcomes.length) return item;
   return {
     ...item,
-    ...((event.receiptOrder || (action === "resolve_choice" && outcomes.length > 0)) &&
+    ...((action === "resolve_choice" && outcomes.length > 0) &&
       { hasProjectedOutcome: true }),
     title:
       presentation.replaceGenericTitle && hasCompactOutcomes

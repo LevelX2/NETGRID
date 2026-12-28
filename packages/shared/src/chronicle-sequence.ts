@@ -1,3 +1,4 @@
+import type { CompletionDrawPhase, CompletionDrawProfile } from "./completion-draw-receipt";
 import type { Side } from "./game-types";
 import { isCardDefinitionId, type CardDefinitionId } from "./identifiers";
 
@@ -26,7 +27,8 @@ export type ChronicleReceipt =
   | { kind: "withdrawalResolved" }
   | { kind: "drawReplacementOpened" }
   | { kind: "drawReplacementResolved" }
-  | { kind: "drawInstall" };
+  | { kind: "drawInstall" }
+  | { kind: "completionDraw"; profile: CompletionDrawProfile; phase: CompletionDrawPhase };
 
 export type PublicChroniclePart = {
   originStateVersion: number;
@@ -56,6 +58,10 @@ export function integer(value: unknown): value is number {
 function readReceipt(value: unknown): ChronicleReceipt | undefined {
   if (!record(value)) return;
   const { kind, effectId } = value;
+  if (kind === "completionDraw" && fields(value, ["kind", "profile", "phase"]) &&
+      (value.profile === "maintenance" || value.profile === "installation") &&
+      (value.phase === "opened" || value.phase === "result"))
+    return { kind, profile: value.profile, phase: value.phase };
   if (
     kind === "effect" &&
     fields(value, ["kind", "effectId"]) &&
