@@ -6,6 +6,7 @@ import type {
 } from "@netgrid/shared";
 import { HOSTED_CREDIT_WITHDRAWAL } from "../../ability-engine/hosted-credit-withdrawal";
 import { publicCreditGainContext } from "./public-credit-gain-context";
+import { publicRunnerDrawReplacementContext } from "./public-runner-draw-replacement-context";
 
 function withdrawalWindow(state: GameState) {
   const choice = state.pendingChoice;
@@ -98,22 +99,21 @@ function publicHostedCreditWithdrawalContext(
 
 // Only one choice can be pending before or after a transition. A switch
 // between families closes the earlier choice before it opens the next.
-export function publicCreditChoiceContext(
+export function publicChoiceContext(
   before: GameState,
   state: GameState,
   action: LegalAction,
 ) {
   const gain = publicCreditGainContext(before, state, action);
   const withdrawal = publicHostedCreditWithdrawalContext(before, state, action);
-  if (!withdrawal.chronicleParts) return gain;
-  if (!gain.chronicleParts) return withdrawal;
-  const first = gain.chronicleParts,
-    second = withdrawal.chronicleParts;
+  const replacement = publicRunnerDrawReplacementContext(before, state, action);
+  const parts = [gain, withdrawal, replacement].flatMap(context => context.chronicleParts ?? []);
   return {
-    ...gain,
-    ...withdrawal,
-    chronicleParts: gain.creditGainReplacement?.resolved
-      ? [...first, ...second]
-      : [...second, ...first],
+    ...gain, ...withdrawal, ...replacement,
+    ...(parts.length && {
+      // Only one pending choice is owned before and after the action.
+      // Keep producer order for equal origins.
+      chronicleParts: parts.sort((left, right) => left.originStateVersion - right.originStateVersion),
+    }),
   };
 }

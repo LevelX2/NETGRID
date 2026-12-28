@@ -12,7 +12,9 @@ export type ChronicleReceipt =
   | { kind: "creditGainOpened" }
   | { kind: "creditGainResolved" }
   | { kind: "withdrawalOpened" }
-  | { kind: "withdrawalResolved" };
+  | { kind: "withdrawalResolved" }
+  | { kind: "drawReplacementOpened" }
+  | { kind: "drawReplacementResolved" };
 
 export type PublicChroniclePart = {
   originStateVersion: number;
@@ -52,7 +54,9 @@ function readReceipt(value: unknown): ChronicleReceipt | undefined {
     (kind === "creditGainOpened" ||
       kind === "creditGainResolved" ||
       kind === "withdrawalOpened" ||
-      kind === "withdrawalResolved") &&
+      kind === "withdrawalResolved" ||
+      kind === "drawReplacementOpened" ||
+      kind === "drawReplacementResolved") &&
     fields(value, ["kind"])
   )
     return { kind };

@@ -250,7 +250,7 @@ export {
   type PublicChroniclePart,
   type ChronicleReceipt,
 } from "./chronicle-sequence";
-export { isValidCreditGainReceipt, isValidWithdrawalReceipt } from "./chronicle-receipt";
+export { isValidCreditGainReceipt, isValidWithdrawalReceipt, isValidDrawReplacementReceipt } from "./chronicle-receipt";
 export {
   projectChronicleSequences,
   type ChronicleSequenceDiagnostic,

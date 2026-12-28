@@ -1,5 +1,6 @@
 import {
   isValidCreditGainReceipt,
+  isValidDrawReplacementReceipt,
   isValidWithdrawalReceipt,
   type ChronicleReceipt,
   projectChronicleSequences,
@@ -49,7 +50,9 @@ export function chronicleSequencePresentation(events: readonly PublicGameEvent[]
           if (value === undefined) return;
           diagnose("invalid_part");
         }
-        const valid = kind === "withdrawalOpened" || kind === "withdrawalResolved"
+        const valid = kind === "drawReplacementOpened" || kind === "drawReplacementResolved"
+          ? isValidDrawReplacementReceipt(p, kind)
+          : kind === "withdrawalOpened" || kind === "withdrawalResolved"
           ? isValidWithdrawalReceipt(p, kind) : isValidCreditGainReceipt(gain, kind);
         if (!valid) {
           diagnose("invalid_receipt");

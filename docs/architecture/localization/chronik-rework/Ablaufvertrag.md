@@ -150,6 +150,24 @@ Angebot passen. Null bedeutet Verzicht. Der gemeldete Poolstand gilt am
 Ende der Aktion, auch wenn noch weitere Einkünfte angefallen sind.
 Gleich hohe Entnahmen und unabhängig getrashte Karten bleiben eigenständig.
 
+## Öffentliche Bindung einer privaten Ziehersatzwahl
+
+`drawReplacementOpened` und `drawReplacementResolved` belegen die
+Eröffnung und die bestätigte Ablageentscheidung. Der Erzeuger liest
+die typisierte Fortsetzung `runner_hidden_draw_keep_or_top_replacement`.
+Ihre Erstellversion stimmt mit der Version der offenen Wahl überein.
+Für den Abschluss führt die vorherige Wahl, für die Eröffnung die neue.
+Am Übergang kann jeweils eine Wahl ausstehen, deshalb genügt Startnummer 0.
+
+Die Bindung trägt die öffentliche Quelle, die Zuständigkeit des Runners
+und den Übergang von Schritt 0 mit `open` zu Schritt 1 mit `completed`.
+Sie enthält weder private Auswahlkennungen noch Kartenidentitäten oder
+Kandidatenzahlen. Bei einem Familienwechsel führt der gemeinsame
+Choice-Erzeuger den älteren Ursprung vor dem neuen auf. Bei gleichem
+Ursprung bleibt die Reihenfolge der Erzeuger erhalten.
+Die Anzeigenprojektion und die gemeinsame Ersatzdarstellung folgen
+im nächsten Teil der Umstellung.
+
 ## Projektion und Fehler
 
 Nach dem Lieferabgleich die Bezüge in Originalreihenfolge auswerten, bevor

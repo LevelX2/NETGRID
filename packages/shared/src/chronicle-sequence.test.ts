@@ -487,3 +487,62 @@ describe("withdrawal receipts with an independent identical effect (synthetic)",
     );
   });
 });
+
+describe("runner draw replacement receipts", () => {
+  function replacement(version: number, origin: number, step: 0 | 1, disposition = "top") {
+    const next = event(version);
+    next.publicPayload = {
+      actor: step ? "runner" : "corp", actionType: "resolve_choice",
+      drawReplacementSourceDefinitionId: 369,
+      ...(step ? { crashEverettDisposition: disposition } : { crashEverettChoiceOpened: true }),
+      chronicleParts: [{
+        originStateVersion: origin, startId: 0, step, status: step ? "completed" : "open",
+        owner: "runner", sourceDefinitionId: 369,
+        receipt: { kind: step ? "drawReplacementResolved" : "drawReplacementOpened" },
+      } as unknown as PublicChroniclePart],
+    };
+    return next;
+  }
+  it.each(["top", "trash"])("binds the private choice's public %s result without its candidate count", disposition => {
+    const start = replacement(10, 10, 0), end = replacement(11, 10, 1, disposition);
+    const input = [start, end], before = structuredClone(input);
+    const plan = projectChronicleSequences(input);
+    expect(plan.diagnostics).toEqual([]);
+    expect(plan.sequences).toMatchObject([{ condition: "continuous", steps: [
+      { part: { receipt: { kind: "drawReplacementOpened" } } },
+      { part: { receipt: { kind: "drawReplacementResolved" } } },
+    ] }]);
+    expect(input).toEqual(before);
+  });
+  it("preserves separate repeated replacements from one source", () => {
+    const plan = projectChronicleSequences([
+      replacement(10, 10, 0), replacement(11, 10, 1),
+      replacement(12, 12, 0), replacement(13, 12, 1, "trash"),
+    ]);
+    expect(plan.diagnostics).toEqual([]);
+    expect(plan.sequences).toHaveLength(2);
+  });
+  it.each(["owner", "source", "marker", "disposition", "status"] as const)("rejects an incorrect %s binding", bad => {
+    const start = replacement(10, 10, 0), end = replacement(11, 10, 1);
+    const part = end.publicPayload.chronicleParts![0]!;
+    if (bad === "owner") part.owner = "corp";
+    if (bad === "source") part.sourceDefinitionId = 525;
+    if (bad === "marker") delete start.publicPayload.crashEverettChoiceOpened;
+    if (bad === "disposition") end.publicPayload.crashEverettDisposition = "invalid";
+    if (bad === "status") part.status = "declined";
+    const plan = projectChronicleSequences([start, end]);
+    expect(plan.diagnostics.length).toBeGreaterThan(0);
+    expect(plan.sequences).toEqual([]);
+  });
+  it("keeps an unanswered opening open and a clipped result incomplete", () => {
+    expect(projectChronicleSequences([replacement(10, 10, 0)]).sequences)
+      .toMatchObject([{ condition: "continuous", steps: [{ part: { status: "open" } }] }]);
+    expect(projectChronicleSequences([replacement(11, 10, 1)]).sequences)
+      .toMatchObject([{ condition: "incomplete" }]);
+  });
+  it("does not settle through a missing event", () => {
+    const plan = projectChronicleSequences([replacement(10, 10, 0), replacement(12, 10, 1)]);
+    expect(plan.sequences).toMatchObject([{ condition: "fragment" }]);
+    expect(plan.diagnostics).toMatchObject([{ code: "step_gap" }]);
+  });
+});

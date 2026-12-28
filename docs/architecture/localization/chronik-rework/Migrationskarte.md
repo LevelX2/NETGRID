@@ -1219,9 +1219,16 @@ auswählbaren Crash-Everett-Karten bleibt privat. Der nicht verwendete
 Die native Ressourcenkontrollprobe unterscheidet den Abwurf einer alten
 von einer gerade gezogenen Karte und prüft beide privaten Auswahlgrößen,
 öffentliche Ergebnisse und Replay.
-- **09a.6b.2c.2.1 offen** · Die offene Ersatzwahl über die vorhandenen
-Chronikabläufe an ihre konkrete Antwort binden. Keine private Anzahl
-als Bindung verwenden.
+- **09a.6b.2c.2.1a** · Die bestehenden Chronikabläufe erhalten die
+Belegarten `drawReplacementOpened` und `drawReplacementResolved`.
+Die Engine bindet die tatsächliche Wahl an ihren öffentlichen Ursprung
+und die Quelle. Private Anzahlen und Auswahlkennungen bleiben außen vor.
+Shared-Proben prüfen Wiederholung, falsche Bindungen und Verlaufslücken.
+Sechs native Wege prüfen beide Seiten und Replay. Der gemeinsame
+Choice-Erzeuger erhält den Wechsel von Creditfragen und Ersatzwahl.
+- **09a.6b.2c.2.1b offen** · Die Anzeigenprojektion und die gemeinsame
+Ersatzdarstellung an die geprüfte Ablaufbindung anschließen und lokale
+Doppelungen ablösen.
 - **09a.6c offen** · Getrennte Folgeaktionen bei Ressourcenkontrolle,
 Installation, Wartung und verschachtelten Ziehungen auf Doppelungen oder
 fehlende Ergebnisse prüfen.

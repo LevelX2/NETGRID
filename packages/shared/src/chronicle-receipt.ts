@@ -21,7 +21,9 @@ export function chronicleReceiptSlot(
   if (
     kind === "creditGainOpened" ||
     kind === "creditGainResolved" ||
-    kind === "withdrawalOpened"
+    kind === "withdrawalOpened" ||
+    kind === "drawReplacementOpened" ||
+    kind === "drawReplacementResolved"
   )
     return kind;
   return;
@@ -51,6 +53,16 @@ export function chronicleReceiptBinding(
     )
       return;
     return "effect";
+  }
+  if (receipt.kind === "drawReplacementOpened" || receipt.kind === "drawReplacementResolved") {
+    const opening = receipt.kind === "drawReplacementOpened";
+    if (
+      owner !== "runner" ||
+      sourceDefinitionId !== payload.drawReplacementSourceDefinitionId ||
+      !isValidDrawReplacementReceipt(payload, receipt.kind) ||
+      (opening ? step !== 0 || status !== "open" : step !== 1 || status !== "completed")
+    ) return;
+    return JSON.stringify(["drawReplacement", sourceDefinitionId]);
   }
   if (
     receipt.kind === "withdrawalOpened" ||
@@ -92,6 +104,17 @@ export function chronicleReceiptBinding(
   )
     return;
   return JSON.stringify([facts.choiceId, facts.requestedCredits]);
+}
+
+/** Draw choice identities and candidate counts remain private. */
+export function isValidDrawReplacementReceipt(
+  payload: PublicEventPayload,
+  kind: "drawReplacementOpened" | "drawReplacementResolved",
+): boolean {
+  return isCardDefinitionId(payload.drawReplacementSourceDefinitionId) &&
+    (kind === "drawReplacementOpened"
+      ? payload.crashEverettChoiceOpened === true
+      : payload.crashEverettDisposition === "trash" || payload.crashEverettDisposition === "top");
 }
 
 /** A broken sequence must never turn a valid, independent receipt into an
