@@ -1,6 +1,9 @@
 # Finanzierte Vorhaben und Einbauzeitpunkt
 
-## Ergebnis der Prüfung
+[Projekt Meister](projekt-meister.md#b21-nach-der-modulprüfung) ·
+[Versuchsaufbau und Befehle](../../../scripts/meister-b21/README.md)
+
+## Ausgangsbefund vor der Finanzierungskorrektur
 
 Eine erfüllte Geldanforderung ist noch kein ausführbares Vorhaben.
 Entscheidend ist, welche Handlung beim nächsten relevanten Zeitpunkt
@@ -47,12 +50,9 @@ Ausgangszustand mit der Engine als einzelner Schritt samt Replay geprüft.
 
 In 013 wäre eine starre Untergrenze unnötig. In 051 und 072 fehlten vor
 dem Zugende je zwei reguläre Credits für die zuvor finanzierte Aktivierung.
-Die Geldalternative hielt den Betrag verfügbar. Das belegt einen
-Zahlungsunterschied. Es bleibt offen, ob die bisherige Gefahr fortbestand,
-welche anderen Abwehrmittel wirksam waren und wie der Runner reagiert
-hätte. Insbesondere gewann die Corp in 051 mit dem tatsächlich gewählten
-anderen Schutz. Für die Geldalternativen gibt es keine simulierten
-Endergebnisse.
+Diese erste Probe belegt den Zahlungsunterschied. Ob die ursprünglich
+teure Aktivierung noch nötig war, klärten erst die folgenden
+[Angriffslinien und freien Partien](#gemeinsame-finanzierungsprüfung-nach-b21).
 
 ### Gegenfall mit zwei Agenden
 
@@ -63,31 +63,11 @@ Credits und zwei Klicks. Beim Direkteinbau der finanzierten Agenda
 blieben nach der gemeinsam berechneten Aktivierung 13 oder 15 Credits.
 Beim Grundgeld blieben je nach anschließend eingebauter Agenda 15
 oder 2. Beim vorgeschalteten ICE waren es 14 oder 0. Nur der Direkteinbau
-bewahrte den betreffenden Einbau in beiden Enden. Es handelt sich
-um historische Vorschauwerte. Der neue Versuch gilt nur am letzten
-Klick und lässt diesen Mehrfachvergleich bewusst offen.
+bewahrte den betreffenden Einbau in beiden Enden. Diese Vorschauwerte
+sind von den tatsächlich gespielten Wegen zu unterscheiden. Der Versuch
+mit 045/39 prüfte die Wahl am letzten Klick.
 
-## Vorschlag für die gemeinsame Planung
-
-1. Score oder Defense bezeichnet den aktuellen Empfänger, das Fort, den
-   Zweck und die Frist. Die Planinstanz allein genügt beim Ortswechsel
-   nicht. Einen überholten Bedarf nach neuer Information neu ermitteln.
-2. Für jede erreichbare Fortsetzung dieselbe aktuelle Engine-Auskunft
-   verwenden. Zahlung, belegte Einnahme, verbleibende Klicks und
-   konkurrierende Zwecke einmal gemeinsam ansetzen. Gebundene Mittel
-   nur beim passenden Empfänger anrechnen. Bei mehreren HQ-Agenden
-   getrennt rechnen und ausschließende Möglichkeiten niemals addieren.
-3. Je Vorhaben zwischen erledigt, weiter erreichbar, bis zur Frist
-   wieder finanzierbar, verdrängt und ungeklärt unterscheiden. Die
-   Spanne aller geprüften Enden erhalten. Ein teurer Zwischenschritt
-   kann bei sicherer Wiederauffüllung sinnvoll sein.
-4. Bei einer offenen Zahlung oder Gegnerreaktion keine sichere
-   Fortsetzung unterstellen. Unmittelbarer Sieg und verpflichtende
-   Verlustabwehr behalten Vorrang. Vergangene Ausgaben geben keinen
-   Bonus. Erst bei gleichem Ergebnis und Risiko die belastbarere
-   Fortsetzung im freien Vergleich erproben.
-
-### Gemeinsame Finanzierungsprüfung nach B2.1
+## Gemeinsame Finanzierungsprüfung nach B2.1
 
 Auf `02da4c9b933` haben beide Bots alle drei ursprünglichen Partien mit
 identischer Befehlsfolge wiederholt. Bei einmaligem Grundgeld anstelle
@@ -224,13 +204,21 @@ an Index 159 waren Eingabe und bisheriger Verlauf gleich. Oldboy legte
 einen Marker auf `c19`, H nahm Grundgeld. Der Beitrag dieser einen Wahl
 zum Endergebnis ist offen.
 
-**Nächste sinnvolle Gegenprobe.** An 15/159 genau diese Wahl tauschen
-und danach frei weiterspielen. Remote Lab Deflection und Hidden Node
-Control blieben auf den ersten zehn Starts je Liste mit beiden Bots
-sieglos. Hidden Node Control verlor auch alle vier neuen Paare.
-Vor weiteren Anpassungen sollten gemeinsame Engpässe und Deckpassung
-untersucht werden. Die Deckstichproben sind klein und verwenden einen
-festen Runner.
+In den zehn Paaren mit unterschiedlicher Befehlsfolge nahm H beim
+ersten Unterschied achtmal Grundgeld (04, 07, 13, 15, 20, 23, 25, 29),
+Oldboy einmal (12). In 28 nahm keiner von beiden Grundgeld. In 25/79
+stand wie in 15/159 Entwickeln gegen Grundgeld. Beide verloren 2 zu 7.
+Die Zählung betrifft ausschließlich den ersten Unterschied je Paar.
+Sie misst weder die Häufigkeit aller Geldzüge noch deren Qualität.
+
+Zur Nachprüfung in `Fenster/meister-fenster-*-{standard,maestro}.json`
+je Paar den ersten abweichenden Index in `game.audit.steps` ermitteln.
+In `game.audit.windows` für diesen Index die gleiche Eingabe
+(`executed.input`) bestätigen und `executed.type` vergleichen.
+
+Remote Lab Deflection und Hidden Node Control blieben in B2.1 auf je
+zehn Starts mit beiden Bots sieglos. Hidden Node Control verlor auch alle
+vier neuen Paare. Die kleinen Stichproben verwenden einen festen Runner.
 
 Die privaten Protokolle stehen unter
 `docs/Berichte/Projekt-Meister/B2.1/` im Messworktree. Die lokale

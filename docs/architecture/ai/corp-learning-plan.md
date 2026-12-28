@@ -1,29 +1,16 @@
-# Lernende Corporation – Entscheidungen und nächste Schritte
+# Lernende Corporation – Fortwahl, Vergleichsverfahren und Trainingskriterien
 
-Stand 22.12.2026 · Phase 1 ausgewertet · Schritt 2 im Simulator erprobt
+Versuchsstand 22.12.2026 · [Aktuelle Projektplanung in Meister](projekt-meister.md#phase-e--lernen)
 
-**Ziel ist eine gemeinsame Wahl zwischen ausführbaren Plänen.** Die
-[zehn Planmodule](corp-linear-evaluation.md) liefern dafür unterschiedliche
-Ziele, Orte, Zahlungswege und Fortsetzungen. Sie prüfen Kosten, Termine und
-Pflichten. Ob etwa der nächste Credit, ein geschütztes Fort oder ein
-Agendaeinbau wichtiger ist, entscheidet bei freier Wahl die Meta-Ebene anhand
-der voraussichtlichen Folgen. Ein gemeinsamer erster Klick kann mehreren
-Plänen dienen. Deshalb muss der Planer bis zur Ausführung wissen, welchem
-Ziel der Klick dient.
+Diese Seite dokumentiert den Fortwahl-Piloten und die Voraussetzungen
+für einen späteren Lernversuch. Eine Bewertung braucht unterscheidbare,
+ausführbare Pläne und die zur Entscheidung verfügbaren Informationen.
+Ein gemeinsamer erster Klick kann mehreren Plänen dienen. Deshalb muss
+der Zweck bis zur Ausführung erkennbar bleiben.
 
-Zuerst soll eine nachvollziehbare lineare Bewertung diesen Vergleich über
-ganze Partien tragen. Ein späteres Netz kann dieselbe Schnittstelle nutzen.
-Es erhält nur das zum Entscheidungszeitpunkt verfügbare Wissen. Die Bewertung
-darf weder eine fehlende Alternative erfinden noch eine Pflicht aufheben.
-Die 80 Geldzüge helfen uns, solche Grenzen zu finden. Ob die neue Wahl
-besser spielt, prüfen wir mit frischen Starts. Die reguläre KI bleibt aktiv.
-Das Haupttraining bleibt zurückgestellt.
-
-| Entscheidung | Nächster Nachweis |
-| --- | --- |
-| Was steht jetzt an? | Der [Vergleich von F&E-Schutz und Wertung](corp-decision-diagnostics.md#forschung-und-entwicklung-gegen-einen-sieg-im-folgezug) berücksichtigt finanzierbares ICE, das wartende Fort und einen möglichen eigenen Sieg im Folgezug. Als Nächstes an frischen Entwicklungsstellungen prüfen, wann der Runner sein Ziel wechselt oder durch einen zweiten Run neue Karten sieht. Bei teurem ICE den Geldklick vor der Aktivierung mit der weiteren Entwicklung vergleichen. Der unabhängige Testsatz bleibt geschlossen. |
-| Wann lohnt sich Training? | Wenn ein [neuer Pilotversuch](#3-einen-neuen-pilotversuch-vorbereiten) genügend tatsächlich bewertbare Vergleiche mit Gewinnen und Verlusten liefert. |
-| Wann lohnt sich der Einsatz? | Wenn der Zusatz in [freien Partien](#5-spielstärke-unabhängig-prüfen) sowohl die deterministische Versuchsreferenz als auch die reguläre Corp auf neuen Deckfamilien überzeugend schlägt. |
+Ein [weiterer Pilot](#3-einen-neuen-pilotversuch-vorbereiten) setzt
+genügend bewertbare Vergleiche voraus. Der [unabhängige Spielstärkenachweis](#5-spielstärke-unabhängig-prüfen)
+bleibt vom Training getrennt. Der unabhängige Prüfsatz bleibt geschlossen.
 
 ## Was bereits funktioniert
 
@@ -152,11 +139,12 @@ Das ist eine Aussage über die Auswahl der Beispiele. Es folgt daraus keine
 Obergrenze für die Spielstärke eines Modells, das während einer Partie
 mehrfach frei eingreifen kann.
 
-## Arbeitsplan
+## Versuchsaufbau und Nachweise
 
-Ab Phase 2 sind die noch offenen Schritte Vorschläge. Die bestehenden G2-Grenzen werden
-ausdrücklich als solche genannt. Neue Auswahlregeln benötigen eine eigene
-Serienkennung, bevor die erste Partie beginnt.
+Die Abschnitte 1 und 2 dokumentieren die frühen Versuche. Ab Abschnitt 3
+folgen Bedingungen für eine mögliche spätere Studie. Die G2-Grenzen gelten
+für den genannten Versuch. Neue Auswahlregeln benötigen eine eigene
+Serienkennung.
 
 ### 1. Die verlorenen Wahlmöglichkeiten lokalisieren
 
@@ -291,7 +279,7 @@ bereits über der Sättigungsgrenze. Das zusätzliche inaktive ICE änderte
 das gemessene Risiko nicht. Der Befehlswechsel belegt die Wirkung der
 Gleichstandsregel. Welche Wahl die Partie verbessert, bleibt offen.
 
-**Nächste fachliche Entscheidungen**
+**Befunde zur Suche und Bewertung im Simulator**
 
 1. Die bisherige Suchreihenfolge beibehalten. Im [synthetischen Vergleich](../../../packages/ai/src/plans/corp-search-order-experiment.test.ts)
    erreichten die Abschlussvarianten bei 24 Projektionen im Belastungsfall
@@ -399,13 +387,10 @@ zusammengefasste Endstellung. 151 der 685 unvollständigen Aufrufe enthielten
 mindestens zwei vollständige Angebote. Deshalb zuerst erfassen, welche
 Folgen der Vergleich tatsächlich unterscheiden kann.
 
-Für den Simulator die [Schritte des Entwurfs](corp-linear-evaluation.md#empfohlene-reihenfolge)
-einzeln prüfen. Das erste Ziel sind mehrere ausführbare Wege bei gleicher
-Pflichtlage, auch für verschiedene Verwendungen desselben Geldklicks.
-Anschließend den gemeinsamen Zeithorizont und die
-[lineare Bewertung](corp-linear-evaluation.md#entwurf-der-linearen-bewertung)
-getrennt variieren. Die bisherigen G2-Regeln bleiben die Referenz für
-die historische Serie. Ein anderer Bewerter braucht eine eigene Kennung.
+Der [Entwurf der linearen Bewertung](corp-linear-evaluation.md#entwurf-der-linearen-bewertung)
+setzt mehrere ausführbare Wege bei gleicher Pflichtlage voraus. Die
+bisherigen G2-Regeln bleiben die Referenz für die historische Serie.
+Ein anderer Bewerter braucht eine eigene Kennung.
 
 Mit [getrennten Geldaufträgen](corp-decision-diagnostics.md#ein-geldklick-für-mehrere-zwecke)
 lässt sich der erste Teil von Schritt 2 isoliert erproben. Neue Angebote,
@@ -624,9 +609,6 @@ ursprüngliche Basis festgelegt. Bei einem Dot-Auftrag gilt die
 Ausgangsstand und spätestens alle fünf abgeschlossenen Starts. Der
 unabhängige Prüfsatz bleibt privat.
 
-Für spätere Umsetzung gelten die [KI-Paketregeln](../../../packages/ai/AGENTS.md)
-und das [Test-Runbook](../../runbooks/testing.md). Zuerst die betroffenen
-nativen Fälle und die Versuchslogik prüfen, bei geänderter gemeinsamer
-Schnittstelle zusätzlich die KI-Typprüfung und `corepack pnpm check:ai`.
-Am breiten Integrationspunkt `corepack pnpm test:ai:shards` einplanen.
-Die produktive KI, das Training und eine Übernahme sind getrennte Entscheidungen.
+Für spätere Umsetzung gelten die [Paketregeln](../../../packages/ai/AGENTS.md)
+und das [Test-Runbook](../../runbooks/testing.md). Training, Einsatz im
+Spiel und Integration sind getrennte Entscheidungen.

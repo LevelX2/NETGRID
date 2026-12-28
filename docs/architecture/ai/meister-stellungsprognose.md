@@ -1,10 +1,10 @@
 # Meister · Stellungsprognose aus Sicht der Corp
 
-[Meister, Phase E](projekt-meister.md#stellungsprognose-ohne-eingriff) ·
+[Projekt Meister](projekt-meister.md#phase-e--lernen) ·
 [Lernplan 3a](learned-evaluation.md#3a-optionale-stellungsbewertung) ·
 [First Blood](../deck-library/first-blood-fb-03.md#was-aus-der-liste-hervorgeht)
 
-## Vorabplan für E5 bis E7
+## Vorab festgelegtes Messverfahren für E5 bis E7
 
 **Messfrage.** Wie viel besser lässt sich bei unveränderter Spielweise
 der Sieger vor einer freien Corp-Wahl vorhersagen, wenn das Modell mehr

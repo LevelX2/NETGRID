@@ -436,7 +436,7 @@ private Corp-Informationen. Sie bleiben außerhalb von Spieleransichten,
 
 ### Mehrere Partien auswerten
 
-Für [Meister B1](projekt-meister.md#b1--entscheidungsbericht-über-mehrere-partien)
+Für den Serienbericht B1 von [Meister](projekt-meister.md#was-bisher-erreicht-wurde)
 die Verzeichnisse vollständiger Berichte aus `--standard` und `--maestro`
 übergeben. Das Beispiel verwendet die Pfade zweier Paare.
 
@@ -483,7 +483,7 @@ und ein ungeklärter anderer Weg können in derselben Entscheidung liegen.
   Schutzbedarf allein beweisen keine Verdrängung. Den Einzelfall anhand
   derselben Bindungen nachprüfen und bis dahin als offen führen.
 
-Bei [B2](projekt-meister.md#b2--oldboy-und-maestro-h-vergleichen)
+Bei [B2](projekt-meister.md#befund-der-80-starts)
 bindet `mainDecisionMs` jede Zeit an den Aktionsindex des bestätigten
 Corp-Hauptfensters. Gemessen wird im Kontrolllauf ab bereitgestellter
 Eingabe bis zur Auswahl einschließlich Grundbeobachtung und Vorschau.

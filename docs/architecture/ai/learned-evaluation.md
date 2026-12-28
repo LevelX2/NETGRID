@@ -4,10 +4,11 @@ Stand 19.12.2026 · Fortwahl-Pilot abgeschlossen · Kein Modell im regulären Sp
 
 ## Einstieg für die Fortsetzung
 
-Der [aktuelle Arbeitsplan](corp-learning-plan.md) beginnt mit den Stellen,
-an denen ein sinnvoller Plan verloren geht oder die Bewertung aussetzt.
-Die [Prüfung der zehn Module](corp-linear-evaluation.md) trennt die heutige
-Entscheidung vom vorgeschlagenen linearen Vergleich ganzer Wege.
+Die aktuelle Projektplanung steht in [Meister](projekt-meister.md#phase-e--lernen).
+Diese Seite dokumentiert die Lernversuche. Die [Versuchsgrundlagen](corp-learning-plan.md)
+und die [Architekturprüfung](corp-linear-evaluation.md) beziehen sich
+auf die jeweils genannten früheren Spielstände.
+
 Der [Fortwahl-Pilot DOT-001](https://github.com/LevelX2/NETGRID/blob/29455f3f2675ffaa8a44415cfbc9204a7c5a26a8/docs/runbooks/corp-g2-fortwahl-results.md)
 lieferte bei 75 von 80 neuen Starts mindestens einen gültigen Vergleich.
 In sieben Fällen wechselte der Sieger. Die Mindestzahl von acht für
@@ -4464,9 +4465,9 @@ aus Runner-Sicht neu entworfen werden.
 
 ## Übergabe und Ablage
 
-Für einen neuen Chat führt der [Einstieg](#einstieg-für-die-fortsetzung)
-zum letzten abgeschlossenen Versuch. Die lokale Kurzfassung liegt im
-Hauptcheckout unter `data/local/learned-evaluation/Stand.md`. Die
+Der [Einstieg](#einstieg-für-die-fortsetzung) ordnet die Lernversuche ein.
+Die lokale Kurzfassung des damaligen Stands liegt im Hauptcheckout
+unter `data/local/learned-evaluation/Stand.md`. Die
 [Reproduktion](../../runbooks/corp-paired-training.md#reproduktion)
 benennt die gebundenen Quellstände und die Trennung von V1 und V2.
 

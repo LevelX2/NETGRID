@@ -29,11 +29,11 @@ ergänzen fünf englische Leitfäden.
 ## Aktive Projekte
 
 - [First Blood – Strategische Deckanalyse](architecture/deck-library/projekt-first-blood-phase-2.md)
-  führt die offenen Untersuchungen zur Entscheidungsqualität der KI.
+  beschreibt Fähigkeiten, Partner und Engpässe der eigenen Deckliste.
 - [Chronik-Rework](architecture/localization/chronik-rework/Projektblatt.md)
   beschreibt die geplante gemeinsame Darstellung für Live-Spiel und Replay.
-- [Projekt Meister – Bessere Entscheidungen für die Corp-KI](architecture/ai/projekt-meister.md)
-  legt die Schritte und Abnahmekriterien für Diagnose, Planwahl und Spielstärkenvergleich fest.
+- [Projekt Meister – Wie die Corporation ihre Züge plant](architecture/ai/projekt-meister.md)
+  bündelt die Befunde zu Oldboy Bot und Maestro Bot H sowie die Fragen zur weiteren Planung.
 
 ## Bereiche
 

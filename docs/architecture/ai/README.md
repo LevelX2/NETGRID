@@ -1,6 +1,6 @@
 # AI-Architektur
 
-Stand: 2026-12-13
+Stand 28.12.2026
 
 Diese Karte führt vom aktuellen Entscheidungspfad und Planowner zu Code und
 maßgeblichem Vertrag. Implementierungsprozesse und historische Reviewstände
@@ -20,6 +20,7 @@ Für Spieler erklärt [How the AI makes decisions](../../wiki/How-the-AI-makes-d
 | Wann genügt ein ICE für einen Agendaweg; wie wird HQ-Risiko verglichen?        | [Corp-Agenda-Risikoprojektion](corp-agenda-risk-projection.md): Engine-Fakten, Defense-Bewertung, finanzierte Scorewege und vorsorgliche Sicherung vor vollständiger Scorefinanzierung |
 | Wo entstehen hohe KI-Laufzeiten; welche Optimierungen sind belegt?             | [Laufzeit und Optimierungsansätze](corp-agenda-risk-projection.md#laufzeit-und-optimierungsansätze): Input, Trace-Doppelarbeit, Engine-Faktenframe, Registryabfragen und UI-Pacing     |
 | Wann bleibt ein Zugcommitment bestehen, wann wird neu geplant?                 | [Revalidierung](turn-campaign-planner.md#8-revalidierung-und-neuplanung)                                                                                                               |
+| Was können die Corp-Bots und welche strategischen Fragen sind offen? | [Projekt Meister](projekt-meister.md) · Stand, Befunde und Prüfauftrag für die nächste Entscheidung |
 | Was lässt sich aus beobachteten Karten und ausgelassenen Angriffen ableiten? | [Projekt Enemy](projekt-enemy.md) · Erster Plan für beide Seiten und Abgrenzung zu First Blood und Meister |
 | Welche Fachentscheidung gehört zu welchem Owner?                               | [Runner-](runner-plan-contracts.md) und [Corp-Planverträge](corp-plan-contracts.md), Codekarte unten                                                                                   |
 | Welche Fähigkeiten sind offen oder nur begrenzt abgenommen?                    | [Implementierungsgrenzen](planning-architecture.md#2-implementierungsstand-und-offene-grenzen), [Capability-Review](hidden-node-capability-review.md)                                  |
@@ -289,11 +290,9 @@ fachliche Idee steht ausdrücklich als offen in den Ownerverträgen.
   mit der automatischen Deckanalyse. Der [gepaarte Versuch](../../runbooks/corp-paired-training.md)
   ist einschließlich [Prüfung V2](../../runbooks/corp-paired-evaluation-v2-results.md)
   abgeschlossen. Die Modelle bleiben auf den Simulator beschränkt.
-  Der [Arbeitsplan nach dem Fortwahl-Piloten](corp-learning-plan.md)
-  trennt fehlende Planangebote, unvollständige Vorschauen und die
-  unabhängige Prüfung der Spielstärke.
-  Die [Prüfung der zehn Module](corp-linear-evaluation.md) erklärt die
-  aktuelle Vorauswahl und schlägt eine lineare Bewertung der Folgen vor.
+  Die [Versuchsgrundlagen](corp-learning-plan.md) und die
+  [frühere Architekturprüfung](corp-linear-evaluation.md) beschreiben
+  Messverfahren und Grenzen. Die weitere Planung führt [Meister](projekt-meister.md).
 - [R&D-Zugriffsgedächtnis](rnd-access-memory.md): geordnete side-sichere Erinnerung.
 - [Simulations- und Evidenzmatrix](simulation-test-matrix.md): passende Nachweise.
 - [Arbeitsboard](../../activities/README.md): aktueller Umsetzungsauftrag.
