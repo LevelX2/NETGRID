@@ -196,6 +196,50 @@ for (const maestro of [false, true]) {
       expect(last.after.winner).toBe("corp");
     },
   );
+  it.each([
+    { win: false, credits: 3, remove: false },
+    { win: false, credits: 4, remove: true },
+    { win: true, credits: 3, remove: true },
+  ])(bot + " checks the payment deadline before deferring completion ($credits, win=$win)",
+    ({ win, credits, remove }) => {
+      const start = board({
+        clicks: 0, progress: 4, pairs: 2, win, credits, counters: 0, cards: 12,
+      });
+      start.activeObligationDebtCount = 1;
+      const first = step(start, maestro);
+      expect(first.input.corpVirusRemovalQuotes?.some(
+        (quote) => quote.effect.kind === "score" && quote.effect.wins === win,
+      )).toBe(true);
+      if (!remove) {
+        expect(first.plan.selectedPlan?.moduleId).toBe("corp.complete_turn");
+        expect(first.action.source).toBe("game_rule");
+        expect(first.after.activeSide).toBe("runner");
+        expect(first.after.corp.credits).toBe(2);
+        return;
+      }
+      expect(first.plan.selectedPlan?.moduleId).toBe("corp.respond_to_virus_pressure");
+      expect(first.after.serverAgendaCostCountersByServer?.r1).toBe(1);
+      const scored = step(first.after, maestro);
+      expect(scored.plan.selectedPlan?.moduleId).toBe("corp.score_agenda");
+      if (win) {
+        expect(scored.after.winner).toBe("corp");
+      } else {
+        const end = step(scored.after, maestro);
+        expect(end.after.corp.credits).toBe(0);
+        expect(end.after.activeSide).toBe("runner");
+        expect(end.after.winner).toBeNull();
+      }
+    },
+  );
+  it(bot + " keeps the payment when a draw rescue would lose at settlement", () => {
+    const start = board({ clicks: 0 });
+    start.activeObligationDebtCount = 1;
+    const end = step(start, maestro);
+    expect(end.input.corpVirusRemovalQuotes?.some((q) => q.effect.kind === "draw")).toBe(true);
+    expect(end.plan.selectedPlan?.moduleId).toBe("corp.complete_turn");
+    expect(end.after.corp.credits).toBe(2);
+    expect(end.after.activeSide).toBe("runner");
+  });
   it(bot + " wins before a competing last-click funding need", () => {
     const first = step(board({ win: true, credits: 2 }), maestro);
     expect(first.input.corpVirusRemovalQuotes).toEqual([

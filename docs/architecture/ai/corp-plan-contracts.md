@@ -5988,6 +5988,15 @@ gilt die aktuelle Eingabe. `drawRoute` bezeichnet den vollständigen
 Rettungsweg. `removesMandatoryDrawShortfall` gilt erst für die Aktion,
 die das Defizit unmittelbar beseitigt.
 
+Vor der Freigabe einer bezahlten Einzelentfernung prüft das Virusmodul die
+frei verfügbaren Credits gegen die fällige Pflichtzahlung. Verschärft der
+Preis die Unterdeckung, bleibt die Entfernung mit dem Grund
+`virus_removal_spends_mandatory_payment` ausgeschlossen. Sie darf den
+regulären Zugabschluss nicht verdrängen. Eine Ausnahme gilt für den
+belegten sofortigen Sieg vor Fälligkeit. Die Zugplanung bindet den Nachweis
+an denselben Plan, dieselbe Aktion und dieselbe Zustandsversion. Der
+Prioritätsrang allein genügt dafür nicht.
+
 Für einen Fort-Zähler muss die Entfernung genau eine neue Wertung
 in diesem Fort eröffnen. Die Engine prüft deren tatsächlichen Ausgang.
 [Die Wertungsplanung](../../../packages/ai/src/corp/score/score-after-removal.ts)
@@ -9346,6 +9355,10 @@ diese Disposition nicht.
 Bei einem nichtleeren Fort wird der Kauf bis zur ausgeschöpften normalen
 Klickkapazität zurückgestellt. Defense vergleicht dann den nativen, sofortigen
 Beginn des nächsten Runnerzugs nach normalem Zugabschluss und nach Kauf.
+Die Zugplanung prüft zuerst die Finanzierbarkeit des Kaufs. Als Endguthaben
+übernimmt sie anschließend den vollständigen Engine-Wert des konkreten
+Kaufwegs einschließlich fälliger Zahlungen. Dieser Nachweis gilt nur für den
+aktuellen Einstieg und trägt kein Zertifikat des regulären Zugendes.
 Die gebundene ICE-Reihenfolge, der Schutzgegenstand, die aktuelle Runner-
 Ausrüstung, das bezahlte Budget und freie bzw. eingeschränkte Credits bleiben
 Teil der Prüfung. Höchstens eine zusätzlich zu rezzende ICE-Schicht wird

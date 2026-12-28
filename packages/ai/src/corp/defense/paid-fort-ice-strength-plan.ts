@@ -11,7 +11,7 @@ import {
   assessKnownRezzedIcePath,
   runnerRunPathCreditBudgetWithVisiblePools,
 } from "../../visible-run-analysis";
-import { readCorpActionRiskProjection } from "./corp-action-risk-projection";
+import { projectedNextRunnerWindow } from "./corp-action-risk-projection";
 import type { CorpCentralDefenseAllocation } from "./corp-central-defense-allocation";
 import { corpSpendConsumesKnownCentralRezReserve } from "./corp-defense-domain-signals";
 import { corpCardRoutePreservesScoreReserve } from "./defense-discovery-support";
@@ -194,20 +194,6 @@ export function assessPaidFortIceStrength(
       evidenceCode,
     },
   };
-}
-
-function projectedNextRunnerWindow(
-  input: AiDecisionInput,
-  action: LegalAction,
-) {
-  if (!action.payload?.corpActionRiskProjectionJson) return undefined;
-  const quote = readCorpActionRiskProjection(input, action);
-  const view = quote.complete ? quote.projectedView : undefined;
-  return view?.activeSide === "runner" &&
-    view.turnSerial === (input.playerView.turnSerial ?? 0) + 1 &&
-    view.timingPoint === "runner_action.main"
-    ? view
-    : undefined;
 }
 
 type Fort = AiDecisionInput["playerView"]["servers"][number];

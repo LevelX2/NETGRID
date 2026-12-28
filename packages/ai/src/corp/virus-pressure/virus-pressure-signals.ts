@@ -1,3 +1,8 @@
+import {
+  corpGeneralCredits,
+  currentCorpCreditObligation,
+  preservesGeneralCreditPayment,
+} from "../../plans/corp-credit-obligation";
 import { scoreOpenedByRemoval } from "../score/score-after-removal";
 import { findVisibleCorpServerCard } from "../../runtime/visible-card-lookup";
 import { isBoundSingleVirusRemoval } from "../../actions/corp-virus-hand-mode-facts";
@@ -8,6 +13,8 @@ import { createCorpPurgeImpactEvaluator } from "./corp-purge-impact";
 
 export function virusPressureReason(signal: CorpVirusPressureSignal) {
   if (!signal.virusCounters) return "no_counters";
+  if (signal.evidenceCode === "virus_removal_spends_mandatory_payment")
+    return signal.evidenceCode;
   if (!signal.purgeUseful) return "no_purge_benefit";
   if (signal.opensScore) return "opens_agenda_score";
   if (signal.fundingNeedId) return "fund_draw_rescue";
@@ -76,6 +83,14 @@ export function buildCorpVirusPressureSignals(
           proof?.effect.kind === "score"
             ? scoreOpenedByRemoval(input, action, proof)
             : undefined;
+        // A paid removal spends only general credits. Reject it before
+        // deferring completion, unless its bound score wins before settlement.
+        const due = currentCorpCreditObligation(input);
+        const general = corpGeneralCredits(input.playerView.own);
+        const spendsPayment =
+          due !== undefined &&
+          !opensScore?.wins &&
+          !preservesGeneralCreditPayment(general, general - cost, due);
         const value = drawRescue
           ? 16000
           : opensScore
@@ -94,11 +109,11 @@ export function buildCorpVirusPressureSignals(
             stateVersion,
             actionCost: 0,
             virusCounters: 1,
-            impactValue: value,
-            critical: drawRescue,
-            purgeUseful: value > 0,
-            ...(opensScore ? { opensScore } : {}),
-            ...(drawRescue
+            impactValue: spendsPayment ? 0 : value,
+            critical: !spendsPayment && drawRescue,
+            purgeUseful: !spendsPayment && value > 0,
+            ...(opensScore && !spendsPayment ? { opensScore } : {}),
+            ...(!spendsPayment && drawRescue
               ? {
                   drawRoute: proof,
                   ...(proof.removals === 1
@@ -106,13 +121,15 @@ export function buildCorpVirusPressureSignals(
                     : {}),
                 }
               : {}),
-            evidenceCode: opensScore
-              ? "virus_removal_opens_score"
-              : drawRescue
-                ? proof.removals === 1
-                  ? "purge_removes_mandatory_draw_shortfall"
-                  : "virus_removal_sequence"
-                : "one_public_virus_counter_removal",
+            evidenceCode: spendsPayment
+              ? "virus_removal_spends_mandatory_payment"
+              : opensScore
+                ? "virus_removal_opens_score"
+                : drawRescue
+                  ? proof.removals === 1
+                    ? "purge_removes_mandatory_draw_shortfall"
+                    : "virus_removal_sequence"
+                  : "one_public_virus_counter_removal",
           },
         ];
       }

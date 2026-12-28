@@ -1013,7 +1013,13 @@ function contributeCorpActionDispositionForCandidate(
     add(
       candidate.actionId,
       "corp.respond_to_virus_pressure",
-      "corp_virus_purge_has_no_visible_strategic_pressure",
+      domain.virusPressure.some(
+        (signal) =>
+          signal.actionId === candidate.actionId &&
+          signal.evidenceCode === "virus_removal_spends_mandatory_payment",
+      )
+        ? "virus_removal_spends_mandatory_payment"
+        : "corp_virus_purge_has_no_visible_strategic_pressure",
     );
     return;
   }

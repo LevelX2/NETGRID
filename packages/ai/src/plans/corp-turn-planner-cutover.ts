@@ -169,6 +169,7 @@ function requireCorpCompletionCertificate(
     .filter((entry) => entry.classification !== "explicitly_nonproductive")
     .map((entry) => entry.actionId);
   const certificate = certifyCurrentTurnCompletion({
+    ...(params.actionSet ? { actionSet: params.actionSet } : {}),
     input: params.input,
     rulesContext: params.rulesContext,
     turnKey,
@@ -1271,6 +1272,9 @@ function cutoverDebug(
 ): AiTurnPlanningDebug {
   const phase = commitment.phases[commitment.cursor.phaseIndex]!;
   const node = phase.nodes[commitment.cursor.nodeIndex]!;
+  const sourceLine = commitment.sourcePlanId === source.selectedLine.lineId
+    ? source.selectedLine
+    : source.consideredLines?.find((line) => line.lineId === commitment.sourcePlanId);
   const scoreDevelopment = source.selectedLine.scoreDevelopment;
   const boundScoreDevelopment =
     commitment.sourcePlanId === source.selectedLine.lineId &&
@@ -1294,7 +1298,9 @@ function cutoverDebug(
         commitment.status === "awaiting_observation" ||
         commitment.phases.at(-1)?.transition.kind === "observation_boundary"
           ? "observation_boundary"
-          : "bounded_search_horizon",
+          : commitment.phases.at(-1)?.transition.kind === "turn_end"
+            ? "projected_turn_end"
+            : sourceLine?.stopReason ?? "projection_not_supported",
       projectedFrameKey: boundScoreDevelopment
         ? source.selectedLine.projectedFrameKey
         : commitment.lastValidatedStateIdentity.sideSafePlanningFingerprint,

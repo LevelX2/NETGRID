@@ -181,6 +181,31 @@ it.each(["hq-rezzed", "hq-unrezzed"] as const)(
   },
 );
 
+it.each([1, 2])(
+  "projects the native paid fort exit after settling %i due credits",
+  (due) => {
+    const state = prepareState("hq-rezzed");
+    state.corp.credits = 4;
+    state.activeObligationDebtCount = due;
+    const input = inputFor(state);
+    const decision = chooseCorpAction(input);
+    const action = input.legalActions.find((a) => a.actionId === decision.actionId)!;
+    expect(decision.reasonCode).toBe("plan_first.corp.defend_servers");
+    expect(action.type).toBe("end_turn");
+    expect(action.source).not.toBe("game_rule");
+    const after = apply(state, action);
+    expect(after.corp.credits).toBe(3 - due);
+    const debug = decision.decisionDebug!.planFirstDecision!.turnPlanning!;
+    const line = debug.consideredLines!.find((l) => l.lineId === debug.selectedLine.lineId);
+    expect(line?.projectedEndState).toMatchObject({
+      creditMinimum: after.corp.credits,
+      creditMaximum: after.corp.credits,
+    });
+    expect(line?.stopReason).toBe("projected_turn_end");
+    expect(debug.selectedLine.stopReason).toBe(line?.stopReason);
+  },
+);
+
 it("does not end early with credits and an unrezzed layer in the targeted fort", () => {
   const state = prepareState(true);
   state.corp.clicks = 2;

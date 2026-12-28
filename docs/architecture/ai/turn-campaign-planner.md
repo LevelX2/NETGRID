@@ -2145,6 +2145,12 @@ Planoption durch die jeweilige Zulassung.
 
 ### 7.5 Zugabschluss
 
+Das Zertifikat nutzt denselben semantischen Fingerabdruck der aktuellen
+Angebotsmenge wie die Zugplanung. Die Aufzählungsreihenfolge ist unerheblich.
+Die gewählte Aktion und die Zustandsversion bleiben separat gebunden.
+Die private Diagnose übernimmt den Endgrund der gewählten Linie und
+unterscheidet projiziertes Zugende, Beobachtungsgrenze und Suchlimit.
+
 Für hypothetische Suchknoten gibt es nur ein
 `ProjectedTurnStopEnvelope`. Es schätzt, ob und wie die Linie voraussichtlich
 an einem regelkonformen Zugabschluss ankommt.

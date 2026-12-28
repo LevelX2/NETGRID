@@ -1,3 +1,4 @@
+import { preservesGeneralCreditPayment } from "./corp-credit-obligation";
 import type { ScoreDevelopmentProjection } from "../corp/score/score-development-projection";
 import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
 import { exactImmediateHandDelta } from "../actions/action-candidate-facts";
@@ -52,6 +53,8 @@ export type TurnRemainderSearchOffer = {
   continuationScope?: "portfolio" | "same_root";
   boundaryAfter?: BoundaryActionAssessment;
   currentStepProjection?: BoundCurrentStepProjection;
+  /** Current native closure only. The purchase price alone is not the final delta. */
+  turnExitCredits?: number;
   scoreDevelopment?: ScoreDevelopmentProjection;
   /** Validated payment/protection liquidity reserve after this action, allowing funding progress. */
   creditObligationAfterAction?: number;
@@ -507,7 +510,7 @@ function applyOffer(params: {
   const currentStepProjection = params.offer.currentStepProjection;
   const score = params.offer.scoreDevelopment;
   if (
-    ((currentStepProjection || score) && params.prefix) ||
+    ((currentStepProjection || score || params.offer.turnExitCredits !== undefined) && params.prefix) ||
     !candidateCostsAreExact(candidate, currentStepProjection !== undefined)
   ) {
     return { ok: false, reasonCode: "candidate_cost_not_exact" };
@@ -631,9 +634,14 @@ function applyOffer(params: {
     ...(capacity.restrictedConsumes.length > 0
       ? { restrictedActionCapacityConsumes: capacity.restrictedConsumes }
       : {}),
-    creditDelta:
-      currentStepProjection?.encounterEntryCreditDelta ?? exactRange(creditDelta),
-    ...payment,
+    // Affordability above uses the price before settlement. Commit the
+    // observed final balance once, including due payments and pool expiry.
+    creditDelta: params.offer.turnExitCredits !== undefined
+      ? exactRange(params.offer.turnExitCredits - currentCredits)
+      : currentStepProjection?.encounterEntryCreditDelta ?? exactRange(creditDelta),
+    ...(params.offer.turnExitCredits !== undefined && frame.installRezOnlyCredits
+      ? { installRezCreditsSpent: frame.installRezOnlyCredits }
+      : payment),
     agendaPointDelta: exactRange(-agendaPointCost),
     handCountDelta: currentStepProjection?.randomBreakHandDelta ?? exactRange(handDelta),
     ...(currentStepProjection?.randomBreakHandDelta
@@ -905,8 +913,11 @@ export function candidatePreservesMandatoryCreditObligation(
   const after = currentCredits + exactCreditDelta(candidate, currentStepProjection, corpCreditGainDebt);
   return after >= Math.min(currentCredits, minimum) &&
     (!payment ||
-      after - (payment.restricted - payment.spent) >=
-        Math.min(currentCredits - payment.restricted, payment.due));
+      preservesGeneralCreditPayment(
+        currentCredits - payment.restricted,
+        after - (payment.restricted - payment.spent),
+        payment.due,
+      ));
 }
 
 /** Apply one certified prefix as a frame delta. Its suffix has no bindings
