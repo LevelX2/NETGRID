@@ -553,15 +553,20 @@
   opacity: 0.55;
   cursor: default;
 }
+@media (max-width: 80rem) {
+  .maintenanceTopbar {
+    justify-content: space-between;
+  }
+  .maintenanceTabs {
+    order: 3;
+    flex-basis: 100%;
+  }
+}
 @media (max-width: 700px) {
   .maintenanceTopbar {
     position: relative;
     gap: 12px;
     padding: 14px;
-  }
-  .maintenanceTabs {
-    order: 3;
-    flex-basis: 100%;
   }
   .maintenanceContent {
     padding: 18px 12px;
