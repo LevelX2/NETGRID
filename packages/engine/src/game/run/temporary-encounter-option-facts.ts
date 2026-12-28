@@ -145,7 +145,7 @@ export function temporaryEncounterOptionFacts(
     facts.temporaryEncounterHasAdditionalMechanics ||
     facts.temporaryEncounterSubroutineTypes.length === 0 ||
     (run.encounterTaxForFutureIce ?? 0) > 0 ||
-    (run.breakSubroutineAdditionalCost ?? 0) > 0 ||
+    (run.runBreakSubroutineCostModifiers?.length ?? 0) > 0 ||
     (run.nextEncounterFatalDamage ?? 0) > 0
   )
     return unmodeled("non_equivalent_or_conditional_encounter");

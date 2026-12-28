@@ -80,6 +80,7 @@ import {
   type ChronicleEntryCardReference,
   type ChronicleGroupKind,
 } from "./ChronicleEntry";
+import { breakCostReceiptProblem } from "./model/breaker-payment";
 import { publicChronicleCardDefinitionIds } from "./chronicle-public-card-ids";
 import { compactTurnStartIncomeEntries } from "./turn-start-income";
 import {
@@ -294,8 +295,9 @@ export function chronicleContextByEventId(
     chronicleEventProjectionPlan(events, options.translate, turns);
   return Object.fromEntries(
     events.map((event) => {
-      const card = eventCardDetail(event, detailsById);
-      const cardId = card?.catalogCardId ?? revealedEventCardId(event);
+      const invalid = breakCostReceiptProblem(event);
+      const card = invalid ? null : eventCardDetail(event, detailsById);
+      const cardId = invalid ? undefined : card?.catalogCardId ?? revealedEventCardId(event);
       const cardTitle =
         publicCardTitle(cardId ?? undefined, cardPresentationsById) ?? null;
       return [
@@ -705,14 +707,14 @@ function chronicleEntriesWithRunGroups(
         accessOutcomePlan.accessContextByOutcomeEventId[event.eventId] ?? null,
       translate,
     });
-    const eventItemSuppressed =
+    const eventItemSuppressed = !eventItem.diagnostic && (
       (listClaims?.ownsAction === true && eventItem.hasProjectedOutcome !== true) ||
       eventItem.coveredByEncounterTax ||
       settledExits.has(event) ||
       (runFundingSettled && event.publicPayload.prepaidRunActivationPaid !== true) ||
       shouldSuppressChronicleEventItem(event, projectionSuppressedEventIds, eventItem.hasProjectedOutcome) ||
-      accessOutcomePlan.suppressedAccessEventIds.has(event.eventId);
-    const effectItems = formatChronicleEffectItems(
+      accessOutcomePlan.suppressedAccessEventIds.has(event.eventId));
+    const effectItems = eventItem.diagnostic ? [] : formatChronicleEffectItems(
       event,
       side,
       contextByEventId[event.eventId]?.cardPresentationsById,
@@ -743,10 +745,10 @@ function chronicleEntriesWithRunGroups(
         badgeSeen = true;
       }
     }
-    const items = [...listItems, ...(reactionItem ? [reactionItem] : []),
+    const items = eventItem.diagnostic ? [eventItem] : [...listItems, ...(reactionItem ? [reactionItem] : []),
       ...(eventItemSuppressed ? effectItems : [eventItem, ...effectItems])];
     for (const item of items) {
-      const card = item.cardDefinitionId
+      const card = item.diagnostic ? null : item.cardDefinitionId
         ? (cardDetailsById[item.cardDefinitionId] ?? null)
         : eventCardDetail(event, cardDetailsById);
       const belongsToSystemSetup = chronicleItemBelongsToSystemSetup(item);

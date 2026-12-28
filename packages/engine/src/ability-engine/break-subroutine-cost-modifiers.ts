@@ -37,6 +37,7 @@ export type BreakSubroutineCostModifierQuote = {
   sourceDefinitionId: CardDefinition["id"];
   sourceTitle: string;
   amount: number;
+  runDuration?: true;
 };
 
 /** The first prevented index carries its own per-attempt price. Unlike a
@@ -77,6 +78,7 @@ export type BreakSubroutineCostQuote = {
   totalAdditionalCost: number;
   modifiers: BreakSubroutineCostModifierQuote[];
   abilityUseModifiers: BreakSubroutineCostModifierQuote[];
+  selectedModifiers: BreakSubroutineCostModifierQuote[];
   publicPayload: NonNullable<LegalAction["payload"]>;
 };
 
@@ -143,6 +145,7 @@ export function quoteBreakSubroutineCostModifiers(
   breakerId?: CardInstanceId,
   subroutineTypes: readonly SubroutineType[] = [],
   subroutineIndexes: readonly number[] = [],
+  includeRunDuration = true,
 ): BreakSubroutineCostQuote {
   const safeSubroutineCount = Math.max(1, Math.floor(subroutineCount));
   const iceDefinition = cardDefinitionForInstance(state, iceId);
@@ -211,6 +214,30 @@ export function quoteBreakSubroutineCostModifiers(
     }
   }
   const run = state.run;
+  if (
+    includeRunDuration &&
+    run &&
+    (run.encounteredIceId === iceId ||
+      run.attackedServerId === corpServerIdForInstalledCard(state, iceId))
+  ) {
+    for (const modifier of run.runBreakSubroutineCostModifiers ?? []) {
+      const source = cardDefinitionForInstance(
+        state,
+        modifier.sourceCardInstanceId,
+      );
+      if (
+        source.id !== modifier.sourceDefinitionId ||
+        !Number.isSafeInteger(modifier.amount) ||
+        modifier.amount <= 0
+      )
+        throw Error("run_break_cost_source_changed");
+      modifiers.push({
+        ...modifier,
+        sourceTitle: source.title,
+        runDuration: true,
+      });
+    }
+  }
   if (
     run?.runRipBreakCostModifiers?.length &&
     (run.encounteredIceId === iceId ||
@@ -363,6 +390,7 @@ export function quoteBreakSubroutineCostModifiers(
     totalAdditionalCost,
     modifiers,
     abilityUseModifiers,
+    selectedModifiers,
     publicPayload,
   };
 }

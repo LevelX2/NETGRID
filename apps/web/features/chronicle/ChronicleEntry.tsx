@@ -105,6 +105,10 @@ export function ChronicleEntry({
   const showRuleText = detailMode === "full";
   return (
     <article
+      {...(item.diagnostic && {
+        role: "alert",
+        "data-chronicle-diagnostic": item.diagnostic,
+      })}
       className={`chronicleEntry chronicle-${item.category} importance-${item.importance} visibility-${item.visibility} detail-${detailMode} group-${groupKind}`}
     >
       <div className="chronicleRail" aria-hidden={!item.actionUse}>

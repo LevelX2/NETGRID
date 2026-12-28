@@ -1214,6 +1214,19 @@ Beim Brechen von Subroutinen nennt eine reine Zahlung aus dem normalen
 Creditpool nur den bezahlten Betrag. Besondere oder gemischte Zahlungsquellen
 behalten ihre Aufschlüsselung. Der vollständige öffentliche Zahlungsbeleg und seine
 Summenprüfung bleiben dabei unverändert maßgeblich.
+Rungebundene Mehrkosten verwenden den nach tatsächlicher Zahlung gebundenen
+`breakCostReceipt` und die bestehende Finanzierungsquittung. Die tatsächliche
+Gesamtsumme, der Ziel-/Fortbezug und jede öffentliche Ursache mit eigener
+Reichweite werden in der gemeinsamen Ergebnisliste auch im einfachen Modus
+angezeigt. Gleichnamige Quellen bleiben als einzelne Ergebniszeilen mit
+passender Kartenreferenz erhalten. Preisangebot, fehlende Herkunft oder
+widersprüchliche Zahlungsbindung werden nicht als Ergebnis behauptet. Eine
+neutrale sichtbare Diagnose ersetzt nur das beschädigte Ereignis; dessen
+Kartenreferenzen und Aktionston bleiben aus, benachbarte echte Einträge
+bleiben sichtbar. Die Regression `apps/web/app/chronicle-run-break-surcharge-facts.test.tsx` verfolgt
+den echten Mehrfachbruch samt bezahlter Unterbrechung und Fortsetzung in
+DE/EN/FR, beiden Spielersichten, Beobachter und Replay. Kein Wechsel des globalen
+deutschen Primäreinstiegs.
 Bei Priority Wreck beschreibt der Spieleintrag den Runstart einmal. Der
 darauffolgende Auflösungseintrag nennt die tatsächlich gezahlten und
 verlorenen Credits aus den beiden öffentlichen Ergebnisfeldern.

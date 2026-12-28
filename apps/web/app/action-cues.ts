@@ -3,7 +3,7 @@ import { runStartDecision } from "../features/chronicle/model/run-start-movement
 import { isEventFollowup, eventFollowups } from "../features/chronicle/model/event-followups";
 import { runStartFunding } from "../features/chronicle/model/run-credit-payment";
 import { deflectionItem } from "../features/chronicle/model/deflection";
-import { breakerPause } from "../features/chronicle/model/breaker-payment";
+import { breakerPause, breakCostReceiptProblem } from "../features/chronicle/model/breaker-payment";
 import {
   payloadBooleanValue,
   resolvedEffectsFromPayload,
@@ -228,6 +228,7 @@ function cueAction(input: CueDerivationInput, event: PublicGameEvent, item = for
     ...(input.translate ? { translate: input.translate } : {}),
   },
 )) {
+  if (item.diagnostic) return { item, emptyChoice: false, sound: undefined, soundCount: 0 };
   const p = event.publicPayload;
   const type = stringValue(p.actionType) ?? event.type;
   const sound = actionSoundForActionType(type, item.visibility, p, event.stateVersionAfter);
@@ -260,6 +261,7 @@ function collectActionCues(
   const visibleCards = visibleCardsByDefinition(input.playerView);
 
   const actionCues = (event: PublicGameEvent): OpponentActionCue[] => {
+    if (breakCostReceiptProblem(event)) return [];
     const payload = event.publicPayload ?? {};
     const actionType = stringValue(payload.actionType) ?? event.type;
     if (
@@ -290,6 +292,7 @@ function collectActionCues(
       ? deflectionItem(event, deflection, input.viewerSide, input.contextByEventId?.[event.eventId]?.cardPresentationsById, input.translate)
       : undefined);
     prepared?.set(event, action);
+    if (action.item.diagnostic) return [];
     const forcedEffectCueItems = formatChronicleEffectItems(
       event, input.viewerSide,
       input.contextByEventId?.[event.eventId]?.cardPresentationsById,
@@ -490,6 +493,7 @@ function collectActionCues(
   };
 
   return presentationEvents.flatMap((event, index) => {
+    if (breakCostReceiptProblem(event, { cardPresentationsById: input.contextByEventId?.[event.eventId]?.cardPresentationsById })) return [];
     // A trace absorbs the tag decision, but any follow-up still belongs to
     // the event that actually resolved it. Do not replay older follow-ups.
     const cues = owners.has(event.eventId) ? [] : actionCues(event);
@@ -729,8 +733,9 @@ export function deriveDamageImpactCues(
   >,
 ): DamageImpactCue[] {
   const visibleCards = visibleCardsByDefinition(input.playerView);
-  return eventsAfter(input.events, input.lastPresentedEventId).flatMap(event =>
-    damageHits(event.publicPayload).map(({ key, ...hit }): DamageImpactCue => {
+  return eventsAfter(input.events, input.lastPresentedEventId).flatMap(event => {
+    if (breakCostReceiptProblem(event, { cardPresentationsById: input.contextByEventId?.[event.eventId]?.cardPresentationsById })) return [];
+    return damageHits(event.publicPayload).map(({ key, ...hit }): DamageImpactCue => {
       const payload = event.publicPayload;
       const cause = hit.sourceDefinitionId ?? (payload.imminentEventType === "damage"
         ? cardDefinitionIdValue(payload.eventModificationCauseDefinitionId) : undefined);
@@ -753,8 +758,8 @@ export function deriveDamageImpactCues(
         ...(runnerMaxHandSizeAfter !== undefined ? { runnerMaxHandSizeAfter } : {}),
         ...source,
       };
-    }),
-  );
+    });
+  });
 
   function actionDamageSource(event: PublicGameEvent) {
     const payload = event.publicPayload;
@@ -1381,10 +1386,11 @@ export function deriveEventPresentation(
   const cues = !options.matchEnded && options.actionCuesEnabled
     ? collectActionCues(input, prepared) : [];
   const overlays = new Set(cues.filter(cueOwnsAction).map(cue => cue.eventId));
+  const acceptsEvent = (event: PublicGameEvent) => !breakCostReceiptProblem(event, { cardPresentationsById: input.contextByEventId?.[event.eventId]?.cardPresentationsById });
   return {
-    cues, damageImpacts: deriveDamageImpactCues(input),
+    cues, damageImpacts: deriveDamageImpactCues(input), acceptsEvent,
     actionSound(event: PublicGameEvent) {
-      if (overlays.has(event.eventId)) return;
+      if (!acceptsEvent(event) || overlays.has(event.eventId)) return;
       const { sound, soundCount } = prepared.get(event) ?? cueAction(input, event);
       if (sound) return { sound, soundCount };
     },

@@ -1446,6 +1446,24 @@ verbleibende deutsche Ereigniseinstieg wird erst in 12.9c.6b umgeschaltet.
   und unzulässige Erfolgsfort-Umleitung ab. Keine Änderung der Spielregeln,
   anderer Counter-Scopes oder des globalen deutschen Primäreinstiegs.
 
+- **12.9c.6b.3 · Rungebundene Subroutine-Mehrkosten.** Der bestehende
+  Quote-/Kostenowner erhält jede tatsächlich aufgelöste Runquelle samt Instanz,
+  Definition und Betrag. Mehrere Exemplare bleiben getrennt; die gemeinsame
+  Kostenberechnung trennt Subroutine-, Aktivierungs- und selektive Zuschläge.
+  Erst erfolgreiche Revalidierung und Zahlung binden die öffentlichen
+  Verursacher, Mengen und Bezug zum tatsächlichen Run/Fort/ICE in
+  `breakCostReceipt`. Finanzierung bleibt `breakerCreditsPaid` mit eigenem
+  Split; offenes Fenster oder schon bezahlte Fortsetzung erzeugt keinen weiteren
+  Beleg. Die gemeinsame Ergebnisliste zeigt Betrag, Ziel und jede Ursache
+  im einfachen und vollständigen Modus, DE/EN/FR, beide Sichten und Beobachter.
+  Fehlende/widersprüchliche Bindungen werden diagnostiziert, nicht aus Preisen
+  oder Kartennamen erschlossen. Nativ: `per-card-longtail.test.ts`,
+  `chronicle-run-break-surcharge-facts.test.tsx` (zwei Virizz, bedingte andere
+  Runquelle, tatsächlicher Mehrfachbruch und Gegen-Trace-Fortsetzung/Replay).
+  Die bisherigen KI-Verbraucher behalten ihre ursprünglichen Quellenteilmenge
+  über Positionsbezug zu den bestehenden Quote-Zeilen; keine Strategie-,
+  Preis- oder Regeländerung und kein globaler Primäreinstiegswechsel.
+
 ## Zuordnung der aufgelösten Effekte
 
 Der Ereignisbau vergibt lokale Nummern vor dem Sichtfilter. `chronicleEffectVisibility` unterscheidet öffentlich, eigene Seite und redigiert. Die Tabelle ordnet den gesamten Typ `ResolvedGameEffectKind` den Proben oben zu. Die Dateinamen nennen Einstiegspunkte unter `packages/engine/src`. Nicht jede Karte erzeugt eine eigene Effektzeile. Der Leser kann einen Beleg an eine bestehende Handlung binden.

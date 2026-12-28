@@ -349,20 +349,16 @@ export function collectActiveModifiers(state: GameState): ActiveModifier[] {
     });
   }
 
-  const breakCostAmount = positiveInteger(run.breakSubroutineAdditionalCost);
-  if (breakCostAmount > 0) {
-    const sourceDefinitionId =
-      run.breakSubroutineAdditionalCostSourceDefinitionId;
-    if (!sourceDefinitionId)
-      throw new Error(
-        "Run break-subroutine cost modifier requires its source definition.",
-      );
+  for (const [index, source] of (
+    run.runBreakSubroutineCostModifiers ?? []
+  ).entries()) {
+    const { sourceDefinitionId, sourceCardInstanceId, amount } = source;
     modifiers.push({
-      id: `run.break_subroutine_cost.${sourceDefinitionId}`,
+      id: `run.break_subroutine_cost.${sourceCardInstanceId}.${index}`,
       sourceDefinitionId,
       kind: "break_subroutine_cost",
       side: "runner",
-      amount: breakCostAmount,
+      amount,
       duration: "run",
       target: { kind: "run" },
       visibility: "public",

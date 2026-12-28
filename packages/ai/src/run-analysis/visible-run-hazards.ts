@@ -1214,7 +1214,10 @@ export function runPathEffectAlreadyVisibleOnFutureIce(
       if (!quote) return false;
       const cost = quote.breakSubroutineAdditionalCostPerSubroutine ?? 0;
       const attributedCostSources =
-        quote.breakSubroutineCostSourceDefinitionIds?.length ?? 0;
+        quote.breakSubroutineCostSourceDefinitionIds?.filter(
+          (_, index) =>
+            !quote.breakSubroutineRunDurationSourceIndexes?.includes(index),
+        ).length ?? 0;
       return cost > attributedCostSources;
     });
   }

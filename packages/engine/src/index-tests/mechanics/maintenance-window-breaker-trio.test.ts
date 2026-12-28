@@ -165,7 +165,15 @@ describe("normal Deep Bore, Master Key and Faultline mechanics", () => {
   it("keeps per-subroutine surcharges separate from Master Key's per-use price", () => {
     const f = trioFixture([665], "Cortical Scanner");
     let state = useTrioAction(f.state, (a) => a.type === "pump_breaker");
-    state.run!.breakSubroutineAdditionalCost = 2;
+    // Synthetic resolved source for this isolated pricing fixture.
+    const source = state.run!.encounteredIceId!;
+    state.run!.runBreakSubroutineCostModifiers = [
+      {
+        sourceCardInstanceId: source,
+        sourceDefinitionId: state.cardInstances[source]!.definitionId,
+        amount: 2,
+      },
+    ];
     for (const action of getLegalActions(state, "runner").filter(
       (a) => a.type === "break_subroutine",
     ))

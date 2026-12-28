@@ -194,6 +194,22 @@ Aktionsschlüssel und physische Kartenkennungen bleiben aus dem Beleg heraus.
 Die Projektion nutzt die gebundene Fortsetzung sowie den Zustand vor und nach
 der Antwort. Sie benötigt keinen Zugriff auf frühere Chronikeinträge.
 
+Bei rungebundenen Subroutine-Mehrkosten erhält der Auflösungsowner jede
+tatsächliche Quelleninstanz mit Definition und Betrag bis zum Runende.
+`quoteBreakSubroutineCostModifiers` bündelt die aktuellen Quellen, einschließlich
+mehrerer Exemplare derselben Definition, und unterscheidet pro Subroutine,
+pro Aktivierung und nur ausgewählte Subroutinen. Der validierte Kostenowner
+bindet `breakCostReceipt` erst nach erfolgreichem Einzug an die ausgeführte
+Break-Aktion. Der Beleg nennt Run, Fort, Ziel-ICE, ausgewählte Anzahl, Basispreis
+und öffentliche Ursachen mit dem tatsächlich berechneten Zuschlagsbetrag. Er
+enthält keine physischen Quellenkennungen. `breakerCreditsPaid` samt
+Finanzierungssplit bleibt davon getrennt und prüft die Summe. Offenes
+Finanzierungsfenster, fehlgeschlagene Aktion und bereits bezahlte Fortsetzung
+erzeugen keine weitere Zahlung. Die öffentliche Projektion leitet auch das
+generische Pro-Subroutine-Quellenfeld aus diesem Beleg ab. Gegenprobe:
+`index-tests/mechanics/per-card-longtail.test.ts` (Virizz und tatsächliche
+Multi-Break-Fortsetzung), `tests/cards/virizz/fixture.ts`.
+
 Beim Rez der Reaktionskarte verknüpft `canceledBreaker` das Programm
 mit dem abgebrochenen Versuch. Bei einem Bruch nennt der Beleg das
 ICE und die ausgewählten Subroutinen. `rezCostPaid` gehört zur Korp

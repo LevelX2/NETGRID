@@ -138,6 +138,8 @@ export type LegalAction = EncounterActionTargets & {
   /** Engine-declared scalar execution selectors, bound to equal current payload
    * values. Quotes and presentation/provenance metadata do not belong here. */
   executionParameters?: Record<string, string | number | boolean>;
+  /** Result-only; populated after validated break payment. */
+  breakCostReceipt?: import("./events").PublicBreakCostReceipt;
 
   /** Actor-private fact for the current Corp action-window exit. */
   corpTurnCompletionQuote?: CorpTurnCompletionQuote;

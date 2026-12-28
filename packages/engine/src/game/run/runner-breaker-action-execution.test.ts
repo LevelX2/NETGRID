@@ -169,7 +169,10 @@ function hostFor(
         ({ type: "break_subroutine" }) as RuntimeIcebreakerAbility,
       assertCurrentSubroutineMatchesLegalAction: () =>
         ({ id: "sub_0", type: "end_the_run" }) as SubroutineDefinition,
-      assertBreakSubroutineCostQuoteValid: () => calls.push("assertCost"),
+      assertBreakSubroutineCostQuoteValid: () => {
+        calls.push("assertCost");
+        return undefined;
+      },
       resolveMultiBreakSubroutinesAction: () => {
         calls.push("multiBreak");
         return { paid: true, resolved: true, suspended: false };

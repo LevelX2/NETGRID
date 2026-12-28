@@ -71,7 +71,7 @@ export type CardRuntimeHostPort = {
     breakerId: CardInstanceId | undefined,
     legalAction: LegalAction,
     subroutine: NonNullable<CardDefinition["subroutines"]>[number],
-  ) => void;
+  ) => import("@netgrid/shared").PublicBreakCostReceipt | undefined;
   subroutinesForCurrentEncounter: (
     state: GameState,
     iceDefinition: CardDefinition,
