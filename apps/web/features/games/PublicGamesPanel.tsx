@@ -24,6 +24,7 @@ import { Fragment, useId, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "use-intl/react";
 
 import type { PublicMatchEntry } from "../../lib/client-api";
+import { GameDeckModeBadge, GameDeckModeDetails, GameDeckModeName } from "./GameDeckMode";
 import { formatAppDateTime } from "../../i18n/format";
 import type { AppLocale } from "../../i18n/locale";
 import {
@@ -335,6 +336,7 @@ function PublicGameCard({
     <article className={`publicGameCard ${entry.status}`}>
       <div className="publicGameRow">
         <div className="publicGameTitle">
+          {entry.status !== "open" && <GameDeckModeBadge mode={entry.deckMode} />}
           {entry.status === "finished" ? (
             <strong
                 className="publicGameParticipants"
@@ -396,9 +398,7 @@ function PublicGameCard({
         </div>
         {entry.status === "open" ? (
           <div className="publicGameOpenSummary">
-            {/* Sealed preparations and matches are private by contract. A public
-                open lobby uses the constructed deck-selection flow. */}
-            <span className="publicGameAcquisition">{t("constructed")}</span>
+            <span className="publicGameAcquisition"><GameDeckModeName mode={entry.deckMode} /></span>
             {formatLabel && <span>{formatLabel}</span>}
             <span>{matchFormat}{gameCount ? ` · ${gameCount}` : ""}</span>
             {lobbyLabels.map((label, index) => <span key={index}>{label}</span>)}
@@ -445,7 +445,7 @@ function PublicGameCard({
       <div className="publicGameDetails" id={detailsId} hidden={!expanded}>
         <p className="publicGameMeta">
           {entry.status !== "open" && <>{t(`matchMode.${entry.matchMode}`)} · </>}
-          {matchFormat}{gameCount ? ` · ${gameCount}` : ""} · {cardPool}
+          {matchFormat}{gameCount ? ` · ${gameCount}` : ""} · <GameDeckModeDetails mode={entry.deckMode} /> · {cardPool}
         </p>
         {entry.status === "open" && (
           <p className="publicGameMeta">

@@ -121,6 +121,17 @@
   white-space: nowrap;
   font-size: 13px;
 }
+.gameDeckModeBadge {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 3px;
+  color: var(--text);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.gameDeckModeBadge > svg { flex: 0 0 auto; }
+.gameDeckModeDetails { color: var(--text); font-weight: 700; }
 .publicGameTitle > strong {
   min-width: 0;
   overflow: hidden;
@@ -295,7 +306,16 @@
   .publicGameCard.open .publicGameActions { grid-column: 2; grid-row: 1; }
   .publicGameCard.open .publicGameDetailsToggle { grid-column: 3; grid-row: 1; }
   .publicGameAvailable, .publicGameOwn { white-space: normal; }
-  .publicGameDate { display: none; }
+  .publicGameTitle .gameDeckModeBadgeText { display: none; }
+  .publicGameCard:not(.open) .publicGameDate {
+    display: block;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    white-space: nowrap;
+  }
+  .publicGameCard.active .publicGameActions,
+  .publicGameCard.finished .publicGameScore { grid-column: 2; grid-row: 1; }
+  .publicGameCard:not(.open) .publicGameDetailsToggle { grid-column: 3; grid-row: 1; }
   .publicGameCard.active .publicGameRow { grid-template-columns: minmax(0, 1fr) max-content 28px; }
   .publicGameCard.finished .publicGameRow { grid-template-columns: minmax(0, 1fr) max-content 28px; }
 }
@@ -409,6 +429,9 @@
   color: var(--muted);
   font-size: 12px;
 }
+
+.recentGameMatchup .gameDeckModeBadge { color: var(--text); align-self: center; }
+.recentGameMatchup .gameDeckModeBadgeText { display: none; }
 
 .recentGameMatchup em {
   font-style: normal;

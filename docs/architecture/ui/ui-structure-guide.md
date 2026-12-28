@@ -1855,7 +1855,22 @@ Bewegung, Zugriff, Damage, Trace, Pumpen und Trash erhalten ihre Ambience aus
 dem fachlichen Präsentationszustand, nicht aus dem Kartentyp. Ein Zugriff auf
 ICE bleibt daher eine Zugriffspräsentation. Serien zeigen abgeschlossene
 Wertungen als `Endergebnis`, laufende als `Zwischenstand`; Detailwerte sind
-sekundär. Öffentliche Spielelisten gruppieren offene, laufende und abgeschlossene Partien in dieser Reihenfolge. Die Statusgruppen lassen sich unabhängig ein- und ausklappen; abgeschlossene Gruppen sind standardmäßig eingeklappt. Zähler beziehen sich auf den Teilnehmerfilter. Einzelne Details öffnen sich innerhalb des Eintrags; abgeschlossene Partien belegen geschlossen eine Zeile mit Gewinner, Ergebnis und Datum. Bei laufenden eigenen Partien erscheint Fortsetzen statt Zuschauen. `useMatchLists` hält Teilnehmerfilter,
+sekundär.
+
+Deckmodus und Spielart sind getrennte Angaben. In der geschlossenen
+Ergebniszeile kennzeichnet ein kleines Paket (Sealed) oder ein Kartenstapel
+(Constructed) die belegte Deckherkunft; bei fehlender oder widersprüchlicher
+Herkunft steht Unbekannt. Der zugängliche Symbolname und die ausgeschriebene
+Detailangabe sind lokalisiert. Datum und eigene Aufklappaktion bleiben in
+schmalen Ergebniszeilen erreichbar. Die Serverprojektion enthält nur den
+optionalen Deckmodus aus der gebundenen Sealed-Herkunft bzw. den aufgelösten
+Teilnehmerdeck-Bindungen, keine private Pool-/Decklistenkennung. Für Serien
+gilt der gemeinsame Modus nur bei übereinstimmend belegten einzelnen
+Ergebnissen. Private Sealed-Spiele bleiben aus öffentlichen Listen ausgeschlossen
+und erscheinen ausschließlich im zugelassenen persönlichen Ergebnisabruf.
+Kartensets, Decknamen, Gegnerart und Punkte sind keine Herkunftsmerkmale.
+
+Öffentliche Spielelisten gruppieren offene, laufende und abgeschlossene Partien in dieser Reihenfolge. Die Statusgruppen lassen sich unabhängig ein- und ausklappen; abgeschlossene Gruppen sind standardmäßig eingeklappt. Zähler beziehen sich auf den Teilnehmerfilter. Einzelne Details öffnen sich innerhalb des Eintrags; abgeschlossene Partien belegen geschlossen eine Zeile mit Gewinner, Ergebnis und Datum. Bei laufenden eigenen Partien erscheint Fortsetzen statt Zuschauen. `useMatchLists` hält Teilnehmerfilter,
 Statusfilter und eingeklappte Gruppen für die Startseite und die laufende Partie gemeinsam
 im `sessionStorage` des Browserreiters, getrennt nach Anmeldesitzung und
 Gastzugang. Reiterwechsel, Seitenrückkehr und Listenaktualisierungen behalten

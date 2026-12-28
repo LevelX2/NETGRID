@@ -1196,6 +1196,12 @@
     }
   },
   "Games": {
+    "deckMode": {
+      "label": "Deck mode: {mode}",
+      "sealed": "Sealed",
+      "constructed": "Constructed",
+      "unknown": "Unknown"
+    },
     "public": {
       "recoveryUnavailable": "This game could not be restored. Its saved state is retained; the server operator needs to investigate the storage error.",
       "title": "Public games",

@@ -126,6 +126,7 @@ import {
   type ApiMatchCardPool,
   type ApiMatchFormat,
   type ApiMatchMode,
+  type ApiMatchDeckMode,
   type ApiMatchResultSnapshot,
   type ApiMatchStartLobbyPayload,
   type ApiMatchStatus,
@@ -6685,7 +6686,7 @@ export class MultiplayerService {
   private publicMatchListStatus(
     record: PublicMatchListCandidate,
   ): PublicMatchListEntry["status"] | undefined {
-    if (!record.match.isPublic) return undefined;
+    if (!record.match.isPublic || record.privateSealedOrigin) return undefined;
     if (
       record.match.mode === "human_vs_human" &&
       record.match.status === "pending" &&
@@ -6702,7 +6703,7 @@ export class MultiplayerService {
 
   betaOverviewMatch(record: StoredMatch) {
     const { match } = record;
-    if (!match.isPublic) return undefined;
+    if (!match.isPublic || record.privateSealedSolo) return undefined;
     const candidate = publicMatchListCandidateFor(record);
     const listed = this.publicMatchListStatus(candidate);
     const status: "pending" | "active" | "finished" | "cancelled" | undefined =
@@ -6749,7 +6750,7 @@ export class MultiplayerService {
         : [];
     const records: PublicMatchListCandidate[] = [];
     for (const candidate of candidates) {
-      if (!candidate.match.isPublic) continue;
+      if (!candidate.match.isPublic || candidate.privateSealedOrigin) continue;
       if (
         isCompletedGameStatus(candidate.match.status) &&
         !candidate.resultSnapshot
@@ -6757,7 +6758,7 @@ export class MultiplayerService {
         const current = await this.loadPersistedResultSnapshot(
           candidate.match.matchId,
         );
-        if (current?.match.isPublic)
+        if (current?.match.isPublic && !current.privateSealedSolo)
           records.push(publicMatchListCandidateFor(current));
       } else {
         records.push(candidate);
@@ -6787,7 +6788,12 @@ export class MultiplayerService {
           participantNames.corp = computerDisplayNameForSide(record.match, "corp");
         }
         const host = record.sessions[0];
+        const deckMode = matchDeckMode(
+          record.match,
+          Boolean(record.privateSealedOrigin),
+        );
         return {
+          ...(deckMode ? { deckMode } : {}),
           ...(record.match.lobbyOptions
             ? { lobbyOptions: record.match.lobbyOptions }
             : {}),
@@ -6919,7 +6925,7 @@ export class MultiplayerService {
         ? await this.storage.list()
         : [];
     const records = await this.ensurePersistedResultSnapshots(
-      candidates.filter((record) => record.match.isPublic),
+      candidates.filter((record) => record.match.isPublic && !record.privateSealedSolo),
     );
     return recentGameResultEntriesFor(records, limit);
   }
@@ -6947,7 +6953,7 @@ export class MultiplayerService {
     const unrated: RecentGameResultEntry[] = candidates.flatMap(record => {
       const reason = record.lifecycleResult?.reason;
       if (reason !== "match_aborted" && reason !== "match_offline_timeout") return [];
-      return [{entryType:"unrated", resultId: record.match.matchId, matchId:record.match.matchId, matchMode:record.match.mode, matchFormat:record.match.settings.matchFormat, finishedAt:record.lifecycleResult!.occurredAt, reason, participantNames:participantNamesForReplay(record)}];
+      return [{...recentDeckMode(record), entryType:"unrated", resultId: record.match.matchId, matchId:record.match.matchId, matchMode:record.match.mode, matchFormat:record.match.settings.matchFormat, finishedAt:record.lifecycleResult!.occurredAt, reason, participantNames:participantNamesForReplay(record)}];
     });
     return [...recentGameResultEntriesFor(records, limit, true), ...unrated]
       .sort((a, b) => b.finishedAt.localeCompare(a.finishedAt))
@@ -10255,11 +10261,53 @@ export type PublicMatchListCandidate = Pick<
   StoredMatch,
   "match" | "sessions" | "tokens" | "resultSnapshot"
 > & {
+  /** Internal visibility/origin evidence; never returned as a private marker. */
+  privateSealedOrigin?: true;
   countdownSeconds?: 3 | 5 | 10;
   preselectedDecks?: boolean;
   hasGameState: boolean;
   winner?: NonNullable<GameState["winner"]>;
 };
+
+/** Only the admission-time snapshot bindings establish deck acquisition mode.
+ * A missing or contradictory historical binding is intentionally unknown. */
+function matchDeckMode(
+  match: MatchRecord,
+  sealedOrigin: boolean,
+): ApiMatchDeckMode | undefined {
+  const decks = match.deckSetup;
+  const participants = decks?.participants;
+  if (sealedOrigin) return participants ? undefined : "sealed";
+  if (!participants?.player_a?.runnerSnapshotId ||
+      !participants.player_a.corpSnapshotId ||
+      !participants.player_b?.runnerSnapshotId ||
+      !participants.player_b.corpSnapshotId) return undefined;
+  const assignment = decks.assignment;
+  if (assignment) {
+    const runner = participants[assignment.runnerPlayer];
+    const corp = participants[assignment.corpPlayer];
+    if (runner?.runnerSnapshotId !== decks.runnerSnapshotId ||
+        corp?.corpSnapshotId !== decks.corpSnapshotId ||
+        runner.runner?.deckHash !== decks.runner?.deckHash ||
+        corp.corp?.deckHash !== decks.corp?.deckHash) return undefined;
+  }
+  return "constructed";
+}
+
+function recentDeckMode(
+  record: Pick<StoredMatch, "match" | "privateSealedSolo" | "privateDeckSnapshots">,
+): { deckMode?: ApiMatchDeckMode } {
+  const sealed = record.privateSealedSolo;
+  const decks = record.match.deckSetup;
+  if (sealed && (record.privateDeckSnapshots || !sealed.sessionId ||
+      sealed.matchId !== record.match.matchId ||
+      sealed.runner?.deckSnapshotId !== decks?.runnerSnapshotId ||
+      sealed.corp?.deckSnapshotId !== decks?.corpSnapshotId ||
+      sealed.runner?.deckHash !== decks?.runner?.deckHash ||
+      sealed.corp?.deckHash !== decks?.corp?.deckHash)) return {};
+  const deckMode = matchDeckMode(record.match, Boolean(sealed));
+  return deckMode ? { deckMode } : {};
+}
 
 function publicReplayAccess(match: MatchRecord): ReplaySharing {
   if (!match.isPublic) return "private";
@@ -10284,6 +10332,7 @@ function publicMatchListCandidateFor(
         }
       : {}),
     match: record.match,
+    ...(record.privateSealedSolo ? { privateSealedOrigin: true as const } : {}),
     sessions: record.sessions,
     tokens: record.tokens,
     hasGameState: Boolean(record.gameState),
@@ -12455,6 +12504,7 @@ function recentGameResultEntryFor(
   if (!snapshot) return undefined;
   return {
     ...snapshot,
+    ...recentDeckMode(record),
     entryType: "single_game",
     resultId: `match:${record.match.matchId}`,
     replayAccess: personal ? "download" : publicReplayAccess(record.match),
@@ -12515,6 +12565,7 @@ function recentSeriesResultEntryFor(
     playerStats[result.runnerPlayer].matchPoints += runnerMatchPoints;
     playerStats[result.corpPlayer].matchPoints += corpMatchPoints;
     return {
+      ...(gameRecord ? recentDeckMode(gameRecord) : {}),
       matchId: result.matchId,
       isPublic: gameRecord?.match.isPublic === true,
       replayAccess: !gameRecord
@@ -12559,7 +12610,12 @@ function recentSeriesResultEntryFor(
       record.match.createdAt < earliest ? record.match.createdAt : earliest,
     latestRecord.match.createdAt,
   );
+  const firstMode = gameEntries[0]?.deckMode;
+  const deckMode = firstMode && gameEntries.every((game) => game.deckMode === firstMode)
+    ? firstMode
+    : undefined;
   return {
+    ...(deckMode ? { deckMode } : {}),
     entryType: "series",
     resultId: `series:${latestSeries.seriesId}`,
     seriesId: latestSeries.seriesId,

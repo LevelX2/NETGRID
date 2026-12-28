@@ -1196,6 +1196,12 @@
     }
   },
   "Games": {
+    "deckMode": {
+      "label": "Mode de deck : {mode}",
+      "sealed": "Scellé",
+      "constructed": "Construit",
+      "unknown": "Inconnu"
+    },
     "public": {
       "recoveryUnavailable": "Cette partie n’a pas pu être restaurée. Son état reste enregistré ; l’administrateur du serveur doit examiner l’erreur de stockage.",
       "title": "Jeux publics",

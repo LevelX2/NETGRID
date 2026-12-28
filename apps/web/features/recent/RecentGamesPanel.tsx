@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { PlayerIdentity } from "../account/PlayerPortrait";
+import { GameDeckModeBadge, GameDeckModeDetails } from "../games/GameDeckMode";
 import {
   Award,
   BadgeCheck,
@@ -134,6 +135,7 @@ function RecentUnratedResultCard({
       <div className="recentGamePrimary">
         <div>
           <p className="recentGameMatchup">
+            <GameDeckModeBadge mode={result.deckMode} />
             <strong>
               {recentSideName(
                 result.participantNames.runner,
@@ -155,7 +157,7 @@ function RecentUnratedResultCard({
           <p className="recentGameMeta">
             {formatRecentGameDate(result.finishedAt, locale)} ·{" "}
             {t(`matchMode.${result.matchMode}`)} ·{" "}
-            {t(`matchFormat.${result.matchFormat}`)}
+            {t(`matchFormat.${result.matchFormat}`)} · <GameDeckModeDetails mode={result.deckMode} />
           </p>
         </div>
       </div>
@@ -219,6 +221,7 @@ function RecentGameResultCard({
       <div className="recentGamePrimary">
         <div>
           <p className="recentGameMatchup">
+            <GameDeckModeBadge mode={result.deckMode} />
             <strong>
               <PlayerIdentity
                 name={runnerName}
@@ -240,7 +243,7 @@ function RecentGameResultCard({
           <p className="recentGameMeta">
             {formatRecentGameDate(result.finishedAt, locale)} ·{" "}
             {t(`matchMode.${result.matchMode}`)} ·{" "}
-            {t(`matchFormat.${result.matchFormat}`)}
+            {t(`matchFormat.${result.matchFormat}`)} · <GameDeckModeDetails mode={result.deckMode} />
             {result.series
               ? ` · ${t("gameNumber", { number: result.series.gameNumber, total: result.series.gamesPlanned })}`
               : ""}
@@ -361,6 +364,7 @@ function RecentSeriesResultCard({
       <div className="recentGamePrimary">
         <div>
           <p className="recentGameMatchup">
+            <GameDeckModeBadge mode={result.deckMode} />
             <strong>
               <PlayerIdentity
                 name={recentSeriesName(result, "player_a", t)}
@@ -385,7 +389,7 @@ function RecentSeriesResultCard({
           </p>
           <p className="recentGameMeta">
             {formatRecentGameDate(result.finishedAt, locale)} ·{" "}
-            {t("matchSeries")} ·{" "}
+            {t("matchSeries")} · <GameDeckModeDetails mode={result.deckMode} /> ·{" "}
             {t("seriesGames", {
               played: result.gamesPlayed,
               planned: result.gamesPlanned,
@@ -443,7 +447,7 @@ function RecentSeriesResultCard({
       <ol className="recentSeriesGames">
         {result.games.map((game) => (
           <li key={game.matchId}>
-            <span>{t("game", { number: game.gameNumber })}</span>
+            <span>{t("game", { number: game.gameNumber })}{!result.deckMode && <> · <GameDeckModeDetails mode={game.deckMode} /></>}</span>
             <span>
               {t("seriesRunnerLine", {
                 name:

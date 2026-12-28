@@ -1158,6 +1158,7 @@ describe("recent match results", () => {
     expect(results).toHaveLength(1);
     expect(results[0]).toMatchObject({
       entryType: "series",
+      deckMode: "constructed",
       seriesId,
       isPublic: true,
       status: "finished",
@@ -1182,12 +1183,14 @@ describe("recent match results", () => {
         {
           gameNumber: 1,
           isPublic: true,
+          deckMode: "constructed",
           runnerMatchPoints: 10,
           corpMatchPoints: 2,
         },
         {
           gameNumber: 2,
           isPublic: true,
+          deckMode: "constructed",
           runnerMatchPoints: 3,
           corpMatchPoints: 10,
           reason: "forfeit",
@@ -1199,6 +1202,15 @@ describe("recent match results", () => {
     expect(serialized).not.toContain("reconnectToken");
     expect(serialized).not.toContain("tokenHash");
     expect(serialized).not.toContain("cardInstances");
+    const legacy = (await storage.load(first.match.matchId))!;
+    delete legacy.match.deckSetup.participants;
+    delete legacy.privateDeckSnapshots;
+    await storage.save(legacy);
+    const uncertain = (await service.listRecentGameResults(20))[0];
+    expect(uncertain).not.toHaveProperty("deckMode");
+    if (uncertain?.entryType !== "series") throw Error("Missing series");
+    expect(uncertain.games[0]).not.toHaveProperty("deckMode");
+    expect(uncertain.games[1]?.deckMode).toBe("constructed");
   });
 });
 

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { readStylesheet } from "../../test-utils/read-stylesheet";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
@@ -31,7 +32,7 @@ const finished: PublicMatchEntry = {
   },
 };
 const open: PublicMatchEntry = {
-  ...matchDefaults, matchId: "open", status: "open",
+  ...matchDefaults, matchId: "open", status: "open", deckMode: "constructed",
   participantNames: { corp: "Host" },
   hostDisplayName: "Host", hostSide: "corp", availableSide: "runner",
   lobbyOptions: { access: "pin", tags: ["leisurely", "beginner"] },
@@ -155,4 +156,39 @@ describe("grouped public games list", () => {
       expect(attr(find(nodes, "publicGameDetailsToggle"), "aria-label")).toBe(messages.Games.public.details);
     },
   );
+});
+
+
+it.each([{locale: "de", messages: de}, {locale: "en", messages: en}, {locale: "fr", messages: fr}] as const)("shows the proven or explicitly unknown origin in the compact public result and expandable details ($locale)", ({locale, messages}) => {
+  for (const known of [true, false]) {
+    const entry: PublicMatchEntry = { ...finished, ...(known ? { deckMode: "constructed" } : {}) };
+    const nodes = render([entry], { kind: "all", filter: "finished", collapsedStatuses: [] }, [], locale, messages);
+    const row = find(nodes, "publicGameRow");
+    const title = find(elements(row), "publicGameTitle");
+    const badge = find(elements(title), "gameDeckModeBadge");
+    const mode = known ? "constructed" : "unknown";
+    if (known) expect(messages.Games.deckMode.constructed).toBe(messages.Sealed.constructed);
+    const label = messages.Games.deckMode.label.replace("{mode}", messages.Games.deckMode[mode]);
+    expect(attr(badge, "role")).toBe("img");
+    expect(attr(badge, "aria-label")).toBe(label);
+    expect(attr(badge, "title")).toBe(label);
+    expect(attr(badge, "data-deck-mode")).toBe(mode);
+    expect(elements(badge).some(node => node.tagName === "svg" && attr(node, "aria-hidden") === "true")).toBe(true);
+    expect(text(find(elements(row), "publicGameScore"))).toContain("2 : 10");
+    expect(text(find(elements(row), "publicGameDate")).trim()).not.toBe("");
+    const detail = find(nodes, "publicGameDetails");
+    expect(attr(detail, "hidden")).toBe("");
+    expect(attr(find(nodes, "publicGameDetailsToggle"), "aria-controls")).toBe(attr(detail, "id"));
+    expect(text(find(elements(detail), "gameDeckModeDetails"))).toContain(label);
+    expect(text(detail)).toContain(messages.Games.public.matchFormat.single_game);
+  }
+});
+
+it("keeps compact desktop results and exposes their date in a narrow row without replacing actions", () => {
+  const styles = readStylesheet(new URL("../../app/globals.css", import.meta.url));
+  expect(styles).toMatch(/\.publicGameCard\.finished \.publicGameRow\s*\{[^}]*min-height:\s*32px/);
+  expect(styles).toMatch(/\.gameDeckModeBadge\s*\{[^}]*flex:\s*0 0 auto/);
+  expect(styles).toMatch(/\.publicGameCard:not\(\.open\) \.publicGameDate\s*\{[^}]*display:\s*block;[^}]*grid-row:\s*2/);
+  expect(styles).toMatch(/\.publicGameCard:not\(\.open\) \.publicGameDetailsToggle\s*\{[^}]*grid-column:\s*3;[^}]*grid-row:\s*1/);
+  expect(styles).not.toMatch(/\.publicGameDate\s*\{\s*display:\s*none/);
 });

@@ -62,6 +62,16 @@ describe("stored public match card pools", () => {
     ]);
   });
 
+  it("does not infer Constructed in a lightweight historical listing without its binding", async () => {
+    expect(await service.listPublicMatches()).toEqual([expect.objectContaining({ matchId, deckMode: "constructed" })]);
+    database.prepare("UPDATE matches SET record_json = json_remove(record_json, '$.match.deckSetup.participants', '$.privateDeckSnapshots') WHERE match_id = ?").run(matchId);
+    const entries = await service.listPublicMatches();
+    expect(entries).toHaveLength(1);
+    expect(entries[0]).not.toHaveProperty("deckMode");
+    database.prepare("UPDATE matches SET record_json = json_set(record_json, '$.privateSealedSolo', json_object('sessionId', 'synthetic-private')) WHERE match_id = ?").run(matchId);
+    expect(await service.listPublicMatches()).toEqual([]);
+  });
+
   it("lists a public guest lobby before deck handshake and accepts a LAN join", async () => {
     const decks = {
       runnerDeckSnapshotId: "standard_standard_runner_bit_denial_lock_1.1.0",

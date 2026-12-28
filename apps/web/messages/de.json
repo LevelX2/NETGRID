@@ -1196,6 +1196,12 @@
     }
   },
   "Games": {
+    "deckMode": {
+      "label": "Deckmodus: {mode}",
+      "sealed": "Sealed",
+      "constructed": "Constructed",
+      "unknown": "Unbekannt"
+    },
     "public": {
       "recoveryUnavailable": "Diese Partie konnte nicht wiederhergestellt werden. Ihr Spielstand bleibt gespeichert; der Serverbetreiber muss den Speicherfehler prüfen.",
       "title": "Öffentliche Spiele",
