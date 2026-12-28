@@ -1416,6 +1416,10 @@ und im unterbrochenen Ziehpfad bleibt die private Kartenauswahl unverändert.
 Die Kartenliste bleibt bei der Ziehfolge und der privaten Wahl, während
 öffentliche Ergebnisse ausschließlich Mengen veröffentlichen.
 
+Die bestätigte Ablage beim Ziehersatz nutzt in allen Aufrufen dieselbe
+Darstellung. Trash und Rücklage behalten ihre eigene Meldung, ohne
+die zuvor gezogenen Karten erneut als Ziehung zu zählen.
+
 Ein anschließender Tagvermeidungsdraw erhält den an die tatsächliche
 Ziehsequenz gebundenen Fortschritt, auch bei Steuern, Ziehersatz und
 verschachtelten Reaktionen. Nach Abschluss erzeugt er den gemeinsamen

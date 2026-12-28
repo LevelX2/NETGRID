@@ -548,6 +548,37 @@ it("keeps the tax cause and the chosen prevention separate in every viewer", () 
   });
 });
 
+it.each([
+  ["off", "trash", undefined], ["off", "top", undefined],
+  ["active", "trash", 307], ["active", "top", 307],
+  ["hidden", "trash", undefined], ["hidden", "top", undefined],
+] as const)("shows the confirmed Crash Everett %s/%s decision from source %s", (city, choice, source) => {
+  const { state, draw } = runnerDrawPosition(city, true, source);
+  const steps = payDrawTaxes(draw), open = steps.at(-1)!;
+  const chosen = open.pendingChoice!.options.find(o => o.id.startsWith(choice + "_"))!;
+  const result = applyChoice(open, "runner", chosen.id);
+  const id = String(chosen.value).split(":")[0]!;
+  expect(choice === "trash" ? result.runner.heap : result.runner.stack).toContain(id);
+  expect(result.runner.grip).not.toContain(id);
+  expect(result.pendingChoice).toBeUndefined();
+  checkPublicSequence(state, [...steps, result], (events, view, locale, side) => {
+    const event = events.at(-1)!;
+    expect(event.publicPayload).toMatchObject({ drawReplacementSourceDefinitionId: 369, crashEverettDisposition: choice });
+    expect(JSON.stringify(event)).not.toContain(id);
+    const t = view.translate, replacement = testCardTitle(369, locale);
+    const text = t(choice === "trash" ? "details.drawReplacementTrashed" : "details.drawReplacementReturned", { source: replacement });
+    const item = view.show(event);
+    expect(item.title).toBe(text);
+    expect(shouldSuppressChronicleEventItem(event, undefined, item.hasProjectedOutcome)).toBe(false);
+    if (locale === "de")
+      expect(formatChronicleEvent(event, side, { cardPresentationsById: view.cardPresentationsById })).toEqual(item);
+    for (const mode of ["simple", "medium", "full"] as const) {
+      expect(view.render([event], mode).split(text)).toHaveLength(2);
+    }
+    if (side !== "observer") expect(drawSounds(result, side, view)).toEqual([[], []]);
+  });
+});
+
 function payDrawTaxes(draw: ReturnType<typeof runWithRig>) {
   const steps = [draw];
   let step = draw;

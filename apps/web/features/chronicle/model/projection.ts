@@ -222,9 +222,6 @@ export function shouldSuppressChronicleEventItem(
     payload.runnerInstallationDrawStatus !== undefined ||
     payload.firstDamageDrawOpenedSourceDefinitionId !== undefined ||
     payload.firstDamageDrawStatus !== undefined ||
-    (payload.crashEverettDisposition !== undefined &&
-      payload.discardZone === "heap" &&
-      payload.drawReplacementSourceDefinitionId !== undefined) ||
     payload.corpDiscardSelectionStarted === true ||
     payload.hiddenZoneAction === "draw_discard" ||
     payload.gripHardwareRevealStatus !== undefined ||

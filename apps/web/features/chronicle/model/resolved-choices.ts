@@ -55,7 +55,7 @@ export function hasCreditDecision({ publicPayload: p, receiptOrder, creditGainSt
 // The action presents the decision together with its bound result.
 export function hasChoiceSummary(event: PublicGameEvent) {
   const p = event.publicPayload;
-  if ((p.drawTaxDecision !== undefined && p.eventModificationWindowOpened !== true) || hasProgramOrAccessChoice(event) || p.scoredAgendaStartDrawDecision !== undefined ||
+  if (p.crashEverettDisposition !== undefined || (p.drawTaxDecision !== undefined && p.eventModificationWindowOpened !== true) || hasProgramOrAccessChoice(event) || p.scoredAgendaStartDrawDecision !== undefined ||
       p.corpDrawChoiceOpened || p.strategicPlanningGroupChoiceResolved === true ||
       p.corpDrawResultEffectId !== undefined || p.orderedHqOnRdStatus !== undefined ||
       p.hiddenZoneAction === "classic_corporate_shuffle_hq_to_rd" || p.hiddenZoneAction === "corp_draw_rd_exhausted") return true;

@@ -1202,7 +1202,12 @@ denselben deutschen und lokalisierten Textpfad. Die Erkennung der
 bestätigten Antwort wahrt das offene Vermeidungsfenster. Der eigenständige
 deutsche Zahlungstext aus `choice-card.ts` entfällt. Native Proben prüfen
 die Ursache, Verbrauch der Schutzkarte, Ziehgeräusch und jede Detailstufe.
-- **09a.6b.2b offen** · Rezzen, Verzicht und die sichtbare Ersatzwahl prüfen.
+- **09a.6b.2b** · Die bestätigte Ablage durch den Ziehersatz verwendet
+den gemeinsamen Textpfad auch im deutschen Direktaufruf. Sechs native
+Gegenproben prüfen Trash und Stackanfang mit direkter, unterbrochener und
+kartengebundener Ziehung aus allen Sichten, in allen Modi und im Replay.
+Die zusätzliche Sondererkennung für Heap-Ablage in `projection.ts` entfällt.
+- **09a.6b.2c offen** · Rezzen, Verzicht und die sichtbare offene Ersatzwahl prüfen.
 - **09a.6c offen** · Getrennte Folgeaktionen bei Ressourcenkontrolle,
 Installation, Wartung und verschachtelten Ziehungen auf Doppelungen oder
 fehlende Ergebnisse prüfen.
