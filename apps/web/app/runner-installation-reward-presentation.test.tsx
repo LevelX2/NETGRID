@@ -93,14 +93,18 @@ it.each(["de", "en", "fr"] as const)(
               side,
               context,
             ).title;
-            // The reinstallation and draw choice precede the final payment detail.
+            const prompt = event.publicPayload.crashEverettChoiceOpened === true
+              ? t("details.drawReplacementChoiceOpened", { source: titles[369]!.title }) : undefined;
+            const initial = prompt ? originalTitle.replace(prompt, "").trim() : originalTitle;
             const cost = t("details.installCost", { total: 0 });
-            const hasCost = originalTitle.endsWith(" " + cost);
-            const action = hasCost ? originalTitle.slice(0, -cost.length - 1) : originalTitle;
+            const hasCost = initial.endsWith(" " + cost);
+            const action = hasCost ? initial.slice(0, -cost.length - 1) : initial;
             const combined = formatChronicleEvent(event, side, context).title;
-            expect(combined).toContain(action);
-            if (hasCost) expect(combined.endsWith(" " + cost)).toBe(true);
-            for (const part of hasCost ? [action, cost] : [action])
+            const outcome = prompt ? combined.replace(prompt, "").trim() : combined;
+            expect(outcome).toContain(action);
+            if (hasCost) expect(outcome.endsWith(" " + cost)).toBe(true);
+            if (prompt) expect(combined.endsWith(prompt)).toBe(true);
+            for (const part of [action, ...(hasCost ? [cost] : []), ...(prompt ? [prompt] : [])])
               expect(text).toContain(part.replace(/\s(?:Credits?|credits?|crédits?)\b/g, ""));
           }
           expect(formatChronicleEvent(event, side, context).title).not.toMatch(

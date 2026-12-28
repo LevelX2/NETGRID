@@ -1226,12 +1226,18 @@ und die Quelle. Private Anzahlen und Auswahlkennungen bleiben außen vor.
 Shared-Proben prüfen Wiederholung, falsche Bindungen und Verlaufslücken.
 Sechs native Wege prüfen beide Seiten und Replay. Der gemeinsame
 Choice-Erzeuger erhält den Wechsel von Creditfragen und Ersatzwahl.
-- **09a.6b.2c.2.1b offen** · Die Anzeigenprojektion und die gemeinsame
-Ersatzdarstellung an die geprüfte Ablaufbindung anschließen und lokale
-Doppelungen ablösen.
+- **09a.6b.2c.2.1b** · Die vorhandene Anzeigenprojektion entfernt nur die
+gebunden abgeschlossene Ersatzfrage. Eine Lücke oder widersprüchliche
+Quelle lässt sie eigenständig stehen. Rohereignisse bleiben unverändert.
+Ein gemeinsamer Leser zeigt Angebot und tatsächliche Ablage auch neben
+Zahlungen, Installation und Wiederinstallations-Belohnung. Die lokalen
+Crash-Textblöcke in `draws.ts` und die erste Trefferwahl entfallen.
+Zwölf native Abläufe und Spezialproben sichern alle Sichten, Sprachen,
+Detailmodi, Replay und den Verbleib unabhängiger Ziehungen ab.
 - **09a.6c offen** · Getrennte Folgeaktionen bei Ressourcenkontrolle,
 Installation, Wartung und verschachtelten Ziehungen auf Doppelungen oder
-fehlende Ergebnisse prüfen.
+fehlende Ergebnisse prüfen. Beim Crash-Trash das tatsächlich öffentlich
+abgelegte Kartenziel am Engine-Ergebnis belegen. Die Rücklage bleibt privat.
 - **12.9c.5b.5** · `hasChoiceSummary` verbindet Wartungsfolgen,
 HQ-Auswahl, Neuordnung, Wertung mit Kartenwahl und Upgrade-Einbau mit der
 gemeinsamen Anzeige und Sichtbarkeitsprüfung. Der deutsche Direktaufruf

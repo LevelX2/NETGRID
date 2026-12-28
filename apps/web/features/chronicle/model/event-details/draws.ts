@@ -6,7 +6,7 @@ import { cardDefinitionIdsFromCsv } from "../../../cards/card-definition-id";
 import { confirmedCorpDrawReplacement, corpDrawResultEffect } from "../chronicle-corp-draw";
 import { firstDamageDrawPresentation } from "../chronicle-first-damage-draw";
 import { computerSourceForActor, semanticChroniclePossessive } from "../wording";
-import { firstDefinitionId, firstNumber } from "../detail-payload";
+import { firstDefinitionId, firstNumber, firstString } from "../detail-payload";
 
 export function printedSubroutineDrawOpenedDetail(
   facts: EventDetailContext,
@@ -475,21 +475,7 @@ export function drawAndInstallDetail(
         t("details.rezPaid", { amount: n("rezCostPaid")! }),
       );
     }
-    if (b("crashEverettChoiceOpened") || s("crashEverettDisposition")) {
-      const replacement = name(d("drawReplacementSourceDefinitionId"));
-      if (!replacement)
-        throw Error("chronicle_draw_install_replacement_missing");
-      parts.push(
-        t(
-          b("crashEverettChoiceOpened")
-            ? "details.drawReplacementChoiceOpened"
-            : s("crashEverettDisposition") === "trash"
-              ? "details.drawReplacementTrashed"
-              : "details.drawReplacementReturned",
-          { source: replacement },
-        ),
-      );
-    }
+
     if (
       status === "installed" &&
       n("trashedCount") !== undefined &&
@@ -563,26 +549,7 @@ export function completionDrawDetail(
         t("details.rezPaid", { amount: n("rezCostPaid")! }),
       );
     }
-    const replacementOpened = b("crashEverettChoiceOpened") === true;
-    const disposition = s("crashEverettDisposition");
-    if (replacementOpened || disposition) {
-      const replacement = name(d("drawReplacementSourceDefinitionId"));
-      if (
-        !replacement ||
-        (disposition !== undefined && !["trash", "top"].includes(disposition))
-      )
-        throw Error("chronicle_normal_maintenance_draw_replacement_missing");
-      parts.push(
-        t(
-          replacementOpened
-            ? "details.drawReplacementChoiceOpened"
-            : disposition === "trash"
-              ? "details.drawReplacementTrashed"
-              : "details.drawReplacementReturned",
-          { source: replacement },
-        ),
-      );
-    }
+
     const status = s(completionPrefix + "DrawStatus");
     if (status) {
       const amount = n(completionPrefix + "DrawnCount");
@@ -809,22 +776,23 @@ export function scoredAgendaDrawDecisionDetail(facts: EventDetailContext): Chron
   }
 }
 
-export function replacementDrawDetail(facts: EventDetailContext): ChronicleDetail | undefined {
-  const { action, s, d, name, say } = facts;
-  if (action === "resolve_choice" && s("crashEverettDisposition")) {
-    const replacement =
-      name(d("drawReplacementSourceDefinitionId", "sourceDefinitionId")) ??
-      s("drawReplacementSourceTitle");
-    if (
-      !replacement ||
-      !["trash", "top"].includes(s("crashEverettDisposition")!)
-    )
-      throw Error("chronicle_draw_replacement_result_missing");
-    return say(
-      s("crashEverettDisposition") === "trash"
-        ? "drawReplacementTrashed"
-        : "drawReplacementReturned",
-      { source: replacement },
-    );
-  }
+export function drawReplacementChronicle(
+  p: EventDetailContext["p"],
+  catalog: EventDetailContext["context"]["cardPresentationsById"],
+  translate: EventDetailContext["t"],
+) {
+  const opening = p.crashEverettChoiceOpened === true, disposition = p.crashEverettDisposition;
+  if (!opening && disposition === undefined) return;
+  const sourceDefinitionId = firstDefinitionId(p, ["drawReplacementSourceDefinitionId"]);
+  const source = publicCardTitle(sourceDefinitionId, catalog) ?? firstString(p, ["drawReplacementSourceTitle"]);
+  if (!sourceDefinitionId || !source ||
+      (disposition !== undefined && disposition !== "trash" && disposition !== "top"))
+    throw Error("chronicle_draw_replacement_result_missing");
+  return {
+    sourceDefinitionId, source,
+    ...(opening && { opened: translate("details.drawReplacementChoiceOpened", { source }) }),
+    ...(disposition !== undefined && {
+      resolved: translate(disposition === "trash" ? "details.drawReplacementTrashed" : "details.drawReplacementReturned", { source }),
+    }),
+  };
 }

@@ -1421,6 +1421,10 @@ Sie darf weder als Ergebnis noch als öffentliche Ablaufbindung erscheinen.
 Die bestätigte Ablage beim Ziehersatz nutzt in allen Aufrufen dieselbe
 Darstellung. Trash und Rücklage behalten ihre eigene Meldung, ohne
 die zuvor gezogenen Karten erneut als Ziehung zu zählen.
+Das offene Angebot folgt den tatsächlichen Ergebnissen. Nur seine
+nachgewiesen abgeschlossene Frage entfällt in der Anzeigenprojektion.
+Lücken und widersprüchliche Bindungen bleiben erkennbar. Installation
+und Wartung besitzen dafür keinen eigenen Ersatztext mehr.
 
 Rezzen in einer Wahl veröffentlicht den vorhandenen Effekt `rez_card`
 mit öffentlicher Kartenquelle und tatsächlich bezahlten Kosten.

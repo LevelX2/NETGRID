@@ -256,9 +256,12 @@ it.each(["de", "en", "fr"] as const)(
               ),
             ),
           };
-          expect(title).toContain(
-            formatChronicleEvent(child, side, context).title,
-          );
+          const childTitle = formatChronicleEvent(child, side, context).title;
+          const prompt = event.publicPayload.crashEverettChoiceOpened === true
+            ? translate("details.drawReplacementChoiceOpened", { source: titles[369]!.title }) : undefined;
+          for (const part of (prompt ? [childTitle.replace(prompt, "").trim(), prompt] : [childTitle]).filter(Boolean))
+            expect(title.split(part)).toHaveLength(2);
+          if (prompt) expect(title.endsWith(prompt)).toBe(true);
         }
         const html = renderToStaticMarkup(
           <IntlProvider locale={locale} messages={messages} timeZone="UTC">
@@ -275,7 +278,9 @@ it.each(["de", "en", "fr"] as const)(
           </IntlProvider>,
         );
         expect(html).toContain(titles[719]!.title);
-        expect(html).not.toMatch(
+        if (event.publicPayload.chronicleParts?.some(part => part.receipt.kind === "drawReplacementResolved"))
+          expect(accessibleCreditText(html)).toContain(translate("panel.sequenceStartMissing", { eventId: event.eventId }));
+        expect(accessibleCreditText(html)).not.toMatch(
           /Aktion ausgeführt|Auswahl aufgelöst|missing|undefined/,
         );
         shown.push(title);

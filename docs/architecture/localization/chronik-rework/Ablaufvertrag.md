@@ -165,8 +165,18 @@ Sie enthält weder private Auswahlkennungen noch Kartenidentitäten oder
 Kandidatenzahlen. Bei einem Familienwechsel führt der gemeinsame
 Choice-Erzeuger den älteren Ursprung vor dem neuen auf. Bei gleichem
 Ursprung bleibt die Reihenfolge der Erzeuger erhalten.
-Die Anzeigenprojektion und die gemeinsame Ersatzdarstellung folgen
-im nächsten Teil der Umstellung.
+Die Anzeigenprojektion entfernt ausschließlich den geprüften, kontinuierlich
+abgeschlossenen Eröffnungsmarker aus ihrer Anzeigekopie. Die Rohereignisse,
+Ziehmengen, Zahlungen und weitere Folgen bleiben erhalten. Bei Lücken oder
+widersprüchlicher Zuordnung bleibt die Frage eigenständig. Ungültige Marker
+bleiben für die strukturierte Diagnose erhalten und dürfen keine andere
+Folge verdecken.
+
+Die gemeinsame Ersatzdarstellung steht außerhalb der Auswahl eines ersten
+passenden Fachtexts. Der Abschluss steht vor daraus folgenden weiteren
+Ergebnissen, das neue Angebot nach den bestätigten Folgen. Installation,
+Wartung und normale Ziehungen verwenden dafür denselben Leser. Eine reine
+Ersatzfrage gehört dem Runner, auch wenn sie auf die Antwort der Korp folgt.
 
 ## Projektion und Fehler
 

@@ -33,7 +33,7 @@ export function chronicleSequencePresentation(events: readonly PublicGameEvent[]
     const { eventId, publicPayload: p } = event;
     const gain = p.creditGainReplacement;
     const withdrawal = p.hostedCreditWithdrawal;
-    if (!gain && !withdrawal && !p.chronicleParts) continue;
+    if (!gain && !withdrawal && !p.chronicleParts && !p.crashEverettChoiceOpened && p.crashEverettDisposition === undefined) continue;
     const order = byEventId.get(eventId)?.map(step => step.part.receipt.kind) ?? [];
     const claims = Array.isArray(p.chronicleParts)
       ? p.chronicleParts.map(part => part?.receipt?.kind) : [];
@@ -69,12 +69,18 @@ export function chronicleSequencePresentation(events: readonly PublicGameEvent[]
     const visibleWithdrawal = visibleWindow(
       read("withdrawalOpened", withdrawal?.opened), read("withdrawalResolved", withdrawal?.resolved),
     );
+    const visibleReplacementOpened = read("drawReplacementOpened", p.crashEverettChoiceOpened === true ? true : undefined);
+    const visibleReplacementResolved = read("drawReplacementResolved", p.crashEverettDisposition);
+    const hasReplacement = p.crashEverettChoiceOpened === true || p.crashEverettDisposition !== undefined ||
+      claims.includes("drawReplacementOpened") || claims.includes("drawReplacementResolved");
     const hasGain = !!gain || claims.includes("creditGainOpened") || claims.includes("creditGainResolved");
     const hasWithdrawal = !!withdrawal || claims.includes("withdrawalOpened") || claims.includes("withdrawalResolved");
-    if (!hasGain && !hasWithdrawal) continue;
+    if (!hasGain && !hasWithdrawal && !hasReplacement) continue;
+    const closedReplacement = hidden?.has("drawReplacementOpened") && p.crashEverettDisposition === undefined;
     const closedGain = hidden?.has("creditGainOpened") && !gain?.resolved && !claims.includes("creditGainResolved");
     if ((hasGain && !visibleGain && !closedGain) ||
-        (hasWithdrawal && !visibleWithdrawal && !hidden?.has("withdrawalOpened")))
+        (hasWithdrawal && !visibleWithdrawal && !hidden?.has("withdrawalOpened")) ||
+        (hasReplacement && !visibleReplacementOpened && visibleReplacementResolved === undefined && !closedReplacement))
       diagnose("invalid_receipt");
 
     projections.set(eventId, current => {
@@ -83,6 +89,11 @@ export function chronicleSequencePresentation(events: readonly PublicGameEvent[]
       else delete publicPayload.creditGainReplacement;
       if (visibleWithdrawal) publicPayload.hostedCreditWithdrawal = visibleWithdrawal;
       else delete publicPayload.hostedCreditWithdrawal;
+      if (hasReplacement) {
+        if (visibleReplacementOpened) publicPayload.crashEverettChoiceOpened = true;
+        else if (closedReplacement) delete publicPayload.crashEverettChoiceOpened;
+        if (visibleReplacementResolved !== undefined) publicPayload.crashEverettDisposition = visibleReplacementResolved;
+      }
       const rejected = withdrawal?.resolved;
       if (rejected && !visibleWithdrawal?.resolved && Array.isArray(publicPayload.resolvedEffects)) {
         // Do not announce a rejected debit through the standalone effect path.

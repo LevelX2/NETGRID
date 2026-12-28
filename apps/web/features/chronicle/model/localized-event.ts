@@ -1,3 +1,4 @@
+import { drawReplacementChronicle } from "./event-details/draws";
 import { runStartDecision } from "./run-start-movement";
 import { cardRunOpening } from "./card-run-opening";
 import { temporaryRunGrant } from "./run-temporary-credits";
@@ -1341,6 +1342,27 @@ export function formatSemanticChronicleEvent(
       : translate("details.compactForSide", {
           subject: semanticChronicleSubject("runner", side, actor === "runner" && isAi, translate), result: outcome,
         }));
+  }
+  const replacement = drawReplacementChronicle(payload, context.cardPresentationsById, translate);
+  if (replacement) {
+    const standalone = result.hasProjectedOutcome === false;
+    if (replacement.resolved)
+      replaceTitle(standalone ? replacement.resolved : replacement.resolved + " · " + result.title);
+    if (replacement.opened) appendOutcome(replacement.opened);
+    if (standalone) {
+      result.actor = "runner";
+      result.category = "card";
+      result.chips = [translate("side.runner")];
+      result.groupLabel = translate("group.card");
+    }
+    if (!result.cardDefinitionId) {
+      result.cardDefinitionId = replacement.sourceDefinitionId;
+      result.cardTitle = replacement.source;
+      delete result.cardText;
+      result.cardDetailLines = [];
+    }
+    result.visibility = "public";
+    if (result.importance === "normal") result.importance = "important";
   }
   if (
     entryContinuation &&

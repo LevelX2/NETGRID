@@ -33,7 +33,6 @@ import {
   corpDrawAndRecoveryDetail,
   groupDrawReplacementDetail,
   scoredAgendaDrawDecisionDetail,
-  replacementDrawDetail,
 } from "./event-details/draws";
 import {
   installedIcePositionDetail,
@@ -221,7 +220,6 @@ const BASE_DETAIL_PRESENTERS: readonly ((
   storedAndVirusCountersDetail,
   accessReplacementDecisionDetail,
   privateAccessLookDetail,
-  replacementDrawDetail,
   drawTaxDetail,
   securityPurgeDetail,
   accessPaymentDetail,

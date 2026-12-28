@@ -21,6 +21,7 @@ import { addCorpCardToHqForTest, addRezzedCorpRootForTest, passRootRezWindowBefo
 import { projectEngineEventToPublicEvent } from "../../server/src/event-projection";
 import { spectatorEvent } from "../../server/src/spectator-view";
 import { publicChronicleCardDefinitionIds } from "../features/chronicle/chronicle-public-card-ids";
+import { chronicleSequencePresentation } from "../features/chronicle/model/sequence-presentation";
 import { presentation } from "../test-utils/chronicle-run-start";
 import { createTranslator } from "use-intl/core";
 import { describe, expect, it } from "vitest";
@@ -607,6 +608,56 @@ it.each(["rez", "pass"] as const)("publishes the actual pre-draw Corp %s decisio
       }
     }
     if (side !== "observer") expect(drawSounds(result, side, view)).toEqual([[1], [1]]);
+  });
+});
+
+it.each((["off", "active", "hidden"] as const).flatMap(tax =>
+  [undefined, 307].flatMap(source => (["trash", "top"] as const).map(disposition => [tax, source, disposition] as const)),
+))("settles only the bound replacement question for %s tax, source %s and %s", (tax, source, disposition) => {
+  const { state, draw } = runnerDrawPosition(tax, true, source);
+  const steps = payDrawTaxes(draw), opened = steps.at(-1)!;
+  const end = applyChoice(opened, "runner", opened.pendingChoice!.options.find(o => o.id.startsWith(disposition + "_"))!.id);
+  checkPublicSequence(state, [...steps, end], (events, view, locale, side) => {
+    const open = events.at(-2)!, close = events.at(-1)!, before = structuredClone(events);
+    const question = view.translate("details.drawReplacementChoiceOpened", { source: testCardTitle(369, locale) });
+    const text = view.translate(disposition === "trash" ? "details.drawReplacementTrashed" : "details.drawReplacementReturned", { source: testCardTitle(369, locale) });
+    expect(view.show(open).actor).toBe("runner");
+    const settled = chronicleSequencePresentation(events);
+    expect(settled.diagnostics).toEqual([]);
+    const projected = settled.present(open);
+    const expected = { ...open.publicPayload };
+    delete expected.crashEverettChoiceOpened;
+    expect(projected.publicPayload).toEqual(expected);
+    const gap = { ...close, eventId: close.eventId + 1 };
+    const wrongSource = structuredClone(open);
+    wrongSource.publicPayload.chronicleParts!.find(p => p.receipt.kind === "drawReplacementOpened")!.sourceDefinitionId = 525;
+    for (const mode of ["simple", "medium", "full"] as const) {
+      expect(view.render(events.slice(0, -1), mode).split(question)).toHaveLength(2);
+      const completed = view.render(events, mode);
+      expect(completed).not.toContain(question);
+      expect(completed.split(text)).toHaveLength(2);
+      expect(view.render([...events.slice(0, -1), gap], mode).split(question)).toHaveLength(2);
+      expect(view.render([wrongSource, close], mode).split(question)).toHaveLength(2);
+      if (!source && tax === "off") {
+        const subject = view.translate(side === "runner" ? "actor.you" : "actor.runner");
+        expect(completed.split(view.translate("event.cardsDrawn", { subject, count: 2 }))).toHaveLength(2);
+      }
+    }
+    if (!source && tax === "off" && disposition === "top") {
+      // Controlled formatter-only variant without a complete encounter-payment receipt.
+      const continuation: PublicGameEvent = {
+        ...open, type: "continue_run",
+        publicPayload: {
+          actor: "runner" as const, actionType: "continue_run", encounterContinue: true,
+          encounterTaxServerId: "r1", crashEverettChoiceOpened: true,
+          drawReplacementSourceDefinitionId: 369, chronicleParts: open.publicPayload.chronicleParts!,
+        },
+      };
+      expect(view.show(continuation).coveredByEncounterTax).not.toBe(true);
+    }
+    expect(events).toEqual(before);
+    if (locale === "de")
+      expect(formatChronicleEvent(open, side, { cardPresentationsById: view.cardPresentationsById })).toEqual(view.show(open));
   });
 });
 
