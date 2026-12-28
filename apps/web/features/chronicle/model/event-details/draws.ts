@@ -5,7 +5,6 @@ import { type ChronicleDetail } from "../detail-types";
 import { publicCardTitle, requirePublicCardTitle } from "../../../cards/public-card-presentation";
 import { cardDefinitionIdsFromCsv } from "../../../cards/card-definition-id";
 import { confirmedCorpDrawReplacement, corpDrawResultEffect } from "../chronicle-corp-draw";
-import { firstDamageDrawPresentation } from "../chronicle-first-damage-draw";
 import { computerSourceForActor, semanticChroniclePossessive } from "../wording";
 import { firstDefinitionId, firstNumber, firstString } from "../detail-payload";
 
@@ -43,28 +42,6 @@ export function printedSubroutineDrawDeclinedDetail(
       title: t("details.subroutineDrawDeclined", { source }),
       category: "run",
       visibility: "public",
-    };
-  }
-}
-
-export function firstDamageDrawDecisionDetail(
-  facts: EventDetailContext,
-): ChronicleDetail | undefined {
-  const { context, t, p } = facts;
-  if (p.firstDamageDrawDecision === true) {
-    const result = firstDamageDrawPresentation(
-      p,
-      context.cardPresentationsById,
-      t,
-    ).result;
-    if (!result) throw Error("chronicle_first_damage_draw_result_missing");
-    return {
-      title: result.text,
-      category: "card",
-      visibility: "public",
-      cardDefinitionId: result.id,
-      cardTitle: result.source,
-      chips: [result.source],
     };
   }
 }

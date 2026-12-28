@@ -1,4 +1,4 @@
-import type { ChronicleFlowCursor, GameState } from "@netgrid/shared";
+import type { ChronicleFlowCursor, CompletionDrawPhase, CompletionDrawProfile, GameState, LegalAction } from "@netgrid/shared";
 
 /** Source owners reserve their public slot when their continuation is created. */
 export function createChronicleFlowCursor(
@@ -6,6 +6,16 @@ export function createChronicleFlowCursor(
   startId: number,
 ): ChronicleFlowCursor {
   return { originStateVersion: state.stateVersion + 1, startId, step: 0 };
+}
+
+/** All optional draw owners publish through the same receipt channel. */
+export function reportCompletionDraw(
+  state: GameState, action: LegalAction, cursor: ChronicleFlowCursor | undefined,
+  profile: CompletionDrawProfile, phase: CompletionDrawPhase,
+): void {
+  if (!cursor) throw Error("completion_draw_chronicle_missing");
+  const reports = action.completionDrawChronicle ??= {};
+  (reports[profile] ??= {})[phase] = reportChronicleFlowCursor(state, cursor);
 }
 
 /** A second report in the same transition updates its existing public receipt. */

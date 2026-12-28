@@ -220,8 +220,8 @@ export function shouldSuppressChronicleEventItem(
     payload.runTagReceiptRemovalAccepted !== undefined ||
     ((payload.runnerInstallationDrawOpenedSourceDefinitionId !== undefined ||
       payload.runnerInstallationDrawStatus !== undefined) && hasProjectedOutcome !== false) ||
-    payload.firstDamageDrawOpenedSourceDefinitionId !== undefined ||
-    payload.firstDamageDrawStatus !== undefined ||
+    ((payload.firstDamageDrawOpenedSourceDefinitionId !== undefined ||
+      payload.firstDamageDrawStatus !== undefined) && hasProjectedOutcome !== false) ||
     payload.corpDiscardSelectionStarted === true ||
     payload.hiddenZoneAction === "draw_discard" ||
     payload.gripHardwareRevealStatus !== undefined ||

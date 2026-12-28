@@ -289,10 +289,12 @@ Berichtszeitpunkt bleibt intern im typisierten Ergebnisfeld der LegalAction.
 Private Aktionskennungen und gezogene Kartenlisten gelangen nicht in den Bezug.
 
 `CHRONICLE_START_SLOTS` reserviert bei den heutigen Erzeugern Platz 0 für
-die höchstens eine neue Auswahl und Platz 1 für den höchstens einen neuen
-Zieh-/Installations-Elternablauf einer Aktion. Beide können im selben Ereignis
-beginnen. Diese Kardinalität gilt für die aktuellen Aufrufer; weitere echte
-Elternstarts erfordern vor ihrer Einführung eine gemeinsame Reservierung.
+die aktuelle Auswahl, Platz 1 für den Zieh-/Installations-Elternablauf und
+Platz 2 für das FirstDamage-Angebot. Letzteres kann schon öffentlich berichtet
+sein, bevor dieselbe Aktion es für eine neue Korp-Einkommenswahl auf Platz 0
+suspendiert. Die festen Plätze verhindern diese belegte Kollision. Je Familie
+beginnt höchstens ein Ablauf pro Aktion; weitere gleichzeitige Starts erfordern
+vor ihrer Einführung eine gemeinsame Reservierung.
 Die gemeinsame Ereigniskomposition wahrt die Reihenfolge der Ursprünge.
 
 Der geschlossene Beleg `drawInstall` verweist auf die vorhandenen Felder
@@ -320,8 +322,8 @@ Choice-Startplatz 0. Bei Annahme geht er in den vorhandenen drawing-Zustand
 besitzt einen jüngeren Ursprung und kollidiert damit nicht. Der echte
 Zieh-/Installations-Parent behält Platz 1.
 
-Der geschlossene Beleg `completionDraw` nennt nur das Profil maintenance
-oder installation und die Phase opened oder result. Der gemeinsame
+Der geschlossene Beleg `completionDraw` nennt nur das Profil maintenance,
+installation oder damage und die Phase opened oder result. Der gemeinsame
 Shared-Leser ordnet diese Kombination den vorhandenen kanonischen Feldern
 zu. Ergebnis A und neues Angebot B dürfen im selben Ereignis vorkommen,
 auch bei gleicher Kartendefinition. Ihre kanonischen Belegplätze bleiben
@@ -341,11 +343,32 @@ Completion-Fakten werden unabhängig zum primären Ergebnis komponiert.
 Reparatur, Installation, Gebühren, Rez und Credit haben weiterhin ihre
 zuständigen Ergebnisdarsteller. Der zweite Installationsleser und die
 beiden alten Completion-Nachbarregeln sind entfernt, ebenso das nur zur
-Verteilung zwischen den Lesern genutzte Decision-Flag. FirstDamage bleibt
-außerhalb dieses Schritts. Die Wartungsziehung wird mangels einer aktuellen
+Verteilung zwischen den Lesern genutzte Decision-Flag. Die Wartungsziehung wird mangels einer aktuellen
 Karte mit diesem Effekt ausdrücklich als kontrollierte Regelvariante
 geprüft; ihre Registry-Variante bleibt auch während aller Replays aktiv.
 
+
+FirstDamage verwendet denselben Leser, Beleg und Darstellungszusatz.
+Sein Cursor entsteht erst beim ersten kanonischen Angebotsbericht, bleibt
+bis zur Antwort am Reward und wandert bei unterbrochenem Ziehen in den
+vorhandenen FirstDamage-Frame. Der minimale drawing-Zustand behält seine
+Zähl- und Sequenzbindung; eine zweite Cursoruhr entsteht dort nicht.
+Eine wiederhergestellte Frage erhält weiterhin ihre neue regelgültige
+choiceId und stateVersion, aber keinen neuen öffentlichen Ursprung und
+keinen wiederholten Angebotsbericht. Schadenskennung, physische Quelle,
+Antwortreihenfolge, Ziehsequenz und Caller bleiben private Regelbindungen.
+
+Die nativen Proben in `first-damage-followups-chronicle.test.tsx` prüfen
+Geschwisterangebote, Korp-Zuteilung, Gebühren, beide Ersatzantworten,
+Nullziehung und Verzicht sowie die einmalige Rückkehr zur Auszahlung.
+`first-damage-offer-restoration-chronicle.test.tsx` verbindet Lucidrines
+Run-Endschaden mit zwei Einkommen und Investment Firm: zwei Starts im
+selben Ereignis bleiben getrennt, das restaurierte Angebot behält seinen
+Ursprung. Eine zusätzliche native Folge mit Hourglass prüft die Unterbrechung
+vor dem ersten öffentlichen Angebot: erst nach der Maintenance-Zuteilung
+entsteht dessen Cursor, die spätere Antwort ist Schritt 1.
+Beide Proben prüfen Replay, Hash und DE/EN/FR in beiden
+Spielersichten und als Zuschauer.
 
 Eine abgelöste reine Annahme-Choice erzeugt keine leere Bestätigungszeile.
 Ablaufmetadaten allein gelten nicht als sichtbares Ergebnis. Die vorhandene

@@ -2,8 +2,8 @@ import type { CompletionDrawPhase, CompletionDrawProfile } from "./completion-dr
 import type { Side } from "./game-types";
 import { isCardDefinitionId, type CardDefinitionId } from "./identifiers";
 
-/** Current producers open at most one Choice and one true draw/install parent per action. */
-export const CHRONICLE_START_SLOTS = { choice: 0, drawInstall: 1 } as const;
+/** Damage rewards may open before income suspends them for a second Choice. */
+export const CHRONICLE_START_SLOTS = { choice: 0, drawInstall: 1, firstDamage: 2 } as const;
 
 /** Private continuation provenance; its public part contains no report clock. */
 export type ChronicleFlowCursor = {
@@ -59,7 +59,7 @@ function readReceipt(value: unknown): ChronicleReceipt | undefined {
   if (!record(value)) return;
   const { kind, effectId } = value;
   if (kind === "completionDraw" && fields(value, ["kind", "profile", "phase"]) &&
-      (value.profile === "maintenance" || value.profile === "installation") &&
+      (value.profile === "maintenance" || value.profile === "installation" || value.profile === "damage") &&
       (value.phase === "opened" || value.phase === "result"))
     return { kind, profile: value.profile, phase: value.phase };
   if (

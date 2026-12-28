@@ -32,9 +32,6 @@ import { ripCounterSinkChronicleText } from "./rip-counter-sink-receipt";
 import { choiceTagGain, reportedChoiceEffect, hasCreditDecision, programMemoryStep, type ChoiceEvent } from "./resolved-choices";
 import { trashProtectionOutcomes } from "./chronicle-trash-protection";
 import { orderedTagOffer } from "./chronicle-tag-shield";
-import {
-  firstDamageDrawPresentation,
-} from "./chronicle-first-damage-draw";
 import { cardDefinitionIdsFromCsv } from "../../cards/card-definition-id";
 import { spendLimitWindow } from "./run-spend-limit";
 import { runStartMoveWindow, runStartReorderWindow } from "./run-start-movement";
@@ -928,14 +925,6 @@ export function chronicleEventSupplement(
     );
     hasCompactOutcomes = true;
   }
-  const damageDraw = firstDamageDrawPresentation(
-    p,
-    context.cardPresentationsById,
-    t,
-  );
-  if (damageDraw.result && p.firstDamageDrawDecision !== true)
-    outcomes.push(damageDraw.result.text);
-  if (damageDraw.opened) outcomes.push(damageDraw.opened.text);
   const add = (key: string, values: Record<string, string | number>) =>
     lines.push(t(`details.${key}`, values));
   const known = (v: number | undefined) => v ?? t("details.unknown");

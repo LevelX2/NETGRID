@@ -18,7 +18,7 @@ function event(version: number, profile: CompletionDrawProfile, phase: "opened" 
     } };
 }
 
-it.each(["maintenance", "installation"] as const)("separates result A from the next same-source %s offer in one event (synthetic)", profile => {
+it.each(["maintenance", "installation", "damage"] as const)("separates result A from the next same-source %s offer in one event (synthetic)", profile => {
   const first = event(10, profile, "opened", 10, 0), pending = event(11, profile, "result", 10, 1);
   const closed = event(12, profile, "result", 10, 2, "completed");
   const next = event(12, profile, "opened", 12, 0);
@@ -40,7 +40,7 @@ it.each(["maintenance", "installation"] as const)("separates result A from the n
   expect([first, pending, closed, declined]).toEqual(before);
 });
 
-it.each(["maintenance", "installation"] as const)("reads actual zero and rejects corrupt %s facts (synthetic)", profile => {
+it.each(["maintenance", "installation", "damage"] as const)("reads actual zero and rejects corrupt %s facts (synthetic)", profile => {
   const first = event(10, profile, "opened", 10, 0), end = event(11, profile, "result", 10, 1, "completed");
   expect(readCompletionDrawReceipt(end.publicPayload, profile, "result")?.amount).toBe(0);
   for (const change of ["amount", "source", "target", "status", "step", "origin"] as const) {

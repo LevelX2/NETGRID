@@ -1,4 +1,5 @@
 import type { CounterType } from "./game-types";
+import type { ChronicleFlowCursor } from "./chronicle-sequence";
 import type { CardDefinitionId, CardInstanceId, RunId } from "./identifiers";
 import type { LegalAction } from "./legal-actions";
 
@@ -31,6 +32,7 @@ export type AccessDamageFrame = DamageCaller & {
 /** Only a suspended draw needs this frame. Sibling rewards keep their order. */
 export type FirstDamageDrawFrame = {
   kind: "first_damage_draw";
+  chronicle: ChronicleFlowCursor;
   damageId: string;
   sourceCardId: CardInstanceId;
   sourceDefinitionId: CardDefinitionId;

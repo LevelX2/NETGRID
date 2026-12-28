@@ -3,12 +3,12 @@ import { isCardDefinitionId } from "./identifiers";
 import { integer } from "./chronicle-sequence";
 
 export const COMPLETION_DRAW_PREFIXES = {
-  maintenance: "normalMaintenance", installation: "runnerInstallation",
+  maintenance: "normalMaintenance", installation: "runnerInstallation", damage: "firstDamage",
 } as const;
 export type CompletionDrawProfile = keyof typeof COMPLETION_DRAW_PREFIXES;
 export type CompletionDrawPhase = "opened" | "result";
 
-/** One reader for both completion owners' existing canonical public fields. */
+/** One reader for optional reward draws' existing canonical public fields. */
 export function readCompletionDrawReceipt(
   payload: PublicEventPayload, profile: CompletionDrawProfile, phase: CompletionDrawPhase,
 ) {

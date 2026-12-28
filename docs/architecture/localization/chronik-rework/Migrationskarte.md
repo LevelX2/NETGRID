@@ -1288,9 +1288,21 @@ sind entfernt. Native Gegenproben in `completion-draw-followups-chronicle.test.t
 prüfen beide Ersatzantworten, reale Gebühren, Leerziehung, Verzicht sowie
 unabhängigen Abwurf und Korp-Creditzuteilung. Wartungsziehen bleibt ausdrücklich
 eine kontrollierte Regelvariante; Wiederinstallation verwendet reale Karten.
-- **09a.6c.3c offen** · Verschachtelte FirstDamage-Ziehungen auf Doppelungen
-oder fehlende Ergebnisse prüfen. Die bestehende gemeinsame Ablösung
-wiederverwenden; keine zusätzlichen Paarregeln ergänzen.
+- **09a.6c.3c** · FirstDamage verwendet das vorhandene CompletionDraw-Profil
+mit gemeinsamer Ablösung von Frage und Fortschritt. Der Cursor bleibt bei
+Choice-Restoration unverändert und geht bei Ziehunterbrechung in den
+vorhandenen Frame über. Eigener fester Startplatz 2 trennt das schon
+berichtete Angebot von einer danach in derselben Aktion öffnenden
+Korp-Einkommenswahl. Die separate Decoder-Einbindung, das Decision-Flag,
+Presenter-Nachträge und die Nachbarregel entfallen. Native Proben in `first-damage-followups-chronicle.test.tsx`
+und `first-damage-offer-restoration-chronicle.test.tsx` prüfen ursprünglichen
+Schaden und spätere Auszahlung jeweils einmal, Geschwisterangebote,
+Gebühren, beide Ersatzantworten, Nullziehung, Verzicht sowie suspendierte
+Angebote über mehrere Korp-Zuteilungen. Die frühe Unterbrechung durch
+Maintenance-Einkommen erzeugt den öffentlichen Ursprung erst nach dessen
+Zuteilung, ohne vorgezogenen oder wiederholten Bericht.
+Replay, Hash und Darstellung in
+DE/EN/FR aus beiden Seiten und als Zuschauer bleiben erhalten.
 - **12.9c.5b.5** · `hasChoiceSummary` verbindet Wartungsfolgen,
 HQ-Auswahl, Neuordnung, Wertung mit Kartenwahl und Upgrade-Einbau mit der
 gemeinsamen Anzeige und Sichtbarkeitsprüfung. Der deutsche Direktaufruf

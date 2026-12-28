@@ -1,3 +1,4 @@
+import { createChronicleFlowCursor, reportCompletionDraw } from "../events/chronicle-flow-cursor";
 import {
   currentExecution,
   suspendExecution,
@@ -10,6 +11,7 @@ import type {
   PlayerAction,
 } from "@netgrid/shared";
 import {
+  CHRONICLE_START_SLOTS,
   BAD_PUBLICITY_LOSS_THRESHOLD,
   RUNNER_DRAW_PROJECTION_SCHEMA_VERSION,
 } from "@netgrid/shared";
@@ -86,11 +88,13 @@ export function recordFirstRunnerDamage(
 }
 
 function resultPayload(
+  state: GameState,
   action: LegalAction,
   reward: Reward,
   status: "declined" | "pending" | "completed",
   drawnCount: number,
 ): void {
+  reportCompletionDraw(state, action, reward.chronicle, "damage", "result");
   action.payload = {
     ...action.payload,
     firstDamageDrawSourceDefinitionId: reward.sourceDefinitionId,
@@ -238,7 +242,7 @@ export function completeFirstDamageDraw(
   )
     throw Error("first_damage_draw_binding_invalid");
   delete pending.drawing;
-  resultPayload(action, frame, "completed", frame.drawnCount);
+  resultPayload(state, action, frame, "completed", frame.drawnCount);
   resumeFirstDamageRewards(state, action);
 }
 
@@ -258,7 +262,7 @@ export function resumeFirstDamageRewards(
   const drawing = currentExecution(state);
   if (drawing?.kind === "first_damage_draw") {
     if (firstDamageDrawPending(state))
-      resultPayload(action, drawing, "pending", drawing.drawnCount);
+      resultPayload(state, action, drawing, "pending", drawing.drawnCount);
     return;
   }
   if (!pending.remaining.length) {
@@ -286,6 +290,13 @@ export function resumeFirstDamageRewards(
   openFirstDamageReward(state);
   if (state.pendingChoice?.source === FIRST_DAMAGE_DRAW_SOURCE) {
     state.activeSide = "runner";
+    const reward = pending.remaining[0]!;
+    // Income can rebind this still unanswered choice in a later version.
+    // Its original public offer remains open; restoration is not a new offer.
+    const reported = reward.chronicle?.lastReportedStateVersion;
+    if (reported !== undefined && reported < state.stateVersion + 1) return;
+    reward.chronicle ??= createChronicleFlowCursor(state, CHRONICLE_START_SLOTS.firstDamage);
+    reportCompletionDraw(state, action, reward.chronicle, "damage", "opened");
     action.payload = {
       ...action.payload,
       firstDamageDrawOpenedSourceDefinitionId:
@@ -314,6 +325,7 @@ export function resolveFirstDamageDrawChoice(
     !pending ||
     currentExecution(state)?.kind === "first_damage_draw" ||
     !reward ||
+    !reward.chronicle ||
     pending.turnSerial !== state.turnSerial ||
     pending.damageId !== state.firstRunnerDamageThisTurn?.damageId ||
     choice.side !== "runner" ||
@@ -334,10 +346,9 @@ export function resolveFirstDamageDrawChoice(
   action.payload = {
     ...action.payload,
     choiceVisibility: "public",
-    firstDamageDrawDecision: true,
   };
   if (selected[0] === "decline") {
-    resultPayload(action, reward, "declined", 0);
+    resultPayload(state, action, reward, "declined", 0);
     return;
   }
   const summary = draw.drawRunnerCards(state, reward.amount);
@@ -354,12 +365,13 @@ export function resolveFirstDamageDrawChoice(
       kind: "first_damage_draw",
       damageId: pending.damageId,
       ...reward,
+      chronicle: reward.chronicle,
       drawnCount: summary.drawnCount,
       ...(state.runnerDrawSequence
         ? { drawSequenceId: state.runnerDrawSequence.sequenceId }
         : {}),
     });
   } else {
-    resultPayload(action, reward, "completed", summary.drawnCount);
+    resultPayload(state, action, reward, "completed", summary.drawnCount);
   }
 }

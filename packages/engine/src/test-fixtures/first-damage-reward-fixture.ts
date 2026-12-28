@@ -15,6 +15,7 @@ export const PHARMACY = 732;
 export function firstDamageRewardFixture(
   copies = 2,
   options: {
+    seed?: string;
     box?: boolean;
     crash?: boolean;
     rdInterface?: boolean;
@@ -52,7 +53,7 @@ export function firstDamageRewardFixture(
   };
   let state = toRunnerTurn(
     createGameAfterSetup({
-      seed: "first-damage-rewards",
+      seed: options.seed ?? "first-damage-rewards",
       runnerDeck,
       corpDeck: {
         ...ONR_V1_1_2K_CORP_DECK,

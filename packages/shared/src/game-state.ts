@@ -252,6 +252,8 @@ export type GameState = {
       sourceCardId: CardInstanceId;
       sourceDefinitionId: CardDefinitionId;
       amount: number;
+      /** One cursor, transferred to the draw frame after answering. */
+      chronicle?: ChronicleFlowCursor;
     }>;
   };
   /** The first completed program install from grip on the Runner’s own turn. */

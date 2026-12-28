@@ -392,19 +392,6 @@ function projectDrawDecisions({
 }: ChoicePair) {
   if (
     runner &&
-    same(
-      "firstDamageDrawOpenedSourceDefinitionId",
-      "firstDamageDrawSourceDefinitionId",
-    ) &&
-    q.firstDamageDrawDecision === true
-  )
-    remove(
-      "firstDamageDrawOpenedSourceDefinitionId",
-      "firstDamageDrawOfferedAmount",
-    );
-
-  if (
-    runner &&
     same("tagRemovalSourceDefinitionId") &&
     p.tagRemovalStatus === "offered" &&
     q.tagRemovalStatus === "resolved" &&

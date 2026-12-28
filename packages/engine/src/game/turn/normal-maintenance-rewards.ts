@@ -1,4 +1,4 @@
-import { createChronicleFlowCursor, reportChronicleFlowCursor } from "../events/chronicle-flow-cursor";
+import { createChronicleFlowCursor, reportCompletionDraw } from "../events/chronicle-flow-cursor";
 import { returnActingSide } from "../../mechanics/acting-side";
 import type {
   CardInstanceId,
@@ -6,7 +6,7 @@ import type {
   LegalAction,
   PlayerAction,
 } from "@netgrid/shared";
-import { CHRONICLE_START_SLOTS, RUNNER_DRAW_PROJECTION_SCHEMA_VERSION, type CompletionDrawPhase, type CompletionDrawProfile } from "@netgrid/shared";
+import { CHRONICLE_START_SLOTS, RUNNER_DRAW_PROJECTION_SCHEMA_VERSION, type CompletionDrawProfile } from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { isInstalledRunnerCard } from "../../mechanics/maintenance-state";
 import { runnerDirectDrawProjectionPayload } from "../../ability-engine/runner-draw-projection";
@@ -92,14 +92,7 @@ export function recordNormalMaintenanceCompletion(
   };
 }
 
-type CompletionKind = CompletionDrawProfile;
-
-function reportCompletionDraw(state: GameState, action: LegalAction, reward: Reward, kind: CompletionKind, phase: CompletionDrawPhase) {
-  if (!reward.chronicle) throw Error("completion_draw_chronicle_missing");
-  const reports = action.completionDrawChronicle ??= {};
-  const profile = reports[kind] ??= {};
-  profile[phase] = reportChronicleFlowCursor(state, reward.chronicle);
-}
+type CompletionKind = Exclude<CompletionDrawProfile, "damage">;
 
 function contract(kind: CompletionKind) {
   return kind === "maintenance"
@@ -136,7 +129,7 @@ function resultPayload(
   kind: CompletionKind,
 ) {
   const c = contract(kind);
-  reportCompletionDraw(state, action, reward, kind, "result");
+  reportCompletionDraw(state, action, reward.chronicle, kind, "result");
   action.payload = {
     ...action.payload,
     ...targetPayload(state, kind),
@@ -236,7 +229,7 @@ function resumeCompletionRewards(
   };
   state.activeSide = "runner";
   reward.chronicle = createChronicleFlowCursor(state, CHRONICLE_START_SLOTS.choice);
-  reportCompletionDraw(state, action, reward, kind, "opened");
+  reportCompletionDraw(state, action, reward.chronicle, kind, "opened");
   action.payload = {
     ...action.payload,
     ...targetPayload(state, kind),

@@ -607,7 +607,8 @@ describe("offers match their execution", () => {
       }
     }
     expect(
-      state.eventLog.some((e) => e.publicPayload.firstDamageDrawDecision),
+      state.eventLog.some((e) => e.publicPayload.chronicleParts?.some(p =>
+        p.receipt.kind === "completionDraw" && p.receipt.profile === "damage" && p.receipt.phase === "result")),
     ).toBe(true);
     expect(state.activeSide).toBe("runner");
     expect(actionTypes(state, "runner")).toContain("end_turn");

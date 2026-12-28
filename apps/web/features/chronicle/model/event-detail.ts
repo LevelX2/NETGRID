@@ -24,7 +24,6 @@ import { corpResourceTrashDetail } from "./chronicle-corp-resource-trash";
 import {
   printedSubroutineDrawOpenedDetail,
   printedSubroutineDrawDeclinedDetail,
-  firstDamageDrawDecisionDetail,
   corpDrawProgressDetail,
   corpRdReorderDrawDetail,
   handDiscardDetail,
@@ -156,7 +155,6 @@ const BASE_DETAIL_PRESENTERS: readonly ((
       : trash;
   },
   corpResourceTrashDetail,
-  firstDamageDrawDecisionDetail,
   corpDrawProgressDetail,
   revealedStackInstallationDetail,
   creditAccessReplacementDetail,

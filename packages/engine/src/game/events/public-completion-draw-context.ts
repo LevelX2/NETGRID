@@ -4,9 +4,21 @@ import {
   type CompletionDrawProfile,
 } from "@netgrid/shared";
 
+import { currentExecution } from "../../mechanics/execution-stack";
+
 const owners = {
   maintenance: "pendingNormalMaintenanceRewards", installation: "pendingRunnerInstallationRewards",
 } as const;
+
+function rewards(state: GameState, profile: CompletionDrawProfile) {
+  if (profile === "damage") {
+    const frame = currentExecution(state);
+    return [frame?.kind === "first_damage_draw" ? frame : undefined,
+      state.pendingFirstDamageRewards?.remaining[0]];
+  }
+  const pending = state[owners[profile]];
+  return [pending?.drawing, pending?.remaining[0]];
+}
 
 /** Publish only the already canonical public facts, with private cursor clocks removed. */
 export function publicCompletionDrawContext(before: GameState, state: GameState, action: LegalAction): Pick<PublicEventPayload, "chronicleParts"> {
@@ -16,8 +28,8 @@ export function publicCompletionDrawContext(before: GameState, state: GameState,
       const cursor = action.completionDrawChronicle?.[profile]?.[phase];
       if (!cursor) continue;
       const facts = readCompletionDrawReceipt(action.payload ?? {}, profile, phase);
-      const bound = [before[owners[profile]], state[owners[profile]]].some(pending =>
-        [pending?.drawing, pending?.remaining[0]].some(reward =>
+      const bound = [before, state].some(snapshot =>
+        rewards(snapshot, profile).some(reward =>
           reward?.chronicle?.originStateVersion === cursor.originStateVersion &&
           reward?.chronicle?.startId === cursor.startId &&
           reward?.sourceDefinitionId === facts?.sourceDefinitionId));
