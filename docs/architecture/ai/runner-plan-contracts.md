@@ -25,15 +25,20 @@ Konkurrenzgegenproben zwischen den Ownern; reine Summenassertionen ersetzen
 keine fachliche Abnahme. Gleiche Zahlen allein belegen keine doppelt
 beanspruchte fachliche Wirkung.
 
-Für Wirtschaft (Finanzierungsbedarf), Handentwicklung und Informationsgewinn
-übergibt [`runnerAssessedCandidates`](../../../packages/ai/src/plans/runner-assessed-candidates.ts)
+Für Wirtschaft (Finanzierungsbedarf), Handentwicklung, Informationsgewinn,
+zentrale Server, Außenforts und laufende Runs übergibt
+[`runnerAssessedCandidates`](../../../packages/ai/src/plans/runner-assessed-candidates.ts)
 die bei der Bewertung ermittelten Kandidaten einmal an die Ausarbeitung der
-Route. Das gilt innerhalb derselben Bot-Entscheidung für dasselbe Signal
-und denselben Scheduler-Kontext bei unveränderter Zustandsversion und
-unveränderten Listen der LegalActions, Kandidaten und Ausschlüsse. Die
-Entdeckung und jede neue Bewertung prüfen den Vorschlag erneut. In offenen
-Auswahlfenstern prüft das Modul die aktuell wählbaren Optionen auch bei der
-Ausarbeitung der Route.
+Route. Zentrale Server und laufende Runs verwenden dabei bereits während
+der Bewertung die vollständige Liste für den Siegnachweis im Archiv oder
+den Vergleich eingeschränkter Run-Aktionen. Die Übergabe gilt innerhalb
+derselben Bot-Entscheidung für dasselbe Signal und denselben
+Scheduler-Kontext. Kandidaten und Ausschlüsse müssen unverändert sein.
+Wechseln Angebotsliste, Spielseite, Zustandsversion oder Timingpunkt,
+wird der gemeinsame Aktionsindex neu aufgebaut und der Vorschlag erneut
+geprüft. Auch die Entdeckung und jede neue Bewertung prüfen den Vorschlag
+erneut. Bei einer offenen Auswahl prüft das Modul die aktuell wählbaren
+Optionen auch bei der Ausarbeitung der Route.
 
 ## 1. `runner.opening_strategy`
 
@@ -6352,6 +6357,21 @@ und Ablehnung bleiben beim bestehenden Remote-Owner, nicht beim Choiceresolver.
 Die reine Trash-Bewertung liegt unter `access/`; der Runtime-Adapter bindet
 sie an die tatsächlich angebotene Trash-Action und deren zweckgebundene
 Credit-Quote.
+
+Bei mehreren Zahlungswegen für dieselbe Karte bewertet
+`runner.convert_run_window` jeden aktuell zugelassenen Weg einmal. Für
+Budget und Verzicht gilt derselbe Vergleich. Vorrang haben Wege mit
+Trash-Empfehlung, dann die höhere Marge, der geringere Bedarf an freien
+Credits, das kleinere zusätzliche Reservedefizit und der geringere Gesamtpreis.
+Bei Gleichstand entscheidet die Aktions-ID nur über den Nachweis zum
+Verzicht. Dessen Wert vor dem Planbonus ist die negative Marge des besten
+Wegs. Das Budget umfasst nur freie Credits nach Abzug der zweckgebundenen
+Zahlung. Die Zugprojektion verwendet für das aktuelle Asset oder Upgrade
+dieselbe zweckgebundene Quote der Engine. Sie prüft nur den tatsächlich aus
+dem freien Guthaben zu zahlenden Rest und endet an der Engine-Fortsetzung.
+Die einzelnen Wege bleiben mit eigener Marge und eigener Quellenbindung im
+Angebot des Moduls. Ohne zugelassenen Weg bleibt die Absicht des
+übergeordneten Plans erhalten.
 
 Beim laufenden Zugriff bewertet der Runner auch, ob ein Trash weitere
 RIP-Marker bei späteren Zugriffen auf dieselbe Installation verhindern kann.

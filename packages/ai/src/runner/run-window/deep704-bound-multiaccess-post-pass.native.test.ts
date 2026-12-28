@@ -11,7 +11,6 @@ import type { RunnerRunOrigin } from "../../plans/runner-run-origin-contract";
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
 import { buildActionCardSemanticProfilesByDefinitionId } from "../../actions/action-card-semantic-profiles";
 import { visibleSourceDefinitionsByInstanceId } from "../../runtime/visible-source-definitions";
-import { buildRunnerEconomyPosture } from "../../runner-run-target-evaluation";
 import { releaseAiMatchRuntime } from "../../runtime/match-runtime-memory";
 import {
   runnerRunRiskContractReassessment,
@@ -71,7 +70,6 @@ function assessment(
     input,
     candidates,
     [],
-    buildRunnerEconomyPosture({ input }),
     {
       runnerEncounterActionExclusion: (_input, action) => {
         expect(["pump_breaker", "break_subroutine"]).not.toContain(action.type);

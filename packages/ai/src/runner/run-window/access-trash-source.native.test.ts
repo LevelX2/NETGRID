@@ -18,6 +18,9 @@ import {
   offered,
 } from "../../../../../tests/maintenance-window/final-support/fixture";
 import { chooseAiAction, releaseAiMatchRuntime } from "../../index";
+import { residentPlanPortfolioSnapshot } from "../../plans/resident-plan-portfolio-memory";
+import { buildRunnerEconomyPosture } from "../../runner-economy-posture";
+import { assessCurrentAccessWindow } from "./run-window-access";
 import { bindTurnPlanChoices } from "../../plans/turn-planning-contracts";
 
 function access(target: number) {
@@ -69,6 +72,119 @@ function access(target: number) {
   );
   return { state, card, sources };
 }
+
+it.each([
+  { target: 722, credits: 10, trash: true },
+  { target: 722, credits: 4, trash: false },
+  { target: 578, credits: 4, trash: true },
+  { target: 578, credits: 10, trash: true },
+])(
+  "compares access to $target with $credits credits independently of offer order",
+  ({ target, credits, trash }) => {
+    const { state, card } = access(target);
+    state.runner.credits = credits;
+    const actions = getLegalActions(state, "runner");
+    const cash = actions.find(
+      (a) =>
+        a.type === "trash_accessed_card" &&
+        a.payload?.accessTrashTotalCost !== undefined,
+    )!;
+    const decline = actions.find((a) => a.type === "decline_trash")!;
+    expect(
+      actions.filter((a) => a.payload?.hiddenResourceSourceCardId),
+    ).toHaveLength(2);
+    const expected = trash ? [cash, decline] : [decline];
+    const results = [false, true].map((reverse) => {
+      const input = nativeInput(state, "runner");
+      if (reverse) {
+        for (const view of [input, input.playerView])
+          view.legalActions = [...view.legalActions].reverse();
+      }
+      const result = chooseAiAction(input, { persistTacticalPlanMemory: true });
+      const window = residentPlanPortfolioSnapshot(input)?.instances.find(
+        (entry) => entry.moduleId === "runner.convert_run_window",
+      );
+      releaseAiMatchRuntime(state.matchId);
+      expect(window?.moduleState).toMatchObject({
+        signal: {
+          accessCommitment: {
+            intendedAction: trash ? "trash" : "decline",
+            trashBudget: trash ? cash.payload!.accessTrashTotalCost : 0,
+          },
+        },
+      });
+      const planning = result.decisionDebug!.planFirstDecision!.turnPlanning!;
+      expectComparedRunnerActions(
+        result,
+        "runner.convert_run_window",
+        expected,
+      );
+      expect(
+        planning.consideredLines?.map((line) => line.firstActionId).sort(),
+      ).toEqual(expected.map((a) => a.actionId).sort());
+      expect(planning.heads.map((h) => h.actionId).sort()).toEqual(
+        actions.map((a) => a.actionId).sort(),
+      );
+      const selected = trash ? cash : decline;
+      expect(result.actionId).toBe(selected.actionId);
+      const after = applyNativeAuditAction(state, selected);
+      expect(after.corp.archives.includes(card)).toBe(trash);
+      expect(after.runner.rig.resources).toEqual(state.runner.rig.resources);
+      expect(after.runner.credits).toBe(
+        credits - (trash ? Number(cash.payload!.accessTrashTotalCost) : 0),
+      );
+      return Object.fromEntries(
+        planning.heads.map((h) => [h.actionId, h.assessment!.stepValue]),
+      );
+    });
+    expect(results[0]).toEqual(results[1]);
+  },
+);
+
+it.each(["excluded", "stale", "different target"])(
+  "ignores a cheaper but %s offer when valuing decline and reserving credits",
+  (reason) => {
+    const { state } = access(722);
+    state.runner.credits = 10;
+    const input = nativeInput(state, "runner");
+    const economy = buildRunnerEconomyPosture({ input });
+    const cash = input.legalActions.find(
+      (a) =>
+        a.type === "trash_accessed_card" &&
+        a.payload?.accessTrashTotalCost !== undefined,
+    )!;
+    const decline = input.legalActions.find((a) => a.type === "decline_trash")!;
+    const resource = input.legalActions.find(
+      (a) => a.payload?.hiddenResourceSourceCardId,
+    )!;
+    const admitted = Object.fromEntries(
+      input.legalActions.map((a) => [
+        a.actionId,
+        { admissible: a !== cash || reason !== "excluded", evidenceCodes: [] },
+      ]),
+    );
+    if (reason === "stale") cash.expiresAtStateVersion--;
+    if (reason === "different target") cash.source = "another-card";
+
+    const { accessCommitment, actionAssessments } = assessCurrentAccessWindow(
+      input,
+      economy,
+      undefined,
+      admitted,
+    );
+    expect(accessCommitment).toMatchObject({
+      intendedAction: "decline",
+      trashBudget: 0,
+    });
+    expect(actionAssessments[cash.actionId]?.accessTrash).toBeUndefined();
+    const remaining = actionAssessments[resource.actionId]!;
+    expect(remaining.accessTrash).toEqual({
+      generalCreditCost: 4,
+      recommendation: "decline",
+    });
+    expect(actionAssessments[decline.actionId]?.value).toBe(-remaining.value!);
+  },
+);
 
 it.each([578, 521])(
   "keeps the normal trash and each consumed resource distinct at access to %i",

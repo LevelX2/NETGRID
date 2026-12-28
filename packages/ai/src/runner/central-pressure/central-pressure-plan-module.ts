@@ -1,3 +1,4 @@
+import { runnerAssessedCandidates } from "../../plans/runner-assessed-candidates";
 import { currentLegalActionsById } from "../../actions/current-legal-action";
 import { prepareHardwareTrashRun } from "./prepare-hardware-trash-run";
 import type { AiDecisionInput } from "@netgrid/shared";
@@ -70,6 +71,8 @@ export function runnerPressureProgressReceipt(params: {
   };
 }
 
+const routes = runnerAssessedCandidates(pressureCandidates);
+
 export function centralPressureModule(): PlanModule {
   return {
     moduleId: "runner.pressure_central",
@@ -102,7 +105,7 @@ export function centralPressureModule(): PlanModule {
       }),
     assess: (instance, context, portfolio) => {
       const current = state<PressureState>(instance);
-      const candidates = pressureCandidates(context, current.signal);
+      const candidates = routes.assess(context, current.signal);
       const routeExists =
         current.signal.reachable &&
         current.signal.marginalValue > 0 &&
@@ -172,7 +175,7 @@ export function centralPressureModule(): PlanModule {
     },
     materialize: (instance, _assessment, context) => {
       const current = state<PressureState>(instance);
-      const candidates = pressureCandidates(context, current.signal);
+      const candidates = routes.materialize(context, current.signal);
       return {
         step: {
           stepId: `${instance.instanceId}:pressure:${current.signal.serverId}`,

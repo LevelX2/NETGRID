@@ -1,3 +1,4 @@
+import { runnerAssessedCandidates } from "../../plans/runner-assessed-candidates";
 import { currentLegalActionsById } from "../../actions/current-legal-action";
 import type {
   PlanMaterialization,
@@ -22,6 +23,8 @@ type RemoteState = {
   signal: RunnerRemoteContestSignal;
   remoteExposeChoice?: RemoteExposeChoiceBinding;
 };
+
+const routes = runnerAssessedCandidates(remoteCandidates);
 
 export function remoteContestModule(): PlanModule {
   return {
@@ -49,7 +52,7 @@ export function remoteContestModule(): PlanModule {
       const routeExists =
         current.signal.reachable &&
         current.signal.marginalValue > 0 &&
-        remoteCandidates(context, current.signal).length > 0;
+        routes.hasRoute(context, current.signal);
       const resourceGaps = exactRunnerParentSupportResourceGaps(
         context,
         instance,
@@ -110,7 +113,7 @@ export function remoteContestModule(): PlanModule {
     },
     materialize: (instance, _assessment, context) => {
       const current = state<RemoteState>(instance);
-      const candidates = remoteCandidates(context, current.signal);
+      const candidates = routes.materialize(context, current.signal);
       if (current.signal.remoteExposePreparation) {
         current.remoteExposeChoice = {
           ...current.signal.remoteExposePreparation,

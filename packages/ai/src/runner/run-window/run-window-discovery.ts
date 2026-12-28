@@ -23,7 +23,8 @@ import type {
 } from "../../runner-run-target-evaluation";
 import { currentRunRemainingIce } from "../../runtime/current-encounter";
 import { maintenancePreventionRunWindow } from "./maintenance-prevention-choice";
-import { currentAccessWindowCommitment } from "./run-window-access";
+import { assessCurrentAccessWindow } from "./run-window-access";
+import { currentLegalActionsById } from "../../actions/current-legal-action";
 import { runnerExposedIceSafetyAssessment } from "./run-window-expose-viewing";
 import {
   isRunnerRunWindowCandidate,
@@ -76,18 +77,11 @@ export function buildRunnerRunWindowSignals({
     previous,
   );
   if (prevention) return { runWindows: [prevention] };
-  const actionsById = new Map(
-    input.legalActions.map((action) => [action.actionId, action]),
-  );
+  const actionsById = currentLegalActionsById(input);
   const windowCandidates = candidates.filter((candidate) =>
     isRunnerRunWindowCandidate(input, candidate, actionsById),
   );
   const hasRunWindowCandidate = windowCandidates.length > 0;
-  const accessWindowCommitment = currentAccessWindowCommitment(
-    input,
-    economy,
-    activeRunRoot?.accessCommitment,
-  );
   const runWindows = hasRunWindowCandidate
     ? (() => {
         const futureEncounterSafetyAssessment =
@@ -159,9 +153,17 @@ export function buildRunnerRunWindowSignals({
             fullPathEncounterRequiresBreak ||
             informationConversionRequiresEncounterBreak,
         );
-        const exactPhaseActionAssessments = runnerBindExactRunWindowPhaseRoute(
-          runWindowActionAssessments,
-          exactPhaseActionIds,
+        const {
+          actionAssessments: exactPhaseActionAssessments,
+          accessCommitment: accessWindowCommitment,
+        } = assessCurrentAccessWindow(
+          input,
+          economy,
+          activeRunRoot?.accessCommitment,
+          runnerBindExactRunWindowPhaseRoute(
+            runWindowActionAssessments,
+            exactPhaseActionIds,
+          ),
         );
         const restrictedRunSequenceActions = windowCandidates.flatMap(
           (candidate) => {
