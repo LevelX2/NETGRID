@@ -18,6 +18,7 @@ type CardViewCatalogDetail = {
   subtypes: string[];
   text: string;
   setId: string;
+  rarity?: { code: string };
   setName: string;
   collectorNumber: string;
   numeric: Record<string, number | null | undefined>;
@@ -32,6 +33,7 @@ export type DisplayVisibleCard = VisibleCard & {
   setName?: string;
   collectorNumber?: string;
   setDetailLabel?: string;
+  rarityCode?: string;
 };
 
 type CardDisplayContext = Pick<PlayerView, "run" | "servers"> &
@@ -349,13 +351,15 @@ export function signedStrengthModifier(amount: number): string {
 
 function addCatalogSetDisplay(
   target: DisplayVisibleCard,
-  detail: Pick<CardViewCatalogDetail, "setId" | "setName" | "collectorNumber">,
+  detail: Pick<CardViewCatalogDetail, "catalogCardId" | "setId" | "setName" | "collectorNumber" | "rarity">,
 ): void {
   const detailLabel = catalogSetDetailLabel(detail);
   if (detail.setId) target.setId = detail.setId;
   if (detail.setName) target.setName = detail.setName;
   if (detail.collectorNumber) target.collectorNumber = detail.collectorNumber;
   if (detailLabel) target.setDetailLabel = detailLabel;
+  if (target.definitionId === detail.catalogCardId && detail.rarity?.code)
+    target.rarityCode = detail.rarity.code;
 }
 
 function addPrintedStrength(

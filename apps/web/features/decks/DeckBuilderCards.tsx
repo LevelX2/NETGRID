@@ -8,6 +8,7 @@ import { useLocale, useTranslations } from "use-intl/react";
 import { cardMetricLine, formatCardTypeLine } from "../cards/card-text-lines";
 import { sealedRemainingCopies } from "./sealed-restbestand";
 import { DeckCardThumb } from "./DeckCardThumb";
+import { useCardSetRarityLabel } from "../cards/CardSetSymbol";
 import { DeckCardTooltipTrigger } from "./DeckCardTooltipTrigger";
 import { useCardDisplayText } from "../cards/card-display-settings";
 
@@ -57,6 +58,7 @@ function PoolDetails({ origin }: { origin: PoolOrigin }) {
 
 type DeckBuilderCard = {
   setId?: string;
+  rarity?: { code: string };
   catalogCardId: CardDefinitionId;
   title: string;
   type: string;
@@ -132,6 +134,7 @@ export function DeckTableLibraryCard({
           title={card.title}
           cardType={card.type}
           setId={card.setId ?? detail?.setId}
+          rarity={card.rarity?.code}
           subtypes={card.subtypes}
           typeLine={typeLine}
           metricLine={cardMetricLine(detail)}
@@ -206,6 +209,7 @@ export function DeckLibraryCard({
         title={card.title}
         cardType={card.type}
         setId={card.setId ?? detail?.setId}
+          rarity={card.rarity?.code}
         subtypes={card.subtypes}
         typeLine={typeLine}
         metricLine={metrics}
@@ -291,13 +295,15 @@ export function DeckBuilderPreview({
   const classification = useTranslations("Cards.classification");
   const locale = useLocale();
   const typeLine = formatCardTypeLine(card, classification, locale);
+  const rarityLabel = useCardSetRarityLabel(card.catalogCardId, card.setId ?? detail?.setId, card.rarity?.code);
   return (
-    <section className="deckBuilderPreview" aria-label={t("preview")}>
+    <section className="deckBuilderPreview" aria-label={[t("preview"), rarityLabel].filter(Boolean).join(", ")}>
       <DeckCardThumb
         cardId={card.catalogCardId}
         title={card.title}
         cardType={card.type}
         setId={card.setId ?? detail?.setId}
+          rarity={card.rarity?.code}
         subtypes={card.subtypes}
         typeLine={typeLine}
         metricLine={metrics}
@@ -315,6 +321,7 @@ export function DeckBuilderPreview({
         <strong>{title}</strong>
         <small>{typeLine}</small>
         {metrics ? <small>{metrics}</small> : null}
+        {rarityLabel ? <small>{rarityLabel}</small> : null}
         <p>{detail ? rulesText : t("textLoading")}</p>
         {poolOrigin ? <PoolDetails origin={poolOrigin} /> : null}
       </div>
@@ -402,6 +409,8 @@ export function DeckListCard({
         cardId={card?.catalogCardId ?? cardId}
         title={card?.title ?? String(cardId)}
         setId={card?.setId ?? detail?.setId}
+        rarity={card?.rarity?.code}
+        showSetSymbol={Boolean(card)}
         subtypes={card?.subtypes}
         {...(card?.type ? { cardType: card.type } : {})}
         {...(typeLine ? { typeLine } : {})}

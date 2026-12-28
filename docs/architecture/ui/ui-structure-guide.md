@@ -275,16 +275,26 @@ Titel im Inhaltsfluss. Tooltip-Auslöser bleiben bedienbar. Setangaben,
 Instanz-/Lebenszyklusmarkierungen, ICE-Position und Run-/Ansichtsmarker behalten
 ihre eigenen semantischen Plätze.
 
-Der Schalter „Set-Symbole“ steuert pro bekannter Vorderseite ein einzelnes
-SVG in der Farbe der Setpackung. Die Legende in den Kartenoptionen ordnet
-die Formen den lokalisierten Setnamen zu. Auf Kartenbildern sitzt das Zeichen
-rechts unten in der Illustration. Bei Mauern und Code-Toren bestimmt der
-gedruckte Untertyp das hohe Bildfenster. Beim Doppelgänger-Antikörper gilt
-der gemeinsame Bildbereich der drei Sprachfassungen. Die Breite beträgt
-12 % der Karte, höchstens 40 px. Die Mindestgröße von 10 px sinkt auf
-kleinen Karten auf 18 % der Kartenbreite. Spielmarker lassen den Platz frei.
-Text- und Kompaktkarten zeigen das Zeichen unter dem Titel. Unbekannte
-Karten und angezeigte Rückseiten tragen kein Set-Symbol.
+Die Kartenoption „Editionssymbole“ bietet Setfarben, Raritätsfarben und
+Ausgeblendet. Ohne ausdrückliche Farbwahl zeigt der Sealed-Editor die
+Raritätsfarben, sonst gelten Setfarben. Eine gespeicherte ausdrückliche Wahl
+und das bisherige Ausblenden gelten nach Kontextwechsel und Neuladen weiter.
+Die Legende ordnet die sechs unveränderten Formen den lokalisierten Sets und
+die Raritätsfarben den lokalisierten Raritäten zu. Häufig ist Schwarz mit
+hellem Rand, Ungewöhnlich Silber, Selten Gold, Vital Violett; eine fehlende
+Rarität bleibt neutral. Maßgeblich ist die konkrete Katalogausgabe, nicht die
+Herkunft aus einem Booster- oder Vital-Paket. Die bekannte Vorderseite erhält
+auch eine zugängliche Raritätsbezeichnung; unbekannte Karten und angezeigte
+Rückseiten geben weder Set- noch Raritätshinweise preis.
+
+Auf Kartenbildern sitzt das Zeichen rechts unten in der Illustration. Bei
+Mauern und Code-Toren bestimmt der gedruckte Untertyp das hohe Bildfenster.
+Beim Doppelgänger-Antikörper gilt der gemeinsame Bildbereich der drei
+Sprachfassungen. Die Breite beträgt 12 % der Karte, höchstens 40 px. Die
+Mindestgröße von 10 px sinkt auf kleinen Karten auf 18 % der Kartenbreite.
+Die feineren Konturen und Innenformen lassen die Positionen, gedruckten
+Kosten und Spielmarker unverändert. Text- und Kompaktkarten zeigen das Zeichen
+unter dem Titel; die Bibliotheks-Textvorschau integriert es in die Titelzeile.
 
 Credits auf Karten erscheinen zentral als kantige Credit-Chips mit
 Graphitkern, Cyanrand und weißem Creditsymbol. Bis neun Credits sind einzeln

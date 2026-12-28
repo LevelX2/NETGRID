@@ -14,7 +14,7 @@ import { createPortal } from "react-dom";
 import { useTranslations } from "use-intl/react";
 
 import { shouldActivateChronicleCardTouchDoubleTap } from "./chronicle-interaction";
-import { CatalogSetSymbol } from "../cards/CardSetSymbol";
+import { CatalogSetSymbol, useCardSetRarityLabel } from "../cards/CardSetSymbol";
 import { CardImage } from "../cards/card-image-service";
 import {
   HardwareImageOverlay,
@@ -44,6 +44,7 @@ import { ChronicleCardDetailContext } from "./chronicle-card-detail-context";
 
 type ChronicleTriggerCard = {
   setId?: string;
+  rarity?: { code: string };
   subtypes?: string[];
   catalogCardId: CardDefinitionId;
   title: string;
@@ -121,6 +122,7 @@ export function ChronicleCardTrigger({
     card?.text ?? "",
     language,
   );
+  const rarityLabel = useCardSetRarityLabel(card?.catalogCardId, card?.setId, card?.rarity?.code);
   const rulesLines = card ? rulesTextLines(rulesText) : [];
   const hasTooltipTextContent = Boolean(
     card &&
@@ -404,6 +406,7 @@ export function ChronicleCardTrigger({
             <CatalogSetSymbol
               cardId={card.catalogCardId}
               setId={card.setId}
+              rarity={card.rarity?.code}
               type={card.type}
               subtypes={card.subtypes}
             />
@@ -488,7 +491,7 @@ export function ChronicleCardTrigger({
       disabled={disabled}
       onClick={activateCardPreview}
       title={nativeTitle}
-      aria-label={ariaLabel}
+      aria-label={rarityLabel ? `${ariaLabel ?? title}, ${rarityLabel}` : ariaLabel}
       aria-describedby={tooltipId}
       onFocus={(event) => {
         if (tooltipEnabled && event.currentTarget.matches(":focus-visible")) {

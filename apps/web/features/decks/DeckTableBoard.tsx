@@ -48,6 +48,7 @@ import { cardMetricLine, formatCardTypeLine } from "../cards/card-text-lines";
 
 type CatalogCardSummary = {
   setId?: string;
+  rarity?: { code: string };
   catalogCardId: CardDefinitionId;
   title: string;
   type: string;
@@ -690,6 +691,7 @@ function DeckTablePileView({
                     title={card.title}
                     cardType={card.type}
                     setId={card.setId ?? detail?.setId}
+                    rarity={card.rarity?.code}
                     subtypes={card.subtypes}
                     typeLine={formatCardTypeLine(card, classification, locale)}
                     metricLine={cardMetricLine(detail)}

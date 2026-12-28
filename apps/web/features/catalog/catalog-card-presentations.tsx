@@ -42,6 +42,7 @@ export function catalogCardPresentationsFor(
         title: card.title,
         type: card.type,
         setId: card.setId,
+        ...(card.rarity ? { rarityCode: card.rarity.code } : {}),
         ...(card.localizations ? { localizations: card.localizations } : {}),
       },
     ]),

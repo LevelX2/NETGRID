@@ -215,22 +215,26 @@ export function CatalogPanel({
   }, [open, sheet, selectedId]);
 
   const previewCard = selectedCard
-    ? enrichVisibleCard(
-        {
-          instanceId: `catalog-${selectedCard.catalogCardId}`,
-          definitionId: selectedCard.catalogCardId,
-          known: true,
-          side: selectedCard.side,
-          title: catalogBrowseCardTitle(
-            selectedCard,
-            cardLanguage,
-            presentations,
-          ),
-          type: selectedCard.type as CardType,
-          subtypes: selectedCard.subtypes,
-        },
-        detail ? { [detail.catalogCardId]: detail } : {},
-      )
+    ? {
+        ...enrichVisibleCard(
+          {
+            instanceId: `catalog-${selectedCard.catalogCardId}`,
+            definitionId: selectedCard.catalogCardId,
+            known: true,
+            side: selectedCard.side,
+            title: catalogBrowseCardTitle(
+              selectedCard,
+              cardLanguage,
+              presentations,
+            ),
+            type: selectedCard.type as CardType,
+            subtypes: selectedCard.subtypes,
+          },
+          detail ? { [detail.catalogCardId]: detail } : {},
+        ),
+        setId: selectedCard.setId,
+        ...(selectedCard.rarity ? { rarityCode: selectedCard.rarity.code } : {}),
+      }
     : null;
   const rarityCode = detail?.rarity?.code;
   const detailRarityLabel = isCatalogRarityCode(rarityCode)

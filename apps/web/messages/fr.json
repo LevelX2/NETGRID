@@ -529,7 +529,14 @@
       "imageError": "Impossible de traiter une image. Vérifiez son format, sa taille et son recadrage.",
       "quota": "Espace insuffisant. Vérifiez le stockage du navigateur et la taille des images.",
       "storageError": "Accès aux images locales impossible. Vérifiez les données du site et le stockage du navigateur.",
-      "showSetBadges": "Symboles de série"
+      "showSetBadges": "Symboles de série",
+      "badgeMode": {
+        "set": "Couleur de série",
+        "rarity": "Couleur de rareté",
+        "hidden": "Masquer"
+      },
+      "badgeModeHelp": "Sans choix explicite, les couleurs de série sont utilisées, sauf dans l’éditeur de decks Sealed, qui utilise les couleurs de rareté. Un choix s’applique partout.",
+      "badgeRarityUnknown": "Rareté inconnue"
     },
     "chronicle": {
       "title": "Journal de partie",

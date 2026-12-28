@@ -222,6 +222,8 @@ describe("catalog API filters", () => {
           type: source.type,
           setId: source.setId,
         });
+        if (source.rarity) expect(card.rarity).toEqual({ code: source.rarity.code });
+        else expect(card).not.toHaveProperty("rarity");
         expect(Object.keys(card.localizations ?? {}).sort()).toEqual(
           Object.keys(source.localizations ?? {}).sort(),
         );

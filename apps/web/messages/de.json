@@ -529,7 +529,14 @@
       "imageError": "Ein Bild lässt sich nicht verarbeiten. Prüfe Bildformat, Größe und Zuschnitt.",
       "quota": "Zu wenig Platz für das Paket. Prüfe den freien Browserspeicher und die Bildgrößen.",
       "storageError": "Fehler beim Zugriff auf lokale Bilder. Prüfe die Website-Daten und den Browserspeicher.",
-      "showSetBadges": "Set-Symbole"
+      "showSetBadges": "Set-Symbole",
+      "badgeMode": {
+        "set": "Setfarbe",
+        "rarity": "Raritätsfarbe",
+        "hidden": "Ausblenden"
+      },
+      "badgeModeHelp": "Ohne ausdrückliche Auswahl gilt die Setfarbe, im Sealed-Deckeditor die Raritätsfarbe. Eine Auswahl gilt überall.",
+      "badgeRarityUnknown": "Rarität unbekannt"
     },
     "chronicle": {
       "title": "Spielchronik",

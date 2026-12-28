@@ -13,11 +13,13 @@ import {
   normalizeCardTooltipMode,
   normalizeCardLanguage,
   normalizeCardImageSourcePreference,
+  normalizeCardSetBadgeMode,
   normalizeChronicleDetailMode,
   normalizeResourceStripMode,
   type CardDisplayMode,
   type CardLanguage,
   type CardImageSourcePreference,
+  type CardSetBadgeMode,
   type CardTooltipHoverDelayMs,
   type CardTooltipMode,
   type ChronicleDetailMode,
@@ -44,6 +46,7 @@ export type ReplayBoardSettings = {
   fortColumns: boolean;
   iceOverlap: IceOverlap;
   showSetBadges: boolean;
+  setBadgeMode?: CardSetBadgeMode | undefined;
   topbarStickyEnabled: boolean;
 };
 
@@ -61,6 +64,7 @@ export const DEFAULT_REPLAY_BOARD_SETTINGS: ReplayBoardSettings = {
   fortColumns: true,
   iceOverlap: "auto",
   showSetBadges: true,
+  setBadgeMode: undefined,
   topbarStickyEnabled: true,
 };
 
@@ -114,6 +118,7 @@ export function loadReplayBoardSettings(
       cardImageSettings.showSetBadges,
       DEFAULT_REPLAY_BOARD_SETTINGS.showSetBadges,
     ),
+    setBadgeMode: normalizeCardSetBadgeMode(cardImageSettings.setBadgeMode),
     topbarStickyEnabled: storedBoolean(
       gameplaySettings.topbarStickyEnabled,
       DEFAULT_REPLAY_BOARD_SETTINGS.topbarStickyEnabled,

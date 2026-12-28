@@ -736,6 +736,7 @@ function GamePage({
     cardLanguage,
     cardImageSourcePreference,
     showSetBadges,
+    setBadgeMode,
     cardTooltipHoverDelayMs,
     cardTooltipMode,
     cardTooltipLanguage,
@@ -745,7 +746,7 @@ function GamePage({
     setCardTooltipLanguage,
     setCardLanguage,
     setCardImageSourcePreference,
-    setShowSetBadges,
+    setSetBadgeMode,
     setChronicleDetailMode,
   } = useCardPreferences();
 
@@ -3286,7 +3287,7 @@ function GamePage({
             value={catalogCardPresentationsById}
           >
             <CardImagePreferenceContext.Provider
-              value={{ cardLanguage, cardImageSourcePreference, showSetBadges }}
+              value={{ cardLanguage, cardImageSourcePreference, showSetBadges, setBadgeMode }}
             >
               <CardTooltipSettingsContext.Provider
                 value={{
@@ -3559,6 +3560,7 @@ function GamePage({
     cardLanguage,
     cardImageSourcePreference,
     showSetBadges,
+    setBadgeMode,
     chronicleDetailMode,
     colorScheme,
     cuePosition,
@@ -3595,7 +3597,7 @@ function GamePage({
     onCardDisplayMode: setCardDisplayMode,
     onCardLanguage: setCardLanguage,
     onCardImageSourcePreference: setCardImageSourcePreference,
-    onShowSetBadges: setShowSetBadges,
+    onSetBadgeMode: setSetBadgeMode,
     followActionCard,
     onFollowActionCard: setFollowActionCard,
     onChronicleDetailMode: setChronicleDetailMode,

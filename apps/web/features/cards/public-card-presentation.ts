@@ -8,6 +8,8 @@ export type PublicCardPresentation = {
   displayTitle?: string;
   type?: string;
   setId?: string;
+  /** Public rarity of this exact catalog edition, if provided. */
+  rarityCode?: string;
   localizations?: CardTextLocalizations;
 };
 

@@ -1,4 +1,4 @@
-import { CardSetSymbol } from "./CardSetSymbol";
+import { CardSetSymbol, useCardSetSymbolInfo, useCardSetRarityLabel } from "./CardSetSymbol";
 import {
   Check,
   Clipboard,
@@ -217,7 +217,7 @@ export function CardView({
     language: tooltipLanguage,
   } = useCardTooltipSettings();
   const followingAction = useContext(ActionCardPreviewContext);
-  const { cardLanguage, showSetBadges } = useCardImagePreference();
+  const { cardLanguage } = useCardImagePreference();
   const { tooltipPercent } = useCardScaleSettings();
   const tooltipViewId = useId();
   const cardRef = useRef<HTMLButtonElement | null>(null);
@@ -288,7 +288,7 @@ export function CardView({
     : "";
   const isCompact = compact || displayMode === "compact";
   const previewCard = preview ? cardWithoutDevelopmentCounters(card) : card;
-  const detailCard = previewCard.counterDisplays
+  const detailCardWithCounters = previewCard.counterDisplays
     ? {
         ...previewCard,
         counterDisplays:
@@ -303,6 +303,10 @@ export function CardView({
                 .map((display) => localizedCardCounterDisplay(display, locale)),
       }
     : previewCard;
+  // A deliberately displayed card back must not disclose edition metadata.
+  const detailCard = cardBackSide
+    ? (({ setDetailLabel: _editionLabel, ...rest }) => rest)(detailCardWithCounters)
+    : detailCardWithCounters;
   const lifecycleMarkers =
     preview || forceCardBack ? [] : (card.lifecycleMarkers ?? []);
   const sparePartLabel =
@@ -322,6 +326,9 @@ export function CardView({
   const setId =
     card.setId ??
     publicCardPresentation(visibleDefinitionId, cardPresentationsById)?.setId;
+  const symbolCardId = card.known && !cardBackSide ? visibleDefinitionId : undefined;
+  const setBadge = useCardSetSymbolInfo(symbolCardId, setId, card.rarityCode);
+  const rarityAriaLabel = useCardSetRarityLabel(symbolCardId, setId, card.rarityCode);
   const germanMaintenanceCard =
     card.known &&
     !forceCardBack &&
@@ -416,7 +423,9 @@ export function CardView({
       ? " compactCard"
       : " placeholderCard";
   const tooltipImageUrl =
-    card.known && !tooltipImageUnavailable ? tooltipImageSource.src : undefined;
+    card.known && !cardBackSide && !tooltipImageUnavailable
+      ? tooltipImageSource.src
+      : undefined;
   const showImageTooltip = tooltipMode === "image" && Boolean(tooltipImageUrl);
   const effectiveTooltipMode = showImageTooltip
     ? "image"
@@ -555,7 +564,7 @@ export function CardView({
     metaText,
     rulesText,
     setId,
-    showSetBadges,
+    setBadge.mode,
   ]);
 
   const cardStyle = usesTextCardLayout
@@ -693,19 +702,20 @@ export function CardView({
   const modifierBadgeAriaSuffix = modifierBadgeAria
     ? `, ${modifierBadgeAria}`
     : "";
-  const showSet = card.known && !cardBackSide && showSetBadges && !!setId;
-  const setSymbol = showSet ? (
+  const showSet = setBadge.mode !== "hidden" && !!setBadge.setId;
+  const setSymbol = showSet && setBadge.setId ? (
     <CardSetSymbol
-      setId={setId}
-      cardId={visibleDefinitionId}
+      setId={setBadge.setId}
+      cardId={symbolCardId}
       type={card.type}
       subtypes={card.printedSubtypes ?? card.subtypes}
+      colorMode={setBadge.mode === "rarity" ? "rarity" : "set"}
+      rarity={setBadge.rarity}
     />
   ) : null;
   const setBadgeTitle = showSet ? card.setDetailLabel : undefined;
-  const setBadgeAriaSuffix = setBadgeTitle
-    ? `, ${t("set", { set: setBadgeTitle })}`
-    : "";
+  const setBadgeAriaSuffix = [setBadgeTitle ? t("set", { set: setBadgeTitle }) : undefined, rarityAriaLabel]
+    .filter(Boolean).map((label) => `, ${label}`).join("");
   const copyMarker = handCopy ? `#${handCopy}` : instanceMarker;
   const instanceMarkerAriaSuffix = copyMarker
     ? `, ${t("instance", { instance: copyMarker })}`

@@ -355,6 +355,25 @@
   gap: 12px;
   align-items: end;
 }
+.cardSetBadgeModeControl {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.cardSetBadgeModeButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.cardSetBadgeModeButtons .button {
+  white-space: normal;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.cardSetBadgeModeButtons .button.active {
+  background: var(--runner);
+  color: var(--segmented-active-text);
+}
 .cardSetLegend {
   grid-column: 1 / -1;
   display: grid;

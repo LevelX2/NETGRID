@@ -3,7 +3,7 @@
 import { type CardDefinitionId } from "@netgrid/shared";
 import { useEffect, useState } from "react";
 
-import { CatalogSetSymbol } from "../cards/CardSetSymbol";
+import { CardSetSymbol, useCardSetSymbolInfo } from "../cards/CardSetSymbol";
 import { CardImage } from "../cards/card-image-service";
 import { CardTextPreview } from "../cards/CardTextPreview";
 import type { CardTextPreviewDensity } from "../cards/CardTextPreview";
@@ -25,6 +25,8 @@ export function DeckCardThumb({
   title: englishTitle,
   cardType,
   setId,
+  rarity,
+  showSetSymbol = true,
   subtypes,
   rulesText: englishRulesText,
   typeLine,
@@ -40,6 +42,8 @@ export function DeckCardThumb({
   title: string;
   cardType?: string;
   setId?: string | undefined;
+  rarity?: string | undefined;
+  showSetSymbol?: boolean;
   subtypes?: readonly string[] | undefined;
   rulesText?: string;
   typeLine?: string;
@@ -52,6 +56,10 @@ export function DeckCardThumb({
   table?: boolean;
 }) {
   const { cardLanguage } = useCardImagePreference();
+  const badge = useCardSetSymbolInfo(showSetSymbol ? cardId : undefined, setId, rarity);
+  const symbol = badge.mode !== "hidden" && badge.setId ? (
+    <CardSetSymbol setId={badge.setId} cardId={cardId} type={cardType} subtypes={subtypes} colorMode={badge.mode} rarity={badge.rarity} />
+  ) : null;
   const { title, rulesText } = useCardDisplayText(
     cardId,
     englishTitle,
@@ -84,12 +92,7 @@ export function DeckCardThumb({
             decorative
             onUnavailable={() => setImageUnavailable(true)}
           />
-          <CatalogSetSymbol
-            cardId={cardId}
-            setId={setId}
-            type={cardType}
-            subtypes={subtypes}
-          />
+          {symbol}
           {showHardwareOverlay ? (
             <HardwareImageOverlay
               title={title}
@@ -115,6 +118,7 @@ export function DeckCardThumb({
       ) : (
         <CardTextPreview
           title={title}
+          editionSymbol={symbol}
           density={
             textDensity ?? (preview ? "preview" : table ? "table" : "thumb")
           }

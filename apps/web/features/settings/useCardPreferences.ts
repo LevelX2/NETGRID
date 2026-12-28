@@ -12,9 +12,11 @@ import {
   normalizeCardTooltipMode,
   normalizeCardLanguage,
   normalizeCardImageSourcePreference,
+  normalizeCardSetBadgeMode,
   normalizeChronicleDetailMode,
   type CardLanguage,
   type CardImageSourcePreference,
+  type CardSetBadgeMode,
   type CardTooltipHoverDelayMs,
   type CardTooltipMode,
   type ChronicleDetailMode,
@@ -25,7 +27,7 @@ import {
   usePreferenceFieldSetters,
 } from "./usePersistentPreference";
 
-function parseCardImages(raw: string) {
+export function parseCardImages(raw: string) {
   const parsed = parsePreferenceObject(raw);
   return {
     cardLanguage: normalizeCardLanguage(parsed.cardLanguage),
@@ -34,7 +36,15 @@ function parseCardImages(raw: string) {
     ),
     showSetBadges:
       typeof parsed.showSetBadges === "boolean" ? parsed.showSetBadges : true,
+    setBadgeMode: normalizeCardSetBadgeMode(parsed.setBadgeMode),
   };
+}
+
+export function cardImagesWithBadgeMode(
+  current: ReturnType<typeof parseCardImages>,
+  setBadgeMode: CardSetBadgeMode,
+): ReturnType<typeof parseCardImages> {
+  return { ...current, showSetBadges: setBadgeMode !== "hidden", setBadgeMode };
 }
 
 function parseCardTooltips(raw: string) {
@@ -63,6 +73,7 @@ export function useCardPreferences() {
       cardLanguage: "en" as CardLanguage,
       cardImageSourcePreference: "netgrid" as CardImageSourcePreference,
       showSetBadges: true,
+      setBadgeMode: undefined as CardSetBadgeMode | undefined,
     },
     parse: parseCardImages,
     serialize: JSON.stringify,
@@ -102,7 +113,8 @@ export function useCardPreferences() {
     setCardTooltipLanguage: tooltipSetters.language,
     setCardLanguage: imageSetters.cardLanguage,
     setCardImageSourcePreference: imageSetters.cardImageSourcePreference,
-    setShowSetBadges: imageSetters.showSetBadges,
+    setSetBadgeMode: (setBadgeMode: CardSetBadgeMode) =>
+      images.setValue((current) => cardImagesWithBadgeMode(current, setBadgeMode)),
     setChronicleDetailMode: chronicle.setValue,
     storageIssues: [
       ...actionPreview.storageIssues,

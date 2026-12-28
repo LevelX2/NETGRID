@@ -529,7 +529,14 @@
       "imageError": "Unable to process an image. Check format, size and crop.",
       "quota": "Not enough space. Check available browser storage and image sizes.",
       "storageError": "Cannot access local images. Check site data and browser storage.",
-      "showSetBadges": "Set symbols"
+      "showSetBadges": "Set symbols",
+      "badgeMode": {
+        "set": "Set color",
+        "rarity": "Rarity color",
+        "hidden": "Hide"
+      },
+      "badgeModeHelp": "Until you make an explicit choice, set colors are used except in the Sealed deck editor, which uses rarity colors. A choice applies everywhere.",
+      "badgeRarityUnknown": "Unknown rarity"
     },
     "chronicle": {
       "title": "Game log",

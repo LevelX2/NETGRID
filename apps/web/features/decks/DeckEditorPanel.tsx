@@ -72,7 +72,7 @@ import { readLocalStorage } from "../../lib/local-storage";
 import { formatCardTypeLine } from "../cards/card-text-lines";
 import { CardSetPicker } from "../cards/CardSetPicker";
 import { DeckSetSummary } from "./DeckSetSummary";
-import { useCardDisplayTextResolver } from "../cards/card-display-settings";
+import { CardSetBadgeScopeContext, useCardDisplayTextResolver } from "../cards/card-display-settings";
 import { matchesCardTextSearch } from "../cards/card-display-text";
 import { DeckAgendaStatusBadge } from "./DeckAgendaStatusBadge";
 import type { StandardDeck } from "../account/account-deck-client";
@@ -1901,7 +1901,7 @@ export function DeckEditorPanel({
       </button>
     </div>
   );
-  return (
+  const workspace = (
     <section
       className={`deckPanel panel ${sealedContext ? "sealedDeckPanel" : ""}`}
     >
@@ -2778,5 +2778,10 @@ export function DeckEditorPanel({
         </div>
       </div>
     </section>
+  );
+  return (
+    <CardSetBadgeScopeContext.Provider value={sealedContext !== undefined}>
+      {workspace}
+    </CardSetBadgeScopeContext.Provider>
   );
 }

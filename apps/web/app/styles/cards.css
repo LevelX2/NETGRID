@@ -612,6 +612,17 @@
   width: clamp(7px, 14%, 14px);
 }
 
+/* A text fallback keeps the edition mark in its title's existing row,
+ * rather than covering costs/rules or allocating a new card row. */
+.cardTextPreviewTitleRow {
+  display: flex;
+  align-items: start;
+  gap: 2px;
+  min-width: 0;
+}
+.cardTextPreviewTitleRow > strong { flex: 1 1 auto; }
+.cardTextPreviewTitleRow > .cardSetSymbol { width: var(--set-symbol-width, 10px); }
+
 .cardImageFace {
   display: contents;
 }

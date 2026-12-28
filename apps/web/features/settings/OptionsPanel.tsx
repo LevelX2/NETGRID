@@ -53,6 +53,7 @@ import {
   normalizeCardScalePercent,
   normalizeCardLanguage,
   normalizeCardImageSourcePreference,
+  resolveCardSetBadgeMode,
   normalizeCardTooltipHoverDelayMs,
   normalizeCueAutoDismissMs,
   type ActionPanelMode,
@@ -61,6 +62,7 @@ import {
   type CardDisplayMode,
   type CardLanguage,
   type CardImageSourcePreference,
+  type CardSetBadgeMode,
   type CardTooltipHoverDelayMs,
   type CardTooltipMode,
   type ChronicleDetailMode,
@@ -109,6 +111,7 @@ export function OptionsPanel({
   cardLanguage,
   cardImageSourcePreference,
   showSetBadges,
+  setBadgeMode,
   chronicleDetailMode,
   colorScheme,
   cuePosition,
@@ -147,7 +150,7 @@ export function OptionsPanel({
   onCardDisplayMode,
   onCardLanguage,
   onCardImageSourcePreference,
-  onShowSetBadges,
+  onSetBadgeMode,
   onChronicleDetailMode,
   onColorScheme,
   onCuePosition,
@@ -189,6 +192,7 @@ export function OptionsPanel({
   cardLanguage: CardLanguage;
   cardImageSourcePreference: CardImageSourcePreference;
   showSetBadges: boolean;
+  setBadgeMode?: CardSetBadgeMode | undefined;
   chronicleDetailMode: ChronicleDetailMode;
   colorScheme: ColorScheme;
   cuePosition: CuePositionPreference;
@@ -227,7 +231,7 @@ export function OptionsPanel({
   onCardDisplayMode(value: CardDisplayMode): void;
   onCardLanguage(value: CardLanguage): void;
   onCardImageSourcePreference(value: CardImageSourcePreference): void;
-  onShowSetBadges(value: boolean): void;
+  onSetBadgeMode(value: CardSetBadgeMode): void;
   onChronicleDetailMode(value: ChronicleDetailMode): void;
   onColorScheme(value: ColorScheme): void;
   onCuePosition(value: CuePositionPreference): void;
@@ -523,9 +527,10 @@ export function OptionsPanel({
                   cardLanguage={cardLanguage}
                   cardImageSourcePreference={cardImageSourcePreference}
                   showSetBadges={showSetBadges}
+                  setBadgeMode={setBadgeMode}
                   onCardLanguage={onCardLanguage}
                   onCardImageSourcePreference={onCardImageSourcePreference}
-                  onShowSetBadges={onShowSetBadges}
+                  onSetBadgeMode={onSetBadgeMode}
                 />
               </section>
               <section className="optionGroup">
@@ -802,19 +807,23 @@ export function CardImageSkinSettings({
   cardLanguage,
   cardImageSourcePreference,
   showSetBadges,
+  setBadgeMode,
   onCardLanguage,
   onCardImageSourcePreference,
-  onShowSetBadges,
+  onSetBadgeMode,
 }: {
   cardLanguage: CardLanguage;
   cardImageSourcePreference: CardImageSourcePreference;
   showSetBadges: boolean;
+  setBadgeMode?: CardSetBadgeMode | undefined;
   onCardLanguage(value: CardLanguage): void;
   onCardImageSourcePreference(value: CardImageSourcePreference): void;
-  onShowSetBadges(value: boolean): void;
+  onSetBadgeMode(value: CardSetBadgeMode): void;
 }) {
   const t = useTranslations("Settings.cardImages");
+  const catalogT = useTranslations("Catalog");
   const locale = normalizeAppLocale(useLocale());
+  const selectedMode = resolveCardSetBadgeMode(showSetBadges, setBadgeMode, false);
   return (
     <div className="cardImageSkinSettings">
       <div className="cardImageSkinControls">
@@ -823,23 +832,42 @@ export function CardImageSkinSettings({
           value={cardLanguage}
           onChange={onCardLanguage}
         />
-        <label className="optionSwitch">
-          <input
-            checked={showSetBadges}
-            onChange={(event) => onShowSetBadges(event.target.checked)}
-            type="checkbox"
-          />
+        <div className="cardSetBadgeModeControl" role="group" aria-label={t("showSetBadges")}>
           <span>{t("showSetBadges")}</span>
-        </label>
-        {showSetBadges && (
-          <ul className="cardSetLegend" aria-label={t("showSetBadges")}>
-            {SELECTABLE_CARD_SETS.map((set) => (
-              <li key={set.setId}>
-                <CardSetSymbol setId={set.setId} />
-                {set.displayNames[locale]}
-              </li>
+          <div className="cardSetBadgeModeButtons">
+            {(["set", "rarity", "hidden"] as const).map((mode) => (
+              <button
+                className={`button ${selectedMode === mode ? "active" : ""}`}
+                key={mode}
+                type="button"
+                aria-pressed={selectedMode === mode}
+                onClick={() => onSetBadgeMode(mode)}
+              >
+                {t(`badgeMode.${mode}`)}
+              </button>
             ))}
-          </ul>
+          </div>
+          <span className="meta">{t("badgeModeHelp")}</span>
+        </div>
+        {selectedMode !== "hidden" && (
+          <>
+            <ul className="cardSetLegend" aria-label={t("badgeMode.set")}>
+              {SELECTABLE_CARD_SETS.map((set) => (
+                <li key={set.setId}>
+                  <CardSetSymbol setId={set.setId} />
+                  {set.displayNames[locale]}
+                </li>
+              ))}
+            </ul>
+            <ul className="cardSetLegend" aria-label={t("badgeMode.rarity")}>
+              {(["common", "uncommon", "rare", "vital", undefined] as const).map((rarity) => (
+                <li key={rarity ?? "unknown"}>
+                  <CardSetSymbol setId="originalset-v1" colorMode="rarity" rarity={rarity} />
+                  {rarity ? catalogT(`rarityFilter.${rarity}`) : t("badgeRarityUnknown")}
+                </li>
+              ))}
+            </ul>
+          </>
         )}
         <label className="cardLanguageControl cardImageSourceControl">
           <span>{t("preferredSource")}</span>
