@@ -1,4 +1,5 @@
-import { currentCorpPlaybook } from "../../corp-deck-playbook";
+import { corpServerProtectionClaims } from "./corp-server-protection-reserve";
+import { corpGeneralCredits } from "../../plans/corp-credit-obligation";
 import { hasActiveCentralStop } from "./central-installment-budget";
 import { isRemoteServerId } from "@netgrid/shared";
 import { candidateTargetIds } from "../../actions/action-candidate-facts";
@@ -193,9 +194,14 @@ function corpTerminalServerRezReserveSignals(
   );
   if (
     !server ||
-    ((server.ice.some((c) => c.rezzed && c.counters?.term) ||
-      currentCorpPlaybook(input)?.reuseFinancedFort) &&
-      hasActiveCentralStop(input, serverId))
+    hasActiveCentralStop(input, serverId) ||
+    corpServerProtectionClaims(input, undefined, {
+      centralOnly: true,
+      availableCorpCredits: corpGeneralCredits(input.playerView.own),
+    }).claims.some((claim) =>
+      claim.serverId === serverId && !claim.effect &&
+      claim.credits <= corpGeneralCredits(input.playerView.own),
+    )
   )
     return [];
   const storedRestrictedCredits = storedCorpRestrictedRezCredits(input);

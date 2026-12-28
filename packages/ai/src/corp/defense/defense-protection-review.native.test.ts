@@ -27,12 +27,17 @@ import { assessCorpRemoteMaturityFromVisibleServer } from "../../runtime/corp-re
 import { runnerRunPathCreditBudgetWithVisiblePools } from "../../visible-run-analysis";
 import { allocateCorpCentralDefenseFromAiFacts } from "./corp-central-defense-facts-adapter";
 import {
+  corpCentralRezShortfall,
   corpGlobalDefenseInstallRouteAssessment,
   corpOrderedRemoteInstallPathAssessment,
   corpSpendConsumesKnownCentralRezReserve,
 } from "./corp-defense-domain-signals";
+import { assessCorpScoreProtection } from "../../runtime/corp-score-protection-assessment";
 import { corpServerProtectionClaims } from "./corp-server-protection-reserve";
-import { CORP_DEFENSE_DOMAIN_SIGNAL_FACTS } from "./defense-discovery-support";
+import {
+  CORP_DEFENSE_DOMAIN_SIGNAL_FACTS,
+  corpTerminalCentralRezReserveSignals,
+} from "./defense-discovery-support";
 
 function currentPosition(
   name: string,
@@ -295,6 +300,231 @@ it("treats a new reachable path as weaker even when the new layer adds tax", () 
     before: { accessStatus: "blocked", generalCreditTax: 0 },
     after: { accessStatus: "reachable", generalCreditTax: 1 },
   });
+});
+
+function giveRunnerFourPoints(model: ReturnType<typeof currentPosition>) {
+  const scored = Object.values(model.state.cardInstances).find(
+    (c) => c.definitionId === 432,
+  )!;
+  removeFromAllZones(model.state, scored.instanceId);
+  model.state.runner.scoreArea.push(scored.instanceId);
+  Object.assign(scored, {
+    controller: "runner",
+    zone: { side: "runner", zone: "scoreArea" },
+    faceup: true,
+    rezzed: false,
+  });
+}
+
+it.each([false, true])(
+  "prices a paid encounter separately from rez (already active %s)",
+  (active) => {
+    const model = currentPosition(
+      "paid-encounter-" + active,
+      [92, 408, 490],
+      [31, 33],
+    );
+    model.board
+      .withCorpHqSize(0)
+      .withCorpCardInHq(408)
+      .withCorpCredits(13)
+      .withRunnerCredits(2)
+      .withRunnerProgramInstalled(31)
+      .withRunnerProgramInstalled(33);
+    if (active) model.board.withRezzedCorpIceOnServer("hq", 92);
+    else model.board.withCorpIceOnServer("hq", 92);
+    model.board.withCorpIceOnServer("hq", 490);
+    const input = model.readInput();
+    const hq = input.playerView.servers.find((s) => s.id === "hq")!;
+    const source = hq.ice.find((c) => c.definitionId === 92)!;
+    const price = (active ? 0 : printedRez(92)) + 2;
+    const claim = corpServerProtectionClaims(input).claims.find(
+      (c) => c.serverId === "hq",
+    );
+    expect(claim).toMatchObject({
+      credits: price,
+      iceIds: active ? [] : [source.instanceId],
+      encounterPayment: { iceId: source.instanceId, credits: 2 },
+    });
+    const loss = (credits: number) =>
+      corpCentralRezShortfall(input, undefined, {
+        credits,
+        clicks: 0,
+        corpCreditGainDebt: 0,
+      });
+    expect(loss(price)).toBeUndefined();
+    expect(loss(price - 1)).toMatchObject({ server: "hq", gap: 1 });
+  },
+);
+
+it("does not grant a paid stop against a funded matching breaker", () => {
+  const model = currentPosition("break-paid-encounter", [92, 408], [226]);
+  model.board
+    .withCorpHqSize(0)
+    .withCorpCardInHq(408)
+    .withCorpCredits(4)
+    .withRunnerCredits(20)
+    .withRunnerProgramInstalled(226)
+    .withCorpIceOnServer("hq", 92);
+  const input = model.readInput();
+  const { claims } = corpServerProtectionClaims(input);
+  expect(claims.some((c) => c.serverId === "hq")).toBe(false);
+  const view = input.playerView;
+  const ice = view.servers.find((s) => s.id === "hq")!.ice[0]!;
+  const post = ice.effectivePostRezRunQuote;
+  if (!post?.complete) throw Error("missing post-rez quote");
+  const path = (reservedEncounterCredits: number) =>
+    assessCorpScoreProtection({
+      serverIce: [{
+        ...ice,
+        rezzed: true,
+        effectiveRunQuote: post.effectiveRunQuote,
+        reservedEncounterCredits,
+      }],
+      runnerRig: view.opponent.rig!,
+      runnerCredits: view.opponent.credits,
+      maximumRunnerAccessSuccessProbability: { numerator: 0, denominator: 1 },
+    });
+  expect(path(2)).toMatchObject({ knowledge: "known", protectsScore: false });
+  expect(path(1)).toMatchObject({
+    knowledge: "unknown",
+    unknownReason: "invalid_effective_run_quote",
+  });
+});
+
+it("distinguishes a funded access tax from a stop on the prepared path", () => {
+  const model = currentPosition("central-tax", [490, 408, 432], [141]);
+  giveRunnerFourPoints(model);
+  model.board
+    .withCorpHqSize(0)
+    .withCorpCardInHq(408)
+    .withCorpCredits(13)
+    .withRunnerCredits(7)
+    .withRunnerProgramInstalled(141)
+    .withCorpIceOnServer("hq", 490);
+  const input = model.readInput();
+  const { claims } = corpServerProtectionClaims(input, undefined, {
+    includeMaterialTax: true,
+  });
+  expect(claims.find((c) => c.serverId === "hq")).toMatchObject({
+    credits: printedRez(490),
+    effect: "tax",
+  });
+  expect(
+    corpCentralRezShortfall(input, undefined, {
+      credits: 11,
+      clicks: 0,
+      corpCreditGainDebt: 0,
+    }),
+  ).toMatchObject({ server: "hq", gap: 2, window: "current" });
+  const after = { credits: 11, clicks: 0, corpCreditGainDebt: 0 };
+  const free = { kind: "discretionary_head" } as const;
+  expect(
+    corpCentralRezShortfall(input, undefined, after, free),
+  ).toBeUndefined();
+  expect(
+    corpCentralRezShortfall(input, undefined, after, {
+      ...free,
+      protectTax: true,
+    }),
+  ).toMatchObject({ server: "hq", gap: 2 });
+  expect(
+    corpCentralRezShortfall(
+      input,
+      undefined,
+      { ...after, clicks: 2 },
+      {
+        ...free,
+        protectTax: true,
+      },
+    ),
+  ).toBeUndefined();
+});
+
+it("needs neither extra savings nor a second activation behind an active stop", () => {
+  const model = currentPosition("already-protected", [444, 491, 408, 432, 92]);
+  giveRunnerFourPoints(model);
+  model.board
+    .withCorpHqSize(0)
+    .withCorpCardInHq(408)
+    .withCorpCredits(3)
+    .withRunnerCredits(6)
+    .withRezzedCorpIceOnServer("hq", 491)
+    .withCorpIceOnServer("hq", 444);
+  const input = model.readInput();
+  expect(
+    corpServerProtectionClaims(input).claims.some((c) => c.serverId === "hq"),
+  ).toBe(false);
+  expect(corpSpendConsumesKnownCentralRezReserve(input, undefined, 2, 0)).toBe(
+    false,
+  );
+  const allocation = allocateCorpCentralDefenseFromAiFacts({ input });
+  expect(allocation).toMatchObject({
+    status: "known",
+    evidence: { hq: { threat: "terminal" } },
+  });
+  expect(
+    corpTerminalCentralRezReserveSignals(input, allocation, [], []).some(
+      (s) => s.serverId === "hq",
+    ),
+  ).toBe(false);
+  model.board.withRezzedCorpIceOnServer("hq", 92);
+  const active = corpServerProtectionClaims(model.readInput());
+  expect(active.unknownServerIds).not.toContain("hq");
+  expect(active.claims.some((c) => c.serverId === "hq")).toBe(false);
+});
+
+it("replaces a temporary spend only with real remaining basic income after debt", () => {
+  const model = currentPosition("restore-advance", [444, 408, 406, 432]);
+  giveRunnerFourPoints(model);
+  model.board
+    .withCorpHqSize(0)
+    .withCorpCardInHq(408)
+    .withCorpCredits(4)
+    .withRunnerCredits(6)
+    .withCorpIceOnServer("hq", 444)
+    .withCorpRemoteRoot("r1", 406);
+  model.state.corp.clicks = 2;
+  const input = model.readInput();
+  const after = apply(
+    model.state,
+    input.legalActions.find((a) => a.type === "advance_card")!,
+  );
+  expect(after.corp.credits).toBe(3);
+  const budget = {
+    credits: after.corp.credits,
+    clicks: after.corp.clicks,
+    corpCreditGainDebt: 0,
+  };
+  const free = { kind: "discretionary_head" } as const;
+  expect(
+    corpCentralRezShortfall(input, undefined, budget, free),
+  ).toBeUndefined();
+  // A separately quoted route already owns its remaining click.
+  expect(corpCentralRezShortfall(input, undefined, budget)).toMatchObject({
+    gap: 1,
+  });
+  expect(
+    corpCentralRezShortfall(input, undefined, { ...budget, clicks: 0 }, free),
+  ).toMatchObject({ gap: 1 });
+  expect(
+    corpCentralRezShortfall(
+      input,
+      undefined,
+      { ...budget, corpCreditGainDebt: 1 },
+      free,
+    ),
+  ).toMatchObject({ gap: 1 });
+  const funded = apply(
+    after,
+    getLegalActions(after, "corp").find((a) => a.type === "gain_credit")!,
+  );
+  expect(funded.corp.credits).toBe(printedRez(444));
+  const replay = replayEvents(
+    model.state,
+    funded.eventLog.slice(model.state.eventLog.length),
+  );
+  expect(replay.ok && replay.actualFinalStateHash).toBe(hashState(funded));
 });
 
 it("preserves the cheapest proven HQ stop after a funded advance", () => {

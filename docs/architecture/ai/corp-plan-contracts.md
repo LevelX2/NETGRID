@@ -3131,6 +3131,40 @@ Unvollständige Runner-Fenster bleiben offen. Die
 [nativen Gegenproben](../../../packages/ai/src/simulation/corp-defense-alternatives.native.test.ts)
 prüfen den Weg bis in die Strategieangebote von Oldboy und H.
 
+### Schutzreserve bei einem Planwechsel
+
+Defense vergleicht vor dem nächsten Runner-Zug die sichtbaren Wege über
+HQ und F&E. Für eine einzeln bezahlte zusätzliche Stopp-Subroutine auf
+einem sonst leeren ICE-Paket liefert die Engine den Effekt und seinen Preis.
+Die Reserve addiert die Begegnungszahlung nur dann zur nötigen Aktivierung,
+wenn der so finanzierte Weg den Zugriff auch gegen die bekannten Breaker
+und ihre Vorbereitung verhindert. Bei aktivem ICE bleibt nur die
+Begegnungszahlung. Ein schon wirksamer günstigerer Stopp geht vor.
+Die Rezquote bleibt unverändert. Mehrfachzahlungen und Kombinationen
+mehrerer bezahlter Zusätze sind nicht belegt.
+
+Bei drohendem Spielgewinn des Runners entfällt ein zusätzlicher dringlicher
+Sparauftrag für dasselbe Ziel, wenn der aktive oder bereits bezahlbare
+Schutz den Zugriff verhindert. Eine reine Verteuerung genügt dafür nicht.
+
+Die gemeinsame Zugplanung prüft freiwillige Ausgaben ab P4 am konkreten
+ersten Schritt über `corpCentralRezShortfall`. Das gilt auch bei
+delegierter Ausführung. Maßgeblich sind finanzierte zentrale Ansprüche
+bei möglichem Spielende, die verbleibenden allgemeinen Credits und ein
+gegebenenfalls schon bezahltes ICE. Wird ein bisher leeres Fort vorbereitet,
+darf auch der Verlust einer nachgewiesenen Verteuerung des Zugriffs den
+Einbau zurückstellen. Das ist keine Preisuntergrenze für jede Aktion.
+Die bisherigen dringlichen Prioritäten, Pflichtzahlungen und der
+gesonderte Nachweis für eine Wertung behalten ihre Zuständigkeit.
+
+Nur freie reguläre Klicks im laufenden Hauptfenster zählen für eine
+mögliche Wiederauffüllung über ein exakt angebotenes Grundgeld nach
+Abzügen. Gebundene Einbau- und Wertungsfolgen behalten ihren eigenen
+Budgetnachweis. Nach jeder Aktion gilt die neue Stellung. Die
+Wiederauffüllung ist eine erreichbare Option und keine Vorhersage des
+nächsten Zuges. Die [Entwicklungsfälle](meister-einbauzeitpunkt.md#finanzierung-nach-der-korrektur)
+trennen die Einzelentscheidung vom vollständigen Spiel.
+
 ### Gemeinsames Budget für zwei Zentralen
 
 Beim Einbau vor einer leeren Zentrale kann
