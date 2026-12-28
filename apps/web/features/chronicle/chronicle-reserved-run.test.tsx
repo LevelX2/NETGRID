@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../../tests/fixtures/chronicle-presentation";
 import { bonusPosition } from "../../../../tests/fixtures/chronicle-bonus-run";
 import { addRezzedCorpRootForTest } from "../../../../packages/engine/src/test-fixtures/index-test-helpers";
 import { addRunnerHandCard } from "../../../../tests/cards/electronic-interference/fixture";
@@ -447,6 +448,6 @@ it("trashes the breaker at negative strength before the run die interrupts the a
   const cards = Object.fromEntries(catalog.map(c => [c.cardDefinitionId, c]));
   const t = createTranslator({ locale: "de", messages: de, namespace: "Chronicle" }) as unknown as ChronicleTranslate;
   for (const translate of [t, undefined])
-    expect(formatChronicleEffectItems(event, "runner", cards, translate).map(item => item.title).join(" "))
+    expect(withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), "runner", cards, translate).map(item => item.title).join(" "))
       .not.toContain("aufgefrischt");
 });

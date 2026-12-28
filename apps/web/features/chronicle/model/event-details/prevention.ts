@@ -344,6 +344,7 @@ export function preventionDetail(
     return {
       ...result,
       title: cause ? `${cause} · ${result.title}` : result.title,
+      importance: "important",
       chips: [preventionTitle],
       ...(preventionId === undefined ? {} : { cardDefinitionId: preventionId }),
       cardTitle: preventionTitle,

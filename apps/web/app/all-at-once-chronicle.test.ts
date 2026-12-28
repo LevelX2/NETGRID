@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../tests/fixtures/chronicle-presentation";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView } from "@netgrid/engine";
 import { createTranslator } from "use-intl/core";
@@ -72,7 +73,7 @@ describe.each(["de", "en", "fr"] as const)(
           server: locale === "fr" ? "QG" : "HQ",
         };
         const pending = getPlayerView(state, side).publicEvents.at(-1)!;
-        expect(shouldSuppressChronicleEventItem(pending)).toBe(false);
+        expect(withChroniclePresentationForTest(pending, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
         expect(formatChronicleEvent(pending, side, context).title).toBe(
           translate("details.overloadedRunPaymentPending", values),
         );
@@ -86,7 +87,7 @@ describe.each(["de", "en", "fr"] as const)(
         state = activateAllAtOnce(state);
         expect(state.runner.credits).toBe(1); // Newsgroup Taunting's run-start tax.
         const started = getPlayerView(state, side).publicEvents.at(-1)!;
-        expect(shouldSuppressChronicleEventItem(started)).toBe(false);
+        expect(withChroniclePresentationForTest(started, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
         expect(formatChronicleEvent(started, side, context).title).toBe(
           translate("details.prepaidRunStarted", values) + " " +
             translate("event.runStartTax", {
@@ -109,14 +110,9 @@ describe.each(["de", "en", "fr"] as const)(
         const activation = events.find(
           (e) => e.type === "activated_card_ability",
         )!;
-        expect(shouldSuppressChronicleEventItem(activation)).toBe(false);
+        expect(withChroniclePresentationForTest(activation, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
         const item = formatChronicleEvent(activation, side, context);
-        const effects = formatChronicleEffectItems(
-          activation,
-          side,
-          presentations,
-          translate,
-        );
+        const effects = withChroniclePresentationForTest(activation, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, presentations, translate);
         const text = JSON.stringify([item, ...effects]);
         expect(text).toContain(presentations[701]!.title);
         expect(text).toContain(locale === "fr" ? "QG" : "HQ");
@@ -158,7 +154,7 @@ describe.each(["de", "en", "fr"] as const)(
           (a) => a.type === "repair_card" && a.source === repairFixture.source,
         );
         const repaired = getPlayerView(state, side).publicEvents.at(-1)!;
-        expect(shouldSuppressChronicleEventItem(repaired)).toBe(false);
+        expect(withChroniclePresentationForTest(repaired, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
         expect(formatChronicleEvent(repaired, side, context).title).toBe(
           translate("event.cardMaintained", {
             subject: translate(

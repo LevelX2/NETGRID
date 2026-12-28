@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../../tests/fixtures/chronicle-presentation";
 import type { GameState, PublicGameEvent } from "@netgrid/shared";
 import type { ChronicleViewer } from "./model/types";
 import { deriveOpponentActionCues } from "../../app/action-cues";
@@ -135,12 +136,7 @@ it.each(["rd", "archives", "decline"] as const)(
         const subject = translate(
           viewer === "corp" ? "actor.you" : "actor.corp",
         );
-        const items = formatChronicleEffectItems(
-          decision,
-          viewer,
-          catalog,
-          translate,
-        );
+        const items = withChroniclePresentationForTest(decision, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), viewer, catalog, translate);
         expect(items).toHaveLength(1);
         const item = items[0]!;
         expect(item.actor).toBe("corp");
@@ -432,7 +428,7 @@ function checkDeflection(
         const invalid = structuredClone(opened);
         delete invalid.publicPayload.deflectorCost;
         expect(() =>
-          formatChronicleEffectItems(invalid, viewer, catalog, t),
+          withChroniclePresentationForTest(invalid, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), viewer, catalog, t),
         ).toThrow("chronicle_deflection_cost_unbound");
       }
       if (viewer !== "observer") {
@@ -454,7 +450,7 @@ function checkDeflection(
         }
       }
     }
-    const item = formatChronicleEffectItems(last, viewer, catalog, t)[0]!;
+    const item = withChroniclePresentationForTest(last, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), viewer, catalog, t)[0]!;
     if (!redirect) {
       expect.soft(last.publicPayload.serverId).toBe("hq");
       for (const detail of ["simple", "medium", "full"] as const) {

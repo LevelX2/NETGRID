@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../tests/fixtures/chronicle-presentation";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { addRezzedCorpRootForTest } from "../../../packages/engine/src/test-fixtures/index-test-helpers";
 import { scoreCorpAgendaForTest } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
@@ -176,7 +177,7 @@ it.each(["de", "en", "fr"] as const)(
           expect(payload.tagCreditStatus).toBe("avoided");
           expect(payload.tagCreditGainedCredits).toBe(0);
         }
-        expect(shouldSuppressChronicleEventItem(event)).toBe(false);
+        expect(withChroniclePresentationForTest(event, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
         const title = formatChronicleEvent(event, side, {
           translate,
           cardPresentationsById: cards,

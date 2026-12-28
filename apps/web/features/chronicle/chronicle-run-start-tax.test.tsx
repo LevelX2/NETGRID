@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../../tests/fixtures/chronicle-presentation";
 import { normalMaintenanceRewardFixture } from "../../../../packages/engine/src/test-fixtures/normal-maintenance-reward-fixture";
 import { rollDeterministicDie } from "../../../../packages/engine/src/game/state/draw-random";
 import { RandomPurposeCode } from "@netgrid/shared";
@@ -178,12 +179,7 @@ function check(
         expect(item).toContain(lossLine);
         expect(item.indexOf(payment)).toBeLessThan(item.indexOf(lossLine));
         expect(
-          formatChronicleEffectItems(
-            final,
-            side,
-            cardPresentationsById,
-            translate,
-          )
+          withChroniclePresentationForTest(final, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, cardPresentationsById, translate)
             .map((e) => e.title)
             .join(" "),
         ).not.toMatch(/verloren|lost |perdu/iu);
@@ -757,7 +753,7 @@ it("preserves multiplicity, excludes an unrezzed copy and keeps another equal lo
       },
     };
     expect(
-      formatChronicleEffectItems(injected, side, catalog).map((i) => i.id),
+      withChroniclePresentationForTest(injected, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, catalog, undefined).map((i) => i.id),
     ).toEqual([event.eventId + ":effect:" + separate.effectId]);
     expect(() =>
       formatChronicleEvent(

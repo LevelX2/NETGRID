@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../../tests/fixtures/chronicle-presentation";
 import { getPlayerView, toPublicEventForSide } from "@netgrid/engine";
 import { publicInstallationOf } from "../../../../packages/engine/src/game/state/public-installation";
 import type { GameState, Side, VisibleCard } from "@netgrid/shared";
@@ -207,7 +208,7 @@ describe("Calibration Station's native choice in the chronicle", () => {
         const event = toPublicEventForSide(pending.eventLog.at(-1)!, side);
         expect(event.publicPayload).not.toHaveProperty("selectedSubtype");
         expect(event.publicPayload.rezSubtypeChoiceOpened).toBe(true);
-        expect(shouldSuppressChronicleEventItem(event)).toBe(false);
+        expect(withChroniclePresentationForTest(event, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
         const item = formatChronicleEvent(event, side, {
           translate,
           cardPresentationsById: { 672: { title: "Calibration Station" } },
@@ -240,16 +241,10 @@ describe("Calibration Station's native choice in the chronicle", () => {
         for (const side of sides) {
           const event = toPublicEventForSide(after.eventLog.at(-1)!, side);
           const context = { translate, cardPresentationsById: presentations };
-          const primary = shouldSuppressChronicleEventItem(event)
+          const primary = withChroniclePresentationForTest(event, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))
             ? []
             : [formatChronicleEvent(event, side, context)];
-          const effects = formatChronicleEffectItems(
-            event,
-            side,
-            presentations,
-            translate,
-            context,
-          );
+          const effects = withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, presentations, translate, context);
           const titles = [...primary, ...effects]
             .map((item) => item.title)
             .join("\n");

@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../tests/fixtures/chronicle-presentation";
 import { accessibleCreditText } from "../test-utils/markup";
 import { createTranslator } from "use-intl/core";
 import { IntlProvider } from "use-intl/react";
@@ -153,7 +154,7 @@ it.each(["de", "en", "fr"] as const)(
             expect(award?.amount).toBe(price + 1);
           }
           const items = [
-            ...(!shouldSuppressChronicleEventItem(event)
+            ...(!withChroniclePresentationForTest(event, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))
               ? [
                   formatChronicleEvent(event, side, {
                     translate,
@@ -161,7 +162,7 @@ it.each(["de", "en", "fr"] as const)(
                   }),
                 ]
               : []),
-            ...formatChronicleEffectItems(event, side, titles, translate),
+            ...withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, titles, translate),
           ];
           const html = renderToStaticMarkup(
             <IntlProvider

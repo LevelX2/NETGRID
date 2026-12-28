@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../tests/fixtures/chronicle-presentation";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
@@ -154,7 +155,7 @@ it.each(["de", "en", "fr"] as const)(
             getPlayerView(f.state, side).publicEvents.length,
           );
           const current = events.at(-1)!;
-          expect(shouldSuppressChronicleEventItem(current)).toBe(false);
+          expect(withChroniclePresentationForTest(current, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
           if (!known)
             expect(
               current.publicPayload.corpRootToHqTargetDefinitionId,

@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../tests/fixtures/chronicle-presentation";
 import { expectDirectDecision } from "../test-utils/chronicle-direct";
 import { markupText } from "../test-utils/markup";
 import { createTranslator } from "use-intl/core";
@@ -210,14 +211,14 @@ it("merges the actual draw and tag removal only for the played source", () => {
   expect(formatChronicleEvent(event, "runner").title).toContain(
     "eine Karte gezogen und keine Tags entfernt",
   );
-  expect(formatChronicleEffectItems(event, "runner")).toEqual([]);
+  expect(withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), "runner", undefined, undefined)).toEqual([]);
 
   const otherSource = structuredClone(event);
   const removal = otherSource.publicPayload.resolvedEffects!.find(
     (effect) => effect.kind === "remove_tags",
   )!;
   removal.sourceDefinitionId = CITY;
-  expect(formatChronicleEffectItems(otherSource, "runner")).toMatchObject([
+  expect(withChroniclePresentationForTest(otherSource, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), "runner", undefined, undefined)).toMatchObject([
     { cardDefinitionId: CITY },
   ]);
 });

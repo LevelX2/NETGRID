@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../tests/fixtures/chronicle-presentation";
 import {
   getPlayerView,
   hashState,
@@ -228,7 +229,7 @@ describe("Security Pays chronicle", () => {
             /Entscheidung beantwortet|choice resolved|choix résolu/i,
           );
           expect(
-            events.every((e) => !shouldSuppressChronicleEventItem(e)),
+            events.every((e) => !withChroniclePresentationForTest(e, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))),
           ).toBe(true);
           expect(html).not.toMatch(choosing);
           expect(accessibleCreditText(html)).toMatch(creditAmount(net));

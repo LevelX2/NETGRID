@@ -286,10 +286,16 @@ function collectActionCues(
       : undefined;
     const automaticDeflection = deflection !== undefined && actionType === "continue_run";
     const forcedPublicEffectCue = isForcedPublicEffectCue(actionType, payload) || automaticDeflection;
+    const action = cueAction(input, event, deflection
+      ? deflectionItem(event, deflection, input.viewerSide, input.contextByEventId?.[event.eventId]?.cardPresentationsById, input.translate)
+      : undefined);
+    prepared?.set(event, action);
     const forcedEffectCueItems = formatChronicleEffectItems(
       event, input.viewerSide,
       input.contextByEventId?.[event.eventId]?.cardPresentationsById,
       input.translate,
+      { ...input.contextByEventId?.[event.eventId],
+        eventItemSuppressed: shouldSuppressChronicleEventItem(event, undefined, action.item.hasProjectedOutcome) },
     ).filter(item => item.visibility === "public" &&
       (item.impact !== undefined || item.encounterTaxStatus !== undefined));
     // The access notice replaces the primary cue, never independent run-end effects.
@@ -333,10 +339,6 @@ function collectActionCues(
     )
       return [];
 
-    const action = cueAction(input, event, deflection
-      ? deflectionItem(event, deflection, input.viewerSide, input.contextByEventId?.[event.eventId]?.cardPresentationsById, input.translate)
-      : undefined);
-    prepared?.set(event, action);
     const { item, emptyChoice, soundCount } = action;
     // The trigger can be an AI Runner. It does not identify who will
     // answer the Corp's choice, or who controls that side.

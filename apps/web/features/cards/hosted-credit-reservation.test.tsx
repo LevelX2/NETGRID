@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../../tests/fixtures/chronicle-presentation";
 import type { ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
@@ -257,7 +258,7 @@ describe("finite credit reservation card menu", () => {
         });
         for (const side of ["runner", "corp"] as const) {
           const publicEvent = toPublicEventForSide(event, side);
-          expect(shouldSuppressChronicleEventItem(publicEvent)).toBe(false);
+          expect(withChroniclePresentationForTest(publicEvent, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
           const item = formatChronicleEvent(publicEvent, side, {
             translate,
             cardPresentationsById,

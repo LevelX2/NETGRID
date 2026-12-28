@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../tests/fixtures/chronicle-presentation";
 import {
   getPlayerView,
   hashState,
@@ -90,7 +91,7 @@ it.each([
         visibility: "hidden_info_barrier",
         amount: 2,
       });
-      const [visible] = formatChronicleEffectItems(event, side, catalog, t);
+      const [visible] = withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, catalog, t);
       expect(visible).toMatchObject({
         visibility: "public",
         cardDefinitionId: 62,
@@ -120,12 +121,7 @@ it.each([
             ])
               delete inconsistent.publicPayload[key];
           }
-          const items = formatChronicleEffectItems(
-            inconsistent,
-            side,
-            catalog,
-            t,
-          );
+          const items = withChroniclePresentationForTest(inconsistent, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, catalog, t);
           expect(items).toHaveLength(1);
           expect(items[0]!.visibility, variant).toBe("redacted");
           expect(items[0]!.cardDefinitionId, variant).toBeUndefined();

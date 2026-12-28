@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../tests/fixtures/chronicle-presentation";
 import { markupText } from "../test-utils/markup";
 import { createTranslator } from "use-intl/core";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -54,7 +55,7 @@ it.each(["de", "en", "fr"] as const)(
       for (const side of ["runner", "corp"] as const) {
         const events = getPlayerView(state, side).publicEvents;
         const event = events.at(-1)!;
-        expect(shouldSuppressChronicleEventItem(event)).toBe(false);
+        expect(withChroniclePresentationForTest(event, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
         expect(formatChronicleEvent(event, side, context).title).toContain(
           expected,
         );

@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../tests/fixtures/chronicle-presentation";
 import { createTranslator } from "use-intl/core";
 import { expect, it } from "vitest";
 import { listPublicCardViews } from "@netgrid/cards/server";
@@ -50,7 +51,7 @@ it.each(["de", "en", "fr"] as const)(
       const f = fixture({ temporary });
       for (const viewer of ["runner", "corp"] as const) {
         const opened = toPublicEventForSide(f.state.eventLog.at(-1)!, viewer);
-        expect(shouldSuppressChronicleEventItem(opened)).toBe(false);
+        expect(withChroniclePresentationForTest(opened, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
         const question = translate("details.encounterStrengthOpened", {
           source,
           strength: 4,
@@ -69,7 +70,7 @@ it.each(["de", "en", "fr"] as const)(
           expect(strength(s)).toBe(option === "use" ? 6 : 2);
           expect(s.cardInstances[f.ice]!.counters?.strain ?? 0).toBe(0);
           const event = toPublicEventForSide(s.eventLog.at(-1)!, viewer);
-          expect(shouldSuppressChronicleEventItem(event)).toBe(false);
+          expect(withChroniclePresentationForTest(event, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
           expect(formatChronicleEvent(event, viewer, context).title).toBe(
             translate(
               option === "use"
@@ -89,12 +90,7 @@ it.each(["de", "en", "fr"] as const)(
         expect(s.cardInstances[f.ice]!.counters?.strain ?? 0).toBe(temporary ? 0 : 1);
         if (temporary) expect(s.corp.archives).toContain(f.ice);
         const ended = toPublicEventForSide(s.eventLog.at(-1)!, viewer);
-        const effects = formatChronicleEffectItems(
-          ended,
-          viewer,
-          titles,
-          translate,
-        );
+        const effects = withChroniclePresentationForTest(ended, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), viewer, titles, translate);
         expect(effects.map((i) => i.title)).toContain(
           translate("details.encounterStrengthEnded", {
             source,

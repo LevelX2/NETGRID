@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../tests/fixtures/chronicle-presentation";
 import { testCardTitle } from "../../../tests/fixtures/card-title";
 import { createTranslator } from "use-intl/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -125,7 +126,7 @@ describe.each(strengthCounterCards)(
           ]);
           const items = events
             .flatMap((event) =>
-              formatChronicleEffectItems(event, viewer, titles, translate),
+              withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), viewer, titles, translate),
             )
             .filter((item) => item.title.includes(titles[definitionId]!.title));
           expect(items).toHaveLength(1);
@@ -236,7 +237,7 @@ describe.each(strengthCounterCards)(
                 state.eventLog.at(-1)!,
                 viewer,
               );
-              expect(shouldSuppressChronicleEventItem(event)).toBe(false);
+              expect(withChroniclePresentationForTest(event, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
               const item = formatChronicleEvent(event, viewer, context);
               expect(item.title).toContain(titles[definitionId]!.title);
               expect(item.title).not.toMatch(
@@ -255,12 +256,7 @@ describe.each(strengthCounterCards)(
                 expect(item.title).toContain(String(amount));
             }
             const rez = f.state.eventLog.find((e) => e.type === "rez_ice")!;
-            const effects = formatChronicleEffectItems(
-              toPublicEventForSide(rez, viewer),
-              viewer,
-              titles,
-              translate,
-            );
+            const effects = withChroniclePresentationForTest(toPublicEventForSide(rez, viewer), presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), viewer, titles, translate);
             expect(effects.map((i) => i.title).join(" ")).toContain(
               expectedCounter,
             );

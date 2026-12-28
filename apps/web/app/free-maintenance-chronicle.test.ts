@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../tests/fixtures/chronicle-presentation";
 import { getPlayerView } from "@netgrid/engine";
 import { createTranslator } from "use-intl/core";
 import { expect, it } from "vitest";
@@ -36,14 +37,14 @@ it.each(["de", "en", "fr"] as const)("presents the real %s choice, repair and de
     expect(final.runner.clicks).toBe(pending.runner.clicks);
     for (const side of ["runner", "corp"] as const) {
       const event = getPlayerView(final, side).publicEvents.at(-1)!;
-      expect(shouldSuppressChronicleEventItem(event)).toBe(false);
+      expect(withChroniclePresentationForTest(event, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
       expect(event.publicPayload).toMatchObject({
         freeMaintenanceSourceDefinitionId: 718,
         freeMaintenanceResolved: option !== "decline",
       });
       expect(event.publicPayload.freeMaintenanceTargetDefinitionId).toBe(option === "decline" ? undefined : 689);
       const item = formatChronicleEvent(event, side, { translate: t, cardPresentationsById: cards });
-      const lines = formatChronicleEffectItems(event, side, cards, t);
+      const lines = withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, cards, t);
       const displayed = [item, ...lines].flatMap((line) => [line.title, line.description ?? ""]);
       expect(displayed.some((text) => text.includes(t(`details.${key}`, { source, target: targetTitle })))).toBe(true);
     }

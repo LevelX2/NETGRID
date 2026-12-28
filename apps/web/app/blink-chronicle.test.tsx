@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../tests/fixtures/chronicle-presentation";
 import { markupText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import {
@@ -210,12 +211,7 @@ it.each(["de", "en", "fr"] as const)(
         );
         if (roll >= 4)
           expect(rendered.toLocaleLowerCase()).not.toContain(failure);
-        const ending = formatChronicleEffectItems(
-          events.at(-1)!,
-          side,
-          presentations,
-          translate,
-        );
+        const ending = withChroniclePresentationForTest(events.at(-1)!, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, presentations, translate);
         expect(ending).toHaveLength(1);
         expect(rendered).toContain(ending[0]!.title);
         if (roll < 4) expect(rendered).toContain(`${roll} ${damage}`);

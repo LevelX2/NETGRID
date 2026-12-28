@@ -142,18 +142,17 @@ export function tracePaymentAndStartDetail(
       "danger",
     );
   }
-  if (action === "resolve_choice" && s("traceStep") === "base_link")
-    return say(
-      b("baseLinkUsed") === true ? "baseLinkUsed" : "baseLinkDeclined",
-      {
-        card: name(d("traceBaseLinkSourceDefinitionId")) ?? t("card.unknown"),
-        link: known(n("baseLinkValue")),
-        total: known(n("runnerLink")),
-        paid: known(n("traceBaseLinkCostPaid")),
-      },
-      undefined,
-      "danger",
-    );
+  if (action === "resolve_choice" && s("traceStep") === "base_link") {
+    const used = b("baseLinkUsed") === true;
+    const id = d("traceBaseLinkSourceDefinitionId"), card = name(id);
+    if (used && (!id || !card)) throw Error("chronicle_base_link_source_unbound");
+    const result = say(used ? "baseLinkUsed" : "baseLinkDeclined", {
+      card: card ?? t("card.unknown"), link: known(n("baseLinkValue")),
+      total: known(n("runnerLink")), paid: known(n("traceBaseLinkCostPaid")),
+    }, undefined, "danger");
+    return used && id && card ? { ...result, replaceCardContext: true,
+      cardDefinitionId: id, cardTitle: card, chips: [card] } : result;
+  }
   if (s("optionalTraceDecision") === "decline")
     return say("optionalTraceDeclined", {}, undefined, "danger");
   if (b("optionalTraceOffered") === true)

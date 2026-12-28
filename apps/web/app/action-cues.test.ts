@@ -889,6 +889,7 @@ describe("deriveOpponentActionCues", () => {
         eventModificationWindowOpened: true,
         imminentEventId: "hunter_tag",
         imminentEventType: "add_tag",
+        imminentTagAmount: 1,
       });
       const unrelated = event(121, "resolve_choice", {
         actor: "runner",
@@ -1538,9 +1539,9 @@ describe("deriveOpponentActionCues", () => {
 
     expect(cues).toHaveLength(1);
     expect(cues[0]?.title).toBe(
-      "Der Runner hat The Short Circuit genutzt, Simple Decoder der Korp gezeigt und in die Hand genommen.",
+      "Der Runner: Simple Decoder mit The Short Circuit aus dem Stack vorgezeigt und auf die Hand genommen.",
     );
-    expect(cues[0]?.description).toBe("Der Stack wurde danach gemischt.");
+    expect(cues[0]?.description).toBe("Der Stack wurde anschließend gemischt.");
     expect(cueHasHiddenLeak(cues[0]!)).toBe(false);
   });
 
@@ -1569,7 +1570,7 @@ describe("deriveOpponentActionCues", () => {
 
     expect(cues).toHaveLength(1);
     expect(cues[0]?.title).toBe(
-      "Du hast 2 Agenden aus HQ durch Corporate Negotiating Center vorgezeigt und 2 Credits erhalten.",
+      "Du: mit Corporate Negotiating Center 2 Agenden aus HQ vorgezeigt und 2 Credits erhalten.",
     );
     expect(cueHasHiddenLeak(cues[0]!)).toBe(false);
   });
@@ -1597,7 +1598,7 @@ describe("deriveOpponentActionCues", () => {
 
     expect(cues).toHaveLength(1);
     expect(cues[0]?.title).toBe(
-      "Die Korp hat eine Agenda aus HQ durch Corporate Negotiating Center vorgezeigt und 1 Credit erhalten.",
+      "Die Korp: mit Corporate Negotiating Center eine Agenda aus HQ vorgezeigt und 1 Credit erhalten.",
     );
     expect(cueHasHiddenLeak(cues[0]!)).toBe(false);
   });
@@ -1625,7 +1626,7 @@ describe("deriveOpponentActionCues", () => {
 
     expect(cues).toHaveLength(1);
     expect(cues[0]?.title).toBe(
-      "Die Korp hat keine Agenda aus HQ durch Corporate Negotiating Center vorgezeigt.",
+      "Die Korp: mit Corporate Negotiating Center keine Agenda aus HQ vorgezeigt.",
     );
     expect(cueHasHiddenLeak(cues[0]!)).toBe(false);
   });
@@ -1656,11 +1657,9 @@ describe("deriveOpponentActionCues", () => {
 
     expect(cues).toHaveLength(1);
     expect(cues[0]?.title).toBe(
-      "Der Korp-Bot hat mit Corporate Downsizing keine Agenda aus HQ vorgezeigt, keine Karte in F&E gemischt und 0 Credits erhalten.",
+      "Der Korp-Bot: mit Corporate Downsizing keine Agenda aus HQ vorgezeigt (0 Agendapunkte), keine Karte in F&E gemischt und 0 Credits erhalten.",
     );
-    expect(cues[0]?.description).toBe(
-      "Kombinierte Agendapunkte: 0 Agendapunkte.",
-    );
+    expect(cues[0]?.description).toBeUndefined();
     expect(cueHasHiddenLeak(cues[0]!)).toBe(false);
   });
 
@@ -1689,10 +1688,10 @@ describe("deriveOpponentActionCues", () => {
 
     expect(cues).toHaveLength(1);
     expect(cues[0]?.title).toBe(
-      "Die Korp hat 2 Agenden aus HQ mit Corporate Downsizing vorgezeigt, 2 Karten in F&E gemischt und 10 Credits erhalten.",
+      "Die Korp: mit Corporate Downsizing 2 Agenden aus HQ vorgezeigt (5 Agendapunkte), 2 Karten in F&E gemischt und 10 Credits erhalten.",
     );
     expect(cues[0]?.description).toBe(
-      "Gezeigt: Simple Agenda und Hostile Takeover. Kombinierte Agendapunkte: 5 Agendapunkte.",
+      "Vorgezeigt: Simple Agenda, Hostile Takeover.",
     );
     expect(cueHasHiddenLeak(cues[0]!)).toBe(false);
   });
@@ -1877,7 +1876,7 @@ describe("deriveOpponentActionCues", () => {
     expect(cues[0]).toMatchObject({
       eventId: 145,
       actionType: "resolve_choice",
-      title: "Die Korp hat eine Karte abgeworfen.",
+      title: "Die Korp: am Zugende 1 Karte ins Archiv abgeworfen.",
     });
     expect(cues[0]).not.toHaveProperty("requiresLocalAttention");
   });

@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../tests/fixtures/chronicle-presentation";
 import { chronicleCorpusTitles, testCardTitle } from "../../../tests/fixtures/card-title";
 import { franchisePosition } from "../../../tests/cards/employee-owned-franchise/fixture";
 import { corpBoard } from "../../../tests/maintenance-window/extension-fixture";
@@ -85,7 +86,7 @@ function render(id: number, locale: Locale, override?: Record<string, unknown>) 
         cardPresentationsById,
         translate,
       } as Omit<ChronicleContext, "side">)]
-    : formatChronicleEffectItems(event, side, cardPresentationsById, translate);
+    : formatChronicleEffectItems(event, side, cardPresentationsById, translate, { eventItemSuppressed: true });
   expect(event).toEqual(before);
   return items;
 }
@@ -134,7 +135,7 @@ it.each([214, 145])("separates the activated run source from the roll of %i", id
       const ui = presentation(cards, locale, side);
       const source = ui.cardPresentationsById[id]!.title;
       const title = ui.translate("details.runStrengthRoll", { source, roll, strength: roll });
-      expect(formatChronicleEffectItems(event, side, ui.cardPresentationsById, ui.translate))
+      expect(withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, ui.cardPresentationsById, ui.translate))
         .toMatchObject([{ cardDefinitionId: id, title }]);
       for (const mode of ["simple", "medium", "full"] as const) {
         const panel = ui.render([event], mode);
@@ -171,7 +172,7 @@ it.each([[214, 214], [145, 214]])("keeps both rolls in the selected order for %i
       const titles = [first, second].map((id, i) => ui.translate("details.runStrengthRoll", {
         source: ui.cardPresentationsById[id]!.title, roll: rolls[i]!, strength: rolls[i]!,
       }));
-      expect(formatChronicleEffectItems(events[1]!, side, ui.cardPresentationsById, ui.translate)
+      expect(withChroniclePresentationForTest(events[1]!, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, ui.cardPresentationsById, ui.translate)
         .map(item => item.title)).toEqual(titles);
       // The panel shows the most recent outcome first.
       for (const mode of ["simple", "medium", "full"] as const) {
@@ -200,7 +201,7 @@ it("places the run roll before the immediate bypass of an already rezzed ICE", (
       : getPlayerView(run, side).publicEvents.at(-1)!;
     for (const locale of ["de", "en", "fr"] as const) {
       const ui = presentation(cards, locale, side);
-      const items = formatChronicleEffectItems(event, side, ui.cardPresentationsById, ui.translate, { runGroupServerId: "rd" });
+      const items = withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, ui.cardPresentationsById, ui.translate, { runGroupServerId: "rd" });
       expect(items.map(i => i.cardDefinitionId)).toEqual([214, 306]);
       for (const mode of ["simple", "medium", "full"] as const) {
         const panel = ui.render([event], mode);
@@ -628,7 +629,7 @@ it.each(["rez", "pass"] as const)("publishes the actual pre-draw Corp %s decisio
       : []);
     if (decision === "pass") expect(publicChronicleCardDefinitionIds(event!)).not.toContain(525);
     if (locale === "de")
-      expect(formatChronicleEffectItems(event!, side, view.cardPresentationsById)).toEqual(formatChronicleEffectItems(event!, side, view.cardPresentationsById, view.translate));
+      expect(withChroniclePresentationForTest(event!, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, view.cardPresentationsById, undefined)).toEqual(withChroniclePresentationForTest(event!, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, view.cardPresentationsById, view.translate));
     const subject = view.translate(side === "corp" ? "actor.you" : "actor.corp"), source = testCardTitle(525, locale);
     const line = view.translate("event.cardRezzed", { subject, card: source });
     for (const mode of ["simple", "medium", "full"] as const) {
@@ -637,7 +638,7 @@ it.each(["rez", "pass"] as const)("publishes the actual pre-draw Corp %s decisio
       expect(text.split(view.translate("details.rezPaid", { amount: 1 }))).toHaveLength(decision === "rez" ? 2 : 1);
       if (decision === "pass") expect(text).not.toContain(source);
       if (decision === "rez") {
-        const shown = formatChronicleEffectItems(event!, side, view.cardPresentationsById, view.translate);
+        const shown = withChroniclePresentationForTest(event!, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, view.cardPresentationsById, view.translate);
         expect(shown.find(item => item.cardDefinitionId === 525)?.chips).not.toContain(view.translate("effect.automatic"));
       }
     }
@@ -1276,14 +1277,14 @@ it.each([0, 2, 3])("keeps every post-pass program result with %i installed progr
   expect(!!getPlayerView(result, "runner").pendingChoice).toBe(n === 3);
   checkPublicSequence(start, [second, opened, result], ([marker, choice, event], view, locale, side) => {
     expect(marker!.publicPayload.passIceProgramTrash).toBeUndefined();
-    expect(shouldSuppressChronicleEventItem(marker!)).toBe(true);
+    expect(withChroniclePresentationForTest(marker!, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(true);
     expect(JSON.stringify(event!.publicPayload)).not.toMatch(/program_\d|card_runner_|sourceCardInstanceId|optionIds|choiceId/);
     const source = testCardTitle(488, locale);
     const item = view.show(event!);
     expect(item.title).not.toMatch(/unbekannt|unknown|inconnu|undefined/);
     expect(item.cardDefinitionId).toBe(488);
     expect(item.visibility).toBe("public");
-    expect(shouldSuppressChronicleEventItem(event!)).toBe(false);
+    expect(withChroniclePresentationForTest(event!, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
     if (n) {
       expect(view.show(choice!).title).toContain(view.translate("details.passProgramTrashChoice", { source, count: n - 1 }));
       expect(item.category).toBe("danger");
@@ -1324,7 +1325,7 @@ it.each([0, 1, 3, 8])("reports an access paid in markers with %i runner credits"
       expect(view.render([event], "full")).toContain(expected);
       const prefix = translate("details.compactForSide", { subject, result: "" });
       expect(inTurn.title).toBe(actor === "runner" ? expected.slice(prefix.length) : expected);
-      expect(formatChronicleEffectItems(event, side, cardPresentationsById, translate)).toEqual([]);
+      expect(withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, cardPresentationsById, translate)).toEqual([]);
       if (locale === "de")
         expect(formatChronicleEvent(event, side, { cardPresentationsById }).title).toBe(expected);
     }
@@ -1558,9 +1559,7 @@ it.each([1, 2].flatMap(copies => [false, true].map(tag => ({ copies, tag }))))(
       const ui = presentation(cards, locale, side);
       const t = ui.translate;
       const name = (id: number) => ui.cardPresentationsById[id]!.title;
-      const items = events.flatMap(event => formatChronicleEffectItems(
-        event, side, ui.cardPresentationsById, t, { runGroupServerId: "rd" },
-      ));
+      const items = events.flatMap(event => withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, ui.cardPresentationsById, t, { runGroupServerId: "rd" }));
       expect(items.map(i => i.cardDefinitionId)).toEqual([214, 306, 374, ...(copies === 2 ? [383] : []), ...(tag ? [545] : [])]);
       if (tag) {
         expect(items.at(-1)?.impact).toEqual({ kind: "tag_gain", amount: 1 });
@@ -1570,7 +1569,7 @@ it.each([1, 2].flatMap(copies => [false, true].map(tag => ({ copies, tag }))))(
       expect(items[0]?.title).toContain(String(roll));
       expect(items[1]?.title).toContain(t("details.numberedNamedIce", { number: 2, ice: name(589) }));
       for (const runGroupServerId of [null, "hq"]) {
-        const [separate] = formatChronicleEffectItems(events[1]!, side, ui.cardPresentationsById, t, { runGroupServerId });
+        const [separate] = withChroniclePresentationForTest(events[1]!, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, ui.cardPresentationsById, t, { runGroupServerId });
         expect(separate?.title).toContain(t("details.namedIcePosition", {
           card: name(589), server: t("server.rd"), position: 2,
         }));
@@ -1634,7 +1633,7 @@ it.each([
       const title = shield ? `${archived} · ${prompt}` : archived;
       const main = ui.show(event);
       expect(main).toMatchObject({ visibility: "public", cardDefinitionId: 26, title });
-      const items = formatChronicleEffectItems(event, side, ui.cardPresentationsById, ui.translate);
+      const items = withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, ui.cardPresentationsById, ui.translate);
       expect(items).toHaveLength(count && !shield ? 1 : 0);
       if (count && !shield) expect(items[0]).toMatchObject({
         impact: { kind: "access_damage" }, cardDefinitionId: 26,
@@ -1660,7 +1659,7 @@ it.each(["de", "en", "fr"] as const)("keeps the same visible choice results in %
     const [item] = render(row.id, locale);
     expect(item!.hasProjectedOutcome, row.name).toBeTypeOf("boolean");
     if (shouldSuppressChronicleEventItem(event, undefined, item!.hasProjectedOutcome)) hidden.push(row.id);
-    expect(shouldSuppressChronicleEventItem(event), row.name).toBe(
+    expect(withChroniclePresentationForTest(event, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome)), row.name).toBe(
       shouldSuppressChronicleEventItem(event, undefined, item!.hasProjectedOutcome),
     );
   }
@@ -1668,7 +1667,7 @@ it.each(["de", "en", "fr"] as const)("keeps the same visible choice results in %
   expect(hidden).toEqual([55, 137, 159, 182]);
 });
 
-it.each([39, 40, 41, 42, 78, 79, 129, 130, 131, 132, 133, 134, 135, 192, 270, 271, 272])("uses the same German choice receipt directly and in the panel for %i", id => {
+it.each(corpus.cases.filter(row => row.kind === "event" && row.payload.actionType === "resolve_choice").map(row => row.id))("uses the same German choice receipt directly and in the panel for %i", id => {
   const { event, row } = example(id);
   const cardPresentationsById = { ...chronicleCorpusTitles("de"), ...catalogs[row.catalog] };
   for (const side of ["corp", "runner", "observer"] as const) {
@@ -1686,7 +1685,7 @@ it("uses the same German effects for direct callers and the panel", () => {
     const { event } = example(row.id);
     ids.push(row.id);
     const cards = { ...chronicleCorpusTitles("de"), ...catalogs[row.catalog] };
-    expect(formatChronicleEffectItems(event, row.side as Side, cards), row.name).toEqual(render(row.id, "de"));
+    expect(formatChronicleEffectItems(event, row.side as Side, cards, undefined, { eventItemSuppressed: true }), row.name).toEqual(render(row.id, "de"));
   }
   expect(ids).toEqual(expect.arrayContaining([
     48, 61, 138, 139, 164, 171, 191, 208, 231, 330, 390, 391, 404, 408, 409, 416, 421,
@@ -1728,7 +1727,7 @@ it("keeps Spot Check damage open until Fragment Catcher has been resolved", () =
         source: ui.cardPresentationsById[1223]!.title, amount: 2,
         damage: ui.translate("damageType.net"), sources: ui.cardPresentationsById[733]!.title,
       });
-      expect(formatChronicleEffectItems(event, side, ui.cardPresentationsById, ui.translate)).toEqual([]);
+      expect(withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, ui.cardPresentationsById, ui.translate)).toEqual([]);
       for (const mode of ["simple", "medium", "full"] as const) {
         const panel = ui.render([event], mode);
         expect(panel.split(prompt), panel).toHaveLength(2);
@@ -1779,7 +1778,7 @@ it.each([4, 1])("shows the native TKO run end and the skipped action with %i ava
           cardsTrashed: 1, reason: "damage_applied" },
         { ...effect!, effectId: 1 },
       ];
-      const sequence = formatChronicleEffectItems(preceded, side, ui.cardPresentationsById, ui.translate);
+      const sequence = withChroniclePresentationForTest(preceded, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, ui.cardPresentationsById, ui.translate);
       expect(sequence.map(item => item.cardDefinitionId)).toEqual([1130, 483, 483]);
       expect(sequence.slice(1).map(item => item.title)).toEqual([end, skipped]);
       for (const mode of ["simple", "medium", "full"] as const) {
@@ -1826,7 +1825,7 @@ describe.each(Object.keys(locales) as Locale[])(
               ...effect!, visibility: "private_to_side", side: "runner", sourceTitle: "Hidden ICE",
               ...("paidCredits" in patch && { subroutineType: "end_the_run_unless_runner_pays", amount: 2, ...patch }),
             }];
-            const items = formatChronicleEffectItems(event, viewer, {}, translate);
+            const items = withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), viewer, {}, translate);
             expect(items).toHaveLength(1);
             expect(items[0]?.visibility).toBe("redacted");
             expect(JSON.stringify(items)).not.toContain("Hidden ICE");
@@ -2059,7 +2058,7 @@ describe.each(Object.keys(locales) as Locale[])(
     it("keeps damage visible without disclosing an unconfirmed access source", () => {
       const { event } = example(416);
       const formats = [render(416, locale)];
-      if (locale === "de") formats.push(formatChronicleEffectItems(event, "runner"));
+      if (locale === "de") formats.push(withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), "runner", undefined, undefined));
       for (const items of formats) {
         expect(items).toHaveLength(1);
         expect(items[0]).toMatchObject({ visibility: "redacted", category: "danger" });
@@ -2082,7 +2081,7 @@ describe.each(Object.keys(locales) as Locale[])(
               ...effect, visibility: "private_to_side", amount, cardsTrashed: amount,
               damageType: amount === 1 ? "net" : "core",
             }];
-            return formatChronicleEffectItems(event, viewer, {}, translate);
+            return withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), viewer, {}, translate);
           });
           expect(results[0]).toEqual(results[1]);
           expect(results[0]).toMatchObject([{ visibility: "redacted", chips: [] }]);
@@ -2098,7 +2097,7 @@ describe.each(Object.keys(locales) as Locale[])(
         const ui = presentation(cards, locale, side);
         for (const id of [421, 422]) {
           const { event } = example(id);
-          const items = formatChronicleEffectItems(event, side, ui.cardPresentationsById, ui.translate);
+          const items = withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, ui.cardPresentationsById, ui.translate);
           expect(items).toMatchObject([{ title: expect.stringContaining(source) }]);
         }
       }

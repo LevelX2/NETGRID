@@ -3,7 +3,6 @@ import { eventFollowups } from "./event-followups";
 import { publicityTradeItem } from "./chronicle-runner-bad-publicity";
 import { activatedRun } from "./activated-run";
 import { isNegativeBreakerTrash } from "./accessed-ice-installation";
-import { shouldSuppressChronicleEventItem } from "./projection";
 import { germanChronicleTranslate } from "./german-chronicle";
 import { runStartLoss } from "./run-credit-payment";
 import { paymentSupport } from "./payment-support";
@@ -42,12 +41,12 @@ import { reportedChoiceEffect } from "./resolved-choices";
 export function formatChronicleEffectItems(
   event: PublicGameEvent,
   side: ChronicleViewer,
-  cardPresentationsById?: PublicCardPresentationsById,
+  cardPresentationsById: PublicCardPresentationsById | undefined,
   t: ChronicleTranslate = germanChronicleTranslate,
   context: Omit<ChronicleContext, "side"> & {
-    eventItemSuppressed?: boolean;
+    eventItemSuppressed: boolean;
     nextEvent?: PublicGameEvent | undefined;
-  } = {},
+  },
 ): ChronicleItem[] {
   const effects = resolvedEffectsFromPayload(
     event.publicPayload.resolvedEffects,
@@ -106,7 +105,7 @@ export function formatChronicleEffectItems(
       // Only a visible action can own the loss. A choice rendered entirely
       // through effects still needs the consequence of its marker.
       (!isNegativeBreakerTrash(effect) ||
-        (context.eventItemSuppressed ?? shouldSuppressChronicleEventItem(event))) &&
+        context.eventItemSuppressed) &&
       effect.effectId !== opening?.roll?.effectId &&
       !mergedRecurringCreditPayoutCounters.has(effect) &&
       !(

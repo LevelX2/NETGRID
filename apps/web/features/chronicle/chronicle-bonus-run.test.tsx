@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../../tests/fixtures/chronicle-presentation";
 import { getLegalActions, getPlayerView } from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -74,7 +75,7 @@ it.each(reasons)("opens exactly one decision from $source after $id and binds th
       expect(decline.cardDefinitionId).toBe(source);
       if (locale === "de")
         expect(formatChronicleEvent(declined, side, { cardPresentationsById: cards }).title).toBe(decline.title);
-      const offerItems = [formatChronicleEvent(opened, side, ctx), ...formatChronicleEffectItems(opened, side, cards, t)];
+      const offerItems = [formatChronicleEvent(opened, side, ctx), ...withChroniclePresentationForTest(opened, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, cards, t)];
       expect(offerItems.filter(i => i.title.includes(decision))).toHaveLength(1);
       const cues = deriveOpponentActionCues({
         viewerSide: side, playerView: view, events: [opened, declined], includeOwnActions: true, translate: t,

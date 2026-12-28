@@ -25,14 +25,14 @@ export function formatChronicleEvent(
   side: ChronicleViewer,
   context: Omit<ChronicleContext, "side"> = {},
 ): ChronicleItem {
-  const rig = accessRigItem(event, context.cardPresentationsById, context.translate, context.runGroupServerId);
-  if (rig) return rig;
-  const hardware = traceHardwareSelection(event, context);
-  if (hardware) return hardware;
   const action = event.publicPayload.actionType ?? event.type;
+  const rig = accessRigItem(event, context.cardPresentationsById, context.translate, context.runGroupServerId);
+  if (rig) return action === "resolve_choice" ? { ...rig, hasProjectedOutcome: true } : rig;
+  const hardware = traceHardwareSelection(event, context);
+  if (hardware) return action === "resolve_choice" ? { ...hardware, hasProjectedOutcome: true } : hardware;
   const opening = context.translate ? undefined : cardRunOpening(event);
   if (
-    context.translate ||
+    context.translate || action === "resolve_choice" ||
     (Array.isArray(event.publicPayload.chronicleParts) && event.publicPayload.chronicleParts.some(part => part?.receipt?.kind === "drawInstall" || part?.receipt?.kind === "completionDraw")) ||
     event.publicPayload.drawTaxDecision !== undefined || hasCreditDecision(event) || hasChoiceSummary(event) ||
     action === "draw_card" || action === "mandatory_draw" || action === "repair_card" ||
@@ -116,10 +116,8 @@ export function formatChronicleEvent(
       ),
     };
   }
-  const choiceOutcome = describeAction(facts, item);
-  const result = finishEvent(facts, item);
-  if (choiceOutcome !== undefined) result.hasProjectedOutcome = choiceOutcome;
-  return result;
+  describeAction(facts, item);
+  return finishEvent(facts, item);
 }
 
 function finishEvent(facts: EventFacts, item: EventDraft): ChronicleItem {

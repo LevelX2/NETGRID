@@ -353,6 +353,7 @@ describe("hidden-zone nonsearch choice handlers", () => {
       movedCount: 2,
       archivesRevealCount: 2,
       archivesRevealDefinitionIds: "1151099479,1167877098",
+      archivesRevealTitles: "Classic ICE 1|Classic ICE 2",
     });
   });
 

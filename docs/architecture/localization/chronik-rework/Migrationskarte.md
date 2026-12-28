@@ -1340,12 +1340,33 @@ die Abweisung eines unbezahlbaren Ziels; gelieferte Abbruchgründe sind als
 synthetische Eingaben gekennzeichnet. Native Signpost-/Springboard-Folgen
 prüfen Enginebeleg, Replay und beide Sichten
 sowie Zuschauer in DE/EN/FR. Keine neue Engine-Schnittstelle oder Paarregel.
-- **12.9c.5b.7b offen** · Die übrigen direkten Wahlpfade verwenden in
-`projection.ts` noch `prepareEvent` und `describeChoice`. Den bereits
-getroffenen Ergebnisentscheid einschließlich früher Spezialreturns und
-Effektverbraucher verbindlich weiterreichen; die sieben alten Choice-Darsteller
-danach nach konkreter Löschfreigabe abbauen. Keine erneute Textformatierung
-im Unterdrücker und kein zweiter Feldkatalog.
+- **12.9c.5b.7b** · Alle `resolve_choice`-Aufrufe verwenden denselben
+lokalisierten Darsteller, einschließlich des deutschen Direktaufrufs.
+Frühe Rig-/Hardware-Ergebnisse markieren ihren Ergebnisentscheid ausdrücklich.
+Panel und Cues reichen ihn an die Unterdrückung weiter; die Effektanzeige
+verlangt deren endgültigen Entscheid. Der Unterdrücker formatiert keine
+zweite Wahlmeldung. Die sieben alten Choice-Dateien und vier ausschließlich
+dafür benötigten Hilfsfunktionen sind nach ausdrücklicher Löschfreigabe
+entfernt. Es gibt keinen Ersatzkatalog von Ergebnisfeldern.
+Die Gegenprüfung erhält Ziel und genaue Position bei Einzelaufdeckung,
+Karten-Ort-Paare bei Mehrfachaufdeckung, vollständige öffentliche Namenslisten
+bei Teilkatalogen, tatsächliches Vorzeigen aus dem Stack auch vor MU-Klärung,
+neue Würfelentscheidungen und die Zieh-/Mischfakten der Top-Five-Auswahl.
+Leere Archiv- und Agendaauswahlen erfinden keine Kartenbewegung.
+Archivtitel verwenden am Erzeuger und im gemeinsamen Leser dieselbe
+Pipe-Titelliste wie die bestehende Archivaufdeckung; Kommas in einzelnen
+Kartennamen bleiben erhalten. Native Department-/Washington- und
+Reclamation-Proben prüfen Veröffentlichung, Teilkatalog, Replay und Hash.
+Gypsys Agenda-Fortsetzung folgt dem veröffentlichten ID-Beleg, auch bei
+einem fehlenden Katalogtitel; die gesamte öffentliche Namensliste bleibt erhalten.
+Private Stackziele bleiben auch in Chips anonym; öffentlich verwendeter
+Base Link und kostenlos gerezztes ICE behalten ihren eigenen Kartenbezug.
+Die vorhandenen Direktproben prüfen Fakten, Sicht, Kategorie und Metadaten
+mit den gemeinsamen Formulierungen; veraltete Würfel- und MU-Fixtures
+verwenden aktuelle Belege. Neue Gegenfälle stehen in
+`chronicle-choice-facts.test.tsx`, Kartenlinks in
+`chronicle-card-references.test.tsx`. Dies schließt den Choice-Rückbau,
+nicht die übrigen Fachfamilien oder die spätere Gesamtabnahme.
 
 ## Zuordnung der aufgelösten Effekte
 

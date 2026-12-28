@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../tests/fixtures/chronicle-presentation";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createTranslator } from "use-intl/core";
@@ -52,12 +53,7 @@ it.each(["de", "en", "fr"] as const)(
         expect(tooltip).toMatch(/Zugende|end of this turn|fin du tour/);
         expect(tooltip).not.toContain(f.source);
       }
-      const items = formatChronicleEffectItems(
-        event,
-        side,
-        presentations,
-        translate,
-      );
+      const items = withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, presentations, translate);
       expect(
         items.some(
           (item) =>

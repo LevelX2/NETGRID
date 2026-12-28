@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../tests/fixtures/chronicle-presentation";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -132,7 +133,7 @@ it.each(
             translate,
             cardPresentationsById: presentations,
           }),
-          ...formatChronicleEffectItems(event, side, presentations, translate),
+          ...withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, presentations, translate),
         ];
         const title = items.map((i) => i.title).join(" ");
         // A zero-price pump and an external-only break need not produce a replacement receipt.

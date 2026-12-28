@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../tests/fixtures/chronicle-presentation";
 import {
   fixture as recoverySetup,
   install as installRecovery,
@@ -257,12 +258,7 @@ describe("Maintenance Window ability chronicle", () => {
       const item = formatChronicleEvent(event, "corp", ctx);
       expect(item.title).toBe(title);
       expect(
-        formatChronicleEffectItems(
-          event,
-          "corp",
-          ctx.cardPresentationsById,
-          ctx.translate,
-        ),
+        withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), "corp", ctx.cardPresentationsById, ctx.translate),
       ).toEqual([]);
       expect(formatChronicleEvent(event, "runner", ctx).title).not.toContain(
         ctx.translate("actor.you"),

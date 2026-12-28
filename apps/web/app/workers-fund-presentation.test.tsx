@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../tests/fixtures/chronicle-presentation";
 import { accessibleCreditText } from "../test-utils/markup";
 import { expect, it } from "vitest";
 import { getPlayerView, buildMatchPlayerOffer } from "@netgrid/engine";
@@ -101,7 +102,7 @@ it.each(["de", "en", "fr"] as const)(
     for (const side of ["corp", "runner"] as const) {
       for (const s of states) {
         const event = getPlayerView(s, side).publicEvents.at(-1)!;
-        expect(shouldSuppressChronicleEventItem(event)).toBe(false);
+        expect(withChroniclePresentationForTest(event, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
         const item = formatChronicleEvent(event, side, {
           translate,
           cardPresentationsById: cards,

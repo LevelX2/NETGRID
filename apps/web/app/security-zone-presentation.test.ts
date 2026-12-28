@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../tests/fixtures/chronicle-presentation";
 import { createTranslator } from "use-intl/core";
 import { expect, it } from "vitest";
 import { getPlayerView } from "@netgrid/engine";
@@ -95,7 +96,7 @@ it.each(["de", "en", "fr"] as const)(
               translate: trad,
               cardPresentationsById: titles,
             }),
-            ...formatChronicleEffectItems(pub, side, titles, trad),
+            ...withChroniclePresentationForTest(pub, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, titles, trad),
           ]
             .map((item) => item.title)
             .join(" · "),

@@ -374,3 +374,33 @@ Eine abgelöste reine Annahme-Choice erzeugt keine leere Bestätigungszeile.
 Ablaufmetadaten allein gelten nicht als sichtbares Ergebnis. Die vorhandene
 Sichtbarkeitsentscheidung berücksichtigt den tatsächlich formatierten Inhalt;
 ursprüngliche Kosten, Aktionsmarken und unabhängige Folgen bleiben erhalten.
+
+## Ein Ergebnisentscheid für öffentliche Choices
+
+`formatChronicleEvent` verwendet für jedes `resolve_choice` den gemeinsamen
+Sprachpfad. `hasProjectedOutcome` bezeichnet dessen tatsächliches primäres
+Ergebnis; bloße Ablaufmetadaten und der generische Platzhalter sind kein
+Ergebnis. Frühe Rig- und Hardware-Darsteller liefern dieselbe Aussage.
+`shouldSuppressChronicleEventItem` erhält den Entscheid ausdrücklich neben
+der bereits bestimmten Projektionsunterdrückung. Er liest weder
+`prepareEvent` noch einen zweiten Choice-Darsteller. Die bestehenden
+Sichtregeln für private Inspektion und verdeckte Betragswahl bleiben zuständig.
+
+Die Effektanzeige verlangt die fertige primäre Unterdrückungsentscheidung.
+Panel und Aktionshinweise verwenden dafür ihren bereits vorbereiteten
+Eintrag. Eine reine Effektprobe kann ausdrücklich ohne primäre Zeile
+arbeiten; ein produktiver Aufrufer darf die Aussage nicht durch erneutes
+Formatieren oder einen Standardwert ersetzen.
+
+Öffentliche Aufdeckungen behalten ihre veröffentlichten Zielbindungen.
+Einzelziele nennen Fort, Bereich und Position; Mehrfachziele verbinden
+jeden Namen mit seinem veröffentlichten Ort. Teilkataloge dürfen gelieferte
+öffentliche Namen nicht verkürzen oder ihre Reihenfolge verschieben.
+Archivrückholung und Archivaufdeckung veröffentlichen Titellisten mit
+Pipe-Trennung. Der gemeinsame Titelleser behandelt einzelne und doppelte
+Pipe-Trenner wie der bestehende Review-Verbraucher; Kommas sind Bestandteil
+eines Titels. Öffentliche Agenda-IDs bestimmen einen ausstehenden
+Gypsy-Folgeschritt unabhängig davon, ob dessen Katalogtitel bereits geladen ist.
+Widersprüchliche Listen und fehlende erforderliche Zielbindungen führen
+zur strukturierten Diagnose. Verdeckte Suchziele erscheinen auch bei
+vorhandenen fremden Kontextnamen nicht in Chips oder Kartenverweisen.

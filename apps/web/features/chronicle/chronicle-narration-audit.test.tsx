@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../../tests/fixtures/chronicle-presentation";
 import { createGameAfterSetup, getPlayerView } from "@netgrid/engine";
 import type { PublicGameEvent, Side } from "@netgrid/shared";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -71,13 +72,7 @@ describe.each(["de", "en", "fr"] as const)(
         const items =
           row.kind === "event"
             ? [formatChronicleEvent(entry, row.side as Side, settings)]
-            : formatChronicleEffectItems(
-                entry,
-                row.side as Side,
-                settings.cardPresentationsById,
-                t,
-                settings,
-              );
+            : withChroniclePresentationForTest(entry, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), row.side as Side, settings.cardPresentationsById, t, settings);
         // The corpus explicitly includes concealed install/advance cases
         // and a private automatic movement. Derive their visibility from the
         // input contract, not from the rendered item's own visibility flag.
@@ -193,13 +188,7 @@ describe.each(["de", "en", "fr"] as const)(
           },
         ],
       });
-      const [item] = formatChronicleEffectItems(
-        entry,
-        "runner",
-        context.cardPresentationsById,
-        t,
-        { ...context, turnSide: "runner" },
-      );
+      const [item] = withChroniclePresentationForTest(entry, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), "runner", context.cardPresentationsById, t, { ...context, turnSide: "runner" });
       expect(item).toBeDefined();
       expect(item!.title).not.toContain(t("actor.corp"));
       expect(
@@ -222,26 +211,14 @@ describe.each(["de", "en", "fr"] as const)(
           },
         ],
       });
-      const [item] = formatChronicleEffectItems(
-        entry,
-        "runner",
-        context.cardPresentationsById,
-        t,
-        context,
-      );
+      const [item] = withChroniclePresentationForTest(entry, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), "runner", context.cardPresentationsById, t, context);
       expect(item?.title).toContain(t("actor.you"));
       expect(item?.title).toContain("Simple Economy Asset");
     });
 
     it("does not repeat a counter recipient as its own target", () => {
       const row = corpus.cases.find((row) => row.id === 138)!;
-      const [item] = formatChronicleEffectItems(
-        event(row.payload),
-        "runner",
-        corpus.catalogs[row.catalog] as unknown as PublicCardPresentationsById,
-        t,
-        context,
-      );
+      const [item] = withChroniclePresentationForTest(event(row.payload), presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), "runner", corpus.catalogs[row.catalog] as unknown as PublicCardPresentationsById, t, context);
       expect(item?.title.split(t("actor.you"))).toHaveLength(2);
       expect(item?.title).toContain("Doppelganger Antibody");
     });

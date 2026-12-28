@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../../tests/fixtures/chronicle-presentation";
 import { getPlayerView } from "@netgrid/engine";
 import { createTranslator } from "use-intl/core";
 import { expect, it } from "vitest";
@@ -76,7 +77,7 @@ it.each([
     expect(playItem.title).toContain(locale === "de" ? "F&E" : "R&D");
     // Suppress only the already rendered native start-run receipt, not unrelated outcomes.
     const runEffect = play.publicPayload.resolvedEffects!.find(e => e.kind === "start_run" && e.serverId === "rd")!;
-    for (const effects of [formatChronicleEffectItems(play, "corp", undefined, translate), formatChronicleEffectItems(play, "corp")]) {
+    for (const effects of [withChroniclePresentationForTest(play, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), "corp", undefined, translate), withChroniclePresentationForTest(play, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), "corp", undefined, undefined)]) {
       expect(effects.some(item => item.id === `${play.eventId}:effect:${runEffect.effectId}`)).toBe(false);
     }
     expect(decline.publicPayload).toMatchObject({ abilityId: "decline_optional_bonus_run" });

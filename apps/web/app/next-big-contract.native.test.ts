@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../tests/fixtures/chronicle-presentation";
 import { afterEach, expect, it } from "vitest";
 import { createTranslator } from "use-intl/core";
 import { chooseAiAction, buildAiDecisionInput } from "../../../packages/ai/src/index";
@@ -66,7 +67,7 @@ it("scores through the native Score plan and presents the actual payout to both 
         translate,
         cardPresentationsById: { 688: { title: "The Next Big Contract" } },
       });
-      const rendered = JSON.stringify([item, ...formatChronicleEffectItems(event, side, undefined, translate)]);
+      const rendered = JSON.stringify([item, ...withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, undefined, translate)]);
       expect(item.title).toContain("The Next Big Contract");
       expect(item.title).toMatch(new RegExp(`\\b${expectedGain}\\b`));
       expect(rendered).toMatch(new RegExp(`\\b${expectedGain}\\b`));

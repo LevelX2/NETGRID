@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../tests/fixtures/chronicle-presentation";
 import { accessibleCreditText, markupText } from "../test-utils/markup";
 import { afterEach, expect, it, vi } from "vitest";
 import { getPlayerView, buildMatchPlayerOffer } from "@netgrid/engine";
@@ -135,7 +136,7 @@ it.each(["de", "en", "fr"] as const)(
           ["used", "passed", "recycled"].includes(kind) ? -2 : -1,
         );
         const plan = chronicleEventProjectionPlan(chronicleEvents, translate);
-        expect(chronicleEvents.filter(e => !shouldSuppressChronicleEventItem(e, plan.suppressedEventIds))).toHaveLength(1);
+        expect(chronicleEvents.filter(e => !withChroniclePresentationForTest(e, presentation => shouldSuppressChronicleEventItem(presentation.event, plan.suppressedEventIds, presentation.item.hasProjectedOutcome)))).toHaveLength(1);
         const html = renderToStaticMarkup(
           <IntlProvider
             locale={locale}

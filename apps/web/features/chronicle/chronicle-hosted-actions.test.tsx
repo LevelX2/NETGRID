@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../../tests/fixtures/chronicle-presentation";
 import { getPlayerView, hashState, replayEvents } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createTranslator } from "use-intl/core";
@@ -146,7 +147,7 @@ for (const take of [false, true]) {
                   fr: "aucun retrait.",
                 }[locale],
             );
-          expect(formatChronicleEffectItems(event, side, cards, t)).toEqual([]);
+          expect(withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, cards, t)).toEqual([]);
           for (const detailMode of ["simple", "medium", "full"] as const) {
             const html = renderToStaticMarkup(
               <IntlProvider

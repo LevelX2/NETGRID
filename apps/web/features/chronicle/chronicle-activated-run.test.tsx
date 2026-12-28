@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../../tests/fixtures/chronicle-presentation";
 import { addRunnerHandCard } from "../../../../tests/cards/electronic-interference/fixture";
 import {
   installRunnerHardwareForTest,
@@ -302,7 +303,7 @@ it.each([
         });
         expect(normalize(otherGroup.title)).toBe(item);
         if (die === 3) expect(item).not.toContain(effect);
-        const followups = formatChronicleEffectItems(final, side, cardPresentationsById, translate);
+        const followups = withChroniclePresentationForTest(final, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, cardPresentationsById, translate);
         expect(followups.map(i => i.cardDefinitionId)).toEqual(mode === "empty" ? [1277] : []);
         if (mode === "empty") {
           expect(followups[0]!.title).toContain(headingTarget);

@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../../tests/fixtures/chronicle-presentation";
 import { accessibleCreditText } from "../../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { messages, presentation } from "../../test-utils/chronicle-run-start";
@@ -327,12 +328,7 @@ it.each(["de", "en", "fr"] as const)(
           translate,
           cardPresentationsById,
         }),
-        ...formatChronicleEffectItems(
-          replacementEvent,
-          side,
-          cardPresentationsById,
-          translate,
-        ),
+        ...withChroniclePresentationForTest(replacementEvent, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, cardPresentationsById, translate),
       ];
       expect(replacementItems.map((item) => item.title).join(" ")).toContain(
         cardPresentationsById[572]!.title,
@@ -347,12 +343,7 @@ it.each(["de", "en", "fr"] as const)(
           reason: "region_install",
         }),
       );
-      const installedItems = formatChronicleEffectItems(
-        installation,
-        side,
-        cardPresentationsById,
-        translate,
-      );
+      const installedItems = withChroniclePresentationForTest(installation, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, cardPresentationsById, translate);
       expect(installedItems.map((item) => item.title).join(" ")).toContain(
         sourceName,
       );
@@ -362,12 +353,7 @@ it.each(["de", "en", "fr"] as const)(
       });
       const moveItems = [
         moveItem,
-        ...formatChronicleEffectItems(
-          movementEvent,
-          side,
-          cardPresentationsById,
-          translate,
-        ),
+        ...withChroniclePresentationForTest(movementEvent, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, cardPresentationsById, translate),
       ];
       const text = moveItems.map((item) => item.title).join(" ");
       expect(text).toContain(sourceName);

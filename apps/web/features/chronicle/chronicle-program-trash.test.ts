@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../../tests/fixtures/chronicle-presentation";
 import { createTranslator } from "use-intl/core";
 import { describe, expect, it } from "vitest";
 import type { PublicGameEvent } from "@netgrid/shared";
@@ -44,15 +45,10 @@ function items(locale: keyof typeof messages, effect: Record<string, unknown>) {
     messages: messages[locale],
     namespace: "Chronicle",
   }) as unknown as ChronicleTranslate;
-  return formatChronicleEffectItems(
-    event(1, "resolve_choice", {
+  return withChroniclePresentationForTest(event(1, "resolve_choice", {
       actor: "corp",
       resolvedEffects: [{ ...source, ...effect }],
-    }),
-    "corp",
-    undefined,
-    translate,
-  );
+    }), presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), "corp", undefined, translate);
 }
 
 describe("program-trash chronicle", () => {
@@ -184,7 +180,7 @@ describe("program-trash chronicle", () => {
         namespace: "Chronicle",
       }) as unknown as ChronicleTranslate;
       const effects = events.flatMap((entry) =>
-        formatChronicleEffectItems(entry, "corp", undefined, translate),
+        withChroniclePresentationForTest(entry, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), "corp", undefined, translate),
       );
       expect(effects).toHaveLength(7);
       for (const item of effects) {

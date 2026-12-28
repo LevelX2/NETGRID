@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../tests/fixtures/chronicle-presentation";
 import { getPlayerView } from "@netgrid/engine";
 import { createTranslator } from "use-intl/core";
 import { expect, it } from "vitest";
@@ -46,9 +47,9 @@ it.each([
       function item(state: typeof opened) {
         const event = getPlayerView(state, side).publicEvents.at(-1)!;
         const main = formatChronicleEvent(event, side, context);
-        const effects = formatChronicleEffectItems(event, side, cards, t);
+        const effects = withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, cards, t);
         return (
-          shouldSuppressChronicleEventItem(event) ? effects : [main, ...effects]
+          withChroniclePresentationForTest(event, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome)) ? effects : [main, ...effects]
         )
           .map((i) => [i.title, i.description].join(" "))
           .join(" ");

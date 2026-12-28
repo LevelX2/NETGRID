@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../../tests/fixtures/chronicle-presentation";
 import { createGameAfterSetup, getPlayerView } from "@netgrid/engine";
 import type {
   PublicGameEvent,
@@ -109,7 +110,7 @@ describe.each(["de", "en", "fr"] as const)(
         expect(item.title.split("Accounts Receivable")).toHaveLength(2);
         expect(item.title).toContain(t("details.compactGain", { amount: 9 }));
         expect(
-          formatChronicleEffectItems(operation, viewer, presentations, t),
+          withChroniclePresentationForTest(operation, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), viewer, presentations, t),
         ).toEqual([]);
 
         const html = renderToStaticMarkup(
@@ -244,7 +245,7 @@ describe.each(["de", "en", "fr"] as const)(
         }),
       ]);
       const item = formatChronicleEvent(entry, "runner", context);
-      const effects = formatChronicleEffectItems(entry, "runner", {}, t);
+      const effects = withChroniclePresentationForTest(entry, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), "runner", {}, t);
       expect(item.title).not.toContain(t("details.compactGain", { amount: 9 }));
       expect(effects).toHaveLength(1);
       expect(effects[0]?.cardDefinitionId).toBe(649);

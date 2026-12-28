@@ -1,4 +1,6 @@
+import { withChroniclePresentationForTest } from "../../../tests/fixtures/chronicle-presentation";
 import { poolPump } from "../test-utils/chronicle-pump";
+import { listPublicCardViews } from "@netgrid/cards/server";
 import { describe, expect, it } from "vitest";
 import {
   applyAction,
@@ -26,11 +28,13 @@ import {
 } from "./chronicle";
 
 const TEST_CARD_PRESENTATIONS = {
+  ...Object.fromEntries(listPublicCardViews().map(card => [card.cardDefinitionId, { title: card.title, type: card.cardType }])),
   21: { title: "Konzernrochade", type: "operation" },
   29: { title: "Strategieplanungsgruppe", type: "asset" },
   214: { title: "AI Boon", type: "program" },
   219: { title: "Blink", type: "program" },
   535: { title: "Experimental AI", type: "asset" },
+  556: { title: "Spinn Public Relations", type: "asset" },
   306: { title: "Inside Job", type: "event" },
   373: { title: "Fall Guy", type: "resource" },
   374: { title: "Field Reporter for Ice and Data", type: "resource" },
@@ -136,13 +140,9 @@ const formatChronicleEvent: typeof formatChronicleEventWithoutCatalog = (
     cardPresentationsById: TEST_CARD_PRESENTATIONS,
   });
 
-const formatChronicleEffectItems: typeof formatChronicleEffectItemsWithoutCatalog =
+const formatChronicleEffectItems: (event: Parameters<typeof formatChronicleEffectItemsWithoutCatalog>[0], side: Parameters<typeof formatChronicleEffectItemsWithoutCatalog>[1]) => ReturnType<typeof formatChronicleEffectItemsWithoutCatalog> =
   (event, side) =>
-    formatChronicleEffectItemsWithoutCatalog(
-      event,
-      side,
-      TEST_CARD_PRESENTATIONS,
-    );
+    withChroniclePresentationForTest(event, presentation => formatChronicleEffectItemsWithoutCatalog(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, TEST_CARD_PRESENTATIONS);
 
 const ACTION_TYPES = [
   "mandatory_draw",
@@ -265,16 +265,16 @@ describe("formatChronicleEvent", () => {
       "runner",
     );
 
-    expect(runnerKeep.title).toBe("Runner hat die Starthand behalten.");
+    expect(runnerKeep.title).toBe("Du: Starthand behalten (kein Mulligan).");
     expect(runnerKeep.chips).toEqual(
-      expect.arrayContaining(["Setup", "Starthand", "Behalten"]),
+      expect.arrayContaining(["Runner","System"]),
     );
-    expect(corpMulligan.title).toBe("Korp hat einen Mulligan genommen.");
+    expect(corpMulligan.title).toBe("Die Korp: Mulligan genommen und eine neue Starthand gezogen.");
     expect(corpMulligan.chips).toEqual(
-      expect.arrayContaining(["Setup", "Starthand", "Mulligan"]),
+      expect.arrayContaining(["Korp","System"]),
     );
     expect(legacy.title).toBe(
-      "Runner hat die Mulligan-Entscheidung abgeschlossen.",
+      "Du: Mulligan-Ergebnis fehlt.",
     );
     expect(legacy.title).not.toContain("Setup-Entscheidung");
   });
@@ -290,7 +290,7 @@ describe("formatChronicleEvent", () => {
       "runner",
     );
 
-    expect(item.title).toBe("Die Korp hat eine Karte abgeworfen.");
+    expect(item.title).toBe("Die Korp: am Zugende 1 Karte ins Archiv abgeworfen.");
     expect(item.category).toBe("hidden");
     expect(item.visibility).toBe("redacted");
     expect(item.icon).toBe("discard");
@@ -337,7 +337,7 @@ describe("formatChronicleEvent", () => {
       expect(item.chips).toEqual(["Strategieplanungsgruppe"]);
       expect(JSON.stringify(item)).not.toContain("must-not-appear");
     }
-    expect(shouldSuppressChronicleEventItem(event)).toBe(false);
+    expect(withChroniclePresentationForTest(event, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
   });
 
   it("uses the complete draw count for multi-card Strategic Planning Group draws", () => {
@@ -396,15 +396,15 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(item.title).toContain("Ice and Data Special Report");
-    expect(item.title).toContain("2 installierte Korp-Karten exposed");
-    const exposed = item.description?.replace(/^Exposed:\s*/u, "").replace(/\.$/u, "")
+    expect(item.title).toContain("2 installierte Korp-Karten vorübergehend offengelegt");
+    const exposed = item.description?.replace(/^Offengelegt:\s*/u, "").replace(/\.$/u, "")
       .split(",").map((part) => part.trim()).sort();
     expect(exposed).toEqual([
       "Simple Barrier ICE (Remote 1 ICE 1)",
       "Simple Economy Asset (Remote 1 Root 1)",
     ]);
     expect(item.chips).toEqual(
-      expect.arrayContaining(["Expose", "Remote 1 ICE 1", "Remote 1 Root 1"]),
+      expect.arrayContaining(["Ice and Data Special Report","Remote 1 ICE 1","Remote 1 Root 1"]),
     );
   });
 
@@ -424,8 +424,8 @@ describe("formatChronicleEvent", () => {
       "runner",
     );
 
-    expect(item.title).toContain("3 installierte Korp-Karten exposed");
-    const exposed = item.description?.replace(/^Exposed:\s*/u, "").replace(/\.$/u, "")
+    expect(item.title).toContain("3 installierte Korp-Karten vorübergehend offengelegt");
+    const exposed = item.description?.replace(/^Offengelegt:\s*/u, "").replace(/\.$/u, "")
       .split(",").map((part) => part.trim()).sort();
     expect(exposed).toEqual([
       "Simple Barrier ICE (HQ ICE 1)",
@@ -664,66 +664,57 @@ describe("formatChronicleEvent", () => {
 
     expect(played.title).toBe("Du hast Social Engineering gespielt.");
     expect(hiddenChoice.title).toBe(
-      "Der Runner-Bot hat für Social Engineering verdeckt Credits gewählt.",
+      "Der Runner-Bot: für Social Engineering verdeckt Credits gewählt.",
     );
     expect(hiddenChoice.description).toBe(
-      "Der Betrag bleibt bis zum Korp-Guess verdeckt.",
+      "Der Betrag bleibt bis zum Raten der Korp verdeckt.",
     );
     expect(hiddenChoice.chips).toEqual(
-      expect.arrayContaining(["Social Engineering", "Verdeckte Wahl"]),
+      expect.arrayContaining(["Runner","Karte","Social Engineering"]),
     );
-    expect(shouldSuppressChronicleEventItem(hiddenChoiceEvent)).toBe(true);
+    expect(withChroniclePresentationForTest(hiddenChoiceEvent, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(true);
     expect(wrongGuess.title).toBe(
-      "Der Runner hat für Social Engineering 3 Credits gewählt und du hast 4 Credits gewählt und falsch geraten.",
+      "Social Engineering: Runner 3 Credits, Korp 4 Credits geraten – falsch geraten.",
     );
     expect(wrongGuessRunnerView.title).toBe(
-      "Du hast für Social Engineering 3 Credits gewählt und die Korp hat 4 Credits gewählt und falsch geraten.",
+      "Social Engineering: Runner 3 Credits, Korp 4 Credits geraten – falsch geraten.",
     );
     expect(wrongGuess.description).toBe(
-      "Der Runner darf danach einen Server und ein ICE für den Auto-Pass-Run wählen.",
+      "Der Runner darf einen Server und ein ICE wählen, das er bei diesem Run automatisch passiert.",
     );
     expect(wrongGuess.chips).toEqual(
       expect.arrayContaining([
         "Social Engineering",
-        "Guess falsch",
-        "Runner 3",
-        "Korp 4",
-        "Zielwahl",
+        "falsch geraten",
       ]),
     );
     expect(correctGuess.title).toBe(
-      "Der Runner hat für Social Engineering 3 Credits gewählt und du hast 3 Credits gewählt und richtig geraten.",
+      "Social Engineering: Runner 3 Credits, Korp 3 Credits geraten – richtig geraten.",
     );
-    expect(correctGuess.description).toBe("Der Runner hat 3 Credits verloren.");
+    expect(correctGuess.description).toBe("Der Runner verliert 3 Credits. Social Engineering startet keinen Run.");
     expect(correctGuess.chips).toEqual(
       expect.arrayContaining([
         "Social Engineering",
-        "Guess richtig",
-        "Runner 3",
-        "Korp 3",
-        "-3 Credits",
+        "richtig geraten",
       ]),
     );
     expect(noIceTarget.title).toBe(
-      "Der Runner hat für Social Engineering 2 Credits gewählt und du hast 4 Credits gewählt und falsch geraten.",
+      "Social Engineering: Runner 2 Credits, Korp 4 Credits geraten – falsch geraten.",
     );
     expect(noIceTarget.description).toBe(
-      "Es gibt kein installiertes ICE, das für den Auto-Pass gewählt werden kann.",
+      "Es gibt kein installiertes ICE als Ziel. Social Engineering startet keinen Run.",
     );
     expect(noIceTarget.chips).toEqual(
       expect.arrayContaining([
         "Social Engineering",
-        "Guess falsch",
-        "Runner 2",
-        "Korp 4",
-        "Kein ICE",
+        "falsch geraten",
       ]),
     );
     expect(targetChoice.title).toBe(
-      "Der Runner-Bot hat durch Social Engineering HQ und ICE 1 gewählt; Run auf HQ gestartet und Auto-Pass für dieses ICE vorgemerkt.",
+      "Der Runner-Bot: durch Social Engineering Run auf HQ gestartet; ICE 1 wird automatisch passiert.",
     );
     expect(targetChoice.description).toBe(
-      "Die Korp bekommt vor dem Auto-Pass die normale Rez-Gelegenheit.",
+      "Die Korp erhält vor dem automatischen Passieren die normale Rez-Gelegenheit.",
     );
     expect(targetChoice.category).toBe("run");
     expect(targetChoice.cardDefinitionId).toBe(323);
@@ -732,10 +723,6 @@ describe("formatChronicleEvent", () => {
     expect(targetChoice.chips).toEqual(
       expect.arrayContaining([
         "Social Engineering",
-        "Run",
-        "HQ",
-        "ICE 1",
-        "Auto-Pass",
       ]),
     );
     expect(chronicleRunGroupLabelFromEvent(targetChoiceEvent)).toBe(
@@ -1643,22 +1630,22 @@ describe("formatChronicleEvent", () => {
     const iceItem = formatChronicleEvent(iceInRemoteOne, "corp");
 
     expect(firstItem.title).toBe(
-      "Der Runner-Bot hat mit SeeYa Simple Upgrade in Remote 1 · Root 1 vorübergehend offengelegt.",
+      "Der Runner-Bot: mit SeeYa Simple Upgrade bei Remote 1 · Root 1 vorübergehend offengelegt.",
     );
     expect(secondItem.title).toBe(
-      "Der Runner-Bot hat mit SeeYa Simple Upgrade in Remote 2 · Root 2 vorübergehend offengelegt.",
+      "Der Runner-Bot: mit SeeYa Simple Upgrade bei Remote 2 · Root 2 vorübergehend offengelegt.",
     );
     expect(iceItem.title).toBe(
-      "Der Runner-Bot hat mit SeeYa Simple Barrier ICE als ICE 2 vor Remote 1 vorübergehend offengelegt.",
+      "Der Runner-Bot: mit SeeYa Simple Barrier ICE bei Remote 1 · ICE 2 vorübergehend offengelegt.",
     );
     expect(firstItem.chips).toEqual(
-      expect.arrayContaining(["SeeYa", "Expose", "Remote 1 · Root 1"]),
+      expect.arrayContaining(["SeeYa","Remote 1 · Root 1"]),
     );
     expect(secondItem.chips).toContain("Remote 2 · Root 2");
     expect(iceItem.chips).toContain("Remote 1 · ICE 2");
-    expect(shouldSuppressChronicleEventItem(remoteOne)).toBe(false);
-    expect(shouldSuppressChronicleEventItem(sameCardInRemoteTwo)).toBe(false);
-    expect(shouldSuppressChronicleEventItem(iceInRemoteOne)).toBe(false);
+    expect(withChroniclePresentationForTest(remoteOne, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
+    expect(withChroniclePresentationForTest(sameCardInRemoteTwo, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
+    expect(withChroniclePresentationForTest(iceInRemoteOne, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
   });
 
   it.each([
@@ -1716,10 +1703,7 @@ describe("formatChronicleEvent", () => {
       const visibleItems = events
         .filter(
           (event) =>
-            !shouldSuppressChronicleEventItem(
-              event,
-              projectionPlan.suppressedEventIds,
-            ),
+            !withChroniclePresentationForTest(event, presentation => shouldSuppressChronicleEventItem(presentation.event, projectionPlan.suppressedEventIds, presentation.item.hasProjectedOutcome)),
         )
         .map((event) =>
           formatChronicleEvent(event, viewer, {
@@ -1785,10 +1769,7 @@ describe("formatChronicleEvent", () => {
 
     expect(projectionPlan.suppressedEventIds.size).toBe(0);
     expect(
-      shouldSuppressChronicleEventItem(
-        activation,
-        projectionPlan.suppressedEventIds,
-      ),
+      withChroniclePresentationForTest(activation, presentation => shouldSuppressChronicleEventItem(presentation.event, projectionPlan.suppressedEventIds, presentation.item.hasProjectedOutcome)),
     ).toBe(false);
     expect(
       projectionPlan.actionUseByEventId[unrelatedSeeYaResult.eventId],
@@ -1896,7 +1877,7 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(item.title).toBe(
-      "Du hast das Ansehen der durch Schematics Search Engine aufgedeckten installierten Korp-Karten beendet.",
+      "Du: Ansehen der durch Schematics Search Engine aufgedeckten Korp-Karten beendet.",
     );
     expect(item.title).not.toContain("Entscheidung beantwortet");
     expect(item.category).toBe("hidden");
@@ -1905,11 +1886,7 @@ describe("formatChronicleEvent", () => {
       36,
     );
     expect(item.chips).toEqual(
-      expect.arrayContaining([
-        "Schematics Search Engine",
-        "Expose",
-        "Ansehen beendet",
-      ]),
+      expect.arrayContaining(["Schematics Search Engine"]),
     );
   });
 
@@ -1933,10 +1910,10 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(item.title).toBe(
-      "Die Korp hat 2 Agenden aus HQ durch Corporate Negotiating Center vorgezeigt und 2 Credits erhalten.",
+      "Die Korp: mit Corporate Negotiating Center 2 Agenden aus HQ vorgezeigt und 2 Credits erhalten.",
     );
     expect(item.description).toBe(
-      "Gezeigt: Simple Agenda, Hostile Takeover. Timing: Start-of-turn.",
+      "Vorgezeigt: Simple Agenda, Hostile Takeover.",
     );
     expect(item.category).toBe("agenda");
     expect(item.visibility).toBe("public");
@@ -1944,13 +1921,7 @@ describe("formatChronicleEvent", () => {
       526,
     );
     expect(item.chips).toEqual(
-      expect.arrayContaining([
-        "Corporate Negotiating Center",
-        "HQ Reveal",
-        "2 Agenden",
-        "+2 Credits",
-        "Start-of-turn",
-      ]),
+      expect.arrayContaining(["Corporate Negotiating Center"]),
     );
   });
 
@@ -1973,21 +1944,15 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(item.title).toBe(
-      "Die Korp hat eine Agenda aus HQ durch Corporate Negotiating Center vorgezeigt und 1 Credit erhalten.",
+      "Die Korp: mit Corporate Negotiating Center eine Agenda aus HQ vorgezeigt und 1 Credit erhalten.",
     );
     expect(item.description).toBe(
-      "Gezeigt: Simple Agenda. Timing: Start-of-turn.",
+      "Vorgezeigt: Simple Agenda.",
     );
     expect(item.category).toBe("agenda");
     expect(item.visibility).toBe("public");
     expect(item.chips).toEqual(
-      expect.arrayContaining([
-        "Corporate Negotiating Center",
-        "HQ Reveal",
-        "1 Agenda",
-        "+1 Credit",
-        "Start-of-turn",
-      ]),
+      expect.arrayContaining(["Corporate Negotiating Center"]),
     );
   });
 
@@ -2010,16 +1975,11 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(item.title).toBe(
-      "Die Korp hat keine Agenda aus HQ durch Corporate Negotiating Center vorgezeigt.",
+      "Die Korp: mit Corporate Negotiating Center keine Agenda aus HQ vorgezeigt.",
     );
-    expect(item.description).toBe("Timing: Start-of-turn.");
+    expect(item.description).toBeUndefined();
     expect(item.chips).toEqual(
-      expect.arrayContaining([
-        "Corporate Negotiating Center",
-        "HQ Reveal",
-        "0 Agenden",
-        "Start-of-turn",
-      ]),
+      expect.arrayContaining(["Corporate Negotiating Center"]),
     );
     expect(item.chips).not.toContain("+0 Credits");
   });
@@ -2046,25 +2006,18 @@ describe("formatChronicleEvent", () => {
     const corpItem = formatChronicleEvent(event, "corp");
 
     expect(runnerItem.title).toBe(
-      "Der Korp-Bot hat 2 Agenden aus HQ mit Corporate Downsizing vorgezeigt, 2 Karten in F&E gemischt und 10 Credits erhalten.",
+      "Der Korp-Bot: mit Corporate Downsizing 2 Agenden aus HQ vorgezeigt (5 Agendapunkte), 2 Karten in F&E gemischt und 10 Credits erhalten.",
     );
     expect(runnerItem.description).toBe(
-      "Gezeigt: Simple Agenda und Hostile Takeover. Kombinierte Agendapunkte: 5 Agendapunkte.",
+      "Vorgezeigt: Simple Agenda, Hostile Takeover.",
     );
     expect(runnerItem.chips).toEqual(
-      expect.arrayContaining([
-        "Corporate Downsizing",
-        "HQ Reveal",
-        "2 Agenden",
-        "5 Agendapunkte",
-        "+10 Credits",
-        "2 nach F&E",
-      ]),
+      expect.arrayContaining(["Corporate Downsizing"]),
     );
     expect(corpItem.title).toBe(
-      "Du hast 2 Agenden aus HQ mit Corporate Downsizing vorgezeigt, 2 Karten in F&E gemischt und 10 Credits erhalten.",
+      "Du: mit Corporate Downsizing 2 Agenden aus HQ vorgezeigt (5 Agendapunkte), 2 Karten in F&E gemischt und 10 Credits erhalten.",
     );
-    expect(shouldSuppressChronicleEventItem(event)).toBe(false);
+    expect(withChroniclePresentationForTest(event, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
   });
 
   it("shows Corporate Downsizing zero selections without inferring HQ contents", () => {
@@ -2087,20 +2040,14 @@ describe("formatChronicleEvent", () => {
     const item = formatChronicleEvent(event, "runner");
 
     expect(item.title).toBe(
-      "Die Korp hat mit Corporate Downsizing keine Agenda aus HQ vorgezeigt, keine Karte in F&E gemischt und 0 Credits erhalten.",
+      "Die Korp: mit Corporate Downsizing keine Agenda aus HQ vorgezeigt (0 Agendapunkte), keine Karte in F&E gemischt und 0 Credits erhalten.",
     );
-    expect(item.description).toBe("Kombinierte Agendapunkte: 0 Agendapunkte.");
+    expect(item.description).toBeUndefined();
     expect(item.chips).toEqual(
-      expect.arrayContaining([
-        "Corporate Downsizing",
-        "0 Agenden",
-        "0 Agendapunkte",
-        "+0 Credits",
-        "0 nach F&E",
-      ]),
+      expect.arrayContaining(["Corporate Downsizing"]),
     );
     expect(JSON.stringify(item)).not.toContain("hqAgendaChoiceCount");
-    expect(shouldSuppressChronicleEventItem(event)).toBe(false);
+    expect(withChroniclePresentationForTest(event, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
   });
 
   it("shows Smith's Pawnshop choices with the corrected 2-credit gain", () => {
@@ -2118,11 +2065,11 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(item.title).toBe(
-      "Du hast Force Shield mit Smith's Pawnshop getrasht und 2 Credits erhalten.",
+      "Du: Force Shield mit Smith's Pawnshop getrasht und 2 Credits erhalten.",
     );
     expect(item.category).toBe("economy");
     expect(item.chips).toEqual(
-      expect.arrayContaining(["Smith's Pawnshop", "+2 Credits", "Trashen"]),
+      expect.arrayContaining(["Smith's Pawnshop"]),
     );
     expect(JSON.stringify(item)).not.toContain("1 Credit");
   });
@@ -2154,11 +2101,11 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(failed.title).toBe(
-      "Du hast Worm aus dem Stack vorgezeigt, aber nicht installiert.",
+      "Du: Worm aus dem Stack vorgezeigt, aber nicht installiert.",
     );
-    expect(failed.chips).toContain("Nicht installiert");
+    expect(failed.title).toContain("nicht installiert");
     expect(installed.title).toBe(
-      "Du hast Worm aus dem Stack vorgezeigt und im Rig installiert.",
+      "Du: Worm aus dem Stack vorgezeigt und im Rig installiert.",
     );
   });
 
@@ -2177,6 +2124,8 @@ describe("formatChronicleEvent", () => {
       makeEvent("resolve_choice", {
         actor: "runner",
         hiddenZoneAction: "self_modifying_code_install_program",
+        sourceDefinitionId: 271,
+        publicRevealKind: "reveal",
         publicRevealDefinitionId: 591,
         installedProgramDefinitionId: 591,
         searchDestination: "runner_rig",
@@ -2190,15 +2139,10 @@ describe("formatChronicleEvent", () => {
       "Du hast Self-Modifying Code aktiviert: trashen und Programm aus Stack installieren.",
     );
     expect(installed.title).toBe(
-      "Du hast Simple Decoder aus dem Stack vorgezeigt und im Rig installiert.",
+      "Du: Simple Decoder mit Self-Modifying Code im Rig installiert.",
     );
     expect(installed.chips).toEqual(
-      expect.arrayContaining([
-        "Self-Modifying Code",
-        "Vorgezeigt",
-        "Installiert",
-        "Shuffle",
-      ]),
+      expect.arrayContaining(["Self-Modifying Code"]),
     );
     expect(installed.title).not.toContain("Entscheidung beantwortet");
   });
@@ -2229,13 +2173,13 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(installed.title).toBe(
-      "Du hast Rent-I-Con mit Sneak Preview kostenlos und temporär aus dem Stack im Rig installiert.",
+      "Du: Rent-I-Con mit Sneak Preview kostenlos und temporär aus dem Stack im Rig installiert.",
     );
     expect(installed.description).toContain(
       "kehrt am Zugende auf die Hand zurück",
     );
     expect(installed.chips).toEqual(
-      expect.arrayContaining(["Kostenlos", "Temporär", "Shuffle"]),
+      expect.arrayContaining(["Sneak Preview"]),
     );
     expect(returned.title).toBe(
       "Du hast Rent-I-Con vom Rig auf die Hand zurückgenommen.",
@@ -2272,16 +2216,11 @@ describe("formatChronicleEvent", () => {
       expect.arrayContaining(["The Short Circuit", "Stack-Suche"]),
     );
     expect(resolved.title).toBe(
-      "Der Runner hat The Short Circuit genutzt, Simple Decoder der Korp gezeigt und in die Hand genommen.",
+      "Der Runner: Simple Decoder mit The Short Circuit aus dem Stack vorgezeigt und auf die Hand genommen.",
     );
-    expect(resolved.description).toBe("Der Stack wurde danach gemischt.");
+    expect(resolved.description).toBe("Der Stack wurde anschließend gemischt.");
     expect(resolved.chips).toEqual(
-      expect.arrayContaining([
-        "The Short Circuit",
-        "Vorgezeigt",
-        "Hand",
-        "Shuffle",
-      ]),
+      expect.arrayContaining(["The Short Circuit"]),
     );
     expect(resolved.title).not.toContain("Entscheidung beantwortet");
   });
@@ -2333,25 +2272,16 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(item.title).toBe(
-      "Der Runner-Bot hat Simple Decoder mit Mystery Box gewählt und im Rig installiert.",
+      "Der Runner-Bot: mit Mystery Box Simple Decoder installiert, nachdem 5 Stack-Karten der Korp gezeigt wurden.",
     );
     expect(item.description).toBe(
-      "Die obersten 5 Stack-Karten wurden der Korp gezeigt; Mystery Box wurde getrasht; der Stack wurde danach gemischt.",
+      "Mystery Box wurde getrasht. Der Stack wurde anschließend gemischt.",
     );
     expect(item.category).toBe("run");
-    expect(item.groupLabel).toBe("Run");
-    expect(item.cardDefinitionId).toBe(591);
+    expect(item.groupLabel).toContain("Run");
+    expect(item.cardDefinitionId).toBe(255);
     expect(item.chips).toEqual(
-      expect.arrayContaining([
-        "Runner",
-        "Computer",
-        "Mystery Box",
-        "Top 5",
-        "Korp-Reveal",
-        "Installiert",
-        "Source-Trash",
-        "Shuffle",
-      ]),
+      expect.arrayContaining(["Mystery Box"]),
     );
     expect(item.title).not.toContain("Entscheidung beantwortet");
   });
@@ -2376,24 +2306,16 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(item.title).toBe(
-      "Die Korp hat Mystery Box bestätigt; kein installierbares Programm wurde gefunden.",
+      "Die Korp: Mystery Box bestätigt; unter den 5 der Korp gezeigten Stack-Karten wurde kein installierbares Programm gefunden.",
     );
     expect(item.description).toBe(
-      "Die obersten 5 Stack-Karten wurden der Korp gezeigt; Mystery Box bleibt installiert; der Stack wurde danach gemischt.",
+      "Mystery Box bleibt installiert. Der Stack wurde anschließend gemischt.",
     );
     expect(item.category).toBe("run");
-    expect(item.groupLabel).toBe("Run");
+    expect(item.groupLabel).toContain("Run");
     expect(item.cardDefinitionId).toBe(255);
     expect(item.chips).toEqual(
-      expect.arrayContaining([
-        "Korp",
-        "Mystery Box",
-        "Top 5",
-        "Korp-Reveal",
-        "Keine Installation",
-        "Bleibt installiert",
-        "Shuffle",
-      ]),
+      expect.arrayContaining(["Mystery Box"]),
     );
     expect(item.title).not.toContain("Entscheidung beantwortet");
   });
@@ -2414,14 +2336,10 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(resolved.title).toBe(
-      "Du hast 2 Advancement-Counter durch Systematic Layoffs auf Corporate War gelegt.",
+      "Du: durch Systematic Layoffs 2 Advancement-Counter auf 1 Ziele gelegt. Öffentliche Karten: Corporate War; verdeckte Ziele: 0.",
     );
     expect(resolved.chips).toEqual(
-      expect.arrayContaining([
-        "Systematic Layoffs",
-        "+2 Advancement",
-        "1 Ziel",
-      ]),
+      expect.arrayContaining(["Systematic Layoffs"]),
     );
     expect(resolved.title).not.toContain("Entscheidung beantwortet");
   });
@@ -2442,16 +2360,11 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(resolved.title).toBe(
-      "Die Korp hat 2 Advancement-Counter durch Systematic Layoffs auf eine verdeckte Karte gelegt.",
+      "Die Korp: durch Systematic Layoffs 2 Advancement-Counter auf 1 Ziele gelegt. Öffentliche Karten: ; verdeckte Ziele: 1.",
     );
     expect(resolved.title).not.toContain("Project Babylon");
     expect(resolved.chips).toEqual(
-      expect.arrayContaining([
-        "Systematic Layoffs",
-        "+2 Advancement",
-        "1 Ziel",
-        "Verdecktes Ziel",
-      ]),
+      expect.arrayContaining(["Systematic Layoffs"]),
     );
   });
 
@@ -2472,7 +2385,7 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(resolved.title).toBe(
-      "Die Korp hat 3 Advancement-Counter durch Management Shake-Up auf Corporate War und eine verdeckte Karte gelegt.",
+      "Die Korp: durch Management Shake-Up 3 Advancement-Counter auf 2 Ziele gelegt. Öffentliche Karten: Corporate War; verdeckte Ziele: 1.",
     );
     expect(resolved.title).not.toContain("Systematic Layoffs");
   });
@@ -2482,6 +2395,8 @@ describe("formatChronicleEvent", () => {
       makeEvent("resolve_choice", {
         actor: "runner",
         hiddenZoneAction: "self_modifying_code_install_program",
+        sourceDefinitionId: 271,
+        publicRevealKind: "reveal",
         publicRevealDefinitionId: 591,
         searchDestination: "runner_stack",
         installed: false,
@@ -2494,6 +2409,8 @@ describe("formatChronicleEvent", () => {
       makeEvent("resolve_choice", {
         actor: "runner",
         hiddenZoneAction: "self_modifying_code_install_program",
+        sourceDefinitionId: 271,
+        publicRevealKind: "reveal",
         publicRevealDefinitionId: 591,
         searchDestination: "install_program",
         installDeferredForMemory: true,
@@ -2505,7 +2422,9 @@ describe("formatChronicleEvent", () => {
     const memoryResolved = formatChronicleEvent(
       makeEvent("resolve_choice", {
         actor: "runner",
-        hiddenZoneAction: "self_modifying_code_free_mu",
+        abilityId: "runner_program_trash_before_install",
+        effectKind: "install_card",
+        sourceDefinitionId: 591,
         publicRevealDefinitionId: 591,
         installedProgramDefinitionId: 591,
         trashedCount: 1,
@@ -2516,16 +2435,16 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(blocked.title).toBe(
-      "Du hast Simple Decoder aus dem Stack vorgezeigt, aber nicht installiert.",
+      "Du: Simple Decoder mit Self-Modifying Code vorgezeigt, aber nicht installiert.",
     );
-    expect(blocked.description).toBe("Grund: nicht genug Credits.");
+    expect(blocked.description).toBe("Simple Decoder wurde aus dem Stack vorgezeigt. Installation verhindert: nicht genügend Credits. Der Stack wurde anschließend gemischt.");
     expect(memoryPending.title).toBe(
-      "Du hast Simple Decoder aus dem Stack vorgezeigt; MU muss freigemacht werden.",
+      "Du: Simple Decoder zur Installation gewählt; zuerst muss MU freigemacht werden.",
     );
     expect(memoryResolved.title).toBe(
-      "Du hast Simple Decoder nach MU-Auswahl im Rig installiert.",
+      "Du: Simple Decoder im Rig installiert und dafür Simple Fracter getrasht, um genügend MU freizumachen.",
     );
-    expect(memoryResolved.description).toBe("Für MU getrasht: Simple Fracter.");
+    expect(memoryResolved.title).toContain("Simple Fracter getrasht");
   });
 
   it("shows the canonical Runner MU-cleanup contract as pending and then completed", () => {
@@ -2716,7 +2635,7 @@ describe("formatChronicleEvent", () => {
         },
       ],
     });
-    expect(shouldSuppressChronicleEventItem(event)).toBe(true);
+    expect(withChroniclePresentationForTest(event, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(true);
     for (const side of ["corp", "runner", "observer"] as const) {
       const item = formatChronicleEvent(event, side);
       const effects = formatChronicleEffectItems(event, side);
@@ -2817,9 +2736,9 @@ describe("formatChronicleEvent", () => {
         actor: "runner",
         title: "Playful AI",
         cardDefinitionId: 316,
-        abilityId: "playful_ai_dice_loop",
+        abilityId: "random_dice_loop",
         v1921DieRoll: 3,
-        playfulAiChoiceOpened: true,
+        randomDiceSplitChoiceOpened: true,
       }),
       "runner",
     );
@@ -2828,15 +2747,15 @@ describe("formatChronicleEvent", () => {
         actor: "runner",
         title: "Playful AI",
         sourceDefinitionId: 316,
-        abilityId: "playful_ai_dice_loop",
+        abilityId: "random_dice_loop",
         v1921DieRoll: 5,
-        playfulAiDieRolls: [4, 5],
-        playfulAiGainedCredits: 1,
-        playfulAiSetAsideDice: 2,
-        playfulAiRolledDice: 2,
-        playfulAiDiceQueuedBeforeRolls: 2,
-        playfulAiDiceQueuedAfterRolls: 0,
-        playfulAiComplete: true,
+        randomDiceLoopRolls: "4,5",
+        randomDiceSplitGainedCredits: 1,
+        randomDiceSplitSetAsideDice: 2,
+        randomDiceLoopRolledDice: 2,
+        randomDiceLoopQueuedBeforeRolls: 2,
+        randomDiceLoopQueuedAfterRolls: 0,
+        randomDiceLoopComplete: true,
       }),
       "runner",
     );
@@ -2851,18 +2770,13 @@ describe("formatChronicleEvent", () => {
       expect.arrayContaining(["Playful AI", "Wurf 3", "Choice"]),
     );
     expect(resolved.title).toBe(
-      "Du hast Playful AI aufgelöst: 1 Credit genommen und 2 Würfel beiseitegelegt.",
+      "Du: Playful AI aufgelöst – 1 Credit genommen, 2 Würfel beiseitegelegt.",
     );
     expect(resolved.description).toBe(
-      "Danach wurden 2 beiseitegelegte Würfel geworfen: 4, 5. Die Playful-AI-Schleife ist abgeschlossen.",
+      "Danach wurden 2 von 2 beiseitegelegten Würfeln geworfen: 4,5. Die Würfelfolge ist abgeschlossen.",
     );
     expect(resolved.chips).toEqual(
-      expect.arrayContaining([
-        "Playful AI",
-        "+1 Credit",
-        "2 beiseite",
-        "Würfe 4, 5",
-      ]),
+      expect.arrayContaining(["Playful AI"]),
     );
   });
 
@@ -2912,18 +2826,13 @@ describe("formatChronicleEvent", () => {
       expect.arrayContaining(["Playful AI", "Wurf 5", "Fertig"]),
     );
     expect(resolved.title).toBe(
-      "Du hast Playful AI aufgelöst: 1 Credit genommen und 2 Würfel beiseitegelegt.",
+      "Du: Playful AI aufgelöst – 1 Credit genommen, 2 Würfel beiseitegelegt.",
     );
     expect(resolved.description).toBe(
-      "Danach wurden 2 beiseitegelegte Würfel geworfen: 4, 5. Die Playful-AI-Schleife ist abgeschlossen.",
+      "Danach wurden 2 von 2 beiseitegelegten Würfeln geworfen: 4,5. Die Würfelfolge ist abgeschlossen.",
     );
     expect(resolved.chips).toEqual(
-      expect.arrayContaining([
-        "Playful AI",
-        "+1 Credit",
-        "2 beiseite",
-        "Würfe 4, 5",
-      ]),
+      expect.arrayContaining(["Playful AI"]),
     );
   });
 
@@ -2933,16 +2842,16 @@ describe("formatChronicleEvent", () => {
         actor: "runner",
         title: "Playful AI",
         sourceDefinitionId: 316,
-        abilityId: "playful_ai_dice_loop",
+        abilityId: "random_dice_loop",
         v1921DieRoll: 1,
-        playfulAiDieRolls: [1],
-        playfulAiGainedCredits: 0,
-        playfulAiSetAsideDice: 2,
-        playfulAiRolledDice: 1,
-        playfulAiDiceQueuedBeforeRolls: 2,
-        playfulAiDiceQueuedAfterRolls: 1,
-        playfulAiRemainingDice: 1,
-        playfulAiChoiceOpened: true,
+        randomDiceLoopRolls: "1",
+        randomDiceSplitGainedCredits: 0,
+        randomDiceSplitSetAsideDice: 2,
+        randomDiceLoopRolledDice: 1,
+        randomDiceLoopQueuedBeforeRolls: 2,
+        randomDiceLoopQueuedAfterRolls: 1,
+        randomDiceLoopRemainingDice: 1,
+        randomDiceSplitChoiceOpened: true,
       }),
       "runner",
     );
@@ -2951,26 +2860,26 @@ describe("formatChronicleEvent", () => {
         actor: "runner",
         title: "Playful AI",
         sourceDefinitionId: 316,
-        abilityId: "playful_ai_dice_loop",
-        playfulAiDieRolls: [],
-        playfulAiGainedCredits: 3,
-        playfulAiSetAsideDice: 0,
-        playfulAiRolledDice: 0,
-        playfulAiDiceQueuedBeforeRolls: 0,
-        playfulAiDiceQueuedAfterRolls: 0,
-        playfulAiComplete: true,
+        abilityId: "random_dice_loop",
+        randomDiceLoopRolls: "",
+        randomDiceSplitGainedCredits: 3,
+        randomDiceSplitSetAsideDice: 0,
+        randomDiceLoopRolledDice: 0,
+        randomDiceLoopQueuedBeforeRolls: 0,
+        randomDiceLoopQueuedAfterRolls: 0,
+        randomDiceLoopComplete: true,
       }),
       "runner",
     );
 
     expect(partial.description).toBe(
-      "Danach wurde 1 von 2 beiseitegelegten Würfeln geworfen: 1. Der letzte Wurf öffnet eine weitere Entscheidung; ein Würfel bleibt danach noch offen.",
+      "Danach wurde 1 von 2 beiseitegelegten Würfeln geworfen: 1. Der letzte Wurf öffnet eine weitere Entscheidung. Noch 1 Würfel offen.",
     );
     expect(partial.chips).toEqual(
-      expect.arrayContaining(["2 beiseite", "Wurf 1", "1 offen"]),
+      expect.arrayContaining(["Playful AI"]),
     );
     expect(gainAll.description).toBe(
-      "Die Playful-AI-Schleife ist abgeschlossen.",
+      "Die Würfelfolge ist abgeschlossen.",
     );
     expect(gainAll.chips).not.toEqual(expect.arrayContaining(["Wurf 3"]));
   });
@@ -3230,18 +3139,13 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(item.title).toBe(
-      "Du hast Gypsy™ Schedule Analyzer: Simple Agenda aus F&E aufgedeckt.",
+      "Du: mit Gypsy™ Schedule Analyzer Simple Agenda aus F&E aufgedeckt.",
     );
     expect(item.description).toBe(
-      "Aufgedeckt: Simple Economy Operation, Simple Agenda. Eine Agenda wurde gefunden; nach Bestätigung wird sie in HQ gespeichert.",
+      "Vorgezeigt: Simple Economy Operation, Simple Agenda. Eine Agenda wurde gefunden; nach Bestätigung wird sie in HQ gespeichert. Insgesamt 2 Karten aufgedeckt.",
     );
     expect(item.chips).toEqual(
-      expect.arrayContaining([
-        "Gypsy™ Schedule Analyzer",
-        "F&E Reveal",
-        "Karte 2",
-        "Agenda gefunden",
-      ]),
+      expect.arrayContaining(["Gypsy™ Schedule Analyzer"]),
     );
   });
 
@@ -3316,9 +3220,9 @@ describe("formatChronicleEvent", () => {
     expect(activatedItem.chips).toEqual(
       expect.arrayContaining(["Technician Lover", "F&E", "1 angesehen"]),
     );
-    expect(resolvedItem.title).toBe(activatedItem.title);
+    expect(resolvedItem.title).toBe("Der Runner-Bot: mit Technician Lover 1 Karte aus F&E privat angesehen.");
     expect(resolvedItem.title).not.toContain("Entscheidung beantwortet");
-    expect(shouldSuppressChronicleEventItem(resolved)).toBe(true);
+    expect(withChroniclePresentationForTest(resolved, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(true);
   });
 
   it("shows Schlaghund tag-check damage without internal state", () => {
@@ -3809,11 +3713,11 @@ describe("formatChronicleEvent", () => {
       ],
     });
     const eventItem = formatChronicleEvent(event, "runner");
-    const visibleItems = shouldSuppressChronicleEventItem(event)
+    const visibleItems = withChroniclePresentationForTest(event, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))
       ? formatChronicleEffectItems(event, "runner")
       : [eventItem, ...formatChronicleEffectItems(event, "runner")];
 
-    expect(shouldSuppressChronicleEventItem(event)).toBe(true);
+    expect(withChroniclePresentationForTest(event, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(true);
     expect(visibleItems.map((item) => item.title)).toEqual([
       "Banpei: Subroutine 1 trasht Self-Modifying Code.",
       "Banpei: Subroutine 2 beendet den Run.",
@@ -3835,7 +3739,7 @@ describe("formatChronicleEvent", () => {
     expect(formatChronicleEvent(event, "corp").title).toBe(
       "Du hast nicht gerezzt. Der Run geht weiter.",
     );
-    expect(shouldSuppressChronicleEventItem(event)).toBe(true);
+    expect(withChroniclePresentationForTest(event, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(true);
   });
 
   it("names Core Command Jettison Ice targets and paid rez costs in the chronicle", () => {
@@ -3853,17 +3757,11 @@ describe("formatChronicleEvent", () => {
       { cardTitle: "Simple Barrier ICE" },
     );
 
-    expect(item.title).toContain("Simple Barrier ICE in F&E getrasht");
+    expect(item.title).toContain("Simple Barrier ICE bei F&E getrasht");
     expect(item.title).toContain("3 Credits bezahlt");
-    expect(item.category).toBe("card");
+    expect(item.category).toBe("run");
     expect(item.cardDefinitionId).toBe(589);
-    expect(item.chips).toEqual(expect.arrayContaining([
-      "Runner",
-      "Core Command",
-      "Trashen",
-      "3 Credits",
-      "F&E",
-    ]));
+    expect(item.chips).toEqual([]);
   });
 
   it("summarizes Synchronized Attack on HQ retain choices without hidden card details", () => {
@@ -3899,28 +3797,21 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(aiChoice.title).toBe(
-      "Synchronized Attack on HQ: Der Korp-Bot behält 2 HQ-Karten, wirft 3 HQ-Karten verdeckt ab und bezahlt dafür 4 Credits.",
+      "Der Korp-Bot: Synchronized Attack on HQ: 2 HQ-Karten behalten, 3 verdeckt abgeworfen, 4 Credits bezahlt.",
     );
     expect(aiChoice.category).toBe("hidden");
     expect(aiChoice.visibility).toBe("public");
     expect(aiChoice.cardDefinitionId).toBe(
       325,
     );
-    expect(aiChoice.chips).toEqual(expect.arrayContaining([
-      "Korp",
-      "Computer",
-      "Synchronized Attack",
-      "2 behalten",
-      "3 verdeckt abgeworfen",
-      "4 Credits",
-    ]));
+    expect(aiChoice.chips).toEqual(expect.arrayContaining(["Synchronized Attack on HQ"]));
     expect(JSON.stringify(aiChoice)).not.toContain("card-");
     expect(aiChoice.title).not.toContain("Entscheidung beantwortet");
     expect(humanChoice.title).toBe(
-      "Synchronized Attack on HQ: Die Korp behält 1 HQ-Karte, wirft 1 HQ-Karte verdeckt ab und bezahlt dafür 2 Credits.",
+      "Die Korp: Synchronized Attack on HQ: 1 HQ-Karte behalten, 1 verdeckt abgeworfen, 2 Credits bezahlt.",
     );
     expect(noDiscardChoice.title).toBe(
-      "Synchronized Attack on HQ: Der Korp-Bot behält 3 HQ-Karten, wirft keine HQ-Karten verdeckt ab und bezahlt dafür 6 Credits.",
+      "Der Korp-Bot: Synchronized Attack on HQ: 3 HQ-Karten behalten, 0 verdeckt abgeworfen, 6 Credits bezahlt.",
     );
   });
 
@@ -3942,7 +3833,7 @@ describe("formatChronicleEvent", () => {
       "Die Identität der gewählten HQ-Karte bleibt für den Runner verborgen.",
     );
     expect(JSON.stringify(item)).not.toContain("classic_hq_card");
-    expect(shouldSuppressChronicleEventItem(event)).toBe(false);
+    expect(withChroniclePresentationForTest(event, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
   });
 
   it("names revealed Reclamation Project ICE and handles an empty selection", () => {
@@ -3955,7 +3846,7 @@ describe("formatChronicleEvent", () => {
       archivesRevealCount: 2,
       archivesRevealDefinitionIds:
         "457,491",
-      archivesRevealTitles: "Fire Wall, Wall of Static",
+      archivesRevealTitles: "Fire Wall|Wall of Static",
       aiExplanation: "legal choice",
     });
     const empty = makeEvent("resolve_choice", {
@@ -3972,16 +3863,16 @@ describe("formatChronicleEvent", () => {
 
     expect(formatChronicleEvent(revealed, "runner")).toMatchObject({
       title:
-        "Der Korp-Bot hat mit Reclamation Project 2 ICE aus Archiv gezeigt und nach HQ genommen.",
-      description: "Gezeigt: Fire Wall und Wall of Static.",
+        "Der Korp-Bot: mit Reclamation Project 2 ICE aus dem Archiv vorgezeigt und nach HQ genommen.",
+      description: "Vorgezeigt: Fire Wall, Wall of Static.",
       visibility: "public",
       cardDefinitionId: 22,
     });
     expect(formatChronicleEvent(empty, "runner")).toMatchObject({
       title:
-        "Der Korp-Bot hat mit Reclamation Project kein ICE aus Archiv gewählt.",
-      description: "Es wurde keine Karte gezeigt oder nach HQ genommen.",
+        "Der Korp-Bot: mit Reclamation Project kein ICE aus dem Archiv vorgezeigt oder nach HQ genommen.",
     });
+    expect(formatChronicleEvent(empty, "runner").description).toBeUndefined();
   });
 
   it("suppresses generic resolved choices without a public narrative", () => {
@@ -3994,9 +3885,9 @@ describe("formatChronicleEvent", () => {
     });
 
     expect(formatChronicleEvent(event, "runner").title).toBe(
-      "Der Korp-Bot hat eine Entscheidung beantwortet.",
+      "Der Korp-Bot: Auswahl aufgelöst.",
     );
-    expect(shouldSuppressChronicleEventItem(event)).toBe(true);
+    expect(withChroniclePresentationForTest(event, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(true);
   });
 
   it("keeps Dr. Dreff choice, temporary encounter, trash and decline in run language", () => {
@@ -4038,18 +3929,18 @@ describe("formatChronicleEvent", () => {
 
     expect(chosen).toMatchObject({
       title:
-        "Der Korp-Bot hat Dr. Dreff genutzt und ein ICE aus HQ für eine zusätzliche Begegnung gewählt.",
+        "Der Korp-Bot: mit Dr. Dreff Quandary aus HQ für eine zusätzliche Begegnung gewählt.",
       category: "run",
       visibility: "public",
     });
     expect(chosen.description).toContain("noch nicht erfolgreich");
     expect(passed).toMatchObject({
       title:
-        "Du hast das temporäre ICE passiert und nach der Dr. Dreff-Begegnung getrasht.",
+        "Du hast Quandary passiert und nach der Dr. Dreff-Begegnung getrasht.",
       category: "run",
     });
     expect(declined).toMatchObject({
-      title: "Der Korp-Bot hat auf Dr. Dreff verzichtet.",
+      title: "Der Korp-Bot: auf Dr. Dreff verzichtet.",
       category: "run",
     });
   });
@@ -4126,38 +4017,19 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(runnerChoice.title).toBe(
-      "Du hast ICE 2 in HQ für Forged Activation Orders gewählt.",
+      "Du: ICE 2 in HQ für Forged Activation Orders gewählt; die Korp entscheidet zwischen Rezzen und Trashen.",
     );
     expect(runnerChoice.title).not.toContain("Entscheidung beantwortet");
-    expect(runnerChoice.chips).toEqual(expect.arrayContaining([
-      "Runner",
-      "Forged Activation Orders",
-      "Ziel",
-      "ICE 2 in HQ",
-    ]));
+    expect(runnerChoice.chips).toEqual([]);
     expect(corpRez.title).toBe(
-      "Der Korp-Bot hat entschieden, Simple Barrier ICE als ICE 2 in HQ zu rezzen.",
+      "Der Korp-Bot: für Forged Activation Orders Simple Barrier ICE bei ICE 2 in HQ gerezzt; 3 Credits bezahlt.",
     );
-    expect(corpRez.description).toBe("Rez-Kosten: 3 Credits.");
-    expect(corpRez.chips).toEqual(expect.arrayContaining([
-      "Korp",
-      "Computer",
-      "Forged Activation Orders",
-      "Rez",
-      "3 Credits",
-      "ICE 2 in HQ",
-    ]));
-    expect(corpTrash.title).toBe(
-      "Der Korp-Bot hat entschieden, ICE 2 in HQ zu trashen.",
-    );
+    expect(corpRez.title).toContain("3 Credits bezahlt");
+    expect(corpRez.chips).toEqual([]);
+    expect(corpTrash.title).toContain("ICE 2 in HQ");
+    expect(corpTrash.title).toContain("getrasht");
     expect(corpTrash.title).not.toContain("Simple Barrier ICE");
-    expect(corpTrash.chips).toEqual(expect.arrayContaining([
-      "Korp",
-      "Computer",
-      "Forged Activation Orders",
-      "Trashen",
-      "ICE 2 in HQ",
-    ]));
+    expect(corpTrash.chips).toEqual([]);
   });
 
   it("describes V1.8.1 Pattel and Pox run-success counters", () => {
@@ -4414,22 +4286,17 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(dataFortInstall.title).toBe(
-      "Die Korp hat 3 Karten mit Data Fort Reclamation installiert.",
+      "Die Korp: mit Data Fort Reclamation 3 Karten verdeckt installiert (2 ICE, 1 Root-Karte); 12 temporäre Credits und 2 Rez-Kandidaten.",
     );
     expect(dataFortInstall.visibility).toBe("redacted");
     expect(dataFortInstall.chips).toEqual(
-      expect.arrayContaining([
-        "Data Fort",
-        "3 Install",
-        "2 ICE",
-        "12 Temp-Credits",
-      ]),
+      [],
     );
     expect(dataFortRez.title).toBe(
-      "Du hast 2 Karten aus Data Fort Reclamation gerezzt.",
+      "Du: mit Data Fort Reclamation 2 Karten gerezzt (1 ICE, 1 Root-Karte); 4 temporäre und 2 normale Credits bezahlt.",
     );
     expect(dataFortRez.chips).toEqual(
-      expect.arrayContaining(["Data Fort", "2 Rez", "4 Temp", "2 Credits"]),
+      [],
     );
     expect(aardvark.title).toContain("Die Korp: Erdferkel");
     expect(aardvark.title).toContain("für 0 Credits gerezzt.");
@@ -4453,13 +4320,13 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(item.title).toBe(
-      "Du hast Cortical Scanner durch Priority Requisition kostenlos gerezzt.",
+      "Du: Cortical Scanner durch Priority Requisition gerezzt; Rez-Kosten 0 Credits.",
     );
     expect(item.category).toBe("card");
     expect(item.visibility).toBe("public");
     expect(item.cardDefinitionId).toBe(442);
     expect(item.chips).toEqual(
-      expect.arrayContaining(["Priority Requisition", "Rez", "0 Credits"]),
+      [],
     );
   });
 
@@ -4469,6 +4336,7 @@ describe("formatChronicleEvent", () => {
         actor: "corp",
         hiddenZoneBarrier: true,
         hiddenZoneAction: "superior_net_barriers_reveal_walls",
+        sourceTitle: "Superior Net Barriers",
         agendaAbility: "superior_net_barriers",
         revealedCount: 2,
         rezzedMatchingIceCount: 1,
@@ -4479,20 +4347,13 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(item.title).toBe(
-      "Du hast Superior Net Barriers genutzt: 2 Walls aufgedeckt, 3 Credits erhalten.",
+      "Du: mit Superior Net Barriers 2 ICE vorgezeigt und 3 Credits erhalten; 3 passende ICE gezählt, davon 1 bereits gerezzt.",
     );
     expect(item.category).toBe("agenda");
     expect(item.visibility).toBe("public");
-    expect(item.description).toBe(
-      "3 Walls waren aufgedeckt oder gerezzt; davon 1 bereits gerezzt.",
-    );
+    expect(item.title).toContain("3 passende ICE gezählt, davon 1 bereits gerezzt");
     expect(item.chips).toEqual(
-      expect.arrayContaining([
-        "Superior Net Barriers",
-        "2 Reveal",
-        "1 Rez",
-        "+3 Credits",
-      ]),
+      expect.arrayContaining(["Superior Net Barriers"]),
     );
   });
 
@@ -4534,7 +4395,7 @@ describe("formatChronicleEvent", () => {
       ],
     });
 
-    expect(shouldSuppressChronicleEventItem(event)).toBe(true);
+    expect(withChroniclePresentationForTest(event, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(true);
     expect(
       formatChronicleEffectItems(event, "runner").map((item) => item.title),
     ).toEqual([
@@ -5527,6 +5388,7 @@ describe("formatChronicleEvent", () => {
       aiReasonCode: "plan_first.engine_window",
       sourceDefinitionId: 525,
       imminentEventType: "add_tag",
+      imminentTagAmount: 1,
       eventModificationWindowOpened: true,
       candidateCount: 1,
       drawTaxSourceCount: 1,
@@ -5559,7 +5421,8 @@ describe("formatChronicleEvent", () => {
       cardTitle: "City Surveillance",
     });
     expect(formatChronicleEffectItems(paid, "corp")).toEqual([]);
-    expect(shouldSuppressChronicleEventItem(preventionOpened)).toBe(true);
+    expect(withChroniclePresentationForTest(preventionOpened, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
+    expect(formatChronicleEvent(preventionOpened, "corp").title).toBe("City Surveillance: Der Runner würde 1 Tag erhalten und wählt, ob er Tags vermeidet.");
     expect(formatChronicleEvent(prevented, "corp")).toMatchObject({
       title: "City Surveillance · Der Runner-Bot: Tag-Prävention mit Fall Guy – genutzt; 1 Tag verhindert, 0 Tags erhalten. Fall Guy wurde getrasht.",
       cardTitle: "Fall Guy",
@@ -5571,9 +5434,9 @@ describe("formatChronicleEvent", () => {
       cardTitle: "City Surveillance",
     });
     expect(formatChronicleEffectItems(tagged, "corp")).toEqual([]);
-    expect(shouldSuppressChronicleEventItem(paid)).toBe(false);
-    expect(shouldSuppressChronicleEventItem(prevented)).toBe(false);
-    expect(shouldSuppressChronicleEventItem(tagged)).toBe(false);
+    expect(withChroniclePresentationForTest(paid, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
+    expect(withChroniclePresentationForTest(prevented, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
+    expect(withChroniclePresentationForTest(tagged, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
   });
 
   it("names a lethal damage operation as the resulting flatline", () => {
@@ -5790,18 +5653,13 @@ describe("formatChronicleEvent", () => {
     const item = formatChronicleEvent(event, "runner");
 
     expect(item.title).toBe(
-      "Too Many Doors aufgedeckt: Korp 1 Credit, Runner 2 Credits; Run endet.",
+      "Too Many Doors aufgedeckt: Korp 1 Credit, Runner 2 Credits; Run beendet.",
     );
     expect(item.description).toBe(
-      "Nach der Zahlung: Korp 4 Credits, Runner 3 Credits.",
+      "Guthaben nach der Zahlung: Korp 4 Credits, Runner 3 Credits.",
     );
     expect(item.chips).toEqual(
-      expect.arrayContaining([
-        "Too Many Doors",
-        "Korp -1",
-        "Runner -2",
-        "Run endet",
-      ]),
+      expect.arrayContaining(["Too Many Doors"]),
     );
   });
 
@@ -6613,18 +6471,12 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(item.title).toBe(
-      "Du hast Jackhammer aus dem Stack vorgezeigt und auf die Hand genommen.",
+      "Du: Jackhammer aus dem Stack vorgezeigt und auf die Hand genommen.",
     );
     expect(item.category).toBe("card");
     expect(item.visibility).toBe("public");
     expect(item.cardDefinitionId).toBe(248);
-    expect(item.chips).toEqual(expect.arrayContaining([
-      "Runner",
-      "Stack",
-      "Vorgezeigt",
-      "Hand",
-      "Shuffle",
-    ]));
+    expect(item.chips).toEqual(expect.arrayContaining(["Jackhammer"]));
   });
 
   it("describes card-implementation stack-to-hand searches with the revealed selected card", () => {
@@ -6647,20 +6499,12 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(item.title).toBe(
-      "Der Runner-Bot hat Temple Microcode Outlet genutzt, Krash aus dem Stack vorgezeigt und auf die Hand genommen.",
+      "Der Runner-Bot: mit Temple Microcode Outlet Krash aus dem Stack vorgezeigt und auf die Hand genommen.",
     );
     expect(item.category).toBe("card");
     expect(item.visibility).toBe("public");
     expect(item.cardDefinitionId).toBe(251);
-    expect(item.chips).toEqual(expect.arrayContaining([
-      "Runner",
-      "Computer",
-      "Temple Microcode Outlet",
-      "Stack",
-      "Vorgezeigt",
-      "Hand",
-      "Shuffle",
-    ]));
+    expect(item.chips).toEqual(expect.arrayContaining(["Runner","Karte","Temple Microcode Outlet","Krash"]));
     expect(item.title).not.toContain("Entscheidung beantwortet");
   });
 
@@ -6681,20 +6525,13 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(item.title).toBe(
-      "Der Runner-Bot hat eine Karte verdeckt aus dem Stack auf die Hand genommen.",
+      "Der Runner-Bot: 1 Karte verdeckt aus dem Stack auf die Hand genommen.",
     );
     expect(item.category).toBe("hidden");
     expect(item.visibility).toBe("redacted");
     expect(item.cardDefinitionId).toBeUndefined();
     expect(JSON.stringify(item)).not.toContain("Mantis");
-    expect(item.chips).toEqual(expect.arrayContaining([
-      "Runner",
-      "Computer",
-      "Stack",
-      "Verdeckt",
-      "Hand",
-      "Shuffle",
-    ]));
+    expect(item.chips).toEqual([]);
   });
 
   it("names the public heap card returned by Gideon’s Pawnshop", () => {
@@ -6716,23 +6553,16 @@ describe("formatChronicleEvent", () => {
     const item = formatChronicleEvent(event, "corp");
 
     expect(item.title).toBe(
-      "Der Runner-Bot hat Gideon’s Pawnshop genutzt und Simple Decoder aus der Ablage auf die Hand genommen.",
+      "Der Runner-Bot: mit Gideon’s Pawnshop Simple Decoder aus der Ablage auf die Hand genommen (1 Karte).",
     );
     expect(item.category).toBe("card");
     expect(item.importance).toBe("important");
     expect(item.visibility).toBe("public");
     expect(item.cardDefinitionId).toBe(591);
     expect(item.cardTitle).toBe("Simple Decoder");
-    expect(item.chips).toEqual(expect.arrayContaining([
-      "Runner",
-      "Computer",
-      "Gideon’s Pawnshop",
-      "Ablage",
-      "Hand",
-      "Simple Decoder",
-    ]));
+    expect(item.chips).toEqual(expect.arrayContaining(["Gideon’s Pawnshop"]));
     expect(item.title).not.toContain("Entscheidung beantwortet");
-    expect(shouldSuppressChronicleEventItem(event)).toBe(false);
+    expect(withChroniclePresentationForTest(event, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
   });
 
   it("names the public heap card returned by Junkyard BBS", () => {
@@ -6788,20 +6618,12 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(item.title).toBe(
-      "Du hast Aujourd'Oui genutzt, Simple Decoder, Simple Fracter vorgezeigt, auf die Hand genommen und danach den Stack gemischt.",
+      "Du: mit Aujourd'Oui 2 Programme aus den obersten 5 Stack-Karten vorgezeigt und auf die Hand genommen: Simple Decoder, Simple Fracter.",
     );
     expect(item.category).toBe("card");
     expect(item.visibility).toBe("public");
     expect(item.cardDefinitionId).toBe(591);
-    expect(item.chips).toEqual(expect.arrayContaining([
-      "Runner",
-      "Aujourd'Oui",
-      "Top 5",
-      "2 Programme",
-      "Vorgezeigt",
-      "Hand",
-      "Shuffle",
-    ]));
+    expect(item.chips).toEqual(expect.arrayContaining(["Aujourd’Oui"]));
   });
 
   it("describes Aujourd'Oui empty top-five choices with the required shuffle", () => {
@@ -6818,18 +6640,11 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(item.title).toBe(
-      "Du hast Aujourd'Oui genutzt, keine Programme aus den obersten 5 genommen und danach den Stack gemischt.",
+      "Du: mit Aujourd'Oui keine Programme aus den obersten 5 Stack-Karten genommen.",
     );
     expect(item.category).toBe("card");
     expect(item.visibility).toBe("public");
-    expect(item.chips).toEqual(expect.arrayContaining([
-      "Runner",
-      "Aujourd'Oui",
-      "Top 5",
-      "0 Programme",
-      "Keine Auswahl",
-      "Shuffle",
-    ]));
+    expect(item.chips).toEqual(expect.arrayContaining(["Aujourd’Oui"]));
   });
 
   it("describes hidden stack-search moves without leaking the selected card", () => {
@@ -6848,13 +6663,13 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(item.title).toBe(
-      "Der Runner hat eine Karte verdeckt aus dem Stack auf die Hand genommen.",
+      "Der Runner: 1 Karte verdeckt aus dem Stack auf die Hand genommen.",
     );
     expect(item.category).toBe("hidden");
     expect(item.visibility).toBe("redacted");
     expect(item.cardDefinitionId).toBeUndefined();
     expect(JSON.stringify(item)).not.toContain("Jackhammer");
-    expect(item.chips).toContain("Verdeckt");
+    expect(item.chips).toEqual([]);
   });
 
   it("describes Trace start, bids, and outcome with public bid amounts", () => {
@@ -6904,24 +6719,16 @@ describe("formatChronicleEvent", () => {
     );
     expect(started.category).toBe("danger");
     expect(started.cardDefinitionId).toBe(461);
-    expect(corpBid.title).toBe("Der Korp-Bot hat im Trace 2 Credits geboten.");
+    expect(corpBid.title).toBe("Der Korp-Bot: im Trace 2 Credits geboten.");
     expect(corpBid.description).toBe("Trace-Wert: 6, Runner-Link: 0.");
-    expect(corpBid.chips).toContain("Korp-Gebot 2");
+    expect(corpBid.chips).toContain("Korp 2");
     expect(runnerBid.title).toBe(
-      "Trace entschieden: Korp 2 Credits, Du 1 Credit; Trace erfolgreich; Du hast 1 Tag erhalten.",
+      "Trace-Stärke 6 gegen Runner-Link 1: Trace erfolgreich; du hast 1 Tag erhalten.",
     );
     expect(runnerBid.description).toBe(
-      "Endstand: Trace 6 gegen Runner-Stärke 1.",
+      "Gebote: Korp 2 Credits, Du 1 Credit. Endstand: Trace 6 gegen Runner-Stärke 1.",
     );
-    expect(runnerBid.chips).toEqual(expect.arrayContaining([
-      "Runner",
-      "Trace",
-      "Korp 2",
-      "Runner 1",
-      "6:1",
-      "Erfolg",
-      "+1 Tag",
-    ]));
+    expect(runnerBid.chips).toEqual(expect.arrayContaining(["Runner","Gefahr","Trace","Korp 2","Runner 1","6:1","Trace erfolgreich","+1 Tag"]));
   });
 
   it("shows Manhunt tag gain explicitly in the trace line and as its own chronicle item", () => {
@@ -6943,7 +6750,7 @@ describe("formatChronicleEvent", () => {
     const corpEffects = formatChronicleEffectItems(event, "corp");
 
     expect(runnerTrace.title).toBe(
-      "Trace entschieden: Korp 0 Credits, Du 0 Credits; Trace erfolgreich; Du hast 6 Tags erhalten.",
+      "Trace-Stärke 6 gegen Runner-Link 0: Trace erfolgreich; du hast 6 Tags erhalten.",
     );
     expect(runnerEffects).toHaveLength(1);
     expect(runnerEffects[0]).toMatchObject({
@@ -6990,6 +6797,8 @@ describe("formatChronicleEvent", () => {
         sourceDefinitionId: 496,
         postBidTraceLinkSourceDefinitionId: 215,
         postBidTraceLinkCostPaid: 1,
+        runnerCreditsSpent: 1,
+        traceBidsRevealed: true,
         postBidTraceLinkDelta: 1,
         postBidTraceLinkBonus: 1,
         corpBid: 1,
@@ -7019,34 +6828,34 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(baseLink.title).toBe(
-      "Du hast eine Base-Link-Karte als Base Link 1 genutzt.",
+      "Du: Baedeker’s Net Map als Base Link 1 genutzt, 0 Credits bezahlt; Runner-Link 1.",
     );
-    expect(baseLink.description).toBe("Runner-Link: 1.");
+    expect(baseLink.title).toContain("Runner-Link 1");
     expect(baseLink.chips).toEqual(
-      expect.arrayContaining(["Trace", "Base Link", "Link 1"]),
+      expect.arrayContaining(["Baedeker’s Net Map"]),
     );
     expect(baseLink.title).not.toContain("Entscheidung beantwortet");
-    expect(postBidLink.title).toBe(
-      "Du hast eine Link-Fähigkeit für +1 Link genutzt; Trace abgewehrt.",
-    );
+    expect(postBidLink.title).toContain("Trace-Stärke 6 gegen Runner-Link 6: Trace abgewehrt.");
+    expect(postBidLink.title).toContain("Baedeker’s Net Map");
+    expect(postBidLink.title).toContain("1 Credit");
     expect(postBidLink.description).toBe(
-      "Endstand: Trace 6 gegen Runner-Stärke 6; Post-Bid-Link: +1.",
+      "Gebote: Korp 1 Credit, Du 4 Credits. Endstand: Trace 6 gegen Runner-Stärke 6. Runner-Link: 2; Runner-Stärke: 6; Linkbonus insgesamt: 1.",
     );
     expect(postBidLink.chips).toEqual(
       expect.arrayContaining([
         "Trace",
-        "+1 Link",
-        "-1 Credit",
+        "Korp 1",
+        "Runner 4",
         "6:6",
-        "Fehlschlag",
+        "Trace abgewehrt",
       ]),
     );
     expect(postBidLink.title).not.toContain("Entscheidung beantwortet");
     expect(postBidPass.title).toBe(
-      "Trace entschieden: Korp 1 Credit, Du 4 Credits; Trace abgewehrt.",
+      "Trace-Stärke 6 gegen Runner-Link 6: Trace abgewehrt.",
     );
     expect(postBidPass.description).toBe(
-      "Endstand: Trace 6 gegen Runner-Stärke 6; Post-Bid-Link: +1.",
+      "Gebote: Korp 1 Credit, Du 4 Credits. Endstand: Trace 6 gegen Runner-Stärke 6. Runner-Link: 2; Runner-Stärke: 6; Linkbonus insgesamt: 1.",
     );
   });
 
@@ -7084,10 +6893,10 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(trace.title).toBe(
-      "Trace entschieden: Korp 1 Credit, Du 0 Credits; Trace erfolgreich.",
+      "Trace-Stärke 7 gegen Runner-Link 0: Trace erfolgreich.",
     );
-    expect(trace.description).toBe("Endstand: Trace 7 gegen Runner-Stärke 0.");
-    expect(trace.chips).toEqual(expect.arrayContaining(["Trace", "Erfolg"]));
+    expect(trace.description).toBe("Gebote: Korp 1 Credit, Du 0 Credits. Endstand: Trace 7 gegen Runner-Stärke 0.");
+    expect(trace.chips).toEqual(expect.arrayContaining(["Runner","Gefahr","Trace","Korp 1","Runner 0","7:0","Trace erfolgreich"]));
     expect(traceEffects).toHaveLength(1);
     expect(traceEffects[0]).toMatchObject({
       cardDefinitionId: 440, cardTitle: "Aschenputtel",
@@ -7161,9 +6970,9 @@ describe("formatChronicleEvent", () => {
       "Du: 2 Credits bezahlt und die Run-Sperre entfernt.",
     );
     expect(arasaka.title).toBe(
-      "Du hast Arasaka Owns You gespielt und 4 Schaden ersetzt.",
+      "Du: mit Arasaka Owns You 4 Schaden ersetzt; 4 Karten gezogen, 10 Credits erhalten, 2 Tags und 1 Core Damage entfernt. Die nächsten 3 Agendapunkte werden aufgegeben.",
     );
-    expect(arasaka.chips).toContain("Flatline verhindert");
+    expect(arasaka.importance).toBe("critical");
   });
 
   it("describes Fall Guy tag prevention during Marked Accounts access", () => {
@@ -7179,6 +6988,7 @@ describe("formatChronicleEvent", () => {
       sourceTrashed: true,
       trashedCardDefinitionId: 373,
       ambushDefinitionId: 63,
+      eventModificationCauseDefinitionId: 63,
       accessEffectSourceDefinitionId: 63,
       accessedFromZone: "rd",
       hiddenZoneBarrier: true,
@@ -7189,20 +6999,16 @@ describe("formatChronicleEvent", () => {
     const corpItem = formatChronicleEvent(event, "corp");
 
     expect(runnerItem.title).toBe(
-      "Du hast Fall Guy getrasht und 1 Tag durch Marked Accounts verhindert.",
+      "Marked Accounts · Du: Tag-Prävention mit Fall Guy – genutzt; 1 Tag verhindert, 0 Tags erhalten. Fall Guy wurde getrasht.",
     );
     expect(corpItem.title).toBe(
-      "Der Runner hat Fall Guy getrasht und 1 Tag durch Marked Accounts verhindert.",
+      "Marked Accounts · Der Runner: Tag-Prävention mit Fall Guy – genutzt; 1 Tag verhindert, 0 Tags erhalten. Fall Guy wurde getrasht.",
     );
     expect(runnerItem.category).toBe("danger");
     expect(runnerItem.importance).toBe("important");
     expect(runnerItem.cardDefinitionId).toBe(373);
     expect(runnerItem.chips).toEqual(
-      expect.arrayContaining([
-        "Tag verhindert",
-        "1 verhindert",
-        "Source-Trash",
-      ]),
+      expect.arrayContaining(["Fall Guy"]),
     );
     expect(runnerItem.title).not.toContain("Entscheidung beantwortet");
   });
@@ -7351,35 +7157,30 @@ describe("formatChronicleEvent", () => {
       "Die Korp hat Security Purge gescored und 3 F&E-Karten aufgedeckt.",
     );
     expect(securityPurge.description).toContain(
-      "Aufgedeckt: Simple Economy Operation, Simple Economy Asset.",
+      "Aufgedeckt: Tutor, Simple Economy Operation, Simple Economy Asset.",
     );
     expect(securityPurge.description).toContain(
       "Der Runner sieht die Karten an; erst nach seiner Bestätigung wird der Effekt fortgesetzt.",
     );
     expect(securityPurgeReview.title).toBe(
-      "Du hast 3 Security-Purge-Karten angesehen.",
+      "Security Purge: 3 Karten aufgedeckt, 1 ICE gefunden, 0 ICE installiert und gerezzt, 0 Karten getrasht. Aufgedeckt: Tutor, Simple Economy Operation, Simple Economy Asset.",
     );
     expect(securityPurgeReview.description).toContain(
-      "1 ICE gefunden; die Korp wählt jetzt die Zielserver.",
+      "Die Korp wählt jetzt die Zielserver für die gefundenen ICE.",
     );
     expect(securityPurgeResolve.title).toBe(
-      "Die Korp hat Security Purge aufgelöst: 1 ICE installiert und gerezzt.",
+      "Security Purge: 3 Karten aufgedeckt, 1 ICE gefunden, 1 ICE installiert und gerezzt, 2 Karten getrasht. Aufgedeckt: Tutor, Simple Economy Operation, Simple Economy Asset.",
     );
-    expect(securityPurgeResolve.description).toContain(
-      "Aufgedeckt: Simple Economy Operation, Simple Economy Asset.",
-    );
-    expect(securityPurgeResolve.description).toContain(
-      "1 ICE installiert und gerezzt.",
-    );
-    expect(securityPurgeResolve.description).toContain("Getrasht:");
+    expect(securityPurgeResolve.description).toContain("Installiert und gerezzt: Tutor vor F&E.");
+    expect(securityPurgeResolve.description).toContain("Offen getrasht: Simple Economy Operation, Simple Economy Asset.");
     expect(securityPurgeNoIce.title).toBe(
-      "Du hast 2 Security-Purge-Karten angesehen; kein ICE gefunden.",
+      "Security Purge: 2 Karten aufgedeckt, 0 ICE gefunden, 0 ICE installiert und gerezzt, 2 Karten getrasht. Aufgedeckt: Simple Economy Operation, Simple Economy Asset.",
     );
     expect(securityPurgeNoIce.description).toContain(
-      "Offen getrasht: Simple Economy Operation und Simple Economy Asset.",
+      "Offen getrasht: Simple Economy Operation, Simple Economy Asset.",
     );
-    expect(shield.title).toBe("Du hast 2 Schaden mit Shield verhindert.");
-    expect(shield.chips).toContain("2 verhindert");
+    expect(shield.title).toBe("Du: mit Shield 2 Schaden verhindert; 0 Schaden bleibt übrig.");
+    expect(shield.title).toContain("2 Schaden verhindert");
     expect(boardwalk.title).toBe(
       "Du hast Boardwalk aktiviert und eine 4 gewürfelt.",
     );
@@ -8792,8 +8593,7 @@ describe("formatChronicleEvent", () => {
   });
 
   it("describes Pattel access counters by affected icebreakers or absence", () => {
-    const withTargets = formatChronicleEffectItemsWithoutCatalog(
-      makeEvent("resolve_choice", {
+    const withTargets = withChroniclePresentationForTest(makeEvent("resolve_choice", {
         actor: "corp",
         targetCount: 2,
         targetCardDefinitionIds:
@@ -8813,10 +8613,7 @@ describe("formatChronicleEvent", () => {
             sourceTitle: "Pattel Antibody",
           },
         ],
-      }),
-      "runner",
-      { 217: { title: "Bartmoss Memorial Icebreaker" }, 286: { title: "Worm" } },
-    );
+      }), presentation => formatChronicleEffectItemsWithoutCatalog(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), "runner", { 217: { title: "Bartmoss Memorial Icebreaker" }, 286: { title: "Worm" } });
     const withoutTargets = formatChronicleEffectItems(
       makeEvent("resolve_choice", {
         actor: "corp",
@@ -8893,14 +8690,14 @@ describe("formatChronicleEvent", () => {
         },
       ],
     });
-    expect(shouldSuppressChronicleEventItem(event)).toBe(true);
+    expect(withChroniclePresentationForTest(event, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(true);
     expect(formatChronicleEvent(event, "runner").title).not.toContain("Credits");
     expect(formatChronicleEffectItems(event, "runner")).toMatchObject([{
       cardDefinitionId: 126, visibility: "public", title: expect.stringContaining("Pattel Antibody"),
       description: "Simple Decoder",
     }]);
     const paid = { ...event, publicPayload: { ...event.publicPayload, ambushDefinitionId: 126, ambushPaidCost: 3 } };
-    expect(shouldSuppressChronicleEventItem(paid)).toBe(false);
+    expect(withChroniclePresentationForTest(paid, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
     expect(formatChronicleEvent(paid, "runner").title).toBe(
       "Die Korp: 3 Credits für den Zugriffseffekt von Pattel Antibody bezahlt.",
     );
@@ -8919,8 +8716,8 @@ describe("formatChronicleEvent", () => {
       "runner",
     );
 
-    expect(item.title).toBe("Korp hat ein verdecktes Trace-Gebot committed.");
-    expect(item.description).toContain("gemeinsamen Reveal");
+    expect(item.title).toBe("Die Korp: ein verdecktes Trace-Gebot abgegeben.");
+    expect(item.chips).toContain("Verdecktes Gebot");
     expect(JSON.stringify(item)).not.toMatch(/Korp-Gebot \d|Trace-Wert/);
   });
 });

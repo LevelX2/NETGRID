@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../tests/fixtures/chronicle-presentation";
 import { describe, expect, it } from "vitest";
 import type { PublicGameEvent } from "@netgrid/shared";
 
@@ -27,7 +28,7 @@ describe("chronicle system and start-turn grouping", () => {
         },
       ],
     });
-    const [item] = formatChronicleEffectItems(endTurn, "runner");
+    const [item] = withChroniclePresentationForTest(endTurn, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), "runner", undefined, undefined);
 
     expect(item).toMatchObject({
       category: "system",

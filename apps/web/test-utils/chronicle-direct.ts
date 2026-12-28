@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../tests/fixtures/chronicle-presentation";
 import { expect } from "vitest";
 import type { PublicGameEvent, Side } from "@netgrid/shared";
 import {
@@ -17,8 +18,8 @@ export function expectDirectDecision(
   expect(formatChronicleEvent(event, side, context)).toEqual(
     formatChronicleEvent(event, side, { ...context, translate }),
   );
-  expect(formatChronicleEffectItems(event, side, cards)).toEqual(
-    formatChronicleEffectItems(event, side, cards, translate),
+  expect(withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, cards, undefined)).toEqual(
+    withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, cards, translate),
   );
 }
 
@@ -50,7 +51,7 @@ export function expectIndependentPlacement(
     formatChronicleEvent(event, side, context).title,
   );
   expectDirectDecision(other, side, cards);
-  expect(formatChronicleEffectItems(other, side, cards).map(i => i.id)).toEqual(
+  expect(withChroniclePresentationForTest(other, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, cards, undefined).map(i => i.id)).toEqual(
     extra.map(e => `${event.eventId}:effect:${e.effectId}`),
   );
 }

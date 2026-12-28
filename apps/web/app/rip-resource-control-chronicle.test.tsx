@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../tests/fixtures/chronicle-presentation";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView, hashState, replayEvents } from "@netgrid/engine";
 import type { GameState } from "@netgrid/shared";
@@ -88,12 +89,12 @@ it.each(["de", "en", "fr"] as const)(
             if (field === "amount") effect.amount = 2;
             else if (field === "redactedKind") effect.redactedKind = "installed_card";
             else delete effect[field];
-            expect(() => formatChronicleEffectItems(last, side, view.cardPresentationsById, t))
+            expect(() => withChroniclePresentationForTest(last, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, view.cardPresentationsById, t))
               .toThrow("chronicle_named_discard_result_missing");
           }
           const missingSource = { ...view.cardPresentationsById };
           delete missingSource[1304];
-          expect(() => formatChronicleEffectItems(events.at(-1)!, side, missingSource, t))
+          expect(() => withChroniclePresentationForTest(events.at(-1)!, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, missingSource, t))
             .toThrow("chronicle_named_discard_result_missing");
         }
       }

@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../tests/fixtures/chronicle-presentation";
 import { accessibleCreditText, markupAttributes } from "../test-utils/markup";
 import { createTranslator } from "use-intl/core";
 import { IntlProvider } from "use-intl/react";
@@ -227,7 +228,7 @@ it.each(["de", "en", "fr"] as const)(
       for (const side of ["runner", "corp"] as const) {
         const event = getPlayerView(state, side).publicEvents.at(-1)!;
         expect(event.publicPayload.drawInstallStatus).toBe(status);
-        expect(shouldSuppressChronicleEventItem(event)).toBe(false);
+        expect(withChroniclePresentationForTest(event, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
         const title = formatChronicleEvent(event, side, context).title;
         expect(title).toContain(
           translate(`details.drawInstall_${status}`, {

@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../tests/fixtures/chronicle-presentation";
 import { markupText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
@@ -118,7 +119,7 @@ it.each(["de", "en", "fr"] as const)(
               cardLanguage: "en", cardPresentationsById: presentations, translate, projectionPlan: plan,
             });
             const damageTitles = projected
-              .filter(e => !shouldSuppressChronicleEventItem(e, plan.suppressedEventIds))
+              .filter(e => !withChroniclePresentationForTest(e, presentation => shouldSuppressChronicleEventItem(presentation.event, plan.suppressedEventIds, presentation.item.hasProjectedOutcome)))
               .map(e => formatChronicleEvent(e, side, {
                 ...contexts[e.eventId], omitTurnActorPrefix: true, translate, cardPresentationsById: presentations,
               }).title)

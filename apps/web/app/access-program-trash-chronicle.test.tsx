@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../tests/fixtures/chronicle-presentation";
 import { markupText } from "../test-utils/markup";
 import {
   createGameAfterSetup,
@@ -134,7 +135,7 @@ it.each(["de", "en", "fr"] as const)(
       expect(f.rezzed.runner.heap).toHaveLength(0);
       for (const side of ["corp", "runner"] as const) {
         const event = getPlayerView(f.resolved, side).publicEvents.at(-1)!;
-        expect(shouldSuppressChronicleEventItem(event)).toBe(false);
+        expect(withChroniclePresentationForTest(event, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
         const item = formatChronicleEvent(event, side, {
           translate,
           cardPresentationsById: presentations,

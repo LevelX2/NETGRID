@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../../tests/fixtures/chronicle-presentation";
 import { getPlayerView } from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -95,7 +96,7 @@ it.each(["mixed", "run", "pool", "hidden", "bank"] as const)(
             cardPresentationsById: cards,
           });
           expect(normalize(german.title)).toContain(payment);
-          expect(formatChronicleEffectItems(event, side, cards)).toHaveLength(
+          expect(withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, cards, undefined)).toHaveLength(
             0,
           );
         }

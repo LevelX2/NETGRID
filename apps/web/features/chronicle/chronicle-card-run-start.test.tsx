@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../../tests/fixtures/chronicle-presentation";
 import { markupAttributes, markupText } from "../../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView, getLegalActions, hashState, replayEvents } from "@netgrid/engine";
@@ -137,12 +138,7 @@ it.each(["de", "en", "fr"] as const)(
         )!;
         expect(start.serverId).toBe(server);
         expect(
-          formatChronicleEffectItems(
-            activation,
-            side,
-            undefined,
-            translate,
-          ).some(
+          withChroniclePresentationForTest(activation, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, undefined, translate).some(
             (item) =>
               item.id === `${activation.eventId}:effect:${start.effectId}`,
           ),

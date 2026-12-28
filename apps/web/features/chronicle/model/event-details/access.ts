@@ -3,6 +3,7 @@ import type { EventDetailContext } from "../event-detail-context";
 import { hasBeforeAccessDecision } from "../resolved-choices";
 import type { ChronicleDetail } from "../detail-types";
 import { cardDefinitionIdsFromCsv } from "../../../cards/card-definition-id";
+import { revealedCardTitles } from "../detail-payload";
 import { cardRunOpening } from "../card-run-opening";
 import { chronicleServerLabel, runTargetInHeading } from "../chronicle-public-location";
 import { isRunCreditLossReplacementPayload } from "../../../actions/action-payload";
@@ -138,17 +139,17 @@ export function agendaSearchAccessReplacementDetail(
 ): ChronicleDetail | undefined {
   const { t, hidden, n, s, d, b, name, known, titles, say, detail } = facts;
   if (s("accessReplacement") === "reveal_rd_until_agenda_store_in_hq") {
-    const revealed =
-      titles("publicRevealDefinitionIds").join(", ") ||
-      s("publicRevealTitles")?.split("||").join(", ") ||
-      "";
+    const revealedCards = revealedCardTitles(facts.p.publicRevealDefinitionIds, facts.p.publicRevealTitles, name);
+    const revealed = revealedCards.join(", ");
     if (hidden === "gypsy_schedule_analyzer_reveal_choice_opened")
       return say("gypsyReady", {}, undefined, "run");
     if (hidden === "gypsy_schedule_analyzer_reveal_next")
       return say(
         "gypsyReveal",
-        { card: revealed.split(", ").at(-1) ?? t("card.unknown") },
-        detail("revealed", { cards: revealed }),
+        { card: revealedCards.at(-1) ?? t("card.unknown") },
+        [detail("revealed", { cards: revealed }),
+          detail(cardDefinitionIdsFromCsv(facts.p.revealedAgendaDefinitionIds).length > 0
+            ? "gypsyAgendaPending" : "gypsyContinuePending")].join(" "),
         "run",
       );
     return say(

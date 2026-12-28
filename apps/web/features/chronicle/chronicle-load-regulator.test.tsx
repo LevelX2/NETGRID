@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../../tests/fixtures/chronicle-presentation";
 import { markupText } from "../../test-utils/markup";
 import { testCardTitle } from "../../../../tests/fixtures/card-title";
 import { listPublicCardViews } from "@netgrid/cards/server";
@@ -216,7 +217,7 @@ describe.each(["de", "en", "fr"] as const)(
         expect(item.title).toContain(presentations[622]!.title);
         expect(item.title).toContain("4");
         expect(item.actionUse).toBeUndefined();
-        expect(formatChronicleEffectItems(event, viewer, presentations, translate).some(effect =>
+        expect(withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), viewer, presentations, translate).some(effect =>
           effect.title.includes(presentations[624]!.title) && effect.title.includes(presentations[622]!.title) && effect.title.includes("4"),
         )).toBe(false);
         const html = renderToStaticMarkup(
@@ -255,7 +256,7 @@ describe.each(["de", "en", "fr"] as const)(
           expect(result.title).toBe(expected(locale, rezzed, amount));
           expect(result.actionUse?.clicks).toBe(1);
           expect(
-            formatChronicleEffectItems(event, viewer, presentations, translate),
+            withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), viewer, presentations, translate),
           ).toEqual([]);
           const effects = event.publicPayload.resolvedEffects!;
           expect(effects).toHaveLength(1);
@@ -338,7 +339,7 @@ it("keeps canonical counter outcomes visible in the default German formatter", (
   expect(item.title).toContain(
     "3 Verschleißmarker von Boreas (HQ, ICE 2) entfernt; 0 übrig",
   );
-  expect(formatChronicleEffectItems(event, "corp")).toEqual([]);
+  expect(withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), "corp", undefined, undefined)).toEqual([]);
 });
 
 it("keeps another source's counter result separate from the activation", () => {
@@ -352,12 +353,7 @@ it("keeps another source's counter result separate from the activation", () => {
     namespace: "Chronicle",
   }) as unknown as ChronicleTranslate;
   const item = formatChronicleEvent(event, "corp", { translate });
-  const effects = formatChronicleEffectItems(
-    event,
-    "corp",
-    undefined,
-    translate,
-  );
+  const effects = withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), "corp", undefined, translate);
   expect(item.title).not.toContain("Verschleißmarker");
   expect(effects).toHaveLength(1);
   expect(effects[0]!.title).toContain("Boreas");

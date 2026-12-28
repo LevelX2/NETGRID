@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../tests/fixtures/chronicle-presentation";
 import { engineCardByDefinitionId } from "@netgrid/cards/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getLegalActions } from "@netgrid/engine";
@@ -159,7 +160,7 @@ describe("Maintenance Window state-action chronicle", () => {
           expect(item.cardDefinitionId).toBe(card.cardDefinitionId);
           expect(item.category).toBe("card");
           expect(item.actionUse?.clicks).toBe(1);
-          expect(shouldSuppressChronicleEventItem(event)).toBe(false);
+          expect(withChroniclePresentationForTest(event, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
           if (locale === "de")
             expect(
               formatChronicleEvent(event, viewer, {
@@ -293,18 +294,13 @@ describe("Maintenance Window state-action chronicle", () => {
             expect(item.title, JSON.stringify(event.publicPayload)).not.toMatch(
               /Aktion ausgeführt|Auswahl aufgelöst|Subroutine wurde aufgelöst|action resolved|choice resolved|subroutine resolved|action résolue|choix résolu|routine.*résolue/iu,
             );
-            expect(shouldSuppressChronicleEventItem(event)).toBe(false);
+            expect(withChroniclePresentationForTest(event, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
             if (phase !== completed || card.cardDefinitionId === 659)
               expect(item.title).toContain(
                 ctx.cardPresentationsById[card.cardDefinitionId]!.title,
               );
             if (phase === completed && card.cardDefinitionId === 658) {
-              const loss = formatChronicleEffectItems(
-                event,
-                viewer,
-                ctx.cardPresentationsById,
-                ctx.translate,
-              );
+              const loss = withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), viewer, ctx.cardPresentationsById, ctx.translate);
               expect(
                 loss.some(
                   (item) =>
@@ -323,12 +319,7 @@ describe("Maintenance Window state-action chronicle", () => {
               );
             if (phase === normal || phase === overloaded)
               expect(
-                formatChronicleEffectItems(
-                  event,
-                  viewer,
-                  ctx.cardPresentationsById,
-                  ctx.translate,
-                ),
+                withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), viewer, ctx.cardPresentationsById, ctx.translate),
               ).toEqual([]);
             if (phase === normal)
               expect(item.title).toBe(

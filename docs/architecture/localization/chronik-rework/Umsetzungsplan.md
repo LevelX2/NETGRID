@@ -83,7 +83,18 @@ Nach `04a.12.4g.4e.2c.2a.2` gilt die folgende Reihenfolge als Ausnahme zur regul
 | CHR-04a.12.4g.4e.2c.2a.3 und gezielte 04b-Belege | Die offene Anzeige zu Schocktherapie als weiteren Verbraucher prüfen. Bei mehreren Belegen die Herkunft am Erzeuger klären. | Hardware und Programme korrekt unterscheiden. Unmittelbarer Verlust, Schutz und späterer Abgang mit dem Halter bleiben nachvollziehbar. Tausch plus Saldo gegenüber zwei gleich hohen Gewinnen unterscheiden. |
 | CHR-12.9c · Rückbau | Vor dem breiten Ausbau weitere deutsche Direktaufrufe und die Erkennung sichtbarer Entscheidungen über `prepareEvent` und `describeChoice` schrittweise ablösen. Den Tonpfad in `useActionCueEvents.ts` einbeziehen. | Betroffene Fachtexte, Sichtgrenzen, Gruppierung, Kartenverweise, Aktionsnummern und Töne gezielt vergleichen. Ersetzte Zweige samt ihren ungenutzten Hilfen im jeweiligen Schritt entfernen. |
 
-**Beauftragter Halt.** Der nächste zusammenhängende Übernahmepunkt umfasst 12.9a/b und den geprüften Kern 05a.1. Nach den einzelnen Abnahmen den Gesamtstand seit `78e01b64bb` unabhängig prüfen lassen, Codeumfang vergleichen, Arbeitsstand sichern und berichten. Dann die Umsetzung bis zur ausdrücklichen Fortsetzung anhalten. Diese Pause hat Vorrang vor der automatischen Fortsetzung. Kein Merge nach `main`. Erst nach Wiederaufnahme die weiteren vorgezogenen Arbeiten und anschließend die verbleibenden Wege aus 04a/b entlang der Migrationskarte abarbeiten. Die Zeilen 05a und 12.9 behalten die Abnahme für den gesamten jeweiligen Umfang. Bei den späteren Familien auf bereits erbrachte Nachweise verweisen. 05b/c und der Entfall der Ansichten in 14b behalten ihre Voraussetzungen.
+**Übernahmepunkte und Pause.** Die vorgezogenen Kerne 12.9a/b und 05a.1
+sowie der Choice-Rückbau 12.9c.5b.7 sind umgesetzt; ihre Nachweise führt die
+Migrationskarte. An weiteren beauftragten Übernahmepunkten nach den
+Einzelabnahmen den Gesamtstand seit dem letzten Abgleich unabhängig prüfen,
+den Codeumfang vergleichen und den Arbeitsstand sichern. Nur bei ausdrücklichem
+Integrationsauftrag aktuelles lokales `main` in den Arbeitsbranch übernehmen,
+betroffene Zusammenführungspfade prüfen und den geprüften Stand lokal zurück
+integrieren. Eine beauftragte Pause hat Vorrang vor der automatischen Fortsetzung.
+Nach Wiederaufnahme die verbleibenden Fachwege aus 04a/b und den weiteren
+Familien entlang der Migrationskarte abarbeiten. Die Zeilen 05a und 12.9 behalten
+die Abnahme für den gesamten jeweiligen Umfang. Bereits erbrachte Nachweise
+wiederverwenden. 05b/c und der Entfall der Ansichten in 14b behalten ihre Voraussetzungen.
 
 **Kontrolle des Rückbaus.** Am Stand `78e01b64bb` umfasste `apps/web/features/chronicle/model` 29.105 Produktzeilen gegenüber 25.677 zu Beginn. An Übernahmepunkten dieselben physischen TS/TSX-Zeilen einschließlich Leerzeilen und Kommentaren zählen. Produktänderung je Paket und insgesamt über alle Schichten, Tests samt Hilfen, Kataloge und Dokumentation getrennt ausweisen. Ersetzte Entscheidungen und verbleibende Aufrufer benennen. Eine Verlagerung von Code zählt nicht als Einsparung. Bei neuen Paarzweigen oder ausbleibendem Rückbau zuerst die verbliebenen Abhängigkeiten klären. Das erste Ziel ist ein kleinerer Modellbestand als zu Beginn bei vollständiger Abdeckung.
 

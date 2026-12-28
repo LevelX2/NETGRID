@@ -1,6 +1,19 @@
 import { isRemoteServerId, type CardDefinitionId, type PublicGameEvent } from "@netgrid/shared";
 import type { ChronicleTranslate } from "./types";
 
+/** Public installed-card positions use zero-based indexes in the event. */
+export function exposedInstalledPosition(
+  server: string | undefined, area: string | undefined, index: number | undefined,
+  t: ChronicleTranslate,
+): string {
+  if (!server || (area !== "ice" && area !== "root") ||
+      index === undefined || !Number.isSafeInteger(index) || index < 0)
+    throw Error("chronicle_exposed_position_missing");
+  return t("details.installedPosition", {
+    server: chronicleServerLabel(server, t), area, position: index + 1,
+  });
+}
+
 /** A continuation can refer implicitly to its group. An explicit different
  * location or an unbound label must remain visible. Never compare UI text. */
 export function runTargetInHeading(

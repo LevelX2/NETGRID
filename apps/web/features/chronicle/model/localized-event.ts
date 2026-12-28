@@ -977,7 +977,9 @@ export function formatSemanticChronicleEvent(
     payload.traceBidsRevealed === true &&
     typeof payload.traceSuccessful === "boolean";
   const visibility: ChronicleVisibility =
-    actionType === "resolve_choice" && payload.setupStep === "mulligan"
+    actionType === "resolve_choice" && payload.discardResolved === true && actor === "corp"
+      ? "redacted"
+      : actionType === "resolve_choice" && payload.setupStep === "mulligan"
       ? "system"
       : publiclyIdentifiedCardResult ||
           isCriticalPath ||
@@ -987,6 +989,9 @@ export function formatSemanticChronicleEvent(
           publiclyRevealedTraceResult ||
           publicStackToGripReveal ||
           publicAccessRevealDefinitionId !== undefined ||
+          ((payload.hiddenZoneAction === "expose_installed_card_review" ||
+            payload.hiddenZoneAction === "expose_installed_card_finish") &&
+            cardDefinitionIdValue(payload.publicRevealDefinitionId) !== undefined) ||
           temporaryEncounterChosen ||
           temporaryEncounterDeclined
         ? "public"

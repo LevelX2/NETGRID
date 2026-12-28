@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../tests/fixtures/chronicle-presentation";
 import { accessibleCreditText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView } from "@netgrid/engine";
@@ -64,12 +65,7 @@ it.each(["de", "en", "fr"] as const)(
       for (const side of ["corp", "runner"] as const) {
         const view = getPlayerView(state, side);
         const event = view.publicEvents.at(-1)!;
-        const effects = formatChronicleEffectItems(
-          event,
-          side,
-          presentations,
-          translate,
-        );
+        const effects = withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, presentations, translate);
         const expected = [];
         if (!broken.includes(0)) {
           expected.push(

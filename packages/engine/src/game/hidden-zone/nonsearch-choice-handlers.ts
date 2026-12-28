@@ -697,7 +697,7 @@ function resolveCorpArchivesToHqChoice(
             .join(","),
           archivesRevealTitles: selectedIds
             .map((cardId) => host.cards.definitionFor(cardId).title)
-            .join(", "),
+            .join("|"),
         }
       : {}),
   };

@@ -28,9 +28,6 @@ import {
 import { accessPositionFromPayload } from "../../actions/access-progress";
 import { cardDefinitionIdValue } from "../../cards/card-definition-id";
 import { hasChoiceSummary, ownOutcomes } from "./resolved-choices";
-import { prepareEvent } from "./event-facts";
-import { describeChoice } from "./actions";
-import { successfulRunCreditLossChronicleSummary } from "./access";
 import { payloadAbilityId } from "../../actions/action-payload";
 import { SOCIAL_ENGINEERING_ID } from "./card-ids";
 import { chronicleTurnWindows, windowTurns } from "./turn-windows";
@@ -116,12 +113,14 @@ function accessOutcomeMatches(
 
 export function shouldSuppressChronicleEventItem(
   event: PublicGameEvent,
-  projectionSuppressedEventIds: ReadonlySet<MatchEventId> = EMPTY_EVENT_ID_SET,
-  hasProjectedOutcome?: boolean,
+  projectionSuppressedEventIds: ReadonlySet<MatchEventId> | undefined,
+  hasProjectedOutcome: boolean | undefined,
 ): boolean {
+  const suppressed = projectionSuppressedEventIds ?? EMPTY_EVENT_ID_SET;
   const payload = event.publicPayload ?? {};
+  const actionType = stringValue(payload.actionType) ?? event.type;
   if (isCardDefinitionId(payload.discardPriceHqSource))
-    return projectionSuppressedEventIds.has(event.eventId);
+    return suppressed.has(event.eventId);
   if (payload.hiddenResourcePostMeatDamageDecision === "apply") return false;
   // HQ identities stay actor-only, but these dedicated Engine receipts contain
   // only public counts and the printed event source.
@@ -159,7 +158,18 @@ export function shouldSuppressChronicleEventItem(
     return false;
 
   if (typeof payload.territoryUpkeepResult === "string") return false;
-  if (projectionSuppressedEventIds.has(event.eventId)) return true;
+  if (suppressed.has(event.eventId)) return true;
+  if (actionType === "resolve_choice") {
+    if (isSocialEngineeringHiddenAmountSelectionEvent(event)) return true;
+    if (payload.hiddenZoneAction === "p3_33_private_look")
+      return payload.privateLookZone === "runner_stack"
+        ? cardDefinitionIdValue(payload.knownRunnerStackTopDefinitionId) === undefined
+        : payload.accessReplacement !== "private_look";
+    if (payload.hiddenZoneAction === "runner_start_private_inspection")
+      return payload.runnerInspectionZone !== "stack" &&
+        payload.runnerInspectionZone !== "rd" && payload.runnerInspectionStatus !== "shown";
+    return hasProjectedOutcome !== true;
+  }
   if (
     payload.runSpendLimitOffer !== undefined ||
     payload.runSpendLimitRequest !== undefined ||
@@ -180,7 +190,6 @@ export function shouldSuppressChronicleEventItem(
     )
   )
     return true;
-  const actionType = stringValue(payload.actionType) ?? event.type;
   // With the base card waived, each actual draw already has its own public source.
   if (actionType === "mandatory_draw" && payload.corpMandatoryDrawCompleted && payload.corpMandatoryCardCount === 0 &&
       payload.resolvedEffects?.some(e => e.kind === "draw_cards" && e.side === "corp" &&
@@ -334,79 +343,6 @@ export function shouldSuppressChronicleEventItem(
   if (actionType === "start_run") return false;
   if (actionType === "jack_out") return false;
   if (isSocialEngineeringHiddenAmountSelectionEvent(event)) return true;
-  if (
-    actionType === "resolve_choice" &&
-    stringValue(payload.hiddenZoneAction) === "p3_33_private_look"
-  ) {
-    if (payload.privateLookZone === "runner_stack")
-      return (
-        cardDefinitionIdValue(payload.knownRunnerStackTopDefinitionId) ===
-        undefined
-      );
-    return payload.accessReplacement !== "private_look";
-  }
-  if (actionType === "resolve_choice") {
-    if (payload.hiddenZoneAction === "runner_start_private_inspection")
-      return (
-        payload.runnerInspectionZone !== "stack" &&
-        payload.runnerInspectionZone !== "rd" &&
-        payload.runnerInspectionStatus !== "shown"
-      );
-    if (hasProjectedOutcome) return false;
-    if (payload.traceHardware?.step === "trashed" && payload.eventModificationDecision === undefined)
-      return false;
-    if (payload.traceStep === "program_trash") return false;
-    if (
-      typeof payload.runnerConnectionProgrammeDefinitionId === "number" &&
-      (typeof payload.runnerConnectionUpkeepMode === "string" ||
-        typeof payload.runnerConnectionUpkeepIncome === "number")
-    )
-      return false;
-    if (typeof payload.selectiveVirusRemovalStage === "string") return false;
-    if (typeof payload.iceTrashAttemptResult === "string") return false;
-    if (typeof payload.scoredAgendaHostedOperationStage === "string")
-      return false;
-    if (
-      typeof payload.licenseBreakerTrashDecision === "string" ||
-      typeof payload.licenseFreeHardwareInstallDecision === "string"
-    )
-      return false;
-    if (
-      typeof payload.licenseRunnerDrawStage === "string" ||
-      typeof payload.licenseArchivesShuffleStage === "string"
-    )
-      return false;
-    if (typeof payload.runnerRdInspectionDecision === "string") return false;
-    if (
-      payload.orderedHqOnRdStatus === "placed" ||
-      payload.runnerPublicZoneResult
-    )
-      return false;
-    if (
-      typeof payload.traceStartLinkAmount === "number" ||
-      payload.traceStartReactionPassed === true ||
-      payload.traceResolvedBeforePayments === true ||
-      typeof payload.subroutineModeSelected === "string" ||
-      typeof payload.payOrEndRunSubroutinePayment === "number" ||
-      payload.rezSubtypeChosen === true ||
-      payload.rezSubtypeChoiceOpened === true ||
-      typeof payload.runStartExposePaid === "boolean" ||
-      typeof payload.accessRecoveryUsed === "boolean" ||
-      payload.accessRecoverySelectionStarted === true ||
-      payload.hiddenZoneAction === "archives_bottom" ||
-      payload.runStartExposeChoice === true ||
-      typeof payload.conditionalAccessBonusApplied === "boolean" ||
-      payload.creditGainReplacement !== undefined ||
-      payload.flatlineReplacementAbility === "installed_flatline_prevention"
-    )
-      return false;
-    if (payload.classicIndiscriminateResponseTeam === true) return false;
-    if (hasProjectedOutcome === false) return true;
-    const { facts, item } = prepareEvent(event, "runner", {});
-    if (successfulRunCreditLossChronicleSummary(payload, item.cardTitle))
-      return false;
-    return !describeChoice(facts, item);
-  }
   if (actionType !== "continue_run" || payload.encounterContinue !== true)
     return false;
   if (

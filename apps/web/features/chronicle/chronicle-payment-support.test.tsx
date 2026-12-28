@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../../tests/fixtures/chronicle-presentation";
 import { projectEngineEventToPublicEvent } from "../../../server/src/event-projection";
 import { spectatorEvent } from "../../../server/src/spectator-view";
 import { getPlayerView, hashState, replayEvents } from "@netgrid/engine";
@@ -170,7 +171,7 @@ it.each([
           );
         }
         expect(
-          formatChronicleEffectItems(event, side, cards, translate),
+          withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, cards, translate),
         ).toEqual([]);
         if (locale === "de")
           expect(formatChronicleEvent(event, side, context).title).toBe(
@@ -266,7 +267,7 @@ it("claims just the paid gain and rejects missing, ambiguous or mismatched recei
     ...event,
     publicPayload: { ...p, resolvedEffects: [second, gain!] },
   };
-  const items = formatChronicleEffectItems(both, "corp");
+  const items = withChroniclePresentationForTest(both, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), "corp", undefined, undefined);
   expect(items).toHaveLength(1);
   expect(items[0]!.visibility).toBe("redacted");
 });

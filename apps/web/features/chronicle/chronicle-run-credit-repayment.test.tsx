@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../../tests/fixtures/chronicle-presentation";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView, hashState, replayEvents } from "@netgrid/engine";
 import type { GameState } from "@netgrid/shared";
@@ -46,8 +47,7 @@ function* repaymentViews(initial: GameState, result: GameState) {
       const ui = presentation(cards, locale, side);
       const { cardPresentationsById: titles, translate: t } = ui;
       function effects(group?: string) {
-        return formatChronicleEffectItems(end, side, titles, t,
-          { runGroupServerId: group ?? null }).filter(i => i.category === "run");
+        return withChroniclePresentationForTest(end, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, titles, t, { runGroupServerId: group ?? null }).filter(i => i.category === "run");
       }
       const live = side === "observer" ? undefined : deriveEventPresentation({
         viewerSide: side, events: [end], playerView: getPlayerView(result, side),
@@ -103,7 +103,7 @@ it.each([false, true])("charges the limit before repayment and a possible bonus 
     expect(standalone[1]!.title).toContain(fort);
     expect(effects("rd")).toEqual(standalone);
     if (locale === "de")
-      expect(formatChronicleEffectItems(end, side, titles).filter(i => i.category === "run")).toEqual(standalone);
+      expect(withChroniclePresentationForTest(end, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, titles, undefined).filter(i => i.category === "run")).toEqual(standalone);
     if (visible) {
       expect(visible.map(c => c.title)).toEqual(standalone.map(item => item.title));
       expect(visible.map(c => c.cardDefinitionId)).toEqual(sources);
@@ -334,7 +334,7 @@ it.each([false, true])("keeps the independent tag result when protection ends a 
       ...(again ? { sourceDefinitionId: 1325, remainingCounters: 1 } : {}),
     });
     expect(publicChronicleCardDefinitionIds(end)).toContain(171);
-    const tags = formatChronicleEffectItems(end, side, titles, t).filter(i => i.impact?.kind === "tag_gain");
+    const tags = withChroniclePresentationForTest(end, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, titles, t).filter(i => i.impact?.kind === "tag_gain");
     expect(tags).toMatchObject([{ cardDefinitionId: 171, impact: { amount: 2 } }]);
     expect(tags[0]!.description).toContain(titles[171]!.title);
     for (const mode of modes) {
@@ -368,7 +368,7 @@ it("retains the protection cost and the independent publicity with a controlled 
     });
     expect(show(end).title).not.toContain(titles[171]!.title);
     expect(show(end).title).toContain(titles[1325]!.title);
-    expect(formatChronicleEffectItems(end, side, titles, t).filter(i => i.cardDefinitionId === 171)).toHaveLength(2);
+    expect(withChroniclePresentationForTest(end, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, titles, t).filter(i => i.cardDefinitionId === 171)).toHaveLength(2);
   }
 });
 
@@ -397,7 +397,7 @@ it("retains the backup drive as the replacement source alongside run publicity",
     });
     expect(show(end).title).toContain(t("details.accessRigBackup", { source: titles[343]!.title }));
     expect(show(end).title).not.toContain(titles[171]!.title);
-    expect(formatChronicleEffectItems(end, side, titles, t).filter(i => i.cardDefinitionId === 171)).toHaveLength(2);
+    expect(withChroniclePresentationForTest(end, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, titles, t).filter(i => i.cardDefinitionId === 171)).toHaveLength(2);
   }
 });
 
@@ -456,7 +456,7 @@ it("projects a synthetic public removal separately and preserves unrelated host 
     } };
     expect(show(event).title).toContain(t("details.accessRigRemoved", { cards: titles[8]!.title }));
     expect(show(event).title).toContain(t("details.accessRigHeap", { cards: titles[1052]!.title }));
-    expect(formatChronicleEffectItems(event, side, titles, t).map(i => i.title))
+    expect(withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, titles, t).map(i => i.title))
       .toEqual([t("details.orderedProgramTrashed", { source: titles[1052]!.title, program: titles[257]!.title })]);
   }
 });
@@ -653,7 +653,7 @@ it.each([true, false])("keeps the visibility of the ordered program in every acc
   const { initial, result } = rigTrashJukebox(concealed);
   expect(result.runner.heap).toContain("guest");
   for (const { end, line, titles, t, side } of rigViews(initial, result)) {
-    expect(formatChronicleEffectItems(end, side, titles, t)).toEqual([]);
+    expect(withChroniclePresentationForTest(end, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, titles, t)).toEqual([]);
     expect(line.split(titles[257]!.title)).toHaveLength(concealed ? 1 : 2);
     expect(end.publicPayload.accessRigTrash).toEqual({ ...accessSource, step: "resolved", lost: [
       lostOnAccess("hardware", 1052),
@@ -1046,7 +1046,7 @@ for (const id of [440, 460] as const)
         : t("details.traceHardwareChoose");
       const single = t("details.traceHardwareEndAt", { source, fort }) + " " + consequence;
       const grouped = t("details.traceHardwareEnd", { source }) + " " + consequence;
-      const all = formatChronicleEffectItems(end, side, titles, t);
+      const all = withChroniclePresentationForTest(end, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, titles, t);
       expect(all.at(-1)).toMatchObject({ title: single, cardDefinitionId: id });
       if (visible) expect(visible.at(-1)).toMatchObject({
         actionType: "trace_hardware", title: single, cardDefinitionId: id,
@@ -1078,9 +1078,7 @@ for (const id of [440, 460] as const)
         expect(show(end, "rd").title).toBe(line);
         expect(show(end, "hq").title).toBe(single);
         const bid = events.at(-2)!;
-        const standalone = (nextEvent: typeof end) => formatChronicleEffectItems(
-          bid, side, titles, t, { nextEvent },
-        ).at(-1)!.title;
+        const standalone = (nextEvent: typeof end) => withChroniclePresentationForTest(bid, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, titles, t, { nextEvent }).at(-1)!.title;
         expect(standalone(end)).toBe(t("details.traceHardwareEndAt", { source, fort }));
         expect(standalone({ ...end, stateVersionBefore: end.stateVersionBefore + 1 }))
           .toContain(t("details.traceHardwareChoose"));
@@ -1170,7 +1168,7 @@ for (const id of [440, 460] as const)
       const grouped = t("details.traceHardwareEnd", { source });
       const fort = chronicleServerLabel("rd", t);
       expect(show(end).title).toContain(t("details.traceHardwareEndAt", { source, fort }));
-      expect(formatChronicleEffectItems(end, side, titles, t).some(i => i.cardDefinitionId === id)).toBe(false);
+      expect(withChroniclePresentationForTest(end, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, titles, t).some(i => i.cardDefinitionId === id)).toBe(false);
       for (const detail of modes) {
         const panel = render(events, detail);
         expect(panel.split(grouped), panel).toHaveLength(2);
@@ -1351,13 +1349,13 @@ it.each(["access", "marker", "accessFlatline", "trace", "partial", "spent", "bon
       if (limited) expect(grouped.map(i => i.cardDefinitionId)).toEqual([310, 124]);
       if (kind === "marker" || kind === "access") expect(grouped.map(i => i.cardDefinitionId)).toEqual([310, 1277]);
       if (kind === "trace") {
-        const all = formatChronicleEffectItems(end, side, titles, t);
+        const all = withChroniclePresentationForTest(end, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, titles, t);
         expect(all.map(i => i.cardDefinitionId)).toEqual([310, 440]);
       }
       if (visible && result.winner) expect(visible).toEqual([]);
       else if (visible) expect(visible.filter(c => c.actionType === "run_end_core_damage").map(c => c.title))
         .toEqual([single.title]);
-      if (locale === "de") expect(formatChronicleEffectItems(end, side, titles).find(i => i.id === single.id))
+      if (locale === "de") expect(withChroniclePresentationForTest(end, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, titles, undefined).find(i => i.id === single.id))
         .toEqual(single);
       const assertCoin = (html: string, value: number) => {
         const filter = { name: "data-credit-amount", value: String(value) };

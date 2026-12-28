@@ -2,7 +2,8 @@ import type { EventDetailContext } from "../event-detail-context";
 import { type ChronicleDetail } from "../detail-types";
 import { chronicleServerLabel } from "../chronicle-public-location";
 import { isSecurityPurgePayload } from "../../../actions/action-payload";
-import { publicTitles, quantity } from "../detail-payload";
+import { publicTitles, quantity, revealedCardTitles } from "../detail-payload";
+import { exposedInstalledPosition } from "../chronicle-public-location";
 import { cardDefinitionIdsFromCsv } from "../../../cards/card-definition-id";
 
 export function stackAndHeapSearchDetail(
@@ -154,7 +155,7 @@ export function stackAndHeapSearchDetail(
     hidden === "p3_38_move_top_trash_to_grip" ||
     (b("returnedToGrip") === true && s("sourceZone") === "heap")
   )
-    return say("heapToGrip", {
+    return { ...say("heapToGrip", {
       card:
         name(
           d(
@@ -165,7 +166,12 @@ export function stackAndHeapSearchDetail(
           ),
         ) ?? target,
       count: known(n("returnedCount", "movedCardCount", "selectedCount")),
-    });
+    }), importance: "important", replaceCardContext: true,
+      ...(d("returnedCardDefinitionId", "targetDefinitionId", "targetCardDefinitionId", "publicRevealDefinitionId") && {
+        cardDefinitionId: d("returnedCardDefinitionId", "targetDefinitionId", "targetCardDefinitionId", "publicRevealDefinitionId")!,
+        cardTitle: name(d("returnedCardDefinitionId", "targetDefinitionId", "targetCardDefinitionId", "publicRevealDefinitionId")) ?? target,
+      }),
+    };
   if (hidden === "search_stack" && !stackInstall) {
     const publicReveal = s("searchReveal") === "public";
     return {
@@ -178,6 +184,8 @@ export function stackAndHeapSearchDetail(
         count: known(n("selectedCount")),
       }),
       visibility: publicReveal ? "public" : "redacted",
+      category: publicReveal ? "card" : "hidden",
+      ...(!publicReveal && { chips: [] }),
     };
   }
   if (
@@ -188,7 +196,7 @@ export function stackAndHeapSearchDetail(
   )
     return {
       ...say("privateStackToHand", { count: known(n("selectedCount")) }),
-      visibility: "redacted",
+      visibility: "redacted", category: "hidden", chips: [],
     };
 }
 
@@ -211,31 +219,32 @@ export function exposeDetail(
     detail,
   } = facts;
   if (hidden === "schematics_search_engine_expose_installed_cards_finish")
-    return say("exposeReviewFinished");
-  if (hidden === "expose_installed_card_finish")
-    return say("exposeSingleReviewFinished", {
-      card: name(d("publicRevealDefinitionId")) ?? target,
-      location: chronicleServerLabel(s("exposedServerId")!, context.translate!),
-    });
-  if (hidden === "expose_installed_card_review")
-    return say("exposeSingle", {
-      card:
-        name(d("publicRevealDefinitionId", "cardDefinitionId")) ??
-        s("publicRevealTitle", "title") ??
-        target,
-      location:
-        s("exposedServerLabel", "serverLabel", "targetServerLabel") ?? server,
-    });
+    return say("exposeReviewFinished", {}, undefined, "hidden");
+  if (hidden === "expose_installed_card_finish" || hidden === "expose_installed_card_review") {
+    const id = d("publicRevealDefinitionId", "cardDefinitionId");
+    const card = name(id) ?? s("publicRevealTitle", "exposedCardTitle", "title");
+    if (!id || !card) throw Error("chronicle_exposed_card_unbound");
+    const location = exposedInstalledPosition(
+      s("exposedServerId", "exposedServerLabel"), s("exposedArea"), n("exposedIndex"), facts.t);
+    const result = say(hidden === "expose_installed_card_finish"
+      ? "exposeSingleReviewFinished" : "exposeSingle", { card, location });
+    return { ...result, replaceCardContext: true, cardDefinitionId: id, cardTitle: card,
+      chips: [...(result.chips ?? []), location] };
+  }
   if (
     (hidden === "expose_installed_cards_single_fort" ||
       hidden === "multi_expose_installed_corp_cards") &&
     s("publicRevealKind") === "expose"
-  )
-    return say("exposeMultiple", {
-      count: known(n("revealedCount")),
-      cards: titles("publicRevealDefinitionIds").join(", "),
-      locations: s("exposedServerLabels") ?? "",
-    });
+  ) {
+    const cards = revealedCardTitles(p.publicRevealDefinitionIds, p.publicRevealTitles, name);
+    const locations = s("exposedServerLabels")?.split(",").map(label => label.trim()) ?? [];
+    const count = n("revealedCount");
+    if (!quantity(count) || count !== cards.length || locations.length !== count || locations.some(label => !label))
+      throw Error("chronicle_exposed_positions_unbound");
+    const pairs = cards.map((card, i) => detail("exposedCardAt", { card, location: locations[i]! }));
+    const result = say("exposeMultiple", { count }, detail("exposedCards", { cards: pairs.join(", ") }));
+    return { ...result, chips: [...(result.chips ?? []), ...locations] };
+  }
   if (hidden === "schematics_search_engine_expose_installed_cards_review")
     return say(
       "schematicsReview",
@@ -253,13 +262,20 @@ export function exposeDetail(
 export function revealedReorderAndInstallationDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {
-  const { hidden, n, d, b, name, source, target, known, titles, say, detail } =
-    facts;
-  if (hidden === "v1911_aujourdoui_top5")
-    return say("aujourdhui", {
-      count: known(n("selectedCount")),
-      cards: titles("publicRevealDefinitionIds").join(", "),
-    });
+  const { hidden, n, d, b, name, source, target, known, titles, say, detail } = facts;
+  if (hidden === "v1911_aujourdoui_top5") {
+    const count = n("selectedCount");
+    const cards = revealedCardTitles(facts.p.publicRevealDefinitionIds, facts.p.publicRevealTitles, name);
+    if (!quantity(count) || cards.length !== count ||
+        (count > 0 && facts.s("publicRevealKind") !== "reveal"))
+      throw Error("chronicle_top_program_reveal_unbound");
+    const result = say("aujourdhui", { count, cards: cards.join(", ") });
+    const id = d("publicRevealDefinitionId");
+    if (!id) return result;
+    const card = name(id) ?? cards[0];
+    if (!card) throw Error("chronicle_top_program_target_unbound");
+    return { ...result, replaceCardContext: true, cardDefinitionId: id, cardTitle: card };
+  }
   if (hidden === "p3_38_look_top_stack_show_to_corp_then_install_matching")
     return say(
       b("installed") === true ||
@@ -283,6 +299,7 @@ export function revealedReorderAndInstallationDetail(
           : "sourceRemains",
         { source },
       ),
+      "run",
     );
   if (hidden === "shuffle_source_into_corp_rd")
     return say("sourceShuffledIntoRd", {}, undefined, "card");

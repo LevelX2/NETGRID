@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../../tests/fixtures/chronicle-presentation";
 import {
   loanSetup,
   sellCards,
@@ -141,7 +142,7 @@ it.each([9, 10])(
       ]);
       expect(publicChronicleCardDefinitionIds(event)).toContain(380);
       const cards = { 380: { title: source } };
-      const plain = formatChronicleEffectItems(event, side, cards);
+      const plain = withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, cards, undefined);
       expect(plain).toHaveLength(1);
       expect(plain[0]).toMatchObject({
         title: expect.stringContaining(lost
@@ -307,13 +308,7 @@ it.each([9, 10])(
           messages: messages[locale],
           namespace: "Chronicle",
         }) as unknown as ChronicleTranslate;
-        const effects = formatChronicleEffectItems(
-          event,
-          side,
-          { 380: { title: source } },
-          t,
-          { turnSide: "corp", omitTurnActorPrefix: true },
-        );
+        const effects = withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, { 380: { title: source } }, t, { turnSide: "corp", omitTurnActorPrefix: true });
         const subject = t(side === "runner" ? "actor.you" : "actor.runner");
         expect(effects).toMatchObject([
           {
@@ -464,7 +459,7 @@ it("rejects a partial payment falsely reporting a settled obligation (controlled
   const event = getPlayerView(leave(10).final, "corp").publicEvents.at(-1)!;
   event.publicPayload.resolvedEffects![0]!.paidCredits = 9;
   expect(() =>
-    formatChronicleEffectItems(event, "corp", { 380: { title: source } }),
+    withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), "corp", { 380: { title: source } }, undefined),
   ).toThrow("chronicle_leave_play_payment_invalid");
 });
 

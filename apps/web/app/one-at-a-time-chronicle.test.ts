@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../tests/fixtures/chronicle-presentation";
 import { markupText } from "../test-utils/markup";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -76,7 +77,7 @@ it.each(["de", "en", "fr"] as const)(
           );
           const result = events.at(-1)!;
           for (const e of [result]) {
-            expect(shouldSuppressChronicleEventItem(e)).toBe(false);
+            expect(withChroniclePresentationForTest(e, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
             const title = formatChronicleEvent(e, side, {
               translate,
               cardPresentationsById: titles,

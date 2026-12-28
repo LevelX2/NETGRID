@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../tests/fixtures/chronicle-presentation";
 import { createTranslator } from "use-intl/core";
 import { cardSpec as walls } from "../../../packages/cards/src/specs/maintenance-window/mw_r38_the-walls-have-ears.card-spec";
 import { expect, it } from "vitest";
@@ -78,7 +79,7 @@ it.each(["de", "en", "fr"] as const)(
       for (const side of ["corp", "runner"] as const) {
         const event = toPublicEventForSide(state.eventLog.at(-1)!, side);
         const intermediate = state === opened || state === accepted;
-        expect(shouldSuppressChronicleEventItem(event)).toBe(intermediate);
+        expect(withChroniclePresentationForTest(event, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(intermediate);
         const item = formatChronicleEvent(event, side, {
           translate,
           cardPresentationsById: titles,

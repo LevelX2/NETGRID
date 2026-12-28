@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../../tests/fixtures/chronicle-presentation";
 import { getPlayerView, replayEvents } from "@netgrid/engine";
 import { createTranslator } from "use-intl/core";
 import { expect, it } from "vitest";
@@ -59,7 +60,7 @@ it.each([
       ...location,
     });
     expect(event.publicPayload.targetIceDefinitionId).toBeUndefined();
-    expect(shouldSuppressChronicleEventItem(event)).toBe(false);
+    expect(withChroniclePresentationForTest(event, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
     expect(
       replayEvents(before, state.eventLog.slice(before.eventLog.length)).ok,
     ).toBe(true);

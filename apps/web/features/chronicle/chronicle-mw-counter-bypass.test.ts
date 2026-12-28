@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../../tests/fixtures/chronicle-presentation";
 import { publicInstallationOf } from "../../../../packages/engine/src/game/state/public-installation";
 import { markupAttributes, markupText } from "../../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
@@ -162,12 +163,7 @@ describe.each(["de", "en", "fr"] as const)(
             turnSide: "runner",
             omitTurnActorPrefix: true,
           });
-          const effects = formatChronicleEffectItems(
-            event,
-            viewer,
-            presentations,
-            translate,
-          );
+          const effects = withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), viewer, presentations, translate);
           if (state === f.paid) {
             expect(event.publicPayload.resolvedEffects?.find(effect => effect.kind === "counter_change")).toMatchObject({
               sourceDefinitionId: 1323,
@@ -212,13 +208,7 @@ describe.each(["de", "en", "fr"] as const)(
       for (const viewer of ["runner", "corp"] as const) {
         const view = getPlayerView(state, viewer);
         const event = view.publicEvents.at(-1)!;
-        const effects = formatChronicleEffectItems(
-          event,
-          viewer,
-          presentations,
-          translate,
-          { omitTurnActorPrefix: true },
-        ).filter((item) => item.title.includes(strainWord!));
+        const effects = withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), viewer, presentations, translate, { omitTurnActorPrefix: true }).filter((item) => item.title.includes(strainWord!));
         expect(effects).toHaveLength(2);
         const breaker = presentations[1322]!.title;
         const wall = presentations[449]!.title;

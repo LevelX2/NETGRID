@@ -1,11 +1,4 @@
 import type { EventFacts, EventDraft } from "./event-facts";
-import { describeCardChoice } from "./choice-card";
-import { describeSetupAndBidChoice } from "./choice-setup-and-bid";
-import { describeTraceChoice } from "./choice-trace";
-import { describePreventionAndRezChoice } from "./choice-prevention-and-rez";
-import { describeSearchChoice } from "./choice-search";
-import { describeRevealAndRunChoice } from "./choice-reveal-and-run";
-import { describeRemainingChoice } from "./choice-remaining";
 import {
   describeTimeExpired,
   describeGameCreated,
@@ -50,18 +43,7 @@ import {
   describeTrashAccessedCard,
 } from "./action-access";
 
-// Choice conditions can overlap. Apply only the first matching description.
-export function describeChoice(facts: EventFacts, item: EventDraft): boolean {
-  if (describeCardChoice(facts, item)) return true;
-  if (describeSetupAndBidChoice(facts, item)) return true;
-  if (describeTraceChoice(facts, item)) return true;
-  if (describePreventionAndRezChoice(facts, item)) return true;
-  if (describeSearchChoice(facts, item)) return true;
-  if (describeRevealAndRunChoice(facts, item)) return true;
-  return describeRemainingChoice(facts, item);
-}
-
-export function describeAction(facts: EventFacts, item: EventDraft): boolean | void {
+export function describeAction(facts: EventFacts, item: EventDraft): void {
   switch (facts.actionType) {
     case "time_expired":
       describeTimeExpired(facts, item);
@@ -69,8 +51,6 @@ export function describeAction(facts: EventFacts, item: EventDraft): boolean | v
     case "game_created":
       describeGameCreated(item);
       break;
-    case "resolve_choice":
-      return describeChoice(facts, item);
     case "activated_card_ability":
       describeActivatedCardAbility(facts, item);
       break;

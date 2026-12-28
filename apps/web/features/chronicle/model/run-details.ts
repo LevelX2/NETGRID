@@ -1,30 +1,7 @@
-import type { ChronicleViewer } from "./types";
-import type { Side } from "@netgrid/shared";
-import { creditText, phrase, subjectFor } from "./wording";
-import { lowercaseInitial } from "../../../i18n/format";
+import { phrase } from "./wording";
 import { numberValue, definitionIdFromRecord } from "./payload";
 import { cardDefinitionIdValue } from "../../cards/card-definition-id";
 import { PLAYFUL_AI_ID } from "./card-ids";
-
-export function socialEngineeringGuessTitle(
-  side: ChronicleViewer,
-  corpIsAi: boolean,
-  hiddenAmount: number | undefined,
-  guessAmount: number | undefined,
-  correct: boolean,
-): string {
-  const runnerChoice =
-    hiddenAmount !== undefined
-      ? `für Social Engineering ${creditText(hiddenAmount)} gewählt`
-      : "für Social Engineering einen Betrag gewählt";
-  const corpGuess =
-    guessAmount !== undefined
-      ? `${creditText(guessAmount)} gewählt und ${correct ? "richtig" : "falsch"} geraten`
-      : `${correct ? "richtig" : "falsch"} geraten`;
-  const runnerClause = phrase(subjectFor("runner", side, false), runnerChoice);
-  const corpClause = phrase(subjectFor("corp", side, corpIsAi), corpGuess);
-  return `${runnerClause} und ${lowercaseInitial(corpClause, "de")}`;
-}
 
 export function hqCardCountText(amount: number): string {
   if (amount === 0) return "keine HQ-Karten";
@@ -134,14 +111,6 @@ export function vacuumLinkDescription(
       ? ` Ziel ist ICE ${targetIcePosition}.`
       : "";
   return `Wurf ${dieRoll}: Runner wird um ${backText} zurückgesetzt oder darf den Run abbrechen; wenn nicht so viele ICE vorhanden sind, geht es zum ersten ICE.${targetText}`;
-}
-
-export function traceParticipantLabel(
-  participant: Side,
-  viewer: ChronicleViewer,
-): string {
-  if (participant === viewer) return "Du";
-  return participant === "corp" ? "Korp" : "Runner";
 }
 
 export function traceStartTitle(

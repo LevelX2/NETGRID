@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../../tests/fixtures/chronicle-presentation";
 import type { PublicGameEvent, Side } from "@netgrid/shared";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createTranslator } from "use-intl/core";
@@ -415,7 +416,7 @@ describe.each(["de", "en", "fr"] as const)(
         turnSide: "corp",
         omitTurnActorPrefix: true,
       });
-      const [effect] = formatChronicleEffectItems(entry, "corp", undefined, t);
+      const [effect] = withChroniclePresentationForTest(entry, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), "corp", undefined, t);
 
       expect(action.title).toBe(creditTitles[locale]);
       expect(effect?.actor).toBe("runner");

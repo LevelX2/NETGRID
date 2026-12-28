@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../../tests/fixtures/chronicle-presentation";
 import { createTranslator } from "use-intl/core";
 import { describe, expect, it } from "vitest";
 import { createGameAfterSetup, getPlayerView } from "@netgrid/engine";
@@ -65,7 +66,7 @@ function items(event: PublicGameEvent, locale: keyof typeof messages) {
     messages: messages[locale],
     namespace: "Chronicle",
   }) as unknown as ChronicleTranslate;
-  return formatChronicleEffectItems(event, "corp", undefined, translate);
+  return withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), "corp", undefined, translate);
 }
 
 describe("run-lock subroutine chronicle", () => {

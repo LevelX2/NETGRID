@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../tests/fixtures/chronicle-presentation";
 import { testCardTitle } from "../../../tests/fixtures/card-title";
 import { presentation } from "../test-utils/chronicle-run-start";
 import { listPublicCardViews } from "@netgrid/cards/server";
@@ -97,7 +98,7 @@ it.each(["de", "en", "fr"] as const)(
           (e) => e.stateVersionAfter > f.state.stateVersion,
         );
         const texts = events.map((e) => {
-          expect(shouldSuppressChronicleEventItem(e)).toBe(false);
+          expect(withChroniclePresentationForTest(e, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
           return formatChronicleEvent(e, side, {
             translate,
             cardPresentationsById: presentations,
@@ -152,7 +153,7 @@ it.each((["de", "en", "fr"] as const).flatMap(locale =>
       const view = presentation(cards, locale, side), t = view.translate;
       const opened = getPlayerView(pending, side).publicEvents.at(-1)!;
       const completed = getPlayerView(state, side).publicEvents.at(-1)!;
-      for (const event of [opened, completed]) expect(shouldSuppressChronicleEventItem(event)).toBe(false);
+      for (const event of [opened, completed]) expect(withChroniclePresentationForTest(event, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
       const subject = t(side === "corp" ? "actor.you" : "actor.corp");
       const source = testCardTitle(29, locale);
       const server = locale === "fr" ? "QG" : "HQ";

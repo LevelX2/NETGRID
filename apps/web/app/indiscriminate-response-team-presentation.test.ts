@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../tests/fixtures/chronicle-presentation";
 import { testCardTitle } from "../../../tests/fixtures/card-title";
 import { createTranslator } from "use-intl/core";
 import { describe, expect, it } from "vitest";
@@ -106,7 +107,7 @@ describe.each([
           runnerGripShuffledIntoStackCount: count,
           runnerCardsDrawnAfterGripShuffle: drawn,
         });
-        expect(shouldSuppressChronicleEventItem(event)).toBe(false);
+        expect(withChroniclePresentationForTest(event, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
         for (const side of ["corp", "runner"] as const) {
           const before = structuredClone(event);
           const item = formatChronicleEvent(event, side, context);
@@ -131,7 +132,7 @@ describe.each([
 
     it("keeps an explicit decline visible without claiming a shuffle", () => {
       const event = outcome({ interventionDecision: "decline" });
-      expect(shouldSuppressChronicleEventItem(event)).toBe(false);
+      expect(withChroniclePresentationForTest(event, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
       const item = formatChronicleEvent(event, "corp", context);
       expect(item.title).toBe(
         translate("details.gripShuffleDeclined", {
@@ -144,7 +145,7 @@ describe.each([
 
     it("reports missing result quantities instead of inventing an outcome", () => {
       const event = outcome({ interventionDecision: "apply" });
-      expect(shouldSuppressChronicleEventItem(event)).toBe(false);
+      expect(withChroniclePresentationForTest(event, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
       const item = formatChronicleEvent(event, "corp", context);
       expect(item.title).toBe(
         translate("details.gripShuffleResultMissing", {

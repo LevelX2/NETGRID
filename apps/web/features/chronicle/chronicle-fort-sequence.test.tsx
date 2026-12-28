@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../../tests/fixtures/chronicle-presentation";
 import { getPlayerView, hashState, replayEvents } from "@netgrid/engine";
 import type { GameState } from "@netgrid/shared";
 import { listPublicCardViews } from "@netgrid/cards/server";
@@ -194,7 +195,7 @@ it.each(variants)("reports the actual Pirate Broadcast attempt, next fort and co
           required.push(unavailable.title);
           continue;
         }
-        const items = (group?: string) => formatChronicleEffectItems(event, side, cards, t, {
+        const items = (group?: string) => withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, cards, t, {
           runGroupServerId: group ?? null,
         }).filter(item => item.cardDefinitionId === 174);
         const results = items();
@@ -239,7 +240,7 @@ it.each(variants)("reports the actual Pirate Broadcast attempt, next fort and co
         expect(cueOwnsAction(visible[0]!)).toBe(false);
         expect(visible[0]!.relatedCard).toBeUndefined();
         if (locale === "de")
-          expect(formatChronicleEffectItems(event, side, cards).some(i => i.title === single.title)).toBe(true);
+          expect(withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, cards, undefined).some(i => i.title === single.title)).toBe(true);
         if (event === events.at(-1) && !start) {
           const run = events.map(chronicleRunGroupFromEvent).filter(r => r !== null).at(-1)!;
           const render = (closed: boolean) => accessibleCreditText(renderToStaticMarkup(

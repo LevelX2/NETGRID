@@ -174,10 +174,6 @@ export function damageTypeLabel(damageType: string | undefined): string {
   return "Damage";
 }
 
-export function agendaRevealCountText(amount: number): string {
-  return amount === 1 ? "eine Agenda" : `${amount} Agenden`;
-}
-
 export function abilityTextFromLabel(
   label: string | undefined,
   cardTitle: string | undefined,

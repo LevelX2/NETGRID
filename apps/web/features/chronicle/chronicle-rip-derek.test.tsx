@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../../tests/fixtures/chronicle-presentation";
 import { accessibleCreditText } from "../../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import {
@@ -127,7 +128,7 @@ describe("RIP Derek chronicle", () => {
         );
         const items = [
           formatChronicleEvent(trash, side, context),
-          ...formatChronicleEffectItems(trash, side, cards, translate),
+          ...withChroniclePresentationForTest(trash, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, cards, translate),
         ];
         const text = items
           .map((item) => `${item.title} ${item.description ?? ""}`)

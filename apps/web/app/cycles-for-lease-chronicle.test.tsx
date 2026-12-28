@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../tests/fixtures/chronicle-presentation";
 import { publicInstallationOf } from "../../../packages/engine/src/game/state/public-installation";
 import { accessibleCreditText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
@@ -64,13 +65,7 @@ it.each(["de", "en", "fr"] as const)(
       for (const side of ["corp", "runner"] as const) {
         const view = getPlayerView(state, side);
         const event = view.publicEvents.at(-1)!;
-        const effects = formatChronicleEffectItems(
-          event,
-          side,
-          presentations,
-          translate,
-          { turnSide: "corp", omitTurnActorPrefix: true },
-        ).filter((item) => item.cardDefinitionId === CARD);
+        const effects = withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, presentations, translate, { turnSide: "corp", omitTurnActorPrefix: true }).filter((item) => item.cardDefinitionId === CARD);
         expect(effects).toHaveLength(
           mode === "paid" || mode === "ordered" ? 1 : mode === "copies" ? 3 : 0,
         );
@@ -102,12 +97,7 @@ it.each(["de", "en", "fr"] as const)(
             : [event];
         const opened =
           mode === "ordered"
-            ? formatChronicleEffectItems(
-                events[0]!,
-                side,
-                presentations,
-                translate,
-              ).find((item) => item.id.endsWith(":turn-start-order"))
+            ? withChroniclePresentationForTest(events[0]!, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, presentations, translate).find((item) => item.id.endsWith(":turn-start-order"))
             : undefined;
         if (mode === "ordered") expect(opened).toBeDefined();
         if (opened) {

@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../tests/fixtures/chronicle-presentation";
 import { markupText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
@@ -71,12 +72,7 @@ it.each(["de", "en", "fr"] as const)(
             translate,
             cardPresentationsById: presentations,
           });
-          const effects = formatChronicleEffectItems(
-            event,
-            side,
-            presentations,
-            translate,
-          ).map((i) => i.title);
+          const effects = withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, presentations, translate).map((i) => i.title);
           if (phase !== "ended") {
             const result = translate(
               phase === "opened"

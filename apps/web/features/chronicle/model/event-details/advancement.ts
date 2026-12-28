@@ -8,7 +8,7 @@ import {
   isPaidPlacement,
   reportedAdvancementEffect,
 } from "../chronicle-advancement-placement";
-import { publicTitles } from "../detail-payload";
+import { revealedCardTitles } from "../detail-payload";
 
 function basicAdvanceDiscount(
   facts: EventDetailContext,
@@ -239,23 +239,21 @@ export function normalAdvanceDetail(
 export function agendaRevealIncomeDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {
-  const { p, hidden, n, known, titles, say, detail } = facts;
+  const { p, hidden, n, known, name, say, detail } = facts;
   if (
     hidden === "corp_hq_agenda_reveal" ||
     hidden === "v1917_corporate_negotiating_center_hq_agenda_reveal"
   ) {
+    const cards = revealedCardTitles(p.publicRevealDefinitionIds, p.publicRevealTitles, name).join(", ");
     return say(
       "agendaReveal",
       { count: known(n("revealedCount")), amount: known(n("gainedCredits")) },
-      detail("revealed", {
-        cards:
-          titles("publicRevealDefinitionIds").join(", ") ||
-          publicTitles(p.publicRevealTitles).join(", "),
-      }),
+      cards ? detail("revealed", { cards }) : undefined,
       "agenda",
     );
   }
-  if (hidden === "scored_agenda_hq_agenda_shuffle_credits")
+  if (hidden === "scored_agenda_hq_agenda_shuffle_credits") {
+    const cards = revealedCardTitles(p.publicRevealDefinitionIds, p.publicRevealTitles, name).join(", ");
     return say(
       "downsizing",
       {
@@ -264,13 +262,10 @@ export function agendaRevealIncomeDetail(
         amount: known(n("gainedCredits")),
         points: known(n("combinedAgendaPoints")),
       },
-      detail("revealed", {
-        cards:
-          titles("publicRevealDefinitionIds").join(", ") ||
-          publicTitles(p.publicRevealTitles).join(", "),
-      }),
+      cards ? detail("revealed", { cards }) : undefined,
       "agenda",
     );
+  }
   if (
     hidden === "superior_net_barriers_reveal_walls" ||
     hidden === "encryption_breakthrough_reveal_code_gates"

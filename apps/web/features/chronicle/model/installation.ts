@@ -40,15 +40,6 @@ export function runnerHardwareDeckReplacementChips(
   ];
 }
 
-export function installBlockedReasonLabel(
-  reason: string | undefined,
-): string | undefined {
-  if (reason === "insufficient_credits") return "nicht genug Credits";
-  if (reason === "unique_already_installed")
-    return "Unique bereits installiert";
-  return undefined;
-}
-
 export function mysteryBoxRevealedStackText(
   revealCount: number | undefined,
 ): string {

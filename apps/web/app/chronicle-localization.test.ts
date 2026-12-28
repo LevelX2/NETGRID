@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../tests/fixtures/chronicle-presentation";
 import { createTranslator } from "use-intl/core";
 import { chronicleRunGroupFromEvent } from "../features/chronicle/model/grouping";
 import { poolPump } from "../test-utils/chronicle-pump";
@@ -83,7 +84,7 @@ describe("semantic chronicle localization", () => {
         expect(item.title).toContain(locale === "de" ? "F&E" : "R&D");
         expect(item.title).not.toBe(scoredItem.title);
         expect(item.title).not.toMatch(/unbekannt|unknown|inconnu/);
-        expect(shouldSuppressChronicleEventItem(resolved)).toBe(false);
+        expect(withChroniclePresentationForTest(resolved, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
       }
     },
   );
@@ -123,7 +124,7 @@ describe("semantic chronicle localization", () => {
         434: { title: "Ball and Chain" },
         579: { title: "Rio de Janeiro City Grid" },
       };
-      expect(shouldSuppressChronicleEventItem(rio)).toBe(false);
+      expect(withChroniclePresentationForTest(rio, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
       const item = formatChronicleEvent(rio, "corp", {
         translate: t,
         cardPresentationsById: cards,
@@ -140,7 +141,7 @@ describe("semantic chronicle localization", () => {
         result,
       ])
         expect(item.title).toContain(fragment);
-      expect(formatChronicleEffectItems(rio, "corp", cards, t)).toHaveLength(1);
+      expect(withChroniclePresentationForTest(rio, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), "corp", cards, t)).toHaveLength(1);
     },
   );
 
@@ -179,14 +180,14 @@ describe("semantic chronicle localization", () => {
       expect(choiceItem.title).toContain(
         locale === "fr" ? "Ingénierie sociale" : "Social Engineering",
       );
-      const effects = formatChronicleEffectItems(result, "corp", undefined, t);
+      const effects = withChroniclePresentationForTest(result, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), "corp", undefined, t);
       expect(effects).toHaveLength(2);
       expect(effects[0]).toMatchObject({ category: "run" });
       expect(effects[0]!.title).toContain(locale === "fr" ? "QG" : "HQ");
       expect(effects[0]!.cardTitle).toBeUndefined();
       expect(effects[1]!.id).toBe(result.eventId + ":effect:2");
       expect(effects[1]!.title).toContain(t("server.rd"));
-      const grouped = formatChronicleEffectItems(result, "corp", undefined, t, { runGroupServerId: "rd" });
+      const grouped = withChroniclePresentationForTest(result, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), "corp", undefined, t, { runGroupServerId: "rd" });
       expect(grouped[0]!.title).toContain(t("server.hq"));
       expect(grouped[1]!.title).not.toContain(t("server.rd"));
     },
@@ -215,7 +216,7 @@ describe("semantic chronicle localization", () => {
       const main = formatChronicleEvent(result, "corp", { translate: t, cardPresentationsById: cards });
       expect(main.title).toContain("Current");
       expect(main.title).not.toContain("Earlier");
-      const effects = formatChronicleEffectItems(result, "corp", cards, t);
+      const effects = withChroniclePresentationForTest(result, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), "corp", cards, t);
       expect(effects).toHaveLength(1);
       expect(effects[0]!.title).toContain("Earlier");
     },
@@ -244,12 +245,7 @@ describe("semantic chronicle localization", () => {
             },
           ],
         });
-        const [item] = formatChronicleEffectItems(
-          outcome,
-          "corp",
-          undefined,
-          t,
-        );
+        const [item] = withChroniclePresentationForTest(outcome, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), "corp", undefined, t);
         expect(item).toMatchObject({
           cardTitle: "Public target",
           cardDefinitionId: 11010,
@@ -259,19 +255,14 @@ describe("semantic chronicle localization", () => {
           expect(item!.title).not.toContain("Public source");
         else expect(item!.title).toContain("Public source");
 
-        const [hidden] = formatChronicleEffectItems(
-          event("end_turn", {
+        const [hidden] = withChroniclePresentationForTest(event("end_turn", {
             resolvedEffects: [
               {
                 ...outcome.publicPayload.resolvedEffects![0],
                 visibility: "private_to_side",
               },
             ],
-          }),
-          "corp",
-          undefined,
-          t,
-        );
+          }), presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), "corp", undefined, t);
         expect(hidden).toMatchObject({ visibility: "redacted" });
         expect(JSON.stringify(hidden)).not.toMatch(/Public (target|source)/);
       }
@@ -327,9 +318,9 @@ describe("semantic chronicle localization", () => {
       const confirmation = event("decline_trash", { serverId: "rd" });
       const trash = event("trash_accessed_card", { serverId: "rd" });
 
-      expect(shouldSuppressChronicleEventItem(access)).toBe(false);
-      expect(shouldSuppressChronicleEventItem(confirmation)).toBe(true);
-      expect(shouldSuppressChronicleEventItem(trash)).toBe(false);
+      expect(withChroniclePresentationForTest(access, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
+      expect(withChroniclePresentationForTest(confirmation, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(true);
+      expect(withChroniclePresentationForTest(trash, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
       expect(
         formatChronicleEvent(confirmation, "corp", {
           translate: translate(locale),
@@ -390,7 +381,7 @@ describe("semantic chronicle localization", () => {
             expect(item.title).not.toMatch(
               /Auswahl aufgelöst|resolved a choice|résolu un choix/,
             );
-            expect(shouldSuppressChronicleEventItem(result)).toBe(false);
+            expect(withChroniclePresentationForTest(result, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
             expect(result).toEqual(before);
           }
         }
@@ -424,7 +415,7 @@ describe("semantic chronicle localization", () => {
         hiddenZoneBarrier: true,
         targets: { secretSpendGuessRunStep: "runner_hidden_amount_selected" },
       });
-      expect(shouldSuppressChronicleEventItem(hidden)).toBe(true);
+      expect(withChroniclePresentationForTest(hidden, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(true);
       for (const side of ["corp", "runner"] as const) {
         const hiddenItem = formatChronicleEvent(hidden, side, { translate: t });
         expect(hiddenItem.visibility).toBe("redacted");
@@ -452,7 +443,7 @@ describe("semantic chronicle localization", () => {
           }),
         );
         expect(item.description).toBe(t("socialEngineering.rezOpportunity"));
-        expect(shouldSuppressChronicleEventItem(target)).toBe(false);
+        expect(withChroniclePresentationForTest(target, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
       }
       const incomplete = formatChronicleEvent(
         event("resolve_choice", {
@@ -514,6 +505,9 @@ describe("semantic chronicle localization", () => {
             runnerStrength: 1,
             baseLinkValue: 1,
             traceBaseLinkSourceDefinitionId: 215,
+            ...(traceStep === "post_bid_link"
+              ? { runnerLink: 1, postBidTraceLinkBonus: 0 }
+              : {}),
             traceSuccessful,
           });
           const before = structuredClone(result);
@@ -635,12 +629,7 @@ describe("semantic chronicle localization", () => {
       }));
       const removal = event("end_turn", { actor: "corp", resolvedEffects });
       for (const side of ["runner", "corp"] as const) {
-        const items = formatChronicleEffectItems(
-          removal,
-          side,
-          undefined,
-          translate(locale),
-        );
+        const items = withChroniclePresentationForTest(removal, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, undefined, translate(locale));
         expect(items).toHaveLength(2);
         items.forEach((item, index) => {
           const expected = {
@@ -665,12 +654,7 @@ describe("semantic chronicle localization", () => {
       resolvedEffects.forEach((effect) => {
         effect.visibility = "private_to_side";
       });
-      const hidden = formatChronicleEffectItems(
-        removal,
-        "corp",
-        undefined,
-        translate(locale),
-      );
+      const hidden = withChroniclePresentationForTest(removal, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), "corp", undefined, translate(locale));
       expect(hidden.every((item) => item.visibility === "redacted")).toBe(true);
       expect(JSON.stringify(hidden)).not.toContain("The Shell Traders");
       for (const target of targets)
@@ -707,12 +691,7 @@ describe("semantic chronicle localization", () => {
         fr: "Puzzle : le sous-programme 1 met fin au piratage. Puzzle sera effacé à la fin du tour.",
       }[locale];
       for (const side of ["runner", "corp"] as const) {
-        const [item] = formatChronicleEffectItems(
-          ended,
-          side,
-          undefined,
-          translate(locale),
-        );
+        const [item] = withChroniclePresentationForTest(ended, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, undefined, translate(locale));
         expect(item).toMatchObject({
           title: expected,
           category: "run",
@@ -729,12 +708,7 @@ describe("semantic chronicle localization", () => {
       )[0]!;
       effect.visibility = "private_to_side";
       effect.side = "corp";
-      const hidden = formatChronicleEffectItems(
-        ended,
-        "runner",
-        undefined,
-        translate(locale),
-      );
+      const hidden = withChroniclePresentationForTest(ended, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), "runner", undefined, translate(locale));
       expect(JSON.stringify(hidden)).not.toContain("Puzzle");
       expect(JSON.stringify(hidden)).not.toContain(17);
     },
@@ -755,12 +729,7 @@ describe("semantic chronicle localization", () => {
         en: "Puzzle was trashed at the end of the turn.",
         fr: "Puzzle a été effacé à la fin du tour.",
       }[locale];
-      const items = formatChronicleEffectItems(
-        ended,
-        "runner",
-        presentations,
-        translate(locale),
-      );
+      const items = withChroniclePresentationForTest(ended, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), "runner", presentations, translate(locale));
       expect(items).toHaveLength(2);
       expect(new Set(items.map((item) => item.id)).size).toBe(2);
       for (const item of items)
@@ -773,15 +742,10 @@ describe("semantic chronicle localization", () => {
           cardTitle: "Puzzle",
         });
       expect(
-        formatChronicleEffectItems(ended, "runner", presentations)[0]?.title,
+        withChroniclePresentationForTest(ended, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), "runner", presentations, undefined)[0]?.title,
       ).toBe("Puzzle wurde am Ende des Zuges getrasht.");
       expect(
-        formatChronicleEffectItems(
-          event("end_turn"),
-          "runner",
-          presentations,
-          translate(locale),
-        ),
+        withChroniclePresentationForTest(event("end_turn"), presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), "runner", presentations, translate(locale)),
       ).toEqual([]);
     },
   );
@@ -840,15 +804,10 @@ describe("semantic chronicle localization", () => {
         passedIcePosition: 3,
         serverLabel: "Remote 1",
       });
-      const items = formatChronicleEffectItems(
-        bypass,
-        "corp",
-        {
+      const items = withChroniclePresentationForTest(bypass, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), "corp", {
           306: { title: locale === "fr" ? "Coup de l’intérieur" : "Inside Job", type: "event" },
           473: { title: "Quandary", type: "ice" },
-        },
-        translate(locale),
-      );
+        }, translate(locale));
       expect(items).toHaveLength(1);
       expect(items[0]?.title).toContain("Quandary");
       expect(items[0]?.title).toContain(
@@ -878,12 +837,7 @@ describe("semantic chronicle localization", () => {
           },
         ],
       });
-      const items = formatChronicleEffectItems(
-        paid,
-        "corp",
-        undefined,
-        translate(locale),
-      );
+      const items = withChroniclePresentationForTest(paid, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), "corp", undefined, translate(locale));
       expect(items).toHaveLength(1);
       expect(items[0]?.title).toContain("Misleading Access Menus");
       expect(items[0]?.title).toContain("1");
@@ -1006,18 +960,8 @@ describe("semantic chronicle localization", () => {
       ],
     });
 
-    const corpItems = formatChronicleEffectItems(
-      payout,
-      "corp",
-      undefined,
-      translate("de"),
-    );
-    const runnerItems = formatChronicleEffectItems(
-      payout,
-      "runner",
-      undefined,
-      translate("de"),
-    );
+    const corpItems = withChroniclePresentationForTest(payout, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), "corp", undefined, translate("de"));
+    const runnerItems = withChroniclePresentationForTest(payout, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), "runner", undefined, translate("de"));
 
     expect(corpItems).toHaveLength(1);
     expect(runnerItems).toHaveLength(1);
@@ -1048,18 +992,8 @@ describe("semantic chronicle localization", () => {
       },
     };
 
-    const [de] = formatChronicleEffectItems(
-      runEnd,
-      "corp",
-      presentations,
-      translate("de"),
-    );
-    const [en] = formatChronicleEffectItems(
-      runEnd,
-      "corp",
-      presentations,
-      translate("en"),
-    );
+    const [de] = withChroniclePresentationForTest(runEnd, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), "corp", presentations, translate("de"));
+    const [en] = withChroniclePresentationForTest(runEnd, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), "corp", presentations, translate("en"));
 
     expect(de).toMatchObject({
       title:
@@ -1132,12 +1066,7 @@ describe("semantic chronicle localization", () => {
           cardTitle: "Broker",
         });
         expect(
-          formatChronicleEffectItems(
-            broker,
-            "corp",
-            presentations,
-            translate(locale),
-          ),
+          withChroniclePresentationForTest(broker, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), "corp", presentations, translate(locale)),
         ).toEqual([]);
       }
     },
@@ -1183,12 +1112,7 @@ describe("semantic chronicle localization", () => {
       translate: translate("en"),
       cardPresentationsById: presentations,
     });
-    const effects = formatChronicleEffectItems(
-      contract,
-      "corp",
-      presentations,
-      translate("de"),
-    );
+    const effects = withChroniclePresentationForTest(contract, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), "corp", presentations, translate("de"));
 
     expect(de).toMatchObject({
       title: "Der Runner-Bot: 2 Credits von Short-Term Contract erhalten.",
@@ -1252,24 +1176,9 @@ describe("semantic chronicle localization", () => {
       visibility: "public",
     });
 
-    const [de] = formatChronicleEffectItems(
-      traceResult,
-      "corp",
-      undefined,
-      translate("de"),
-    );
-    const [en] = formatChronicleEffectItems(
-      traceResult,
-      "corp",
-      undefined,
-      translate("en"),
-    );
-    const [fr] = formatChronicleEffectItems(
-      traceResult,
-      "corp",
-      undefined,
-      translate("fr"),
-    );
+    const [de] = withChroniclePresentationForTest(traceResult, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), "corp", undefined, translate("de"));
+    const [en] = withChroniclePresentationForTest(traceResult, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), "corp", undefined, translate("en"));
+    const [fr] = withChroniclePresentationForTest(traceResult, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), "corp", undefined, translate("fr"));
 
     expect(de).toMatchObject({
       id: "1:tag-gain",
@@ -1381,18 +1290,8 @@ describe("semantic chronicle localization", () => {
       ],
     });
 
-    const [item] = formatChronicleEffectItems(
-      payout,
-      "runner",
-      undefined,
-      translate("de"),
-    );
-    const [englishItem] = formatChronicleEffectItems(
-      payout,
-      "runner",
-      undefined,
-      translate("en"),
-    );
+    const [item] = withChroniclePresentationForTest(payout, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), "runner", undefined, translate("de"));
+    const [englishItem] = withChroniclePresentationForTest(payout, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), "runner", undefined, translate("en"));
 
     expect(item).toMatchObject({
       title: "Du: 1 Credit von Streetware Distributor erhalten.",
@@ -1653,12 +1552,7 @@ describe("semantic chronicle localization", () => {
       hiddenZoneBarrier: true,
     });
     const accessItem = formatChronicleEvent(access, "runner", context);
-    const effectItems = formatChronicleEffectItems(
-      access,
-      "runner",
-      presentations,
-      translate("de"),
-    );
+    const effectItems = withChroniclePresentationForTest(access, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), "runner", presentations, translate("de"));
     const damageItem = effectItems.find((item) => item.id.includes(":effect:"));
     const terminalItem = effectItems.find((item) =>
       item.id.includes(":game-end:"),
@@ -1707,18 +1601,8 @@ describe("semantic chronicle localization", () => {
       ],
     });
 
-    const [de] = formatChronicleEffectItems(
-      snowbank,
-      "corp",
-      undefined,
-      translate("de"),
-    );
-    const [en] = formatChronicleEffectItems(
-      snowbank,
-      "corp",
-      undefined,
-      translate("en"),
-    );
+    const [de] = withChroniclePresentationForTest(snowbank, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), "corp", undefined, translate("de"));
+    const [en] = withChroniclePresentationForTest(snowbank, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), "corp", undefined, translate("en"));
 
     expect(de).toMatchObject({
       title: "Der Runner-Bot: 1 Credit bezahlt, um Snowbank (Subroutine 1) zu passieren.",
@@ -1756,24 +1640,9 @@ describe("semantic chronicle localization", () => {
       ],
     });
 
-    const [de] = formatChronicleEffectItems(
-      creditBlocks,
-      "corp",
-      undefined,
-      translate("de"),
-    );
-    const [en] = formatChronicleEffectItems(
-      creditBlocks,
-      "corp",
-      undefined,
-      translate("en"),
-    );
-    const [fr] = formatChronicleEffectItems(
-      creditBlocks,
-      "corp",
-      undefined,
-      translate("fr"),
-    );
+    const [de] = withChroniclePresentationForTest(creditBlocks, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), "corp", undefined, translate("de"));
+    const [en] = withChroniclePresentationForTest(creditBlocks, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), "corp", undefined, translate("en"));
+    const [fr] = withChroniclePresentationForTest(creditBlocks, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), "corp", undefined, translate("fr"));
 
     expect(de).toMatchObject({
       title: "Credit Blocks: Subroutine 1 beendet den Run.",
@@ -2014,12 +1883,7 @@ describe("semantic chronicle localization", () => {
         expect(formatChronicleEvent(access, viewer, context)).toMatchObject(
           expectedCard,
         );
-        const effects = formatChronicleEffectItems(
-          access,
-          viewer,
-          context.cardPresentationsById,
-          t,
-        );
+        const effects = withChroniclePresentationForTest(access, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), viewer, context.cardPresentationsById, t);
         expect(effects).toHaveLength(1);
         const damage = effects[0]!;
         expect(damage).toMatchObject({
@@ -2039,12 +1903,7 @@ describe("semantic chronicle localization", () => {
         expect(
           formatChronicleEvent(mismatchedAccess, viewer, context),
         ).toMatchObject(expectedCard);
-        const hidden = formatChronicleEffectItems(
-          mismatchedAccess,
-          viewer,
-          context.cardPresentationsById,
-          t,
-        );
+        const hidden = withChroniclePresentationForTest(mismatchedAccess, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), viewer, context.cardPresentationsById, t);
         expect(hidden).toHaveLength(1);
         expect(hidden[0]!.visibility).toBe("redacted");
         expect(hidden[0]!.cardDefinitionId).toBeUndefined();
@@ -2070,12 +1929,7 @@ describe("semantic chronicle localization", () => {
     });
 
     for (const locale of ["de", "en", "fr"] as const) {
-      const [item] = formatChronicleEffectItems(
-        hidden,
-        "runner",
-        undefined,
-        translate(locale),
-      );
+      const [item] = withChroniclePresentationForTest(hidden, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), "runner", undefined, translate(locale));
       expect(item?.visibility).toBe("redacted");
       expect(JSON.stringify(item)).not.toContain("Secret Card");
       expect(JSON.stringify(item)).not.toContain(11025);

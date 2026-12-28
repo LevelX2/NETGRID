@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../tests/fixtures/chronicle-presentation";
 import { createTranslator } from "use-intl/core";
 import { expect, it } from "vitest";
 import { getPlayerView } from "@netgrid/engine";
@@ -77,7 +78,7 @@ it.each(["de", "en", "fr"] as const)(
         normalMaintenanceWearAccepted: true,
         normalMaintenanceRunSourceDefinitionId: 694,
       });
-      expect(shouldSuppressChronicleEventItem(event)).toBe(false);
+      expect(withChroniclePresentationForTest(event, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
       const title = formatChronicleEvent(event, side, context).title;
       expect(title).toContain(
         translate("details.normalMaintenanceWearPaid", {

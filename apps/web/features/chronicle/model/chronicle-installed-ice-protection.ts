@@ -2,6 +2,7 @@ import type { PublicGameEvent } from "@netgrid/shared";
 import { publicCardTitle } from "../../cards/public-card-presentation";
 import { cardDefinitionIdValue } from "../../cards/card-definition-id";
 import { chronicleServerLabel } from "./chronicle-public-location";
+import { revealedCardTitles } from "./detail-payload";
 import type { ChronicleContext, ChronicleTranslate } from "./types";
 
 export function installedIceProtectionChronicle(
@@ -26,12 +27,9 @@ export function installedIceProtectionChronicle(
         credits: p.installedArchivesRecoveryCredits,
       });
     if (typeof p.archivesRevealDefinitionIds === "string") {
-      const target = title(Number(p.archivesRevealDefinitionIds));
-      if (target)
-        return t("details.installedArchivesRecoveryResolved", {
-          source,
-          target,
-        });
+      const targets = revealedCardTitles(p.archivesRevealDefinitionIds, p.archivesRevealTitles, title);
+      if (targets.length !== 1) throw Error("installed_archives_recovery_chronicle_target_unbound");
+      return t("details.installedArchivesRecoveryResolved", { source, target: targets[0]! });
     }
   }
   if (typeof p.iceTrashAttemptResult !== "string") return;

@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../tests/fixtures/chronicle-presentation";
 import { createGameAfterSetup, getPlayerView } from "@netgrid/engine";
 import { createTranslator } from "use-intl/core";
 import { expect, it } from "vitest";
@@ -44,7 +45,7 @@ it.each(["de", "en", "fr"] as const)("presents the real %s hardware reveal choic
     for (const side of ["runner", "corp"] as const) {
       const row = getPlayerView(final, side).publicEvents.at(-1)!;
       const item = formatChronicleEvent(row, side, { translate: t, cardPresentationsById: cards });
-      const lines = formatChronicleEffectItems(row, side, cards, t);
+      const lines = withChroniclePresentationForTest(row, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, cards, t);
       const rendered = JSON.stringify({ item, lines });
       expect(rendered).toContain(t(`details.${key}`, { source, target: targetTitle }));
       if (option === "decline") expect(rendered).not.toContain(targetTitle);

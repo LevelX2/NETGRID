@@ -6,6 +6,7 @@ import {
   cardDefinitionIdsFromCsv,
 } from "../../../cards/card-definition-id";
 import { chronicleServerLabel } from "../chronicle-public-location";
+import { revealedCardTitles, quantity } from "../detail-payload";
 import {
   isDataFortReclamationInstallPayload,
   isDataFortReclamationRezPayload,
@@ -316,17 +317,15 @@ export function corpHiddenZoneMovementDetail(
   if (
     hidden === "v1922_corp_archives_to_hq" &&
     n("archivesRevealCount") !== undefined
-  )
-    return say(
-      "reclamation",
-      { count: n("archivesRevealCount")! },
-      detail("revealed", {
-        cards:
-          titles("archivesRevealDefinitionIds").join(", ") ||
-          s("archivesRevealTitles") ||
-          "",
-      }),
-    );
+  ) {
+    const count = n("archivesRevealCount");
+    const cards = revealedCardTitles(facts.p.archivesRevealDefinitionIds,
+      facts.p.archivesRevealTitles, facts.name);
+    if (!quantity(count) || count !== cards.length)
+      throw Error("chronicle_archives_reveal_count_unbound");
+    return say("reclamation", { count },
+      cards.length ? detail("revealed", { cards: cards.join(", ") }) : undefined);
+  }
 }
 
 export function hqRetentionDetail(
@@ -341,7 +340,7 @@ export function hqRetentionDetail(
         n("retainedCount") === undefined
           ? known(undefined)
           : n("retainedCount")! * 2,
-    });
+    }, undefined, "hidden");
 }
 
 export function fortReclamationDetail(
@@ -472,6 +471,11 @@ export function programInstallationMemoryDetail(
       if (!reason || !Object.hasOwn(reasons, reason))
         throw Error("chronicle_program_install_blocked_reason_invalid");
       description = detail(reasons[reason as keyof typeof reasons]);
+    }
+    if (s("publicRevealKind") === "reveal") {
+      const program = name(d("publicRevealDefinitionId", "installedProgramDefinitionId", "cardDefinitionId")) ??
+        s("publicRevealTitle", "title") ?? target;
+      description = [detail("programStackReveal", { program }), description].filter(Boolean).join(" ");
     }
     return say(
       deferred

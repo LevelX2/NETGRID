@@ -70,6 +70,8 @@ function exposeEvent(payload: Record<string, unknown> = {}): PublicGameEvent {
       hiddenZoneAction: "expose_installed_card_review",
       publicRevealKind: "expose",
       exposedServerLabel: "HQ",
+      exposedArea: "ice",
+      exposedIndex: 0,
       ...payload,
     },
   };
@@ -135,15 +137,10 @@ describe("chronicle card references", () => {
   );
 
   it("does not infer target identities from names or the catalog", () => {
-    const { triggers } = render(
-      exposeEvent({
-        cardDefinitionId: undefined,
-        publicRevealDefinitionId: undefined,
-      }),
-    );
-    expect(triggers.map((trigger) => trigger.title)).toEqual([
-      "Lichtbogenlampe",
-    ]);
+    expect(() => render(exposeEvent({
+      cardDefinitionId: undefined,
+      publicRevealDefinitionId: undefined,
+    }))).toThrow("chronicle_exposed_card_unbound");
   });
 
   it("does not turn redacted identities into card links", () => {

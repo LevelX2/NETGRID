@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../../tests/fixtures/chronicle-presentation";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
@@ -346,12 +347,7 @@ it.each(cases)("binds the encounter tax to the Runner after %s", (mode) => {
           ),
         );
       const taxItem = (e: PublicGameEvent) =>
-        formatChronicleEffectItems(
-          e,
-          side,
-          cardPresentationsById,
-          translate,
-        ).find((i) => i.encounterTaxStatus)!;
+        withChroniclePresentationForTest(e, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, cardPresentationsById, translate).find((i) => i.encounterTaxStatus)!;
       const cues = (
         e: PublicGameEvent,
         includeOwnActions = true,
@@ -558,10 +554,10 @@ it.each(cases)("binds the encounter tax to the Runner after %s", (mode) => {
       }
       if (locale === "de" && mode === "root" && side === "runner") {
         expect(() =>
-          formatChronicleEffectItems(paid, side, {}, translate),
+          withChroniclePresentationForTest(paid, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, {}, translate),
         ).toThrow("chronicle_encounter_tax_card_missing");
         expect(
-          formatChronicleEffectItems(paid, side, cardPresentationsById)[0]!
+          withChroniclePresentationForTest(paid, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, cardPresentationsById, undefined)[0]!
             .title,
         ).toBe(item.title);
       }

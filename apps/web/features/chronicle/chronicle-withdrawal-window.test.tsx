@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../../tests/fixtures/chronicle-presentation";
 import { getPlayerView } from "@netgrid/engine";
 import type { PublicGameEvent } from "@netgrid/shared";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -155,7 +156,7 @@ it.each([false, true])("splits the native opening from the Runner's turn end (di
     }
     const items = (event: PublicGameEvent) => [
       formatChronicleEvent(event, side, { cardPresentationsById: cards }),
-      ...formatChronicleEffectItems(event, side, cards),
+      ...withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, cards, undefined),
     ];
     expect(items(opening).map(item => item.actor)).toEqual(["runner", "corp"]);
     expect(items(result)).toHaveLength(1);

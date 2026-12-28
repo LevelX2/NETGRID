@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../../tests/fixtures/chronicle-presentation";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import {
   createGameAfterSetup,
@@ -144,12 +145,7 @@ describe.each([1, 2])("Panzer Run with %i cards left in the Stack", (count) => {
           cardPresentationsById[PANZER_RUN_ID]!.title,
         );
         expect(
-          formatChronicleEffectItems(
-            presentedPlay,
-            side,
-            undefined,
-            translate,
-          ).some(
+          withChroniclePresentationForTest(presentedPlay, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, undefined, translate).some(
             (effect) =>
               effect.title.includes(drawText) ||
               effect.title.includes(plannedDrawText),

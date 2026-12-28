@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../tests/fixtures/chronicle-presentation";
 import { createTranslator } from "use-intl/core";
 import { expect, it } from "vitest";
 import { listPublicCardViews } from "@netgrid/cards/server";
@@ -64,7 +65,7 @@ it.each(["de", "en", "fr"] as const)(
         });
         for (const viewer of ["runner", "corp"] as const) {
           const event = toPublicEventForSide(f.state.eventLog.at(-1)!, viewer);
-          expect(shouldSuppressChronicleEventItem(event)).toBe(false);
+          expect(withChroniclePresentationForTest(event, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
           const snapshot = translate("details.encounterInstalledCardSnapshot", {
             source: titles[1026]!.title,
             count,
@@ -84,7 +85,7 @@ it.each(["de", "en", "fr"] as const)(
             const broken = toPublicEventForSide(s.eventLog.at(-1)!, viewer);
             expect(broken.publicPayload.subroutineIndex).toBe(i);
             expect(s.run?.brokenSubroutineIndexes).toContain(i);
-            expect(shouldSuppressChronicleEventItem(broken)).toBe(false);
+            expect(withChroniclePresentationForTest(broken, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
             const shown = formatChronicleEvent(broken, viewer, context).title;
             expect(shown).toContain(titles[1026]!.title);
             expect(shown).toContain(titles[266]!.title);
@@ -94,7 +95,7 @@ it.each(["de", "en", "fr"] as const)(
           expect(s.run?.phase).toBe("movement");
           expect(s.run?.encounterInstalledCardSnapshot).toBeUndefined();
           const passed = toPublicEventForSide(s.eventLog.at(-1)!, viewer);
-          expect(shouldSuppressChronicleEventItem(passed)).toBe(false);
+          expect(withChroniclePresentationForTest(passed, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
           expect(formatChronicleEvent(passed, viewer, context).title).toContain(
             titles[1026]!.title,
           );
@@ -111,12 +112,7 @@ it.each(["de", "en", "fr"] as const)(
             );
             const shown = [
               formatChronicleEvent(ended, viewer, context).title,
-              ...formatChronicleEffectItems(
-                ended,
-                viewer,
-                titles,
-                translate,
-              ).map((i) => i.title),
+              ...withChroniclePresentationForTest(ended, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), viewer, titles, translate).map((i) => i.title),
             ].join(" ");
             expect(shown).toContain(titles[1026]!.title);
             expect(shown).not.toMatch(

@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../../tests/fixtures/chronicle-presentation";
 import { toPublicEventForSide, validateGameState } from "@netgrid/engine";
 import { createTranslator } from "use-intl/core";
 import { describe, expect, it } from "vitest";
@@ -59,16 +60,10 @@ describe("ordinary Sibyl payment in the chronicle", () => {
             endedRun: branch === "decline",
           });
           const context = { translate, cardPresentationsById: presentations };
-          const primary = shouldSuppressChronicleEventItem(event)
+          const primary = withChroniclePresentationForTest(event, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))
             ? []
             : [formatChronicleEvent(event, side, context)];
-          const effects = formatChronicleEffectItems(
-            event,
-            side,
-            presentations,
-            translate,
-            context,
-          );
+          const effects = withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, presentations, translate, context);
           const titles = [...primary, ...effects]
             .map((item) => item.title)
             .join("\n");

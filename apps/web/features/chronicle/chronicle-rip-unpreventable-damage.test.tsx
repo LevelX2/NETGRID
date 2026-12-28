@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../../tests/fixtures/chronicle-presentation";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import {
   createGameAfterSetup,
@@ -149,12 +150,7 @@ describe("RIP unpreventable damage chronicle", () => {
           for (const { event, effect } of effects) {
             expect(effect.preventable).toBe(false);
             expect(effect.cardsTrashed).toBe(1);
-            const item = formatChronicleEffectItems(
-              event,
-              side,
-              cards,
-              translate,
-            ).find(
+            const item = withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, cards, translate).find(
               (entry) =>
                 entry.id === `${event.eventId}:effect:${effect.effectId}`,
             );

@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../tests/fixtures/chronicle-presentation";
 import { getLegalActions, getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createTranslator } from "use-intl/core";
@@ -214,7 +215,7 @@ it.each(["de", "en", "fr"] as const)(
           ...end,
           publicPayload: { ...end.publicPayload, resolvedEffects: [repair, other] },
         };
-        const separate = formatChronicleEffectItems(concurrent, side, presentations, translate);
+        const separate = withChroniclePresentationForTest(concurrent, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, presentations, translate);
         expect(separate).toHaveLength(1);
         expect(separate[0]!.title).toContain(presentations[sourceDefinitionId].title);
       }

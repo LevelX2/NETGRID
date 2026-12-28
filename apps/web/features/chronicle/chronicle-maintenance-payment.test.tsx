@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../../tests/fixtures/chronicle-presentation";
 import { testCardTitle } from "../../../../tests/fixtures/card-title";
 import { getPlayerView, hashState, replayEvents } from "@netgrid/engine";
 import { expect, it } from "vitest";
@@ -84,12 +85,7 @@ it.each([
           });
           if (locale === "de")
             expect(formatChronicleEvent(event, side, { cardPresentationsById: cards })).toEqual(item);
-          const effects = formatChronicleEffectItems(
-            event,
-            side,
-            cards,
-            translate,
-          );
+          const effects = withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, cards, translate);
           expect(effects).toHaveLength(0);
           if (reserve) {
             expect(
@@ -210,12 +206,7 @@ it("binds only the indicated debit even when a second effect has the same amount
       throw e;
     },
   }) as unknown as ChronicleTranslate;
-  const items = formatChronicleEffectItems(
-    synthetic,
-    "runner",
-    cards,
-    translate,
-  );
+  const items = withChroniclePresentationForTest(synthetic, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), "runner", cards, translate);
   expect(items).toHaveLength(1);
   expect(items[0]!.title).toContain("0 remaining");
   const deItem = formatChronicleEvent(event, "runner", {
@@ -271,5 +262,5 @@ it("binds a reserve debit by identity after filtering out an earlier effect", ()
     formatChronicleEvent(filtered, "runner", { cardPresentationsById: cards })
       .title,
   ).toContain("1 Entwicklungsmarker");
-  expect(formatChronicleEffectItems(filtered, "runner", cards)).toHaveLength(0);
+  expect(withChroniclePresentationForTest(filtered, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), "runner", cards, undefined)).toHaveLength(0);
 });

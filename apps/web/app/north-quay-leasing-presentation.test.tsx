@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../tests/fixtures/chronicle-presentation";
 import { accessibleCreditText } from "../test-utils/markup";
 import { getPlayerView, buildMatchPlayerOffer } from "@netgrid/engine";
 import { createTranslator } from "use-intl/core";
@@ -69,13 +70,7 @@ it.each(["de", "en", "fr"] as const)(
           expect(event.publicPayload.resolvedEffects?.filter(effect =>
             effect.kind === "take_hosted_credits" && effect.sourceDefinitionId === LEASING,
           )).toMatchObject([{side: "corp", amount, remainingCounters: state === first ? 6 : 0}]);
-          const income = formatChronicleEffectItems(
-            event,
-            side,
-            cards,
-            translate,
-            { turnSide: "corp", omitTurnActorPrefix: true },
-          ).filter(
+          const income = withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, cards, translate, { turnSide: "corp", omitTurnActorPrefix: true }).filter(
             (item) =>
               item.cardDefinitionId === LEASING && item.category === "economy",
           );

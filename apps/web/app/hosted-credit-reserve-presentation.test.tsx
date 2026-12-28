@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../tests/fixtures/chronicle-presentation";
 import { markupText } from "../test-utils/markup";
 import { getPlayerView, buildMatchPlayerOffer } from "@netgrid/engine";
 import { createTranslator } from "use-intl/core";
@@ -85,7 +86,7 @@ it.each(["de", "en", "fr"] as const)(
         ...[0, 1, 2].map((n) => withdraw(pending, n)),
       ]) {
         const event = getPlayerView(state, side).publicEvents.at(-1)!;
-        expect(shouldSuppressChronicleEventItem(event)).toBe(false);
+        expect(withChroniclePresentationForTest(event, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
         const primary = formatChronicleEvent(event, side, {
           translate,
           cardPresentationsById: cards,
@@ -99,7 +100,7 @@ it.each(["de", "en", "fr"] as const)(
               subject: translate(side === "runner" ? "actor.you" : "actor.runner"),
             }),
           );
-          const openings = formatChronicleEffectItems(event, side, cards, translate)
+          const openings = withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, cards, translate)
             .filter((entry) => entry.turnStartSide === "corp" && entry.cardDefinitionId === 1016);
           expect(openings).toHaveLength(1);
           item = openings[0]!;

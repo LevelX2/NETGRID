@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../../tests/fixtures/chronicle-presentation";
 import {
   accessibleCreditText,
   markupElementTexts,
@@ -120,12 +121,7 @@ it.each(["de", "en", "fr"] as const)(
             }))
             .sort((a, b) => a.id.localeCompare(b.id)),
         );
-        const effects = formatChronicleEffectItems(
-          events[0]!,
-          side,
-          presentations,
-          translate,
-        ).filter((item) => item.cardDefinitionId === cycles.CARD);
+        const effects = withChroniclePresentationForTest(events[0]!, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, presentations, translate).filter((item) => item.cardDefinitionId === cycles.CARD);
         expect(effects).toHaveLength(blocked ? 2 : 3);
         for (const server of f.servers.slice(blocked ? 1 : 0)) {
           const label = state.corp.servers.find(
@@ -268,15 +264,10 @@ it("does not combine income across a payment, an event gap, another source, priv
   });
   const entry = (event: PublicGameEvent) => ({
     event,
-    item: formatChronicleEffectItems(
-      event,
-      "corp",
-      {
+    item: withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), "corp", {
         [cycles.CARD]: { title: "Rechenzeit" },
         637: { title: "Andere Quelle" },
-      },
-      translate,
-    )[0]!,
+      }, translate)[0]!,
     groupKind: "corp",
     turn: { key: "turn:corp:3" },
   });

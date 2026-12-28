@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../tests/fixtures/chronicle-presentation";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -93,12 +94,7 @@ it.each(
             translate,
             cardPresentationsById: presentations,
           }).title,
-          ...formatChronicleEffectItems(
-            event,
-            side,
-            presentations,
-            translate,
-          ).map((i) => i.title),
+          ...withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, presentations, translate).map((i) => i.title),
         ].join(" ");
         expect(title).toContain(presentations[1046]!.title);
         if (amount > 0)

@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../tests/fixtures/chronicle-presentation";
 import { accessibleCreditText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView } from "@netgrid/engine";
@@ -79,13 +80,7 @@ it.each(["de", "en", "fr"] as const)(
       ).toEqual(lenaSources.map(() => 0));
       for (const side of ["corp", "runner"] as const) {
         const event = getPlayerView(state, side).publicEvents.at(-1)!;
-        const effects = formatChronicleEffectItems(
-          event,
-          side,
-          presentations,
-          translate,
-          { turnSide: "runner", omitTurnActorPrefix: true },
-        ).filter((item) => item.cardDefinitionId === CARD);
+        const effects = withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, presentations, translate, { turnSide: "runner", omitTurnActorPrefix: true }).filter((item) => item.cardDefinitionId === CARD);
         expect(effects).toHaveLength(expectedLenaIncome);
         const payouts =
           event.publicPayload.resolvedEffects?.filter(
@@ -122,16 +117,10 @@ it.each(["de", "en", "fr"] as const)(
         const events = getPlayerView(state, side).publicEvents;
         const opened =
           mode === "ordered"
-            ? formatChronicleEffectItems(
-                getPlayerView(ordering, side).publicEvents.at(-1)!,
-                side,
-                presentations,
-                translate,
-                {
+            ? withChroniclePresentationForTest(getPlayerView(ordering, side).publicEvents.at(-1)!, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, presentations, translate, {
                   turnSide: "corp",
                   omitTurnActorPrefix: true,
-                },
-              ).find((item) => item.id.endsWith(":turn-start-order"))
+                }).find((item) => item.id.endsWith(":turn-start-order"))
             : undefined;
         if (mode === "ordered") {
           expect(opened).toBeDefined();

@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../../tests/fixtures/chronicle-presentation";
 import { accessibleCreditText } from "../../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import {
@@ -122,12 +123,7 @@ describe("RIP runner income chronicle", () => {
               throw error;
             },
           }) as unknown as ChronicleTranslate;
-          const effects = formatChronicleEffectItems(
-            event,
-            side,
-            cards,
-            translate,
-          );
+          const effects = withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, cards, translate);
           const result = translate("details.compactGain", { amount });
           const item = formatChronicleEvent(event, side, {
             cardPresentationsById: cards,

@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../tests/fixtures/chronicle-presentation";
 import { publicInstallationOf } from "../../../packages/engine/src/game/state/public-installation";
 import { markupText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
@@ -63,7 +64,7 @@ it.each(["de", "en", "fr"] as const)(
         );
         const effects = events
           .flatMap((e) =>
-            formatChronicleEffectItems(e, side, presentations, translate),
+            withChroniclePresentationForTest(e, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, presentations, translate),
           )
           .filter((item) => item.cardDefinitionId === 713);
         expect(effects).toHaveLength(after === ended ? 2 : 1);

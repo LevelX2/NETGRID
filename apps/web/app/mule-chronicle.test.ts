@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../tests/fixtures/chronicle-presentation";
 import { createTranslator } from "use-intl/core";
 import { expect, it } from "vitest";
 import { listPublicCardViews } from "@netgrid/cards/server";
@@ -49,7 +50,7 @@ it.each(["de", "en", "fr"] as const)(
     const f = fixture();
     for (const viewer of ["runner", "corp"] as const) {
       const event = toPublicEventForSide(f.state.eventLog.at(-1)!, viewer);
-      expect(shouldSuppressChronicleEventItem(event)).toBe(false);
+      expect(withChroniclePresentationForTest(event, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
       const source = titles[691]!.title;
       const rez = translate("event.cardRezzed", {
         subject: translate(viewer === "corp" ? "actor.you" : "actor.corp"),
@@ -62,7 +63,7 @@ it.each(["de", "en", "fr"] as const)(
       for (const option of ["use", "decline"]) {
         const s = choose(f.state, option);
         const event = toPublicEventForSide(s.eventLog.at(-1)!, viewer);
-        expect(shouldSuppressChronicleEventItem(event)).toBe(false);
+        expect(withChroniclePresentationForTest(event, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
         expect(formatChronicleEvent(event, viewer, context).title).toBe(
           translate(
             option === "use"
@@ -79,12 +80,7 @@ it.each(["de", "en", "fr"] as const)(
       let s = choose(f.state, "use");
       s = apply(s, offer(s, "runner", "continue_run"));
       const opened = toPublicEventForSide(s.eventLog.at(-1)!, viewer);
-      const openedItems = formatChronicleEffectItems(
-        opened,
-        viewer,
-        titles,
-        translate,
-      );
+      const openedItems = withChroniclePresentationForTest(opened, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), viewer, titles, translate);
       expect(
         openedItems.some((i) => i.title.includes(titles[691]!.title)),
       ).toBe(true);
@@ -94,12 +90,7 @@ it.each(["de", "en", "fr"] as const)(
         s.pendingChoice!.options.find((o) => o.value === target)!.id,
       );
       const result = toPublicEventForSide(s.eventLog.at(-1)!, viewer);
-      const items = formatChronicleEffectItems(
-        result,
-        viewer,
-        titles,
-        translate,
-      );
+      const items = withChroniclePresentationForTest(result, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), viewer, titles, translate);
       expect(
         items.some(
           (i) =>
@@ -114,12 +105,7 @@ it.each(["de", "en", "fr"] as const)(
       s.runner.credits = 1;
       s = apply(s, offer(s, "runner", "continue_run"));
       const event = toPublicEventForSide(s.eventLog.at(-1)!, viewer);
-      const effects = formatChronicleEffectItems(
-        event,
-        viewer,
-        titles,
-        translate,
-      );
+      const effects = withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), viewer, titles, translate);
       expect(s.runner.credits).toBe(0);
       expect(s.run).toBeUndefined();
       expect(s.runner.rig.programs).toHaveLength(0);
@@ -176,10 +162,10 @@ it.each(["de", "en", "fr"] as const)(
         viewer,
       );
       const rendered = [
-        ...(!shouldSuppressChronicleEventItem(event)
+        ...(!withChroniclePresentationForTest(event, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))
           ? [formatChronicleEvent(event, viewer, context)]
           : []),
-        ...formatChronicleEffectItems(event, viewer, titles, translate),
+        ...withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), viewer, titles, translate),
       ];
       expect(rendered.some(i => i.title.includes(titles[266]!.title))).toBe(true);
       expect(rendered.map((i) => i.title).join(" ")).not.toMatch(
@@ -222,7 +208,7 @@ it.each(["de", "en", "fr"] as const)(
         temporary.state.eventLog.at(-1)!,
         viewer,
       );
-      expect(shouldSuppressChronicleEventItem(event)).toBe(false);
+      expect(withChroniclePresentationForTest(event, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
       expect(formatChronicleEvent(event, viewer, context).title).toBe(
         translate("details.encounterAugmentationOpened", {
           source: titles[691]!.title,

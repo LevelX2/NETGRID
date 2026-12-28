@@ -202,7 +202,11 @@ export function diceChoiceDetail(
         aside: known(n("randomDiceSplitSetAsideDice")),
       },
       [
-        rolls ? detail("diceRolls", { rolls }) : "",
+        rolls ? detail("diceQueuedRolls", {
+          rolls, rolled: known(n("randomDiceLoopRolledDice")),
+          queued: known(n("randomDiceLoopQueuedBeforeRolls")),
+        }) : "",
+        b("randomDiceSplitChoiceOpened") === true ? detail("diceChoiceOpened") : "",
         complete === true
           ? detail("diceComplete")
           : remaining !== undefined

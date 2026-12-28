@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../tests/fixtures/chronicle-presentation";
 import { resource } from "../../../tests/chrysalid-matrix/headmaster/fixture";
 import { publicChronicleCardDefinitionIds } from "../features/chronicle/chronicle-public-card-ids";
 import { publicInstallationOf } from "../../../packages/engine/src/game/state/public-installation";
@@ -190,7 +191,7 @@ it.each(["de", "en", "fr"] as const)(
             );
           }
           const items = [
-            ...(!shouldSuppressChronicleEventItem(event)
+            ...(!withChroniclePresentationForTest(event, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))
               ? [
                   formatChronicleEvent(event, side, {
                     translate,
@@ -198,7 +199,7 @@ it.each(["de", "en", "fr"] as const)(
                   }),
                 ]
               : []),
-            ...formatChronicleEffectItems(event, side, titles, translate),
+            ...withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, titles, translate),
           ];
           expect(items.map((i) => i.title)).toContain(expected);
           const html = renderToStaticMarkup(
@@ -226,7 +227,7 @@ it.each(["de", "en", "fr"] as const)(
         }
         const endedEvent = getPlayerView(ended, side).publicEvents.at(-1)!;
         expect(
-          formatChronicleEffectItems(endedEvent, side, titles, translate)
+          withChroniclePresentationForTest(endedEvent, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, titles, translate)
             .map((i) => i.title)
             .join(" "),
         ).toContain(titles[1027]!.title);
@@ -246,7 +247,7 @@ it("keeps the breaker loss when the counter result replaces the choice row", () 
   assertReplay(state, used);
   for (const side of ["corp", "runner"] as const) {
     const event = getPlayerView(used, side).publicEvents.at(-1)!;
-    expect(shouldSuppressChronicleEventItem(event)).toBe(true);
+    expect(withChroniclePresentationForTest(event, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(true);
     expect(event.publicPayload.resolvedEffects?.map(e => e.reason)).toEqual(expect.arrayContaining([
       "installed_breaker_counter_result", "negative_installed_breaker_trashed",
     ]));
@@ -277,7 +278,7 @@ it("keeps the breaker loss when the counter result replaces the choice row", () 
         expect(text.indexOf(trash), text).toBeLessThan(text.indexOf(marker));
         expect(text).not.toMatch(/aufgefrischt|refreshed|renouvelés/iu);
       }
-      const items = formatChronicleEffectItems(event, side, cards, t);
+      const items = withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, cards, t);
       const titles = items.map(i => i.title);
       expect(titles).toEqual(expect.arrayContaining([marker, trash]));
       expect(titles.indexOf(marker)).toBeLessThan(titles.indexOf(trash));

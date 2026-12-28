@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../../tests/fixtures/chronicle-presentation";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { add, choose, play, taxedFixture } from "../../../../tests/maintenance-window/look-what-turned-up/fixture";
 import { fixture as mandate } from "../../../../tests/maintenance-window/emergency-mandate/fixture";
@@ -422,16 +423,16 @@ it("distinguishes a concrete public choice from a generic acknowledgement regard
     stateVersionAfter: 5,
     publicPayload: { actor: "corp", actionType: "resolve_choice" },
   };
-  expect(shouldSuppressChronicleEventItem(choice)).toBe(true);
+  expect(withChroniclePresentationForTest(choice, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(true);
   expect(
-    shouldSuppressChronicleEventItem({
+    withChroniclePresentationForTest({
       ...choice,
       publicPayload: {
         ...choice.publicPayload,
         strategicPlanningGroupChoiceResolved: true,
         drawReplacementSourceTitle: "eine Entscheidung beantwortet",
       },
-    }),
+    }, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome)),
   ).toBe(false);
 });
 

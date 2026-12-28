@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../../tests/fixtures/chronicle-presentation";
 import type { PublicGameEvent, Side } from "@netgrid/shared";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createTranslator } from "use-intl/core";
@@ -65,12 +66,7 @@ function items(
   )[entry.eventId]!;
   return [
     formatChronicleEvent(entry, viewer, { ...context, translate }),
-    ...formatChronicleEffectItems(
-      entry,
-      viewer,
-      context.cardPresentationsById,
-      translate,
-    ),
+    ...withChroniclePresentationForTest(entry, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), viewer, context.cardPresentationsById, translate),
   ];
 }
 

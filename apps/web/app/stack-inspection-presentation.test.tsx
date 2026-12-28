@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../tests/fixtures/chronicle-presentation";
 import { accessibleCreditText } from "../test-utils/markup";
 import { presentation } from "../test-utils/chronicle-run-start";
 import {
@@ -395,12 +396,7 @@ it.each(
       const effect = event.publicPayload.resolvedEffects!.find(
         (e) => e.kind === "look_top_stack_take_matching",
       )!;
-      const item = formatChronicleEffectItems(
-        event,
-        side,
-        presentations,
-        translate,
-      ).find((i) => i.id === `${event.eventId}:effect:${effect.effectId}`)!;
+      const item = withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, presentations, translate).find((i) => i.id === `${event.eventId}:effect:${effect.effectId}`)!;
       expect(item.title).toBe(
         translate("details.stackInspectionOpened", {
           subject: translate(side === "runner" ? "actor.you" : "actor.runner"),
@@ -428,10 +424,7 @@ it.each(
           </IntlProvider>,
         ),
       );
-      const grouped = formatChronicleEffectItems(
-        event, side, presentations, translate,
-        { omitTurnActorPrefix: true },
-      ).find((entry) => entry.id === item.id)!;
+      const grouped = withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, presentations, translate, { omitTurnActorPrefix: true }).find((entry) => entry.id === item.id)!;
       expect(grouped.title).toContain(presentations[1236]!.title);
       expect(grouped.title).toContain(String(inspected));
       expect(html).toContain(grouped.title);

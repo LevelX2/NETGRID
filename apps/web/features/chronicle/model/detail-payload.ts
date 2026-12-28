@@ -1,4 +1,4 @@
-import { cardDefinitionIdValue } from "../../cards/card-definition-id";
+import { cardDefinitionIdValue, cardDefinitionIdsFromCsv } from "../../cards/card-definition-id";
 import type { CardDefinitionId } from "@netgrid/shared";
 
 export function quantity(n: unknown): n is number {
@@ -53,10 +53,33 @@ export function boolean(
   return typeof value === "boolean" ? value : undefined;
 }
 
+/** A partially loaded translation catalog must preserve the published reveal list. */
+export function revealedCardTitles(
+  definitionIds: unknown, publishedTitles: unknown,
+  name: (id: CardDefinitionId) => string | undefined,
+): string[] {
+  const single = cardDefinitionIdValue(definitionIds);
+  const ids = single !== undefined ? [single]
+    : Array.isArray(definitionIds) && definitionIds.every(id => cardDefinitionIdValue(id) !== undefined)
+      ? definitionIds as CardDefinitionId[] : cardDefinitionIdsFromCsv(definitionIds);
+  if (definitionIds !== undefined && definitionIds !== "" &&
+      !(Array.isArray(definitionIds) && definitionIds.length === 0) && !ids.length)
+    throw Error("chronicle_revealed_card_ids_invalid");
+  const published = publicTitles(publishedTitles);
+  if (!ids.length) return published;
+  if (published.length && published.length !== ids.length)
+    throw Error("chronicle_revealed_card_titles_unbound");
+  return ids.map((id, i) => {
+    const title = name(id) ?? published[i];
+    if (!title) throw Error("chronicle_revealed_card_title_missing");
+    return title;
+  });
+}
+
 export function publicTitles(value: unknown): string[] {
   return Array.isArray(value)
     ? value.filter((v): v is string => typeof v === "string")
     : typeof value === "string"
-      ? value.split("||").filter(Boolean)
+      ? value.split("|").filter(Boolean)
       : [];
 }

@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../tests/fixtures/chronicle-presentation";
 import { accessibleCreditText } from "../test-utils/markup";
 import { presentation } from "../test-utils/chronicle-run-start";
 import { projectEngineEventToPublicEvent } from "../../server/src/event-projection";
@@ -119,7 +120,7 @@ it.each(["de", "en", "fr"] as const)(
           cardPresentationsById: presentations,
           translate,
         }),
-        ...formatChronicleEffectItems(event, viewer, presentations, translate),
+        ...withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), viewer, presentations, translate),
       ].filter((item) => item.title.includes(title));
       expect(prompts).toHaveLength(1);
       expect(prompts[0]!.title).toContain(`${title} (${locale === "fr" ? "QG" : "HQ"})`);
@@ -156,9 +157,9 @@ it.each(["de", "en", "fr"] as const)(
           scenario.discard ? "resolve_choice" : "end_turn",
         );
         const previousSide = scenario.side === "corp" ? "runner" as const : "corp" as const;
-        const effects = formatChronicleEffectItems(opening, viewer, presentations, translate);
+        const effects = withChroniclePresentationForTest(opening, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), viewer, presentations, translate);
         if (locale === "de")
-          expect(formatChronicleEffectItems(opening, viewer, presentations)).toEqual(effects);
+          expect(withChroniclePresentationForTest(opening, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), viewer, presentations, undefined)).toEqual(effects);
         const prompts = [
           formatChronicleEvent(opening, viewer, {
             cardPresentationsById: presentations,
@@ -174,10 +175,10 @@ it.each(["de", "en", "fr"] as const)(
         expect(prompt.title.startsWith(subject)).toBe(true);
         const question = prompt.title.slice(subject.length).replace(/^[\s:]+/u, "");
         const context = { omitTurnActorPrefix: true, turnSide: previousSide };
-        const grouped = formatChronicleEffectItems(opening, viewer, presentations, translate, context);
+        const grouped = withChroniclePresentationForTest(opening, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), viewer, presentations, translate, context);
         expect(grouped.find(item => item.id === prompt.id)?.title).toBe(question);
         if (locale === "de")
-          expect(formatChronicleEffectItems(opening, viewer, presentations, undefined, context)).toEqual(grouped);
+          expect(withChroniclePresentationForTest(opening, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), viewer, presentations, undefined, context)).toEqual(grouped);
         const nextLabel = chronicleTurnGroupLabel(
           scenario.side,
           scenario.turn,
@@ -292,7 +293,7 @@ it.each([
         : t("details.randomDamage", {
             source, roll, subject, amount: 1, damage: t(roll === 1 ? "damageType.core" : "damageType.net"),
           });
-      const items = formatChronicleEffectItems(event, side, ui.cardPresentationsById, t);
+      const items = withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, ui.cardPresentationsById, t);
       expect(items).toMatchObject([{ title, cardDefinitionId: 384 }]);
       for (const mode of ["simple", "medium", "full"] as const) {
         const panel = ui.render([event], mode);

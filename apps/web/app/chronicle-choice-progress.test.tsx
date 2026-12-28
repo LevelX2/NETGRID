@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../tests/fixtures/chronicle-presentation";
 import { chronicleSequencePresentation } from "../features/chronicle/model/sequence-presentation";
 import { accessibleCreditText } from "../test-utils/markup";
 import { createGameAfterSetup, getPlayerView } from "@netgrid/engine";
@@ -504,17 +505,11 @@ it.each(scenarios)(
               event === events[0] &&
               scenario.removedPrompt === "subroutineModeChoiceOpened"
             ) {
-              expect(shouldSuppressChronicleEventItem(projected)).toBe(true);
+              expect(withChroniclePresentationForTest(projected, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(true);
               expect(projected.publicPayload.resolvedEffects).toEqual(
                 event.publicPayload.resolvedEffects,
               );
-              const effects = formatChronicleEffectItems(
-                projected,
-                side,
-                titles,
-                translate,
-                context,
-              );
+              const effects = withChroniclePresentationForTest(projected, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, titles, translate, context);
               expect(effects).toHaveLength(1);
               for (const effect of effects)
                 expect(text).toContain(effect.title);
@@ -579,7 +574,7 @@ it("keeps a mode prompt until the matching source and subroutine resolve", () =>
     ]);
     expect(plan.eventOverridesById[opened.eventId]).toBeUndefined();
     expect(plan.suppressedEventIds.has(opened.eventId)).toBe(false);
-    expect(shouldSuppressChronicleEventItem(opened)).toBe(false);
+    expect(withChroniclePresentationForTest(opened, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
   }
 });
 

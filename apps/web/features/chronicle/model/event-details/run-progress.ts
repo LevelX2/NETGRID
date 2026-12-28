@@ -1,5 +1,5 @@
 import { actionWithOutcomes } from "../wording";
-import { runTargetInHeading } from "../chronicle-public-location";
+import { runTargetInHeading, chronicleServerLabel } from "../chronicle-public-location";
 import { jackOutProgramOutcome, runCauses, runCreditPaymentText } from "../run-credit-payment";
 import { rezPayment } from "../rez-payment";
 import { cardDefinitionIdsFromCsv } from "../../../cards/card-definition-id";
@@ -249,17 +249,18 @@ export function rezAndTrashDetail(
   if (hidden === "breaker_reaction_declined")
     return resumedBreakerDetail(facts);
   if (hidden === "aardvark_rez_trash_worm") return canceledBreakerDetail(facts);
-  if (hidden === "v162_priority_requisition_free_rez")
-    return say("priorityRez", {
-      target: name(d("priorityRequisitionTargetDefinitionId")) ?? target,
-      amount: known(n("rezCostPaid")),
-    });
+  if (hidden === "v162_priority_requisition_free_rez") {
+    const id = d("priorityRequisitionTargetDefinitionId"), card = name(id);
+    if (!id || !card) throw Error("chronicle_priority_rez_target_unbound");
+    return { ...say("priorityRez", { target: card, amount: known(n("rezCostPaid")) }),
+      replaceCardContext: true, cardDefinitionId: id, cardTitle: card };
+  }
   if (ability === "successful_hq_run_pay_rez_cost_trash_rezzed_ice")
     return say(
       sourceId === undefined ? "paidIceTrashTarget" : "paidIceTrash",
       {
         amount: known(n("rezCostPaid")),
-        location: s("targetServerLabel") ?? server,
+        location: chronicleServerLabel(s("targetServerLabel"), facts.t),
       },
       undefined,
       "run",

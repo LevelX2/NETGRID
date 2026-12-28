@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../../tests/fixtures/chronicle-presentation";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import {
   getLegalActions,
@@ -176,12 +177,7 @@ it.each([
           : /vor ICE 2|before ICE 2|avant la GLACE 2/u,
       );
       expect(
-        formatChronicleEffectItems(
-          final,
-          side,
-          cardPresentationsById,
-          translate,
-        ),
+        withChroniclePresentationForTest(final, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, cardPresentationsById, translate),
       ).toEqual([]);
       if (locale === "de")
         expect(

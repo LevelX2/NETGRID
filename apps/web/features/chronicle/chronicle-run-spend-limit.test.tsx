@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../../tests/fixtures/chronicle-presentation";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView, hashState, replayEvents } from "@netgrid/engine";
 import type { GameState, PublicGameEvent } from "@netgrid/shared";
@@ -273,8 +274,7 @@ it.each([
     });
     expect(publicChronicleCardDefinitionIds(end)).toContain(124);
     const target = redirected ? t("server.archives") : fort;
-    const items = (group?: string) => formatChronicleEffectItems(end, side, titles, t,
-      { runGroupServerId: group ?? null }).filter(i => i.id.endsWith(":run-spend-limit"));
+    const items = (group?: string) => withChroniclePresentationForTest(end, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, titles, t, { runGroupServerId: group ?? null }).filter(i => i.id.endsWith(":run-spend-limit"));
     const full = items();
     expect(full).toHaveLength(1);
     const single = full[0]!;
@@ -297,7 +297,7 @@ it.each([
       expect(grouped).toContain(announced === 1 ? "Es fehlt 1 Credit." : "Es fehlen 2 Credits.");
     if (lost > 0) expect(grouped).toMatch(amount(lost));
     if (locale === "de")
-      expect(formatChronicleEffectItems(end, side, titles).filter(i => i.title === single.title)).toHaveLength(1);
+      expect(withChroniclePresentationForTest(end, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, titles, undefined).filter(i => i.title === single.title)).toHaveLength(1);
     const visible = filterActionCues(coalesceActionCues(null, [], cues(end)),
       cue => !accessPresentationOwnsActionCue(cue.actionType)).queue;
     const receipts = visible.filter(cue => cue.title === single.title);
@@ -334,8 +334,7 @@ it("keeps the fort result, settlement and bonus offer after the same HQ access",
     state = apply(state, offer(state, "runner", a => a.type === type));
   for (const { events, side, titles, cues, t, render } of views(initial, state)) {
     const end = events.at(-1)!;
-    const items = (group?: string) => formatChronicleEffectItems(end, side, titles, t,
-      { runGroupServerId: group ?? null }).filter(i => i.category === "run");
+    const items = (group?: string) => withChroniclePresentationForTest(end, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, titles, t, { runGroupServerId: group ?? null }).filter(i => i.category === "run");
     const standalone = items();
     expect(standalone.map(item => item.cardDefinitionId)).toEqual([174, 124, 335]);
     const visible = filterActionCues(coalesceActionCues(null, [], cues(end)),
@@ -371,12 +370,12 @@ it("settles the second Aubrey run before the next Corp turn starts in the same e
     const settlementId = end.eventId + ":run-spend-limit";
     const incomeId = end.eventId + ":effect:" + start.effectId;
     for (const translate of locale === "de" ? [t, undefined] : [t]) {
-      const items = formatChronicleEffectItems(end, side, titles, translate, { runGroupServerId: "r1" });
+      const items = withChroniclePresentationForTest(end, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, titles, translate, { runGroupServerId: "r1" });
       const ids = items.map(i => i.id);
       expect(ids).toContain(settlementId);
       expect(ids.indexOf(incomeId)).toBeGreaterThan(ids.indexOf(settlementId));
     }
-    const items = formatChronicleEffectItems(end, side, titles, t, { runGroupServerId: "r1" });
+    const items = withChroniclePresentationForTest(end, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, titles, t, { runGroupServerId: "r1" });
     const bill = items.find(i => i.id === settlementId)!.title;
     for (const mode of modes) {
       const text = render(events, mode);

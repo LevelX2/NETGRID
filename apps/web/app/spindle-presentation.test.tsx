@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../tests/fixtures/chronicle-presentation";
 import { publicInstallationOf } from "../../../packages/engine/src/game/state/public-installation";
 import { accessibleCreditText } from "../test-utils/markup";
 import type { PublicGameEvent, Side } from "@netgrid/shared";
@@ -114,12 +115,7 @@ it.each(["de", "en", "fr"] as const)(
       },
     };
     for (const side of ["runner", "corp"] as const) {
-      const items = formatChronicleEffectItems(
-        event,
-        side,
-        presentations,
-        translate,
-      );
+      const items = withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, presentations, translate);
       expect(items).toHaveLength(3);
       for (const [effectId, count, amount] of [[0,1,"+2"], [1,1,"−2"], [2,2,"+1"]] as const) {
         const item = items.find((item) => item.id === `${event.eventId}:effect:${effectId}`)!;
@@ -128,7 +124,7 @@ it.each(["de", "en", "fr"] as const)(
       }
       if (locale === "de") {
         expect(
-          formatChronicleEffectItems(event, side, presentations).map(
+          withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, presentations, undefined).map(
             (item) => item.title,
           ),
         ).toEqual(items.map((item) => item.title));
@@ -221,7 +217,7 @@ it.each(["de", "en", "fr"] as const)(
       );
       const changes = events
         .flatMap((e) =>
-          formatChronicleEffectItems(e, side, presentations, translate),
+          withChroniclePresentationForTest(e, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, presentations, translate),
         )
         .filter((item) => item.cardDefinitionId === SPINDLE);
       const gain = translate("effect.icebreakerSelfStrengthAdded", {

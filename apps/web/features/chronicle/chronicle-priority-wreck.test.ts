@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../../tests/fixtures/chronicle-presentation";
 import { getPlayerView } from "@netgrid/engine";
 import { createTranslator } from "use-intl/core";
 import { describe, expect, it } from "vitest";
@@ -78,16 +79,16 @@ describe("Priority Wreck chronicle", () => {
           expect.objectContaining({ kind: "start_run" }),
         ]),
       );
-      expect(shouldSuppressChronicleEventItem(start)).toBe(false);
+      expect(withChroniclePresentationForTest(start, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
       const startItem = formatChronicleEvent(start, "corp", { translate });
       expect(startItem.title).toContain("Priority Wreck");
       expect(startItem.title).toContain(locale === "fr" ? "QG" : "HQ");
       const runEffect = start.publicPayload.resolvedEffects!.find(e => e.kind === "start_run")!;
       expect(runEffect.serverId).toBe("hq");
-      for (const effects of [formatChronicleEffectItems(start, "corp", undefined, translate), formatChronicleEffectItems(start, "corp")])
+      for (const effects of [withChroniclePresentationForTest(start, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), "corp", undefined, translate), withChroniclePresentationForTest(start, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), "corp", undefined, undefined)])
         expect(effects.some(item => item.id === `${start.eventId}:effect:${runEffect.effectId}`)).toBe(false);
 
-      expect(shouldSuppressChronicleEventItem(result)).toBe(false);
+      expect(withChroniclePresentationForTest(result, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
       const resultItem = formatChronicleEvent(result, "corp", {
         translate,
         runServerLabel: "HQ",
@@ -102,7 +103,7 @@ describe("Priority Wreck chronicle", () => {
       expect(resultItem.title).toContain("Priority Wreck");
       expect(resultItem.title).toContain(amounts);
       const duplicateCreditOutcomeIds = new Set((result.publicPayload.resolvedEffects ?? []).filter(e => e.kind === "lose_credits" && e.side === "corp" && e.sourceDefinitionId === definitionId).map(e => `${result.eventId}:effect:${e.effectId}`));
-      expect(formatChronicleEffectItems(result, "corp", undefined, translate).some(item => duplicateCreditOutcomeIds.has(item.id))).toBe(false);
+      expect(withChroniclePresentationForTest(result, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), "corp", undefined, translate).some(item => duplicateCreditOutcomeIds.has(item.id))).toBe(false);
     },
   );
 

@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../tests/fixtures/chronicle-presentation";
 import {
   getPlayerView,
   buildMatchPlayerOffer,
@@ -159,7 +160,7 @@ it.each(
             expect(show({ ...extra, sourceDefinitionId: 411, sourceTitle: presentations[411]!.title })).toContain(presentations[411]!.title);
             expect(show(extra).split(drawCountText(actual))).toHaveLength(3);
             const gain = separate({ ...extra, kind: "gain_credits", amount: 1 });
-            const items = formatChronicleEffectItems(gain, side, presentations, translate);
+            const items = withChroniclePresentationForTest(gain, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, presentations, translate);
             expect(items).toHaveLength(1);
             expect(items[0]!.title).not.toMatch(drawCountText(actual));
             expect(() => formatChronicleEvent({ ...gain, publicPayload: {

@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../tests/fixtures/chronicle-presentation";
 import { presentation } from "../test-utils/chronicle-run-start";
 import { expect, it } from "vitest";
 import { listPublicCardViews } from "@netgrid/cards/server";
@@ -71,14 +72,14 @@ it.each(["de", "en", "fr"] as const)(
         expect(getPlayerView(state, "runner").pendingChoice).toBeUndefined();
         if (viewer === "runner")
           for (const id of rd) expect(JSON.stringify(event(state, viewer))).not.toContain(id);
-        expect(shouldSuppressChronicleEventItem(event(state, viewer))).toBe(
+        expect(withChroniclePresentationForTest(event(state, viewer), presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(
           false,
         );
         const start = event(state, viewer);
         expect(c.show(start).title).toBe(c.translate("details.rdReorderStarted", { subject, source }));
         state = chooseCards(state, order);
         const afterOrder = event(state, viewer);
-        expect(shouldSuppressChronicleEventItem(afterOrder)).toBe(false);
+        expect(withChroniclePresentationForTest(afterOrder, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
         const progress = c.translate(replacement ? "details.rdReorderDrawPending" : "details.rdReorderDrawResolved", {
           subject, source, count: rd.length, drawn: replacement ? 0 : reorder.drawCount,
         });
@@ -100,7 +101,7 @@ it.each(["de", "en", "fr"] as const)(
           const completed = event(state, viewer);
           if (viewer === "runner")
             for (const id of rd) expect(JSON.stringify(completed)).not.toContain(id);
-          expect(shouldSuppressChronicleEventItem(completed)).toBe(false);
+          expect(withChroniclePresentationForTest(completed, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
           const extra = c.translate("details.drawFromSource", { amount: 1, source: c.cardPresentationsById[29]!.title });
           const arranged = c.translate("details.rdReorderCompleted", { source, count: rd.length });
           const draw = c.translate("details.strategicPlanning", {
@@ -177,7 +178,7 @@ it.each(["de", "en", "fr"] as const)(
           viewer === "runner" ? "actor.you" : "actor.runner",
         );
         const opened = event(state, viewer);
-        expect(shouldSuppressChronicleEventItem(opened)).toBe(false);
+        expect(withChroniclePresentationForTest(opened, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
         expect(c.show(opened).title).toBe(
           c.translate("details.successfulRunCreditChoice", {
             subject,
@@ -189,7 +190,7 @@ it.each(["de", "en", "fr"] as const)(
         expect(state.runner.credits).toBe(afterPayment);
         state = applyChoices(state, "runner", [option]);
         const resolved = event(state, viewer);
-        expect(shouldSuppressChronicleEventItem(resolved)).toBe(false);
+        expect(withChroniclePresentationForTest(resolved, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
         expect(c.show(resolved).title).toBe(
           c.translate(
             option === "access"

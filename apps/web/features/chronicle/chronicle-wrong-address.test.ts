@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../../tests/fixtures/chronicle-presentation";
 import { getLegalActions, getPlayerView } from "@netgrid/engine";
 import { createTranslator } from "use-intl/core";
 import { createElement } from "react";
@@ -58,7 +59,7 @@ it.each(["de", "en", "fr"] as const)(
         turnSide: "runner",
         omitTurnActorPrefix: true,
       });
-      expect(shouldSuppressChronicleEventItem(event)).toBe(false);
+      expect(withChroniclePresentationForTest(event, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
       const html = renderToStaticMarkup(
         createElement(IntlProvider, {
           locale,
@@ -94,7 +95,7 @@ it.each(["de", "en", "fr"] as const)(
       expect(item.title).toContain(gain);
       expect(item.title).not.toContain("Boreas");
       expect(
-        formatChronicleEffectItems(event, side, presentations, translate).some(
+        withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, presentations, translate).some(
           (effect) =>
             effect.title.includes(gain) || effect.title.includes(loss),
         ),

@@ -1,3 +1,4 @@
+import { withChroniclePresentationForTest } from "../../../../tests/fixtures/chronicle-presentation";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import {
   applyMatchActionOffer,
@@ -298,16 +299,10 @@ describe("From the Wreckage as a normal main-phase action", () => {
             cardPresentationsById: localizedPresentations,
           };
           const items = [
-            ...(shouldSuppressChronicleEventItem(event)
+            ...(withChroniclePresentationForTest(event, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))
               ? []
               : [formatChronicleEvent(event, side, context)]),
-            ...formatChronicleEffectItems(
-              event,
-              side,
-              localizedPresentations,
-              translate,
-              context,
-            ),
+            ...withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, localizedPresentations, translate, context),
           ];
           const text = items.map((item) => item.title).join("\n");
           expect(text).toContain(
