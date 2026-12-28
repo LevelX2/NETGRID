@@ -25,6 +25,7 @@ import {
 import {
   knownCorpRdDefinitionCounts,
   corpPlannedHqAccessCount,
+  readCorpHqVisibleDrawProtection,
 } from "../defense/corp-central-defense-facts-adapter";
 import type { CorpHandManagementSignal } from "./hand-management-types";
 /** Printed conditional opportunity only: actual next play is always a new
@@ -211,6 +212,28 @@ function ownStockOpportunity(
           },
         }
       : null;
+  const visibleAccess =
+    agendaCount || agendaCopies
+      ? readCorpHqVisibleDrawProtection(input)
+      : undefined;
+  // Use a conservative maximum after one possible draw. No exchange rate
+  // between agenda points and credits. A new matchpoint even on an unknown
+  // future breach is not traded away for an expected cash gain.
+  const maximumAfter = currentHqExposure
+    ? currentHqExposure.maximumPoints + maxDrawnAgendaPoints
+    : undefined;
+  const needed =
+    input.playerView.agendaPointsToWin - input.playerView.opponent.agendaPoints;
+  const safeAgendaDraw =
+    !!fixedCountScenario &&
+    maximumAfter !== undefined &&
+    maximumAfter < needed &&
+    (visibleAccess?.numerator === 0 ||
+      (maximumAfter <= currentHqExposure!.maximumPoints &&
+        fixedCountScenario.after.numerator *
+          fixedCountScenario.before.denominator <=
+          fixedCountScenario.before.numerator *
+            fixedCountScenario.after.denominator));
   const hqRisk = {
     currentHqAccessCount: hqAccesses ?? null,
     currentConditionalExposure: currentHqExposure ?? null,
@@ -229,6 +252,9 @@ function ownStockOpportunity(
         }
       : null,
     fixedCountScenario,
+    visibleAccess: visibleAccess ?? null,
+    maximumAfterSingleDraw: maximumAfter ?? null,
+    safeAgendaDraw,
   };
   const blocked = !stock
     ? "unknown_own_stock"
@@ -238,7 +264,7 @@ function ownStockOpportunity(
         ? "mandatory_draw_horizon"
         : extraDiscards > 0
           ? "additional_discard"
-          : agendaCount || agendaCopies
+          : (agendaCount || agendaCopies) && !safeAgendaDraw
             ? "hq_agenda_exposure_unpriced"
             : !noOtherPurpose
               ? "other_owner_purpose"

@@ -1,4 +1,9 @@
-import { visibleBreakerEncounterQuote } from "@netgrid/engine";
+import {
+  visibleBreakerEncounterQuote,
+  visibleRunnerNextTurnPreparationCreditGain,
+  visibleRunnerPreparationIncomePerClick,
+} from "@netgrid/engine";
+import { visibleRunnerHeapBreakerPreparations } from "../../runtime/corp-public-heap-breaker-preparation";
 import { hasNormalMaintenanceDiscount } from "../../actions/maintenance-discount-profile";
 import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import { decisionEventHistory } from "../../decision-event-history";
@@ -59,6 +64,52 @@ export function corpCurrentRunAccessServerId(
 export function corpPlannedHqAccessCount(input: AiDecisionInput) {
   const quote = quotesForCurrentView(input)?.hq;
   return quote && planningAccessCount(input, "hq", quote.effectiveAccessCount);
+}
+
+/** Existing active HQ defense, even if the HQ currently contains no agenda.
+ * Include all publicly quoted preparation cash and public recovery routes.
+ * This is a visible conditional access assessment, not certainty about Grip. */
+export function readCorpHqVisibleDrawProtection(input: AiDecisionInput) {
+  const view = input.playerView;
+  const rig = view.opponent.rig;
+  const server = view.servers.find((s) => s.id === "hq");
+  const preparation = view.runnerNextTurnCreditClicks;
+  if (
+    !quotesForCurrentView(input) ||
+    !server ||
+    !rig ||
+    preparation === undefined ||
+    !Number.isSafeInteger(preparation) ||
+    preparation < 0 ||
+    !server.ice.some((ice) => ice.rezzed) ||
+    publicDirectCentralRuns(rig, "hq").length > 0 ||
+    view.servers.some((s) => publicOffServerTargets(rig, s.id).includes("hq"))
+  )
+    return undefined;
+  const assessment = assessCorpScoreProtection({
+    serverIce: server.ice,
+    serverRoot: visibleInstalledRoot(server),
+    runnerRig: rig,
+    runnerSetAside: view.specialZones?.setAside ?? [],
+    runnerCredits: view.opponent.credits,
+    runnerRunOnlyCredits: view.runnerNextRunBadPublicityCredits ?? 0,
+    runnerCreditPoolHorizon: "next_runner_turn",
+    runnerPublicPreparedBreakers: visibleRunnerHeapBreakerPreparations(input),
+    runnerPreparationCreditClicks: visibleRunnerNextTurnPreparationCreditGain(
+      rig,
+      preparation,
+      visibleRunnerPreparationIncomePerClick(rig),
+    ),
+    ...(view.opponent.memoryUsed !== undefined
+      ? { runnerMemoryUsed: view.opponent.memoryUsed }
+      : {}),
+    ...(view.opponent.memoryLimit !== undefined
+      ? { runnerMemoryLimit: view.opponent.memoryLimit }
+      : {}),
+    maximumRunnerAccessSuccessProbability: { numerator: 0, denominator: 1 },
+  });
+  if (assessment.knowledge !== "known") return undefined;
+  return assessment.runnerAccessSuccessProbability;
 }
 
 /** Conditional loss on a successful access; never a guess of the next target. */

@@ -35,6 +35,7 @@ export type CampaignCheck = {
   need?: string;
   score?: CorpScoreFundingSpendAssessment & { spend: number };
   result:
+    | "campaign_wait_for_paid_runner_window"
     | "campaign_price_unavailable"
     | "campaign_consumes_rez_reserve"
     | "campaign_loses_central_protection"

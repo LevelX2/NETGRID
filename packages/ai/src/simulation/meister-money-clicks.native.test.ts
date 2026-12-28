@@ -162,6 +162,7 @@ function diagnose(
   expanded = true,
   carryMemory = false,
   reverseOffers = false,
+  scheduledLateWindow = false,
 ) {
   if (!carryMemory) releaseAiMatchRuntime(state.matchId);
   let input = buildAiDecisionInput(state, "corp", {
@@ -172,6 +173,8 @@ function diagnose(
     actionNumber: state.stateVersion,
     decisionId: `${state.matchId}:${state.stateVersion}:corp`,
   });
+  if (scheduledLateWindow)
+    input = { ...input, corpLateCampaignWindowAvailable: true };
   if (reverseOffers)
     input = {
       ...input,
@@ -512,12 +515,14 @@ it("retains the immediate scoring choice over a conditional campaign", () => {
 });
 
 it.each([
-  { trash: false, runnerCash: 7 },
-  { trash: true, runnerCash: 7 },
-  { trash: true, runnerCash: 4 },
+  { trash: false, runnerCash: 7, rezFirst: true },
+  { trash: true, runnerCash: 7, rezFirst: true },
+  { trash: true, runnerCash: 4, rezFirst: true },
+  { trash: true, runnerCash: 4, rezFirst: false },
+  { trash: false, runnerCash: 4, rezFirst: false },
 ])(
-  "proves access with retained or paid-trash campaign (trash=$trash, Runner $runnerCash)",
-  ({ trash, runnerCash }) => {
+  "proves access with retained or paid-trash campaign (trash=$trash, Runner $runnerCash, early rez=$rezFirst)",
+  ({ trash, runnerCash, rezFirst }) => {
     const initial = fixture(positions[0]);
     initial.corp.credits = 13;
     initial.runner.credits = runnerCash;
@@ -548,10 +553,12 @@ it.each([
         (a) => a.source === source && a.payload?.serverId === "new_remote",
       ),
     );
-    state = play(
-      state,
-      find(state, "corp", "rez_card", (a) => a.source === source),
-    );
+    if (rezFirst) {
+      state = play(
+        state,
+        find(state, "corp", "rez_card", (a) => a.source === source),
+      );
+    }
     state = play(state, find(state, "corp", "end_turn"));
     const runnerClicksBefore = state.runner.clicks;
     for (let earned = runnerCash; earned < 7; earned++) {
@@ -592,11 +599,20 @@ it.each([
     state = play(state, resolution);
     // Karl earns one at successful run end, after the actual trash payment.
     expect(state.runner.credits).toBe(before - (trash ? 7 : 0) + 1);
-    expect(state.corp.credits).toBe(7);
+    expect(state.corp.credits).toBe(rezFirst ? 7 : 13);
     state = play(state, find(state, "runner", "end_turn"));
-    expect(state.corp.credits).toBe(trash ? 7 : 9);
+    expect(state.corp.credits).toBe(rezFirst ? (trash ? 7 : 9) : 13);
     if (trash) expect(state.corp.archives).toContain(source);
-    else expect(state.cardInstances[source]!.counters?.bit).toBe(10);
+    else if (rezFirst)
+      expect(state.cardInstances[source]!.counters?.bit).toBe(10);
+    else {
+      expect(state.cardInstances[source]!.rezzed).toBe(false);
+      expect(
+        getLegalActions(state, "corp").some(
+          (a) => a.type === "rez_card" && a.source === source,
+        ),
+      ).toBe(false);
+    }
     verifyReplay(initial, state);
   },
 );
@@ -1273,4 +1289,288 @@ it("uses the current HQ access quote and stock-point bounds without seeing an ag
       },
     },
   });
+});
+
+// C: same lawful mixed stock, actual active HQ protection differs. No top
+// identity is supplied to the decision; the native draw reveals it afterwards.
+it("draws mixed stock containing an agenda only behind a proved visible HQ stop", () => {
+  const first = drawOpportunityFixture();
+  const agenda = first.specialZones!.removedFromGame.find((id) => {
+    const f = planningCardFactsByDefinitionId(
+      first.cardInstances[id]!.definitionId,
+    );
+    return (
+      f?.type === "agenda" && (f.agendaPoints ?? 99) < first.agendaPointsToWin
+    );
+  })!;
+  expect(agenda).toBeDefined();
+  removeFromAllZones(first, agenda);
+  first.corp.rd.push(agenda);
+  Object.assign(first.cardInstances[agenda]!, {
+    zone: { side: "corp", zone: "rd" },
+    faceup: false,
+    rezzed: false,
+  });
+  const hqIce = first.corp.servers.find((s) => s.id === "hq")!.ice[0]!;
+  Object.assign(first.cardInstances[hqIce]!, { faceup: true, rezzed: true });
+  const twin = structuredClone(first),
+    exposed = structuredClone(first);
+  const good = first.corp.rd.find(
+    (id) => first.cardInstances[id]!.definitionId === 493,
+  )!;
+  first.corp.rd = [good, ...first.corp.rd.filter((id) => id !== good)];
+  twin.corp.rd = [agenda, ...twin.corp.rd.filter((id) => id !== agenda)];
+  Object.assign(exposed.cardInstances[hqIce]!, {
+    faceup: false,
+    rezzed: false,
+  });
+  const input = (state: GameState) =>
+    buildAiDecisionInput(state, "corp", {
+      difficulty: "hard",
+      ownDeckSnapshot: corp,
+    });
+  expect(input(first).playerView).toEqual(input(twin).playerView);
+  expect(input(first).legalActions).toEqual(input(twin).legalActions);
+  for (const [state, top] of [
+    [first, good],
+    [twin, agenda],
+  ] as const) {
+    expect(validateGameState(state).ok).toBe(true);
+    const result = diagnose(state, "Maestro");
+    expect(
+      result.summary.probe.search?.strategicChoice?.competition,
+    ).toMatchObject({
+      estimates: expect.arrayContaining([
+        expect.objectContaining({
+          draw: expect.objectContaining({
+            status: "conditional_estimate",
+            affordableCopies: 6,
+            hqRisk: expect.objectContaining({
+              safeAgendaDraw: true,
+              visibleAccess: { numerator: 0, denominator: 1 },
+            }),
+          }),
+        }),
+      ]),
+    });
+    expect(result.summary.choice).toBe("c8");
+    expect(result.state.corp.hq).toContain(top);
+    const continued = diagnose(result.state, "Maestro");
+    expect(continued.summary.before.hash).toBe(result.summary.after.hash);
+    verifyReplay(state, continued.state);
+  }
+  const no = diagnose(exposed, "Maestro");
+  expect(no.summary.choice).not.toBe("c8");
+  expect(no.summary.probe.search?.strategicChoice?.competition).toMatchObject({
+    estimates: expect.arrayContaining([
+      expect.objectContaining({
+        draw: expect.objectContaining({
+          status: "unpriced",
+          reason: "hq_agenda_exposure_unpriced",
+        }),
+      }),
+    ]),
+  });
+});
+
+it("C binds strict top leaders to the carried native choice and keeps it under reverse offers", () => {
+  const initial = fixture(positions[2]);
+  const run = (reverse: boolean) => {
+    releaseAiMatchRuntime(initial.matchId);
+    const installed = diagnose(initial, "Maestro", corp, true, true, reverse);
+    const next = diagnose(
+      installed.state,
+      "Maestro",
+      corp,
+      true,
+      true,
+      reverse,
+    );
+    const receipt = next.summary.probe.search!.strategicChoice!;
+    const c = receipt.competition!;
+    expect(c).toMatchObject({
+      reason: "change",
+      economicTie: { reason: "strict_leader_known_credit_over_unpriced_setup" },
+    });
+    expect(validateCompetitionPriceReceipt(receipt)).toMatchObject({
+      partial: true,
+      reason: "change",
+    });
+    const reference = c.rows!.find((r) => r.index === receipt.reference)!;
+    const top = c.rows!.filter(
+      (r) => r.total === Math.max(...c.rows!.map((x) => x.total)),
+    );
+    expect(top).toHaveLength(2);
+    expect(top.every((r) => r.total > reference.total)).toBe(true);
+    expect(next.summary.choice).toBe("cb");
+    expect(next.state.corp.credits).toBe(installed.state.corp.credits + 1);
+    const continued = diagnose(
+      next.state,
+      "Maestro",
+      corp,
+      true,
+      true,
+      reverse,
+    );
+    verifyReplay(initial, continued.state);
+    return {
+      selected: next.summary.choice,
+      rows: c.rows,
+      after: next.summary.after,
+      continued: continued.summary.after,
+    };
+  };
+  try {
+    expect(run(false)).toEqual(run(true));
+  } finally {
+    releaseAiMatchRuntime(initial.matchId);
+  }
+});
+
+it("C records a one-click completed comparison after the actual campaign install", () => {
+  const initial = fixture(positions[3]);
+  releaseAiMatchRuntime(initial.matchId);
+  try {
+    const installed = diagnose(initial, "Maestro", corp, true, true);
+    const next = diagnose(installed.state, "Maestro", corp, true, true);
+    expect(
+      validateCompetitionPriceReceipt(
+        next.summary.probe.search!.strategicChoice!,
+      ),
+    ).toMatchObject({ partial: false });
+    verifyReplay(initial, next.state);
+  } finally {
+    releaseAiMatchRuntime(initial.matchId);
+  }
+});
+
+it("C retains the reference among fully measured tied leaders after installation with fewer alternatives", () => {
+  const initial = fixture(positions[2]);
+  const unused = initial.corp.hq.find(
+    (id) => initial.cardInstances[id]!.definitionId === 477,
+  )!;
+  expect(unused).toBeDefined();
+  removeFromAllZones(initial, unused);
+  ensureSpecialZones(initial).removedFromGame.push(unused);
+  Object.assign(initial.cardInstances[unused]!, {
+    zone: { side: "special", zone: "removed_from_game", visibility: "public" },
+    faceup: true,
+    rezzed: false,
+  });
+  expect(validateGameState(initial).ok).toBe(true);
+  releaseAiMatchRuntime(initial.matchId);
+  try {
+    const installed = diagnose(initial, "Maestro", corp, true, true);
+    const next = diagnose(installed.state, "Maestro", corp, true, true);
+    const r = next.summary.probe.search!.strategicChoice!;
+    const c = r.competition!;
+    expect(c).toMatchObject({
+      comparisonScope: "completed_search",
+      reason: "reference",
+      economicTie: {
+        reason: "conditional_net_credit_advantage_on_equal_board",
+      },
+    });
+    const ref = c.rows!.find((row) => row.index === r.reference)!;
+    const top = c.rows!.filter(
+      (row) => row.total === Math.max(...c.rows!.map((x) => x.total)),
+    );
+    expect(top.length).toBe(3);
+    expect(top.some((x) => x.index === ref.index)).toBe(true);
+    expect(validateCompetitionPriceReceipt(r)).toMatchObject({
+      partial: false,
+      reason: "reference",
+    });
+    expect(
+      next.summary.legal.find((a) => a.id === next.summary.choice)?.type,
+    ).toBe("rez_card");
+    verifyReplay(initial, next.state);
+  } finally {
+    releaseAiMatchRuntime(initial.matchId);
+  }
+});
+
+it("C waits on exposed paid campaign only with the actual scheduled-controller capability", () => {
+  const initial = fixture(positions[4]);
+  releaseAiMatchRuntime(initial.matchId);
+  const placed = diagnose(initial, "Maestro", corp, true, true);
+  try {
+    const source = placed.summary.legal.find(
+      (a) => a.id === placed.summary.choice,
+    )!.source!;
+    expect(placed.state.cardInstances[source]!.rezzed).toBe(false);
+    expect(placed.state.corp.clicks).toBe(0);
+    const immediate = diagnose(placed.state, "Maestro");
+    expect(immediate.state.cardInstances[source]!.rezzed).toBe(true);
+    const wait = diagnose(
+      placed.state,
+      "Maestro",
+      corp,
+      true,
+      false,
+      false,
+      true,
+    );
+    expect(
+      wait.summary.legal.find((a) => a.id === wait.summary.choice)?.type,
+    ).toBe("end_turn");
+    expect(wait.state.cardInstances[source]!.rezzed).toBe(false);
+    expect(wait.state.corp.credits).toBe(placed.state.corp.credits);
+    verifyReplay(placed.state, wait.state);
+  } finally {
+    releaseAiMatchRuntime(initial.matchId);
+  }
+});
+
+it("C keeps the same controller scheduling capability across a certified native preview", () => {
+  const initial = fixture(positions[2]);
+  const input = buildAiDecisionInput(initial, "corp", {
+    difficulty: "hard",
+    ownDeckSnapshot: corp,
+  });
+  const install = input.legalActions.find(
+    (a) =>
+      a.type === "install_card" &&
+      a.payload?.serverId === "new_remote" &&
+      initial.cardInstances[a.source!]?.definitionId === 523,
+  )!;
+  expect(install).toBeDefined();
+  const projected = (enabled: boolean) => {
+    const controller = enabled
+      ? { ...input, corpLateCampaignWindowAvailable: true as const }
+      : input;
+    const quote = createMaestroQuote(initial, controller, corp);
+    const step = quote({ kind: "start", head: install.actionId });
+    expect(step).toMatchObject({
+      kind: "step",
+      value: { known: true, terminal: false },
+    });
+    const result = quote({
+      kind: "position",
+      head: install.actionId,
+      path: [],
+    });
+    if (result.kind !== "position") throw Error("Missing certified projection");
+    return result.value;
+  };
+  const enabled = projected(true),
+    disabled = projected(false);
+  expect(enabled.corpLateCampaignWindowAvailable).toBe(true);
+  expect(disabled.corpLateCampaignWindowAvailable).toBeUndefined();
+  expect(enabled.playerView).toEqual(disabled.playerView);
+  expect(enabled.legalActions).toEqual(disabled.legalActions);
+  const native = play(
+    initial,
+    getLegalActions(initial, "corp").find(
+      (a) => a.actionId === install.actionId,
+    )!,
+  );
+  expect(native.stateVersion).toBe(enabled.playerView.stateVersion);
+  expect(native.corp.credits).toBe(enabled.playerView.own.credits);
+  const direct = diagnose(native, "Maestro", corp, true, false, false, true);
+  expect(
+    direct.summary.probe.resources?.campaigns?.find(
+      (c) => c.definition === 523 && c.phase === "rez",
+    )?.result,
+  ).toBe("campaign_wait_for_paid_runner_window");
 });

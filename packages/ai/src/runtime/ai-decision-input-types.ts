@@ -21,6 +21,9 @@ export type AiDecisionInputWithDeckCapabilities = AiDecisionInput & {
    * Planner boundary must require them fail-closed.
    */
   planningRulesContext?: PlanningRulesContext;
+  /** Server scheduling capability, not a future LegalAction or guarantee.
+   * Paid Runner-main opportunities are considered after accepted Runner actions. */
+  corpLateCampaignWindowAvailable?: true;
   planningStateIdentity?: PlanningStateIdentity;
   observedTurnPlanAction?: ObservedTurnPlanAction;
   observedRandomizedRunnerRunStart?: ObservedTurnPlanAction;

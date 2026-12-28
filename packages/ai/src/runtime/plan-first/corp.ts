@@ -1,3 +1,9 @@
+import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
+import { visibleSourceDefinitionsByInstanceId } from "../visible-source-definitions";
+import { buildActionCardSemanticProfilesByDefinitionId } from "../../actions/action-card-semantic-profiles";
+import { residentPlanPortfolioSnapshot } from "../../plans/resident-plan-portfolio-memory";
+import { validatedEconomyNeeds } from "../../corp/economy/funding-validation";
+import { economyCandidates } from "../../corp/economy/economy-routes";
 import { independentEconomyInstall } from "../../corp/economy/independent-economy-install";
 import { independentCorpDraw } from "../../corp/hand-management/independent-draw";
 import { independentIceLayer } from "../../corp/defense/ice-layer-review";
@@ -235,6 +241,63 @@ export function corpContext(
     );
   }
   return context;
+}
+
+/** Optional server opportunity admission, NOT a selector. The ordinary
+ * scheduler still decides on the complete native Corp offer set. */
+export function lateCorpCampaignRezActions(input: AiDecisionInput) {
+  const view = input.playerView;
+  if (
+    input.side !== "corp" ||
+    view.activeSide !== "runner" ||
+    view.timingPoint !== "runner_action.main" ||
+    view.opponent.clicks !== 0 ||
+    view.run ||
+    view.pendingChoice
+  )
+    return [];
+  const paid = new Set(
+    input.legalActions
+      .filter(
+        (a) =>
+          a.side === "corp" &&
+          a.type === "rez_card" &&
+          a.expiresAtStateVersion === view.stateVersion &&
+          a.timingPoint === "runner_action.main" && a.payload?.rootRez === true,
+      )
+      .map((a) => a.actionId),
+  );
+  if (!paid.size) return [];
+  const candidates = buildActionSemanticCandidates({
+    legalActions: input.legalActions,
+    observerSide: input.side,
+    stateVersion: view.stateVersion,
+    visibleSourceDefinitionsByInstanceId:
+      visibleSourceDefinitionsByInstanceId(view),
+    cardSemanticProfilesByDefinitionId:
+      buildActionCardSemanticProfilesByDefinitionId(),
+  });
+  const context = corpContext(
+    input,
+    candidates,
+    residentPlanPortfolioSnapshot(input),
+    undefined,
+  );
+  return validatedEconomyNeeds(context).economyNeeds.flatMap((signal) =>
+    signal.kind === "develop_campaign" &&
+    signal.phase === "rez" &&
+    signal.cadence.kind === "automatic_start_of_turn" &&
+    (signal.deferredStart?.recommendable ||
+      (signal.payback.projectedNetCredits > 0 &&
+        signal.riskAdjustment?.protectionState ===
+          "protected_not_contestable")) &&
+    !signal.restrictedCreditNeed &&
+    !signal.startRezChoiceBinding
+      ? economyCandidates(context, signal)
+          .map(({ candidate }) => candidate.actionId)
+          .filter((id) => paid.has(id))
+      : [],
+  );
 }
 
 function assembleCorpContext(

@@ -68,6 +68,7 @@ import {
   buildPlanningStateIdentity,
   buildRunnerStrategicIntentProfile,
   chooseAiAction,
+  lateCorpCampaignRezActions,
   exportAiRuntimeCheckpoint,
   isAiDeckSnapshotRuntimeError,
   residentPlanPortfolioSnapshot,
@@ -215,7 +216,7 @@ import {
   spectatorEvent,
 } from "./spectator-view";
 import { chronicleTurnNumberForEvent } from "./chronicle-turn-context";
-import { currentSideOffers } from "./current-side-offers";
+import { currentSideOffers, lateCorpCampaignWindowActions } from "./current-side-offers";
 import {
   publicEventHistorySummary,
   type PublicEventHistorySummary,
@@ -1665,6 +1666,14 @@ export class MultiplayerService {
     this.aiRuntimeMatchIds.delete(matchId);
   }
 
+  private hasLateCorpCampaignScheduling(record: StoredMatch): boolean {
+    return (
+      record.match.mode === "human_runner_vs_corp_ai" &&
+      record.match.aiPacingMode === "fast" &&
+      record.match.corpAiVariant === "maestro"
+    );
+  }
+
   /** Corp inputs project many successive states and can take seconds. The
    * per-match lock is held, so the state cannot change while a worker reads
    * its copy, and other matches keep running meanwhile. */
@@ -1690,14 +1699,24 @@ export class MultiplayerService {
       ownDeckSnapshot,
       expectedDeckSnapshot: aiDeckSnapshotExpectationFor(record, side),
     };
+    const withScheduling = (
+      input: AiDecisionInputWithDeckCapabilities,
+    ): AiDecisionInputWithDeckCapabilities =>
+      side === "corp" && this.hasLateCorpCampaignScheduling(record)
+        ? { ...input, corpLateCampaignWindowAvailable: true }
+        : input;
     if (!this.aiInputInWorker)
-      return this.buildAiDecisionInput(state, side, {
-        ...options,
-        chronicle: this.aiChronicle,
-      });
+      return withScheduling(
+        this.buildAiDecisionInput(state, side, {
+          ...options,
+          chronicle: this.aiChronicle,
+        }),
+      );
     try {
-      return await this.aiDecisionWorkers!.buildInput(
-        createAiDecisionInputJob(state, side, options),
+      return withScheduling(
+        await this.aiDecisionWorkers!.buildInput(
+          createAiDecisionInputJob(state, side, options),
+        ),
       );
     } catch (error) {
       // Worker messages preserve the error code but lose the Error prototype.
@@ -5865,6 +5884,14 @@ export class MultiplayerService {
       if (result.state.winner) {
         this.finalizeFinishedMatch(record);
       }
+      // One opportunity after an actually accepted human transition, never
+      // from polling, a declined action, setup, or a duplicate submission.
+      if (
+        input.side === "runner" &&
+        this.hasLateCorpCampaignScheduling(record) &&
+        lateCorpCampaignWindowActions(record.gameState).length
+      )
+        await this.runLateCorpCampaignAfterHumanTransition(record);
       await this.maybeRunAiAfterTransition(record);
       this.syncPlayerClock(record);
       await this.persistAction(record);
@@ -9041,16 +9068,55 @@ export class MultiplayerService {
     return lastResult;
   }
 
-  private async runAiStep(record: StoredMatch): Promise<AiStepResult> {
+  private async runLateCorpCampaignAfterHumanTransition(record: StoredMatch) {
+    // Settle the actual human decision before the optional bot call. Do not
+    // charge the human clock for time during the match-locked bot calculation.
+    if (this.syncPlayerClock(record)) return;
+    const clock = record.match.playerClock;
+    const activity = clock?.activity;
+    const pausedAt = Date.parse(this.now());
+    const pausedByCall = activity?.decisionOwnerSide === "runner" &&
+      activity.pausedAtMs === undefined && Number.isFinite(pausedAt);
+    if (pausedByCall) activity.pausedAtMs = pausedAt;
+    try {
+      await this.runAiStep(record, true);
+    } finally {
+      const resumedAt = Date.parse(this.now());
+      if (pausedByCall && clock?.activity === activity &&
+          Number.isFinite(resumedAt) && clock.visibilityExpiresAtMs !== undefined &&
+          clock.visibilityExpiresAtMs > resumedAt) {
+        activity.startedAtMs += Math.max(0, resumedAt - pausedAt);
+        delete activity.pausedAtMs;
+      }
+      // An expired lease remains paused. The normal transition sync will
+      // rebind the clock to the actual post-action owner, never to the bot.
+    }
+  }
+
+  private async runAiStep(
+    record: StoredMatch,
+    optionalLateCorpRez = false,
+  ): Promise<AiStepResult> {
     const state = record.gameState;
     if (!state || record.match.status !== "active" || state.winner || this.humanAiConnectionClosing(record))
       return { ok: false, code: "ai_no_action" };
     const offers = currentSideOffers(state);
-    const side = offers.aiDecisionSide;
-    const legalActions = structuredClone(offers.aiDecisionActions);
+    if (
+      optionalLateCorpRez &&
+      (!this.hasLateCorpCampaignScheduling(record) ||
+        !lateCorpCampaignWindowActions(state).length)
+    )
+      return { ok: false, code: "ai_no_action" };
+    const side = optionalLateCorpRez ? "corp" : offers.aiDecisionSide;
+    const legalActions = structuredClone(
+      optionalLateCorpRez ? offers.bySide.corp : offers.aiDecisionActions,
+    );
     if (!side || !this.isAiSide(record, side) || legalActions.length === 0)
       return { ok: false, code: "ai_no_action" };
-    const clockDecision = { side, legalActions };
+    // The voluntary call does not obtain the Runner's decision clock.
+    const clockDecision = optionalLateCorpRez
+      ? undefined
+      : { side, legalActions };
     // A timeout is itself the terminal transition for this step.
     if (this.syncPlayerClock(record, this.now(), clockDecision))
       return { ok: true };
@@ -9058,7 +9124,7 @@ export class MultiplayerService {
     let decision: AiDecision;
     let decisionInput: AiDecisionInputWithDeckCapabilities;
     if (
-      prepared &&
+      !optionalLateCorpRez && prepared &&
       prepared.stateVersion === state.stateVersion &&
       prepared.side === side
     ) {
@@ -9098,13 +9164,26 @@ export class MultiplayerService {
           ...(diagnosticCode ? { diagnosticCode } : {}),
         };
       }
+      let optionalIds: string[] | undefined;
+      let optionalCheckpoint: AiRuntimeCheckpointV1 | undefined;
       try {
+        if (optionalLateCorpRez) {
+          const exactPaid = new Set(lateCorpCampaignWindowActions(state).map(a=>a.actionId));
+          optionalIds = lateCorpCampaignRezActions(input).filter(id=>exactPaid.has(id));
+          if (!optionalIds.length) return { ok: false, code: "ai_no_action" };
+          optionalCheckpoint = exportAiRuntimeCheckpoint(
+            input,
+            requiredCheckpointDeckSnapshotId(input),
+          );
+        }
         decision = await this.chooseMatchAiAction(record, input, state);
         if (this.humanAiConnectionClosing(record)) {
           this.releaseAiRuntimeFor(record.match.matchId);
           return { ok: false, code: "ai_no_action" };
         }
       } catch (error) {
+        if (optionalCheckpoint)
+          restoreAiRuntimeCheckpoint(input,requiredCheckpointDeckSnapshotId(input),optionalCheckpoint,{preserveLiveCommitment:true});
         if (this.humanAiConnectionClosing(record)) {
           this.releaseAiRuntimeFor(record.match.matchId);
           return { ok: false, code: "ai_no_action" };
@@ -9123,6 +9202,23 @@ export class MultiplayerService {
           code: "ai_decision_failed",
           ...(diagnosticCode ? { diagnosticCode } : {}),
         };
+      }
+      if (
+        optionalLateCorpRez &&
+        (!decision.actionId ||
+          !optionalIds?.includes(decision.actionId) ||
+          decision.fallbackUsed ||
+          decision.timeoutUsed ||
+          decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId !==
+            "corp.economy")
+      ) {
+        restoreAiRuntimeCheckpoint(
+          input,
+          requiredCheckpointDeckSnapshotId(input),
+          optionalCheckpoint!,
+          { preserveLiveCommitment: true },
+        );
+        return { ok: false, code: "ai_no_action" };
       }
       this.captureResidentPlanPortfolioFor(record, input);
       decisionInput = input;

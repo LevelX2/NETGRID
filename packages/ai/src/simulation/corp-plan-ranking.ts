@@ -170,7 +170,7 @@ export function leadingPlanPrices<T extends Pick<Price, "total">>(
 // estimate into agenda/attack/liquidity weights or count the Runner's cost
 // as Corp revenue. Unknown/cheap-trash opportunities retain their uncertainty.
 export function compareEconomicTie(tied: Price[], prior: Price) {
-  if (!tied.includes(prior) || !prior.economicOpportunity) return;
+  if (!prior.economicOpportunity && tied.includes(prior)) return;
   const safe = tied.filter(
     (row) =>
       row.economicOpportunity &&
@@ -178,6 +178,32 @@ export function compareEconomicTie(tied: Price[], prior: Price) {
       row.attack.exposure <= prior.attack.exposure &&
       !(row.attack.terminal && !prior.attack.terminal),
   );
+  if (!tied.includes(prior)) {
+    // The reference is demonstrably below every measured leader. A known
+    // immediate liquid route beats an otherwise equally priced speculative
+    // setup whose allocation/payback has not been established. This is not
+    // an arbitrary ordering of offers, and the normal risk guard still runs.
+    const knownCredit = safe.filter(
+      (row) =>
+        row.economicOpportunity?.kind === "residual_credit" &&
+        row.economicOpportunity.status === "known",
+    );
+    if (
+      knownCredit.length === 1 &&
+      tied.every(
+        (row) =>
+          row === knownCredit[0] ||
+          row.economicOpportunity?.status === "unpriced",
+      )
+    )
+      return {
+        selected: knownCredit[0]!.index,
+        reason: "strict_leader_known_credit_over_unpriced_setup" as const,
+      };
+    // Do not turn unknown payoffs, incomparable boards or genuinely equal
+    // leaders into an invented priority.
+    if (safe.length !== tied.length) return;
+  }
   const positive = safe.filter(
     (row) =>
       row.economicOpportunity?.status === "conditional" &&
@@ -186,7 +212,7 @@ export function compareEconomicTie(tied: Price[], prior: Price) {
   if (!positive.length) {
     // Avoid a priced setup loss in a readily payable trash scenario when
     // a known residual credit leaves the measured position equally safe.
-    if (prior.economicOpportunity.runnerEffort?.route !== "readily_paid_trash")
+    if (prior.economicOpportunity?.runnerEffort?.route !== "readily_paid_trash")
       return;
     const credit = safe.filter(
       (row) => row.economicOpportunity?.kind === "residual_credit",

@@ -15,7 +15,8 @@ import {
 } from "./economy-installation-facts";
 import { preferConcealedAccessEffect } from "./concealed-access-effect";
 import type { CampaignCheck, IncomeRefusal } from "./campaign-review";
-import { deferredStartCampaign } from "./deferred-start-campaign";
+import { deferredStartCampaign, campaignTrashEffort } from "./deferred-start-campaign";
+import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input-types";
 import { readCampaignIncome } from "./campaign-income-facts";
 import { corpUnsuccessfulRunIncomeProfile } from "./unsuccessful-run-income";
 import { isRemoteServerId, isChoiceSourceOf } from "@netgrid/shared";
@@ -898,6 +899,38 @@ export function corpEconomyDevelopmentCampaigns(
         }
         continue;
       }
+      // A paid early rez of an exposed finite campaign loses the full cost
+      // if the Runner trashes before its first payout. In a controller that
+      // really offers late paid windows, wait rather than buying that risk.
+      // A Runner may end early or create a mandatory window; waiting then
+      // forfeits the payout rather than inventing a later action.
+      if (
+        phase === "rez" &&
+        candidate &&
+        !quote &&
+        !startRezChoiceBinding &&
+        cadence === "automatic_start_of_turn" &&
+        income.finitePoolCredits > 0 &&
+        !("startCondition" in income && income.startCondition !== undefined) &&
+        input.playerView.timingPoint === "corp_action.main" &&
+        (input as AiDecisionInputWithDeckCapabilities)
+          .corpLateCampaignWindowAvailable === true &&
+        actionCost > 0 &&
+        candidate.costProfile.clickCost === 0 &&
+        Number.isSafeInteger(definition.trashCost) &&
+        !reservedScoreServerIds.has(targetServerId) &&
+        !scoreProjects.some((p) => p.sameTurnCloseout || p.deadlinePressure) &&
+        input.playerView.servers.find((s) => s.id === targetServerId)?.ice
+          .length === 0 &&
+        ["full_turn_paid_trash", "readily_paid_trash"].includes(
+          campaignTrashEffort(input, targetServerId, definition.trashCost!)
+            .route,
+        )
+      ) {
+        if (check) check.result = "campaign_wait_for_paid_runner_window";
+        continue;
+      }
+
       let payback = assessCorpEconomyAssetPayback(paybackInput);
       if (!payback) {
         if (check) check.result = "campaign_horizon_unknown";

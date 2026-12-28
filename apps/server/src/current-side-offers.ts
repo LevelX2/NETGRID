@@ -35,3 +35,26 @@ export function currentSideOffers(state: GameState): CurrentSideOffers {
   offersByState.set(state, offers);
   return offers;
 }
+
+/** Only a genuine inactive paid window with no Runner click left. Mandatory
+ * choices, runs and the end-turn transition are never reversed. */
+export function lateCorpCampaignWindowActions(state: GameState) {
+  if (
+    state.activeSide !== "runner" ||
+    state.timingPoint !== "runner_action.main" ||
+    state.runner.clicks !== 0 ||
+    state.run ||
+    state.pendingChoice ||
+    state.winner
+  )
+    return [];
+  const offers = currentSideOffers(state);
+  return offers.aiDecisionSide === "runner"
+    ? offers.bySide.corp.filter(
+        (a) =>
+          a.type === "rez_card" &&
+          a.payload?.runnerActionPaidWindowRez === true &&
+          a.expiresAtStateVersion === state.stateVersion,
+      )
+    : [];
+}

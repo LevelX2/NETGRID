@@ -77,6 +77,9 @@ export type CorpHandManagementSignal = CorpHandPlanSignal &
                 maximumPoints: number;
               } | null;
               futureAccessRequiresRequote: true;
+              visibleAccess: { numerator: number; denominator: number } | null;
+              maximumAfterSingleDraw: number | null;
+              safeAgendaDraw: boolean;
               stock: {
                 agendaDrawFrequency: { numerator: number; denominator: number };
                 addedPointsIfStolenUpper: {
