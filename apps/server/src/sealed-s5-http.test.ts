@@ -10,6 +10,7 @@ import {
   DEFAULT_SEALED_RECIPE,
   type DeckCardEntry,
   type SealedPvpProposalView,
+  type SealedBuildSettings,
   type SealedSessionView,
 } from "@netgrid/decks";
 import { hashState, replayEvents } from "@netgrid/engine";
@@ -188,15 +189,7 @@ async function fixture(maxTotal=5,injectAiFailure=false) {
 }
 type Fixture=Awaited<ReturnType<typeof fixture>>;
 
-type BuildSettings={
-  timing:"sync"|"async";
-  initialMinutes:15|30|45|60|90;
-  deckChange:boolean;
-  betweenMinutes:5|10|15;
-  allowFallback:boolean;
-  matchFormat:"rules_match"|"two_game_side_swap"|"fixed_pairing_repeat";
-  gamesPlanned:2|4;
-};
+type BuildSettings=SealedBuildSettings;
 const swapSettings:BuildSettings={
   timing:"sync",initialMinutes:30,deckChange:false,betweenMinutes:10,
   allowFallback:false,matchFormat:"two_game_side_swap",gamesPlanned:2,
@@ -449,6 +442,130 @@ function assertPastRecord(original:StoredMatch,current:StoredMatch){
 }
 
 describe("S5 native authenticated Sealed series",()=>{
+  it.each([fixedSettings,swapSettings])("binds public invitation options, rejects divergence, persists and applies them to native series $matchFormat",async(baseSettings)=>{
+    const f=await fixture();
+    try {
+      const play={traceRulesProfile:"classic_blind_corp_ties",playerClock:{mode:"player_clock",startingTimeMs:900_000,gracePeriodMs:5000,graceReset:"action"}} as const;
+      const settings={...baseSettings,play};
+      const proposal=(await f.json<{proposal:SealedPvpProposalView}>(await f.call(f.owner,"/api/account/sealed/proposals",{requestId:"s14-options-series",recipe:recipeFor(settings),initialSide:"corp",buildSettings:settings}),201)).proposal;
+      const preview=(await f.json<{proposal:SealedPvpProposalView}>(await f.call(f.guest,"/api/account/sealed/proposals/"+proposal.invitationCode),200)).proposal;
+      expect(preview.buildSettings?.play).toEqual(play);
+      const accept="/api/account/sealed/proposals/"+proposal.invitationCode+"/accept";
+      expect((await f.call(f.guest,accept,{recipe:recipeFor(settings),initialSide:"corp",buildSettings:{...settings,play:{...play,traceRulesProfile:"modern_open"}}})).status).toBe(409);
+      const guest=(await f.json<{session:SealedSessionView}>(await f.call(f.guest,accept,{recipe:recipeFor(settings),initialSide:"corp",buildSettings:settings}),201)).session;
+      const path="/api/account/sealed/"+guest.sessionId;
+      const begun=settings.timing==="sync"?await beginJoint(f,path):{owner:await loadView(f,f.owner,path),guest};
+      const owner=await registerAll(f,f.owner,path,begun.owner);
+      const registeredGuest=await registerAll(f,f.guest,path,begun.guest);
+      expect(owner.build?.settings.play).toEqual(play);
+      expect(registeredGuest.build?.settings.play).toEqual(play);
+      await f.restart();
+      const own=await loadView(f,f.owner,path), peer=await loadView(f,f.guest,path);
+      expect(own.build?.settings.play).toEqual(play); expect(peer.build?.settings.play).toEqual(play);
+      const invalid=firstStartBody(own,"none",settings);
+      for(const change of [{traceRulesProfile:"modern_open"},{playerClock:{mode:"none"}},{playerClock:{mode:"player_clock",startingTimeMs:1}}]){
+        expect((await f.call(f.owner,"/api/matches",{...invalid,settings:{...invalid.settings,...change}})).status).toBe(400);
+      }
+      const game=await startInitial(f,own,peer,settings);
+      expect(game.initial.match.settings).toMatchObject(play);
+      expect(game.initial.gameState.traceRulesProfile).toBe(play.traceRulesProfile);
+      await finishNative(f,game);
+      await loadView(f,f.owner,path);
+      const next=await nextGame(f,path,game,2);
+      expect(next.initial.match.settings).toMatchObject(play);
+      expect(next.initial.gameState.traceRulesProfile).toBe(play.traceRulesProfile);
+      expect(next.owner.response.side).toBe(settings.matchFormat==="two_game_side_swap"?"runner":"corp");
+    }finally{await f.close();}
+  },25000);
+  it.each([ ["runner","oldboy",false],["runner","maestro",true],["corp",undefined,false] ] as const)("persists Solo %s %s and applies the actual configured clock and bot", async(side,variant,timed)=>{
+    const f=await fixture();
+    try {
+      const play:NonNullable<BuildSettings["play"]>={traceRulesProfile:"classic_blind",playerClock:timed?{mode:"player_clock",startingTimeMs:1_200_000,gracePeriodMs:10000,graceReset:"player_change"}:{mode:"none"},...(variant?{corpAiVariant:variant}:{}),aiTraceMode:timed?"detailed":"off"} as const;
+      const {gamesPlanned:_gamesPlanned,...single}=fixedSettings;
+      const settings:BuildSettings={...single,timing:timed?"sync":"async",matchFormat:"rules_match",play};
+      const {initialMinutes,betweenMinutes:_between,allowFallback:_fallback,...active}=settings;
+      const input={requestId:"s14-solo-options",recipe:recipeFor(settings),initialSide:side,buildSettings:{...active,...(timed?{initialMinutes}:{})}};
+      expect((await f.call(f.owner,"/api/account/sealed",{...input,buildSettings:{...settings,play:{...play,playerClock:{mode:"player_clock",startingTimeMs:-1}}}})).status).toBe(400);
+      if(timed) expect((await f.call(f.guest,"/api/account/sealed",input)).status).toBe(400);
+      let view=(await f.json<{session:SealedSessionView}>(await f.call(f.owner,"/api/account/sealed",input),201)).session;
+      const path="/api/account/sealed/"+view.sessionId;
+      if(timed) view=await build(f,f.owner,path,{action:"begin"});
+      expect(Boolean(view.build?.deadlineAt)).toBe(timed);
+      view=await registerAll(f,f.owner,path,view);
+      await f.restart();
+      view=await loadView(f,f.owner,path);
+      expect(view.build?.settings.play).toEqual(play);
+      const body={acquisitionMode:"sealed",sealedSessionId:view.sessionId,playMode:"human_vs_ai",hostSide:side,humanSide:side,aiPacingMode:"manual",isPublic:false,settings:{matchFormat:"rules_match",rulesFormatId:"unlimited",cardPool:view.matchCardPool}};
+      if(variant) expect((await f.call(f.owner,"/api/matches",{...body,corpAiVariant:variant==="oldboy"?"maestro":"oldboy"})).status).toBe(400);
+      const created=await f.json<{matchId:string}>(await f.call(f.owner,"/api/matches",body),201);
+      const match=(await f.storage.load(created.matchId))!;
+      expect(match.match.mode).toBe(side==="runner"?"human_runner_vs_corp_ai":"human_corp_vs_runner_ai");
+      expect(match.match.settings.traceRulesProfile).toBe(play.traceRulesProfile);
+      if(timed) expect(match.match.settings.playerClock).toEqual(play.playerClock);
+      else expect(match.match.settings.playerClock).toBeUndefined();
+      if(variant) expect(match.match.corpAiVariant).toBe(variant);
+      expect(match.match.aiTraceMode).toBe(timed?"detailed":undefined);
+    }finally{await f.close();}
+  },25000);
+  it("carries selected Maestro through a native Solo side swap from Runner-bot to Corp-bot",async()=>{
+    const f=await fixture();
+    try {
+      const play={corpAiVariant:"maestro",traceRulesProfile:"classic_blind",playerClock:{mode:"none"}} as const;
+      const settings={...swapSettings,timing:"async" as const,play};
+      let view=(await f.json<{session:SealedSessionView}>(await f.call(f.owner,"/api/account/sealed",{requestId:"s14-solo-side-swap",recipe:recipeFor(settings),initialSide:"corp",buildSettings:settings}),201)).session;
+      const path="/api/account/sealed/"+view.sessionId;
+      view=await registerAll(f,f.owner,path,view);
+      const first=await f.json<{matchId:string;hostSide:Side;hostSessionToken:string}>(await f.call(f.owner,"/api/matches",{acquisitionMode:"sealed",sealedSessionId:view.sessionId,playMode:"human_vs_ai",hostSide:"corp",humanSide:"corp",aiPacingMode:"manual",isPublic:false,settings:{matchFormat:settings.matchFormat,seriesGamesPlanned:2,rulesFormatId:"unlimited",cardPool:view.matchCardPool}}),201);
+      const before=(await f.storage.load(first.matchId))!;
+      expect(before.match.mode).toBe("human_corp_vs_runner_ai");
+      expect(before.match.corpAiVariant).toBe("maestro");
+      const ended=await f.json<{ok:boolean}>(await f.call(f.owner,"/api/matches/"+first.matchId+"/forfeit",{side:first.hostSide,sessionToken:first.hostSessionToken,scope:"game"}),200);
+      expect(ended.ok).toBe(true);
+      await loadView(f,f.owner,path);
+      const next=await f.json<PrivateStart>(await f.call(f.owner,path+"/next",{}),201);
+      const match=(await f.storage.load(next.matchId))!;
+      expect(next.side).toBe("runner");
+      expect(match.match.mode).toBe("human_runner_vs_corp_ai");
+      expect(match.match.corpAiVariant).toBe("maestro");
+      expect(match.match.settings.traceRulesProfile).toBe("classic_blind");
+      expect(match.match.settings.playerClock).toBeUndefined();
+    }finally{await f.close();}
+  },25000);
+  it("returns the actual Solo/PvP cancellation and invitation withdrawal outcomes to the private preparation list without extending deadlines",async()=>{
+    const f=await fixture();
+    try {
+      const solo=(await f.json<{session:SealedSessionView}>(await f.call(f.owner,"/api/account/sealed",{requestId:"s15-solo-cancel",recipe:recipeFor(fixedSettings),initialSide:"corp",buildSettings:fixedSettings}),201)).session;
+      const soloPath="/api/account/sealed/"+solo.sessionId;
+      const named=(await f.json<{session:SealedSessionView}>(await f.call(f.owner,soloPath+"/drafts",{draft:{name:"Corp · Sealed · 28.12.26 · 12345678",side:"corp",cards:[]}}),201)).session;
+      expect(named.drafts[0]?.deck.name).toContain("Corp · Sealed");
+      const saved=await loadView(f,f.owner,soloPath);
+      expect(saved.drafts).toEqual(named.drafts);
+      const cancelled=await build(f,f.owner,soloPath,{action:"cancel"});
+      expect(cancelled.build?.state).toBe("cancelled");
+      expect((await f.json<{sessions:SealedSessionView[]}>(await f.call(f.owner,"/api/account/sealed"),200)).sessions).toEqual([]);
+      const proposal=(await f.json<{proposal:SealedPvpProposalView}>(await f.call(f.owner,"/api/account/sealed/proposals",{requestId:"s15-invitation-withdraw",recipe:recipeFor(fixedSettings),initialSide:"corp",buildSettings:fixedSettings}),201)).proposal;
+      await f.json(await f.call(f.owner,"/api/account/sealed/proposals/"+proposal.proposalId+"/withdraw",{}),200);
+      expect((await f.json<{proposals:SealedPvpProposalView[]}>(await f.call(f.owner,"/api/account/sealed/proposals"),200)).proposals).toEqual([]);
+      expect((await f.json<{sessions:SealedSessionView[]}>(await f.call(f.owner,"/api/account/sealed"),200)).sessions).toEqual([]);
+      const invite=(await f.json<{proposal:SealedPvpProposalView}>(await f.call(f.owner,"/api/account/sealed/proposals",{requestId:"s15-pvp-cancel",recipe:recipeFor(swapSettings),initialSide:"corp",buildSettings:swapSettings}),201)).proposal;
+      const guest=(await f.json<{session:SealedSessionView}>(await f.call(f.guest,"/api/account/sealed/proposals/"+invite.proposalId+"/accept",{recipe:recipeFor(swapSettings),initialSide:"corp",buildSettings:swapSettings}),201)).session;
+      const path="/api/account/sealed/"+guest.sessionId;
+      const begun=await beginJoint(f,path);
+      const deadline=begun.owner.build?.deadlineAt;
+      f.advance(1000);
+      expect((await loadView(f,f.owner,path)).build?.deadlineAt).toBe(deadline);
+      const requested=await build(f,f.owner,path,{action:"cancel"});
+      expect(requested.build).toMatchObject({state:"building",ownCancelRequested:true,deadlineAt:deadline});
+      const offered=await loadView(f,f.guest,path);
+      expect(offered.build).toMatchObject({state:"building",opponentCancelRequested:true,deadlineAt:deadline});
+      expect(offered.build?.ownCancelRequested).toBeUndefined();
+      expect((await f.json<{sessions:SealedSessionView[]}>(await f.call(f.owner,"/api/account/sealed"),200)).sessions).toHaveLength(1);
+      const ended=await build(f,f.guest,path,{action:"cancel"});
+      expect(ended.build).toMatchObject({state:"cancelled",poolVisible:false});
+      for(const actor of [f.owner,f.guest]) expect((await f.json<{sessions:SealedSessionView[]}>(await f.call(actor,"/api/account/sealed"),200)).sessions).toEqual([]);
+      expect(await f.storage.list()).toEqual([]);
+    }finally{await f.close();}
+  },25000);
   it("synchronizes initial deck construction, resolves the clock with mutual extension and runs a two-game side swap",async()=>{
     const f=await fixture();
     let phase="deal";

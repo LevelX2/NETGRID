@@ -1,5 +1,9 @@
 "use client";
 import { useState } from "react";
+import {
+  DEFAULT_SEALED_PLAY_SETTINGS,
+  type SealedPlaySettings,
+} from "@netgrid/decks";
 import { useTranslations } from "use-intl/react";
 import {
   CORP_AI_VARIANTS,
@@ -16,7 +20,6 @@ import {
 
 export function SealedPlayControls({
   view,
-  initialCorpBot,
   blocked,
   blockedReason,
   busy,
@@ -24,7 +27,8 @@ export function SealedPlayControls({
   compact = false,
 }: {
   view: SealedSoloPreparation;
-  initialCorpBot: CorpAiVariant;
+  /** Legacy caller field is deliberately ignored; never inherit Constructed selection. */
+  initialCorpBot?: CorpAiVariant;
   blocked?: boolean;
   blockedReason?: string | undefined;
   busy?: boolean;
@@ -32,7 +36,9 @@ export function SealedPlayControls({
   compact?: boolean;
 }) {
   const t = useTranslations("Sealed");
-  const [corpBot, setCorpBot] = useState(initialCorpBot);
+  const [legacyCorpBot, setCorpBot] = useState<CorpAiVariant>("oldboy");
+  const play = view.build?.settings.play;
+  const corpBot = play?.corpAiVariant ?? legacyCorpBot;
   const between = view.build?.phase === "between";
   const ready = between
     ? sealedNextReady(view)
@@ -62,6 +68,15 @@ export function SealedPlayControls({
           ) : null}
           {view.pvp ? (
             <p>{t(view.opponentReady ? "peerReady" : "peerBuilding")}</p>
+          ) : play ? (
+            (between ? view.build?.nextSide : view.initialSide) === "runner" ? (
+              <p>
+                {t("corpBot")}: {corpBotDisplayName(corpBot)}
+                {corpBot === "maestro" ? ` · ${t("experimentalBot")}` : ""}
+              </p>
+            ) : (
+              <p>{t("runnerBot")}</p>
+            )
           ) : !between &&
             (view.initialSide === "runner" ||
               view.recipe.sides === "side-swap") ? (
@@ -76,12 +91,14 @@ export function SealedPlayControls({
                   if (isCorpAiVariant(value)) setCorpBot(value);
                 }}
               >
-                {(Object.keys(CORP_AI_VARIANTS) as CorpAiVariant[]).map((id) => (
-                  <option key={id} value={id}>
-                    {corpBotDisplayName(id)}
-                    {id === "maestro" ? ` · ${t("experimentalBot")}` : ""}
-                  </option>
-                ))}
+                {(Object.keys(CORP_AI_VARIANTS) as CorpAiVariant[]).map(
+                  (id) => (
+                    <option key={id} value={id}>
+                      {corpBotDisplayName(id)}
+                      {id === "maestro" ? ` · ${t("experimentalBot")}` : ""}
+                    </option>
+                  ),
+                )}
               </select>
             </label>
           ) : !between ? (
@@ -90,12 +107,17 @@ export function SealedPlayControls({
           <p className={compact ? "meta sealedInlineHelp" : "meta"}>
             {t(
               between
-                ? "nextStartHelp"
+                ? view.pvp
+                  ? "nextStartHelp"
+                  : "soloNextStartHelp"
                 : view.pvp
                   ? "pvpStartHelp"
                   : "botBuildHelp",
             )}
           </p>
+          <SealedPlaySettingsSummary
+            play={play ?? DEFAULT_SEALED_PLAY_SETTINGS}
+          />
           {view.pvp ? <p>{t("pvpCommonSettings")}</p> : null}
           {!ready ? (
             <p role="status">
@@ -126,5 +148,45 @@ export function SealedPlayControls({
         </>
       )}
     </section>
+  );
+}
+
+/** The same public, agreed settings are shown on the invitation and final start. */
+export function SealedPlaySettingsSummary({
+  play,
+}: {
+  play: SealedPlaySettings;
+}) {
+  const t = useTranslations("MatchStart.advanced");
+  const clock = play.playerClock;
+  return (
+    <div className="meta">
+      <p>
+        {t("traceRule")}:{" "}
+        {t(
+          play.traceRulesProfile === "modern_open"
+            ? "trace.modern"
+            : play.traceRulesProfile === "classic_blind"
+              ? "trace.classic"
+              : "trace.classicCorpTies",
+        )}
+      </p>
+      <p>
+        {t("playerTime")}:{" "}
+        {clock.mode === "none" ? (
+          t("noTimeLimit")
+        ) : (
+          <>
+            {t("minutes", { count: clock.startingTimeMs / 60_000 })} ·{" "}
+            {t("gracePeriod")}:{" "}
+            {t("seconds", { count: clock.gracePeriodMs / 1000 })}
+            {clock.gracePeriodMs
+              ? ` · ${t(clock.graceReset === "action" ? "afterAction" : "onPlayerChange")}`
+              : ""}
+          </>
+        )}
+      </p>
+      {play.aiTraceMode === "detailed" ? <p>{t("saveAiTrace")}</p> : null}
+    </div>
   );
 }

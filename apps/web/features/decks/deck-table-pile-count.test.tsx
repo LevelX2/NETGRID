@@ -90,7 +90,6 @@ function render(
           controlsOpen={false}
           numericDetailsReady={false}
           overlapPercent={65}
-          tableWidth={60}
           dirty={false}
           sealed={sealed}
           readOnly={readOnly}
@@ -111,7 +110,6 @@ function render(
           onInsertPileAt={noop}
           onSave={noop}
           onSelectPile={noop}
-          onSetTableWidth={noop}
           onSetCardWidth={noop}
           onSetOverlapPercent={noop}
           onSetPileCount={noop}

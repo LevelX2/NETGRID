@@ -10,7 +10,11 @@ import { SealedBuildControls } from "./SealedBuildControls";
 import { SealedPlayControls } from "./SealedPlayControls";
 import { SealedProposalCard } from "./SealedAccountPreparations";
 import { SealedStartPanel } from "./SealedStartPanel";
-import { acceptSealedProposal, updateSealedBuild } from "./sealed-client";
+import {
+  acceptSealedProposal,
+  updateSealedBuild,
+  sealedBuildRequest,
+} from "./sealed-client";
 import {
   sealedPvpStartPayload,
   sealedSoloStartPayload,
@@ -91,7 +95,84 @@ describe("S5 series and time-bounded building UI", () => {
       expect(html).toContain("10");
     },
   );
-  it("defaults to synchronous 30 minutes and has no implicit draft-switch agreement", () => {
+  it.each([
+    ["de", de],
+    ["en", en],
+    ["fr", fr],
+  ] as const)(
+    "shows the immutable shared trace/clock terms in invitation and final start (%s)",
+    (locale, messages) => {
+      const shared = {
+        traceRulesProfile: "classic_blind_corp_ties",
+        playerClock: {
+          mode: "player_clock",
+          startingTimeMs: 900_000,
+          gracePeriodMs: 5000,
+          graceReset: "action",
+        },
+      } as const;
+      const build = { ...settings, play: shared };
+      const pvp = {
+        ...view,
+        pvp: true as const,
+        opponentReady: true,
+        build: { ...view.build, settings: build },
+      };
+      const html = renderToStaticMarkup(
+        <IntlProvider locale={locale} messages={messages} timeZone="UTC">
+          <SealedProposalCard
+            proposal={{ ...proposal, buildSettings: build }}
+            busy={false}
+            onAccept={vi.fn()}
+          />
+          <SealedPlayControls view={pvp} onStart={vi.fn()} />
+        </IntlProvider>,
+      );
+      expect(
+        html.split(messages.MatchStart.advanced.trace.classicCorpTies),
+      ).toHaveLength(3);
+      expect(html).toContain(messages.MatchStart.advanced.afterAction);
+      expect(html).not.toContain('data-testid="sealed-corp-bot"');
+      expect(
+        sealedPvpStartPayload(pvp, "ready", "Name").settings,
+      ).toMatchObject(shared);
+      const solo = {
+        ...view,
+        build: {
+          ...view.build,
+          settings: {
+            ...build,
+            play: { ...shared, corpAiVariant: "maestro" as const },
+          },
+        },
+      };
+      expect(sealedSoloStartPayload(solo, "oldboy", "Name")).toMatchObject({
+        corpAiVariant: "maestro",
+        settings: shared,
+      });
+      const next = {
+        ...solo,
+        build: {
+          ...solo.build,
+          phase: "between" as const,
+          nextSide: "runner" as const,
+          previousMatchId: "prior",
+        },
+      };
+      const start = renderToStaticMarkup(
+        <IntlProvider locale={locale} messages={messages} timeZone="UTC">
+          <SealedPlayControls
+            view={next}
+            initialCorpBot="oldboy"
+            onStart={vi.fn()}
+          />
+        </IntlProvider>,
+      );
+      expect(start).toContain("Maestro");
+      expect(start).not.toContain('data-testid="sealed-corp-bot"');
+    },
+  );
+  it("defaults Solo to no build/game clock and has no implicit draft-switch agreement", () => {
     const html = render(
       <SealedStartPanel
         csrf="csrf"
@@ -103,13 +184,15 @@ describe("S5 series and time-bounded building UI", () => {
         onOpen={vi.fn()}
       />,
     );
-    expect(html).toContain('value="sync" selected=""');
-    expect(html).toContain('value="30" selected=""');
+    expect(html).toContain('value="async" selected=""');
+    expect(html).toContain('value="none" selected=""');
+    expect(html).not.toContain('data-testid="sealed-build-minutes"');
     expect(html).not.toContain(en.Sealed.fallbackAgreement);
   });
   it("shows the mutual start, no pool action, and a valid extension choice by phase", () => {
     const pending = {
       ...view,
+      pvp: true,
       build: {
         ...view.build,
         state: "waiting",
@@ -147,6 +230,82 @@ describe("S5 series and time-bounded building UI", () => {
     expect(expired).not.toContain(en.Sealed.postponeSeries);
     expect(expired).toContain(en.Sealed.fallbackAgreement);
   });
+  it.each([
+    ["de", de],
+    ["en", en],
+    ["fr", fr],
+  ] as const)(
+    "shows timed Solo without shared-begin wording, and omits inapplicable async fallback (%s)",
+    (locale, messages) => {
+      const waiting = {
+        ...view,
+        build: {
+          ...view.build,
+          state: "waiting",
+          poolVisible: false,
+          ownStarted: false,
+        },
+      } as unknown as SealedSessionView;
+      const wrap = (child: React.ReactNode) =>
+        renderToStaticMarkup(
+          <IntlProvider locale={locale} messages={messages} timeZone="UTC">
+            {child}
+          </IntlProvider>,
+        );
+      const solo = wrap(
+        <SealedBuildControls
+          view={waiting}
+          busy={false}
+          onAction={vi.fn()}
+          onRefresh={vi.fn()}
+        />,
+      );
+      expect(solo).toContain(messages.Sealed.soloBuildWaiting);
+      expect(solo).toContain(messages.Sealed.soloBeginBuild);
+      expect(solo).not.toContain(messages.Sealed.buildStatus.waiting);
+      const expired = wrap(
+        <SealedBuildControls
+          view={{ ...waiting, build: { ...waiting.build!, state: "expired" } }}
+          busy={false}
+          onAction={vi.fn()}
+          onRefresh={vi.fn()}
+        />,
+      );
+      expect(expired).toContain(messages.Sealed.soloBuildExpired);
+      const asyncSettings = {
+        ...settings,
+        timing: "async" as const,
+        allowFallback: false,
+      };
+      const between = wrap(
+        <SealedBuildControls
+          view={{
+            ...waiting,
+            build: {
+              ...waiting.build!,
+              settings: asyncSettings,
+              phase: "between",
+              state: "building",
+            },
+          }}
+          busy={false}
+          onAction={vi.fn()}
+          onRefresh={vi.fn()}
+        />,
+      );
+      expect(between).not.toContain(messages.Sealed.noFallback);
+      expect(between).not.toContain(messages.Sealed.fallbackAgreement);
+      const invite = wrap(
+        <SealedProposalCard
+          proposal={{ ...proposal, buildSettings: asyncSettings }}
+          busy={false}
+          onAccept={vi.fn()}
+        />,
+      );
+      expect(invite).not.toContain(messages.Sealed.noFallback);
+      expect(invite).not.toContain(messages.Sealed.fallbackAgreement);
+    },
+  );
   it("gates series start and next start on authoritative frozen required decks", () => {
     expect(sealedSoloReady(view)).toBe(true);
     expect(
@@ -156,16 +315,27 @@ describe("S5 series and time-bounded building UI", () => {
       sealedSoloReady({ ...view, build: { ...view.build, state: "building" } }),
     ).toBe(false);
     const body = sealedSoloStartPayload(
-      view,
-      "maestro",
-      "Name",
-      "modern_open",
       {
-        playerClockMode: "player_clock",
-        playerClockMinutes: 15,
-        playerClockGraceSeconds: 5,
-        playerClockGraceReset: "action",
+        ...view,
+        build: {
+          ...view.build,
+          settings: {
+            ...settings,
+            play: {
+              corpAiVariant: "maestro",
+              traceRulesProfile: "classic_blind",
+              playerClock: {
+                mode: "player_clock",
+                startingTimeMs: 900_000,
+                gracePeriodMs: 5000,
+                graceReset: "action",
+              },
+            },
+          },
+        },
       },
+      "oldboy", // saved variant must override a competing argument
+      "Name",
     );
     expect(body.settings).toMatchObject({
       playerClock: {
@@ -173,6 +343,7 @@ describe("S5 series and time-bounded building UI", () => {
         graceReset: "action",
         gracePeriodMs: 5000,
       },
+      traceRulesProfile: "classic_blind",
       matchFormat: "two_game_side_swap",
       seriesGamesPlanned: 4,
     });
@@ -214,6 +385,32 @@ describe("S5 series and time-bounded building UI", () => {
         />,
       ),
     ).toContain(en.Sealed.confirmNextGame);
+  });
+  it("omits inactive new timing/fallback values from the actual preparation contract", () => {
+    const play = {
+      traceRulesProfile: "modern_open",
+      playerClock: { mode: "none" },
+    } as const;
+    expect(
+      sealedBuildRequest({ ...settings, play, timing: "async" }),
+    ).not.toHaveProperty("initialMinutes");
+    expect(
+      sealedBuildRequest({ ...settings, play, timing: "async" }),
+    ).not.toHaveProperty("betweenMinutes");
+    expect(
+      sealedBuildRequest({
+        ...settings,
+        play,
+        timing: "sync",
+        deckChange: false,
+        allowFallback: false,
+      }),
+    ).not.toHaveProperty("allowFallback");
+    expect(sealedBuildRequest({ ...settings, play })).toMatchObject({
+      initialMinutes: 30,
+      betweenMinutes: 10,
+      allowFallback: true,
+    });
   });
   it("resends only shown agreed options and exact saved draft version on user action", async () => {
     const f = vi

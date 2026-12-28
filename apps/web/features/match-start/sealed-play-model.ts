@@ -1,7 +1,9 @@
-import type { SealedSessionView } from "@netgrid/decks";
-import type { CorpAiVariant, TraceRulesProfile } from "@netgrid/shared";
+import {
+  DEFAULT_SEALED_PLAY_SETTINGS,
+  type SealedSessionView,
+} from "@netgrid/decks";
+import type { CorpAiVariant } from "@netgrid/shared";
 import { WEB_AI_LEVELS } from "./match-setup-form";
-import type { MatchStartStorageSettings } from "./match-start-storage";
 
 export type SealedSoloPreparation = Pick<
   SealedSessionView,
@@ -56,13 +58,9 @@ export function sealedSoloStartPayload(
   view: SealedSoloPreparation,
   corpAiVariant: CorpAiVariant,
   displayName: string,
-  traceRulesProfile: TraceRulesProfile,
-  clock: Pick<
-    MatchStartStorageSettings,
-    "playerClockMode" | "playerClockMinutes" | "playerClockGraceSeconds" | "playerClockGraceReset"
-  >,
 ) {
   if (!sealedSoloReady(view)) throw new Error("sealed_registration_invalid");
+  const play = view.build?.settings.play ?? DEFAULT_SEALED_PLAY_SETTINGS;
   return {
     acquisitionMode: "sealed" as const,
     sealedSessionId: view.sessionId,
@@ -70,10 +68,16 @@ export function sealedSoloStartPayload(
     hostSide: view.initialSide,
     humanSide: view.initialSide,
     ...(view.initialSide === "runner" || view.recipe.sides === "side-swap"
-      ? { corpAiVariant }
+      ? {
+          corpAiVariant:
+            view.build?.settings.play?.corpAiVariant ?? corpAiVariant,
+        }
       : {}),
     displayName,
     ...WEB_AI_LEVELS,
+    ...(play.aiTraceMode === "detailed"
+      ? { aiTraceMode: "detailed" as const }
+      : {}),
     aiPacingMode: "paced" as const,
     isPublic: false,
     spectatorsAllowed: false,
@@ -84,17 +88,9 @@ export function sealedSoloStartPayload(
         : {}),
       cardPool: view.matchCardPool,
       rulesFormatId: "unlimited" as const,
-      traceRulesProfile,
+      traceRulesProfile: play.traceRulesProfile,
       agendaPointsToWin: 7,
-      playerClock:
-        clock.playerClockMode === "player_clock"
-          ? {
-              mode: "player_clock" as const,
-              startingTimeMs: clock.playerClockMinutes * 60_000,
-              gracePeriodMs: clock.playerClockGraceSeconds * 1000,
-              graceReset: clock.playerClockGraceReset,
-            }
-          : { mode: "none" as const },
+      playerClock: play.playerClock,
     },
     // No client-provided deck, pool contents, random seed or standard-deck fallback.
   };
@@ -110,6 +106,7 @@ export function sealedPvpStartPayload(
 ) {
   if (!sealedPvpReady(view) || !readyId)
     throw new Error("sealed_registration_invalid");
+  const play = view.build?.settings.play ?? DEFAULT_SEALED_PLAY_SETTINGS;
   return {
     acquisitionMode: "sealed" as const,
     sealedSessionId: view.sessionId,
@@ -126,9 +123,9 @@ export function sealedPvpStartPayload(
         : {}),
       cardPool: view.matchCardPool,
       rulesFormatId: "unlimited" as const,
-      traceRulesProfile: "modern_open" as const,
+      traceRulesProfile: play.traceRulesProfile,
       agendaPointsToWin: 7,
-      playerClock: { mode: "none" as const },
+      playerClock: play.playerClock,
     },
   };
 }

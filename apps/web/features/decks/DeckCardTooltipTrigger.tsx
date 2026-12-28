@@ -94,6 +94,11 @@ export function DeckCardTooltipTrigger({
     : "";
   const detailLines =
     card && detail ? catalogDetailLines(detail, typeLine) : [];
+  const { title: cardTitle } = useCardDisplayText(
+    card?.catalogCardId,
+    card?.title ?? "",
+    "",
+  );
   const { title: tooltipTitle, rulesText } = useCardDisplayText(
     card?.catalogCardId,
     card?.title ?? "",
@@ -293,7 +298,7 @@ export function DeckCardTooltipTrigger({
       onClick={onSelect}
       ref={triggerRef}
       title={nativeTitle}
-      aria-label={rarityLabel ? `${tooltipTitle}, ${rarityLabel}` : undefined}
+      aria-label={rarityLabel ? `${cardTitle}, ${rarityLabel}` : undefined}
       aria-describedby={tooltipId}
       tabIndex={0}
       onDoubleClick={(event) => {

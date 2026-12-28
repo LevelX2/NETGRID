@@ -2,7 +2,7 @@
 
 import { type CardDefinitionId } from "@netgrid/shared";
 import { Trash2 } from "lucide-react";
-import type { CSSProperties } from "react";
+import { memo, type CSSProperties } from "react";
 import { useLocale, useTranslations } from "use-intl/react";
 
 import { cardMetricLine, formatCardTypeLine } from "../cards/card-text-lines";
@@ -80,7 +80,8 @@ type DeckBuilderDetail = DeckBuilderCard & {
   definitionId?: CardDefinitionId;
 };
 
-export function DeckTableLibraryCard({
+// Changing the grid width only changes overlap for cards crossing the first row.
+export const DeckTableLibraryCard = memo(function DeckTableLibraryCard({
   card,
   detail,
   overlapped,
@@ -99,7 +100,7 @@ export function DeckTableLibraryCard({
   selected: boolean;
   readOnly?: boolean;
   stackIndex: number;
-  onSelect(): void;
+  onSelect(cardId: CardDefinitionId): void;
 }) {
   const { title } = useCardDisplayText(card.catalogCardId, card.title, "");
   const classification = useTranslations("Cards.classification");
@@ -116,7 +117,7 @@ export function DeckTableLibraryCard({
       cardId={card.catalogCardId}
       poolOrigin={poolOrigin}
       className={`deckTableLibraryCard ${overlapped ? "overlapped" : ""} ${quantity > 0 ? "inDeck" : ""} ${selected ? "selected" : ""} ${exhausted ? "sealedPoolExhausted" : ""}`}
-      onSelect={onSelect}
+      onSelect={() => onSelect(card.catalogCardId)}
       style={{ "--deck-table-card-z": stackIndex } as CSSProperties}
     >
       <div
@@ -163,7 +164,7 @@ export function DeckTableLibraryCard({
       </div>
     </DeckCardTooltipTrigger>
   );
-}
+});
 
 export function DeckLibraryCard({
   card,

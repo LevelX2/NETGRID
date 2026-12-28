@@ -522,6 +522,94 @@
   min-width: 0;
   container: sealed-setup / inline-size;
 }
+.sealedEntryPaths {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.sealedEntryChoices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  min-width: 0;
+}
+.sealedEntryChoice {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 7px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--text);
+  text-align: start;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.25;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.sealedEntryChoice > svg,
+.sealedEntryCount { flex: 0 0 auto; }
+.sealedEntryChoice > span:not(.sealedEntryCount) { min-width: 0; }
+.sealedEntryChoice[aria-pressed="true"] {
+  border-color: var(--start-accent);
+  background: color-mix(in srgb, var(--start-accent) 13%, var(--start-control));
+  color: var(--start-accent);
+  box-shadow: inset 0 -3px var(--start-accent);
+}
+.sealedEntryChoice:focus-visible,
+.sealedEntryPaths h3:focus-visible {
+  outline: 2px solid var(--runner);
+  outline-offset: 2px;
+}
+.sealedEntryCount {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-inline-start: auto;
+  min-width: 24px;
+  min-height: 24px;
+  padding-inline: 5px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+}
+.sealedEntryContent:not([hidden]) {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.sealedEntryContent[hidden] { display: none; }
+.sealedEntryNotice {
+  padding: 8px 10px;
+  border-inline-start: 3px solid var(--runner);
+  background: var(--active-control-bg);
+  color: var(--active-control-text);
+  overflow-wrap: anywhere;
+}
+.sealedAccountContent {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px;
+  border-top: 1px solid var(--line);
+}
+.sealedInvitePreview {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.sealedInvitePreview > h3 { font-size: 15px; }
+@container sealed-setup (max-width: 560px) {
+  .sealedEntryChoices { grid-template-columns: minmax(0, 1fr); }
+  .sealedEntryChoice { min-height: 44px; }
+  .matchStartConsole .formGrid.sealedSettings { grid-template-columns: minmax(0, 1fr); }
+}
 .sealedSetup :is(p, h3) {
   margin: 0;
 }
@@ -535,6 +623,30 @@
   align-items: end;
   min-width: 0;
 }
+.sealedBots > :only-child {
+  grid-column: 1/-1;
+}
+.sealedFixedBot > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  color: var(--text);
+  background: var(--start-control);
+  font-weight: 500;
+}
+.sealedSetup .advancedMatchOptions > .sealedTiming {
+  padding: 14px 14px 4px;
+}
+.sealedSetup .advancedMatchOptions .matchStartSwitch {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+.sealedFixedBot,
 .sealedTiming > label,
 .sealedVital > label,
 .sealedInviteEntry > label {
@@ -812,7 +924,6 @@
   color: var(--active-control-text);
 }
 .sealedPreparations > summary strong,
-.sealedCodeHint,
 .sealedListHeader .button {
   display: inline-flex;
   align-items: center;
@@ -826,18 +937,14 @@
   color: var(--runner);
   flex-shrink: 0;
 }
-.sealedCodeHint {
-  margin-inline-start: auto;
-  font-weight: 600;
-}
 .sealedPreparations[open] > summary > svg {
   transform: rotate(180deg);
 }
-.sealedPreparations > .continueGames {
+.sealedPreparations .continueGames,
+.sealedEntryPaths .continueGames {
+  min-width: 0;
   border: 0;
-  border-top: 1px solid var(--line);
-  border-radius: 0 0 8px 8px;
-  padding: 12px;
+  padding: 0;
   grid-template-columns: minmax(0, 1fr);
   font-size: 14px;
 }
@@ -855,19 +962,23 @@
   min-height: 34px;
   font-size: 13px;
 }
-.sealedPreparations .meta {
+.sealedPreparations .meta,
+.sealedEntryPaths .meta {
   font-size: 13px;
   line-height: 1.4;
 }
-.sealedPreparations .continueGame > div {
+.sealedPreparations .continueGame > div,
+.sealedEntryPaths .continueGame > div {
   min-width: 0;
   flex: 1 1 22rem;
 }
-.sealedPreparations .continueGame input {
+.sealedPreparations .continueGame input,
+.sealedEntryPaths .continueGame input {
   width: 100%;
   min-width: 0;
 }
-.sealedPreparations .sealedProposal > div {
+.sealedPreparations .sealedProposal > div,
+.sealedEntryPaths .sealedProposal > div {
   display: grid;
   gap: 5px;
   padding: 12px;
@@ -927,8 +1038,13 @@
     justify-content: center;
   }
 }
-.sealedInviteEntry > :nth-child(n + 3) {
-  grid-column: 1/-1;
+.sealedInviteEntry > :not(label, button) { grid-column: 1/-1; }
+.sealedInviteEntry > h3 { font-size: 15px; }
+.sealedEntryPaths .sealedInviteEntry { border-top: 0; padding-top: 0; }
+@container sealed-setup (max-width: 520px) {
+  .sealedEntryPaths .sealedInviteEntry { grid-template-columns: minmax(0, 1fr); }
+  .sealedEntryPaths .sealedInviteEntry .button,
+  .sealedEntryPaths .sealedResumeList .button { min-height: 44px; white-space: normal; }
 }
 .sealedInviteEntry > *,
 .sealedSetup .continueGames,

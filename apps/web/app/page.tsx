@@ -445,6 +445,7 @@ function GamePage({
   >("constructed");
   const [sealedDirty, setSealedDirty] = useState(false);
   const sealedEditorHandle = useRef<SealedEditorHandle>(null);
+  const openAccountFromHash = useRef<() => void>(() => setEntryTab("account"));
   const workspaceScope = accountSession.session?.sessionId ?? accountId;
   const sealedWorkspaceCache = useRef<{
     scope: typeof workspaceScope;
@@ -475,7 +476,10 @@ function GamePage({
     sealedEditor.scope === workspaceScope
       ? sealedEditor
       : undefined;
+  const sealedEditorIdentity = useRef<string | undefined>(undefined);
+  sealedEditorIdentity.current = ownSealedEditor?.session.sessionId;
   useEffect(() => {
+    sealedEditorIdentity.current = undefined;
     setSealedEditor(undefined);
     setSealedDirty(false);
     setDeckSwitch(undefined);
@@ -487,8 +491,7 @@ function GamePage({
   }, [accountId]);
   useEffect(() => {
     const openInvitation = () => {
-      if (/^#(invite|reset)=/.test(window.location.hash))
-        setEntryTab("account");
+      if (/^#(invite|reset)=/.test(window.location.hash)) openAccountFromHash.current();
     };
     openInvitation();
     window.addEventListener("hashchange", openInvitation);
@@ -2463,6 +2466,7 @@ function GamePage({
         return;
       }
       returnToSavedGames();
+      sealedEditorIdentity.current = preparation.sessionId;
       setSealedEditor({
         accountId,
         scope: workspaceScope,
@@ -2634,6 +2638,7 @@ function GamePage({
       closeSocket();
       transitions.openJoined(resumed, account.displayName);
       if (sealedPvpMenu) {
+        sealedEditorIdentity.current = undefined;
         setSealedEditor(undefined);
         setSealedDirty(false);
       }
@@ -2984,7 +2989,7 @@ function GamePage({
   function switchDeckWorkspace(switchTo: () => void, checkPersonal = true) {
     if (deckSwitchLock.current || deckSwitch) return;
     const sealed = ownSealedEditor ? sealedEditorHandle.current : null;
-    if (sealed?.busy || (!sealed && accountDeckBusy && checkPersonal)) return;
+    if (sealed?.busy || (ownSealedEditor && sealedDirty && !sealed) || (!sealed && accountDeckBusy && checkPersonal)) return;
     const source = sealed?.dirty
       ? sealed
       : !ownSealedEditor && checkPersonal && selectedDeckDirty && selectedDeck
@@ -3035,6 +3040,10 @@ function GamePage({
       setDeckSwitchBusy(false);
     }
   }
+  openAccountFromHash.current = () => {
+    if (ownSealedEditor) leaveSealedWorkspace("account");
+    else setEntryTab("account");
+  };
   const deckWorkspaceNavigation = (
     <DeckWorkspaceNavigation
       key={workspaceScope ?? "guest"}
@@ -3052,10 +3061,6 @@ function GamePage({
           setEntryTab("play");
         }
       }}
-      onGames={() => {
-        if (ownSealedEditor) leaveSealedWorkspace("recent");
-        else setEntryTab("recent");
-      }}
     />
   );
 
@@ -3065,6 +3070,7 @@ function GamePage({
     switchDeckWorkspace(() => {
       if (workspaceBinding !== sealedWorkspaceCache.current) return;
       setSealedDirty(false);
+      sealedEditorIdentity.current = view.sessionId;
       setSealedEditor({ accountId, scope: workspaceScope, session: view });
       setEntryTab("decks");
       dismissNotice();
@@ -3073,6 +3079,7 @@ function GamePage({
   function leaveSealedWorkspace(tab: EntryTab, prepare = false) {
     switchDeckWorkspace(() => {
       setSealedDirty(false);
+      sealedEditorIdentity.current = undefined;
       setSealedEditor(undefined);
       if (tab === "decks") {
         setStandardDeckTablePreviewId(null);
@@ -3089,6 +3096,7 @@ function GamePage({
       return;
     }
     switchDeckWorkspace(() => {
+      sealedEditorIdentity.current = undefined;
       setSealedEditor(undefined);
       setSealedDirty(false);
       setLocalDeckTableEditId(null);
@@ -3104,6 +3112,7 @@ function GamePage({
       return;
     }
     switchDeckWorkspace(() => {
+      sealedEditorIdentity.current = undefined;
       setSealedEditor(undefined);
       setSealedDirty(false);
       setStandardDeckTablePreviewId(null);
@@ -3497,7 +3506,7 @@ function GamePage({
         />
         {!latest ? (
           <SealedAccountPreparations
-            key={accountId ?? "guest"}
+            key={workspaceScope ?? "guest"}
             accountId={accountId}
             csrf={accountSession.csrfToken}
             onOpen={openSealedWorkspace}
@@ -3669,7 +3678,13 @@ function GamePage({
             ? {
                 busy: accountSession.busy,
                 error: accountSession.error,
-                perform: accountSession.logout,
+                perform: async () => {
+                  if (ownSealedEditor) {
+                    switchDeckWorkspace(() => { void accountSession.logout(); }, false);
+                    return false;
+                  }
+                  return accountSession.logout();
+                },
               }
             : undefined
         }
@@ -3756,9 +3771,9 @@ function GamePage({
                   onAcquisition={(value) => {
                     setDeckAcquisition(value);
                   }}
-                  sealedPanel={
+                  sealedPanel={(configuration) => (
                     <SealedStartPanel
-                      key={accountId ?? "guest"}
+                      key={workspaceScope ?? "guest"}
                       accountId={accountId}
                       csrf={accountSession.csrfToken}
                       allowed={!betaAccess.newMatchBlocked}
@@ -3766,9 +3781,11 @@ function GamePage({
                       initialSide={humanAiSideSelection}
                       swap={false}
                       capacity={accountMatchCapacity}
+                      canStartAiTrace={accountSession.account?.role === "admin"}
                       onOpen={openSealedWorkspace}
+                      configuration={configuration}
                     />
-                  }
+                  )}
                   practice={practice}
                   {...participantProps}
                   entryPending={matchEntryPending?.kind ?? null}
@@ -3960,6 +3977,15 @@ function GamePage({
                   catalogStatus={deckCatalogStatus}
                   onRetryCatalog={retryDeckCatalog}
                   onDirtyChange={setSealedDirty}
+                  onClosed={(outcome) => {
+                    if (workspaceBinding !== sealedWorkspaceCache.current || sealedEditorIdentity.current !== ownSealedEditor.session.sessionId) return;
+                    setSealedDirty(false);
+                    sealedEditorIdentity.current = undefined;
+                    setSealedEditor(undefined);
+                    workspaceBinding.states.delete(ownSealedEditor.session.sessionId);
+                    setEntryTab("recent");
+                    setNotice(sealedT(outcome === "withdrawn" ? "invitationWithdrawn" : outcome === "cancelled" ? "preparationCancelled" : "preparationClosed"));
+                  }}
                   getReadyId={getResumeReadyId}
                   play={{
                     initialCorpBot: corpAiVariant,
@@ -3983,6 +4009,7 @@ function GamePage({
                             workspaceBinding === sealedWorkspaceCache.current
                           ) {
                             setSealedDirty(false);
+                            sealedEditorIdentity.current = undefined;
                             setSealedEditor(undefined);
                           }
                         },
