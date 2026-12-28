@@ -88,7 +88,8 @@ it.each(["source", "version", "native source", "semantic version", "type"])(
       },
     };
     if (fault === "native source") action.source = "other-instance";
-    if (fault === "semantic version") source.stateVersion--;
+    if (fault === "semantic version")
+      source.stateVersion = f.input.playerView.stateVersion - 1;
     if (fault === "type") source.actionType = "draw_card";
     if (fault === "source") signal.commitmentId = "foreign-source";
     if (fault === "version") action.expiresAtStateVersion--;

@@ -856,7 +856,15 @@ describe("Runner tactical plan modules", () => {
 
     expect(
       module
-        .materialize(instance, assessment, runnerContext)
+        .materialize(
+          instance,
+          requireValidatedPlanAssessment(
+            assessment,
+            RUNNER_PLAN_PRIORITY_POLICY,
+            10,
+          ),
+          runnerContext,
+        )
         .candidates.map((c) => [c.candidate.actionId, c.stepValue]),
     ).toEqual([
       ["remote", 20],

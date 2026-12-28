@@ -133,9 +133,9 @@ function runWindowCandidates(
   );
   const commitment = signal.accessCommitment;
   // A declined or stale trash action cannot fund a commitment or penalize declining.
+  const budget = commitment?.trashBudget;
   const committed =
-    commitment?.intendedAction === "trash" &&
-    typeof commitment.trashBudget === "number"
+    commitment?.intendedAction === "trash" && typeof budget === "number"
       ? admitted.filter(
           (entry) =>
             entry.actionType === "trash_accessed_card" &&
@@ -143,7 +143,7 @@ function runWindowCandidates(
             commitment.knownTargetDefinitionIds.includes(
               entry.sourceDefinitionId,
             ) &&
-            actionCreditCost(entry) <= commitment.trashBudget!,
+            actionCreditCost(entry) <= budget,
         )
       : [];
   return admitted.map((candidate) => ({

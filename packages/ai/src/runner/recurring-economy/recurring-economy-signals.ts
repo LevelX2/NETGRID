@@ -45,7 +45,8 @@ export function runnerRecurringEconomySignals(
   const actions = currentLegalActionsById(input);
   for (const route of preparedRunOpportunities) {
     if (!route.ready) continue;
-    const action = actions.get(route.actionId);
+    const action =
+      route.actionId === undefined ? undefined : actions.get(route.actionId);
     if (
       input.side !== "runner" ||
       !action ||
