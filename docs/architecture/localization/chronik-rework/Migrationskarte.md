@@ -1327,10 +1327,25 @@ Wartungstext. Die Antwort fasst nur die durch `effectId` gebundene Reparatur
 zusammen. Ein weiterer Effekt derselben Quelle bleibt sichtbar.
 Belege in `while-were-at-it-chronicle.test.tsx`, `chronicle-overhaul.test.ts`
 und `maintenance-window-chronicle.test.ts`.
-- **12.9c.5b.7 offen** · Die übrigen direkten Wahlpfade verwenden in
-`projection.ts` noch `prepareEvent` und `describeChoice`. Die Erkennung
-der öffentlichen Ergebnisse schrittweise bei der jeweiligen Familie
-bündeln und auch den Effektfilter prüfen.
+- **12.9c.5b.7a** · Die vorhandenen gemeinsamen Choice-Owner erhalten
+die vor dem Rückbau fehlenden öffentlichen Fakten: Installationshindernis,
+Herkunft einer temporären Installation, Post-Bid-Linkfortschritt einschließlich
+weiterer angebotener Wahl sowie die Zuordnung jedes Purge-ICE zu seinem Fort.
+Offene Finanzierungs- und Erfolgsreaktionsphasen behaupten noch keinen
+Linkfortschritt; nur ein tatsächlicher Fortschritts- oder Abschlussbeleg
+verlangt dessen Mengen.
+`chronicle-choice-facts.test.tsx` prüft die vier Gegenfälle, gleiche ICE an
+verschiedenen Forts und beschädigte Bindungen. Die native SMC-Probe prüft
+die Abweisung eines unbezahlbaren Ziels; gelieferte Abbruchgründe sind als
+synthetische Eingaben gekennzeichnet. Native Signpost-/Springboard-Folgen
+prüfen Enginebeleg, Replay und beide Sichten
+sowie Zuschauer in DE/EN/FR. Keine neue Engine-Schnittstelle oder Paarregel.
+- **12.9c.5b.7b offen** · Die übrigen direkten Wahlpfade verwenden in
+`projection.ts` noch `prepareEvent` und `describeChoice`. Den bereits
+getroffenen Ergebnisentscheid einschließlich früher Spezialreturns und
+Effektverbraucher verbindlich weiterreichen; die sieben alten Choice-Darsteller
+danach nach konkreter Löschfreigabe abbauen. Keine erneute Textformatierung
+im Unterdrücker und kein zweiter Feldkatalog.
 
 ## Zuordnung der aufgelösten Effekte
 

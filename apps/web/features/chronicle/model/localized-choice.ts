@@ -85,6 +85,21 @@ export function semanticTraceChoicePresentation(
     };
   }
 
+  let postBidProgress: string | undefined;
+  if (payload.traceStep === "post_bid_link" &&
+      (payload.postBidTraceLinkDelta !== undefined || payload.postBidTraceLinkBonus !== undefined ||
+       typeof payload.traceSuccessful === "boolean")) {
+    const link = numberValue(payload.runnerLink), strength = numberValue(payload.runnerStrength);
+    const bonus = numberValue(payload.postBidTraceLinkBonus);
+    if (link === undefined || strength === undefined || bonus === undefined)
+      throw Error("chronicle_post_bid_link_progress_missing");
+    postBidProgress = translate("trace.postBidProgress", { link, strength, bonus });
+    if (payload.postBidTraceLinkChoiceOpened === true)
+      postBidProgress += " " + translate("trace.postBidChoiceOpened");
+    if (typeof payload.traceSuccessful !== "boolean")
+      return { title: translate("trace.postBidUpdated"), description: postBidProgress,
+        chips: [translate("trace.label")] };
+  }
   if (
     (payload.traceStep !== "runner_bid" &&
       payload.traceStep !== "post_bid_link") ||
@@ -131,9 +146,9 @@ export function semanticTraceChoicePresentation(
           description: `${bidDescription} ${translate("trace.resolvedStatus", {
             traceValue,
             runnerStrength,
-          })}`,
+          })}${postBidProgress ? " " + postBidProgress : ""}`,
         }
-      : { description: bidDescription }),
+      : { description: postBidProgress ? bidDescription + " " + postBidProgress : bidDescription }),
     chips: [
       translate("trace.label"),
       translate("trace.corpBidChip", { amount: corpBid }),

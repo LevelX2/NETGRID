@@ -460,6 +460,19 @@ export function programInstallationMemoryDetail(
     const searchSourceTitle = name(d("sourceDefinitionId")) ?? s("sourceTitle");
     const showSearchSource =
       !publicStackSearch || searchSourceTitle !== undefined;
+    let description = b("temporaryInstall") === true || hidden === "sneak_preview_install_program"
+      ? detail("returnsAtTurnEnd") : undefined;
+    if (!installed && !deferred && p.installBlockedReason !== undefined) {
+      const reasons = {
+        insufficient_credits: "programInstallBlockedCredits",
+        insufficient_memory: "programInstallBlockedMemory",
+        unique_already_installed: "programInstallBlockedUnique",
+      } as const;
+      const reason = s("installBlockedReason");
+      if (!reason || !Object.hasOwn(reasons, reason))
+        throw Error("chronicle_program_install_blocked_reason_invalid");
+      description = detail(reasons[reason as keyof typeof reasons]);
+    }
     return say(
       deferred
         ? "programPendingMu"
@@ -484,21 +497,23 @@ export function programInstallationMemoryDetail(
           context.cardTitle ??
           target,
       },
-      b("temporaryInstall") === true ||
-        hidden === "sneak_preview_install_program"
-        ? detail("returnsAtTurnEnd")
-        : undefined,
+      description,
     );
   }
   if (
     hidden === "temporary_program_install" ||
     hidden === "p3_38_stack_or_trash_program_install"
-  )
+  ) {
+    const reveal = s("searchReveal");
+    if (s("searchDestination") !== "install_program" || (reveal !== "public" && reveal !== "hidden"))
+      throw Error("chronicle_temporary_program_origin_missing");
     return say(
       "temporaryProgramInstall",
-      { program: name(d("installedProgramDefinitionId")) ?? target },
+      { program: name(d("installedProgramDefinitionId")) ?? target,
+        origin: detail(reveal === "public" ? "temporaryInstallFromStack" : "temporaryInstallFromHeap") },
       detail("returnsAtTurnEnd"),
     );
+  }
   if (hidden === "temporary_program_install_end_turn_return")
     return say("temporaryProgramReturn", {
       count: known(n("returnedCount")),

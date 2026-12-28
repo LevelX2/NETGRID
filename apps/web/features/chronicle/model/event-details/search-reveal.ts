@@ -2,7 +2,8 @@ import type { EventDetailContext } from "../event-detail-context";
 import { type ChronicleDetail } from "../detail-types";
 import { chronicleServerLabel } from "../chronicle-public-location";
 import { isSecurityPurgePayload } from "../../../actions/action-payload";
-import { publicTitles } from "../detail-payload";
+import { publicTitles, quantity } from "../detail-payload";
+import { cardDefinitionIdsFromCsv } from "../../../cards/card-definition-id";
 
 export function stackAndHeapSearchDetail(
   facts: EventDetailContext,
@@ -290,8 +291,19 @@ export function revealedReorderAndInstallationDetail(
 export function securityPurgeDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {
-  const { p, n, b, known, titles, say, detail } = facts;
-  if (isSecurityPurgePayload(p))
+  const { p, n, s, b, known, titles, say, detail, name, t } = facts;
+  if (isSecurityPurgePayload(p)) {
+    const ids = cardDefinitionIdsFromCsv(p.installedIceDefinitionIds);
+    const locations = s("installedIceServerLabels");
+    const forts = locations ? locations.split(",").map(label => label.trim()) : [];
+    const count = n("installedIceCount");
+    if (!quantity(count) || ids.length !== count || forts.length !== ids.length || forts.some(fort => !fort))
+      throw Error("chronicle_security_purge_install_locations_invalid");
+    const installed = ids.map((id, i) => {
+      const ice = name(id);
+      if (!ice) throw Error("chronicle_security_purge_install_title_missing");
+      return detail("securityPurgeInstalledAt", { card: ice, server: chronicleServerLabel(forts[i], t) });
+    });
     return say(
       "securityPurge",
       {
@@ -310,10 +322,11 @@ export function securityPurgeDetail(
             ? "securityPurgeResolved"
             : "securityPurgeReview",
         {
-          cards: titles("installedIceDefinitionIds").join(", "),
+          cards: installed.join("; "),
           trash: titles("trashedDefinitionIds").join(", "),
         },
       ),
       "agenda",
     );
+  }
 }
