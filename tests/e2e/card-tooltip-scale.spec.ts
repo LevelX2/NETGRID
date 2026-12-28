@@ -48,6 +48,7 @@ test.beforeAll(async () => {
                   </DesktopHandFan>
                   <ChronicleCardTrigger className="scaleChronicle" card={card} item={{id: "sized-entry", cardDetailLines: []}} displayMode="placeholder" disabled={false} title="Chronik" onClick={() => {}}>Chronik</ChronicleCardTrigger>
                   <DeckCardTooltipTrigger className="scaleDeck" card={card} detail={{...card, side: "corp", setId: "maintenance-window", setName: "Maintenance Window", collectorNumber: "645"}} cardId={645} onSelect={() => {}}>Deck</DeckCardTooltipTrigger>
+                  <DeckCardTooltipTrigger className="sealedScaleDeck" card={card} detail={{...card, side: "corp", setId: "maintenance-window", setName: "Maintenance Window", collectorNumber: "645"}} poolOrigin={{booster: 2, vital: 0}} cardId={645} onSelect={() => {}}>Sealed</DeckCardTooltipTrigger>
                 </CardTooltipSettingsContext.Provider>
               </CardScaleSettingsContext.Provider>
             </CatalogCardPresentationsProvider>
@@ -119,6 +120,46 @@ test("Chronik: Vergrößertes Kartenbild bleibt am rechten Rand vollständig sic
       return box!.x + box!.width;
     }).toBeLessThan((await link.boundingBox())!.x);
   }
+});
+
+test("Deck: Große Sealed-Vorschau weicht seitlich aus und behält die Herkunft im Fenster", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await mountFixture(page);
+  await page.addStyleTag({
+    content: "body { min-height: 200vh; } .sealedScaleDeck { position: absolute; top: 40vh; right: 12%; width: 120px; height: 165px; }",
+  });
+  await page.getByRole("button", { name: "170%" }).click();
+  const card = page.locator(".sealedScaleDeck");
+  await card.hover();
+  const tooltip = page.locator("body > .cardTooltip.visible");
+  const image = tooltip.locator("img");
+  await expect(image).toBeVisible();
+  await image.evaluate((img: HTMLImageElement) => img.decode());
+  await expect(tooltip).toBeInViewport({ ratio: 1 });
+  await expect.poll(async () => {
+    const box = (await tooltip.boundingBox())!;
+    return box.x + box.width;
+  }).toBeLessThan((await card.boundingBox())!.x);
+  await expect(tooltip).toHaveCSS("width", "374px");
+  await card.dblclick();
+  await expect(tooltip).toHaveClass(/pinned/);
+  await page.evaluate(() => window.scrollBy(0, 300));
+  await expect.poll(async () => (await tooltip.boundingBox())!.y)
+    .toBeGreaterThan(await card.evaluate((el) => el.getBoundingClientRect().bottom));
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.addStyleTag({ content: ".sealedScaleDeck { left: 12%; right: auto; }" });
+  for (const height of [360, 800]) {
+    await page.setViewportSize({ width: 1280, height });
+    await expect.poll(async () => (await tooltip.boundingBox())!.x)
+      .toBeGreaterThan(await card.evaluate((el) => el.getBoundingClientRect().right));
+    await expect(tooltip).toBeInViewport({ ratio: 1 });
+    await expect(image).toBeInViewport({ ratio: 1 });
+    await expect(tooltip.locator(".sealedOriginDetails")).toBeInViewport({ ratio: 1 });
+  }
+  await page.keyboard.press("Escape");
+  await expect(tooltip).toBeHidden();
 });
 
 for (const width of [390, 1280]) {
