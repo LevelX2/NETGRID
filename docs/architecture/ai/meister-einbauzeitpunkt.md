@@ -87,11 +87,58 @@ Klick und lässt diesen Mehrfachvergleich bewusst offen.
    Bonus. Erst bei gleichem Ergebnis und Risiko die belastbarere
    Fortsetzung im freien Vergleich erproben.
 
-Die nächste Prüfung sollte 051/308 und 072/185 mit 013/99 als Gegenfall
-verwenden. Vor einer Änderung an der gemeinsamen Wahl muss der Wert des
-anderen Schutzes oder der entsorgten Ressource in derselben Rechnung
-enthalten sein. Die alten P2-Ziele dienen dabei als Prüfanlass und
-begründen keine bleibende Sperre.
+### Gemeinsame Finanzierungsprüfung nach B2.1
+
+Auf `02da4c9b933` haben beide Bots alle drei ursprünglichen Partien mit
+identischer Befehlsfolge wiederholt. Bei einmaligem Grundgeld anstelle
+der jeweiligen Ausgabe änderte sich bei freier Fortsetzung mit Maestro
+Bot H kein Sieger. Alle neun Partien und zwölf unterschiedlichen
+kontrollierten Angriffslinien bestätigten ihr Replay. Die folgenden
+Unterschiede betreffen konkrete Entscheidungen und Angriffswege.
+
+- **051/308.** Nach dem P2-Geldzug erkennt die [gemeinsame
+  Reserveprüfung](../../../packages/ai/src/corp/defense/corp-defense-domain-signals.ts#L717)
+  eine Lücke von zwei Credits für Wall of Ice vor HQ. Sie greift bei
+  [zusätzlichem zentralem ICE](../../../packages/ai/src/corp/defense/corp-defense-domain-signals.ts#L1054).
+  Beim [Schutzauftrag für r2](../../../packages/ai/src/corp/defense/defense-discovery.ts#L1446)
+  bleibt die Ausgabe möglich. Zwei Corporate War liegen in HQ. Der
+  Runner benötigt noch drei Punkte. Bei sieben Runner-Credits stoppt
+  die finanzierte Verteidigung den vorgegebenen HQ-Run. Ein zusätzlicher
+  Geldklick ermöglicht den Zugriff auch dann. Der Preis des Durchbruchs
+  steigt von zwei auf acht Credits. Der Einbau vor r2 kann bei späterer
+  Aktivierung den vorbereiteten Zugriff dort verhindern. Das Fort ist
+  noch leer. Die Corp wertete die betreffende Agenda auf beiden Wegen
+  in r1 und gewann 7 zu 4.
+- **072/185.** Nach dem Entsorgen von Elena Laskova fehlen zwei Credits
+  für Sumo 2008. Der [Vergleich für den nächsten Runner-Zug](../../../packages/ai/src/corp/defense/corp-server-protection-reserve.ts#L263)
+  berücksichtigt die Vorbereitung des Runners. Er findet eine wirksame
+  Reserve von acht Credits. Die [Bewertung der Teilmengen](../../../packages/ai/src/runtime/corp-funded-score-protection.ts#L712)
+  meldet den Effekt von Riddler als unbekannt. Im Engine-Gegenlauf
+  stoppt Riddler für zwei Credits plus zwei für seine Subroutine den
+  Angriff auf F&E. Die isolierte Bot-Reaktion wählt beide Schritte.
+  Der Runner entfernt sein Tag im nächsten Zug. Die Gelegenheit zur
+  Entsorgung ist damit zeitkritisch. Beide freien Fortsetzungen enden
+  0 zu 7.
+- **013/99.** Die [Anforderung für eine zusätzliche Aktivierung](../../../packages/ai/src/corp/defense/defense-discovery-support.ts#L185)
+  betrifft eine andere Kopie als die bereits aktive Crystal Wall.
+  Die aktive Kopie allein stoppt den geprüften Run. Die gemeinsame
+  Reserveprüfung meldet keine Lücke. Geld und Marker tauschen die
+  Reihenfolge. Am Zugende sind vier Credits verfügbar. Die Partien
+  enden mit demselben Zustandswert und 7 zu 0.
+
+**Folgerung.** Zuerst die Kosten und Wirkung bezahlter Fähigkeiten
+während der Begegnung in der gemeinsamen Schutzbewertung prüfen.
+Solange eine Alternative ungeklärt ist, belegt ein bekannter
+Schutzweg keinen notwendigen Mindestbetrag. Anschließend den Verlust
+an Schutz vor einer Ausgabe über alle Aufträge hinweg vergleichen.
+Dabei zwischen gestopptem und verteuertem Zugriff unterscheiden.
+Frist, Wiederauffüllung, alternative Abwehr und der Nutzen der
+konkurrierenden Aktion gehören in denselben Vergleich. Die Prüffälle
+rechtfertigen keine allgemeine Guthabensperre.
+
+Die privaten Nachweise liegen im Messworktree unter
+`docs/Berichte/Projekt-Meister/B2.1/Finanzierung-02da4c9b933/` und
+im Hauptcheckout unter `docs/Berichte/Projekt-Meister/Finanzierung-02da4c9b933/`.
 
 ## Privater Versuch mit Maestro Bot H
 
