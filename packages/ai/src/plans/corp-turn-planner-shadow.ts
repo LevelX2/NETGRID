@@ -67,6 +67,7 @@ import {
 import { planBoundStartRunRedirectSelection } from "../corp/defense/start-run-redirect-choice";
 import type { CorpEconomyNeedSignal } from "../corp/economy/economy-types";
 import { currentCorpCreditObligation } from "./corp-credit-obligation";
+import { corpCentralRezShortfall } from "../corp/defense/corp-defense-domain-signals";
 import { corpAgendaSafekeepingCreditReserve } from "../corp/defense/agenda-safekeeping-reserve";
 import type { CorpScoreProjectSignal } from "./corp-score-contracts";
 import { scoreDevelopmentForHead } from "../corp/score/score-development-projection";
@@ -124,6 +125,7 @@ import {
 import {
   assessTurnObservationBoundary,
   boundCurrentStepProjection,
+  exactCreditDelta,
   installRezPayment,
   buildProjectedDecisionFrame,
   type BoundaryActionAssessment,
@@ -613,10 +615,13 @@ export function prepareCorpTurnPlanner(params: {
       (c) => c.actionId === head.currentBinding.actionId,
     );
     if (!candidate) return false;
-    const requiredCredits = creditObligationAfterHead(input, head, candidate, domain);
     const projection = boundCurrentStepProjection(input, candidate, head.invocation, {
       requiresObservedState: head.currentObservationQuote === true,
     });
+    const spent = installRezPayment(entryFrame, candidate, projection)?.installRezCreditsSpent ?? 0;
+    const requiredCredits = creditObligationAfterHead(
+      input, head, candidate, domain, projection, spent,
+    );
     currentSteps.set(head, { candidate, projection, requiredCredits });
     return candidatePreservesMandatoryCreditObligation(
       candidate,
@@ -628,7 +633,7 @@ export function prepareCorpTurnPlanner(params: {
         ? {
             due: requiredCredits.general,
             restricted: entryFrame.installRezOnlyCredits ?? 0,
-            spent: installRezPayment(entryFrame, candidate, projection)?.installRezCreditsSpent ?? 0,
+            spent,
           }
         : undefined,
     );
@@ -2670,6 +2675,8 @@ function creditObligationAfterHead(
   head: TurnPlanningHeadCandidate,
   candidate: ActionSemanticCandidate,
   domain: CorpPlanDomain | undefined,
+  projection: ReturnType<typeof boundCurrentStepProjection>,
+  restrictedSpent: number,
 ): { minimum: number; general?: number } | undefined {
   // The actual close settles the deadline itself. Preserve the reserve on the
   // actions leading up to it, then use the exact payment from the Engine quote.
@@ -2693,11 +2700,50 @@ function creditObligationAfterHead(
     )
       return undefined;
   }
-  const protection = corpAgendaSafekeepingCreditReserve(
+  let protection = corpAgendaSafekeepingCreditReserve(
     input,
     domain?.scoreProjects ?? [],
     head.priorityClass,
   );
+  // Defense owns the comparison. Apply it once to every discretionary
+  // plan head, irrespective of which module delegated this exact payment.
+  const own = input.playerView.own;
+  const cost = candidate.costProfile;
+  if (
+    input.playerView.timingPoint === "corp_action.main" &&
+    !["P1", "P2", "P3"].includes(head.priorityClass) &&
+    cost.costKnownStatus === "known" &&
+    cost.clickCost !== undefined &&
+    due === undefined
+  ) {
+    const debt = own.corpCreditGainDebt ?? 0;
+    const delta = exactCreditDelta(candidate, projection, debt);
+    if (delta + restrictedSpent < 0) {
+      const install = candidate.actionType === "install_card";
+      const serverId = install
+        ? currentLegalActionsById(input).get(candidate.actionId)?.payload?.serverId
+        : undefined;
+      const loss = corpCentralRezShortfall(
+        input,
+        domain?.centralDefenseAllocation,
+        {
+          credits: own.credits + delta - (own.installRezOnlyCredits ?? 0) + restrictedSpent,
+          clicks: head.ownsCurrentTurnScoreBudget ? 0 : own.clicks - cost.clickCost,
+          corpCreditGainDebt: debt,
+        },
+        {
+          kind: "discretionary_head",
+          protectTax: serverId === "new_remote" ||
+            input.playerView.servers.some(s => s.id === serverId && s.root.length === 0),
+          ...(install || candidate.actionType === "play_operation"
+            ? { leavingHqCardId: candidate.sourceCardInstanceId } : {}),
+          ...(candidate.actionType === "rez_card"
+            ? { paidIceInstanceId: candidate.sourceCardInstanceId } : {}),
+        },
+      );
+      if (loss) protection = Math.max(protection ?? 0, own.credits + delta + loss.gap);
+    }
+  }
   if (due === undefined) return protection === undefined ? undefined : { minimum: protection };
   const action = input.legalActions.find(
     (a) => a.actionId === candidate.actionId,

@@ -258,6 +258,7 @@ export function buildRunnerGripProgramInstallActions(
             id,
             [{ clicks: 1, credits: price() }],
             { cardId: id, selectedSubtype: subtype },
+            { executionParameters: { selectedSubtype: subtype } },
           ),
           definition,
         );

@@ -1,3 +1,4 @@
+import { runnerAssessedCandidates } from "../../plans/runner-assessed-candidates";
 import { currentLegalActionsById } from "../../actions/current-legal-action";
 import { sameRunnerInstallVariant } from "../../runtime/runner-action-source-facts";
 import type {
@@ -18,6 +19,8 @@ import {
   inspectHandLimitAccess,
   type HandLimitProbe,
 } from "./hand-limit-access";
+
+const routes = runnerAssessedCandidates(developmentCandidates);
 
 export function developmentModule(probe?: HandLimitProbe): PlanModule {
   return {
@@ -72,8 +75,7 @@ export function developmentModule(probe?: HandLimitProbe): PlanModule {
     },
     assess: (instance, context, portfolio) => {
       const current = state<DevelopmentState>(instance);
-      const routeExists =
-        developmentCandidates(context, current.signal).length > 0;
+      const routeExists = routes.hasRoute(context, current.signal);
       const resourceGaps = exactRunnerParentSupportResourceGaps(
         context,
         instance,
@@ -171,7 +173,7 @@ export function developmentModule(probe?: HandLimitProbe): PlanModule {
                       ? `Fund the resident ${current.signal.definitionId} development plan.`
                       : `Develop ${current.signal.definitionId} for ${current.signal.purposeCode ?? "assigned domain plan"}.`,
         },
-        candidates: developmentCandidates(context, current.signal),
+        candidates: routes.materialize(context, current.signal),
       };
     },
   };

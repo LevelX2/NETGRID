@@ -51,6 +51,7 @@ describe("runner program trash install action builder", () => {
       visibility: "public",
     });
     expect(action.payload?.targetCardId).toBeUndefined();
+    expect(action.executionParameters).toBeUndefined();
     expect(state).toEqual(before);
   });
 
@@ -102,6 +103,7 @@ describe("runner program trash install action builder", () => {
     );
 
     expect(action.actionId).toContain(".wall.");
+    expect(action.executionParameters).toEqual({ selectedSubtype: "wall" });
     expect(action.actionId).toMatch(/runner_program_trash_before_install$/);
     expect(action.payload).toMatchObject({
       cardId,

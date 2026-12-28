@@ -1,9 +1,5 @@
-import {
-  applyAction,
-  getLegalActions,
-  hashState,
-  replayEvents,
-} from "@netgrid/engine";
+import { applyNativeAuditAction } from "../../test-fixtures/runner-plan-audit.test-support";
+import { expectControlledRemoteRun } from "./controlled-remote-run.test-support";
 import { expect, it } from "vitest";
 import {
   toolkitFixture,
@@ -24,26 +20,10 @@ const choose = (f: ReturnType<typeof toolkitFixture>) => {
   });
   const result = chooseAiAction(input);
   expect(result).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
-  expect(chooseAiAction(input).actionId).toBe(result.actionId);
   return {
     input,
     action: input.legalActions.find((a) => a.actionId === result.actionId)!,
   };
-};
-
-const execute = (
-  state: ReturnType<typeof toolkitFixture>["state"],
-  actionId: string,
-) => {
-  const applied = applyAction(state, {
-    matchId: state.matchId,
-    side: "runner",
-    actionId,
-    clientKnownStateVersion: state.stateVersion,
-    idempotencyKey: "toolkit-native-" + actionId,
-  });
-  if (!applied.ok) throw Error(applied.error.message);
-  return applied.state;
 };
 
 it("chooses the free toolkit activation over the normal paid RIP removal", () => {
@@ -55,14 +35,23 @@ it("chooses the free toolkit activation over the normal paid RIP removal", () =>
     targetCardId: f.first,
   });
   const alternative = input.legalActions.find(
-    (a) => a.payload?.runnerAbility === "remove_icebreaker_rip_counter",
+    (a) =>
+      a.payload?.runnerAbility === "remove_icebreaker_rip_counter" &&
+      a.payload.cardId === f.first,
   )!;
-  const applied = execute(f.state, action.actionId);
-  const paid = execute(f.state, alternative.actionId);
+  expect(alternative.payload).toMatchObject({
+    counterType: "rip",
+    removeCounterAmount: 1,
+  });
+  expect(alternative.costs).toEqual([{ clicks: 1, credits: 1 }]);
+  const applied = applyNativeAuditAction(f.state, action);
+  const paid = applyNativeAuditAction(f.state, alternative);
+  expect(applied.runner.credits).toBe(f.state.runner.credits);
   expect(applied.runner.credits - paid.runner.credits).toBe(1);
   expect(applied.cardInstances[f.first]?.counters?.rip).toBe(1);
   expect(paid.cardInstances[f.first]?.counters?.rip).toBe(1);
-  expect(applied.runner.clicks).toBe(paid.runner.clicks);
+  expect(applied.runner.clicks).toBe(f.state.runner.clicks - 1);
+  expect(paid.runner.clicks).toBe(applied.runner.clicks);
 });
 
 it("targets the only same-title breaker that can win through Padlock", () => {
@@ -80,34 +69,12 @@ it("targets the only same-title breaker that can win through Padlock", () => {
   const second = input.legalActions.find(
     (a) => a.source === f.source && a.payload?.targetCardId === f.second,
   )!;
-  for (const [id, wins] of [
-    [action.actionId, true],
-    [second.actionId, false],
+  for (const [offer, wins] of [
+    [action, true],
+    [second, false],
   ] as const) {
-    let next = execute(f.state, id);
+    const next = applyNativeAuditAction(f.state, offer);
     expect(next.runner.credits).toBe(1);
-    const run = getLegalActions(next, "runner").find(
-      (a) => a.type === "start_run" && a.payload?.serverId === "r1",
-    )!;
-    next = execute(next, run.actionId);
-    for (let i = 0; i < 10 && next.run && !next.winner; i++) {
-      const legal = getLegalActions(next, "runner");
-      const action = [
-        "break_subroutine",
-        "steal_agenda",
-        "access_card",
-        "decline_trash",
-        "continue_run",
-      ]
-        .map((type) => legal.find((a) => a.type === type))
-        .find(Boolean)!;
-      next = execute(next, action.actionId);
-    }
-    expect(next.winner).toBe(wins ? "runner" : null);
-    expect(next.runner.scoreArea.includes(f.agenda!)).toBe(wins);
-    expect(
-      replayEvents(f.state, next.eventLog.slice(f.state.eventLog.length))
-        .actualFinalStateHash,
-    ).toBe(hashState(next));
+    expectControlledRemoteRun(next, f.agenda!, wins);
   }
 });

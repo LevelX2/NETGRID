@@ -14,29 +14,31 @@ it.each([1, 2])(
   "keeps the native Amateur Hack target with %s offered breaker(s)",
   (count) => {
     const breakers = [1178, 1179].slice(0, count);
+    const runnerDeck = {
+      ...ORIGINALSET_DEFAULT_DECKS.runner,
+      cards: [
+        ...ORIGINALSET_DEFAULT_DECKS.runner.cards,
+        { id: 1195, quantity: 1 },
+        ...breakers.map((id) => ({ id, quantity: 1 })),
+      ],
+    };
     const state = toRunnerTurn(
       createGameAfterSetup({
         seed: "native-targeted-strength-prep",
         corpDeck: ORIGINALSET_DEFAULT_DECKS.corp,
-        runnerDeck: {
-          ...ORIGINALSET_DEFAULT_DECKS.runner,
-          cards: [
-            ...ORIGINALSET_DEFAULT_DECKS.runner.cards,
-            { id: 1195, quantity: 1 },
-            ...breakers.map((id) => ({ id, quantity: 1 })),
-          ],
-        },
+        runnerDeck,
       }),
     );
     const builder = RealEngineFixtureBuilder.forState(state)
       .withRunnerCredits(5)
       .withRunnerCardInGrip(1195);
     for (const id of breakers) builder.withRunnerProgramInstalled(id);
-    const f = nativeRunnerAuditFrame(state);
+    const f = nativeRunnerAuditFrame(state, runnerDeck);
     const actions = f.input.legalActions.filter(
       (a) => a.payload?.runnerHackStrengthCounterPlacement === 3,
     );
     expect(actions).toHaveLength(count);
+    const stateIdentity = buildPlanningStateIdentity(f.input);
     const invocationKeys = new Set<string>();
     for (const action of actions) {
       const target = action.payload?.targetCardId;
@@ -46,7 +48,7 @@ it.each([1, 2])(
         candidate: f.actionCandidates.find(
           (c) => c.actionId === action.actionId,
         )!,
-        stateIdentity: buildPlanningStateIdentity(f.input),
+        stateIdentity,
         selectedChoices: undefined,
       });
       expect(variants).toHaveLength(1);
