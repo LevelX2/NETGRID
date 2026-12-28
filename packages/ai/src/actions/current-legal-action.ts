@@ -13,6 +13,15 @@ export function actionMatchesCurrentDecision(
   );
 }
 
+// The server chosen on scoring is the effect target, independent of
+// the fort containing the agenda. A normal score has no such target.
+export function boundActionServer(action: LegalAction) {
+  return action.type === "score_agenda" &&
+    action.payload?.selectedServerId !== undefined
+    ? action.payload.selectedServerId
+    : action.payload?.serverId;
+}
+
 const legalActionIndex = Symbol("current legal actions");
 
 export function currentLegalActionsById(

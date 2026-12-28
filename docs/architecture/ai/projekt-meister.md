@@ -1,17 +1,16 @@
 # Projekt Meister – Bessere Entscheidungen für die Corp-Bots
 
-Stand 27.12.2026 · Führender Projektplan · Ausgangsstand `073a5fd7fd`
+Stand 28.12.2026 · Führender Projektplan · Messbasis B2.1 `2c2dd927e92`
 
 ## Arbeitsstand
 
-**Vorrang für [Fehler in den gemeinsamen Planmodulen](#fehler-in-gemeinsamen-planmodulen).**
-Die Prüfung und Überarbeitung von `corp.economy` läuft in einem
-eigenen Auftrag. Für die übrigen neun Module gibt es einen gemeinsamen
-[Prüfauftrag mit Reihenfolge und Gegenproben](meister-modulpruefung.md).
-Für Meister haben belegte Fehler bei Angeboten, Kosten und Auftragsbindung
-Vorrang vor einer Verfeinerung der Wechselregel. Die bisherigen Fälle
-bleiben als Gegenproben erhalten. Betroffene Vergleiche nach einer
-Übernahme auf dem korrigierten Stand wiederholen.
+**Die zehn gemeinsamen Corp-Planmodule sind geprüft und überarbeitet.**
+Der [Prüfauftrag](meister-modulpruefung.md) bleibt für Folgeänderungen gültig.
+Die letzte Übernahme war `41aa364aa10`. Ausgewertet ist die
+[Messung B2.1](#b21-nach-der-modulprüfung) mit festem Runner.
+Oldboy Bot bleibt Standard, Maestro Bot H die Vergleichsvariante.
+Die Modulkorrekturen wirken auf beide. Ihre Einzelproben belegen keine
+Verbesserung der allgemeinen Spielstärke.
 
 **Bezeichnungen.** Die beiden regelbasierten Spieler heißen **Oldboy Bot**
 und **Maestro Bot**. H bezeichnet die untersuchte Variante des Maestro
@@ -36,8 +35,10 @@ Die Prüfung von 27 Zugenden in vier Entscheidungen ist abgeschlossen.
 Die getrennte Rechnung für mehrere Agenden lässt bei 213 zwei Wege
 gleichauf vorn liegen. Die vorgeschlagene Wechselregel würde dort
 den Direkteinbau wählen und in den drei weiteren Entscheidungen die
-Vorauswahl erhalten. Ein privater Versuch mit weiteren Stellungen ist
-vorgeschlagen. Die Gewichte und die produktive Wahl bleiben unverändert.
+Vorauswahl erhalten. Die generische Umsetzung für mehrere Agenden
+bleibt offen. [B2.1](meister-einbauzeitpunkt.md) prüfte die Finanzierung
+und isolierte eine engere Frage zum Einbauzeitpunkt. Die produktive
+Auswahl und die Gewichte bleiben unverändert.
 
 **Entscheidung nach [Schritt 10](#10--gemeinsame-entscheidung).**
 Oldboy Bot bleibt die Voreinstellung. Maestro Bot behält in Variante H seine bisherige Wahl.
@@ -156,6 +157,109 @@ verpasster Gelegenheiten.
 Diese Arbeitsfassung führt Reihenfolge, Zuständigkeiten und Abnahmekriterien.
 Die [eingereichten Vorlagen](#eingereichte-vorlagen) dokumentieren die
 Ausgangslage. Bei Abweichungen gilt die Arbeitsfassung.
+
+## B2.1 nach der Modulprüfung
+
+**Messung und Gegenproben (2–6).** Das alte B2-Manifest mit den nötigen
+Startbindungen war nicht auffindbar. [Messverfahren](../../../scripts/meister-b21/README.md)
+und privater Pilot auf `68e9fc74c6e` liefen mit der Spiellogik von
+`2c2dd927e92`. Die 80 neuen Entwicklungsstarts bilden 32 Deckpaarungen
+ab. 78 Paare bestätigten beide Kontrollläufe und Replays. Getrennt bleiben
+die abgebrochene Vorschau 029/53 (H) und die mehrdeutige Zuordnung im
+Bericht 053/326 (Oldboy). Keine Befehlsgrenze in den 158 gültigen Spielen.
+
+| 78 Paare | Siege | Corp-Punkte | Gestohlen | Hauptentscheidungen | Median / p95 in ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Oldboy Bot | 21 | 248 | 472 | 4497 | 30,8 / 119,1 |
+| Maestro Bot H | 24 | 241 | 464 | 4439 | 40,6 / 471,2 |
+
+48 Befehlsfolgen sind identisch. Bei fünf Siegerwechseln gewann H viermal
+und Oldboy einmal. B2 hatte auf 79 Paaren 22 bzw. 21 Siege. Andere Starts,
+geänderte gemeinsame Module und ein anderer Runnerstand verhindern eine
+ursächliche Zuschreibung. Auch die Zeiten unter Parallelbetrieb sind
+beschreibend. Die sechs B1-Fragen einschließlich offener Fälle stehen je
+Deck in `Endstand-Vergleich.json`. Auffälligkeiten sind Prüfhinweise.
+
+**Vier unabhängig nachgeprüfte Gegenwege.** Ab der ersten abweichenden
+Wahl von H wurde nur dort die zuvor angebotene Oldboy-Aktion gebunden.
+Die Folge blieb für beide Seiten frei. In 005/4 (P3) brachte dasselbe
+ICE vor F&E 8 zu 2, vor HQ 4 zu 9. In 006/4 gewannen beide Wege (7 zu 4,
+9 zu 6), in 007/144 verloren beide (0 zu 7, 1 zu 8). In 045/39 gewann
+der Geldweg 8 zu 0 gegenüber 4 zu 10 beim Direkteinbau. Er erreichte
+erst neun von zehn angeforderten Credits. Beide Wege werteten später
+dieselbe andere Agenda. Das Ergebnis belegt weder einen generellen
+Vorteil des Sparens noch einen Zwang zur Fortsetzung. Alle acht Replays,
+Ausgangsbindungen und die unmittelbaren Folgestellungen sind bestätigt.
+
+**Korrekturen und Nachläufe (7).** Auf `a5c17788789` bestätigt die
+[Vorschau](corp-plan-contracts.md#bindung-von-schutz-und-wertungsziel)
+bei zusätzlichem ICE die schon installierte Agenda im selben Fort.
+Die 53 Befehle vor dem Abbruch von H blieben gleich. Eine Fortwahl
+beim Werten bindet jetzt das Effektziel der aktuellen LegalAction.
+In 053/326 trennt der Oldboy Bot alle sieben angebotenen Ziele und
+wählt F&E statt Archives. Seine Auswahlregeln blieben gleich. Die beiden
+zuvor erfolgreichen Vergleichspartien blieben befehlsgleich. Beide Bots
+beendeten 029 und 053 mit Kontrolllauf und Replay.
+
+Damit liegen für alle 80 Starts gültige Paare vor. Als beschreibende
+Summe aus 78 und zwei Paaren ergeben sich 22 Siege für Oldboy und
+24 für H, 259 und 244 Corp-Punkte, 487 und 481 gestohlene Punkte.
+Bei sechs Siegerwechseln gewann H viermal. Die beiden Versionen werden
+getrennt ausgewertet. Für ein belastbares Urteil zur Spielstärke
+reichen die Daten nicht.
+
+**[Planwechsel und Einbauzeitpunkt](meister-einbauzeitpunkt.md) (8–9).**
+In 051/308 und 072/185 fehlten nach einem Wechsel am Zugende je zwei
+Credits für eine vorher finanzierte ICE-Aktivierung. In 013/99 gelang
+die Auffüllung mit dem letzten Klick. Das rechtfertigt eine gemeinsame
+Prüfung der verbleibenden Möglichkeiten. Eine starre Reserve wäre zu
+streng. Der isolierte Maestro-Versuch zum Einbauzeitpunkt reproduzierte
+beide kontrollierten Wege von 045/39.
+
+**Frische Entwicklungsprobe (10).** Alle 96 Partien auf
+`01abd578b55` bestätigten ihr Replay. In 32 Dreiervergleichen gewann
+Oldboy neunmal, H und der Versuch jeweils achtmal. Der Versuch änderte
+keine Wahl und bleibt ausgeschaltet. Nächste Prüfstellen sind
+[15/159 sowie die beiden schwächsten Corp-Listen](meister-einbauzeitpunkt.md#frische-entwicklungsprobe).
+Es gibt keinen Beleg für eine allgemein stärkere Spielweise.
+
+Die zehn Aufgaben sind abgeschlossen. Die früheren
+Schritte 8 bis 10 und [B2](#befund-der-80-starts) bleiben als Befunde
+ihrer jeweiligen Messstände erhalten.
+
+| Nr. | Aufgabe und Prüfkriterium |
+| --- | --- |
+| 1 | Modulstand und Verantwortlichkeiten gegen Git prüfen. Erledigt auf `2c2dd927e92`. |
+| 2 | Originalplan, beide Seeds, Deckstände und Einzelprotokolle suchen. Bei fehlender Bindung 80 neue Entwicklungsstarts nach dem B2-Schema vorab festlegen. |
+| 3 | Beide Bots am gesonderten Pilotstart von Eingabe bis Serienleser prüfen. Bei Abweichung die Ursache vor der Serie klären. |
+| 4 | Alle 80 Starts paarweise mit demselben Runner ausführen. Kontrollen, Replays, unvollständige Versuche und feste Grenzen gemäß [Messplan](#b2--oldboy-und-maestro-h-vergleichen) dokumentieren. |
+| 5 | Fragen aus B1, Siege, Punktbilanz, Entscheidungszeiten, Angebotsverlust, Wechsel und technische Lücken je Deck auswerten. Nur identische Starts direkt paaren. |
+| 6 | Auffällige Entscheidungen unabhängig prüfen lassen. Nur den strittigen Schritt vorgeben, danach beide Seiten frei spielen lassen. Ursachen und Reichweite getrennt nennen. |
+| 7 | Die wichtigsten belegten gemeinsamen Fehler beim zuständigen Modul korrigieren. Gegenfall, beide Bots und erste abweichende Folge prüfen. |
+| 8 | Bei Planwechseln erreichbare Vorhaben vor und nach dem Schritt mit denselben verfügbaren Mitteln vergleichen. 3/213 und konkurrierende Agenden als Gegenfälle erhalten. |
+| 9 | Einen aus den Befunden abgeleiteten, abschaltbaren Maestro-Versuch mit unverändertem H vergleichen. Keine Änderung der Oldboy-Auswahl. |
+| 10 | Auf vorab gebundenen frischen Starts den Kandidaten gegen H und Oldboy auf gemeinsamem Stand prüfen. Reichweite, Gegenbelege und Entscheidung dokumentieren. |
+
+| Gemeinsames Modul | Integrierter Nachweis |
+| --- | --- |
+| `corp.economy` | `eb111a23ad0` · Ertrag nach Pfändung und Geldalternativen |
+| `corp.score_agenda` | `4f08bcecc04` · Finanzierung und Reihenfolgen |
+| `corp.defend_servers` | `8833a827899` · ICE-Alternativen und Reserven |
+| `corp.establish_scoring_remote` | `5734e3e1c7f` · Bindung von Fort und Agenda |
+| `corp.hand_and_agenda_management` | `af6aa1db76a` · Siegwege und Handalternativen |
+| `corp.ambush_and_bluff` | `35124030019` · Ort, Wirkung und Finanzierung |
+| `corp.punish_campaign` | `732b1db157e` · Finanzierung und Prävention |
+| `corp.execute_punish_sequence` | `9ec6cd3a8c7` · Ausführbarkeit und Zuordnung |
+| `corp.respond_to_virus_pressure` | `d856a95d7ad` · Pflichtziehung und Wertungsweg |
+| `corp.complete_turn` | `41aa364aa10` · Zahlungsfrist, Sieg und Endguthaben |
+
+Lokale Rohdaten und Abnahmen liegen unter
+`docs/Berichte/Projekt-Meister/B2.1/`. Bindende Fakten liefert die Engine.
+First Blood beschreibt die eigenen Deckrollen. Bei jeder Gegenprobe die
+tatsächlich verfügbaren Rollen und die damalige Sicht ausweisen. Bei
+unbelegtem Nutzen bleibt der Versuch inaktiv. Eine breitere
+[Stärkeentscheidung](#spielstärkenvergleich-und-entscheidung) hat eigene
+Nachweisanforderungen. Kein Training oder Wechsel der Voreinstellung in dieser Serie.
 
 ## Schritte 8 bis 10 · Vom Angebot zur besseren Wahl
 

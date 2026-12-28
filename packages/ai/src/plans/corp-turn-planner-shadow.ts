@@ -1,6 +1,6 @@
 import type { PunishState } from "../corp/punish/punish-types";
 import { punishExecutionForAction } from "../corp/punish/punish-route-facts";
-import { currentLegalActionsById } from "../actions/current-legal-action";
+import { boundActionServer, currentLegalActionsById } from "../actions/current-legal-action";
 import {
   compareCorpProjects,
   type CorpProjectTrial,
@@ -2550,7 +2550,7 @@ function targetBindingVariants(
           ]
         : [];
     }
-    const resolvedServerId = payload?.serverId;
+    const resolvedServerId = boundActionServer(action);
     return typeof resolvedServerId === "string" && resolvedServerId.length > 0
       ? [
           [

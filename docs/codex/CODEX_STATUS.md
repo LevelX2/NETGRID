@@ -108,8 +108,17 @@ of H's choice gained one win and lost one. An altered Runner observation
 invalidated one ordering. The following pair was never started.
 [Step 10](../architecture/ai/projekt-meister.md#10--gemeinsame-entscheidung)
 keeps the existing choice. Training and a strength trial remain deferred.
-The next diagnostic case is a tie between installing the same ICE at two
-sites.
+The ICE placement and Corporate War probes are complete. All ten shared
+Corp modules have since been reviewed and updated through `41aa364aa10`.
+[Meister B2.1](../architecture/ai/projekt-meister.md#b21-nach-der-modulprüfung)
+used 80 new development starts. Of 78 pairs on the original build,
+Oldboy won 21 and H won 24. After fixing the installed agenda preview
+and the identity of score effect targets, both bots completed the
+remaining two pairs, adding one Oldboy win and no H win. The two
+builds retain separate reports. The private [install timing experiment](../architecture/ai/meister-einbauzeitpunkt.md)
+changed no command in 32 new triples. All 96 replays passed. Oldboy
+won nine, H and the candidate eight each. The candidate stays off.
+The next comparison is start 15, decision 159.
 
 ### Chronik-Rework
 
