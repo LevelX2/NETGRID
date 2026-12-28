@@ -22,7 +22,23 @@ export type AiPlayerView = Omit<PlayerView, "publicEvents"> & {
   publicEvents: AiPublicEvent[];
 };
 
+/** Actor-private. Only the first command belongs to this decision. */
+export type CorpVirusRemovalQuote = {
+  stateVersion: number;
+  actionId: string;
+  sourceId: string;
+  abilityId: number;
+  activationCost: number;
+  removals: number;
+  fundingClicks: number;
+  grossAfter: number;
+  effect:
+    | { kind: "draw"; counterType: string; initialCount: number }
+    | { kind: "score"; serverId: string; agendaId: string; wins: boolean };
+};
+
 export type AiDecisionInput = {
+  corpVirusRemovalQuotes?: CorpVirusRemovalQuote[];
   runnerReserveRunQuotes?: RunnerReserveRunQuote[];
   runnerDelayedInstallHardwareQuotes?: RunnerDelayedInstallHardwareQuote[];
   /** Actor-private, current Engine funding facts; never future action authority. */

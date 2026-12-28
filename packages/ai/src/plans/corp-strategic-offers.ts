@@ -5,6 +5,7 @@ import type {
 import type { CorpPositionFeatures } from "../simulation/corp-position-features";
 import { isRemoteServerId, type AiDecisionInput } from "@netgrid/shared";
 import { visibleInstalledRoot } from "../runtime/visible-server-cards";
+import { punishExecutionForAction } from "../corp/punish/punish-route-facts";
 import { currentLegalActionsById } from "../actions/current-legal-action";
 import { currentIceSaleConsequences } from "../corp/defense/corp-ice-liquidation";
 import { isCorpOpeningTurnSerial } from "../runtime/corp-opening-rush";
@@ -157,7 +158,7 @@ function details(
       : undefined;
   const trap =
     root === "ambush" ? d.ambushes.find((p) => p.ambushId === key) : undefined;
-  const punish =
+  const campaign =
     root === "punish" || root === "execution"
       ? d.punishCampaigns.find((p) => p.campaignId === key)
       : undefined;
@@ -205,7 +206,21 @@ function details(
   const deadline =
     score?.fundingMilestone?.deadline ??
     (order?.kind === "score" ? order.deadline : null);
-  const route = punish?.routeContract;
+  // Phase and guarantee describe the campaign even without an execution
+  // quote. Only the exact command may contribute a provider's route facts.
+  const provider = h.moduleId === "corp.execute_punish_sequence";
+  const execution =
+    campaign && provider
+      ? punishExecutionForAction(campaign, id, input.playerView.stateVersion)
+      : undefined;
+  const punish = execution ?? campaign;
+  const route = provider ? execution?.routeContract : campaign?.routeContract;
+  const freeExecution =
+    !!execution &&
+    route?.horizon === "execute" &&
+    route.executionNeedId === h.executorParentNeedId &&
+    h.executorParentPlanInstanceId === h.rootPlanInstanceId &&
+    !execution.visibleTerminalProjection;
   const timing = score && readScoreInstallTiming(input, score);
   const direct =
     !!timing && timing.install === id && h.moduleId === "corp.score_agenda";
@@ -340,7 +355,7 @@ function details(
         ? {
             counters: virus.virusCounters,
             critical: virus.critical,
-            drawRescue: !!virus.removesMandatoryDrawShortfall,
+            drawRescue: !!(virus.removesMandatoryDrawShortfall || virus.drawRoute),
           }
         : null,
       punish: punish
@@ -355,6 +370,7 @@ function details(
                     clicks: route.totalClicks,
                     credits: route.totalActionCredits,
                     response: route.corpResponseCredits,
+                    ...(freeExecution && { outcome: route.outcome }),
                   }
                 : null,
           }

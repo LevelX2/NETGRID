@@ -33,6 +33,7 @@ export function publicRootDiscardSignal(
   const target = location?.card;
   if (
     !sourceId ||
+    action.source !== sourceId ||
     definitionId === undefined ||
     !discard?.known ||
     !target?.known ||

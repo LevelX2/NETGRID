@@ -47,10 +47,13 @@ it("chooses during a real encounter for free, then breaks only the selected keyw
   expect(selected.cardInstances[source]?.selectedSubtype).toBe("killer");
   expect(choices(selected, source)).toHaveLength(0);
   const offers = breaks(selected, source);
-  expect(offers).toHaveLength(2);
-  const broken = apply(selected, offers[0]!);
+  expect(offers.map((a) => a.payload?.subroutineIndex).sort()).toEqual([0, 1]);
+  const broken = apply(
+    selected,
+    offers.find((a) => a.payload?.subroutineIndex === 0)!,
+  );
   expect(broken.runner.credits).toBe(encounter.runner.credits);
-  expect(broken.run?.brokenSubroutineIndexes).toHaveLength(1);
+  expect(broken.run?.brokenSubroutineIndexes).toEqual([0]);
   assertReplay(s, broken);
 });
 
@@ -68,6 +71,8 @@ it("uses the printed four-credit pump to qualify, not a free increase", () => {
     ),
   );
   expect(pumped.runner.credits).toBe(encounter.runner.credits - 4);
-  expect(breaks(pumped, f.source)).toHaveLength(2);
+  expect(
+    breaks(pumped, f.source).map((a) => a.payload?.subroutineIndex).sort(),
+  ).toEqual([0, 1]);
   assertReplay(f.s, pumped);
 });

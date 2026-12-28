@@ -1,3 +1,5 @@
+import type { PunishState } from "../corp/punish/punish-types";
+import { punishExecutionForAction } from "../corp/punish/punish-route-facts";
 import { currentLegalActionsById } from "../actions/current-legal-action";
 import {
   compareCorpProjects,
@@ -34,7 +36,7 @@ import { observeHandInventory, observeHead } from "./corp-decision-observation";
 import { corpFundingOrder, type CorpFundingOrder } from "./corp-funding-orders";
 import type { CorpPlanDomain } from "./corp-tactical-plan-contracts";
 import type { ScoreState } from "./corp-core-plan-contracts";
-import { readCorpActionRiskProjection } from "../corp/defense/corp-action-risk-projection";
+import { projectedNextRunnerWindow, readCorpActionRiskProjection } from "../corp/defense/corp-action-risk-projection";
 import {
   assessCorpAgendaWindowRisk,
   type CorpAgendaWindowRisk,
@@ -605,20 +607,17 @@ export function prepareCorpTurnPlanner(params: {
       ]),
     ),
   });
+  const currentSteps = new Map<TurnPlanningHeadCandidate, CurrentHeadStep>();
   const obligationPreservingHeads = heads.filter((head) => {
     const candidate = params.context.actionCandidates.find(
       (c) => c.actionId === head.currentBinding.actionId,
     );
     if (!candidate) return false;
-    const requiredCredits = creditObligationAfterHead(
-      input,
-      head,
-      candidate,
-      domain?.scoreProjects ?? [],
-    );
-    const projection = requiredCredits === undefined
-      ? undefined
-      : boundCurrentStepProjection(input, candidate, head.invocation);
+    const requiredCredits = creditObligationAfterHead(input, head, candidate, domain);
+    const projection = boundCurrentStepProjection(input, candidate, head.invocation, {
+      requiresObservedState: head.currentObservationQuote === true,
+    });
+    currentSteps.set(head, { candidate, projection, requiredCredits });
     return candidatePreservesMandatoryCreditObligation(
       candidate,
       input.playerView.own.credits,
@@ -646,19 +645,26 @@ export function prepareCorpTurnPlanner(params: {
       ? obligationPreservingHeads.flatMap((head) => {
           const signal = domain?.virusPressure.find(
             (signal) =>
-              signal.removesMandatoryDrawShortfall &&
+              (signal.removesMandatoryDrawShortfall || signal.drawRoute) &&
+              signal.pressureId === head.rootPlanDedupeKey &&
               signal.stateVersion === input.playerView.stateVersion &&
               signal.actionId === head.currentBinding.actionId,
           );
           return head.priorityClass === "P2" &&
-            head.moduleId === "corp.respond_to_virus_pressure" &&
+            head.rootPlanModuleId === "corp.respond_to_virus_pressure" &&
             signal
-            ? [{ head, actionCost: signal.actionCost }]
+            ? [
+                {
+                  head,
+                  actionCost: signal.actionCost,
+                  minimum: signal.minimumClicks ?? signal.actionCost,
+                },
+              ]
             : [];
         })
       : [];
   const mandatoryDrawPurge = mandatoryDrawPurges.some(
-    (entry) => entry.actionCost === input.playerView.own.clicks,
+    (entry) => entry.minimum === input.playerView.own.clicks,
   )
     ? mandatoryDrawPurges.sort((a, b) => a.actionCost - b.actionCost)[0]?.head
     : undefined;
@@ -698,7 +704,7 @@ export function prepareCorpTurnPlanner(params: {
       ),
     ),
     scoreProjects: domain?.scoreProjects ?? [],
-    candidates: params.context.actionCandidates,
+    currentSteps,
     urgentPriorityClass,
     ...(mandatoryDrawPurge
       ? { mandatoryDrawPurgeCandidateId: mandatoryDrawPurge.candidateId }
@@ -1714,15 +1720,15 @@ function dispositionsForUnmaterializedSpecializedLines(params: {
     }
   }
   for (const signal of params.domain.punishCampaigns) {
-    for (const actionId of signal.actionIds ?? []) {
-      addClaim(actionId, "corp.punish_campaign", signal.evidenceCode);
-    }
-    if (signal.routeContract?.currentHeadActionId) {
-      addClaim(
-        signal.routeContract.currentHeadActionId,
-        "corp.execute_punish_sequence",
-        signal.evidenceCode,
-      );
+    for (const option of [signal, ...(signal.executionAlternatives ?? [])]) {
+      if (option.routeContract?.currentHeadActionId) {
+        const action = option.routeContract.currentHeadActionId;
+        addClaim(action, "corp.punish_campaign", option.evidenceCode);
+        addClaim(action, "corp.execute_punish_sequence", option.evidenceCode);
+      } else {
+        for (const actionId of option.actionIds ?? [])
+          addClaim(actionId, "corp.punish_campaign", option.evidenceCode);
+      }
     }
   }
   for (const signal of params.domain.ambushes) {
@@ -1915,6 +1921,20 @@ function headsForRoute(params: {
         planInstanceId: params.route.instance.instanceId,
       })
     : undefined;
+  // A single provider can offer several independent payoffs. Using its
+  // shared need as the milestone would let scalar value erase a different
+  // outcome (money vs. hardware, or another X) in the Pareto comparison.
+  const execution =
+    params.route.instance.moduleId === "corp.execute_punish_sequence"
+      ? (params.route.instance.moduleState as PunishState).signal
+      : undefined;
+  const milestone = execution?.executionAlternatives
+    ? punishExecutionForAction(
+        execution,
+        action.actionId,
+        params.input.playerView.stateVersion,
+      )!.routeContract!.routeId
+    : params.route.step.capability.capabilityId;
   const variants =
     specialized.length > 0
       ? specialized.flatMap((variant) =>
@@ -1934,7 +1954,7 @@ function headsForRoute(params: {
       : invocations.map(
           (invocation): HeadVariant => ({
             invocation,
-            nextMilestoneId: params.route.step.capability.capabilityId,
+            nextMilestoneId: milestone,
             instanceHorizon: "current_turn",
             evaluationValues: genericEvaluationValues(params.route),
             valueClaims: [],
@@ -2380,7 +2400,9 @@ function genericEvaluationValues(
   }[ownerKind ?? "turn_completion"];
   return {
     [dimension]: boundedUtility(
-      route.assessment.withinClassValue + route.stepValue,
+      (route.instance.moduleId === "corp.execute_punish_sequence"
+        ? route.stepValue
+        : route.assessment.withinClassValue) + route.stepValue,
     ),
   };
 }
@@ -2647,21 +2669,33 @@ function creditObligationAfterHead(
   input: AiDecisionInput,
   head: TurnPlanningHeadCandidate,
   candidate: ActionSemanticCandidate,
-  scoreProjects: readonly CorpScoreProjectSignal[],
+  domain: CorpPlanDomain | undefined,
 ): { minimum: number; general?: number } | undefined {
   // The actual close settles the deadline itself. Preserve the reserve on the
   // actions leading up to it, then use the exact payment from the Engine quote.
   if (head.moduleId === "corp.complete_turn") return undefined;
   const due = currentCorpCreditObligation(input);
-  // P1 Score roots certify a same-turn terminal win before the payment deadline.
-  if (
-    head.priorityClass === "P1" &&
-    (head.rootPlanModuleId ?? head.moduleId) === "corp.score_agenda"
-  )
-    return undefined;
+  // Only a proven same-turn win preempts settlement. A priority or
+  // a different removal on the same board is not a score proof.
+  if (head.priorityClass === "P1") {
+    const root = head.rootPlanModuleId ?? head.moduleId;
+    if (root === "corp.score_agenda") return undefined;
+    if (
+      root === "corp.respond_to_virus_pressure" &&
+      head.moduleId === root &&
+      domain?.virusPressure.some(
+        (signal) =>
+          signal.pressureId === head.rootPlanDedupeKey &&
+          signal.actionId === candidate.actionId &&
+          signal.stateVersion === input.playerView.stateVersion &&
+          signal.opensScore?.wins,
+      )
+    )
+      return undefined;
+  }
   const protection = corpAgendaSafekeepingCreditReserve(
     input,
-    scoreProjects,
+    domain?.scoreProjects ?? [],
     head.priorityClass,
   );
   if (due === undefined) return protection === undefined ? undefined : { minimum: protection };
@@ -2679,15 +2713,21 @@ function creditObligationAfterHead(
   return { minimum: protection ?? 0, general };
 }
 
+type CurrentHeadStep = {
+  candidate: ActionSemanticCandidate;
+  projection: ReturnType<typeof boundCurrentStepProjection>;
+  requiredCredits: ReturnType<typeof creditObligationAfterHead>;
+};
+
 function offersForHeads(params: {
   input: AiDecisionInput;
+  currentSteps: ReadonlyMap<TurnPlanningHeadCandidate, CurrentHeadStep>;
   centralOptions: ReadonlyMap<string, CentralInstallOption>;
   pendingCentralInstalls: ReadonlySet<string>;
   fundingOrders: ReadonlyMap<string, CorpFundingOrder>;
   pairedInstalls: ReadonlyMap<string, ResponseDeadline>;
   scoreProjects: readonly CorpScoreProjectSignal[];
   heads: readonly TurnPlanningHeadCandidate[];
-  candidates: readonly ActionSemanticCandidate[];
   urgentPriorityClass: string | undefined;
   urgentExactScoreRootAvailable: boolean;
   mandatoryDrawPurgeCandidateId?: string;
@@ -2712,17 +2752,20 @@ function offersForHeads(params: {
         .map((head) => head.candidateId)
     : [];
   return params.heads.flatMap((head) => {
-    const candidate = params.candidates.find(
-      (entry) => entry.actionId === head.currentBinding.actionId,
-    );
-    if (!candidate) return [];
-    const currentStepProjection = boundCurrentStepProjection(
-      params.input,
-      candidate,
-      head.invocation,
-      { requiresObservedState: head.currentObservationQuote === true },
-    );
-    if (head.currentObservationQuote && !currentStepProjection)
+    const step = params.currentSteps.get(head);
+    if (!step) return [];
+    const { candidate, projection: currentStepProjection, requiredCredits: mandatoryCredits } = step;
+    const paidExit = candidate.semanticActionType === "corp.defense.paid_fort_ice_strength";
+    const action = paidExit
+      ? params.input.legalActions.find((a) => a.actionId === candidate.actionId)
+      : undefined;
+    const turnExitCredits = action
+      ? projectedNextRunnerWindow(params.input, action)?.own.credits
+      : undefined;
+    if (
+      (paidExit && turnExitCredits === undefined) ||
+      (head.currentObservationQuote && !currentStepProjection)
+    )
       throw new PlanResolutionFailure("engine_quote_contract_failed", {
         side: "corp",
         stateVersion: params.input.playerView.stateVersion,
@@ -2731,14 +2774,8 @@ function offersForHeads(params: {
         unresolvedActionIds: [candidate.actionId],
         owner: "rules_contract",
         removalCondition:
-          "Certify the exact current payment and observation boundary of this native agenda-window quote.",
+          "Certify the exact current payment and observation boundary of the native action.",
       });
-    const mandatoryCredits = creditObligationAfterHead(
-      params.input,
-      head,
-      candidate,
-      params.scoreProjects,
-    );
     const scoreDevelopment = scoreDevelopmentForHead({
       input: params.input,
       head,
@@ -2860,6 +2897,7 @@ function offersForHeads(params: {
           : {}),
         ...(boundary ? { boundaryAfter: boundary } : {}),
         ...(currentStepProjection ? { currentStepProjection } : {}),
+        ...(turnExitCredits !== undefined ? { turnExitCredits } : {}),
         ...(scoreDevelopment ? { scoreDevelopment } : {}),
       } satisfies TurnRemainderSearchOffer;
     });
@@ -3045,6 +3083,18 @@ function boundaryForCandidate(
       input.playerView.own.clicks - (candidate.costProfile.clickCost ?? 0),
     ),
   };
+  if (
+    head.moduleId === "corp.economy" &&
+    head.rootPlanModuleId === "corp.punish_campaign"
+  ) {
+    return assessTurnObservationBoundary({
+      boundaryKind: "projection_not_supported",
+      remainingActionCapacity,
+      residualTurnValueBasis: "remaining_capacity",
+      immediateOutcomeCodes: ["punish_funding_collected"],
+      uncertainty: [{ code: "punish_route_requires_current_quote" }],
+    });
+  }
   if (
     head.moduleId === "corp.economy" &&
     candidate.actionType === "activated_card_ability" &&

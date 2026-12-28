@@ -49,6 +49,7 @@ import {
   resolveCorpLiquidGainWindow,
   bindSelectedCorpLiquidGain,
 } from "../corp/economy/liquid-gain-continuation";
+import { bindSelectedCorpPunishRoute } from "../corp/punish/punish-selected-route";
 import { resolveCorpPunishTraceWindow } from "../corp/punish/punish-trace-binding";
 import { resolveCorpSubroutineModeTraceWindow } from "../corp/defense/subroutine-mode-trace-binding";
 import { resolveCorpResourceTrashWindow } from "../corp/punish/resource-trash-choice";
@@ -649,6 +650,7 @@ export function choosePlanFirstLiveAction(
       );
     }
   }
+  bindSelectedCorpPunishRoute(input, result);
   bindSelectedCorpLiquidGain(input, result, candidates);
   bindSelectedCoverageSearchAction(input, result);
   bindSelectedRunnerProgramSearchAction(input, result, candidates);

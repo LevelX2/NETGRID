@@ -827,6 +827,7 @@ export type { RunnerTrashPreventionQuote } from "./runner-trash-prevention-quote
 
 export type {
   AiDecisionInput,
+  CorpVirusRemovalQuote,
   AiDecision,
   AiPlayerView,
 } from "./ai-decision";

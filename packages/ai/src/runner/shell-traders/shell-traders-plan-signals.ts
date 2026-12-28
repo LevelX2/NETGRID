@@ -2,12 +2,11 @@ import { runnerPreparedCardNeed } from "../hand-development/hand-development-eva
 import type { DeckCapabilityProfile } from "../../deck-capabilities";
 import { matchingBreakerRoleNeedles } from "../../runtime/breaker-role-match";
 import { rolesMatch } from "../../role-match";
-import { cardDefinitionIdValue } from "../../card-definition-id-input";
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
 import { type AiDecisionInput, type VisibleCard } from "@netgrid/shared";
 
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate";
-import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
+import { currentLegalActionsById } from "../../actions/current-legal-action";
 import { actionCreditCost } from "../../runtime/action-cost";
 import { delayedInstallAbilityForAction } from "../../actions/delayed-install-action";
 import { rolesForDeckDoctrineCard } from "../../deck-doctrine-card-roles";
@@ -58,15 +57,27 @@ export function buildRunnerShellTradersPipelineSignals({
   );
   if (installedSources.size === 0) return [];
 
-  const byAction = new Map(
-    input.legalActions.map((action) => [action.actionId, action]),
+  const byAction = currentLegalActionsById(input);
+  const staged = input.playerView.specialZones?.setAside ?? [];
+  const preparedDefinitions = new Set(
+    staged
+      .filter((card) => card.known && visibleShellCounters(card) > 0)
+      .map((card) => card.definitionId),
+  );
+  const freeMemory = Math.max(
+    0,
+    (input.playerView.own.memoryLimit ?? 0) -
+      (input.playerView.own.memoryUsed ?? 0),
   );
   const assessAccess = createShellTradersAccessAssessor(input);
   const signals = candidates.flatMap((candidate) => {
     const action = byAction.get(candidate.actionId);
     const ability = action ? delayedInstallAbilityForAction(action) : undefined;
     if (
-      !actionMatchesCurrentDecision(input, action) ||
+      !action ||
+      candidate.actorSide !== "runner" ||
+      candidate.stateVersion !== input.playerView.stateVersion ||
+      candidate.actionType !== action.type ||
       action.type !== "trigger_ability" ||
       !installedSources.has(action.source) ||
       candidate.sourceCardInstanceId !== action.source ||
@@ -91,12 +102,15 @@ export function buildRunnerShellTradersPipelineSignals({
     ) {
       return [];
     }
-    const targetDefinitionId =
-      targetCard.definitionId ??
-      cardDefinitionIdValue(action.payload?.targetCardDefinitionId);
-    if (!targetDefinitionId) return [];
+    const targetDefinitionId = targetCard.definitionId;
+    if (
+      !targetDefinitionId ||
+      targetDefinitionId !== action.payload?.targetCardDefinitionId
+    )
+      return [];
     const roles = rolesForDeckDoctrineCard(targetDefinitionId);
-    const coverageBinding = bestCoverageBinding(coverageGaps, roles);
+    const bindings = coverageBindings(coverageGaps, roles);
+    let coverageBinding = bindings[0];
     const doctrineStageBeforeOverflow =
       ability === "set_aside_from_grip" &&
       coverageBinding !== undefined &&
@@ -122,32 +136,22 @@ export function buildRunnerShellTradersPipelineSignals({
               evaluation.definitionId === targetDefinitionId,
           )
         : undefined;
-    const shellCountersBefore =
+    const shellCountersBefore = nonNegativeInteger(
       ability === "set_aside_from_grip"
-        ? (nonNegativeInteger(action.payload?.shellCounterAmount) ??
-          visibleInstallCost(targetCard))
-        : (nonNegativeInteger(action.payload?.remainingCountersBefore) ??
-          visibleShellCounters(targetCard));
+        ? action.payload?.shellCounterAmount
+        : action.payload?.remainingCountersBefore,
+    );
+    if (
+      shellCountersBefore === undefined ||
+      (ability === "remove_shell_counter" && !shellCountersBefore)
+    )
+      return [];
     const shellCountersAfterAction =
       ability === "set_aside_from_grip"
         ? shellCountersBefore
         : Math.max(0, shellCountersBefore - 1);
     const targetMemoryCost =
       targetCard.type === "program" ? visibleMemoryCost(targetCard) : 0;
-    const rawFreeMemory = Math.max(
-      0,
-      (input.playerView.own.memoryLimit ?? 0) -
-        (input.playerView.own.memoryUsed ?? 0),
-    );
-    const otherPreparedCards = (
-      input.playerView.specialZones?.setAside ?? []
-    ).filter(
-      (card) =>
-        card.known === true &&
-        card.instanceId !== targetCardInstanceId &&
-        visibleShellCounters(card) > 0,
-    );
-    const freeMemory = rawFreeMemory;
     const memoryBenefit =
       ability === "remove_shell_counter"
         ? shellPreparedMemoryBenefit(input, targetCard, action.actionId)
@@ -159,39 +163,98 @@ export function buildRunnerShellTradersPipelineSignals({
         development?.priority ?? 0,
         development?.persistentInstallEvaluation?.marginalUtilityScore ?? 0,
       );
-    const replacementAssessment = assessShellTradersRigReplacement({
-      input,
-      targetCard,
-      targetRoles: roles,
-      targetValue,
-      targetMemoryCost,
-      freeMemory,
-      coverageGaps,
-      coverageBinding,
-    });
     const requiresMainPhaseAccess =
       input.playerView.timingPoint === "runner_action.main";
-    const accessAssessment =
-      requiresMainPhaseAccess &&
-      ability === "remove_shell_counter" &&
-      coverageBinding?.targetServerId
-        ? assessAccess(
-            action.source,
-            targetCardInstanceId,
-            coverageBinding.targetServerId,
-            replacementAssessment.status === "available"
-              ? replacementAssessment.selectedProgramInstanceIds
-              : [],
-          )
-        : undefined;
+    const paidProgress =
+      ability === "remove_shell_counter" && actionCreditCost(action) > 0;
+    const evaluateBinding = (binding: RunnerCoverageGapSignal | undefined) => {
+      const replacementAssessment = assessShellTradersRigReplacement({
+        input,
+        targetCard,
+        targetRoles: roles,
+        targetValue,
+        targetMemoryCost,
+        freeMemory,
+        coverageGaps,
+        coverageBinding: binding,
+      });
+      const accessAssessment =
+        requiresMainPhaseAccess &&
+        ability === "remove_shell_counter" &&
+        binding?.targetServerId
+          ? assessAccess(
+              action.source,
+              targetCardInstanceId,
+              binding.targetServerId,
+              replacementAssessment.status === "available"
+                ? replacementAssessment.selectedProgramInstanceIds
+                : [],
+            )
+          : undefined;
+      const coverageSubstitution =
+        ability === "remove_shell_counter" &&
+        replacementAssessment.status === "not_needed"
+          ? shellCoverageSubstitution(
+              input,
+              action,
+              targetCard,
+              binding,
+              shellCountersBefore,
+              freeMemory,
+              targetMemoryCost,
+            )
+          : undefined;
+      const completionWouldBeHarmful =
+        ability === "remove_shell_counter" &&
+        shellCountersBefore === 1 &&
+        (replacementAssessment.status === "harmful" ||
+          replacementAssessment.status === "unknown");
+      const paidCoverageWithoutAccess =
+        requiresMainPhaseAccess &&
+        paidProgress &&
+        binding !== undefined &&
+        accessAssessment?.status !== "funded" &&
+        !coverageSubstitution;
+      return {
+        replacementAssessment,
+        accessAssessment,
+        coverageSubstitution,
+        completionWouldBeHarmful,
+        paidCoverageWithoutAccess,
+      };
+    };
+    // A single native action needs one usable purpose. A higher ranked
+    // but unfunded gap must not hide another funded route for the same card.
+    let assessment = evaluateBinding(coverageBinding);
+    if (
+      assessment.completionWouldBeHarmful ||
+      assessment.paidCoverageWithoutAccess
+    ) {
+      for (const binding of bindings.slice(1)) {
+        const alternative = evaluateBinding(binding);
+        if (
+          alternative.completionWouldBeHarmful ||
+          alternative.paidCoverageWithoutAccess
+        )
+          continue;
+        coverageBinding = binding;
+        assessment = alternative;
+        break;
+      }
+    }
+    const {
+      replacementAssessment,
+      accessAssessment,
+      coverageSubstitution,
+      completionWouldBeHarmful,
+      paidCoverageWithoutAccess,
+    } = assessment;
     const redundantTarget =
       development?.persistentInstallEvaluation?.duplicateRole ===
         "redundant_duplicate" && coverageBinding === undefined;
     const pendingDuplicateDefinition =
       ability === "set_aside_from_grip" &&
-      otherPreparedCards.some(
-        (card) => card.definitionId === targetDefinitionId,
-      );
+      preparedDefinitions.has(targetDefinitionId);
     const zeroCounterPreparation =
       ability === "set_aside_from_grip" && shellCountersBefore === 0;
     const preparedNeed =
@@ -213,8 +276,7 @@ export function buildRunnerShellTradersPipelineSignals({
           : "none"
         : preparedNeed?.currentNeed;
     const paidAccelerationWithoutCurrentUse =
-      ability === "remove_shell_counter" &&
-      actionCreditCost(action) > 0 &&
+      paidProgress &&
       coverageBinding === undefined &&
       currentNeed !== "acute" &&
       currentNeed !== "useful_now";
@@ -234,31 +296,6 @@ export function buildRunnerShellTradersPipelineSignals({
       ability === "set_aside_from_grip" &&
       !targetRejected &&
       input.playerView.own.gripOrHq.length >= input.playerView.own.maxHandSize;
-    const completionWouldBeHarmful =
-      ability === "remove_shell_counter" &&
-      shellCountersBefore === 1 &&
-      (replacementAssessment.status === "harmful" ||
-        replacementAssessment.status === "unknown");
-    const coverageSubstitution =
-      ability === "remove_shell_counter" &&
-      replacementAssessment.status === "not_needed"
-        ? shellCoverageSubstitution(
-            input,
-            action,
-            targetCard,
-            coverageBinding,
-            shellCountersBefore,
-            freeMemory,
-            targetMemoryCost,
-          )
-        : undefined;
-    const paidCoverageWithoutAccess =
-      requiresMainPhaseAccess &&
-      ability === "remove_shell_counter" &&
-      coverageBinding !== undefined &&
-      actionCreditCost(action) > 0 &&
-      accessAssessment?.status !== "funded" &&
-      coverageSubstitution === undefined;
     const phase =
       targetRejected ||
       completionWouldBeHarmful ||
@@ -465,7 +502,7 @@ export function assessShellTradersRigReplacement({
           coverageGaps.some(
             (gap) =>
               gap.gapId !== coverageBinding?.gapId &&
-              rolesCoverGap(roles, gap.requiredRole),
+              runnerRolesCoverCoverageGap(roles, gap.requiredRole),
           );
         const overlapsTarget = targetRoles.some((role) => roles.includes(role));
         const sameDefinition =
@@ -613,46 +650,23 @@ function compareReplacementSelections(
   );
 }
 
-function bestCoverageBinding(
+function coverageBindings(
   gaps: readonly RunnerCoverageGapSignal[],
   roles: readonly string[],
-):
-  | (RunnerCoverageGapSignal & {
-      priorityClass: RunnerCoverageGapSignal["priorityClass"];
-    })
-  | undefined {
+): RunnerCoverageGapSignal[] {
   return gaps
-    .filter((gap) => rolesCoverGap(roles, gap.requiredRole))
+    .filter((gap) => runnerRolesCoverCoverageGap(roles, gap.requiredRole))
     .sort(
       (left, right) =>
         priorityRank(left.priorityClass) - priorityRank(right.priorityClass) ||
         left.gapId.localeCompare(right.gapId),
-    )[0];
-}
-
-function rolesCoverGap(
-  roles: readonly string[],
-  requiredRole: RunnerCoverageGapSignal["requiredRole"],
-): boolean {
-  return runnerRolesCoverCoverageGap(roles, requiredRole);
+    );
 }
 
 function priorityRank(value: RunnerCoverageGapSignal["priorityClass"]): number {
   if (value === "P2") return 2;
   if (value === "P4") return 4;
   return 5;
-}
-
-function visibleInstallCost(card: VisibleCard): number {
-  return Math.max(
-    0,
-    card.installCost ??
-      (card.definitionId
-        ? planningCardFactsByDefinitionId(card.definitionId)?.installCost
-        : undefined) ??
-      card.cost ??
-      0,
-  );
 }
 
 function visibleMemoryCost(card: VisibleCard): number {

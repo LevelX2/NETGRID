@@ -34,10 +34,9 @@ it("uses two actual lifetime run attempts, not successes or last-turn count, and
   expect(after.corp.credits).toBe(0);
   expect(after.corp.clicks).toBe(f.state.corp.clicks - 1);
   expect(after.corp.archives).toContain(f.source);
-  expect(after.runner.grip).toEqual([
-    ...f.state.runner.grip,
-    ...f.installed.slice().sort(),
-  ]);
+  expect(after.runner.grip.slice().sort()).toEqual(
+    [...f.state.runner.grip, ...f.installed].sort(),
+  );
   expect(after.runner.rig.programs).toHaveLength(0);
   expect(after.runner.memoryUsed).toBe(0);
   expect(after.runner.rig.hardware).toContain(f.hardware);

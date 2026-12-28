@@ -824,6 +824,7 @@ export function invalidateTurnPlanCommitmentForRestart(
 }
 
 export function certifyCurrentTurnCompletion(params: {
+  actionSet?: PlanningActionSet;
   input: Pick<AiDecisionInput, "side" | "playerView" | "legalActions">;
   rulesContext: PlanningRulesContext;
   turnKey: string;
@@ -914,19 +915,9 @@ export function certifyCurrentTurnCompletion(params: {
       evidenceCodes,
     );
   }
-  const legalActionSetFingerprint = turnPlanningFingerprint(
-    "current-turn-completion-legal-actions",
-    params.input.legalActions.map((candidate) => ({
-      side: candidate.side,
-      type: candidate.type,
-      source: candidate.source,
-      timingPoint: candidate.timingPoint,
-      costs: candidate.costs,
-      targetRequirements: candidate.targetRequirements,
-      choiceRequirements: candidate.choiceRequirements ?? [],
-      payload: candidate.payload ?? {},
-      expiresAtStateVersion: candidate.expiresAtStateVersion,
-    })),
+  const legalActionSetFingerprint = buildSemanticActionSetFingerprint(
+    params.input.legalActions,
+    params.actionSet,
   );
   return {
     schemaVersion: CURRENT_TURN_COMPLETION_CERTIFICATE_SCHEMA_VERSION,

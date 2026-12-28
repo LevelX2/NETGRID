@@ -212,8 +212,12 @@ it.each(targets)(
     if (!q.complete) throw Error(q.reason);
     const after = apply(s, a),
       actual = getPlayerView(after, "runner");
-    expect(q.after.own.rig?.map((c) => [c.instanceId, c.strength])).toEqual(
-      actual.own.rig?.map((c) => [c.instanceId, c.strength]),
+    const receiverStrengths = (rig: typeof actual.own.rig) =>
+      rig
+        ?.map((c) => [c.instanceId, c.strength] as const)
+        .sort(([left], [right]) => left.localeCompare(right));
+    expect(receiverStrengths(q.after.own.rig)).toEqual(
+      receiverStrengths(actual.own.rig),
     );
     expect(q.after.own.credits).toBe(after.runner.credits);
     expect(

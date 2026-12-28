@@ -429,6 +429,7 @@ describe("Runner core plan modules", () => {
       owner: "runner.credit_bank",
       route: "cash_out",
     };
+    build.sourceCardInstanceId = cashOut.sourceCardInstanceId = "broker-1";
     const actionCandidates = [build, cashOut];
 
     for (const phase of ["build", "cash_out"] as const) {
@@ -446,6 +447,9 @@ describe("Runner core plan modules", () => {
           },
         ],
       });
+      runnerContext.input.legalActions = runnerContext.input.legalActions.map((action) => ({
+        ...action, timingPoint: "runner_action.main" as const, source: "broker-1",
+      }));
       const [proposal] = creditBank.discover(runnerContext);
       const materialized = creditBank.materialize(
         instantiatePlanProposal(proposal!, 10),
@@ -2814,6 +2818,7 @@ function context(
             targetRequirements: [],
             visibility: "private_to_actor",
             payload: {
+              delayedInstallAbility: "set_aside_from_grip",
               targetCardId: target?.targetId,
               targetCardDefinitionId: target?.targetDefinitionId,
             },
@@ -2828,6 +2833,8 @@ function context(
             actionId: value.actionId,
             type: value.actionType,
             side: value.actorSide,
+            source: value.sourceCardInstanceId,
+            timingPoint: "runner_action.main",
             expiresAtStateVersion: value.stateVersion,
             costs: [
               ...(clickCost === undefined ? [] : [{ clicks: clickCost }]),

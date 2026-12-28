@@ -1,11 +1,15 @@
 import { applyAction, getLegalActions, getPlayerView, validateGameState } from "@netgrid/engine";
 import type { GameState } from "@netgrid/shared";
 import { publicInstallationOf } from "../../../../engine/src/game/state/public-installation";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
+import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import checkpoint from "../../../../../data/scenarios/ai-decision-checkpoints/cp-f450-10311-followup-theorem-proof-167.json";
 import { buildAiDecisionInput, chooseAiAction } from "../../index";
-import { sanitizeInstalledAgendaScoreQuotes } from "./installed-agenda-signals";
+import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
+import { runnerInstalledAgendaScoreSignals, sanitizeInstalledAgendaScoreQuotes } from "./installed-agenda-signals";
 import type { AiDecisionCheckpointV1 } from "../../evaluation/decision-checkpoints/checkpoint-types";
+
+afterEach(resetResidentPlanPortfolioMemory);
 
 const fixture = checkpoint as unknown as AiDecisionCheckpointV1;
 const scoreModule = "runner.score_installed_agenda";
@@ -169,6 +173,40 @@ describe("installed agenda scoring through the Runner turn planner", () => {
     const end = score(state, selected);
     expect(end.winner).toBe("runner");
     expect(getPlayerView(end, "runner").own.agendaPoints).toBe(7);
+  });
+
+  it("examines both scoring orders and chooses the immediate win over two clicks", () => {
+    const start = position(2, 1, 2);
+    const id = start.runner.rig.programs.find(
+      (id) => start.cardInstances[id]?.installedAsRunnerProgram?.scoreAsAgendaAction,
+    )!;
+    start.cardInstances[id]!.counters = { agenda: 2 };
+    const selected = decide(start);
+    const offers = selected.input.runnerInstalledAgendaScoreQuotes!;
+    expect(offers.map((q) => q.winningSources.length).sort()).toEqual([1, 2]);
+    for (const q of offers)
+      expect(selected.planning.consideredLines!.some(
+        (line) => line.steps[0]?.actionId === q.actionId,
+      )).toBe(true);
+    expect(score(start, selected).winner).toBe("runner");
+  });
+
+  it("binds the current interpretation in either order and rejects a different command", () => {
+    const input = buildAiDecisionInput(position(1, 0, 1), "runner", {
+      ownDeckSnapshot: fixture.deckSnapshot,
+    });
+    const [offer] = input.runnerInstalledAgendaScoreQuotes!;
+    const current = buildActionSemanticCandidates({
+      legalActions: input.legalActions,
+      observerSide: "runner",
+      stateVersion: input.playerView.stateVersion,
+    }).find((c) => c.actionId === offer!.actionId)!;
+    const wrong = { ...current, actionType: "end_turn" };
+    for (const group of [[current, wrong], [wrong, current]])
+      expect(runnerInstalledAgendaScoreSignals(input, group)).toMatchObject([
+        { actionId: current.actionId, sourceCardInstanceId: current.sourceCardInstanceId },
+      ]);
+    expect(() => runnerInstalledAgendaScoreSignals(input, [wrong])).toThrow();
   });
 
   it("binds the private score proof to the current source, distinct visible copies and state version", () => {

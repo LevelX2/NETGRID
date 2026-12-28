@@ -43,9 +43,17 @@ export function resolveCorpPunishTraceWindow(
     stateVersion: input.playerView.stateVersion,
     timingPoint: input.playerView.timingPoint,
   };
-  boundCorpPunishTraceChoices(input, action, origin, previous);
+  const boundChoices = boundCorpPunishTraceChoices(
+    input,
+    action,
+    origin,
+    previous,
+  );
+  if (!boundChoices)
+    throw invalidPricedPunishTrace(input, leaf.instanceId, action.actionId);
   return {
     actionId: action.actionId,
+    boundChoices,
     origin,
     reasonCode: "corp_punish_priced_trace_continuation",
   };

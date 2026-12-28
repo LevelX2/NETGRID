@@ -279,7 +279,22 @@ it.each([false, true])(
     ).toBe(
       terminal ? "runner.secure_terminal_win" : "runner.develop_board_and_hand",
     );
+    const planner = decision.decisionDebug!.planFirstDecision!.turnPlanning!;
+    const line = planner.consideredLines!.find(
+      (l) => l.lineId === planner.selectedLine.lineId,
+    )!;
     const result = apply(state, "runner", decision.actionId!);
+    if (terminal) {
+      expect(result.winner).toBe("runner");
+      expect(line.stopReason).toBe("projected_game_end");
+      expect(line.evaluationValues.terminal_outcome).toBeGreaterThan(0);
+      expect(line.evaluationValues.hand_quality).toBeUndefined();
+      expect(line.evidenceCodes.some((code) => code.startsWith("runner_cleanup_projection:"))).toBe(false);
+    } else {
+      expect(result.winner).toBeNull();
+      expect(line.stopReason).not.toBe("projected_game_end");
+      expect(line.evaluationValues.terminal_outcome).toBeUndefined();
+    }
     expect(getPlayerView(result, "runner").own.agendaPoints).toBe(
       projected.playerView.own.agendaPoints + 1,
     );

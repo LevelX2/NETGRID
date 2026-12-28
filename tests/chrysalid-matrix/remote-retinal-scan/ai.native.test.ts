@@ -165,9 +165,11 @@ it.each([false, true])(
           selectedInLine: true,
         }),
       );
-      expect(planning.turnPlanning?.search?.expandedNodeCount).toBeGreaterThan(
-        0,
-      );
+      expect(
+        planning.turnPlanning?.consideredLines?.find(
+          (line) => line.lineId === planning.turnPlanning?.selectedLine.lineId,
+        )?.firstActionId,
+      ).toBe(d.action.actionId);
       expect(d.state.corp.clicks).toBe(before.corp.clicks - 1);
       expect(d.state.corp.credits).toBe(before.corp.credits);
       expect(d.state.cardInstances[f.source]!.zone).toMatchObject({

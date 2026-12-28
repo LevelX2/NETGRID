@@ -9,6 +9,7 @@ import type { RunnerFundingNeedSignal } from "../../plans/runner-funding-contrac
 import { runnerHeapIncomePreparationMatchesCandidate } from "../../run-analysis/runner-heap-income-preparation";
 import {
   runnerNeutralFundingNeedValue,
+  runnerFundingProgressValue,
   validRunnerFundingNeedContract,
 } from "../../plans/runner-funding-contracts";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -75,14 +76,16 @@ export function createRunnerEconomyModule(): PlanModule {
               need.kind === "parent_plan_support" &&
               need.providerModuleId === "runner.credit_bank";
             const routeExists =
-              !assignedToBank && economyCandidates(context, need).length > 0;
+              validSupportContract &&
+              !assignedToBank &&
+              economyCandidates(context, need).length > 0;
             return proposal({
               moduleId: "runner.economy",
               dedupeKey: need.needId,
               moduleState: { kind: "economy", need } satisfies EconomyState,
               priorityClass: need.priorityClass,
               target: { kind: "capability", id: need.needId },
-              routeExists: validSupportContract && routeExists,
+              routeExists,
               blockerCode: validSupportContract
                 ? "no_compatible_credit_route"
                 : need.kind === "develop_liquidity"
@@ -145,14 +148,12 @@ export function createRunnerEconomyModule(): PlanModule {
         );
       }
       const need = economyState.need;
-      const parentMaterialValue =
-        need.kind === "parent_plan_support"
-          ? portfolio.instances
-              .map((candidate) =>
-                runnerFundingParentMaterialValue(candidate, need),
-              )
-              .find((value): value is number => value !== undefined)
-          : undefined;
+      const parent = need.kind === "parent_plan_support"
+        ? portfolio.instances.find((p) => p.instanceId === need.parentPlanInstanceId)
+        : undefined;
+      const parentMaterialValue = parent && need.kind === "parent_plan_support"
+        ? runnerFundingParentMaterialValue(parent, need)
+        : undefined;
       const parentIsResidentAndMaterial =
         need.kind === "portfolio_reserve" ||
         need.kind === "develop_liquidity" ||
@@ -459,9 +460,8 @@ function economyCandidates(
     } else {
       return [];
     }
-    const fundingGapProgress = Math.min(need.gap, netLiquidCreditGain);
     return [
-      { candidate, stepValue: fundingGapProgress * 100 + netLiquidCreditGain },
+      { candidate, stepValue: runnerFundingProgressValue(need.gap, netLiquidCreditGain) },
     ];
   });
 }

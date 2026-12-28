@@ -9,6 +9,7 @@ import {
   quoteCorpRestrictedCreditRoute,
   quoteCorpAgendaInstallRisk,
   quoteCorpScoreDevelopment,
+  quoteCorpVirusRemovals,
   quoteCorpActionRisk,
   quoteCorpTurnCompletion,
   quoteRunnerAccessAgendaImpact,
@@ -278,6 +279,9 @@ function buildAiDecisionInputInFrame(
       state,
       playerView,
     ),
+    ...(side === "corp"
+      ? { corpVirusRemovalQuotes: quoteCorpVirusRemovals(state) }
+      : {}),
     corpRestrictedCreditRouteQuotes: collectCorpRestrictedCreditInstalledQuotes(
       { matchId: state.matchId, side, playerView, legalActions },
       (request) => quoteCorpRestrictedCreditRoute(state, request),

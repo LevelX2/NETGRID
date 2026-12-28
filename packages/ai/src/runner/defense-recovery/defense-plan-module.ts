@@ -59,7 +59,9 @@ export function createRunnerDefenseModule(): PlanModule {
               : invalidReactionReserveContract
                 ? "invalid_reaction_reserve_need"
                 : `no_${phase}_route`,
-          evidenceCode: signals.evidenceCodes[0] ?? phase,
+          evidenceCode: phase === "clear_tags"
+            ? "runner_remove_active_tags"
+            : signals.evidenceCodes[0] ?? phase,
           ...(phase === "install_defense_support" &&
           signals.selfTagPreventionNeed
             ? {
@@ -235,7 +237,7 @@ function currentDefenseHead(context: DefenseHeadContext) {
       signals.reactionReserveNeed,
       context.input.playerView.stateVersion,
     );
-  const phase = invalidTagClearFundingContract
+  const invalidPhase = invalidTagClearFundingContract
     ? "fund_tag_clear"
     : signals.persistentHazardCounterFundingNeed !== undefined &&
         !validPersistentHazardCounterFundingNeed(
@@ -246,42 +248,16 @@ function currentDefenseHead(context: DefenseHeadContext) {
       ? "fund_persistent_hazard_counter"
       : invalidReactionReserveContract
         ? "build_reaction_reserve"
-        : defensePhase(
-            context.actionCandidates,
-            context.input.playerView.stateVersion,
-            signals,
-            context.actionDispositions,
-          );
-  if (!phase)
-    return {
-      phase,
-      candidates: [],
-      invalidTagClearFundingContract,
-      invalidReactionReserveContract,
-    };
-  const candidates =
-    invalidTagClearFundingContract ||
-    invalidReactionReserveContract ||
-    (signals.persistentHazardCounterFundingNeed !== undefined &&
-      !validPersistentHazardCounterFundingNeed(
-        signals.persistentHazardCounterFundingNeed,
-        context.input,
+        : undefined;
+  const head = invalidPhase
+    ? { phase: invalidPhase as DefenseState["phase"], candidates: [] }
+    : defensePhase(
         context.actionCandidates,
-      ))
-      ? []
-      : defenseCandidates(
-          context.actionCandidates,
-          phase,
-          signals,
-          context.input.playerView.stateVersion,
-          context.actionDispositions,
-        );
-  return {
-    phase,
-    candidates,
-    invalidTagClearFundingContract,
-    invalidReactionReserveContract,
-  };
+        context.input.playerView.stateVersion,
+        signals,
+        context.actionDispositions,
+      );
+  return { ...head, invalidTagClearFundingContract, invalidReactionReserveContract };
 }
 
 export function runnerDefenseCurrentHeadActionIds(
@@ -297,7 +273,7 @@ function defensePhase(
   stateVersion: number,
   signals: RunnerDefenseSignals,
   actionDispositions?: readonly PlanActionDisposition[],
-): DefenseState["phase"] | undefined {
+) {
   const openPhases: DefenseState["phase"][] = [];
   if (signals.damageReplacementBinding) openPhases.push("replace_damage");
   if (signals.onPlayTagRemovalBinding) openPhases.push("choose_tag_removal");
@@ -365,20 +341,15 @@ function defensePhase(
     openPhases.push("forgo_terminal_deck_pressure");
   if (signals.forgoExhaustedStandardCapacity)
     openPhases.push("forgo_exhausted_options");
-  return (
-    openPhases.find(
-      (phase) =>
-        (phase === "fund_tag_clear" &&
-          signals.tagClearFundingNeed?.bankFunding !== undefined) ||
-        defenseCandidates(
-          actionCandidates,
-          phase,
-          signals,
-          stateVersion,
-          actionDispositions,
-        ).length > 0,
-    ) ?? openPhases[0]
-  );
+  for (const phase of new Set(openPhases)) {
+    if (phase === "fund_tag_clear" && signals.tagClearFundingNeed?.bankFunding)
+      return { phase, candidates: [] };
+    const candidates = defenseCandidates(
+      actionCandidates, phase, signals, stateVersion, actionDispositions,
+    );
+    if (candidates.length) return { phase, candidates };
+  }
+  return { phase: openPhases[0], candidates: [] };
 }
 
 function revalidatedDefenseCandidates(
@@ -489,6 +460,8 @@ function defenseCandidates(
   );
   return actionCandidates
     .filter((candidate) => {
+      if (candidate.actorSide !== "runner" || candidate.stateVersion !== stateVersion)
+        return false;
       if (
         (phase === "fund_tag_clear" ||
           phase === "build_reaction_reserve" ||
@@ -668,46 +641,32 @@ function defenseRouteTagReduction(
   return preparation.removableTags;
 }
 
-export function runnerDefenseReactionReserveIsCurrentPhase(params: {
+type DefensePhaseInput = {
   actionCandidates: readonly ActionSemanticCandidate[];
   stateVersion: number;
   signals: RunnerDefenseSignals;
-}): boolean {
-  return (
-    defensePhase(
-      params.actionCandidates,
-      params.stateVersion,
-      params.signals,
-    ) === "build_reaction_reserve"
-  );
+};
+
+export function runnerDefenseTagClearFundingIsCurrentPhase(params: DefensePhaseInput): boolean {
+  return defensePhase(params.actionCandidates, params.stateVersion, params.signals).phase === "fund_tag_clear";
 }
 
-export function runnerDefenseTagClearFundingIsCurrentPhase(params: {
-  actionCandidates: readonly ActionSemanticCandidate[];
-  stateVersion: number;
-  signals: RunnerDefenseSignals;
-}): boolean {
-  return (
-    defensePhase(
-      params.actionCandidates,
-      params.stateVersion,
-      params.signals,
-    ) === "fund_tag_clear"
-  );
-}
-
-export function runnerDefensePersistentCounterFundingIsCurrentPhase(params: {
-  actionCandidates: readonly ActionSemanticCandidate[];
-  stateVersion: number;
-  signals: RunnerDefenseSignals;
-}): boolean {
-  return (
-    defensePhase(
-      params.actionCandidates,
-      params.stateVersion,
-      params.signals,
-    ) === "fund_persistent_hazard_counter"
-  );
+export function runnerDefenseFundingActionIds({
+  actionCandidates, stateVersion, signals,
+}: DefensePhaseInput): readonly string[] {
+  if (!signals.tagClearFundingNeed && !signals.reactionReserveNeed &&
+      !signals.persistentHazardCounterFundingNeed) return [];
+  const { phase } = defensePhase(actionCandidates, stateVersion, signals);
+  switch (phase) {
+    case "fund_tag_clear":
+      return signals.tagClearFundingNeed?.actionIds ?? [];
+    case "build_reaction_reserve":
+      return signals.reactionReserveNeed?.actionIds ?? [];
+    case "fund_persistent_hazard_counter":
+      return signals.persistentHazardCounterFundingNeed?.actionIds ?? [];
+    default:
+      return [];
+  }
 }
 
 export function runnerDefenseDeferredHandBufferDispositions(params: {
@@ -717,7 +676,7 @@ export function runnerDefenseDeferredHandBufferDispositions(params: {
   independentlyOwnedActionIds: ReadonlySet<string>;
   actionDispositions?: readonly PlanActionDisposition[];
 }): PlanActionDisposition[] {
-  const phase = defensePhase(
+  const { phase, candidates } = defensePhase(
     params.actionCandidates,
     params.stateVersion,
     params.signals,
@@ -766,13 +725,7 @@ export function runnerDefenseDeferredHandBufferDispositions(params: {
     });
   }
   const currentPhaseActionIds = new Set(
-    defenseCandidates(
-      params.actionCandidates,
-      phase,
-      params.signals,
-      params.stateVersion,
-      params.actionDispositions,
-    ).map((entry) => entry.candidate.actionId),
+    candidates.map((entry) => entry.candidate.actionId),
   );
   const handBufferActionIds = new Set(params.signals.handBufferActionIds ?? []);
   const deferredDefenseSupport = new Set(

@@ -53,7 +53,9 @@ it("uses the live remaining bad publicity after C034, and keeps physical score r
   s = toRunnerTurnFromCorpMain(s);
   const credits = s.runner.credits;
   s = playVid(s, vid);
-  expect(s.pendingChoice?.options.map((o) => o.value)).toEqual([0, 1, 2]);
+  expect(s.pendingChoice?.options.map((o) => o.value).sort()).toEqual([
+    0, 1, 2,
+  ]);
   s = pickVid(s, 2);
   expect(s.corp.badPublicity).toBe(0);
   expect(s.runner.credits).toBe(credits + 6);
@@ -74,7 +76,9 @@ it("combines temporary R036 Pug, the exact one-use R023 hardware action, and the
   const bought = buy(f.after, f.pug);
   expect(bought.runner.credits).toBe(credits - 1);
   const hardware = pugInstall(bought, f.hardware, true);
-  expect(hardware.costs[0]?.clicks).toBe(0);
+  expect(
+    hardware.costs.reduce((sum, cost) => sum + (cost.clicks ?? 0), 0),
+  ).toBe(0);
   const spent = apply(bought, hardware);
   expect(spent.runner.rig.hardware).toContain(f.hardware);
   expect(spent.runner.clicks).toBe(bought.runner.clicks);

@@ -1,4 +1,5 @@
-import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
+import { currentLegalActionsById } from "../../actions/current-legal-action";
+import { sameRunnerInstallVariant } from "../../runtime/runner-action-source-facts";
 import type {
   PlanMaterialization,
   PlanModule,
@@ -13,7 +14,10 @@ import {
   state,
 } from "../../plans/runner-tactical-module-support";
 import { DevelopmentState, RunnerDevelopmentSignal } from "./development-types";
-import { inspectHandLimitAccess, type HandLimitProbe } from "./hand-limit-access";
+import {
+  inspectHandLimitAccess,
+  type HandLimitProbe,
+} from "./hand-limit-access";
 
 export function developmentModule(probe?: HandLimitProbe): PlanModule {
   return {
@@ -177,23 +181,38 @@ function developmentCandidates(
   context: PlanSchedulerContext,
   signal: RunnerDevelopmentSignal,
 ): PlanMaterialization["candidates"] {
-  return context.actionCandidates
-    .filter(
-      (candidate) =>
-        signal.actionIds.includes(candidate.actionId) &&
-        !context.actionDispositions?.some(
-          (disposition) => disposition.actionId === candidate.actionId,
-        ) &&
-        (signal.phase === "fund" ||
-          signal.phase === "open_restricted_sequence" ||
-          signal.phase === "execute_restricted_sequence" ||
-          signal.phase === "complete_restricted_sequence" ||
-          signal.phase === "resolve_event_install_choice" ||
-          signal.targetKind === "capability" ||
-          candidate.sourceDefinitionId === signal.definitionId) &&
-        signal.semanticActionTypes.includes(candidate.semanticActionType) &&
-        !runnerOptionalProgramTrashInstallHasDirectSibling(context, candidate),
-    )
+  const actions = currentLegalActionsById(context.input);
+  const admitted = context.actionCandidates.filter(
+    (candidate) =>
+      signal.actionIds.includes(candidate.actionId) &&
+      !context.actionDispositions?.some(
+        (disposition) => disposition.actionId === candidate.actionId,
+      ) &&
+      (signal.phase === "fund" ||
+        signal.phase === "open_restricted_sequence" ||
+        signal.phase === "execute_restricted_sequence" ||
+        signal.phase === "complete_restricted_sequence" ||
+        signal.phase === "resolve_event_install_choice" ||
+        signal.targetKind === "capability" ||
+        candidate.sourceDefinitionId === signal.definitionId) &&
+      signal.semanticActionTypes.includes(candidate.semanticActionType) &&
+      candidate.actorSide === "runner" &&
+      candidate.stateVersion === context.input.playerView.stateVersion &&
+      actions.get(candidate.actionId)?.type === candidate.actionType,
+  );
+  return admitted
+    .filter((candidate) => {
+      if (candidate.semanticActionType !== "install.card") return true;
+      const action = actions.get(candidate.actionId)!;
+      return (
+        action.payload?.runnerProgramTrashBeforeInstall !== true ||
+        !admitted.some(
+          (other) =>
+            other.semanticActionType === "install.card" &&
+            sameRunnerInstallVariant(action, actions.get(other.actionId)),
+        )
+      );
+    })
     .map((candidate) => ({
       candidate,
       stepValue:
@@ -209,56 +228,4 @@ function developmentCandidates(
               20
           : signal.value,
     }));
-}
-
-function runnerOptionalProgramTrashInstallHasDirectSibling(
-  context: PlanSchedulerContext,
-  candidate: ActionSemanticCandidate,
-): boolean {
-  if (candidate.semanticActionType !== "install.card") return false;
-  const action = context.input.legalActions.find(
-    (entry) => entry.actionId === candidate.actionId,
-  );
-  const optionalProgramTrashInstall =
-    action?.payload?.runnerProgramTrashBeforeInstall === true;
-  if (!optionalProgramTrashInstall) return false;
-  const sourceCardInstanceId = runnerInstallSourceCardInstanceId(
-    context,
-    candidate,
-  );
-  if (!sourceCardInstanceId) return false;
-  return context.actionCandidates.some((alternative) => {
-    if (
-      alternative.actionId === candidate.actionId ||
-      alternative.semanticActionType !== "install.card" ||
-      runnerInstallSourceCardInstanceId(context, alternative) !==
-        sourceCardInstanceId
-    ) {
-      return false;
-    }
-    const alternativeAction = context.input.legalActions.find(
-      (entry) => entry.actionId === alternative.actionId,
-    );
-    return (
-      alternativeAction !== undefined &&
-      alternativeAction.payload?.runnerProgramTrashBeforeInstall !== true
-    );
-  });
-}
-
-function runnerInstallSourceCardInstanceId(
-  context: PlanSchedulerContext,
-  candidate: ActionSemanticCandidate,
-): string | undefined {
-  if (candidate.sourceCardInstanceId) return candidate.sourceCardInstanceId;
-  const action = context.input.legalActions.find(
-    (entry) => entry.actionId === candidate.actionId,
-  );
-  const cardId = action?.payload?.cardId;
-  if (typeof cardId === "string" && cardId.length > 0) return cardId;
-  return typeof action?.source === "string" &&
-    action.source.length > 0 &&
-    action.source !== "basic_action"
-    ? action.source
-    : undefined;
 }

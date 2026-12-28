@@ -151,6 +151,7 @@ export function visibleIceRunHazardsForQuote(params: {
   const traceRulesProfile = planningTraceRulesProfile(params.traceRulesProfile);
   const hazards: VisibleIceRunHazardProjection[] = [];
   const encounterBreakerStrengths = new Map(params.breakerStrengths);
+  let encounterRig = params.rigCards;
   const remainingCreditBudget = normalizeRunnerRunPathCreditBudget(
     params.creditBudget,
   );
@@ -215,7 +216,7 @@ export function visibleIceRunHazardsForQuote(params: {
     const traceSuccessCancelCandidate = traceSuccessCancel?.activationCost;
     const breakAssessment = minimumCreditsToBreakVisibleSubroutines(
       effectiveIceForQuote(params.ice, quote),
-      params.rigCards,
+      encounterRig,
       [subroutine],
       encounterBreakerStrengths,
       params.additionalBreakCostPerSubroutine,
@@ -526,10 +527,19 @@ export function visibleIceRunHazardsForQuote(params: {
         spendTraceEligibleCredits(remainingCreditBudget, minimumAvoidanceCost);
       }
       if (usesBreakAvoidance && breakAssessment) {
-        encounterBreakerStrengths.set(
-          breakAssessment.breakerInstanceId,
-          breakAssessment.endingStrength,
-        );
+        if (breakAssessment.sourceReturnsToGrip) {
+          // A paid return-to-grip break removes this physical source before
+          // quoting the next trace. Do not mutate the caller's encounter rig.
+          encounterRig = encounterRig.filter(
+            (card) => card.instanceId !== breakAssessment.breakerInstanceId,
+          );
+          encounterBreakerStrengths.delete(breakAssessment.breakerInstanceId);
+        } else {
+          encounterBreakerStrengths.set(
+            breakAssessment.breakerInstanceId,
+            breakAssessment.endingStrength,
+          );
+        }
       }
       const selectedTraceCreditPoolSpent = usesTraceLinkAvoidance
         ? (visibleCorpMaxTraceAvoidance?.cheapestAffordableSafe

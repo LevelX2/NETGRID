@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 import { buildAiDecisionInput } from "../../../packages/ai/src/runtime/ai-decision-input";
 import { chooseAiAction } from "../../../packages/ai/src/ai-runtime-public-entrypoints";
+import { hiddenRunnerResourceSlotId } from "../../../packages/engine/src/game/view/hidden-card-slot";
 import {
   abilities,
   apply,
@@ -28,9 +29,10 @@ it("uses a native legal action without receiving either concealed instance ident
   const offered = input.legalActions.filter(
     (a) => a.source === f.source && a.type === "activated_card_ability",
   );
+  const slots = [f.a, f.b].map((id) => hiddenRunnerResourceSlotId(s, id));
   expect(
-    offered.map((a) => a.payload?.hiddenResourceSlotId).filter(Boolean),
-  ).toEqual(["s0", "s1"]);
+    offered.map((a) => a.payload?.hiddenResourceSlotId).filter(Boolean).sort(),
+  ).toEqual([...slots].sort());
   for (const id of [f.a, f.b]) expect(JSON.stringify(input)).not.toContain(id);
   const selected = chooseAiAction(input);
   expect(selected.fallbackUsed).toBe(false);
@@ -41,7 +43,7 @@ it("uses a native legal action without receiving either concealed instance ident
   const after = apply(s, action, selected.selectedChoices);
   assertReplay(f.state, after);
   const expose = abilities(s, f.source).find(
-    (a) => a.payload?.hiddenResourceSlotId === "s0",
+    (a) => a.payload?.hiddenResourceSlotId === slots[0],
   )!;
   assertReplay(f.state, apply(s, expose));
 });

@@ -531,12 +531,34 @@ describe("Shell Traders native owner regressions", () => {
       searchEngineSetupActionIds: [],
       drawForAnswerActionIds: [],
     };
-    const signal = buildRunnerShellTradersPipelineSignals({
-      input,
-      candidates,
-      coverageGaps: [gap],
-      handDevelopment: [],
-    }).find((s) => s.targetDefinitionId === 233)!;
+    const generic = {
+      ...gap,
+      gapId: "generic",
+      priorityClass: "P2" as const,
+    };
+    const { targetServerId: _server, ...withoutServer } = generic;
+    const evaluate = (
+      coverageGaps: Parameters<
+        typeof buildRunnerShellTradersPipelineSignals
+      >[0]["coverageGaps"],
+    ) =>
+      buildRunnerShellTradersPipelineSignals({
+        input,
+        candidates,
+        coverageGaps,
+        handDevelopment: [],
+      }).find((s) => s.targetDefinitionId === 233)!;
+    const signal = evaluate([gap]);
+    expect(evaluate([withoutServer]).phase).toBe("hold");
+    for (const gaps of [
+      [withoutServer, gap],
+      [gap, withoutServer],
+    ]) {
+      const alternative = evaluate(gaps);
+      expect(alternative.phase).toBe("progress");
+      expect(alternative.coverageBinding?.gapId).toBe(gap.gapId);
+      expect(alternative.actionIds).toEqual(signal.actionIds);
+    }
     expect(signal.accessAssessment?.status).toBe("funded");
     expect(signal.phase).toBe("progress");
     const end = take(state, signal.actionIds[0]!);

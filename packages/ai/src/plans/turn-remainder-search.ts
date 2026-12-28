@@ -1,3 +1,4 @@
+import { preservesGeneralCreditPayment } from "./corp-credit-obligation";
 import type { ScoreDevelopmentProjection } from "../corp/score/score-development-projection";
 import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
 import { exactImmediateHandDelta } from "../actions/action-candidate-facts";
@@ -15,6 +16,7 @@ import {
 } from "./turn-planning-contracts";
 import {
   applyCertifiedTurnProjectionDelta,
+  closesRunnerActionPhase,
   assessTurnObservationBoundary,
   exactCreditDelta,
   installRezPayment,
@@ -52,6 +54,8 @@ export type TurnRemainderSearchOffer = {
   continuationScope?: "portfolio" | "same_root";
   boundaryAfter?: BoundaryActionAssessment;
   currentStepProjection?: BoundCurrentStepProjection;
+  /** Current native closure only. The purchase price alone is not the final delta. */
+  turnExitCredits?: number;
   scoreDevelopment?: ScoreDevelopmentProjection;
   /** Validated payment/protection liquidity reserve after this action, allowing funding progress. */
   creditObligationAfterAction?: number;
@@ -507,7 +511,7 @@ function applyOffer(params: {
   const currentStepProjection = params.offer.currentStepProjection;
   const score = params.offer.scoreDevelopment;
   if (
-    ((currentStepProjection || score) && params.prefix) ||
+    ((currentStepProjection || score || params.offer.turnExitCredits !== undefined) && params.prefix) ||
     !candidateCostsAreExact(candidate, currentStepProjection !== undefined)
   ) {
     return { ok: false, reasonCode: "candidate_cost_not_exact" };
@@ -573,9 +577,9 @@ function applyOffer(params: {
   }
   const selfDamageOutcome = currentStepProjection?.selfDamageOutcome;
   const handInstall = currentStepProjection?.handInstall;
-  const handDelta = handInstall
-    ? -1
-    : (selfDamageOutcome?.handCountDelta ?? exactHandDelta(frame, candidate));
+  const closesRunnerActions = closesRunnerActionPhase(candidate, currentStepProjection);
+  const handDelta = currentStepProjection?.handCountDelta ??
+    (handInstall ? -1 : (selfDamageOutcome?.handCountDelta ?? exactHandDelta(frame, candidate)));
   const consumedHandCardId =
     handInstall?.cardInstanceId ?? candidate.sourceCardInstanceId;
   const consumesKnownHandCard =
@@ -614,6 +618,7 @@ function applyOffer(params: {
               unrestrictedDelta: development.actionCapacityDelta.minimum,
             }
           : capacity,
+        closesRunnerActions,
       )
     : undefined;
   const delta: TurnProjectionDelta = {
@@ -625,15 +630,21 @@ function applyOffer(params: {
     expectedBaseFrameKey: frame.projectedFrameKey,
     certification: "legal_action_semantics",
     actionCapacityDelta: exactRange(capacity.unrestrictedDelta),
+    ...(closesRunnerActions ? { closesRunnerActions: true as const } : {}),
     ...(capacity.restrictedAdds.length > 0
       ? { restrictedActionCapacityAdds: capacity.restrictedAdds }
       : {}),
     ...(capacity.restrictedConsumes.length > 0
       ? { restrictedActionCapacityConsumes: capacity.restrictedConsumes }
       : {}),
-    creditDelta:
-      currentStepProjection?.encounterEntryCreditDelta ?? exactRange(creditDelta),
-    ...payment,
+    // Affordability above uses the price before settlement. Commit the
+    // observed final balance once, including due payments and pool expiry.
+    creditDelta: params.offer.turnExitCredits !== undefined
+      ? exactRange(params.offer.turnExitCredits - currentCredits)
+      : currentStepProjection?.encounterEntryCreditDelta ?? exactRange(creditDelta),
+    ...(params.offer.turnExitCredits !== undefined && frame.installRezOnlyCredits
+      ? { installRezCreditsSpent: frame.installRezOnlyCredits }
+      : payment),
     agendaPointDelta: exactRange(-agendaPointCost),
     handCountDelta: currentStepProjection?.randomBreakHandDelta ?? exactRange(handDelta),
     ...(currentStepProjection?.randomBreakHandDelta
@@ -868,7 +879,7 @@ export function assessResponseDeadline(
     );
   // Restricted actions can pay for the response itself, never a hard
   // reserve for a different action or an additional funding step.
-  const clicks =
+  const clicks = closesRunnerActionPhase(candidate, currentStepProjection) ? 0 :
     ledger.unrestricted.minimum +
     capacity.unrestrictedDelta +
     Math.min(restricted, response.costProfile.clickCost ?? 0);
@@ -905,8 +916,11 @@ export function candidatePreservesMandatoryCreditObligation(
   const after = currentCredits + exactCreditDelta(candidate, currentStepProjection, corpCreditGainDebt);
   return after >= Math.min(currentCredits, minimum) &&
     (!payment ||
-      after - (payment.restricted - payment.spent) >=
-        Math.min(currentCredits - payment.restricted, payment.due));
+      preservesGeneralCreditPayment(
+        currentCredits - payment.restricted,
+        after - (payment.restricted - payment.spent),
+        payment.due,
+      ));
 }
 
 /** Apply one certified prefix as a frame delta. Its suffix has no bindings
@@ -992,6 +1006,7 @@ function boundaryAtProjectedCapacity(
   boundary: BoundaryActionAssessment,
   frame: ProjectedDecisionFrame,
   capacity: Extract<CapacityApplication, { ok: true }>,
+  closesRunnerActions: boolean,
 ): BoundaryActionAssessment {
   const restrictedConsumed = new Map(
     capacity.restrictedConsumes.map((entry) => [entry.tokenId, entry.amount]),
@@ -1004,7 +1019,7 @@ function boundaryAtProjectedCapacity(
       0,
     ) +
     capacity.restrictedAdds.reduce((sum, token) => sum + token.remaining, 0);
-  const remainingActionCapacity = {
+  const remainingActionCapacity = closesRunnerActions ? exactRange(0) : {
     minimum: Math.max(
       0,
       frame.actionCapacityLedger.unrestricted.minimum +

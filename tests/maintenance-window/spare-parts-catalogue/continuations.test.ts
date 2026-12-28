@@ -27,7 +27,7 @@ it.each([0, 1])(
     expect(final.pendingChoice).toBeUndefined();
     expect(final.pendingRunnerDrawInstall).toBeUndefined();
     expect(final.runner.grip).toEqual([]);
-    expect(final.runner.stack).toHaveLength(count);
+    expect(final.runner.stack).toEqual(count ? ["not-hardware"] : []);
     expect(final.runner.credits).toBe(4);
     expect(
       final.eventLog.some(
@@ -58,10 +58,12 @@ it("resumes the exact searched hardware after ordinary support payment", () => {
       offer(state, "runner", (a) => a.type === "play_event"),
     );
   state = choose(state, ["card_found"]);
-  expect(state.pendingChoice!.options[0]!.metadata?.installPoolCreditCost).toBe(
-    0,
-  );
-  state = choose(state, [installOption(state, "found")]);
+  const foundOption = installOption(state, "found");
+  expect(
+    state.pendingChoice!.options.find((o) => o.id === foundOption)!.metadata
+      ?.installPoolCreditCost,
+  ).toBe(0);
+  state = choose(state, [foundOption]);
   expect(state.runnerCostPenaltySupportWindow).toBeDefined();
   expect(state.pendingRunnerDrawInstall?.searchResult?.targetCardIds).toEqual([
     "found",

@@ -59,12 +59,16 @@ it("returns future actual HQ discards to being concealed when a targeted wipe lo
       expectedFaceup.map((id, index) => [`archives-${index + 1}`, true, after.cardInstances[id]!.definitionId]),
     );
     expect(JSON.stringify(archive?.root)).not.toContain(JSON.stringify(discarded));
-    expect(
-      Boolean(
-        getPlayerView(after, "runner").publicEvents.at(-1)?.publicPayload
-          .faceupCorpHqDiscards,
-      ),
-    ).toBe(visible);
+    const receipt = getPlayerView(after, "runner").publicEvents.at(-1)
+      ?.publicPayload.faceupCorpHqDiscards;
+    expect(receipt).toEqual(
+      visible
+        ? [{
+            sourceDefinitionId: 1048,
+            discardedDefinitionId: after.cardInstances[discarded]!.definitionId,
+          }]
+        : undefined,
+    );
     assertReplay(f.state, after);
   }
 });

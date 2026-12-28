@@ -781,6 +781,21 @@ describe("turn plan commitment", () => {
       openMandatoryCommitmentIds: [],
       remainingRestrictedActionIds: [],
     };
+    const other = legalAction({
+      actionId: "ephemeral:other",
+      stateVersion: 20,
+      type: "gain_credit",
+      source: "game_rule",
+    });
+    const certify = (actions: LegalAction[]) => certifyCurrentTurnCompletion({
+      ...base,
+      input: decisionInput(state, actions),
+      endTurnHead: head(firstPlan, endTurn, state, "node:end"),
+    });
+    expect(certify([endTurn, other])).toEqual(certify([other, endTurn]));
+    expect(certify([endTurn, other]).legalActionSetFingerprint).not.toBe(
+      certify([endTurn]).legalActionSetFingerprint,
+    );
     const firstCertificate = certifyCurrentTurnCompletion({
       ...base,
       input: decisionInput(state, [endTurn]),

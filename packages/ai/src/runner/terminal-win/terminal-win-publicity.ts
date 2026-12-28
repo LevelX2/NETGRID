@@ -1,3 +1,4 @@
+import { currentLegalActionsById } from "../../actions/current-legal-action";
 import { quoteRunnerPublicityCloseout } from "@netgrid/engine";
 import type { AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -16,9 +17,7 @@ export function currentPublicityProof(
     )
   )
     return;
-  const action = input.legalActions.find(
-    (a) => a.actionId === candidate.actionId,
-  );
+  const action = currentLegalActionsById(input).get(candidate.actionId);
   if (!action) return;
   const proof = quoteRunnerPublicityCloseout(input.playerView, action);
   const cost = candidate.costProfile;

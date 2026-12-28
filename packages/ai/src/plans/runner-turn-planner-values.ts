@@ -13,7 +13,7 @@ export function runnerEvaluationValues(
     breaker: "defense",
     defense: "defense",
     development: "hand_quality",
-    run: "agenda_progress",
+    run: terminalGoal ? "terminal_outcome" : "agenda_progress",
     multiaccess: "agenda_progress",
     agenda: terminalGoal ? "terminal_outcome" : "agenda_progress",
     resource: "flexibility",

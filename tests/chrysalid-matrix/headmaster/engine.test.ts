@@ -36,12 +36,16 @@ it("offers only current Connection sacrifices and pays after a real trash",()=>{
   const f=upkeepPosition();
   let s=toRunnerTurn(f.state);
   expect(s.pendingChoice?.source).toBe(UPKEEP);
-  expect(s.pendingChoice?.options.map(o=>o.id)).toEqual([
-    "take_tag",...f.connectionIds.map(id=>`trash:${id}`).sort(),
-  ]);
+  expect(s.pendingChoice?.options.map(o=>o.value).sort()).toEqual(
+    ["take_tag",...f.connectionIds].sort(),
+  );
   expect(s.pendingChoice?.options.some(o=>o.value===f.nonConnection)).toBe(false);
   const before=s.runner.credits;
-  s=choose(s,`trash:${f.connectionIds[0]}`);
+  const sacrifice=s.pendingChoice!.options.find(o=>
+    o.metadata?.optionKind==="trash_connection" &&
+    o.metadata?.targetCardInstanceId===f.connectionIds[0],
+  )!;
+  s=choose(s,sacrifice.id);
   expect(s.runner.heap).toContain(f.connectionIds[0]);
   expect(s.runner.credits).toBe(before);
   expect(s.eventLog.at(-1)?.publicPayload).toMatchObject({

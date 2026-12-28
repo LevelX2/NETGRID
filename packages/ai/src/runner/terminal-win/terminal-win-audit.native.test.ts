@@ -64,6 +64,17 @@ it("keeps the positive native empty-R&D terminal proof through the actual mandat
   expect(r.materialized.candidates.map((entry) => entry.candidate.actionId)).toEqual([
     end.actionId,
   ]);
+  expect(r.materialized.step.endsGame).toBeUndefined();
+  const foreign = {
+    ...f.input,
+    legalActions: f.input.legalActions.map((a) =>
+      a.actionId === end.actionId ? { ...a, source: "card-effect" } : a,
+    ),
+  };
+  expect(r.module.materialize(
+    r.instance, r.assessment as never,
+    runnerAuditContext({ ...f, input: foreign }, {}),
+  ).candidates).toHaveLength(0);
   state = applyNativeAuditAction(
     state,
     f.input.legalActions.find((a) => a.actionId === end.actionId)!,

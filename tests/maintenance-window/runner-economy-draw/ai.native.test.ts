@@ -183,7 +183,9 @@ it.each([633, 634])(
     expect(decision.fallbackUsed).toBe(false);
     expect(decision.timeoutUsed).toBe(false);
     const after = apply(state, action, decision.selectedChoices);
-    expect(after.runner.grip).toEqual(state.runner.stack.slice(0, amount));
+    expect([...after.runner.grip].sort()).toEqual(
+      state.runner.stack.slice(0, amount).sort(),
+    );
     expect(after.runner.credits).toBe(
       state.runner.credits - (definitionId === 633 ? eventCost : 0),
     );

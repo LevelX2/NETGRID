@@ -1,3 +1,4 @@
+import { currentRunnerHeapPlaySource } from "./runner-heap-play-source";
 import type {
   AiDecisionInput,
   LegalAction,
@@ -173,9 +174,16 @@ export function currentRunnerDrawTaxQuote(
   if (!["play_event", "activated_card_ability"].includes(action.type))
     return validateRunnerDrawTaxQuote(action);
   const activated = action.type === "activated_card_ability";
-  const source = (
-    activated ? input.playerView.own.rig : input.playerView.own.gripOrHq
-  )?.find((c) => c.known && c.instanceId === action.source);
+  const heapPlay = !activated && (
+    action.payload?.runnerHeapTopPlayGrantSourceId !== undefined ||
+    action.payload?.runnerHeapTopPlayGrantDefinitionId !== undefined
+  );
+  const source = heapPlay
+    ? currentRunnerHeapPlaySource(input, action)
+    : (activated ? input.playerView.own.rig : input.playerView.own.gripOrHq)
+        ?.find((c) => c.known && c.instanceId === action.source);
+  if (heapPlay && !source)
+    quoteFailure(action, "Bind the current top event to its active heap play grant.");
   const ability =
     source?.definitionId &&
     planningCardByDefinitionId(source.definitionId)?.engine.abilities?.find(

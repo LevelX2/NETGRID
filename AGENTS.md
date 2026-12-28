@@ -362,6 +362,15 @@ prüfen. Bei `Übertragen` und `Ende` vorhandene gültige Ergebnisse übernehmen
 und nur fehlende oder durch die Zusammenführung betroffene Tests ausführen.
 Nach Konflikten gezielt die geänderten Pfade nachprüfen.
 
+Für alle Chats, Agenten und automatischen Aufträge in allen Worktrees gelten
+die [Regeln für TypeScript-Prüfungen](docs/runbooks/testing.md#typescript-prüfungen).
+Lokal bei konkretem Bedarf nur betroffene Dateien und ihre Abhängigkeiten
+prüfen. Vollständige Paket- und Workspace-Typechecks auf GitHub bündeln.
+Ein Chatabschluss, Job oder Merge löst keinen lokalen Typecheck aus.
+Vollständige lokale Typechecks nur auf ausdrücklichen Nutzerauftrag und
+rechnerweit immer einzeln unter der gemeinsamen Sperre ausführen. Das gilt
+auch für implizite Typechecks in anderen Befehlen und im Hintergrund.
+
 Breite Testläufe und Gesamtläufe lokal ausschließlich auf ausdrücklichen
 Nutzerauftrag starten. Das gilt auch für vollständige Paket-, Web-, KI- und
 E2E-Läufe sowie für Hintergrundläufe. Der Umfang einer Änderung, eine

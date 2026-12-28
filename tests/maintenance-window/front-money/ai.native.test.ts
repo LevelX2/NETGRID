@@ -134,8 +134,11 @@ it("binds the exact burst as a current Run head, never as independent economy fu
   expect(decision.fallbackUsed).toBe(false);
   expect(decision.timeoutUsed).toBe(false);
   expect(
-    sourceActions(state, source).filter((a) => a.runnerPrepaidRunQuote),
-  ).toHaveLength(3);
+    input.legalActions
+      .filter((a) => a.source === source && a.runnerPrepaidRunQuote)
+      .map((a) => a.runnerPrepaidRunQuote!.targetServerId)
+      .sort(),
+  ).toEqual(["archives", "hq", "rd"]);
 });
 
 it("executes the actual prepaid run through the existing Run owner, Step and Route", () => {

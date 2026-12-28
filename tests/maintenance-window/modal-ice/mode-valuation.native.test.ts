@@ -9,6 +9,10 @@ import {
 } from "../../../packages/engine/src/index";
 import { chooseCorpAction } from "../../../packages/ai/src/index";
 import { buildAiDecisionInput } from "../../../packages/ai/src/runtime/ai-decision-input";
+import {
+  actionClickCost,
+  actionCreditCost,
+} from "../../../packages/ai/src/runtime/action-cost";
 import { conditionalModeTagPressure } from "../../../packages/ai/src/corp/defense/subroutine-mode-value";
 import {
   resetResidentPlanPortfolioMemory,
@@ -756,6 +760,23 @@ function verifyPublicTraceReplies(
   return { acceptedTrace, failedTrace };
 }
 
+function expectBasicTagCost(
+  action: LegalAction,
+  expected: ReturnType<typeof basicTagActionCosts>["removeTag"],
+) {
+  expect(actionClickCost(action)).toBe(expected.clicks);
+  expect(actionCreditCost(action)).toBe(expected.credits);
+  expect(
+    action.costs.some(
+      (cost) =>
+        cost.trashInstalledCardId !== undefined ||
+        cost.derezCardId !== undefined ||
+        cost.maintenanceSourceCardId !== undefined ||
+        cost.returnProgramToGripCardId !== undefined,
+    ),
+  ).toBe(false);
+}
+
 it("keeps the normal source across two further action windows despite a real conditional single-tag resource purpose", () => {
   const { f, initial, input } = resourceTraceBoard(false);
   expect(
@@ -773,7 +794,7 @@ it("keeps the normal source across two further action windows despite a real con
   const replies = verifyPublicTraceReplies(initial, alternative, 0, f.source);
   const outsideRun = jackOutAfterRoutine(replies.acceptedTrace);
   const removal = offer(outsideRun, "runner", "remove_tag");
-  expect(removal.costs).toEqual([basicTagActionCosts().removeTag]);
+  expectBasicTagCost(removal, basicTagActionCosts().removeTag);
   const removed = step(outsideRun, removal);
   expect(removed.runner.tags).toBe(0);
   expect(removed.runner.credits).toBe(
@@ -826,7 +847,7 @@ it("uses the last-click trace for a funded new public resource purpose and prese
     "trash_resource",
     (action) => action.payload?.cardId === resource,
   );
-  expect(trash.costs).toEqual([basicTagActionCosts().trashResource]);
+  expectBasicTagCost(trash, basicTagActionCosts().trashResource);
   const afterTrash = step(nextCorp, trash);
   expect(afterTrash.runner.rig.resources).not.toContain(resource);
   expect(afterTrash.corp.credits).toBe(

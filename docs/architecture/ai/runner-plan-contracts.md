@@ -394,7 +394,9 @@ bleiben als Diagnose erhalten. Der aggregierte Gefahrenabzug und erwartete
 Tags enthalten nur unvermeidbare Restwirkungen. Bereits vollständig
 finanzierte Abwehr darf die Central-/Remote-Konversion nicht zusätzlich als
 unabgewendete Gefahr entwerten. Bei mehreren Traces bleiben der verbrauchte
-Pool und eine anschließend unbezahlbare Wirkung getrennt sichtbar. Native
+Pool und eine anschließend unbezahlbare Wirkung getrennt sichtbar. Ein zur
+Hand zurückkehrender Breaker steht nach seinem bezahlten Bruch auch für
+weitere Trace-Subroutinen desselben ICE nicht mehr zur Verfügung. Native
 Paarung-519-Kontrollen sichern Finanzierung, fehlende Coverage, gebundene
 Planroute und tatsächlichen AI→Engine-Zugriff mit identischem Replayhash ab.
 
@@ -2967,6 +2969,12 @@ Quellbindung, unveränderte Action/Ownership und exakte Optionszahlen.
 
 ## 5. `runner.develop_board_and_hand`
 
+Bei einer Installation mit wählbarem Untertyp bindet Coverage nur die
+passende native Variante. Die Handentwicklung prüft die übrigen zulässigen
+Untertypen derselben Karte unabhängig von der Angebotsreihenfolge.
+Eine direkte Installation ersetzt den freiwilligen Programmabwurf nur
+bei gleicher Karte, gleichem Untertyp und gleichem Host.
+
 `hand-development/run-access-installation.ts` bewertet eingeschränkte
 Brechercreditquellen und Cyberpunk-Crew als Vorbereitung eines aktuell
 angebotenen Zugriffs. Voraussetzung ist die vollständige, versionsgebundene
@@ -4333,6 +4341,14 @@ Fortschrittswert. Reparatur und Verwertungschoice führen ihren gesamten
 Nutzen einmal im Assessment; ihre Steps erhalten keinen zweiten Vollwert.
 Der inkrementelle P6-Liquiditätsvergleich bleibt davon getrennt.
 
+Eine durch eine aktive Ressource spielbare oberste Ablagekarte hat
+andere Folgen als eine Handkarte. Die gemeinsame [Quellenprüfung](../../../packages/ai/src/actions/runner-heap-play-source.ts)
+bindet die aktuelle Karte und die gewährende Ressource. Sie gilt auch
+für zustandsabhängige Einkünfte und geordnete Ziehkosten. Die Reserve
+vergleicht reine Einnahmen nur bei gleicher Herkunft und gleichen
+Zahlungskosten als austauschbar. Der Schutz des Handpuffers gilt
+weiterhin für die tatsächlich verbrauchten Handkarten.
+
 Die Verwertungsroute revalidiert vor der Materialisierung die aktuelle
 Enginechoice, Quelle, StateVersion und genau die gewählte Option samt
 Zielbindung und typisiertem Verzichts-/Verwertungsnachweis. Der Payloadresolver
@@ -4888,6 +4904,12 @@ Tagquellen und keinen akuten Vierkartenpuffer. Tatsächlich vor Archives
 installiertes ICE bleibt eine aktive Quelle. Ein erhaltenes Rezzustandsfeld
 auf einer abgelegten Karte ändert ihre Zone nicht. Central und Defense
 konsumieren diesen gemeinsamen Fact, ohne ihre Sicherheitszulassung zu umgehen.
+
+Für den akuten Geldbedarf zur Entfernung eines Tags muss die Einnahmefolge
+die vollen zwei Credits erreichen und den Entfernungsklick übrig lassen.
+Ein einzelner Credit ohne ausreichende Folge begründet keinen akuten
+Verteidigungsauftrag. Angebote mit null entfernten Tags ersetzen keine
+wirksame Entfernung.
 
 Vollständige aktuelle Tagentfernung berücksichtigt auch garantierte
 Auszahlungen bereits installierter Banken. Die Quote reserviert einen
@@ -6678,6 +6700,9 @@ den normalen Zugriff bleiben getrennte Entscheidungen.
 
 [Vorbereitete ICE-Begegnungen](../card-rules/prepared-ice-encounters.md)
 verbinden eine aktuelle Aufdeckung mit einem bedingten späteren Stärkeeffekt.
+Bei bezahlten Messungen bindet jeder Informationsplan genau eine Quelle
+und eine öffentliche ICE-Position. Verschiedene Ziele derselben Quelle
+bleiben dadurch im Vergleich des Zugplaners unterscheidbar.
 Der Informationsowner führt die Installation und die kanonisch gebundene
 Aktivierung samt Betrachtungsfortsetzung aus. Betrag und Aufdeckmerkmal
 bleiben durch Hint, Semantikprofil und aktuelle LegalAction erhalten.
@@ -7692,6 +7717,12 @@ und die aktuelle Installationsprüfung bleiben maßgeblich. Den Nachweis
 eines sofortigen bezahlbaren Zugriffs führt weiterhin die Handentwicklung
 mit der nativen Installationsquote.
 
+Eine Quelle mit automatischer Auszahlung zu Zugbeginn darf auch mit dem
+letzten Klick zur Wahl stehen. Die erste Auszahlung muss die Kosten
+übersteigen und der aktuelle Runhorizont muss das Warten zulassen.
+Ein dringender Run hat weiterhin Vorrang. Der Planer vergleicht eine
+zulässige Installation mit den anderen ausführbaren Wegen.
+
 Der Installationskopf bindet dieselbe aktuelle Karteninstanz, Definition und
 Engine-StateVersion. Installations- und Auszahlungshistorie teilen den
 vorhandenen zusammengeführten Faktenframe.
@@ -7871,6 +7902,12 @@ dürfen diesen Befund nicht überstimmen. Ein verzögert günstiger Breakeraufba
 und bereits gebundene Fortschritts-/Installationsfenster behalten ihre eigenen
 Nachweise; fehlender unmittelbarer Installationsbedarf verbietet sie nicht.
 
+Passt dasselbe vorbereitete Programm zu mehreren Bedarfen, prüft der
+Owner sie in Prioritätsreihenfolge bis zum ersten ausführbaren Zweck.
+Ein nicht finanzierbarer oder speicherschädlicher Weg sperrt keinen
+anderen Server. Der Planer erhält dieselbe native Aktion einmal mit
+ihrer tragfähigen Bindung.
+
 In der Runner-Hauptphase benötigt bezahlte Coverage-Beschleunigung einen
 vollständigen aktuell finanzierten Zugriffsnachweis aus
 `shell-traders-access.ts`. Er bindet Quelle, vorbereitete Karten, Server,
@@ -8005,6 +8042,16 @@ Quellen-/Ziel-/Kostenbindung; ein Terminalsignal übernimmt keine fremde
 Run- oder Entwicklungsentscheidung. Der Systemowner `runner.complete_turn`
 folgt ausschließlich dem [EndTurn-Vertrag](planning-architecture.md#17-endturn-vertrag).
 
+Beim Runner beendet ausschließlich der regelbasierte Zugabschluss die
+verfügbare Aktionskapazität in der Zugprojektion. Das gilt auch bei
+einem belegten vorzeitigen Abschluss vor dem Pflichtzug der Corporation.
+Die Engine kann während der Abwurfauswahl noch Klicks anzeigen. Die
+Zugplanung berechnet den Abwurf beim Abschluss und übernimmt im
+Auswahlfenster die gebundenen Karten des Verteidigungsplans aus der
+Hand in den Heap. Kartenaktionen mit dem Aktionstyp `end_turn` wie
+eine Kreditrückzahlung bleiben eigene Schritte. Danach prüft der
+Planer erneut die verfügbaren Aktionen.
+
 ### Vertikale Implementierung der installierten Agenda-Konversion
 
 [`createRunnerInstalledAgendaScoreModule`](../../../packages/ai/src/runner/installed-agenda/installed-agenda-plan-module.ts)
@@ -8043,6 +8090,15 @@ liegen Signalbildung, Signal-/Zustandstypen und Planmodul zusammen.
 Bisherige Nachweise sind das sichtbar leere gegnerische Deck mit möglichem
 EndTurn, die beiden Lizenzfälle (letzte F&E-Karte und Begegnungssieg)
 und die legale sofortige Konversion bis zur Agenda-Siegschwelle.
+
+Bei einem unmittelbar siegbringenden Agendapunkt endet die Projektion
+mit der Aktion. Eine nachfolgende Handbereinigung entfällt. Der Sieg
+über einen leeren Stapel erfordert dagegen noch den Pflichtzug der
+Corporation. Der Ausführer prüft bei jedem Aufruf dieselbe aktuelle
+Regelaktion wie der normale Zugabschluss. Die Zugplanung bewertet
+belegte terminale Ziele auch für Run-Owner als `terminal_outcome`.
+Ob bereits der erste Schritt das Spiel beendet, wird getrennt davon
+über `endsGame` bestimmt.
 
 Der Modus `runner_immediate_bad_publicity` bindet genau eine aktuell aus
 der Hand spielbare Vorbereitung mit festen Kosten, direkter öffentlicher
@@ -8895,6 +8951,9 @@ oder zum Runende.
 
 Gleichartige öffentliche Run-Start-Guthabenablagen sind nur bei vollständig
 gebundenem kanonischem Effekt und gleicher Definition reihenfolgenequivalent.
+Das gilt für einen einzelnen festen öffentlichen Effekt auf die eigene Quelle
+ohne Bedingung ebenso wie für die vorhandene Leer-Guthaben-Bedingung.
+Die aktuelle Engine-Choice bindet jede physische Instanz einzeln.
 Beim wechselseitigen Zugbeginn-Guthaben wird ein aktueller Guthabenabfluss
 als Einnahme, eine Ablage nicht als frei verfügbares Geld bewertet. Die
 Engine führt die angeforderten Optionen einzeln aus.

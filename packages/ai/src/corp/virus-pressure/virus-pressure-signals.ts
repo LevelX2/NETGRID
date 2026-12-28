@@ -1,8 +1,28 @@
+import {
+  corpGeneralCredits,
+  currentCorpCreditObligation,
+  preservesGeneralCreditPayment,
+} from "../../plans/corp-credit-obligation";
+import { scoreOpenedByRemoval } from "../score/score-after-removal";
+import { findVisibleCorpServerCard } from "../../runtime/visible-card-lookup";
 import { isBoundSingleVirusRemoval } from "../../actions/corp-virus-hand-mode-facts";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import type { AiDecisionInput } from "@netgrid/shared";
 import type { CorpVirusPressureSignal } from "./virus-pressure-types";
 import { createCorpPurgeImpactEvaluator } from "./corp-purge-impact";
+
+export function virusPressureReason(signal: CorpVirusPressureSignal) {
+  if (!signal.virusCounters) return "no_counters";
+  if (signal.evidenceCode === "virus_removal_spends_mandatory_payment")
+    return signal.evidenceCode;
+  if (!signal.purgeUseful) return "no_purge_benefit";
+  if (signal.opensScore) return "opens_agenda_score";
+  if (signal.fundingNeedId) return "fund_draw_rescue";
+  if (signal.drawRoute && signal.drawRoute.removals > 1)
+    return "prepare_draw_rescue";
+  if (signal.removesMandatoryDrawShortfall) return "mandatory_draw_rescue";
+  return signal.critical ? "critical_pressure" : "useful_purge";
+}
 
 export function buildCorpVirusPressureSignals(
   input: AiDecisionInput,
@@ -10,90 +30,172 @@ export function buildCorpVirusPressureSignals(
   if (input.side !== "corp") return [];
   const { stateVersion } = input.playerView;
   const assessPurge = createCorpPurgeImpactEvaluator(input);
-  return input.legalActions.flatMap((action): CorpVirusPressureSignal[] => {
-    if (
-      action.payload?.cardImplementationEffectKind ===
-        "remove_one_public_virus_counter" &&
-      actionMatchesCurrentDecision(input, action)
-    ) {
-      const current = input.playerView.servers
-        .flatMap((fort) => fort.root)
-        .find(
-          (card) =>
-            card.instanceId === action.source && card.known && card.rezzed,
-        );
-      const reduction = action.payload.singleVirusCounterMandatoryDrawReduction;
-      const count = action.payload.singleVirusCounterTargetCount;
-      const draws = input.playerView.corpMandatoryBaseDrawQuote?.baseCount;
-      const deck = input.playerView.own.stackOrRdCount;
-      const cost = action.costs.reduce(
-        (sum, item) => sum + (item.credits ?? 0),
-        0,
-      );
+  const quotes = (input.corpVirusRemovalQuotes ?? []).filter(
+    (q) => q.stateVersion === stateVersion,
+  );
+  const sources = new Map<
+    string,
+    ReturnType<typeof findVisibleCorpServerCard>
+  >();
+  const signals = input.legalActions.flatMap(
+    (action): CorpVirusPressureSignal[] => {
       if (
-        !isBoundSingleVirusRemoval(action, current?.definitionId) ||
-        typeof count !== "number" ||
-        !Number.isSafeInteger(count) ||
-        count <= 0 ||
-        typeof reduction !== "number" ||
-        !Number.isSafeInteger(reduction) ||
-        reduction < 0 ||
-        !Number.isSafeInteger(cost) ||
-        cost <= 0
-      )
-        return [];
-      const drawRescue = !!draws && draws > deck && draws - reduction <= deck;
-      const value = drawRescue
-        ? 16000
-        : reduction && draws && draws > 1 && deck - draws <= 2
-          ? 1100 - cost * 150
-          : 0;
+        action.payload?.cardImplementationEffectKind ===
+          "remove_one_public_virus_counter" &&
+        actionMatchesCurrentDecision(input, action)
+      ) {
+        if (!sources.has(action.source))
+          sources.set(
+            action.source,
+            findVisibleCorpServerCard(input, action.source),
+          );
+        const current = sources.get(action.source)?.card;
+        const reduction =
+          action.payload.singleVirusCounterMandatoryDrawReduction;
+        const count = action.payload.singleVirusCounterTargetCount;
+        const draws = input.playerView.corpMandatoryGrossDrawCount;
+        const deck = input.playerView.own.stackOrRdCount;
+        const cost = action.costs.reduce(
+          (sum, item) => sum + (item.credits ?? 0),
+          0,
+        );
+        if (
+          !current?.rezzed ||
+          !isBoundSingleVirusRemoval(action, current.definitionId) ||
+          typeof count !== "number" ||
+          !Number.isSafeInteger(count) ||
+          count <= 0 ||
+          typeof reduction !== "number" ||
+          !Number.isSafeInteger(reduction) ||
+          reduction < 0 ||
+          !Number.isSafeInteger(cost) ||
+          cost <= 0
+        )
+          return [];
+        const proof = quotes.find(
+          (q) =>
+            q.actionId === action.actionId &&
+            q.sourceId === action.source &&
+            q.abilityId === action.abilityRef?.sourceAbilityId,
+        );
+        const drawRescue = proof?.effect.kind === "draw";
+        const opensScore =
+          proof?.effect.kind === "score"
+            ? scoreOpenedByRemoval(input, action, proof)
+            : undefined;
+        // A paid removal spends only general credits. Reject it before
+        // deferring completion, unless its bound score wins before settlement.
+        const due = currentCorpCreditObligation(input);
+        const general = corpGeneralCredits(input.playerView.own);
+        const spendsPayment =
+          due !== undefined &&
+          !opensScore?.wins &&
+          !preservesGeneralCreditPayment(general, general - cost, due);
+        const value = drawRescue
+          ? 16000
+          : opensScore
+            ? opensScore.points * 1000
+            : reduction &&
+                draws &&
+                draws > 1 &&
+                deck >= draws &&
+                deck - draws <= 2
+              ? 1100 - cost * 150
+              : 0;
+        return [
+          {
+            pressureId: `visible-single-virus-removal:${action.actionId}`,
+            actionId: action.actionId,
+            stateVersion,
+            actionCost: 0,
+            virusCounters: 1,
+            impactValue: spendsPayment ? 0 : value,
+            critical: !spendsPayment && drawRescue,
+            purgeUseful: !spendsPayment && value > 0,
+            ...(opensScore && !spendsPayment ? { opensScore } : {}),
+            ...(!spendsPayment && drawRescue
+              ? {
+                  drawRoute: proof,
+                  ...(proof.removals === 1
+                    ? { removesMandatoryDrawShortfall: true as const }
+                    : {}),
+                }
+              : {}),
+            evidenceCode: spendsPayment
+              ? "virus_removal_spends_mandatory_payment"
+              : opensScore
+                ? "virus_removal_opens_score"
+                : drawRescue
+                  ? proof.removals === 1
+                    ? "purge_removes_mandatory_draw_shortfall"
+                    : "virus_removal_sequence"
+                  : "one_public_virus_counter_removal",
+          },
+        ];
+      }
+      const impact = assessPurge(action);
+      if (!impact) return [];
+      const {
+        activeCounterTotal,
+        recurringActionLoss,
+        clickCost,
+        value,
+        removesMandatoryDrawShortfall,
+      } = impact;
       return [
         {
-          pressureId: `visible-single-virus-removal:${action.actionId}`,
+          pressureId: `visible-virus-pressure:${action.actionId}`,
           actionId: action.actionId,
           stateVersion,
-          actionCost: 0,
-          virusCounters: 1,
+          actionCost: clickCost,
+          ...(impact.minimumClicks !== undefined
+            ? { minimumClicks: impact.minimumClicks }
+            : {}),
+          virusCounters: activeCounterTotal,
           impactValue: value,
-          critical: drawRescue,
+          critical:
+            removesMandatoryDrawShortfall ||
+            activeCounterTotal >= 3 ||
+            recurringActionLoss > 0,
           purgeUseful: value > 0,
-          ...(drawRescue ? { removesMandatoryDrawShortfall: true } : {}),
-          evidenceCode: drawRescue
+          ...(removesMandatoryDrawShortfall
+            ? { removesMandatoryDrawShortfall: true }
+            : {}),
+          evidenceCode: removesMandatoryDrawShortfall
             ? "purge_removes_mandatory_draw_shortfall"
-            : "one_public_virus_counter_removal",
+            : "visible_runner_virus_counters",
         },
       ];
-    }
-    const impact = assessPurge(action);
-    if (!impact) return [];
-    const {
-      activeCounterTotal,
-      recurringActionLoss,
-      clickCost,
-      value,
-      removesMandatoryDrawShortfall,
-    } = impact;
-    return [
-      {
-        pressureId: `visible-virus-pressure:${action.actionId}`,
-        actionId: action.actionId,
-        stateVersion,
-        actionCost: clickCost,
-        virusCounters: activeCounterTotal,
-        impactValue: value,
-        critical:
-          removesMandatoryDrawShortfall ||
-          activeCounterTotal >= 3 ||
-          recurringActionLoss > 0,
-        purgeUseful: value > 0,
-        ...(removesMandatoryDrawShortfall
-          ? { removesMandatoryDrawShortfall: true }
-          : {}),
-        evidenceCode: removesMandatoryDrawShortfall
-          ? "purge_removes_mandatory_draw_shortfall"
-          : "visible_runner_virus_counters",
-      },
-    ];
-  });
+    },
+  );
+  // A funding head is an Economy action. The virus owner publishes the
+  // unmet objective only, never an invented future removal.
+  for (const proof of quotes) {
+    if (
+      proof.effect.kind !== "draw" ||
+      !proof.fundingClicks ||
+      !input.legalActions.some(
+        (a) =>
+          a.actionId === proof.actionId &&
+          a.type === "gain_credit" &&
+          actionMatchesCurrentDecision(input, a),
+      )
+    )
+      continue;
+    const pressureId = `virus-draw:${proof.sourceId}:${proof.abilityId}:${proof.effect.counterType}`;
+    signals.push({
+      pressureId,
+      actionId: proof.actionId,
+      stateVersion,
+      actionCost: proof.fundingClicks,
+      virusCounters: proof.removals,
+      impactValue: 16000,
+      critical: true,
+      purgeUseful: true,
+      drawRoute: proof,
+      fundingNeedId: `virus-funding:${pressureId}`,
+      evidenceCode: "virus_removal_funding",
+    });
+  }
+  return signals;
 }

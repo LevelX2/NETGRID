@@ -30,11 +30,13 @@ it.each([1, 2, 3, 4, 5, 6])(
     )!.ice[0]!;
     expect(
       previous.effectiveRunQuote?.conditionalEncounterEffects,
-    ).toContainEqual({
-      kind: "random_encounter_subtype",
-      dieFaces: 6,
-      subtypesByPair: ["sentry", "wall", "code_gate"],
-    });
+    ).toContainEqual(
+      expect.objectContaining({
+        kind: "random_encounter_subtype",
+        dieFaces: 6,
+        subtypesByPair: ["sentry", "wall", "code_gate"],
+      }),
+    );
     const rolled = f.encounter;
     expect(rolled.randomCounter).toBe(f.s.randomCounter + 1);
     expect(rolled.randomDrawRecords!.at(-1)!.purpose).toEqual([

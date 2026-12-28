@@ -112,7 +112,9 @@ Hilfsfunktion und einem kurzfristig grünen Einzeltest vor.
 - Prüftiefe und Ausführung folgen den
   [projektweiten Testregeln](../../docs/runbooks/testing.md). Der fokussierte
   Test belegt den realen Fehlpfad und die unveränderte Ownership.
-- AI-Typecheck sowie aktive Struktur-/Hint-Gates laufen, wenn die Änderung
-  Typoberflächen, Paketgrenzen, gemeinsame Verträge, Hints oder die geprüfte
-  Struktur berührt. Lokale KI-Gesamtläufe nur auf ausdrücklichen
-  Nutzerauftrag starten.
+- Bei Änderungen an Typoberflächen, Paketgrenzen oder gemeinsamen Verträgen
+  lokal die betroffenen Typen und Aufrufer gezielt prüfen. Den vollständigen
+  KI-Typecheck gemäß den [TypeScript-Regeln](../../docs/runbooks/testing.md#typescript-prüfungen)
+  auf GitHub bündeln. Auch `lint` und `build` im KI-Paket führen ihn aus.
+  Betroffene Struktur- und Hint-Gates bleiben erforderlich. Lokale
+  KI-Gesamtläufe nur auf ausdrücklichen Nutzerauftrag starten.

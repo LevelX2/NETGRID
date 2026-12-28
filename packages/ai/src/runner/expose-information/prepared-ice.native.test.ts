@@ -1,3 +1,4 @@
+import { addRezzedCorpIceForTest } from "../../../../engine/src/test-fixtures/index-test-helpers";
 import { printedInstall } from "../../test-fixtures/printed-card.test-support";
 import { afterEach, expect, it } from "vitest";
 import { getPlayerView, getLegalActions } from "@netgrid/engine";
@@ -71,6 +72,43 @@ it("uses the Information owner from native installation through paid measurement
   state = encounterMeasuredIce(state);
   expect(state.run?.encounterIceStrengthBonuses?.[0]?.amount).toBe(-2);
 });
+
+it.each([false, true])(
+  "keeps measurement targets distinct through planning (reverse %s)",
+  (reverse) => {
+    const { state, ice, source } = preparedIceFixture();
+    const second = addRezzedCorpIceForTest(
+      state,
+      465,
+      "rd",
+      "other_measurement",
+    );
+    for (const id of [ice, second])
+      Object.assign(state.cardInstances[id]!, { rezzed: false, faceup: false });
+    const input = buildAiDecisionInput(state, "runner");
+    if (reverse) input.legalActions = [...input.legalActions].reverse();
+    const planner =
+      chooseAiAction(input).decisionDebug!.planFirstDecision!.turnPlanning!;
+    const heads = planner.heads.filter(
+      (h) => h.moduleId === "runner.expose_information",
+    );
+    expect(new Set(heads.map((h) => h.rootPlanInstanceId)).size).toBe(2);
+    for (const server of ["hq", "rd"]) {
+      const action = input.legalActions.find(
+        (a) => a.source === source && a.payload?.targetServerId === server,
+      )!;
+      expect(
+        planner.consideredLines!.some(
+          (line) => line.firstActionId === action.actionId,
+        ),
+      ).toBe(true);
+      expect(
+        heads.find((h) => h.actionId === action.actionId)?.assessment
+          ?.evidenceCodes,
+      ).toContain("runner_expose_information_position:" + server + ":0");
+    }
+  },
+);
 
 it("declines redundant information despite enough credits; preserves conditional Engine strength facts", () => {
   const f = preparedIceFixture();

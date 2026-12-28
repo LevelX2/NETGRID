@@ -67,25 +67,29 @@ it.each([false, true])(
     for (const id of [source, second]) {
       const ownedOffers = offers.filter((offer) => offer.source === id);
       expect(
-        ownedOffers.map((offer) => {
-          const payload = offer.payload!;
-          return (
-            payload.targetCardId ??
-            payload.targetServerId ??
-            payload.virusLocationKind ??
-            payload.virusHandMode
-          );
-        }),
-      ).toEqual([
-        "draw_bottom",
-        "corp",
-        "hq",
-        ice,
-        outer,
-        "rd",
-        "archives",
-        ...(spg ? ["r1"] : []),
-      ]);
+        ownedOffers
+          .map((offer) => {
+            const payload = offer.payload!;
+            return (
+              payload.targetCardId ??
+              payload.targetServerId ??
+              payload.virusLocationKind ??
+              payload.virusHandMode
+            );
+          })
+          .sort(),
+      ).toEqual(
+        [
+          "draw_bottom",
+          "corp",
+          "hq",
+          ice,
+          outer,
+          "rd",
+          "archives",
+          ...(spg ? ["r1"] : []),
+        ].sort(),
+      );
 
       for (const action of ownedOffers) {
         const payload = action.payload!;

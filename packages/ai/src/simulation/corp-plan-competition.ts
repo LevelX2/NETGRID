@@ -361,7 +361,23 @@ export function planPriceSlots(
   const slots: number[] = [];
   let limited = false;
   let conditional = false;
-  options.forEach(({ outlook, forecast, hand, role, provider }, index) => {
+  let unpricedEffect = false;
+  options.forEach(({ outlook, forecast, hand, role, provider, punish }, index) => {
+    // These payoffs participate in the common search and receive their own
+    // forecast. A Corp-only end price cannot also value a change to the
+    // Runner's credits, hand or rig. Keep its slot without vetoing siblings.
+    const effect = punish?.route?.outcome;
+    if (
+      effect &&
+      (effect.creditsLost > 0 ||
+        effect.damage > 0 ||
+        effect.hardwareLost > 0 ||
+        effect.tags > 0 ||
+        outlook?.stop !== "turn_complete")
+    ) {
+      unpricedEffect = true;
+      return;
+    }
     // A voluntary access has no unconditional end price. Preserve its binding
     // and still compare the other, measured starts at their original indices.
     if (role === "ambush" || provider === "ambush") {
@@ -383,9 +399,11 @@ export function planPriceSlots(
       ? "open_reference"
       : slots.length >= 2
         ? null
-        : conditional
-          ? "conditional_access"
-          : "single_known";
+        : unpricedEffect
+          ? "unpriced_punish_effect"
+          : conditional
+            ? "conditional_access"
+            : "single_known";
   return { hidden, slots, boundary };
 }
 

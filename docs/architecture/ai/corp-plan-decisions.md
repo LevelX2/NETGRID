@@ -33,8 +33,8 @@ unmittelbare Aktion anbietet.
 | Verteidigung | Fort, Druck, Schutz nach Einbau, Rez- und Wertungsreserven soweit belegt | Rechtzeitige Antwort und genaue Ausführung am gewählten Ziel |
 | Wirtschaft | Geldbedarf, Begünstigter, Nettozufluss, Restlücke und Kosten | Gedeckte Zahlung und Quellen des Geldes |
 | Virusdruck | Zähler, Dringlichkeit und Rettung vor dem Pflichtziehen | Nützlichkeit und aktuelle Bereinigungskosten |
-| Bestrafung | Kampagne, Verlässlichkeit, belegtes Spielende und Kosten einer vollständigen Folge | Zulässigkeit der Route und der Reaktion |
-| Ausführung der Bestrafung | Bereits gewählte Folge ausführen | Keine eigene freie Wahl des Hauptziels |
+| Bestrafung | Kampagne, erreichbare Wirkungen, Verlässlichkeit, belegtes Spielende und Kosten je Folge | Zulässigkeit der Route und der Reaktion |
+| Ausführung der Bestrafung | Aktuelle Befehle für denselben Bedarf | Nach der Wahl ausschließlich die gewählte Quelle und Folge |
 | Fallen und Bluff | Ort, Phase, geplante Entwicklung und Wissen des Runners über die Falle | Gültigkeit des Ziels und Reaktionen während des Zugriffs |
 | Hand und Agenden | Handgröße, Agenden, Limit und Zweck der Handaktion | Konkrete Auswahlen, Abwurf und Auflösung |
 | Zugabschluss | Abschluss des Zugs | Abschlussprüfung und ausstehende Pflichten |
@@ -554,9 +554,16 @@ stuft schon drei aktive Zähler, wiederkehrenden Aktionsverlust oder die
 Behebung eines Pflichtziehdefizits jeweils als kritisch ein.
 
 **Übergabe.** Das [Virusmodul](../../../packages/ai/src/corp/virus-pressure/virus-pressure-plan-module.ts)
-gibt je nützlicher Bereinigung mit aktiven Zählern einen gebundenen
-Vorschlag ab. Kritische Fälle erhalten P2, andere P5. Es kann mehrere
-Bereinigungen anbieten.
+gibt je nützlicher Bereinigung einen gebundenen Vorschlag ab. Kritische
+Fälle erhalten P2, vorsorgliche P5. Bei einer Aktionsschuld zählt für die
+Frist der letzte mögliche Einstieg. Der gesamte Preis bleibt sichtbar.
+Ein belegter Rettungsweg kann mehrere bezahlte Aktivierungen derselben
+Quelle umfassen. Den fehlenden Betrag beschafft `corp.economy`.
+Eine gezielte Entfernung mit neu eröffneter Wertung erhält P1 bei
+sofortigem Sieg, sonst bei gedeckter Ziehfrist P3. `corp.score_agenda`
+übernimmt die aktuelle Wertung und prüft, ob ein letzter Fortschritt
+noch vor der Bereinigung möglich ist. Details stehen im
+[Planvertrag](corp-plan-contracts.md#5-corprespond_to_virus_pressure).
 
 **Gemeinsam prüfen.** Eine echte Rettung vor dem Pflichtziehen getrennt
 von einer hohen Zählerzahl ausweisen. Bei sonst gleicher Lage den entgangenen
@@ -568,8 +575,11 @@ außer Kraft. Eine Änderung der Schwelle bräuchte einen eigenen Fachnachweis.
 **Heute.** [`punishSignals`](../../../packages/ai/src/corp/punish/punish-signals.ts)
 behandelt besondere Tag- und Trace-Fenster separat. Bei geprüften
 Aktionsfolgen gruppiert es nach Kampagne. `selectQuotedPunishSignal`
-behält je Kampagne den ersten Weg nach sichtbarem Spielende, Ausführbarkeit,
-Zeithorizont und dem Vergleich von Wert, Klicks, Credits und Schaden.
+bestimmt anhand von Spielende, Ausführbarkeit, Zeithorizont, Wirkung
+und Kosten die führende Route. Bei freier Ausführung bleiben weitere
+aktuelle Einstiege derselben Priorität mit eigener Wirkung und eigenen
+Kosten im Angebot. Gleiche Anfangsbefehle erhalten einen Vertreter.
+Ein belegter P1-Auftrag bleibt an seine konkrete Route gebunden.
 Ist bereits eine solche Folge finanzierbar oder ausführbar, entfällt die
 zusätzliche Suche nach einer fehlenden Komponente. Eigenständige
 Vorbereitungen und das Entfernen von Ressourcen können parallel bestehen.
@@ -591,19 +601,19 @@ Mehrere Routen derselben Kampagne vor `selectQuotedPunishSignal` vergleichen.
 
 ### 7. Bestrafung ausführen · `corp.execute_punish_sequence`
 
-**Heute.** Das [Ausführungsmodul](../../../packages/ai/src/corp/punish/punish-sequence-plan-module.ts)
-wird nur für eine vollständig geprüfte, jetzt ausführbare Folge mit
-konkretem erstem Schritt erzeugt. Es bindet Kampagne, Route und
-Ausführungsbedarf. [`corpPunishCampaignOwnsCandidate`](../../../packages/ai/src/corp/punish/punish-plan-support.ts)
-verlangt die passende Aktion, Version und Fähigkeit.
+**Heute.** Der [Ausführungsplan](../../../packages/ai/src/corp/punish/punish-sequence-plan-module.ts)
+stellt für einen Ausführungsbedarf alle von der Kampagne freigegebenen
+Befehle bereit. Der gemeinsame Vergleich unterscheidet beispielsweise
+Creditverlust und Hardwareverlust sowie verschiedene Beträge für X.
+Jeder Befehl muss zur aktuellen Version, Seite, Quellinstanz, Definition
+und Fähigkeit passen.
 
-**Übergabe.** Gebundener Ausführungsschritt mit eigener Machbarkeitsprüfung.
-Das strategische Ziel wurde bereits in Modul 6 gewählt. Eine alternative
-Schadensfolge wird hier nicht erneut ausgewählt.
-
-**Lokal belassen.** Dieses Modul ist die Gegenprobe für die spätere
-Auftragsbindung. Fällt die benötigte Aktion weg, darf kein stiller
-Wechsel zur nächstbesten Kampagne stattfinden.
+**Übergabe.** Nach der Wahl erhalten Hauptplan und Ausführer dieselbe
+[gewählte Route](../../../packages/ai/src/corp/punish/punish-selected-route.ts).
+Nur deren Gebot darf das nächste Trace-Fenster auflösen. Nach Zahlung,
+Schadensprävention oder einer anderen Reaktion prüft die KI die aktuelle
+Stellung erneut. Die [Ausführungsregeln](corp-plan-contracts.md#8-corpexecute_punish_sequence)
+beschreiben Finanzierung, Zielwahl und Informationsgrenzen.
 
 ### 8. Fallen und Bluff · `corp.ambush_and_bluff`
 

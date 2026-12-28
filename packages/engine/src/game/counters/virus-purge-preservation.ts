@@ -21,7 +21,7 @@ export function virusPurgePreservationCapacity(sourceCount: number): number {
  * changes the shared Corp virus pool without changing other draw sources.
  */
 export function quoteCorpGlobalPurgeMandatoryGrossDraw(
-  view: Omit<PlayerView, "publicEvents">,
+  view: Omit<PlayerView, "publicEvents" | "legalActions">,
 ): number | undefined {
   const draw = view.corpMandatoryBaseDrawQuote;
   const gross = view.corpMandatoryGrossDrawCount;

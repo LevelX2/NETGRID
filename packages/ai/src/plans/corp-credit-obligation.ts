@@ -11,6 +11,15 @@ export function corpGeneralCredits(
   return credits - (installRezOnlyCredits ?? 0);
 }
 
+/** A partially funded deadline may be improved, never made worse. */
+export function preservesGeneralCreditPayment(
+  generalBefore: number,
+  generalAfter: number,
+  due: number,
+): boolean {
+  return generalAfter >= Math.min(generalBefore, due);
+}
+
 /** A current Engine fact, shared by Economy funding and turn-plan safety. */
 export function currentCorpCreditObligation(
   input: AiDecisionInput,

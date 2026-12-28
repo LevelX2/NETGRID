@@ -1,4 +1,6 @@
 import { isRemoteServerId } from "@netgrid/shared";
+import { semanticCandidatesByAction } from "../../actions/semantic-candidate-index";
+import { punishExecutionForAction } from "./punish-route-facts";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import { corpAgendaSafekeepingCreditReserve } from "../defense/agenda-safekeeping-reserve";
 import { readCorpActionRiskProjection } from "../defense/corp-action-risk-projection";
@@ -24,18 +26,19 @@ export function corpPunishCampaignOwnsCandidate(
   if (candidate.actorSide !== "corp") return false;
   const sourceDefinitionId = candidate.sourceDefinitionId;
   if (signal.routeContract) {
+    if (candidate.stateVersion === undefined) return false;
+    const current = punishExecutionForAction(
+      signal,
+      candidate.actionId,
+      candidate.stateVersion,
+    );
     return (
-      signal.routeContract.quoteStatus === "complete" &&
-      signal.routeContract.quoteStateVersion === candidate.stateVersion &&
-      signal.routeContract.horizon === "execute" &&
-      signal.routeContract.currentHeadActionId === candidate.actionId &&
-      signal.feasible &&
-      punishCapability(signal).semanticActionTypes.includes(
-        candidate.semanticActionType,
-      ) &&
-      (signal.sourceDefinitionIds.length === 0 ||
-        (sourceDefinitionId !== undefined &&
-          signal.sourceDefinitionIds.includes(sourceDefinitionId)))
+      !!current &&
+      current.initiatingSemanticActionType === candidate.semanticActionType &&
+      current.routeContract?.currentSourceInstanceId ===
+        candidate.sourceCardInstanceId &&
+      sourceDefinitionId !== undefined &&
+      current.routeContract?.currentSourceDefinitionId === sourceDefinitionId
     );
   }
   if (
@@ -235,6 +238,18 @@ function punishCapability(signal: CorpPunishCampaignSignal) {
       capabilityId: "resolve_optional_trace",
       semanticActionTypes: ["choice.resolve"],
     };
+  if (signal.executionAlternatives) {
+    const routes = [signal, ...signal.executionAlternatives];
+    return {
+      capabilityId: signal.routeContract!.executionNeedId,
+      semanticActionTypes: [
+        ...new Set(routes.map((r) => r.initiatingSemanticActionType!)),
+      ],
+      requiredSourceDefinitionIds: [
+        ...new Set(routes.flatMap((r) => r.sourceDefinitionIds)),
+      ],
+    };
+  }
   if (signal.routeContract?.currentHeadActionId) {
     return {
       capabilityId: `execute_punish_route:${signal.routeContract.routeId}:${signal.routeContract.currentHeadStepId ?? "head"}`,
@@ -296,6 +311,28 @@ export function punishCandidates(
   context: PlanSchedulerContext,
   signal: CorpPunishCampaignSignal,
 ): PlanMaterialization["candidates"] {
+  if (signal.routeContract) {
+    const index = semanticCandidatesByAction(
+      context.input,
+      context.actionCandidates,
+    );
+    return [signal, ...(signal.executionAlternatives ?? [])].flatMap(
+      (current) => {
+        const id = current.routeContract?.currentHeadActionId;
+        if (
+          !id ||
+          current.routeContract?.quoteStateVersion !==
+            context.input.playerView.stateVersion
+        )
+          return [];
+        return (index.get(id) ?? [])
+          .filter((candidate) =>
+            corpPunishCampaignOwnsCandidate(current, candidate),
+          )
+          .map((candidate) => ({ candidate, stepValue: current.value }));
+      },
+    );
+  }
   return context.actionCandidates
     .filter(
       (candidate) =>

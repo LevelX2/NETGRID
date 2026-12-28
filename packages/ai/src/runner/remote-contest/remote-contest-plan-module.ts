@@ -1,3 +1,4 @@
+import { currentLegalActionsById } from "../../actions/current-legal-action";
 import type {
   PlanMaterialization,
   PlanModule,
@@ -8,6 +9,8 @@ import {
   domain,
   exactRunnerParentSupportResourceGaps,
   runnerTacticalAvailableCandidates,
+  matchesRunnerRoute,
+  runnerPreparationCandidates,
   runnerTacticalProposal as proposal,
   state,
 } from "../../plans/runner-tactical-module-support";
@@ -163,32 +166,25 @@ function remoteCandidates(
   context: PlanSchedulerContext,
   signal: RunnerRemoteContestSignal,
 ): PlanMaterialization["candidates"] {
-  const availableCandidates = runnerTacticalAvailableCandidates(context);
-  if (
-    signal.routePreparation === "expose_remote" ||
-    signal.routePreparation === "prepare_income_run" ||
-    signal.routePreparation === "prepare_access_payoff" ||
-    signal.routePreparation === "search_for_bypass" ||
-    signal.routePreparation === "targeted_bypass" ||
-    signal.routePreparation === "targeted_ice_trash"
-  ) {
-    const preparationActionIds = new Set(signal.preparationActionIds ?? []);
-    return availableCandidates
-      .filter((candidate) => preparationActionIds.has(candidate.actionId))
-      .map((candidate) => ({
-        candidate,
-        stepValue: signal.marginalValue,
-      }));
-  }
-  return availableCandidates.flatMap((candidate) => {
-    const assessment = signal.runActionAssessments[candidate.actionId];
+  if (signal.routePreparation && signal.routePreparation !== "release_run_lock")
+    return runnerPreparationCandidates(
+      context,
+      signal.preparationActionIds,
+      signal.marginalValue,
+    );
+  if (!signal.reachable || signal.marginalValue <= 0) return [];
+  const actions = currentLegalActionsById(context.input);
+  const target =
+    signal.routePreparation === "release_run_lock"
+      ? undefined
+      : signal.serverId;
+  return runnerTacticalAvailableCandidates(context).flatMap((candidate) => {
+    const route = signal.runActionAssessments[candidate.actionId];
     if (
-      assessment?.verdict !== "executable" ||
-      !signal.reachable ||
-      signal.marginalValue <= 0
-    ) {
+      route?.verdict !== "executable" ||
+      !matchesRunnerRoute(actions.get(candidate.actionId), candidate, target)
+    )
       return [];
-    }
-    return [{ candidate, stepValue: assessment.stepValue }];
+    return [{ candidate, stepValue: route.stepValue }];
   });
 }

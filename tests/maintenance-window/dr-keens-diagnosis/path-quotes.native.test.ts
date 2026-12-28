@@ -135,11 +135,13 @@ it("keeps stacking and source/receiver shutdown tied to fresh Engine facts", () 
   const quote = () =>
     getPlayerView(f.state, "runner").run!.encounteredIce!.effectiveRunQuote!
       .conditionalIcebreakerStrength!;
-  expect(quote().contributions).toHaveLength(2);
+  const contributingSources = () =>
+    quote().contributions.map((c) => c.sourceCardInstanceId).sort();
+  expect(contributingSources()).toEqual([...f.sources].sort());
   f.state.cardInstances[f.sources[0]!]!.maintenance = true;
-  expect(quote().contributions).toHaveLength(1);
+  expect(contributingSources()).toEqual([f.sources[1]]);
   f.state.cardInstances[f.breaker]!.maintenance = true;
-  expect(quote().contributions).toHaveLength(0);
+  expect(contributingSources()).toEqual([]);
 });
 
 it("uses the same target quote for Corp protection instead of overstating a known lock", () => {

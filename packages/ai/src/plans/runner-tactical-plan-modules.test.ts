@@ -17,9 +17,7 @@ import {
 import type { ResidentPlanPortfolio } from "./resident-plan-portfolio";
 
 import type { PlanSchedulerContext } from "./plan-scheduler";
-import {
-  createRunnerTacticalPlanModules,
-} from "./runner-tactical-plan-modules";
+import { createRunnerTacticalPlanModules } from "./runner-tactical-plan-modules";
 import { runnerPressureProgressReceipt } from "../runner/central-pressure/central-pressure-plan-module";
 
 describe("Runner tactical plan modules", () => {
@@ -138,26 +136,41 @@ describe("Runner tactical plan modules", () => {
     { runActionIds: [], expectedActions: [] },
     { runActionIds: ["run-rd"], expectedActions: ["run-rd"] },
     { runActionIds: ["unavailable-run"], expectedActions: [] },
+    {
+      runActionIds: ["run-hq", "stale", "run-rd", "misbound"],
+      expectedActions: ["run-rd"],
+    },
   ])(
     "binds central pressure to its exact server and run offers ($runActionIds)",
     ({ runActionIds, expectedActions }) => {
       const rd = run("run-rd", "rd");
       const hq = run("run-hq", "hq");
       const module = tacticalModule("runner.pressure_central");
-      const runnerContext = context([rd, hq], {
-        centralPressure: [
-          {
-            pressureId: "rd-pressure",
-            serverId: "rd",
-            purpose: "multiaccess",
-            strategyLineIds: ["rd_lock"],
-            priorityClass: "P4",
-            reachable: true,
-            ...(runActionIds !== undefined ? { runActionIds } : {}),
-            marginalValue: 8,
-            evidenceCode: "deck_strategy_rd",
-          },
+      const runnerContext = context(
+        [
+          rd,
+          hq,
+          { ...run("stale", "rd"), stateVersion: 9 },
+          run("misbound", "rd"),
         ],
+        {
+          centralPressure: [
+            {
+              pressureId: "rd-pressure",
+              serverId: "rd",
+              purpose: "multiaccess",
+              strategyLineIds: ["rd_lock"],
+              priorityClass: "P4",
+              reachable: true,
+              ...(runActionIds !== undefined ? { runActionIds } : {}),
+              marginalValue: 8,
+              evidenceCode: "deck_strategy_rd",
+            },
+          ],
+        },
+      );
+      Object.assign(runnerContext.input.legalActions[3]!, {
+        payload: { serverId: "hq" },
       });
       const instance = instantiatePlanProposal(
         module.discover(runnerContext)[0]!,
@@ -702,15 +715,13 @@ describe("Runner tactical plan modules", () => {
     expect(
       module
         .materialize(instance, {} as never, runnerContext)
-        .candidates.map(({ candidate }) => candidate.actionId).sort(),
+        .candidates.map(({ candidate }) => candidate.actionId)
+        .sort(),
     ).toEqual([traceRun.actionId, basic.actionId].sort());
   });
 
   it("keeps source binding on the concrete central payoff-development phase", () => {
-    const develop = cardAction(
-      "install-rd-protocol",
-      262,
-    );
+    const develop = cardAction("install-rd-protocol", 262);
     const module = tacticalModule("runner.pressure_central");
     const runnerContext = context([develop], {
       centralPressure: [
@@ -796,30 +807,69 @@ describe("Runner tactical plan modules", () => {
 
   it("raises a known agenda remote as a witnessed P2 contest", () => {
     const module = tacticalModule("runner.contest_remote");
-    const runnerContext = context([run("remote", "r1")], {
-      remoteContests: [
-        {
-          contestId: "remote-1",
-          serverId: "r1",
-          purpose: "contest",
-          knownAgendaThreat: true,
-          reachable: true,
-          marginalValue: 20,
-          evidenceCode: "known_agenda_remote",
-          runActionAssessments: {
-            remote: {
-              verdict: "executable",
-              stepValue: 20,
-              evidenceCodes: ["known_agenda_remote"],
+    const runnerContext = context(
+      [
+        run("remote", "r1"),
+        run("other", "r2"),
+        run("second", "r1"),
+        { ...run("expired", "r1"), stateVersion: 9 },
+      ],
+      {
+        remoteContests: [
+          {
+            contestId: "remote-1",
+            serverId: "r1",
+            purpose: "contest",
+            knownAgendaThreat: true,
+            reachable: true,
+            marginalValue: 20,
+            evidenceCode: "known_agenda_remote",
+            runActionAssessments: {
+              remote: {
+                verdict: "executable",
+                stepValue: 20,
+                evidenceCodes: ["known_agenda_remote"],
+              },
+              other: {
+                verdict: "executable",
+                stepValue: 30,
+                evidenceCodes: [],
+              },
+              second: {
+                verdict: "executable",
+                stepValue: 18,
+                evidenceCodes: [],
+              },
+              expired: {
+                verdict: "executable",
+                stepValue: 40,
+                evidenceCodes: [],
+              },
             },
           },
-        },
-      ],
-    });
+        ],
+      },
+    );
     const proposal = module.discover(runnerContext)[0]!;
     const instance = instantiatePlanProposal(proposal, 10);
     const assessment = module.assess(instance, runnerContext, emptyPortfolio());
 
+    expect(
+      module
+        .materialize(
+          instance,
+          requireValidatedPlanAssessment(
+            assessment,
+            RUNNER_PLAN_PRIORITY_POLICY,
+            10,
+          ),
+          runnerContext,
+        )
+        .candidates.map((c) => [c.candidate.actionId, c.stepValue]),
+    ).toEqual([
+      ["remote", 20],
+      ["second", 18],
+    ]);
     expect(assessment.priorityClaim).toMatchObject({
       requestedClass: "P2",
       reasonCode: "score_threat",
@@ -949,7 +999,10 @@ describe("Runner tactical plan modules", () => {
 
   it("does not create generic development without admission", () => {
     const module = tacticalModule("runner.develop_board_and_hand");
-    const install = cardAction("install-special", syntheticCardDefinitionId("special"));
+    const install = cardAction(
+      "install-special",
+      syntheticCardDefinitionId("special"),
+    );
     expect(
       module.discover(
         context([install], {
@@ -999,7 +1052,10 @@ describe("Runner tactical plan modules", () => {
 
     expect(proposal).toMatchObject({
       initialViability: "blocked",
-      target: { kind: "card", id: String(syntheticCardDefinitionId("breaker")) },
+      target: {
+        kind: "card",
+        id: String(syntheticCardDefinitionId("breaker")),
+      },
       blockers: [
         {
           code: "development_funding_route_unavailable_this_turn",
@@ -1078,7 +1134,9 @@ describe("Runner tactical plan modules", () => {
 
     expect(instance.moduleId).toBe("runner.develop_board_and_hand");
     expect(materialized.step).toMatchObject({
-      capability: { capabilityId: `fund_${syntheticCardDefinitionId("breaker")}` },
+      capability: {
+        capabilityId: `fund_${syntheticCardDefinitionId("breaker")}`,
+      },
     });
     expect(materialized.step.target).toBeUndefined();
     expect(
@@ -1478,6 +1536,33 @@ describe("Runner tactical plan modules", () => {
       ({ candidate }) => candidate.actionId === decline.actionId,
     )!.stepValue;
     expect(trashValue).toBeGreaterThan(declineValue);
+
+    // Neither a rejected offer nor an obsolete candidate fulfils the parent's commitment.
+    const signal = (runnerContext.domain as RunnerTacticalPlanDomain)
+      .runWindows[0]!;
+    for (const stale of [false, true]) {
+      const blocked = context(
+        [decline, stale ? { ...trash, stateVersion: 9 } : trash],
+        {
+          runWindows: [
+            {
+              ...signal,
+              actionAssessments: {
+                ...signal.actionAssessments,
+                "trash-krumz": {
+                  admissible: stale,
+                  evidenceCodes: ["controlled_trash_assessment"],
+                },
+              },
+            },
+          ],
+        },
+      );
+      const current = instantiatePlanProposal(module.discover(blocked)[0]!, 10);
+      expect(
+        module.materialize(current, {} as never, blocked).candidates,
+      ).toEqual([{ candidate: decline, stepValue: 100 }]);
+    }
   });
 
   it("records Highlighter progress only after real access conversion and resets on purge", () => {
@@ -1520,12 +1605,12 @@ describe("Runner tactical plan modules", () => {
   });
 
   it("does not discover a plan for unsupported generic draw and probe runs", () => {
-    const runnerContext = context([
-      candidate("draw", "draw_card", "draw.card"),
-      run("unplanned-run", "hq"),
-    ], {});
-    const proposals = createRunnerTacticalPlanModules().flatMap(
-      (module) => module.discover(runnerContext),
+    const runnerContext = context(
+      [candidate("draw", "draw_card", "draw.card"), run("unplanned-run", "hq")],
+      {},
+    );
+    const proposals = createRunnerTacticalPlanModules().flatMap((module) =>
+      module.discover(runnerContext),
     );
     expect(proposals).toEqual([]);
   });
@@ -1557,7 +1642,9 @@ describe("Runner tactical plan modules", () => {
     const [proposal] = module.discover(runnerContext);
     const instance = instantiatePlanProposal(proposal!, 10);
     const result = module.materialize(instance, {} as never, runnerContext);
-    expect(result.candidates.map(({ candidate }) => candidate.actionId)).toEqual([draw.actionId]);
+    expect(
+      result.candidates.map(({ candidate }) => candidate.actionId),
+    ).toEqual([draw.actionId]);
   });
 });
 
@@ -1606,6 +1693,10 @@ function context(
       legalActions: candidates.map((value) => ({
         actionId: value.actionId,
         type: value.actionType,
+        source: value.sourceCardInstanceId ?? value.sourceKind,
+        side: value.actorSide,
+        timingPoint: "runner_action.main",
+        expiresAtStateVersion: value.stateVersion,
       })),
       playerView: { stateVersion: 10, timingPoint: "runner_action.main" },
     } as unknown as AiDecisionInput,

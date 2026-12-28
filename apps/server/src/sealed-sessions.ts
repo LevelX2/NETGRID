@@ -41,6 +41,7 @@ import {
   DEFAULT_ENCOUNTER_RETENTION_DAYS,
   EncounterStorageService,
   ensureEncounterStorageSchema,
+  acceptSealedInvitationInTransaction,
   reserveEncounterInTransaction,
   adoptExistingEncounterInTransaction,
   loadEncounterInTransaction,
@@ -204,13 +205,16 @@ type OwnedSession = {
   initialSide: DeckSide;
   createdAt: string;
   encounter: EncounterStorageRecord;
+  invitationPending: boolean;
 };
 type RequestedSide = DeckSide | "random";
 const snapshots = () =>
   createRuntimeCardsById() as DeckValidationContext["cardsById"];
 
-const PROPOSAL_TTL_MS = 5 * 60_000; // existing temporary lobby return window
+const PROPOSAL_DAYS = 7;
+const PROPOSAL_TTL_MS = PROPOSAL_DAYS * 86_400_000;
 type ProposalRow = {
+  request_id: string;
   proposal_id: string;
   owner_account_id: string;
   request_fingerprint: string;
@@ -251,7 +255,7 @@ function normalizeRecipe(recipe: SealedRecipe): SealedRecipe {
     rulesFormatId: recipe.rulesFormatId,
     rulesFormatRevision: recipe.rulesFormatRevision,
     sides: recipe.sides,
-    corpParticipant: 0, // actual seat assigned by server only after acceptance
+    corpParticipant: 0, // server resolves the actual seat once at allocation
   };
 }
 function requestFingerprint(
@@ -471,7 +475,7 @@ export class SealedSessionService {
       this.allocate(
         sessionId,
         owner,
-        null,
+        { kind: "solo" },
         requestId,
         fingerprint,
         normalized,
@@ -482,8 +486,8 @@ export class SealedSessionService {
     });
   }
 
-  /** Owner's explicit proposal is the first acceptance. No quota, seed or
-   * cards exist until a second active account explicitly confirms the recipe. */
+  /** Async hosts can build immediately. Only the owner occupies a place
+   * until a second active account explicitly confirms the settings. */
   proposePvp(
     owner: string,
     requestId: string,
@@ -520,7 +524,11 @@ export class SealedSessionService {
           .get(owner, requestId)
       )
         fail("sealed_request_conflict");
-      if (this.preview(normalized).status === "impossible")
+      // Async invitations are validated by allocate in this transaction.
+      if (
+        buildSettings?.timing !== "async" &&
+        this.preview(normalized).status === "impossible"
+      )
         fail("sealed_request_invalid");
       const id = randomUUID(),
         now = this.nowMs();
@@ -539,6 +547,17 @@ export class SealedSessionService {
           now + PROPOSAL_TTL_MS,
         );
       if (buildSettings) storeBuildSettings(this.db, id, buildSettings);
+      if (buildSettings?.timing === "async")
+        this.allocate(
+          id,
+          owner,
+          { kind: "invitation", createdAt: now },
+          requestId,
+          fingerprint,
+          normalized,
+          requestedSide,
+          buildSettings,
+        );
       return this.proposalView(this.proposal(id), owner);
     });
   }
@@ -573,6 +592,37 @@ export class SealedSessionService {
       return this.proposalView(row, account);
     });
   }
+  withdrawPvp(owner: string, id: string) {
+    return runSqliteTransaction(this.db, () => {
+      this.requireActiveAccount(owner);
+      const row = this.proposal(id);
+      if (row.owner_account_id !== owner) fail("sealed_session_not_found");
+      if (row.accepted_at) fail("sealed_request_conflict");
+      this.requireProposalCurrent(row);
+      const session =
+        readBuildSettings(this.db, id)?.timing === "async"
+          ? this.owned(owner, id)
+          : undefined;
+      this.closeInvitation(id, owner);
+      if (session) {
+        const phase = loadPhase(this.db, id, "");
+        if (!phase || !session.invitationPending)
+          return fail("sealed_registration_invalid");
+        phase.state = "cancelled";
+        savePhase(this.db, id, phase);
+        releaseEncounterInTransaction(this.db, id, this.nowMs());
+      }
+    });
+  }
+  private closeInvitation(id: string, owner: string) {
+    const now = this.nowMs();
+    const update = this.db
+      .prepare(
+        "UPDATE sealed_pvp_proposals SET expires_at_ms=? WHERE proposal_id=? AND owner_account_id=? AND accepted_at IS NULL AND expires_at_ms>?",
+      )
+      .run(now, id, owner, now);
+    if (Number(update.changes) !== 1) fail("sealed_request_conflict");
+  }
   acceptPvp(
     account: string,
     invitationCode: string,
@@ -595,32 +645,44 @@ export class SealedSessionService {
       this.requireActiveAccount(row.owner_account_id);
       if (row.accepted_account_id && row.accepted_account_id !== account)
         fail("sealed_session_not_found");
-      this.requireProposalCurrent(row);
+      const acceptedAt = this.nowMs();
+      this.requireProposalCurrent(row, acceptedAt);
       if (row.request_fingerprint !== fingerprint)
         fail("sealed_request_conflict");
       if (row.accepted_account_id === account)
         return this.view(this.owned(account, row.proposal_id));
-      // The exact recipe and both authenticated participants are now committed.
-      const requestId = this.db
-        .prepare(
-          "SELECT request_id FROM sealed_pvp_proposals WHERE proposal_id=?",
-        )
-        .get(row.proposal_id) as { request_id: string };
-      this.allocate(
-        row.proposal_id,
-        row.owner_account_id,
-        account,
-        requestId.request_id,
-        row.request_fingerprint,
-        normalized,
-        row.requested_side,
-        buildSettings,
-      );
+      if (buildSettings?.timing === "async") {
+        const host = this.owned(row.owner_account_id, row.proposal_id);
+        if (!host.invitationPending) fail("sealed_request_conflict");
+        acceptSealedInvitationInTransaction(this.db, {
+          encounterId: row.proposal_id,
+          mode: "sealed",
+          kind: "pvp",
+          state: "preparing",
+          accountIds: [row.owner_account_id, account],
+          nowMs: acceptedAt,
+          ...this.policy,
+        });
+        this.db
+          .prepare("INSERT INTO sealed_participants VALUES (?,1,?,?,'account')")
+          .run(row.proposal_id, account, host.production.pools[1].poolId);
+      } else {
+        this.allocate(
+          row.proposal_id,
+          row.owner_account_id,
+          { kind: "pvp", guest: account },
+          row.request_id,
+          row.request_fingerprint,
+          normalized,
+          row.requested_side,
+          buildSettings,
+        );
+      }
       const update = this.db
         .prepare(
           "UPDATE sealed_pvp_proposals SET accepted_account_id=?,accepted_at=? WHERE proposal_id=? AND accepted_account_id IS NULL",
         )
-        .run(account, new Date(this.nowMs()).toISOString(), row.proposal_id);
+        .run(account, new Date(acceptedAt).toISOString(), row.proposal_id);
       if (Number(update.changes) !== 1) fail("sealed_request_conflict");
       return this.view(this.owned(account, row.proposal_id));
     });
@@ -634,8 +696,8 @@ export class SealedSessionService {
     if (!row) fail("sealed_session_not_found");
     return row!;
   }
-  private requireProposalCurrent(row: ProposalRow) {
-    if (!row.accepted_at && this.nowMs() >= row.expires_at_ms)
+  private requireProposalCurrent(row: ProposalRow, now = this.nowMs()) {
+    if (!row.accepted_at && now >= row.expires_at_ms)
       fail("sealed_proposal_expired");
   }
   private proposalView(
@@ -670,12 +732,14 @@ export class SealedSessionService {
     )
       fail("sealed_session_not_found");
   }
-  /** Caller owns a SQLite transaction. No seed is drawn until all accounts
-   * have a durable reservation. A failed production rolls back every slot. */
+  /** Reservation and generation are atomic, including the unclaimed second pool. */
   private allocate(
     sessionId: string,
     owner: string,
-    guest: string | null,
+    opponent:
+      | { kind: "solo" }
+      | { kind: "pvp"; guest: string }
+      | { kind: "invitation"; createdAt: number },
     requestId: string,
     fingerprint: string,
     normalized: SealedRecipe,
@@ -684,15 +748,23 @@ export class SealedSessionService {
   ) {
     if (this.preview(normalized).status === "impossible")
       fail("sealed_request_invalid");
-    const now = this.nowMs();
+    const now =
+      opponent.kind === "invitation" ? opponent.createdAt : this.nowMs();
+    const guest = opponent.kind === "pvp" ? opponent.guest : null;
     reserveEncounterInTransaction(this.db, {
       encounterId: sessionId,
       mode: "sealed",
-      kind: guest ? "pvp" : "solo",
+      kind: opponent.kind === "solo" ? "solo" : "pvp",
       accountIds: guest ? [owner, guest] : [owner],
       state: "preparing",
       nowMs: now,
       ...this.policy,
+      ...(opponent.kind === "invitation"
+        ? {
+            pendingSealedInvitation: true as const,
+            retentionDays: PROPOSAL_DAYS,
+          }
+        : {}),
     });
     const initialSide: DeckSide =
       requestedSide === "random"
@@ -732,13 +804,14 @@ export class SealedSessionService {
       "INSERT INTO sealed_participants VALUES (?,?,?,?,?)",
     );
     insert.run(sessionId, 0, owner, production.pools[0].poolId, "account");
-    insert.run(
-      sessionId,
-      1,
-      guest,
-      production.pools[1].poolId,
-      guest ? "account" : "bot",
-    );
+    if (opponent.kind !== "invitation")
+      insert.run(
+        sessionId,
+        1,
+        guest,
+        production.pools[1].poolId,
+        guest ? "account" : "bot",
+      );
     if (buildSettings) {
       if (!readBuildSettings(this.db, sessionId))
         storeBuildSettings(this.db, sessionId, buildSettings);
@@ -1019,6 +1092,7 @@ export class SealedSessionService {
     return runSqliteTransaction(this.db, () => {
       const caller = this.owned(account, sessionId);
       if (caller.encounter.kind !== "pvp") fail("sealed_request_invalid");
+      if (caller.invitationPending) fail("sealed_pvp_not_ready");
       const initial = loadPhase(this.db, sessionId, "");
       if (initial) this.advanceBuild(caller, initial);
       const accounts = this.accountParticipants(sessionId);
@@ -1282,8 +1356,24 @@ export class SealedSessionService {
       production.pools[row.slot]?.participant !== row.slot
     )
       fail("sealed_registration_invalid");
+    const invitationPending =
+      encounter.kind === "pvp" && encounter.accountIds.length === 1;
+    if (invitationPending) {
+      const proposal = this.proposal(row.session_id);
+      if (
+        row.slot !== 0 ||
+        encounter.state !== "preparing" ||
+        encounter.matchId !== null ||
+        proposal.owner_account_id !== encounter.accountIds[0] ||
+        proposal.accepted_at ||
+        proposal.expires_at_ms !== encounter.expiresAtMs ||
+        readBuildSettings(this.db, row.session_id)?.timing !== "async"
+      )
+        fail("sealed_registration_invalid");
+    }
     return {
       production,
+      invitationPending,
       participant: row.slot,
       initialSide:
         row.slot === 0
@@ -1318,7 +1408,7 @@ export class SealedSessionService {
       fail("encounter_expired");
     const participants = this.accountParticipants(sessionId);
     if (
-      participants.length !== (encounter!.kind === "pvp" ? 2 : 1) ||
+      participants.length !== encounter!.accountIds.length ||
       participants.some((p) => !encounter!.accountIds.includes(p.account_id))
     )
       fail("sealed_registration_invalid");
@@ -1382,6 +1472,7 @@ export class SealedSessionService {
     });
   }
   private completeIfReady(session: OwnedSession, phase: BuildPhase) {
+    if (session.invitationPending) return;
     if (
       this.phaseSessions(session).every((other) =>
         this.phaseReady(other, phase),
@@ -1640,8 +1731,13 @@ export class SealedSessionService {
       } else if (input.action === "cancel") {
         if (!phase.key && phase.state === "frozen")
           fail("sealed_registration_locked");
+        if (session.invitationPending) this.closeInvitation(id, owner);
         own.cancel = true;
-        if (!phase.key && everyone((slot) => slot.cancel === true)) {
+        if (
+          !phase.key &&
+          (session.invitationPending ||
+            everyone((slot) => slot.cancel === true))
+        ) {
           phase.state = "cancelled";
           releaseEncounterInTransaction(this.db, id, this.nowMs());
         }
@@ -2111,6 +2207,9 @@ export class SealedSessionService {
         : {}),
       ...(session.encounter.expiresAtMs !== null
         ? { expiresAt: new Date(session.encounter.expiresAtMs).toISOString() }
+        : {}),
+      ...(session.invitationPending && build?.state !== "cancelled"
+        ? { invitationPending: true as const }
         : {}),
       ...(pvp
         ? { pvp: true, opponentReady: build?.opponentReady ?? opponentReady }

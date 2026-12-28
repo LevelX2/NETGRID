@@ -207,7 +207,7 @@ function inputAccounts(
     | "maxSavedSolo"
     | "matchId"
   >,
-  allowTechnicalOneAccountPvp = false,
+  singlePvpMode?: EncounterStorageRecord["mode"],
 ): string[] {
   time(input.nowMs);
   days(input.retentionDays);
@@ -229,8 +229,7 @@ function inputAccounts(
     accountIds.length !== input.accountIds.length ||
     (accountIds.length !== (input.kind === "solo" ? 1 : 2) &&
       !(
-        allowTechnicalOneAccountPvp &&
-        input.mode === "constructed" &&
+        input.mode === singlePvpMode &&
         input.kind === "pvp" &&
         accountIds.length === 1
       ))
@@ -441,9 +440,19 @@ function initial(
  * Repeated creation of a known encounter never changes its original promise. */
 export function reserveEncounterInTransaction(
   db: DatabaseSync,
-  input: EncounterReservationInput,
+  input: EncounterReservationInput & { pendingSealedInvitation?: true },
 ): EncounterStorageRecord {
-  const accounts = inputAccounts(input);
+  const pending = input.pendingSealedInvitation;
+  const accounts = inputAccounts(input, pending ? "sealed" : undefined);
+  if (
+    pending &&
+    (input.mode !== "sealed" ||
+      input.kind !== "pvp" ||
+      input.state !== "preparing" ||
+      accounts.length !== 1 ||
+      input.matchId !== undefined)
+  )
+    fail("encounter_invalid");
   if (input.state !== "preparing" && input.state !== "saved")
     fail("encounter_invalid");
   if (input.state === "preparing" && input.mode !== "sealed")
@@ -472,6 +481,52 @@ export function reserveEncounterInTransaction(
   );
 }
 
+/** The inviter's place is already counted. Only the joining account needs
+ * a free place. The caller binds the participant in this same transaction. */
+export function acceptSealedInvitationInTransaction(
+  db: DatabaseSync,
+  input: EncounterReservationInput,
+): void {
+  const accounts = inputAccounts(input);
+  const [owner, guest] = input.accountIds;
+  if (
+    input.kind !== "pvp" ||
+    input.mode !== "sealed" ||
+    input.state !== "preparing" ||
+    input.matchId !== undefined ||
+    accounts.length !== 2 ||
+    !owner ||
+    !guest
+  )
+    return fail("encounter_invalid");
+  const existing = loadEncounterInTransaction(
+    db,
+    input.encounterId,
+    input.nowMs,
+  );
+  if (!existing) return fail("encounter_not_found");
+  notTerminal(existing);
+  if (
+    existing.state !== "preparing" ||
+    existing.matchId !== null ||
+    existing.mode !== "sealed" ||
+    existing.kind !== "pvp" ||
+    !sameMembers(existing.accountIds, [owner])
+  )
+    fail("encounter_conflict");
+  assertCapacity(db, input, [guest]);
+  db.prepare(
+    "INSERT INTO encounter_storage_accounts(encounter_id,account_id) VALUES (?,?)",
+  ).run(input.encounterId, guest);
+  db.prepare(
+    "UPDATE encounter_storage SET saved_at_ms=?,expires_at_ms=? WHERE encounter_id=?",
+  ).run(
+    input.nowMs,
+    deadline(input.nowMs, input.retentionDays),
+    input.encounterId,
+  );
+}
+
 /** Save a genuinely active encounter. Constructed active holds no storage
  * place and re-checks both accounts. Sealed active still holds its own place.
  * A retry of an already saved record is not a new promise, even after a
@@ -496,7 +551,10 @@ function saveWithDeadline(
   retentionKind: EncounterRetentionKind,
   expiresAtMs: number,
 ): EncounterStorageRecord {
-  const accounts = inputAccounts(input, retentionKind === "technical");
+  const accounts = inputAccounts(
+    input,
+    retentionKind === "technical" ? "constructed" : undefined,
+  );
   time(expiresAtMs);
   markDue(db, input.nowMs);
   const existing = rawLoad(db, input.encounterId);
@@ -542,7 +600,10 @@ export function adoptExistingEncounterInTransaction(
   db: DatabaseSync,
   input: EncounterAdoptionInput,
 ): EncounterStorageRecord {
-  const accounts = inputAccounts(input, input.retentionKind === "technical");
+  const accounts = inputAccounts(
+    input,
+    input.retentionKind === "technical" ? "constructed" : undefined,
+  );
   if (
     input.state !== "preparing" &&
     input.state !== "saved" &&

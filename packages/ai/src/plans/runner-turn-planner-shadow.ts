@@ -1,6 +1,7 @@
 import { boundRunnerLeavePlayProjection } from "../runner/resource-lifecycle/resource-lifecycle-signals";
 import { boundOptionalGripInstallProjection } from "../runner/hand-development/optional-grip-install";
 import { PlanResolutionFailure } from "./plan-resolution-failure";
+import { boundRunnerCleanupDiscard } from "../runner/defense-recovery/runner-discard-choice-plan";
 import { boundHandDiscardProjection } from "../runner/hand-development/hand-discard-choice";
 import { boundStackInspectionProjection } from "../runner/hand-development/stack-inspection";
 import { boundRunSpendDeclarationProjection } from "../runner/run-window/run-window-spend-declaration";
@@ -439,6 +440,7 @@ function headsForRoute(params: {
         params.input,
         params.entryFrame,
         params.route.candidate,
+        params.route.instance.moduleState,
       );
   const evaluationValues = runnerEvaluationValues(
     params.route.instance.moduleId,
@@ -719,6 +721,7 @@ function runnerCandidateCleanupProjection(
   input: AiDecisionInput,
   entryFrame: ProjectedDecisionFrame,
   candidate: ActionSemanticCandidate,
+  moduleState: unknown,
 ): {
   handQualityAdjustment: number;
   evidenceCodes: string[];
@@ -727,7 +730,9 @@ function runnerCandidateCleanupProjection(
     const delta = certifiedTurnProjectionDeltaFromCandidate({
       frame: entryFrame,
       candidate,
-      currentStepProjection: boundCurrentStepProjection(input, candidate),
+      currentStepProjection:
+        boundRunnerCleanupDiscard(input, candidate, moduleState) ??
+        boundCurrentStepProjection(input, candidate),
     });
     const projected = applyCertifiedTurnProjectionDelta(entryFrame, delta);
     if (
@@ -865,6 +870,7 @@ function offersForHeads(params: {
         )!,
         record.route.instance.moduleState,
       ) ??
+      boundRunnerCleanupDiscard(params.input, candidate, record.route.instance.moduleState) ??
       boundHandDiscardProjection(
         params.input,
         record.route.instance.moduleState,

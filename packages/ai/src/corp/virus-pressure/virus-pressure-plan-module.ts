@@ -19,6 +19,27 @@ const PURGE_ACTION_TYPES = [
   "counter.purge_runner_virus",
 ] as const;
 
+function virusPriority(signal: CorpVirusPressureSignal) {
+  if (signal.opensScore) return signal.opensScore.wins ? "P1" : "P3";
+  return signal.critical ? "P2" : "P5";
+}
+
+function fundingGaps(
+  signal: CorpVirusPressureSignal,
+): import("../../plans/plan-assessment").ResourceGap[] {
+  return signal.fundingNeedId && signal.drawRoute
+    ? [
+        {
+          needId: signal.fundingNeedId,
+          capability: "credits",
+          minimum: signal.drawRoute.fundingClicks,
+          available: 0,
+          deadline: "current_turn",
+        },
+      ]
+    : [];
+}
+
 export function createCorpVirusPressureModule(): PlanModule {
   const routesByCandidates = new WeakMap<
     PlanSchedulerContext["actionCandidates"],
@@ -31,6 +52,7 @@ export function createCorpVirusPressureModule(): PlanModule {
   ): PlanMaterialization["candidates"] {
     if (
       signal.stateVersion !== context.input.playerView.stateVersion ||
+      !!signal.fundingNeedId ||
       !signal.purgeUseful
     )
       return [];
@@ -71,22 +93,28 @@ export function createCorpVirusPressureModule(): PlanModule {
             "corp.respond_to_virus_pressure",
             signal.pressureId,
             { kind: "virus", signal } satisfies VirusState,
-            signal.critical ? "P2" : "P5",
+            virusPriority(signal),
             purgeCandidates(context, signal),
             signal.evidenceCode,
             { kind: "capability", id: "runner_virus_pressure" },
             "recurring_cadence",
+            undefined,
+            undefined,
+            undefined,
+            !!signal.fundingNeedId,
           ),
         ),
     assess: (instance, context, portfolio) => {
       const current = instance.moduleState as VirusState;
       return assessment(
         instance,
-        current.signal.critical ? "P2" : "P5",
+        virusPriority(current.signal),
         purgeCandidates(context, current.signal).length > 0,
         current.signal.impactValue / IMPACT_PER_DEFENSE_UTILITY,
         portfolio.executorInstanceId,
         "visible_state_forced",
+        current.signal.opensScore?.wins === true,
+        fundingGaps(current.signal),
       );
     },
     materialize: (instance, _assessment, context) => ({

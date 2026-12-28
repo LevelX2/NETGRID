@@ -28,10 +28,11 @@ import {
 import type { CorpDefenseSignal } from "../../plans/corp-defense-contracts";
 import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
 import { corpReservedScoreServerIds } from "../../runtime/corp-scoreline/score-hand-support";
-import {
-  guaranteedCorpIncomeWithinClicks,
-  immediateCorpLiquidCreditGain,
-} from "../economy/economy-routes";
+import { immediateCorpLiquidCreditGain } from "../economy/economy-routes";
+import { currentLegalActionsById } from "../../actions/current-legal-action";
+import { semanticCandidatesByAction } from "../../actions/semantic-candidate-index";
+import { punishCampaignPriority } from "./punish-priority";
+import { punishRouteFundingActions, punishRouteOutcome } from "./punish-route-facts";
 import {
   type AiDecisionInput,
   type CorpPunishRouteQuote,
@@ -282,6 +283,8 @@ function retainedUnknownPunishSignals(
     const {
       terminalCondition: _previousTerminalCondition,
       actionIds: _previousActionIds,
+      executionAlternatives: _alternatives,
+      displacedActionIds: _displaced,
       initiatingSemanticActionType: _previousSemanticActionType,
       developmentDrawNeed: _previousDrawNeed,
       ...retainedSignal
@@ -289,6 +292,10 @@ function retainedUnknownPunishSignals(
     const {
       currentHeadStepId: _previousHeadStepId,
       currentHeadActionId: _previousHeadActionId,
+      currentSourceInstanceId: _previousSource,
+      currentSourceDefinitionId: _previousSourceDefinition,
+      traceBidBinding: _previousBid,
+      outcome: _previousOutcome,
       ...retainedRoute
     } = previousRoute;
     return [
@@ -327,7 +334,8 @@ function selectQuotedPunishSignal(
 ): CorpPunishCampaignSignal | undefined {
   const ranked = routes
     .map((route) => {
-      const opportunity = assessQuotedPunishOpportunity(route);
+      const outcome = punishRouteOutcome(input, route);
+      const opportunity = assessQuotedPunishOpportunity(route, outcome);
       return {
         route,
         opportunity,
@@ -337,6 +345,7 @@ function selectQuotedPunishSignal(
           campaignId,
           route,
           opportunity,
+          outcome,
         ),
       };
     })
@@ -352,16 +361,55 @@ function selectQuotedPunishSignal(
         ? horizonOrder
         : compareQuotedPunishRoutes(left, right);
     });
-  if (observe)
-    for (const entry of ranked)
-      observe.push({
-        module: "corp.punish_campaign",
-        subject: entry.route.routeId,
-        action: entry.signal.routeContract?.currentHeadActionId ?? null,
-        reason: "campaign_route_rank",
-        retained: entry === ranked[0],
-      });
-  return ranked[0]?.signal;
+  const primary = ranked[0]?.signal;
+  if (!primary) return;
+  const priority = punishCampaignPriority(primary);
+  const heads = new Set<string>();
+  const displaced = new Set<string>();
+  const alternatives: CorpPunishCampaignSignal[] = [];
+  for (const { signal, route } of ranked) {
+    const contract = signal.routeContract!;
+    const action = contract.currentHeadActionId;
+    let retained = signal === primary;
+    let reason = "campaign_route_rank";
+    if (contract.horizon === "execute" && action) {
+      if (heads.has(action)) {
+        reason = "same_current_command";
+      } else if (retained) {
+        heads.add(action);
+      } else if (
+        priority !== "P1" &&
+        primary.routeContract!.horizon === "execute" &&
+        punishCampaignPriority(signal) === priority
+      ) {
+        // The free decision compares actions. A future step is never a
+        // second command, and a forced win keeps its exact delegated need.
+        heads.add(action);
+        alternatives.push(signal);
+        retained = true;
+        reason = "campaign_execution_alternative";
+      } else {
+        displaced.add(action);
+        reason = "campaign_priority";
+      }
+    }
+    observe?.push({
+      module: "corp.punish_campaign",
+      subject: route.routeId,
+      action: action ?? null,
+      reason,
+      retained,
+    });
+  }
+  if (displaced.size) primary.displacedActionIds = [...displaced];
+  if (alternatives.length) {
+    const need = `punish-execution:${campaignId}:choice`;
+    for (const option of [primary, ...alternatives])
+      option.routeContract!.executionNeedId = need;
+    primary.executionAlternatives = alternatives;
+    primary.actionIds = [...heads];
+  }
+  return primary;
 }
 
 function quotedPunishSignalReadinessRank(
@@ -402,7 +450,16 @@ const QUOTED_PUNISH_PRIORITY_RANK = {
  */
 function assessQuotedPunishOpportunity(
   route: CorpPunishRouteQuote,
+  outcome: ReturnType<typeof punishRouteOutcome>,
 ): QuotedPunishOpportunityAssessment {
+  if (!outcome)
+    return {
+      disposition: "watch",
+      priorityClass: "P5",
+      value: 0,
+      visibleTerminalProjection: false,
+      evidenceCode: "corp_punish_opportunity_watch:incomplete_public_targets",
+    };
   const minimumDamage = route.damageEnvelope.effectiveDamage.minimum;
   const runnerHandCount = route.damageEnvelope.runnerHandCount;
   const hasDamageStep = route.steps.some(
@@ -421,14 +478,8 @@ function assessQuotedPunishOpportunity(
         evidenceCode: "corp_punish_opportunity_watch:guarantee_unknown",
       };
     }
-    const runnerCreditLoss =
-      route.nonDamageEnvelope?.runnerCreditLoss.minimum ?? 0;
-    const hardwareTrashed = route.steps.reduce(
-      (count, step) => count + (step.hardwareTrashProjection?.selectedX ?? 0),
-      0,
-    );
     const payoff =
-      runnerCreditLoss + hardwareTrashed * HARDWARE_TRASH_CREDIT_EQUIVALENT;
+      outcome.creditsLost + outcome.hardwareLost * HARDWARE_TRASH_CREDIT_EQUIVALENT;
     const expiringDirectTag =
       route.tagTrigger.kind === "direct_tag_step" &&
       route.tagTrigger.status === "projected" &&
@@ -644,28 +695,26 @@ function quotedPunishSignal(
   campaignId: string,
   route: CorpPunishRouteQuote,
   opportunity: QuotedPunishOpportunityAssessment,
+  outcome: ReturnType<typeof punishRouteOutcome>,
 ): CorpPunishCampaignSignal {
   const head = route.steps[0]!;
   const actionable = opportunity.disposition === "opportunity";
   const headActionId = head.currentLegalAction?.actionId;
   const headCandidate = headActionId
-    ? candidates.find(
-        (candidate) =>
-          candidate.actionId === headActionId &&
-          candidate.sourceCardInstanceId === head.sourceCardInstanceId &&
-          candidate.sourceDefinitionId === head.sourceCardDefinitionId,
-      )
+    ? semanticCandidatesByAction(input, candidates)
+        .get(headActionId)
+        ?.find(
+          (candidate) =>
+            candidate.sourceCardInstanceId === head.sourceCardInstanceId &&
+            candidate.sourceDefinitionId === head.sourceCardDefinitionId,
+        )
     : undefined;
   const exactHeadAction = headActionId
-    ? input.legalActions.find(
-        (action) =>
-          action.actionId === headActionId &&
-          action.source === head.sourceCardInstanceId &&
-          action.expiresAtStateVersion === input.playerView.stateVersion,
-      )
+    ? currentLegalActionsById(input).get(headActionId)
     : undefined;
   const currentHeadAvailable =
-    headCandidate !== undefined && exactHeadAction !== undefined;
+    headCandidate !== undefined &&
+    exactHeadAction?.source === head.sourceCardInstanceId;
   const fundingGap = actionable
     ? Math.max(
         0,
@@ -675,24 +724,19 @@ function quotedPunishSignal(
           input.playerView.own.credits,
       )
     : 0;
-  const fundingActions =
-    actionable && fundingGap > 0
-      ? candidates.filter(
-          (candidate) =>
-            guaranteedCorpIncomeWithinClicks(
-              input,
-              candidate,
-              input.playerView.own.clicks - route.totalClicks,
-            ) >= fundingGap,
-        )
-      : [];
+  const fundingActionIds = punishRouteFundingActions(
+    input,
+    route,
+    candidates,
+    fundingGap,
+  );
   const horizon: "execute" | "fund" | "wait" =
     actionable &&
     fundingGap === 0 &&
     route.totalClicks <= input.playerView.own.clicks &&
     currentHeadAvailable
       ? "execute"
-      : fundingGap > 0 && fundingActions.length > 0
+      : fundingGap > 0 && fundingActionIds.length > 0
         ? "fund"
         : "wait";
   const terminalGuarantee =
@@ -759,13 +803,14 @@ function quotedPunishSignal(
       quoteStatus: "complete",
       quoteStateVersion: route.stateVersion,
       routeId: route.routeId,
+      ...(outcome && { outcome }),
       totalClicks: route.totalClicks,
       totalActionCredits: route.totalActionCredits,
       corpResponseCredits:
         route.responsePaymentEnvelope.corpResponseCredits.maximum,
       totalCorpCredits: route.responsePaymentEnvelope.totalCorpCredits.maximum,
       fundingGap,
-      fundingActionIds: fundingActions.map((candidate) => candidate.actionId),
+      fundingActionIds,
       horizon,
       executionNeedId,
       fundingNeedId,
@@ -780,7 +825,13 @@ function quotedPunishSignal(
             },
           }
         : {}),
-      ...(currentHeadAvailable ? { currentHeadActionId: headActionId! } : {}),
+      ...(currentHeadAvailable
+        ? {
+            currentHeadActionId: headActionId!,
+            currentSourceInstanceId: head.sourceCardInstanceId,
+            currentSourceDefinitionId: head.sourceCardDefinitionId,
+          }
+        : {}),
     },
   };
 }

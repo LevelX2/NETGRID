@@ -1,3 +1,4 @@
+import { currentLegalActionsById } from "../../actions/current-legal-action";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import type { PlanActionDisposition } from "../../plans/plan-scheduler";
@@ -9,6 +10,7 @@ import {
 } from "../../runtime/runner-development-action-facts";
 import {
   runnerCandidateSourceDefinitionId,
+  sameRunnerInstallVariant,
   runnerInstallSourceInstanceId,
 } from "../../runtime/runner-action-source-facts";
 
@@ -31,6 +33,7 @@ export function runnerDevelopmentProgramTrashInstallDispositions(params: {
     existingDispositions: dispositions,
     assessAction: runnerProgramInstallTrashAssessmentForAction,
   } = params;
+  const actions = currentLegalActionsById(input);
   const result: PlanActionDisposition[] = [];
   const add = (
     actionId: string,
@@ -48,9 +51,8 @@ export function runnerDevelopmentProgramTrashInstallDispositions(params: {
     if (candidate.semanticActionType !== "install.card") {
       continue;
     }
-    const legalAction = input.legalActions.find(
-      (action) => action.actionId === candidate.actionId,
-    );
+    const legalAction = actions.get(candidate.actionId);
+    if (!legalAction) continue;
     const optionalProgramTrashInstall =
       runnerCandidateIsOptionalProgramTrashInstall(input, candidate);
     if (
@@ -101,29 +103,23 @@ export function runnerDevelopmentProgramTrashInstallDispositions(params: {
       continue;
     }
     const directInstallAvailable =
-      candidates.some((alternative) => {
-        const nativeAction = input.legalActions.find(
-          (action) => action.actionId === alternative.actionId,
-        );
-        return (
-          alternative.actionId !== candidate.actionId &&
+      candidates.some(
+        (alternative) =>
           alternative.semanticActionType === "install.card" &&
-          nativeAction?.type === "install_card" &&
-          nativeAction.payload?.runnerProgramTrashBeforeInstall !== true &&
-          runnerInstallSourceInstanceId(alternative, nativeAction) ===
-            sourceCardInstanceId
-        );
-      }) ||
-      handDevelopment.some((evaluation) => {
-        const nativeAction = input.legalActions.find(
-          (action) => action.actionId === evaluation.legalActionId,
-        );
-        return (
+          sameRunnerInstallVariant(
+            legalAction,
+            actions.get(alternative.actionId),
+          ),
+      ) ||
+      handDevelopment.some(
+        (evaluation) =>
           evaluation.cardInstanceId === sourceCardInstanceId &&
-          nativeAction?.type === "install_card" &&
-          nativeAction.payload?.runnerProgramTrashBeforeInstall !== true
-        );
-      });
+          evaluation.legalActionId !== undefined &&
+          sameRunnerInstallVariant(
+            legalAction,
+            actions.get(evaluation.legalActionId),
+          ),
+      );
     if (!directInstallAvailable) continue;
     add(
       candidate.actionId,

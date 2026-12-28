@@ -75,7 +75,9 @@ export function bindRunnerCreditBankDefenseFunding(
   }
   return signals.map((signal) => {
     if (signal.bankId !== first.sourceCardInstanceId) return signal;
-    const { runFunding, ...resident } = signal;
+    const {
+      runFunding, coverageFunding, liquidityFunding, ...resident
+    } = signal;
     return {
       ...resident,
       phase: "cash_out",

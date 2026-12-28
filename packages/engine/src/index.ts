@@ -21,6 +21,7 @@ export { quoteRunnerAccessAgendaImpact } from "./game/view/runner-access-agenda-
 export { quoteRunnerInstalledAgendaScores } from "./game/view/runner-installed-agenda-score-quote";
 export { quoteCorpAgendaInstallRisk } from "./game/view/corp-agenda-install-risk-quote";
 export { quoteCorpScoreDevelopment } from "./game/view/corp-score-development-quote";
+export { quoteCorpVirusRemovals } from "./game/view/corp-virus-removal-quote";
 export {
   createCorpTurnForecast,
   type CorpTurnForecast,

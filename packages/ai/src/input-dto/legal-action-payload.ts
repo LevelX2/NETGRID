@@ -200,6 +200,21 @@ export function sanitizeLegalActionPayload(
         projectedView,
         sanitizeProjectedView,
       );
+      if (
+        quote.purgeAndScoreAvailable !== undefined &&
+        (quote.purgeAndScoreAvailable !== true ||
+          action.type !== "advance_card" ||
+          projectedView.own.clicks <= 0 ||
+          !projectedView.servers.some((s) =>
+            s.root.some(
+              (c) =>
+                c.instanceId === action.source &&
+                c.known &&
+                c.type === "agenda",
+            ),
+          ))
+      )
+        throw Error("Invalid post-advance scoring and purge offer.");
       const outcomes = freeScoreOutcomes(quote);
       const agendaInstallContinuations = quote.agendaInstallContinuations?.map(
         (continuation) => {
@@ -253,6 +268,7 @@ export function sanitizeLegalActionPayload(
         projectedView,
         runnerWindow,
         ...(agendaInstallContinuations ? { agendaInstallContinuations } : {}),
+        ...(quote.purgeAndScoreAvailable ? { purgeAndScoreAvailable: true } : {}),
         ...(outcomes ? { freeScoreOutcomes: outcomes } : {}),
       });
     } else {

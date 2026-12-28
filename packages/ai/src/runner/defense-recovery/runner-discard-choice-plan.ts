@@ -2,7 +2,8 @@ import { RUNNER_DEFENSE_PLAN_ID } from "./defense-identity";
 import type { AiDecisionInput, VisibleCard } from "@netgrid/shared";
 
 import { AI_HINTS_BY_CARD } from "../../ai-hints";
-import type { RunnerDiscardChoiceBinding } from "./defense-types";
+import type { BoundCurrentStepProjection } from "../../plans/turn-projection";
+import type { DefenseState, RunnerDiscardChoiceBinding } from "./defense-types";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import { runnerDamageThreatAssessment } from "../../runner-damage-threat-assessment";
 import { selectableChoiceOptions } from "../../runtime/choice-option";
@@ -34,7 +35,8 @@ export function runnerDiscardChoicePlanBinding(params: {
   if (
     input.side !== "runner" ||
     choice?.kind !== "select_cards" ||
-    (choice.source !== "discard_phase" && !isResourceControlDiscardChoice(choice.source))
+    (choice.source !== "discard_phase" &&
+      !isResourceControlDiscardChoice(choice.source))
   ) {
     return undefined;
   }
@@ -140,6 +142,47 @@ export function runnerDiscardChoicePlanBinding(params: {
         ? ["runner_discard_emergency_flatline_prevention_keep"]
         : ["runner_discard_ranked_by_generic_keep_value"]),
     ],
+  };
+}
+
+export function boundRunnerCleanupDiscard(
+  input: AiDecisionInput,
+  candidate: ActionSemanticCandidate,
+  moduleState: unknown,
+): BoundCurrentStepProjection | undefined {
+  const choice = input.playerView.pendingChoice;
+  if (
+    choice?.source !== "discard_phase" ||
+    candidate.actionType !== "resolve_choice"
+  )
+    return;
+  const state = moduleState as DefenseState | undefined;
+  const binding =
+    state?.kind === "defense" && state.phase === "discard_window"
+      ? state.signals.discardChoiceBinding
+      : undefined;
+  if (
+    !binding ||
+    binding.actionId !== candidate.actionId ||
+    binding.choiceId !== choice.choiceId ||
+    binding.observedAtStateVersion !== input.playerView.stateVersion
+  ) {
+    throw missingRunnerDiscardCoverage(
+      input,
+      candidate.actionId,
+      "Project the current mandatory discard from its bound defense plan.",
+    );
+  }
+  return {
+    closesRunnerActions: true,
+    liquidCreditCost: 0,
+    boundaryKind: "engine_continuation",
+    handCountDelta: -binding.discardedCardInstanceIds.length,
+    knownZoneMoves: binding.discardedCardInstanceIds.map((instanceId) => ({
+      instanceId,
+      fromZoneId: "own_hand",
+      toZoneId: "own_discard",
+    })),
   };
 }
 

@@ -150,6 +150,17 @@ export function getSealedProposal(code: string, fetcher: AccountFetch = fetch) {
     { method: "GET" },
   );
 }
+export function withdrawSealedProposal(
+  id: string,
+  csrf: string,
+  fetcher: AccountFetch = fetch,
+) {
+  return accountRequest<{ withdrawn: true }>(
+    fetcher,
+    `${proposalsPath}/${encodeURIComponent(id)}/withdraw`,
+    write("POST", csrf, {}),
+  );
+}
 export function acceptSealedProposal(
   proposal: SealedProposalView,
   csrf: string,

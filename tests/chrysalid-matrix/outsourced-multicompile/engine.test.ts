@@ -85,8 +85,10 @@ it("does not offer an empty or unaffordable operation, including the actual paid
     ).toBe(false);
   const open = playMulticompile(exact.state, exact.source);
   expect(
-    open.pendingChoice?.options.find((o) => o.value === exact.copies[0])
-      ?.metadata?.creditCost,
+    open.pendingChoice?.options.find(
+      (o) =>
+        o.value === exact.copies[0] && o.metadata?.targetServerId === "hq",
+    )?.metadata?.creditCost,
   ).toBe(4);
   const after = choose(selectCopy(open, exact.copies[0]!, "hq"), "commit");
   expect(after.corp.credits).toBe(0);

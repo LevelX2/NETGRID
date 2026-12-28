@@ -258,7 +258,7 @@ ist ein ausdrücklicher Nutzerauftrag erforderlich.
 - `corepack pnpm check:proteus-ai-readiness`
 - `corepack pnpm --filter @netgrid/server test`
 - `corepack pnpm lint`
-- `corepack pnpm typecheck`
+- [Vollständige Typprüfung über GitHub](../../runbooks/testing.md#typescript-prüfungen)
 - `corepack pnpm test`
 - `corepack pnpm build`
 

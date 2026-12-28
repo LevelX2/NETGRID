@@ -4,7 +4,12 @@ import { cardSpec } from "../../../packages/cards/src/specs/maintenance-window/m
 
 it("publishes C04 as a normal active Maintenance Window card with an immutable mechanical spec", () => {
   expect(cardSpec.publication.status).toBe("active");
-  expect(cardSpec.printings[0]!.setId).toBe("maintenance-window");
+  expect(cardSpec.printings).toContainEqual(
+    expect.objectContaining({
+      printingId: "mw_c04_restoration_blueprint",
+      setId: "maintenance-window",
+    }),
+  );
   expect(
     Object.isFrozen(
       finalizeCardSpec(JSON.parse(JSON.stringify(cardSpec))).engine,

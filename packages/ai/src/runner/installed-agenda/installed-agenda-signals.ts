@@ -4,6 +4,7 @@ import type {
   RunnerInstalledAgendaScoreQuote,
 } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
+import { semanticCandidatesByAction } from "../../actions/semantic-candidate-index";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import type { RunnerInstalledAgendaScoreSignal } from "./installed-agenda-types";
 
@@ -83,16 +84,8 @@ export function runnerInstalledAgendaScoreSignals(
     input.runnerInstalledAgendaScoreQuotes ?? [],
     offers,
   );
-  const byId = new Map(
-    candidates.map((candidate) => [candidate.actionId, candidate]),
-  );
   return quotes.map((quote, index) => {
-    const candidate = byId.get(quote.actionId);
-    if (
-      candidate?.actorSide !== "runner" ||
-      candidate.stateVersion !== quote.stateVersion ||
-      candidate.sourceCardInstanceId !== quote.sourceCardInstanceId
-    )
+    if (!installedScoreCandidate(input, candidates, quote))
       throw invalidInstalledAgendaScore(
         input,
         offers[index]!,
@@ -140,4 +133,21 @@ function invalidInstalledAgendaScore(
     owner: "rules_contract",
     removalCondition,
   });
+}
+
+/** A second interpretation of the action must not mask its current source. */
+export function installedScoreCandidate(
+  input: AiDecisionInput,
+  candidates: readonly ActionSemanticCandidate[],
+  binding: { actionId: string; sourceCardInstanceId: string },
+) {
+  return semanticCandidatesByAction(input, candidates)
+    .get(binding.actionId)
+    ?.find(
+      (candidate) =>
+        candidate.actorSide === "runner" &&
+        candidate.actionType === "activated_card_ability" &&
+        candidate.stateVersion === input.playerView.stateVersion &&
+        candidate.sourceCardInstanceId === binding.sourceCardInstanceId,
+    );
 }

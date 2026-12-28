@@ -228,7 +228,14 @@ async function deal(f:Fixture,settings:BuildSettings,requestId:string) {
     }),201,
   )).proposal;
   expect(proposal.role).toBe("owner");
-  expect(await f.sessionCount()).toBe(0);
+  expect(await f.sessionCount()).toBe(settings.timing==="async"?1:0);
+  const early=settings.timing==="async"
+    ? await loadView(f,f.owner,"/api/account/sealed/"+proposal.proposalId)
+    : undefined;
+  if (early) {
+    expect(early.invitationPending).toBe(true);
+    expect(early.build?.poolVisible).toBe(true);
+  }
   const guest=(await f.json<{session:SealedSessionView}>(
     await f.call(f.guest,"/api/account/sealed/proposals/"+proposal.invitationCode+"/accept",{
       recipe:requestRecipe,initialSide:"corp",buildSettings:settings,
@@ -237,6 +244,9 @@ async function deal(f:Fixture,settings:BuildSettings,requestId:string) {
   const path="/api/account/sealed/"+guest.sessionId;
   const owner=await loadView(f,f.owner,path);
   expect(owner.sessionId).toBe(guest.sessionId);
+  expect(owner.invitationPending).toBeUndefined();
+  if (early) expect(owner.poolId).toBe(early.poolId);
+  expect(await f.sessionCount()).toBe(1);
   expect(owner.initialSide).toBe("corp");
   expect(guest.initialSide).toBe("runner");
   return {path,owner,guest};

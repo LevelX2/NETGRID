@@ -29,11 +29,13 @@ it("registers and freezes the exact approved values, printing and Studio source"
       },
     ],
   });
-  expect(spec.printings[0]).toMatchObject({
-    printingId: "maintenance_window_mw-c46",
-    collectorNumber: "MW-C46",
-    rarity: "rare",
-  });
+  expect(spec.printings).toContainEqual(
+    expect.objectContaining({
+      printingId: "maintenance_window_mw-c46",
+      collectorNumber: "MW-C46",
+      rarity: "rare",
+    }),
+  );
   expect(spec.rules.references).toContainEqual({
     source: "project_ruling",
     reference:

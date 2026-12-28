@@ -50,9 +50,7 @@ import { runnerImmediateGeneralLiquidEconomyRoute } from "../runner-exact-fundin
 import {
   runnerDefenseCurrentHeadActionIds,
   runnerDefenseDeferredHandBufferDispositions,
-  runnerDefenseTagClearFundingIsCurrentPhase,
-  runnerDefenseReactionReserveIsCurrentPhase,
-  runnerDefensePersistentCounterFundingIsCurrentPhase,
+  runnerDefenseFundingActionIds,
 } from "../../runner/defense-recovery/defense-plan-module";
 import { currentRunnerTagReduction } from "../../actions/tag-effect-semantics";
 import { runnerDevelopmentProgramTrashInstallDispositions } from "../../runner/hand-development/development-install-dispositions";
@@ -1797,41 +1795,11 @@ export function runnerDelegatedFundingActionIds(
     }
     for (const actionId of gap.fundingActionIds) actionIds.add(actionId);
   }
-  if (
-    runnerDefenseTagClearFundingIsCurrentPhase({
-      actionCandidates: candidates,
-      stateVersion,
-      signals: domain.defense,
-    })
-  ) {
-    for (const actionId of domain.defense.tagClearFundingNeed?.actionIds ??
-      []) {
-      actionIds.add(actionId);
-    }
-  }
-  if (
-    runnerDefenseReactionReserveIsCurrentPhase({
-      actionCandidates: candidates,
-      stateVersion,
-      signals: domain.defense,
-    })
-  ) {
-    for (const actionId of domain.defense.reactionReserveNeed?.actionIds ??
-      []) {
-      actionIds.add(actionId);
-    }
-  }
-  if (
-    runnerDefensePersistentCounterFundingIsCurrentPhase({
-      actionCandidates: candidates,
-      stateVersion,
-      signals: domain.defense,
-    })
-  ) {
-    for (const actionId of domain.defense.persistentHazardCounterFundingNeed
-      ?.actionIds ?? [])
-      actionIds.add(actionId);
-  }
+  for (const actionId of runnerDefenseFundingActionIds({
+    actionCandidates: candidates,
+    stateVersion,
+    signals: domain.defense,
+  })) actionIds.add(actionId);
   return actionIds;
 }
 

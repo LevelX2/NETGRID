@@ -407,7 +407,8 @@ Zugsuche samt den zusätzlich bewahrten Anfängen je Kandidat. Die
 bisherige Reihenfolge und der bisherige Sieger stehen intern für
 Gleichstand und Kontrolllauf fest. Die [zehn Planmodule](corp-plan-decisions.md)
 melden getrennt, wer den Schritt ausführen soll und welchem Ziel er dient.
-Acht Ziele sind vergleichbar. Bestrafung ausführen und Zug abschließen
+Acht Ziele sind vergleichbar. Die Bestrafungskampagne bietet ihre freien
+Einstiege an. Die konkrete Ausführung nach der Wahl und der Zugabschluss
 bleiben gebunden. Auch die Bindung an einen laufenden Plan, P1 bis P3,
 sofortiger Wertungsabschluss und bereits zugeteilter Wertungsetat bleiben
 geschützt. Die Wahl verlangt gleiche Verpflichtungen und Rückstellungen.
@@ -5952,12 +5953,59 @@ den größten tatsächlich erhaltbaren Virus-Ziehbedarf und den unveränderten
 Ziehersatz. Weitere Veränderungen im folgenden Runner-Zug liegen außerhalb
 der Quote.
 
-Passt der gequotete Bruttobedarf in R&D und lässt sich die gesamte Purge-Schuld
-im laufenden Corp-Aktionszug abtragen, meldet der Virus-Owner kritischen Druck.
-Braucht die gebundene Aktion sämtliche verbleibenden Corp-Aktionen, übernimmt
-der Zugplaner die aktuelle Ziehpflicht als P2-Bedingung und schützt den
-rechtzeitigen Eintritt in den Purge. Eine validierte P1-Linie kann das Spiel
-bereits vor der Ziehfrist beenden.
+Beim Bereinigen der gemeinsamen Zähler wirkt die Entfernung sofort.
+Für den Einstieg führt `actionCapacityMinimumAvailableActions`. Die gesamte
+Aktionsschuld bleibt als Preis erhalten. Ein Rest kann nach der nächsten
+Pflichtziehung fällig sein. Passt der gequotete Bruttobedarf in R&D, schützt
+der Zugplaner spätestens am letzten möglichen Einstieg die Rettung als P2.
+Eine validierte P1-Linie kann das Spiel vor der Ziehfrist beenden.
+
+Ist noch ein Klick übrig, kann `corp.score_agenda` den letzten Fortschritt
+vorziehen. Die private Engine-Projektion muss nach dem Bezahlen den gemeinsamen
+Purge und die kostenlose Wertung genau dieser Agenda anbieten. Der belegte
+Bruttobedarf nach der Bereinigung muss auch dann gedeckt sein. Der Zugplaner
+bewertet die Lage nach jeder Aktion neu. Eine legale kostenlose Wertung
+bleibt auch bei null Klicks erreichbar.
+
+### Gezielte Entfernung, Finanzierung und Wertung
+
+[`quoteCorpVirusRemovals`](../../../packages/engine/src/game/view/corp-virus-removal-quote.ts)
+prüft auf einer isolierten Folge legaler Aktionen den Bruttobedarf nach
+bezahlten Einzelentfernungen. Jede Wiederholung benötigt dieselbe aktive
+Quelle, Fähigkeit, Zielgruppe und denselben Preis bei passendem neuen
+Zählerstand. Die Folge bricht bei unaufgelösten Wahlen, neuer privater
+Information oder fehlendem Anschluss ab. Reicht das Geld noch nicht,
+prüft die Engine im selben Zug verfügbare Grundaktionen mit genau einem
+frei nutzbaren Credit pro Klick. Andere Einnahmen und hypothetische
+Installationen sind durch diesen Nachweis nicht gedeckt.
+
+Die private Corporation-Eingabe übernimmt mit `CorpVirusRemovalQuote`
+nur den aktuellen Einstieg, seine Bindungen, den Preis, die Anzahl
+nötiger Aktivierungen und die belegte Wirkung. Bei einem Fehlbetrag
+liefert das Virusmodul den P2-Bedarf. `corp.economy` bietet die konkrete
+Grundaktion mit Verweis auf denselben Hauptplan an. Nach jedem Schritt
+gilt die aktuelle Eingabe. `drawRoute` bezeichnet den vollständigen
+Rettungsweg. `removesMandatoryDrawShortfall` gilt erst für die Aktion,
+die das Defizit unmittelbar beseitigt.
+
+Vor der Freigabe einer bezahlten Einzelentfernung prüft das Virusmodul die
+frei verfügbaren Credits gegen die fällige Pflichtzahlung. Verschärft der
+Preis die Unterdeckung, bleibt die Entfernung mit dem Grund
+`virus_removal_spends_mandatory_payment` ausgeschlossen. Sie darf den
+regulären Zugabschluss nicht verdrängen. Eine Ausnahme gilt für den
+belegten sofortigen Sieg vor Fälligkeit. Die Zugplanung bindet den Nachweis
+an denselben Plan, dieselbe Aktion und dieselbe Zustandsversion. Der
+Prioritätsrang allein genügt dafür nicht.
+
+Für einen Fort-Zähler muss die Entfernung genau eine neue Wertung
+in diesem Fort eröffnen. Die Engine prüft deren tatsächlichen Ausgang.
+[Die Wertungsplanung](../../../packages/ai/src/corp/score/score-after-removal.ts)
+prüft zusätzlich die projizierte Agenda und ihre Wertungsfrist.
+Der Einstieg erhält bei sofortigem Sieg P1, bei einer gedeckten
+nicht spielentscheidenden Wertung P3. Die Wertung selbst liegt weiter
+bei `corp.score_agenda`. Keine projizierte Folgeaktion wird ausgeführt.
+[Die gezielten Tests](../../../packages/ai/src/corp/virus-pressure/virus-rescue.native.test.ts)
+prüfen beide Bots, die Zuggrenze und das Replay.
 
 ### Nachherhorizont bei lokalem Purge mit Draw
 
@@ -7033,9 +7081,37 @@ begrenzte Quote-Anfragen und `punish-trace-binding.ts` bindet das bereits
 gequotete Gebot an die aktuelle private Engine-Choice. Angebot und Choice
 müssen in Seite, Timing, StateVersion und Optionsmenge übereinstimmen.
 Das bereits gequotete Gebot muss genau einer auswählbaren Option entsprechen.
-Der Root bleibt
-`corp.punish_campaign`; Funding-Need, Execution-Need und Plan-IDs ändern sich
-durch diese Quellcodestruktur nicht.
+Der Hauptplan bleibt `corp.punish_campaign`. Eine bereits gebundene
+Antwort mit ausschließlich `resolve_choice` erzeugt keine neuen
+Routenanfragen. Das geprüfte Gebot läuft mit dem Scheduler-Ergebnis
+bis zur Entscheidung. Die Engine validiert beim Vollzug erneut.
+
+Vor einer freien Wahl gibt es je Kampagne einen Ausführungsbedarf mit
+einem Kind. Die Kampagne behält für jeden unterschiedlichen, sofort
+ausführbaren Anfangsbefehl derselben Priorität die höchstrangige
+vollständige Route. Der belegte P1-Abschluss bleibt gebunden. Spätere
+Schritte, bloße Beobachtungen und Geldaufträge sind keine eigenen
+Ausführungsbefehle. Eine nachrangige ausführbare Alternative wird als
+durch die Kampagnenpriorität verdrängt ausgewiesen.
+
+[Die gemeinsame Routenauskunft](../../../packages/ai/src/corp/punish/punish-route-facts.ts)
+verknüpft den aktuellen Befehl mit Kosten, Markierungen, Schaden,
+Creditverlust und öffentlicher Hardwarewirkung. Der
+[Kandidatenindex](../../../packages/ai/src/actions/semantic-candidate-index.ts)
+behält alle Deutungen einer Aktion für genau diese Eingabe und Liste.
+Die Suche unterscheidet die Zwischenziele der Routen. Nach der
+[Planwahl](turn-campaign-planner.md#gemeinsame-planwahl-der-corporation-im-simulator)
+tragen Elternplan und Kind ausschließlich den gewählten Befehl mit
+seiner Quelle, seinem Wert und einer etwaigen Gebotsbindung.
+Wird ein Schritt am weiter vorhandenen Spielerziel nicht erneuert,
+erhält er `proposal_not_renewed`. Ein neuer Ausführer belegt allein
+keine Verdrängung durch eine höhere Klasse.
+
+Die Risikovorschau prüft öffentliche Auslöser einer möglichen privaten
+Antwort. Bei Schaden und nicht leerer Runner-Hand bleibt sie vor der
+Aktion an `information_boundary` stehen. Ein anderer Modus derselben
+Karte wird anhand der angebotenen Fähigkeit separat geprüft. Der reale
+Schadensverlauf und ein mögliches Antwortfenster folgen aus der Engine.
 
 Bei Operationen mit mehreren exklusiven On-Play-Modi bindet der aktuelle
 Head die kanonische Capability zusätzlich zur Karteninstanz. Anfrageadapter
@@ -7073,12 +7149,18 @@ Mindestbedarf quotieren. Der Punish-Owner vergleicht den gequoteten
 Mindestverlust an Runner-Credits und die zertifizierte Trash-Menge mit den
 gesamten Korp-Kosten. Die Wertung sättigt mit wachsender Wirkung und setzt
 ein Hardware-Ziel für den Vergleich mit vier Runner-Credits an.
+Die [Hardwarebewertung](../../../packages/ai/src/corp/punish/punish-hardware.ts)
+ordnet nur aktuell zulässige öffentliche Ziele nach dem sichtbaren
+Verlust. Sie berücksichtigt Installationskosten und zählt zwingende
+Folgeverluste einmal. Die Vorschau liefert die Verlustmenge und
+deren Installationskosten. Im tatsächlichen Zielfenster gilt die
+aktuelle Optionsmenge. Die Kennung entscheidet bei Gleichstand.
 Der native Power-Grid-Test weist beide Aktionen am selben Brett nach. Bei
 einem Runner-Credit entfernt die Korp zwei Hardwarekarten für zwei Credits,
 bei achtzehn Runner-Credits spielt sie Closed Accounts.
 
 **Klasse:** `bounded_sequence`
-**Rolle:** P1-/P3-Vordergrund; Kind von `corp.punish_campaign`
+**Rolle:** Kind von `corp.punish_campaign`
 **Status:** registrierter produktiver Owner; Fähigkeitsgrenzen siehe Einstieg.
 
 Mögliche Phasen:
@@ -7108,10 +7190,14 @@ Runner-Antwort garantiert erfolgreiches Gebot erhält seine exakten Kosten.
 Ohne eine solche finanzierbare Garantie bleibt die reaktive Route getrennt
 ausgewiesen. Profilgrenzen stammen ausschließlich aus den Engine-Optionen.
 
-Ein Funding-Step wird nur geöffnet, wenn sein Klick und die gesamte
-verbleibende Route noch in dasselbe gültige Punish-Fenster passen. Ein
-langfristig fehlender Credit oder eine fehlende Karte rechtfertigt für sich
-noch keine aktive Verfolgung der lauernden Kampagne.
+Die Finanzierung muss innerhalb der übrigen Klicks nachweislich
+ausreichen. Die Wirtschaft berücksichtigt Zahlungsabzüge und die
+Wiederholbarkeit der Grundaktion. Der Auftrag reserviert alle
+Quellinstanzen der Folge. Eine zusätzliche Kopie kann weiterhin Geld
+liefern. Nach jeder tatsächlichen Einnahme prüft die KI Bedarf und
+Abschluss neu. Die
+[nativen Gegenproben](../../../packages/ai/src/simulation/corp-punish-alternatives.native.test.ts)
+prüfen beide Bots, den konkreten Vollzug und das Replay.
 
 Eine planfremde Aktion wie Closed Accounts darf eine weiterhin lethal
 Drei-Aktionen-Flatline-Sequenz nicht aufbrechen.
@@ -9269,6 +9355,10 @@ diese Disposition nicht.
 Bei einem nichtleeren Fort wird der Kauf bis zur ausgeschöpften normalen
 Klickkapazität zurückgestellt. Defense vergleicht dann den nativen, sofortigen
 Beginn des nächsten Runnerzugs nach normalem Zugabschluss und nach Kauf.
+Die Zugplanung prüft zuerst die Finanzierbarkeit des Kaufs. Als Endguthaben
+übernimmt sie anschließend den vollständigen Engine-Wert des konkreten
+Kaufwegs einschließlich fälliger Zahlungen. Dieser Nachweis gilt nur für den
+aktuellen Einstieg und trägt kein Zertifikat des regulären Zugendes.
 Die gebundene ICE-Reihenfolge, der Schutzgegenstand, die aktuelle Runner-
 Ausrüstung, das bezahlte Budget und freie bzw. eingeschränkte Credits bleiben
 Teil der Prüfung. Höchstens eine zusätzlich zu rezzende ICE-Schicht wird

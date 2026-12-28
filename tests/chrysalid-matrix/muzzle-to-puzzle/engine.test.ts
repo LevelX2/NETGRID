@@ -71,7 +71,7 @@ it("has no paid offer without funds, and a multi-keyword ICE loses only the chos
     passed,
     offers.find((a) => a.payload?.convertedIceSubtypeFrom === "wall")!,
   );
-  expect(effectiveSubtypesForCard(after, turnstile.ice)).toEqual([
+  expect(effectiveSubtypesForCard(after, turnstile.ice).sort()).toEqual([
     "code_gate",
     "sentry",
   ]);

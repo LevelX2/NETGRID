@@ -53,6 +53,7 @@ const view = {
 } as const;
 const proposal = {
   proposalId: "series",
+  expiresAt: "2027-01-03T00:00:00Z",
   createdAt: "2026-12-27T00:00:00Z",
   recipe: view.recipe,
   initialSide: "corp",
@@ -167,7 +168,11 @@ describe("S5 series and time-bounded building UI", () => {
       },
     );
     expect(body.settings).toMatchObject({
-      playerClock: { mode: "player_clock", graceReset: "action", gracePeriodMs: 5000 },
+      playerClock: {
+        mode: "player_clock",
+        graceReset: "action",
+        gracePeriodMs: 5000,
+      },
       matchFormat: "two_game_side_swap",
       seriesGamesPlanned: 4,
     });

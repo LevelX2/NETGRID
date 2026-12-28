@@ -17,8 +17,20 @@ it.each([false, true])(
     f.state.corp.credits = 4;
     f.state.runner.credits = 0;
     const input = nativeInput(f.state, "corp");
-    const offers = operations(f).filter((a) => a.payload?.targetCardId === f.first);
-    expect(offers.length).toBeGreaterThan(1);
+    const offers = operations(f);
+    const single = offers.find(
+      (a) => a.payload?.targetCardId === f.first &&
+        a.payload?.maintenanceRepairSecondTargetId === undefined,
+    );
+    const pair = offers.find(
+      (a) => (a.payload?.targetCardId === f.first &&
+        a.payload?.maintenanceRepairSecondTargetId === f.second) ||
+        (a.payload?.targetCardId === f.second &&
+          a.payload?.maintenanceRepairSecondTargetId === f.first),
+    );
+    expect(single).toBeDefined();
+    expect(pair).toBeDefined();
+    expect(pair!.actionId).not.toBe(single!.actionId);
     const decision = chooseAiAction(input);
     expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
     expect(decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId).toBe("corp.defend_servers");

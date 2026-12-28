@@ -141,7 +141,190 @@ function registerOwn(
   };
 }
 
+const asyncSettings = {
+  timing: "async",
+  initialMinutes: 30,
+  betweenMinutes: 10,
+  matchFormat: "rules_match",
+  deckChange: false,
+  allowFallback: false,
+} as const;
+
 describe("S4 Sealed two-account preparation", () => {
+  it("deals once for the async host and preserves registration and the hidden seat across restart and a full guest account", async () => {
+    const f = await fixture();
+    try {
+      const propose = () =>
+        f.first.proposePvp(
+          f.a,
+          "async-early-host",
+          recipe,
+          "random",
+          asyncSettings,
+        );
+      const invite = propose(),
+        id = invite.proposalId;
+      expect(propose().proposalId).toBe(id);
+      const host = f.first.get(f.a, id);
+      expect(host).toMatchObject({
+        participant: 0,
+        invitationPending: true,
+        expiresAt: new Date(t0 + 7 * day).toISOString(),
+        build: { state: "building", poolVisible: true },
+      });
+      expect(host.expiresAt).toBe(invite.expiresAt);
+      expect(f.first.encounters.count(f.a, f.now()).used).toBe(1);
+      expect(f.second.encounters.count(f.b, f.now()).used).toBe(0);
+      expect(f.second.list(f.b)).toEqual([]);
+      expect(() => f.second.get(f.b, id)).toThrow("sealed_session_not_found");
+      const production = () =>
+        f.inspect(
+          (db) =>
+            db
+              .prepare(
+                "SELECT production_json FROM sealed_sessions WHERE session_id=?",
+              )
+              .get(id)!.production_json as string,
+        );
+      const original = production(),
+        pools = (JSON.parse(original) as GeneratedSealedPools).pools;
+      expect(JSON.stringify(host)).not.toContain(pools[1].poolId);
+      const { view, draft } = registerOwn(f.first, f.a, host, "Early host");
+      expect(view.build).toMatchObject({
+        state: "building",
+        ownReady: true,
+        opponentReady: false,
+      });
+      expect(() => f.first.preparePvpStart(f.a, id)).toThrow(
+        "sealed_pvp_not_ready",
+      );
+      f.advance(7 * day - 1);
+      const reopened = f.make();
+      try {
+        expect(reopened.list(f.a)[0]?.invitationPending).toBe(true);
+        const preview = reopened.getPvpProposal(f.b, id);
+        for (const pool of pools)
+          expect(JSON.stringify(preview)).not.toContain(pool.poolId);
+        const accept = () =>
+          reopened.acceptPvp(
+            f.b,
+            id,
+            preview.recipe,
+            preview.initialSide,
+            preview.buildSettings,
+          );
+        for (let i = 0; i < 5; i++)
+          f.second.encounters.reserve({
+            encounterId: "held-async-" + i,
+            mode: "sealed",
+            kind: "solo",
+            accountIds: [f.b],
+            state: "preparing",
+            nowMs: f.now(),
+            retentionDays: 100,
+          });
+        expect(() =>
+          reopened.proposePvp(
+            f.b,
+            "async-full-owner",
+            recipe,
+            "corp",
+            asyncSettings,
+          ),
+        ).toThrow("encounter_storage_full");
+        expect(reopened.listPvpProposals(f.b)).toEqual([]);
+        expect(() => accept()).toThrow("encounter_storage_full");
+        expect(reopened.get(f.a, id).drafts).toContainEqual(draft);
+        expect(reopened.getPvpProposal(f.a, id).status).toBe("proposed");
+        f.second.encounters.release("held-async-0", f.now());
+        const guest = accept();
+        expect(guest.poolId).toBe(pools[1].poolId);
+        expect(guest.initialSide).not.toBe(host.initialSide);
+        expect(guest.drafts).toEqual([]);
+        expect(guest.opponentReady).toBe(true);
+        expect(guest.expiresAt).toBe(
+          new Date(f.now() + 100 * day).toISOString(),
+        );
+        f.advance(day);
+        expect(accept()).toMatchObject({
+          poolId: guest.poolId,
+          expiresAt: guest.expiresAt,
+        });
+        expect(production()).toBe(original);
+        expect(reopened.get(f.a, id)).toMatchObject({
+          poolId: host.poolId,
+          expiresAt: guest.expiresAt,
+          drafts: [draft],
+        });
+        expect(reopened.get(f.a, id).invitationPending).toBeUndefined();
+        expect(() => reopened.withdrawPvp(f.a, id)).toThrow(
+          "sealed_request_conflict",
+        );
+        expect(
+          registerOwn(reopened, f.b, guest, "Guest").view.build?.state,
+        ).toBe("frozen");
+        expect(reopened.preparePvpStart(f.a, id)).toBeDefined();
+      } finally {
+        reopened.close();
+      }
+    } finally {
+      f.close();
+    }
+  });
+  it("withdraws only outstanding invitations, releases the host place and expires at seven days", async () => {
+    const f = await fixture();
+    try {
+      for (const timing of ["sync", "async"] as const) {
+        const settings = { ...asyncSettings, timing };
+        const { proposalId: id } = f.first.proposePvp(
+          f.a,
+          "withdraw-test-" + timing,
+          recipe,
+          "corp",
+          settings,
+        );
+        expect(() => f.second.withdrawPvp(f.b, id)).toThrow(
+          "sealed_session_not_found",
+        );
+        f.first.withdrawPvp(f.a, id);
+        expect(() =>
+          f.second.acceptPvp(f.b, id, recipe, "corp", settings),
+        ).toThrow("sealed_proposal_expired");
+        expect(f.first.listPvpProposals(f.a)).toEqual([]);
+        expect(f.first.encounters.count(f.a, f.now()).used).toBe(0);
+      }
+      const cancelled = f.first.proposePvp(
+        f.a,
+        "async-cancel-early",
+        recipe,
+        "corp",
+        asyncSettings,
+      );
+      expect(
+        f.first.updateBuild(f.a, cancelled.proposalId, { action: "cancel" })
+          .build?.state,
+      ).toBe("cancelled");
+      expect(() => f.second.getPvpProposal(f.b, cancelled.proposalId)).toThrow(
+        "sealed_proposal_expired",
+      );
+      const next = f.first.proposePvp(
+        f.a,
+        "async-invite-expiry",
+        recipe,
+        "corp",
+        asyncSettings,
+      );
+      f.advance(7 * day);
+      expect(() =>
+        f.second.acceptPvp(f.b, next.proposalId, recipe, "corp", asyncSettings),
+      ).toThrow("sealed_proposal_expired");
+      expect(f.first.list(f.a)).toEqual([]);
+      expect(f.first.listPvpProposals(f.a)).toEqual([]);
+      expect(f.first.encounters.count(f.a, f.now()).used).toBe(0);
+    } finally {
+      f.close();
+    }
+  });
   it("deals only after exact second consent, isolates stable slot pools and independently freezes both decks across restart", async () => {
     const f = await fixture();
     try {
@@ -490,11 +673,11 @@ describe("S4 Sealed two-account preparation", () => {
     }
   });
 
-  it("has independent short invitation expiry and exact 100-day preparation expiry without extension from edit or restart", async () => {
+  it("has independent seven-day invitation expiry and exact 100-day preparation expiry without extension from edit or restart", async () => {
     const f = await fixture();
     try {
       const open = f.first.proposePvp(f.a, "s4-invite-expiry", recipe, "corp");
-      f.advance(5 * 60_000);
+      f.advance(7 * day);
       expect(() =>
         f.second.acceptPvp(f.b, open.proposalId, open.recipe, open.initialSide),
       ).toThrow("sealed_proposal_expired");

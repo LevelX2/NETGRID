@@ -332,7 +332,7 @@ function tacticalPriority(
       if (s?.critical && s.stateVersion === base.version)
         return {
           ...base,
-          reason: s.removesMandatoryDrawShortfall
+          reason: s.removesMandatoryDrawShortfall || s.drawRoute
             ? "virus_draw"
             : "virus_pressure",
         } as const;

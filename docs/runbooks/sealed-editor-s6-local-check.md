@@ -35,7 +35,7 @@ auf DE, EN und FR setzen.
 1. **Wartephase und synchroner Bau:** Spiel → Sealed → Solo, synchron,
    „Boostermischung prüfen“ wählen, Details auf- und zuklappen. Nach
    Mengenänderung muss vor der Zuteilung erneut geprüft werden.
-   Vorbereitung erzeugen. Vor Baubeginn die Seite mit „Bestand aktualisieren“
+   Vorbereitung erzeugen. Vor Baubeginn die Seite mit „Deckbaustatus aktualisieren“
    und „Baubeginn bestätigen“ erfassen; beide Aktionen vollständig lesbar und
    ohne Überdeckung. Beginn bestätigen; eigener Pool und Bauuhr erscheinen.
    Die Uhr/Serverfrist beim Wechsel zu Meine Decks und Rückkehr vergleichen.
@@ -100,9 +100,11 @@ müssen nach der Rückkehr unverändert nutzbar bleiben.
 ```sh
 corepack pnpm --filter @netgrid/web exec vitest run features/decks/deck-workspace-switch.test.ts features/decks/standard-deck-table-navigation.test.ts features/decks/account-deck-writes.test.ts features/decks/sealed-editor-layout.test.tsx features/decks/deck-library-search.test.tsx features/match-start/sealed-ui.test.tsx features/match-start/sealed-play.test.tsx features/match-start/sealed-series.test.tsx features/match-start/sealed-pvp.test.tsx
 corepack pnpm --filter @netgrid/server exec vitest run src/sealed-sessions.test.ts -t 'allows independent variants|rejects foreign drafts|withholds both pools|invalid chosen drafts'
-corepack pnpm --filter @netgrid/web run typecheck
 node scripts/check-web-i18n.mjs
 ```
+
+Die vollständige Web-Typprüfung läuft gemäß den
+[Testregeln](testing.md#typescript-prüfungen) auf GitHub.
 
 Erst tatsächliche Browserbeobachtung und gespeicherte Bilder schließen die
 visuelle Abnahme ab; ein grüner automatisierter Begleitlauf ersetzt sie nicht.

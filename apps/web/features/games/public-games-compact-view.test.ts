@@ -1,74 +1,158 @@
-import { readStylesheet } from "../../test-utils/read-stylesheet";
 import { describe, expect, it } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { parseFragment, type DefaultTreeAdapterTypes } from "parse5";
 import de from "../../messages/de.json";
+import en from "../../messages/en.json";
+import fr from "../../messages/fr.json";
 import { PublicGamesPanel } from "./PublicGamesPanel";
 import type { PublicMatchEntry } from "../../lib/client-api";
+import type { AppLocale } from "../../i18n/locale";
+import type { PublicGamesSettings } from "./public-games-model";
 
 const matchId = "synthetic-finished-0123456789";
+const matchDefaults = {
+  matchMode: "human_vs_human",
+  matchFormat: "single_game", cardPool: "originalset",
+  createdAt: "2026-07-18T10:00:00Z", updatedAt: "2026-07-18T10:00:00Z",
+} as const;
 const finished: PublicMatchEntry = {
-  matchId, replayAccess: "download", status: "finished", matchMode: "human_vs_human", matchFormat: "single_game",
-  cardPool: "originalset", createdAt: "2026-07-18T10:00:00Z", updatedAt: "2026-07-18T10:00:00Z",
+  ...matchDefaults, matchId, replayAccess: "download", status: "finished",
+  participantNames: { runner: "Ada", corp: "Grace" },
+  result: {
+    schemaVersion: "netgrid-match-result-v1", matchId, matchStatus: "finished",
+    matchMode: "human_vs_human", matchFormat: "single_game",
+    startedAt: "2026-07-18T10:00:00Z", finishedAt: "2026-07-18T10:00:00Z",
+    winner: "corp", winnerSide: "corp", reason: "agenda_points",
+    runner: { displayName: "Ada", agendaPoints: 2, matchPoints: 2 },
+    corp: { displayName: "Grace", agendaPoints: 7, matchPoints: 10 },
+    actionCount: 12, runCount: 4, finalStateHash: "synthetic",
+  },
+};
+const open: PublicMatchEntry = {
+  ...matchDefaults, matchId: "open", status: "open",
+  participantNames: { corp: "Host" },
+  hostDisplayName: "Host", hostSide: "corp", availableSide: "runner",
+  lobbyOptions: { access: "pin", tags: ["leisurely", "beginner"] },
+  lobbyRules: { rulesFormatId: "revised_constructed", playerClock: { mode: "none" },
+    traceRulesProfile: "classic_blind", agendaPointsToWin: 7, preselectedDecks: false },
+};
+const active: PublicMatchEntry = {
+  ...matchDefaults, status: "active", matchId: "active",
   participantNames: { runner: "Ada", corp: "Grace" },
 };
-function elements(node: DefaultTreeAdapterTypes.Node): DefaultTreeAdapterTypes.Element[] {
+type Node = DefaultTreeAdapterTypes.Node;
+type Element = DefaultTreeAdapterTypes.Element;
+function elements(node: Node): Element[] {
   return [
     ...("tagName" in node ? [node] : []),
     ...("childNodes" in node ? node.childNodes.flatMap(elements) : []),
   ];
 }
-function render(viewMode: "compact" | "detailed", entry = finished) {
+function attr(node: Element, name: string) {
+  return node.attrs.find((attribute) => attribute.name === name)?.value;
+}
+function hasClass(node: Element, name: string) {
+  return attr(node, "class")?.split(/\s+/).includes(name);
+}
+function text(node: Node): string {
+  return "value" in node ? node.value : "childNodes" in node ? node.childNodes.map(text).join(" ") : "";
+}
+function render(
+  matches: PublicMatchEntry[],
+  settings: PublicGamesSettings = { kind: "all", filter: "all", collapsedStatuses: ["finished"] },
+  rejoinableMatchIds: string[] = [],
+  locale: AppLocale = "de",
+  messages = de,
+) {
   return elements(parseFragment(renderToStaticMarkup(createElement(IntlProvider, {
-    messages: de, locale: "de", timeZone: "UTC", children: createElement(PublicGamesPanel, {
-      settings: { kind: "all", filter: "all", viewMode }, onSettings: () => {}, matches: [entry],
-      loading: false, error: "", updatedAt: null, canJoinOpen: true,
-      rejoinableMatchIds: [], rejoiningMatchId: null, onRefresh: () => {}, onJoinOpen: () => {}, onRejoin: () => {},
+    messages, locale, timeZone: "UTC", children: createElement(PublicGamesPanel, {
+      settings, onSettings: () => {}, matches, loading: false, error: "", updatedAt: null, canJoinOpen: true,
+      rejoinableMatchIds, rejoiningMatchId: null, onRefresh: () => {}, onJoinOpen: () => {}, onRejoin: () => {},
     }),
   }))));
 }
-const globalStyles = readStylesheet(
-  new URL("../../app/globals.css", import.meta.url),
-);
+function find(nodes: Element[], name: string): Element {
+  const node = nodes.find((element) => hasClass(element, name));
+  expect(node, name).toBeDefined();
+  return node!;
+}
+function links(nodes: Element[]) {
+  return nodes.flatMap(node => attr(node, "href") ? [attr(node, "href")!] : []);
+}
 
-describe("public games compact view contract", () => {
-  it("keeps compact entries in a fixed single row", () => {
-    const nodes = render("compact");
-    expect(nodes.some((node) => node.tagName === "article" && node.attrs.some((attr) =>
-      attr.name === "class" && attr.value.split(/\s+/).includes("compact"),
-    ))).toBe(true);
-    const card = globalStyles.match(/\.publicGameCard\.compact\s*\{([^}]*)\}/s)?.[1];
-    expect(card).toMatch(/(?:^|;)\s*height:\s*38px;/);
-    expect(card).toMatch(/max-height:\s*38px;/);
-    expect(card).toMatch(/overflow:\s*hidden;/);
-    expect(globalStyles).toMatch(/\.publicGameCard\.compact \.publicGameMain > div\s*\{[^}]*flex-wrap:\s*nowrap;/s);
+describe("grouped public games list", () => {
+  it("groups open, active and completed matches in order and keeps counts under participant filtering", () => {
+    const nodes = render([finished, active, open, {...active, matchId: "ai", matchMode: "ai_vs_ai"}],
+      { kind: "human_vs_human", filter: "all", collapsedStatuses: ["finished"] });
+    const groups = nodes.filter(node => hasClass(node, "publicGamesGroupToggle"));
+    expect(groups.map(node => attr(node, "data-testid"))).toEqual([
+      "public-games-group-open", "public-games-group-active", "public-games-group-finished",
+    ]);
+    expect(groups.map(node => attr(node, "aria-expanded"))).toEqual(["true", "true", "false"]);
+    expect(groups.map(node => text(find(elements(node), "publicGamesCount")))).toEqual(["1", "1", "1"]);
+    const control = groups[2];
+    if (!control) throw new Error("Missing finished games group");
+    const list = nodes.find(node => attr(node, "id") === attr(control, "aria-controls"));
+    expect(attr(list!, "hidden")).toBe("");
+    expect(text(find(nodes.filter(node => attr(node, "data-testid") === "public-games-filter-all").flatMap(elements), "publicGamesCount"))).toBe("3");
   });
 
-  it.each(["compact", "detailed"] as const)("limits %s replay links to the granted access", mode => {
-    const links = (replayAccess: "private" | "view") => render(mode, {...finished, replayAccess})
-      .flatMap(node => node.attrs.filter(attr => attr.name === "href" && attr.value.includes("/replays")).map(attr => attr.value));
-    expect(links("private")).toEqual([]);
-    expect(links("view")).toEqual(["/replays?matchId=" + matchId]);
+  it("shows meaningful settings and the correct PIN action in the open summary, but no redundant human-vs-human label", () => {
+    const nodes = render([open]);
+    const row = find(nodes, "publicGameRow");
+    expect(text(row)).toContain("Host");
+    expect(text(row)).toContain("Runner frei");
+    expect(text(row)).toContain("Revised Constructed");
+    expect(text(row)).toContain(de.MatchStart.access.leisurely);
+    expect(text(row)).toContain(de.MatchStart.access.beginner);
+    expect(text(row)).toContain(de.MatchStart.access.joinPin);
+    expect(text(row)).not.toContain(de.Games.public.matchMode.human_vs_human);
+    const detail = find(nodes, "publicGameDetails");
+    expect(attr(detail, "hidden")).toBe("");
+    expect(text(detail)).toContain(de.MatchStart.lobby.trace.classic);
   });
 
-  it("uses icon-only compact actions with accessible tooltip text", () => {
-    const nodes = render("compact");
-    for (const [label, expectedPath] of [
-      [de.Games.public.action.finished, "/replays"],
-      [de.Games.public.downloadGamebook, "/api/replays/" + matchId + "/gamebook"],
-    ] as const) {
-      const action = nodes.find((node) => node.tagName === "a" &&
-        node.attrs.some((attr) => attr.name === "aria-label" && attr.value === label));
-      expect(action?.attrs.find((attr) => attr.name === "title")?.value).toBe(label);
-      const url = new URL(action!.attrs.find((attr) => attr.name === "href")!.value, "https://synthetic.invalid");
-      expect(url.pathname).toBe(expectedPath);
-      if (expectedPath === "/replays") expect(url.searchParams.get("matchId")).toBe(matchId);
-    }
-    expect(globalStyles).toMatch(/\.publicGameCard\.compact \.publicGameActionLabel[^}]*\{[^}]*display:\s*none;/s);
-    const button = globalStyles.match(/\.publicGameCard\.compact \.publicGameFooter \.button\s*\{([^}]*)\}/s)?.[1];
-    expect(button).toMatch(/(?:^|;)\s*width:\s*28px;/);
-    expect(button).toMatch(/height:\s*28px;/);
+  it("puts the winner and match points in the closed result row and leaves agenda points, ID and replay actions in the expandable details", () => {
+    const nodes = render([finished], { kind: "all", filter: "finished", collapsedStatuses: [] });
+    const row = find(nodes, "publicGameRow");
+    expect(text(row)).toContain("Grace");
+    expect(text(row)).toContain("2 : 10");
+    expect(text(row)).not.toContain("2 : 7");
+    expect(text(row)).not.toContain(matchId);
+    expect(links(elements(row))).toEqual([]);
+    const toggle = find(nodes, "publicGameDetailsToggle");
+    const detail = find(nodes, "publicGameDetails");
+    expect(attr(toggle, "aria-expanded")).toBe("false");
+    expect(attr(toggle, "aria-controls")).toBe(attr(detail, "id"));
+    expect(attr(detail, "hidden")).toBe("");
+    expect(text(detail)).toContain("2 : 7");
+    expect(text(detail)).toContain(matchId);
+    expect(links(elements(detail)).some(link => link.includes("/gamebook"))).toBe(true);
   });
+
+  it.each(["private", "view", "download"] as const)("grants only the permitted replay actions (%s)", replayAccess => {
+    const targets = links(render([{...finished, replayAccess}]));
+    const actions = targets.map(url => new URL(url, "https://synthetic.invalid").pathname);
+    expect(actions).toEqual(replayAccess === "private" ? [] : replayAccess === "view" ?
+      ["/replays"] : ["/replays", "/api/replays/" + matchId + "/gamebook"]);
+  });
+
+  it("offers rejoining for a player's own game and spectating only to other viewers", () => {
+    const own = render([active], undefined, [active.matchId]);
+    expect(own.some(node => node.tagName === "button" && attr(node, "aria-label") === de.Games.public.rejoin)).toBe(true);
+    expect(links(own)).not.toContain("/spectate?matchId=active");
+    const other = render([active]);
+    expect(links(other)).toContain("/spectate?matchId=active");
+    expect(links(render([{...active, spectatorsAllowed: false}]))).not.toContain("/spectate?matchId=active");
+  });
+
+  it.each([{locale: "de", messages: de}, {locale: "en", messages: en}, {locale: "fr", messages: fr}] as const)(
+    "localizes the groups and details control in $locale", ({ locale, messages }) => {
+      const nodes = render([open, active, finished], undefined, [], locale, messages);
+      expect(text(find(nodes, "publicGamesGroupToggle"))).toContain(messages.Games.public.group.open);
+      expect(attr(find(nodes, "publicGameDetailsToggle"), "aria-label")).toBe(messages.Games.public.details);
+    },
+  );
 });

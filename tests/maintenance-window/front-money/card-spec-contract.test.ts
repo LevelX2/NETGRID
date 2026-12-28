@@ -4,7 +4,12 @@ import { cardSpec } from "../../../packages/cards/src/specs/maintenance-window/m
 
 it("accepts the ordinary active bilingual specification with its source-bound shutdown price", () => {
   expect(() => assertCardSpecContract(cardSpec)).not.toThrow();
-  expect(cardSpec.printings[0]!.setId).toBe("maintenance-window");
+  expect(cardSpec.printings).toContainEqual(
+    expect.objectContaining({
+      printingId: "maintenance_window_mw-r21",
+      setId: "maintenance-window",
+    }),
+  );
   expect(cardSpec.text.localizations.de.title).toBe("Vorschuss");
 });
 it.each(["missing_contract", "nonunit", "duplicate", "extra_field"])(

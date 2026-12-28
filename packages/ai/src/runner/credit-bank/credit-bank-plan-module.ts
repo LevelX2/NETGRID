@@ -1,3 +1,5 @@
+import { currentSourceCandidates } from "../../actions/current-source-candidates";
+import { runnerFundingProgressValue } from "../../plans/runner-funding-contracts";
 import { runnerCreditBankCoverageParentValue } from "./credit-bank-coverage-funding";
 import type {
   PlanModule,
@@ -25,8 +27,9 @@ export function createRunnerCreditBankModule(): PlanModule {
     discover: (context) =>
       runnerPlanDomain<{ creditBanks: RunnerCreditBankSignal[] }>(
         context,
-      ).creditBanks.map((signal) =>
-        proposal({
+      ).creditBanks.map((signal) => {
+        const funding = bankFunding(signal);
+        return proposal({
           moduleId: "runner.credit_bank",
           dedupeKey: signal.bankId,
           moduleState: {
@@ -40,36 +43,20 @@ export function createRunnerCreditBankModule(): PlanModule {
           blockerCode: `no_credit_bank_${signal.phase}_route`,
           evidenceCode:
             signal.evidenceCodes[0] ?? `runner_credit_bank_${signal.phase}`,
-          ...(signal.defenseFunding ||
-          signal.runFunding ||
-          signal.coverageFunding ||
-          signal.liquidityFunding
+          ...(funding
             ? {
-                parentInstanceId: (signal.defenseFunding ??
-                  signal.runFunding ??
-                  signal.coverageFunding ??
-                  signal.liquidityFunding)!.parentPlanInstanceId,
-                // Liquidity already has executable ordinary routes. This child
-                // is an alternative executor, not a missing-resource provider;
-                // parentNeedId would incorrectly require a blocked parent.
-                ...(!signal.liquidityFunding
-                  ? {
-                      parentNeedId: (signal.defenseFunding ??
-                        signal.runFunding ??
-                        signal.coverageFunding)!.needId,
-                    }
+                parentInstanceId: funding.parentPlanInstanceId,
+                // Liquidity is an alternative executor of a ready parent.
+                ...(funding !== signal.liquidityFunding
+                  ? { parentNeedId: funding.needId }
                   : {}),
               }
             : {}),
-        }),
-      ),
+        });
+      }),
     assess: (instance, context, portfolio) => {
       const signal = (instance.moduleState as CreditBankState).signal;
-      const funding =
-        signal.defenseFunding ??
-        signal.runFunding ??
-        signal.coverageFunding ??
-        signal.liquidityFunding;
+      const funding = bankFunding(signal);
       const parent = funding
         ? portfolio.instances.find(
             (candidate) =>
@@ -94,25 +81,7 @@ export function createRunnerCreditBankModule(): PlanModule {
     },
     materialize: (instance, _currentAssessment, context) => {
       const signal = (instance.moduleState as CreditBankState).signal;
-      const candidates = bankCandidates(context, signal).map((entry) =>
-        signal.liquidityFunding
-          ? {
-              ...entry,
-              stepValue:
-                Math.min(
-                  signal.liquidityFunding.need.gap,
-                  signal.estimatedPayout,
-                ) *
-                  100 +
-                signal.estimatedPayout,
-            }
-          : signal.defenseFunding || signal.runFunding || signal.coverageFunding
-            ? {
-                ...entry,
-                stepValue: signal.estimatedPayout,
-              }
-            : entry,
-      );
+      const candidates = bankCandidates(context, signal);
       const prospectiveBuild =
         signal.phase === "install" &&
         signal.prospectivePlan?.build.kind === "activated" &&
@@ -193,23 +162,42 @@ function currentBankFundingParentValue(
   return undefined;
 }
 
+function bankFunding(signal: RunnerCreditBankSignal) {
+  return (
+    signal.defenseFunding ??
+    signal.runFunding ??
+    signal.coverageFunding ??
+    signal.liquidityFunding
+  );
+}
+
 function bankCandidates(
   context: PlanSchedulerContext,
   signal: RunnerCreditBankSignal,
 ): PlanMaterialization["candidates"] {
-  if (signal.phase === "hold") return [];
-  const actionIds = new Set(signal.actionIds);
-  return context.actionCandidates
-    .filter((candidate) => {
-      if (!actionIds.has(candidate.actionId)) return false;
-      if (signal.phase !== "build" && signal.phase !== "cash_out") return true;
-      return (
-        candidate.planOwnerBinding?.owner === "runner.credit_bank" &&
-        candidate.planOwnerBinding.route === signal.phase
-      );
-    })
-    .map((candidate) => ({
-      candidate,
-      stepValue: 0, // Assessment owns the full standalone bank value.
-    }));
+  const { input, actionCandidates } = context;
+  if (signal.phase === "hold" || input.side !== "runner") return [];
+  const funding = bankFunding(signal);
+  const stepValue = !funding
+    ? 0
+    : signal.liquidityFunding && funding === signal.liquidityFunding
+      ? runnerFundingProgressValue(
+          signal.liquidityFunding.need.gap,
+          signal.estimatedPayout,
+        )
+      : signal.estimatedPayout;
+  return currentSourceCandidates(
+    input,
+    actionCandidates,
+    signal.actionIds,
+    signal.bankId,
+  )
+    .filter((candidate) =>
+      signal.phase === "install"
+        ? candidate.actionType === "install_card" &&
+          candidate.semanticActionType === "install.card"
+        : candidate.planOwnerBinding?.owner === "runner.credit_bank" &&
+          candidate.planOwnerBinding.route === signal.phase,
+    )
+    .map((candidate) => ({ candidate, stepValue }));
 }
