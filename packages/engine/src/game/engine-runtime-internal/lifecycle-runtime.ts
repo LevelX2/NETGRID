@@ -734,7 +734,12 @@ export function createLifecycleRuntime(
 
   function drawRunnerCardIntoGrip(
     state: GameState,
+    drawTaxDecision: DrawTaxDecision,
   ): CardInstanceId | undefined {
+    if (state.runner.stack.length && drawTaxDecision !== "none" && deps.drawTaxSourceIds(state).length)
+      throw new Error(
+        "City Surveillance muss ueber die suspendierbare Ziehsequenz aufgeloest werden.",
+      );
     const cardId = state.runner.stack.shift();
     if (!cardId) return undefined;
     state.runner.grip.push(cardId);
@@ -749,18 +754,10 @@ export function createLifecycleRuntime(
     state: GameState,
     drawTaxDecision: DrawTaxDecision = "auto",
   ): RunnerDrawSummary {
-    const summary = deps.emptyRunnerDrawSummary();
-    const cardId = drawRunnerCardIntoGrip(state);
-    if (!cardId) return summary;
-    summary.drawnCount = 1;
-    (summary.drawnCardIds ??= []).push(cardId);
-    if (drawTaxDecision === "none") return summary;
-    const drawTaxSourceCardIds = deps.drawTaxSourceIds(state);
-    if (drawTaxSourceCardIds.length > 0)
-      throw new Error(
-        "City Surveillance muss ueber die suspendierbare Ziehsequenz aufgeloest werden.",
-      );
-    return summary;
+    return {
+      drawnCount: drawRunnerCardIntoGrip(state, drawTaxDecision) ? 1 : 0,
+      drawTaxSourceCount: 0,
+    };
   }
 
   function openRunnerDrawTaxChoice(state: GameState): void {
@@ -856,7 +853,7 @@ export function createLifecycleRuntime(
   }
 
   function continueRunnerDrawSequence(state: GameState): RunnerDrawSummary {
-    const summary = deps.emptyRunnerDrawSummary();
+    const summary: RunnerDrawSummary = { drawnCount: 0, drawTaxSourceCount: 0 };
     const sequence = state.runnerDrawSequence;
     if (!sequence) return summary;
 
@@ -894,8 +891,10 @@ export function createLifecycleRuntime(
             drawnCardIds,
             originActionId,
           );
-          summary.crashEverettSourceCardId = crashSourceId;
-          summary.crashEverettChoiceOpened = true;
+          summary.replacement = {
+            sourceCardId: crashSourceId,
+            extraDrawn: sequence.remainingDrawCount === 0 ? 1 : 0,
+          };
         }
         return summary;
       }
@@ -909,7 +908,7 @@ export function createLifecycleRuntime(
         sequence.preDrawRezWindowPassed = true;
       }
 
-      const cardId = drawRunnerCardIntoGrip(state);
+      const cardId = drawRunnerCardIntoGrip(state, "none");
       if (!cardId) {
         sequence.remainingDrawCount = 0;
         continue;
@@ -942,7 +941,6 @@ export function createLifecycleRuntime(
       if (avoidanceDraw?.drawSequenceId === sequence.sequenceId)
         avoidanceDraw.drawnCount = sequence.drawnCardIds.length;
       summary.drawnCount += 1;
-      (summary.drawnCardIds ??= []).push(cardId);
       const resourceControl = activeResourceControlIds(state);
       if (resourceControl.length)
         sequence.resourceControlSources = resourceControl;
@@ -1036,7 +1034,6 @@ export function createLifecycleRuntime(
   ): RunnerDrawSummary {
     if (state.runnerDrawSequence)
       throw new Error("Es ist bereits eine Runner-Ziehsequenz aktiv.");
-    let summary = deps.emptyRunnerDrawSummary();
     const crashSourceId =
       amount > 0 ? activeCrashEverettSourceId(state) : undefined;
     const drawAmount = amount + (crashSourceId ? 1 : 0);
@@ -1061,19 +1058,16 @@ export function createLifecycleRuntime(
       };
       return continueRunnerDrawSequence(state);
     }
-    for (let index = 0; index < drawAmount; index += 1)
-      summary = deps.mergeRunnerDrawSummary(
-        summary,
-        drawRunnerCard(state, drawTaxDecision),
-      );
-    if (crashSourceId && (summary.drawnCardIds?.length ?? 0) > 0) {
-      startCrashEverettDrawChoice(
-        state,
-        crashSourceId,
-        summary.drawnCardIds ?? [],
-      );
-      summary.crashEverettSourceCardId = crashSourceId;
-      summary.crashEverettChoiceOpened = true;
+    const drawn: CardInstanceId[] = [];
+    for (let index = 0; index < drawAmount; index += 1) {
+      const cardId = drawRunnerCardIntoGrip(state, drawTaxDecision);
+      if (!cardId) break;
+      drawn.push(cardId);
+    }
+    const summary: RunnerDrawSummary = { drawnCount: drawn.length, drawTaxSourceCount: 0 };
+    if (crashSourceId && drawn.length) {
+      startCrashEverettDrawChoice(state, crashSourceId, drawn);
+      summary.replacement = { sourceCardId: crashSourceId, extraDrawn: drawn.length === drawAmount ? 1 : 0 };
     }
     return summary;
   }

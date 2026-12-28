@@ -15,7 +15,6 @@ import { buildLegalAction } from "../turn/action-builders";
 import {
   handleCreditEconomyExecution,
   type CreditEconomyExecutionHost,
-  type CreditEconomyRunnerDrawSummary,
   type RandomProgramProbeImplementation,
 } from "./credit-economy-execution";
 
@@ -292,8 +291,6 @@ function testHost(
           ...(action.payload ?? {}),
           drawnCount: summary.drawnCount,
           drawTaxSourceCount: summary.drawTaxSourceCount,
-          drawTaxCreditsPaid: summary.drawTaxCreditsPaid,
-          drawTaxTagsAdded: summary.drawTaxTagsAdded,
         };
       },
       ensureTurnFlags: (stateToMutate) =>
@@ -341,14 +338,8 @@ function testHost(
   };
 }
 
-function runnerDrawSummary(): CreditEconomyRunnerDrawSummary {
-  return {
-    drawnCount: 1,
-    drawnCardIds: ["drawn_card" as CardInstanceId],
-    drawTaxSourceCount: 0,
-    drawTaxCreditsPaid: 0,
-    drawTaxTagsAdded: 0,
-  };
+function runnerDrawSummary() {
+  return { drawnCount: 1, drawTaxSourceCount: 0 };
 }
 
 function instance(

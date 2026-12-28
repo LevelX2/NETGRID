@@ -125,8 +125,6 @@ export let printedCostCardImplementationMakeRunEffect: RuntimePortGroups["cardRu
 export let scoredAgendaImplementationForDefinitionId: RuntimePortGroups["cardRuntimeResolvers"]["scoredAgendaImplementationForDefinitionId"];
 export let scoredAgendaImplementationForDefinition: RuntimePortGroups["cardRuntimeResolvers"]["scoredAgendaImplementationForDefinition"];
 export let scoredAgendaKindForDefinition: RuntimePortGroups["cardRuntimeResolvers"]["scoredAgendaKindForDefinition"];
-export let emptyRunnerDrawSummary: RuntimePortGroups["cardRuntimeResolvers"]["emptyRunnerDrawSummary"];
-export let mergeRunnerDrawSummary: RuntimePortGroups["cardRuntimeResolvers"]["mergeRunnerDrawSummary"];
 export let applyRunnerDrawSummaryPayload: RuntimePortGroups["cardRuntimeResolvers"]["applyRunnerDrawSummaryPayload"];
 export let runnerDrawSummaryPublicPayload: RuntimePortGroups["cardRuntimeResolvers"]["runnerDrawSummaryPublicPayload"];
 export let selectedServerIcebreakerStrengthCounterBonus: RuntimePortGroups["cardRuntimeHosts"]["selectedServerIcebreakerStrengthCounterBonus"];
@@ -649,8 +647,6 @@ export function installRuntimePortBindings(ports: RuntimePortGroups): void {
     ports.cardRuntimeResolvers.scoredAgendaImplementationForDefinition;
   scoredAgendaKindForDefinition =
     ports.cardRuntimeResolvers.scoredAgendaKindForDefinition;
-  emptyRunnerDrawSummary = ports.cardRuntimeResolvers.emptyRunnerDrawSummary;
-  mergeRunnerDrawSummary = ports.cardRuntimeResolvers.mergeRunnerDrawSummary;
   applyRunnerDrawSummaryPayload =
     ports.cardRuntimeResolvers.applyRunnerDrawSummaryPayload;
   runnerDrawSummaryPublicPayload =

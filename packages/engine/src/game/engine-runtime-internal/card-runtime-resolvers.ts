@@ -1120,44 +1120,6 @@ export function createCardRuntimeResolvers(
     return scoredAgendaImplementationForDefinition(definition)?.kind;
   }
 
-  function emptyRunnerDrawSummary(): RunnerDrawSummary {
-    return {
-      drawnCount: 0,
-      drawnCardIds: [],
-      drawTaxSourceCount: 0,
-      drawTaxCreditsPaid: 0,
-      drawTaxTagsAdded: 0,
-    };
-  }
-
-  function mergeRunnerDrawSummary(
-    left: RunnerDrawSummary,
-    right: RunnerDrawSummary,
-  ): RunnerDrawSummary {
-    return {
-      drawnCount: left.drawnCount + right.drawnCount,
-      drawnCardIds: [
-        ...(left.drawnCardIds ?? []),
-        ...(right.drawnCardIds ?? []),
-      ],
-      drawTaxSourceCount: Math.max(
-        left.drawTaxSourceCount,
-        right.drawTaxSourceCount,
-      ),
-      drawTaxCreditsPaid: left.drawTaxCreditsPaid + right.drawTaxCreditsPaid,
-      drawTaxTagsAdded: left.drawTaxTagsAdded + right.drawTaxTagsAdded,
-      crashEverettChoiceOpened:
-        left.crashEverettChoiceOpened === true ||
-        right.crashEverettChoiceOpened === true,
-      ...((left.crashEverettSourceCardId ?? right.crashEverettSourceCardId)
-        ? {
-            crashEverettSourceCardId:
-              left.crashEverettSourceCardId ?? right.crashEverettSourceCardId,
-          }
-        : {}),
-    };
-  }
-
   function applyRunnerDrawSummaryPayload(
     state: GameState,
     legalAction: LegalAction,
@@ -1175,26 +1137,17 @@ export function createCardRuntimeResolvers(
     state: GameState,
     summary: RunnerDrawSummary,
   ): Record<string, string | number | boolean> {
-    if (summary.crashEverettChoiceOpened && !summary.crashEverettSourceCardId)
-      throw Error("runner_draw_replacement_source_missing");
-    return {
-      ...(summary.drawnCount > 0 && { drawnCount: summary.drawnCount }),
-      ...(summary.crashEverettChoiceOpened && summary.crashEverettSourceCardId
-        ? {
-            drawReplacementSourceDefinitionId: deps.definitionFor(
-              state,
-              summary.crashEverettSourceCardId!,
-            ).id,
-            drawReplacementSourceTitle: deps.definitionFor(
-              state,
-              summary.crashEverettSourceCardId!,
-            ).title,
-            drawReplacementExtraDrawn: 1,
-            crashEverettChoiceOpened: true,
-          }
-        : {}),
-      ...(summary.drawTaxSourceCount > 0 && { drawTaxSourceCount: summary.drawTaxSourceCount }),
-    };
+    const result: Record<string, string | number | boolean> = {};
+    if (summary.drawnCount) result.drawnCount = summary.drawnCount;
+    if (summary.drawTaxSourceCount) result.drawTaxSourceCount = summary.drawTaxSourceCount;
+    if (summary.replacement) {
+      const source = deps.definitionFor(state, summary.replacement.sourceCardId);
+      result.drawReplacementSourceDefinitionId = source.id;
+      result.drawReplacementSourceTitle = source.title;
+      result.drawReplacementExtraDrawn = summary.replacement.extraDrawn;
+      result.crashEverettChoiceOpened = true;
+    }
+    return result;
   }
 
   return {
@@ -1213,8 +1166,6 @@ export function createCardRuntimeResolvers(
     scoredAgendaImplementationForDefinitionId,
     scoredAgendaImplementationForDefinition,
     scoredAgendaKindForDefinition,
-    emptyRunnerDrawSummary,
-    mergeRunnerDrawSummary,
     applyRunnerDrawSummaryPayload,
     runnerDrawSummaryPublicPayload,
   };

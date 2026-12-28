@@ -15,7 +15,6 @@ import {
   purgeVirusCounters,
   type DrawTaxDecision,
   type TurnBasicExecutionHost,
-  type TurnBasicRunnerDrawSummary,
 } from "./turn-basic-execution";
 
 describe("turn basic execution", () => {
@@ -371,7 +370,6 @@ function testHost(
         legalAction.payload = {
           ...(legalAction.payload ?? {}),
           drawnCount: summary.drawnCount,
-          drawnCardIds: summary.drawnCardIds?.join(",") ?? "",
         };
       },
     },
@@ -435,25 +433,19 @@ function drawRunnerCardsForTest(
   state: GameState,
   amount: number,
   _decision?: DrawTaxDecision,
-): TurnBasicRunnerDrawSummary {
-  const drawnCardIds: CardInstanceId[] = [];
+) {
+  let drawnCount = 0;
   for (let index = 0; index < amount; index += 1) {
     const cardId = state.runner.stack.shift();
     if (!cardId) break;
-    drawnCardIds.push(cardId);
+    drawnCount += 1;
     state.runner.grip.push(cardId);
     state.cardInstances[cardId] = {
       ...state.cardInstances[cardId]!,
       zone: { side: "runner", zone: "grip" },
     };
   }
-  return {
-    drawnCount: drawnCardIds.length,
-    drawnCardIds,
-    drawTaxSourceCount: 0,
-    drawTaxCreditsPaid: 0,
-    drawTaxTagsAdded: 0,
-  };
+  return { drawnCount, drawTaxSourceCount: 0 };
 }
 
 describe("turn basic purge helper", () => {

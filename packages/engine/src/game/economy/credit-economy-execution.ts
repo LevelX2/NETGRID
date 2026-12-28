@@ -1,4 +1,5 @@
 import type { RandomPurpose } from "@netgrid/shared";
+import type { RunnerDrawSummary } from "../../ability-engine/runner-draw-result";
 import type {
   CardDefinition,
   CardInstance,
@@ -22,16 +23,6 @@ export type RandomProgramProbeImplementation =
       family: "virusCounter";
       kind: "boardwalk";
     };
-
-export type CreditEconomyRunnerDrawSummary = {
-  drawnCount: number;
-  drawnCardIds?: CardInstanceId[];
-  drawTaxSourceCount: number;
-  drawTaxCreditsPaid: number;
-  drawTaxTagsAdded: number;
-  crashEverettSourceCardId?: CardInstanceId;
-  crashEverettChoiceOpened?: boolean;
-};
 
 export type CreditEconomyExecutionHost = {
   state: GameState;
@@ -108,11 +99,11 @@ export type CreditEconomyExecutionHost = {
     drawCards: (
       state: GameState,
       amount: number,
-    ) => CreditEconomyRunnerDrawSummary;
+    ) => RunnerDrawSummary;
     applyDrawSummaryPayload: (
       state: GameState,
       legalAction: LegalAction,
-      summary: CreditEconomyRunnerDrawSummary,
+      summary: RunnerDrawSummary,
     ) => void;
     ensureTurnFlags: (
       state: GameState,

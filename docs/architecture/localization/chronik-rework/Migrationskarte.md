@@ -1190,8 +1190,15 @@ für beide Seiten, Zuschauer, Replay, alle drei Sprachen, Meldungen und Ton.
 Gebühr sowohl bei freier Wahl als auch bei fehlendem Credit. Erst die Antwort
 liefert die tatsächlichen Beträge. `chronicle.test.ts` trennt die erste
 gezogene Karte von der späteren Zahlung.
-- **09a.6b offen** · Rezzen, Verzicht, Ziehgebühr, Prävention und die
-Ersatzwahl einschließlich ihrer tatsächlichen Zusatzmenge prüfen.
+- **09a.6b.1** · `RunnerDrawSummary` enthält für den Ziehersatz
+die Quelle und die tatsächlich gezogene Zusatzkarte. Bei kurzem Stack
+ist sie null. Die private Auswahl umfasst weiterhin alle gezogenen Karten.
+Adapter und Basisaktion verwenden denselben Typ. Der interne Schleifenpfad
+überträgt keine Kartenlisten mehr durch jedes Zwischenergebnis.
+Neun Gegenproben in `chronicle-detail-localization.test.ts` sichern
+leere, kurze und vollständige Ziehungen mit und ohne Gebührenunterbrechung.
+- **09a.6b.2 offen** · Rezzen, Verzicht, Ziehgebühr, Prävention und die
+sichtbare Ersatzwahl prüfen.
 - **09a.6c offen** · Getrennte Folgeaktionen bei Ressourcenkontrolle,
 Installation, Wartung und verschachtelten Ziehungen auf Doppelungen oder
 fehlende Ergebnisse prüfen.

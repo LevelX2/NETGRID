@@ -73,11 +73,6 @@ export type CardRuntimeResolverPort = {
   scoredAgendaKindForDefinition: (
     definition: CardDefinition,
   ) => CardScoredAgendaImplementation["kind"] | undefined;
-  emptyRunnerDrawSummary: () => RunnerDrawSummary;
-  mergeRunnerDrawSummary: (
-    left: RunnerDrawSummary,
-    right: RunnerDrawSummary,
-  ) => RunnerDrawSummary;
   applyRunnerDrawSummaryPayload: (
     state: GameState,
     legalAction: LegalAction,

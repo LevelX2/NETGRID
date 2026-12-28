@@ -1405,6 +1405,13 @@ Für die Entscheidung gelten die separat veröffentlichten Beträge.
 Spezialisierte Ziehfolgen mit eigener Ergebnisbindung behalten ihre
 Zuständigkeit. Diese Abgrenzung prüft `chronicle-detail-localization.test.ts`.
 
+Der interne `RunnerDrawSummary` bindet eine eröffnete Ersatzwahl an
+ihre Quelle und die tatsächlich gezogene Zusatzkarte. Bleibt der Stapel
+vor dieser Karte leer, ist `drawReplacementExtraDrawn` null. Im direkten
+und im unterbrochenen Ziehpfad bleibt die private Kartenauswahl unverändert.
+Die Kartenliste bleibt bei der Ziehfolge und der privaten Wahl, während
+öffentliche Ergebnisse ausschließlich Mengen veröffentlichen.
+
 Ein anschließender Tagvermeidungsdraw erhält den an die tatsächliche
 Ziehsequenz gebundenen Fortschritt, auch bei Steuern, Ziehersatz und
 verschachtelten Reaktionen. Nach Abschluss erzeugt er den gemeinsamen

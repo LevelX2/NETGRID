@@ -76,15 +76,7 @@ export type {
 
 export type ActiveRun = NonNullable<GameState["run"]>;
 export type DrawTaxDecision = "auto" | "pay" | "tag" | "none";
-export type RunnerDrawSummary = {
-  drawnCount: number;
-  drawnCardIds?: CardInstanceId[];
-  drawTaxSourceCount: number;
-  drawTaxCreditsPaid: number;
-  drawTaxTagsAdded: number;
-  crashEverettSourceCardId?: CardInstanceId;
-  crashEverettChoiceOpened?: boolean;
-};
+export type { RunnerDrawSummary } from "../../ability-engine/runner-draw-result";
 export type BreakSubroutineCostBreakdown = {
   baseCost: number;
   legacyRunAdditionalCost: number;

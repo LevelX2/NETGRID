@@ -8,6 +8,7 @@ import type {
   PurgeableRunnerVirusCounterType,
   Side,
 } from "@netgrid/shared";
+import type { RunnerDrawSummary } from "../../ability-engine/runner-draw-result";
 import {
   CARD_VIRUS_COUNTER_TYPES,
   PURGEABLE_RUNNER_VIRUS_COUNTER_TYPES,
@@ -21,16 +22,6 @@ import {
 
 export type DrawTaxDecision = "auto" | "pay" | "tag";
 
-export type TurnBasicRunnerDrawSummary = {
-  drawnCount: number;
-  drawnCardIds?: CardInstanceId[];
-  drawTaxSourceCount: number;
-  drawTaxCreditsPaid: number;
-  drawTaxTagsAdded: number;
-  crashEverettSourceCardId?: CardInstanceId;
-  crashEverettChoiceOpened?: boolean;
-};
-
 export type TurnBasicExecutionHost = {
   state: GameState;
   draw: {
@@ -43,11 +34,11 @@ export type TurnBasicExecutionHost = {
       state: GameState,
       amount: number,
       drawTaxDecision?: DrawTaxDecision,
-    ) => TurnBasicRunnerDrawSummary;
+    ) => RunnerDrawSummary;
     applyRunnerDrawSummaryPayload: (
       state: GameState,
       legalAction: LegalAction,
-      summary: TurnBasicRunnerDrawSummary,
+      summary: RunnerDrawSummary,
     ) => void;
   };
   turn: {

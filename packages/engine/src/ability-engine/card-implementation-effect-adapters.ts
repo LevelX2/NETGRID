@@ -14,6 +14,7 @@ import type {
   LegalAction,
   Side,
 } from "@netgrid/shared";
+import type { RunnerDrawSummary } from "./runner-draw-result";
 import type {
   CardEffectDrawCardsResult,
   CardEffectCreditGainResult,
@@ -75,13 +76,6 @@ export function addSourceCountersForEffect(
   };
 }
 
-type RunnerDrawSummaryForCardImplementation = {
-  drawnCount: number;
-  drawTaxSourceCount: number;
-  drawTaxCreditsPaid: number;
-  drawTaxTagsAdded: number;
-};
-
 export type CardImplementationEffectAdapterHost = {
   // These dependencies are the mutation boundary: index.ts owns the underlying
   // primitives, while this module shapes them for the CardImplementation runtime.
@@ -94,10 +88,10 @@ export type CardImplementationEffectAdapterHost = {
   drawRunnerCards: (
     state: GameState,
     amount: number,
-  ) => RunnerDrawSummaryForCardImplementation;
+  ) => RunnerDrawSummary;
   runnerDrawSummaryPublicPayload: (
     state: GameState,
-    summary: RunnerDrawSummaryForCardImplementation,
+    summary: RunnerDrawSummary,
   ) => PublicEffectPayload;
   addCardCounter: (
     state: GameState,

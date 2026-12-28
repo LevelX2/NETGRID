@@ -486,18 +486,44 @@ function runnerDrawPosition(city: "off" | "active" | "hidden", crash: boolean, s
   return { state, draw };
 }
 
+function payDrawTaxes(draw: ReturnType<typeof runWithRig>) {
+  const steps = [draw];
+  let step = draw;
+  while (step.runnerDrawSequence) {
+    const side = step.pendingChoice!.side;
+    step = applyChoice(step, side, side === "corp" ? "pass" : "pay_credit");
+    steps.push(step);
+  }
+  return steps;
+}
+
+it.each([
+  ["off", 1, undefined, 0], ["off", 2, undefined, 1],
+  ["active", 1, undefined, 0], ["hidden", 2, undefined, 1],
+  ["off", 0, 307, undefined], ["hidden", 2, 307, 0], ["active", 3, 307, 0],
+  ["off", 4, 307, 1], ["active", 4, 307, 1],
+] as const)("counts the actual Crash Everett extra card with %s tax, %i left and source %s", (city, left, source, extra) => {
+  const { state, draw } = runnerDrawPosition(city, true, source, left);
+  const steps = payDrawTaxes(draw);
+  const end = steps.at(-1)!;
+  expect(end.runner.stack).toHaveLength(0);
+  expect(end.pendingChoice?.options.length).toBe(left ? 2 * left : undefined);
+  expect(getPlayerView(end, "corp").pendingChoice).toBeUndefined();
+  checkPublicSequence(state, steps, events => {
+    const receipts = events.filter(e => e.publicPayload.crashEverettChoiceOpened);
+    expect(receipts).toEqual(left ? [events.at(-1)] : []);
+    expect(receipts[0]?.publicPayload.drawReplacementExtraDrawn).toBe(extra);
+    for (const id of state.runner.stack) expect(JSON.stringify(events)).not.toContain(id);
+  });
+});
+
 it.each([
   ["off", false, undefined], ["off", true, undefined], ["active", true, undefined], ["hidden", true, undefined],
   ["active", false, 307], ["hidden", false, 307], ["active", true, 307], ["hidden", false, 291],
 ] as const)("confirms only Runner cards that arrived in this step with %s tax, Crash %s and source %s", (city, crash, source) => {
   const { state, draw } = runnerDrawPosition(city, crash, source);
-  const states = [draw];
-  let step = draw;
-  while (step.runnerDrawSequence) {
-    const side = step.pendingChoice!.side;
-    step = applyChoice(step, side, side === "corp" ? "pass" : "pay_credit");
-    states.push(step);
-  }
+  const states = payDrawTaxes(draw);
+  const step = states.at(-1)!;
   const total = (source === 307 ? 3 : source === 291 ? 5 : 1) + Number(crash);
   expect(step.runner.stack).toEqual(state.runner.stack.slice(total));
   checkPublicSequence(state, states, (events, view, locale, side) => {
@@ -535,8 +561,7 @@ it.each([
 
 it.each([0, 2])("distinguishes a finished event draw with only %i cards left from an open draw", left => {
   const { state, draw } = runnerDrawPosition("active", false, 291, left);
-  const steps = [draw];
-  while (steps.at(-1)!.runnerDrawSequence) steps.push(applyChoice(steps.at(-1)!, "runner", "pay_credit"));
+  const steps = payDrawTaxes(draw);
   expect(steps).toHaveLength(left + 1);
   expect(steps.at(-1)!.runner.stack).toHaveLength(0);
   checkPublicSequence(state, steps, (events, view, locale, side) => {

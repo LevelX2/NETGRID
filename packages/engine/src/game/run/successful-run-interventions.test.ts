@@ -344,12 +344,7 @@ function makeHost(
           state.runner.grip.push(cardId);
           drawnCount += 1;
         }
-        return {
-          drawnCount,
-          drawTaxSourceCount: 0,
-          drawTaxCreditsPaid: 0,
-          drawTaxTagsAdded: 0,
-        };
+        return { drawnCount };
       },
     },
     runner: {
