@@ -1,3 +1,11 @@
+import {
+  independentCorpActionFrames,
+  withMaestroDrawOpportunity,
+} from "./plan-first/corp";
+import {
+  resolveCorpInvestmentGainWindow,
+  bindSelectedCorpInvestmentGain,
+} from "../corp/economy/investment-gain-continuation";
 import { resolveCorpPaidBreakCountertraceBid } from "../corp/defense/paid-break-countertrace";
 import { canTransferAgenda, singleAgendaOpening } from "../plans/corp-strategic-offers";
 import { resolveRunnerConsecutiveProgramWindow } from "./runner-program-install-sequence";
@@ -224,6 +232,7 @@ export function choosePlanFirstLiveAction(
     if (planBoundRunnerEventInstallChoice) return undefined;
     return (
       resolveRunnerConsecutiveProgramWindow(schedulerContext) ??
+      resolveCorpInvestmentGainWindow(schedulerContext, previous) ??
       resolveCorpLiquidGainWindow(schedulerContext, previous) ??
       resolveCorpPunishTraceWindow(schedulerContext, previous) ??
       resolveCorpSubroutineModeTraceWindow(schedulerContext, previous) ??
@@ -308,6 +317,12 @@ export function choosePlanFirstLiveAction(
           options.corpStrategyRequest?.scope === "portfolio" &&
             options.corpStrategyRequest.context.position.turnSerial > 0,
         );
+  if (
+    !boundEngineWindow &&
+    input.side === "corp" &&
+    options.corpStrategyRequest?.independentActions
+  )
+    context = withMaestroDrawOpportunity(context);
   rememberCurrentStrategicIntent(input, options);
   let turnPlannerCutover: TurnPlannerCutoverResult | undefined;
   let turnPlanningDebug: AiTurnPlanningDebug | undefined;
@@ -458,7 +473,17 @@ export function choosePlanFirstLiveAction(
             }
           }
           const review = options.corpStrategyRequest?.plan?.installation;
-          const frames = contexts.flatMap(({ base, strategy }) =>
+          const frames: Array<{
+            variant: PlanSchedulerContext;
+            strategy: import("../plans/corp-strategy-probe").CorpStrategyProbe;
+            actionId: string;
+            alternativeSite: boolean;
+            scoreVariant: boolean;
+            ownerModuleId?:
+              | "corp.defend_servers"
+              | "corp.economy"
+              | "corp.hand_and_agenda_management";
+          }> = contexts.flatMap(({ base, strategy }) =>
             strategicDefenseInvestments(
               base,
               base !== context,
@@ -508,6 +533,17 @@ export function choosePlanFirstLiveAction(
                 });
             }
           }
+          if (request?.independentActions && request.compete && result.lane === "plan")
+            frames.push(
+              ...independentCorpActionFrames(
+                context,
+                options.corpAgendaProbe!.strategy!,
+                new Set([
+                  result.route.head.actionId,
+                  ...frames.map((f) => f.actionId),
+                ]),
+              ),
+            );
           return frames.map(
             ({
               variant,
@@ -515,6 +551,7 @@ export function choosePlanFirstLiveAction(
               actionId,
               alternativeSite,
               scoreVariant,
+              ownerModuleId,
             }) => {
               const scheduled = runPlanScheduler({
                 context: variant,
@@ -539,6 +576,7 @@ export function choosePlanFirstLiveAction(
                 strategy,
                 alternativeSite,
                 ...(scoreVariant ? { scoreVariant: true as const } : {}),
+                ...(ownerModuleId ? { ownerModuleId } : {}),
               };
             },
           );
@@ -651,7 +689,8 @@ export function choosePlanFirstLiveAction(
     }
   }
   bindSelectedCorpPunishRoute(input, result);
-  bindSelectedCorpLiquidGain(input, result, candidates);
+  if (!bindSelectedCorpInvestmentGain(input, result, candidates))
+    bindSelectedCorpLiquidGain(input, result, candidates);
   bindSelectedCoverageSearchAction(input, result);
   bindSelectedRunnerProgramSearchAction(input, result, candidates);
   bindSelectedRunnerRunProgramSearch(input, result);

@@ -268,6 +268,7 @@ export function corpQualitativeIceStagingSignal(
   options?: {
     paymentBudget?: CorpDefensePaymentBudget;
     requestedLayer?: string;
+    independentComparison?: true;
     observe?: (review: CorpIceStagingReview) => void;
   },
 ): CorpDefenseSignal | undefined {
@@ -280,11 +281,18 @@ export function corpQualitativeIceStagingSignal(
     observe?.({ status: "declined", reason, ...(budget ? { budget } : {}) });
     return undefined;
   }
+  const independent = options?.independentComparison === true;
   const isCentral = serverId === "hq" || serverId === "rd";
   const isExistingRemote = isRemoteServerId(serverId);
   const isBoundNewRemote =
-    serverId === "new_remote" && layeredParent?.kind === "remote";
-  if (!isCentral && !isExistingRemote && !isBoundNewRemote)
+    serverId === "new_remote" &&
+    (layeredParent?.kind === "remote" || independent);
+  if (
+    !isCentral &&
+    !isExistingRemote &&
+    !isBoundNewRemote &&
+    !(independent && serverId === "archives")
+  )
     return reject("no_site_objective");
   const available = options?.paymentBudget ?? input.playerView.own;
   const server = input.playerView.servers.find(
@@ -308,6 +316,7 @@ export function corpQualitativeIceStagingSignal(
   if (
     serverIce.length > 0 &&
     !extraCentral &&
+    !independent &&
     !terminalCentralAdditionalLayer &&
     !(isExistingRemote && layeredParent)
   ) {
@@ -322,6 +331,7 @@ export function corpQualitativeIceStagingSignal(
   if (isCentral) {
     if (
       !terminalCentralAdditionalLayer &&
+      !independent &&
       !extraCentral &&
       (centralAllocation?.status === "known"
         ? centralAllocation.selectedServerId !== serverId
@@ -340,6 +350,7 @@ export function corpQualitativeIceStagingSignal(
     );
     if (
       !layeredParent &&
+      !independent &&
       (!handOverflow || serverRoot.length === 0 || !bothCentralsCovered)
     ) {
       return reject("no_remote_pressure");
@@ -454,7 +465,7 @@ export function corpQualitativeIceStagingSignal(
     : isCentral && centralAllocation?.status === "known"
       ? centralAllocation.evidence[serverId].threat
       : undefined;
-  const defenseId = `qualitative-ice-staging:${serverId}:${candidate.actionId}`;
+  const defenseId = `${independent ? "independent-ice-staging" : "qualitative-ice-staging"}:${serverId}:${candidate.actionId}`;
   if (observe && budget)
     observe({
       status: "offered",
@@ -482,11 +493,23 @@ export function corpQualitativeIceStagingSignal(
         }
       : {}),
     urgent: centralPressure === "terminal",
+    ...(independent
+      ? {
+          independentIceComparison: {
+            actionId: candidate.actionId,
+            stateVersion: input.playerView.stateVersion,
+            sourceCardInstanceId: sourceCard.instanceId,
+            targetServerId: serverId,
+            installCredits: candidate.costProfile.creditCost,
+            conditionalRezCredits: rezCredits,
+          },
+        }
+      : {}),
     ...(centralPressure && centralPressure !== "none"
       ? { centralPressure }
       : {}),
     // A discretionary central investment does not continue a locked payment sequence.
-    immediateInstallSupport: !extraCentral,
+    immediateInstallSupport: !extraCentral && !independent,
     value: terminalCentralAdditionalLayer
       ? 18
       : layeredRemoteValue !== undefined
@@ -494,11 +517,13 @@ export function corpQualitativeIceStagingSignal(
         : sourceDefense.hasImmediateStop
           ? 11
           : 9,
-    evidenceCode: terminalCentralAdditionalLayer
-      ? `corp_terminal_central_additional_layer_staging:${serverId}:${candidate.actionId}:rez_gap_${rezFundingGap}`
-      : layeredParent
-        ? `corp_layered_remote_ice_staging:${layeredParent.kind}:${layeredParent.parentProjectId}:${serverId}:${candidate.actionId}:layers_${serverIce.length}:unrezzed_${unrezzedLayerCount}:rez_gap_${rezFundingGap}`
-        : `corp_qualitative_ice_staging:${serverId}:${candidate.actionId}:rez_gap_${rezFundingGap}`,
+    evidenceCode: independent
+      ? `corp_independent_ice_staging:${serverId}:${candidate.actionId}`
+      : terminalCentralAdditionalLayer
+        ? `corp_terminal_central_additional_layer_staging:${serverId}:${candidate.actionId}:rez_gap_${rezFundingGap}`
+        : layeredParent
+          ? `corp_layered_remote_ice_staging:${layeredParent.kind}:${layeredParent.parentProjectId}:${serverId}:${candidate.actionId}:layers_${serverIce.length}:unrezzed_${unrezzedLayerCount}:rez_gap_${rezFundingGap}`
+          : `corp_qualitative_ice_staging:${serverId}:${candidate.actionId}:rez_gap_${rezFundingGap}`,
   };
 }
 

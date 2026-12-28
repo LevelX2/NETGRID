@@ -132,6 +132,12 @@ export type CorpEconomyLiquidityDevelopmentSignal = CorpEconomySignalBase & {
 export type CorpEconomyDevelopmentSignal = CorpEconomySignalBase & {
   kind: "develop_campaign";
   deferVoluntaryCashout?: true;
+  comparisonInstall?: import("./independent-economy-install").CorpIndependentEconomyInstall;
+  deferredInvestment?: import("./credit-diversion-investment").CorpCreditDiversionSetup;
+  investmentAllocation?: import("./credit-diversion-investment").CorpCreditDiversionAllocation;
+  deferredStart?: NonNullable<
+    ReturnType<typeof import("./deferred-start-campaign").deferredStartCampaign>
+  >;
   sourceInstanceId: string;
   sourceDefinitionId: number;
   phase: "install" | "advance" | "rez" | "load";
@@ -158,6 +164,7 @@ export type CorpEconomyDevelopmentSignal = CorpEconomySignalBase & {
       | "hosted_start_reserve"
       | "hosted_credit_bank_cycle"
       | "hosted_credit_bank_investment"
+      | "credit_diversion_investment"
       | "counter_cashout_development"
       | "fixed_source_cashout"
       | "ice_sale_preparation";
@@ -385,5 +392,6 @@ export type CorpEconomyIncomeRepairSignal = CorpEconomySignalBase & {
 export type EconomyState = {
   kind: "economy";
   signal: CorpEconomyNeedSignal;
+  investmentGainContinuation?: import("./investment-gain-continuation").CorpInvestmentGainContinuation;
   liquidGainContinuation?: import("./liquid-gain-continuation").CorpLiquidGainContinuation;
 };

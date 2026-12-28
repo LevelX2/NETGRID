@@ -1,3 +1,4 @@
+import { creditDiversionInvestmentSignals } from "./credit-diversion-investment";
 import { automaticRunIncomeSignals } from "./automatic-run-income-choice";
 import { type AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -256,6 +257,12 @@ export function buildCorpEconomySignals({
         centralDefenseAllocation,
         campaignChecks,
         compareReserves,
+      ),
+      ...creditDiversionInvestmentSignals(
+        input,
+        candidates,
+        scoreProjects,
+        undisputedRequiredNeeds,
       ),
       ...corpHostedBankCycleDevelopment(input, candidates).filter(
         (signal) => !bankInvestments.has(signal.sourceInstanceId),

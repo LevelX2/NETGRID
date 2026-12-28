@@ -1,3 +1,6 @@
+import { independentEconomyInstall } from "../../corp/economy/independent-economy-install";
+import { independentCorpDraw } from "../../corp/hand-management/independent-draw";
+import { independentIceLayer } from "../../corp/defense/ice-layer-review";
 import type { DefenseInvestment } from "../../corp/defense/defense-plan-module";
 import { isChoiceSourceOf } from "@netgrid/shared";
 import { startOverloadAdvanceScoreSignals } from "../../corp/score/start-overload-advance";
@@ -1084,5 +1087,213 @@ function buildCorpDomain(
       ...corpResourceIntelligenceSignals(input),
       ...corpPunishHandDrawSignals(input, punishCampaigns),
     ],
+  };
+}
+
+// Comparison-only owner-issued frames. No disposition is removed by hand:
+// recompute complete domain claims and dispositions for every exact branch.
+export function independentCorpActionFrames(
+  context: PlanSchedulerContext,
+  strategy: CorpStrategyProbe,
+  already: ReadonlySet<string>,
+) {
+  const input = context.input,
+    base = context.domain as CorpPlanDomain;
+  if (
+    input.side !== "corp" ||
+    input.playerView.timingPoint !== "corp_action.main" ||
+    input.playerView.pendingChoice
+  )
+    return [];
+  type Owner =
+    | "corp.defend_servers"
+    | "corp.economy"
+    | "corp.hand_and_agenda_management";
+  const frames: {
+    variant: PlanSchedulerContext;
+    strategy: CorpStrategyProbe;
+    actionId: string;
+    alternativeSite: false;
+    scoreVariant: false;
+    ownerModuleId: Owner;
+  }[] = [];
+  const record = (
+    actionId: string,
+    owner: string,
+    status: "existing" | "bound_alternative" | "unknown",
+    reason: string,
+  ) =>
+    strategy.independentActions?.reviews.push({
+      actionId,
+      owner,
+      status,
+      reason,
+    });
+  function branch(
+    domain: CorpPlanDomain,
+    ownerModuleId: Owner,
+    actionId: string,
+  ) {
+    const actionDispositions = collectCorpActionDispositions(
+      input,
+      context.actionCandidates,
+      domain,
+      CORP_ACTION_DISPOSITION_CONTRIBUTOR_FACTS,
+    );
+    const handInventoryFacts = prepareCorpHandInventoryFacts(
+      input,
+      context.actionCandidates,
+    )(corpHandDomainRouteClaims(domain), actionDispositions);
+    const variant = {
+      ...context,
+      domain: { ...domain, handInventoryFacts },
+      actionDispositions,
+      transientSignals: corpTransientPlanSignals(input, domain),
+    };
+    record(actionId, ownerModuleId, "bound_alternative", "owner_current_route");
+    frames.push({
+      variant,
+      strategy: { ...strategy },
+      actionId,
+      alternativeSite: false,
+      scoreVariant: false,
+      ownerModuleId,
+    });
+  }
+  for (const action of input.legalActions) {
+    const id = action.actionId;
+    if (already.has(id)) {
+      record(id, "existing", "existing", "current_or_strategic_owner_route");
+      continue;
+    }
+    if (
+      base.scoreProjects.some((p) => p.feasible && p.actionIds?.includes(id))
+    ) {
+      record(id, "corp.score_agenda", "existing", "current_score_owner_route");
+      continue;
+    }
+    if (
+      base.ambushes.some((p) => p.actionIds.includes(id)) ||
+      base.punishCampaigns.some((p) => p.feasible && p.actionIds?.includes(id))
+    ) {
+      record(id, "existing", "existing", "current_tactical_owner_route");
+      continue;
+    }
+    if (action.type === "install_card" && action.payload?.placement === "ice") {
+      const review = {
+        action: id,
+        provider: "defense" as const,
+        stage: "owner" as const,
+        reason: "independent_staging",
+      };
+      const service = independentIceLayer(context, review);
+      if (service?.layer) {
+        branch(
+          {
+            ...base,
+            strategicDefenseId: service.defenseId,
+            defenseNeeds: [...base.defenseNeeds, service.layer],
+          },
+          "corp.defend_servers",
+          id,
+        );
+      } else record(id, "corp.defend_servers", "unknown", review.reason);
+    } else if (action.type === "draw_card") {
+      if (
+        base.handManagement.some(
+          (s) => s.actionIds.includes(id) && s.routeAllowed !== false,
+        )
+      ) {
+        record(
+          id,
+          "corp.hand_and_agenda_management",
+          "existing",
+          "current_owner_route",
+        );
+        continue;
+      }
+      const reviewed = independentCorpDraw(context, id);
+      if ("signal" in reviewed)
+        branch(
+          {
+            ...base,
+            handManagement: [...base.handManagement, reviewed.signal],
+          },
+          "corp.hand_and_agenda_management",
+          id,
+        );
+      else
+        record(
+          id,
+          "corp.hand_and_agenda_management",
+          "unknown",
+          reviewed.reason,
+        );
+    } else if (
+      action.type === "install_card" &&
+      action.payload?.placement === "root"
+    ) {
+      if (base.economyNeeds.some((s) => s.actionIds.includes(id))) {
+        record(id, "corp.economy", "existing", "current_owner_route");
+        continue;
+      }
+      const reviewed = independentEconomyInstall(context, id);
+      if ("signal" in reviewed)
+        branch(
+          { ...base, economyNeeds: [...base.economyNeeds, reviewed.signal] },
+          "corp.economy",
+          id,
+        );
+      else record(id, "corp.economy", "unknown", reviewed.reason);
+    } else {
+      const disposition = context.actionDispositions?.find(
+        (d) => d.actionId === id,
+      );
+      record(
+        id,
+        disposition?.ownerModuleId ?? "existing",
+        disposition ? "unknown" : "existing",
+        disposition?.evidenceCode ?? "normal_owner_or_turn_completion",
+      );
+    }
+  }
+  return frames;
+}
+
+/** A strictly supported own-stock draw opportunity is an ordinary H Hand
+ * proposal before scheduling, not a second choice after portfolio comparison. */
+export function withMaestroDrawOpportunity(context: PlanSchedulerContext) {
+  const d = context.domain as CorpPlanDomain;
+  const action = context.input.legalActions.find((a) => a.type === "draw_card");
+  if (
+    !action ||
+    d.handManagement.some(
+      (s) => s.actionIds.includes(action.actionId) && s.routeAllowed !== false,
+    )
+  )
+    return context;
+  const review = independentCorpDraw(context, action.actionId);
+  if (
+    !("signal" in review) ||
+    review.signal.phase !== "independent_draw" ||
+    !review.signal.independentDraw.preference
+  )
+    return context;
+  const domain = { ...d, handManagement: [...d.handManagement, review.signal] };
+  const actionDispositions = collectCorpActionDispositions(
+    context.input,
+    context.actionCandidates,
+    domain,
+    CORP_ACTION_DISPOSITION_CONTRIBUTOR_FACTS,
+  );
+  const handInventoryFacts = prepareCorpHandInventoryFacts(
+    context.input,
+    context.actionCandidates,
+  )(corpHandDomainRouteClaims(domain), actionDispositions);
+  return {
+    ...context,
+    domain: { ...domain, handInventoryFacts },
+    actionDispositions,
+    transientSignals: corpTransientPlanSignals(context.input, domain),
   };
 }

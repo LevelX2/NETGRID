@@ -26,6 +26,9 @@ export type CampaignCheck = {
   };
   shortfall?: CentralRezShortfall;
   payback?: CorpEconomyAssetPaybackRisk;
+  deferredStart?: NonNullable<
+    ReturnType<typeof import("./deferred-start-campaign").deferredStartCampaign>
+  >;
   reserveComparison?: CorpEconomyAssetPaybackRisk | null;
   siteGaps?: { project: string; required: number | null; available: number }[];
   beforeReplacement?: CorpEconomyAssetPaybackRisk | null;

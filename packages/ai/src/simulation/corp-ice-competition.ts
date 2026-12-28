@@ -1,7 +1,7 @@
 import type { CorpStrategyProbe } from "../plans/corp-strategy-probe";
 import type { CorpAgendaWindow } from "./corp-agenda-recorder";
 
-type Domain = Required<CorpStrategyProbe>;
+type Domain = Required<Omit<CorpStrategyProbe, "independentActions">> & Pick<CorpStrategyProbe, "independentActions">;
 type Route = Domain["defense"][number];
 type Head = Domain["search"]["heads"][number];
 

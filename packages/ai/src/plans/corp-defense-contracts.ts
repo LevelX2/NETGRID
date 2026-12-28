@@ -85,6 +85,14 @@ export type CorpHandArchiveDrawHorizonPreparation = Readonly<{
 
 export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
   kind: "generic";
+  independentIceComparison?: {
+    actionId: string;
+    stateVersion: number;
+    sourceCardInstanceId: string;
+    targetServerId: string;
+    installCredits: number;
+    conditionalRezCredits: number;
+  };
   phase:
     | "install_ice"
     | "install_defense_support"

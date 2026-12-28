@@ -8,10 +8,22 @@ import type {
 export type Hold = ReturnType<typeof priceHeldAgenda>["hold"] & {
   counted: boolean;
 };
+export type EconomicOpportunity = {
+  kind: "residual_credit" | "deferred_campaign" | "credit_diversion_setup";
+  status: "known" | "conditional" | "unpriced";
+  reason?: string;
+  netCreditAdvantage?: number;
+  lossIfTrashed?: number;
+  payoffTurns?: number;
+  runnerEffort?: ReturnType<
+    typeof import("../corp/economy/deferred-start-campaign").campaignTrashEffort
+  >;
+};
 export type Price = {
   index: number;
   components: Components & { fort?: number };
   total: number;
+  economicOpportunity?: EconomicOpportunity;
   attack: {
     maximum: number;
     exposure: number;
@@ -152,6 +164,53 @@ export function leadingPlanPrices<T extends Pick<Price, "total">>(
   return rows.filter((r) => best - r.total <= 1e-9);
 }
 
+// A known board-price tie is not proof of equal economic potential.
+// Compare conditional *incremental credits* only between free economic
+// choices, and only on a tied, no-worse immediate board. Do not mix the
+// estimate into agenda/attack/liquidity weights or count the Runner's cost
+// as Corp revenue. Unknown/cheap-trash opportunities retain their uncertainty.
+export function compareEconomicTie(tied: Price[], prior: Price) {
+  if (!tied.includes(prior) || !prior.economicOpportunity) return;
+  const safe = tied.filter(
+    (row) =>
+      row.economicOpportunity &&
+      row.attack.maximum <= prior.attack.maximum &&
+      row.attack.exposure <= prior.attack.exposure &&
+      !(row.attack.terminal && !prior.attack.terminal),
+  );
+  const positive = safe.filter(
+    (row) =>
+      row.economicOpportunity?.status === "conditional" &&
+      (row.economicOpportunity.netCreditAdvantage ?? 0) > 0,
+  );
+  if (!positive.length) {
+    // Avoid a priced setup loss in a readily payable trash scenario when
+    // a known residual credit leaves the measured position equally safe.
+    if (prior.economicOpportunity.runnerEffort?.route !== "readily_paid_trash")
+      return;
+    const credit = safe.filter(
+      (row) => row.economicOpportunity?.kind === "residual_credit",
+    );
+    return credit.length === 1
+      ? {
+          selected: credit[0]!.index,
+          reason: "known_credit_avoids_readily_paid_trash" as const,
+        }
+      : undefined;
+  }
+  const advantage = Math.max(
+    ...positive.map((row) => row.economicOpportunity!.netCreditAdvantage!),
+  );
+  const leaders = positive.filter(
+    (row) => row.economicOpportunity!.netCreditAdvantage === advantage,
+  );
+  if (leaders.length !== 1) return;
+  return {
+    selected: leaders[0]!.index,
+    reason: "conditional_net_credit_advantage_on_equal_board" as const,
+  };
+}
+
 // A switch requires one bound slot and a strict advantage over the incumbent.
 export function rankCorpPlans(
   rows: Price[],
@@ -159,6 +218,7 @@ export function rankCorpPlans(
   pointsNeeded?: number,
   centralOptions?: readonly CentralOption[],
   iceAt?: IceAt,
+  compareFreeEconomy = false,
 ): {
   reason: string;
   rows: Price[];
@@ -166,6 +226,7 @@ export function rankCorpPlans(
   risk?: ReturnType<typeof compareRisk>;
   tieBreak?: NonNullable<ReturnType<typeof centralTie>>;
   beyondVictory?: { pointsNeeded: number };
+  economicTie?: NonNullable<ReturnType<typeof compareEconomicTie>>;
 } {
   const prior = rows.find((row) => row.index === reference);
   if (
@@ -187,8 +248,21 @@ export function rankCorpPlans(
     tied.length > 1 && centralOptions && !tied.includes(prior)
       ? centralTie(tied, prior, centralOptions, iceAt)
       : undefined;
-  const leaders = tieBreak ? [tieBreak.selected] : tied.map((r) => r.index);
-  const order = { rows, leaders, ...(tieBreak ? { tieBreak } : {}) };
+  const economicTie =
+    compareFreeEconomy && tied.length > 1 && !tieBreak
+      ? compareEconomicTie(tied, prior)
+      : undefined;
+  const leaders = tieBreak
+    ? [tieBreak.selected]
+    : economicTie
+      ? [economicTie.selected]
+      : tied.map((r) => r.index);
+  const order = {
+    rows,
+    leaders,
+    ...(tieBreak ? { tieBreak } : {}),
+    ...(economicTie ? { economicTie } : {}),
+  };
   if (leaders.length !== 1) return { reason: "tie", ...order };
   const winner = tied.find((row) => row.index === leaders[0])!;
   if (winner === prior) return { reason: "reference", ...order };

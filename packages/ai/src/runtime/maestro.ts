@@ -1,3 +1,4 @@
+import type { CorpStrategyProbe } from "../plans/corp-strategy-probe";
 import type {
   CorpTurnForecast,
   CorpTurnOption,
@@ -108,7 +109,23 @@ export function maestroDecisionOptions(
     context.value.decisionId !== input.decisionId
   )
     throw Error("maestro:context_binding");
-  const corpAgendaProbe = { strategy: {} };
+  const strategy: CorpStrategyProbe = {
+    independentActions: {
+      legal: input.legalActions.map((action) => ({
+        actionId: action.actionId,
+        type: action.type,
+        source: action.source,
+        ...(typeof action.payload?.serverId === "string"
+          ? { target: action.payload.serverId }
+          : {}),
+        ...(typeof action.payload?.placement === "string"
+          ? { placement: action.payload.placement }
+          : {}),
+      })),
+      reviews: [],
+    },
+  };
+  const corpAgendaProbe = { strategy };
   if (input.playerView.own.clicks === 2) {
     const corpProtectionOrder = prepareIceDestinationTrial(
       input,
@@ -121,6 +138,7 @@ export function maestroDecisionOptions(
     corpAgendaProbe,
     corpStrategyRequest: {
       ...context.value,
+      independentActions: true,
       ...preparePlanCompetition(
         forecast,
         review(false, maestroPlanCompetition.developmentDiscount),

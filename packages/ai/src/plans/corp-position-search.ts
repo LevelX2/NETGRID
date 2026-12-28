@@ -106,6 +106,14 @@ type CompletedEnd = Pick<CorpPositionOutlook, "steps" | "after" | "income"> & {
   path: readonly VerifiedNext[];
 };
 const completed = new WeakMap<CorpPositionOutlook, CompletedEnd[]>();
+const firstAssessments = new WeakMap<
+  CorpPositionOutlook,
+  CorpPositionOutlook
+>();
+/** The first complete measured path is distinct from exhaustive search. */
+export function positionFirstAssessment(outlook: CorpPositionOutlook) {
+  return firstAssessments.get(outlook);
+}
 export type EndCollection = "funded" | "measured" | "competition";
 
 export function completedSiblings(
@@ -173,7 +181,8 @@ function followUps(n: Node, extra?: CorpTurnOption) {
   if (extra) targets.push({ source: extra.source, server: extra.server });
   return targets;
 }
-const limit = 24;
+export const corpPositionSearchLimit = 24;
+const limit = corpPositionSearchLimit;
 // Offline experiment only. Visit order never changes offer indexes or ranking.
 type SearchExperiment = Readonly<{
   mode: "breadth_first" | "first_end" | "agenda_first_end";
@@ -206,13 +215,15 @@ export function positionOutlooks(
   collection?: EndCollection,
   reviewProject = false,
   experiment?: SearchExperiment,
+  fairComparison = false,
 ) {
   const { input } = s;
   if (forecast.version !== input.playerView.stateVersion)
     throw Error("corp_position:stale");
   if (experiment?.mode === "agenda_first_end" && (!reviewProject || !planCheck))
     throw Error("corp_position:missing_experiment_review");
-  const firstEnd = experiment && experiment.mode !== "breadth_first";
+  const firstEnd =
+    fairComparison || (experiment && experiment.mode !== "breadth_first");
   const agendaFirst = experiment?.mode === "agenda_first_end";
   const standardKey = JSON.stringify([
     purposeCredits,
@@ -224,6 +235,7 @@ export function positionOutlooks(
     !!fundingPurposes,
     collection,
     reviewProject,
+    fairComparison,
     entries.map((x) => [x.binding.action, x.binding.candidate]),
   ]);
   const key = experiment
@@ -822,8 +834,21 @@ export function positionOutlooks(
     if (
       measurableEnd &&
       (stop === "game_over" || (stop === "turn_complete" && after.attack))
-    )
+    ) {
+      if (fairComparison && !measurableEnd.has(n.root)) {
+        const first = {
+          ...b,
+          steps,
+          after,
+          stop,
+          limited: false,
+          ...(income ? { income } : {}),
+        };
+        firstAssessments.set(b, first);
+        nextSteps.set(first, n.path);
+      }
       measurableEnd.add(n.root);
+    }
     const score =
       (stop === "game_over" || (stop === "turn_complete" && after.attack)
         ? 100000
@@ -921,16 +946,28 @@ export function positionOutlooks(
       }
     }
   }
-  function drain() {
-    while (budget > 0 && queues.some((q) => q.length)) {
-      for (const q of visitOrder) {
+  function drain(firstPass = false) {
+    while (budget > 0) {
+      const active = visitOrder.filter(
+        (q) => q.length && (!firstPass || !measurableEnd!.has(q[0]!.root)),
+      );
+      if (!active.length) break;
+      // Do not let an incomplete last round give a different root an extra
+      // visit merely because its input order changed.
+      if (fairComparison && active.length > budget) break;
+      for (const q of active) {
         if (!budget) break;
         const node = q.shift();
         if (node) visit(node);
       }
     }
   }
-  drain();
+  if (fairComparison) drain(true);
+  if (
+    !fairComparison ||
+    !queues.some((q) => q.length && !measurableEnd!.has(q[0]!.root))
+  )
+    drain();
   if (pendingProjects?.size) {
     for (const [option, node] of pendingProjects) queues[option]!.push(node);
     drain();

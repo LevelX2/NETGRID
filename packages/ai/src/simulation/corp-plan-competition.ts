@@ -12,6 +12,7 @@ import type {
 import {
   bestEndingSlots,
   positionContinuation,
+  positionFirstAssessment,
   type VerifiedNext,
   type PlanCheck,
   completedSiblings,
@@ -21,7 +22,13 @@ import { visibleInstalledRoot, type RootProjection } from "../visible-installed-
 import { protectedInTime } from "./corp-agenda-last-click";
 import { forecastScoreWindows } from "./corp-score-windows";
 import { scoringTurns, accessBound } from "./corp-score-schedule";
-import { rankCorpPlans, leadingPlanPrices, type Hold, type Price } from "./corp-plan-ranking";
+import {
+  rankCorpPlans,
+  leadingPlanPrices,
+  type Hold,
+  type Price,
+  type EconomicOpportunity,
+} from "./corp-plan-ranking";
 import { inspectIceSupply } from "./corp-ice-supply";
 import { unconfirmedHqCover } from "./corp-planned-hq-draw";
 import { earlyFortRefusal } from "./corp-early-fort";
@@ -356,46 +363,60 @@ export function compareFinalAgendaPlans(
 export function planPriceSlots(
   options: CorpStrategicInput["alternatives"],
   reference: number,
+  allowConditionalDrawReference = false,
 ) {
   const hidden: number[] = [];
   const slots: number[] = [];
   let limited = false;
   let conditional = false;
   let unpricedEffect = false;
-  options.forEach(({ outlook, forecast, hand, role, provider, punish }, index) => {
-    // These payoffs participate in the common search and receive their own
-    // forecast. A Corp-only end price cannot also value a change to the
-    // Runner's credits, hand or rig. Keep its slot without vetoing siblings.
-    const effect = punish?.route?.outcome;
-    if (
-      effect &&
-      (effect.creditsLost > 0 ||
-        effect.damage > 0 ||
-        effect.hardwareLost > 0 ||
-        effect.tags > 0 ||
-        outlook?.stop !== "turn_complete")
-    ) {
-      unpricedEffect = true;
-      return;
-    }
-    // A voluntary access has no unconditional end price. Preserve its binding
-    // and still compare the other, measured starts at their original indices.
-    if (role === "ambush" || provider === "ambush") {
-      conditional = true;
-      return;
-    }
-    if (outlook?.limited) limited = true;
-    if (
-      outlook?.stop === "information_boundary" &&
-      !outlook.steps.length &&
-      (forecast.steps[0]!.use === "draw_card" || hand?.search !== undefined)
-    )
-      hidden.push(index);
-    else slots.push(index);
-  });
+  options.forEach(
+    ({ outlook, forecast, hand, role, provider, punish, campaign }, index) => {
+      // The native first-action forecast accepts only the action ID, not our
+      // previous plan's investment target and future mandatory option. Keep the
+      // exact bound slot unpriced rather than using a default liquid forecast.
+      if (campaign?.investmentAllocation) {
+        hidden.push(index);
+        return;
+      }
+      // These payoffs participate in the common search and receive their own
+      // forecast. A Corp-only end price cannot also value a change to the
+      // Runner's credits, hand or rig. Keep its slot without vetoing siblings.
+      const effect = punish?.route?.outcome;
+      if (
+        effect &&
+        (effect.creditsLost > 0 ||
+          effect.damage > 0 ||
+          effect.hardwareLost > 0 ||
+          effect.tags > 0 ||
+          outlook?.stop !== "turn_complete")
+      ) {
+        unpricedEffect = true;
+        return;
+      }
+      // A voluntary access has no unconditional end price. Preserve its binding
+      // and still compare the other, measured starts at their original indices.
+      if (role === "ambush" || provider === "ambush") {
+        conditional = true;
+        return;
+      }
+      if (outlook?.limited) limited = true;
+      if (
+        outlook?.stop === "information_boundary" &&
+        !outlook.steps.length &&
+        (forecast.steps[0]!.use === "draw_card" || hand?.search !== undefined)
+      )
+        hidden.push(index);
+      else slots.push(index);
+    },
+  );
   const boundary = limited
     ? "limited"
-    : hidden.includes(reference)
+    : hidden.includes(reference) &&
+        !(
+          allowConditionalDrawReference &&
+          options[reference]?.hand?.drawOpportunity?.preference
+        )
       ? "open_reference"
       : slots.length >= 2
         ? null
@@ -405,6 +426,58 @@ export function planPriceSlots(
             ? "conditional_access"
             : "single_known";
   return { hidden, slots, boundary };
+}
+
+export function economicOpportunityForOffer(option: CorpStrategicInput["alternatives"][number]): EconomicOpportunity | undefined {
+  if (option.funding?.kind === "remaining_capacity")
+    return {
+      kind: "residual_credit",
+      status: "known",
+      netCreditAdvantage: 0,
+    };
+  const independent = option.campaign?.comparisonInstall;
+  const campaign =
+    option.campaign?.deferredStart ?? independent?.campaign;
+  const investment =
+    option.campaign?.deferredInvestment ?? independent?.investment;
+  if (campaign)
+    return {
+      kind: "deferred_campaign",
+      status: campaign.recommendable ? "conditional" : "unpriced",
+      reason: campaign.trashEffort.route,
+      netCreditAdvantage: campaign.conditionalNetCredits,
+      lossIfTrashed: campaign.ifTrashedAfterRezNet,
+      payoffTurns: campaign.fundingDelayTurns + campaign.requiredPayouts,
+      runnerEffort: campaign.trashEffort,
+    };
+  if (investment)
+    return {
+      kind: "credit_diversion_setup",
+      status:
+        investment.allocationRoute === "visible_protected"
+          ? "conditional"
+          : "unpriced",
+      reason: investment.allocationRoute,
+      netCreditAdvantage: investment.conditionalNetCredits,
+      lossIfTrashed: investment.ifTrashedAfterSetupNet,
+      payoffTurns: investment.latestConditionalPayoutTurn,
+      runnerEffort: investment.trashEffort,
+    };
+  if (independent)
+    return {
+      kind:
+        independent.income === "finite_automatic"
+          ? "deferred_campaign"
+          : "credit_diversion_setup",
+      status: "unpriced",
+      reason:
+        independent.funding.fundingDelayTurns === null
+          ? "current_funding_unresolved"
+          : "no_proved_conditional_payback_route",
+      ...(independent.trashEffort
+        ? { runnerEffort: independent.trashEffort }
+        : {}),
+    };
 }
 
 // Reuse the engine projections already visited by the bounded portfolio
@@ -461,7 +534,11 @@ export function preparePlanCompetition(
       reference: number,
       outlooks: CorpPositionOutlook[] | undefined,
       sourceFor: (entry: Entry) => CorpStrategySources,
-      { central, transfer }: { central: boolean; transfer: boolean },
+      {
+        central,
+        transfer,
+        independentActions,
+      }: { central: boolean; transfer: boolean; independentActions?: boolean },
     ) {
       const v = s.input.playerView;
       if (
@@ -478,12 +555,66 @@ export function preparePlanCompetition(
         return { receipt: { basis: "turn", ...open("restricted_credits") } };
       // An unknown first draw gets no synthetic price. It must not
       // veto the comparison of two known plans, or lose as incumbent.
+      const economicOpportunity = (index:number) => independentActions ? economicOpportunityForOffer(facts.alternatives[index]!) : undefined;
+      const estimates = independentActions
+        ? facts.alternatives.map((option, index) => ({
+            index,
+            economy: economicOpportunity(index),
+            draw: option.hand?.drawOpportunity?.mixedEstimate,
+            reason: option.campaign?.investmentAllocation
+              ? "exact_allocation_not_in_action_only_forecast"
+              : undefined,
+          }))
+        : undefined;
+      const searchCoverage = independentActions
+        ? outlooks.map((o, index) => ({
+            index,
+            visits: o.nodes,
+            stop: o.stop,
+            complete: !o.limited,
+            firstMeasured: !!positionFirstAssessment(o),
+          }))
+        : undefined;
+      const partial = !!independentActions && outlooks.some((o) => o.limited);
+      if (partial) {
+        const first = outlooks.map((o) => positionFirstAssessment(o) ?? o);
+        // Only a genuinely complete first measured endpoint can take part.
+        // An unknown first draw and exact unforecast allocation keep their
+        // slots unpriced. No extra quote or budget is purchased here.
+        outlooks = first;
+        facts = {
+          ...facts,
+          alternatives: facts.alternatives.map((o, i) => ({
+            ...o,
+            outlook: first[i]!,
+          })),
+        };
+      }
+      const searchEvidence = searchCoverage
+        ? {
+            searchCoverage,
+            estimates,
+            comparisonScope: partial
+              ? ("first_measured_paths" as const)
+              : ("completed_search" as const),
+          }
+        : {};
+      const comparisonOptions = partial ? {options:facts.alternatives} : {};
       const { hidden, slots, boundary } = planPriceSlots(
         facts.alternatives,
         reference,
+        independentActions,
       );
       if (boundary)
-        return { receipt: { basis: "turn", hidden, ...open(boundary) } };
+        return {
+          ...comparisonOptions,
+          receipt: {
+            basis: "turn",
+            hidden,
+            ...searchEvidence,
+            ...open(boundary),
+          },
+        };
       // Only the planner can attest that removing the agenda discharges
       // the sole generic HQ obligation. A site name alone cannot do so.
       if (transfer && (!earlyFort || !windows))
@@ -557,7 +688,15 @@ export function preparePlanCompetition(
             )
           : undefined;
       if (holding?.status === "open")
-        return { receipt: { basis: "turn", hidden, ...open(holding.reason) } };
+        return {
+          ...comparisonOptions,
+          receipt: {
+            basis: "turn",
+            hidden,
+            ...searchEvidence,
+            ...open(holding.reason),
+          },
+        };
       const priced = compareLinearEndings(
         facts.context.pointsToWin,
         offers,
@@ -569,7 +708,15 @@ export function preparePlanCompetition(
           : undefined,
       );
       if (!priced.rows)
-        return { receipt: { basis: "turn", hidden, ...open(priced.reason) } };
+        return {
+          ...comparisonOptions,
+          receipt: {
+            basis: "turn",
+            hidden,
+            ...searchEvidence,
+            ...open(priced.reason),
+          },
+        };
       const forts =
         earlyFort && windows
           ? offers.map(({ outlook }, k) =>
@@ -629,6 +776,7 @@ export function preparePlanCompetition(
             transferred.kind !== "none" &&
             accessBound(transferred) === 0;
         }
+        const economy = economicOpportunity(index);
         return {
           index,
           endings: [
@@ -649,6 +797,7 @@ export function preparePlanCompetition(
               : {}),
           })),
           total: scores[slot]!,
+          ...(economy ? { economicOpportunity: economy } : {}),
           components: fort ? { ...components, fort: fort.total } : components,
           ...(fort ? { fort } : {}),
           ...(move
@@ -701,6 +850,7 @@ export function preparePlanCompetition(
               currentLegalActionsById(s.input).get(
                 entries[index]!.binding.action,
               )?.source,
+            independentActions,
           );
       if (
         pricedReference &&
@@ -713,6 +863,7 @@ export function preparePlanCompetition(
         receipt: {
           basis: priced.origin ? "delta" : "turn",
           hidden,
+          ...searchEvidence,
           ...(priced.origin?.hold ? { originHold: priced.origin.hold } : {}),
           ...(priced.origin?.schedule
             ? { originSchedule: priced.origin.schedule }
