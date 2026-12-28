@@ -6,7 +6,7 @@ import {
   runnerUnfundedStealthConsumers,
 } from "../../runtime/runner-breaker-supply";
 import { mergedPublicHistory } from "../../public-event-history";
-import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
+import { currentLegalActionsById } from "../../actions/current-legal-action";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import type { RunnerHandDevelopmentEvaluation } from "../hand-development/hand-development-evaluation";
@@ -42,14 +42,13 @@ export function runnerRecurringEconomySignals(
   hasExactRunUrgency: (target: RunnerRunTargetEvaluation) => boolean,
   preparedRunOpportunities: readonly RunnerPreparedRunOpportunity[],
 ): RunnerRecurringEconomySignal[] {
+  const actions = currentLegalActionsById(input);
   for (const route of preparedRunOpportunities) {
     if (!route.ready) continue;
-    const action = input.legalActions.find(
-      (a) => a.actionId === route.actionId,
-    );
+    const action = actions.get(route.actionId);
     if (
       input.side !== "runner" ||
-      !actionMatchesCurrentDecision(input, action) ||
+      !action ||
       action.type !== "trigger_ability" ||
       (action.payload?.abilityId !== "pay_to_remove_run_lock" &&
         action.payload?.v1920RunnerRunLockAbility !==
@@ -145,31 +144,42 @@ export function runnerRecurringEconomySignals(
         },
       ];
     });
-  const installSignals = candidates.flatMap<RunnerRecurringEconomySignal>(
+  const installations = candidates.filter(
+    (candidate) => candidate.semanticActionType === "install.card",
+  );
+  const horizons = new Map<
+    number,
+    ReturnType<typeof runnerRecurringEconomyRunDecision>
+  >();
+  const installSignals = installations.flatMap<RunnerRecurringEconomySignal>(
     (candidate) => {
-      if (
-        candidate.semanticActionType !== "install.card" ||
-        !candidate.sourceDefinitionId ||
-        !hasNoRunRecurringEconomyCommitment(candidate.sourceDefinitionId)
-      )
+      if (!candidate.sourceCardInstanceId || !candidate.sourceDefinitionId)
         return [];
       const profile = runnerNoRunRecurringEconomyProfile(
         candidate.sourceDefinitionId,
       );
       if (!profile) return [];
-      const action = input.legalActions.find(
-        (legalAction) => legalAction.actionId === candidate.actionId,
-      );
-      if (!action) return [];
-      const runDecision = runnerRecurringEconomyRunDecision(
-        input,
-        runTargets,
-        profile.installCost,
-        profile.turnStartCredits,
-        0,
-        true,
-        preparedRunOpportunities,
-      );
+      const action = actions.get(candidate.actionId);
+      if (
+        !action ||
+        action.type !== "install_card" ||
+        action.source !== candidate.sourceCardInstanceId
+      )
+        return [];
+      // An unplayed copy has no realized income. Reuse its horizon only
+      // for identical economics in this decision.
+      const runDecision =
+        horizons.get(candidate.sourceDefinitionId) ??
+        runnerRecurringEconomyRunDecision(
+          input,
+          runTargets,
+          profile.installCost,
+          profile.turnStartCredits,
+          0,
+          true,
+          preparedRunOpportunities,
+        );
+      horizons.set(candidate.sourceDefinitionId, runDecision);
       const productiveSetupAlternative = input.legalActions.some(
         (action) =>
           action.actionId !== candidate.actionId &&
@@ -184,15 +194,13 @@ export function runnerRecurringEconomySignals(
         economy.recommendation === "build_economy" ||
         runDecision.bestVisibleRunPayoff <= 0;
       const setupWindow =
-        input.playerView.own.clicks >= 2 &&
+        input.playerView.own.clicks >= 1 &&
         firstPayoutJustifiesInvestment &&
         runDecision.decision === "wait" &&
         (productiveSetupAlternative || rebuildWindow);
       return [
         {
-          commitmentId:
-            candidate.sourceCardInstanceId ??
-            String(candidate.sourceCardId ?? candidate.sourceDefinitionId),
+          commitmentId: candidate.sourceCardInstanceId,
           definitionId: candidate.sourceDefinitionId,
           commitmentActive: false,
           phase: setupWindow ? ("install" as const) : ("hold" as const),
@@ -242,9 +250,9 @@ export function runnerRecurringEconomySignals(
     ? runnerUnfundedStealthConsumers(input)
     : [];
   const restrictedRunCreditInstallSignals =
-    candidates.flatMap<RunnerRecurringEconomySignal>((candidate) => {
+    installations.flatMap<RunnerRecurringEconomySignal>((candidate) => {
       if (
-        candidate.semanticActionType !== "install.card" ||
+        !candidate.sourceCardInstanceId ||
         !candidate.sourceDefinitionId ||
         hasNoRunRecurringEconomyCommitment(candidate.sourceDefinitionId)
       ) {
@@ -264,9 +272,7 @@ export function runnerRecurringEconomySignals(
       ) {
         return [];
       }
-      const action = input.legalActions.find(
-        (legalAction) => legalAction.actionId === candidate.actionId,
-      );
+      const action = actions.get(candidate.actionId);
       const handEvaluation = handDevelopment.find(
         (evaluation) =>
           evaluation.definitionId === candidate.sourceDefinitionId &&
@@ -275,6 +281,8 @@ export function runnerRecurringEconomySignals(
       );
       if (
         !action ||
+        action.type !== "install_card" ||
+        action.source !== candidate.sourceCardInstanceId ||
         !handEvaluation ||
         handEvaluation.installPreparation?.kind === "run_access" ||
         (opensRequiredPayment && handEvaluation.fundingNeed)
@@ -331,9 +339,7 @@ export function runnerRecurringEconomySignals(
       const installReady = investment.decision === "install" && handRouteReady;
       return [
         {
-          commitmentId:
-            candidate.sourceCardInstanceId ??
-            String(candidate.sourceCardId ?? candidate.sourceDefinitionId),
+          commitmentId: candidate.sourceCardInstanceId,
           definitionId: candidate.sourceDefinitionId,
           commitmentActive: false,
           phase: installReady ? ("install" as const) : ("hold" as const),

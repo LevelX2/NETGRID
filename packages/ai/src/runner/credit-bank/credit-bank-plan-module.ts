@@ -1,5 +1,4 @@
-import { semanticCandidatesByAction } from "../../actions/semantic-candidate-index";
-import { currentLegalActionsById } from "../../actions/current-legal-action";
+import { currentSourceCandidates } from "../../actions/current-source-candidates";
 import { runnerFundingProgressValue } from "../../plans/runner-funding-contracts";
 import { runnerCreditBankCoverageParentValue } from "./credit-bank-coverage-funding";
 import type {
@@ -164,7 +163,12 @@ function currentBankFundingParentValue(
 }
 
 function bankFunding(signal: RunnerCreditBankSignal) {
-  return signal.defenseFunding ?? signal.runFunding ?? signal.coverageFunding ?? signal.liquidityFunding;
+  return (
+    signal.defenseFunding ??
+    signal.runFunding ??
+    signal.coverageFunding ??
+    signal.liquidityFunding
+  );
 }
 
 function bankCandidates(
@@ -173,28 +177,27 @@ function bankCandidates(
 ): PlanMaterialization["candidates"] {
   const { input, actionCandidates } = context;
   if (signal.phase === "hold" || input.side !== "runner") return [];
-  const actions = currentLegalActionsById(input);
-  const candidates = semanticCandidatesByAction(input, actionCandidates);
   const funding = bankFunding(signal);
-  const stepValue = !funding ? 0
+  const stepValue = !funding
+    ? 0
     : signal.liquidityFunding && funding === signal.liquidityFunding
-      ? runnerFundingProgressValue(signal.liquidityFunding.need.gap, signal.estimatedPayout)
+      ? runnerFundingProgressValue(
+          signal.liquidityFunding.need.gap,
+          signal.estimatedPayout,
+        )
       : signal.estimatedPayout;
-  return [...new Set(signal.actionIds)].flatMap((id) => {
-    const action = actions.get(id);
-    if (!action || action.source !== signal.bankId) return [];
-    return (candidates.get(id) ?? []).flatMap((candidate) => {
-      if (
-        candidate.actorSide !== "runner" ||
-        candidate.stateVersion !== input.playerView.stateVersion ||
-        candidate.sourceCardInstanceId !== signal.bankId ||
-        candidate.actionType !== action.type
-      ) return [];
-      const matchesPhase = signal.phase === "install"
-        ? action.type === "install_card" && candidate.semanticActionType === "install.card"
+  return currentSourceCandidates(
+    input,
+    actionCandidates,
+    signal.actionIds,
+    signal.bankId,
+  )
+    .filter((candidate) =>
+      signal.phase === "install"
+        ? candidate.actionType === "install_card" &&
+          candidate.semanticActionType === "install.card"
         : candidate.planOwnerBinding?.owner === "runner.credit_bank" &&
-          candidate.planOwnerBinding.route === signal.phase;
-      return matchesPhase ? [{ candidate, stepValue }] : [];
-    });
-  });
+          candidate.planOwnerBinding.route === signal.phase,
+    )
+    .map((candidate) => ({ candidate, stepValue }));
 }

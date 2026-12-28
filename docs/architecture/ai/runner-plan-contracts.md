@@ -7702,6 +7702,12 @@ und die aktuelle Installationsprüfung bleiben maßgeblich. Den Nachweis
 eines sofortigen bezahlbaren Zugriffs führt weiterhin die Handentwicklung
 mit der nativen Installationsquote.
 
+Eine Quelle mit automatischer Auszahlung zu Zugbeginn darf auch mit dem
+letzten Klick zur Wahl stehen. Die erste Auszahlung muss die Kosten
+übersteigen und der aktuelle Runhorizont muss das Warten zulassen.
+Ein dringender Run hat weiterhin Vorrang. Der Planer vergleicht eine
+zulässige Installation mit den anderen ausführbaren Wegen.
+
 Der Installationskopf bindet dieselbe aktuelle Karteninstanz, Definition und
 Engine-StateVersion. Installations- und Auszahlungshistorie teilen den
 vorhandenen zusammengeführten Faktenframe.

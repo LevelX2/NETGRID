@@ -1,3 +1,4 @@
+import { chooseAiAction } from "../../index";
 import { expect, it } from "vitest";
 import { buildRunnerEconomyPosture } from "../../runner-run-target-evaluation";
 import { buildRunnerStrategicIntentProfile } from "../../runner-strategic-intent";
@@ -40,7 +41,9 @@ it("materializes and applies the exact bound native recurring installation", () 
     createRunnerRecurringEconomyModule(),
     runnerAuditContext(f, { recurringEconomy: [signal] }),
   );
+  expect(r.materialized.step.target?.id).toBe(source.sourceCardInstanceId);
   expect(r.materialized.candidates).toHaveLength(1);
+  expect(r.assessment.withinClassValue).toBe(signal.value);
   expect(r.materialized.candidates[0]!.candidate.actionId).toBe(
     source.actionId,
   );
@@ -51,7 +54,7 @@ it("materializes and applies the exact bound native recurring installation", () 
   expect(applied.runner.rig.resources).toContain(source.sourceCardInstanceId);
 });
 
-it.each(["source", "version"])(
+it.each(["source", "version", "native source", "semantic version", "type"])(
   "does not reuse a recurring installation with a drifted %s",
   (fault) => {
     const f = nativeRunnerAuditFrame();
@@ -84,6 +87,9 @@ it.each(["source", "version"])(
         decision: "install" as const,
       },
     };
+    if (fault === "native source") action.source = "other-instance";
+    if (fault === "semantic version") source.stateVersion--;
+    if (fault === "type") source.actionType = "draw_card";
     if (fault === "source") signal.commitmentId = "foreign-source";
     if (fault === "version") action.expiresAtStateVersion--;
     const r = auditMaterialization(
@@ -94,3 +100,27 @@ it.each(["source", "version"])(
     expect(r.materialized.candidates).toHaveLength(0);
   },
 );
+
+it("offers the first payout on the last click beside live competitors", () => {
+  const { state } = nativeRunnerAuditFrame();
+  state.runner.clicks = 1;
+  const { input } = nativeRunnerAuditFrame(state);
+  const action = input.legalActions.find(
+    (a) =>
+      a.type === "install_card" &&
+      state.cardInstances[a.source]?.definitionId === 396,
+  )!;
+  const planner =
+    chooseAiAction(input).decisionDebug!.planFirstDecision!.turnPlanning!;
+  expect(planner.heads).toContainEqual(
+    expect.objectContaining({
+      actionId: action.actionId,
+      moduleId: "runner.recurring_economy",
+    }),
+  );
+  expect(
+    planner.consideredLines!.some(
+      (line) => line.firstActionId === action.actionId,
+    ),
+  ).toBe(true);
+});
