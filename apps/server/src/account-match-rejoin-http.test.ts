@@ -138,7 +138,7 @@ describe("account-bound active-match rejoin HTTP API", () => {
         post(`account/matches/${matchId}/rejoin`, player, {});
       const waiting = await active(host);
       expect(waiting).toMatchObject({
-        matches: [{ matchId, status: "pending", isPublic: false }],
+        matches: [{ matchId, status: "pending", isPublic: false, waitingForJoiner: true }],
       });
       expect(JSON.stringify(waiting)).not.toMatch(
         /token|deck|session|seed|joinUrl|chatMessages/i,
@@ -171,6 +171,8 @@ describe("account-bound active-match rejoin HTTP API", () => {
         sessionToken: restoredHost.sessionToken,
       };
       const firstSeat = await join(first);
+      expect((await active(host)).matches[0]).not.toHaveProperty("waitingForJoiner");
+      expect((await active(first)).matches[0]).not.toHaveProperty("waitingForJoiner");
       expect((await leave(host, hostSeat)).status).toBe(409);
       expect(await accountStatistics.bindingsForMatch(matchId)).toHaveLength(2);
       expect((await leave(first, firstSeat)).status).toBe(200);
@@ -182,6 +184,9 @@ describe("account-bound active-match rejoin HTTP API", () => {
       ).toEqual({ player_a: "account" });
 
       expect(await active(first)).toMatchObject({ matches: [] });
+      expect(await active(host)).toMatchObject({
+        matches: [{ matchId, status: "pending", waitingForJoiner: true }],
+      });
       const originalSeat = await join(next);
       expect((await resume(first)).status).toBe(404);
       expect(await active(next)).toMatchObject({

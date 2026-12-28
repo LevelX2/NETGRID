@@ -1407,8 +1407,7 @@
         "unknown": "Abgeschlossen"
       },
       "overview": "Laufende Spiele und Ergebnisse",
-      "latest": "Letztes Spiel fortsetzen",
-      "latestLobby": "Letzte Lobby",
+      "waitingLobby": "Deine Lobby wartet auf einen Mitspieler.",
       "running": "Lobbys und laufende Spiele",
       "interrupted": "Unterbrochen",
       "resumeUntil": "Fortsetzbar bis {date}",
@@ -1416,7 +1415,6 @@
       "waitingForPlayer": "Wartet auf Mitspieler",
       "openLobby": "Zur Lobby",
       "openingLobby": "Lobby wird geöffnet …",
-      "allMine": "Alle meine Spiele",
       "corpBot": "Korp-Bot",
       "runnerBot": "Runner-Bot",
       "computerA": "Computer A",

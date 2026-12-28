@@ -3483,7 +3483,7 @@ function GamePage({
     onCloseStandardDeckPreview: closeStandardDeckTablePreview,
     onStandardDeckPreviewCopied: finishStandardDeckTablePreviewCopy,
   } satisfies Omit<ComponentProps<typeof DeckEditorPanel>, "onUseForMatch">;
-  const continueGames = (latest: boolean) =>
+  const continueGames = (waitingLobbyOnly: boolean) =>
     accountSession.account && !practice ? (
       <>
         <ContinueGames
@@ -3509,9 +3509,9 @@ function GamePage({
             }
             void rejoinAccountGame(entry);
           }}
-          onAll={latest ? () => setEntryTab("recent") : undefined}
+          waitingLobbyOnly={waitingLobbyOnly}
         />
-        {!latest ? (
+        {!waitingLobbyOnly ? (
           <SealedAccountPreparations
             key={workspaceScope ?? "guest"}
             accountId={accountId}
@@ -3743,7 +3743,7 @@ function GamePage({
               mode={mode}
               recoverySelected={recoveryTabSelected}
               selectStartTab={selectStartTab}
-              latest={continueGames(true)}
+              waitingLobby={continueGames(true)}
               hasRecentSession={Boolean(
                 recentSession &&
                 (!accountSession.account || canResumeRecentSession) &&
