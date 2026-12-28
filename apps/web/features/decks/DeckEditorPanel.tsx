@@ -14,7 +14,10 @@ import {
 } from "@netgrid/decks";
 import { useDeckFormatReports } from "./use-deck-format-reports";
 import { DeckFormatBadges } from "./DeckFormatBadges";
-import { DeckFormatReview } from "./DeckFormatReview";
+import {
+  DeckFormatReview,
+  type DeckFormatReviewProps,
+} from "./DeckFormatReview";
 import {
   DECK_LIBRARY_SORT_MODES,
   deckLibraryComparator,
@@ -327,7 +330,6 @@ export function DeckEditorPanel({
     DECK_TABLE_LIBRARY_OVERLAP_DEFAULT,
   );
   const [tableViewSettingsLoaded, setTableViewSettingsLoaded] = useState(false);
-  const [tableControlsOpen, setTableControlsOpen] = useState(false);
 
   const [tableSelectionMode, setTableSelectionMode] = useState(false);
   const [selectedTableCardKeys, setSelectedTableCardKeys] = useState<string[]>(
@@ -1541,6 +1543,41 @@ export function DeckEditorPanel({
         onChange={(iconId) => onUpdateDeck({ ...selectedDeck, iconId })}
       />
     ) : null;
+  const format: DeckFormatReviewProps | null =
+    selectedDeck && !sealedContext
+      ? {
+          preferred: selectedDeck.formatProfileId,
+          ...(selectedFormatReports ? { reports: selectedFormatReports } : {}),
+          ...(formatComparison.error ? { error: formatComparison.error } : {}),
+          ...(!standardPreviewActive
+            ? {
+                onPreferred: (id) =>
+                  onUpdateDeck({
+                    ...selectedDeck,
+                    ...classicDeckPreference(id),
+                  }),
+              }
+            : {}),
+        }
+      : null;
+  const deckAnalysis =
+    selectedDeck && !sealedContext ? (
+      <>
+        {standardPreviewActive && standardDeckPreview ? (
+          <DeckPerformanceButton
+            standard
+            id={standardDeckPreview.standardDeckId}
+            key={standardDeckPreview.standardDeckId}
+          />
+        ) : (
+          <DeckPerformanceButton
+            id={selectedDeck.deckId}
+            key={selectedDeck.deckId}
+          />
+        )}
+        <DeckStrategyProfilePanel deck={selectedDeck} cardCount={totalCards} />
+      </>
+    ) : null;
   const deckManagementPanel = (
     <section className={`deckPickerPanel ${deckPickerOpen ? "" : "collapsed"}`}>
       <div className="deckPickerHeader">
@@ -1928,48 +1965,6 @@ export function DeckEditorPanel({
         <div className="deckEditor">
           {selectedDeck ? (
             <>
-              {standardPreviewActive && standardDeckPreview ? (
-                <div className="deckStandardPreviewNotice" role="status">
-                  <div>
-                    <strong>
-                      <DeckIcon
-                        id={deckIconFor(standardDeckPreview.standardDeckId)}
-                      />{" "}
-                      {t("standardPreviewTitle")}
-                    </strong>
-                    <span>
-                      {onCopyStandard
-                        ? t("standardPreviewDescription")
-                        : t("standardPreviewAccountRequired")}
-                    </span>
-                  </div>
-                  <div className="deckStandardPreviewActions">
-                    <DeckPerformanceButton
-                      standard
-                      id={standardDeckPreview.standardDeckId}
-                      key={standardDeckPreview.standardDeckId}
-                    />
-                    {onCopyStandard ? (
-                      <button
-                        className="button primary"
-                        type="button"
-                        disabled={!libraryReady || standardCopyBusy}
-                        onClick={copyStandardPreviewAsOwnDeck}
-                      >
-                        <CopyPlus size={15} />
-                        {tableT("copyAsOwn")}
-                      </button>
-                    ) : null}
-                    <button
-                      className="button"
-                      type="button"
-                      onClick={() => onCloseStandardDeckPreview?.()}
-                    >
-                      {tableT("backToMatchStart")}
-                    </button>
-                  </div>
-                </div>
-              ) : null}
               <div
                 className={`deckBuilderGrid ${deckEditorMode === "table" ? "deckBuilderGridTableMode" : ""} ${standardPreviewActive ? "deckBuilderGridStandardPreview" : ""}`}
                 style={deckEditorMode === "table" ? deckTableStyle : undefined}
@@ -2364,40 +2359,12 @@ export function DeckEditorPanel({
                       ) : null}
                     </section>
                   )}
-                  {!sealedContext ? (
-                    <DeckFormatReview
-                      {...(selectedFormatReports
-                        ? { reports: selectedFormatReports }
-                        : {})}
-                      preferred={selectedDeck.formatProfileId}
-                      {...(formatComparison.error
-                        ? { error: formatComparison.error }
-                        : {})}
-                      {...(!standardPreviewActive
-                        ? {
-                            onPreferred: (
-                              id: import("@netgrid/shared").RulesFormatId,
-                            ) =>
-                              onUpdateDeck({
-                                ...selectedDeck,
-                                ...classicDeckPreference(id),
-                              }),
-                          }
-                        : {})}
-                    />
-                  ) : null}
-                  {!standardPreviewActive && !sealedContext ? (
-                    <DeckPerformanceButton
-                      id={selectedDeck.deckId}
-                      key={selectedDeck.deckId}
-                    />
-                  ) : null}
-                  {!sealedContext ? (
-                    <DeckStrategyProfilePanel
-                      deck={selectedDeck}
-                      cardCount={totalCards}
-                    />
-                  ) : null}
+                  {deckEditorMode === "list" && (
+                    <>
+                      {format && <DeckFormatReview {...format} />}
+                      {deckAnalysis}
+                    </>
+                  )}
                   {deckEditorMode === "table" && tableLayout ? (
                     <DeckTableBoard
                       readOnly={Boolean(sealedContext?.readOnly)}
@@ -2405,15 +2372,51 @@ export function DeckEditorPanel({
                       poolOrigins={sealedContext?.origins}
                       copyFillTarget={copyFillTarget}
                       layout={tableLayout}
-                      deckIconPicker={deckIconPicker}
-                      deckSets={deckSets}
+                      key={selectedDeck.deckId}
+                      standardPreview={standardPreviewActive}
+                      format={format}
+                      deckIconPicker={
+                        standardPreviewActive && standardDeckPreview ? (
+                          <DeckIcon
+                            id={deckIconFor(standardDeckPreview.standardDeckId)}
+                          />
+                        ) : (
+                          deckIconPicker
+                        )
+                      }
+                      deckMenu={
+                        <>
+                          {standardPreviewActive && (
+                            <>
+                              <strong>{t("standardPreviewTitle")}</strong>
+                              <span className="meta">
+                                {onCopyStandard
+                                  ? t("standardPreviewDescription")
+                                  : t("standardPreviewAccountRequired")}
+                              </span>
+                              {onCopyStandard && (
+                                <button
+                                  className="button primary"
+                                  type="button"
+                                  disabled={!libraryReady || standardCopyBusy}
+                                  onClick={copyStandardPreviewAsOwnDeck}
+                                >
+                                  <CopyPlus size={15} />
+                                  {tableT("copyAsOwn")}
+                                </button>
+                              )}
+                            </>
+                          )}
+                          {deckSets}
+                          {deckAnalysis}
+                        </>
+                      }
                       deckName={previewName ?? selectedDeck.name}
                       deckSide={selectedDeck.side}
                       cardLookup={cardLookup}
                       cardDetailsById={cardDetailsById}
                       activeMenuKey={tableCardMenuKey}
                       cardWidth={tableCardWidth}
-                      controlsOpen={tableControlsOpen}
                       numericDetailsReady={deckTableNumericDetailsReady}
                       overlapPercent={tableOverlapPercent}
                       dirty={selectedDeckDirty}
@@ -2443,9 +2446,6 @@ export function DeckEditorPanel({
                       onSave={onSave}
                       onSelectPile={toggleTablePileSelection}
                       onSetCardWidth={updateTableCardWidthSetting}
-                      onToggleControls={() =>
-                        setTableControlsOpen((current) => !current)
-                      }
                       onSetOverlapPercent={updateTableOverlapSetting}
                       onSetPileCount={setTablePileCount}
                       onShowPileNames={setTablePileNamesVisible}

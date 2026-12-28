@@ -5,17 +5,19 @@ import { useTranslations } from "use-intl/react";
 import { DeckFormatBadges } from "./DeckFormatBadges";
 import { useDeckValidationIssues } from "./useDeckValidationIssues";
 
+export type DeckFormatReviewProps = {
+  reports?: DeckFormatReport[];
+  preferred: string;
+  onPreferred?(id: RulesFormatId): void;
+  error?: string;
+};
+
 export function DeckFormatReview({
   reports,
   preferred,
   onPreferred,
   error,
-}: {
-  reports?: DeckFormatReport[];
-  preferred: string;
-  onPreferred?(id: RulesFormatId): void;
-  error?: string;
-}) {
+}: DeckFormatReviewProps) {
   const t = useTranslations("Decks.formats");
   const validationIssues = useDeckValidationIssues();
   return (

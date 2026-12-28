@@ -218,44 +218,9 @@
   opacity: 0.5;
 }
 
-.deckStandardPreviewNotice {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 10px;
-  padding: 10px 12px;
-  border: 1px solid color-mix(in srgb, var(--focus), transparent 58%);
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--focus), transparent 90%);
-}
-
-.deckStandardPreviewNotice > div:first-child {
-  display: grid;
-  gap: 3px;
-}
-
-.deckStandardPreviewNotice span {
-  color: var(--muted);
-}
-
-.deckStandardPreviewActions {
-  display: flex;
-  flex: 0 0 auto;
-  gap: 8px;
-}
-
-.deckBuilderGridStandardPreview .deckTableSaveButton,
-.deckBuilderGridStandardPreview .deckTableSaveState,
 .deckBuilderGridStandardPreview .deckTableCardMenu,
-.deckBuilderGridStandardPreview .deckTablePileInsertButton,
-.deckBuilderGridStandardPreview .deckTableBoardTools > button:last-child {
+.deckBuilderGridStandardPreview .deckTablePileInsertButton {
   display: none;
-}
-
-.deckTableSaveState.preview {
-  border-color: color-mix(in srgb, var(--focus), transparent 48%);
-  color: var(--focus);
 }
 
 .deckBuilderGridTableMode .deckListColumn {
@@ -1187,6 +1152,7 @@
 
 .deckTableBoardPanel {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
   align-content: start;
   min-width: 0;
@@ -1197,27 +1163,233 @@
   background: var(--section-bg);
 }
 
-.deckTableBoardHeader {
-  align-items: center;
+.deckTableToolbar {
+  container: table-toolbar / inline-size;
+  position: relative;
+  margin: -10px -10px 0;
+  min-width: 0;
+  z-index: 3;
 }
 
-.workspaceSurface .deckBuilderPanelHeader.deckTableBoardHeader > div:first-child {
+.workspaceSurface .deckBuilderPanelHeader.deckTableBoardHeader {
+  height: 44px;
+  margin: 0;
+  padding: 5px 9px;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  gap: 7px;
+  white-space: nowrap;
+  --deck-icon-size: 28px;
+}
+
+.deckTableBoardTools,
+.deckTableFormatStatus,
+.deckTableSaveState {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 5px 12px;
-  flex-basis: 16rem;
-}
-
-.deckTableBoardHeader > div:first-child :is(.deckAgendaStatus, .deckSetSummary, .meta) {
-  margin-block: 0;
+  gap: 5px;
+  flex: none;
 }
 
 .deckTableBoardTools {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
+  margin-left: auto;
+}
+
+.deckTableBoardHeader .button:not(dialog *) {
+  height: 32px;
+  min-height: 32px;
+  font-size: 14px;
+  line-height: 1;
+  gap: 6px;
+  padding: 0 7px;
+  flex: none;
+}
+
+.deckTableBoardHeader .button:not(.primary, dialog *) {
+  background: transparent;
+  border-color: transparent;
+  color: var(--text);
+}
+
+.deckTableBoardHeader .button:not(.primary, dialog *):is(:hover, [aria-expanded="true"], [aria-pressed="true"]) {
+  background: var(--button-hover-bg);
+  border-color: var(--line);
+}
+
+.deckTableBoardHeader .button.deckTableSelectionButton[aria-pressed="true"] {
+  color: var(--focus);
+  border-color: var(--focus);
+}
+
+.deckTableBoardHeader .button.deckIconTrigger {
+  --deck-icon-size: 28px;
+  padding: 0;
+}
+
+.deckTableBoardHeader .deckIconTrigger > svg,
+.workspaceSurface .deckBuilderPanelHeader.deckTableBoardHeader h3::before,
+.deckTableCompactCount {
+  display: none;
+}
+
+.deckTableBoardHeader h3 {
+  min-width: 0;
+}
+
+.deckTableBoardHeader .button.deckTableDeckButton {
+  min-width: 0;
+  flex: 0 1 auto;
+  font-size: 16px;
+  font-weight: 700;
+  padding-inline: 3px;
+}
+
+.deckTableDeckButton span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.deckTableDeckButton svg {
+  flex: none;
+  color: var(--muted);
+}
+
+.deckTableSummary {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.deckTableBoardHeader .deckAgendaStatus {
+  margin: 0;
+  flex: none;
+}
+
+.deckTableFormatStatus b {
+  color: var(--runner);
+}
+
+.deckTableFormatStatus svg {
+  color: #ffbe81;
+}
+
+.deckTableFormatStatus[data-status="pending"] svg {
+  color: var(--muted);
+}
+
+.deckTableFormatStatus[data-status="valid"] svg,
+.deckTableSaveState {
+  color: #94e9ac;
+}
+
+.deckTableSaveState {
+  border-left: 1px solid var(--line);
+  padding: 3px 6px 3px 14px;
+}
+
+.deckTableAccessible {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.deckTablePopup {
+  position: absolute;
+  inset: calc(100% + 4px) 2px auto auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: min(440px, 100% - 4px);
+  max-height: min(65dvh, max(180px, 100dvh - 270px));
+  overflow: auto;
+  overscroll-behavior: contain;
   gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--section-bg);
+  box-shadow: 0 10px 32px #0006;
+  overflow-wrap: anywhere;
+}
+
+.deckTablePopup[data-panel="deck"] {
+  inset-inline: 2px auto;
+  padding: 14px;
+  width: min(360px, 100% - 4px);
+}
+
+.deckTablePopup:has(.deckStrategyPanel [aria-expanded="true"]) {
+  width: min(920px, 100% - 4px);
+}
+
+.deckTablePopup :is(.meta, .deckAgendaStatus) {
+  margin: 0;
+}
+
+.deckTablePopup .deckPerformanceButton {
+  justify-self: start;
+}
+
+.deckTablePopup .deckFormatBadges.detailed {
+  display: grid;
+}
+
+.deckTablePopup .deckFormatBadge {
+  justify-content: flex-start;
+}
+
+.deckTablePopup .deckFormatBadge > span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px;
+  flex: 1;
+}
+
+@container table-toolbar (width < 1190px) {
+  .deckTableFormatName,
+  .deckTableBoardHeader .deckAgendaStatus strong {
+    display: none;
+  }
+}
+
+@container table-toolbar (width < 990px) {
+  .deckTableBoardHeader .deckTableLabel {
+    display: none;
+  }
+
+  .deckTableCompactCount {
+    display: inline;
+  }
+}
+
+@container table-toolbar (width < 760px) {
+  .deckTableSummary,
+  .deckTableBoardHeader .deckAgendaStatus {
+    display: none;
+  }
+}
+
+@container table-toolbar (width < 540px) {
+  .workspaceSurface .deckBuilderPanelHeader.deckTableBoardHeader {
+    padding-inline: 3px;
+    gap: 2px;
+  }
+
+  .deckTableBoardHeader .button:not(dialog *),
+  .deckTableSaveState {
+    padding-inline: 4px;
+    gap: 3px;
+  }
+
+  .deckTableBoardTools {
+    gap: 1px;
+  }
+
+  .deckTableBoardHeader .button.deckTableDeckButton {
+    font-size: 14px;
+  }
 }
 
 .deckTableControls {
@@ -1279,58 +1451,6 @@
   font-size: 11px;
 }
 
-.deckTableViewButton.active {
-  border-color: var(--focus);
-  color: var(--text);
-}
-
-.deckTableSelectionButton.active {
-  border-color: var(--runner);
-  color: var(--text);
-  background: color-mix(in srgb, var(--runner), transparent 78%);
-}
-
-.deckTableSelectionCount {
-  min-height: 36px;
-  display: inline-flex;
-  align-items: center;
-  padding: 0 9px;
-  border: 1px solid var(--line);
-  border-radius: 7px;
-  color: var(--text);
-  background: var(--field-bg);
-  font-size: 12px;
-  font-weight: 800;
-}
-
-.deckTableSelectionClear {
-  color: var(--muted);
-}
-
-.deckTableSaveState {
-  min-height: 36px;
-  display: inline-flex;
-  align-items: center;
-  padding: 0 9px;
-  border: 1px solid var(--line);
-  border-radius: 7px;
-  color: var(--muted);
-  background: var(--field-bg);
-  font-size: 12px;
-  font-weight: 800;
-}
-
-.deckTableSaveState.dirty {
-  border-color: color-mix(in srgb, var(--danger), var(--line) 45%);
-  color: var(--danger);
-  background: color-mix(in srgb, var(--danger), transparent 88%);
-}
-
-.deckTableSaveState.ok {
-  border-color: color-mix(in srgb, var(--ok), var(--line) 55%);
-  color: var(--ok);
-}
-
 .deckTableLibraryControls {
   display: flex;
   flex-wrap: wrap;
@@ -1373,6 +1493,8 @@
 }
 
 .deckTableGrid {
+  /* Keep overlapping cards and their hover layer below open toolbar panels. */
+  isolation: isolate;
   display: grid;
   grid-template-columns: repeat(
     auto-fit,

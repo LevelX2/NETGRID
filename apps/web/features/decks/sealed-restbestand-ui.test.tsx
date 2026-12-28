@@ -276,14 +276,13 @@ describe("S7 own Sealed library remaining count", () => {
         <DeckTableBoard
           copyFillTarget={null}
           layout={fixture(quantity).tableLayout!}
-          deckSets={null}
+          deckMenu={null}
           deckName="Current draft"
           deckSide="corp"
           cardLookup={new Map([[wall.catalogCardId, wall]])}
           cardDetailsById={{ [wall.catalogCardId]: wall }}
           activeMenuKey={`pile-0:${wall.catalogCardId}:0`}
           cardWidth={94}
-          controlsOpen={false}
           numericDetailsReady
           overlapPercent={64}
           dirty={false}
@@ -309,7 +308,6 @@ describe("S7 own Sealed library remaining count", () => {
           onSetCardWidth={noop}
           onSetOverlapPercent={noop}
           onSetPileCount={noop}
-          onToggleControls={noop}
           onShowPileNames={noop}
           onSetPileSortMode={noop}
           onToggleSelectionMode={noop}
