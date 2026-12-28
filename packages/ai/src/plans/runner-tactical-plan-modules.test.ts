@@ -1528,6 +1528,33 @@ describe("Runner tactical plan modules", () => {
       ({ candidate }) => candidate.actionId === decline.actionId,
     )!.stepValue;
     expect(trashValue).toBeGreaterThan(declineValue);
+
+    // Neither a rejected offer nor an obsolete candidate fulfils the parent's commitment.
+    const signal = (runnerContext.domain as RunnerTacticalPlanDomain)
+      .runWindows[0]!;
+    for (const stale of [false, true]) {
+      const blocked = context(
+        [decline, stale ? { ...trash, stateVersion: 9 } : trash],
+        {
+          runWindows: [
+            {
+              ...signal,
+              actionAssessments: {
+                ...signal.actionAssessments,
+                "trash-krumz": {
+                  admissible: stale,
+                  evidenceCodes: ["controlled_trash_assessment"],
+                },
+              },
+            },
+          ],
+        },
+      );
+      const current = instantiatePlanProposal(module.discover(blocked)[0]!, 10);
+      expect(
+        module.materialize(current, {} as never, blocked).candidates,
+      ).toEqual([{ candidate: decline, stepValue: 100 }]);
+    }
   });
 
   it("records Highlighter progress only after real access conversion and resets on purge", () => {

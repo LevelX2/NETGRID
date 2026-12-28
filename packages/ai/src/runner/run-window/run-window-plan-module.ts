@@ -1,3 +1,5 @@
+import type { LegalAction } from "@netgrid/shared";
+import { currentLegalActionsById } from "../../actions/current-legal-action";
 import { currentRedirectedAccessStart } from "./redirected-access-start";
 import { voluntaryNonScoreAccessValue } from "./optional-agenda-steal-value";
 import {
@@ -13,6 +15,7 @@ import type {
 import {
   runnerTacticalAssessment as assessment,
   domain,
+  matchesRunnerRoute,
   runnerTacticalProposal as proposal,
   state,
 } from "../../plans/runner-tactical-module-support";
@@ -117,44 +120,59 @@ function runWindowCandidates(
   signal: RunnerRunWindowSignal,
 ): PlanMaterialization["candidates"] {
   const stepTarget = runWindowStepTarget(context, signal);
-  return context.actionCandidates
-    .filter(
-      (candidate) =>
-        signal.semanticActionTypes.includes(candidate.semanticActionType) &&
-        signal.actionAssessments?.[candidate.actionId]?.admissible === true &&
-        (!stepTarget ||
-          candidate.runProjectionSummary?.serverId === stepTarget ||
-          signal.actionAssessments?.[candidate.actionId]?.binding !==
-            undefined ||
-          candidate.semanticActionType.startsWith("access.")),
-    )
-    .map((candidate) => ({
+  const actions = currentLegalActionsById(context.input);
+  const admitted = context.actionCandidates.filter(
+    (candidate) =>
+      signal.semanticActionTypes.includes(candidate.semanticActionType) &&
+      signal.actionAssessments?.[candidate.actionId]?.admissible === true &&
+      matchesRunnerRoute(actions.get(candidate.actionId), candidate) &&
+      (!stepTarget ||
+        candidate.runProjectionSummary?.serverId === stepTarget ||
+        signal.actionAssessments?.[candidate.actionId]?.binding !== undefined ||
+        candidate.semanticActionType.startsWith("access.")),
+  );
+  const commitment = signal.accessCommitment;
+  // A declined or stale trash action cannot fund a commitment or penalize declining.
+  const committed =
+    commitment?.intendedAction === "trash" &&
+    typeof commitment.trashBudget === "number"
+      ? admitted.filter(
+          (entry) =>
+            entry.actionType === "trash_accessed_card" &&
+            entry.sourceDefinitionId !== undefined &&
+            commitment.knownTargetDefinitionIds.includes(
+              entry.sourceDefinitionId,
+            ) &&
+            actionCreditCost(entry) <= commitment.trashBudget!,
+        )
+      : [];
+  return admitted.map((candidate) => ({
+    candidate,
+    stepValue: runWindowCandidateValue(
+      context,
       candidate,
-      stepValue: runWindowCandidateValue(
-        context,
-        candidate,
-        signal.accessCommitment,
-        signal.safetyIntent,
-        signal.encounterIntent,
-        signal.actionAssessments?.[candidate.actionId]?.value,
-      ),
-    }));
+      actions.get(candidate.actionId)!,
+      committed,
+      commitment,
+      signal.safetyIntent,
+      signal.encounterIntent,
+      signal.actionAssessments?.[candidate.actionId]?.value,
+    ),
+  }));
 }
 
 function runWindowCandidateValue(
   context: PlanSchedulerContext,
   candidate: ActionSemanticCandidate,
+  action: LegalAction,
+  committedTrashCandidates: readonly ActionSemanticCandidate[],
   commitment: RunnerRunAccessCommitmentSignal | undefined,
   safetyIntent?: RunnerRunWindowSignal["safetyIntent"],
   encounterIntent?: RunnerRunWindowSignal["encounterIntent"],
   assessedValue?: number,
 ): number {
   if (safetyIntent === "jack_out") {
-    const action = context.input.legalActions.find(
-      (entry) => entry.actionId === candidate.actionId,
-    );
-    if (action && runnerRunExitAction(action))
-      return (assessedValue ?? 0) + 5_000;
+    if (runnerRunExitAction(action)) return (assessedValue ?? 0) + 5_000;
     if (candidate.actionType === "continue_run")
       return (assessedValue ?? 0) - 5_000;
   }
@@ -165,14 +183,11 @@ function runWindowCandidateValue(
   }
   if (candidate.actionType === "steal_agenda") return 400;
   if (candidate.actionType === "trash_accessed_card") {
-    const score = unscorableAgendaTrashValue(context, candidate);
+    const score = unscorableAgendaTrashValue(context, action);
     if (score !== undefined) return score;
   }
 
   if (candidate.actionType === "decline_trash") {
-    const action = context.input.legalActions.find(
-      (entry) => entry.actionId === candidate.actionId,
-    );
     const voluntary = voluntaryNonScoreAccessValue(context.input, action);
     if (voluntary !== undefined) return voluntary;
     const card = context.input.playerView.run?.accessedCard;
@@ -201,41 +216,25 @@ function runWindowCandidateValue(
       : (assessedValue ?? 100);
   }
   if (commitment.intendedAction !== "trash") return assessedValue ?? 100;
-  const committedTrashCandidates = context.actionCandidates.filter(
-    (entry) =>
-      entry.actionType === "trash_accessed_card" &&
-      entry.sourceDefinitionId !== undefined &&
-      commitment.knownTargetDefinitionIds.includes(entry.sourceDefinitionId) &&
-      typeof commitment.trashBudget === "number" &&
-      actionCreditCost(entry) <= commitment.trashBudget,
-  );
   if (candidate.actionType === "decline_trash") {
     return committedTrashCandidates.length > 0
       ? (assessedValue ?? 0) - 200
       : (assessedValue ?? 100);
   }
-  return committedTrashCandidates.some(
-    (entry) => entry.actionId === candidate.actionId,
-  )
+  return committedTrashCandidates.includes(candidate)
     ? (assessedValue ?? 0) + 200
     : (assessedValue ?? 100);
 }
 
 function unscorableAgendaTrashValue(
   context: PlanSchedulerContext,
-  candidate: ActionSemanticCandidate,
+  action: LegalAction,
 ): number | undefined {
-  const input = context.input;
-  const view = input.playerView;
-  const action = input.legalActions.find(
-    (offer) => offer.actionId === candidate.actionId,
-  );
-  const p = action?.payload;
+  const view = context.input.playerView;
+  const p = action.payload;
   const agenda = view.run?.accessedCard;
   if (
-    !action ||
     p?.agendaTrashProgramReason !== "steal_cost_unaffordable" ||
-    action.expiresAtStateVersion !== view.stateVersion ||
     action.costs.length !== 0 ||
     agenda?.known !== true ||
     agenda.type !== "agenda" ||
