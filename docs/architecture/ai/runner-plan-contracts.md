@@ -6700,6 +6700,9 @@ den normalen Zugriff bleiben getrennte Entscheidungen.
 
 [Vorbereitete ICE-Begegnungen](../card-rules/prepared-ice-encounters.md)
 verbinden eine aktuelle Aufdeckung mit einem bedingten späteren Stärkeeffekt.
+Bei bezahlten Messungen bindet jeder Informationsplan genau eine Quelle
+und eine öffentliche ICE-Position. Verschiedene Ziele derselben Quelle
+bleiben dadurch im Vergleich des Zugplaners unterscheidbar.
 Der Informationsowner führt die Installation und die kanonisch gebundene
 Aktivierung samt Betrachtungsfortsetzung aus. Betrag und Aufdeckmerkmal
 bleiben durch Hint, Semantikprofil und aktuelle LegalAction erhalten.

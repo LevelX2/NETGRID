@@ -1,3 +1,6 @@
+import { currentSourceCandidates } from "../../actions/current-source-candidates";
+import { currentLegalActionsById } from "../../actions/current-legal-action";
+import { semanticCandidatesByAction } from "../../actions/semantic-candidate-index";
 import { installedExposureChoiceMatches } from "./expose-installed-choice-plan";
 import type {
   PlanModule,
@@ -99,25 +102,40 @@ function exposeInformationCandidates(
   context: PlanSchedulerContext,
   signal: RunnerExposeInformationSignal,
 ): PlanMaterialization["candidates"] {
-  if (!signal.admissible) return [];
+  const { input, actionCandidates } = context;
+  if (!signal.admissible || input.side !== "runner") return [];
   if (signal.choiceBinding) {
-    if (!installedExposureChoiceMatches(context.input, signal)) return [];
-    return context.actionCandidates
+    if (!installedExposureChoiceMatches(input, signal)) return [];
+    return (
+      semanticCandidatesByAction(input, actionCandidates).get(
+        signal.selectedActionId,
+      ) ?? []
+    )
       .filter(
         (c) =>
-          c.actionId === signal.selectedActionId &&
+          c.actorSide === "runner" &&
+          c.stateVersion === input.playerView.stateVersion &&
+          c.actionType === "resolve_choice" &&
           c.semanticActionType === "choice.resolve",
       )
       .map((candidate) => ({ candidate, stepValue: 0 }));
   }
+  const actions = currentLegalActionsById(input);
+  const bound = currentSourceCandidates(
+    input,
+    actionCandidates,
+    signal.actionIds ?? [signal.selectedActionId],
+    signal.sourceCardInstanceId,
+  );
   if (signal.kind === "proactive") {
-    return context.actionCandidates
+    return bound
       .filter(
         (candidate) =>
-          (signal.actionIds ?? [signal.selectedActionId]).includes(
-            candidate.actionId,
-          ) &&
-          candidate.sourceCardInstanceId === signal.sourceCardInstanceId &&
+          candidate.sourceDefinitionId === signal.sourceDefinitionId &&
+          (signal.phase !== "activate_information_tool" ||
+            signal.targetPositionKeys?.includes(
+              `${actions.get(candidate.actionId)?.payload?.targetServerId}:ice:${actions.get(candidate.actionId)?.payload?.targetIceIndex}`,
+            )) &&
           !context.actionDispositions?.some(
             (disposition) => disposition.actionId === candidate.actionId,
           ) &&
@@ -131,23 +149,13 @@ function exposeInformationCandidates(
       )
       .map((candidate) => ({ candidate, stepValue: 240 }));
   }
-  return context.actionCandidates
+  return bound
     .filter((candidate) => {
-      if (
-        candidate.actionId !== signal.selectedActionId ||
-        candidate.sourceCardInstanceId !== signal.sourceCardInstanceId ||
-        candidate.semanticActionType !== "card_ability.trigger"
-      ) {
-        return false;
-      }
-      const action = context.input.legalActions.find(
-        (entry) => entry.actionId === candidate.actionId,
-      );
+      const action = actions.get(candidate.actionId);
       return (
+        candidate.actionId === signal.selectedActionId &&
+        candidate.semanticActionType === "card_ability.trigger" &&
         action?.type === "trigger_ability" &&
-        action.source === signal.sourceCardInstanceId &&
-        action.expiresAtStateVersion ===
-          context.input.playerView.stateVersion &&
         action.payload?.cardId === signal.sourceCardInstanceId &&
         action.payload?.iceId === signal.targetIceInstanceId &&
         action.payload?.approachIceExposeDecision ===

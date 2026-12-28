@@ -2,6 +2,7 @@ import {
   archivesInspectionOpportunity,
   isArchivesHqInspection,
 } from "../../run-analysis/runner-archives-hq-inspection";
+import { currentLegalActionsById } from "../../actions/current-legal-action";
 import { runnerInstalledExposureChoiceSignal } from "./expose-installed-choice-plan";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import { currentRunnerInformationRepairFacts } from "../../actions/runner-information-repair-facts";
@@ -62,188 +63,163 @@ function runnerProactiveExposeInformationSignals(
     );
     return server !== undefined && position.index === server.ice.length - 1;
   });
-  const informationCandidates = candidates.filter((candidate) => {
+  const actions = currentLegalActionsById(input);
+  const groups = new Map<
+    string,
+    {
+      entries: ActionSemanticCandidate[];
+      eventKind?: "expose_outermost_ice_each_fort" | "expose_installed_cards";
+    }
+  >();
+  for (const candidate of candidates) {
+    const source = candidate.sourceCardInstanceId;
+    const definition = candidate.sourceDefinitionId;
     if (
+      !source ||
+      !definition ||
       candidate.actorSide !== "runner" ||
-      !candidate.sourceCardInstanceId ||
-      !candidate.sourceDefinitionId
-    ) {
-      return false;
-    }
-    const hint = AI_HINTS_BY_CARD.get(candidate.sourceDefinitionId);
-    if (hint?.planRoles?.includes("information") !== true) return false;
+      candidate.stateVersion !== input.playerView.stateVersion ||
+      !AI_HINTS_BY_CARD.get(definition)?.planRoles?.includes("information")
+    )
+      continue;
+    const action = actions.get(candidate.actionId);
     if (
-      candidate.actionType === "install_card" &&
-      (input.playerView.own.rig ?? []).some(
-        (installed) => installed.definitionId === candidate.sourceDefinitionId,
-      )
-    ) {
-      return false;
-    }
-    const guide =
-      candidate.actionType === "play_event" &&
-      informationEventEffect(candidate)?.kind ===
-        "expose_outermost_ice_each_fort";
-    const multiExpose =
-      candidate.actionType === "play_event" &&
-      informationEventEffect(candidate)?.kind === "expose_installed_cards";
-    const installTool = candidate.actionType === "install_card";
+      !action ||
+      action.type !== candidate.actionType ||
+      action.source !== source
+    )
+      continue;
+    const eventKind =
+      action.type === "play_event"
+        ? informationEventEffect(candidate)?.kind
+        : undefined;
+    const installTool =
+      action.type === "install_card" &&
+      !(input.playerView.own.rig ?? []).some(
+        (installed) => installed.definitionId === definition,
+      );
     const activation =
-      candidate.actionType === "activated_card_ability" &&
+      action.type === "activated_card_ability" &&
       candidate.semanticActionType === "card_ability.trigger" &&
-      input.legalActions.some(
-        (a) =>
-          a.actionId === candidate.actionId &&
-          typeof a.payload?.targetServerId === "string" &&
-          Number.isSafeInteger(a.payload.targetIceIndex),
-      );
+      typeof action.payload?.targetServerId === "string" &&
+      Number.isSafeInteger(action.payload.targetIceIndex);
     const repair =
-      candidate.actionType === "repair_card" &&
+      action.type === "repair_card" &&
       candidate.semanticActionType === "card_state.repair" &&
-      input.legalActions.some(
-        (a) =>
-          a.actionId === candidate.actionId &&
-          currentRunnerInformationRepairFacts(input, a) !== undefined,
-      );
-    return guide || multiExpose || installTool || activation || repair;
-  });
-  const bySource = new Map<string, ActionSemanticCandidate[]>();
-  for (const candidate of informationCandidates) {
-    const source = candidate.sourceCardInstanceId!;
-    bySource.set(source, [...(bySource.get(source) ?? []), candidate]);
+      currentRunnerInformationRepairFacts(input, action) !== undefined;
+    if (!eventKind && !installTool && !activation && !repair) continue;
+    // Measuring a different installation has a different observation and follow-up.
+    const id = activation
+      ? `card:${source}:ice:${action.payload!.targetServerId}:${action.payload!.targetIceIndex}`
+      : `card:${source}`;
+    const group = groups.get(id);
+    if (group) group.entries.push(candidate);
+    else
+      groups.set(id, {
+        entries: [candidate],
+        ...(eventKind ? { eventKind } : {}),
+      });
   }
-  return [...bySource.values()].map((sourceCandidates) => {
-    const candidate = [...sourceCandidates].sort((left, right) => {
-      const leftAction = input.legalActions.find(
-        (action) => action.actionId === left.actionId,
-      );
-      const rightAction = input.legalActions.find(
-        (action) => action.actionId === right.actionId,
-      );
-      const leftTrash = leftAction?.payload?.runnerProgramTrashBeforeInstall
-        ? 1
-        : 0;
-      const rightTrash = rightAction?.payload?.runnerProgramTrashBeforeInstall
-        ? 1
-        : 0;
-      const unseen = (action: typeof leftAction) =>
-        unknownIcePositions.some(
-          (p) =>
-            p.serverId === action?.payload?.targetServerId &&
-            p.index === action?.payload?.targetIceIndex,
+  return [...groups].map(
+    ([informationId, { entries: sourceCandidates, eventKind }]) => {
+      sourceCandidates.sort((left, right) => {
+        const leftAction = actions.get(left.actionId)!;
+        const rightAction = actions.get(right.actionId)!;
+        return (
+          Number(leftAction.payload?.runnerProgramTrashBeforeInstall === true) -
+            Number(
+              rightAction.payload?.runnerProgramTrashBeforeInstall === true,
+            ) ||
+          (left.actionType === "repair_card" &&
+          right.actionType === "repair_card"
+            ? left.costProfile.creditCost! - right.costProfile.creditCost!
+            : 0) ||
+          left.actionId.localeCompare(right.actionId)
         );
-      return (
-        Number(unseen(rightAction)) - Number(unseen(leftAction)) ||
-        leftTrash - rightTrash ||
-        (left.actionType === "repair_card" && right.actionType === "repair_card"
-          ? left.costProfile.creditCost! - right.costProfile.creditCost!
-          : 0) ||
-        left.actionId.localeCompare(right.actionId)
-      );
-    })[0]!;
-    const guide =
-      candidate.actionType === "play_event" &&
-      informationEventEffect(candidate)?.kind ===
-        "expose_outermost_ice_each_fort";
-    const multiExpose =
-      candidate.actionType === "play_event" &&
-      informationEventEffect(candidate)?.kind === "expose_installed_cards";
-    const installTool = candidate.actionType === "install_card";
-    const activation = candidate.actionType === "activated_card_ability";
-    const repair = candidate.actionType === "repair_card";
-    const action = input.legalActions.find(
-      (a) => a.actionId === candidate.actionId,
-    );
-    const activatedActionIds = sourceCandidates
-      .filter((c) =>
-        input.legalActions.some(
-          (a) =>
-            a.actionId === c.actionId &&
-            unknownIcePositions.some(
+      });
+      const candidate = sourceCandidates[0]!;
+      const guide = eventKind === "expose_outermost_ice_each_fort";
+      const multiExpose = eventKind === "expose_installed_cards";
+      const installTool = candidate.actionType === "install_card";
+      const activation = candidate.actionType === "activated_card_ability";
+      const repair = candidate.actionType === "repair_card";
+      const action = actions.get(candidate.actionId)!;
+      const inspection =
+        installTool && isArchivesHqInspection(candidate.sourceDefinitionId!);
+      const unknownHq = inspection
+        ? archivesInspectionOpportunity(input)
+        : undefined;
+      const targetPositions = inspection
+        ? []
+        : activation
+          ? unknownIcePositions.filter(
               (p) =>
-                p.serverId === a.payload?.targetServerId &&
-                p.index === a.payload?.targetIceIndex,
-            ),
+                p.serverId === action?.payload?.targetServerId &&
+                p.index === action.payload?.targetIceIndex,
+            )
+          : guide
+            ? unknownOutermostPositions
+            : multiExpose
+              ? opportunity.unseenPositions
+              : unknownIcePositions;
+      const admissible = inspection
+        ? unknownHq !== undefined &&
+          input.playerView.servers.some(
+            (s) => s.id === "archives" && s.ice.length === 0,
+          ) &&
+          input.legalActions.some(
+            (a) => a.type === "start_run" && a.payload?.serverId === "archives",
+          ) &&
+          typeof candidate.costProfile.clickCost === "number" &&
+          input.playerView.own.clicks > candidate.costProfile.clickCost
+        : targetPositions.length > 0;
+      return {
+        kind: "proactive" as const,
+        informationId,
+        sourceCardInstanceId: candidate.sourceCardInstanceId!,
+        sourceDefinitionId: candidate.sourceDefinitionId!,
+        ...(inspection ? { archivesInspection: true as const } : {}),
+        targetPositionKeys: targetPositions.map(
+          (position) =>
+            `${position.serverId}:${position.area}:${position.index}`,
         ),
-      )
-      .map((c) => c.actionId);
-    const inspection =
-      installTool && isArchivesHqInspection(candidate.sourceDefinitionId!);
-    const unknownHq = inspection
-      ? archivesInspectionOpportunity(input)
-      : undefined;
-    const targetPositions = inspection
-      ? []
-      : activation
-        ? unknownIcePositions.filter(
-            (p) =>
-              p.serverId === action?.payload?.targetServerId &&
-              p.index === action.payload?.targetIceIndex,
-          )
-        : guide
-          ? unknownOutermostPositions
-          : multiExpose
-            ? opportunity.unseenPositions
-            : unknownIcePositions;
-    const admissible = inspection
-      ? unknownHq !== undefined &&
-        input.playerView.servers.some(
-          (s) => s.id === "archives" && s.ice.length === 0,
-        ) &&
-        input.legalActions.some(
-          (a) => a.type === "start_run" && a.payload?.serverId === "archives",
-        ) &&
-        typeof candidate.costProfile.clickCost === "number" &&
-        input.playerView.own.clicks > candidate.costProfile.clickCost
-      : targetPositions.length > 0;
-    return {
-      kind: "proactive" as const,
-      informationId: `card:${candidate.sourceCardInstanceId}`,
-      sourceCardInstanceId: candidate.sourceCardInstanceId!,
-      sourceDefinitionId: candidate.sourceDefinitionId!,
-      ...(inspection ? { archivesInspection: true as const } : {}),
-      targetPositionKeys: targetPositions.map(
-        (position) => `${position.serverId}:${position.area}:${position.index}`,
-      ),
-      phase: admissible
-        ? repair
-          ? ("repair_information_tool" as const)
-          : activation
-            ? ("activate_information_tool" as const)
-            : installTool
-              ? ("install_information_tool" as const)
-              : ("play_information_event" as const)
-        : ("defer_known_information" as const),
-      selectedActionId: candidate.actionId,
-      actionIds:
-        activation && admissible
-          ? activatedActionIds
-          : sourceCandidates.map((entry) => entry.actionId).sort(),
-      rejectedActionIds:
-        activation && admissible
-          ? sourceCandidates
-              .filter((c) => !activatedActionIds.includes(c.actionId))
-              .map((c) => c.actionId)
-          : [],
-      admissible,
-      evidenceCodes: inspection
-        ? [
-            admissible
-              ? "runner_archives_inspection_available"
-              : "runner_archives_inspection_not_prepared",
-            "runner_archives_inspection_unknown_hq:" + (unknownHq ?? 0),
-            "runner_expose_information_source:" +
-              candidate.sourceCardInstanceId,
-          ]
-        : [
-            admissible
-              ? "runner_expose_information_unknown_target_available"
-              : "runner_expose_information_no_unknown_target",
-            `runner_expose_information_unknown_targets:${targetPositions.length}`,
-            `runner_expose_information_source:${candidate.sourceCardInstanceId}`,
-          ],
-    };
-  });
+        phase: admissible
+          ? repair
+            ? ("repair_information_tool" as const)
+            : activation
+              ? ("activate_information_tool" as const)
+              : installTool
+                ? ("install_information_tool" as const)
+                : ("play_information_event" as const)
+          : ("defer_known_information" as const),
+        selectedActionId: candidate.actionId,
+        actionIds: sourceCandidates.map((entry) => entry.actionId),
+        rejectedActionIds: [],
+        admissible,
+        evidenceCodes: inspection
+          ? [
+              admissible
+                ? "runner_archives_inspection_available"
+                : "runner_archives_inspection_not_prepared",
+              "runner_archives_inspection_unknown_hq:" + (unknownHq ?? 0),
+              "runner_expose_information_source:" +
+                candidate.sourceCardInstanceId,
+            ]
+          : [
+              admissible
+                ? "runner_expose_information_unknown_target_available"
+                : "runner_expose_information_no_unknown_target",
+              `runner_expose_information_unknown_targets:${targetPositions.length}`,
+              ...(activation
+                ? [
+                    `runner_expose_information_position:${action.payload!.targetServerId}:${action.payload!.targetIceIndex}`,
+                  ]
+                : []),
+              `runner_expose_information_source:${candidate.sourceCardInstanceId}`,
+            ],
+      };
+    },
+  );
 }
 
 function runnerCurrentExposeInformationSignal(
