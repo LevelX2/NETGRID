@@ -246,6 +246,22 @@ describe("Credit bank audit regressions", () => {
       context,
     );
     expect(materialized.candidates).toHaveLength(1);
+    const head = materialized.candidates[0]!.candidate;
+    for (const change of [
+      { source: "another-bank" },
+      { expiresAtStateVersion: f.state.stateVersion - 1 },
+    ]) {
+      const altered = {
+        ...context,
+        input: {
+          ...context.input,
+          legalActions: context.input.legalActions.map((a) =>
+            a.actionId === head.actionId ? { ...a, ...change } : a,
+          ),
+        },
+      };
+      expect(module.materialize(instance, assessment as never, altered).candidates).toEqual([]);
+    }
     expect(
       runnerEvaluationValues(
         "runner.credit_bank",

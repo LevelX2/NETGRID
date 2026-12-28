@@ -9,6 +9,7 @@ import type { RunnerFundingNeedSignal } from "../../plans/runner-funding-contrac
 import { runnerHeapIncomePreparationMatchesCandidate } from "../../run-analysis/runner-heap-income-preparation";
 import {
   runnerNeutralFundingNeedValue,
+  runnerFundingProgressValue,
   validRunnerFundingNeedContract,
 } from "../../plans/runner-funding-contracts";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -459,9 +460,8 @@ function economyCandidates(
     } else {
       return [];
     }
-    const fundingGapProgress = Math.min(need.gap, netLiquidCreditGain);
     return [
-      { candidate, stepValue: fundingGapProgress * 100 + netLiquidCreditGain },
+      { candidate, stepValue: runnerFundingProgressValue(need.gap, netLiquidCreditGain) },
     ];
   });
 }

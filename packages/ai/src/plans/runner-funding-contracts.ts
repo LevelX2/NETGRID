@@ -19,6 +19,11 @@ export function runnerNeutralFundingNeedValue(
     : need.gap * 10;
 }
 
+/** Compare a bank withdrawal and ordinary income against the same open gap. */
+export function runnerFundingProgressValue(gap: number, netGain: number): number {
+  return Math.min(gap, netGain) * 100 + netGain;
+}
+
 export type RunnerFundingRouteAssessment = {
   stateVersion: number;
   routeId: string;
