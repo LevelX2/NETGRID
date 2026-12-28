@@ -1267,9 +1267,21 @@ Optionen erscheinen nicht im öffentlichen Verlauf. Der Würfelbeleg nennt
 das Auslösen des Creditgewinns, ohne nach dessen Abschluss eine weiterhin
 offene Wahl zu behaupten. Den aktuellen Auswahlstatus führt ausschließlich
 der gemeinsame Gutschriftbeleg.
-- **09a.6c.3 offen** · Weitere getrennte Folgeaktionen bei Installation,
-Wartung und verschachtelten Ziehungen auf Doppelungen oder fehlende
-Ergebnisse prüfen.
+- **09a.6c.3a** · Der echte Zieh-/Installationsablauf verwendet den vorhandenen
+öffentlichen Ablaufvertrag mit einem geschlossenen Beleg für seine kanonischen
+Ergebnisse. Bei kontinuierlichem Abschluss entfallen nur die früheren
+kumulativen Beiträge. Tax, Rez, MU, Ersatz und Creditfolgen bleiben unabhängig.
+Herkunft und Aktionsmarke bleiben bei der ursprünglichen Aktion. Native Proben
+in `runner-specialized-draw-followups.test.tsx` verbinden alten/frischen
+Abwurf, beide Ersatzantworten und Creditzuordnung. Die zusätzliche native
+Probe `chronicle-draw-install-sequence.test.tsx` belegt gleichzeitigen
+Eltern-/Auswahlstart, Replay, getrennte Nummern, Lücke, abgeschnittenen Anfang,
+Undo, doppelte Lieferung und widersprüchliche Bindung. Der deutsche Direktaufruf
+verwendet denselben Textpfad. `look-what-turned-up.test.tsx` behält Zahlung,
+MU-Verlust, Unterbrechung und die einmalige Aktionsmarke.
+- **09a.6c.3b/c offen** · Getrennte Folgeaktionen bei Wartung und verschachtelten
+Ziehungen auf Doppelungen oder fehlende Ergebnisse prüfen. Die bestehende
+gemeinsame Ablösung wiederverwenden; keine zusätzlichen Paarregeln ergänzen.
 - **12.9c.5b.5** · `hasChoiceSummary` verbindet Wartungsfolgen,
 HQ-Auswahl, Neuordnung, Wertung mit Kartenwahl und Upgrade-Einbau mit der
 gemeinsamen Anzeige und Sichtbarkeitsprüfung. Der deutsche Direktaufruf

@@ -22,6 +22,8 @@ export type ChoiceEvent = PublicGameEvent & {
   /** Original public facts when the display payload also describes a previous step. */
   ownPayload?: PublicEventPayload;
   receiptOrder?: readonly ChronicleReceipt["kind"][];
+  /** Contributions replaced by a continuous, publicly bound terminal receipt. */
+  settledReceipts?: ReadonlySet<ChronicleReceipt["kind"]>;
   creditGainState?: "settled" | "invalid";
   choiceSummary?:
     | {

@@ -492,7 +492,7 @@ export function drawAndInstallDetail(
         }),
       );
     }
-    parts.push(
+    if (!facts.event.settledReceipts?.has("drawInstall")) parts.push(
       t(
         `details.${b("drawInstallThenRun") ? "installThenRun" : b("drawInstallFromSearch") ? "searchInstall" : "drawInstall"}_${status}`,
         {
@@ -503,6 +503,7 @@ export function drawAndInstallDetail(
         },
       ),
     );
+    if (!parts.length) return;
     return {
       ...(tax && { reportedDrawTax: tax.reportedDrawTax }),
       ...(n("rezCostPaid") !== undefined ? { reportedRezPayment: true } : {}),

@@ -4,6 +4,8 @@ import type {
   PublicChroniclePart,
   PublicEventPayload,
 } from "@netgrid/shared";
+import { CHRONICLE_START_SLOTS } from "@netgrid/shared";
+import { publicRunnerDrawInstallContext } from "./public-runner-draw-install-context";
 import { HOSTED_CREDIT_WITHDRAWAL } from "../../ability-engine/hosted-credit-withdrawal";
 import { publicCreditGainContext } from "./public-credit-gain-context";
 import { publicRunnerDrawReplacementContext } from "./public-runner-draw-replacement-context";
@@ -69,7 +71,7 @@ function publicHostedCreditWithdrawalContext(
     };
     chronicleParts.push({
       originStateVersion: prior.stateVersion,
-      startId: 0,
+      startId: CHRONICLE_START_SLOTS.choice,
       step: 1,
       owner: "corp",
       sourceDefinitionId: window.sourceDefinitionId,
@@ -84,7 +86,7 @@ function publicHostedCreditWithdrawalContext(
     result.opened = withdrawalWindow(state);
     chronicleParts.push({
       originStateVersion: next.stateVersion,
-      startId: 0,
+      startId: CHRONICLE_START_SLOTS.choice,
       step: 0,
       owner: "corp",
       sourceDefinitionId: result.opened.sourceDefinitionId,
@@ -97,17 +99,18 @@ function publicHostedCreditWithdrawalContext(
     : {};
 }
 
-// Only one choice can be pending before or after a transition. A switch
-// between families closes the earlier choice before it opens the next.
+// One draw/install parent can report alongside the single pending choice.
+// Their source owners reserve distinct public start slots.
 export function publicChoiceContext(
   before: GameState,
   state: GameState,
   action: LegalAction,
 ) {
+  const install = publicRunnerDrawInstallContext(before, state, action);
   const gain = publicCreditGainContext(before, state, action);
   const withdrawal = publicHostedCreditWithdrawalContext(before, state, action);
   const replacement = publicRunnerDrawReplacementContext(before, state, action);
-  const parts = [gain, withdrawal, replacement].flatMap(context => context.chronicleParts ?? []);
+  const parts = [install, gain, withdrawal, replacement].flatMap(context => context.chronicleParts ?? []);
   return {
     ...gain, ...withdrawal, ...replacement,
     ...(parts.length && {

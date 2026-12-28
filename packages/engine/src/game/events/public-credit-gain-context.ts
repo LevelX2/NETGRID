@@ -1,4 +1,4 @@
-import { readCompleteChoiceBindings } from "@netgrid/shared";
+import { CHRONICLE_START_SLOTS, readCompleteChoiceBindings } from "@netgrid/shared";
 import type {
   GameState,
   LegalAction,
@@ -55,7 +55,7 @@ function gainWindow(state: GameState, pending: PendingGain, step: 0 | 1) {
   const part: PublicChroniclePart = {
     originStateVersion: origin.stateVersion,
     // At most one new allocation can be pending at the end of an action.
-    startId: 0,
+    startId: CHRONICLE_START_SLOTS.choice,
     step,
     owner: choice.side,
     ...(window.sourceDefinitionId !== undefined

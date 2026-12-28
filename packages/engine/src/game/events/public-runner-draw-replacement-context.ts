@@ -1,3 +1,4 @@
+import { CHRONICLE_START_SLOTS } from "@netgrid/shared";
 import type { ChoiceRequest, GameState, LegalAction, PublicChroniclePart, PublicEventPayload } from "@netgrid/shared";
 
 function replacementPart(
@@ -15,7 +16,7 @@ function replacementPart(
     throw Error("public_draw_replacement_binding_invalid");
   return {
     originStateVersion: bound.createdAtStateVersion,
-    startId: 0, step, owner: "runner", sourceDefinitionId: bound.sourceCardDefinitionId,
+    startId: CHRONICLE_START_SLOTS.choice, step, owner: "runner", sourceDefinitionId: bound.sourceCardDefinitionId,
     status: step ? "completed" : "open",
     receipt: { kind: step ? "drawReplacementResolved" : "drawReplacementOpened" },
   };

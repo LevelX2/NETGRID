@@ -215,9 +215,10 @@ export function reportRunnerDrawInstall(
   }
   if (rule.drawCount > 0 && !pending.chronicle)
     throw Error("runner_draw_install_chronicle_missing");
+  if (pending.chronicle)
+    action.drawInstallChronicle = reportChronicleFlowCursor(state, pending.chronicle);
   action.payload = {
     ...action.payload,
-    ...(pending.chronicle && { drawInstallChronicle: reportChronicleFlowCursor(state, pending.chronicle) }),
     drawInstallSourceDefinitionId: pending.sourceDefinitionId,
     drawInstallStatus: status,
     drawInstallDrawnCount: pending.drawnCount,

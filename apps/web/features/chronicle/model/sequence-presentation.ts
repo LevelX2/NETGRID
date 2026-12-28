@@ -1,5 +1,6 @@
 import {
   isValidCreditGainReceipt,
+  isValidDrawInstallReceipt,
   isValidDrawReplacementReceipt,
   isValidWithdrawalReceipt,
   type ChronicleReceipt,
@@ -22,10 +23,12 @@ export function chronicleSequencePresentation(events: readonly PublicGameEvent[]
     const end = steps.at(-1)!.part.status;
     if (first.part.receipt.kind === "effect" || first.part.status !== "open" ||
         (end !== "completed" && end !== "declined")) continue;
-    const id = first.event.eventId;
-    const slots = settled.get(id) ?? new Set<Kind>();
-    slots.add(first.part.receipt.kind);
-    settled.set(id, slots);
+    for (const step of steps.slice(0, -1)) {
+      const id = step.event.eventId;
+      const slots = settled.get(id) ?? new Set<Kind>();
+      slots.add(step.part.receipt.kind);
+      settled.set(id, slots);
+    }
   }
 
   const projections = new Map<MatchEventId, (event: ChoiceEvent) => ChoiceEvent>();
@@ -50,7 +53,8 @@ export function chronicleSequencePresentation(events: readonly PublicGameEvent[]
           if (value === undefined) return;
           diagnose("invalid_part");
         }
-        const valid = kind === "drawReplacementOpened" || kind === "drawReplacementResolved"
+        const valid = kind === "drawInstall" ? isValidDrawInstallReceipt(p)
+          : kind === "drawReplacementOpened" || kind === "drawReplacementResolved"
           ? isValidDrawReplacementReceipt(p, kind)
           : kind === "withdrawalOpened" || kind === "withdrawalResolved"
           ? isValidWithdrawalReceipt(p, kind) : isValidCreditGainReceipt(gain, kind);
@@ -75,7 +79,11 @@ export function chronicleSequencePresentation(events: readonly PublicGameEvent[]
       claims.includes("drawReplacementOpened") || claims.includes("drawReplacementResolved");
     const hasGain = !!gain || claims.includes("creditGainOpened") || claims.includes("creditGainResolved");
     const hasWithdrawal = !!withdrawal || claims.includes("withdrawalOpened") || claims.includes("withdrawalResolved");
-    if (!hasGain && !hasWithdrawal && !hasReplacement) continue;
+    const hasInstall = claims.includes("drawInstall");
+    if (!hasGain && !hasWithdrawal && !hasReplacement && !hasInstall) continue;
+    const visibleInstall = hasInstall ? read("drawInstall", p.drawInstallStatus) : undefined;
+    const closedInstall = hidden?.has("drawInstall") === true;
+    if (hasInstall && visibleInstall === undefined && !closedInstall) diagnose("invalid_receipt");
     const closedReplacement = hidden?.has("drawReplacementOpened") && p.crashEverettDisposition === undefined;
     const closedGain = hidden?.has("creditGainOpened") && !gain?.resolved && !claims.includes("creditGainResolved");
     if ((hasGain && !visibleGain && !closedGain) ||
@@ -85,6 +93,7 @@ export function chronicleSequencePresentation(events: readonly PublicGameEvent[]
 
     projections.set(eventId, current => {
       const publicPayload = { ...current.publicPayload };
+      if (hasInstall && visibleInstall === undefined && !closedInstall) delete publicPayload.drawInstallStatus;
       if (visibleGain) publicPayload.creditGainReplacement = visibleGain;
       else delete publicPayload.creditGainReplacement;
       if (visibleWithdrawal) publicPayload.hostedCreditWithdrawal = visibleWithdrawal;
@@ -103,6 +112,7 @@ export function chronicleSequencePresentation(events: readonly PublicGameEvent[]
       }
       return {
         ...current, publicPayload,
+        ...(hidden && { settledReceipts: hidden }),
         // Keep individually checked receipts in place even if their links failed.
         receiptOrder: order.length === claims.length ? order : claims,
         ...(hasGain && !visibleGain ? { creditGainState: closedGain ? "settled" : "invalid" } : {}),

@@ -27,7 +27,8 @@ export function chronicleReceiptSlot(
     kind === "creditGainResolved" ||
     kind === "withdrawalOpened" ||
     kind === "drawReplacementOpened" ||
-    kind === "drawReplacementResolved"
+    kind === "drawReplacementResolved" ||
+    kind === "drawInstall"
   )
     return kind;
   return;
@@ -57,6 +58,13 @@ export function chronicleReceiptBinding(
     )
       return;
     return "effect";
+  }
+  if (receipt.kind === "drawInstall") {
+    const phase = payload.drawInstallStatus;
+    const expected = phase === "installed" ? "completed" : phase === "declined" ? "declined" : "open";
+    if (owner !== "runner" || sourceDefinitionId !== payload.drawInstallSourceDefinitionId ||
+        status !== expected || !isValidDrawInstallReceipt(payload)) return;
+    return JSON.stringify(["drawInstall", sourceDefinitionId]);
   }
   if (receipt.kind === "drawReplacementOpened" || receipt.kind === "drawReplacementResolved") {
     const opening = receipt.kind === "drawReplacementOpened";
@@ -108,6 +116,18 @@ export function chronicleReceiptBinding(
   )
     return;
   return JSON.stringify([facts.choiceId, facts.requestedCredits]);
+}
+
+/** Only the true draw/install profile has these cumulative public receipts. */
+export function isValidDrawInstallReceipt(payload: PublicEventPayload): boolean {
+  const phase = payload.drawInstallStatus;
+  return isCardDefinitionId(payload.drawInstallSourceDefinitionId) &&
+    integer(payload.drawInstallDrawnCount) &&
+    ["drawing", "offered", "installing", "installed", "declined"].includes(String(phase)) &&
+    payload.drawInstallFromSearch !== true && payload.drawInstallThenRun !== true &&
+    (phase === "installed"
+      ? isCardDefinitionId(payload.drawInstallTargetDefinitionId) && integer(payload.drawInstallCredits)
+      : payload.drawInstallTargetDefinitionId === undefined && payload.drawInstallCredits === undefined);
 }
 
 /** Draw choice identities and candidate counts remain private. */

@@ -252,7 +252,7 @@ export function shouldSuppressChronicleEventItem(
     payload.runnerHardwareInstallGrantSpent === true ||
     payload.hardwareInstallBundleStatus !== undefined ||
     payload.hardwareInstallDiscountAmount !== undefined ||
-    payload.drawInstallStatus !== undefined ||
+    (payload.drawInstallStatus !== undefined && hasProjectedOutcome !== false) ||
     typeof payload.encounterAgendaSubroutineCount === "number" ||
     typeof payload.encounterInstalledCardValue === "number" ||
     payload.encounterAugmentationOpened === true ||
@@ -573,6 +573,8 @@ function isSupersededDrawInstallProgress(
   const progress = previous.publicPayload;
   const outcome = result.publicPayload;
   return (
+    ![progress, outcome].some(p => Array.isArray(p.chronicleParts) &&
+      p.chronicleParts.some(part => part?.receipt?.kind === "drawInstall")) &&
     progress.drawInstallFromSearch !== true &&
     (progress.drawInstallStatus === "offered" ||
       progress.drawInstallStatus === "installing") &&

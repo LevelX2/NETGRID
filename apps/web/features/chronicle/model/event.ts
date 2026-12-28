@@ -32,7 +32,9 @@ export function formatChronicleEvent(
   const action = event.publicPayload.actionType ?? event.type;
   const opening = context.translate ? undefined : cardRunOpening(event);
   if (
-    context.translate || event.publicPayload.drawTaxDecision !== undefined || hasCreditDecision(event) || hasChoiceSummary(event) ||
+    context.translate ||
+    (Array.isArray(event.publicPayload.chronicleParts) && event.publicPayload.chronicleParts.some(part => part?.receipt?.kind === "drawInstall")) ||
+    event.publicPayload.drawTaxDecision !== undefined || hasCreditDecision(event) || hasChoiceSummary(event) ||
     action === "draw_card" || action === "mandatory_draw" || action === "repair_card" ||
     (action === "break_subroutine" &&
       event.publicPayload.breakerCreditsPaid !== undefined) ||

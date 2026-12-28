@@ -91,7 +91,7 @@ it.each(["de", "en", "fr"] as const)(
         const pending = render([progress!]);
         expect(markupAttributes(pending, "div", "data-read-key")).toHaveLength(1);
         const html = render();
-        expect(markupAttributes(html, "div", "data-read-key")).toHaveLength(1);
+        expect(markupAttributes(html, "div", "data-read-key")).toHaveLength(2);
         const plainText = accessibleCreditText(html);
         const status = result!.publicPayload.drawInstallStatus;
         expect(status).toBe(expectedStatus);
@@ -102,7 +102,7 @@ it.each(["de", "en", "fr"] as const)(
             en: "drew 2 cards.",
             fr: "2 cartes piochées.",
           }[locale];
-          expect(plainText.endsWith(drawOnly)).toBe(true);
+          expect(plainText.split(drawOnly)).toHaveLength(2);
         }
         expect(plainText).toContain(
           translate(`details.drawInstall_${status}`, {
@@ -117,11 +117,9 @@ it.each(["de", "en", "fr"] as const)(
           }),
         );
         const plan = chronicleEventProjectionPlan(events, translate);
-        expect(plan.suppressedEventIds.has(progress!.eventId)).toBe(true);
-        const use = plan.actionUseByEventId[result!.eventId]!;
-        const originalUse = plan.actionUseByEventId[progress!.eventId]!;
+        expect(plan.suppressedEventIds.has(progress!.eventId)).toBe(false);
+        const use = plan.actionUseByEventId[progress!.eventId]!;
         expect(use.clicks).toBe(initial.runner.clicks - final.runner.clicks);
-        expect([use.start, use.end]).toEqual([originalUse.start, originalUse.end]);
         expect(markupAttributes(html, "span", "aria-label").filter((label) => label === use.title)).toHaveLength(1);
         expect(events).toEqual(before);
       }
@@ -440,10 +438,8 @@ it.each(["de", "en", "fr"] as const)(
       "runner",
     ).publicEvents.slice(-3);
     const memoryPlan = chronicleEventProjectionPlan(memoryEvents, translate);
-    expect(memoryPlan.suppressedEventIds.size).toBe(2);
-    expect(memoryPlan.actionUseByEventId[memoryEvents[2]!.eventId]).toEqual(
-      memoryPlan.actionUseByEventId[memoryEvents[0]!.eventId],
-    );
+    expect(memoryPlan.suppressedEventIds.size).toBe(0);
+    expect(memoryPlan.actionUseByEventId[memoryEvents[0]!.eventId]!.clicks).toBe(1);
 
     let supported = fixture();
     supported.runner.clicks = 2;

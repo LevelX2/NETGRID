@@ -210,6 +210,7 @@ export function resolveRunnerDrawInstall(
   };
   pending.installAction = structuredClone(install);
   installCard(host, install);
+  if (install.drawInstallChronicle) action.drawInstallChronicle = install.drawInstallChronicle;
   action.payload = {
     ...action.payload,
     ...install.payload,

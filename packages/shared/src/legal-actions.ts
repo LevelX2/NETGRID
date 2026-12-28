@@ -1,3 +1,4 @@
+import type { ChronicleFlowCursor } from "./chronicle-sequence";
 import type { CardInstanceId, CardDefinitionId } from "./identifiers";
 import type { Side, ActionType, TimingPointId } from "./game-types";
 import type { ServerId } from "./server-ids";
@@ -275,6 +276,8 @@ export type LegalAction = EncounterActionTargets & {
   abilityRef?: AbilityRef;
   effectRef?: string;
   resolvedEffects?: ResolvedGameEffect[];
+  /** Internal result provenance, produced during execution, never an offered payload. */
+  drawInstallChronicle?: ChronicleFlowCursor;
   counterMutations?: PublicCounterMutation[];
   publicVisibilityTransitions?: PublicCounterThresholdVisibilityTransition[];
   visibility: "public" | "private_to_actor";

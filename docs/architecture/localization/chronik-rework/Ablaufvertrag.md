@@ -276,3 +276,36 @@ Die privaten `actorReferences` im [Engine-Ereignis](../../../../packages/engine/
 und die [internen Fortsetzungen](../../engine/execution-stack.md) bleiben
 außerhalb der öffentlichen Chronik. Für jeden Empfänger gelten die
 [Sichtregeln der Engine](../../engine/player-contract.md).
+
+
+## Kumulative Zieh- und Installationsbeiträge
+
+Der echte Ablauf „Ziehen, dann optional aus der Hand installieren“ speichert
+seine öffentliche Herkunft im vorhandenen Pending. `ChronicleFlowCursor`
+zählt nur tatsächlich berichtete Übergänge; wiederholte Meldungen innerhalb
+desselben Übergangs aktualisieren denselben Schritt. Nicht berichtete
+Unterstützungsaktionen erzeugen keine künstlichen Schrittlücken. Sein letzter
+Berichtszeitpunkt bleibt intern im typisierten Ergebnisfeld der LegalAction.
+Private Aktionskennungen und gezogene Kartenlisten gelangen nicht in den Bezug.
+
+`CHRONICLE_START_SLOTS` reserviert bei den heutigen Erzeugern Platz 0 für
+die höchstens eine neue Auswahl und Platz 1 für den höchstens einen neuen
+Zieh-/Installations-Elternablauf einer Aktion. Beide können im selben Ereignis
+beginnen. Diese Kardinalität gilt für die aktuellen Aufrufer; weitere echte
+Elternstarts erfordern vor ihrer Einführung eine gemeinsame Reservierung.
+Die gemeinsame Ereigniskomposition wahrt die Reihenfolge der Ursprünge.
+
+Der geschlossene Beleg `drawInstall` verweist auf die vorhandenen Felder
+`drawInstallStatus`, Quelle und tatsächlich gezogene Menge, beim Abschluss
+zusätzlich öffentliches Installationsziel und tatsächliche Credits. Er kopiert
+keine Nutzdaten. Zeichnen, Angebot und laufende Installation sind offen,
+Installation und Verzicht terminal. Suchinstallation, Hardwarebündel und
+Installation mit anschließendem Run erhalten damit keinen erfundenen Abschluss.
+
+Bei durchgehend belegtem Abschluss markiert `chronicleSequencePresentation`
+alle vorherigen offenen Beiträge als abgelöst. Die Anzeigekopie trägt nur die
+Belegarten in `settledReceipts`; Originalereignisse bleiben unverändert.
+Tax, Rez, MU-Verlust, Credit- und Ersatzfolgen stehen unabhängig neben dem
+Parenttext. Die ursprüngliche Aktion und ihre Aktionsmarke bleiben erhalten.
+Lücke, fehlender Anfang oder widersprüchliche Bindung lösen keinen Beitrag ab;
+die bisherige Nachbarunterdrückung greift bei behaupteten neuen Bezügen nicht.
