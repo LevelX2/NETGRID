@@ -32,6 +32,18 @@ export function publicRunnerDrawReplacementContext(
     if (action.type !== "resolve_choice" || action.side !== "runner" ||
         (result.crashEverettDisposition !== "top" && result.crashEverettDisposition !== "trash"))
       throw Error("public_draw_replacement_result_invalid");
+    if (result.crashEverettDisposition === "trash") {
+      const id = result.drawReplacementTrashEffectId;
+      const effect = typeof id === "number" && Number.isSafeInteger(id) && id >= 0
+        ? action.resolvedEffects?.[id] : undefined;
+      if (effect?.kind !== "trash_card" || effect.side !== "runner" ||
+          effect.visibility !== "public" || effect.reason !== "runner_draw_replacement" ||
+          effect.sourceDefinitionId !== result.drawReplacementSourceDefinitionId ||
+          effect.cardDefinitionId === undefined)
+        throw Error("public_draw_replacement_trash_effect_invalid");
+    } else if (result.drawReplacementTrashEffectId !== undefined) {
+      throw Error("public_draw_replacement_private_return_has_trash");
+    }
     chronicleParts.push(replacementPart(before.pendingChoice, before.stateVersion, 1, result.drawReplacementSourceDefinitionId));
   }
   if (result?.crashEverettChoiceOpened === true) {

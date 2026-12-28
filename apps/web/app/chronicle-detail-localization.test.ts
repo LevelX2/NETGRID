@@ -566,15 +566,49 @@ it.each([
     const event = events.at(-1)!;
     expect(event.publicPayload).toMatchObject({ drawReplacementSourceDefinitionId: 369, crashEverettDisposition: choice });
     expect(JSON.stringify(event)).not.toContain(id);
+    if (choice === "trash") {
+      const target = result.cardInstances[id]!.definitionId;
+      const effectId = event.publicPayload.drawReplacementTrashEffectId;
+      expect(event.publicPayload.resolvedEffects?.find(e => e.effectId === effectId)).toMatchObject({
+        kind: "trash_card", side: "runner", visibility: "public", sourceDefinitionId: 369, cardDefinitionId: target,
+      });
+      expect(publicChronicleCardDefinitionIds(event)).toContain(target);
+      expect(result.cardInstances[id]).toMatchObject({ faceup: true, rezzed: false });
+    } else {
+      expect(event.publicPayload).not.toHaveProperty("drawReplacementTrashEffectId");
+    }
     const t = view.translate, replacement = testCardTitle(369, locale);
-    const text = t(choice === "trash" ? "details.drawReplacementTrashed" : "details.drawReplacementReturned", { source: replacement });
+    const text = choice === "trash"
+      ? t(result.cardInstances[id]!.definitionId === 369 ? "event.cardTrashed" : "effect.namedCardTrashedBySource", {
+          subject: t(side === "runner" ? "actor.you" : "actor.runner"),
+          source: replacement, card: testCardTitle(result.cardInstances[id]!.definitionId, locale),
+        })
+      : t("details.drawReplacementReturned", { source: replacement });
     const item = view.show(event);
     expect(item.title).toBe(text);
+    const malformed = structuredClone(event);
+    if (choice === "trash") delete malformed.publicPayload.drawReplacementTrashEffectId;
+    else malformed.publicPayload.drawReplacementTrashEffectId = 0;
+    expect(() => view.show(malformed)).toThrow();
+    if (choice === "trash") {
+      const missingSource = { ...view.cardPresentationsById };
+      delete missingSource[369];
+      expect(() => formatChronicleEvent(event, side, {
+        translate: t, cardPresentationsById: missingSource,
+      })).toThrow();
+    }
     expect(shouldSuppressChronicleEventItem(event, undefined, item.hasProjectedOutcome)).toBe(false);
     if (locale === "de")
       expect(formatChronicleEvent(event, side, { cardPresentationsById: view.cardPresentationsById })).toEqual(item);
     for (const mode of ["simple", "medium", "full"] as const) {
       expect(view.render([event], mode).split(text)).toHaveLength(2);
+      if (choice === "trash") {
+        const independent = structuredClone(event);
+        const effects = independent.publicPayload.resolvedEffects!;
+        const claimed = effects.find(e => e.effectId === independent.publicPayload.drawReplacementTrashEffectId)!;
+        effects.push({ ...claimed, effectId: Math.max(...effects.map(e => e.effectId)) + 1, reason: "independent_test_followup" });
+        expect(view.render([independent], mode).split(text)).toHaveLength(3);
+      }
     }
     if (side !== "observer") expect(drawSounds(result, side, view)).toEqual([[], []]);
   });
@@ -616,11 +650,18 @@ it.each((["off", "active", "hidden"] as const).flatMap(tax =>
 ))("settles only the bound replacement question for %s tax, source %s and %s", (tax, source, disposition) => {
   const { state, draw } = runnerDrawPosition(tax, true, source);
   const steps = payDrawTaxes(draw), opened = steps.at(-1)!;
-  const end = applyChoice(opened, "runner", opened.pendingChoice!.options.find(o => o.id.startsWith(disposition + "_"))!.id);
+  const selected = opened.pendingChoice!.options.find(o => o.id.startsWith(disposition + "_"))!;
+  const end = applyChoice(opened, "runner", selected.id);
+  const target = end.cardInstances[String(selected.value).split(":")[0]!]!.definitionId;
   checkPublicSequence(state, [...steps, end], (events, view, locale, side) => {
     const open = events.at(-2)!, close = events.at(-1)!, before = structuredClone(events);
     const question = view.translate("details.drawReplacementChoiceOpened", { source: testCardTitle(369, locale) });
-    const text = view.translate(disposition === "trash" ? "details.drawReplacementTrashed" : "details.drawReplacementReturned", { source: testCardTitle(369, locale) });
+    const text = disposition === "trash"
+      ? view.translate(target === 369 ? "event.cardTrashed" : "effect.namedCardTrashedBySource", {
+          subject: view.translate(side === "runner" ? "actor.you" : "actor.runner"),
+          source: testCardTitle(369, locale), card: testCardTitle(target, locale),
+        })
+      : view.translate("details.drawReplacementReturned", { source: testCardTitle(369, locale) });
     expect(view.show(open).actor).toBe("runner");
     const settled = chronicleSequencePresentation(events);
     expect(settled.diagnostics).toEqual([]);
@@ -712,7 +753,11 @@ it.each([
       if (city === "hidden") expect(publicChronicleCardDefinitionIds(e)).not.toContain(525);
       if (!i && !source) {
         expect(p.amount).toBe(count);
-        expect(view.show(e).title).toBe(count ? basic(count) : view.translate("event.drawStarted", { subject }));
+        const beginning = count ? basic(count) : view.translate("event.drawStarted", { subject });
+        const question = p.crashEverettChoiceOpened === true
+          ? view.translate("details.drawReplacementChoiceOpened", { source: testCardTitle(369, locale) })
+          : "";
+        expect(view.show(e).title).toBe(beginning + (question ? " " + question : ""));
         if (locale === "de")
           expect(formatChronicleEvent(e, side, { cardPresentationsById: view.cardPresentationsById })).toEqual(view.show(e));
       } else {
@@ -729,7 +774,12 @@ it.each([
       const resumed = details.slice(1).filter(n => n > 0).length;
       const text = source ? view.translate("effect.cardsDrawn", { source: testCardTitle(source, locale), subject, count: 1 }) : basic(1);
       expect(panel.split(text), panel).toHaveLength(1 + resumed + Number(!source && details[0] === 1));
-      expect(panel).not.toContain(view.translate("card.unknown"));
+      const pendingQuestion = crash
+        ? view.translate("details.drawReplacementChoiceOpened", { source: testCardTitle(369, locale) })
+        : undefined;
+      if (pendingQuestion) expect(panel.split(pendingQuestion)).toHaveLength(2);
+      const outcomes = pendingQuestion ? panel.replace(pendingQuestion, "") : panel;
+      expect(outcomes).not.toContain(view.translate("card.unknown"));
     }
   });
 });

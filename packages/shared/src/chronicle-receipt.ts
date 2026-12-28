@@ -14,6 +14,10 @@ export function chronicleReceiptSlot(
   if (!record(value) || !record(value.receipt)) return;
   const { kind, effectId } = value.receipt;
   if (kind === "effect" && integer(effectId)) return `effect:${effectId}`;
+  if (kind === "drawReplacementResolved" && payload.crashEverettDisposition === "trash") {
+    const id = payload.drawReplacementTrashEffectId;
+    return integer(id) ? `effect:${id}` : kind;
+  }
   if (kind === "withdrawalResolved") {
     const id = payload.hostedCreditWithdrawal?.resolved?.effectId;
     return integer(id) ? `effect:${id}` : kind;
@@ -114,7 +118,24 @@ export function isValidDrawReplacementReceipt(
   return isCardDefinitionId(payload.drawReplacementSourceDefinitionId) &&
     (kind === "drawReplacementOpened"
       ? payload.crashEverettChoiceOpened === true
-      : payload.crashEverettDisposition === "trash" || payload.crashEverettDisposition === "top");
+      : payload.crashEverettDisposition === "trash"
+        ? drawReplacementTrashEffect(payload) !== undefined
+        : payload.crashEverettDisposition === "top" && payload.drawReplacementTrashEffectId === undefined);
+}
+
+/** Select the original generic trash result, never an equal-looking later consequence. */
+export function drawReplacementTrashEffect(payload: PublicEventPayload) {
+  const id = payload.drawReplacementTrashEffectId;
+  if (payload.crashEverettDisposition !== "trash" || !integer(id) ||
+      !isCardDefinitionId(payload.drawReplacementSourceDefinitionId) ||
+      !Array.isArray(payload.resolvedEffects)) return;
+  const matches = payload.resolvedEffects.filter(effect => effect?.effectId === id);
+  const effect = matches[0];
+  if (matches.length === 1 && effect?.kind === "trash_card" &&
+      effect.side === "runner" && effect.visibility === "public" &&
+      effect.reason === "runner_draw_replacement" &&
+      effect.sourceDefinitionId === payload.drawReplacementSourceDefinitionId &&
+      isCardDefinitionId(effect.cardDefinitionId)) return effect;
 }
 
 /** A broken sequence must never turn a valid, independent receipt into an

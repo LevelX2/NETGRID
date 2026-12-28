@@ -10,7 +10,7 @@ import {
 import { skipDepartedFortRootAccess } from "../access/breach-state";
 import { noteFortTrashDamage } from "../run/fort-trash-damage";
 import { settleArchiveServiceForTrash } from "../state/archive-service";
-import { discardHandCard } from "../state/zone-mutation";
+import { discardHandCard, trashRunnerGripCardToHeap } from "../state/zone-mutation";
 import { assertRunnerMayTrashCorpCards } from "../../ability-engine/runner-corp-trash-prohibition";
 import {
   armedFortProtectionTrash,
@@ -1357,16 +1357,19 @@ export function createLifecycleRuntime(
       );
     if (!state.runner.grip.includes(cardId as CardInstanceId))
       throw new Error("Die gewaehlte Karte ist nicht mehr auf der Hand.");
-    deps.removeFromAllZones(state, cardId as CardInstanceId);
+    const sourceDefinition = deps.definitionFor(state, sourceCardId as CardInstanceId);
+    const trashEffectId = legalAction.resolvedEffects?.length ?? 0;
     if (disposition === "trash") {
-      state.runner.heap.push(cardId as CardInstanceId);
-      state.cardInstances[cardId] = {
-        ...deps.mustInstance(state.cardInstances, cardId as CardInstanceId),
-        faceup: true,
-        rezzed: true,
-        zone: { side: "runner", zone: "heap" },
-      };
+      trashRunnerGripCardToHeap(state, cardId as CardInstanceId, id => deps.removeFromAllZones(state, id));
+      (legalAction.resolvedEffects ??= []).push({
+        effectId: `runner.draw_replacement_trash.${trashEffectId}`,
+        kind: "trash_card", side: "runner", visibility: "public",
+        reason: "runner_draw_replacement",
+        sourceDefinitionId: sourceDefinition.id,
+        cardDefinitionId: deps.definitionFor(state, cardId as CardInstanceId).id,
+      });
     } else if (disposition === "top") {
+      deps.removeFromAllZones(state, cardId as CardInstanceId);
       state.runner.stack.unshift(cardId as CardInstanceId);
       state.cardInstances[cardId] = {
         ...deps.mustInstance(state.cardInstances, cardId as CardInstanceId),
@@ -1381,21 +1384,16 @@ export function createLifecycleRuntime(
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       choiceVisibility: "hidden_info_barrier",
-      drawReplacementSourceDefinitionId: deps.definitionFor(
-        state,
-        sourceCardId as CardInstanceId,
-      ).id,
-      drawReplacementSourceTitle: deps.definitionFor(
-        state,
-        sourceCardId as CardInstanceId,
-      ).title,
-      sourceDefinitionId: deps.definitionFor(
-        state,
-        sourceCardId as CardInstanceId,
-      ).id,
+      drawReplacementSourceDefinitionId: sourceDefinition.id,
+      drawReplacementSourceTitle: sourceDefinition.title,
+      sourceDefinitionId: sourceDefinition.id,
       crashEverettDisposition: disposition,
       ...(disposition === "trash"
-        ? { trashedCount: 1, destinationZone: "heap" }
+        ? {
+            trashedCount: 1,
+            destinationZone: "heap",
+            drawReplacementTrashEffectId: trashEffectId,
+          }
         : { returnedToStackTop: true, destinationZone: "stack" }),
     };
   }

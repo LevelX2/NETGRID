@@ -1,3 +1,4 @@
+import { drawReplacementTrashEffect } from "@netgrid/shared";
 import type { EventDetailContext } from "../event-detail-context";
 import { drawTaxReceipt } from "./damage-tags";
 import { type ChronicleDetail } from "../detail-types";
@@ -786,13 +787,19 @@ export function drawReplacementChronicle(
   const sourceDefinitionId = firstDefinitionId(p, ["drawReplacementSourceDefinitionId"]);
   const source = publicCardTitle(sourceDefinitionId, catalog) ?? firstString(p, ["drawReplacementSourceTitle"]);
   if (!sourceDefinitionId || !source ||
-      (disposition !== undefined && disposition !== "trash" && disposition !== "top"))
+      (disposition !== undefined && disposition !== "trash" && disposition !== "top") ||
+      (disposition === "top" && p.drawReplacementTrashEffectId !== undefined))
     throw Error("chronicle_draw_replacement_result_missing");
+  const resolvedEffect = disposition === "trash" ? drawReplacementTrashEffect(p) : undefined;
+  if (disposition === "trash" && !resolvedEffect)
+    throw Error("chronicle_draw_replacement_trash_effect_missing");
+  if (resolvedEffect) {
+    requirePublicCardTitle(resolvedEffect.sourceDefinitionId, catalog);
+    requirePublicCardTitle(resolvedEffect.cardDefinitionId, catalog);
+  }
   return {
-    sourceDefinitionId, source,
+    sourceDefinitionId, source, resolvedEffect,
     ...(opening && { opened: translate("details.drawReplacementChoiceOpened", { source }) }),
-    ...(disposition !== undefined && {
-      resolved: translate(disposition === "trash" ? "details.drawReplacementTrashed" : "details.drawReplacementReturned", { source }),
-    }),
+    ...(disposition === "top" && { resolved: translate("details.drawReplacementReturned", { source }) }),
   };
 }

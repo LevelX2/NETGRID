@@ -643,6 +643,7 @@ export function publicContextForAction(
     "drawnCount",
     "drawReplacementSourceTitle",
     "drawReplacementSourceDefinitionId",
+    "drawReplacementTrashEffectId",
     "corpDrawResultEffectId",
     "drawReplacementExtraDrawn",
     "strategicPlanningGroupChoiceResolved",

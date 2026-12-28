@@ -162,7 +162,17 @@ Am Übergang kann jeweils eine Wahl ausstehen, deshalb genügt Startnummer 0.
 Die Bindung trägt die öffentliche Quelle, die Zuständigkeit des Runners
 und den Übergang von Schritt 0 mit `open` zu Schritt 1 mit `completed`.
 Sie enthält weder private Auswahlkennungen noch Kartenidentitäten oder
-Kandidatenzahlen. Bei einem Familienwechsel führt der gemeinsame
+Kandidatenzahlen. Der bestätigte Trash veröffentlicht den vorhandenen
+`trash_card`-Ergebnisrecord. `drawReplacementTrashEffectId` bindet dessen
+ursprünglichen Ereignisplatz vor dem Sichtfilter. Die Quittung beansprucht
+denselben Effektplatz wie ein gewöhnlicher Effektbezug. Shared prüft den
+genau bezeichneten öffentlichen Runner-Trash mit passender Quelle und
+tatsächlicher Zieldefinition. Der gemeinsame Effektformatter zeigt ihn im
+Abschluss einmal. Unabhängige gleiche Trashfolgen bleiben eigenständig.
+Das Ziel wird nicht Teil der Bindung zwischen Angebot und Antwort.
+Bei einer privaten Rücklage fehlt der Effektverweis zwingend. Ein fehlender
+oder widersprüchlicher Effekt oder ein Verweis bei Rücklage macht die
+Abschlussquittung ungültig. Bei einem Familienwechsel führt der gemeinsame
 Choice-Erzeuger den älteren Ursprung vor dem neuen auf. Bei gleichem
 Ursprung bleibt die Reihenfolge der Erzeuger erhalten.
 Die Anzeigenprojektion entfernt ausschließlich den geprüften, kontinuierlich

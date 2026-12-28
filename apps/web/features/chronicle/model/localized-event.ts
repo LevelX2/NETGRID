@@ -1346,8 +1346,10 @@ export function formatSemanticChronicleEvent(
   const replacement = drawReplacementChronicle(payload, context.cardPresentationsById, translate);
   if (replacement) {
     const standalone = result.hasProjectedOutcome === false;
-    if (replacement.resolved)
-      replaceTitle(standalone ? replacement.resolved : replacement.resolved + " · " + result.title);
+    const resolved = replacement.resolvedEffect
+      ? formatSemanticChronicleEffect(event, replacement.resolvedEffect, side, translate, context.cardPresentationsById).title
+      : replacement.resolved;
+    if (resolved) replaceTitle(standalone ? resolved : resolved + " · " + result.title);
     if (replacement.opened) appendOutcome(replacement.opened);
     if (standalone) {
       result.actor = "runner";

@@ -494,7 +494,16 @@ describe("runner draw replacement receipts", () => {
     next.publicPayload = {
       actor: step ? "runner" : "corp", actionType: "resolve_choice",
       drawReplacementSourceDefinitionId: 369,
-      ...(step ? { crashEverettDisposition: disposition } : { crashEverettChoiceOpened: true }),
+      ...(step ? {
+        crashEverettDisposition: disposition,
+        ...(disposition === "trash" && {
+          drawReplacementTrashEffectId: 2,
+          resolvedEffects: [
+            { effectId: 0, kind: "draw_cards", side: "runner", visibility: "public", amount: 1 },
+            { effectId: 2, kind: "trash_card", reason: "runner_draw_replacement", side: "runner", visibility: "public", sourceDefinitionId: 369, cardDefinitionId: 220 },
+          ],
+        }),
+      } : { crashEverettChoiceOpened: true }),
       chronicleParts: [{
         originStateVersion: origin, startId: 0, step, status: step ? "completed" : "open",
         owner: "runner", sourceDefinitionId: 369,
@@ -533,6 +542,47 @@ describe("runner draw replacement receipts", () => {
     const plan = projectChronicleSequences([start, end]);
     expect(plan.diagnostics.length).toBeGreaterThan(0);
     expect(plan.sequences).toEqual([]);
+  });
+  it.each([
+    ["trash", undefined], ["trash", 0], ["trash", "private-card"],
+    ["top", 220],
+  ] as const)("rejects a %s result with invalid public trash reference %s", (disposition, target) => {
+    const start = replacement(10, 10, 0), end = replacement(11, 10, 1, disposition);
+    Object.assign(end.publicPayload, { drawReplacementTrashEffectId: target });
+    const plan = projectChronicleSequences([start, end]);
+    expect(plan.sequences).toEqual([]);
+    expect(plan.diagnostics).toMatchObject([{ code: "invalid_receipt" }]);
+  });
+  it.each(["missing", "private", "kind", "side", "source", "target", "reason", "duplicate"] as const)(
+    "rejects a trash reference to an invalid %s result", bad => {
+      const start = replacement(10, 10, 0), end = replacement(11, 10, 1, "trash");
+      const effects = end.publicPayload.resolvedEffects!, effect = effects[1]!;
+      if (bad === "missing") effects.pop();
+      if (bad === "private") effect.visibility = "private_to_side";
+      if (bad === "kind") effect.kind = "draw_cards";
+      if (bad === "side") effect.side = "corp";
+      if (bad === "source") effect.sourceDefinitionId = 525;
+      if (bad === "target") delete effect.cardDefinitionId;
+      if (bad === "reason") effect.reason = "independent_test_followup";
+      if (bad === "duplicate") effects.push({ ...effect });
+      const plan = projectChronicleSequences([start, end]);
+      expect(plan.sequences).toEqual([]);
+      expect(plan.diagnostics).toMatchObject([{ code: "invalid_receipt" }]);
+    },
+  );
+  it("claims the trash slot exactly once and preserves a separate equal trash result", () => {
+    const start = replacement(10, 10, 0), end = replacement(11, 10, 1, "trash");
+    end.publicPayload.resolvedEffects!.push({ ...end.publicPayload.resolvedEffects![1]!, effectId: 3 });
+    const independent: PublicChroniclePart = {
+      originStateVersion: 11, startId: 0, step: 0, status: "completed", owner: "runner",
+      sourceDefinitionId: 369, receipt: { kind: "effect", effectId: 3 },
+    };
+    end.publicPayload.chronicleParts!.push(independent);
+    const plan = projectChronicleSequences([start, end]);
+    expect(plan.diagnostics).toEqual([]);
+    expect(plan.sequences).toHaveLength(2);
+    independent.receipt = { kind: "effect", effectId: 2 };
+    expect(projectChronicleSequences([start, end]).diagnostics).toMatchObject([{ code: "duplicate_receipt" }]);
   });
   it("keeps an unanswered opening open and a clipped result incomplete", () => {
     expect(projectChronicleSequences([replacement(10, 10, 0)]).sequences)

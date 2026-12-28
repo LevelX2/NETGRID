@@ -1425,6 +1425,15 @@ Das offene Angebot folgt den tatsächlichen Ergebnissen. Nur seine
 nachgewiesen abgeschlossene Frage entfällt in der Anzeigenprojektion.
 Lücken und widersprüchliche Bindungen bleiben erkennbar. Installation
 und Wartung besitzen dafür keinen eigenen Ersatztext mehr.
+Beim Trash verwendet der Erzeuger den vorhandenen Handtrash-Owner und
+dessen kanonischen Heap-Zustand. Das tatsächliche Ziel steht ausschließlich
+im generischen `trash_card`-Ergebnisrecord. Der öffentliche Ereignisverweis
+`drawReplacementTrashEffectId` bindet genau diesen Record an den Abschluss.
+Der vorhandene Effektformatter nennt Quelle und Ziel. Nur der gebundene
+Effekt wird als bereits gemeldet behandelt, weitere gleiche Folgen bleiben
+sichtbar. Die private Rücklage enthält weder diesen Verweis noch eine
+Kartenidentität. Fehlende oder widersprüchliche Abschlussdaten scheitern
+sichtbar.
 
 Rezzen in einer Wahl veröffentlicht den vorhandenen Effekt `rez_card`
 mit öffentlicher Kartenquelle und tatsächlich bezahlten Kosten.

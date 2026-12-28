@@ -799,6 +799,8 @@ export type PublicEventPayload = Partial<AccessProgress> & {
     drawSourceDefinitionId?: CardDefinitionId;
   };
   drawReplacementSourceDefinitionId?: CardDefinitionId;
+  /** Original event-local trash_card effect, absent on a private Stack return. */
+  drawReplacementTrashEffectId?: number;
   strategicPlanningGroupDrawnCardCount?: number;
   /** Event-local public draw receipt already accounted for by a replacement or HQ move. */
   corpDrawResultEffectId?: number;

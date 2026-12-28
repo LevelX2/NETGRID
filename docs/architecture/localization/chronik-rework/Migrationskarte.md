@@ -1234,10 +1234,20 @@ Zahlungen, Installation und Wiederinstallations-Belohnung. Die lokalen
 Crash-Textblöcke in `draws.ts` und die erste Trefferwahl entfallen.
 Zwölf native Abläufe und Spezialproben sichern alle Sichten, Sprachen,
 Detailmodi, Replay und den Verbleib unabhängiger Ziehungen ab.
-- **09a.6c offen** · Getrennte Folgeaktionen bei Ressourcenkontrolle,
+- **09a.6c.0** · Crash-Trash verwendet den gemeinsamen Handtrash-Owner.
+Das tatsächlich offen ins Heap gelegte Ziel steht im vorhandenen
+`trash_card`-Ergebnis. `drawReplacementTrashEffectId` bindet dessen
+ursprünglichen Ereignisplatz vor dem Sichtfilter an die Ersatzquittung.
+Der gemeinsame Effektformatter nennt Quelle und Ziel in DE/EN/FR.
+Nur dieser genau gebundene Effekt ist bereits im Abschluss gemeldet.
+Unabhängige gleiche Trashfolgen bleiben erhalten. Bei Rücklage fehlt der
+Verweis zwingend. Shared verwirft fehlende oder widersprüchliche Effekte
+und doppelte Ansprüche auf denselben Effektplatz.
+Native Gegenproben prüfen beide Antworten, beide Spielersichten,
+Zuschauer, Replay und zwei private Rücklagen mit gleicher öffentlicher Ausgabe.
+- **09a.6c.1 offen** · Getrennte Folgeaktionen bei Ressourcenkontrolle,
 Installation, Wartung und verschachtelten Ziehungen auf Doppelungen oder
-fehlende Ergebnisse prüfen. Beim Crash-Trash das tatsächlich öffentlich
-abgelegte Kartenziel am Engine-Ergebnis belegen. Die Rücklage bleibt privat.
+fehlende Ergebnisse prüfen.
 - **12.9c.5b.5** · `hasChoiceSummary` verbindet Wartungsfolgen,
 HQ-Auswahl, Neuordnung, Wertung mit Kartenwahl und Upgrade-Einbau mit der
 gemeinsamen Anzeige und Sichtbarkeitsprüfung. Der deutsche Direktaufruf

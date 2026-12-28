@@ -4530,7 +4530,6 @@
       "drawInstall_installed": "{source} : {amount} cartes piochées et {target} installé pour {credits} crédits sans action supplémentaire.",
       "normalMaintenanceDraw_completed": "{source} : {amount} cartes piochées après la maintenance de {target}.",
       "drawReplacementChoiceOpened": "{source}: Choisir une carte piochée à défausser ou à placer au-dessus de la pile.",
-      "drawReplacementTrashed": "{source}: Une carte piochée a été défaussée.",
       "drawReplacementReturned": "{source}: Une carte piochée a été placée au-dessus de la pile.",
       "tagTollOpened": "{source} : avant le premier accès, le Runner choisit de payer {credits, plural, one {# crédit} other {# crédits}} ou de recevoir {tags, plural, one {# tag} other {# tags}}.",
       "tagTollPaid": "{source} : le Runner paie {credits, plural, one {# crédit} other {# crédits}}. L’accès continue.",

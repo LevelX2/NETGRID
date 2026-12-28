@@ -7,6 +7,7 @@ import {
   isCardDefinitionId,
   type ChronicleReceipt,
   type PublicGameEvent,
+  drawReplacementTrashEffect,
   type PublicEventPayload,
   type PublicResolvedGameEffect,
 } from "@netgrid/shared";
@@ -127,6 +128,8 @@ export function reportedChoiceEffect(
       e.serverId === p.upgradeExchangeServerId &&
       e.paidCredits === p.upgradeExchangeCreditsPaid
     );
+  const replacementTrash = drawReplacementTrashEffect(p);
+  if (replacementTrash && e.effectId === replacementTrash.effectId) return true;
   const withdrawal = p.hostedCreditWithdrawal?.resolved;
   if (withdrawal && e.kind === "take_hosted_credits")
     return e.effectId === withdrawal.effectId;
