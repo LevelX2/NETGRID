@@ -1,3 +1,5 @@
+import { independentEconomyInstall } from "./independent-economy-install";
+import { currentCreditDiversionAllocation } from "./credit-diversion-investment";
 import { readCorpActionRiskProjection } from "../defense/corp-action-risk-projection";
 import { exactCreditDelta } from "../../plans/turn-projection";
 import { corpExactCurrentBasicLiquidCreditCandidate } from "./economy-domain-signals";
@@ -364,6 +366,24 @@ function economyCampaignCandidateMatches(
   candidate: ActionSemanticCandidate,
   signal: CorpEconomyDevelopmentSignal,
 ): boolean {
+  if (signal.comparisonInstall) {
+    const current = independentEconomyInstall(context, candidate.actionId);
+    return (
+      "signal" in current &&
+      JSON.stringify(current.signal.comparisonInstall) ===
+        JSON.stringify(signal.comparisonInstall)
+    );
+  }
+  if (signal.investmentAllocation)
+    return (
+      JSON.stringify(
+        currentCreditDiversionAllocation(
+          context.input,
+          candidate,
+          signal.sourceInstanceId,
+        ),
+      ) === JSON.stringify(signal.investmentAllocation)
+    );
   if (
     signal.cadence.kind === "immediate_on_rez" &&
     !certifiedImmediateRootRezCampaignCandidate(candidate, signal)
@@ -1010,6 +1030,13 @@ function economyDevelopmentStepValue(
   candidate: ActionSemanticCandidate,
   signal: CorpEconomyDevelopmentSignal,
 ): number {
+  if (signal.comparisonInstall) return 0;
+  if (signal.investmentAllocation)
+    return signal.investmentAllocation.incrementalConditionalCredits * 10;
+  if (signal.deferredInvestment)
+    return signal.deferredInvestment.conditionalNetCredits * 10;
+  if (signal.deferredStart)
+    return Math.max(1, signal.deferredStart.conditionalNetCredits * 10);
   if (
     signal.cadence.kind === "hosted_start_reserve" ||
     signal.cadence.kind === "counter_cashout_development" ||

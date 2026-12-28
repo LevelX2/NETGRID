@@ -3,7 +3,10 @@ import type { PlanSchedulerContext } from "../../plans/plan-scheduler";
 import type { CorpPlanDomain } from "../../plans/corp-tactical-plan-contracts";
 import type { InstallationReview } from "../../plans/corp-installation-review";
 import { corpQualitativeIceStagingSignal } from "./corp-defense-domain-signals";
-import { readCorpIceInstallFacts } from "./ice-install-facts";
+import {
+  readCorpIceInstallFacts,
+  currentCorpIceStagingQuote,
+} from "./ice-install-facts";
 import {
   CORP_DEFENSE_DOMAIN_SIGNAL_FACTS,
   corpLayeredIceStagingParent,
@@ -159,4 +162,82 @@ export function centralCover(context: PlanSchedulerContext, expand: boolean) {
     candidates.sort((a, b) => a.cost - b.cost);
     return expand ? candidates : candidates.slice(0, 1);
   });
+}
+
+/** Maestro may ask this owner to evaluate a current legal placement even when
+ * it has no recommended parent. This is a staged ICE, not a fictional need. */
+export function independentIceLayer(
+  context: PlanSchedulerContext,
+  review: InstallationReview,
+) {
+  const { input } = context,
+    d = context.domain as CorpPlanDomain;
+  const action = input.legalActions.find((a) => a.actionId === review.action),
+    candidate = context.actionCandidates.find(
+      (c) => c.actionId === review.action,
+    );
+  const site = action?.payload?.serverId;
+  if (
+    review.provider !== "defense" ||
+    !action ||
+    !candidate ||
+    typeof site !== "string" ||
+    action.payload?.placement !== "ice"
+  )
+    return;
+  const quote = currentCorpIceStagingQuote(input, candidate, site);
+  if (!quote || quote.mandatoryAgendaPoints !== 0) {
+    review.reason = "incomplete_or_additional_future_rez_cost";
+    return;
+  }
+  const allocation = d.centralDefenseAllocation;
+  if (
+    (site === "hq" || site === "rd") &&
+    allocation?.status === "known" &&
+    allocation.evidence[site].threat === "terminal"
+  ) {
+    review.reason = "terminal_central_obligation";
+    return;
+  }
+  if (
+    !assessCorpSpendAgainstScoreFundingMilestones({
+      currentCredits: input.playerView.own.credits,
+      actionCreditCost: candidate.costProfile.creditCost,
+      actionPriorityClass: "P6",
+      scoreProjects: d.scoreProjects,
+    }).preservesMilestone
+  ) {
+    review.reason = "layer_consumes_score_budget";
+    return;
+  }
+  let staging: CorpIceStagingReview | undefined;
+  const layer = corpQualitativeIceStagingSignal(
+    input,
+    candidate,
+    site,
+    allocation,
+    CORP_DEFENSE_DOMAIN_SIGNAL_FACTS,
+    undefined,
+    {
+      independentComparison: true,
+      observe: (r) => {
+        staging = r;
+      },
+    },
+  );
+  if (!layer || layer.kind !== "generic" || layer.urgent) {
+    review.reason =
+      staging?.status === "declined"
+        ? staging.reason
+        : "no_viable_current_layer";
+    return;
+  }
+  review.stage = "route";
+  review.reason = "independent_exact_staged_layer";
+  return {
+    defenseId: layer.defenseId,
+    actionId: action.actionId,
+    layer,
+    ...(staging ? { staging } : {}),
+  };
 }

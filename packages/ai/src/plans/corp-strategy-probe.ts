@@ -64,6 +64,21 @@ export function observeDefenseBand({
 }
 
 export type CorpStrategyProbe = {
+  independentActions?: {
+    legal: {
+      actionId: string;
+      type: string;
+      source: string;
+      target?: string;
+      placement?: string;
+    }[];
+    reviews: {
+      actionId: string;
+      owner: string;
+      status: "existing" | "bound_alternative" | "unknown";
+      reason: string;
+    }[];
+  };
   sites?: import("../corp/scoring-remote/scoring-remote-types").CorpRemoteSiteObservation;
   discovered?: (ReturnType<typeof observeScoreClaims>[number] & {
     selection: ScoreSelection;

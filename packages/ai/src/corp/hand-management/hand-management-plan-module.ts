@@ -1,3 +1,4 @@
+import { independentCorpDraw } from "./independent-draw";
 import {
   corpTacticalAssessment as assessment,
   domain,
@@ -125,6 +126,7 @@ export function handModule(): PlanModule {
 }
 
 function handSemanticTypes(phase: CorpHandManagementSignal["phase"]): string[] {
+  if (phase === "independent_draw") return ["draw.card"];
   if (phase === "draw_for_plan" || phase === "search_agenda")
     return ["draw.card", "play.corp_operation", "card_ability.trigger"];
   if (phase === "develop_card")
@@ -166,6 +168,16 @@ function handCandidates(
         candidate.sourceCardInstanceId !== signal.sourceInstanceId)
     )
       return [];
+    if (signal.phase === "independent_draw") {
+      const current = independentCorpDraw(context, actionId);
+      if (
+        !("signal" in current) ||
+        current.signal.phase !== "independent_draw" ||
+        JSON.stringify(current.signal.independentDraw) !==
+          JSON.stringify(signal.independentDraw)
+      )
+        return [];
+    }
     const projectedDraw =
       signal.phase === "draw_for_plan" &&
       (candidate.economyProjection?.cardsDrawn ?? 0) > 0;
