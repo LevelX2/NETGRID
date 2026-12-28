@@ -1,3 +1,4 @@
+import { boundActionServer } from "./current-legal-action";
 import { isRemoteServerId } from "@netgrid/shared";
 import { cardDefinitionIdValue } from "../card-definition-id-input";
 import type { LegalAction } from "@netgrid/shared";
@@ -366,7 +367,7 @@ function requirementTargetsForAction(
 
 function payloadTargetsForAction(action: LegalAction): LegalTargetSummary[] {
   const targets: LegalTargetSummary[] = [];
-  const serverId = normalizeServerId(action.payload?.serverId);
+  const serverId = normalizeServerId(boundActionServer(action));
   if (serverId !== undefined) {
     targets.push({
       targetId: serverId,

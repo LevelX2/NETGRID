@@ -1,9 +1,21 @@
 import type { CorpTurnOption, CorpTurnStep } from "@netgrid/engine";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
+import { visibleInstalledRoot } from "../visible-installed-root";
 import type { describeStrategyLine } from "./corp-strategic-offers";
 
 type View = Extract<CorpTurnStep, { known: true }>["view"];
-type Entry = ReturnType<typeof describeStrategyLine>;
+type Line = ReturnType<typeof describeStrategyLine>;
+type Entry = {
+  recipient: Line["recipient"];
+  binding: Pick<Line["binding"], "action" | "need">;
+  option: Pick<Line["option"], "role" | "provider"> & {
+    defense?: Pick<NonNullable<Line["option"]["defense"]>, "kind">;
+    score?: Pick<
+      NonNullable<Line["option"]["score"]>,
+      "phase" | "points" | "afterDefense"
+    >;
+  };
+};
 
 // Resolve the exact server created by the ICE, even when the HQ agenda
 // and other copies can also be installed at a different new remote.
@@ -69,7 +81,6 @@ export function agendaAfterIce(
     head.actionId !== entry.binding.action ||
     typeof requested !== "string" ||
     recipient.site !== requested ||
-    !agenda?.title ||
     !ice?.title
   )
     throw Error("corp_agenda_followup:unbound_project");
@@ -78,8 +89,26 @@ export function agendaAfterIce(
     head,
     view,
     moves,
-    agenda.instanceId,
+    recipient.agenda,
   );
+  // A second layer of ICE can protect an agenda already in this fort.
+  // Only an HQ project can generate a follow-up installation.
+  if (!agenda) {
+    const installed = (v: View) =>
+      visibleInstalledRoot(v.servers.find((s) => s.id === fort)).find(
+        (c) => c.instanceId === recipient.agenda && c.type === "agenda",
+      );
+    if (
+      option.score.phase === "hold_safekept_agenda" &&
+      !move &&
+      installed(input.playerView) &&
+      installed(view)
+    )
+      return;
+    throw Error("corp_agenda_followup:unbound_project");
+  }
+  if (!agenda.title || option.score.phase === "hold_safekept_agenda")
+    throw Error("corp_agenda_followup:unbound_project");
   return {
     move,
     evidence: {

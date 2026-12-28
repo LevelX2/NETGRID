@@ -2415,6 +2415,21 @@ belegen, dass derselbe Agenda-Score sonst im nackten neuen Remote zugelassen,
 im vorhandenen Fort jedoch vor dem Risiko-/Kostenvergleich ausgeschlossen wurde.
 Die Ausnahme verspricht keinen sicheren Score über den Runnerzug.
 
+### Bindung von Schutz und Wertungsziel
+
+Die Vorschau nach einem ICE-Einbau sucht eine Einbaufolge für eine
+HQ-Agenda nur im tatsächlich geschützten Fort. Bei
+`hold_safekept_agenda` liegt die Empfängerin bereits dort. Die identische
+Kopie muss vor und nach dem ICE-Einbau im installierten Root desselben
+Forts nachweisbar sein. Ein früheres `new_remote` in der Bedarfskennung
+ist keine Ortsangabe für den Folgeschritt.
+
+Bei einer Wertung mit Fortwahl bezeichnet `selectedServerId` das Ziel
+des Effekts. Es kann vom Wertungsort abweichen. Zielprojektion und
+kanonischer Aufruf binden dieses Feld der aktuellen LegalAction, damit
+Zielvarianten der gleichen Agenda getrennte Angebote bleiben. Eine
+Wertung ohne Ziel erhält keinen erfundenen Empfänger.
+
 ### Vertikale Implementierung der Agendaentscheidung
 
 `packages/ai/src/corp/score/` bündelt den Owner:
