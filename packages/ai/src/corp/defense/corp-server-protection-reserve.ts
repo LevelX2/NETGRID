@@ -7,7 +7,10 @@ import {
 } from "@netgrid/engine";
 import type { AiDecisionInput } from "@netgrid/shared";
 import type { CorpExactIceRezRouteProjection } from "../../runtime/corp-exact-ice-rez-route";
-import { assessBestFundedCorpScoreProtection } from "../../runtime/corp-funded-score-protection";
+import {
+  assessBestFundedCorpScoreProtection,
+  type CorpBestFundedScoreProtectionInput,
+} from "../../runtime/corp-funded-score-protection";
 import {
   readCorpCentralAgendaExposure,
   readCorpCurrentCentralAgendaExposure,
@@ -147,6 +150,8 @@ export type CorpServerProtectionClaim = Readonly<{
   terminal: boolean;
   credits: number;
   iceIds: readonly string[];
+  encounterPayment?: { iceId: string; credits: number };
+  effect?: "tax" | "partial";
 }>;
 
 type CorpProtectionClaimScope = Readonly<{
@@ -239,6 +244,55 @@ export function corpServerProtectionClaims(
   return result;
 }
 
+/** Compare a single paid encounter stop with the ordinary rez portfolio.
+ * Keep the Engine rez prices intact. A selected branch must actually use
+ * this ICE and stop access, including public Runner preparation. */
+function cheaperEncounterStop(
+  input: CorpBestFundedScoreProtectionInput,
+  ceiling: number,
+) {
+  let best: CorpServerProtectionClaim["encounterPayment"] | undefined;
+  let iceIds: string[] = [];
+  for (const ice of input.serverIce) {
+    const post = ice.effectivePostRezRunQuote;
+    const quote = ice.rezzed
+      ? ice.effectiveRunQuote
+      : post?.complete && ice.effectiveRezCostQuote?.complete && ice.effectiveRezCostQuote.costKind === "fixed"
+        ? post.effectiveRunQuote
+        : undefined;
+    const effects = quote?.conditionalEncounterEffects;
+    const effect = effects?.[0];
+    if (
+      effects?.length !== 1 ||
+      effect?.kind !== "corp_paid_add_end_the_run_subroutine" ||
+      quote?.subroutines.length !== 0 ||
+      !Number.isSafeInteger(effect.creditCost) ||
+      effect.creditCost <= 0 ||
+      effect.creditCost >= ceiling
+    ) continue;
+    const paid = assessBestFundedCorpScoreProtection({
+      ...input,
+      serverIce: input.serverIce.map((card) =>
+        card === ice ? { ...ice, reservedEncounterCredits: effect.creditCost } : card,
+      ),
+      availableCorpCredits: Math.max(0, input.availableCorpCredits - effect.creditCost),
+    });
+    if (paid.knowledge !== "known" || paid.minimumSatisfyingRezCost === undefined ||
+        !paid.minimumSatisfyingRezCosts) continue;
+    const costs = paid.minimumSatisfyingRezCosts;
+    const total = paid.minimumSatisfyingRezCost + effect.creditCost;
+    if (
+      !Number.isSafeInteger(total) || total >= ceiling ||
+      costs.some((c) => (c.agendaPoints ?? 0) !== 0) ||
+      (!ice.rezzed && !costs.some((c) => c.iceInstanceId === ice.instanceId))
+    ) continue;
+    ceiling = total;
+    iceIds = costs.map((c) => c.iceInstanceId);
+    best = { iceId: ice.instanceId, credits: effect.creditCost };
+  }
+  return best && { credits: ceiling, iceIds, encounterPayment: best };
+}
+
 function quoteServerProtectionClaims(
   input: AiDecisionInput,
   leavingHqCardId: string | undefined,
@@ -270,7 +324,15 @@ function quoteServerProtectionClaims(
         )
       : 1;
     const protectionInput = {
-      serverIce: server.ice,
+      // An active, optional paid stop may also be left unused. Compare that
+      // branch first so a different free stop never creates a paid claim.
+      serverIce: server.ice.map((ice) =>
+        ice.rezzed && ice.effectiveRunQuote?.conditionalEncounterEffects?.some(
+          (effect) => effect.kind === "corp_paid_add_end_the_run_subroutine",
+        )
+          ? { ...ice, reservedEncounterCredits: 0 }
+          : ice,
+      ),
       serverRoot: visibleInstalledRoot(server),
       runnerRig: input.playerView.opponent.rig ?? [],
       runnerSetAside: input.playerView.specialZones?.setAside ?? [],
@@ -317,8 +379,21 @@ function quoteServerProtectionClaims(
       maximumRunnerAccessSuccessProbability: { numerator: 0, denominator: 1 },
     };
     const protection = assessBestFundedCorpScoreProtection(protectionInput);
+    const alternative = cheaperEncounterStop(
+      protectionInput,
+      (protection.knowledge === "known" && protection.minimumSatisfyingRezCost !== undefined &&
+        !protection.minimumSatisfyingRezCosts?.some((cost) => cost.agendaPoints)
+        ? protection.minimumSatisfyingRezCost : Infinity),
+    );
+    const binding = {
+      serverId: server.id,
+      observedAtStateVersion: input.playerView.stateVersion,
+      expectedPoints: exposure.expectedPoints,
+      terminal,
+    };
     if (protection.knowledge !== "known") {
-      unknownServerIds.push(server.id);
+      if (alternative) claims.push({ ...binding, ...alternative });
+      else unknownServerIds.push(server.id);
       continue;
     }
     const partialTerminalProtection =
@@ -343,6 +418,10 @@ function quoteServerProtectionClaims(
         protection.rezSearchIncomplete === true) ||
       partialTerminalProtection ||
       materialTax;
+    if (alternative && (!useFundedProgress || alternative.credits <= availableCorpCredits)) {
+      claims.push({ ...binding, ...alternative });
+      continue;
+    }
     const credits = useFundedProgress
       ? protection.totalSelectedRezCost
       : protection.minimumSatisfyingRezCost;
@@ -357,12 +436,11 @@ function quoteServerProtectionClaims(
     )
       continue;
     claims.push({
-      serverId: server.id,
-      observedAtStateVersion: input.playerView.stateVersion,
-      expectedPoints: exposure.expectedPoints,
-      terminal,
+      ...binding,
       credits,
       iceIds: costs.map((c) => c.iceInstanceId),
+      ...(partialTerminalProtection ? { effect: "partial" as const }
+        : materialTax ? { effect: "tax" as const } : {}),
     });
   }
   claims.sort(

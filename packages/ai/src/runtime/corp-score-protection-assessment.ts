@@ -174,6 +174,8 @@ export type CorpScoreProtectionIceInput = Readonly<{
   subtypes?: string[];
   effectiveRunQuote?: VisibleEffectiveIceRunQuote;
   certifiedZeroBidTraceStopId?: string;
+  /** A separately priced encounter projection, never part of the rez quote. */
+  reservedEncounterCredits?: number;
   /** One Engine-certified exclusive choice for a conditional followup route.
    * Preserve the printed subroutine as the Breaker identity. */
   selectedPrintedMode?: { subroutineIndex: number; modeId: string };
@@ -1093,7 +1095,17 @@ function readSupportedIce(
   }
   const effects = quote?.conditionalEncounterEffects ?? [];
   let encounterPassProbability: Rational | undefined;
-  if (effects.length > 0) {
+  const optionalAddition =
+    effects.length === 1 &&
+    effects[0]?.kind === "corp_paid_add_end_the_run_subroutine" &&
+    quote?.subroutines.length === 0 &&
+    positiveSafeInteger(effects[0].creditCost) &&
+    (card.reservedEncounterCredits === 0 ||
+      card.reservedEncounterCredits === effects[0].creditCost);
+  const paidAddition = optionalAddition && card.reservedEncounterCredits !== 0;
+  if (card.reservedEncounterCredits !== undefined && !optionalAddition)
+    return { knowledge: "unknown", reason: "invalid_effective_run_quote" };
+  if (effects.length > 0 && !optionalAddition) {
     if (effects.some((effect) => effect.kind !== "random_encounter_run_end"))
       return {
         knowledge: "unknown",
@@ -1125,7 +1137,11 @@ function readSupportedIce(
   const subroutines: readonly (
     | CardPlanningSubroutine
     | VisibleEffectiveSubroutine
-  )[] = quote?.subroutines ?? definition.subroutines ?? [];
+  )[] = paidAddition
+    // A planning identity only. The normal break search still has to resolve
+    // this single Engine-quoted addition against every public breaker.
+    ? [{ id: "encounter-addition", type: "end_the_run" }]
+    : quote?.subroutines ?? definition.subroutines ?? [];
   const paidStop = subroutines.find(
     (subroutine) => subroutine.type === "corp_pay_to_end_run",
   );
@@ -1216,6 +1232,7 @@ function readSupportedIce(
     // Keep other catalog/profile contradictions explicitly unknown.
     (!(card.maintenance === true && quote?.subroutines.length === 0) &&
       !emptyDynamicPacket &&
+      !optionalAddition &&
       !encounterPassProbability &&
       !paidStop &&
       catalogMechanicsContradictDirectSubroutines(

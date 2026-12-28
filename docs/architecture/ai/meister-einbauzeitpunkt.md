@@ -126,19 +126,50 @@ Unterschiede betreffen konkrete Entscheidungen und Angriffswege.
   Reihenfolge. Am Zugende sind vier Credits verfügbar. Die Partien
   enden mit demselben Zustandswert und 7 zu 0.
 
-**Folgerung.** Zuerst die Kosten und Wirkung bezahlter Fähigkeiten
-während der Begegnung in der gemeinsamen Schutzbewertung prüfen.
-Solange eine Alternative ungeklärt ist, belegt ein bekannter
-Schutzweg keinen notwendigen Mindestbetrag. Anschließend den Verlust
-an Schutz vor einer Ausgabe über alle Aufträge hinweg vergleichen.
-Dabei zwischen gestopptem und verteuertem Zugriff unterscheiden.
-Frist, Wiederauffüllung, alternative Abwehr und der Nutzen der
-konkurrierenden Aktion gehören in denselben Vergleich. Die Prüffälle
-rechtfertigen keine allgemeine Guthabensperre.
+### Finanzierung nach der Korrektur
 
-Die privaten Nachweise liegen im Messworktree unter
-`docs/Berichte/Projekt-Meister/B2.1/Finanzierung-02da4c9b933/` und
-im Hauptcheckout unter `docs/Berichte/Projekt-Meister/Finanzierung-02da4c9b933/`.
+Oldboy Bot und Maestro Bot H nutzen denselben [Vergleich der Schutzreserven](corp-plan-contracts.md#schutzreserve-bei-einem-planwechsel).
+Die strategischen Gewichte bleiben gleich. Die gemeinsame Berechnung
+verändert, welche Aktionen beide Bots zur Wahl haben.
+
+| Originalstellung | Freie Wahl beider Bots an genau dieser Stelle | Begründung |
+| --- | --- | --- |
+| 051/308 | Grundgeld, danach 14 Credits | Der Einbau vor dem leeren r2 würde die HQ-Verteidigung für 13 Credits um zwei Credits verfehlen. Auch wenn der Runner sich vorbereiten kann, bleibt der Zugriff teurer. |
+| 072/185 | Elena Laskova entsorgen, danach 6 Credits | Riddler braucht zwei Credits für die Aktivierung und zwei für die zusätzliche Subroutine. Die acht Credits für Sumo 2008 sind damit entbehrlich. |
+| 013/99 | Priority Requisition entwickeln, danach 3 Credits | Die aktive Crystal Wall reicht aus. Die zweite Kopie erfordert hier keine Reserve. |
+
+Alle sechs Einzelschritte wurden aus dem gespeicherten Zustand mit den
+damaligen Bot-Eingaben ausgeführt und per Replay bestätigt. Eine
+zusätzliche native Stellung prüft die tatsächliche Lücke mit einem freien
+Geldklick, einem gebundenen Klick und abgefangenem Einkommen.
+
+**Freie Partien ab Spielbeginn.** Beide Bots spielten je Start dieselbe
+Befehlsfolge gegen den festen Runner. Alle sechs Replays stimmen.
+
+| Start | Erste Änderung gegenüber der Ausgangsfassung | Ergebnis Corp zu Runner vorher → nachher | Befehle je Bot |
+| --- | --- | --- | ---: |
+| 051 | 308, Grundgeld statt ICE vor r2 | 7 zu 4 → 7 zu 4 | 332 |
+| 072 | 167, Einbau in r2 statt weiterem Sparen | 0 zu 7 → 2 zu 8 | 360 |
+| 013 | 98, Entwicklung statt weiterem Sparen, Wertung bei 101 | 7 zu 0 → 7 zu 0 | 181 |
+
+Nur 051 erreichte die ursprüngliche Entscheidung unverändert. Die
+Ergebnisse von 072 und 013 lassen sich daher nicht der einzelnen Aktion
+bei 185 oder 99 zuschreiben. Kein Sieger wechselte. Aus diesen drei
+bekannten Starts folgt keine Aussage über die allgemeine Spielstärke.
+
+**Grenze der Wiederauffüllung.** Eine erste Fassung stellte auch bereits
+gebundene Klicks für Grundgeld zur Verfügung. Damit entfiel in 051
+bereits bei 194 das Ziehen für die Verteidigung und der Runner gewann.
+Der Gegenlauf mit getrennten Budgets reproduzierte bei beiden Bots die
+Ausgangsfolge bis einschließlich 307 und den Sieg der Corp. Die
+[Regressionstests](../../../packages/ai/src/corp/defense/defense-protection-review.native.test.ts)
+prüfen diese Budgetgrenze unabhängig vom Partieausgang.
+
+Die privaten Nachweise einschließlich `Fest.mts`, `Partien.mts` und
+`Nachpruefung.md` liegen im Meister-Worktree unter
+`docs/Berichte/Projekt-Meister/B2.1/Finanzierung-02da4c9b933/`.
+Die Voruntersuchung liegt zusätzlich im Hauptcheckout unter
+`docs/Berichte/Projekt-Meister/Finanzierung-02da4c9b933/`.
 
 ## Privater Versuch mit Maestro Bot H
 
