@@ -7887,6 +7887,12 @@ dürfen diesen Befund nicht überstimmen. Ein verzögert günstiger Breakeraufba
 und bereits gebundene Fortschritts-/Installationsfenster behalten ihre eigenen
 Nachweise; fehlender unmittelbarer Installationsbedarf verbietet sie nicht.
 
+Passt dasselbe vorbereitete Programm zu mehreren Bedarfen, prüft der
+Owner sie in Prioritätsreihenfolge bis zum ersten ausführbaren Zweck.
+Ein nicht finanzierbarer oder speicherschädlicher Weg sperrt keinen
+anderen Server. Der Planer erhält dieselbe native Aktion einmal mit
+ihrer tragfähigen Bindung.
+
 In der Runner-Hauptphase benötigt bezahlte Coverage-Beschleunigung einen
 vollständigen aktuell finanzierten Zugriffsnachweis aus
 `shell-traders-access.ts`. Er bindet Quelle, vorbereitete Karten, Server,

@@ -2818,6 +2818,7 @@ function context(
             targetRequirements: [],
             visibility: "private_to_actor",
             payload: {
+              delayedInstallAbility: "set_aside_from_grip",
               targetCardId: target?.targetId,
               targetCardDefinitionId: target?.targetDefinitionId,
             },

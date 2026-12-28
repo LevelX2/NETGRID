@@ -3,8 +3,10 @@ import {
   exactShellTradersStartTurnAction,
   type ShellTradersStartTurnState,
 } from "./shell-traders-start-turn";
-import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
-import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
+import { currentSourceCandidates } from "../../actions/current-source-candidates";
+import { currentLegalActionsById } from "../../actions/current-legal-action";
+import { semanticCandidatesByAction } from "../../actions/semantic-candidate-index";
+import { delayedInstallAbilityForAction } from "../../actions/delayed-install-action";
 import type {
   PlanModule,
   PlanMaterialization,
@@ -173,11 +175,16 @@ function destinationCandidates(
     binding.kind === "shell_traders_start_turn"
       ? exactShellTradersStartTurnAction(context.input, binding)
       : exactShellTradersDestinationAction(context.input, binding);
-  return context.actionCandidates
+  if (!action || context.input.side !== "runner") return [];
+  return (
+    semanticCandidatesByAction(context.input, context.actionCandidates).get(
+      action.actionId,
+    ) ?? []
+  )
     .filter(
       (candidate) =>
-        action &&
-        candidate.actionId === action.actionId &&
+        candidate.actorSide === "runner" &&
+        candidate.stateVersion === context.input.playerView.stateVersion &&
         candidate.actionType === "resolve_choice",
     )
     .map((candidate) => ({ candidate, stepValue: 1 }));
@@ -187,61 +194,31 @@ function shellTradersPipelineCandidates(
   context: PlanSchedulerContext,
   signal: RunnerShellTradersPipelineSignal,
 ): PlanMaterialization["candidates"] {
-  const actionIds = new Set(signal.actionIds);
-  return context.actionCandidates
-    .filter(
-      (candidate) =>
-        actionIds.has(candidate.actionId) &&
-        candidate.actionType === "trigger_ability" &&
-        shellTradersCandidateMatchesExactBinding(context, candidate, signal) &&
+  const { input, actionCandidates } = context;
+  if (input.side !== "runner" || signal.phase === "hold") return [];
+  const actions = currentLegalActionsById(input);
+  const ability =
+    signal.phase === "prepare" ? "set_aside_from_grip" : "remove_shell_counter";
+  return currentSourceCandidates(
+    input,
+    actionCandidates,
+    signal.actionIds,
+    signal.sourceCardInstanceId,
+  )
+    .filter((candidate) => {
+      const action = actions.get(candidate.actionId);
+      return (
+        action?.type === "trigger_ability" &&
+        candidate.sourceDefinitionId === signal.sourceDefinitionId &&
+        delayedInstallAbilityForAction(action) === ability &&
+        action.payload?.targetCardId === signal.targetCardInstanceId &&
+        action.payload?.targetCardDefinitionId === signal.targetDefinitionId &&
         !context.actionDispositions?.some(
           (disposition) =>
             disposition.actionId === candidate.actionId &&
             disposition.disposition === "explicitly_nonproductive",
-        ),
-    )
-    .map((candidate) => ({
-      candidate,
-      stepValue: 0, // Assessment owns the full pipeline value.
-    }));
-}
-
-function shellTradersCandidateMatchesExactBinding(
-  context: PlanSchedulerContext,
-  candidate: ActionSemanticCandidate,
-  signal: RunnerShellTradersPipelineSignal,
-): boolean {
-  if (
-    candidate.sourceCardInstanceId !== signal.sourceCardInstanceId ||
-    (candidate.sourceDefinitionId !== undefined &&
-      candidate.sourceDefinitionId !== signal.sourceDefinitionId)
-  ) {
-    return false;
-  }
-  const legalAction = context.input.legalActions.find(
-    (action) => action.actionId === candidate.actionId,
-  );
-  if (
-    !actionMatchesCurrentDecision(context.input, legalAction) ||
-    legalAction.source !== signal.sourceCardInstanceId ||
-    legalAction.type !== "trigger_ability"
-  )
-    return false;
-  const payloadTargetCardId = legalAction.payload?.targetCardId;
-  const payloadTargetDefinitionId = legalAction.payload?.targetCardDefinitionId;
-  if (typeof payloadTargetCardId === "string") {
-    return (
-      payloadTargetCardId === signal.targetCardInstanceId &&
-      (typeof payloadTargetDefinitionId !== "number" ||
-        payloadTargetDefinitionId === signal.targetDefinitionId)
-    );
-  }
-  const exactTarget = candidate.targetContext?.selectedTargets.find(
-    (target) => target.targetId === signal.targetCardInstanceId,
-  );
-  return (
-    exactTarget !== undefined &&
-    (exactTarget.targetDefinitionId === undefined ||
-      exactTarget.targetDefinitionId === signal.targetDefinitionId)
-  );
+        )
+      );
+    })
+    .map((candidate) => ({ candidate, stepValue: 0 }));
 }
