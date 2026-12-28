@@ -7,7 +7,7 @@ import {
 } from "../simulation";
 import { standardSnapshot } from "./rd-express.test-support";
 import { explainIceInstallation } from "./corp-ice-installation";
-import { explainIncome, explainIncomeChecks } from "./corp-economy-routes";
+import { explainIncome, explainIncomeChecks, explainInvestments } from "./corp-economy-routes";
 import { explainPriorities } from "./corp-priority-explanation";
 import { explainIceRoutes } from "./corp-ice-routes";
 
@@ -100,18 +100,19 @@ function checkOrigins(batch: CorpStrategyBatch, index: number) {
     edit(copy);
     expect(() => explainIceRoutes(copy, applied)).toThrow("ice_" + cause);
   };
-  const hq = (w: typeof frame) =>
+  const installed = (w: typeof frame) =>
     w.domain!.resources.installations.find(
       (a) => a.actionId === applied.actionId,
     )!;
-  corrupt((w) => hq(w).version++, "assessment");
+  corrupt((w) => installed(w).version++, "assessment");
   corrupt((w) => {
-    hq(w).source = "other";
+    installed(w).source = "other";
   }, "assessment");
   corrupt((w) => {
-    hq(w).fort = "rd";
+    const step = installed(w);
+    step.fort = step.fort === "hq" ? "rd" : "hq";
   }, "assessment");
-  corrupt((w) => w.domain!.resources.installations.push(hq(w)), "assessment");
+  corrupt((w) => w.domain!.resources.installations.push(installed(w)), "assessment");
   corrupt((w) => {
     const x = w.domain!.exclusions.find(
       (a) => a.actionId === applied.actionId,
@@ -155,6 +156,25 @@ it.each([false, true])(
     const batch = ivory(maestro);
     checkDraw(batch);
     const windows = explainCorpDecisions(batch);
+    const later = windows.find(w => w.investments.some(
+      i => i.check.deferredStart && i.check.installation?.status === "unpayable",
+    ))!;
+    const original = batch.windows.find(w => w.index === later.index)!;
+    const receiptWindow = batch.study.agendaWindows.find(w => w.actionIndex === later.index)!;
+    for (const change of ["price", "missing", "net", "gap"]) {
+      const copy = structuredClone(original);
+      const check = copy.domain!.resources.campaigns.find(
+        c => c.deferredStart && c.installation?.status === "unpayable",
+      )!;
+      expect(check.deferredStart).toMatchObject({
+        futureRezCredits: 6, conditionalNetCredits: 1,
+      });
+      if (change === "price") check.deferredStart!.futureRezCredits++;
+      if (change === "missing") delete check.deferredStart;
+      if (change === "net") check.deferredStart!.conditionalNetCredits++;
+      if (change === "gap") check.deferredStart!.futureRezFundingGap = 0;
+      expect(() => explainInvestments(copy, receiptWindow)).toThrow("investment_binding");
+    }
     expect(windows[0]!.priorities).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
@@ -358,17 +378,22 @@ it.each([false, true])(
           : "economy_receipt",
       );
     }
-    const prep = windows.find((w) => w.index === (maestro ? 78 : 170))!;
+    const central = maestro ? "hq" : "rd";
+    const other = maestro ? "rd" : "hq";
+    const prep = windows.find(w =>
+      w.defense?.installation?.command.card === (maestro ? "Wall of Static" : "Rock Is Strong") &&
+      w.defense.installation.installed === central,
+    )!;
     const ice = prep.defense!.installation!;
     expect(prep.execution.selection).toBe("direct");
     expect(ice.command).toMatchObject({
       action: prep.execution.action,
-      site: "hq",
+      site: central,
       card: maestro ? "Wall of Static" : "Rock Is Strong",
       cost: { credits: 2, clicks: 1 },
     });
     expect(ice.recommendation).toEqual(ice.command);
-    expect(ice.installed).toBe("hq");
+    expect(ice.installed).toBe(central);
     expect(ice.draw).toBeNull();
     checkOrigins(batch, prep.index);
     const d = prep.defense!;
@@ -379,7 +404,7 @@ it.each([false, true])(
       )!;
     const issue = (site: string) =>
       d.excluded.find((e) => e.actionId === place(site).command.action);
-    expect(place("hq")).toMatchObject({
+    expect(place(central)).toMatchObject({
       initial: { status: "effect_missing" },
       assessment: { status: "effect_missing" },
       orders: [
@@ -391,21 +416,21 @@ it.each([false, true])(
         },
       ],
     });
-    expect(issue("hq")).toMatchObject({
+    expect(issue(central)).toMatchObject({
       reason: "no_install_projection",
       staging: {
         status: "offered",
         pressure: "terminal",
         budget: {
           install: 2,
-          remaining: maestro ? 0 : 1,
-          rez: maestro ? 3 : 4,
-          gap: 3,
+          remaining: maestro ? 0 : 4,
+          rez: maestro ? 3 : 6,
+          gap: maestro ? 3 : 2,
           clicksLeft: 1,
         },
       },
     });
-    expect(place("rd").assessment?.status).toBe("effect_missing");
+    expect(place(other).assessment?.status).toBe("effect_missing");
     if (maestro) {
       expect(place("rd").orders).toMatchObject([
         { eligible: true, retained: false, materialized: false, heads: [] },
@@ -422,14 +447,17 @@ it.each([false, true])(
         staging: { status: "offered", budget: { gap: 3 } },
       });
     } else {
-      expect(issue("rd")).toMatchObject({
+      expect(issue("hq")).toMatchObject({
         staging: {
-          status: "declined",
-          reason: "funding_horizon",
-          budget: { gap: 5, rez: 6 },
+          status: "offered",
+          pressure: "terminal",
+          budget: { gap: 2, rez: 6 },
         },
       });
-      expect(place("rd").orders).toEqual([]);
+      expect(place("hq").orders).toMatchObject([
+        { eligible: false, retained: false, materialized: false, heads: [] },
+      ]);
+      expect(d.band.placement?.selected).toEqual([ice.command.action]);
     }
     const rows = prep.proposals.filter(
       (p) =>
@@ -445,13 +473,13 @@ it.each([false, true])(
       ["defense_service", "retained", "generic"],
     ]);
     if (maestro) {
-      const ordered = batch.windows.find((w) => w.index === 78)!;
+      const ordered = batch.windows.find((w) => w.index === prep.index)!;
       const swapped = structuredClone(ordered);
       swapped.domain!.band.placement!.ranked.reverse();
       expect(() =>
         explainIceRoutes(
           swapped,
-          batch.study.agendaWindows.find((w) => w.actionIndex === 78)!,
+          batch.study.agendaWindows.find((w) => w.actionIndex === prep.index)!,
         ),
       ).toThrow("ice_ranking");
       const foreign = structuredClone(ordered);
@@ -460,7 +488,7 @@ it.each([false, true])(
       expect(() =>
         explainIceRoutes(
           foreign,
-          batch.study.agendaWindows.find((w) => w.actionIndex === 78)!,
+          batch.study.agendaWindows.find((w) => w.actionIndex === prep.index)!,
         ),
       ).toThrow("ice_ranking");
       const funding = windows.find((x) => x.index === 135)!.defense!;
