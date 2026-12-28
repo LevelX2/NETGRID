@@ -1,3 +1,8 @@
+import { hostedPaymentCredits } from "../../../../engine/src/game/run/run-duration-payment";
+import {
+  applyNativeAuditAction,
+  expectComparedRunnerActions,
+} from "../../test-fixtures/runner-plan-audit.test-support";
 import { spendCorpAgendaPoints } from "../../../../engine/src/game/state/corp-agenda-point-cost";
 import standardDeckCatalog from "../../../../../data/decks/standard-deck-catalog-1.0.0.json";
 import {
@@ -9,8 +14,9 @@ import type { DeckDefinition, GameState } from "@netgrid/shared";
 import { expect, it } from "vitest";
 import { RealEngineFixtureBuilder } from "../../evaluation/real-engine-fixture-builder";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
+import { chooseAiAction, releaseAiMatchRuntime } from "../../index";
 import { buildRunnerEconomyPosture } from "../../runner-economy-posture";
-import { currentAccessWindowCommitment } from "./run-window-access";
+import { assessCurrentAccessWindow } from "./run-window-access";
 import type { RunnerRunOrigin } from "../../plans/runner-run-origin-contract";
 import { runnerRunRiskContractReassessment } from "./run-window-assessment";
 import { completeEncounterBreakerPayment } from "./run-window-encounter-payment";
@@ -50,31 +56,41 @@ function step(
   if (!result.ok) throw new Error(JSON.stringify(result.error));
   return result.state;
 }
-function access(free: boolean, withDedicatedTrashCredits = false) {
+function access({
+  target,
+  credits,
+  dedicated = false,
+  free = false,
+}: {
+  target: number;
+  credits: number;
+  dedicated?: boolean;
+  free?: boolean;
+}) {
   const runnerDeck = deck("standard_proteus_runner_breaker_lab_2026_05_25");
   const poltergeist = 260;
-  if (
-    withDedicatedTrashCredits &&
-    !runnerDeck.cards.some((card) => card.id === poltergeist)
-  ) {
+  if (dedicated && !runnerDeck.cards.some((card) => card.id === poltergeist)) {
     runnerDeck.cards.push({ id: poltergeist, quantity: 1 });
   }
+  const corpDeck = deck("standard_corp_tycho_ice_stack");
+  if (!corpDeck.cards.some((c) => c.id === target))
+    corpDeck.cards.push({ id: target, quantity: 1 });
   let state = createGameAfterSetup({
     matchId: "access-reserve",
     seed: "access-reserve",
     runnerDeck,
-    corpDeck: deck("standard_corp_tycho_ice_stack"),
+    corpDeck,
   });
   state = step(state, "mandatory_draw");
   RealEngineFixtureBuilder.forState(state)
     .withCorpHqSize(0)
-    .withCorpCardInHq(free ? 456 : 530);
+    .withCorpCardInHq(target);
   state = step(state, "end_turn");
   if (free) {
     RealEngineFixtureBuilder.forState(state).withRunnerProgramInstalled(142);
     state.purgeableRunnerVirusCounters = { corp: { crumble: 2 } };
   }
-  if (withDedicatedTrashCredits) {
+  if (dedicated) {
     RealEngineFixtureBuilder.forState(state)
       .withRunnerCardInGrip(poltergeist)
       .withRunnerCredits(3);
@@ -82,9 +98,7 @@ function access(free: boolean, withDedicatedTrashCredits = false) {
   }
   state = step(state, "start_run");
   state = step(state, "access_card");
-  RealEngineFixtureBuilder.forState(state).withRunnerCredits(
-    free || withDedicatedTrashCredits ? 0 : 1,
-  );
+  RealEngineFixtureBuilder.forState(state).withRunnerCredits(credits);
   const input = buildAiDecisionInput(state, "runner", {
     difficulty: "hard",
     decisionId: "access-reserve",
@@ -97,58 +111,113 @@ function access(free: boolean, withDedicatedTrashCredits = false) {
       })),
     },
   });
+  const economy = {
+    ...buildRunnerEconomyPosture({ input }),
+    desiredCreditReserve: 10,
+  };
+  const admitted = Object.fromEntries(
+    input.legalActions.map((a) => [
+      a.actionId,
+      { admissible: true, evidenceCodes: [] },
+    ]),
+  );
   return {
+    state,
     input,
-    economy: {
-      ...buildRunnerEconomyPosture({ input }),
-      desiredCreditReserve: 10,
-    },
+    ...assessCurrentAccessWindow(input, economy, undefined, admitted),
   };
 }
 it("does not label a zero-credit native virus trash as unaffordable when its impact is declined", () => {
-  const { input, economy } = access(true);
+  const { input, accessCommitment } = access({
+    target: 456,
+    credits: 0,
+    free: true,
+  });
   expect(
     input.legalActions.find((a) => a.type === "trash_accessed_card")?.costs,
   ).toEqual([]);
-  expect(
-    currentAccessWindowCommitment(input, economy, undefined),
-  ).toMatchObject({
+  expect(accessCommitment).toMatchObject({
     payoff: "known_low_value",
     intendedAction: "decline",
     evidenceCode: "access_window_visible_impact_below_cost",
   });
 });
 it("retains the reserve reason when a paid native trash would increase its deficit", () => {
-  const { input, economy } = access(false);
+  const { input, accessCommitment } = access({ target: 530, credits: 1 });
   expect(
     input.legalActions.find((a) => a.type === "trash_accessed_card")?.costs,
   ).toEqual([{ credits: 1 }]);
-  expect(
-    currentAccessWindowCommitment(input, economy, undefined),
-  ).toMatchObject({
+  expect(accessCommitment).toMatchObject({
     payoff: "trash_unaffordable",
     intendedAction: "decline",
     evidenceCode: "access_window_trash_deferred_by_bound_reserve",
   });
 });
 
-it("reserves only general credits after the native dedicated trash payment", () => {
-  const { input, economy } = access(false, true);
-  expect(
-    input.legalActions.find((action) => action.type === "trash_accessed_card")
-      ?.payload,
-  ).toMatchObject({
-    accessTrashTotalCost: 1,
-    poltergeistRecurringCreditsAvailable: 2,
-  });
-  expect(
-    currentAccessWindowCommitment(input, economy, undefined),
-  ).toMatchObject({
-    payoff: "trash_affordable",
-    intendedAction: "trash",
-    trashBudget: 0,
-  });
-});
+it.each([
+  { target: 530, price: 1, cash: 0, remaining: 1 },
+  { target: 521, price: 4, cash: 2, remaining: 0 },
+])(
+  "compares and executes access to $target with $cash free credits and two restricted credits",
+  ({ target, price, cash, remaining }) => {
+    const { state, input, accessCommitment, actionAssessments } = access({
+      target,
+      credits: cash,
+      dedicated: true,
+    });
+    const trash = input.legalActions.find(
+      (action) => action.type === "trash_accessed_card",
+    )!;
+    expect(trash.payload).toMatchObject({
+      accessTrashTotalCost: price,
+      poltergeistRecurringCreditsAvailable: 2,
+    });
+    expect(accessCommitment).toMatchObject({
+      payoff: "trash_affordable",
+      intendedAction: "trash",
+      trashBudget: cash,
+    });
+    const result = chooseAiAction(input);
+    releaseAiMatchRuntime(state.matchId);
+    const decline = input.legalActions.find((a) => a.type === "decline_trash")!;
+    const [head] = expectComparedRunnerActions(
+      result,
+      "runner.convert_run_window",
+      cash > 0 ? [trash, decline] : [trash],
+    );
+    expect(result.actionId).toBe(trash.actionId);
+    // Paying solely from the program preserves as much cash as declining.
+    // The planner should compare them before pruning the weaker line.
+    if (cash === 0) {
+      const planning = result.decisionDebug!.planFirstDecision!.turnPlanning!;
+      const alternative = planning.heads.find(
+        (h) => h.actionId === decline.actionId,
+      )!;
+      expect(alternative.witnessValid).toBe(true);
+      expect(planning.pruneEvents).toContainEqual(
+        expect.objectContaining({
+          candidateId: alternative.candidateId,
+          reasonCode: "dominated_in_partition",
+        }),
+      );
+    }
+    expect(head!.assessment!.stepValue).toBeGreaterThan(
+      actionAssessments[trash.actionId]!.value!,
+    );
+    const program = state.runner.rig.programs.find(
+      (id) => state.cardInstances[id]?.definitionId === 260,
+    )!;
+    const after = applyNativeAuditAction(state, trash);
+    expect(hostedPaymentCredits(state, program)).toBe(2);
+    expect(hostedPaymentCredits(after, program)).toBe(remaining);
+    expect(after.runner.credits).toBe(0);
+    expect(after.corp.archives).toContain(state.run!.accessedCardId);
+    const skipped = applyNativeAuditAction(state, decline);
+    expect(skipped.runner.credits).toBe(cash);
+    expect(hostedPaymentCredits(skipped, program)).toBe(2);
+    expect(skipped.corp.archives).not.toContain(state.run!.accessedCardId);
+  },
+);
 
 it("rejects a voluntary trace break that spends the credits needed to reach a bound terminal remote", () => {
   const runnerDeck = deck("standard_runner_deep_market_engine");

@@ -218,7 +218,7 @@ export function runnerContext(
       ? initialFacts.handDevelopment
       : evaluateHandDevelopment(rigDemandProjection);
   const facts = factsForHand(handDevelopment, initialFacts);
-  const { economy, runTargets } = facts;
+  const { runTargets } = facts;
   const reusableCoverage =
     runTargets === initialFacts?.runTargets
       ? initialDomain?.rawCoverageGaps
@@ -238,7 +238,6 @@ export function runnerContext(
     input,
     candidates,
     runTargets,
-    economy,
     dependencies,
     activeRunRoot,
     runRiskReassessment,

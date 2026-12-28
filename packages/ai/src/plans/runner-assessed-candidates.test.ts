@@ -1,4 +1,5 @@
 import { expect, it, vi } from "vitest";
+import { currentLegalActionsById } from "../actions/current-legal-action";
 import { withDecisionDerivedCache } from "../decision-derived-cache";
 import { buildActionSemanticCandidates } from "../action-semantic-candidate";
 import {
@@ -30,9 +31,7 @@ function fixture() {
         (candidate) =>
           candidate.actionId === request.actionId &&
           candidate.stateVersion === frame.input.playerView.stateVersion &&
-          frame.input.legalActions.some(
-            (a) => a.actionId === request.actionId,
-          ) &&
+          currentLegalActionsById(frame.input).has(request.actionId) &&
           !frame.actionDispositions?.some(
             (d) => d.actionId === request.actionId,
           ),
@@ -61,8 +60,27 @@ it("hands each signal's assessed candidates to its own route once", () => {
   });
 });
 
+it("passes the latest assessment with each concrete value to materialization once", () => {
+  const { context, signal, build, routes } = fixture();
+  withDecisionDerivedCache(() => {
+    const first = routes.assess(context, signal);
+    expect(first.map((entry) => entry.stepValue)).toEqual([1]);
+    build.mockReturnValueOnce([
+      { candidate: context.actionCandidates[0]!, stepValue: 17 },
+    ]);
+    const second = routes.assess(context, signal);
+    expect(second.map((entry) => entry.stepValue)).toEqual([17]);
+    expect(routes.materialize(context, signal)).toEqual(second);
+    expect(build).toHaveBeenCalledTimes(2);
+    expect(routes.materialize(context, signal)).toEqual(first);
+    expect(build).toHaveBeenCalledTimes(3);
+  });
+});
+
 it.each([
   "state version",
+  "timing point",
+  "side",
   "legal actions",
   "semantic candidates",
   "disposition",
@@ -71,6 +89,9 @@ it.each([
   withDecisionDerivedCache(() => {
     expect(routes.hasRoute(context, signal)).toBe(true);
     if (change === "state version") context.input.playerView.stateVersion++;
+    if (change === "timing point")
+      context.input.playerView.timingPoint = "access.resolve_card";
+    if (change === "side") context.input.side = "corp";
     if (change === "legal actions") context.input.legalActions = [];
     if (change === "semantic candidates") context.actionCandidates = [];
     if (change === "disposition")

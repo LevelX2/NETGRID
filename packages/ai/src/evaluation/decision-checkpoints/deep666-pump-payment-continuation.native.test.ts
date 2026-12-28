@@ -3,7 +3,6 @@ import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
 import { buildActionCardSemanticProfilesByDefinitionId } from "../../actions/action-card-semantic-profiles";
-import { buildRunnerEconomyPosture } from "../../runner-run-target-evaluation";
 import { runnerRunWindowActionAssessments } from "../../runner/run-window/run-window-assessment";
 import { visibleSourceDefinitionsByInstanceId } from "../../runtime/visible-source-definitions";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -152,7 +151,6 @@ it("prices the retained information plan within the existing pump payment window
     input,
     candidates,
     [],
-    buildRunnerEconomyPosture({ input }),
     { runnerEncounterActionExclusion: () => undefined },
     {
       purpose: "information",

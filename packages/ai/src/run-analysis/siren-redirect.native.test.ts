@@ -28,7 +28,6 @@ import { runnerRunWindowActionAssessments } from "../runner/run-window/run-windo
 import { buildActionSemanticCandidates } from "../action-semantic-candidate";
 import { buildActionCardSemanticProfilesByDefinitionId } from "../actions/action-card-semantic-profiles";
 import { visibleSourceDefinitionsByInstanceId } from "../runtime/visible-source-definitions";
-import { buildRunnerEconomyPosture } from "../runner-run-target-evaluation";
 
 afterEach(resetResidentPlanPortfolioMemory);
 
@@ -454,7 +453,6 @@ describe("Runner encounter deflection", () => {
         input,
         candidates,
         [],
-        buildRunnerEconomyPosture({ input }),
         { runnerEncounterActionExclusion: () => undefined },
         { purpose: "information", encounterCreditSpendLimit },
         undefined,

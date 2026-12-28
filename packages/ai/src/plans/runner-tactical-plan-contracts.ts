@@ -262,6 +262,10 @@ export type RunnerRunWindowSignal = {
 
 export type RunnerRunWindowActionAssessment = {
   admissible: boolean;
+  accessTrash?: {
+    generalCreditCost: number;
+    recommendation: "trash" | "decline";
+  };
   binding?: "engine_restricted_run_sequence" | "current_window";
   value?: number;
   evidenceCodes: string[];

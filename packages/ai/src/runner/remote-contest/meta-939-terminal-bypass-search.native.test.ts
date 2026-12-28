@@ -36,8 +36,8 @@ const inputFor = (state: GameState) =>
     difficulty: "hard",
     ownDeckSnapshot,
   });
-const decide = (state: GameState) =>
-  chooseAiAction(inputFor(state), { persistTacticalPlanMemory: true });
+const decide = (input: ReturnType<typeof inputFor>) =>
+  chooseAiAction(input, { persistTacticalPlanMemory: true });
 
 afterEach(resetResidentPlanPortfolioMemory);
 
@@ -111,7 +111,7 @@ it("binds the legal search, its own Stack option and the fresh Remote bypass in 
       "abilities_on_play_search_stack_to_grip",
   )!;
   expect(initial.playerView.opponent.agendaPoints).toBe(5);
-  const searchDecision = decide(state);
+  const searchDecision = decide(initial);
   expect(searchDecision).toMatchObject({
     actionId: search.actionId,
     fallbackUsed: false,
@@ -122,8 +122,14 @@ it("binds the legal search, its own Stack option and the fresh Remote bypass in 
     },
   });
   state = apply(state, searchDecision);
-  const choice = inputFor(state).playerView.pendingChoice!;
-  const resolve = decide(state);
+  const selection = inputFor(state);
+  const choice = selection.playerView.pendingChoice!;
+  const resolve = decide(selection);
+  expect(resolve.selectedChoices?.choiceId).toBe(choice.choiceId);
+  const afterPlay = {
+    credits: state.runner.credits,
+    clicks: state.runner.clicks,
+  };
   const selectedOptionId = (
     resolve.selectedChoices?.selectedOptionIds as string[]
   )[0];
@@ -133,7 +139,8 @@ it("binds the legal search, its own Stack option and the fresh Remote bypass in 
   ).toBe(306);
   state = apply(state, resolve);
   const afterSearch = inputFor(state);
-  const run = decide(state);
+  expect(state.runner).toMatchObject(afterPlay);
+  const run = decide(afterSearch);
   expect(
     afterSearch.legalActions.find((action) => action.actionId === run.actionId),
   ).toMatchObject({
@@ -173,10 +180,13 @@ it.each([
       });
     }
   }
-  const decision = decide(state);
-  const action = inputFor(state).legalActions.find(
+  const input = inputFor(state);
+  const decision = decide(input);
+  const action = input.legalActions.find(
     (entry) => entry.actionId === decision.actionId,
   );
+  expect(action).toBeDefined();
+  expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
   expect(
     action?.payload?.cardImplementationAbilityKey ===
       "abilities_on_play_search_stack_to_grip" &&

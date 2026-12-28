@@ -16,6 +16,10 @@ import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-port
 import type { GameState, LegalAction, AiDecision } from "@netgrid/shared";
 
 import { afterEach, expect, it } from "vitest";
+import {
+  expectComparedRunnerActions,
+  applyNativeAuditAction,
+} from "../../test-fixtures/runner-plan-audit.test-support";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 afterEach(resetResidentPlanPortfolioMemory);
 
@@ -128,9 +132,15 @@ function runnerInput(state: GameState) {
   });
 }
 
-function choose(state: GameState) {
+function choose(state: GameState, reverse = false) {
   expect(validateGameState(state)).toMatchObject({ ok: true });
   const input = runnerInput(state);
+  if (reverse) {
+    input.legalActions = [...input.legalActions].reverse();
+    input.playerView.legalActions = [
+      ...input.playerView.legalActions,
+    ].reverse();
+  }
   const before = JSON.stringify(input);
   const decision = chooseAiAction(input);
   expect(JSON.stringify(input)).toBe(before);
@@ -176,17 +186,21 @@ it.each([
       routeQuote: { restrictedCreditsSpent: 2, fundingGap: 0 },
       prerunReserveQuote: { status: "satisfied" },
     });
-    for (const route of [result.hq, result.rd]) {
-      expect(
-        plan.turnPlanning!.heads.some((h) => h.actionId === route.actionId),
-      ).toBe(true);
-    }
+    expectComparedRunnerActions(result.decision, "runner.pressure_central", [
+      result.hq,
+      result.rd,
+    ]);
     expect(action).toMatchObject({
       type: "start_run",
       payload: { serverId: server },
     });
     let current = step(state, action, result.decision);
     let accessed = false;
+    const poolId = state.runner.rig.programs.find(
+      (id) => state.cardInstances[id]?.definitionId === 283,
+    )!;
+    const pool = (s: GameState) => s.cardInstances[poolId]!.counters?.bit ?? 0;
+    const startingPool = pool(state);
     // The Corp declines the hidden layer. The Runner chooses every break and access.
     for (let n = 0; n < 36 && current.run && !accessed; n++) {
       if (current.activeSide === "corp") {
@@ -202,14 +216,31 @@ it.each([
       const selected = input.legalActions.find(
         (a) => a.actionId === d.actionId,
       )!;
-      if (selected.type === "break_subroutine")
-        expect(d.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId).toBe(
-          "runner.convert_run_window",
-        );
+      expect(d.decisionDebug?.planFirstDecision).toMatchObject({
+        rootPlanInstanceId: plan.rootPlanInstanceId,
+        selectedPlan: { moduleId: "runner.convert_run_window" },
+        route: {
+          actionId: selected.actionId,
+          stateVersion: current.stateVersion,
+        },
+      });
       accessed = selected.type === "access_card";
-      current = step(current, selected, d);
+      const next = step(current, selected, d);
+      if (server === "hq" && selected.type === "pump_breaker") {
+        // Both boosts are necessary. The same action ID is offered in a new state.
+        const canBreak = (s: GameState) =>
+          getLegalActions(s, "runner").some(
+            (a) =>
+              a.type === "break_subroutine" && a.source === selected.source,
+          );
+        expect(canBreak(current)).toBe(false);
+        expect(pool(next)).toBe(pool(current) - 1);
+        expect(canBreak(next)).toBe(pool(next) === 0);
+      }
+      current = next;
     }
     expect(accessed).toBe(true);
+    if (server === "hq") expect(startingPool - pool(current)).toBe(2);
     expect(current.runner.credits).toBe(state.runner.credits);
     const replay = replayEvents(
       state,
@@ -247,16 +278,39 @@ it("respects a blocked hidden ICE reserve despite matching restricted credits", 
   );
 });
 
-it("preserves a stronger concrete multiaccess route over a speculative hand", () => {
-  const { input, decision } = choose(position({ concealed: false }));
-  const { action } = expectCurrentPlanBinding(input, decision, {
-    root: "runner.pressure_central",
-  });
-  expect(action).toMatchObject({
-    type: "play_event",
-    payload: { serverId: "rd" },
-  });
-});
+it.each([false, true])(
+  "compares both direct runs with the multiaccess event and pays only for the chosen R&D event (reverse %s)",
+  (reverse) => {
+    const state = position({ concealed: false });
+    const { input, decision, hq, rd } = choose(state, reverse);
+    const { action } = expectCurrentPlanBinding(input, decision, {
+      root: "runner.pressure_central",
+    });
+    expect(action).toMatchObject({
+      type: "play_event",
+      payload: { serverId: "rd" },
+    });
+    expectComparedRunnerActions(decision, "runner.pressure_central", [
+      hq,
+      rd,
+      action,
+    ]);
+    const next = applyNativeAuditAction(
+      state,
+      action,
+      decision.selectedChoices,
+    );
+    expect(next.run?.attackedServerId).toBe("rd");
+    expect(next.runner.clicks).toBe(state.runner.clicks - 1);
+    expect(next.runner.grip).toEqual(
+      state.runner.grip.filter((id) => id !== action.source),
+    );
+    expect(next.runner.credits).toBe(
+      state.runner.credits -
+        action.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0),
+    );
+  },
+);
 
 it("admits a mixed payment up to the liquid budget", () => {
   const { hq, path, plan } = choose(position({ hqIce: 444 }));

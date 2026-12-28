@@ -50,7 +50,11 @@ import {
   type LegalAction,
   type VisibleCard,
 } from "@netgrid/shared";
-import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
+import {
+  actionMatchesCurrentDecision,
+  currentLegalActionsById,
+} from "../../actions/current-legal-action";
+import { matchesRunnerRoute } from "../../plans/runner-tactical-module-support";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import {
   assessRandomBreakOrDamageRiskForVisibleRunPath,
@@ -93,10 +97,7 @@ import {
   runnerVisibleLethalIceDamageAssessment,
   runnerVisibleLethalIceDamageJackOutAssessment,
 } from "../../runner-damage-threat-assessment";
-import type {
-  RunnerEconomyPosture,
-  RunnerRunTargetEvaluation,
-} from "../../runner-run-target-evaluation";
+import type { RunnerRunTargetEvaluation } from "../../runner-run-target-evaluation";
 import { runnerRunTargetHasOptionalBonusRunValue } from "../../runner-run-target-guidance";
 import {
   currentEncounterCompleteSubroutineIndexes,
@@ -114,7 +115,6 @@ import type {
   RunWindowAssessmentServices,
   RunnerRunContinuationPayment,
 } from "./run-window-services";
-import { assessRunnerAccessTrashImpact } from "./runner-access-trash-impact";
 import {
   runnerFortPassTollWindow,
   runnerRunExitAction,
@@ -140,7 +140,6 @@ import {
   type KnownRezzedIcePathAssessment,
   visibleDeflectorSubroutineCanResolve,
 } from "../../visible-run-analysis";
-import { reservedAccessTrashCredits } from "./run-window-access";
 import { runnerTargetHasTerminalContestThreat } from "../../runtime/runner-terminal-contest-threat";
 import { optionalDamageBreakContinuationQuote } from "./run-window-encounter-budget";
 import { runnerRigAfterEncounter } from "../../runtime/runner-rig-after-encounter";
@@ -701,7 +700,6 @@ export function runnerRunWindowActionAssessments(
   input: AiDecisionInput,
   candidates: readonly ActionSemanticCandidate[],
   runTargets: readonly RunnerRunTargetEvaluation[],
-  economy: RunnerEconomyPosture,
   dependencies: RunWindowAssessmentServices,
   runOrigin: RunnerRunOrigin | undefined,
   runRiskReassessment: RunnerRunRiskReassessmentSignal | undefined,
@@ -709,20 +707,11 @@ export function runnerRunWindowActionAssessments(
   const assessments: NonNullable<
     RunnerPlanDomain["runWindows"][number]["actionAssessments"]
   > = {};
-  for (const candidate of candidates.filter((entry) =>
-    isRunnerRunWindowCandidate(input, entry),
-  )) {
-    const action = input.legalActions.find(
-      (entry) => entry.actionId === candidate.actionId,
-    );
-    if (
-      !action ||
-      action.side !== input.side ||
-      action.expiresAtStateVersion !== input.playerView.stateVersion ||
-      candidate.actorSide !== input.side ||
-      (candidate.stateVersion !== undefined &&
-        candidate.stateVersion !== input.playerView.stateVersion)
-    ) {
+  const actionsById = currentLegalActionsById(input);
+  for (const candidate of candidates) {
+    if (!isRunnerRunWindowCandidate(input, candidate, actionsById)) continue;
+    const action = actionsById.get(candidate.actionId);
+    if (!action || !matchesRunnerRoute(action, candidate)) {
       assessments[candidate.actionId] = {
         admissible: false,
         evidenceCodes: [
@@ -743,7 +732,6 @@ export function runnerRunWindowActionAssessments(
       candidate,
       action,
       runTargets,
-      economy,
       dependencies,
       runOrigin,
       runRiskReassessment,
@@ -808,7 +796,6 @@ function runnerRunWindowActionAssessment(
   candidate: ActionSemanticCandidate,
   action: AiDecisionInput["legalActions"][number],
   runTargets: readonly RunnerRunTargetEvaluation[],
-  economy: RunnerEconomyPosture,
   dependencies: RunWindowAssessmentServices,
   runOrigin: RunnerRunOrigin | undefined,
   runRiskReassessment: RunnerRunRiskReassessmentSignal | undefined,
@@ -1416,32 +1403,6 @@ function runnerRunWindowActionAssessment(
     input,
     candidate,
   );
-  const accessedDefinitionId = input.playerView.run.accessedCard?.definitionId;
-  const exactParentTrashTarget =
-    accessedDefinitionId !== undefined &&
-    runOrigin?.accessCommitment?.knownTargetDefinitionIds.includes(
-      accessedDefinitionId,
-    ) === true;
-  const accessTrashAction =
-    action.type === "trash_accessed_card"
-      ? action
-      : input.legalActions.find(
-          (candidateAction) => candidateAction.type === "trash_accessed_card",
-        );
-  const accessTrashImpact =
-    (action.type === "trash_accessed_card" ||
-      action.type === "decline_trash") &&
-    accessTrashAction
-      ? assessRunnerAccessTrashImpact({
-          input,
-          trashAction: accessTrashAction,
-          economyReserve: economy.desiredCreditReserve,
-          minimumCreditFloor: economy.minimumCreditFloor,
-          parentReservedCredits: exactParentTrashTarget
-            ? 0
-            : reservedAccessTrashCredits(input, runOrigin?.accessCommitment),
-        })
-      : undefined;
   const fortTrashObjective = runOrigin?.accessCommitment?.fortIceTrashObjective;
   const activeFortTrash = input.playerView.run?.successfulRunFortIceTrashQuote;
   const boundFortTrash =
@@ -1585,14 +1546,7 @@ function runnerRunWindowActionAssessment(
           ? { value: encounterEconomics.value }
           : strengthPumpSavings !== undefined
             ? { value: 350 + Math.min(80, strengthPumpSavings * 10) }
-            : accessTrashImpact
-              ? {
-                  value:
-                    action.type === "trash_accessed_card"
-                      ? accessTrashImpact.margin
-                      : -accessTrashImpact.margin,
-                }
-              : {}),
+            : {}),
         evidenceCodes: [
           accessAction
             ? "runner_access_window_action_plan_admissible"
@@ -1648,7 +1602,6 @@ function runnerRunWindowActionAssessment(
                   .filter(Boolean),
               ]
             : []),
-          ...(accessTrashImpact?.evidenceCodes ?? []),
           ...(runOrigin?.informationBoundaryReassessment?.evidenceCodes ?? []),
         ],
       };

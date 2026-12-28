@@ -28,7 +28,12 @@ function decide(s: GameState) {
   const decision = chooseAiAction(i);
   expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
   const action = i.legalActions.find((a) => a.actionId === decision.actionId)!;
-  expect(action).toBeDefined();
+  expect(action.expiresAtStateVersion).toBe(s.stateVersion);
+  if (s.pendingChoice) {
+    // Choice IDs in the decision use the Runner's visible aliases.
+    const choice = i.playerView.pendingChoice!;
+    expect(decision.selectedChoices?.choiceId).toBe(choice.choiceId);
+  }
   return { action, choices: decision.selectedChoices };
 }
 function play(
@@ -61,11 +66,16 @@ it("natively pays both scored tolls with exact funding while the executed end ro
   const chooseFirst = decide(first);
   expect(chooseFirst.choices).toMatchObject({ selectedOptionIds: ["pay"] });
   const second = play(first, chooseFirst.action, chooseFirst.choices);
+  expect(second.runner.credits).toBe(first.runner.credits - 2);
+  expect(second.runner.clicks).toBe(first.runner.clicks);
+  expect(second.pendingChoice).toBeDefined();
   const chooseAgain = decide(second);
   expect(chooseAgain.choices).toMatchObject({ selectedOptionIds: ["pay"] });
   const result = play(second, chooseAgain.action, chooseAgain.choices);
   expect(result.run?.successful).toBe(true);
-  expect(result.runner.credits).toBe(0);
+  expect(result.runner.credits).toBe(second.runner.credits - 2);
+  expect(result.runner.clicks).toBe(first.runner.clicks);
+  expect(result.pendingChoice).toBeUndefined();
   const alt = play(first, chooseFirst.action, {
     choiceId: first.pendingChoice!.choiceId,
     selectedOptionIds: ["end"],
@@ -92,7 +102,9 @@ it("natively refuses to pay a partial toll that cannot buy the second pass", () 
   const next = decide(lost);
   expect(next.choices).toMatchObject({ selectedOptionIds: ["end"] });
   const after = play(lost, next.action, next.choices);
-  expect(after.runner.credits).toBe(1);
+  expect(lost.runner.credits).toBe(first.runner.credits - 2);
+  expect(after.runner.credits).toBe(lost.runner.credits);
+  expect(after.run).toBeUndefined();
   replay(f.state, after);
   replay(f.state, refunded);
 });
@@ -144,5 +156,11 @@ it("classifies an offered remote run with a proven unpaid scored toll without sp
   const offer = getLegalActions(funded, "runner").find(remote)!;
   expect(offer.payload?.scoredRunStartTollForecastUnpayable).not.toBe(true);
   const toll = apply(funded, "runner", remote);
-  expect(decide(toll).choices).toMatchObject({ selectedOptionIds: ["pay"] });
+  const payment = decide(toll);
+  expect(payment.choices).toMatchObject({ selectedOptionIds: ["pay"] });
+  const resultAfterToll = play(toll, payment.action, payment.choices);
+  expect(resultAfterToll.runner.credits).toBe(0);
+  expect(resultAfterToll.runner.clicks).toBe(funded.runner.clicks - 1);
+  expect(resultAfterToll.run?.attackedServerId).toBe("r1");
+  replay(funded, resultAfterToll);
 });

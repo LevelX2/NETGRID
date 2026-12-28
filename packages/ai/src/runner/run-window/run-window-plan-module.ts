@@ -1,3 +1,4 @@
+import { runnerAssessedCandidates } from "../../plans/runner-assessed-candidates";
 import type { LegalAction } from "@netgrid/shared";
 import { currentLegalActionsById } from "../../actions/current-legal-action";
 import { currentRedirectedAccessStart } from "./redirected-access-start";
@@ -31,6 +32,8 @@ type RunWindowState = {
   signal: RunnerRunWindowSignal;
 };
 
+const routes = runnerAssessedCandidates(runWindowCandidates);
+
 export function runWindowModule(): PlanModule {
   return {
     moduleId: "runner.convert_run_window",
@@ -59,7 +62,7 @@ export function runWindowModule(): PlanModule {
       ),
     assess: (instance, context, portfolio) => {
       const current = state<RunWindowState>(instance);
-      const candidates = runWindowCandidates(context, current.signal);
+      const candidates = routes.assess(context, current.signal);
       const value =
         current.signal.purposeCode === "continue_engine_restricted_run_sequence"
           ? candidates.length > 0
@@ -97,7 +100,7 @@ export function runWindowModule(): PlanModule {
             : {}),
           purpose: `Convert run window ${current.signal.windowId}.`,
         },
-        candidates: runWindowCandidates(context, current.signal),
+        candidates: routes.materialize(context, current.signal),
       };
     },
   };
@@ -136,15 +139,21 @@ function runWindowCandidates(
   const budget = commitment?.trashBudget;
   const committed =
     commitment?.intendedAction === "trash" && typeof budget === "number"
-      ? admitted.filter(
-          (entry) =>
-            entry.actionType === "trash_accessed_card" &&
-            entry.sourceDefinitionId !== undefined &&
-            commitment.knownTargetDefinitionIds.includes(
+      ? admitted.filter((entry) => {
+          if (
+            entry.actionType !== "trash_accessed_card" ||
+            entry.sourceDefinitionId === undefined ||
+            !commitment.knownTargetDefinitionIds.includes(
               entry.sourceDefinitionId,
-            ) &&
-            actionCreditCost(entry) <= budget,
-        )
+            )
+          )
+            return false;
+          const offer = signal.actionAssessments?.[entry.actionId]?.accessTrash;
+          return offer
+            ? offer.recommendation === "trash" &&
+                offer.generalCreditCost <= budget
+            : actionCreditCost(entry) <= budget;
+        })
       : [];
   return admitted.map((candidate) => ({
     candidate,

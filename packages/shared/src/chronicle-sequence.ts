@@ -1,6 +1,11 @@
-import type { CompletionDrawPhase, CompletionDrawProfile } from "./completion-draw-receipt";
 import type { Side } from "./game-types";
 import { isCardDefinitionId, type CardDefinitionId } from "./identifiers";
+
+export const COMPLETION_DRAW_PREFIXES = {
+  maintenance: "normalMaintenance", installation: "runnerInstallation", damage: "firstDamage",
+} as const;
+export type CompletionDrawProfile = keyof typeof COMPLETION_DRAW_PREFIXES;
+export type CompletionDrawPhase = "opened" | "result";
 
 /** Damage rewards may open before income suspends them for a second Choice. */
 export const CHRONICLE_START_SLOTS = { choice: 0, drawInstall: 1, firstDamage: 2 } as const;
