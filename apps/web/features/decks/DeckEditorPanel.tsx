@@ -72,7 +72,7 @@ import { readLocalStorage } from "../../lib/local-storage";
 import { formatCardTypeLine } from "../cards/card-text-lines";
 import { CardSetPicker } from "../cards/CardSetPicker";
 import { DeckSetSummary } from "./DeckSetSummary";
-import { CardSetBadgeScopeContext, useCardDisplayTextResolver } from "../cards/card-display-settings";
+import { useCardDisplayTextResolver } from "../cards/card-display-settings";
 import { matchesCardTextSearch } from "../cards/card-display-text";
 import { DeckAgendaStatusBadge } from "./DeckAgendaStatusBadge";
 import type { StandardDeck } from "../account/account-deck-client";
@@ -1867,6 +1867,45 @@ export function DeckEditorPanel({
   );
   const libraryViewOpen = Boolean(selectedDeck) && openPanel === "view";
   const builderFiltersOpen = Boolean(selectedDeck) && openPanel === "filters";
+  const librarySearch = (
+    <div className="deckBuilderSearch">
+      <span className="deckSearchInputWrap">
+        <Search size={14} aria-hidden="true" />
+        <input
+          aria-label={t("search")}
+          value={builderSearch}
+          onChange={(event) => changeFilters({ search: event.target.value })}
+          placeholder={t("searchPlaceholder")}
+        />
+        {builderSearch ? (
+          <button
+            aria-label={t("clearSearch")}
+            className="deckSearchClearButton"
+            onClick={() => changeFilters({ search: "" })}
+            type="button"
+          >
+            <X size={14} />
+          </button>
+        ) : null}
+      </span>
+    </div>
+  );
+  const hiddenMatches = searchMatchesHiddenByFilters > 0 ? (
+    <div className="deckHiddenMatches" role="status">
+      <span>{t("hiddenByFilters", { count: searchMatchesHiddenByFilters })}</span>
+      <button
+        type="button"
+        onClick={() =>
+          changeFilters({
+            ...unrestrictedCardFilters(),
+            ...(sealedContext ? { onlyAvailable: false } : {}),
+          })
+        }
+      >
+        {t("resetFilters")}
+      </button>
+    </div>
+  ) : null;
   const libraryActions = (
     <div className="deckLibraryHeaderActions">
       <button
@@ -1901,7 +1940,7 @@ export function DeckEditorPanel({
       </button>
     </div>
   );
-  const workspace = (
+  return (
     <section
       className={`deckPanel panel ${sealedContext ? "sealedDeckPanel" : ""}`}
     >
@@ -1999,8 +2038,10 @@ export function DeckEditorPanel({
                         })}
                       </p>
                     </div>
+                    {librarySearch}
                     {libraryActions}
                   </div>
+                  {hiddenMatches}
                   <div
                     className="deckLibraryOptions"
                     role="group"
@@ -2071,50 +2112,6 @@ export function DeckEditorPanel({
                     aria-label={t("filter")}
                     hidden={!builderFiltersOpen}
                   >
-                    <label className="deckBuilderSearch">
-                      {t("search")}
-                      <span className="deckSearchInputWrap">
-                        <input
-                          value={builderSearch}
-                          onChange={(event) =>
-                            changeFilters({ search: event.target.value })
-                          }
-                          placeholder={t("searchPlaceholder")}
-                        />
-                        {builderSearch ? (
-                          <button
-                            aria-label={t("clearSearch")}
-                            className="deckSearchClearButton"
-                            onClick={() => changeFilters({ search: "" })}
-                            type="button"
-                          >
-                            <X size={14} />
-                          </button>
-                        ) : null}
-                      </span>
-                    </label>
-                    {searchMatchesHiddenByFilters > 0 ? (
-                      <div className="deckHiddenMatches" role="status">
-                        <span>
-                          {t("hiddenByFilters", {
-                            count: searchMatchesHiddenByFilters,
-                          })}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            changeFilters({
-                              ...unrestrictedCardFilters(),
-                              ...(sealedContext
-                                ? { onlyAvailable: false }
-                                : {}),
-                            })
-                          }
-                        >
-                          {t("resetFilters")}
-                        </button>
-                      </div>
-                    ) : null}
                     {sealedContext ? (
                       <div className="sealedAvailabilityControls">
                         <label
@@ -2778,10 +2775,5 @@ export function DeckEditorPanel({
         </div>
       </div>
     </section>
-  );
-  return (
-    <CardSetBadgeScopeContext.Provider value={sealedContext !== undefined}>
-      {workspace}
-    </CardSetBadgeScopeContext.Provider>
   );
 }

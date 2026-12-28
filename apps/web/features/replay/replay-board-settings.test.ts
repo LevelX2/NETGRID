@@ -111,9 +111,9 @@ describe("replay board settings", () => {
     });
   });
 
-  it.each(["set", "rarity", "hidden"] as const)("keeps explicit set badge mode %s when loading a replay", (setBadgeMode) => {
+  it.each(["set", "rarity", "hidden"] as const)("retains symbol visibility from saved %s preferences in replays", (setBadgeMode) => {
     const settings = loadReplayBoardSettings((key) => key === "netgrid.cardImageSkinSettings.v1" ? JSON.stringify({ cardLanguage: "fr", cardImageSourcePreference: "personal", showSetBadges: setBadgeMode !== "hidden", setBadgeMode }) : null);
-    expect(settings).toMatchObject({ cardLanguage: "fr", cardImageSourcePreference: "personal", showSetBadges: setBadgeMode !== "hidden", setBadgeMode });
+    expect(settings).toMatchObject({ cardLanguage: "fr", cardImageSourcePreference: "personal", showSetBadges: setBadgeMode !== "hidden" });
   });
 
 });

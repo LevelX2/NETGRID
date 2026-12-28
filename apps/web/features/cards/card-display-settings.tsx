@@ -8,20 +8,17 @@ import { useCatalogCardPresentations } from "../catalog/catalog-card-presentatio
 import { DEFAULT_SCALE_SETTINGS } from "../../lib/player-defaults";
 import {
   normalizeCardTooltipMode,
-  resolveCardSetBadgeMode,
   CARD_TOOLTIP_HOVER_OPEN_DELAY_MS,
   type CardScaleSettings,
   type CardTooltipSettings,
   type CardLanguage,
   type CardImageSourcePreference,
-  type CardSetBadgeMode,
 } from "../settings/settings-model";
 
 export type CardImagePreferenceSettings = {
   cardLanguage: CardLanguage;
   cardImageSourcePreference: CardImageSourcePreference;
   showSetBadges: boolean;
-  setBadgeMode?: CardSetBadgeMode | undefined;
 };
 
 export const ActionCardPreviewContext = createContext(false);
@@ -42,18 +39,6 @@ export const CardImagePreferenceContext =
     cardImageSourcePreference: "netgrid",
     showSetBadges: true,
   });
-
-/** True only within an explicitly bound Sealed deck workspace. */
-export const CardSetBadgeScopeContext = createContext(false);
-
-export function useCardSetBadgeMode(): CardSetBadgeMode {
-  const { showSetBadges, setBadgeMode } = useCardImagePreference();
-  return resolveCardSetBadgeMode(
-    showSetBadges,
-    setBadgeMode,
-    useContext(CardSetBadgeScopeContext),
-  );
-}
 
 export function useCardTooltipSettings(): CardTooltipSettings {
   return useContext(CardTooltipSettingsContext);

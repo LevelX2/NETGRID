@@ -12,11 +12,9 @@ import {
   normalizeCardTooltipMode,
   normalizeCardLanguage,
   normalizeCardImageSourcePreference,
-  normalizeCardSetBadgeMode,
   normalizeChronicleDetailMode,
   type CardLanguage,
   type CardImageSourcePreference,
-  type CardSetBadgeMode,
   type CardTooltipHoverDelayMs,
   type CardTooltipMode,
   type ChronicleDetailMode,
@@ -36,15 +34,7 @@ export function parseCardImages(raw: string) {
     ),
     showSetBadges:
       typeof parsed.showSetBadges === "boolean" ? parsed.showSetBadges : true,
-    setBadgeMode: normalizeCardSetBadgeMode(parsed.setBadgeMode),
   };
-}
-
-export function cardImagesWithBadgeMode(
-  current: ReturnType<typeof parseCardImages>,
-  setBadgeMode: CardSetBadgeMode | undefined,
-): ReturnType<typeof parseCardImages> {
-  return { ...current, showSetBadges: setBadgeMode !== "hidden", setBadgeMode };
 }
 
 function parseCardTooltips(raw: string) {
@@ -73,7 +63,6 @@ export function useCardPreferences() {
       cardLanguage: "en" as CardLanguage,
       cardImageSourcePreference: "netgrid" as CardImageSourcePreference,
       showSetBadges: true,
-      setBadgeMode: undefined as CardSetBadgeMode | undefined,
     },
     parse: parseCardImages,
     serialize: JSON.stringify,
@@ -113,8 +102,7 @@ export function useCardPreferences() {
     setCardTooltipLanguage: tooltipSetters.language,
     setCardLanguage: imageSetters.cardLanguage,
     setCardImageSourcePreference: imageSetters.cardImageSourcePreference,
-    setSetBadgeMode: (setBadgeMode: CardSetBadgeMode | undefined) =>
-      images.setValue((current) => cardImagesWithBadgeMode(current, setBadgeMode)),
+    setShowSetBadges: imageSetters.showSetBadges,
     setChronicleDetailMode: chronicle.setValue,
     storageIssues: [
       ...actionPreview.storageIssues,

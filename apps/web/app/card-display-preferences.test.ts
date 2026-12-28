@@ -84,7 +84,14 @@ describe("independent card and tooltip display preferences", () => {
     );
     const styles = readStylesheet(new URL("./globals.css", import.meta.url));
 
-    for (const source of [cardSource, chronicleSource, deckSource]) {
+    const placementSource = readFileSync(
+      new URL("../features/cards/useCardTooltipPlacement.ts", import.meta.url),
+      "utf8",
+    );
+    for (const source of [chronicleSource, deckSource]) {
+      expect(source).toContain("useCardTooltipPlacement(");
+    }
+    for (const source of [cardSource, placementSource]) {
       expect(source).toContain('width: "max-content"');
       expect(source).toContain("maxWidth: `${tooltipMaxWidth}px`");
     }

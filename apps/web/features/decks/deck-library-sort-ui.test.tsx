@@ -243,6 +243,32 @@ const chosenSort = (html: string) =>
 describe("S8 shared card library cost order", () => {
   it.each([
     ["list", false],
+    ["list", true],
+    ["table", false],
+    ["table", true],
+  ] as const)(
+    "keeps one search in the %s library header with filters closed, sealed %s",
+    (mode, sealed) => {
+      const html = renderEditor({
+        mode,
+        sealed,
+        filters: { openPanel: null, search: "needle wall" },
+      });
+      const nodes = elements(parseFragment(html));
+      const search = nodes.filter((e) => hasClass(e, "deckBuilderSearch"));
+      expect(search).toHaveLength(1);
+      const library = nodes.find((e) => hasClass(e, "deckLibraryPanel"))!;
+      const header = elements(library).find((e) =>
+        hasClass(e, "deckBuilderPanelHeader"),
+      );
+      expect(search[0]!.parentNode).toBe(header);
+      expect(visibleTitles(html).sort()).toEqual(
+        [wall2.title, wall10.title].sort(),
+      );
+    },
+  );
+  it.each([
+    ["list", false],
     ["table", false],
     ["list", true],
     ["table", true],

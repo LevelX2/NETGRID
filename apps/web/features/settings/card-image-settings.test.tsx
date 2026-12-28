@@ -7,9 +7,8 @@ import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
 import { CardSetSymbol } from "../cards/CardSetSymbol";
 import { CardImageSkinSettings } from "./OptionsPanel";
-import { normalizeCardImageSourcePreference, resolveCardSetBadgeMode } from "./settings-model";
-import { cardImagesWithBadgeMode, parseCardImages } from "./useCardPreferences";
-import { CardImagePreferenceContext, CardSetBadgeScopeContext, useCardSetBadgeMode } from "../cards/card-display-settings";
+import { normalizeCardImageSourcePreference } from "./settings-model";
+import { parseCardImages } from "./useCardPreferences";
 
 describe("preferred card image source", () => {
   it("defaults an unset preference to NETGRID and preserves an explicit personal choice", () => {
@@ -40,7 +39,7 @@ describe("preferred card image source", () => {
               showSetBadges
               onCardLanguage={() => {}}
               onCardImageSourcePreference={() => {}}
-              onSetBadgeMode={() => {}}
+              onShowSetBadges={() => {}}
             />
           </IntlProvider>,
         );
@@ -65,73 +64,61 @@ describe("preferred card image source", () => {
   }
 });
 
-
-describe("set badge mode preferences", () => {
-  const legacy = { cardLanguage: "fr", cardImageSourcePreference: "personal", showSetBadges: true };
-  it("keeps missing and legacy true automatic, legacy false hidden, and respects explicit selections", () => {
-    for (const raw of [{}, legacy, { ...legacy, setBadgeMode: "bad" }]) {
-      const p = parseCardImages(JSON.stringify(raw));
-      expect(p.setBadgeMode).toBeUndefined();
-      expect(resolveCardSetBadgeMode(p.showSetBadges, p.setBadgeMode, false)).toBe("set");
-      expect(resolveCardSetBadgeMode(p.showSetBadges, p.setBadgeMode, true)).toBe("rarity");
+describe("set symbol visibility", () => {
+  const saved = { cardLanguage: "fr", cardImageSourcePreference: "personal", showSetBadges: true };
+  it("uses the stored visibility and keeps the language and image source", () => {
+    expect(parseCardImages("{}").showSetBadges).toBe(true);
+    for (const mode of [undefined, "set", "rarity", "hidden"] as const) {
+      const expected = { ...saved, showSetBadges: mode !== "hidden" };
+      const raw = JSON.stringify({ ...expected, setBadgeMode: mode });
+      expect(isProfileOptions({ images: raw })).toBe(true);
+      const restored = parseCardImages(raw);
+      expect(restored).toEqual(expected);
+      expect(isProfileOptions({ images: JSON.stringify(restored) })).toBe(true);
+      expect(parseCardImages(JSON.stringify(restored))).toEqual(expected);
     }
-    const hidden = parseCardImages(JSON.stringify({ ...legacy, showSetBadges: false }));
-    expect(resolveCardSetBadgeMode(hidden.showSetBadges, hidden.setBadgeMode, true)).toBe("hidden");
-    const raw = JSON.stringify(parseCardImages(JSON.stringify(legacy)));
-    expect(JSON.parse(raw)).toEqual(legacy);
-    expect(isProfileOptions({ images: raw })).toBe(true);
-    expect(isProfileOptions({ images: JSON.stringify({ ...legacy, showSetBadges: false }) })).toBe(true);
-    for (const mode of ["set", "rarity", "hidden"] as const) {
-      const chosen = cardImagesWithBadgeMode(parseCardImages(raw), mode);
-      expect(chosen.showSetBadges).toBe(mode !== "hidden");
-      expect(chosen.cardLanguage).toBe("fr");
-      expect(chosen.cardImageSourcePreference).toBe("personal");
-      const persisted = JSON.stringify(chosen);
-      expect(isProfileOptions({ images: persisted })).toBe(true);
-      const restored = parseCardImages(persisted);
-      const automatic = JSON.stringify(cardImagesWithBadgeMode(restored, undefined));
-      expect(JSON.parse(automatic)).toEqual(legacy);
-      expect(isProfileOptions({ images: automatic })).toBe(true);
-      expect(resolveCardSetBadgeMode(restored.showSetBadges, restored.setBadgeMode, true)).toBe(mode);
-      expect(resolveCardSetBadgeMode(restored.showSetBadges, restored.setBadgeMode, false)).toBe(mode);
-    }
-    expect(isProfileOptions({ images: JSON.stringify({ ...legacy, setBadgeMode: "unrecognized" }) })).toBe(false);
-    expect(isProfileOptions({ images: JSON.stringify({ ...legacy, setBadgeMode: "hidden" }) })).toBe(false);
-    expect(isProfileOptions({ images: JSON.stringify({ ...legacy, setBadgeMode: "rarity", extra: true }) })).toBe(false);
-  });
-
-  it("resolves context only within Sealed scope and respects explicit persisted override", () => {
-    function Probe() { return <span>{useCardSetBadgeMode()}</span>; }
-    const render = (sealed: boolean, explicitMode?: "set" | "rarity" | "hidden", visible = true) => renderToStaticMarkup(
-      <CardImagePreferenceContext.Provider value={{ cardLanguage: "en", cardImageSourcePreference: "netgrid", showSetBadges: visible, setBadgeMode: explicitMode }}>
-        <Probe />
-        <CardSetBadgeScopeContext.Provider value={sealed}><Probe /></CardSetBadgeScopeContext.Provider>
-        <Probe />
-      </CardImagePreferenceContext.Provider>,
-    );
-    expect(render(true)).toBe("<span>set</span><span>rarity</span><span>set</span>");
-    expect(render(false)).toBe("<span>set</span><span>set</span><span>set</span>");
-    expect(render(true, "set")).toBe("<span>set</span><span>set</span><span>set</span>");
-    expect(render(false, "rarity")).toBe("<span>rarity</span><span>rarity</span><span>rarity</span>");
-    expect(render(true, undefined, false)).toBe("<span>hidden</span><span>hidden</span><span>hidden</span>");
+    expect(isProfileOptions({ images: JSON.stringify({ ...saved, setBadgeMode: "unrecognized" }) })).toBe(false);
+    expect(isProfileOptions({ images: JSON.stringify({ ...saved, setBadgeMode: "hidden" }) })).toBe(false);
+    expect(isProfileOptions({ images: JSON.stringify({ ...saved, setBadgeMode: "rarity", extra: true }) })).toBe(false);
   });
 
   for (const locale of ["de", "en", "fr"] as const) {
     const messages = { de, en, fr }[locale];
-    it.each([undefined, "set", "rarity", "hidden"] as const)(`exposes all options, selection, and visible legends in ${locale}: %s`, (mode) => {
-      const html = renderToStaticMarkup(<IntlProvider locale={locale} messages={messages} timeZone="UTC">
-        <CardImageSkinSettings cardLanguage="en" cardImageSourcePreference="netgrid" showSetBadges={mode !== "hidden"} setBadgeMode={mode} onCardLanguage={() => {}} onCardImageSourcePreference={() => {}} onSetBadgeMode={() => {}} />
-      </IntlProvider>);
-      for (const key of ["auto", "set", "rarity", "hidden"] as const) {
-        expect(html).toContain(`aria-pressed="${(mode ?? "auto") === key}">${messages.Settings.cardImages.badgeMode[key]}</button>`);
-      }
+    it.each([true, false])(`shows one switch and the matching legend in ${locale}: %s`, (visible) => {
+      const html = renderToStaticMarkup(
+        <IntlProvider locale={locale} messages={messages} timeZone="UTC">
+          <CardImageSkinSettings
+            cardLanguage="en"
+            cardImageSourcePreference="netgrid"
+            showSetBadges={visible}
+            onCardLanguage={() => {}}
+            onCardImageSourcePreference={() => {}}
+            onShowSetBadges={() => {}}
+          />
+        </IntlProvider>,
+      );
+      const toggles = html.match(/<input[^>]*type="checkbox"[^>]*>/g)!;
+      expect(toggles).toHaveLength(1);
+      expect(toggles[0]).toContain(messages.Settings.cardImages.showSetBadges);
+      expect(toggles[0]!.includes("checked=")).toBe(visible);
       expect(html).toContain(messages.Settings.cardImages.badgeModeHelp);
-      if (mode === "hidden") expect(html).not.toContain('class="cardSetLegend"');
-      else {
-        for (const { setId } of SELECTABLE_CARD_SETS) expect(html).toContain(`data-set-symbol="${setId}"`);
-        for (const rarity of ["common", "uncommon", "rare", "vital"] as const) expect(html).toContain(messages.Catalog.rarityFilter[rarity]);
-        expect(html).toContain(messages.Settings.cardImages.badgeRarityUnknown);
+      if (!visible) {
+        expect(html).not.toContain("data-set-symbol");
+        expect(html).not.toContain("cardSetLegend");
+        return;
       }
+      const rows = html.match(/<tr>.*?<\/tr>/g)!;
+      expect(rows).toHaveLength(SELECTABLE_CARD_SETS.length + 1);
+      for (const rarity of ["common", "uncommon", "rare", "vital"] as const)
+        expect(rows[0]).toContain(messages.Catalog.rarityFilter[rarity]);
+      SELECTABLE_CARD_SETS.forEach((set, i) => {
+        const row = rows[i + 1]!;
+        expect(row).toContain(set.displayNames[locale]);
+        expect(row.split(`data-set-symbol="${set.setId}"`)).toHaveLength(5);
+        expect([...row.matchAll(/data-rarity-symbol="([^"]+)"/g)].map((m) => m[1]))
+          .toEqual(["common", "uncommon", "rare", "vital"]);
+      });
+      expect(html).toContain(messages.Settings.cardImages.badgeRarityUnknown);
     });
   }
 });

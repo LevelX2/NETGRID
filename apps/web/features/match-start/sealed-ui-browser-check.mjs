@@ -242,6 +242,23 @@ try {
     .getByText("150 booster cards + 14 extra cards per player")
     .waitFor();
   assert.equal(await page.getByTestId("sealed-create").isDisabled(), true);
+  const rebuild = page.getByTestId("sealed-deck-switch");
+  const swapHint = page.getByText(/adjust the deck for your new side/);
+  assert(await rebuild.isHidden());
+  await page.getByTestId("sealed-side-swap").click();
+  assert.equal(await rebuild.inputValue(), "fixed");
+  assert(await swapHint.isHidden());
+  await rebuild.selectOption("switch");
+  assert(await swapHint.isVisible());
+  assert.equal(await rebuild.getAttribute("aria-describedby"), await swapHint.getAttribute("id"));
+  await page.getByTestId("sealed-build-mode").selectOption("async");
+  assert(await swapHint.isVisible());
+  assert(await page.getByTestId("sealed-between-minutes").isHidden());
+  await page.getByTestId("sealed-fixed").click();
+  assert(await swapHint.isHidden());
+  await rebuild.selectOption("fixed");
+  await page.getByTestId("sealed-series-games").selectOption("1");
+  await page.getByTestId("sealed-build-mode").selectOption("sync");
   const preparations = page.locator("details.sealedPreparations");
   const summary = preparations.locator("summary");
   const code = page.getByTestId("sealed-invitation-code");

@@ -26,6 +26,7 @@ import {
   usePreferredCardImageSource,
 } from "../cards/card-display-settings";
 import { useCardTooltipHover } from "../cards/useCardTooltipHover";
+import { useCardTooltipPlacement } from "../cards/useCardTooltipPlacement";
 import { cardMetricLine, formatCardTypeLine } from "../cards/card-text-lines";
 import { CARD_TOOLTIP_PIN_EVENT } from "../settings/settings-model";
 
@@ -82,11 +83,6 @@ export function DeckCardTooltipTrigger({
   const lastTouchTooltipPinRef = useRef(0);
   const pinnedRef = useRef(false);
   const hover = useCardTooltipHover(triggerRef, tooltipRef, hoverOpenDelayMs);
-  const [tooltipPositionStyle, setTooltipPositionStyle] =
-    useState<CSSProperties>({});
-  const [tooltipPlacement, setTooltipPlacement] = useState<"above" | "below">(
-    "below",
-  );
   const [tooltipFocusVisible, setTooltipFocusVisible] = useState(false);
   const [tooltipPinnedVisible, setTooltipPinnedVisible] = useState(false);
   const [tooltipImageUnavailable, setTooltipImageUnavailable] = useState(false);
@@ -217,61 +213,13 @@ export function DeckCardTooltipTrigger({
     tooltipEnabled &&
     (hover.visible || tooltipFocusVisible || tooltipPinnedVisible);
 
-  const estimatedTooltipHeight = (): number => {
-    if (showImageTooltip) return 320;
-    const ruleLineCount = rulesTextLines(rulesText).length;
-    const base = effectiveTooltipMode === "enhanced" ? 132 : 78;
-    return Math.min(
-      320,
-      Math.round((base + ruleLineCount * 20) * tooltipScale),
-    );
-  };
-
-  const computedTooltipMaxWidth = (): number => {
-    const viewportLimit = Math.max(160, window.innerWidth - 32);
-    const unscaled = showImageTooltip ? 220 : 300;
-    return Math.min(Math.round(unscaled * tooltipScale), viewportLimit);
-  };
-
-  const updateTooltipPlacement = () => {
-    const element = triggerRef.current;
-    if (!element) return;
-    const cardRect = element.getBoundingClientRect();
-    const viewportHeight = window.innerHeight;
-    const spaceBelow = viewportHeight - cardRect.bottom;
-    const spaceAbove = cardRect.top;
-    const tooltipHeight = estimatedTooltipHeight();
-    const nextTooltipPlacement =
-      spaceBelow < tooltipHeight && spaceAbove > spaceBelow ? "above" : "below";
-    if (tooltipEnabled) {
-      const tooltipMaxWidth = computedTooltipMaxWidth();
-      const margin = 16;
-      const left = Math.max(
-        margin,
-        Math.min(
-          cardRect.left + 6,
-          window.innerWidth - tooltipMaxWidth - margin,
-        ),
-      );
-      const tooltipSizeStyle = showImageTooltip
-        ? { width: `${tooltipMaxWidth}px`, maxWidth: `${tooltipMaxWidth}px` }
-        : { width: "max-content", maxWidth: `${tooltipMaxWidth}px` };
-      setTooltipPositionStyle(
-        nextTooltipPlacement === "below"
-          ? {
-              left: `${left}px`,
-              top: `${cardRect.bottom + 8}px`,
-              ...tooltipSizeStyle,
-            }
-          : {
-              left: `${left}px`,
-              top: `${cardRect.top - 8}px`,
-              ...tooltipSizeStyle,
-            },
-      );
-    }
-    if (tooltipEnabled) setTooltipPlacement(nextTooltipPlacement);
-  };
+  useCardTooltipPlacement(
+    triggerRef,
+    tooltipRef,
+    showTooltip,
+    tooltipScale,
+    showImageTooltip ? tooltipImageUrl : undefined,
+  );
 
   const closeTooltip = () => {
     hover.close();
@@ -293,13 +241,11 @@ export function DeckCardTooltipTrigger({
         }),
       );
     }
-    updateTooltipPlacement();
   };
 
   useEffect(() => {
     if (tooltipEnabled) return;
     closeTooltip();
-    setTooltipPositionStyle({});
   }, [tooltipEnabled]);
 
   useEffect(() => {
@@ -339,11 +285,6 @@ export function DeckCardTooltipTrigger({
       window.removeEventListener("keydown", closeOnEscape);
     };
   }, [tooltipPinnedVisible]);
-
-  useEffect(() => {
-    if (!showTooltip) return;
-    updateTooltipPlacement();
-  }, [showTooltip, effectiveTooltipMode]);
 
   return (
     <article
@@ -392,7 +333,6 @@ export function DeckCardTooltipTrigger({
         }
       }}
       onFocus={(event) => {
-        updateTooltipPlacement();
         if (tooltipEnabled && event.currentTarget.matches(":focus-visible"))
           setTooltipFocusVisible(true);
       }}
@@ -410,10 +350,10 @@ export function DeckCardTooltipTrigger({
         ? createPortal(
             <span
               ref={tooltipRef}
-              className={`cardTooltip cardTooltipType-${card.type} ${tooltipPlacement} mode-${effectiveTooltipMode}${showImageTooltip ? " imageOnly" : ""}${tooltipPinnedVisible ? " pinned" : ""} visible`}
+              className={`cardTooltip cardTooltipType-${card.type} mode-${effectiveTooltipMode}${showImageTooltip ? " imageOnly" : ""}${tooltipPinnedVisible ? " pinned" : ""} visible`}
               id={tooltipId}
               role="tooltip"
-              style={tooltipPositionStyle}
+              style={{ overflow: "auto" }}
               onClick={(event) => {
                 event.preventDefault();
                 event.stopPropagation();
