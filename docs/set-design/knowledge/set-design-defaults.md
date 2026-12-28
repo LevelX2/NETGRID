@@ -465,6 +465,23 @@ Zusammenhang mit dem Kartennamen auch in kleiner Spielanzeige erkennbar ist.
 Die Prüfung erfolgt am vollständigen Rohbild und mit aufgelegtem Rahmen
 und gesetztem Titel in DE/EN.
 
+**Konturen und Blickfang in Spielgröße.** Decke den Titel der gesetzten
+Karte ab und betrachte sie ohne Zoom in der kleinen Spielanzeige. Was
+siehst du zuerst? Lässt sich die prägende Form oder Handlung auf einen
+Blick beschreiben? Bei abstrakten Bildern zählt etwa der Bruch einer
+Linie oder der Wechsel eines Musters. Der genaue Kartenname darf ein
+Rätsel bleiben.
+
+Prüfe die Kanten dort, wo sie die Bildidee tragen. Bei einem Pfandleiher
+müssen sich etwa Auge und Lupenrand auch im Schatten voneinander abheben.
+Verschmelzen sie mit ihrer Umgebung, trenne die Flächen durch einen
+helleren oder dunkleren Hintergrund, eine klare Kante oder mehr freien Raum.
+Nimm konkurrierende Details zurück. Ein milchiger Schleier, gleichförmige
+Schraffur oder weiche Übergänge über das ganze Bild können den Blickfang
+auch bei kräftigen Farben verdecken. Prüfe den geänderten Ausschnitt erneut
+in Spielgröße. Weiche Malerei, tiefe Schatten und zurückhaltende Farben
+bleiben möglich, solange die entscheidenden Formen lesbar sind.
+
 Für den Bildauftrag zählt die **sichtbare Handlung**. Benenne konkret,
 welche Teile im Fenster zusammenbleiben müssen, etwa Auge und Suchstrahl,
 Stecker und Buchse oder beide Hände bei einer Übergabe. Lege ihre Lage
