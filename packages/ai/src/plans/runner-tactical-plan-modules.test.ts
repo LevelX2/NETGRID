@@ -807,30 +807,61 @@ describe("Runner tactical plan modules", () => {
 
   it("raises a known agenda remote as a witnessed P2 contest", () => {
     const module = tacticalModule("runner.contest_remote");
-    const runnerContext = context([run("remote", "r1")], {
-      remoteContests: [
-        {
-          contestId: "remote-1",
-          serverId: "r1",
-          purpose: "contest",
-          knownAgendaThreat: true,
-          reachable: true,
-          marginalValue: 20,
-          evidenceCode: "known_agenda_remote",
-          runActionAssessments: {
-            remote: {
-              verdict: "executable",
-              stepValue: 20,
-              evidenceCodes: ["known_agenda_remote"],
+    const runnerContext = context(
+      [
+        run("remote", "r1"),
+        run("other", "r2"),
+        run("second", "r1"),
+        { ...run("expired", "r1"), stateVersion: 9 },
+      ],
+      {
+        remoteContests: [
+          {
+            contestId: "remote-1",
+            serverId: "r1",
+            purpose: "contest",
+            knownAgendaThreat: true,
+            reachable: true,
+            marginalValue: 20,
+            evidenceCode: "known_agenda_remote",
+            runActionAssessments: {
+              remote: {
+                verdict: "executable",
+                stepValue: 20,
+                evidenceCodes: ["known_agenda_remote"],
+              },
+              other: {
+                verdict: "executable",
+                stepValue: 30,
+                evidenceCodes: [],
+              },
+              second: {
+                verdict: "executable",
+                stepValue: 18,
+                evidenceCodes: [],
+              },
+              expired: {
+                verdict: "executable",
+                stepValue: 40,
+                evidenceCodes: [],
+              },
             },
           },
-        },
-      ],
-    });
+        ],
+      },
+    );
     const proposal = module.discover(runnerContext)[0]!;
     const instance = instantiatePlanProposal(proposal, 10);
     const assessment = module.assess(instance, runnerContext, emptyPortfolio());
 
+    expect(
+      module
+        .materialize(instance, assessment, runnerContext)
+        .candidates.map((c) => [c.candidate.actionId, c.stepValue]),
+    ).toEqual([
+      ["remote", 20],
+      ["second", 18],
+    ]);
     expect(assessment.priorityClaim).toMatchObject({
       requestedClass: "P2",
       reasonCode: "score_threat",
