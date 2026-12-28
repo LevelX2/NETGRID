@@ -1,3 +1,4 @@
+import { currentSourceCandidates } from "../../actions/current-source-candidates";
 import type {
   PlanModule,
   PlanMaterialization,
@@ -101,16 +102,17 @@ function resourceLifecycleCandidates(
   context: PlanSchedulerContext,
   signal: RunnerResourceLifecycleSignal,
 ): PlanMaterialization["candidates"] {
-  const actionIds = new Set(signal.actionIds);
-  return context.actionCandidates
+  if (signal.phase === "retain" || context.input.side !== "runner") return [];
+  return currentSourceCandidates(
+    context.input,
+    context.actionCandidates,
+    signal.actionIds,
+    signal.sourceCardInstanceId,
+  )
     .filter(
       (candidate) =>
-        actionIds.has(candidate.actionId) &&
-        candidate.actorSide === "runner" &&
-        candidate.stateVersion === context.input.playerView.stateVersion &&
         candidate.sourceKind === "card" &&
         candidate.sourceDefinitionId === signal.definitionId &&
-        candidate.sourceCardInstanceId === signal.sourceCardInstanceId &&
         candidate.planOwnerBinding?.owner === "runner.resource_lifecycle",
     )
     .map((candidate) => ({

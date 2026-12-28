@@ -123,6 +123,39 @@ describe("Resource lifecycle visible trace liability", () => {
     ).toEqual([f.trash.actionId]);
   });
 
+  it.each(["source", "version", "missing"])(
+    "blocks the old removal plan after native %s drift",
+    (fault) => {
+      const f = fixture();
+      const context = {
+        input: f.input,
+        actionCandidates: f.candidates,
+        turnKey: "runner:0",
+        domain: { resourceLifecycle: f.signals(), fundingNeeds: [] },
+      };
+      const module = createRunnerResourceLifecycleModule();
+      const [proposal] = module.discover(context);
+      const next = {
+        ...context,
+        input: {
+          ...f.input,
+          legalActions: f.input.legalActions.flatMap((action) => {
+            if (action.actionId !== f.trash.actionId) return [action];
+            if (fault === "missing") return [];
+            return [fault === "source"
+              ? { ...action, source: "other-instance" }
+              : { ...action, expiresAtStateVersion: 0 }];
+          }),
+        },
+      };
+      expect(module.materialize(
+        { ...proposal, instanceId: "lifecycle-1" } as never,
+        {} as never,
+        next,
+      ).candidates).toEqual([]);
+    },
+  );
+
   it("does not read the Corp board when no self-trash candidate is relevant", () => {
     const f = fixture();
     Object.defineProperty(f.input.playerView, "servers", {
