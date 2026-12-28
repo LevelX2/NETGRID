@@ -6,7 +6,7 @@
   "languages": ["en", "fr"],
   "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
-  "frameSHA256": "3628e66049a18aab0d87e1769708f911047f5839d8b98a1ea8358d5ee11a89d1",
+  "frameSHA256": "502d221d93e4d06bbfc24770e4ca985bb1cd5ec2f0687cb53b7bec70a9278146",
   "rendererSHA256": "14abfd03ffc59738b6b6c57dc711ceb1fe24c1f59bf79f236d6ae10177f98686",
   "cards": [
     {
@@ -1772,7 +1772,7 @@
         "de": "Lich",
         "fr": "Liche"
       },
-      "printedSpecSHA256": "3aaf1167ff81c02201716626e6d1afea826ce175af9a99c77798c495757630e6",
+      "printedSpecSHA256": "8befa00502ff700798f34533a143bd2956d25b88c0d734e63c2986b2ca778164",
       "rulesTextSHA256": "bc901dd94d52c4aa922542d00032edbbb963e7d55eff4e9e93e796a8c3e2af18",
       "subtypes": ["ap", "black ice", "sentry"],
       "frame": {
@@ -1790,15 +1790,15 @@
       },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_254_liche.png",
-        "sha256": "5c4e6d630f706b05becee26e8448eebb12285ea2c4759b2c367d83bafaddcd36"
+        "sha256": "fecfc9cae26321a2624c9f5c91082a71975e5265ba620e21ba671b7f0467736f"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_254_liche.webp",
-        "sha256": "98cc64ecee1cda3e7cb6948893e7a2e93f621bcffe21ae0deccded1b5a1e566e"
+        "sha256": "7348085e6f998ae03daa488d13275a63cf796d8052c8e2a59bc9af8992bd8acc"
       },
       "en": {
-        "file": "generated-corporation-ice/onr_v1_254_liche-en-a68ba8e4abb12fdf.webp",
-        "sha256": "a68ba8e4abb12fdf6e6fe8174abd6505c3bfc38eaa80ea92ce7ec72bd62a82cf",
+        "file": "generated-corporation-ice/onr_v1_254_liche-en-3d50f5a98db0dfec.webp",
+        "sha256": "3d50f5a98db0dfec88c1eb53f55855a937b60e558b7c4a2840b2101da1bc7092",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1807,13 +1807,15 @@
           "limit": 982,
           "lineCount": 4
         },
-        "byteSize": 575512
+        "byteSize": 461632
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_v1_254_liche-fr-06523db0a4e42477.webp",
-        "sha256": "06523db0a4e4247701a7581840739dfdf80efb026d2db474adeca37fc66c2035",
-        "byteSize": 581222
-      }
+        "file": "generated-corporation-ice/onr_v1_254_liche-fr-5e7bf26ccfe64504.webp",
+        "sha256": "5e7bf26ccfe64504055dc4886de95f1ca0bbe75ed3c65a5b18e0ffeb7ec1ef6d",
+        "byteSize": 466634
+      },
+      "flavorText": "The first eye saw who I was.\nThe second, who I am.\nThe third started laughing.",
+      "flavorTextSHA256": "95e116b5242e909f60f2c075b9ddfea06c7547bc460ab6c27bafed38c7ead1d1"
     },
     {
       "cardId": 467,

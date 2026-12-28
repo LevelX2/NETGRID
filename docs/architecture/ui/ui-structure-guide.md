@@ -103,6 +103,14 @@ Tabwechsel erhalten bleiben muss, liegt oberhalb der nachgeladenen Panels.
 - `features/chronicle/chronicle.ts` ist der Chronikmodelleinstieg. Die fachlichen
   Ereignisfamilien und die Reihenfolge ihrer Ergänzungen stehen in
   `features/chronicle/model/`; den Änderungspfad erklärt `features/chronicle/README.md`.
+  Gebundene Ergebnislisten (`ChronicleItem.resultLines`) erscheinen über
+  `ChronicleEntry` als semantische Liste, auch in simple: Quelle im Kopf
+  und eine Aktionsmarke, tatsächliche Ergebnisse darunter, offene Punkte
+  mit eigenem Status. Kartenbezüge verwenden weiterhin `ChronicleCardTrigger`;
+  die Liste ist kein separater Filter. Ein technischer Expose-Ansichtsschluss
+  erzeugt bei kontinuierlich gebundenem Verlauf keine neue Zeile.
+  Andere Quellen, echte unabhängige Reaktionen und spätere Verbrauchsfolgen
+  behalten ihre Einträge.
 
 Katalog, Deckeditor, Optionen, Audio-Labor und KI-Diagnose werden über
 `features/app-shell/deferred-workspaces.tsx` erst beim Anzeigen geladen.
@@ -2119,7 +2127,7 @@ gilt auch nach dem erneuten Laden des Kontos oder Gastprofils.
 
 Katalog und Deckeditor zeigen in ihren Filtern 36 Pixel breite Hüllen mit
 Set-Namen, Trefferzahl und Auswahlmarkierung. In den Deckdetails und im
-Kopf des Decktischs zeigt `DeckSetSummary` die tatsächlich enthaltenen Sets
+Deckmenü des Decktischs zeigt `DeckSetSummary` die tatsächlich enthaltenen Sets
 einmalig in Katalogreihenfolge, auch in der Standarddeck-Vorschau. Maßgeblich
 sind positive Mengen im Entwurf und der vollständige Deckkatalog vor der
 Filterung. Interne Sets bleiben ausgeblendet. Bei fehlender Kartenzuordnung
@@ -2136,6 +2144,17 @@ ausgezeichnete Platzhalter halten die Vorschau- und Listenflächen sichtbar;
 Hinweise erklären die fehlende Auswahl. Deckfelder, Suche und Kartenaktionen
 bleiben inaktiv. Die Tischansicht behält ihre zwei Spalten. Die Deckverwaltung
 bleibt zur Auswahl, Erstellung und zum Import erreichbar.
+
+Im Tischmodus bündelt `DeckTableHeader` alle Werkzeuge in einer 44 Pixel
+hohen Zeile. Der Deckname öffnet die Setübersicht, die Deckleistung und
+bei aktivierter KI-Detailanzeige das Deckprofil. In der Standarddeck-Vorschau
+liegt dort auch das Kopieren. Das Decksymbol öffnet bei eigenen Decks die
+Symbolwahl. Formatprüfung und Ansicht öffnen sich über den Stapeln.
+Die Formatangabe zeigt den Status des bevorzugten Formats aus den gemeinsamen
+Prüfberichten. Mit „Markieren“ lassen sich mehrere Karten zusammen verschieben.
+Bei ungespeicherten Änderungen ersetzt die Speichern-Schaltfläche das Häkchen.
+Die Leiste passt sich der Breite der Tischspalte an. Der vollständige Deckname
+und die Mengen bleiben im Deckmenü lesbar.
 
 Der gemeinsame Decktisch zeigt neben den Stapelbedienelementen die Menge
 aller Karteninstanzen des jeweiligen Stapels, auch bei leeren und benannten

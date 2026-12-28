@@ -209,6 +209,8 @@ function executePlayEventAction(
   if (host.payment.spendRunnerEventCredits)
     host.payment.spendRunnerEventCredits(creditCost, legalAction);
   else host.payment.spendCredits("runner", creditCost);
+  if (ability?.effects.at(-1)?.kind === "optional_free_maintenance")
+    legalAction.payload = { ...legalAction.payload, freeMaintenancePlayPaidCredits: creditCost };
   host.zones.removeFromAllZones(cardId);
   if (playedFromHeap)
     removeRunnerHeapPlayedPrep(host.state, legalAction, cardId);

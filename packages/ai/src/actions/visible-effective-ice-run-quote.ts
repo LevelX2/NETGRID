@@ -288,6 +288,23 @@ export function sanitizeVisibleEffectiveIceRunQuote(
     value.breakSubroutineCostSourceTitles === undefined
       ? undefined
       : sanitizeNonEmptyStringArray(value.breakSubroutineCostSourceTitles);
+  const runDurationIndexes = value.breakSubroutineRunDurationSourceIndexes;
+  if (
+    runDurationIndexes !== undefined &&
+    (!Array.isArray(runDurationIndexes) ||
+      !breakSubroutineCostSourceDefinitionIds ||
+      !breakSubroutineCostSourceTitles ||
+      breakSubroutineCostSourceDefinitionIds.length !==
+        breakSubroutineCostSourceTitles.length ||
+      !runDurationIndexes.every(
+        (index) =>
+          Number.isSafeInteger(index) &&
+          index >= 0 &&
+          index < breakSubroutineCostSourceDefinitionIds.length,
+      ) ||
+      new Set(runDurationIndexes).size !== runDurationIndexes.length)
+  )
+    return undefined;
   const conditionalEncounterEffects =
     value.conditionalEncounterEffects === undefined
       ? undefined
@@ -373,6 +390,13 @@ export function sanitizeVisibleEffectiveIceRunQuote(
       : {}),
     ...(breakSubroutineCostSourceTitles !== undefined
       ? { breakSubroutineCostSourceTitles }
+      : {}),
+    ...(runDurationIndexes !== undefined
+      ? {
+          breakSubroutineRunDurationSourceIndexes: [
+            ...runDurationIndexes,
+          ] as number[],
+        }
       : {}),
     ...(value.encounterTemporaryTraceCredits !== undefined
       ? {

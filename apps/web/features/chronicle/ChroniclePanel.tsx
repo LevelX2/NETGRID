@@ -42,6 +42,7 @@ import {
   chronicleRunGroupLabel,
 } from "./model/grouping";
 import { encounterTax, runStartFunding } from "./model/run-credit-payment";
+import { formatChronicleResultList, formatExposureReaction, type chronicleResultListPresentation } from "./model/result-list";
 import { chronicleSequencePresentation } from "./model/sequence-presentation";
 import { chronicleTurnWindows, turnStartSuccessor, windowTurns } from "./model/turn-windows";
 import { chronicleDeliveries } from "./model/chronicle-deliveries";
@@ -79,6 +80,7 @@ import {
   type ChronicleEntryCardReference,
   type ChronicleGroupKind,
 } from "./ChronicleEntry";
+import { breakCostReceiptProblem } from "./model/breaker-payment";
 import { publicChronicleCardDefinitionIds } from "./chronicle-public-card-ids";
 import { compactTurnStartIncomeEntries } from "./turn-start-income";
 import {
@@ -293,8 +295,9 @@ export function chronicleContextByEventId(
     chronicleEventProjectionPlan(events, options.translate, turns);
   return Object.fromEntries(
     events.map((event) => {
-      const card = eventCardDetail(event, detailsById);
-      const cardId = card?.catalogCardId ?? revealedEventCardId(event);
+      const invalid = breakCostReceiptProblem(event);
+      const card = invalid ? null : eventCardDetail(event, detailsById);
+      const cardId = invalid ? undefined : card?.catalogCardId ?? revealedEventCardId(event);
       const cardTitle =
         publicCardTitle(cardId ?? undefined, cardPresentationsById) ?? null;
       return [
@@ -412,6 +415,7 @@ export function ChroniclePanel({
         translate,
         index,
         turnStartSuccessor(segments, index, turns),
+        sequences.resultLists,
       ),
     );
   }, [
@@ -644,6 +648,7 @@ function chronicleEntriesWithRunGroups(
   translate: ChronicleTranslate,
   partialTurn: number,
   successor: ReturnType<typeof turnStartSuccessor>,
+  resultLists: ReturnType<typeof chronicleResultListPresentation>,
 ): GroupedEntry[] {
   const entries: GroupedEntry[] = [];
   const { openings: runOpenings, settledExits, settledEntries, hasRunnerStart } =
@@ -685,7 +690,14 @@ function chronicleEntriesWithRunGroups(
       (hasRunnerStart ? "runner" : run || event.publicPayload.traceHardware ? undefined : actor);
     const runFundingSettled =
       !!start && runStartFunding(actionType, event.publicPayload);
+    const listClaims = resultLists.claimsByEvent.get(event.eventId);
+    const listPlans = resultLists.listsByAnchor.get(event.eventId) ?? [];
+    const cards = contextByEventId[event.eventId]?.cardPresentationsById;
+    const listItems = listPlans.map(plan=>formatChronicleResultList(plan,cards,translate));
+    const reactionEvent = resultLists.reactionByEvent.get(event.eventId);
+    const reactionItem = reactionEvent ? formatExposureReaction(reactionEvent,cards,translate) : undefined;
     const eventItem = formatChronicleEvent(event, side, {
+      ...(listClaims?.ownsAction && {resultListOwnsAction:true, ...(listClaims.actionSourceDefinitionId && {resultListSourceDefinitionId:listClaims.actionSourceDefinitionId})}),
       runFundingSettled,
       ...(contextByEventId[event.eventId] ?? {}),
       omitTurnActorPrefix: true,
@@ -695,13 +707,14 @@ function chronicleEntriesWithRunGroups(
         accessOutcomePlan.accessContextByOutcomeEventId[event.eventId] ?? null,
       translate,
     });
-    const eventItemSuppressed =
+    const eventItemSuppressed = !eventItem.diagnostic && (
+      (listClaims?.ownsAction === true && eventItem.hasProjectedOutcome !== true) ||
       eventItem.coveredByEncounterTax ||
       settledExits.has(event) ||
       (runFundingSettled && event.publicPayload.prepaidRunActivationPaid !== true) ||
       shouldSuppressChronicleEventItem(event, projectionSuppressedEventIds, eventItem.hasProjectedOutcome) ||
-      accessOutcomePlan.suppressedAccessEventIds.has(event.eventId);
-    const effectItems = formatChronicleEffectItems(
+      accessOutcomePlan.suppressedAccessEventIds.has(event.eventId));
+    const effectItems = eventItem.diagnostic ? [] : formatChronicleEffectItems(
       event,
       side,
       contextByEventId[event.eventId]?.cardPresentationsById,
@@ -715,9 +728,27 @@ function chronicleEntriesWithRunGroups(
         eventItemSuppressed,
       },
     );
-    const items = eventItemSuppressed ? effectItems : [eventItem, ...effectItems];
+    if (listClaims?.ownsAction) {
+      delete eventItem.actionUse;
+      // The list header already names this exact public source. A residual
+      // source-free result must not regain it as an auxiliary card line.
+      if (eventItem.cardDefinitionId === listClaims.actionSourceDefinitionId) {
+        delete eventItem.cardDefinitionId;
+        delete eventItem.cardTitle;
+        delete eventItem.cardText;
+        eventItem.cardDetailLines = [];
+      }
+      let badgeSeen = false;
+      for (const item of listItems) {
+        if (!item.actionUse) continue;
+        if (badgeSeen) delete item.actionUse;
+        badgeSeen = true;
+      }
+    }
+    const items = eventItem.diagnostic ? [eventItem] : [...listItems, ...(reactionItem ? [reactionItem] : []),
+      ...(eventItemSuppressed ? effectItems : [eventItem, ...effectItems])];
     for (const item of items) {
-      const card = item.cardDefinitionId
+      const card = item.diagnostic ? null : item.cardDefinitionId
         ? (cardDetailsById[item.cardDefinitionId] ?? null)
         : eventCardDetail(event, cardDetailsById);
       const belongsToSystemSetup = chronicleItemBelongsToSystemSetup(item);
@@ -759,7 +790,7 @@ function chronicleEntriesWithRunGroups(
         cardReferences:
           item.visibility === "redacted"
             ? []
-            : publicChronicleCardDefinitionIds(event).flatMap(
+            : [...new Set([...publicChronicleCardDefinitionIds(event), ...(item.resultLines?.flatMap(line=>line.cardDefinitionIds)??[])])].flatMap(
                 (definitionId) => {
                   const title = publicCardTitle(
                     definitionId,

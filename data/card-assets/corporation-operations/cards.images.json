@@ -6,7 +6,7 @@
   "languages": ["en", "fr"],
   "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
-  "frameSHA256": "3628e66049a18aab0d87e1769708f911047f5839d8b98a1ea8358d5ee11a89d1",
+  "frameSHA256": "502d221d93e4d06bbfc24770e4ca985bb1cd5ec2f0687cb53b7bec70a9278146",
   "rendererSHA256": "f59214004e2278f6468bb83fd15db8cb116bd6d5efd1ae599477926f0cc416ad",
   "cards": [
     {
@@ -1445,15 +1445,15 @@
       },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_proteus_049_emergency-rig.png",
-        "sha256": "2b1b1df53d2a4a156b95ef2cc5f2bfa545fe20f772ed6882128fa7da89624c74"
+        "sha256": "07183687bbb1018fa2d9162f5a30dc512f21296e05f71408b04fcdc3489c0a7f"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_049_emergency-rig.webp",
-        "sha256": "ad279f6a9333ab242aad7a907148c205e10adbe650c8fa1c2060b19499022c1a"
+        "sha256": "447ebd4545a37b300b80062c8561cc601db7bba1388f2a2a664c36168e9b0e37"
       },
       "en": {
-        "file": "generated-corporation-operations/onr_proteus_049_emergency-rig-en-ed02d9eee61c09f6.webp",
-        "sha256": "ed02d9eee61c09f6569bee5b8f2cba9e825913f93fffb0bc49d68977b2bcf16e",
+        "file": "generated-corporation-operations/onr_proteus_049_emergency-rig-en-354422d65ae83f61.webp",
+        "sha256": "354422d65ae83f61fcc4b022a3bd20a4a23e483af5bc4bec2d9c232a4feb9b87",
         "layout": {
           "ruleFont": 33,
           "titleFont": 57,
@@ -1462,12 +1462,12 @@
           "limit": 957,
           "lineCount": 6
         },
-        "byteSize": 606334
+        "byteSize": 627242
       },
       "fr": {
-        "file": "generated-corporation-operations/onr_proteus_049_emergency-rig-fr-b562ebc1a5074b14.webp",
-        "sha256": "b562ebc1a5074b14f94944563881a7872ecafda40dc5a7b48fac8665f597dc54",
-        "byteSize": 609708
+        "file": "generated-corporation-operations/onr_proteus_049_emergency-rig-fr-adec24ccc815b64d.webp",
+        "sha256": "adec24ccc815b64d7bc85e02f69507a6baf73c156c17c8d4b1605c0ff4ea7682",
+        "byteSize": 624422
       }
     },
     {
@@ -1633,15 +1633,15 @@
       },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_proteus_053_underworld-mole.png",
-        "sha256": "bdd29fadf650ed6494b6940ca9bbacb95588a38737c1724ed094d02be3397146"
+        "sha256": "da592e8feb8d69fbca19746cbe962d9e94c574e9aba9022b4360e62041c41f0a"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_053_underworld-mole.webp",
-        "sha256": "ea3d05bfb0bf52c82afe91b090dbb241356297cf543aa013dea9dcd50681ed3c"
+        "sha256": "0fa0f5d9f0d5d2a8aa8dda068af317b4594dfc2b1480098c301928b680f9597c"
       },
       "en": {
-        "file": "generated-corporation-operations/onr_proteus_053_underworld-mole-en-94e2c10ca019907b.webp",
-        "sha256": "94e2c10ca019907bb9aa84710fdff9365a9d1c608ac328ba99dc0fde7b2b5e2f",
+        "file": "generated-corporation-operations/onr_proteus_053_underworld-mole-en-5735d74e20bde68d.webp",
+        "sha256": "5735d74e20bde68da01720007b95c226d3784af52930d4b20cff31220f9f63c8",
         "layout": {
           "ruleFont": 35,
           "titleFont": 57,
@@ -1650,12 +1650,12 @@
           "limit": 957,
           "lineCount": 6
         },
-        "byteSize": 514004
+        "byteSize": 613942
       },
       "fr": {
-        "file": "generated-corporation-operations/onr_proteus_053_underworld-mole-fr-6a40bd902d24ed1a.webp",
-        "sha256": "6a40bd902d24ed1a848333c1b3dc54f25620833ac9b727a967b871836bf6e7a3",
-        "byteSize": 499688
+        "file": "generated-corporation-operations/onr_proteus_053_underworld-mole-fr-d19e87d2fabbe74f.webp",
+        "sha256": "d19e87d2fabbe74f50aaac9d65517fe521fcf4cce947b758b636aa39278bf716",
+        "byteSize": 616366
       }
     },
     {

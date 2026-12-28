@@ -1611,11 +1611,11 @@
       },
       "artwork": {
         "file": "art/onr_v1_029_gremlins.png",
-        "sha256": "c01445f61065668d405a52b8d8216e8b40984b3b5b58023226fc0660ecf14b22"
+        "sha256": "b5b666a0e1ac75c796a5f07c7ce6e442ad0deb669a921464b03adb84db3c252e"
       },
       "de": {
-        "file": "generated-runner-programs/onr_v1_029_gremlins-de-8cfa91b5b967788f.webp",
-        "sha256": "8cfa91b5b967788fbb8d170a22ae1d96cec5336a909d3eb6917fa4b6f12071f2",
+        "file": "generated-runner-programs/onr_v1_029_gremlins-de-38f7e310c2f65a5b.webp",
+        "sha256": "38f7e310c2f65a5bf55c2544d3daa981f5bb675bba480712bce50eeeb70f3e5f",
         "layout": {
           "ruleFont": 35,
           "titleFont": 57,
@@ -1624,11 +1624,11 @@
           "limit": 977,
           "lineCount": 4
         },
-        "byteSize": 587984
+        "byteSize": 474012
       },
       "en": {
-        "file": "generated-runner-programs/onr_v1_029_gremlins-en-1c7877d9ca38f212.webp",
-        "sha256": "1c7877d9ca38f21225830d51b5380d96c1670012439cddbe12fe79bcb63b1a45",
+        "file": "generated-runner-programs/onr_v1_029_gremlins-en-cd0e2c41c266fa86.webp",
+        "sha256": "cd0e2c41c266fa86e633d960399d19dcbd5f5e67f00e9a6bd96ddd2e9a3999c4",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1637,12 +1637,12 @@
           "limit": 977,
           "lineCount": 4
         },
-        "byteSize": 596664
+        "byteSize": 475382
       },
       "fr": {
-        "file": "generated-runner-programs/onr_v1_029_gremlins-fr-baff2568cdefc100.webp",
-        "sha256": "baff2568cdefc100d1fc20fba5f100a1c60bb8d158423a279648791efe4baf45",
-        "byteSize": 597480
+        "file": "generated-runner-programs/onr_v1_029_gremlins-fr-c16a3f16dbf767a7.webp",
+        "sha256": "c16a3f16dbf767a7a99404f416b898518607ec0fcd22a1df9d5598161166d06d",
+        "byteSize": 469532
       }
     },
     {
@@ -1650,7 +1650,7 @@
       "printingId": "onr_v1_030_grubb",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "030",
-      "printedSpecSHA256": "42838975d1b281e5b05919a3b544d0cc490152f99bf34ee1a591b02646166f64",
+      "printedSpecSHA256": "30d9542facf1347f8fdafe4ea170148d5611e6268cd4edb8f29205520b95e03d",
       "title": {
         "de": "Grubb",
         "en": "Grubb",
@@ -1668,11 +1668,11 @@
       },
       "artwork": {
         "file": "art/onr_v1_030_grubb.png",
-        "sha256": "df26e629c1e4316a6c7c98840b7b1004094d81879be9d3b6677ecde16bae07e2"
+        "sha256": "aec84d1c885703e5f886f57d6d34a97b2acc46fc9955593c5b5ba97a744832b2"
       },
       "de": {
-        "file": "generated-runner-programs/onr_v1_030_grubb-de-2cb345418a2a5c80.webp",
-        "sha256": "2cb345418a2a5c808333674c6e309a10eac8635c459cce126b67fcb6120f75cd",
+        "file": "generated-runner-programs/onr_v1_030_grubb-de-b3f34a3d353b33a3.webp",
+        "sha256": "b3f34a3d353b33a3bd79bf1e0f07d6f5bc5e1278a0345470447913bf71e41ea2",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1681,11 +1681,11 @@
           "limit": 977,
           "lineCount": 3
         },
-        "byteSize": 554046
+        "byteSize": 549228
       },
       "en": {
-        "file": "generated-runner-programs/onr_v1_030_grubb-en-1e7156c89394afdb.webp",
-        "sha256": "1e7156c89394afdb5078c84c1ea95392e5dfb8a8cbc298c0df14a36a8b7819af",
+        "file": "generated-runner-programs/onr_v1_030_grubb-en-505a3ea9195905ad.webp",
+        "sha256": "505a3ea9195905adea5635020031881b38ff837db27d3840c37108b0c3e5f63b",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1694,12 +1694,12 @@
           "limit": 977,
           "lineCount": 3
         },
-        "byteSize": 552058
+        "byteSize": 546100
       },
       "fr": {
-        "file": "generated-runner-programs/onr_v1_030_grubb-fr-a5052ba7cec47c44.webp",
-        "sha256": "a5052ba7cec47c444f29d438849f7dde96b33640cb61410cc5c6274ec50ea2fb",
-        "byteSize": 545680
+        "file": "generated-runner-programs/onr_v1_030_grubb-fr-0d8d6eb35ddb8a4e.webp",
+        "sha256": "0d8d6eb35ddb8a4e4606da88350cd53f96e7b7cb28cd8dbad911e92f19fb490f",
+        "byteSize": 545182
       }
     },
     {
@@ -3978,11 +3978,11 @@
       },
       "artwork": {
         "file": "art/onr_v1_071_vewy-vewy-quiet.png",
-        "sha256": "78cf0d4582ff4e7febd73aca3c845525c37c2653f9b49b9f88b3937948d8fa2c"
+        "sha256": "9b2d40e96cde2d4d4bad0613b57709288934884b81674c39cb9f52b2e0214f18"
       },
       "de": {
-        "file": "generated-runner-programs/onr_v1_071_vewy-vewy-quiet-de-6aa3eae3b18eeee7.webp",
-        "sha256": "6aa3eae3b18eeee76eb6a8e0412348cc5478639fe4f843feddf0d00b16cecfce",
+        "file": "generated-runner-programs/onr_v1_071_vewy-vewy-quiet-de-0dae147c2fa0ec51.webp",
+        "sha256": "0dae147c2fa0ec51371f572e00d2bef5497bc42c4c38b73fbc16ad339be8dd88",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -3991,11 +3991,11 @@
           "limit": 977,
           "lineCount": 7
         },
-        "byteSize": 546064
+        "byteSize": 593260
       },
       "en": {
-        "file": "generated-runner-programs/onr_v1_071_vewy-vewy-quiet-en-638b75fa0da9a39b.webp",
-        "sha256": "638b75fa0da9a39b45c40279859cd2860b4078a3a20f7fa46e6fd714a8b46fba",
+        "file": "generated-runner-programs/onr_v1_071_vewy-vewy-quiet-en-294a7be291e56cb7.webp",
+        "sha256": "294a7be291e56cb7173f7fc69ba88b6c6ffba51590769be6b30fdb330418bd5b",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -4004,12 +4004,12 @@
           "limit": 977,
           "lineCount": 7
         },
-        "byteSize": 550962
+        "byteSize": 597734
       },
       "fr": {
-        "file": "generated-runner-programs/onr_v1_071_vewy-vewy-quiet-fr-0d30e75b4c987b05.webp",
-        "sha256": "0d30e75b4c987b051634165dc343e997e26f68adc2fd6335efb988b4ebf171e0",
-        "byteSize": 542070
+        "file": "generated-runner-programs/onr_v1_071_vewy-vewy-quiet-fr-f5eca982962bb803.webp",
+        "sha256": "f5eca982962bb803a5fe4c35c12d6b7dfea97c54b24d902e56674e9652e8ef61",
+        "byteSize": 594084
       }
     },
     {
@@ -4641,7 +4641,7 @@
       "printingId": "onr_proteus_085_disintegrator",
       "sourceSetId": "proteus",
       "collectorNumber": "P085",
-      "printedSpecSHA256": "82b4f9d7f321bbf1d8bf1eca97a29f386c019913ae9da141d66f36ef3d89335f",
+      "printedSpecSHA256": "2b0a564f41997563ed28c9a69b29a5fe2eda735ae38b76c5e7979b14f932956c",
       "title": {
         "de": "Desintegrator",
         "en": "Disintegrator",
@@ -4658,11 +4658,11 @@
       },
       "artwork": {
         "file": "art/onr_proteus_085_disintegrator.png",
-        "sha256": "27cd8ba2bb89df052b6c4a4d00f003f419e7e77b6c2f2f00e43bf5525c09a5ce"
+        "sha256": "53ad7430949c223a4ad7b5d314f6cf3dea271fc80b9cc98375388ca1277e15d7"
       },
       "de": {
-        "file": "generated-runner-programs/onr_proteus_085_disintegrator-de-0747221a9ca19221.webp",
-        "sha256": "0747221a9ca1922178181217345e7bb0ea5d56bc79e3caf6962d2a6181779e2d",
+        "file": "generated-runner-programs/onr_proteus_085_disintegrator-de-302336bdda5fdf47.webp",
+        "sha256": "302336bdda5fdf47f8268c4f1b36a557047b0ef7021b91167f99a97f50c36c4e",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -4671,11 +4671,11 @@
           "limit": 977,
           "lineCount": 5
         },
-        "byteSize": 472426
+        "byteSize": 293028
       },
       "en": {
-        "file": "generated-runner-programs/onr_proteus_085_disintegrator-en-e959b48b2cb17ba4.webp",
-        "sha256": "e959b48b2cb17ba450673699ed1f69426c8acf16e1e255014ffede1bf9507738",
+        "file": "generated-runner-programs/onr_proteus_085_disintegrator-en-5e3d1d2821518b04.webp",
+        "sha256": "5e3d1d2821518b0405ec729c71b5ce8221aefa98aed2dde1ebc9da0c617b2972",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -4684,12 +4684,12 @@
           "limit": 977,
           "lineCount": 5
         },
-        "byteSize": 473872
+        "byteSize": 293852
       },
       "fr": {
-        "file": "generated-runner-programs/onr_proteus_085_disintegrator-fr-dc4546a3a510ca22.webp",
-        "sha256": "dc4546a3a510ca22223cf3679a2e9d8792205aa414cd9f81077ac7f6b9ae38d1",
-        "byteSize": 475378
+        "file": "generated-runner-programs/onr_proteus_085_disintegrator-fr-e697954a6171e21a.webp",
+        "sha256": "e697954a6171e21a88e32954f4f0ba18db10d7468f5f0c174fb67490a1db6acf",
+        "byteSize": 292374
       }
     },
     {

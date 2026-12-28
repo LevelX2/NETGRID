@@ -525,6 +525,8 @@ export type AdvancementDistributionParameters = {
 };
 
 export type ChoiceRequest = {
+  /** Internal single-exposure provenance, preserved through prevention/review. */
+  exposureChronicle?: import("./chronicle-sequence").ChronicleFlowCursor;
   /** Private run and source/approach binding; public options carry no hidden ICE identity. */
   runnerRunCounterBypass?: {
     runId: RunId;

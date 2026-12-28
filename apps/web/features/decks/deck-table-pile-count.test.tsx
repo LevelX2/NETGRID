@@ -73,6 +73,7 @@ function render(
   sealed: boolean,
   selectionMode = false,
   readOnly = false,
+  standardPreview = false,
 ) {
   return parseFragment(
     renderToStaticMarkup(
@@ -80,18 +81,17 @@ function render(
         <DeckTableBoard
           copyFillTarget={null}
           layout={layout}
-          deckSets={null}
+          deckMenu={null}
           deckName="Synthetic deck"
           deckSide="corp"
           cardLookup={cardLookup}
           cardDetailsById={{}}
           activeMenuKey={null}
           cardWidth={DECK_TABLE_CARD_WIDTH_MIN}
-          controlsOpen={false}
           numericDetailsReady={false}
           overlapPercent={65}
-          tableWidth={60}
-          dirty={false}
+          dirty={standardPreview}
+          standardPreview={standardPreview}
           sealed={sealed}
           readOnly={readOnly}
           selectedCardIndexes={new Map()}
@@ -111,11 +111,9 @@ function render(
           onInsertPileAt={noop}
           onSave={noop}
           onSelectPile={noop}
-          onSetTableWidth={noop}
           onSetCardWidth={noop}
           onSetOverlapPercent={noop}
           onSetPileCount={noop}
-          onToggleControls={noop}
           onShowPileNames={noop}
           onSetPileSortMode={noop}
           onToggleSelectionMode={noop}
@@ -169,6 +167,16 @@ function deckTotal(layout: DeckTableLayout) {
     0,
   );
 }
+
+it("keeps arrangement available without a save action or saved indicator in the standard preview", () => {
+  const preview = render(original(), "de", false, false, false, true);
+  expect(classNodes(preview, "deckTableSaveButton")).toHaveLength(0);
+  expect(classNodes(preview, "deckTableSaveState")).toHaveLength(0);
+  expect(classNodes(preview, "deckTableViewButton")).toHaveLength(1);
+  expect(attr(classNodes(preview, "deckTableBack")[0]!, "aria-label")).toBe(
+    de.Decks.table.backToMatchStart,
+  );
+});
 
 describe.each([false, true])(
   "shared deck table pile count (Sealed=%s)",

@@ -37,19 +37,26 @@ export function createCardStrengthCostRuntimeServices(
 
   function runBreakSubroutineAdditionalCost(run: GameState["run"]): number {
     if (!run) return 0;
-    return Math.max(0, Math.floor(run.breakSubroutineAdditionalCost ?? 0));
+    return (
+      run.runBreakSubroutineCostModifiers?.reduce(
+        (sum, source) => sum + source.amount,
+        0,
+      ) ?? 0
+    );
   }
 
   function runnerHardwareBreakSubroutineAdditionalCost(
     state: GameState,
   ): number {
-    return state.runner.rig.hardware.some(
+    return runnerHardwareBreakCostSource(state) ? 1 : 0;
+  }
+
+  function runnerHardwareBreakCostSource(state: GameState) {
+    return state.runner.rig.hardware.find(
       (cardId) =>
         cardImplementationForDefinitionId(definitionFor(state, cardId).id)
           ?.runnerUtilityLongtail?.kind === "access_point_subroutine_modifier",
-    )
-      ? 1
-      : 0;
+    );
   }
 
   function breakSubroutineCostBreakdown(
@@ -64,8 +71,6 @@ export function createCardStrengthCostRuntimeServices(
     const encounteredIceId = run.encounteredIceId;
     if (!encounteredIceId)
       throw new Error("Break-Subroutine-Kosten brauchen ein encountered ICE.");
-    const legacyRunAdditionalCost =
-      runBreakSubroutineAdditionalCost(run) * subroutineCount;
     const runnerHardwareAdditionalCost =
       runnerHardwareBreakSubroutineAdditionalCost(state) * subroutineCount;
     const cardImplementationQuote = quoteBreakSubroutineCostModifiers(
@@ -76,14 +81,56 @@ export function createCardStrengthCostRuntimeServices(
       subroutineTypes,
       subroutineIndexes,
     );
+    const legacyRunAdditionalCost = cardImplementationQuote.modifiers
+      .filter((source) => source.runDuration)
+      .reduce((sum, source) => sum + source.amount * subroutineCount, 0);
     const cardImplementationAdditionalCost =
-      cardImplementationQuote.totalAdditionalCost;
+      cardImplementationQuote.totalAdditionalCost - legacyRunAdditionalCost;
     const additionalCost =
-      legacyRunAdditionalCost +
       runnerHardwareAdditionalCost +
-      cardImplementationAdditionalCost;
+      cardImplementationQuote.totalAdditionalCost;
     const totalCost = baseCost + additionalCost;
+    const hardwareSource = runnerHardwareBreakCostSource(state);
+    const sources: import("@netgrid/shared").PublicBreakCostReceipt["sources"] =
+      [
+        ...cardImplementationQuote.modifiers.map((source) => ({
+          sourceDefinitionId: source.sourceDefinitionId,
+          scope: "perSubroutine" as const,
+          credits: source.amount * subroutineCount,
+        })),
+        ...cardImplementationQuote.abilityUseModifiers.map((source) => ({
+          sourceDefinitionId: source.sourceDefinitionId,
+          scope: "perActivation" as const,
+          credits: source.amount,
+        })),
+        ...cardImplementationQuote.selectedModifiers.map((source) => ({
+          sourceDefinitionId: source.sourceDefinitionId,
+          scope: "selected" as const,
+          credits: source.amount,
+        })),
+        ...(hardwareSource
+          ? [
+              {
+                sourceDefinitionId: definitionFor(state, hardwareSource).id,
+                scope: "perSubroutine" as const,
+                credits: runnerHardwareAdditionalCost,
+              },
+            ]
+          : []),
+      ];
     return {
+      ...(additionalCost > 0
+        ? {
+            breakCostReceipt: {
+              runId: run.runId,
+              serverId: run.attackedServerId,
+              iceDefinitionId: definitionFor(state, encounteredIceId).id,
+              subroutineCount,
+              baseCredits: baseCost,
+              sources,
+            },
+          }
+        : {}),
       baseCost,
       legacyRunAdditionalCost,
       runnerHardwareAdditionalCost,
@@ -96,9 +143,6 @@ export function createCardStrengthCostRuntimeServices(
           ? {
               breakSubroutineAdditionalCost: additionalCost,
               breakSubroutineTotalCost: totalCost,
-              ...(legacyRunAdditionalCost > 0
-                ? { v1922CorpIceAbility: "virizz_break_cost_modifier" }
-                : {}),
               ...(runnerHardwareAdditionalCost > 0
                 ? {
                     runnerHardwareAbility:

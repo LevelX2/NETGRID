@@ -6,7 +6,7 @@
   "languages": ["en", "fr"],
   "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
-  "frameSHA256": "3628e66049a18aab0d87e1769708f911047f5839d8b98a1ea8358d5ee11a89d1",
+  "frameSHA256": "502d221d93e4d06bbfc24770e4ca985bb1cd5ec2f0687cb53b7bec70a9278146",
   "rendererSHA256": "d2a4b3a416b71d1b85fa2b9507005df76849219c8f5121789d3b5d95511e7207",
   "cards": [
     {
@@ -1689,7 +1689,7 @@
         "de": "Solo-Trupp",
         "fr": "Escouade solo"
       },
-      "printedSpecSHA256": "1821cdc3d636f085156d2713f318db418ba5f892c0e95a708828846c633fa2cf",
+      "printedSpecSHA256": "68b4370a6d02a2ea5d2d383088325ceaf076463925fe9878b85ad34e247516b9",
       "rulesTextSHA256": "8ee9ecd8e49c9998448270646d1636b35bdeeb6fcf9bc0d53ed525d10f489c88",
       "subtypes": [],
       "frame": {
@@ -1703,15 +1703,15 @@
       },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_342_solo-squad.png",
-        "sha256": "7ba59044307135cf2bd20e2972d6149736fc89af77a794c9ed4ffd8e92f2c50f"
+        "sha256": "04ec35ed17b764b14d7a17a8b01fb4e9a3d647fee9d2e46f6b005ea49130f20a"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_342_solo-squad.webp",
-        "sha256": "578f6d39b6329fefb6fdf9524f53d7168dab49c1664ecb21bc8f6ba7f5227aec"
+        "sha256": "db663b42dc98996c94031cee6cde2fcee379b9adafe634c102e6e5fca733ed9c"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_v1_342_solo-squad-en-e6f8cacabb97a177.webp",
-        "sha256": "e6f8cacabb97a177208b3be1f61702d0c8d7db30ff8b935dee9f1b26e9c80e56",
+        "file": "generated-corporation-nodes/onr_v1_342_solo-squad-en-4f6940f7df2bb76d.webp",
+        "sha256": "4f6940f7df2bb76d587d267f3a5cf7f947b07a733ef204bd6ae8f35aad42b5ba",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1720,13 +1720,15 @@
           "limit": 977,
           "lineCount": 2
         },
-        "byteSize": 448266
+        "byteSize": 504052
       },
       "fr": {
-        "file": "generated-corporation-nodes/onr_v1_342_solo-squad-fr-1cf80af799b9c197.webp",
-        "sha256": "1cf80af799b9c197ebba2606b46f35de42990fce21f294d0ee7e598e9a3f8eae",
-        "byteSize": 450718
-      }
+        "file": "generated-corporation-nodes/onr_v1_342_solo-squad-fr-b5e52ec6e484ab4e.webp",
+        "sha256": "b5e52ec6e484ab4e67ccdbf9cdd20dab93c4f0e73e1feaf36a9bb985d0fbddef",
+        "byteSize": 504310
+      },
+      "flavorText": "“We’re looking out for you.”\nThat was the polite version.",
+      "flavorTextSHA256": "f872068270a242d324f224cd474ee486a4cb905584172eb3e5c09ea560cbb3b7"
     },
     {
       "cardId": 555,

@@ -129,6 +129,8 @@ export type VisibleEffectiveIceRunQuote = {
   breakSubroutineAdditionalCostPerSubroutine?: number;
   breakSubroutineCostSourceDefinitionIds?: CardDefinitionId[];
   breakSubroutineCostSourceTitles?: string[];
+  /** Positions of unconditional run-duration sources in the same attribution rows. */
+  breakSubroutineRunDurationSourceIndexes?: number[];
   encounterTemporaryTraceCredits?: number;
   conditionalEncounterEffects?: VisibleConditionalEncounterEffect[];
 };

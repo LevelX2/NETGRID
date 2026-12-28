@@ -304,6 +304,7 @@ export type GameState = {
     sourceCardId: CardInstanceId;
     sourceDefinitionId: CardDefinitionId;
     originAction: LegalAction;
+    freeMaintenanceChronicle?: ChronicleFlowCursor;
     turnSerial: number;
     nextEffectIndex: number;
     creditGainOrdinal: number;

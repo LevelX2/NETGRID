@@ -84,6 +84,7 @@ export type BreakSubroutineCostBreakdown = {
   cardImplementationAdditionalCost: number;
   additionalCost: number;
   totalCost: number;
+  breakCostReceipt?: import("@netgrid/shared").PublicBreakCostReceipt;
   publicPayload: NonNullable<LegalAction["payload"]>;
 };
 export type CorpAgendaPointCostResult = {

@@ -1,3 +1,7 @@
+import { getPlayerView } from "@netgrid/engine";
+import { nativeVirizzMultiBreak } from "../../../tests/cards/virizz/fixture";
+import { runPathEffectAlreadyVisibleOnFutureIce } from "./run-analysis/visible-run-hazards";
+import { remoteTrashRoleForAccessedVisibleCard } from "./simulation/remote-trash-role";
 import { syntheticCardDefinitionId } from "@netgrid/engine/test-fixtures/synthetic-card-definition-id";
 import type {
   PlayerView,
@@ -11,6 +15,128 @@ import { describe, expect, it } from "vitest";
 import { buildAiDecisionInputDto } from "./input-dto";
 
 describe("AI input DTO effective ICE run quote contract", () => {
+  it.each([0, 1])(
+    "preserves old hazard and remote-trash predicates on actual run-duration quotes (RIP %i)",
+    (marks) => {
+      const { state } = nativeVirizzMultiBreak(marks);
+      const view = getPlayerView(state, "runner");
+      const previous = structuredClone(view);
+      for (const server of previous.servers) {
+        for (const card of server.ice) {
+          const quote = card.effectiveRunQuote;
+          if (!quote?.breakSubroutineRunDurationSourceIndexes) continue;
+          const positions = quote.breakSubroutineRunDurationSourceIndexes;
+          const ids = quote.breakSubroutineCostSourceDefinitionIds!.filter(
+            (_, index) => !positions.includes(index),
+          );
+          const titles = quote.breakSubroutineCostSourceTitles!.filter(
+            (_, index) => !positions.includes(index),
+          );
+          delete quote.breakSubroutineRunDurationSourceIndexes;
+          if (ids.length) {
+            quote.breakSubroutineCostSourceDefinitionIds = ids;
+            quote.breakSubroutineCostSourceTitles = titles;
+          } else {
+            delete quote.breakSubroutineCostSourceDefinitionIds;
+            delete quote.breakSubroutineCostSourceTitles;
+          }
+        }
+      }
+      const now = buildInput(view);
+      const old = buildInput(previous);
+      const currentIce = now.playerView.servers
+        .find((s) => s.id === "rd")!
+        .ice.find((c) => c.definitionId === 442)!;
+      const formerIce = old.playerView.servers
+        .find((s) => s.id === "rd")!
+        .ice.find((c) => c.definitionId === 442)!;
+      expect(currentIce.effectiveRunQuote).toMatchObject({
+        breakSubroutineAdditionalCostPerSubroutine: 2 + marks,
+        breakSubroutineCostSourceDefinitionIds: marks
+          ? [1128, 489, 489]
+          : [489, 489],
+        breakSubroutineRunDurationSourceIndexes: marks ? [1, 2] : [0, 1],
+      });
+      expect(
+        formerIce.effectiveRunQuote?.breakSubroutineAdditionalCostPerSubroutine,
+      ).toBe(
+        currentIce.effectiveRunQuote
+          ?.breakSubroutineAdditionalCostPerSubroutine,
+      );
+      const effect = { increasesFutureBreakCostPerSubroutine: 1 };
+      expect(runPathEffectAlreadyVisibleOnFutureIce(effect, [currentIce])).toBe(
+        runPathEffectAlreadyVisibleOnFutureIce(effect, [formerIce]),
+      );
+      expect(runPathEffectAlreadyVisibleOnFutureIce(effect, [currentIce])).toBe(
+        true,
+      );
+      for (const card of view.servers.find((s) => s.id === "rd")!.ice)
+        expect(remoteTrashRoleForAccessedVisibleCard(now, card)).toBe(
+          remoteTrashRoleForAccessedVisibleCard(old, card),
+        );
+    },
+  );
+
+  it("keeps the original source subset even when identical public definitions interleave (synthetic DTO control)", () => {
+    const unrelated = syntheticCardDefinitionId("unclassified-run-source");
+    const persistent = syntheticCardDefinitionId(
+      "unclassified-installed-source",
+    );
+    const previousQuote = {
+      ...validEffectiveRunQuote(),
+      breakSubroutineAdditionalCostPerSubroutine: 4,
+      breakSubroutineCostSourceDefinitionIds: [persistent, persistent],
+      breakSubroutineCostSourceTitles: ["Installed", "Installed"],
+    };
+    const quote = {
+      ...previousQuote,
+      breakSubroutineCostSourceDefinitionIds: [
+        persistent,
+        unrelated,
+        persistent,
+        persistent,
+      ],
+      breakSubroutineCostSourceTitles: ["Installed", "Run", "Run", "Installed"],
+      breakSubroutineRunDurationSourceIndexes: [1, 2],
+    };
+    const inputFor = (q: VisibleEffectiveIceRunQuote) => {
+      const view = playerView("runner", rezzedIce(q));
+      view.run = {
+        attackedServerId: "hq",
+        phase: "encounter_ice",
+        successful: false,
+      };
+      return buildInput(view);
+    };
+    const old = inputFor(previousQuote),
+      now = inputFor(quote);
+    const effect = { increasesFutureBreakCostPerSubroutine: 1 };
+    expect(
+      runPathEffectAlreadyVisibleOnFutureIce(
+        effect,
+        now.playerView.servers[0]!.ice,
+      ),
+    ).toBe(
+      runPathEffectAlreadyVisibleOnFutureIce(
+        effect,
+        old.playerView.servers[0]!.ice,
+      ),
+    );
+    for (const definitionId of [persistent, unrelated]) {
+      const card: VisibleCard = { ...baseIce(), definitionId, known: true };
+      expect(remoteTrashRoleForAccessedVisibleCard(now, card)).toBe(
+        remoteTrashRoleForAccessedVisibleCard(old, card),
+      );
+    }
+    const bad = inputFor({
+      ...quote,
+      breakSubroutineRunDurationSourceIndexes: [1, 1],
+    });
+    expect(
+      bad.playerView.servers[0]!.ice[0]!.effectiveRunQuote,
+    ).toBeUndefined();
+  });
+
   it("allowlists state-bound variable-rez quotes only for the Corp and validates encounter strength", () => {
     const quote: VisibleCorpIcePostRezRunQuote = {
       context: "installed_post_rez",

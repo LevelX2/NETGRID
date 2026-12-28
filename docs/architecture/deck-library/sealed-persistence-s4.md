@@ -120,3 +120,34 @@ Anwendung auf abgelaufene oder anderweitig aktive Partien.
 Beginn, die Freigabe der Pools, den Abbruch einer Vorbereitung und die
 Vertagung zwischen zwei Spielen. Der Speicherplatz bleibt während der
 gesamten Serie an dieselbe Begegnung gebunden.
+
+## Verbindliche Spieleinstellungen (S14)
+
+Neue Vorbereitungen speichern vor der Zuteilung `SealedBuildSettings.play`
+im vorhandenen Settings-JSON. Die kanonische Serverprüfung akzeptiert nur
+angebotene Trace-Profile, Spieluhren und Kulanz; im Solo die vorhandenen
+Corp-Spielbots und optional die administrativ erlaubte detaillierte
+Bot-Entscheidungsaufzeichnung. Bei fester menschlicher Corp-Seite entfällt
+die Corp-Bot-Auswahl; bei Zufall oder Seitenwechsel bindet sie den Bot für
+die Runner-Partien. Der Deckbau-Bot bleibt auf seinen eigenen Pool beschränkt.
+
+Solo beginnt ohne Bau- und Spieluhr; die gewählte Bauuhr startet auf den
+eigenen Klick. PvP verwendet standardmäßig die gemeinsame 30-minütige
+Bauzeit, alternativ asynchron ohne Frist. Nur aktive Zeit-/Zwischenbau-
+und Übernahmewerte werden in neuen Requests übertragen. Gespeicherte
+Vorbereitungen behalten das kanonische Format; alte Einladungsfingerprints
+bleiben unverändert. Bei PvP werden gemeinsame Spieloptionen vor Annahme
+gezeigt, mit dem Rezept im Fingerprint bestätigt und bei der Match-Erzeugung
+serverseitig durchgesetzt. Abweichende Eingaben werden abgelehnt. Alte PvP-
+Vorbereitungen behalten den bisherigen sichtbaren Vertrag (modernes
+Trace-Profil ohne Spieluhr), alte Solo-Vorbereitungen eine explizite
+Bot-Auswahl, ohne Constructed-Präferenzen zu übernehmen. Folgepartien
+übernehmen die gespeicherten Match-Einstellungen aus ihrem Vorgänger.
+
+Der bisherige Sealed-Start erzeugt nach der beiderseitigen Bestätigung direkt
+ein aktives Match ohne Constructed-Startlobby. Deren Countdown wäre hier
+wirkungslos, daher gibt es in Sealed keinen Countdown-Regler. Ein Start-
+Countdown benötigte einen eigenen beauftragten tatsächlichen Startablauf.
+Öffentlichkeit, Zuschauer, freie Seeds, andere Deckquellen, Testaufbau und
+Beobachter-/Bot-gegen-Bot-Modi sind keine Sealed-Einstellungen. Lokale
+Darstellungspräferenzen bleiben getrennt von den vereinbarten Optionen.

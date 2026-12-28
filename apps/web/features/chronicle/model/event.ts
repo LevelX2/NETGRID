@@ -6,7 +6,11 @@ import { cardRunOpening } from "./card-run-opening";
 import { isNegativeBreakerTrash } from "./accessed-ice-installation";
 import { hasRunPaymentContext } from "./run-credit-payment";
 import { isPaymentSupport } from "./payment-support";
-import { breakerPause, hasPumpDebt } from "./breaker-payment";
+import {
+  breakerPause,
+  hasPumpDebt,
+  breakCostReceiptProblem,
+} from "./breaker-payment";
 import { germanChronicleTranslate } from "./german-chronicle";
 import { visibleCardFields } from "./card-details";
 import type { ChronicleContext, ChronicleItem, ChronicleViewer } from "./types";
@@ -25,6 +29,25 @@ export function formatChronicleEvent(
   side: ChronicleViewer,
   context: Omit<ChronicleContext, "side"> = {},
 ): ChronicleItem {
+  if (
+    breakCostReceiptProblem(event, {
+      cardPresentationsById: context.cardPresentationsById,
+    })
+  ) {
+    const t = context.translate ?? germanChronicleTranslate;
+    return {
+      id: String(event.eventId),
+      category: "system",
+      importance: "important",
+      visibility: "redacted",
+      diagnostic: "break-cost-invalid",
+      hasProjectedOutcome: true,
+      title: t("panel.sequenceInvalid", { eventId: event.eventId }),
+      chips: [],
+      cardDetailLines: [],
+      groupLabel: t("category.system"),
+    };
+  }
   const action = event.publicPayload.actionType ?? event.type;
   const rig = accessRigItem(event, context.cardPresentationsById, context.translate, context.runGroupServerId);
   if (rig) return action === "resolve_choice" ? { ...rig, hasProjectedOutcome: true } : rig;

@@ -985,6 +985,15 @@ an diesen Owner weiter.
   verwenden `card-details.ts` für die sichtbaren Kartenfelder. Bei verdeckten
   Einträgen entfallen Kennung, Titel, Text und Detailzeilen der Karte. Nach
   Ergänzung der übersetzten Details wird die Sichtbarkeit erneut geprüft.
+- CHR-05a.2 nutzt nach Lieferabgleich die bestehende
+  `projectChronicleSequences`-Herkunft für öffentliche Einzel-Expose- und
+  freie Wartungsfortsetzungen. `sequence-presentation.ts`/`result-list.ts`
+  beziehen tatsächlich reservierte Ereignis-/Effektplätze, nicht Karten-
+  oder Textgleichheit. Der Renderer zeigt `ChronicleItem.resultLines` in
+  allen Modi. Nur beanspruchte Belege wechseln aus der Anzeigekopie in
+  die Liste, und unabhängige Präventionszahlungen/Rez-Reaktionen bleiben
+  eigenständig. Die Details des geschlossenen Vertrags und native Proben
+  führt [Ablaufvertrag](chronik-rework/Ablaufvertrag.md).
 - `effects.ts` verarbeitet die Folgeeffekte. Die Texte stehen in `effect.ts`
   und `localized-effect.ts`. Die Sichtbarkeit einzelner Effekte prüft
   `chronicleEffectVisibility` in `effect-outcomes.ts`.
@@ -1205,6 +1214,19 @@ Beim Brechen von Subroutinen nennt eine reine Zahlung aus dem normalen
 Creditpool nur den bezahlten Betrag. Besondere oder gemischte Zahlungsquellen
 behalten ihre Aufschlüsselung. Der vollständige öffentliche Zahlungsbeleg und seine
 Summenprüfung bleiben dabei unverändert maßgeblich.
+Rungebundene Mehrkosten verwenden den nach tatsächlicher Zahlung gebundenen
+`breakCostReceipt` und die bestehende Finanzierungsquittung. Die tatsächliche
+Gesamtsumme, der Ziel-/Fortbezug und jede öffentliche Ursache mit eigener
+Reichweite werden in der gemeinsamen Ergebnisliste auch im einfachen Modus
+angezeigt. Gleichnamige Quellen bleiben als einzelne Ergebniszeilen mit
+passender Kartenreferenz erhalten. Preisangebot, fehlende Herkunft oder
+widersprüchliche Zahlungsbindung werden nicht als Ergebnis behauptet. Eine
+neutrale sichtbare Diagnose ersetzt nur das beschädigte Ereignis; dessen
+Kartenreferenzen und Aktionston bleiben aus, benachbarte echte Einträge
+bleiben sichtbar. Die Regression `apps/web/app/chronicle-run-break-surcharge-facts.test.tsx` verfolgt
+den echten Mehrfachbruch samt bezahlter Unterbrechung und Fortsetzung in
+DE/EN/FR, beiden Spielersichten, Beobachter und Replay. Kein Wechsel des globalen
+deutschen Primäreinstiegs.
 Bei Priority Wreck beschreibt der Spieleintrag den Runstart einmal. Der
 darauffolgende Auflösungseintrag nennt die tatsächlich gezahlten und
 verlorenen Credits aus den beiden öffentlichen Ergebnisfeldern.

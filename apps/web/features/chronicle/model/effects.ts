@@ -37,7 +37,11 @@ import { turnStartOrderChronicleItem, corpTurnStartQuestion } from "./chronicle-
 import { chronicleTurnNarration } from "./chronicle-narration";
 import { formatChronicleEffect } from "./effect";
 import { maintenancePaymentParts } from "./maintenance-payment-chronicle";
-import { breakerPayment, pumpPayment } from "./breaker-payment";
+import {
+  breakerPayment,
+  pumpPayment,
+  breakCostReceiptProblem,
+} from "./breaker-payment";
 import { reportedChoiceEffect } from "./resolved-choices";
 
 export function formatChronicleEffectItems(
@@ -50,6 +54,7 @@ export function formatChronicleEffectItems(
     nextEvent?: PublicGameEvent | undefined;
   },
 ): ChronicleItem[] {
+  if (breakCostReceiptProblem(event)) return [];
   // A malformed fort receipt must not silently disappear in the generic
   // numeric effect parser, or collapse two physical sources by one ID.
   const rawEffects = event.publicPayload.resolvedEffects;

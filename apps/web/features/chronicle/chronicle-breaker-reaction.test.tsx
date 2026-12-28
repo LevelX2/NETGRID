@@ -316,23 +316,35 @@ it("includes the hardware surcharge once in the paid attempt without attributing
     });
     for (const locale of ["de", "en", "fr"] as const) {
       const t = translator(locale);
-      const item = formatChronicleEvent(event, side, { translate: t });
+      const cards = presentedCards(
+        publicChronicleCardDefinitionIds(event),
+        locale,
+      );
+      const item = formatChronicleEvent(event, side, {
+        translate: t,
+        cardPresentationsById: cards,
+      });
       expect(
         item.title.split(t("details.breakCost", { amount: 1 })),
       ).toHaveLength(2);
-      expect(item.description).not.toMatch(
+      expect(item.resultLines?.map((line) => line.text).join(" ")).not.toMatch(
         /ICE-Effekt|ICE-effect|effets des glaces/iu,
       );
-      expect(item.description).toContain(
+      expect(item.resultLines?.[0]?.text).toContain(
         {
           de: "Runner-Hardware",
           en: "Runner hardware",
           fr: "matériel du Runner",
         }[locale],
       );
-      expect(item.description).toContain("1");
+      expect(item.resultLines?.[0]?.text).toContain("1");
+      expect(item.resultLines?.[1]).toMatchObject({ cardDefinitionIds: [344] });
+      expect(item.resultLines?.[1]?.text).toContain(cards[344]!.title);
+      expect(item.resultLines?.[1]?.text).toContain("1");
       if (locale === "de")
-        expect(formatChronicleEvent(event, side)).toEqual(item);
+        expect(
+          formatChronicleEvent(event, side, { cardPresentationsById: cards }),
+        ).toEqual(item);
     }
   }
 });

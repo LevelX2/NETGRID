@@ -1111,28 +1111,26 @@ describe("formatChronicleEvent", () => {
     expect(newlyRezzedWithoutCredits?.chips).toEqual([]);
   });
 
-  it("names Virizz when a later icebreak payment contains its run-wide surcharge", () => {
-    const item = formatChronicleEvent(
-      makeEvent("break_subroutine", {
-        actor: "runner",
-        cardDefinitionId: 243,
-        title: "Hammer",
-        targetIceTitle: "Wall of Static",
-        subroutineIndex: 0,
-        breakSubroutineBaseCost: 1,
-        breakSubroutineAdditionalCost: 1,
-        breakSubroutineTotalCost: 2,
-        v1922CorpIceAbility: "virizz_break_cost_modifier",
-      }),
-      "corp",
-    );
-
-    expect(item.description).toBe(
-      "2 Credits: Subroutine 1 auf Wall of Static gebrochen. Die Gesamtkosten enthalten Zusatzkosten durch Virizz.",
-    );
-    expect(item.chips).toEqual(
-      expect.arrayContaining(["Virizz", "1 Credit Zusatzkosten gesamt"]),
-    );
+  it("diagnoses a claimed run-wide surcharge without a settled payment (synthetic malformed receipt)", () => {
+    expect(
+      formatChronicleEvent(
+        makeEvent("break_subroutine", {
+          actor: "runner",
+          cardDefinitionId: 243,
+          title: "Hammer",
+          targetIceTitle: "Wall of Static",
+          subroutineIndex: 0,
+          breakSubroutineBaseCost: 1,
+          breakSubroutineAdditionalCost: 1,
+          breakSubroutineTotalCost: 2,
+          v1922CorpIceAbility: "virizz_break_cost_modifier",
+        }),
+        "corp",
+      ),
+    ).toMatchObject({
+      diagnostic: "break-cost-invalid",
+      visibility: "redacted",
+    });
   });
 
   it("explains Coyote's payment that prevents the strength bonus on later ice", () => {

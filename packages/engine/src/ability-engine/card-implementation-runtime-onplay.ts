@@ -1,3 +1,5 @@
+import { CHRONICLE_START_SLOTS, type ChronicleFlowCursor } from "@netgrid/shared";
+import { createChronicleFlowCursor, reportFreeMaintenance } from "../game/events/chronicle-flow-cursor";
 import { suspendDamageCaller } from "../mechanics/suspend-damage-caller";
 import { startMatchedHandDiscard } from "./matched-hand-discard-window";
 import { HAND_DISCARD_SOURCE, startCardEffectDiscard } from "./hand-discard";
@@ -42,6 +44,7 @@ export function executeOnPlayCardImplementationAbility(
     skipLegalityCheck: true;
     originalActionPayload?: LegalActionPayload;
     selectedTagAmount?: number;
+    freeMaintenanceChronicle?: ChronicleFlowCursor;
   },
 ): void {
   const binding = selectedOnPlayBinding(definition, legalAction);
@@ -95,6 +98,11 @@ export function executeOnPlayCardImplementationAbility(
         deferredOptionalIndex !== ability.effects.length - 1 ||
         legalAction.side !== "runner"))
     throw Error("on_play_optional_choice_requires_terminal_runner_effect");
+  const freeMaintenanceChronicle = ability.effects[deferredOptionalIndex]?.kind === "optional_free_maintenance"
+    ? continuation?.freeMaintenanceChronicle ?? (continuation ? undefined : createChronicleFlowCursor(state, CHRONICLE_START_SLOTS.freeMaintenance))
+    : undefined;
+  if (ability.effects[deferredOptionalIndex]?.kind === "optional_free_maintenance" && !freeMaintenanceChronicle)
+    throw Error("free_maintenance_chronicle_missing");
   const endEffectIndex = Math.min(
     deferredTagIndex < 0 ? ability.effects.length : deferredTagIndex,
     deferredOptionalIndex < 0 ? ability.effects.length : deferredOptionalIndex,
@@ -119,6 +127,7 @@ export function executeOnPlayCardImplementationAbility(
       nextEffectIndex,
       creditGainOrdinal,
       stage,
+      ...(freeMaintenanceChronicle && { freeMaintenanceChronicle }),
     };
   };
   let publicitySuspended = false;
@@ -562,7 +571,16 @@ export function executeOnPlayCardImplementationAbility(
     ...(legalAction.payload ?? {}),
     ...result.publicPayload,
   };
+  const effectOffset = legalAction.resolvedEffects?.length ?? 0;
   deps.appendResolvedEffectsToPayload(legalAction, result.resolvedEffects);
+  if (freeMaintenanceChronicle) {
+    const effectIds = result.resolvedEffects.flatMap((effect, index) =>
+      effect.visibility === "public" && effect.side === "runner" &&
+      (effect.kind === "gain_credits" || effect.kind === "draw_cards")
+        ? [effectOffset + index] : []);
+    if (!continuation || effectIds.length)
+      reportFreeMaintenance(state, legalAction, freeMaintenanceChronicle, definition.id, "pending", effectIds);
+  }
   if (state.pendingChoice?.source === HAND_DISCARD_SOURCE) {
     if (result.suspendedAtEffectIndex === undefined)
       throw Error("hand_discard_continuation_not_suspended");

@@ -405,8 +405,8 @@ export function createCardRuntimeDepsHosts(
         );
       }
     }
-    const expectedCost = options.costAlreadyPaid
-      ? legalAction.costs[0]!.credits!
+    const costBreakdown = options.costAlreadyPaid
+      ? undefined
       : deps.breakSubroutineCostBreakdown(
           state,
           ability.cost.credits,
@@ -414,7 +414,9 @@ export function createCardRuntimeDepsHosts(
           breakerId,
           subroutineIndexes.map((index) => subroutines[index]!.type),
           subroutineIndexes,
-        ).totalCost;
+        );
+    const expectedCost =
+      costBreakdown?.totalCost ?? legalAction.costs[0]!.credits!;
     if (
       !options.costAlreadyPaid &&
       (legalAction.costs[0]?.credits ?? 0) !== expectedCost
@@ -436,6 +438,8 @@ export function createCardRuntimeDepsHosts(
       );
       if (payment.handled && payment.paid === false)
         return { paid: false, resolved: false, suspended: false };
+      if (payment.paid && costBreakdown?.breakCostReceipt)
+        legalAction.breakCostReceipt = costBreakdown.breakCostReceipt;
       payBreakerSourceCost(
         state,
         breakerId,
@@ -520,7 +524,7 @@ export function createCardRuntimeDepsHosts(
     breakerId: CardInstanceId | undefined,
     legalAction: LegalAction,
     subroutine: NonNullable<CardDefinition["subroutines"]>[number],
-  ): void {
+  ): import("@netgrid/shared").PublicBreakCostReceipt | undefined {
     if (!breakerId) throw new Error("Break-Subroutine-Quelle fehlt.");
     const run = mustRun(state);
     if (run.phase !== "encounter_ice" || !run.encounteredIceId)
@@ -601,16 +605,17 @@ export function createCardRuntimeDepsHosts(
       )
     )
       throw new Error("Der Icebreaker ist nicht stark genug fuer dieses ICE.");
-    const expectedCost = deps.breakSubroutineCostBreakdown(
+    const costBreakdown = deps.breakSubroutineCostBreakdown(
       state,
       ability.cost.credits,
       1,
       breakerId,
       [subroutine.type],
       [Number(legalAction.payload?.subroutineIndex)],
-    ).totalCost;
-    if ((legalAction.costs[0]?.credits ?? 0) !== expectedCost)
+    );
+    if ((legalAction.costs[0]?.credits ?? 0) !== costBreakdown.totalCost)
       throw new Error("Break-Subroutine-Kosten sind nicht mehr gueltig.");
+    return costBreakdown.breakCostReceipt;
   }
 
   function subroutinesForCurrentEncounter(

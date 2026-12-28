@@ -378,11 +378,11 @@
       "collectorNumber": "029",
       "title": "Gremlins",
       "art": "data/card-assets/runner-programs/art/onr_v1_029_gremlins.png",
-      "artSHA256": "c01445f61065668d405a52b8d8216e8b40984b3b5b58023226fc0660ecf14b22",
+      "artSHA256": "b5b666a0e1ac75c796a5f07c7ce6e442ad0deb669a921464b03adb84db3c252e",
       "frenchRulesSHA256": "8e3901fee9f90fdce1a806f7647228b000323980091495e86b7fd9c24180bbce",
       "printedSpecSHA256": "44a5ae4c998ae54a4f128730f870d9ca19c2a3da869f9700c3f86334cb502787",
       "file": "onr_v1_029_gremlins-fr-sans-titre.webp",
-      "sha256": "5cb01c25a8cd5143f8419be5abae2887462e33f814632219c6964fceda58ac7e",
+      "sha256": "cc1ed399da02cb69f79df06d123b229b898d42fe9c28420a87d452557819e63c",
       "ruleFont": 36
     },
     {
@@ -391,11 +391,11 @@
       "collectorNumber": "030",
       "title": "Grubb",
       "art": "data/card-assets/runner-programs/art/onr_v1_030_grubb.png",
-      "artSHA256": "df26e629c1e4316a6c7c98840b7b1004094d81879be9d3b6677ecde16bae07e2",
+      "artSHA256": "aec84d1c885703e5f886f57d6d34a97b2acc46fc9955593c5b5ba97a744832b2",
       "frenchRulesSHA256": "4747e16ba07fe813553c4bf08f0d11af6896cecadaa038c666d4a6da4f88d02d",
-      "printedSpecSHA256": "42838975d1b281e5b05919a3b544d0cc490152f99bf34ee1a591b02646166f64",
+      "printedSpecSHA256": "30d9542facf1347f8fdafe4ea170148d5611e6268cd4edb8f29205520b95e03d",
       "file": "onr_v1_030_grubb-fr-sans-titre.webp",
-      "sha256": "51f7aff472258e0b5886957dd2a2f11283a80c66ea8f438c86b22008041cf9f3",
+      "sha256": "fc4c1e4f2d0d34f2ae1303cae6303e08528ffd2a1fc4c8c7b3c80e33d138d9f4",
       "ruleFont": 36
     },
     {
@@ -924,11 +924,11 @@
       "collectorNumber": "071",
       "title": "Tout doux, tout doux",
       "art": "data/card-assets/runner-programs/art/onr_v1_071_vewy-vewy-quiet.png",
-      "artSHA256": "78cf0d4582ff4e7febd73aca3c845525c37c2653f9b49b9f88b3937948d8fa2c",
+      "artSHA256": "9b2d40e96cde2d4d4bad0613b57709288934884b81674c39cb9f52b2e0214f18",
       "frenchRulesSHA256": "70d17460cdea4970339e7fd81b1a6753381446cc4231e0fd0e5254f945988086",
       "printedSpecSHA256": "489332c004464110e10c231585267bb7b16546ae202fbf5fba052f8c9f25a4d0",
       "file": "onr_v1_071_vewy-vewy-quiet-fr-sans-titre.webp",
-      "sha256": "a49ee642e5ca9831d2964354e07de088b2609c93e3917b071c033421a339eba0",
+      "sha256": "97b28756d3a3dd831aea021cfd4f4e3da1ab36cd7ca7ffa060ff74c63ae737b1",
       "ruleFont": 36
     },
     {
@@ -1080,11 +1080,12 @@
       "collectorNumber": "083",
       "title": "Concurrent désespéré",
       "art": "data/card-assets/runner-preps/art/onr_v1_083_desperate-competitor.png",
-      "artSHA256": "8ce99c14db58b16c2cd5d59cff7d264c6a26011b7e9bbf6fe9a32881758e70b8",
+      "artFit": "xMinYMid slice",
+      "artSHA256": "2145daf690822c462d4a771808afe57eb54e4e8270743d15f897ae51b7b2cae2",
       "frenchRulesSHA256": "a1738a5903432a3b0cbef8d81a556f9c45f3246bac6d091319a3a779ae8b7032",
-      "printedSpecSHA256": "6fd76dd418209d17025f5ee0c24bd4a0d89199c7a90e6d2360bac3b2c852842c",
+      "printedSpecSHA256": "afd54b302339763398b37e39b2f949c1669e110a407d00f3db483b7e9f0c8b6b",
       "file": "onr_v1_083_desperate-competitor-fr-sans-titre.webp",
-      "sha256": "15ae011191bcf8caccb9a104c849cbb99cc380a9053bfaa3166f4d47d11fbf4c",
+      "sha256": "77795985c33b8b69d47bc6f6c9c48b0c80eaee8dcd1de50bec5e05f3510a4a32",
       "ruleFont": 36
     },
     {
@@ -1158,11 +1159,11 @@
       "collectorNumber": "089",
       "title": "Mont-de-piété de Gideon",
       "art": "data/card-assets/runner-preps/art/onr_v1_089_gideons-pawnshop.png",
-      "artSHA256": "fd82b2cc8b782bff49234ce0566f2abcb5c4cfbcfa831e5fcd95e4b96435795a",
+      "artSHA256": "035b1d5e547ffc50508b0c71dafd895cc16a393a8f5329caedad692d6741f87b",
       "frenchRulesSHA256": "ba8ebdea5f03fde645b6b0808e783b63787c06370f841ccca9eaea566fec0ba3",
-      "printedSpecSHA256": "343ccc408b36ede8dce98e0ea39d3e0b6e387ded3f7295a53e02cdf036232e80",
+      "printedSpecSHA256": "a12cfe49126224ec3ef9dbdb92f4064629c45ed8af80777df2d90acf20e71027",
       "file": "onr_v1_089_gideons-pawnshop-fr-sans-titre.webp",
-      "sha256": "ca8e782232ec57da9c06b2fb8f4d21b19b96d45c3758e52cad71669cfa8a05e9",
+      "sha256": "75891b2b818ef7a922dca0357d54642012be329d58eee5986f0100803a01e4d1",
       "ruleFont": 36
     },
     {
@@ -1236,11 +1237,11 @@
       "collectorNumber": "095",
       "title": "Jack ’n’ Joe",
       "art": "data/card-assets/runner-preps/art/onr_v1_095_jack-n-joe.png",
-      "artSHA256": "064e10718596f93ce7ff2a02144016a8f72079a109c22c3b2a2c051769a7e4ef",
+      "artSHA256": "9d98bd435014610295bf9161879f3057e6c9ec0280917cf0c496c74ca9de9dfa",
       "frenchRulesSHA256": "d86e0acfe6d7f9034e518e9556427f30f1c02e52f9c0ac0ca1861745d8ece1db",
-      "printedSpecSHA256": "66e9ee87b0d38252c04b32303bed67a37ed7b33c26f633291943e7034715d94d",
+      "printedSpecSHA256": "a1e9b5db63787caf1acdc47b98ceff350aa061353f53262c4b9ee738a25e5e48",
       "file": "onr_v1_095_jack-n-joe-fr-sans-titre.webp",
-      "sha256": "544d49c2506d7142ae35cbcf62c87f489473561cc697e51691164bb4bd6e974a",
+      "sha256": "a9d88c99e36b17ba52128cac13a1afb5f7957b73e486b1ec4b7c5f5f22c8de64",
       "ruleFont": 36
     },
     {
@@ -1379,11 +1380,11 @@
       "collectorNumber": "106",
       "title": "Accès LDL privé",
       "art": "data/card-assets/runner-preps/art/onr_v1_106_private-ldl-access.png",
-      "artSHA256": "e990c4fb1587bbe187ec048c6fe30c3b644a0ae4cb0c51eb6efd93c751f9ea39",
+      "artSHA256": "614a50d8b6c8416a50b1ac3ea8b1e3cfa2b7cb2bec0d4a440ccb5cb4814d5295",
       "frenchRulesSHA256": "6929252731521a0353f35f3e6a4f6706273015a1c168d308afbd3563e99b5eb5",
-      "printedSpecSHA256": "e902d7fd06583e21c96fa08b22d580e86f4b31565498ae2dbf86b3012ceabe5f",
+      "printedSpecSHA256": "be90c84b51028465efcf5842d120c7f7e816a6ad83e692ee634ce8ac90cc601a",
       "file": "onr_v1_106_private-ldl-access-fr-sans-titre.webp",
-      "sha256": "577008dfa0e3a841b6fc7b7c292c365e0fae807ad571a78cade39c8ef33c75fa",
+      "sha256": "dc8b59924274fd8334093885caefb83a60b63bde1a00e093b5a5dfffe3a740b4",
       "ruleFont": 36
     },
     {
@@ -1444,11 +1445,11 @@
       "collectorNumber": "111",
       "title": "Ingénierie sociale",
       "art": "data/card-assets/runner-preps/art/onr_v1_111_social-engineering.png",
-      "artSHA256": "c7408daece438d3b2dcde00fa2dbcb3d3c4dec568460a07c2cb81b2bc510c46a",
+      "artSHA256": "90fe655d54d3ef302ecbff98ec7a8ec1832667e0b0018a9fb8022f947e959c90",
       "frenchRulesSHA256": "2763e5a2d9898148821f1407d330b667f43a081952ebac9db79481f9a8c8e753",
-      "printedSpecSHA256": "f7158c60d84b0c167cbdc266f99cacada286c7ffd667ef25adef6df8f9a2ad5a",
+      "printedSpecSHA256": "7c4b2ddee4fc00fa1a1466f5df0970a0caad58147236f695504b9f14d4b026f3",
       "file": "onr_v1_111_social-engineering-fr-sans-titre.webp",
-      "sha256": "859e455ba843548f9eaf77e7d91ad9be451c94613b01512a4fd5b088c359c027",
+      "sha256": "56c1d9cc833d8b6e0145a6376106d95e55017e35cbf1fde4fffdeb4b45611957",
       "ruleFont": 36
     },
     {
@@ -1483,11 +1484,11 @@
       "collectorNumber": "114",
       "title": "Magasin de microcode Temple",
       "art": "data/card-assets/runner-preps/art/onr_v1_114_temple-microcode-outlet.png",
-      "artSHA256": "1201f13c38abd57ec77113e75b36bc1a527a5639a3f18a73f743b6979ffd20a4",
+      "artSHA256": "f49934f22fb24e6e249647bc962f187e43f9deb1529b7b710b312b16bfddc1da",
       "frenchRulesSHA256": "cace674f9d534a38ce552c47bb2f0c149aa90d7ce42c89f700d5bbfc77d877b6",
-      "printedSpecSHA256": "de13fa080e3ed5bc8d98774ca2eb7d9f592569f1e5621dd3dd0388c0cae2b99d",
+      "printedSpecSHA256": "32212eea683234c89da62614e976ab1276864531a99b6a4ea5e525968c574979",
       "file": "onr_v1_114_temple-microcode-outlet-fr-sans-titre.webp",
-      "sha256": "3680454a9dca448e6fc062aaa8d508cdd9a39fb2de895f60261be7ad37445fde",
+      "sha256": "23e0d2c90afac5bda713195805125fe790843f79d760051656576e635943820b",
       "ruleFont": 36
     },
     {
@@ -2614,11 +2615,11 @@
       "collectorNumber": "201",
       "title": "Exfiltration de cadres",
       "art": "data/card-assets/localized/de/art/onr_v1_201_executive-extraction.png",
-      "artSHA256": "3c0264d4320e826b752f7d7b9dff52538a654f2c8f07aa135647e0934a8b7510",
+      "artSHA256": "aac7a54712971a29db23f4d1e2e27f18c874ea2189d09474bc39267d9ca73114",
       "frenchRulesSHA256": "f5bf8ff07c8e1d5f72af3028317ec690ac8f0efb47683a0f115ee47a53c5c9d7",
-      "printedSpecSHA256": "fbe1887edd736b88073a697e3b0c7fb10660af22966e8795a4e74025bda6776b",
+      "printedSpecSHA256": "3a65eebd324665bd4b2608bf326442f04e3c1e6c66ad554567db87e6c31d4130",
       "file": "onr_v1_201_executive-extraction-fr-sans-titre.webp",
-      "sha256": "d1e6d1a07b7f589138f5c21832b36242a2dceaa3f5ee667ae7ea6725a38ac5ad",
+      "sha256": "f5292253bd97cfe1efd8f6351cf7297180c9df2ecaf7c728205d8c9a5f2a75b1",
       "ruleFont": 36
     },
     {
@@ -3303,11 +3304,11 @@
       "collectorNumber": "254",
       "title": "Liche",
       "art": "data/card-assets/localized/de/art/onr_v1_254_liche.png",
-      "artSHA256": "5c4e6d630f706b05becee26e8448eebb12285ea2c4759b2c367d83bafaddcd36",
+      "artSHA256": "fecfc9cae26321a2624c9f5c91082a71975e5265ba620e21ba671b7f0467736f",
       "frenchRulesSHA256": "100c8e05a88ef6d2eb262589e0a3b2db21959ee728e550575548e310e25c99f7",
-      "printedSpecSHA256": "3aaf1167ff81c02201716626e6d1afea826ce175af9a99c77798c495757630e6",
+      "printedSpecSHA256": "8befa00502ff700798f34533a143bd2956d25b88c0d734e63c2986b2ca778164",
       "file": "onr_v1_254_liche-fr-sans-titre.webp",
-      "sha256": "c23a34d27a52c74cedfd00cf88158ed17982552e9befb74f532ffcf7667d5156",
+      "sha256": "f621dac53886065d3c7bc0a4dafa0eeab1deb166568bc8a3f83cde318910e8d4",
       "ruleFont": 36
     },
     {
@@ -4447,11 +4448,11 @@
       "collectorNumber": "342",
       "title": "Escouade solo",
       "art": "data/card-assets/localized/de/art/onr_v1_342_solo-squad.png",
-      "artSHA256": "7ba59044307135cf2bd20e2972d6149736fc89af77a794c9ed4ffd8e92f2c50f",
+      "artSHA256": "04ec35ed17b764b14d7a17a8b01fb4e9a3d647fee9d2e46f6b005ea49130f20a",
       "frenchRulesSHA256": "d1b424ddbf7d9e04b507a16889b45269bf0119898118ab6895cd43bf2bf649f9",
-      "printedSpecSHA256": "1821cdc3d636f085156d2713f318db418ba5f892c0e95a708828846c633fa2cf",
+      "printedSpecSHA256": "68b4370a6d02a2ea5d2d383088325ceaf076463925fe9878b85ad34e247516b9",
       "file": "onr_v1_342_solo-squad-fr-sans-titre.webp",
-      "sha256": "2897047ce969f2391475f034ba1d90d3706290e432568bf399438f570241f9d9",
+      "sha256": "91f4e8f663dba455905f2a763b753dfba6e9b708bcf75de7f2fa22a36bbdfd10",
       "ruleFont": 36
     },
     {
@@ -4590,11 +4591,12 @@
       "collectorNumber": "353",
       "title": "Chimère",
       "art": "data/card-assets/localized/de/art/onr_v1_353_chimera.png",
-      "artSHA256": "ed235def67c4af79b95de1cb03d207446018264cc2ebbe046196dc118610d14a",
+      "artFit": "xMaxYMid slice",
+      "artSHA256": "8f0582c65a39f4609ec1db7ecb00b78f27f0352ccf079c7fcf63a27fcad81bf1",
       "frenchRulesSHA256": "2093ee091121b8a1d119769534ba7eb2d22de9979b2b1c7a482ceba7e9d8b963",
-      "printedSpecSHA256": "47244119e0e257e0649b3ef24fdc34b5b314263471a863f75b1d7b8d080c9319",
+      "printedSpecSHA256": "22650f0c5713d10bc8a7f4e689aaf58116e6179416ca25556d1b20ff3406c008",
       "file": "onr_v1_353_chimera-fr-sans-titre.webp",
-      "sha256": "2e1c152476a246bd15db553a3c6af11cfb391c978871647e7e24ab76f6b147e2",
+      "sha256": "7cd37130deec41611b55ba87a62d638640086804f87f51b282d82da61b35c707",
       "ruleFont": 36
     },
     {

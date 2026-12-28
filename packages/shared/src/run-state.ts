@@ -520,8 +520,12 @@ export type RunState = {
   }>;
   encounterTaxForFutureIce?: number;
   encounterTaxSourceDefinitionId?: CardDefinitionId;
-  breakSubroutineAdditionalCost?: number;
-  breakSubroutineAdditionalCostSourceDefinitionId?: CardDefinitionId;
+  /** Each actually resolved surcharge remains independently in force until run end. */
+  runBreakSubroutineCostModifiers?: Array<{
+    sourceCardInstanceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    amount: number;
+  }>;
   /** Each resolved subroutine is independently in force until this run ends. */
   runRipBreakCostModifiers?: Array<{
     sourceCardInstanceId: CardInstanceId;

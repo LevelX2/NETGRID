@@ -10,16 +10,19 @@ export const cardSpec = {
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
+    flavorText: "“If you’re counting, you’re not looking.”",
     rulesText:
       "Hide at least 2 of your credits. The Corp guesses how many. If correct, lose those credits. Otherwise choose a fort and a piece of ice on it. Run that fort, automatically passing that ice.",
     localizations: {
       fr: {
         title: "Ingénierie sociale",
+        flavorText: "« Qui compte ne regarde pas. »",
         rulesText:
           "Cachez au moins 2 de vos crédits. La Corpo en devine le nombre. Si elle trouve le bon nombre, perdez ces crédits. Sinon, choisissez un fort et une glace installée sur ce fort. Effectuez un piratage de ce fort en franchissant automatiquement cette glace.",
       },
       de: {
         title: "Social Engineering",
+        flavorText: "„Wer zählt, schaut weg.“",
         rulesText:
           "Verstecke mindestens 2 deiner Credits. Die Korp rät ihre Anzahl. Rät sie richtig, verliere diese Credits. Sonst wähle ein Fort und ein ICE darauf. Führe dort einen Run durch und passiere dieses ICE automatisch.",
       },

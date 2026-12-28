@@ -164,20 +164,21 @@ export function useActionCueEvents({
         cardPresentationsById: catalogCardPresentationsById,
       },
     );
-    const { cues, damageImpacts, actionSound } = deriveEventPresentation(
-      {
-        viewerSide: payload.side,
-        playerView: payload.playerView,
-        events,
-        lastPresentedEventId,
-        includeOwnCreditChanges: actionCueDisplayMode === "floating",
-        locallySoundedEventIds,
-        includeAutomaticEffectCues: automaticEffectCuesEnabled,
-        translate: chronicleTranslate,
-        contextByEventId,
-      },
-      { matchEnded, actionCuesEnabled },
-    );
+    const { cues, damageImpacts, actionSound, acceptsEvent } =
+      deriveEventPresentation(
+        {
+          viewerSide: payload.side,
+          playerView: payload.playerView,
+          events,
+          lastPresentedEventId,
+          includeOwnCreditChanges: actionCueDisplayMode === "floating",
+          locallySoundedEventIds,
+          includeAutomaticEffectCues: automaticEffectCuesEnabled,
+          translate: chronicleTranslate,
+          contextByEventId,
+        },
+        { matchEnded, actionCuesEnabled },
+      );
     if (cues.length > 0) {
       setActionCuePresentation(({ current, queue }) =>
         coalesceActionCues(current, queue, cues),
@@ -187,6 +188,7 @@ export function useActionCueEvents({
       setDamageImpactQueue((current) => [...current, ...damageImpacts]);
     if (!audioEnabled) return;
     for (const event of newEvents) {
+      if (!acceptsEvent(event)) continue;
       let delay = ["play_event", "play_operation"].includes(
         eventActionType(event),
       )

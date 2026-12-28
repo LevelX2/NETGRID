@@ -325,6 +325,20 @@ export type PublicCreditChange = {
   after: number;
 };
 
+/** Settled additional break cost, separate from the means of funding it. */
+export type PublicBreakCostReceipt = {
+  runId: RunId;
+  serverId: Exclude<ServerId, "new_remote">;
+  iceDefinitionId: CardDefinitionId;
+  subroutineCount: number;
+  baseCredits: number;
+  sources: Array<{
+    sourceDefinitionId: CardDefinitionId;
+    scope: "perSubroutine" | "perActivation" | "selected";
+    credits: number;
+  }>;
+};
+
 /** Settled Runner debit. Hidden reserves have no per-card rows. */
 export type PublicRunCreditPayment = {
   amount: number;
@@ -468,11 +482,20 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   /** Only on the action that actually started this side's turn. */
   nextTurnSide?: Side;
   resolvedEffects?: PublicResolvedGameEffect[];
+  exposureChronicleSourceDefinitionId?: CardDefinitionId;
+  exposureActivationPaidCredits?: number;
+  exposurePreventionRez?: { sourceDefinitionId: CardDefinitionId; paidCredits: number };
+  freeMaintenancePlayPaidCredits?: number;
+  exposePreventionDecision?: "pass" | "rez" | "use";
+  exposureChroniclePhase?: import("./chronicle-sequence").ExposureReceiptPhase;
+  freeMaintenanceSourceDefinitionId?: CardDefinitionId;
+  freeMaintenanceChroniclePhase?: import("./chronicle-sequence").FreeMaintenanceReceiptPhase;
   /** Paid bank activation. The grant remains in gainedCredits even when the
    * observer does not receive the hidden-info barrier effect itself. */
   paymentSupport?: { gainEffectId: number; paidCredits: number };
   /** Payment order within this event, independent of the action's actor. */
   runCreditPayments?: PublicRunCreditPayment[];
+  breakCostReceipt?: PublicBreakCostReceipt;
   /** Source of the optional no-click action spent on this run, even on an immediate end. */
   optionalBonusRunSourceDefinitionId?: CardDefinitionId;
   /** A new offer can coexist with the start of a different (even optional) run. */

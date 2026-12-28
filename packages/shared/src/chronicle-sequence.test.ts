@@ -596,3 +596,97 @@ describe("runner draw replacement receipts", () => {
     expect(plan.diagnostics).toMatchObject([{ code: "step_gap" }]);
   });
 });
+
+it("binds a free-maintenance parent to actual effect slots, rejecting competing and malformed claims (synthetic)", () => {
+  const opening = event(10, {
+    ...part(10, 0), owner: "runner", sourceDefinitionId: 718,
+    receipt: { kind: "freeMaintenance", phase: "offered", effectIds: [0] },
+  });
+  const p = opening.publicPayload;
+  p.freeMaintenanceSourceDefinitionId = 718;
+  p.freeMaintenanceChroniclePhase = "offered";
+  p.freeMaintenanceOpened = true;
+  p.resolvedEffects = [{ effectId: 0, kind: "gain_credits", sourceDefinitionId: 718, amount: 1, side: "runner", visibility: "public" }];
+  const ending = event(11, {
+    ...part(10, 1, "completed"), owner: "runner", sourceDefinitionId: 718,
+    receipt: { kind: "freeMaintenance", phase: "repaired", effectIds: [] },
+  });
+  ending.publicPayload = { ...ending.publicPayload, freeMaintenanceSourceDefinitionId: 718, freeMaintenanceChroniclePhase: "repaired", freeMaintenanceResolved: true, freeMaintenanceTargetDefinitionId: 689 };
+  expect(projectChronicleSequences([opening, ending]).sequences[0]?.condition).toBe("continuous");
+  expect(projectChronicleSequences([ending]).diagnostics[0]?.code).toBe("missing_start");
+  const duplicate = structuredClone(opening);
+  duplicate.publicPayload.chronicleParts!.push({...part(10, 0, "completed", 2), owner:"runner", sourceDefinitionId:718});
+  const result = projectChronicleSequences([duplicate, ending]);
+  expect(result.diagnostics.map(d=>d.code)).toContain("duplicate_receipt");
+  expect(result.sequences).toEqual([]);
+  const malformed = structuredClone(ending);
+  malformed.publicPayload.freeMaintenanceResolved = false;
+  expect(projectChronicleSequences([opening, malformed]).diagnostics.map(d=>d.code)).toContain("invalid_receipt");
+  const malformedEffects = structuredClone(opening);
+  Reflect.set(malformedEffects.publicPayload, "resolvedEffects", {});
+  expect(projectChronicleSequences([malformedEffects, ending]).diagnostics.map(d=>d.code)).toContain("invalid_receipt");
+  const pending = structuredClone(opening);
+  pending.publicPayload.freeMaintenanceChroniclePhase = "pending";
+  delete pending.publicPayload.freeMaintenanceOpened;
+  pending.publicPayload.chronicleParts![0]!.receipt = { kind:"freeMaintenance", phase:"pending", effectIds:[0] };
+  expect(projectChronicleSequences([pending, ending]).diagnostics.map(d=>d.code)).toContain("binding_mismatch");
+  const premature = structuredClone(opening);
+  premature.publicPayload.freeMaintenanceTargetDefinitionId = 689;
+  expect(projectChronicleSequences([premature, ending]).diagnostics.map(d=>d.code)).toContain("invalid_receipt");
+  const simultaneouslyOpened = structuredClone(ending);
+  simultaneouslyOpened.publicPayload.freeMaintenanceOpened = true;
+  expect(projectChronicleSequences([opening, simultaneouslyOpened]).diagnostics.map(d=>d.code)).toContain("invalid_receipt");
+});
+
+it("checks actual exposure phase and position, not merely its source (synthetic)", () => {
+  const exposed = (version: number, step: number, phase: "prevention"|"revealed"|"closed"|"prevented") => {
+    const status = phase === "closed" ? "completed" : phase === "prevented" ? "declined" : "open";
+    const e = event(version,{...part(10,step,status),owner:"runner",sourceDefinitionId:1232,receipt:{kind:"exposure",phase,...(step===0 && {measurementIndex:0})}});
+    const revealed = phase==="revealed" || phase==="closed";
+    e.publicPayload={...e.publicPayload,exposureChronicleSourceDefinitionId:1232,exposureChroniclePhase:phase,
+      ...(revealed && {publicRevealDefinitionId:465,exposedServerId:"hq",exposedArea:"ice",exposedIndex:0}),
+      ...(step===0 && {iceMeasurementChanges:[{status:"prepared" as const,sourceDefinitionId:1232,sourceCardInstanceId:"event-card-1",serverId:"hq",iceIndex:0,amount:-2}]}),
+      ...(phase==="prevented" ? {exposePreventionDecision:"use",sourceDefinitionId:114,paidCredits:0} : {hiddenZoneAction:phase==="prevention"?"expose_prevention_choice":phase==="revealed"?"expose_installed_card_review":"expose_installed_card_finish"})};
+    return e;
+  };
+  const open=exposed(10,0,"prevention"), shown=exposed(11,1,"revealed"), closed=exposed(12,2,"closed");
+  expect(projectChronicleSequences([open,shown,closed]).diagnostics).toEqual([]);
+  const movedShown=structuredClone(shown), movedClosed=structuredClone(closed);
+  movedShown.publicPayload.exposedServerId=movedClosed.publicPayload.exposedServerId="rd";
+  movedShown.publicPayload.exposedIndex=movedClosed.publicPayload.exposedIndex=1;
+  expect(projectChronicleSequences([open,movedShown,movedClosed]).diagnostics.map(d=>d.code)).toContain("binding_mismatch");
+  const skipped=exposed(11,1,"closed");
+  expect(projectChronicleSequences([open,skipped]).diagnostics.map(d=>d.code)).toContain("binding_mismatch");
+  const wrong=structuredClone(closed);
+  wrong.publicPayload.publicRevealDefinitionId=12;
+  expect(projectChronicleSequences([open,shown,wrong]).diagnostics.map(d=>d.code)).toContain("binding_mismatch");
+  expect(projectChronicleSequences([open,closed]).sequences[0]?.condition).toBe("fragment");
+  const validPrevented=exposed(11,1,"prevented");
+  expect(projectChronicleSequences([open,validPrevented]).diagnostics).toEqual([]);
+  for (const [field, values] of [
+    ["sourceDefinitionId", [undefined, 0, "invalid"]],
+    ["paidCredits", [undefined, -1, 0.5, "invalid"]],
+  ] as const) {
+    for (const value of values) {
+      const bad=structuredClone(validPrevented);
+      const payload=bad.publicPayload as Record<string,unknown>;
+      if (value===undefined) delete payload[field]; else payload[field]=value;
+      expect(projectChronicleSequences([open,bad]).diagnostics.map(d=>d.code)).toContain("invalid_receipt");
+    }
+  }
+  for (const phase of ["prevention","revealed","closed"] as const) {
+    const contradictory=structuredClone(phase==="prevention"?open:phase==="revealed"?shown:closed);
+    Object.assign(contradictory.publicPayload,{exposePreventionDecision:"use",sourceDefinitionId:114,paidCredits:0});
+    const history=phase==="prevention"?[contradictory]:phase==="revealed"?[open,contradictory]:[open,shown,contradictory];
+    expect(projectChronicleSequences(history).diagnostics.map(d=>d.code)).toContain("invalid_receipt");
+  }
+  const prevented=exposed(11,1,"prevented");
+  prevented.publicPayload.exposePreventionDecision="pass";
+  expect(projectChronicleSequences([open,prevented]).diagnostics.map(d=>d.code)).toContain("invalid_receipt");
+  const malformed=structuredClone(open);
+  malformed.publicPayload.chronicleParts![0]!.receipt={kind:"exposure",phase:"prevention",measurementIndex:2};
+  expect(projectChronicleSequences([malformed,shown,closed]).diagnostics.map(d=>d.code)).toContain("invalid_receipt");
+  const duplicate=structuredClone(open);
+  duplicate.publicPayload.chronicleParts!.push({...duplicate.publicPayload.chronicleParts![0]!,startId:1});
+  expect(projectChronicleSequences([duplicate,shown,closed]).diagnostics.map(d=>d.code)).toContain("duplicate_receipt");
+});

@@ -155,6 +155,15 @@ isolierten Auftragsordner. Der Controller prüft PNG, Prompt, Kartenrevision
 und Titel und übernimmt sie ausschließlich in den eigenen Entwurf
 samt Motivmanifest. Die geprüfte Auswahl bleibt lesend.
 
+Für einen seitlichen Ausschnitt bei Runner-Preps und Korp-Upgrades
+die Einstellung `artFit` am Motiv hinterlegen. Bei Preps steht es im
+Eintrag des Motivmanifests, bei Upgrades in `artGeneration` der deutschen
+Kartenquelle. Im französischen Motivnachweis denselben Wert direkt am
+Druck hinterlegen und die Rohlinge neu setzen. `xMinYMid slice` hält den
+linken Bildrand, `xMaxYMid slice` den rechten. Ohne Angabe bleibt der
+Ausschnitt zentriert. Bei einem Motivwechsel die Ausrichtung in allen
+drei Sprachen am gesetzten Bild prüfen.
+
 Beispiele aus dem Full-Draft-Worktree (keinen Produktionsdienst starten):
 
 ```powershell

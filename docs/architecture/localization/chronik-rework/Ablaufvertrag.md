@@ -404,3 +404,55 @@ Gypsy-Folgeschritt unabhängig davon, ob dessen Katalogtitel bereits geladen ist
 Widersprüchliche Listen und fehlende erforderliche Zielbindungen führen
 zur strukturierten Diagnose. Verdeckte Suchziele erscheinen auch bei
 vorhandenen fremden Kontextnamen nicht in Chips oder Kartenverweisen.
+
+## CHR-05a.2 · Öffentliche Ergebnisliste für gebundene Fortsetzungen
+
+Die Einzel-Aufdeckung reserviert ihren Cursor im Expose-Owner vor der ersten
+Prävention (Startplatz 3). Sonder-Rez, Wiedereröffnung, Pass/Review und
+technischer Abschluss behalten dieselbe Herkunft. `exposure` referenziert die
+Phase und bei tatsächlich ausgeführter Vorbereitung den unveränderten Index
+in `iceMeasurementChanges`. Der native aktivierte Zahlungseigentümer meldet
+den gezahlten Betrag; erfolgreicher Präventions-Rez meldet unabhängig davon
+seine eigene bereits öffentliche Quelle und den revalidierten Preis.
+Der Shared-Leser fordert die tatsächlich zulässigen Phasen, den ursprünglichen
+Messort im kontinuierlichen Verlauf, bei Reviewabschluss dieselbe veröffentlichte
+Zieldefinition und Position sowie bei Verhinderung den tatsächlichen use-Entscheid.
+`exposePreventionDecision: "use"` ist ausschließlich in Phase `prevented` gültig.
+Der Beleg fordert dann zusätzlich die öffentliche Präventionsquelle
+`sourceDefinitionId` und tatsächlich bezahlte nichtnegative `paidCredits`,
+einschließlich 0. Fehlende oder ungültige Quelle beziehungsweise Zahlung führen
+zur Diagnose; die eigenständige Reaktion darf nicht still entfallen.
+Fehlender Anfang oder eine Lücke sind keine zusätzliche Quelle von Wissen.
+
+Die optionale freie Wartung reserviert den Cursor vor dem ersten On-play-Effekt
+(Startplatz 4), im vorhandenen `pendingRunnerOnPlay`. Der tatsächliche
+Play-Zahlungsowner belegt die Kosten. Bei Ziehunterbrechungen bleiben die
+ursprüngliche Herkunft und tatsächlich berichteten Effektplätze erhalten.
+`freeMaintenance` referenziert die Phase (pending/offered/repaired/declined/
+unavailable) und die bereits nummerierten öffentlichen Gewinn-/Zieheffekte.
+Die Auflösung beansprucht zusätzlich genau diese Effektplätze. Andere
+Effekte und unabhängige Gegenreaktionen bleiben getrennt. Unverfügbare
+Wartung verspricht keinen Abschluss einer nie angebotenen Wahl.
+
+`chronicleReceiptSlots` bildet die typisierten Belegplätze desselben Ereignisses
+ab; eine konkurrierende Zuweisung sperrt alle beteiligten Ansprüche. Der
+bestehende Sammler bestimmt nach Lieferabgleich die durchgehende Herkunft,
+nicht Web-Text oder Karten-ID. `sequence-presentation.ts` reicht nur seine
+geprüften durchgehenden Schritte an `result-list.ts` weiter. Dieser
+Präsentationsowner liefert geordnete Beiträge, deren offener Listenpunkt
+über den gebundenen Abschluss ersetzt bzw. entfernt wird. Nur beanspruchte
+Belege werden aus der Anzeigekopie entfernt; unabhängige Wirkungen und
+Reaktionen verbleiben im normalen Pfad. Der vollständige Originalverlauf
+und Replay bleiben unverändert. Eingeschränkte und widersprüchliche
+Verläufe liefern Diagnosen und vorhandene Einzelquittungen, keine erfundene
+Vollständigkeit. `ChronicleEntry` zeigt die Ergebnisliste als semantische
+Liste in allen bisherigen Detailmodi, Quelle und Aktionsmarke einmal.
+
+Eine weitere Kombination bereits unterstützter öffentlicher Gewinn- und
+Ziehbelege benötigt nur echte Ergebnisreferenzen; der synthetische
+Mischfall in `chronicle-bound-result-list.test.tsx` trägt zwei unterschiedliche
+Abläufe derselben Quelle und ein Ereignis mit Abschluss und neuer Öffnung.
+Native Proben `chronicle-bound-continuations.test.ts` und
+`chronicle-bound-result-list.test.tsx` prüfen LegalActions, beide Sichten,
+Beobachter, JSON, Replay-Endhash, DE/EN/FR und simple/medium/full. Eine
+vollständige Migration aller Chronikfamilien ist nicht Teil dieses Pakets.

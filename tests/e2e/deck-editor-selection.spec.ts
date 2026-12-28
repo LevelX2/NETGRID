@@ -25,7 +25,7 @@ const decks = ["runner", "corp"].map((side, index) => ({
   identityCardId: side === "runner" ? 587 : 3,
   cardPoolSnapshotId: "card-snapshot-0.8",
   formatProfileId: "unlimited",
-  cards: [],
+  cards: [] as { cardId: number; quantity: number }[],
   createdAt: "2026-12-23",
   updatedAt: "2026-12-23",
 }));
@@ -41,6 +41,7 @@ test.beforeAll(async () => {
         import {useState} from "react";
         import {IntlProvider} from "use-intl/react";
         import de from "./messages/de.json";
+        import {DeckPerformanceContext} from "./features/decks/DeckPerformance";
         import {DeckEditorPanel} from "./features/decks/DeckEditorPanel";
         import {initialDeckLibraryFilters} from "./features/decks/deck-library-filters";
         import {usePersonalDeckLibrary} from "./features/decks/usePersonalDeckLibrary";
@@ -69,6 +70,7 @@ test.beforeAll(async () => {
               <button onClick={() => setMode("list")}>Listenansicht</button>
             </nav>
             <output data-loaded={library.localDecksLoaded}>{library.selectedLocalDeckId ?? ""}</output>
+            <DeckPerformanceContext.Provider value={{standards: [],personal: library.localDecks, saved: {}, account: false}}>
             <DeckEditorPanel
               mode={mode} onModeChange={setMode}
               filters={filters} onFiltersChange={setFilters}
@@ -86,6 +88,7 @@ test.beforeAll(async () => {
               onValidate={ignore} onUseForMatch={ignore} onExport={library.exportSelectedDeck}
               onImportText={library.setDeckImportText} onImport={library.importLocalDeck}
             />
+            </DeckPerformanceContext.Provider>
           </>;
         }
         createRoot(document.querySelector(".entryContent")).render(
@@ -101,7 +104,7 @@ test.beforeAll(async () => {
   bundle = result.outputFiles[0]!.text;
 });
 
-async function openEditor(page: Page) {
+async function openEditor(page: Page, personalDecks = decks) {
   await page.route(`${origin}/**`, async (route) => {
     const url = new URL(route.request().url());
     if (url.pathname === "/")
@@ -112,7 +115,9 @@ async function openEditor(page: Page) {
     if (url.pathname === "/editor.js")
       return route.fulfill({ contentType: "text/javascript", body: bundle });
     if (url.pathname === "/api/decks/library")
-      return route.fulfill({ json: { decks, storagePath: "Testbibliothek" } });
+      return route.fulfill({
+        json: { decks: personalDecks, storagePath: "Testbibliothek" },
+      });
     if (url.pathname === "/api/account/decks")
       return route.fulfill({
         json: {
@@ -255,6 +260,142 @@ test("keeps sorting in view and search visible across list and table", async ({
   await expect(search).toBeVisible();
   await filter.click();
   await expect(search).toHaveValue("Virus");
+});
+
+test("keeps the deck table toolbar on one line and opens panels over the piles", async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 1800, height: 940 });
+  const name = "Langes Testdeck mit vielen Karten und einem sehr langen Namen "
+    .repeat(3)
+    .trim();
+  const selection = await openEditor(page, [
+    decks[0]!,
+    { ...decks[1]!, name, cards: [{ cardId: 990041, quantity: 2 }] },
+  ]);
+  await selection.selectOption(decks[1]!.deckId);
+  await page.getByRole("button", { name: "Tischansicht", exact: true }).click();
+  const bar = page.locator(".deckTableBoardHeader");
+  const board = page.locator(".deckTableBoardPanel");
+  const grid = page.locator(".deckTableGrid");
+  const deck = bar.getByRole("button", { name });
+  const view = bar.getByRole("button", { name: "Ansicht", exact: true });
+  const format = bar.locator(".deckTableFormatButton");
+  const popup = page.locator(".deckTablePopup");
+  await expect(bar.getByRole("status")).toHaveText("Gespeichert");
+  await expect(bar.locator(".deckTableSaveButton")).toHaveCount(0);
+  await expect(format).toHaveAccessibleName(/Unlimited.*fehlgeschlagen/);
+  await bar.locator(".deckIconTrigger").click();
+  await expect(page.locator(".deckIconDialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".deckIconDialog")).toBeHidden();
+  const top = () => grid.evaluate((node) => node.getBoundingClientRect().top);
+  const start = await top();
+  await deck.click();
+  await expect(popup).toContainText(name);
+  expect(await top()).toBe(start);
+  const performance = popup.getByRole("button", { name: /Deckleistung für/ });
+  await performance.click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(performance).toBeFocused();
+  await expect(popup).toBeVisible();
+  await view.click();
+  await expect(popup.locator(".deckTableControls")).toBeVisible();
+  expect(await top()).toBe(start);
+  await page.keyboard.press("Escape");
+  await expect(view).toBeFocused();
+  await expect(popup).toHaveCount(0);
+  await format.click();
+  await expect(popup.getByRole("alert")).toBeVisible();
+  await popup.locator("summary").click();
+  expect(await top()).toBe(start);
+  await popup.getByRole("button", { name: /Revised Constructed/ }).click();
+  await expect(popup).toHaveCount(0);
+  await expect(format).toBeFocused();
+  await expect(format).toHaveAccessibleName(/Revised Constructed/);
+  await expect(bar.getByRole("button", { name: "Speichern" })).toBeEnabled();
+  await view.click();
+  await bar.getByRole("button", { name: "Markieren", exact: true }).click();
+  await expect(popup).toHaveCount(0);
+  await expect(bar.locator(".deckTableSelectionButton")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await grid.locator(".deckTableSelectPileButton").first().click();
+  await expect(bar.locator(".deckTableSelectionButton")).toHaveAccessibleName(
+    /2 markiert/,
+  );
+  await expect(grid.locator(".deckTableCard.selected")).toHaveCount(2);
+  for (const width of [1800, 1280, 920, 600, 390]) {
+    await page.setViewportSize({ width, height: 940 });
+    const size = await bar.evaluate((el) => ({
+      height: el.getBoundingClientRect().height,
+      overflow: el.scrollWidth - el.clientWidth,
+    }));
+    expect(size).toEqual({ height: 44, overflow: 0 });
+    await expect(deck).toBeVisible();
+    await expect(view).toBeVisible();
+    if (width === 1800 || width === 390)
+      await board.screenshot({ path: info.outputPath(`toolbar-${width}.png`) });
+  }
+  await bar.getByRole("button", { name: "Markierungen aufheben" }).click();
+  await expect(grid.locator(".deckTableCard.selected")).toHaveCount(0);
+  await deck.click();
+  await expect(popup).toContainText(name);
+  await page.keyboard.press("Escape");
+  await bar.getByRole("button", { name: "Zurück zur Liste" }).click();
+  await expect(selection).toHaveValue(decks[1]!.deckId);
+  await expect(page.locator(".deckFormatReview")).toBeVisible();
+});
+
+test("resizes the table and library together and only saves completed gestures", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openEditor(page);
+  const divider = page.getByRole("separator", {
+    name: /Breite der Kartenbibliothek/,
+  });
+  const library = page.locator(".deckTableLibraryPanel");
+  const table = page.locator(".deckListColumn");
+  const width = (element: typeof library) =>
+    element.evaluate((node) => node.getBoundingClientRect().width);
+  const enter = page.getByRole("button", { name: "Tischansicht", exact: true });
+  await expect(divider).toHaveCount(0);
+  await enter.click();
+  await expect(divider).toHaveAttribute("aria-orientation", "vertical");
+  const initial = await width(library);
+  const tableWidth = await width(table);
+  const drag = async (delta: number) => {
+    const box = (await divider.boundingBox())!;
+    const x = box.x + box.width / 2;
+    const y = box.y + 40;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + delta, y, { steps: 5 });
+  };
+  await drag(-180);
+  await expect.poll(() => width(library)).toBe(initial + 180);
+  expect(await width(table)).toBe(tableWidth - 180);
+  await page.mouse.up();
+  await drag(90);
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+  await expect.poll(() => width(library)).toBe(initial + 180);
+  await divider.press("Shift+ArrowRight");
+  await expect.poll(() => width(library)).toBe(initial + 140);
+  await page.reload();
+  await enter.click();
+  await expect.poll(() => width(library)).toBe(initial + 140);
+  await divider.press("ArrowLeft");
+  await expect.poll(() => width(library)).toBe(initial + 150);
+  await page.locator(".deckTableViewButton").click();
+  await expect(page.locator(".deckTableControls")).toBeVisible();
+  await expect(page.getByText("Tischbreite", { exact: true })).toHaveCount(0);
+  await page.setViewportSize({ width: 900, height: 900 });
+  await expect(page.locator(".deckTableDivider")).toBeHidden();
+  await expect.poll(() => width(library)).toBe(await width(table));
 });
 
 test("preserves columns and accessible empty panels in list and table layouts", async ({

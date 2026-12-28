@@ -1136,12 +1136,12 @@ export function formatSemanticChronicleEvent(
   const additionalRun = opening && (opening.runOnly || opening.bonus || payload.fortSequenceStart)
     ? additionalRunActionReceipt(payload, context) : undefined;
   let result: ChronicleItem = { ...item, ...fields };
-  if (actionType === "resolve_choice")
-    result.hasProjectedOutcome =
-      fields.title !== undefined || explicitTitle !== undefined || titleKey !== "event.choiceResolved";
+  if (actionType === "resolve_choice" || context.resultListOwnsAction)
+    result.hasProjectedOutcome = fields.title !== undefined || explicitTitle !== undefined ||
+      (!context.resultListOwnsAction && titleKey !== "event.choiceResolved");
   function replaceTitle(text: string) {
     result.title = text;
-    if (actionType === "resolve_choice") result.hasProjectedOutcome = true;
+    if (actionType === "resolve_choice" || context.resultListOwnsAction) result.hasProjectedOutcome = true;
   }
   function appendOutcome(text: string) {
     replaceTitle(result.hasProjectedOutcome === false ? text : `${result.title} ${text}`);
@@ -1385,6 +1385,6 @@ export function formatSemanticChronicleEvent(
     (payload.result !== "ended" || payload.encounterTaxPaid === 0) &&
     result.title === title
   ) result.coveredByEncounterTax = true;
-  if (event.receiptOrder && actionUse) result.hasProjectedOutcome = true;
+  if (event.receiptOrder && actionUse && !context.resultListOwnsAction) result.hasProjectedOutcome = true;
   return chronicleTurnNarration(result, side, context, translate);
 }

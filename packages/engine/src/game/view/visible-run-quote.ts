@@ -115,12 +115,17 @@ export function visibleEffectiveIceRunQuote(
           : {}),
       };
     });
-  const breakCostQuote = quoteBreakSubroutineCostModifiers(state, iceId, 1);
-  const runBreakCost = iceIsOnCurrentRunServer(state, iceId)
-    ? Math.max(0, Math.floor(state.run?.breakSubroutineAdditionalCost ?? 0))
-    : 0;
+  const breakCostQuote = quoteBreakSubroutineCostModifiers(
+    state,
+    iceId,
+    1,
+    undefined,
+    [],
+    [],
+    iceIsOnCurrentRunServer(state, iceId),
+  );
   const breakSubroutineAdditionalCostPerSubroutine =
-    runBreakCost + breakCostQuote.perSubroutineAdditionalCost;
+    breakCostQuote.perSubroutineAdditionalCost;
   const encounterTemporaryTraceCredits =
     publicEncounterTemporaryTraceCreditsForIce(state, iceId);
   const conditionalEncounterEffects = visibleConditionalEncounterEffects(
@@ -216,6 +221,14 @@ export function visibleEffectiveIceRunQuote(
           breakSubroutineCostSourceTitles: breakCostQuote.modifiers.map(
             (modifier) => modifier.sourceTitle,
           ),
+          ...(breakCostQuote.modifiers.some((modifier) => modifier.runDuration)
+            ? {
+                breakSubroutineRunDurationSourceIndexes:
+                  breakCostQuote.modifiers.flatMap((modifier, index) =>
+                    modifier.runDuration ? [index] : [],
+                  ),
+              }
+            : {}),
         }
       : {}),
     ...(encounterTemporaryTraceCredits

@@ -4,17 +4,21 @@ Start with a deck you have played. Pick one thing you want to improve. If you ke
 
 ## Look through a standard deck
 
-Open **Play** and choose **View on deck table** next to a deck. Even as a guest you can rearrange a standard deck without changing its contents. On the deck table, open **View → Arrange deck** and choose **Distribute among piles by card cost**. Use **Back to match setup** to return to the game.
+Open **Play** and choose **View on deck table** next to a deck. Even as a guest you can rearrange a standard deck without changing its contents. On the deck table, open **View → Arrange deck** and choose **Distribute among piles by card cost**. Use the arrow next to **Setup** to return to match setup.
 
 ![Ivory Bastion with 52 cards in ten piles by cost, 22 of 22 required agenda points and the card library on the right](https://raw.githubusercontent.com/LevelX2/NETGRID/main/docs/screenshots/en-decks.jpg)
 
 ## Make a personal copy
 
-1. Sign in and select **Copy as my deck** in the standard deck preview. You can also start from **Deck editor** with **Copy standard deck**.
+1. Sign in, open the deck name in the standard deck preview and choose **Copy as my deck**. You can also start from **Deck editor** with **Copy standard deck**.
 2. Give the copy a descriptive name. If the standard deck has a **Deck guide**, read the plan before changing cards.
 3. On the deck table, group cards by cost or by job. Moving cards between piles changes the layout. To change the list, adjust which cards are in the deck and how many copies it contains.
 4. Choose **Validate**, review the results and **Save** the deck. An unfinished deck can be saved. It has to pass the checks for your intended match before you can use it.
 5. Choose **Use for next match start** and check the side, card pool and format in the game setup.
+
+## Use the deck table
+
+Open the deck name to see the sets in the deck and access **Deck performance**. The format symbol opens the checks for all three formats. Use **Select** to mark several cards, then drag them together to another pile. The check mark at the right changes to **Save** when you edit your deck. Use the arrow on the left to return to the list.
 
 ## Check the numbers
 

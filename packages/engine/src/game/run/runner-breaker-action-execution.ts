@@ -69,7 +69,7 @@ export type RunnerBreakerActionExecutionHost = {
       breakerId: CardInstanceId | undefined,
       legalAction: LegalAction,
       subroutine: Subroutine,
-    ) => void;
+    ) => import("@netgrid/shared").PublicBreakCostReceipt | undefined;
     resolveMultiBreakSubroutinesAction: (
       breakerId: CardInstanceId,
       legalAction: LegalAction,
@@ -415,12 +415,13 @@ function executeBreakSubroutineAction(
     }
     return;
   }
-  if (!options.costAlreadyPaid)
-    host.breaker.assertBreakSubroutineCostQuoteValid(
-      breakerId,
-      legalAction,
-      currentSubroutine,
-    );
+  const breakCostReceipt = options.costAlreadyPaid
+    ? undefined
+    : host.breaker.assertBreakSubroutineCostQuoteValid(
+        breakerId,
+        legalAction,
+        currentSubroutine,
+      );
   assertBreakerSourceCost(
     host.state,
     breakerId,
@@ -435,6 +436,8 @@ function executeBreakSubroutineAction(
       legalAction,
     );
     if (payment.handled && payment.paid === false) return;
+    if (payment.paid && breakCostReceipt)
+      legalAction.breakCostReceipt = breakCostReceipt;
     if (breakerId)
       payBreakerSourceCost(
         host.state,
@@ -689,10 +692,12 @@ function resolveNextSentryFreeBreakAction(
     trodeSetIgnoresSubroutine(host.state, iceDefinition, subroutine)
   )
     throw new Error("Diese Subroutine ist bereits erledigt.");
-  const retryCredits =
-    quotePreventedPaidBreakRetry(host.state, run.encounteredIceId, [
-      subroutineIndex,
-    ])?.amount ?? 0;
+  const retrySource = quotePreventedPaidBreakRetry(
+    host.state,
+    run.encounteredIceId,
+    [subroutineIndex],
+  );
+  const retryCredits = retrySource?.amount ?? 0;
   if (
     (legalAction.costs[0]?.credits ?? 0) !== retryCredits ||
     (legalAction.payload?.paidBreakRetryCredits ?? 0) !== retryCredits
@@ -705,6 +710,21 @@ function resolveNextSentryFreeBreakAction(
       legalAction,
     );
     if (!payment.paid) return false;
+    if (retrySource)
+      legalAction.breakCostReceipt = {
+        runId: run.runId,
+        serverId: run.attackedServerId,
+        iceDefinitionId: iceDefinition.id,
+        subroutineCount: 1,
+        baseCredits: 0,
+        sources: [
+          {
+            sourceDefinitionId: retrySource.sourceDefinitionId,
+            scope: "selected",
+            credits: retryCredits,
+          },
+        ],
+      };
   }
   host.effects.executeEffectCommands([
     { type: "break_subroutine", subroutineIndex },

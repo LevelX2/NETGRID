@@ -7,6 +7,7 @@ import { rezPayment, rezPaymentText } from "./rez-payment";
 import { isPaymentSupport } from "./payment-support";
 import {
   breakerPayment,
+  breakCostReceipt,
   breakerPause,
   hasPumpDebt,
   pumpDebtText,
@@ -79,6 +80,7 @@ export function chronicleEventSupplement(
   const t = context.translate!;
   const p = event.publicPayload;
   const pause = breakerPause(p.actionType ?? event.type, p);
+  const surchargeReceipt = breakCostReceipt(event);
   if (pause === "funding") return item;
   const n = (...keys: string[]) => firstNumber(p, keys);
   const s = (...keys: string[]) => firstString(p, keys);
@@ -1253,8 +1255,8 @@ export function chronicleEventSupplement(
       effect.side === "runner";
     const compactKey =
       (context.omitTurnActorPrefix || prepaidIncome) &&
-      item.cardDefinitionId !== undefined &&
-      effect.sourceDefinitionId === item.cardDefinitionId &&
+      (context.resultListSourceDefinitionId ?? item.cardDefinitionId) !== undefined &&
+      effect.sourceDefinitionId === (context.resultListSourceDefinitionId ?? item.cardDefinitionId) &&
       (sourceCardResult || effect.side !== undefined)
         ? COMPACT_MERGED_EFFECT_KEYS[effect.kind]
         : undefined;
@@ -1453,33 +1455,62 @@ export function chronicleEventSupplement(
   }
   if (action === "break_subroutine" && breakCost !== undefined) {
     if (!breaker) add("breakCost", { amount: breakCost });
-    const selective = n("breakSubroutineSelectedAdditionalCost") ?? 0;
-    const abilityUse = n("breakAbilityUseAdditionalCost") ?? 0;
-    const remainder =
-      (n("breakSubroutineAdditionalCost") ?? 0) - selective - abilityUse;
-    // The remaining surcharge may combine hardware, ICE and fort modifiers.
-    if (remainder > 0)
-      add(
-        s("runnerHardwareAbility") === "runner_hardware_break_cost_modifier"
-          ? "breakHardwareSurcharge"
-          : "breakSurcharge",
-        { amount: remainder },
-      );
-    if (selective > 0) {
-      const ids = cardDefinitionIdsFromCsv(
-        s("breakSubroutineSelectedCostSourceDefinitionIds"),
-      );
-      const titles = ids.map(name);
-      if (!titles.length || titles.some((title) => title === undefined))
-        throw Error("chronicle_break_selective_surcharge_sources_unbound");
-      outcomes.push(
-        t("details.breakSelectiveSurcharge", {
-          amount: selective,
-          source: titles.join(", "),
-        }),
-      );
-    }
   }
+  if (surchargeReceipt) {
+    const target = name(surchargeReceipt.iceDefinitionId);
+    if (!target) throw Error("chronicle_break_cost_target_missing");
+    const amount = surchargeReceipt.sources.reduce(
+      (sum, source) => sum + source.credits,
+      0,
+    );
+    const summary = t(
+      p.runnerHardwareAbility === "runner_hardware_break_cost_modifier"
+        ? "details.breakHardwareSurcharge"
+        : "details.breakSurcharge",
+      { amount },
+    );
+    const targetText = t("details.breakSurchargeTarget", {
+      ice: target,
+      fort: chronicleServerLabel(surchargeReceipt.serverId, t),
+    });
+    item = {
+      ...item,
+      resultLines: [
+        ...(item.resultLines ?? []),
+        {
+          key: "break-cost-total",
+          text: summary + " " + targetText,
+          cardDefinitionIds: [surchargeReceipt.iceDefinitionId],
+        },
+        ...surchargeReceipt.sources.map((row, index) => {
+          const source = name(row.sourceDefinitionId);
+          if (!source) throw Error("chronicle_break_cost_source_missing");
+          const text =
+            row.scope === "perSubroutine"
+              ? t("details.breakSurchargePerSubroutine", {
+                  source,
+                  amount: row.credits,
+                  unit: row.credits / surchargeReceipt.subroutineCount,
+                })
+              : row.scope === "perActivation"
+                ? t("details.breakSurchargePerActivation", {
+                    source,
+                    amount: row.credits,
+                  })
+                : t("details.breakSelectiveSurcharge", {
+                    source,
+                    amount: row.credits,
+                  });
+          return {
+            key: "break-cost-source-" + index,
+            text,
+            cardDefinitionIds: [row.sourceDefinitionId],
+          };
+        }),
+      ],
+    };
+  }
+
   if (n("runnerMemoryUsedAfter", "memoryUsedAfter") !== undefined)
     add("memoryAfter", {
       used: n("runnerMemoryUsedAfter", "memoryUsedAfter")!,
@@ -1592,9 +1623,20 @@ export function chronicleEventSupplement(
   const completed = activation && activatedRunEnd(activation, t);
   if (completed) outcomes.push(completed);
   if (!lines.length && !outcomes.length) return item;
+  if (context.resultListOwnsAction) {
+    // The action's explicit heading/badge already belongs to the validated
+    // list. These are independent, not another activation. Keep even a
+    // description-only public receipt visible in simple, without rebuilding
+    // the source header or inferring its relationship from translated text.
+    const fragments = [
+      ...(item.hasProjectedOutcome === true ? [item.title] : []),
+      ...outcomes, ...lines,
+    ];
+    return { ...item, title:fragments.join(" "), hasProjectedOutcome:fragments.length>0 };
+  }
   return {
     ...item,
-    ...((action === "resolve_choice" && outcomes.length > 0) &&
+    ...(((action === "resolve_choice" || context.resultListOwnsAction) && outcomes.length > 0) &&
       { hasProjectedOutcome: true }),
     title:
       presentation.replaceGenericTitle && hasCompactOutcomes
@@ -1645,3 +1687,10 @@ const COMPACT_MERGED_EFFECT_KEYS: Record<string, string> = {
   trash_source: "compactSourceTrashed",
   trash_source_when_empty: "compactSourceTrashed",
 };
+
+/** Compact, source-free renderings of actual public result facts for structured lists. */
+export function simpleBoundEffectKey(effect: PublicResolvedGameEffect): string | undefined {
+  if (effect.kind !== "gain_credits" && effect.kind !== "draw_cards" &&
+      effect.kind !== "lose_credits" && effect.kind !== "gain_actions") return;
+  return COMPACT_MERGED_EFFECT_KEYS[effect.kind];
+}

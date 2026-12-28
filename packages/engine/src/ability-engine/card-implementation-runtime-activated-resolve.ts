@@ -22,6 +22,7 @@ import type {
 import { executeCardImplementationEffects } from "./effect-interpreter";
 import {
   preparedIceEncounterEffect,
+  readIceMeasurementChanges,
   boundInstalledIceTarget,
 } from "./prepared-ice-encounters";
 import { bindCardEffectDrawContinuation } from "./card-effect-draw-continuation";
@@ -963,6 +964,13 @@ export function resolveActivatedCardImplementationAbility(
       ? { supportGainEffectId: legalAction.resolvedEffects?.length ?? 0 }
       : {}),
   };
+  if (legalAction.exposureChronicle && preparedIceEncounterEffect(match.ability)) {
+    const changes = readIceMeasurementChanges(result.publicPayload.iceMeasurementChangesJson);
+    const indexes = changes.flatMap((change, index) => change.sourceCardInstanceId === match.cardId &&
+      (change.status === "prepared" || change.status === "replaced") ? [index] : []);
+    if (indexes.length !== 1) throw Error("exposure_measurement_receipt_invalid");
+    legalAction.exposureChronicle.measurementIndex = indexes[0]!;
+  }
   deps.appendResolvedEffectsToPayload(legalAction, result.resolvedEffects);
   if (state.pendingChoice?.source === HAND_DISCARD_SOURCE) {
     if (result.suspendedAtEffectIndex === undefined)

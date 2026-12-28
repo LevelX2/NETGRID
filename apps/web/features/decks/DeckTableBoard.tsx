@@ -1,7 +1,7 @@
 "use client";
 
 import { type CardDefinitionId } from "@netgrid/shared";
-import { Check, Move, Plus, Save, SlidersHorizontal, X } from "lucide-react";
+import { Move, Plus } from "lucide-react";
 import type {
   CSSProperties,
   DragEvent as ReactDragEvent,
@@ -12,14 +12,12 @@ import { useLocale, useTranslations } from "use-intl/react";
 import type { Side } from "@netgrid/shared";
 
 import { type DeckAgendaStatus } from "./deck-editor-model";
-import { DeckAgendaStatusBadge } from "./DeckAgendaStatusBadge";
+import { DeckTableHeader } from "./DeckTableHeader";
+import type { DeckFormatReviewProps } from "./DeckFormatReview";
 import {
   DECK_TABLE_CARD_WIDTH_MAX,
   DECK_TABLE_CARD_WIDTH_MIN,
   DECK_TABLE_CARD_WIDTH_STEP,
-  DECK_TABLE_LIBRARY_WIDTH_MAX,
-  DECK_TABLE_LIBRARY_WIDTH_MIN,
-  DECK_TABLE_LIBRARY_WIDTH_STEP,
   DECK_TABLE_OVERLAP_MAX,
   DECK_TABLE_OVERLAP_MIN,
   DECK_TABLE_OVERLAP_STEP,
@@ -69,17 +67,17 @@ export function DeckTableBoard({
   copyFillTarget,
   layout,
   deckIconPicker,
-  deckSets,
+  deckMenu,
   deckName,
   deckSide,
   cardLookup,
   cardDetailsById,
   activeMenuKey,
   cardWidth,
-  controlsOpen,
+  format = null,
+  standardPreview = false,
   numericDetailsReady,
   overlapPercent,
-  tableWidth,
   dirty,
   saveBusy = false,
   libraryReady = true,
@@ -103,11 +101,9 @@ export function DeckTableBoard({
   onInsertPileAt,
   onSave,
   onSelectPile,
-  onSetTableWidth,
   onSetCardWidth,
   onSetOverlapPercent,
   onSetPileCount,
-  onToggleControls,
   onShowPileNames,
   onSetPileSortMode,
   onToggleSelectionMode,
@@ -115,17 +111,17 @@ export function DeckTableBoard({
   copyFillTarget: number | null;
   layout: DeckTableLayout;
   deckIconPicker?: React.ReactNode;
-  deckSets: React.ReactNode;
+  deckMenu: React.ReactNode;
   deckName: string;
   deckSide: Side;
   cardLookup: Map<CardDefinitionId, CatalogCardSummary>;
   cardDetailsById: Record<string, CatalogCardDetail>;
   activeMenuKey: string | null;
   cardWidth: number;
-  controlsOpen: boolean;
+  format?: DeckFormatReviewProps | null;
+  standardPreview?: boolean;
   numericDetailsReady: boolean;
   overlapPercent: number;
-  tableWidth: number;
   dirty: boolean;
   saveBusy?: boolean;
   libraryReady?: boolean;
@@ -170,17 +166,14 @@ export function DeckTableBoard({
   onInsertPileAt(pileId: string): void;
   onSave(): void;
   onSelectPile(pileId: string): void;
-  onSetTableWidth(value: number): void;
   onSetCardWidth(value: number): void;
   onSetOverlapPercent(value: number): void;
   onSetPileCount(value: number): void;
-  onToggleControls(): void;
   onShowPileNames(visible: boolean): void;
   onSetPileSortMode(pileId: string, sortMode: DeckTablePileSortMode): void;
   onToggleSelectionMode(): void;
 }) {
   const t = useTranslations("Decks.table");
-  const sealedT = useTranslations("Sealed");
   const totalCards = layout.piles.reduce(
     (sum, pile) =>
       sum +
@@ -192,87 +185,28 @@ export function DeckTableBoard({
     : undefined;
   return (
     <section className="deckTableBoardPanel">
-      <div className="deckBuilderPanelHeader deckTableBoardHeader">
-        <div>
-          <h3>{t("title")}</h3>
-          <p className="meta">
-            {t("summary", {
-              name: deckName,
-              cards: totalCards,
-              piles: layout.piles.length,
-            })}
-          </p>
-          <DeckAgendaStatusBadge status={agendaStatus} />
-          {deckSets}
-        </div>
-        <div className="deckTableBoardTools">
-          {deckIconPicker}
-          <button
-            className={`button deckTableSelectionButton ${selectionMode ? "active" : ""}`}
-            type="button"
-            onClick={onToggleSelectionMode}
-            aria-pressed={selectionMode}
-          >
-            <Check size={15} />
-            {t("selection")}
-          </button>
-          {selectionMode ? (
-            <>
-              <span className="deckTableSelectionCount">
-                {t("selected", { count: selectedCards.length })}
-              </span>
-              {selectedCards.length > 0 ? (
-                <button
-                  className="button deckTableSelectionClear"
-                  type="button"
-                  onClick={onClearSelection}
-                >
-                  <X size={14} />
-                  {t("clear")}
-                </button>
-              ) : null}
-            </>
-          ) : null}
-          <span className={`deckTableSaveState ${dirty ? "dirty" : "ok"}`}>
-            {dirty ? t("unsaved") : t("saved")}
-          </span>
-          <button
-            className="button primary deckTableSaveButton"
-            type="button"
-            onClick={onSave}
-            disabled={!libraryReady || !dirty || saveBusy || readOnly}
-            aria-busy={saveBusy}
-          >
-            <Save size={15} />
-            {sealed ? sealedT("statusSaveDraft") : t("save")}
-          </button>
-          <button
-            className={`button deckTableViewButton ${controlsOpen ? "active" : ""}`}
-            type="button"
-            onClick={onToggleControls}
-            aria-expanded={controlsOpen}
-          >
-            <SlidersHorizontal size={15} />
-            {t("view")}
-          </button>
-          <button className="button" type="button" onClick={onBack}>
-            {t("back")}
-          </button>
-        </div>
-      </div>
-      {controlsOpen ? (
+      <DeckTableHeader
+        deckName={deckName}
+        deckIconPicker={deckIconPicker}
+        deckMenu={deckMenu}
+        format={format}
+        cards={totalCards}
+        piles={layout.piles.length}
+        agendaStatus={agendaStatus}
+        standardPreview={standardPreview}
+        readOnly={readOnly}
+        sealed={sealed}
+        selectionMode={selectionMode}
+        selectedCount={selectedCards.length}
+        dirty={dirty}
+        saveDisabled={!libraryReady}
+        saveBusy={saveBusy}
+        onToggleSelectionMode={onToggleSelectionMode}
+        onClearSelection={onClearSelection}
+        onSave={onSave}
+        onBack={onBack}
+      >
         <div className="deckTableControls" aria-label={t("tableView")}>
-          <label>
-            <span>{t("tableWidth")}</span>
-            <input
-              min={DECK_TABLE_LIBRARY_WIDTH_MIN}
-              max={DECK_TABLE_LIBRARY_WIDTH_MAX}
-              step={DECK_TABLE_LIBRARY_WIDTH_STEP}
-              type="range"
-              value={tableWidth}
-              onChange={(event) => onSetTableWidth(Number(event.target.value))}
-            />
-          </label>
           <label>
             <span>{t("cardSize")}</span>
             <input
@@ -361,7 +295,7 @@ export function DeckTableBoard({
             ) : null}
           </label>
         </div>
-      ) : null}
+      </DeckTableHeader>
       <div className="deckTableGrid">
         {layout.piles.map((pile) => (
           <DeckTablePileView

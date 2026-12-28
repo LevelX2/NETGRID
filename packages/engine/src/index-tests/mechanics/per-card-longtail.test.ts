@@ -17,6 +17,13 @@ import {
   replayEvents,
   validateGameState,
 } from "../../index";
+import { gladiatorEncounter } from "../../../../../tests/cards/gladiator-2-0/fixture";
+import { nativeVirizzMultiBreak } from "../../../../../tests/cards/virizz/fixture";
+import { hiddenTwin } from "../../test-fixtures/hidden-information-twin";
+import {
+  toPublicEvent,
+  toPublicEventForSide,
+} from "../../game/view/public-event-view";
 import { collectActiveModifiers } from "../../test-fixtures/active-modifier-inspection";
 import { executeCardImplementationEffects } from "../../ability-engine/effect-interpreter";
 import { cardImplementationCoverageForDefinitionId } from "../../card-implementations/coverage";
@@ -6916,6 +6923,7 @@ describe("V1.9.22 Per-card Longtail WIP", () => {
           cards: [
             { id: 489, quantity: 1 },
             { id: 491, quantity: 1 },
+            { id: 449, quantity: 1 },
             ...MECHANIC_SMOKE_DECKS.globalModifiers.corp.cards,
           ],
         },
@@ -6933,6 +6941,7 @@ describe("V1.9.22 Per-card Longtail WIP", () => {
       491,
     );
     const virizzId = putCorpIceOnServer(state, "rd", 489);
+    const nextWall = putCorpIceOnServer(state, "hq", 449);
     putCorpCardOnTopOfRd(state, 596);
 
     state = apply(
@@ -6963,7 +6972,9 @@ describe("V1.9.22 Per-card Longtail WIP", () => {
     );
     state = enterEncounterFromMovementWindow(state);
     state = apply(state, "runner", (action) => action.type === "continue_run");
-    expect(state.run?.breakSubroutineAdditionalCost).toBe(1);
+    expect(state.run?.runBreakSubroutineCostModifiers).toEqual([
+      { sourceCardInstanceId: virizzId, sourceDefinitionId: 489, amount: 1 },
+    ]);
     const virizzModifierState = structuredClone(state);
     const virizzModifierHash = hashState(state);
     const virizzModifiers = collectActiveModifiers(state);
@@ -7015,8 +7026,9 @@ describe("V1.9.22 Per-card Longtail WIP", () => {
       breakSubroutineBaseCost: 1,
       breakSubroutineAdditionalCost: 1,
       breakSubroutineTotalCost: 2,
-      v1922CorpIceAbility: "virizz_break_cost_modifier",
+      breakSubroutineCostSourceDefinitionIds: "489",
     });
+    expect(legal.breakCostReceipt).toBeUndefined();
     const wrongSide = applyAction(state, {
       matchId: state.matchId,
       side: "corp",
@@ -7047,9 +7059,19 @@ describe("V1.9.22 Per-card Longtail WIP", () => {
     expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
       actionType: "break_subroutine",
       cardDefinitionId: 243,
-      abilityId: "virizz_break_cost_modifier",
       breakSubroutineAdditionalCost: 1,
       breakSubroutineTotalCost: 2,
+      breakerCreditsPaid: 2,
+      breakCostReceipt: {
+        runId: state.run!.runId,
+        serverId: "rd",
+        iceDefinitionId: 491,
+        subroutineCount: 1,
+        baseCredits: 1,
+        sources: [
+          { sourceDefinitionId: 489, scope: "perSubroutine", credits: 1 },
+        ],
+      },
     });
     expect(JSON.stringify(state.eventLog.at(-1)?.publicPayload)).not.toMatch(
       /"cardInstances"|"privatePayload"/,
@@ -7061,7 +7083,151 @@ describe("V1.9.22 Per-card Longtail WIP", () => {
         (modifier) => modifier.kind === "break_subroutine_cost",
       ),
     ).toBe(false);
+    // A genuinely new run pays the ordinary break cost, without the prior source.
+    state = apply(
+      state,
+      "runner",
+      (a) => a.type === "start_run" && a.payload?.serverId === "hq",
+    );
+    state = enterEncounterFromMovementWindow(state);
+    state = apply(
+      state,
+      "corp",
+      (a) => a.type === "rez_ice" && a.source === nextWall,
+    );
+    state = enterEncounterFromMovementWindow(state);
+    const nextBreak = mustAction(
+      state,
+      "runner",
+      (a) => a.type === "break_subroutine" && a.source === hammerId,
+    );
+    expect(nextBreak.costs[0]?.credits).toBe(1);
+    state = apply(state, "runner", (a) => a.actionId === nextBreak.actionId);
+    expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
+      breakerCreditsPaid: 1,
+    });
+    expect(
+      state.eventLog.at(-1)?.publicPayload.breakCostReceipt,
+    ).toBeUndefined();
     const replay = replayEvents(initial, state.eventLog.slice(replayStart));
+    expect(replay.ok).toBe(true);
+    expect(hashState(replay.state)).toBe(hashState(state));
+  });
+
+  it.each([0, 1])(
+    "retains two actual same-definition run surcharges through a paid multi-break (RIP %i)",
+    (marks) => {
+      const fixture = nativeVirizzMultiBreak(marks);
+      let { state } = fixture;
+      const { initial, replayStart, chosen, first, second } = fixture;
+      expect(state.run?.runBreakSubroutineCostModifiers).toEqual([
+        { sourceCardInstanceId: second, sourceDefinitionId: 489, amount: 1 },
+        { sourceCardInstanceId: first, sourceDefinitionId: 489, amount: 1 },
+      ]);
+      const total = 8 + 3 * marks;
+      expect(chosen.costs[0]?.credits).toBe(total);
+      const prior = state.runner.credits;
+      const runId = state.run!.runId;
+      for (const side of ["runner", "corp"] as const) {
+        const quote = getPlayerView(state, side)
+          .servers.find((s) => s.id === "rd")!
+          .ice.find((c) => c.definitionId === 442)!.effectiveRunQuote;
+        expect(quote).toMatchObject({
+          breakSubroutineAdditionalCostPerSubroutine: 2 + marks,
+          breakSubroutineCostSourceDefinitionIds: marks
+            ? [1128, 489, 489]
+            : [489, 489],
+          breakSubroutineRunDurationSourceIndexes: marks ? [1, 2] : [0, 1],
+        });
+      }
+      const hidden = state.corp.hq.find((id) => id !== "countertrace-spike")!;
+      const hiddenOther = state.corp.rd.find(
+        (id) =>
+          state.cardInstances[id]!.definitionId !==
+          state.cardInstances[hidden]!.definitionId,
+      )!;
+      const twin = hiddenTwin(state, hidden, hiddenOther);
+      const twinPaid = apply(
+        twin,
+        "runner",
+        (a) => a.actionId === chosen.actionId,
+      );
+      state = apply(state, "runner", (a) => a.actionId === chosen.actionId);
+      expect(state.runner.credits).toBe(prior - total);
+      expect(state.pendingChoice?.presentationKey).toBe(
+        "paid_break_countertrace",
+      );
+      expect(twinPaid.eventLog.at(-1)?.publicPayload.breakCostReceipt).toEqual(
+        state.eventLog.at(-1)?.publicPayload.breakCostReceipt,
+      );
+      const receipt = {
+        runId,
+        serverId: "rd",
+        iceDefinitionId: 442,
+        subroutineCount: 3,
+        baseCredits: 2,
+        sources: [
+          ...(marks
+            ? [{ sourceDefinitionId: 1128, scope: "perSubroutine", credits: 3 }]
+            : []),
+          { sourceDefinitionId: 489, scope: "perSubroutine", credits: 3 },
+          { sourceDefinitionId: 489, scope: "perSubroutine", credits: 3 },
+        ],
+      };
+      const event = state.eventLog.at(-1)!;
+      for (const projected of [
+        toPublicEvent(event),
+        toPublicEventForSide(event, "runner"),
+        toPublicEventForSide(event, "corp"),
+      ]) {
+        expect(
+          JSON.parse(JSON.stringify(projected)).publicPayload.breakCostReceipt,
+        ).toEqual(receipt);
+        expect(
+          JSON.stringify(projected.publicPayload.breakCostReceipt),
+        ).not.toContain(first);
+        expect(
+          JSON.stringify(projected.publicPayload.breakCostReceipt),
+        ).not.toContain(second);
+      }
+      state = applyChoice(state, "corp", "decline");
+      expect(state.runner.credits).toBe(prior - total);
+      expect(state.run?.brokenSubroutineIndexes).toEqual([0, 1, 2]);
+      expect(
+        state.eventLog.at(-1)?.publicPayload.breakCostReceipt,
+      ).toBeUndefined();
+      expect(
+        state.eventLog.at(-1)?.publicPayload.breakerCreditsPaid,
+      ).toBeUndefined();
+      const replay = replayEvents(initial, state.eventLog.slice(replayStart));
+      expect(replay.ok).toBe(true);
+      expect(hashState(replay.state)).toBe(hashState(state));
+    },
+  );
+
+  it("keeps the resolved Virizz provenance when the native temporary ICE leaves this still-live run", () => {
+    const f = gladiatorEncounter({
+      temporary: true,
+      definitionId: 489,
+      rezCost: 2,
+      credits: 10,
+    });
+    let state = continueRunAction(f.encounter);
+    expect(state.run?.runBreakSubroutineCostModifiers).toEqual([
+      { sourceCardInstanceId: f.ice, sourceDefinitionId: 489, amount: 1 },
+    ]);
+    state = continueRunAction(state);
+    expect(state.corp.archives).toContain(f.ice);
+    expect(state.run?.runBreakSubroutineCostModifiers).toEqual([
+      { sourceCardInstanceId: f.ice, sourceDefinitionId: 489, amount: 1 },
+    ]);
+    expect(
+      state.eventLog.at(-1)?.publicPayload.breakCostReceipt,
+    ).toBeUndefined();
+    const replay = replayEvents(
+      f.before,
+      state.eventLog.slice(f.before.eventLog.length),
+    );
     expect(replay.ok).toBe(true);
     expect(hashState(replay.state)).toBe(hashState(state));
   });

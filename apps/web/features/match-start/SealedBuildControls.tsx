@@ -26,6 +26,14 @@ export function SealedBuildControls({
   const build = view.build;
   if (!build) return null;
   const cancelled = build.state === "cancelled" || build.consumed;
+  // The compact status bar already shows the completed solo build phase.
+  if (
+    compact &&
+    !view.pvp &&
+    build.phase === "initial" &&
+    build.state === "frozen"
+  )
+    return null;
   return (
     <section
       className="matchStartSection sealedMatchSection"
@@ -42,7 +50,15 @@ export function SealedBuildControls({
         <p>{t("nextSide", { side: t(build.nextSide) })}</p>
       ) : null}
       {!compact || (build.state !== "building" && build.state !== "frozen") ? (
-        <p role="status">{t(`buildStatus.${build.state}`)}</p>
+        <p role="status">
+          {t(
+            !view.pvp && build.state === "waiting"
+              ? "soloBuildWaiting"
+              : !view.pvp && build.state === "expired"
+                ? "soloBuildExpired"
+                : `buildStatus.${build.state}`,
+          )}
+        </p>
       ) : null}
       {!compact &&
       build.settings.timing === "sync" &&
@@ -64,7 +80,9 @@ export function SealedBuildControls({
           {t("expirySelectionHelp")}
         </p>
       ) : null}
-      {build.phase === "between" && build.settings.deckChange ? (
+      {build.phase === "between" &&
+      build.settings.deckChange &&
+      build.settings.timing === "sync" ? (
         <p>
           {t(build.settings.allowFallback ? "fallbackAgreement" : "noFallback")}
         </p>
@@ -81,20 +99,22 @@ export function SealedBuildControls({
         </p>
       ) : null}
       {build.postponed ? (
-        <p role="status">{t("postponed")}</p>
+        <p role="status">{t(view.pvp ? "postponed" : "soloPostponed")}</p>
       ) : build.postponeAgreed ? (
         <p role="status">{t("postponeWaiting")}</p>
       ) : null}
       {!cancelled ? (
         <div className="deckActions">
-          <button
-            type="button"
-            className="button"
-            disabled={busy}
-            onClick={onRefresh}
-          >
-            {t("refresh")}
-          </button>
+          {view.pvp || view.invitationPending ? (
+            <button
+              type="button"
+              className="button"
+              disabled={busy}
+              onClick={onRefresh}
+            >
+              {t("refresh")}
+            </button>
+          ) : null}
           {build.state === "waiting" ? (
             <button
               type="button"
@@ -103,7 +123,13 @@ export function SealedBuildControls({
               onClick={() => onAction({ action: "begin" })}
               data-testid="sealed-build-begin"
             >
-              {t(build.ownStarted ? "beginWaiting" : "beginBuild")}
+              {t(
+                view.pvp
+                  ? build.ownStarted
+                    ? "beginWaiting"
+                    : "beginBuild"
+                  : "soloBeginBuild",
+              )}
             </button>
           ) : null}
           {build.state === "expired" ? (
@@ -131,7 +157,7 @@ export function SealedBuildControls({
                 disabled={busy}
                 onClick={() => onAction({ action: "extend", minutes })}
               >
-                {t("extendBuild")}
+                {t(view.pvp ? "extendBuild" : "soloExtendBuild")}
               </button>
               {build.ownExtensionMinutes || build.opponentExtensionMinutes ? (
                 <p role="status">
@@ -152,30 +178,55 @@ export function SealedBuildControls({
               disabled={busy}
               onClick={() => onAction({ action: "postpone" })}
             >
-              {t("postponeSeries")}
+              {t(view.pvp ? "postponeSeries" : "soloPostponeSeries")}
             </button>
           ) : null}
-          {build.state !== "frozen" || build.phase === "between" ? (
-            <button
-              type="button"
-              className="button"
-              disabled={busy}
-              onClick={() => {
-                if (
-                  window.confirm(
-                    t(
-                      view.invitationPending
-                        ? "withdrawAsyncConfirm"
-                        : "cancelBuildConfirm",
-                    ),
-                  )
+        </div>
+      ) : null}
+      {!cancelled && (build.state !== "frozen" || build.phase === "between") ? (
+        <div className="sealedBuildDestructive">
+          {build.ownCancelRequested ? (
+            <p role="status">{t("ownCancelRequested")}</p>
+          ) : build.opponentCancelRequested ? (
+            <p role="status">{t("peerCancelRequested")}</p>
+          ) : null}
+          <button
+            type="button"
+            className="button"
+            disabled={busy || Boolean(build.ownCancelRequested)}
+            onClick={() => {
+              if (
+                window.confirm(
+                  t(
+                    view.invitationPending
+                      ? "withdrawAsyncConfirm"
+                      : view.pvp
+                        ? build.opponentCancelRequested
+                          ? build.phase === "between"
+                            ? "confirmPeerSeriesCancel"
+                            : "confirmPeerCancel"
+                          : build.phase === "between"
+                            ? "requestPvpSeriesCancelConfirm"
+                            : "requestPvpCancelConfirm"
+                        : build.phase === "between"
+                          ? "cancelSoloSeriesConfirm"
+                          : "cancelSoloConfirm",
+                  ),
                 )
-                  onAction({ action: "cancel" });
-              }}
-            >
-              {t(view.invitationPending ? "withdrawInvitation" : "cancelBuild")}
-            </button>
-          ) : null}
+              )
+                onAction({ action: "cancel" });
+            }}
+          >
+            {t(
+              view.invitationPending
+                ? "withdrawInvitation"
+                : view.pvp
+                  ? build.opponentCancelRequested
+                    ? "agreeCancel"
+                    : "requestCancel"
+                  : "cancelBuild",
+            )}
+          </button>
         </div>
       ) : null}
     </section>

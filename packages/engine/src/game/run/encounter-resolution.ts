@@ -297,22 +297,27 @@ export function resolveRunDurationMarkerSubroutine(
   }
   if (subroutine.type === "set_run_break_subroutine_cost_modifier") {
     const amount = Math.max(0, Math.floor(subroutine.amount ?? 0));
-    run.breakSubroutineAdditionalCost =
-      runBreakSubroutineAdditionalCost(run) + amount;
-    run.breakSubroutineAdditionalCostSourceDefinitionId = definition.id;
+    if (!run.encounteredIceId) throw Error("run_break_cost_source_missing");
+    if (amount > 0) {
+      run.runBreakSubroutineCostModifiers = [
+        ...(run.runBreakSubroutineCostModifiers ?? []),
+        {
+          sourceCardInstanceId: run.encounteredIceId,
+          sourceDefinitionId: definition.id,
+          amount,
+        },
+      ];
+    }
     legalActionPayload(legalAction, {
       v1922CorpIceAbility: "virizz_break_cost_modifier",
-      breakSubroutineAdditionalCost: run.breakSubroutineAdditionalCost,
+      breakSubroutineAdditionalCost: runBreakSubroutineAdditionalCost(run),
       sourceDefinitionId: definition.id,
     });
     return {
       handled: true,
       sourceDefinitionId: definition.id,
       subroutineId: subroutine.id,
-      setRunMarkers: [
-        "breakSubroutineAdditionalCost",
-        "breakSubroutineAdditionalCostSourceDefinitionId",
-      ],
+      setRunMarkers: ["runBreakSubroutineCostModifiers"],
       stateChanged: amount > 0,
     };
   }
@@ -1281,7 +1286,12 @@ export function aggregateDamageSummaries(
 }
 
 function runBreakSubroutineAdditionalCost(run: GameState["run"]): number {
-  return Math.max(0, Math.floor(run?.breakSubroutineAdditionalCost ?? 0));
+  return (
+    run?.runBreakSubroutineCostModifiers?.reduce(
+      (sum, source) => sum + source.amount,
+      0,
+    ) ?? 0
+  );
 }
 
 function legalActionPayload(

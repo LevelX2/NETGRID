@@ -45,6 +45,9 @@ export type ChronicleContext = {
   runGroupServerId?: string | null;
   encounterFundingSettled?: boolean;
   actionUse?: ChronicleActionUse | null;
+  /** The source action already has a separately bound result-list header. */
+  resultListOwnsAction?: boolean;
+  resultListSourceDefinitionId?: CardDefinitionId;
   accessContext?: ChronicleAccessContext | null;
 };
 
@@ -64,9 +67,12 @@ export type ChronicleTranslate = (
   values?: Record<string, string | number>,
 ) => string;
 
+export type ChronicleResultLine = { key: string; text: string; cardDefinitionIds: CardDefinitionId[]; pending?: true };
+
 export type ChronicleItem = {
   id: string;
   category: ChronicleCategory;
+  diagnostic?: "break-cost-invalid";
   importance: ChronicleImportance;
   visibility: ChronicleVisibility;
   icon?: ChronicleIcon;
@@ -82,6 +88,7 @@ export type ChronicleItem = {
   actor?: Side;
   actionUse?: ChronicleActionUse;
   title: string;
+  resultLines?: ChronicleResultLine[];
   description?: string;
   chips: string[];
   /** A separately evidenced public source in a title with a protected outcome. */

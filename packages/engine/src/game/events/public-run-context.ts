@@ -1,6 +1,7 @@
 import {
   isCardDefinitionId,
   isRunId,
+  isRemoteServerId,
   type CardInstanceId,
   type GameState,
   type LegalAction,
@@ -414,6 +415,57 @@ export function applyPublicSubroutineBreakContext(
     }
     if (legalAction.subroutineIndexes)
       context.subroutineIndexes = legalAction.subroutineIndexes;
+    const receipt = legalAction.breakCostReceipt;
+    if (receipt) {
+      if (
+        !isRunId(receipt.runId) ||
+        !isCardDefinitionId(receipt.iceDefinitionId) ||
+        !(
+          receipt.serverId === "hq" ||
+          receipt.serverId === "rd" ||
+          receipt.serverId === "archives" ||
+          isRemoteServerId(receipt.serverId)
+        ) ||
+        (legalAction.payload?.targetIceDefinitionId !== undefined &&
+          legalAction.payload.targetIceDefinitionId !==
+            receipt.iceDefinitionId) ||
+        receipt.subroutineCount !==
+          (legalAction.subroutineIndexes?.length ?? 1) ||
+        !Number.isSafeInteger(receipt.subroutineCount) ||
+        receipt.subroutineCount <= 0 ||
+        !Number.isSafeInteger(receipt.baseCredits) ||
+        receipt.baseCredits < 0 ||
+        receipt.sources.length === 0 ||
+        !receipt.sources.every(
+          (source) =>
+            isCardDefinitionId(source.sourceDefinitionId) &&
+            ["perSubroutine", "perActivation", "selected"].includes(
+              source.scope,
+            ) &&
+            Number.isSafeInteger(source.credits) &&
+            source.credits > 0 &&
+            (source.scope !== "perSubroutine" ||
+              source.credits % receipt.subroutineCount === 0),
+        ) ||
+        receipt.baseCredits +
+          receipt.sources.reduce((sum, source) => sum + source.credits, 0) !==
+          legalAction.payload?.breakerCreditsPaid
+      )
+        throw Error("public_break_cost_receipt_invalid");
+      context.breakCostReceipt = receipt;
+      const perSubroutine = receipt.sources.filter(
+        (source) => source.scope === "perSubroutine",
+      );
+      if (perSubroutine.length) {
+        context.breakSubroutineCostSourceDefinitionIds = perSubroutine
+          .map((source) => source.sourceDefinitionId)
+          .join(",");
+        context.breakSubroutineCostPerSubroutine = perSubroutine.reduce(
+          (sum, source) => sum + source.credits / receipt.subroutineCount,
+          0,
+        );
+      }
+    }
     for (const key of [
       "subroutineIndex",
       "targetIceDefinitionId",
@@ -436,6 +488,12 @@ export function applyPublicSubroutineBreakContext(
       "randomBreakOutcomeDamageAmount",
     ]) {
       const value = legalAction.payload?.[key];
+      if (
+        (key.startsWith("breakSubroutine") ||
+          key.startsWith("breakAbilityUse")) &&
+        legalAction.payload?.breakerCreditsPaid === undefined
+      )
+        continue;
       if (value !== undefined) context[key] = value;
     }
   }

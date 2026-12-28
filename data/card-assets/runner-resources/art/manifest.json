@@ -975,14 +975,14 @@
         "en": "Expendable Family Member"
       },
       "file": "onr_proteus_140_expendable-family-member.png",
-      "scene": "Two fully visible adult siblings in a foggy transit terminal, one in a brown coat deliberately presenting a blank identity wafer to a scanner while the other slips away through a side passage. Quiet morally uneasy decoy scene, no children, no injury, muted ochre and gray.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Staged 1990s documentary photograph cut into a graphic collage. Grainy flash, imperfect focus, tilted framing and sharp single-colour printed interruptions. Two fully visible adult siblings in a foggy transit terminal, one in a brown coat deliberately presenting a blank identity wafer to a scanner while the other slips away through a side passage. Quiet morally uneasy decoy scene, no children, no injury, muted ochre and gray. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "scene": "Aus dem Familienfoto hat jemand eine Person herausgerissen. Das rote Loch in der Mitte zeigt, wer für die Tarnung bezahlt hat.",
+      "artPrompt": "Original commissioned illustration, standalone full bleed horizontal 16:9 art for a 1996 cyberpunk strategy card. Pure image, no text, letters, labels with writing, UI, logos, signatures, symbols for the game, borders or card frame. Compose for the visible runner window: entire crucial motif and the action between x=22-78%, y=30-83%, edge areas expendable, especially lower right. Continue the same interesting environment naturally behind the upper quarter where a title will later cover the art, no band or artificial separation. Distinct bold silhouettes and clean high local contrast at a tiny size. No fog, milkiness, muddy low-contrast textures or modern cinematic effects. Expendable Family Member. An eerie analog photomontage. A slightly skewed black-and-white vintage family portrait laid on saturated crimson background. Three adults shoulder to shoulder facing camera, wearing fine 1980s clothes; LITERALLY CUT OUT the entire silhouette of the suited man in the middle with scissors leaving a stark scarlet human-shaped HOLE of head, neck and shoulders through to the red underlay. The two remaining middle aged relatives flanking him keep smiling politely at the camera. One woman's slim retro metallic neural implant on the temple. White thin rough cut paper edge around the flat scarlet silhouette, no features on it. Faces at 37% and 66% width, eyes y=48%, top only wallpaper. Striking instant recognition, funny-ominous tactile torn family photograph.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2026-12-28"
       },
-      "sha256": "dd82391025681eb3cf580f04c671a5b2ec8189c74ff6d59a9446b778b9543851",
+      "sha256": "2b79a6eb497c2611634cae3581b7dfd32940cdd3631af945eedae31e9a8d77f2",
       "width": 1672,
       "height": 941
     },

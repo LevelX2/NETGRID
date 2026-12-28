@@ -1,4 +1,6 @@
 import {
+  CHRONICLE_START_SLOTS,
+  type ChronicleFlowCursor,
   bindChoiceSource,
   isChoiceSourceOf,
   readChoiceBindings,
@@ -23,6 +25,7 @@ import {
   quoteCorpRootRezCost,
 } from "../payment";
 import { rezCard as executeRezCard } from "../rez/rez-card";
+import { createChronicleFlowCursor, reportExposure } from "../events/chronicle-flow-cursor";
 import { moveCard } from "../state/move-card";
 import { buildLegalAction } from "../turn/action-builders";
 import { hiddenVisibleCardId } from "../view/hidden-card-slot";
@@ -205,6 +208,7 @@ export function createCorpZoneRuntimeHosts(
     sourceDefinitionId: CardDefinition["id"],
     targetCardId: CardInstanceId,
     scope: "inside_data_fort" | "any_installed",
+    chronicle: ChronicleFlowCursor | undefined,
   ): { publicPayload: Record<string, string | number | boolean> } {
     const batch = state.pendingScopedExposure;
     if (
@@ -219,7 +223,10 @@ export function createCorpZoneRuntimeHosts(
     const targetDefinition = deps.definitionFor(state, targetCardId);
     const sourceDefinition = deps.CARD_DEFINITIONS_BY_ID[sourceDefinitionId];
     const context = installedCorpCardServerContext(state, targetCardId);
+    if (!chronicle) throw Error("exposure_chronicle_missing");
+    reportExposure(state, legalAction, chronicle, sourceDefinitionId, "revealed");
     state.pendingChoice = {
+      exposureChronicle: chronicle,
       choiceId: `p3_36_expose_installed_card_review_${state.stateVersion + 1}`,
       side: "runner",
       source: bindChoiceSource("p3_36.expose_installed_card_review", {
@@ -275,7 +282,12 @@ export function createCorpZoneRuntimeHosts(
     sourceDefinitionId: CardDefinition["id"],
     targetCardId: CardInstanceId,
     scope: "inside_data_fort" | "any_installed",
+    continuedChronicle?: ChronicleFlowCursor,
   ): { publicPayload: Record<string, string | number | boolean> } {
+    const scoped = state.pendingScopedExposure?.current === targetCardId &&
+      state.pendingScopedExposure.sourceCardId === sourceCardId;
+    const chronicle = scoped ? undefined : continuedChronicle ??
+      createChronicleFlowCursor(state, CHRONICLE_START_SLOTS.expose);
     const legalTargets = new Set(exposeInstalledCorpCardTargets(state, scope));
     if (!legalTargets.has(targetCardId))
       throw new Error(
@@ -299,7 +311,9 @@ export function createCorpZoneRuntimeHosts(
       })
       .sort();
     if (preventionOptions.length > 0) {
+      if (chronicle) reportExposure(state, legalAction, chronicle, sourceDefinitionId, "prevention");
       state.pendingChoice = {
+        ...(chronicle && { exposureChronicle: chronicle }),
         choiceId: `corp_expose_prevention_${state.stateVersion + 1}`,
         side: "corp",
         source: bindChoiceSource("corp.expose_prevention", {
@@ -354,6 +368,7 @@ export function createCorpZoneRuntimeHosts(
       sourceDefinitionId,
       targetCardId,
       scope,
+      chronicle,
     );
   }
 
@@ -1112,6 +1127,8 @@ export function createCorpZoneRuntimeHosts(
       state.activeSide = "runner";
       const context = installedCorpCardServerContext(state, targetCardId);
       if (!context) throw Error("expose_review_target_position_missing");
+      if (!choice.exposureChronicle) throw Error("exposure_chronicle_missing");
+      reportExposure(state, legalAction, choice.exposureChronicle, sourceDefinitionId!, "closed");
       legalAction.payload = {
         ...(legalAction.payload ?? {}),
         hiddenZoneBarrier: true,
@@ -1355,6 +1372,10 @@ export function createCorpZoneRuntimeHosts(
       throw new Error(
         "Die Expose-Prevention-Quelle passt nicht mehr zur Choice.",
       );
+    const chronicle = choice.exposureChronicle;
+    const scoped = state.pendingScopedExposure?.current === targetCardId &&
+      state.pendingScopedExposure.sourceCardId === exposeSourceCardId;
+    if (!scoped && !chronicle) throw Error("exposure_chronicle_missing");
     const selected =
       deps.selectedChoiceIds(playerAction.selectedChoices)[0] ?? "";
     if (selected === "pass") {
@@ -1367,6 +1388,7 @@ export function createCorpZoneRuntimeHosts(
         exposeSourceDefinitionId,
         targetCardId,
         scope,
+        chronicle,
       );
       legalAction.payload = {
         ...previousPayload,
@@ -1421,9 +1443,13 @@ export function createCorpZoneRuntimeHosts(
         ...(legalAction.payload ?? {}),
         ...rezAction.payload,
         exposePreventionDecision: "rez",
+        exposurePreventionRezDefinitionId: source.definitionId,
+        exposurePreventionRezPaidCredits: quote.finalCredits,
         sourceCardId,
         sourceDefinitionId: source.definitionId,
       };
+      if (rezAction.resolvedEffects?.length)
+        (legalAction.resolvedEffects ??= []).push(...rezAction.resolvedEffects);
       exposeInstalledCorpCardForImplementation(
         state,
         legalAction,
@@ -1431,6 +1457,7 @@ export function createCorpZoneRuntimeHosts(
         exposeSourceDefinitionId,
         targetCardId,
         scope,
+        chronicle,
       );
       return;
     }
@@ -1438,6 +1465,7 @@ export function createCorpZoneRuntimeHosts(
     if (state.corp.credits < cost)
       throw new Error("Die Korp kann Expose Prevention nicht bezahlen.");
     deps.spendCredits(state, "corp", cost);
+    if (chronicle) reportExposure(state, legalAction, chronicle, exposeSourceDefinitionId, "prevented");
     delete state.pendingChoice;
     state.activeSide = "runner";
     legalAction.payload = {

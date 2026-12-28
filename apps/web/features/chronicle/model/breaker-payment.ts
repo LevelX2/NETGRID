@@ -1,10 +1,18 @@
 import {
   isPublicResolvedGameEffectId,
+  isCardDefinitionId,
+  isRemoteServerId,
+  isRunId,
+  type PublicBreakCostReceipt,
   publicEventIdentity,
   type PublicGameEvent,
 } from "@netgrid/shared";
 import { cardDefinitionIdsFromCsv } from "../../cards/card-definition-id";
 import type { RunnerReservePayment } from "./credit-payment";
+import {
+  publicCardTitle,
+  type PublicCardPresentationsById,
+} from "../../cards/public-card-presentation";
 import type { ChronicleTranslate } from "./types";
 
 type Reserve = RunnerReservePayment["reserves"][number] & { effectId: number };
@@ -123,6 +131,181 @@ export function breakerPayment(
   return readBreakerPayment(event);
 }
 
+/** The paid price and its causes are distinct from the existing financing receipt. */
+export function breakCostReceipt(
+  event: PublicGameEvent,
+): PublicBreakCostReceipt | undefined {
+  const p = event.publicPayload;
+  const raw: unknown = p.breakCostReceipt;
+  const action = p.actionType ?? event.type;
+  const declaresSurcharge =
+    [
+      p.breakSubroutineAdditionalCost,
+      p.breakAbilityUseAdditionalCost,
+      p.breakSubroutineSelectedAdditionalCost,
+      p.breakSubroutineCostPerSubroutine,
+      p.paidBreakRetryCredits,
+    ].some((value) => value !== undefined && value !== 0) ||
+    [
+      p.breakSubroutineCostSourceDefinitionIds,
+      p.breakAbilityUseCostSourceDefinitionIds,
+      p.breakSubroutineSelectedCostSourceDefinitionIds,
+    ].some((value) => value !== undefined) ||
+    (typeof p.breakSubroutineBaseCost === "number" &&
+      ((typeof p.breakSubroutineTotalCost === "number" &&
+        p.breakSubroutineTotalCost > p.breakSubroutineBaseCost) ||
+        (typeof p.breakerCreditsPaid === "number" &&
+          p.breakerCreditsPaid > p.breakSubroutineBaseCost)));
+  if (raw === undefined) {
+    if (action === "break_subroutine" && declaresSurcharge)
+      throw Error("chronicle_break_cost_receipt_missing");
+    return;
+  }
+  const invalid = () => {
+    throw Error("chronicle_break_cost_receipt_invalid");
+  };
+  if (
+    action !== "break_subroutine" ||
+    p.actor !== "runner" ||
+    p.runnerCostPenaltySupportWindowOpened === true ||
+    !raw ||
+    typeof raw !== "object" ||
+    Array.isArray(raw)
+  )
+    return invalid();
+  const r = raw as PublicBreakCostReceipt;
+  if (
+    Object.keys(r).some(
+      (key) =>
+        ![
+          "runId",
+          "serverId",
+          "iceDefinitionId",
+          "subroutineCount",
+          "baseCredits",
+          "sources",
+        ].includes(key),
+    )
+  )
+    return invalid();
+
+  if (
+    !isRunId(r.runId) ||
+    !isCardDefinitionId(r.iceDefinitionId) ||
+    !(
+      r.serverId === "hq" ||
+      r.serverId === "rd" ||
+      r.serverId === "archives" ||
+      isRemoteServerId(r.serverId)
+    ) ||
+    (p.runId !== undefined && p.runId !== r.runId) ||
+    (p.serverId !== undefined && p.serverId !== r.serverId) ||
+    p.targetIceDefinitionId !== r.iceDefinitionId ||
+    !Number.isSafeInteger(r.subroutineCount) ||
+    r.subroutineCount <= 0 ||
+    !Number.isSafeInteger(r.baseCredits) ||
+    r.baseCredits < 0 ||
+    !Array.isArray(r.sources) ||
+    r.sources.length === 0
+  )
+    return invalid();
+  const indexes = p.subroutineIndexes ?? [p.subroutineIndex];
+  if (
+    !Array.isArray(indexes) ||
+    indexes.length !== r.subroutineCount ||
+    !indexes.every(
+      (index) => Number.isSafeInteger(index) && Number(index) >= 0,
+    ) ||
+    new Set(indexes).size !== indexes.length
+  )
+    return invalid();
+  for (const source of r.sources) {
+    if (
+      !source ||
+      typeof source !== "object" ||
+      Array.isArray(source) ||
+      Object.keys(source).some(
+        (key) => !["sourceDefinitionId", "scope", "credits"].includes(key),
+      ) ||
+      !isCardDefinitionId(source.sourceDefinitionId) ||
+      !["perSubroutine", "perActivation", "selected"].includes(source.scope) ||
+      !Number.isSafeInteger(source.credits) ||
+      source.credits <= 0 ||
+      (source.scope === "perSubroutine" &&
+        source.credits % r.subroutineCount !== 0)
+    )
+      return invalid();
+  }
+  const surcharge = r.sources.reduce((sum, source) => sum + source.credits, 0);
+  const sumFor = (scope: PublicBreakCostReceipt["sources"][number]["scope"]) =>
+    r.sources
+      .filter((source) => source.scope === scope)
+      .reduce((sum, source) => sum + source.credits, 0);
+  const idsFor = (scope: PublicBreakCostReceipt["sources"][number]["scope"]) =>
+    r.sources
+      .filter((source) => source.scope === scope)
+      .map((source) => source.sourceDefinitionId)
+      .join(",");
+  const payment = readBreakerPayment(event);
+  // Scalar projections are not payment evidence; if present they may only agree with the receipt.
+  for (const [actual, expected] of [
+    [p.breakSubroutineBaseCost, r.baseCredits],
+    [p.breakSubroutineAdditionalCost, surcharge],
+    [p.breakSubroutineTotalCost, r.baseCredits + surcharge],
+    [p.breakSubroutineCreditCost, r.baseCredits + surcharge],
+    [
+      p.breakSubroutineCostPerSubroutine,
+      sumFor("perSubroutine") / r.subroutineCount,
+    ],
+    [p.breakSubroutineCostSourceDefinitionIds, idsFor("perSubroutine")],
+    [p.breakAbilityUseAdditionalCost, sumFor("perActivation")],
+    [p.breakAbilityUseCostSourceDefinitionIds, idsFor("perActivation")],
+    [p.breakSubroutineSelectedAdditionalCost, sumFor("selected")],
+    [p.breakSubroutineSelectedCostSourceDefinitionIds, idsFor("selected")],
+  ])
+    if (actual !== undefined && actual !== expected) return invalid();
+  if (
+    !payment ||
+    !Number.isSafeInteger(surcharge) ||
+    payment.total !== r.baseCredits + surcharge
+  )
+    return invalid();
+  return {
+    runId: r.runId,
+    serverId: r.serverId,
+    iceDefinitionId: r.iceDefinitionId,
+    subroutineCount: r.subroutineCount,
+    baseCredits: r.baseCredits,
+    sources: r.sources.map(({ sourceDefinitionId, scope, credits }) => ({
+      sourceDefinitionId,
+      scope,
+      credits,
+    })),
+  };
+}
+
+/** Scope-specific safe boundary for a damaged paid-break receipt. Other event owners retain their existing handling. */
+export function breakCostReceiptProblem(
+  event: PublicGameEvent,
+  presentation?: {
+    cardPresentationsById: PublicCardPresentationsById | undefined;
+  },
+): boolean {
+  try {
+    const receipt = breakCostReceipt(event);
+    return !!(
+      receipt &&
+      presentation &&
+      [
+        receipt.iceDefinitionId,
+        ...receipt.sources.map((source) => source.sourceDefinitionId),
+      ].some((id) => !publicCardTitle(id, presentation.cardPresentationsById))
+    );
+  } catch {
+    return true;
+  }
+}
+
 export function pumpPayment(
   event: PublicGameEvent,
 ): BreakerPayment | undefined {
@@ -169,6 +352,12 @@ function readBreakerPayment(
     throw Error("chronicle_breaker_payment_missing");
   const ids = cardDefinitionIdsFromCsv(raw);
   const amounts = csv ? csv.split(",") : [];
+  if (
+    p.resolvedEffects !== undefined &&
+    (!Array.isArray(p.resolvedEffects) ||
+      p.resolvedEffects.some((effect) => !effect || typeof effect !== "object"))
+  )
+    throw Error("chronicle_breaker_payment_sources_invalid");
   const effects = (p.resolvedEffects ?? []).filter(
     (e) => e.reason === "icebreaker_payment",
   );

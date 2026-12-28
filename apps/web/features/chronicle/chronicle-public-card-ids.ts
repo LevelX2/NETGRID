@@ -10,6 +10,10 @@ import {
   type PublicGameEvent,
 } from "@netgrid/shared";
 import { cardDefinitionIdsFromCsv } from "../cards/card-definition-id";
+import {
+  breakCostReceipt,
+  breakCostReceiptProblem,
+} from "./model/breaker-payment";
 import { maintenancePaymentParts } from "./model/maintenance-payment-chronicle";
 import { rezPayment } from "./model/rez-payment";
 import { traceLinkPaymentSources } from "./model/trace-link-payment-chronicle";
@@ -17,8 +21,16 @@ import { traceLinkPaymentSources } from "./model/trace-link-payment-chronicle";
 export function publicChronicleCardDefinitionIds(
   event: PublicGameEvent,
 ): CardDefinitionId[] {
+  // A damaged break receipt is represented by its own neutral diagnostic.
+  // This collector is also called before formatting, including sound cues.
+  if (breakCostReceiptProblem(event)) return [];
+  const breakCost = breakCostReceipt(event);
   const ids = new Set<CardDefinitionId>();
   collectPublicCardDefinitionIds(event.publicPayload, ids);
+  if (breakCost) {
+    ids.add(breakCost.iceDefinitionId);
+    for (const source of breakCost.sources) ids.add(source.sourceDefinitionId);
+  }
   const taxSource = event.publicPayload.encounterTaxSource;
   if (isCardDefinitionId(taxSource)) ids.add(taxSource);
   if (payloadAbilityId(event.publicPayload) === "force_rez_or_trash_ice")
@@ -54,7 +66,7 @@ function collectPublicCardDefinitionIds(
   }
   for (const [key, entry] of Object.entries(value)) {
     // Only the original receipt can disclose a card, never its sequence reference.
-    if (key === "chronicleParts") continue;
+    if (key === "chronicleParts" || key === "breakCostReceipt") continue;
     if (key.endsWith("DefinitionId") && isCardDefinitionId(entry)) {
       ids.add(entry);
     } else if (key.endsWith("DefinitionIds")) {

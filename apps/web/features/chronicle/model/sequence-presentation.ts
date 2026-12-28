@@ -10,6 +10,7 @@ import {
   type MatchEventId,
   type PublicGameEvent,
 } from "@netgrid/shared";
+import { chronicleResultListPresentation } from "./result-list";
 import type { ChoiceEvent } from "./resolved-choices";
 
 type Kind = ChronicleReceipt["kind"];
@@ -17,6 +18,7 @@ type Kind = ChronicleReceipt["kind"];
 /** Receipt slots are local to one event in the accepted delivery. */
 export function chronicleSequencePresentation(events: readonly PublicGameEvent[]) {
   const { sequences, diagnostics, byEventId } = projectChronicleSequences(events);
+  const resultLists = chronicleResultListPresentation(events, sequences);
   const settled = new Map<MatchEventId, Set<string>>();
   for (const { condition, steps } of sequences) {
     if (condition !== "continuous") continue;
@@ -48,7 +50,7 @@ export function chronicleSequencePresentation(events: readonly PublicGameEvent[]
     };
     // Broken associations cannot settle a question. An independently valid
     // receipt still describes its own event, even at a cut or after a conflict.
-    const read = <T>(kind: Exclude<Kind, "effect" | "completionDraw">, value: T | undefined) => {
+    const read = <T>(kind: Exclude<Kind, "effect" | "completionDraw" | "exposure" | "freeMaintenance">, value: T | undefined) => {
       if (!order.includes(kind)) {
         if (!claims.includes(kind)) {
           if (value === undefined) return;
@@ -131,6 +133,6 @@ export function chronicleSequencePresentation(events: readonly PublicGameEvent[]
       };
     });
   }
-  const present = (event: ChoiceEvent) => projections.get(event.eventId)?.(event) ?? event;
-  return { present, diagnostics };
+  const present = (event: ChoiceEvent) => resultLists.present(projections.get(event.eventId)?.(event) ?? event);
+  return { present, diagnostics, resultLists };
 }

@@ -141,8 +141,12 @@ function accessedCardContributesToVisibleRunTaxForMetrics(
       ),
     ) === true ||
     server?.ice.some((ice) =>
-      ice.effectiveRunQuote?.breakSubroutineCostSourceDefinitionIds?.includes(
-        definitionId,
+      ice.effectiveRunQuote?.breakSubroutineCostSourceDefinitionIds?.some(
+        (source, index) =>
+          source === definitionId &&
+          !ice.effectiveRunQuote?.breakSubroutineRunDurationSourceIndexes?.includes(
+            index,
+          ),
       ),
     ) === true
   );

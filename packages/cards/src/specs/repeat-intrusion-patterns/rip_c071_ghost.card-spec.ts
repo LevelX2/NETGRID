@@ -12,16 +12,21 @@ export const cardSpec = {
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
+    flavorText: "“Her account was deleted.\nShe still works here.”",
     rulesText:
       "When Runner accesses Ghost while rezzed, the Corp trashes an installed program with a RIP counter.",
     localizations: {
       de: {
         title: "Geist",
+        flavorText:
+          "„Ihr Konto wurde gelöscht.\nSie arbeitet hier immer noch.“",
         rulesText:
           "Greift der Runner auf den gerezzten Geist zu, trashe ein installiertes Programm mit einem RIP-Marker.",
       },
       fr: {
         title: "Fantôme",
+        flavorText:
+          "« Son compte a été supprimé.\nElle travaille toujours ici. »",
         rulesText:
           "Si le Runner accède à Fantôme alors que cette Extension est rezzée, effacez un programme installé portant un pion RIP.",
       },

@@ -185,13 +185,20 @@ async function fixture(maxTotal=5) {
 }
 type Fixture=Awaited<ReturnType<typeof fixture>>;
 
-async function propose(f:Fixture,id:string){
+const timedSettings = {
+  timing: "sync", initialMinutes: 30, deckChange: false, matchFormat: "rules_match",
+  play: {
+    traceRulesProfile: "modern_open",
+    playerClock: {mode:"player_clock",startingTimeMs:300_000,gracePeriodMs:10_000,graceReset:"player_change"},
+  },
+} as const;
+async function propose(f:Fixture,id:string,buildSettings?:typeof timedSettings){
   return (await f.json<{proposal:SealedPvpProposalView}>(
-    await f.call(f.owner,"/api/account/sealed/proposals",{requestId:id,recipe,initialSide:"corp"}),201,
+    await f.call(f.owner,"/api/account/sealed/proposals",{requestId:id,recipe,initialSide:"corp",buildSettings}),201,
   )).proposal;
 }
 async function accept(f:Fixture,proposal:SealedPvpProposalView){
-  return f.call(f.guest,"/api/account/sealed/proposals/"+proposal.invitationCode+"/accept",{recipe,initialSide:"corp"});
+  return f.call(f.guest,"/api/account/sealed/proposals/"+proposal.invitationCode+"/accept",{recipe,initialSide:"corp",buildSettings:proposal.buildSettings});
 }
 async function register(f:Fixture,actor:Credentials,initial:SealedSessionView,name:string){
   const path="/api/account/sealed/"+initial.sessionId;
@@ -208,7 +215,7 @@ function startBody(view:SealedSessionView,readyId:string){
   return {
     acquisitionMode:"sealed",sealedSessionId:view.sessionId,playMode:"human_vs_human",
     hostSide:view.initialSide,readyId,isPublic:false,
-    settings:{matchFormat:"rules_match",rulesFormatId:"unlimited",cardPool:view.matchCardPool,playerClock:{mode:"player_clock",startingTimeMs:120_000,gracePeriodMs:10_000}},
+    settings:{matchFormat:"rules_match",rulesFormatId:"unlimited",cardPool:view.matchCardPool,...timedSettings.play},
   };
 }
 
@@ -221,7 +228,7 @@ describe("S4 native authenticated Sealed encounters",()=>{
       expect(preview.feasibility.status).not.toBe("impossible");
       expect(await f.sessionCount()).toBe(0);
       phase="proposal";
-      const proposal=await propose(f,"s4-native-pvp");
+      const proposal=await propose(f,"s4-native-pvp",timedSettings);
       expect(proposal.role).toBe("owner");
       expect(proposal.status).toBe("proposed");
       expect(typeof proposal.invitationCode).toBe("string");
@@ -229,6 +236,7 @@ describe("S4 native authenticated Sealed encounters",()=>{
         "/api/account/sealed/proposals/"+proposal.invitationCode),200)).proposal;
       expect(peek.role).toBe("invitee");
       expect(peek.recipe).toEqual(proposal.recipe);
+      expect(peek.buildSettings?.play).toEqual(timedSettings.play);
       expect(Object.hasOwn(peek,"possession")).toBe(false);
       expect(Object.hasOwn(peek,"poolId")).toBe(false);
       expect(await f.sessionCount()).toBe(0);
@@ -238,6 +246,10 @@ describe("S4 native authenticated Sealed encounters",()=>{
       phase="accept";
       let guest=(await f.json<{session:SealedSessionView}>(await accept(f,proposal),201)).session;
       const path="/api/account/sealed/"+guest.sessionId;
+      const ownerWs=await f.ready(f.owner),guestWs=await f.ready(f.guest);
+      expect(guest.build?.poolVisible).toBe(false);
+      expect((await f.call(f.owner,path+"/build",{action:"begin",readyId:ownerWs.readyId})).status).toBe(202);
+      guest=(await f.json<{session:SealedSessionView}>(await f.call(f.guest,path+"/build",{action:"begin",readyId:guestWs.readyId}),200)).session;
       let owner=(await f.json<{session:SealedSessionView}>(await f.call(f.owner,path),200)).session;
       expect(await f.sessionCount()).toBe(1);
       expect(owner.sessionId).toBe(guest.sessionId);
@@ -252,7 +264,8 @@ describe("S4 native authenticated Sealed encounters",()=>{
       expect((await f.call(f.other,"/api/account/sealed/proposals/"+proposal.invitationCode)).status).toBeGreaterThanOrEqual(400);
       phase="register owner";
       owner=await register(f,f.owner,owner,"Owner-Private-List");
-      expect(owner.status).toBe("registered");
+      expect(owner.build?.ownReady).toBe(true);
+      expect(owner.registrations).toHaveLength(1);
       guest=(await f.json<{session:SealedSessionView}>(await f.call(f.guest,path),200)).session;
       expect(guest.drafts).toHaveLength(0);
       expect(guest.registrations).toHaveLength(0);
@@ -261,10 +274,10 @@ describe("S4 native authenticated Sealed encounters",()=>{
       guest=await register(f,f.guest,guest,"Guest-Private-List");
       expect(guest.status).toBe("registered");
       owner=(await f.json<{session:SealedSessionView}>(await f.call(f.owner,path),200)).session;
+      expect(owner.status).toBe("registered");
       expect(owner.opponentReady).toBe(true);
       expect(JSON.stringify(owner).includes("Guest-Private-List")).toBe(false);
       phase="overview ready";
-      const ownerWs=await f.ready(f.owner),guestWs=await f.ready(f.guest);
       expect(await f.storage.list()).toHaveLength(0);
       expect((await f.call(f.owner,"/api/matches",startBody(owner,guestWs.readyId))).status).toBe(409);
       phase="first consent";

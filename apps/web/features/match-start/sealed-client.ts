@@ -5,6 +5,7 @@ import type {
   SealedSessionSummary,
   SealedDraftInput,
   SealedBuildSettings,
+  SealedBuildSettingsRequest,
 } from "@netgrid/decks";
 import { accountRequest, type AccountFetch } from "../account/account-client";
 
@@ -30,6 +31,20 @@ export function previewSealed(
     write("POST", csrf, { recipe }),
   );
 }
+/** Avoid sending meaningless hidden clock/fallback values; legacy requests keep their old fingerprint. */
+export function sealedBuildRequest(
+  settings: SealedBuildSettings,
+): SealedBuildSettingsRequest {
+  if (!settings.play) return settings;
+  const { initialMinutes, betweenMinutes, allowFallback, ...base } = settings;
+  return {
+    ...base,
+    ...(settings.timing === "sync" ? { initialMinutes } : {}),
+    ...(settings.timing === "sync" && settings.deckChange
+      ? { betweenMinutes, allowFallback }
+      : {}),
+  };
+}
 export function createSealed(
   input: {
     requestId: string;
@@ -43,7 +58,12 @@ export function createSealed(
   return accountRequest<{ session: SealedSessionView }>(
     fetcher,
     path,
-    write("POST", csrf, input),
+    write("POST", csrf, {
+      ...input,
+      ...(input.buildSettings
+        ? { buildSettings: sealedBuildRequest(input.buildSettings) }
+        : {}),
+    }),
   );
 }
 export function listSealed(
@@ -130,7 +150,12 @@ export function proposeSealed(
   return accountRequest<{ proposal: SealedProposalView }>(
     fetcher,
     proposalsPath,
-    write("POST", csrf, input),
+    write("POST", csrf, {
+      ...input,
+      ...(input.buildSettings
+        ? { buildSettings: sealedBuildRequest(input.buildSettings) }
+        : {}),
+    }),
   );
 }
 export function listSealedProposals(
@@ -173,7 +198,7 @@ export function acceptSealedProposal(
       recipe: proposal.recipe,
       initialSide: proposal.initialSide,
       ...(proposal.buildSettings
-        ? { buildSettings: proposal.buildSettings }
+        ? { buildSettings: sealedBuildRequest(proposal.buildSettings) }
         : {}),
     }),
   );

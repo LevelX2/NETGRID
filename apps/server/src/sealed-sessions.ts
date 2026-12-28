@@ -33,6 +33,7 @@ import {
   type SealedSessionView,
   type SealedRegistrationView,
   type SealedBuildSettings,
+  type SealedBuildSettingsRequest,
   type SealedBuildAction,
   type SealedBuildView,
 } from "@netgrid/decks";
@@ -280,7 +281,9 @@ function validRequest(requestId: string, side: RequestedSide) {
 
 function buildSettingsFor(
   recipe: SealedRecipe,
-  settings?: SealedBuildSettings,
+  settings?: SealedBuildSettingsRequest,
+  opponent: "solo" | "pvp" = "solo",
+  side: RequestedSide = "random",
 ) {
   if (settings === undefined) return undefined;
   let normalized: SealedBuildSettings;
@@ -292,6 +295,16 @@ function buildSettingsFor(
   if (
     (recipe.sides === "side-swap") !==
     (normalized.matchFormat === "two_game_side_swap")
+  )
+    fail("sealed_request_invalid");
+  const play = normalized.play;
+  if (
+    play &&
+    (opponent === "pvp"
+      ? play.corpAiVariant !== undefined || play.aiTraceMode !== undefined
+      : side === "corp" && recipe.sides === "fixed"
+        ? play.corpAiVariant !== undefined
+        : play.corpAiVariant === undefined)
   )
     fail("sealed_request_invalid");
   return normalized;
@@ -438,11 +451,16 @@ export class SealedSessionService {
     requestId: string,
     recipe: SealedRecipe,
     requestedSide: RequestedSide,
-    settings?: SealedBuildSettings,
+    settings?: SealedBuildSettingsRequest,
   ): SealedSessionView {
     validRequest(requestId, requestedSide);
     const normalized = normalizeRecipe(recipe),
-      buildSettings = buildSettingsFor(normalized, settings),
+      buildSettings = buildSettingsFor(
+        normalized,
+        settings,
+        "solo",
+        requestedSide,
+      ),
       fingerprint = requestFingerprint(
         normalized,
         requestedSide,
@@ -493,11 +511,16 @@ export class SealedSessionService {
     requestId: string,
     recipe: SealedRecipe,
     requestedSide: RequestedSide,
-    settings?: SealedBuildSettings,
+    settings?: SealedBuildSettingsRequest,
   ): SealedPvpProposalView {
     validRequest(requestId, requestedSide);
     const normalized = normalizeRecipe(recipe),
-      buildSettings = buildSettingsFor(normalized, settings),
+      buildSettings = buildSettingsFor(
+        normalized,
+        settings,
+        "pvp",
+        requestedSide,
+      ),
       fingerprint = requestFingerprint(
         normalized,
         requestedSide,
@@ -628,10 +651,15 @@ export class SealedSessionService {
     invitationCode: string,
     expectedRecipe: SealedRecipe,
     expectedInitialSide: RequestedSide,
-    settings?: SealedBuildSettings,
+    settings?: SealedBuildSettingsRequest,
   ): SealedSessionView {
     const normalized = normalizeRecipe(expectedRecipe),
-      buildSettings = buildSettingsFor(normalized, settings),
+      buildSettings = buildSettingsFor(
+        normalized,
+        settings,
+        "pvp",
+        expectedInitialSide,
+      ),
       fingerprint = requestFingerprint(
         normalized,
         expectedInitialSide,
@@ -1285,6 +1313,10 @@ export class SealedSessionService {
    * are frozen atomically before admission. Retries reuse their original IDs. */
   prepareSoloStart(owner: string, sessionId: string, variant: CorpAiVariant) {
     const human = this.prepareForStart(owner, sessionId);
+    if (human.buildSettings.play) {
+      const chosen = human.buildSettings.play.corpAiVariant ?? "oldboy";
+      if (variant !== chosen) fail("sealed_request_invalid");
+    }
     if (
       human.participant !== 0 ||
       (human.recipe.sides !== "fixed" &&
@@ -1599,6 +1631,8 @@ export class SealedSessionService {
         ? {
             opponentReady: !!opponent && this.phaseReady(opponent, phase),
             opponentStarted: other.begun,
+            ...(own.cancel === true ? { ownCancelRequested: true } : {}),
+            ...(other.cancel === true ? { opponentCancelRequested: true } : {}),
           }
         : {}),
       ...(phase.startedAt !== undefined

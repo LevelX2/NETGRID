@@ -1,5 +1,5 @@
 import { runnerReservePaymentText } from "./credit-payment";
-import { pumpPayment } from "./breaker-payment";
+import { breakCostReceipt, pumpPayment } from "./breaker-payment";
 import { germanChronicleTranslate } from "./german-chronicle";
 import type { EventFacts, EventDraft } from "./event-facts";
 import { numberValue, stringValue } from "./payload";
@@ -73,7 +73,8 @@ export function describeBreakSubroutine(
   facts: EventFacts,
   item: EventDraft,
 ): void {
-  const { payload, abilityId, subject } = facts;
+  const { payload, subject } = facts;
+  breakCostReceipt(facts.event);
   item.category = "run";
   {
     const breakSubroutineCount = numberValue(payload.breakSubroutineCount) ?? 1;
@@ -82,13 +83,6 @@ export function describeBreakSubroutine(
     );
     const breakSubroutineTotalCost =
       numberValue(payload.breakSubroutineTotalCost) ?? breakSubroutineBaseCost;
-    const breakSubroutineAdditionalCost = numberValue(
-      payload.breakSubroutineAdditionalCost,
-    );
-    const virizzBreakCostApplied =
-      abilityId === "virizz_break_cost_modifier" &&
-      breakSubroutineAdditionalCost !== undefined &&
-      breakSubroutineAdditionalCost > 0;
     const subroutineLabel = breakSubroutineLabel(payload, breakSubroutineCount);
     const targetIceTitle = stringValue(payload.targetIceTitle);
     const targetIceSuffix = targetIceTitle ? ` auf ${targetIceTitle}` : "";
@@ -120,7 +114,7 @@ export function describeBreakSubroutine(
           );
       return;
     }
-    item.description = `${breakSubroutineTotalCost !== undefined ? `${creditText(breakSubroutineTotalCost)}: ` : ""}${subroutineLabel}${targetIceSuffix} gebrochen${endsRunAfterBreak ? "; der Run endet durch diesen Break-Effekt, ohne dass das ICE als passiert gilt" : ""}.${virizzBreakCostApplied ? " Die Gesamtkosten enthalten Zusatzkosten durch Virizz." : ""}`;
+    item.description = `${breakSubroutineTotalCost !== undefined ? `${creditText(breakSubroutineTotalCost)}: ` : ""}${subroutineLabel}${targetIceSuffix} gebrochen${endsRunAfterBreak ? "; der Run endet durch diesen Break-Effekt, ohne dass das ICE als passiert gilt" : ""}.`;
     item.chips.push(
       "Subroutine",
       subroutineLabel,
@@ -129,12 +123,6 @@ export function describeBreakSubroutine(
       ...(breakSubroutineTotalCost !== undefined
         ? [
             `${breakSubroutineTotalCost} ${creditLabel(breakSubroutineTotalCost)}`,
-          ]
-        : []),
-      ...(virizzBreakCostApplied
-        ? [
-            "Virizz",
-            `${breakSubroutineAdditionalCost} ${creditLabel(breakSubroutineAdditionalCost)} Zusatzkosten gesamt`,
           ]
         : []),
       ...(item.cardTitle ? [item.cardTitle] : []),
