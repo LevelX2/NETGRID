@@ -605,6 +605,25 @@ Geldklick und anderen erreichten Haltewegen desselben Anfangs. Ohne
 belegten Vorteil erhält der Geldzug keinen Fortschritt aus dem offenen
 Einbau. Nur die nächste tatsächliche Wahl kann die Agenda einbauen.
 
+Wenn am letzten freien Klick mehrere verschiedene Agenden einbaubar
+sind, reicht eine gemeinsame Wertungsreserve für eine einzelne Karte
+nicht aus. Maestro H prüft für jeden vorgeschlagenen Einbau das aktuelle
+Projekt, den Ort und den Schutzauftrag. Bei einem regulären Einbau für
+einen Klick ohne zusätzliche Credits kann der
+[Zugendvergleich](../../../packages/ai/src/simulation/corp-plan-competition.ts)
+dann für jede Kopie die gemeinsame ICE-Rechnung, ihren eigenen Bedarf
+an Markern, den verfügbaren Zeitraum und den möglichen Zugriff ausweisen.
+Dafür muss die Projektion genau die zugehörige Agenda als einzige
+installierte Agenda bestätigen.
+
+Eine im HQ verbleibende Agenda kann die bessere Wertungschance bieten.
+In diesem Fall bleibt der Zeitplan der installierten Karte sichtbar.
+Für den Fortschritt zählt nur die bessere der beiden Chancen. Eine
+andere Karte im HQ kann keine riskante Beschleunigung der eingebauten
+Karte rechtfertigen. Die fehlende Finanzierung einer einzelnen Agenda
+lässt die Vergleichswerte der anderen Agenden bestehen. Unbekannter
+Schutz und eine unklare Zuordnung bleiben offene Befunde.
+
 #### Entwickeln vor dem nächsten Runnerzug
 
 Bei freien Entscheidungen von Maestro H kann der Wertungsplan eine

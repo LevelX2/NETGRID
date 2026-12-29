@@ -97,6 +97,7 @@ function finalClick(
   contestedInstall = false,
   transfer = false,
   scoreHorizon = false,
+  independentActions = false,
 ) {
   const { input } = s;
   const view = input.playerView;
@@ -139,7 +140,10 @@ function finalClick(
         p.agendaInstanceId === move.source &&
         p.serverId === move.payload?.serverId,
     );
-    if (move.source !== agenda) return open("different_projects");
+    if (move.source !== agenda &&
+        !(independentActions && hqHold && contestedInstall && scoreHorizon &&
+          discount !== undefined))
+      return open("different_projects");
     if (
       hqHold &&
       (e.option.immediate.clicks !== 1 || e.option.immediate.credits !== 0)
@@ -155,11 +159,19 @@ function finalClick(
       return open("missing_protection_contract");
     projects.set(i, {
       input,
-      agenda,
+      agenda: move.source,
       target: project.protectionNeed.targetServerId,
       maximum:
         project.protectionNeed.objective.maximumRunnerAccessSuccessProbability,
     });
+  }
+  // A single reserve cannot represent different copies. For separate
+  // projects use the same common-origin comparison as on earlier clicks,
+  // with an individual protection contract for every concrete install.
+  if ([...projects.values()].some((p) => p.agenda !== agenda)) {
+    const placements = new Map<number, DrawProject>();
+    for (const [i, project] of projects) placements.set(slots[i]!, project);
+    return { placements };
   }
   return compareFinalAgendaPlans(
     projects.get(first)!,
@@ -657,8 +669,11 @@ export function preparePlanCompetition(
           contestedInstall,
           transfer,
           scoreHorizon,
+          independentActions,
         );
-      if (final) return { receipt: { basis: "agenda", hidden, ...final } };
+      if (final && !("placements" in final))
+        return { receipt: { basis: "agenda", hidden, ...final } };
+      const placements = final ? final.placements : undefined;
       // Compare all measured continuations already admitted for each start.
       // One executable first step still owns exactly one vote.
       const extra = completedSiblings(
@@ -670,16 +685,33 @@ export function preparePlanCompetition(
         ...first,
         ...extra.map(({ option, outlook }) => ({ ...first[option]!, outlook })),
       ];
-      const earlier =
+      const reviewEarlier =
         (earlierAgenda || (independentActions && contestedInstall)) &&
-        v.own.clicks > 1
-          ? new Map<number, string>()
-          : undefined;
-      if (earlier) {
+        v.own.clicks > 1;
+      const installs = placements || reviewEarlier
+        ? new Map<number, string>()
+        : undefined;
+      if (installs) {
         for (const [k, offer] of offers.entries()) {
           const sibling = extra[k - first.length];
           const index = slots[sibling ? sibling.option : k]!;
           const entry = entries[index]!;
+          if (placements) {
+            const placement = placements.get(index);
+            if (!placement) continue;
+            const outlook = offer.outlook!;
+            const endpoint = windows!.get(outlook.after);
+            if (outlook.steps.length !== 1 || !endpoint?.complete ||
+                !soleAgendaAtTarget(v.servers, endpoint.projectedView.servers,
+                  placement.agenda, placement.target))
+              return { receipt: { basis: "agenda", hidden, ...open("agenda_site") } };
+            const fort = assessDrawWindow(placement, endpoint, 0, undefined, true);
+            if (fort.status !== "reached" || fort.defense.status !== "known" ||
+                fort.scoring.status !== "known" || fort.linear.status !== "known")
+              return { receipt: { basis: "agenda", hidden, ...open("unknown_protection") } };
+            installs.set(index, placement.agenda);
+            continue;
+          }
           const project = sourceFor(entry).domain.scoreProjects.find((p) =>
             p.routeAssessment === "corp_contested_install_trial" &&
             p.actionIds?.includes(entry.binding.action));
@@ -689,7 +721,7 @@ export function preparePlanCompetition(
               !soleAgendaAtTarget(v.servers, endpoint.projectedView.servers,
                 project.agendaInstanceId, project.serverId))
             return { receipt: { basis: "turn", hidden, ...open("unbound_early_agenda") } };
-          earlier.set(index, project.agendaInstanceId);
+          installs.set(index, project.agendaInstanceId);
         }
       }
       const holding =
@@ -780,9 +812,10 @@ export function preparePlanCompetition(
           throw Error("corp_competition:unbound_transfer");
         const site = options[index]!.site;
         const end = options[index]!.outlook!.after;
-        const early = earlier?.get(index);
-        const exact = early ? schedule : undefined;
-        const clocks = early ? holding?.byAgenda.get(early) : undefined;
+        const agenda = installs?.get(index);
+        const exact = agenda ? schedule : undefined;
+        const secured = !!exact && exact.kind !== "none" && accessBound(exact) === 0;
+        const clocks = agenda ? holding?.byAgenda.get(agenda) : undefined;
         // The risk review sees only original slots and the clock for
         // this copy. No agenda identifier enters the price receipt.
         const holdingWindows = clocks && selected.flatMap((k, j) => {
@@ -850,10 +883,12 @@ export function preparePlanCompetition(
           ...(development ? { development } : {}),
           ...(schedule ? { schedule } : {}),
           ...(hold ? { hold } : {}),
-          ...(early
+          ...(agenda
             ? {
-                protected: !!exact && exact.kind !== "none" && accessBound(exact) === 0,
-                ...(exact
+                protected: secured,
+                // A more valuable card still in HQ cannot justify exposing
+                // the installed card to gain time.
+                ...(exact && !hold?.counted && !(placements && secured)
                   ? {
                       contested: {
                         ...(holdingWindows ? { holdingWindows } : {}),

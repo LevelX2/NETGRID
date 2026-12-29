@@ -437,6 +437,9 @@ function withHold(
   if (!best) return { ...value, hold };
   return {
     kind: held.hold.window,
+    // The HQ card receives the only progress credit. The installed
+    // project's own funding and access evidence is still needed.
+    ...(value.schedule ? { schedule: value.schedule } : {}),
     components: {
       ...components,
       timing: held.timing,

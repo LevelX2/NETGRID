@@ -1709,6 +1709,7 @@ it("C keeps the same controller scheduling capability across a certified native 
 // Midgame, after the opening window. A wall breaker can reach R&D.
 // The same code gate could either secure R&D or shelter an agenda.
 type MidgameSetup = {
+  corrosion?: boolean;
   multiAccess?: boolean;
   runnerCredits?: number;
   cash?: number;
@@ -1722,6 +1723,7 @@ type MidgameSetup = {
 };
 
 function meisterEMidgame({
+  corrosion = true,
   multiAccess = true,
   runnerCredits = 7,
   cash = 13,
@@ -1756,9 +1758,9 @@ function meisterEMidgame({
     .withRezzedCorpIceOnServer("rd", installedRd);
   if (remote) board.withCorpIceOnServer("r1", 449);
   if (multiAccess) installRunnerHardwareForTest(state, 351);
-  board.withRunnerProgramInstalled(141);
+  if (corrosion) board.withRunnerProgramInstalled(141);
   if (breaker) board.withRunnerProgramInstalled(226);
-  state.runner.memoryUsed = breaker ? 2 : 1;
+  state.runner.memoryUsed = Number(corrosion) + Number(breaker);
   for (const id of cards) board.withCorpCardInHq(id);
   if (multiple) board.withCorpCardInHq(432);
   expect(validateGameState(state).ok).toBe(true);
@@ -2427,6 +2429,182 @@ it("G compares a contested agenda to real holding alternatives, never to its rem
     reason: "no_hold",
     allowed: false,
   });
+});
+
+// H isolates the last click. There is a Data Wall in r1, with no
+// installed wall breaker unless the test explicitly supplies one.
+function finalChoice(cards: number[], cash = 13, corrosion = false) {
+  return developmentPosition({ cards, cash, clicks: 1, corrosion });
+}
+
+it.each([
+  { cards: [424, 405, 493, 582, 567], chosen: 424, markers: 5, points: [2, 3] },
+  { cards: [424, 405], chosen: 424, markers: 5, points: [2, 3] },
+  { cards: [424, 432, 493, 582, 567], chosen: 432, markers: 4, points: [3, 4] },
+])(
+  "H prices each last-click agenda and follows the selected copy through two Runner passes %j",
+  ({ cards, chosen, markers, points }) => {
+    const opening = finalChoice(cards);
+    const inverse = diagnose(opening, "Maestro", corp, true, false, true);
+    releaseAiMatchRuntime(opening.matchId);
+    try {
+      const first = diagnose(opening, "Maestro", corp, true, true);
+      const c = first.summary.probe.search!.strategicChoice!;
+      expect(
+        inverse.summary.probe.search!.strategicChoice!.competition,
+      ).toEqual(c.competition);
+      expect(hashState(first.state)).toBe(hashState(inverse.state));
+      expect(c.competition).toMatchObject({
+        reason: "change",
+        comparisonScope: "completed_search",
+      });
+      const { rows } = validateCompetitionPriceReceipt(c);
+      const projects = rows!.filter((r) => !!r.schedule);
+      expect(projects.map((r) => r.schedule!.points).sort()).toEqual(points);
+      for (const row of projects) {
+        const other = projects.find((r) => r !== row)!;
+        expect(row).toMatchObject({
+          protected: true,
+          hold: { counted: false, points: other.schedule!.points },
+          schedule: {
+            kind: "second",
+            jointRez: 6,
+            free: 7,
+            access: 0,
+            afterSaving: { access: 0 },
+          },
+          attack: { maximum: 0, terminal: false },
+        });
+        const move = first.summary.legal.find(
+          (a) => a.id === c.bindings[row.index]!.action,
+        )!;
+        expect(move).toMatchObject({ type: "install_card", target: "r1" });
+        expect(
+          planningCardFactsByDefinitionId(move.definition!)?.agendaPoints,
+        ).toBe(row.schedule!.points);
+        expect(
+          planningCardFactsByDefinitionId(move.definition!)
+            ?.advancementRequirement,
+        ).toBe(row.schedule!.advance);
+      }
+      const selected = projects.find((r) => r.index === c.selected)!;
+      expect(selected.total).toBeGreaterThan(
+        Math.max(...rows!.filter((r) => r !== selected).map((r) => r.total)),
+      );
+      const copy = opening.corp.hq.find(
+        (id) => opening.cardInstances[id]!.definitionId === chosen,
+      )!;
+      let state = first.state;
+      expect(state.corp.servers.find((s) => s.id === "r1")!.root).toContain(
+        copy,
+      );
+      expect(state.corp.clicks).toBe(0);
+      for (const count of [3, markers - 3]) {
+        for (const [side, type] of [
+          ["corp", "end_turn"],
+          ["runner", "end_turn"],
+          ["corp", "mandatory_draw"],
+        ] as const) {
+          state = play(
+            state,
+            getLegalActions(state, side).find((a) => a.type === type)!,
+          );
+        }
+        for (let i = 0; i < count; i++) {
+          const step = diagnose(state, "Maestro", corp, true, true);
+          expect(
+            step.summary.legal.find((a) => a.id === step.summary.choice),
+          ).toMatchObject({ type: "advance_card", source: copy });
+          state = step.state;
+        }
+      }
+      expect(state.cardInstances[copy]!.advancementCounters).toBe(markers);
+      const score = diagnose(state, "Maestro", corp, true, true);
+      expect(
+        score.summary.legal.find((a) => a.id === score.summary.choice),
+      ).toMatchObject({ type: "score_agenda", source: copy });
+      expect(score.state.corp.scoreArea).toContain(copy);
+      expect(score.state.corp.credits).toBe(opening.corp.credits - markers);
+      verifyReplay(opening, score.state);
+    } finally {
+      releaseAiMatchRuntime(opening.matchId);
+    }
+  },
+);
+
+it("H keeps both last-click schedules when only one agenda fits the joint reserve", () => {
+  const opening = finalChoice([424, 432, 493, 582, 567], 9);
+  const { summary } = diagnose(opening, "Maestro");
+  const c = summary.probe.search!.strategicChoice!;
+  const { rows } = validateCompetitionPriceReceipt(c);
+  const rejected = rows!.find((r) => r.schedule?.points === 3)!;
+  // This line keeps the four-point agenda. Its better HQ credit must
+  // neither erase nor fund the actual five-counter project.
+  expect(rejected).toMatchObject({
+    protected: false,
+    schedule: {
+      kind: "none",
+      reason: "outside_horizon",
+      shortfall: 1,
+      advance: 5,
+      free: 3,
+      funding: 2,
+      jointRez: 6,
+    },
+    hold: { points: 4, counted: true },
+  });
+  expect(rejected.development).toBeUndefined();
+  expect(rejected.contested).toBeUndefined();
+  expect(rows!.find((r) => r.index === c.selected)).toMatchObject({
+    protected: true,
+    schedule: {
+      kind: "second",
+      points: 4,
+      advance: 4,
+      free: 3,
+      funding: 1,
+      jointRez: 6,
+    },
+    hold: { points: 3, counted: false },
+  });
+  expect(summary.legal.find((a) => a.id === summary.choice)).toMatchObject({
+    definition: 432,
+    target: "r1",
+  });
+});
+
+it("H never borrows a different agenda's reserve or a defense disproved by Corrosion", () => {
+  const cards = [424, 405, 493, 582, 567];
+  const tight = diagnose(finalChoice(cards, 6), "Maestro");
+  const c = tight.summary.probe.search!.strategicChoice!;
+  const { rows } = validateCompetitionPriceReceipt(c);
+  const installs = rows!.filter((r) => r.schedule);
+  expect(installs).toHaveLength(2);
+  for (const row of installs)
+    expect(row).toMatchObject({
+      protected: false,
+      contested: { funded: false },
+      schedule: { kind: "none", free: 0 },
+    });
+  expect(
+    tight.summary.legal.find((a) => a.id === tight.summary.choice),
+  ).toMatchObject({ type: "play_operation", definition: 493 });
+  const exposed = diagnose(finalChoice(cards, 13, true), "Maestro");
+  const r = exposed.summary.probe.search!.strategicChoice!;
+  expect(
+    exposed.summary.legal.filter(
+      (a) =>
+        a.target === "r1" && (a.definition === 405 || a.definition === 424),
+    ),
+  ).toHaveLength(2);
+  expect(r.bindings.some((b) => b.site === "r1")).toBe(false);
+  expect(
+    validateCompetitionPriceReceipt(r).rows!.some((row) => row.schedule),
+  ).toBe(false);
+  const legacy = diagnose(finalChoice(cards), "Maestro", corp, false);
+  expect(
+    legacy.summary.probe.search!.strategicChoice!.competition,
+  ).toMatchObject({ reason: "different_projects", rows: null });
 });
 
 it("F prices the exposed route without requiring a switch, even with two agendas", () => {
