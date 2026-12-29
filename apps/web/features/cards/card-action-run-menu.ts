@@ -11,22 +11,20 @@ import {
   type AmountGroup,
 } from "../../app/action-board/amount-actions";
 
+type MenuBranch = "run" | "install" | "icePosition";
+
 export type CardActionMenuEntry =
   | AmountGroup
   | { kind: "action"; action: LegalAction }
-  | { kind: "run" | "install"; key: string; actions: LegalAction[] };
+  | { kind: MenuBranch; key: string; actions: LegalAction[] };
 
-/** Keep every concrete action intact. Group amounts, payments and run targets independently. */
+/** Keep every concrete action intact when grouping choices in the card menu. */
 export function cardActionMenuEntries(
   actions: LegalAction[],
 ): CardActionMenuEntry[] {
   const entries: CardActionMenuEntry[] = [];
   const groups = new Map<string, LegalAction[]>();
-  const addToGroup = (
-    kind: "run" | "install",
-    key: string,
-    action: LegalAction,
-  ) => {
+  const addToGroup = (kind: MenuBranch, key: string, action: LegalAction) => {
     const existing = groups.get(key);
     if (existing) existing.push(action);
     else {
@@ -41,6 +39,25 @@ export function cardActionMenuEntries(
       continue;
     }
     const { action } = entry;
+    if (
+      action.side === "corp" &&
+      action.type === "install_card" &&
+      action.payload?.placement === "ice" &&
+      typeof action.payload.iceInstallIndex === "number"
+    ) {
+      // Run projections can differ by insertion point within the same fort.
+      const key = JSON.stringify([
+        "icePosition",
+        action.source,
+        action.timingPoint,
+        action.expiresAtStateVersion,
+        action.payload.cardId,
+        action.payload.serverId,
+        action.costs,
+      ]);
+      addToGroup("icePosition", key, action);
+      continue;
+    }
     if (hasInstallPayment(action)) {
       const key = JSON.stringify([
         "install",
@@ -86,7 +103,8 @@ export function cardActionMenuEntries(
     addToGroup("run", key, action);
   }
   return entries.map((entry) =>
-    entry.kind === "install" && entry.actions.length === 1
+    (entry.kind === "install" || entry.kind === "icePosition") &&
+    entry.actions.length === 1
       ? { kind: "action", action: entry.actions[0]! }
       : entry,
   );

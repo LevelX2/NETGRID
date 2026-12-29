@@ -1,10 +1,11 @@
-import { markupText } from "../test-utils/markup";
+import { markupAttributes, markupText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView, buildMatchPlayerOffer } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createTranslator } from "use-intl/core";
 import { IntlProvider } from "use-intl/react";
 import { expect, it } from "vitest";
+import { addRezzedCorpIceForTest } from "../../../packages/engine/src/test-fixtures/index-test-helpers";
 import {
   encounter,
   withRewardParameters,
@@ -19,6 +20,7 @@ import {
 } from "../../../tests/maintenance-window/spot-check/fixture";
 import { createRef } from "react";
 import { CardActionsPopover } from "../features/cards/CardActionsPopover";
+import { cardActionMenuEntries } from "../features/cards/card-action-run-menu";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import { actionPresentationText } from "../i18n/action-presentation";
 import {
@@ -51,16 +53,52 @@ it.each(["de", "en", "fr"] as const)(
         throw e;
       },
     }) as unknown as ChronicleTranslate;
-    const f = installFixture(),
-      native = getPlayerView(f.state, "corp");
+    const f = installFixture();
+    addRezzedCorpIceForTest(f.state, 98, "rd", "spot-rd-one");
+    addRezzedCorpIceForTest(f.state, 98, "rd", "spot-rd-two");
+    const native = getPlayerView(f.state, "corp");
     for (const view of [native, buildMatchPlayerOffer(native)]) {
-      const actions = view.legalActions.filter(
-        (a) =>
-          a.type === "install_card" &&
-          a.source === f.source &&
-          a.payload?.serverId === "hq",
+      const installs = view.legalActions.filter(
+        (a) => a.type === "install_card" && a.source === f.source,
       );
+      const actions = installs.filter((a) => a.payload?.serverId === "hq");
       expect(actions).toHaveLength(3);
+      const entries = cardActionMenuEntries(installs);
+      for (const server of ["hq", "rd"]) {
+        const group = entries.find(
+          (entry) =>
+            entry.kind === "icePosition" &&
+            entry.actions[0]?.payload?.serverId === server,
+        );
+        if (group?.kind !== "icePosition") throw Error("missing position menu");
+        expect(group.actions).toHaveLength(3);
+        group.actions.forEach((action, index) => {
+          expect(action).toBe(
+            installs.find(
+              (a) =>
+                a.payload?.serverId === server &&
+                a.payload.iceInstallIndex === index,
+            ),
+          );
+          expect(
+            boardCardActionLabel(
+              view,
+              action,
+              presentations,
+              locale,
+              "icePosition",
+            ),
+          ).toBe(`Position ${index + 1}`);
+        });
+      }
+      for (const server of ["archives", "new_remote"]) {
+        const single = installs.find((a) => a.payload?.serverId === server);
+        expect(
+          entries.some(
+            (entry) => entry.kind === "action" && entry.action === single,
+          ),
+        ).toBe(true);
+      }
       const menu = renderToStaticMarkup(
         <IntlProvider
           locale={locale}
@@ -68,23 +106,42 @@ it.each(["de", "en", "fr"] as const)(
           timeZone="UTC"
         >
           <CardActionsPopover
-            actions={actions}
+            actions={installs}
             anchorRef={createRef<HTMLButtonElement>()}
             disabled={false}
-            actionLabelForAction={(a) =>
-              boardCardActionLabel(view, a, presentations, locale)
+            actionLabelForAction={(a, part) =>
+              boardCardActionLabel(view, a, presentations, locale, part)
             }
             onAction={() => {}}
           />
         </IntlProvider>,
       );
+      expect(markupAttributes(menu, "button", "aria-haspopup")).toEqual([
+        "menu",
+        "menu",
+      ]);
+      expect(markupAttributes(menu, "button", "aria-label")).toEqual([
+        { de: "Vor HQ", en: "Protect HQ", fr: "Devant QG" }[locale],
+        { de: "Vor F&E", en: "Protect R&D", fr: "Devant R&D" }[locale],
+        { de: "Vor Archiv", en: "Protect Archives", fr: "Devant Archives" }[
+          locale
+        ],
+        {
+          de: "Neues Remote erstellen",
+          en: "Create new remote",
+          fr: "Créer un serveur distant",
+        }[locale],
+      ]);
       for (const action of actions) {
         const expected = actionPresentationText(
           locale,
           "actionInstallProtectServerPosition",
-          { server: locale === "fr" ? "QG" : "HQ", position: Number(action.payload?.iceInstallIndex) + 1 },
+          {
+            server: locale === "fr" ? "QG" : "HQ",
+            position: Number(action.payload?.iceInstallIndex) + 1,
+          },
         );
-        expect(menu).toContain(expected);
+        expect(menu).not.toContain(expected);
         for (const label of [
           actionButtonLabel(action, presentations, locale),
           contextualCardActionLabel(action, presentations, locale),
