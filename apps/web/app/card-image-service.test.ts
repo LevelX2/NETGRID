@@ -1,6 +1,10 @@
+import { createRuntimeCardsById } from "@netgrid/catalog";
 import { describe, expect, it } from "vitest";
 import {
   localizedDeCardTitle,
+  LOCAL_CARD_IMAGE_VERSION,
+  GENERATED_CARD_IMAGE_PREVIEW_VERSION,
+  LOCALIZED_DE_CARD_IMAGE_VERSION,
   fullCardImageAsset,
   fullCardImageBinding,
   isGeneratedCardImageId,
@@ -25,6 +29,23 @@ import { readFileSync } from "node:fs";
 const fixedDeHash = (cardId: number) =>
   localizedDeCardSkinData.cards.find((card) => card.cardId === cardId)!.rendered
     .fullSha256;
+// A protected image URL is bound to the card, language, content and source.
+// Serialization/ordering of independent query parameters is not a contract.
+function assertImageUrl(url: string | undefined, id: number, version: string, skin?: "de" | "fr") {
+  expect(url).toBeDefined();
+  const parsed = new URL(url!, "http://netgrid.local");
+  expect(parsed.origin).toBe("http://netgrid.local");
+  expect(parsed.pathname).toBe(`/api/card-images/${id}`);
+  expect(parsed.searchParams.get("v")).toBe(version);
+  expect(parsed.searchParams.get("skin")).toBe(skin ?? null);
+  expect(parsed.searchParams.get("source")).toBe("netgrid");
+}
+
+const oldSets = ["originalset-v1", "proteus", "classic"];
+const oldCorpTypes = ["ice", "asset", "agenda", "operation", "upgrade"];
+const historicalCorpSkins = () => localizedDeCardSkinData.cards.filter(
+  (card) => oldSets.includes(card.sourceSetId) && oldCorpTypes.includes(card.type),
+);
 
 describe("card image client service", () => {
   it("keeps source preference in the image URL and English default", () => {
@@ -35,7 +56,11 @@ describe("card image client service", () => {
     );
     expect(normal.searchParams.get("source")).toBe("netgrid");
     expect(personal.searchParams.get("source")).toBe("personal");
+    expect(normal.pathname).toBe("/api/card-images/650");
     expect(personal.pathname).toBe(normal.pathname);
+    expect(normal.searchParams.has("skin")).toBe(false);
+    expect(personal.searchParams.has("skin")).toBe(false);
+    expect(normal.searchParams.get("v")).toBe(fullCardImageAsset(650, "en")!.sha256);
     expect(personal.searchParams.get("v")).toBe(normal.searchParams.get("v"));
   });
   it("refuses a full face whose path no longer binds its printing, language and hash", () => {
@@ -49,6 +74,7 @@ describe("card image client service", () => {
         "../outside.webp",
         "C:/outside.webp",
         original.replace("-en-", "-de-"),
+        original.replace(card.printingId, "another_printing"),
         original.replace(card.en.sha256.slice(0, 16), "0".repeat(16)),
       ]) {
         card.en.file = file;
@@ -66,13 +92,9 @@ describe("card image client service", () => {
     ]) {
       expect(isGeneratedCardImageId(card.cardId)).toBe(true);
       expect(hasGeneratedCardArt(card.cardId)).toBe(false);
-      expect(localCardImageUrl(card.cardId)).toBe(
-        `/api/card-images/${card.cardId}?v=${card.en.sha256}&source=netgrid`,
-      );
-      expect(localCardImageUrl(card.cardId, { language: "de" })).toBe(
-        `/api/card-images/${card.cardId}?skin=de&v=${card.de.sha256}&source=netgrid`,
-      );
-      expect(fullCardImageBinding(card.cardId, "de")).toEqual({
+      assertImageUrl(localCardImageUrl(card.cardId), card.cardId, card.en.sha256);
+      assertImageUrl(localCardImageUrl(card.cardId, { language: "de" }), card.cardId, card.de.sha256, "de");
+      expect(fullCardImageBinding(card.cardId, "de")).toMatchObject({
         printingId: card.printingId,
         ...card.de,
       });
@@ -84,18 +106,9 @@ describe("card image client service", () => {
   it("keeps generated and local O:NR image URLs versioned", () => {
     const testFace = testCardImageAsset(588)!;
     expect(testFace.sha256).toMatch(/^[a-f0-9]{64}$/);
-    expect(localCardImageUrl(588)).toBe(
-      `/api/card-images/588?v=${testFace.sha256}&source=netgrid`,
-    );
-    expect(localCardImageUrl(2)).toBe(
-      "/api/card-images/2?v=2026-12-06-lossless-webp-assets-4&source=netgrid",
-    );
-    expect(localCardImageUrl(129)).toBe(
-      `/api/card-images/129?v=${fullCardImageAsset(129, "en")!.sha256}&source=netgrid`,
-    );
-    expect(localCardImageUrl(5)).toBe(
-      `/api/card-images/5?v=${fullCardImageAsset(5, "en")!.sha256}&source=netgrid`,
-    );
+    assertImageUrl(localCardImageUrl(588), 588, testFace.sha256);
+    assertImageUrl(localCardImageUrl(2), 2, LOCAL_CARD_IMAGE_VERSION);
+    for (const id of [129, 5]) assertImageUrl(localCardImageUrl(id), id, fullCardImageAsset(id, "en")!.sha256);
   });
 
   it("uses each fixed-path system identity hash as its URL version", () => {
@@ -133,11 +146,11 @@ describe("card image client service", () => {
         file: `generated-maintenance-window/${card.printingId}-fr-${sha256.slice(0, 16)}.webp`,
         sha256,
       };
-      expect(localCardImageUrl(card.cardId, { language: "fr" })).toBe(
-        `/api/card-images/${card.cardId}?skin=fr&v=${sha256}&source=netgrid`,
-      );
+      assertImageUrl(localCardImageUrl(card.cardId, { language: "fr" }), card.cardId, sha256, "fr");
       expect(fullCardImageAsset(card.cardId, "fr")).toMatchObject({
-        ...card.fr,
+        printingId: card.printingId,
+        file: card.fr.file,
+        sha256: card.fr.sha256,
       });
     } finally {
       if (original) card.fr = original;
@@ -146,14 +159,8 @@ describe("card image client service", () => {
   });
 
   it("prefers registered German display-only card skins when requested", () => {
-    expect(
-      localCardImageUrl(400, {
-        language: "de",
-      }),
-    ).toBe(`/api/card-images/400?skin=de&v=${fixedDeHash(400)}&source=netgrid`);
-    expect(localCardImageUrl(2, { language: "de" })).toBe(
-      "/api/card-images/2?v=2026-12-06-lossless-webp-assets-4&source=netgrid",
-    );
+    assertImageUrl(localCardImageUrl(400, { language: "de" }), 400, fixedDeHash(400), "de");
+    assertImageUrl(localCardImageUrl(2, { language: "de" }), 2, LOCAL_CARD_IMAGE_VERSION);
   });
 
   it.each([
@@ -186,9 +193,7 @@ describe("card image client service", () => {
   ] as const)(
     "serves the authored German upgrade %s with its own title",
     (id, title) => {
-      expect(localCardImageUrl(id, { language: "de" })).toBe(
-        `/api/card-images/${id}?skin=de&v=${fixedDeHash(id)}&source=netgrid`,
-      );
+      assertImageUrl(localCardImageUrl(id, { language: "de" }), id, fixedDeHash(id), "de");
       expect(localizedDeCardTitle(id)).toBe(title);
       expect(hasGeneratedCardArt(id)).toBe(false);
     },
@@ -208,29 +213,24 @@ describe("card image client service", () => {
   ] as const)(
     "serves the first German original ICE %s with its own title",
     (id, title) => {
-      expect(localCardImageUrl(id, { language: "de" })).toBe(
-        `/api/card-images/${id}?skin=de&v=${fixedDeHash(id)}&source=netgrid`,
-      );
+      assertImageUrl(localCardImageUrl(id, { language: "de" }), id, fixedDeHash(id), "de");
       expect(localizedDeCardTitle(id)).toBe(title);
-      expect(localCardImageUrl(id, { language: "en" })).toBe(
-        `/api/card-images/${id}?v=${fullCardImageAsset(id, "en")!.sha256}&source=netgrid`,
-      );
+      assertImageUrl(localCardImageUrl(id, { language: "en" }), id, fullCardImageAsset(id, "en")!.sha256);
     },
   );
 
   it("serves all 291 corporation faces in German, including the final expansion agendas and upgrades", () => {
-    expect(localizedDeCardSkinData.cards).toHaveLength(291);
-    expect(
-      localizedDeCardSkinData.cards.filter(
-        (card) =>
-          card.sourceSetId !== "originalset-v1" &&
-          ["agenda", "upgrade"].includes(card.type),
-      ),
-    ).toHaveLength(32);
-    for (const card of localizedDeCardSkinData.cards) {
-      expect(localCardImageUrl(card.cardId, { language: "de" })).toBe(
-        `/api/card-images/${card.cardId}?skin=de&v=${fixedDeHash(card.cardId)}&source=netgrid`,
-      );
+    const historical = historicalCorpSkins();
+    const expected = Object.values(createRuntimeCardsById()).filter(
+      (card) => oldSets.includes(card.setId) && oldCorpTypes.includes(card.type),
+    );
+    expect(historical).toHaveLength(291);
+    expect(historical.map((card) => card.cardId).sort((a,b)=>a-b)).toEqual(
+      expected.map((card)=>card.catalogCardId).sort((a,b)=>a-b),
+    );
+    expect(historical.filter((card) => card.sourceSetId !== "originalset-v1" && ["agenda", "upgrade"].includes(card.type))).toHaveLength(32);
+    for (const card of historical) {
+      assertImageUrl(localCardImageUrl(card.cardId, { language: "de" }), card.cardId, fixedDeHash(card.cardId), "de");
       expect(localizedDeCardTitle(card.cardId)).toBe(card.localizedTitle);
     }
   });
@@ -242,38 +242,40 @@ describe("card image client service", () => {
   });
 
   it("serves every German original, Proteus and Classic ICE with its authored title", () => {
-    const ice = localizedDeCardSkinData.cards.filter(
+    const ice = historicalCorpSkins().filter(
       (card) => card.type === "ice",
     );
     expect(ice).toHaveLength(106);
     for (const card of ice) {
-      expect(localCardImageUrl(card.cardId, { language: "de" })).toBe(
-        `/api/card-images/${card.cardId}?skin=de&v=${fixedDeHash(card.cardId)}&source=netgrid`,
-      );
+      assertImageUrl(localCardImageUrl(card.cardId, { language: "de" }), card.cardId, fixedDeHash(card.cardId), "de");
       expect(localizedDeCardTitle(card.cardId)).toBe(card.localizedTitle);
     }
   });
 
   it("serves all 56 German Nodes across three sets with authored titles and asset identities", () => {
-    const nodes = localizedDeCardSkinData.cards.filter(
+    const nodes = historicalCorpSkins().filter(
       (card) => card.type === "asset",
     );
     expect(nodes).toHaveLength(56);
-    expect(nodes.slice(0, 10).map((card) => card.cardId)).toEqual([
-      520, 521, 522, 523, 524, 525, 526, 527, 528, 529,
-    ]);
+    const expected = Object.values(createRuntimeCardsById()).filter(
+      (card) => oldSets.includes(card.setId) && card.type === "asset",
+    );
+    expect(nodes.map((card) => card.cardId).sort((a,b)=>a-b)).toEqual(
+      expected.map((card)=>card.catalogCardId).sort((a,b)=>a-b),
+    );
     for (const card of nodes) {
-      expect(localCardImageUrl(card.cardId, { language: "de" })).toBe(
-        `/api/card-images/${card.cardId}?skin=de&v=${fixedDeHash(card.cardId)}&source=netgrid`,
-      );
+      assertImageUrl(localCardImageUrl(card.cardId, { language: "de" }), card.cardId, fixedDeHash(card.cardId), "de");
       expect(localizedDeCardTitle(card.cardId)).toBe(card.localizedTitle);
     }
   });
 
   it("adds runtime variants only to the protected local image route", () => {
-    expect(
-      withCardImageVariant("/api/card-images/588?v=current", "thumb"),
-    ).toBe("/api/card-images/588?v=current&variant=thumb&previewVersion=1");
+    const variantUrl = new URL(withCardImageVariant("/api/card-images/588?v=current&source=personal", "thumb")!, "http://netgrid.local");
+    expect(variantUrl.pathname).toBe("/api/card-images/588");
+    expect(variantUrl.searchParams.get("v")).toBe("current");
+    expect(variantUrl.searchParams.get("source")).toBe("personal");
+    expect(variantUrl.searchParams.get("variant")).toBe("thumb");
+    expect(variantUrl.searchParams.get("previewVersion")).toBe(String(GENERATED_CARD_IMAGE_PREVIEW_VERSION));
     expect(
       withCardImageVariant("https://example.invalid/card.webp", "full"),
     ).toBe("https://example.invalid/card.webp");
@@ -281,18 +283,16 @@ describe("card image client service", () => {
   });
 
   it("serves all 38 German Operations with their own authored titles", () => {
-    const operations = localizedDeCardSkinData.cards.filter(
+    const operations = historicalCorpSkins().filter(
       (card) => card.type === "operation",
     );
-    expect(operations.map((card) => card.cardId)).toEqual([
+    expect(operations.map((card) => card.cardId).sort((a,b)=>a-b)).toEqual([
       493, 494, 495, 496, 497, 498, 499, 500, 501, 502, 503, 504, 505, 506, 507,
       508, 509, 510, 511, 512, 513, 514, 515, 516, 517, 518, 519, 104, 105, 106,
       107, 108, 109, 110, 111, 20, 21, 22,
-    ]);
+    ].sort((a,b)=>a-b));
     for (const card of operations) {
-      expect(localCardImageUrl(card.cardId, { language: "de" })).toBe(
-        `/api/card-images/${card.cardId}?skin=de&v=${fixedDeHash(card.cardId)}&source=netgrid`,
-      );
+      assertImageUrl(localCardImageUrl(card.cardId, { language: "de" }), card.cardId, fixedDeHash(card.cardId), "de");
       expect(localizedDeCardTitle(card.cardId)).toBe(card.localizedTitle);
     }
   });

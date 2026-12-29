@@ -406,15 +406,19 @@ test("the browser index includes every edition and title without production evid
   const index = JSON.parse(
     await readFile(path.join(f.root, browserOutput), "utf8"),
   );
-  const projected = index.fullCardImageCollections[1].data.cards[0];
-  assert.deepEqual(projected, {
-    cardId: 2,
-    printingId: "pending",
-    title: { de: "Karte", en: "Card", fr: "Carte" },
-    en: { file: data.cards[0].en.file, sha256: data.cards[0].en.sha256 },
-    de: data.cards[0].de,
-    fr: { file: data.cards[0].fr.file, sha256: data.cards[0].fr.sha256 },
-  });
+  const projected = index.fullCardImageCollections
+    .filter((collection) => collection.assetDirectory === data.assetDirectory)
+    .flatMap((collection) => collection.data.cards);
+  assert.deepEqual(projected, [
+    {
+      cardId: 2,
+      printingId: "pending",
+      title: { de: "Karte", en: "Card", fr: "Carte" },
+      en: { file: data.cards[0].en.file, sha256: data.cards[0].en.sha256 },
+      de: data.cards[0].de,
+      fr: { file: data.cards[0].fr.file, sha256: data.cards[0].fr.sha256 },
+    },
+  ]);
   assert.deepEqual(index.localizedDeCardSkinData.cards, [
     {
       cardId: 3,

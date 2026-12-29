@@ -1,4 +1,4 @@
-import { markupText } from "../../test-utils/markup";
+import { spacedMarkupText } from "../../test-utils/markup";
 import type { ApiPlayerClockSnapshot, Side } from "@netgrid/shared";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
@@ -21,7 +21,7 @@ const timed: ApiPlayerClockSnapshot = {
 };
 
 function details(snapshot: ApiPlayerClockSnapshot, side: Side, nowMs: number) {
-  return markupText(renderToStaticMarkup(
+  return spacedMarkupText(renderToStaticMarkup(
     <IntlProvider locale="de" messages={de} timeZone="UTC">
       <ClockDetails snapshot={snapshot} side={side} nowMs={nowMs} />
     </IntlProvider>,
@@ -30,22 +30,28 @@ function details(snapshot: ApiPlayerClockSnapshot, side: Side, nowMs: number) {
 
 test("distinguishes match duration, current decision and the selected side's time", () => {
   const active = details(timed, "runner", 300_000);
-  expect(active).toContain("Matchdauer04:59Runner entscheidet00:03");
-  expect(active).toContain("Zeitkonto10:00Verbraucht0:58Restzeit9:02");
-  expect(active).toContain("Restliche Kulanz0:07Bis zum Zeitablauf9:09");
+  expect(active).toContain("Matchdauer 04:59");
+  expect(active).toContain("Runner entscheidet 00:03");
+  expect(active).toContain("Zeitkonto 10:00");
+  expect(active).toContain("Verbraucht 0:58");
+  expect(active).toContain("Restzeit 9:02");
+  expect(active).toContain("Restliche Kulanz 0:07");
+  expect(active).toContain("Bis zum Zeitablauf 9:09");
   const other = details(timed, "corp", 300_000);
-  expect(other).toContain("Runner entscheidet00:03");
-  expect(other).toContain("Verbraucht0:23Restzeit9:37");
+  expect(other).toContain("Runner entscheidet 00:03");
+  expect(other).toContain("Verbraucht 0:23");
+  expect(other).toContain("Restzeit 9:37");
   expect(other).not.toContain("Kulanz");
 });
 
 test("uses the live budget after grace and freezes a paused decision", () => {
-  expect(details(timed, "runner", 317_000)).toContain(
-    "Verbraucht1:08Restzeit8:52",
-  );
+  const live = details(timed, "runner", 317_000);
+  expect(live).toContain("Verbraucht 1:08");
+  expect(live).toContain("Restzeit 8:52");
   const paused = details({ ...timed, paused: true }, "runner", 317_000);
-  expect(paused).toContain("Matchdauer05:16Runner entscheidet00:02");
-  expect(paused).toContain("Restzeit9:02");
+  expect(paused).toContain("Matchdauer 05:16");
+  expect(paused).toContain("Runner entscheidet 00:02");
+  expect(paused).toContain("Restzeit 9:02");
   expect(paused).toContain("Spieleruhr pausiert");
 });
 
@@ -63,5 +69,8 @@ test("unlimited clocks do not show a deadline and match duration stops at the re
     "corp",
     406_000,
   );
-  expect(finished).toBe("Matchdauer04:57KorpVerbraucht1:10");
+  expect(finished).toContain("Matchdauer 04:57");
+  expect(finished).toContain("Korp");
+  expect(finished).toContain("Verbraucht 1:10");
+  expect(finished).not.toMatch(/Restzeit|Zeitkonto|Kulanz|Zeitablauf|entscheidet/);
 });

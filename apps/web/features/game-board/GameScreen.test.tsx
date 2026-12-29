@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import de from "../../messages/de.json";
 import { it, expect } from "vitest";
+import { markupElementTexts, markupAttributes, markupText } from "../../test-utils/markup";
 import { GameScreen } from "./GameScreen";
 import { PlayerWindowControls } from "../actions/ActionControls";
 function render(props: Partial<ComponentProps<typeof GameScreen>>) {
@@ -51,9 +52,9 @@ it("keeps actions, run controls and the log available in desktop mode", () => {
 });
 it("groups the inline run and actions in the dock without a tools row", () => {
   const html = render({ playerBars: true });
-  expect(html).toContain(
-    'class="panel actionDock">run-controlsdesktop-actions</div>',
-  );
+  expect(markupElementTexts(html, "div", {name: "class", value: "panel actionDock"})).toEqual([
+    "run-controlsdesktop-actions",
+  ]);
   expect(html).not.toContain("turnActionTools");
 });
 it.each(["docked", "floating"] as const)(
@@ -69,12 +70,14 @@ it.each(["docked", "floating"] as const)(
     const label = de.Actions.controls[mode === "floating" ? "dock" : "float"];
     const html = render({ desktopHand: controls(false) });
     expect(html).not.toContain("priorityHoldToggle");
-    expect(html.match(/actionPanelModeToggle/g)).toHaveLength(1);
-    expect(html).toContain(`aria-label="${label}"`);
-    expect(html).not.toContain(`>${label}<`);
-    expect(
-      render({ phoneBoard: true, phoneBar: controls(true) }),
-    ).not.toContain("actionPanelModeToggle");
+    const buttonLabels = markupAttributes(html, "button", "aria-label");
+    expect(buttonLabels.filter(value => value === label)).toHaveLength(1);
+    const opposite = de.Actions.controls[mode === "floating" ? "float" : "dock"];
+    expect(buttonLabels).not.toContain(opposite);
+    expect(markupText(html)).not.toContain(label);
+    const phoneLabels = markupAttributes(render({ phoneBoard: true, phoneBar: controls(true) }), "button", "aria-label");
+    expect(phoneLabels).not.toContain(label);
+    expect(phoneLabels).not.toContain(opposite);
   },
 );
 it("uses the phone bar without duplicating decisions or the log", () => {
@@ -99,5 +102,5 @@ it("uses the phone bar without duplicating decisions or the log", () => {
     "playing-field",
     "special-zones",
   ])
-    expect(html).toContain(item);
+    expect(markupText(html).split(item)).toHaveLength(2);
 });

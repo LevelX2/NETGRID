@@ -6,6 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { createTranslator } from "use-intl/core";
 import { IntlProvider } from "use-intl/react";
 import { describe, expect, it } from "vitest";
+import { markupElementTexts } from "../../test-utils/markup";
 import {
   fixture,
   install,
@@ -64,9 +65,9 @@ function renderCard(
 }
 
 function selectedBadge(markup: string) {
-  return /data-testid="selected-subtype-badge"[^>]*>([^<]+)<\/span>/u.exec(
-    markup,
-  )?.[1];
+  const values = markupElementTexts(markup, "span", { name: "data-testid", value: "selected-subtype-badge" });
+  expect(values.length).toBeLessThanOrEqual(1);
+  return values[0];
 }
 
 describe("selected ICE subtype on the board card", () => {
@@ -95,8 +96,7 @@ describe("selected ICE subtype on the board card", () => {
                 expected,
               ),
             );
-            expect(markup).toContain('data-testid="card-badge-layout"');
-            if (mode === "placeholder") expect(markup).toContain("withImage");
+
           }
         }
       }

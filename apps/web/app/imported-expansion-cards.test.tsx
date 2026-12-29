@@ -1,3 +1,5 @@
+import { parseFragment, type DefaultTreeAdapterTypes } from "parse5";
+import { markupText, markupAttributes } from "../test-utils/markup";
 import { expectDeckAndGameSetSymbols } from "../test-utils/printed-card-face";
 import { testCardTitle } from "../../../tests/fixtures/card-title";
 import type { ComponentProps } from "react";
@@ -63,7 +65,6 @@ const details = Object.fromEntries(
   }),
 ) as ComponentProps<typeof ChroniclePanel>["cardDetailsById"];
 
-
 const renamedGermanChronicleTitles: Partial<Record<number, string>> = {
   1119: "Elektrischer Stolperdraht",
   1126: "Legionär",
@@ -76,7 +77,8 @@ const renamedGermanChronicleTitles: Partial<Record<number, string>> = {
 };
 
 function expectedChronicleTitle(id: number, locale: keyof typeof messages) {
-  const approved = locale === "de" ? renamedGermanChronicleTitles[id] : undefined;
+  const approved =
+    locale === "de" ? renamedGermanChronicleTitles[id] : undefined;
   return approved ?? testCardTitle(id, locale);
 }
 
@@ -175,7 +177,7 @@ describe("imported expansion presentation", () => {
             selection={{
               "originalset-v1": true,
               "chrysalid-matrix": true,
-              "repeat-intrusion-patterns": true,
+              "repeat-intrusion-patterns": false,
             }}
             variant="compact"
             testIdPrefix="expansion"
@@ -183,10 +185,35 @@ describe("imported expansion presentation", () => {
           />
         </IntlProvider>,
       );
-      expect(html).toContain("Chrysalid Matrix");
-      expect(html).toContain("Repeat Intrusion Patterns");
-      expect(html).toContain("chrysalid-matrix");
-      expect(html).toContain("repeat-intrusion-patterns");
+      const inputs = (
+        nodes: DefaultTreeAdapterTypes.ChildNode[],
+      ): DefaultTreeAdapterTypes.Element[] =>
+        nodes.flatMap((node) =>
+          "tagName" in node
+            ? [
+                ...(node.tagName === "input" ? [node] : []),
+                ...inputs(node.childNodes),
+              ]
+            : [],
+        );
+      const controls = inputs(parseFragment(html).childNodes);
+      for (const [setId, name, checked] of [
+        ["chrysalid-matrix", "Chrysalid Matrix", true],
+        ["repeat-intrusion-patterns", "Repeat Intrusion Patterns", false],
+      ] as const) {
+        expect(markupText(html)).toContain(name);
+        const option = controls.find((node) =>
+          node.attrs.some(
+            ({ name, value }) =>
+              name === "data-testid" && value === `expansion-${setId}`,
+          ),
+        );
+        expect(option?.attrs.find((a) => a.name === "type")?.value).toBe(
+          "checkbox",
+        );
+        expect(option?.attrs.some((a) => a.name === "checked")).toBe(checked);
+        expect(option?.attrs.some((a) => a.name === "disabled")).toBe(false);
+      }
     },
   );
 
@@ -248,9 +275,7 @@ describe("imported expansion presentation", () => {
           expect(html).toContain(expectedChronicleTitle(1182, locale));
           expect(html).toContain(expectedChronicleTitle(1139, locale));
           if (targetDefinitionId === 226)
-            expect(html).toContain(
-              testCardTitle(226, locale),
-            );
+            expect(html).toContain(testCardTitle(226, locale));
         }
     },
   );
@@ -346,7 +371,11 @@ describe("imported expansion presentation", () => {
                 "Teamarbeit",
               ]
             : locale === "fr"
-              ? ["Centre de recherche à distance", "Réseau de Long Island City", "Travail d’équipe"]
+              ? [
+                  "Centre de recherche à distance",
+                  "Réseau de Long Island City",
+                  "Travail d’équipe",
+                ]
               : ["Remote Research Center", "Long Island City Grid", "Teamwork"];
         for (const title of titles) expect(html).toContain(title);
         expect(html).toContain('data-credit-amount="1"');
@@ -404,13 +433,17 @@ describe("imported expansion presentation", () => {
     ({ setId, entry, locale, edition }) => {
       const card = catalog[entry.cardId]!;
       expect(card).toMatchObject({ printingId: entry.printingId, setId });
-      expect(fullCardImageAsset(entry.cardId, locale)).toEqual({
+      expect(fullCardImageAsset(entry.cardId, locale)).toMatchObject({
         printingId: entry.printingId,
         file: edition.file,
         sha256: edition.sha256,
       });
       const html = renderToStaticMarkup(
-        <IntlProvider locale={locale} messages={messages[locale]} timeZone="UTC">
+        <IntlProvider
+          locale={locale}
+          messages={messages[locale]}
+          timeZone="UTC"
+        >
           <CardImagePreferenceContext.Provider
             value={{
               cardLanguage: locale,
@@ -440,16 +473,22 @@ describe("imported expansion presentation", () => {
           </CardImagePreferenceContext.Provider>
         </IntlProvider>,
       );
-      const images = html.match(/<img\b[^>]*>/g) ?? [];
-      expect(images).toHaveLength(2);
-      for (const image of images) {
-        expect(image).toContain(`/api/card-images/${entry.cardId}?`);
-        expect(image).toContain(`v=${edition.sha256}`);
-        if (locale !== "en") expect(image).toContain(`skin=${locale}`);
+      const sources = markupAttributes(html, "img", "src").filter((src) =>
+        src.startsWith("/api/card-images/"),
+      );
+      expect(sources).toHaveLength(2);
+      for (const source of sources) {
+        const url = new URL(source, "http://netgrid.local");
+        expect(url.pathname).toBe(`/api/card-images/${entry.cardId}`);
+        expect(url.searchParams.get("v")).toBe(edition.sha256);
+        expect(url.searchParams.get("skin")).toBe(
+          locale === "en" ? null : locale,
+        );
       }
       expectDeckAndGameSetSymbols(html, setId);
-      expect(html).not.toContain('class="cardTitle"');
-      expect(html).not.toContain('class="cardRulesPreview"');
+      expect(markupText(html)).not.toContain(
+        "Already printed in the full face",
+      );
     },
   );
 });

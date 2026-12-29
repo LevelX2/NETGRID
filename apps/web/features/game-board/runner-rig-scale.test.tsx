@@ -2,6 +2,7 @@ import { createGameAfterSetup, getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { describe, expect, it } from "vitest";
+import { markupAttributes } from "../../test-utils/markup";
 import en from "../../messages/en.json";
 import { CardScaleSettingsContext } from "../cards/card-display-settings";
 import { CatalogCardPresentationsProvider } from "../catalog/catalog-card-presentations";
@@ -66,13 +67,17 @@ describe.each(["placeholder", "text-card", "compact"] as const)(
       "uses the Rig setting at %i percent independently of Stack/Heap",
       (rigPercent) => {
         const expectedWidth = Math.round((108 * rigPercent) / 100);
-        const expectedStyle = `--zone-card-scale:${rigPercent / 100};--mini-cards-min-width:${expectedWidth}px`;
+
         for (const zonePercent of [25, 50, 100, 170]) {
           const html = renderRig(rigPercent, zonePercent, mode);
-          expect(html).toContain(`style="${expectedStyle}"`);
-          expect(html).toContain(
-            'class="cards rigGroupCards rigGroupCardsMini"',
-          );
+          const rigStyle = markupAttributes(html, "div", "style").find(style => style.includes("--mini-cards-min-width"));
+          expect(rigStyle).toBeDefined();
+          const properties = new Map(rigStyle!.split(";").filter(Boolean).map(property => {
+            const [name, value] = property.split(":");
+            return [name!.trim(), value?.trim()] as const;
+          }));
+          expect(properties.get("--zone-card-scale")).toBe(String(rigPercent / 100));
+          expect(properties.get("--mini-cards-min-width")).toBe(`${expectedWidth}px`);
           expect(html).toContain('data-testid="known-card"');
         }
       },

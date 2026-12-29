@@ -101,7 +101,19 @@ async function fixture(t) {
 test("dry run measures replaced cards while retaining originals, live cards and unfinished renders", async (t) => {
   const f = await fixture(t);
   const result = await pruneCardImageDerivatives({ root: f.root });
-  assert.equal(result.images, 1);
+  const replacedBytes = Buffer.byteLength("replaced card");
+  assert.deepEqual(
+    [
+      result.images,
+      result.bytes,
+      result.removed.map(({ file, bytes }) => [file, bytes]),
+    ],
+    [
+      1,
+      replacedBytes,
+      [["data/local-assets/card-images/" + f.old, replacedBytes]],
+    ],
+  );
   assert.equal(result.write, false);
   assert.equal(
     (

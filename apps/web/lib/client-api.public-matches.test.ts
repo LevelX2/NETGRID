@@ -18,12 +18,13 @@ const match = (cardPool: PublicMatchEntry["cardPool"]): PublicMatchEntry => ({
   participantNames: { runner: "Runner-KI", corp: "Lui" },
 });
 
-function respond(payload: unknown, status = 200): void {
+function respond(payload: unknown, status = 200) {
   vi.stubEnv("NETGRID_SERVER_BASE_URL", "http://127.0.0.1:8787");
-  vi.stubGlobal(
-    "fetch",
-    vi.fn(async () => new Response(JSON.stringify(payload), { status })),
+  const fetch = vi.fn<typeof globalThis.fetch>(
+    async () => new Response(JSON.stringify(payload), { status }),
   );
+  vi.stubGlobal("fetch", fetch);
+  return fetch;
 }
 
 describe("public match response card pools", () => {
@@ -40,7 +41,7 @@ describe("public match response card pools", () => {
 
       const response = await fetchPublicMatches();
 
-      expect(response).toEqual({
+      expect(response).toMatchObject({
         error: { message: "public_matches_card_pool_invalid" },
       });
       expect(response).not.toHaveProperty("matches");
@@ -50,13 +51,61 @@ describe("public match response card pools", () => {
   it("preserves valid Wartungsfenster selections and their display names", async () => {
     const matches = [
       match("originalset"),
-      match("originalset_classic_maintenance-window_proteus"),
+      {
+        ...match("originalset_classic_maintenance-window_proteus"),
+        matchId: "match_maintenance",
+        participantNames: { runner: "Runner-2", corp: "Corp-2" },
+      },
     ];
-    respond({ matches });
-
-    const response = await fetchPublicMatches();
-
-    expect(response).toEqual({ matches });
+    const fetch = respond({ matches });
+    const response = await fetchPublicMatches("12919");
+    const [url, options] = fetch.mock.calls[0]!;
+    const parsed = new URL(String(url));
+    expect(parsed.pathname).toBe("/api/public/matches");
+    expect(parsed.searchParams.get("view")).toBe("versioned");
+    expect(parsed.searchParams.get("version")).toBe("12919");
+    expect(options).toMatchObject({
+      cache: "no-store",
+      credentials: "include",
+    });
+    expect(response.error).toBeUndefined();
+    expect(
+      response.matches?.map(
+        ({
+          matchId,
+          cardPool,
+          participantNames,
+          status,
+          matchMode,
+          matchFormat,
+        }) => ({
+          matchId,
+          cardPool,
+          participantNames,
+          status,
+          matchMode,
+          matchFormat,
+        }),
+      ),
+    ).toEqual(
+      matches.map(
+        ({
+          matchId,
+          cardPool,
+          participantNames,
+          status,
+          matchMode,
+          matchFormat,
+        }) => ({
+          matchId,
+          cardPool,
+          participantNames,
+          status,
+          matchMode,
+          matchFormat,
+        }),
+      ),
+    );
     expect(
       response.matches?.map((entry) =>
         matchCardPoolDisplayName(entry.cardPool, "de"),
@@ -76,16 +125,16 @@ describe("public match response card pools", () => {
     "rejects a response without a usable card pool list",
     async (payload) => {
       respond(payload);
-      await expect(fetchPublicMatches()).resolves.toEqual({
-        error: { message: "public_matches_card_pool_invalid" },
-      });
+      const response = await fetchPublicMatches();
+      expect(response.error?.message).toBe("public_matches_card_pool_invalid");
+      expect(response.matches).toBeUndefined();
     },
   );
 
   it("preserves the server error path without attempting to render matches", async () => {
     respond({ error: { message: "Serverfehler." } }, 500);
-    await expect(fetchPublicMatches()).resolves.toEqual({
-      error: { message: "Serverfehler." },
-    });
+    const response = await fetchPublicMatches();
+    expect(response.error?.message).toBe("Serverfehler.");
+    expect(response.matches).toBeUndefined();
   });
 });

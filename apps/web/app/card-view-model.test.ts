@@ -1,3 +1,4 @@
+import { markupAttributes } from "../test-utils/markup";
 import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -217,8 +218,16 @@ describe("card view model ICE strength badge", () => {
       "utf8",
     );
 
-    expect(cardSource).toContain('className="cardInstanceMarker"');
-    expect(cardSource).toContain('className="cardLifecycleMarker"');
+    const html = renderToStaticMarkup(createElement(IntlProvider, {
+      locale: "en", messages, timeZone: "UTC", children: createElement(CardView, {
+        card: { instanceId: "fixture-copy-2", known: true, title: "Fixture Program", type: "program", lifecycleMarkers: [{ kind: "temporary_return_to_grip", label: "Temporary", detail: "Returns to grip" }] },
+        displayMode: "text-card", instanceMarker: "#2",
+      }),
+    }));
+    const labels = markupAttributes(html, "span", "aria-label");
+    expect(labels).toContain("Fixture Program #2: marker for this installed card instance");
+    expect(labels).toContain("Temporary: Returns to grip");
+    expect(markupAttributes(html, "span", "data-tooltip")).toContain("Temporary: Returns to grip");
     expect(cardSource).toContain("tabIndex={0}");
     expect(cardSource).toContain(
       "data-tooltip={`${marker.label}: ${marker.detail}`}",

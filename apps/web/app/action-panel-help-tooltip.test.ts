@@ -12,7 +12,9 @@ describe("action panel help tooltip", () => {
       source.indexOf("function ActionPanelModeToggle"),
       source.indexOf("export function PriorityWindowHoldToggle"),
     );
-    expect(floatButtonSource).toContain('className="actionControlHelpTooltip"');
+    expect(floatButtonSource).toContain("onFocus=");
+    expect(floatButtonSource).toContain("onBlur=");
+    expect(floatButtonSource).toContain('event.key === "Escape"');
     expect(floatButtonSource).toContain('role="tooltip"');
     expect(floatButtonSource).toContain(
       't(floating ? "dockHelp" : "floatHelp")',

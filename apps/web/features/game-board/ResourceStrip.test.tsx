@@ -11,6 +11,7 @@ import {
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { describe, expect, it } from "vitest";
+import { markupElementTexts, markupAttributes, markupText } from "../../test-utils/markup";
 import {
   apply,
   applyChoice,
@@ -66,14 +67,12 @@ it.each([
         </BoardLayoutContext.Provider>
       </IntlProvider>,
     );
-    expect(html.match(/data-filled="\w+"/g)).toEqual(
-      Array.from({ length: target }, (_, i) => `data-filled="${i < points}"`),
+    expect(markupAttributes(html, "span", "data-filled")).toEqual(
+      Array.from({ length: target }, (_, i) => String(i < points)),
     );
-    expect(html).toContain(
-      `class="agendaProgress" aria-hidden="true">${points}<`,
-    );
+    expect(markupElementTexts(html, "span", {name: "class", value: "agendaProgress"})).toEqual([String(points)]);
     expect(html).toContain(`aria-label="${points} / ${target}`);
-    expect(html).not.toContain(`>${points} / ${target}<`);
+    expect(markupText(html)).not.toContain(`${points} / ${target}`);
     expect(html.match(/data-testid="agenda-points-stat"/g)).toHaveLength(1);
     expect(html.match(/data-resource="credits"/g)).toHaveLength(1);
     expect(html.match(/data-resource="agenda"/g)).toHaveLength(1);
@@ -95,7 +94,7 @@ it("keeps the numeric score outside player bars", () => {
       />
     </IntlProvider>,
   );
-  expect(html).toContain(">3 / 7<");
+  expect(markupText(html)).toContain("3 / 7");
   expect(html).not.toContain("agendaBoxes");
 });
 
@@ -166,7 +165,7 @@ it.each([
 ] as const)("localizes the action meter for observers in %s", (locale, label) => {
   const state = createGameAfterSetup({ seed: "observer-action-count" });
   const html = renderTurn(state, "runner", false, locale);
-  expect(html).toContain(`class="srOnly">${label}</span>`);
+  expect(markupText(html)).toContain(label);
   if (locale !== "de") expect(html).not.toContain("Aktionen");
 });
 
@@ -241,7 +240,7 @@ describe("turn number in player bars and the standalone action panel", () => {
     for (const side of ["corp", "runner"] as const) {
       const html = renderTurn(state, side);
       expect(html.match(/Zug 27/g)).toHaveLength(1);
-      expect(html).toContain('class="barPlayerStatus">Zug 27</span></h2>');
+      expect(markupText(html)).toContain("Zug 27");
       expect(html).toContain("Wartet");
       expect(html).toContain("Noch 3 Aktionen");
       expect(renderTurn(state, side, false)).toContain("Zug: 27");
@@ -260,7 +259,7 @@ describe("turn number in player bars and the standalone action panel", () => {
     state = apply(state, "corp", (a) => a.type === "mandatory_draw");
     state = apply(state, "corp", (a) => a.type === "gain_credit");
     state = apply(state, "corp", (a) => a.type === "gain_credit");
-    expect(renderTurn(state, "corp")).toContain("Noch 1 Aktion<");
+    expect(markupText(renderTurn(state, "corp"))).toContain("Noch 1 Aktion");
     state = apply(state, "corp", (a) => a.type === "end_turn");
     expect(state.phase).toBe("corp_discard_phase");
     expect(renderTurn(state, "corp")).toContain("Zug 1 · Entscheidet");

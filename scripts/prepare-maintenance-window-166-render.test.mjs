@@ -67,11 +67,20 @@ const fixture = () => {
 };
 
 test("Der Renderumfang enthält 62 Änderungen und genau zwölf neue Drucke", () => {
-  assert.equal(affectedSlots.length, 74);
-  const added = affectedSlots.filter((slot) => Number(slot.slice(4)) >= 78);
-  assert.equal(added.length, 12);
-  assert.ok(added.includes("MW-R83"));
-  assert.ok(!affectedSlots.includes("MW-C11"));
+  // Reviewed slot list: implementation-report-166.md, Einzelübersicht der 74 betroffenen Kartendefinitionen.
+  const changed = [
+    "C06 C16 C18 C19 C20 C22 C23 C24 C27 C30 C31 C32 C34 C36 C37 C39 C44 C45 C47 C48 C50 C57 C60 C62 C63 C67 C70 C73 C76",
+    "R04 R07 R14 R15 R17 R19 R22 R24 R26 R27 R30 R34 R36 R37 R38 R42 R43 R44 R45 R47 R48 R53 R58 R59 R60 R62 R63 R66 R67 R70 R74 R75 R77",
+  ]
+    .join(" ")
+    .split(" ");
+  const added = ["C", "R"].flatMap((side) =>
+    Array.from({ length: 6 }, (_, index) => side + (78 + index)),
+  );
+  assert.deepEqual(
+    [...affectedSlots].sort(),
+    [...changed, ...added].map((slot) => "MW-" + slot).sort(),
+  );
 });
 
 test("Altes Rohbild historisch verifizieren und als neuen CardSpec-Snapshot binden, ohne es umzuschreiben", () => {

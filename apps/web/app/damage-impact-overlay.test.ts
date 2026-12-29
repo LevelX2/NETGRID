@@ -1,3 +1,4 @@
+import { markupAttributes } from "../test-utils/markup";
 import { readStylesheet } from "../test-utils/read-stylesheet";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -42,7 +43,7 @@ describe("DamageImpactOverlay", () => {
     expect(html).toContain("2 Meat Damage");
     expect(html).toContain("Testquelle");
     expect(html).toContain("1 weitere Damage-Meldung");
-    expect(html).toContain('aria-label="Damage-Fenster bestätigen"');
+    expect(markupAttributes(html, "button", "aria-label")).toContain("Damage-Fenster bestätigen");
     expect(html).toContain("Weiter");
     expect(html).toContain("3 → 1 Karte auf der Hand");
     expect(html.indexOf('data-testid="damage-impact-meter"')).toBeGreaterThan(
@@ -68,7 +69,7 @@ describe("DamageImpactOverlay", () => {
   it("presents damage once and blocks AI until the hit is acknowledged", () => {
     const presentation = damagePresentation(cue, cue);
     expect(render(presentation.standaloneDamageImpact)).toBe("");
-    expect(presentation.accessDamageImpact).toBe(cue);
+    expect(presentation.accessDamageImpact).toMatchObject({ cueId: cue.cueId, eventId: cue.eventId, amount: 2, damageType: "meat", runnerGripBefore: 3, runnerGripAfter: 1 });
     expect(
       interactionPresentationBlocksAi({
         damageOpen: Boolean(presentation.accessDamageImpact),
