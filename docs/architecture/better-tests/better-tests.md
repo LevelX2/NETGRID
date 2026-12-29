@@ -4,8 +4,8 @@ Stand: 29.12.2026 · Laufende Testpflege mit Priorität **P3 – Hintergrund**.
 
 Diese Seite führt Ziel, Entscheidungen, Arbeitsstand und nächste Schritte der
 NETGRID-Testüberarbeitung. Bei einer Fortsetzung zuerst hier lesen. Die
-[Testregeln](../runbooks/testing.md) führen die Ausführung; der
-[Testvertrag](test-tiers-and-package-boundaries-2026-07-10.md#stabiler-testvertrag-statt-historischer-momentaufnahme)
+[Testregeln](../../runbooks/testing.md) führen die Ausführung; der
+[Testvertrag](../test-tiers-and-package-boundaries-2026-07-10.md#stabiler-testvertrag-statt-historischer-momentaufnahme)
 führt die gemeinsamen Anforderungen an Aussagen und Teststruktur. Die
 [Dot-Auftragsliste](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
 steuert die einzelnen Arbeitspakete und deren lokale Abnahme.
@@ -30,8 +30,9 @@ Der bisherige Dot-Auftrag betrifft die Überarbeitung vorhandener Fälle. Er
 erlaubt keine künstlich erzeugten neuen Testfälle, Wiederholungen bereits
 gültiger Spielserien oder Produktänderungen, um eine Erwartung grün zu bekommen.
 Neue fachlich nötige Regressionen aus anderen Entwicklungsaufträgen bleiben
-möglich und erfüllen denselben Qualitätsmaßstab. Der Dokumentationsauftrag
-startet keine zusätzlichen Testpakete oder Testläufe.
+möglich und erfüllen denselben Qualitätsmaßstab. Der spätere Auftrag zum
+Abgleich der 311 hinzugekommenen Dateien erlaubt deren Einreihung als kleine
+P3-Pakete, aber keine zusätzlichen Testläufe.
 
 ## Ausgangslage und bisheriger Ablauf
 
@@ -60,8 +61,8 @@ eine alte Meldung „noch nicht übernommen“ ist kein aktueller Befund.
 
 ## Maßstab für die fachliche Prüfung
 
-Der [stabile Testvertrag](test-tiers-and-package-boundaries-2026-07-10.md#stabiler-testvertrag-statt-historischer-momentaufnahme)
-und die Regeln zum [wirtschaftlichen Testaufbau](test-tiers-and-package-boundaries-2026-07-10.md#wirtschaftlicher-testaufbau)
+Der [stabile Testvertrag](../test-tiers-and-package-boundaries-2026-07-10.md#stabiler-testvertrag-statt-historischer-momentaufnahme)
+und die Regeln zum [wirtschaftlichen Testaufbau](../test-tiers-and-package-boundaries-2026-07-10.md#wirtschaftlicher-testaufbau)
 führen die gemeinsamen Vorgaben. Ihre wesentlichen Auswirkungen auf dieses
 Projekt sind:
 
@@ -77,7 +78,7 @@ Projekt sind:
 Eine Mindestanzahl oder ein großzügiger Teilvergleich genügt nicht als Ersatz
 für fehlende Einzelprüfungen. Exakte Mengen bleiben richtig, wenn die Menge
 selbst garantiert ist, etwa die Zahl gewählter Ziele in einem kontrollierten
-Szenario. Für [abgeschlossene Setbestände](test-tiers-and-package-boundaries-2026-07-10.md#kartenbestand-abgeschlossener-sets)
+Szenario. Für [abgeschlossene Setbestände](../test-tiers-and-package-boundaries-2026-07-10.md#kartenbestand-abgeschlossener-sets)
 und Sicherheitsgrenzen gelten weiterhin ihre eigenen strikten Verträge.
 
 Geeignete Gegenproben zeigen bei geänderten Assertions beide Seiten: Eine
@@ -107,7 +108,7 @@ Fehlererkennung. Bereits richtige Tests dürfen unverändert abgenommen werden.
 
 Eine projektweite CI-Beschleunigung durch die Testüberarbeitung ist bislang
 nicht durch einen vergleichbaren Vorher-/Nachher-Lauf nachgewiesen. Vorhandene
-Messungen zur [CI-Verteilung und Isolation](test-tiers-and-package-boundaries-2026-07-10.md#laufzeitgewichtete-ci-shards)
+Messungen zur [CI-Verteilung und Isolation](../test-tiers-and-package-boundaries-2026-07-10.md#laufzeitgewichtete-ci-shards)
 gelten für die dort benannten Stände. Weniger Assertions oder mehr grüne Fälle
 belegen für sich keine Zeitersparnis.
 
@@ -116,7 +117,15 @@ belegen für sich keine Zeitersparnis.
 Die Bestandsaufnahme vom 29.12.2026 trennt Aufträge, Dateien und ausgeführte
 Varianten. Diese Einheiten sind nicht gegeneinander austauschbar.
 
-In der aktuellen Dot-Liste stehen **38 offene TQ-Fachpakete**:
+Die bisherige Dot-Liste enthält weiterhin **38 offene TQ-Fachpakete**.
+Der unten dokumentierte Zuwachs ist damit abgeglichen; seine zehn schon
+beauftragten Dateien bleiben in diesen bestehenden Paketen. Zusätzlich sind
+**169 aktive BT-Pakete** eingereiht. BT-141 ist wegen der parallelen Entfernung
+seiner zwei Testdateien zurückgezogen, keine Abnahme und keine Archivierung.
+Damit bleiben **207 aktive Testqualitätspakete**; die 208 verlinkten offenen
+Testzeilen enthalten zusätzlich den ausdrücklich nicht ausführbaren BT-141.
+
+Die bestehenden TQ-Pakete verteilen sich wie folgt:
 
 | Gruppe | Stand und erforderlicher nächster Schritt |
 | --- | --- |
@@ -184,18 +193,72 @@ oder Abnahmezahl fortgeschrieben. Die obige Vergleichszahl hat einen expliziten,
 wiederholbaren Filter. Die ursprünglichen Bereichsinventare im Space behalten
 ihren Wert für die Zuordnung konkreter Aufträge.
 
-Für die 311 hinzugekommenen Pfade ist die vollständige Zuordnung zu bisherigen
-Prüfungen noch offen. Einige können bereits durch spätere Dot-Pakete oder
-gezielte lokale Nacharbeit erfasst sein. Sie pauschal als geprüft oder als
-fehlerhaft zu zählen wäre falsch. Auch neue Fälle in älteren Dateien müssen
-bei der Nachpflege berücksichtigt werden.
+### Abgeschlossener Abgleich und neue P3-Pakete
+
+Die 311 Pfade sind vollständig mit 332 bestehenden Auftrags-/Bestandsseiten,
+der ursprünglichen Dateizuordnung und den jeweils gebundenen Git-Inhalten
+abgeglichen. Maßgeblicher Prüfquellstand ist
+`472c7e8980d73f62b8db779d49a838279437bba1`; alle 311 Dateien waren gegenüber dem
+obigen Vergleichsstand unverändert. Die maschinenlesbare
+[Datei- und Auftragszuordnung](test-assignments.json) hält jeden Pfad, Blob,
+SHA-256, Abnahmebezug und genau abgegrenzten neuen Schreibbereich fest.
+
+| Einordnung am gebundenen Quellstand | Dateien | Behandlung |
+| --- | ---: | --- |
+| Bereits abgenommen | 24 | 16 exakte Blob-Bindungen, zwei rein technische Folgedifferenzen und sechs unverändert ausgegliederte Dateien. Keine neuen Aufträge. |
+| Bereits offen beauftragt | 10 | Bestehende TQ-27-/TQ-30-Aufträge bleiben zuständig. Keine Doppelvergabe. |
+| Neuer Prüfumfang | 277 | BT-001 bis BT-170. Bei sieben Dateien ausschließlich neue oder später veränderte Teilbereiche; abgenommene Altbereiche bleiben ausgeschlossen. |
+
+Die 170 neuen Seiten sind gespeichert, sämtliche Pfade, Prüfsummen,
+Teilbereichszeilen und Status wurden rückgelesen. Jeder Link steht genau
+einmal in der bestehenden Warteschlange; deren bisherige Blöcke und Reihenfolge
+sind erhalten. Die vollständige
+[Zuordnung und Quellbereitstellung im Space](https://chatgpt.com/space/page_f48d1f249dbc819190a0cac68cc10096)
+verknüpft bestehende Abnahmen, laufende Aufträge und neue Pakete.
+
+Beim abschließenden Abgleich mit `main` auf
+`6e8015dfd5aeafaf1dfc4fe326d5b8b5cd8297eb` waren zwei dieser Dateien entfernt:
+`scripts/meister-prognose/capture.test.mts` und
+`scripts/meister-prognose/first-blood.test.mts`. Commit
+`e7ccf17ab01d5b92e4b6cfde3a8163e2686b3af2` entfernt die abgeschlossenen
+Meister-Versuchswerkzeuge. Deshalb ist
+[BT-141](https://chatgpt.com/space/page_01bd5aac2218819190cbea5de2d88232)
+auf Auftragsseite und Liste **ENTFALLEN · P3 · nicht ausführen** gesetzt.
+Die alten Dateien werden für Better Tests nicht wiederhergestellt.
+Die anderen 309 der 311 Pfade sind gegenüber dem gebundenen Quellstand gleich.
+Sechs später hinzugekommene Testpfade stehen außerhalb dieses festen Umfangs
+und sind im Register als nächste Nachpflegegrenze benannt.
+
+Für die **169 aktiven neuen Pakete mit 275 vorhandenen Dateien** gilt:
+
+| Status | Pakete | Voraussetzung |
+| --- | ---: | --- |
+| BEREIT/P3 | 148 | Gebundene Quellen und gezielte Prüfaufträge stehen bereit. |
+| BLOCKIERT/P3 · Meister D | 13 | Bestätigte lokale D-Abnahme und erneuter Abgleich von Quellstand und Schreibbereich. Keine erneute C-Implementierung oder D-Vorwegnahme. |
+| BLOCKIERT/P3 · Browser | 8 | Ein tatsächlich funktionierender isolierter E2E-Prüfweg; der dokumentierte Dot-Cloud-Starter scheitert an `tsx`-CLI-IPC mit `listen EPERM`. Lokale Browserverfügbarkeit ersetzt diese Voraussetzung nicht. |
+
+Der vollständige private Quellpatch rekonstruiert den festen Prüfstand aus dem
+für Dot erreichbaren GitHub-Commit
+`c29236255e0507285a6b1f549ab1c8de5afab0f1`. Seine 1.192.682 Byte und SHA-256
+`c0abbb5f3e2ac208dfdedd7bf98a8ab2331271e5dd80b90b712b88e6224b10f0` sowie der
+erwartete Git-Tree `1288769dd60da2c4755838e5de6712d27aa3db48` sind im Register
+und auf jeder Auftragsseite gebunden. Der Patch wurde mit einem separaten
+Git-Index rekonstruiert und vollständig aus dem Space zurückgelesen. Das ist
+keine Freigabe, alte Quellen über neuere Änderungen zu spielen. Vor der
+Bearbeitung und lokalen Übernahme Quellstand und Status erneut abgleichen.
+
+Dieser Abschluss belegt die Zuordnung und Übergabe, keine fachliche Abnahme
+der neuen Prüfumfänge. Dafür wurden keine Tests, Typechecks, Partien oder
+Trainingsserien ausgeführt. Neue Fälle in älteren Dateien und weitere nach
+dem festen Vergleich hinzugekommene Tests bleiben Aufgabe der laufenden Pflege.
 
 ## Fortsetzung und Abnahme
 
 1. Vor dem nächsten Paket diese Seite, die aktuelle Dot-Liste und die betroffene
    Auftragsseite prüfen. Ausführbare P1/P2-Arbeit hat Vorrang vor dieser P3-Pflege.
 2. Für den gewählten Bereich aktuelle Testpfade und benannte Teilbereiche mit
-   bisherigen Schreibgrenzen und Abnahmen abgleichen. Neue, geänderte,
+   dem [Zuordnungsregister](test-assignments.json), bisherigen Schreibgrenzen
+   und Abnahmen abgleichen. Neue, geänderte,
    verschobene und bereits abgenommene Fälle unterscheiden. Doppelte Vergabe
    vermeiden; weder Dateialter noch ein grüner Lauf ersetzt diese Zuordnung.
 3. Ein kleines Fachpaket mit fester Basis, Prüfgegenstand, Quellen, Schreibgrenze,
@@ -230,10 +293,20 @@ ins Test-Runbook. Auftragsseiten dienen laufender Bearbeitung und Abnahme.
 Das [bestehende Dot-Archiv](https://chatgpt.com/space/page_6b28008d67c48191b58190902db1f19e)
 ist keine zweite führende Projektbeschreibung.
 
+`test-assignments.json` ist die ergänzende aktuelle Arbeitsgrundlage für
+Deduplizierung und Abnahme der 311 Pfade. `status` und `statusAtHandoff`
+bewahren die gebundene Erstzuordnung; `currentState` und gegebenenfalls
+`currentStatus` führen nachträgliche Änderungen. Bei Rückgaben den betroffenen
+Eintrag mit Quellbindung, Abnahme und verbleibendem Teilbereich fortschreiben.
+Ein grüner Funktionstest allein ist keine Testqualitätsabnahme. Nach Änderungen
+der Zuordnung die weiterhin benötigte Space-Fassung und ihre Prüfsumme ebenfalls
+aktualisieren; keine separate fortlaufende Protokollsammlung anlegen.
+
 Für offene Abnahmen bleiben derzeit insbesondere folgende lokale Quellen nötig:
 
 | Quelle unter `docs/Berichte/` | Fortbestehender Zweck und Ende des Bedarfs |
 | --- | --- |
+| `Better-Tests-Abgleich311/` | Originalinventar, Quellenpatch und Rücklesebelege für die aktiven BT-Aufträge. Bis zur passenden lokalen Abnahme beziehungsweise bestätigten Ablösung ihrer Quellbindung erhalten; Register und führende Seite ersetzen dauerhaft die Zwischenstände. |
 | `Dot-Blockaden-2026-12-29/MW-R22/` und `Rahmen/` | Bildfreigabe, Rücksicherung, native Layoutfehler und unübernommener Testentwurf. Bis Veröffentlichung/Integration und Klärung der F42-Restpunkte erhalten; notwendige Wiederherstellungsnachweise danach nach dem Bildvertrag sichern. |
 | `Dot-Testreview-2026-12-27-F34-F43/` | Originalquellen und Diagnosen für die noch offenen Plattform-/Datenpakete. Je abgeschlossener Abnahme prüfen, welche Einzeldatei weiter gebraucht wird. |
 | `Dot-Testreview-2026-12-24/` | Teilweise noch Quelle für offene Linux-HTTP-Abnahme. Abgeschlossene Web-/Browserprotokolle darin begründen keine Aufbewahrung des gesamten Ordners auf Dauer. |
@@ -245,6 +318,6 @@ Verweise und maschinelle Nutzung prüfen. Einzige Nachweise offener Fragen,
 Freigaben, Originalfälle, private Daten und Backups bleiben geschützt.
 Entbehrliche Dateien dem Nutzer mit Pfad und Grund zur Entfernung vorschlagen;
 erst nach ausdrücklicher Freigabe des konkreten Umfangs löschen. Dafür gelten
-die [Aufbewahrungsrichtlinie](../decisions/documentation-retention.md) und das
-[Cleanup-Runbook](../runbooks/netgrid-cleanup.md). Eine zusätzliche dauerhafte
+die [Aufbewahrungsrichtlinie](../../decisions/documentation-retention.md) und das
+[Cleanup-Runbook](../../runbooks/netgrid-cleanup.md). Eine zusätzliche dauerhafte
 Sammlung alter Projektberichte wird nicht angelegt.

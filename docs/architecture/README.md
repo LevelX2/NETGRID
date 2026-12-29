@@ -19,7 +19,7 @@ die Verwaltung der Kartenbilder.
 
 ## Better Tests
 
-[Better Tests](better-tests.md) führt die laufende Prüfung und Überarbeitung
+[Better Tests](better-tests/better-tests.md) führt die laufende Prüfung und Überarbeitung
 des Testbestands: fachliche Aussage, Stabilität bei erlaubtem Wachstum,
 Laufzeit, Dot-Abnahme und Nachpflege neuer Tests. Gemeinsame Anforderungen
 stehen im [Testvertrag](test-tiers-and-package-boundaries-2026-07-10.md),

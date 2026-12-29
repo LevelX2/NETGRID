@@ -116,17 +116,25 @@ remains open.
 
 ### Better Tests
 
-[Better Tests](../architecture/better-tests.md) is the single project reference
+[Better Tests](../architecture/better-tests/better-tests.md) is the single project reference
 for focused, stable and economical tests. The original P3 Dot review remains
-in progress. On 29 December, 38 test packages remained open: 31 queued browser
+in progress. On 29 December, 38 original test packages remained open: 31 queued browser
 and Windows packages, six blocked packages and one partial Linux HTTP check.
 Seven recently accepted packages are archived; 72 reviewed test files from
 that stage, including the F42 partial adoption, are in local main.
 
-The original JS/TS file inventory has grown from 3,512 to 3,822 at the documented
-comparison commit. Added paths and new cases in existing files still need
-reconciliation with the actual review scopes. These counts do not establish
-quality coverage or a CI speedup. F42 retains the MW-R22 asset-publication
+The 311 added JS/TS paths are reconciled with previous scopes and acceptances:
+24 already accepted, ten covered by existing assignments and 277 initially
+assigned to 170 small P3 packets. A final check against concurrent main removed
+BT-141 from execution because its two test files were retired in e7ccf17ab01.
+The 169 active new packets cover 275 remaining files: 148 ready and 21 blocked
+(13 awaiting separate Meister-D acceptance and scope reconciliation, eight
+awaiting a working isolated Cloud E2E executor). Seven files have only limited
+follow-up scopes. Every new link occurs exactly once in the existing queue.
+The project register binds all source hashes, old acceptances and task links;
+six newer paths and new cases in older files remain outside this fixed scope.
+This is assignment evidence, not new runtime validation or a CI speedup.
+F42 retains the MW-R22 asset-publication
 prerequisite and two native French card-layout findings. Read the project
 page for current decisions and the separate local evidence requirements.
 

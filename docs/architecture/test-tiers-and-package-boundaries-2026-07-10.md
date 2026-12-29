@@ -2,7 +2,7 @@
 
 Stand: 2026-12-29
 
-Das Projekt [Better Tests](better-tests.md) führt die laufende Überarbeitung,
+Das Projekt [Better Tests](better-tests/better-tests.md) führt die laufende Überarbeitung,
 ihren Bearbeitungsstand und offene Nachweise. Diese Seite führt die gemeinsamen
 technischen Verträge für Testqualität, Auswahl und Paketgrenzen.
 
