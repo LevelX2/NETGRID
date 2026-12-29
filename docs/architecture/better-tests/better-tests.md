@@ -139,6 +139,29 @@ Die bestehenden TQ-Pakete verteilen sich wie folgt:
 | [F43 · Windows-Installation](https://chatgpt.com/space/page_b80186a1a3b081918a3457c200bc1078) | BLOCKIERT: tatsächlich zusammengehörige MSI-/PE-Artefakte und native Installationsnachweise fehlen. |
 | [TQ-24-F07 · Linux-HTTP](https://chatgpt.com/space/page_0d64648ad8e88191bceaadcb705d6fe8) | Teilweise lokal geprüft; zwei echte Linux-HTTP-Nachweise offen. |
 
+Der ergänzende Statusabgleich vom 29.12.2026 hat das bestehende Archiv und
+alle 38 offenen alten Auftragsseiten erneut gelesen. Das Archiv enthält 280
+als lokal geprüft beziehungsweise abgenommen gekennzeichnete TQ-Aufträge.
+Weitere 13 bereits abgehakte Einträge stehen noch in der Warteschlange:
+TQ-25-F91–F101 und TQ-27-F04/F05 sind über `94b12f6cbe` in der heutigen
+`main`-Historie enthalten. Frühere Sätze zu einer noch offenen lokalen Abnahme
+auf denselben Einträgen sind historische Rückgabeangaben. Eine neue vollständige
+Altlieferung ohne lokale Übernahme wurde beim Abgleich nicht gefunden.
+
+Davon zu unterscheiden sind **fünf noch nicht übernommene Teilpatches**:
+TQ-27-F34/F35/F37/F38/F43 mit zusammen 26 Testdateien. Die Originalpatches wurden
+vollständig privat gelesen und ihre Bytezahlen/SHA-256 bestätigt. Auf
+`f6975be7dcb22b3d62fef0f9c419fcdf329a4b24` bestanden alle fünf
+`git apply --check`; der jeweilige Reverse-Check scheiterte. Diese Prüfung
+ändert weder Arbeitsbaum noch Index und belegt Anwendbarkeit, keine fachliche
+Abnahme. Die oben genannten Linux-/Artefakt-/Daten-/Baseline-Restpunkte bleiben
+offen. Vor einer Teilübernahme die betroffenen heutigen Fälle gezielt prüfen;
+das Gesamtpaket erst nach Klärung aller eigenen Restpunkte abhaken.
+F42 hat bereits 14 Testdateien in `main` und weitere offene Korrekturen;
+bei TQ-24-F07 ist der Testpatch bereits integriert, nur die Linux-Abnahme offen.
+Diese sieben alten Restpakete sind zusätzlich zu den 22 neuen BT-Blockaden zu
+betrachten. Für den Statusabgleich wurden keine Tests oder Partien ausgeführt.
+
 Die zuletzt abgeschlossene Etappe umfasst sieben abgenommene und archivierte
 Pakete: TQ-27-F32, TQ-30-F01/F10, TQ-23-F18/F27/F36 und TQ-27-F41. F32 benötigte
 keinen Patch. Die übrigen sechs ergeben 58 Testdateien in
