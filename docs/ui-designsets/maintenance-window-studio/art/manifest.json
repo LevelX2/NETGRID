@@ -2581,6 +2581,54 @@
       "brief": "Ein Programm kehrt als Drahtgitter in die Hand zurück. Das neue belegt denselben Platz.",
       "source": "card-spec",
       "printingId": "mw_r29_module_swap"
+    },
+    {
+      "id": "mw-c68-468674858c94",
+      "cardId": "card:mw-c68",
+      "title": {
+        "de": "Konzession für den Nachtbetrieb",
+        "en": "Night Operations Concession"
+      },
+      "artifactHash": "468674858c940a54ac58de726bf185961c8394f92262f3d18fcd4e48da6a9d5a",
+      "status": "draft",
+      "file": "mw-c68-468674858c94.png",
+      "sha256": "468674858c940a54ac58de726bf185961c8394f92262f3d18fcd4e48da6a9d5a",
+      "promptFile": "mw-c68-468674858c94.prompt.txt",
+      "brief": "Der Mond stempelt zur Nachtschicht ein. Die zwei Credits fallen auf der anderen Seite der Uhr heraus. Im Büro sitzt längst jemand, der sie zählt.",
+      "source": "card-spec",
+      "printingId": "maintenance_window_mw-c68"
+    },
+    {
+      "id": "mw-r82-243df599bb8e",
+      "cardId": "card:mw-r82",
+      "title": {
+        "de": "Die zweite Wirbelsäule",
+        "en": "The Second Spine"
+      },
+      "artifactHash": "243df599bb8e1c5276884d30a4e5c3bfa8aee9c181f66c227095c1c375cf6e80",
+      "status": "draft",
+      "file": "mw-r82-243df599bb8e.png",
+      "sha256": "243df599bb8e1c5276884d30a4e5c3bfa8aee9c181f66c227095c1c375cf6e80",
+      "promptFile": "mw-r82-243df599bb8e.prompt.txt",
+      "brief": "Der Runner hat gerade keine Hand frei. Das Implantat greift über seinen Kopf und steckt die Erweiterung selbst ein.",
+      "source": "card-spec",
+      "printingId": "maintenance_window_mw-r82"
+    },
+    {
+      "id": "mw-r83-362315edae72",
+      "cardId": "card:mw-r83",
+      "title": {
+        "de": "Dreibrücken",
+        "en": "Three Bridges"
+      },
+      "artifactHash": "362315edae72c5a75f984ddce0bc8c1e25becc2435833202bf06f20bae3c395a",
+      "status": "draft",
+      "file": "mw-r83-362315edae72.png",
+      "sha256": "362315edae72c5a75f984ddce0bc8c1e25becc2435833202bf06f20bae3c395a",
+      "promptFile": "mw-r83-362315edae72.prompt.txt",
+      "brief": "Vom blauen Knoten führen genau drei Wege zu Büros, Labor und Archiv. Auf jedem Weg liegen zwei Credits. Die Ente hat sich für keinen entschieden.",
+      "source": "card-spec",
+      "printingId": "maintenance_window_mw-r83"
     }
   ]
 }

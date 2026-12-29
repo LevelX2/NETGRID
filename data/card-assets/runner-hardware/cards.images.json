@@ -1147,11 +1147,12 @@
       },
       "artwork": {
         "file": "art/onr_v1_141_raven-microcyb-owl.png",
-        "sha256": "67b7925b2e1b4888b2bdb6e537292e5f68d42d777454cd2bbd9ca5f871c7c1df"
+        "sha256": "976737e7d639ffd24aea1eba5fc859a1de8ec66891ba8d80cf4bf2a8adadd5ad"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_v1_141_raven-microcyb-owl-de-97168d084b7c8862.webp",
-        "sha256": "97168d084b7c8862ea253c83923c416e9d0b0cf94f776c01307c0fc11d505a3d",
+        "file": "generated-runner-hardware/onr_v1_141_raven-microcyb-owl-de-b70ea2fb63480137.webp",
+        "sha256": "b70ea2fb634801373e995fb2e7f2aa2fd8bb0750eee6791d2dc2d68545ba0606",
+        "byteSize": 589748,
         "layout": {
           "ruleFont": 29,
           "titleFont": 56.5,
@@ -1159,12 +1160,12 @@
           "bottom": 885.6499999999999,
           "limit": 977,
           "lineCount": 6
-        },
-        "byteSize": 482620
+        }
       },
       "en": {
-        "file": "generated-runner-hardware/onr_v1_141_raven-microcyb-owl-en-d72a4820c211b78d.webp",
-        "sha256": "d72a4820c211b78d9044668fce7cf01f5f77f043c76e14fe675f3429dfa7ed65",
+        "file": "generated-runner-hardware/onr_v1_141_raven-microcyb-owl-en-c9af5ae6e9c09f39.webp",
+        "sha256": "c9af5ae6e9c09f39eea85762644d5a856b56f09cfa78946aecb78fef8e5501ab",
+        "byteSize": 593664,
         "layout": {
           "ruleFont": 28,
           "titleFont": 57,
@@ -1172,13 +1173,12 @@
           "bottom": 912.2400000000002,
           "limit": 977,
           "lineCount": 7
-        },
-        "byteSize": 484242
+        }
       },
       "fr": {
-        "file": "generated-runner-hardware/onr_v1_141_raven-microcyb-owl-fr-fd352bfc6aef6615.webp",
-        "sha256": "fd352bfc6aef6615cdefca3c61ad12d0cda929d856aa916ff02eddffbd7b0855",
-        "byteSize": 475612
+        "file": "generated-runner-hardware/onr_v1_141_raven-microcyb-owl-fr-28ae0ae55bdac3ea.webp",
+        "sha256": "28ae0ae55bdac3eaf370279edf52b7b695e796f4f3688bd0dea2d0d64488a5d2",
+        "byteSize": 592314
       }
     },
     {

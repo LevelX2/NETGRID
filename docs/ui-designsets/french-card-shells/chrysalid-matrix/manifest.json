@@ -27,11 +27,11 @@
       "collectorNumber": "CM-C002",
       "title": "Maintenance du chemin critique",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c002.png",
-      "artSHA256": "cac7800c0b76867b1ce7e221fed06fe06ff68e05509e47bb60fb2f9c4b6e7a24",
+      "artSHA256": "459aadc94f661809790ebd73726420025d4a996fd357e2ebd92b06dad51ab7bc",
       "frenchRulesSHA256": "f9a7c6fb182765c1a83cd2f6e4299e5143c78796bf4a87b468e05ca78ef90565",
       "printedSpecSHA256": "f44885b8a88dc40b3cfba579f825aa9756e0a85e5e9dd301fcee2a97f3199335",
       "file": "chrysalid_matrix_cm-c002-fr-sans-titre.webp",
-      "sha256": "627b5eadf3e0dcfc364391d256d19031fa13324a1247cf807056378cd3586228",
+      "sha256": "69c0243aac7872859625e126f8aa3f5cbddeec0bc007f9e3448737956e3eb661",
       "ruleFont": 30.5
     },
     {
@@ -92,11 +92,11 @@
       "collectorNumber": "CM-C007",
       "title": "Profilage des antécédents",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c007.png",
-      "artSHA256": "00ef6f58116204f9bdf891831df5ee642c726c301af2d84e982e28feda9632c7",
+      "artSHA256": "9fcfcdbfe7e8620acba3c9de019709608dbf4fa98f884362a1ea48704df9fa1b",
       "frenchRulesSHA256": "bf15be04555ebbcbc1892c600d0da1385ab0f3eab279dc7bf112d4995f4d30d6",
       "printedSpecSHA256": "649f86398118431133a8b1581646d892be0d7c34a0952bb0a109dfbf99acaeae",
       "file": "chrysalid_matrix_cm-c007-fr-sans-titre.webp",
-      "sha256": "4c89b8edb46a14493dd069fcd9f6abea63562ef016772e8562fa980b185eabf9",
+      "sha256": "2ae1eed23ab9c98ce0409756a86eb7d32464d3e7240e86527bff781b3e2c712c",
       "ruleFont": 36
     },
     {
@@ -404,11 +404,11 @@
       "collectorNumber": "CM-C031",
       "title": "Purge de médias à la va-vite",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c031.png",
-      "artSHA256": "b0cb48226318d055fd681d1c63c4074719a8d5f8e0ae8a855c7e5bcdd3e616cb",
+      "artSHA256": "14e8dcb6a5d4e7d9f150fe2afef0117a71f7b28d13657ddc742df2966a450fe9",
       "frenchRulesSHA256": "16e9a2cd4f58dd92d59cdc69a084949a934d4d7ee509bfd9309aadbf0c4ae829",
       "printedSpecSHA256": "02fd64719b588c6b585763278d63b632146d7781ea7352376317fc9a5c90ba0f",
       "file": "chrysalid_matrix_cm-c031-fr-sans-titre.webp",
-      "sha256": "61b3e44526dd0428e2d7a9354568db47cc641e97ebe27c87d7196f4fa08fbc99",
+      "sha256": "ddad2b606659282c3ad369adb9cd512eec58ae963ea44e9e03738d06a43d8c3c",
       "ruleFont": 36
     },
     {
@@ -768,11 +768,11 @@
       "collectorNumber": "CM-R022",
       "title": "Markus, apprenti administrateur système",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r022.png",
-      "artSHA256": "d3589c54112398afc013fa841c1885c57981829c96ca196c8e07b1c87292f90c",
+      "artSHA256": "ee167c1c84440222cf1bfcde36f11862da1a62f0a08126ea1443212186b32ab8",
       "frenchRulesSHA256": "19aae22c2e7ad622ed3b852062f4a48ee19f0d9dd5d315ab9652a0ac1b9481fe",
       "printedSpecSHA256": "681cf7f02dde5915c02f426d270f72540c3bb924b1aaee34a2e6e4de13b49ec7",
       "file": "chrysalid_matrix_cm-r022-fr-sans-titre.webp",
-      "sha256": "a08cd71fbe0ede65b0df26bc2738560b9085f731e8afa146a4234a0465d402fb",
+      "sha256": "c8d7baa0bd1035628404c95119a54326b19469c0450abd6e4ce6a30c8c79d60a",
       "ruleFont": 30
     },
     {
@@ -807,11 +807,11 @@
       "collectorNumber": "CM-R025",
       "title": "Jayne, apprentie cynique",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r025.png",
-      "artSHA256": "6ff2b44d5a85017ac451cd69ddc7c06d87392c9cf04b0713caf2bd02bea273e6",
+      "artSHA256": "36fcd0438120a2ec9da5b9f52d32a78b89dd99366028610a73121373b74fead1",
       "frenchRulesSHA256": "7d1a0909a84d1746a8d64228d9598800a9dd3bae234d784bd8e48360b64f91ad",
       "printedSpecSHA256": "9e3eda6138372446b34ca0c2e8472cacc3c4841e79d48d4e5661294dabe91e35",
       "file": "chrysalid_matrix_cm-r025-fr-sans-titre.webp",
-      "sha256": "5aa60fa21ee08f37f13afe5fd5f8814e5ff525101396e006227bd2cb6355197d",
+      "sha256": "d0ebf2c6c623e81706f7fe46aff0040ff6c595412dd6774b2ff48e32b86300a4",
       "ruleFont": 30
     },
     {
@@ -963,11 +963,11 @@
       "collectorNumber": "CM-R037",
       "title": "Par dépit ou par malice ?",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r037.png",
-      "artSHA256": "1f5b55da52bc3e8cd681f5e10f6614d69ab0e55efc21b15294675331dcc004c1",
+      "artSHA256": "4e49b9d04b433ae58d61a85a9cb2e2031da53dbf1b42750ecedcdf56173f0329",
       "frenchRulesSHA256": "61e73df740ca924f008b677ae0a2bd603891511b5398ad475e1116cbcf2f94f9",
       "printedSpecSHA256": "50761c4048265df194bfdd6c2d603bfd9e268acc30ec38fb47f785c51bf5f3fd",
       "file": "chrysalid_matrix_cm-r037-fr-sans-titre.webp",
-      "sha256": "1f36b0c29027223ffde87efad6ff46c0e3c35f9d88545428cea7130bdec7b7ea",
+      "sha256": "a4121efa4bd6e3bcf786ee0035c169978b371063d51a7e548de3b32d34caa9cc",
       "ruleFont": 29.5
     }
   ]
