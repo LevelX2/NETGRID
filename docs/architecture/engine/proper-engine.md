@@ -36,19 +36,19 @@ ist eines geliefert. Der Gesamtabgleich folgt nach den Fachprüfungen.
 ## Ergebnisse und nächste Schritte aus RGE-01
 
 Dot meldet zwölf neue schwerwiegende Befunde aus der statischen Prüfung.
-Sieben davon sind lokal reproduziert und korrigiert. S2-A, S2-B, S4-A,
-S5-A und S5-B sind auf `main` übernommen. S7-A und S7-B sind im
-Arbeitsbranch geprüft. Die zwölf Befunde schließen die separat
+Neun davon sind lokal reproduziert und korrigiert. S2-A, S2-B, S4-A,
+S5-A, S5-B, S7-A und S7-B sind auf `main` übernommen. S3-A und S3-B
+sind im Arbeitsbranch geprüft. Die zwölf Befunde schließen die separat
 bearbeiteten Fälle S1-A und S6-C aus.
 
-**Empfohlene Reihenfolge für die fünf offenen Fälle.** Zuerst S3-A und
-S3-B gemeinsam prüfen. Beide betreffen die Fortsetzung fälliger Effekte
-zu Zugbeginn nach einer Auswahl. Anschließend die Installationsangebote
-und Fortsetzungen in S6-A, S6-B und S7-D prüfen.
+**Empfohlene Reihenfolge für die drei offenen Fälle.** Zuerst bei S6-A
+die Pflichtwahl bei der Installation auf Daemons prüfen. Danach bei S6-B
+das Rez-Fenster bei der Run-Erklärung und bei S7-D die unterbrochene
+Rez-Folge am Zugende untersuchen.
 
 **S2-A · Bargain with Viacox.** Bei leerem Stapel (Wurf 1) und einer
 unspielbaren Handkarte (Wurf 6) blieben nach dem Verzicht fünf statt vier
-Klicks. Die [Auflösung der unmöglichen Aktion](../../../packages/engine/src/game/engine-runtime-internal/turn-action-economy-runtime.ts#L662)
+Klicks. Die [Auflösung der unmöglichen Aktion](../../../packages/engine/src/game/engine-runtime-internal/turn-action-economy-runtime.ts#L732)
 hatte nur die Bindung entfernt. Sie verbraucht jetzt genau den gewährten
 Klick. Erfüllt er bereits eine Pflichtstrafe, erlischt die Bindung bei
 dieser Zahlung. Die [Regeltests](../../../packages/engine/src/index-tests/proteus/action-economy-debt-suite.test.ts)
@@ -61,7 +61,7 @@ der Speicherwahl oder des Bankfensters die Bindung an die ausgewürfelte
 Karte. Nach einem Abbruch konnte der Runner den fünften Klick frei nutzen.
 Die [Installation](../../../packages/engine/src/game/engine-runtime-internal/card-lifecycle-runtime-hosts.ts#L266)
 bucht den Klick und verbraucht die Zusatzaktion jetzt im selben Schritt.
-Beide Fortsetzungen [prüfen die ursprüngliche Bindung](../../../packages/engine/src/game/engine-runtime-internal/turn-action-economy-runtime.ts#L319)
+Beide Fortsetzungen [prüfen die ursprüngliche Bindung](../../../packages/engine/src/game/engine-runtime-internal/turn-action-economy-runtime.ts#L320)
 vor der Zahlung. Wer bei vollem Speicher kein Programm aufgibt, behält die
 Pflicht zur Installation derselben Karte. Der Wurf wird nicht wiederholt.
 
@@ -161,6 +161,50 @@ Karten mit Trash-Effekten vor der Ablage nach möglichen Schutzreaktionen
 suchen. Bei Installationsfolgen Angebot, Vorprüfung und tatsächliche
 Fort-Erstellung mit derselben Sperre prüfen.
 
+**S3-A · AI Board Member.** Bei zwei gewerteten Kopien ging das zweite
+Angebot nach jeder Antwort auf das erste verloren. Die
+[Aktionsökonomie](../../../packages/engine/src/game/engine-runtime-internal/turn-action-economy-runtime.ts#L613)
+merkt sich die noch ausstehenden Agenden. Erst nach Annahme oder Ablehnung
+würfelt die nächste Kopie. Jeder angenommene Klick bleibt an seine Quelle
+und die gewürfelte Aktion gebunden. Die [Regeltests](../../../packages/engine/src/index-tests/proteus/action-economy-debt-suite.test.ts)
+prüfen alle vier Antwortkombinationen. Bei den Würfen 4 und 3 kann die Korp
+erst den Credit nehmen und dann ziehen. Würfelt sie zweimal eine 2,
+verbraucht jede Creditaktion genau eine Bindung. Die alte Antwort ist beim zweiten
+Angebot ungültig.
+
+**S3-B · Boardwalk und Deep Thought.** Nach dem Blick ins HQ fehlte
+der Blick auf die oberste Karte von F&E. Die
+[Zugbeginn-Funktion](../../../packages/engine/src/game/turn/runner-start-virus-look.ts)
+ermittelt die fälligen Rechte aus den gemeinsamen Viruszählern.
+Diese bleiben laut [Boardwalk](../../source/Netrunner%20Errata%201.70.md#L1594)
+und [Deep Thought](../../source/Netrunner%20Errata%201.70.md#L1735)
+auch nach dem Abgang des Programms erhalten. Die HQ-Stichprobe erfolgt
+einmal ohne Zurücklegen. Beim Bestätigen prüft die Engine die Zone und
+die betrachteten Karten und setzt nur noch fällige Blicke fort.
+Die [Gegenproben](../../../packages/engine/src/game/hidden-zone/private-look-source.native.test.ts)
+decken auch leere Zonen, eine kleinere Hand als die Stichprobe und
+nachträglich verschobene Karten ab. Eine andere oberste F&E-Karte
+ändert erst beim zweiten Blick die Sicht des Runners. Die Korp erhält
+in beiden Fällen dieselbe Ausgabe.
+
+Auf `ccb897a955` bestanden nach dem Abgleich mit der parallelen
+Zugbeginn-Chronik 36 gezielte Regel- und elf Chroniktests. Die
+[Chronikprüfung](../../../apps/web/features/chronicle/turn-start-continuations.test.tsx)
+umfasst beide Sichten in DE, EN und FR. Bei weiteren Zugbeginn-Effekten
+nach Annahme und Verzicht jeweils auch vom gespeicherten Zwischenstand
+aus prüfen. Ausstehende Quellen gehören zum Zustandshash. Die
+Zufallsziehungen und der Endzustand müssen beim JSON-Replay übereinstimmen.
+
+**Eigene Timingfrage.** Die [Errata zur Reihenfolge](../../source/Netrunner%20Errata%201.70.md#L170)
+lassen die Seite ihre gleichzeitigen Effekte ordnen. Das
+[Pflichtziehen](../../source/Netrunner%20Errata%201.70.md#L272) zählt
+als Zugbeginn-Effekt und [kostet keinen Klick](../../source/Netrunner%20Errata%201.70.md#L293).
+Der bestehende Ablauf bleibt bei S3 erhalten. Die Korp sieht das
+Pflichtziehen zwischen erstem Wurf und erster Antwort. Der Runner sieht
+HQ vor F&E. Für eine freie Reihenfolge getrennt prüfen, wie Wurf und
+Antwort als zusammengehöriger Schritt vor oder nach dem Ziehen und die
+privaten Blicke in beiden Reihenfolgen angeboten werden können.
+
 ### Offene Gegenproben
 
 Alle folgenden Hinweise stammen aus Dots statischer Prüfung auf
@@ -168,8 +212,6 @@ Alle folgenden Hinweise stammen aus Dots statischer Prüfung auf
 
 | Befund | Kleinster Ansatz | Gezielte Abnahme |
 | --- | --- | --- |
-| S3-A · Zwei AI Board Member | Das [Angebot zu Zugbeginn](../../../packages/engine/src/game/engine-runtime-internal/turn-corp-start-runtime-resolvers.ts#L1212) endet nach der ersten Quelle. Nach Annahme oder Ablehnung die noch fälligen Instanzen in stabiler Reihenfolge bearbeiten. | Eine und zwei gewertete Kopien vergleichen. Je fälliger Quelle genau ein Wurf und eine Entscheidung, auch nach Wiederaufnahme. Die Reihenfolge gegenüber dem Pflichtziehen gesondert klären. |
-| S3-B · Boardwalk und Deep Thought | Der [private Blick ins HQ](../../../packages/engine/src/game/engine-runtime-internal/turn-runner-start-runtime-resolvers.ts#L944) kann den Blick auf F&E verdrängen. Nach [Abschluss der Auswahl](../../../packages/engine/src/game/engine-runtime-internal/choice-hidden-zone-resolvers.ts#L141) nur den noch fälligen Zugbeginn-Effekt fortsetzen. | Bei zwei Boardwalk- und drei Deep-Thought-Markern beide Rechte genau einmal gewähren. Leere Zonen, private Sicht und unveränderte Zufallsziehung beim zweiten Blick prüfen. |
 | S6-A · Programme auf Daemons | Auch das [Angebot auf einem freien Host](../../../packages/engine/src/game/turn/runner-program-install-offers.ts) muss die Pflichtwahl von ICE oder Untertyp binden. Die Varianten der direkten Installation wiederverwenden. | Black Widow auf Afreet ohne ICE und mit zwei ICE-Positionen prüfen, Morphing Tool mit allen drei Untertypen. Volle Runner-MU, vollen Host, verändertes Ziel und verdeckte ICE berücksichtigen. |
 | S6-B · Pavit Bharat | Laut [Errata](../../source/Netrunner%20Errata%201.70.md#L1098) gilt das [Rez-Zeitfenster](../../../packages/engine/src/game/turn/root-rez-timing.ts) auch bei der Erklärung eines Runs auf ein Fort ohne ICE. Den Zeitpunkt an die Erklärung binden. | Rez für zwei Credits, HQ-Auswahl und Ablehnung prüfen. Ein später entferntes ICE darf das Fenster nicht nachträglich öffnen. Der reguläre Fall nach dem letzten ICE bleibt erhalten. |
 | S7-D · Sympathetic Vibrations | Beim [erneuten Rez am Zugende](../../../packages/engine/src/game/turn/temporary-named-ice-rez.ts) auf die Folgeauswahl von Scrap Eater warten. | Mit und ohne geeignetes ICE im Archiv prüfen. Nach der Wahl nur verbliebene gleichnamige Ziele bearbeiten, Preis null und einmaligen Zugabschluss belegen. |
@@ -211,14 +253,14 @@ nachgewiesen.
 Die Dateilisten aus RGE-01 bis RGE-22 enthalten alle **1.637 Pfade** des
 [Ausgangsstands cc7ddd1179](https://github.com/LevelX2/NETGRID/commit/cc7ddd1179dfc29a16dd80fe636469c03d26a5cb)
 genau einmal. Die ursprüngliche Bestandsaufnahme und die Laufzeitmessungen
-beziehen sich auf diese Version. Der Abgleich mit `35be69f3db` einschließlich
-S7-A und S7-B ergibt 1.544 unveränderte und 93 geänderte Dateien in 20
-betroffenen Fachpaketen. Zu RGE-01 gehören 19 der geänderten Pfade.
+beziehen sich auf diese Version. Der Abgleich mit `ccb897a955` einschließlich
+S3-A und S3-B ergibt 1.533 unveränderte und 104 geänderte Dateien in
+allen 22 Fachpaketen. Zu RGE-01 gehören 21 der geänderten Pfade.
 Für den nächsten Abgleich
 `git diff --name-status cc7ddd1179 HEAD -- packages/engine/src packages/engine/vitest.config.ts`
 verwenden und die Änderungen gegen die Dateiliste jedes Auftrags prüfen.
 
-Die zehn hinzugekommenen Pfade sind in der ursprünglichen Auftragsliste
+Die zwölf hinzugekommenen Pfade sind in der ursprünglichen Auftragsliste
 nicht enthalten. Für die lokale Nachprüfung gilt folgende Zuordnung.
 
 | Fachpaket | Neuer Pfad | Entscheidende Gegenprobe |
@@ -233,6 +275,8 @@ nicht enthalten. Für die lokale Nachprüfung gilt folgende Zuordnung.
 | RGE-20 | [Spielaufbau für Territory-Schutz](../../../packages/engine/src/test-fixtures/territory-trash.ts) | Das aktuelle Territory zusammen mit null bis zwei gewöhnlichen Ressourcen installieren. |
 | RGE-21 | [Korp-Trash](../../../packages/engine/src/index-tests/mechanics/territory-trash.test.ts) | Alle vier Territories bei Einzel- und Mehrfachabgang sowie die zulässigen Ziele und Kosten prüfen. |
 | RGE-20 | [Spielaufbau für Data Fort Reclamation](../../../packages/engine/src/test-fixtures/data-fort-reclamation.ts) | Ein bestehendes Fort über die Wertung hinaus erhalten und das neue Fort mit und ohne Precision Bribery prüfen. |
+| RGE-01 | [Private Blicke am Zugbeginn](../../../packages/engine/src/game/turn/runner-start-virus-look.ts) | Zwei fällige Quellen mit den Fällen vergleichen, in denen jeweils eine der beiden Zonen leer ist. Nur die HQ-Stichprobe verbraucht Zufall. |
+| RGE-20 | [Spielaufbau für Zugbeginn-Fortsetzungen](../../../packages/engine/src/test-fixtures/turn-start-continuations.ts) | Getrennte Kopien in der Wertungszone und unabhängige Viruszähler über einen echten Zugwechsel auslösen. |
 
 Beim Eingang eines Fachpakets die belegten Pfade mit seiner Liste
 vergleichen. Bei einer geänderten Datei zuerst prüfen, ob der betreffende
@@ -256,7 +300,7 @@ prüfen. Ein fehlender optionaler Bestand ist zulässig, ein ausdrücklich
 
 Bei [RGE-04](https://chatgpt.com/space/page_c4332d239c048191adf1d297ee955702)
 den deutschen Valu-Pak-Titel separat abgleichen. Der
-[Chroniktest](../../../apps/web/app/chronicle.test.ts#L7088) scheiterte
+[Chroniktest](../../../apps/web/app/chronicle.test.ts#L6796) scheiterte
 schon vor RGE-U01 mit derselben Textabweichung. Die nativen Anzeigeprüfungen
 in DE, EN und FR bestanden. Zuerst öffentliches Ereignis, tatsächlichen
 Anzeigetext und erwartete Formulierung vergleichen.

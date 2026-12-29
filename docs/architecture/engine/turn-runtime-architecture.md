@@ -123,7 +123,8 @@ unterschiedliche Fortsetzungs- und Sicherheitsverträge besitzen.
 | `turn-effect-runtime-resolvers.ts`       | typisierte automatische Effekte und Public-Payload-Metadaten       |
 | `turn-end-runtime-resolvers.ts`          | End-of-Turn, Tag-Fortsetzung, Discard und temporäre Rückgaben      |
 | `turn-corp-start-runtime-resolvers.ts`   | Corp-Turnstart, wiederkehrende Corp-Effekte und Virus-Counter      |
-| `turn-runner-start-runtime-resolvers.ts` | Runner-Turnstart, Delayed Access, Zufallseffekte und private Looks |
+| `turn-runner-start-runtime-resolvers.ts` | Runner-Turnstart, Delayed Access und Zufallseffekte               |
+| `turn/runner-start-virus-look.ts`         | fällige private Blicke aus gemeinsamen Viruszählern                |
 | `turn-runner-start-ordering.ts`          | konservative Automatik und Sicherheitsgrenze für Startquellen      |
 | `turn-corp-start-ordering.ts`            | aktive Korp-Quellen und zusätzliche Startpfade für die Kopienprüfung |
 | `turn-start-copy-ordering.ts`            | gemeinsame deterministische Auswahl unabhängiger Korp-/Runner-Kopien |
@@ -318,6 +319,32 @@ gewährten Klick, etwa bei Wurf 5 ohne Neben-Datenfort, entfällt auch
 die Abbuchung. Die [Regeltests](../../../packages/engine/src/index-tests/proteus/action-economy-debt-suite.test.ts)
 und die [Prüfung der Aktionsstrafen](../../../packages/engine/src/game/engine-runtime-internal/turn-action-economy-runtime.test.ts)
 decken diese Unterschiede ab.
+
+### Fortsetzung nach einem Zugbeginn-Angebot
+
+`openCorpStartTurnRestrictedActionOffers` ermittelt die passenden
+gewerteten Agenden in stabiler Instanzreihenfolge. Das aktuelle Angebot
+bindet den tatsächlichen Wurf, die Quelle und die Einschränkung.
+`pendingOffer.remainingSourceIds` enthält nur noch ungewürfelte Kopien.
+Annahme und Verzicht durchlaufen dieselbe Auflösung. Erst nach der
+Antwort würfelt die nächste Quelle. Jeder angenommene Klick erhält eine
+eigene Bindung, auch bei gleicher Einschränkung.
+
+Nach den übrigen Runner-Startquellen und Incubator ermittelt
+[`runner-start-virus-look.ts`](../../../packages/engine/src/game/turn/runner-start-virus-look.ts)
+die fälligen privaten Blicke aus den CardSpecs und den aktuellen
+gemeinsamen Viruszählern. Die erste Auswahl bindet die Stichprobe.
+`remainingVirusLookSources` speichert ausschließlich die Definitionen
+der weiteren fälligen Quellen. Der [Abschluss](../../../packages/engine/src/game/engine-runtime-internal/choice-hidden-zone-resolvers.ts)
+setzt nur diese Folge fort. Er startet weder die übrigen Zugbeginn-Effekte
+noch eine neue HQ-Stichprobe. Leere Zonen entfallen. Die Korp sieht
+Quelle, Zone und Anzahl, aber keine Auswahl des Runners.
+
+Beide Folgen sind Teil des Spielzustands. Der erste Wurf erfolgt weiterhin
+vor dem Pflichtziehen, die erste Entscheidung in der Korp-Hauptphase.
+Bei privaten Blicken kommt HQ vor F&E. Die offene Frage nach freier
+Reihenfolge ist in [Proper Engine](proper-engine.md#ergebnisse-und-nächste-schritte-aus-rge-01)
+festgehalten.
 
 ## Wachstumsgrenzen
 
