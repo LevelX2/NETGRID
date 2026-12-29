@@ -922,6 +922,16 @@ vollständigen Effekt. Einmal durchwischen verwendet „Ziehe 3 Karten“ bezieh
 Darstellungsangaben stammen aus der eigenen Engine-Aktionsprojektion;
 verdeckte ICE-Namen bleiben auf die Korp-Ansicht begrenzt.
 
+Bei der ICE-Installation aus HQ zeigt das Kartenmenü jedes Fort einmal mit
+den angebotenen Kosten. Gibt es wie bei „Stichprobe“ mehrere Positionen für
+dasselbe Fort, öffnet der Pfeil die Positionswahl. Position 1 liegt ganz innen.
+Die Nummern folgen `payload.iceInstallIndex` plus eins. Die Auswahl sendet
+die ursprüngliche Aktion, „Zurück“ kehrt zur Fortwahl zurück. Ein einzelnes
+Angebot ist sofort ausführbar, auch für ein neues Remote. Die Aktionsliste
+und die zugänglichen Namen der Positionsknöpfe nennen Fort und Position.
+`app/spot-check-presentation.test.tsx` prüft die Fortwahl mit nativen und
+nummerierten Angeboten in DE/EN/FR.
+
 Bei mehreren Zahlungen für dieselbe Programminstallation wählt der Runner
 zuerst Installationsart und Ziel, dann die Zahlung. Eine einzige angebotene
 Zahlung bleibt direkt ausführbar. Bei gleichen Karten nennt die Überschrift

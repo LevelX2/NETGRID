@@ -1,4 +1,4 @@
-import { accessibleCreditText } from "../test-utils/markup";
+import { accessibleCreditText, markupAttributes } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView, buildMatchPlayerOffer } from "@netgrid/engine";
 import { createRef } from "react";
@@ -64,21 +64,29 @@ it.each(["de", "en", "fr"] as const)(
             actions={actions}
             anchorRef={createRef<HTMLButtonElement>()}
             disabled={false}
-            actionLabelForAction={(a) =>
-              boardCardActionLabel(view, a, presentations, locale)
+            actionLabelForAction={(a, part) =>
+              boardCardActionLabel(view, a, presentations, locale, part)
             }
             onAction={() => {}}
           />
         </IntlProvider>,
       );
-      expect(menu).toContain("HQ");
+      expect(markupAttributes(menu, "button", "aria-label")).toEqual([
+        { de: "Vor HQ", en: "Protect HQ", fr: "Devant QG" }[locale],
+      ]);
       for (const action of actions) {
         expect(
           boardCardActionLabel(view, action, presentations, locale),
         ).not.toContain(source);
-        expect(menu).toContain(
-          String(Number(action.payload!.iceInstallIndex) + 1),
-        );
+        expect(
+          boardCardActionLabel(
+            view,
+            action,
+            presentations,
+            locale,
+            "icePosition",
+          ),
+        ).toBe(`Position ${Number(action.payload!.iceInstallIndex) + 1}`);
       }
     }
     for (const amount of [0, 2, 9]) {
