@@ -114,10 +114,12 @@ passed local acceptance in `760c797f4c`. Four copies now use the same
 installed-card reader. The [card index](../architecture/engine/proper-engine.md#karten-und-funktionen-aus-rge-u02)
 maps the affected callers. All five [RGE-13 HIGH groups](../architecture/engine/proper-engine.md#auswertung-rge-13)
 were reproduced and fixed in `e26425b459`. Both changes are in the worktree.
-Review the remaining redirect preview (S1-A) and changed paths before
-accepting the entire package. Local evaluation through RGE-13 covers 872
-of 1,637 original paths. RGE-14 through RGE-16 are delivered and await
-local evaluation. RGE-23 includes a separate optimization plan.
+The [six P2 follow-ups](../architecture/engine/proper-engine.md#p2-aufträge-nach-dem-piloten)
+cover the RGE-13 redirect preview (S1-A), repeated payment lookups and
+four consolidation proposals. Verify each return against the local changes
+before acceptance. Local evaluation through RGE-13 covers 872 of 1,637
+original paths. RGE-14 through RGE-22 and the RGE-23 synthesis are
+delivered and await local evaluation.
 
 ### Better Tests
 

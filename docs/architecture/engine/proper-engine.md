@@ -50,13 +50,14 @@ getrennt geführt.
   ist geliefert. Alle 88 Pfade und Git-Objektkennungen stimmen mit der
   Ausgangsversion überein. Die [fünf HIGH-Gruppen](#auswertung-rge-13)
   sind lokal korrigiert. Der MEDIUM-Hinweis zur Vorschau bleibt offen.
-- [RGE-14](https://chatgpt.com/space/page_d9091331ea9c8191b230b447263445b4),
-  [RGE-15](https://chatgpt.com/space/page_60be5a4afbd881919ed18adc03767a3b)
-  und [RGE-16](https://chatgpt.com/space/page_0909730e95348191b57a62eb8ac7f8f9)
-  sind geliefert. Ihre lokale Auswertung steht aus. RGE-17 bis RGE-22
-  folgen in der P3-Reihe.
-  [RGE-23](https://chatgpt.com/space/page_d50ee2d5a9188191a214b6bb874e7bdc)
-  gleicht alle 22 Rückgaben ab.
+- [RGE-14](https://chatgpt.com/space/page_d9091331ea9c8191b230b447263445b4) bis
+  [RGE-22](https://chatgpt.com/space/page_6745b8f4d2388191b20a92ee0538c48e) sowie der
+  [Gesamtabgleich RGE-23](https://chatgpt.com/space/page_d50ee2d5a9188191a214b6bb874e7bdc)
+  sind geliefert. Dot meldet Einzelbelege für alle 1.637 historischen
+  Pfade. Die lokale Auswertung dieser weiteren Rückgaben steht noch aus.
+- Die sechs [P2-Aufträge nach dem Piloten](#p2-aufträge-nach-dem-piloten)
+  betreffen die Vorschau aus RGE-13, eine wiederholte Suche und die vier
+  nächsten Vorschläge zur Wiederverwendung.
 - Die [Auftragsliste und Arbeitsseiten im Netgrid-Space](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
   dienen der Übergabe, Fortsetzung und lokalen Abnahme. P3 umfasst
   Analyse und Vorschläge. Eine Umsetzung erfordert einen eigenen Auftrag.
@@ -85,7 +86,7 @@ Eine Laufzeitmessung gehört nicht automatisch zu jeder Rückgabe.
 | Einheitliches Verhalten sichern | RGE-03/04 prüfen Spielersichten und Chronik. [RGE-20](https://chatgpt.com/space/page_096b4f3b1df88191b281d3a275e5aecd), [RGE-21](https://chatgpt.com/space/page_96f3823d917081918643742d383014b0) und [RGE-22](https://chatgpt.com/space/page_6745b8f4d2388191b20a92ee0538c48e) prüfen Testaufbau, Aussagekraft und Wechselwirkungen über Sets hinweg. | Dieselbe Entscheidung von der CardSpec bis zur sichtbaren Folge mit mindestens zwei Aufrufwegen und einem abweichenden Fall vergleichen. |
 
 [RGE-23](https://chatgpt.com/space/page_d50ee2d5a9188191a214b6bb874e7bdc)
-verlangt jetzt auch für fehlerfreie Abläufe eine eigene, priorisierte
+enthält auch für fehlerfreie Abläufe eine eigene, priorisierte
 Liste der Verbesserungen. Gleiche oder fachlich vereinbare Funktionen
 sollen einen vorhandenen Baustein oder die kleinste gemeinsame Funktion
 mit wenigen notwendigen Parametern verwenden. Pro Vorschlag zwei
@@ -148,7 +149,31 @@ zählen mit. Beiseitegelegte Karten zählen nicht mit. Die Aufrufer dürfen
 die Liste sortieren, ohne das Rig zu verändern. Sie entscheiden weiterhin
 über Kontrolle, Sichtbarkeit, Kosten und Timing. Ein weiterer Parameter
 war dafür entbehrlich. Der [Leser mit Host-Parameter](../../../packages/engine/src/game/hidden-zone/nonsearch-choice-handlers.ts#L1287)
-und die weiteren vier Vorschläge bleiben zurückgestellt.
+bleibt außerhalb des Piloten. Die vier weiteren Vorschläge aus der
+Vergleichstabelle sind als RGE-U05 bis RGE-U08 beauftragt.
+
+### P2-Aufträge nach dem Piloten
+
+Am 29.12.2026 wurden sechs Umsetzungsaufträge als **BEREIT · P2**
+eingereiht. Die Tabelle hält den freigegebenen Umfang fest. Für Bearbeitung
+und Rückgabe gilt die jeweilige Auftragsseite. Die lokale Abnahme steht aus.
+
+| Auftrag | Ziel | Entscheidend für die Abnahme |
+| --- | --- | --- |
+| [RGE-U03](https://chatgpt.com/space/page_0c8199f80968819193e175013d99a20f) | RGE-13 S1-A · Siren und A Fist in the Jar | Öffentliche Fortbindung bei der Umleitung beachten. Zulässige Umleitungen und reine Startverbote unterscheiden. Vorschau und Bewertung des direkten Zugangs vergleichen. |
+| [RGE-U04](https://chatgpt.com/space/page_3447dbc66e2081919e91aed9adecab9d) | Mehrfachsuche bei Run-Zahlungen | Listenaufbauten und Zeitaufwand getrennt messen. Nur innerhalb derselben Iteration vereinfachen. Quellen, Reihenfolge, Kosten und erneute Prüfung müssen stimmen. |
+| [RGE-U05](https://chatgpt.com/space/page_71ca248dc9a481919a603819dcaf6be0) | Kartenwahl und Gebote | Fünf gleiche Zuordnungen zu Karteninstanzen und drei Leser für Gebote in zwei Etappen prüfen. Reihenfolge, Typen und zulässige Mischformen erhalten. |
+| [RGE-U06](https://chatgpt.com/space/page_1cde239fac4c81919e7db155d7b5a0cf) | Kartenzähler in Zug und Run | Gemeinsame Zustandsfunktionen verwenden. Letzten Marker, fehlende Instanz und Ablehnung ohne Teilzahlung nachweisen. |
+| [RGE-U07](https://chatgpt.com/space/page_05043197d698819187e8348f35013ea5) | Trace-Kosten und Agendapunkte | Zwei getrennt abnehmbare Berechnungen. Bei Trace die Sichtgrenzen wahren. Bei Punkten Restwert, Siegprüfung und Rez-Vorschau vergleichen. |
+| [RGE-U08](https://chatgpt.com/space/page_ff5bd88c74908191896dd2782915730f) | Schaden in Begegnungen zusammenfassen | Nur abgeschlossene Ergebnisse gemeinsam auswerten. Allgemeine Schadensauflösung, Verhinderung und Fortsetzung getrennt lassen. |
+
+Basis für Dot ist [`4b3d187e4a`](https://github.com/LevelX2/NETGRID/commit/4b3d187e4a3117554532f2da93d444c824080c3a).
+RGE-U04, RGE-U06 und die Trace-Etappe von RGE-U07 setzen zusätzlich
+die abgenommene Rückgabe von RGE-U02 voraus. Nur die jeweiligen Änderungen
+übernehmen. Beim lokalen Abgleich auf gemeinsame Dateien achten, insbesondere
+`run-duration-payment.ts` bei U04 und U06, `trace-orchestration-core.ts`
+bei U05 und U07 und `encounter-resolution.ts` bei U05 und U08. Die lokal
+bereits korrigierten Such- und Fortsetzungspfade erhalten.
 
 ### Karten und Funktionen aus RGE-U02
 
@@ -329,7 +354,7 @@ behoben.
 | S4-A · Swiss Bank Account | Die [Zahlungsprüfung](../../../packages/engine/src/game/payment/runner-payment-support.ts) lässt beide gedruckten Varianten zu, wenn sich die Rechnung noch begleichen lässt. Bei drei Credits und sechs fälligen Credits reicht die kleine Auszahlung allein nicht. Mit einer weiteren nutzbaren Quelle wie Chiba Bank Account kann sie genügen. |
 | S4-B · Jayne, Apprentice Cynic und Mateo, Apprentice Incompetent | Der [bezahlte Run](../../../packages/engine/src/game/run/start-run-action-execution.ts) wartet auf die Folgen des Ressourcenabgangs. Die [Regeltests](../../../tests/chrysalid-matrix/group-6-sacrifice-cross.test.ts) prüfen Verhinderung, Verzicht, Flatline, Bindung und Replay. Die [Chronik](../../../apps/web/features/chronicle/chrysalid-matrix-jayne.test.tsx) trennt Zahlung und Start in DE, EN und FR für beide Seiten. |
 
-**Offen bleibt S1-A (MEDIUM).** Die öffentliche Vorschau einer Umleitung
+**S1-A (MEDIUM) ist als RGE-U03 beauftragt.** Die öffentliche Vorschau einer Umleitung
 und die darauf aufbauende Bewertung gegen die fortdauernde Fortbeschränkung
 prüfen. Die native Aktionsauswahl beachtet die Sperre. Ein konkreter
 Fehlzug der KI ist damit nicht belegt. Vor der Abnahme der gesamten
