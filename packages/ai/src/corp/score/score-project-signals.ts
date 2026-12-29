@@ -680,12 +680,15 @@ export function scoreProjectForCandidate(
         reason: forcedAgendaDiscardRelief && pressure!=="current_turn_only" &&
           pressure!=="last_draw_window" ? "forced_discard" : pressure,
       });
+    const continuesDefense =
+      residentScoreDefenseBinding !== undefined &&
+      candidate.sourceCardInstanceId ===
+        residentScoreDefenseBinding.agendaInstanceId &&
+      serverId === residentScoreDefenseBinding.serverId;
     const residentBoundedStagedScoreWindow =
       serverId !== undefined &&
       serverId !== "new_remote" &&
-      candidate.sourceCardInstanceId ===
-        residentScoreDefenseBinding?.agendaInstanceId &&
-      serverId === residentScoreDefenseBinding?.serverId &&
+      continuesDefense &&
       corpRemoteHasBoundedStagedIce(
         input,
         serverId,
@@ -906,7 +909,11 @@ export function scoreProjectForCandidate(
       !sameTurnCloseout &&
       !deadlinePressure &&
       !preparedScoreContinuationAvailable &&
-      !residentScoreDefenseBinding &&
+      // A paid layer can be the preceding step of this very project.
+      // Keep its card and concrete site bound. Reprice the exposed install
+      // on the actual last click without inheriting any protection status.
+      (!residentScoreDefenseBinding ||
+        (laterTrial && input.playerView.own.clicks === 1 && continuesDefense)) &&
       !installAction.payload?.rootReplacement &&
       agendaPoints > 0 &&
       input.playerView.opponent.agendaPoints + agendaPoints <
@@ -1110,10 +1117,7 @@ export function scoreProjectForCandidate(
             candidate,
             agenda,
           ),
-          residentParent:
-            candidate.sourceCardInstanceId ===
-              residentScoreDefenseBinding?.agendaInstanceId &&
-            serverId === residentScoreDefenseBinding?.serverId,
+          residentParent: continuesDefense,
           realizedStrategySupportCount: candidate.strategySupport.length,
         }),
         ...(fundingGap !== undefined && fundingGap > 0 ? { fundingGap } : {}),

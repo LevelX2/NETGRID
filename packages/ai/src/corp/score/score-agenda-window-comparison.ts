@@ -365,6 +365,20 @@ export function developmentAfterInstall(
   };
 }
 
+// Use the same joint activation bill as the unconstrained end position.
+// A cheaper defensive subset must not finance a speculative second turn.
+function secondTurnDefenseObstacle(
+  input: AiDecisionInput,
+  view: Parameters<typeof projectedRunnerWindowRisk>[1],
+  reserve: number,
+) {
+  const full = projectedRunnerWindowRisk(input, view, 0);
+  if (full.knowledge !== "known") return full.reason;
+  if (full.terminalAccessPossible) return "terminal_access";
+  if (full.jointRezCredits + reserve > view.own.credits)
+    return "joint_defense_and_score_budget_unfunded";
+}
+
 // A final marker can be useful without opening a next-turn score.
 // Recheck the same agenda in both native projections. The two later
 // budgets are only a schedule, never a promise to advance or score.
@@ -446,15 +460,7 @@ export function lastAdvanceFitsSecondTurn(
     )
       return false;
   }
-  // A smaller defensive subset must not make an otherwise unaffordable
-  // advance appear affordable. Cover the whole current joint allocation.
-  const unreserved = projectedRunnerWindowRisk(input, view, 0);
-  if (
-    unreserved.knowledge !== "known" ||
-    unreserved.terminalAccessPossible ||
-    unreserved.jointRezCredits + reserve > view.own.credits
-  )
-    return false;
+  if (secondTurnDefenseObstacle(input, view, reserve)) return false;
   const risk = projectedRunnerWindowRisk(input, view, reserve);
   return risk.knowledge === "known" && !risk.terminalAccessPossible;
 }
@@ -615,6 +621,18 @@ export function compareCorpAgendaInstallWindow(
     reservedScoreCredits,
     observation?.notes,
   );
+  if (
+    purpose === "second_turn_install" &&
+    before.knowledge === "known" &&
+    after.knowledge === "known"
+  ) {
+    const obstacle = secondTurnDefenseObstacle(
+      input,
+      projection.runnerWindow.projectedView,
+      reservedScoreCredits,
+    );
+    if (obstacle) return stopped("score", "agenda_install:" + obstacle);
+  }
   // Both projections have already been computed. Preserve the second
   // obstacle even if the first one stops the comparison immediately.
   if (observation && check) {

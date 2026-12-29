@@ -194,7 +194,13 @@ function finalClick(
   // with an individual protection contract for every concrete install.
   // Even a single choice of new agenda competes with the clocks
   // already on the board. A one-copy quote would erase these clocks.
-  if (existing.length || [...projects.values()].some((p) => p.agenda !== agenda)) {
+  // A hidden draw has no linear price. Its measured siblings can still
+  // be compared from the common origin, never against a made-up reference.
+  if (
+    !slots.includes(reference) ||
+    existing.length ||
+    [...projects.values()].some((p) => p.agenda !== agenda)
+  ) {
     const placements = new Map<number, DrawProject>();
     for (const [i, project] of projects) placements.set(slots[i]!, project);
     return { placements };
@@ -468,12 +474,27 @@ export function planPriceSlots(
       else slots.push(index);
     },
   );
+  const prior = options[reference];
+  const drawForProtection =
+    prior?.role === "score" &&
+    prior.provider === "defense" &&
+    prior.score?.phase === "install_agenda" &&
+    prior.forecast.steps[0]?.use === "draw_card" &&
+    prior.outlook?.stop === "information_boundary" &&
+    slots.some((index) => {
+      const offer = options[index]!;
+      return (
+        offer.provider === "score" &&
+        offer.score?.phase === "install_agenda" &&
+        offer.investment === "install_card"
+      );
+    });
   const boundary = limited
     ? "limited"
     : hidden.includes(reference) &&
         !(
           allowConditionalDrawReference &&
-          options[reference]?.hand?.drawOpportunity?.preference
+          (prior?.hand?.drawOpportunity?.preference || drawForProtection)
         )
       ? "open_reference"
       : slots.length >= 2
@@ -688,7 +709,12 @@ export function preparePlanCompetition(
         throw Error("corp_competition:missing_transfer_windows");
       const pricedReference = slots.includes(reference);
       const final =
-        pricedReference &&
+        (pricedReference ||
+          (independentActions &&
+            contestedInstall &&
+            hqHold &&
+            scoreHorizon &&
+            facts.alternatives[reference]?.role === "score")) &&
         finalClick(
           s,
           slots.map((i) => entries[i]!),
@@ -704,7 +730,14 @@ export function preparePlanCompetition(
           independentActions,
         );
       if (final && !("placements" in final))
-        return { receipt: { basis: "agenda", hidden, ...final } };
+        return {
+          receipt: {
+            basis: "agenda",
+            hidden,
+            ...(!pricedReference ? searchEvidence : {}),
+            ...final,
+          },
+        };
       const placements = final ? final.placements : undefined;
       // Compare all measured continuations already admitted for each start.
       // One executable first step still owns exactly one vote.

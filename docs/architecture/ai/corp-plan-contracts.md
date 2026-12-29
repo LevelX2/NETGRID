@@ -597,6 +597,21 @@ bleiben bindend. Eine höhere bedingte Punktexposition muss durch den
 bereits berechneten Mehrwert der früheren Wertung gedeckt sein.
 Pflichten und laufende Bindungen bleiben vorrangig.
 
+Hat die Verteidigung für das Wertungsprojekt bereits ein Fort
+vorbereitet, kann Maestro H den Einbau auch beim letzten Klick für den
+zweiten Folgezug prüfen. Die bestehende Bindung gilt dabei für dieselbe
+Agenda im selben konkreten Fort. Der Wertungsplan prüft die verbleibenden
+Marker und die Verteidigungskosten neu. Die gemeinsame Aktivierungssumme
+der Stellung vor Abzug der Marker muss weiter finanzierbar sein. Ein
+günstigerer Teil der Abwehr darf den fehlenden Betrag nicht verdecken.
+
+Ist der bisherige Vorschlag eine verdeckte Kartensuche der Verteidigung
+für den Agendaeinbau, bleibt ihr Wert offen. Ein tatsächlich zugelassener
+Einbau und weitere messbare Alternativen können dennoch eigene Preise
+erhalten. `conditional_reference` benennt den Vergleich unter den bekannten
+Wegen. Die Suche erhält keinen Schätzwert für die verdeckte Karte. Der
+beste bekannte Weg ersetzt die bisherige Wahl in diesem Fall nicht.
+
 Mit zwei verbleibenden Klicks prüft die [Vorschau](../../../packages/ai/src/simulation/corp-projected-plan-check.ts)
 den gleichen Einbau nach einem eigenständigen Geldzug mit positivem
 Ertrag. Der Wertungsplan muss Projekt, Ort und Befehl für den erreichten

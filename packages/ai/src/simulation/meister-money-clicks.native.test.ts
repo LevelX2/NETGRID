@@ -2410,8 +2410,16 @@ it.each([[424], [424, 493]].map((cards) => ({ cards })))(
     });
     const { rows } = validateCompetitionPriceReceipt(receipt);
     if (cards.length === 1) {
-      expect(receipt.competition!.reason).toBe("open_reference");
-      expect(rows).toBeNull();
+      expect(receipt.competition!.reason).toBe("conditional_reference");
+      expect(rows).toHaveLength(2);
+      expect(rows!.some((r) => r.index === receipt.reference)).toBe(false);
+      expect(rows!.find((r) => r.index === slot)).toMatchObject({
+        protected: false,
+        contested: { next: true, funded: true, theftWins: false },
+      });
+      expect(rows!.find((r) => r.index === slot)!.total).toBeGreaterThan(
+        rows!.find((r) => r.index !== slot)!.total,
+      );
       expect(receipt.selected).toBe(receipt.reference);
       expect(summary.legal.find((a) => a.id === summary.choice)?.type).toBe(
         "draw_card",
@@ -2987,6 +2995,99 @@ function passRunnerAndDraw(state: GameState) {
     );
   return state;
 }
+
+it.each([
+  { cash: 14, extra: 582, layer: 450, offered: true },
+  { cash: 14, extra: 405, layer: 450, offered: true },
+  { cash: 14, extra: 432, layer: 450, offered: false },
+  { cash: 7, extra: 582, layer: 450, offered: false },
+  { cash: 14, extra: 582, layer: 451, offered: true },
+])(
+  "Q compares the bound project after its real defense step %j",
+  ({ cash, extra, layer, offered }) => {
+    const opening = developmentPosition({
+      cash,
+      clicks: 2,
+      cards: [424, extra, 567, 529, layer],
+    });
+    opening.turnSerial = 12;
+    opening.corpDevelopment.turnSerial = 12;
+    expect(validateGameState(opening).ok).toBe(true);
+    releaseAiMatchRuntime(opening.matchId);
+    try {
+      const first = diagnose(opening, "Maestro", corp, true, true);
+      expect(
+        first.summary.legal.find((a) => a.id === first.summary.choice),
+      ).toMatchObject({
+        type: "install_card",
+        target: "r1",
+        definition: layer,
+      });
+      const second = diagnose(first.state, "Maestro", corp, true, true);
+      verifyReplay(opening, second.state);
+      const { summary } = second;
+      const c = summary.probe.search!.strategicChoice!;
+      const { rows, reason } = validateCompetitionPriceReceipt(c);
+      const installed = summary.legal.find(
+        (a) =>
+          a.type === "install_card" &&
+          a.definition === 424 &&
+          a.target === "r1",
+      )!;
+      const actions = c.bindings.filter((b) => b.action === installed.id);
+      expect(actions).toHaveLength(Number(offered));
+      const actual = summary.legal.find((a) => a.id === summary.choice)!;
+      if (layer === 451) {
+        expect(actual.id).toBe(installed.id);
+        expect(rows!.find((r) => r.index === c.selected)).toMatchObject({
+          protected: true,
+          schedule: { access: 0 },
+        });
+        return;
+      }
+      expect(actual.type).toBe("draw_card");
+      expect(c.selected).toBe(c.reference);
+      if (!offered) {
+        expect(rows).toBeNull();
+        return;
+      }
+      expect(actions[0]).toMatchObject({
+        additionalScore: true,
+        root: c.bindings[c.reference]!.root,
+        site: "r1",
+      });
+      const slot = c.bindings.indexOf(actions[0]!);
+      expect(reason).toBe("conditional_reference");
+      expect(rows).toHaveLength(2);
+      expect(rows!.some((r) => r.index === c.reference)).toBe(false);
+      const project = rows!.find((r) => r.index === slot)!;
+      expect(project).toMatchObject({
+        protected: false,
+        contested: { funded: true, next: false, theftWins: false },
+        schedule: {
+          kind: "second",
+          advance: 5,
+          jointRez: extra === 405 ? 7 : 2,
+          access: 1,
+        },
+      });
+      expect(project.schedule!.free).toBeGreaterThanOrEqual(5);
+      const credit = rows!.find((r) => r.index !== slot)!;
+      expect(credit.economicOpportunity?.kind).toBe("residual_credit");
+      expect(credit.total).toBeGreaterThan(project.total);
+      // A second agenda cannot inherit the first card's staging receipt.
+      if (extra === 405) {
+        const sibling = summary.legal.find(
+          (a) => a.definition === 405 && a.target === "r1",
+        )!;
+        expect(sibling).toBeDefined();
+        expect(c.bindings.some((b) => b.action === sibling.id)).toBe(false);
+      }
+    } finally {
+      releaseAiMatchRuntime(opening.matchId);
+    }
+  },
+);
 
 it.each([
   { cash: 12, extra: 582, offered: false },
