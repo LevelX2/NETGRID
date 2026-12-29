@@ -20,7 +20,9 @@ type Measured = Board & {
   horizon: NonNullable<Board["horizon"]>;
   attack: NonNullable<Board["attack"]>;
 };
-const roles = new Set(["score", "remote", "defense", "economy"]);
+// The action executor makes no claims. Only the common, measured
+// board delta below may supply its value.
+const roles = new Set(["score", "remote", "defense", "economy", "action"]);
 const schema = "corp-linear-endings-v1";
 
 function measured(b: Board): b is Measured {

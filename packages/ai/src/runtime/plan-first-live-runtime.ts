@@ -161,6 +161,7 @@ import type { ActionSemanticCandidate } from "../action-semantic-candidate-types
 import { selectResidentPlanPortfolioExecutor } from "../plans/resident-plan-portfolio";
 import { createCorpCorePlanModules } from "../plans/corp-core-plan-modules";
 import { createCorpTacticalPlanModules } from "../plans/corp-tactical-plan-modules";
+import { createMaestroActionModule } from "../plans/maestro-action-module";
 import { createTurnCompletionPlanModule } from "../plans/turn-completion-plan-module";
 import { createRunnerCorePlanModules } from "../plans/runner-core-plan-modules";
 import { createRunnerTacticalPlanModules } from "../plans/runner-tactical-plan-modules";
@@ -520,7 +521,8 @@ export function choosePlanFirstLiveAction(
             ownerModuleId?:
               | "corp.defend_servers"
               | "corp.economy"
-              | "corp.hand_and_agenda_management";
+              | "corp.hand_and_agenda_management"
+              | "corp.maestro_action";
           }> = contexts.flatMap(({ base, strategy, fresh }) =>
             strategicDefenseInvestments(
               base,
@@ -604,42 +606,73 @@ export function choosePlanFirstLiveAction(
                 ]),
               ),
             );
-          return frames.map(
-            ({
-              variant,
-              strategy,
+          const schedule = ({
+            variant,
+            strategy,
+            actionId,
+            alternativeSite,
+            scoreVariant,
+            ownerModuleId,
+          }: (typeof frames)[number]) => {
+            const scheduled = runPlanScheduler({
+              context: variant,
+              registry,
+              ...(previous ? { previousPortfolio: previous } : {}),
+              resolveEngineWindow: resolveCurrentEngineWindow,
+            });
+            if (scheduled.lane !== "plan")
+              throw Error("corp_strategy:alternate_window");
+            scheduled.portfolio.campaigns = reconcileCorpCampaignContinuity({
+              input,
+              previous: previous?.campaigns ?? [],
+              descriptors: corpCampaignDescriptors({
+                domain: variant.domain as CorpPlanDomain,
+                portfolio: scheduled.portfolio,
+              }),
+            });
+            return {
+              context: variant,
+              runtimeResult: scheduled,
               actionId,
+              strategy,
               alternativeSite,
-              scoreVariant,
-              ownerModuleId,
-            }) => {
-              const scheduled = runPlanScheduler({
-                context: variant,
-                registry,
-                ...(previous ? { previousPortfolio: previous } : {}),
-                resolveEngineWindow: resolveCurrentEngineWindow,
-              });
-              if (scheduled.lane !== "plan")
-                throw Error("corp_strategy:alternate_window");
-              scheduled.portfolio.campaigns = reconcileCorpCampaignContinuity({
-                input,
-                previous: previous?.campaigns ?? [],
-                descriptors: corpCampaignDescriptors({
-                  domain: variant.domain as CorpPlanDomain,
-                  portfolio: scheduled.portfolio,
+              ...(scoreVariant ? { scoreVariant: true as const } : {}),
+              ...(ownerModuleId ? { ownerModuleId } : {}),
+            };
+          };
+          const suggestions = frames.map(schedule);
+          if (fortsOnly || !request?.independentActions || !request.compete)
+            return { suggestions };
+          return {
+            suggestions,
+            // A proposed route may still fail to yield a current start.
+            // Cover the remainder of the Engine list after that search.
+            independentActions(admitted: ReadonlySet<string>) {
+              const ids = input.legalActions
+                .filter(
+                  (a) => a.type !== "end_turn" && !admitted.has(a.actionId),
+                )
+                .map((a) => a.actionId);
+              if (!ids.length) return [];
+              const maestroActionIds = new Set(ids);
+              return [
+                schedule({
+                  variant: {
+                    ...context,
+                    domain: { ...domain, maestroActionIds },
+                    actionDispositions: (
+                      context.actionDispositions ?? []
+                    ).filter((d) => !maestroActionIds.has(d.actionId)),
+                  },
+                  strategy: { ...options.corpAgendaProbe!.strategy },
+                  actionId: ids[0]!,
+                  alternativeSite: false,
+                  scoreVariant: false,
+                  ownerModuleId: "corp.maestro_action",
                 }),
-              });
-              return {
-                context: variant,
-                runtimeResult: scheduled,
-                actionId,
-                strategy,
-                alternativeSite,
-                ...(scoreVariant ? { scoreVariant: true as const } : {}),
-                ...(ownerModuleId ? { ownerModuleId } : {}),
-              };
+              ];
             },
-          );
+          };
         },
         ...(options.corpStrategyRequest
           ? { strategyRequest: options.corpStrategyRequest }
@@ -1075,6 +1108,7 @@ function currentCorpPlanModules() {
     ...createCorpCorePlanModules(),
     ...createCorpTacticalPlanModules(),
     createTurnCompletionPlanModule("corp"),
+    createMaestroActionModule(),
   ];
 }
 

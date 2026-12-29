@@ -25,6 +25,9 @@ export type Price = {
   components: Components & { fort?: number };
   total: number;
   economicOpportunity?: EconomicOpportunity;
+  // A placement may tie on the measured board while having no priced
+  // activation or future use. It must not restore a strictly worse prior.
+  optionalPlacement?: true;
   attack: {
     maximum: number;
     exposure: number;
@@ -300,9 +303,48 @@ export function compareEconomicTie(tied: Price[], prior: Price) {
         row.economicOpportunity?.kind === "residual_credit" &&
         row.economicOpportunity.status === "known",
     );
+    // A new placement can tie the cash line on total yet strictly
+    // reduce the amount at risk. Require dominance over every other
+    // leader, and let the normal risk guard check the incumbent too.
+    if (knownCredit.length === 1 && tied.some((row) => row.optionalPlacement)) {
+      const safer = tied.find(
+        (row) =>
+          !row.attack.terminal &&
+          tied.every(
+            (other) =>
+              other === row ||
+              (row.attack.maximum <= other.attack.maximum &&
+                row.attack.exposure <= other.attack.exposure &&
+                (row.attack.maximum < other.attack.maximum ||
+                  row.attack.exposure < other.attack.exposure)),
+          ),
+      );
+      if (safer && safer !== knownCredit[0])
+        return {
+          selected: safer.index,
+          reason: "safer_measured_leader_over_credit" as const,
+        };
+    }
+    const comparable =
+      knownCredit.length === 1
+        ? tied.filter(
+            (row) =>
+              !(
+                row.optionalPlacement &&
+                row.attack.maximum >= knownCredit[0]!.attack.maximum &&
+                row.attack.exposure >= knownCredit[0]!.attack.exposure &&
+                !row.attack.terminal &&
+                !knownCredit[0]!.attack.terminal &&
+                !row.protected &&
+                !row.advanceProject &&
+                !row.hqTransfer &&
+                !row.economicOpportunity
+              ),
+          )
+        : tied;
     if (
       knownCredit.length === 1 &&
-      tied.every(
+      comparable.every(
         (row) =>
           row === knownCredit[0] ||
           row.economicOpportunity?.status === "unpriced",
@@ -315,9 +357,9 @@ export function compareEconomicTie(tied: Price[], prior: Price) {
     // A final marker on an accessible agenda does not buy an earlier
     // window here. Keep the strictly better, safer cash route when the
     // additional offer ties it. Never prefer cash over a tied incumbent.
-    if (knownCredit.length === 1 && tied.length === 2) {
+    if (knownCredit.length === 1 && comparable.length === 2) {
       const credit = knownCredit[0]!;
-      const other = tied.find((row) => row !== credit)!;
+      const other = comparable.find((row) => row !== credit)!;
       const marker = other.advanceProject;
       const cash = credit.schedule;
       const progress = marker?.schedule;
