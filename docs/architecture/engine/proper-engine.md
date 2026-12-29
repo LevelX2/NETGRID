@@ -15,7 +15,14 @@ Regelschritte sollen dieselbe Funktion verwenden. Verschiedene
 Kartenregeln bleiben unterscheidbar. Die [aktuellen Architekturverträge](README.md)
 führen die technischen Einzelheiten.
 
-**Stand vom 29.12.2026, 16:15 MEZ.** Der P2-Auftrag
+Fehler mit hoher Auswirkung haben Vorrang. Unabhängig von der Schwere
+eines Fehlers gehören auch kürzere Abläufe, weniger wiederholte Arbeit,
+klar getrennte Hilfsfunktionen und einheitliche Regelentscheidungen zum
+Projekt. Der [Optimierungsplan](#optimierungsplan-über-paketgrenzen-hinweg)
+führt dafür eigene Gegenproben. Auch eine fehlerfreie Mechanik kommt für
+eine Vereinfachung infrage.
+
+**Stand vom 29.12.2026, 16:31 MEZ.** Der P2-Auftrag
 [RGE-U01](https://chatgpt.com/space/page_d2debf3f78148191a20d76ecb617e92e)
 ist lokal abgenommen und in `main` enthalten. Von den 22 P3-Fachpaketen
 sind elf geliefert. Der Gesamtabgleich folgt nach den Fachprüfungen.
@@ -32,7 +39,14 @@ sind elf geliefert. Der Gesamtabgleich folgt nach den Fachprüfungen.
   Zieheffekte ergab keine neuen HIGH- oder MEDIUM-Befunde. Damit liegen
   Einzelbelege für **687 von 1.637** ursprünglichen Pfaden vor.
 - [RGE-12](https://chatgpt.com/space/page_044eff20dd608191b04443ce29cadb65)
-  ist aktiv und umfasst 97 Pfade zu Korp, Agenden und Ausspielen.
+  hat nach Etappe 3 wegen eines P2-Auftrags pausiert. Die 66 von 97
+  gesicherten Pfaden und ihre Git-Objektkennungen stimmen mit der
+  Ausgangsversion überein. Sie zählen noch nicht als Lieferung.
+  Drei historische HIGH-Hinweise zuerst am aktuellen Stand nachstellen.
+  Bei Corporate Headhunters geht es um die Handgröße nach unterbrochenem
+  Schaden, bei Data Fort Reclamation um die Restzahlung mit Government
+  Contract und bei Priority Requisition um die Folgeauswahl von Scrap
+  Eater. Keiner dieser drei Fälle ist in den 21 behobenen enthalten.
   RGE-13 bis RGE-22 folgen in der P3-Reihe.
   [RGE-23](https://chatgpt.com/space/page_d50ee2d5a9188191a214b6bb874e7bdc)
   gleicht die Fachpakete nach deren Rückgabe ab.
@@ -40,6 +54,140 @@ sind elf geliefert. Der Gesamtabgleich folgt nach den Fachprüfungen.
   dienen der Übergabe, Fortsetzung und lokalen Abnahme. P3 umfasst
   Analyse und Vorschläge. Eine Umsetzung erfordert einen eigenen Auftrag.
   Priorität und Abnahme bleiben getrennt.
+
+## Optimierungsplan über Paketgrenzen hinweg
+
+### Was die Dot-Aufträge abdecken
+
+Der Abgleich im Space bestätigt alle 22 Verweise in RGE-23 und die
+Zuordnung aller 1.637 ursprünglichen Pfade. Jeder Fachauftrag verlangt
+je Pfad den Aufrufer, einen Gegenfall und ein Ergebnis. Alle fragen nach
+Typgrenzen, Abhängigkeiten, doppelter Logik,
+Wartbarkeit, Laufzeit, Speicher und Testlücken. Für Karten verlangen sie
+eine zweite Anwendung oder einen zulässigen Parameter und einen Fall, der
+abweicht. Zusätzlich prüfen sie Spielbarkeit, Sichtschutz, Fehlerausgaben,
+Zufall, Wiedereinstieg und Replay. Die Prüfungen erfolgen anhand
+des Quelltexts. Bei konkreten Fragen sind gezielte Einzeltests möglich.
+Eine Laufzeitmessung gehört nicht automatisch zu jeder Rückgabe.
+
+| Projektziel | Schwerpunkt der Aufträge | Was über die Einzelprüfung hinaus zu klären ist |
+| --- | --- | --- |
+| Abläufe vereinfachen | RGE-01/02, 08 und 10–16 verfolgen Kosten, Auswahl, Unterbrechung und Rückkehr. | Welche Schritte teilen mehrere Einstiege? Wo muss eine abweichende Reihenfolge bleiben? |
+| Doppelte Ausführung vermeiden | [RGE-05](https://chatgpt.com/space/page_a4e98c0a8830819191bc3525c6f670c7) untersucht Kopien und wiederholte Abfragen. [RGE-17](https://chatgpt.com/space/page_1fe7b482b7d48191ba75e0981673f888) und [RGE-18](https://chatgpt.com/space/page_72818661fdfc8191aadcaf64eb63cb32) vergleichen Vorschauen mit der nächsten echten Aktion. | Aufrufe je Entscheidung zählen. Notwendige Neuprüfung nach einer Änderung von erneutem Lesen desselben Zustands trennen. |
+| Hilfsfunktionen und Zuständigkeiten klären | RGE-06 bis 09 und [RGE-19](https://chatgpt.com/space/page_dd226e4d9f6c81918cbb9722b7b39a8e) prüfen Zustandsänderungen, Kartenparameter, Berechnungen und Abhängigkeiten. | Wo wird dieselbe Fachentscheidung an mehreren Stellen gepflegt? Welche bestehende Funktion kann sie übernehmen? |
+| Einheitliches Verhalten sichern | RGE-03/04 prüfen Spielersichten und Chronik. [RGE-20](https://chatgpt.com/space/page_096b4f3b1df88191b281d3a275e5aecd), [RGE-21](https://chatgpt.com/space/page_96f3823d917081918643742d383014b0) und [RGE-22](https://chatgpt.com/space/page_6745b8f4d2388191b20a92ee0538c48e) prüfen Testaufbau, Aussagekraft und Wechselwirkungen über Sets hinweg. | Dieselbe Entscheidung von der CardSpec bis zur sichtbaren Folge mit mindestens zwei Aufrufwegen und einem abweichenden Fall vergleichen. |
+
+[RGE-23](https://chatgpt.com/space/page_d50ee2d5a9188191a214b6bb874e7bdc) verlangt bereits gemeinsame
+Ursachen, die kleinste geeignete Funktion, Gegenargumente und einen Plan
+mit Aufwand, Abhängigkeiten und Abnahme. Eine vollständige Suche nach
+Kopien über Paketgrenzen und die Anzahl wiederholter Ausführungen im
+Spiel sind damit noch nicht belegt. Die Einzelaufträge weiterführen.
+Für RGE-23 empfiehlt sich eine eigene Liste der Verbesserungen, auch für
+fehlerfreie Abläufe. Je Kandidat festhalten, was entfällt, welche
+Stelle die Regel übernimmt, welche Unterschiede bleiben und ob die
+Entscheidung **zusammenführen**, **getrennt lassen** oder **erst messen**
+lautet. Eine bereits übernommene Änderung nur einmal zählen.
+
+### Gemeinsame Regelentscheidungen
+
+Für jede Mechanik dieselbe Kette verfolgen. Die CardSpec liefert die
+Parameter. Angebot und Vorschau verwenden dieselbe fachliche Berechnung
+wie die Ausführung, jeweils mit den zulässigen Informationen. Vor einer
+Zustandsänderung prüft die Engine die aktuellen Voraussetzungen. Nach einer
+Unterbrechung setzt sie am offenen Schritt fort. Sie bucht Kosten und
+Wirkung jeweils einmal. Das Ereignis belegt das tatsächliche Ergebnis
+für den jeweiligen Empfänger. Eine Vorhersage, eine begonnene Wahl und
+eine abgeschlossene Zahlung können verschieden sein.
+
+- **Bereits umgesetzt.** [RGE-U01](#auswertung-von-rge-u01) hat die
+  Restmenge gebundener Aktionen und das Lesen von Optionskennungen
+  vereinheitlicht. Die [gemeinsame Zielauswahl](../../../packages/engine/src/game/install/runner-program-install-targets.ts)
+  gilt inzwischen auch für die private Suche und die verzögerte
+  Installation. WNS License verwendet die vorhandene Prävention.
+- **Nächster Vergleich.** RGE-08 S2B-A und RGE-12 S1-A betreffen
+  dieselbe Frage. Wann darf eine begonnene Gutschrift als erhalten
+  erscheinen? [Corporate War](../../../packages/engine/src/game/corp/scored-agenda/score-credit-swing-sequence.ts)
+  und Corporate Retreat mit direkter Zahlung, offener Verteilung und
+  tatsächlichem Nullergebnis vergleichen. Bei Abweichung die verbuchte
+  Menge an der gemeinsamen Abrechnung ermitteln. Die Auslöser bleiben
+  kartenspezifisch. Der Zwischenstand belegt keinen falschen Kontostand.
+- **Einheitlichkeit prüfen.** Bei [Fälligkeit und Reihenfolge zum Zugbeginn](../../../packages/engine/src/ability-engine/card-implementation-runtime-lifecycle-start.ts#L105)
+  prüft `isRunnerStartAbilityDue` für bestimmte Fähigkeiten zusätzlich
+  die offene Kartenlage. Die Prüfung der [Reihenfolge gleichartiger Kopien](../../../packages/engine/src/ability-engine/card-implementation-runtime-lifecycle-start.ts#L141)
+  filtert unmittelbar nach der Bedingung. RGE-07 belegt eine vorgelagerte
+  Fälligkeitsprüfung. Mit offener und verdeckter Kopie prüfen, ob der
+  gemeinsame Filter die gleiche Menge liefert. Eine Abweichung im Spiel
+  ist bisher unbelegt.
+
+### Wo sich gemeinsame Funktionen lohnen können
+
+Ein lokaler Vergleich der Funktionskörper ergänzt die Dateiprüfung.
+Auf `d3410f0102` ergeben sich **25 Gruppen identischer Funktionskörper**
+mit insgesamt 62 Funktionen in 43 Dateien. **15 Gruppen verteilen sich
+auf mehrere Fachpakete.**
+Auf `cc7ddd1179` waren es 26 Gruppen mit 73 Vorkommen. Der Unterschied
+entspricht den elf in RGE-U01 entfernten Optionslesern. Die Tabelle
+ordnet neun Gruppen in fünf Prüfungen nach Umsetzbarkeit und dem Risiko
+abweichender Regeln. Gleicher Text kann andere lokale Funktionen aufrufen.
+Er gibt weder die Häufigkeit der Ausführung noch die mögliche Zeitersparnis an.
+
+| Reihenfolge | Beleg auf dem Integrationsstand | Kleinste Änderung und Gegenprobe |
+| --- | --- | --- |
+| 1. Installierte Runner-Karten | Fünf gleiche Funktionen `runnerInstalledCardIds`, darunter der [vorhandene gemeinsame Leser](../../../packages/engine/src/mechanics/runner-installed-cards.ts) und [Run-Zahlungen](../../../packages/engine/src/game/run/run-duration-payment.ts#L1076). RGE-10 benennt bereits zwei Kopien. | Den physischen Bestand gemeinsam lesen. Filter für Kontrolle, Sicht und zulässige Kosten bleiben beim Aufrufer. Programme auf Hosts und beiseitegelegte Karten vergleichen. Reihenfolge der Angebote erhalten. |
+| 2. Kartenwahl und Gebote | Fünfmal [`selectedChoiceCardIds`](../../../packages/engine/src/game/hidden-zone/search-choice-handlers.ts#L1383) und dreimal `selectedBidAmount`. Das ist der Schritt **nach** dem Lesen der Optionskennungen. | Die bestehende [Zuordnung](../../../packages/engine/src/game/choices/hidden-zone-choice.ts#L32) für typisierte Kartenwerte prüfen. Zahlen separat lesen. Fehlende, nicht passende und doppelte Werte sowie die Reihenfolge prüfen. Die [Begegnung](../../../packages/engine/src/game/run/encounter-resolution.ts#L1310) überspringt andersartige Werte. Erst die erlaubten Optionen klären. |
+| 3. Zähler verändern | `setCardCounter` dreimal, `spendCardCounter` zweimal in Zug, Run und [Zustandsverwaltung](../../../packages/engine/src/game/state/turn-flags-counters.ts#L17). | Bestehende Zustandsfunktionen verwenden, wenn Instanzprüfung und Abhängigkeiten passen. Null, letzter Marker, unzureichender Bestand und fehlende Instanz müssen dieselben Folgen haben. |
+| 4. Kosten und Punkte | Die [Trace-Vorschau](../../../packages/engine/src/game/view/visible-runner-trace-support-quote.ts#L297) wiederholt `costForTraceAbility` aus der [Ausführung](../../../packages/engine/src/game/trace/trace-orchestration-core.ts#L2163). [Anzeige](../../../packages/engine/src/game/view/card-view.ts#L1696) und [Siegprüfung](../../../packages/engine/src/game/win-conditions.ts#L94) enthalten jeweils `agendaPoints` und `agendaPointsForScoredCard`. | Nur die gemeinsamen Berechnungen teilen. Bei Trace Kredit, Erschöpfen und Trash der Quelle kombinieren. Bei Punkten den [Restwertvergleich](#nächster-vergleich-für-rge-09) einbeziehen. Fehlende Daten und die Sichtgrenzen der Vorschau gesondert erhalten. |
+| 5. Schaden zusammenfassen | [Gedruckte Effekte](../../../packages/engine/src/game/run/encounter-printed-effects.ts#L1076) und [Begegnung](../../../packages/engine/src/game/run/encounter-resolution.ts#L1254) implementieren `aggregateDamageSummaries` identisch. Die [allgemeine Schadensauswertung](../../../packages/engine/src/game/damage/damage-event-resolution.ts#L381) unterscheidet sich. | Die beiden Begegnungspfade zuerst vergleichen. Bei leerer Folge, gemischten Schadensarten oder nur früher vorliegendem Kernschaden unterscheiden sich Vorbedingungen und Ergebnisfelder. Den dritten Pfad bis zur fachlichen Klärung getrennt lassen. |
+
+Zu den übrigen 16 Gruppen ist jeweils ein Funktionsname als Einstieg
+in die Suche angegeben. Die beiden Gruppen um `definitionForEvent` und
+`definitionFor` überschneiden sich im Namen. Ihre Körper unterscheiden
+sich.
+
+- Bei **Zustand und Kartendaten** geht es um `definitionForEvent`,
+  `definitionFor`, `hasHostingCycle` und `ensureSpecialZones`. Für Hostzyklen
+  klären, ob die Importdiagnose unabhängig bleiben soll.
+- Bei **Angeboten und Kosten** geht es um `searchStackToGripTargets`,
+  `clickCostForAction`, `creditCostForAction` und
+  `selfRezAdditionalCostsForIce`. Die vor Kosten geprüfte Zulässigkeit
+  mit der tatsächlich bezahlten Variante vergleichen.
+- Bei **Run und Zugriff** geht es um `fortRunWindowImplementationForCard`,
+  `iceIsOnCurrentRunServer`, `hasRunEncounterInterventionKind`,
+  `isBreachEntryHidden` und `accessQueueZone`. Insbesondere temporäre
+  Begegnungen und Empfängerrechte unterscheiden.
+- Bei **Ergebnis und Vergleich** geht es um `appendScoreCreditEffect`,
+  `applySequencePayloadPatch` und `canonicalValue`. Öffentliche Ergebnisse,
+  interne Zustandsänderung und Gleichheit der Eingaben getrennt prüfen.
+
+**Reproduzierbarkeit.** Je Git-Stand unter `packages/engine/src` mit
+TypeScript 6.0.3 alle benannten `FunctionDeclaration` mit Körper rekursiv
+lesen. Für die Dateiauswahl gelten die [Ausschlüsse der Bestandsaufnahme](#weitere-wiederverwendung).
+Auf `d3410f0102` sind es 5.053 Deklarationen in einer Auswahl von 985
+TypeScript-Dateien. Zeilenenden auf LF setzen und `body.getText(source)`
+ab 120 Zeichen einschließlich Klammern exakt gruppieren. Nur Gruppen in
+mindestens zwei Dateien zählen. Der Grenzwert dient der Sichtung. Ab
+300 Zeichen bleiben zehn Gruppen. Pfeilfunktionen, Methoden und bloß
+sinngleiche Ausdrücke sind nicht erfasst.
+
+### Wiederholte Ausführung prüfen
+
+Ein konkreter Fall für RGE-05 und RGE-17 liegt in der Korp-Vorschau.
+[`applyExactChoice`](../../../packages/engine/src/game/view/corp-punish-route-quotes.ts#L1149)
+sucht das Angebot für die Auswahl. Unmittelbar danach sucht
+[`projectPunishAction`](../../../packages/engine/src/game/view/corp-punish-route-quotes.ts#L1175)
+im selben Zustand für dieselbe Seite erneut nach dessen Kennung. Beide
+lesen die vollständige Liste. Bei aktivem Entscheidungsrahmen kann das
+zweite Lesen eine Kopie statt einer Neuberechnung sein.
+
+Zuerst die beiden Lesevorgänge nach dem [Messplan](#aufwand-je-entscheidung-messen)
+getrennt zählen. Dann die interne Weitergabe des bereits gebundenen
+Angebots mit dem [selektiven Abruf](../../../packages/engine/src/game/legal-actions.ts#L268)
+vergleichen. Andere Aufrufer mit bloßer Kennung brauchen weiter die
+aktuelle Bindung. Einen vollständigen Listenabruf nur einsparen, wenn
+Angebot, Kosten, Spielersichten, Zufallsfolge und StateHash übereinstimmen.
+Geänderte Finanzierung, ein anderes Timing oder ein Zweig gleicher Version
+müssen getrennt bleiben. Die Neuprüfung externer Aktionen in `applyAction`
+bleibt in jedem Fall erhalten.
 
 ## Auswertung RGE-02 bis RGE-10
 
@@ -95,10 +243,10 @@ zu prüfen. Für weitere Sonderinstallationen prüfen, ob sie den gemeinsamen
 Zielvertrag bereits nutzen. Dazu gehören die freie Installation nach
 offenem Vorzeigen und temporäre Programme aus Stack oder Heap.
 
-### Reihenfolge der nächsten Prüfungen
+### Weitere Prüfungen zu RGE-02 bis RGE-10
 
-Die sieben MEDIUM-Hinweise aus RGE-02 bis RGE-10 einschließlich der
-bedingten Fälle sind noch offen. Für die Abnahme gilt folgende Reihenfolge.
+Die sieben MEDIUM-Hinweise einschließlich der bedingten Fälle sind
+noch offen. Für diese Rückgaben gilt folgende Reihenfolge.
 
 1. RGE-04 S1-A mit Chiba und Cascade vom Öffnen der Zahlungshilfe bis
    zur Installation verfolgen. Den öffentlichen Klickbeleg und den
@@ -552,7 +700,9 @@ anderem Geschwisterzweig muss verschiedene Ergebnisse erlauben.
    bis zur Reproduktion als solche gekennzeichnet. Die
    [Testregeln](../../runbooks/testing.md) bestimmen die gezielte Prüfung.
 3. Je Etappe hier Ergebnis, Entscheidung, Gegenprobe und offene Grenze
-   fortschreiben. Den nächsten Einstieg im Projektstatus abgleichen.
+   fortschreiben. Auch Vorschläge zur Vereinfachung ohne Regelverstoß
+   und begründete Ausnahmen im [Optimierungsplan](#optimierungsplan-über-paketgrenzen-hinweg)
+   festhalten. Den nächsten Einstieg im Projektstatus abgleichen.
    Gemeinsame Regeln wie die [Zugarchitektur](turn-runtime-architecture.md)
    an der fachlichen Quelle pflegen. Die [Bereichsübersicht](README.md#proper-engine)
    führt zu diesen Quellen.
@@ -589,8 +739,10 @@ Der [Gesamtabgleich RGE-23 mit allen Fachpaketen](https://chatgpt.com/space/page
 prüft tatsächliche Einzelbelege, offene Pfade und Überschneidungen gegen
 das Inventar. Vor jeder Umsetzung die Befunde gegen den dann
 gültigen Stand prüfen. Der Abschluss setzt voraus, dass jede Datei zugeordnet
-und geprüft ist, neue und geänderte Pfade abgeglichen sind und jeder
-wesentliche Befund mit Entscheidung und Nachweis oder offener Grenze
-erklärt ist. Anschließend diese Seite gemäß der
+und geprüft ist und neue sowie geänderte Pfade abgeglichen sind.
+Jeder wesentliche Befund braucht eine Entscheidung mit Nachweis oder
+offener Grenze. Das gilt auch für wiederholte Arbeit, gemeinsame
+Regelschritte und die begründete Trennung ähnlicher Abläufe.
+Anschließend diese Seite gemäß der
 [Dokumentationsrichtlinie](../../decisions/documentation-retention.md#fachliche-abschlussdokumentation)
 als fachliche Abschlussbeschreibung fortführen.

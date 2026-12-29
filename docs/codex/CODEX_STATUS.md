@@ -108,12 +108,13 @@ cannot establish a win-rate advantage for H.
 
 [Proper Engine](../architecture/engine/proper-engine.md) tracks the Rules
 Engine review, evidence and optimization plan. RGE-U01 and all 21 confirmed
-HIGH corrections from RGE-01 through RGE-10 are on local `main`. The last
-nine were reproduced and checked in `22e2f10f2f`. Eleven delivered P3
-reviews cover 687 of 1,637 original paths. RGE-11 has no new HIGH or
-MEDIUM findings. RGE-12 is active. Reconcile changed and new paths before
-Space acceptance. Next examine the public click receipt during payment
-support, retired forts and imported action grants.
+HIGH corrections through RGE-10 are on local `main`. Eleven delivered P3
+reviews cover 687 of 1,637 original paths. RGE-12 paused after 66 of 97
+paths for higher priority work. Check its three historical HIGH findings
+against current play first. Reconcile changed and new paths before Space
+acceptance. The [optimization plan](../architecture/engine/proper-engine.md#optimierungsplan-über-paketgrenzen-hinweg)
+also tracks shared rule decisions, duplicate helpers and repeated work
+per decision independently of defect severity.
 
 ### Better Tests
 
