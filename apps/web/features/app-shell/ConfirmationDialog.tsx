@@ -7,6 +7,7 @@ export type ConfirmationDialogRequest = {
   title: string;
   message: string;
   confirmLabel: string;
+  confirmDisabled?: boolean;
   cancelLabel?: string;
   tone?: "danger" | "neutral";
   alternative?: { label: string; onSelect(): void };
@@ -65,7 +66,9 @@ export function ConfirmationDialog({
             <h2 id={titleId}>{request.title}</h2>
           </div>
         </div>
-        <p id={messageId}>{request.message}</p>
+        <p id={messageId} aria-live="polite">
+          {request.message}
+        </p>
         <div
           className="confirmationDialogActions"
           data-choice={request.alternative ? "true" : undefined}
@@ -81,6 +84,7 @@ export function ConfirmationDialog({
           </button>
           <button
             className={`button primary ${tone === "danger" ? "dangerButton" : ""}`}
+            disabled={request.confirmDisabled}
             onClick={onConfirm}
             type="button"
           >

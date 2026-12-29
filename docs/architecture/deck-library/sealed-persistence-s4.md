@@ -83,6 +83,14 @@ gilt weiterhin. „Meine Spiele“ zeigt Gesamtbelegung, Status, Frist und
 Ablaufdatum. Beide Accounts können ihre eigene Vorbereitung nach Logout,
 Neustart und an einem anderen Tag öffnen.
 
+Beim Öffnen von „Partie bewusst speichern“ gegen den Computer fragt der
+Webclient die aktuelle Belegung des Kontos ab. Ist das Solo-Limit erreicht,
+zeigt der Dialog die Zahl der gespeicherten Partien und das Limit. Sind nur
+die gemeinsamen Plätze voll, prüft er anhand der Match-ID in den eigenen
+Sealed-Begegnungen, ob die Partie bereits einen Platz belegt. Bis zur
+erfolgreichen Prüfung bleibt die Bestätigung gesperrt. Die Abfrage reserviert
+keinen Platz und hält die Uhr nicht an. Beim Speichern prüft der Server erneut.
+
 ## Ablauf, Wiederaufnahme und Fehlerfestigkeit
 
 `encounter-match-integration.ts` verbindet Ledger, bestehende

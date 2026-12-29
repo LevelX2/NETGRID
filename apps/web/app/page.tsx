@@ -200,6 +200,7 @@ import {
   MatchInterruptionNotice,
   type PauseAction,
 } from "../features/match-session/MatchInterruptionNotice";
+import { openSoloSaveDialog } from "../features/match-session/solo-save-dialog";
 import { useAccountReadySocket } from "../features/match-session/useAccountReadySocket";
 import { ActiveMatchTopbar } from "../features/app-shell/ActiveMatchTopbar";
 import { ActiveMatchWorkspaceArea } from "../features/app-shell/ActiveMatchWorkspaceArea";
@@ -2510,14 +2511,16 @@ function GamePage({
       return;
     }
     const version = payload.matchVersion;
-    setConfirmationDialog({
-      title: interruptionT("saveConscious"),
-      message: interruptionT("saveConsciousConfirm"),
-      confirmLabel: interruptionT("saveConscious"),
-      tone: "neutral",
+    const binding = sessionState.captureSession();
+    void openSoloSaveDialog({
+      matchId: session.matchId,
+      refreshCapacity: () => refreshOwnActiveMatches(true),
+      setDialog: setConfirmationDialog,
+      t: interruptionT,
       onConfirm: async () => {
         const current = sessionState.getSnapshot().view;
         if (
+          sessionState.isCurrent(binding) &&
           current?.matchId === session.matchId &&
           current.matchVersion === version
         )

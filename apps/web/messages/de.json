@@ -5735,6 +5735,10 @@
       "match_offline_timeout": "Fortsetzungsfrist abgelaufen · ohne Wertung"
     },
     "saveConscious": "Partie bewusst speichern",
+    "saveChecking": "Speicherplatz wird geprüft …",
+    "saveSoloFull": "Du kannst diese Partie nicht speichern. Du hast bereits {count, plural, one {eine Partie} other {# Partien}} gegen den Computer gespeichert und damit dein Limit erreicht ({count}/{limit}).",
+    "saveSharedFull": "Du kannst diese Partie nicht speichern. Alle gemeinsamen Speicherplätze sind belegt ({count}/{limit}).",
+    "saveCheckFailed": "Der Speicherplatz konnte nicht geprüft werden. Bitte schließe das Fenster und versuche es erneut.",
     "saveConsciousConfirm": "Die Partie wird gespeichert, die Spieluhr eingefroren und der aktive Platz freigegeben. Die serverseitige Aufbewahrungsfrist beginnt jetzt; ein Verbindungsabbruch allein verlängert sie nicht.",
     "pauseChanged": "Die Partie wurde zwischenzeitlich geändert. Bitte bestätige das Speichern erneut.",
     "daysRemaining": "Noch {count, plural, one {# Tag} other {# Tage}}",
