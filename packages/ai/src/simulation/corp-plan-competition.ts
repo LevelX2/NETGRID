@@ -59,24 +59,44 @@ export { rankCorpPlans } from "./corp-plan-ranking";
 
 type Entry = ReturnType<typeof describeStrategyLine>;
 
-// The linear price uses the best installed project. D1a may only
-// attribute it to this offer when every endpoint has exactly its agenda.
+function installedAgendas(servers: readonly RootProjection[]) {
+  return servers.flatMap((server) =>
+    visibleInstalledRoot(server)
+      .filter((card) => card.known && card.type === "agenda")
+      .map((card) => ({ id: card.instanceId, site: server.id })),
+  );
+}
+
+// Only an additional copy at the requested site may join the comparison.
+// All previous agendas must still be present at their original sites.
+function agendaPlacement(
+  before: readonly RootProjection[],
+  after: readonly RootProjection[],
+  agenda: string | undefined,
+  target: string | undefined,
+) {
+  const end = installedAgendas(after);
+  const copy = end.find((p) => p.id === agenda);
+  if (!copy || (target === "new_remote"
+    ? before.some((s) => s.id === copy.site)
+    : copy.site !== target)) return;
+  if (end.length === 1) return "sole";
+  const prior = installedAgendas(before);
+  if (end.length === prior.length + 1 &&
+      prior.every((p) => p.id !== agenda &&
+        end.some((e) => e.id === p.id && e.site === p.site)))
+    return "additional";
+}
+
+// The single-project experiment may only use the best installed
+// project's price when that project is the only one at the endpoint.
 export function soleAgendaAtTarget(
   before: readonly RootProjection[],
   after: readonly RootProjection[],
   agenda: string | undefined,
   target: string | undefined,
 ) {
-  const installed = after.flatMap((server) =>
-    visibleInstalledRoot(server)
-      .filter((card) => card.known && card.type === "agenda")
-      .map((card) => ({ id: card.instanceId, site: server.id })),
-  );
-  return installed.length === 1 &&
-    installed[0]!.id === agenda &&
-    (target === "new_remote"
-      ? !before.some((s) => s.id === installed[0]!.site)
-      : target === installed[0]!.site);
+  return agendaPlacement(before, after, agenda, target) === "sole";
 }
 
 function open(reason: string) {
@@ -691,6 +711,10 @@ export function preparePlanCompetition(
       const installs = placements || reviewEarlier
         ? new Map<number, string>()
         : undefined;
+      const additional = new Map<object, {
+        agenda: string;
+        schedule?: import("./corp-score-schedule").ScoreSchedule;
+      }>();
       if (installs) {
         for (const [k, offer] of offers.entries()) {
           const sibling = extra[k - first.length];
@@ -717,11 +741,17 @@ export function preparePlanCompetition(
             p.actionIds?.includes(entry.binding.action));
           if (!project) continue;
           const endpoint = windows!.get(offer.outlook!.after);
-          if (!project.agendaInstanceId || !endpoint?.complete ||
-              !soleAgendaAtTarget(v.servers, endpoint.projectedView.servers,
-                project.agendaInstanceId, project.serverId))
+          const agenda = project.agendaInstanceId;
+          if (!agenda || !endpoint?.complete)
             return { receipt: { basis: "turn", hidden, ...open("unbound_early_agenda") } };
-          installs.set(index, project.agendaInstanceId);
+          const placement = agendaPlacement(v.servers,
+            endpoint.projectedView.servers, agenda, project.serverId);
+          if (!placement || (placement === "additional" &&
+              !(independentActions && scoreHorizon)))
+            return { receipt: { basis: "turn", hidden, ...open("unbound_early_agenda") } };
+          if (placement === "additional")
+            additional.set(offer.outlook!.after, { agenda });
+          installs.set(index, agenda);
         }
       }
       const holding =
@@ -763,7 +793,13 @@ export function preparePlanCompetition(
         discount,
         holding?.values,
         scoreHorizon && windows
-          ? (key, rez) => forecastScoreWindows(s.input, windows.get(key), rez)
+          ? (key, rez) => {
+              const target = additional.get(key);
+              return forecastScoreWindows(s.input, windows.get(key), rez, undefined,
+                target && ((id, plan) => {
+                  if (target.agenda === id) target.schedule = plan;
+                }));
+            }
           : undefined,
       );
       if (!priced.rows)
@@ -776,6 +812,10 @@ export function preparePlanCompetition(
             ...open(priced.reason),
           },
         };
+      for (const target of additional.values()) {
+        if (!target.schedule)
+          return { receipt: { basis: "turn", hidden, ...open("unbound_early_agenda") } };
+      }
       const forts =
         earlyFort && windows
           ? offers.map(({ outlook }, k) =>
@@ -813,7 +853,11 @@ export function preparePlanCompetition(
         const site = options[index]!.site;
         const end = options[index]!.outlook!.after;
         const agenda = installs?.get(index);
-        const exact = agenda ? schedule : undefined;
+        const added = additional.get(end);
+        const exact = added ? added.schedule : agenda ? schedule : undefined;
+        // The schedule object comes from this exact Runner window. A
+        // different project's higher score never certifies this install.
+        const counted = !hold?.counted && exact === schedule;
         const secured = !!exact && exact.kind !== "none" && accessBound(exact) === 0;
         const clocks = agenda ? holding?.byAgenda.get(agenda) : undefined;
         // The risk review sees only original slots and the clock for
@@ -888,7 +932,8 @@ export function preparePlanCompetition(
                 protected: secured,
                 // A more valuable card still in HQ cannot justify exposing
                 // the installed card to gain time.
-                ...(exact && !hold?.counted && !(placements && secured)
+                ...(added && exact ? { additionalProject: { schedule: exact, counted } } : {}),
+                ...(exact && counted && !(placements && secured)
                   ? {
                       contested: {
                         ...(holdingWindows ? { holdingWindows } : {}),

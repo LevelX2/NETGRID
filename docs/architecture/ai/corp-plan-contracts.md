@@ -672,6 +672,19 @@ stehen in `searchCoverage`. Unfertige Folgen erhalten keinen Endpreis.
 Ein zusätzlicher Weg hat keine eigene Stimme und verlängert die Suche
 nicht.
 
+Liegt schon eine Agenda aus, darf der unabhängige Vergleich vor dem
+letzten Klick genau eine weitere am vorgesehenen Ort prüfen. Alle
+bisherigen Agenden müssen in ihren jeweiligen Forts liegen bleiben.
+Die [Wertungsprognose](../../../packages/ai/src/simulation/corp-score-windows.ts)
+ordnet der neuen Karte den Zeitplan aus derselben Runner-Projektion zu.
+Im Beleg `additionalProject` steht ihre eigene Zugriffs- und Finanzierungsrechnung.
+`counted` zeigt, ob genau dieser Zeitplan den Fortschrittswert der
+Endstellung geliefert hat. Die Preisberechnung zählt weiterhin nur
+eine Chance. Eine andere, besser geschützte Agenda kann weder die
+Deckung des neuen Forts noch einen früheren Wertungstermin für die
+zusätzliche Karte belegen. Ohne eindeutige Bindung bleibt der Vergleich
+offen. Der getrennte Versuch D1a verlangt unverändert die Einzelkarte.
+
 Erst nach einem wirklich gewählten Einbau bindet der Wertungsplan den
 Mindestbedarf an Klicks für diesen Zug erneut. Bei fünf nötigen Markern
 und drei garantierten Klicks im Folgezug sind das zwei Klicks, bei vier

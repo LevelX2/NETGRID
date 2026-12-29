@@ -37,6 +37,11 @@ export type Price = {
   reuse?: { layers: number; active: number; added: boolean };
   fort?: import("./corp-fort-opportunity").FortReceipt;
   protected?: boolean;
+  // Only for a new project alongside an already installed agenda.
+  additionalProject?: {
+    schedule: import("./corp-score-schedule").ScoreSchedule;
+    counted: boolean;
+  };
   contested?: {
     next: boolean;
     funded: boolean;

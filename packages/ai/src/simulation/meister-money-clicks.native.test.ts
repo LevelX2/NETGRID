@@ -2532,6 +2532,110 @@ it.each([
   },
 );
 
+it.each([
+  { cards: [424, 405, 493, 582, 567], first: 424, counted: true },
+  { cards: [405, 432, 493], first: 432, counted: false },
+])(
+  "I compares another exposed install without borrowing the occupied fort's protection %j",
+  ({ cards, first, counted }) => {
+    const opening = finalChoice(cards);
+    const existing = opening.corp.hq.find(
+      (id) => opening.cardInstances[id]!.definitionId === first,
+    )!;
+    const offered = opening.corp.hq.find(
+      (id) => opening.cardInstances[id]!.definitionId === 405,
+    )!;
+    function follow(reverse: boolean) {
+      releaseAiMatchRuntime(opening.matchId);
+      try {
+        let state = diagnose(
+          opening,
+          "Maestro",
+          corp,
+          true,
+          true,
+          reverse,
+        ).state;
+        expect(state.corp.servers.find((s) => s.id === "r1")!.root).toContain(
+          existing,
+        );
+        // Run the real completion decision to release this turn's
+        // commitment before asking about another project.
+        const end = diagnose(state, "Maestro", corp, true, true, reverse);
+        expect(
+          end.summary.legal.find((a) => a.id === end.summary.choice),
+        ).toMatchObject({ type: "end_turn" });
+        state = end.state;
+        for (const [side, type] of [
+          ["runner", "end_turn"],
+          ["corp", "mandatory_draw"],
+        ] as const) {
+          state = play(
+            state,
+            getLegalActions(state, side).find((a) => a.type === type)!,
+          );
+        }
+        const result = diagnose(state, "Maestro", corp, true, true, reverse);
+        verifyReplay(opening, result.state);
+        return result;
+      } finally {
+        releaseAiMatchRuntime(opening.matchId);
+      }
+    }
+    const a = follow(false),
+      b = follow(true);
+    const c = a.summary.probe.search!.strategicChoice!;
+    expect(b.summary.probe.search!.strategicChoice!.competition).toEqual(
+      c.competition,
+    );
+    expect(hashState(b.state)).toBe(hashState(a.state));
+    const { rows } = validateCompetitionPriceReceipt(c);
+    const slot = c.bindings.findIndex((b) => b.additionalScore);
+    expect(slot).toBeGreaterThanOrEqual(0);
+    expect(
+      a.summary.legal.find((x) => x.id === c.bindings[slot]!.action),
+    ).toMatchObject({
+      source: offered,
+      type: "install_card",
+      target: "new_remote",
+    });
+    const challenge = rows!.find((r) => r.index === slot)!;
+    expect(challenge).toMatchObject({
+      protected: false,
+      attack: { maximum: 2, terminal: false },
+      additionalProject: {
+        counted,
+        schedule: { kind: "next", points: 2, advance: 3, access: 1 },
+      },
+    });
+    expect(c.options[slot]!.outlook!.steps.map((s) => s.type)).toEqual([
+      "install_card",
+      "advance_card",
+      "advance_card",
+    ]);
+    if (counted) {
+      expect(challenge.contested).toMatchObject({ next: true, funded: true });
+      expect(challenge.schedule).toEqual(challenge.additionalProject!.schedule);
+    } else {
+      expect(challenge.schedule).toMatchObject({
+        kind: "second",
+        points: 4,
+        advance: 4,
+        access: 0,
+      });
+      expect(challenge.contested).toBeUndefined();
+    }
+    expect(challenge.total).toBeLessThan(
+      rows!.find((r) => r.index === c.selected)!.total,
+    );
+    expect(
+      a.summary.legal.find((x) => x.id === a.summary.choice),
+    ).toMatchObject({ source: existing, type: "advance_card" });
+    expect(a.state.cardInstances[existing]!.advancementCounters).toBe(1);
+    expect(a.state.corp.hq).toContain(offered);
+  },
+);
+
 it("H keeps both last-click schedules when only one agenda fits the joint reserve", () => {
   const opening = finalChoice([424, 432, 493, 582, 567], 9);
   const { summary } = diagnose(opening, "Maestro");
