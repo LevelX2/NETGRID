@@ -2104,7 +2104,7 @@ Nach dem Erstellen öffnet sich die Liste mit Code, Ablaufdatum und Widerruf.
 Eine offene asynchrone Einladung zählt einmal und bietet dem einladenden
 Konto sofort „Deckbau öffnen“ an. Der Spielstart bleibt bis zur Annahme
 ausgeblendet. Für Fristen, Poolbindung und Spieloptionen gilt
-[SEALD 1](../deck-library/sealed/sealed.md#start-und-einladung).
+[SEALD 1](../deck-modes/sealed/sealed.md#start-und-einladung).
 Die Startmaske nutzt das zweispaltige Raster
 von `.matchStartSection` nur für Zeilen mit eigener Beschriftung.
 Bei der Sichtprüfung den Weg von „Spiel“ bis zur Zuteilung einschließlich

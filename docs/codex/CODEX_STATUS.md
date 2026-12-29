@@ -213,7 +213,12 @@ lobby and match setup. Invalid drafts remain editable. Check the requested
 format and pool at match creation. Under the original uniqueness rule,
 resolve the surviving copy after paying and installing.
 
-[SEALD 1 – Sealed](../architecture/deck-library/sealed/sealed.md) is the
+[Deck modes](../architecture/deck-modes/README.md) describe how decks
+are acquired, independently of opponent type and series format.
+[Constructed](../architecture/deck-modes/constructed/constructed.md) uses
+existing deck lists. Booster Draft is a concept only.
+
+[SEALD 1 – Sealed](../architecture/deck-modes/sealed/sealed.md) is the
 project reference for the integrated solo and two-player mode. It covers
 pool ownership, invitations, deck registration, series and shared storage.
 Use it for the scope of the Firefox and server checks and the remaining

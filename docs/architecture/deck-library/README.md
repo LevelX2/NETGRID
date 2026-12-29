@@ -1,25 +1,29 @@
 # Deckbibliothek
 
-`docs/architecture/deck-library/` beschreibt die Deckbibliothek, den gemeinsamen Editor und die Deckformate.
+Die Deckbibliothek verwaltet persönliche Decks und Standardlisten.
+Hier sind die gemeinsame Bearbeitung, die Regelprüfung und die Analyse
+von Decks beschrieben. Wie aus den Karten einer Person die Decks einer
+konkreten Begegnung entstehen, erklären die [Deckmodi](../deck-modes/README.md).
 
-## Sealed
+## Deckverwaltung
 
-[SEALD 1 – Sealed-Spielmodus](sealed/sealed.md) ist die führende Projektseite.
-Sie erklärt die Zuteilung, den privaten Deckbau, Einladungen und Bot-Spiel,
-Serien, Speicherfristen sowie die Nachweise und Grenzen des Spielmodus.
-Im selben Projektordner liegt die [Generatorreferenz](sealed/sealed-generator.md)
-mit den Druckbögen und Vergleichswerten der Kartenprofile.
+- [Lokale Deckbibliothek](local-file-deck-library-2026-05-07.md) und
+  [Decks im Konto](../../runbooks/account-alpha-operations.md#bedienvertrag-im-deckeditor)
+- [Standarddeck-Anleitungen und Validierung](standard-deck-guide-validation.md)
 
-Für beide Deckmodi gelten die [gemeinsame Speicherung](../live-match/encounter-storage.md)
-und die [Prüfanleitung für den Deck-Editor](../../runbooks/deck-editor-local-check.md).
+## Deck-Editor und Regeln
 
-## Enthaltene Artefakte
+- [Liste und Tisch](../ui/ui-structure-guide.md#deckeditorlayout) und
+  [Bedienprüfung in Firefox](../../runbooks/deck-editor-local-check.md)
+- [Klassische Formate und Validierung](format-validation.md) für Unlimited,
+  Revised Constructed und 1/15, einschließlich Agendapunkten, Unique und
+  der Prüfung gegen den vereinbarten Kartenpool.
 
-- `local-file-deck-library-2026-05-07.md`
-- `standard-deck-guide-validation.md`
-- [Klassische Formate und Validierung](format-validation.md): Unlimited, Revised
-  Constructed und 1/15, eigene Agenda-Policies, Unique, gemeinsame Prüfung in
-  beiden Editoren und verbindlicher Format-/Poolkontext im Match.
+## Deckanalyse
+
+[Deckbau](deckbuilding.md), [Decklabor](deck-lab.md) und
+[First Blood](projekt-first-blood-phase-2.md) behandeln Strategie,
+Vergleichsmessungen und das Zusammenspiel der Karten einer Liste.
 
 ## Deckleistung in Auswahl und Editor
 

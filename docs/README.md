@@ -38,6 +38,7 @@ ergänzen fünf englische Leitfäden.
 ## Bereiche
 
 - [Architektur](architecture/README.md) und [Entscheidungen](decisions/README.md) für Projektbeschreibungen, Fachverträge und Grundsatzentscheidungen
+- [Deckmodi](architecture/deck-modes/README.md) für Constructed und Sealed sowie [Deckbibliothek](architecture/deck-library/README.md) für Verwaltung, Editor und Analyse
 - [Runbooks](runbooks/README.md) für Prüfung, Betrieb und Wartung
 - [Wiki](wiki/Home.md) für Spielende und Betreiber, etwa die [Grundprinzipien der KI](wiki/How-the-AI-makes-decisions.md)
 - [Quellen](source/README.md), [Spoilerlisten](spoiler/README.md) und [Setdesign](set-design/README.md) für Karten, Originalmaterial und Setentwurf

@@ -59,6 +59,9 @@ Der Starter räumt seine temporäre Instanz auf.
 
 ## Constructed
 
+Für die Zuordnung der ausgewählten Listen zur Partie gilt
+[Constructed](../architecture/deck-modes/constructed/constructed.md).
+
 - Am Matchstart ein Standarddeck direkt auf dem Tisch öffnen. Die Anordnung
   ändern und ohne Kopie verlassen. Das Standarddeck bleibt unverändert.
   Erneut öffnen und „Als eigenes Deck kopieren“ wählen. Nun muss eine
@@ -74,7 +77,7 @@ Der Starter räumt seine temporäre Instanz auf.
 
 ## Sealed
 
-Der [Sealed-Spielmodus](../architecture/deck-library/sealed/sealed.md)
+Der [Sealed-Spielmodus](../architecture/deck-modes/sealed/sealed.md)
 beschreibt Poolbindung, Bauzeiten und die Voraussetzungen für den Start.
 Für die Prüfung zusätzlich die [Bereichswechsel und Statusleiste](../architecture/ui/ui-structure-guide.md#persönliche-und-sealed-editorbereiche)
 berücksichtigen.

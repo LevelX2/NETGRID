@@ -55,12 +55,12 @@ Zu den aktuellen Fachbereichen gehören unter anderem:
 - `card-rules/`: Kartenregel-, Timing- und Semantikverträge;
 - `card-images/`: Kartenbild- und Anzeigegrenzen;
 - [Deckbibliothek](deck-library/README.md) für persönliche und vorgegebene
-  Decks, Deck-Editor, Validierung und Deckanalyse. Der Deckmodus bestimmt,
-  wie die Decks für eine Begegnung entstehen. Constructed verwendet fertige
-  Listen, [Sealed](deck-library/sealed/sealed.md) bindet den Bau an einen
-  zugelosten Pool. Die [API](../../packages/shared/src/api-contracts.ts)
-  unterscheidet den Deckmodus (`ApiMatchDeckMode`) von der Paarung Mensch
-  oder Bot (`ApiMatchMode`) und dem Serienformat (`ApiMatchFormat`).
+  Decks, Deck-Editor, Validierung und Deckanalyse.
+- [Deckmodi](deck-modes/README.md) für die Herkunft der Spieldecks.
+  [Constructed](deck-modes/constructed/constructed.md) verwendet fertige Listen,
+  [Sealed](deck-modes/sealed/sealed.md) einen persönlich zugelosten Kartenpool.
+- [Live-Match](live-match/README.md) für den Ablauf der Partie, Uhren,
+  Verbindungen und die gemeinsame Speicherung.
 - `localization/`: Locale-, Übersetzungs- und Präsentationsverträge der
   normalen Spieleroberfläche;
 - `maintenance/action-persistence-contract.md`: aktueller SQLite-Aktionsload,

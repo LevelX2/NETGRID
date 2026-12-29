@@ -1,5 +1,8 @@
 # SEALD 1 – Sealed-Spielmodus
 
+[Deckmodi](../README.md) · [Generatorreferenz](sealed-generator.md) ·
+[Spielanleitung](../../../wiki/Sealed.md)
+
 **Führende Projektbeschreibung · Stand 29. Dezember 2026.** S1 bis S15 sind
 abgenommen und mit den Korrekturen und dem verschiebbaren Trenner im
 Deck-Editor in `main` integriert. Sealed ist für eine Einzelpartie oder
@@ -26,7 +29,7 @@ Stärkeausgleich noch ein Nachziehen bei einem schwachen Pool. Das optionale
 Vital-Paket sichert Grundbausteine vorab. Wer Wert auf einen gemeinsamen
 ersten Blick auf die Karten legt, wählt synchronen Deckbau.
 
-Gespielt wird nach [Unlimited](../format-validation.md), Revision
+Gespielt wird nach [Unlimited](../../deck-library/format-validation.md), Revision
 `classic-2026-12-06`. Für beide Seiten gelten mindestens 45 Karten. Die Korp
 benötigt zwei Agendapunkte je angefangene fünf Karten, also 18 bei 45 und
 bereits 20 bei 46 bis 50 Karten. Die Kopienzahl ergibt sich aus dem eigenen
@@ -364,12 +367,9 @@ Zuteilungen, keine Siege.
   Pool vor Annahme verwerfen und neu einladen. Es gibt keine öffentliche
   Abbruchhistorie. Der synchrone Modus hält beide Pools bis zum gemeinsamen
   Baubeginn verdeckt.
-- **Booster Draft** ist eine mögliche Erweiterung. Die Auswahl der Karten
-  könnte gemeinsam in einer Sitzung stattfinden, der spätere Deckbau
-  zeitversetzt. Dafür müsste die Auswahlphase die endgültigen Besitzmengen
-  liefern. Editor, Registrierung und Serienbindung sind dafür mögliche
-  Anschlusspunkte. Es gibt keinen umgesetzten Draft-Modus und keinen
-  laufenden Ausbauauftrag.
+- [Booster Draft](../booster-draft/booster-draft.md) ist als eigenständiger
+  Limited-Modus denkbar. Nach der Kartenauswahl könnten beide Modi dieselben
+  Funktionen für den privaten Deckbau und die Registrierung nutzen.
 
 ## Welche Unterlagen bleiben?
 
