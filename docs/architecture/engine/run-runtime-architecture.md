@@ -128,6 +128,37 @@ eine Zieldefinition wird nur bei bereits öffentlicher Identität übernommen.
 `apps/web/app/back-exit-chronicle.test.ts` prüft die gerenderte Chronik in
 DE/EN/FR aus beiden Sichten.
 
+## Bezahlte Runs und Folgen eines Ressourcenabgangs
+
+Bei einem direkten Run von Jayne bindet die Zahlung die Quelle, die
+abgelegte Ressource, den Zug und das gewählte Neben-Datenfort. Stehen
+noch Zahlungen oder Schaden aus dem Abgang aus, hält
+`pendingResourceSacrificeRun` diese Bindung. Erst nach den
+[Abgangsfolgen](damage-runtime-architecture.md) setzt
+`resumeResourceSacrificeRun` am bezahlten Schritt fort. Es prüft die
+Bindung und nutzt denselben Runstart wie der direkte Pfad.
+Klick, Abgabe der Ressource und Aktivierung werden einmal abgerechnet.
+Die Sperre für das Trashen beim Zugriff bleibt wirksam. Bei Spielende
+entfällt der Start. Eine ungültige Bindung ist ein Zustandsfehler.
+
+## Annäherung und letzte Passage
+
+Beim Tausch mit HQ folgt `approachedIceId` genau dann der neuen Karte,
+wenn das getauschte ICE die aktuelle Annäherung am selben Platz war.
+Eine andere Position ändert die Annäherung nicht. Erst die vollzogene
+Bewegung belegt eine Passage. `recordCompletedIcePassage` vermerkt bei
+der innersten Position das Fort im Beleg. Damit bleibt das Fenster nach
+der letzten Passage auch nach einem verpflichtenden Trash wie bei Deus
+Ex Machina gültig. Stimmen Run, ICE oder Fort nicht überein, genügt der
+Beleg nicht. Verlässt das aktuelle ICE die Begegnung vor der Passage,
+darf eine ältere Passage das Fenster nicht wieder öffnen.
+
+Die Rücknahme von Marionette, Datacomb und Twisty Passages nach HQ
+verwendet das für die Korp verfügbare Guthaben und die gemeinsame Zahlung
+für den laufenden Run. Coyote prüft die verfügbaren Run-Credits des
+Runners einschließlich aktiver Ausgabenlimits. Die allgemeinen Kontostände
+allein genügen in beiden Fällen nicht.
+
 ## Positionstausch bei Runbeginn
 
 `swap_rezzed_ice_between_forts_at_run_start` erweitert den vorhandenen Owner

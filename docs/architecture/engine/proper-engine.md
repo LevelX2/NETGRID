@@ -22,13 +22,15 @@ Projekt. Der [Optimierungsplan](#optimierungsplan-über-paketgrenzen-hinweg)
 führt dafür eigene Gegenproben. Auch eine fehlerfreie Mechanik kommt für
 eine Vereinfachung infrage.
 
-**Stand vom 29.12.2026, 17:13 MEZ.** Der P2-Auftrag
-[RGE-U01](https://chatgpt.com/space/page_d2debf3f78148191a20d76ecb617e92e)
-und die ersten 21 bestätigten HIGH-Befunde sind auf lokalem `main`
-umgesetzt. Drei weitere sind im Arbeitsbranch korrigiert. Der
-[P2-Pilot RGE-U02](#pilot-rge-u02) ist geliefert. Die lokale Abnahme
-steht aus. Von 22 P3-Fachpaketen sind 13 geliefert. Für **872 von 1.637**
-ursprünglichen Pfaden liegen Einzelbelege vor.
+**Stand vom 29.12.2026.** [RGE-U01](https://chatgpt.com/space/page_d2debf3f78148191a20d76ecb617e92e)
+und die ersten 24 bestätigten HIGH-Befunde einschließlich RGE-12 sind auf
+lokalem `main`. Der [P2-Pilot RGE-U02](#pilot-rge-u02) ist abgenommen.
+Er und die fünf [Korrekturen aus RGE-13](#auswertung-rge-13) liegen im
+Arbeitsbranch. Die [Kartenliste](#karten-und-funktionen-aus-rge-u02)
+ordnet die vier eingesparten Kopien ihren Aufrufern zu.
+Die lokale Auswertung bis RGE-13 umfasst **872 von 1.637** ursprünglichen
+Pfaden. Lieferung, lokale Korrektur und abschließende Abnahme werden
+getrennt geführt.
 
 - [RGE-01](https://chatgpt.com/space/page_4614352b73c08191acb5fb6269c6b395)
   ist **geliefert**. Der lokale Abgleich der sieben Etappen mit dem
@@ -46,13 +48,13 @@ ursprünglichen Pfaden liegen Einzelbelege vor.
   [lokal nachstellen und beheben](#auswertung-rge-12).
 - [RGE-13](https://chatgpt.com/space/page_311bd8f6199881918e5781bb02e9760c)
   ist geliefert. Alle 88 Pfade und Git-Objektkennungen stimmen mit der
-  Ausgangsversion überein. Die fünf historischen HIGH-Gruppen an sechs
-  Stellen sind noch **unbestätigt**. Zuerst HQ-Tausch und aktuelles ICE,
-  Korp-Zahlung und Coyote-Angebot sowie die letzte Passage prüfen.
-  Danach die zulässigen Zahlungsoptionen und den Ressourcenabgang vor
-  dem Folgerun untersuchen. Der MEDIUM-Hinweis betrifft die sichtbare
-  Vorschau einer Umleitung bei bestehender Fortbeschränkung.
-- RGE-14 bis RGE-22 folgen in der P3-Reihe.
+  Ausgangsversion überein. Die [fünf HIGH-Gruppen](#auswertung-rge-13)
+  sind lokal korrigiert. Der MEDIUM-Hinweis zur Vorschau bleibt offen.
+- [RGE-14](https://chatgpt.com/space/page_d9091331ea9c8191b230b447263445b4),
+  [RGE-15](https://chatgpt.com/space/page_60be5a4afbd881919ed18adc03767a3b)
+  und [RGE-16](https://chatgpt.com/space/page_0909730e95348191b57a62eb8ac7f8f9)
+  sind geliefert. Ihre lokale Auswertung steht aus. RGE-17 bis RGE-22
+  folgen in der P3-Reihe.
   [RGE-23](https://chatgpt.com/space/page_d50ee2d5a9188191a214b6bb874e7bdc)
   gleicht alle 22 Rückgaben ab.
 - Die [Auftragsliste und Arbeitsseiten im Netgrid-Space](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
@@ -132,23 +134,104 @@ eine abgeschlossene Zahlung können verschieden sein.
 
 ### Pilot RGE-U02
 
-[Dot hat den P2-Piloten geliefert](https://chatgpt.com/space/page_37663f53bf748191abd1b605ee340f5c).
-Die fünf identischen Funktionen für installierte Runner-Karten werden im
-Patch auf den [vorhandenen Leser](../../../packages/engine/src/mechanics/runner-installed-cards.ts)
-zurückgeführt. Vier Kopien entfallen. Kein neuer Parameter ist nötig.
-Reihenfolge und frische Ergebnisliste sind gemeinsam. Filter, Kosten und
-Sicht bleiben bei den Aufrufern. Der Patch spart 26 Zeilen Produktcode.
-Eine Laufzeitverbesserung wurde nicht gemessen.
+Der [P2-Auftrag](https://chatgpt.com/space/page_37663f53bf748191abd1b605ee340f5c)
+ist lokal geprüft und im Space abgenommen. `760c797f4c` ersetzt vier
+Kopien von `runnerInstalledCardIds(state)` durch den [vorhandenen Leser](../../../packages/engine/src/mechanics/runner-installed-cards.ts).
+Alle fünf geänderten Dateien stimmen mit dem geprüften Patch überein.
+Elf gezielte Tests, die Typprüfung der betroffenen Dateien und die
+Strukturprüfung bestanden. Es entfallen 26 Zeilen Produktcode. Eine
+Zeitersparnis zur Laufzeit wurde nicht gemessen.
 
-Die fünf Ausgangsdateien stimmen mit der Dot-Basis `4b3d187e4a` überein.
-Die Prüfsumme der Anlage und `git apply --check` sind lokal bestätigt.
-Dot meldet elf bestandene Prüfungen vor und nach der Umstellung.
-Der Patch ist noch nicht übernommen. Zur lokalen Abnahme die betroffenen
-Aufrufer einschließlich Trace-Vorschau, Kosten und Sonderzonen prüfen.
-Die [ähnliche Funktion mit Host-Parameter](../../../packages/engine/src/game/hidden-zone/nonsearch-choice-handlers.ts#L1287)
-liegt außerhalb des Piloten. Die weiteren vier Empfehlungen in der
-Tabelle bleiben bis zur Auswertung zurückgestellt. Es gibt dafür keine
-weiteren Umsetzungsaufträge.
+Die Funktion liefert eine frische Liste aus Programmen, Hardware und
+Ressourcen in dieser Reihenfolge. Auf anderen Karten installierte Programme
+zählen mit. Beiseitegelegte Karten zählen nicht mit. Die Aufrufer dürfen
+die Liste sortieren, ohne das Rig zu verändern. Sie entscheiden weiterhin
+über Kontrolle, Sichtbarkeit, Kosten und Timing. Ein weiterer Parameter
+war dafür entbehrlich. Der [Leser mit Host-Parameter](../../../packages/engine/src/game/hidden-zone/nonsearch-choice-handlers.ts#L1287)
+und die weiteren vier Vorschläge bleiben zurückgestellt.
+
+### Karten und Funktionen aus RGE-U02
+
+Die vier Kopien standen in den folgenden Regelpfaden. Die Tabellen ordnen
+ihnen **89 unterschiedliche Kartendefinitionen** zu. Eine Karte kann in
+mehreren Zeilen vorkommen. Gemeinsam ist jeweils das Ermitteln der
+installierten Karten. Beispielsweise ändern Clown und Infinity Jest die
+ICE-Stärke nach eigenen Regeln, verwenden aber dieselbe Liste ihrer
+möglichen Quellen.
+
+Grundlage ist die [Implementierungsregistrierung](../../../packages/engine/src/card-implementations/registry.ts)
+auf `760c797f4c`. Erfasst sind Modifikatoren mit `sourceZone: runner_installed`,
+passende zweckgebundene Bit-Quellen, feste Linkwerte und aktivierte
+Fähigkeiten in den genannten Trace-Fenstern. Die Zuordnung beschreibt die
+möglichen Quellen anhand ihrer Definition. Sie ist kein Einzeltest aller
+Karten. Der allgemeine Leser selbst erfasst jede Karte im Rig.
+
+#### Aktive Modifikatoren
+
+[card-implementation-modifiers.ts](../../../packages/engine/src/ability-engine/card-implementation-modifiers.ts)
+
+`activeCardImplementationModifiersForRunnerInstalled` findet die wirksamen Modifikatoren. Der Aufrufer legt fest, welche Regel er auswertet.
+
+| Verwendung | Karten |
+| --- | --- |
+| Speicher (1/3) | *Little Black Box* · *Omnitech "Spinal Tap" Cybermodem* · *Cortical Cybermodem* · *Deck, The* · *Sunburst Cranial Interface* · *Arasaka Portable Prototype* · *Artemis 2020* · *Bodyweight™ Data Crèche* · *Pandora’s Deck* |
+| Speicher (2/3) | *Parraline 5750* · *PK-6089a* · *Raven Microcyb Eagle* · *Raven Microcyb Owl* · *Techtronica™ Utility Suit* · *Tycho Mem Chip* · *WuTech Mem Chip* · *Zetatech Mem Chip* · *Morrow M-4* |
+| Speicher (3/3) | *Aster B-3* · *Kestrel M-2* · *TENEBRUM™ Runabout* · *TENEBRUM™ Sidecar* · *Adaptek™ 2100* · *Return Channel* · *K-2 Socket Adapter* · *WuTech Memory Prototype* · *Lazarus IX* |
+| Handlimit | *Little Black Box* · *Cortical Cybermodem* · *Sunburst Cranial Interface* · *Militech MRAM Chip* · *MRAM Chip* · *Vesper H-4* · *Hot-Plug Bay* · *Mailbox Zero* · *Fragment Catcher* · *The Wasteland* |
+| Anzahl der Zugriffe | *HQ Interface* · *R&D Interface* |
+| ICE-Stärke | *Clown* · *Infinity Jest* |
+| Breaker-Stärke | *Dr. Keen's Diagnosis* · *Spindle S-2* |
+| Kosten fürs Brechen | *Infinity Jest* |
+| Agenda-Schwierigkeit | *Corporate Ally* · *Lars Dali, Consumer Advocate* |
+| Installationskosten der Korp | *Restrictive Net Zoning* |
+| Installationskosten des Runners | *Dr. Imani’s Backstreet Workshop* · *TENEBRUM™ Roundhouse* · *Adaptek™ 2100* · *Hardwired, Ripperdoc* |
+| Trash-Verbot | *Infinity Jest* · *Hardwired Customization* |
+| Pflicht zum Run | *Hardwired Customization* |
+| Neue Datenforts sperren | *Precision Bribery* |
+| Trash-Kosten | *Derek, Street Ronin* |
+
+#### Zweckgebundene Credits
+
+[run-duration-payment.ts](../../../packages/engine/src/game/run/run-duration-payment.ts)
+
+`restrictedHostedCreditSourceIds` und `restrictedHostedCreditSourceMatchesUse` prüfen, welche installierten Quellen für die jeweilige Zahlung infrage kommen.
+
+| Verwendung | Karten |
+| --- | --- |
+| Breaker im Run | *Omnitech "Spinal Tap" Cybermodem* · *Cortical Cybermodem* · *Eurocorpse (TM) Spin Chip* · *Arasaka Portable Prototype* · *Artemis 2020* · *Parraline 5750* · *Raven Microcyb Eagle* · *Aster B-3* · *Patience* · *Snowball in Beta* · *Looking Glass* · *One Hand Clapping* |
+| Nicht laute Breaker | *Sunburst Cranial Interface* · *Cloak* · *Invisibility* · *Vewy Vewy Quiet* · *Raven Microcyb Owl* · *TENEBRUM™ Runabout* · *Misdirection* |
+| Killer | *Corolla Speed Chip* · *ZZ22 Speed Chip* · *ZZ37 Speed Chip Prototype* |
+| Link erhöhen | *Little Black Box* · *Omnitech "Spinal Tap" Cybermodem* · *Phone Freak* · *Pandora’s Deck* · *PK-6089a* · *Techtronica™ Utility Suit* · *Hell's Run* · *Return Channel* |
+| Nodes trashen | *Poltergeist* |
+| Upgrades trashen | *Scatter Shot* |
+| Programme installieren | *Zetatech Software Installer* |
+| Hardware installieren | *Diagnostic Agent* |
+| Decks installieren | *Interface Upgrade* |
+| Wartung | *Just-in-Case Kit* |
+| Tags entfernen | *“Armadillo” Armored Road Home* · *“Drifter” Mobile Environment* |
+| Ereignisse spielen | *Zetatech Portastation* |
+
+#### Basis-Link im Trace
+
+[base-link.ts](../../../packages/engine/src/game/trace/base-link.ts)
+
+`quoteTraceBaseLinkChoices` und `quoteRolledTraceBaseLinkChoices` ermitteln die wählbaren Karten einschließlich der Würfelvariante.
+
+| Verwendung | Karten |
+| --- | --- |
+| Basis-Link wählen | *Back Door to Rivals* · *Deck, The* · *Runner Sensei* · *Baedeker’s Net Map* · *Bakdoor™* · *Access through Alpha* · *Access to Arasaka* · *Access to Kiribati* · *Back Door to Hilliard* · *Back Door to Orbital Air* · *Submarine Uplink* · *Madame Rousseau’s House of Constructs* (Würfelwurf) · *Encryption Algorithm* · *Sita Link Chip* |
+
+#### Sichtbare Trace-Unterstützung
+
+[visible-runner-trace-support-quote.ts](../../../packages/engine/src/game/view/visible-runner-trace-support-quote.ts)
+
+`visibleRunnerTraceSupportQuote` und `visibleRunnerMaximumPreRevealTraceStrength` werten die sichtbaren Optionen und Grenzen aus. Die Vorschau berücksichtigt auch feste Basis-Link-Angebote aus der vorherigen Gruppe. Verdeckte oder noch unbestimmte Unterstützung darf sie nicht als sichere Stärke ansetzen.
+
+| Verwendung | Karten |
+| --- | --- |
+| Statischer Link | *Baedeker’s Net Map* · *Encryption Algorithm* |
+| Link nach dem Gebot | *Back Door to Rivals* · *Deck, The* · *Runner Sensei* · *Wired Switchboard* · *Baedeker’s Net Map* · *Bakdoor™* · *Signpost* · *Access to Arasaka* · *Access to Kiribati* · *Back Door to Hilliard* · *Back Door to Orbital Air* · *The Springboard* · *Submarine Uplink* · *Encryption Algorithm* · *Sita Link Chip* |
+| Erfolgreichen Trace aufheben | *Back Door to Netwatch* |
 
 ### Wo sich gemeinsame Funktionen lohnen können
 
@@ -164,7 +247,7 @@ Er gibt weder die Häufigkeit der Ausführung noch die mögliche Zeitersparnis a
 
 | Reihenfolge | Beleg auf dem Integrationsstand | Kleinste Änderung und Gegenprobe |
 | --- | --- | --- |
-| 1. Installierte Runner-Karten | Fünf gleiche Funktionen `runnerInstalledCardIds`, darunter der [vorhandene gemeinsame Leser](../../../packages/engine/src/mechanics/runner-installed-cards.ts) und [Run-Zahlungen](../../../packages/engine/src/game/run/run-duration-payment.ts#L1076). RGE-10 benennt bereits zwei Kopien. | Den physischen Bestand gemeinsam lesen. Filter für Kontrolle, Sicht und zulässige Kosten bleiben beim Aufrufer. Programme auf Hosts und beiseitegelegte Karten vergleichen. Reihenfolge der Angebote erhalten. |
+| 1. Installierte Runner-Karten · umgesetzt | Fünf gleiche Funktionen `runnerInstalledCardIds`, darunter der [vorhandene gemeinsame Leser](../../../packages/engine/src/mechanics/runner-installed-cards.ts) und [Run-Zahlungen](../../../packages/engine/src/game/run/run-duration-payment.ts#L158). | [Ergebnis des Piloten](#pilot-rge-u02) mit Gegenproben zu Reihenfolge, Hosts, Sonderzonen und unverändertem Rig. |
 | 2. Kartenwahl und Gebote | Fünfmal [`selectedChoiceCardIds`](../../../packages/engine/src/game/hidden-zone/search-choice-handlers.ts#L1383) und dreimal `selectedBidAmount`. Das ist der Schritt **nach** dem Lesen der Optionskennungen. | Die bestehende [Zuordnung](../../../packages/engine/src/game/choices/hidden-zone-choice.ts#L32) für typisierte Kartenwerte prüfen. Zahlen separat lesen. Fehlende, nicht passende und doppelte Werte sowie die Reihenfolge prüfen. Die [Begegnung](../../../packages/engine/src/game/run/encounter-resolution.ts#L1310) überspringt andersartige Werte. Erst die erlaubten Optionen klären. |
 | 3. Zähler verändern | `setCardCounter` dreimal, `spendCardCounter` zweimal in Zug, Run und [Zustandsverwaltung](../../../packages/engine/src/game/state/turn-flags-counters.ts#L17). | Bestehende Zustandsfunktionen verwenden, wenn Instanzprüfung und Abhängigkeiten passen. Null, letzter Marker, unzureichender Bestand und fehlende Instanz müssen dieselben Folgen haben. |
 | 4. Kosten und Punkte | Die [Trace-Vorschau](../../../packages/engine/src/game/view/visible-runner-trace-support-quote.ts#L297) wiederholt `costForTraceAbility` aus der [Ausführung](../../../packages/engine/src/game/trace/trace-orchestration-core.ts#L2163). [Anzeige](../../../packages/engine/src/game/view/card-view.ts#L1696) und [Siegprüfung](../../../packages/engine/src/game/win-conditions.ts#L94) enthalten jeweils `agendaPoints` und `agendaPointsForScoredCard`. | Nur die gemeinsamen Berechnungen teilen. Bei Trace Kredit, Erschöpfen und Trash der Quelle kombinieren. Bei Punkten den [Restwertvergleich](#nächster-vergleich-für-rge-09) einbeziehen. Fehlende Daten und die Sichtgrenzen der Vorschau gesondert erhalten. |
@@ -202,6 +285,16 @@ sinngleiche Ausdrücke sind nicht erfasst.
 
 ### Wiederholte Ausführung prüfen
 
+Bei den [zweckgebundenen Credits](../../../packages/engine/src/game/run/run-duration-payment.ts#L158)
+erstellt `restrictedHostedCreditSourceIds` die Liste der installierten Karten.
+`restrictedHostedCreditSourceMatchesUse` baut sie für die Prüfung der
+Zugehörigkeit einzelner Kandidaten erneut auf. RGE-U02 beseitigt die
+Quelltextkopien. Die mehrfache Ausführung bleibt messbar zu prüfen.
+Die private Prüffunktion hat aktuell nur diesen einen Aufrufer.
+Als Gegenprobe die erneute Suche innerhalb desselben Durchlaufs weglassen
+und Angebote, Kosten sowie den Aufwand bei großem Rig vergleichen.
+Bei der Ausführung die aktuelle Installation weiterhin prüfen.
+
 Ein konkreter Fall für RGE-05 und RGE-17 liegt in der Korp-Vorschau.
 [`applyExactChoice`](../../../packages/engine/src/game/view/corp-punish-route-quotes.ts#L1149)
 sucht das Angebot für die Auswahl. Unmittelbar danach sucht
@@ -220,10 +313,32 @@ Geänderte Finanzierung, ein anderes Timing oder ein Zweig gleicher Version
 müssen getrennt bleiben. Die Neuprüfung externer Aktionen in `applyAction`
 bleibt in jedem Fall erhalten.
 
+## Auswertung RGE-13
+
+Alle fünf HIGH-Gruppen waren auf dem Arbeitsstand nach RGE-U02
+reproduzierbar. `e26425b459` behebt sechs konkrete Fehlerstellen. S2-B
+zählt als eine Gruppe mit zwei verschiedenen Zahlungswegen. Zusammen mit
+den 24 früheren Gruppen sind damit 29 HIGH-Befunde lokal bestätigt und
+behoben.
+
+| Befund | Korrektur und Gegenprobe |
+| --- | --- |
+| S2-A · Singapore City Grid und Omni Kismet, Ph.D. | Beim [Tausch mit HQ](../../../packages/engine/src/game/run/fort-pass-window.ts) folgt die Annäherung dem neuen ICE am selben Platz. Der Tausch eines anderen Platzes lässt das aktuelle Ziel unverändert. Die verdeckte Karte bleibt geschützt. |
+| S2-B · Marionette und Coyote | Die [Angebote nach der Passage](../../../packages/engine/src/game/run/run-movement.ts) berücksichtigen verwendbare Credits. Für die Korp bleiben gebundene Mittel von Government Contract gesperrt. Mittel aus Executive Boot Camp werden bei der Rücknahme nach HQ korrekt verbraucht. Coyote berücksichtigt Run-Guthaben und Ausgabenlimits. Die zugehörigen Gegenproben betreffen [Dr. Dreff](../../../packages/engine/src/index-tests/mechanics/dreff-ice-return.test.ts) und [Coyote](../../../packages/engine/src/index-tests/proteus/variable-ice.test.ts). |
+| S2-C · Deus Ex Machina und Lesley Major | Die [letzte Passage](../../../packages/engine/src/game/run/ice-passage-history.ts) bleibt nach dem verpflichtenden Trash des innersten ICE belegt. Ein Abgang vor der Passage, ein anderes Fort oder ein fehlender Nachweis eröffnen kein zusätzliches Fenster. |
+| S4-A · Swiss Bank Account | Die [Zahlungsprüfung](../../../packages/engine/src/game/payment/runner-payment-support.ts) lässt beide gedruckten Varianten zu, wenn sich die Rechnung noch begleichen lässt. Bei drei Credits und sechs fälligen Credits reicht die kleine Auszahlung allein nicht. Mit einer weiteren nutzbaren Quelle wie Chiba Bank Account kann sie genügen. |
+| S4-B · Jayne, Apprentice Cynic und Mateo, Apprentice Incompetent | Der [bezahlte Run](../../../packages/engine/src/game/run/start-run-action-execution.ts) wartet auf die Folgen des Ressourcenabgangs. Die [Regeltests](../../../tests/chrysalid-matrix/group-6-sacrifice-cross.test.ts) prüfen Verhinderung, Verzicht, Flatline, Bindung und Replay. Die [Chronik](../../../apps/web/features/chronicle/chrysalid-matrix-jayne.test.tsx) trennt Zahlung und Start in DE, EN und FR für beide Seiten. |
+
+**Offen bleibt S1-A (MEDIUM).** Die öffentliche Vorschau einer Umleitung
+und die darauf aufbauende Bewertung gegen die fortdauernde Fortbeschränkung
+prüfen. Die native Aktionsauswahl beachtet die Sperre. Ein konkreter
+Fehlzug der KI ist damit nicht belegt. Vor der Abnahme der gesamten
+Rückgabe auch die seit der Ausgangsversion geänderten Pfade abgleichen.
+
 ## Auswertung RGE-12
 
 Die drei Abweichungen ließen sich auf `44e950fc35` mit regulären
-Spielaktionen nachstellen. `eadefb0d0b` korrigiert sie im Arbeitsbranch.
+Spielaktionen nachstellen. `eadefb0d0b` ist über `4d5175c6d7` in `main` enthalten.
 Mit den 21 früheren Fällen sind damit 24 HIGH-Befunde lokal bestätigt und
 behoben. Die fachliche Abnahme der gesamten Rückgabe bleibt offen.
 
@@ -569,19 +684,20 @@ nachgewiesen.
 Die Dateilisten aus RGE-01 bis RGE-22 enthalten alle **1.637 Pfade** des
 [Ausgangsstands cc7ddd1179](https://github.com/LevelX2/NETGRID/commit/cc7ddd1179dfc29a16dd80fe636469c03d26a5cb)
 genau einmal. Die ursprüngliche Bestandsaufnahme und die Laufzeitmessungen
-beziehen sich auf diese Version. Der Abgleich mit `eadefb0d0b` ergibt
-1.490 unveränderte und 147 geänderte Dateien in allen 22 Fachpaketen.
-Von den 872 gelieferten Pfaden haben sich 102 geändert, davon zehn
-in RGE-12 und fünf in RGE-13.
+beziehen sich auf diese Version. Der Abgleich mit `e26425b459` ergibt
+1.473 unveränderte und 164 geänderte Dateien in allen 22 Fachpaketen.
+Von den 872 ausgewerteten Pfaden haben sich 113 geändert, davon zehn
+in RGE-12 und 14 in RGE-13.
 Für den nächsten Abgleich
 `git diff --name-status cc7ddd1179 HEAD -- packages/engine/src packages/engine/vitest.config.ts`
 verwenden und die Änderungen gegen die Dateiliste jedes Auftrags prüfen.
 
-Die 19 hinzugekommenen Pfade sind in der ursprünglichen Auftragsliste
+Die 20 hinzugekommenen Pfade sind in der ursprünglichen Auftragsliste
 nicht enthalten. Für die lokale Nachprüfung gilt folgende Zuordnung.
 
 | Fachpaket | Neuer Pfad | Entscheidende Gegenprobe |
 | --- | --- | --- |
+| RGE-10 | [Installierte Runner-Karten](../../../packages/engine/src/mechanics/runner-installed-cards.test.ts) | Reihenfolge, Programme auf Hosts, beiseitegelegte Karten und unveränderte Ausgangslisten prüfen. |
 | RGE-12 | [Fortsetzung von Agenden](../../../packages/engine/src/game/corp/scored-agenda-continuations.native.test.ts) | Nach dem Rez die Folgeauswahl oder die nächste Installation einschließlich Kontostand und Replay prüfen. |
 | RGE-20 | [Spielaufbau für Agendafolgen](../../../packages/engine/src/test-fixtures/scored-agenda-continuations.ts) | Reguläre Aktivierung, Wertung und Auswahl aus kontrollierten Ausgangsstellungen prüfen. |
 | RGE-02 | [Abrechnung der Entwicklungsmarker](../../../packages/engine/src/game/choices/advancement-run-credits.ts) | Nach der Wahl Quelle, Run, aktuelle Zähler und Fort erneut prüfen. Eine veraltete Auswahl darf keine Credits erzeugen. |
@@ -645,8 +761,11 @@ tatsächlichen Verbrauch. Der [historische Fall 300255](https://chatgpt.com/spac
 hat dieselbe Fehlermeldung. Seine Ursache bleibt offen.
 
 Die [gemeinsame Verwaltung](../../../packages/engine/src/game/state/restricted-action-grants.ts)
-führt die Restmenge für die Programmfolgen, die Korp-Installationen
-von Edgerunner und die optionale Hardware-Installation. Die
+führt die Restmenge für vier Karten. Valu-Pak Software Bundle gewährt
+fünf Programminstallationen mit einem temporären Credit, Beta-of-the-Month
+Club drei ohne diesen Credit. Edgerunner, Inc., Temps gewährt der Korp
+drei Installationen. Pug Underwood, Rogue Mechanic gewährt eine optionale
+Hardware-Installation. Die
 [Zugarchitektur](turn-runtime-architecture.md) beschreibt die jeweiligen
 Regeln. Bei neuen Karten zuerst prüfen, ob diese Profile passen.
 Kartenspezifische Ereignisfelder und Bezeichnungen sind kein Beleg für
@@ -668,9 +787,26 @@ Der gemeinsame Leser verarbeitet die vier erlaubten Eingabeformen.
 Die Eingabeprüfung weist insbesondere Mischformen und doppelte Optionen
 ab. Welche Ziele zulässig sind, in welcher Reihenfolge sie verarbeitet
 werden und wie die Aktion fortgesetzt wird, entscheiden weiterhin die
-jeweiligen Regelpfade. Dazu gehören [Suche](../../../packages/engine/src/game/hidden-zone/search-choice-handlers.ts),
-[Begegnung](../../../packages/engine/src/game/run/encounter-resolution.ts)
-und [Ziehersatz](../../../packages/engine/src/game/choices/strategic-planning-group-draw-choice.ts).
+jeweiligen Regelpfade.
+
+Die elf Kopien lasen ausschließlich die ausgewählten Optionskennungen.
+Zehn hießen `selectedChoiceIds`, eine `selectedChoiceOptionIds`. Die
+folgende Zuordnung nennt je Datei Beispiele aus den CardSpecs. Mehrere
+Karten können über denselben Aufrufer laufen.
+
+| Aufrufer | Beispiele | Wofür die Auswahl verwendet wird |
+| --- | --- | --- |
+| [Ziehersatz](../../../packages/engine/src/game/choices/strategic-planning-group-draw-choice.ts) | Strategic Planning Group | Gezogene Karte unter R&D legen |
+| [Zugbeginn](../../../packages/engine/src/game/corp/scored-agenda/scored-agenda-start-draw-choice-sequence.ts) | Employee Empowerment · Employee-Owned Franchise | Optional ziehen oder das reguläre Ziehen gegen einen Marker auslassen |
+| [ICE markieren](../../../packages/engine/src/game/corp/scored-agenda/scored-rezzed-ice-mark-modifier-sequence.ts) | Ice Transmutation | Gerezztes ICE für den Modifikator wählen |
+| [ICE aufdecken](../../../packages/engine/src/game/corp/scored-agenda/subtype-reveal-economy-sequence.ts) | Encryption Breakthrough · Superior Net Barriers | Installiertes ICE nach Subtyp für Credits aufdecken |
+| [Reihenfolge](../../../packages/engine/src/game/hidden-zone/arrange-choice-handlers.ts) | New Blood | Installiertes ICE verdecken und neu ordnen |
+| [Korp-Zonen](../../../packages/engine/src/game/hidden-zone/corp-zone-choice-handlers.ts) | Corporate Downsizing | Agenden aus HQ für die Rückgabe nach R&D wählen |
+| [Verdeckte Wahl](../../../packages/engine/src/game/hidden-zone/nonsearch-choice-handlers.ts) | Social Engineering | Geheime Ausgabe einschätzen und Ziel für das Umgehen wählen |
+| [Suche](../../../packages/engine/src/game/hidden-zone/search-choice-handlers.ts) | Self-Modifying Code · Airport Locker | Karte im Stack für die Installation wählen |
+| [Begegnung](../../../packages/engine/src/game/run/encounter-resolution.ts) | Viral 15 | Nach der Passage ein Programm zum Trashen wählen |
+| [Sonderfenster](../../../packages/engine/src/game/run/encounter-special-windows.ts) | Möbius | Rücksprung zum äußersten ICE abwickeln |
+| [Fort und Run](../../../packages/engine/src/game/run/fort-run-side-families.ts) | Aardvark · Hammer | Abfangen oder Verlust von Stealth-Credits auflösen |
 
 Die elf entfernten Kopien verteilen sich auf RGE-11 (5), RGE-12 (3),
 RGE-13 (1) und RGE-14 (2). Den früheren Duplikationsbefund beim
