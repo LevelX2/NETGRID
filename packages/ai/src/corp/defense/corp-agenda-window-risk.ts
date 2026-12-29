@@ -3,7 +3,7 @@ import {
   visibleRunnerNextTurnPreparationCreditGain,
   visibleRunnerPreparationIncomePerClick,
 } from "@netgrid/engine";
-import type { AiDecisionInput } from "@netgrid/shared";
+import type { AiDecisionInput, CorpRunnerWindowRiskProjection } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import { currentLegalActionsById } from "../../actions/current-legal-action";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
@@ -26,7 +26,7 @@ import {
   agendaRunStarts,
   boundAgendaAccess,
 } from "./agenda-access-budget";
-import { readCorpActionRiskProjection } from "./corp-action-risk-projection";
+import { corpRunnerRiskWindowViews, readCorpActionRiskProjection } from "./corp-action-risk-projection";
 import {
   agendaAccessRecorder,
   type AgendaAccessObservation,
@@ -115,6 +115,45 @@ export function assessCorpAgendaWindowRisk(
     ledger,
     vacantSite,
   );
+}
+
+/** All publicly certified Runner-window alternatives must give the same
+ * access and joint-reserve bounds. Credits may differ; expose the maximum
+ * as a bound (not a selected future response). Never return a branch-specific
+ * payment ledger for an unresolved opponent choice. */
+export function assessBoundCorpRunnerWindowRisk(
+  input: AiDecisionInput,
+  window: CorpRunnerWindowRiskProjection | undefined,
+  reservedScoreCredits: number,
+  eligibleRezSources?: ReadonlySet<string>,
+  notes?: AgendaRiskNotes,
+  ledger?: AgendaRezLedger,
+  vacantSite?: string,
+): CorpAgendaWindowRisk {
+  const unknown = (reason: string): CorpAgendaWindowRisk => ({
+    knowledge: "unknown", stateVersion: input.playerView.stateVersion, reason,
+  });
+  const views = corpRunnerRiskWindowViews(window);
+  if (!views.length) return unknown(window && !window.complete ? window.reason : "runner_window_unknown");
+  if (views.length > 1 && ledger) return unknown("public_reserve_trade_payment_ledger_unresolved");
+  const risks = views.map((view) => assessCorpAgendaWindowRisk({
+    ...input, playerView: { ...view, legalActions: [], publicEvents: [] }, legalActions: [],
+  }, reservedScoreCredits, eligibleRezSources, views.length === 1 ? notes : undefined, ledger, vacantSite));
+  if (risks.length === 1) return risks[0]!;
+  const known = risks.filter((risk): risk is Extract<CorpAgendaWindowRisk, { knowledge: "known" }> => risk.knowledge === "known");
+  if (known.length !== risks.length) return unknown("public_reserve_trade_access_unknown");
+  const signature = (risk: typeof known[number]) => {
+    const { runnerCredits: _cash, ...facts } = risk;
+    return JSON.stringify(facts);
+  };
+  if (!known.every((risk) => signature(risk) === signature(known[0]!)))
+    return unknown("public_reserve_trade_access_differs");
+  const maximumCash = Math.max(...known.map((risk) => risk.runnerCredits));
+  return {
+    ...known[0]!,
+    runnerCredits: maximumCash,
+    uncertainties: [...known[0]!.uncertainties, "public_reserve_trade_all_alternatives_agree_credit_upper_bound"],
+  };
 }
 
 /** Reprice an existing funded terminal reserve only when a current permanent
@@ -605,24 +644,12 @@ function assessBudget(
     const end = input.legalActions.find((action) => action.type === "end_turn");
     if (!end) return unknown("missing_native_wait_window");
     const closing = readCorpActionRiskProjection(input, end);
-    if (!closing.complete) return unknown(`wait_window:${closing.reason}`);
-    if (!closing.runnerWindow.complete)
-      return unknown(`wait_window:${closing.runnerWindow.reason}`);
-    return assessCorpAgendaWindowRisk(
-      {
-        ...input,
-        playerView: {
-          ...closing.runnerWindow.projectedView,
-          legalActions: [],
-          publicEvents: [],
-        },
-        legalActions: [],
-      },
-      reservedScoreCredits,
-      eligibleRezSources,
-      notes,
-      ledger,
-      vacantSite,
+    if (!closing.complete && !closing.runnerWindow)
+      return unknown(`wait_window:${closing.reason}`);
+    if (!corpRunnerRiskWindowViews(closing.runnerWindow).length)
+      return unknown(`wait_window:${closing.runnerWindow && !closing.runnerWindow.complete ? closing.runnerWindow.reason : "runner_window_unknown"}`);
+    return assessBoundCorpRunnerWindowRisk(
+      input, closing.runnerWindow, reservedScoreCredits, eligibleRezSources, notes, ledger, vacantSite,
     );
   }
   if (view.activeSide !== "runner" || view.timingPoint !== "runner_action.main")

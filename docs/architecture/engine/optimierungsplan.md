@@ -283,7 +283,7 @@ das Inventar. Vor jeder Umsetzung die Befunde gegen den dann
 gültigen Stand prüfen. Der Abschluss setzt voraus, dass jede Datei zugeordnet
 und geprüft ist, neue und geänderte Pfade abgeglichen sind und jeder
 wesentliche Befund mit Entscheidung und Nachweis oder offener Grenze
-erklärt ist. Anhand der [Dokumentationsrichtlinie](../../decisions/docs-retention-current-state-policy-2026-07-08.md#ein-führendes-dokument-je-projekt)
+erklärt ist. Anhand der [Dokumentationsrichtlinie](../../decisions/documentation-retention.md#ein-führendes-dokument-je-projekt)
 diese Seite als Abschlussbeschreibung fortführen. Die Arbeitsseiten
 und Anhänge nach der letzten Abnahme auf weiteren Bedarf prüfen.
 Fachübergreifende Verträge behalten ihre eigene Aufgabe.

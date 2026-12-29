@@ -27,6 +27,11 @@ Check the current contract and code before acting on a snapshot.
 
 ## Active projects
 
+### Picasso
+
+[Picasso](../architecture/card-images/projekt-picasso.md) covers card artwork
+reviews, selection, production and cleanup. Start there for the current round.
+
 ### Enemy
 
 [Enemy](../architecture/ai/projekt-enemy.md) is a first proposal for both
@@ -208,7 +213,12 @@ lobby and match setup. Invalid drafts remain editable. Check the requested
 format and pool at match creation. Under the original uniqueness rule,
 resolve the surviving copy after paying and installing.
 
-[SEALD 1 – Sealed](../architecture/deck-library/sealed-mvp.md) is the
+[Deck modes](../architecture/deck-modes/README.md) describe how decks
+are acquired, independently of opponent type and series format.
+[Constructed](../architecture/deck-modes/constructed/constructed.md) uses
+existing deck lists. Booster Draft is a concept only.
+
+[SEALD 1 – Sealed](../architecture/deck-modes/sealed/sealed.md) is the
 project reference for the integrated solo and two-player mode. It covers
 pool ownership, invitations, deck registration, series and shared storage.
 Use it for the scope of the Firefox and server checks and the remaining
@@ -386,6 +396,6 @@ test counts cannot establish the state of a later build.
 
 Keep this page focused on current decisions, unresolved issues and where
 to continue. Put reusable technical detail in the responsible contract
-or runbook. Git retains past implementation steps. Apply the
-[documentation policy](../decisions/docs-retention-current-state-policy-2026-07-08.md)
-when a plan or review stops serving an active purpose.
+or runbook. Follow the [documentation structure](../decisions/documentation-structure.md)
+when placing project material. Use the [retention policy](../decisions/documentation-retention.md)
+when consolidating results and reviewing the need for additional files.

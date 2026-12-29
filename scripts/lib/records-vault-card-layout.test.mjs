@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { chromium } from "@playwright/test";
 import { readPrintedCardSpecBinding } from "../../studio/app/src/reference-cards.ts";
 import {
-  geometry,
+  normalCardGeometry,
   templateCard,
 } from "../../docs/ui-designsets/maintenance-window/frames.mjs";
 import { layoutCardFaces } from "./card-face-layout.mjs";
@@ -24,7 +24,7 @@ test("Records Vault's complete DE/EN rules fit the standard Node frame", async (
       ...templateCard("node"),
       id: `records-vault-${locale}`,
       locale,
-      unique: true,
+      unique: printed.characteristics.unique,
       title: text.title,
       typeLabel: locale === "de" ? "Node – Einzigartig" : "Node – Unique",
       rulesText: text.rulesText,
@@ -33,7 +33,7 @@ test("Records Vault's complete DE/EN rules fit the standard Node frame", async (
         .map((paragraph) =>
           ruleTextGroups(paragraph, { cardTitle: text.title }),
         ),
-      geometry: geometry("node"),
+      geometry: normalCardGeometry(printed.cardDefinitionId, "node", undefined, locale),
     };
   });
   const browser = await chromium.launch({ headless: true });

@@ -3,7 +3,7 @@
 Dieser Vertrag beschreibt die kontogebundene Aufbewahrung und das
 Zusammenspiel von Konto- und Matchdatenbank in beiden Spielmodi. Für
 Einladung, Zeitpunkt der Poolzuteilung, Freigabe und Serienablauf gilt
-[SEALD 1](sealed-mvp.md#start-und-einladung).
+[SEALD 1](../deck-modes/sealed/sealed.md#start-und-einladung).
 
 ## Welche Identität belegt den Platz?
 

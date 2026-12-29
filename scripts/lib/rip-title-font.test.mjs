@@ -9,17 +9,41 @@ const svg = `<svg><g id="${group}"><text x="54" font-family="Impact,Arial Narrow
 
 test("sets the RIP title to Impact without changing the costs or the shared frame", () => {
   const title = bindRipImpactTitle(svg, face, { titleFitWidth: 514 });
-  assert.match(title, /font-family="Impact" textLength="514" lengthAdjust="spacingAndGlyphs"/u);
+  const target = new RegExp(
+    `<g id="${group}"><text ([^>]+)>([^<]*)</text></g>`,
+    "u",
+  ).exec(title);
+  assert.ok(target);
+  const attributes = Object.fromEntries(
+    [...target[1].matchAll(/([\w:-]+)\s*=\s*(["'])(.*?)\2/gu)].map(
+      ([, name, , value]) => [name, value],
+    ),
+  );
+  assert.deepEqual(
+    [
+      target[2],
+      attributes.x,
+      attributes["font-family"],
+      attributes.textLength,
+      attributes.lengthAdjust,
+    ],
+    ["Äß™", "54", "Impact", "514", "spacingAndGlyphs"],
+  );
   assert.ok(title.includes(label));
   assert.throws(() => bindRipImpactTitle("<svg/>", face, {}), /RIP_TITLE_FIELD_MISSING/u);
 });
 
 function protocol(fonts) {
   return {
-    send(method) {
+    send(method, params) {
       if (method === "DOM.getDocument") return { root: { nodeId: 1 } };
-      if (method === "DOM.querySelector") return { nodeId: 2 };
+      if (method === "DOM.querySelector") {
+        assert.equal(params.nodeId, 1);
+        assert.equal(params.selector, "#title");
+        return { nodeId: 2 };
+      }
       assert.equal(method, "CSS.getPlatformFontsForNode");
+      assert.equal(params.nodeId, 2);
       return { fonts };
     },
   };

@@ -2104,7 +2104,7 @@ Nach dem Erstellen öffnet sich die Liste mit Code, Ablaufdatum und Widerruf.
 Eine offene asynchrone Einladung zählt einmal und bietet dem einladenden
 Konto sofort „Deckbau öffnen“ an. Der Spielstart bleibt bis zur Annahme
 ausgeblendet. Für Fristen, Poolbindung und Spieloptionen gilt
-[SEALD 1](../deck-library/sealed-mvp.md#start-und-einladung).
+[SEALD 1](../deck-modes/sealed/sealed.md#start-und-einladung).
 Die Startmaske nutzt das zweispaltige Raster
 von `.matchStartSection` nur für Zeilen mit eigener Beschriftung.
 Bei der Sichtprüfung den Weg von „Spiel“ bis zur Zuteilung einschließlich
@@ -2305,7 +2305,7 @@ Diese Einstellung wird im Sealed-Bereich getrennt vom persönlichen
 Bibliothekswert gehalten.
 Der Bibliothekszähler verwendet die tatsächlich sichtbaren Titel.
 
-Die [Firefox-Prüfanleitung](../../runbooks/sealed-editor-s6-local-check.md)
+Die [Prüfanleitung für den Deck-Editor](../../runbooks/deck-editor-local-check.md#sealed)
 beschreibt die Kontrolle von Überlappungen, Tastaturfokus und Touch im Browser.
 
 ## Kataloglayout

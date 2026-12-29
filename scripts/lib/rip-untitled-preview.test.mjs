@@ -55,5 +55,25 @@ test("gallery keeps titles outside the images and escapes labels", () => {
     markup,
     /<figcaption lang="en">EN · &lt;script&gt;<\/figcaption>/,
   );
-  assert.equal((markup.match(/<img /g) ?? []).length, 2);
+  const figures = [...markup.matchAll(/<figure>(.*?)<\/figure>/gu)].flatMap(
+    ([, figure]) => {
+      const lang = /<figcaption lang="([^"]+)"/u.exec(figure)?.[1];
+      return [...figure.matchAll(/<img\b[^>]*\bsrc="([^"]+)"/gu)].map(
+        ([, file]) => [lang, file],
+      );
+    },
+  );
+  assert.deepEqual(
+    [
+      (markup.match(/<img /g) ?? []).length,
+      figures.sort(([a], [b]) => a.localeCompare(b)),
+    ],
+    [
+      2,
+      [
+        ["de", "cards/rip-c001-de-untitled-preview.webp"],
+        ["en", "cards/rip-c001-en-untitled-preview.webp"],
+      ],
+    ],
+  );
 });

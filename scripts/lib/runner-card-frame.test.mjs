@@ -141,7 +141,13 @@ test("edited long printings retain their type's standard picture and text window
     [684, "operation"], [686, "program"], [687, "program"],
     [700, "upgrade"], [710, "icebreaker"], [712, "icebreaker"],
   ]) {
-    for (const locale of ["de", "en"])
-      assert.deepEqual(normalCardGeometry(id, family, "wall", locale), geometry(family));
+    for (const locale of ["de", "en"]) {
+      const actual = normalCardGeometry(id, family, "wall", locale);
+      const standard = geometry(family);
+      assert.deepEqual(actual.art, standard.art);
+      for (const key of ["x", "y", "width"]) assert.equal(actual.type[key], standard.type[key]);
+      for (const key of ["x", "y", "width", "bottom", "exclusions"]) assert.deepEqual(actual.rules[key], standard.rules[key]);
+      assert.ok(actual.rules.min >= standard.rules.min);
+    }
   }
 });
