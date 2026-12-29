@@ -23,7 +23,10 @@ trennt die Grenzen für aktive und gespeicherte Begegnungen.
 | `maxStoredAiMatchesPerAccount` | 1 | Zusätzliches Limit innerhalb der gemeinsamen Plätze für gespeicherte Solopartien |
 | `consciousStorageDays` | 100 | Administrativ einstellbare Dauer in ganzen Tagen von 1 bis 3650 |
 
-Constructed braucht den Speicherplatz erst beim bewussten Speichern.
+Eine aktive Constructed-Partie belegt zunächst keinen Speicherplatz.
+Ein Platz wird beim bewussten Speichern oder für eine gespeicherte technische
+Unterbrechung benötigt. Den Ablauf [bei vollem Speicher](spielerverwaltung.md#wenn-alle-fünf-speicherplätze-belegt-sind)
+beschreibt die Spielerverwaltung.
 Sealed behält die Reservierung während der aktiven Begegnung. Der
 Speicherdialog gegen den Computer prüft das Solo-Limit und die gemeinsame
 Belegung. Bei voller Belegung erkennt er anhand der Match-ID, ob ein

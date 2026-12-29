@@ -54,6 +54,16 @@ In **Server controls**, turn off **Allow Computer vs Computer** if you want to k
 
 **Simultaneous computer matches** sets a shared limit for **Human vs Computer** and **Computer vs Computer**. Leave it blank for no limit or enter **0** to block new starts. This limit still lets players reconnect and finish a series they have already started. Games between two people do not count towards it.
 
+### Set interruption and storage limits
+
+Open **Match interruptions** in the administration area. Enter technical timeouts in seconds and the retention period for deliberately saved games in whole days. Changes apply to new deadlines. Existing saves keep their promised return date.
+
+By default, disconnected games disappear from the public list after 30 seconds. A two-player game normally allows 48 hours to reconnect. Against the computer, the default is five minutes during setup and 24 hours after the first regular action. An agreed pause defaults to 100 days.
+
+Player slots govern access to the server. Save slots govern how many games an account can keep. Constructed and Sealed share five save slots per account by default, including at most one saved solo game. In a two-player game, each account uses one slot. If either account is full and the game has no reservation, a disconnect leaves only a short window to reconnect or free a slot. The default is five minutes.
+
+See [returning to a game](FAQ-and-troubleshooting.md#what-should-i-do-after-a-disconnect) and the [technical guide in German](https://github.com/LevelX2/NETGRID/blob/main/docs/architecture/live-match/spielerverwaltung.md).
+
 ## Invite players
 
 In **Administration**, open **Invite a player** and choose **Create invitation**. Share the link or code privately with one person. They choose their sign-in name, display name and password. A successful registration uses up that invitation. Web servers with email configured can also send invitations by email.

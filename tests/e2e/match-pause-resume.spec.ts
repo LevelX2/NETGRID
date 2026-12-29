@@ -101,7 +101,7 @@ async function pauseResponse(
   return (await result.json()).actorPayload as ApiSidePayload;
 }
 
-test("two real account contexts reject, withdraw, pause, and automatically return to the exact saved timed match", async ({
+test("two accounts decline, withdraw and agree to pause, then both confirm the same timed match", async ({
   browser,
 }) => {
   test.setTimeout(240_000);
@@ -197,8 +197,8 @@ test("two real account contexts reject, withdraw, pause, and automatically retur
     ).toBeVisible();
     await expect(observer.getByTestId("active-board")).toHaveCount(0);
     const storedDeadline = saved.matchInterruption!.resumeDeadline;
-    const assertSaved = async () => {
-      const response = await host.request.get(
+    const assertSaved = async (page: Page = host) => {
+      const response = await page.request.get(
         server + "/api/account/active-matches",
       );
       expect(response.ok()).toBe(true);
@@ -209,7 +209,9 @@ test("two real account contexts reject, withdraw, pause, and automatically retur
       expect(entry.matchInterruption.reason).toBe("agreed_pause");
       expect(entry.matchInterruption.resumeDeadline).toBe(storedDeadline);
       expect(entry.matchResumePending).toBeUndefined();
-      expect(list.capacity.storedHuman.used).toBe(1);
+      expect(entry.matchInterruption.storage).toBe("saved");
+      expect(entry.matchInterruption.clockFrozen).toBe(true);
+      expect(list.capacity.storedEncounters.used).toBe(1);
       return entry.matchVersion as number;
     };
     await expect
@@ -226,62 +228,83 @@ test("two real account contexts reject, withdraw, pause, and automatically retur
       )
       .toBeGreaterThan(guestReadyBefore);
     const knownVersion = await assertSaved();
-    const account = await (
-      await host.request.get(server + "/api/account/session")
-    ).json();
-    const stale = await host.request.post(
-      server + `/api/account/matches/${matchId}/resume`,
-      {
+    const resumePath = `/api/account/matches/${matchId}/resume`;
+    const submitResume = async (
+      page: Page,
+      knownMatchVersion: number,
+      readyId: string | undefined,
+    ) => {
+      const account = await (
+        await page.request.get(server + "/api/account/session")
+      ).json();
+      return page.request.post(server + resumePath, {
         headers: { origin: BASE_URL, "x-netgrid-csrf": account.csrfToken },
-        data: {
-          knownMatchVersion: knownVersion - 1,
-          readyId: hostFrames.readyId(),
-        },
-      },
+        data: { knownMatchVersion, readyId },
+      });
+    };
+    // Consent is grouped by version. The joint attempt validates it under the match lock.
+    const firstStale = await submitResume(
+      host,
+      knownVersion - 1,
+      hostFrames.readyId(),
+    );
+    expect(firstStale.status()).toBe(202);
+    expect(await firstStale.json()).toMatchObject({ awaitingPeer: true });
+    const stale = await submitResume(
+      guest,
+      knownVersion - 1,
+      guestFrames.readyId(),
     );
     expect(stale.status()).toBe(409);
     expect((await stale.json()).error.code).toBe("stale_match");
     await assertSaved();
-    const wrongGeneration = await host.request.post(
-      server + `/api/account/matches/${matchId}/resume`,
-      {
-        headers: { origin: BASE_URL, "x-netgrid-csrf": account.csrfToken },
-        data: {
-          knownMatchVersion: knownVersion,
-          readyId: "foreign-ready-generation",
-        },
-      },
+    const wrongGeneration = await submitResume(
+      host,
+      knownVersion,
+      "foreign-ready-generation",
     );
     expect(wrongGeneration.status()).toBe(409);
     expect((await wrongGeneration.json()).error.code).toBe(
       "match_resume_offline",
     );
     await assertSaved();
-    const rejectResume = async (
-      reason: "match_resume_busy" | "match_resume_offline",
-    ) => {
-      const response = host.waitForResponse(
+    const clickResume = async (page: Page, name: string) => {
+      const response = page.waitForResponse(
         (response) =>
-          new URL(response.url()).pathname ===
-          `/api/account/matches/${matchId}/resume`,
+          response.request().method() === "POST" &&
+          new URL(response.url()).pathname === resumePath,
       );
-      await host
+      await page
         .locator(".continueGames")
-        .getByRole("button", { name: de.MatchInterruption.resume, exact: true })
+        .getByRole("button", { name, exact: true })
         .click();
-      const failed = await response;
-      expect(failed.status()).toBe(409);
-      expect((await failed.json()).error.code).toBe(reason);
+      return response;
+    };
+    const confirmHostOnly = async () => {
+      const first = await clickResume(host, de.MatchInterruption.resume);
+      expect(first.status()).toBe(202);
+      expect(await first.json()).toMatchObject({ awaitingPeer: true });
+      await expect(
+        host.getByText(de.Notices.resumeAwaitingPeer, { exact: true }),
+      ).toBeVisible();
       await expect(host.getByTestId("active-game")).toHaveCount(0);
-      await assertSaved();
+      expect(await assertSaved()).toBe(knownVersion);
+      await expect(observer.getByTestId("active-board")).toHaveCount(0);
     };
     await guest.close();
-    await rejectResume("match_resume_offline");
+    await confirmHostOnly();
     guest = await guestContext.newPage();
     guestFrames = watchReady(guest);
     await createHumanVsAiGame(guest, "pause-busy-counterexample", "runner");
-    await rejectResume("match_resume_busy");
+    const busy = await clickResume(host, de.MatchInterruption.resume);
+    expect(busy.status()).toBe(409);
+    expect((await busy.json()).error.code).toBe("match_resume_busy");
+    await expect(host.getByTestId("active-game")).toHaveCount(0);
+    await assertSaved();
     await expect(guest.getByTestId("active-game")).toBeVisible();
+    await guest
+      .getByRole("button", { name: de.MatchInterruption.partie, exact: true })
+      .click();
     await guest
       .getByRole("button", { name: de.AppShell.topbar.forfeit, exact: true })
       .click();
@@ -331,17 +354,20 @@ test("two real account contexts reject, withdraw, pause, and automatically retur
           hostFrames.frames.filter((event) => event === "account_ready").length,
       )
       .toBeGreaterThan(0);
-    const resumedResponse = host.waitForResponse(
-      (response) =>
-        new URL(response.url()).pathname ===
-        `/api/account/matches/${matchId}/resume`,
+    await confirmHostOnly();
+    await expect(guest.getByTestId("active-game")).toHaveCount(0);
+    await expect(
+      guest.getByText(en.MatchInterruption.bothResumeConfirm, { exact: true }),
+    ).toBeVisible();
+    expect(await assertSaved(guest)).toBe(knownVersion);
+    expect(hostFrames.frames).not.toContain("account_match_resumed");
+    expect(guestFrames.frames).not.toContain("account_match_resumed");
+    const beforeResume = hostFrames.frames.length;
+    const resumeResponse = await clickResume(
+      guest,
+      en.MatchInterruption.resume,
     );
-    await host
-      .locator(".continueGames")
-      .getByRole("button", { name: de.MatchInterruption.resume, exact: true })
-      .click();
-    const resumeResponse = await resumedResponse;
-    expect(resumeResponse.ok()).toBe(true);
+    expect(resumeResponse.status()).toBe(200);
     const resumed = (await resumeResponse.json()) as ApiJoinMatchResponse;
     expect(resumed.matchId).toBe(matchId);
     expect(resumed.playerView?.stateVersion).toBe(
@@ -350,10 +376,12 @@ test("two real account contexts reject, withdraw, pause, and automatically retur
     expect(resumed.matchInterruption).toBeUndefined();
     await expect(host.getByTestId("active-game")).toBeVisible();
     await expect(guest.getByTestId("active-game")).toBeVisible();
-    expect(guestFrames.frames).toContain("account_resume_probe");
+    const hostEvents = hostFrames.frames.slice(beforeResume);
+    expect(hostEvents).toContain("account_resume_probe");
     expect(
-      guestFrames.frames.filter((event) => event === "account_match_resumed"),
+      hostEvents.filter((event) => event === "account_match_resumed"),
     ).toHaveLength(1);
+    expect(guestFrames.frames).not.toContain("account_match_resumed");
     await expect(observer.getByTestId("active-board")).toBeVisible();
     await guest.close();
     const notice = host.locator(".matchInterruptionNotice");

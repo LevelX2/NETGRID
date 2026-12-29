@@ -30,7 +30,17 @@ Check that the host is running in LAN mode and both devices are on the same home
 
 ### What should I do after a disconnect?
 
-Keep the original tab open while the game reconnects. If you need to reopen it, use the same site, browser profile and account as before. Signing in on another device alone does not restore a seat in a match. If everyone lost the connection, ask the host whether an update is in progress.
+Keep the original tab open while it reconnects. If you have closed it, sign in to the same server with the same account and open **My games**. Check the return deadline and choose **Resume** for an interrupted game. For a two-player game, both players should have **My games** open and be free to play. If either of you is busy, try again when you are both ready.
+
+A game can disappear from the public list while you can still resume it privately. With the default settings, you have 48 hours after a disconnect in a two-player game if a save slot is available. If storage is full, the deadline can be as short as five minutes. **Check the time shown for your game.** A disconnect can leave the game clock running.
+
+If your opponent disconnects, you can wait or choose **Abort without rating** once the countdown ends. The default wait is five minutes. You can also return to the overview. If NETGRID warns you about a pending decision while you are still playing, choose **I am still here**.
+
+### How do we save a game for later?
+
+Open **Match** and choose **Request pause**. When the other player accepts, both clocks stop. Each player needs a save slot. By default, you can return within 100 days. Both players must choose **Resume** in **My games** within 60 seconds of each other. If you miss that window, try again together. Against the computer, you can save and resume on your own. See [Sealed](Sealed.md#play-pause-and-resume) for games with a reserved card pool.
+
+Wait for the save confirmation before closing the tab. To leave the server, choose **Sign out** next to **Profile** in the main menu. Signing out by itself does not save a game for later.
 
 ## Playing
 

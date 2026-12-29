@@ -17,7 +17,8 @@ explains the distinction between the displayed version and a specific build.
 | What is being worked on?            | [Active projects](#active-projects), [deck lab](#deck-lab-and-evidence), [open activities](../activities/inbox/) and [claimed work](../activities/in-progress/) |
 | Who owns a change?                  | [Architecture](../architecture/README.md), [engine](../architecture/engine/README.md), [AI](../architecture/ai/README.md) and the affected package rules        |
 | What may a player see or choose?    | [Player isolation](../architecture/engine/player-contract.md)                                                                                                   |
-| What happens after an interruption? | [Execution stack](../architecture/engine/execution-stack.md)                                                                                                    |
+| How do players reconnect?           | [Player management](../architecture/live-match/spielerverwaltung.md)                                                                                            |
+| How does a card effect resume?      | [Execution stack](../architecture/engine/execution-stack.md)                                                                                                    |
 | How do I verify a change?           | [Test selection](../runbooks/testing.md), the relevant contract and the executable checks                                                                       |
 | How is NETGRID operated?            | [Runbooks](../runbooks/README.md) and [release policy](../runbooks/github-releases.md)                                                                          |
 
@@ -391,6 +392,11 @@ separate from public assets and game traffic.
   from the main checkout. Ports 3100 and 8787 belong to that instance.
   For isolated tests use separate ports, URLs, origins and databases.
   The [local guide](../runbooks/netgrid-local-transfer.md) covers IP changes.
+- [Player management](../architecture/live-match/spielerverwaltung.md)
+  covers account access, player slots and saved games. Constructed and
+  Sealed share storage per account. Agreed pauses require both players
+  to confirm their return. The [beta guide](../runbooks/closed-beta-player-access.md)
+  explains how to adjust limits and deadlines.
 - [Account operations](../runbooks/account-alpha-operations.md) and
   [maintenance](../runbooks/maintenance-control-plane.md) govern local
   administration. [Bug reporting](../architecture/live-match/github-bug-reporting-plan.md)

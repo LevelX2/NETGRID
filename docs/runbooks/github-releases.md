@@ -55,7 +55,14 @@ vom letzten Build des Vortags plus eins bis einschließlich
 erreichbaren Commits einschließlich der gemergten Zweige und die
 tatsächliche Änderung gegenüber dem Vortag.
 
-Pro Tag einen Abschnitt wie `## December 26, 2026 · Builds 13068–13326`
+Ein Merge kann die First-Parent-Linie von `main` so verändern, dass bereits
+veröffentlichte Tagesgrenzen abweichen. Vor einem Nachtrag den letzten
+betroffenen Wiki-Abschnitt mit der aktuellen First-Parent-Linie vergleichen.
+Bei überlappenden Buildspannen die Tagesendstände und Diffs der betroffenen
+Tage neu ermitteln. Nach Freigabe den bestehenden Abschnitt und den Nachtrag
+gemeinsam korrigieren und die Änderungen anhand der Tagesdiffs zuordnen.
+
+Pro Tag einen Abschnitt wie `## December 26, 2026 · Builds 13068–13220`
 voranstellen. Zusammengehöriges in möglichst drei bis zehn Punkten bündeln.
 Tage ohne Änderungen für Spielende und ohne Release auslassen.
 Nur `Update-History.md` im Wiki aktualisieren und die öffentliche Seite
@@ -68,6 +75,14 @@ Wiki-Revision und den öffentlichen Tagesabschnitt. Sie übernimmt nur
 fehlende Einträge, wenn Dot nicht mehr daran arbeitet. Nach dem ersten
 bestätigten Erfolg von Dot deaktiviert sie sich. Ein unveränderter Lauf
 oder eine lokale Veröffentlichung genügt dafür nicht.
+
+Eine interaktive GitHub-Anmeldung in Dots Cloud-Browser bestätigt den
+Wiki-Zugriff für die geprüfte Sitzung, wenn der Editor der Update History
+mit aktiver Schaltfläche „Save page“ erreichbar ist. Ob der geplante Lauf
+diese Anmeldung nutzen kann, zeigt erst seine eigene Zugriffsprüfung.
+Wird er zur GitHub-Anmeldung umgeleitet, den Fehler auf der Auftragsseite
+festhalten und die lokale Vertretung bis zur ersten verifizierten
+Veröffentlichung durch Dot aktiv lassen.
 
 ### Veröffentlichte Builds im Tagesverlauf
 
@@ -90,15 +105,15 @@ Abschnitte in Buildreihenfolge trennen. Leere Folgeabschnitte weglassen.
 Bei unklarer Zuordnung die Abweichung melden und die Seite unverändert lassen.
 
 ```markdown
-## December 26, 2026 · Builds 13068–13326
+## December 26, 2026 · Builds 13068–13220
 
 📦 **Public Beta 2 · Build 13079** — [Release notes and downloads](https://github.com/LevelX2/NETGRID/releases/tag/v1.0.13079)
 
 - On Windows, you can switch an existing installation between local play and a private LAN.
 
-**After Public Beta 2 · Builds 13080–13326**
+**After Public Beta 2 · Builds 13080–13220**
 
-- Changing your window hold setting keeps you connected to the game.
+- In the game log, expand or collapse a turn or run to follow the action.
 ```
 
 ## Tag und Entwurf vorbereiten

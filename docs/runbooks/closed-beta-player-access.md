@@ -130,12 +130,11 @@ KI gegen KI zusammen. Ein leeres Feld bedeutet unbegrenzt und ist die
 Voreinstellung, 0 lässt keine neuen zu. Änderungen gelten sofort. Bei erreichter
 Grenze sperrt das Startmenü den Start mit einem Hinweis, und der Server lehnt neue
 Partien und Neuauflagen ab. Partien zwischen Menschen sind nicht betroffen.
-Weitere Spiele einer begonnenen Serie und die Rückkehr in eine laufende Partie
-bleiben immer möglich. Dadurch oder nach dem Senken der Grenze können vorübergehend
+Diese Grenze sperrt weder weitere Spiele einer begonnenen Serie noch die
+Rückkehr in eine laufende Partie. Dadurch oder nach dem Senken der Grenze können vorübergehend
 mehr KI-Partien laufen. Angerechnet werden nur Partien von Konten mit Spielerplatz.
 Verlassene Partien geben ihren Anteil deshalb mit dem Platz frei.
-Die separate 5-Minuten-/24-Stunden-Wiederaufnahmefrist einer unterbrochenen
-Mensch-gegen-KI-Partie reserviert keinen Platz und verlängert weder die
+Die technische Rückkehrfrist einer unterbrochenen Mensch-gegen-KI-Partie reserviert keinen Platz und verlängert weder die
 Inaktivitäts- noch die Sitzplatzfrist. Nach wertungsfreiem Spielende wird
 die Partiebindung wie bei anderen terminalen Matches freigegeben. Der Server
 reserviert den Anteil schon während des Erstellens, damit gleichzeitige Starts
@@ -191,28 +190,40 @@ noch Warteschlange, Inaktivitätsregeln oder laufende Partien.
 
 ## Spielunterbrechungen und gespeicherte Partien
 
-Die geschützte Admin-Verwaltung speichert elf positive, validierte Werte
-(von Millisekunden-API zu sichtbaren Sekunden/Minuten/Stunden): 30 s Ausblendung,
-5 min/24 h KI-Fristen, 5 min freiwilliger Mensch/Mensch-Abbruch, 48 h reguläre
-Wiederaufnahme, 5 min eigenständige Rückkehrfrist bei vollem Spielspeicher,
-25/30 min Inaktivitätswarnung/-ablauf und Grenzen 1 aktiv/5 Gastgeberspiele/1
-KI-Spiel. Änderung betrifft neue Intervalle; bereits zugesagte Fristen bleiben.
-Wartezeit zum freiwilligen Abbruch, Speicher-Rückkehrfrist und Platzreservierung
-sind voneinander unabhängig. Zulässigkeit/Einheiten und Reihenfolge werden
-serverseitig geprüft. Eine Kontingentsenkung löscht keine bestehenden Daten.
+Unter „Spielunterbrechungen“ in der Administration die Werte für neue
+Unterbrechungen und Speicherzusagen einstellen. Die [Spielerverwaltung](../architecture/live-match/spielerverwaltung.md#fristen-und-kapazitäten)
+erklärt die Vorgaben. Bereits zugesagte Fristen bleiben bestehen.
+Eine Senkung der Grenzen verdrängt keine gespeicherte Begegnung.
 
-Die persönliche Liste liefert tatsächliche Belegung (`capacity`) mit den
-Grenzen; der Host-Start erneuert diese Abfrage unmittelbar vor Erstellung.
-Volles Gastgeberkontingent warnt, verbietet den Start aber nicht. Ruhende
-Spielstände entziehen keinen Serverplatz, laufenden KI-Slot oder fremde aktive
-Partie. Update-Sperrzähler unterscheiden vollständig gespeicherte Zustände
-von aktiven Spielen und laufenden Übergaben. Die vollständige Offline-Kopie
-und ihr Wiederherstellungsinventar enthalten weiterhin ALLE nichtterminalen
-Spielstände mitsamt Kontobindungen, Uhr, Fristen, Aktionen und Zustands-Hash;
-kein gespeicherter Zustand wird aus der Sicherung ausgeschlossen. Ein
-laufender Spielstand blockiert weiterhin die normale Launcher-Freigabe.
+1. Technische Zeiten in Sekunden eingeben. Die API verwendet Millisekunden.
+   Die Obergrenze beträgt sieben Tage. Für die bewusste Aufbewahrung
+   gelten 1 bis 3650 ganze Tage, für die drei Kontogrenzen jeweils 1 bis 100.
+2. Die Ausblendung muss vor dem Ende der KI-Vorbereitung, dem freiwilligen
+   Abbruch und dem Ende der kurzen Rückkehrfrist liegen. Die KI-Frist vor
+   der ersten regulären Aktion darf höchstens so lang sein wie danach.
+   Bei zwei Menschen müssen Abbruchrecht und kurze Rückkehrfrist jeweils
+   vor dem Ende der regulären Rückkehrfrist liegen.
+3. Die Warnung vor Inaktivität muss vor der Unterbrechung liegen. Auch die
+   [separaten Platzfristen](#konten-plätze-und-partien) prüfen. Wer gegen den
+   Computer spielt, kann den Spielerplatz bereits vor der Warnung für eine
+   ausstehende Entscheidung verlieren.
+4. Nach dem Speichern die Verwaltung erneut öffnen und die Werte prüfen.
+   Bei einer neuen Unterbrechung in „Meine Spiele“ den angezeigten Termin
+   und die Belegung mit der Konfiguration vergleichen.
 
-### Bekannter alter Chronikzähler: gezielte Datenreparatur
+Der [Server](../../apps/server/src/match-interruption-policy.ts) prüft
+Werte und Reihenfolge. Die persönliche Liste liefert die gemeinsame Belegung
+über `capacity.storedEncounters`. Vor dem Start einer Constructed-Partie
+fragt der Gastgeber die Belegung erneut ab. Bei vollem Speicher erscheint
+ein Hinweis. Für Sealed gilt die [Reservierung bei Zuteilung oder Annahme](../architecture/live-match/encounter-storage.md#wann-gilt-eine-zusage).
+
+Bei Updates blockieren aktive Partien und laufende Übergaben die normale
+Launcher-Freigabe. Vollständig gespeicherte Begegnungen bleiben fortsetzbar,
+ohne die Freigabe zu blockieren. Offline-Kopie und Wiederherstellungsinventar
+müssen alle nicht beendeten Spielstände mit Kontobindungen, Uhr, Fristen,
+Aktionen und Zustands-Hash enthalten.
+
+## Bekannter alter Chronikzähler: gezielte Datenreparatur
 
 Frühe gespeicherte Chroniken zählten erfolgreiche Runs beim ersten Zugriff
 (`access_card` mit `accessIndex: 0`). Der aktuelle Vertrag zählt ausschließlich
