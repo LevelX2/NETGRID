@@ -619,7 +619,7 @@ function runSelfTest() {
     "./catalog": "./src/catalog-ai-hint-public.ts",
     "./simulation": "./src/simulation.ts",
   });
-  if (packageRoots.join(",") !== "index.ts,catalog-ai-hint-public.ts")
+  if (packageRoots.sort().join(",") !== "catalog-ai-hint-public.ts,index.ts")
     throw new Error("package export root self-test failed");
   const graph = new Map([
     ["live", new Set(["shared"])],
@@ -694,7 +694,9 @@ function runSelfTest() {
     reachabilityCheckFailures({
       byClassification: { unreferenced: 1, mixed_split_required: 1 },
       decisions: { RETIRE_NOW: ["dead-file"] },
-    }).length !== 3
+    })
+      .sort()
+      .join(",") !== "RETIRE_NOW=1,mixed_split_required=1,unreferenced=1"
   ) {
     throw new Error("reachability self-test failed: retirement gate");
   }

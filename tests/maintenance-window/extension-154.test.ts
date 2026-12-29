@@ -71,16 +71,20 @@ it("binds one advancement to a discounted normal repair and queues draw and each
   let s = repair();
   expect(hashState(s)).toEqual(hashState(repair()));
   expect(s.corp.credits).toBe(0);
-  expect(s.cardInstances.reserve!.advancementCounters).toBe(1);
+  expect(s.cardInstances.reserve!.advancementCounters).toBe(
+    state.cardInstances.reserve!.advancementCounters - 1,
+  );
   expect(s.pendingChoice?.presentationKey).toBe("corp_maintenance_draw");
   verifyChoice(s);
   s = applyChoice(s, "corp", "draw");
   expect(s.corp.hq.length).toBe(state.corp.hq.length + 1);
-  for (const n of [1, 0]) {
+  for (const clears of [1, 2]) {
     expect(s.pendingChoice?.presentationKey).toBe("corp_maintenance_repair");
     verifyChoice(s);
     s = applyChoice(s, "corp", "gate");
-    expect(s.cardInstances.gate!.counters?.strain ?? 0).toBe(n);
+    expect(s.cardInstances.gate!.counters?.strain ?? 0).toBe(
+      (state.cardInstances.gate!.counters?.strain ?? 0) - clears,
+    );
   }
   expect(s.pendingChoice).toBeUndefined();
   s.cardInstances.atlas!.maintenance = true;

@@ -1,9 +1,9 @@
-import type { AiDecisionInput, PlayerView } from "@netgrid/shared";
+import type { AiDecisionInput } from "@netgrid/shared";
 import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
-import { readCorpActionRiskProjection } from "../defense/corp-action-risk-projection";
+import { corpRunnerRiskWindowViews, readCorpActionRiskProjection } from "../defense/corp-action-risk-projection";
 import {
-  assessCorpAgendaWindowRisk,
+  assessBoundCorpRunnerWindowRisk,
   type CorpAgendaWindowRisk,
 } from "../defense/corp-agenda-window-risk";
 
@@ -32,8 +32,8 @@ export function agendaLineWindowFacts(
     const projection = readCorpActionRiskProjection(input, action);
     return {
       risk:
-        projection.complete && projection.runnerWindow.complete
-          ? riskForView(input, projection.runnerWindow.projectedView, 0)
+        projection.complete && corpRunnerRiskWindowViews(projection.runnerWindow).length
+          ? assessBoundCorpRunnerWindowRisk(input, projection.runnerWindow, 0)
           : {
               knowledge: "unknown",
               stateVersion: input.playerView.stateVersion,
@@ -103,7 +103,7 @@ export function agendaLineWindowFacts(
       },
     };
   const continuation = matching[0];
-  if (continuation?.complete && continuation.runnerWindow.complete) {
+  if (continuation?.complete && corpRunnerRiskWindowViews(continuation.runnerWindow).length) {
     const agendaServer = continuation.projectedView.servers.find((server) =>
       server.root.some((card) => card.instanceId === project.agendaInstanceId),
     );
@@ -121,10 +121,8 @@ export function agendaLineWindowFacts(
             reserve.reserveId.startsWith("post_score_floor:"),
           )
           .reduce((sum, reserve) => sum + reserve.credits, 0) ?? 0;
-      const risk = riskForView(
-        input,
-        continuation.runnerWindow.projectedView,
-        quote.creditsRequiredBeforeNextCorpTurn + postScore,
+      const risk = assessBoundCorpRunnerWindowRisk(
+        input, continuation.runnerWindow, quote.creditsRequiredBeforeNextCorpTurn + postScore,
       );
       if (risk.knowledge === "known")
         return {
@@ -144,27 +142,6 @@ export function agendaLineWindowFacts(
   // This is the actual delayed line: the agenda is still in HQ for the next
   // Runner turn. No projected draw or later installation earns score payoff.
   return {
-    risk: projection.runnerWindow.complete
-      ? riskForView(input, projection.runnerWindow.projectedView, 0)
-      : {
-          knowledge: "unknown",
-          stateVersion: input.playerView.stateVersion,
-          reason: projection.runnerWindow.reason,
-        },
+    risk: assessBoundCorpRunnerWindowRisk(input, projection.runnerWindow, 0),
   };
-}
-
-function riskForView(
-  input: AiDecisionInput,
-  view: Omit<PlayerView, "legalActions" | "publicEvents">,
-  reserve: number,
-) {
-  return assessCorpAgendaWindowRisk(
-    {
-      ...input,
-      playerView: { ...view, legalActions: [], publicEvents: [] },
-      legalActions: [],
-    },
-    reserve,
-  );
 }

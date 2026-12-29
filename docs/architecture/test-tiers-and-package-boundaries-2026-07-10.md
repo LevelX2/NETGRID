@@ -1,6 +1,10 @@
 # Teststufen und Paketgrenzen
 
-Stand: 2026-12-22
+Stand: 2026-12-29
+
+Das Projekt [Better Tests](better-tests.md) führt die laufende Überarbeitung,
+ihren Bearbeitungsstand und offene Nachweise. Diese Seite führt die gemeinsamen
+technischen Verträge für Testqualität, Auswahl und Paketgrenzen.
 
 ## Verbindliche Teststufen
 
@@ -553,6 +557,37 @@ Paketbau und Signatur. Sie zählen im aktuellen Lauf und in der Vergleichsbasis
 getrennt von den Vitest-Gruppen. Ihr Ergebnis bleibt für den Gesamtlauf
 maßgeblich, ebenso die ursprünglichen Tests und der Gesamtcheck.
 `corepack pnpm test:ci-tools` prüft die Auswahl und den Vergleich isoliert.
+
+## Wirtschaftlicher Testaufbau
+
+Für jede Prüfung die kleinste Teststufe wählen, die die zugesagte Eigenschaft
+tatsächlich beobachten kann. Reine Logik braucht keinen Browser und keinen
+Serverstart; ein Fehler in Transport, Hydration oder Bedienung benötigt den
+betroffenen realen Weg. Gezielte Regressionen mit kontrollierten Zuständen
+ergänzen die nötigen Systemtests. Ein teures Vollspiel als bloßer Weg zu einem
+einzelnen Trigger ist zu vermeiden.
+
+Fixtures enthalten die für den Prüfgegenstand erforderlichen Daten und
+Voraussetzungen. Wiederholte Einrichtung nur teilen, wenn jeder Fall einen
+unabhängigen veränderlichen Zustand erhält; Modulzustand und versteckte
+Reihenfolgeabhängigkeiten vermeiden. Datei- und Prozessaufteilung müssen
+Import-, Start- und Isolationskosten ebenso berücksichtigen wie die mögliche
+Parallelisierung. Viele winzige Dateien sind nicht automatisch schneller.
+
+Auf beobachtbare Zustände oder Ereignisse warten, statt feste Schlafzeiten
+einzubauen. Ressourcen, eigene Listener und temporäre Daten auch bei Fehlern
+gemäß dem jeweiligen Testablauf freigeben. Produktivlogik nicht durch Mocks
+ersetzen, wenn gerade ihre tatsächliche Ausführung Gegenstand ist.
+
+Laufzeitänderungen anhand vergleichbarer Messungen mit Quellstand, Umgebung,
+Testauswahl, Isolation und Workerzahl bewerten. Setup/Import, Testkörper und
+I/O sowie Gesamtzeit und langsamsten Shard getrennt betrachten. Bestehende
+gültige Messungen zuerst verwenden. Eine geringere Fallzahl, gelockerte
+Assertions, größere Timeouts oder neue Retries belegen keine Optimierung.
+Beabsichtigte Zeitbudgets gehören in ausdrücklich benannte Performancetests;
+Funktionstests müssen unter der vorgesehenen CI-Last zuverlässig ausführbar sein.
+Die [Ausführungs- und Freigaberegeln](../runbooks/testing.md#prüftiefe-wählen)
+bleiben maßgeblich.
 
 ## Stabiler Testvertrag statt historischer Momentaufnahme
 

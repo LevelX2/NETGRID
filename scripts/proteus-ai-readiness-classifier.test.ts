@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 import { RUNTIME_CARDS } from "../packages/ai/src/ai-hints";
@@ -54,7 +55,24 @@ describe("Proteus AI readiness typed classifier", () => {
       ),
       "utf8",
     );
-    expect(source).not.toContain("manualNotes");
+    const syntax = ts.createSourceFile(
+      "proteus-ai-readiness-classifier.mjs",
+      source,
+      ts.ScriptTarget.Latest,
+      true,
+      ts.ScriptKind.JS,
+    );
+    const noteReferences: string[] = [];
+    function visit(node: ts.Node): void {
+      if (
+        (ts.isIdentifier(node) || ts.isStringLiteralLike(node)) &&
+        node.text === "manualNotes"
+      )
+        noteReferences.push(node.text);
+      ts.forEachChild(node, visit);
+    }
+    visit(syntax);
+    expect(noteReferences).toEqual([]);
   });
 
   it("binds the nine formerly note-dependent cards to typed semantics", () => {

@@ -64,8 +64,14 @@ it("pays two credits and one action, privately moves the third card forward and 
   for (const id of inspected) expect(JSON.stringify(privateChoice)).not.toContain(id);
   expect(getPlayerView(state, "corp").pendingChoice).toBeUndefined();
   const reconnect = structuredClone(state);
-  expect(getPlayerView(reconnect, "runner").pendingChoice).toEqual(
-    getPlayerView(state, "runner").pendingChoice,
+  const restoredChoice = getPlayerView(reconnect, "runner").pendingChoice!;
+  const originalChoice = getPlayerView(state, "runner").pendingChoice!;
+  const choiceContract = (choice: typeof originalChoice) => ({
+    ...choice,
+    options: choice.options.map(({ label: _label, ...option }) => option),
+  });
+  expect(choiceContract(restoredChoice)).toEqual(
+    choiceContract(originalChoice),
   );
   const order = [rd[2]!, rd[0]!, rd[1]!];
   state = chooseCards(reconnect, order);

@@ -252,14 +252,12 @@ describe("Troublemaker through normal CardSpec discovery and engine actions", ()
       for (const side of ["corp", "runner"] as const) {
         const view = getPlayerView(state, side);
         expect(
-          (side === "corp" ? view.own : view.opponent).identity.counterDisplays,
-        ).toEqual(
-          expect.arrayContaining(
-            amount % 2
-              ? [expect.objectContaining({ counterType: "chaos", amount: 1 })]
-              : [],
-          ),
-        );
+          (side === "corp" ? view.own : view.opponent).identity
+            .counterDisplays!.filter(
+              (display) => display.counterType === "chaos",
+            )
+            .map((display) => display.amount),
+        ).toEqual(amount % 2 ? [1] : []);
       }
       state = finish(state);
       state = start(state, "rd");

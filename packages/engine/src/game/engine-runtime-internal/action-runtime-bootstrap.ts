@@ -515,7 +515,7 @@ export function configureActionRuntimeBootstrap({
           ...host,
           payment: {
             ...host.payment,
-            spendClick: (side) => {
+            spendInstallClick: ({ side }) => {
               if (side !== "corp")
                 throw Error("corp_hq_install_sequence_wrong_actor");
             },
@@ -627,7 +627,11 @@ export function configureActionRuntimeBootstrap({
             bindChoiceSource("trace", { traceId: state.trace.traceId })
         )
           refreshCorpTraceBidChoice(runtimePorts.traceOrchestrationHost(state));
-        if (runtimePorts.clickCostForAction(legalAction) > 0)
+        // A Runner install pays through its install host, possibly on a later choice.
+        if (
+          !(legalAction.side === "runner" && legalAction.type === "install_card") &&
+          runtimePorts.clickCostForAction(legalAction) > 0
+        )
           runtimePorts.consumeRestrictedExtraActionForAction(
             state,
             legalAction,

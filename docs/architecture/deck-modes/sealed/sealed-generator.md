@@ -1,13 +1,13 @@
-# Sealed S1: Generator- und Profilvertrag
+# Sealed – Druckbögen und Vergleichswerte der Profile v1
 
-Stand 27.12.2026 · Implementierung zu [Mindestkonzept v0.5](sealed-mvp.md),
-Abschnitte 2–5, 7 und 9. Geprüfte Basis
-`83934ebca4ee6970293021e27216ea586e8669c5`.
-S1 liefert die reine Kartenbeschaffung vor dem Match, nicht den Matchstart,
-Deckeditor, Speicher, die Bot-Deckwahl oder eine neue Spielregel.
-Der gesonderte [S2-Vertrag](sealed-session-s2.md) bindet Vorbereitung, Besitz und Registrierung an den Server.
+Diese technische Referenz ergänzt [SEALD 1](sealed.md#kartenpool).
+Sie hält die Berechnungsgrundlage und die geprüften Kartenwerte für den
+Vergleich bei Profiländerungen fest. Die produktiven Werte stehen in den
+[Profilen](../../../../packages/decks/src/sealed-profiles.ts). Bei Änderungen
+an den zugrunde liegenden Regeln die Kandidaten erneut prüfen, bevor eine
+neue Revision freigegeben wird.
 
-## Serveranschluss für S2
+## Eingaben und Ausgabe des Generators
 
 1. `listSealedCardFacts()` aus `@netgrid/catalog` projiziert die aktiven,
    spielbaren Definitionen und konkreten Printings der sechs öffentlichen Sets
@@ -36,7 +36,7 @@ Der gesonderte [S2-Vertrag](sealed-session-s2.md) bindet Vorbereitung, Besitz un
 4. Bei `impossible` nicht zuteilen; `with-risk` ist erlaubt mit Warnung.
    `agenda-secured` bedeutet nur gesicherte Agendapunkte. Die advisories
    `no-vital-pack` und `deck-quality-not-verified` bleiben davon getrennt.
-   S2 übersetzt die strukturierten Codes in DE/EN/FR; technische Fehlerdetails
+   Die Oberfläche übersetzt die strukturierten Codes in DE/EN/FR; technische Fehlerdetails
    nicht an den Gegner ausgeben. Das überprüfte Format ist ausschließlich
    Unlimited, Revision `classic-2026-12-06`. Eine neue Revision bzw. Revised
    und 1/15 werden bis gezielter Prüfung nicht angeboten. Deckminimum und
@@ -52,7 +52,7 @@ Der gesonderte [S2-Vertrag](sealed-session-s2.md) bindet Vorbereitung, Besitz un
    Das Ergebnis enthält weder Seed noch GameState. Es ist aber vollständig
    privilegiert: beide konkrete Produktionen, beide Pools und ihre Bindungen.
    Es darf nicht ungeschnitten an Lobby, Client, Spielbot oder Gegenspieler
-   gehen. S2 bindet Teilnehmer 0 und 1 autoritativ an stabile Account-/
+   gehen. Der Server bindet Teilnehmer 0 und 1 autoritativ an stabile Account-/
    Participant-IDs (nicht an wechselnde Seiten).
 6. Atomar persistieren: `generatorRevision`, `catalogFingerprint`,
    normalisierte Rezeptur, `matchCardPool`, vollständige `boosters`
@@ -61,21 +61,21 @@ Der gesonderte [S2-Vertrag](sealed-session-s2.md) bindet Vorbereitung, Besitz un
    Vital-Pack einschließlich Rolle, Herkunft, Profilrevision,
    aggregierte `possession: DeckCardEntry[]` und eigene Diagnose).
    Keine erneute Produktion beim Wiederöffnen. Die ID ist eine eindeutige
-   JSON-Tupelcodierung der Session-ID und des Packtyps/Produkts/Indexes; S2
-   führt wirklich eindeutige Session-IDs. Set-Union erlaubt Katalognutzung;
+   JSON-Tupelcodierung der Session-ID und des Packtyps/Produkts/Indexes.
+   Die Session-IDs sind eindeutig. Set-Union erlaubt Katalognutzung;
    nur die persönliche Besitzmenge erlaubt Aufnahme in ein konkretes Deck.
-   S2 lädt nur zugeordnete eigene Packdaten; die ganze Produktionsliste
+   Der Client lädt nur zugeordnete eigene Packdaten; die ganze Produktionsliste
    bleibt privat. Keine Speicherung gegnerischer Daten in Client-Payloads.
 7. `diagnostics.missingRequiredDeck` meldet, ob benötigte Seiten bei dem
    aktuell geprüften Unlimited-Profil schon mangels 45 Karten bzw. 18
-   Agendapunkten unmöglich sind. S2 blockiert entsprechende Registrierung/
+   Agendapunkten unmöglich sind. Der Server blockiert entsprechende Registrierung/
    Partiestart, kein Nachziehen. `reviewedBreakerCopies` ist nur eine
    konservative Zählung der für die Zusatzprofile geprüften Typabdeckung,
    keine vollständige Analyse von Breakern anderer Produkte und keine
    Leistungsbewertung. Bestehende `validateEditableDeck`,
    `createDeckSnapshot`, `validateDeckSnapshot` bleiben Format-/
-   Startautorität. S2 ergänzt aggregierte Besitzprüfung je ID und Snapshot-
-   Bindung; S3 Bot-Deckbau. S1 führt keine LegalAction aus und verändert weder
+   Startautorität. Der Server prüft den aggregierten Besitz je ID und bindet
+   den Deckstand. Der Generator führt keine LegalAction aus und verändert weder
    Engine-Zustand, Spielzufall, Siegbedingung (7 Punkte) noch Replay.
 
 ## Produktion und mathematische Prüfung
@@ -161,10 +161,12 @@ explizit MW+RIP. Original: 29 Kandidaten, Extended: 28. Weitere Profile
 (Proteus, Classic, Mixed) werden noch nicht angeboten: keine Freigabe ohne
 konkrete geprüfte Definition. #432 bleibt als Vier-Punkte-Titel im
 Originalbogen, nicht in der Zusatzrolle. Wirtschaft, ICE und echte
-Deckstärke sind keine Garantien des Packs; S3 prüft Bot-Deckbau und Spiele.
+Deckstärke sind keine Garantien des Packs.
 
 ## Isolierte Stichprobe (keine Partien)
 
+Die Messreihe vom 27. Dezember 2026 stammt aus dem
+[Stichprobenskript](../../../../packages/decks/scripts/sealed-sample.ts).
 `node --import tsx packages/decks/scripts/sealed-sample.ts`
 verwendet 500 zweier Sessions je Zeile, 1.000 Teilnehmerpools,
 5.500 Sessions/11.000 Pools insgesamt. Startseed
@@ -196,7 +198,6 @@ gestarteten Wechsel-Sessions. Kein Simulationstest der Engine.
 
 Alle 11 Stichprobenzeilen: 0 Slotverletzungen, 0 Zuteilungsverletzungen.
 Null beobachtete Ausfälle bei zehn Original ohne Pack und 10+2 sind **keine**
-mathematische Garantie; Abschnitt 4.4 des Konzepts nennt weiterhin positive
-Risiken, die bei kleinen Stichproben nicht sichtbar sein müssen. 11+2 und
+mathematische Garantie. Seltene Ausfälle können in der Stichprobe fehlen. 11+2 und
 validierte Packs haben dagegen den separaten mathematischen Nachweis.
 Die Zahlen belegen keine Siegquote oder Deckqualität; 0 Partien gespielt.

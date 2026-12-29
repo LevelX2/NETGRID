@@ -82,7 +82,7 @@ test("streams complete registry rows without materializing result tables", () =>
   assert.equal(snapshot.games[0].metadata_json.deepAnalysis.count, 3);
   assert.deepEqual(snapshot.cases[0].pairing_ids, ["042", "043"]);
   assert.deepEqual(snapshot.fixes[0].tests_json, ["regression"]);
-  assert.deepEqual(visited, Object.keys(rows));
+  assert.deepEqual([...visited].sort(), Object.keys(rows).sort());
 });
 
 test("streaming and materialized exports preserve the same registry contract", () => {

@@ -53,15 +53,17 @@ it.each(["success", "ended", "aborted", "none"] as const)(
   (outcome) => {
     const initial = ready(outcome).state;
     const opened = play(initial);
-    expect(opened.corp.credits).toBe(3);
+    expect(opened.corp.credits).toBe(initial.corp.credits + 2);
     expect(opened.trace).toBeUndefined();
     expect(opened.pendingChoice).toMatchObject({
       side: "corp",
       source: "card_effect.optional_trace",
-      options: [{ id: "trace" }, { id: "decline" }],
     });
+    expect(
+      opened.pendingChoice!.options.map((option) => option.id).sort(),
+    ).toEqual(["decline", "trace"]);
     const state = choose(opened, "decline");
-    expect(state.corp.credits).toBe(3);
+    expect(state.corp.credits).toBe(initial.corp.credits + 2);
     expect(state.runner.tags).toBe(0);
     expect(state.trace).toBeUndefined();
     expect(state.pendingChoice).toBeUndefined();
@@ -113,7 +115,7 @@ it.each([
     }
     const state = finishTrace(committed, 0, runnerBid);
     expect(state.runner.tags).toBe(tags);
-    expect(state.corp.credits).toBe(3);
+    expect(state.corp.credits).toBe(initial.corp.credits + 2);
     assertReplay(initial, state);
   },
 );
@@ -180,7 +182,7 @@ it("revalidates choices atomically and resumes the offered choice from a seriali
   const state = finishTrace(
     choose(JSON.parse(JSON.stringify(opened)), "trace"),
   );
-  expect(state.corp.credits).toBe(3);
+  expect(state.corp.credits).toBe(initial.corp.credits + 2);
   expect(state.runner.tags).toBe(1);
   assertReplay(initial, state);
 });

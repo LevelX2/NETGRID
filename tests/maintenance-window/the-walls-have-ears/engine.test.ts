@@ -130,10 +130,11 @@ it("replaces every Archives access before reveal with a private current-HQ snaps
   assertReplay(before, state);
   state = reachWindow(start(state));
   expect(
-    getLegalActions(state, "runner").filter(
-      (a) => a.type === "activated_card_ability",
-    ),
-  ).toHaveLength(2);
+    getLegalActions(state, "runner")
+      .filter((a) => a.type === "activated_card_ability")
+      .map((a) => a.source)
+      .sort(),
+  ).toEqual(["walls_0", "walls_1"]);
 });
 
 it("allows empty HQ and Archives, and declining consumes no source or credits", () => {

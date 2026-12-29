@@ -31,7 +31,16 @@ Ereignisdaten werden daraus abgeleitet.
 
 Bei einer Speicherwahl bleibt die ursprüngliche Berechtigung intern an die
 Fortsetzung gebunden. Ziel, Host und Zahlungsvariante bleiben erhalten.
-Erst die abgeschlossene Installation verbraucht eine Zusatzaktion.
+
+Für eine Runner-Installation mit einer allgemeinen Zusatzaktion aus
+`actionEconomy.grants` hält die Engine die Bindung während der Speicherwahl
+oder eines Bankfensters privat fest. Vor der Fortsetzung prüft sie Quelle,
+Ziel, Zug und Restmenge. Ein Abbruch der Speicherwahl lässt die Verpflichtung
+und den Klick bestehen. `spendInstallClick` verbraucht die Zusatzaktion
+zusammen mit dem Klick. Der allgemeine Abschluss der Aktion rechnet diese
+Installation kein zweites Mal ab. Die Chronik zählt den Klick beim Bezahlen,
+auch wenn erst eine Auswahl die Installation abschließt.
+
 Ein gehostetes Programm belegt den Speicher des Hosts. Die öffentliche
 Installation nennt den tatsächlich verwendeten Host über `hostDefinitionId`.
 
@@ -52,8 +61,8 @@ Aktion nicht umhängen. Siehe [Errata 1.70, Afreet](../../source/Netrunner%20Err
 `canHostProgramOnDaemon` prüft das Angebot und die Ausführung,
 `visibleProgramHostInstallVariants` die öffentliche Projektion. Verlässt der
 äußere Daemon das Spiel, erfasst der Programmtrash auch die nachgeordneten
-Programme. Die Rückkehr durch Viral Breeding Ground zählt alle tatsächlich
-entfernten Gäste in `daemonHostedTrashCount`.
+Programme. Für die [Rückgabe installierter Programme](#rückgabe-installierter-programme)
+gilt derselbe Ablauf für die Gäste.
 
 Fehlen im Rig MU und ist beim allgemeinen Programmtrash kein Host vorgegeben,
 ermittelt die Engine aus den angebotenen Karten die möglichen Austauschziele
@@ -161,6 +170,30 @@ Legalität, Karten oder Zufallszähler und erscheint nur in eigenen Corp-Actions
   Ein verschachteltes Auswahlfenster hält die Auflösung unmittelbar an.
 - Die Teilmodule enthalten keine neue Kartenregel; sie verdrahten nur die
   bereits vorhandenen Turn-Verträge.
+
+## Rückgabe installierter Programme
+
+[Zugende](../../../packages/engine/src/game/engine-runtime-internal/turn-end-runtime-resolvers.ts)
+und Zugriff verwenden für Sneak Preview und Viral Breeding Ground dieselbe
+[Programmrückgabe](../../../packages/engine/src/game/engine-runtime-internal/lifecycle-runtime.ts#L437).
+Sie löst zuerst den [Programmtrash](../../../packages/engine/src/game/state/runner-program-trash.ts)
+für die installierten Gäste aus. Verschachtelte Gäste verlassen das Rig von
+innen nach außen. Der Daemon geht anschließend auf die Hand. Nur tatsächlich
+belegte Runner-MU werden frei. Das entspricht den
+[Errata zu Afreet](../../source/Netrunner%20Errata%201.70.md#L1461).
+
+Die Rückgabe durch [Sneak Preview](../../source/Netrunner%20Errata%201.70.md#L2385)
+gilt für die ursprüngliche Installation. Beim [Abgang aus dem Rig](../../../packages/engine/src/game/state/zone-mutation.ts)
+verfällt der Eintrag in `temporaryProgramInstallReturns`, auch beim Ablegen
+auf Microtech Backup Drive. Eine spätere Neuinstallation derselben Karte
+bleibt davon unberührt.
+
+Viral Breeding Ground meldet die Anzahl der getrashten Gäste in
+`daemonHostedTrashCount`. Bei der temporären Rückgabe nennt das öffentliche
+Ereignis die zurückgenommenen Programme in `returnedCardDefinitionIds`.
+Nur bei tatsächlichem Trash kommen `trashedCount` und
+`trashedCardDefinitionIds` hinzu. Die Chronik kann so zwischen Rückgabe
+und Trash unterscheiden, ohne private Instanzkennungen zu verwenden.
 
 ## Begonnene Runs des letzten Runnerzugs
 
@@ -272,11 +305,19 @@ Project Venice speichert seinen Overadvance-Wert beim Scoren und gewährt
 die daraus folgenden zusätzlichen Corp-Aktionen bereits im Score-Zug sowie
 in späteren Corp-Zügen. Remote Facility gewährt beim Rezzen im eigenen
 Corp-Zug sofort eine zusätzliche Aktion; die spätere Zugstartwirkung bleibt
-erhalten. Bargain with Viacox beginnt im nächsten Runner-Zug nach seiner
-Installation; Würfelergebnisse verwenden den deterministischen RNG-Vertrag
-und erzwingen die jeweils regelgebundene Aktion. Diese Pfade sind in
-`packages/engine/src/index-tests/proteus/action-economy-debt-suite.test.ts`
-und den Originalset-Regressionen verankert.
+erhalten.
+
+Bargain with Viacox beginnt im nächsten Runner-Zug nach seiner Installation.
+Der deterministische Wurf bindet den Zusatzklick an eine Aktion. Ist diese
+unmöglich, verbraucht die Auflösung genau den bereits gewährten Klick
+und meldet den Verlust mit Quelle und Betrag. Dabei laufen Aktionszähler
+und Run-Sperre genau einmal weiter. Bei einer Pflichtstrafe werden
+verfügbare erzwungene Zusatzklicks vor freien Klicks aus demselben
+Vorrat verwendet. Bereits bezahlte Bindungen entfallen sofort. Ohne
+gewährten Klick, etwa bei Wurf 5 ohne Neben-Datenfort, entfällt auch
+die Abbuchung. Die [Regeltests](../../../packages/engine/src/index-tests/proteus/action-economy-debt-suite.test.ts)
+und die [Prüfung der Aktionsstrafen](../../../packages/engine/src/game/engine-runtime-internal/turn-action-economy-runtime.test.ts)
+decken diese Unterschiede ab.
 
 ## Wachstumsgrenzen
 

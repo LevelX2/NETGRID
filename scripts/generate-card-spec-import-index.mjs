@@ -323,6 +323,38 @@ function compareText(left, right) {
 }
 
 async function runSelfTest() {
+  function sourceRefs(text) {
+    const source = ts.createSourceFile(
+      "index.ts",
+      text,
+      ts.ScriptTarget.Latest,
+      true,
+    );
+    const declaration = source.statements
+      .filter(ts.isVariableStatement)
+      .flatMap((statement) => [...statement.declarationList.declarations])
+      .find(
+        (entry) =>
+          ts.isIdentifier(entry.name) &&
+          entry.name.text === "GENERATED_CARD_SPEC_SOURCE_REFS",
+      );
+    assert.ok(declaration?.initializer);
+    const rows = unwrapExpression(declaration.initializer);
+    assert.ok(ts.isArrayLiteralExpression(rows));
+    return rows.elements.map((row) => {
+      assert.ok(ts.isObjectLiteralExpression(row));
+      const property = (name) =>
+        row.properties.find(
+          (entry) =>
+            ts.isPropertyAssignment(entry) && propertyName(entry.name) === name,
+        )?.initializer;
+      const id = property("cardDefinitionId");
+      const sourcePath = property("sourcePath");
+      assert.ok(id && ts.isNumericLiteral(id));
+      assert.ok(sourcePath && ts.isStringLiteral(sourcePath));
+      return [Number(id.text), sourcePath.text];
+    });
+  }
   const root = mkdtempSync(path.join(tmpdir(), "netgrid-card-index-"));
   try {
     const cards = path.join(root, "packages/cards/src/specs");
@@ -363,16 +395,19 @@ async function runSelfTest() {
       first,
       /export const GENERATED_SET_SPECS = \[\s*setSpec0,\s*setSpec1,\s*\] as const satisfies readonly SetSpec\[\];/,
     );
-    assert.ok(first.includes("cardDefinitionId: 2"));
-    assert.ok(first.includes("cardDefinitionId: 5"));
-    assert.ok(
-      first.includes('sourcePath: "packages/cards/src/specs/a.card-spec.ts"'),
-    );
+    assert.deepEqual(sourceRefs(first), [
+      [2, "packages/cards/src/specs/a.card-spec.ts"],
+      [5, "packages/cards/src/specs/testset/excluded.card-spec.ts"],
+      [30, "packages/cards/src/specs/z.card-spec.ts"],
+    ]);
     const release = await generateReleaseCardSpecImportIndex(
       root,
       "packages/cards/src/generated/card-spec-release-import-index.ts",
     );
-    assert.ok(!release.includes("excluded.card-spec"));
+    assert.deepEqual(sourceRefs(release), [
+      [2, "packages/cards/src/specs/a.card-spec.ts"],
+      [30, "packages/cards/src/specs/z.card-spec.ts"],
+    ]);
     assert.ok(!release.includes("testset.set-spec"));
     assert.ok(release.includes("(release)"));
     const output = path.join(root, OUTPUT_RELATIVE);
@@ -396,7 +431,9 @@ async function runSelfTest() {
       futureSet,
       futureSetSource.replace('status: "active"', 'status: "experimental"'),
     );
-    assert.ok((await generateCardSetMetadata(root)).includes('setId: "future-set"'));
+    assert.ok(
+      (await generateCardSetMetadata(root)).includes('setId: "future-set"'),
+    );
     writeFileSync(
       futureSet,
       futureSetSource.replace('fr: "Nouveau set"', 'other: "Nouveau set"'),
@@ -410,9 +447,12 @@ async function runSelfTest() {
       path.join(cards, "untracked.card-spec.ts"),
       "export const cardSpec = { identity: { cardDefinitionId: 9 } };\n",
     );
-    assert.ok((await generateCardSpecImportIndex(root)).includes("cardDefinitionId: 9"));
     assert.ok(
-      (await generateCardSpecImportIndex(root)).includes("untracked.card-spec"),
+      sourceRefs(await generateCardSpecImportIndex(root)).some(
+        ([id, sourcePath]) =>
+          id === 9 &&
+          sourcePath === "packages/cards/src/specs/untracked.card-spec.ts",
+      ),
     );
     assert.equal(await checkCardSpecImportIndex(root), false);
     await writeCardSpecImportIndex(root);

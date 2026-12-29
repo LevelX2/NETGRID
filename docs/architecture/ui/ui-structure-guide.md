@@ -2093,15 +2093,18 @@ Die verbindliche Zuteilung bzw. Einladung setzt „Boostermischung prüfen“
 für die aktuelle Auswahl voraus. Die Nebenaktion bleibt dezent. Bei
 gesicherten Agendapunkten lassen sich die Grenzen und der Hinweis zur
 Spielbarkeit aufklappen. Risiken und Sperren bleiben direkt sichtbar.
-Unter „Meine Spiele“ und in der Startmaske ist „Sealed“ zunächst eingeklappt.
-Die Zeile zählt fortsetzbare Vorbereitungen und offene Einladungen getrennt.
+Die Startmaske trennt „Neues Spiel“, „Einladung annehmen“ und
+„Vorbereitung fortsetzen“. Nur der gewählte Bereich ist sichtbar.
+„Vorbereitung fortsetzen“ zählt Vorbereitungen und offene Einladungen zusammen.
+Unter „Meine Spiele“ bleibt „Sealed“ zunächst eingeklappt und zeigt
+die beiden Anzahlen getrennt.
 „Liste aktualisieren“ lädt beide Listen neu. Ein Einladungscode zeigt erst
 die vereinbarten Einstellungen an. Die Annahme erfolgt separat.
 Nach dem Erstellen öffnet sich die Liste mit Code, Ablaufdatum und Widerruf.
 Eine offene asynchrone Einladung zählt einmal und bietet dem einladenden
 Konto sofort „Deckbau öffnen“ an. Der Spielstart bleibt bis zur Annahme
-ausgeblendet. Für Fristen und Poolbindung gilt der
-[Sealed-Speichervertrag](../deck-library/sealed-persistence-s4.md).
+ausgeblendet. Für Fristen, Poolbindung und Spieloptionen gilt
+[SEALD 1](../deck-modes/sealed/sealed.md#start-und-einladung).
 Die Startmaske nutzt das zweispaltige Raster
 von `.matchStartSection` nur für Zeilen mit eigener Beschriftung.
 Bei der Sichtprüfung den Weg von „Spiel“ bis zur Zuteilung einschließlich
@@ -2191,6 +2194,15 @@ Prüfberichten. Mit „Markieren“ lassen sich mehrere Karten zusammen verschie
 Bei ungespeicherten Änderungen ersetzt die Speichern-Schaltfläche das Häkchen.
 Die Leiste passt sich der Breite der Tischspalte an. Der vollständige Deckname
 und die Mengen bleiben im Deckmenü lesbar.
+
+Über 1180 CSS-Pixel Fensterbreite trennt im persönlichen und im Sealed-Tisch
+ein [verschiebbarer Balken](../../../apps/web/features/decks/DeckTableDivider.tsx)
+den Tisch von der Bibliothek. Ziehen nach links vergrößert die Bibliothek.
+Die Pfeiltasten ändern die Breite um 10 Pixel, mit Umschalt um 40.
+Pos1 wählt 760 Pixel, Ende 160 Pixel. Escape verwirft den laufenden
+Ziehvorgang. Die gespeicherte Breite gilt beim erneuten Öffnen, anfangs
+sind es 250 Pixel. Bis einschließlich 1180 Pixel stehen die Bereiche
+untereinander und der Balken entfällt.
 
 Der gemeinsame Decktisch zeigt neben den Stapelbedienelementen die Menge
 aller Karteninstanzen des jeweiligen Stapels, auch bei leeren und benannten
@@ -2293,9 +2305,8 @@ Diese Einstellung wird im Sealed-Bereich getrennt vom persönlichen
 Bibliothekswert gehalten.
 Der Bibliothekszähler verwendet die tatsächlich sichtbaren Titel.
 
-Die lokale sichtbare Abnahme ist in [Sealed-Editor S6](../../runbooks/sealed-editor-s6-local-check.md)
-beschrieben; komponierte SSR- oder Unit-Tests können physische Überlappungen
-und reales Fokus-/Touchverhalten nicht allein nachweisen.
+Die [Prüfanleitung für den Deck-Editor](../../runbooks/deck-editor-local-check.md#sealed)
+beschreibt die Kontrolle von Überlappungen, Tastaturfokus und Touch im Browser.
 
 ## Kataloglayout
 

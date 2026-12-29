@@ -205,7 +205,10 @@ function runSelfTest() {
   ];
   for (const testCase of cases) {
     const actual = parseArgs(testCase.args);
-    if (JSON.stringify(actual) !== JSON.stringify(testCase.expected)) {
+    if (
+      JSON.stringify(Object.entries(actual).sort()) !==
+      JSON.stringify(Object.entries(testCase.expected).sort())
+    ) {
       console.error(
         `FORMAT_CHANGED self-test failed args=${JSON.stringify(testCase.args)} actual=${JSON.stringify(actual)} expected=${JSON.stringify(testCase.expected)}`,
       );

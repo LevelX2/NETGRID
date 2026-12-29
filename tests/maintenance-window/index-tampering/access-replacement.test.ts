@@ -40,7 +40,9 @@ it("keeps an installed access replacement available after the private ordering w
   expect(state.run).toBeUndefined();
   expect(state.corp.rd).toEqual([...order, ...rd.slice(3)]);
   expect(state.runner.scoreArea).toEqual(before.runner.scoreArea);
-  expect(state.purgeableRunnerVirusCounters?.corp?.doom).toBe(1);
+  expect(state.purgeableRunnerVirusCounters?.corp?.doom).toBe(
+    (before.purgeableRunnerVirusCounters?.corp?.doom ?? 0) + 1,
+  );
   expect(state.randomCounter).toBe(before.randomCounter);
   assertReplay(before, state);
 });

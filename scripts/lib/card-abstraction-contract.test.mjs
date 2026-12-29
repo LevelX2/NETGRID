@@ -73,15 +73,26 @@ test("new and repeated known leaks fail with actionable counts", () => {
     assert.equal(failures[0].fingerprint, findingFingerprint(finding));
   }
 });
+const leakEvidence = (failures) =>
+  failures.map(({ code, fingerprint, baselineCount, actualCount }) => [
+    code,
+    fingerprint,
+    baselineCount,
+    actualCount,
+  ]);
+
 test("new and repeated derived leaks fail independently of baseline freshness", () => {
   const key = findingFingerprint({
     ...finding,
     tokenSource: "derived_catalog_token",
   });
-  assert.equal(guardRegressions(report([], [key]), report([])).length, 1);
-  assert.equal(
-    guardRegressions(report([], [key, key]), report([], [key])).length,
-    1,
+  assert.deepEqual(
+    leakEvidence(guardRegressions(report([], [key]), report([]))),
+    [["card_name_leak_increased", key, 0, 1]],
+  );
+  assert.deepEqual(
+    leakEvidence(guardRegressions(report([], [key, key]), report([], [key]))),
+    [["card_name_leak_increased", key, 1, 2]],
   );
 });
 test("moving a leak or changing its category cannot borrow another allowance", () => {
@@ -89,7 +100,24 @@ test("moving a leak or changing its category cannot borrow another allowance", (
     { ...finding, path: "packages/engine/src/game/new.ts" },
     { ...finding, category: "functional_kind_uses_card_name" },
   ])
-    assert.equal(guardRegressions(report([changed]), report()).length, 1);
+    assert.deepEqual(
+      leakEvidence(guardRegressions(report([changed]), report())),
+      [
+        [
+          "card_name_leak_increased",
+          [
+            changed.path,
+            changed.token,
+            changed.cardTitle,
+            changed.tokenSource,
+            changed.category,
+            changed.targetAbstraction,
+          ].join("|"),
+          0,
+          1,
+        ],
+      ],
+    );
 });
 test("scope/category/schema changes require explicit review", () => {
   for (const field of ["schemaVersion", "scope", "categories"]) {

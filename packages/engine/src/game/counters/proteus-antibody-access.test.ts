@@ -6,6 +6,7 @@ import {
   getPlayerView,
   hashState,
   replayEvents,
+  validateGameState,
 } from "../../index";
 import type {
   CardDefinitionId,
@@ -388,3 +389,49 @@ describe("Proteus Phase 8b Corp Antibody access", () => {
     ).toBe(1);
   });
 });
+
+it.each([false, true])(
+  "collapses a remote vacated by a rez shuffle only if unprotected (ICE=%s)",
+  (protectedFort) => {
+    const setup = createGame({ seed: "antibody-rez", setupMode: "completed" });
+    const initial = apply(setup, "corp", (a) => a.type === "mandatory_draw");
+    initial.corp.credits = 15;
+    const source = "antibody_test" as CardInstanceId;
+    initial.cardInstances[source] = corpCard(source, 112, {
+      side: "corp",
+      zone: "hq",
+    });
+    initial.corp.hq.push(source);
+    const installed = apply(
+      initial,
+      "corp",
+      (a) => a.type === "install_card" && a.source === source &&
+        a.payload?.serverId === "new_remote",
+    );
+    const server = installed.corp.servers.find(s => s.root.includes(source))!;
+    const ice = "guard_test" as CardInstanceId;
+    if (protectedFort) {
+      installed.cardInstances[ice] = corpCard(ice, 79, {
+        side: "corp", zone: "serverIce", serverId: server.id,
+      });
+      server.ice.push(ice);
+    }
+    const result = apply(
+      installed,
+      "corp",
+      (a) => a.type === "rez_card" && a.source === source,
+    );
+    const remaining = result.corp.servers.find(s => s.id === server.id);
+    expect(Boolean(remaining)).toBe(protectedFort);
+    if (protectedFort) expect(remaining?.ice).toEqual([ice]);
+    expect(result.corp.rd.filter(id => id === source)).toHaveLength(1);
+    expect(getPlayerView(result, "runner").servers.some(s => s.id === server.id)).toBe(protectedFort);
+    expect(getLegalActions(result, "corp").some(a =>
+      a.type === "install_card" && a.payload?.serverId === server.id,
+    )).toBe(protectedFort);
+    expect(validateGameState(result).errors).toEqual([]);
+    const replay = replayEvents(installed, result.eventLog.slice(installed.eventLog.length));
+    expect(replay.ok).toBe(true);
+    expect(replay.actualFinalStateHash).toBe(hashState(result));
+  },
+);

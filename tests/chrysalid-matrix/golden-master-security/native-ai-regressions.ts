@@ -64,6 +64,7 @@ export function installGoldenMasterNativeRegressions() {
     }
     const opened = decide(f.state, "golden-recovery");
     expect(opened.action.payload?.installedArchivesRecovery).toBe(true);
+    expect(opened.action.source).toBe(f.source);
     expect(opened.state.corp.credits).toBe(5);
     const recovered = decide(opened.state, "golden-recovery-selection");
     expect(recovered.state.corp.hq).toContain(f.ice);

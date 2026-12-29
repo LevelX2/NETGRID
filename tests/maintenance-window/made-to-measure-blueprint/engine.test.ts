@@ -42,7 +42,10 @@ describe("Made-to-Measure Blueprint", () => {
         (a) => a.type === "score_agenda" && a.source === second,
       ),
     );
-    expect(scored.pendingChoice?.sourceCardInstanceId).toBe(second);
+    expect([
+      scored.pendingChoice?.sourceCardInstanceId,
+      scored.corp.scoreArea.includes(second),
+    ]).toEqual([second, true]);
   });
   it.each([589, 671, 626])(
     "installs %s using normal costs and destinations with zero clicks",

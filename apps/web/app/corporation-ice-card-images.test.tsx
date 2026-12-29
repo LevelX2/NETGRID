@@ -61,7 +61,7 @@ describe("English old-set ICE reuse existing artwork and frames", () => {
       expected.map((c) => c.catalogCardId).sort((a, b) => a - b),
     );
     expect(
-      entries.filter((c) => c.header.strength === "X").map((c) => c.cardId),
+      entries.filter((c) => c.header.strength === "X").map((c) => c.cardId).sort((a,b)=>a-b),
     ).toEqual([78, 83]);
   });
 

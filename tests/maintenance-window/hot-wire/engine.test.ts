@@ -55,6 +55,8 @@ it.each(["use", "decline"])(
   "resolves %s before breaking, rejects invalid choices and settles wear after both broken routines",
   (option) => {
     const f = fixture();
+    const strainBefore = f.state.cardInstances[f.ice]!.counters?.strain ?? 0;
+    const added = option === "use" ? 1 : 0;
     expect(f.before.corp.credits - f.state.corp.credits).toBe(5);
     expect(f.state.pendingChoice?.source).toBe(
       "ice_encounter.optional_strength_counter",
@@ -81,8 +83,10 @@ it.each(["use", "decline"])(
       }).ok,
     ).toBe(false);
     let s = choose(f.state, option);
-    expect(strength(s)).toBe(option === "use" ? 6 : 3);
-    expect(s.cardInstances[f.ice]!.counters?.strain ?? 0).toBe(0);
+    expect(strength(s)).toBe(
+      Math.max(0, 3 + (option === "use" ? 3 : 0) - strainBefore),
+    );
+    expect(s.cardInstances[f.ice]!.counters?.strain ?? 0).toBe(strainBefore);
     expect(
       applyAction(s, { ...invocation, clientKnownStateVersion: s.stateVersion })
         .ok,
@@ -94,9 +98,9 @@ it.each(["use", "decline"])(
     expect(s.runner.grip).toHaveLength(grip);
     expect(s.run?.phase).toBe("movement");
     expect(s.cardInstances[f.ice]!.counters?.strain ?? 0).toBe(
-      option === "use" ? 1 : 0,
+      strainBefore + added,
     );
-    expect(strength(s, f.ice)).toBe(option === "use" ? 2 : 3);
+    expect(strength(s, f.ice)).toBe(Math.max(0, 3 - strainBefore - added));
     expect(s.run?.encounterEndIceCounters).toBeUndefined();
     assertReplay(f.before, s);
   },
@@ -106,6 +110,7 @@ it.each([0, 1])(
   "breaking subroutine %s leaves only the other effect and still adds wear",
   (broken) => {
     const f = fixture();
+    const strainBefore = f.state.cardInstances[f.ice]!.counters?.strain ?? 0;
     let s = choose(f.state, "use");
     s = breakCurrentSubroutine(s, 248, broken);
     const grip = s.runner.grip.length;
@@ -117,8 +122,8 @@ it.each([0, 1])(
       expect(s.run?.phase).toBe("movement");
       expect(s.randomCounter).toBeGreaterThan(randomCounter);
     }
-    expect(s.cardInstances[f.ice]!.counters?.strain).toBe(1);
-    expect(strength(s, f.ice)).toBe(2);
+    expect(s.cardInstances[f.ice]!.counters?.strain).toBe(strainBefore + 1);
+    expect(strength(s, f.ice)).toBe(Math.max(0, 3 - strainBefore - 1));
     assertReplay(f.before, s);
   },
 );

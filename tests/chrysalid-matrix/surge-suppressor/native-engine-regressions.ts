@@ -43,15 +43,13 @@ export function registerSurgeSuppressorEngineRegressions() {
       ),
     );
     expect(installSecond.pendingChoice?.source).toBe("rules.unique_cleanup");
-    const unique = choose(
-      installSecond,
-      installSecond.pendingChoice!.options[0]!.id,
-    );
+    const kept = installSecond.pendingChoice!.options[0]!;
+    const unique = choose(installSecond, kept.id);
     expect(
       unique.runner.rig.hardware.filter(
         (id) => unique.cardInstances[id]?.definitionId === 1049,
       ),
-    ).toHaveLength(1);
+    ).toEqual([kept.value]);
     const exposed = throughDamagingEncounter(installed);
     expect(exposed.runner.grip).toEqual(installed.runner.grip);
     expect(exposed.randomCounter).toBe(installed.randomCounter);

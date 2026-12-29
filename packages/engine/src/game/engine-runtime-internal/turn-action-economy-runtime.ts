@@ -15,6 +15,7 @@ import {
 import { buildLegalAction as action } from "../turn/action-builders";
 import { bindActionToGrant } from "../turn/source-bound-action";
 import { runnerActionDebtPending } from "../turn/turn-basic-execution";
+import { spendClick } from "../state/economy-mutation";
 import {
   definitionFor,
   runnerInstalledCardIds,
@@ -32,13 +33,34 @@ type ActionEconomyGrant = NonNullable<
   NonNullable<GameState["actionEconomy"]>["grants"]
 >[number];
 
+// A granted forced click can pay a penalty. Retire its restriction with
+// the same debit so it cannot be spent or forfeited a second time.
+function forgoRunnerClicks(state: GameState, amount: number): void {
+  if (!amount) return;
+  let remaining = amount;
+  for (const grant of state.actionEconomy?.grants ?? []) {
+    if (
+      grant.side !== "runner" ||
+      !grant.forced ||
+      !isTurnBoundExtraActionGrantCurrent(state, grant)
+    )
+      continue;
+    const used = Math.min(remaining, grant.remaining);
+    grant.remaining -= used;
+    remaining -= used;
+    if (remaining === 0) break;
+  }
+  if (remaining < amount) compactActionEconomy(state);
+  state.runner.clicks -= amount;
+}
+
 export function applyRunnerForgoNextAction(state: GameState): void {
   if ((state.phase === "run" || state.activeSide === "runner") && consumeRestrictedRunGrant(state, () => true)) {
     recordRunnerActionCapacityConsumed(state, 1);
     return;
   }
   if (state.runner.clicks > 0) {
-    state.runner.clicks = Math.max(0, state.runner.clicks - 1);
+    forgoRunnerClicks(state, 1);
     recordRunnerActionCapacityConsumed(state, 1);
     return;
   }
@@ -106,7 +128,7 @@ export function consumeRunnerFutureActionDebt(
   }
   flags.runOnlyActionUsedSourceIdsThisTurn = [...usedRunOnlySources].sort();
   const clicksConsumed = Math.min(state.runner.clicks, pending);
-  state.runner.clicks -= clicksConsumed;
+  forgoRunnerClicks(state, clicksConsumed);
   pending -= clicksConsumed;
   consumed += clicksConsumed;
   flags.forgoNextActionsPending = pending;
@@ -292,13 +314,59 @@ export function grantSourceBoundActions(
   return amount;
 }
 
-export function consumeRestrictedExtraActionForAction(
+// A memory choice or a bank activation can span several state versions.
+// Keep the original grant private and check it before any payment or trash.
+export function runnerInstallGrantBinding(
+  state: GameState,
+  action: LegalAction,
+): ActionEconomyGrant | undefined {
+  if (
+    action.type !== "install_card" ||
+    !action.costs.some((cost) => (cost.clicks ?? 0) > 0)
+  )
+    return undefined;
+  const grant = restrictedExtraActionForAction(state, action);
+  return grant && { ...grant };
+}
+
+export function resumeRunnerInstallGrant(
+  state: GameState,
+  binding: ActionEconomyGrant | undefined,
+  cardId: CardInstanceId,
+): ActionEconomyGrant | undefined {
+  const grant = state.actionEconomy?.grants?.find(
+    (candidate) =>
+      candidate.side === "runner" &&
+      candidate.remaining > 0 &&
+      (candidate.restriction === "any_action"
+        ? candidate.sourceCardInstanceId === binding?.sourceCardInstanceId
+        : candidate.restriction === "play_or_install_card" &&
+          candidate.targetCardInstanceId === cardId),
+  );
+  if (!binding && !grant) return undefined;
+  if (
+    !binding ||
+    !grant ||
+    !isTurnBoundExtraActionGrantCurrent(state, grant) ||
+    grant.side !== binding.side ||
+    grant.sourceCardInstanceId !== binding.sourceCardInstanceId ||
+    grant.sourceDefinitionId !== binding.sourceDefinitionId ||
+    grant.restriction !== binding.restriction ||
+    grant.targetCardInstanceId !== binding.targetCardInstanceId ||
+    grant.createdAtStateVersion !== binding.createdAtStateVersion ||
+    grant.createdDuringTurnSerial !== binding.createdDuringTurnSerial ||
+    grant.remaining !== binding.remaining ||
+    grant.forced !== binding.forced
+  )
+    throw Error("runner_install_action_grant_changed");
+  return grant;
+}
+
+function restrictedExtraActionForAction(
   state: GameState,
   legalAction: LegalAction,
-): void {
-  const grants = state.actionEconomy?.grants;
-  if (!grants || grants.length === 0) return;
-  const index = grants.findIndex(
+): ActionEconomyGrant | undefined {
+  return state.actionEconomy?.grants?.find(
     (grant) =>
       grant.side === legalAction.side &&
       grant.remaining > 0 &&
@@ -307,9 +375,22 @@ export function consumeRestrictedExtraActionForAction(
         legalAction.payload?.sourceBoundActionGrantCardId ===
           grant.sourceCardInstanceId),
   );
-  if (index < 0) return;
-  const grant = grants[index]!;
-  grant.remaining = Math.max(0, grant.remaining - 1);
+}
+
+export function consumeRestrictedExtraActionForAction(
+  state: GameState,
+  legalAction: LegalAction,
+): void {
+  const grant = restrictedExtraActionForAction(state, legalAction);
+  if (grant) consumeExtraActionGrant(state, legalAction, grant);
+}
+
+export function consumeExtraActionGrant(
+  state: GameState,
+  legalAction: LegalAction,
+  grant: ActionEconomyGrant,
+): void {
+  grant.remaining -= 1;
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
     restrictedExtraActionConsumed: true,
@@ -607,8 +688,22 @@ export function resolveForcedActionNotPossible(
       !state.runner.grip.includes(grant.targetCardInstanceId))
   )
     throw new Error("Die erzwungene Zielkarte liegt nicht mehr auf der Hand.");
-  grant.remaining = 0;
+  // The resolution itself is free. Only the click added with this
+  // forced grant expires, and it counts towards the turn's action ordinal.
+  spendClick(state, grant.side);
+  grant.remaining -= 1;
   compactActionEconomy(state);
+  (legalAction.resolvedEffects ??= []).push({
+    effectId: `forced-action-forgone:${state.stateVersion}:${sourceId}`,
+    kind: "lose_actions",
+    visibility: "public",
+    side: grant.side,
+    amount: 1,
+    reason: "forced_action_not_possible",
+    sourceDefinitionId: grant.sourceDefinitionId,
+    sourceTitle: publicCardTitle(grant.sourceDefinitionId),
+    restrictedActionFamily: grant.restriction,
+  });
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
     forcedActionResolvedAsNotPossible: true,

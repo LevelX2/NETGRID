@@ -861,12 +861,11 @@ auch gleichzeitig aktive Wirkungen des Sets.
 Neue allgemeine Regeln werden aus einem benannten Befund abgeleitet,
 gegenprüft und vom zuständigen Owner übernommen. Der Meta-Koordinator darf
 Grundannahmen nicht allein zur Erleichterung seines Abschlusses ändern.
-Gültige Erkenntnisse wandern in ihre führenden Dokumente; erledigte Reviews,
-ersetzte Entwürfe und Rohlogs werden nach Referenzprüfung entfernt.
-Git hält die Historie. Aktuelle Nachweise, Registry und erforderliche
-Backups bleiben gemäß
-[Current-State-Retention](../../decisions/docs-retention-current-state-policy-2026-07-08.md)
-erhalten.
+Gültige Erkenntnisse in die führenden Dokumente übernehmen. Erledigte
+Reviews, ersetzte Entwürfe und Rohlogs erst nach Referenzprüfung und
+ausdrücklicher Löschfreigabe für den betroffenen Umfang entfernen.
+Aktuelle Nachweise, Registry und erforderliche Backups gemäß
+[Aufbewahrungsrichtlinie](../../decisions/documentation-retention.md) erhalten.
 
 ## Dauerhafter Auftrag und Ausführungsumfang
 

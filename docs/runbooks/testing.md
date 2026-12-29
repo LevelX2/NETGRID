@@ -4,6 +4,11 @@ Dieses Runbook führt die projektweite Auswahl und Ausführung von Prüfungen.
 Paketregeln ergänzen die fachlichen Nachweise. Die Fachverträge unten werden
 nur für das betroffene Prüfthema gelesen; unveränderten Kontext wiederverwenden.
 
+[Better Tests](../architecture/better-tests.md) führt die laufende
+Testüberarbeitung, bisherige Ergebnisse und offene Pakete. Die Regeln zum
+[wirtschaftlichen Testaufbau](../architecture/test-tiers-and-package-boundaries-2026-07-10.md#wirtschaftlicher-testaufbau)
+gelten auch für neue Tests.
+
 ## Prüftiefe wählen
 
 - Zusammengehörige Änderungen als fachlich vollständiges Paket prüfen.

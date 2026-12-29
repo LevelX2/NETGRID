@@ -373,6 +373,7 @@ export let trashRunnerInstalledCardToHeap: RuntimePortGroups["lifecycleRuntime"]
 export let trashRunnerInstalledCardsToHeapBatch: RuntimePortGroups["lifecycleRuntime"]["trashRunnerInstalledCardsToHeapBatch"];
 export let returnRunnerInstalledCardToGrip: RuntimePortGroups["lifecycleRuntime"]["returnRunnerInstalledCardToGrip"];
 export let removeRunnerInstalledCardFromGame: RuntimePortGroups["lifecycleRuntime"]["removeRunnerInstalledCardFromGame"];
+export let returnRunnerInstalledProgramsToGrip: RuntimePortGroups["lifecycleRuntime"]["returnRunnerInstalledProgramsToGrip"];
 export let returnRunnerInstalledProgramsToGripForAccess: RuntimePortGroups["lifecycleRuntime"]["returnRunnerInstalledProgramsToGripForAccess"];
 export let trashCorpInstalledCardToArchives: RuntimePortGroups["lifecycleRuntime"]["trashCorpInstalledCardToArchives"];
 export let cleanupCorpRootAgendaOrNodeCapacityAfterLeavePlay: RuntimePortGroups["lifecycleRuntime"]["cleanupCorpRootAgendaOrNodeCapacityAfterLeavePlay"];
@@ -1082,6 +1083,8 @@ export function installRuntimePortBindings(ports: RuntimePortGroups): void {
     ports.lifecycleRuntime.returnRunnerInstalledCardToGrip;
   removeRunnerInstalledCardFromGame =
     ports.lifecycleRuntime.removeRunnerInstalledCardFromGame;
+  returnRunnerInstalledProgramsToGrip =
+    ports.lifecycleRuntime.returnRunnerInstalledProgramsToGrip;
   returnRunnerInstalledProgramsToGripForAccess =
     ports.lifecycleRuntime.returnRunnerInstalledProgramsToGripForAccess;
   trashCorpInstalledCardToArchives =

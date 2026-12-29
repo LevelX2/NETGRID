@@ -22,17 +22,25 @@ const sample = (id, family, rulesText) => ({
 
 test("only subroutine line markers become hooked arrows, preserving canonical wording", () => {
   const text = "→ End the run.\n→ Gain 1 credit.\n\nStrength 1 → 3.",
-    groups = ruleTextGroups(text),
-    symbols = groups
-      .flatMap((group) => group.items)
-      .filter((item) => item.symbol);
+    groups = ruleTextGroups(text);
   assert.equal(ruleTextFromGroups(groups), text);
-  assert.equal(
-    symbols.filter((item) => item.symbol === "subroutine").length,
-    2,
-  );
-  assert.ok(
-    groups.some((group) => group.items.some((item) => item.text === "→")),
+  assert.deepEqual(
+    groups.flatMap((group) =>
+      group.items
+        .filter((item) => item.symbol === "subroutine" || item.text === "→")
+        .map((item) => [
+          group.leadingWhitespace,
+          item.kind,
+          item.symbol ?? item.text,
+          item.amount ?? null,
+          item.raw,
+        ]),
+    ),
+    [
+      ["", "symbol", "subroutine", 1, "→"],
+      ["\n", "symbol", "subroutine", 1, "→"],
+      [" ", "text", "→", null, "→"],
+    ],
   );
 });
 

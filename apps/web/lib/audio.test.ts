@@ -27,17 +27,18 @@ describe("playMatchStartJingle", () => {
     }
 
     vi.stubGlobal("window", { AudioContext: FakeAudioContext });
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () => {
-        throw new Error("missing test asset");
-      }),
-    );
+    const fetchAsset = vi.fn<typeof fetch>(async () => {
+      throw new Error("missing test asset");
+    });
+    vi.stubGlobal("fetch", fetchAsset);
 
     playMatchStartJingle(0.5);
 
     await vi.waitFor(() => expect(oscillators).toHaveLength(9));
-    expect(oscillators).toHaveLength(9);
+    // The jingle requests its own asset first; the shared engine also preloads other cues.
+    expect(fetchAsset.mock.calls[0]?.[0]).toBe(
+      "/audio/netgrid/match/match-start.wav",
+    );
     expect(
       oscillators.map((oscillator) => oscillator.frequency.initial),
     ).toEqual([146.83, 293.66, 440, 587.33, 880, 293.66, 440, 587.33, 880]);
@@ -168,14 +169,23 @@ describe("action sound playback", () => {
       vi.stubGlobal("window", { AudioContext: context.AudioContext });
       const { playActionCueSound } = await import("./audio");
 
-      const fetch = vi.fn(async () => ({
-        ok: true,
-        arrayBuffer: async () => new ArrayBuffer(8),
-      }));
+      const fetch = vi.fn<typeof globalThis.fetch>(
+        async () =>
+          ({
+            ok: true,
+            arrayBuffer: async () => new ArrayBuffer(8),
+          }) as Response,
+      );
       vi.stubGlobal("fetch", fetch);
       playActionCueSound("draw", 0.4, amount);
       await vi.waitFor(() => expect(context.sources).toHaveLength(count));
-      expect(fetch).toHaveBeenCalledTimes(3);
+      expect(new Set(fetch.mock.calls.map(([url]) => url))).toEqual(
+        new Set([
+          "/audio/netgrid/actions/slide0.wav",
+          "/audio/netgrid/actions/slide1.wav",
+          "/audio/netgrid/actions/slide2.wav",
+        ]),
+      );
       expect(context.sources.map((source) => source.startedAt)).toEqual(
         Array.from({ length: count }, (_, i) => 10 + i * 0.084),
       );

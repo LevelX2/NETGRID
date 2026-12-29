@@ -54,6 +54,7 @@ import type {
   PurgeableRunnerVirusCounterState,
   CorpActionDebtState,
   ActionEconomyState,
+  TurnBoundExtraActionGrant,
   RunnerVirusPurgeWindowState,
 } from "./turn-state";
 import type {
@@ -791,6 +792,7 @@ export type GameState = {
     kind: "cost" | "penalty";
     createdAtStateVersion: number;
     runnerCreditTarget?: number;
+    installActionGrant?: TurnBoundExtraActionGrant;
     prepaidRunContinuation?: {
       sourceCardInstanceId: CardInstanceId;
       sourceDefinitionId: CardDefinitionId;

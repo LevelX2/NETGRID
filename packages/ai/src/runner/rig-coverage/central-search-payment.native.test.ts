@@ -22,7 +22,7 @@ import {
 } from "../../../../../tests/maintenance-window/final-support/fixture";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { simulationEngineRuntimeOptions } from "../../simulation/engine-selection";
-import { currentBoundRunnerCentralCoveragePaymentSearch } from "../run-window/run-window-cost-offers";
+import { currentBoundRunnerCentralCoveragePayment } from "../run-window/run-window-cost-offers";
 import type { CoverageState } from "./coverage-types";
 import {
   resetResidentPlanPortfolioMemory,
@@ -153,7 +153,7 @@ it.each([false, true] as const)(
       ...nativeInput(state, "runner"),
       difficulty: "normal" as const,
     };
-    const retained = currentBoundRunnerCentralCoveragePaymentSearch(
+    const retained = currentBoundRunnerCentralCoveragePayment(
       paymentInput,
       first.portfolio,
     );
@@ -264,7 +264,7 @@ it.each([false, true] as const)(
             break;
         }
         expect(
-          currentBoundRunnerCentralCoveragePaymentSearch(input, p),
+          currentBoundRunnerCentralCoveragePayment(input, p),
           change,
         ).toBeUndefined();
       }
@@ -291,7 +291,7 @@ it.each([false, true] as const)(
         difficulty: "normal" as const,
       };
       expect(
-        currentBoundRunnerCentralCoveragePaymentSearch(
+        currentBoundRunnerCentralCoveragePayment(
           fundedInput,
           next.portfolio,
         )?.coverageGap.directSearchActionIds,
@@ -317,7 +317,7 @@ it.each([false, true] as const)(
       next.portfolio.pendingRunnerCostPenaltySupportOrigin,
     ).toBeUndefined();
     expect(
-      currentBoundRunnerCentralCoveragePaymentSearch(
+      currentBoundRunnerCentralCoveragePayment(
         nativeInput(state, "runner"),
         next.portfolio,
       ),
@@ -342,6 +342,39 @@ it.each([false, true] as const)(
     expect(state.pendingChoice).toBeUndefined();
     expect(state.runner.credits).toBe(credits - 1 + (bankUsed ? 3 : 0));
     expect(state.runner.clicks).toBe(2);
+    if (!useBank) {
+      // The selected search answer now needs its own native payment window.
+      const install = choose(state, true);
+      const offer = install.input.legalActions.find(
+        (a) => a.actionId === install.decision.actionId,
+      )!;
+      expect(offer.type).toBe("install_card");
+      const order = install.portfolio.pendingRunnerCostPenaltySupportOrigin!;
+      expect(order.rootPlanInstanceId).not.toBe(order.executorInstanceId);
+      state = applyNative(state, offer, install.decision.selectedChoices);
+      const payment = nativeInput(state, "runner");
+      const bound = currentBoundRunnerCentralCoveragePayment(
+        payment,
+        install.portfolio,
+      );
+      expect(bound?.coverageGap.installActionIds).toEqual([offer.actionId]);
+      expect(bound?.coverageGap.directSearchActionIds).toEqual([]);
+      expect(bound?.coverageGap.requesterPlanInstanceId).toBe(order.rootPlanInstanceId);
+      const detached = structuredClone(install.portfolio);
+      detached.instances.find(i => i.instanceId === order.rootPlanInstanceId)!.openNeedIds = [];
+      expect(currentBoundRunnerCentralCoveragePayment(payment, detached)).toBeUndefined();
+      const follow = choose(state);
+      expect(follow.decision.actionId).toBe(offer.actionId);
+      expect(follow.portfolio.executorInstanceId).toBe(order.executorInstanceId);
+      expect(follow.portfolio.rootForegroundInstanceId).toBe(order.rootPlanInstanceId);
+      state = applyNative(state, follow.input.legalActions.find(
+        a => a.actionId === offer.actionId,
+      )!, follow.decision.selectedChoices);
+      expect(state.runner.rig.programs).toContain(offer.source);
+      expect(state.runnerCostPenaltySupportWindow).toBeUndefined();
+      expect(state.runner.credits).toBe(credits - 3);
+      expect(state.runner.clicks).toBe(1);
+    }
     expect(
       replayEvents(initial, state.eventLog.slice(initial.eventLog.length))
         .actualFinalStateHash,

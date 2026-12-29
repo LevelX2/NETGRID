@@ -140,11 +140,12 @@ test("canonical A headings print action costs without treating prose or names as
     assert.equal(symbols[0].amount, 1);
   }
   const triple = ruleTextGroups("A, A, A: Erhalte [6].");
-  assert.equal(
+  assert.deepEqual(
     triple
       .flatMap((group) => group.items)
-      .filter((item) => item.symbol === "action").length,
-    3,
+      .filter((item) => item.symbol === "action")
+      .map((item) => item.amount),
+    [1, 1, 1],
   );
   const selfTrash = ruleTextGroups("A, T: Erhalte [4].");
   assert.equal(ruleTextFromGroups(selfTrash), "A, T: Erhalte [4].");

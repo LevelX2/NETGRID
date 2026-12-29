@@ -94,6 +94,7 @@ Removing files from the current tree leaves earlier commits intact.
 
 | Task | Where to start |
 | --- | --- |
+| Review and improve existing illustrations | [Picasso](projekt-picasso.md) |
 | Prepare a checkout or isolate a writable draft | [Workspace profiles](../../runbooks/card-asset-workspaces.md) |
 | Change a face or illustration | [Production sources and retention](../card-asset-retention-2026-07-10.md) |
 | Check display behaviour and performance | [Image performance requirements](card-image-performance-architecture-requirements.md) |

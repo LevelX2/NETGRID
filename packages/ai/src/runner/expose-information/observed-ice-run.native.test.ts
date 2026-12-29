@@ -11,6 +11,7 @@ import type { DeckDefinition, GameState } from "@netgrid/shared";
 import {
   apply,
   applyChoices,
+  installRunnerProgramForTest,
   moveRunnerCardToGrip,
   putCorpIceOnServer,
   toRunnerTurn,
@@ -42,17 +43,33 @@ const runnerDeck: DeckDefinition = {
     }),
   ),
 };
-function exposedPosition() {
+function exposedPosition(ice = 589, programs: number[] = []) {
   let state = toRunnerTurn(
     createGameAfterSetup({
       seed: "observed-ice-run",
-      runnerDeck,
-      corpDeck: DEMO_DECKS.demo_corp_001,
+      runnerDeck: {
+        ...runnerDeck,
+        cards: [
+          ...runnerDeck.cards,
+          ...programs
+            .filter((id) => !runnerDeck.cards.some((c) => c.id === id))
+            .map((id) => ({ id, quantity: 1 })),
+        ],
+      },
+      corpDeck: {
+        ...DEMO_DECKS.demo_corp_001,
+        cards: [
+          ...DEMO_DECKS.demo_corp_001.cards.filter((c) => c.id !== ice),
+          { id: ice, quantity: 1 },
+        ],
+      },
     }),
   );
   state.runner.credits = 4;
   state.corp.credits = 17;
-  putCorpIceOnServer(state, "hq", 589);
+  for (const id of programs) installRunnerProgramForTest(state, id);
+  if (programs.length) state.runner.credits = 60;
+  putCorpIceOnServer(state, "hq", ice);
   const hiddenId = putCorpIceOnServer(state, "rd", 590);
   const source = moveRunnerCardToGrip(state, 303);
   const initial = structuredClone(state);
@@ -81,7 +98,16 @@ function inputFor(state: GameState) {
     ownDeckSnapshot: {
       deckSnapshotId: "observed-ice-run",
       side: "runner",
-      cards: cp.input.ownDeckSnapshot.cards,
+      cards: [
+        ...cp.input.ownDeckSnapshot.cards,
+        ...[252, 248]
+          .filter((id) =>
+            state.runner.rig.programs.some(
+              (key) => state.cardInstances[key]?.definitionId === id,
+            ),
+          )
+          .map((cardId) => ({ cardId, quantity: 1 })),
+      ],
     },
   });
 }
@@ -163,4 +189,50 @@ it("forgets the observation when a public board mutation breaks its position bin
     getPlayerView(state, "runner").servers.find((s) => s.id === "hq")!.ice[0]!
       .known,
   ).toBe(false);
+});
+
+it.each([75, 98])(
+  "prices both funded subtypes of observed ICE %i and rejects incomplete evidence",
+  (id) => {
+    const { state, initial, eventStart } = exposedPosition(id, [252, 248]);
+    const before = hashState(state);
+    const input = inputFor(state);
+    const target = () =>
+      evaluateRunnerRunTargets({ input }).find(
+        (t) => t.targetServerId === "hq",
+      )!;
+    const ice = input.playerView.servers.find((s) => s.id === "hq")!.ice[0]!;
+    expect(target().pathPassability).toBe("reachable");
+    expect(
+      input.playerView.servers.find((s) => s.id === "rd")!.ice[0]!
+        .runnerSubtypeRezQuotes,
+    ).toBeUndefined();
+    expect(hashState(state)).toBe(before);
+    const replay = replayEvents(initial, state.eventLog.slice(eventStart));
+    expect(replay.ok).toBe(true);
+    expect(hashState(replay.state)).toBe(before);
+    const quotes = ice.runnerSubtypeRezQuotes!;
+    expect(quotes.base?.complete).toBe(true);
+    expect(target().routeQuote?.conditionalReasons).toContain(
+      "visible_known_ice_rez_response",
+    );
+    expect(quotes.alternate?.complete).toBe(true);
+    quotes.alternate!.expiresAtStateVersion--;
+    expect(target().pathPassability).toBe("unknown_post_rez");
+    delete quotes.alternate;
+    expect(target().pathPassability).toBe("unknown_post_rez");
+  },
+);
+it("requires a Wall breaker only when the alternative is funded", () => {
+  const { state } = exposedPosition(75, [252]);
+  const target = () =>
+    evaluateRunnerRunTargets({ input: inputFor(state) }).find(
+      (t) => t.targetServerId === "hq",
+    )!;
+  state.corp.credits = 5;
+  expect(target().pathPassability).toBe("reachable");
+  state.corp.credits = 6;
+  expect(target().pathPassability).toBe("reachable");
+  state.corp.credits = 7;
+  expect(target().recommendation).toBe("find_breaker_first");
 });

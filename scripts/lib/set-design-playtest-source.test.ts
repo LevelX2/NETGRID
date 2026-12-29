@@ -7,7 +7,8 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve, sep } from "node:path";
+import { dirname, join, relative, resolve, sep } from "node:path";
+import ts from "typescript";
 import { afterAll, expect, it } from "vitest";
 import {
   captureSourceSnapshot,
@@ -56,7 +57,46 @@ function fixture(name: string) {
 }
 
 it("includes the native hint producer in default execution roots", () => {
-  expect(PLAYTEST_SOURCE_ROOTS).toContain(PLAYTEST_NATIVE_HINT_BUILDER_SOURCE);
+  const repository = resolve(import.meta.dirname, "../..");
+  const generator = join(repository, "scripts/generate-card-spec-ai-hints.mts");
+  const source = ts.createSourceFile(
+    generator,
+    readFileSync(generator, "utf8"),
+    ts.ScriptTarget.Latest,
+  );
+  const imports = source.statements.flatMap((statement) => {
+    if (
+      !ts.isImportDeclaration(statement) ||
+      !ts.isStringLiteral(statement.moduleSpecifier)
+    )
+      return [];
+    const named = statement.importClause?.namedBindings;
+    return named &&
+      ts.isNamedImports(named) &&
+      named.elements.some(
+        (entry) =>
+          (entry.propertyName ?? entry.name).text ===
+          "buildCardSpecAiHintArtifact",
+      )
+      ? [statement.moduleSpecifier.text]
+      : [];
+  });
+  expect(imports).toHaveLength(1);
+  const producer = ts.resolveModuleName(
+    imports[0]!,
+    generator,
+    {
+      module: ts.ModuleKind.ESNext,
+      moduleResolution: ts.ModuleResolutionKind.Bundler,
+    },
+    ts.sys,
+  ).resolvedModule?.resolvedFileName;
+  expect(producer).toBeDefined();
+  const actual = relative(repository, producer!).split(sep).join("/");
+  expect([
+    PLAYTEST_NATIVE_HINT_BUILDER_SOURCE,
+    PLAYTEST_SOURCE_ROOTS.includes(actual),
+  ]).toEqual([actual, true]);
 });
 it("keeps ordinary subset snapshots valid and fails closed for an omitted required runtime source", async () => {
   const { repo } = fixture("omitted");

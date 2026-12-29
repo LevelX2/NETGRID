@@ -51,8 +51,11 @@ it("registers the bound bilingual card and all normal paid installation position
       a.source === source &&
       a.payload?.serverId === "hq",
   );
-  expect(actions.map((a) => a.payload?.iceInstallIndex)).toEqual([0, 1, 2]);
-  for (const [index, action] of actions.entries()) {
+  expect(actions.map((a) => a.payload?.iceInstallIndex).sort()).toEqual([
+    0, 1, 2,
+  ]);
+  for (const action of actions) {
+    const index = Number(action.payload?.iceInstallIndex);
     expect(action.costs).toEqual([{ clicks: 1, credits: 2 }]);
     const after = apply(state, action);
     const order = [minotaur, wall];
@@ -270,7 +273,7 @@ it.each([0, 2])(
     withOptionalDrawAmount(f.state, f.source, 2);
     const before = structuredClone(f.state);
     let s = continueRun(f.state);
-    expect(s.pendingChoice!.options.map((o) => o.value)).toEqual([0, 2]);
+    expect(s.pendingChoice!.options.map((o) => o.value).sort()).toEqual([0, 2]);
     expect(boundPrintedDrawAmount(s)).toBe(2);
     const size = s.corp.hq.length;
     s = choose(s, `draw_${amount}`);

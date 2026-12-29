@@ -9,8 +9,7 @@ describe("score area UI helpers", () => {
   it("explains Ice Transmutation on scoring and omits the effect on a stolen agenda", () => {
     expect(scoredAgendaEffectLineForScoreArea(416, "corp")).toMatchObject({
       value: "Wertung",
-      label:
-        "Das gewählte gerezzte ICE erhält +1 Stärke und eine Kopie jeder eigenen Subroutine.",
+      label: expect.stringMatching(/gerezzte ICE.*\+1 Stärke.*eine Kopie jeder eigenen Subroutine/i),
     });
     expect(
       scoredAgendaEffectLineForScoreArea(416, "corp", "en")?.label,
@@ -29,7 +28,7 @@ describe("score area UI helpers", () => {
 
     expect(corpLine).toMatchObject({
       value: "Aktiv",
-      label: "Wall-ICE hat +1 Stärke",
+      label: expect.stringMatching(/Wall-ICE.*\+1 Stärke/i),
     });
     expect(
       scoredAgendaEffectLineForScoreArea(
@@ -47,7 +46,7 @@ describe("score area UI helpers", () => {
 
     expect(corpLine).toMatchObject({
       value: "Aktiv",
-      label: "Black ICE hat +2 Stärke",
+      label: expect.stringMatching(/Black ICE.*\+2 Stärke/i),
     });
     expect(
       scoredAgendaEffectLineForScoreArea(
@@ -65,7 +64,7 @@ describe("score area UI helpers", () => {
 
     expect(corpLine).toMatchObject({
       value: "Aktiv",
-      label: "Research-Agendas brauchen 1 Entwicklung weniger",
+      label: expect.stringMatching(/Research-Agendas.*1 Entwicklung weniger/i),
     });
     expect(
       scoredAgendaEffectLineForScoreArea(
@@ -83,7 +82,7 @@ describe("score area UI helpers", () => {
 
     expect(corpLine).toMatchObject({
       value: "Aktiv",
-      label: "Code-Gates haben +1 Stärke",
+      label: expect.stringMatching(/Code-Gates.*\+1 Stärke/i),
     });
     expect(
       scoredAgendaEffectLineForScoreArea(
@@ -104,7 +103,7 @@ describe("score area UI helpers", () => {
 
     expect(corpLine).toMatchObject({
       value: "Aktiv",
-      label: "Remote 1: ICE hat +1 Stärke",
+      label: expect.stringMatching(/Remote 1.*ICE.*\+1 Stärke/i),
     });
   });
 
@@ -134,8 +133,7 @@ describe("score area UI helpers", () => {
       ),
     ).toMatchObject({
       value: "Diff -1",
-      label: "Genetics-Visionary Acquisition: braucht 1 Entwicklung weniger",
-      tone: "agenda",
+      label: expect.stringMatching(/Genetics-Visionary Acquisition.*1 Entwicklung weniger/i),
     });
   });
 

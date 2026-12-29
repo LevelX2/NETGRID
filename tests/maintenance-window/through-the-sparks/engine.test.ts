@@ -124,7 +124,7 @@ it.each(["hq", "rd"] as const)(
       state.run?.breach?.queue.filter((e) => e.zone === server),
     ).toHaveLength(1);
     expect(state.run?.accessCount).toBe(1);
-    expect(state.runner.grip).toHaveLength(3);
+    expect(state.runner.grip).toHaveLength(before.runner.grip.length - 2);
     assertReplay(before, state);
   },
 );
@@ -196,7 +196,7 @@ it.each(["stop", "jack_out", "redirect"] as const)(
       );
       state = toAccess(state);
     }
-    expect(state.runner.grip).toHaveLength(3);
+    expect(state.runner.grip).toHaveLength(before.runner.grip.length - 2);
     expect(state.runner.heap).toContain(eventId);
     if (mode === "redirect") {
       expect(state.run?.attackedServerId).toBe("r1");

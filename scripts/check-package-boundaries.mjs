@@ -249,12 +249,12 @@ function runSelfTest() {
     [
       "apps/web/features/decks/invalid.ts",
       'import { firstBloodCatalog } from "@netgrid/runtime-data/first-blood";',
-      1,
+      "normaler Webclient darf @netgrid/runtime-data/first-blood nicht direkt laden",
     ],
     [
       "packages/ai/src/runtime/invalid.ts",
       'import { firstBloodCatalog } from "@netgrid/runtime-data/first-blood";',
-      1,
+      "Subpath @netgrid/runtime-data/first-blood ist nicht explizit freigegeben",
     ],
     [
       "apps/web/app/api/decks/strategy-profile/first-blood-data.ts",
@@ -269,15 +269,23 @@ function runSelfTest() {
     [
       "apps/web/features/cards/production-images.ts",
       'import { fullCardImageCollections } from "@netgrid/runtime-data/display-assets";',
-      1,
+      "normaler Webclient darf @netgrid/runtime-data/display-assets nicht direkt laden",
     ],
-    ["packages/shared/src/invalid.ts", 'import "@netgrid/engine";', 1],
+    [
+      "packages/shared/src/invalid.ts",
+      'import "@netgrid/engine";',
+      "@netgrid/engine ist in dieser Paketschicht nicht erlaubt",
+    ],
     [
       "packages/cards/src/valid.ts",
       'import type { Side } from "@netgrid/shared";',
       0,
     ],
-    ["packages/cards/src/invalid.ts", 'export * from "@netgrid/engine";', 1],
+    [
+      "packages/cards/src/invalid.ts",
+      'export * from "@netgrid/engine";',
+      "@netgrid/engine ist in dieser Paketschicht nicht erlaubt",
+    ],
     [
       "packages/engine/src/valid.ts",
       'import type { CardMechanicalSpec } from "@netgrid/cards/engine";',
@@ -286,67 +294,67 @@ function runSelfTest() {
     [
       "packages/engine/src/invalid-root.ts",
       'import type { CardSpec } from "@netgrid/cards";',
-      1,
+      "Engine muss Card-Verträge ausschließlich über @netgrid/cards/engine importieren",
     ],
     [
       "packages/engine/src/invalid-ai.ts",
       'import type { Plan } from "@netgrid/ai";',
-      1,
+      "@netgrid/ai ist in dieser Paketschicht nicht erlaubt",
     ],
     [
       "packages/engine/src/invalid-server.ts",
       'import type { Server } from "@netgrid/server";',
-      1,
+      "@netgrid/server ist in dieser Paketschicht nicht erlaubt",
     ],
     [
       "packages/engine/src/invalid-fs.ts",
       'import { readFile } from "node:fs";',
-      1,
+      "Engine darf keine externe Runtime-/FS-/DB-Abhängigkeit node:fs laden",
     ],
     [
       "packages/engine/src/invalid-db.ts",
       'import { PrismaClient } from "@prisma/client";',
-      1,
+      "Engine darf keine externe Runtime-/FS-/DB-Abhängigkeit @prisma/client laden",
     ],
     [
       "packages/engine/src/invalid-relative.ts",
       'import "../../../../apps/server/src/index";',
-      1,
+      "Engine-Relativimport verlässt packages/engine (../../../../apps/server/src/index)",
     ],
     [
       "packages/engine/src/invalid-browser.ts",
       "export const value = window.location;",
-      1,
+      "Engine darf Browserglobal window nicht verwenden",
     ],
     [
       "packages/engine/src/invalid-bare-browser.ts",
       "export const value = window;",
-      1,
+      "Engine darf Browserglobal window nicht verwenden",
     ],
     [
       "packages/engine/src/invalid-global-browser.ts",
       "export const value = globalThis['window'];",
-      1,
+      "Engine darf Browserglobal window nicht verwenden",
     ],
     [
       "packages/engine/src/invalid-fetch.ts",
       'export const value = fetch("/api");',
-      1,
+      "Engine darf Browserglobal fetch nicht verwenden",
     ],
     [
       "packages/engine/src/invalid-websocket.ts",
       'export const value = new WebSocket("ws://example");',
-      1,
+      "Engine darf Browserglobal WebSocket nicht verwenden",
     ],
     [
       "packages/engine/src/invalid-global-fetch.ts",
       'export const value = globalThis.fetch("/api");',
-      1,
+      "Engine darf Browserglobal fetch nicht verwenden",
     ],
     [
       "packages/engine/src/invalid-global-websocket.ts",
       'export const value = new globalThis.WebSocket("ws://example");',
-      1,
+      "Engine darf Browserglobal WebSocket nicht verwenden",
     ],
     [
       "packages/ai/src/valid.ts",
@@ -361,7 +369,7 @@ function runSelfTest() {
     [
       "packages/ai/src/invalid-engine-test-support.ts",
       'import { syntheticCardDefinitionId } from "@netgrid/engine/test-fixtures/synthetic-card-definition-id";',
-      1,
+      "Subpath @netgrid/engine/test-fixtures/synthetic-card-definition-id ist nicht explizit freigegeben",
     ],
     [
       "packages/ai/src/valid-cards-planning.ts",
@@ -376,43 +384,47 @@ function runSelfTest() {
     [
       "packages/ai/src/invalid-runtime-data-subpath.ts",
       'import { value } from "@netgrid/runtime-data/private";',
-      1,
+      "Subpath @netgrid/runtime-data/private ist nicht explizit freigegeben",
     ],
     [
       "packages/ai/src/invalid-cards-root.ts",
       'import type { CardSpec } from "@netgrid/cards";',
-      1,
+      "AI muss Card-Verträge ausschließlich über @netgrid/cards/planning importieren",
     ],
     [
       "packages/ai/src/invalid-cards-engine.ts",
       'import type { EngineCardView } from "@netgrid/cards/engine";',
-      1,
+      "Subpath @netgrid/cards/engine ist nicht explizit freigegeben",
     ],
     [
       "packages/ai/src/invalid-cards-editor.ts",
       'import type { EditorCardView } from "@netgrid/cards/editor";',
-      1,
+      "Subpath @netgrid/cards/editor ist nicht explizit freigegeben",
     ],
     [
       "packages/cards/src/invalid-dynamic.ts",
       "const value = import(target);",
-      1,
+      "dynamischer Import/require muss ein Stringliteral sein",
     ],
-    ["apps/web/features/game/invalid.tsx", 'import "@netgrid/cards";', 1],
+    [
+      "apps/web/features/game/invalid.tsx",
+      'import "@netgrid/cards";',
+      "normaler Webclient darf @netgrid/cards nicht direkt laden",
+    ],
     [
       "apps/web/features/game/invalid-catalog.tsx",
       'import { createRuntimeCardsById } from "@netgrid/catalog";',
-      1,
+      "normaler Webclient darf @netgrid/catalog nicht direkt laden",
     ],
     [
       "apps/web/features/game/invalid-ai-catalog.tsx",
       'import { catalogAiHintReadModelForCardId } from "@netgrid/ai/catalog";',
-      1,
+      "normaler Webclient darf @netgrid/ai/catalog nicht direkt laden",
     ],
     [
       "apps/web/features/game/invalid-engine.tsx",
       'import("@netgrid/cards/engine");',
-      1,
+      "normaler Webclient darf @netgrid/cards/engine nicht direkt laden",
     ],
     [
       "apps/web/features/game/valid.tsx",
@@ -427,19 +439,23 @@ function runSelfTest() {
     [
       "apps/web/features/game/invalid-planning.tsx",
       'import type { PlanningCardView } from "@netgrid/cards/planning";',
-      1,
+      "normaler Webclient darf @netgrid/cards/planning nicht direkt laden",
     ],
     [
       "apps/web/features/game/invalid-editor.tsx",
       'import type { EditorCardView } from "@netgrid/cards/editor";',
-      1,
+      "normaler Webclient darf @netgrid/cards/editor nicht direkt laden",
     ],
     [
       "apps/web/app/replays/page.tsx",
       'import type { CardSpec } from "@netgrid/cards";',
-      1,
+      "normaler Webclient darf @netgrid/cards nicht direkt laden",
     ],
-    ["apps/web/app/spectate/page.tsx", "const module = import(target);", 1],
+    [
+      "apps/web/app/spectate/page.tsx",
+      "const module = import(target);",
+      "dynamischer Import/require muss ein Stringliteral sein",
+    ],
     [
       "apps/server/src/cards.ts",
       'import { listPublicCardViews } from "@netgrid/cards/server";',
@@ -453,12 +469,12 @@ function runSelfTest() {
     [
       "apps/server/src/invalid-simulation.ts",
       'import { simulateAiGame } from "@netgrid/ai/simulation";',
-      1,
+      "Produktserver darf die Entwicklungs-Simulationsfassade nicht laden",
     ],
     [
       "apps/web/features/game/invalid-cards-server.tsx",
       'import { listPublicCardViews } from "@netgrid/cards/server";',
-      1,
+      "normaler Webclient darf @netgrid/cards/server nicht direkt laden",
     ],
     [
       "apps/web/app/api/current/route.ts",
@@ -478,12 +494,12 @@ function runSelfTest() {
     [
       "apps/web/app/api/cards/invalid-ai-root.ts",
       'import { chooseAiAction } from "@netgrid/ai";',
-      1,
+      "Web-API darf AI-Hints ausschließlich über @netgrid/ai/catalog laden",
     ],
     [
       "apps/web/app/api/cards/invalid-ai-internal.ts",
       'import { AI_HINTS_BY_CARD } from "../../../../../packages/ai/src/ai-hints";',
-      1,
+      "Web-API-Relativimport erreicht die interne AI-Runtime (../../../../../packages/ai/src/ai-hints)",
     ],
     [
       "apps/web/app/api/decks/strategy-profile/valid-ai-root.ts",
@@ -493,28 +509,30 @@ function runSelfTest() {
     [
       "apps/web/features/game/invalid-relative-cards.tsx",
       'import "../../../../packages/cards/src/index";',
-      1,
+      "normaler Webclient-Relativimport erreicht privilegierten Code (../../../../packages/cards/src/index)",
     ],
     [
       "apps/web/features/game/invalid-relative-export.tsx",
       'export * from "../../../../packages/cards/src/engine/index";',
-      1,
+      "normaler Webclient-Relativimport erreicht privilegierten Code (../../../../packages/cards/src/engine/index)",
     ],
     [
       "apps/web/features/game/invalid-relative-dynamic.tsx",
       'import("../../../../packages/cards/src/planning/index");',
-      1,
+      "normaler Webclient-Relativimport erreicht privilegierten Code (../../../../packages/cards/src/planning/index)",
     ],
     [
       "apps/web/features/game/invalid-relative-require.tsx",
       'require("../../../../packages/cards/src/editor/index");',
-      1,
+      "normaler Webclient-Relativimport erreicht privilegierten Code (../../../../packages/cards/src/editor/index)",
     ],
   ];
-  const failures = cases.filter(
-    ([file, source, expected]) =>
-      boundaryFindings(file, source).length !== expected,
-  );
+  const failures = cases.filter(([file, source, expected]) => {
+    const actual = boundaryFindings(file, source);
+    return expected === 0
+      ? actual.length !== 0
+      : actual.length !== 1 || actual[0] !== `${file}: ${expected}`;
+  });
   const shared = new Map([
     ["index.ts", 'export type { Board } from "./board";'],
     [
@@ -537,7 +555,18 @@ function runSelfTest() {
     "pieces/card.ts",
     'export type Card = { board: import("../index").Board };',
   );
-  if (cycles().length !== 1)
+  const detectedCycles = cycles();
+  const cycle = detectedCycles[0] ?? [];
+  if (
+    detectedCycles.length !== 1 ||
+    cycle[0] !== cycle.at(-1) ||
+    cycle
+      .slice(0, -1)
+      .map((file, index) => `${file}->${cycle[index + 1]}`)
+      .sort()
+      .join("|") !==
+      "board.ts->pieces/card.ts|index.ts->board.ts|pieces/card.ts->index.ts"
+  )
     failures.push(["Shared cycle through re-export and inline type import"]);
   if (failures.length > 0) {
     console.error("PACKAGE_BOUNDARIES SELFTEST FAIL");

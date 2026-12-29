@@ -49,9 +49,10 @@ describe("scored optional HQ ice installation on distinct forts", () => {
     const first = s.pendingChoice!.options.find(
       (o) => o.value === f.first && o.metadata?.targetServerId === "hq",
     )!;
-    expect(first.metadata?.creditCost).toBe(1);
+    const firstPrice = s.corp.servers.find((x) => x.id === "hq")!.ice.length;
+    expect(first.metadata?.creditCost).toBe(firstPrice);
     s = applyChoices(s, "corp", [first.id]);
-    expect(s.corp.credits).toBe(credits - 1);
+    expect(s.corp.credits).toBe(credits - firstPrice);
     expect(s.corp.servers.find((x) => x.id === "hq")!.ice).toContain(f.first);
     expect(
       s.pendingChoice!.options.some((o) => o.metadata?.targetServerId === "hq"),
@@ -59,8 +60,9 @@ describe("scored optional HQ ice installation on distinct forts", () => {
     const second = s.pendingChoice!.options.find(
       (o) => o.value === f.second && o.metadata?.targetServerId === "rd",
     )!;
+    const secondPrice = s.corp.servers.find((x) => x.id === "rd")!.ice.length;
     s = applyChoices(s, "corp", [second.id]);
-    expect(s.corp.credits).toBe(credits - 2);
+    expect(s.corp.credits).toBe(credits - firstPrice - secondPrice);
     expect(s.corp.clicks).toBe(clicks);
     expect(s.pendingChoice).toBeUndefined();
     expect(s.corp.servers.find((x) => x.id === "rd")!.ice).toContain(f.second);

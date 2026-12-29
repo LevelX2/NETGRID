@@ -62,7 +62,7 @@ describe("On Standby compulsory ICE rez payment", () => {
       expect(state.pendingChoice).toBeUndefined();
       expect(state.cardInstances[older!]!.counters?.bit).toBeUndefined();
       expect(state.cardInstances[younger!]!.counters?.bit).toBe(2);
-      expect(state.corp.credits).toBe(10);
+      expect(state.corp.credits).toBe(f.state.corp.credits);
       expect(state.corp.scoreArea).toHaveLength(2);
       const replay = replayEvents(
         initial,
@@ -143,7 +143,7 @@ describe("On Standby compulsory ICE rez payment", () => {
     const state = apply(f.state, "corp", (a) => a.type === "rez_ice");
     expect(state.pendingChoice).toBeUndefined();
     expect(state.cardInstances[f.agendas[0]!]!.counters?.bit).toBe(3);
-    expect(state.corp.credits).toBe(10);
+    expect(state.corp.credits).toBe(f.state.corp.credits);
   });
 
   it("rejects unavailable coverage and a stale rez without partial consumption", () => {

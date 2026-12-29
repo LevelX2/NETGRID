@@ -91,6 +91,9 @@ test("catalog keeps the last decoded face through rapid selections", async ({
 async function expectSelected(page: Page, item: Locator) {
   await expect(item).toBeFocused();
   await expect(item).toHaveClass(/\bactive\b/);
+  await expect(page.locator(".catalogList > .catalogItem.active")).toHaveCount(
+    1,
+  );
   // The list border can clip a fraction of a pixel at the final row.
   await expect(item).toBeInViewport({ ratio: 0.99 });
   await expect(page.locator(".catalogDetail h3")).toHaveText(

@@ -1,14 +1,31 @@
 # Deckbibliothek
 
-`docs/architecture/deck-library/` enthält Architektur- und Konzeptunterlagen zur lokalen Deckbibliothek.
+Die Deckbibliothek verwaltet persönliche Decks und Standardlisten.
+Hier sind die gemeinsame Bearbeitung, die Regelprüfung und die Analyse
+von Decks beschrieben. Wie aus den Karten einer Person die Decks einer
+konkreten Begegnung entstehen, erklären die [Deckmodi](../deck-modes/README.md).
 
-## Enthaltene Artefakte
+## Deckverwaltung
 
-- `local-file-deck-library-2026-05-07.md`
-- `standard-deck-guide-validation.md`
-- [Klassische Formate und Validierung](format-validation.md): Unlimited, Revised
-  Constructed und 1/15, eigene Agenda-Policies, Unique, gemeinsame Prüfung in
-  beiden Editoren und verbindlicher Format-/Poolkontext im Match.
+- [Lokale Deckbibliothek](local-file-deck-library-2026-05-07.md) und
+  [Decks im Konto](../../runbooks/account-alpha-operations.md#bedienvertrag-im-deckeditor)
+- [Standarddeck-Anleitungen und Validierung](standard-deck-guide-validation.md)
+
+## Deck-Editor und Regeln
+
+- [Liste und Tisch](../ui/ui-structure-guide.md#deckeditorlayout) und
+  [Bedienprüfung in Firefox](../../runbooks/deck-editor-local-check.md)
+- [Klassische Formate und Validierung](format-validation.md) für Unlimited,
+  Revised Constructed und 1/15, einschließlich Agendapunkten, Unique und
+  der Prüfung gegen den vereinbarten Kartenpool.
+
+## Deckanalyse
+
+- [Deckbau](deckbuilding.md) und [First Blood](projekt-first-blood-phase-2.md)
+  erklären die Strategie und das Zusammenspiel der Karten einer Liste.
+- Das [Decklabor](deck-lab.md) ist der Einstieg für KI-Messreihen,
+  Referenzgegner und die Untersuchung von Fehlpartien. Das
+  [Runbook](../../runbooks/deck-lab.md) beschreibt Betrieb und Wiederanlauf.
 
 ## Deckleistung in Auswahl und Editor
 

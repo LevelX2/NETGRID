@@ -1,0 +1,250 @@
+# Better Tests
+
+Stand: 29.12.2026 · Laufende Testpflege mit Priorität **P3 – Hintergrund**.
+
+Diese Seite führt Ziel, Entscheidungen, Arbeitsstand und nächste Schritte der
+NETGRID-Testüberarbeitung. Bei einer Fortsetzung zuerst hier lesen. Die
+[Testregeln](../runbooks/testing.md) führen die Ausführung; der
+[Testvertrag](test-tiers-and-package-boundaries-2026-07-10.md#stabiler-testvertrag-statt-historischer-momentaufnahme)
+führt die gemeinsamen Anforderungen an Aussagen und Teststruktur. Die
+[Dot-Auftragsliste](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
+steuert die einzelnen Arbeitspakete und deren lokale Abnahme.
+
+## Zweck und Umfang
+
+Tests sollen zugesagtes Verhalten zuverlässig erkennen und dabei möglichst
+wenig Zeit und Pflegeaufwand beanspruchen. Eine zusätzliche Karte, ein neues
+Set, eine andere generierte Kennung oder eine unabhängige Strategieänderung
+soll einen Test nur dann brechen, wenn sich sein eigentlicher Prüfgegenstand
+ändert. Ein gebrochener Ursachen-, Sicherheits- oder Datenvertrag muss
+weiterhin sichtbar scheitern.
+
+Better Tests umfasst bestehende und künftig hinzukommende Tests aller Bereiche:
+Engine, KI, gemeinsame Pakete, Web, Server, Browser, Werkzeuge, Studio und native
+Plattformprüfungen. Dazu gehören die fachliche Aussage, Aufbau und Isolation,
+passende Teststufe, Discovery, CI-Kosten und die Wartbarkeit der Fixtures.
+Frameworkwechsel und produktive Regel- oder KI-Änderungen brauchen einen
+eigenen konkreten Auftrag.
+
+Der bisherige Dot-Auftrag betrifft die Überarbeitung vorhandener Fälle. Er
+erlaubt keine künstlich erzeugten neuen Testfälle, Wiederholungen bereits
+gültiger Spielserien oder Produktänderungen, um eine Erwartung grün zu bekommen.
+Neue fachlich nötige Regressionen aus anderen Entwicklungsaufträgen bleiben
+möglich und erfüllen denselben Qualitätsmaßstab. Der Dokumentationsauftrag
+startet keine zusätzlichen Testpakete oder Testläufe.
+
+## Ausgangslage und bisheriger Ablauf
+
+Der damalige Testbestand wurde als P3-Auftrag in den Netgrid-Space gegeben.
+Die ersten 22 Pakete behandelten konkrete Verhaltensgruppen. Acht weitere
+Bestandsaufträge TQ-23 bis TQ-30 gliederten die verbleibenden Bereiche in kleine,
+einzeln abnehmbare Fachpakete. Ihr gemeinsamer ursprünglicher Ausgangsstand ist
+`3301605ede1b59c2661b6a1f73c986fa0032fb61`. Viele spätere Rückgaben verwenden
+`83a719d3eb020c6a2859586ee42117232724ca78`; für jede Abnahme gilt ihr tatsächlich
+benannter Quellstand.
+
+Dot prüft die fachliche Absicht und liefert entweder eine begründete Bestätigung
+ohne Änderung oder einen gebundenen Testpatch mit Nachweisen. Codex prüft die
+Rückgabe lokal, gleicht sie mit dem inzwischen fortgeschrittenen Code ab und
+erhält jüngere Regressionen. Geprüfte Änderungen wurden nach ausdrücklichen
+Übernahmeaufträgen in mehreren Runden nach `main` integriert. Die früheren
+Zehnerrunden waren ein Arbeitsrhythmus; die fachliche Paketgrenze bleibt
+Funktion, Schnittstelle oder Fehlerklasse.
+
+Die erste Abnahme TQ-01 bis TQ-22 und die folgende Gruppe sind über
+`5814bfe482bc1f3bc127cf2d83609a11c2cd4dd7` beziehungsweise
+`5270b196712195355f07230e82231ecb2e83a2a7` in der heutigen `main`-Historie
+nachgewiesen. Frühere Protokolle enthalten teils andere Commit-IDs. Bei einer
+Abweichung die heutige Git-Zuordnung und betroffenen Dateiinhalte prüfen;
+eine alte Meldung „noch nicht übernommen“ ist kein aktueller Befund.
+
+## Maßstab für die fachliche Prüfung
+
+Der [stabile Testvertrag](test-tiers-and-package-boundaries-2026-07-10.md#stabiler-testvertrag-statt-historischer-momentaufnahme)
+und die Regeln zum [wirtschaftlichen Testaufbau](test-tiers-and-package-boundaries-2026-07-10.md#wirtschaftlicher-testaufbau)
+führen die gemeinsamen Vorgaben. Ihre wesentlichen Auswirkungen auf dieses
+Projekt sind:
+
+| Prüfgegenstand | Tragfähige Erwartung |
+| --- | --- |
+| Vorhandene Sets | Jedes ausdrücklich zugesagte Set bleibt vorhanden und korrekt zugeordnet. Ein siebtes Set darf diese Prüfung bestehen. Weitere aktive Einträge ebenfalls auf Gültigkeit und Eindeutigkeit prüfen. |
+| Abgeschlossener Kartenbestand | Unabhängig festgehaltene Pflicht-IDs samt Typ und Setzuordnung erhalten. Neue Karten dürfen fehlende alte Karten nicht durch dieselbe Gesamtzahl verdecken. |
+| Aktion oder Choice | Die aktuelle legale Variante mit Quelle und Ziel auflösen, ihre Bindung prüfen, ausführen und Kosten sowie Wirkung beobachten. Eine gespeicherte generierte ID allein belegt das nicht. |
+| Replay oder unveränderte Daten | Zustandsidentität und echte Inhaltsintegrität dürfen exakte Hashvergleiche verlangen. Der Hash muss genau den geprüften Gegenstand binden. |
+| Darstellung | Tatsächliche Bedienung, vollständigen Inhalt, Lesbarkeit, Sichtgrenzen und notwendige Geometrie prüfen. Unabhängige Fontprofile oder Promptformulierungen sind keine automatisch gültigen Sollwerte. |
+| Kosten und Ertrag | Den Sollwert aus fachlichen Vorgaben unabhängig berechnen und tatsächliche Ressourcen sowie Zustandsänderungen prüfen. Die zu prüfende Prognose liefert nicht ihren eigenen Sollwert. |
+
+Eine Mindestanzahl oder ein großzügiger Teilvergleich genügt nicht als Ersatz
+für fehlende Einzelprüfungen. Exakte Mengen bleiben richtig, wenn die Menge
+selbst garantiert ist, etwa die Zahl gewählter Ziele in einem kontrollierten
+Szenario. Für [abgeschlossene Setbestände](test-tiers-and-package-boundaries-2026-07-10.md#kartenbestand-abgeschlossener-sets)
+und Sicherheitsgrenzen gelten weiterhin ihre eigenen strikten Verträge.
+
+Geeignete Gegenproben zeigen bei geänderten Assertions beide Seiten: Eine
+fachlich harmlose Umordnung oder Erweiterung bleibt grün; eine gezielte
+Verletzung der zugesagten Eigenschaft wird rot. Temporäre Änderungen danach
+vollständig zurücknehmen. Ein grüner Lauf allein belegt keine ausreichende
+Fehlererkennung. Bereits richtige Tests dürfen unverändert abgenommen werden.
+
+## Erkenntnisse aus den lokalen Übernahmen
+
+- Öffentliche Installationsreferenzen müssen an die konkret ausgewählte Karte
+  gebunden werden. Interne Instanz-IDs und öffentliche Options-IDs sind
+  verschiedene Schnittstellen; ein unscharfer Vergleich würde Fehler verdecken.
+- Ein Tastaturtest muss die Eindeutigkeit der aktiven Zeile kontrollieren,
+  wenn diese Eigenschaft zugesagt ist. Fokus und Detailanzeige allein erkannten
+  eine zweite aktive Zeile nicht; die lokale Gegenprobe belegte das.
+- Ein gültiger Bildnachweis benötigt gebundene Originalbytes. Fehlende
+  ausgelagerte Bilder oder Browserumgebungen sind fehlende Voraussetzungen,
+  kein Grund für Ersatzbilder oder abgeschwächte Erwartungen.
+- Eine Produktionsprüfung braucht den heutigen tatsächlichen Produktionsweg.
+  Ein früherer generischer Renderer kann selbst bei vollständigen Quellen andere
+  Bytes erzeugen. Mindestschrift und vollständige Texte bleiben eigenständige
+  Anforderungen.
+- Längere Simulationen und vollständige Inventare brauchen eine passende
+  Teststruktur. Bloß weniger Fälle zu prüfen, Limits zu erhöhen oder Dateien
+  beliebig zu zerteilen belegt weder Stabilität noch Beschleunigung.
+
+Eine projektweite CI-Beschleunigung durch die Testüberarbeitung ist bislang
+nicht durch einen vergleichbaren Vorher-/Nachher-Lauf nachgewiesen. Vorhandene
+Messungen zur [CI-Verteilung und Isolation](test-tiers-and-package-boundaries-2026-07-10.md#laufzeitgewichtete-ci-shards)
+gelten für die dort benannten Stände. Weniger Assertions oder mehr grüne Fälle
+belegen für sich keine Zeitersparnis.
+
+## Aktueller Bearbeitungsstand
+
+Die Bestandsaufnahme vom 29.12.2026 trennt Aufträge, Dateien und ausgeführte
+Varianten. Diese Einheiten sind nicht gegeneinander austauschbar.
+
+In der aktuellen Dot-Liste stehen **38 offene TQ-Fachpakete**:
+
+| Gruppe | Stand und erforderlicher nächster Schritt |
+| --- | --- |
+| 19 Browserpakete TQ-30 | BEREIT/P3, noch keine abnehmbare Rückgabe. Lokaler Prüfweg vorhanden; die bisherige Dot-Cloud-Sperre bleibt getrennt davon. |
+| 12 Windows-/Werkzeugpakete TQ-27 | BEREIT/P3. Je Paket native Ausführbarkeit prüfen; insbesondere F44/F45 benötigen noch exakt gebundene Artefakte. Windows auf dem lokalen Rechner ersetzt keinen Cloud-Nachweis. |
+| [F34 · Linux-Pakete](https://chatgpt.com/space/page_3e9c3613a11081919cf7ccd70919f8e3) | BLOCKIERT: tatsächliche Linux-/DEB-/nginx- und Release-Nachweise fehlen. |
+| [F35 · Messwerte und Sicherung](https://chatgpt.com/space/page_f5e1e9467e948191a2910e4dfe49c9b1) | BLOCKIERT: drei Daten-/Herkunftsbindungen noch nicht bestätigt. |
+| [F37 · Korp-Studien](https://chatgpt.com/space/page_e56306dbb80c81919634083bf43452dc) | BLOCKIERT: echte Experimentdaten und Freeze-Bindung fehlen. Keine neue Trainingsserie als Ersatz. |
+| [F38 · Korp-Bewertung](https://chatgpt.com/space/page_cf66d7fe79408191884ed32c01f562e7) | BLOCKIERT: historischer 89-Aktionsfall fachlich ungeklärt; Baselinefehler nicht durch Erwartungslockerung übernehmen. |
+| [F42 · Rahmen und Kartenproduktion](https://chatgpt.com/space/page_753233f54d508191aa83af5f0790ddb5) | Teilweise in main; Karten- und Veröffentlichungsrestpunkte siehe unten. |
+| [F43 · Windows-Installation](https://chatgpt.com/space/page_b80186a1a3b081918a3457c200bc1078) | BLOCKIERT: tatsächlich zusammengehörige MSI-/PE-Artefakte und native Installationsnachweise fehlen. |
+| [TQ-24-F07 · Linux-HTTP](https://chatgpt.com/space/page_0d64648ad8e88191bceaadcb705d6fe8) | Teilweise lokal geprüft; zwei echte Linux-HTTP-Nachweise offen. |
+
+Die zuletzt abgeschlossene Etappe umfasst sieben abgenommene und archivierte
+Pakete: TQ-27-F32, TQ-30-F01/F10, TQ-23-F18/F27/F36 und TQ-27-F41. F32 benötigte
+keinen Patch. Die übrigen sechs ergeben 58 Testdateien in
+`c34d8d61a0363768ef5c828cd3b72e5aa65d93fa`, integriert über
+`46a7c88355732504ccf491b48fd91fa6803fdde2`. Hinzu kommen 14 F42-Testdateien aus
+`e60bfa489ed615de378dcda2f8a8ad3790645a3a`: zusammen **72 Testdateien dieser
+Etappe**, keine Gesamtzahl aller bisherigen Projektänderungen.
+
+Bei F42 sind die lokalen Browser-, Originalbild- und Schriftvoraussetzungen
+verfügbar. MW-R22 hat eine freigegebene deutsche Kostenkorrektur mit neuer
+Kartenfläche; 54 Symbolfälle, zwei gezielte Enginefälle, Firefox und die
+Offline-Rekonstruktion von 2.930 Spielbildern sind geprüft. Der Kartencommit
+`e5debe1082d05bf9c917e80e85706896ca780545` bleibt bis zum veröffentlichten,
+geprüften Bildindex außerhalb von `main`. Der öffentliche Bildrelease
+`assets-game-mwr22-20261229` ist freigegeben; für die vorgeschriebene private
+OneDrive-Sicherung wurde eine getrennte Freigabe angefragt und noch nicht
+erteilt. Außerdem scheitert die tatsächliche Kartenproduktion an den
+französischen Flächen MW-C29/C32 mit 25,5/26 statt mindestens 28 Pixeln.
+Diese Kartenkorrekturen sind noch nicht beauftragt. F42 bleibt offen und
+wird nicht archiviert; ein vollständig grüner F42-Stand wird nicht behauptet.
+
+### Seit dem Ausgangsstand hinzugekommene Tests
+
+Eine statische Git-Bauminventur vergleicht den ursprünglichen Commit
+`3301605ede1b59c2661b6a1f73c986fa0032fb61` mit lokalem `main` bei
+`d6fe31263ceeff9c05c0c5bd736c6093b366aee7`. Gezählt werden versionierte Pfade
+nach `\.(test|spec)\.([cm]?[jt]sx?)$`, ohne Ausführung oder Vitest-Discovery.
+
+| Bereich | Damals | Vergleichsstand | Neue Pfade | Entfallene Pfade |
+| --- | ---: | ---: | ---: | ---: |
+| Web | 585 | 678 | 93 | 0 |
+| Server | 88 | 117 | 30 | 1 |
+| KI | 1.753 | 1.832 | 79 | 0 |
+| Engine | 565 | 594 | 29 | 0 |
+| Browser | 41 | 60 | 19 | 0 |
+| Root/Werkzeuge ohne Browser | 375 | 426 | 51 | 0 |
+| Studio | 47 | 48 | 1 | 0 |
+| Weitere Pakete | 58 | 67 | 9 | 0 |
+| **Summe** | **3.512** | **3.822** | **311** | **1** |
+
+Dateiteilungen und Umbenennungen können neue Pfade erzeugen. Zusätzlich haben
+2.306 der weiterhin vorhandenen Pfade andere Git-Blobs als damals; darunter
+sind bereits überarbeitete Tests und spätere Produktanpassungen. Keine dieser
+Zahlen ist eine Zahl ungeprüfter Fälle oder ein Qualitätsurteil. Python,
+PowerShell und C# sowie anders benannte Prüfeinstiege fehlen in diesem Filter
+und müssen über ihre eigenen Inventare und Discovery-Verträge erfasst werden.
+
+Die ursprüngliche Auftragsübersicht nennt 3.514 Dateien, ihre lokale datierte
+Dateiliste enthält 3.422 Zeilen und entspricht nicht demselben Git-Baum.
+Diese historischen Angaben werden deshalb nicht als aktuelle Vollständigkeits-
+oder Abnahmezahl fortgeschrieben. Die obige Vergleichszahl hat einen expliziten,
+wiederholbaren Filter. Die ursprünglichen Bereichsinventare im Space behalten
+ihren Wert für die Zuordnung konkreter Aufträge.
+
+Für die 311 hinzugekommenen Pfade ist die vollständige Zuordnung zu bisherigen
+Prüfungen noch offen. Einige können bereits durch spätere Dot-Pakete oder
+gezielte lokale Nacharbeit erfasst sein. Sie pauschal als geprüft oder als
+fehlerhaft zu zählen wäre falsch. Auch neue Fälle in älteren Dateien müssen
+bei der Nachpflege berücksichtigt werden.
+
+## Fortsetzung und Abnahme
+
+1. Vor dem nächsten Paket diese Seite, die aktuelle Dot-Liste und die betroffene
+   Auftragsseite prüfen. Ausführbare P1/P2-Arbeit hat Vorrang vor dieser P3-Pflege.
+2. Für den gewählten Bereich aktuelle Testpfade und benannte Teilbereiche mit
+   bisherigen Schreibgrenzen und Abnahmen abgleichen. Neue, geänderte,
+   verschobene und bereits abgenommene Fälle unterscheiden. Doppelte Vergabe
+   vermeiden; weder Dateialter noch ein grüner Lauf ersetzt diese Zuordnung.
+3. Ein kleines Fachpaket mit fester Basis, Prüfgegenstand, Quellen, Schreibgrenze,
+   benötigter Umgebung und passender Prüfung verwenden. Bestehende Aufträge
+   fortführen. Die bloße Größe eines Rückstands löst keine neue Auftragsserie aus.
+4. Rückgaben gegen den heutigen Vertrag prüfen: gültiges Verhalten erhalten,
+   harmlose Kopplung entfernen, reale Produktfehler und fehlende Voraussetzungen
+   getrennt ausweisen. Gezielte Positiv-/Negativnachweise und bei Änderungen
+   geeignete Gegenproben bewerten; gültige unveränderte Ergebnisse wiederverwenden.
+5. Bei Laufzeitauffälligkeiten vorhandene Messdaten auf vergleichbaren Ständen
+   prüfen. Setup/Import, Testkörper, I/O, Prozessstart, Isolation und Shard-Wartezeit
+   auseinanderhalten. Eine Beschleunigung mit unveränderter Fehlererkennung
+   belegen; vollständige lokale Läufe bleiben ausdrücklich freigabepflichtig.
+6. Nur den geprüften, freigegebenen Stand integrieren. Quellstand, Prüfumfang,
+   Ergebnis und offene Grenzen in die zuständige Dokumentation übernehmen.
+   Dot-Status und lokale Abnahme getrennt halten; erst vollständig abgenommene
+   Aufträge abhaken und ins bestehende Archiv übernehmen.
+
+Eine Bestandsrunde ist abgeschlossen, wenn ihr genauer Umfang zugeordnet,
+fachlich geprüft und lokal abgenommen ist oder konkrete offene Bedingungen
+ausgewiesen sind. Better Tests bleibt danach als laufende Pflege bestehen:
+Neue Tests werden bei ihrer Erstellung und betroffene bestehende Tests bei
+Änderungen an diesem Maßstab gemessen. Regelmäßige automatische Vollprüfungen,
+neue Zeitpläne oder neue Tests sind dadurch nicht angeordnet.
+
+## Dokumentation und benötigte Nachweise
+
+Diese Seite ersetzt eigenständige Projekt-, Fortschritts- und Abschlussfassungen.
+Nach jeder Etappe die gültigen Aussagen aktualisieren; die Chronologie bleibt
+in Git. Wiederverwendbare Regeln gehören in den Testvertrag, Ausführungsabläufe
+ins Test-Runbook. Auftragsseiten dienen laufender Bearbeitung und Abnahme.
+Das [bestehende Dot-Archiv](https://chatgpt.com/space/page_6b28008d67c48191b58190902db1f19e)
+ist keine zweite führende Projektbeschreibung.
+
+Für offene Abnahmen bleiben derzeit insbesondere folgende lokale Quellen nötig:
+
+| Quelle unter `docs/Berichte/` | Fortbestehender Zweck und Ende des Bedarfs |
+| --- | --- |
+| `Dot-Blockaden-2026-12-29/MW-R22/` und `Rahmen/` | Bildfreigabe, Rücksicherung, native Layoutfehler und unübernommener Testentwurf. Bis Veröffentlichung/Integration und Klärung der F42-Restpunkte erhalten; notwendige Wiederherstellungsnachweise danach nach dem Bildvertrag sichern. |
+| `Dot-Testreview-2026-12-27-F34-F43/` | Originalquellen und Diagnosen für die noch offenen Plattform-/Datenpakete. Je abgeschlossener Abnahme prüfen, welche Einzeldatei weiter gebraucht wird. |
+| `Dot-Testreview-2026-12-24/` | Teilweise noch Quelle für offene Linux-HTTP-Abnahme. Abgeschlossene Web-/Browserprotokolle darin begründen keine Aufbewahrung des gesamten Ordners auf Dauer. |
+
+Ältere Abnahmeberichte, Patchkopien, Zwischenausgaben und Übernahmeprotokolle
+haben nach Sicherung ihrer weiter gültigen Erkenntnisse keine pauschale
+Aufbewahrungspflicht. Vor einer Bereinigung ihre konkreten Inhalte, eingehende
+Verweise und maschinelle Nutzung prüfen. Einzige Nachweise offener Fragen,
+Freigaben, Originalfälle, private Daten und Backups bleiben geschützt.
+Entbehrliche Dateien dem Nutzer mit Pfad und Grund zur Entfernung vorschlagen;
+erst nach ausdrücklicher Freigabe des konkreten Umfangs löschen. Dafür gelten
+die [Aufbewahrungsrichtlinie](../decisions/documentation-retention.md) und das
+[Cleanup-Runbook](../runbooks/netgrid-cleanup.md). Eine zusätzliche dauerhafte
+Sammlung alter Projektberichte wird nicht angelegt.

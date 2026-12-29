@@ -1,9 +1,13 @@
 # Live-Match-Systeme
 
-`docs/architecture/live-match/` bündelt releaseübergreifende Konzepte für sichtbare Matchsysteme wie Timer, Audio-Cues und serverseitige Synchronisation.
+Die [Deckmodi](../deck-modes/README.md) bestimmen, wie die Decks für
+eine Begegnung entstehen. Hier sind Deckbindung, Spielzeit, Verbindung,
+Speicherung und Wiederaufnahme sowie die Darstellung während der Partie
+beschrieben.
 
 ## Enthaltene Artefakte
 
+- [Gemeinsame Speicherung von Constructed und Sealed](encounter-storage.md) erklärt Speicherplätze, Fristen und die Wiederaufnahme von Partien und Serien.
 - `audio-cue-sound-matrix-2026-05-17.md`
 - `player-clock-grace-period-contract-2026-05-19.md`
 - `timer-server-sync-contract-2026-05-17.md`

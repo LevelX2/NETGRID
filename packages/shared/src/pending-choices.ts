@@ -1,4 +1,7 @@
-import type { RestrictedActionGrantState } from "./turn-state";
+import type {
+  RestrictedActionGrantState,
+  TurnBoundExtraActionGrant,
+} from "./turn-state";
 import type { ChoiceSource } from "./choice-source";
 import type { InstalledIceTrashAttempt } from "./installed-ice-trash-attempt";
 import type { PaidBreakCountertraceChoiceQuote } from "./paid-break-countertrace-choice";
@@ -909,6 +912,7 @@ export type ChoiceContinuation =
     }
   | {
       family: "runner_program_trash_before_install";
+      installActionGrant?: TurnBoundExtraActionGrant;
       restrictedInstallGrant?: Pick<
         RestrictedActionGrantState,
         | "sourceCardInstanceId"

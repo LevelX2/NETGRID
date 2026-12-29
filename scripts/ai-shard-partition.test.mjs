@@ -59,7 +59,12 @@ test("balances measured work and preserves the actual test objects", () => {
     plan.shards[0].entries.map((e) => e.key),
     ["src/heavy.test.ts"],
   );
-  assert.equal(plan.shards[0].entries[0].value, input[0].value);
+  for (const entry of plan.shards.flatMap((s) => s.entries)) {
+    assert.equal(
+      entry.value,
+      input.find((candidate) => candidate.key === entry.key).value,
+    );
+  }
   assert.deepEqual(
     plan.shards[1].entries.map((e) => e.key),
     ["src/medium.test.ts", "src/light.test.ts"],
@@ -91,14 +96,17 @@ test("is independent of discovery order and resolves equal loads deterministical
 
 test("retains new files with the explicit measured-median estimate and ignores retired timings", () => {
   const data = fixture();
-  const plan = partitionAiTests(
-    entries(["src/new.test.ts", "src/heavy.test.ts"]),
-    2,
-    data,
-  );
+  const input = entries(["src/new.test.ts", "src/heavy.test.ts"]);
+  const plan = partitionAiTests(input, 2, data);
   assert.deepEqual(plan.estimatedFiles, ["src/new.test.ts"]);
   assert.equal(plan.shards[1].durationMs, data.newFileDurationMs);
-  assert.equal(plan.shards.flatMap((s) => s.entries).length, 2);
+  assert.deepEqual(
+    plan.shards
+      .flatMap((s) => s.entries)
+      .map((entry) => entry.key)
+      .sort(),
+    input.map((entry) => entry.key).sort(),
+  );
 });
 
 test("rejects malformed or duplicate specs and invalid shard requests", () => {

@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { describe, expect, it } from "vitest";
 import type { DisplayVisibleCard } from "./card-view-model";
+import { markupElementTexts } from "../../test-utils/markup";
 import messages from "../../messages/de.json";
 import { CardView } from "./CardView";
 
@@ -46,6 +47,10 @@ function markedIce(amount: number): DisplayVisibleCard {
   };
 }
 
+function multiplierText(markup: string) {
+  return markupElementTexts(markup, "span", { name: "data-testid", value: "ice-transmutation-badge" });
+}
+
 describe("Ice Transmutation on the ICE card", () => {
   it.each([
     [1, "×2"],
@@ -55,7 +60,7 @@ describe("Ice Transmutation on the ICE card", () => {
     expect(markup.match(/data-testid="ice-transmutation-badge"/g)).toHaveLength(
       1,
     );
-    expect(markup).toContain(`<span>${label}</span>`);
+    expect(multiplierText(markup)).toEqual([expect.stringContaining(label)]);
     expect(markup).toContain('data-testid="strength-modifier-badge"');
   });
 
@@ -80,7 +85,7 @@ describe("Ice Transmutation on the ICE card", () => {
       ],
     };
     const markup = renderIce(card);
-    expect(markup).toContain("<span>×2</span>");
+    expect(multiplierText(markup)).toEqual([expect.stringContaining("×2")]);
     expect(markup).toContain("Die Gesamtzahl der Subroutinen beträgt 5.");
   });
 

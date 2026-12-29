@@ -27,6 +27,7 @@ import {
 import { rezCard as executeRezCard } from "../rez/rez-card";
 import { createChronicleFlowCursor, reportExposure } from "../../mechanics/chronicle-flow-cursor";
 import { moveCard } from "../state/move-card";
+import { cleanupEmptyRemotes } from "../state/zone-mutation";
 import { buildLegalAction } from "../turn/action-builders";
 import { hiddenVisibleCardId } from "../view/hidden-card-slot";
 import {
@@ -429,12 +430,15 @@ export function createCorpZoneRuntimeHosts(
     const instance = deps.mustInstance(state.cardInstances, cardId);
     if (instance.owner !== "corp")
       throw new Error("Nur Korp-Karten koennen in R&D gemischt werden.");
+    const leavesFort = instance.zone.side === "corp" &&
+      (instance.zone.zone === "serverRoot" || instance.zone.zone === "serverIce");
     moveCard(
       state,
       cardId,
       { side: "corp", zone: "rd" },
       { faceup: false, rezzed: false },
     );
+    if (leavesFort) cleanupEmptyRemotes(state);
     state.corp.rd = deps.shuffleStateIds(state, state.corp.rd, [
       34,
       sourceDefinitionId,

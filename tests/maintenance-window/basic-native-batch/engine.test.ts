@@ -28,7 +28,7 @@ describe("648 Generational Project native score", () => {
         offered(before, "corp", (a) => a.type === "score_agenda"),
       );
       expect(state.corp.hq).toHaveLength(before.corp.hq.length);
-      expect(state.pendingChoice?.options.map((o) => o.value)).toEqual([
+      expect(state.pendingChoice?.options.map((o) => o.value).sort()).toEqual([
         0, 1, 2, 3,
       ]);
       state = choice(state, `draw_${amount}`);
@@ -46,7 +46,7 @@ describe("648 Generational Project native score", () => {
         before,
         offered(before, "corp", (a) => a.type === "score_agenda"),
       );
-      expect(state.pendingChoice?.options.map((o) => o.value)).toEqual([
+      expect(state.pendingChoice?.options.map((o) => o.value).sort()).toEqual([
         0, 1, 2, 3,
       ]);
       state = choice(state, "draw_3");

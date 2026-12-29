@@ -512,11 +512,18 @@ function runSelfTest() {
 
   const unsafeSource = parseSource(
     "delegate.ts",
-    "export function unsafe(...args: any[]): any { return args[0]; }\nexport function safe(value: string): string { return value; }",
+    "export function unsafe(...args: any[]): any { return args[0]; }",
+  );
+  const safeSource = parseSource(
+    "delegate.ts",
+    "export function safe(value: string): string { return value; }",
   );
   if (
     countUnsafeDelegateSignatures(unsafeSource) !== 1 ||
-    countExportedFunctions(unsafeSource) !== 2
+    countUnsafeDelegateSignatures(safeSource) !== 0 ||
+    countExportedFunctions(unsafeSource) +
+      countExportedFunctions(safeSource) !==
+      2
   )
     throw new Error(
       "engine source structure self-test failed: unsafe delegate",

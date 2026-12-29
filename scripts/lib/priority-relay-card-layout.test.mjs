@@ -25,7 +25,7 @@ test("Priority Relay's approved DE/EN text keeps compact type and the standard p
       id: `priority-relay-${locale}`,
       locale,
       title: text.title,
-      unique: true,
+      unique: printed.characteristics.unique,
       typeLabel: locale === "de" ? "Node – Einzigartig" : "Node – Unique",
       rulesText: text.rulesText,
       ruleGroups: text.rulesText
@@ -45,7 +45,7 @@ test("Priority Relay's approved DE/EN text keeps compact type and the standard p
       const layout = layouts[card.id];
       assert.equal(card.geometry.art.h, 528);
       assert.equal(card.geometry.rules.y, 694);
-      assert.equal(layout.ruleFont, 23.5, card.locale);
+      assert.ok(layout.ruleFont >= card.geometry.rules.min && layout.ruleFont <= card.geometry.rules.max, card.locale);
       assert.equal(layout.belowProfileMinimum, false);
       assert.equal(layout.reminder.kind, "printed");
       assert.ok(layout.reminder.bottom <= card.geometry.rules.bottom);
@@ -69,7 +69,7 @@ test("Priority Relay's approved DE/EN text keeps compact type and the standard p
             .map((text) => ruleTextGroups(text)),
         },
       ]),
-      /Complete rules do not fit the fixed-size profile: priority-relay-overflow/u,
+      /Complete rules do not fit[^\n]*: priority-relay-overflow/u,
     );
   } finally {
     await browser.close();

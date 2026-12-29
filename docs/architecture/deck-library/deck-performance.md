@@ -1,6 +1,6 @@
 # Deckleistung messen und beurteilen
 
-Stand 21.12.2026 · Messfassung 3 · Einstieg für die Weiterarbeit
+Stand 29.12.2026 · Messfassung 3 · Fachvertrag für Auswertung und Vergleich
 
 **Wie zuverlässig kommt eine konkrete Kartenliste ins Spiel, und was erreicht
 sie mit den verfügbaren Zügen?** Die fünf Werte beschreiben die gespielten
@@ -32,7 +32,7 @@ kompakt. Das Labor wird über die CLI bedient.
 
 ## Stand und Zuständigkeiten
 
-- Das [Decklabor](../../runbooks/deck-lab.md) führt lokale KI-Pläne über eine
+- Das [Decklabor](deck-lab.md) führt lokale KI-Pläne über eine
   Warteschlange aus. Nach einer vollständig abgearbeiteten Etappe ergänzt der
   Hauptcheckout die gemeinsame Deckwertung um alle einzeln geprüften Partien.
   Fehlversuche bleiben zur Diagnose im Labor. Für die Netzversion nimmt der
@@ -45,10 +45,11 @@ kompakt. Das Labor wird über die CLI bedient.
 - Das [Runbook zur Deckmessung](../../runbooks/ai-selfplay-evidence-registry.md#automatische-deckmessung)
   führt Berechnungsregeln, Speicherorte, Import, Nachmessung und Befehle.
   Der [Linux-Betrieb](../../runbooks/linux-release-output.md) ist separat dokumentiert.
-- Die privaten Berichte und der lokale Bestandsabgleich stehen im
-  Hauptcheckout unter `docs/Berichte/Deckleistung-Uebergabe-2026-12-21.md`.
-  Dieser Ordner gehört weder zum Git-Checkout auf anderen Rechnern noch zur
-  Auslieferung. Die folgenden Schlussfolgerungen sind auch ohne ihn lesbar.
+- Die [Lesehilfe für Spielende](../../wiki/Deck-building.md#read-deck-performance)
+  erklärt Fallzahlen und Veränderungen des Durchschnitts. Für den
+  [aktuellen Laborbestand](../../runbooks/deck-lab.md#bestand-prüfen)
+  die Aufträge und die Messdatenbank abgleichen. Private Berichte liegen
+  unter `docs/Berichte/Decklabor/` außerhalb von Git.
 
 ## Was im Spiel sichtbar sein soll
 
@@ -236,6 +237,16 @@ der gemessene Fortschritt. Die Messung erfasste dort 33 Wirtschaftsklicks
 und 41 Netto-Credits aus Geldquellen. Ob Abwarten sinnvoll war oder die
 KI Alternativen übersah, lässt sich aus den Zugsummen allein nicht ablesen.
 
+Über alle 355 gültigen Partien der ersten Etappe hinweg erreichten 34
+mindestens acht, davon neun mindestens zwölf vollständige eigene Züge
+ohne gemessenen Fortschritt. Bei TRQ 10 gegen TRQ 21 (`b10-r5-c4`)
+und Risk Rig (`b5-r2-c4`) dauerten die Pausen 17 und 16 eigene Züge.
+Bei allen 45 bzw. 41 Entscheidungen für einen Credit bot die Engine
+auch eine Installation an. Beide Partien gingen verloren. Ob eine
+Installation vorteilhaft war, erfordert die Prüfung der jeweiligen
+Hand, des Ziels und der Finanzierung. Die lokalen Fallberichte liegen
+unter `docs/Berichte/Decklabor/referenz-01-normal/Diagnosen/`.
+
 **Befund aus 14 Normal-Partien.** In Referenzserie 01 hatte TRQ 10 in
 7 von 60 gültigen Partien mindestens acht eigene Züge in Folge ohne
 gemessenen Fortschritt. Die Korp gewann zwei davon. Nur einmal ging es
@@ -264,7 +275,8 @@ Der lokale Fallbericht liegt unter
 
 **[Diagnose im Decklabor](../../runbooks/deck-lab.md#stillstände-und-diagnose-nachspiele).** Nach dem
 Vorbild des [Entscheidungsprotokolls](https://github.com/Greenpaulo/netrunner-benchmark/blob/dev/harness/docs/DECISION_LOG.md)
-auffällige Verläufe gezielt nachspielen. Für die entscheidende Seite
+zuerst vorhandene Zugdaten und gesicherte Entscheidungen auswerten.
+Erfolgreiche Partien im laufenden Betrieb nicht erneut spielen. Für die entscheidende Seite
 festhalten, welche Fortschrittsaktionen unmittelbar legal und bezahlbar
 waren, ob die KI sie erwog und was sie wählte. Erzwungene Folgeschritte
 getrennt zählen. Das [vollständige Spielprotokoll](../../../AGENTS.md#vollständige-spielprotokolle-für-technische-analysen)
@@ -283,8 +295,8 @@ Partien** an die ursprünglichen Match-IDs, Listenhashes und ausgewählten
 Wertungsmitglieder: zwölf Listen je Seite, 144 Paarungen mit jeweils zehn
 Spielen. Enthalten sind 1.429 Erstläufe und elf erfolgreiche Nachspiele.
 Die fünf Kennzahlen stimmen für alle 24 Deckprofile mit der produktiven
-Aggregation überein. Alle Listenhashes und Deckversionen entsprechen noch
-dem aktuellen Katalog; der aktuelle Validator bestätigt die 24 Listen für
+Aggregation überein. Zum Auswertungszeitpunkt stimmten Listenhashes und Deckversionen mit
+dem damaligen Katalog überein. Der Validator bestätigte die 24 Listen für
 das gespeicherte Regelformat Revised Constructed. Das sind keine Messungen
 unter Unlimited-Regeln.
 
@@ -416,13 +428,10 @@ separat reproduziert und werden nicht zusätzlich gezählt.
 
 ## Offene Arbeit nach Priorität
 
-1. **Labor betreuen und Abbrüche schließen.** Bei jeder Bestandsprüfung
-   laufende und wartende Aufträge, Revision, letzte Speicherung und offene
-   Fehler prüfen. Abgeschlossene Serien mit der Deckwertung abgleichen.
-   Den [Ablauf für Dot und Einzelnachspiele](../../runbooks/deck-lab.md#fehlerkorrektur-durch-dot-und-gezielte-nachspiele)
-   verwenden. Bei Nachschub bisher seltene Gegnerkombinationen und
-   unterschiedliche Kartenmechaniken bevorzugen. Revised Constructed
-   und Unlimited in der Auswertung getrennt ausweisen.
+1. **Datenbasis prüfen.** Für den [Laborbetrieb](deck-lab.md#betrieb-und-fehlerbehebung)
+   und den Abgleich offener Fälle gelten die dort verlinkten Verfahren.
+   Für Vergleiche das tatsächliche Format und die Zusammensetzung der
+   Stichprobe ausweisen. Revised Constructed und Unlimited getrennt auswerten.
 2. **Referenzgegner festlegen und Messlücken eingrenzen.** Die
    [Auswertung der 1.440 Referenzpartien](#auswertung-der-vollständigen-referenzmatrix)
    liegt vor. Den vorgeschlagenen Vergleichskern und die Belastungsgegner

@@ -797,7 +797,11 @@ function publicActionUseContext(
   state: GameState,
   legalAction: LegalAction,
 ): Record<string, unknown> {
-  const actionCostClicks = clickCostForAction(legalAction);
+  const actionCostClicks = legalAction.payload?.runnerInstallClickSpent === true
+    ? 1
+    : legalAction.side === "runner" && legalAction.type === "install_card"
+      ? 0
+      : clickCostForAction(legalAction);
   if (actionCostClicks <= 0) return {};
   const clicksBefore = clicksForSide(state, legalAction.side);
   const turnCapacity = Math.max(

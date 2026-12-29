@@ -457,6 +457,7 @@ export function boundCurrentStepProjection(
     input,
     action,
   );
+  const postPassCounters = currentPostPassCounterFacts(input, action);
   const handChoicePrice =
     currentUpgradeExchangeChoicePrice(input, action, archiveOptions) ??
     currentCorpHandArchiveChoicePrice(input, action, archiveOptions) ??
@@ -468,6 +469,7 @@ export function boundCurrentStepProjection(
   const iceReserve = currentCorpIceReserveSelection(input);
   if (
     !encounterStrength &&
+    !postPassCounters &&
     !(
       action.type === "resolve_choice" && isMaintenancePreventionChoice(input)
     ) &&
@@ -651,7 +653,6 @@ export function boundCurrentStepProjection(
       boundaryKind: "engine_continuation",
     };
   const maintenanceRepair = currentMaintenanceRepairEffectFacts(input, action);
-  const postPassCounters = currentPostPassCounterFacts(input, action);
   if (postPassCounters && extras.length === 0 && quoted.clickCost === 0) {
     if (!postPassCounters.quote.complete) return undefined;
     return {

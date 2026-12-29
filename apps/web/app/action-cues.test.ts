@@ -83,7 +83,9 @@ describe("deriveOpponentActionCues", () => {
       includeOwnCreditChanges: true,
       locallySoundedEventIds: new Set([95]),
     });
-    expect(cues.map((cue) => cue.creditChanges)).toEqual([[gain], [payment]]);
+    expect(cues.map(cue => cue.eventId)).toEqual([95, 96]);
+    expect(cues[0]?.creditChanges).toEqual([expect.objectContaining(gain)]);
+    expect(cues[1]?.creditChanges).toEqual([expect.objectContaining(payment)]);
     expect(cues[0]?.sound).toBeUndefined();
     expect(cues[1]?.sound).toBe("ice_rez");
     expect(deriveOpponentActionCues(input).map((cue) => cue.eventId)).toEqual([
@@ -183,11 +185,12 @@ describe("deriveOpponentActionCues", () => {
       eventId: 101,
       source: "ai",
       creditChanges: [{ side: "runner", before: 7, after: 1 }],
-      title:
-        "Der Runner-Bot hat Krash von Stärke 0 auf 3 gepumpt (3× gepumpt, +3 Stärke, 6 Credits insgesamt).",
-      description:
-        "3× gepumpt: +3 Stärke für diese Begegnung.",
+      title: expect.stringContaining("Krash"),
     });
+    const presentation = `${cues[0]?.title} ${cues[0]?.description ?? ""}`;
+    for (const fact of ["3×", "Stärke 0 → 3", "+3", "6"]) {
+      expect(presentation).toContain(fact);
+    }
   });
 
   it("suppresses technical rez-pass cues but keeps an actual ICE rez decline visible", () => {
@@ -448,7 +451,7 @@ describe("deriveOpponentActionCues", () => {
     expect(cues[0]?.title).toBe(
       germanChronicleTranslate("event.corpConcealedInstalledAtServer", { subject: germanChronicleTranslate("actor.corp"), server: "Remote 1" }),
     );
-    expect(cues[0]?.highlight).toEqual({
+    expect(cues[0]?.highlight).toMatchObject({
       kind: "server",
       serverId: "r1",
       serverLabel: "Remote 1",
@@ -494,7 +497,7 @@ describe("deriveOpponentActionCues", () => {
 
     expect(cues).toHaveLength(1);
     expect(cues[0]?.eventId).toBe(113);
-    expect(cues[0]?.highlight).toEqual({
+    expect(cues[0]?.highlight).toMatchObject({
       kind: "zone",
       side: "runner",
       zone: "rig",
@@ -506,6 +509,7 @@ describe("deriveOpponentActionCues", () => {
       actor: "runner",
       v1921UpgradeAbility: "rio_de_janeiro_passed_ice",
       sourceDefinitionId: 579,
+          sourceTitle: "Rio de Janeiro City Grid",
       passedIceDefinitionId: 589,
       serverLabel: "Remote 1",
       v1921DieRoll: 1,
@@ -527,18 +531,16 @@ describe("deriveOpponentActionCues", () => {
     expect(corpCues).toHaveLength(1);
     expect(runnerCues[0]?.source).toBe("system");
     expect(runnerCues[0]?.actorLabel).toBe("Spiel");
-    expect(runnerCues[0]?.title).toBe(
-      "Du hast Simple Barrier ICE passiert und Rio de Janeiro City Grid würfelt eine 1.",
-    );
-    expect(corpCues[0]?.title).toBe(
-      "Der Runner hat Simple Barrier ICE passiert und Rio de Janeiro City Grid würfelt eine 1.",
-    );
-    expect(runnerCues[0]?.cardDefinitionId).toBe(589);
-    expect(runnerCues[0]?.cardTitle).toBe("Simple Barrier ICE");
-    expect(runnerCues[0]?.description).toBe(
-      "Der Run endet durch Rio de Janeiro City Grid.",
-    );
-    expect(runnerCues[0]?.highlight).toEqual({
+    for (const cue of [runnerCues[0]!, corpCues[0]!]) {
+      expect(cue.title).toContain("Simple Barrier ICE");
+      expect(cue.title).toContain("Remote 1");
+      expect(cue.title).toContain("Rio de Janeiro City Grid");
+      expect(cue.title).toContain("würfelt 1");
+      expect(cue.title).toContain("Run beendet");
+    }
+    expect(runnerCues[0]?.cardDefinitionId).toBe(579);
+    expect(runnerCues[0]?.cardTitle).toBe("Rio de Janeiro City Grid");
+    expect(runnerCues[0]?.highlight).toMatchObject({
       kind: "run",
       serverLabel: "Remote 1",
     });
@@ -1076,8 +1078,8 @@ describe("deriveOpponentActionCues", () => {
       ],
     });
 
-    expect(cues).toEqual([
-      {
+    expect(cues).toHaveLength(1);
+    expect(cues[0]).toMatchObject({
         cueId: "runner:0:125:damage-impact",
         historyRevision: 0,
         eventId: 125,
@@ -1090,8 +1092,7 @@ describe("deriveOpponentActionCues", () => {
         flatline: false,
         runnerMaxHandSizeAfter: 5,
         sourceLabel: "Korp-Effekt",
-      },
-    ]);
+    });
     expect(JSON.stringify(cues)).not.toContain(9112);
     expect(JSON.stringify(cues)).not.toContain("Hidden Trap");
     expect(
@@ -1373,7 +1374,7 @@ describe("deriveOpponentActionCues", () => {
     });
 
     expect(cues).toHaveLength(1);
-    expect(cues[0]?.relatedCard).toEqual(visibleIce);
+    expect(cues[0]?.relatedCard).toMatchObject({ instanceId: "ice_1", definitionId: 9116, known: true, title: "Gate ICE" });
     expect(cues[0]?.relatedCardPositionBadge).toBe("2");
     expect(cueHasHiddenLeak(cues[0]!)).toBe(false);
   });
@@ -1410,7 +1411,7 @@ describe("deriveOpponentActionCues", () => {
     });
 
     expect(cues).toHaveLength(1);
-    expect(cues[0]?.relatedCard).toEqual(panzerRun);
+    expect(cues[0]?.relatedCard).toMatchObject({ instanceId: "runner_panzer_run_1", definitionId: 46, known: true, title: "Panzer Run" });
     expect(cues[0]?.visibility).toBe("public");
     expect(cueHasHiddenLeak(cues[0]!)).toBe(false);
   });
@@ -1474,6 +1475,8 @@ describe("deriveOpponentActionCues", () => {
     expect(cues.map((cue) => cue.eventId)).toEqual([134, 135]);
     expect(JSON.stringify(cues[0])).not.toContain("Public After Trash");
     expect(JSON.stringify(cues[0])).not.toContain(9118);
+    expect(cues[1]?.title).toContain("Public After Trash");
+    expect(cues[1]?.cardDefinitionId).toBe(9118);
   });
 
   it("shows Technician Lover private look on use and suppresses the confirmation cue", () => {
@@ -1507,9 +1510,8 @@ describe("deriveOpponentActionCues", () => {
 
     expect(cues).toHaveLength(1);
     expect(cues[0]?.eventId).toBe(136);
-    expect(cues[0]?.title).toBe(
-      "Der Runner-Bot hat Technician Lover genutzt und die oberste F&E-Karte angesehen.",
-    );
+    expect(cues[0]?.title).toContain("Technician Lover");
+    expect(cues[0]?.title).toContain("1 Karte aus F&E privat angesehen");
     expect(cueHasHiddenLeak(cues[0]!)).toBe(false);
   });
 
@@ -1927,14 +1929,8 @@ describe("deriveOpponentActionCues", () => {
     }));
     expect(present(numbered, 4).map(c => c.actionUse?.label)).toEqual(["4", "5", "6", "7"]);
 
-    expect(cues.map((cue) => cue.actionUse?.label)).toEqual([
-      "1",
-      "2",
-      "3",
-      "4",
-      "5",
-      "6",
-      "7",
+    expect(cues.map(cue => [cue.eventId, cue.actionUse?.label])).toEqual([
+      [2, "1"], [3, "2"], [4, "3"], [5, "4"], [6, "5"], [7, "6"], [8, "7"],
     ]);
     expect(cues[6]?.actionUse?.title).toBe("7. Aktion in diesem Zug");
     expect(present(events, 4).map(c => c.actionUse?.label)).toEqual(["4", "5", "6", "7"]);

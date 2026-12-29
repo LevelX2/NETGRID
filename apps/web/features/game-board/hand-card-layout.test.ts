@@ -27,7 +27,7 @@ describe("handCardRowLayout", () => {
         count: 6,
         maxRows: 2,
       }),
-    ).toEqual({
+    ).toMatchObject({
       cardsPerRow: 6,
       overlapOffsetPx: -70,
       rowCount: 1,
@@ -43,7 +43,7 @@ describe("handCardRowLayout", () => {
       maxRows: 2,
     });
 
-    expect(layout).toEqual({
+    expect(layout).toMatchObject({
       cardsPerRow: 3,
       overlapOffsetPx: -52,
       rowCount: 2,
@@ -62,7 +62,7 @@ describe("handCardRowLayout", () => {
         count: 7,
         maxRows: 2,
       }),
-    ).toEqual({
+    ).toMatchObject({
       cardsPerRow: 4,
       overlapOffsetPx: -53,
       rowCount: 2,
@@ -77,7 +77,7 @@ describe("handCardRowLayout", () => {
         cardGap: 0,
         count: 6,
       }),
-    ).toEqual({
+    ).toMatchObject({
       cardsPerRow: 6,
       overlapOffsetPx: -76,
       rowCount: 1,

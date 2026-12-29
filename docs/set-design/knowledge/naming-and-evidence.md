@@ -1,6 +1,6 @@
 # Namen, Motive und Evidenz
 
-Stand: 2026-12-05
+Stand: 2026-12-27
 
 Diese Seite konkretisiert die Namens- und Weltperspektive aus dem
 [Studiovertrag](../studio-contract.md). Für einzelne Karten führen ihre
@@ -56,6 +56,22 @@ die Titel sollen unterschiedliche Rhythmen und Perspektiven besitzen.
 Eine Reihe technischer Komposita wird ebenso überarbeitet wie eine Reihe
 gleich gebauter Aussprüche oder austauschbarer Marke-Modell-Kombinationen.
 Gute bestehende Titel bleiben erhalten, wenn sie die Palette sinnvoll ergänzen.
+
+### Kürzel als Eigennamen
+
+Gelegentlich darf ein Kürzel wie *N.E.T.O.* zum Rufnamen eines Dienstes,
+einer Organisation oder eines Programms werden. Prüfe, wie es am Spieltisch
+klingt und ob Bild, Untertyp oder ein kurzer Ausspruch erkennen lassen, wofür
+man das Angebot nutzt. Die Langform darf ein Rätsel bleiben. Dieses Muster
+soll die Namenspalette auflockern und sparsam eingesetzt werden.
+
+Ein historisches Beispiel ist [N.E.T.O.](../../../packages/cards/src/specs/originalset-v1/onr_v1_169_n-e-t-o.card-spec.ts)
+aus *Limited*. Der Originaldruck bezeichnet die Ressource als BBS und enthält
+keinen Stimmungstext (privater Scan, `v1.0 Limited_RUNNER_batch_12.pdf`,
+unten rechts). In *Rache Bartmoss’ Guide to the Net* (1993, Abschnitt
+„N.E.T.O.“ im Eurotheatre-Kapitel) beschreibt der Erzähler die vernetzten
+Mailboxen und lässt die Bedeutung der Buchstaben ausdrücklich offen.
+Eine für NETGRID erfundene Deutung oder Dialogzeile bleibt eigene Fiktion.
 
 ## Namen aus der Funktion entwickeln
 

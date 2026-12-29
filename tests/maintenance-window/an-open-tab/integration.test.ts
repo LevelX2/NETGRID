@@ -19,16 +19,17 @@ it.each(["pay", "take_tag"])(
     let state = advance(start(before));
     expect(state.pendingChoice?.source).toBe("successful_run.tags_for_credits");
     state = choose(state, "take_tags");
-    expect(state.runner.tags).toBe(1);
+    expect(state.runner.tags).toBe(before.runner.tags + 1);
     expect(state.runner.credits).toBe(4);
     expect(state.pendingChoice?.source).toBe("successful_run.tag_toll");
-    expect(state.pendingChoice!.options.map((entry) => entry.id)).toEqual([
-      "pay",
-      "take_tag",
-    ]);
+    expect(
+      state.pendingChoice!.options.map((entry) => entry.id).sort(),
+    ).toEqual(["pay", "take_tag"]);
     const suspended = structuredClone(state);
     state = choose(state, option);
-    expect(state.runner.tags).toBe(option === "pay" ? 1 : 2);
+    expect(state.runner.tags).toBe(
+      suspended.runner.tags + (option === "pay" ? 0 : 1),
+    );
     expect(state.runner.credits).toBe(option === "pay" ? 2 : 4);
     expect(state.pendingChoice).toBeUndefined();
     expect(state.pendingAddTagContinuation).toBeUndefined();

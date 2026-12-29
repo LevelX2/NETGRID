@@ -523,11 +523,27 @@ export function programInstallationMemoryDetail(
       detail("returnsAtTurnEnd"),
     );
   }
-  if (hidden === "temporary_program_install_end_turn_return")
-    return say("temporaryProgramReturn", {
-      count: known(n("returnedCount")),
-      cards: titles("returnedCardDefinitionIds").join(", "),
-    });
+  if (hidden === "temporary_program_install_end_turn_return") {
+    const count = n("trashedCount");
+    const cards = count !== undefined || s("trashedCardDefinitionIds") !== undefined
+      ? trashedPrograms(facts, count, "chronicle_return_hosted_trash_unbound").cards
+      : [];
+    return {
+      ...say(
+        "temporaryProgramReturn",
+        {
+          count: known(n("returnedCount")),
+          cards: titles("returnedCardDefinitionIds").join(", "),
+        },
+        cards.length
+          ? detail("hostedProgramsTrashed", {
+              count: cards.length, cards: cards.join(", "),
+            })
+          : undefined,
+      ),
+      chips: [detail("temporaryProgramReturnRoute")],
+    };
+  }
   const step = programMemoryStep(p, ability);
   // The draw/install sequence owns this private memory continuation; its
   // completed receipt has already replaced the earlier open result.

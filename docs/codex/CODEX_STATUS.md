@@ -1,6 +1,6 @@
 # CODEX_STATUS
 
-Current state · 27 December 2026
+Current state · 29 December 2026
 
 NETGRID is a private web application for rules-driven play. It supports
 human and computer players, local and private network matches, a card catalogue,
@@ -26,6 +26,11 @@ instructions. A status entry records a decision or a dated observation.
 Check the current contract and code before acting on a snapshot.
 
 ## Active projects
+
+### Picasso
+
+[Picasso](../architecture/card-images/projekt-picasso.md) covers card artwork
+reviews, selection, production and cleanup. Start there for the current round.
 
 ### Enemy
 
@@ -86,14 +91,42 @@ answer different questions.
 
 ### Meister
 
-[Project Meister](../architecture/ai/projekt-meister.md) is the single
-planning reference for Corp bot decisions. All ten shared modules have
-been reviewed and updated, including a subsequent correction to
-[defence funding](../architecture/ai/meister-einbauzeitpunkt.md#finanzierung-nach-der-korrektur).
-Oldboy Bot remains the default. Maestro Bot H is experimental.
-The next decision is whether planning across the Runner's turn is the
-main constraint on play. The [review brief](../architecture/ai/projekt-meister.md#auftrag-für-den-neuen-chat)
-leaves that question open.
+[Project Meister](../architecture/ai/projekt-meister.md) covers both phases of
+Corp bot development, including Meister 2. Oldboy remains the default.
+[Maestro H](../architecture/ai/projekt-meister.md#fortsetzung-mit-maestro) can
+compare funded agenda and fort alternatives. Both bots now retain protected
+installs when both public choices for *Workshop Under Track Four* preserve
+the same protection.
+The [next check](../architecture/ai/projekt-meister.md#offene-entscheidungen-und-prüfkriterien)
+compares the predicted and actual cost of breaking the wall with and without
+*Tesseract Fort Construction*. The earlier series predate these changes and
+cannot establish a win-rate advantage for H.
+
+### Proper Engine
+
+[Proper Engine](../architecture/engine/proper-engine.md) tracks the Rules
+Engine review, evidence and optimization plan. RGE-U01 and both Viacox
+fixes are on `main`. S4-A covers temporary program returns and hosted
+programs. Dot delivered all 100 paths in RGE-01. Local acceptance is
+still open. The next proposed checks cover delayed agenda access after
+reinstallation (S5-A) and Territory protection during multi-card trash
+(S5-B).
+
+### Better Tests
+
+[Better Tests](../architecture/better-tests.md) is the single project reference
+for focused, stable and economical tests. The original P3 Dot review remains
+in progress. On 29 December, 38 test packages remained open: 31 queued browser
+and Windows packages, six blocked packages and one partial Linux HTTP check.
+Seven recently accepted packages are archived; 72 reviewed test files from
+that stage, including the F42 partial adoption, are in local main.
+
+The original JS/TS file inventory has grown from 3,512 to 3,822 at the documented
+comparison commit. Added paths and new cases in existing files still need
+reconciliation with the actual review scopes. These counts do not establish
+quality coverage or a CI speedup. F42 retains the MW-R22 asset-publication
+prerequisite and two native French card-layout findings. Read the project
+page for current decisions and the separate local evidence requirements.
 
 ### Chronik-Rework
 
@@ -206,58 +239,49 @@ lobby and match setup. Invalid drafts remain editable. Check the requested
 format and pool at match creation. Under the original uniqueness rule,
 resolve the surviving copy after paying and installing.
 
+[Deck modes](../architecture/deck-modes/README.md) describe how decks
+are acquired, independently of opponent type and series format.
+[Constructed](../architecture/deck-modes/constructed/constructed.md) uses
+existing deck lists. Booster Draft is a concept only.
+
+[SEALD 1 – Sealed](../architecture/deck-modes/sealed/sealed.md) is the
+project reference for the integrated solo and two-player mode. It covers
+pool ownership, invitations, deck registration, series and shared storage.
+Use it for the scope of the Firefox and server checks and the remaining
+questions about playability.
+
 Curated guides require an exact snapshot. The [guide contract](../architecture/deck-library/standard-deck-guide-validation.md)
 covers victory paths and the pre-match display. Preserve the visibility
 of a random deck choice. Display language does not alter deck identity.
 
 ## Deck lab and evidence
 
-[Deck performance](../architecture/deck-library/deck-performance.md#grundplan)
-combines economy, throughput, tempo, flow and effectiveness. Select a
-comparable field and inspect actual decisions for the cause of an
-unexpected value. Separate human and AI results and keep software and
-deck revisions explicit.
+Start with the [deck lab](../architecture/deck-library/deck-lab.md) and
+[check the current jobs and ratings](../runbooks/deck-lab.md#bestand-prüfen).
+The daily job targets 48 hours of playable AI matches. Its separate
+1,000 mixed-deck engine tests never contribute to deck ratings.
 
 The [reference matrix](../architecture/deck-library/deck-performance.md#auswertung-der-vollständigen-referenzmatrix)
-contains 144 pairings of ten games. Its 1,440 records and the existing
-opponent plans remain intact. A core of four opponents per side plus two
-stress opponents is a proposal. Choosing the comparison field and
-resolving 56 Runner economy attributions remain open.
+contains 1,440 unique games across 144 pairings. Keep the existing fields
+and results. The proposed four core and two stress opponents per side
+still need a decision. Investigate the 56 unresolved Runner income
+attributions from existing records.
 
 ### Operations and open cases
 
-The [daily lab procedure](../runbooks/deck-lab.md#tägliche-laborbetreuung)
-runs at 04:00 Europe/Berlin and targets about 48 hours of work. Check the
-live queue, version bindings, registry and current assignments before
-continuing. The procedure defines which original cases may be replayed.
-A fix in the source tree alone cannot establish a successful measurement.
-
-The following snapshot is from the local report
-`docs/Berichte/Decklabor/Betreuung/2026-12-27/Bericht.md` at 04:15 CET.
-It describes build 13356. Recheck the report directory for later results.
-
-- The 22 previous cases and two additional access failures from series 19
-  have confirmed results with one rating per match. In the new backlog,
-  five cases belong to blocked P2 jobs. Seven cases from series 20, 21
-  and 24 were prepared locally as four P2 packages. Check the authorized
-  remote revision and [private attachments](../runbooks/deck-lab.md#private-textanlagen-für-dot)
-  before any handoff. Preparation alone does not put a job in the queue.
-- Series 01 remains paused. Series 14 is blocked. Exclude series 27, 36
-  and 38 from available capacity because Schlagzeilenjäger changed from
-  1.0.0 to 1.1.0. Preserve the original inputs, seeds and prior successes.
-- The 55 historical successes without complete turn measurements remain
-  unrated. Keep the legacy hold and the stopped case
-  `zufall-08-normal-b12472/b8-r1-c5`. Check the source record before
-  retrying any individual failure.
-- The separate mixed-deck block 203000–203999 completed with 1,000 passes.
-  The next number recorded was 204000. The holds on **200341, 200589 and
-  200875** remain in force. Respect the reservation journal. Mixed random
-  tests do not contribute deck ratings.
-
-For self-play use the [evidence registry](../runbooks/ai-selfplay-evidence-registry.md)
-and its backups. Local reports live under `docs/Berichte/` outside Git.
-Keep required original evidence, incomplete measurements and baselines.
-The database and the current job records determine what is still open.
+- On 29 December, paused series 26 and 44 had 230 and 131 verified games
+  absent from the central registry by match ID. Recheck the bindings before
+  a separately authorized [partial import](../runbooks/deck-lab.md#manuelle-teilübernahme).
+  Neither `sync` nor `adopt` accepts paused jobs. Keep both series paused
+  and preserve their successful games.
+- The [series 43 regression](../architecture/deck-library/deck-lab.md#geprüfter-fall-aus-serie-43)
+  is closed on build 13834. The original game finished and was rated once.
+  A historical job in `review` can therefore overstate the backlog.
+- Before any retry, check the [original case and legacy holds](../runbooks/deck-lab.md#fehlerkorrektur-durch-dot-und-gezielte-nachspiele)
+  and the [mixed-test reservations and holds](../runbooks/deck-lab.md#täglich-1000-engine-zufallspartien-mit-gemischten-decks).
+  The [evidence registry](../runbooks/ai-selfplay-evidence-registry.md)
+  and the latest job records determine what is still open. Keep local
+  evidence and backups outside Git.
 
 ## AI decisions and open questions
 
@@ -378,6 +402,6 @@ test counts cannot establish the state of a later build.
 
 Keep this page focused on current decisions, unresolved issues and where
 to continue. Put reusable technical detail in the responsible contract
-or runbook. Git retains past implementation steps. Apply the
-[documentation policy](../decisions/docs-retention-current-state-policy-2026-07-08.md)
-when a plan or review stops serving an active purpose.
+or runbook. Follow the [documentation structure](../decisions/documentation-structure.md)
+when placing project material. Use the [retention policy](../decisions/documentation-retention.md)
+when consolidating results and reviewing the need for additional files.

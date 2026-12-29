@@ -6,6 +6,12 @@ import {
   restrictedInstallPayload,
   runnerProgramInstallTemporaryCredit,
 } from "../state/restricted-action-grants";
+import {
+  consumeExtraActionGrant,
+  consumeRestrictedExtraActionForAction,
+  resumeRunnerInstallGrant,
+  runnerInstallGrantBinding,
+} from "./turn-action-economy-runtime";
 import { openInstalledIceTrashAttempt } from "../run/installed-ice-trash-protection";
 import { resolveNamedIceDerez } from "../play/named-ice-derez-event";
 import { runnerTrashBlockedInFort } from "../run/fort-trash-protection";
@@ -37,6 +43,7 @@ import {
   type GameState,
   type LegalAction,
   type PlayerAction,
+  type TurnBoundExtraActionGrant,
   isChoiceSourceOf,
   bindChoiceSource,
   readChoiceBindings,
@@ -123,7 +130,10 @@ export function createCardLifecycleRuntimeHosts(
   | "startRunnerProgramTrashBeforeInstallChoice"
   | "resolveRunnerProgramTrashBeforeInstallChoice"
 > {
-  function installCardHost(state: GameState): InstallCardHost {
+  function installCardHost(
+    state: GameState,
+    resumedGrant?: TurnBoundExtraActionGrant,
+  ): InstallCardHost {
     return {
       state,
       cards: {
@@ -253,7 +263,14 @@ export function createCardLifecycleRuntimeHosts(
             definition,
             legalAction,
           ),
-        spendClick: (side) => spendClick(state, side),
+        spendInstallClick: (action) => {
+          spendClick(state, action.side);
+          if (action.side !== "runner") return;
+          action.payload = { ...action.payload, runnerInstallClickSpent: true };
+          if (resumedGrant) consumeExtraActionGrant(state, action, resumedGrant);
+          else if (action.type === "install_card")
+            consumeRestrictedExtraActionForAction(state, action);
+        },
         spendRunnerInstallCredits: (amount, cardType, paymentPayload) =>
           deps.spendRunnerInstallCredits(
             state,
@@ -263,19 +280,30 @@ export function createCardLifecycleRuntimeHosts(
           ),
         runnerCanPayInstallCost: (amount, cardType, payload) =>
           deps.runnerCanPayInstallCost(state, amount, cardType, payload),
-        openRunnerCostPenaltySupportWindow: (legalAction, amount, cardType) =>
-          deps.openRunnerCostPenaltySupportWindow(
+        openRunnerCostPenaltySupportWindow: (action, amount, cardType) => {
+          const opened = deps.openRunnerCostPenaltySupportWindow(
             state,
-            legalAction,
+            action,
             amount,
             cardType,
-          ),
-        closeRunnerCostPenaltySupportWindowForPayment: (legalAction, amount) =>
+          );
+          if (opened) {
+            const grant = runnerInstallGrantBinding(state, action);
+            if (grant)
+              state.runnerCostPenaltySupportWindow!.installActionGrant = grant;
+          }
+          return opened;
+        },
+        closeRunnerCostPenaltySupportWindowForPayment: (action, amount, cardId) => {
+          const window = state.runnerCostPenaltySupportWindow;
+          if (window)
+            resumeRunnerInstallGrant(state, window.installActionGrant, cardId);
           deps.closeRunnerCostPenaltySupportWindowForPayment(
             state,
-            legalAction,
+            action,
             amount,
-          ),
+          );
+        },
         spendCredits: (side, amount) =>
           side === "corp"
             ? spendCorpInstallRezCredits(state, amount)
@@ -758,6 +786,7 @@ export function createCardLifecycleRuntimeHosts(
       throw new Error(
         "Durch Programmtrash kann nicht genug MU freigemacht werden.",
       );
+    const installActionGrant = runnerInstallGrantBinding(state, legalAction);
     state.pendingChoice = {
       choiceId: `runner_program_trash_before_install_${state.stateVersion + 1}`,
       side: "runner",
@@ -774,6 +803,7 @@ export function createCardLifecycleRuntimeHosts(
       sourceCardDefinitionId: definition.id,
       continuation: {
         family: "runner_program_trash_before_install",
+        ...(installActionGrant ? { installActionGrant } : {}),
         ...(legalAction.payload?.v1922ValuPakInstallAction === true
           ? {
               restrictedInstallGrant: restrictedInstallBinding(
@@ -867,6 +897,11 @@ export function createCardLifecycleRuntimeHosts(
         throw Error("restricted_action_grant_continuation_changed");
     }
     const sourceCardId = continuation.sourceCardInstanceId;
+    const installActionGrant = resumeRunnerInstallGrant(
+      state,
+      continuation.installActionGrant,
+      sourceCardId,
+    );
     const heapPlay = continuation.heapTopPlayGrantSourceId
       ? runnerHeapTopPlayBinding(state)
       : undefined;
@@ -1101,7 +1136,11 @@ export function createCardLifecycleRuntimeHosts(
     if (reserve) delete state.cardInstances[sourceCardId]!.programReserve;
     for (const cardId of uniqueTrashIds)
       deps.trashRunnerInstalledCardToHeap(state, cardId);
-    executeInstallCard(installCardHost(state), legalAction, installationOrigin);
+    executeInstallCard(
+      installCardHost(state, installActionGrant),
+      legalAction,
+      installationOrigin,
+    );
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       hiddenZoneBarrier: true,

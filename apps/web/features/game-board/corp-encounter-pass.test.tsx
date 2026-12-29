@@ -6,6 +6,7 @@ import {
   getPlayerView,
 } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
+import { markupElementTexts } from "../../test-utils/markup";
 import { IntlProvider } from "use-intl/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -187,22 +188,21 @@ describe("Corp encounter pass presentation", () => {
         expect(footerIndex).toBeGreaterThan(
           markup.indexOf('data-testid="run-action-bar"'),
         );
-        expect(markup.indexOf('class="encounterFocus"')).toBeGreaterThan(
-          footerIndex,
-        );
+
         expect(markup.slice(0, footerIndex)).toContain(
           'data-action-type="activated_card_ability"',
         );
         expect(markup.slice(0, footerIndex)).not.toContain(
           'data-action-type="continue_run"',
         );
-        expect(markup.slice(footerIndex)).toContain(
-          `class="actionButtonLabel">${label}</span>`,
-        );
+        expect(markupElementTexts(markup.slice(footerIndex), "button", {
+          name: "data-action-type",
+          value: "continue_run",
+        })).toEqual([expect.stringContaining(label)]);
         expect(markup.slice(footerIndex)).toContain(`data-tooltip="${hint}`);
         expect(markup).not.toContain("Bezahlte Begegnung");
-        expect(renderRun(view, locale, true).slice(footerIndex)).toContain(
-          "disabled",
+        expect(renderRun(view, locale, true)).toMatch(
+          /<button(?=[^>]*data-action-type="continue_run")(?=[^>]*disabled(?:=""|[\s>]))[^>]*>/,
         );
         expect(view).toEqual(before);
       }

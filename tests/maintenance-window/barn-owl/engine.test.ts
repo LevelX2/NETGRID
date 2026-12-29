@@ -152,16 +152,16 @@ it.each([
       expect(getLegalActions(state, "runner")).toEqual([]);
       state = choose(state, "bid_0");
       expect(state.run).toBeDefined();
-      expect(state.runner.tags).toBe(0);
+      expect(state.runner.tags).toBe(f.state.runner.tags);
       expect(state.pendingChoice?.side).toBe("runner");
       state = choose(state, "bid_0");
-      expect(state.runner.tags).toBe(1);
+      expect(state.runner.tags).toBe(f.state.runner.tags + 1);
       expect(state.run).toBeDefined();
       expect(state.trace).toBeUndefined();
       state = continueEncounter(state);
     }
     expect(!!state.run).toBe(!end);
-    expect(state.runner.tags).toBe(trace ? 1 : 0);
+    expect(state.runner.tags).toBe(f.state.runner.tags + (trace ? 1 : 0));
     assertReplay(f.before, state);
   },
 );
@@ -187,7 +187,7 @@ it.each([
     }
     state = choose(state, `bid_${runnerBid}`);
     expect(state.runner.credits).toBe(credits - runnerBid);
-    expect(state.runner.tags).toBe(tags);
+    expect(state.runner.tags).toBe(f.state.runner.tags + tags);
     expect(state.eventLog.at(-1)?.publicPayload.traceSuccessful).toBe(tags > 0);
     expect(state.run).toBeDefined();
     state = continueEncounter(state);
@@ -202,14 +202,14 @@ it.each([true, false])(
     const f = fixture({ prevention: true });
     let state = resolveTrace(continueEncounter(f.state));
     expect(state.pendingChoice?.source).toBe("v120.event_modification.avoid");
-    expect(state.runner.tags).toBe(0);
+    expect(state.runner.tags).toBe(f.state.runner.tags);
     expect(state.run).toBeDefined();
     expect(getPlayerView(state, "corp").pendingChoice).toBeUndefined();
     const option = state.pendingChoice!.options.find((o) =>
       o.id.includes(f.prevention!),
     )!;
     state = choose(state, avoid ? option.id : "pass");
-    expect(state.runner.tags).toBe(avoid ? 0 : 1);
+    expect(state.runner.tags).toBe(f.state.runner.tags + (avoid ? 0 : 1));
     expect(state.runner.heap.includes(f.prevention!)).toBe(avoid);
     state = continueEncounter(state);
     expect(state.run).toBeUndefined();

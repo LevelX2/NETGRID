@@ -68,7 +68,11 @@ it.each([1, 2])(
     const options = getLegalActions(f.state, "runner").filter(
       (a) => a.type === "break_subroutine",
     );
-    expect(options.map((a) => a.subroutineIndexes)).toEqual([[0], [0, 1], [1]]);
+    expect(options.map((a) => a.subroutineIndexes).sort()).toEqual([
+      [0],
+      [0, 1],
+      [1],
+    ]);
     expect(options.every((a) => a.costs[0]?.credits === 1)).toBe(true);
     const action =
       count === 1

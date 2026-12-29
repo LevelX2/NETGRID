@@ -434,30 +434,37 @@ export function createLifecycleRuntime(
     );
   }
 
+  function returnRunnerInstalledProgramsToGrip(
+    state: GameState,
+    cardIds: readonly CardInstanceId[],
+  ) {
+    const returnedDefinitionIds: CardDefinitionId[] = [];
+    const trashedDefinitionIds: CardDefinitionId[] = [];
+    for (const cardId of cardIds) {
+      if (!state.runner.rig.programs.includes(cardId)) continue;
+      const definition = deps.definitionFor(state, cardId);
+      if (definition.type !== "program") continue;
+      // Daemon guests leave before their host. This is a rule consequence,
+      // independent of which side initiated the return.
+      for (const guest of deps.hostedCardsOn(state, cardId))
+        trashRunnerInstalledProgram(state, guest, "system", trashedDefinitionIds);
+      returnRunnerInstalledCardToGrip(state, cardId);
+      returnedDefinitionIds.push(definition.id);
+    }
+    return { returnedDefinitionIds, trashedDefinitionIds };
+  }
+
   function returnRunnerInstalledProgramsToGripForAccess(
     state: GameState,
     cardIds: readonly CardInstanceId[],
   ): { publicPayload: Record<string, string | number | boolean> } {
-    let daemonHostedTrashCount = 0;
-    const returnedDefinitionIds: number[] = [];
-    for (const cardId of cardIds) {
-      if (!state.runner.rig.programs.includes(cardId)) continue;
-      if (deps.definitionFor(state, cardId).type !== "program") continue;
-      const hostedIds = deps.hostedCardsOn(state, cardId);
-      for (const hostedId of hostedIds) {
-        if (!state.runner.rig.programs.includes(hostedId)) continue;
-        const before = state.runner.rig.programs.length;
-        trashRunnerInstalledCardToHeap(state, hostedId);
-        daemonHostedTrashCount += before - state.runner.rig.programs.length;
-      }
-      returnedDefinitionIds.push(deps.definitionFor(state, cardId).id);
-      returnRunnerInstalledCardToGrip(state, cardId);
-    }
+    const { returnedDefinitionIds, trashedDefinitionIds } =
+      returnRunnerInstalledProgramsToGrip(state, cardIds);
     return {
       publicPayload: {
         returnedProgramCount: returnedDefinitionIds.length,
         returnedProgramDefinitionIds: returnedDefinitionIds.join(","),
-        daemonHostedTrashCount,
+        daemonHostedTrashCount: trashedDefinitionIds.length,
         runnerGripAfter: state.runner.grip.length,
       },
     };
@@ -1410,6 +1417,7 @@ export function createLifecycleRuntime(
     trashRunnerInstalledCardsToHeapBatch,
     returnRunnerInstalledCardToGrip,
     removeRunnerInstalledCardFromGame,
+    returnRunnerInstalledProgramsToGrip,
     returnRunnerInstalledProgramsToGripForAccess,
     trashCorpInstalledCardToArchives,
     cleanupCorpRootAgendaOrNodeCapacityAfterLeavePlay,

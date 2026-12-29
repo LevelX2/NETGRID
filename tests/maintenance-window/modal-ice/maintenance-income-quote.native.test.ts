@@ -75,10 +75,10 @@ it("keeps the ordinary budget when there is no scored income source", () => {
   f.state.corp.credits = 3;
   const state = openModes(f.state),
     quote = quotedTrace(state);
-  expect(quote.regularCreditBidLimit).toBe(3);
+  expect(quote.regularCreditBidLimit).toBe(f.state.corp.credits);
   expect(quote.guaranteedSuccessBid).toBeUndefined();
   const after = choose(state, "maintenance");
-  expect(after.corp.credits).toBe(3);
+  expect(after.corp.credits).toBe(f.state.corp.credits);
   replayMatches(state, after);
 });
 
@@ -87,7 +87,7 @@ it("does not earn overload income when the ordinary mode preserves the source", 
   f.state.corp.credits = 3;
   const state = openModes(f.state),
     after = choose(state, "normal");
-  expect(after.corp.credits).toBe(3);
+  expect(after.corp.credits).toBe(f.state.corp.credits);
   expect(after.pendingMaintenanceEntryCreditRewards).toBeUndefined();
   expect(after.cardInstances[f.source]!.maintenance).not.toBe(true);
   replayMatches(state, after);
@@ -103,7 +103,7 @@ it("does not count the same scored reward again later in the same side turn", ()
   f.state.corp.credits = 3;
   const before = structuredClone(f.state);
   let state = choose(openModes(f.state), "maintenance");
-  expect(state.corp.credits).toBe(5);
+  expect(state.corp.credits).toBe(before.corp.credits + 2);
   state = choose(state, "pay");
   // Follow the real movement windows to the inner, already rezzed Argus.
   for (
@@ -127,11 +127,11 @@ it("does not count the same scored reward again later in the same side turn", ()
   expect(state.pendingChoice?.source).toBe("printed_subroutine.mode");
   const quote = quotedTrace(state);
   expect(quote).toMatchObject({
-    regularCreditBalance: 5,
-    regularCreditBidLimit: 5,
+    regularCreditBalance: before.corp.credits + 2,
+    regularCreditBidLimit: before.corp.credits + 2,
   });
   state = choose(state, "maintenance");
-  expect(state.corp.credits).toBe(5);
+  expect(state.corp.credits).toBe(before.corp.credits + 2);
   replayMatches(before, state);
 });
 

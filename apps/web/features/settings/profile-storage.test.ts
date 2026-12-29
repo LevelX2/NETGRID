@@ -76,13 +76,20 @@ describe("profile preferences", () => {
     );
     expect(profileGroup(AUDIO_STORAGE_KEY)).toBe("audio");
     expect(profileGroup(BACKGROUND_MUTE_STORAGE_KEY)).toBeUndefined();
-    expect(store.getSnapshot().value).toEqual(initial);
+    expect(store.getSnapshot().value).toMatchObject(initial);
     expect(save).not.toHaveBeenCalled();
     store.update((v) => ({ ...v, enabled: true }));
     store.update((v) => ({ ...v, volume: 0.19 }));
     await vi.waitFor(() => expect(store.getSnapshot().loaded).toBe(true));
     expect(save).toHaveBeenCalledTimes(1);
-    expect(store.getSnapshot().value).toEqual({
+    expect(store.getSnapshot().value).toMatchObject({
+      ...initial,
+      enabled: true,
+      volume: 0.19,
+    });
+    const [group, raw] = save.mock.calls[0]!;
+    expect(group).toBe("audio");
+    expect(JSON.parse(raw)).toMatchObject({
       ...initial,
       enabled: true,
       volume: 0.19,
@@ -167,7 +174,9 @@ describe("profile preferences", () => {
       const raw = JSON.stringify({ ...sizes, ...invalid });
       expect(isProfileOptions({ sizes: raw })).toBe(false);
       const normalized = parseScaleSettings(raw);
-      expect(isProfileOptions({ sizes: JSON.stringify(normalized) })).toBe(true,);
+      expect(isProfileOptions({ sizes: JSON.stringify(normalized) })).toBe(
+        true,
+      );
     }
   });
   it("serializes edits during a pending save and isolates a different profile", async () => {
@@ -189,9 +198,19 @@ describe("profile preferences", () => {
     first.update((v) => ({ ...v, fortColumns: false }));
     expect(first.getSnapshot().loaded).toBe(false);
     expect(save).toHaveBeenCalledTimes(1);
+    const secondSave = vi.fn(async (_group: string, _raw: string) => {});
     const second = createProfilePreference(
       config,
-      { values: {}, save },
+      {
+        values: {
+          gameplay: JSON.stringify({
+            ...DEFAULT_GAMEPLAY_PREFERENCES,
+            handInfo: true,
+            fortColumns: true,
+          }),
+        },
+        save: secondSave,
+      },
       "gameplay",
     );
     finish();
@@ -205,6 +224,13 @@ describe("profile preferences", () => {
       fortColumns: true,
     });
     expect(save).toHaveBeenCalledTimes(2);
+    expect(secondSave).not.toHaveBeenCalled();
+    const [group, raw] = save.mock.lastCall!;
+    expect(group).toBe("gameplay");
+    expect(JSON.parse(raw)).toMatchObject({
+      handInfo: false,
+      fortColumns: false,
+    });
   });
   it("blocks automatic actions and writes before profile load", () => {
     const pending = createProfilePreference(config, null, "gameplay");
@@ -242,9 +268,11 @@ describe("profile preferences", () => {
       fortColumns: false,
     });
     expect(save).toHaveBeenCalledTimes(2);
-    expect(save).toHaveBeenLastCalledWith(
-      "gameplay",
-      JSON.stringify(store.getSnapshot().value),
-    );
+    const [group, raw] = save.mock.lastCall!;
+    expect(group).toBe("gameplay");
+    expect(JSON.parse(raw)).toMatchObject({
+      handInfo: true,
+      fortColumns: false,
+    });
   });
 });

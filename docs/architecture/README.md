@@ -1,6 +1,6 @@
 # Architektur-Dokumentation
 
-Stand 27.12.2026
+Stand 29.12.2026
 
 `docs/architecture/` enthält releaseübergreifendes Architekturwissen, das den aktuellen Systemzustand, Zielzustand, Schichtgrenzen oder verbindliche technische Verträge beschreibt.
 
@@ -16,6 +16,14 @@ laufende Aktion unterbricht.
 Die [fünf technischen Leitfäden](../README.md#technische-leitfäden) erklären
 Sprachwahl, Deckbau, beide importierten Erweiterungen, Wartungsfenster und
 die Verwaltung der Kartenbilder.
+
+## Better Tests
+
+[Better Tests](better-tests.md) führt die laufende Prüfung und Überarbeitung
+des Testbestands: fachliche Aussage, Stabilität bei erlaubtem Wachstum,
+Laufzeit, Dot-Abnahme und Nachpflege neuer Tests. Gemeinsame Anforderungen
+stehen im [Testvertrag](test-tiers-and-package-boundaries-2026-07-10.md),
+die Ausführung im [Test-Runbook](../runbooks/testing.md).
 
 ## Spielchronik
 
@@ -56,7 +64,13 @@ Zu den aktuellen Fachbereichen gehören unter anderem:
 - `central-card-specification-and-registry-target-state-2026-08-09.md`: führende CardSpec- und Registry-Architektur für die kanonische kartenspezifische Autorenquelle;
 - `card-rules/`: Kartenregel-, Timing- und Semantikverträge;
 - `card-images/`: Kartenbild- und Anzeigegrenzen;
-- `deck-library/`: lokale Deckbibliothek und Storage-Verträge;
+- [Deckbibliothek](deck-library/README.md) für persönliche und vorgegebene
+  Decks, Deck-Editor, Validierung und Deckanalyse.
+- [Deckmodi](deck-modes/README.md) für die Herkunft der Spieldecks.
+  [Constructed](deck-modes/constructed/constructed.md) verwendet fertige Listen,
+  [Sealed](deck-modes/sealed/sealed.md) einen persönlich zugelosten Kartenpool.
+- [Live-Match](live-match/README.md) für den Ablauf der Partie, Uhren,
+  Verbindungen und die gemeinsame Speicherung.
 - `localization/`: Locale-, Übersetzungs- und Präsentationsverträge der
   normalen Spieleroberfläche;
 - `maintenance/action-persistence-contract.md`: aktueller SQLite-Aktionsload,
@@ -81,8 +95,13 @@ Nicht dauerhaft in `docs/architecture/` gehören:
 - einzelne historische Karten-/Match-Fixprozesse;
 - Zwischenstände, die durch einen aktuelleren Vertrag vollständig ersetzt sind.
 
-Nach Abschluss und Referenzprüfung werden solche Dateien gelöscht statt archiviert. Git-Historie hält den früheren Stand.
+Nach Übernahme der Erkenntnisse entbehrliche Dateien benennen. Vor dem
+Entfernen Verweise und technische Abhängigkeiten prüfen und die ausdrückliche
+Löschfreigabe für den konkreten Umfang beachten. Git hält frühere Fassungen.
 
 Konkrete Releasefreigaben gehören nur dann hierher, wenn sie zugleich einen dauerhaft gültigen Architekturvertrag darstellen; sonst liegen aktuelle Gate-/Releaseartefakte unter `docs/releases/` oder `docs/reviews/`.
 
-Retention: `docs/decisions/docs-retention-current-state-policy-2026-07-08.md`.
+Die [Dokumentationsstruktur](../decisions/documentation-structure.md)
+beschreibt die Wahl des Fachbereichs und des Projektordners.
+Für die Pflege bis zum Abschluss gilt die
+[Aufbewahrungsrichtlinie](../decisions/documentation-retention.md).

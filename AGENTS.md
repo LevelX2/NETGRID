@@ -45,25 +45,37 @@ Bei Konflikten führen aktuelle Verträge, Code und ausführbare Gates.
   Nach separater Produktion `corepack pnpm assets:activate` verwenden.
   Keine manuellen Bildmanifest-Importe ergänzen.
 
-### Abschluss größerer Bereiche
+### Projektdokumentation und Wissenspflege
 
-Wenn ein Modul, ein Bereich oder eine größere Funktion einen nutzbaren
-Abschluss erreicht, die [führende Beschreibung](docs/decisions/docs-retention-current-state-policy-2026-07-08.md#fachliche-abschlussdokumentation)
-erstellen oder aktualisieren. Das gilt auch für einen vorläufigen Abschluss.
-Die Seite darf auf Englisch verfasst sein. Sie erklärt Zweck, Leitgedanken,
-Funktionsweise, Grenzen und das Wissen, das für Betrieb und Weiterentwicklung
-wichtig bleibt. Sie muss ohne Kenntnis der Entstehungsgeschichte verständlich
-sein. Prüfberichte und Zwischenstände nur verlinken, wenn sie weiterhin
-eine konkrete Aufgabe erfüllen.
+Für NETGRID gelten die Richtlinien zur [Dokumentationsstruktur](docs/decisions/documentation-structure.md)
+und zur [Aufbewahrung und Bereinigung](docs/decisions/documentation-retention.md).
 
-### Wiki und technische Dokumentation
-
-Allgemeine Erklärungen für Spielende und Betreiber, etwa die
-[Grundprinzipien der KI](docs/wiki/How-the-AI-makes-decisions.md), in der
-englischen Wiki-Quelle unter `docs/wiki/` pflegen. Technische Verträge,
-Prüfvorgaben und lokale Betriebsabläufe bleiben in Architektur und Runbooks.
-Zwischen beiden Bereichen verlinken, statt Erklärungen doppelt zu pflegen.
-Die Veröffentlichung im GitHub-Wiki benötigt einen ausdrücklichen Auftrag.
+- Für jedes Vorhaben mit eigenem Schwerpunkt von Anfang an genau ein
+  [führendes Projektdokument](docs/decisions/documentation-retention.md#ein-führendes-dokument-je-projekt)
+  festlegen. Eine passende Seite weiterführen und bei jeder Fortsetzung
+  zuerst lesen. Bereichsübersicht und Projektstatus aktuell halten.
+- Projekte nach ihrem fachlichen Zweck einordnen. Mehrere unmittelbar
+  zusammengehörende Unterlagen in einem Projektordner bündeln. Dauerhafte
+  Dokumente unabhängig von Bearbeitungsphasen und Paketnummern benennen.
+- Gemeinsame Fachverträge im zuständigen Bereich und wiederholbare Prüf-
+  und Betriebsabläufe in Runbooks pflegen. Verlinken und Widersprüche an
+  der zuständigen Quelle klären.
+- Ziele, Vorgaben, Entscheidungen, Pläne und offene Fragen aktuell halten.
+  Nach jeder Etappe belastbare Erkenntnisse, Prüfergebnisse und geprüfte
+  Dot-Rückgaben in die zuständige Dokumentation übernehmen.
+- Bei einem nutzbaren oder vorläufigen Abschluss eines Projekts, Moduls
+  oder größeren Bereichs die führende Seite zur [fachlichen Beschreibung](docs/decisions/documentation-retention.md#fachliche-abschlussdokumentation)
+  fortschreiben. Zweck, Funktionsweise, Grenzen und Hinweise für Betrieb
+  und Weiterentwicklung ohne Kenntnis der Vorgeschichte erklären.
+- Zum Abschluss den Bestand prüfen und entbehrliche Unterlagen benennen.
+  Zusatzdokumente nur mit fortbestehendem Zweck behalten. Vor Verschiebungen
+  und Löschungen Verweise und technische Abhängigkeiten prüfen. Löschungen
+  erfordern die ausdrückliche Freigabe für den konkreten Umfang. Git hält
+  die Historie versionierter Dateien.
+- Allgemeine Erklärungen für Spielende und Betreiber in der englischen
+  Wiki-Quelle unter `docs/wiki/` pflegen und mit der technischen Dokumentation
+  verknüpfen. Die Veröffentlichung im GitHub-Wiki benötigt einen ausdrücklichen
+  Auftrag.
 
 ### NETGRID-Releases
 

@@ -13,60 +13,65 @@ import {
 import type { PlayerView } from "../../../packages/shared/src/index";
 import { choose, encounter, openModes } from "./fixture";
 
+const normalOption = (view: PlayerView) =>
+  view.pendingChoice!.options.find((o) => o.id === "normal")!;
+const maintenanceOption = (view: PlayerView) =>
+  view.pendingChoice!.options.find((o) => o.id === "maintenance")!;
+
 const mutations: [string, (view: PlayerView) => void][] = [
   [
     "missing quote",
     (view) => {
-      delete view.pendingChoice!.options[0]!.subroutineModeQuote;
+      delete normalOption(view).subroutineModeQuote;
     },
   ],
   [
     "wrong version",
     (view) => {
-      view.pendingChoice!.options[0]!.subroutineModeQuote!.stateVersion++;
+      normalOption(view).subroutineModeQuote!.stateVersion++;
     },
   ],
   [
     "wrong run",
     (view) => {
-      view.pendingChoice!.options[0]!.subroutineModeQuote!.runId++;
+      normalOption(view).subroutineModeQuote!.runId++;
     },
   ],
   [
     "wrong source",
     (view) => {
-      view.pendingChoice!.options[0]!.subroutineModeQuote!.sourceCardInstanceId =
-        "foreign";
+      normalOption(view).subroutineModeQuote!.sourceCardInstanceId = "foreign";
     },
   ],
   [
     "wrong option",
     (view) => {
-      view.pendingChoice!.options[0]!.subroutineModeQuote!.optionId = "foreign";
+      normalOption(view).subroutineModeQuote!.optionId = "foreign";
     },
   ],
   [
     "changed fee",
     (view) => {
-      view.pendingChoice!.options[0]!.subroutineModeQuote!.subroutine.amount = 99;
+      normalOption(view).subroutineModeQuote!.subroutine.amount = 99;
     },
   ],
   [
     "removed cost",
     (view) => {
-      view.pendingChoice!.options[1]!.subroutineModeQuote!.costs = [];
+      maintenanceOption(view).subroutineModeQuote!.costs = [];
     },
   ],
   [
     "missing outcome quote",
     (view) => {
-      delete view.pendingChoice!.options[0]!.subroutineModeQuote!.outcomeQuote;
+      delete normalOption(view).subroutineModeQuote!.outcomeQuote;
     },
   ],
   [
     "changed shutdown outcome",
     (view) => {
-      view.pendingChoice!.options[0]!.subroutineModeQuote!.outcomeQuote!.sourceMaintenance = true;
+      normalOption(view).subroutineModeQuote!.outcomeQuote!.sourceMaintenance =
+        true;
     },
   ],
   [
@@ -75,15 +80,13 @@ const mutations: [string, (view: PlayerView) => void][] = [
       const source = view.servers
         .flatMap((server) => server.ice)
         .find((ice) => ice.definitionId === 659)!;
-      view.pendingChoice!.options[0]!.subroutineModeQuote!.outcomeQuote!.followingIce.push(
-        {
-          instanceId: source.instanceId,
-          definitionId: source.definitionId!,
-          strength: source.strength!,
-          subtypes: source.subtypes!,
-          effectiveRunQuote: source.effectiveRunQuote!,
-        },
-      );
+      normalOption(view).subroutineModeQuote!.outcomeQuote!.followingIce.push({
+        instanceId: source.instanceId,
+        definitionId: source.definitionId!,
+        strength: source.strength!,
+        subtypes: source.subtypes!,
+        effectiveRunQuote: source.effectiveRunQuote!,
+      });
     },
   ],
 ];
@@ -151,10 +154,18 @@ it.each(["de", "en"] as const)(
       locale === "de" ? "Run" : "run",
     );
     expect(
-      choiceOptionPresentationLabel(payment, payment.options[0]!, locale),
+      choiceOptionPresentationLabel(
+        payment,
+        payment.options.find((o) => o.value === true)!,
+        locale,
+      ),
     ).toContain("4");
     expect(
-      choiceOptionPresentationLabel(payment, payment.options[1]!, locale),
+      choiceOptionPresentationLabel(
+        payment,
+        payment.options.find((o) => o.value === false)!,
+        locale,
+      ),
     ).toBe(locale === "de" ? "Run beenden" : "End the run");
   },
 );

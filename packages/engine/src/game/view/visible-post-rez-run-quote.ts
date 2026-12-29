@@ -80,6 +80,50 @@ export function visibleCorpIcePostRezRunQuote(
   return projectCorpIcePostRezRunQuote(state, iceId, visibleIce, action);
 }
 
+/** Only public, funded alternatives. No legal actions or Corp choices are exposed. */
+export function visibleRunnerSubtypeRezQuotes(
+  state: GameState,
+  iceId: CardInstanceId,
+  visibleIce: VisibleCard,
+  cost: VisibleCorpRezCostQuote | undefined,
+): VisibleCard["runnerSubtypeRezQuotes"] {
+  if (
+    state.run ||
+    !visibleIce.known ||
+    visibleIce.rezzed !== false ||
+    !cost?.complete ||
+    cost.context !== "installed" ||
+    cost.costKind !== "variable" ||
+    cost.variableParameter.kind !== "alternate_subtype" ||
+    cost.mandatoryAdditionalCosts.agendaPoints !== 0 ||
+    cost.cardId !== iceId ||
+    cost.expiresAtStateVersion !== state.stateVersion
+  )
+    return undefined;
+  const branch = (creditCost: number, selectedSubtypes: string[]) =>
+    creditCost <= state.corp.credits
+      ? projectCorpIcePostRezRunQuote(
+          state,
+          iceId,
+          visibleIce,
+          undefined,
+          "installed_subtype",
+          undefined,
+          {
+            creditCost,
+            choice: { kind: "alternate_subtype", selectedSubtypes },
+          },
+        )
+      : undefined;
+  const v = cost.variableParameter;
+  const base = branch(v.baseSubtypesFinalCredits, v.baseSubtypes);
+  const alternate = branch(
+    v.alternateSubtypesFinalCredits,
+    v.alternateSubtypes,
+  );
+  return { ...(base ? { base } : {}), ...(alternate ? { alternate } : {}) };
+}
+
 /** Side-safe facts for exactly the cheapest paid stopping branch. The
  * credit top-up is a conditional projection, never a playable action. */
 export function visibleInstalledFirstPaidStopRunQuote(
@@ -155,6 +199,7 @@ export function projectCorpIcePostRezRunState(
     | "installed"
     | "post_install_minimum"
     | "post_install_source_branch"
+    | "installed_subtype"
     | "installed_first_paid_stop" = "installed",
   freeRez?: {
     counterType: "term" | "kludge";
@@ -218,6 +263,7 @@ export function projectCorpIcePostRezRunState(
   const branchChoice = sourceBranch?.choice;
   const exactSourceBranch =
     (projectionContext === "post_install_source_branch" ||
+      projectionContext === "installed_subtype" ||
       projectionContext === "installed_first_paid_stop") &&
     action === undefined &&
     freeRez === undefined &&

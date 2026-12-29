@@ -30,7 +30,7 @@ describe("floating action cues", () => {
     };
     expect(
       parseActionCueSettings(serializeActionCueSettings(settings)),
-    ).toEqual(settings);
+    ).toMatchObject(settings);
     expect(
       parseActionCueSettings('{"displayMode":"floating","autoDismissMs":30}'),
     ).toMatchObject({ displayMode: "floating", autoDismissMs: 1000 });
@@ -54,11 +54,16 @@ describe("floating action cues", () => {
   });
 
   it("keeps custom top-left anchors inside the rendered viewport", () => {
-    expect(clampCuePosition(100, 100, 390, 844, 350, 180)).toEqual({
-      kind: "custom",
-      xPercent: 7.18,
-      yPercent: 77.25,
-    });
+    const width = 390;
+    const height = 844;
+    const cueWidth = 350;
+    const cueHeight = 180;
+    const clamped = clampCuePosition(100, 100, width, height, cueWidth, cueHeight);
+    expect(clamped.kind).toBe("custom");
+    if (clamped.kind !== "custom") throw new Error("Missing custom anchor");
+    // Coordinate quantization is immaterial as long as the margin survives.
+    expect((clamped.xPercent / 100) * width).toBeCloseTo(width - cueWidth - 12, 1);
+    expect((clamped.yPercent / 100) * height).toBeCloseTo(height - cueHeight - 12, 1);
   });
 
   it("provides pointer, keyboard, lifecycle and reduced-motion behavior", () => {

@@ -11,8 +11,10 @@ import {
 
 describe("live audio mix", () => {
   it("accepts existing volume preferences and bounds each new slider independently", () => {
-    expect(readAudioMix(undefined)).toEqual(DEFAULT_AUDIO_MIX);
-    expect(readAudioMix({ warnings: -0.5, actions: 1.2, music: 0.4 })).toEqual({
+    expect(readAudioMix(undefined)).toMatchObject(DEFAULT_AUDIO_MIX);
+    expect(
+      readAudioMix({ warnings: -0.5, actions: 1.2, music: 0.4 }),
+    ).toMatchObject({
       warnings: 0,
       actions: 1,
       music: 0.4,
@@ -66,6 +68,11 @@ describe("live audio mix", () => {
     const warnings = audioOutput(context, "damage-net") as GainNode;
     const music = audioOutput(context, "match-start") as GainNode;
     const menu = audioOutput(context, "menu-music") as GainNode;
+    expect(new Set([actions, warnings, music, menu]).size).toBe(4);
+    for (const bus of [actions, warnings, music, menu])
+      expect(bus.connect).toHaveBeenCalledWith(context.destination);
+    const lastGain = (bus: GainNode) =>
+      vi.mocked(bus.gain.setTargetAtTime).mock.lastCall?.[0];
     const levels = {
       actions: 0.7,
       warnings: 0.25,
@@ -79,21 +86,15 @@ describe("live audio mix", () => {
       [music, 0.45],
       [menu, 0.2],
     ] as const)
-      expect(bus.gain.setTargetAtTime).toHaveBeenLastCalledWith(
-        value,
-        3,
-        0.008,
-      );
+      expect(lastGain(bus)).toBe(value);
     setAudioMix(levels, true, 0.5);
-    expect(menu.gain.setTargetAtTime).toHaveBeenLastCalledWith(0.1, 3, 0.008);
-    expect(warnings.gain.setTargetAtTime).toHaveBeenLastCalledWith(
-      0.125,
-      3,
-      0.008,
-    );
+    expect(lastGain(menu)).toBe(0.1);
+    expect(lastGain(warnings)).toBe(0.125);
+    expect(lastGain(actions)).toBe(0.35);
+    expect(lastGain(music)).toBe(0.225);
     setAudioMix(levels, false);
     for (const bus of [actions, warnings, music, menu])
-      expect(bus.gain.setTargetAtTime).toHaveBeenLastCalledWith(0, 3, 0.008);
+      expect(lastGain(bus)).toBe(0);
     setAudioMix(DEFAULT_AUDIO_MIX, true);
   });
 

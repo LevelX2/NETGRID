@@ -196,7 +196,7 @@ export type InstallCardHost = {
       definition: CardDefinition,
       legalAction: LegalAction,
     ) => CostQuote | undefined;
-    spendClick: (side: Side) => void;
+    spendInstallClick: (action: LegalAction) => void;
     spendRunnerInstallCredits: (
       amount: number,
       cardType: CardDefinition["type"],
@@ -215,6 +215,7 @@ export type InstallCardHost = {
     closeRunnerCostPenaltySupportWindowForPayment: (
       legalAction: LegalAction,
       amount: number,
+      cardId: CardInstanceId,
     ) => void;
     spendCredits: (side: Side, amount: number) => void;
     rezCostForCard: (cardId: CardInstanceId, destination?: ServerId) => number;
@@ -395,9 +396,10 @@ export function installCard(
     host.payment.closeRunnerCostPenaltySupportWindowForPayment(
       legalAction,
       installCost,
+      cardId,
     );
   }
-  if (!noAdditionalAction) host.payment.spendClick(legalAction.side);
+  if (!noAdditionalAction) host.payment.spendInstallClick(legalAction);
   if (legalAction.side === "runner") {
     installRunnerCard(
       host,

@@ -652,6 +652,14 @@ export function formatSemanticChronicleEvent(
   } else if (
     actionType === "install_card" &&
     actor === "runner" &&
+    payload.runnerCostPenaltySupportWindowOpened === true
+  ) {
+    titleKey = payload.hiddenRunnerResourceInstall === true
+      ? "event.hiddenInstallPaymentPending"
+      : "event.installPaymentPending";
+  } else if (
+    actionType === "install_card" &&
+    actor === "runner" &&
     payload.hostDefinitionId !== undefined
   ) {
     const host = publicCardTitle(

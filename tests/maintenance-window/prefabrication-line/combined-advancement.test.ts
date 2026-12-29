@@ -61,10 +61,10 @@ it("composes both accelerators and the operation without inventing basic advance
   state = choose(state, "pay");
   expect(state.cardInstances[f.target]!.advancementCounters).toBe(2);
   expect(state.corpDevelopment.basicAdvanceCount).toBe(1);
-  expect(state.corp.credits).toBe(9);
+  expect(state.corp.credits).toBe(before.corp.credits - 1);
   state = advance(state, f.target);
   expect(state.pendingChoice).toBeUndefined();
-  expect(state.corp.credits).toBe(9);
+  expect(state.corp.credits).toBe(before.corp.credits - 1);
   expect(state.corpDevelopment.basicAdvanceCount).toBe(2);
   state = apply(
     state,
@@ -86,7 +86,7 @@ it("composes both accelerators and the operation without inventing basic advance
   expect(state.pendingChoice).toBeUndefined();
   expect(state.corpDevelopment.basicAdvanceCount).toBe(2);
   expect(state.normalRootAdvanceThisTurn!.serverIds).toEqual(["r1"]);
-  expect(state.corp.credits).toBe(6);
+  expect(state.corp.credits).toBe(before.corp.credits - 4);
   expect(
     offered(
       state,

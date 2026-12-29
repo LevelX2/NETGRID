@@ -43,16 +43,39 @@ it.each([1, 2])(
       "resolve_choice",
     ]);
     const publicResult = events.at(-1)!.publicPayload;
+    const scopeFor = (id: string) => {
+      const fort = before.corp.servers.find((s) => s.root.includes(id))!;
+      return {
+        kind: "installed_corp_card",
+        serverId: fort.id,
+        area: "root",
+        positionKey: `root:${fort.root.indexOf(id)}`,
+      };
+    };
     expect(publicResult).toMatchObject({
       sourceDefinitionId: CARD,
       addedAdvancementCounters: 3,
       targetCount: 2,
       hiddenTargetCount: 2,
       resolvedEffects: [
-        { kind: "counter_change", sourceDefinitionId: CARD, counterMutation: { counterType: "advancement", amount: firstAmount,
-          scope: { kind: "installed_corp_card", serverId: "r1", area: "root", positionKey: "root:0" } } },
-        { kind: "counter_change", sourceDefinitionId: CARD, counterMutation: { counterType: "advancement", amount: 3-firstAmount,
-          scope: { kind: "installed_corp_card", serverId: "r2", area: "root", positionKey: "root:0" } } },
+        {
+          kind: "counter_change",
+          sourceDefinitionId: CARD,
+          counterMutation: {
+            counterType: "advancement",
+            amount: firstAmount,
+            scope: scopeFor(f.first),
+          },
+        },
+        {
+          kind: "counter_change",
+          sourceDefinitionId: CARD,
+          counterMutation: {
+            counterType: "advancement",
+            amount: 3 - firstAmount,
+            scope: scopeFor(f.second),
+          },
+        },
       ],
     });
     for (const side of ["corp", "runner"] as const) {

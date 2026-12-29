@@ -113,14 +113,14 @@ export function installHeadmasterNativeRegressions() {
     const pending = toRunnerTurn(f.state);
     const d = decide(pending, "native-upkeep");
     const selectedIds = d.selected?.selectedOptionIds;
-    expect(
-      Array.isArray(selectedIds) &&
-        f.connectionIds.some((id) => selectedIds[0] === `trash:${id}`),
-    ).toBe(true);
+    const paymentId = f.connectionIds.find(
+      (id) => Array.isArray(selectedIds) && selectedIds[0] === `trash:${id}`,
+    );
+    expect(paymentId).toBeDefined();
     const after = d.next();
     expect(after.runner.tags).toBe(0);
     expect(
-      after.runner.rig.resources.filter((id) => f.connectionIds.includes(id)),
-    ).toHaveLength(1);
+      after.runner.rig.resources.filter((id) => f.connectionIds.includes(id)).sort(),
+    ).toEqual(f.connectionIds.filter((id) => id !== paymentId).sort());
   });
 }

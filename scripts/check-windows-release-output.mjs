@@ -329,7 +329,12 @@ function runSelfTest() {
     const forbidden = path.join(root, "app", "data", "runtime", "test.sqlite");
     mkdirSync(path.dirname(forbidden), { recursive: true });
     writeFileSync(forbidden, "sqlite", "utf8");
-    if (auditArtifact(root, policy, images, selection).length === 0)
+    const forbiddenFindings = auditArtifact(root, policy, images, selection);
+    if (
+      !forbiddenFindings.includes(
+        `${slash(path.relative(root, forbidden))}: verletzt Artefaktverbot **/*.sqlite`,
+      )
+    )
       throw new Error("release_output_selftest_negative_failed");
     rmSync(path.join(root, "app", "data", "runtime"), {
       recursive: true,
@@ -349,8 +354,8 @@ function runSelfTest() {
     writeFileSync(developmentArtifact, "development documentation", "utf8");
     const developmentFindings = auditArtifact(root, policy, images, selection);
     if (
-      !developmentFindings.some((finding) =>
-        finding.includes("verletzt Artefaktverbot"),
+      !developmentFindings.includes(
+        `${slash(path.relative(root, developmentArtifact))}: verletzt Artefaktverbot app/**/node_modules/**/docs/**`,
       )
     )
       throw new Error("release_output_selftest_development_artifact_failed");

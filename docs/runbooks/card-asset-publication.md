@@ -124,8 +124,7 @@ Aus den fünf frisch geladenen Archiven wurden in leeren, getrennten
 Speichern 2.930 Spielbilder und 983 Produktionsquellen mit insgesamt
 4.354.759.683 Byte rekonstruiert und offline fehlerfrei geprüft.
 Die 20 neuen Motive und 60 Sprachfassungen stimmen zusätzlich mit
-dem Freigabenachweis überein. Der lokale Prüfbericht liegt unter
-`output/bildreview-20261227/v2/OneDrive-Pruefnachweis.json`.
+dem Freigabenachweis überein.
 
 ### Erstveröffentlichung vom 25.12.2026
 
@@ -282,8 +281,8 @@ Der Befehl wartet pro Statusprüfung bis zu 30 Minuten auf alle Dateien.
 Er rekonstruiert aus dem synchronisierten Ordner in leere lokale Speicher,
 prüft offline und bestätigt die Synchronisierung erneut. Der lokale
 JSON-Nachweis unter `output/asset-backup/` enthält Plan- und Listenhash,
-Tags, Indexhashes, Bindungszahlen und Zeitpunkt. Mit der Freigabe getrennt
-vom privaten Cloudordner erhalten. `copiedBytes` zählt neu abgelegte
+Tags, Indexhashes, Bindungszahlen und Zeitpunkt. Er dient der Prüfung
+des laufenden Auftrags. `copiedBytes` zählt neu abgelegte
 Dateien einschließlich der Liste. Die Probe erzwingt keinen neuen
 Cloud-Download. Für den [unabhängigen Cloudbezug](netgrid-asset-migration.md#bildsicherung-im-privaten-onedrive)
 bleibt die ausdrückliche Freigabe der Änderung des Cachezustands nötig.
@@ -621,6 +620,21 @@ private Sicherung samt Rücksicherung. Erst danach kann eine neue
 Softwarebasis zur jeweiligen späteren Auslieferung freigegeben werden.
 Die Veröffentlichung ändert weder aktive Auswahl noch Web-Bildroute, CI,
 Installer oder Linux-/VPS-Auslieferung.
+
+### Abschluss einer Bildrunde
+
+Vor der Bereinigung die geprüften Ergebnisse oben beim jeweiligen
+Paketstand festhalten. Für eine erneute Rücksicherung die SHA-256-Werte
+des Plans und der Sicherungsliste sowie abweichende Ordnernamen unabhängig
+von OneDrive dokumentieren. `assets:backup --verify-only` liest den Plan
+und die Liste aus der Sicherung. Es benötigt keine alten Prüfprotokolle.
+
+Den Stand in [Picasso](../architecture/card-images/projekt-picasso.md#was-nach-einer-runde-bleibt)
+aktualisieren. Nach erfolgreicher Abnahme und mit ausdrücklicher
+Löschfreigabe die entbehrlichen Arbeitskopien einschließlich der lokalen
+JSON-Berichte des Laufs bereinigen. Bei offenen Fehlern die für Diagnose
+und Wiederaufnahme benötigten Dateien behalten. Die Sicherung selbst,
+benötigte Archive und verwendete Paketstände bleiben erhalten.
 
 ## Synthetische Prüfung (ohne Live-Veröffentlichung)
 

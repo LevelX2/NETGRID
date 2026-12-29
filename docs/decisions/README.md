@@ -4,7 +4,8 @@
 
 ## Enthaltene Artefakte
 
-- `docs-structure-target-decision-2026-05-18.md`: Zielstruktur für `docs/` und Migrationsregeln.
+- [Dokumentationsstruktur](documentation-structure.md) regelt Zuständigkeiten, Projektordner und Dateinamen.
+- [Dokumentation pflegen und aufbewahren](documentation-retention.md) regelt die führende Projektseite, Übergaben, Abschluss und Bereinigung.
 - `onr-v1-card-attribute-conflict-decisions-2026-05-13.md`: entschiedene lokale O:NR-v1-Attributkonflikte.
 
 ## Regel

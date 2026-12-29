@@ -10,7 +10,11 @@ it("puts exactly three rebuild counters on the genuinely scored agenda", () => {
 it("pays one action and one source counter, installs a public Archives upgrade, and may decline rez", () => {
   const { state, agendaId } = scored();
   const cardId = archives(state);
-  const before = { clicks: state.corp.clicks, credits: state.corp.credits };
+  const before = {
+    clicks: state.corp.clicks,
+    credits: state.corp.credits,
+    rebuild: state.cardInstances[agendaId]!.counters?.rebuild ?? 0,
+  };
   const installed = apply(state, installation(state, agendaId, cardId));
   const corpChoice = getPlayerView(installed, "corp").pendingChoice!;
   expect(corpChoice).toMatchObject({
@@ -26,7 +30,9 @@ it("pays one action and one source counter, installs a public Archives upgrade, 
   expect(getPlayerView(installed, "runner").pendingChoice).toBeUndefined();
   expect(installed.corp.clicks).toBe(before.clicks - 1);
   expect(installed.corp.credits).toBe(before.credits);
-  expect(installed.cardInstances[agendaId]!.counters?.rebuild).toBe(2);
+  expect(installed.cardInstances[agendaId]!.counters?.rebuild).toBe(
+    before.rebuild - 1,
+  );
   expect(installed.corp.archives).not.toContain(cardId);
   expect(installed.cardInstances[cardId]!.zone).toEqual({
     side: "corp",

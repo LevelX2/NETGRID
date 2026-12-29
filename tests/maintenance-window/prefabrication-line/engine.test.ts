@@ -51,12 +51,16 @@ it.each([
       state = choose(JSON.parse(JSON.stringify(state)), "pay");
     }
     expect(state.pendingChoice).toBeUndefined();
-    expect(state.cardInstances[f.target]!.advancementCounters).toBe(1 + copies);
+    expect(state.cardInstances[f.target]!.advancementCounters).toBe(
+      before.cardInstances[f.target]!.advancementCounters + 1 + copies,
+    );
     expect(before.corp.credits - state.corp.credits).toBe(total);
     expect(state.corp.clicks).toBe(2);
     state = advance(state, f.target);
     expect(state.pendingChoice).toBeUndefined();
-    expect(state.cardInstances[f.target]!.advancementCounters).toBe(2 + copies);
+    expect(state.cardInstances[f.target]!.advancementCounters).toBe(
+      before.cardInstances[f.target]!.advancementCounters + 2 + copies,
+    );
     expect(state.corp.credits).toBe(0);
     const replay = replayEvents(
       before,

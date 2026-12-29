@@ -124,7 +124,9 @@ describe("Send Backup", () => {
     const after = apply(before, action);
     expect(after.corp.credits).toBe(0);
     expect(after.corp.clicks).toBe(before.corp.clicks - 1);
-    expect(after.corp.hq).toEqual(top);
+    expect([...after.corp.hq].sort()).toEqual(
+      [...before.corp.hq.filter((id) => id !== action.source), ...top].sort(),
+    );
     expect(after.corp.rd).toHaveLength(before.corp.rd.length - totalDraw);
     expect(validateGameState(after)).toEqual({ ok: true, errors: [] });
     const runner = getPlayerView(after, "runner");

@@ -201,6 +201,11 @@ export function removeFromAllZones(state: GameState, cardId: string): void {
   }
   if (state.run?.rezLockedIceId === cardId) delete state.run.rezLockedIceId;
   noteRunnerInstallationDeparture(state, cardId);
+  // A later installation of the same physical card has no return obligation.
+  if (state.temporaryProgramInstallReturns?.length)
+    state.temporaryProgramInstallReturns = state.temporaryProgramInstallReturns.filter(
+      (entry) => entry.cardId !== cardId,
+    );
   forgetTurnDerezTarget(state, cardId);
   if (
     state.temporaryRunnerConnectionReturns?.some(

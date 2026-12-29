@@ -196,6 +196,7 @@ type ChoiceContext =
       >,
       | "preEncounterInstallOriginActionId"
       | "programSwapOriginActionId"
+      | "installActionGrant"
       | "restrictedInstallGrant"
     >
   | (Omit<FortCleanup, "paidActivatedAbility"> & {
