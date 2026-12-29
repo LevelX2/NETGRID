@@ -7,6 +7,7 @@ Wiederholbare lokale Betriebs-, Diagnose-, Wartungs- und Arbeitsabläufe.
 - [Deck-Editor in Firefox prüfen](deck-editor-local-check.md) – persönliche Decks, Standarddecks und Sealed in Liste und Tisch.
 - [Maintenance-Control-Plane betreiben](maintenance-control-plane.md)
 - [Account-Alpha betreiben](account-alpha-operations.md)
+- [Internet-Beta, Spielerplätze und Spielunterbrechungen verwalten](closed-beta-player-access.md)
 - [Vorlagen für Impressum, Datenschutzerklärung und Nutzungsbedingungen](datenschutz-vorlage.md)
 - [Lokale NETGRID-Daten übertragen](netgrid-local-transfer.md)
 - [Chrysalid Matrix und Repeat Intrusion Patterns](imported-expansion-cards.md) – Kartenquellen, Regelanschlüsse und Bildzuordnung.

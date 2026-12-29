@@ -314,7 +314,8 @@ einer laufenden Partie hält erst bei einer wirksamen Pause an.
 | Ablauf | Der Wartungslauf prüft beim Start und stündlich, der Server zusätzlich bei Zugriff und vor Reservierung. Ab dem Ablaufzeitpunkt ist die Begegnung nicht mehr fortsetzbar. Es entsteht keine neue Wertung. Bestehende Resultate, Replays und persönliche Deckkopien bleiben erhalten. |
 
 Pro Konto gelten standardmäßig **fünf gemeinsame Speicherplätze** für
-Sealed und bewusst gespeicherte Constructed-Begegnungen. Eine Serie zählt
+Sealed und gespeicherte Constructed-Begegnungen. Dazu zählen auch
+[gespeicherte technische Unterbrechungen](../../live-match/spielerverwaltung.md#wenn-alle-fünf-speicherplätze-belegt-sind). Eine Serie zählt
 einmal je beteiligtem Konto. Ein reserviertes Sealed-Spiel braucht beim
 Speichern keinen zweiten Platz. Daneben gelten standardmäßig eine aktive
 Partie und höchstens eine gespeicherte Partie gegen den Computer. Die
