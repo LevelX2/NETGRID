@@ -100,11 +100,19 @@ test("folds keep complete origins together, normalize alternative weights, and l
     2 * G2_FIT_CONFIG.ridge.length * G2_FIT_CONFIG.influence.length,
   );
   for (const c of r.candidates) {
-    for (const a of [c.corpFamily, c.runnerFamily]) {
+    for (const [axis, a] of [
+      ["corpFamily", c.corpFamily],
+      ["runnerFamily", c.runnerFamily],
+    ] as const) {
       assert.equal(a.pooled.weight, 48);
-      assert.equal(
-        a.folds.reduce((n, f) => n + f.heldOrigins, 0),
-        48,
+      const expected = new Map<string, number>();
+      for (const origin of make()) {
+        const family = origin[axis];
+        expected.set(family, (expected.get(family) ?? 0) + 1);
+      }
+      assert.deepEqual(
+        a.folds.map((f) => [f.family, f.heldOrigins]).sort(),
+        [...expected.entries()].sort(),
       );
       assert.equal(a.pooled.directionAccuracy, 1);
       assert.equal(a.pooled.deterministicChanges, 0);

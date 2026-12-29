@@ -21,7 +21,12 @@ test('budget caps never expand; independent design is protected before rolling t
   assert.equal(full.status,'ready');
   if (full.status==='ready') {
     assert.equal(full.mainStarts,720);
-    assert.deepEqual(Object.values(full.evalStrata),[48,48,48,96]);
+    assert.deepEqual(full.evalStrata, {
+      "known-known": 48,
+      "new-known": 48,
+      "known-new": 48,
+      "new-new": 96,
+    });
   }
   const mainReduced=planG2Budget({...inputs,capWorkerSeconds:235000});
   assert.equal(mainReduced.status,'ready');
@@ -34,7 +39,12 @@ test('budget caps never expand; independent design is protected before rolling t
   if (bothReduced.status==='ready') {
     assert.equal(bothReduced.mainStarts,360);
     assert.equal(bothReduced.evalStarts,120);
-    assert.deepEqual(Object.values(bothReduced.evalStrata),[24,24,24,48]);
+    assert.deepEqual(bothReduced.evalStrata, {
+      "known-known": 24,
+      "new-known": 24,
+      "known-new": 24,
+      "new-new": 48,
+    });
     assert.equal(bothReduced.totalWorkerSeconds,159000);
   }
   assert.equal(planG2Budget({...inputs,capWorkerSeconds:158999}).status,'blocked');

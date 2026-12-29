@@ -630,7 +630,10 @@ test("job checks exact parties, backfills from read-only snapshots, blocks missi
       ),
       /performance_snapshot_mismatch/,
     );
-    assert.equal(opened.performanceInventory().length, 1);
+    assert.deepEqual(
+      opened.performanceInventory().map((row) => row.id),
+      [id],
+    );
   } finally {
     opened.close();
   }

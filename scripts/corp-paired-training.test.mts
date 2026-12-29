@@ -10,17 +10,15 @@ test("preregistered starts have independent seeds and held-out content", () => {
   assert.deepEqual(a, b);
   assert.equal(new Set(a.starts.map((s) => s.seed)).size, 248);
   assert.equal(new Set(a.starts.map((s) => s.simulationRngSeed)).size, 248);
-  assert.equal(
-    new Set(
-      a.starts.filter((s) => s.phase === "training").map((s) => s.corpGroup),
-    ).size,
-    8,
+  const training = new Set(
+    a.starts.filter((s) => s.phase === "training").map((s) => s.corpGroup),
   );
-  assert.equal(
-    new Set(
-      a.starts.filter((s) => s.phase === "heldout").map((s) => s.corpGroup),
-    ).size,
-    2,
+  const heldout = new Set(
+    a.starts.filter((s) => s.phase === "heldout").map((s) => s.corpGroup),
+  );
+  assert.deepEqual(
+    [training.size, heldout.size, new Set([...training, ...heldout]).size],
+    [8, 2, 10],
   );
   assert.equal(a.starts.filter((s) => s.phase === "heldout").length, 20);
   assert.equal(a.starts.filter((s) => s.phase === "known").length, 20);

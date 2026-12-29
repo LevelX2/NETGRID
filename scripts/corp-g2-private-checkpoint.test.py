@@ -44,7 +44,11 @@ class CheckpointTests(unittest.TestCase):
         self.assertEqual(p.returncode, 0, p.stderr)
         self.assertEqual(json.loads(p.stdout)["ledger"], 1)
         with zipfile.ZipFile(self.out) as f:
-            self.assertEqual(f.read("played/example-b-1.json.gz"), b"sample")
+            proof_name = "played/example-b-1.json.gz"
+            self.assertEqual(
+                (f.read(proof_name), (self.fresh / proof_name).read_bytes()),
+                (b"sample", b"sample"),
+            )
             self.assertNotIn("checkpoints/journal/00000002-start.json", f.namelist())
             self.assertNotIn("experiment-key.json", f.namelist())
             self.assertNotIn("notes.txt", f.namelist())

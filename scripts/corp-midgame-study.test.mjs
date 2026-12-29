@@ -26,9 +26,16 @@ test("ability evidence is required, order independent and excludes identity", ()
   const bare = skill.vectors(input);
   input.alternatives[0].abilities.prepared = ["ice_chain"];
   const v = skill.vectors(input);
-  assert.notDeepEqual(v[0], bare[0]);
-  assert.deepEqual(v.slice(1), bare.slice(1));
   const m = skill.train([{ input, left: 0, right: 1, delta: 1 }]);
+  assert.deepEqual(
+    Object.fromEntries(
+      m.names
+        .map((name, i) => [name, v[0][i] - bare[0][i]])
+        .filter(([, delta]) => delta !== 0),
+    ),
+    { prepared: 1, fundedPartner: 1, icePartner: 1 },
+  );
+  assert.deepEqual(v.slice(1), bare.slice(1));
   const original = skill.evaluate(m, input);
   input.context.deckId = "unused";
   input.alternatives.reverse();

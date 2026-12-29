@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { VisibleCard } from "../../packages/shared/src/index";
 import {
+  CARD_DEFINITIONS_BY_ID,
   createCorpTurnForecast,
   getPlayerView,
   hashState,
@@ -123,26 +124,45 @@ test("one-click funding uses the deck population, not the next card or its obser
       assert.equal(earlyPair!.counts.unreachable, 18);
       assert.equal(earlyPair!.otherCards, 28);
       assert.equal(earlyPair!.reservedCounts.unreachable, 18);
-      assert(
-        earlyPair!.cases.every(
-          (c) =>
-            c.withIce.status === "unreachable" &&
-            c.withIce.reason === "no_agenda_click" &&
-            "hq" in c.withIce &&
-            c.withIce.hq.status === "known" &&
-            c.withIce.hq.expectedPoints === 1 &&
-            c.withIce.hq.maximumPoints === 3 &&
-            c.withoutIce.status === "reached" &&
-            c.vsKeep === null,
-        ),
-      );
+      const population = (index: number) => {
+        const state = frames.get(index)!.stateBefore;
+        const copies = new Map<number, number>();
+        for (const id of state.corp.rd) {
+          const definition = state.cardInstances[id]!.definitionId;
+          if (CARD_DEFINITIONS_BY_ID[definition]!.type === "ice")
+            copies.set(definition, (copies.get(definition) ?? 0) + 1);
+        }
+        return [...copies].sort(([a], [b]) => a - b);
+      };
+      const cases = (
+        rows: DrawComparison["cases"],
+        valid: (row: DrawComparison["cases"][number]) => boolean,
+      ) =>
+        rows
+          .map((c): [number, number] => [
+            c.definitionId,
+            valid(c) ? c.copies : 0,
+          ])
+          .sort(([a], [b]) => a - b);
+      const earlyValid = (c: DrawComparison["cases"][number]) =>
+        c.withIce.status === "unreachable" &&
+        c.withIce.reason === "no_agenda_click" &&
+        "hq" in c.withIce &&
+        c.withIce.hq.status === "known" &&
+        c.withIce.hq.expectedPoints === 1 &&
+        c.withIce.hq.maximumPoints === 3 &&
+        c.withoutIce.status === "reached" &&
+        c.vsKeep === null;
+      assert.deepEqual(cases(earlyPair.cases, earlyValid), population(21));
       assert.equal(latePair!.counts.unchanged, 17);
-      assert(
-        latePair!.cases.every(
+      assert.deepEqual(
+        cases(
+          latePair.cases,
           (c) =>
             c.vsKeep?.accessReduction === 0 &&
             c.vsCredit?.extraCreditsBeforeRez === 1,
         ),
+        population(50),
       );
       assert(!JSON.stringify(comparisons).includes("drawsample"));
       assert(!JSON.stringify([...inputs.values()]).includes("vsKeep"));

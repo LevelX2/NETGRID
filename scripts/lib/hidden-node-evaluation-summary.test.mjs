@@ -51,7 +51,12 @@ test("does not hide runtime failures behind a terminal result", () => {
   );
 });
 test("retains null milestones and rejects unmatched seed comparisons", () => {
-  assert.equal(summarizeGames([game()]).firstScoreTurns[0].turn, null);
+  const original = game();
+  const turns = summarizeGames([original]).firstScoreTurns;
+  assert.deepEqual(
+    turns.map(({ seed, turn }) => [seed, turn]),
+    [[original.seed, null]],
+  );
   assert.throws(
     () => compareEvaluations({ games: [game()] }, { games: [game("other")] }),
     /seed_set/,

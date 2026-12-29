@@ -30,7 +30,16 @@ test("profiles use the pooled points rate and count missed starts after every re
     assert.equal(ai.neverStarted, 1);
     assert.equal(ai.effectiveness, 3.5);
     assert.equal(profiles.find((r) => r.controller === "human").flow, null);
-    assert.equal(deckProfiles(db, { opponents: true }).length, 3);
+    assert.deepEqual(
+      deckProfiles(db, { opponents: true })
+        .map((row) => [row.controller, row.opponent_list_hash])
+        .sort(),
+      [
+        ["ai", "a"],
+        ["ai", "b"],
+        ["human", "a"],
+      ],
+    );
   } finally {
     db.close();
   }

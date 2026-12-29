@@ -34,7 +34,16 @@ test("only a replay-confirmed interruption at this runner encounter can remove a
       "series",
       "engine",
     );
-  assert.equal(verify({}).reason, failure.code);
+  const { n, k, reason, actions } = verify({});
+  assert.deepEqual(
+    { n, k, reason, actions },
+    {
+      n: evidence.n,
+      k: evidence.k,
+      reason: failure.code,
+      actions: evidence.actions,
+    },
+  );
   for (const patch of [
     { manifest: "other" },
     { head: "other" },
