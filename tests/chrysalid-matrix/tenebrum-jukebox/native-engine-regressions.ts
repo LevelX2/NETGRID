@@ -48,7 +48,7 @@ export function registerTenebrumJukeboxEngineRegressions() {
       ),
     ).toBe(false);
     const first = pile(hosted, f.host, f.filter);
-    expect(first.runner.credits).toBeLessThan(hosted.runner.credits);
+    expect(hosted.runner.credits - first.runner.credits).toBe(5);
     expect(first.runner.clicks).toBe(hosted.runner.clicks - 1);
     expect(
       getLegalActions(first, "runner").some(
