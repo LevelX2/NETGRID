@@ -4,9 +4,14 @@
 
 ## Sealed
 
-[SEALD 1 – Sealed-Spielmodus](sealed-mvp.md) ist die führende Projektseite.
+[SEALD 1 – Sealed-Spielmodus](sealed/sealed.md) ist die führende Projektseite.
 Sie erklärt die Zuteilung, den privaten Deckbau, Einladungen und Bot-Spiel,
 Serien, Speicherfristen sowie die Nachweise und Grenzen des Spielmodus.
+Im selben Projektordner liegt die [Generatorreferenz](sealed/sealed-generator.md)
+mit den Druckbögen und Vergleichswerten der Kartenprofile.
+
+Für beide Deckmodi gelten die [gemeinsame Speicherung](../live-match/encounter-storage.md)
+und die [Prüfanleitung für den Deck-Editor](../../runbooks/deck-editor-local-check.md).
 
 ## Enthaltene Artefakte
 

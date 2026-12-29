@@ -1,9 +1,9 @@
 # Sealed – Druckbögen und Vergleichswerte der Profile v1
 
-Diese technische Referenz ergänzt [SEALD 1](sealed-mvp.md#kartenpool).
+Diese technische Referenz ergänzt [SEALD 1](sealed.md#kartenpool).
 Sie hält die Berechnungsgrundlage und die geprüften Kartenwerte für den
 Vergleich bei Profiländerungen fest. Die produktiven Werte stehen in den
-[Profilen](../../../packages/decks/src/sealed-profiles.ts). Bei Änderungen
+[Profilen](../../../../packages/decks/src/sealed-profiles.ts). Bei Änderungen
 an den zugrunde liegenden Regeln die Kandidaten erneut prüfen, bevor eine
 neue Revision freigegeben wird.
 
@@ -166,7 +166,7 @@ Deckstärke sind keine Garantien des Packs.
 ## Isolierte Stichprobe (keine Partien)
 
 Die Messreihe vom 27. Dezember 2026 stammt aus dem
-[Stichprobenskript](../../../packages/decks/scripts/sealed-sample.ts).
+[Stichprobenskript](../../../../packages/decks/scripts/sealed-sample.ts).
 `node --import tsx packages/decks/scripts/sealed-sample.ts`
 verwendet 500 zweier Sessions je Zeile, 1.000 Teilnehmerpools,
 5.500 Sessions/11.000 Pools insgesamt. Startseed
