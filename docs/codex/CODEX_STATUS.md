@@ -91,12 +91,16 @@ answer different questions.
 
 ### Meister
 
-[Project Meister](../architecture/ai/projekt-meister.md) covers both phases
-of Corp bot development, including the work known as Meister 2.
-Oldboy Bot remains the default. [Maestro Bot H](../architecture/ai/projekt-meister.md#fortsetzung-mit-maestro)
-compares additional economy, agenda and fort options. The earlier series
-predate these changes. The [open questions](../architecture/ai/projekt-meister.md#offene-entscheidungen-und-prüfkriterien)
-include whether the projected benefits are realised in play.
+[Project Meister](../architecture/ai/projekt-meister.md) covers both phases of
+Corp bot development, including Meister 2. Oldboy remains the default.
+[Maestro H](../architecture/ai/projekt-meister.md#fortsetzung-mit-maestro) can
+compare funded agenda and fort alternatives. Both bots now retain protected
+installs when both public choices for *Workshop Under Track Four* preserve
+the same protection.
+The [next check](../architecture/ai/projekt-meister.md#offene-entscheidungen-und-prüfkriterien)
+compares the predicted and actual cost of breaking the wall with and without
+*Tesseract Fort Construction*. The earlier series predate these changes and
+cannot establish a win-rate advantage for H.
 
 ### Meister Proper
 
