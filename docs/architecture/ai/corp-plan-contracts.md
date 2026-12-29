@@ -180,8 +180,8 @@ Verteidigung für dieselbe Agenda beide Standorte anbieten. Dafür prüft
 sie den neuen Standort in einer eigenen Variante mit unveränderter Hand
 und denselben Kosten und Fristen. Die Zugplanung bindet das installierte
 ICE an das tatsächlich entstandene Fort. Eine Einnahme darf zwischen
-Einbau und Agenda liegen. Für alle Alternativen zusammen gilt weiter
-das gemeinsame Suchbudget von 24 Übergängen.
+Einbau und Agenda liegen. Alle Alternativen teilen sich das
+[Suchbudget des Vergleichs](#freie-pläne-gemeinsam-bewerten).
 
 Bei akuter Verlustgefahr an einer Zentrale bleibt P2 bindend. Der private
 Vergleich `protectedFortReview` zeigt auch hier die erreichbaren
@@ -239,8 +239,9 @@ Spielbetrieb und die Runner-Planung verwenden diesen Versuch nicht.
 2. Die [Suche](../../../packages/ai/src/plans/corp-position-search.ts)
    prüft die Einstiege reihum. Jeder neue Zweig erhält die aktuell
    legalen Fortsetzungen aus der Engine nach der vorherigen Aktion.
-   Die Obergrenze liegt bei 24 geprüften Schritten je Vergleich und
-   vier Schritten pro Weg. Zusätzliche Berechnungen des Zugendes und
+   Der normale Versuch prüft höchstens 24 Schritte je Vergleich und
+   vier Schritte pro Weg. Für die [unabhängige Wahl](#freie-pläne-gemeinsam-bewerten)
+   wächst das gemeinsame Budget mit der Zahl der Anfänge. Berechnungen des Zugendes und
    der Runner-Zugriffe zählen separat. Die Grenzen gelten für die
    Vorschau zusätzlich zur bestehenden Angebotssuche.
 3. Pro Stellung kommen höchstens drei Fortsetzungen verschiedener
@@ -357,8 +358,8 @@ gebundene Planung mit `purposeCredits`, `followUpOffers` und
 Die [Engine-Vorschau](../../../packages/engine/src/game/view/corp-action-risk-projection.ts)
 führt jede Variante aus der aktuellen LegalAction in einem eigenen
 Zweig aus. Die [Suche](../../../packages/ai/src/plans/corp-position-search.ts)
-teilt weiterhin höchstens 24 Übergänge auf alle Angebote auf und
-verfolgt höchstens vier Schritte je Weg. Ein Rez ohne Klickkosten
+teilt das [Suchbudget](#freie-pläne-gemeinsam-bewerten) auf alle Angebote
+auf und verfolgt höchstens vier Schritte je Weg. Ein Rez ohne Klickkosten
 verbraucht dabei einen Schritt.
 
 - Zugelassen sind im Corp-Hauptfenster aktuelle Fähigkeiten einer
@@ -438,8 +439,8 @@ konkrete Variante einschließlich Ziel in der neuen Stellung tragen.
 Gleiche Quelle, Kosten und Fort reichen dafür nicht aus.
 
 Ein abgelehnter Schritt verbraucht keinen der drei Folgeplätze. Die
-Suche prüft weitere Kandidaten derselben Priorität. Sie bleibt auf
-24 projizierte Knoten und vier Schritte je Pfad begrenzt. Die erneute
+Suche prüft weitere Kandidaten derselben Priorität. Es gelten das gemeinsame
+[Suchbudget](#freie-pläne-gemeinsam-bewerten) und vier Schritte je Pfad. Die erneute
 Ausführung bekannter Präfixe für die Prüfung kostet zusätzliche Zeit.
 Die Diagnose zählt geprüfte und abgelehnte Zweige einschließlich
 Mehrfachprüfungen. Der Bewertungsfunktion stehen weder Befehle noch
@@ -491,22 +492,29 @@ Entscheidung. Mit Index prüft sie allein diesen Klick. Im Spiel verwendet
 festen Einstellungen der Variante H. OldBoy bleibt die Vorauswahl.
 
 1. Der [Zugplaner](../../../packages/ai/src/plans/corp-turn-planner-shadow.ts)
-   prüft die Fortsetzung einer laufenden Bindung. Erst nach Freigabe
-   konkurrieren ausführbare Anfänge in P4 bis P6 mit gleichen geforderten,
-   erfüllten und zurückgestellten Pflichten. Innerhalb von P3 gibt es
-   den [Vergleich der Zentralen](#verteidigung-der-zentralen-und-früher-fortbau).
-   Der Vergleich zwischen [zwei installierten Agenden](#entwicklung-zweier-installierter-agenden)
-   ist auf dieselbe nächste Wertungsfrist begrenzt.
-   Für den Tausch einer P3-Zentrale
-   gegen das neue Fort gilt allein die [enge ICE-Ausnahme](#ice-ziel-bei-zwei-verbleibenden-klicks).
+   prüft die Fortsetzung einer laufenden Bindung. Im unabhängigen Vergleich
+   von Maestro H dient die reguläre Suche als Empfehlung. Der Planer
+   prüft pro Befehl auch einen direkt ausführbaren ersten Schritt, wenn
+   lediglich die Priorität eines anderen Plans ihn zum Folgeschritt machte.
+   Konkrete Pflichten, verbindliche Fortsetzungen und terminale Gefahr bleiben
+   geschützt. Die [direkte Ausführung](../../../packages/ai/src/plans/maestro-action-module.ts)
+   ergänzt fehlende Empfehlungen nur in einer eigenen Vergleichsvariante.
+   Ihr Vertrag umfasst eine aktuelle Aktion ohne Folgezusage. Für jeden
+   weiteren Schritt gelten die Kosten und Nachweise der neuen Stellung.
+   Oldboy und Vergleiche ohne unabhängige Aktionswahl behalten ihre
+   bisherigen Vorrang- und Bindungsregeln.
 2. Der [Portfoliovergleich](../../../packages/ai/src/plans/corp-strategy-choice.ts)
    behält Zweck, Ausführer und die konkrete Bindung je Anfang. Für Wertung,
    Fortbau, Verteidigung und Wirtschaft wertet er alle in der begrenzten Suche
    erreichten, vom jeweiligen Modul geprüften Zugenden mit
    [derselben Formel](../../../packages/ai/src/simulation/corp-linear-comparison.ts).
    Das beste Ende vertritt den Anfang. Mehrere Enden verschaffen ihm keine
-   zusätzlichen Stimmen. Die Grenze bleibt bei 24 Projektionen und vier
-   Schritten je Weg. Nach einer eigenständigen Geldaktion mit positivem
+   zusätzlichen Stimmen. Die unabhängige Suche hat maximal vier Schritte
+   je Weg und ein gemeinsames Budget von `max(24, 4 × Vergleichsplätze)`
+   Projektionen. Sie besucht die Anfänge in vollständigen Runden. Erst nach
+   einem ersten messbaren Ende oder einer Grenze für jeden Anfang vertieft
+   sie bevorzugt die empfohlenen Wege. Andere Suchmodi behalten ihre Grenze
+   von 24 Projektionen. Nach einer eigenständigen Geldaktion mit positivem
    Ertrag und einem verbleibenden Klick prüft die [Vorschau](../../../packages/ai/src/plans/corp-position-search.ts)
    bisher fehlende Agendaeinbauten am neuen Stand. Nur ein dort vom
    Wertungsmodul bestätigter Einbau gelangt in das verbleibende Suchbudget.
@@ -520,8 +528,12 @@ festen Einstellungen der Variante H. OldBoy bleibt die Vorauswahl.
    stehen bei ihren Originalnummern. Bei gleichen, vollständig gemessenen
    ersten Endpfaden oberhalb der Referenz kann eine eindeutig belegte freie
    Liquiditätsaktion einen wirtschaftlichen Aufbau ohne nachgewiesenen
-   Allocation-/Auszahlungsweg vorziehen. Der eigentliche Sicherheits- und
-   Bindungsvertrag bleibt wirksam; unbekannte Folgen bleiben separat sichtbar.
+   Auszahlungsweg vorziehen. Bei Gleichstand mit einem freien Geldklick
+   und einem direkten Einbau kann der eindeutig sicherere Spitzenweg
+   gewinnen. Er muss gegenüber jedem anderen Spitzenweg das Maximum oder
+   die erwartete Punktexposition senken, ohne den anderen Wert zu erhöhen.
+   Die Risikoprüfung gegenüber der bisherigen Wahl bleibt bestehen.
+   Unbekannte Folgen bleiben separat sichtbar.
 4. Beim [Einbau am letzten Klick](#einbau-am-letzten-klick) tragen Einbau,
    Geld und ICE für dieselbe Agenda dieselbe Entwicklungsreserve. Für
    mehrere Projekte prüft H Kosten, Frist und Schutz je Karte und Ort.
@@ -895,7 +907,17 @@ die gemessene Zugriffschance. Eine vorhandene ICE-Schicht allein belegt
 keinen Schutz. Erst ein vom Verteidigungsmodul im projizierten Zustand
 zugelassener Einbau belegt den Platz. Eine Ablehnung lässt ihn frei.
 Am Zugende zählen erneut der wirksame Schutz und die gemeinsamen
-Aktivierungskosten. Die Grenze von 24 Übergängen bleibt bestehen.
+Aktivierungskosten. Es gilt das [gemeinsame Suchbudget](#freie-pläne-gemeinsam-bewerten).
+
+**Schutz nach einer Einnahme.** Erreichen die verfügbaren Credits die
+für eine konkrete ICE-Kopie und Zentrale geforderte Summe, prüft H dieses
+Ziel vor einem anderen Einbau gleichen Suchrangs. Das gilt auch, wenn die
+Einnahme erst im Verlauf des Zuges erreichbar wird. Nach der ersten Runde
+über alle Anfänge prüft H im verbleibenden Budget auch den finanzierten
+Einbau als letzten Klick. So kann er eine weitere Auszahlung mit dem
+Schutz der Zentrale vergleichen. Der Verteidigungsplan prüft die
+Fortsetzung in der projizierten Stellung. Das Ergebnis bestimmt weder
+die Wahl des ersten Klicks noch die nächste tatsächliche Entscheidung.
 
 **Gleichstand beim Schutz einer Zentrale.** Gehört die bisherige Wahl
 zur Spitze, bleibt sie erhalten. Liegen alle Spitzenwege strikt darüber
@@ -962,7 +984,7 @@ beide ICE, den Einbau und die Wertungsreserve, darf dieser Weg zuerst
 bis zum Zugende untersucht werden. Bei zwei direkt verfügbaren Einbauten vor HQ und
 dem neuen Fort entfällt der mittlere Geldklick in dieser Vorschau
 (`opening_installations`). Der letzte Geldklick bleibt vergleichbar.
-Das gemeinsame Budget von 24 Schritten und die erneute Wahl nach jeder
+Das [gemeinsame Budget](#freie-pläne-gemeinsam-bewerten) und die erneute Wahl nach jeder
 Aktion gelten weiter.
 
 Für einen leer bleibenden, jetzt geschützten Platz bewertet erst die
@@ -1146,7 +1168,9 @@ trennt die technischen Gegenproben von den neuen Partien.
 
 `corpOrderTrial: { mode: "ice_destination" }` setzt `corpStrategyCapture`
 voraus. Optional beschränkt `actionIndex` den Versuch auf eine Entscheidung.
-Er läuft getrennt von anderen Wahlversuchen. Eine reguläre Vorschau
+Der Simulatorversuch läuft getrennt von anderen Wahlversuchen. Bei Maestro H
+liefert die Wahl des ICE-Ziels die Empfehlung für den gemeinsamen Vergleich.
+Eine reguläre Vorschau
 ohne Fortschreiben des Planspeichers muss die Zentrale direkt auswählen.
 Eine noch ausführbare Bindung, ein harter laufender Auftrag oder ein
 Losentscheid geben keinen Wechsel frei. Steht der alte Auftrag noch im

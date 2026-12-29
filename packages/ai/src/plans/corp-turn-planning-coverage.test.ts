@@ -14,6 +14,7 @@ import {
 import type { PlanModuleId } from "./plan-kernel-types";
 import type { PlanActionDisposition } from "./plan-scheduler";
 import { currentTurnPlanningInvocationVariants } from "./corp-turn-planner-shadow";
+import { createMaestroActionModule } from "./maestro-action-module";
 import { createTurnCompletionPlanModule } from "./turn-completion-plan-module";
 import {
   buildCanonicalLegalActionInvocation,
@@ -68,6 +69,7 @@ describe("Corp turn planning coverage", () => {
       ...createCorpCorePlanModules(),
       ...createCorpTacticalPlanModules(),
       createTurnCompletionPlanModule("corp"),
+      createMaestroActionModule(),
     ].map((module) => module.moduleId);
 
     expect(() =>

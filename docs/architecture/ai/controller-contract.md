@@ -189,9 +189,11 @@ Unbekannte Werte werden abgewiesen. NeuroKit ist für eine spätere lernende
 Variante reserviert.
 
 [Maestro](../../../packages/ai/src/runtime/maestro.ts) nutzt im freien
-Corp-Aktionsfenster Variante H mit Entwicklungsfaktor 0,5. Bei zwei Klicks
-prüft der Planer zunächst die eng begrenzte ICE-Zielwahl ohne Fortschreiben
-des Planspeichers. Reaktionen und laufende Bindungen behalten ihre Zuständigkeit.
+Corp-Aktionsfenster Variante H mit Entwicklungsfaktor 0,5. Alle aktuellen
+Engine-Aktionen gehen in die [unabhängige Prüfung](corp-plan-contracts.md#freie-pläne-gemeinsam-bewerten)
+ein. Bei zwei Klicks kann die ICE-Zielwahl ohne Fortschreiben des
+Planspeichers eine Empfehlung liefern. Der gemeinsame Vergleich bleibt
+aktiv. Reaktionen und bindende Folgen behalten ihre Zuständigkeit.
 Die [Vorschau](../../../packages/ai/src/runtime/maestro-forecast.ts) hält den
 Spielzustand beim Server und liefert dem Planer nur die Sicht der Corp.
 Nur bereits geprüfte, bekannte Zugfolgen erlauben eine weitere Planprüfung.

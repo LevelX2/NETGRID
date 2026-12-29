@@ -71,6 +71,8 @@ export type CorpStrategyProbe = {
       source: string;
       target?: string;
       placement?: string;
+      cost: { clicks: number; credits: number };
+      completion?: { unusedClicks: number; excessCards: number };
     }[];
     reviews: {
       actionId: string;

@@ -10,7 +10,7 @@ import {
   leadingPlanPrices,
   transferRankingRows,
 } from "./corp-plan-ranking";
-import { corpPositionSearchLimit } from "../plans/corp-position-search";
+import { independentSearchLimit } from "../plans/corp-position-search";
 
 type Frame = CorpStrategyBatch["windows"][number];
 type Receipt = NonNullable<
@@ -224,7 +224,7 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
     slots,
     boundary,
     hidden: expectedHidden,
-  } = planPriceSlots(c.options, c.reference, independent);
+  } = planPriceSlots(c.options, c.reference, independent || !!c.actionReviews);
   const partial =
     "comparisonScope" in receipt &&
     (receipt.comparisonScope === "first_measured_paths" ||
@@ -317,7 +317,8 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
           typeof r.firstMeasured !== "boolean" ||
           typeof r.complete !== "boolean",
       ) ||
-      coverage.reduce((n, r) => n + r.visits, 0) > corpPositionSearchLimit ||
+      coverage.reduce((n, r) => n + r.visits, 0) >
+        independentSearchLimit(c.options.length) ||
       partial !== coverage.some((r) => !r.complete) ||
       (partial &&
         (receipt.comparisonScope === "measured_paths") !==

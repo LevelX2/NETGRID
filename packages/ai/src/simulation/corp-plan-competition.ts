@@ -150,7 +150,8 @@ function finalClick(
           )) ||
         (move.type === "install_card" &&
           (move.payload?.placement === "ice" ||
-            entries[i]!.option.rootActivation === "included"))
+            entries[i]!.option.rootActivation === "included" ||
+            (independentActions && entries[i]!.option.provider === "action")))
       )
         continue;
       return open("other_effect");
@@ -411,7 +412,7 @@ export function compareFinalAgendaPlans(
 export function planPriceSlots(
   options: CorpStrategicInput["alternatives"],
   reference: number,
-  allowConditionalDrawReference = false,
+  independentActions = false,
 ) {
   const hidden: number[] = [];
   const slots: number[] = [];
@@ -429,12 +430,18 @@ export function planPriceSlots(
         punish,
         campaign,
         rootActivation,
+        requiresProjectQuote,
+        replacesAsset,
       },
       index,
     ) => {
       // A placement rank is not a measured strategic effect. Keep this
       // exact legal owner slot unpriced without preventing other comparisons.
-      if (rootActivation === "unpriced") {
+      if (
+        rootActivation === "unpriced" ||
+        requiresProjectQuote ||
+        replacesAsset
+      ) {
         hidden.push(index);
         return;
       }
@@ -466,6 +473,21 @@ export function planPriceSlots(
         conditional = true;
         return;
       }
+      // One unsupported effect or unfinished branch cannot erase the
+      // measured endings of independent siblings. It keeps its own slot.
+      if (
+        independentActions &&
+        outlook &&
+        (outlook.limited ||
+          (outlook.stop !== "turn_complete" && outlook.stop !== "game_over") ||
+          (outlook.stop === "turn_complete" &&
+            (!outlook.after.attack ||
+              outlook.after.window !== "measured" ||
+              outlook.after.free < 0)))
+      ) {
+        hidden.push(index);
+        return;
+      }
       if (outlook?.limited) limited = true;
       if (
         outlook?.stop === "information_boundary" &&
@@ -476,28 +498,11 @@ export function planPriceSlots(
       else slots.push(index);
     },
   );
-  const prior = options[reference];
-  const drawForProtection =
-    prior?.role === "score" &&
-    prior.provider === "defense" &&
-    prior.score?.phase === "install_agenda" &&
-    prior.forecast.steps[0]?.use === "draw_card" &&
-    prior.outlook?.stop === "information_boundary" &&
-    slots.some((index) => {
-      const offer = options[index]!;
-      return (
-        offer.provider === "score" &&
-        offer.score?.phase === "install_agenda" &&
-        offer.investment === "install_card"
-      );
-    });
+  // A missing reference price prevents a switch, not a comparison
+  // between the measured alternatives. Keep their original slots.
   const boundary = limited
     ? "limited"
-    : hidden.includes(reference) &&
-        !(
-          allowConditionalDrawReference &&
-          (prior?.hand?.drawOpportunity?.preference || drawForProtection)
-        )
+    : hidden.includes(reference) && !independentActions
       ? "open_reference"
       : slots.length >= 2
         ? null
@@ -592,7 +597,7 @@ export function preparePlanCompetition(
     ...(earlyFort ? { openingFort: true as const } : {}),
     ...engine,
     start(id) {
-      const step = engine.start(id);
+      const step = roots.get(id) ?? engine.start(id);
       roots.set(id, step);
       return step;
     },
@@ -758,10 +763,9 @@ export function preparePlanCompetition(
       const checkAdvances =
         parallelAdvances || entries.some((entry) => entry.recipient?.advanceTrial);
       const directAdvance = (entry: Entry) =>
-        parallelAdvances ||
-        (checkAdvances &&
-          entry.option.provider === "score" &&
-          entry.option.investment === "advance_card");
+        checkAdvances &&
+        entry.option.provider === "score" &&
+        entry.option.investment === "advance_card";
       if (checkAdvances && (!windows || !scoreHorizon || !independentActions))
         return { receipt: { basis: "turn", hidden, ...open("unknown_protection") } };
       const installs = placements || reviewEarlier || checkAdvances
@@ -986,6 +990,11 @@ export function preparePlanCompetition(
               : {}),
           })),
           total: scores[slot]!,
+          ...(options[index]!.investment === "install_card" &&
+          options[index]!.provider === "action" &&
+          !entries[index]!.recipient
+            ? { optionalPlacement: true as const }
+            : {}),
           ...(economy ? { economicOpportunity: economy } : {}),
           components: fort ? { ...components, fort: fort.total } : components,
           ...(fort ? { fort } : {}),
