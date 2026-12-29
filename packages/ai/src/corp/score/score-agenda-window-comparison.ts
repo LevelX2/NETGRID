@@ -1,4 +1,4 @@
-import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
+import type { AiDecisionInput, LegalAction, VisibleCard } from "@netgrid/shared";
 import {
   assessCorpAgendaWindowRisk,
   type AgendaRiskNotes,
@@ -9,6 +9,7 @@ import {
   readCorpAgendaInstallRiskProjection,
 } from "../defense/agenda-install-risk-projection";
 
+import { readCorpActionRiskProjection } from "../defense/corp-action-risk-projection";
 import { decisionDerivedValue } from "../../decision-derived-cache";
 import { isRemoteServerId } from "@netgrid/shared";
 import { corpFastAdvanceRace } from "../defense/visible-free-break";
@@ -226,6 +227,136 @@ function projectedRunnerWindowRisk(
     undefined,
     notes,
   );
+}
+
+// The single-step continuation cannot see later advances this turn.
+// Require a second, current Engine quote for the entire development line.
+// An unknown, expired or foreign continuation is never a timing shortfall.
+function conditionalDevelopment(
+  input: AiDecisionInput,
+  action: LegalAction,
+  server: string,
+  prior: VisibleCard["scoreContinuationQuote"],
+  version: number,
+) {
+  const quote = action.corpScoreDevelopmentQuote;
+  if (
+    !quote?.complete ||
+    quote.stateVersion !== input.playerView.stateVersion ||
+    quote.actionId !== action.actionId ||
+    quote.agendaCardId !== action.source ||
+    quote.serverId !== server ||
+    quote.outcome.kind !== "conditional_next_corp_turn" ||
+    quote.after.liquidCredits < quote.outcome.minimumOpeningCredits ||
+    !prior ||
+    prior.complete ||
+    prior.reason !== "not_completable_next_corp_turn" ||
+    prior.expiresAtStateVersion !== version ||
+    prior.agendaCardId !== action.source ||
+    prior.serverId !== server
+  )
+    return;
+  return quote;
+}
+
+export function developmentAfterInstall(
+  input: AiDecisionInput,
+  action: LegalAction,
+) {
+  const timing = readCorpAgendaInstallScoreHorizon(input, action);
+  if (
+    input.playerView.turnSerial === undefined ||
+    !timing ||
+    timing.maximumCurrentTurnAdvances < 1
+  )
+    return;
+  const { installed, projection } = readCorpAgendaInstallFacts(input, action);
+  if (!installed || !projection.complete) return;
+  const line = conditionalDevelopment(
+    input,
+    action,
+    projection.projectedServerId,
+    installed.scoreContinuationQuote,
+    projection.projectedView.stateVersion,
+  );
+  const advancesDue =
+    timing.advancementRequirement - timing.nextCorpTurnFlexibleClicks;
+  if (
+    !line ||
+    line.targetServerId !== action.payload?.serverId ||
+    advancesDue < 1 ||
+    line.steps.length < advancesDue ||
+    line.steps.some((step) => step !== "advance_agenda") ||
+    line.after.advancement < advancesDue ||
+    line.before.clicks - line.after.clicks !== 1 + line.steps.length
+  )
+    return;
+  return {
+    serverId: line.serverId,
+    advancesDue,
+    turn: input.playerView.turnSerial,
+  };
+}
+
+// An installed, exposed agenda gains a real next-turn window on this
+// last advance. Reassess the actual remaining cash and all Runner access.
+export function lastAdvanceOpensScoreWindow(
+  input: AiDecisionInput,
+  actionId: string,
+  server: string,
+  agenda: VisibleCard,
+) {
+  const { own } = input.playerView;
+  if (
+    own.clicks !== 1 ||
+    own.installRezOnlyCredits ||
+    own.corpEndTurnCreditObligation?.creditsDue
+  )
+    return false;
+  const action = input.legalActions.find((a) => a.actionId === actionId);
+  if (
+    !action ||
+    action.type !== "advance_card" ||
+    action.source !== agenda.instanceId
+  )
+    return false;
+  const line = conditionalDevelopment(
+    input,
+    action,
+    server,
+    agenda.scoreContinuationQuote,
+    input.playerView.stateVersion,
+  );
+  if (
+    !line ||
+    line.steps.length ||
+    line.targetServerId !== server ||
+    line.outcome.kind !== "conditional_next_corp_turn"
+  )
+    return false;
+  const projection = readCorpActionRiskProjection(input, action);
+  if (!projection.complete || !projection.runnerWindow.complete) return false;
+  const view = projection.runnerWindow.projectedView;
+  const next = view.servers
+    .find((s) => s.id === server)
+    ?.root.find(
+      (c) => c.instanceId === agenda.instanceId,
+    )?.scoreContinuationQuote;
+  if (
+    !next?.complete ||
+    next.agendaCardId !== action.source ||
+    next.serverId !== server ||
+    next.expiresAtStateVersion !== view.stateVersion ||
+    next.remainingAdvancementCounters !== line.outcome.advancementRemaining ||
+    view.own.credits < next.creditsRequiredBeforeNextCorpTurn
+  )
+    return false;
+  const risk = projectedRunnerWindowRisk(
+    input,
+    view,
+    next.creditsRequiredBeforeNextCorpTurn,
+  );
+  return risk.knowledge === "known" && !risk.terminalAccessPossible;
 }
 
 /** Score interprets Defense's access facts; this is neither a protection

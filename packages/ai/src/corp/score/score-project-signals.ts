@@ -3,6 +3,8 @@ import { currentCorpPlaybook, termBudget } from "../../corp-deck-playbook";
 import { isRemoteServerId } from "@netgrid/shared";
 import {
   compareCorpAgendaInstallWindow,
+  developmentAfterInstall,
+  lastAdvanceOpensScoreWindow,
   type CorpAgendaWindowObserver,
   ignoredRemoteDecoys,
   protectedExtendedInstallWindow,
@@ -433,6 +435,9 @@ export function scoreProjectForCandidate(
   residentProjectIdentities?: ReadonlyMap<string, string>,
   observation?: CorpAgendaWindowObserver & { origins: readonly number[] },
   contestedAction?: string,
+  development?: {
+    selected: { actionId: string; developmentClicks: number } | undefined;
+  },
 ): CorpScoreProjectSignal[] {
   const obligationRemovalAction = input.legalActions.find(
     (action) =>
@@ -868,13 +873,20 @@ export function scoreProjectForCandidate(
       requireVisibleAgendaAdvancementRequirement(input, agenda) === 4 &&
       serverId !== undefined &&
       corpAgendaInstallHasCurrentTurnAdvance(input, candidate, serverId);
+    const developmentTrial =
+      contestedAction === installAction.actionId &&
+      input.playerView.own.clicks > 1
+        ? developmentAfterInstall(input, installAction)
+        : undefined;
     const agendaWindowComparison =
       !sameTurnCloseout && scoreActionSemanticsKnown
         ? compareCorpAgendaInstallWindow(
             input,
             installAction,
             postScoreCredits,
-            considerBluff || fundedDevelopment ? "funded_development" : "score",
+            considerBluff || fundedDevelopment || developmentTrial
+              ? "funded_development"
+              : "score",
             observation ? { ...observation, project: projectId } : undefined,
           )
         : undefined;
@@ -1063,6 +1075,9 @@ export function scoreProjectForCandidate(
           : {}),
         ...(protectionNeed ? { protectionNeed } : {}),
         ...(agendaWindowComparison ? { agendaWindowComparison } : {}),
+        ...(trialInstall && developmentTrial && feasible
+          ? { installDevelopment: developmentTrial }
+          : {}),
         ...(matureRemoteScoreHorizonCertification
           ? {
               scoreHorizonCertification: matureRemoteScoreHorizonCertification,
@@ -1203,7 +1218,10 @@ export function scoreProjectForCandidate(
             projectId,
             serverId,
             matchpointTarget,
-            scorelineDeadlinePressure,
+            scorelineDeadlinePressure ||
+              (development?.selected?.actionId === candidate.actionId
+                ? development.selected
+                : false),
           )
         : undefined;
     const fundedWindowProtected =
@@ -1251,7 +1269,23 @@ export function scoreProjectForCandidate(
           : undefined;
     const exposedAgendaProgressRoute =
       exposedInstalledAgenda &&
-      input.playerView.own.clicks >= 2 &&
+      (input.playerView.own.clicks >= 2 ||
+        (development &&
+          !scorelineDeadlinePressure &&
+          serverId !== undefined &&
+          protectionNeed.baseline.knowledge === "known" &&
+          !protectionNeed.baseline.rezSearchIncomplete &&
+          protectionNeed.baseline.preservesScoreCreditReserve &&
+          protectionNeed.baseline.preservesHardClickReserve &&
+          protectionNeed.baseline.totalSelectedAgendaPointCost === 0 &&
+          input.playerView.opponent.agendaPoints + agendaPoints <
+            input.playerView.agendaPointsToWin &&
+          lastAdvanceOpensScoreWindow(
+            input,
+            candidate.actionId,
+            serverId,
+            installedCard,
+          ))) &&
       scorelineFeasibility?.deadline !== "current_turn_only" &&
       scorelineFeasibility?.feasible !== false &&
       scoreActionSemanticsKnown &&

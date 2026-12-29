@@ -184,6 +184,12 @@ export type CorpScoreProjectSignal = {
   };
   fundingGap?: number;
   sameTurnFundingActionIds?: string[];
+  /** Minimum progress for this install before handing over to the Runner. */
+  installDevelopment?: Readonly<{
+    serverId: string;
+    advancesDue: number;
+    turn: number;
+  }>;
   /** Carried by the score campaign only after its exact funding head is selected. */
   deferredAdvanceWindow?: CorpDeferredAdvanceWindow;
   /** Requotable current-turn draw/credit opportunity cost of preserving the window. */

@@ -41,6 +41,7 @@ export function projectedPlanReview(
   ) => AiDecisionInputWithDeckCapabilities,
   defenseVariants: boolean,
   contestedDiscount?: number,
+  developAgenda = false,
 ): PlanCheck {
   const previous = residentPlanPortfolioSnapshot(current);
   return (head, path, view) => {
@@ -70,6 +71,7 @@ export function projectedPlanReview(
       undefined,
       undefined,
       (view.turnSerial ?? 0) > 0,
+      developAgenda ? { developAgenda: true } : undefined,
     );
     const domain = context.domain as CorpPlanDomain;
     const claims = corpHandDomainRouteClaims(domain);

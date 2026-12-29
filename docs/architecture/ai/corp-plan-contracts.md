@@ -605,6 +605,45 @@ Geldklick und anderen erreichten Haltewegen desselben Anfangs. Ohne
 belegten Vorteil erhält der Geldzug keinen Fortschritt aus dem offenen
 Einbau. Nur die nächste tatsächliche Wahl kann die Agenda einbauen.
 
+#### Entwickeln vor dem nächsten Runnerzug
+
+Bei freien Entscheidungen von Maestro H kann der Wertungsplan eine
+weitere Einbauvariante zum Vergleich stellen. Sie betrifft Agenden, die
+unmittelbar nach dem Einbau noch zu viele Marker für den nächsten
+Corp-Zug benötigen. Dafür muss die Engine genau diesen Zeitmangel
+bestätigen. Der Vergleich für `score` bleibt in diesem Fall offen.
+
+Die [gesonderte Entwicklung](../../../packages/ai/src/corp/score/score-agenda-window-comparison.ts)
+verlangt eine vollständige Folge für die konkrete Karteninstanz, Aktion,
+Zustandsversion und das tatsächlich entstehende Fort. Installationsfrist
+und Entwicklungsfolge müssen zusammenpassen. Der Wertungsplan prüft die
+Finanzierung aller Marker und den Zugriff für `funded_development`.
+Für eine erhöhte Exposition gelten weiter die Grenzen des offenen
+Einbaus. Eine bereits mögliche Niederlage durch Zugriff sperrt diese
+Zusatzvariante auch dann, wenn der Einbau sie nicht weiter verschärft.
+
+Eine bereits vorliegende Engine-Auskunft `information_boundary` für
+den Basiszug einer verdeckten Karte spart die erneute Vorschau derselben
+Aktion. Das Angebot und die Einschätzung des Handmoduls bleiben sichtbar.
+Für diese Grenze wird weder ein Kartenwert eingesetzt noch ein Übergang
+verbraucht. Damit kann der Vergleich bei acht weiteren Einstiegen jeweils
+drei Schritte bis zum Zugende erreichen. Das gemeinsame Limit von 24
+Übergängen bleibt unverändert. Bei einem Entwicklungsangebot untersucht
+die Suche die für die Frist nötigen Marker vor freiwilligem Einkommen.
+Jeder Schritt braucht weiterhin eine aktuelle Freigabe des Wertungsplans.
+
+Erst nach einem wirklich gewählten Einbau bindet der Wertungsplan den
+Mindestbedarf an Klicks für diesen Zug erneut. Bei fünf nötigen Markern
+und drei garantierten Klicks im Folgezug sind das zwei Klicks, bei vier
+Markern einer. Diese Klicks stehen der Suche nach ICE und dessen
+anschließendem Einbau nicht gleichzeitig zur Verfügung. Beim letzten
+Entwickeln muss der neue Zustand den Übergang in ein finanziertes
+Wertungsfenster belegen. Die Prüfung umfasst die verbleibenden Credits
+und den erreichbaren Punktgewinn des Runners. Eine solche Linie bleibt
+angreifbar. In den [nativen Gegenproben](../../../packages/ai/src/simulation/meister-money-clicks.native.test.ts)
+kann der Runner dieselbe Agenda vor der Wertung mit einem einzigen Run
+stehlen. Oldboys Planangebot bleibt unverändert.
+
 #### Verteidigung der Zentralen und früher Fortbau
 
 Zwei getrennte Schalter gelten nur in `plan_competition`.

@@ -317,6 +317,9 @@ export function choosePlanFirstLiveAction(
           options.corpStrategyRequest?.protectionTrial,
           options.corpStrategyRequest?.scope === "portfolio" &&
             options.corpStrategyRequest.context.position.turnSerial > 0,
+          options.corpStrategyRequest?.independentActions
+            ? { developAgenda: true }
+            : undefined,
         );
   if (
     !boundEngineWindow &&
@@ -564,7 +567,9 @@ export function choosePlanFirstLiveAction(
             for (const binding of contestedInstallCandidates(
               input,
               domain.scoreProjects,
-              request.contestedInstall === "earlier",
+              request.independentActions
+                ? "development"
+                : request.contestedInstall === "earlier",
             )) {
               const frame = contestedScoreFrame(
                 input,

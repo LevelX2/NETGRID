@@ -207,6 +207,7 @@ type StrategicVariant =
   | { alternativeSite: string }
   | { earlyFort: true }
   | { contestedAction: string }
+  | { developAgenda: true }
   | { newScoreFortFor: string };
 
 export function corpContext(
@@ -749,7 +750,9 @@ function buildCorpDomain(
           },
         }
       : {}),
-    ...(variant && "contestedAction" in variant ? variant : {}),
+    ...(variant && ("contestedAction" in variant || "developAgenda" in variant)
+      ? variant
+      : {}),
   });
   if (strategy)
     strategy.direct = observeScoreClaims(

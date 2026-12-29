@@ -669,7 +669,11 @@ export function preparePlanCompetition(
         ...first,
         ...extra.map(({ option, outlook }) => ({ ...first[option]!, outlook })),
       ];
-      const earlier = earlierAgenda && v.own.clicks > 1 ? new Set<number>() : undefined;
+      const earlier =
+        (earlierAgenda || (independentActions && contestedInstall)) &&
+        v.own.clicks > 1
+          ? new Set<number>()
+          : undefined;
       if (earlier) {
         for (const [k, offer] of offers.entries()) {
           const sibling = extra[k - first.length];

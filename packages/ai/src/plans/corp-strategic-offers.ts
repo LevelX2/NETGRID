@@ -246,7 +246,13 @@ function details(
       ? site.cadence.maximumActions - site.cadence.actionsUsed
       : undefined,
     recipient: score?.agendaInstanceId
-      ? { agenda: score.agendaInstanceId, site: score.serverId }
+      ? {
+          agenda: score.agendaInstanceId,
+          site: score.serverId,
+          ...(score.installDevelopment
+            ? { development: score.installDevelopment }
+            : {}),
+        }
       : undefined,
     facts: {
       score: score

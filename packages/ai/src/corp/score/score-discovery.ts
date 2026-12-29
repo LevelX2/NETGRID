@@ -55,6 +55,7 @@ import {
 import {
   corpResidentScoreDefenseBinding,
   corpResidentScoreProjectIdentities,
+  selectedInstallDevelopment,
 } from "./corp-score-defense-continuity";
 import {
   corpKnownDeferredLastClickScoreProject,
@@ -66,18 +67,22 @@ import {
   sameTurnScoreConversionProjects,
   scoreProjectForCandidate,
 } from "./score-project-signals";
-import type { CorpAgendaWindowObserver } from "./score-agenda-window-comparison";
+import {
+  developmentAfterInstall,
+  type CorpAgendaWindowObserver,
+} from "./score-agenda-window-comparison";
 
 // Private portfolio comparison only. Return bindings, never fabricated
 // offers. Discovery still has to recheck all other score constraints.
 export function contestedInstallCandidates(
   input: AiDecisionInput,
   projects: readonly CorpScoreProjectSignal[],
-  earlier = false,
+  earlier: boolean | "development" = false,
 ) {
   const { own, stateVersion } = input.playerView;
   if (
-    (own.clicks !== 1 && !(earlier && (own.clicks === 2 || own.clicks === 3))) ||
+    (own.clicks !== 1 &&
+      !(earlier && (own.clicks === 2 || own.clicks === 3))) ||
     own.installRezOnlyCredits ||
     own.corpEndTurnCreditObligation?.creditsDue
   )
@@ -89,11 +94,24 @@ export function contestedInstallCandidates(
       project.feasible ||
       (project.routeAssessment !== "corp_last_click_score_install_deferred" &&
         project.routeAssessment !== "corp_score_protection_required") ||
-      comparison?.knowledge !== "known" ||
-      comparison.disposition !== "increases_access_exposure" ||
-      comparison.stateVersion !== stateVersion ||
+      comparison?.stateVersion !== stateVersion ||
       project.actionIds?.length !== 1 ||
       project.actionIds[0] !== comparison.actionId
+    )
+      return [];
+    if (own.clicks > 1 && earlier === "development") {
+      if (
+        comparison.knowledge !== "unknown" ||
+        comparison.reason !== "native_score_continuation_not_bounded"
+      )
+        return [];
+      const move = input.legalActions.find(
+        (a) => a.actionId === comparison.actionId,
+      );
+      if (!move || !developmentAfterInstall(input, move)) return [];
+    } else if (
+      comparison.knowledge !== "known" ||
+      comparison.disposition !== "increases_access_exposure"
     )
       return [];
     return [{ actionId: comparison.actionId, projectId: project.projectId }];
@@ -108,10 +126,12 @@ export function discoverCorpDirectScoreProjects({
   centralDefenseAllocation,
   agendaWindows,
   contestedAction,
+  developAgenda,
 }: {
   input: AiDecisionInput;
   agendaWindows?: CorpAgendaWindowObserver;
   contestedAction?: string;
+  developAgenda?: boolean;
   candidates: readonly ActionSemanticCandidate[];
   previous: ResidentPlanPortfolio | undefined;
   scorelineFeasibility: CorpScorelineFeasibility | undefined;
@@ -172,6 +192,9 @@ export function discoverCorpDirectScoreProjects({
     });
   // Direct projects form the first block in discovery order. An install
   // comparison belongs to the project returned by this candidate alone.
+  const development = developAgenda
+    ? { selected: selectedInstallDevelopment(input, previous) }
+    : undefined;
   const directScoreProjects: CorpScoreProjectSignal[] = [];
   for (const candidate of candidates) {
     const projects = scoreProjectForCandidate(
@@ -188,6 +211,7 @@ export function discoverCorpDirectScoreProjects({
         ? { ...agendaWindows, origins: [directScoreProjects.length] }
         : undefined,
       contestedAction,
+      development,
     );
     directScoreProjects.push(...projects);
   }

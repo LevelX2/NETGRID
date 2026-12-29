@@ -24,6 +24,7 @@ import {
   type IncomeUse,
 } from "./corp-position-value";
 
+import { readCorpActionRiskProjection } from "../corp/defense/corp-action-risk-projection";
 import { protectedSaleTargets } from "../corp/defense/corp-ice-liquidation";
 import { creditUse } from "./corp-credit-use";
 import type { AgendaWindowObservation } from "./corp-agenda-observation";
@@ -359,6 +360,32 @@ export function positionOutlooks(
       },
     },
   ]);
+  // A native quote can already certify the first draw's information
+  // boundary. Keep the owner slot and estimate, but don't spend a second
+  // forecast call on the same boundary. One redundant visit could prevent
+  // an entire fair round from reaching the remaining turn ends.
+  if (fairComparison) {
+    for (const [root, action] of heads.entries()) {
+      if (
+        action.type !== "draw_card" ||
+        !action.payload?.corpActionRiskProjectionJson
+      )
+        continue;
+      const quote = readCorpActionRiskProjection(input, action);
+      if (quote.complete || quote.reason !== "information_boundary") continue;
+      queues[root]!.length = 0;
+      best[root]!.stop = quote.reason;
+      observation?.previews.push({
+        visit: "excluded",
+        option: root,
+        path: [action.type],
+        followUps: [],
+        stop: quote.reason,
+        value: null,
+        preferred: false,
+      });
+    }
+  }
   const visitOrder =
     experiment?.visitOrder === "reverse" ? [...queues].reverse() : queues;
   const measurableEnd = firstEnd ? new Set<number>() : undefined;
@@ -612,10 +639,30 @@ export function positionOutlooks(
               layer.immediate.credits +
               layer.protection.rez +
               layer.protection.requiredCredits;
+        // Visit the minimum promised development before optional income.
+        // This is queue order only. The projected Score owner below still
+        // has to admit each advance on this exact card and concrete site.
+        const recipient = entries[n.root]!.recipient;
+        const development = recipient?.development;
+        const dueAdvance =
+          fairComparison &&
+          development &&
+          type === "advance_card" &&
+          source === recipient.agenda &&
+          view.servers.some(
+            (fort) =>
+              fort.id === development.serverId &&
+              fort.root.some(
+                (card) =>
+                  card.instanceId === source &&
+                  card.advancementCounters !== undefined &&
+                  card.advancementCounters < development.advancesDue,
+              ),
+          );
         const rank =
           type === "score_agenda" && agenda
             ? 0
-            : directFort
+            : directFort || dueAdvance
               ? 1
               : (type === "play_operation" &&
                     prepared.has(source) &&
