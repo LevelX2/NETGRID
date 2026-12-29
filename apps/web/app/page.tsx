@@ -929,8 +929,8 @@ function GamePage({
     useState<AiDecisionDebugOverlayStatus>("off");
   const [aiDecisionDebugError, setAiDecisionDebugError] = useState("");
   const [
-    aiDecisionDebugFailedPreparationKey,
-    setAiDecisionDebugFailedPreparationKey,
+    aiDecisionDebugWithoutPreviewKey,
+    setAiDecisionDebugWithoutPreviewKey,
   ] = useState("");
   const [preparedAiDecisionDebug, setPreparedAiDecisionDebug] =
     useState<PreparedAiDecisionDebug | null>(null);
@@ -1932,7 +1932,7 @@ function GamePage({
   );
   const aiDecisionDebugShouldWaitForPreparation = Boolean(
     aiDecisionDebugPreparationKey &&
-    aiDecisionDebugFailedPreparationKey !== aiDecisionDebugPreparationKey &&
+    aiDecisionDebugWithoutPreviewKey !== aiDecisionDebugPreparationKey &&
     !aiDecisionDebugPreparationReady,
   );
   const aiDecisionDebugTrace = useMemo(
@@ -2020,27 +2020,28 @@ function GamePage({
   useEffect(() => {
     if (!aiDecisionDebugPreparationKey || !session || !payload) {
       setPreparedAiDecisionDebug(null);
-      setAiDecisionDebugFailedPreparationKey("");
+      setAiDecisionDebugWithoutPreviewKey("");
       return;
     }
     let current = true;
     setAiDecisionDebugStatus("activating");
     setAiDecisionDebugError("");
-    setAiDecisionDebugFailedPreparationKey("");
+    setAiDecisionDebugWithoutPreviewKey("");
     void fetchPreparedAiDecisionDebug(session, payload)
       .then((prepared) => {
         if (!current) return;
         setPreparedAiDecisionDebug(prepared);
-        setAiDecisionDebugTurnPlanTrace((retained) =>
-          retainPreparedAiDecisionDebugTurnPlanTrace(retained, prepared),
-        );
-        setAiDecisionDebugFailedPreparationKey("");
+        if (prepared)
+          setAiDecisionDebugTurnPlanTrace((retained) =>
+            retainPreparedAiDecisionDebugTurnPlanTrace(retained, prepared),
+          );
+        setAiDecisionDebugWithoutPreviewKey(prepared ? "" : aiDecisionDebugPreparationKey);
         setAiDecisionDebugStatus("live");
       })
       .catch((error) => {
         if (!current) return;
         setPreparedAiDecisionDebug(null);
-        setAiDecisionDebugFailedPreparationKey(aiDecisionDebugPreparationKey);
+        setAiDecisionDebugWithoutPreviewKey(aiDecisionDebugPreparationKey);
         setAiDecisionDebugStatus("error");
         setAiDecisionDebugError(
           error instanceof Error

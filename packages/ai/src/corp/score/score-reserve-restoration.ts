@@ -8,6 +8,93 @@ import { corpFundedCentralProtectionReserve } from "../defense/corp-server-prote
 import { corpSpendConsumesKnownCentralRezReserve } from "../defense/corp-defense-domain-signals";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import { corpExactCurrentBasicLiquidCreditAction } from "../economy/economy-domain-signals";
+import { corpScoredAgendaFreeRezProfile } from "../../runtime/corp-canonical-card-facts";
+import {
+  fixedScoreRezTarget,
+  scoredFreeRezCoversCentralReserve,
+} from "../defense/scored-agenda-free-rez-defense-target";
+
+// The on-score choice is still pending. Only an uninterrupted series of
+// basic advances may budget for its current target. The real Score action
+// binds that target anew. No future credits are available to pay this line.
+export function freeRezForInstalledCloseout(
+  input: AiDecisionInput,
+  project: CorpScoreProjectSignal,
+) {
+  const { own, stateVersion } = input.playerView;
+  const cost = project.sameTurnConversionResourceCost;
+  if (
+    !project.feasible ||
+    !project.sameTurnCloseout ||
+    project.sameTurnConversionProof !== "engine_quoted_path" ||
+    project.terminalScore ||
+    project.phase !== "advance_agenda" ||
+    !project.agendaInstanceId ||
+    !project.serverId ||
+    project.actionIds?.length !== 1 ||
+    project.sameTurnFundingActionIds ||
+    (project.fundingGap ?? 0) > 0 ||
+    own.installRezOnlyCredits ||
+    own.corpEndTurnCreditObligation?.creditsDue ||
+    !cost ||
+    cost.stateVersion !== stateVersion ||
+    cost.credits > own.credits ||
+    cost.clicks > own.clicks ||
+    !corpScoredAgendaFreeRezProfile(project.agendaDefinitionId)
+  )
+    return;
+  const endCredits = own.credits - cost.credits;
+  const horizon = project.sameTurnConversionCreditHorizon;
+  if (
+    horizon &&
+    (horizon.stateVersion !== stateVersion ||
+      horizon.creditsBeforeScorePayout !== endCredits)
+  )
+    return;
+  const agenda = input.playerView.servers
+    .find((server) => server.id === project.serverId)
+    ?.root.find((card) => card.instanceId === project.agendaInstanceId);
+  if (!agenda || agenda.definitionId !== project.agendaDefinitionId) return;
+  const direct = corpInstalledScoreResourceCost(
+    input,
+    agenda,
+    project.serverId,
+  );
+  const [actionId] = project.actionIds;
+  const action = input.legalActions.find((a) => a.actionId === actionId);
+  const line = action?.corpScoreDevelopmentQuote;
+  if (
+    !direct ||
+    direct.credits !== cost.credits ||
+    direct.clicks !== cost.clicks ||
+    !agenda.scoreContinuationQuote?.complete ||
+    agenda.scoreContinuationQuote.scoreTimingBlockedThisTurn ||
+    !actionMatchesCurrentDecision(input, action) ||
+    action.type !== "advance_card" ||
+    action.source !== agenda.instanceId ||
+    !line?.complete ||
+    line.stateVersion !== stateVersion ||
+    line.actionId !== action.actionId ||
+    line.agendaCardId !== agenda.instanceId ||
+    line.targetServerId !== project.serverId ||
+    line.serverId !== project.serverId ||
+    !line.serverRemains ||
+    line.outcome.kind !== "revalidate" ||
+    line.outcome.reason !== "observation" ||
+    line.steps.length + 1 !==
+      agenda.scoreContinuationQuote.remainingAdvancementCounters ||
+    line.steps.some((step) => step !== "advance_agenda") ||
+    line.before.advancement !== (agenda.advancementCounters ?? 0) ||
+    line.after.advancement !== agenda.advancementRequirement ||
+    line.before.clicks !== own.clicks ||
+    line.after.clicks !== own.clicks - cost.clicks ||
+    line.before.liquidCredits !== own.credits ||
+    line.after.liquidCredits !== endCredits
+  )
+    return;
+  const target = fixedScoreRezTarget(input, agenda.instanceId);
+  if (target) return { agendaId: agenda.instanceId, target };
+}
 
 /** Score admits a complete route against Defense's current funded claim.
  * Apply after reconciliation so a direct sibling cannot erase the rejection.
@@ -112,6 +199,23 @@ export function withCorpSameTurnScoreDefenseReserve(
       closeoutClaim,
     );
   if (endCredits >= reserve && !consumesTerminalTax) return project;
+  const covered =
+    endCredits < reserve
+      ? freeRezForInstalledCloseout(input, project)
+      : undefined;
+  if (
+    covered &&
+    scoredFreeRezCoversCentralReserve(
+      input,
+      covered.agendaId,
+      reserve,
+      covered.target,
+    )
+  )
+    return {
+      ...project,
+      evidenceCode: `${project.evidenceCode}:score_rez_covers_claim:${covered.target.iceInstanceId}:${reserve}`,
+    };
   // A complete fixed-cost route may spend spare current clicks on native
   // Economy support before scoring. Fund the route and the existing Defense
   // claim together; no future-turn income or score payout pays earlier costs.

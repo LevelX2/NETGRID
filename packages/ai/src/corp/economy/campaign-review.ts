@@ -25,6 +25,9 @@ export type CampaignCheck = {
     centralReserve: number;
   };
   shortfall?: CentralRezShortfall;
+  iceProtection?: NonNullable<
+    ReturnType<typeof import("../defense/corp-server-protection-reserve").campaignIceProtection>
+  >;
   payback?: CorpEconomyAssetPaybackRisk;
   deferredStart?: NonNullable<
     ReturnType<typeof import("./deferred-start-campaign").deferredStartCampaign>

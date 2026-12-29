@@ -3,6 +3,9 @@ import { currentCorpPlaybook, termBudget } from "../../corp-deck-playbook";
 import { isRemoteServerId } from "@netgrid/shared";
 import {
   compareCorpAgendaInstallWindow,
+  developmentAfterInstall,
+  lastAdvanceOpensScoreWindow,
+  lastAdvanceFitsSecondTurn,
   type CorpAgendaWindowObserver,
   ignoredRemoteDecoys,
   protectedExtendedInstallWindow,
@@ -99,6 +102,7 @@ import {
 } from "./score-hq-capacity-conversion";
 import {
   corpFundedScoreProtectionNeed,
+  corpConditionalScoreCreditReserve,
   corpScoreProjectHasCurrentProtectionRequote,
   corpScoreProtectionNeedIsSatisfied,
   quotedInstallAdvances,
@@ -433,6 +437,9 @@ export function scoreProjectForCandidate(
   residentProjectIdentities?: ReadonlyMap<string, string>,
   observation?: CorpAgendaWindowObserver & { origins: readonly number[] },
   contestedAction?: string,
+  development?: {
+    selected: { actionId: string; developmentClicks: number } | undefined;
+  },
 ): CorpScoreProjectSignal[] {
   const obligationRemovalAction = input.legalActions.find(
     (action) =>
@@ -673,12 +680,15 @@ export function scoreProjectForCandidate(
         reason: forcedAgendaDiscardRelief && pressure!=="current_turn_only" &&
           pressure!=="last_draw_window" ? "forced_discard" : pressure,
       });
+    const continuesDefense =
+      residentScoreDefenseBinding !== undefined &&
+      candidate.sourceCardInstanceId ===
+        residentScoreDefenseBinding.agendaInstanceId &&
+      serverId === residentScoreDefenseBinding.serverId;
     const residentBoundedStagedScoreWindow =
       serverId !== undefined &&
       serverId !== "new_remote" &&
-      candidate.sourceCardInstanceId ===
-        residentScoreDefenseBinding?.agendaInstanceId &&
-      serverId === residentScoreDefenseBinding?.serverId &&
+      continuesDefense &&
       corpRemoteHasBoundedStagedIce(
         input,
         serverId,
@@ -868,16 +878,45 @@ export function scoreProjectForCandidate(
       requireVisibleAgendaAdvancementRequirement(input, agenda) === 4 &&
       serverId !== undefined &&
       corpAgendaInstallHasCurrentTurnAdvance(input, candidate, serverId);
+    const developmentTrial =
+      contestedAction === installAction.actionId &&
+      input.playerView.own.clicks > 1
+        ? developmentAfterInstall(input, installAction)
+        : undefined;
+    // Only the private comparison can ask for a longer window. The
+    // window owner must prove this exact shortfall and reserve below.
+    const laterTrial =
+      contestedAction === installAction.actionId &&
+      !certifiedNearTermScoreHorizon;
     const agendaWindowComparison =
       !sameTurnCloseout && scoreActionSemanticsKnown
         ? compareCorpAgendaInstallWindow(
             input,
             installAction,
             postScoreCredits,
-            considerBluff || fundedDevelopment ? "funded_development" : "score",
+            laterTrial
+              ? "second_turn_install"
+              : considerBluff || fundedDevelopment || developmentTrial
+                ? "funded_development"
+                : "score",
             observation ? { ...observation, project: projectId } : undefined,
           )
         : undefined;
+    // The prepared agenda keeps its own parent. A second HQ agenda may
+    // compete for this same fort only as a distinct, freshly priced project.
+    // It may neither replace an installed agenda nor borrow the staging
+    // receipt. An executable resident project still wins in discovery.
+    const separateProject =
+      laterTrial &&
+      input.playerView.own.clicks === 1 &&
+      residentScoreDefenseBinding !== undefined &&
+      serverId === residentScoreDefenseBinding.serverId &&
+      projectId !== residentScoreDefenseBinding.projectId &&
+      candidate.sourceCardInstanceId !==
+        residentScoreDefenseBinding.agendaInstanceId &&
+      input.playerView.own.gripOrHq.some(
+        (c) => c.instanceId === residentScoreDefenseBinding.agendaInstanceId,
+      );
     // Test only this exact action in a separate portfolio. Preserve the
     // negative protection result and all costs for the final comparison.
     const trialInstall =
@@ -885,15 +924,26 @@ export function scoreProjectForCandidate(
       !sameTurnCloseout &&
       !deadlinePressure &&
       !preparedScoreContinuationAvailable &&
-      !residentScoreDefenseBinding &&
+      // A paid layer can be the preceding step of this very project.
+      // Keep its card and concrete site bound. Reprice the exposed install
+      // on the actual last click without inheriting any protection status.
+      (!residentScoreDefenseBinding ||
+        (laterTrial &&
+          input.playerView.own.clicks === 1 &&
+          (continuesDefense || separateProject))) &&
       !installAction.payload?.rootReplacement &&
       agendaPoints > 0 &&
       input.playerView.opponent.agendaPoints + agendaPoints <
         input.playerView.agendaPointsToWin &&
       agendaWindowComparison?.knowledge === "known" &&
-      agendaWindowComparison.disposition === "increases_access_exposure" &&
-      // Earlier proposals still need a quiet, fully observed access window.
-      (input.playerView.own.clicks === 1 ||
+      // Both extended windows require their own positive evidence,
+      // including when the transfer does not increase exposure.
+      (developmentTrial !== undefined ||
+        laterTrial ||
+        agendaWindowComparison.disposition === "increases_access_exposure") &&
+      // A second-turn proposal also needs a nonterminal window at
+      // the last click. It cannot convert before the next Runner turn.
+      ((!laterTrial && input.playerView.own.clicks === 1) ||
         (!agendaWindowComparison.before.terminalAccessPossible &&
           !agendaWindowComparison.after.terminalAccessPossible)) &&
       installProtection?.knowledge === "known" &&
@@ -902,7 +952,7 @@ export function scoreProjectForCandidate(
       (installProtection.minimumAdditionalCreditsToSatisfy === undefined ||
         installProtection.minimumAdditionalCreditsToSatisfy === 0);
     const comparableContestedScoreWindow =
-      certifiedNearTermScoreHorizon &&
+      (certifiedNearTermScoreHorizon || (laterTrial && trialInstall)) &&
       agendaWindowComparison?.knowledge === "known" &&
       (agendaWindowComparison.disposition !== "increases_access_exposure" ||
         trialInstall) &&
@@ -992,7 +1042,7 @@ export function scoreProjectForCandidate(
       (scorelineFeasibility?.deadline !== "current_turn_only" &&
         scorelineFeasibility?.feasible !== false &&
         scoreActionSemanticsKnown &&
-        boundedScoreHorizon &&
+        (boundedScoreHorizon || (laterTrial && comparableContestedScoreWindow)) &&
         !recentlyCompromisedTarget &&
         developmentClickAvailable &&
         admittedScoreWindow &&
@@ -1063,6 +1113,9 @@ export function scoreProjectForCandidate(
           : {}),
         ...(protectionNeed ? { protectionNeed } : {}),
         ...(agendaWindowComparison ? { agendaWindowComparison } : {}),
+        ...(trialInstall && developmentTrial && feasible
+          ? { installDevelopment: developmentTrial }
+          : {}),
         ...(matureRemoteScoreHorizonCertification
           ? {
               scoreHorizonCertification: matureRemoteScoreHorizonCertification,
@@ -1081,10 +1134,7 @@ export function scoreProjectForCandidate(
             candidate,
             agenda,
           ),
-          residentParent:
-            candidate.sourceCardInstanceId ===
-              residentScoreDefenseBinding?.agendaInstanceId &&
-            serverId === residentScoreDefenseBinding?.serverId,
+          residentParent: continuesDefense,
           realizedStrategySupportCount: candidate.strategySupport.length,
         }),
         ...(fundingGap !== undefined && fundingGap > 0 ? { fundingGap } : {}),
@@ -1203,7 +1253,10 @@ export function scoreProjectForCandidate(
             projectId,
             serverId,
             matchpointTarget,
-            scorelineDeadlinePressure,
+            scorelineDeadlinePressure ||
+              (development?.selected?.actionId === candidate.actionId
+                ? development.selected
+                : false),
           )
         : undefined;
     const fundedWindowProtected =
@@ -1233,8 +1286,36 @@ export function scoreProjectForCandidate(
       protectionNeed !== undefined &&
       !fundedWindowProtected &&
       !certifiedMatureRemoteScoreHorizon;
+    const canSpendLastClick =
+      exposedInstalledAgenda &&
+      input.playerView.own.clicks === 1 &&
+      !scorelineDeadlinePressure &&
+      serverId !== undefined &&
+      protectionNeed.baseline.knowledge === "known" &&
+      !protectionNeed.baseline.rezSearchIncomplete &&
+      protectionNeed.baseline.preservesScoreCreditReserve &&
+      protectionNeed.baseline.preservesHardClickReserve &&
+      protectionNeed.baseline.totalSelectedAgendaPointCost === 0 &&
+      input.playerView.opponent.agendaPoints + agendaPoints <
+        input.playerView.agendaPointsToWin;
+    // A second-turn marker competes in a separate ordinary portfolio.
+    // It does not open next turn's score or create a priority obligation.
+    const advanceTrial =
+      contestedAction === candidate.actionId &&
+      canSpendLastClick &&
+      lastAdvanceFitsSecondTurn(
+        input,
+        candidate.actionId,
+        serverId,
+        installedCard,
+        corpConditionalScoreCreditReserve(
+          input,
+          installedCard,
+          matchpointTarget,
+        ),
+      );
     const deadlinePressure =
-      scorelineDeadlinePressure || exposedInstalledAgenda;
+      scorelineDeadlinePressure || (exposedInstalledAgenda && !advanceTrial);
     if (deadlinePressure)
       observation?.pressure?.set(candidate.actionId, {
         project: projectId,
@@ -1251,7 +1332,16 @@ export function scoreProjectForCandidate(
           : undefined;
     const exposedAgendaProgressRoute =
       exposedInstalledAgenda &&
-      input.playerView.own.clicks >= 2 &&
+      (input.playerView.own.clicks >= 2 ||
+        advanceTrial ||
+        (development &&
+          canSpendLastClick &&
+          lastAdvanceOpensScoreWindow(
+            input,
+            candidate.actionId,
+            serverId,
+            installedCard,
+          ))) &&
       scorelineFeasibility?.deadline !== "current_turn_only" &&
       scorelineFeasibility?.feasible !== false &&
       scoreActionSemanticsKnown &&
@@ -1275,7 +1365,9 @@ export function scoreProjectForCandidate(
         : deckoutAgendaFloodScoreWindow
           ? "corp_deckout_agenda_flood_score_advance"
           : exposedAgendaProgressRoute
-            ? "corp_exposed_agenda_progress_preserves_conversion_clock"
+            ? advanceTrial
+              ? "corp_contested_advance_trial"
+              : "corp_exposed_agenda_progress_preserves_conversion_clock"
             : !scoreActionSemanticsKnown
               ? "corp_score_protection_assessment_unknown"
               : protectionNeed?.baseline.knowledge === "unknown"
@@ -1315,6 +1407,9 @@ export function scoreProjectForCandidate(
             }
           : {}),
         deadlinePressure,
+        ...(development && exposedAgendaProgressRoute && !scorelineDeadlinePressure
+          ? { exposureOnlyAdvance: true as const }
+          : {}),
         ...(preventsTerminalSteal ? { preventsTerminalSteal: true } : {}),
         ...(lastViableDeckoutMatchpointWindow
           ? { lastDrawScoreSurvival: true }

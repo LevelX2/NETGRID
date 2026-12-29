@@ -1168,6 +1168,7 @@ export function buildCorpDefenseNeeds({
 }
 
 export function buildCorpDefenseProtectionSignals({
+  newScoreFortFor,
   scoreProjects: initialScoreProjects,
   resources,
   drawObservations,
@@ -1183,6 +1184,7 @@ export function buildCorpDefenseProtectionSignals({
   defenseDrawAttemptConsumed,
 }: {
   scoreProjects: readonly CorpScoreProjectSignal[];
+  newScoreFortFor?: string;
   resources?: import("../../plans/corp-resource-probe").CorpResourceObserver;
   drawObservations?: import("../../runtime/corp-economy/corp-defensive-draw").CorpScoreDrawObservation[];
   compareOrders?: boolean;
@@ -1233,6 +1235,21 @@ export function buildCorpDefenseProtectionSignals({
         ),
     )
     .sort(compareCorpScoreProtectionProjects);
+  // One portfolio delegates one protection need. In the alternative
+  // portfolio examine the requested project first, even with multiple
+  // agendas in HQ. Keep the resident-project veto and every route check.
+  if (newScoreFortFor) {
+    const index = scoreProtectionProjects.findIndex(
+      (p) =>
+        p.phase === "install_agenda" &&
+        p.agendaInstanceId === newScoreFortFor &&
+        p.serverId === "new_remote",
+    );
+    if (index > 0)
+      scoreProtectionProjects.unshift(
+        ...scoreProtectionProjects.splice(index, 1),
+      );
+  }
   const scoreProtectionRouteScans = scoreProtectionProjects.map((project) => ({
     project,
     scan: corpScoreProtectionInstallRouteScan(

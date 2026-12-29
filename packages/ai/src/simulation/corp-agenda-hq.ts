@@ -40,7 +40,11 @@ export function compareHolding(
 ) {
   const values = new Map<object, ReturnType<typeof priceHeldAgenda>>();
   const open = (reason: string) => ({ status: "open" as const, reason });
-  const done = { status: "known" as const, values };
+  // With competing HQ copies the best credited card can be a different
+  // one. Keep each copy's actual clock private, keyed by its endpoint.
+  type Window = ReturnType<typeof priceHeldAgenda>["hold"]["window"];
+  const byAgenda = new Map<string, Map<object, Window>>();
+  const done = { status: "known" as const, values, byAgenda };
   if (
     lines.some(
       ({ outlook: o }) =>
@@ -79,6 +83,8 @@ export function compareHolding(
   // Reprice each copy in its actual end position. A different project can
   // be installed along the way. Only one score window can be credited.
   for (const agenda of [...agendas].sort()) {
+    const clocks = agendas.size > 1 ? new Map<object, Window>() : undefined;
+    if (clocks) byAgenda.set(agenda, clocks);
     const delay = scoreDelayOnInstall(input, agenda);
     if (delay === undefined) return open("hq_install_timing");
     for (const end of ends) {
@@ -109,6 +115,7 @@ export function compareHolding(
         discount,
         "future_clicks",
       );
+      clocks?.set(end, held.hold.window);
       const previous = values.get(end);
       if (!previous || held.hold.credited > previous.hold.credited)
         values.set(end, held);

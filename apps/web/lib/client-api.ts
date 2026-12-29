@@ -403,7 +403,7 @@ export async function fetchAiDecisionDebugTraceDetail(
 export async function fetchPreparedAiDecisionDebug(
   session: SessionInfo,
   payload: ClientPayload,
-): Promise<PreparedAiDecisionDebug> {
+): Promise<PreparedAiDecisionDebug | null> {
   let response: Response;
   try {
     response = await fetch(
@@ -427,8 +427,14 @@ export async function fetchPreparedAiDecisionDebug(
   const result = (await response.json()) as {
     ok?: boolean;
     prepared?: PreparedAiDecisionDebug;
-    error?: { message?: string };
+    error?: { code?: string; message?: string };
   };
+  if (
+    response.status === 409 &&
+    payload.aiTurnPresentation?.optionalRunnerWindow &&
+    result.error?.code === "ai_no_action"
+  )
+    return null;
   // The prepared-decision inspector is an explicit local developer surface.
   // Its separately authenticated payload deliberately contains the acting
   // AI's hand snapshot. Normal PlayerViews and events exclude that snapshot.

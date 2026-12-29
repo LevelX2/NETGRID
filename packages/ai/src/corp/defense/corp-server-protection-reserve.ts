@@ -602,6 +602,35 @@ export function vacantFortStopCost(
   server: AiDecisionInput["playerView"]["servers"][number],
   centralReserve: number,
 ) {
+  if (server.root.length && !reusableScoreFort(input, server.id)) return;
+  const result = nextTurnFortProtection(input, server, {
+    available: corpGeneralCredits(input.playerView.own),
+    reserved: centralReserve,
+    reserveId: "defense_central_protection",
+    incomePerClick: 1,
+  });
+  if (!result) return;
+  if (
+    result.knowledge === "known" &&
+    result.fundedProtection &&
+    result.protection.runnerAccessSuccessProbability.numerator === 0
+  )
+    return result.totalSelectedRezCost;
+  return undefined;
+}
+
+type Fort = AiDecisionInput["playerView"]["servers"][number];
+
+function nextTurnFortProtection(
+  input: AiDecisionInput,
+  server: Fort,
+  budget: {
+    available: number;
+    reserved: number;
+    reserveId: string;
+    incomePerClick: number;
+  },
+) {
   const {
     own,
     opponent,
@@ -614,11 +643,10 @@ export function vacantFortStopCost(
     clicks === undefined ||
     !Number.isSafeInteger(clicks) ||
     clicks < 0 ||
-    (server.root.length > 0 && !reusableScoreFort(input, server.id)) ||
     !server.ice.length
   )
     return undefined;
-  const result = assessBestFundedCorpScoreProtection({
+  return assessBestFundedCorpScoreProtection({
     serverIce: server.ice,
     serverRoot: server.root,
     runnerRig: opponent.rig,
@@ -638,27 +666,91 @@ export function vacantFortStopCost(
     runnerPreparationCreditClicks: visibleRunnerNextTurnPreparationCreditGain(
       opponent.rig,
       clicks,
+      budget.incomePerClick,
     ),
     targetServerId: server.id,
     observedAtStateVersion: stateVersion,
-    availableCorpCredits: corpGeneralCredits(own),
+    availableCorpCredits: budget.available,
     availableCorpClicks: own.clicks,
     availableCorpAgendaPoints: own.agendaPoints,
     scoreReserve: {
       creditBreakdown: [
-        { reserveId: "defense_central_protection", credits: centralReserve },
+        { reserveId: budget.reserveId, credits: budget.reserved },
       ],
       hardClickReserve: 0,
     },
     maximumRunnerAccessSuccessProbability: { numerator: 0, denominator: 1 },
   });
+}
+
+/** A possible later ICE payment, never an active stop or an instruction to rez.
+ * Keep the asset's immediate price and the other funded forts disjoint. */
+export function campaignIceProtection(
+  input: AiDecisionInput,
+  server: Fort,
+  campaignCost: number,
+) {
+  const view = input.playerView;
+  const available = corpGeneralCredits(view.own) - campaignCost;
   if (
-    result.knowledge === "known" &&
-    result.fundedProtection &&
-    result.protection.runnerAccessSuccessProbability.numerator === 0
+    !server.ice.some((ice) => !ice.rezzed) ||
+    server.ice.some((ice) => ice.maintenance) ||
+    !view.opponent.rig ||
+    !Number.isSafeInteger(available) ||
+    available < 0
   )
-    return result.totalSelectedRezCost;
-  return undefined;
+    return;
+  const { claims, unknownServerIds } = corpServerProtectionClaims(input);
+  const reserved = claims
+    .filter((claim) => claim.serverId !== server.id)
+    .reduce((sum, claim) => sum + claim.credits, 0);
+  const budget = {
+    available,
+    reserved,
+    campaignCost,
+    serverId: server.id,
+    stateVersion: view.stateVersion,
+  };
+  if (unknownServerIds.some((id) => id !== server.id))
+    return { ...budget, status: "unknown" as const };
+  const path = nextTurnFortProtection(input, server, {
+    available,
+    reserved,
+    reserveId: "defense_other_forts",
+    incomePerClick: visibleRunnerPreparationIncomePerClick(view.opponent.rig),
+  });
+  if (!path || path.knowledge !== "known")
+    return { ...budget, status: "unknown" as const };
+  if (
+    path.fundedProtection &&
+    path.totalSelectedAgendaPointCost === 0 &&
+    path.protection.runnerAccessSuccessProbability.numerator === 0 &&
+    path.creditsAfterDefense >= reserved
+  ) {
+    return {
+      ...budget,
+      status: "funded" as const,
+      iceCredits: path.totalSelectedRezCost,
+      payments: path.selectedRezCosts,
+    };
+  }
+  if (
+    path.minimumSatisfyingRezCost !== undefined &&
+    !path.minimumSatisfyingRezCosts?.some((cost) => cost.agendaPoints) &&
+    path.minimumSatisfyingRezCost + reserved > available
+  )
+    return {
+      ...budget,
+      status: "shortfall" as const,
+      iceCredits: path.minimumSatisfyingRezCost,
+      gap: path.minimumSatisfyingRezCost + reserved - available,
+    };
+  return {
+    ...budget,
+    status: path.rezSearchIncomplete
+      ? ("unknown" as const)
+      : ("contestable" as const),
+  };
 }
 
 /** Main-phase consumer budget; only currently fundable protection is reserved. */

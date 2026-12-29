@@ -1,5 +1,6 @@
 import { settleCorpCreditGainDebt } from "@netgrid/engine";
 import type { AiDecisionInput } from "@netgrid/shared";
+import type { campaignIceProtection } from "../defense/corp-server-protection-reserve";
 import { corpRemoteContestabilityAssessment } from "../defense/corp-remote-contestability";
 import { visibleRunnerExposureCreditValue } from "../../runtime/visible-runner-action-economy";
 
@@ -9,6 +10,7 @@ export function campaignTrashEffort(
   input: AiDecisionInput,
   serverId: string,
   trashCredits: number,
+  iceProtection?: ReturnType<typeof campaignIceProtection>,
 ) {
   const server = input.playerView.servers.find((s) => s.id === serverId);
   const assessment =
@@ -19,7 +21,16 @@ export function campaignTrashEffort(
   const protectedNow = assessment?.contestable === false;
   const availableClicks = input.playerView.runnerNextTurnBasicClicks;
   const creditClicks = input.playerView.runnerNextTurnCreditClicks;
-  const emptyPath = serverId === "new_remote" || server?.ice.length === 0;
+  // Evaluate deliberately leaving all ICE unrezzed as an exposed investment
+  // on its own merits. Never spend the same reserve twice or credit a stop
+  // for an incomplete quote or an affordable visible breaker.
+  const exposed =
+    (iceProtection?.status === "shortfall" ||
+      iceProtection?.status === "contestable") &&
+    iceProtection.available >= iceProtection.reserved &&
+    server?.ice.every((ice) => !ice.rezzed && !ice.maintenance);
+  const emptyPath =
+    serverId === "new_remote" || server?.ice.length === 0 || exposed;
   const breakCredits = emptyPath ? 0 : assessment?.visibleBreakCost;
   const visibleCash = input.playerView.opponent.credits;
   let fundingClicks: number | null = null;
@@ -44,22 +55,26 @@ export function campaignTrashEffort(
   const visibleTrashBudget =
     visibleCash + visibleRunnerExposureCreditValue(input, creditClicks ?? 0);
   const effort = fundingClicks === null ? null : fundingClicks + 1;
-  const route = protectedNow
-    ? ("visible_protected" as const)
-    : breakCredits === undefined ||
-        creditClicks === undefined ||
-        availableClicks === undefined ||
-        availableClicks < 1
-      ? ("unknown" as const)
-      : !emptyPath
-        ? ("unknown" as const)
-        : effort === null
-          ? ("not_visible_payable" as const)
-          : effort >= availableClicks
-            ? ("full_turn_paid_trash" as const)
-            : ("readily_paid_trash" as const);
+  const route =
+    iceProtection?.status === "funded"
+      ? ("funded_ice" as const)
+      : protectedNow
+        ? ("visible_protected" as const)
+        : breakCredits === undefined ||
+            creditClicks === undefined ||
+            availableClicks === undefined ||
+            availableClicks < 1
+          ? ("unknown" as const)
+          : !emptyPath
+            ? ("unknown" as const)
+            : effort === null
+              ? ("not_visible_payable" as const)
+              : effort >= availableClicks
+                ? ("full_turn_paid_trash" as const)
+                : ("readily_paid_trash" as const);
   return {
     route,
+    ...(iceProtection ? { iceProtection } : {}),
     trashCredits,
     visibleCash,
     visibleTrashBudget,
@@ -85,6 +100,7 @@ export function deferredStartCampaign(params: {
   trashCredits: number;
   futureRezFundingGap: number;
   fundingDelayTurns: number;
+  iceProtection?: ReturnType<typeof campaignIceProtection>;
   comparisonOnly?: true;
 }) {
   const {
@@ -115,8 +131,14 @@ export function deferredStartCampaign(params: {
     payout <= 0
   )
     return;
-  const trashEffort = campaignTrashEffort(input, params.serverId, trashCredits);
+  const trashEffort = campaignTrashEffort(
+    input,
+    params.serverId,
+    trashCredits,
+    params.iceProtection,
+  );
   const recommendable =
+    trashEffort.route === "funded_ice" ||
     trashEffort.route === "visible_protected" ||
     trashEffort.route === "not_visible_payable" ||
     trashEffort.route === "full_turn_paid_trash";
@@ -149,8 +171,9 @@ export function deferredStartCampaign(params: {
       trashEffort,
       recommendable,
       protection:
-        trashEffort.route === "visible_protected"
-          ? ("visible_protected" as const)
+        trashEffort.route === "visible_protected" ||
+        trashEffort.route === "funded_ice"
+          ? trashEffort.route
           : ("visible_trash_deterrence" as const),
       ifTrashedBeforeRezNet: -installCredits - setupClicks,
       ifTrashedAfterRezNet: -totalSetup,

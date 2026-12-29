@@ -135,6 +135,7 @@ import {
   type TransientPlanSignal,
   TRANSIENT_PLAN_SIGNAL_SCHEMA_VERSION,
 } from "../../plans/transient-plan-signals";
+import { corpScorePriorityClass } from "../../corp/score/corp-score-priority";
 import { corpScorePlanTarget } from "../../corp/score/score-plan-module";
 import { corpPunishCampaignOwnsCandidate } from "../../corp/punish/punish-plan-support";
 import {
@@ -201,10 +202,14 @@ const CORP_ACTION_DISPOSITION_CONTRIBUTOR_FACTS = {
 
 import { iceSalePreparations } from "../../corp/economy/ice-sale-preparation";
 
+import { reusableAgendaSite } from "../../plans/corp-strategic-offers";
+
 type StrategicVariant =
   | { alternativeSite: string }
   | { earlyFort: true }
-  | { contestedAction: string };
+  | { contestedAction: string }
+  | { developAgenda: true }
+  | { newScoreFortFor: string };
 
 export function corpContext(
   input: AiDecisionInput,
@@ -534,10 +539,49 @@ export function contestedScoreFrame(
     (p) =>
       p.projectId === binding.projectId &&
       p.feasible &&
-      p.routeAssessment === "corp_contested_install_trial" &&
+      ((p.phase === "install_agenda" &&
+        p.routeAssessment === "corp_contested_install_trial") ||
+        (p.phase === "advance_agenda" &&
+          p.routeAssessment === "corp_contested_advance_trial" &&
+          corpScorePriorityClass(p) === "P4")) &&
       p.actionIds?.includes(binding.actionId),
   );
   if (project) return { variant, strategy, project };
+}
+
+// A pending project on an empty site can have a second, independent
+// defense route. A ready install or an existing score commitment cannot.
+export function newScoreFortCandidates(
+  input: AiDecisionInput,
+  domain: CorpPlanDomain,
+): Set<string> {
+  const agendas = new Set<string>();
+  for (const project of domain.scoreProjects) {
+    const agenda = project.agendaInstanceId;
+    if (
+      agenda &&
+      project.phase === "install_agenda" &&
+      !project.feasible &&
+      project.routeAssessment === "corp_score_protection_required" &&
+      project.serverId &&
+      reusableAgendaSite(input, project.serverId) &&
+      domain.defenseNeeds.some(
+        (d) =>
+          d.kind === "score_protection_install" &&
+          d.parentProjectId === project.projectId &&
+          d.delegatedPriorityClass === "P4" &&
+          d.effect === "satisfied",
+      ) &&
+      input.legalActions.some(
+        (a) =>
+          a.type === "install_card" &&
+          a.source === agenda &&
+          a.payload?.serverId === "new_remote",
+      )
+    )
+      agendas.add(agenda);
+  }
+  return agendas;
 }
 
 export function withStrategicDefense(
@@ -711,7 +755,9 @@ function buildCorpDomain(
           },
         }
       : {}),
-    ...(variant && "contestedAction" in variant ? variant : {}),
+    ...(variant && ("contestedAction" in variant || "developAgenda" in variant)
+      ? variant
+      : {}),
   });
   if (strategy)
     strategy.direct = observeScoreClaims(
@@ -747,6 +793,7 @@ function buildCorpDomain(
     exactLastClickLiquidityHeadAvailable,
     ownAgendas,
   } = reconcileCorpScoreProjects({
+    ...(variant && "newScoreFortFor" in variant ? variant : {}),
     ...(strategy?.agendaWindows ? { agendaWindows: strategy.agendaWindows } : {}),
     ...(strategy
       ? {
@@ -864,6 +911,7 @@ function buildCorpDomain(
     exactExecutableScoreProjectAvailable,
     defenseDrawSignals,
   } = buildCorpDefenseProtectionSignals({
+    ...(variant && "newScoreFortFor" in variant ? variant : {}),
     scoreProjects: initialScoreProjects,
     ...(strategy?.draws ? { drawObservations: strategy.draws } : {}),
     compareOrders: !!allowOrder && orderTrial?.mode !== "ice_follow_up",
@@ -1296,6 +1344,23 @@ export function independentCorpActionFrames(
       action.type === "install_card" &&
       action.payload?.placement === "root"
     ) {
+      // A root placement does not imply an asset. Preserve Score's own
+      // assessment for both deferred and explicitly rejected agenda sites.
+      if (
+        action.source &&
+        visibleOwnCardByInstanceId(input, action.source)?.type === "agenda"
+      ) {
+        const assessment = context.actionDispositions?.find(
+          (d) => d.actionId === id && d.ownerModuleId === "corp.score_agenda",
+        );
+        record(
+          id,
+          "corp.score_agenda",
+          "unknown",
+          assessment?.evidenceCode ?? "no_current_score_assessment",
+        );
+        continue;
+      }
       if (base.economyNeeds.some((s) => s.actionIds.includes(id))) {
         record(id, "corp.economy", "existing", "current_owner_route");
         continue;

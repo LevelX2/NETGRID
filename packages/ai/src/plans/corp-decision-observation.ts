@@ -173,6 +173,14 @@ export function observeHandInventory(facts: CorpHandInventoryFacts) {
   };
 }
 
+type InstallComparison = {
+  scope: "same_copy";
+  risk?: string;
+  install: number;
+  bestHold: number;
+  schedule?: import("../simulation/corp-score-schedule").ScoreSchedule;
+};
+
 export type CorpDecisionObservation = {
   procedure?:
     | "reference"
@@ -224,6 +232,10 @@ export type CorpDecisionObservation = {
     option: number;
     path: string[];
     followUps: { source: string; server: string | null }[];
+    /** Final-click comparison for this precise copy after independent income. */
+    incomeComparison?: InstallComparison;
+    /** Same test after installing the ICE for this exact project and fort. */
+    fortComparison?: InstallComparison;
     stop: string;
     value: number | null;
     position?: {

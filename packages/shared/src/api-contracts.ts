@@ -580,6 +580,8 @@ export type ApiPendingUndoRequest = {
 
 export type ApiAiTurnPresentationState = {
   activeAiSide?: Side;
+  /** A public paid window. The human still owns the turn and the clock. */
+  optionalRunnerWindow?: true;
   canAdvanceAi: boolean;
   pacingMode: ApiAiPacingMode;
 };

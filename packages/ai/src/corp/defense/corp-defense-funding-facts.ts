@@ -18,7 +18,10 @@ import { planInstanceIdForProposal } from "../../plans/plan-instance";
 import { corpRestrictedRezPreparationCandidates } from "../../runtime/corp-restricted-credit-reserve";
 import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
 import { corpBasicCreditsDominatedByCurrentScore } from "../score/score-conditional-credit-funding";
-import { corpScoreRestoresRezReserveBeforeRunnerTurn } from "../score/score-reserve-restoration";
+import {
+  corpScoreRestoresRezReserveBeforeRunnerTurn,
+  freeRezForInstalledCloseout,
+} from "../score/score-reserve-restoration";
 
 export function corpDefenseReserveNeeds(
   input: AiDecisionInput,
@@ -184,6 +187,27 @@ export function corpDefenseReserveNeeds(
       )
     )
       return [];
+    // Once cash drops below the printed price, Defense can request the
+    // same ICE again. Only the exact, sole admitted score can supply it.
+    // The effect never pays a different need, including on the same fort.
+    if (
+      reserve?.observedAtStateVersion === input.playerView.stateVersion &&
+      reserve.currentCredits === input.playerView.own.credits &&
+      !reserve.storedRestrictedCredits &&
+      genericDefenseFundingRequirement(need)
+    ) {
+      const admitted = scoreProjects.filter((project) => project.feasible);
+      const target =
+        admitted.length === 1
+          ? freeRezForInstalledCloseout(input, admitted[0]!)?.target
+          : undefined;
+      if (
+        target?.iceInstanceId === iceInstanceId &&
+        target.serverId === need.serverId &&
+        target.credits === reserve.requiredCredits
+      )
+        return [];
+    }
     const restrictedCreditPreparations = reserve
       ? corpRestrictedRezPreparationCandidates(input, candidates, {
           targetIceInstanceId: iceInstanceId,

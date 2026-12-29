@@ -1,3 +1,4 @@
+import { isScoreFortLayer } from "../plans/corp-strategic-offers";
 import { centralCover, compareTurnEnds } from "../plans/corp-position-tie";
 import type { Components } from "./corp-draw-linear";
 import type {
@@ -36,7 +37,23 @@ export type Price = {
   reuse?: { layers: number; active: number; added: boolean };
   fort?: import("./corp-fort-opportunity").FortReceipt;
   protected?: boolean;
-  contested?: { next: boolean; funded: boolean; theftWins: boolean };
+  // Only for a new project alongside an already installed agenda.
+  additionalProject?: {
+    schedule: import("./corp-score-schedule").ScoreSchedule;
+    counted: boolean;
+  };
+  // Bind the actual target even if a different project supplies the price.
+  advanceProject?: {
+    onlyInstalled?: true;
+    schedule: import("./corp-score-schedule").ScoreSchedule;
+    counted: boolean;
+  };
+  contested?: {
+    next: boolean;
+    funded: boolean;
+    theftWins: boolean;
+    holdingWindows?: { index: number; window: Hold["window"] }[];
+  };
   hold?: Hold;
   schedule?: import("./corp-score-schedule").ScoreSchedule;
   development?: ReturnType<typeof priceDevelopment>["development"];
@@ -49,6 +66,16 @@ export type Price = {
     development?: ReturnType<typeof priceDevelopment>["development"];
   }[];
 };
+
+// With a single copy, the existing HQ receipt already identifies it.
+// With several, require evidence that this particular copy is still held.
+function holdingWindow(winner: Price, held: Price) {
+  if (winner.index === held.index || !held.hold) return;
+  const windows = winner.contested!.holdingWindows;
+  return windows
+    ? windows.find((entry) => entry.index === held.index)?.window
+    : held.hold.window;
+}
 
 // An exposed fort is still exposed. Compare its discounted progress with
 // the extra cost already present in the two linear scores, without adding
@@ -67,14 +94,15 @@ function compareRisk(winner: Price, held: Price) {
   function decision(reason: string, allowed = false) {
     return { against: held.index, reason, extra, gain, cost, allowed };
   }
-  if (!held.hold) return decision("no_hold");
+  const window = holdingWindow(winner, held);
+  if (!window) return decision("no_hold");
   if (theftWins) return decision("theft_wins");
   if (!funded) return decision("shortfall");
   if (!next) return decision("no_score_next");
   if (after.terminal && !before.terminal) return decision("new_terminal");
   if (after.maximum > before.maximum) return decision("higher_maximum");
   if (extra <= 0) return decision("no_extra_exposure", true);
-  if (held.hold.window === "next") return decision("no_time_saved");
+  if (window === "next") return decision("no_time_saved");
   if (gain <= cost + 1e-9) return decision("insufficient_progress");
   return decision("earlier_score", true);
 }
@@ -156,6 +184,90 @@ function centralTie(
   return { ...result, ...kept, method: "reference_ice" as const };
 }
 
+// The same transfer can be better than the HQ incumbent at two sites.
+// Compare its placement costs only for the same physical ICE and sole
+// secured agenda. A different defense, timeline or risk is not a cost tie.
+function transferSiteTie(
+  tied: Price[],
+  prior: Price,
+  options: readonly CentralOption[],
+  iceAt?: IceAt,
+) {
+  if (
+    tied.length !== 2 ||
+    options[prior.index]?.site !== "hq" ||
+    !iceAt ||
+    tied.some((row) => row.hqTransfer !== "secured" || row.total <= prior.total)
+  )
+    return;
+  const a = tied[0]!,
+    b = tied[1]!;
+  const ice = iceAt(a.index);
+  if (!ice || ice !== iceAt(b.index)) return;
+  const x = options[a.index],
+    y = options[b.index];
+  if (
+    !x ||
+    !y ||
+    !isScoreFortLayer(x) ||
+    !isScoreFortLayer(y) ||
+    x.site === y.site
+  )
+    return;
+  const u = x.outlook,
+    v = y.outlook;
+  if (
+    !u ||
+    !v ||
+    u.limited ||
+    v.limited ||
+    u.stop !== "turn_complete" ||
+    v.stop !== "turn_complete" ||
+    !u.after.attack ||
+    !v.after.attack ||
+    u.after.attack !== a.attack ||
+    v.after.attack !== b.attack ||
+    u.after.free < 0 ||
+    v.after.free < 0 ||
+    compareTurnEnds({ outlook: u }, { outlook: v }) !== 0 ||
+    u.after.attack.hq !== v.after.attack.hq ||
+    u.after.attack.rd !== v.after.attack.rd ||
+    u.after.attack.remote !== v.after.attack.remote ||
+    u.after.attack.rez !== v.after.attack.rez ||
+    u.after.progress !== v.after.progress ||
+    u.after.nextTurn !== v.after.nextTurn ||
+    u.after.secondTurn !== v.after.secondTurn ||
+    !a.schedule ||
+    !b.schedule ||
+    a.schedule.kind === "none" ||
+    a.schedule.kind !== b.schedule.kind ||
+    a.schedule.points !== b.schedule.points ||
+    a.schedule.access !== 0 ||
+    b.schedule.access !== 0
+  )
+    return;
+  const delta = y.immediate.credits - x.immediate.credits;
+  if (
+    !delta ||
+    u.after.cash - v.after.cash !== delta ||
+    u.after.free - v.after.free !== delta
+  )
+    return;
+  return {
+    linearLeaders: tied.map((r) => r.index),
+    selected: delta > 0 ? a.index : b.index,
+    target: "score_fort" as const,
+    method: "fort_install_cost" as const,
+    comparisons: [
+      {
+        against: delta > 0 ? b.index : a.index,
+        criterion: "install_cost",
+        delta: Math.abs(delta),
+      },
+    ],
+  };
+}
+
 export function leadingPlanPrices<T extends Pick<Price, "total">>(
   rows: readonly T[],
 ) {
@@ -200,6 +312,47 @@ export function compareEconomicTie(tied: Price[], prior: Price) {
         selected: knownCredit[0]!.index,
         reason: "strict_leader_known_credit_over_unpriced_setup" as const,
       };
+    // A final marker on an accessible agenda does not buy an earlier
+    // window here. Keep the strictly better, safer cash route when the
+    // additional offer ties it. Never prefer cash over a tied incumbent.
+    if (knownCredit.length === 1 && tied.length === 2) {
+      const credit = knownCredit[0]!;
+      const other = tied.find((row) => row !== credit)!;
+      const marker = other.advanceProject;
+      const cash = credit.schedule;
+      const progress = marker?.schedule;
+      if (
+        marker?.onlyInstalled &&
+        marker.counted &&
+        !credit.hold?.counted &&
+        cash?.kind === "second" &&
+        progress?.kind === "second" &&
+        cash.access === 1 &&
+        progress.access === 1 &&
+        cash.afterSaving &&
+        cash.afterSaving.access === progress.afterSaving?.access &&
+        cash.points === progress.points &&
+        cash.floor === progress.floor &&
+        cash.advance === progress.advance + 1 &&
+        cash.jointRez === progress.jointRez &&
+        cash.free - cash.advance > progress.free - progress.advance &&
+        !credit.attack.terminal &&
+        !other.attack.terminal &&
+        credit.attack.maximum === other.attack.maximum &&
+        credit.attack.exposure === other.attack.exposure &&
+        credit.attack.exposure < prior.attack.exposure &&
+        credit.endings?.length === 1 &&
+        other.endings?.length === 1 &&
+        credit.endings[0]!.path.length === 1 &&
+        credit.endings[0]!.path[0] === "gain_credit" &&
+        other.endings[0]!.path.length === 1 &&
+        other.endings[0]!.path[0] === "advance_card"
+      )
+        return {
+          selected: credit.index,
+          reason: "safer_leader_keeps_liquidity_at_same_score_window" as const,
+        };
+    }
     // Do not turn unknown payoffs, incomparable boards or genuinely equal
     // leaders into an invented priority.
     if (safe.length !== tied.length) return;
@@ -237,7 +390,63 @@ export function compareEconomicTie(tied: Price[], prior: Price) {
   };
 }
 
+function contestedRisk(winner: Price, prior: Price, rows: readonly Price[]) {
+  // The actual incumbent and all equally best holds retain their guard.
+  let risk = compareRisk(winner, prior);
+  const holds = rows.filter((r) => holdingWindow(winner, r));
+  const bestHold = Math.max(...holds.map((r) => r.total));
+  for (const held of holds) {
+    if (!risk.allowed) break;
+    if (bestHold - held.total <= 1e-9) risk = compareRisk(winner, held);
+  }
+  return risk;
+}
+
 // A switch requires one bound slot and a strict advantage over the incumbent.
+// A proved, strictly superior HQ transfer is an independent admissible
+// purpose. An unexecutable or unsafe high scalar sibling cannot veto it.
+// Preserve every measured row; only the winner pool excludes risk failures.
+export function transferRankingRows(rows: Price[], reference: number) {
+  const prior = rows.find((row) => row.index === reference);
+  const riskIncreased = (row: Price, before: Price) =>
+    row.attack.maximum > before.attack.maximum ||
+    row.attack.exposure > before.attack.exposure ||
+    (row.attack.terminal && !before.attack.terminal);
+  if (
+    !prior ||
+    !rows.some(
+      (row) =>
+        row.hqTransfer === "secured" &&
+        row.total > prior.total + 1e-9 &&
+        row.protected !== false &&
+        !riskIncreased(row, prior),
+    )
+  )
+    return {
+      eligible: rows,
+      excluded: [] as { index: number; reason: string }[],
+    };
+  const excluded: { index: number; reason: string }[] = [];
+  const eligible = rows.filter((row) => {
+    if (row === prior) return true;
+    const reason =
+      row.hqTransfer === "unproved"
+        ? "hq_transfer_unproved"
+        : row.protected === false
+          ? !row.contested
+            ? "unfunded"
+            : contestedRisk(row, prior, rows).allowed
+              ? undefined
+              : "increased_risk"
+          : riskIncreased(row, prior)
+            ? "increased_risk"
+            : undefined;
+    if (reason) excluded.push({ index: row.index, reason });
+    return !reason;
+  });
+  return { eligible, excluded };
+}
+
 export function rankCorpPlans(
   rows: Price[],
   reference: number,
@@ -250,9 +459,12 @@ export function rankCorpPlans(
   rows: Price[];
   leaders: number[];
   risk?: ReturnType<typeof compareRisk>;
-  tieBreak?: NonNullable<ReturnType<typeof centralTie>>;
+  tieBreak?: NonNullable<
+    ReturnType<typeof centralTie | typeof transferSiteTie>
+  >;
   beyondVictory?: { pointsNeeded: number };
   economicTie?: NonNullable<ReturnType<typeof compareEconomicTie>>;
+  transferRiskExcluded?: { index: number; reason: string }[];
 } {
   const prior = rows.find((row) => row.index === reference);
   if (
@@ -269,10 +481,12 @@ export function rankCorpPlans(
     )
   )
     throw Error("corp_competition:invalid_prices");
-  const tied = leadingPlanPrices(rows);
+  const transfer = transferRankingRows(rows, reference);
+  const tied = leadingPlanPrices(transfer.eligible);
   const tieBreak =
     tied.length > 1 && centralOptions && !tied.includes(prior)
-      ? centralTie(tied, prior, centralOptions, iceAt)
+      ? (centralTie(tied, prior, centralOptions, iceAt) ??
+        transferSiteTie(tied, prior, centralOptions, iceAt))
       : undefined;
   const economicTie =
     compareFreeEconomy && tied.length > 1 && !tieBreak
@@ -286,6 +500,9 @@ export function rankCorpPlans(
   const order = {
     rows,
     leaders,
+    ...(transfer.excluded.length
+      ? { transferRiskExcluded: transfer.excluded }
+      : {}),
     ...(tieBreak ? { tieBreak } : {}),
     ...(economicTie ? { economicTie } : {}),
   };
@@ -296,15 +513,7 @@ export function rankCorpPlans(
     return { reason: "hq_transfer_unproved", ...order };
   if (winner.protected === false) {
     if (!winner.contested) return { reason: "unfunded", ...order };
-    // An incumbent operation can be worse than a credit click. Require
-    // the same guard against every equally best way of keeping the card.
-    let risk = compareRisk(winner, prior);
-    const holds = rows.filter((r) => r.hold);
-    const bestHold = Math.max(...holds.map((r) => r.total));
-    for (const held of holds) {
-      if (!risk.allowed) break;
-      if (bestHold - held.total <= 1e-9) risk = compareRisk(winner, held);
-    }
+    const risk = contestedRisk(winner, prior, rows);
     const reason = risk.allowed
       ? "change"
       : risk.reason === "shortfall"
