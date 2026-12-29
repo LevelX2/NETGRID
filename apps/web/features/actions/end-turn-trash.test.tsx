@@ -75,7 +75,6 @@ function buttons(
             }}
             hasHiddenContextActions={false}
             actionCapacities={{ corp: 3, runner: 4 }}
-            priorityWindowHoldEnabled={false}
             disabled={false}
             selectedDiscardOptionIds={[]}
             selectedFieldCardChoiceOptionIds={[]}

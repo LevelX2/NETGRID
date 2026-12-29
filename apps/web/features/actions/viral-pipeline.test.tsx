@@ -45,7 +45,6 @@ function panel(view: PlayerView) {
         selectedContext={null}
         hasHiddenContextActions={contextualActions.length > 0}
         actionCapacities={{ corp: 3, runner: 4 }}
-        priorityWindowHoldEnabled={false}
         disabled={false}
         selectedDiscardOptionIds={[]}
         selectedFieldCardChoiceOptionIds={[]}
@@ -54,7 +53,6 @@ function panel(view: PlayerView) {
         onChoiceOptions={noop}
         onDiscardChoiceToggle={noop}
         onFieldCardChoiceClear={noop}
-        onPriorityWindowHoldEnabled={noop}
         enrichCard={(card) => card}
         connection="online"
         onClearContext={noop}

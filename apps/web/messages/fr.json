@@ -609,7 +609,8 @@
       "simulationSpeed": "Vitesse de simulation",
       "pause": "Pause",
       "resume": "Reprendre",
-      "aiStep": "Action suivante",
+      "windowHold": "Avec l’arrêt des fenêtres en mode Normal ou Renforcé, chaque clic sur « Relancer le bot » déclenche une seule action du bot.",
+      "thinking": "Le bot réfléchit…",
       "resumeAi": "Relancer le bot",
       "hint": {
         "manual": "En pause. Le dernier état de la partie reste visible.",
@@ -3046,7 +3047,7 @@
     "turnDecision": {
       "turn": "Tour {turn} · {side}",
       "you": "Vous décidez",
-      "bot": "Le bot décide",
+      "bot": "Au bot de jouer",
       "sideDecides": "{side} décide",
       "pending": "Décision en attente",
       "youMayReact": "Vous pouvez réagir",

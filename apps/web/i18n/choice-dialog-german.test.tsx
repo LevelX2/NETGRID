@@ -88,7 +88,6 @@ function renderDialog(
             selectedContext={null}
             hasHiddenContextActions={false}
             actionCapacities={{ corp: 3, runner: 4 }}
-            priorityWindowHoldEnabled={false}
             disabled={false}
             selectedDiscardOptionIds={[]}
             selectedFieldCardChoiceOptionIds={[]}
@@ -97,7 +96,6 @@ function renderDialog(
             onChoiceOptions={noop}
             onDiscardChoiceToggle={noop}
             onFieldCardChoiceClear={noop}
-            onPriorityWindowHoldEnabled={noop}
             enrichCard={(card) => card}
             connection="online"
             onClearContext={noop}

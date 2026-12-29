@@ -113,6 +113,7 @@ export function OptionsPanel({
   colorScheme,
   cuePosition,
   aiPacingMode,
+  simulationPacing,
   modal = false,
   legalPages,
   matchView,
@@ -193,6 +194,7 @@ export function OptionsPanel({
   colorScheme: ColorScheme;
   cuePosition: CuePositionPreference;
   aiPacingMode: AiPacingMode;
+  simulationPacing: boolean;
   modal?: boolean;
   legalPages?: LegalPages | undefined;
   matchView?: Pick<PlayerView, "traceRulesProfile">;
@@ -379,7 +381,11 @@ export function OptionsPanel({
                 />
               </section>
               <section className="optionGroup">
-                <AiPacingSettings mode={aiPacingMode} onMode={onAiPacingMode} />
+                <AiPacingSettings
+                  mode={aiPacingMode}
+                  simulation={simulationPacing}
+                  onMode={onAiPacingMode}
+                />
               </section>
               <section className="optionGroup">
                 <ChronicleDetailSettings
@@ -1258,12 +1264,17 @@ function CardSizeSliderRow({
 
 function AiPacingSettings({
   mode,
+  simulation,
   onMode,
 }: {
   mode: AiPacingMode;
+  simulation: boolean;
   onMode(value: AiPacingMode): void;
 }) {
   const t = useTranslations("Settings.aiPacing");
+  const modes: AiPacingMode[] = simulation
+    ? ["manual", "paced", "fast"]
+    : ["paced", "fast"];
   return (
     <div className="aiPacingSettings">
       <h3>{t("title")}</h3>
@@ -1272,7 +1283,7 @@ function AiPacingSettings({
         role="group"
         aria-label={t("title")}
       >
-        {(["manual", "paced", "fast"] as const).map((value) => (
+        {modes.map((value) => (
           <button
             className={mode === value ? "active" : ""}
             aria-pressed={mode === value}
@@ -1282,15 +1293,11 @@ function AiPacingSettings({
             title={t(`help.${value}`)}
             aria-describedby={`ai-pacing-help-${value}`}
           >
-            {value === "manual"
-              ? t("manual")
-              : value === "paced"
-                ? t("paced")
-                : t("fast")}
+            {t(value)}
           </button>
         ))}
       </div>
-      {(["manual", "paced", "fast"] as const).map((value) => (
+      {modes.map((value) => (
         <span
           className="srOnly"
           id={`ai-pacing-help-${value}`}
@@ -1299,7 +1306,10 @@ function AiPacingSettings({
           {t(`help.${value}`)}
         </span>
       ))}
-      <p className="settingsHelp">{t(`help.${mode}`)}</p>
+      <p className="settingsHelp">
+        {t(`help.${mode}`)}
+        {!simulation && ` ${t("windowHold")}`}
+      </p>
     </div>
   );
 }

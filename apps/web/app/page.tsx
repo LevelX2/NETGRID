@@ -9,7 +9,11 @@ import { isCurrentPlay } from "../features/actions/current-play";
 import { useAccessContinuation } from "../features/actions/useAccessContinuation";
 import { useAccessEvents } from "../features/actions/useAccessEvents";
 import { useActionCueEvents } from "../features/actions/useActionCueEvents";
-import { sendAiAdvance, useAiPacing } from "../features/actions/useAiPacing";
+import {
+  sendAiAdvance,
+  useAiAdvanceFeedback,
+  useAiPacing,
+} from "../features/actions/useAiPacing";
 import { useAutomaticActions } from "../features/actions/useAutomaticActions";
 import { usePaymentSupport } from "../features/actions/usePaymentSupport";
 import { WorkspaceReloadContext } from "../features/app-shell/DeferredWorkspace";
@@ -136,6 +140,7 @@ import {
   activeRunIceInstanceId,
   aiAdvanceRequestMode,
   aiPacingFallbackDelayMs,
+  aiPacingForGame,
   baseActionSlotCapacity,
   groupRunnerRigCards,
   attachedSpareParts,
@@ -526,7 +531,7 @@ function GamePage({
     setColorScheme,
     cardDisplayMode,
     setCardDisplayMode,
-    localAiPacingMode,
+    localAiPacingMode: savedAiPacingMode,
     setLocalAiPacingMode,
     aiPacingSettingsReady,
     railLayout,
@@ -885,7 +890,6 @@ function GamePage({
     setAiDecisionDebugOverlayEnabled,
     setExposedCardHighlightEnabled,
     setPlayableHandHighlightEnabled,
-    setPriorityWindowHoldEnabled,
     actionPanelOverlayPosition,
     setActionPanelOverlayPosition,
     aiDecisionDebugOverlayPosition,
@@ -1394,6 +1398,12 @@ function GamePage({
   const isHumanVsHuman = playMode === "human_vs_human";
   const isHumanVsAi = playMode === "human_vs_ai";
   const isAiVsAiMatch = session?.mode === "ai_vs_ai";
+  const simulationPacing = (session?.mode ?? gameMode) === "ai_vs_ai";
+  const { tempo: localAiPacingMode, trigger: aiPacingTrigger } = aiPacingForGame(
+    savedAiPacingMode,
+    simulationPacing,
+    priorityWindowHoldEnabled,
+  );
   const phoneBoard = phone && !isAiVsAiMatch;
   const [phoneLog, setPhoneLog] = useState(false);
   const railScope = payload
@@ -1443,15 +1453,18 @@ function GamePage({
   const traceTagConfirmationRequired =
     currentActionCue?.traceTagOutcome?.pending === false;
   const aiPacingFallbackDelay = aiPacingFallbackDelayMs(
-    localAiPacingMode,
+    aiPacingTrigger,
     hasPendingAiCue,
   );
-  const showAiPacingFallbackControls = Boolean(
+  const aiAdvance = useAiAdvanceFeedback(session, payload, connection);
+  const showAiPacingControls = Boolean(
     aiTurnPresentation?.canAdvanceAi &&
     !matchEnded &&
     !traceTagConfirmationRequired &&
     (isAiVsAiMatch ||
-      (aiPacingFallbackDelay !== null &&
+      aiAdvance.phase === "thinking" ||
+      (aiAdvance.phase === "idle" &&
+        aiPacingFallbackDelay !== null &&
         (aiPacingFallbackDelay === 0 || aiPacingFallbackVisible))),
   );
   const aiSlotDisabled = hasAiOpponent && aiDeckPolicy !== "selected";
@@ -2902,10 +2915,10 @@ function GamePage({
       submitChoiceOptions(action, choiceId, ids, { confirmationAudio: false }),
   });
 
-  const advanceAi = (
-    mode: "single_step" | "until_human" = "single_step",
-  ): boolean => {
+  const advanceAi = (automatic = false): boolean => {
     if (
+      aiAdvance.isInFlight() ||
+      (automatic && priorityWindowHoldEnabled) ||
       !session ||
       !payload ||
       payload.matchResumePending ||
@@ -2926,9 +2939,10 @@ function GamePage({
           sendSocketMessage("advance_ai", {
             knownStateVersion: payload.playerView.stateVersion,
             knownMatchVersion: payload.matchVersion,
-            mode,
+            mode: aiAdvanceRequestMode(aiPacingTrigger, isAiVsAiMatch),
           }),
         () => {
+          aiAdvance.sent(automatic);
           setPreparedAiDecisionDebug(null);
           dismissActionCueForAiAdvance();
         },
@@ -2955,11 +2969,11 @@ function GamePage({
     aiDecisionDebugShouldWaitForPreparation,
     interactionPresentationBlocked,
     traceTagConfirmationRequired,
-    localAiPacingMode,
+    localAiPacingMode: aiPacingTrigger,
     hasPendingCue: Boolean(currentActionCue) || actionCueQueue.length > 0,
     actionCueAutoDismissMs,
     pendingAiAdvanceKeyRef,
-    advanceAi,
+    advanceAi: () => advanceAi(true),
     isAiVsAiMatch,
     aiPacingFallbackDelay,
     setAiPacingFallbackVisible,
@@ -3237,6 +3251,7 @@ function GamePage({
       localizedUserError,
       clearAiAdvance: () => {
         pendingAiAdvanceKeyRef.current = null;
+        if (message.type === "error") aiAdvance.clear();
       },
       clearContinuation,
       clearPayments,
@@ -3579,6 +3594,7 @@ function GamePage({
     colorScheme,
     cuePosition,
     aiPacingMode: localAiPacingMode,
+    simulationPacing,
     onActionCueAutoDismissMs: setActionCueAutoDismissMs,
     onActionCueDisplayMode: setActionCueDisplayMode,
     onActionCuesEnabled: setActionCuesEnabled,
@@ -4098,8 +4114,6 @@ function GamePage({
   const windowControls = !matchEnded && (
     <PlayerWindowControls
       phoneBoard={phoneBoard}
-      hold={priorityWindowHoldEnabled}
-      onHold={setPriorityWindowHoldEnabled}
       mode={actionPanelMode}
       onMode={setActionPanelMode}
     />
@@ -4141,6 +4155,7 @@ function GamePage({
     ) : null;
   const statusFor = (side: Side) => (
     <>
+      {side === activeView.side && windowControls}
       {side === activeView.side ? playerPanel : opponentPanel}
       <div className="barDetails">
         {!matchEnded &&
@@ -4152,7 +4167,6 @@ function GamePage({
               activeAiSide={aiTurnPresentation?.activeAiSide ?? undefined}
             />
           )}
-        {side === activeView.side && windowControls}
         {side === activeView.side && !phoneBoard && (
           <HandContext
             info={activeView}
@@ -4215,16 +4229,17 @@ function GamePage({
     : humanOpponentIsAi
       ? "botOpponent"
       : "human";
-  const pacingControls = showAiPacingFallbackControls ? (
+  const pacingControls = showAiPacingControls ? (
     <AiPacingControls
       presentation={aiTurnPresentation}
+      phase={aiAdvance.phase}
       mode={localAiPacingMode}
       connection={connection}
       observerMode={isAiVsAiMatch}
       onMode={updateLocalAiPacingMode}
       onAdvance={() => {
         if (isAiVsAiMatch) updateLocalAiPacingMode("manual");
-        advanceAi(aiAdvanceRequestMode(localAiPacingMode, isAiVsAiMatch));
+        advanceAi();
       }}
     />
   ) : null;
@@ -4288,7 +4303,6 @@ function GamePage({
         cardContextActive={selectedActionContext?.kind === "card"}
         hiddenContextHint={hiddenContextHint}
         actionCapacities={actionSlotCapacities}
-        priorityWindowHoldEnabled={priorityWindowHoldEnabled}
         {...(aiTurnPresentation?.activeAiSide
           ? {
               activeAiSide: aiTurnPresentation.activeAiSide,
@@ -4304,9 +4318,6 @@ function GamePage({
         onDiscardChoiceToggle={toggleDiscardOption}
         onFieldCardChoiceClear={clearFieldCardChoiceSelection}
         onFieldCardChoiceToggle={toggleFieldCardChoiceCardOptions}
-        onPriorityWindowHoldEnabled={
-          phoneBoard ? setPriorityWindowHoldEnabled : undefined
-        }
         enrichCard={enrichCard}
         connection={connection}
         onClearContext={() => setSelectedActionContext(null)}
@@ -4655,6 +4666,7 @@ function GamePage({
               displayMode={cardDisplayMode}
               cueDisplayMode={actionCueDisplayMode}
               autoDismissMs={actionCueDurationMs}
+              aiAdvancePending={aiAdvance.phase !== "idle"}
               canAdvanceAi={Boolean(
                 aiTurnPresentation?.canAdvanceAi &&
                 connection === "online" &&
@@ -4685,9 +4697,7 @@ function GamePage({
               }}
               onAdvanceAi={() => {
                 pendingAiAdvanceKeyRef.current = null;
-                advanceAi(
-                  aiAdvanceRequestMode(localAiPacingMode, isAiVsAiMatch),
-                );
+                advanceAi();
               }}
             />
           ) : null}
@@ -4717,7 +4727,6 @@ function GamePage({
                 cardContextActive={selectedActionContext?.kind === "card"}
                 hiddenContextHint={hiddenContextHint}
                 actionCapacities={actionSlotCapacities}
-                priorityWindowHoldEnabled={priorityWindowHoldEnabled}
                 {...(aiTurnPresentation?.activeAiSide
                   ? { activeAiSide: aiTurnPresentation.activeAiSide }
                   : {})}
@@ -5061,12 +5070,7 @@ function GamePage({
               busy={seriesTransitioning || connection !== "online"}
               onRetry={() => {
                 pendingAiAdvanceKeyRef.current = null;
-                if (
-                  advanceAi(
-                    aiAdvanceRequestMode(localAiPacingMode, isAiVsAiMatch),
-                  )
-                )
-                  setAiFailure(null);
+                if (advanceAi()) setAiFailure(null);
               }}
               onReplay={() => void replayAfterAiFailure()}
               onEnd={() => void endAfterAiFailure()}

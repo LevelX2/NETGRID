@@ -2,12 +2,14 @@ import { useTranslations } from "use-intl/react";
 import { Bot, FastForward, Pause, Play, StepForward } from "lucide-react";
 import type { ApiSidePayload } from "@netgrid/shared";
 
+import type { AiAdvancePhase } from "../actions/useAiPacing";
 import type { AiPacingMode } from "../settings/settings-model";
 
 type ClientPayload = ApiSidePayload;
 
 export function AiPacingControls({
   presentation,
+  phase = "idle",
   mode,
   connection,
   observerMode = false,
@@ -15,6 +17,7 @@ export function AiPacingControls({
   onMode,
 }: {
   presentation: ClientPayload["aiTurnPresentation"] | undefined;
+  phase?: AiAdvancePhase;
   mode: AiPacingMode;
   connection: "offline" | "connecting" | "online";
   observerMode?: boolean;
@@ -23,19 +26,29 @@ export function AiPacingControls({
 }) {
   const t = useTranslations("Settings.aiPacing");
   if (!presentation?.canAdvanceAi) return null;
-  const advanceButton = (
-    <button
-      className="aiStepButton"
-      data-testid="ai-advance"
-      onClick={onAdvance}
-      disabled={connection !== "online"}
-      type="button"
-    >
-      {observerMode ? <StepForward size={14} /> : <Bot size={14} />}
-      {t(observerMode ? "manual" : mode === "manual" ? "aiStep" : "resumeAi")}
-    </button>
-  );
-  if (!observerMode) return advanceButton;
+  const advanceControl =
+    phase === "thinking" ? (
+      <div
+        className="aiStepButton aiThinking"
+        role="status"
+        data-testid="ai-thinking"
+      >
+        <span className="aiThinkingLed" aria-hidden="true" />
+        {t("thinking")}
+      </div>
+    ) : (
+      <button
+        className="aiStepButton"
+        data-testid="ai-advance"
+        onClick={onAdvance}
+        disabled={phase !== "idle" || connection !== "online"}
+        type="button"
+      >
+        {observerMode ? <StepForward size={14} /> : <Bot size={14} />}
+        {t(observerMode ? "manual" : "resumeAi")}
+      </button>
+    );
+  if (!observerMode) return advanceControl;
   return (
     <section className="section aiPacingPanel" data-testid="ai-pacing">
       <div className="sectionTitleLine">
@@ -72,7 +85,7 @@ export function AiPacingControls({
           </button>
         </div>
       ) : null}
-      {advanceButton}
+      {advanceControl}
     </section>
   );
 }

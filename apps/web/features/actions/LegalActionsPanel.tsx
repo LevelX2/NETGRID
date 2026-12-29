@@ -1,6 +1,6 @@
 "use client";
 
-import { useContext, type ReactNode } from "react";
+import { useContext } from "react";
 import {
   groupAmountActions,
   isAmountChoice,
@@ -49,10 +49,7 @@ import {
   actionSlotSideForView,
   currentTurnNumberForView,
 } from "../game-board/board-view-helpers";
-import {
-  OverflowAwareActionButton,
-  PriorityWindowHoldToggle,
-} from "./ActionControls";
+import { OverflowAwareActionButton } from "./ActionControls";
 import {
   CardChoicePanel,
   cardChoiceTitle,
@@ -98,7 +95,6 @@ export function LegalActionsPanel({
   cardContextActive = false,
   hiddenContextHint = null,
   actionCapacities,
-  priorityWindowHoldEnabled,
   activeAiSide,
   disabled,
   highlighted = false,
@@ -110,7 +106,6 @@ export function LegalActionsPanel({
   onDiscardChoiceToggle,
   onFieldCardChoiceClear,
   onFieldCardChoiceToggle,
-  onPriorityWindowHoldEnabled,
   enrichCard,
   connection,
   onClearContext,
@@ -126,7 +121,6 @@ export function LegalActionsPanel({
   cardContextActive?: boolean;
   hiddenContextHint?: string | null;
   actionCapacities: Record<Side, number>;
-  priorityWindowHoldEnabled: boolean;
   activeAiSide?: Side;
   disabled: boolean;
   highlighted?: boolean;
@@ -147,7 +141,6 @@ export function LegalActionsPanel({
   onDiscardChoiceToggle(optionId: SelectionId): void;
   onFieldCardChoiceClear(): void;
   onFieldCardChoiceToggle?(optionIds: SelectionId[]): void;
-  onPriorityWindowHoldEnabled?: ((enabled: boolean) => void) | undefined;
   enrichCard(card: VisibleCard): DisplayVisibleCard;
   connection: "offline" | "connecting" | "online";
   onClearContext(): void;
@@ -389,9 +382,7 @@ export function LegalActionsPanel({
             view={view}
             showTurnTitle={!statusProvided}
             actionCapacities={actionCapacities}
-            priorityWindowHoldEnabled={priorityWindowHoldEnabled}
             activeAiSide={activeAiSide}
-            onPriorityWindowHoldEnabled={onPriorityWindowHoldEnabled}
           />
         ) : null}
         <h2>
@@ -577,9 +568,7 @@ export function LegalActionsPanel({
         view={view}
         showTurnTitle={!statusProvided}
         actionCapacities={actionCapacities}
-        priorityWindowHoldEnabled={priorityWindowHoldEnabled}
         activeAiSide={activeAiSide}
-        onPriorityWindowHoldEnabled={onPriorityWindowHoldEnabled}
       />
       <div className="actions">
         {renderActions(primaryActions, true)}
@@ -625,7 +614,6 @@ export function ReadOnlyTurnActionPanel({
       <TurnActionHeader
         view={view}
         actionCapacities={actionCapacities}
-        priorityWindowHoldEnabled={false}
         activeAiSide={undefined}
       />
     </section>
@@ -636,16 +624,12 @@ function TurnActionHeader({
   view,
   showTurnTitle = true,
   actionCapacities,
-  priorityWindowHoldEnabled,
   activeAiSide,
-  onPriorityWindowHoldEnabled,
 }: {
   view: PlayerView;
   actionCapacities: Record<Side, number>;
-  priorityWindowHoldEnabled: boolean;
   activeAiSide: Side | undefined;
   showTurnTitle?: boolean;
-  onPriorityWindowHoldEnabled?: ((enabled: boolean) => void) | undefined;
 }) {
   const { playerBars } = useBoardLayout();
   if (playerBars) return null;
@@ -655,14 +639,7 @@ function TurnActionHeader({
       showTurnTitle={showTurnTitle}
       actionCapacities={actionCapacities}
       activeAiSide={activeAiSide}
-    >
-      {onPriorityWindowHoldEnabled && (
-        <PriorityWindowHoldToggle
-          enabled={priorityWindowHoldEnabled}
-          onToggle={onPriorityWindowHoldEnabled}
-        />
-      )}
-    </TurnActionSummary>
+    />
   );
 }
 
@@ -671,13 +648,11 @@ export function TurnActionSummary({
   showTurnTitle = true,
   actionCapacities,
   activeAiSide,
-  children,
 }: {
   view: PlayerView;
   actionCapacities: Record<Side, number>;
   activeAiSide?: Side | undefined;
   showTurnTitle?: boolean;
-  children?: ReactNode;
 }) {
   const t = useTranslations("Actions.panel");
   const { playerBars } = useBoardLayout();
@@ -694,21 +669,18 @@ export function TurnActionSummary({
 
   return (
     <div className={`turnActionHeader side-${currentTurnSide}`}>
-      {!playerBars && (showTurnTitle || children) && (
+      {!playerBars && showTurnTitle && (
         <div className="turnActionHeaderTop">
-          {showTurnTitle && (
-            <h2>
-              {t("turnActions", {
-                turn: currentTurnNumberForView(view),
-                actor: t(
-                  activeAiSide === currentTurnSide
-                    ? `sideAi.${currentTurnSide}`
-                    : `side.${currentTurnSide}`,
-                ),
-              })}
-            </h2>
-          )}
-          {children}
+          <h2>
+            {t("turnActions", {
+              turn: currentTurnNumberForView(view),
+              actor: t(
+                activeAiSide === currentTurnSide
+                  ? `sideAi.${currentTurnSide}`
+                  : `side.${currentTurnSide}`,
+              ),
+            })}
+          </h2>
         </div>
       )}
       <div

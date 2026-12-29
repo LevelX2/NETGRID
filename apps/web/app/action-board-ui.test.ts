@@ -35,6 +35,7 @@ import {
   actionCueInteractionAmbience,
   aiAdvanceRequestMode,
   aiPacingFallbackDelayMs,
+  aiPacingForGame,
   aiPacingDelayMs,
   armoredFridgeAblativeCounterBadge,
   actionsInteractionAmbience,
@@ -3540,6 +3541,27 @@ describe("V1.0.5 action board UI helpers", () => {
     expect(aiPacingFallbackDelayMs("paced", false)).toBe(4000);
     expect(aiPacingFallbackDelayMs("fast", false)).toBe(4000);
     expect(aiPacingFallbackDelayMs("paced", true)).toBeNull();
+  });
+
+  it("uses window hold as the only player step control, including fast mode", () => {
+    for (const saved of ["manual", "paced", "fast"] as const) {
+      const tempo = saved === "manual" ? "paced" : saved;
+      expect(aiPacingForGame(saved, false, false)).toEqual({
+        tempo,
+        trigger: tempo,
+      });
+      const held = aiPacingForGame(saved, false, true);
+      expect(held.tempo).toBe(tempo);
+      expect(aiPacingDelayMs(held.trigger, false, 0)).toBeNull();
+      expect(aiPacingFallbackDelayMs(held.trigger, false)).toBe(0);
+      expect(aiAdvanceRequestMode(held.trigger, false)).toBe("single_step");
+      for (const hold of [true, false]) {
+        expect(aiPacingForGame(saved, true, hold)).toEqual({
+          tempo: saved,
+          trigger: saved,
+        });
+      }
+    }
   });
 
   it("keeps every observed AI-vs-AI advance to one visible server step", () => {
