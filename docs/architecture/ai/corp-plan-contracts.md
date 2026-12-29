@@ -605,6 +605,15 @@ Marker und die Verteidigungskosten neu. Die gemeinsame Aktivierungssumme
 der Stellung vor Abzug der Marker muss weiter finanzierbar sein. Ein
 günstigerer Teil der Abwehr darf den fehlenden Betrag nicht verdecken.
 
+Das vorbereitete Projekt behält seine Zuordnung. Eine andere Agenda im
+HQ kann beim tatsächlichen letzten Klick einen eigenen Vergleich für
+dasselbe konkrete Fort erhalten. Dafür müssen beide Karten noch im HQ
+liegen. Das andere Projekt hat eine eigene Identität, einen eigenen
+Einbaubefehl und einen vollständigen Nachweis für Kosten, Zugriffe und
+Entwicklung. Es erbt weder den Schutzbeleg noch den Vorrang des
+vorbereiteten Projekts. Ein bereits ausführbarer vorrangiger Auftrag
+behält seine Sperrwirkung.
+
 Ist der bisherige Vorschlag eine verdeckte Kartensuche der Verteidigung
 für den Agendaeinbau, bleibt ihr Wert offen. Ein tatsächlich zugelassener
 Einbau und weitere messbare Alternativen können dennoch eigene Preise
@@ -632,6 +641,17 @@ Zeitplan und den Grund eines Risikoeinwands fest. Ein abgelehnter
 Einbau liefert dem Geldzug keinen Fortschritt. Bei mehreren Agenden
 ist dieser Vergleich je Karte auf die jeweilige Kopie beschränkt. Der
 spätere gemeinsame Vergleich kann auch eine andere Karte anrechnen.
+
+Auch nach einem für die Wertung angebotenen ICE kann eine noch
+zugängliche Agenda beim letzten Klick sinnvoll sein. Die private
+Vorschau ordnet dieses ICE im erreichten Zustand seinem konkreten Fort
+zu, einschließlich eines neu entstandenen Außenforts. Sie prüft nur
+die dafür vorgesehene Agenda und verwendet die bereits erreichten
+Haltewege nach genau diesem ersten Klick. Der Vermerk `fortComparison`
+gehört zu dieser Vorschau. Gleichstand oder ein günstigerer Halteweg
+bringen dem Ausbau keinen Fortschritt für den Einbau. Der spätere
+Vergleich am Brett hat einen eigenen Ausgangspunkt. Die Werte sind
+jeweils innerhalb des zugehörigen Vergleichs zu lesen.
 
 Haben zwei bereits angebotene Einbauten nach dem Geldeingang denselben
 Suchrang, prüft die Vorschau bei der zweiten Karte oder dem anderen

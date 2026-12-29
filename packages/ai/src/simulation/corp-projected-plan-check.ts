@@ -86,7 +86,7 @@ export function projectedPlanReview(
         ["P1", "P2", "P3"].includes(defense.band.priorityClass)
       );
     }
-    return (step, provider, recordIce, afterIncome) => {
+    return (step, provider, recordIce, compareWithHold) => {
       const action = exact(input.legalActions, step);
       const claimed = claims.some(
         (r) =>
@@ -204,7 +204,7 @@ export function projectedPlanReview(
       if (review.stage === "route") return null;
       if (
         contestedDiscount !== undefined &&
-        afterIncome &&
+        compareWithHold &&
         provider === "score" &&
         current.playerView.own.clicks === 2 &&
         !path.length &&
@@ -240,9 +240,9 @@ export function projectedPlanReview(
           target: need.targetServerId,
           maximum: need.objective.maximumRunnerAccessSuccessProbability,
         };
-        // Price exactly the held endings that the same income head
-        // reached. The actual last click must still rebind and compete.
-        afterIncome((end, alternatives, observe) => {
+        // Use only the reached holds after this same receipt or ICE.
+        // The actual last click must still rebind and compete.
+        compareWithHold((end, alternatives, observe) => {
           const holds = alternatives.flatMap(({ step, end }) => {
             const a = exact(input.legalActions, step);
             if (

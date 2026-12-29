@@ -3209,7 +3209,166 @@ it.each([
 );
 
 it.each([
+  { layer: 450, reverse: false },
+  { layer: 450, reverse: true },
+  { layer: 451, reverse: true },
+])(
+  "T compares both physical copies at the actual fort without reusing a plan %j",
+  ({ layer, reverse }) => {
+    const opening = developmentPosition({
+      cash: 14,
+      clicks: 2,
+      cards: [424, 567, 529, layer],
+    });
+    opening.turnSerial = 12;
+    opening.corpDevelopment.turnSerial = 12;
+    // The builder selects a definition's first instance. Move a real
+    // second copy from R&D and keep the original snapshot and deck size.
+    const extra = opening.corp.rd.find(
+      (id) => opening.cardInstances[id]!.definitionId === 424,
+    )!;
+    expect(extra).toBeDefined();
+    opening.corp.rd = opening.corp.rd.filter((id) => id !== extra);
+    opening.corp.hq.unshift(extra);
+    opening.cardInstances[extra] = {
+      ...opening.cardInstances[extra]!,
+      zone: { side: "corp", zone: "hq" },
+    };
+    const copies = opening.corp.hq.filter(
+      (id) => opening.cardInstances[id]!.definitionId === 424,
+    );
+    expect(new Set(copies).size).toBe(2);
+    expect(validateGameState(opening).ok).toBe(true);
+    releaseAiMatchRuntime(opening.matchId);
+    try {
+      const first = diagnose(opening, "Maestro", corp, true, true);
+      expect(
+        first.summary.legal.find((a) => a.id === first.summary.choice),
+      ).toMatchObject({
+        type: "install_card",
+        definition: layer,
+        target: "r1",
+      });
+      const second = diagnose(
+        first.state,
+        "Maestro",
+        corp,
+        true,
+        true,
+        reverse,
+      );
+      const c = second.summary.probe.search!.strategicChoice!;
+      const { rows } = validateCompetitionPriceReceipt(c);
+      const actions = copies.map(
+        (id) =>
+          getLegalActions(first.state, "corp").find(
+            (a) =>
+              a.type === "install_card" &&
+              a.source === id &&
+              a.payload?.serverId === "r1",
+          )!,
+      );
+      const slots = actions.map((a) =>
+        c.bindings.findIndex((b) => b.action === a.actionId),
+      );
+      expect(new Set(slots.map((i) => c.bindings[i]!.root)).size).toBe(2);
+      const prices = slots.map((i) => rows!.find((r) => r.index === i)!);
+      expect(prices[0]!.total).toBe(prices[1]!.total);
+      for (const row of prices)
+        expect(row).toMatchObject({
+          protected: layer === 451,
+          schedule: { advance: 5, points: 3, access: layer === 451 ? 0 : 1 },
+        });
+      for (const a of actions) {
+        const placed = play(first.state, a);
+        expect(placed.corp.servers.find((s) => s.id === "r1")!.root).toContain(
+          a.source,
+        );
+        expect(placed.corp.hq).toContain(copies.find((id) => id !== a.source));
+        verifyReplay(opening, placed);
+      }
+      if (layer === 450) {
+        const reviews = first.summary.observation!.previews.filter(
+          (p) => p.fortComparison,
+        );
+        expect(reviews).toHaveLength(1);
+        const bound = reviews[0]!.followUps[0]!.source;
+        const offered = slots[actions.findIndex((a) => a.source === bound)]!;
+        expect(c.bindings[offered]!.root).toBe(c.bindings[c.reference]!.root);
+        expect(c.competition?.reason).toBe("conditional_reference");
+        expect(c.selected).toBe(c.reference);
+      } else {
+        expect(slots).toContain(c.selected);
+      }
+      verifyReplay(opening, second.state);
+    } finally {
+      releaseAiMatchRuntime(opening.matchId);
+    }
+  },
+);
+
+it.each([
+  { remote: false, hqMulti: false, reason: "contested_reference" },
+  { remote: true, hqMulti: true, reason: "contested_tie" },
+])(
+  "S prices only the agenda inside the fort built with this ICE %j",
+  ({ remote, hqMulti, reason }) => {
+    const opening = developmentPosition({
+      cash: 14,
+      clicks: 2,
+      remote,
+      hqMulti,
+      cards: [424, 582, 567, 529, 450],
+    });
+    opening.turnSerial = 12;
+    opening.corpDevelopment.turnSerial = 12;
+    const { summary } = diagnose(opening, "Maestro");
+    const c = summary.probe.search!.strategicChoice!;
+    const obs = summary.observation!;
+    const trials = obs.previews.filter((p) => p.fortComparison);
+    expect(trials).toHaveLength(1);
+    const path = trials[0]!;
+    const b = c.bindings[path.option]!;
+    const action = getLegalActions(opening, "corp").find(
+      (a) => a.actionId === b.action,
+    )!;
+    expect(action.payload?.serverId).toBe(remote ? "r1" : "new_remote");
+    const built = play(opening, action);
+    const site = built.corp.servers.find((s) =>
+      s.ice.includes(action.source!),
+    )!;
+    const agenda = opening.corp.hq.find(
+      (id) => opening.cardInstances[id]!.definitionId === 424,
+    )!;
+    expect(path.followUps).toEqual([{ source: agenda, server: site.id }]);
+    expect(path).toMatchObject({ stop: reason, value: null, preferred: false });
+    expect(path.fortComparison!.schedule).toMatchObject({
+      kind: "second",
+      advance: 5,
+      jointRez: 2,
+      access: 1,
+    });
+    expect(path.fortComparison!.install === path.fortComparison!.bestHold).toBe(
+      hqMulti,
+    );
+    const legal = getLegalActions(built, "corp").find(
+      (a) =>
+        a.type === "install_card" &&
+        a.source === agenda &&
+        a.payload?.serverId === site.id,
+    )!;
+    const placed = play(built, legal);
+    expect(placed.corp.servers.find((s) => s.id === site.id)!.root).toContain(
+      agenda,
+    );
+    verifyReplay(opening, placed);
+  },
+);
+
+it.each([
   { cash: 14, extra: 582, layer: 450, offered: true },
+  { cash: 12, extra: 405, layer: 450, offered: false },
+  { cash: 13, extra: 405, layer: 450, offered: true },
   { cash: 14, extra: 405, layer: 450, offered: true },
   { cash: 14, extra: 432, layer: 450, offered: false },
   { cash: 7, extra: 582, layer: 450, offered: false },
@@ -3235,6 +3394,30 @@ it.each([
         target: "r1",
         definition: layer,
       });
+      const prep = first.summary.probe.search!.strategicChoice!;
+      validateCompetitionPriceReceipt(prep);
+      const preview = first.summary.observation!;
+      const agenda = opening.corp.hq.find(
+        (id) => opening.cardInstances[id]!.definitionId === 424,
+      )!;
+      const path = preview.previews.find(
+        (p) =>
+          p.option === prep.selected &&
+          p.followUps[0]?.source === agenda &&
+          p.followUps[0]?.server === "r1",
+      )!;
+      expect(preview.previews.filter((p) => p.fortComparison).length).toBe(
+        Number(offered && layer === 450),
+      );
+      if (offered && layer === 450) {
+        expect(path.path).toEqual(["install_card", "install_card"]);
+        expect(path.incomeComparison).toBeUndefined();
+        expect(path.fortComparison!.scope).toBe("same_copy");
+        expect(path.value).toBeNull();
+        expect(path.preferred).toBe(false);
+        expect(typeof path.visit).toBe("number");
+        expect(path.visit).toBeLessThanOrEqual(preview.searchLimit!);
+      }
       const second = diagnose(first.state, "Maestro", corp, true, true);
       verifyReplay(opening, second.state);
       const { summary } = second;
@@ -3270,7 +3453,7 @@ it.each([
       });
       const slot = c.bindings.indexOf(actions[0]!);
       expect(reason).toBe("conditional_reference");
-      expect(rows).toHaveLength(2);
+      expect(rows).toHaveLength(extra === 405 ? 3 : 2);
       expect(rows!.some((r) => r.index === c.reference)).toBe(false);
       const project = rows!.find((r) => r.index === slot)!;
       expect(project).toMatchObject({
@@ -3284,16 +3467,64 @@ it.each([
         },
       });
       expect(project.schedule!.free).toBeGreaterThanOrEqual(5);
-      const credit = rows!.find((r) => r.index !== slot)!;
+      const credit = rows!.find(
+        (r) => r.economicOpportunity?.kind === "residual_credit",
+      )!;
       expect(credit.economicOpportunity?.kind).toBe("residual_credit");
       expect(credit.total).toBeGreaterThan(project.total);
-      // A second agenda cannot inherit the first card's staging receipt.
+      // Only the difference within each comparison has the same baseline.
+      expect(
+        path.fortComparison!.install - path.fortComparison!.bestHold,
+      ).toBeCloseTo(project.total - credit.total);
+      expect(path.fortComparison!.schedule).toMatchObject({
+        jointRez: project.schedule!.jointRez,
+        access: project.schedule!.access,
+        free: project.schedule!.free,
+      });
+      // Another agenda may compete now, but cannot inherit the first
+      // project's staging receipt or retroactively improve its forecast.
       if (extra === 405) {
         const sibling = summary.legal.find(
           (a) => a.definition === 405 && a.target === "r1",
         )!;
         expect(sibling).toBeDefined();
-        expect(c.bindings.some((b) => b.action === sibling.id)).toBe(false);
+        const other = c.bindings.findIndex((b) => b.action === sibling.id);
+        const binding = c.bindings[other]!;
+        expect(binding).toMatchObject({
+          additionalScore: true,
+          site: "r1",
+          need: null,
+        });
+        expect(binding.root).toBe(binding.plan);
+        expect(binding.root).not.toBe(actions[0]!.root);
+        const alt = rows!.find((r) => r.index === other)!;
+        expect(alt).toMatchObject({
+          protected: false,
+          schedule: {
+            kind: "second",
+            advance: 5,
+            points: 2,
+            jointRez: 7,
+            access: 1,
+          },
+        });
+        expect(alt.total).toBeGreaterThan(project.total);
+        expect(credit.total).toBeGreaterThan(alt.total);
+        expect(
+          preview.previews.some(
+            (p) =>
+              p.fortComparison && p.followUps[0]?.source === sibling.source,
+          ),
+        ).toBe(false);
+        const legal = getLegalActions(first.state, "corp").find(
+          (a) => a.actionId === sibling.id,
+        )!;
+        const placed = play(first.state, legal);
+        expect(placed.corp.servers.find((s) => s.id === "r1")!.root).toContain(
+          sibling.source,
+        );
+        expect(placed.corp.hq).toContain(agenda);
+        verifyReplay(opening, placed);
       }
     } finally {
       releaseAiMatchRuntime(opening.matchId);

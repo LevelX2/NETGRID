@@ -44,14 +44,14 @@ type Move = Pick<
   financed: boolean;
 };
 type ReviewStep = Pick<CorpTurnOption, "matches"> & { openingScore?: true };
-type IncomeAlternative = { step: ReviewStep; end: CorpTurnStep };
-type IncomeComparison = NonNullable<
+type HoldAlternative = { step: ReviewStep; end: CorpTurnStep };
+type InstallComparison = NonNullable<
   import("./corp-decision-observation").CorpDecisionObservation["previews"][number]["incomeComparison"]
 >;
-type IncomeReview = (
+type InstallReview = (
   install: CorpTurnStep,
-  alternatives: readonly IncomeAlternative[],
-  observe?: (comparison: IncomeComparison) => void,
+  alternatives: readonly HoldAlternative[],
+  observe?: (comparison: InstallComparison) => void,
 ) => string | null;
 export type PlanCheck = (
   head: string,
@@ -65,7 +65,7 @@ export type PlanCheck = (
       typeof import("./corp-installation-review").observeIceInstall
     >,
   ) => void,
-  afterIncome?: (review: IncomeReview) => void,
+  compareWithHold?: (review: InstallReview) => void,
 ) => string | null;
 export type CorpPositionOutlook = {
   review?: {
@@ -176,7 +176,7 @@ export function positionContinuation(o: Frozen<CorpPositionOutlook>) {
   return path;
 }
 type Node = {
-  incomeReview?: IncomeReview;
+  installReview?: InstallReview;
   remoteUsed: number;
   path: VerifiedNext[];
   root: number;
@@ -370,8 +370,8 @@ export function positionOutlooks(
   // First exhaust the unmodified queues. A new line must not evict an
   // existing leaf merely because its parent was visited earlier.
   const pendingProjects = reviewProject ? new Map<number, Node>() : undefined;
-  const afterIncome: Node[] = [];
-  const incomeEnds = new Map<number, IncomeAlternative[]>();
+  const laterProjects: Node[] = [];
+  const holdEnds = new Map<number, HoldAlternative[]>();
   const queues: Node[][] = entries.map((e, root) => [
     {
       root,
@@ -424,17 +424,23 @@ export function positionOutlooks(
     const q: CorpTurnStep = n.move.project();
     // The ordinary queue runs first. Reuse its exact native endings
     // instead of spending more transitions outside the shared budget.
-    if (!n.incomeReview && n.path.length === 1)
-      incomeEnds.get(n.root)?.push({ step: n.path[0]!, end: q });
-    let incomeComparison: IncomeComparison | undefined;
+    if (!n.installReview && n.path.length === 1)
+      holdEnds.get(n.root)?.push({ step: n.path[0]!, end: q });
+    let comparison:
+      | { incomeComparison: InstallComparison }
+      | { fortComparison: InstallComparison }
+      | undefined;
     const refused =
-      n.incomeReview && q.known
-        ? n.incomeReview(
+      n.installReview && q.known
+        ? n.installReview(
             q,
-            incomeEnds.get(n.root)!,
+            holdEnds.get(n.root)!,
             observation
               ? (record) => {
-                  incomeComparison = record;
+                  comparison =
+                    heads[n.root]!.type === "install_card"
+                      ? { fortComparison: record }
+                      : { incomeComparison: record };
                 }
               : undefined,
           )
@@ -452,7 +458,7 @@ export function positionOutlooks(
         option: n.root,
         path: [...n.steps.map((s) => s.type), n.move.type],
         followUps: followUps(n),
-        ...(incomeComparison ? { incomeComparison } : {}),
+        ...comparison,
         stop: q.known ? refused! : q.reason,
         value: null,
         preferred: false,
@@ -630,15 +636,14 @@ export function positionOutlooks(
         // request becomes a concrete id only after the actual transition.
         const projectFort = fortProjects[n.root];
         const fromNew = head.payload?.serverId === "new_remote";
-        const directFort =
+        const atLayer =
           forecast.openingFort &&
           planCheck &&
           collection === "competition" &&
           head.payload?.placement === "ice" &&
-          (projectFort
-            ? projectFort.site === head.payload.serverId &&
-              projectFort.agenda === source
-            : fromNew && singleAgendaOpening(input)) &&
+          input.playerView.own.gripOrHq.some(
+            (c) => c.type === "agenda" && c.instanceId === source,
+          ) &&
           view.servers.some(
             (s) =>
               s.id === server &&
@@ -646,10 +651,13 @@ export function positionOutlooks(
               (fromNew
                 ? !input.playerView.servers.some((before) => before.id === s.id)
                 : s.id === head.payload?.serverId),
-          ) &&
-          input.playerView.own.gripOrHq.some(
-            (c) => c.type === "agenda" && c.instanceId === source,
           );
+        const directFort =
+          atLayer &&
+          (projectFort
+            ? projectFort.site === head.payload?.serverId &&
+              projectFort.agenda === source
+            : fromNew && singleAgendaOpening(input));
         const place =
           (directFort || chain) &&
           type === "install_card" &&
@@ -782,23 +790,42 @@ export function positionOutlooks(
           offered >= 0 &&
           provider === "score" &&
           entries[offered]!.recipient?.agenda === source;
+        // A delegated ICE with remaining access is not a protected
+        // transfer. Revisit only the bound project after the actual layer,
+        // at the concrete fort that now contains that same ICE.
+        const layerOffer = offers[n.root]!;
+        const staged =
+          atLayer &&
+          fairComparison &&
+          !projectFort &&
+          !n.path.length &&
+          view.own.clicks === 1 &&
+          move.clicks === 1 &&
+          type === "install_card" &&
+          layerOffer.role === "score" &&
+          layerOffer.provider === "defense" &&
+          layerOffer.defense?.kind === "score_protection_install" &&
+          layerOffer.defense.phase === "install_ice" &&
+          recipient?.agenda === source &&
+          recipient.site === head.payload?.serverId;
         const newAgenda =
-          afterFreeIncome &&
-          (rank === null ||
-            (offeredAgenda && entries[offered]!.recipient?.contested));
+          staged ||
+          (afterFreeIncome &&
+            (rank === null ||
+              (offeredAgenda && entries[offered]!.recipient?.contested)));
         if (newAgenda || (rank === null && project?.move === move)) {
           if (!planCheck || !b.review || !pendingProjects)
             throw Error("corp_agenda_followup:missing_review");
           inspect ??= planCheck(head.actionId, n.path, view);
-          let incomeReview: IncomeReview | undefined;
+          let installReview: InstallReview | undefined;
           const reason = inspect(
             move,
             "score",
             undefined,
             newAgenda
               ? (review) => {
-                  incomeReview = review;
-                  if (!incomeEnds.has(n.root)) incomeEnds.set(n.root, []);
+                  installReview = review;
+                  if (!holdEnds.has(n.root)) holdEnds.set(n.root, []);
                 }
               : undefined,
           );
@@ -820,7 +847,7 @@ export function positionOutlooks(
             const node: Node = {
               root: n.root,
               remoteUsed: n.remoteUsed,
-              ...(incomeReview ? { incomeReview } : {}),
+              ...(installReview ? { installReview } : {}),
               steps,
               move,
               financed,
@@ -831,7 +858,7 @@ export function positionOutlooks(
             if (record) {
               record.extra = true;
               pendingProjects.set(n.root, node);
-            } else afterIncome.push(node);
+            } else laterProjects.push(node);
           }
           return [];
         }
@@ -1087,7 +1114,7 @@ export function positionOutlooks(
         option: n.root,
         path,
         followUps: followUps(n),
-        ...(incomeComparison ? { incomeComparison } : {}),
+        ...comparison,
         stop,
         value: positionValue,
         position: {
@@ -1183,7 +1210,7 @@ export function positionOutlooks(
             },
           ],
         };
-        if (laterInstalls?.includes(branch)) afterIncome.push(child);
+        if (laterInstalls?.includes(branch)) laterProjects.push(child);
         else if (
           move === firstMove ||
           (collectFirst && move === branches[0]!.move)
@@ -1226,8 +1253,8 @@ export function positionOutlooks(
     for (const [option, node] of pendingProjects) queues[option]!.push(node);
     drain();
   }
-  if (afterIncome.length) {
-    for (const node of afterIncome) queues[node.root]!.push(node);
+  if (laterProjects.length) {
+    for (const node of laterProjects) queues[node.root]!.push(node);
     drain();
   }
   best.forEach((b, i) => {

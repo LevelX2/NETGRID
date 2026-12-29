@@ -902,6 +902,21 @@ export function scoreProjectForCandidate(
             observation ? { ...observation, project: projectId } : undefined,
           )
         : undefined;
+    // The prepared agenda keeps its own parent. A second HQ agenda may
+    // compete for this same fort only as a distinct, freshly priced project.
+    // It may neither replace an installed agenda nor borrow the staging
+    // receipt. An executable resident project still wins in discovery.
+    const separateProject =
+      laterTrial &&
+      input.playerView.own.clicks === 1 &&
+      residentScoreDefenseBinding !== undefined &&
+      serverId === residentScoreDefenseBinding.serverId &&
+      projectId !== residentScoreDefenseBinding.projectId &&
+      candidate.sourceCardInstanceId !==
+        residentScoreDefenseBinding.agendaInstanceId &&
+      input.playerView.own.gripOrHq.some(
+        (c) => c.instanceId === residentScoreDefenseBinding.agendaInstanceId,
+      );
     // Test only this exact action in a separate portfolio. Preserve the
     // negative protection result and all costs for the final comparison.
     const trialInstall =
@@ -913,7 +928,9 @@ export function scoreProjectForCandidate(
       // Keep its card and concrete site bound. Reprice the exposed install
       // on the actual last click without inheriting any protection status.
       (!residentScoreDefenseBinding ||
-        (laterTrial && input.playerView.own.clicks === 1 && continuesDefense)) &&
+        (laterTrial &&
+          input.playerView.own.clicks === 1 &&
+          (continuesDefense || separateProject))) &&
       !installAction.payload?.rootReplacement &&
       agendaPoints > 0 &&
       input.playerView.opponent.agendaPoints + agendaPoints <
