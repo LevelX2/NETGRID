@@ -77,38 +77,67 @@ test("deck list skips group headings and keeps quantities independent of navigat
   page,
 }) => {
   const library = await openDeckEditor(page);
-  const count = await library.count();
-  for (const index of [0, Math.floor(count / 2), count - 1]) {
-    await library.nth(index).locator(".deckQtyButton").last().focus();
-    await page.keyboard.press("Enter");
+  // The card type shown in the library is also the visible deck group.
+  // Choose across real groups rather than sampling presumed catalog positions.
+  const groups = await library
+    .locator(".deckBuilderCardText > span")
+    .allTextContents();
+  const nextGroup = groups.findIndex((group) => group !== groups[0]);
+  expect(nextGroup).toBeGreaterThan(0);
+  const extraCard = groups.findIndex(
+    (_, index) => index !== 0 && index !== nextGroup,
+  );
+  expect(extraCard).toBeGreaterThan(0);
+  for (const index of [0, nextGroup, extraCard]) {
+    const add = library.nth(index).getByRole("button", {
+      name: /hinzufügen$|^Add |^Ajouter /i,
+    });
+    await add.press("Enter");
   }
+
   const cards = page.locator(".deckListCard");
   await expect(cards).toHaveCount(3);
-  expect(await page.locator(".deckCardGroup").count()).toBeGreaterThan(1);
-  await cards.nth(1).locator(".deckBuilderCardText > strong").click();
-  await page.mouse.move(0, 0);
-  await expectSelected(page, cards.nth(1));
-  await page.keyboard.press("ArrowDown");
-  await expectSelected(page, cards.nth(2));
-  await page.keyboard.press("ArrowUp");
-  await expectSelected(page, cards.nth(1));
-  await page.keyboard.press("Home");
-  await expectSelected(page, cards.first());
-  await page.keyboard.press("ArrowUp");
-  await expectSelected(page, cards.first());
-  await page.keyboard.press("End");
-  await expectSelected(page, cards.last());
-  await page.keyboard.press("ArrowDown");
-  await expectSelected(page, cards.last());
-  await expect(cards.locator("output")).toHaveText(["1", "1", "1"]);
+  const beforeHeading = page
+    .locator(
+      ".deckCardList > .deckListCard:has(+ .deckCardGroup + .deckListCard)",
+    )
+    .first();
+  const afterHeading = page
+    .locator(".deckCardList > .deckListCard + .deckCardGroup + .deckListCard")
+    .first();
+  await expect(beforeHeading).toBeVisible();
+  await expect(afterHeading).toBeVisible();
+  const quantities = cards.locator("output");
+  async function expectNavigation(card: Locator) {
+    await expectSelected(page, card);
+    await expect(quantities).toHaveText(["1", "1", "1"]);
+  }
 
-  const increase = cards.first().locator(".deckQtyButton").nth(1);
+  await beforeHeading.locator(".deckBuilderCardText > strong").click();
+  await page.mouse.move(0, 0);
+  await expectNavigation(beforeHeading);
+  await page.keyboard.press("ArrowDown");
+  await expectNavigation(afterHeading);
+  await page.keyboard.press("ArrowUp");
+  await expectNavigation(beforeHeading);
+  await page.keyboard.press("Home");
+  await expectNavigation(cards.first());
+  await page.keyboard.press("ArrowUp");
+  await expectNavigation(cards.first());
+  await page.keyboard.press("End");
+  await expectNavigation(cards.last());
+  await page.keyboard.press("ArrowDown");
+  await expectNavigation(cards.last());
+
+  const increase = cards.first().getByRole("button", {
+    name: /erhöhen$|^Increase |^Augmenter /i,
+  });
   await increase.focus();
   await page.keyboard.press("ArrowDown");
   await expect(increase).toBeFocused();
-  await expect(cards.locator("output")).toHaveText(["1", "1", "1"]);
+  await expect(quantities).toHaveText(["1", "1", "1"]);
   await page.keyboard.press("Enter");
-  await expect(cards.locator("output")).toHaveText(["2", "1", "1"]);
+  await expect(quantities).toHaveText(["2", "1", "1"]);
 });
 
 test("table card library uses the same keyboard selection without adding cards", async ({

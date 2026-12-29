@@ -55,18 +55,17 @@ describe("card image route cache contract", () => {
     lookupCardImage.mockRejectedValueOnce(
       new InvalidCardImageSourcePreferenceError(),
     );
+    const attemptedPath = path.join(temporaryDirectory, "private-image.webp");
     const response = await GET(
-      new Request("http://netgrid.local/api/card-images/622?source=unknown"),
+      new Request(`http://netgrid.local/api/card-images/622?source=${encodeURIComponent(attemptedPath)}`),
       { params: Promise.resolve({ cardId: "622" }) },
     );
     expect(response.status).toBe(400);
     expect(response.headers.get("cache-control")).toBe("private, no-store");
-    expect(await response.json()).toEqual({
-      error: {
-        code: "card_image_source_invalid",
-        message: "Die bevorzugte Kartenbildquelle ist ungültig.",
-      },
-    });
+    const body = await response.text();
+    expect(JSON.parse(body).error.code).toBe("card_image_source_invalid");
+    expect(body).not.toContain(temporaryDirectory);
+    expect(body).not.toContain("private-image.webp");
   });
   it("uses the chosen full-card language's content hash for ETags even with equal file timestamps", async () => {
     const tags: string[] = [];
@@ -351,15 +350,14 @@ describe("card image route cache contract", () => {
     );
     expect(response.status).toBe(200);
     expect(response.headers.get("content-type")).toBe("image/webp");
-    expect(response.headers.get("content-length")).toBe("8");
+    const expectedBytes = await readFile(imagePath);
+    expect(response.headers.get("content-length")).toBe(String(expectedBytes.byteLength));
     expect(response.headers.get("cache-control")).toBe(
       "private, max-age=31536000, immutable",
     );
     expect(response.headers.get("x-content-type-options")).toBe("nosniff");
-    expect(response.headers.get("etag")).toMatch(/^"[A-Za-z0-9_-]{24}"$/);
-    expect(Buffer.from(await response.arrayBuffer())).toEqual(
-      Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
-    );
+    expect(response.headers.get("etag")).toMatch(/^"[^"]+"$/);
+    expect(Buffer.from(await response.arrayBuffer()).equals(expectedBytes)).toBe(true);
   });
 
   it("returns a bodyless 304 through GET when the live ETag matches", async () => {

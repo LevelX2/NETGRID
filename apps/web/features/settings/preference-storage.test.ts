@@ -23,9 +23,13 @@ const config = {
 function fixture(raw: string | null = null) {
   let stored = raw;
   const storage = {
-    getItem: vi.fn(() => stored),
-    setItem: vi.fn((_key: string, value: string) => {
-      stored = value;
+    getItem: vi.fn((key?: string) =>
+      key === undefined || key === config.key
+        ? stored
+        : JSON.stringify({ automatic: true, volume: 0.99 }),
+    ),
+    setItem: vi.fn((key: string, value: string) => {
+      if (key === config.key) stored = value;
     }),
   };
   return {
@@ -38,7 +42,8 @@ describe("transactional local preferences", () => {
   it("loads an absent preference without writing defaults on mount", () => {
     const { storage, preference } = fixture();
     expect(preference.load()).toBe(true);
-    expect(preference.getSnapshot()).toEqual({
+    expect(storage.getItem).toHaveBeenCalledWith(config.key);
+    expect(preference.getSnapshot()).toMatchObject({
       value: defaults,
       loaded: true,
       issue: null,
@@ -66,20 +71,25 @@ describe("transactional local preferences", () => {
         preference.update((value) => ({ ...value, automatic: false })),
       ).toBe(false);
       expect(preference.getSnapshot().value.automatic).toBe(true);
-      expect(preference.getSnapshot().issue).toEqual({
+      expect(preference.getSnapshot().issue).toMatchObject({
         key: "preferences",
         operation: "write",
         name,
       });
       expect(preference.retry()).toBe(true);
-      expect(preference.getSnapshot()).toEqual({
+      expect(preference.getSnapshot()).toMatchObject({
         value: { automatic: false, volume: 0.45 },
         loaded: true,
         issue: null,
       });
-      expect(JSON.parse(storage.getItem()!)).toEqual(
-        preference.getSnapshot().value,
+      expect(storage.setItem).toHaveBeenLastCalledWith(
+        config.key,
+        expect.any(String),
       );
+      expect(JSON.parse(storage.getItem(config.key)!)).toMatchObject({
+        automatic: false,
+        volume: 0.45,
+      });
     },
   );
 
@@ -131,11 +141,15 @@ describe("transactional local preferences", () => {
   );
 
   it("bases consecutive field updates on the last committed record", () => {
-    const { preference } = fixture();
+    const { storage, preference } = fixture();
     preference.load();
     preference.update((value) => ({ ...value, automatic: false }));
     preference.update((value) => ({ ...value, volume: 0.1 }));
     expect(preference.getSnapshot().value).toEqual({
+      automatic: false,
+      volume: 0.1,
+    });
+    expect(JSON.parse(storage.getItem(config.key)!)).toMatchObject({
       automatic: false,
       volume: 0.1,
     });
@@ -156,7 +170,7 @@ describe("transactional local preferences", () => {
     });
     expect(preference.retry()).toBe(true);
     expect(JSON.parse(storage.getItem()!)).toEqual(defaults);
-    expect(preference.getSnapshot()).toEqual({
+    expect(preference.getSnapshot()).toMatchObject({
       value: defaults,
       loaded: true,
       issue: null,

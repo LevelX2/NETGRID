@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { createTranslator } from "use-intl/core";
 import { IntlProvider } from "use-intl/react";
 import { expect, it } from "vitest";
+import { markupElementTexts } from "../test-utils/markup";
 import {
   fixture,
   play,
@@ -44,8 +45,11 @@ it.each(["de", "en", "fr"] as const)(
         boardCardActionLabel(view, a, presentations, locale),
       );
       expect(new Set(labels).size).toBe(2);
-      expect(labels[0]).toMatch(/5.*(?:Credits|credits|crédits)/);
-      expect(labels[1]).toMatch(
+      const byEffect = new Map(actions.map((action, index) => [
+        action.payload?.cardImplementationEffectKind, labels[index],
+      ]));
+      expect(byEffect.get("gain_credits")).toMatch(/5.*(?:Credits|credits|crédits)/);
+      expect(byEffect.get("damage")).toMatch(
         /3.*(?:Körperschaden|meat damage|dégâts physiques)/,
       );
       for (const [index, action] of actions.entries()) {
@@ -81,9 +85,9 @@ it.each(["de", "en", "fr"] as const)(
           </CatalogCardPresentationsProvider>
         </IntlProvider>,
       );
-      expect(html.match(/role="menuitem"/g)).toHaveLength(2);
-      expect(html).toContain(labels[0]);
-      expect(html).toContain(labels[1]);
+      const menuLabels = markupElementTexts(html, "button", { name: "role", value: "menuitem" }, true);
+      expect(menuLabels).toHaveLength(2);
+      for (const label of labels) expect(menuLabels.some(text => text.includes(label)), JSON.stringify({menuLabels,label})).toBe(true);
     }
     const protectedBefore = fixture({ tags: 1, prevention: true });
     const pending = play(protectedBefore, "damage");

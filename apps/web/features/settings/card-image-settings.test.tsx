@@ -1,4 +1,6 @@
 import { isProfileOptions, SELECTABLE_CARD_SETS } from "@netgrid/shared";
+import { parseFragment, type DefaultTreeAdapterTypes } from "parse5";
+import { markupAttributes, markupText } from "../../test-utils/markup";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { describe, expect, it } from "vitest";
@@ -10,6 +12,18 @@ import { CardImageSkinSettings } from "./OptionsPanel";
 import { normalizeCardImageSourcePreference } from "./settings-model";
 import { parseCardImages } from "./useCardPreferences";
 
+function selectedValues(html: string, label: string) {
+  type Node = DefaultTreeAdapterTypes.ChildNode;
+  type Element = DefaultTreeAdapterTypes.Element;
+  const elements = (nodes: Node[], tag: string): Element[] => nodes.flatMap((node) =>
+    "tagName" in node ? [...(node.tagName === tag ? [node] : []), ...elements(node.childNodes, tag)] : [],
+  );
+  const attribute = (node: Element, name: string) => node.attrs.find((attr)=>attr.name===name)?.value;
+  const select = elements(parseFragment(html).childNodes, "select").find((node)=>attribute(node,"aria-label")===label);
+  expect(select).toBeDefined();
+  return elements(select!.childNodes,"option").filter((node)=>attribute(node,"selected")!==undefined).map((node)=>attribute(node,"value"));
+}
+
 describe("preferred card image source", () => {
   it("defaults an unset preference to NETGRID and preserves an explicit personal choice", () => {
     for (const value of [undefined, null, false, "unknown", "netgrid"])
@@ -20,8 +34,9 @@ describe("preferred card image source", () => {
   it("gives each selectable set a distinct drawing without relying on color", () => {
     const drawings = SELECTABLE_CARD_SETS.map(({ setId }) => {
       const icon = renderToStaticMarkup(<CardSetSymbol setId={setId} />);
-      expect(icon).toContain("<path");
-      return icon.match(/<path[^>]+>/g)?.join("");
+      const paths = markupAttributes(icon, "path", "d");
+      expect(paths.length).toBeGreaterThan(0);
+      return paths.join("|");
     });
     expect(new Set(drawings).size).toBe(SELECTABLE_CARD_SETS.length);
   });
@@ -47,18 +62,16 @@ describe("preferred card image source", () => {
           expect(html).toContain(`data-set-symbol="${set.setId}"`);
           expect(html).toContain(set.displayNames[locale]);
         }
-        expect(html).toContain(messages.Settings.cardImages.preferredSource);
-        expect(html).toContain(messages.Settings.cardImages.preferNetgrid);
-        expect(html).toContain(messages.Settings.cardImages.preferPersonal);
+        expect(markupText(html)).toContain(messages.Settings.cardImages.preferredSource);
+        expect(markupText(html)).toContain(messages.Settings.cardImages.preferNetgrid);
+        expect(markupText(html)).toContain(messages.Settings.cardImages.preferPersonal);
         expect(html).toContain(
           cardImageSourcePreference === "personal"
             ? messages.Settings.cardImages.sourceHelp
             : messages.Settings.cardImages.netgridHelp,
         );
-        expect(html).toContain(
-          `<option value="${cardImageSourcePreference}" selected="">`,
-        );
-        expect(html).toContain('<option value="fr" selected="">');
+        expect(selectedValues(html, messages.Settings.cardImages.preferredSource)).toEqual([cardImageSourcePreference]);
+        expect(selectedValues(html, messages.Settings.cardImages.language)).toEqual(["fr"]);
       },
     );
   }

@@ -31,7 +31,13 @@ it.each([false, true])(
       expect(html).toContain("Operations on Contingency Plans Storage Vault");
     expect(render("corp")).toContain("Night Shift");
     expect(render("corp")).toContain('data-testid="card-action-marker"');
-    expect(render("runner")).not.toContain("Night Shift");
-    expect(render("runner")).not.toContain('data-testid="card-action-marker"');
+    const runner = render("runner");
+    expect(runner).not.toContain("Night Shift");
+    expect(runner).not.toContain('data-testid="card-action-marker"');
+    // A concealed title alone is insufficient if an inspectable image or
+    // definition reference still resolves to the actual hosted Operation.
+    const hiddenDefinition = sealed.cardInstances[f.archives]!.definitionId;
+    expect(runner).not.toMatch(new RegExp(`/api/card-images/${hiddenDefinition}(?![0-9])`));
+    expect(runner).not.toContain(`data-card-definition-id="${hiddenDefinition}"`);
   },
 );

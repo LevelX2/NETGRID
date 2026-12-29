@@ -1,3 +1,4 @@
+import { markupText, markupAttributes } from "../test-utils/markup";
 import { readStylesheet } from "../test-utils/read-stylesheet";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -61,16 +62,17 @@ describe("Archives card flow", () => {
     expect(markup.match(/class="archivesOverlapRow"/g)).toHaveLength(1);
     expect(markup.match(/class="cardSlot"/g)).toHaveLength(12);
     expect(markup).toContain("--archive-visible-steps:11");
-    expect(markup.indexOf("Public archive card 8")).toBeLessThan(
-      markup.indexOf("Private archive card 0"),
-    );
-    expect(markup.match(/class="archivesViewToggle"/g)).toHaveLength(1);
+    const text = markupText(markup);
+    const titles = [...archiveCards(9, true), ...archiveCards(3, false)].map(card => card.title!);
+    expect(titles.every(title => text.includes(title))).toBe(true);
+    expect(text.indexOf("Public archive card 8")).toBeLessThan(text.indexOf("Private archive card 0"));
+    expect(markupAttributes(markup, "button", "aria-label")).toContain(de.Board.archives.showBacks);
   });
 
   it("keeps the Corp toggle available when every card is concealed", () => {
     const markup = renderArchives("corp", archiveCards(3, false));
 
-    expect(markup.match(/class="archivesViewToggle"/g)).toHaveLength(1);
+    expect(markupAttributes(markup, "button", "aria-label")).toContain(de.Board.archives.showBacks);
     expect(markup).toContain("Private archive card 0");
   });
 

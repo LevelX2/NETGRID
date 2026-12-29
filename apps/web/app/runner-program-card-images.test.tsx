@@ -1,3 +1,4 @@
+import { markupAttributes, markupText } from "../test-utils/markup";
 import { expectDeckAndGameSetSymbols } from "../test-utils/printed-card-face";
 import { validateFullCardImage } from "@netgrid/card-images/full-card-encoding";
 import { createHash } from "node:crypto";
@@ -176,15 +177,16 @@ describe("old-set Programs are complete bilingual NETGRID faces", () => {
             </CardImagePreferenceContext.Provider>
           </IntlProvider>,
         );
-        const images = html.match(/<img\b[^>]*>/g) ?? [];
+        const images = markupAttributes(html, "img", "src").filter((src)=>src.startsWith("/api/card-images/"));
         expect(images).toHaveLength(2);
         for (const image of images) {
-          expect(image).toContain(`/api/card-images/${entry.cardId}?`);
-          expect(image).toContain(`v=${entry[cardLanguage].sha256}`);
+          const route = new URL(image, "http://netgrid.local");
+          expect(route.pathname).toBe(`/api/card-images/${entry.cardId}`);
+          expect(route.searchParams.get("v")).toBe(entry[cardLanguage].sha256);
+          expect(route.searchParams.get("skin")).toBe(cardLanguage === "en" ? null : cardLanguage);
         }
         expectDeckAndGameSetSymbols(html, entry.sourceSetId);
-        expect(html).not.toContain('class="cardTitle"');
-        expect(html).not.toContain('class="cardRulesPreview"');
+        expect(markupText(html)).not.toContain("Already printed");
       }
   });
   it("uses native installation variants and displayed names in every UI language and both player views", () => {

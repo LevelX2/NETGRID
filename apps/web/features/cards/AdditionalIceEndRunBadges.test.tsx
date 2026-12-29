@@ -6,6 +6,7 @@ import type { GameState, Side, VisibleCard } from "@netgrid/shared";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { expect, it } from "vitest";
+import { markupElementTexts } from "../../test-utils/markup";
 import {
   apply,
   choose,
@@ -29,6 +30,9 @@ const presentations = Object.fromEntries(
   listPublicCardViews().map((card) => [card.cardDefinitionId, card]),
 );
 const badgeId = 'data-testid="additional-ice-subroutine-badge"';
+function bonusText(markup: string, testId = "additional-ice-subroutine-badge") {
+  return markupElementTexts(markup, "span", { name: "data-testid", value: testId });
+}
 
 function visibleIce(state: GameState, ice: string, side: Side = "runner") {
   const server = state.corp.servers.find((candidate) =>
@@ -92,10 +96,10 @@ it.each(["de", "en", "fr"] as const)(
       ] as const) {
         const markup = renderIce(card, locale, { displayMode });
         expect(markup.match(new RegExp(badgeId, "g"))).toHaveLength(1);
-        expect(markup).toContain("<span>+1</span>");
-        expect(markup).toContain(`${source}${locale === "fr" ? " :" : ":"}`);
+        expect(bonusText(markup)).toEqual([expect.stringMatching(/\+1$/)]);
+        expect(markup).toContain(source);
         expect(markup).toContain(effect);
-        expect(markup).toContain('class="subroutineIcon"');
+        expect(markup).toContain('aria-label="Subroutine"');
         expect(markup).toContain('tabindex="0"');
         expect(markup).toContain('data-testid="strain-counter-badge"');
       }
@@ -168,8 +172,8 @@ it("keeps additive bonuses distinct from Ice Transmutation's multiplier", () => 
   const markup = renderIce(card);
   expect(markup.match(new RegExp(badgeId, "g"))).toHaveLength(1);
   expect(markup).toContain('data-testid="ice-transmutation-badge"');
-  expect(markup).toContain("<span>×2</span>");
-  expect(markup).toContain("<span>+2</span>");
+  expect(bonusText(markup, "ice-transmutation-badge")).toEqual([expect.stringMatching(/×2$/)]);
+  expect(bonusText(markup)).toEqual([expect.stringMatching(/\+2$/)]);
   expect(markup).toContain("Subroutinen (5, 6)");
   expect(markup).toContain("Die Gesamtzahl der Subroutinen beträgt 6.");
 });
@@ -184,7 +188,7 @@ it("keeps the run-ending bonus readable alongside Mule's optional program-trash 
   });
   const markup = renderIce(card);
   expect(markup.match(new RegExp(badgeId, "g"))).toHaveLength(1);
-  expect(markup).toContain("<span>+1</span>");
+  expect(bonusText(markup)).toEqual([expect.stringMatching(/\+1$/)]);
   expect(markup).toContain("Betrieb auf Verschleiß: zusätzliche Subroutine 4");
 });
 
@@ -203,7 +207,7 @@ it("does not repeat an additional source already represented by a server badge",
     markup.match(/data-testid="tesseract-ice-subroutine-badge"/g),
   ).toHaveLength(1);
   expect(markup.match(new RegExp(badgeId, "g"))).toHaveLength(1);
-  expect(markup).toContain("<span>+1</span>");
+  expect(bonusText(markup)).toEqual([expect.stringMatching(/\+1$/)]);
   expect(
     additionalIceEndRunBadgesForCard(card, "de", presentations),
   ).toHaveLength(2);

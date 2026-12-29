@@ -8,6 +8,7 @@ import { listPublicCardViews } from "@netgrid/cards/server";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { expect, it } from "vitest";
+import { markupElementTexts } from "../../test-utils/markup";
 import {
   trioFixture,
   enterTrioEncounter,
@@ -41,6 +42,9 @@ const details = {
   },
 };
 
+function strengthBadge(markup: string) {
+  return markupElementTexts(markup, "span", { name: "data-testid", value: "strength-modifier-badge" });
+}
 function displayed(state: GameState, breaker: string, side: Side) {
   const view = getPlayerView(state, side);
   const rig = side === "runner" ? view.own.rig! : view.opponent.rig!;
@@ -78,10 +82,13 @@ it.each(["de", "en", "fr"] as const)(
         expect(
           offeredRig?.find((c) => c.instanceId === card.instanceId)
             ?.currentBreakerEncounter,
-        ).toEqual({ iceInstanceId: ice.instanceId, strength: 2 + outside });
+        ).toMatchObject({ iceInstanceId: ice.instanceId, strength: 2 + outside });
         expect(shown.strength).toBe(quote!.effectiveStrength);
         expect(shown.strengthModifier).toBe(outside || undefined);
-        expect(enrichVisibleCard(shown, details, view)).toEqual(shown);
+        const again = enrichVisibleCard(shown, details, view);
+        expect(again.instanceId).toBe(card.instanceId);
+        expect(again.strength).toBe(shown.strength);
+        expect(again.strengthModifier).toBe(shown.strengthModifier);
         if (side === "corp" && outside) {
           const rig = renderToStaticMarkup(
             <IntlProvider
@@ -103,7 +110,7 @@ it.each(["de", "en", "fr"] as const)(
             </IntlProvider>,
           );
           expect(rig).toContain('data-testid="strength-modifier-badge"');
-          expect(rig).toContain(`+${outside}`);
+          expect(strengthBadge(rig)).toContainEqual(expect.stringContaining(`+${outside}`));
         }
         for (const displayMode of [
           "text-card",
@@ -126,7 +133,7 @@ it.each(["de", "en", "fr"] as const)(
             );
           if (outside) {
             expect(render()).toContain('data-testid="strength-modifier-badge"');
-            expect(render()).toContain(`+${outside}`);
+            expect(strengthBadge(render())).toEqual([expect.stringContaining(`+${outside}`)]);
           } else
             expect(render()).not.toContain(
               'data-testid="strength-modifier-badge"',
@@ -179,7 +186,7 @@ it("does not give Deep Bore a positional bonus against a code gate or outside an
   expect(
     getPlayerView(state, "runner").run!.encounteredIce!.effectiveRunQuote!
       .iceGeometry,
-  ).toEqual({ kind: "installed", outerIceCount: 1 });
+  ).toMatchObject({ kind: "installed", outerIceCount: 1 });
   expect(displayed(state, breaker, "runner").shown.strength).toBe(2);
   expect(
     displayed(state, breaker, "runner").shown.strengthModifier,

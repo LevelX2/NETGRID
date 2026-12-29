@@ -116,7 +116,7 @@ for (const [locale, width, count] of [
               id: (old ? 10 : 20) - i,
               at: ts - 1000 * (i + (old ? 10 : 0)),
               kind: i % 2 ? "leave" : "join",
-              displayNames: [`Demo${i + 1}`],
+              displayNames: [i === 0 ? (old ? "OlderDemo" : "RecentDemo") : `Demo${i + 1}`],
             })),
           },
         },
@@ -152,6 +152,10 @@ for (const [locale, width, count] of [
     const history = page.locator(".serverOverviewHistorySlot");
     const nav = page.locator("nav");
     await expect(history.locator("ol > li")).toHaveCount(10);
+    const recentEvent = history.getByRole("listitem").filter({ hasText: "RecentDemo" });
+    const earlierEvent = history.getByRole("listitem").filter({ hasText: "OlderDemo" });
+    await expect(recentEvent).toBeVisible();
+    await expect(earlierEvent).toHaveCount(0);
     await expect(row.locator("ul > li")).toHaveCount(Math.min(count, 10));
     const a = (await row.boundingBox())!,
       b = (await history.boundingBox())!;
@@ -169,6 +173,8 @@ for (const [locale, width, count] of [
     }
     await history.getByRole("button").click();
     await expect(history.locator("ol > li")).toHaveCount(13);
+    await expect(earlierEvent).toBeVisible();
+    await expect(recentEvent).toBeVisible();
     expect(await nav.boundingBox()).toEqual(initialNav);
     if (process.env.NETGRID_CAPTURE_DIR && locale !== "fr") {
       await mkdir(process.env.NETGRID_CAPTURE_DIR, { recursive: true });

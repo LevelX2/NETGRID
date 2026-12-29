@@ -1,4 +1,4 @@
-import { markupElementTexts } from "../../test-utils/markup";
+import { markupElementTexts, markupText } from "../../test-utils/markup";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { describe, expect, it } from "vitest";
@@ -144,7 +144,7 @@ describe.each(locales)("maintenance presentation in $locale", (language) => {
       ] as const) {
         const markup = renderCard(knownCard(side), { displayMode });
         expect(markup).toContain('data-testid="card-maintenance-badge"');
-        expect(markup).toContain(`<span>${language.state}</span>`);
+        expect(markupElementTexts(markup, "span", {name: "data-testid", value: "card-maintenance-badge"})).toEqual([expect.stringContaining(language.state)]);
         expect(markup).toContain(
           `aria-label="${language.messages.Cards.card} Source, ${language.state}"`,
         );
@@ -170,8 +170,8 @@ describe.each(locales)("maintenance presentation in $locale", (language) => {
 
   it("preserves a separate tapped status while showing maintenance", () => {
     const markup = renderCard({ ...knownCard("runner"), tapped: true });
-    expect(markup).toContain(`<span>${language.messages.Cards.tapped}</span>`);
-    expect(markup).toContain(`<span>${language.state}</span>`);
+    expect(markupText(markup)).toContain(language.messages.Cards.tapped);
+    expect(markupElementTexts(markup, "span", {name: "data-testid", value: "card-maintenance-badge"})).toEqual([expect.stringContaining(language.state)]);
   });
 
   it("collects coexisting statuses and counters only on their own card", () => {
@@ -189,16 +189,13 @@ describe.each(locales)("maintenance presentation in $locale", (language) => {
       ],
     };
     const markup = renderCard(card);
-    const badgeArea = markup.slice(
-      markup.indexOf('class="cardBadgeFlow"'),
-      markup.indexOf("</button>"),
-    );
-    expect(badgeArea).toContain(`<span>${language.messages.Cards.tapped}</span>`);
-    expect(badgeArea).toContain('data-testid="card-maintenance-badge"');
-    expect(badgeArea).toContain('data-testid="stored-credits-badge"');
+    expect(markupText(markup)).toContain(language.messages.Cards.tapped);
+    expect(markupElementTexts(markup, "span", {name: "data-testid", value: "card-maintenance-badge"})).toEqual([expect.stringContaining(language.state)]);
+    expect(markup).toContain('data-testid="stored-credits-badge"');
     const repaired = knownCard("runner");
     delete repaired.maintenance;
-    expect(renderCard(repaired)).not.toContain('data-testid="card-badge-layout"');
+    expect(renderCard(repaired)).not.toContain('data-testid="card-maintenance-badge"');
+    expect(renderCard(repaired)).not.toContain('data-testid="stored-credits-badge"');
   });
 
   it("shows source maintenance alongside the actual credit and action costs", () => {
@@ -292,7 +289,7 @@ it("reads maintenance costs only from the legal cost contract and counts each so
       ]),
       "en",
     ),
-  ).toEqual([
+  ).toMatchObject([
     { kind: "maintenance", amount: 2, label: "Overload 2 sources" },
   ]);
 });

@@ -1,6 +1,8 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { describe, expect, it } from "vitest";
+import { markupAttributes } from "../../test-utils/markup";
+import { counterDisplayTooltipText } from "../../app/action-board-ui";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
 import type { GameState, Side } from "@netgrid/shared";
 import { reserveFixture } from "../../../../tests/cards/rez-reserves/fixture";
@@ -70,12 +72,17 @@ describe("On Standby in the scored agenda window", () => {
         for (const locale of ["de", "en", "fr"] as const)
           for (const numbered of [false, true]) {
             const markup = renderScoreArea(state, side, locale, numbered);
-            if (amount > 0)
-              expect(markup).toContain('data-testid="restricted-credit-badge"');
-            else
-              expect(markup).not.toContain(
-                'data-testid="restricted-credit-badge"',
-              );
+            const view = getPlayerView(state, side);
+            const score = side === "corp" ? view.own.scoreArea : view.opponent.scoreArea;
+            const source = score.find(card => card.definitionId === 656)!;
+            const reserve = source.counterDisplays?.find(display => display.displayKind === "restricted_pool");
+            expect(reserve?.amount ?? 0).toBe(amount);
+            const ids = markupAttributes(markup, "span", "data-testid").filter(value => value === "restricted-credit-badge");
+            expect(ids).toHaveLength(amount > 0 ? 1 : 0);
+            if (amount > 0) {
+              const label = locale === "de" ? reserve!.ariaLabel : counterDisplayTooltipText(reserve!, locale);
+              expect(markupAttributes(markup, "span", "aria-label")).toContain(label);
+            }
             expect(
               markup.match(/class="cardCreditCounterIcon"/gu) ?? [],
             ).toHaveLength(amount);
