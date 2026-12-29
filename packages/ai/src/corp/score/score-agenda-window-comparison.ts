@@ -1,6 +1,7 @@
 import type { AiDecisionInput, LegalAction, VisibleCard } from "@netgrid/shared";
 import {
   assessCorpAgendaWindowRisk,
+  assessBoundCorpRunnerWindowRisk,
   type AgendaRiskNotes,
   type CorpAgendaWindowRisk,
 } from "../defense/corp-agenda-window-risk";
@@ -9,7 +10,7 @@ import {
   readCorpAgendaInstallRiskProjection,
 } from "../defense/agenda-install-risk-projection";
 
-import { readCorpActionRiskProjection } from "../defense/corp-action-risk-projection";
+import { corpRunnerRiskWindowViews, readCorpActionRiskProjection } from "../defense/corp-action-risk-projection";
 import { decisionDerivedValue } from "../../decision-derived-cache";
 import { isRemoteServerId } from "@netgrid/shared";
 import { corpFastAdvanceRace } from "../defense/visible-free-break";
@@ -130,21 +131,14 @@ export function protectedExtendedInstallWindow(
   reservedScoreCredits: number,
 ) {
   const projection = readCorpAgendaInstallRiskProjection(input, action);
-  if (!projection.complete || !projection.runnerWindow.complete) return false;
-  const after = projectedRunnerWindowRisk(
-    input,
-    projection.runnerWindow.projectedView,
-    reservedScoreCredits,
-  );
-  return (
-    after.knowledge === "known" &&
-    after.maximumAccessiblePoints === 0 &&
-    after.servers.some(
-      (s) =>
-        s.serverId === projection.projectedServerId &&
-        s.accessProbability.numerator === 0,
-    )
-  );
+  if (!projection.complete) return false;
+  const views = corpRunnerRiskWindowViews(projection.runnerWindow);
+  return views.length > 0 && views.every((view) => {
+    const after = projectedRunnerWindowRisk(input, view, reservedScoreCredits);
+    return after.knowledge === "known" &&
+      after.maximumAccessiblePoints === 0 &&
+      after.servers.some((s) => s.serverId === projection.projectedServerId && s.accessProbability.numerator === 0);
+  });
 }
 function describeWindow(risk: CorpAgendaWindowRisk, notes: AgendaRiskNotes) {
   return risk.knowledge === "known"
@@ -283,14 +277,12 @@ export function secondTurnInstallReserve(
   )
     return;
   const { installed, projection } = readCorpAgendaInstallFacts(input, action);
-  if (!installed || !projection.complete || !projection.runnerWindow.complete)
-    return;
+  if (!installed || !projection.complete) return;
+  const views = corpRunnerRiskWindowViews(projection.runnerWindow);
+  if (!views.length) return;
   const current = action.corpScoreDevelopmentQuote;
   const prior = installed.scoreContinuationQuote;
   const site = projection.projectedServerId;
-  const view = projection.runnerWindow.projectedView;
-  const turns = view.own.corpFutureFlexibleClicks;
-  const draws = scoringTurns(view);
   if (
     !prior ||
     prior.complete ||
@@ -314,13 +306,14 @@ export function secondTurnInstallReserve(
       current.steps.length ||
     timing.advancementRequirement !== installed.advancementRequirement ||
     current.before.liquidCredits < timing.advancementRequirement ||
-    !turns ||
-    turns[0] !== timing.nextCorpTurnFlexibleClicks ||
-    timing.advancementRequirement > turns[0] + turns[1] ||
-    draws === undefined ||
-    draws < 2 ||
-    view.own.installRezOnlyCredits ||
-    view.own.corpEndTurnCreditObligation?.creditsDue
+    !views.every((view) => {
+      const turns = view.own.corpFutureFlexibleClicks;
+      const draws = scoringTurns(view);
+      return turns && turns[0] === timing.nextCorpTurnFlexibleClicks &&
+        timing.advancementRequirement <= turns[0] + turns[1] &&
+        draws !== undefined && draws >= 2 &&
+        !view.own.installRezOnlyCredits && !view.own.corpEndTurnCreditObligation?.creditsDue;
+    })
   )
     return;
   return timing.advancementRequirement;
@@ -567,8 +560,9 @@ export function compareCorpAgendaInstallWindow(
     return unknown(reason);
   }
   if (!agenda) return stopped("installation", projection.reason);
-  if (!projection.runnerWindow.complete)
-    return stopped("runner_window", projection.runnerWindow.reason);
+  const windows = corpRunnerRiskWindowViews(projection.runnerWindow);
+  if (!windows.length)
+    return stopped("runner_window", projection.runnerWindow.complete ? "runner_window_unknown" : projection.runnerWindow.reason);
   const view = projection.projectedView;
   const continuation = agenda.scoreContinuationQuote;
   let reservedScoreCredits = 0;
@@ -615,22 +609,17 @@ export function compareCorpAgendaInstallWindow(
       };
     },
   );
-  const after = projectedRunnerWindowRisk(
-    input,
-    projection.runnerWindow.projectedView,
-    reservedScoreCredits,
-    observation?.notes,
+  const after = assessBoundCorpRunnerWindowRisk(
+    input, projection.runnerWindow, reservedScoreCredits, undefined, observation?.notes,
   );
   if (
     purpose === "second_turn_install" &&
     before.knowledge === "known" &&
     after.knowledge === "known"
   ) {
-    const obstacle = secondTurnDefenseObstacle(
-      input,
-      projection.runnerWindow.projectedView,
-      reservedScoreCredits,
-    );
+    const obstacle = windows.map((window) => secondTurnDefenseObstacle(
+      input, window, reservedScoreCredits,
+    )).find(Boolean);
     if (obstacle) return stopped("score", "agenda_install:" + obstacle);
   }
   // Both projections have already been computed. Preserve the second
@@ -641,7 +630,7 @@ export function compareCorpAgendaInstallWindow(
       pair: observation.pairs.length,
       reserve: reservedScoreCredits,
       waitVersion: before.stateVersion,
-      runnerVersion: projection.runnerWindow.projectedView.stateVersion,
+      runnerVersion: windows[0]!.stateVersion,
     });
     observation.pairs.push({
       version: binding.stateVersion,

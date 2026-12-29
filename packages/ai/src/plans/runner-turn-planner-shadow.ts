@@ -7,6 +7,7 @@ import { boundStackInspectionProjection } from "../runner/hand-development/stack
 import { boundRunSpendDeclarationProjection } from "../runner/run-window/run-window-spend-declaration";
 import { boundRunStartExposureProjection } from "../runner/run-window/run-window-start-exposure";
 import { boundRunnerRdReorderProjection } from "../runner/run-window/run-window-rd-reorder-choice";
+import { currentPostPassCounterFacts } from "../actions/post-pass-counter-facts";
 import { currentRunnerProgramSwapFacts } from "../actions/runner-program-swap-facts";
 import { runnerInstallSourceInstanceId } from "../runtime/runner-action-source-facts";
 import { isRemoteServerId } from "@netgrid/shared";
@@ -442,18 +443,38 @@ function headsForRoute(params: {
         params.route.candidate,
         params.route.instance.moduleState,
       );
+  const counterFacts =
+    params.route.instance.moduleId === "runner.convert_run_window"
+      ? currentPostPassCounterFacts(params.input, action)
+      : undefined;
+  // The admitted persistent effect is not the common access payoff. Keep its
+  // current owner utility and its own milestone, without claiming the run's
+  // within-class value again while the actual access is still unresolved.
+  const counterMilestone =
+    counterFacts?.quote.complete &&
+    counterFacts.afterInput &&
+    (counterFacts.strengthReduction ?? 0) > 0
+      ? turnPlanningFingerprint("runner-post-pass-counter-effect", {
+          runId: counterFacts.quote.runId,
+          source: counterFacts.source.instanceId,
+          target: counterFacts.target.instanceId,
+        })
+      : undefined;
   const evaluationValues = runnerEvaluationValues(
     params.route.instance.moduleId,
-    params.route.assessment.withinClassValue + params.route.stepValue,
+    params.route.stepValue +
+      (counterMilestone ? 0 : params.route.assessment.withinClassValue),
     cleanupProjection.handQualityAdjustment,
     params.route.assessment.expectedOutcome.terminal,
   );
   return invocations.map((invocation) => {
     // Ending the run cannot dominate continued access by saving its entry cost.
     const nextMilestoneId =
-      action.type === "jack_out" && action.timingPoint === "run.jack_out_window"
+      counterMilestone ??
+      (action.type === "jack_out" &&
+      action.timingPoint === "run.jack_out_window"
         ? params.route.candidate.semanticActionType
-        : params.route.step.capability.capabilityId;
+        : params.route.step.capability.capabilityId);
     const stepFingerprint = turnPlanningFingerprint(
       "runner-planning-head-step",
       {
@@ -517,9 +538,13 @@ function headsForRoute(params: {
         rootPlanInstanceId,
         nextMilestoneId,
         invocationKey: invocation.invocationKey,
+        ...(counterMilestone ? { counterEffect: true } : {}),
       }),
       evidenceCodes: [
         "runner_current_plan_module_head",
+        ...(counterMilestone
+          ? ["runner_post_pass_counter_incremental_effect"]
+          : []),
         ...cleanupProjection.evidenceCodes,
         `runner_vertical_slice:${moduleCoverage.ownerKind}`,
         ...(params.route.continuation
@@ -544,6 +569,7 @@ function runnerMilestoneValueClaims(params: {
   rootPlanInstanceId: string;
   nextMilestoneId: string;
   invocationKey: string;
+  counterEffect?: true;
 }): TurnPlanningHeadCandidate["valueClaims"] {
   return Object.entries(params.evaluationValues).flatMap(
     ([dimensionId, amount]) =>
@@ -563,7 +589,10 @@ function runnerMilestoneValueClaims(params: {
               componentKey: `${params.nextMilestoneId}:${dimensionId}`,
               evaluationDimensionId: dimensionId,
               aggregationMode: "exclusive" as const,
-              contributionKind: "objective_payoff" as const,
+              contributionKind:
+                params.counterEffect && dimensionId === "agenda_progress"
+                  ? ("future_flexibility" as const)
+                  : ("objective_payoff" as const),
               beforeQuoteId: `before:${params.rootPlanInstanceId}:${params.nextMilestoneId}`,
               afterQuoteId: `after:${params.rootPlanInstanceId}:${params.nextMilestoneId}`,
               amount,

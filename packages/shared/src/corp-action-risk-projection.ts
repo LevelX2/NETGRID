@@ -29,6 +29,8 @@ export type CorpActionRiskProjection = Readonly<{
           | "native_action_rejected"
           | "information_boundary"
           | "pending_resolution";
+        /** A public, exhaustive continuation only; the offered response is unresolved. */
+        runnerWindow?: CorpPublicReserveTradeWindow;
       }>
   );
 
@@ -62,4 +64,30 @@ export type CorpRunnerWindowRiskProjection =
       equivalentNonAgendaDiscards: readonly string[];
       projectedView: Omit<PlayerView, "legalActions" | "publicEvents">;
     }>
-  | Readonly<{ complete: false; reason: string }>;
+  | Readonly<{ complete: false; reason: string; publicReserveTrade?: CorpPublicReserveTradeWindow["publicReserveTrade"] }>;
+
+type RunnerWindowView = Omit<PlayerView, "legalActions" | "publicEvents">;
+
+/** Two actual native successors of an open public, single-hardware reserve.
+ * Neither alternative is a selected action, a response prediction or a
+ * future execution binding. The ordinary completion flag remains false. */
+export type CorpPublicReserveTradeWindow = Readonly<{
+  complete: false;
+  reason: "pending_resolution";
+  publicReserveTrade: Readonly<{
+    additionalActions: 2;
+    choiceStateVersion: number;
+    turnSerial: number;
+    sourceId: string;
+    sourceDefinitionId: number;
+    targetId: string;
+    targetDefinitionId: number;
+    /** Native projected public position for the same physical spare after installation. */
+    installedTargetId: string;
+    preparedTurnSerial: number;
+    alternatives: readonly [
+      Readonly<{ kind: "keep"; projectedView: RunnerWindowView }>,
+      Readonly<{ kind: "install"; projectedView: RunnerWindowView }>,
+    ];
+  }>;
+}>;

@@ -1663,6 +1663,19 @@ completed
 invalidated
 ```
 
+Der vollständig gebundene Post-Pass-Countereffekt in
+`runner.convert_run_window` hat einen eigenen, auf aktuellen Run, konkrete
+Quelle und Ziel bezogenen Meilenstein. Sein vom Run-Owner zugelassener
+inkrementeller Effektwert wird ohne einen weiteren gemeinsamen
+Within-Class-Zugriffswert beansprucht. Der aktuelle native Preis und die
+`engine_continuation`-Grenze beenden die Linie; die zulässige unmittelbare
+Weiterlaufalternative bleibt im Vergleich ihrer eigenen Meilensteinpartition.
+Erst nach tatsächlichem Markieren werden die aktuellen Angebote, Runbindung,
+Kosten, Reserven und Risiken erneut geprüft. Aus dem Counterangebot wird
+kein vorab gebundener Jack-out und keine zukünftige Action-ID konstruiert.
+Ein tatsächlich geänderter Gefahren- oder Finanzierungszustand kann den
+Abbruch weiterhin rechtfertigen; regelbedingte Run-Enden bleiben der Engine.
+
 ## 17. EndTurn-Vertrag
 
 `EndTurn` ist kein strategischer Plan und keine normale wirtschaftliche
@@ -1898,11 +1911,41 @@ Die fachlichen Aufgaben, Admission-Gates, Access-Fakten und Grenzen stehen
 in den [Runner-Planverträgen](runner-plan-contracts.md). Die
 [Ownerkarte](README.md#planowner-und-implementierungen) führt direkt zum Code.
 
+Zwei Agendapunkte vor dem Sieg darf `runner.pressure_central` einen
+ersten unmittelbar bezahlbaren gewöhnlichen HQ-/F&E-Informationskontakt
+mit positivem öffentlichem Informationswert auch oberhalb des bisherigen
+bekannten Probe-Pfadbudgets vergleichen. Die aktuelle native Startaktion
+kostet genau einen Klick und keine zusätzlichen Eintrittscredits. Ein
+lückenlos belegter aktueller Zugbeginn und kein früherer Versuch desselben
+Ziels sind erforderlich; ein bereits erfolgter Run auf ein anderes Fort
+verbraucht diese Möglichkeit nicht. Der Pfad bleibt entweder vollständig
+bekannt oder ausschließlich durch ein einziges ungerezztes unbekanntes ICE
+bedingt; die tatsächliche Credit-, Stehlpreis-, Hand- und Schutzreserve
+bleibt finanziert. Dieser direkte Vergleich ändert weder die gemeinsamen
+Informations-, Coverage- und Vorbereitungsgates noch die Funding-Zulassung,
+Prioritäten, weitere Risiken oder tatsächliche Access-Garantien.
+
 ## 22. Corp-Owner
 
 Die fachlichen Aufgaben, Score-/Defense-Bindungen, Finanzierung und Grenzen
 stehen in den [Corp-Planverträgen](corp-plan-contracts.md). Die
 [Ownerkarte](README.md#planowner-und-implementierungen) führt direkt zum Code.
+
+Eine öffentliche Werkstatt-Entscheidung am Runner-Zugbeginn bleibt
+`pending_resolution`. Die Engine kann jedoch die beiden vollständigen
+nativen Behalten-/Installationsantworten eines einzelnen bereits öffentlich
+gebundenen Hardware-Reservetargets begrenzt als side-sichere alternative
+Risikofenster quotieren. Quelle, bisherige und neue öffentliche
+Installationsreferenz, Versionsfolge, vollständige Antwortmenge und
+tatsächliche unveränderte sonstige öffentliche Rig-Mitglieder sind gebunden.
+Verdeckte oder neue Informationen, andere offene Wahl, unvollständige
+Zahlung oder nicht belegbare Folgewirkungen lassen die Quote unbekannt.
+Score-/Defense-Bewertung und strategischer Vergleich dürfen nur in beiden
+Alternativen tatsächlich übereinstimmende Schutzaussagen und die
+konservativ belegten gemeinsamen Ressourcen verwenden. Die Wahl des
+Runners, ein vollständiger einzelner Nachfolgezustand und zukünftige
+Action-IDs werden nicht vorweggenommen; widersprechende Schutzfolgen
+bleiben unbekannt.
 
 ## 23. Gemeinsame Resolver und Services
 

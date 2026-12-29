@@ -542,6 +542,7 @@ export {
   type CorpActionRiskProjection,
   type CorpAgendaRiskContinuation,
   type CorpRunnerWindowRiskProjection,
+  type CorpPublicReserveTradeWindow,
 } from "./corp-action-risk-projection";
 export {
   CORP_AGENDA_INSTALL_RISK_VERSION,

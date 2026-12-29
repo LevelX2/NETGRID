@@ -36,9 +36,11 @@ function sanitizeCorpRunnerWindowRisk(
   if (!quote || typeof quote.complete !== "boolean")
     throw new Error("Missing Corp native Runner-window risk quote.");
   if (!quote.complete) {
-    if (typeof quote.reason !== "string")
+    if (!corpRunnerWindowProjectionIsBound(quote, before.stateVersion, before))
       throw new Error("Invalid Corp Runner-window risk boundary.");
-    return { complete: false, reason: quote.reason };
+    return quote.publicReserveTrade
+      ? sanitizePublicReserveTradeWindow(quote, before.stateVersion, sanitizeProjectedView, before)
+      : { complete: false, reason: quote.reason };
   }
   if (!corpRunnerWindowProjectionIsBound(quote, before.stateVersion, before))
     throw new Error("Invalid Corp native Runner-window risk binding.");
@@ -55,6 +57,41 @@ function sanitizeCorpRunnerWindowRisk(
     additionalActions: quote.additionalActions,
     projectedView,
   };
+}
+
+function sanitizePublicReserveTradeWindow(
+  quote: Extract<CorpRunnerWindowRiskProjection, { complete: false }>,
+  baseVersion: number,
+  sanitizeProjectedView: ProjectedViewSanitizer,
+  before?: ProjectedView,
+): import("@netgrid/shared").CorpPublicReserveTradeWindow {
+  if (
+    !quote.publicReserveTrade ||
+    !corpRunnerWindowProjectionIsBound(quote, baseVersion, before)
+  ) throw Error("Invalid Corp public reserve-trade risk binding.");
+  const r = quote.publicReserveTrade;
+  const clean: import("@netgrid/shared").CorpPublicReserveTradeWindow = {
+    complete: false,
+    reason: "pending_resolution",
+    publicReserveTrade: {
+      additionalActions: 2,
+      choiceStateVersion: r.choiceStateVersion,
+      turnSerial: r.turnSerial,
+      sourceId: r.sourceId,
+      sourceDefinitionId: r.sourceDefinitionId,
+      targetId: r.targetId,
+      targetDefinitionId: r.targetDefinitionId,
+      installedTargetId: r.installedTargetId,
+      preparedTurnSerial: r.preparedTurnSerial,
+      alternatives: [
+        { kind: "keep", projectedView: sanitizeProjectedView(r.alternatives[0].projectedView) },
+        { kind: "install", projectedView: sanitizeProjectedView(r.alternatives[1].projectedView) },
+      ],
+    },
+  };
+  if (!corpRunnerWindowProjectionIsBound(clean, baseVersion, before))
+    throw Error("Invalid sanitized Corp public reserve-trade risk binding.");
+  return clean;
 }
 
 export function sanitizeLegalActionPayload(
@@ -274,10 +311,18 @@ export function sanitizeLegalActionPayload(
     } else {
       if (typeof quote.reason !== "string")
         throw new Error("Missing Corp current-action risk boundary.");
+      if (quote.runnerWindow !== undefined &&
+        (action.type !== "end_turn" || quote.reason !== "pending_resolution"))
+        throw Error("Invalid Corp direct public reserve-trade risk surface.");
       result.corpActionRiskProjectionJson = JSON.stringify({
         ...binding,
         complete: false,
         reason: quote.reason,
+        ...(quote.runnerWindow !== undefined ? {
+          runnerWindow: sanitizePublicReserveTradeWindow(
+            quote.runnerWindow, quote.stateVersion, sanitizeProjectedView
+          ),
+        } : {}),
       });
     }
   }
