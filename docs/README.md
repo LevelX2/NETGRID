@@ -34,8 +34,9 @@ ergänzen fünf englische Leitfäden.
   beschreibt Fähigkeiten, Partner und Engpässe der eigenen Deckliste.
 - [Chronik-Rework](architecture/localization/chronik-rework/Projektblatt.md)
   beschreibt die geplante gemeinsame Darstellung für Live-Spiel und Replay.
-- [Projekt Meister – Wie die Corporation ihre Züge plant](architecture/ai/projekt-meister.md)
-  bündelt die Befunde zu Oldboy Bot und Maestro Bot H sowie die Fragen zur weiteren Planung.
+- [Projekt Meister – Oldboy Bot und Maestro Bot](architecture/ai/projekt-meister.md)
+  bündelt die gemeinsame Corp-Planung, die Weiterentwicklung von Maestro
+  und die noch offenen Fragen zur Spielstärke.
 
 ## Bereiche
 
