@@ -13,6 +13,7 @@ import {
   ONR_V1_1_2K_RUNNER_DECK,
   apply,
   applyChoice,
+  applyChoices,
   toRunnerTurn,
   toRunnerTurnFromCorpMain,
 } from "../../test-fixtures/mechanic-smoke-fixtures";
@@ -178,7 +179,7 @@ function installRunnerCard(
   state: GameState,
   definitionId: number,
   id: string,
-  zone: "resources" | "hardware",
+  zone: "resources" | "hardware" | "programs",
 ): CardInstanceId {
   const cardId = id as CardInstanceId;
   removeEverywhere(state, cardId);
@@ -303,6 +304,18 @@ function removeEverywhere(state: GameState, cardId: CardInstanceId): void {
 function clearRunnerGrip(state: GameState): void {
   for (const cardId of state.runner.grip) delete state.cardInstances[cardId];
   state.runner.grip = [];
+}
+
+function expectSingleInstallClick(before: GameState, after: GameState): void {
+  for (const side of ["runner", "corp"] as const) {
+    const events = getPlayerView(after, side).publicEvents.slice(
+      getPlayerView(before, side).publicEvents.length,
+    );
+    expect(events.at(-1)?.publicPayload.actionCostClicks).toBe(1);
+    for (const { publicPayload } of events.slice(0, -1))
+      expect(publicPayload).not.toHaveProperty("actionCostClicks");
+    expect(JSON.stringify(events)).not.toContain("installActionGrant");
+  }
 }
 
 function expectReplayStable(before: GameState, after: GameState): void {
@@ -1117,6 +1130,133 @@ describe("Proteus PRO017 action economy and debt suite", () => {
       expect(view).not.toContain(targetCardId);
       expect(view).not.toContain(CORP_OPERATION);
     }
+  });
+
+  it("Bargain with Viacox keeps the same forced install through memory cancellation and retry", () => {
+    const before = viacoxStateForRoll(6, 234);
+    before.runner.memoryLimit = 4;
+    for (let i = 0; i < 4; i++) {
+      installRunnerCard(before, i < 2 ? 591 : 597, `filler_${i}`, "programs");
+      before.runner.memoryUsed += 1;
+    }
+    const grant = before.actionEconomy!.grants![0]!;
+    const target = grant.targetCardInstanceId!;
+    const install = (action: LegalAction) =>
+      action.type === "install_card" &&
+      action.payload?.cardId === target &&
+      action.payload.runnerProgramTrashBeforeInstall === true;
+    const offer = getLegalActions(before, "runner").find(install)!;
+    const waiting = applyLegal(before, "runner", offer);
+    expect(waiting.runner.clicks).toBe(5);
+    expect(waiting.runner.credits).toBe(before.runner.credits);
+    expect(waiting.actionEconomy?.grants).toEqual([grant]);
+    expect(waiting.eventLog.at(-1)?.publicPayload).not.toHaveProperty(
+      "actionCostClicks",
+    );
+    expect(getPlayerView(waiting, "runner").pendingChoice?.continuation)
+      .not.toHaveProperty("installActionGrant");
+    const cancelled = applyChoices(waiting, "runner", []);
+    expect(cancelled.runner.clicks).toBe(5);
+    expect(cancelled.runner.credits).toBe(before.runner.credits);
+    expect(cancelled.runner.grip).toContain(target);
+    expect(cancelled.actionEconomy?.grants).toEqual([grant]);
+    expect(getLegalActions(cancelled, "runner").every(install)).toBe(true);
+    expect(cancelled.randomDrawRecords).toEqual(before.randomDrawRecords);
+    expectReplayStable(before, cancelled);
+
+    const retry = apply(cancelled, "runner", install);
+    const option = retry.pendingChoice!.options.find(
+      (o) => o.value === "filler_0",
+    )!;
+    const changed = structuredClone(retry);
+    changed.actionEconomy!.grants![0]!.sourceCardInstanceId =
+      "other" as CardInstanceId;
+    const choiceAction = getLegalActions(changed, "runner").find(
+      (a) => a.type === "resolve_choice",
+    )!;
+    const rejected = applyAction(changed, {
+      matchId: changed.matchId,
+      side: "runner",
+      actionId: choiceAction.actionId,
+      clientKnownStateVersion: changed.stateVersion,
+      selectedChoices: {
+        choiceId: changed.pendingChoice!.choiceId,
+        selectedOptionIds: [option.id],
+      },
+    });
+    expect(rejected.ok).toBe(false);
+    expect(hashState(rejected.state)).toBe(hashState(changed));
+
+    const installed = applyChoice(retry, "runner", option.id);
+    expect(installed.runner.clicks).toBe(4);
+    expect(installed.runner.credits).toBe(
+      before.runner.credits - offer.costs[0]!.credits!,
+    );
+    expect(installed.runner.rig.programs).toContain(target);
+    expect(installed.runner.heap).toContain("filler_0");
+    expect(installed.runnerTurnFlags?.runnerActionOrdinal).toBe(1);
+    expect(installed.actionEconomy?.grants ?? []).toHaveLength(0);
+    expectSingleInstallClick(before, installed);
+    expectReplayStable(before, installed);
+  });
+
+  it("Bargain with Viacox consumes its forced install only after bank support", () => {
+    const before = viacoxStateForRoll(6, 233);
+    const chiba = installRunnerCard(before, 191, "viacox_bank", "resources");
+    Object.assign(before.cardInstances[chiba]!, {
+      faceup: false,
+      rezzed: false,
+      tapped: false,
+    });
+    before.runner.credits = 5;
+    const grant = before.actionEconomy!.grants![0]!;
+    const target = grant.targetCardInstanceId!;
+    const offer = getLegalActions(before, "runner").find(
+      (a) => a.type === "install_card" && a.payload?.cardId === target,
+    )!;
+    const waiting = applyLegal(before, "runner", offer);
+    expect(waiting.runnerCostPenaltySupportWindow?.originalActionId).toBe(
+      offer.actionId,
+    );
+    expect(waiting.runner.clicks).toBe(5);
+    expect(waiting.runner.credits).toBe(5);
+    expect(waiting.actionEconomy?.grants).toEqual([grant]);
+    expect(waiting.eventLog.at(-1)?.publicPayload).not.toHaveProperty(
+      "actionCostClicks",
+    );
+    const funded = apply(
+      waiting,
+      "runner",
+      (a) => a.type === "activated_card_ability" && a.payload?.cardId === chiba,
+    );
+    expect(funded.actionEconomy?.grants).toEqual([grant]);
+    const changed = structuredClone(funded);
+    const binding = changed.runnerCostPenaltySupportWindow!.installActionGrant!;
+    binding.targetCardInstanceId = chiba;
+    const rejected = applyAction(changed, {
+      matchId: changed.matchId,
+      side: "runner",
+      actionId: offer.actionId,
+      clientKnownStateVersion: changed.stateVersion,
+    });
+    expect(rejected.ok).toBe(false);
+    expect(hashState(rejected.state)).toBe(hashState(changed));
+
+    const installed = apply(
+      funded,
+      "runner",
+      (a) =>
+        a.actionId === offer.actionId &&
+        a.payload?.runnerCostPenaltySupportContinuation === true,
+    );
+    expect(installed.runnerCostPenaltySupportWindow).toBeUndefined();
+    expect(installed.runner.clicks).toBe(4);
+    expect(installed.runner.credits).toBe(2);
+    expect(installed.runnerTurnFlags?.runnerActionOrdinal).toBe(1);
+    expect(installed.runner.rig.programs).toContain(target);
+    expect(installed.actionEconomy?.grants ?? []).toHaveLength(0);
+    expectSingleInstallClick(before, installed);
+    expectReplayStable(before, installed);
   });
 
   it("Bargain with Viacox installs a second Unique copy before resolving the required cleanup", () => {

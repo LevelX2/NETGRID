@@ -3945,6 +3945,8 @@
       "creditsGained": "{subject} : {amount, plural, one {# crédit gagné} other {# crédits gagnés}}.",
       "creditsLost": "{subject} : {amount, plural, one {# crédit perdu} other {# crédits perdus}}.",
       "programHosted": "{subject} : {card} installé sur {host}.",
+      "installPaymentPending": "{subject} – Installation de {card} (paiement en attente).",
+      "hiddenInstallPaymentPending": "{subject} – Installation d’une ressource face cachée (paiement en attente).",
       "cardInstalled": "{subject} : {card} installé.",
       "hiddenRunnerResourceInstalled": "{subject} : une ressource installée face cachée.",
       "cardPlayed": "{subject} : joué à {card}.",

@@ -579,7 +579,7 @@ function testHost(
     },
     payment: {
       assertCorpIceInstallCostValid: () => undefined,
-      spendClick: (side) => {
+      spendInstallClick: ({ side }) => {
         state[side].clicks -= 1;
       },
       spendRunnerInstallCredits: (amount) => {

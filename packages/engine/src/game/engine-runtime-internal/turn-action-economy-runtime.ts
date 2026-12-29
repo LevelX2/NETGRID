@@ -314,13 +314,59 @@ export function grantSourceBoundActions(
   return amount;
 }
 
-export function consumeRestrictedExtraActionForAction(
+// A memory choice or a bank activation can span several state versions.
+// Keep the original grant private and check it before any payment or trash.
+export function runnerInstallGrantBinding(
+  state: GameState,
+  action: LegalAction,
+): ActionEconomyGrant | undefined {
+  if (
+    action.type !== "install_card" ||
+    !action.costs.some((cost) => (cost.clicks ?? 0) > 0)
+  )
+    return undefined;
+  const grant = restrictedExtraActionForAction(state, action);
+  return grant && { ...grant };
+}
+
+export function resumeRunnerInstallGrant(
+  state: GameState,
+  binding: ActionEconomyGrant | undefined,
+  cardId: CardInstanceId,
+): ActionEconomyGrant | undefined {
+  const grant = state.actionEconomy?.grants?.find(
+    (candidate) =>
+      candidate.side === "runner" &&
+      candidate.remaining > 0 &&
+      (candidate.restriction === "any_action"
+        ? candidate.sourceCardInstanceId === binding?.sourceCardInstanceId
+        : candidate.restriction === "play_or_install_card" &&
+          candidate.targetCardInstanceId === cardId),
+  );
+  if (!binding && !grant) return undefined;
+  if (
+    !binding ||
+    !grant ||
+    !isTurnBoundExtraActionGrantCurrent(state, grant) ||
+    grant.side !== binding.side ||
+    grant.sourceCardInstanceId !== binding.sourceCardInstanceId ||
+    grant.sourceDefinitionId !== binding.sourceDefinitionId ||
+    grant.restriction !== binding.restriction ||
+    grant.targetCardInstanceId !== binding.targetCardInstanceId ||
+    grant.createdAtStateVersion !== binding.createdAtStateVersion ||
+    grant.createdDuringTurnSerial !== binding.createdDuringTurnSerial ||
+    grant.remaining !== binding.remaining ||
+    grant.forced !== binding.forced
+  )
+    throw Error("runner_install_action_grant_changed");
+  return grant;
+}
+
+function restrictedExtraActionForAction(
   state: GameState,
   legalAction: LegalAction,
-): void {
-  const grants = state.actionEconomy?.grants;
-  if (!grants || grants.length === 0) return;
-  const index = grants.findIndex(
+): ActionEconomyGrant | undefined {
+  return state.actionEconomy?.grants?.find(
     (grant) =>
       grant.side === legalAction.side &&
       grant.remaining > 0 &&
@@ -329,9 +375,22 @@ export function consumeRestrictedExtraActionForAction(
         legalAction.payload?.sourceBoundActionGrantCardId ===
           grant.sourceCardInstanceId),
   );
-  if (index < 0) return;
-  const grant = grants[index]!;
-  grant.remaining = Math.max(0, grant.remaining - 1);
+}
+
+export function consumeRestrictedExtraActionForAction(
+  state: GameState,
+  legalAction: LegalAction,
+): void {
+  const grant = restrictedExtraActionForAction(state, legalAction);
+  if (grant) consumeExtraActionGrant(state, legalAction, grant);
+}
+
+export function consumeExtraActionGrant(
+  state: GameState,
+  legalAction: LegalAction,
+  grant: ActionEconomyGrant,
+): void {
+  grant.remaining -= 1;
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
     restrictedExtraActionConsumed: true,

@@ -3945,6 +3945,8 @@
       "creditsGained": "{subject}: {amount, plural, one {# Credit} other {# Credits}} erhalten.",
       "creditsLost": "{subject}: {amount, plural, one {# Credit} other {# Credits}} verloren.",
       "programHosted": "{subject}: {card} auf {host} installiert.",
+      "installPaymentPending": "{subject} – Installation von {card} ausgewählt. Die Zahlung steht noch aus.",
+      "hiddenInstallPaymentPending": "{subject} – Verdeckte Ressource zur Installation ausgewählt. Die Zahlung steht noch aus.",
       "cardInstalled": "{subject}: {card} installiert.",
       "hiddenRunnerResourceInstalled": "{subject}: eine verdeckte Ressource installiert.",
       "cardPlayed": "{subject}: {card} gespielt.",

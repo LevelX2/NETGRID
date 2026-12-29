@@ -31,7 +31,16 @@ Ereignisdaten werden daraus abgeleitet.
 
 Bei einer Speicherwahl bleibt die ursprüngliche Berechtigung intern an die
 Fortsetzung gebunden. Ziel, Host und Zahlungsvariante bleiben erhalten.
-Erst die abgeschlossene Installation verbraucht eine Zusatzaktion.
+
+Für eine Runner-Installation mit einer allgemeinen Zusatzaktion aus
+`actionEconomy.grants` hält die Engine die Bindung während der Speicherwahl
+oder eines Bankfensters privat fest. Vor der Fortsetzung prüft sie Quelle,
+Ziel, Zug und Restmenge. Ein Abbruch der Speicherwahl lässt die Verpflichtung
+und den Klick bestehen. `spendInstallClick` verbraucht die Zusatzaktion
+zusammen mit dem Klick. Der allgemeine Abschluss der Aktion rechnet diese
+Installation kein zweites Mal ab. Die Chronik zählt den Klick beim Bezahlen,
+auch wenn erst eine Auswahl die Installation abschließt.
+
 Ein gehostetes Programm belegt den Speicher des Hosts. Die öffentliche
 Installation nennt den tatsächlich verwendeten Host über `hostDefinitionId`.
 

@@ -3945,6 +3945,8 @@
       "creditsGained": "{subject}: gained {amount, plural, one {# credit} other {# credits}}.",
       "creditsLost": "{subject}: lost {amount, plural, one {# credit} other {# credits}}.",
       "programHosted": "{subject}: installed {card} on {host}.",
+      "installPaymentPending": "{subject} selected {card} for installation. The payment is pending.",
+      "hiddenInstallPaymentPending": "{subject} selected a hidden resource for installation. The payment is pending.",
       "cardInstalled": "{subject}: installed {card}.",
       "hiddenRunnerResourceInstalled": "{subject}: installed a hidden resource.",
       "cardPlayed": "{subject}: played {card}.",

@@ -34,15 +34,14 @@ hat eines einen Zwischenstand. Keines ist vollständig geliefert.
 
 ## Nächste Schritte aus RGE-01
 
-Dot hat die fünf Befunde auf `cc7ddd1179` statisch untersucht. Für S2-A
-ist der Fehler über Spielaktionen reproduziert und korrigiert. Für die
-übrigen vier Befunde steht die Reproduktion aus. Zuerst S2-B mit einer
-unterbrochenen Installation und S4-A mit einem vorübergehenden Host
-prüfen, danach die beiden ausgelassenen Zugbeginn-Effekte.
+Dot hat die fünf Befunde auf `cc7ddd1179` statisch untersucht. S2-A und
+S2-B sind mit Spielaktionen reproduziert und korrigiert. Als Nächstes
+S4-A mit einem vorübergehenden Host prüfen, danach die beiden ausgelassenen
+Zugbeginn-Effekte.
 
 **S2-A · Bargain with Viacox.** Bei leerem Stapel (Wurf 1) und einer
 unspielbaren Handkarte (Wurf 6) blieben nach dem Verzicht fünf statt vier
-Klicks. Die [Auflösung der unmöglichen Aktion](../../../packages/engine/src/game/engine-runtime-internal/turn-action-economy-runtime.ts#L603)
+Klicks. Die [Auflösung der unmöglichen Aktion](../../../packages/engine/src/game/engine-runtime-internal/turn-action-economy-runtime.ts#L662)
 hatte nur die Bindung entfernt. Sie verbraucht jetzt genau den gewährten
 Klick. Erfüllt er bereits eine Pflichtstrafe, erlischt die Bindung bei
 dieser Zahlung. Die [Regeltests](../../../packages/engine/src/index-tests/proteus/action-economy-debt-suite.test.ts)
@@ -50,9 +49,23 @@ vergleichen den leeren Stapel mit einer ziehbaren Karte und prüfen
 Aktionszähler, Zufallsnachweis und Replay. Die [Chronikprüfung](../../../apps/web/features/chronicle/viacox-forfeit.test.tsx)
 belegt den einmaligen Verlust aus beiden Sichten in DE, EN und FR.
 
+**S2-B · Unterbrochene Installation.** Bei Wurf 6 verbrauchte das Öffnen
+der Speicherwahl oder des Bankfensters die Bindung an die ausgewürfelte
+Karte. Nach einem Abbruch konnte der Runner den fünften Klick frei nutzen.
+Die [Installation](../../../packages/engine/src/game/engine-runtime-internal/card-lifecycle-runtime-hosts.ts#L266)
+bucht den Klick und verbraucht die Zusatzaktion jetzt im selben Schritt.
+Beide Fortsetzungen [prüfen die ursprüngliche Bindung](../../../packages/engine/src/game/engine-runtime-internal/turn-action-economy-runtime.ts#L319)
+vor der Zahlung. Wer bei vollem Speicher kein Programm aufgibt, behält die
+Pflicht zur Installation derselben Karte. Der Wurf wird nicht wiederholt.
+
+Die Regeltests oben prüfen Abbruch, erneuten Versuch, Zahlung über das
+Chiba-Bankkonto, veränderte Quelle oder Zielkarte und Replay. Nach der
+Installation bleiben vier normale Klicks. Die Chronik zeigt in beiden
+Sichten in DE, EN und FR die offene Zahlung und erst danach die Installation.
+Die eigene Abrechnung von Valu-Pak und Club bleibt erhalten.
+
 | Befund | Kleinster Ansatz | Gezielte Abnahme |
 | --- | --- | --- |
-| S2-B · Unterbrochene Installation | Die [allgemeine Zusatzaktion](../../../packages/engine/src/game/engine-runtime-internal/action-runtime-bootstrap.ts#L630) wird anhand angebotener Kosten verbraucht. Die [Speicherwahl](../../../packages/engine/src/game/install/install-card.ts#L333) öffnet sich vor der Zahlung. Quelle und Ziel bis zur tatsächlichen Buchung oder zum regelgemäßen Verfall binden. | Viacox mit Wurf 6, vollem Speicher und passendem Programm. Abbruch und Erfolg vergleichen. Kein frei gewordener Zusatzklick, keine doppelte Zahlung. Den Fall einer unterbrochenen Finanzierung getrennt prüfen. |
 | S4-A · Sneak Preview mit Afreet | Die [Rückgabe am Zugende](../../../packages/engine/src/game/engine-runtime-internal/turn-end-runtime-resolvers.ts#L622) verschiebt den Host direkt auf die Hand. Die [bestehende Programmrückgabe](../../../packages/engine/src/game/engine-runtime-internal/lifecycle-runtime.ts#L437) behandelt auch dessen Gäste. Diesen Abgang gemeinsam nutzen. | Afreet vorübergehend installieren und ein Programm darauf ablegen. Am Zugende muss Afreet auf der Hand und der Gast im Heap liegen. Speicher und Hostbindung prüfen, auch bei vorherigem Abgang eines der Programme. |
 | S3-A · Zwei AI Board Member | Das [Angebot zu Zugbeginn](../../../packages/engine/src/game/engine-runtime-internal/turn-corp-start-runtime-resolvers.ts#L1212) endet nach der ersten Quelle. Nach Annahme oder Ablehnung die noch fälligen Instanzen in stabiler Reihenfolge bearbeiten. | Eine und zwei gewertete Kopien vergleichen. Je fälliger Quelle genau ein Wurf und eine Entscheidung, auch nach Wiederaufnahme. Die Reihenfolge gegenüber dem Pflichtziehen gesondert klären. |
 | S3-B · Boardwalk und Deep Thought | Der [private Blick ins HQ](../../../packages/engine/src/game/engine-runtime-internal/turn-runner-start-runtime-resolvers.ts#L944) kann den Blick auf F&E verdrängen. Nach [Abschluss der Auswahl](../../../packages/engine/src/game/engine-runtime-internal/choice-hidden-zone-resolvers.ts#L141) nur den noch fälligen Zugbeginn-Effekt fortsetzen. | Bei zwei Boardwalk- und drei Deep-Thought-Markern beide Rechte genau einmal gewähren. Leere Zonen, private Sicht und unveränderte Zufallsziehung beim zweiten Blick prüfen. |
@@ -115,7 +128,7 @@ prüfen. Ein fehlender optionaler Bestand ist zulässig, ein ausdrücklich
 
 Bei [RGE-04](https://chatgpt.com/space/page_c4332d239c048191adf1d297ee955702)
 den deutschen Valu-Pak-Titel separat abgleichen. Der
-[Chroniktest](../../../apps/web/app/chronicle.test.ts#L7079) scheiterte
+[Chroniktest](../../../apps/web/app/chronicle.test.ts#L7095) scheiterte
 schon vor RGE-U01 mit derselben Textabweichung. Die nativen Anzeigeprüfungen
 in DE, EN und FR bestanden. Zuerst öffentliches Ereignis, tatsächlichen
 Anzeigetext und erwartete Formulierung vergleichen.

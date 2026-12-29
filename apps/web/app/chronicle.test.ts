@@ -93,6 +93,7 @@ const TEST_CARD_PRESENTATIONS = {
     title: "Systematic Layoffs",
     type: "operation",
   },
+  287: { title: "Zetatech Software Installer", type: "program" },
   247: {
     title: "Invisibility",
     type: "program",
@@ -4023,6 +4024,22 @@ describe("formatChronicleEvent", () => {
     });
   });
 
+  it("keeps a hidden Runner resource anonymous during pending installation payment", () => {
+    const opening = makeEvent("install_card", {
+      actor: "runner",
+      redactedKind: "hidden_runner_resource",
+      hiddenRunnerResourceInstall: true,
+      runnerCostPenaltySupportWindowOpened: true,
+    });
+    for (const side of ["runner", "corp"] as const) {
+      const entry = formatChronicleEvent(opening, side);
+      expect(entry.title).toContain(
+        "Verdeckte Ressource zur Installation ausgewählt. Die Zahlung steht noch aus.",
+      );
+      expect(entry.cardDefinitionId).toBeUndefined();
+    }
+  });
+
   it("describes recurring-credit installs and Pox ICE install tax", () => {
     const invisibility = formatChronicleEvent(
       makeEvent("install_card", {
@@ -4054,8 +4071,9 @@ describe("formatChronicleEvent", () => {
         installCostPaid: 2,
         runnerInstallNormalCreditsPaid: 1,
         runnerInstallHostedCreditsPaid: 1,
-        runnerInstallPaymentSourceDefinitionIds:
-          "287",
+        runnerInstallRecurringCreditsPaid: 1,
+        runnerInstallTemporaryCreditsPaid: 0,
+        runnerInstallPaymentSourceDefinitionIds: "287",
       }),
       "runner",
       { cardTitle: "Hammer" },
@@ -4074,25 +4092,22 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(invisibility.description).toBe(
-      "9 Recurring Credits wurden auf die Karte gelegt.",
+      "9 wiederkehrende Credits auf die Karte gelegt.",
     );
-    expect(invisibility.chips).toContain("9 Recurring");
     expect(taxedIce.description).toBe(
-      "Die Installation enthält 2 Credits Zusatzkosten; Gesamtkosten: 5 Credits.",
+      "Installationskosten: 5 Credits. Zusatzkosten: 2 Credits.",
     );
-    expect(taxedIce.chips).toEqual(
-      expect.arrayContaining(["+2 Installkosten", "5 gesamt"]),
+    expect(paidProgram.title).toBe(
+      "Du: Hammer installiert. Installationskosten: 2 Credits. " +
+        "Aus dem Creditpool bezahlt: 1 Credit. " +
+        "1 Credit aus Kartenguthaben bezahlt (Zetatech Software Installer). " +
+        "Davon 1 wiederkehrender Credit.",
     );
-    expect(paidProgram.description).toBe(
-      "Installationskosten: 1 Credit aus dem Creditpool, 1 Credit aus Installationsquellen.",
-    );
-    expect(paidProgram.chips).toEqual(
-      expect.arrayContaining(["2 Credits bezahlt", "1 Pool", "1 Quelle"]),
-    );
-    expect(blackWidow.description).toContain(
-      "Gewähltes Ziel: Coyote – HQ – ICE 2.",
-    );
-    expect(blackWidow.chips).toContain("Ziel: Coyote – HQ – ICE 2");
+    expect(blackWidow.description).toBe("Gewähltes Ziel: Coyote – HQ, ICE 2.");
+    // The localized formatter puts the amounts and target in the text.
+    for (const entry of [invisibility, paidProgram, blackWidow])
+      expect(entry.chips).toEqual(["Runner", "Karte"]);
+    expect(taxedIce.chips).toEqual(["Korp", "Karte"]);
   });
 
   it("names older hardware decks trashed by Runner deck replacement", () => {
