@@ -932,6 +932,20 @@ describe("deriveOpponentActionCues", () => {
         eventModificationOutcome: "original_resolved",
         tagsAdded: 1,
       });
+      for (const actionCuesEnabled of [true, false]) {
+        for (const [decision, outcome] of [[avoided, "shield"], [passed, "gain_tag"]] as const) {
+          for (const lastPresentedEventId of [null, trace.eventId]) {
+            const live = deriveEventPresentation(
+              { ...input, events: [trace, decision], lastPresentedEventId },
+              { matchEnded: false, actionCuesEnabled },
+            );
+            expect(live.cues.some(cue => cue.sound)).toBe(false);
+            if (lastPresentedEventId === null)
+              expect(live.actionSound(trace)).toEqual({ sound: "trace_lock", soundCount: 1 });
+            expect(live.actionSound(decision)).toEqual({ sound: outcome, soundCount: 1 });
+          }
+        }
+      }
       expect(
         deriveOpponentActionCues({ ...input, events: [trace, passed] }),
       ).toEqual([
@@ -1719,101 +1733,14 @@ describe("deriveOpponentActionCues", () => {
     expect(actionSoundForActionType("end_turn", "public")).toBeUndefined();
   });
 
-  it("derives one side-specific turn-start cue only for live side changes", () => {
-    const previous = {
-      matchId: "match_1",
-      stateVersion: 8,
-      activeSide: "corp" as const,
-      phase: "corp_action_phase" as const,
-    };
-
-    expect(
-      turnStartAudioCue(
-        {
-          matchId: "match_1",
-          stateVersion: 9,
-          activeSide: "runner",
-          phase: "runner_action_phase",
-        },
-        previous,
-      ),
-    ).toEqual({
-      key: "match_1:9:runner",
-      side: "runner",
-      sound: "runner_turn",
-    });
-
-    expect(
-      turnStartAudioCue(
-        {
-          matchId: "match_1",
-          stateVersion: 9,
-          activeSide: "corp",
-          phase: "corp_draw_phase",
-        },
-        { ...previous, phase: "setup" },
-      ),
-    ).toEqual({ key: "match_1:9:corp", side: "corp", sound: "corp_turn" });
-
-    expect(
-      turnStartAudioCue(
-        {
-          matchId: "match_1",
-          stateVersion: 10,
-          activeSide: "corp",
-          phase: "corp_action_phase",
-        },
-        {
-          matchId: "match_1",
-          stateVersion: 9,
-          activeSide: "corp",
-          phase: "corp_draw_phase",
-        },
-      ),
-    ).toBeNull();
-
-    expect(
-      turnStartAudioCue(
-        {
-          matchId: "match_1",
-          stateVersion: 10,
-          activeSide: "runner",
-          phase: "runner_action_phase",
-        },
-        { ...previous, activeSide: "runner", phase: "runner_action_phase" },
-      ),
-    ).toBeNull();
-
-    expect(
-      turnStartAudioCue(
-        {
-          matchId: "match_2",
-          stateVersion: 1,
-          activeSide: "corp",
-          phase: "corp_action_phase",
-        },
-        previous,
-      ),
-    ).toBeNull();
-  });
-
-  it("does not cue non-action setup transitions as turn starts", () => {
-    expect(
-      turnStartAudioCue(
-        {
-          matchId: "match_1",
-          stateVersion: 3,
-          activeSide: "runner",
-          phase: "setup",
-        },
-        {
-          matchId: "match_1",
-          stateVersion: 2,
-          activeSide: "corp",
-          phase: "setup",
-        },
-      ),
-    ).toBeNull();
+  it("sounds a handover only on its public receipt, including the last setup choice", () => {
+    expect(turnStartAudioCue({ setupStep: "mulligan", setupStatus: "mulligan_corp" })).toBeUndefined();
+    expect(turnStartAudioCue({ setupStep: "mulligan", setupStatus: "complete" })).toBe("corp_turn");
+    expect(turnStartAudioCue({ actionType: "end_turn", actor: "corp" })).toBeUndefined();
+    expect(turnStartAudioCue({ actionType: "resolve_choice", nextTurnSide: "runner" })).toBe("runner_turn");
+    expect(turnStartAudioCue({ actionType: "end_turn", nextTurnSide: "corp" })).toBe("corp_turn");
+    expect(turnStartAudioCue({ actionType: "mandatory_draw", actor: "corp" })).toBeUndefined();
+    expect(turnStartAudioCue({ actionType: "start_run", actor: "runner" })).toBeUndefined();
   });
 
   it("keeps opponent actions informational when local play can continue", () => {
@@ -2321,6 +2248,160 @@ function view(side: Side, overrides: Partial<PlayerView> = {}): PlayerView {
 }
 
 describe("confirmed match audio", () => {
+  it("waits for the actual damage decision and sounds a paid partial prevention", () => {
+    const pending = {
+      imminentEventType: "damage", eventModificationWindowOpened: true,
+      damageType: "net", imminentDamageAmount: 2,
+      resolvedEffects: [{ effectId: 0, kind: "damage", visibility: "public", damageType: "net", amount: 2 }],
+    };
+    expect(damageAudioCueFromPublicPayload(pending)).toBeNull();
+    expect(actionSoundForActionType("continue_run", "public", pending)).toBeUndefined();
+    const partial = {
+      imminentEventType: "damage", eventModificationDecision: "apply",
+      eventModificationOutcome: "partially_prevented", preventedAmount: 1, finalAmount: 1,
+    };
+    expect(actionSoundForActionType("resolve_choice", "public", partial)).toBe("shield");
+    expect(damageAudioCueFromPublicPayload(partial)).toBeNull();
+    const left = { ...partial, damageResolved: true, damageType: "meat", damageAmount: 1 };
+    expect(actionSoundForActionType("resolve_choice", "public", left)).toBe("shield");
+    expect(damageAudioCueFromPublicPayload(left)).toEqual({ sound: "damage_meat", soundCount: 1 });
+  });
+
+  it("requires a real prevention or an actual tag, including for automatic effects", () => {
+    const sound = (p: Record<string, unknown>) => actionSoundForActionType("resolve_choice", "public", p);
+    expect(sound({ imminentEventType: "runner_installed_trash", eventModificationDecision: "apply",
+      preventedTrashCount: 1 })).toBe("shield");
+    expect(sound({ imminentEventType: "runner_installed_trash", eventModificationDecision: "select_targets",
+      trashPreventionTargetCount: 1 })).not.toBe("shield");
+    expect(sound({ tagShieldAvoided: 1, tagsAdded: 0 })).toBe("shield");
+    expect(sound({ tagShieldAvoided: 1, tagsAdded: 1 })).toBe("gain_tag");
+    expect(sound({ traceStep: "runner_bid", traceSuccessful: true, tagsAdded: 0, preventedTags: 1 })).toBe("shield");
+    expect(sound({ replacementDecision: "apply", replacementEventType: "prevent_damage",
+      preventedAmount: 3 })).toBe("shield");
+    expect(sound({ replacementDecision: "pass", replacementEventType: "prevent_damage" })).not.toBe("shield");
+    expect(sound({ tagShieldAvoided: 0, tagsAdded: 0 })).not.toBe("shield");
+    expect(sound({ automaticDamagePrevention: "340:net:1:1:0", damageResolved: true, damageAmount: 0 })).toBe("shield");
+    expect(sound({ damageResolved: true, damageAmount: 0, preventedAmount: 0 })).not.toBe("shield");
+    expect(sound({ traceStep: "runner_bid", traceBidsRevealed: false })).toBeUndefined();
+  });
+
+  it("uses only actual, public changes for tag effects from cards", () => {
+    for (const [kind, cue] of [["add_tags", "gain_tag"], ["remove_tags", "remove_tag"]]) {
+      const card = (amount: number, visibility: string) =>
+        actionSoundForActionType("play_event", "public", {
+          resolvedEffects: [{ effectId: 0, side: "runner", kind, amount, visibility }],
+        });
+      expect(card(2, "public")).toBe(cue);
+      expect(card(0, "public")).toBe("play");
+      expect(card(1, "private_to_side")).toBe("play");
+      expect(card(1, "replay_only")).toBe("play");
+    }
+  });
+
+  it("uses the receipt only for final local acknowledgements", () => {
+    expect(localActionSoundKind(legalAction("runner", "play_event"))).toBeUndefined();
+    expect(localActionSoundKind(legalAction("corp", "play_operation"))).toBeUndefined();
+    expect(localActionSoundKind(legalAction("corp", "gain_credit"))).toBeUndefined();
+    expect(localActionSoundKind(legalAction("runner", "gain_credit"))).toBe("credit");
+    expect(localActionSoundKind({
+      ...legalAction("runner", "gain_credit"), source: "runner_identity",
+    })).toBeUndefined();
+  });
+
+  it.each([
+    ["play_event", "play"],
+    ["install_card", "install_known"],
+    ["trash_accessed_card", "trash"],
+    ["activated_card_ability", "ability"],
+    ["trigger_ability", "ability"],
+  ])("waits for payment before sounding %s", (type, sound) => {
+    expect(actionSoundForActionType(type, "public", {
+      runnerCostPenaltySupportWindowOpened: true,
+    })).toBeUndefined();
+    expect(actionSoundForActionType(type, "public", {
+      runnerCostPenaltySupportWindowClosed: true,
+    })).toBe(sound);
+  });
+
+  it("does not mistake costs or utility actions for credit income", () => {
+    for (const payload of [
+      { amount: 0, runnerAbility: "remove_crying_counter" },
+      { amount: 1, gainedCredits: 0 },
+    ]) expect(actionSoundForActionType("gain_credit", "public", payload)).toBeUndefined();
+    expect(actionSoundForActionType("gain_credit", "public", {
+      amount: 1, hiddenZoneAction: "corp_installed_card_to_hq",
+    })).toBe("ability");
+    const draw = event(1, "gain_credit", {
+      actor: "corp", amount: 1, hiddenZoneAction: "v1917_rescheduler_hq_shuffle_draw", drawnCount: 6,
+    });
+    const { actionSound } = deriveEventPresentation({
+      viewerSide: "runner", playerView: view("runner"), events: [draw],
+    }, { matchEnded: false, actionCuesEnabled: false });
+    expect(actionSound(draw)).toEqual({ sound: "draw", soundCount: 5 });
+  });
+
+  it.each(["corp", "runner"] as const)("keeps cards and income independent of the %s overlay queue", (side) => {
+    const events = [
+      event(1, "play_event", { actor: "runner" }),
+      event(2, "draw_card", { actor: "runner", amount: 3, drawnCount: 3 }),
+      event(3, "gain_credit", { actor: "corp", amount: 1 }),
+      event(4, "advance_card", { actor: "corp", redactedKind: "installed_card" }),
+      event(5, "score_agenda", { actor: "corp" }),
+    ];
+    for (const actionCuesEnabled of [true, false]) {
+      const { actionSound, cues } = deriveEventPresentation({
+        viewerSide: side, playerView: view(side), events, includeOwnActions: true,
+        locallySoundedEventIds: new Set(side === "corp" ? [4] : []),
+      }, { matchEnded: false, actionCuesEnabled });
+      expect(cues.some(cue => cue.sound || cue.soundCount)).toBe(false);
+      expect(events.map(actionSound)).toEqual([
+        { sound: "play", soundCount: 1 },
+        { sound: "draw", soundCount: 3 },
+        { sound: "credit", soundCount: 1 },
+        side === "runner" ? { sound: "advance", soundCount: 1 } : undefined,
+        { sound: "agenda_corp", soundCount: 1 },
+      ]);
+    }
+  });
+
+  it.each(["corp", "runner"] as const)("sounds each run event once for %s with or without overlays", (side) => {
+    const boost = {
+      actor: "runner", aiReasonCode: "runner.encounter.pump_breaker",
+      pumpBreakerId: "breaker_1", pumpStrengthAmount: 1,
+    };
+    const events = [
+      event(1, "start_run", { actor: "runner", serverId: "hq" }),
+      event(2, "rez_ice", { actor: "corp", serverId: "hq" }),
+      event(3, "pump_breaker", { ...boost, ...poolPump(1, 5), breakerStrengthAfter: 2 }),
+      event(4, "pump_breaker", { ...boost, ...poolPump(1, 4), breakerStrengthAfter: 3 }),
+      event(5, "decline_rez", { actor: "corp", runPhase: "access" }),
+      event(6, "access_card", { actor: "runner", redactedKind: "accessed_card" }),
+      event(7, "steal_agenda", { actor: "runner", runnerCostPenaltySupportWindowOpened: true }),
+      event(8, "steal_agenda", { actor: "runner" }),
+    ].map((entry, i) => ({ ...entry, stateVersionBefore: i, stateVersionAfter: i + 1 }));
+    for (const actionCuesEnabled of [true, false]) {
+      const { actionSound, cues } = deriveEventPresentation({
+        viewerSide: side, playerView: view(side), events,
+      }, { matchEnded: false, actionCuesEnabled });
+      expect(cues.some(cue => cue.sound)).toBe(false);
+      expect(events.map(e => actionSound(e)?.sound)).toEqual([
+        "run_start", "ice_rez", "pump", "pump", "run_success", "access", undefined, "agenda_runner",
+      ]);
+    }
+  });
+
+  it("recognizes the current public run after the card play acknowledgement", () => {
+    const start = { effectId: 1, kind: "start_run", visibility: "public", runId: 2, serverId: "hq" };
+    const played = event(14, "play_event", { actor: "runner", resolvedEffects: [start] });
+    const { actionSound } = deriveEventPresentation({
+      viewerSide: "runner", playerView: view("runner"), events: [played],
+      locallySoundedEventIds: new Set([14]),
+    }, { matchEnded: false, actionCuesEnabled: true });
+    expect(actionSound(played)?.sound).toBe("run_start");
+    for (const effect of [{ ...start, visibility: "private_to_side" }, { ...start, runId: 1 }])
+      expect(actionSoundForActionType("play_event", "public", { resolvedEffects: [effect] }, 2)).toBe("play");
+  });
+
   it.each([
     ["rez_card", "rez_card"],
     ["pump_breaker", "pump"],

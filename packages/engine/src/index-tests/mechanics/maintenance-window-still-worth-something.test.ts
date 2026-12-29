@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   applyAction,
+  createGameAfterSetup,
   getLegalActions,
   getPlayerView,
   hashState,
@@ -9,15 +10,21 @@ import {
   buildMatchPlayerOffer,
 } from "../../index";
 import {
+  apply,
   applyChoice,
+  ONR_V1_9_20_GLOBAL_MODIFIER_CORP_DECK,
+  toRunnerTurn,
   installRunnerProgramCopyForTest,
   moveRunnerCardToGrip,
   putCorpRootInRemote,
 } from "../../test-fixtures/mechanic-smoke-fixtures";
 import {
   stillWorthSomethingFixture,
+  stillWorthSomethingDeck,
   sellHardware,
 } from "../../test-fixtures/still-worth-something";
+import { boundOnPlayInstalledCardCost, onPlayInstalledCardCostTargets } from "../../mechanics/on-play-installed-card-cost";
+import { runnerHardwareTrashReplacement } from "../../game/install/runner-hardware-trash-replacement";
 import { bindMatchActionOffer } from "../../game/player-offer";
 import { placeProgramsOnMicrotechBackupDrive } from "../../game/state/microtech-backup";
 import { trashRunnerInstalledCardToHeap } from "../../game/damage/damage-runtime-context";
@@ -130,6 +137,74 @@ describe("Still Worth Something: installed hardware as an additional play cost",
     });
     expect(result.ok).toBe(false);
     expect(hashState(f.state)).toBe(before);
+  });
+
+  it("rejects a printed hardware trash cost replaced by a native EBM return without hiding ordinary legal actions", () => {
+    const initial = toRunnerTurn(createGameAfterSetup({
+      seed: "still-worth-something-ebm-replacement-cost",
+      runnerDeck: {
+        ...stillWorthSomethingDeck,
+        cards: [...stillWorthSomethingDeck.cards, { id: 1237, quantity: 1 }, { id: 1298, quantity: 1 }],
+      },
+      corpDeck: {
+        ...ONR_V1_9_20_GLOBAL_MODIFIER_CORP_DECK,
+        cards: [...ONR_V1_9_20_GLOBAL_MODIFIER_CORP_DECK.cards, { id: 491, quantity: 3 }],
+      },
+    }));
+    initial.runner.credits = 6;
+    initial.runner.clicks = 4;
+    const source = moveRunnerCardToGrip(initial, 1224);
+    const target = moveRunnerCardToGrip(initial, 1237);
+    const license = moveRunnerCardToGrip(initial, 1298);
+    const ordinary = apply(initial, "runner", a => a.type === "install_card" && a.source === target);
+    expect(ordinary.runner.credits).toBe(4);
+    expect(ordinary.runner.clicks).toBe(3);
+    expect(runnerHardwareTrashReplacement(ordinary, target)).toBeUndefined();
+    const sale = getLegalActions(ordinary, "runner").find(a =>
+      a.type === "play_event" && a.source === source && a.payload?.onPlayTrashCardId === target)!;
+    expect(sale.costs).toEqual([{ clicks: 1, credits: 0 }, { trashInstalledCardId: target }]);
+    expect(sale.runnerInstalledCardCostQuote).toMatchObject({ complete: true, sourceCardInstanceId: source, targetCardInstanceId: target });
+    const paid = sellHardware(ordinary, source, target);
+    expect(paid.runner.credits).toBe(ordinary.runner.credits + 4);
+    expect(paid.runner.clicks).toBe(ordinary.runner.clicks - 1);
+    expect(paid.runner.stack).toHaveLength(ordinary.runner.stack.length - 1);
+    expect(paid.runner.heap).toEqual(expect.arrayContaining([target, source]));
+    expect(paid.runner.grip).not.toContain(target);
+    expect(paid.eventLog.at(-1)!.publicPayload.resolvedEffects).toEqual(expect.arrayContaining([
+      expect.objectContaining({ kind: "trash_card", cardDefinitionId: 1237 }),
+      expect.objectContaining({ kind: "gain_credits", amount: 4 }),
+      expect.objectContaining({ kind: "draw_cards", amount: 1 }),
+    ]));
+    expect(replayEvents(ordinary, paid.eventLog.slice(ordinary.eventLog.length)).actualFinalStateHash).toBe(hashState(paid));
+
+    const licensed = apply(ordinary, "runner", a => a.type === "install_card" && a.source === license);
+    expect(licensed.runner.credits).toBe(0);
+    expect(licensed.runner.clicks).toBe(2);
+    expect(runnerHardwareTrashReplacement(licensed, target)).toBe(license);
+    expect(licensed.runner.rig.hardware).toContain(target);
+    expect(licensed.runner.rig.resources).toContain(license);
+    const before = hashState(licensed);
+    // Real native generation previously threw in the installed-card cost quote.
+    const offers = getLegalActions(licensed, "runner");
+    expect(offers.some(a => a.type === "gain_credit")).toBe(true);
+    expect(offers.some(a => a.type === "play_event" && a.source === source)).toBe(false);
+    expect(onPlayInstalledCardCostTargets(licensed, source)).toEqual([]);
+    expect(() => boundOnPlayInstalledCardCost(licensed, sale)).toThrow("on_play_installed_card_cost_target_invalid");
+    const rejected = applyAction(licensed, {
+      matchId: licensed.matchId,
+      side: "runner",
+      actionId: sale.actionId,
+      clientKnownStateVersion: licensed.stateVersion,
+    });
+    expect(rejected.ok).toBe(false);
+    expect(hashState(licensed)).toBe(before);
+    expect(licensed.runner.rig.hardware).toContain(target);
+    expect(licensed.runner.grip).toContain(source);
+    expect(licensed.runner.heap).not.toContain(target);
+    expect(licensed.runner.credits).toBe(0);
+    expect(licensed.runner.clicks).toBe(2);
+    expect(validateGameState(licensed).errors).toEqual([]);
+    expect(replayEvents(ordinary, licensed.eventLog.slice(ordinary.eventLog.length)).actualFinalStateHash).toBe(hashState(licensed));
   });
 
   it("disposes hosted backups through the normal owner and reports their actual trash", () => {

@@ -107,7 +107,9 @@ export type RestrictedActionGrantState = {
   sourceCardInstanceId: CardInstanceId;
   sourceDefinitionId: CardDefinitionId;
   actionType: ActionType;
-  allowedCardType?: "hardware";
+  allowedCardType: "program" | "hardware" | "corp_installable";
+  binding: "consecutive" | "optional";
+  grantedActions: number;
   remainingActions: number;
   costProfile:
     | "normal_click"

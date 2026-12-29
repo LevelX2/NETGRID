@@ -10,13 +10,30 @@ Choice-Quote ohne LegalAction. Nichtterminale Wertungsfolgen behalten ihre
 native Auswahl. `terminal-score-choice.native.test.ts` prüft beide
 ICE-Installationsfamilien, beide PlayerViews und das Ereignis-Replay.
 
-Valu-Pak verwendet für Programminstallationen aus dem Grip dieselben
-Angebote wie die normale Runner-Aktion. Host, Ziel, Speicherersatz und
-Zahlungsvariante bleiben an die jeweilige Aktion gebunden. Die Sequenz
-ergänzt die Aktionsbeschränkung und verbraucht pro abgeschlossener
-Installation genau eine Bonusaktion. Ein gehostetes Programm belegt den
-Speicher des Hosts. Die öffentliche Installation nennt den tatsächlich
-verwendeten Host über `hostDefinitionId`.
+Die [Verwaltung gebundener Aktionen](../../../packages/engine/src/game/state/restricted-action-grants.ts)
+speichert jede Berechtigung einmal in den Zugdaten der jeweiligen Seite.
+Sie verknüpft Karteninstanz und CardSpec mit erlaubter Aktion, Kartentyp,
+Restmenge, Kostenprofil und Ablauf. Angebot und Ausführung verwenden
+dieselben Bedingungen. Kartenspezifische Zähler in Aktions- und
+Ereignisdaten werden daraus abgeleitet.
+
+- Valu-Pak gewährt fünf aufeinanderfolgende Programminstallationen und
+  einen temporären Credit, der nur für diese Installationen gilt. Der Club
+  der Monatsbeta gewährt drei solche Aktionen ohne Zusatzcredit. Während
+  der Folge sind andere klickpflichtige Aktionen auch dann gesperrt, wenn
+  noch reguläre Klicks verfügbar sind. Beim Stopp bleiben diese Klicks
+  erhalten und ein ungenutzter temporärer Credit verfällt.
+- Edgerunner gewährt der Korp drei Installationen. Nur alle drei zusammen
+  lassen sich in eine Virusbereinigung umwandeln.
+- Die klickfreie Hardware-Installation ist optional. Die verbrauchte
+  Berechtigung bleibt bis zum Zugende vermerkt, damit ein weiteres
+  Exemplar der Quelle keine zweite Aktion gewähren kann.
+
+Bei einer Speicherwahl bleibt die ursprüngliche Berechtigung intern an die
+Fortsetzung gebunden. Ziel, Host und Zahlungsvariante bleiben erhalten.
+Erst die abgeschlossene Installation verbraucht eine Zusatzaktion.
+Ein gehostetes Programm belegt den Speicher des Hosts. Die öffentliche
+Installation nennt den tatsächlich verwendeten Host über `hostDefinitionId`.
 
 Ein Daemon darf bei der Installation in einem anderen Daemon liegen und
 selbst Programme aufnehmen. Das gilt auch für zwei Exemplare von Afrit.

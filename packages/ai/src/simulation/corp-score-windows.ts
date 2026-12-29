@@ -20,6 +20,7 @@ export function forecastScoreWindows(
   window: ReturnType<CorpTurnForecast["wait"]> | undefined,
   jointRez: number,
   only?: string,
+  observe?: (agenda: string, schedule: ScoreSchedule) => void,
 ): ScoreSchedule[] | null {
   if (!window?.complete) return null;
   const view = window.projectedView;
@@ -89,13 +90,15 @@ export function forecastScoreWindows(
           access: p.numerator / p.denominator,
         };
       }
-      forecasts.push({
+      const schedule = {
         ...plan,
         points: terms.points,
         jointRez,
         access: first.numerator / first.denominator,
         afterSaving,
-      });
+      };
+      forecasts.push(schedule);
+      observe?.(card.instanceId, schedule);
     }
   }
   if (only !== undefined && forecasts.length !== 1) return null;

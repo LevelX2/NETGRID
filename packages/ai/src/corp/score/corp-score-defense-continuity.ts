@@ -1,3 +1,4 @@
+import type { ScoreState } from "../../plans/corp-core-plan-contracts";
 import { isRemoteServerId } from "@netgrid/shared";
 import type { AiDecisionInput, VisibleCard } from "@netgrid/shared";
 
@@ -190,6 +191,66 @@ export function corpIceHasExactPostRezRunFriction(
     quote.effectiveRunQuote.iceInstanceId === ice.instanceId &&
     quote.effectiveRunQuote.subroutines.length > 0
   );
+}
+
+// A trial alone never reserves a click. Only the leased, just executed
+// install can ask Defense to keep the advances that made this site viable.
+export function selectedInstallDevelopment(
+  input: AiDecisionInput,
+  previous: ResidentPlanPortfolio | undefined,
+) {
+  const view = input.playerView;
+  const lease = previous?.turnPlanExecutionLease;
+  if (
+    !lease ||
+    lease.actionType !== "install_card" ||
+    lease.stateIdentity.stateVersion + 1 !== view.stateVersion ||
+    lease.commitmentId !== previous?.turnPlanCommitment?.commitmentId
+  )
+    return;
+  const executor = previous.instances.find(
+    (p) => p.instanceId === previous.executorInstanceId,
+  );
+  if (executor?.moduleId !== "corp.score_agenda") return;
+  const project = (executor.moduleState as ScoreState).signal;
+  const window = project.installDevelopment;
+  if (
+    !window ||
+    window.turn !== view.turnSerial ||
+    !project.actionIds?.includes(lease.currentBinding.actionId) ||
+    !project.agendaInstanceId ||
+    !view.servers.some(
+      (s) =>
+        s.id === window.serverId &&
+        s.root.some(
+          (c) =>
+            c.known &&
+            c.type === "agenda" &&
+            c.instanceId === project.agendaInstanceId,
+        ),
+    )
+  )
+    return;
+  const advances = input.legalActions.filter(
+    (a) => a.type === "advance_card" && a.source === project.agendaInstanceId,
+  );
+  if (advances.length !== 1) return;
+  const move = advances[0]!;
+  const quote = move.corpScoreDevelopmentQuote;
+  if (
+    !quote?.complete ||
+    quote.actionId !== move.actionId ||
+    quote.stateVersion !== view.stateVersion ||
+    quote.serverId !== window.serverId ||
+    quote.agendaCardId !== project.agendaInstanceId ||
+    quote.outcome.kind !== "conditional_next_corp_turn" ||
+    quote.after.liquidCredits < quote.outcome.minimumOpeningCredits ||
+    quote.after.advancement < window.advancesDue ||
+    quote.before.clicks - quote.after.clicks !== 1 + quote.steps.length ||
+    window.advancesDue > view.own.clicks
+  )
+    return;
+  return { actionId: move.actionId, developmentClicks: window.advancesDue };
 }
 
 /**

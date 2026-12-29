@@ -5739,6 +5739,10 @@
       "match_offline_timeout": "Resumption deadline expired · unrated"
     },
     "saveConscious": "Save match deliberately",
+    "saveChecking": "Checking available storage…",
+    "saveSoloFull": "You can’t save this match. You’ve already saved {count, plural, one {one match} other {# matches}} against the computer and reached your limit ({count}/{limit}).",
+    "saveSharedFull": "You can’t save this match. All shared storage slots are in use ({count}/{limit}).",
+    "saveCheckFailed": "Couldn’t check available storage. Reopen this dialog to try again.",
     "saveConsciousConfirm": "The match is saved, the clock frozen and the active slot released. The server retention period starts now; a lost connection alone does not extend it.",
     "pauseChanged": "The match has changed. Please confirm saving again.",
     "daysRemaining": "{count, plural, one {# day} other {# days}} remaining",

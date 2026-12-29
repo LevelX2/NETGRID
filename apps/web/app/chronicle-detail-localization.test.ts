@@ -7,7 +7,7 @@ import { fixture as supplies } from "../../../tests/maintenance-window/neutral-o
 import { scoredIceReserveFixture, scoreReserve, nextReserveTurn } from "../../../packages/engine/src/test-fixtures/scored-ice-reserve-fixture";
 import { markerAccess } from "../../../tests/fixtures/access-payment";
 import { actionCueWindow, cueOwnsAction, deriveEventPresentation, deriveOpponentActionCues } from "./action-cues";
-import { resourceEffectSounds } from "../features/actions/local-action-sounds";
+import { confirmedEventSounds, resourceEffectSounds } from "../features/actions/local-action-sounds";
 import { applyAction, createGameAfterSetup, getLegalActions, getPlayerView, hashState, replayEvents } from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { DEMO_DECKS } from "@netgrid/shared";
@@ -1724,8 +1724,13 @@ it("keeps the existing own credit cue beside independent end-turn tag results", 
       expect(cue.sound).not.toBe("gain_tag");
     }
     const tagResults = event!.publicPayload.resolvedEffects!.filter(effect => effect.kind === "add_tags");
-    expect(result.cues.filter(cue => cue.sound === "gain_tag")).toHaveLength(tagResults.length);
-    expect(result.actionSound(event!)).toBeUndefined();
+    const sources = deriveOpponentActionCues(input).filter(cue => cue.sound === "gain_tag");
+    expect(sources).toHaveLength(tagResults.length);
+    expect(sources.every(cue => !cueOwnsAction(cue))).toBe(true);
+    expect(result.cues.filter(cue => cue.sound === "gain_tag")).toHaveLength(0);
+    const sounds = confirmedEventSounds(event!, result.actionSound(event!));
+    expect(sounds.filter(cue => cue.sound === "gain_tag")).toHaveLength(tagResults.length);
+    expect(sounds.filter(cue => cue.sound === "credit")).toHaveLength(1);
     expect(resourceEffectSounds(event!).filter(cue => cue.sound === "credit")).toEqual([{ sound: "credit", soundCount: 1 }]);
   });
 });
@@ -1768,8 +1773,16 @@ function checkEndTurnTagCues(state: ReturnType<typeof runWithRig>, event: Public
   const input={viewerSide:side,playerView,events:[event],translate,contextByEventId,includeAutomaticEffectCues:true};
   for(const actionCuesEnabled of [true,false]) {
     const result=deriveEventPresentation(input,{actionCuesEnabled,matchEnded:false});
-    const sounds=[...result.cues,result.actionSound(event),...resourceEffectSounds(event)];
-    expect(sounds.filter(c=>c?.sound==="gain_tag").reduce((n,c)=>n+(c?.soundCount??1),0)).toBe(tagCount);
+    const sounds = confirmedEventSounds(event, result.actionSound(event));
+    expect(result.cues.some(cue => cue.sound === "gain_tag" || cue.sound === "shield")).toBe(false);
+    expect(sounds.filter(cue => cue.sound === "gain_tag").map(cue => cue.soundCount))
+      .toEqual(Array(tagCount).fill(1));
+    if (receipts.some(effect => effect.tagPrevention?.kind === "automatic" ||
+        effect.tagPrevention?.kind === "one_shot_consumed"))
+      expect(sounds.filter(cue => cue.sound === "shield")).toHaveLength(tagCount ? 0 : 1);
+    const handoff = sounds.findIndex(cue => cue.sound === "corp_turn" || cue.sound === "runner_turn");
+    if (handoff >= 0)
+      expect(sounds.slice(handoff).some(cue => cue.sound === "gain_tag" || cue.sound === "shield")).toBe(false);
     if(actionCuesEnabled) {
       const independent=result.cues.filter(c=>!cueOwnsAction(c));
       for(const effect of receipts) {

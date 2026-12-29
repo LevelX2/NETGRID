@@ -74,24 +74,30 @@ export function bindPlanForecast(input: Input, quote: ForecastQuote) {
     },
     start: (head) => step(quote({ kind: "start", head })),
   };
-  const review = (defenseVariants: boolean, discount?: number) => projectedPlanReview(
-    input,
-    (head, path) => {
-      const reply = quote({
-        kind: "position",
-        head,
-        path: path.map(({ matches }) => {
-          const handle = handles.get(matches);
-          if (handle === undefined) throw Error("maestro:foreign_path");
-          return handle;
-        }),
-      });
-      if (reply.kind !== "position") throw Error("maestro:position_quote");
-      return reply.value;
-    },
-    defenseVariants,
-    discount,
-  );
+  const review = (
+    defenseVariants: boolean,
+    discount?: number,
+    developAgenda = false,
+  ) =>
+    projectedPlanReview(
+      input,
+      (head, path) => {
+        const reply = quote({
+          kind: "position",
+          head,
+          path: path.map(({ matches }) => {
+            const handle = handles.get(matches);
+            if (handle === undefined) throw Error("maestro:foreign_path");
+            return handle;
+          }),
+        });
+        if (reply.kind !== "position") throw Error("maestro:position_quote");
+        return reply.value;
+      },
+      defenseVariants,
+      discount,
+      developAgenda,
+    );
   return { forecast, review };
 }
 
@@ -141,7 +147,7 @@ export function maestroDecisionOptions(
       independentActions: true,
       ...preparePlanCompetition(
         forecast,
-        review(false, maestroPlanCompetition.developmentDiscount),
+        review(false, maestroPlanCompetition.developmentDiscount, true),
         maestroPlanCompetition,
       ),
     },

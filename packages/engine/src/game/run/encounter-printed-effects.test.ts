@@ -195,8 +195,6 @@ function makeHost(
         forgoNextActionsPending: 0,
         runLockActionsPending: 0,
         runnerRunLockCreditCost: 0,
-        valuPakProgramInstallActionsRemaining: 0,
-        valuPakTemporaryProgramInstallCredits: 0,
       }),
     finishRun: (successful) => {
       legalAction?.payload && (legalAction.payload.finishedRun = successful);

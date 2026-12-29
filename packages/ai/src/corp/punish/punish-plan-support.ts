@@ -1,7 +1,10 @@
+import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import { isRemoteServerId } from "@netgrid/shared";
 import { semanticCandidatesByAction } from "../../actions/semantic-candidate-index";
 import { punishExecutionForAction } from "./punish-route-facts";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
+import { corpCentralRezShortfall } from "../defense/corp-defense-domain-signals";
+import { currentCorpCreditObligation } from "../../plans/corp-credit-obligation";
 import { corpAgendaSafekeepingCreditReserve } from "../defense/agenda-safekeeping-reserve";
 import { readCorpActionRiskProjection } from "../defense/corp-action-risk-projection";
 import type { AiDecisionInput } from "@netgrid/shared";
@@ -60,12 +63,13 @@ export function corpPunishCampaignOwnsCandidate(
 }
 
 /** Optional zero-click preparation is not a productive head when its exact
- * native payment would spend already proven agenda custody funding. */
+ * native payment would spend already proven protection funding. */
 export function corpPunishPreparationCustodyRejection(
   input: AiDecisionInput,
   candidate: ActionSemanticCandidate,
   signal: CorpPunishCampaignSignal,
   projects: readonly CorpScoreProjectSignal[],
+  domain?: Pick<CorpPlanDomain, "centralDefenseAllocation">,
 ): string | undefined {
   if (
     input.side !== "corp" ||
@@ -90,8 +94,6 @@ export function corpPunishPreparationCustodyRejection(
   const cost = candidate.costProfile;
   const credits = input.playerView.own.credits;
   if (
-    reserve === undefined ||
-    reserve <= 0 ||
     !action ||
     !actionMatchesCurrentDecision(input, action) ||
     action.timingPoint !== "corp_action.main" ||
@@ -107,8 +109,7 @@ export function corpPunishPreparationCustodyRejection(
     (cost.creditCost ?? 0) <= 0 ||
     action.costs.some((c) => Object.keys(c).some((k) => k !== "credits")) ||
     action.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0) !==
-      cost.creditCost ||
-    credits - cost.creditCost! >= Math.min(credits, reserve)
+      cost.creditCost
   )
     return undefined;
   const server = input.playerView.servers.find(
@@ -117,7 +118,60 @@ export function corpPunishPreparationCustodyRejection(
   const source = server?.root.find(
     (c) => c.instanceId === action.source && c.known && !c.rezzed,
   );
-  if (!source || source.definitionId !== candidate.sourceDefinitionId)
+  if (
+    !server ||
+    !source ||
+    source.definitionId === undefined ||
+    source.definitionId !== candidate.sourceDefinitionId
+  )
+    return undefined;
+  const own = input.playerView.own;
+  const definition = planningCardByDefinitionId(source.definitionId);
+  // Same current discretionary central claim as the TurnPlanner. Only an
+  // ordinary independent paid root rez with no immediate effect or alternate
+  // money source can use the native credit price alone.
+  if (
+    domain &&
+    !["P1", "P2", "P3"].includes(priority) &&
+    candidate.stateVersion === input.playerView.stateVersion &&
+    isRemoteServerId(server.id) &&
+    credits >= cost.creditCost! &&
+    (own.installRezOnlyCredits ?? 0) === 0 &&
+    (own.corpCreditGainDebt ?? 0) === 0 &&
+    currentCorpCreditObligation(input) === undefined &&
+    (definition?.cardType === "asset" || definition?.cardType === "upgrade") &&
+    !definition.engine.variableRez &&
+    !definition.engine.rezTargetBinding &&
+    !definition.engine.lifecycle?.on_rez?.length &&
+    cost.paidBy === "corp" &&
+    candidate.economyProjection?.kind === "non_economy" &&
+    candidate.economyProjection.creditRestriction === "general" &&
+    candidate.economyProjection.creditCost === cost.creditCost &&
+    candidate.economyProjection.clickCost === 0 &&
+    (candidate.economyProjection.grossLiquidCreditGain ?? 0) === 0 &&
+    (candidate.economyProjection.netLiquidCreditGain ?? 0) <= 0 &&
+    !action.costs.some(
+      (entry) => !Number.isSafeInteger(entry.credits) || entry.credits! < 0,
+    ) &&
+    !candidate.economyProjection.restrictedCreditPayout &&
+    corpCentralRezShortfall(
+      input,
+      domain.centralDefenseAllocation,
+      { credits: credits - cost.creditCost!, clicks: 0, corpCreditGainDebt: 0 },
+      {
+        kind: "discretionary_head",
+        protectTax: false,
+        paidIceInstanceId: action.source,
+      },
+    )
+  )
+    return "corp_punish_preparation_spends_terminal_central_reserve";
+
+  if (
+    reserve === undefined ||
+    reserve <= 0 ||
+    credits - cost.creditCost! >= Math.min(credits, reserve)
+  )
     return undefined;
   const held = projects.filter(
     (p) => p.phase === "hold_safekept_agenda" && p.safekeeping,
@@ -342,6 +396,7 @@ export function punishCandidates(
           candidate,
           signal,
           (context.domain as CorpPlanDomain | undefined)?.scoreProjects ?? [],
+          context.domain as CorpPlanDomain | undefined,
         ),
     )
     .map((candidate) => ({

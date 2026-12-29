@@ -24,7 +24,10 @@ import {
   describeStrategyLine,
   samePlanObligations,
   isMaterialCentralInstall,
+  isMaterialHqFunding,
+  isAgendaTransferLayer,
   isScoreFortLayer,
+  isOpeningAgendaFort,
   singleAgendaOpening,
   canTransferAgenda,
   isFortReuse,
@@ -262,13 +265,14 @@ export function compareCorpStrategies(
   first: TurnRemainderSearchLine,
   locked: boolean,
   free: boolean,
-  additional?: () => readonly {
+  additional?: (fortsOnly: boolean) => readonly {
     line: TurnRemainderSearchLine;
     source: CorpStrategySources;
     alternativeSite: boolean;
     scoreVariant?: true;
   }[],
   reuseStarts?: (hqHead: string) => readonly TurnRemainderSearchLine[],
+  advanceStarts?: () => readonly TurnRemainderSearchLine[],
 ) {
   const { input } = s;
   if (
@@ -302,14 +306,24 @@ export function compareCorpStrategies(
   const material =
     request.compete &&
     first.priorityClass === "P3" &&
-    isMaterialCentralInstall(main) &&
+    (isMaterialCentralInstall(main) || isMaterialHqFunding(main)) &&
     allocation?.status === "known" &&
     allocation.hqHold.status === "ineligible" &&
-    !allocation.canonicalNearTieCandidateServerIds.length &&
     allocation.evidence.hq.threat === "material";
   // Removing the only agenda can discharge ordinary HQ protection.
   // Named obligations cannot be replaced by an install elsewhere.
   const due = first.priorityCoverage;
+  const scoreFort =
+    request.independentActions &&
+    request.earlyFort &&
+    request.compete &&
+    input.playerView.own.clicks >= 2 &&
+    s.domain.defenseNeeds.some(
+      (d) =>
+        d.kind === "score_protection_install" &&
+        d.delegatedPriorityClass === "P4" &&
+        d.effect === "satisfied",
+    );
   const transfer =
     material &&
     request.earlyFort &&
@@ -319,17 +333,33 @@ export function compareCorpStrategies(
     due.satisfiedObligationIds.length === 1 &&
     due.satisfiedObligationIds[0] === "priority-band:P3" &&
     !due.deferredObligationIds.length &&
-    canTransferAgenda(input);
+    (canTransferAgenda(input) ||
+      (scoreFort &&
+        input.playerView.own.gripOrHq.filter(
+          (c) => c.known && c.type === "agenda",
+        ).length === 1));
   const central =
     material &&
     request.centralDefense &&
+    isMaterialCentralInstall(main) &&
+    !allocation.canonicalNearTieCandidateServerIds.length &&
     allocation.evidence.rd.threat === "material";
+  const advances =
+    !locked &&
+    request.independentActions &&
+    request.compete &&
+    first.priorityClass === "P3" &&
+    main.investment === "advance_card" &&
+    advanceStarts
+      ? advanceStarts()
+      : [];
   const restriction = unavailable
     ? "outside_midgame"
     : locked
       ? "retained"
       : !central &&
           !transfer &&
+          !advances.length &&
           !["P4", "P5", "P6"].includes(first.priorityClass)
         ? "priority"
         : main.role === "completion"
@@ -384,13 +414,29 @@ export function compareCorpStrategies(
   const referenceHead = s.offers.find(
     (o) => o.head.candidateId === reference.binding.candidate,
   )!.head;
+  // A central obligation can forbid switching even when a score project
+  // has an executable competing use for this ICE. Measure the opportunity
+  // through the normal owner search without giving it a vote over P2.
+  const protectedCentral = !!(
+    restriction === "priority" &&
+    scoreFort &&
+    request.forecast &&
+    first.priorityClass === "P2" &&
+    main.provider === "defense" &&
+    main.role === "defense" &&
+    (main.site === "rd" || main.site === "hq") &&
+    main.defense?.kind === "generic" &&
+    main.defense.phase === "install_ice" &&
+    main.defense.pressure === "terminal"
+  );
   const additionalLines =
     portfolio &&
-    !restriction &&
+    !advances.length &&
+    (!restriction || protectedCentral) &&
     !referenceHead.ownsCurrentTurnScoreBudget &&
     referenceHead.scoreWindow !== "same_turn_closeout" &&
     additional
-      ? additional()
+      ? additional(protectedCentral)
       : [];
   const reopened =
     transfer && !restriction && reuseStarts
@@ -401,6 +447,7 @@ export function compareCorpStrategies(
     ...search.lines,
     ...(search.strategicStarts ?? []),
     ...reopened,
+    ...advances,
     ...additionalLines.map((b) => b.line),
   ];
   const selectedLines = new Map<typeof reference, TurnRemainderSearchLine>();
@@ -458,10 +505,13 @@ export function compareCorpStrategies(
       line.priorityClass === h.priorityClass &&
       (alternate
         ? !alternate.scoreVariant &&
-          line.priorityClass === "P4" &&
-          isScoreFortLayer(item.option) &&
+          (line.priorityClass === "P4" ||
+            (["P5", "P6"].includes(line.priorityClass) &&
+              isOpeningAgendaFort(item.option))) &&
+          isAgendaTransferLayer(item.option) &&
           (item.option.site === "new"
-            ? singleAgendaOpening(input)
+            ? singleAgendaOpening(input) ||
+              (request.independentActions && isScoreFortLayer(item.option))
             : item.binding.site &&
               reusableAgendaSite(input, item.binding.site)) &&
           !line.priorityCoverage.requiredObligationIds.length &&
@@ -489,39 +539,51 @@ export function compareCorpStrategies(
       line.priorityClass === h.priorityClass &&
       ["P4", "P5", "P6"].includes(line.priorityClass) &&
       samePlanObligations(first, line, true);
-    const why =
-      restriction ??
-      (alternate?.alternativeSite
-        ? request.earlyFort?.(input, item.binding.action, item.option)
-        : null) ??
-      (mid &&
-      (!core(item.option.role) ||
-        (line !== first && !split && sameReferenceCommand))
-        ? "outside_midgame"
-        : (
-              transfer || central
-                ? !candidateTransfer &&
-                  (!central ||
-                    line.priorityClass !== "P3" ||
-                    h.priorityClass !== "P3" ||
-                    !isMaterialCentralInstall(item.option))
-                : mid
-                  ? ![line.priorityClass, h.priorityClass].every((p) =>
-                      ["P4", "P5", "P6"].includes(p),
-                    )
-                  : !searchOrIncome &&
-                    (line.priorityClass !== first.priorityClass ||
-                      h.priorityClass !== first.priorityClass)
-            )
-          ? "other_priority"
-          : !candidateTransfer && !samePlanObligations(first, line, task)
-            ? "obligations"
-            : item.option.role === "completion" || lockedExecution(item.option)
-              ? "locked_sequence"
-              : h.ownsCurrentTurnScoreBudget ||
-                  h.scoreWindow === "same_turn_closeout"
-                ? "bound_score"
-                : null);
+    const reviewOnly =
+      protectedCentral &&
+      alternate &&
+      isScoreFortLayer(item.option) &&
+      item.recipient &&
+      line.priorityClass === "P4" &&
+      h.priorityClass === "P4" &&
+      !line.priorityCoverage.violatedObligationIds.length;
+    const why = reviewOnly
+      ? null
+      : (restriction ??
+        (alternate?.alternativeSite
+          ? request.earlyFort?.(input, item.binding.action, item.option)
+          : null) ??
+        (mid &&
+        (!core(item.option.role) ||
+          (line !== first && !split && sameReferenceCommand))
+          ? "outside_midgame"
+          : (
+                advances.length
+                  ? line !== first && !advances.includes(line)
+                  : transfer || central
+                    ? !candidateTransfer &&
+                      (!central ||
+                        line.priorityClass !== "P3" ||
+                        h.priorityClass !== "P3" ||
+                        !isMaterialCentralInstall(item.option))
+                    : mid
+                      ? ![line.priorityClass, h.priorityClass].every((p) =>
+                          ["P4", "P5", "P6"].includes(p),
+                        )
+                      : !searchOrIncome &&
+                        (line.priorityClass !== first.priorityClass ||
+                          h.priorityClass !== first.priorityClass)
+              )
+            ? "other_priority"
+            : !candidateTransfer && !samePlanObligations(first, line, task)
+              ? "obligations"
+              : item.option.role === "completion" ||
+                  lockedExecution(item.option)
+                ? "locked_sequence"
+                : h.ownsCurrentTurnScoreBudget ||
+                    h.scoreWindow === "same_turn_closeout"
+                  ? "bound_score"
+                  : null));
     if (why && line !== first) {
       if (
         !restriction &&
@@ -733,8 +795,11 @@ export function compareCorpStrategies(
       : request.fundedInstallations
         ? "funded"
         : undefined;
+  const guarded = protectedCentral && entries.length > 1;
   const outlooks =
-    portfolio && !block && request.forecast && (free || !request.compete)
+    portfolio &&
+    request.forecast &&
+    (guarded || (!block && (free || !request.compete)))
       ? positionOutlooks(
           request.forecast,
           s,
@@ -763,11 +828,11 @@ export function compareCorpStrategies(
     ...(portfolio ? { portfolio: true as const } : {}),
     context: request.context,
     alternatives: entries.map((x, index) =>
-      mid && !block
+      mid && (!block || guarded)
         ? {
             ...x.option,
             ...(outlooks ? { outlook: outlooks[index]! } : {}),
-            ...(free && request.clickQuote && outlooks
+            ...(free && !block && request.clickQuote && outlooks
               ? {
                   firstClick: request.clickQuote(sourceFor(x), x),
                 }
@@ -806,6 +871,7 @@ export function compareCorpStrategies(
             central: !!central,
             transfer: !!transfer,
             independentActions: request.independentActions === true,
+            parallelAdvances: advances.length > 0,
           },
         )
       : undefined;
@@ -819,7 +885,7 @@ export function compareCorpStrategies(
   const values = competition
     ? competition.rows?.length === entries.length &&
       (!("comparisonScope" in competition) ||
-        competition.comparisonScope !== "first_measured_paths") &&
+        competition.comparisonScope === "completed_search") &&
       !("economicTie" in competition && competition.economicTie) &&
       ["change", "reference"].includes(competition.reason)
       ? competition.rows.map((row) => row.total)
@@ -891,10 +957,13 @@ export function compareCorpStrategies(
       index: request.index,
       version: request.version,
       block,
+      ...(guarded && outlooks ? { protectedFortReview: true as const } : {}),
       ...(central && !block ? { centralDefense: true as const } : {}),
       ...(transfer &&
       !block &&
-      entries.some((e) => isScoreFortLayer(e.option) || isFortReuse(e.option))
+      entries.some(
+        (e) => isAgendaTransferLayer(e.option) || isFortReuse(e.option),
+      )
         ? { hqTransfer: true as const }
         : {}),
       ...(request.inspectIceSupply
@@ -929,6 +998,9 @@ export function compareCorpStrategies(
         fromFront: original.has(x.binding.line),
         ...(reopened.includes(selectedLines.get(x)!)
           ? { reopenedForReuse: true as const }
+          : {}),
+        ...(advances.includes(selectedLines.get(x)!)
+          ? { reopenedForAdvance: true as const }
           : {}),
         ...variantBinding(x),
       })),

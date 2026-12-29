@@ -1,4 +1,13 @@
-import { archiveServiceMarkerCount, ARCHIVE_SERVICE_REMOVAL } from "../state/archive-service";
+import {
+  currentRestrictedActionGrant,
+  RESTRICTED_ACTION_GRANT_KEYS,
+  restrictedInstallPayload,
+  restrictedGrantAllowsInstall,
+} from "../state/restricted-action-grants";
+import {
+  archiveServiceMarkerCount,
+  ARCHIVE_SERVICE_REMOVAL,
+} from "../state/archive-service";
 import { scoredAgendaHostedOperationIds } from "../../mechanics/corp-operation-origin";
 import { scoredAgendaHostOperationAllowancePayload } from "../corp/scored-agenda/score-host-operations";
 import { mainRootSupportActions } from "../install/corp-sysop-root-support";
@@ -998,14 +1007,16 @@ export function buildCorpMainActions(
   actions.push(...specialZoneHarnessActions(state, "corp"));
   actions.push(...endActions());
   if (edgerunnerTempsInstallActionsRemaining(state) > 0) {
-    const remainingActions = edgerunnerTempsInstallActionsRemaining(state);
-    const grant =
-      state.corpTurnFlags?.restrictedActionGrants?.edgerunner_temps_install;
+    const grant = currentRestrictedActionGrant(
+      state,
+      "corp",
+      RESTRICTED_ACTION_GRANT_KEYS.edgerunnerTempsInstall,
+    );
     const sourceDefinitionId = grant?.sourceDefinitionId;
     const purgeConversion = grant?.conversions?.find(
       (conversion) => conversion.actionType === "purge_virus_counters",
     );
-    if (!sourceDefinitionId)
+    if (!grant || !sourceDefinitionId)
       throw new Error(
         "Restricted install actions require their typed source definition.",
       );
@@ -1020,6 +1031,7 @@ export function buildCorpMainActions(
         {
           actionEconomyAbility: "decline_edgerunner_temps_install_actions",
           sourceDefinitionId,
+          ...restrictedInstallPayload(grant),
         },
       ),
     );
@@ -1029,61 +1041,54 @@ export function buildCorpMainActions(
       actions
         .filter(
           (candidate) =>
-            candidate.type === "install_card" ||
+            (candidate.type === "install_card" &&
+              restrictedGrantAllowsInstall(
+                grant,
+                candidate,
+                definitionFor(state, candidate.source).type,
+              )) ||
             (candidate.type === "purge_virus_counters" &&
               purgeConversion !== undefined &&
-              remainingActions === purgeConversion.requiredActions) ||
+              grant.remainingActions === purgeConversion.requiredActions) ||
             candidate.type === "end_turn" ||
             candidate.payload?.actionEconomyAbility ===
               "decline_edgerunner_temps_install_actions",
         )
-        .map((candidate) =>
-          candidate.type === "install_card" ||
-          candidate.type === "purge_virus_counters"
-            ? {
-                ...candidate,
-                payload: {
-                  ...(candidate.payload ?? {}),
-                  ...(candidate.type === "install_card"
-                    ? { v1922EdgerunnerTempsInstallAction: true }
-                    : {
-                        v1922EdgerunnerTempsPurgeAction: true,
-                        actionCapacityConversionRequiredActions:
-                          purgeConversion!.requiredActions,
-                      }),
-                  actionCapacityRestriction:
-                    candidate.type === "install_card"
-                      ? "install_only"
-                      : "forfeit_all_three_for_purge",
-                  actionCapacityAllowedActionType: candidate.type,
-                  actionCapacityReliability: "guaranteed",
-                  actionCapacityExpiresAt: "side_turn_end",
-                },
-                actionId: makeActionId(
-                  candidate.type,
-                  candidate.side,
-                  {
-                    ...(candidate.payload ?? {}),
-                    ...(candidate.type === "install_card"
-                      ? { v1922EdgerunnerTempsInstallAction: true }
-                      : {
-                          v1922EdgerunnerTempsPurgeAction: true,
-                          actionCapacityConversionRequiredActions:
-                            purgeConversion!.requiredActions,
-                        }),
-                    actionCapacityRestriction:
-                      candidate.type === "install_card"
-                        ? "install_only"
-                        : "forfeit_all_three_for_purge",
-                    actionCapacityAllowedActionType: candidate.type,
-                    actionCapacityReliability: "guaranteed",
-                    actionCapacityExpiresAt: "side_turn_end",
-                  },
-                  candidate.source,
-                ),
-              }
-            : candidate,
-        ),
+        .map((candidate) => {
+          if (
+            candidate.type !== "install_card" &&
+            candidate.type !== "purge_virus_counters"
+          )
+            return candidate;
+          const payload = {
+            ...candidate.payload,
+            ...restrictedInstallPayload(grant),
+            ...(candidate.type === "install_card"
+              ? {
+                  v1922EdgerunnerTempsInstallAction: true,
+                  actionCapacityRestriction: "install_only",
+                }
+              : {
+                  v1922EdgerunnerTempsPurgeAction: true,
+                  actionCapacityRestriction: "forfeit_all_three_for_purge",
+                  actionCapacityConversionRequiredActions:
+                    purgeConversion!.requiredActions,
+                }),
+            actionCapacityAllowedActionType: candidate.type,
+            actionCapacityReliability: "guaranteed",
+            actionCapacityExpiresAt: grant.cleanupTiming,
+          };
+          return {
+            ...candidate,
+            payload,
+            actionId: makeActionId(
+              candidate.type,
+              candidate.side,
+              payload,
+              candidate.source,
+            ),
+          };
+        }),
     );
   }
   actions.push(...maintenanceRepairActions(state));

@@ -1935,12 +1935,14 @@ describe("V1.9.22 Per-card Longtail WIP", () => {
           329,
     );
     expect(state.runner.clicks).toBe(8);
-    expect(state.runnerTurnFlags?.valuPakProgramInstallActionsRemaining).toBe(
-      5,
-    );
-    expect(state.runnerTurnFlags?.valuPakTemporaryProgramInstallCredits).toBe(
-      1,
-    );
+    expect(
+      state.runnerTurnFlags?.restrictedActionGrants?.valu_pak_program_install
+        ?.remainingActions ?? 0,
+    ).toBe(5);
+    expect(
+      state.runnerTurnFlags?.restrictedActionGrants?.valu_pak_program_install
+        ?.temporaryCredits?.amount ?? 0,
+    ).toBe(1);
     expect(
       state.runnerTurnFlags?.restrictedActionGrants?.valu_pak_program_install,
     ).toMatchObject({
@@ -1992,12 +1994,14 @@ describe("V1.9.22 Per-card Longtail WIP", () => {
     );
     expect(state.runner.rig.programs).toContain(programId);
     expect(state.runner.credits).toBe(0);
-    expect(state.runnerTurnFlags?.valuPakProgramInstallActionsRemaining).toBe(
-      4,
-    );
-    expect(state.runnerTurnFlags?.valuPakTemporaryProgramInstallCredits).toBe(
-      0,
-    );
+    expect(
+      state.runnerTurnFlags?.restrictedActionGrants?.valu_pak_program_install
+        ?.remainingActions ?? 0,
+    ).toBe(4);
+    expect(
+      state.runnerTurnFlags?.restrictedActionGrants?.valu_pak_program_install
+        ?.temporaryCredits?.amount ?? 0,
+    ).toBe(0);
     expect(
       state.runnerTurnFlags?.restrictedActionGrants?.valu_pak_program_install,
     ).toMatchObject({
@@ -2032,12 +2036,14 @@ describe("V1.9.22 Per-card Longtail WIP", () => {
     );
     expect(state.activeSide).toBe("runner");
     expect(state.runner.clicks).toBe(3);
-    expect(state.runnerTurnFlags?.valuPakProgramInstallActionsRemaining).toBe(
-      0,
-    );
-    expect(state.runnerTurnFlags?.valuPakTemporaryProgramInstallCredits).toBe(
-      0,
-    );
+    expect(
+      state.runnerTurnFlags?.restrictedActionGrants?.valu_pak_program_install
+        ?.remainingActions ?? 0,
+    ).toBe(0);
+    expect(
+      state.runnerTurnFlags?.restrictedActionGrants?.valu_pak_program_install
+        ?.temporaryCredits?.amount ?? 0,
+    ).toBe(0);
     expect(
       state.runnerTurnFlags?.restrictedActionGrants?.valu_pak_program_install,
     ).toBe(undefined);
@@ -2066,7 +2072,9 @@ describe("V1.9.22 Per-card Longtail WIP", () => {
     expect(hashState(replay.state)).toBe(hashState(state));
   });
 
-  it("keeps a Valu-Pak bundle install available at full MU and uses the normal replacement flow", () => {
+  it.each([329,1057])("Valu-Pak/Club grant uses normal replacement flow at full MU (source=%s)", sourceId => {
+    const temporary = sourceId === 329 ? 1 : 0;
+    const count = temporary ? 5 : 3;
     let state = toRunnerTurn(
       createGameAfterSetup({
         seed: "v1922-valu-pak-full-mu",
@@ -2074,7 +2082,7 @@ describe("V1.9.22 Per-card Longtail WIP", () => {
           ...MECHANIC_SMOKE_DECKS.globalModifiers.runner,
           id: "onr_v1_runner_v1922_valu_pak_full_mu",
           cards: [
-            { id: 329, quantity: 1 },
+            { id: sourceId, quantity: 1 },
             ...MECHANIC_SMOKE_DECKS.globalModifiers.runner.cards,
           ],
         },
@@ -2085,7 +2093,8 @@ describe("V1.9.22 Per-card Longtail WIP", () => {
     state.runner.credits = 20;
     state.runner.clicks = 4;
     state.runner.memoryLimit = 4;
-    moveRunnerCardToGrip(state, 329);
+    if (temporary) moveRunnerCardToGrip(state, sourceId);
+    else installRunnerResourceForTest(state, sourceId);
     const targetId = moveRunnerCardToGrip(
       state,
       234,
@@ -2118,9 +2127,8 @@ describe("V1.9.22 Per-card Longtail WIP", () => {
       state,
       "runner",
       (action) =>
-        action.type === "play_event" &&
-        sourceDefinition(state, action) ===
-          329,
+        action.type === (temporary ? "play_event" : "activated_card_ability") &&
+        sourceDefinition(state, action) === sourceId,
     );
     const installAction = getLegalActions(state, "runner").find(
       (action) =>
@@ -2129,28 +2137,91 @@ describe("V1.9.22 Per-card Longtail WIP", () => {
         action.payload?.runnerProgramTrashBeforeInstall === true,
     );
     expect(installAction).toBeDefined();
+    const beforeChoice = state;
     state = apply(
       state,
       "runner",
       (action) => action.actionId === installAction?.actionId,
     );
+    expect(state.runner.clicks).toBe(beforeChoice.runner.clicks);
+    expect(state.runner.credits).toBe(beforeChoice.runner.credits);
+    const pending = state.pendingChoice!;
+    expect(pending.continuation?.family).toBe(
+      "runner_program_trash_before_install",
+    );
+    if (pending.continuation?.family !== "runner_program_trash_before_install")
+      throw Error("missing install continuation");
+    expect(pending.continuation.restrictedInstallGrant).toMatchObject({
+      remainingActions: count,
+      sourceDefinitionId: sourceId,
+      costProfile: temporary ? "temporary_credit_bundle" : "normal_click",
+    });
     expect(state.pendingChoice?.source).toContain(
       "runner_program_trash_before_install",
     );
     const trashOption = state.pendingChoice?.options.find(
       (option) => option.value === trashId,
     );
+    const bad = structuredClone(state);
+    const badContinuation = bad.pendingChoice!.continuation!;
+    if (badContinuation.family !== "runner_program_trash_before_install")
+      throw Error("missing install continuation");
+    badContinuation.restrictedInstallGrant!.remainingActions -= 1;
+    const resolve = mustAction(
+      bad,
+      "runner",
+      (a) => a.type === "resolve_choice",
+    );
+    const rejected = applyAction(bad, {
+      matchId: bad.matchId,
+      side: "runner",
+      actionId: resolve.actionId,
+      clientKnownStateVersion: bad.stateVersion,
+      selectedChoices: {
+        choiceId: bad.pendingChoice!.choiceId,
+        selectedOptionIds: [String(trashOption?.id)],
+      },
+    });
+    expect(rejected.ok).toBe(false);
+    expect(hashState(rejected.state)).toBe(hashState(bad));
+    const decline = applyAction(state, {
+      matchId: state.matchId,
+      side: "runner",
+      actionId: resolve.actionId,
+      clientKnownStateVersion: state.stateVersion,
+      selectedChoices: {
+        choiceId: state.pendingChoice!.choiceId,
+        selectedOptionIds: [],
+      },
+    });
+    expect(decline.ok).toBe(true);
+    expect(decline.state.runner.credits).toBe(state.runner.credits);
+    expect(decline.state.runner.clicks).toBe(state.runner.clicks);
+    expect(
+      decline.state.runnerTurnFlags?.restrictedActionGrants
+        ?.valu_pak_program_install?.remainingActions,
+    ).toBe(count);
     state = applyChoice(state, "runner", String(trashOption?.id));
+    expect(state.runner.clicks).toBe(beforeChoice.runner.clicks - 1);
+    const creditCost = installAction!.costs.reduce(
+      (sum, cost) => sum + (cost.credits ?? 0),
+      0,
+    );
+    expect(state.runner.credits).toBe(
+      beforeChoice.runner.credits - Math.max(0, creditCost - temporary),
+    );
 
     expect(state.runner.heap).toContain(trashId);
     expect(state.runner.rig.programs).toContain(targetId);
     expect(state.runner.memoryUsed).toBe(4);
-    expect(state.runnerTurnFlags?.valuPakProgramInstallActionsRemaining).toBe(
-      4,
-    );
+    expect(
+      state.runnerTurnFlags?.restrictedActionGrants?.valu_pak_program_install
+        ?.remainingActions ?? 0,
+    ).toBe(count - 1);
     expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
       abilityId: "runner_program_trash_before_install",
       valuPakInstallActionSpent: true,
+      ...(!temporary ? {runnerConsecutiveProgramInstallGrantSourceDefinitionId: sourceId} : {}),
     });
     const replay = replayEvents(initial, state.eventLog.slice(replayStart));
     expect(replay.ok).toBe(true);
@@ -6507,7 +6578,10 @@ describe("V1.9.22 Per-card Longtail WIP", () => {
         sourceDefinition(state, action) === 501,
     );
     expect(state.corp.clicks).toBe(12);
-    expect(state.corpTurnFlags?.edgerunnerTempsInstallActionsRemaining).toBe(3);
+    expect(
+      state.corpTurnFlags?.restrictedActionGrants?.edgerunner_temps_install
+        ?.remainingActions ?? 0,
+    ).toBe(3);
     expect(
       state.corpTurnFlags?.restrictedActionGrants?.edgerunner_temps_install,
     ).toMatchObject({
@@ -6566,7 +6640,10 @@ describe("V1.9.22 Per-card Longtail WIP", () => {
     expect(
       state.corp.servers.some((server) => server.ice.includes(iceId)),
     ).toBe(true);
-    expect(state.corpTurnFlags?.edgerunnerTempsInstallActionsRemaining).toBe(2);
+    expect(
+      state.corpTurnFlags?.restrictedActionGrants?.edgerunner_temps_install
+        ?.remainingActions ?? 0,
+    ).toBe(2);
     expect(
       state.corpTurnFlags?.restrictedActionGrants?.edgerunner_temps_install,
     ).toMatchObject({ remainingActions: 2 });
@@ -6586,7 +6663,10 @@ describe("V1.9.22 Per-card Longtail WIP", () => {
         action.payload?.actionEconomyAbility ===
         "decline_edgerunner_temps_install_actions",
     );
-    expect(state.corpTurnFlags?.edgerunnerTempsInstallActionsRemaining).toBe(0);
+    expect(
+      state.corpTurnFlags?.restrictedActionGrants?.edgerunner_temps_install
+        ?.remainingActions ?? 0,
+    ).toBe(0);
     expect(
       state.corpTurnFlags?.restrictedActionGrants?.edgerunner_temps_install,
     ).toBeUndefined();
@@ -6665,11 +6745,124 @@ describe("V1.9.22 Per-card Longtail WIP", () => {
 
     expect(cardCounterAmount(state, runnerCardId, "virus")).toBe(0);
     expect(state.corp.clicks).toBe(0);
-    expect(state.corpTurnFlags?.edgerunnerTempsInstallActionsRemaining).toBe(0);
+    expect(
+      state.corpTurnFlags?.restrictedActionGrants?.edgerunner_temps_install
+        ?.remainingActions ?? 0,
+    ).toBe(0);
     expect(
       state.corpTurnFlags?.restrictedActionGrants?.edgerunner_temps_install,
     ).toBeUndefined();
     expect(validateGameState(state).ok).toBe(true);
+  });
+
+  it("Edgerunner cannot convert a partly spent grant, consumes all three installs, and expires unused capacity", () => {
+    const corpDeck: DeckDefinition = {
+      ...MECHANIC_SMOKE_DECKS.globalModifiers.corp,
+      id: "corp-edgerunner-bound-completion",
+      cards: [
+        { id: 501, quantity: 1 },
+        { id: 589, quantity: 3 },
+        ...MECHANIC_SMOKE_DECKS.globalModifiers.corp.cards.filter(
+          (c) => c.id !== 501 && c.id !== 589,
+        ),
+      ],
+    };
+    let state = createGameAfterSetup({
+      seed: "edgerunner-bound-completion",
+      corpDeck,
+      runnerDeck: MECHANIC_SMOKE_DECKS.globalModifiers.runner,
+    });
+    state = apply(state, "corp", (a) => a.type === "mandatory_draw");
+    const op = moveCorpCardToHq(state, 501);
+    const iceIds = Object.values(state.cardInstances)
+      .filter((c) => c.definitionId === 589)
+      .map((c) => c.instanceId);
+    expect(iceIds).toHaveLength(3);
+    for (const id of iceIds) {
+      removeEverywhere(state, id);
+      state.corp.hq.push(id);
+      state.cardInstances[id]!.zone = { side: "corp", zone: "hq" };
+    }
+    const virusTarget = Object.values(state.cardInstances).find(
+      (c) => c.owner === "runner",
+    )!.instanceId;
+    setCardCounterForTest(state, virusTarget, "virus", 2);
+    state.corp.clicks = 1;
+    state.corp.credits = 12;
+    state.corp.maxHandSize = 100;
+    const initial = structuredClone(state);
+    state = apply(
+      state,
+      "corp",
+      (a) => a.type === "play_operation" && a.source === op,
+    );
+    expect(state.corp.clicks).toBe(3);
+    const purge = mustAction(
+      state,
+      "corp",
+      (a) => a.payload?.v1922EdgerunnerTempsPurgeAction === true,
+    );
+    // Independent expiry branch from the same controlled legal state.
+    const expiry = toRunnerTurnFromCorpMain(state);
+    expect(
+      expiry.corpTurnFlags?.restrictedActionGrants?.edgerunner_temps_install,
+    ).toBeUndefined();
+    for (const [i, server] of ["hq", "rd", "archives"].entries()) {
+      const current = mustAction(
+        state,
+        "corp",
+        (a) =>
+          a.type === "install_card" &&
+          a.source === iceIds[i] &&
+          a.payload?.serverId === server &&
+          a.payload?.placement === "ice",
+      );
+      expect(current.payload?.restrictedActionGrantRemainingActions).toBe(
+        3 - i,
+      );
+      state = apply(state, "corp", (a) => a.actionId === current.actionId);
+      expect(state.corp.clicks).toBe(2 - i);
+      expect(
+        state.corpTurnFlags?.restrictedActionGrants?.edgerunner_temps_install
+          ?.remainingActions ?? 0,
+      ).toBe(2 - i);
+      if (i === 0) {
+        expect(
+          getLegalActions(state, "corp").some(
+            (a) => a.payload?.v1922EdgerunnerTempsPurgeAction === true,
+          ),
+        ).toBe(false);
+        const invalid = applyAction(state, {
+          matchId: state.matchId,
+          side: "corp",
+          actionId: purge.actionId,
+          clientKnownStateVersion: state.stateVersion,
+        });
+        expect(invalid.ok).toBe(false);
+        expect(hashState(invalid.state)).toBe(hashState(state));
+      }
+      for (const side of ["corp", "runner"] as const) {
+        const receipt = getPlayerView(state, side).publicEvents.at(
+          -1,
+        )?.publicPayload;
+        expect(receipt?.edgerunnerTempsInstallActionsRemaining).toBe(2 - i);
+        expect(receipt).not.toHaveProperty(
+          "restrictedActionGrantSourceInstanceId",
+        );
+      }
+    }
+    expect(
+      state.corpTurnFlags?.restrictedActionGrants?.edgerunner_temps_install,
+    ).toBeUndefined();
+    expect(state.corp.clicks).toBe(0);
+    expect(cardCounterAmount(state, virusTarget, "virus")).toBe(2);
+    expect(validateGameState(state).ok).toBe(true);
+    const replay = replayEvents(
+      initial,
+      state.eventLog.slice(initial.eventLog.length),
+    );
+    expect(replay.ok).toBe(true);
+    expect(hashState(replay.state)).toBe(hashState(state));
   });
 
   it("rezzes Zombie as core-damage ICE with replay-stable public run resolution", () => {

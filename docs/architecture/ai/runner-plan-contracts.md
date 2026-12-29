@@ -1966,6 +1966,19 @@ LegalAction wird neu materialisiert; alte Suchoptionen werden nicht
 bei der Aufnahme einer Ziehroute über die gemeinsame Economy-Bewertung.
 Eine nützliche Ziehwirkung überstimmt keinen dort abgelehnten Verkauf.
 
+Ein eigenständiger Coverage-Root im Schritt `install_answer` behält seinen
+bereits gewählten Einbau, wenn das exklusive Zahlungsfenster die gewöhnlichen
+Runangebote ausblendet. Erhalten bleiben nur der exakt gebundene aktuelle
+Installationskopf, der ursprüngliche selbstständige Bedarf und die konkrete
+bekannte Handquelle mit erforderlicher Rolle. Aktuelle Kosten, Fensterbindung,
+Schritt und gegebenenfalls die ursprüngliche Ausführungslease müssen stimmen.
+Die gewöhnliche direkte Handinstallation prüft ihre physische Action-ID
+auch ohne Lease oder nach Bankauszahlung mit derselben nativen ID-Bildung;
+die reine Identitätsabfrage ist keine Legalitätsprüfung.
+Alte alternative Installationen, Finanzierungsquotes und Runbewertungen sind
+keine neuen Angebote. Andere Coverage-Bedarfe und delegierte Rootketten bleiben
+unverändert. Nach dem Einbau endet diese Zahlungsbindung.
+
 Eine bereits gewählte Coverage-Direktsuche aus dem Stack oder die Rückholung
 einer exakt bekannten Programm-Instanz aus dem eigenen Heap behält auch dann
 ihren ursprünglichen Root und Executor, wenn das Zahlungsfenster neben
@@ -2399,6 +2412,21 @@ Paarung 592/G29 spart nach der Quellenkorrektur weiterhin nur Credits und
 belegt diese zusätzliche Grenze. Der native akute Remote-Fall G34/D159
 bleibt als Gegenprobe zulässig. Dies erweitert SP-757s Lebensdauerbindung auf
 den allgemeinen Coverage-Aufbau, ohne einen sofortigen Run zu garantieren.
+Auch bei einer bereits bezahlbaren Programmsuche für einen konkreten
+Central-Run-Parent bleibt dessen ursprünglich ausgewählter Coverage-Need
+während des exklusiven Kostenfensters offen. Die aktuelle Engine-Fortsetzung
+und alle angebotenen Unterstützungsaktionen müssen an Originalaktion,
+Fenster und Version gebunden sein. Derselbe residente Central-Parent und
+Coverage-Executor bewahren die bereits ausgewählte physische Suchquelle und
+das Ziel. Die Projektion übernimmt nur diesen Suchkopf und den offenen
+Bedarf; alte Runangebote und Preis-/Risikoprojektionen erhalten keine neue
+Ausführungsautorität. Andere Coverage-Gaps dürfen diese eine ausgesetzte
+Suchaktion nicht als neue Auswahl beanspruchen. Der bestehende
+Fortsetzungs- und Choice-Owner prüft anschließend unverändert Herkunft und
+Zielbindung, setzt die tatsächliche Ausführungszeit und schließt erst das
+native Zahlungs- bzw. Kartenwahlfenster. Eine fremde oder fehlende Parent-,
+Quell-, Ziel- oder Fensterbindung bleibt abgewiesen.
+
 Während der Zahlungsunterstützung bleibt auch die ursprüngliche Parentkette
 der Coverage-Aktion erhalten. Eine allgemeine Neuentdeckung derselben
 Coverage-Instanz darf deren Remote-Parent nicht entfernen. Jede Kante wird
@@ -4647,6 +4675,14 @@ aktueller Zustandsversion gesperrt.
 Normale Tag-Clear-, Hazard-Counter- und Reaktionsreserve-Finanzierung verlangt
 die gemeinsame garantierte, sofortige, positive allgemeine Liquiditätsprojektion.
 Eine Action-ID im Bedarf allein ersetzt diesen Nachweis nicht.
+
+Hat die aktuelle RIP-Schutzinstallation einen zugelassenen Defense-Kopf,
+bleiben bereits bezahlbare, nativ gebundene Hazard-Marker-Entfernungen
+dieses Owners ausdrücklich für diesen Kopf zurückgestellt, sofern keine
+unabhängige aktuelle Route oder bestehende Disposition sie besitzt.
+Die revalidierte nächste Defense-Phase kann sie nach der Installation
+normal als Kopf wählen; weder Klicks noch Credits oder Marker werden durch
+die Zurückstellung verbraucht.
 
 Beim Run-Quota-Statusmarker klassifiziert Defense bei jedem aktuellen Angebot ein
 nativ und aktuell an das eigene Programm, die Markerquelle und den

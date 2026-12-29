@@ -5,7 +5,11 @@ import {
   planPriceSlots,
   type PlanExecution,
 } from "./corp-plan-competition";
-import { compareEconomicTie, leadingPlanPrices } from "./corp-plan-ranking";
+import {
+  compareEconomicTie,
+  leadingPlanPrices,
+  transferRankingRows,
+} from "./corp-plan-ranking";
 import { corpPositionSearchLimit } from "../plans/corp-position-search";
 
 type Frame = CorpStrategyBatch["windows"][number];
@@ -209,7 +213,7 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
       !("estimates" in receipt) ||
       !Array.isArray(receipt.estimates) ||
       !("comparisonScope" in receipt) ||
-      !["completed_search", "first_measured_paths"].includes(
+      !["completed_search", "first_measured_paths", "measured_paths"].includes(
         receipt.comparisonScope ?? "",
       ))
   )
@@ -223,7 +227,8 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
   } = planPriceSlots(c.options, c.reference, independent);
   const partial =
     "comparisonScope" in receipt &&
-    receipt.comparisonScope === "first_measured_paths";
+    (receipt.comparisonScope === "first_measured_paths" ||
+      receipt.comparisonScope === "measured_paths");
   const economicTie =
     "economicTie" in receipt ? receipt.economicTie : undefined;
   const full =
@@ -250,6 +255,13 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
           const sum = Object.values(row.components).reduce((a, b) => a + b, 0);
           return (
             row.index !== slots[j] ||
+            (row.advanceProject?.onlyInstalled &&
+              (!c.bindings[row.index]?.additionalScore ||
+                c.options[row.index]?.outlook?.after.agendas !== 1 ||
+                c.options[row.index]?.investment !== "advance_card" ||
+                (row.advanceProject.counted &&
+                  JSON.stringify(row.schedule) !==
+                    JSON.stringify(row.advanceProject.schedule)))) ||
             !Number.isFinite(row.total) ||
             (row.endings &&
               !row.endings.some(
@@ -268,7 +280,21 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
     c.values?.some((v, i) => v !== rows?.[i]?.total)
   )
     throw Error("corp_explanation:competition_prices");
-  const top = rows ? leadingPlanPrices(rows).map((r) => r.index) : [];
+  const admissible = rows
+    ? transferRankingRows([...rows], c.reference)
+    : undefined;
+  if (
+    JSON.stringify(admissible?.excluded ?? []) !==
+    JSON.stringify(
+      "transferRiskExcluded" in receipt
+        ? (receipt.transferRiskExcluded ?? [])
+        : [],
+    )
+  )
+    throw Error("corp_explanation:transfer_risk");
+  const top = admissible
+    ? leadingPlanPrices(admissible.eligible).map((r) => r.index)
+    : [];
   if ("searchCoverage" in receipt && receipt.searchCoverage) {
     const coverage = receipt.searchCoverage;
     const expected = c.options.map((option, index) => ({
@@ -277,7 +303,9 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
       draw: option.hand?.drawOpportunity?.mixedEstimate,
       reason: option.campaign?.investmentAllocation
         ? "exact_allocation_not_in_action_only_forecast"
-        : undefined,
+        : option.rootActivation === "unpriced"
+          ? "root_activation_not_in_native_forecast"
+          : undefined,
     }));
     if (
       coverage.length !== c.options.length ||
@@ -291,12 +319,19 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
       ) ||
       coverage.reduce((n, r) => n + r.visits, 0) > corpPositionSearchLimit ||
       partial !== coverage.some((r) => !r.complete) ||
+      (partial &&
+        (receipt.comparisonScope === "measured_paths") !==
+          !!rows?.some((row) => (row.endings?.length ?? 0) > 1)) ||
       JSON.stringify(receipt.estimates) !== JSON.stringify(expected) ||
       rows?.some(
         (row) =>
           JSON.stringify(row.economicOpportunity) !==
             JSON.stringify(expected[row.index]?.economy) ||
-          (partial && !coverage[row.index]?.firstMeasured),
+          (partial &&
+            (!coverage[row.index]?.firstMeasured ||
+              !row.endings?.length ||
+              row.endings.length > coverage[row.index]!.visits ||
+              row.total !== Math.max(...row.endings.map((end) => end.total)))),
       )
     )
       throw Error("corp_explanation:comparison_coverage");
@@ -309,7 +344,7 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
     receipt.searchCoverage &&
     !("tieBreak" in receipt && receipt.tieBreak) &&
     top.length > 1
-      ? compareEconomicTie(leadingPlanPrices(rows), prior)
+      ? compareEconomicTie(leadingPlanPrices(admissible!.eligible), prior)
       : undefined;
   if (JSON.stringify(economicTie) !== JSON.stringify(expectedEconomic))
     throw Error("corp_explanation:economic_tie");

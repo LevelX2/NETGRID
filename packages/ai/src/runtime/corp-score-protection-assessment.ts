@@ -805,6 +805,7 @@ export function assessCorpScoreProtection(
                 state: encounter.state,
                 ice: encounter.ice,
                 runnerRig: encounter.state.breakerRig,
+                conditionalStrengthBindingRig: runnerRig,
                 requiredSubroutines: [
                   ...(protectNext ? restrictions : []),
                   ...ice.endTheRunSubroutines,
@@ -1537,6 +1538,8 @@ function accessPreservingBreakStates(params: {
   state: AccessPathState;
   ice: SupportedIce;
   runnerRig: readonly VisibleCard[];
+  /** Full observed rig for the Engine quote, not the branch's usable subset. */
+  conditionalStrengthBindingRig: readonly VisibleCard[];
   requiredSubroutines: readonly (
     | CardPlanningSubroutine
     | VisibleEffectiveSubroutine
@@ -1568,6 +1571,7 @@ function accessPreservingBreakStates(params: {
     params.ice.card,
     params.runnerRig,
     params.state.breakerStrengths,
+    params.conditionalStrengthBindingRig,
   );
   const singleUse = new Set(
     params.runnerRig.filter(pureSingleUseBreaker).map((c) => c.instanceId),

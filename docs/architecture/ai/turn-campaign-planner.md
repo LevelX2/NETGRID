@@ -2276,19 +2276,29 @@ Planvertrag das tatsächlich verlangt. Ein ICE-Rez für ein vorbereitetes
 Scoring-Remote bleibt typischerweise ein Defense-Leaf derselben
 Agenda-Kampagne.
 
-Ein enger Controller-Pfad für Maestro im schnellen Mensch-Runner-Spiel
-prüft nach einer tatsächlich angenommenen Runner-Aktion mit null verbleibenden
-Runner-Klicks eine freiwillige, vorhandene bezahlte Root-Rez-Gelegenheit.
-Der Wirtschaftsowner meldet ausschließlich aktuell ausführbare automatische
-Startkampagnen; die normale Planwahl bleibt autoritativ. Abwarten kann eine
-bewusste Nichtaktion sein, nicht ein erfundenes Pass-Kommando. Ohne positives
-Angebot oder bei abweichender Planwahl erfolgt kein Zustandsübergang. Das
-Runner-Hauptfenster bleibt beim Runner; die Bearbeitungszeit dieses optionalen
-Bot-Aufrufs belastet dessen Entscheidungsuhr nicht. Frühzeitiges Zugende,
-Pflichtfenster oder Trash können das späte Angebot verhindern. Daher ist das
-Abwarten ein bedingter Verzicht auf früheres Rezzen, keine Garantie der nächsten
-Auszahlung. Menschpartien, gepacete Modi und Oldboy behalten ihren bisherigen
-Controllerpfad.
+Für Maestro gegen einen menschlichen Runner gilt dieselbe späte
+Rez-Gelegenheit bei automatischer, getakteter und manueller Freigabe.
+Sie entsteht nach einer angenommenen Runner-Aktion mit null verbleibenden
+Klicks im Runner-Hauptfenster ohne Run oder offene Auswahl. Im schnellen
+Servermodus prüft der Controller sie sofort. Andernfalls bindet er sie an
+die aktuelle Zustandsversion. Bei verdeckter Karte in einem externen Fort
+erhält der Client das öffentliche Merkmal `optionalRunnerWindow`, auch bei
+einer Agenda oder einer unbezahlbaren Karte. So verrät die Freigabe weder
+die Karte noch eine private Rez-Option. Das automatische Zugende wartet.
+Eine neue menschliche Aktion ersetzt die Gelegenheit. Eine wiederholte
+Übermittlung derselben Aktion öffnet sie kein zweites Mal.
+
+Die Engine belässt Zug und Entscheidungsuhr beim Runner. Der Server prüft
+das aktuelle bezahlte Angebot und die
+[bedingte Kampagne](corp-plan-contracts.md#6-corpeconomy).
+Nur eine regulär ausgewählte, passende Rez-Aktion aus `corp.economy` wird
+ausgeführt. Bei Verzicht endet die Freigabe ohne Engineaktion, Ereignis oder
+Zufallsverbrauch. Allein die Matchversion schreitet dann fort. Die private
+Vorschau hält eine gewählte Reaktion bis zur Freigabe fest. Die Rechenzeit
+von Vorschau und Ausführung wird dem Runner nicht berechnet. Frühzeitiges
+Zugende, Pflichtfenster oder Trash können das Angebot verhindern. Die nächste
+Auszahlung bleibt bedingt. Oldboy und Partien zwischen zwei Menschen
+behalten ihren bisherigen Ablauf.
 
 ### 9.3 Rückkehr
 

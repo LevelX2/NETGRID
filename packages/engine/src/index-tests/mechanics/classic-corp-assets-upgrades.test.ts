@@ -6,6 +6,7 @@ import type {
   PublicResolvedGameEffect,
 } from "@netgrid/shared";
 import {
+  applyAction,
   buildMatchPlayerOffer,
   createGameAfterSetup,
   getPlayerView,
@@ -849,6 +850,51 @@ describe("Classic Corp Asset and Upgrade Implementation Smokes", () => {
       "corp",
       String(baseOptionId),
     );
+    // The existing selectedOptionIds path and the three legacy aliases
+    // must reach the same native draw/replacement transaction.
+    const bound = mustAction(state, "corp", (a) => a.type === "resolve_choice");
+    const selection = {
+      matchId: state.matchId,
+      side: "corp" as const,
+      actionId: bound.actionId,
+      clientKnownStateVersion: state.stateVersion,
+    };
+    for (const key of ["optionIds", "options", "selectedOptions"] as const) {
+      const completed = applyAction(state, {
+        ...selection,
+        selectedChoices: {
+          choiceId: state.pendingChoice!.choiceId,
+          [key]: [String(baseOptionId)],
+        },
+      });
+      expect(completed.ok).toBe(true);
+      if (!completed.ok) throw Error(completed.error.message);
+      expect(hashState(completed.state)).toBe(hashState(bottomBase));
+      expect(completed.event.publicPayload).toMatchObject({
+        strategicPlanningGroupChoiceResolved: true,
+        strategicPlanningGroupNetDrawCount: 1,
+        bottomedCardCount: 1,
+        destinationZone: "rd_bottom",
+      });
+    }
+    const beforeChoiceHash = hashState(state);
+    for (const invalid of [
+      {
+        selectedOptionIds: [String(baseOptionId)],
+        optionIds: [String(extraOptionId)],
+      },
+      { selectedOptionIds: [String(baseOptionId), String(baseOptionId)] },
+      { selectedOptionIds: [String(baseOptionId)], selectedOptionAmounts: [1] },
+    ]) {
+      const rejected = applyAction(state, {
+        ...selection,
+        selectedChoices: { choiceId: state.pendingChoice!.choiceId, ...invalid },
+      });
+      expect(rejected.ok).toBe(false);
+      if (!rejected.ok) expect(rejected.error.code).toBe("ERR_INVALID_CHOICE");
+      expect(hashState(rejected.state)).toBe(beforeChoiceHash);
+      expect(hashState(state)).toBe(beforeChoiceHash);
+    }
     expect(bottomBase.corp.hq).toContain(extraDrawId);
     expect(bottomBase.corp.hq).not.toContain(baseDrawId);
     expect(bottomBase.corp.rd.at(-1)).toBe(baseDrawId);

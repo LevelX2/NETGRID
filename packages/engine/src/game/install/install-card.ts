@@ -1,3 +1,4 @@
+import { assertRestrictedInstallOffer } from "../state/restricted-action-grants";
 import { runnerInstallAgendaPayment } from "./runner-install-agenda-cost";
 import { assertRunnerHeapTopPlay } from "../play/runner-heap-top-play";
 import {
@@ -251,6 +252,7 @@ export function installCard(
   if (legalAction.payload?.runnerProgramTrashBeforeInstallCostsPrepaid !== true)
     assertRunnerHeapTopPlay(host.state, legalAction, cardId);
   const definition = host.cards.definitionFor(cardId);
+  assertRestrictedInstallOffer(host.state, legalAction, definition.type);
   if (
     legalAction.side === "runner" &&
     runnerLicenseInstallBlocked(host.state, definition)

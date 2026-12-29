@@ -175,8 +175,6 @@ export function createTurnRunnerStartRuntimeResolvers(
     flags.startOfTurnFloatingCreditsApplied = false;
     flags.bonusRunPending = false;
     delete flags.runEndBonusRun;
-    flags.valuPakProgramInstallActionsRemaining = 0;
-    flags.valuPakTemporaryProgramInstallCredits = 0;
     flags.delayedInstallStartTurnResolvedSourceIds = [];
     flags.runnerStartOfTurnResolvedSourceIds = [];
     delete flags.privateStackPreview;

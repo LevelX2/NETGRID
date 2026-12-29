@@ -200,6 +200,7 @@ import {
   MatchInterruptionNotice,
   type PauseAction,
 } from "../features/match-session/MatchInterruptionNotice";
+import { openSoloSaveDialog } from "../features/match-session/solo-save-dialog";
 import { useAccountReadySocket } from "../features/match-session/useAccountReadySocket";
 import { ActiveMatchTopbar } from "../features/app-shell/ActiveMatchTopbar";
 import { ActiveMatchWorkspaceArea } from "../features/app-shell/ActiveMatchWorkspaceArea";
@@ -258,13 +259,7 @@ import {
 } from "../features/match-start/resolve-match-deck-pair";
 
 import { userErrorMessageKey } from "../i18n/presentation";
-import {
-  audioContext,
-  playActionCueSound,
-  playMatchStartJingle,
-  playResultSound,
-  seriesAudioOutcome,
-} from "../lib/audio";
+import { audioContext, playActionCueSound } from "../lib/audio";
 import {
   fetchPreparedAiDecisionDebug,
   type PreparedAiDecisionDebug,
@@ -929,8 +924,8 @@ function GamePage({
     useState<AiDecisionDebugOverlayStatus>("off");
   const [aiDecisionDebugError, setAiDecisionDebugError] = useState("");
   const [
-    aiDecisionDebugFailedPreparationKey,
-    setAiDecisionDebugFailedPreparationKey,
+    aiDecisionDebugWithoutPreviewKey,
+    setAiDecisionDebugWithoutPreviewKey,
   ] = useState("");
   const [preparedAiDecisionDebug, setPreparedAiDecisionDebug] =
     useState<PreparedAiDecisionDebug | null>(null);
@@ -969,8 +964,6 @@ function GamePage({
   );
 
   const lastAnimatedMatchIdRef = useRef<string | null>(null);
-  const resultAudioPrimedRef = useRef(false);
-  const lastAudioResultKeyRef = useRef<string | null>(null);
 
   const activeCueClockRef = useRef<{ cueId: string; startedAt: number } | null>(
     null,
@@ -1036,7 +1029,6 @@ function GamePage({
   function presentMatchStartLogo(matchId: string) {
     if (lastAnimatedMatchIdRef.current === matchId) return;
     lastAnimatedMatchIdRef.current = matchId;
-    if (audioEnabled) playMatchStartJingle(audioVolume);
     setMatchStartLogoMatchId(matchId);
   }
 
@@ -1932,7 +1924,7 @@ function GamePage({
   );
   const aiDecisionDebugShouldWaitForPreparation = Boolean(
     aiDecisionDebugPreparationKey &&
-    aiDecisionDebugFailedPreparationKey !== aiDecisionDebugPreparationKey &&
+    aiDecisionDebugWithoutPreviewKey !== aiDecisionDebugPreparationKey &&
     !aiDecisionDebugPreparationReady,
   );
   const aiDecisionDebugTrace = useMemo(
@@ -2020,27 +2012,28 @@ function GamePage({
   useEffect(() => {
     if (!aiDecisionDebugPreparationKey || !session || !payload) {
       setPreparedAiDecisionDebug(null);
-      setAiDecisionDebugFailedPreparationKey("");
+      setAiDecisionDebugWithoutPreviewKey("");
       return;
     }
     let current = true;
     setAiDecisionDebugStatus("activating");
     setAiDecisionDebugError("");
-    setAiDecisionDebugFailedPreparationKey("");
+    setAiDecisionDebugWithoutPreviewKey("");
     void fetchPreparedAiDecisionDebug(session, payload)
       .then((prepared) => {
         if (!current) return;
         setPreparedAiDecisionDebug(prepared);
-        setAiDecisionDebugTurnPlanTrace((retained) =>
-          retainPreparedAiDecisionDebugTurnPlanTrace(retained, prepared),
-        );
-        setAiDecisionDebugFailedPreparationKey("");
+        if (prepared)
+          setAiDecisionDebugTurnPlanTrace((retained) =>
+            retainPreparedAiDecisionDebugTurnPlanTrace(retained, prepared),
+          );
+        setAiDecisionDebugWithoutPreviewKey(prepared ? "" : aiDecisionDebugPreparationKey);
         setAiDecisionDebugStatus("live");
       })
       .catch((error) => {
         if (!current) return;
         setPreparedAiDecisionDebug(null);
-        setAiDecisionDebugFailedPreparationKey(aiDecisionDebugPreparationKey);
+        setAiDecisionDebugWithoutPreviewKey(aiDecisionDebugPreparationKey);
         setAiDecisionDebugStatus("error");
         setAiDecisionDebugError(
           error instanceof Error
@@ -2136,20 +2129,6 @@ function GamePage({
     if (localDeckTableEditId) setLocalDeckTableEditId(null);
   }, [entryTab, localDeckTableEditId, standardDeckTablePreviewId]);
 
-  useEffect(() => {
-    if (!resultKey || !resultSummary) {
-      resultAudioPrimedRef.current = true;
-      return;
-    }
-    if (!resultAudioPrimedRef.current) {
-      lastAudioResultKeyRef.current = resultKey;
-      return;
-    }
-    if (!audioEnabled || lastAudioResultKeyRef.current === resultKey) return;
-    lastAudioResultKeyRef.current = resultKey;
-    playResultSound(seriesAudioOutcome(resultSummary), audioVolume);
-  }, [audioEnabled, audioVolume, resultKey, resultSummary]);
-
   const exposedCardHighlightIds = useAccessEvents({
     payload,
     exposedCardHighlightEnabled,
@@ -2175,6 +2154,8 @@ function GamePage({
 
   useActionCueEvents({
     payload,
+    matchStartLogoMatchId,
+    resultKey,
     session,
     setActionCuePresentation,
     lastCueSoundIdRef,
@@ -2530,14 +2511,16 @@ function GamePage({
       return;
     }
     const version = payload.matchVersion;
-    setConfirmationDialog({
-      title: interruptionT("saveConscious"),
-      message: interruptionT("saveConsciousConfirm"),
-      confirmLabel: interruptionT("saveConscious"),
-      tone: "neutral",
+    const binding = sessionState.captureSession();
+    void openSoloSaveDialog({
+      matchId: session.matchId,
+      refreshCapacity: () => refreshOwnActiveMatches(true),
+      setDialog: setConfirmationDialog,
+      t: interruptionT,
       onConfirm: async () => {
         const current = sessionState.getSnapshot().view;
         if (
+          sessionState.isCurrent(binding) &&
           current?.matchId === session.matchId &&
           current.matchVersion === version
         )

@@ -1,5 +1,9 @@
 import * as ai from "@netgrid/ai";
-import { assertAiInputIsSideSafe } from "@netgrid/ai/product-simulation";
+import { assertAiInputIsSideSafe } from "../../../packages/ai/src/simulation/side-safe-input";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { SqliteMatchStorage } from "./storage-sqlite";
 import { hashState } from "@netgrid/engine";
 import { describe, expect, it, vi } from "vitest";
 import { hiddenStateVariants } from "../../../packages/ai/src/test-fixtures/hidden-state-variants.test-support";
@@ -30,7 +34,16 @@ class RecordingPool extends AiDecisionWorkerPool {
 }
 
 async function play(workers?: AiDecisionWorkerPool, maestro = false) {
-  const service = new MultiplayerService(new InMemoryMatchStorage(), {
+  const directory = maestro
+    ? mkdtempSync(join(tmpdir(), "meister-private-trace-"))
+    : undefined;
+  const storage = directory
+    ? new SqliteMatchStorage({
+        dbPath: join(directory, "match.db"),
+        backupDir: directory,
+      })
+    : new InMemoryMatchStorage();
+  const service = new MultiplayerService(storage, {
     tokenSalt: "ai-input-worker",
     now: () => "2026-12-22T12:00:00.000Z",
     ...(workers ? { aiDecisionWorkers: workers } : {}),
@@ -45,6 +58,7 @@ async function play(workers?: AiDecisionWorkerPool, maestro = false) {
       seed: SEED,
     });
     const steps = [];
+    let privateReceipts = 0;
     for (let step = 0; step < STEPS; step += 1) {
       const result = await service.advanceAi({
         matchId: match.matchId,
@@ -63,6 +77,32 @@ async function play(workers?: AiDecisionWorkerPool, maestro = false) {
         side: trace.side,
         clientKnownStateVersion: event.stateVersionBefore,
       });
+      if (maestro && trace.traceJson.privateMaestroReceipt) {
+        const receipt = trace.traceJson.privateMaestroReceipt;
+        expect(receipt).toMatchObject({
+          matchId: match.matchId,
+          stateVersion: event.stateVersionBefore,
+          appliedActionId: trace.selectedActionId,
+        });
+        expect(JSON.stringify(event.publicPayload)).not.toContain(
+          "privateMaestroReceipt",
+        );
+        expect(JSON.stringify(event.privatePayload)).not.toContain(
+          "privateMaestroReceipt",
+        );
+        const bundle = await service.storageMaintenanceMatchAnalysis(
+          match.matchId,
+          {
+            includeDecisionTraces: true,
+          },
+        );
+        expect(
+          bundle?.traces?.find(
+            (item) => item.decisionIndex === trace.decisionIndex,
+          )?.detail.privateMaestroReceipt,
+        ).toEqual(receipt);
+        privateReceipts++;
+      }
       steps.push({
         // Match identities are random, the game itself is bound to the seed.
         game: { ...state, matchId: "", eventLog: [] },
@@ -74,9 +114,11 @@ async function play(workers?: AiDecisionWorkerPool, maestro = false) {
       });
       expect(record.eventLog.at(-1)?.stateHashAfter).toBe(hashState(state));
     }
+    if (maestro) expect(privateReceipts).toBeGreaterThan(0);
     return steps;
   } finally {
     service.closeStorage();
+    if (directory) rmSync(directory, { recursive: true, force: true });
   }
 }
 

@@ -1,4 +1,5 @@
 import type { AiDecisionInput } from "@netgrid/shared";
+import { readCorpAgendaInstallTiming } from "../../actions/corp-agenda-install-score-horizon";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
 import type { ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
@@ -93,6 +94,25 @@ export function withCorpAgendaSafekeeping(
     "safekeeping",
     observation ? { ...observation, project: project.projectId } : undefined,
   );
+  // The missing future score budget is separate from the final legal
+  // custody action. A last-click long-horizon placement may compete even
+  // when current HQ and remote risks are equal, but only with the native
+  // timing quote, actual vacant protected target and no increased exposure.
+  const timing = readCorpAgendaInstallTiming(input, action);
+  const lastClickCustody =
+    input.playerView.own.clicks === 1 &&
+    project.routeAssessment === "corp_last_click_score_install_deferred" &&
+    server.root.length === 0 &&
+    server.ice.length > 0 &&
+    timing?.maximumCurrentTurnAdvances === 0 &&
+    timing.advancementRequirement > timing.nextCorpTurnFlexibleClicks &&
+    comparison.knowledge === "known" &&
+    comparison.disposition === "comparable_contested_window" &&
+    !comparison.after.terminalAccessPossible &&
+    comparison.after.servers.some(
+      (s) =>
+        s.serverId === project.serverId && s.accessProbability.numerator === 0,
+    );
   function record(
     outcome: SafekeepingReview["outcome"],
     assessment?: ReturnType<typeof corpScoringProtectionAssessment>,
@@ -122,7 +142,7 @@ export function withCorpAgendaSafekeeping(
   }
   if (
     comparison.knowledge !== "known" ||
-    comparison.disposition !== "improves_access_exposure"
+    (comparison.disposition !== "improves_access_exposure" && !lastClickCustody)
   ) {
     if (observation) record("risk");
     return project;
@@ -176,10 +196,26 @@ export function withCorpAgendaSafekeeping(
       kind: "agenda_safekeeping",
       observedAtStateVersion: input.playerView.stateVersion,
       minimumProtectionCredits: protection.totalSelectedRezCost,
+      ...(lastClickCustody &&
+      project.conversion?.remainingScoreCredits !== undefined
+        ? { futureScoreCredits: project.conversion.remainingScoreCredits }
+        : {}),
       protectionReserve: need.scoreReserve,
       protection,
     },
-    evidenceCode: "corp_agenda_safekeeping_native_exposure_reduced",
+    ...(lastClickCustody
+      ? {
+          uncertainty: {
+            kind: "later_score_route" as const,
+            knowledge: "unknown" as const,
+            reason: "last_click_custody_only",
+            currentActionScope: "exact_install_only" as const,
+          },
+        }
+      : {}),
+    evidenceCode: lastClickCustody
+      ? "corp_agenda_safekeeping_equal_safe_window_later_score_unproved"
+      : "corp_agenda_safekeeping_native_exposure_reduced",
   };
 }
 

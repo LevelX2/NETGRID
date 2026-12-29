@@ -1,3 +1,4 @@
+import { selectedChoiceIds } from "../choices/choice-validation";
 import {
   bindChoiceSource,
   readChoiceBindings,
@@ -678,16 +679,4 @@ function selectedChoiceCardIds(
       return option.value;
     },
   );
-}
-
-function selectedChoiceIds(
-  selectedChoices: PlayerAction["selectedChoices"],
-): string[] {
-  const raw =
-    selectedChoices?.selectedOptionIds ??
-    selectedChoices?.optionIds ??
-    selectedChoices?.options ??
-    selectedChoices?.selectedOptions;
-  if (!Array.isArray(raw)) return [];
-  return raw.filter((value): value is string => typeof value === "string");
 }

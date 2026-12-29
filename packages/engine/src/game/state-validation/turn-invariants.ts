@@ -3,7 +3,16 @@ import { runEndCreditBindingError } from "../economy/run-end-credit-rewards";
 import { departureBindingError } from "../install/runner-sale";
 import { canonicalCapabilityId, engineCardByDefinitionId } from "@netgrid/cards/engine";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
-import type { GameState, RestrictedActionGrantBucket } from "@netgrid/shared";
+import type {
+  GameState,
+  RestrictedActionGrantBucket,
+  Side,
+} from "@netgrid/shared";
+import {
+  currentRestrictedActionGrant,
+  RESTRICTED_ACTION_GRANT_KEYS,
+  type RestrictedActionGrantKey,
+} from "../state/restricted-action-grants";
 import { validateNormalAdvanceState } from "./normal-advance-invariants";
 import { validateFirstDamageRewards } from "./first-damage-invariants";
 import { requireRunnerTurnRunHistory } from "../../mechanics/runner-turn-run-history";
@@ -432,16 +441,6 @@ export function validateTurnState(errors: string[], state: GameState): void {
         "runnerTurnFlags.incubatorPendingTransforms must be a non-negative integer.",
       );
   }
-  if (
-    state.runnerTurnFlags?.valuPakProgramInstallActionsRemaining !== undefined
-  ) {
-    const remaining =
-      state.runnerTurnFlags.valuPakProgramInstallActionsRemaining;
-    if (!Number.isInteger(remaining) || remaining < 0 || remaining > 5)
-      errors.push(
-        "runnerTurnFlags.valuPakProgramInstallActionsRemaining must be an integer from 0 to 5.",
-      );
-  }
   if (state.runnerTurnFlags?.forgoNextActionsPending !== undefined) {
     const pending = state.runnerTurnFlags.forgoNextActionsPending;
     if (!Number.isInteger(pending) || pending < 0)
@@ -534,24 +533,20 @@ export function validateTurnState(errors: string[], state: GameState): void {
     if (points !== undefined && (!Number.isSafeInteger(points) || points < 0))
       errors.push(`${pool} must be a non-negative integer.`);
   }
-  if (
-    state.runnerTurnFlags?.valuPakTemporaryProgramInstallCredits !== undefined
-  ) {
-    const credits = state.runnerTurnFlags.valuPakTemporaryProgramInstallCredits;
-    if (!Number.isInteger(credits) || credits < 0 || credits > 1)
-      errors.push(
-        "runnerTurnFlags.valuPakTemporaryProgramInstallCredits must be an integer from 0 to 1.",
-      );
-  }
-  if (
-    state.corpTurnFlags?.edgerunnerTempsInstallActionsRemaining !== undefined
-  ) {
-    const remaining =
-      state.corpTurnFlags.edgerunnerTempsInstallActionsRemaining;
-    if (!Number.isInteger(remaining) || remaining < 0 || remaining > 3)
-      errors.push(
-        "corpTurnFlags.edgerunnerTempsInstallActionsRemaining must be an integer from 0 to 3.",
-      );
+  // Legacy parallel fields are invalid current state, not migration input.
+  for (const [flags, keys] of [
+    [
+      state.runnerTurnFlags,
+      [
+        "valuPakProgramInstallActionsRemaining",
+        "valuPakTemporaryProgramInstallCredits",
+      ],
+    ],
+    [state.corpTurnFlags, ["edgerunnerTempsInstallActionsRemaining"]],
+  ] as const) {
+    for (const key of keys)
+      if (flags && Object.hasOwn(flags, key))
+        errors.push(`Obsolete restricted-action state field: ${key}.`);
   }
   if (state.corpTurnFlags?.fortActivityServerIdsSinceCorpTurnStart) {
     const activityServerIds =
@@ -571,11 +566,15 @@ export function validateTurnState(errors: string[], state: GameState): void {
   }
   validateRestrictedActionGrants(
     errors,
+    state,
+    "runner",
     "runnerTurnFlags.restrictedActionGrants",
     state.runnerTurnFlags?.restrictedActionGrants,
   );
   validateRestrictedActionGrants(
     errors,
+    state,
+    "corp",
     "corpTurnFlags.restrictedActionGrants",
     state.corpTurnFlags?.restrictedActionGrants,
   );
@@ -583,38 +582,44 @@ export function validateTurnState(errors: string[], state: GameState): void {
 
 function validateRestrictedActionGrants(
   errors: string[],
+  state: GameState,
+  side: Side,
   path: string,
   grants: RestrictedActionGrantBucket | undefined,
 ): void {
-  if (!grants) return;
+  if (grants === undefined) return;
+  if (!grants || typeof grants !== "object" || Array.isArray(grants)) {
+    errors.push(`${path} must be a record of restricted action grants.`);
+    return;
+  }
   for (const [key, grant] of Object.entries(grants)) {
-    if (!grant) continue;
     const grantPath = `${path}.${key}`;
-    if (typeof grant.sourceCardInstanceId !== "string")
-      errors.push(`${grantPath}.sourceCardInstanceId must be a string.`);
-    if (typeof grant.sourceDefinitionId !== "number")
-      errors.push(`${grantPath}.sourceDefinitionId must be a string.`);
-    if (typeof grant.actionType !== "string")
-      errors.push(`${grantPath}.actionType must be a string.`);
-    if (!Number.isInteger(grant.remainingActions) || grant.remainingActions < 0)
-      errors.push(
-        `${grantPath}.remainingActions must be a non-negative integer.`,
-      );
+    if (!grant || typeof grant !== "object" || Array.isArray(grant)) {
+      errors.push(`${grantPath} must be a restricted action grant.`);
+      continue;
+    }
+    if (!Number.isSafeInteger(grant.sourceDefinitionId)) {
+      errors.push(`${grantPath}.sourceDefinitionId must be a safe integer.`);
+      continue;
+    }
     if (
-      grant.temporaryCredits &&
-      (!Number.isInteger(grant.temporaryCredits.amount) ||
-        grant.temporaryCredits.amount < 0)
-    )
-      errors.push(
-        `${grantPath}.temporaryCredits.amount must be a non-negative integer.`,
+      !Object.values(RESTRICTED_ACTION_GRANT_KEYS).includes(
+        key as RestrictedActionGrantKey,
+      )
+    ) {
+      errors.push(`${grantPath} unknown restricted action grant key.`);
+      continue;
+    }
+    try {
+      currentRestrictedActionGrant(
+        state,
+        side,
+        key as RestrictedActionGrantKey,
       );
-    if (
-      grant.spendingCap &&
-      (!Number.isInteger(grant.spendingCap.limit) ||
-        grant.spendingCap.limit < 0)
-    )
+    } catch (error) {
       errors.push(
-        `${grantPath}.spendingCap.limit must be a non-negative integer.`,
+        `${grantPath}: ${error instanceof Error ? error.message : "invalid grant"}.`,
       );
+    }
   }
 }

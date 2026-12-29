@@ -1,3 +1,8 @@
+import { runnerDirectInstallActionIdMatches } from "@netgrid/engine";
+import {
+  canonicalCapabilityId,
+  planningCardByDefinitionId,
+} from "@netgrid/cards/planning";
 import {
   isCardDefinitionId,
   isRunnerPaymentWindowId,
@@ -15,14 +20,18 @@ import type {
 import { runnerDrawProjectionFor } from "../../actions/action-economy-projection";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
+import { runnerBreakerCapabilityCoversRole } from "../rig-coverage/coverage-card-facts";
+import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input-types";
 import type {
   EngineWindowResolution,
   PlanSchedulerContext,
 } from "../../plans/plan-scheduler";
 import {
   isRunnerBreakerCoverageRole,
+  runnerRolesCoverCoverageGap,
   type RunnerCoverageGapSignal,
 } from "../../plans/runner-coverage-contracts";
+import { rolesForDeckDoctrineCard } from "../../deck-doctrine-card-roles";
 import type { RunnerPressureSignal } from "../../plans/runner-tactical-plan-contracts";
 import type { ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
 
@@ -509,6 +518,14 @@ export function currentBoundRunnerCoveragePaymentSearch(
   input: AiDecisionInput,
   previous: ResidentPlanPortfolio | undefined,
 ): RunnerCoverageGapSignal | undefined {
+  return boundRunnerCoveragePaymentSearch(input, previous);
+}
+
+function boundRunnerCoveragePaymentSearch(
+  input: AiDecisionInput,
+  previous: ResidentPlanPortfolio | undefined,
+  requester?: { instanceId: string; needId: string; serverId: string },
+): RunnerCoverageGapSignal | undefined {
   const action = currentBoundRunnerMainPaymentContinuation(
     input,
     previous,
@@ -527,7 +544,8 @@ export function currentBoundRunnerCoveragePaymentSearch(
   if (
     action?.type !== "play_event" ||
     !pending ||
-    pending.rootPlanInstanceId !== pending.executorInstanceId ||
+    pending.rootPlanInstanceId !==
+      (requester?.instanceId ?? pending.executorInstanceId) ||
     state?.kind !== "coverage" ||
     state.phase !== "search_answer" ||
     !hasCoverageSearchBinding(state) ||
@@ -536,9 +554,11 @@ export function currentBoundRunnerCoveragePaymentSearch(
     !gap ||
     !gap.deckHasAnswer ||
     gap.answerInHand ||
-    gap.requesterPlanInstanceId !== undefined ||
-    gap.requesterNeedId !== undefined ||
-    gap.requesterModuleId !== undefined ||
+    gap.requesterPlanInstanceId !== requester?.instanceId ||
+    gap.requesterNeedId !== requester?.needId ||
+    gap.requesterModuleId !==
+      (requester ? "runner.pressure_central" : undefined) ||
+    (requester !== undefined && gap.targetServerId !== requester.serverId) ||
     !isRunnerBreakerCoverageRole(gap.requiredRole) ||
     pending.sourceStepId !==
       `${pending.executorInstanceId}:find:${gap.requiredRole}` ||
@@ -571,6 +591,16 @@ export function currentBoundRunnerCoveragePaymentSearch(
     requiredRole: gap.requiredRole,
     ...(gap.needKind ? { needKind: gap.needKind } : {}),
     ...(gap.targetServerId ? { targetServerId: gap.targetServerId } : {}),
+    ...(requester
+      ? {
+          requesterModuleId: "runner.pressure_central" as const,
+          requesterPlanInstanceId: requester.instanceId,
+          requesterNeedId: requester.needId,
+          ...(gap.targetRunActionId
+            ? { targetRunActionId: gap.targetRunActionId }
+            : {}),
+        }
+      : {}),
     priorityClass: gap.priorityClass,
     evidenceCode: gap.evidenceCode,
     deckHasAnswer: true,
@@ -580,6 +610,186 @@ export function currentBoundRunnerCoveragePaymentSearch(
     directSearchChoiceBindings: [structuredClone(target)],
     searchEngineSetupActionIds: [],
     drawForAnswerActionIds: [],
+  };
+}
+
+/** A native payment window hides Central run offers but does not close the
+ * already selected Central coverage need. Keep its exact resident parent and
+ * bound search head; do not reoffer stale run actions or alternate searches. */
+export function currentBoundRunnerCentralCoveragePaymentSearch(
+  input: AiDecisionInput,
+  previous: ResidentPlanPortfolio | undefined,
+):
+  | { signal: RunnerPressureSignal; coverageGap: RunnerCoverageGapSignal }
+  | undefined {
+  const pending = previous?.pendingRunnerCostPenaltySupportOrigin;
+  if (
+    !previous ||
+    !pending ||
+    previous.stateVersion + 1 !== input.playerView.stateVersion
+  )
+    return;
+  const action = currentBoundRunnerMainPaymentContinuation(
+    input,
+    previous,
+    "runner.rig_and_coverage",
+  );
+  if (!action || action.type !== "play_event") return;
+  const windowId = action.payload?.runnerCostPenaltySupportWindowId;
+  if (
+    !isRunnerPaymentWindowId(windowId) ||
+    !input.legalActions.every(
+      (a) =>
+        actionMatchesCurrentDecision(input, a) &&
+        (a === action ||
+          (a.type === "activated_card_ability" &&
+            a.payload?.costPenaltySupportWindowId === windowId &&
+            a.payload.costPenaltySupportOriginalActionId ===
+              pending.originalActionId)),
+    )
+  )
+    return;
+  if (pending.windowId === undefined) {
+    const lease = previous.turnPlanExecutionLease;
+    if (
+      lease &&
+      (lease.currentBinding.actionId !== pending.originalActionId ||
+        lease.currentBinding.stateVersion !== pending.selectedAtStateVersion)
+    )
+      return;
+    const opening = input.eventTail?.filter(
+      (event) =>
+        event.stateVersionBefore === previous.stateVersion &&
+        event.stateVersionAfter === input.playerView.stateVersion,
+    );
+    if (
+      opening?.length !== 1 ||
+      opening[0]!.publicPayload.actor !== "runner" ||
+      opening[0]!.publicPayload.runnerCostPenaltySupportWindowOpened !== true ||
+      opening[0]!.publicPayload.runnerCostPenaltySupportWindowId !== windowId ||
+      opening[0]!.publicPayload.runnerCostPenaltySupportOriginalActionId !==
+        pending.originalActionId
+    )
+      return;
+  }
+  const parent = previous.instances.find(
+    (i) => i.instanceId === pending.rootPlanInstanceId,
+  );
+  const leaf = previous.instances.find(
+    (i) => i.instanceId === pending.executorInstanceId,
+  );
+  const parentState = parent?.moduleState as
+    | { kind?: string; signal?: RunnerPressureSignal }
+    | undefined;
+  const signal = parentState?.signal;
+  const coverage = leaf?.moduleState as CoverageState | undefined;
+  const gap = coverage?.gap;
+  if (
+    parent?.moduleId !== "runner.pressure_central" ||
+    parent.side !== "runner" ||
+    parentState?.kind !== "central_pressure" ||
+    !signal?.supportNeedId ||
+    parent.target?.kind !== "server" ||
+    parent.target.id !== signal.serverId ||
+    parent.dedupeKey !== signal.pressureId ||
+    signal.marginalValue <= 0 ||
+    !parent.openNeedIds.includes(signal.supportNeedId) ||
+    leaf?.moduleId !== "runner.rig_and_coverage" ||
+    leaf.side !== "runner" ||
+    leaf.parentInstanceId !== parent.instanceId ||
+    leaf.parentNeedId !== signal.supportNeedId ||
+    coverage?.kind !== "coverage" ||
+    gap?.gapId !== signal.supportNeedId ||
+    gap.requesterPlanInstanceId !== parent.instanceId ||
+    gap.requesterNeedId !== signal.supportNeedId ||
+    gap.requesterModuleId !== "runner.pressure_central" ||
+    gap.targetServerId !== signal.serverId ||
+    !gap.targetRunActionId ||
+    (pending.windowId === undefined &&
+      !Object.hasOwn(
+        signal.runActionRouteDiagnostics ?? {},
+        gap.targetRunActionId,
+      ) &&
+      !Object.hasOwn(
+        signal.runActionExclusions ?? {},
+        gap.targetRunActionId,
+      )) ||
+    !input.playerView.servers.some((s) => s.id === signal.serverId)
+  )
+    return;
+  const coverageGap = boundRunnerCoveragePaymentSearch(input, previous, {
+    instanceId: parent.instanceId,
+    needId: signal.supportNeedId,
+    serverId: signal.serverId,
+  });
+  if (!coverageGap) return;
+  const binding = coverageGap.directSearchChoiceBindings?.[0];
+  const source = input.playerView.own.gripOrHq.find(
+    (card) => card.instanceId === action.source,
+  );
+  const target =
+    binding &&
+    (
+      input as AiDecisionInputWithDeckCapabilities
+    ).ownDeckCapabilities?.runner?.breakerInventory.find(
+      (card) => card.cardId === binding.targetDefinitionId,
+    );
+  const requiredEffect =
+    binding?.targetCardInstanceId === undefined
+      ? "search_stack_to_grip"
+      : "search_trash_to_grip";
+  const definition =
+    binding && planningCardByDefinitionId(binding.sourceDefinitionId);
+  const ability = definition?.engine.abilities?.find(
+    (a) =>
+      a.kind === "on_play" &&
+      a.costs === "printed" &&
+      a.capabilityKey === action.payload?.cardImplementationAbilityKey &&
+      a.effects.some((effect) => effect.kind === requiredEffect),
+  );
+  if (
+    !binding ||
+    !source?.known ||
+    source.owner !== "runner" ||
+    source.controller !== "runner" ||
+    !target ||
+    target.confidence !== "high" ||
+    !runnerBreakerCapabilityCoversRole(target, coverageGap.requiredRole) ||
+    (binding.targetCardInstanceId === undefined &&
+      (!target.locations.includes("in_deck") ||
+        target.quantityKnownInDeck <= 0)) ||
+    !definition ||
+    definition.side !== "runner" ||
+    !ability ||
+    ability.kind !== "on_play" ||
+    action.payload?.cardId !== action.source ||
+    action.payload.cardImplementationCapabilityBindingKind !==
+      "card_spec_capability_key" ||
+    action.abilityRef?.sourceAbilityId !==
+      action.payload.cardImplementationAbilityId ||
+    canonicalCapabilityId(
+      definition.cardDefinitionId,
+      ability.capabilityKey,
+    ) !== action.abilityRef?.sourceAbilityId
+  )
+    return;
+  return {
+    coverageGap,
+    signal: {
+      pressureId: signal.pressureId,
+      serverId: signal.serverId,
+      purpose: signal.purpose,
+      strategyLineIds: structuredClone(signal.strategyLineIds),
+      priorityClass: signal.priorityClass,
+      reachable: false,
+      marginalValue: signal.marginalValue,
+      evidenceCode: signal.evidenceCode,
+      supportNeedId: signal.supportNeedId,
+      runActionIds: [],
+      runActionValues: {},
+      runActionEvidence: {},
+      runActionDifferentialPayoffIds: [],
+    },
   };
 }
 
@@ -615,6 +825,154 @@ export function currentBoundRunnerCoveragePaymentInstall(
   )
     return;
   return { actionId: action.actionId, gapId: state.gap.gapId };
+}
+
+/** An independently admitted coverage install keeps its own selected need
+ * while the exclusive payment window hides all ordinary run targets. */
+export function currentBoundRunnerSelfCoveragePaymentInstallGap(
+  input: AiDecisionInput,
+  previous: ResidentPlanPortfolio | undefined,
+): RunnerCoverageGapSignal | undefined {
+  const action = currentBoundRunnerMainPaymentContinuation(
+    input,
+    previous,
+    "runner.rig_and_coverage",
+  );
+  const pending = previous?.pendingRunnerCostPenaltySupportOrigin;
+  const executor = previous?.instances.find(
+    (instance) => instance.instanceId === pending?.executorInstanceId,
+  );
+  const state = executor?.moduleState as CoverageState | undefined;
+  const gap = state?.gap;
+  const windowId = action?.payload?.runnerCostPenaltySupportWindowId;
+  const source = input.playerView.own.gripOrHq.find(
+    (card) =>
+      card.instanceId === action?.source &&
+      card.known &&
+      card.type === "program",
+  );
+  const cost = action?.costs.length === 1 ? action.costs[0] : undefined;
+  if (
+    action?.type !== "install_card" ||
+    !previous ||
+    !pending ||
+    previous.stateVersion + 1 !== input.playerView.stateVersion ||
+    pending.rootPlanInstanceId !== pending.executorInstanceId ||
+    executor?.parentInstanceId !== undefined ||
+    executor?.parentNeedId !== undefined ||
+    state?.kind !== "coverage" ||
+    state.phase !== "install_answer" ||
+    !gap ||
+    executor?.dedupeKey !== gap.gapId ||
+    executor.target?.kind !== "capability" ||
+    executor.target.id !== gap.requiredRole ||
+    !isRunnerBreakerCoverageRole(gap.requiredRole) ||
+    gap.requesterPlanInstanceId !== undefined ||
+    gap.requesterNeedId !== undefined ||
+    gap.requesterModuleId !== undefined ||
+    !gap.answerInHand ||
+    !gap.deckHasAnswer ||
+    !gap.installActionIds?.includes(action.actionId) ||
+    pending.sourceStepId !==
+      `${pending.executorInstanceId}:install:${gap.requiredRole}` ||
+    !source ||
+    !isCardDefinitionId(source.definitionId) ||
+    source.definitionId !== gap.handAnswerDefinitionId ||
+    !runnerDirectInstallActionIdMatches(action) ||
+    action.payload?.cardId !== source.instanceId ||
+    action.payload?.effectKind !== "install_card" ||
+    action.payload?.runnerProgramTrashBeforeInstall === true ||
+    action.payload?.hostOnCardId !== undefined ||
+    action.payload?.selectedSubtype !== undefined ||
+    action.runnerProgramSwapQuote !== undefined ||
+    action.targetRequirements.length !== 0 ||
+    (action.choiceRequirements?.length ?? 0) !== 0 ||
+    !runnerRolesCoverCoverageGap(
+      rolesForDeckDoctrineCard(source.definitionId),
+      gap.requiredRole,
+    ) ||
+    !cost ||
+    cost.clicks !== 1 ||
+    typeof cost.credits !== "number" ||
+    !Number.isSafeInteger(cost.credits) ||
+    cost.credits <= 0 ||
+    cost.credits !== gap.answerInstallCost ||
+    cost.credits > input.playerView.own.credits ||
+    input.playerView.own.clicks < 1 ||
+    Object.keys(cost).some((key) => key !== "clicks" && key !== "credits") ||
+    !isRunnerPaymentWindowId(windowId) ||
+    !input.legalActions.every(
+      (offer) =>
+        actionMatchesCurrentDecision(input, offer) &&
+        (offer === action ||
+          (offer.type === "activated_card_ability" &&
+            offer.payload?.costPenaltySupportWindowId === windowId &&
+            offer.payload.costPenaltySupportOriginalActionId ===
+              action.actionId)),
+    )
+  )
+    return undefined;
+  if (pending.windowId === undefined) {
+    const opening = input.eventTail?.filter(
+      (event) =>
+        event.stateVersionBefore === previous.stateVersion &&
+        event.stateVersionAfter === input.playerView.stateVersion,
+    );
+    if (
+      previous.stateVersion !== pending.selectedAtStateVersion ||
+      opening?.length !== 1 ||
+      opening[0]!.publicPayload.actor !== "runner" ||
+      opening[0]!.publicPayload.actionType !== "install_card" ||
+      opening[0]!.publicPayload.cardDefinitionId !== source.definitionId ||
+      opening[0]!.publicPayload.runnerCostPenaltySupportWindowOpened !== true ||
+      opening[0]!.publicPayload.runnerCostPenaltySupportWindowId !== windowId ||
+      opening[0]!.publicPayload.runnerCostPenaltySupportOriginalActionId !==
+        action.actionId
+    )
+      return undefined;
+    const lease = previous.turnPlanExecutionLease;
+    if (lease) {
+      const commitment = previous.turnPlanCommitment;
+      const phase = commitment?.phases[commitment.cursor.phaseIndex];
+      const node = phase?.nodes[commitment!.cursor.nodeIndex];
+      if (
+        lease.currentBinding.actionId !== action.actionId ||
+        lease.currentBinding.stateVersion !== pending.selectedAtStateVersion ||
+        lease.stateIdentity.stateVersion !== pending.selectedAtStateVersion ||
+        lease.actionType !== action.type ||
+        commitment?.commitmentId !== lease.commitmentId ||
+        phase?.phaseId !== lease.phaseId ||
+        phase.root.planInstanceId !== executor.instanceId ||
+        node?.nodeId !== lease.nodeId ||
+        node.invocation.routeKey !== lease.routeKey ||
+        node.invocation.semanticActionType !== "install.card" ||
+        node.invocation.sourceCardInstanceId !== source.instanceId ||
+        node.invocation.boundTargets.length !== 0 ||
+        node.invocation.boundChoices.length !== 0
+      )
+        return undefined;
+    }
+  } else if (pending.windowId !== windowId) return undefined;
+  // The chosen physical install is current; prior run offers, alternative
+  // install variants, preparation, investment and funding quotes are not.
+  return {
+    gapId: gap.gapId,
+    ...(gap.needKind ? { needKind: gap.needKind } : {}),
+    requiredRole: gap.requiredRole,
+    ...(gap.targetServerId ? { targetServerId: gap.targetServerId } : {}),
+    priorityClass: gap.priorityClass,
+    evidenceCode: gap.evidenceCode,
+    deckHasAnswer: true,
+    answerInHand: true,
+    handAnswerDefinitionId: source.definitionId,
+    answerInstallCost: cost.credits,
+    installActionIds: [action.actionId],
+    fundingGap: 0,
+    fundingActionIds: [],
+    directSearchActionIds: [],
+    searchEngineSetupActionIds: [],
+    drawForAnswerActionIds: [],
+  };
 }
 
 export function currentBoundRunnerCentralPaymentInstall(

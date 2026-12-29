@@ -174,8 +174,27 @@ it.each([
       const site = after.corp.servers.find((s) => s.ice.includes(ice!))!;
       const { action: next, probe: follow } = decide(after);
       const atFort = install(after, agenda!, site.id);
-      if (winnable && open !== "rd") {
+      if (winnable) {
         expect(next.actionId).toBe(atFort.actionId);
+        if (open === "rd") {
+          // The two branches above have identical R&D exposure. Once ICE
+          // is in place, custody can be safe even without a scoring quote.
+          const last = requireCorpDomain(follow.strategy!);
+          expect(last.final).toContainEqual(
+            expect.objectContaining({
+              agenda,
+              fort: site.id,
+              feasible: true,
+              protection: expect.objectContaining({ funded: true }),
+              disposition: "corp_agenda_safekeeping",
+            }),
+          );
+          expect(
+            last.search.heads.some(
+              (h) => h.actionId === atFort.actionId && h.searched,
+            ),
+          ).toBe(true);
+        }
       } else {
         expect(next.type).toBe("gain_credit");
         const last = requireCorpDomain(follow.strategy!);
@@ -185,9 +204,7 @@ it.each([
             fort: site.id,
             feasible: false,
             protection: expect.objectContaining({ funded: true }),
-            disposition: winnable
-              ? "corp_last_click_score_install_deferred"
-              : "corp_engine_certified_mature_remote_score_install",
+            disposition: "corp_engine_certified_mature_remote_score_install",
           }),
         );
         expect(

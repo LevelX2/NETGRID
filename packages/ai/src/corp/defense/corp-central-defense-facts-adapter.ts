@@ -28,6 +28,8 @@ import {
 } from "./corp-central-defense-allocation";
 import {
   assessCorpScoreProtection,
+  UNQUOTED_IN_RUN_INSTALL,
+  visibleRunnerInRunStackInstallPotential,
   compareExactProbabilities,
   type CorpScoreProtectionAssessmentInput,
   type ExactProbability,
@@ -407,6 +409,63 @@ export function readCorpCentralDefenseAgendaLoss(
   if (!quote || !cards) return undefined;
   const facts = factsFor(input, id, quote, cards, "scored_free_rez");
   return facts && centralDefenseAgendaLoss(facts);
+}
+
+/** A genuinely unquoted public in-run install is not missing inventory or
+ * malformed access data. It establishes uncertainty, never a loss value. */
+export function hasBoundScoredFreeRezUnquotedStackInstallLoss(
+  input: AiDecisionInput,
+  id: CorpCentralDefenseServerId,
+): boolean {
+  const view = input.playerView;
+  const quote = quotesForCurrentView(input)?.[id];
+  const cards = centralInventory(input)?.[id];
+  const server = view.servers.find((candidate) => candidate.id === id);
+  const rig = view.opponent.rig;
+  const deckCount = view.opponent.deckCount;
+  const matchpoint = view.agendaPointsToWin - view.opponent.agendaPoints;
+  if (
+    input.side !== "corp" ||
+    view.side !== "corp" ||
+    view.activeSide !== "corp" ||
+    view.timingPoint !== "corp_action.main" ||
+    view.run ||
+    view.pendingChoice ||
+    !validTurnKey(view) ||
+    !quote ||
+    !cards ||
+    !server ||
+    !rig ||
+    !Number.isSafeInteger(deckCount) ||
+    deckCount! <= 0 ||
+    !Number.isSafeInteger(matchpoint) ||
+    matchpoint < 1 ||
+    !structuredRecentPressure(input, id) ||
+    !visibleRunnerInRunStackInstallPotential(
+      rig.filter((card) => !card.maintenance),
+      deckCount,
+    )
+  )
+    return false;
+  const accessCount = planningAccessCount(
+    input,
+    id,
+    quote.effectiveAccessCount,
+  );
+  const maximumPoints = maximumAgendaPointValueForAccesses(cards, accessCount);
+  if (maximumPoints === undefined || maximumPoints <= 0) return false;
+  const assessment = assessCorpScoreProtection({
+    serverIce: server.ice,
+    runnerRig: rig,
+    runnerCredits: view.opponent.credits,
+    runnerDeckCount: deckCount,
+    maximumRunnerAccessSuccessProbability: FULL_ACCESS_PROBABILITY,
+  });
+  return (
+    assessment.knowledge === "unknown" &&
+    assessment.unknownReason === "unsupported_runner_access_effect" &&
+    assessment.evidence.includes(UNQUOTED_IN_RUN_INSTALL)
+  );
 }
 
 export function allocateCorpCentralDefenseFromAiFacts(params: {

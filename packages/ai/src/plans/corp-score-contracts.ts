@@ -96,6 +96,7 @@ export type CorpScoreProjectSignal = {
     | "corp_funded_protected_score_install"
     | "corp_comparable_contested_score_window"
     | "corp_contested_install_trial"
+    | "corp_contested_advance_trial"
     | "corp_agenda_safekeeping"
     | "corp_agenda_safekeeping_holds"
     | "corp_shorter_terminal_score_route_dominates"
@@ -150,6 +151,8 @@ export type CorpScoreProjectSignal = {
   phase: CorpScorePhase;
   sameTurnCloseout: boolean;
   deadlinePressure?: boolean;
+  /** Advance pressure originates only in exposure, with no independent deadline. */
+  exposureOnlyAdvance?: true;
   protectionNeed?: CorpFundedRemoteAccessRiskNeed;
   agendaWindowComparison?: CorpAgendaWindowComparison;
   /** Current, native-quoted custody; never a promise of a funded score. */
@@ -184,6 +187,12 @@ export type CorpScoreProjectSignal = {
   };
   fundingGap?: number;
   sameTurnFundingActionIds?: string[];
+  /** Minimum progress for this install before handing over to the Runner. */
+  installDevelopment?: Readonly<{
+    serverId: string;
+    advancesDue: number;
+    turn: number;
+  }>;
   /** Carried by the score campaign only after its exact funding head is selected. */
   deferredAdvanceWindow?: CorpDeferredAdvanceWindow;
   /** Requotable current-turn draw/credit opportunity cost of preserving the window. */

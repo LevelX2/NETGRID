@@ -747,6 +747,19 @@ export function runnerDefenseDeferredHandBufferDispositions(params: {
         ).map(({ candidate }) => candidate.actionId)
       : [],
   );
+  const deferredHazardClear = new Set(
+    phase === "install_runner_rip_counter_shield" &&
+      candidates.length > 0 &&
+      params.signals.persistentHazardCounterRemovalAvailable
+      ? defenseCandidates(
+          params.actionCandidates,
+          "clear_persistent_hazard_counter",
+          params.signals,
+          params.stateVersion,
+          params.actionDispositions,
+        ).map(({ candidate }) => candidate.actionId)
+      : [],
+  );
   // A deferred head stays available to any independent, currently admitted plan.
   return params.actionCandidates.flatMap(({ actionId }) => {
     if (
@@ -761,9 +774,11 @@ export function runnerDefenseDeferredHandBufferDispositions(params: {
         ? "runner_defense_support_install_deferred_for_current_trash_shield"
         : deferredTagClear.has(actionId)
           ? "runner_tag_clear_deferred_for_current_trash_shield"
-          : actionId === params.signals.trashShieldInstallActionId
-            ? `runner_trash_shield_install_deferred_for_current_defense_phase:${phase}`
-            : undefined;
+          : deferredHazardClear.has(actionId)
+            ? "runner_persistent_hazard_counter_deferred_for_current_rip_shield"
+            : actionId === params.signals.trashShieldInstallActionId
+              ? `runner_trash_shield_install_deferred_for_current_defense_phase:${phase}`
+              : undefined;
     return evidenceCode
       ? [
           {

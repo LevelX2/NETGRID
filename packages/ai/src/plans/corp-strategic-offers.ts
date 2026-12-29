@@ -7,6 +7,7 @@ import { isRemoteServerId, type AiDecisionInput } from "@netgrid/shared";
 import { visibleInstalledRoot } from "../runtime/visible-server-cards";
 import { punishExecutionForAction } from "../corp/punish/punish-route-facts";
 import { currentLegalActionsById } from "../actions/current-legal-action";
+import { readCorpActionRiskProjection } from "../corp/defense/corp-action-risk-projection";
 import { currentIceSaleConsequences } from "../corp/defense/corp-ice-liquidation";
 import { isCorpOpeningTurnSerial } from "../runtime/corp-opening-rush";
 import { actionClickCost, actionCreditCost } from "../runtime/action-cost";
@@ -246,7 +247,19 @@ function details(
       ? site.cadence.maximumActions - site.cadence.actionsUsed
       : undefined,
     recipient: score?.agendaInstanceId
-      ? { agenda: score.agendaInstanceId, site: score.serverId }
+      ? {
+          agenda: score.agendaInstanceId,
+          site: score.serverId,
+          ...(score.routeAssessment === "corp_contested_install_trial"
+            ? { contested: true as const }
+            : {}),
+          ...(score.routeAssessment === "corp_contested_advance_trial"
+            ? { advanceTrial: true as const }
+            : {}),
+          ...(score.installDevelopment
+            ? { development: score.installDevelopment }
+            : {}),
+        }
       : undefined,
     facts: {
       score: score
@@ -450,6 +463,45 @@ function details(
   };
 }
 
+// A defensive placement or an overflow disposal can install the same
+// root card. Only the exact native projection can tell us whether this
+// installation already activated it. A future rez quote is not activation.
+function rootActivation(
+  input: AiDecisionInput,
+  action: ReturnType<typeof currentStep>,
+): "included" | "unpriced" | undefined {
+  if (
+    action.type !== "install_card" ||
+    action.payload?.placement !== "root" ||
+    !input.playerView.own.gripOrHq.some(
+      (c) =>
+        c.instanceId === action.source &&
+        c.known &&
+        (c.type === "asset" || c.type === "upgrade"),
+    )
+  )
+    return;
+  // Risk quotes are optional outside agenda windows. Missing evidence
+  // leaves the slot explicitly unpriced. A supplied quote must validate.
+  if (action.payload.corpActionRiskProjectionJson === undefined)
+    return "unpriced";
+  const target = action.payload.serverId;
+  const projection = readCorpActionRiskProjection(input, action);
+  const active =
+    projection.complete &&
+    projection.projectedView.servers.some(
+      (site) =>
+        (target === "new_remote"
+          ? isRemoteServerId(site.id) &&
+            !input.playerView.servers.some((s) => s.id === site.id)
+          : site.id === target) &&
+        site.root.some(
+          (card) => card.instanceId === action.source && card.known && card.rezzed,
+        ),
+    );
+  return active ? "included" : "unpriced";
+}
+
 export function describeStrategyLine(
   s: CorpStrategySources,
   line: TurnRemainderSearchLine,
@@ -501,6 +553,13 @@ export function describeStrategyLine(
       : null;
   const role = strategicRole(h.rootPlanModuleId),
     provider = strategicRole(h.moduleId);
+  const activation =
+    (provider === "defense" &&
+      facts.defense?.kind === "generic" &&
+      facts.defense.phase === "install_defense_support") ||
+    (provider === "hand" && facts.hand?.phase === "resolve_hq_overflow")
+      ? rootActivation(s.input, a)
+      : undefined;
   return {
     recipient,
     remoteSlots,
@@ -522,6 +581,7 @@ export function describeStrategyLine(
       site: kind,
       investment: order?.kind ?? a.type,
       installation,
+      ...(activation ? { rootActivation: activation } : {}),
       immediate: {
         clicks: actionClickCost(a),
         credits: actionCreditCost(a),
@@ -648,5 +708,67 @@ export function isScoreFortLayer(
     o.protection?.funded === true &&
     o.protection.protectsScore &&
     o.protection.access.numerator === 0
+  );
+}
+
+// An executable independent prebuild remains a Defense/Remote proposal;
+// the comparison may discharge HQ only with an actual agenda transfer.
+export function isOpeningAgendaFort(
+  o: Pick<
+    CorpStrategicOffer,
+    | "role"
+    | "provider"
+    | "site"
+    | "investment"
+    | "defense"
+    | "remote"
+    | "installation"
+  >,
+) {
+  return (
+    o.provider === "defense" &&
+    o.site === "new" &&
+    o.investment === "install_card" &&
+    o.defense?.kind === "generic" &&
+    o.installation !== null &&
+    ((o.role === "remote" &&
+      o.defense.phase === "install_ice" &&
+      o.remote?.available === true) ||
+      (o.role === "defense" && o.defense.phase === "install_defense_support"))
+  );
+}
+
+export function isAgendaTransferLayer(
+  o: Pick<
+    CorpStrategicOffer,
+    | "role"
+    | "provider"
+    | "site"
+    | "investment"
+    | "defense"
+    | "remote"
+    | "installation"
+    | "protection"
+  >,
+) {
+  return isScoreFortLayer(o) || isOpeningAgendaFort(o);
+}
+
+// Funding a named HQ defense service is still ordinary HQ protection,
+// provided its binding and the sole generic obligation are checked by caller.
+export function isMaterialHqFunding(
+  o: Pick<
+    CorpStrategicOffer,
+    "role" | "provider" | "site" | "defense" | "funding"
+  >,
+) {
+  return (
+    o.role === "defense" &&
+    o.provider === "economy" &&
+    o.site === "hq" &&
+    o.defense?.kind === "generic" &&
+    o.defense.phase === "install_ice" &&
+    o.defense.pressure === "material" &&
+    o.funding?.kind === "defense"
   );
 }

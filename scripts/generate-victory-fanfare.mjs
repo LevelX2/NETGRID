@@ -1,6 +1,8 @@
 import { writeFileSync } from "node:fs";
 
-// NETGRID victory fanfare. Original deterministic synthesis; no samples or dependencies.
+// Isolated source for the live mix. Never overwrite the mastered fanfare.
+const target = process.argv[2];
+if (!target) throw new Error("Usage: node scripts/generate-victory-fanfare.mjs <new-source.wav>");
 const rate = 48000;
 const duration = 3.79;
 const frames = Math.round(rate * duration);
@@ -132,14 +134,10 @@ for (let i = 0; i < frames; i++) {
   wav.writeInt16LE(Math.round(l * 32767), 44 + i * 4);
   wav.writeInt16LE(Math.round(r * 32767), 46 + i * 4);
 }
-const target = new URL(
-  "../apps/web/public/audio/netgrid/results/game-won-fanfare.wav",
-  import.meta.url,
-);
-writeFileSync(target, wav);
+writeFileSync(target, wav, { flag: "wx" });
 console.log(
   JSON.stringify({
-    file: target.pathname,
+    file: target,
     duration,
     sampleRate: rate,
     channels: 2,

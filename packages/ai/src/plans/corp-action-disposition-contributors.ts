@@ -736,22 +736,22 @@ function contributeCorpActionDispositionForCandidate(
     !facts.corpExactExecutableNonEconomyPlanOwnsAction(
       { ...domain, punishCampaigns: [] },
       candidate,
-    ) &&
-    punishOwners.every((signal) =>
+    )
+  ) {
+    const punishRejections = punishOwners.map((signal) =>
       corpPunishPreparationCustodyRejection(
         input,
         candidate,
         signal,
         domain.scoreProjects,
+        domain,
       ),
-    )
-  ) {
-    add(
-      candidate.actionId,
-      "corp.punish_campaign",
-      "corp_punish_preparation_spends_agenda_custody_reserve",
     );
-    return;
+    const rejection = punishRejections[0];
+    if (rejection && punishRejections.every((reason) => reason === rejection)) {
+      add(candidate.actionId, "corp.punish_campaign", rejection);
+      return;
+    }
   }
   const exactScoreProjectOwnsAdvance =
     candidate.semanticActionType === "score.advance_card" &&

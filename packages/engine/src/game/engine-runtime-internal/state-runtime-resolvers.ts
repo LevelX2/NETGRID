@@ -66,6 +66,7 @@ import {
 import {
   RESTRICTED_ACTION_GRANT_KEYS,
   spendRestrictedActionGrantTemporaryCredits,
+  runnerProgramInstallTemporaryCredit,
 } from "../state/restricted-action-grants";
 import {
   purgeVirusCounters,
@@ -1364,8 +1365,7 @@ export function createStateRuntimeResolvers(
       state.runner.credits +
       restrictedHostedCredits(state, "install_programs", {
         installCardType: "program",
-      }) +
-      deps.valuPakTemporaryProgramInstallCredits(state)
+      })
     );
   }
 
@@ -1377,7 +1377,11 @@ export function createStateRuntimeResolvers(
   ): boolean {
     if (amount <= 0) return true;
     if (cardType === "program")
-      return availableRunnerProgramInstallCredits(state) >= amount;
+      return (
+        availableRunnerProgramInstallCredits(state) +
+          runnerProgramInstallTemporaryCredit(state, paymentPayload) >=
+        amount
+      );
     const deckCredit =
       cardType === "hardware"
         ? declaredDeckInstallCreditPayments(
@@ -1403,7 +1407,8 @@ export function createStateRuntimeResolvers(
       amount,
       availableWithoutSupport:
         cardType === "program"
-          ? availableRunnerProgramInstallCredits(state)
+          ? availableRunnerProgramInstallCredits(state) +
+            runnerProgramInstallTemporaryCredit(state, legalAction.payload)
           : state.runner.credits +
             (cardType === "hardware"
               ? declaredDeckInstallCreditPayments(
@@ -1472,7 +1477,11 @@ export function createStateRuntimeResolvers(
       result.runnerCreditsAfter = state.runner.credits;
       return result;
     }
-    if (availableRunnerProgramInstallCredits(state) < amount)
+    if (
+      availableRunnerProgramInstallCredits(state) +
+        runnerProgramInstallTemporaryCredit(state, paymentPayload) <
+      amount
+    )
       throw new Error(
         "Der Runner kann die Installationskosten nicht bezahlen.",
       );
@@ -1511,22 +1520,17 @@ export function createStateRuntimeResolvers(
       }
       const flags = ensureRunnerTurnFlags(state);
       const temporary = Math.min(
-        deps.valuPakTemporaryProgramInstallCredits(state),
+        runnerProgramInstallTemporaryCredit(state, paymentPayload),
         remaining,
       );
       if (temporary > 0) {
-        spendRestrictedActionGrantTemporaryCredits(
+        const temporarySpent = spendRestrictedActionGrantTemporaryCredits(
           flags,
           RESTRICTED_ACTION_GRANT_KEYS.valuPakProgramInstall,
           temporary,
         );
-        flags.valuPakTemporaryProgramInstallCredits = Math.max(
-          0,
-          Math.floor(flags.valuPakTemporaryProgramInstallCredits ?? 0) -
-            temporary,
-        );
-        remaining -= temporary;
-        result.temporaryCreditsSpent = temporary;
+        remaining -= temporarySpent;
+        result.temporaryCreditsSpent = temporarySpent;
       }
       spendCredits(state, "runner", remaining);
       result.normalCreditsSpent = remaining;
@@ -1539,22 +1543,17 @@ export function createStateRuntimeResolvers(
     let remaining = amount;
     const flags = ensureRunnerTurnFlags(state);
     const temporary = Math.min(
-      deps.valuPakTemporaryProgramInstallCredits(state),
+      runnerProgramInstallTemporaryCredit(state, paymentPayload),
       remaining,
     );
     if (temporary > 0) {
-      spendRestrictedActionGrantTemporaryCredits(
+      const temporarySpent = spendRestrictedActionGrantTemporaryCredits(
         flags,
         RESTRICTED_ACTION_GRANT_KEYS.valuPakProgramInstall,
         temporary,
       );
-      flags.valuPakTemporaryProgramInstallCredits = Math.max(
-        0,
-        Math.floor(flags.valuPakTemporaryProgramInstallCredits ?? 0) -
-          temporary,
-      );
-      remaining -= temporary;
-      result.temporaryCreditsSpent = temporary;
+      remaining -= temporarySpent;
+      result.temporaryCreditsSpent = temporarySpent;
     }
     const restricted = spendRestrictedHostedCredits(
       state,

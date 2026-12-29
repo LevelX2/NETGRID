@@ -57,7 +57,8 @@ function* repaymentViews(initial: GameState, result: GameState) {
       const cues = live?.cues;
       const visible = cues && filterActionCues(coalesceActionCues(null, [], cues),
         cue => !accessPresentationOwnsActionCue(cue.actionType)).queue.filter(cue => !cueOwnsAction(cue));
-      yield { ...ui, side, locale, events, end, titles, t, effects, visible, cues, impacts: live?.damageImpacts };
+    yield { ...ui, side, locale, events, end, titles, t, effects, visible, cues, impacts: live?.damageImpacts,
+      actionSound: live?.actionSound };
     }
   }
 }
@@ -327,7 +328,7 @@ it.each([false, true])("keeps the independent tag result when protection ends a 
   const result = target ? choose(target, target.pendingChoice!.options[0]!.id) : choose(protectedCard, "pass");
   expect(result.run).toBeUndefined();
   expect(result.runner.tags).toBe(6);
-  for (const { end, events, side, titles, cues, t, render, show } of repaymentViews(initial, result)) {
+  for (const { end, events, side, titles, cues, actionSound, t, render, show } of repaymentViews(initial, result)) {
     expect(end.publicPayload).toMatchObject({
       runEndTagSourceDefinitionId: 171, tagsAdded: 2, runnerTagsAfter: 6,
       preventionRunEndSourceDefinitionId: 1325, accessRigTrash: { step: "resolved" },
@@ -346,10 +347,11 @@ it.each([false, true])("keeps the independent tag result when protection ends a 
       c => !accessPresentationOwnsActionCue(c.actionType)).queue;
     expect(live).toMatchObject([
       { actionType: "access_rig_trash", cardDefinitionId: 27, title: show(end).title },
-      { actionType: "resolve_choice", presentationKind: "tag_gain", iconBadge: "+2", sound: "gain_tag",
+      { actionType: "resolve_choice", presentationKind: "tag_gain", iconBadge: "+2",
         cardDefinitionId: 171, title: tags[0]!.title },
     ]);
-    expect(live[0]!.sound).toBeUndefined();
+    expect(live.every(cue => !cue.sound)).toBe(true);
+    expect(actionSound!(end)).toEqual({ sound: "gain_tag", soundCount: 1 });
   }
 });
 

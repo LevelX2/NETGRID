@@ -240,44 +240,67 @@ it.each([
 ])("reuses the paid layer for agenda %i with %i clicks", (agenda, clicks) => {
   const f = afterFirst(11, clicks, "active", agenda);
   expect(observe(f, false).action.payload?.serverId).toBe("hq");
-  const follow = agenda === 405 && clicks === 2;
-  const { action, choice, end, next } = observe(f, true, follow ? 2 : 1);
+  const { action, choice, end, next } = observe(f, true, clicks === 2 ? 2 : 1);
   expect(choice.hqTransfer).toBe(true);
-  if (agenda === 405)
-    expect(choice.bindings[choice.selected]?.reopenedForReuse).toBe(true);
-  expect(action.payload).toMatchObject({ placement: "root", serverId: "r1" });
-  expect(end.cardInstances[action.source]!.definitionId).toBe(agenda);
-  const row = choice.competition!.rows!.find(
-    (p) => p.index === choice.selected,
+  const row = choice.competition!.rows!.find((p) => p.reuse)!;
+  const install = getLegalActions(f.s, "corp").find(
+    (a) => a.actionId === choice.bindings[row.index]!.action,
   )!;
+  if (agenda === 405)
+    expect(choice.bindings[row.index]?.reopenedForReuse).toBe(true);
+  expect(install.payload).toMatchObject({ placement: "root", serverId: "r1" });
+  expect(end.cardInstances[install.source]!.definitionId).toBe(agenda);
   expect(row).toMatchObject({
     hqTransfer: "secured",
     reuse: { layers: 1, active: 1, added: false },
     attack: { maximum: 0, exposure: 0 },
   });
   expect(row.fort).toBeUndefined();
-  if (follow) {
-    const held = choice.competition!.rows!.find(
-      (p) => p.index === choice.reference,
-    );
-    expect(row.total).toBeCloseTo(24.25);
-    expect(held?.total).toBeCloseTo(21.25);
-    expect(next!.action).toMatchObject({
-      type: "advance_card",
-      source: action.source,
-    });
+  // Check the direct alternative independently. With two clicks the
+  // incumbent can now complete the identical install after covering HQ.
+  const direct = play(f.s, install);
+  expect(direct.corp.credits).toBe(11);
+  expect(direct.corp.servers.find((s) => s.id === "hq")?.ice).toEqual([]);
+  verifyReplay(f.start, direct);
+  if (clicks === 1) {
+    expect(action).toEqual(install);
+    expect(choice.selected).toBe(row.index);
+    return;
   }
-  expect(end.corp.credits).toBe(11);
-  expect(end.corp.servers.find((s) => s.id === "hq")?.ice).toEqual([]);
-  verifyReplay(f.start, end);
+  const held = choice.competition!.rows!.find(
+    (p) => p.index === choice.reference,
+  )!;
+  expect(held.total).toBeCloseTo(row.total);
+  expect(choice.competition!.reason).toBe("tie");
+  expect(choice.selected).toBe(choice.reference);
+  expect(action.payload).toMatchObject({ placement: "ice", serverId: "hq" });
+  expect(next!.action).toMatchObject({
+    type: "install_card",
+    source: install.source,
+  });
+  expect(next!.action.payload?.serverId).toBe("r1");
+  verifyReplay(f.start, next!.end);
+  if (agenda === 405) {
+    expect(row.total).toBeCloseTo(24.25);
+    expect(
+      held.endings!.find((e) => e.path[1] === "gain_credit")?.total,
+    ).toBeCloseTo(21.25);
+    const directNext = observe({ ...f, s: direct }, true);
+    expect(directNext.action).toMatchObject({
+      type: "advance_card",
+      source: install.source,
+    });
+    verifyReplay(f.start, directNext.end);
+  }
 });
 
 it("binds the horizon to the actual reused agenda and rechecks the next free click", () => {
   const f = afterFirst(11, 2, "active", 405);
-  const { action, choice, next } = observe(f, true, 2, true);
-  const selected = choice.competition!.rows!.find(
-    (p) => p.index === choice.selected,
-  );
+  const { choice, next } = observe(f, true, 2, true);
+  const selected = choice.competition!.rows!.find((p) => p.reuse)!;
+  const action = getLegalActions(f.s, "corp").find(
+    (a) => a.actionId === choice.bindings[selected.index]!.action,
+  )!;
   expect(selected).toMatchObject({
     hqTransfer: "secured",
     schedule: {
@@ -294,28 +317,52 @@ it("binds the horizon to the actual reused agenda and rechecks the next free cli
     },
   });
   expect(action.payload).toMatchObject({ placement: "root", serverId: "r1" });
-  expect(next!.action).toMatchObject({
+  const installed = play(f.s, action);
+  const developed = observe({ ...f, s: installed }, true, 1, true);
+  expect(developed.action).toMatchObject({
     type: "advance_card",
     source: action.source,
   });
-  expect(next!.end.cardInstances[action.source]?.advancementCounters).toBe(1);
+  expect(developed.end.cardInstances[action.source]?.advancementCounters).toBe(1);
+  verifyReplay(f.start, developed.end);
+  expect(next!.action).toMatchObject({ type: "install_card", source: action.source });
   verifyReplay(f.start, next!.end);
 });
 
 it.each([4, 8])(
   "requires a fresh reserve for unrezzed ICE with %i credits",
   (credits) => {
-    const { choice, action } = observe(
-      afterFirst(credits, 2, "inactive"),
-      true,
-    );
+    const f = afterFirst(credits, 2, "inactive");
+    const { choice, action, next } = observe(f, true, credits === 8 ? 2 : 1);
     const row = choice.competition!.rows!.find((p) => p.reuse);
     expect(row).toMatchObject({
       reuse: { layers: 1, active: 0, added: false },
       attack: { rez: 4 },
     });
-    expect(choice.competition?.reason).toBe(credits === 4 ? "tie" : "change");
-    expect(action.payload?.serverId).toBe(credits === 4 ? "hq" : "r1");
+    expect(choice.competition?.reason).toBe("tie");
+    expect(action.payload?.serverId).toBe("hq");
+    if (credits === 8) {
+      expect(row?.hqTransfer).toBe("secured");
+      // The control without future click funding has four free credits
+      // after rez. It cannot reserve all five advances on the final click.
+      expect(next!.action.type).toBe("gain_credit");
+      verifyReplay(f.start, next!.end);
+      // The live horizon can earn the fifth credit, then advance five
+      // times in the remaining six-click window. Require the actual install.
+      const withHorizon = observe(f, true, 2, true);
+      expect(withHorizon.next!.action.payload).toMatchObject({
+        placement: "root",
+        serverId: "r1",
+      });
+      const later = withHorizon.next!.choice;
+      expect(
+        later.competition!.rows!.find((p) => p.index === later.selected),
+      ).toMatchObject({
+        attack: { rez: 4, maximum: 0 },
+        schedule: { advance: 5, jointRez: 4, funding: 1, kind: "second" },
+      });
+      verifyReplay(f.start, withHorizon.next!.end);
+    }
   },
 );
 
@@ -719,7 +766,7 @@ it.each([
         preview,
       );
       const decision = chooseAiAction(input, { ...options, ...maestro });
-      expect(swaps).toBe(reverse ? 4 : 0);
+      expect(swaps).toBe(reverse ? 6 : 0);
       expect(decision.actionId).toBe(reference.action.actionId);
       const resolution = maestro.corpAgendaProbe?.resolution;
       expect(resolution).toMatchObject({
@@ -733,9 +780,27 @@ it.each([
       const choice = domain.search.strategicChoice!;
       const selected = expectOpeningChoice(choice, reference.action);
       if (bothOpen) {
-        expect(choice.competition!.rows!.map((row) => row.total)).toEqual(
-          reference.choice.competition!.rows!.map((row) => row.total),
+        // The live comparison adds both score-site starts to the four
+        // central actions. Every original action must still get its price.
+        const rows = choice.competition!.rows!;
+        expect(rows).toHaveLength(6);
+        for (const priced of reference.choice.competition!.rows!) {
+          const id = reference.choice.bindings[priced.index]!.action;
+          const same = rows.filter(
+            (r) => choice.bindings[r.index]!.action === id,
+          );
+          expect(same.map((r) => r.total)).toEqual([priced.total]);
+        }
+        const added = rows.filter(
+          (r) => choice.options[r.index]!.site === "new",
         );
+        expect(added).toHaveLength(2);
+        for (const r of added) {
+          expect(choice.options[r.index]!.role).toBe("score");
+          expect(choice.options[r.index]!.outlook!.after.agendas).toBe(1);
+          expect(r.total).toBeLessThan(selected.total);
+          expect(r.attack.maximum).toBeGreaterThan(selected.attack.maximum);
+        }
         expect(
           choice.options.reduce((n, o) => n + (o.outlook?.nodes ?? 0), 0),
         ).toBeLessThanOrEqual(24);
