@@ -2687,15 +2687,16 @@
       },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_classic_025_strategic-planning-group.png",
-        "sha256": "2a1c18db6d78b2d3c81c84fbee39723d7c1d1b80fe8d1cbdf8c6ae86bdc939f3"
+        "sha256": "2b6140f2f17613e9860bca2b75580d98d8c00cc342ebb72294acf23760db59d6"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_classic_025_strategic-planning-group.webp",
-        "sha256": "999212124cd873529cb35adae192f8baca72e2cae40555770310a94f21ca5230"
+        "sha256": "613c401253c92924d97dab945ca8247fcc9ca6a3bd181810093c0ffcec4ebff9"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_classic_025_strategic-planning-group-en-38db10f6d4d02714.webp",
-        "sha256": "38db10f6d4d027148811af9c0b199c687e839520da975c4e7d6b0ce050f48fdf",
+        "file": "generated-corporation-nodes/onr_classic_025_strategic-planning-group-en-9a15e5b801c10cd2.webp",
+        "sha256": "9a15e5b801c10cd27a822f5d757b53ff190c63415aae5ab3f9049499d1ffd699",
+        "byteSize": 546526,
         "layout": {
           "ruleFont": 36,
           "titleFont": 50,
@@ -2703,13 +2704,12 @@
           "bottom": 835.4799999999999,
           "limit": 977,
           "lineCount": 4
-        },
-        "byteSize": 508654
+        }
       },
       "fr": {
-        "file": "generated-corporation-nodes/onr_classic_025_strategic-planning-group-fr-6abdc991e9e1787c.webp",
-        "sha256": "6abdc991e9e1787c195289d0a57aff13fa79c34eb273a18c7dcc625af01b3d91",
-        "byteSize": 508180
+        "file": "generated-corporation-nodes/onr_classic_025_strategic-planning-group-fr-7fa97a3b4e22bcdb.webp",
+        "sha256": "7fa97a3b4e22bcdb911684188a7835c65910088ec6db5c164bc930cde5c427f6",
+        "byteSize": 541172
       }
     },
     {

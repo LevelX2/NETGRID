@@ -175,7 +175,7 @@ Legalität, Karten oder Zufallszähler und erscheint nur in eigenen Corp-Actions
 
 [Zugende](../../../packages/engine/src/game/engine-runtime-internal/turn-end-runtime-resolvers.ts)
 und Zugriff verwenden für Sneak Preview und Viral Breeding Ground dieselbe
-[Programmrückgabe](../../../packages/engine/src/game/engine-runtime-internal/lifecycle-runtime.ts#L437).
+[Programmrückgabe](../../../packages/engine/src/game/engine-runtime-internal/lifecycle-runtime.ts#L435).
 Sie löst zuerst den [Programmtrash](../../../packages/engine/src/game/state/runner-program-trash.ts)
 für die installierten Gäste aus. Verschachtelte Gäste verlassen das Rig von
 innen nach außen. Der Daemon geht anschließend auf die Hand. Nur tatsächlich

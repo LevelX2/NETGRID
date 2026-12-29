@@ -1,3 +1,5 @@
+import { reportChronicleFlowCursor } from "../../mechanics/chronicle-flow-cursor";
+import { boundTurnStartTagRollOffer } from "../events/public-choice-context";
 import { redirectRunAttack } from "../run/run-server-identities";
 import { resolveRunnerRunCounterBypassChoice } from "../run/runner-run-counter-bypass";
 import { resolveCorpIceRedistribution } from "../play/corp-ice-redistribution";
@@ -2207,6 +2209,9 @@ export function createPendingChoiceRuntimeHosts(
         continuation.sourceDefinitionId
     )
       throw new Error("Die Satellite-Monitors-Choice ist nicht mehr gültig.");
+    const rollBinding = boundTurnStartTagRollOffer(state);
+    if (!rollBinding)
+      throw Error("public_turn_start_tag_roll_offer_invalid");
     const selected =
       deps.selectedChoiceIds(playerAction.selectedChoices)[0] ?? "";
     if (selected !== "use" && selected !== "decline")
@@ -2253,6 +2258,7 @@ export function createPendingChoiceRuntimeHosts(
       const runnerTagsBefore = state.runner.tags;
       state.pendingAddTagContinuation = {
         kind: "corp_start_turn",
+        turnStartTagRollChronicle: reportChronicleFlowCursor(state, { ...continuation.turnStartTagRollChronicle! }),
         sourceCardId: continuation.sourceCardId,
         sourceDefinitionId: continuation.sourceDefinitionId,
         nextRootCardIndex: continuation.nextRootCardIndex,
@@ -2285,7 +2291,8 @@ export function createPendingChoiceRuntimeHosts(
       sourceDefinitionId: continuation.sourceDefinitionId,
       sourceTitle: deps.definitionFor(state, continuation.sourceCardId).title,
       runAttemptsLastTurn: continuation.runAttemptsLastTurn,
-      dieSize: 6,
+      dieSize: rollBinding.dieFaces,
+      turnStartTagRoll: rollBinding,
       dieRolls: rolls.join(","),
       tagsAdded,
       runnerTagsAfter: state.runner.tags,

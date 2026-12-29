@@ -10,16 +10,19 @@ export const cardSpec = {
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
+    flavorText: "“One moment. I’m reshuffling the wall.”",
     rulesText:
       "*End the run.\n\nWhen you rez Lesser Arcana, you may pay 1 credit, above the rez cost, to make it a wall instead of a sentry.",
     localizations: {
       fr: {
         title: "Arcanes mineurs",
+        flavorText: "« Un instant. Je rebats le mur. »",
         rulesText:
           "*Mettez fin au piratage.\n\nLorsque vous rezzez Arcanes mineurs, vous pouvez payer 1 crédit en plus du coût de rez pour en faire un Mur au lieu d’une Sentinelle.",
       },
       de: {
         title: "Kleine Arkana",
+        flavorText: "„Einen Augenblick. Ich mische die Mauer neu.“",
         rulesText:
           "*Beende den Run.\n\nBeim Rezzen von Lesser Arcana darfst du zusätzlich 1 Credit zahlen. Dann ist es eine Wall statt eines Sentrys.",
       },

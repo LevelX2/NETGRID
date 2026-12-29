@@ -531,6 +531,28 @@ plausible Aussicht auf beide Richtungen, zuerst die Auswahl untersuchen.
 
 ### 4. Linear trainieren und Empfehlungen ohne Eingriff prüfen
 
+Die [Stellungsprognose und die Gegenwege in Meister](projekt-meister.md#phase-e--lernen)
+beantworten verschiedene Fragen. Eine gute Siegprognose allein belegt
+keinen Vorteil eines bestimmten Befehls. Für neue Versuche gelten diese
+Prüfprinzipien.
+
+- Die erste geeignete Entscheidung vor der Auswertung festlegen. Alle
+  Varianten derselben Partie zusammenhalten. Einer Partie mit vielen
+  Fenstern bei der Stellungsprognose kein größeres Gewicht geben.
+- Bei veränderten verdeckten Reihenfolgen die bisherige Sicht beider
+  Seiten und ihre Zufallsbelege Schritt für Schritt vergleichen.
+  Auch ein Zugriff ohne Zonenwechsel kann die [Variante ausschließen](projekt-meister.md#frühere-versuche-nachprüfen).
+  Einen ungültigen Vergleich und einen ausgefallenen Folgeversuch
+  getrennt ausweisen.
+- Den einfachen Vergleichsmaßstab, die Mindestverbesserung und die
+  Abbruchregel vorab festlegen. Eingaben, Merkmale und Modellwahl vor
+  der Schlussmessung binden. Bei geänderten Grundlagen neu validieren.
+  Für zusätzliche Listenmerkmale die eigene Liste und ihre Fassung
+  prüfen, den Nenner offenlegen und die Wirkung auf fremden Familien
+  getrennt ausweisen.
+
+**Für den Trainingslauf** gelten außerdem die folgenden Grenzen.
+
 - Für Pilotversuch, Training und private unabhängige Prüfung verschiedene
   Starts verwenden. Zurückgehaltene Deckfamilien beider Seiten einschließlich
   ähnlicher Listen aus der Entwicklung heraushalten.

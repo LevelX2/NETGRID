@@ -23,6 +23,7 @@ import { delayedAgendaAccessReplacementEffect } from "./access-run-effects";
 import type {
   CardDefinition,
   CardInstanceId,
+  GameState,
   LegalAction,
   PlayerAction,
 } from "@netgrid/shared";
@@ -697,6 +698,23 @@ export function applyPendingAgendaPointBonusToStolenAgenda(
   }
 }
 
+function scheduleDelayedAgendaScore(
+  state: GameState,
+  binding: Omit<
+    NonNullable<GameState["delayedAccessEffects"]>[number],
+    "kind" | "resolveAt"
+  >,
+): void {
+  const pending = (state.delayedAccessEffects ??= []);
+  // Repeated access keeps the first claim until that installation leaves the fort.
+  if (pending.some((entry) => entry.agendaId === binding.agendaId)) return;
+  pending.push({
+    kind: "delayed_agenda_access_replacement",
+    ...binding,
+    resolveAt: "runner_start_turn",
+  });
+}
+
 export function delayAgendaAccessReplacementScore(
   host: AccessFlowHost,
   cardId: CardInstanceId,
@@ -722,20 +740,12 @@ export function delayAgendaAccessReplacementScore(
   }
   if (replacementEffect.serverId !== serverId)
     throw new Error("Der verzögerte Access-Effekt passt nicht zu diesem Fort.");
-  const existing = host.state.delayedAccessEffects ?? [];
-  if (!existing.some((entry) => entry.agendaId === cardId)) {
-    host.state.delayedAccessEffects = [
-      ...existing,
-      {
-        kind: "delayed_agenda_access_replacement",
-        agendaId: cardId,
-        serverId,
-        sourceCardInstanceId: replacementEffect.sourceCardInstanceId,
-        sourceDefinitionId: replacementEffect.sourceDefinitionId,
-        resolveAt: "runner_start_turn",
-      },
-    ];
-  }
+  scheduleDelayedAgendaScore(host.state, {
+    agendaId: cardId,
+    serverId,
+    sourceCardInstanceId: replacementEffect.sourceCardInstanceId,
+    sourceDefinitionId: replacementEffect.sourceDefinitionId,
+  });
   if (legalAction) {
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
@@ -1054,20 +1064,12 @@ export function declineCurrentAccess(
       instance.zone.zone === "serverRoot" &&
       instance.zone.serverId === serverId
     ) {
-      const delayed = host.state.delayedAccessEffects ?? [];
-      if (!delayed.some((entry) => entry.agendaId === cardId)) {
-        host.state.delayedAccessEffects = [
-          ...delayed,
-          {
-            kind: "delayed_agenda_access_replacement",
-            agendaId: cardId,
-            serverId,
-            sourceCardInstanceId: cardId,
-            sourceDefinitionId: definition.id,
-            resolveAt: "runner_start_turn",
-          },
-        ];
-      }
+      scheduleDelayedAgendaScore(host.state, {
+        agendaId: cardId,
+        serverId,
+        sourceCardInstanceId: cardId,
+        sourceDefinitionId: definition.id,
+      });
       if (legalAction) {
         legalAction.payload = {
           ...(legalAction.payload ?? {}),

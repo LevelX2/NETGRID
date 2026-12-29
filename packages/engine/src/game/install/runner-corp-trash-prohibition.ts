@@ -6,6 +6,7 @@ import type {
   Side,
 } from "@netgrid/shared";
 import { definitionFor } from "../state/card-server-lookup";
+import { isRunnerTerritory } from "../turn/runner-territory";
 
 /** A restriction, not a prevention payment. It is rechecked against current
  * installed resources and never imports the active-turn side to guess the actor. */
@@ -26,6 +27,7 @@ export function runnerCorpTrashProhibition(
   const hardware = state.runner.rig.hardware.includes(target);
   const resource = state.runner.rig.resources.includes(target);
   if (!hardware && !resource) return;
+  if (resource && isRunnerTerritory(state, target)) return target;
   return state.runner.rig.resources.find((id) => {
     const source = state.cardInstances[id];
     if (!source?.faceup || source.maintenance || source.controller !== "runner")

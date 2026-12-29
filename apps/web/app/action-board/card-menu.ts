@@ -62,7 +62,13 @@ import {
 import { stealCostPaymentLabel } from "./access";
 import { normalAdvancePresentationActions } from "../normal-advance-actions";
 
-export type CardMenuLabel = InstallMenuLabel | "sparePart" | "amountTarget";
+export type CardMenuLabel =
+  | InstallMenuLabel
+  | "sparePart"
+  | "amountTarget"
+  | "iceFort"
+  | "iceHeading"
+  | "icePosition";
 
 export function boardCardActionLabel(
   view: PlayerView,
@@ -71,6 +77,26 @@ export function boardCardActionLabel(
   locale: AppLocale = "de",
   menuLabel: CardMenuLabel = "full",
 ): string {
+  if (
+    menuLabel === "iceFort" ||
+    menuLabel === "iceHeading" ||
+    menuLabel === "icePosition"
+  ) {
+    const server = action.payload?.serverId;
+    const index = action.payload?.iceInstallIndex;
+    if (typeof server !== "string" || !server || typeof index !== "number")
+      throw Error("ice_install_position_target_missing");
+    if (menuLabel === "icePosition")
+      return actionPresentationText(locale, "actionInstallIcePosition", {
+        position: index + 1,
+      });
+    const fort = actionPresentationText(locale, "actionInstallProtectServer", {
+      server: localizedServerDisplayLabel(server, locale),
+    });
+    return menuLabel === "iceFort"
+      ? fort
+      : actionPresentationText(locale, "actionInstallIceHeading", { fort });
+  }
   if (menuLabel === "amountTarget") {
     const rootId = action.payload?.partitionTargetCardId;
     if (rootId !== undefined) {

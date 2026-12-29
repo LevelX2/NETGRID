@@ -1,11 +1,149 @@
 import { readCompletionDrawReceipt } from "./completion-draw-receipt";
 import { isCardDefinitionId } from "./identifiers";
-import type { PublicEventPayload } from "./events";
+import {
+  isPublicResolvedGameEffectId, sameTurnStartTagRollBinding,
+  type PublicEventPayload, type PublicGameEvent, type PublicResolvedGameEffect,
+  type PublicTurnStartTagRollBinding, type PublicTurnStartTagRollDecision, type PublicTurnStartTagRollReceived,
+} from "./events";
 import {
   integer,
   record,
+  CHRONICLE_START_SLOTS,
   type PublicChroniclePart,
 } from "./chronicle-sequence";
+
+const rollBindingKeys = ["originStateVersion", "sourceDefinitionId", "turnSerial", "sourceOrdinal", "runAttempts", "dieFaces", "tagOn"];
+const positiveInteger = (value: unknown): value is number =>
+  typeof value === "number" && Number.isSafeInteger(value) && value > 0;
+const nonNegativeInteger = (value: unknown): value is number =>
+  typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+const exactKeys = (value: Record<string, unknown>, keys: readonly string[]) =>
+  Object.keys(value).length === keys.length && keys.every(key => Object.hasOwn(value, key));
+
+function readRollBinding(event: PublicGameEvent, raw: unknown, extra: readonly string[] = []): PublicTurnStartTagRollBinding | undefined {
+  if (!record(raw) || !exactKeys(raw, [...rollBindingKeys, ...extra])) return;
+  const { originStateVersion, sourceDefinitionId, turnSerial, sourceOrdinal, runAttempts, dieFaces, tagOn } = raw;
+  if (!positiveInteger(originStateVersion) || originStateVersion > event.stateVersionAfter ||
+      !isCardDefinitionId(sourceDefinitionId) || !positiveInteger(turnSerial) || turnSerial !== event.turnSerial ||
+      !positiveInteger(sourceOrdinal) || !positiveInteger(runAttempts) || !positiveInteger(dieFaces) ||
+      !positiveInteger(tagOn) || tagOn > dieFaces) return;
+  return { originStateVersion, sourceDefinitionId, turnSerial, sourceOrdinal, runAttempts, dieFaces, tagOn };
+}
+
+function actualRolls(value: unknown, binding: PublicTurnStartTagRollBinding): number[] | undefined {
+  if (!Array.isArray(value) || value.length !== binding.runAttempts ||
+      !value.every(roll => positiveInteger(roll) && roll <= binding.dieFaces)) return;
+  return value;
+}
+
+function readRollDecision(event: PublicGameEvent, raw: unknown): PublicTurnStartTagRollDecision | undefined {
+  if (!record(raw) || (event.publicPayload.actionType ?? event.type) !== "resolve_choice" ||
+      event.publicPayload.actor !== "corp") return;
+  if (typeof raw.originStateVersion !== "number" || raw.originStateVersion >= event.stateVersionAfter) return;
+  if (raw.decision === "decline") {
+    const binding = readRollBinding(event, raw, ["decision"]);
+    return binding && { ...binding, decision: "decline" };
+  }
+  if (raw.decision !== "use" || typeof raw.pending !== "boolean") return;
+  const binding = readRollBinding(event, raw, raw.pending ? ["decision", "pending", "rolls"] : ["decision", "pending"]);
+  if (!binding) return;
+  if (!raw.pending) return { ...binding, decision: "use", pending: false };
+  const rolls = actualRolls(raw.rolls, binding);
+  if (!rolls || !rolls.some(roll => roll === binding.tagOn)) return;
+  return { ...binding, decision: "use", pending: true, rolls };
+}
+
+function readRollReceived(event: PublicGameEvent, raw: unknown, decision: PublicTurnStartTagRollDecision | undefined): PublicTurnStartTagRollReceived | undefined {
+  const p = event.publicPayload;
+  if (!record(raw) || (p.actionType ?? event.type) !== "resolve_choice" ||
+      (p.actor !== "corp" && p.actor !== "runner")) return;
+  const binding = readRollBinding(event, raw, ["rolls", "receivedTags"]);
+  if (!binding || binding.originStateVersion >= event.stateVersionAfter ||
+      !positiveInteger(raw.receivedTags) || p.tagsAdded !== raw.receivedTags ||
+      !nonNegativeInteger(p.runnerTagsAfter) || p.runnerTagsAfter < raw.receivedTags ||
+      (p.traceAutoSuccessAdditionalTagsAdded ?? 0) !== 0 || (p.drawTaxTagsAdded ?? 0) !== 0 ||
+      (p.citySurveillanceTagsAdded ?? 0) !== 0 || (p.citySurveillanceTags ?? 0) !== 0 ||
+      p.turnStartTagRollOpened !== undefined) return;
+  const rolls = actualRolls(raw.rolls, binding);
+  if (!rolls || raw.receivedTags > rolls.filter(roll => roll === binding.tagOn).length ||
+      (p.turnStartTagRollDecision !== undefined &&
+        (decision?.decision !== "use" || !decision.pending || !sameTurnStartTagRollBinding(decision, binding) ||
+          decision.rolls.some((roll, index) => roll !== rolls[index])))) return;
+  const effects = p.resolvedEffects;
+  if (!Array.isArray(effects) || effects.some(effect => effect?.turnStartTagRoll?.originStateVersion === binding.originStateVersion) ||
+      !effects.some(effect => effect?.visibility === "public" && effect.side === "runner" &&
+        (effect.kind === "damage_pending" && effect.reason === "first_runner_tag_damage_pending" ||
+          effect.kind === "damage" && (effect.reason === "first_runner_tag_damage" || effect.reason === "first_runner_tag_damage_replaced")))) return;
+  return { ...binding, rolls, receivedTags: raw.receivedTags };
+}
+
+type RollResult = { binding: PublicTurnStartTagRollBinding; rolls: number[]; tags: number };
+
+export function readTurnStartTagRollResult(event: PublicGameEvent, effect: PublicResolvedGameEffect): RollResult | undefined {
+  const binding = readRollBinding(event, effect.turnStartTagRoll);
+  if (!binding || binding.originStateVersion >= event.stateVersionAfter || effect.sourceDefinitionId !== binding.sourceDefinitionId || effect.reason !== "start_of_turn" ||
+      effect.visibility !== "public" || effect.side !== "runner" ||
+      effect.runAttemptsLastTurn !== binding.runAttempts || effect.dieSize !== binding.dieFaces ||
+      !nonNegativeInteger(effect.tagsAdded) || effect.amount !== effect.tagsAdded ||
+      !nonNegativeInteger(effect.runnerTagsAfter) ||
+      effect.kind !== (effect.tagsAdded > 0 ? "add_tags" : "counter_change") ||
+      typeof effect.dieRolls !== "string" || !/^\d+(,\d+)*$/.test(effect.dieRolls)) return;
+  const rolls = actualRolls(effect.dieRolls.split(",").map(Number), binding);
+  if (!rolls || effect.tagsAdded > rolls.filter(roll => roll === binding.tagOn).length) return;
+  return { binding, rolls, tags: effect.tagsAdded };
+}
+
+const rollKey = (binding: PublicTurnStartTagRollBinding) => binding.originStateVersion;
+export function isTurnStartTagRollEffect(effect: PublicResolvedGameEffect) {
+  return Object.hasOwn(effect, "turnStartTagRoll");
+}
+
+/** Closed family reader shared by direct rendering and accepted history projection.
+ * A malformed family may not claim a positive result or settle an unrelated question. */
+export function readTurnStartTagRollReceipts(event: PublicGameEvent) {
+  const p = event.publicPayload;
+  const rawOpen = p.turnStartTagRollOpened;
+  const rawDecision = p.turnStartTagRollDecision;
+  let opened = readRollBinding(event, rawOpen);
+  let decision = readRollDecision(event, rawDecision);
+  let invalid = rawOpen !== undefined && !opened || rawDecision !== undefined && !decision;
+  if ((p.turnStartTagRollOpenedSourceDefinitionId !== undefined || opened) &&
+      (!opened || p.turnStartTagRollOpenedSourceDefinitionId !== opened.sourceDefinitionId || opened.originStateVersion !== event.stateVersionAfter)) {
+    invalid = true; opened = undefined;
+  }
+  const results = new Map<number, RollResult>();
+  const resultKeys = new Set<number>();
+  const raw = p.resolvedEffects;
+  let hasResult = false;
+  if (Array.isArray(raw)) {
+    for (const effect of raw) {
+      if (!effect || !isTurnStartTagRollEffect(effect)) continue;
+      hasResult = true;
+      const result = readTurnStartTagRollResult(event, effect);
+      if (!result || !isPublicResolvedGameEffectId(effect.effectId) ||
+          raw.filter(other => other?.effectId === effect.effectId).length !== 1 ||
+          resultKeys.has(rollKey(result.binding))) {
+        invalid = true;
+        if (result) for (const [id, prior] of results) {
+          if (rollKey(prior.binding) === rollKey(result.binding)) results.delete(id);
+        }
+        continue;
+      }
+      resultKeys.add(rollKey(result.binding));
+      results.set(effect.effectId, result);
+    }
+  }
+  if (decision) {
+    const direct = [...results.values()].filter(result => sameTurnStartTagRollBinding(result.binding, decision));
+    if ((decision.decision === "use" && !decision.pending ? direct.length !== 1 : direct.length !== 0) ||
+        (opened && opened.sourceOrdinal <= decision.sourceOrdinal)) {
+      invalid = true; decision = undefined;
+    }
+  }
+  const received = readRollReceived(event, p.turnStartTagRollReceived, decision);
+  if (p.turnStartTagRollReceived !== undefined && !received) invalid = true;
+  return { opened, decision, received, results, hasResult, invalid };
+}
 
 /** A malformed claim still blocks a second assignment to its slot. */
 export function chronicleReceiptSlot(
@@ -15,6 +153,7 @@ export function chronicleReceiptSlot(
   if (!record(value) || !record(value.receipt)) return;
   const { kind, effectId } = value.receipt;
   if (kind === "exposure" || kind === "freeMaintenance") return kind;
+  if (kind === "turnStartTagRoll") return typeof value.receipt.phase === "string" ? `turnStartTagRoll:${value.receipt.phase}` : kind;
   if (kind === "completionDraw") {
     const { profile, phase } = value.receipt;
     return typeof profile === "string" && typeof phase === "string" ? `${kind}:${profile}:${phase}` : kind;
@@ -45,6 +184,9 @@ export function chronicleReceiptSlot(
 export function chronicleReceiptSlots(value: unknown, payload: PublicEventPayload): string[] {
   const head = chronicleReceiptSlot(value, payload);
   if (!head) return [];
+  if (record(value) && record(value.receipt) && value.receipt.kind === "turnStartTagRoll" &&
+      value.receipt.phase === "result" && integer(value.receipt.effectId))
+    return [head, `effect:${value.receipt.effectId}`];
   if (record(value) && record(value.receipt) && value.receipt.kind === "exposure" && integer(value.receipt.measurementIndex))
     return [head, `measurement:${value.receipt.measurementIndex}`];
   if (record(value) && record(value.receipt) && value.receipt.kind === "freeMaintenance" &&
@@ -58,8 +200,34 @@ export function chronicleReceiptSlots(value: unknown, payload: PublicEventPayloa
 export function chronicleReceiptBinding(
   payload: PublicEventPayload,
   part: PublicChroniclePart,
+  event?: PublicGameEvent,
 ): string | undefined {
   const { receipt, sourceDefinitionId, owner, status, step } = part;
+  if (receipt.kind === "turnStartTagRoll") {
+    if (!event || owner !== "corp" || part.startId !== CHRONICLE_START_SLOTS.turnStartTagRoll) return;
+    const { opened, decision, results } = readTurnStartTagRollReceipts(event);
+    let binding: PublicTurnStartTagRollBinding | undefined;
+    if (receipt.phase === "opened") {
+      if (step !== 0 || status !== "open") return;
+      binding = opened;
+    } else if (receipt.phase === "pending") {
+      if (step !== 1 || status !== "open" || decision?.decision !== "use" || !decision.pending) return;
+      binding = decision;
+    } else if (receipt.phase === "declined") {
+      if (step !== 1 || status !== "declined" || decision?.decision !== "decline") return;
+      binding = decision;
+    } else {
+      if (receipt.phase !== "result" || status !== "completed" || (step !== 1 && step !== 2)) return;
+      binding = results.get(receipt.effectId)?.binding;
+      if (step === 1 ? decision?.decision !== "use" || decision.pending ||
+          !sameTurnStartTagRollBinding(decision, binding)
+          : decision && sameTurnStartTagRollBinding(decision, binding)) return;
+    }
+    if (!binding || binding.sourceDefinitionId !== sourceDefinitionId ||
+        binding.originStateVersion !== part.originStateVersion) return;
+    return JSON.stringify(["turnStartTagRoll", binding.originStateVersion, binding.sourceDefinitionId,
+      binding.turnSerial, binding.sourceOrdinal, binding.runAttempts, binding.dieFaces, binding.tagOn]);
+  }
   if (receipt.kind === "effect") {
     if (!Array.isArray(payload.resolvedEffects)) return;
     const matches = payload.resolvedEffects.filter(
@@ -342,6 +510,8 @@ export function isValidWithdrawalReceipt(
 
 /** Questions settle on an answer; cumulative progress settles on completion. */
 export function chronicleReceiptPresentationRole(receipt: PublicChroniclePart["receipt"]) {
+  if (receipt.kind === "turnStartTagRoll")
+    return receipt.phase === "opened" ? "question" : receipt.phase === "pending" ? "cumulative" : "outcome";
   if (receipt.kind === "exposure")
     return receipt.phase === "prevention" ? "question" : "outcome";
   if (receipt.kind === "freeMaintenance")
@@ -364,6 +534,15 @@ export function chronicleReceiptTransitionValid(
   before: PublicEventPayload, after: PublicEventPayload,
 ): boolean {
   const a = prior.receipt, b = part.receipt;
+  if (a.kind === "turnStartTagRoll" || b.kind === "turnStartTagRoll") {
+    if (a.kind !== "turnStartTagRoll" || b.kind !== "turnStartTagRoll") return false;
+    if (a.phase === "opened") return b.phase === "pending" || b.phase === "declined" || b.phase === "result";
+    if (a.phase !== "pending" || b.phase !== "result") return false;
+    const decision = before.turnStartTagRollDecision;
+    const effect = after.resolvedEffects?.find(effect => effect?.effectId === b.effectId);
+    return decision?.decision === "use" && decision.pending &&
+      effect?.dieRolls === decision.rolls.join(",");
+  }
   if (a.kind === "exposure" && b.kind === "exposure") {
     if (a.phase === "prevention") return b.phase === "prevention" || b.phase === "revealed" || b.phase === "prevented";
     return a.phase === "revealed" && b.phase === "closed" &&

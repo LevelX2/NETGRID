@@ -10,16 +10,19 @@ export const cardSpec = {
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
+    flavorText: "He knew I was bluffing. I was counting on it.",
     rulesText:
       "[Subroutine] Secretly spend [0], [1], or [2]; Runner does the same. Then you and Runner reveal how much each of you spent. End the run unless you spent as many bits as Runner spent.",
     localizations: {
       fr: {
         title: "Trop de portes",
+        flavorText: "Il savait que je bluffais. C’était mon pari.",
         rulesText:
           "[Subroutine] Dépensez secrètement [0], [1] ou [2] ; le Runner fait de même. Révélez ensuite tous deux la somme dépensée. Mettez fin au piratage à moins que vous n’ayez dépensé autant de crédits que le Runner.",
       },
       de: {
         title: "Zu viele Türen",
+        flavorText: "Er wusste, dass ich bluffte. Darauf hatte ich gesetzt.",
         rulesText:
           "[Subroutine] Du und der Runner geben jeweils verdeckt [0], [1] oder [2] aus und decken dann die Beträge auf. Beende den Run, falls du weniger Credits als der Runner ausgegeben hast.",
       },

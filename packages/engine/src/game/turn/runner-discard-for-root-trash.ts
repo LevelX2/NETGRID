@@ -10,6 +10,7 @@ import type { CardInstanceId, GameState, LegalAction } from "@netgrid/shared";
 import { persistentFortCounterExposureActive } from "../mechanics/fort-counter-exposure";
 import { runnerGripDiscardPrices } from "../payment/runner-grip-discard-price";
 import { runnerTrashBlockedInFort } from "../run/fort-trash-protection";
+import { openInstalledIceTrashAttempt } from "../run/installed-ice-trash-protection";
 import { definitionFor } from "../state/card-server-lookup";
 import { publicInstallationOf } from "../state/public-installation";
 import { discardHandCard } from "../state/zone-mutation";
@@ -197,12 +198,23 @@ export function resolveRunnerDiscardForRootTrash(
     throw Error("runner_discard_root_trash_offer_invalid");
   spend(state, "runner");
   discardHandCard(state, "runner", discard.id);
-  const removesTarget = blackIce || discard.price > target.threshold;
-  if (removesTarget) trash(state, target.id, action);
+  const sourceDefinitionId = definitionFor(state, action.source).id;
+  const attemptsTrash = blackIce || discard.price > target.threshold;
+  const suspended =
+    blackIce &&
+    openInstalledIceTrashAttempt(state, action, target.id, sourceDefinitionId);
+  if (attemptsTrash && !suspended) trash(state, target.id, action);
+  // Damage Control can still defer the move even without a rez/prevention offer.
+  const pending =
+    blackIce && state.cardInstances[target.id]?.zone.zone === "serverIce";
   action.payload = {
     ...action.payload,
-    runnerRootTrashResult: removesTarget ? "trashed" : "insufficient",
+    runnerRootTrashResult: !attemptsTrash
+      ? "insufficient"
+      : pending
+        ? "attempted"
+        : "trashed",
     actionCostClicks: 1,
-    sourceDefinitionId: definitionFor(state, action.source).id,
+    sourceDefinitionId,
   };
 }

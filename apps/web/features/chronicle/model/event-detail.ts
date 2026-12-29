@@ -48,6 +48,7 @@ import {
   gripShuffleDetail,
   programInstallationMemoryDetail,
   automaticStoredInstallationDetail,
+  resourceTrashDetail,
   publicZoneTransitionDetail,
 } from "./event-details/card-movement";
 import {
@@ -225,6 +226,7 @@ const BASE_DETAIL_PRESENTERS: readonly ((
   rolledCreditGainDetail,
   damageForCreditsDetail,
   runReplacementAndStartDetail,
+  resourceTrashDetail,
   publicZoneTransitionDetail,
 ];
 

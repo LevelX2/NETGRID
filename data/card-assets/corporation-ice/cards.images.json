@@ -72,8 +72,10 @@
         "de": "Kugel und Kette",
         "fr": "Boulet au pied"
       },
-      "printedSpecSHA256": "c1d1dcd53b7413fd6e07c447de54fb3d514a54269eff80c2c115b23b3c4b7391",
+      "printedSpecSHA256": "3459c84026bdb5f2130aa32d0a513b3190709c2b204bee202aeb08e520cf4192",
       "rulesTextSHA256": "d605a01fd0fb7352124c90b5c532e9ec464786427ece1c5e281f82c3d9ad90e8",
+      "flavorText": "“It was cheap getting this far.”",
+      "flavorTextSHA256": "1a794e7115f9375c952501cf26370eb7782ccd4c6ad6171c3e402aa68bd43b8f",
       "subtypes": ["code gate"],
       "frame": {
         "id": "maintenance-window-ice-v1",
@@ -90,15 +92,16 @@
       },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_222_ball-and-chain.png",
-        "sha256": "c3e596364694de7c335545e88afe7a659ee1f310efbbfa777385b52bc8700312"
+        "sha256": "8640485f060d7b5a6f521d1a09c7728d484914537be442c89be0b4b68a53e64f"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_222_ball-and-chain.webp",
-        "sha256": "7111178ed8effb74f8c20028d9da88637045f1ab4ad76b520729b9ee8edc9b1d"
+        "sha256": "7452653952d2b1f4a26e506844223c44589e089128f8ba4f3b9e4cd0a0c34ec9"
       },
       "en": {
-        "file": "generated-corporation-ice/onr_v1_222_ball-and-chain-en-1d63b99ea7cb2bd7.webp",
-        "sha256": "1d63b99ea7cb2bd7d3a1d3a79e140972ebda64cbfccef7cbe3f30f1cb78f118d",
+        "file": "generated-corporation-ice/onr_v1_222_ball-and-chain-en-530d44982bc271f0.webp",
+        "sha256": "530d44982bc271f0759d8c0f62d1b64b1f83c729728adf42164051c1e3f9a71b",
+        "byteSize": 357630,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -106,13 +109,12 @@
           "bottom": 583.8399999999998,
           "limit": 746,
           "lineCount": 9
-        },
-        "byteSize": 555508
+        }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_v1_222_ball-and-chain-fr-c0d3c5b976e1d24c.webp",
-        "sha256": "c0d3c5b976e1d24c860cf6f3a21a03a5e89b38720c3e1a004c72ef687e88965d",
-        "byteSize": 551710
+        "file": "generated-corporation-ice/onr_v1_222_ball-and-chain-fr-e3a73624243ae369.webp",
+        "sha256": "e3a73624243ae36984d0a8fe850c34a0d601505e8b1597d94dffde292e91786e",
+        "byteSize": 358194
       }
     },
     {
@@ -1401,8 +1403,10 @@
         "de": "Geisterinquisition",
         "fr": "Inquisition obsédante"
       },
-      "printedSpecSHA256": "4b1ddbdf2d609b619003c29088315b66601e26ed6a2ab036735d095412538c9f",
+      "printedSpecSHA256": "25a6e6bfb61d179c731e9a11fbc1b25fcf2313911543d4f543616462c4dbfb6a",
       "rulesTextSHA256": "8deb58364cef123191cc65b10cdda67a595f352e377f525d90ca78024cf9cbee",
+      "flavorText": "“Last question. What was the first one?”",
+      "flavorTextSHA256": "11c69e11c1075661dd4f4042ab4808226e324f0a87f83ea0c73fcf884e1086b7",
       "subtypes": ["code gate"],
       "frame": {
         "id": "maintenance-window-ice-v1",
@@ -1419,15 +1423,16 @@
       },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_247_haunting-inquisition.png",
-        "sha256": "d528f4d86c3a9a683dc982f583f07c6aede6952c44ff408faf76807af166e921"
+        "sha256": "1e97290f495f877b1648243f79f0a374bea1a8863e650ad5b8e639b423ffa78d"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_247_haunting-inquisition.webp",
-        "sha256": "9443d4e88ca852ac73f4b2f00b164a3e8e57c3226fdd9b169fc5315d8f1ddbe9"
+        "sha256": "cfe5163f42bc178e4ca9fe7282c053ff1d995b5cae180e4eb346a4e9e19692f1"
       },
       "en": {
-        "file": "generated-corporation-ice/onr_v1_247_haunting-inquisition-en-4feedfd37350ce78.webp",
-        "sha256": "4feedfd37350ce7857bbf4bc990fb4877b9503c8904d1553d07d035c57fd00e2",
+        "file": "generated-corporation-ice/onr_v1_247_haunting-inquisition-en-e6dbc50b921fb645.webp",
+        "sha256": "e6dbc50b921fb6455f4b5806ed6fc1e43622b58861e75d1262aeed771fb0bb88",
+        "byteSize": 518820,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1435,13 +1440,12 @@
           "bottom": 418.2399999999999,
           "limit": 746,
           "lineCount": 5
-        },
-        "byteSize": 582190
+        }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_v1_247_haunting-inquisition-fr-b46d14a775d1de77.webp",
-        "sha256": "b46d14a775d1de774ca2a1ec6b34295bd6035bcb122a61e0b745cd901f717db2",
-        "byteSize": 588864
+        "file": "generated-corporation-ice/onr_v1_247_haunting-inquisition-fr-5a3aca2c847695d5.webp",
+        "sha256": "5a3aca2c847695d5110e2076780b65a8d0af9d522b9e9b3c2323a5b3ba0bf500",
+        "byteSize": 514954
       }
     },
     {
@@ -2728,8 +2732,10 @@
         "de": "Zu viele Türen",
         "fr": "Trop de portes"
       },
-      "printedSpecSHA256": "a32c17d8bf012aedbbd385fe276b93df990ff4e5a3c4c9d0f5f2dee3e7d7469a",
+      "printedSpecSHA256": "2feb15d4314fd2c65b2abf635b7bba0f3d46cbae60f686247b5dabab42b7474a",
       "rulesTextSHA256": "33fee7b1f1f0e2e0a1289d1df021d8b246ddb33d3d63289bd21f82f61e9609c3",
+      "flavorText": "He knew I was bluffing. I was counting on it.",
+      "flavorTextSHA256": "ea694aba8b375d8c640b543b5a9dde2d6fd4e64f8dc0607b3cd7d6ad1e32c135",
       "subtypes": ["sentry"],
       "frame": {
         "id": "maintenance-window-ice-v1",
@@ -2746,15 +2752,16 @@
       },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_272_too-many-doors.png",
-        "sha256": "b283a6e20be8a323bd13b289c71d131604ff56ca441ae2735fa98ac799d4c5da"
+        "sha256": "7e22616362a6d77e8ced073180637842959e9079b1afdc8e8ed76eaf4e37d320"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_272_too-many-doors.webp",
-        "sha256": "a6947929d64deaf2d8ae416a7baf39e1553294ccd406fcc3b065c1abeea91f2f"
+        "sha256": "672d2a8847d233723fd7905d446e20c5cfaecea535d0594c6f56d449102b942f"
       },
       "en": {
-        "file": "generated-corporation-ice/onr_v1_272_too-many-doors-en-d5a47a882ddec37c.webp",
-        "sha256": "d5a47a882ddec37ce07155c4f22b9c7250d28de8351179f2f711e4213fc79aac",
+        "file": "generated-corporation-ice/onr_v1_272_too-many-doors-en-afd772055e75da3c.webp",
+        "sha256": "afd772055e75da3ce0c99fa73f33dcd0f76875c659dfc996f1e288f976d6c68e",
+        "byteSize": 381808,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2762,13 +2769,12 @@
           "bottom": 850.2399999999999,
           "limit": 982,
           "lineCount": 5
-        },
-        "byteSize": 643410
+        }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_v1_272_too-many-doors-fr-6e8e33e2384d0266.webp",
-        "sha256": "6e8e33e2384d026620b044681356a73bdf89194657bef37d931cf0c2b421fe15",
-        "byteSize": 648462
+        "file": "generated-corporation-ice/onr_v1_272_too-many-doors-fr-06f041a2401abf53.webp",
+        "sha256": "06f041a2401abf5324bf2239f47af0b9b9ffdfa28aca7c757c1d306af9344fb0",
+        "byteSize": 381576
       }
     },
     {
@@ -4110,8 +4116,10 @@
         "de": "Kleine Arkana",
         "fr": "Arcanes mineurs"
       },
-      "printedSpecSHA256": "e1bd4315f27d063041633b8e77c711d2a8fd86e7dffe4652101b96d53e67ab46",
+      "printedSpecSHA256": "ea9cc13ea34ff268378065ee320c55a4872acd50457f8d35cb579cae761263f3",
       "rulesTextSHA256": "c09da349b8f06bf98cde6cd9d4c13e26cb770e89df725887255c497c9e50e25c",
+      "flavorText": "“One moment. I’m reshuffling the wall.”",
+      "flavorTextSHA256": "45cdee769d34b7e4c3144932cb87e50311c7c2651650ca85622257a6ec607d39",
       "subtypes": ["sentry"],
       "frame": {
         "id": "maintenance-window-ice-v1",
@@ -4128,15 +4136,16 @@
       },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_proteus_028_lesser-arcana.png",
-        "sha256": "bfd9a5744e519ebca7997ff6bbf0d52c4d0f8c42427912657c2b8a31e7f31523"
+        "sha256": "6e2a55be842a80454990c9215ba14e6ceee69662d36004f686f6f2f429949078"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_028_lesser-arcana.webp",
-        "sha256": "76c840e417297305f5c33c45c243366f7c4c15535d77f860dd7e87c7bc9ddde0"
+        "sha256": "a071c8b8a4ba35ad0f8ad43d2f1f61f38eea1738bce87d698db70f7867f1ee43"
       },
       "en": {
-        "file": "generated-corporation-ice/onr_proteus_028_lesser-arcana-en-0fe108fa5f376c95.webp",
-        "sha256": "0fe108fa5f376c95ea29ca6e02afccd2bcd5e092b383c8a56e64d6c2725b86a9",
+        "file": "generated-corporation-ice/onr_proteus_028_lesser-arcana-en-86cbebec75c2bc1d.webp",
+        "sha256": "86cbebec75c2bc1d9edeb5ae527ebb7f3aeaddce6eac793ba4dffe9900c20514",
+        "byteSize": 666936,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -4144,13 +4153,12 @@
           "bottom": 819.6399999999999,
           "limit": 982,
           "lineCount": 4
-        },
-        "byteSize": 537710
+        }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_proteus_028_lesser-arcana-fr-76e3bf2bbdef5fc8.webp",
-        "sha256": "76e3bf2bbdef5fc8294ace8dba2afee79de0f2a47b64ccac4949f6cc5ff6d30c",
-        "byteSize": 534026
+        "file": "generated-corporation-ice/onr_proteus_028_lesser-arcana-fr-d4ffb9abdaba3c12.webp",
+        "sha256": "d4ffb9abdaba3c12d08c33c42af8bb57dd47a1f99e6b9f50f3eaf2adb1ff985e",
+        "byteSize": 668422
       }
     },
     {
@@ -4322,8 +4330,10 @@
         "de": "Trügerische Zugriffsmenüs",
         "fr": "Menus d’accès trompeurs"
       },
-      "printedSpecSHA256": "116a7e2676987a2b7aff522d39ff277e9b65b6300fce9d221ab9e36b538d857f",
+      "printedSpecSHA256": "25e90c15c023dec094109ddf704a4b3de7272247eb72bfc79af8b4b7111aace6",
       "rulesTextSHA256": "a7e13a10ff5b0bcf4edf7b083564a3715bd7c4b54dfa16d235b2e13d2c34872f",
+      "flavorText": "“Choosing is free.”",
+      "flavorTextSHA256": "ab3629e467acfd02e938d1d287f8853874160e4bf41a6e0ee5b06d2f9830901f",
       "subtypes": ["code_gate"],
       "frame": {
         "id": "maintenance-window-ice-v1",
@@ -4340,15 +4350,16 @@
       },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_proteus_032_misleading-access-menus.png",
-        "sha256": "bdf42cc10d82363747a908481b87bea36f46718df1582f437c0eb820c40aaa9b"
+        "sha256": "e5145e15a48601c60178cf3c6b847125fbc3b38c2cd7c9b928e863b179a93b5b"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_032_misleading-access-menus.webp",
-        "sha256": "62e60b1294605321428255a416080114a79cef6229fad0905b4dd178067513e5"
+        "sha256": "74b1c99fe839449cb2beaba7ea4c06d6909e0054cc30cd792b024fb7fb5b8de4"
       },
       "en": {
-        "file": "generated-corporation-ice/onr_proteus_032_misleading-access-menus-en-a51ae53a2dc394be.webp",
-        "sha256": "a51ae53a2dc394be9f15d34685a008afe53b19d0debebbdca8ac48de95729cb3",
+        "file": "generated-corporation-ice/onr_proteus_032_misleading-access-menus-en-e4f05517ff2ffb19.webp",
+        "sha256": "e4f05517ff2ffb19da8f9a19e2a2c59e1490b34ad8f937906a6fc1ad8668f006",
+        "byteSize": 189754,
         "layout": {
           "ruleFont": 36,
           "titleFont": 48,
@@ -4356,13 +4367,12 @@
           "bottom": 470.4399999999999,
           "limit": 746,
           "lineCount": 6
-        },
-        "byteSize": 676560
+        }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_proteus_032_misleading-access-menus-fr-97b4d85a325dc46e.webp",
-        "sha256": "97b4d85a325dc46e37a89c5296998e552af290de22f26b0941e96b8610ae532c",
-        "byteSize": 679410
+        "file": "generated-corporation-ice/onr_proteus_032_misleading-access-menus-fr-7895eeb84f7af5ec.webp",
+        "sha256": "7895eeb84f7af5ec189bcdbdb401d0ddb8100a794f50d88aa786ccab474bf44e",
+        "byteSize": 189926
       }
     },
     {

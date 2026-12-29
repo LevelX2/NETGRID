@@ -4,6 +4,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type KeyboardEvent,
   type RefObject,
 } from "react";
 import {
@@ -96,10 +97,11 @@ export function CardActionsPopover({
   const submenu = active && "key" in active ? active : undefined;
   const runMenu = submenu?.kind === "run";
   const installMenu = submenu?.kind === "install";
+  const iceMenu = submenu?.kind === "icePosition";
   const heading = submenu
     ? actionLabelForAction(
         submenu.actions[0]!,
-        installMenu ? "heading" : "full",
+        iceMenu ? "iceHeading" : installMenu ? "heading" : "full",
       )
     : undefined;
   const displayedEntries = submenu
@@ -191,7 +193,7 @@ export function CardActionsPopover({
       className="cardActionsPopover"
       role="menu"
       aria-label={
-        installMenu
+        installMenu || iceMenu
           ? heading
           : actionPresentationText(
               locale,
@@ -226,7 +228,7 @@ export function CardActionsPopover({
             <p
               className="cardActionRunEffect"
               data-testid={
-                installMenu
+                installMenu || iceMenu
                   ? "card-action-install-heading"
                   : "card-action-run-effect"
               }
@@ -248,31 +250,46 @@ export function CardActionsPopover({
                 disabled={disabled}
               />
             );
-          if (entry.kind !== "action")
+          if (entry.kind !== "action") {
+            const branchProps = {
+              type: "button",
+              role: "menuitem",
+              disabled,
+              "aria-haspopup": "menu",
+              "aria-expanded": false,
+              "aria-controls": listId,
+              "data-menu-key": entry.key,
+              onClick: () => navigate(entry.key),
+              onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => {
+                if (event.key === "ArrowRight") {
+                  event.preventDefault();
+                  navigate(entry.key);
+                }
+              },
+            } as const;
+            if (entry.kind === "icePosition")
+              return (
+                <OverflowAwareActionButton
+                  key={entry.key}
+                  {...branchProps}
+                  action={entry.actions[0]!}
+                  label={actionLabelForAction(entry.actions[0]!, "iceFort")}
+                  className="button actionButton cardActionButton"
+                  data-testid="card-action-ice-position-menu"
+                  iconSize={14}
+                />
+              );
             return (
               <button
-                type="button"
-                role="menuitem"
+                {...branchProps}
                 className="button actionButton cardActionButton cardActionMenuBranch"
                 key={entry.key}
-                disabled={disabled}
-                aria-haspopup="menu"
-                aria-expanded={false}
-                aria-controls={listId}
                 data-testid={
                   entry.kind === "install"
                     ? "card-action-install-menu"
                     : "card-action-run-menu"
                 }
-                data-menu-key={entry.key}
                 data-install-payment={entry.kind === "install" || undefined}
-                onClick={() => navigate(entry.key)}
-                onKeyDown={(event) => {
-                  if (event.key === "ArrowRight") {
-                    event.preventDefault();
-                    navigate(entry.key);
-                  }
-                }}
               >
                 <span className="actionButtonLabel">
                   {entry.kind === "install"
@@ -282,6 +299,7 @@ export function CardActionsPopover({
                 <ChevronRight size={14} aria-hidden="true" />
               </button>
             );
+          }
           const { action } = entry;
           const repair =
             iceRepairSelection && iceCounterRepairGroupKey(action) !== null;
@@ -300,20 +318,22 @@ export function CardActionsPopover({
               "prepare_next_turn_reserve_trade" ||
             action.payload?.cardImplementationEffectKind ===
               "reserve_heap_card_for_memory";
-          const actionLabel = sparePart
-            ? actionLabelForAction(action, "sparePart")
-            : installMenu
-              ? actionLabelForAction(action, "payment")
-              : runMenu
-                ? cardRunTargetLabel(action, locale)
-                : repair
-                  ? actionPresentationText(locale, "actionRepairIce")
-                  : reservation
-                    ? actionPresentationText(
-                        locale,
-                        "actionReserveHostedCredits",
-                      )
-                    : (mode?.label ?? actionLabelForAction(action));
+          const actionLabel = iceMenu
+            ? actionLabelForAction(action, "icePosition")
+            : sparePart
+              ? actionLabelForAction(action, "sparePart")
+              : installMenu
+                ? actionLabelForAction(action, "payment")
+                : runMenu
+                  ? cardRunTargetLabel(action, locale)
+                  : repair
+                    ? actionPresentationText(locale, "actionRepairIce")
+                    : reservation
+                      ? actionPresentationText(
+                          locale,
+                          "actionReserveHostedCredits",
+                        )
+                      : (mode?.label ?? actionLabelForAction(action));
           const help = reservation
             ? actionPresentationText(
                 locale,
@@ -321,7 +341,7 @@ export function CardActionsPopover({
               )
             : localizedCardCapabilityActionHelp(action, locale);
           const fullLabel =
-            installMenu || sparePart
+            installMenu || iceMenu || sparePart
               ? actionLabelForAction(action)
               : runMenu
                 ? `${actionLabelForAction(action)} · ${actionLabel}`
@@ -345,7 +365,13 @@ export function CardActionsPopover({
               displayLabel={actionLabel}
               data-install-payment={payment || undefined}
               data-spare-part={sparePart || undefined}
-              {...(mode || help || runEvent || runMenu || payment || sparePart
+              {...(mode ||
+              help ||
+              runEvent ||
+              runMenu ||
+              iceMenu ||
+              payment ||
+              sparePart
                 ? { tooltipLabel: fullLabel }
                 : {})}
               aria-describedby={

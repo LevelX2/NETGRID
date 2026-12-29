@@ -351,7 +351,62 @@ export function hqRetentionDetail(
 export function fortReclamationDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {
-  const { p, n, known, say } = facts;
+  const { p, n, known, say, s, b, d, name, detail } = facts;
+  const opened = b("hqToNewRemoteInstallRezChoiceOpened");
+  if (opened !== undefined) {
+    if (opened)
+      return {
+        ...say("fortChoiceOpened", {}, undefined, "agenda"),
+        includeActionTitle: true,
+      };
+    const returned = n("temporaryCreditsReturned");
+    const lock = d("newDataFortLockSourceDefinitionId");
+    const blocker = name(lock);
+    if (returned === undefined || (lock !== undefined && !blocker))
+      throw Error("chronicle_fort_unavailable_unbound");
+    return {
+      ...say(
+        blocker ? "fortCreationBlocked" : "fortNoTargets",
+        {
+          returned,
+          ...(blocker ? { blocker } : {}),
+        },
+        undefined,
+        "agenda",
+      ),
+      includeActionTitle: true,
+    };
+  }
+  const step = s("hiddenZoneAction");
+  if (
+    step === "hq_to_new_remote_install_sequence" ||
+    step === "hq_to_new_remote_rez_sequence"
+  ) {
+    const returned = n("temporaryCreditsReturned");
+    const count = n("installedCount");
+    const fort = s("createdServerId");
+    if (count === 0 && returned !== undefined)
+      return say("fortDeclined", { returned });
+    if (!fort || count === undefined)
+      throw Error("chronicle_fort_install_unbound");
+    const server = chronicleServerLabel(fort, facts.t);
+    const lines = [
+      detail("fortInstalled", { source: facts.source, server, count }),
+    ];
+    if (step === "hq_to_new_remote_rez_sequence") {
+      const target = name(d("rezzedCardDefinitionId"));
+      const rezzed = n("rezzedCount");
+      if (rezzed === 1 && target)
+        lines.push(detail("fortCardRezzed", { target }));
+      else if (rezzed === 0) lines.push(detail("fortRezDeclined"));
+      else throw Error("chronicle_fort_rez_unbound");
+    }
+    if (b("hqToNewRemoteInstallRezRezChoiceOpened"))
+      lines.push(detail("fortRezOffered"));
+    if (returned !== undefined)
+      lines.push(detail("fortBudgetReturned", { returned }));
+    return { title: lines.join(" "), category: "card" };
+  }
   if (isDataFortReclamationInstallPayload(p))
     return {
       ...say("fortInstall", {
@@ -637,6 +692,26 @@ export function automaticStoredInstallationDetail(
 ): ChronicleDetail | undefined {
   if (facts.ability === "resolve_delayed_install_memory")
     return delayedInstallCounterDetail(facts);
+}
+
+export function resourceTrashDetail(facts: EventDetailContext): ChronicleDetail | undefined {
+  const { action, b, n, say, titles } = facts;
+  if (
+    action === "play_operation" &&
+    b("runnerInstalledMultiTrashChoiceOpened") &&
+    n("eligibleResourceCount") !== undefined
+  ) {
+    const limit = n("runnerInstalledMultiTrashMaximumTargets");
+    if (limit === undefined || limit < 1) throw Error("chronicle_resource_trash_limit_invalid");
+    return say("resourceTrashOpened", { limit }, undefined, "danger");
+  }
+  const count = n("trashedResourceCount");
+  if (count === undefined) return;
+  const cards = titles("trashedResourceDefinitionIds");
+  if (cards.length !== count) throw Error("chronicle_resource_trash_result_unbound");
+  if (count === 0)
+    return say(action === "play_operation" ? "resourceTrashNoTarget" : "resourceTrashDeclined");
+  return say("resourceTrashResolved", { count, cards: cards.join(", ") }, undefined, "danger");
 }
 
 export function publicZoneTransitionDetail(

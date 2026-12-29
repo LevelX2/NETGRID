@@ -1,3 +1,4 @@
+import { isTurnStartTagRollEffect, readTurnStartTagRollResult } from "./chronicle-turn-start-order";
 import { readOneShotTagAvoidance } from "./chronicle-tag-shield";
 import { assertFortVirusCounterEffectKind, delayedInstallCounterOutcomeTitle, fortVirusCounterOutcomeTitle, isFortVirusCounterEffect } from "./event-details/counters";
 import type {
@@ -40,6 +41,19 @@ export function formatSemanticChronicleEffect(
   runGroupServerId?: string | null,
 ): ChronicleItem {
   if (isFortVirusCounterEffect(effect)) assertFortVirusCounterEffectKind(effect);
+  if (isTurnStartTagRollEffect(effect)) {
+    const result = readTurnStartTagRollResult(event, effect);
+    const source = result && publicCardTitle(result.binding.sourceDefinitionId, cardPresentationsById);
+    if (!result || !source?.trim()) throw Error("chronicle_turn_start_tag_roll_unbound");
+    const { binding, rolls, tags } = result;
+    return {
+      id: `${event.eventId}:effect:${effect.effectId}`, visibility: "public", actor: "runner", turnStartSide: "corp",
+      title: translate("details.turnStartTagRollResult", { source, count: binding.runAttempts, rolls: rolls.join(", "), tags }),
+      category: tags ? "danger" : "card", importance: "important",
+      cardDefinitionId: binding.sourceDefinitionId, cardTitle: source, chips: [], cardDetailLines: [],
+      groupLabel: translate(tags ? "group.danger" : "group.card"),
+    };
+  }
   const actor = sideValue(effect.side);
   const isAi = computerSourceForActor(event.publicPayload, actor);
   const subject = semanticChronicleSubject(actor, side, isAi, translate);

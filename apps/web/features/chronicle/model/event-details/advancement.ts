@@ -286,7 +286,7 @@ export function agendaRevealIncomeDetail(
 export function agendaAccessOutcomeDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {
-  const { context, n, s, b, source, known, say, detail } = facts;
+  const { n, s, b, source, known, say, detail } = facts;
   if (
     s("agendaAccessReplacement") === "install_as_runner_program" &&
     b("installedAsRunnerProgram") === true
@@ -303,15 +303,13 @@ export function agendaAccessOutcomeDetail(
       undefined,
       "agenda",
     );
-  if (
-    s("agendaAccessReplacement") === "delay_score_until_runner_next_turn_start"
-  )
-    return say(
-      "agendaStealDelayed",
-      { card: context.cardTitle ?? s("title") ?? source },
-      detail("agendaStealDelayedDescription"),
-      "agenda",
-    );
+  if (b("delayedAgendaAccessScoreScheduled") !== true) return;
+  const description = detail("agendaStealDelayedDescription");
+  if (s("agendaAccessReplacement") === "declined_install_as_runner_program")
+    return say("agendaProgramDeclinedDelayed", {}, description, "agenda");
+  const effect = facts.name(facts.d("delayedAgendaAccessSourceDefinitionId"));
+  if (!effect) throw Error("chronicle_delayed_agenda_source_unbound");
+  return say("agendaStealDelayed", { card: source, effect }, description, "agenda");
 }
 
 export function advancementPlacementDetail(

@@ -1,5 +1,5 @@
 import {
-  isValidCreditGainReceipt,
+  isValidCreditGainReceipt, CHRONICLE_START_SLOTS,
   chronicleReceiptPresentationRole, COMPLETION_DRAW_PREFIXES, readCompletionDrawReceipt, readPublicChroniclePart,
   isValidDrawInstallReceipt,
   isValidDrawReplacementReceipt,
@@ -12,12 +12,16 @@ import {
 } from "@netgrid/shared";
 import { chronicleResultListPresentation } from "./result-list";
 import type { ChoiceEvent } from "./resolved-choices";
+import { turnStartTagRollReceipts, turnStartTagRollRejectedClaims, turnStartTagRollConflictAt, turnStartTagRollReceivedPresentation } from "./chronicle-turn-start-order";
+import type { PublicCardPresentationsById } from "../../cards/public-card-presentation";
 
 type Kind = ChronicleReceipt["kind"];
 
 /** Receipt slots are local to one event in the accepted delivery. */
-export function chronicleSequencePresentation(events: readonly PublicGameEvent[]) {
-  const { sequences, diagnostics, byEventId } = projectChronicleSequences(events);
+export function chronicleSequencePresentation(events: readonly PublicGameEvent[], cards?: PublicCardPresentationsById) {
+  const projection = projectChronicleSequences(events);
+  const { sequences, diagnostics, byEventId, rejectedGroups } = projection;
+  const rollConflicts = turnStartTagRollRejectedClaims(rejectedGroups);
   const resultLists = chronicleResultListPresentation(events, sequences);
   const settled = new Map<MatchEventId, Set<string>>();
   for (const { condition, steps } of sequences) {
@@ -39,7 +43,10 @@ export function chronicleSequencePresentation(events: readonly PublicGameEvent[]
     const { eventId, publicPayload: p } = event;
     const gain = p.creditGainReplacement;
     const withdrawal = p.hostedCreditWithdrawal;
-    if (!gain && !withdrawal && !p.chronicleParts && !p.crashEverettChoiceOpened && p.crashEverettDisposition === undefined) continue;
+    const roll = turnStartTagRollReceipts(event, cards);
+    const hasRoll = roll.hasResult || roll.opened !== undefined || roll.decision !== undefined || roll.received !== undefined || roll.invalid ||
+      (Array.isArray(p.chronicleParts) && p.chronicleParts.some(part => part?.receipt?.kind === "turnStartTagRoll"));
+    if (!gain && !withdrawal && !p.chronicleParts && !p.crashEverettChoiceOpened && p.crashEverettDisposition === undefined && !hasRoll) continue;
     const order = byEventId.get(eventId)?.map(step => step.part.receipt.kind) ?? [];
     const claims = Array.isArray(p.chronicleParts)
       ? p.chronicleParts.map(part => part?.receipt?.kind) : [];
@@ -50,7 +57,7 @@ export function chronicleSequencePresentation(events: readonly PublicGameEvent[]
     };
     // Broken associations cannot settle a question. An independently valid
     // receipt still describes its own event, even at a cut or after a conflict.
-    const read = <T>(kind: Exclude<Kind, "effect" | "completionDraw" | "exposure" | "freeMaintenance">, value: T | undefined) => {
+    const read = <T>(kind: Exclude<Kind, "effect" | "completionDraw" | "exposure" | "freeMaintenance" | "turnStartTagRoll">, value: T | undefined) => {
       if (!order.includes(kind)) {
         if (!claims.includes(kind)) {
           if (value === undefined) return;
@@ -84,7 +91,26 @@ export function chronicleSequencePresentation(events: readonly PublicGameEvent[]
     const hasWithdrawal = !!withdrawal || claims.includes("withdrawalOpened") || claims.includes("withdrawalResolved");
     const hasInstall = claims.includes("drawInstall");
     const hasCompletion = claims.includes("completionDraw");
-    if (!hasGain && !hasWithdrawal && !hasReplacement && !hasInstall && !hasCompletion) continue;
+    const hasOtherSequence = hasGain || hasWithdrawal || hasReplacement || hasInstall || hasCompletion;
+    if (!hasOtherSequence && !hasRoll) continue;
+    const rollParts = (Array.isArray(p.chronicleParts) ? p.chronicleParts : [])
+      .map(readPublicChroniclePart).filter(part => part?.receipt.kind === "turnStartTagRoll");
+    const hasRollClaim = (origin: number, phase: string, effectId?: number) =>
+      rollParts.some(part => part?.originStateVersion === origin && part.receipt.kind === "turnStartTagRoll" &&
+        part.receipt.phase === phase && (phase !== "result" ||
+          part.receipt.phase === "result" && part.receipt.effectId === effectId));
+    if (roll.invalid) diagnose("invalid_receipt");
+    if (roll.opened && !hasRollClaim(roll.opened.originStateVersion, "opened")) diagnose("invalid_part");
+    if (roll.decision?.decision === "decline" && !hasRollClaim(roll.decision.originStateVersion, "declined"))
+      diagnose("invalid_part");
+    if (roll.decision?.decision === "use" && roll.decision.pending &&
+        !hasRollClaim(roll.decision.originStateVersion, "pending")) diagnose("invalid_part");
+    for (const [id, result] of roll.results)
+      if (!hasRollClaim(result.binding.originStateVersion, "result", id)) diagnose("invalid_part");
+    const { decision: rollDecisionConflict, effectIds: conflictingRollEffects } = turnStartTagRollConflictAt(event, rollConflicts);
+    const received = roll.received && turnStartTagRollReceivedPresentation(event, roll.received, projection, events, cards);
+    if (received?.contradictory && !rejectedGroups.some(group =>
+      group.key === `${roll.received!.originStateVersion}:${CHRONICLE_START_SLOTS.turnStartTagRoll}`)) diagnose("invalid_receipt");
     const invalidCompletionKeys: string[] = [];
     for (const raw of Array.isArray(p.chronicleParts) ? p.chronicleParts : []) {
       const part = readPublicChroniclePart(raw);
@@ -106,6 +132,19 @@ export function chronicleSequencePresentation(events: readonly PublicGameEvent[]
 
     projections.set(eventId, current => {
       const publicPayload = { ...current.publicPayload };
+      if (hidden?.has("turnStartTagRoll:opened")) {
+        delete publicPayload.turnStartTagRollOpened;
+        delete publicPayload.turnStartTagRollOpenedSourceDefinitionId;
+      }
+      // Validate against the original event, not the override after its
+      // corroborating decision has been hidden. Keep unbound actual flats.
+      if (p.turnStartTagRollReceived !== undefined && !received?.bound)
+        delete publicPayload.turnStartTagRollReceived;
+      if (hidden?.has("turnStartTagRoll:pending") || rollDecisionConflict)
+        delete publicPayload.turnStartTagRollDecision;
+      const rejectedRollEffectIds = conflictingRollEffects.size ? conflictingRollEffects : undefined;
+      const rollProjection = { ...(rejectedRollEffectIds && { rejectedRollEffectIds }), ...(received?.bound && { boundRollReceived: true }), ...(received?.settled && { settledRollReceived: true }) };
+      if (!hasOtherSequence) return { ...current, ...rollProjection, publicPayload };
       for (const key of invalidCompletionKeys) delete publicPayload[key];
       if (hasInstall && visibleInstall === undefined && !closedInstall) delete publicPayload.drawInstallStatus;
       if (visibleGain) publicPayload.creditGainReplacement = visibleGain;
@@ -125,7 +164,7 @@ export function chronicleSequencePresentation(events: readonly PublicGameEvent[]
           effect.sourceDefinitionId !== rejected.sourceDefinitionId);
       }
       return {
-        ...current, publicPayload,
+        ...current, ...rollProjection, publicPayload,
         ...(hidden && { settledReceipts: hidden }),
         // Keep individually checked receipts in place even if their links failed.
         receiptOrder: order.length === claims.length ? order : claims,

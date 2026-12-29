@@ -1635,6 +1635,55 @@ Rekonstruktion aus Brett, Karten-ID oder Gesamttagzahl. Neue Karten mit
 diesem Mechanikvertrag benötigen dieselbe öffentliche Quellen-/Restbindung
 und vorhandenen Übersetzungen, keine zusätzliche Darstellung.
 
+### Optionale Tagwürfe am Zugbeginn
+
+Die optionale Quelle bindet ihren tatsächlichen Angebotsursprung
+`createdAtStateVersion` vor der Unterbrechung im vorhandenen
+`ChronicleFlowCursor`; die zwei nativen Fortsetzungen behalten den
+rein präsentationsbezogenen Cursor. Nur dessen neues Feld wird in diesen
+beiden Varianten aus der mechanischen StateHash-Kanonisierung entfernt;
+auch wenn der native First-Damage-Reward dieselbe konkrete `corp_start_turn`-
+Fortsetzung als `tagReturn.continuation` unter `returnTo:tag_damage` und
+`callerKind:corp_start_turn` parkt, wird nur dieses neue Cursorfeld entfernt.
+Quelle, Root-Cursor, RNG, Serie, empfangene Tagmenge und alle übrigen
+Fortsetzungs- und Rewardfelder bleiben mechanisch gebunden. Ein alter bereits suspendierter Zustand ohne Herkunft wird nicht
+durch eine erfundene Herkunft ergänzt. Die mechanische Quellen-/Serienprüfung
+erfolgt vor der ersten Antwort und jedem Add-Tag-Verhinderungsschritt, noch
+vor Zufallsziehung, Choiceverbrauch oder Zahlung.
+
+`chronicleParts` verweist auf Angebot, Verzicht, offene Serie und tatsächlichen
+Abschluss; letzterer beansprucht die konkrete öffentliche Effekt-ID, nicht
+eine zweite Tagmenge. Keine private Wahl- oder Instanzkennung im Bezug.
+`projectChronicleSequences` prüft die ganze Gruppe vor ihrer Freigabe zur
+Verdichtung. Regulär abgeschnittene Herkunft, fehlender Pflichtbeleg im
+gelieferten Fenster, Lücke und Widerspruch bleiben unterscheidbar.
+Ein unabhängiger gültiger Endbeleg bleibt am Ausschnitt sichtbar. Bei
+widersprüchlichen Terminalansprüchen derselben Gruppe bleiben Frage und
+Zwischenschritt sichtbar. Der fachliche Würfeladapter interpretiert die
+allgemeinen verworfenen Gruppen und ihre geprüften Schritte, einschließlich
+Ergebnis gegen Verzicht. Kein positiver Tagbadge oder Tagton aus den
+widersprüchlichen Ansprüchen; der gemeinsame Sammler kennt keine Rollphasen.
+Agendaantworten, Auszahlung und Schutz bleiben eigenständig. Hat der Runner
+Tags bereits tatsächlich erhalten und hält eine unabhängige Schadens- oder
+First-Damage-Reward-Folge den nativen Caller offen, belegt
+`turnStartTagRollReceived` ausschließlich diesen tatsächlichen Empfang auf
+dem betreffenden öffentlichen Ereignis; kein zweiter Choice, Ablauf-Schritt,
+mechanischer Zustand oder Terminalbeleg. Der tatsächliche Empfang wird nicht
+als drohende Markierung formuliert. Für die spätere Präventionsantwort ohne
+ursprüngliche Corp-Entscheidung im selben Ereignis gilt der kartenspezifische
+Beleg nur bei sichtbar geprüfter, lückenlos gebundener offener Serie; ein
+isolierter späterer Empfang behält echte generische Tag- und Schadensfakten
+statt erfundener Quellenbindung. Nur ein genau gebundener einmaliger Empfang
+wird durch den terminalen Effekt ersetzt, auch beim echten Ausschnitt mit
+sichtbarer lückenloser Serie und Abschluss. Der positive Cue/Ton bestätigt
+beim terminalen Ereignis bereits erhaltene Tags, nicht einen neuen Empfang
+aus dem Schadensabschluss. Die tatsächliche unabhängige Schadensfolge bleibt
+sichtbar; kein rückwirkender Ton. Ungültige Belege können die tatsächliche
+generische Tagfolge nicht verdecken.
+Keine zweite Zufallsziehung, kein neuer Ablauftracker und keine neue
+Regel- oder Mengenautorität. Null Tags ergeben keinen positiven Cue/Ton.
+
+
 ### Quellenbindung bei Zugriffsschaden und Verhinderung
 
 Ein regelkonform veröffentlichter Zugriffseffekt bindet seine tatsächliche

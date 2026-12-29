@@ -10,16 +10,19 @@ export const cardSpec = {
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
+    flavorText: "“Choosing is free.”",
     rulesText:
       "*End the run unless Runner pays [1].\n\nGain [3] when you rez Misleading Access Menus.",
     localizations: {
       fr: {
         title: "Menus d’accès trompeurs",
+        flavorText: "« Le choix est gratuit. »",
         rulesText:
           "*Mettez fin au piratage, sauf si le Runner paie [1].\n\nGagnez [3] lorsque vous rezzez Menus d’accès trompeurs.",
       },
       de: {
         title: "Trügerische Zugriffsmenüs",
+        flavorText: "„Die Auswahl ist kostenlos.“",
         rulesText:
           "*Beende den Run, außer der Runner zahlt [1].\n\nBeim Rezzen von Misleading Access Menus erhältst du [3].",
       },

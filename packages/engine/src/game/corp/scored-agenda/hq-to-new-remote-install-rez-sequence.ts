@@ -117,6 +117,41 @@ function requireHqToNewRemoteInstallRezSequence(
   return sequence;
 }
 
+function hqInstallOptions(host: CorpInstallRezSequenceHandlerHost) {
+  const remote = emptyRemotePreview();
+  return host.state.corp.hq
+    .filter((cardId) => {
+      const definition = host.cards.definitionFor(cardId);
+      return definition.type === "ice"
+        ? canInstallCorpIceInServer(definition, remote)
+        : host.cards.canInstallCorpRootCardInServer(definition, remote);
+    })
+    .sort()
+    .map((cardId) => {
+      const definition = host.cards.definitionFor(cardId);
+      return hiddenCardChoiceOption({ cardId, label: definition.title });
+    });
+}
+
+function unusedInstallBudget(agendaId: CardInstanceId, amount: number) {
+  return corpSequenceContextPayload({
+    step: HQ_INSTALL_REZ_STEPS.returnUnusedCredits,
+    sourceAgendaId: agendaId,
+    selectedCount: 0,
+    installedCount: 0,
+    installedIceCount: 0,
+    installedRootCount: 0,
+    cardImplementationTemporaryCreditBudget: amount,
+    temporaryCreditsProvided: amount,
+    temporaryCreditsSpent: 0,
+    corpCreditsSpent: 0,
+    temporaryCreditsRemaining: amount,
+    temporaryCreditsReturned: amount,
+    hqToNewRemoteInstallRezRezChoiceOpened: false,
+    hqToNewRemoteInstallRezRezCandidateCount: 0,
+  });
+}
+
 export function startHqToNewRemoteInstallRezChoice(
   host: CorpInstallRezSequenceHandlerHost,
   agendaId: CardInstanceId,
@@ -134,31 +169,22 @@ export function startHqToNewRemoteInstallRezChoice(
   });
   if (host.state.pendingChoice)
     throw new Error("Es ist bereits eine Choice offen.");
-  const remote = emptyRemotePreview();
-  const options = host.state.corp.hq
-    .filter((cardId) => {
-      const definition = host.cards.definitionFor(cardId);
-      return definition.type === "ice"
-        ? canInstallCorpIceInServer(definition, remote)
-        : host.cards.canInstallCorpRootCardInServer(definition, remote);
-    })
-    .sort()
-    .map((cardId) => {
-      const definition = host.cards.definitionFor(cardId);
-      return hiddenCardChoiceOption({ cardId, label: definition.title });
-    });
+  const lock = host.servers.newDataFortLockSource();
+  const options = lock === undefined ? hqInstallOptions(host) : [];
   if (options.length === 0) {
     return applySequenceResolution(host.legalAction, {
-      result: { handled: true },
+      result: {
+        handled: true,
+        temporaryCreditsGranted: sequence.temporaryCredits.amount,
+        temporaryCreditsReturned: sequence.temporaryCredits.amount,
+      },
       payloadPatch: {
         ...primitivePayload,
-        ...corpSequenceContextPayload({
-          step: HQ_INSTALL_REZ_STEPS.selectHqCards,
-          abilityId: "hq_to_new_remote_install_rez",
-          sourceAgendaId: agendaId,
-          hqToNewRemoteInstallRezChoiceOpened: false,
-          hqToNewRemoteInstallRezCandidateCount: 0,
-        }),
+        ...unusedInstallBudget(agendaId, sequence.temporaryCredits.amount),
+        abilityId: "hq_to_new_remote_install_rez",
+        hqToNewRemoteInstallRezChoiceOpened: false,
+        hqToNewRemoteInstallRezCandidateCount: 0,
+        ...(lock === undefined ? {} : { newDataFortLockSourceDefinitionId: lock }),
       },
     });
   }
@@ -250,36 +276,13 @@ export function resolveHqToNewRemoteInstallRezChoice(
   const selectedSet = new Set(selectedIds);
   if (selectedSet.size !== selectedIds.length)
     throw new Error("Eine HQ-Karte wurde doppelt gewaehlt.");
-  const selectedCards = prevalidateHqToNewRemoteInstallSelection(
-    host,
-    selectedIds,
-  );
   const temporaryCreditAmount = sequence.temporaryCredits.amount;
-  host.callbacks.preflightMandatoryHqInstallRez(
-    selectedCards.map((card) => card.cardId),
-    temporaryCreditAmount,
-  );
-  if (selectedCards.length === 0) {
+  if (selectedIds.length === 0) {
     delete host.state.pendingChoice;
     const resolvedPayload = applySequencePayloadPatch(host.legalAction, {
       ...primitivePayload,
       ...hiddenZoneChoicePayload("hq_to_new_remote_install_sequence"),
-      ...corpSequenceContextPayload({
-        step: HQ_INSTALL_REZ_STEPS.returnUnusedCredits,
-        sourceAgendaId: agendaId,
-        selectedCount: 0,
-        installedCount: 0,
-        installedIceCount: 0,
-        installedRootCount: 0,
-        cardImplementationTemporaryCreditBudget: temporaryCreditAmount,
-        temporaryCreditsProvided: temporaryCreditAmount,
-        temporaryCreditsSpent: 0,
-        corpCreditsSpent: 0,
-        temporaryCreditsRemaining: temporaryCreditAmount,
-        temporaryCreditsReturned: temporaryCreditAmount,
-        hqToNewRemoteInstallRezRezChoiceOpened: false,
-        hqToNewRemoteInstallRezRezCandidateCount: 0,
-      }),
+      ...unusedInstallBudget(agendaId, temporaryCreditAmount),
     });
     return {
       handled: true,
@@ -293,6 +296,16 @@ export function resolveHqToNewRemoteInstallRezChoice(
     };
   }
 
+  if (host.servers.newDataFortLockSource() !== undefined)
+    throw Error("hq_install_new_data_fort_locked");
+  const selectedCards = prevalidateHqToNewRemoteInstallSelection(
+    host,
+    selectedIds,
+  );
+  host.callbacks.preflightMandatoryHqInstallRez(
+    selectedIds,
+    temporaryCreditAmount,
+  );
   const server = host.servers.createRemote();
   host.state.hqInstallRezSequence = {
     sourceAgendaId: agendaId,
@@ -763,6 +776,9 @@ export function resolveHqToNewRemoteInstallRezRezChoice(
     sequenceState.temporaryCreditsRemaining = payment.temporaryCreditsRemaining;
     corpCreditsSpent += payment.corpCreditsSpent;
     rezzedCardIds.push(expectedCardId);
+    applySequencePayloadPatch(host.legalAction, {
+      rezzedCardDefinitionId: host.cards.definitionFor(expectedCardId).id,
+    });
   } else {
     delete host.state.pendingChoice;
   }

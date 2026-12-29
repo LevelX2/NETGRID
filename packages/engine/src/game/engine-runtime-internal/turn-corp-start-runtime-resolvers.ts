@@ -1,3 +1,5 @@
+import { createChronicleFlowCursor, reportChronicleFlowCursor } from "../../mechanics/chronicle-flow-cursor";
+import { CHRONICLE_START_SLOTS } from "@netgrid/shared";
 import {
   hasCorpStartOverloadAdvance,
   openCorpStartOverloadAdvance,
@@ -731,8 +733,12 @@ export function createTurnCorpStartRuntimeResolvers(
             );
           if (state.pendingChoice || state.pendingAddTagContinuation)
             throw new Error("Es ist bereits eine Corp-Start-Choice offen.");
+          const turnStartTagRollChronicle = reportChronicleFlowCursor(
+            state, createChronicleFlowCursor(state, CHRONICLE_START_SLOTS.turnStartTagRoll),
+          );
           state.pendingAddTagContinuation = {
             kind: "corp_start_turn_satellite_choice",
+            turnStartTagRollChronicle,
             sourceCardId: cardId,
             sourceDefinitionId: definitionId,
             nextRootCardIndex: rootCardIndex + 1,
@@ -747,7 +753,7 @@ export function createTurnCorpStartRuntimeResolvers(
             continuation: {
               family: "corp_start_turn_tag_roll",
               originActionId: legalAction.actionId,
-              createdAtStateVersion: state.stateVersion + 1,
+              createdAtStateVersion: turnStartTagRollChronicle.originStateVersion,
               sourceCardInstanceId: cardId,
               sourceCardDefinitionId: definitionId,
               runAttempts: runCount,
