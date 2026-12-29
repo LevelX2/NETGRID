@@ -335,7 +335,8 @@ export function shouldSuppressChronicleEventItem(
     return true;
   if (
     actionType === "decline_trash" &&
-    typeof payload.agendaVoluntaryDeclineSourceDefinitionId === "number"
+    (typeof payload.agendaVoluntaryDeclineSourceDefinitionId === "number" ||
+      payload.delayedAgendaAccessScoreScheduled === true)
   )
     return false;
   if (actionType === "decline_rez" || actionType === "decline_trash")

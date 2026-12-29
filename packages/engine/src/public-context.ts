@@ -1047,7 +1047,11 @@ export function publicContextForAction(
   if (state.winner && state.gameEndReason)
     context.gameEndReason = state.gameEndReason;
   if (state.run?.phase) context.runPhase = state.run.phase;
-  if (legalAction.type === "steal_agenda") {
+  if (
+    legalAction.type === "steal_agenda" ||
+    (legalAction.type === "decline_trash" &&
+      legalAction.payload?.delayedAgendaAccessScoreScheduled === true)
+  ) {
     const agendaAccessReplacement =
       legalAction.payload?.agendaAccessReplacement;
     if (typeof agendaAccessReplacement === "string")

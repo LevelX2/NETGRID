@@ -639,6 +639,26 @@ export function automaticStoredInstallationDetail(
     return delayedInstallCounterDetail(facts);
 }
 
+export function resourceTrashDetail(facts: EventDetailContext): ChronicleDetail | undefined {
+  const { action, b, n, say, titles } = facts;
+  if (
+    action === "play_operation" &&
+    b("runnerInstalledMultiTrashChoiceOpened") &&
+    n("eligibleResourceCount") !== undefined
+  ) {
+    const limit = n("runnerInstalledMultiTrashMaximumTargets");
+    if (limit === undefined || limit < 1) throw Error("chronicle_resource_trash_limit_invalid");
+    return say("resourceTrashOpened", { limit }, undefined, "danger");
+  }
+  const count = n("trashedResourceCount");
+  if (count === undefined) return;
+  const cards = titles("trashedResourceDefinitionIds");
+  if (cards.length !== count) throw Error("chronicle_resource_trash_result_unbound");
+  if (count === 0)
+    return say(action === "play_operation" ? "resourceTrashNoTarget" : "resourceTrashDeclined");
+  return say("resourceTrashResolved", { count, cards: cards.join(", ") }, undefined, "danger");
+}
+
 export function publicZoneTransitionDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {

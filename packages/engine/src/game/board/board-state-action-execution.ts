@@ -1,7 +1,7 @@
 import { spendCardCounter } from "../state/turn-flags-counters";
 import { retireScoredAgendaHostedOperations } from "../state/zone-mutation";
 import { basicTagActionCosts } from "../turn/basic-tag-action-costs";
-import { isRunnerTerritory } from "../turn/runner-territory";
+import { runnerCorpTrashProhibition } from "../install/runner-corp-trash-prohibition";
 import {
   basicAdvanceQuote,
   requireCorpDevelopment,
@@ -190,8 +190,8 @@ function trashResource(
     !host.state.runner.rig.resources.includes(resolvedCardId)
   )
     throw new Error("Diese Resource ist nicht installiert.");
-  if (isRunnerTerritory(host.state, resolvedCardId))
-    throw Error("corp_trash_runner_territory_forbidden");
+  if (runnerCorpTrashProhibition(host.state, resolvedCardId, "corp"))
+    throw Error("corp_trash_runner_resource_forbidden");
   const definition = definitionFor(host.state, resolvedCardId);
   if (definition.type !== "resource")
     throw new Error("Nur installierte Resources koennen getrasht werden.");

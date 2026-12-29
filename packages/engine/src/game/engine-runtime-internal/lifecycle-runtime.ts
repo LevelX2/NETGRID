@@ -32,7 +32,6 @@ import {
   runnerCorpTrashProhibition,
 } from "../install/runner-corp-trash-prohibition";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
-import { isRunnerTerritory } from "../turn/runner-territory";
 import {
   queueDamageControlIceTrash,
   queueDamageControlPublicity,
@@ -100,7 +99,6 @@ export function createLifecycleRuntime(
     trashController?: Side | "system",
   ): void {
     const actor = trashController ?? legalAction?.side ?? state.activeSide;
-    if (actor === "corp" && isRunnerTerritory(state, cardId)) return;
     const shield = runnerCorpTrashProhibition(state, cardId, actor);
     if (shield) {
       recordRunnerCorpTrashProhibition(state, legalAction, shield, cardId);

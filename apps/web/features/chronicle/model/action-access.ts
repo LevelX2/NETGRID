@@ -123,15 +123,14 @@ export function describeStealAgenda(facts: EventFacts, item: EventDraft): void {
     const delayedSourceDefinitionId = cardDefinitionIdValue(
       payload.delayedAgendaAccessSourceDefinitionId,
     );
-    const delayedSourceTitle =
-      titleForDefinitionId(delayedSourceDefinitionId) ??
-      "Bizarre Encryption Scheme";
+    const delayedSourceTitle = titleForDefinitionId(delayedSourceDefinitionId);
+    if (!delayedSourceTitle) throw Error("chronicle_delayed_agenda_source_unbound");
     item.title = phrase(
       subject,
       `${item.cardTitle ?? "die Agenda"}${accessServerSourceSuffix(serverLabel, stringValue(payload.accessOrigin))} wegen ${delayedSourceTitle} noch nicht gestohlen`,
     );
     item.description =
-      "Die Agenda bleibt im Fort; ihre Wertung ist bis zum Beginn des nächsten Runner-Zugs verzögert.";
+      "Die Agenda wird zu Beginn des nächsten Runnerzugs gewertet, wenn sie bis dahin im Fort bleibt.";
     item.chips.push(
       "Agenda",
       "Verzögert",
