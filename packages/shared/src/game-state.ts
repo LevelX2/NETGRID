@@ -1015,8 +1015,6 @@ export type GameState = {
     }>;
     runLockActionsPending?: number;
     runnerRunLockCreditCost?: number;
-    valuPakProgramInstallActionsRemaining?: number;
-    valuPakTemporaryProgramInstallCredits?: number;
     delayedInstallStartTurnResolvedSourceIds?: CardInstanceId[];
     runnerStartOfTurnResolvedSourceIds?: CardInstanceId[];
     temporaryNamedIceDerez?: {
@@ -1071,7 +1069,6 @@ export type GameState = {
     scoredBlackOpsAgendaThisTurn: boolean;
     scoredBlackOpsAgendaLastTurn: boolean;
     restrictedActionGrants?: RestrictedActionGrantBucket;
-    edgerunnerTempsInstallActionsRemaining?: number;
     counterPreventionUsedSourceIdsThisTurn?: CardInstanceId[];
     corpMandatoryBaseDrawSkipped?: true;
     scoredAgendaStartDrawChoiceResolvedSourceIds?: CardInstanceId[];

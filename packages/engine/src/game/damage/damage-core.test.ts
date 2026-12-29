@@ -1104,8 +1104,6 @@ function testHost(): DamageCoreHost {
           forgoNextActionsPending: 0,
           runLockActionsPending: 0,
           runnerRunLockCreditCost: 0,
-          valuPakProgramInstallActionsRemaining: 0,
-          valuPakTemporaryProgramInstallCredits: 0,
           delayedInstallStartTurnResolvedSourceIds: [],
           successfulRunExtraRunPending: false,
           successfulRunExtraRunUsedThisTurn: false,

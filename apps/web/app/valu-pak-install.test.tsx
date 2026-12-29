@@ -109,16 +109,19 @@ describe("Valu-Pak program hosting", () => {
     expect(plain.runner.clicks).toBe(state.runner.clicks - 1);
     expect(plain.cardInstances[clown]?.hostedOn).toBeUndefined();
     expect(plain.runner.memoryUsed).toBeGreaterThan(after.runner.memoryUsed);
-    expect(plain.runnerTurnFlags?.valuPakProgramInstallActionsRemaining).toBe(
-      2,
-    );
     expect(
-      stopped.runnerTurnFlags?.valuPakProgramInstallActionsRemaining ?? 0,
+      plain.runnerTurnFlags?.restrictedActionGrants?.valu_pak_program_install
+        ?.remainingActions,
+    ).toBe(2);
+    expect(
+      stopped.runnerTurnFlags?.restrictedActionGrants?.valu_pak_program_install
+        ?.remainingActions ?? 0,
     ).toBe(0);
     expect(stopped.runner.grip).toContain(clown);
-    expect(after.runnerTurnFlags?.valuPakProgramInstallActionsRemaining).toBe(
-      2,
-    );
+    expect(
+      after.runnerTurnFlags?.restrictedActionGrants?.valu_pak_program_install
+        ?.remainingActions,
+    ).toBe(2);
     const replay = replayEvents(
       initial,
       after.eventLog.slice(initial.eventLog.length),

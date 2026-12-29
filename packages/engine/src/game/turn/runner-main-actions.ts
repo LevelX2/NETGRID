@@ -35,7 +35,8 @@ import { runnerHeapTopPlayBinding } from "../play/runner-heap-top-play";
 import { lastCorpTurnScoring } from "../../mechanics/recent-corp-agenda-score";
 import {
   RESTRICTED_ACTION_GRANT_KEYS,
-  restrictedActionGrant,
+  currentRestrictedActionGrant,
+  restrictedGrantAllowsInstall,
 } from "../state/restricted-action-grants";
 import { visibleRezzedIceKeywordChoices } from "../run/visible-rezzed-ice-keyword-choice";
 import {
@@ -688,40 +689,36 @@ export function buildRunnerMainActions(
     return actions;
   }
   if (valuPakRestrictedActionsRemaining > 0) {
-    const programBundle = restrictedActionGrant(
-      state.runnerTurnFlags,
+    const programBundle = currentRestrictedActionGrant(
+      state,
+      "runner",
       RESTRICTED_ACTION_GRANT_KEYS.valuPakProgramInstall,
     );
-    const normalInstallSource =
-      programBundle?.costProfile === "normal_click"
-        ? programBundle.sourceDefinitionId
-        : undefined;
-    if (normalInstallSource !== undefined)
-      for (let i = actions.length - 1; i >= 0; i--)
-        if (actions[i]!.costs.some((c) => (c.clicks ?? 0) > 0))
-          actions.splice(i, 1);
+    if (!programBundle) throw Error("restricted_action_grant_not_active");
+    // Consecutive installations reserve the whole main-action window, even
+    // when the profile has temporary credits or ordinary clicks remain.
+    for (let i = actions.length - 1; i >= 0; i--)
+      if (actions[i]!.costs.some((c) => (c.clicks ?? 0) > 0))
+        actions.splice(i, 1);
     for (const id of runnerInstallableProgramIdsForValuPak(state)) {
       const offers = buildRunnerGripProgramInstallActions(host, id, {
         spendAction: true,
-        availableProgramCredits: availableProgramCredits(),
+        availableProgramCredits:
+          availableProgramCredits() +
+          (programBundle.temporaryCredits?.amount ?? 0),
         availableCostPenaltyCredits: 0,
       });
       for (const offer of offers)
-        actions.push(
-          buildRunnerValuPakInstallAction(
+        if (
+          restrictedGrantAllowsInstall(
+            programBundle,
             offer,
-            valuPakRestrictedActionsRemaining,
-            normalInstallSource,
-          ),
-        );
+            definitionFor(state, id).type,
+          )
+        )
+          actions.push(buildRunnerValuPakInstallAction(offer, programBundle));
     }
-    actions.push(
-      buildRunnerValuPakSequenceEndAction(
-        state,
-        valuPakRestrictedActionsRemaining,
-        normalInstallSource,
-      ),
-    );
+    actions.push(buildRunnerValuPakSequenceEndAction(state, programBundle));
     return actions;
   }
   if (hasClicks) {

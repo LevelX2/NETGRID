@@ -78,12 +78,13 @@ function host(
     unrezzed?: CardInstanceId[];
     rezzedBlack?: CardInstanceId[];
     installablePrograms?: CardInstanceId[];
+    grantSourceDefinitionId?: CardDefinitionId;
     calls?: string[];
   } = {},
 ): InstallRezRuntimeDepsHost {
   return {
     cards: {
-      definitionFor: () => definition(),
+      definitionFor: () => definition(input.grantSourceDefinitionId),
     },
     install: {
       corpArchivesRootInstallOptions: () => {
@@ -203,7 +204,7 @@ describe("install/rez card implementation runtime deps", () => {
   });
 
   it("preserves the Valu-Pak install action bundle mutation and payload", () => {
-    const deps = createInstallRezCardImplementationRuntimeDeps(host());
+    const deps = createInstallRezCardImplementationRuntimeDeps(host({grantSourceDefinitionId:329}));
     const gameState = state();
     const legalAction = action();
 
@@ -216,14 +217,13 @@ describe("install/rez card implementation runtime deps", () => {
 
     expect(gameState.runner.clicks).toBe(6);
     expect(gameState.runnerTurnFlags).toMatchObject({
-      valuPakProgramInstallActionsRemaining: 5,
-      valuPakTemporaryProgramInstallCredits: 1,
       restrictedActionGrants: {
         valu_pak_program_install: {
           side: "runner",
           sourceCardInstanceId: sourceCardId,
-          sourceDefinitionId,
+          sourceDefinitionId: 329,
           actionType: "install_card",
+          allowedCardType: "program", binding:"consecutive", grantedActions:5,
           remainingActions: 5,
           costProfile: "temporary_credit_bundle",
           temporaryCredits: {

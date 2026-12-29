@@ -4,8 +4,10 @@ import type {
   CardInstanceId,
   GameState,
   LegalAction,
+  RestrictedActionGrantState,
 } from "@netgrid/shared";
 import { buildLegalAction } from "./action-builders";
+import { restrictedInstallPayload } from "../state/restricted-action-grants";
 
 export type RunnerDelayedInstallSetAsideActionInput = {
   sourceCardId: CardInstanceId;
@@ -28,10 +30,13 @@ export type RunnerDelayedInstallRemoveCounterActionInput = {
 
 export function buildRunnerValuPakInstallAction(
   install: LegalAction,
-  remainingActions: number,
-  sourceDefinitionId?: number,
+  grant: RestrictedActionGrantState,
 ): LegalAction {
-  if (!Number.isInteger(remainingActions) || remainingActions <= 0)
+  if (
+    grant.remainingActions <= 0 ||
+    grant.allowedCardType !== "program" ||
+    grant.binding !== "consecutive"
+  )
     throw new Error(
       "Valu-Pak Software Bundle requires positive restricted actions.",
     );
@@ -45,28 +50,20 @@ export function buildRunnerValuPakInstallAction(
       actionCapacityAllowedCardType: "program",
       actionCapacityReliability: "guaranteed",
       actionCapacityExpiresAt: "side_turn_end",
-      restrictedActionGrantActionType: "install_card",
-      ...(sourceDefinitionId !== undefined
-        ? {
-            runnerConsecutiveProgramInstallGrantSourceDefinitionId:
-              sourceDefinitionId,
-          }
-        : {}),
-      restrictedActionGrantCostProfile:
-        sourceDefinitionId === undefined
-          ? "temporary_credit_bundle"
-          : "normal_click",
-      restrictedActionGrantRemainingActions: remainingActions,
+      ...restrictedInstallPayload(grant),
     },
   };
 }
 
 export function buildRunnerValuPakSequenceEndAction(
   state: GameState,
-  remainingActions: number,
-  sourceDefinitionId?: number,
+  grant: RestrictedActionGrantState,
 ): LegalAction {
-  if (!Number.isInteger(remainingActions) || remainingActions <= 0) {
+  if (
+    grant.remainingActions <= 0 ||
+    grant.allowedCardType !== "program" ||
+    grant.binding !== "consecutive"
+  ) {
     throw new Error(
       "Valu-Pak Software Bundle cannot end an inactive restricted sequence.",
     );
@@ -75,7 +72,7 @@ export function buildRunnerValuPakSequenceEndAction(
     state,
     "runner",
     "stop_restricted_action_sequence",
-    sourceDefinitionId === undefined
+    grant.costProfile === "temporary_credit_bundle"
       ? "Valu-Pak-Installationssequenz beenden"
       : "Programm-Installationssequenz beenden",
     "game_rule",
@@ -87,18 +84,7 @@ export function buildRunnerValuPakSequenceEndAction(
       actionCapacityAllowedCardType: "program",
       actionCapacityReliability: "guaranteed",
       actionCapacityExpiresAt: "side_turn_end",
-      restrictedActionGrantActionType: "install_card",
-      ...(sourceDefinitionId !== undefined
-        ? {
-            runnerConsecutiveProgramInstallGrantSourceDefinitionId:
-              sourceDefinitionId,
-          }
-        : {}),
-      restrictedActionGrantCostProfile:
-        sourceDefinitionId === undefined
-          ? "temporary_credit_bundle"
-          : "normal_click",
-      restrictedActionGrantRemainingActions: remainingActions,
+      ...restrictedInstallPayload(grant),
     },
   );
 }

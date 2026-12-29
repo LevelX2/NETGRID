@@ -55,8 +55,9 @@ import type { CounterUtilityTriggerExecutionResult } from "./counter-utility-tri
 import type { HiddenZoneTriggerExecutionResult } from "./hidden-zone-trigger-execution";
 import {
   RESTRICTED_ACTION_GRANT_KEYS,
-  restrictedActionGrantRemaining,
-  clearRestrictedActionGrant,
+  currentRestrictedActionGrant,
+  restrictedInstallMatches,
+  relinquishRestrictedActionGrant,
 } from "../state/restricted-action-grants";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 
@@ -338,21 +339,15 @@ export function handleTriggerAbilityExecution(
       throw new Error(
         "Edgerunner-Installationsaktionen können nur im Corp-Aktionsfenster übersprungen werden.",
       );
-    const flags = state.corpTurnFlags;
-    const remaining = restrictedActionGrantRemaining(
-      flags,
-      RESTRICTED_ACTION_GRANT_KEYS.edgerunnerTempsInstall,
-    );
-    if (remaining <= 0)
-      throw new Error("Es sind keine Edgerunner-Installationsaktionen offen.");
-    state.corp.clicks = Math.max(0, state.corp.clicks - remaining);
-    if (flags) {
-      clearRestrictedActionGrant(
-        flags,
-        RESTRICTED_ACTION_GRANT_KEYS.edgerunnerTempsInstall,
-      );
-      flags.edgerunnerTempsInstallActionsRemaining = 0;
-    }
+    const key = RESTRICTED_ACTION_GRANT_KEYS.edgerunnerTempsInstall;
+    const grant = currentRestrictedActionGrant(state, "corp", key);
+    if (!grant || !restrictedInstallMatches(grant, legalAction.payload))
+      throw Error("restricted_action_grant_stop_offer_changed");
+    const remaining = relinquishRestrictedActionGrant(
+      state,
+      "corp",
+      key,
+    ).remainingActions;
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       edgerunnerTempsInstallActionsSkipped: remaining,

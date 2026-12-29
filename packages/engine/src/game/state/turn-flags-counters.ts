@@ -112,8 +112,6 @@ export function ensureRunnerTurnFlags(
     forgoNextActionsPending: 0,
     runLockActionsPending: 0,
     runnerRunLockCreditCost: 0,
-    valuPakProgramInstallActionsRemaining: 0,
-    valuPakTemporaryProgramInstallCredits: 0,
     delayedInstallStartTurnResolvedSourceIds: [],
     successfulRunExtraRunPending: false,
     successfulRunExtraRunUsedThisTurn: false,
@@ -145,8 +143,6 @@ export function ensureRunnerTurnFlags(
   flags.forgoNextActionsPending ??= 0;
   flags.runLockActionsPending ??= 0;
   flags.runnerRunLockCreditCost ??= 0;
-  flags.valuPakProgramInstallActionsRemaining ??= 0;
-  flags.valuPakTemporaryProgramInstallCredits ??= 0;
   flags.delayedInstallStartTurnResolvedSourceIds ??= [];
   flags.successfulRunExtraRunPending ??= false;
   flags.successfulRunExtraRunUsedThisTurn ??= false;
@@ -207,7 +203,6 @@ export function ensureCorpTurnFlags(
   });
   flags.scoredBlackOpsAgendaThisTurn ??= false;
   flags.scoredBlackOpsAgendaLastTurn ??= false;
-  flags.edgerunnerTempsInstallActionsRemaining ??= 0;
   flags.counterPreventionUsedSourceIdsThisTurn ??= [];
   flags.scoredAgendaStartDrawChoiceResolvedSourceIds ??= [];
   flags.scoredAgendaStartDrawChoiceSelectedSourceIds ??= [];

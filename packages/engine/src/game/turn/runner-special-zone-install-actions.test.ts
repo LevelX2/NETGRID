@@ -4,6 +4,7 @@ import type {
   CardDefinition,
   CardDefinitionId,
   CardInstanceId,
+  RestrictedActionGrantState,
 } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 import { createGame } from "../create-game";
@@ -47,10 +48,29 @@ describe("runner special zone install action builders", () => {
       cardId,
       runnerCardDefinition(cardId, "program", "Valu-Pak Program", 1),
     );
-    const beforeGrant = structuredClone(offer);
-    const install = buildRunnerValuPakInstallAction(offer, 5);
-    expect(offer).toEqual(beforeGrant);
-    const endSequence = buildRunnerValuPakSequenceEndAction(state, 5);
+    const grant: RestrictedActionGrantState = {
+      side: "runner",
+      sourceCardInstanceId: "valu_pak_source" as CardInstanceId,
+      sourceDefinitionId: 329,
+      actionType: "install_card",
+      allowedCardType: "program",
+      binding: "consecutive",
+      grantedActions: 5,
+      remainingActions: 5,
+      costProfile: "temporary_credit_bundle",
+      temporaryCredits: { amount: 1, usableFor: "runner_program_install" },
+      cleanupTiming: "side_turn_end",
+    };
+    const inputs = structuredClone({ offer, grant });
+    const install = buildRunnerValuPakInstallAction(offer, grant);
+    const endSequence = buildRunnerValuPakSequenceEndAction(state, grant);
+    expect({ offer, grant }).toEqual(inputs);
+    for (const action of [install, endSequence]) {
+      expect(action.payload).toMatchObject({
+        restrictedActionGrantSourceInstanceId: grant.sourceCardInstanceId,
+        restrictedActionGrantSourceDefinitionId: grant.sourceDefinitionId,
+      });
+    }
 
     expect(install).toMatchObject({
       actionId: "rc.valu_pak_program.valu_pak_program",

@@ -9,6 +9,7 @@ import type { CardImplementationRuntimeDependencies } from "../../ability-engine
 import {
   RESTRICTED_ACTION_GRANT_KEYS,
   setRestrictedActionGrant,
+  programInstallGrantCostProfile,
 } from "../state/restricted-action-grants";
 
 export type InstallRezRuntimeDepsKey =
@@ -202,9 +203,13 @@ function startRunnerProgramInstallActionBundle(
   actionCount: 3 | 5,
   temporaryCredit: 0 | 1,
 ): CardEffectHiddenInfoResult {
-  const freeReserve = actionCount === 5 && temporaryCredit === 1;
-  if (!freeReserve && !(actionCount === 3 && temporaryCredit === 0))
+  const costProfile = programInstallGrantCostProfile(
+    actionCount,
+    temporaryCredit,
+  );
+  if (!costProfile)
     throw new Error("Consecutive program-install action profile is invalid.");
+  const freeReserve = costProfile === "temporary_credit_bundle";
   const installablePrograms =
     host.install.runnerInstallableProgramIdsForValuPak(state);
   if (freeReserve && installablePrograms.length === 0)
@@ -226,8 +231,11 @@ function startRunnerProgramInstallActionBundle(
       sourceCardInstanceId: sourceCardId,
       sourceDefinitionId,
       actionType: "install_card",
+      allowedCardType: "program",
+      binding: "consecutive",
+      grantedActions: actionCount,
       remainingActions: actionCount,
-      costProfile: freeReserve ? "temporary_credit_bundle" : "normal_click",
+      costProfile,
       ...(freeReserve
         ? {
             temporaryCredits: {
@@ -240,8 +248,6 @@ function startRunnerProgramInstallActionBundle(
       cleanupTiming: "side_turn_end",
     },
   );
-  flags.valuPakProgramInstallActionsRemaining = actionCount;
-  flags.valuPakTemporaryProgramInstallCredits = temporaryCredit;
   state.runner.clicks += actionCount;
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
@@ -254,8 +260,7 @@ function startRunnerProgramInstallActionBundle(
       : {}),
     gainedActions: actionCount,
     temporaryProgramInstallCredits: temporaryCredit,
-    valuPakProgramInstallActionsRemaining:
-      flags.valuPakProgramInstallActionsRemaining,
+    valuPakProgramInstallActionsRemaining: actionCount,
     runnerClicksAfter: state.runner.clicks,
   };
   return { publicPayload: legalAction.payload ?? {} };
