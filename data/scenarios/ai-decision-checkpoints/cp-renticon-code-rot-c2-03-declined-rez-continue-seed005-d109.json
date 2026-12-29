@@ -139,7 +139,7 @@
   },
   "engine": {
     "stateVersion": 109,
-    "stateHash": "fnv1a:887c6b18",
+    "stateHash": "fnv1a:64840ba8",
     "testOnlyGameState": {
       "matchId": "ai-sim_ai-renticon-code-rot-20260718-005_local_runner_rent_i_con_shellspiel_2026_07_17_local_corp_code_rot_bitte_eintreten_2026_07_16",
       "baseline": {
@@ -9846,8 +9846,6 @@
         "forgoNextActionsPending": 0,
         "runLockActionsPending": 0,
         "runnerRunLockCreditCost": 0,
-        "valuPakProgramInstallActionsRemaining": 0,
-        "valuPakTemporaryProgramInstallCredits": 0,
         "delayedInstallStartTurnResolvedSourceIds": [],
         "successfulRunExtraRunPending": false,
         "successfulRunExtraRunUsedThisTurn": false,
@@ -9862,7 +9860,6 @@
         "scoredBlackOpsAgendaThisTurn": false,
         "scoredBlackOpsAgendaLastTurn": false,
         "counterPreventionUsedSourceIdsThisTurn": [],
-        "edgerunnerTempsInstallActionsRemaining": 0,
         "scoredAgendaStartDrawChoiceResolvedSourceIds": [],
         "pdcaUsedSourceIdsThisTurn": [],
         "installedIceThisTurn": false,

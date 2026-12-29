@@ -4,13 +4,15 @@ import { franchisePosition } from "../../../tests/cards/employee-owned-franchise
 import { corpBoard } from "../../../tests/maintenance-window/extension-fixture";
 import { fixture as blueprint } from "../../../tests/maintenance-window/made-to-measure-blueprint/fixture";
 import { fixture as supplies } from "../../../tests/maintenance-window/neutral-operations/fixture";
+import { fixture as emergencyMandate, offer as mandateOffer, apply as mandateApply, choice as mandateChoice } from "../../../tests/maintenance-window/emergency-mandate/fixture";
 import { scoredIceReserveFixture, scoreReserve, nextReserveTurn } from "../../../packages/engine/src/test-fixtures/scored-ice-reserve-fixture";
 import { markerAccess } from "../../../tests/fixtures/access-payment";
 import { actionCueWindow, cueOwnsAction, deriveEventPresentation, deriveOpponentActionCues } from "./action-cues";
 import { confirmedEventSounds, resourceEffectSounds } from "../features/actions/local-action-sounds";
+import { chronicleDeliveries } from "../features/chronicle/model/chronicle-deliveries";
 import { applyAction, createGameAfterSetup, getLegalActions, getPlayerView, hashState, replayEvents } from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
-import { DEMO_DECKS } from "@netgrid/shared";
+import { DEMO_DECKS, projectChronicleSequences } from "@netgrid/shared";
 import {
   MECHANIC_SMOKE_DECKS, MECHANIC_SMOKE_GAMES, putCorpIceCopyOnServer,
   ONR_V1_RUNNER_DECK, ONR_V1_9_20_GLOBAL_MODIFIER_CORP_DECK, moveRunnerCardToGrip,
@@ -742,12 +744,557 @@ it.each([411, 1104])("preserves the scored agenda source %i before a tag roll of
     const question = id === 411 ? view.translate("details.extraDrawOpened", { source, amount: 1 })
       : view.translate("details.baseDrawSkipOpened", { source, count: 6 });
     for (const result of [accepted!, skipped!]) {
-      expect(result.publicPayload).toMatchObject({ sourceDefinitionId: id, turnStartTagRollOpenedSourceDefinitionId: 25 });
-      const panel = view.render([open!, result], "full");
-      expect(panel).not.toContain(question);
-      expect(panel).toContain(source);
+      expect(result.publicPayload).toMatchObject({
+        sourceDefinitionId: id, turnStartTagRollOpenedSourceDefinitionId: 25,
+        turnStartTagRollOpened: {
+          sourceDefinitionId: 25, turnSerial: yes.turnSerial,
+          originStateVersion: yes.stateVersion,
+          sourceOrdinal: yes.pendingAddTagContinuation?.kind === "corp_start_turn_satellite_choice"
+            ? yes.pendingAddTagContinuation.nextRootCardIndex : undefined,
+          runAttempts: 4, dieFaces: 6, tagOn: 1,
+        },
+      });
+      const roll = view.translate("details.turnStartTagRollOpened", { source: testCardTitle(25, locale), count: 4, faces: 6, tagOn: 1 });
+      for (const mode of ["simple", "medium", "full"] as const) {
+        const panel = view.render([open!, result], mode);
+        expect(panel).not.toContain(question);
+        expect(panel).toContain(source);
+        expect(panel.split(roll)).toHaveLength(2);
+      }
+      expect(publicChronicleCardDefinitionIds(result)).toEqual(expect.arrayContaining([id, 25]));
       if (id === 411) expect(view.show(result).cardDefinitionId).toBe(id);
     }
+  });
+});
+
+function nativeTurnStartRoll(
+  protection: number[], grants: number, positive: boolean,
+) {
+  // A real native run and Reporter payout; vary only fixture physical copy IDs
+  // to obtain a controlled actual hit/miss, never precompute or alter a draw.
+  const base = endWithReporters(1, false, protection, grants).ended;
+  expect(base.runnerTurnFlags?.runAttemptsThisTurn).toBe(1);
+  for (let i = 0; i < 32; i++) {
+    const start = structuredClone(base);
+    if (protection.includes(1054)) start.corp.credits = 2;
+    const firstId = addRezzedCorpRootForTest(start, 25, "r1", `roll-first-${i}`);
+    const secondId = addRezzedCorpRootForTest(start, 25, "r2", `roll-second-${i}`);
+    const opened = apply(start, "runner", a => a.type === "end_turn");
+    const used = applyChoice(opened, "corp", "use");
+    const decision = used.eventLog.at(-1)!.publicPayload.turnStartTagRollDecision!;
+    const result = used.eventLog.at(-1)!.publicPayload.resolvedEffects?.find(effect => effect.turnStartTagRoll);
+    const hits = decision.decision === "use" && decision.pending
+      ? decision.rolls.filter(value => value === decision.tagOn).length
+      : result ? String(result.dieRolls).split(",").map(Number).filter(value => value === decision.tagOn).length : 0;
+    if ((hits > 0) === positive) return { start, opened, used, firstId, secondId };
+  }
+  throw Error("native turn-start roll fixture did not reach requested branch");
+}
+
+function checkTurnStartRollCues(state: ReturnType<typeof runWithRig>, event: PublicGameEvent, view: ReturnType<typeof presentation>, side: Side) {
+  const count = (event.publicPayload.resolvedEffects ?? []).filter(e => e.turnStartTagRoll && e.kind === "add_tags" && e.amount! > 0).length;
+  const input = {
+    viewerSide: side, playerView: getPlayerView(state, side), events: [event],
+    translate: view.translate, contextByEventId: { [event.eventId]: { cardPresentationsById: view.cardPresentationsById } },
+    includeOwnActions: true, includeAutomaticEffectCues: true,
+  };
+  for (const actionCuesEnabled of [true, false]) {
+    const result = deriveEventPresentation(input, { actionCuesEnabled, matchEnded: false });
+    const sounds = confirmedEventSounds(event, result.actionSound(event));
+    expect(sounds.filter(cue => cue.sound === "gain_tag"), JSON.stringify(event.publicPayload.turnStartTagRollDecision)).toEqual(Array(count).fill({ sound: "gain_tag", soundCount: 1 }));
+    expect(result.cues.filter(cue => cue.sound === "gain_tag")).toHaveLength(0);
+    if (actionCuesEnabled) {
+      const badges = result.cues.filter(cue => cue.presentationKind === "tag_gain");
+      expect(badges).toHaveLength(count);
+      if (count) {
+        const effect = event.publicPayload.resolvedEffects!.find(e => e.turnStartTagRoll && e.kind === "add_tags")!;
+        expect(badges[0]).toMatchObject({ actor: "runner", iconBadge: `+${effect.amount}`, cardDefinitionId: effect.sourceDefinitionId });
+        expect(badges[0]?.cueId).toContain(`:effect:${event.eventId}:effect:${effect.effectId}`);
+        expect(badges[0]?.relatedCard).toBeUndefined();
+        expect(cueOwnsAction(badges[0]!)).toBe(false);
+      }
+    }
+  }
+  const stale = deriveEventPresentation({ ...input, lastPresentedEventId: event.eventId }, { actionCuesEnabled: true, matchEnded: false });
+  expect(stale.cues).toHaveLength(0);
+}
+
+it.each([false, true])("shows the native same-definition turn-start roll and distinct next offer (%s hit)", positive => {
+  const { start, opened, used, firstId, secondId } = nativeTurnStartRoll([], 0, positive);
+  const declined = applyChoice(structuredClone(opened), "corp", "decline");
+  const done = applyChoice(used, "corp", "decline");
+  expect(opened.randomDrawRecords).toHaveLength(start.randomDrawRecords.length);
+  expect(declined.randomDrawRecords).toHaveLength(opened.randomDrawRecords.length);
+  expect(used.randomDrawRecords).toHaveLength(opened.randomDrawRecords.length + 1);
+  expect(done.randomDrawRecords).toHaveLength(used.randomDrawRecords.length);
+  expect(used.runner.tags - opened.runner.tags).toBe(positive ? 1 : 0);
+  checkPublicSequence(start, [opened, declined, used, done], ([open, skip, result, last], view, locale, side) => {
+    const source = testCardTitle(25, locale), t = view.translate;
+    const first = open!.publicPayload.turnStartTagRollOpened!;
+    const second = result!.publicPayload.turnStartTagRollOpened!;
+    const roll = result!.publicPayload.resolvedEffects!.find(e => e.turnStartTagRoll)!;
+    const projected = projectChronicleSequences([open!, result!, last!]);
+    expect(projected.diagnostics).toEqual([]);
+    const rollGroups = projected.sequences.filter(sequence => sequence.steps.some(step => step.part.receipt.kind === "turnStartTagRoll"));
+    expect(rollGroups.map(group => [group.condition, group.steps.map(step => [step.part.originStateVersion, step.part.step, step.part.receipt])])).toEqual([
+      ["continuous", [[first.originStateVersion, 0, { kind: "turnStartTagRoll", phase: "opened" }],
+        [first.originStateVersion, 1, { kind: "turnStartTagRoll", phase: "result", effectId: roll.effectId }]]],
+      ["continuous", [[second.originStateVersion, 0, { kind: "turnStartTagRoll", phase: "opened" }],
+        [second.originStateVersion, 1, { kind: "turnStartTagRoll", phase: "declined" }]]],
+    ]);
+    expect(second).toEqual({ ...first, originStateVersion: result!.stateVersionAfter, sourceOrdinal: first.sourceOrdinal + 1 });
+    expect(roll).toMatchObject({ turnStartTagRoll: first, tagsAdded: positive ? 1 : 0 });
+    expect(skip!.publicPayload.turnStartTagRollDecision).toEqual({ ...first, decision: "decline" });
+    expect(skip!.publicPayload.turnStartTagRollOpened).toEqual(second);
+    for (const e of [open!, skip!, result!, last!]) {
+      const receipts = [e.publicPayload.chronicleParts, e.publicPayload.turnStartTagRollOpened, e.publicPayload.turnStartTagRollDecision,
+        ...((e.publicPayload.resolvedEffects ?? []).map(f => f.turnStartTagRoll))];
+      expect(JSON.stringify(receipts)).not.toContain(firstId);
+      expect(JSON.stringify(receipts)).not.toContain(secondId);
+      expect(JSON.stringify(receipts)).not.toContain("choiceId");
+    }
+    const prompt = t("details.turnStartTagRollOpened", { source, count: 1, faces: 6, tagOn: 1 });
+    const decline = t("details.turnStartTagRollDeclined", { source, count: 1 });
+    const title = t("details.turnStartTagRollResult", { source, count: 1, rolls: roll.dieRolls!, tags: roll.tagsAdded! });
+    const payout = t("details.endTurnPayout", { source: testCardTitle(374, locale), amount: 2, count: 2 });
+    for (const mode of ["simple", "medium", "full"] as const) {
+      const openPanel = view.render([open!], mode);
+      expect(openPanel.split(prompt)).toHaveLength(2);
+      expect(openPanel.split(payout)).toHaveLength(2);
+      const skipPanel = view.render([open!, skip!], mode);
+      expect(skipPanel.split(decline)).toHaveLength(2);
+      expect(skipPanel.split(prompt)).toHaveLength(2);
+      const mismatchedDecline = structuredClone(skip!);
+      mismatchedDecline.publicPayload.turnStartTagRollDecision!.sourceOrdinal += 8;
+      Reflect.deleteProperty(mismatchedDecline.publicPayload, "turnStartTagRollOpened");
+      Reflect.deleteProperty(mismatchedDecline.publicPayload, "turnStartTagRollOpenedSourceDefinitionId");
+      expect(view.renderMarkup([open!, mismatchedDecline], mode)).toContain('data-chronicle-diagnostic="binding_mismatch"');
+      expect(view.render([open!, mismatchedDecline], mode)).toContain(prompt);
+      expect(view.render([open!, mismatchedDecline], mode)).not.toContain(decline);
+      const resultPanel = view.render([open!, result!], mode);
+      expect(resultPanel.split(title), `${mode}: ${resultPanel}`).toHaveLength(2);
+      expect(resultPanel.split(prompt)).toHaveLength(2);
+      const items = formatChronicleEffectItems(result!, side, view.cardPresentationsById, t, { eventItemSuppressed: true });
+      expect(items.findIndex(item => item.title === title)).toBeLessThan(items.findIndex(item => item.title === prompt));
+      const finished = view.render([open!, result!, last!], mode);
+      expect(finished.split(title)).toHaveLength(2);
+      expect(finished.split(decline)).toHaveLength(2);
+      expect(finished).not.toContain(prompt);
+      const truncated = view.renderMarkup([result!], mode);
+      expect(truncated).toContain('data-chronicle-diagnostic="missing_start"');
+      expect(view.render([result!], mode)).toContain(title);
+      const malformed = structuredClone(result!);
+      malformed.publicPayload.turnStartTagRollDecision!.sourceOrdinal += 8;
+      expect(view.renderMarkup([open!, malformed], mode)).toMatch(/data-chronicle-diagnostic="(invalid_receipt|binding_mismatch)"/);
+      expect(view.render([open!, malformed], mode)).toContain(prompt);
+      const duplicate = view.render([open!, result!, structuredClone(result!), last!], mode);
+      expect(duplicate.split(title)).toHaveLength(2);
+    }
+    if (side !== "observer") {
+      for (const [state, event] of [[opened, open!], [declined, skip!], [used, result!], [done, last!]] as const)
+        checkTurnStartRollCues(state, event, view, side);
+      for (const corrupt of ["amount", "id", "source"] as const) {
+        const invalid = structuredClone(result!);
+        const effect = invalid.publicPayload.resolvedEffects!.find(e => e.turnStartTagRoll)!;
+        if (corrupt === "amount") effect.amount = effect.tagsAdded = 2;
+        if (corrupt === "id") Object.assign(effect, { effectId: null });
+        if (corrupt === "source") Object.assign(effect.turnStartTagRoll!, { sourceDefinitionId: 999999 });
+        const input = { viewerSide: side, playerView: getPlayerView(used, side), events: [invalid],
+          translate: t, contextByEventId: { [invalid.eventId]: { cardPresentationsById: view.cardPresentationsById } },
+          includeOwnActions: true, includeAutomaticEffectCues: true };
+        for (const actionCuesEnabled of [true, false]) {
+          const presentation = deriveEventPresentation(input, { actionCuesEnabled, matchEnded: false });
+          expect(presentation.cues.some(cue => cue.presentationKind === "tag_gain")).toBe(false);
+          expect(confirmedEventSounds(invalid, presentation.actionSound(invalid)).some(cue => cue.sound === "gain_tag")).toBe(false);
+        }
+      }
+      const tip = { eventId: result!.eventId, historyRevision: result!.historyRevision ?? 0 };
+      expect(actionCueWindow([open!, result!], tip).newEvents).toEqual([]);
+      expect(actionCueWindow([open!], tip).newEvents).toEqual([]);
+    }
+  });
+});
+
+it("diagnoses missing required turn-start roll opener inside the complete native history", () => {
+  const { start, opened, used } = nativeTurnStartRoll([373], 0, true);
+  const pass = applyChoice(used, "runner", "pass");
+  const history = getPlayerView(pass, "corp").publicEvents;
+  expect(history[0]?.type).toBe("game_created");
+  expect(history.length).toBeLessThan(80);
+  expect(history.slice(1).every((e, i) => e.eventId === history[i]!.eventId + 1 &&
+    e.stateVersionBefore === history[i]!.stateVersionAfter)).toBe(true);
+  const replay = replayEvents(start, pass.eventLog.slice(start.eventLog.length));
+  expect(replay.ok).toBe(true);
+  const damaged = structuredClone(history);
+  const opener = damaged.find(e => e.eventId === opened.eventLog.at(-1)!.eventId)!;
+  delete opener.publicPayload.turnStartTagRollOpened;
+  delete opener.publicPayload.turnStartTagRollOpenedSourceDefinitionId;
+  const ui = presentation(listPublicCardViews(), "de", "corp");
+  const title = ui.translate("details.turnStartTagRollResult", {
+    source: testCardTitle(25, "de"), count: 1, rolls: "1", tags: 1,
+  });
+  const result = ui.render(damaged, "full");
+  expect(result).toContain(title);
+  const markup = ui.renderMarkup(damaged, "full");
+  expect(markup).toContain('data-chronicle-diagnostic="invalid_receipt"');
+  expect(markup).not.toContain('data-chronicle-diagnostic="missing_start"');
+  const missingPart = structuredClone(damaged);
+  const event = missingPart.find(e => e.eventId === opener.eventId)!;
+  event.publicPayload.chronicleParts = event.publicPayload.chronicleParts!.filter(part =>
+    part.receipt.kind !== "turnStartTagRoll" || part.receipt.phase !== "opened");
+  if (!event.publicPayload.chronicleParts.length) delete event.publicPayload.chronicleParts;
+  const missingMarkup = ui.renderMarkup(missingPart, "full");
+  expect(missingMarkup).toContain('data-chronicle-diagnostic="binding_mismatch"');
+  expect(missingMarkup).not.toContain('data-chronicle-diagnostic="missing_start"');
+  expect(ui.render(missingPart, "full")).toContain(title);
+});
+
+it("does not suppress the native turn-start roll question or pending series when a terminal is contradicted", () => {
+  const { start, opened, used } = nativeTurnStartRoll([373], 0, true);
+  const pass = applyChoice(used, "runner", "pass");
+  const replay = replayEvents(start, pass.eventLog.slice(start.eventLog.length));
+  expect(replay.ok).toBe(true);
+  const events = [opened, used, pass].map(s => getPlayerView(s, "corp").publicEvents.at(-1)!);
+  const [offer, answer, terminal] = events;
+  const repeated = structuredClone(terminal!);
+  repeated.eventId += 1;
+  repeated.stateVersionBefore = terminal!.stateVersionAfter;
+  repeated.stateVersionAfter = repeated.stateVersionBefore + 1;
+  // Controlled contradictory new journal identity: duplicate the first
+  // result only, not the independent next source offer.
+  delete repeated.publicPayload.turnStartTagRollOpened;
+  delete repeated.publicPayload.turnStartTagRollOpenedSourceDefinitionId;
+  repeated.publicPayload.resolvedEffects = repeated.publicPayload.resolvedEffects!.filter(e => e.turnStartTagRoll);
+  repeated.publicPayload.chronicleParts = repeated.publicPayload.chronicleParts!.filter(p =>
+    p.receipt.kind === "turnStartTagRoll" && p.receipt.phase === "result");
+  const ui = presentation(listPublicCardViews(), "de", "corp");
+  const source = testCardTitle(25, "de");
+  const prompt = ui.translate("details.turnStartTagRollOpened", { source, count: 1, faces: 6, tagOn: 1 });
+  const pending = ui.translate("details.turnStartTagRollPending", { source, count: 1, rolls: "1", hits: 1 });
+  const markup = ui.renderMarkup([offer!, answer!, terminal!, repeated], "full");
+  expect(markup).toMatch(/data-chronicle-diagnostic="(binding_mismatch|unexpected_part)"/);
+  for (const event of [terminal!, repeated])
+    expect(markup.includes(`data-read-key="${event.eventId}:tag-gain"`)).toBe(false);
+  const rendered = ui.render([offer!, answer!, terminal!, repeated], "full");
+  expect(rendered.split(prompt)).toHaveLength(3); // original plus independent second offer
+  expect(rendered).toContain(pending);
+  const t = ui.translate;
+  const title = t("details.turnStartTagRollResult", { source, count: 1, rolls: "1", tags: 1 });
+  expect(rendered).not.toContain(title);
+  const delivery = [offer!, answer!, terminal!, repeated];
+  const projected = projectChronicleSequences(delivery);
+  const originalOrigin = offer!.publicPayload.turnStartTagRollOpened!.originStateVersion;
+  expect(projected.sequences.some(group => group.steps.some(step => step.part.originStateVersion === originalOrigin))).toBe(false);
+  expect(projected.rejectedGroups.flatMap(group => group.steps).filter(step =>
+    step.part.originStateVersion === originalOrigin && step.part.receipt.kind === "turnStartTagRoll" && step.part.receipt.phase === "result"
+  ).map(step => step.event.eventId)).toEqual([terminal!.eventId, repeated.eventId]);
+  const input = {
+    viewerSide: "corp" as const, playerView: getPlayerView(pass, "corp"), events: delivery,
+    translate: t, contextByEventId: Object.fromEntries(delivery.map(e => [e.eventId, { cardPresentationsById: ui.cardPresentationsById }])),
+    includeOwnActions: true, includeAutomaticEffectCues: true,
+  };
+  for (const actionCuesEnabled of [true, false]) {
+    const presentation = deriveEventPresentation(input, { actionCuesEnabled, matchEnded: false });
+    expect(presentation.cues.some(cue => cue.presentationKind === "tag_gain")).toBe(false);
+    for (const event of [terminal!, repeated])
+      expect(confirmedEventSounds(event, presentation.actionSound(event)).some(cue => cue.sound === "gain_tag")).toBe(false);
+  }
+});
+
+it("rejects a native turn-start result contradicted by a decline of the same original offer", () => {
+  const { start, opened, used } = nativeTurnStartRoll([373], 0, true);
+  const pass = applyChoice(used, "runner", "pass");
+  const declined = applyChoice(structuredClone(opened), "corp", "decline");
+  expect(pass.runner.tags - opened.runner.tags).toBe(1);
+  expect(declined.runner.tags).toBe(opened.runner.tags);
+  expect(declined.randomDrawRecords).toEqual(opened.randomDrawRecords);
+  for (const state of [pass, declined]) {
+    const replay = replayEvents(start, state.eventLog.slice(start.eventLog.length));
+    expect(replay.ok).toBe(true);
+  }
+  const last = (state: typeof opened) => getPlayerView(state, "corp").publicEvents.at(-1)!;
+  const offer = last(opened), answer = last(used), terminal = last(pass);
+  const originalOrigin = offer.publicPayload.turnStartTagRollOpened!.originStateVersion;
+  const actualDecline = last(declined);
+  expect(actualDecline.publicPayload.turnStartTagRollDecision).toMatchObject({ originStateVersion: originalOrigin, decision: "decline" });
+  expect(actualDecline.publicPayload.turnStartTagRollOpened).toBeDefined();
+  expect(actualDecline.publicPayload.turnStartTagRollOpened!.originStateVersion).not.toBe(originalOrigin);
+  // Controlled contradictory journal only: actual decline from the same native
+  // opener, new contiguous event identity, without its independent next opener.
+  const contradiction = structuredClone(actualDecline);
+  contradiction.eventId = terminal.eventId + 1;
+  contradiction.stateVersionBefore = terminal.stateVersionAfter;
+  contradiction.stateVersionAfter = contradiction.stateVersionBefore + 1;
+  const nextOrigin = contradiction.publicPayload.turnStartTagRollOpened!.originStateVersion;
+  delete contradiction.publicPayload.turnStartTagRollOpened;
+  delete contradiction.publicPayload.turnStartTagRollOpenedSourceDefinitionId;
+  contradiction.publicPayload.chronicleParts = contradiction.publicPayload.chronicleParts!.filter(part =>
+    !(part.originStateVersion === nextOrigin && part.receipt.kind === "turnStartTagRoll" && part.receipt.phase === "opened"));
+  const delivery = [offer, answer, terminal, contradiction];
+  const projected = projectChronicleSequences(delivery);
+  expect(projected.diagnostics).toContainEqual({ eventId: contradiction.eventId, historyRevision: contradiction.historyRevision ?? 0, code: "unexpected_part" });
+  expect(projected.sequences.some(group => group.steps.some(step => step.part.originStateVersion === originalOrigin))).toBe(false);
+  const ui = presentation(listPublicCardViews(), "de", "corp");
+  const t = ui.translate, source = testCardTitle(25, "de");
+  const prompt = t("details.turnStartTagRollOpened", { source, count: 1, faces: 6, tagOn: 1 });
+  const pending = t("details.turnStartTagRollPending", { source, count: 1, rolls: "1", hits: 1 });
+  const result = t("details.turnStartTagRollResult", { source, count: 1, rolls: "1", tags: 1 });
+  const decline = t("details.turnStartTagRollDeclined", { source, count: 1 });
+  expect(ui.render([offer, answer, terminal], "full")).toContain(result);
+  expect(ui.render([offer, actualDecline], "full")).toContain(decline);
+  for (const mode of ["simple", "medium", "full"] as const) {
+    const markup = ui.renderMarkup(delivery, mode);
+    const rendered = ui.render(delivery, mode);
+    expect(rendered.split(prompt)).toHaveLength(3);
+    expect(rendered).toContain(pending);
+    expect(markup).toContain('data-chronicle-diagnostic="unexpected_part"');
+    expect(rendered).not.toContain(result);
+    expect(rendered).not.toContain(decline);
+    expect(markup).not.toContain(`data-read-key="${terminal.eventId}:tag-gain"`);
+  }
+  const input = {
+    viewerSide: "corp" as const, playerView: getPlayerView(pass, "corp"), events: delivery,
+    translate: t, contextByEventId: Object.fromEntries(delivery.map(e => [e.eventId, { cardPresentationsById: ui.cardPresentationsById }])),
+    includeOwnActions: true, includeAutomaticEffectCues: true,
+  };
+  for (const actionCuesEnabled of [true, false]) {
+    const presentation = deriveEventPresentation(input, { actionCuesEnabled, matchEnded: false });
+    expect(presentation.cues.some(cue => cue.presentationKind === "tag_gain")).toBe(false);
+    for (const event of [terminal, contradiction])
+      expect(confirmedEventSounds(event, presentation.actionSound(event)).some(cue => cue.sound === "gain_tag")).toBe(false);
+  }
+});
+
+it.each([false, true])("keeps the received turn-start roll and independent native Emergency Mandate damage from confirming tags twice (tag prevention %s)", withTagPrevention => {
+  let start = emergencyMandate(1, true, true);
+  addRezzedCorpRootForTest(start, 25, "r1", "satellite-damage");
+  if (withTagPrevention) {
+    const source = moveRunnerCardCopyToGrip(start, 373);
+    start = mandateApply(start, mandateOffer(start, a => a.type === "install_card" && a.source === source));
+  }
+  // Same controlled history count as the native Engine regression, no run replay.
+  start.runnerTurnFlags = { ...start.runnerTurnFlags!, runAttemptsThisTurn: 16 };
+  let opened = mandateApply(start, mandateOffer(start, a => a.type === "end_turn" && a.side === "runner"));
+  if (opened.pendingChoice?.source === "discard_phase") {
+    const discard = opened.pendingChoice;
+    opened = mandateApply(opened, mandateOffer(opened, a => a.type === "resolve_choice"), {
+      choiceId: discard.choiceId, selectedOptionIds: discard.options.slice(0, discard.minSelections).map(option => option.id),
+    });
+  }
+  expect(opened.pendingChoice?.source).toBe("corp.start_turn_tag_roll");
+  const rolled = mandateChoice(opened, "use");
+  if (withTagPrevention) {
+    expect(rolled.eventModificationWindow?.eventType).toBe("add_tag");
+    expect(rolled.runner.tags).toBe(opened.runner.tags);
+  }
+  const used = withTagPrevention ? mandateChoice(rolled, "pass") : rolled;
+  const tags = used.runner.tags - opened.runner.tags;
+  expect(tags).toBeGreaterThan(0);
+  expect(used.eventModificationWindow?.eventType).toBe("damage");
+  let done = used;
+  for (let i = 0; i < 4 && done.eventModificationWindow?.eventType === "damage"; i++) done = mandateChoice(done, "pass");
+  expect(done.eventModificationWindow).toBeUndefined();
+  expect(done.runner.tags).toBe(used.runner.tags);
+  expect(done.runner.grip.length).toBe(used.runner.grip.length - 2);
+  expect(replayEvents(start, done.eventLog.slice(start.eventLog.length)).ok).toBe(true);
+  for (const side of ["corp", "runner", "observer"] as const) {
+    const history = side === "observer" ? done.eventLog.map(event => spectatorEvent(projectEngineEventToPublicEvent(event))) : getPlayerView(done, side).publicEvents;
+    const offer = history.find(event => event.eventId === opened.eventLog.at(-1)!.eventId)!;
+    const roll = history.find(event => event.eventId === rolled.eventLog.at(-1)!.eventId)!;
+    const pending = history.find(event => event.eventId === used.eventLog.at(-1)!.eventId)!;
+    const terminal = history.find(event => event.publicPayload.resolvedEffects?.some(effect => effect.turnStartTagRoll))!;
+    expect(roll.publicPayload.turnStartTagRollDecision).toMatchObject({ decision: "use", pending: true });
+    if (withTagPrevention) {
+      expect(roll.publicPayload.turnStartTagRollReceived).toBeUndefined();
+      expect(pending.publicPayload.turnStartTagRollDecision).toBeUndefined();
+    }
+    expect(pending.publicPayload.turnStartTagRollReceived).toMatchObject({ ...offer.publicPayload.turnStartTagRollOpened!, receivedTags: tags });
+    expect(pending.publicPayload.resolvedEffects).toContainEqual(expect.objectContaining({ kind: "damage_pending", sourceDefinitionId: 724 }));
+    const actual = terminal.publicPayload.resolvedEffects!.find(effect => effect.turnStartTagRoll)!;
+    expect(actual.tagsAdded).toBe(tags);
+    const delivery = history.filter(event => event.eventId >= offer.eventId && event.eventId <= terminal.eventId);
+    // Native public facts above; controlled accepted Undo replacement suffixes,
+    // not an actual UI Undo or a second game. Keep IDs/versions and payloads.
+    const revisedHistory = history.filter(event => event.eventId <= terminal.eventId).map(event => ({
+      ...event, historyRevision: event.eventId >= terminal.eventId ? 2 : withTagPrevention && event.eventId >= pending.eventId ? 1 : 0,
+    }));
+    const revisedWindow = revisedHistory.filter(event => event.eventId >= offer.eventId);
+    const accepted = chronicleDeliveries(revisedWindow, revisedHistory);
+    if (accepted.diagnostic) throw Error(`Unexpected delivery rejection: ${accepted.diagnostic.code}`);
+    const revised = accepted.events;
+    expect(revised.map(event => [event.eventId, event.stateVersionBefore, event.stateVersionAfter, event.publicPayload]))
+      .toEqual(delivery.map(event => [event.eventId, event.stateVersionBefore, event.stateVersionAfter, event.publicPayload]));
+    expect(projectChronicleSequences(revised).sequences.some(group => group.condition === "continuous" &&
+      group.steps[0]?.event.eventId === offer.eventId && group.steps.at(-1)?.event.eventId === terminal.eventId)).toBe(true);
+    for (const locale of ["de", "en", "fr"] as const) {
+      const ui = presentation(listPublicCardViews(), locale, side);
+      const values = { source: testCardTitle(25, locale), count: 16, rolls: actual.dieRolls!.split(",").join(", "), tags };
+      const title = ui.translate("details.turnStartTagRollResult", values);
+      const receivedTitle = ui.translate("details.turnStartTagRollReceived", values);
+      for (const mode of ["simple", "medium", "full"] as const) {
+        if (withTagPrevention) {
+          expect.soft(ui.render([pending], mode), "isolated later receipt has no corroborating roll binding").not.toContain(receivedTitle);
+          expect.soft(ui.renderMarkup([pending], mode)).toContain(`data-read-key="${pending.eventId}:tag-gain"`);
+        } else expect(ui.render([pending], mode)).toContain(receivedTitle);
+        expect(ui.render(delivery.filter(event => event.eventId <= pending.eventId), mode)).toContain(receivedTitle);
+        const clipped = delivery.filter(event => event.eventId >= roll.eventId);
+        expect(ui.render(clipped, mode)).toContain(title);
+        expect.soft(ui.render(clipped, mode), "visible pending and terminal are contiguous despite clipped opener").not.toContain(receivedTitle);
+        expect(ui.render(delivery, mode).split(title)).toHaveLength(2);
+        expect(ui.render(delivery, mode)).not.toContain(receivedTitle);
+        const markup = ui.renderMarkup(delivery, mode);
+        expect.soft(markup, `generic tag row at received pending event ${pending.eventId}`).not.toContain(`data-read-key="${pending.eventId}:tag-gain"`);
+        expect(markup).toContain(`data-read-key="${pending.eventId}:effect:${pending.publicPayload.resolvedEffects!.find(effect => effect.kind === "damage_pending")!.effectId}"`);
+        const revisedMarkup = ui.renderMarkup(revised, mode);
+        const revisedText = ui.render(revised, mode);
+        expect.soft(revisedText.split(title), `mixed revisions ${side}/${locale}/${mode}: terminal once`).toHaveLength(2);
+        expect.soft(revisedText, `mixed revisions ${side}/${locale}/${mode}: settled received progress`).not.toContain(receivedTitle);
+        expect.soft(revisedMarkup, `mixed revisions ${side}/${locale}/${mode}: no duplicate generic tag`).not.toContain(`data-read-key="${pending.eventId}:tag-gain"`);
+        expect.soft(revisedMarkup, `mixed revisions ${side}/${locale}/${mode}: independent damage`).toContain(`data-read-key="${pending.eventId}:effect:${pending.publicPayload.resolvedEffects!.find(effect => effect.kind === "damage_pending")!.effectId}"`);
+      }
+      const malformed = structuredClone(pending);
+      malformed.publicPayload.turnStartTagRollReceived!.receivedTags += 1;
+      expect(ui.renderMarkup([malformed], "full")).toContain('data-chronicle-diagnostic="invalid_receipt"');
+      expect(ui.render([malformed], "full")).not.toContain(receivedTitle);
+      expect(ui.renderMarkup([malformed], "full")).toContain(`data-read-key="${pending.eventId}:tag-gain"`);
+      if (locale === "de") {
+        const foreign = structuredClone(pending);
+        foreign.publicPayload.turnStartTagRollReceived!.sourceDefinitionId = 724;
+        const bad = delivery.map(event => event.eventId === pending.eventId ? foreign : event);
+        const markup = ui.renderMarkup(bad, "full");
+        expect.soft(markup, "foreign marker diagnostic with original binding visible").toContain('data-chronicle-diagnostic="invalid_receipt"');
+        expect.soft(markup, "foreign marker cannot hide actual flat tag receipt").toContain(`data-read-key="${pending.eventId}:tag-gain"`);
+        expect.soft(ui.render(bad, "full")).not.toContain(ui.translate("details.turnStartTagRollReceived", { ...values, source: testCardTitle(724, locale) }));
+        if (withTagPrevention && side === "corp") {
+          // Controlled contradictory delivery, not a second actual tag receipt:
+          // the actual later marker is claimed again after its native terminal.
+          const repeated = structuredClone(pending);
+          repeated.eventId = terminal.eventId + 1;
+          repeated.stateVersionBefore = terminal.stateVersionAfter;
+          repeated.stateVersionAfter = repeated.stateVersionBefore + 1;
+          const contradictory = [...delivery, repeated];
+          const duplicateMarkup = ui.renderMarkup(contradictory, "full");
+          expect.soft(duplicateMarkup, "receipt appended after its terminal is contradictory").toContain('data-chronicle-diagnostic="invalid_receipt"');
+          expect.soft(duplicateMarkup, "ambiguous later receipt cannot own original flat facts").toContain(`data-read-key="${pending.eventId}:tag-gain"`);
+          expect.soft(duplicateMarkup, "appended marker cannot own later flat facts").toContain(`data-read-key="${repeated.eventId}:tag-gain"`);
+          expect.soft(ui.render(contradictory, "full")).not.toContain(receivedTitle);
+          const missing = structuredClone(roll);
+          delete missing.publicPayload.turnStartTagRollDecision;
+          missing.publicPayload.chronicleParts = missing.publicPayload.chronicleParts!.filter(part => part.receipt.kind !== "turnStartTagRoll");
+          if (!missing.publicPayload.chronicleParts.length) delete missing.publicPayload.chronicleParts;
+          const missingPending = delivery.filter(event => event.eventId <= pending.eventId).map(event => event.eventId === roll.eventId ? missing : event);
+          expect(ui.renderMarkup(missingPending, "full")).toContain('data-chronicle-diagnostic="invalid_receipt"');
+          expect(ui.renderMarkup(missingPending, "full")).toContain(`data-read-key="${pending.eventId}:tag-gain"`);
+          expect(ui.render(missingPending, "full")).not.toContain(receivedTitle);
+        }
+      }
+    }
+    if (side === "observer") continue;
+    const ui = presentation(listPublicCardViews(), "de", side);
+    const input = { viewerSide: side, playerView: getPlayerView(done, side), events: delivery,
+      translate: ui.translate, contextByEventId: Object.fromEntries(delivery.map(e => [e.eventId, { cardPresentationsById: ui.cardPresentationsById }])),
+      includeOwnActions: true, includeAutomaticEffectCues: true };
+    for (const actionCuesEnabled of [true, false]) for (const includeAutomaticEffectCues of [true, false]) {
+      const cueInput = { ...input, includeAutomaticEffectCues };
+      const presentation = deriveEventPresentation(cueInput, { actionCuesEnabled, matchEnded: false });
+      const tagCues = presentation.cues.filter(cue => cue.presentationKind === "tag_gain");
+      expect.soft(tagCues.map(cue => cue.eventId), `${side} tag badges, enabled=${actionCuesEnabled}`).toEqual(actionCuesEnabled ? [terminal.eventId] : []);
+      const taggedEvents = delivery.flatMap(event => confirmedEventSounds(event, presentation.actionSound(event))
+        .filter(sound => sound.sound === "gain_tag").map(() => event.eventId));
+      expect.soft(taggedEvents, `${side} tag sounds, enabled=${actionCuesEnabled}`).toEqual([terminal.eventId]);
+      // Feed the actual cue delivery window a replaced native old tip, then
+      // use only its accepted events/new suffix for direct confirmations.
+      const replacement = actionCueWindow(revised, { eventId: terminal.eventId, historyRevision: 0 });
+      if (replacement.diagnostic) throw Error(replacement.diagnostic.code);
+      expect(replacement.replaced).toBe(true);
+      expect(replacement.newEvents.map(event => event.eventId)).toEqual(
+        revised.filter(event => event.historyRevision! > 0).map(event => event.eventId));
+      const revisedPresentation = deriveEventPresentation({ ...cueInput, events: replacement.events, lastPresentedEventId: replacement.lastPresentedEventId }, { actionCuesEnabled, matchEnded: false });
+      expect.soft(revisedPresentation.cues.filter(cue => cue.presentationKind === "tag_gain").map(cue => cue.eventId), `mixed revisions ${side} badges, enabled=${actionCuesEnabled}`).toEqual(actionCuesEnabled ? [terminal.eventId] : []);
+      const revisedTagged = replacement.newEvents.flatMap(event => confirmedEventSounds(event, revisedPresentation.actionSound(event))
+        .filter(sound => sound.sound === "gain_tag").map(() => event.eventId));
+      expect.soft(revisedTagged, `mixed revisions ${side} sounds, enabled=${actionCuesEnabled}`).toEqual([terminal.eventId]);
+      expect(actionCueWindow(revised, replacement.latest).newEvents).toEqual([]);
+      const foreign = structuredClone(pending);
+      foreign.publicPayload.turnStartTagRollReceived!.sourceDefinitionId = 724;
+      const badDelivery = delivery.map(event => event.eventId === pending.eventId ? foreign : event);
+      const bad = deriveEventPresentation({ ...cueInput, events: badDelivery }, { actionCuesEnabled, matchEnded: false });
+      expect(confirmedEventSounds(foreign, bad.actionSound(foreign)).some(sound => sound.sound === "gain_tag")).toBe(true);
+      if (actionCuesEnabled) expect(bad.cues.some(cue => cue.eventId === pending.eventId && cue.presentationKind === "tag_gain")).toBe(true);
+    }
+  }
+});
+
+it("keeps the actual turn-start roll through prevention, pass and one-use protection", () => {
+  const { start, opened, used } = nativeTurnStartRoll([373], 0, true);
+  expect(used.pendingChoice?.side).toBe("runner");
+  const pass = applyChoice(JSON.parse(JSON.stringify(used)), "runner", "pass");
+  const avoidOption = used.pendingChoice!.options.find(o => o.id !== "pass")!.id;
+  const avoid = applyChoice(JSON.parse(JSON.stringify(used)), "runner", avoidOption);
+  expect(pass.runner.tags - opened.runner.tags).toBe(1);
+  expect(avoid.runner.tags - opened.runner.tags).toBe(0);
+  expect(pass.randomDrawRecords).toEqual(used.randomDrawRecords);
+  expect(avoid.randomDrawRecords).toEqual(used.randomDrawRecords);
+  checkPublicSequence(start, [opened, used, pass, avoid], ([open, pending, passEvent, avoidEvent], view, locale, side) => {
+    const source = testCardTitle(25, locale), t = view.translate;
+    const answer = pending!.publicPayload.turnStartTagRollDecision!;
+    expect(answer).toMatchObject({ decision: "use", pending: true, rolls: [1] });
+    expect(pending!.publicPayload.resolvedEffects?.some(e => e.turnStartTagRoll)).not.toBe(true);
+    const prompt = t("details.turnStartTagRollOpened", { source, count: 1, faces: 6, tagOn: 1 });
+    const pendingTitle = t("details.turnStartTagRollPending", { source, count: 1, rolls: "1", hits: 1 });
+    for (const mode of ["simple", "medium", "full"] as const) {
+      const interim = view.render([open!, pending!], mode);
+      expect(interim).not.toContain(prompt);
+      expect(interim.split(pendingTitle)).toHaveLength(2);
+      for (const event of [passEvent!, avoidEvent!]) {
+        const actual = event.publicPayload.resolvedEffects!.find(e => e.turnStartTagRoll)!;
+        const final = t("details.turnStartTagRollResult", { source, count: 1, rolls: "1", tags: actual.tagsAdded! });
+        const complete = view.render([open!, pending!, event], mode);
+        expect(complete).not.toContain(pendingTitle);
+        expect(complete.split(final), `${mode}: ${complete}`).toHaveLength(2);
+        // Missing middle action cannot settle the earlier question.
+        const gap = view.renderMarkup([open!, event], mode);
+        expect(gap).toContain('data-chronicle-diagnostic="step_gap"');
+        const mismatch = structuredClone(event);
+        mismatch.publicPayload.resolvedEffects!.find(e => e.turnStartTagRoll)!.turnStartTagRoll!.sourceOrdinal += 8;
+        expect(view.renderMarkup([open!, pending!, mismatch], mode)).toMatch(/data-chronicle-diagnostic="binding_mismatch"/);
+        const invalid = structuredClone(event);
+        const effect = invalid.publicPayload.resolvedEffects!.find(e => e.turnStartTagRoll)!;
+        effect.amount = effect.tagsAdded = 2;
+        expect(view.renderMarkup([open!, pending!, invalid], mode)).toContain('data-chronicle-diagnostic="invalid_receipt"');
+        expect(view.render([open!, pending!, invalid], mode)).not.toContain(t("details.turnStartTagRollResult", { source, count: 1, rolls: "1", tags: 2 }));
+      }
+    }
+    if (side !== "observer") for (const [state, event] of [[opened, open!], [used, pending!], [pass, passEvent!], [avoid, avoidEvent!]] as const)
+      checkTurnStartRollCues(state, event, view, side);
+  });
+
+  // Automatic shield (1054) and an actual granted one-shot (328) remain
+  // independent receipts. Only paid-through tag consumes the grant.
+  const shield = nativeTurnStartRoll([1054], 1, true);
+  const declined = applyChoice(JSON.parse(JSON.stringify(shield.used)), "corp", "buy_through_0");
+  const paid = applyChoice(JSON.parse(JSON.stringify(shield.used)), "corp", "buy_through_1");
+  expect(shield.used.runnerTagAvoidance?.grants).toHaveLength(1);
+  expect(declined.runnerTagAvoidance?.grants).toHaveLength(1);
+  expect(paid.runnerTagAvoidance?.grants).toHaveLength(0);
+  expect(declined.corp.credits - shield.used.corp.credits).toBe(0);
+  expect(paid.corp.credits - shield.used.corp.credits).toBe(-1);
+  expect(paid.randomDrawRecords).toEqual(shield.used.randomDrawRecords);
+  expect(declined.randomDrawRecords).toEqual(shield.used.randomDrawRecords);
+  checkPublicSequence(shield.start, [shield.opened, shield.used, declined, paid], ([open, pending, skip, through], view, locale, side) => {
+    const t = view.translate, source = testCardTitle(25, locale);
+    const final = t("details.turnStartTagRollResult", { source, count: 1, rolls: "1", tags: 0 });
+    const consumed = t("details.tagAvoidanceConsumed", { source: testCardTitle(328, locale), remaining: 0 });
+    for (const mode of ["simple", "medium", "full"] as const) {
+      const skipped = view.render([open!, pending!, skip!], mode);
+      expect(skipped.split(final)).toHaveLength(2);
+      expect(skipped).not.toContain(consumed);
+      const paidPanel = view.render([open!, pending!, through!], mode);
+      expect(paidPanel.split(final)).toHaveLength(2);
+      expect(paidPanel.split(consumed)).toHaveLength(2);
+    }
+    if (side !== "observer") for (const [state, event] of [[shield.opened, open!], [shield.used, pending!], [declined, skip!], [paid, through!]] as const)
+      checkTurnStartRollCues(state, event, view, side);
   });
 });
 

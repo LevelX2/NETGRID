@@ -35,7 +35,7 @@ import { hasAccessInstalledTrashResult } from "./chronicle-access-trash";
 import { accessDamageItem } from "./effect-outcomes";
 import { reportedAdvancementEffect } from "./chronicle-advancement-placement";
 import { shouldMergeCardResolverEffect } from "./card-summary";
-import { turnStartOrderChronicleItem, corpTurnStartQuestion } from "./chronicle-turn-start-order";
+import { turnStartOrderChronicleItem, corpTurnStartQuestion, isTurnStartTagRollEffect, turnStartTagRollReceipts, turnStartTagRollOwnsReceived, turnStartTagRollDecisionItem } from "./chronicle-turn-start-order";
 import { chronicleTurnNarration } from "./chronicle-narration";
 import { formatChronicleEffect } from "./effect";
 import { maintenancePaymentParts } from "./maintenance-payment-chronicle";
@@ -44,10 +44,10 @@ import {
   pumpPayment,
   breakCostReceiptProblem,
 } from "./breaker-payment";
-import { reportedChoiceEffect } from "./resolved-choices";
+import { reportedChoiceEffect, type ChoiceEvent } from "./resolved-choices";
 
 export function formatChronicleEffectItems(
-  event: PublicGameEvent,
+  event: ChoiceEvent,
   side: ChronicleViewer,
   cardPresentationsById: PublicCardPresentationsById | undefined,
   t: ChronicleTranslate = germanChronicleTranslate,
@@ -80,6 +80,7 @@ export function formatChronicleEffectItems(
     }
   }
   const turnEndTrashItems = endTurnTrashChronicleItems(event, cardPresentationsById, t);
+  const rollReceipts = turnStartTagRollReceipts(event, cardPresentationsById);
   const effects = resolvedEffectsFromPayload(rawEffects);
   const payload = event.publicPayload;
   const actionType = stringValue(payload.actionType) ?? event.type;
@@ -107,6 +108,7 @@ export function formatChronicleEffectItems(
   const rewind = readRunRewind(event);
   const displayedEffects = effects.filter(
     (effect) =>
+      (!isTurnStartTagRollEffect(effect) || (rollReceipts.results.has(effect.effectId) && !event.rejectedRollEffectIds?.has(effect.effectId))) &&
       !(rewind !== undefined && effect.kind === "resolve_subroutine" &&
         effect.subroutineType === "rewind_run_to_rezzed_ice_by_die") &&
       effect.effectId !== endTurnTrashId &&
@@ -153,7 +155,8 @@ export function formatChronicleEffectItems(
       effect.effectId !== runLossId &&
       effect.effectId !== supportId,
   );
-  const effectItems: ChronicleItem[] = [];
+  const decision = turnStartTagRollDecisionItem(event, t, cardPresentationsById);
+  const effectItems: ChronicleItem[] = decision ? [decision] : [];
   let afterRunStart = 0;
   for (const effect of displayedEffects) {
     const item = turnEndTrashItems.find(item => item.id === `${event.eventId}:effect:${effect.effectId}`)
@@ -175,7 +178,7 @@ export function formatChronicleEffectItems(
   const trade = context.eventItemSuppressed ? publicityTradeItem(event, cards, t) : undefined;
   const tax = encounterTaxChronicleItem(event, side, cards, t, context);
   const pass = insideJobAutoPassChronicleItem(event, side, cards, t, context.runGroupServerId);
-  const tags = tagGainChronicleItem(event, side, effects, cards, t);
+  const tags = rollReceipts.hasResult || turnStartTagRollOwnsReceived(event, rollReceipts.received) ? undefined : tagGainChronicleItem(event, side, effects, cards, t);
   if (tax || pass || tags || accessDamage)
     effectItems.splice(afterRunStart, 0, ...[tax, pass, tags, accessDamage].filter((i): i is ChronicleItem => !!i));
   const terminal = terminalFlatlineChronicleItem(event, side, t);

@@ -69,13 +69,30 @@ describe("chronicle projection of accepted public event windows (synthetic)", ()
   });
 
   it("keeps effect ids across visibility gaps, two starts and a replacement on a later revision", () => {
-    const start = event(10, part(10, 0), part(10, 0, "open", 1, 2));
+    const start = { ...event(10, part(10, 0), part(10, 0, "open", 1, 2)), turnSerial: 5 };
     const end = {
       ...event(11, part(10, 1, "aborted", 1, 2), part(10, 1, "declined")),
-      historyRevision: 3,
+      historyRevision: 3, turnSerial: 5,
     };
     const plan = projectChronicleSequences([start, end]);
     expect(plan.diagnostics).toEqual([]);
+    const first = { eventId: start.eventId, historyRevision: 0 };
+    const last = { eventId: end.eventId, historyRevision: 3 };
+    expect(plan.history.eventAt(first)).toBe(start);
+    expect(plan.history.eventAtVersion(11)).toBe(end);
+    expect(plan.history.compare(first, last)).toBe(-1);
+    expect(plan.history.continuous(first, last, 5)).toBe(true);
+    expect(plan.history.continuous(last, first, 5)).toBe(false);
+    expect(plan.history.eventAt({ ...last, historyRevision: 0 })).toBeUndefined();
+    expect(plan.history.continuous(first, { ...last, historyRevision: 0 }, 5)).toBe(false);
+    const gapped = { ...end, eventId: end.eventId + 1, stateVersionBefore: 11, stateVersionAfter: 12 };
+    expect(projectChronicleSequences([start, gapped]).history.continuous(first, { ...last, eventId: gapped.eventId }, 5)).toBe(false);
+    const nextTurn = projectChronicleSequences([start, { ...end, turnSerial: 6 }]);
+    expect(nextTurn.history.continuous(first, last)).toBe(true);
+    expect(nextTurn.history.continuous(first, last, 5)).toBe(false);
+    const broken = { ...event(11), turnSerial: 5, publicPayload: { chronicleParts: [] } };
+    const later = { ...event(12, part(10, 1, "completed")), turnSerial: 5, historyRevision: 3 };
+    expect(projectChronicleSequences([start, broken, later]).history.continuous(first, { eventId: later.eventId, historyRevision: 3 }, 5)).toBe(false);
     expect(plan.byEventId.get(12)?.map((s) => s.part.startId)).toEqual([1, 0]);
     expect(plan.sequences.map((s) => s.steps.at(-1)?.part.status)).toEqual([
       "declined",
@@ -110,6 +127,8 @@ describe("chronicle projection of accepted public event windows (synthetic)", ()
     ]);
     expect(plan.sequences).toHaveLength(1);
     expect(plan.byEventId.get(11)?.map((s) => s.part.startId)).toEqual([2]);
+    expect(plan.rejectedGroups.flatMap(group => group.steps).map(step => step.part.startId)).toEqual([0, 1]);
+    expect(plan.rejectedGroups.every(group => group.diagnostics[0]?.code === "duplicate_receipt")).toBe(true);
     expect(input.publicPayload.resolvedEffects?.map((e) => e.effectId)).toEqual(
       [0, 2],
     );
@@ -123,6 +142,8 @@ describe("chronicle projection of accepted public event windows (synthetic)", ()
       const plan = projectChronicleSequences([input]);
       expect(plan.diagnostics.map((d) => d.code)).toContain("invalid_part");
       expect(plan.byEventId.get(11)?.map((s) => s.part.startId)).toEqual([2]);
+      expect(plan.rejectedGroups.flatMap(group => group.steps).map(step => step.part.startId)).toEqual([0]);
+      expect(JSON.stringify(plan.rejectedGroups)).not.toContain("SECRET");
     }
   });
 
@@ -185,6 +206,27 @@ describe("chronicle projection of accepted public event windows (synthetic)", ()
       expect(plan.sequences).toEqual([]);
       expect(plan.byEventId.size).toBe(0);
     }
+  });
+
+  it("exposes rejected effect-family claims without releasing their group or hiding independent claims", () => {
+    const input = [
+      event(10, part(10, 0)),
+      event(11, part(10, 1, "completed")),
+      event(12, part(10, 2, "declined"), part(12, 0, "completed", 1, 2)),
+    ];
+    const before = structuredClone(input);
+    const plan = projectChronicleSequences(input);
+    expect(plan.diagnostics).toEqual([{ eventId: 13, historyRevision: 0, code: "unexpected_part" }]);
+    expect(plan.sequences).toHaveLength(1);
+    expect(plan.byEventId.get(13)?.map(step => step.part.startId)).toEqual([1]);
+    expect(plan).toHaveProperty("rejectedGroups", [expect.objectContaining({
+      steps: [0, 1, 2].map((step, index) => expect.objectContaining({
+        event: { eventId: 11 + index, historyRevision: 0 },
+        part: expect.objectContaining({ step, receipt: { kind: "effect", effectId: 0 } }),
+      })),
+      diagnostics: [{ eventId: 13, historyRevision: 0, code: "unexpected_part" }],
+    })]);
+    expect(input).toEqual(before);
   });
 
   it("requires a real single action transition for a sequence step", () => {

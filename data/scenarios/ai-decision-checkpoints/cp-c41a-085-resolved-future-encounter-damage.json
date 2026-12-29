@@ -108,7 +108,7 @@
   },
   "engine": {
     "stateVersion": 84,
-    "stateHash": "fnv1a:c97c61d4",
+    "stateHash": "fnv1a:e3ad0df2",
     "testOnlyGameState": {
       "matchId": "match_c41a6d8f0b877260",
       "baseline": {
@@ -2464,8 +2464,6 @@
         "forgoNextActionsPending": 0,
         "runLockActionsPending": 0,
         "runnerRunLockCreditCost": 0,
-        "valuPakProgramInstallActionsRemaining": 0,
-        "valuPakTemporaryProgramInstallCredits": 0,
         "delayedInstallStartTurnResolvedSourceIds": [],
         "successfulRunExtraRunPending": false,
         "successfulRunExtraRunUsedThisTurn": false,
@@ -2487,7 +2485,6 @@
         "scoredBlackOpsAgendaThisTurn": false,
         "scoredBlackOpsAgendaLastTurn": false,
         "counterPreventionUsedSourceIdsThisTurn": [],
-        "edgerunnerTempsInstallActionsRemaining": 0,
         "scoredAgendaStartDrawChoiceResolvedSourceIds": [],
         "scoredAgendaStartDrawChoiceSelectedSourceIds": [],
         "fortActivityServerIdsSinceCorpTurnStart": [

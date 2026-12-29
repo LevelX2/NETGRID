@@ -574,7 +574,7 @@
       "printingId": "onr_v1_130_lifesaver-nanosurgeons",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "130",
-      "printedSpecSHA256": "e99ebd36eee7c9bdd83a2abeef8696ea271ed213ea4bdf59bc817e27e18c83e5",
+      "printedSpecSHA256": "094c90ebdabddcbe155b02dd0dcda8c7e189d1a6d92a1922723fc40546710278",
       "title": {
         "de": "Lifesaver-Nanochirurgen",
         "en": "Lifesaver™ Nanosurgeons",
@@ -586,11 +586,12 @@
       },
       "artwork": {
         "file": "art/onr_v1_130_lifesaver-nanosurgeons.png",
-        "sha256": "ca1fca80bbc2f131d2f5dae342a0665e61d0f2d1e46845bf4f3f4fe49cefa8c6"
+        "sha256": "667665e2dbf20702d070897f02611119067ee83c1b085c353c8960fd6f645d5c"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_v1_130_lifesaver-nanosurgeons-de-33f514823179947e.webp",
-        "sha256": "33f514823179947e3318205d34b7224705956d6edd627575aba69e4f6a6e2a10",
+        "file": "generated-runner-hardware/onr_v1_130_lifesaver-nanosurgeons-de-fefac02d2e6262d6.webp",
+        "sha256": "fefac02d2e6262d602dbbebcb435b460a853b553e8332c42cc117318775e163f",
+        "byteSize": 650524,
         "layout": {
           "ruleFont": 36,
           "titleFont": 50,
@@ -598,12 +599,12 @@
           "bottom": 852.0399999999998,
           "limit": 977,
           "lineCount": 4
-        },
-        "byteSize": 575924
+        }
       },
       "en": {
-        "file": "generated-runner-hardware/onr_v1_130_lifesaver-nanosurgeons-en-2bfca7501aaf6232.webp",
-        "sha256": "2bfca7501aaf62327612182118f32daa4b8f9bb06e736cc10c3ade1b9fda98db",
+        "file": "generated-runner-hardware/onr_v1_130_lifesaver-nanosurgeons-en-05da4d1378c85dff.webp",
+        "sha256": "05da4d1378c85dffb259af79817ed721afa445835e56a9d5778b7dd68d607fbb",
+        "byteSize": 655132,
         "layout": {
           "ruleFont": 36,
           "titleFont": 48,
@@ -611,13 +612,12 @@
           "bottom": 852.0399999999998,
           "limit": 977,
           "lineCount": 4
-        },
-        "byteSize": 578752
+        }
       },
       "fr": {
-        "file": "generated-runner-hardware/onr_v1_130_lifesaver-nanosurgeons-fr-5e58d5dcf06e7000.webp",
-        "sha256": "5e58d5dcf06e70009b979fb0b5f609ee83de454a89f87365123fe55da3662b50",
-        "byteSize": 582200
+        "file": "generated-runner-hardware/onr_v1_130_lifesaver-nanosurgeons-fr-f1d285a31a63e239.webp",
+        "sha256": "f1d285a31a63e239bb9b189b797cd38b5119d35e3f716f53fbf768183ee5002e",
+        "byteSize": 651902
       }
     },
     {

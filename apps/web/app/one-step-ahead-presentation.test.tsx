@@ -209,7 +209,7 @@ it("merges the actual draw and tag removal only for the played source", () => {
     "runner",
   ).publicEvents.at(-1)!;
   expect(formatChronicleEvent(event, "runner").title).toContain(
-    "eine Karte gezogen und keine Tags entfernt",
+    "1 Karte gezogen · keine Tags entfernt",
   );
   expect(withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), "runner", undefined, undefined)).toEqual([]);
 

@@ -23656,8 +23656,6 @@
       "forgoNextActionsPending": 0,
       "runLockActionsPending": 5,
       "runnerRunLockCreditCost": 0,
-      "valuPakProgramInstallActionsRemaining": 0,
-      "valuPakTemporaryProgramInstallCredits": 0,
       "delayedInstallStartTurnResolvedSourceIds": [],
       "successfulRunExtraRunPending": false,
       "successfulRunExtraRunUsedThisTurn": false,
@@ -23674,7 +23672,6 @@
       "scoredBlackOpsAgendaThisTurn": true,
       "scoredBlackOpsAgendaLastTurn": false,
       "counterPreventionUsedSourceIdsThisTurn": [],
-      "edgerunnerTempsInstallActionsRemaining": 0,
       "scoredAgendaStartDrawChoiceResolvedSourceIds": [],
       "scoredAgendaStartDrawChoiceSelectedSourceIds": [],
       "fortActivityServerIdsSinceCorpTurnStart": [

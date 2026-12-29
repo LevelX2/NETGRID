@@ -2,7 +2,7 @@
   "sourceCommit": "773fd24e36f40684159dcbb80f222b43761b0634",
   "seed": "meta-ten-20261103-592-r2-039",
   "checkedStates": 350,
-  "stateHash": "fnv1a:5d984d6d",
+  "stateHash": "fnv1a:633ed7ad",
   "state": {
     "matchId": "match_2b18796b0c6a67fe",
     "baseline": {
@@ -28832,8 +28832,6 @@
       "forgoNextActionsPending": 0,
       "runLockActionsPending": 0,
       "runnerRunLockCreditCost": 0,
-      "valuPakProgramInstallActionsRemaining": 0,
-      "valuPakTemporaryProgramInstallCredits": 0,
       "delayedInstallStartTurnResolvedSourceIds": [],
       "successfulRunExtraRunPending": false,
       "successfulRunExtraRunUsedThisTurn": false,
@@ -28854,7 +28852,6 @@
       "scoredBlackOpsAgendaThisTurn": false,
       "scoredBlackOpsAgendaLastTurn": false,
       "counterPreventionUsedSourceIdsThisTurn": [],
-      "edgerunnerTempsInstallActionsRemaining": 0,
       "scoredAgendaStartDrawChoiceResolvedSourceIds": [],
       "scoredAgendaStartDrawChoiceSelectedSourceIds": [],
       "fortActivityServerIdsSinceCorpTurnStart": [

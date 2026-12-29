@@ -13,6 +13,7 @@ export const cardSpec = {
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
+    flavorText: "“Smile. For the other file.”",
     rulesText:
       "A: Remove one tag.\nA, [4]: Remove all tags.\nIf the Corp trashes this license, draw 2 cards.\nOnly one license can be in play. You cannot install one while another is in play.",
     capabilityText: [
@@ -22,6 +23,7 @@ export const cardSpec = {
     localizations: {
       de: {
         title: "Danshi-Lizenz",
+        flavorText: "„Einmal lächeln. Für die andere Akte.“",
         rulesText:
           "A: Entferne einen Tag.\nA, [4]: Entferne alle Tags.\nTrasht die Korp diese Lizenz, ziehe 2 Karten.\nSolange eine Lizenz im Spiel ist, darfst du keine weitere installieren.",
         capabilityText: [
@@ -31,6 +33,7 @@ export const cardSpec = {
       },
       fr: {
         title: "Licence Danshi",
+        flavorText: "« Souriez. Pour l’autre dossier. »",
         rulesText:
           "A : Retirez 1 tag.\nA, [4] : Retirez tous vos tags.\nSi la Corpo efface cette Licence, piochez 2 cartes.\nTant qu’une Licence est en jeu, vous ne pouvez pas en installer une autre.",
         capabilityText: [

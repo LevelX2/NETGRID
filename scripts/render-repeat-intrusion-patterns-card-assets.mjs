@@ -314,6 +314,7 @@ for (const source of catalog) {
       paragraphs: paragraphs.map((paragraph) => paragraph.replace(/\n/gu, " ")),
       rulesText: text.rulesText,
       flavorText: text.flavorText,
+      fitPrintedFlavor: true,
       ruleNote: regionRuleNote(
         subtypes,
         text.rulesText,

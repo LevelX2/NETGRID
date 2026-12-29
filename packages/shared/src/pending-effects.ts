@@ -1,3 +1,4 @@
+import type { ChronicleFlowCursor } from "./chronicle-sequence";
 import type {
   CardInstanceId,
   CardDefinitionId,
@@ -133,6 +134,8 @@ export type PendingAddTagContinuation =
     }
   | {
       kind: "corp_start_turn_satellite_choice";
+      /** Presentation-only cursor of the actual optional offer. */
+      turnStartTagRollChronicle?: ChronicleFlowCursor;
       sourceCardId: CardInstanceId;
       sourceDefinitionId: CardDefinitionId;
       nextRootCardIndex: number;
@@ -140,6 +143,8 @@ export type PendingAddTagContinuation =
     }
   | {
       kind: "corp_start_turn";
+      /** Retains the optional offer provenance through prevention. */
+      turnStartTagRollChronicle?: ChronicleFlowCursor;
       sourceCardId: CardInstanceId;
       sourceDefinitionId: CardDefinitionId;
       nextRootCardIndex: number;

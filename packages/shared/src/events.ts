@@ -77,6 +77,40 @@ export type ResolvedGameEffectKind =
   | "prevent_ice_subroutine"
   | "resolve_subroutine";
 
+/** Public turn-start roll provenance, from the actual native root cursor (not a card instance or choice ID). */
+export type PublicTurnStartTagRollBinding = {
+  originStateVersion: number;
+  sourceDefinitionId: CardDefinitionId;
+  turnSerial: number;
+  sourceOrdinal: number;
+  runAttempts: number;
+  dieFaces: number;
+  tagOn: number;
+};
+
+export function sameTurnStartTagRollBinding(
+  a: PublicTurnStartTagRollBinding | undefined,
+  b: PublicTurnStartTagRollBinding | undefined,
+): boolean {
+  return !!a && !!b &&
+    a.originStateVersion === b.originStateVersion &&
+    a.sourceDefinitionId === b.sourceDefinitionId && a.turnSerial === b.turnSerial &&
+    a.sourceOrdinal === b.sourceOrdinal && a.runAttempts === b.runAttempts &&
+    a.dieFaces === b.dieFaces && a.tagOn === b.tagOn;
+}
+
+export type PublicTurnStartTagRollDecision = PublicTurnStartTagRollBinding & (
+  | { decision: "decline" }
+  | { decision: "use"; pending: false }
+  | { decision: "use"; pending: true; rolls: number[] }
+);
+
+/** Actual tag receipt while an independent tag-triggered damage/reward still suspends the roll's caller. */
+export type PublicTurnStartTagRollReceived = PublicTurnStartTagRollBinding & {
+  rolls: number[];
+  receivedTags: number;
+};
+
 export type ResolvedGameEffect<Id extends string | number = string> = {
   effectId: Id;
   /** Produced during the next turn's opening within the same action. */
@@ -156,6 +190,8 @@ export type ResolvedGameEffect<Id extends string | number = string> = {
   randomDamageApplied?: boolean;
   randomEffectOutcome?: string;
   restrictedActionFamily?: RestrictedActionFamily;
+  /** Bound only on the actual optional turn-start roll terminal receipt. */
+  turnStartTagRoll?: PublicTurnStartTagRollBinding;
   runAttemptsLastTurn?: number;
   badPublicityAdded?: number;
   corpBadPublicityAfter?: number;
@@ -694,6 +730,9 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   scoredAgendaStartDrawDecision?: "draw" | "skip";
   selectedAdditionalDrawCount?: number;
   turnStartTagRollOpenedSourceDefinitionId?: CardDefinitionId;
+  turnStartTagRollOpened?: PublicTurnStartTagRollBinding;
+  turnStartTagRollDecision?: PublicTurnStartTagRollDecision;
+  turnStartTagRollReceived?: PublicTurnStartTagRollReceived;
   /** Actual HQ discards made publicly face up by a shared Corp virus pool.
    * Never populated for undisclosed selections or other moves to Archives. */
   faceupCorpHqDiscards?: Array<{

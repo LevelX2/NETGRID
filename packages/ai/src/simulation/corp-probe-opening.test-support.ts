@@ -19,7 +19,6 @@ const openings = {
     { gainCredit: true, actionIndex: 131 },
   ],
   hqFirst: ["hq"],
-  firstFort: ["rd", "mantis"],
   hqStop: ["rd", "contacts", "installUplink", "useUplink"],
   hqFunding: ["rd", "contacts", "installUplink", "useUplink", "useUplink"],
   reusableFort: ["rd", "r1"],
@@ -58,7 +57,6 @@ function setupAction(input: AiDecisionInput, step: Click) {
   // Take the first physical copy in the Runner's own grip, then require
   // exactly one legal command for that copy.
   const definition = {
-    mantis: 311,
     contacts: 309,
     installUplink: uplink,
     installKrash: 251,

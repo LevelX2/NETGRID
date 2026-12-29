@@ -5,16 +5,11 @@ Illustrationen durch eigenständige Motive, die beim Spielen erkennbar sind
 und zur Bedeutung der Karte passen. Die technischen Anleitungen bündelt die
 [Bildverwaltung](README.md).
 
-## Stand und nächste Entscheidung
+## Aktueller Stand
 
 Die [aktive Auswahl](../../../data/card-assets/delivery-selection.json) ist
-v6. Gegenüber v1 haben 101 von 976 Karten eine andere Illustration.
-In Runde 6 liegen 20 Vorschläge aus den 875 unveränderten Motiven vor.
-Die lokale Galerie liegt im Worktree `codex/bildreview-runde6` unter
-`output/bildreview-runde6/index.html`. Sie zeigt die bisherigen Karten
-und die Bildideen. Neue Illustrationen und ihre Übernahme sind offen.
-Nach Abschluss der Runde diesen Absatz aktualisieren und den Verweis auf
-die Arbeitsgalerie entfernen.
+v7. Gegenüber v1 haben 121 von 976 Karten eine andere Illustration.
+Für die nächste Auswahl bleiben 855 bisher unveränderte Motive.
 
 | Runde | Paketstand | Ergebnis                                                                       |
 | ----- | ---------- | ------------------------------------------------------------------------------ |
@@ -23,9 +18,10 @@ die Arbeitsgalerie entfernen.
 | 3     | v4         | 20 neue Motive und zwei Handkorrekturen. Elf Karten mit neuen Stimmungstexten. |
 | 4     | v5         | 20 Illustrationen. 14 Karten mit neuen Stimmungstexten.                        |
 | 5     | v6         | 20 Illustrationen. 14 Karten mit neuen Stimmungstexten.                        |
+| 6     | v7         | 20 Illustrationen, davon vier in früher CGI. Acht neue Stimmungstexte.         |
 
-Die 102 Änderungen betreffen 101 Karten. „In dieser Reihenfolge“ (MW-R31)
-wurde zweimal überarbeitet. Bei v3 bis v6 erfolgte die Rücksicherung aus
+Die 122 Änderungen betreffen 121 Karten. „In dieser Reihenfolge“ (MW-R31)
+wurde zweimal überarbeitet. Bei v3 bis v7 erfolgte die Rücksicherung aus
 dem synchronisierten OneDrive-Ordner. Die
 [Veröffentlichungsdaten](../../runbooks/card-asset-publication.md#veröffentlichter-und-anonym-geprüfter-bestand)
 enthalten die geprüften Paketstände und die Prüfsummen für eine erneute Rücksicherung.
@@ -37,6 +33,40 @@ sofort erkennbar sein. Bei „Gideons Pfandhaus“ lohnt sich etwa die Frage,
 ob der Blick zuerst auf das geprüfte Pfand fällt oder im Halbdunkel des
 Ladens hängen bleibt. Ein heller Umriss allein hilft wenig, wenn der
 interessante Teil des Motivs hinter dem Titel oder einem Symbol liegt.
+
+## Die Welt hinter dem Namen
+
+Das [ursprüngliche Netrunner von 1996](https://www.arasaka.de/content/introduction/whatisnetrunner.html)
+greift die Welt von [Cyberpunk 2020](https://sf-encyclopedia.com/entry/cyberpunk_game)
+auf. Der [Verlag](https://rtalsoriangames.com/cyberpunk/) ordnet Cyberpunk RED
+zeitlich zwischen 2020 und 2077 ein. Diese späteren Epochen können andere
+Technik und gesellschaftliche Verhältnisse zeigen. Bei Eigennamen
+und Berufsbezeichnungen zuerst nachsehen, welche Rolle sie in der
+ursprünglichen Spielwelt spielen. Beispiele aus Runde 6 helfen bei der Auswahl.
+
+- **The Shell Traders** sind unabhängige Runner in Kiribati. Sie handeln
+  mit Code und Daten, die auf Datenträgern per Post oder Kurier reisen.
+  Der Versand erklärt die Wartezeit bis zur Installation. Auf der Karte wird
+  die Muschel zum Siegel auf einem Luftpostbrief.
+  [The Top Runners’ Quarterly, AI Advisor, S. 55–56](https://www.arasaka.de/content/articles/trq/ai_advisor/aiadvisor.pdf#page=55)
+- **Crash Everett, Inventive Fixer** heißt auf Deutsch „Tüftler“. Ein
+  [Fixer](https://deaduplink.com/cyberpunk-2020-knowledge-base/roles/fixer)
+  organisiert über seine Kontakte auch schwer beschaffbare Ware. Zwei
+  Angebote auf Bildtelefonen erklären, warum Crash mehr Auswahl verschafft.
+- **Danshi License** lässt den Runner Tags entfernen.
+  [Danshi ID](https://deaduplink.com/cyberpunk-2020-knowledge-base/corporations/danshi-id)
+  wird im *Chromebook 1* mit einem Gerät für Dienstausweise in Verbindung
+  gebracht. Die abziehbare Fahndungsfolie auf dem Passbild ist unsere
+  Deutung. Ob diese Lizenz mit genau diesem Gerät entstand, bleibt offen.
+- **Vienna 22** gibt nach erfolgreichen Runs mehr Einblick ins HQ. Im
+  Spiegelbild des Hauses leuchten daher mehr Fenster als in der Fassade.
+  Die Herkunft der Zahl 22 ist ungeklärt.
+
+Bei der gemeinsamen Sichtung gezielt auch frühe 3D-Computergrafik prüfen.
+Für eine Netzszene eignen sich einfache Polygonkörper, harte Schlagschatten,
+Spiegelungen, gerasterte Verläufe und unnatürliche Perspektiven. Leuchtende
+Vektorlinien allein erzeugen einen anderen Eindruck. Für eine manipulierte
+Pressemeldung kann die sichtbare Schnittkante einer Fotomontage mehr erzählen.
 
 ## Von der Auswahl bis zur Abnahme
 

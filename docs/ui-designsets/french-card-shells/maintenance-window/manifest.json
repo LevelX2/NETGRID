@@ -1445,12 +1445,12 @@
       "printingId": "mw_r29_module_swap",
       "collectorNumber": "MW-R29",
       "title": "Échange de modules",
-      "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r29-1996.png",
-      "artSHA256": "cd813bde1c573694fdb0768defa459bf478b38915bd0c1a18b01c35eed5f25c7",
+      "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r29-83228aba7476.png",
+      "artSHA256": "83228aba74767c806e6f9b85586d1c854f31ac805b15bdf65b9e1a5efae79d17",
       "frenchRulesSHA256": "165e2a91a548101b2aa393586926e4ba8ed4e2dd3a66efd4c15c18a1066b5fad",
       "printedSpecSHA256": "e01a12b21da921db7efcce2cbd9d2451a16775e9a03542a64fefa0707c16346c",
       "file": "mw_r29_module_swap-fr-sans-titre.webp",
-      "sha256": "1f22a735ec787696d4ac7c557c65a7f440017fdde8bec956aa4e03d2cb64975c",
+      "sha256": "ce91cd1bc08ef7a41e018732050207e4fc4f2d2ffe23cff236caa552937216de",
       "ruleFont": 31.5
     },
     {

@@ -259,17 +259,22 @@ export {
   type ChronicleReceipt,
 } from "./chronicle-sequence";
 export { readCompletionDrawReceipt } from "./completion-draw-receipt";
-export { chronicleReceiptPresentationRole } from "./chronicle-receipt";
+export { chronicleReceiptPresentationRole, readTurnStartTagRollReceipts, isTurnStartTagRollEffect, readTurnStartTagRollResult } from "./chronicle-receipt";
 export { isValidDrawInstallReceipt, isValidCreditGainReceipt, isValidWithdrawalReceipt, isValidDrawReplacementReceipt, drawReplacementTrashEffect } from "./chronicle-receipt";
 export {
   projectChronicleSequences,
   type ChronicleSequenceDiagnostic,
+  type ChronicleRejectedGroup,
   type ChronicleStep,
   type ChronicleSequence,
 } from "./chronicle-sequence-projection";
 export {
   type ResolvedGameEffectKind,
   type ResolvedGameEffect,
+  type PublicTurnStartTagRollBinding,
+  sameTurnStartTagRollBinding,
+  type PublicTurnStartTagRollDecision,
+  type PublicTurnStartTagRollReceived,
   type PublicAbilityFamily,
   type PublicAbilityVisibility,
   PUBLIC_COUNTER_MUTATION_SCHEMA_VERSION,

@@ -28,6 +28,7 @@ vi.mock("next/navigation", () => ({
 }));
 const noop = () => {};
 const props: ComponentProps<typeof OptionsPanel> = {
+  simulationPacing: false,
   actionCueAutoDismissMs: 1000,
   actionCueDisplayMode: "window",
   actionCuesEnabled: true,
@@ -116,7 +117,8 @@ const attr = (node: DefaultTreeAdapterTypes.Element, name: string) =>
 
 describe("options tabs", () => {
   it("provides five semantic tabs and one labelled tabpanel", () => {
-    for (const [locale, messages] of Object.entries({ de, en, fr })) {
+    for (const locale of ["de", "en", "fr"] as const) {
+      const messages = { de, en, fr }[locale];
       const html = renderToStaticMarkup(
         createElement(IntlProvider, {
           locale,
@@ -184,7 +186,8 @@ describe("options tabs", () => {
   });
 
   it("keeps the self-identifying language selector in both options headers", () => {
-    for (const [locale, messages] of Object.entries({ de, en, fr })) {
+    for (const locale of ["de", "en", "fr"] as const) {
+      const messages = { de, en, fr }[locale];
       for (const view of [
         createElement(OptionsPanel, props),
         createElement(OptionsDialog, {

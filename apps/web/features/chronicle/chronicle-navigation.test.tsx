@@ -30,8 +30,9 @@ import {
 } from "../../test-utils/markup";
 import type { CatalogCardDetail } from "../catalog/catalog-types";
 import { ReadingPosition } from "../match-rail/reading-position";
+import { counterTitle, installedCounterLocation } from "./model/counter-detail";
 import { ChroniclePanel } from "./ChroniclePanel";
-import { shouldSuppressChronicleEventItem } from "./chronicle";
+import { shouldSuppressChronicleEventItem, type ChronicleTranslate } from "./chronicle";
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
@@ -385,26 +386,45 @@ it.each(["de", "en", "fr"] as const)(
       },
     };
     const t = createTranslator({ locale, messages: messages[locale], namespace: "Chronicle" });
+    const translate = t as unknown as ChronicleTranslate;
     for (const viewer of ["corp", "runner"] as const) {
       const view = presentation(listPublicCardViews(), locale, viewer);
       for (const added of [0, 1, 2]) {
         const remaining = added + 1;
-        const result = {
+        const scope = { kind: "installed_corp_card", serverId: "rd", area: "ice", positionKey: "ice:0" } as const;
+        const result: PublicGameEvent = {
           ...marker,
-          publicPayload: { ...marker.publicPayload, brokenIceVirusCounterAdded: added, remainingCounters: remaining },
+          publicPayload: {
+            ...marker.publicPayload, brokenIceVirusCounterAdded: added, remainingCounters: remaining,
+            brokenIceVirusCounterAssignmentCount: 1,
+            resolvedEffects: [{
+              effectId: 0, kind: "counter_change", side: "runner", visibility: "public",
+              reason: "runner_virus_successful_run", runId: 1, serverId: "rd",
+              sourceCardInstanceId: "pattel-copy", sourceDefinitionId: 258, targetCardDefinitionId: 434,
+              counterType: "pattel", addedCounterAmount: added, remainingCounters: remaining,
+              fortVirusCounter: { pending: added ? 0 : 1, prevented: 0, creditsPaid: 0, chargesSpent: 0, targetScope: scope },
+              ...(added ? { counterMutation: {
+                schemaVersion: "public-counter-mutation-v1", operation: "add", counterType: "pattel",
+                scope, before: 1, amount: added, after: remaining,
+              } as const } : {}),
+            }],
+          },
         };
         const html = view.renderMarkup([result, plain, protectedChoice, pending], "simple");
         const ids = markupAttributes(html, "div", "data-read-key");
-        expect(ids).toEqual(["8", "7:effect:0", "5"]);
+        expect(ids).toEqual(["8", "7:effect:0", "5:effect:0"]);
         const text = markupText(html);
         expect(text).toContain(t("details.hackCounterDecayChoiceOpened", { count: 2 }));
         expect(text).not.toContain(t("event.choiceResolved", {
           subject: t(viewer === "runner" ? "actor.you" : "actor.runner"),
         }));
         expect(text).not.toContain("Doppelganger Antibody");
-        expect(text).toContain(t("details.virusOnBrokenIce", {
-          subject: t(viewer === "runner" ? "actor.you" : "actor.runner"),
-          target: testCardTitle(434, locale), added, remaining,
+        expect(text).toContain(t("details.fortVirusCounterResult", {
+          source: testCardTitle(258, locale),
+          fort: t("details.counterTargetNamed", {
+            card: testCardTitle(434, locale), location: installedCounterLocation(scope, translate),
+          }),
+          counter: counterTitle("pattel", translate, added), added, remaining,
         }));
         expect(text).not.toContain(t("event.choiceResolved", {
           subject: t(viewer === "corp" ? "actor.you" : "actor.corp"),

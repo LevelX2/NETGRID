@@ -261,9 +261,26 @@ it.each([
       },
     });
     const decision = chooseAiAction(p.input);
-    expect(
-      p.input.legalActions.find((a) => a.actionId === decision.actionId)?.type,
-    ).toBe("end_turn");
+    const selected = p.input.legalActions.find(a => a.actionId === decision.actionId)!;
+    const plan = decision.decisionDebug!.planFirstDecision!;
+    expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
+    expect(plan.route).toMatchObject({ actionId: selected.actionId, stateVersion: state.stateVersion });
+    expect(selected.actionId).not.toBe(p.action.actionId);
+    // The separate R1 campaign is safe behind its funded ICE only at low Runner cash.
+    if (cash < 7) {
+      expect(selected).toMatchObject({ type: "rez_card", source: "c3bp", costs: [{ credits: 4 }] });
+      expect(plan.selectedPlan).toMatchObject({
+        moduleId: "corp.economy",
+        evidenceCodes: expect.arrayContaining(["corp_deferred_start_campaign:rez:r1:funded_ice"]),
+      });
+    } else {
+      expect(selected.type).toBe("end_turn");
+      expect(plan.selectedPlan?.moduleId).toBe("corp.complete_turn");
+    }
+    const after = execute(state, selected);
+    expect(after.cardInstances.c3va!.rezzed).toBe(false);
+    expect(after.cardInstances.c3bp!.rezzed).toBe(cash < 7);
+    expect(after.corp.credits).toBe(state.corp.credits - (cash < 7 ? 4 : 0));
   },
 );
 

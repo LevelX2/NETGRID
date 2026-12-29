@@ -1,3 +1,4 @@
+import { boundTurnStartTagRollSeries } from "../events/public-choice-context";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import { type GameState, type LegalAction } from "@netgrid/shared";
 import type { AutomaticEffectCollector, RuntimeDeps } from "./runtime-shared";
@@ -63,6 +64,7 @@ export function createTurnStartTagContinuationResolver(
           continuation.sourceDefinitionId
       )
         throw new Error("Die Corp-Start-Tag-Fortsetzung ist veraltet.");
+      const roll = boundTurnStartTagRollSeries(state, continuation);
       effects.push({
         effectId: `corp.start.classic.satellite_monitors.${continuation.sourceCardId}`,
         kind: tagsAdded > 0 ? "add_tags" : "counter_change",
@@ -73,7 +75,8 @@ export function createTurnStartTagContinuationResolver(
         sourceDefinitionId: continuation.sourceDefinitionId,
         sourceTitle: publicCardTitle(continuation.sourceDefinitionId),
         runAttemptsLastTurn: continuation.runAttemptsLastTurn,
-        dieSize: 6,
+        dieSize: roll?.dieFaces ?? 6,
+        ...(roll && { turnStartTagRoll: roll }),
         dieRolls: continuation.dieRolls.join(","),
         tagsAdded,
         runnerTagsAfter: state.runner.tags,

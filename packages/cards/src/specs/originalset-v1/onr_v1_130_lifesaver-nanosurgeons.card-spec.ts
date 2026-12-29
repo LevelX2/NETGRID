@@ -10,6 +10,7 @@ export const cardSpec = {
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
+    flavorText: "Halfway through my sentence, I remembered how it began.",
     rulesText:
       "A: Draw two cards. Use this ability only if you were damaged during any of your last three actions.\n\n[T]: Prevent 1 brain damage.",
     capabilityText: [
@@ -23,6 +24,7 @@ export const cardSpec = {
     localizations: {
       fr: {
         title: "Nanochirurgiens Lifesaver™",
+        flavorText: "Au milieu de ma phrase, son début m’est revenu.",
         rulesText:
           "A: Piochez deux cartes. N’utilisez cette capacité que si vous avez subi des dégâts au cours de l’une de vos trois dernières actions.\n\n[T] : prévenez 1 point de dégâts cérébraux.",
         capabilityText: [
@@ -36,6 +38,7 @@ export const cardSpec = {
       },
       de: {
         title: "Lifesaver-Nanochirurgen",
+        flavorText: "Mitten im Satz fiel mir wieder ein, wie er anfing.",
         rulesText:
           "A: Ziehe zwei Karten. Nur wenn du während einer deiner letzten drei Aktionen Schaden erlitten hast.\n\n[T]: Verhindere 1 Hirnschaden.",
         capabilityText: [

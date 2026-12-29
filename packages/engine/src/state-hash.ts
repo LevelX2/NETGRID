@@ -113,8 +113,36 @@ export function stripEventLogForHash(state: GameState): unknown {
   const canonicalTrace = trace
     ? canonicalTraceForHash(trace, normalizedProfile)
     : undefined;
+  // The new roll cursor is presentation provenance only. Preserve every
+  // mechanical operand of both native continuations and all other cursors.
+  const rollContinuation = state.pendingAddTagContinuation;
+  const rollProjection = rollContinuation &&
+    (rollContinuation.kind === "corp_start_turn_satellite_choice" || rollContinuation.kind === "corp_start_turn") &&
+    Object.hasOwn(rollContinuation, "turnStartTagRollChronicle")
+    ? (() => {
+        const { turnStartTagRollChronicle: _presentation, ...mechanics } = rollContinuation;
+        return { pendingAddTagContinuation: mechanics };
+      })()
+    : {};
+  // The native first-damage draw can park that same tag continuation.
+  // Canonicalize only its new presentation cursor, not the reward, return,
+  // or any old cursor/quantity in the mechanically bound parent.
+  const reward = state.pendingFirstDamageRewards;
+  const tagReturn = reward?.tagReturn;
+  const parkedRoll = tagReturn?.continuation;
+  const parkedRollProjection = reward?.returnTo === "tag_damage" &&
+    tagReturn?.callerKind === "corp_start_turn" &&
+    parkedRoll?.kind === "corp_start_turn" &&
+    Object.hasOwn(parkedRoll, "turnStartTagRollChronicle")
+    ? (() => {
+        const { turnStartTagRollChronicle: _presentation, ...mechanics } = parkedRoll;
+        return { pendingFirstDamageRewards: { ...reward, tagReturn: { ...tagReturn, continuation: mechanics } } };
+      })()
+    : {};
   return {
     ...stateWithoutTraceProfile,
+    ...rollProjection,
+    ...parkedRollProjection,
     ...(normalizedProfile !== DEFAULT_TRACE_RULES_PROFILE
       ? { traceRulesProfile: normalizedProfile }
       : {}),

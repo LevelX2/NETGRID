@@ -88,6 +88,16 @@ it("chooses native funded installation and rez at a defended fort, then earns on
   );
   const second = decide(first.after);
   expect(second.a).toMatchObject({ type: "rez_card", source });
+  expect(second.d.decisionDebug?.planFirstDecision?.turnPlanning?.heads).toContainEqual(
+    expect.objectContaining({
+      moduleId: "corp.economy",
+      semanticActionType: "economy.gain_credit",
+      selectedInLine: false,
+      assessment: expect.objectContaining({
+        evidenceCodes: expect.arrayContaining(["corp_non_strategic_residual_capacity_use"]),
+      }),
+    }),
+  );
   expect(second.a.costs).toEqual([{ credits: sourceRezCost }]);
   expect(second.after.corp.credits).toBe(8 - sourceRezCost);
   state = toRunnerTurnFromCorpMain(second.after);
