@@ -1,3 +1,4 @@
+import { runnerInstalledCardIds } from "../../mechanics/runner-installed-cards";
 import { runnerBaseLinkAfterResourceRestrictions } from "../run/runner-trace-subroutine-restriction";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import {
@@ -31,14 +32,6 @@ function definitionFor(
     : undefined;
   if (!definition) throw new Error(`Unbekannte Karte: ${cardId}`);
   return definition;
-}
-
-function runnerInstalledCardIds(state: GameState): CardInstanceId[] {
-  return [
-    ...state.runner.rig.programs,
-    ...state.runner.rig.hardware,
-    ...state.runner.rig.resources,
-  ];
 }
 
 function runnerCoreLink(state: GameState): number {
