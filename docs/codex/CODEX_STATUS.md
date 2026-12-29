@@ -112,6 +112,22 @@ still open. The next proposed checks cover delayed agenda access after
 reinstallation (S5-A) and Territory protection during multi-card trash
 (S5-B).
 
+### Better Tests
+
+[Better Tests](../architecture/better-tests.md) is the single project reference
+for focused, stable and economical tests. The original P3 Dot review remains
+in progress. On 29 December, 38 test packages remained open: 31 queued browser
+and Windows packages, six blocked packages and one partial Linux HTTP check.
+Seven recently accepted packages are archived; 72 reviewed test files from
+that stage, including the F42 partial adoption, are in local main.
+
+The original JS/TS file inventory has grown from 3,512 to 3,822 at the documented
+comparison commit. Added paths and new cases in existing files still need
+reconciliation with the actual review scopes. These counts do not establish
+quality coverage or a CI speedup. F42 retains the MW-R22 asset-publication
+prerequisite and two native French card-layout findings. Read the project
+page for current decisions and the separate local evidence requirements.
+
 ### Chronik-Rework
 
 The [history redesign](../architecture/localization/chronik-rework/Projektblatt.md)

@@ -17,6 +17,14 @@ Die [fünf technischen Leitfäden](../README.md#technische-leitfäden) erklären
 Sprachwahl, Deckbau, beide importierten Erweiterungen, Wartungsfenster und
 die Verwaltung der Kartenbilder.
 
+## Better Tests
+
+[Better Tests](better-tests.md) führt die laufende Prüfung und Überarbeitung
+des Testbestands: fachliche Aussage, Stabilität bei erlaubtem Wachstum,
+Laufzeit, Dot-Abnahme und Nachpflege neuer Tests. Gemeinsame Anforderungen
+stehen im [Testvertrag](test-tiers-and-package-boundaries-2026-07-10.md),
+die Ausführung im [Test-Runbook](../runbooks/testing.md).
+
 ## Spielchronik
 
 Das [Projektblatt zum Chronik-Rework](localization/chronik-rework/Projektblatt.md)

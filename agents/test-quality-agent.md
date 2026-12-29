@@ -33,6 +33,9 @@ und die betroffenen Fachverträge.
 
 ## Projektspezifische Hinweise
 
+- Bei der Fortsetzung der Testüberarbeitung zuerst das führende Projekt
+  [Better Tests](../docs/architecture/better-tests.md) lesen. Dort stehen der
+  aktuelle Prüfumfang, offene Nachweise und die Nachpflege neuer Tests.
 - Zentrale Tests liegen unter:
   - `packages/engine/src/index.test.ts`
   - `packages/ai/src/index.test.ts`
