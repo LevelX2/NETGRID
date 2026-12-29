@@ -348,6 +348,16 @@ export function createAccountReset(
   });
 }
 
+/** Plain HTTP maintenance is loopback-only. HTTPS shares the game's origin. */
+export function maintenanceStatusHref(): string {
+  const path = "/maintenance/status";
+  if (typeof window === "undefined" || window.location.protocol !== "http:")
+    return path;
+  const url = new URL(path, window.location.origin);
+  url.hostname = "127.0.0.1";
+  return url.href;
+}
+
 export function inviteTokenFromLocation(search: string, hash = ""): string {
   const params = hash.startsWith("#invite=") ? hash.slice(1) : search;
   return new URLSearchParams(params).get("invite")?.trim() ?? "";
