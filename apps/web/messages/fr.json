@@ -3765,6 +3765,7 @@
   },
   "Chronicle": {
     "resultList": {
+      "searchOpen": "Recherche dans la pile : sélection en attente",
       "played": "{source} joué :",
       "activated": "{source} activé :",
       "source": "{source} :",

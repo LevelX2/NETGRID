@@ -718,6 +718,8 @@ export type PublicEventPayload = Partial<AccessProgress> & {
       };
   /** Ordered references to public receipts from this transition. */
   chronicleParts?: PublicChroniclePart[];
+  /** Native public Stack-to-Grip search with an optional found-card install. */
+  revealedSearchInstall?: true;
   /** Public progress of a turn-start ordering; contains no private source identities. */
   turnStartOrderOpened?: { side: Side; stateVersion: number };
   turnStartOrderResolved?: { side: Side; stateVersion: number };

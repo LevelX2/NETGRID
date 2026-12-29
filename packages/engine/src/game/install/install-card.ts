@@ -38,6 +38,7 @@ import { recordRunnerReinstallation } from "../../mechanics/runner-installation-
 import { placeCorpRoot } from "./corp-root-placement";
 import {
   isGrantedGripInstall,
+  assertRevealedSearchInstallOrigin,
   finishGrantedGripInstall,
   grantedGripInstallDiscount,
 } from "./runner-draw-install-state";
@@ -287,6 +288,8 @@ export function installCard(
     host.state,
     legalAction,
   );
+  if (legalAction.payload?.gripInstallOriginActionId !== undefined)
+    assertRevealedSearchInstallOrigin(host.state);
   const grantedGripInstall = isGrantedGripInstall(host.state, legalAction);
   const hardwareBundleDiscount = grantedGripInstallDiscount(
     host.state,

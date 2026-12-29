@@ -60,6 +60,28 @@ function hqEvent(version: number, origin: number, phase: "choose" | "shown" | "d
       discardPriceHqValue: 5, discardPriceHqCount: count, discardPriceHqStage: phase } };
 }
 
+/** Synthetic public search receipts; actual native payment and disclosure are tested at their owners. */
+function searchEvent(version: number, origin: number, step: number, phase: string, found: number[] = [1241, 1241]): PublicGameEvent {
+  const opening = phase === "opened";
+  const terminal = ["empty", "unavailable", "installed", "declined"].includes(phase);
+  const claim = { originStateVersion: origin, startId: 7, step, owner: "runner", sourceDefinitionId: 1221,
+    status: phase === "declined" ? "declined" : terminal ? "completed" : "open",
+    receipt: { kind: "revealedSearchInstall", phase, ...(!opening && { foundDefinitionIds: found }) } } as PublicChroniclePart;
+  const start = opening || step === 1;
+  return { ...event(version, claim), turnSerial: 5, type: opening ? "play_event" : "resolve_choice",
+    publicPayload: { actor: "runner", chronicleParts: [claim], revealedSearchInstall: true,
+      hiddenZoneBarrier: true,
+      ...(start && { hiddenZoneAction: "p3_37_search_stack_to_grip", sourceDefinitionId: 1221, searchedZone: "runner_stack",
+        shufflePerformed: !opening }),
+      ...(opening && { cardDefinitionId: 1221, normalCreditsSpent: 1 }),
+      ...(step === 1 && { searchDestination: "runner_grip", selectedCount: found.length, movedCardCount: found.length,
+        ...(found.length && { publicRevealKind: "reveal", publicRevealDefinitionId: found[0], revealedCount: found.length,
+          ...(found.length > 1 && { publicRevealDefinitionIds: found.join(",") }) }) }),
+      ...(!opening && phase !== "empty" && { drawInstallFromSearch: true, drawInstallSourceDefinitionId: 1221,
+        drawInstallDrawnCount: 0, drawInstallStatus: phase === "found" ? "drawing" : phase }),
+      ...(phase === "installed" && { drawInstallTargetDefinitionId: found[0], drawInstallCredits: 0 }) } };
+}
+
 describe("chronicle projection of accepted public event windows (synthetic)", () => {
   it("uses explicit binding for interleaved sequences of one source, without joining their facts", () => {
     const input = [
@@ -73,6 +95,12 @@ describe("chronicle projection of accepted public event windows (synthetic)", ()
       event(17, part(10, 3, "completed")),
       event(18, part(18, 0, "declined")),
     ];
+    const searches = [searchEvent(30, 30, 0, "opened"), searchEvent(31, 30, 1, "offered"),
+      searchEvent(32, 30, 2, "installed"), searchEvent(33, 33, 0, "opened"), searchEvent(34, 33, 1, "empty", [])];
+    const searchPlan = projectChronicleSequences(searches);
+    expect(searchPlan.diagnostics).toEqual([]);
+    expect(searchPlan.sequences.map(g => g.steps.map(s => s.part.step))).toEqual([[0,1,2],[0,1]]);
+    expect(searchPlan.sequences[0]?.steps[1]?.part.receipt).toMatchObject({ foundDefinitionIds: [1241,1241] });
     const before = structuredClone(input);
     const plan = projectChronicleSequences(input);
     expect(plan.diagnostics).toEqual([]);
@@ -100,6 +128,12 @@ describe("chronicle projection of accepted public event windows (synthetic)", ()
     };
     const plan = projectChronicleSequences([start, end]);
     expect(plan.diagnostics).toEqual([]);
+    const searchOpen = searchEvent(40,40,0,"opened");
+    const searchOffer = { ...searchEvent(41,40,1,"offered"), historyRevision: 2 };
+    const searchEnd = { ...searchEvent(42,40,2,"installed"), historyRevision: 3 };
+    expect(projectChronicleSequences([searchOpen, searchOffer, searchEnd]).sequences[0]?.condition).toBe("continuous");
+    expect(projectChronicleSequences([searchOffer, searchEnd]).sequences[0]?.condition).toBe("incomplete");
+    expect(projectChronicleSequences([searchOpen, searchEnd]).sequences[0]?.condition).toBe("fragment");
     const first = { eventId: start.eventId, historyRevision: 0 };
     const last = { eventId: end.eventId, historyRevision: 3 };
     expect(plan.history.eventAt(first)).toBe(start);
@@ -149,6 +183,27 @@ describe("chronicle projection of accepted public event windows (synthetic)", ()
   });
 
   it("rejects competing claims on the same receipt and preserves an independent receipt", () => {
+    const searchOpen = searchEvent(50,50,0,"opened");
+    const searchOffer = searchEvent(51,50,1,"offered");
+    const searchEnd = searchEvent(52,50,2,"installed");
+    const unrelated = part(52,0,"completed",2,0);
+    const searchConflict = { ...searchEnd, publicPayload: { ...searchEnd.publicPayload,
+      resolvedEffects: event(52).publicPayload.resolvedEffects!,
+      chronicleParts: [...searchEnd.publicPayload.chronicleParts!, ...searchEnd.publicPayload.chronicleParts!, unrelated] } };
+    expect(projectChronicleSequences([searchOpen,searchOffer,searchConflict]).diagnostics.map(d=>d.code)).toContain("duplicate_receipt");
+    expect(projectChronicleSequences([searchOpen,searchOffer,searchConflict]).byEventId.get(searchConflict.eventId)?.map(s=>s.part.receipt.kind)).toEqual(["effect"]);
+    for (const patch of [{ movedCardCount: 1 }, { shufflePerformed: false }, { publicRevealDefinitionIds: "1241,1242" }]) {
+      const bad = { ...searchOffer, publicPayload: { ...searchOffer.publicPayload, ...patch } };
+      expect(projectChronicleSequences([searchOpen,bad]).diagnostics.map(d=>d.code)).toContain("invalid_receipt");
+    }
+    for (const patch of [{ actor: "corp" }, { actionType: "gain_credit" }, { installCostPaid: 1 }]) {
+      const bad = { ...searchEnd, publicPayload: { ...searchEnd.publicPayload, ...patch } } as PublicGameEvent;
+      expect(projectChronicleSequences([searchOpen,searchOffer,bad]).diagnostics.map(d=>d.code)).toContain("invalid_receipt");
+    }
+    const supportedInstall = { ...searchEnd, type: "install_card", publicPayload: { ...searchEnd.publicPayload, installCostPaid: 0 } };
+    expect(projectChronicleSequences([searchOpen,searchOffer,supportedInstall]).diagnostics).toEqual([]);
+    const changedSearch = searchEvent(52,50,2,"installed",[1241,1242]);
+    expect(projectChronicleSequences([searchOpen,searchOffer,changedSearch]).diagnostics.map(d=>d.code)).toContain("binding_mismatch");
     const hq = hqEvent(40,40,"choose");
     const independent = part(40,0,"completed",1,0);
     const conflict = { ...hq, publicPayload: { ...hq.publicPayload,

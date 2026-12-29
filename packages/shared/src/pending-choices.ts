@@ -764,6 +764,8 @@ export type ChoiceRequest = {
   visibility: EventVisibilityClass;
   stackSearchResolution?: StackSearchResolution;
   cardSearchPresentation?: CardSearchPresentation;
+  /** Current public search-install presentation provenance only. */
+  revealedSearchInstallChronicle?: import("./chronicle-sequence").ChronicleFlowCursor;
   traceCorpPayment?: TraceCorpPaymentChoice;
   corpStartDrawQuote?: {
     sourceCardInstanceId: CardInstanceId;

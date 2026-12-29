@@ -3,7 +3,75 @@ import { reportChronicleFlowCursor } from "../../mechanics/chronicle-flow-cursor
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { activeRunnerStartGripInstallRule } from "./runner-start-grip-install";
 import { engineCardByDefinitionId } from "@netgrid/cards/engine";
-import type { GameState, LegalAction } from "@netgrid/shared";
+import { CHRONICLE_START_SLOTS } from "@netgrid/shared";
+import type { CardDefinitionId, CardSearchPresentation, CardToGripSearchFilter, ChronicleFlowCursor, GameState, LegalAction, RevealedSearchInstallReceiptPhase } from "@netgrid/shared";
+
+export function revealedSearchInstallEffect(definitionId: CardDefinitionId, filter?: CardToGripSearchFilter | CardSearchPresentation["selectableFilter"]) {
+  return cardImplementationForDefinitionId(definitionId)?.abilities?.flatMap(a => a.effects ?? []).find(e =>
+    e.kind === "search_stack_to_grip" && (filter === undefined || e.filter === filter) && e.revealToCorp && e.shuffleAfterwards && e.installFoundCard === true);
+}
+
+/** Current native owner validates provenance before choice/payment, not during offer projection. */
+export function assertRevealedSearchInstallOrigin(state: GameState, currentAction?: LegalAction): void {
+  const pending = state.pendingRunnerDrawInstall;
+  const search = pending?.searchResult;
+  if (!pending || !search || !revealedSearchInstallEffect(pending.sourceDefinitionId, search.filter)) return;
+  const cursor = search.chronicle;
+  const current = state.stateVersion + (currentAction ? 1 : 0);
+  const resolvedAt = search.resolvedAtStateVersion;
+  if (!cursor || !Number.isSafeInteger(resolvedAt) || resolvedAt! <= 1 ||
+      cursor.originStateVersion !== resolvedAt! - 1 || cursor.startId !== CHRONICLE_START_SLOTS.revealedSearchInstall ||
+      !Number.isSafeInteger(cursor.originStateVersion) || cursor.originStateVersion <= 0 ||
+      !Number.isSafeInteger(cursor.step) || cursor.step < 1 ||
+      !Number.isSafeInteger(cursor.lastReportedStateVersion) || cursor.lastReportedStateVersion! > current ||
+      cursor.lastReportedStateVersion! - cursor.originStateVersion < cursor.step ||
+      (cursor.step === 1 && cursor.lastReportedStateVersion! !== resolvedAt) ||
+      (pending.stage === "choosing" && cursor.lastReportedStateVersion !== state.stateVersion &&
+        (!currentAction || cursor.lastReportedStateVersion !== current)))
+    throw Error("revealed_search_install_origin_invalid");
+  if (cursor.lastReportedStateVersion === state.stateVersion + 1) {
+    const report = currentAction?.revealedSearchInstallChronicle;
+    if (!report || report.sourceDefinitionId !== pending.sourceDefinitionId ||
+        report.cursor.originStateVersion !== cursor.originStateVersion || report.cursor.startId !== cursor.startId ||
+        report.cursor.step !== cursor.step || report.cursor.lastReportedStateVersion !== cursor.lastReportedStateVersion)
+      throw Error("revealed_search_install_origin_invalid");
+  }
+  // The native install payment window retains current provenance, not history.
+  const window = state.runnerCostPenaltySupportWindow;
+  if (pending.stage === "installing" && window) {
+    const target = pending.installAction?.payload?.cardId;
+    if (window.paymentContext !== "runner_install" ||
+        window.originalActionId !== pending.installAction?.actionId ||
+        window.windowId !== window.createdAtStateVersion + 1 ||
+        typeof target !== "string" || !search.targetCardIds.includes(target) ||
+        pending.installAction?.payload?.gripInstallOriginActionId !== pending.originActionId ||
+        window.createdAtStateVersion !== resolvedAt)
+      throw Error("revealed_search_install_origin_invalid");
+    if (window.windowId === state.stateVersion + 1) {
+      // The consumed native choice is opening this window in this transition.
+      if (!currentAction || currentAction.actionId !== window.originalActionId ||
+          cursor.lastReportedStateVersion !== state.stateVersion || cursor.step !== 1 ||
+          window.revealedSearchInstallOrigin !== undefined)
+        throw Error("revealed_search_install_origin_invalid");
+    } else {
+      const origin = window.revealedSearchInstallOrigin;
+      if (!origin || !origin.cursor ||
+          origin.sourceCardId !== pending.sourceCardId ||
+          origin.sourceDefinitionId !== pending.sourceDefinitionId ||
+          origin.originActionId !== pending.originActionId ||
+          origin.selectedCardId !== target ||
+          !Array.isArray(origin.foundDefinitionIds) ||
+          origin.foundDefinitionIds.length !== search.targetCardIds.length ||
+          search.targetCardIds.some((id, index) => !state.cardInstances[id] ||
+            state.cardInstances[id]!.definitionId !== origin.foundDefinitionIds[index]) ||
+          cursor.step !== 2 || cursor.lastReportedStateVersion !== window.windowId ||
+          origin.cursor.originStateVersion !== cursor.originStateVersion ||
+          origin.cursor.startId !== cursor.startId || origin.cursor.step !== cursor.step ||
+          origin.cursor.lastReportedStateVersion !== cursor.lastReportedStateVersion)
+        throw Error("revealed_search_install_origin_invalid");
+    }
+  }
+}
 
 export const RUNNER_DRAW_INSTALL_SOURCE =
   "runner.draw_then_optional_grip_install";
@@ -143,6 +211,7 @@ export function queueFoundGripInstall(
   sourceCardId: import("@netgrid/shared").CardInstanceId,
   targetCardIds: import("@netgrid/shared").CardInstanceId[],
   filter: import("@netgrid/shared").CardToGripSearchFilter,
+  chronicle?: ChronicleFlowCursor,
 ): void {
   if (
     state.pendingRunnerDrawInstall ||
@@ -157,9 +226,10 @@ export function queueFoundGripInstall(
     turnSerial: state.turnSerial,
     stage: "drawing",
     drawnCount: 0,
-    searchResult: { targetCardIds, filter },
+    searchResult: { targetCardIds, filter, ...(chronicle && { chronicle, resolvedAtStateVersion: state.stateVersion + 1 }) },
   };
   runnerDrawInstallBinding(state);
+  assertRevealedSearchInstallOrigin(state, action);
 }
 
 /** Only an exact, already selected effect route waives the ordinary install action. */
@@ -212,6 +282,33 @@ export function reportRunnerDrawInstall(
         pending.hardwareBundle.discountAvailable,
     };
     return;
+  }
+  if (pending.searchResult && revealedSearchInstallEffect(pending.sourceDefinitionId, pending.searchResult.filter)) {
+    assertRevealedSearchInstallOrigin(state, action);
+    const cursor = pending.searchResult.chronicle!;
+    const phase: RevealedSearchInstallReceiptPhase = status === "drawing" ? "found" : status as RevealedSearchInstallReceiptPhase;
+    if (!["found", "offered", "installing", "installed", "declined", "unavailable"].includes(phase))
+      throw Error("revealed_search_install_phase_invalid");
+    action.revealedSearchInstallChronicle = {
+      cursor: reportChronicleFlowCursor(state, cursor),
+      sourceDefinitionId: pending.sourceDefinitionId,
+      receipt: { kind: "revealedSearchInstall", phase: phase as Exclude<RevealedSearchInstallReceiptPhase, "opened">, foundDefinitionIds: pending.searchResult.targetCardIds.map(id => state.cardInstances[id]!.definitionId) },
+    };
+    const window = state.runnerCostPenaltySupportWindow;
+    if (phase === "installing" && window?.windowId === state.stateVersion + 1) {
+      // Store the exact current opening binding after the native report advances.
+      const target = pending.installAction?.payload?.cardId;
+      if (typeof target !== "string" || !pending.searchResult.targetCardIds.includes(target))
+        throw Error("revealed_search_install_origin_invalid");
+      window.revealedSearchInstallOrigin = {
+        cursor: { ...action.revealedSearchInstallChronicle.cursor },
+        sourceCardId: pending.sourceCardId,
+        sourceDefinitionId: pending.sourceDefinitionId,
+        originActionId: pending.originActionId,
+        selectedCardId: target,
+        foundDefinitionIds: pending.searchResult.targetCardIds.map(id => state.cardInstances[id]!.definitionId),
+      };
+    }
   }
   if (rule.drawCount > 0 && !pending.chronicle)
     throw Error("runner_draw_install_chronicle_missing");

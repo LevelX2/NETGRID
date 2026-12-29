@@ -36,13 +36,13 @@ Journal bleibt vollständig; es wird nicht durch die sichtbare Chronik ersetzt.
 
 | Gegenstand | Belegter Stand |
 | --- | --- |
-| Produktstand | CHR-05b.1 / Nacharbeit 1 / FINAL-v2 auf fester Vorbasis `6902efb364aac3e68e763537170da11c57b14b9d`; gezielte Paketprüfung siehe unten. Andere main-Änderungen werden getrennt erhalten und bewertet |
+| Produktstand | CHR-05c.1 / Nacharbeit 1 / FINAL-v2 auf fester Basis `4b3d187e4a3117554532f2da93d444c824080c3a`; gezielte lokale Paketprüfung; Auftragsseite und private Evidence binden Abnahme, Commit und Integration. CHR-05b.1 FINAL-v2 bleibt abgenommen und integriert; andere main-Änderungen bleiben getrennt |
 | Eigener Arbeitsbereich | `codex/chronik-rework` in `C:/Users/Lui/.codex/worktrees/chronik-rework/NETGRID`; main entwickelt sich durch andere Threads weiter |
 | Gesamtgoal | Pausiert; keine Gesamtabnahme oder automatische Reaktivierung |
 | Gesonderter Paketzyklus | Gesondert freigegebene Lieferprüfung alle 30 Minuten; operative Wiederaufnahme und Schedulerzustand führt das private Journal |
-| Zuletzt geprüftes Produktpaket | [CHR-05b.1 · Private HQ-Durchsicht · P2](https://chatgpt.com/space/page_7c4ed23e62d481918aadf9338dfffcee) verwendet den gemeinsamen Ablaufowner und verbindliche aktuelle Herkunft. FINAL-v2 lokal gezielt geprüft; dieselbe Auftragsseite und private Evidence binden Abnahme, Commit und Integration. FINAL-A ist kein abgenommener Paketstand |
-| Nächstes Dot-Paket | Nach eigenständiger Abnahme und Integration folgt genau eine weitere belegte kleine Migration aus der Roadmap. Den tatsächlichen Zuschnitt, Bearbeitungsstatus und die feste gesicherte Basis führt der jeweilige verlinkte Eintrag der [Auftragsliste](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c); bereits abgenommene Familien werden nicht neu eingereiht |
-| Produktumfang | Chronikmodell ohne Tests: 138 Dateien, feste Paketbasis 26.757 → FINAL-v2 26.749 (−8). Nach Abgleich mit main `ce97568bc6`: 26.752 (+3 fremde Zeilen gegenüber der festen Paketbasis). Ursprünglich 25.677; diese kleine Modellreduktion ist keine Gesamtreduktion. Produkt im gesamten Paket +265/−112, Tests +262/−20, Kataloge 0, gelieferte Dokumentation +45/−10 |
+| Zuletzt geprüftes Produktpaket | [CHR-05c.1 · Öffentliche Suchfunde und optionale Installation · P2](https://chatgpt.com/space/page_08152f6c85b88191847555fee81ca317) verwendet den gemeinsamen Ablaufowner und die aktuelle native Zahlungsherkunft. FINAL-v2 lokal gezielt geprüft; dieselbe Auftragsseite und private Evidence binden Abnahme, Commit und Integration. FINAL-A ist kein abgenommener Paketstand |
+| Aktuelles Dot-Paket | [CHR-05c.1 · Öffentliche Suchfunde und optionale Installation](https://chatgpt.com/space/page_08152f6c85b88191847555fee81ca317); nach eigenständiger Abnahme und Integration folgt genau eine weitere belegte kleine Migration aus der Roadmap. Den tatsächlichen Zuschnitt, Bearbeitungsstatus und die feste gesicherte Basis führt der jeweilige verlinkte Eintrag der [Auftragsliste](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c); bereits abgenommene Familien werden nicht neu eingereiht |
+| Produktumfang | Chronikmodell ohne Tests: 138 Dateien, feste Paketbasis 26.752 → FINAL-v2 26.877 physische Zeilen (+125). Ursprünglich 25.677; keine Gesamtreduktion. FINAL-A gleicher Modellumfang, aber nicht abgenommen. Produkt 23 Dateien +524/−68, Tests 3 +341/−2, Kataloge 3 +3/−0; Dokumentation getrennt in der Auftragsrückgabe |
 | Gesamtabdeckung | Offen; zusätzliche Familien, Pilot-Gesamtabnahmen, Bediennachweise, Modusrückbau und Abschlussaudit dürfen nicht aus Einzelpaketen abgeleitet werden |
 
 CHR-01 bis CHR-03 haben Bestand, Messbasis, strukturierte Zug-/Runzuordnung,
@@ -97,7 +97,40 @@ Beobachter, simple/medium/full, native öffentliche Zwillinge, zwei echte
 Aktivierungen, JSON/Replay sowie kontrollierte Revisionen, Lücken und
 Konflikte. Eine synthetische unabhängige Creditfolge ist ausdrücklich als
 solche gekennzeichnet. Die Proben ersetzen kein Browser-Undo und keine
-weitere Familien- oder Gesamtabnahme. 05c und weitere Familien bleiben offen.
+weitere Familien- oder Gesamtabnahme.
+
+**CHR-05c.1 · Öffentlich vorgezeigte Stack-Suche mit optionaler Installation.**
+Nur das bestehende Profil mit Handbewegung, Vorzeigen, Mischen und
+installFoundCard erhält den geschlossenen Beleg im gemeinsamen Ablauf.
+Aktuelle Herkunft ist ab Suchwahl verpflichtend, einschließlich eines
+echten unterbrochenen Installationszahlungsfensters. FINAL-A war lokal
+nicht abgenommen: Die Rückkehr verlangte einen älteren Journaleintrag, den
+ein legitimer Replay-Snapshot nicht mitführt. FINAL-v2 bindet beim
+tatsächlichen Öffnen des bestehenden Zahlungsfensters die aktuellen
+Präsentationsfakten und vergleicht sie vor der späteren Zahlung mit dem
+aktuellen mechanischen Fenster und ausgewählten Installationsvorgang. Kein
+altes Journal, zweiter Verlauf oder Ersatz aus plausibler Versionsrechnung.
+Die frühere
+projectSearch-Fortschreibung entfällt für dieses Profil. Die vorhandene
+Ergebnisliste übernimmt tatsächliche Suchzahlung, Funde und Mischen sowie
+Angebot, Installation, Verzicht oder Unverfügbarkeit. Zweiter Fund und
+unabhängige Effekte bleiben erhalten; Picos private Durchsicht und spätere
+autorisierte öffentliche Folge bleiben eigenständig. Kein Browser-Undo,
+keine weitere Familien- oder Gesamtabnahme. Gezielt geprüft: 3 Shared-,
+9 native und 6 Webvarianten (einschließlich benachbarter Ziehinstallation
+und nummeriertem Angebotsweg), 27 kontrollierte Herkunftsablehnungen
+(einschließlich der bisherigen 20). Die echte Codex-Snapshot-Replay-Probe
+war gegen FINAL-A rot und ist nach der Korrektur grün; direkter gekürzter
+funded-Zustand und JSON-Roundtrip erreichen denselben Endhash und
+tatsächliche Abschlussfakten beider berechtigten öffentlichen Sichten,
+nicht behauptete Gleichheit unterschiedlich langer Verläufe.
+Lokal dieselben 36 expliziten Typ-Einstiege mit tatsächlicher strikter
+Konfiguration und echten Imports geprüft: feste Basis 2.761, Produktstand
+2.777 Programmdateien. Dieselben zehn vorbestehenden TS2345-Lokalediagnosen
+in unveränderten Webpfaden, keine neue Diagnose; die Typprüfung ist nicht
+grün. I18n lokal erneut bestanden: 5.910 übereinstimmende Meldungen,
+3 Sprachen, 74 Oberflächen. Keine breiten Paketprüfungen. Weitere Familien
+bleiben offen.
 
 Weitere abgenommene Bausteine umfassen gebundene Runzahlungen und
 Rückversetzungen, den gemeinsamen Primäreinstieg, Ziehinstallation mit
@@ -225,7 +258,7 @@ vor dem weiteren Familienausbau vorgezogen. Die Zahlungs-/Gewinnabnahme
 von CHR-04 sowie die Pilotabnahmen CHR-05b/c bleiben eigenständig.
 CHR-12.9 bezeichnet Hinweise; `04a.12.9` ist ein eigener Zahlungsfall.
 
-Nach Abschluss des laufenden CHR-11c.2 nur die nächste tatsächlich offene
+Nach Abschluss des jeweils laufenden Pakets nur die nächste tatsächlich offene
 Familie anhand der Migrationskarte auswählen. Bekannte Varianten verwenden
 ihren gemeinsamen Owner. Die Reihenfolge darf keinen noch offenen Pfad
 durch eine globale Fertigmeldung verdecken. Weitere bei der Bestandsaufnahme
@@ -342,7 +375,7 @@ erfüllt diese Grenze nicht.
 | [Messung](Messung.md) | Reproduzierbare Ausgangsvergleichsmessung; bis zum Endvergleich und solange daraus Aussagen abgeleitet werden |
 | [Laufende Dot-Aufträge](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c) | Auftrag, Rückgabe und lokale Abnahme des jeweiligen Pakets; nach Abschluss verwertbare Erkenntnisse hier beziehungsweise im zuständigen Vertrag pflegen |
 | Privates `docs/Berichte/Chronik-Rework/Arbeitsstand.md` im Worktree | Detaillierte Abnahme- und Wiederherstellungsnachweise; aktueller Wiederaufnahmekopf statt vollständiger Chronik lesen |
-| Private Originalpatches, fünf Stashes und Integritäts-/Prüf-/Übergabenachweise | Unabgenommene Arbeit, eindeutige Rückgaben und noch benötigte Abnahmen erhalten; vor späterer Entfernung aktuellen Bedarf prüfen |
+| Private Originalpatches, gesicherte Entwürfe und Integritäts-/Prüf-/Übergabenachweise | Unabgenommene Arbeit, eindeutige Rückgaben und noch benötigte Abnahmen erhalten; vor späterer Entfernung aktuellen Bedarf prüfen |
 | Privates ursprüngliches Auftragsbündel im Hauptcheckout | Der pausierte Goaltext verweist noch auf diese Eingangsunterlagen; bis zur Ablösung dieses Lesepfads erhalten. Für aktuelle Entscheidungen führt diese Projektseite |
 | Private Architekturprüfung `Architekturpruefung-78e01b64bb.md` | Eigenständige Vergleichsmessung und Abhängigkeitsanalyse mit dokumentierten Grenzen; keine automatische Entfernung |
 

@@ -385,6 +385,9 @@ export type GameState = {
       discountAvailable: boolean;
     };
     searchResult?: {
+      /** Present on the revealed Stack-to-Grip optional-install profile. */
+      chronicle?: ChronicleFlowCursor;
+      resolvedAtStateVersion?: number;
       targetCardIds: CardInstanceId[];
       filter: CardToGripSearchFilter;
     };
@@ -793,6 +796,14 @@ export type GameState = {
     createdAtStateVersion: number;
     runnerCreditTarget?: number;
     installActionGrant?: TurnBoundExtraActionGrant;
+    revealedSearchInstallOrigin?: {
+      cursor: ChronicleFlowCursor;
+      sourceCardId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
+      originActionId: string;
+      selectedCardId: CardInstanceId;
+      foundDefinitionIds: CardDefinitionId[];
+    };
     prepaidRunContinuation?: {
       sourceCardInstanceId: CardInstanceId;
       sourceDefinitionId: CardDefinitionId;

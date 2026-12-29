@@ -11,7 +11,7 @@ import {
   type PublicGameEvent,
 } from "@netgrid/shared";
 import { discardPriceHqFacts, discardPriceHqTitles, isCompletedDiscardPriceHqReview } from "./chronicle-discard-price-hq";
-import { chronicleResultListPresentation } from "./result-list";
+import { chronicleResultListPresentation, hasRevealedSearchInstallClaim, revealedSearchInstallRenderable } from "./result-list";
 import type { ChoiceEvent } from "./resolved-choices";
 import { turnStartTagRollReceipts, turnStartTagRollRejectedClaims, turnStartTagRollConflictAt, turnStartTagRollReceivedPresentation } from "./chronicle-turn-start-order";
 import type { PublicCardPresentationsById } from "../../cards/public-card-presentation";
@@ -24,7 +24,7 @@ export function chronicleSequencePresentation(events: readonly PublicGameEvent[]
   const projection = projectChronicleSequences(events);
   const { sequences, diagnostics, byEventId, rejectedGroups } = projection;
   const rollConflicts = turnStartTagRollRejectedClaims(rejectedGroups);
-  const resultLists = chronicleResultListPresentation(events, sequences);
+  const resultLists = chronicleResultListPresentation(events, sequences, cards, language);
   const hqRenderable = (event: PublicGameEvent) => {
     const facts = discardPriceHqFacts(event);
     // Structural callers deliberately have no catalog. Panel callers supply
@@ -40,7 +40,11 @@ export function chronicleSequencePresentation(events: readonly PublicGameEvent[]
   for (const sequence of sequences) {
     const { condition, steps } = sequence;
     if (condition !== "continuous" ||
-        (steps[0]?.part.receipt.kind === "discardPriceHq" && !completedHqReviews.includes(sequence))) continue;
+        (steps[0]?.part.receipt.kind === "discardPriceHq" && !completedHqReviews.includes(sequence)) ||
+        (steps[0]?.part.receipt.kind === "revealedSearchInstall" && !steps.every(step => {
+          const event = projection.history.eventAt(step.event);
+          return !!event && revealedSearchInstallRenderable(event, cards, language);
+        }))) continue;
     const end = steps.at(-1)!.part.status;
     const terminal = end === "completed" || end === "declined";
     for (const step of steps.slice(0, -1)) {
@@ -61,9 +65,10 @@ export function chronicleSequencePresentation(events: readonly PublicGameEvent[]
     const roll = turnStartTagRollReceipts(event, cards);
     const hasRoll = roll.hasResult || roll.opened !== undefined || roll.decision !== undefined || roll.received !== undefined || roll.invalid ||
       (Array.isArray(p.chronicleParts) && p.chronicleParts.some(part => part?.receipt?.kind === "turnStartTagRoll"));
+    const hasSearch = hasRevealedSearchInstallClaim(event);
     const hasHq = ["discardPriceHqSource", "discardPriceHqPaidDefinitionId", "discardPriceHqValue", "discardPriceHqCount", "discardPriceHqStage"].some(key => p[key] !== undefined) ||
       (Array.isArray(p.chronicleParts) && p.chronicleParts.some(part => part?.receipt?.kind === "discardPriceHq"));
-    if (!hasHq && !gain && !withdrawal && !p.chronicleParts && !p.crashEverettChoiceOpened && p.crashEverettDisposition === undefined && !hasRoll) continue;
+    if (!hasSearch && !hasHq && !gain && !withdrawal && !p.chronicleParts && !p.crashEverettChoiceOpened && p.crashEverettDisposition === undefined && !hasRoll) continue;
     const order = byEventId.get(eventId)?.map(step => step.part.receipt.kind) ?? [];
     const claims = Array.isArray(p.chronicleParts)
       ? p.chronicleParts.map(part => part?.receipt?.kind) : [];
@@ -72,13 +77,17 @@ export function chronicleSequencePresentation(events: readonly PublicGameEvent[]
       if (!diagnostics.some(d => d.eventId === eventId && d.code === code))
         diagnostics.push({ ...publicEventIdentity(event), code });
     };
+    if (hasSearch) {
+      if (!claims.includes("revealedSearchInstall")) diagnose("invalid_part");
+      else if (!revealedSearchInstallRenderable(event, cards, language)) diagnose("invalid_receipt");
+    }
     if (hasHq) {
       if (!claims.includes("discardPriceHq")) diagnose("invalid_part");
       else if (!hqRenderable(event)) diagnose("invalid_receipt");
     }
     // Broken associations cannot settle a question. An independently valid
     // receipt still describes its own event, even at a cut or after a conflict.
-    const read = <T>(kind: Exclude<Kind, "effect" | "completionDraw" | "exposure" | "freeMaintenance" | "turnStartTagRoll" | "discardPriceHq">, value: T | undefined) => {
+    const read = <T>(kind: Exclude<Kind, "effect" | "completionDraw" | "exposure" | "freeMaintenance" | "turnStartTagRoll" | "discardPriceHq" | "revealedSearchInstall">, value: T | undefined) => {
       if (!order.includes(kind)) {
         if (!claims.includes(kind)) {
           if (value === undefined) return;
@@ -113,7 +122,7 @@ export function chronicleSequencePresentation(events: readonly PublicGameEvent[]
     const hasInstall = claims.includes("drawInstall");
     const hasCompletion = claims.includes("completionDraw");
     const hasOtherSequence = hasGain || hasWithdrawal || hasReplacement || hasInstall || hasCompletion;
-    if (!hasOtherSequence && !hasRoll && !hasHq) continue;
+    if (!hasOtherSequence && !hasRoll && !hasHq && !hasSearch) continue;
     const rollParts = (Array.isArray(p.chronicleParts) ? p.chronicleParts : [])
       .map(readPublicChroniclePart).filter(part => part?.receipt.kind === "turnStartTagRoll");
     const hasRollClaim = (origin: number, phase: string, effectId?: number) =>

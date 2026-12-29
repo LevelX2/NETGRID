@@ -254,9 +254,9 @@ Quittungen und verschiebt die bezahlte Aktionsmarke genau einmal. Eine
 isolierte gültige Quittung bleibt sichtbar, fehlende oder widersprüchliche
 Belege werden diagnostiziert; unabhängige Wirkungen bleiben erhalten. Es
 entsteht weder ein separater Verlaufsscan noch eine neue Ergebnisliste.
-05c übernimmt die Herkunft aus `revealed-search-install-chronicle.ts` erst
-in seiner eigenen Migration. Familien- und Phasenvergleiche aus D gehören
-in die jeweiligen fachlichen Leser.
+Der historische Pilot `revealed-search-install-chronicle.ts` ist keine
+aktuelle Datei. Die eigene CHR-05c.1-Migration verwendet den gemeinsamen
+Owner; Familien- und Phasenvergleiche bleiben in den fachlichen Lesern.
 
 ## Umsetzung im sichtbaren Fenster
 
@@ -352,6 +352,35 @@ zusätzlich öffentliches Installationsziel und tatsächliche Credits. Er kopier
 keine Nutzdaten. Zeichnen, Angebot und laufende Installation sind offen,
 Installation und Verzicht terminal. Suchinstallation, Hardwarebündel und
 Installation mit anschließendem Run erhalten damit keinen erfundenen Abschluss.
+
+CHR-05c.1 hat dafür den eigenen geschlossenen Beleg
+`revealedSearchInstall` auf Startslot 7 ausschließlich für öffentlich
+vorgezeigte Stack-Suche auf die Hand mit installFoundCard. Der echte
+Sucherzeuger bindet vor der ersten Auswahl die aktuelle Herkunft. Der
+Suchabschluss belegt tatsächliche öffentliche Funde (einschließlich
+Mehrfachdefinitionen), Handbewegung und Mischen; Angebot oder
+Unverfügbarkeit derselben Transition bleibt ein Beleg. Die bestehende
+Installationsfortsetzung bindet genau diese Funde und die tatsächlich
+bezahlten Installationscredits und schließt erst bei eigenem Abschluss
+oder Verzicht. Bei legitimer Zahlungsunterbrechung wird die notwendige
+aktuelle Provenienz beim tatsächlichen Öffnen am bestehenden nativen
+Zahlungsfenster einmal gebunden. Die Fortsetzung prüft vor der Zahlung
+genau dessen mechanische Fensterkennung, ausgewählten Installationsvorgang,
+Quelle, aktuelle Herkunft und autorisierte Funddefinitionen. Ein älterer
+öffentlicher Journaleintrag ist hierfür weder nötig noch zulässig;
+gekürzte Historie, JSON und Replay dürfen dieselbe zulässige Fortsetzung
+nicht verlieren. Fehlende, beschädigte oder widersprüchliche Bindung wird
+vor Wahlverbrauch, Zahlung oder Folge abgelehnt, kein rekonstruierter
+Ersatz. Nur das zusätzliche reine Präsentationsfeld bleibt im konkret
+gebundenen Fenster außerhalb des mechanischen Hashes; dessen tatsächliche
+Kosten-, Fenster-, Ziel- und Installationsdaten bleiben hashwirksam.
+Der gemeinsame Shared-Sammler und seine history entscheiden Kontinuität
+und Revision. Die vorhandene Ergebnisliste ersetzt die entsprechende
+projectSearch-Fortschreibung; kanonische Darstellung und gültige
+Kontinuität sind Voraussetzungen für Ablösung. Ein Ausschnitt darf
+tatsächliche Terminalfakten, aber nicht eine erfundene frühere Zahlung
+oder Fundbewegung zeigen. Unabhängige Effekte und Picos getrennte private
+Durchsicht bzw. tatsächlich öffentliche Folge bleiben erhalten.
 
 Bei durchgehend belegtem Abschluss markiert `chronicleSequencePresentation`
 alle vorherigen offenen Beiträge als abgelöst. Die Anzeigekopie trägt nur die

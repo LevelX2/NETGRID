@@ -167,6 +167,64 @@ export function readDiscardPriceHqReceipt(event: PublicGameEvent, part: PublicCh
   return { sourceDefinitionId, paidDefinitionId, price, count, phase };
 }
 
+/** Only public results of the revealed Stack-to-Grip search with an install grant.
+ * Actual draw/install results retain their own existing fields and receipt family. */
+export function readRevealedSearchInstallReceipt(event: PublicGameEvent, part: PublicChroniclePart) {
+  const { receipt, owner, sourceDefinitionId, status, step } = part;
+  if (receipt.kind !== "revealedSearchInstall" || owner !== "runner" ||
+      part.startId !== CHRONICLE_START_SLOTS.revealedSearchInstall ||
+      !isCardDefinitionId(sourceDefinitionId) || !integer(event.turnSerial)) return;
+  const p = event.publicPayload, phase = receipt.phase;
+  const type = p.actionType ?? event.type;
+  if (p.revealedSearchInstall !== true || (p.actor !== "corp" && p.actor !== "runner")) return;
+  if (phase === "opened") {
+    const normal = p.normalCreditsSpent, hosted = p.hostedCreditsSpent ?? 0;
+    if (step !== 0 || status !== "open" || p.actor !== "runner" || type !== "play_event" ||
+        p.cardDefinitionId !== sourceDefinitionId || p.sourceDefinitionId !== sourceDefinitionId ||
+        p.hiddenZoneBarrier !== true || p.hiddenZoneAction !== "p3_37_search_stack_to_grip" ||
+        p.searchedZone !== "runner_stack" || p.shufflePerformed !== false ||
+        p.selectedCount !== undefined || p.drawInstallFromSearch === true ||
+        !integer(normal) || !integer(hosted) || !integer(normal + hosted)) return;
+    return { phase, sourceDefinitionId, paidCredits: normal + hosted, foundDefinitionIds: [] as number[] };
+  }
+  const foundDefinitionIds = receipt.foundDefinitionIds;
+  const expected = phase === "declined" ? "declined" : phase === "empty" || phase === "unavailable" ||
+    phase === "installed" ? "completed" : "open";
+  if (step === 0 || status !== expected) return;
+  if (step === 1) {
+    if (p.actor !== "runner" || type !== "resolve_choice" || p.hiddenZoneBarrier !== true ||
+        p.hiddenZoneAction !== "p3_37_search_stack_to_grip" || p.sourceDefinitionId !== sourceDefinitionId ||
+        p.searchedZone !== "runner_stack" || p.searchDestination !== "runner_grip" || p.shufflePerformed !== true ||
+        p.selectedCount !== foundDefinitionIds.length || p.movedCardCount !== foundDefinitionIds.length ||
+        (phase !== "found" && phase !== "offered" && phase !== "unavailable" && phase !== "empty")) return;
+    if (foundDefinitionIds.length === 0) {
+      if (p.publicRevealKind !== undefined || p.publicRevealDefinitionId !== undefined ||
+          p.publicRevealDefinitionIds !== undefined || p.revealedCount !== undefined && p.revealedCount !== 0) return;
+    } else if (p.publicRevealKind !== "reveal" || p.publicRevealDefinitionId !== foundDefinitionIds[0] ||
+        p.revealedCount !== foundDefinitionIds.length ||
+        (foundDefinitionIds.length > 1 ? p.publicRevealDefinitionIds !== foundDefinitionIds.join(",") :
+          p.publicRevealDefinitionIds !== undefined && p.publicRevealDefinitionIds !== foundDefinitionIds.join(","))) return;
+  } else if (phase === "empty" || p.actor !== "runner" ||
+      (type !== "resolve_choice" && !(phase === "installed" && type === "install_card")) ||
+      p.hiddenZoneAction === "p3_37_search_stack_to_grip") return;
+  if (phase === "empty") {
+    if (p.drawInstallFromSearch === true || p.drawInstallStatus !== undefined) return;
+  } else if (phase === "found" && step === 1 && p.drawInstallStatus === undefined) {
+    // Movement has completed, but the optional install owner may still await a genuine response.
+  } else if (p.drawInstallFromSearch !== true || p.drawInstallThenRun === true ||
+      p.drawInstallSourceDefinitionId !== sourceDefinitionId || p.drawInstallDrawnCount !== 0 ||
+      p.drawInstallStatus !== (phase === "found" ? "drawing" : phase)) return;
+  if (phase === "installed") {
+    if (!isCardDefinitionId(p.drawInstallTargetDefinitionId) || !foundDefinitionIds.includes(p.drawInstallTargetDefinitionId) ||
+        !integer(p.drawInstallCredits) ||
+        (p.installCostPaid !== undefined && p.installCostPaid !== p.drawInstallCredits)) return;
+    return { phase, sourceDefinitionId, foundDefinitionIds, targetDefinitionId: p.drawInstallTargetDefinitionId,
+      installCredits: p.drawInstallCredits };
+  }
+  if (p.drawInstallTargetDefinitionId !== undefined || p.drawInstallCredits !== undefined) return;
+  return { phase, sourceDefinitionId, foundDefinitionIds };
+}
+
 /** A malformed claim still blocks a second assignment to its slot. */
 export function chronicleReceiptSlot(
   value: unknown,
@@ -174,7 +232,7 @@ export function chronicleReceiptSlot(
 ): string | undefined {
   if (!record(value) || !record(value.receipt)) return;
   const { kind, effectId } = value.receipt;
-  if (kind === "exposure" || kind === "freeMaintenance" || kind === "discardPriceHq") return kind;
+  if (kind === "exposure" || kind === "freeMaintenance" || kind === "discardPriceHq" || kind === "revealedSearchInstall") return kind;
   if (kind === "turnStartTagRoll") return typeof value.receipt.phase === "string" ? `turnStartTagRoll:${value.receipt.phase}` : kind;
   if (kind === "completionDraw") {
     const { profile, phase } = value.receipt;
@@ -225,6 +283,10 @@ export function chronicleReceiptBinding(
   event?: PublicGameEvent,
 ): string | undefined {
   const { receipt, sourceDefinitionId, owner, status, step } = part;
+  if (receipt.kind === "revealedSearchInstall") {
+    if (!event || !readRevealedSearchInstallReceipt(event, part)) return;
+    return JSON.stringify(["revealedSearchInstall", sourceDefinitionId, event.turnSerial]);
+  }
   if (receipt.kind === "discardPriceHq") {
     if (!event) return;
     const facts = readDiscardPriceHqReceipt(event, part);
@@ -539,6 +601,8 @@ export function isValidWithdrawalReceipt(
 
 /** Questions settle on an answer; cumulative progress settles on completion. */
 export function chronicleReceiptPresentationRole(receipt: PublicChroniclePart["receipt"]) {
+  if (receipt.kind === "revealedSearchInstall")
+    return receipt.phase === "opened" || receipt.phase === "offered" || receipt.phase === "found" || receipt.phase === "installing" ? "cumulative" : "outcome";
   if (receipt.kind === "discardPriceHq")
     return receipt.phase === "choose" || receipt.phase === "shown" ? "cumulative" : "outcome";
   if (receipt.kind === "turnStartTagRoll")
@@ -565,6 +629,15 @@ export function chronicleReceiptTransitionValid(
   before: PublicEventPayload, after: PublicEventPayload,
 ): boolean {
   const a = prior.receipt, b = part.receipt;
+  if (a.kind === "revealedSearchInstall" || b.kind === "revealedSearchInstall") {
+    if (a.kind !== "revealedSearchInstall" || b.kind !== "revealedSearchInstall" || b.phase === "opened") return false;
+    if (a.phase === "opened") return b.phase === "found" || b.phase === "offered" || b.phase === "unavailable" || b.phase === "empty";
+    if (a.foundDefinitionIds.length !== b.foundDefinitionIds.length ||
+        a.foundDefinitionIds.some((id, i) => id !== b.foundDefinitionIds[i])) return false;
+    return a.phase === "found" ? b.phase === "found" || b.phase === "offered" || b.phase === "unavailable" :
+      a.phase === "offered" ? b.phase === "installing" || b.phase === "installed" || b.phase === "declined" :
+      a.phase === "installing" && (b.phase === "installing" || b.phase === "installed" || b.phase === "declined");
+  }
   if (a.kind === "discardPriceHq" || b.kind === "discardPriceHq")
     return a.kind === "discardPriceHq" && b.kind === "discardPriceHq" &&
       (a.phase === "choose" && b.phase === "shown" || a.phase === "shown" && b.phase === "done");

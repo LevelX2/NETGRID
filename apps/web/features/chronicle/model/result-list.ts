@@ -1,5 +1,5 @@
 import {
-  isCardDefinitionId,
+  isCardDefinitionId, readPublicChroniclePart, readRevealedSearchInstallReceipt, publicEventIdentity,
   type CardDefinitionId,
   type ChronicleSequence,
   type ChronicleStep,
@@ -11,6 +11,7 @@ import { publicCardTitle, type PublicCardPresentationsById } from "../../cards/p
 import { chronicleServerLabel, exposedInstalledPosition } from "./chronicle-public-location";
 import type { ChronicleItem, ChronicleResultLine, ChronicleTranslate } from "./types";
 import type { ChoiceEvent } from "./resolved-choices";
+import type { CardLanguage } from "../../settings/settings-model";
 import { actionUseFromPayload } from "./action-use";
 import { simpleBoundEffectKey } from "./event-supplements";
 
@@ -29,19 +30,89 @@ type Claims = {
   measurementIndexes: Set<number>;
   exposure: boolean;
   freeMaintenance: boolean;
+  revealedSearchInstall: boolean;
+  renderedSearchPrimary: boolean;
   ownsAction: boolean;
   actionSourceDefinitionId?: CardDefinitionId;
 };
 const createClaims = (): Claims => ({
   effectIds: new Set(), measurementIndexes: new Set(), exposure: false,
-  freeMaintenance: false, ownsAction: false,
+  freeMaintenance: false, revealedSearchInstall: false, renderedSearchPrimary: false, ownsAction: false,
 });
 
 function exactEffect(event: PublicGameEvent, id: number) {
   return event.publicPayload.resolvedEffects?.find(effect => effect.effectId === id);
 }
-function supported(step: ChronicleStep, event: PublicGameEvent) {
+/** Recognise the scoped contract even when its current receipt is damaged. */
+export function hasRevealedSearchInstallClaim(event: PublicGameEvent) {
+  const p = event.publicPayload;
+  return p.revealedSearchInstall === true || p.drawInstallFromSearch === true || (Array.isArray(p.chronicleParts) &&
+    p.chronicleParts.some(part => part?.receipt?.kind === "revealedSearchInstall"));
+}
+export function revealedSearchInstallPart(event: PublicGameEvent) {
+  const claims = (Array.isArray(event.publicPayload.chronicleParts) ? event.publicPayload.chronicleParts : [])
+    .filter(part => part?.receipt?.kind === "revealedSearchInstall");
+  if (claims.length !== 1) return;
+  const part = readPublicChroniclePart(claims[0]);
+  const facts = part && readRevealedSearchInstallReceipt(event, part);
+  return part && facts ? { part, facts } : undefined;
+}
+export function revealedSearchInstallRenderable(event: PublicGameEvent, cards?: PublicCardPresentationsById, language?: CardLanguage) {
+  const result = revealedSearchInstallPart(event);
+  if (!result) return false;
+  if (!cards) return true;
+  const {part, facts} = result;
+  const ids = [facts.sourceDefinitionId, ...(part.step === 1 ? facts.foundDefinitionIds : []),
+    ...("targetDefinitionId" in facts && facts.targetDefinitionId !== undefined ? [facts.targetDefinitionId] : [])];
+  return ids.every(id => isCardDefinitionId(id) && !!publicCardTitle(id, cards, language));
+}
+/** Remove only the migrated primary facts; independent effects/choices remain. */
+export function withoutRevealedSearchInstallPrimary(event: ChoiceEvent): ChoiceEvent {
+  const p = { ...event.publicPayload };
+  if (p.hiddenZoneAction === "p3_37_search_stack_to_grip") {
+    delete p.hiddenZoneAction;
+    delete p.publicRevealKind;
+    delete p.publicRevealDefinitionId;
+    delete p.publicRevealDefinitionIds;
+    delete p.revealedCount;
+    delete p.selectedCount;
+    delete p.movedCardCount;
+    delete p.shufflePerformed;
+    delete p.searchedZone;
+    delete p.searchDestination;
+  }
+  const local = revealedSearchInstallPart(event);
+  if (p.drawInstallFromSearch === true && local?.facts.phase !== "installed") {
+    delete p.drawInstallFromSearch;
+    delete p.drawInstallSourceDefinitionId;
+    delete p.drawInstallStatus;
+    delete p.drawInstallDrawnCount;
+    delete p.drawInstallTargetDefinitionId;
+    delete p.drawInstallCredits;
+  }
+  return { ...event, publicPayload:p, revealedSearchPrimaryHandled:true };
+}
+export function revealedSearchInstallStandaloneTitle(event: PublicGameEvent, cards: PublicCardPresentationsById | undefined, t: ChronicleTranslate): string | undefined {
+  const local = revealedSearchInstallPart(event);
+  if (!local || !revealedSearchInstallRenderable(event, cards)) return;
+  const {part, facts} = local;
+  const source = cardName(facts.sourceDefinitionId,cards,t);
+  if (facts.phase === "opened") return [t("resultList.played",{source}), ...("paidCredits" in facts && typeof facts.paidCredits === "number" && facts.paidCredits > 0 ? [t("resultList.paid",{amount:facts.paidCredits})] : []),t("resultList.searchOpen")].join(" ");
+  const parts: string[] = [];
+  if (part.step === 1) {
+    const ids = facts.foundDefinitionIds.filter(isCardDefinitionId);
+    parts.push(ids.length ? t("details.searchRevealed",{target:ids.map(id=>cardName(id,cards,t)).join(", ")}) : t("details.searchPrivate",{count:0}), t("details.searchShuffled"));
+  }
+  if (facts.phase !== "empty") {
+    if (facts.phase === "installed" && "targetDefinitionId" in facts && isCardDefinitionId(facts.targetDefinitionId) && "installCredits" in facts && typeof facts.installCredits === "number")
+      parts.push(t("details.searchInstall_installed",{source,target:cardName(facts.targetDefinitionId,cards,t),credits:facts.installCredits}));
+    else parts.push(t(`details.searchInstall_${facts.phase === "found" ? "drawing" : facts.phase}`,{source}));
+  } else parts.unshift(t("resultList.source",{source}));
+  return parts.join(" · ");
+}
+function supported(step: ChronicleStep, event: PublicGameEvent, cards?: PublicCardPresentationsById, language?: CardLanguage) {
   const receipt = step.part.receipt;
+  if (receipt.kind === "revealedSearchInstall") return revealedSearchInstallRenderable(event, cards, language);
   if (receipt.kind === "exposure" || receipt.kind === "freeMaintenance") return true;
   if (receipt.kind !== "effect") return false;
   const effect = exactEffect(event, receipt.effectId);
@@ -50,6 +121,7 @@ function supported(step: ChronicleStep, event: PublicGameEvent) {
 }
 export function chronicleResultListPresentation(
   events: readonly PublicGameEvent[], sequences: readonly ChronicleSequence[],
+  cards?: PublicCardPresentationsById, language?: CardLanguage,
 ) {
   const byId = new Map(events.map(event => [event.eventId, event]));
   const listsByAnchor = new Map<MatchEventId, ResultListPlan[]>();
@@ -63,7 +135,7 @@ export function chronicleResultListPresentation(
     if (!anchor) continue;
     const bound = sequence.steps.flatMap(step => {
       const event = byId.get(step.event.eventId);
-      return event && supported(step, event) ? [{ step, event }] : [];
+      return event && supported(step, event, cards, language) ? [{ step, event }] : [];
     });
     // Do not partly adopt an unsupported sequence or consume unproven facts.
     if (bound.length !== sequence.steps.length) continue;
@@ -87,6 +159,11 @@ export function chronicleResultListPresentation(
         claims.ownsAction = true;
         claims.actionSourceDefinitionId = plan.sourceDefinitionId;
       }
+      if (receipt.kind === "revealedSearchInstall") {
+        claims.revealedSearchInstall = true;
+        claims.renderedSearchPrimary = true;
+        claims.actionSourceDefinitionId = plan.sourceDefinitionId;
+      }
       if (receipt.kind === "effect") claims.effectIds.add(receipt.effectId);
       if (receipt.kind === "freeMaintenance") {
         claims.freeMaintenance = true;
@@ -101,9 +178,35 @@ export function chronicleResultListPresentation(
       claimsByEvent.set(event.eventId, claims);
     }
   }
+  // At a cut, gap or rejected link, each independently valid local receipt may
+  // describe its own current facts. A later receipt never reconstructs the
+  // earlier search payment, shuffle or list of finds.
+  for (const event of events) {
+    if (!hasRevealedSearchInstallClaim(event)) continue;
+    const claims = claimsByEvent.get(event.eventId) ?? createClaims();
+    if (claims.revealedSearchInstall) continue;
+    claims.revealedSearchInstall = true;
+    const local = revealedSearchInstallPart(event);
+    if (local && revealedSearchInstallRenderable(event, cards, language)) {
+      const source = local.facts.sourceDefinitionId;
+      const plan: ResultListPlan = {
+        sourceDefinitionId: source, owner:"runner", anchor:event, startId:local.part.startId,
+        ownsAction:local.part.receipt.kind === "revealedSearchInstall" && local.part.receipt.phase === "opened",
+        steps:[{ step:{event:publicEventIdentity(event),part:local.part,slot:"revealedSearchInstall"}, event }],
+      };
+      const anchored = listsByAnchor.get(event.eventId) ?? [];
+      anchored.push(plan);
+      listsByAnchor.set(event.eventId, anchored);
+      claims.renderedSearchPrimary = true;
+      claims.ownsAction = plan.ownsAction;
+      claims.actionSourceDefinitionId = source;
+    }
+    claimsByEvent.set(event.eventId, claims);
+  }
   function present(event: ChoiceEvent): ChoiceEvent {
     const claims = claimsByEvent.get(event.eventId);
     if (!claims) return event;
+    if (claims.revealedSearchInstall) event = withoutRevealedSearchInstallPrimary(event);
     const payload = { ...event.publicPayload };
     if (claims.effectIds.size && Array.isArray(payload.resolvedEffects))
       payload.resolvedEffects = payload.resolvedEffects.filter(effect => !claims.effectIds.has(effect.effectId));
@@ -165,6 +268,29 @@ export function formatChronicleResultList(plan: ResultListPlan, cards: PublicCar
         add(`${prefix}:effect:${id}`,effectText(effect,plan.owner,t));
       }
     };
+    if (receipt.kind === "revealedSearchInstall") {
+      const facts = readRevealedSearchInstallReceipt(event, step.part);
+      if (!facts) throw Error("chronicle_search_install_receipt_invalid");
+      const phase = facts.phase;
+      if (phase === "opened") {
+        if ("paidCredits" in facts && typeof facts.paidCredits === "number" && facts.paidCredits > 0) add(`${prefix}:search-cost`,t("resultList.paid",{amount:facts.paidCredits}));
+        add("search:progress",t("resultList.searchOpen"),[],true);
+      } else {
+        if (step.part.step === 1) {
+          const ids = facts.foundDefinitionIds.filter(isCardDefinitionId);
+          add("search:found", [ids.length ? t("details.searchRevealed",{target:ids.map(id=>cardName(id,cards,t)).join(", ")}) : t("details.searchPrivate",{count:0}), t("details.searchShuffled")].join(" · "), ids);
+          rows.delete("search:progress");
+        }
+        if (phase === "offered") add("search:progress",t("details.searchOffered"),[],true);
+        else if (phase === "installing") add("search:progress",t("details.searchInstalling"),[],true);
+        else if (phase === "unavailable") add("search:progress",t("details.searchUnavailable"));
+        else if (phase === "declined") add("search:progress",t("details.searchKept"));
+        else if (phase === "installed" && "targetDefinitionId" in facts && isCardDefinitionId(facts.targetDefinitionId) && "installCredits" in facts && typeof facts.installCredits === "number") {
+          const id = facts.targetDefinitionId;
+          add("search:progress",`${cardName(id,cards,t)} ${t("details.searchInstalled",{credits:facts.installCredits})}`,[id]);
+        } else if (phase === "empty") rows.delete("search:progress");
+      }
+    }
     if (receipt.kind==="effect") addEffects([receipt.effectId]);
     if (receipt.kind==="freeMaintenance") {
       if (step.part.step===0 && typeof p.freeMaintenancePlayPaidCredits==="number" && p.freeMaintenancePlayPaidCredits>0)
@@ -203,11 +329,16 @@ export function formatChronicleResultList(plan: ResultListPlan, cards: PublicCar
   }
   const action=plan.anchor.publicPayload.actionType??plan.anchor.type;
   const actionUse=plan.ownsAction ? actionUseFromPayload(plan.anchor.publicPayload,t):undefined;
+  const only=plan.steps.length===1 ? plan.steps[0] : undefined;
+  const standaloneTitle=only && !plan.ownsAction && only.step.part.step>1 &&
+    only.step.part.receipt.kind==="revealedSearchInstall" &&
+    only.step.part.status!=="open" && rows.size===1
+      ? revealedSearchInstallStandaloneTitle(only.event,cards,t) : undefined;
   return {
     id:`${plan.anchor.eventId}:results:${plan.startId}`, category:"card",importance:"normal",visibility:"public", actor:plan.owner,
-    ...(actionUse ? {actionUse}:{}),title:t(plan.ownsAction && (action==="play_event"||action==="play_operation")?"resultList.played":plan.ownsAction && action==="activated_card_ability"?"resultList.activated":"resultList.source",{source}),
+    ...(actionUse ? {actionUse}:{}),title:standaloneTitle ?? t(plan.ownsAction && (action==="play_event"||action==="play_operation")?"resultList.played":plan.ownsAction && action==="activated_card_ability"?"resultList.activated":"resultList.source",{source}),
     cardDefinitionId:plan.sourceDefinitionId,cardTitle:source,cardDetailLines:[],chips:[],groupLabel:t("group.card"),
-    resultLines:[...rows.values()],
+    ...(!standaloneTitle && {resultLines:[...rows.values()]}),
   };
 }
 

@@ -15,6 +15,7 @@ import {
   RUNNER_DRAW_INSTALL_SOURCE,
   runnerDrawInstallBinding,
   reportRunnerDrawInstall,
+  assertRevealedSearchInstallOrigin,
   hardwareBundleDiscountOffer,
 } from "./runner-draw-install-state";
 
@@ -91,6 +92,7 @@ export function resumeRunnerDrawInstall(
     return;
   }
   if (pending.stage !== "drawing") return;
+  assertRevealedSearchInstallOrigin(state, action);
   if (
     state.pendingChoice ||
     state.runnerDrawSequence ||
@@ -167,6 +169,7 @@ export function resolveRunnerDrawInstall(
 ): void {
   const { state } = host;
   const { pending } = runnerDrawInstallBinding(state);
+  assertRevealedSearchInstallOrigin(state);
   const choice = state.pendingChoice;
   const selected = selectedChoiceIds(player.selectedChoices);
   if (
@@ -211,6 +214,7 @@ export function resolveRunnerDrawInstall(
   pending.installAction = structuredClone(install);
   installCard(host, install);
   if (install.drawInstallChronicle) action.drawInstallChronicle = install.drawInstallChronicle;
+  if (install.revealedSearchInstallChronicle) action.revealedSearchInstallChronicle = install.revealedSearchInstallChronicle;
   action.payload = {
     ...action.payload,
     ...install.payload,

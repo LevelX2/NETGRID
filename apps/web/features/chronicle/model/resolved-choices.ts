@@ -20,6 +20,8 @@ import { shouldMergeCardResolverEffect } from "./card-summary";
 // Only the display copy carries facts from earlier steps. Keep the final event's
 // identity, grouping and effects, including reactions with a different source.
 export type ChoiceEvent = PublicGameEvent & {
+  /** The scoped search presentation is already owned or quarantined, not proof of sequence settlement. */
+  revealedSearchPrimaryHandled?: true;
   /** Original public facts when the display payload also describes a previous step. */
   ownPayload?: PublicEventPayload;
   receiptOrder?: readonly ChronicleReceipt["kind"][];
@@ -748,38 +750,14 @@ function projectSearch({
   p,
   q,
   action,
-  same,
   source,
-  current,
   replace,
   payment,
 }: ChoicePair) {
-  const prior = current.choiceSummary;
-  if (
-    prior?.kind === "search" &&
-    prior.target !== undefined &&
-    p.drawInstallFromSearch === true &&
-    q.drawInstallFromSearch === true &&
-    (p.drawInstallStatus === "offered" ||
-      p.drawInstallStatus === "installing") &&
-    same("drawInstallSourceDefinitionId") &&
-    prior.source === q.drawInstallSourceDefinitionId &&
-    (q.drawInstallStatus === "declined" ||
-      q.drawInstallStatus === "installing" ||
-      (q.drawInstallStatus === "installed" &&
-        (prior.targets ?? [prior.target]).includes(
-          Number(q.drawInstallTargetDefinitionId),
-        ) &&
-        quantity(q.drawInstallCredits))) &&
-    (q.drawInstallTargetDefinitionId === undefined ||
-      (prior.targets ?? [prior.target]).includes(
-        Number(q.drawInstallTargetDefinitionId),
-      ))
-  )
-    return replace(prior, {
-      publicRevealDefinitionId: prior.target,
-      cardDefinitionId: prior.source,
-    });
+  // The only search-to-install grant is the native revealed profile. Its
+  // mandatory receipt remains the owner even if the marker itself is damaged.
+  if ([p, q].some(payload => payload.revealedSearchInstall === true || payload.drawInstallFromSearch === true ||
+    (Array.isArray(payload.chronicleParts) && payload.chronicleParts.some(part => part?.receipt?.kind === "revealedSearchInstall")))) return;
 
   if (
     !source ||
@@ -806,19 +784,10 @@ function projectSearch({
     q.searchedZone === (heap ? "runner_heap" : "runner_stack") &&
     quantity(q.selectedCount) &&
     q.selectedCount === q.movedCardCount &&
-    (q.selectedCount <= 1 ||
-      (q.drawInstallFromSearch === true && q.publicRevealKind === "reveal")) &&
-    typeof q.shufflePerformed === "boolean" &&
-    (!q.drawInstallFromSearch ||
-      q.drawInstallSourceDefinitionId === p.sourceDefinitionId)
+    q.selectedCount <= 1 &&
+    typeof q.shufflePerformed === "boolean"
   ) {
     const target = q.publicRevealDefinitionId;
-    const targets = cardDefinitionIdsFromCsv(q.publicRevealDefinitionIds);
-    if (
-      q.selectedCount > 1 &&
-      (targets.length !== q.selectedCount || targets[0] !== target)
-    )
-      return;
     if (
       target !== undefined &&
       (!isCardDefinitionId(target) ||
@@ -836,7 +805,6 @@ function projectSearch({
         trashed: p.sourceTrashed === true,
         source: p.sourceDefinitionId,
         count: q.selectedCount,
-        ...(q.selectedCount > 1 ? { targets } : {}),
         zone: heap ? "heap" : "stack",
         shuffled: q.shufflePerformed,
         ...(target !== undefined ? { target } : {}),

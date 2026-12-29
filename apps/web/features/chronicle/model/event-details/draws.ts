@@ -412,7 +412,7 @@ export function drawAndInstallDetail(
       cardDefinitionId: targetId,
     };
   }
-  if (s("drawInstallStatus")) {
+  if (s("drawInstallStatus") && !facts.event.revealedSearchPrimaryHandled) {
     const status = s("drawInstallStatus")!;
     const sourceId = d("drawInstallSourceDefinitionId");
     const source = name(sourceId);

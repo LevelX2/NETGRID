@@ -1,5 +1,6 @@
 import { deckSearchOrder } from "./deck-search-order";
-import { bindChoiceSource } from "@netgrid/shared";
+import { bindChoiceSource, CHRONICLE_START_SLOTS } from "@netgrid/shared";
+import { createChronicleFlowCursor, reportChronicleFlowCursor } from "../../mechanics/chronicle-flow-cursor";
 import type { CardToGripSearchFilter, RandomPurpose } from "@netgrid/shared";
 import { searchToGripCardMatches } from "../../mechanics/search-to-grip-filter";
 import type {
@@ -228,6 +229,15 @@ export function startSearchStackToGripActivation(
       };
     }),
   });
+  if (input.revealToCorp && input.installFoundCard && input.shuffleAfterwards) {
+    const cursor = createChronicleFlowCursor(host.state, CHRONICLE_START_SLOTS.revealedSearchInstall);
+    host.state.pendingChoice.revealedSearchInstallChronicle = cursor;
+    host.legalAction.revealedSearchInstallChronicle = {
+      cursor: reportChronicleFlowCursor(host.state, cursor),
+      sourceDefinitionId: input.sourceDefinitionId,
+      receipt: { kind: "revealedSearchInstall", phase: "opened" },
+    };
+  }
   const payload = buildSearchStackToGripPayload({
     sourceDefinitionId: input.sourceDefinitionId,
     filter: input.filter,

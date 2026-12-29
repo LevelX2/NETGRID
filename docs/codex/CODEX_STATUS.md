@@ -163,6 +163,12 @@ owner. Its current provenance is mandatory; missing or inconsistent data
 rejects the continuation before changing state. Targeted native checks,
 including 20 controlled rejection cases, and 24 explicit strict type roots
 passed locally. Unchanged Shared and Web evidence remains bound separately.
+CHR-05c.1 / FINAL-v2 connects publicly revealed Stack-to-Grip search and
+optional installation to the same sequence and result-list owners. Current
+provenance belongs to the native payment suspension; cropped-history replay
+needs no older journal. Local targeted checks cover 18 variants and 27
+controlled rejection cases. The same 36 explicit strict type roots retain
+ten identical pre-existing locale diagnostics, with no new diagnostics.
 The project page and packet evidence define acceptance and integration.
 The overall goal remains paused; the separately authorized Dot delivery cycle
 continues. Full family coverage, browser checks, mode removal and final

@@ -700,7 +700,7 @@ function chronicleEntriesWithRunGroups(
     const reactionEvent = resultLists.reactionByEvent.get(event.eventId);
     const reactionItem = reactionEvent ? formatExposureReaction(reactionEvent,cards,translate) : undefined;
     const eventItem = formatChronicleEvent(event, side, {
-      ...(listClaims?.ownsAction && {resultListOwnsAction:true, ...(listClaims.actionSourceDefinitionId && {resultListSourceDefinitionId:listClaims.actionSourceDefinitionId})}),
+      ...((listClaims?.ownsAction || listClaims?.renderedSearchPrimary) && {resultListOwnsAction:true, ...(listClaims.actionSourceDefinitionId && {resultListSourceDefinitionId:listClaims.actionSourceDefinitionId})}),
       runFundingSettled,
       ...(contextByEventId[event.eventId] ?? {}),
       omitTurnActorPrefix: true,
@@ -711,7 +711,7 @@ function chronicleEntriesWithRunGroups(
       translate,
     });
     const eventItemSuppressed = !eventItem.diagnostic && (
-      (listClaims?.ownsAction === true && eventItem.hasProjectedOutcome !== true) ||
+      ((listClaims?.ownsAction === true || listClaims?.renderedSearchPrimary === true) && eventItem.hasProjectedOutcome !== true) ||
       eventItem.coveredByEncounterTax ||
       settledExits.has(event) ||
       (runFundingSettled && event.publicPayload.prepaidRunActivationPaid !== true) ||

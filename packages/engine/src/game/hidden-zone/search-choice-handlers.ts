@@ -1,7 +1,9 @@
 import { selectedChoiceIds } from "../choices/choice-validation";
 import { deckSearchOrder } from "./deck-search-order";
 import { isPlayedRunnerPrepSource } from "../../mechanics/played-runner-prep-source";
-import { isChoiceSourceOf, readChoiceBindings } from "@netgrid/shared";
+import { CHRONICLE_START_SLOTS, isChoiceSourceOf, readChoiceBindings } from "@netgrid/shared";
+import { reportChronicleFlowCursor } from "../../mechanics/chronicle-flow-cursor";
+import { revealedSearchInstallEffect } from "../install/runner-draw-install-state";
 import {
   choiceResolverFor,
   type ChoiceResolverTable,
@@ -106,6 +108,7 @@ export type HiddenZoneSearchChoiceHandlerHost = {
     sourceCardId: CardInstanceId,
     targetCardIds: CardInstanceId[],
     filter: import("@netgrid/shared").CardToGripSearchFilter,
+    chronicle?: import("@netgrid/shared").ChronicleFlowCursor,
   ) => void;
   shuffleRunnerStack: (purpose: RandomPurpose) => void;
   trashRunnerInstalledCardWithPrevention: (
@@ -784,6 +787,21 @@ function handleCardImplementationSearchToGripChoice(
         ? searchTrashToGripTargets(host, filter)
         : searchStackToGripTargets(host, filter),
   });
+  const source = state.cardInstances[selection.sourceCardId];
+  const migrated = selection.sourceZone === "stack" && source &&
+    revealedSearchInstallEffect(source.definitionId);
+  const cursor = choice.revealedSearchInstallChronicle;
+  if (migrated || cursor) {
+    if (!migrated || !revealedSearchInstallEffect(source!.definitionId, selection.filter) || !cursor || choice.side !== "runner" || host.legalAction.side !== "runner" ||
+        choice.stateVersion !== state.stateVersion || choice.sourceCardInstanceId !== source?.instanceId ||
+        choice.sourceCardDefinitionId !== source?.definitionId || selection.sourceDefinitionId !== source?.definitionId ||
+        !isPlayedRunnerPrepSource(state, selection.sourceCardId) || !selection.revealToCorp || !selection.shuffleNeeded ||
+        choice.cardSearchPresentation?.installFoundCard !== true || choice.cardSearchPresentation.reveal !== "public" ||
+        cursor.startId !== CHRONICLE_START_SLOTS.revealedSearchInstall || cursor.step !== 0 ||
+        cursor.originStateVersion !== state.stateVersion || cursor.lastReportedStateVersion !== state.stateVersion ||
+        !Number.isSafeInteger(cursor.originStateVersion) || cursor.originStateVersion <= 0)
+      throw Error("revealed_search_install_origin_invalid");
+  }
   const limit = choice.cardSearchPresentation?.distinctTitleLimit;
   if (limit !== undefined) {
     const titles = selection.selectedCardIds.map(
@@ -876,6 +894,14 @@ function handleCardImplementationSearchToGripChoice(
       ? { searchFilter: selection.filter }
       : {}),
   };
+  if (cursor) {
+    const foundDefinitionIds = move.results.map((result) => result.selectedCardDefinitionId);
+    host.legalAction.revealedSearchInstallChronicle = {
+      cursor: reportChronicleFlowCursor(state, cursor),
+      sourceDefinitionId: selection.sourceDefinitionId,
+      receipt: { kind: "revealedSearchInstall", phase: foundDefinitionIds.length ? "found" : "empty", foundDefinitionIds },
+    };
+  }
   if (
     choice.cardSearchPresentation?.installFoundCard &&
     selection.selectedCardIds.length
@@ -886,6 +912,7 @@ function handleCardImplementationSearchToGripChoice(
       selection.sourceCardId,
       [...selection.selectedCardIds],
       selection.filter,
+      cursor,
     );
   }
   return {

@@ -2,6 +2,7 @@ import {
   DEFAULT_TRACE_RULES_PROFILE,
   DISCARD_PRICE_HQ_SELECT,
   DISCARD_PRICE_HQ_VIEW,
+  isChoiceSourceOf,
   type CardDefinitionId,
   type GameState,
   type StateHash,
@@ -151,8 +152,28 @@ export function stripEventLogForHash(state: GameState): unknown {
         return { pendingChoice: { ...inspectionChoice, discardPriceHqInspection: mechanics } };
       })()
     : {};
+  const searchChoice = state.pendingChoice;
+  const searchChoiceProjection = searchChoice && isChoiceSourceOf(searchChoice.source, "p3_37.search_stack_to_grip") &&
+    searchChoice.cardSearchPresentation?.installFoundCard === true && searchChoice.cardSearchPresentation.reveal === "public" &&
+    Object.hasOwn(searchChoice, "revealedSearchInstallChronicle")
+    ? (() => { const { revealedSearchInstallChronicle: _presentation, ...mechanics } = searchChoice; return { pendingChoice: mechanics }; })() : {};
+  const pendingSearchInstall = state.pendingRunnerDrawInstall;
+  const search = pendingSearchInstall?.searchResult;
+  const searchInstallProjection = pendingSearchInstall && search && (Object.hasOwn(search, "chronicle") || Object.hasOwn(search, "resolvedAtStateVersion"))
+    ? (() => { const { chronicle: _presentation, resolvedAtStateVersion: _origin, ...mechanics } = search; return { pendingRunnerDrawInstall: { ...pendingSearchInstall, searchResult: mechanics } }; })() : {};
+  const installWindow = state.runnerCostPenaltySupportWindow;
+  const installWindowProjection = pendingSearchInstall?.stage === "installing" && search &&
+    installWindow?.paymentContext === "runner_install" &&
+    Object.hasOwn(installWindow, "revealedSearchInstallOrigin")
+    ? (() => {
+      const { revealedSearchInstallOrigin: _presentation, ...mechanics } = installWindow;
+      return { runnerCostPenaltySupportWindow: mechanics };
+    })() : {};
   return {
     ...stateWithoutTraceProfile,
+    ...searchChoiceProjection,
+    ...searchInstallProjection,
+    ...installWindowProjection,
     ...inspectionProjection,
     ...rollProjection,
     ...parkedRollProjection,
