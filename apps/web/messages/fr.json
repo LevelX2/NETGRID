@@ -5720,6 +5720,10 @@
       "match_offline_timeout": "Délai de reprise expiré · sans classement"
     },
     "saveConscious": "Enregistrer volontairement la partie",
+    "saveChecking": "Vérification de l’espace disponible…",
+    "saveSoloFull": "Tu ne peux pas enregistrer cette partie. Tu as déjà enregistré {count, plural, one {une partie} other {# parties}} contre l’ordinateur et atteint ta limite ({count}/{limit}).",
+    "saveSharedFull": "Tu ne peux pas enregistrer cette partie. Tous les emplacements partagés sont occupés ({count}/{limit}).",
+    "saveCheckFailed": "Impossible de vérifier l’espace disponible. Rouvre cette fenêtre pour réessayer.",
     "saveConsciousConfirm": "La partie est enregistrée, l’horloge gelée et la place active libérée. La période de conservation du serveur commence maintenant ; une perte de connexion seule ne la prolonge pas.",
     "pauseChanged": "La partie a changé. Confirmez à nouveau l’enregistrement.",
     "daysRemaining": "{count, plural, one {# jour} other {# jours}} restant(s)",
