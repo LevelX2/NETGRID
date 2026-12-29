@@ -63,10 +63,11 @@ bestätigte Spielfehler und die Abnahme im Space getrennt zählen.
 
 ### Lokal bestätigte Regelabweichungen
 
-Alle neun Fehler ließen sich auf `4644402f61` nachstellen. `22e2f10f2f`
-korrigiert sie im Arbeitsbranch. Die beiden Installationswege teilen sich
-eine Korrektur. Zusammen mit RGE-01 sind damit 21 HIGH-Befunde bestätigt
-und behoben. Die formale Abnahme der Dot-Berichte bleibt offen.
+Alle neun Fehler ließen sich auf `4644402f61` nachstellen. Die Korrekturen
+aus `22e2f10f2f` sind auf lokalem `main` enthalten. Die beiden
+Installationswege teilen sich eine Korrektur. Zusammen mit RGE-01 sind
+damit 21 HIGH-Befunde bestätigt und behoben. Die formale Abnahme der
+Dot-Berichte bleibt offen.
 
 | Befund | Korrektur und Gegenprobe |
 | --- | --- |
