@@ -100,11 +100,15 @@ The next decision is whether planning across the Runner's turn is the
 main constraint on play. The [review brief](../architecture/ai/projekt-meister.md#auftrag-für-den-neuen-chat)
 leaves that question open.
 
-### Meister Proper
+### Proper Engine
 
-[Project Meister Proper](../architecture/engine/optimierungsplan.md) is the
-single reference for the Rules Engine review, findings and optimization plan.
-It is separate from the Corp bot project Meister.
+[Proper Engine](../architecture/engine/proper-engine.md) tracks the Rules
+Engine review, evidence and optimization plan. RGE-U01 and both Viacox
+fixes are on `main`. S4-A covers temporary program returns and hosted
+programs. Dot delivered all 100 paths in RGE-01. Local acceptance is
+still open. The next proposed checks cover delayed agenda access after
+reinstallation (S5-A) and Territory protection during multi-card trash
+(S5-B).
 
 ### Chronik-Rework
 

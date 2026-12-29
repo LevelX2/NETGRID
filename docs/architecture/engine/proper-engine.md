@@ -1,6 +1,6 @@
-# Projekt Meister Proper · Regelengine prüfen und verbessern
+# Proper Engine · Regelengine prüfen und verbessern
 
-Diese Seite ist das führende Dokument für Meister Proper. Ziel ist eine
+Diese Seite ist das führende Dokument für Proper Engine. Ziel ist eine
 Regelengine, die zulässige Aktionen zuverlässig ausführt, gemeinsame
 Mechaniken für weitere Karten nutzbar macht und wiederholte Arbeit dort
 vermeidet, wo ein messbarer Vorteil entsteht.
@@ -15,16 +15,17 @@ Regelschritte sollen dieselbe Funktion verwenden. Verschiedene
 Kartenregeln bleiben unterscheidbar. Die [aktuellen Architekturverträge](README.md)
 führen die technischen Einzelheiten.
 
-**Stand am 29.12.2026 um 10:39 MEZ.** Der P2-Auftrag
+**Stand vom 29.12.2026.** Der P2-Auftrag
 [RGE-U01](https://chatgpt.com/space/page_d2debf3f78148191a20d76ecb617e92e)
 ist lokal abgenommen und in `main` enthalten. Von den 22 P3-Fachpaketen
-hat eines einen Zwischenstand. Keines ist vollständig geliefert.
+ist eines geliefert. Der Gesamtabgleich folgt nach den Fachprüfungen.
 
 - [RGE-01](https://chatgpt.com/space/page_4614352b73c08191acb5fb6269c6b395)
-  ist nach Etappe 4 von 7 für P2-Nacharbeit pausiert. Die vier Prüftabellen
-  belegen genau die ersten 54 von 100 zugewiesenen Dateien. Als Nächstes
-  stehen in Etappe 5 sechs Dateien zur Run-Historie an. 46 Dateien sind offen.
-- RGE-02 bis RGE-22 stehen ohne dokumentierten Zwischenstand bereit.
+  ist **geliefert**. Der lokale Abgleich der sieben Etappen mit dem
+  Git-Bestand auf `cc7ddd1179` ergibt 100 eindeutige Einträge für 100
+  zugewiesene Pfade. Für die letzten 46 stimmen auch die einzeln angegebenen
+  Git-Objektkennungen. Die fachliche Abnahme im Space ist noch offen.
+- RGE-02 bis RGE-22 stehen laut Auftragsliste bereit.
   [RGE-23](https://chatgpt.com/space/page_d50ee2d5a9188191a214b6bb874e7bdc)
   gleicht die Fachpakete nach deren Rückgabe ab.
 - Die [Auftragsliste und Arbeitsseiten im Netgrid-Space](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
@@ -32,12 +33,21 @@ hat eines einen Zwischenstand. Keines ist vollständig geliefert.
   Analyse und Vorschläge. Eine Umsetzung erfordert einen eigenen Auftrag.
   Priorität und Abnahme bleiben getrennt.
 
-## Nächste Schritte aus RGE-01
+## Ergebnisse und nächste Schritte aus RGE-01
 
-Dot hat die fünf Befunde auf `cc7ddd1179` statisch untersucht. S2-A und
-S2-B sind mit Spielaktionen reproduziert und korrigiert. Als Nächstes
-S4-A mit einem vorübergehenden Host prüfen, danach die beiden ausgelassenen
-Zugbeginn-Effekte.
+Dot meldet zwölf neue schwerwiegende Befunde aus der statischen Prüfung.
+Drei davon sind lokal reproduziert und korrigiert. S2-A und S2-B sind auf
+`main` übernommen. S4-A ist auf `11025ef6ee` geprüft. Zwei weitere,
+bereits separat bearbeitete Befunde (S1-A und S6-C) sind in den zwölf
+nicht enthalten.
+
+**Empfohlene Reihenfolge für die neun offenen Fälle.** Zuerst S5-A und
+S5-B prüfen, weil dort Ansprüche fortbestehen oder geschützte Karten
+entfernt werden könnten. Danach die verhinderten Reaktionen und verbotenen
+Fortsetzungen S7-A und S7-B prüfen. Anschließend die fälligen Zugbeginn-
+Effekte S3-A und S3-B sowie fehlende oder unvollständige Angebote und
+Fortsetzungen S6-A, S6-B und S7-D untersuchen. Dies ist ein Prüfplan,
+keine zusätzliche Beauftragung.
 
 **S2-A · Bargain with Viacox.** Bei leerem Stapel (Wurf 1) und einer
 unspielbaren Handkarte (Wurf 6) blieben nach dem Verzicht fünf statt vier
@@ -64,11 +74,56 @@ Installation bleiben vier normale Klicks. Die Chronik zeigt in beiden
 Sichten in DE, EN und FR die offene Zahlung und erst danach die Installation.
 Die eigene Abrechnung von Valu-Pak und Club bleibt erhalten.
 
+**S4-A · Sneak Preview und Afreet.** Die direkte Rückgabe verschob den
+vorübergehend installierten Daemon auf die Hand und ließ seine Gäste im Rig
+zurück. Auch eine spätere Neuinstallation derselben Karte konnte die alte
+Rückgabepflicht erben. Die [gemeinsame Programmrückgabe](turn-runtime-architecture.md#rückgabe-installierter-programme)
+behandelt nun Gäste und Speicher für Zugriff und Zugende. Die
+[Regeltests](../../../packages/engine/src/index-tests/mechanics/temporary-program-return.test.ts)
+prüfen Stack, Heap, einfache und verschachtelte Programme, früheren Abgang,
+Microtech mit Neuinstallation und Replay. Die
+[Chronikprüfung](../../../apps/web/features/chronicle/temporary-program-return.test.tsx)
+belegt Rückgabe und tatsächlichen Trash aus beiden Sichten in DE, EN und FR.
+Auf `11025ef6ee` bestanden 45 gezielte Engine- und drei Chroniktests. Die
+Kernfälle lassen sich aus dem Projektstamm einzeln wiederholen.
+
+```powershell
+corepack pnpm --filter @netgrid/engine exec vitest run src/index-tests/mechanics/temporary-program-return.test.ts
+corepack pnpm --filter @netgrid/web exec vitest run features/chronicle/temporary-program-return.test.tsx
+```
+
+### Offene Gegenproben
+
+Alle folgenden Hinweise stammen aus Dots statischer Prüfung auf
+`cc7ddd1179`. Ein heutiger Spielfehler ist damit noch nicht nachgewiesen.
+
 | Befund | Kleinster Ansatz | Gezielte Abnahme |
 | --- | --- | --- |
-| S4-A · Sneak Preview mit Afreet | Die [Rückgabe am Zugende](../../../packages/engine/src/game/engine-runtime-internal/turn-end-runtime-resolvers.ts#L622) verschiebt den Host direkt auf die Hand. Die [bestehende Programmrückgabe](../../../packages/engine/src/game/engine-runtime-internal/lifecycle-runtime.ts#L437) behandelt auch dessen Gäste. Diesen Abgang gemeinsam nutzen. | Afreet vorübergehend installieren und ein Programm darauf ablegen. Am Zugende muss Afreet auf der Hand und der Gast im Heap liegen. Speicher und Hostbindung prüfen, auch bei vorherigem Abgang eines der Programme. |
 | S3-A · Zwei AI Board Member | Das [Angebot zu Zugbeginn](../../../packages/engine/src/game/engine-runtime-internal/turn-corp-start-runtime-resolvers.ts#L1212) endet nach der ersten Quelle. Nach Annahme oder Ablehnung die noch fälligen Instanzen in stabiler Reihenfolge bearbeiten. | Eine und zwei gewertete Kopien vergleichen. Je fälliger Quelle genau ein Wurf und eine Entscheidung, auch nach Wiederaufnahme. Die Reihenfolge gegenüber dem Pflichtziehen gesondert klären. |
 | S3-B · Boardwalk und Deep Thought | Der [private Blick ins HQ](../../../packages/engine/src/game/engine-runtime-internal/turn-runner-start-runtime-resolvers.ts#L944) kann den Blick auf F&E verdrängen. Nach [Abschluss der Auswahl](../../../packages/engine/src/game/engine-runtime-internal/choice-hidden-zone-resolvers.ts#L141) nur den noch fälligen Zugbeginn-Effekt fortsetzen. | Bei zwei Boardwalk- und drei Deep-Thought-Markern beide Rechte genau einmal gewähren. Leere Zonen, private Sicht und unveränderte Zufallsziehung beim zweiten Blick prüfen. |
+| S5-A · Bizarre Encryption Scheme | Laut [Errata](../../source/Netrunner%20Errata%201.70.md#L513) erlischt der [verzögerte Anspruch](../../../packages/engine/src/game/turn/delayed-agenda-access.ts), sobald die Agenda das Fort verlässt. Den Eintrag beim Abgang der betreffenden Installation aufheben. | Mit Back Exit die Agenda ins HQ nehmen und dieselbe Karte im selben Fort neu installieren. Nur eine durchgehend installierte Agenda darf zählen. Theorem Proof getrennt prüfen. |
+| S5-B · Territories | Die Korp darf Territories auch bei mehreren Zielen nicht trashen. Den [gemeinsamen Schutz](../../../packages/engine/src/ability-engine/runner-corp-trash-prohibition.ts) bei Angebot, Auswahl und Ausführung prüfen. | Corporate Detective Agency bei getaggtem Runner mit Territory und normaler Ressource spielen. Nur die normale Ressource darf als Ziel angeboten und entfernt werden. Eigenen Abgang und Regelkosten separat prüfen. |
+| S6-A · Programme auf Daemons | Auch das [Angebot auf einem freien Host](../../../packages/engine/src/game/turn/runner-program-install-offers.ts) muss die Pflichtwahl von ICE oder Untertyp binden. Die Varianten der direkten Installation wiederverwenden. | Black Widow auf Afreet ohne ICE und mit zwei ICE-Positionen prüfen, Morphing Tool mit allen drei Untertypen. Volle Runner-MU, vollen Host, verändertes Ziel und verdeckte ICE berücksichtigen. |
+| S6-B · Pavit Bharat | Laut [Errata](../../source/Netrunner%20Errata%201.70.md#L1098) gilt das [Rez-Zeitfenster](../../../packages/engine/src/game/turn/root-rez-timing.ts) auch bei der Erklärung eines Runs auf ein Fort ohne ICE. Den Zeitpunkt an die Erklärung binden. | Rez für zwei Credits, HQ-Auswahl und Ablehnung prüfen. Ein später entferntes ICE darf das Fenster nicht nachträglich öffnen. Der reguläre Fall nach dem letzten ICE bleibt erhalten. |
+| S7-A · Bootstrap | Vor dem Trash von installiertem ICE die [gemeinsame Schutzreaktion](../../../packages/engine/src/game/run/installed-ice-trash-protection.ts) prüfen. Golden Master Security muss auf den Versuch reagieren können. | Klick und Handkarte einmal bezahlen. Verhindern für drei Credits, Ablehnen sowie eine anschließende Damage-Control-Auswahl getrennt prüfen. Erst das tatsächliche Ergebnis melden. |
+| S7-B · Precision Bribery | Die [Sperre neuer Forts](../../../packages/engine/src/game/turn/corp-data-fort-lock.ts) auch bei [Data Fort Reclamation](../../../packages/engine/src/game/corp/scored-agenda/hq-to-new-remote-install-rez-sequence.ts) beachten. | Werten im bestehenden Fort zulassen. Bei aktiver Sperre kein neues Fort erzeugen, auch nicht zur Vorprüfung der leeren Auswahl. Verzicht, Rückgabe des Budgets und Installation ohne Sperre prüfen. |
+| S7-D · Sympathetic Vibrations | Beim [erneuten Rez am Zugende](../../../packages/engine/src/game/turn/temporary-named-ice-rez.ts) auf die Folgeauswahl von Scrap Eater warten. | Mit und ohne geeignetes ICE im Archiv prüfen. Nach der Wahl nur verbliebene gleichnamige Ziele bearbeiten, Preis null und einmaligen Zugabschluss belegen. |
+
+**Abgleich mit späteren Ständen.** S6-C betrifft die Hardwarekosten von
+Still Worth Something bei einer aktiven EBM-Lizenz. Der
+[Kostenfilter](../../../packages/engine/src/mechanics/on-play-installed-card-cost.ts)
+auf `454bcea7ea` entspricht dem korrigierten Stand aus `e3a2d88b14`
+(Blob `ba0ff79d1a`). Damit entfällt ein zweiter Korrekturauftrag.
+Für Arasaka bleibt die angezeigte Quellzone beim Installieren von außerhalb
+der Hand zu prüfen. Eine fehlerhafte Ausführung ist bislang unbelegt.
+
+**Weitere Prüfgrenzen.** S7-C betrifft die Zahl der [zulässigen ICE-Ziele](../../../packages/engine/src/game/turn/runner-fort-ice-trash-quote.ts)
+im Vergleich zur [KI-Bewertung](../../../packages/ai/src/run-target/payoffs.ts).
+Mit Scalper können weniger ICE angreifbar sein als sichtbar sind. Den
+Fall mit null erlaubten Zielen und das Verbot durch Infinity Jest prüfen.
+Eine tatsächliche Fehlentscheidung der KI ist bisher nicht belegt.
+Bei einer Wartung mit anschließender Auswahl ist noch zu prüfen, ob der
+Zeitpunkt einer Abgangsreaktion Zahlung oder Endzustand verändert.
 
 Die allgemeinen Zugaktionen aus S2 und die Installationsfolgen aus
 RGE-U01 haben unterschiedliche Zuständigkeiten. Gemeinsam nutzbar ist
@@ -82,29 +137,32 @@ Korp [laut Errata](../../source/Netrunner%20Errata%201.70.md#L1569)
 die ausgewählte Karte sehen können, auch wenn sie nicht spielbar ist
 (S2-C). Dafür beide Sichten und den öffentlichen
 Verlauf vergleichen. Ein Informationsleck ist bisher nicht belegt.
-Die Valu-Pak-Befunde S1-A und S1-B sind durch RGE-U01 bereits bearbeitet.
+S1-A wurde durch RGE-U01 behoben. Für die doppelt geführten Angaben
+zur Berechtigung aus S1-B ist nach dem Umbau kein zusätzlicher Fehler
+nachgewiesen.
 
 ## Abdeckung und Änderungen seit der Beauftragung
 
 Die Dateilisten aus RGE-01 bis RGE-22 enthalten alle **1.637 Pfade** des
 [Ausgangsstands cc7ddd1179](https://github.com/LevelX2/NETGRID/commit/cc7ddd1179dfc29a16dd80fe636469c03d26a5cb)
 genau einmal. Die ursprüngliche Bestandsaufnahme und die Laufzeitmessungen
-beziehen sich auf diese Version. Beim Abgleich mit `main` auf `def9bbf395`
-waren 1.574 Dateien unverändert, 63 geändert und drei neu. Von den
-66 abweichenden Pfaden betreffen 37 auch RGE-U01. Die 63 Änderungen
-verteilen sich auf 19 Fachpakete. In RGE-01 sind 15 Dateien betroffen,
-darunter 14 der 54 bereits untersuchten. Die vollständige Liste lässt sich mit
-`git diff --name-status cc7ddd1179 def9bbf395 -- packages/engine/src packages/engine/vitest.config.ts`
-nachvollziehen.
+beziehen sich auf diese Version. Der Abgleich mit `11025ef6ee` einschließlich
+S4-A ergibt 1.557 unveränderte und 80 geänderte Dateien in 20 betroffenen
+Fachpaketen. Zu RGE-01 gehören 17 der geänderten Pfade.
+Für den nächsten Abgleich
+`git diff --name-status cc7ddd1179 HEAD -- packages/engine/src packages/engine/vitest.config.ts`
+verwenden und die Änderungen gegen die Dateiliste jedes Auftrags prüfen.
 
-Die drei neuen Pfade fehlen im ursprünglichen Auftrag. Für die lokale
-Nachprüfung sind sie wie folgt zugeordnet.
+Die fünf hinzugekommenen Pfade sind in der ursprünglichen Auftragsliste
+nicht enthalten. Für die lokale Nachprüfung gilt folgende Zuordnung.
 
 | Fachpaket | Neuer Pfad | Entscheidende Gegenprobe |
 | --- | --- | --- |
 | [RGE-16](https://chatgpt.com/space/page_0909730e95348191b57a62eb8ac7f8f9) | [Tagvermeidung](../../../packages/engine/src/game/damage/runner-tag-avoidance.ts) | Zwei verschiedene Quellen gewähren je einen Schutz. Der erste Tag verbraucht genau den ältesten Schutz. Quelle, verbleibende Anzahl und öffentlich sichtbarer Auslöser müssen auch nach einer Unterbrechung stimmen. |
 | [RGE-20](https://chatgpt.com/space/page_096b4f3b1df88191b281d3a275e5aecd) | [Testaufbau für Tagvermeidung](../../../packages/engine/src/test-fixtures/runner-tag-avoidance-fixture.ts) | Die künstlich in den Heap gelegte Quelle mit einer regulär gespielten Karte vergleichen. Der Aufbau darf eine fehlende Bindung an Instanz, Fähigkeit oder Effekt nicht verdecken. |
 | [RGE-21](https://chatgpt.com/space/page_96f3823d917081918643742d383014b0) | [Regression für gebundene Programminstallationen](../../../packages/engine/src/index-tests/mechanics/restricted-program-sequence-repair.test.ts) | Valu-Pak und Club mit und ohne freie Klicks vergleichen. Eine zuvor gültige Reparatur muss während der Folge scheitern, der Stopp muss ausführbar bleiben. |
+| RGE-20 | [Spielaufbau für temporäre Programme](../../../packages/engine/src/test-fixtures/temporary-program-install.ts) | Auswahl aus Stack und Heap sowie die Zielinstanz und den tatsächlich benutzten Host nachvollziehen. |
+| RGE-21 | [Rückgabe temporärer Programme](../../../packages/engine/src/index-tests/mechanics/temporary-program-return.test.ts) | Früheren Abgang, Rückkehr mit verschachtelten Gästen und eine neue Installation derselben Karte unterscheiden. |
 
 Beim Eingang eines Fachpakets die belegten Pfade mit seiner Liste
 vergleichen. Bei einer geänderten Datei zuerst prüfen, ob der betreffende
@@ -192,7 +250,7 @@ Regelentscheidungen und Zustandsänderungen.
 
 | Reihenfolge | Beleg und Risiko | Vorschlag und Abnahme |
 | --- | --- | --- |
-| Als Nächstes · mittel | [RGE-09](https://chatgpt.com/space/page_8965ce30f544819196a3ecad86f2f214) umfasst die verfügbare Punktzahl für Rez-Kosten. Zwei Berechnungen prüfen die Eingaben unterschiedlich streng. Ein Fehlbetrag im regulären Spiel ist bisher unbelegt. | Die Restpunkte je Agenda gemeinsam berechnen. Die nachfolgenden Gegenproben klären, welche Unterschiede erhalten bleiben müssen. |
+| Wiederverwendung · mittel | [RGE-09](https://chatgpt.com/space/page_8965ce30f544819196a3ecad86f2f214) umfasst die verfügbare Punktzahl für Rez-Kosten. Zwei Berechnungen prüfen die Eingaben unterschiedlich streng. Ein Fehlbetrag im regulären Spiel ist bisher unbelegt. | Die Restpunkte je Agenda gemeinsam berechnen. Die nachfolgenden Gegenproben klären, welche Unterschiede erhalten bleiben müssen. |
 | Bei weiterer Nutzung · mittel | [Strategic Planning Group](../../../packages/engine/src/game/choices/strategic-planning-group-draw-choice.ts) teilt bereits die Ermittlung der Quelle für Vorschau und Ziehen. Prompt, Choice und Ergebnisfelder nennen die Karte. [Crash Everett](../../../packages/engine/src/game/engine-runtime-internal/lifecycle-runtime.ts) hat andere Zielzonen und Auswahlmöglichkeiten. | Zunächst nur die Bindung an tatsächlich gezogene Karten und die einmalige Rückkehr vergleichen. Korp legt eine Karte unter F&E, Runner legt zurück oder trasht. Eine gemeinsame Transaktion lohnt sich nur bei nachweislich gleichen Schritten. Leerzug, Mehrfachzug, Abbruch und beide Sichten prüfen. |
 | Bewusst speziell lassen | [Murphy](../../../packages/engine/src/mechanics/murphy-program-markers.ts) reagiert auf bezahlte Programmfähigkeiten und würfelt pro Marker. [Trode Set](../../../packages/engine/src/game/run/trode-set.ts) erkennt die Quelle schon am mechanischen Merkmal. | Kartennamen im Dateinamen sind allein kein Mangel. Gemeinsame Zählermutation, Zufallsnachweis und Verhinderung nutzen. Eigene Auslöser und abweichende Subroutinenregeln erhalten. |
 
@@ -254,6 +312,26 @@ Nur bei wiederholbarem Vorteil die Reichweite der Wiederverwendung
 ändern. Gleiche Version bei anderer Finanzierung, verdeckter Karte oder
 anderem Geschwisterzweig muss verschiedene Ergebnisse erlauben.
 
+## Fortsetzung und Aufbewahrung
+
+1. Zuerst diese Seite, den [Projektstatus](../../codex/CODEX_STATUS.md#proper-engine)
+   und die zugehörige Dot-Seite lesen. Prüfstand, offene Pfade und Ausgangscommit
+   vergleichen. Bei abweichenden Angaben die konkreten Dateinachweise zählen.
+2. Die Regel aus CardSpec und Errata gegen das aktuelle Angebot, die
+   Zustandsänderung und die sichtbare Folge prüfen. Eine Vermutung bleibt
+   bis zur Reproduktion als solche gekennzeichnet. Die
+   [Testregeln](../../runbooks/testing.md) bestimmen die gezielte Prüfung.
+3. Je Etappe hier Ergebnis, Entscheidung, Gegenprobe und offene Grenze
+   fortschreiben. Den nächsten Einstieg im Projektstatus abgleichen.
+   Gemeinsame Regeln wie die [Zugarchitektur](turn-runtime-architecture.md)
+   an der fachlichen Quelle pflegen. Die [Bereichsübersicht](README.md#proper-engine)
+   führt zu diesen Quellen.
+4. Eine Projektseite genügt. Die Dot-Seiten tragen Aufträge und Einzelnachweise
+   bis zum Gesamtabgleich mit RGE-23. Danach anhand der
+   [Aufbewahrungsrichtlinie](../../decisions/documentation-retention.md#bestand-prüfen)
+   jeden verbleibenden Anhang auf seinen Zweck prüfen. Historische Zwischenstände
+   bleiben in Git. Löschkandidaten mit Pfad und Grund zur Freigabe vorlegen.
+
 ## Prüfmaßstab und Abschluss
 
 Die [Aktionsprüfung](../../../packages/engine/src/game/apply-action.ts)
@@ -283,7 +361,6 @@ das Inventar. Vor jeder Umsetzung die Befunde gegen den dann
 gültigen Stand prüfen. Der Abschluss setzt voraus, dass jede Datei zugeordnet
 und geprüft ist, neue und geänderte Pfade abgeglichen sind und jeder
 wesentliche Befund mit Entscheidung und Nachweis oder offener Grenze
-erklärt ist. Anhand der [Dokumentationsrichtlinie](../../decisions/documentation-retention.md#ein-führendes-dokument-je-projekt)
-diese Seite als Abschlussbeschreibung fortführen. Die Arbeitsseiten
-und Anhänge nach der letzten Abnahme auf weiteren Bedarf prüfen.
-Fachübergreifende Verträge behalten ihre eigene Aufgabe.
+erklärt ist. Anschließend diese Seite gemäß der
+[Dokumentationsrichtlinie](../../decisions/documentation-retention.md#fachliche-abschlussdokumentation)
+als fachliche Abschlussbeschreibung fortführen.

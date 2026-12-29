@@ -4,9 +4,12 @@ Stand: 2026-12-29
 
 Dieser Ordner enthält die aktuellen Architektur- und Strukturverträge der NETGRID Rules Engine. Abgeschlossene Arbeiten bleiben über Git nachvollziehbar.
 
-## Projekt Meister Proper
+## Proper Engine
 
-Der [Optimierungsplan](optimierungsplan.md) verbindet die Einzelprüfung der Engine mit konkreten Vorschlägen zur Wiederverwendung und Messung. Die [Zugarchitektur](turn-runtime-architecture.md) beschreibt die gemeinsame Verwaltung gebundener Installationsaktionen.
+[Proper Engine](proper-engine.md) bündelt Auftrag, Prüfergebnisse,
+Optimierungsplan und offene Gegenproben der Regelengine. Die
+[Zugarchitektur](turn-runtime-architecture.md) beschreibt unter anderem
+gebundene Aktionen und die Rückgabe installierter Programme.
 
 ## Project Lion
 
