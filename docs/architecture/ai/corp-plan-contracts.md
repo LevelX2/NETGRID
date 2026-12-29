@@ -613,8 +613,12 @@ einen Klick ohne zusätzliche Credits kann der
 [Zugendvergleich](../../../packages/ai/src/simulation/corp-plan-competition.ts)
 dann für jede Kopie die gemeinsame ICE-Rechnung, ihren eigenen Bedarf
 an Markern, den verfügbaren Zeitraum und den möglichen Zugriff ausweisen.
-Dafür muss die Projektion genau die zugehörige Agenda als einzige
-installierte Agenda bestätigen.
+Die Projektion muss jede Karte auf ihrem Ziel und alle zuvor liegenden
+Agenden unverändert an ihren bisherigen Orten bestätigen. Liegt schon
+eine Agenda aus, verwendet der letzte Klick auch bei nur einer angebotenen
+neuen Karte den gemeinsamen Vergleich. Eine für die bestehende Agenda
+angebotene Entwicklung darf dabei neben dem Einbau antreten. Andere
+ungeklärte Effekte halten den Vergleich weiterhin offen.
 
 Eine im HQ verbleibende Agenda kann die bessere Wertungschance bieten.
 In diesem Fall bleibt der Zeitplan der installierten Karte sichtbar.
@@ -709,8 +713,8 @@ stehen in `searchCoverage`. Unfertige Folgen erhalten keinen Endpreis.
 Ein zusätzlicher Weg hat keine eigene Stimme und verlängert die Suche
 nicht.
 
-Liegt schon eine Agenda aus, darf der unabhängige Vergleich vor dem
-letzten Klick genau eine weitere am vorgesehenen Ort prüfen. Alle
+Liegt schon eine Agenda aus, darf der unabhängige Vergleich pro
+Einbau genau eine weitere am vorgesehenen Ort prüfen. Alle
 bisherigen Agenden müssen in ihren jeweiligen Forts liegen bleiben.
 Die [Wertungsprognose](../../../packages/ai/src/simulation/corp-score-windows.ts)
 ordnet der neuen Karte den Zeitplan aus derselben Runner-Projektion zu.

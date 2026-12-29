@@ -2804,6 +2804,227 @@ it("H keeps both last-click schedules when only one agenda fits the joint reserv
   });
 });
 
+// Play both installations up to the last free click under control.
+// Only the second agenda is in hand. A calculation for just this copy
+// would erase the earlier install from the holding and advance paths.
+it.each([
+  { first: 424, second: 405, corrosion: true },
+  { first: 424, second: 405, corrosion: false },
+  { first: 405, second: 424, corrosion: true },
+  { first: 405, second: 424, corrosion: false },
+])(
+  "L keeps both clocks when a second fort competes with the last advance %j",
+  ({ first, second, corrosion }) => {
+    const opening = meisterEMidgame({
+      cards: [first, second, 493, 567, 442],
+      cash: 18,
+      corrosion,
+    });
+    const held = (card: number) =>
+      opening.corp.hq.find(
+        (source) => opening.cardInstances[source]!.definitionId === card,
+      )!;
+    let state = opening;
+    for (const [card, site] of [
+      [442, "rd"],
+      [first, "r1"],
+    ] as const) {
+      state = play(
+        state,
+        getLegalActions(state, "corp").find(
+          (a) =>
+            a.type === "install_card" &&
+            a.source === held(card) &&
+            a.payload?.serverId === site,
+        )!,
+      );
+    }
+    expect(state.corp.clicks).toBe(1);
+    const a = diagnose(state, "Maestro");
+    const b = diagnose(state, "Maestro", corp, true, false, true);
+    const c = a.summary.probe.search!.strategicChoice!;
+    expect(b.summary.probe.search!.strategicChoice!.competition).toEqual(
+      c.competition,
+    );
+    expect(hashState(b.state)).toBe(hashState(a.state));
+    const { rows } = validateCompetitionPriceReceipt(c);
+    const extra = rows!.find((r) => r.additionalProject)!;
+    const order = c.bindings[extra.index]!;
+    expect(order).toMatchObject({ additionalScore: true, site: "new_remote" });
+    const before = first === 424 ? 3 : 2;
+    const after = second === 424 ? 3 : 2;
+    // A protected prior project supplies no protection to the second site.
+    const counted = corrosion && after > before;
+    expect(extra).toMatchObject({
+      protected: false,
+      schedule: {
+        points: counted ? after : before,
+        kind: "second",
+        advance: 5,
+      },
+      additionalProject: {
+        counted,
+        schedule: {
+          kind: "second",
+          advance: 5,
+          points: after,
+          access: 1,
+          afterSaving: { access: 1 },
+        },
+      },
+    });
+    if (counted)
+      expect(extra.contested).toMatchObject({ funded: true, next: false });
+    else expect(extra.contested).toBeUndefined();
+    const elected = rows!.find((r) => r.index === c.selected)!;
+    expect(elected).toMatchObject({
+      schedule: { points: before, advance: corrosion ? 5 : 4, kind: "second" },
+      // When the two-point agenda is exposed, the three-point agenda
+      // in HQ supplies the better clock. Its value must count only once.
+      hold: { points: after, counted: corrosion && after > before },
+    });
+    if (elected.hold!.counted) {
+      expect(elected.hold!.credited).toBe(5);
+      expect(elected.development).toBeUndefined();
+    } else {
+      expect(elected.development!.credited).toBeGreaterThan(
+        elected.hold!.credited,
+      );
+    }
+    expect(elected.total).toBeGreaterThan(extra.total);
+    const chosen = a.summary.legal.find((l) => l.id === a.summary.choice)!;
+    if (corrosion) expect(chosen.type).toBe("gain_credit");
+    else
+      expect(chosen).toMatchObject({
+        type: "advance_card",
+        source: held(first),
+      });
+    expect(a.state.corp.hq).toContain(held(second));
+    verifyReplay(opening, a.state);
+    const projected = play(
+      state,
+      getLegalActions(state, "corp").find(
+        (act) => act.actionId === order.action,
+      )!,
+    );
+    expect(projected.corp.servers.find((s) => s.id === "r1")!.root).toContain(
+      held(first),
+    );
+    expect(projected.corp.servers.find((s) => s.id === "r2")!.root).toContain(
+      held(second),
+    );
+    verifyReplay(opening, projected);
+  },
+);
+
+it.each([
+  { cash: 18, ice: 451, place: true },
+  { cash: 13, ice: 451, place: false },
+  { cash: 18, ice: 449, place: false },
+])(
+  "L requires a funded independent second fort after the first agenda is exposed %j",
+  ({ cash, ice, place }) => {
+    const opening = meisterEMidgame({ cards: [424, 405, 493, 567, 442], cash });
+    RealEngineFixtureBuilder.forState(opening).withCorpIceOnServer("r2", ice);
+    expect(validateGameState(opening).ok).toBe(true);
+    const held = (card: number) =>
+      opening.corp.hq.find(
+        (source) => opening.cardInstances[source]!.definitionId === card,
+      )!;
+    let state = opening;
+    for (const [card, site] of [
+      [442, "rd"],
+      [424, "r1"],
+    ] as const) {
+      state = play(
+        state,
+        getLegalActions(state, "corp").find(
+          (a) =>
+            a.type === "install_card" &&
+            a.source === held(card) &&
+            a.payload?.serverId === site,
+        )!,
+      );
+    }
+    releaseAiMatchRuntime(opening.matchId);
+    try {
+      const first = diagnose(state, "Maestro", corp, true, true);
+      const c = first.summary.probe.search!.strategicChoice!;
+      const extra = validateCompetitionPriceReceipt(c).rows!.find(
+        (r) => r.additionalProject,
+      )!;
+      expect(c.bindings[extra.index]!.site).toBe("r2");
+      expect(extra.protected).toBe(place);
+      const timeline = extra.additionalProject!.schedule;
+      expect(timeline.points).toBe(2);
+      expect(timeline.advance).toBe(5);
+      expect(timeline.jointRez).toBe(ice === 451 ? 11 : 7);
+      expect(timeline.access).toBe(ice === 451 ? 0 : 1);
+      expect(timeline.free).toBe(cash - 1 - timeline.jointRez);
+      expect(timeline.kind).toBe(cash === 13 ? "none" : "second");
+      expect(extra.index === c.selected).toBe(place);
+      state = first.state;
+      if (!place) {
+        expect(state.corp.hq).toContain(held(405));
+        if (cash === 13) {
+          expect(c.competition!.reason).toBe("unfunded");
+          expect(timeline.shortfall).toBe(3);
+        }
+      } else {
+        expect(state.corp.servers.find((s) => s.id === "r2")!.root).toContain(
+          held(405),
+        );
+        expect(extra.additionalProject!.counted).toBe(true);
+        // The Runner steals the first agenda. Maestro must be able to
+        // carry the second one to a real score after two access windows.
+        state = diagnose(state, "Maestro", corp, true, true).state;
+        for (const type of [
+          "start_run",
+          "rez_ice",
+          "break_subroutine",
+          "continue_run",
+          "continue_run",
+          "access_card",
+          "steal_agenda",
+        ]) {
+          const action = getLegalActions(
+            state,
+            type === "rez_ice" ? "corp" : "runner",
+          ).find(
+            (a) =>
+              a.type === type &&
+              (type !== "start_run" || a.payload?.serverId === "r1"),
+          )!;
+          state = play(state, action);
+        }
+        expect(state.runner.scoreArea).toContain(held(424));
+        for (let turn = 0; turn < 2; turn++) {
+          for (const [side, type] of [
+            ["runner", "end_turn"],
+            ["corp", "mandatory_draw"],
+          ] as const)
+            state = play(
+              state,
+              getLegalActions(state, side).find((a) => a.type === type)!,
+            );
+          for (
+            let i = 0;
+            i < 6 &&
+            state.timingPoint === "corp_action.main" &&
+            !state.corp.scoreArea.includes(held(405));
+            i++
+          )
+            state = diagnose(state, "Maestro", corp, true, true).state;
+        }
+        expect(state.corp.scoreArea).toContain(held(405));
+      }
+      verifyReplay(opening, state);
+    } finally {
+      releaseAiMatchRuntime(opening.matchId);
+    }
+  },
+);
+
 it("H never borrows a different agenda's reserve or a defense disproved by Corrosion", () => {
   const cards = [424, 405, 493, 582, 567];
   const tight = diagnose(finalChoice(cards, 6), "Maestro");

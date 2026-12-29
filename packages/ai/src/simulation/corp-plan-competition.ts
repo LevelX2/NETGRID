@@ -133,11 +133,17 @@ function finalClick(
   const first = entries.findIndex((_, i) => agendaMove(i));
   if (first < 0 || view.own.clicks !== 1) return;
   const agenda = moves[first]!.source;
+  const separateProjects = independentActions && hqHold && contestedInstall &&
+    scoreHorizon && discount !== undefined;
+  const existing = separateProjects ? installedAgendas(view.servers) : [];
   const projects = new Map<number, DrawProject>();
   for (const [i, move] of moves.entries()) {
     if (!agendaMove(i)) {
       if (
         move.type === "gain_credit" ||
+        (move.type === "advance_card" &&
+          existing.some((p) => p.id === move.source) &&
+          entries[i]!.option.provider === "score") ||
         (move.type === "play_operation" &&
           view.own.gripOrHq.some(
             (c) => c.instanceId === move.source && fixedIncome(c),
@@ -160,9 +166,7 @@ function finalClick(
         p.agendaInstanceId === move.source &&
         p.serverId === move.payload?.serverId,
     );
-    if (move.source !== agenda &&
-        !(independentActions && hqHold && contestedInstall && scoreHorizon &&
-          discount !== undefined))
+    if (move.source !== agenda && !separateProjects)
       return open("different_projects");
     if (
       hqHold &&
@@ -188,7 +192,9 @@ function finalClick(
   // A single reserve cannot represent different copies. For separate
   // projects use the same common-origin comparison as on earlier clicks,
   // with an individual protection contract for every concrete install.
-  if ([...projects.values()].some((p) => p.agenda !== agenda)) {
+  // Even a single choice of new agenda competes with the clocks
+  // already on the board. A one-copy quote would erase these clocks.
+  if (existing.length || [...projects.values()].some((p) => p.agenda !== agenda)) {
     const placements = new Map<number, DrawProject>();
     for (const [i, project] of projects) placements.set(slots[i]!, project);
     return { placements };
@@ -725,10 +731,14 @@ export function preparePlanCompetition(
             if (!placement) continue;
             const outlook = offer.outlook!;
             const endpoint = windows!.get(outlook.after);
-            if (outlook.steps.length !== 1 || !endpoint?.complete ||
-                !soleAgendaAtTarget(v.servers, endpoint.projectedView.servers,
-                  placement.agenda, placement.target))
+            if (outlook.steps.length !== 1 || !endpoint?.complete)
               return { receipt: { basis: "agenda", hidden, ...open("agenda_site") } };
+            const kind = agendaPlacement(v.servers, endpoint.projectedView.servers,
+              placement.agenda, placement.target);
+            if (!kind || (kind === "sole" && outlook.before.agendas !== 0))
+              return { receipt: { basis: "agenda", hidden, ...open("agenda_site") } };
+            if (kind === "additional")
+              additional.set(outlook.after, { agenda: placement.agenda });
             const fort = assessDrawWindow(placement, endpoint, 0, undefined, true);
             if (fort.status !== "reached" || fort.defense.status !== "known" ||
                 fort.scoring.status !== "known" || fort.linear.status !== "known")
