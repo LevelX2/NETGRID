@@ -10,10 +10,11 @@ const actionClip = (names: [string, ...string[]], cooldownMs = 65) => ({
 });
 
 const ACTION_CLIPS = {
-  credit: actionClip(["coin"], 0),
+  credit: actionClip(["coin", "coin2"], 0),
   draw: actionClip(["slide0", "slide1", "slide2"], 0),
   install_hidden: actionClip(["slot"], 0),
   install_known: actionClip(["open"], 0),
+  advance: actionClip(["advance"], 0),
   rez_card: actionClip(["rez"]),
   pump: actionClip(["pump"], 0),
   break_subroutine: actionClip(["break", "break2"], 0),
@@ -61,7 +62,19 @@ export type PremiumAudioCueKey = (typeof PREMIUM_AUDIO_CUE_KEYS)[number];
 
 // Minimum gaps between confirmed impulses in a burst, in seconds.
 // The web event names use underscores, some WAV keys use hyphens.
-const runGaps = new Map<string, number>([
+const actionGaps = new Map<string, number>([
+  ["play", 0.14],
+  ["credit", 0.14],
+  ["credit_loss", 0.14],
+  ["draw", 0.14],
+  ["install_hidden", 0.16],
+  ["install_known", 0.16],
+  ["advance", 0.18],
+  ["rez_card", 0.18],
+  ["ability", 0.12],
+  ["repair", 0.16],
+  ["trash", 0.19],
+  ["agenda_corp", 0.55],
   ["run_start", 0.24],
   ["ice_rez", 0.22],
   ["pump", 0.12],
@@ -73,8 +86,8 @@ const runGaps = new Map<string, number>([
   ["run_stopped", 0.24],
 ]);
 
-export function runCueGap(key: string): number | undefined {
-  return runGaps.get(key.replaceAll("-", "_"));
+export function actionCueGap(key: string): number | undefined {
+  return actionGaps.get(key.replaceAll("-", "_"));
 }
 
 export type PremiumAudioCueDefinition = {
@@ -155,9 +168,9 @@ export const PREMIUM_AUDIO_MANIFEST = {
   },
   "agenda-corp": {
     files: [`${ROOT}/agenda/agenda-corp.wav`],
-    gain: 0.58,
+    gain: 1,
     cooldownMs: 700,
-    preload: false,
+    preload: true,
     category: "agenda",
   },
   "damage-net": {

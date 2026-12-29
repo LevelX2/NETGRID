@@ -17,7 +17,6 @@ import {
 import { playActionCueSound, resetMatchAudioTimeline } from "../../lib/audio";
 import { useCatalogWorkspace } from "../catalog/useCatalogWorkspace";
 import {
-  eventActionType,
   takeConfirmedActionSounds,
   resourceEffectSounds,
 } from "./local-action-sounds";
@@ -201,25 +200,17 @@ export function useActionCueEvents({
     if (!audioEnabled) return;
     for (const event of newEvents) {
       if (!acceptsEvent(event)) continue;
-      let delay = ["play_event", "play_operation"].includes(
-        eventActionType(event),
-      )
-        ? 0.14
-        : 0;
-      for (const cue of resourceEffectSounds(event)) {
-        playActionCueSound(cue.sound, audioVolume, cue.soundCount, { delay });
-        delay += 0.14 + (cue.soundCount - 1) * 0.084;
-      }
       const damageSounds = damageAudioCuesForEvent(event.publicPayload);
-      if (damageSounds.length) {
-        // All damage packets share the asset engine's 140 ms hit interval.
-        for (const { sound, soundCount } of damageSounds) {
-          playActionCueSound(sound, audioVolume, soundCount);
-        }
-        continue;
+      if (!damageSounds.length) {
+        const primary = actionSound(event);
+        if (primary) playActionCueSound(primary.sound, audioVolume, primary.soundCount);
       }
-      const primary = actionSound(event);
-      if (primary) playActionCueSound(primary.sound, audioVolume, primary.soundCount);
+      for (const cue of resourceEffectSounds(event)) {
+        playActionCueSound(cue.sound, audioVolume, cue.soundCount);
+      }
+      for (const { sound, soundCount } of damageSounds) {
+        playActionCueSound(sound, audioVolume, soundCount);
+      }
     }
   }, [
     actionCuesEnabled,

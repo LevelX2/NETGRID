@@ -107,16 +107,16 @@ export function playLobbyJoined(volume: number): void {
     [0.68, 659.25, 0.34],
     [0.86, 1318.51, 0.76],
   ] as const) {
-    const note = { group: "match-start", start: start + offset } as const;
+    const noteStart = start + offset;
     scheduleTone(context, {
-      ...note,
+      start: noteStart,
       frequency,
       duration,
       gain: level * 0.16,
       type: "sine",
     });
     scheduleTone(context, {
-      ...note,
+      start: noteStart,
       frequency: frequency / 2,
       duration: duration * 0.8,
       gain: level * 0.075,
@@ -140,7 +140,6 @@ function playSyntheticMatchStartJingle(volume: number): void {
   const now = context.currentTime;
 
   scheduleTone(context, {
-    group: "match-start",
     start: now,
     frequency: 146.83,
     endFrequency: 73.42,
@@ -156,7 +155,6 @@ function playSyntheticMatchStartJingle(volume: number): void {
     { offset: 0.46, frequency: 880, type: "sine" as const },
   ].forEach((note, index) => {
     scheduleTone(context, {
-      group: "match-start",
       start: now + note.offset,
       frequency: note.frequency,
       duration: index === 3 ? 0.34 : 0.2,
@@ -167,7 +165,6 @@ function playSyntheticMatchStartJingle(volume: number): void {
 
   [293.66, 440, 587.33, 880].forEach((frequency, index) => {
     scheduleTone(context, {
-      group: "match-start",
       start: now + 0.74,
       frequency,
       duration: 0.58,
@@ -249,10 +246,6 @@ function playSyntheticActionCueSound(
   const context = audioContext();
   if (!context) return;
   const safeVolume = Math.min(1, Math.max(0, volume));
-  if (kind === "advance") {
-    playAdvancementSound(context, safeVolume);
-    return;
-  }
   if (kind === "damage" || kind.startsWith("damage_")) {
     playDamageLaserBursts(context, safeVolume, repeatCount);
     return;
@@ -378,7 +371,6 @@ function actionSoundForPremiumCue(
 function scheduleTone(
   context: AudioContext,
   tone: {
-    group: "advance" | "match-start";
     start: number;
     frequency: number;
     endFrequency?: number;
@@ -404,39 +396,9 @@ function scheduleTone(
   );
   gain.gain.exponentialRampToValueAtTime(0.0001, tone.start + tone.duration);
   oscillator.connect(gain);
-  gain.connect(audioOutput(context, tone.group));
+  gain.connect(audioOutput(context, "match-start"));
   oscillator.start(tone.start);
   oscillator.stop(tone.start + tone.duration + 0.02);
-}
-
-function playAdvancementSound(context: AudioContext, volume: number): void {
-  const now = context.currentTime;
-  // A damped mechanical contact settles into two overlapping notes a major third apart.
-  scheduleTone(context, {
-    group: "advance",
-    start: now,
-    frequency: 250,
-    endFrequency: 155,
-    duration: 0.075,
-    gain: volume * 0.14,
-    type: "triangle",
-  });
-  scheduleTone(context, {
-    group: "advance",
-    start: now + 0.075,
-    frequency: 293.66,
-    duration: 0.41,
-    gain: volume * 0.15,
-    type: "triangle",
-  });
-  scheduleTone(context, {
-    group: "advance",
-    start: now + 0.095,
-    frequency: 369.99,
-    duration: 0.46,
-    gain: volume * 0.1,
-    type: "sine",
-  });
 }
 
 function playDamageLaserBursts(

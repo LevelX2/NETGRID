@@ -1,7 +1,6 @@
 import { publicAccessConsequence } from "../features/chronicle/model/effect-outcomes";
 import { runStartDecision } from "../features/chronicle/model/run-start-movement";
 import { isEventFollowup, eventFollowups } from "../features/chronicle/model/event-followups";
-import { runStartFunding } from "../features/chronicle/model/run-credit-payment";
 import { deflectionItem } from "../features/chronicle/model/deflection";
 import { breakerPause, breakCostReceiptProblem } from "../features/chronicle/model/breaker-payment";
 import {
@@ -15,7 +14,7 @@ import {
   type PublicEventIdentity,
 } from "@netgrid/shared";
 export { actionCueWindow } from "../features/actions/action-cue-window";
-import { runCueGap, type ActionClip } from "../lib/audio-manifest";
+import { actionCueGap, type ActionClip } from "../lib/audio-manifest";
 import { requirePublicCardTitle } from "../features/cards/public-card-presentation";
 import { cardDefinitionIdValue } from "../features/cards/card-definition-id";
 import type {
@@ -24,6 +23,7 @@ import type {
   PublicCreditChange,
   PublicGameEvent,
   PublicEventPayload,
+  PublicResolvedGameEffect,
   Side,
   VisibleCard,
 } from "@netgrid/shared";
@@ -172,7 +172,6 @@ export type ActionSoundKind =
   | "turn"
   | "runner_turn"
   | "corp_turn"
-  | "advance"
   | "rez"
   | "ice_rez"
   | "run"
@@ -1042,19 +1041,37 @@ function serverHighlight(payload: Record<string, unknown>): BoardHighlight {
   };
 }
 
+// The same confirmed effect that earns a resource sound also replaces the
+// generic ability or choice sound. Costs and balances are not payouts.
+export function publicResourceSound(effect: PublicResolvedGameEffect) {
+  const { amount } = effect;
+  if (
+    effect.visibility !== "public" || effect.awaitingCorpDrawChoice ||
+    typeof amount !== "number" || !Number.isSafeInteger(amount) || amount <= 0
+  ) return;
+  switch (effect.kind) {
+    case "gain_credits":
+    case "take_hosted_credits":
+      return { sound: "credit", soundCount: 1 } as const;
+    case "lose_credits":
+      return { sound: "credit_loss", soundCount: 1 } as const;
+    case "draw_cards":
+      return { sound: "draw", soundCount: Math.min(5, amount) } as const;
+  }
+}
+
 export function actionSoundForActionType(
   actionType: string,
   visibility: ChronicleVisibility,
-  payload?: Record<string, unknown> & Pick<PublicEventPayload, "resumedBreaker">,
+  payload?: Record<string, unknown> &
+    Pick<PublicEventPayload, "resumedBreaker" | "creditGainReplacement" | "hostedCreditWithdrawal">,
   stateVersionAfter?: number,
 ): ActionSoundKind | undefined {
   if (payload) {
     if (
       payload.deflectorChoiceOpened === true ||
-      breakerPause(actionType, payload) ||
-      runStartFunding(actionType, payload) ||
-      ((actionType === "jack_out" || actionType === "steal_agenda") &&
-        payload.runnerCostPenaltySupportWindowOpened === true)
+      payload.runnerCostPenaltySupportWindowOpened === true ||
+      breakerPause(actionType, payload)
     )
       return undefined;
     if (actionType === "resolve_choice" && payload.canceledBreaker)
@@ -1153,6 +1170,16 @@ export function actionSoundForActionType(
     }
     if (effects.some((effect) => effect.kind === "start_run"))
       return "run_start";
+    if (actionType === "gain_credit") {
+      // The public amount may still be awaiting allocation. Some actions
+      // also use this type to spend credits or move cards without a gain.
+      if (payload.creditGainReplacement?.opened) return undefined;
+      if (effects.some(effect => publicResourceSound(effect)?.sound === "credit"))
+        return "credit";
+      if (payload.hiddenZoneAction === "v1917_rescheduler_hq_shuffle_draw") return "draw";
+      if (payload.hiddenZoneAction === "corp_installed_card_to_hq") return "ability";
+      if (!positiveIntegerValue(payload.gainedCredits ?? payload.amount)) return undefined;
+    }
     if (
       actionType === "resolve_choice" ||
       actionType === "activated_card_ability" ||
@@ -1171,13 +1198,10 @@ export function actionSoundForActionType(
       )
         return "remove_tag";
       if (
+        payload.creditGainReplacement ||
+        payload.hostedCreditWithdrawal ||
         payload.strategicPlanningGroupChoiceResolved === true ||
-        effects.some(
-          (effect) =>
-            ["draw_cards", "gain_credits", "lose_credits"].includes(
-              effect.kind,
-            ) && positiveIntegerValue(effect.amount),
-        )
+        effects.some(effect => effect.awaitingCorpDrawChoice || publicResourceSound(effect))
       )
         return undefined;
     }
@@ -1252,7 +1276,8 @@ export function turnStartAudioCue(
 
 function basicDrawSoundCount(p: PublicEventPayload): number {
   if (p.corpDrawChoiceOpened || p.corpRdDrawOrderUnresolved) return 0;
-  const count = p.actor === "runner" ? p.drawnCount : p.corpRdDrawnToHqCount;
+  const count = p.actor === "runner" || p.hiddenZoneAction === "v1917_rescheduler_hq_shuffle_draw"
+    ? p.drawnCount : p.corpRdDrawnToHqCount;
   return typeof count === "number" && Number.isSafeInteger(count) && count > 0 ? Math.min(5, count) : 0;
 }
 
@@ -1387,13 +1412,13 @@ export function deriveEventPresentation(
   const visual = !options.matchEnded && options.actionCuesEnabled
     ? collectActionCues(input, prepared) : [];
   const overlays = new Set(visual.filter(cueOwnsAction).map(cue => cue.eventId));
-  // Access and outcome windows can replace queued run overlays. Give their
-  // sounds to the confirmed event once, before the visual queue coalesces.
-  const runSounds = new Map<MatchEventId, ActionSoundKind>();
+  // Resource effects and runs must keep pace with the action that caused
+  // them, even if its overlay appears late, coalesces or is replaced.
+  const ordered = new Map<MatchEventId, { sound: ActionSoundKind; soundCount: number }>();
   const cues = visual.map<OpponentActionCue>((cue) => {
-    if (!cue.sound || runCueGap(cue.sound) === undefined) return cue;
-    const { sound, ...silent } = cue;
-    runSounds.set(cue.eventId, sound);
+    if (!cue.sound || actionCueGap(cue.sound) === undefined) return cue;
+    const { sound, soundCount = 1, ...silent } = cue;
+    ordered.set(cue.eventId, { sound, soundCount });
     return silent;
   });
   const acceptsEvent = (event: PublicGameEvent) => !breakCostReceiptProblem(event, { cardPresentationsById: input.contextByEventId?.[event.eventId]?.cardPresentationsById });
@@ -1401,8 +1426,8 @@ export function deriveEventPresentation(
     cues, damageImpacts: deriveDamageImpactCues(input), acceptsEvent,
     actionSound(event: PublicGameEvent) {
       if (!acceptsEvent(event)) return;
-      const runSound = runSounds.get(event.eventId);
-      if (runSound) return { sound: runSound, soundCount: 1 };
+      const confirmed = ordered.get(event.eventId);
+      if (confirmed) return confirmed;
       if (overlays.has(event.eventId)) return;
       const { sound, soundCount } = prepared.get(event) ?? cueAction(input, event);
       if (sound) return { sound, soundCount };

@@ -1,7 +1,7 @@
 # NETGRID premium audio pack
 
 The original ElevenLabs Sound Effects pack was generated specifically for
-NETGRID on 2026-08-22. Local synthesis and the run mix below have separate
+NETGRID on 2026-08-22. Local synthesis and the mixes below have separate
 source records. See each file's entry in `audio-provenance.json`.
 
 ## Menu music
@@ -24,13 +24,28 @@ and the action files `pump.wav`, `break.wav`, `break2.wav`, `success.wav`,
 revision and the OpenAI Sound recording by hash. Each master lists its
 individual inputs. Only the finished masters are needed for playback.
 
+## Card and credit mix
+
+The 2026-12-29 card mix combines two new OpenAI Sound recordings of
+cards and tokens with cuts from the original OpenAI Sound recording
+documented in `runMix`, local NETGRID synthesis and the menu music.
+The advancement chord was rendered from NETGRID's Web Audio synthesis
+in Firefox. The `cardMix` record identifies source revisions, cuts and
+recordings. Each asset lists its inputs and checksum.
+
+The 15 stereo 48 kHz PCM16 masters are `agenda/agenda-corp.wav` and
+the following files in `actions/` — `slide0.wav`, `slide1.wav`,
+`slide2.wav`, `coin.wav`, `coin2.wav`, `loss.wav`, `play2.wav`,
+`slot.wav`, `open.wav`, `advance.wav`, `rez.wav`, `ability.wav`,
+`repair.wav` and `trash2.wav`. These files contain no ElevenLabs audio.
+
 ## Local action sounds and turn cues
 
 The remaining files in `actions/`, both files in `turns/`,
 `damage/damage-net.wav` and `damage/damage-meat.wav` are original NETGRID
 syntheses from 2026-12-12. Layered oscillators, short envelopes and filtered
 noise produce the sounds without samples or provider recordings. Each file
-is mono, 48 kHz, 16-bit PCM. The three slide variants share the draw cue.
+is mono, 48 kHz, 16-bit PCM.
 The per-file entries in `audio-provenance.json` identify these assets.
 The ElevenLabs-specific terms below do not apply to them.
 

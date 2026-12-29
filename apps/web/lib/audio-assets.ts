@@ -1,12 +1,13 @@
 import {
   PREMIUM_AUDIO_MANIFEST,
-  runCueGap,
+  actionCueGap,
   type PremiumAudioCueKey,
 } from "./audio-manifest";
 
 const MAX_MASTER_VOLUME = 0.8;
 const MAX_ACTIVE_SOURCES = 8;
 const HIT_INTERVAL = 0.14;
+const DRAW_INTERVAL = 0.084;
 const DAMAGE_CUES = new Set<PremiumAudioCueKey>([
   "damage-net",
   "damage-meat",
@@ -141,7 +142,10 @@ export class AudioAssetEngine {
     const start = Math.max(
       requestedStart, context.currentTime, gap === undefined ? 0 : timeline.next,
     );
-    if (gap !== undefined) timeline.next = start + gap * count;
+    // A fan of drawn cards has tighter spacing inside the gesture. Leave
+    // a full gap after its last card for the next action or payout.
+    const interval = damage ? HIT_INTERVAL : DRAW_INTERVAL;
+    if (gap !== undefined) timeline.next = start + (count - 1) * interval + gap;
     buffers.forEach((buffer, index) => {
       const level =
         cue === "draw"
@@ -154,7 +158,7 @@ export class AudioAssetEngine {
         cue,
         buffer,
         safeVolume * definition.gain * level,
-        start + index * (damage ? HIT_INTERVAL : 0.084),
+        start + index * interval,
         1 + step * 0.045,
         gap !== undefined,
       );
@@ -175,6 +179,8 @@ export class AudioAssetEngine {
     this.lastRequestedAt.delete("game-won");
     this.lastRequestedAt.delete("game-lost");
     this.roundRobin.delete("break_subroutine");
+    this.roundRobin.delete("credit");
+    this.roundRobin.delete("draw");
   }
 
   clearCache(): void {
@@ -260,5 +266,5 @@ function matchCueGap(cue: PremiumAudioCueKey): number | undefined {
   if (DAMAGE_CUES.has(cue)) return HIT_INTERVAL;
   if (cue === "flatline") return 0.55;
   if (cue === "game-won" || cue === "game-lost") return 0;
-  return runCueGap(cue);
+  return actionCueGap(cue);
 }

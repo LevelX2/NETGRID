@@ -2342,6 +2342,72 @@ function view(side: Side, overrides: Partial<PlayerView> = {}): PlayerView {
 }
 
 describe("confirmed match audio", () => {
+  it("uses the receipt only for final local acknowledgements", () => {
+    expect(localActionSoundKind(legalAction("runner", "play_event"))).toBeUndefined();
+    expect(localActionSoundKind(legalAction("corp", "play_operation"))).toBe("play");
+    expect(localActionSoundKind(legalAction("corp", "gain_credit"))).toBeUndefined();
+    expect(localActionSoundKind(legalAction("runner", "gain_credit"))).toBe("credit");
+    expect(localActionSoundKind({
+      ...legalAction("runner", "gain_credit"), source: "runner_identity",
+    })).toBeUndefined();
+  });
+
+  it.each([
+    ["play_event", "play"],
+    ["install_card", "install_known"],
+    ["trash_accessed_card", "trash"],
+    ["activated_card_ability", "ability"],
+    ["trigger_ability", "ability"],
+  ])("waits for payment before sounding %s", (type, sound) => {
+    expect(actionSoundForActionType(type, "public", {
+      runnerCostPenaltySupportWindowOpened: true,
+    })).toBeUndefined();
+    expect(actionSoundForActionType(type, "public", {
+      runnerCostPenaltySupportWindowClosed: true,
+    })).toBe(sound);
+  });
+
+  it("does not mistake costs or utility actions for credit income", () => {
+    for (const payload of [
+      { amount: 0, runnerAbility: "remove_crying_counter" },
+      { amount: 1, gainedCredits: 0 },
+    ]) expect(actionSoundForActionType("gain_credit", "public", payload)).toBeUndefined();
+    expect(actionSoundForActionType("gain_credit", "public", {
+      amount: 1, hiddenZoneAction: "corp_installed_card_to_hq",
+    })).toBe("ability");
+    const draw = event(1, "gain_credit", {
+      actor: "corp", amount: 1, hiddenZoneAction: "v1917_rescheduler_hq_shuffle_draw", drawnCount: 6,
+    });
+    const { actionSound } = deriveEventPresentation({
+      viewerSide: "runner", playerView: view("runner"), events: [draw],
+    }, { matchEnded: false, actionCuesEnabled: false });
+    expect(actionSound(draw)).toEqual({ sound: "draw", soundCount: 5 });
+  });
+
+  it.each(["corp", "runner"] as const)("keeps cards and income independent of the %s overlay queue", (side) => {
+    const events = [
+      event(1, "play_event", { actor: "runner" }),
+      event(2, "draw_card", { actor: "runner", amount: 3, drawnCount: 3 }),
+      event(3, "gain_credit", { actor: "corp", amount: 1 }),
+      event(4, "advance_card", { actor: "corp", redactedKind: "installed_card" }),
+      event(5, "score_agenda", { actor: "corp" }),
+    ];
+    for (const actionCuesEnabled of [true, false]) {
+      const { actionSound, cues } = deriveEventPresentation({
+        viewerSide: side, playerView: view(side), events, includeOwnActions: true,
+        locallySoundedEventIds: new Set(side === "corp" ? [4] : []),
+      }, { matchEnded: false, actionCuesEnabled });
+      expect(cues.some(cue => cue.sound || cue.soundCount)).toBe(false);
+      expect(events.map(actionSound)).toEqual([
+        { sound: "play", soundCount: 1 },
+        { sound: "draw", soundCount: 3 },
+        { sound: "credit", soundCount: 1 },
+        side === "runner" ? { sound: "advance", soundCount: 1 } : undefined,
+        { sound: "agenda_corp", soundCount: 1 },
+      ]);
+    }
+  });
+
   it.each(["corp", "runner"] as const)("sounds each run event once for %s with or without overlays", (side) => {
     const boost = {
       actor: "runner", aiReasonCode: "runner.encounter.pump_breaker",

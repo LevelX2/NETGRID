@@ -2,10 +2,10 @@
 
 Stand 29.12.2026
 
-NETGRID spielt über Web Audio 36 Spielsignale aus 39 lokalen WAV-Dateien ab.
-Der Beitrittsruf, der Ausbauton, kurze Auswahlbestätigungen und der
-Gleichstand entstehen direkt im Browser. Die Zuordnung gilt für beide
-Spielseiten. Audio verändert weder Spielzustand noch Replay.
+NETGRID spielt über Web Audio 37 Spielsignale aus 41 lokalen WAV-Dateien ab.
+Der Beitrittsruf, kurze Auswahlbestätigungen und der Gleichstand entstehen
+direkt im Browser. Die Zuordnung gilt für beide Spielseiten. Audio verändert
+weder Spielzustand noch Replay.
 
 ## Aktionen und Folgen
 
@@ -15,17 +15,17 @@ Spielseiten. Audio verändert weder Spielzustand noch Replay.
 | Beitritt | `playLobbyJoined` | Zwei aufsteigende Tonpaare beim Wechsel vom Warten zur Startbereitschaft oder zum Countdown. |
 | Spielbeginn, Zugbeginn | `match-start`, `corp-turn`, `runner-turn` | Der Wechsel in die Zugphase bestimmt das Motiv. `end_turn` hat keinen zusätzlichen Klick. |
 | Ziehen, Pflichtziehen | `draw` | Drei abwechselnde Papiergeräusche. Bis zu fünf Impulse im Abstand von 84 ms, mit abnehmendem Pegel. |
-| Credits nehmen | `credit` | Ein Münzklang je Gewinnereignis, unabhängig vom Betrag. |
+| Credits nehmen | `credit` | Zwei abwechselnde Münzklänge. Ein Einsatz je bestätigtem Gewinnereignis, unabhängig vom Betrag. |
 | Creditverlust | `credit_loss` | Absteigende Töne für öffentlich aufgelöste positive `lose_credits`. Normale Kosten und Reservierungen bleiben still. |
 | Installation | `install_hidden`, `install_known` | Mechanisches Einrasten nach bestätigter Installation. Verdeckte Slots haben ein gemeinsames Motiv. Eine offene Installation klingt heller aus. |
-| Ausbauen | `advance` | Gedämpfter Kontakt und warme Durterz, auch bei verdeckter Karte. |
-| Event oder Operation | `play` | Kartenkontakt. Öffentliche Zieh- und Geldfolgen beginnen mit einem Versatz von 140 ms und werden nacheinander angesetzt. |
-| Fähigkeit, Reparatur | `ability`, `repair` | Bei Fähigkeiten haben konkrete Folgen wie Ziehen oder ein Run Vorrang vor dem Aktivierungsimpuls. |
+| Ausbauen | `advance` | Gedämpfter Kontakt mit der ursprünglichen Durterz D–Fis als gemeinsamer Clip, auch bei verdeckter Karte. |
+| Event oder Operation | `play` | Kurzer Kartenkontakt. Öffentliche Zieh- und Geldfolgen schließen sich in der Reihenfolge ihres ersten Auftretens an. |
+| Fähigkeit, Reparatur | `ability`, `repair` | Ein kurzer Kontakt für die Aktivierung, zwei mechanische Kontakte für die Reparatur. Bei Fähigkeiten haben konkrete Folgen wie Ziehen, eine Auszahlung oder ein Run Vorrang. |
 | Rez | `ice-rez`, `rez_card` | Beim ICE schließt ein schwerer Riegel. Andere Karten klingen kürzer und leiser. |
 | Run und Encounter | `run-start`, `pump`, `break_subroutine` | Ein Kontakt öffnet den Kanal. Schnelle Verstärkungen werden stufenweise leiser und höher. Beim Brechen wechseln sich zwei kurze Knackgeräusche ab. |
 | Run-Ausgang | `jack_out`, `run_stopped`, `run_success` | Beim Rückzug sinkt der Ton ab. Beim erzwungenen Ende fällt ein Riegel ins Schloss. Ein aufsteigendes Motiv bestätigt den Erfolg, auch beim letzten Pass vor dem Zugriff. |
 | Zugriff | `access` | Derselbe kurze Scan für jede Karte. |
-| Agenda | `agenda-corp`, `agenda-runner` | Eigenes Motiv für das Punkten. Beim Diebstahl folgt auf den mechanischen Kontakt ein Akkord aus der Menümusik. |
+| Agenda | `agenda-corp`, `agenda-runner` | Beide verbinden den mechanischen Kontakt mit einem Akkord aus „Beyond the Firewall“. Beim Punkten der Korp klingt er tiefer aus als beim Diebstahl. |
 | Trash, Virusbereinigung | `trash`, `purge` | Wegschieben einer Karte oder digitaler Bereinigungseffekt. |
 | Trace | `trace`, `trace_lock`, `trace_escape` | Corp-Gebot und bestätigtes Ergebnis. Tatsächlicher Tag-Gewinn und erzwungenes Run-Ende haben Vorrang. |
 | Tags | `gain-tag`, `remove_tag` | Ortung beim Erhalt, sanftes Lösen beim Entfernen. |
@@ -33,7 +33,27 @@ Spielseiten. Audio verändert weder Spielzustand noch Replay.
 | Auswahl | `choice` | Dezente Bestätigung, sofern keine spezifische Folge zu hören ist. |
 | Ergebnis | `game-won`, `game-lost`, synthetischer Gleichstand | Ergebnis aus der Sicht des Spielers, bei abgeschlossener Serie das Serienergebnis. |
 
-## Rhythmus eines Runs
+## Karten und Credits
+
+Eine offene Zahlungsentscheidung bestätigt noch keine Aktion. Beim
+Ausspielen eines Runner-Events, Installieren, Trashen und Aktivieren
+erklingt der Ton erst nach der Zahlung. Das gilt auch dann, wenn der
+Server den ersten Schritt bereits quittiert hat.
+
+Ein positiver öffentlicher Effekt `gain_credits` oder
+`take_hosted_credits` löst einen Münzklang aus. Mehrere solche Effekte
+im selben Ereignis teilen ihn sich. Einlagen auf einer Karte, Angebote
+und Auszahlungen von null Credits erzeugen keinen Münzklang. Bei
+Investment Firm zählt nur der bestätigte Betrag `poolCredits` der
+abgeschlossenen Verteilung. Das gilt auch, wenn dasselbe Ereignis die
+nächste Verteilung öffnet. Kontostände und erwartete Kosten dienen
+nicht zur Ermittlung dieser Klänge.
+
+Die Engine verwendet `gain_credit` auch für andere Kartenaktionen.
+Beim Rescheduler zählt die tatsächlich nachgezogene Menge. Wenn der
+Cowboy Sysop eine Karte ins HQ zurücknimmt, erklingt die Aktivierung.
+
+## Reihenfolge und Abstände
 
 Die neun Run-Signale sind unabhängig spielbar. Die Ereignisverarbeitung
 löst sie unmittelbar nach Bestätigung aus. Pausen entstehen durch die
@@ -44,10 +64,10 @@ Nach 1,2 Sekunden Pause, einem neuen Run oder einer ICE-Aktivierung beginnt
 die Tonhöhe der Verstärkungen wieder auf der ersten Stufe.
 
 Die visuellen Hinweise dürfen mehrere Verstärkungen zusammenfassen oder
-dem Zugriff Platz machen. Ihr Erscheinen spielt die zugehörigen Run-Töne
-kein zweites Mal. Bei einer einzigen Meldung mit mehreren Folgen behält
-Schaden Vorrang. Ein bestätigter Karteneffekt kann auch nach dem lokalen
-Ausspielton einen Run eröffnen.
+dem Zugriff Platz machen. Karten-, Wirtschafts- und Run-Töne folgen den
+Ereignissen auch bei ausgeblendeten oder verspäteten Hinweisen. Das
+Einblenden wiederholt sie nicht. Bei einer einzigen Meldung mit mehreren
+Folgen hat Schaden Vorrang vor dem allgemeinen Aktionsklang.
 
 Bei rasch aufeinanderfolgenden Ereignissen lädt die
 [WAV-Wiedergabe](../../../apps/web/lib/audio-assets.ts) die Dateien parallel
@@ -56,13 +76,18 @@ Anfänge der Töne. Ausklänge dürfen sich überlappen.
 
 | Vorheriger Einsatz | Mindestabstand zum nächsten Einsatz in der Folge |
 | --- | ---: |
+| Aktivierung einer Fähigkeit | 120 ms |
+| Ausspielen, Creditgewinn, Creditverlust oder letzter Impuls einer Ziehfolge | 140 ms |
+| Installation oder Reparatur | 160 ms |
+| Ausbau oder Rez einer anderen Karte als ICE | 180 ms |
+| Trash | 190 ms |
 | Run-Beginn, Rückzug oder erzwungenes Ende | 240 ms |
 | ICE-Aktivierung | 220 ms |
 | Verstärkung | 120 ms |
 | Gebrochene Subroutine | 160 ms |
 | Run-Erfolg | 180 ms |
 | Zugriff oder einzelner Schadenstreffer, auch beim Wechsel der Schadensart | 140 ms |
-| Agendadiebstahl oder Flatline vor Sieg oder Niederlage | 550 ms |
+| Punkten einer Agenda, Agendadiebstahl oder Flatline | 550 ms |
 
 Eine Rücknahme mit ersetztem Verlauf, der Wechsel der Partie oder
 Spielseite und das Ausschalten des Tons verwerfen die laufende Folge.
@@ -79,9 +104,9 @@ Wiederholsperren aus dem Manifest.
   Die Bestätigung nach Speicherfreigabe löst das Einrasten aus. Abbruch
   und blockierte Installation lösen es nicht aus.
 - [Lokale Bestätigungen](../../../apps/web/features/actions/local-action-sounds.ts)
-  verwenden die Erfolgsquittung nur für Ausbau, Basiscredit und
-  Ausspielen. Die Anzeige unterdrückt denselben Ton anhand von Seite,
-  Zustandsversion und Aktion. Ein anderes Ergebnis bleibt hörbar.
+  verwenden die Erfolgsquittung nur für Ausbau, den Basiscredit des
+  Runners und Operationen der Korp. Die Anzeige unterdrückt denselben Ton
+  anhand von Seite, Zustandsversion und Aktion. Ein anderes Ergebnis bleibt hörbar.
   Ohne visuelle Hinweise übernimmt die Ereignisverarbeitung die Wiedergabe.
   Öffentliche positive Ressourceneffekte sind unabhängig von der Anzeige.
 - Die [Optionen](../ui/options-defaults.md#audio) steuern vier
@@ -118,6 +143,14 @@ Wiederholsperren aus dem Manifest.
 Mit unveränderter Gesamtlautstärke jeweils mehrere Karten ziehen, Credits
 nehmen, verdeckt und offen installieren sowie ausbauen. Bei einer
 Installation mit Speicherwahl Abbruch und Abschluss getrennt prüfen.
+Beim Ausspielen von Livewire’s Contacts (309) folgt auf den Kontakt eine
+Münze, bei Bodyweight™ Synthetic Blood (291) folgen fünf Papiergeräusche.
+Short-Term Contract (390) bringt beim Installieren nur das Einrasten,
+bei der Auszahlung eine Münze. Bei aktiver Investment Firm (541) einen
+Basiscredit einmal vollständig umleiten und einmal behalten. Nur im
+zweiten Fall ist die Münze nach der Wahl zu hören. Hostile Takeover (415)
+dreimal ausbauen und punkten. Die Auszahlung folgt 550 ms nach dem Akkordbeginn.
+
 Für den Run-Vergleich eignen sich die öffentlichen Ereignisse 155 bis 172
 aus `packages/engine/src/test-fixtures/meta586/bizarre-unrezzed-g15-d354.json`.
 Auf Run-Beginn und ICE-Rez folgen vier Verstärkungen, zwei gebrochene

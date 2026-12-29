@@ -93,6 +93,59 @@ describe("premium audio manifest", () => {
 });
 
 describe("AudioAssetEngine", () => {
+  it("keeps a play, three draws, a payout and the next action in order on first load", async () => {
+    const context = new FakeAudioContext();
+    let release!: (response: Response) => void;
+    const first = new Promise<Response>(resolve => { release = resolve; });
+    const fetchAsset = vi.fn<typeof fetch>()
+      .mockImplementationOnce(() => first)
+      .mockResolvedValue(audioResponse());
+    const engine = new AudioAssetEngine({
+      context: () => context as unknown as AudioContext, fetchAsset,
+    });
+    const queued = [
+      engine.play("play", 1),
+      engine.play("draw", 1, { intensity: 3 }),
+      engine.play("credit", 1, { intensity: 9 }),
+      engine.play("install_hidden", 1),
+    ];
+    await vi.waitFor(() => expect(context.decodeAudioData).toHaveBeenCalledTimes(5));
+    expect(context.sources).toHaveLength(0);
+    release(audioResponse());
+    await Promise.all(queued);
+    expect(starts(context)).toEqual([4000, 4140, 4224, 4308, 4448, 4588]);
+  });
+
+  it("alternates the tokens per payout, independently of amount, and restarts on a new timeline", async () => {
+    const context = new FakeAudioContext();
+    const fetchAsset = vi.fn<typeof fetch>().mockResolvedValue(audioResponse());
+    const engine = new AudioAssetEngine({
+      context: () => context as unknown as AudioContext, fetchAsset, now: () => 0,
+    });
+    for (const intensity of [1, 9, 2, 1]) await engine.play("credit", 1, { intensity });
+    expect(starts(context)).toEqual([4000, 4140, 4280, 4420]);
+    expect(fetchAsset.mock.calls.map(([url]) => url)).toEqual(PREMIUM_AUDIO_MANIFEST.credit.files);
+    const [a, b, c, d] = context.sources.map(s => s.buffer);
+    expect(a).not.toBe(b);
+    expect(c).toBe(a);
+    expect(d).toBe(b);
+    await engine.play("credit", 1);
+    engine.resetTimeline();
+    await engine.play("credit", 1);
+    expect(context.sources.at(-1)?.buffer).toBe(a);
+  });
+
+  it("leaves space for scoring after advancement and before a win", async () => {
+    const context = new FakeAudioContext();
+    const engine = new AudioAssetEngine({
+      context: () => context as unknown as AudioContext, fetchAsset: async () => audioResponse(),
+    });
+    await Promise.all([
+      engine.play("advance", 1), engine.play("agenda-corp", 1), engine.play("game-won", 1),
+    ]);
+    expect(starts(context)).toEqual([4000, 4180, 4730]);
+  });
+
   it("preloads the complete run including both breaks and every outcome", async () => {
     const context = new FakeAudioContext();
     const fetchAsset = vi.fn<typeof fetch>().mockResolvedValue(audioResponse());
@@ -209,7 +262,7 @@ describe("AudioAssetEngine", () => {
     });
     await engine.play("run_success", 1);
     await engine.play("pump", 1);
-    for (let i = 0; i < 7; i++) await engine.play("credit", 1);
+    for (let i = 0; i < 7; i++) await engine.play("credit", 1, { preview: true });
     expect(context.sources.filter(s => s.stopped)).toEqual([context.sources[1]]);
   });
 

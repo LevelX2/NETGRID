@@ -102,32 +102,27 @@ describe("action sound playback", () => {
     expect(peaks().slice(loud.length)).toEqual(loud.map((peak) => peak / 2));
   });
 
-  it("plays advancement as a damped contact with a warm, overlapping major third", async () => {
+  it("routes the mastered advancement through the action bus and respects mute and volume", async () => {
     vi.resetModules();
     const context = testAudioContext();
     vi.stubGlobal("window", { AudioContext: context.AudioContext });
     const { playActionCueSound } = await import("./audio");
 
+    const fetch = vi.fn(async () => ({
+      ok: true, arrayBuffer: async () => new ArrayBuffer(8),
+    }));
+    vi.stubGlobal("fetch", fetch);
     playActionCueSound("advance", 0);
-    expect(context.oscillators).toHaveLength(0);
+    expect(fetch).not.toHaveBeenCalled();
     playActionCueSound("advance", 0.5);
-
-    expect(context.oscillators).toMatchObject([
-      { type: "triangle", frequency: { initial: 250, ramp: { value: 155 } } },
-      { type: "triangle", frequency: { initial: 293.66 } },
-      { type: "sine", frequency: { initial: 369.99 } },
-    ]);
-    expect(context.oscillators[1]?.startedAt).toBeCloseTo(10.075);
-    expect(context.oscillators[2]?.startedAt).toBeCloseTo(10.095);
-    expect(context.oscillators[2]?.stoppedAt).toBeCloseTo(10.575);
-    const peaks = context.gains.flatMap((gain) =>
-      gain.gain.ramps.slice(0, 1).map((r) => r.value),
-    );
     playActionCueSound("advance", 0.25);
-    const quieterPeaks = context.gains
-      .flatMap((gain) => gain.gain.ramps.slice(0, 1).map((r) => r.value))
-      .slice(3);
-    expect(quieterPeaks).toEqual(peaks.map((peak) => peak / 2));
+    await vi.waitFor(() => expect(context.sources).toHaveLength(2));
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(fetch.mock.calls[0]).toContain("/audio/netgrid/actions/advance.wav");
+    expect(context.oscillators).toHaveLength(0);
+    expect(context.sources.map(s => s.startedAt)).toEqual([10, 10.18]);
+    expect(context.gains[0]?.gain.initial).toBe(0.5);
+    expect(context.gains.at(-1)?.gain.initial).toBe(0.25);
   });
 
   it.each([

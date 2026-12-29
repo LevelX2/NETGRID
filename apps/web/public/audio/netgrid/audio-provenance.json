@@ -72,6 +72,176 @@
     },
     "processing": "Edited, filtered and repitched layers with short stereo reflections and fades. Packaged as stereo 48 kHz 16-bit PCM. The eleven-cue run comparison measures -28.3 LUFS at 45% game volume."
   },
+  "cardMix": {
+    "sourceRevision": "446a3e7852be995be7a078ee4e039fa2809177cb",
+    "sourceFiles": "All sourceFiles paths refer to original material at sourceRevision. Additional sources are two new OpenAI Sound recordings, the earlier runMix.sourceRecording and the original browser advancement sound.",
+    "sourceRecordings": {
+      "cards": {
+        "sha256": "4fedf34a1fdbf205415de91bf291907f0f9cf980fe97cd1ba7145c6c4ecbe6b4",
+        "seconds": 7.6,
+        "seed": 246811,
+        "caption": {
+          "description": "Pristine intimate foley studio recording for a premium tabletop card game. Five distinct, isolated, crisp but soft tactile playing card sounds close to a stereo microphone. Thick linen finish card stock, a felt playmat on a low wood table. Distinct detailed transients, warm, dry, very quiet background, at least a full second of clean silence between gestures. No people, voices, room reflections, music, synths, chimes, or ambient sound."
+        },
+        "sections": [
+          {
+            "start": 0,
+            "end": 1.45,
+            "description": "At 0.15s a single playing card slips swiftly off the top of a deck with a close fine textured paper fwip. Silence."
+          },
+          {
+            "start": 1.45,
+            "end": 2.9,
+            "description": "At 1.65s a second isolated card draw, a slightly softer dry papery whisk with a tiny flick at the end. Then silence."
+          },
+          {
+            "start": 2.9,
+            "end": 4.4,
+            "description": "At 3.05s a single stiff playing card is played face down on soft felt with a clean quick flexible snap and a low padded tap in one gesture. Silence."
+          },
+          {
+            "start": 4.4,
+            "end": 5.95,
+            "description": "At 4.6s one card is slid into a snug sleeve on a wooden table, with a precise tick at the stop. Silence."
+          },
+          {
+            "start": 5.95,
+            "end": 7.6,
+            "description": "At 6.15s one card skates away across rough felt and clicks against a pile with a soft cardboard flap. Die away to digital silence."
+          }
+        ]
+      },
+      "tokens": {
+        "sha256": "c3a920bcbfb55edbd8004a6e3d3adaaf9175e0481416a03ad86412ee56962f23",
+        "seconds": 5.8,
+        "seed": 246812,
+        "caption": {
+          "description": "Isolated high fidelity foley effects for a quiet premium science fiction tabletop game. Close-up studio microphone. Four single gestures on an otherwise perfectly silent track, separated by generous silence. A small solid metal credit token with a ceramic rim and a magnetic mechanical counter. Rich low midrange, satisfying crisp soft edges and very short decays. No music, speech, ambience, casino sounds, jingles or alarms."
+        },
+        "sections": [
+          {
+            "start": 0,
+            "end": 1.45,
+            "description": "At 0.18 seconds one small heavy brass token lands flat on an oak counter with a warm soft thock and an immediate delicate metallic tink above it. Silence."
+          },
+          {
+            "start": 1.45,
+            "end": 2.9,
+            "description": "At 1.65 seconds a second credit token lightly strikes another with one short, clean, muted metallic clink. Damp it instantly. Then silence."
+          },
+          {
+            "start": 2.9,
+            "end": 4.35,
+            "description": "At 3.08 seconds close detail of a little precision rotary dial clicking into one detent. A single tactile spring-loaded tick and a little low knock. Silence."
+          },
+          {
+            "start": 4.35,
+            "end": 5.8,
+            "description": "At 4.52 seconds a single token slips down a short metal return chute, falls a few inches, two quick diminishing knocks. Dry finish and silence."
+          }
+        ]
+      }
+    },
+    "advance": {
+      "source": "playAdvancementSound in apps/web/lib/audio.ts at sourceRevision. Firefox OfflineAudioContext with gain 1, 48 kHz stereo. Rendered as 650 ms PCM16.",
+      "sha256": "f36f148313e4000b34a6be62e658f60f1123ab70ea07ce9538fed1f9a3124996"
+    },
+    "sourceCutsSeconds": {
+      "card_flick": [
+        "cards",
+        0.326,
+        0.467,
+        0.004,
+        0.032
+      ],
+      "paper": [
+        "cards",
+        0.249,
+        0.336,
+        0.009,
+        0.005
+      ],
+      "card_slap": [
+        "cards",
+        3.076,
+        3.226,
+        0.008,
+        0.036
+      ],
+      "card_fall": [
+        "cards",
+        6.078,
+        6.263,
+        0.006,
+        0.052
+      ],
+      "edge": [
+        "cards",
+        2.965,
+        3.018,
+        0.006,
+        0.009
+      ],
+      "metal_a": [
+        "tokens",
+        0.265,
+        0.488,
+        0.006,
+        0.077
+      ],
+      "metal_b": [
+        "tokens",
+        3.005,
+        3.241,
+        0.005,
+        0.062
+      ],
+      "rim": [
+        "tokens",
+        4.44,
+        4.533,
+        0.006,
+        0.027
+      ],
+      "ratchet": [
+        "tokens",
+        4.61,
+        4.754,
+        0.006,
+        0.023
+      ],
+      "glass": [
+        "runSource",
+        3.476,
+        4.52,
+        0.004,
+        0.12
+      ],
+      "clack": [
+        "runSource",
+        1.637,
+        1.722,
+        0.001,
+        0.012
+      ],
+      "snap": [
+        "runSource",
+        1.725,
+        2.028,
+        0.003,
+        0.025
+      ],
+      "air": [
+        "runSource",
+        0.56,
+        1.01,
+        0.066,
+        0.094
+      ]
+    },
+    "cutFormat": "Recording, start, end, fade in, fade out. Times in seconds. runSource refers to runMix.sourceRecording.",
+    "processing": "Stereo 48 kHz PCM16. Close dry foley, edited paper and metallic contacts, local synth layers, short reflections and soft peak control. Draws rotate through three samples. Credit gains alternate between two tokens."
+  },
   "assets": [
     {
       "cueKey": "menu-music",
@@ -246,11 +416,34 @@
     {
       "cueKey": "agenda-corp",
       "filename": "agenda/agenda-corp.wav",
-      "prompt": "Short corporate achievement sting. Deep structured power rise, controlled synthetic harmony and an authoritative final impact. Cold, elegant, magnetic and dominant. No vocals, no brass fanfare, no explosion, no retro arcade tone, no long tail.",
-      "requestedDurationSeconds": 1.0,
-      "finalDurationSeconds": 1.0,
-      "channels": 1,
-      "sha256": "f24c0852b9e95db5b59234f1ac5579ba9cfde5f95931dc717d6057dd1f48cf50"
+      "generatedAt": "2026-12-29",
+      "provider": "NETGRID, OpenAI Sound",
+      "product": "NETGRID card and credit mix",
+      "model": null,
+      "accountTier": null,
+      "licenseBasis": {
+        "source": "NETGRID synthesis and edited OpenAI Sound effects. No ElevenLabs samples."
+      },
+      "sourceFiles": [
+        "turns/corp-turn.wav",
+        "actions/ability.wav",
+        "beyond-the-firewall.ogg"
+      ],
+      "additionalSources": [
+        "runSource",
+        "tokens",
+        "advance"
+      ],
+      "soundEdits": [
+        "snap",
+        "ratchet",
+        "glass",
+        "clack"
+      ],
+      "technicalPostProcessing": "Seal, descending response and a lower octave of the menu chord.",
+      "finalDurationSeconds": 1.851,
+      "channels": 2,
+      "sha256": "3ba94159ac24bd29519192f0bb26e279e94f4136adae0cf8c258a49a1799195c"
     },
     {
       "cueKey": "damage-net",
@@ -339,128 +532,258 @@
     {
       "cueKey": "credit",
       "filename": "actions/coin.wav",
-      "generatedAt": "2026-12-12",
-      "provider": "Local NETGRID synthesis",
-      "product": "NETGRID action sounds",
+      "generatedAt": "2026-12-29",
+      "provider": "NETGRID, OpenAI Sound",
+      "product": "NETGRID card and credit mix",
       "model": null,
       "accountTier": null,
       "licenseBasis": {
-        "source": "Original procedural synthesis without samples or third-party recordings.",
-        "providerTerms": "ElevenLabs terms and attribution do not apply to this asset."
+        "source": "NETGRID synthesis and edited OpenAI Sound effects. No ElevenLabs samples."
       },
-      "originalExport": "WAV, 48 kHz, 16-bit PCM, mono",
-      "technicalPostProcessing": "Seeded filtered noise and additive synthesis. Level matched by maximum 50 ms RMS at 45% game volume.",
-      "finalDurationSeconds": 0.32,
-      "channels": 1,
-      "sha256": "6a15c359a9c047de0aa5f060b9e9c27ea3c039fcd3e824016cc382b4944b7013"
+      "sourceFiles": [
+        "actions/coin.wav",
+        "actions/ability.wav"
+      ],
+      "additionalSources": [
+        "tokens",
+        "runSource"
+      ],
+      "soundEdits": [
+        "metal_a",
+        "rim",
+        "glass"
+      ],
+      "technicalPostProcessing": "A muted metal token with a short pitched ring.",
+      "finalDurationSeconds": 0.298,
+      "channels": 2,
+      "sha256": "1fa67e915099aeb066dca27f127931fe13a3e310b5b84abac91aa54e19e8b397"
+    },
+    {
+      "cueKey": "credit",
+      "filename": "actions/coin2.wav",
+      "generatedAt": "2026-12-29",
+      "provider": "NETGRID, OpenAI Sound",
+      "product": "NETGRID card and credit mix",
+      "model": null,
+      "accountTier": null,
+      "licenseBasis": {
+        "source": "NETGRID synthesis and edited OpenAI Sound effects. No ElevenLabs samples."
+      },
+      "sourceFiles": [
+        "actions/coin.wav",
+        "actions/ability.wav"
+      ],
+      "additionalSources": [
+        "tokens",
+        "runSource"
+      ],
+      "soundEdits": [
+        "metal_b",
+        "rim",
+        "glass"
+      ],
+      "technicalPostProcessing": "A second token with a subtly different attack and rim.",
+      "finalDurationSeconds": 0.307,
+      "channels": 2,
+      "sha256": "23623a35e945c5036bcf21b0123ad2d91699c43fa9dfb0db8dd36fbece5cbdec"
     },
     {
       "cueKey": "draw",
       "filename": "actions/slide0.wav",
-      "generatedAt": "2026-12-12",
-      "provider": "Local NETGRID synthesis",
-      "product": "NETGRID action sounds",
+      "generatedAt": "2026-12-29",
+      "provider": "NETGRID, OpenAI Sound",
+      "product": "NETGRID card and credit mix",
       "model": null,
       "accountTier": null,
       "licenseBasis": {
-        "source": "Original procedural synthesis without samples or third-party recordings.",
-        "providerTerms": "ElevenLabs terms and attribution do not apply to this asset."
+        "source": "NETGRID synthesis and edited OpenAI Sound effects. No ElevenLabs samples."
       },
-      "originalExport": "WAV, 48 kHz, 16-bit PCM, mono",
-      "technicalPostProcessing": "Seeded filtered noise and additive synthesis. Level matched by maximum 50 ms RMS at 45% game volume.",
-      "finalDurationSeconds": 0.21,
-      "channels": 1,
-      "sha256": "a5a0b05111626fa977cb6ed35fc4f5d308815c0ee01f704a553aefe393cbf1b0"
+      "sourceFiles": [
+        "actions/slide0.wav"
+      ],
+      "additionalSources": [
+        "cards"
+      ],
+      "soundEdits": [
+        "paper",
+        "card_flick",
+        "edge"
+      ],
+      "technicalPostProcessing": "Linen card draw with a light edge flick.",
+      "finalDurationSeconds": 0.195854,
+      "channels": 2,
+      "sha256": "079d87a8180843c17814502acd954942b879defb86ae7f710e7999c0c7b1ae2e"
     },
     {
       "cueKey": "draw",
       "filename": "actions/slide1.wav",
-      "generatedAt": "2026-12-12",
-      "provider": "Local NETGRID synthesis",
-      "product": "NETGRID action sounds",
+      "generatedAt": "2026-12-29",
+      "provider": "NETGRID, OpenAI Sound",
+      "product": "NETGRID card and credit mix",
       "model": null,
       "accountTier": null,
       "licenseBasis": {
-        "source": "Original procedural synthesis without samples or third-party recordings.",
-        "providerTerms": "ElevenLabs terms and attribution do not apply to this asset."
+        "source": "NETGRID synthesis and edited OpenAI Sound effects. No ElevenLabs samples."
       },
-      "originalExport": "WAV, 48 kHz, 16-bit PCM, mono",
-      "technicalPostProcessing": "Seeded filtered noise and additive synthesis. Level matched by maximum 50 ms RMS at 45% game volume.",
-      "finalDurationSeconds": 0.21,
-      "channels": 1,
-      "sha256": "9e92e77a5a67b12c1162469d1b80194965b66529f7fdaf45e8e7e78604e2a3d3"
+      "sourceFiles": [
+        "actions/slide1.wav"
+      ],
+      "additionalSources": [
+        "cards"
+      ],
+      "soundEdits": [
+        "paper",
+        "card_slap",
+        "edge"
+      ],
+      "technicalPostProcessing": "Softer draw with an earlier, flexible paper contact.",
+      "finalDurationSeconds": 0.192896,
+      "channels": 2,
+      "sha256": "44deac344a673fe4c8569e68eaf494d64be7a63cae011944123137e5dace311b"
     },
     {
       "cueKey": "draw",
       "filename": "actions/slide2.wav",
-      "generatedAt": "2026-12-12",
-      "provider": "Local NETGRID synthesis",
-      "product": "NETGRID action sounds",
+      "generatedAt": "2026-12-29",
+      "provider": "NETGRID, OpenAI Sound",
+      "product": "NETGRID card and credit mix",
       "model": null,
       "accountTier": null,
       "licenseBasis": {
-        "source": "Original procedural synthesis without samples or third-party recordings.",
-        "providerTerms": "ElevenLabs terms and attribution do not apply to this asset."
+        "source": "NETGRID synthesis and edited OpenAI Sound effects. No ElevenLabs samples."
       },
-      "originalExport": "WAV, 48 kHz, 16-bit PCM, mono",
-      "technicalPostProcessing": "Seeded filtered noise and additive synthesis. Level matched by maximum 50 ms RMS at 45% game volume.",
-      "finalDurationSeconds": 0.21,
-      "channels": 1,
-      "sha256": "062a8d6f04d14234482dec36d2b753fc6f525cce26ffbfd782bbda170d889e9b"
+      "sourceFiles": [
+        "actions/slide2.wav"
+      ],
+      "additionalSources": [
+        "cards"
+      ],
+      "soundEdits": [
+        "paper",
+        "card_fall",
+        "edge"
+      ],
+      "technicalPostProcessing": "Short third draw with a soft trailing flap.",
+      "finalDurationSeconds": 0.209896,
+      "channels": 2,
+      "sha256": "c5fb9639f92b4999dedc4932a02f52b5fcc8d45e518af5c92216af7faa940626"
     },
     {
       "cueKey": "install_hidden",
       "filename": "actions/slot.wav",
-      "generatedAt": "2026-12-12",
-      "provider": "Local NETGRID synthesis",
-      "product": "NETGRID action sounds",
+      "generatedAt": "2026-12-29",
+      "provider": "NETGRID, OpenAI Sound",
+      "product": "NETGRID card and credit mix",
       "model": null,
       "accountTier": null,
       "licenseBasis": {
-        "source": "Original procedural synthesis without samples or third-party recordings.",
-        "providerTerms": "ElevenLabs terms and attribution do not apply to this asset."
+        "source": "NETGRID synthesis and edited OpenAI Sound effects. No ElevenLabs samples."
       },
-      "originalExport": "WAV, 48 kHz, 16-bit PCM, mono",
-      "technicalPostProcessing": "Seeded filtered noise and additive synthesis. Level matched by maximum 50 ms RMS at 45% game volume.",
-      "finalDurationSeconds": 0.32,
-      "channels": 1,
-      "sha256": "e8aa1c2f6f767da6c80d5a1971c610e4dad5e7a34599c455b4d38cfa6af77a35"
+      "sourceFiles": [
+        "actions/slide0.wav",
+        "actions/slot.wav",
+        "turns/corp-turn.wav"
+      ],
+      "additionalSources": [
+        "cards",
+        "runSource",
+        "tokens"
+      ],
+      "soundEdits": [
+        "paper",
+        "clack",
+        "ratchet"
+      ],
+      "technicalPostProcessing": "A card slides into a damped slot and meets a low mechanical stop.",
+      "finalDurationSeconds": 0.285917,
+      "channels": 2,
+      "sha256": "bf7f0f1521347fc46b0e0fd2755e7ab8f598b4cf05cbf877f12b0201d28bb114"
     },
     {
       "cueKey": "install_known",
       "filename": "actions/open.wav",
-      "generatedAt": "2026-12-12",
-      "provider": "Local NETGRID synthesis",
-      "product": "NETGRID action sounds",
+      "generatedAt": "2026-12-29",
+      "provider": "NETGRID, OpenAI Sound",
+      "product": "NETGRID card and credit mix",
       "model": null,
       "accountTier": null,
       "licenseBasis": {
-        "source": "Original procedural synthesis without samples or third-party recordings.",
-        "providerTerms": "ElevenLabs terms and attribution do not apply to this asset."
+        "source": "NETGRID synthesis and edited OpenAI Sound effects. No ElevenLabs samples."
       },
-      "originalExport": "WAV, 48 kHz, 16-bit PCM, mono",
-      "technicalPostProcessing": "Seeded filtered noise and additive synthesis. Level matched by maximum 50 ms RMS at 45% game volume.",
-      "finalDurationSeconds": 0.32,
-      "channels": 1,
-      "sha256": "c1c5dae659f5072bba6b2783b7357b52449fb12ef774f403cba28101f8d75c52"
+      "sourceFiles": [
+        "actions/slide0.wav",
+        "actions/slot.wav",
+        "actions/open.wav"
+      ],
+      "additionalSources": [
+        "cards",
+        "runSource",
+        "tokens"
+      ],
+      "soundEdits": [
+        "paper",
+        "clack",
+        "ratchet",
+        "glass"
+      ],
+      "technicalPostProcessing": "The shared rail opens onto a light glass overtone.",
+      "finalDurationSeconds": 0.413,
+      "channels": 2,
+      "sha256": "529f85e2413fde82ece2902018bcb43aebc2cd39e3a3e27d03179511cb526466"
+    },
+    {
+      "cueKey": "advance",
+      "filename": "actions/advance.wav",
+      "generatedAt": "2026-12-29",
+      "provider": "NETGRID, OpenAI Sound",
+      "product": "NETGRID card and credit mix",
+      "model": null,
+      "accountTier": null,
+      "licenseBasis": {
+        "source": "NETGRID synthesis and edited OpenAI Sound effects. No ElevenLabs samples."
+      },
+      "sourceFiles": [],
+      "additionalSources": [
+        "advance",
+        "tokens"
+      ],
+      "soundEdits": [
+        "rim",
+        "ratchet"
+      ],
+      "technicalPostProcessing": "Mechanical marker over the original warm D4 and F-sharp 4 interval.",
+      "finalDurationSeconds": 0.54,
+      "channels": 2,
+      "sha256": "36e9971613164151fc853804b59b5c4b10758c8ef1562e7e481af57804e63b15"
     },
     {
       "cueKey": "rez_card",
       "filename": "actions/rez.wav",
-      "generatedAt": "2026-12-12",
-      "provider": "Local NETGRID synthesis",
-      "product": "NETGRID action sounds",
+      "generatedAt": "2026-12-29",
+      "provider": "NETGRID, OpenAI Sound",
+      "product": "NETGRID card and credit mix",
       "model": null,
       "accountTier": null,
       "licenseBasis": {
-        "source": "Original procedural synthesis without samples or third-party recordings.",
-        "providerTerms": "ElevenLabs terms and attribution do not apply to this asset."
+        "source": "NETGRID synthesis and edited OpenAI Sound effects. No ElevenLabs samples."
       },
-      "originalExport": "WAV, 48 kHz, 16-bit PCM, mono",
-      "technicalPostProcessing": "Seeded filtered noise and additive synthesis. Level matched by maximum 50 ms RMS at 45% game volume.",
-      "finalDurationSeconds": 0.32,
-      "channels": 1,
-      "sha256": "f92d978fae4f86f7cc9a73b46d4fffc57873764c9819a136ad03ccb071927afc"
+      "sourceFiles": [
+        "actions/rez.wav"
+      ],
+      "additionalSources": [
+        "cards",
+        "runSource",
+        "advance"
+      ],
+      "soundEdits": [
+        "card_flick",
+        "snap",
+        "air"
+      ],
+      "technicalPostProcessing": "Lightweight latch with a short rising electrical release.",
+      "finalDurationSeconds": 0.48,
+      "channels": 2,
+      "sha256": "80cc14e7f1e8420464b5ce5df6aed77f70e9a5d7e992ee7b8816f4a186df50ac"
     },
     {
       "cueKey": "pump",
@@ -577,92 +900,142 @@
     {
       "cueKey": "trash",
       "filename": "actions/trash2.wav",
-      "generatedAt": "2026-12-12",
-      "provider": "Local NETGRID synthesis",
-      "product": "NETGRID action sounds",
+      "generatedAt": "2026-12-29",
+      "provider": "NETGRID, OpenAI Sound",
+      "product": "NETGRID card and credit mix",
       "model": null,
       "accountTier": null,
       "licenseBasis": {
-        "source": "Original procedural synthesis without samples or third-party recordings.",
-        "providerTerms": "ElevenLabs terms and attribution do not apply to this asset."
+        "source": "NETGRID synthesis and edited OpenAI Sound effects. No ElevenLabs samples."
       },
-      "originalExport": "WAV, 48 kHz, 16-bit PCM, mono",
-      "technicalPostProcessing": "Seeded filtered noise and additive synthesis. Level matched by maximum 50 ms RMS at 45% game volume.",
-      "finalDurationSeconds": 0.48,
-      "channels": 1,
-      "sha256": "40d775568e6edf94b4394230b7157b809d650798aa2af221719eb08566d818e8"
+      "sourceFiles": [
+        "actions/slide1.wav",
+        "actions/trash2.wav",
+        "turns/corp-turn.wav"
+      ],
+      "additionalSources": [
+        "cards"
+      ],
+      "soundEdits": [
+        "paper",
+        "card_fall"
+      ],
+      "technicalPostProcessing": "A reverse slide and a short low landing away from the player.",
+      "finalDurationSeconds": 0.49,
+      "channels": 2,
+      "sha256": "c1b5d274e7135a4441930cd8fc85e15c30e6e37da8b660380907092ef8538ae5"
     },
     {
       "cueKey": "play",
       "filename": "actions/play2.wav",
-      "generatedAt": "2026-12-12",
-      "provider": "Local NETGRID synthesis",
-      "product": "NETGRID action sounds",
+      "generatedAt": "2026-12-29",
+      "provider": "NETGRID, OpenAI Sound",
+      "product": "NETGRID card and credit mix",
       "model": null,
       "accountTier": null,
       "licenseBasis": {
-        "source": "Original procedural synthesis without samples or third-party recordings.",
-        "providerTerms": "ElevenLabs terms and attribution do not apply to this asset."
+        "source": "NETGRID synthesis and edited OpenAI Sound effects. No ElevenLabs samples."
       },
-      "originalExport": "WAV, 48 kHz, 16-bit PCM, mono",
-      "technicalPostProcessing": "Seeded filtered noise and additive synthesis. Level matched by maximum 50 ms RMS at 45% game volume.",
-      "finalDurationSeconds": 0.48,
-      "channels": 1,
-      "sha256": "d08cbcffd68899deedd844cb7c430660f17b6ac79c9e39c153c82c479503ede7"
+      "sourceFiles": [
+        "actions/play2.wav",
+        "turns/corp-turn.wav"
+      ],
+      "additionalSources": [
+        "cards"
+      ],
+      "soundEdits": [
+        "card_slap",
+        "paper"
+      ],
+      "technicalPostProcessing": "A single paper slap with a cushioned low contact.",
+      "finalDurationSeconds": 0.3,
+      "channels": 2,
+      "sha256": "5cb0b1ee10b4da308cf87061e313e9b48daf45da16be97cf9e033f987dd8d2d4"
     },
     {
       "cueKey": "ability",
       "filename": "actions/ability.wav",
-      "generatedAt": "2026-12-12",
-      "provider": "Local NETGRID synthesis",
-      "product": "NETGRID action sounds",
+      "generatedAt": "2026-12-29",
+      "provider": "NETGRID, OpenAI Sound",
+      "product": "NETGRID card and credit mix",
       "model": null,
       "accountTier": null,
       "licenseBasis": {
-        "source": "Original procedural synthesis without samples or third-party recordings.",
-        "providerTerms": "ElevenLabs terms and attribution do not apply to this asset."
+        "source": "NETGRID synthesis and edited OpenAI Sound effects. No ElevenLabs samples."
       },
-      "originalExport": "WAV, 48 kHz, 16-bit PCM, mono",
-      "technicalPostProcessing": "Seeded filtered noise and additive synthesis. Level matched by maximum 50 ms RMS at 45% game volume.",
-      "finalDurationSeconds": 0.32,
-      "channels": 1,
-      "sha256": "bc19ba145947fd3abc45ac1e2dc5592393efd91aa24783991932b185a7c0f790"
+      "sourceFiles": [
+        "actions/ability.wav"
+      ],
+      "additionalSources": [
+        "runSource",
+        "cards"
+      ],
+      "soundEdits": [
+        "clack",
+        "edge"
+      ],
+      "technicalPostProcessing": "A brief precision switch with a muted resonance.",
+      "finalDurationSeconds": 0.273,
+      "channels": 2,
+      "sha256": "a64ecf8428088776815fec54a70041d7ccbe5f859a42e4626d34c64c4510c617"
     },
     {
       "cueKey": "repair",
       "filename": "actions/repair.wav",
-      "generatedAt": "2026-12-12",
-      "provider": "Local NETGRID synthesis",
-      "product": "NETGRID action sounds",
+      "generatedAt": "2026-12-29",
+      "provider": "NETGRID, OpenAI Sound",
+      "product": "NETGRID card and credit mix",
       "model": null,
       "accountTier": null,
       "licenseBasis": {
-        "source": "Original procedural synthesis without samples or third-party recordings.",
-        "providerTerms": "ElevenLabs terms and attribution do not apply to this asset."
+        "source": "NETGRID synthesis and edited OpenAI Sound effects. No ElevenLabs samples."
       },
-      "originalExport": "WAV, 48 kHz, 16-bit PCM, mono",
-      "technicalPostProcessing": "Seeded filtered noise and additive synthesis. Level matched by maximum 50 ms RMS at 45% game volume.",
-      "finalDurationSeconds": 0.32,
-      "channels": 1,
-      "sha256": "dc99eedca8773941c674eaba666273c941887d5a6728692e7860f4e75803d765"
+      "sourceFiles": [
+        "actions/repair.wav",
+        "actions/ability.wav"
+      ],
+      "additionalSources": [
+        "cards",
+        "tokens",
+        "runSource"
+      ],
+      "soundEdits": [
+        "edge",
+        "ratchet",
+        "snap"
+      ],
+      "technicalPostProcessing": "Two interlocking mechanical contacts over a rising response.",
+      "finalDurationSeconds": 0.425,
+      "channels": 2,
+      "sha256": "daf93051a04698a54ed59c71585bf8f9ef1033b74cad14911cd1448147c4b1be"
     },
     {
       "cueKey": "credit_loss",
       "filename": "actions/loss.wav",
-      "generatedAt": "2026-12-12",
-      "provider": "Local NETGRID synthesis",
-      "product": "NETGRID action sounds",
+      "generatedAt": "2026-12-29",
+      "provider": "NETGRID, OpenAI Sound",
+      "product": "NETGRID card and credit mix",
       "model": null,
       "accountTier": null,
       "licenseBasis": {
-        "source": "Original procedural synthesis without samples or third-party recordings.",
-        "providerTerms": "ElevenLabs terms and attribution do not apply to this asset."
+        "source": "NETGRID synthesis and edited OpenAI Sound effects. No ElevenLabs samples."
       },
-      "originalExport": "WAV, 48 kHz, 16-bit PCM, mono",
-      "technicalPostProcessing": "Seeded filtered noise and additive synthesis. Level matched by maximum 50 ms RMS at 45% game volume.",
-      "finalDurationSeconds": 0.32,
-      "channels": 1,
-      "sha256": "8d1db259a0f9bf277d994ad6f9aaf942096e3d34ee491d591beb55e1591c04b4"
+      "sourceFiles": [
+        "actions/loss.wav",
+        "actions/slot.wav",
+        "turns/corp-turn.wav"
+      ],
+      "additionalSources": [
+        "tokens"
+      ],
+      "soundEdits": [
+        "metal_b",
+        "ratchet"
+      ],
+      "technicalPostProcessing": "Descending two-part response with the falling token.",
+      "finalDurationSeconds": 0.370458,
+      "channels": 2,
+      "sha256": "30542c385d2ecab86545f0be46d1701b1d5b114d5243bba130ddbf70f9e1e61e"
     },
     {
       "cueKey": "shield",
