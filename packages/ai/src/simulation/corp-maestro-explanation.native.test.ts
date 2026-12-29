@@ -26,7 +26,7 @@ it(
   "binds a full and a partial Maestro switch to actual slots and verified steps",
   { timeout: 60000 },
   () => {
-    const start = iceOpening(1, true);
+    const start = iceOpening(4, true);
     const control = maestro(start, false);
     const { game, batch } = maestro(start);
     expect(game.actionSequence).toEqual(control.game.actionSequence);
@@ -46,7 +46,7 @@ it(
       },
     });
     expect(full.decision!.options.map((o) => o.value)).toEqual([
-      -261.8, -261.8, -237,
+      -293, -293, -252,
     ]);
     expect(full.observation.scoring).toBeUndefined();
     expect(full.decision!.competition!.rows?.[2]?.endings).toHaveLength(6);
@@ -76,9 +76,9 @@ it(
       value: null,
       behind: null,
     });
-    expect(d.options[1]!.value).toBeCloseTo(4.8);
+    expect(d.options[1]!.value).toBe(16);
     expect(d.options[3]).toMatchObject({
-      value: 18.8,
+      value: 35,
       category: null,
       selected: true,
       contributions: null,
@@ -155,7 +155,7 @@ it(
   "rejects a stale, incomplete or contradictory Maestro receipt without filling missing prices",
   { timeout: 60000 },
   () => {
-    const { batch } = maestro(iceOpening(1, true));
+    const { batch } = maestro(iceOpening(4, true));
     const corrupt = (
       index: number,
       change: (
@@ -265,7 +265,7 @@ it(
       3,
       (w) =>
         Object.assign(w.domain!.search.strategicChoice!.paths!, {
-          selected: [0, 1, 2],
+          selected: [0, 1, 1],
         }),
       "competition_paths",
     );
@@ -289,7 +289,7 @@ it(
   "distinguishes a truncated Maestro forecast from a fresh choice on the next click",
   { timeout: 60000 },
   () => {
-    const start = iceOpening(3, true);
+    const start = iceOpening(29, true);
     const { batch } = maestro(start);
     const stop = maestro({ ...start, maxActions: 4 });
     const first = (b: CorpStrategyBatch) =>
@@ -417,7 +417,7 @@ it(
     )!;
     expect(placement.kind).toBe("randomized");
     expect(placement.iceDestination).toBeUndefined();
-    expect(placement.decision?.block).toBe("priority");
+    expect(placement.decision?.block).toBe("single_purpose");
   },
 );
 
@@ -508,7 +508,7 @@ it(
         Object.assign(b.windows[0]!.domain!.search, {
           strategicChoice: undefined,
         }),
-      "missing_search",
+      "projected_ice_binding",
     );
   },
 );

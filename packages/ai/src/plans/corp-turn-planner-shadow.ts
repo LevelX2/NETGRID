@@ -2546,10 +2546,12 @@ function genericEvaluationValues(
 ): Record<string, number> {
   // Technical route rank is not a second payment. The actual liquid receipt
   // contributes once even if two actions serve the same funding need.
+  // Spare capacity has no funding target. Keep Economy's residual ranking
+  // so a prefix of optional clicks cannot inflate a later plan's value.
   if (
     (economy?.kind === "parent_funding" ||
       economy?.kind === "reserve" ||
-      economy?.kind === "develop_liquidity") &&
+      (economy?.kind === "develop_liquidity" && !economy.residualCapacityOnly)) &&
     route.candidate.economyProjection?.kind === "immediate_liquid" &&
     route.candidate.economyProjection.creditRestriction === "general" &&
     route.candidate.economyProjection.timing === "immediate"

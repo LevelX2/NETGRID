@@ -87,9 +87,10 @@ for (const take of [false, true]) {
           const plain = formatChronicleEvent(event, side, {
             cardPresentationsById: cards,
           });
-          expect(plain.title).toContain("auf die Entnahme verzichtet");
+          expect(plain.title).toContain("keine Entnahme");
           expect(plain.chips).not.toContain("+0 Credits");
-          expect(plain.chips).toContain("8 Credits übrig");
+          expect(plain.chips).toContain(source);
+          expect(state.cardInstances[id]!.counters).toEqual(before.cardInstances[id]!.counters);
         }
         for (const locale of ["de", "en", "fr"] as const) {
           const t = createTranslator({

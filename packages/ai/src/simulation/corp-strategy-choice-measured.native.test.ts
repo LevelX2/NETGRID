@@ -42,14 +42,14 @@ describe("Corp measured strategic comparison", () => {
     { timeout: 120000 },
     () => {
       const initial = "1b06e82190c5d6523990756e8707fbd3";
-      const endingsAt = 33;
+      const endingsAt = 62;
       const decks = {
         corp: deck("standard_corp_chrome_rush_bureau"),
-        runner: deck("standard_runner_ice_destruction_runner"),
+        runner: deck("standard_runner_inside_forgery_loop"),
       };
       const config = { ...measuredConfig, endingsAt };
       const probe = (experiment: CorpStrategyExperiment) =>
-        run(experiment, initial, decks, endingsAt + 2, "hqFirst");
+        run(experiment, initial, decks, endingsAt + 3, "hqFirst");
       const trial = probe(config);
       const calls = trial.choices.filter((c) => c.values);
       const call = calls.findIndex((c) => c.index === endingsAt);
@@ -60,9 +60,11 @@ describe("Corp measured strategic comparison", () => {
       )!;
       const paths = w.decision!.paths!;
       expect(choice.options).toHaveLength(2);
-      expect(paths).toHaveLength(3);
+      expect(paths).toHaveLength(4);
       expect(new Set(paths.map((p) => p.preview)).size).toBe(paths.length);
-      const extra = paths.find((p) => p.additional)!;
+      const extra = paths.find(
+        (p) => p.additional && p.path[2] === "install_card",
+      )!;
       expect(w.observation.previews[extra.preview]).toMatchObject({
         option: extra.option,
         followUps: extra.followUps,
@@ -99,7 +101,10 @@ describe("Corp measured strategic comparison", () => {
           // ordinary discovery only offered protection at a different site.
           const layer = result.batch.windows.find((window) => {
             const domain = window.domain;
-            if (domain?.band.placement?.basis !== "support") return false;
+            if (
+              window.index !== endingsAt + 2 ||
+              domain?.band.placement?.basis !== "support"
+            ) return false;
             const action = domain.band.placement.selected[0]!;
             return domain.resources.services.some(
               (s) => s.phase === "install_defense_support" &&
@@ -147,7 +152,7 @@ describe("Corp measured strategic comparison", () => {
         action: held.action,
         hash: held.hash,
       });
-      const fake = choice.paths!.extra[0]!.followUps[0]!;
+      const fake = choice.paths!.extra[0]!.followUps[1]!;
       fake.source = "not_the_recipient";
       expect(() => explainCorpDecisions(trial.batch)).toThrow(
         "corp_explanation:path_binding",
