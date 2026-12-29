@@ -1,4 +1,5 @@
 import { visibleBreakerEncounterQuote } from "@netgrid/engine";
+import { corpServerProtectionClaims } from "./corp-server-protection-reserve";
 import {
   type AiDecisionInput,
   type ServerId,
@@ -13,6 +14,72 @@ import {
   readCorpCentralAgendaExposure,
   readCorpCentralDefenseAgendaLoss,
 } from "./corp-central-defense-facts-adapter";
+
+// A score can settle one current protection claim in kind. Keep the
+// normal and terminal-only ledgers distinct. Another ICE on the same
+// server, a partial stop or a tax is not the promised protection.
+export function scoredFreeRezCoversCentralReserve(
+  input: AiDecisionInput,
+  agendaId: string,
+  reservedCredits: number,
+  target: NonNullable<ReturnType<typeof fixedScoreRezTarget>>,
+): boolean {
+  const ordinary = corpServerProtectionClaims(input, agendaId, {
+    centralOnly: true,
+  });
+  const claim = ordinary.claims[0];
+  if (
+    !claim ||
+    ordinary.claims.length !== 1 ||
+    ordinary.unknownServerIds.length ||
+    claim.credits !== reservedCredits ||
+    claim.effect ||
+    claim.encounterPayment ||
+    claim.iceIds.length !== 1
+  )
+    return false;
+  const terminal = corpServerProtectionClaims(input, agendaId, {
+    centralOnly: true,
+    includeMaterialTax: true,
+    terminalOnly: true,
+  });
+  if (
+    terminal.unknownServerIds.length ||
+    terminal.claims.some(
+      (other) =>
+        other.serverId !== claim.serverId ||
+        other.credits !== claim.credits ||
+        other.effect ||
+        other.encounterPayment ||
+        other.iceIds.length !== 1 ||
+        other.iceIds[0] !== claim.iceIds[0],
+    )
+  )
+    return false;
+  return (
+    target.iceInstanceId === claim.iceIds[0] &&
+    target.serverId === claim.serverId &&
+    target.credits === reservedCredits
+  );
+}
+
+// This promise is specific to one fixed, cost-free option. Variable
+// activation choices can depend on the cash left after the advances.
+export function fixedScoreRezTarget(input: AiDecisionInput, agendaId: string) {
+  const target = corpScoredAgendaFreeRezDefenseTarget(input, agendaId);
+  const quote = target?.card.effectiveRezCostQuote;
+  if (
+    target?.selectedVariantId === "fixed" &&
+    quote?.complete &&
+    quote.baseCredits === quote.finalCredits &&
+    quote.mandatoryAdditionalCosts.agendaPoints === 0
+  )
+    return {
+      iceInstanceId: target.card.instanceId,
+      serverId: quote.targetServerId,
+      credits: quote.finalCredits,
+    };
+}
 
 /** Defense owns the server allocation for a source-bound scored free-rez
  * effect. Score keeps the action and passes the exact target to its existing

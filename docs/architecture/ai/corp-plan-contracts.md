@@ -1988,6 +1988,26 @@ nicht erhalten. Der bestehende Score-Owner verlangt nur dann diese Vorbereitung,
 wenn alle Finanzierungsschritte und die vollständige Konversion noch in den Zug
 passen. Ein unmittelbar terminaler Score behält seine vorhandene Ausnahme.
 
+Eine kostenlose ICE-Aktivierung beim Werten kann die aktuelle Reserve für
+genau diese ICE-Instanz erfüllen. Der Wertungsplan muss eine installierte
+Agenda mit vollständig finanzierter Folge gewöhnlicher Entwicklungen im
+laufenden Zug abschließen können. Der Engine-Nachweis für die Entwicklung
+endet vor der Auswahl. Die Verteidigung bestimmt ihr aktuelles Ziel wie bei
+der späteren Wertung. Nur ein fester Aktivierungsmodus ohne Zusatzkosten
+kann einen einzelnen vollständigen Schutzanspruch für dieselbe Zentrale
+decken. Weitere Ansprüche, Teilabsicherung, bezahlte Begegnungseffekte und
+bloße Verteuerung des Zugriffs bleiben außerhalb dieses Nachweises.
+
+Sinkt das Guthaben nach einem Entwicklungsschritt unter den Preis des ICE,
+kann die Verteidigung erneut Mittel anfordern. Bei einem einzigen
+zugelassenen Wertungsprojekt prüft sie dann den konkreten Bedarf mit
+Instanz, Server und Preis gegen das erneut ermittelte Ziel. Eine andere
+Karte am selben Server erfüllt ihn auch bei höheren Kosten nicht. Die
+Wirkung liefert keine liquiden Credits. Die tatsächliche Wertung bindet
+die Auswahl an den aktuellen Plan und die aktuelle Aktion. Erst ihre
+Ausführung aktiviert das ICE. Dieselbe Fachprüfung gilt für Oldboy und
+Maestro.
+
 Ein Score-Finanzierungsbedarf erlaubt einzelne garantierte Teilbeträge nur
 bei der ausdrücklichen Frist `multi_turn`. Für `current_turn` und
 `next_corp_turn` muss die gesamte Finanzierung vor dieser Frist erreichbar
