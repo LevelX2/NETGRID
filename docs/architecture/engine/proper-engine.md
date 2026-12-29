@@ -36,13 +36,13 @@ ist eines geliefert. Der Gesamtabgleich folgt nach den Fachprüfungen.
 ## Ergebnisse und nächste Schritte aus RGE-01
 
 Alle zwölf neuen schwerwiegenden Befunde aus Dots statischer Prüfung
-sind lokal reproduziert, behoben und gezielt nachgeprüft. S2-A, S2-B,
-S4-A, S5-A, S5-B, S7-A und S7-B sind auf `main` übernommen. S3-A, S3-B,
-S6-A, S6-B und S7-D liegen im Arbeitsbranch. S1-A und S6-C wurden
-getrennt bearbeitet und zählen nicht zu den zwölf Fällen.
+sind lokal reproduziert, behoben, gezielt nachgeprüft und auf `main`
+übernommen. Das umfasst S2-A, S2-B, S3-A, S3-B, S4-A, S5-A, S5-B,
+S6-A, S6-B, S7-A, S7-B und S7-D. S1-A und S6-C wurden getrennt
+bearbeitet und zählen nicht zu den zwölf Fällen.
 
 **Nächster Schritt für RGE-01.** Vor der fachlichen Abnahme im Space die
-27 seit der Beauftragung geänderten Pfade dieses Pakets und die beiden
+28 seit der Beauftragung geänderten Pfade dieses Pakets und die beiden
 neuen Pfade mit den Einzelnachweisen vergleichen. Für die verbleibenden
 [Prüffragen](#weitere-prüffragen) jeweils festhalten, ob ein Spielfehler
 belegt ist, eine Regelentscheidung fehlt oder die Gegenprobe bestanden ist.
@@ -285,9 +285,9 @@ nachgewiesen.
 Die Dateilisten aus RGE-01 bis RGE-22 enthalten alle **1.637 Pfade** des
 [Ausgangsstands cc7ddd1179](https://github.com/LevelX2/NETGRID/commit/cc7ddd1179dfc29a16dd80fe636469c03d26a5cb)
 genau einmal. Die ursprüngliche Bestandsaufnahme und die Laufzeitmessungen
-beziehen sich auf diese Version. Der Abgleich mit `beb7d1d06d` ergibt
-1.516 unveränderte und 121 geänderte Dateien in allen 22 Fachpaketen.
-Zu RGE-01 gehören 27 der geänderten Pfade.
+beziehen sich auf diese Version. Der Abgleich mit `610f346ba3` ergibt
+1.514 unveränderte und 123 geänderte Dateien in allen 22 Fachpaketen.
+Zu RGE-01 gehören 28 der geänderten Pfade.
 Für den nächsten Abgleich
 `git diff --name-status cc7ddd1179 HEAD -- packages/engine/src packages/engine/vitest.config.ts`
 verwenden und die Änderungen gegen die Dateiliste jedes Auftrags prüfen.
