@@ -202,6 +202,11 @@ wie ein ersetzter Schritt entstanden sind. Die Eins-zu-eins-Zuordnung
 Liste von Ergebnissen. Ein nachfolgender Filter darf nur nachweislich
 ersetzte Belege ausblenden. Die Aktionsmarke bleibt bei der zugehörigen
 Handlung und wird höchstens einmal dargestellt.
+Verworfene Gruppen melden lediglich ihren öffentlichen Ablaufbezug, die
+individuell geprüften beanspruchten Schritte und ihre Diagnosen, gegebenenfalls
+den ersten fehlerhaften Übergang mit Vorgänger. Sie erteilen keine Freigabe zur
+Verdichtung. Wie konkurrierende Quittungen zu behandeln sind, entscheidet nur
+der zuständige fachliche Leser; der Sammler kennt keine Familienpolitik.
 
 | Kontrollierter Verlauf | Prüfung und Folge |
 |---|---|
@@ -298,6 +303,26 @@ suspendiert. Die festen Plätze verhindern diese belegte Kollision. Je Familie
 beginnt höchstens ein Ablauf pro Aktion; weitere gleichzeitige Starts erfordern
 vor ihrer Einführung eine gemeinsame Reservierung.
 Die gemeinsame Ereigniskomposition wahrt die Reihenfolge der Ursprünge.
+Für die optionale Zugstart-Würfelfolge ist Platz 5 reserviert (nach den
+bereits bestehenden Plätzen 3 für Exposure und 4 für FreeMaintenance).
+`turnStartTagRoll` referenziert Angebot, Verzicht, offene Serie oder den
+tatsächlichen terminalen Effekt per Effekt-ID; nur die gemeinsam geprüfte
+Gruppe darf Frage und laufenden Zwischenstand ablösen. Der tatsächliche
+Angebotsursprung bleibt in seiner nativen Fortsetzung; kein zweiter Tracker.
+Ein tatsächlicher Tagempfang vor einer noch offenen unabhängigen Schadens-
+oder Rewardfolge hat einen einzelnen öffentlichen Empfangsmarker, keinen
+zusätzlichen Ablaufschritt. Der fachliche Leser bindet ihn an die tatsächliche
+ursprüngliche oder sichtbare offene Serie. Die gemeinsame Projektion stellt
+im selben Sammlerdurchlauf die genaue Ereignisidentität, Reihenfolge und
+Kontinuität innerhalb ihres Segments bereit; ein gültiger Revisionswechsel
+zwischen bereits akzeptierten Ereignissen unterbricht das Segment nicht.
+Eine bei Bedarf verlangte gemeinsame Zugzugehörigkeit ist eine neutrale
+Intervallbedingung. Die fachliche Herkunft, Würfe und tatsächliche Menge
+bestimmt allein der Belegadapter, ohne einen zweiten Kontinuitätsscan.
+Nur der genau passende Terminalbeleg ersetzt den Empfang; im regulären
+Ausschnitt mit offenem Schritt und Terminal gilt derselbe nachgewiesene
+Übergang. Ohne diese Bindung bleiben tatsächliche generische Folgen eigenständig.
+
 
 Der geschlossene Beleg `drawInstall` verweist auf die vorhandenen Felder
 `drawInstallStatus`, Quelle und tatsächlich gezogene Menge, beim Abschluss

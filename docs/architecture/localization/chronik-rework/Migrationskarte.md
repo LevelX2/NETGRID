@@ -1179,9 +1179,32 @@ die Wahl die handelnde Seite. Mit Zugkopf entfällt das eigene Präfix.
   Quelle und überschreibt die laufende Antwort nicht. Bei abweichendem
   Zug, Markerbestand oder abweichender Menge bleibt die Frage erhalten.
   Die spätere Kartenaktion von 411 bleibt eigenständig.
-- **11c · Würfelangebot offen** · Die Anzeige von 25 aus
-  `turnStartTagRollOpenedSourceDefinitionId`, Verzicht, Würfelserie
-  und Schutz samt möglicher Folgequelle getrennt prüfen.
+- **11c.2 · Öffentliche Würfelfolge zu Zugbeginn** · Die native optionale
+  Würfelquelle bindet tatsächlichen Angebotsursprung
+  `createdAtStateVersion` und physisch geprüften Root-Cursor vor Suspension.
+  Bestehender `ChronicleFlowCursor`, geschlossener Receipt `turnStartTagRoll`
+  und `projectChronicleSequences` verbinden Angebot/Verzicht/offene Serie/
+  exakt beanspruchten terminalen Effekt; keine parallele Verlaufshistorie.
+  Frage und Zwischenstand werden ausschließlich bei durchgängig belegter,
+  widerspruchsfreier Gruppe verdichtet. Pflichtbeleg fehlt im gelieferten
+  Fenster, echter Ausschnitt, Lücke und Konflikt bleiben unterscheidbar.
+  Agendaantwort/Zahlung/Schutz und unabhängige tatsächliche Wirkung bleiben
+  erhalten; der fachliche Würfeladapter wertet allgemein verworfene Gruppen
+  aus, auch bei Ergebnis gegen Verzicht. Widersprüchliche Terminalansprüche
+  erzeugen keinen positiven Cue/Ton. Vor jeder Antwort werden Quelle und Serie
+  vor Kosten/RNG geprüft.
+  Tatsächlicher Empfang kann vor einer eigenständigen Schadens-/Rewardfolge
+  eintreten. Der native bestehende Caller behält die tatsächliche Serie und
+  Menge; ein einzelner öffentlicher Empfangsmarker belegt den Zeitpunkt ohne
+  zweite Entscheidung, Schritt oder mechanische Menge. Der kartenspezifische
+  Leser bestätigt Tags erst am genau gebundenen Terminal (kein Doppelton);
+  Panel und Cues verwenden dieselbe allgemeine Kontinuitäts-/Segmentauskunft
+  der gemeinsamen Ablaufprojektion, auch für akzeptierte gemischte Revisionen.
+  Beim isolierten späteren Empfang ohne Quellenbeleg bleiben generische
+  Tatsachen. Nur das neue Präsentationscursorfeld in den zwei betroffenen
+  Pending-Varianten und derselben exakt geparkten Corp-Fortsetzung bleibt
+  außerhalb des mechanischen Hashes; alte fehlende Herkunft wird nicht geraten.
+  Null Tags sind tatsächlicher Abschluss.
 - **09a.1** · `resolveCorpMandatoryDraw` führt zuerst die Ziehung aus.
   Die Pflichtkarte und vollständig gezogene Zusatzkarten haben jeweils
   eigene Belege. Beim Einsatz des Franchisemarkers von 1104 und Zustimmung

@@ -36,12 +36,12 @@ Journal bleibt vollständig; es wird nicht durch die sichtbare Chronik ersetzt.
 
 | Gegenstand | Belegter Stand |
 | --- | --- |
-| Abgenommene Produktbasis | `c29236255e0507285a6b1f549ab1c8de5afab0f1`, Baum `48acf558e951ffa703bda3f37d368ba1686e90f3`; einschließlich CHR-09b.2 lokal nach main übernommen und normal auf GitHub gesichert |
+| Produktstand | CHR-11c.2 / FINAL-v4 auf der weiterhin gültigen Vorbasis `c29236255e0507285a6b1f549ab1c8de5afab0f1`; Paketprüfung siehe unten. Andere main-Änderungen werden getrennt erhalten und bewertet |
 | Eigener Arbeitsbereich | `codex/chronik-rework` in `C:/Users/Lui/.codex/worktrees/chronik-rework/NETGRID`; main entwickelt sich durch andere Threads weiter |
 | Gesamtgoal | Pausiert; keine Gesamtabnahme oder automatische Reaktivierung |
 | Gesonderter Paketzyklus | Gesondert freigegebene Lieferprüfung alle 30 Minuten; operative Wiederaufnahme und Schedulerzustand führt das private Journal |
-| Aktuelles Produktpaket | [CHR-11c.2 · Nacharbeit 3 · P2](https://chatgpt.com/space/page_d1f05d1a73348191b64c6618b0d58915); noch nicht als Paket abgenommen. FINAL-v4 ist geliefert und lokal noch ungeprüft; Rückgabe und Detailstatus führt dieselbe Auftragsseite |
-| Produktumfang der letzten Abnahme | 138 Dateien und 26.436 physische TS/TSX-Zeilen im Chronikmodell ohne Tests; ursprünglich 25.677, also +759 |
+| Aktuelles Produktpaket | [CHR-11c.2 · Nacharbeit 3 · P2](https://chatgpt.com/space/page_d1f05d1a73348191b64c6618b0d58915); FINAL-v4 lokal gezielt geprüft. Der private Nachweis und dieselbe Auftragsseite binden Abnahme, Commit und Integration; Lieferung allein bedeutet keine Abnahme |
+| Produktumfang | Chronikmodell ohne Tests: 138 Dateien, 26.645 Zeilen auf der festen Paketbasis (+209 gegenüber CHR-09b.2). Mit den separat erhaltenen main-Änderungen des Eingangsstands: 26.669 (+24 fremde Zeilen). Ursprünglich 25.677; keine Einsparung durch dieses Paket |
 | Gesamtabdeckung | Offen; zusätzliche Familien, Pilot-Gesamtabnahmen, Bediennachweise, Modusrückbau und Abschlussaudit dürfen nicht aus Einzelpaketen abgeleitet werden |
 
 CHR-01 bis CHR-03 haben Bestand, Messbasis, strukturierte Zug-/Runzuordnung,
@@ -68,36 +68,45 @@ Zugwechselhinweise sowie tatsächliche öffentliche Korp-Abgänge und
 HQ-Abwürfe. Ihre Einzelabnahmen ersetzen weder die restliche
 Familienmigration noch CHR-14/15.
 
-### Offenes Paket: Zugstart-Würfelserie
+### Zugstart-Würfelserie: gemeinsamer Ablauf und tatsächlicher Empfang
 
-Dot hat Nacharbeit 3 inzwischen als FINAL-v4 geliefert (185.987 Bytes, gemeldete SHA256 `b32eefb9d4f38449954c53e056ec6b1c628e382052bba890e02348af946b1463`). Diese neue Rückgabe ist noch nicht lokal geprüft oder abgenommen. Die nachstehenden konkreten Tests und Befunde betreffen FINAL-v3/Nacharbeit 2; sie dürfen nicht als Prüfung von FINAL-v4 ausgegeben werden.
+CHR-11c.2 verbindet das Angebot, Verzicht, einmalige tatsächliche Wurfserie,
+Präventionsunterbrechung und das endgültige Ergebnis mit dem bestehenden
+Ablaufowner. Die Herkunft wird vor Choice, Kosten und Zufallsziehung
+gebunden. Ein tatsächlicher Tagempfang vor einer eigenständigen Schadens-
+oder Rewardfortsetzung darf schon öffentlich belegt sein, ohne die Serie
+nochmals auszuführen. Nur sein genau gebundener terminaler Beleg löst den
+Zwischenstand ab. Unabhängige Agenda-, Schutz-, Credit- und Schadensfolgen
+bleiben beim eigenen Owner sichtbar.
 
-Die bisherigen drei Rückgaben von CHR-11c.2 sind als Paket nicht abgenommen.
-FINAL-v3/Nacharbeit 2 ist an SHA256
-`d9a6804d128e4ab17c1a3ec25502d0f13a52c0e55bc345ef2f36c77b039c035c`
-und Baum `f2db1b74199ba3eea3a5cad722d27e54ff4c1dc2` gebunden.
+`projectChronicleSequences` stellt im vorhandenen Sammlerdurchlauf eine
+neutrale Auskunft über Ereignisidentität, Reihenfolge, Versionsbindung und
+Segmentkontinuität bereit. Akzeptierter Anfang in Revision 0 und erneuerter
+Suffix in Revision 1 oder 2 bleiben gültig. Der fachliche Leser prüft nur
+Quelle, Serie, Würfe, tatsächliche Menge und widersprüchliche Ansprüche.
+Er führt keinen zweiten Kontinuitätsscan. Panel und Hinweise verwenden
+dieselbe Auskunft. Beschädigte Belege, Lücken und fehlender Anfang werden
+nicht zu einer vollständigen Folge ergänzt.
 
-Lokal bestanden 10 Engine-, 9 Shared- und 13 Web-/Cuefälle sowie eine strikte
-Prüfung mit 29 expliziten Roots und 3.603 Programmdateien ohne Diagnose.
-Der Engine-Scope einschließlich echter Schadens- und Rewardfortsetzung
-hat den unabhängigen Review bestanden. Der gemeinsame Sammler liefert
-allgemeine verworfene Gruppen und enthält keine Roll-/Phasenpolitik mehr.
+Die neue native Rückgabe FINAL-v4 ist an SHA256
+`b32eefb9d4f38449954c53e056ec6b1c628e382052bba890e02348af946b1463`
+und den ursprünglichen Ergebnisbaum
+`dcbc790a049130468505ba58f15a9a7fc576b8e3` gebunden. Der lokale
+Integrationskandidat erhält die konsolidierte Dokumentation und spätere
+main-Änderungen; sein Baum ist deshalb gesondert im privaten Nachweis gebunden.
+Die früheren Rückgaben sind keine abgenommenen Paketstände.
 
-Offen bleibt der übereinstimmende Architektur-/Consumerbefund:
-`turnStartTagRollReceivedPresentation::continuous()` entscheidet
-Kontinuität nochmals selbst und verlangt gleiche Revisionen. Ein nach
-Undo erhaltener Anfang und ein erneuerter gültiger Suffix dürfen jedoch
-unterschiedliche Revisionen haben. Dadurch können Empfangsbindung oder
-Ablösung verloren gehen und Taganzeige, Badge oder Ton doppelt entstehen.
-Die konkreten neuen Gegenfälle sind bislang statisch hergeleitet.
-
-Nacharbeit 3 muss Zugehörigkeit und Kontinuität aus dem bestehenden
-gemeinsamen Liefer-/Ablaufowner beziehen. Der fachliche Leser prüft Quelle,
-Serie, Würfe und tatsächliche Menge. Nur den Revisionsvergleich zu
-entfernen genügt nicht. Die Gegenfälle müssen zunächst native-derived rot,
-anschließend grün belegt werden. Eine kontrollierte Revisionsbelegung ist
-kein Nachweis eines tatsächlich ausgeführten Browser-Undo. Unveränderte
-gültige Engineergebnisse werden wiederverwendet.
+Lokal bestanden 10 gezielte Engine-, 10 Shared- und 18 Web-/Cuefälle sowie
+die strikte Prüfung mit 29 expliziten Roots und 3.603 Programmdateien ohne
+Diagnose. Dieselben zwei nativen Empfangs-/Schadensfälle wurden zusätzlich
+mit automatischen Effekthinweisen an und aus nachgeprüft. Sie verwenden
+tatsächliche öffentliche Ereignisse, kontrolliert zugewiesene Revisionen,
+`chronicleDeliveries` und `actionCueWindow`; sie behaupten kein ausgeführtes
+Browser-Undo. Panelproben decken DE/EN/FR, beide Spielersichten, Beobachter
+und simple/medium/full ab. Badge- und direkte Tonbestätigungen bleiben
+je tatsächlicher Folge einmalig. Die Engine-Fortsetzungen einschließlich
+724-Schaden und 732-Reward wurden auf dem kombinierten Stand erneut gezielt
+geprüft. Diese Nachweise ersetzen keine übrige Familien- oder Gesamtabnahme.
 
 ## Funktionsweise und Zuständigkeiten
 

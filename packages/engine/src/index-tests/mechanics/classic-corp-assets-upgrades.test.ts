@@ -436,6 +436,7 @@ describe("Classic Corp Asset and Upgrade Implementation Smokes", () => {
       runAttemptsThisTurn: 4,
     };
     const randomBefore = state.randomDrawRecords.length;
+    const initial = structuredClone(state);
 
     state = apply(state, "runner", (action) => action.type === "end_turn");
     expect(state.pendingChoice).toMatchObject({
@@ -444,7 +445,32 @@ describe("Classic Corp Asset and Upgrade Implementation Smokes", () => {
       continuation: { family: "corp_start_turn_tag_roll", runAttempts: 4, dieFaces: 6, tagOn: 1 },
     });
     expect(state.randomDrawRecords).toHaveLength(randomBefore);
+    expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
+      turnStartTagRollOpened: {
+        sourceDefinitionId: SATELLITE_MONITORS, turnSerial: state.turnSerial,
+        originStateVersion: state.pendingChoice!.continuation!.createdAtStateVersion,
+        sourceOrdinal: state.pendingAddTagContinuation?.kind === "corp_start_turn_satellite_choice"
+          ? state.pendingAddTagContinuation.nextRootCardIndex : undefined,
+        runAttempts: 4, dieFaces: 6, tagOn: 1,
+      },
+    });
+    const opened = state.eventLog.at(-1)!.publicPayload.turnStartTagRollOpened!;
+    expect(state.eventLog.at(-1)!.publicPayload.chronicleParts).toContainEqual({
+      originStateVersion: opened.originStateVersion, startId: 5, step: 0, owner: "corp",
+      sourceDefinitionId: SATELLITE_MONITORS, status: "open", receipt: { kind: "turnStartTagRoll", phase: "opened" },
+    });
+    for (const side of ["corp", "runner"] as const)
+      expect(getPlayerView(state, side).publicEvents.at(-1)?.publicPayload.turnStartTagRollOpened).toEqual(opened);
+    const declined = applyChoice(structuredClone(state), "corp", "decline");
+    expect(declined.randomDrawRecords).toHaveLength(randomBefore);
+    expect(declined.randomCounter).toBe(state.randomCounter);
+    expect(declined.runner.tags).toBe(state.runner.tags);
+    expect(declined.eventLog.at(-1)?.publicPayload.turnStartTagRollDecision).toEqual({ ...opened, decision: "decline" });
+    expect(declined.eventLog.at(-1)?.publicPayload.resolvedEffects?.some(effect => effect.turnStartTagRoll)).not.toBe(true);
+    const restored = applyChoice(JSON.parse(JSON.stringify(state)), "corp", "use");
     state = applyChoice(state, "corp", "use");
+    expect(hashState(restored)).toBe(hashState(state));
+    expect(state.eventLog.at(-1)?.publicPayload.turnStartTagRollDecision).toEqual({ ...opened, decision: "use", pending: false });
 
     const payload = latestResolvedEffect(
       state,
@@ -456,6 +482,7 @@ describe("Classic Corp Asset and Upgrade Implementation Smokes", () => {
       sourceDefinitionId: SATELLITE_MONITORS,
       runAttemptsLastTurn: 4,
       dieSize: 6,
+      turnStartTagRoll: opened,
     });
     const dieRolls = String(payload?.dieRolls ?? "")
       .split(",")
@@ -467,7 +494,156 @@ describe("Classic Corp Asset and Upgrade Implementation Smokes", () => {
       dieRolls.filter((roll) => roll === 1).length,
     );
     expect(state.runner.tags).toBe(Number(payload?.tagsAdded ?? 0));
-    expectValid(state);
+    for (const branch of [declined, state]) {
+      const replay = replayEvents(initial, branch.eventLog.slice(initial.eventLog.length));
+      expect(replay.ok).toBe(true);
+      expect(hashState(replay.state)).toBe(hashState(branch));
+      expectValid(branch);
+    }
+
+    // Same definition/count in two actual successive choices: decline then
+    // use, and use then decline. Cursor identity, not title/count, separates them.
+    let duplicate = corpMainClassic08Game("classic-08-satellite-duplicates");
+    const firstId = addRezzedCorpRootForTest(duplicate, SATELLITE_MONITORS, "r1", "satellite-first");
+    const secondId = addRezzedCorpRootForTest(duplicate, SATELLITE_MONITORS, "r2", "satellite-second");
+    duplicate = toRunnerTurnFromCorpMain(duplicate);
+    duplicate.runnerTurnFlags = { ...duplicate.runnerTurnFlags!, runAttemptsThisTurn: 4 };
+    const duplicateInitial = structuredClone(duplicate);
+    duplicate = apply(duplicate, "runner", a => a.type === "end_turn");
+    const first = duplicate.eventLog.at(-1)!.publicPayload.turnStartTagRollOpened!;
+    const duplicateRandom = duplicate.randomDrawRecords.length;
+    for (const selected of ["decline", "use"] as const) {
+      const answered = applyChoice(structuredClone(duplicate), "corp", selected);
+      const event = answered.eventLog.at(-1)!.publicPayload;
+      const second = event.turnStartTagRollOpened!;
+      expect(event.turnStartTagRollDecision).toMatchObject({ ...first, decision: selected });
+      expect(second).toEqual({ ...first, originStateVersion: answered.stateVersion, sourceOrdinal: first.sourceOrdinal + 1 });
+      expect(answered.randomDrawRecords).toHaveLength(duplicateRandom + (selected === "use" ? 4 : 0));
+      if (selected === "use")
+        expect(event.resolvedEffects).toContainEqual(expect.objectContaining({ turnStartTagRoll: first }));
+      else expect(event.resolvedEffects?.some(effect => effect.turnStartTagRoll)).not.toBe(true);
+      const done = applyChoice(answered, "corp", selected === "use" ? "decline" : "use");
+      expect(done.eventLog.at(-1)?.publicPayload.turnStartTagRollDecision).toMatchObject({
+        ...second, decision: selected === "use" ? "decline" : "use",
+      });
+      expect(done.randomDrawRecords).toHaveLength(duplicateRandom + 4);
+      expect(done.pendingChoice?.source).not.toBe("corp.start_turn_tag_roll");
+      expect(JSON.stringify([first, second, event.turnStartTagRollDecision])).not.toContain(firstId);
+      expect(JSON.stringify([first, second, event.turnStartTagRollDecision])).not.toContain(secondId);
+      const replay = replayEvents(duplicateInitial, done.eventLog.slice(duplicateInitial.eventLog.length));
+      expect(replay.ok).toBe(true);
+      expect(hashState(replay.state)).toBe(hashState(done));
+    }
+
+    // Deliberately controlled seeds/counter for the real zero-hit branch.
+    let zero: GameState | undefined;
+    for (let i = 0; i < 10 && !zero; i++) {
+      let candidate = corpMainClassic08Game(`classic-08-satellite-zero-${i}`);
+      addRezzedCorpRootForTest(candidate, SATELLITE_MONITORS, "r1", "satellite-zero");
+      candidate = toRunnerTurnFromCorpMain(candidate);
+      candidate.runnerTurnFlags = { ...candidate.runnerTurnFlags!, runAttemptsThisTurn: 1 };
+      candidate = apply(candidate, "runner", a => a.type === "end_turn");
+      candidate = applyChoice(candidate, "corp", "use");
+      if (candidate.eventLog.at(-1)?.publicPayload.resolvedEffects?.some(effect => effect.turnStartTagRoll && effect.tagsAdded === 0))
+        zero = candidate;
+    }
+    expect(zero).toBeDefined();
+    expect(zero!.eventLog.at(-1)?.publicPayload.resolvedEffects).toContainEqual(expect.objectContaining({
+      kind: "counter_change", amount: 0, tagsAdded: 0, turnStartTagRoll: expect.objectContaining({ runAttempts: 1 }),
+    }));
+    expect(zero!.runner.tags).toBe(0);
+    for (const hidden of [false, true]) {
+      let ineligible = corpMainClassic08Game("classic-08-satellite-ineligible");
+      const source = addRezzedCorpRootForTest(ineligible, SATELLITE_MONITORS, "r1", "satellite-ineligible");
+      if (hidden) {
+        ineligible.cardInstances[source]!.rezzed = false;
+        ineligible.cardInstances[source]!.faceup = false;
+      }
+      ineligible = toRunnerTurnFromCorpMain(ineligible);
+      ineligible.runnerTurnFlags = { ...ineligible.runnerTurnFlags!, runAttemptsThisTurn: hidden ? 4 : 0 };
+      const count = ineligible.randomDrawRecords.length;
+      ineligible = apply(ineligible, "runner", a => a.type === "end_turn");
+      expect(ineligible.pendingChoice?.source).not.toBe("corp.start_turn_tag_roll");
+      expect(ineligible.eventLog.at(-1)?.publicPayload.turnStartTagRollOpened).toBeUndefined();
+      expect(ineligible.randomDrawRecords).toHaveLength(count);
+    }
+  });
+
+  it.each(["decline", "use"] as const)("rejects damaged Satellite Monitors offer before %s", selected => {
+    let state = toRunnerTurnFromCorpMain(corpMainClassic08Game("classic-08-satellite-invalid-offer"));
+    addRezzedCorpRootForTest(state, SATELLITE_MONITORS, "r1", "satellite-invalid");
+    state.runnerTurnFlags = { ...state.runnerTurnFlags!, runAttemptsThisTurn: 4 };
+    state = apply(state, "runner", a => a.type === "end_turn");
+    expect(state.pendingChoice?.source).toBe("corp.start_turn_tag_roll");
+    const action = mustAction(state, "corp", a => a.type === "resolve_choice");
+    const damaged = JSON.parse(JSON.stringify(state)) as GameState;
+    damaged.pendingChoice!.sourceCardDefinitionId = LONDON_CITY_GRID;
+    const before = structuredClone(damaged);
+    const rejected = applyAction(damaged, {
+      matchId: damaged.matchId, side: "corp", actionId: action.actionId,
+      clientKnownStateVersion: damaged.stateVersion,
+      selectedChoices: { choiceId: damaged.pendingChoice!.choiceId, selectedOptionIds: [selected] },
+    });
+    expect(rejected).toMatchObject({ ok: false, error: { code: "ERR_INVALID_TARGET" } });
+    expect(rejected.state).toEqual(before);
+    expect(damaged).toEqual(before);
+  });
+
+  it("rejects damaged Satellite Monitors series before the native paid shield response", () => {
+    let used: GameState | undefined;
+    for (let i = 0; i < 32 && !used; i++) {
+      let state = apply(createGameAfterSetup({
+        seed: `classic-08-satellite-shield-invalid-${i}`,
+        corpDeck: CLASSIC_08_CORP_DECK,
+        runnerDeck: { ...CLASSIC_08_RUNNER_DECK,
+          cards: [...CLASSIC_08_RUNNER_DECK.cards, { id: 1054, quantity: 1 }, { id: FALL_GUY, quantity: 1 }] },
+        agendaPointsToWin: 99,
+      }), "corp", a => a.type === "mandatory_draw");
+      state.corp.credits = 80;
+      state.corp.maxHandSize = 100;
+      state.runner.credits = 40;
+      addRezzedCorpRootForTest(state, SATELLITE_MONITORS, "r1", "satellite-shield");
+      state = toRunnerTurnFromCorpMain(state);
+      const shield = moveRunnerCardCopyToGrip(state, 1054);
+      state = apply(state, "runner", a => a.type === "install_card" && a.source === shield);
+      const fallGuy = moveRunnerCardCopyToGrip(state, FALL_GUY);
+      state = apply(state, "runner", a => a.type === "install_card" && a.source === fallGuy);
+      state.runnerTurnFlags = { ...state.runnerTurnFlags!, runAttemptsThisTurn: 6 };
+      state = apply(state, "runner", a => a.type === "end_turn");
+      state = applyChoice(state, "corp", "use");
+      if (state.pendingChoice?.side === "corp" && state.pendingChoice.options.some(o => o.id === "buy_through_1"))
+        used = state;
+    }
+    if (!used) throw Error("missing native paid shield response");
+    // The undamaged sibling really pays and opens the independent Runner window.
+    const paid = applyChoice(structuredClone(used), "corp", "buy_through_1");
+    expect(paid.corp.credits).toBe(used.corp.credits - 1);
+    expect(paid.pendingChoice?.side).toBe("runner");
+    expect(paid.pendingAddTagContinuation?.kind).toBe("corp_start_turn");
+    for (const [current, side, options] of [
+      [used, "corp", ["buy_through_0", "buy_through_1"]],
+      [paid, "runner", paid.pendingChoice!.options.map(o => o.id)],
+    ] as const) {
+      const action = mustAction(current, side, a => a.type === "resolve_choice");
+      for (const selected of options) {
+        for (const corruption of ["die", "origin"] as const) {
+          const damaged = JSON.parse(JSON.stringify(current)) as GameState;
+          const continuation = damaged.pendingAddTagContinuation;
+          if (continuation?.kind !== "corp_start_turn") throw Error("missing roll continuation");
+          if (corruption === "die") continuation.dieRolls[0] = 0;
+          else delete continuation.turnStartTagRollChronicle;
+          const before = structuredClone(damaged);
+          const rejected = applyAction(damaged, {
+            matchId: damaged.matchId, side, actionId: action.actionId,
+            clientKnownStateVersion: damaged.stateVersion,
+            selectedChoices: { choiceId: damaged.pendingChoice!.choiceId, selectedOptionIds: [selected] },
+          });
+          expect(rejected).toMatchObject({ ok: false, error: { code: "ERR_INVALID_TARGET" } });
+          expect(rejected.state).toEqual(before);
+          expect(damaged).toEqual(before);
+        }
+      }
+    }
   });
 
   it("suspends Satellite Monitors tags and preserves its single roll set after avoid or pass", () => {
@@ -522,8 +698,22 @@ describe("Classic Corp Asset and Upgrade Implementation Smokes", () => {
       sourceDefinitionId: SATELLITE_MONITORS,
     });
     expect(getPlayerView(state, "corp").pendingChoice).toBeUndefined();
+    const openReceipt = state.eventLog[replayStart]!.publicPayload.turnStartTagRollOpened!;
+    const answer = state.eventLog.at(-1)!.publicPayload.turnStartTagRollDecision!;
+    const persisted = state.pendingAddTagContinuation;
+    if (persisted?.kind !== "corp_start_turn") throw Error("missing roll continuation");
+    expect(answer).toEqual({ ...openReceipt, decision: "use", pending: true, rolls: persisted.dieRolls });
+    expect(state.eventLog.at(-1)!.publicPayload.chronicleParts).toContainEqual({
+      originStateVersion: openReceipt.originStateVersion, startId: 5, step: 1, owner: "corp",
+      sourceDefinitionId: SATELLITE_MONITORS, status: "open", receipt: { kind: "turnStartTagRoll", phase: "pending" },
+    });
+    expect(state.eventLog.at(-1)?.publicPayload.resolvedEffects?.some(effect => effect.turnStartTagRoll)).not.toBe(true);
+    for (const side of ["corp", "runner"] as const)
+      expect(getPlayerView(state, side).publicEvents.at(-1)?.publicPayload.turnStartTagRollDecision).toEqual(answer);
 
+    const restored = applyChoice(JSON.parse(JSON.stringify(state)), "runner", "pass");
     const passState = applyChoice(structuredClone(state), "runner", "pass");
+    expect(hashState(restored)).toBe(hashState(passState));
     expect(passState.runner.tags).toBeGreaterThan(0);
     expect(passState.runner.rig.resources).toContain(fallGuyId);
     expect(passState.randomDrawRecords).toHaveLength(randomDrawCount);
@@ -539,9 +729,34 @@ describe("Classic Corp Asset and Upgrade Implementation Smokes", () => {
     expect(avoidState.pendingAddTagContinuation).toBeUndefined();
 
     for (const branch of [passState, avoidState]) {
+      const effect = latestResolvedEffect(branch, candidate => !!candidate.turnStartTagRoll);
+      expect(branch.eventLog.at(-1)!.publicPayload.chronicleParts).toContainEqual({
+        originStateVersion: openReceipt.originStateVersion, startId: 5, step: 2, owner: "corp",
+        sourceDefinitionId: SATELLITE_MONITORS, status: "completed", receipt: { kind: "turnStartTagRoll", phase: "result", effectId: effect!.effectId },
+      });
+      expect(effect).toMatchObject({
+        turnStartTagRoll: openReceipt, dieRolls: persisted.dieRolls.join(","),
+        tagsAdded: branch.runner.tags, amount: branch.runner.tags,
+      });
       const replay = replayEvents(initial, branch.eventLog.slice(replayStart));
       expect(replay.ok).toBe(true);
       expect(hashState(replay.state)).toBe(hashState(branch));
+      // Public-only receipt addition: a historical-shaped journal without the
+      // new fields must retain each original action state hash on replay.
+      const legacy = structuredClone(branch.eventLog.slice(replayStart));
+      for (const event of legacy) {
+        Reflect.deleteProperty(event.publicPayload, "turnStartTagRollOpened");
+        Reflect.deleteProperty(event.publicPayload, "turnStartTagRollDecision");
+        if (event.publicPayload.chronicleParts) {
+          const otherParts = event.publicPayload.chronicleParts.filter(p => p.receipt.kind !== "turnStartTagRoll");
+          if (otherParts.length) Reflect.set(event.publicPayload, "chronicleParts", otherParts);
+          else Reflect.deleteProperty(event.publicPayload, "chronicleParts");
+        }
+        for (const receipt of event.publicPayload.resolvedEffects ?? []) delete receipt.turnStartTagRoll;
+      }
+      const previousShape = replayEvents(initial, legacy);
+      expect(previousShape.ok).toBe(true);
+      expect(hashState(previousShape.state)).toBe(hashState(branch));
     }
   });
 

@@ -1,3 +1,4 @@
+import { publicTurnStartTagRollContext } from "./public-choice-context";
 import type {
   GameState,
   LegalAction,
@@ -191,9 +192,11 @@ export function publicChoiceContext(
   const withdrawal = publicHostedCreditWithdrawalContext(before, state, action);
   const replacement = publicRunnerDrawReplacementContext(before, state, action);
   const continuation = publicBoundContinuationContext(before, state, action);
-  const parts = [install, completion, gain, withdrawal, replacement, continuation].flatMap(context => context.chronicleParts ?? []);
+  const roll = publicTurnStartTagRollContext(before, state, action);
+  const parts = [install, completion, gain, withdrawal, replacement, continuation, roll].flatMap(context => context.chronicleParts ?? []);
   return {
     ...gain, ...withdrawal, ...replacement, ...continuation,
+    ...roll,
     ...(parts.length && {
       // Only one pending choice is owned before and after the action.
       // Keep producer order for equal origins.

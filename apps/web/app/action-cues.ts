@@ -1,9 +1,10 @@
+import { turnStartTagRollReceipts, turnStartTagRollRejectedClaims, turnStartTagRollConflictAt, turnStartTagRollReceivedPresentation } from "../features/chronicle/model/chronicle-turn-start-order";
 import { turnEndTagResults } from "../features/chronicle/model/chronicle-tag-shield";
 import { isFortVirusCounterEffect } from "../features/chronicle/model/event-details/counters";
 import { readRunRewind } from "../features/chronicle/model/chronicle-run-rewind";
 import { publicAccessConsequence } from "../features/chronicle/model/effect-outcomes";
 import { runStartDecision } from "../features/chronicle/model/run-start-movement";
-import { isEventFollowup, eventFollowups, INSTALLED_ICE_VIRUS_FOLLOWUP, TURN_END_TAG_FOLLOWUP } from "../features/chronicle/model/event-followups";
+import { isEventFollowup, eventFollowups, INSTALLED_ICE_VIRUS_FOLLOWUP, TURN_END_TAG_FOLLOWUP, TURN_START_TAG_ROLL_FOLLOWUP } from "../features/chronicle/model/event-followups";
 import { deflectionItem } from "../features/chronicle/model/deflection";
 import { breakerPause, breakCostReceiptProblem } from "../features/chronicle/model/breaker-payment";
 import {
@@ -14,6 +15,7 @@ import {
   isPublicDamagePacket,
   publicEventIdentity,
   samePublicEvent,
+  projectChronicleSequences,
   type PublicEventIdentity,
 } from "@netgrid/shared";
 export { actionCueWindow } from "../features/actions/action-cue-window";
@@ -241,7 +243,7 @@ export function deriveOpponentActionCues(input: CueDerivationInput): OpponentAct
 
 function publicEffectItems(
   input: CueDerivationInput,
-  event: PublicGameEvent,
+  event: PublicGameEvent & { boundRollReceived?: boolean },
   action: ReturnType<typeof cueAction>,
 ) {
   return formatChronicleEffectItems(
@@ -272,10 +274,20 @@ function turnTagGainCount(
   ).length;
 }
 
+/** A contradictory roll group is evaluated on the same accepted visible
+ * history, not on the newest event in isolation. Other effects are independent. */
+function turnStartRollProjection(events: readonly PublicGameEvent[]) {
+  const projection = events.some(event => Array.isArray(event.publicPayload.chronicleParts) &&
+    event.publicPayload.chronicleParts.some(part => part?.receipt?.kind === "turnStartTagRoll"))
+    ? projectChronicleSequences(events) : undefined;
+  return { conflicts: turnStartTagRollRejectedClaims(projection?.rejectedGroups ?? []), projection };
+}
+
 function collectActionCues(
   input: CueDerivationInput,
   prepared?: Map<PublicGameEvent, ReturnType<typeof cueAction>>,
   preparedTagCounts?: Map<PublicGameEvent, number>,
+  rollProjection = turnStartRollProjection(input.events),
 ): OpponentActionCue[] {
   const actionUsesByEventId = chronicleActionUseByEventId(
     input.events,
@@ -325,10 +337,18 @@ function collectActionCues(
     prepared?.set(event, action);
     if (action.item.diagnostic) return [];
     const tagReceipts = turnEndTagResults(event);
-    const effectItems = publicEffectItems(input, event, action);
+    const roll = turnStartTagRollReceipts(event, input.contextByEventId?.[event.eventId]?.cardPresentationsById);
+    const conflictingRollIds = turnStartTagRollConflictAt(event, rollProjection.conflicts).effectIds;
+    const rollIds = new Set([...roll.results].filter(([id, result]) => result.tags > 0 && !conflictingRollIds.has(id))
+      .map(([id]) => `${event.eventId}:effect:${id}`));
+    const rejectedRollItems = new Set([...conflictingRollIds].map(id => `${event.eventId}:effect:${id}`));
+    const ownsReceived = roll.received && turnStartTagRollReceivedPresentation(event, roll.received, rollProjection.projection,
+      input.events, input.contextByEventId?.[event.eventId]?.cardPresentationsById).bound;
+    const effectItems = publicEffectItems(input, ownsReceived ? { ...event, boundRollReceived: true } : event, action);
     if (tagReceipts.size)
       preparedTagCounts?.set(event, turnTagGainCount(effectItems, tagReceipts));
     const forcedEffectCueItems = effectItems.filter((item) => {
+      if (rejectedRollItems.has(item.id)) return false;
       const tag = tagReceipts.get(item.id);
       return (
         item.visibility === "public" &&
@@ -343,7 +363,7 @@ function collectActionCues(
     const accessNotice = payload.accessRigTrash !== undefined;
     if (accessNotice && !forcedEffectCueItems.length) return [];
     // A public tag result belongs either to its own effect or to the action.
-    const actionTags = forcedEffectCueItems.some(item => item.impact?.kind === "tag_gain")
+    const actionTags = roll.hasResult || ownsReceived || forcedEffectCueItems.some(item => item.impact?.kind === "tag_gain")
       ? 0
       : tagGainAmountFromPublicPayload(payload);
     const systemCue =
@@ -406,7 +426,8 @@ function collectActionCues(
       ? relatedIcePositionBadge(input.playerView, relatedCard)
       : undefined;
     const hasDedicatedImpactEffect = forcedEffectCueItems.some(item => item.impact);
-    const sound = (hasDedicatedImpactEffect && !actionTags) || traceTagOutcome?.pending === false
+    const sound = (hasDedicatedImpactEffect && !actionTags) || traceTagOutcome?.pending === false ||
+      ((roll.hasResult || ownsReceived) && action.sound === "gain_tag")
       ? undefined : action.sound;
 
     const cue: OpponentActionCue = {
@@ -463,11 +484,12 @@ function collectActionCues(
       (effectItem): OpponentActionCue => {
         const iceScope = iceReceipts.get(effectItem.id);
         const tagReceipt=tagReceipts.get(effectItem.id);
+        const rollReceipt = rollIds.has(effectItem.id);
         const effectActor=tagReceipt?.actor ?? effectItem.actor ?? actor;
         const tags = effectItem.impact?.kind === "tag_gain" ? effectItem.impact.amount : 0;
         // A run-wide surcharge identifies the causing definition only.
         // The current board cannot identify the original physical ICE.
-        const relatedCard = effectItem.cardDefinitionId && !effectItem.encounterTaxStatus && !iceScope && !tagReceipt
+        const relatedCard = effectItem.cardDefinitionId && !effectItem.encounterTaxStatus && !iceScope && !tagReceipt && !rollReceipt
           ? visibleCards.get(effectItem.cardDefinitionId)
           : undefined;
         const relatedCardPositionBadge = relatedCard
@@ -489,7 +511,9 @@ function collectActionCues(
           source: "system",
           actionType: iceScope
             ? INSTALLED_ICE_VIRUS_FOLLOWUP
-            : tagReceipt
+            : rollReceipt
+              ? TURN_START_TAG_ROLL_FOLLOWUP
+              : tagReceipt
               ? TURN_END_TAG_FOLLOWUP
               : actionType,
           // The entry can replace a bare continuation, but never repeats
@@ -1456,8 +1480,9 @@ export function deriveEventPresentation(
   // never a projection from an earlier delivery or a coalesced action.
   const prepared = new Map<PublicGameEvent, ReturnType<typeof cueAction>>();
   const tagCounts = new Map<PublicGameEvent, number>();
+  const rollProjection = turnStartRollProjection(input.events);
   const visual = !options.matchEnded && options.actionCuesEnabled
-    ? collectActionCues(input, prepared, tagCounts) : [];
+    ? collectActionCues(input, prepared, tagCounts, rollProjection) : [];
   // Finishing a tag decision rewrites the earlier trace overlay. It cannot
   // suppress the original trace sound when both events arrive together.
   const overlays = new Set(visual
@@ -1471,7 +1496,7 @@ export function deriveEventPresentation(
     const { sound, soundCount = 1, ...silent } = cue;
     // Independent turn-end receipts share an event id. Their count comes
     // from the public effects, before any presentation filters.
-    if (cue.actionType !== TURN_END_TAG_FOLLOWUP)
+    if (cue.actionType !== TURN_END_TAG_FOLLOWUP && cue.actionType !== TURN_START_TAG_ROLL_FOLLOWUP)
       ordered.set(cue.eventId, { sound, soundCount });
     return silent;
   });
@@ -1489,6 +1514,14 @@ export function deriveEventPresentation(
       const action = prepared.get(event) ?? cueAction(input, event);
       if (action.item.diagnostic) return;
       const receipts = turnEndTagResults(event);
+      const roll = turnStartTagRollReceipts(event, input.contextByEventId?.[event.eventId]?.cardPresentationsById);
+      const ownsReceived = roll.received && turnStartTagRollReceivedPresentation(event, roll.received, rollProjection.projection,
+        input.events, input.contextByEventId?.[event.eventId]?.cardPresentationsById).bound;
+      if (roll.hasResult) {
+        const rejected = turnStartTagRollConflictAt(event, rollProjection.conflicts).effectIds;
+        const count = [...roll.results].filter(([id, result]) => result.tags > 0 && !rejected.has(id)).length;
+        if (count > 0) return { sound: "gain_tag" as const, soundCount: count };
+      }
       if (receipts.size) {
         const count =
           tagCounts.get(event) ??
@@ -1500,6 +1533,7 @@ export function deriveEventPresentation(
       }
       const confirmed = ordered.get(event.eventId);
       if (confirmed) return confirmed;
+      if ((roll.hasResult || ownsReceived) && action.sound === "gain_tag") return;
       if (overlays.has(event.eventId)) return;
       const { sound, soundCount } = action;
       if (sound) return { sound, soundCount };

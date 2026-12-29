@@ -1,3 +1,4 @@
+import { isTurnStartTagRollEffect } from "./chronicle-turn-start-order";
 import type { PublicGameEvent, PublicResolvedGameEffect } from "@netgrid/shared";
 import type { PublicCardPresentationsById } from "../../cards/public-card-presentation";
 import { isNegativeBreakerTrash, negativeBreakerTrashText } from "./accessed-ice-installation";
@@ -26,5 +27,6 @@ export function formatChronicleEffect(
       effect.visibility === "public")
     return deflectionItem(event, effect, side, cards, t, runGroupServerId);
   const item = formatSemanticChronicleEffect(event, effect, side, t, cards, runGroupServerId);
+  if (isTurnStartTagRollEffect(effect)) return item;
   return { ...item, ...chronicleEffectDetail(event, effect, item, side, t, cards, runGroupServerId) };
 }

@@ -25,6 +25,12 @@ export type ChoiceEvent = PublicGameEvent & {
   receiptOrder?: readonly ChronicleReceipt["kind"][];
   /** Contributions replaced by a continuous, publicly bound terminal receipt. */
   settledReceipts?: ReadonlySet<string>;
+  /** Conflicting terminal roll claims remain facts for fallback ownership, not displayed results. */
+  rejectedRollEffectIds?: ReadonlySet<number>;
+  /** The exactly bound actual receipt is repeated by a continuous accepted terminal. */
+  settledRollReceived?: boolean;
+  /** Later receipt's source is corroborated by the checked visible pending step. */
+  boundRollReceived?: boolean;
   creditGainState?: "settled" | "invalid";
   choiceSummary?:
     | {

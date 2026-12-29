@@ -370,8 +370,8 @@ export function ChroniclePanel({
   );
   const sequences = useMemo(
     () =>
-      chronicleSequencePresentation(delivery.diagnostic ? [] : delivery.events),
-    [delivery],
+      chronicleSequencePresentation(delivery.diagnostic ? [] : delivery.events, cardPresentationsById),
+    [delivery, cardPresentationsById],
   );
   const entries = useMemo(() => {
     if (cardPresentationStatus !== "ready" || delivery.diagnostic) return [];
