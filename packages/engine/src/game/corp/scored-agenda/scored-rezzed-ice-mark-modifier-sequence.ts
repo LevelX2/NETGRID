@@ -1,3 +1,4 @@
+import { selectedChoiceIds } from "../../choices/choice-validation";
 import {
   isChoiceSourceOf,
   bindChoiceSource,
@@ -218,17 +219,6 @@ function requirePlayerAction(host: ScoredAgendaFlowHost): PlayerAction {
   return host.playerAction;
 }
 
-function selectedChoiceIds(
-  selectedChoices: PlayerAction["selectedChoices"],
-): string[] {
-  const raw =
-    selectedChoices?.selectedOptionIds ??
-    selectedChoices?.optionIds ??
-    selectedChoices?.options ??
-    selectedChoices?.selectedOptions;
-  if (!Array.isArray(raw)) return [];
-  return raw.filter((value): value is string => typeof value === "string");
-}
 
 function selectedChoiceCardIds(
   choice: ChoiceRequest,

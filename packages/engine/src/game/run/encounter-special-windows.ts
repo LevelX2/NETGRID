@@ -1,3 +1,4 @@
+import { selectedChoiceIds } from "../choices/choice-validation";
 import { isCurrentTemporaryIceEncounter } from "../../mechanics/temporary-ice-encounter";
 import { startCorpHostedIceTrashSubroutine } from "./corp-hosted-ice-trash-subroutine";
 import { cleanupEncounterDurationMarkers } from "./encounter-resolution";
@@ -1313,17 +1314,6 @@ function selectedBidAmount(
   return amount;
 }
 
-function selectedChoiceIds(
-  selectedChoices: PlayerAction["selectedChoices"],
-): string[] {
-  const raw =
-    selectedChoices?.selectedOptionIds ??
-    selectedChoices?.optionIds ??
-    selectedChoices?.options ??
-    selectedChoices?.selectedOptions;
-  if (!Array.isArray(raw)) return [];
-  return raw.filter((value): value is string => typeof value === "string");
-}
 
 function fullyBrokenPassedIceTrashImplementationForCard(
   state: GameState,

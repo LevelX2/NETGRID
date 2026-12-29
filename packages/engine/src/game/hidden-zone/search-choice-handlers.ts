@@ -1,3 +1,4 @@
+import { selectedChoiceIds } from "../choices/choice-validation";
 import { deckSearchOrder } from "./deck-search-order";
 import { isPlayedRunnerPrepSource } from "../../mechanics/played-runner-prep-source";
 import { isChoiceSourceOf, readChoiceBindings } from "@netgrid/shared";
@@ -1332,17 +1333,6 @@ function parseRunnerProgramInstallMemoryTarget(
   return continuation.targetCardId;
 }
 
-function selectedChoiceIds(
-  selectedChoices: PlayerAction["selectedChoices"],
-): string[] {
-  const raw =
-    selectedChoices?.selectedOptionIds ??
-    selectedChoices?.optionIds ??
-    selectedChoices?.options ??
-    selectedChoices?.selectedOptions;
-  if (!Array.isArray(raw)) return [];
-  return raw.filter((value): value is string => typeof value === "string");
-}
 
 function selectedChoiceCardIds(
   choice: ChoiceRequest,

@@ -1,3 +1,4 @@
+import { selectedChoiceIds } from "./choice-validation";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import {
   type CardDefinitionId,
@@ -150,7 +151,7 @@ export function resolveStrategicPlanningGroupDrawChoice(
     !state.corp.servers.some((server) => server.root.includes(sourceId))
   )
     throw new Error("Strategic Planning Group ist nicht mehr aktiv.");
-  const selectedOptionId = selectedChoiceOptionIds(
+  const selectedOptionId = selectedChoiceIds(
     playerAction.selectedChoices,
   )[0];
   const option = choice.options.find(
@@ -180,17 +181,6 @@ export function resolveStrategicPlanningGroupDrawChoice(
   };
 }
 
-function selectedChoiceOptionIds(
-  selectedChoices: PlayerAction["selectedChoices"],
-): string[] {
-  const raw =
-    selectedChoices?.selectedOptionIds ??
-    selectedChoices?.optionIds ??
-    selectedChoices?.options ??
-    selectedChoices?.selectedOptions;
-  if (!Array.isArray(raw)) return [];
-  return raw.filter((value): value is string => typeof value === "string");
-}
 
 function isActiveStrategicPlanningGroup(
   state: GameState,

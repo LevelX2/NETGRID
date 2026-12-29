@@ -1,3 +1,4 @@
+import { selectedChoiceIds } from "../choices/choice-validation";
 import {
   bindChoiceSource,
   isChoiceSourceOf,
@@ -898,16 +899,4 @@ function isWormBreaker(
 function mustRun(state: GameState): ActiveRun {
   if (!state.run) throw new Error("Es ist kein Run aktiv.");
   return state.run;
-}
-
-function selectedChoiceIds(
-  selectedChoices: PlayerAction["selectedChoices"],
-): string[] {
-  const raw =
-    selectedChoices?.selectedOptionIds ??
-    selectedChoices?.optionIds ??
-    selectedChoices?.options ??
-    selectedChoices?.selectedOptions;
-  if (!Array.isArray(raw)) return [];
-  return raw.filter((value): value is string => typeof value === "string");
 }
