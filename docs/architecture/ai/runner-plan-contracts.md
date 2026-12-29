@@ -5752,6 +5752,16 @@ StateVersion und Step-Bindung übereinstimmen. Der Owner konsumiert
 eng typisierte Dienste aus `run-window-services.ts`; er importiert keinen
 Runtime-Dispatcher und keine Planregistry zurück.
 
+Ein tatsächlich gewähltes gedrucktes Run-Event mit kanonischem
+`make_run_each_data_fort_sequence`-On-play-Effekt eröffnet den ersten Run
+unter derselben Root-/Executor-Bindung. Der Ursprung wird bei Auswahl der
+exakten Handinstanz, aktuellen LegalAction und passenden Capability
+persistiert, nicht erst am späteren Encounter. Die gebundene optionale
+Run-Choice verwendet wie bisher die lückenlose Engine-Ereigniskette;
+fehlende oder fremde Ursprünge bleiben fail-closed. Die Auswahl der
+Mehrfort-Sequenz und der konkrete Restart-/Abbruchentscheid bleiben bei
+ihren bisherigen Fachownern.
+
 Die Vacuum-Link-Fortsetzung erhält auch die bereits vom Runstart-Owner
 zertifizierten obligatorischen Runstart-Choices. Deren Ereignisse liegen nach
 der ausgewählten Runstartaktion und höchstens am gespeicherten

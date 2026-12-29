@@ -1,4 +1,10 @@
-import { planningCardByDefinitionId } from "@netgrid/cards/planning";
+import {
+  canonicalCapabilityId,
+  planningCardByDefinitionId,
+} from "@netgrid/cards/planning";
+import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
+import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
+import { actionMatchesCurrentDecision } from "../actions/current-legal-action";
 
 type RunnerPlanningCard = NonNullable<
   ReturnType<typeof planningCardByDefinitionId>
@@ -30,6 +36,66 @@ export function runnerEventStartsRunAfterProgramSearch(
     planning?.side === "runner" &&
     planning.engine.runnerEventLongtail?.kind ===
       "search_stack_install_program_free_then_run_return_or_penalty"
+  );
+}
+
+/** A selected printed multi-fort run event opens the first native run.
+ * Bind the actual hand source and canonical on-play capability, not a
+ * card-wide hint or a later optional choice. */
+export function runnerSelectedEventStartsMultiFortSequence(
+  input: AiDecisionInput,
+  action: LegalAction | undefined,
+  candidate: ActionSemanticCandidate | undefined,
+): boolean {
+  if (
+    input.side !== "runner" ||
+    !actionMatchesCurrentDecision(input, action) ||
+    action.type !== "play_event" ||
+    input.playerView.run ||
+    !candidate ||
+    candidate.actionId !== action.actionId ||
+    candidate.actionType !== action.type ||
+    candidate.actorSide !== "runner" ||
+    candidate.sourceCardInstanceId !== action.source ||
+    candidate.abilityBindingMethod !== "canonical_capability_id" ||
+    action.payload?.cardId !== action.source ||
+    action.payload.cardImplementationCapabilityBindingKind !==
+      "card_spec_capability_key" ||
+    action.abilityRef?.sourceCardInstanceId !== action.source ||
+    action.payload.cardImplementationAbilityId !==
+      action.abilityRef.sourceAbilityId ||
+    candidate.abilityId !== action.abilityRef.sourceAbilityId ||
+    candidate.abilityKey !== action.payload.cardImplementationAbilityKey
+  )
+    return false;
+  const source = input.playerView.own.gripOrHq.find(
+    (card) => card.instanceId === action.source,
+  );
+  if (
+    !source?.known ||
+    source.owner !== "runner" ||
+    source.controller !== "runner" ||
+    source.definitionId === undefined ||
+    source.definitionId !== candidate.sourceDefinitionId
+  )
+    return false;
+  const planning = planningCardByDefinitionId(source.definitionId);
+  return (
+    planning?.side === "runner" &&
+    planning.engine.abilities?.some(
+      (ability) =>
+        ability.kind === "on_play" &&
+        ability.costs === "printed" &&
+        ability.capabilityKey ===
+          action.payload!.cardImplementationAbilityKey &&
+        canonicalCapabilityId(
+          planning.cardDefinitionId,
+          ability.capabilityKey,
+        ) === action.abilityRef!.sourceAbilityId &&
+        ability.effects.some(
+          (effect) => effect.kind === "make_run_each_data_fort_sequence",
+        ),
+    ) === true
   );
 }
 
