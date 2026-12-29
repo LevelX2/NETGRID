@@ -548,38 +548,41 @@ erzeugen ihre Eingaben selbst. Die Versuchsberichte stehen im Git-Stand
 `833e43510d`, die damaligen Auswertungswerkzeuge zuletzt in `8e7ea028ae`.
 Die privaten Rohreihen sind daraus nicht wiederherstellbar.
 
-**Eine bereits gesehene Karte in F&E.** Im fünften Start der Vorprobe
-blieb die beim fünften Zugriff gezeigte Karte in F&E. Die damalige
-Auswahl nach Zonen ließ sie für eine Umordnung zu. Vor Befehl 163
-sah der Runner dadurch eine andere Karte. Die Corp-Sicht war noch
-gleich. Für die spätere Entscheidung bei 180 war die Variante bereits
-unzulässig. Der Gegenlauf und die nächste Variante entfielen.
+**Eine bereits gesehene Karte in F&E.** Eine andere Reihenfolge verdeckter
+Karten ist für einen Entscheidungsvergleich nur zulässig, wenn bis zur
+Wahl beide Seiten dieselben Beobachtungen und dieselben Zufallsbelege
+haben. Auch ein Zugriff ohne Zonenwechsel, eine Vorschau oder eine
+sichtbare Auswahloption kann eine Karte verraten. Die Prüfung umfasst
+jeden Schritt, auch wenn am Ende wieder dasselbe Brett zu sehen ist.
 
-Das private Archiv im Hauptcheckout unter
-`docs/Berichte/Projekt-Meister/C3-d3b53cd945/Nachweise.zip` bewahrt
-ausschließlich diesen Fehlerfall. `Nachweise.sha256` enthält die Prüfsummen
-für das Archiv und für `Dateien.sha256` mit den vier Einzelprüfsummen. Unter
-`Gegenwege/vorprobe-2/` liegt der Versuchsplan `manifest.json`.
-Im Unterordner `meister-pilot-9-3-v1-5/` stehen die gebundene Entscheidung
-`before.json`, der Kontrollverlauf `0-H.json` und die verworfene
-Reihenfolge `1-order.json`. Die frühere Gesamtserie lässt sich daraus
-nicht wiederholen.
+Im fünften Start der Vorprobe blieb die beim fünften Zugriff gezeigte
+Karte in F&E. Der damalige Versuch wählte die tauschbaren Karten allein
+nach der Zone aus. Auf `f2472f3455` ließ sich der erste Unterschied vor
+Befehl 163 bestätigen. Nur der Runner sah Karte 432 anstelle von 521.
+Damit war die Variante für die Entscheidung bei 180 ausgeschlossen.
+Auf `8e7ea028ae` wich bereits der Zustands-Hash bei der Pflichtziehung
+an Index 2 ab. Den historischen Verlauf kann man nach der Bereinigung
+der privaten Rohdaten nicht mehr abspielen.
 
-**Nachprüfung des Einzelfalls.** Die drei JSON-Dateien des Unterordners
-in der genannten Reihenfolge einlesen. Zuerst den Start mit dem fünften
-Eintrag des Versuchsplans abgleichen. Auf `f2472f3455` reproduziert
-[diagnoseAccess](../../../scripts/meister-gegenwege/diagnose.mts)
-mit diesen drei Eingaben und der Variantennummer 1 den ersten Unterschied
-bei Index 163. Der Runner sieht beim fünften Zugriff in der Kontrolle
-Karte 521, in der Variante Karte 432. Auf `8e7ea028ae` weicht der
-Zustands-Hash der Kontrolle schon bei der Pflichtziehung an Index 2 ab.
-Die historische Befehlsfolge ist deshalb an ihren Prüfstand gebunden.
-Die direkte Prüfung der Umordnung auf dem neueren Stand verwirft die
-Verschiebung der gesehenen Karte und akzeptiert die zulässige Alternative.
+Der [F&E-Regressionstest](../../../packages/ai/src/simulation/meister-rd-history.native.test.ts)
+erzeugt seine Stellungen selbst und spielt kurze Folgen legaler Aktionen
+mit der aktuellen Engine. Er prüft vier Fälle.
 
-Die vier Belege bleiben bis zu einem eigenständigen Regressionstest
-erhalten. Er soll eine zuvor gezeigte, in der Zone verbliebene Karte
-vor der Umordnung schützen und eine zulässige Umordnung ungesehener
-Karten als Gegenfall akzeptieren. Dazu die [Sichten und Zufallsbelege](../../../scripts/meister-gegenwege/worlds.mts)
-bis zur Wahl vergleichen, einschließlich Zugriffen, Vorschauen und
-sichtbaren Auswahloptionen. Danach den Archivbedarf erneut prüfen.
+- Beim Tausch von 521 und 432 unterscheiden sich die Sichten erstmals
+  beim Zugriff und nur für den Runner.
+- Lässt der Runner 521 oder 520 liegen, sieht das Brett anschließend
+  gleich aus. Seine KI erhält weiterhin die jeweilige Kartenkennung im
+  Ereignisverlauf. Die Corp erhält sie in beiden Fällen nicht.
+- Ein Tausch zweier ungesehener Karten unterhalb der gezeigten Karte
+  lässt beide Sichtfolgen und die nächste Runner-Eingabe unverändert.
+- Auch ohne Run zeigt eine private Inspektion die Karte in der Auswahl
+  und danach in der Vorschau. Ein Tausch darunter bleibt unbemerkt.
+
+Jede Folge muss aus ihrer eigenen Ausgangsstellung denselben Endhash
+erreichen wie ihr Replay. Zwischen verschiedenen verdeckten Reihenfolgen
+dürfen die Zustands-Hashes abweichen. Die Fälle prüfen die Vergleichbarkeit
+von Stellungen. Sie sagen nichts über die Güte einer freien Botwahl aus.
+
+```powershell
+corepack pnpm --filter @netgrid/ai exec vitest run src/simulation/meister-rd-history.native.test.ts --maxWorkers=1 --testTimeout=30000
+```
