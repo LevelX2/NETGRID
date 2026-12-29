@@ -641,6 +641,26 @@ Für eine erhöhte Exposition gelten weiter die Grenzen des offenen
 Einbaus. Eine bereits mögliche Niederlage durch Zugriff sperrt diese
 Zusatzvariante auch dann, wenn der Einbau sie nicht weiter verschärft.
 
+Reichen selbst alle aktuellen Entwicklungen und der nächste Corp-Zug
+nicht aus, ist eine Wertung im zweiten Folgezug gesondert prüfbar.
+Das betrifft die unabhängige Einbauwahl einschließlich des letzten
+Klicks. Die Engine muss den konkreten Zeitmangel bestätigen. Das Ende
+des Entwicklungsausschnitts mit `unproved_next_turn` belegt für sich
+keine spätere Wertung. Für `second_turn_install` braucht die Corp die
+gebundene Einbauprojektion, reguläre Entwicklungskosten, zwei finanzierbare
+Pflichtziehungen und genügend freie Klicks in den beiden Folgezügen
+auch ohne weitere Entwicklung im aktuellen Zug.
+
+Der Wertungsplan reserviert alle Marker und die bedingten Folgekosten.
+Die Verteidigung prüft im selben Fenster die gemeinsam nötigen
+Aktivierungen. Das Vorhaben scheidet bei offenem Zugriffsnachweis,
+unzureichendem gemeinsamem Budget oder einer möglichen Niederlage
+vor oder nach dem Einbau aus. Das tatsächlich erreichte Zugende
+bestimmt die Frist und die Gefährdung auch nach einem möglichen
+Sparzug des Runners. Ein offener Einbau mit dieser längeren Frist
+begründet keinen Wechsel für eine Wertung im nächsten Zug. Die
+Folgeaktionen brauchen weiter eine eigene Freigabe.
+
 Ein bestätigtes Entwicklungsprojekt darf auch bei gleichbleibender oder
 sinkender Punktexposition antreten. Es behält seinen tatsächlichen
 Schutzbefund. Hat die Corp mehrere geeignete Agenden, merkt sich der

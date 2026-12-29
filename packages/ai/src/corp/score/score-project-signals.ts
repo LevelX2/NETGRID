@@ -878,15 +878,22 @@ export function scoreProjectForCandidate(
       input.playerView.own.clicks > 1
         ? developmentAfterInstall(input, installAction)
         : undefined;
+    // Only the private comparison can ask for a longer window. The
+    // window owner must prove this exact shortfall and reserve below.
+    const laterTrial =
+      contestedAction === installAction.actionId &&
+      !certifiedNearTermScoreHorizon;
     const agendaWindowComparison =
       !sameTurnCloseout && scoreActionSemanticsKnown
         ? compareCorpAgendaInstallWindow(
             input,
             installAction,
             postScoreCredits,
-            considerBluff || fundedDevelopment || developmentTrial
-              ? "funded_development"
-              : "score",
+            laterTrial
+              ? "second_turn_install"
+              : considerBluff || fundedDevelopment || developmentTrial
+                ? "funded_development"
+                : "score",
             observation ? { ...observation, project: projectId } : undefined,
           )
         : undefined;
@@ -903,13 +910,14 @@ export function scoreProjectForCandidate(
       input.playerView.opponent.agendaPoints + agendaPoints <
         input.playerView.agendaPointsToWin &&
       agendaWindowComparison?.knowledge === "known" &&
-      // A certified development is a separate trial even if moving this
-      // agenda out of HQ leaves exposure unchanged or lowers it. An
-      // ordinary one-step comparison keeps its own admission rule.
+      // Both extended windows require their own positive evidence,
+      // including when the transfer does not increase exposure.
       (developmentTrial !== undefined ||
+        laterTrial ||
         agendaWindowComparison.disposition === "increases_access_exposure") &&
-      // Earlier proposals still need a quiet, fully observed access window.
-      (input.playerView.own.clicks === 1 ||
+      // A second-turn proposal also needs a nonterminal window at
+      // the last click. It cannot convert before the next Runner turn.
+      ((!laterTrial && input.playerView.own.clicks === 1) ||
         (!agendaWindowComparison.before.terminalAccessPossible &&
           !agendaWindowComparison.after.terminalAccessPossible)) &&
       installProtection?.knowledge === "known" &&
@@ -918,7 +926,7 @@ export function scoreProjectForCandidate(
       (installProtection.minimumAdditionalCreditsToSatisfy === undefined ||
         installProtection.minimumAdditionalCreditsToSatisfy === 0);
     const comparableContestedScoreWindow =
-      certifiedNearTermScoreHorizon &&
+      (certifiedNearTermScoreHorizon || (laterTrial && trialInstall)) &&
       agendaWindowComparison?.knowledge === "known" &&
       (agendaWindowComparison.disposition !== "increases_access_exposure" ||
         trialInstall) &&
@@ -1008,7 +1016,7 @@ export function scoreProjectForCandidate(
       (scorelineFeasibility?.deadline !== "current_turn_only" &&
         scorelineFeasibility?.feasible !== false &&
         scoreActionSemanticsKnown &&
-        boundedScoreHorizon &&
+        (boundedScoreHorizon || (laterTrial && comparableContestedScoreWindow)) &&
         !recentlyCompromisedTarget &&
         developmentClickAvailable &&
         admittedScoreWindow &&

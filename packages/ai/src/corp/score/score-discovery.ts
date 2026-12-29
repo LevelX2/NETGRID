@@ -69,6 +69,7 @@ import {
 } from "./score-project-signals";
 import {
   developmentAfterInstall,
+  secondTurnInstallReserve,
   type CorpAgendaWindowObserver,
 } from "./score-agenda-window-comparison";
 
@@ -99,7 +100,10 @@ export function contestedInstallCandidates(
       project.actionIds[0] !== comparison.actionId
     )
       return [];
-    if (own.clicks > 1 && earlier === "development") {
+    if (
+      earlier === "development" &&
+      (own.clicks > 1 || comparison.knowledge === "unknown")
+    ) {
       if (
         comparison.knowledge !== "unknown" ||
         comparison.reason !== "native_score_continuation_not_bounded"
@@ -108,7 +112,12 @@ export function contestedInstallCandidates(
       const move = input.legalActions.find(
         (a) => a.actionId === comparison.actionId,
       );
-      if (!move || !developmentAfterInstall(input, move)) return [];
+      if (
+        !move ||
+        (!developmentAfterInstall(input, move) &&
+          secondTurnInstallReserve(input, move) === undefined)
+      )
+        return [];
     } else if (
       comparison.knowledge !== "known" ||
       comparison.disposition !== "increases_access_exposure"

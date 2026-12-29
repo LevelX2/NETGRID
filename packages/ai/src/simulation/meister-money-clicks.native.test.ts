@@ -10,6 +10,7 @@ import { selectedInstallDevelopment } from "../corp/score/corp-score-defense-con
 import {
   compareCorpAgendaInstallWindow,
   developmentAfterInstall,
+  secondTurnInstallReserve,
 } from "../corp/score/score-agenda-window-comparison";
 import { assessCorpAgendaProtectionWindow } from "../corp/defense/agenda-install-risk-projection";
 import { knownCorpRdDefinitionCounts } from "../corp/defense/corp-central-defense-facts-adapter";
@@ -2046,21 +2047,35 @@ it("retains the midgame score owner's reasons after the gate must protect R&D", 
       for (const install of installs) {
         const reason = dispositions.find((d) => d.actionId === install.id)!;
         expect(reason.ownerModuleId).toBe("corp.score_agenda");
-        expect(
-          probe.independentActions!.reviews.find(
-            (r) => r.actionId === install.id,
-          ),
-        ).toMatchObject({
-          owner: "corp.score_agenda",
-          status: "unknown",
-          reason: reason.evidenceCode,
-        });
-        if (install.target === "r1")
+        const review = probe.independentActions!.reviews.find(
+          (r) => r.actionId === install.id,
+        );
+        const offered = probe.search!.strategicChoice!.bindings.filter(
+          (b) => b.action === install.id,
+        );
+        if (install.target === "r1") {
+          // The ordinary portfolio is unchanged. The separate comparison
+          // now has an owner, so the inventory must not offer it twice.
           expect(reason.evidenceCode).toBe(
             clicks === 2
               ? "corp_score_protection_required:r1"
               : "corp_last_click_score_install_deferred:r1",
           );
+          expect(review).toMatchObject({
+            owner: "existing",
+            status: "existing",
+            reason: "current_or_strategic_owner_route",
+          });
+          expect(offered).toHaveLength(1);
+          expect(offered[0]).toMatchObject({ additionalScore: true });
+        } else {
+          expect(review).toMatchObject({
+            owner: "corp.score_agenda",
+            status: "unknown",
+            reason: reason.evidenceCode,
+          });
+          expect(offered).toHaveLength(0);
+        }
       }
       state = result.state;
     }
@@ -2813,10 +2828,21 @@ it("H never borrows a different agenda's reserve or a defense disproved by Corro
         a.target === "r1" && (a.definition === 405 || a.definition === 424),
     ),
   ).toHaveLength(2);
-  expect(r.bindings.some((b) => b.site === "r1")).toBe(false);
-  expect(
-    validateCompetitionPriceReceipt(r).rows!.some((row) => row.schedule),
-  ).toBe(false);
+  const open = validateCompetitionPriceReceipt(r).rows!.filter(
+    (row) => row.schedule,
+  );
+  expect(open).toHaveLength(2);
+  for (const row of open) {
+    expect(r.bindings[row.index]).toMatchObject({
+      additionalScore: true,
+      site: "r1",
+    });
+    expect(row.index).not.toBe(r.selected);
+    expect(row).toMatchObject({
+      protected: false,
+      schedule: { kind: "second", access: 1, afterSaving: { access: 1 } },
+    });
+  }
   const legacy = diagnose(finalChoice(cards), "Maestro", corp, false);
   expect(
     legacy.summary.probe.search!.strategicChoice!.competition,
@@ -2864,13 +2890,215 @@ it("F prices the exposed route without requiring a switch, even with two agendas
   }
 });
 
+// Replay all three decisions on the same board. The starting fixture
+// captures the relevant threat and budgets of decision 24. It does not
+// supply a saved historical search or a forced choice to the controller.
 it.each([
-  { clicks: 2 },
+  { cash: 13, multiple: false },
+  { cash: 16, multiple: true },
+  { cash: 17, multiple: true },
+  { cash: 18, multiple: true },
+])(
+  "K prices a longer install after the urgent R&D cover with its own joint reserve %j",
+  ({ cash, multiple }) => {
+    const opening = meisterEMidgame({
+      cash,
+      cards: [424, multiple ? 405 : 582, 493, 567, 442],
+    });
+    const sequence = (reverse: boolean) => {
+      releaseAiMatchRuntime(opening.matchId);
+      try {
+        let state = opening;
+        const records = [];
+        for (let i = 0; i < 3; i++) {
+          const { summary, state: next } = diagnose(
+            state,
+            "Maestro",
+            corp,
+            true,
+            true,
+            reverse,
+          );
+          const c = summary.probe.search!.strategicChoice!;
+          const choice = summary.legal.find((a) => a.id === summary.choice)!;
+          records.push({
+            choice: summary.choice,
+            receipt: c.competition,
+            hash: hashState(next),
+          });
+          if (i === 0) {
+            expect(choice).toMatchObject({
+              type: "install_card",
+              definition: 442,
+              target: "rd",
+            });
+            expect(c).toMatchObject({
+              block: "priority",
+              protectedFortReview: true,
+            });
+          } else {
+            const { rows } = validateCompetitionPriceReceipt(c);
+            const projects = rows!.filter(
+              (r) => c.bindings[r.index]!.additionalScore,
+            );
+            // The second agenda left in HQ requires another five credits
+            // of joint defense. Without it only the R&D reserve is needed.
+            const reserve = multiple ? 12 : 7;
+            const funded = state.corp.credits >= reserve + 5;
+            expect(projects).toHaveLength(funded ? (multiple ? 2 : 1) : 0);
+            expect(choice.type).toBe("gain_credit");
+            for (const project of projects) {
+              const order = c.bindings[project.index]!;
+              const install = summary.legal.find((a) => a.id === order.action)!;
+              expect(install).toMatchObject({
+                type: "install_card",
+                target: "r1",
+              });
+              expect(project.index).not.toBe(c.selected);
+              expect(project).toMatchObject({
+                protected: false,
+                attack: { terminal: false, maximum: multiple ? 5 : 3 },
+                schedule: {
+                  kind: "second",
+                  points: install.definition === 424 ? 3 : 2,
+                  advance: 5,
+                  jointRez: reserve,
+                  access: 1,
+                  afterSaving: { access: 1 },
+                  shortfall: 0,
+                },
+              });
+              if (project.contested)
+                expect(project.contested).toMatchObject({
+                  funded: true,
+                  next: false,
+                });
+              // The suggested line must also work as actual legal actions.
+              let alternative = play(
+                state,
+                getLegalActions(state, "corp").find(
+                  (a) => a.actionId === order.action,
+                )!,
+              );
+              if (i === 1) {
+                const endpoint = c.options[project.index]!.outlook!;
+                const follow = endpoint.steps[1]!;
+                expect(["gain_credit", "play_operation"]).toContain(
+                  follow.type,
+                );
+                alternative = play(
+                  alternative,
+                  getLegalActions(alternative, "corp").find(
+                    (a) =>
+                      a.type === follow.type &&
+                      (a.type !== "play_operation" ||
+                        alternative.cardInstances[a.source]!.definitionId ===
+                          493),
+                  )!,
+                );
+                expect(alternative.corp.credits).toBe(follow.cashAfter);
+              }
+              expect(alternative.corp.clicks).toBe(0);
+              expect(
+                alternative.corp.servers.find((s) => s.id === "r1")!.root,
+              ).toContain(install.source);
+              expect(alternative.corp.credits - reserve).toBe(
+                project.schedule!.free,
+              );
+              verifyReplay(opening, alternative);
+            }
+          }
+          state = next;
+        }
+        verifyReplay(opening, state);
+        return records;
+      } finally {
+        releaseAiMatchRuntime(opening.matchId);
+      }
+    };
+    expect(sequence(false)).toEqual(sequence(true));
+  },
+);
+
+it.each([
+  { clicks: 2, card: 424 },
+  { clicks: 3, card: 431 },
+])(
+  "K prices only a second-turn timeline when the native next-turn deadline is missed %j",
+  ({ clicks, card }) => {
+    const state = developmentPosition({
+      clicks,
+      cards: [card, 493, 582, 567],
+      multiAccess: false,
+    });
+    const { summary } = diagnose(state, "Maestro");
+    const c = summary.probe.search!.strategicChoice!;
+    const slot = c.bindings.findIndex((b) => b.additionalScore);
+    const project = validateCompetitionPriceReceipt(c).rows!.find(
+      (r) => r.index === slot,
+    )!;
+    expect(project).toMatchObject({
+      protected: false,
+      contested: { funded: true, next: false, theftWins: false },
+      schedule: { kind: "second", access: 1, afterSaving: { access: 1 } },
+    });
+    expect(project.schedule!.advance).toBeGreaterThan(3);
+    expect(c.selected).not.toBe(slot);
+    const input = buildAiDecisionInput(state, "corp", {
+      difficulty: "hard",
+      profileId: "corp-maestro-v0.1-hard",
+      ownDeckSnapshot: corp,
+      actionNumber: state.stateVersion,
+      decisionId: state.matchId + ":later",
+    });
+    const action = input.legalActions.find(
+      (a) => a.actionId === c.bindings[slot]!.action,
+    )!;
+    expect(
+      compareCorpAgendaInstallWindow(input, action, 0, "score"),
+    ).toMatchObject({
+      knowledge: "unknown",
+      reason: "native_score_continuation_not_bounded",
+    });
+    expect(developmentAfterInstall(input, action)).toBeUndefined();
+    expect(secondTurnInstallReserve(input, action)).toBe(card === 424 ? 5 : 6);
+    const quote = action.corpScoreDevelopmentQuote!;
+    if (!quote.complete) throw Error("missing install segment");
+    for (const changed of [
+      { stateVersion: state.stateVersion - 1 },
+      { agendaCardId: "other" },
+      { actionId: "other" },
+      { targetServerId: "hq" },
+      { serverId: "r2" },
+      { outcome: { kind: "revalidate", reason: "observation" } as const },
+    ]) {
+      expect(
+        secondTurnInstallReserve(input, {
+          ...action,
+          corpScoreDevelopmentQuote: { ...quote, ...changed },
+        }),
+      ).toBeUndefined();
+    }
+    expect(
+      secondTurnInstallReserve(input, {
+        ...action,
+        payload: {
+          ...action.payload,
+          agendaInstallScoreHorizonQuoteExpiresAtStateVersion:
+            state.stateVersion - 1,
+        },
+      }),
+    ).toBeUndefined();
+  },
+);
+
+it.each([
   { cash: 4 },
   { breaker: true },
-  { cards: [431, 493, 582, 567] },
   { cards: [424, 432, 493, 567] },
-])("F keeps the bounds on time, funding and terminal access %j", (params) => {
+  { cards: [424, 432, 493, 567], clicks: 1 },
+  { cards: [424, 432, 493, 567], clicks: 2 },
+])("F keeps the bounds on funding and terminal access %j", (params) => {
   const state = developmentPosition({ ...params, multiAccess: false });
   const { summary } = diagnose(state, "Maestro");
   const receipt = summary.probe.search!.strategicChoice!;

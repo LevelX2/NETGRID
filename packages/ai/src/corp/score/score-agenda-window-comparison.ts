@@ -14,7 +14,11 @@ import { decisionDerivedValue } from "../../decision-derived-cache";
 import { isRemoteServerId } from "@netgrid/shared";
 import { corpFastAdvanceRace } from "../defense/visible-free-break";
 import { currentCorpPlaybook } from "../../corp-deck-playbook";
-import { readCorpAgendaInstallScoreHorizon } from "../../actions/corp-agenda-install-score-horizon";
+import {
+  readCorpAgendaInstallScoreHorizon,
+  readCorpAgendaInstallTiming,
+} from "../../actions/corp-agenda-install-score-horizon";
+import { scoringTurns } from "./score-funding-windows";
 
 const waitWindowRiskKey = Symbol("corp-agenda-wait-window-risk");
 
@@ -162,7 +166,11 @@ function describeWindow(risk: CorpAgendaWindowRisk, notes: AgendaRiskNotes) {
 }
 
 type InstallPrerequisite = "installation" | "runner_window" | "score" | "funded_development";
-type WindowPurpose = "score" | "safekeeping" | "funded_development";
+type WindowPurpose =
+  | "score"
+  | "safekeeping"
+  | "funded_development"
+  | "second_turn_install";
 
 // A comparison can stop before either risk is calculated. Keep the
 // native installation separate from the result of pricing the two windows.
@@ -257,6 +265,65 @@ function conditionalDevelopment(
   )
     return;
   return quote;
+}
+
+// The Engine explicitly rules out next-turn completion. A second-turn
+// comparison is still possible if this exact placement can fund every
+// counter now and both future click budgets suffice, even without any
+// further action this turn. No future advance or score is committed.
+export function secondTurnInstallReserve(
+  input: AiDecisionInput,
+  action: LegalAction,
+) {
+  const timing = readCorpAgendaInstallTiming(input, action);
+  if (
+    !timing ||
+    timing.advancementRequirement - timing.maximumCurrentTurnAdvances <=
+      timing.nextCorpTurnFlexibleClicks
+  )
+    return;
+  const { installed, projection } = readCorpAgendaInstallFacts(input, action);
+  if (!installed || !projection.complete || !projection.runnerWindow.complete)
+    return;
+  const current = action.corpScoreDevelopmentQuote;
+  const prior = installed.scoreContinuationQuote;
+  const site = projection.projectedServerId;
+  const view = projection.runnerWindow.projectedView;
+  const turns = view.own.corpFutureFlexibleClicks;
+  const draws = scoringTurns(view);
+  if (
+    !prior ||
+    prior.complete ||
+    prior.reason !== "not_completable_next_corp_turn" ||
+    prior.agendaCardId !== action.source ||
+    prior.serverId !== site ||
+    prior.expiresAtStateVersion !== projection.projectedView.stateVersion ||
+    !current?.complete ||
+    current.stateVersion !== input.playerView.stateVersion ||
+    current.actionId !== action.actionId ||
+    current.agendaCardId !== action.source ||
+    current.serverId !== site ||
+    current.targetServerId !== action.payload?.serverId ||
+    !current.serverRemains ||
+    current.outcome.kind !== "revalidate" ||
+    current.outcome.reason !== "unproved_next_turn" ||
+    current.steps.length !== timing.maximumCurrentTurnAdvances ||
+    current.steps.some((step) => step !== "advance_agenda") ||
+    current.before.clicks - current.after.clicks !== 1 + current.steps.length ||
+    current.before.liquidCredits - current.after.liquidCredits !==
+      current.steps.length ||
+    timing.advancementRequirement !== installed.advancementRequirement ||
+    current.before.liquidCredits < timing.advancementRequirement ||
+    !turns ||
+    turns[0] !== timing.nextCorpTurnFlexibleClicks ||
+    timing.advancementRequirement > turns[0] + turns[1] ||
+    draws === undefined ||
+    draws < 2 ||
+    view.own.installRezOnlyCredits ||
+    view.own.corpEndTurnCreditObligation?.creditsDue
+  )
+    return;
+  return timing.advancementRequirement;
 }
 
 export function developmentAfterInstall(
@@ -405,7 +472,12 @@ export function compareCorpAgendaInstallWindow(
   const view = projection.projectedView;
   const continuation = agenda.scoreContinuationQuote;
   let reservedScoreCredits = 0;
-  if (purpose === "funded_development") {
+  if (purpose === "second_turn_install") {
+    const reserve = secondTurnInstallReserve(input, action);
+    if (reserve === undefined)
+      return stopped("score", "second_turn_install_unbound");
+    reservedScoreCredits = reserve + conditionalPostScoreCredits;
+  } else if (purpose === "funded_development") {
     // The line requires developing this turn. Price every advance,
     // without assuming that any later action has already been executed.
     const horizon = readCorpAgendaInstallScoreHorizon(input, action);
