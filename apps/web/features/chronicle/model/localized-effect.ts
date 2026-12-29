@@ -78,7 +78,7 @@ export function formatSemanticChronicleEffect(
     stringValue(effect.sourceTitle);
   const sourceTitle = knownSourceTitle ?? translate("card.unknown");
   if (isFortVirusCounterEffect(effect)) {
-    const title = fortVirusCounterOutcomeTitle(effect, knownSourceTitle, translate);
+    const title = fortVirusCounterOutcomeTitle(effect, knownSourceTitle, translate, cardPresentationsById);
     return {
       id: `${event.eventId}:effect:${effect.effectId}`, category: "run", importance: "important",
       visibility, ...(actor ? { actor } : {}), title, chips: [],

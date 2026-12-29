@@ -109,12 +109,14 @@ export type ResolvedGameEffect<Id extends string | number = string> = {
   agendaPointCostPaid?: number;
   addedCounterAmount?: number;
   counterMutation?: PublicCounterMutation;
-  /** Actual attacked-fort virus receipt for this transition, not the unresolved offer. */
+  /** Actual successful-run virus receipt for this transition (historic field name). */
   fortVirusCounter?: {
     pending: number;
     prevented: number;
     creditsPaid: number;
     chargesSpent: number;
+    /** Installed ICE location even when all assigned counters are pending or prevented. */
+    targetScope?: Extract<PublicCounterMutationScope, { kind: "installed_corp_card" }>;
   };
   /** Public recipient of a continuous strength contribution change. */
   targetCardInstanceId?: CardInstanceId;

@@ -659,6 +659,8 @@ export type GameState = {
     trashedDefinitionIds: CardDefinitionId[];
   };
   pendingBrokenIceVirusCounterChoice?: {
+    /** Actual originating run captured before the assignment choice opens. */
+    runId: RunId;
     counterType: "pattel";
     sources: Array<{
       sourceCardId: CardInstanceId;
@@ -707,7 +709,22 @@ export type GameState = {
       | {
           kind: "card";
           cardId: CardInstanceId;
-          counterType: CounterType;
+          counterType: Exclude<CounterType, "pattel">;
+          successfulRunSource?: never;
+        }
+      | {
+          kind: "card";
+          cardId: CardInstanceId;
+          counterType: "pattel";
+          /** Captured at successful-run assignment, before any prevention suspension. */
+          successfulRunSource: {
+            runId: RunId;
+            sourceCardInstanceId: CardInstanceId;
+            sourceDefinitionId: CardDefinitionId;
+            sourceTitle: string;
+            targetScope: Extract<import("./events").PublicCounterMutationScope, { kind: "installed_corp_card" }>;
+            targetDefinitionId?: CardDefinitionId;
+          };
         }
       | {
           kind: "corp_pool";

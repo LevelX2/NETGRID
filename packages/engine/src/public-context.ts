@@ -233,6 +233,13 @@ export function publicContextForAction(
       const value = legalAction.payload?.[key];
       if (typeof value === "number") context[key] = value;
     }
+    // A public count binds the complete set of per-assignment receipts.
+    if (legalAction.resolvedEffects?.some(effect =>
+      effect.kind === "counter_change" && effect.reason === "runner_virus_successful_run" &&
+      effect.fortVirusCounter?.targetScope !== undefined) &&
+      typeof legalAction.payload.brokenIceVirusCounterAssignmentCount === "number") {
+      context.brokenIceVirusCounterAssignmentCount = legalAction.payload.brokenIceVirusCounterAssignmentCount;
+    }
     if (
       typeof legalAction.payload.brokenIceVirusCounterChoiceOpened === "boolean"
     )

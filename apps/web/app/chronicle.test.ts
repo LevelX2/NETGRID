@@ -3986,7 +3986,7 @@ describe("formatChronicleEvent", () => {
       }),
       "runner",
     )[0]!;
-    const pattel = formatChronicleEvent(
+    const pattel = () => formatChronicleEvent(
       makeEvent("resolve_choice", {
         actor: "runner",
         abilityId: "broken_ice_virus_counter",
@@ -4016,10 +4016,7 @@ describe("formatChronicleEvent", () => {
       cardDefinitionId: 225, category: "card", visibility: "public",
       chips: ["Korp", "Cockroach", "+1 Cockroach-Counter"],
     });
-    expect(pattel).toMatchObject({
-      title: "Du: Virus-Counter auf gebrochenem ICE (erstes Ziel Wall of Static) · 1 hinzugefügt, jetzt insgesamt 2.",
-      cardDefinitionId: 491, cardTitle: "Wall of Static", category: "run", hasProjectedOutcome: true,
-    });
+    expect(pattel).toThrow(/^chronicle_fort_virus_counter_receipt_missing$/);
     expect(pox).toMatchObject({
       title: "Pox: 1 Pox-Counter auf F&E hinzugefügt; dort insgesamt 3.",
       cardDefinitionId: 261, category: "run", visibility: "public",

@@ -23,6 +23,7 @@ export function chronicleCorpusTitles(language: "de" | "en" | "fr") {
     214: { title: testCardTitle(214, language) },
     215: { title: testCardTitle(215, language) },
     219: { title: testCardTitle(219, language) },
+    258: { title: testCardTitle(258, language) },
     261: { title: testCardTitle(261, language) },
     287: { title: testCardTitle(287, language) },
     298: { title: testCardTitle(298, language) },

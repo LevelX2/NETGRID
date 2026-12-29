@@ -95,6 +95,21 @@
   independently once at completion, before moving on. Their public counter
   effects carry the actual source, target and before/after counts.
 
+- Successful-run virus counters on installed ICE use the existing counter
+  and prevention receipt owner. Bind each actual source, run and installed
+  ICE position before the choice or deferred prevention queue; publish a
+  target definition only when visible under the public contract. Emit one
+  independent actual mutation or unresolved/prevented result per assignment,
+  with counts, remaining balance, actual payment and charge use. Queue
+  resolution restores that same binding; never infer it from the current
+  board, aggregate total or another source. Chronicle and cues use the
+  shared counter result translations and existing public position labels;
+  current assignment choices and Pattel prevention targets require that
+  provenance. Missing or invalid run/source bindings fail before consuming
+  the choice, charging protection or mutating counters; there is no historical
+  aggregate or unbound continuation path. Other card-counter targets retain
+  their independent mechanical contract.
+
 - Virus-counter-funded bypass first settles the actual run-start fort, then
   records each source's paid marker groups once for that run. Preserve paid
   uses through declines and later source removal; no unspent use survives

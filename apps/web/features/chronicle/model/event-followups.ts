@@ -26,8 +26,11 @@ const followups = [
 // notices also need them when the action itself belongs to the access modal.
 const liveNotices = [["access_rig_trash", accessRigItem, true], ...followups] as const;
 
+/** Independent installed-ICE counter effect cues already own a timeline row. */
+export const INSTALLED_ICE_VIRUS_FOLLOWUP = "successful_run_ice_counter_result";
+
 export function isEventFollowup(actionType: string) {
-  return liveNotices.some(([type]) => type === actionType);
+  return actionType === INSTALLED_ICE_VIRUS_FOLLOWUP || liveNotices.some(([type]) => type === actionType);
 }
 
 export function eventFollowups(

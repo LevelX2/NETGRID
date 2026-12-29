@@ -1,3 +1,4 @@
+import { boundBrokenIceVirusCounterOutcome } from "./event-details/counters";
 import { drawReplacementChronicle } from "./event-details/draws";
 import { runStartDecision } from "./run-start-movement";
 import { cardRunOpening } from "./card-run-opening";
@@ -1336,21 +1337,11 @@ export function formatSemanticChronicleEvent(
   if (programmeDetails.length)
     appendOutcome(programmeDetails.join(" "));
   // The run ends after the access, including stolen points and trash costs.
-  if (virus) {
-    let outcome: string;
-    if (virus === "choice") {
-      const count = positiveIntegerValue(payload.brokenIceVirusCounterCandidateCount);
-      if (!count) throw Error("chronicle_virus_counter_candidates_missing");
-      outcome = translate("details.virusTargetChoice", { count });
-    } else {
-      const target = publicCardTitle(cardDefinitionIdValue(payload.targetCardDefinitionId), context.cardPresentationsById)
-        ?? stringValue(payload.targetCardTitle) ?? translate("card.unknown");
-      const added = numberValue(payload.brokenIceVirusCounterAdded);
-      const remaining = numberValue(payload.remainingCounters);
-      if (added === undefined || remaining === undefined || added < 0 || remaining < added)
-        throw Error("chronicle_virus_counter_result_missing");
-      outcome = translate("details.virusOnBrokenIce", { target, added, remaining });
-    }
+  if (virus === "result") boundBrokenIceVirusCounterOutcome(payload);
+  if (virus === "choice") {
+    const count = positiveIntegerValue(payload.brokenIceVirusCounterCandidateCount);
+    if (!count) throw Error("chronicle_virus_counter_candidates_missing");
+    const outcome = translate("details.virusTargetChoice", { count });
     appendOutcome(actor === "runner" && result.hasProjectedOutcome !== false
       ? outcome
       : translate("details.compactForSide", {

@@ -1361,6 +1361,10 @@ it.each(["access_card", "steal_agenda"])("keeps %s before the broken ICE marker 
       ]) {
         const combined = { ...plain, publicPayload: { ...plain.publicPayload, ...step } };
         const before = view.show(plain);
+        if (step.abilityId === "broken_ice_virus_counter") {
+          expect(() => view.show(combined)).toThrow(/^chronicle_fort_virus_counter_receipt_missing$/);
+          continue;
+        }
         const after = view.show(combined);
         expect(after.title.startsWith(before.title + " ")).toBe(true);
         expect(after.title).toContain(step.targetCardDefinitionId ? testCardTitle(491, lang) : "2");

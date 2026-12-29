@@ -1027,11 +1027,19 @@ die Wahl die handelnde Seite. Mit Zugkopf entfällt das eigene Präfix.
   beide Seiten, Verzicht, Nutzung und Replay mit und ohne 719.
   `chronicle-detail-localization.test.ts` prüft die
   Sichtbarkeit der Wahlbeispiele in allen drei Sprachen.
-  Bei gebrochenem ICE zeigt die Chronik die Zahl der Wahlmöglichkeiten,
-  das erste öffentliche Ziel, die tatsächlich hinzugefügten Marker und den
-  Bestand über alle Ziele. `run-end-cleanup.ts` liefert die öffentlichen
-  Zieldefinitionen als Liste und das erste Ziel separat. **08a offen** ·
-  Für einzelne Zuordnungen fehlen Mengen und Verhinderung je Ziel.
+  **08a.1** · Bei gebrochenem ICE bindet die gemeinsame `counter_change`-
+  Quittung je Pattel-Quelle den tatsächlichen Run, die installierte ICE-
+  Position und öffentlichen Zielnamen nur bei erlaubter Sicht. Mengen,
+  Bestand, offene Prävention, bezahlte Verhinderung und Schutzverbrauch
+  werden pro tatsächlichem Ergebnis angezeigt; Pox bleibt unabhängig.
+  Ein Zuweisungsergebnis verlangt die vollständigen typisierten Belege;
+  vollständig oder teilweise fehlende Herkunft wird diagnostiziert statt
+  als Gesamtsumme am ersten Ziel angezeigt. Eine öffentliche Zieldefinition
+  verlangt ihren Katalogtitel; nur tatsächlich verborgenes ICE bleibt ohne
+  Namen an seiner Position. Die Runbindung gehört zum
+  aktuellen Pending-Vertrag und bleibt über Präventionswahlen erhalten.
+  Aktuelle native JSON-/Replay-Gleichheit ist geprüft; historische
+  Pending-Zustände ohne Pflichtbindung erhalten keinen Ersatzpfad.
 - **12.9c.5b.1** · Bei der ersten Gegenprobe mit 103 Wahlereignissen
   wichen zwei Sichtbarkeitsentscheidungen ab. Fall 137 enthält einen
   geschützten Effekt ohne Zahlungsbeleg. Fall 192 belegt die Zahl
