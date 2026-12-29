@@ -7,6 +7,7 @@ import { formatAppDateTime } from "../../i18n/format";
 import type { AppLocale } from "../../i18n/locale";
 import {
   inviteTokenFromLocation,
+  maintenanceStatusHref,
   resetTokenFromLocation,
 } from "./account-client";
 import type { ReturnTypeOfUseAccountSession } from "./account-types";
@@ -265,7 +266,7 @@ export function AccountPanel({
               <div className="accountSegmentContent">
                 <a
                   className="accountBackendLink"
-                  href="/maintenance/status"
+                  href={maintenanceStatusHref()}
                   target="_blank"
                   rel="noopener"
                 >
