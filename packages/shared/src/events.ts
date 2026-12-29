@@ -742,7 +742,7 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   resourceSacrificeRemoteRun?: {
     sourceDefinitionId: CardDefinitionId;
     paidResourceDefinitionId: CardDefinitionId;
-    stage: "banked" | "spent" | "direct";
+    stage: "banked" | "spent" | "direct" | "paid";
     serverId?: import("./server-ids").RemoteServerId;
   };
   strengthMarkerCentralRun?: {

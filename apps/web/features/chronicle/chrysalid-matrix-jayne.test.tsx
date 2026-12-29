@@ -1,3 +1,7 @@
+import { listPublicCardViews } from "@netgrid/cards/server";
+import { presentation } from "../../test-utils/chronicle-run-start";
+import { resource } from "../../../../tests/chrysalid-matrix/headmaster/fixture";
+import { chronicleRunGroupFromEvent } from "./model/grouping";
 import { markupText } from "../../test-utils/markup";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
@@ -20,6 +24,57 @@ import fr from "../../messages/fr.json";
 import { ChroniclePanel } from "./ChroniclePanel";
 
 const messages = { de, en, fr };
+
+it("reports the paid resource before the actual run in both views", () => {
+  const { state, jayne } = jayneFixture();
+  const mateo = resource(state, 1064, "paid-mateo");
+  const paid = apply(
+    state,
+    offer(
+      state,
+      "runner",
+      (a) =>
+        a.type === "start_run" &&
+        a.source === jayne &&
+        a.payload?.targetCardId === mateo,
+    ),
+  );
+  const cards = listPublicCardViews();
+  for (const prevent of [true, false]) {
+    const response = paid.pendingChoice!.options.find(
+      (o) =>
+        o.metadata?.optionKind ===
+          (prevent ? "prevent_damage" : "do_not_prevent") &&
+        o.selectable !== false,
+    )!;
+    const started = choose(paid, response.id);
+    for (const side of ["corp", "runner"] as const) {
+      const first = getPlayerView(paid, side).publicEvents.slice(-1);
+      const last = getPlayerView(started, side).publicEvents.slice(-1);
+      expect(first[0]?.publicPayload.resourceSacrificeRemoteRun?.stage).toBe(
+        "paid",
+      );
+      expect(last[0]?.publicPayload.resourceSacrificeRemoteRun).toMatchObject({
+        stage: "spent",
+        sourceDefinitionId: 1062,
+        paidResourceDefinitionId: 1064,
+      });
+      for (const locale of ["de", "en", "fr"] as const) {
+        const { render } = presentation(cards, locale, side);
+        const before = render(first, "full");
+        const after = render(last, "full");
+        expect(chronicleRunGroupFromEvent(first[0]!)).toBeNull();
+        expect(chronicleRunGroupFromEvent(last[0]!)).not.toBeNull();
+        expect(before).toContain("Mateo");
+        expect(before).toContain("Jayne");
+        expect(before).not.toContain(cases[locale][1]);
+        expect(after).toContain("Jayne");
+        expect(after).toContain(cases[locale][1]);
+      }
+    }
+  }
+});
+
 const cases = {
   de: [
     "Zusatzaktion gilt in diesem Zug für ein Neben-Datenfort",

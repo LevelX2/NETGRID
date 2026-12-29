@@ -1,5 +1,6 @@
 import type {
   CardInstanceId,
+  CorpServer,
   GameState,
   LastIcePassageConditionQuote,
 } from "@netgrid/shared";
@@ -29,6 +30,7 @@ export function bindEncounterPassageContext(
 export function recordCompletedIcePassage(
   state: GameState,
   iceId: CardInstanceId,
+  server: CorpServer,
 ): void {
   const run = state.run;
   const card = state.cardInstances[iceId];
@@ -44,6 +46,9 @@ export function recordCompletedIcePassage(
   run.lastIcePassage = {
     runId: run.runId,
     passageNumber: (run.lastIcePassage?.passageNumber ?? 0) + 1,
+    ...(server.id === run.attackedServerId && server.ice[0] === iceId
+      ? { innermostServerId: server.id }
+      : {}),
     iceId,
     stateVersion: state.stateVersion,
     kind,

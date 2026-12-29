@@ -401,7 +401,8 @@ describe("fort pass window", () => {
       oncePerRunConsumed: true,
     });
 
-    const outerState = makeState();
+    expect(run.approachedIceId).toBe("ice_outer");
+    const outerState = makeState({ positionKind: "ice" });
     outerState.cardInstances.source_root = {
       ...outerState.cardInstances.source_root!,
       definitionId: 581,
@@ -422,6 +423,8 @@ describe("fort pass window", () => {
     );
 
     expect(outerServer.ice).toEqual(["ice_inner", "hq_ice"]);
+    expect(outerState.run?.approachedIceId).toBe("hq_ice");
+    expect(outerState.run?.lastPassedIceId).toBe("ice_outer");
     expect(outerState.corp.hq).toEqual(["ice_outer"]);
   });
 

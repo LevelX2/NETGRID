@@ -24,6 +24,8 @@ import type {
 import type { CardFortRunWindowImplementation } from "../../ability-engine/definition-types";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { credits } from "../state/economy-mutation";
+import { corpGeneralCreditAvailability } from "../payment/corp-general-credit-availability";
+import { spendCorpRunTemporaryCreditsForCurrentRunCost } from "../payment/corp-run-credit-payment";
 import {
   applyPassedIceRunEndTrigger,
   type EncounterSpecialWindowHost,
@@ -37,6 +39,7 @@ import {
   type EncounterResolutionHost,
 } from "./encounter-resolution";
 import {
+  availableRunnerRunCredits,
   payJackOutAdditionalCost,
   runDurationPaymentHost,
   spendRunnerRunCredits,
@@ -245,7 +248,7 @@ export function buildCorpPostPassIceReturnToHqActions(
   if (!host.actions) throw new Error("Post-Pass-Action-Builder fehlt.");
   if (pending.mode === "required_pay_or_return") {
     const amount = Math.max(0, Math.floor(pending.paymentAmount ?? 0));
-    if (host.state.corp.credits >= amount) {
+    if (corpGeneralCreditAvailability(host.state) >= amount) {
       actions.push(
         makePublicPostPassIceReturnAction(
           host.actions.buildLegalAction(
@@ -317,7 +320,10 @@ export function buildRunnerPostPassFutureStrengthActions(
   };
   const actions: LegalAction[] = [];
   if (!host.actions) throw new Error("Post-Pass-Action-Builder fehlt.");
-  if (host.state.runner.credits >= pending.paymentAmount) {
+  if (
+    availableRunnerRunCredits(runDurationPaymentHost(host.state)) >=
+    pending.paymentAmount
+  ) {
     actions.push(
       host.actions.buildLegalAction(
         "runner",
@@ -571,7 +577,7 @@ function movePastCurrentIcePosition(
     : (run.encounteredIceId ?? run.approachedIceId);
   if (passedIceId) {
     expireNextApproachRezDiscounts(state, passedIceId, legalAction);
-    recordCompletedIcePassage(state, passedIceId);
+    recordCompletedIcePassage(state, passedIceId, server);
     addBugCountersAfterUnrezzedIcePass(state, server, passedIceId, legalAction);
   }
   if (
@@ -709,7 +715,10 @@ function movePastCurrentIcePosition(
     };
   }
   const { encounteredIceId: _encounteredIceId, ...runWithoutEncounter } = run;
-  if (removedEncounter) delete runWithoutEncounter.approachedIceId;
+  if (removedEncounter) {
+    delete runWithoutEncounter.approachedIceId;
+    delete runWithoutEncounter.lastPassedIceId;
+  }
   state.run = {
     ...runWithoutEncounter,
     position: { kind: "server", serverId: server.id },
@@ -953,9 +962,7 @@ function resolveCorpPostPassIceReturnToHq(
     const paid = Number(legalAction.payload?.paymentAmount ?? amount);
     if (!Number.isInteger(paid) || paid !== amount)
       throw new Error("Die ICE-Lifecycle-Kosten passen nicht mehr.");
-    if (host.state.corp.credits < amount)
-      throw new Error("Die Korp hat nicht genug Credits.");
-    host.state.corp.credits -= amount;
+    spendCorpRunTemporaryCreditsForCurrentRunCost(host.state, amount);
     delete run.corpPostPassIceReturnToHq;
     legalAction.payload = {
       ...(legalAction.payload ?? {}),

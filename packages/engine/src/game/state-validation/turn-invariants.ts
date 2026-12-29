@@ -1,5 +1,6 @@
 import { publicityBindingError } from "../../mechanics/runner-bad-publicity";
 import { runEndCreditBindingError } from "../economy/run-end-credit-rewards";
+import { paidResourceRunBindingError } from "../run/resource-sacrifice-remote-run";
 import { departureBindingError } from "../install/runner-sale";
 import { canonicalCapabilityId, engineCardByDefinitionId } from "@netgrid/cards/engine";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
@@ -88,6 +89,8 @@ export function validateTurnState(errors: string[], state: GameState): void {
   }
   const publicityError = publicityBindingError(state);
   if (publicityError) errors.push(publicityError);
+  const paidRunError = paidResourceRunBindingError(state);
+  if (paidRunError) errors.push(paidRunError);
   const departureError = departureBindingError(state);
   if (departureError) errors.push(departureError);
   const departureDamage = state.pendingRunnerOwnDepartureDamage;

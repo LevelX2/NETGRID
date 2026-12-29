@@ -369,6 +369,7 @@ function performLegalActionTransition(
   if (next.winner) {
     delete next.pendingRunnerOwnDepartureDamage;
     delete next.pendingRunnerSale;
+    delete next.pendingResourceSacrificeRun;
     delete next.pendingRunnerDeparturePayments;
   }
   resumeHackCounterDecayAfterRun(next, legalAction);
@@ -411,6 +412,7 @@ function performLegalActionTransition(
       if (next.winner) {
         delete next.pendingRunnerOwnDepartureDamage;
         delete next.pendingRunnerSale;
+        delete next.pendingResourceSacrificeRun;
         delete next.pendingRunnerDeparturePayments;
       }
       advanceCorpRootDepartures(next, legalAction);

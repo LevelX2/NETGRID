@@ -18,6 +18,8 @@ export function chronicleResourceSacrificeRemoteRun(
     cardPresentationsById,
   );
   if (!source || !resource) throw Error("chronicle_resource_run_cost_missing");
+  if (receipt.stage === "paid")
+    return [t("details.resourceSacrificeRemoteRunPaid", { source, resource })];
   if (receipt.stage === "banked")
     return [
       t("details.resourceSacrificeRemoteRunBanked", { source, resource }),

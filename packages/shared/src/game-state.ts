@@ -402,6 +402,15 @@ export type GameState = {
     sourceId: CardInstanceId;
     sourceDefinitionId: CardDefinitionId;
   }>;
+  /** A direct run whose resource has already been paid. No selectable second grant. */
+  pendingResourceSacrificeRun?: {
+    sourceCardId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    paidResourceId: CardInstanceId;
+    paidResourceDefinitionId: CardDefinitionId;
+    serverId: import("./server-ids").RemoteServerId;
+    turnSerial: number;
+  };
   /** Proceeds held until the last departure and its reactions finish. */
   pendingRunnerSale?: {
     sourceCardId: CardInstanceId;

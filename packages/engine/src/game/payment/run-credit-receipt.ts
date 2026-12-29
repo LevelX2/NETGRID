@@ -9,6 +9,10 @@ import type {
 // the scalar parameters that identify a legal action.
 export type RunPaymentAction = LegalAction &
   Pick<PublicEventPayload, "runCreditPayments" | "fortSequenceStart"> & {
+    resumedResourceRun?: Pick<
+      NonNullable<PublicEventPayload["resourceSacrificeRemoteRun"]>,
+      "sourceDefinitionId" | "paidResourceDefinitionId"
+    >;
     /** Created before any encounter, access or immediate run cleanup. */
     cardRunStart?: Pick<
       RunState,

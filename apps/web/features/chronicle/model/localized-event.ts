@@ -1,6 +1,7 @@
 import { boundBrokenIceVirusCounterOutcome } from "./event-details/counters";
 import { drawReplacementChronicle } from "./event-details/draws";
 import { runStartDecision } from "./run-start-movement";
+import { chronicleResourceSacrificeRemoteRun } from "./resource-sacrifice-remote-run";
 import { cardRunOpening } from "./card-run-opening";
 import { temporaryRunGrant } from "./run-temporary-credits";
 import { reservedRunActionReceipt, additionalRunActionReceipt } from "./reserved-run-start";
@@ -1296,6 +1297,17 @@ export function formatSemanticChronicleEvent(
         (titleKey === "event.abilityUsed" && !explicitTitle && !publicityTitle && !detail?.title),
     },
   );
+  if (payload.resourceSacrificeRemoteRun?.stage === "paid")
+    replaceTitle(
+      chronicleResourceSacrificeRemoteRun(payload, context).join(" "),
+    );
+  if (
+    payload.resourceSacrificeRemoteRun?.stage === "spent" &&
+    actionType !== "start_run"
+  )
+    appendOutcome(
+      chronicleResourceSacrificeRemoteRun(payload, context).join(" "),
+    );
   if (payload.traceHardware?.step === "stopped")
     appendOutcome(hardwareRunEnd(
       payload.traceHardware, context.cardPresentationsById, translate, context.runGroupServerId,
